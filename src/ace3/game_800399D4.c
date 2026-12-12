@@ -1,4 +1,8 @@
 #include "common.h"
+#include "ace3/structs.h"
+
+/* Used by this file alone; defined in another (a common in commons.c). */
+Unk800BCFD8 D_800BCFD8;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
@@ -166,7 +170,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800428EC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800428F8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004291C);
+void func_8004291C(s32 arg0)
+{
+    Unk800BCFD8 *p;
+
+    D_800BCFD8.f0 = 1;
+    p = &D_800BCFD8;
+    p->f1 = arg0 + 12;
+    p->f2 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042938);
 

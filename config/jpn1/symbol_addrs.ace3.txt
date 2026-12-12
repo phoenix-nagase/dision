@@ -329,3 +329,5 @@ EnablePAD = 0x800AFBE8; // type:func
 DisablePAD = 0x800AFBFC; // type:func
 _patch_pad = 0x800AFC10; // type:func
 _remove_ChgclrPAD = 0x800AFC88; // type:func
+func_800275FC = 0x800275FC; // type:func
+func_8004291C = 0x8004291C; // type:func

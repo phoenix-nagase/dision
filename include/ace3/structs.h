@@ -6,4 +6,8 @@
 
 #include "../structs.h"
 
+typedef struct { char pad0[0xE20]; s32 fE20; } Unk800BCB98;
+
+typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
+
 #endif /* ACE3_STRUCTS_H */
