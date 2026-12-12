@@ -10,6 +10,31 @@ typedef struct { char pad0[0xE20]; s32 fE20; } Unk800BCB98;
 
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
 
-typedef struct { char pad0[0x17C]; u32 f17C; u32 f180; } Unk800BCBBC;
+typedef struct {
+    char pad0[0x160];
+    s32 f160;
+    s32 f164;
+    s32 f168;
+    s32 f16C;
+    char pad170[4];
+    s32 f174;
+    char pad178[4];
+    u32 f17C;
+    u32 f180;
+} Unk800BCBBC;
+
+typedef struct {
+    s32 f0;
+    char pad4[0x14];
+    u32 f18;
+    char pad1C[0x24];
+    s32 f40;
+} Unk800BCBAC;
+
+typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
+
+typedef struct { char pad0[8]; s32 f8; } Unk800BCD8C;
+
+typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
 
 #endif /* ACE3_STRUCTS_H */

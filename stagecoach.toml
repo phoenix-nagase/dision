@@ -68,6 +68,11 @@ sdata_g = 8
 description = "`ACE3.BIN`, the game"
 category = "ace3 (the game)"
 
+# A global several units use is declared in the program's variables.h while
+# it has only an address name.
+[programs.ace3.decl_headers]
+D = "variables.h"
+
 # The code overlays, ACE.BPB entries 1 to 4: bare images that load into one
 # slot, the end of the game program's cleared data. They reach the game's
 # small data and their own with lui, never through $gp: built -G0

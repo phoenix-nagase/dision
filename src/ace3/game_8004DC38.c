@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/structs.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
