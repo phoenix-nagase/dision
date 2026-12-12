@@ -4,6 +4,7 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
 s32 D_800BD028;
+Unk800BCD8C *D_800BCD8C;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -247,7 +248,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057720);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057BBC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057CC4);
+void func_80057CC4(void)
+{
+    D_800BCD8C->f8 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057CD0);
 
