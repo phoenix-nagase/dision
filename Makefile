@@ -27,13 +27,15 @@ MASPSX      := $(PYTHON) $(MASPSX_DIR)/maspsx.py
 # The same options as [build] in stagecoach.toml: the tools compile a
 # candidate with those. Ace Combat 3 was compiled by GCC 2.8.1 (its
 # epilogues pop the frame in the branch delay slot) and assembled by an ASPSX
-# of 2.80 or later (addresses formed with `addiu r,$gp`); 2.86 stands in.
-# --use-comm-section keeps a common a common, so the link resolves it to the
-# split data's label. A first guess: no C has been matched yet.
+# of 2.80 or later (addresses formed with `addiu r,$gp`, ace3's
+# func_8004291C); 2.86 stands in. --expand-div: ASPSX expanded every
+# division with the divide-by-zero and overflow checks (ace3's func_8002CA2C;
+# every compiled division of the image has them). --use-comm-section keeps a
+# common a common, so the link resolves it to the split data's label.
 ASPSX_VER   := 2.86
 SDATA_G     ?= 0
-MASPSXFLAGS = --aspsx-version=$(ASPSX_VER) --use-comm-section --max-comm-alignment=4 \
-              -G$(SDATA_G)
+MASPSXFLAGS = --aspsx-version=$(ASPSX_VER) --expand-div --use-comm-section \
+              --max-comm-alignment=4 -G$(SDATA_G)
 CC1FLAGS    = -quiet -O2 -G$(SDATA_G)
 CPPFLAGS    := -lang-c -undef -D__GNUC__=2 -D__GNUC_MINOR__=8 -Iinclude -Ibuild/$(REGION) \
                $(REGION_DEF)
@@ -143,12 +145,9 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL3_G0:%=src/ovl3/%.c),$(wildcard 
 OVL4_G0 :=
 $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL4_G0:%=src/ovl4/%.c),$(wildcard src/ovl4/*.c))): SDATA_G := 8
 
-# The units maspsx expands division in (the divide-by-zero check, bnez and
-# break 7, after each divide; tools/trycc.py --expand-div). The game's
-# divisions carry the check, so likely every game unit; none listed until a
-# unit with a division matches.
+# maspsx expands division with its checks in every unit (MASPSXFLAGS
+# above), so no unit is listed here; tools/permute.py reads this line.
 EXPAND_DIV :=
-$(EXPAND_DIV:%.c=$(BUILD)/%.c.o): MASPSXFLAGS += --expand-div
 
 $(BUILD)/%.s.o: %.s
 	@mkdir -p $(dir $@)

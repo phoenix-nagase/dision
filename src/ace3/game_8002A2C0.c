@@ -1,4 +1,9 @@
 #include "common.h"
+#include "ace3/structs.h"
+#include "ace3/functions.h"
+
+/* Used by this file alone; defined in another (a common in commons.c). */
+Unk800BCBBC *D_800BCBBC;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A2C0);
 
@@ -108,7 +113,35 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C928);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C980);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CA2C);
+s32 func_8002CA2C(u32 *arg0)
+{
+    u32 base = D_800BCBBC->f17C;
+    u32 end = D_800BCBBC->f180;
+    u32 cur = func_8002B5FC();
+    u32 pos;
+    u32 len;
+    s32 ret;
+
+    if (arg0 != 0) {
+        *arg0 = cur;
+    }
+    pos = cur - base;
+    len = end - base;
+    pos >>= 2;
+    len >>= 2;
+    if (len != 0) {
+        ret = (pos << 12) / len;
+    } else {
+        ret = 0;
+    }
+    if (ret < 0) {
+        ret = 0;
+    }
+    if (ret > 0x1000) {
+        ret = 0x1000;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CAD0);
 

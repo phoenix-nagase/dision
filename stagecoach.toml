@@ -29,11 +29,17 @@ extract_hook = "scripts/ac3disc.py"
 
 # How the Makefile runs the compiler and maspsx on a C unit, besides -quiet
 # and -G (its CC1FLAGS and MASPSXFLAGS). GCC 2.8.1 at -O2 (four functions of the
-# USA release compiled byte-identical with it); addresses formed with `addiu r,$gp` mean ASPSX 2.80 or later,
-# for which 2.86 stands in. A first guess, untested on C yet.
+# USA release compiled byte-identical with it, and jpn1's first C).
+# Addresses formed with `addiu r,$gp` mean ASPSX 2.80 or later (maspsx's
+# 2.79 and below give lui/addiu: ace3's func_8004291C); 2.86 stands in, as
+# maspsx models nothing between 2.80 and 2.86. --expand-div everywhere: every
+# compiled division in the image, game and SDK, carries the divide-by-zero
+# (and, signed, the overflow) check, which ASPSX wrote when it expanded the
+# compiler's div macro (ace3's func_8002CA2C); only two hand-written GTE
+# routines of ace3 have a bare div.
 [build]
 cc1_flags = ["-O2"]
-maspsx_flags = ["--aspsx-version=2.86", "--use-comm-section", "--max-comm-alignment=4"]
+maspsx_flags = ["--aspsx-version=2.86", "--expand-div", "--use-comm-section", "--max-comm-alignment=4"]
 
 # The programs, the boot executable first. Each one's sources default to
 # src/<name>/, its own headers to include/<name>/ and its symbols to
