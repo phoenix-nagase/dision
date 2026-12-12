@@ -6,4 +6,5 @@
 #include "structs.h"
 
 Unk800BCE60 *D_800BCE60;
+
 #endif /* ACE3_VARIABLES_H */
