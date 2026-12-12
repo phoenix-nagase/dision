@@ -3,6 +3,7 @@
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCB98 *D_800BCB98;
+Unk800BCE60 *D_800BCE60;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026694);
 
@@ -36,7 +37,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027380);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800273BC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800273FC);
+void func_800273FC(s32 arg0)
+{
+    D_800BCE60->f1C = arg0;
+    D_800BCE60->f18 = arg0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027410);
 
