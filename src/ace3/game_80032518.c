@@ -1,0 +1,174 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032518);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032754);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032F18);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032F3C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003307C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800330CC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033104);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800331E0);
+
+void func_8003329C(void) {
+}
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800332A4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800332C4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800332E4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033324);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800333D8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003342C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003346C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800337BC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800337DC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033814);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800339E0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033DC0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033EF0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034000);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034040);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034160);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003423C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034274);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800342AC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800342EC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034360);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800343C8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800346C0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034718);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034930);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035044);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003514C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035184);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800353E8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003545C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035578);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003563C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035740);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800357B4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800357C0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800358F8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035A38);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035F18);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035F98);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036130);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800361BC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003623C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800362A0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800363B0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036440);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800364C4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800365FC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036824);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800369C8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036A84);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036E84);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80037070);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80037108);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800371C4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80037E50);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038054);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038078);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003809C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038100);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800382D4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038320);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800383AC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038A3C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038A6C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038AD4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038AF4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038B2C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038C28);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038C78);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038D1C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038E48);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038E58);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038E98);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038F00);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80039028);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800390E4);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003916C);

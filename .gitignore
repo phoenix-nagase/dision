@@ -1,0 +1,23 @@
+# No game data lives in this repository. Everything below is produced from the
+# user's own disc dump.
+/disc
+/build
+/asm
+/.venv
+
+# Fan translation patches and anything patched with them belong to their
+# authors; they are read from the user's own copy, never committed.
+*.xdelta
+/patched
+
+# The maintainer's local agent definitions, kept outside this repository.
+/.claude
+
+# splat regenerates these from the target image.
+/config/*/*.ld
+!/config/*/gp.ld
+/config/*/undefined_*_auto*.txt
+
+.DS_Store
+__pycache__/
+*.pyc

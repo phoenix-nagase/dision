@@ -1,0 +1,111 @@
+# What the tools in tools/ (Stagecoach) know about this game; tools/project.py
+# reads it, and tools/docs/project-file.md describes each key. Addresses are
+# the reference release's (jpn1); ranges are [start, end).
+
+[game]
+name = "Ace Combat 3: Electrosphere"
+# The release the C is written for; the others are to be mapped from it
+# (tools/regionmap.py). Japan's Rev 1 is the reference: its game program is
+# a plain PS-X EXE, where USA's and Europe's is packed.
+reference = "jpn1"
+# Headers under include/ that every program's units share.
+shared_headers = ["common.h", "structs.h"]
+# Most of the game is in the game program.
+default_program = "ace3"
+
+[disc]
+# The primary volume descriptor's volume id that tools/extract.py expects
+# (disc 1).
+volume_id = "ACE3ES1"
+# Files copied out of the disc besides SYSTEM.CNF and the boot file: the
+# game program and the archive's table and body, whose entries 1 to 4 are
+# code overlays. The stream archive (ACE.SPH/ACE.SPB: audio and movies) is
+# not needed to build. USA and Europe name their game program ACE.BIN (and
+# add ACE.EXE); this list is Japan's.
+files = ["ACE3.BIN", "ACE.BPH", "ACE.BPB"]
+# Writes the game program and the overlays as disc/<release>/ace3 and
+# ovl1 to ovl4 (scripts/ac3disc.py).
+extract_hook = "scripts/ac3disc.py"
+
+# How the Makefile runs the compiler and maspsx on a C unit, besides -quiet
+# and -G (its CC1FLAGS and MASPSXFLAGS). GCC 2.8.1 at -O2 (four functions of the
+# USA release compiled byte-identical with it); addresses formed with `addiu r,$gp` mean ASPSX 2.80 or later,
+# for which 2.86 stands in. A first guess, untested on C yet.
+[build]
+cc1_flags = ["-O2"]
+maspsx_flags = ["--aspsx-version=2.86", "--use-comm-section", "--max-comm-alignment=4"]
+
+# The programs, the boot executable first. Each one's sources default to
+# src/<name>/, its own headers to include/<name>/ and its symbols to
+# config/<release>/symbol_addrs.<name>.txt; the boot program's to src/,
+# include/ and symbol_addrs.txt.
+# The boot program stays resident at 0x80120000. Its code: the game's own
+# (0x801233E8, main) and then Psy-Q's crt0 and libraries. Built -G0, as
+# measured on the USA release; crt0 sets $gp all the same.
+[programs.main]
+load = 0x80120000
+gp = 0x80194F40
+end = 0x801CEE00
+text = [0x801233E8, 0x80136618]
+sdata_g = 0
+description = "`SLPS_020.20` boot program, resident"
+category = "Boot program"
+
+# The game program, loaded at 0x80010000; crt0 clears 0x800BCE40 to `end`.
+[programs.ace3]
+load = 0x80010000
+gp = 0x800BCB74
+end = 0x800CBFE8
+text = [0x80025724, 0x800B0130]
+sdata_g = 8
+description = "`ACE3.BIN`, the game"
+category = "ace3 (the game)"
+
+# The code overlays, ACE.BPB entries 1 to 4: bare images that load into one
+# slot, the end of the game program's cleared data, and reach the game's
+# small data through its $gp. Their cleared data is inside the image (its
+# zero tail) and nothing past it is referenced, so `end` is the image's end.
+[programs.ovl1]
+load = 0x800CBFE8
+gp = 0x800BCB74
+end = 0x800DDA7C
+text = [0x800CC5D8, 0x800DCB00]
+sdata_g = 8
+description = "`ACE.BPB` entry 1, overlay"
+category = "Overlays"
+
+[programs.ovl2]
+load = 0x800CBFE8
+gp = 0x800BCB74
+end = 0x80112E34
+text = [0x800CD7C0, 0x801097A8]
+sdata_g = 8
+description = "`ACE.BPB` entry 2, overlay"
+category = "Overlays"
+
+[programs.ovl3]
+load = 0x800CBFE8
+gp = 0x800BCB74
+end = 0x8011EAC8
+text = [0x8011B328, 0x8011E854]
+sdata_g = 8
+description = "`ACE.BPB` entry 3, overlay"
+category = "Overlays"
+
+[programs.ovl4]
+load = 0x800CBFE8
+gp = 0x800BCB74
+end = 0x800D154C
+text = [0x800CD734, 0x800CF2A8]
+sdata_g = 8
+description = "`ACE.BPB` entry 4, overlay"
+category = "Overlays"
+
+# The releases, in the order they are built. Japan's Rev 1 keeps the first
+# release's boot file name; its volume date tells it apart.
+[[releases]]
+tag = "jpn1"
+boot = "SLPS_020.20"
+date = "19990527"
+version = "SLPS_020.20_rev1"
+macros = ["REGION_JAPAN"]

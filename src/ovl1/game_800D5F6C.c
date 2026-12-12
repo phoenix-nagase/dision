@@ -1,0 +1,223 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D64C4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6604);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6814);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6AB4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6D78);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6F04);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D713C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D73B8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D75B4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D75E4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7600);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7644);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D783C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7868);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7A58);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C18);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C40);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C60);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C88);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7CD4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7CE4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7D08);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8094);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D80C0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D81F0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D82A4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8980);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8AA0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8AF0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8BA8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8C30);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8CEC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8D64);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8E38);
+
+void func_800D8F34(void) {
+}
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8F3C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9024);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D90E8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9140);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9230);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9294);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D939C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9400);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D94C4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9624);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9748);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9A08);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA0E0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA1B8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA25C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA2A8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA340);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA418);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA484);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA49C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA4DC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA4F4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA504);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA520);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA694);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA6B8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA6FC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA714);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA77C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA7A8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA800);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA828);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA838);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA898);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA8BC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA8E0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA9A8);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA9D4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA9DC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAC98);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DACD0);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAE44);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB024);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB254);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB374);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB834);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB910);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB928);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBB30);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBD20);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBF6C);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBFE4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC028);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC098);
+
+void func_800DC424(void) {
+}
+
+void func_800DC42C(void) {
+}
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC434);
+
+void func_800DC5E4(void) {
+}
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC5EC);
+
+void func_800DC694(void) {
+}
+
+void func_800DC69C(void) {
+}
+
+void func_800DC6A4(void) {
+}
+
+void func_800DC6AC(void) {
+}
+
+void func_800DC6B4(void) {
+}
+
+void func_800DC6BC(void) {
+}
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC6C4);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC7AC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC810);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC9EC);
+
+INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DCAA4);

@@ -1,0 +1,41 @@
+# Publishes the progress reports in progress/ on every push to main: uploads
+# them to decmp.dev, and keeps each as an artifact named <version>_report,
+# which ByteMatch (bytematch.dev) reads from successful push runs. The reports are written from a local build (tools/objdiff_report.py),
+# because building needs a disc image that CI does not have.
+name: progress
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write        # lets decmp.dev verify this run belongs to this repository
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [SLPS_020.20_rev1]
+    steps:
+      - uses: actions/checkout@v5
+
+      # decmp.dev's uploader as a plain script (the upload action's own
+      # action.yml does not load): a fixed release, checked against its
+      # SHA-256 from https://api.decmp.dev/action/manifest.json.
+      - if: hashFiles(format('progress/{0}.json', matrix.version)) != ''
+        name: Upload to decmp.dev
+        run: |
+          curl -fsSL https://api.decmp.dev/action/v1.1.0.mjs -o "$RUNNER_TEMP/decmp.mjs"
+          echo "10fb0039a067b4ffe67510959356a691efa6efbb0aae16450c04f8c64da0a5f8  $RUNNER_TEMP/decmp.mjs" | sha256sum -c
+          node "$RUNNER_TEMP/decmp.mjs"
+        env:
+          DECMP_REPORT: progress/${{ matrix.version }}.json
+          DECMP_VERSION: ${{ matrix.version }}
+
+      - if: hashFiles(format('progress/{0}.json', matrix.version)) != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.version }}_report
+          path: progress/${{ matrix.version }}.json

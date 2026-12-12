@@ -1,0 +1,71 @@
+# Code overlay 4 of Ace Combat 3: Electrosphere (Japan, Rev 1): entry 4 of
+# ACE.BPB (scripts/ac3disc.py). A bare image with no header: the game loads
+# it at 0x800CBFE8, right after its own cleared data (one slot for all four
+# overlays), and it calls into the game. Its first word is an id (7);
+# read-only data follows, then code, then writable data whose last bytes are
+# zero: the overlay's cleared data is part of the image, nothing past it is
+# referenced. It reaches the game's small data through the game's $gp.
+#
+# Target is the image itself; scripts/ac3disc.py and the build put the same
+# PS-X EXE header in front of it (<name>.exe) only so that the tools read
+# its load address as any program's.
+name: ac3_jpn1_ovl4
+sha1: 205de1e5c1e1310849d61efa82b549bcff61bb8e
+
+options:
+  platform: psx
+  basename: ovl4
+  base_path: ../..
+  target_path: disc/jpn1/ovl4.text
+  asm_path: asm/jpn1/ovl4
+  src_path: src/ovl4
+  build_path: build/jpn1
+  ld_script_path: config/jpn1/ovl4.ld
+  elf_path: build/jpn1/ovl4.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn1/symbol_addrs.ovl4.txt
+  undefined_funcs_auto_path: config/jpn1/undefined_funcs_auto.ovl4.txt
+  undefined_syms_auto_path: config/jpn1/undefined_syms_auto.ovl4.txt
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
+  disasm_unknown: true
+  do_c_func_detection: true
+  asm_inc_header: ""
+  subalign: 4
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
+  ld_align_section_vram_end: false
+  # The game's $gp: the overlay reaches the game's small data through it.
+  gp_value: 0x800BCB74
+
+segments:
+  - name: ovl4
+    type: code
+    start: 0x0
+    vram: 0x800CBFE8
+    subsegments:
+      # Read-only data: strings, constants, jump tables. Raw for now; it is to
+      # be divided among the C units as `.rodata`. Where a jump table is not
+      # on an 8-byte boundary counted from the piece before it, splat takes
+      # it for a new object: those are the pieces after the first.
+      - [0x0, rodata]
+      - [0x1674, rodata]
+
+      # Code, 0x800CD734-0x800CF2A8. Psy-Q objects are units of their own, named
+      # <library>_<object> from the signature that matched them (Psy-Q 4.5
+      # unless noted); `asm` where they are hand-written (BIOS call stubs, or
+      # instructions GCC does not emit). obj_<address> is an object no
+      # signature matched. The game's code is game_<address>, cut where the
+      # first function reaching a new piece of read-only data begins: first
+      # guesses at its objects.
+      - [0x174C, c, game_800CD734]
+      - [0x20D8, c, game_800CE0C0]
+
+      # Writable data, raw until tools/datac.py moves a unit's into its C.
+      - [0x32C0, data]
+
+  - [0x5564]

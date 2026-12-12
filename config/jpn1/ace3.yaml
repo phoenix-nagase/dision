@@ -1,0 +1,264 @@
+# The game program of Ace Combat 3: Electrosphere (Japan, Rev 1), ACE3.BIN,
+# a plain PS-X EXE that the boot program loads at 0x80010000 and starts.
+# Psy-Q's crt0 (2MBYTE.OBJ) opens the code, the game's own code follows,
+# then the SDK (libpad, libsn, libspu, libetc, libcd, libgte, libgpu,
+# libpress, libcard, libc2, libapi) and a hand-written routine at the end.
+#
+# Target is the image with the 2 KB PS-X EXE header stripped
+# (scripts/ac3disc.py writes it); tools/mkexe.py writes the header again.
+name: ac3_jpn1_ace3
+sha1: 52f03cccdc9f4707db3c44c3738c1383c66cac86
+
+options:
+  platform: psx
+  basename: ace3
+  base_path: ../..
+  target_path: disc/jpn1/ace3.text
+  asm_path: asm/jpn1/ace3
+  src_path: src/ace3
+  build_path: build/jpn1
+  ld_script_path: config/jpn1/ace3.ld
+  elf_path: build/jpn1/ace3.elf
+
+  compiler: GCC
+  symbol_addrs_path: config/jpn1/symbol_addrs.ace3.txt
+  undefined_funcs_auto_path: config/jpn1/undefined_funcs_auto.ace3.txt
+  undefined_syms_auto_path: config/jpn1/undefined_syms_auto.ace3.txt
+
+  # The code has no padding between objects (each starts where the last
+  # ends), so this finds no edges in it; the read-only data's jump
+  # tables suggest some (the rodata pieces below).
+  find_file_boundaries: true
+  disasm_unknown: true
+  do_c_func_detection: true
+  asm_inc_header: ""
+  subalign: 4
+  # Cleared data is a section group of its own that the image does not hold
+  # (NOLOAD): the link places it, and the build pads the image to a whole
+  # sector (tools/padimage.py).
+  ld_bss_is_noload: true
+  # Read-only data precedes code, as Sony's linker laid it out.
+  section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
+  ld_align_section_vram_end: false
+  # crt0 loads $gp with this value (0x800BCB74).
+  gp_value: 0x800BCB74
+
+segments:
+  - name: ace3
+    type: code
+    start: 0x0
+    vram: 0x80010000
+    # Cleared data runs from 0x800BCE40, inside the image's last sector,
+    # to 0x800CBFE8: the range crt0 clears.
+    bss_size: 0xEFE8
+    subsegments:
+      # Read-only data: strings, constants, jump tables. Raw for now; it is to
+      # be divided among the C units as `.rodata`. Where a jump table is not
+      # on an 8-byte boundary counted from the piece before it, splat takes
+      # it for a new object: those are the pieces after the first.
+      - [0x0, rodata]
+      - [0x14, rodata]
+      - [0x340, rodata]
+      - [0x474, rodata]
+      - [0x13520, rodata]
+      - [0x139E4, rodata]
+      - [0x13BC8, rodata]
+      - [0x13E04, rodata]
+      - [0x13E30, rodata]
+      - [0x141BC, rodata]
+      - [0x143B8, rodata]
+      - [0x14814, rodata]
+      - [0x148C8, rodata]
+      - [0x148F4, rodata]
+
+      # Code, 0x80025724-0x800B0130. Psy-Q objects are units of their own, named
+      # <library>_<object> from the signature that matched them (Psy-Q 4.5
+      # unless noted); `asm` where they are hand-written (BIOS call stubs, or
+      # instructions GCC does not emit). obj_<address> is an object no
+      # signature matched. The game's code is game_<address>, cut where the
+      # first function reaching a new piece of read-only data begins: first
+      # guesses at its objects.
+      - [0x15724, asm, crt0]                  # Psy-Q's crt0, 2MBYTE.OBJ
+      - [0x157E8, c, game_800257E8]
+      - [0x16694, c, game_80026694]
+      - [0x18848, c, game_80028848]
+      - [0x1A2C0, c, game_8002A2C0]
+      - [0x22518, c, game_80032518]
+      - [0x29230, c, game_80039230]
+      - [0x299D4, c, game_800399D4]
+      - [0x34C28, c, game_80044C28]
+      - [0x369EC, c, game_800469EC]
+      - [0x3DC38, c, game_8004DC38]
+      - [0x481C4, c, game_800581C4]
+      - [0x6F9E8, c, game_8007F9E8]
+      - [0x80210, c, game_80090210]
+      - [0x8B910, c, libpad_padmain]          # LIBPAD PADMAIN.OBJ
+      - [0x8C6E0, c, libpad_padif]            # LIBPAD PADIF.OBJ
+      - [0x8CD10, c, libpad_padentry]         # LIBPAD PADENTRY.OBJ
+      - [0x8D1D0, c, libpad_padcmd]           # LIBPAD PADCMD.OBJ
+      - [0x8DDD0, c, libpad_padportd]         # LIBPAD PADPORTD.OBJ
+      - [0x8E430, c, libpad_padseqd]          # LIBPAD PADSEQD.OBJ
+      - [0x8E8F0, c, libpad_waitrc2]          # LIBPAD WAITRC2.OBJ
+      - [0x8E9B0, c, libsn_divdi3]            # LIBSN _DIVDI3.OBJ
+      - [0x8EA48, c, libsn_udivdi3]           # LIBSN _UDIVDI3.OBJ
+      - [0x8EA68, c, libsn_udivmod]           # LIBSN _UDIVMOD.OBJ
+      - [0x8F078, c, libspu_s_ini]            # LIBSPU S_INI.OBJ
+      - [0x8F1D8, c, libspu_spu]              # LIBSPU SPU.OBJ
+      - [0x8FD18, c, libspu_s_dcb]            # LIBSPU S_DCB.OBJ
+      - [0x8FD48, c, libsnd_ut_roff]          # LIBSND UT_ROFF.OBJ
+      - [0x8FD68, c, libspu_s_q]              # LIBSPU S_Q.OBJ
+      - [0x8FDE8, c, libspu_s_sr]             # LIBSPU S_SR.OBJ
+      - [0x8FEB8, c, libspu_s_m_util]         # LIBSPU S_M_UTIL.OBJ
+      - [0x8FFC8, c, libspu_s_srmp]           # LIBSPU S_SRMP.OBJ
+      - [0x904A8, c, libspu_s_sra]            # LIBSPU S_SRA.OBJ
+      - [0x90978, c, libspu_s_srd]            # LIBSPU S_SRD.OBJ
+      - [0x909F8, c, libspu_s_srv]            # LIBSPU S_SRV.OBJ
+      - [0x90A28, c, libspu_s_sav]            # LIBSPU S_SAV.OBJ
+      - [0x90CE8, c, libspu_s_crwa]           # LIBSPU S_CRWA.OBJ
+      - [0x90E88, c, libspu_s_rdd]            # LIBSPU S_RDD.OBJ
+      - [0x90EF8, c, libspu_s_sk]             # LIBSPU S_SK.OBJ
+      - [0x910B8, c, libspu_s_r]              # LIBSPU S_R.OBJ
+      - [0x91118, c, libspu_s_w0]             # LIBSPU S_W0.OBJ
+      - [0x91278, c, libspu_s_stsa]           # LIBSPU S_STSA.OBJ
+      - [0x912D8, c, libspu_s_stm]            # LIBSPU S_STM.OBJ
+      - [0x91308, c, libspu_s_itc]            # LIBSPU S_ITC.OBJ
+      - [0x913B8, c, libspu_s_sca]            # LIBSPU S_SCA.OBJ
+      - [0x91738, c, libspu_sr_gaks]          # LIBSPU SR_GAKS.OBJ
+      - [0x91898, c, libspu_s_sva]            # LIBSPU S_SVA.OBJ
+      - [0x91E98, c, libspu_s_n2p]            # LIBSPU S_N2P.OBJ
+      - [0x92098, c, libetc_vsync]            # LIBETC VSYNC.OBJ
+      - [0x922A8, c, libetc_intr]             # LIBETC INTR.OBJ
+      - [0x92968, c, libetc_intr_vb]          # LIBETC INTR_VB.OBJ
+      - [0x92A88, c, libetc_intr_dma]         # LIBETC INTR_DMA.OBJ
+      - [0x92D28, c, obj_800A2D28]            # no signature matched
+      - [0x92D58, c, libcd_event]             # LIBCD EVENT.OBJ
+      - [0x92EA8, c, libcd_sys]               # LIBCD SYS.OBJ
+      - [0x934B8, c, libcd_bios]              # LIBCD BIOS.OBJ
+      - [0x94C28, c, libcd_iso9660]           # LIBCD ISO9660.OBJ
+      - [0x95598, c, libcd_cdread]            # LIBCD CDREAD.OBJ
+      - [0x95F68, c, libcd_s_002]             # LIBCD S_002.OBJ
+      - [0x960F8, c, libgte_geo_00]           # LIBGTE GEO_00.OBJ
+      - [0x961C8, c, libgte_geo_01]           # LIBGTE GEO_01.OBJ
+      - [0x96268, asm, libgte_msc00]          # LIBGTE MSC00.OBJ
+      - [0x962F8, asm, libgte_msc01]          # LIBGTE MSC01.OBJ
+      - [0x96388, asm, libgte_msc02]          # LIBGTE MSC02.OBJ
+      - [0x96638, asm, libgte_mtx_000]        # LIBGTE MTX_000.OBJ
+      - [0x96748, asm, libgte_mtx_003]        # LIBGTE MTX_003.OBJ
+      - [0x968A8, asm, libgte_mtx_004]        # LIBGTE MTX_004.OBJ
+      - [0x96A08, asm, libgte_mtx_00b]        # LIBGTE MTX_00B.OBJ
+      - [0x96B18, asm, libgte_mtx_01]         # LIBGTE MTX_01.OBJ
+      - [0x96C58, asm, libgte_mtx_03]         # LIBGTE MTX_03.OBJ
+      - [0x96D68, asm, libgte_mtx_04]         # LIBGTE MTX_04.OBJ
+      - [0x96E78, asm, libgte_mtx_06]         # LIBGTE MTX_06.OBJ
+      - [0x96ED8, c, libgte_mtx_07]           # LIBGTE MTX_07.OBJ
+      - [0x96F08, c, libgte_mtx_08]           # LIBGTE MTX_08.OBJ
+      - [0x97048, asm, libgte_mtx_09]         # LIBGTE MTX_09.OBJ
+      - [0x97078, asm, libgte_mtx_11]         # LIBGTE MTX_11.OBJ
+      - [0x970A8, asm, libgte_mtx_12]         # LIBGTE MTX_12.OBJ
+      - [0x970C8, asm, libgte_reg08]          # LIBGTE REG08.OBJ
+      - [0x970E8, asm, obj_800A70E8]          # no signature matched
+      - [0x970F8, asm, libgte_reg10]          # LIBGTE REG10.OBJ
+      - [0x97118, asm, libgte_reg12]          # LIBGTE REG12.OBJ
+      - [0x97138, asm, obj_800A7138]          # no signature matched
+      - [0x97148, asm, libgte_smp_00]         # LIBGTE SMP_00.OBJ
+      - [0x97358, asm, libgte_smp_02]         # LIBGTE SMP_02.OBJ
+      - [0x97388, asm, libgte_smp_03]         # LIBGTE SMP_03.OBJ
+      - [0x973E8, asm, libgte_smp_04]         # LIBGTE SMP_04.OBJ
+      - [0x97418, asm, libgte_smp_05]         # LIBGTE SMP_05.OBJ
+      - [0x97448, c, libgte_fgo_00]           # LIBGTE FGO_00.OBJ
+      - [0x97488, c, libgte_fgo_01]           # LIBGTE FGO_01.OBJ
+      - [0x97718, c, libgte_fgo_02]           # LIBGTE FGO_02.OBJ
+      - [0x979A8, asm, libgte_rmat_01]        # LIBGTE RMAT_01.OBJ
+      - [0x97BB8, c, libgte_ratan]            # LIBGTE RATAN.OBJ
+      - [0x97D38, asm, libgte_patchgte]       # LIBGTE PATCHGTE.OBJ
+      - [0x97E18, c, libgpu_sys]              # LIBGPU SYS.OBJ
+      - [0x9AD48, c, libgpu_tmd]              # LIBGPU TMD.OBJ
+      - [0x9C5C8, c, libgpu_e03]              # LIBGPU E03.OBJ
+      - [0x9C688, c, libgpu_e04]              # LIBGPU E04.OBJ
+      - [0x9C6C8, c, libgpu_p00]              # LIBGPU P00.OBJ
+      - [0x9C708, c, libgpu_p01]              # LIBGPU P01.OBJ
+      - [0x9C728, c, libgpu_p08]              # LIBGPU P08.OBJ
+      - [0x9C758, c, libgpu_p33]              # LIBGPU P33.OBJ
+      - [0x9C788, c, libgpu_p35]              # LIBGPU P35.OBJ
+      - [0x9C7F8, c, libgpu_p41]              # LIBGPU P41.OBJ
+      - [0x9C898, c, libpress_libpress]       # LIBPRESS LIBPRESS.OBJ, Psy-Q 4.6
+      - [0x9CF28, asm, libpress_vlc_c]        # LIBPRESS VLC_C.OBJ
+      - [0x9D2A8, c, libpress_build]          # LIBPRESS BUILD.OBJ
+      - [0x9D398, c, obj_800AD398]            # no signature matched
+      - [0x9D3A8, asm, libapi_c112]           # LIBAPI C112.OBJ
+      - [0x9D3B8, asm, libcard_c171]          # LIBCARD C171.OBJ
+      - [0x9D3C8, asm, libcard_c172]          # LIBCARD C172.OBJ
+      - [0x9D3D8, c, libcard_card]            # LIBCARD CARD.OBJ
+      - [0x9D418, asm, libcard_a78]           # LIBCARD A78.OBJ
+      - [0x9D428, asm, libcard_a80]           # LIBCARD A80.OBJ
+      - [0x9D438, c, libcard_init]            # LIBCARD INIT.OBJ
+      - [0x9D538, asm, libcard_a74]           # LIBCARD A74.OBJ
+      - [0x9D548, asm, libcard_a75]           # LIBCARD A75.OBJ
+      - [0x9D558, asm, libcard_a76]           # LIBCARD A76.OBJ
+      - [0x9D568, asm, libcard_patch]         # LIBCARD PATCH.OBJ
+      - [0x9D788, c, libcard_end]             # LIBCARD END.OBJ
+      - [0x9D808, c, libcard_format]          # LIBCARD FORMAT.OBJ
+      - [0x9DBC8, asm, libcard_a79]           # LIBCARD A79.OBJ
+      - [0x9DBD8, asm, libcard_a92]           # LIBCARD A92.OBJ
+      - [0x9DBE8, c, libc2_bzero]             # LIBC2 BZERO.OBJ
+      - [0x9DC18, c, libc2_ctype]             # LIBC2 CTYPE.OBJ
+      - [0x9DC88, c, libc2_memchr]            # LIBC2 MEMCHR.OBJ
+      - [0x9DCD8, c, libc2_memcpy]            # LIBC2 MEMCPY.OBJ
+      - [0x9DD18, c, libc2_memset]            # LIBC2 MEMSET.OBJ
+      - [0x9DD48, c, libc2_rand]              # LIBC2 RAND.OBJ
+      - [0x9DD88, c, libc2_strcat]            # LIBC2 STRCAT.OBJ
+      - [0x9DE38, c, libc2_strcmp]            # LIBC2 STRCMP.OBJ
+      - [0x9DEA8, c, libc2_strcpy]            # LIBC2 STRCPY.OBJ
+      - [0x9DEF8, c, libc2_strlen]            # LIBC2 STRLEN.OBJ
+      - [0x9DF38, c, libc2_strncmp]           # LIBC2 STRNCMP.OBJ
+      - [0x9DFB8, c, libc2_printf]            # LIBC2 PRINTF.OBJ
+      - [0x9DFF8, c, libc2_prnt]              # LIBC2 PRNT.OBJ
+      - [0x9E698, c, libc2_putchar]           # LIBC2 PUTCHAR.OBJ
+      - [0x9E8F8, c, libc2_sprintf]           # LIBC2 SPRINTF.OBJ
+      - [0x9F178, c, libc_memmove]            # LIBC MEMMOVE.OBJ
+      - [0x9F1E8, c, libc2_puts]              # LIBC2 PUTS.OBJ
+      - [0x9F248, c, libc2_setjmp]            # LIBC2 SETJMP.OBJ
+      - [0x9F2C8, asm, libapi_c57]            # LIBAPI C57.OBJ
+      - [0x9F2D8, asm, libapi_c68]            # LIBAPI C68.OBJ
+      - [0x9F2E8, asm, libapi_c73]            # LIBAPI C73.OBJ
+      - [0x9F2F8, asm, libapi_c114]           # LIBAPI C114.OBJ
+      - [0x9F318, asm, libapi_a07]            # LIBAPI A07.OBJ
+      - [0x9F328, asm, libapi_a08]            # LIBAPI A08.OBJ
+      - [0x9F338, asm, libapi_a09]            # LIBAPI A09.OBJ
+      - [0x9F348, asm, libapi_a10]            # LIBAPI A10.OBJ
+      - [0x9F358, asm, libapi_a11]            # LIBAPI A11.OBJ
+      - [0x9F368, asm, libapi_a12]            # LIBAPI A12.OBJ
+      - [0x9F378, asm, libapi_a13]            # LIBAPI A13.OBJ
+      - [0x9F388, asm, libapi_a23]            # LIBAPI A23.OBJ
+      - [0x9F398, asm, libapi_a24]            # LIBAPI A24.OBJ
+      - [0x9F3A8, asm, libapi_a25]            # LIBAPI A25.OBJ
+      - [0x9F3B8, asm, libapi_a36]            # LIBAPI A36.OBJ
+      - [0x9F3C8, asm, libapi_a37]            # LIBAPI A37.OBJ
+      - [0x9F3D8, asm, libapi_a50]            # LIBAPI A50.OBJ
+      - [0x9F3E8, asm, libapi_a51]            # LIBAPI A51.OBJ
+      - [0x9F3F8, asm, libapi_a52]            # LIBAPI A52.OBJ
+      - [0x9F408, asm, libapi_a53]            # LIBAPI A53.OBJ
+      - [0x9F418, asm, libapi_a54]            # LIBAPI A54.OBJ
+      - [0x9F428, asm, libapi_a67]            # LIBAPI A67.OBJ
+      - [0x9F438, asm, libapi_a81]            # LIBAPI A81.OBJ
+      - [0x9F448, asm, libapi_a91]            # LIBAPI A91.OBJ
+      - [0x9F458, asm, libapi_l02]            # LIBAPI L02.OBJ
+      - [0x9F468, asm, libapi_l03]            # LIBAPI L03.OBJ
+      - [0x9F478, asm, libapi_l10]            # LIBAPI L10.OBJ
+      - [0x9F488, c, libapi_counter]          # LIBAPI COUNTER.OBJ
+      - [0x9F5F8, c, libapi_first]            # LIBAPI FIRST.OBJ
+      - [0x9F898, asm, libapi_a66]            # LIBAPI A66.OBJ
+      - [0x9F8A8, c, libapi_pad]              # LIBAPI PAD.OBJ
+      - [0x9FBA8, asm, libapi_a18]            # LIBAPI A18.OBJ
+      - [0x9FBB8, asm, libapi_a19]            # LIBAPI A19.OBJ
+      - [0x9FBC8, asm, libapi_a20]            # LIBAPI A20.OBJ
+      - [0x9FBD8, asm, libapi_a21]            # LIBAPI A21.OBJ
+      - [0x9FBE8, asm, libapi_patch]          # LIBAPI PATCH.OBJ
+      - [0x9FC88, asm, libapi_chclrpad]       # LIBAPI CHCLRPAD.OBJ
+      - [0x9FCF8, asm, obj_800AFCF8]          # no signature matched
+
+      # Writable data, raw until tools/datac.py moves a unit's into its C.
+      - [0xA0130, data]
+      - {start: 0xACE40, type: bss, vram: 0x800BCE40}
+
+  - [0xAD000]

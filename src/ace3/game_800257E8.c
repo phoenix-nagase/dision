@@ -1,0 +1,33 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800257E8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025B00);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025BC8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025DDC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025E38);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025EA0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025F68);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025FE8);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026044);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026050);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800260C0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", main);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026350);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_8002654C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800265F0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026628);
