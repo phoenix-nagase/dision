@@ -38,6 +38,7 @@ extract_hook = "scripts/ac3disc.py"
 # compiler's div macro (ace3's func_8002CA2C); only two hand-written GTE
 # routines of ace3 have a bare div.
 [build]
+compiler = "gcc-2.8.1-psx"
 cc1_flags = ["-O2"]
 maspsx_flags = ["--aspsx-version=2.86", "--expand-div", "--use-comm-section", "--max-comm-alignment=4"]
 
