@@ -1,9 +1,9 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCB98 *D_800BCB98;
-Unk800BCE60 *D_800BCE60;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026694);
 
