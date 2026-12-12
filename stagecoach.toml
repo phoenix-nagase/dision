@@ -69,15 +69,16 @@ description = "`ACE3.BIN`, the game"
 category = "ace3 (the game)"
 
 # The code overlays, ACE.BPB entries 1 to 4: bare images that load into one
-# slot, the end of the game program's cleared data, and reach the game's
-# small data through its $gp. Their cleared data is inside the image (its
+# slot, the end of the game program's cleared data. They reach the game's
+# small data and their own with lui, never through $gp: built -G0
+# (ovl1's func_800DA4F4 and func_800D4140). Their cleared data is inside the image (its
 # zero tail) and nothing past it is referenced, so `end` is the image's end.
 [programs.ovl1]
 load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x800DDA7C
 text = [0x800CC5D8, 0x800DCB00]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 1, overlay"
 category = "Overlays"
 
@@ -86,7 +87,7 @@ load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x80112E34
 text = [0x800CD7C0, 0x801097A8]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 2, overlay"
 category = "Overlays"
 
@@ -95,7 +96,7 @@ load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x8011EAC8
 text = [0x8011B328, 0x8011E854]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 3, overlay"
 category = "Overlays"
 
@@ -104,7 +105,7 @@ load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x800D154C
 text = [0x800CD734, 0x800CF2A8]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 4, overlay"
 category = "Overlays"
 

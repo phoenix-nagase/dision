@@ -119,7 +119,10 @@ split: $(CONFIG)
 # 0x80194F88, first in the cleared data, fits a -G8 .sbss). Its SDK units
 # are -G0. In the game program and the overlays the game's own code
 # is -G8 (it reaches the game's small data through $gp); the SDK's objects,
-# named here, are -G0. Named this way round so that splitting a game unit
+# named here, are -G0. The overlays are -G0 throughout: no instruction of
+# the four uses $gp, though each has small data of its own (ovl1's
+# func_800DA4F4 stores through such a pointer with lui; func_800D4140 reads
+# the game's 0x800BCE60 with lui). Named this way round so that splitting a game unit
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
@@ -141,14 +144,6 @@ ACE3_G0 := libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padp
            libc2_putchar libc2_sprintf libc_memmove libc2_puts libc2_setjmp \
            libapi_counter libapi_first libapi_pad
 $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard src/ace3/*.c))): SDATA_G := 8
-OVL1_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL1_G0:%=src/ovl1/%.c),$(wildcard src/ovl1/*.c))): SDATA_G := 8
-OVL2_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL2_G0:%=src/ovl2/%.c),$(wildcard src/ovl2/*.c))): SDATA_G := 8
-OVL3_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL3_G0:%=src/ovl3/%.c),$(wildcard src/ovl3/*.c))): SDATA_G := 8
-OVL4_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL4_G0:%=src/ovl4/%.c),$(wildcard src/ovl4/*.c))): SDATA_G := 8
 
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.
