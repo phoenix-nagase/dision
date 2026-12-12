@@ -112,12 +112,17 @@ split: $(CONFIG)
 	    rm -rf asm/$(REGION)/$(p) config/$(REGION)/$(p).ld && \
 	    $(PYTHON) -m splat split config/$(REGION)/$(p).yaml >/dev/null &&) true
 
-# The units built with a non-zero small-data threshold. The boot program is
-# -G0 throughout. In the game program and the overlays the game's own code
+# The units built with a non-zero small-data threshold. In jpn1 the boot
+# program's game unit reaches its small data (0x80194F40-0x80194F88) through
+# $gp, so it is not -G0 as USA's was measured: func_80124030 matches at -G4
+# or -G8, and -G8 is taken, as in the game program (the 8-byte object at
+# 0x80194F88, first in the cleared data, fits a -G8 .sbss). Its SDK units
+# are -G0. In the game program and the overlays the game's own code
 # is -G8 (it reaches the game's small data through $gp); the SDK's objects,
 # named here, are -G0. Named this way round so that splitting a game unit
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
+$(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 ACE3_G0 := libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \

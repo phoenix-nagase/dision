@@ -259,3 +259,4 @@ _padSetMainMode = 0x80135D68; // type:func
 _padCmdParaMode = 0x80135EB4; // type:func
 setRC2wait = 0x80136558; // type:func
 chkRC2wait = 0x80136578; // type:func
+func_80124030 = 0x80124030; // type:func

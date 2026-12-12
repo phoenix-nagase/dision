@@ -1,12 +1,22 @@
 #include "common.h"
 
+u16 D_80194F48;
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", main);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80123BEC);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80123E14);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124030);
+u16 func_80124030(void)
+{
+    u16 v = D_80194F48;
+    u16 bit = v & 1;
+
+    D_80194F48 = ((s16)v >> 1) | (bit << 14);
+    D_80194F48 ^= bit << 3;
+    return D_80194F48;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124060);
 

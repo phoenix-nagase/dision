@@ -46,8 +46,9 @@ maspsx_flags = ["--aspsx-version=2.86", "--expand-div", "--use-comm-section", "-
 # config/<release>/symbol_addrs.<name>.txt; the boot program's to src/,
 # include/ and symbol_addrs.txt.
 # The boot program stays resident at 0x80120000. Its code: the game's own
-# (0x801233E8, main) and then Psy-Q's crt0 and libraries. Built -G0, as
-# measured on the USA release; crt0 sets $gp all the same.
+# (0x801233E8, main) and then Psy-Q's crt0 and libraries. The libraries are
+# -G0; the game unit is -G8 in jpn1 (the Makefile names it), where it reaches
+# 0x80194F40-0x80194F88 through $gp (func_80124030; USA's was measured -G0).
 [programs.main]
 load = 0x80120000
 gp = 0x80194F40
