@@ -1,4 +1,8 @@
 #include "common.h"
+#include "ovl1/structs.h"
+
+/* Used by this file alone; defined in another (a common in commons.c). */
+extern Unk800DD910 *D_800DD910;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
@@ -115,7 +119,10 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA49C);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA4DC);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA4F4);
+void func_800DA4F4(s32 arg0)
+{
+    D_800DD910->f8 = arg0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA504);
 

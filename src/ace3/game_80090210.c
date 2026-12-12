@@ -1,4 +1,6 @@
 #include "common.h"
+#include "ace3/structs.h"
+#include "ace3/variables.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
@@ -162,4 +164,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B6B8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B7CC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B904);
+void func_8009B904(void)
+{
+    D_800BCE60->f44 = 0;
+}

@@ -6,4 +6,6 @@
 
 #include "../structs.h"
 
+typedef struct { char pad0[8]; s32 f8; } Unk800DD910;
+
 #endif /* OVL1_STRUCTS_H */

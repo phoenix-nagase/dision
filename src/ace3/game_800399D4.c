@@ -1,4 +1,10 @@
 #include "common.h"
+#include "ace3/structs.h"
+
+/* Used by this file alone; defined in another (a common in commons.c). */
+Unk800BCFD8 D_800BCFD8;
+u8 D_800BCEC8;
+u8 D_800BCFD4;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
@@ -22,7 +28,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A598);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A5C0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A624);
+s32 func_8003A624(void)
+{
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A62C);
 
@@ -118,7 +127,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800409AC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800409D4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040A18);
+s32 func_80040A18(void)
+{
+    D_800BCEC8 = 0;
+    return 0xFF;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040A24);
 
@@ -136,7 +149,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041640);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041654);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041670);
+u8 func_80041670(void)
+{
+    return D_800BCFD4;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004167C);
 
@@ -162,11 +178,22 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042544);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004287C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800428EC);
+void func_800428EC(void)
+{
+    D_800BCFD8.f0 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800428F8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004291C);
+void func_8004291C(s32 arg0)
+{
+    Unk800BCFD8 *p;
+
+    D_800BCFD8.f0 = 1;
+    p = &D_800BCFD8;
+    p->f1 = arg0 + 12;
+    p->f2 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042938);
 

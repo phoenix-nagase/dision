@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/structs.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800257E8);
 
@@ -16,7 +17,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025F68);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025FE8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026044);
+s32 func_80026044(void)
+{
+    return 0x60000004;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026050);
 

@@ -29,19 +29,26 @@ extract_hook = "scripts/ac3disc.py"
 
 # How the Makefile runs the compiler and maspsx on a C unit, besides -quiet
 # and -G (its CC1FLAGS and MASPSXFLAGS). GCC 2.8.1 at -O2 (four functions of the
-# USA release compiled byte-identical with it); addresses formed with `addiu r,$gp` mean ASPSX 2.80 or later,
-# for which 2.86 stands in. A first guess, untested on C yet.
+# USA release compiled byte-identical with it, and jpn1's first C).
+# Addresses formed with `addiu r,$gp` mean ASPSX 2.80 or later (maspsx's
+# 2.79 and below give lui/addiu: ace3's func_8004291C); 2.86 stands in, as
+# maspsx models nothing between 2.80 and 2.86. --expand-div everywhere: every
+# compiled division in the image, game and SDK, carries the divide-by-zero
+# (and, signed, the overflow) check, which ASPSX wrote when it expanded the
+# compiler's div macro (ace3's func_8002CA2C); only two hand-written GTE
+# routines of ace3 have a bare div.
 [build]
 cc1_flags = ["-O2"]
-maspsx_flags = ["--aspsx-version=2.86", "--use-comm-section", "--max-comm-alignment=4"]
+maspsx_flags = ["--aspsx-version=2.86", "--expand-div", "--use-comm-section", "--max-comm-alignment=4"]
 
 # The programs, the boot executable first. Each one's sources default to
 # src/<name>/, its own headers to include/<name>/ and its symbols to
 # config/<release>/symbol_addrs.<name>.txt; the boot program's to src/,
 # include/ and symbol_addrs.txt.
 # The boot program stays resident at 0x80120000. Its code: the game's own
-# (0x801233E8, main) and then Psy-Q's crt0 and libraries. Built -G0, as
-# measured on the USA release; crt0 sets $gp all the same.
+# (0x801233E8, main) and then Psy-Q's crt0 and libraries. The libraries are
+# -G0; the game unit is -G8 in jpn1 (the Makefile names it), where it reaches
+# 0x80194F40-0x80194F88 through $gp (func_80124030; USA's was measured -G0).
 [programs.main]
 load = 0x80120000
 gp = 0x80194F40
@@ -61,16 +68,22 @@ sdata_g = 8
 description = "`ACE3.BIN`, the game"
 category = "ace3 (the game)"
 
+# A global several units use is declared in the program's variables.h while
+# it has only an address name.
+[programs.ace3.decl_headers]
+D = "variables.h"
+
 # The code overlays, ACE.BPB entries 1 to 4: bare images that load into one
-# slot, the end of the game program's cleared data, and reach the game's
-# small data through its $gp. Their cleared data is inside the image (its
+# slot, the end of the game program's cleared data. They reach the game's
+# small data and their own with lui, never through $gp: built -G0
+# (ovl1's func_800DA4F4 and func_800D4140). Their cleared data is inside the image (its
 # zero tail) and nothing past it is referenced, so `end` is the image's end.
 [programs.ovl1]
 load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x800DDA7C
 text = [0x800CC5D8, 0x800DCB00]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 1, overlay"
 category = "Overlays"
 
@@ -79,7 +92,7 @@ load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x80112E34
 text = [0x800CD7C0, 0x801097A8]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 2, overlay"
 category = "Overlays"
 
@@ -88,7 +101,7 @@ load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x8011EAC8
 text = [0x8011B328, 0x8011E854]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 3, overlay"
 category = "Overlays"
 
@@ -97,7 +110,7 @@ load = 0x800CBFE8
 gp = 0x800BCB74
 end = 0x800D154C
 text = [0x800CD734, 0x800CF2A8]
-sdata_g = 8
+sdata_g = 0
 description = "`ACE.BPB` entry 4, overlay"
 category = "Overlays"
 

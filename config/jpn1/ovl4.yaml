@@ -4,7 +4,8 @@
 # overlays), and it calls into the game. Its first word is an id (7);
 # read-only data follows, then code, then writable data whose last bytes are
 # zero: the overlay's cleared data is part of the image, nothing past it is
-# referenced. It reaches the game's small data through the game's $gp.
+# referenced. It reaches the game's small data with lui: no instruction of
+# the four overlays uses $gp.
 #
 # Target is the image itself; scripts/ac3disc.py and the build put the same
 # PS-X EXE header in front of it (<name>.exe) only so that the tools read
@@ -39,7 +40,7 @@ options:
   # Read-only data precedes code, as Sony's linker laid it out.
   section_order: [".rodata", ".text", ".data", ".sbss", ".bss"]
   ld_align_section_vram_end: false
-  # The game's $gp: the overlay reaches the game's small data through it.
+  # The game's $gp, for the link; the overlay's code never uses it.
   gp_value: 0x800BCB74
 
 segments:

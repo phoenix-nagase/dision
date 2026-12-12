@@ -5,4 +5,6 @@
 
 #include "structs.h"
 
+u32 func_8002B5FC(void);
+
 #endif /* ACE3_FUNCTIONS_H */

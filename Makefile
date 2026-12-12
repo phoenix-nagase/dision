@@ -27,13 +27,15 @@ MASPSX      := $(PYTHON) $(MASPSX_DIR)/maspsx.py
 # The same options as [build] in stagecoach.toml: the tools compile a
 # candidate with those. Ace Combat 3 was compiled by GCC 2.8.1 (its
 # epilogues pop the frame in the branch delay slot) and assembled by an ASPSX
-# of 2.80 or later (addresses formed with `addiu r,$gp`); 2.86 stands in.
-# --use-comm-section keeps a common a common, so the link resolves it to the
-# split data's label. A first guess: no C has been matched yet.
+# of 2.80 or later (addresses formed with `addiu r,$gp`, ace3's
+# func_8004291C); 2.86 stands in. --expand-div: ASPSX expanded every
+# division with the divide-by-zero and overflow checks (ace3's func_8002CA2C;
+# every compiled division of the image has them). --use-comm-section keeps a
+# common a common, so the link resolves it to the split data's label.
 ASPSX_VER   := 2.86
 SDATA_G     ?= 0
-MASPSXFLAGS = --aspsx-version=$(ASPSX_VER) --use-comm-section --max-comm-alignment=4 \
-              -G$(SDATA_G)
+MASPSXFLAGS = --aspsx-version=$(ASPSX_VER) --expand-div --use-comm-section \
+              --max-comm-alignment=4 -G$(SDATA_G)
 CC1FLAGS    = -quiet -O2 -G$(SDATA_G)
 CPPFLAGS    := -lang-c -undef -D__GNUC__=2 -D__GNUC_MINOR__=8 -Iinclude -Ibuild/$(REGION) \
                $(REGION_DEF)
@@ -110,12 +112,20 @@ split: $(CONFIG)
 	    rm -rf asm/$(REGION)/$(p) config/$(REGION)/$(p).ld && \
 	    $(PYTHON) -m splat split config/$(REGION)/$(p).yaml >/dev/null &&) true
 
-# The units built with a non-zero small-data threshold. The boot program is
-# -G0 throughout. In the game program and the overlays the game's own code
+# The units built with a non-zero small-data threshold. In jpn1 the boot
+# program's game unit reaches its small data (0x80194F40-0x80194F88) through
+# $gp, so it is not -G0 as USA's was measured: func_80124030 matches at -G4
+# or -G8, and -G8 is taken, as in the game program (the 8-byte object at
+# 0x80194F88, first in the cleared data, fits a -G8 .sbss). Its SDK units
+# are -G0. In the game program and the overlays the game's own code
 # is -G8 (it reaches the game's small data through $gp); the SDK's objects,
-# named here, are -G0. Named this way round so that splitting a game unit
+# named here, are -G0. The overlays are -G0 throughout: no instruction of
+# the four uses $gp, though each has small data of its own (ovl1's
+# func_800DA4F4 stores through such a pointer with lui; func_800D4140 reads
+# the game's 0x800BCE60 with lui). Named this way round so that splitting a game unit
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
+$(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 ACE3_G0 := libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
@@ -134,21 +144,10 @@ ACE3_G0 := libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padp
            libc2_putchar libc2_sprintf libc_memmove libc2_puts libc2_setjmp \
            libapi_counter libapi_first libapi_pad
 $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard src/ace3/*.c))): SDATA_G := 8
-OVL1_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL1_G0:%=src/ovl1/%.c),$(wildcard src/ovl1/*.c))): SDATA_G := 8
-OVL2_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL2_G0:%=src/ovl2/%.c),$(wildcard src/ovl2/*.c))): SDATA_G := 8
-OVL3_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL3_G0:%=src/ovl3/%.c),$(wildcard src/ovl3/*.c))): SDATA_G := 8
-OVL4_G0 :=
-$(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(OVL4_G0:%=src/ovl4/%.c),$(wildcard src/ovl4/*.c))): SDATA_G := 8
 
-# The units maspsx expands division in (the divide-by-zero check, bnez and
-# break 7, after each divide; tools/trycc.py --expand-div). The game's
-# divisions carry the check, so likely every game unit; none listed until a
-# unit with a division matches.
+# maspsx expands division with its checks in every unit (MASPSXFLAGS
+# above), so no unit is listed here; tools/permute.py reads this line.
 EXPAND_DIV :=
-$(EXPAND_DIV:%.c=$(BUILD)/%.c.o): MASPSXFLAGS += --expand-div
 
 $(BUILD)/%.s.o: %.s
 	@mkdir -p $(dir $@)

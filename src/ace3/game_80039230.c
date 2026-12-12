@@ -1,8 +1,12 @@
 #include "common.h"
+#include "ace3/structs.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039230);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039380);
+s32 func_80039380(s32 arg0)
+{
+    return arg0 + 4;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039388);
 
