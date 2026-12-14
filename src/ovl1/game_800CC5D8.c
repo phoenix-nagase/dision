@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC5D8);
 

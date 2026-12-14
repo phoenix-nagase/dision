@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "ovl1/structs.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
