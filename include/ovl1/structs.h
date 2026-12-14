@@ -7,7 +7,7 @@
 #include "../structs.h"
 #include "psyq/libgpu.h"
 
-typedef struct { char pad0[8]; s32 f8; } Unk800DD910;
+typedef struct { s32 f0; s32 f4; s32 f8; } Unk800DD910;
 
 typedef struct {
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
