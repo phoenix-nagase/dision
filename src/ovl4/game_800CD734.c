@@ -41,7 +41,6 @@ INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CDFEC);
 
 void func_800CE040(void)
 {
-    int pad;
 
     func_800CDFEC();
     func_800CE154(0x20);
