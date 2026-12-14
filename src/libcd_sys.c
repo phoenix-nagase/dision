@@ -14,6 +14,8 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdFlush);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdSetDebug);
 
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", D_80122D68);
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdComstr);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdIntstr);

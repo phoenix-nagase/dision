@@ -51,11 +51,27 @@ segments:
     # to 0x801CEE00: the range crt0 clears.
     bss_size: 0x39E00
     subsegments:
-      # Read-only data: strings, constants, jump tables. Raw for now; it is to
-      # be divided among the C units as `.rodata`. Where a jump table is not
-      # on an 8-byte boundary counted from the piece before it, splat takes
-      # it for a new object: those are the pieces after the first.
-      - [0x0, rodata]
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata`: a piece runs from the first object the unit's functions use
+      # to the next unit's (the SDK's pieces are in the order the linker put
+      # them, not the order of their code).
+      - [0x0, .rodata, game_801233E8]
+      - [0x2940, .rodata, libgpu_sys]
+      - [0x2B28, .rodata, libc2_prnt]
+      - [0x2D48, .rodata, libcd_event]
+      - [0x2D68, .rodata, libcd_sys]
+      - [0x2EB4, .rodata, libcd_bios]
+      - [0x2FD8, .rodata, libc2_puts]
+      - [0x2FE8, .rodata, libcd_iso9660]
+      - [0x31D8, .rodata, libcd_cdread]
+      - [0x3228, .rodata, libetc_vsync]
+      - [0x326C, .rodata, libetc_intr]
+      - [0x32A8, .rodata, libetc_intr_dma]
+      - [0x32D8, .rodata, libsnd_sstick]
+      - [0x32F8, .rodata, libspu_spu]
+      - [0x3348, .rodata, libspu_s_sca]
+      - [0x3388, .rodata, libspu_s_sva]
+      - [0x33C8, .rodata, libpad_padentry]
 
       # Code, 0x801233E8-0x80136618. Psy-Q objects are units of their own, named
       # <library>_<object> from the signature that matched them (Psy-Q 4.5
