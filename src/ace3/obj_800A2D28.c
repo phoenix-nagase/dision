@@ -6,11 +6,11 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-extern int D_800B61B4;   /* CD_debug */
-int func_800A2D28(int value);   /* CdSetDebug */
-int func_800A2D3C(void);   /* ReadInitPadFlag */
+extern int D_800B61B4;   /* the video mode */
+int func_800A2D28(int value);   /* SetVideoMode (LIBETC VMODE.OBJ): sets the video mode, returns the previous one. */
+int func_800A2D3C(void);
 
-/* CdSetDebug */
+/* SetVideoMode (LIBETC VMODE.OBJ): sets the video mode, returns the previous one. */
 int func_800A2D28(int value) {
     int previous = D_800B61B4;
 
@@ -18,7 +18,7 @@ int func_800A2D28(int value) {
     return previous;
 }
 
-/* ReadInitPadFlag */
+/* GetVideoMode */
 int func_800A2D3C(void) {
     return D_800B61B4;
 }

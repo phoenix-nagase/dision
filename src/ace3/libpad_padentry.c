@@ -1,10 +1,30 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/libspu.h"
+#include "psyq/libpress.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadChkVsync);
+/* LIBPAD PADENTRY.OBJ: the public entries, each a call of PADMAIN.OBJ's. */
+int _padChkVsync(void);
+void _padStartCom(void);
+void _padStopCom(void);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadStartCom);
+int PadChkVsync(void) {
+    return _padChkVsync();
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadStopCom);
+void PadStartCom(void) {
+    _padStartCom();
+}
+
+void PadStopCom(void) {
+    _padStopCom();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadChkMtap);
 
