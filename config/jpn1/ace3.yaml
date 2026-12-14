@@ -56,6 +56,17 @@ segments:
       # `.rodata`: a piece runs from the first object the unit's functions
       # use to the next unit's (every object but one is used by one unit).
       # Two pieces stay raw, with the reason above each.
+      #
+      # The game's units are -G8, and in a -G8 object retail has every
+      # literal and constant before every jump table (the compiler deferred
+      # the function bodies, tables included), where the build's compiler
+      # writes each where its function is. A switch can be written in C
+      # anywhere. A literal can, unless the table of an earlier function of
+      # its unit follows it in the image: the objects at 0x38C-0x474,
+      # 0x134F8, 0x14420, 0x14630 and 0x1479C-0x14814, which are the
+      # INCLUDE_RODATA lines above an earlier function's stub. Those need
+      # the unit cut at its objects (a run of constants, then tables) and
+      # the literals moved ahead of the tables in the compiler's output.
       - [0x0, .rodata, game_800257E8]
       - [0x14, .rodata, game_80026694]
       - [0x340, .rodata, game_80028848]
