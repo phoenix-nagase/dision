@@ -17,6 +17,7 @@ void func_800626E0(void *arg0, Unk1F800000 *arg1);
 void func_80062BD4(void *arg0, Unk1F800000 *arg1);
 void func_800637B0(void *arg0, Unk1F800000 *arg1);
 void func_8006477C(s32 arg0, s32 arg1);
+void func_80066C18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_80066C80(void *arg0, Unk1F800000 *arg1);
 void func_80066DCC(void *arg0, Unk1F800000 *arg1);
 void func_80067088(void *arg0, Unk1F800000 *arg1);
