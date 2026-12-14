@@ -111,6 +111,7 @@ typedef struct {
     u8 f119;
     u8 f11A;
     u8 f11B;
+    u8 f11C[100];
 } Unk800DDA48_2FC;
 
 typedef struct {
@@ -128,7 +129,9 @@ typedef struct {
     char f2B4[2][26]; /* file names */
     char pad2E8[0x14];
     Unk800DDA48_2FC *f2FC[2];
-    char pad304[0x32];
+    char pad304[0x10];
+    Unk800DDA48_2FC *f314;
+    char pad318[0x1E];
     u8 f336;
     char pad337[0x11];
     u8 f348[2];

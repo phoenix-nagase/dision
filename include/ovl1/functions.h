@@ -20,8 +20,9 @@ extern void func_8002DB4C(s32);
 extern void D_8009B904(void);
 /* The game program's SetDrawMode. */
 extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
-/* The game program's strcpy, sprintf, nextfile and firstfile. */
+/* The game program's strcpy, printf, sprintf, nextfile and firstfile. */
 extern char *func_800ADEA8(char *, char *);
+extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);
 extern struct DIRENTRY *func_800AF428(struct DIRENTRY *);
 extern struct DIRENTRY *func_800AF5F8(char *, struct DIRENTRY *);

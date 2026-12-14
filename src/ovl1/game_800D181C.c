@@ -7,6 +7,7 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 extern char D_800DDA38[];
 extern char D_800CC52C[];
+extern char D_800CC470[];
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
 
@@ -243,7 +244,32 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4190);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D41C8);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4658);
+void func_800D4658(void)
+{
+    s32 i;
+    Unk800DDA48_2FC *dst = D_800DDA48->f314;
+    Unk800BCE60_95C *q = &D_800BCE60->f95C;
+
+    func_800ADFB8(D_800CC470, dst);
+    dst->f114 = q->f6D0;
+    dst->f113 = D_800BCE60->f38C;
+    dst->f112 = D_800BCE60->f394;
+    for (i = 0; i < 0x3C; i++) {
+        dst->f4[i] = q->f248[i];
+        dst->f9A[i] = q->f4F0[i];
+        dst->fD6[i] = q->f5E0[i];
+        dst->f118 = D_800BCE60->f38E;
+        dst->f119 = D_800BCE60->f3A9;
+        dst->f11A = D_800BCE60->f3AA;
+        dst->f11B = D_800BCE60->f3AB;
+    }
+    for (i = 0; i < 0x1E; i++) {
+        dst->f7C[i] = (q->f3B0[i * 2] & 0xF) | ((q->f3B0[i * 2 + 1] & 0xF) << 4);
+    }
+    for (i = 0; i < 100; i++) {
+        dst->f11C[i] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D47B8);
 
