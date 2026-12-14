@@ -1,8 +1,10 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "ovl1/structs.h"
+#include "ovl1/variables.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
-extern Unk800BCE60 *D_800BCE60;
+extern Unk800DDA48 *D_800DDA48;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
 
@@ -78,7 +80,41 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3CE8);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3D60);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3D90);
+s32 func_800D3D90(s32 i)
+{
+    if (D_800DDA48->f348[i] == 0) {
+        if (D_800DDA48->f2C[i] != 2) {
+            return 0;
+        }
+        return 6;
+    }
+    switch (D_800DDA48->f2C[i]) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 0:
+    case 3:
+        switch (D_800DDA48->f30[i]) {
+        case 0:
+            if (D_800DDA48->f34A[i] == 1) {
+                return 5;
+            }
+            if (D_800DDA48->f34A[i] == 0) {
+                return 4;
+            }
+            /* fallthrough */
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        }
+        break;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3EA8);
 
@@ -109,7 +145,31 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4D54);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4D6C);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4DF4);
+void func_800D4DF4(u8 arg0)
+{
+    s32 i;
+    Unk800DDA48_2FC *src = D_800DDA48->f2FC[arg0];
+    Unk800BCE60_95C *q = &D_800BCE60->f95C;
+
+    q->f1 = arg0;
+    q->f6D0 = src->f114;
+    D_800BCE60->f38C = src->f113;
+    D_800BCE60->f394 = src->f112;
+    for (i = 0; i < 0x3C; i++) {
+        q->f248[i] = src->f4[i];
+        q->f3B0[i] = src->f7C[i];
+        q->f4F0[i] = src->f9A[i];
+        q->f5E0[i] = src->fD6[i];
+        D_800BCE60->f38E = src->f118;
+        D_800BCE60->f3A9 = src->f119;
+        D_800BCE60->f3AA = src->f11A;
+        D_800BCE60->f3AB = src->f11B;
+    }
+    for (i = 0; i < 0x1E; i++) {
+        q->f3B0[i * 2] = src->f7C[i] & 0xF;
+        q->f3B0[i * 2 + 1] = src->f7C[i] >> 4;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4F0C);
 
