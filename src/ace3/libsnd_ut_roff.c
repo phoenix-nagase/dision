@@ -10,8 +10,6 @@ void SsUtReverbOff(void);   /* SpuInit */
 void _SpuInit(int arg);
 
 /* SpuInit */
-/* no symbol: nothing refers to these bytes */
-
 void SsUtReverbOff(void) {
     _SpuInit(0);
 }

@@ -11,7 +11,6 @@ extern int D_8019490C;   /* _spu_inTransfer */
 extern volatile int D_80194910;   /* _spu_transferCallback */
 int _spu_Fw(int a, int b);   /* _spu_write */
 
-/* SpuWrite */
 /* Clamps size to 0x7EFF0 and passes it on; D_8019490C is cleared when D_80194910 is 0. */
 unsigned int SpuRead(unsigned char *a, unsigned int size) {
     if (size > 0x7EFF0) {

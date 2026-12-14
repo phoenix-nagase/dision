@@ -96,7 +96,6 @@ int CdGetSector(void *madr, int size) {
     return CD_getsector((int)madr, size) == 0;
 }
 
-/* CdGetSector */
 int CdGetSector2(void *madr, int size) {
     return CD_getsector2((int)madr, size) == 0;
 }

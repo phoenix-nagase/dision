@@ -35,7 +35,6 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_Fr_);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_t);
 
-/* _spu_write */
 /* Passes (a, b) to _spu_t in mode 3 after setting the transfer address, or to func_80131D18 when D_801948F4 is set; returns b. */
 int _spu_Fw(int a, int b) {
     if (D_801948F4 == 0) {
@@ -48,7 +47,6 @@ int _spu_Fw(int a, int b) {
     return b;
 }
 
-/* _spu_read */
 int _spu_Fr(int a, int b) {
     _spu_t(2, D_801948F0 << D_80194900);
     _spu_t(0);

@@ -92,8 +92,7 @@ IntrEnv *func_800A243C(void)
     D_800B50AC.started = 1;
     D_800B6134[5] = (void (*)(void))startIntrVSync();
     D_800B6134[1] = (void (*)(void))startIntrDMA();
-    /* PROTO: _96_remove takes no argument; the library passes one */
-    ((void (*)())_96_remove)((void *)D_800B6134);
+        ((void (*)())_96_remove)((void *)D_800B6134);
     ExitCriticalSection();
 
     return &D_800B50AC;

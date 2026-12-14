@@ -50,9 +50,7 @@ int func_800AFAC4(void) {
 /* Clears a halfword of the port block, then spins ten iterations. */
 int func_800AFAFC(void) {
     volatile int i;
-    int pad[2]; /* FAKE(pad): frame size */
-
-    D_800BCB38[5] = 0;
+    int pad[2];     D_800BCB38[5] = 0;
     i = 10;
     while (--i != -1) {
     }

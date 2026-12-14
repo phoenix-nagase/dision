@@ -10,8 +10,6 @@ void func_801318F8(void);   /* SpuInit */
 void _SpuInit(int arg);
 
 /* SpuInit */
-/* no symbol: nothing refers to these bytes */
-
 void func_801318F8(void) {
     _SpuInit(0);
 }

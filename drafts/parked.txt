@@ -1,2 +1,6 @@
-# Drafts that do not match yet: program, draft, why.
-main drafts/libetc_intr.main.c  LIBETC INTR.OBJ whole, from Bellissima's C; 11 of its 16 functions are in src/libetc_intr.c (GCC 2.7.2 through gas). trapIntr, setIntr, stopIntr, restartIntr and memclr (func_8012CBB4, func_8012CD84, func_8012CECC, func_8012CF6C, func_8012CFE4) wait for the SDK's real compiler: retail keeps &intrEnv in a register across field accesses where 2.7.2 addresses each by symbol, and memclr has no frame (2.7.2 gives it 8 bytes). 2.8.0/2.8.1 -mno-split-addresses match stopIntr, restartIntr and memclr but not the epilogues.
+# Drafts that do not match yet: program, unit, function, why.
+main libetc_intr func_8012CBB4 needs the SDK's own compiler: 117 words against retail's 116 under GCC 2.7.2 through gas (the handler table is reached from a register retail keeps) (trapIntr)
+main libetc_intr func_8012CD84 needs the SDK's own compiler: retail keeps &intrEnv.handlers in a register where 2.7.2 addresses enMask by symbol (setIntr)
+main libetc_intr func_8012CECC needs the SDK's own compiler: retail stores through the register holding &intrEnv; matches under 2.8.x -mno-split-addresses, whose epilogues the unit's other functions do not have (stopIntr)
+main libetc_intr func_8012CF6C needs the SDK's own compiler: as stopIntr (restartIntr)
+main libetc_intr func_8012CFE4 needs the SDK's own compiler: 2.7.2 gives this leaf an 8-byte frame retail does not have (also its copies in INTR_VB.OBJ and INTR_DMA.OBJ, and in ace3) (memclr)

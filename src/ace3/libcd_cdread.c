@@ -31,7 +31,6 @@ CdlCB CdReadCallback(CdlCB value) {
     return (CdlCB)previous;
 }
 
-/* CdSetDebug */
 int CdReadMode(int value) {
     int previous = D_800B61C8;
 

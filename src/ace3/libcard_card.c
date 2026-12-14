@@ -6,8 +6,6 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-/* HASM: hand-written assembly */
-
 int _card_clear(int value) {
     _new_card();
     _card_write(value, 0x3F, 0);

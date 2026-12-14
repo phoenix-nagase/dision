@@ -30,8 +30,6 @@ extern u32 D_800BBAB8[16];   /* mdec_qtab_luma */
 extern u32 D_800BBB38[1];   /* mdec_scale_cmd */
 extern u32 D_800BBB3C[32];   /* mdec_scale_tbl */
 
-/* HASM: hand-written assembly */
-
 void DecDCTReset(int arg)
 {
     if (arg == 0) {

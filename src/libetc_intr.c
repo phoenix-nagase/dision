@@ -92,8 +92,7 @@ IntrEnv *func_8012CADC(void)
     D_801935A0.started = 1;
     D_80194628[5] = (void (*)(void))startIntrVSync();
     D_80194628[1] = (void (*)(void))startIntrDMA();
-    /* PROTO: _96_remove takes no argument; the library passes one */
-    ((void (*)())_96_remove)((void *)D_80194628);
+        ((void (*)())_96_remove)((void *)D_80194628);
     ExitCriticalSection();
 
     return &D_801935A0;
