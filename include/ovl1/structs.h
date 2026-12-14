@@ -92,7 +92,8 @@ typedef struct {
     u8 fD1;
     char padD2[1];
     u8 fD3;
-    char padD4[0xC];
+    s32 fD4;
+    char padD8[8];
     s32 fE0; /* index into D_800DD914 */
 } Unk800DD9D0;
 

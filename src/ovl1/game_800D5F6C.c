@@ -8,7 +8,6 @@
 extern Unk800DD910 *D_800DD910;
 extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
-extern u8 D_800DD8D4[];
 extern RECT *D_800DD9D8;
 extern s32 (*D_800DD924[])(void);
 extern void *D_800DDA44;
