@@ -170,8 +170,8 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # matches the functions in C here; the real one keeps a symbol's address in
 # a register across more accesses (docs: tools/docs/toolchain.md). Listed:
 # the SDK units of each program that have C in them.
-MAIN_SDK    := libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys
-ACE3_SDK    := libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys
+MAIN_SDK    := libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu
+ACE3_SDK    := libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
 $(SDK_OBJS): ASSEMBLER := gas

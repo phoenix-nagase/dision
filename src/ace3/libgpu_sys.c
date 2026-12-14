@@ -1,4 +1,41 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/libspu.h"
+#include "psyq/libpress.h"
+#include "sdk_internal.h"
+
+extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
+void func_800A9E18(unsigned int);   /* _ctl */
+void func_800A9E90(unsigned long *p);   /* _cwc */
+int func_800A964C(unsigned int *, int);   /* _otc */
+int func_800A9ED8(int value);   /* _param */
+int func_800A9634(void);   /* _status */
+int func_800AA6FC(void);   /* get_alarm */
+unsigned int func_800A9500(short x, short y);   /* get_ce */
+unsigned int func_800A9468(short x, short y);   /* get_cs */
+unsigned int func_800A9598(short x, short y);   /* get_ofs */
+unsigned int func_800A95B4(RECT *tw);   /* get_tw */
+extern int D_800BBAA4;   /* gpu_alarm_count */
+extern int D_800BBAA0;   /* gpu_alarm_vsync */
+extern unsigned char D_800CA350[0x100];   /* gpu_ctlbuf */
+extern volatile unsigned int *D_800BBA74;   /* gpu_dma_bcr_reg */
+extern volatile unsigned int *D_800BBA78;   /* gpu_dma_chcr_reg */
+extern volatile unsigned int *D_800BBA88;   /* gpu_dma_dpcr_reg */
+extern volatile unsigned int *D_800BBA70;   /* gpu_dma_madr_reg */
+extern GpuDriver *D_800BB95C;   /* gpu_driver_ptr */
+extern GpuEnv D_800BB964;   /* gpu_env */
+extern volatile unsigned int *D_800BBA68;   /* gpu_gp0_reg */
+extern volatile unsigned int *D_800BBA6C;   /* gpu_gp1_reg */
+extern volatile unsigned int *D_800BBA80;   /* gpu_otc_bcr_reg */
+extern volatile unsigned int *D_800BBA84;   /* gpu_otc_chcr_reg */
+extern volatile unsigned int *D_800BBA7C;   /* gpu_otc_madr_reg */
+unsigned char *memcpy(unsigned char *d, unsigned char *s, int n);
+void func_800AA6C8(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ResetGraph);
 
@@ -6,7 +43,9 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetGraphDebug);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetGraphQueue);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", GetGraphDebug);
+int GetGraphDebug(void) {
+    return D_800BB964.debug;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawSyncCallback);
 
@@ -30,7 +69,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTag);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTagR);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawPrim);
+void DrawPrim(void *p) {
+    int n = ((P_TAG *)p)->len;
+    D_800BB95C->call[14](0);
+    D_800BB95C->call[4]((u32 *)p + 1, n);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawOTag);
 
@@ -38,17 +81,36 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", PutDrawEnv);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawOTagEnv);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", GetDrawEnv);
+DRAWENV *GetDrawEnv(DRAWENV *arg) {
+    memcpy((unsigned char *)arg, (unsigned char *)&D_800BB964.drawenv, 0x5C);
+    return arg;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", PutDispEnv);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", GetDispEnv);
+DISPENV *GetDispEnv(DISPENV *arg) {
+    memcpy((unsigned char *)arg, (unsigned char *)&D_800BB964.dispenv, 0x14);
+    return arg;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", GetODE);
+/* Calls entry 13 of the driver table and returns the top bit of its result. */
+int GetODE(void) {
+    return (unsigned int)D_800BB95C->call[13]() >> 31;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDrawArea);
+/* SetDrawArea: packet that sets the drawing area to rect. */
+void SetDrawArea(DR_AREA *p, RECT *r) {
+    setlen(p, 2);
+    p->code[0] = func_800A9468(r->x, r->y);
+    p->code[1] = func_800A9500(r->x + r->w - 1, r->y + r->h - 1);
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDrawOffset);
+/* SetDrawOffset: packet that sets the drawing offset to at. */
+void SetDrawOffset(DR_OFFSET *p, u_short *at) {
+    setlen(p, 2);
+    p->code[0] = func_800A9598(at[0], at[1]);
+    p->code[1] = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDrawEnv);
 
@@ -62,11 +124,44 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9500);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9598);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A95B4);
+/* get_tw */
+unsigned int func_800A95B4(RECT *tw)
+{
+    int t[4];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9634);
+    if (tw != 0) {
+        t[0] = (tw->x & 0xFF) >> 3;
+        t[2] = (-tw->w & 0xFF) >> 3;
+        t[1] = (tw->y & 0xFF) >> 3;
+        t[3] = (-tw->h & 0xFF) >> 3;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A964C);
+        return (t[1] << 15) | 0xE2000000 | (t[0] << 10) | (t[3] << 5) | t[2];
+    }
+
+    return 0;
+}
+
+/* _status */
+int func_800A9634(void) {
+    return *D_800BBA6C;
+}
+
+/* _otc */
+/* Clears an ordering table of n entries by DMA channel 6, linking each entry to the one below it; returns n, or -1 on timeout. */
+int func_800A964C(unsigned int *ot, int n) {
+    unsigned int off;
+    *D_800BBA88 |= 0x08000000;
+    *D_800BBA84 = 0;
+    off = n * 4 - 4;
+    *D_800BBA7C = (unsigned int)ot + off;
+    *D_800BBA80 = n;
+    *D_800BBA84 = 0x11000002;
+    func_800AA6C8();
+    while (*D_800BBA84 & 0x01000000) {
+        if (func_800AA6FC()) return -1;
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A972C);
 
@@ -74,17 +169,35 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A995C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9B98);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E18);
+/* _ctl */
+void func_800A9E18(unsigned int value) {
+    *D_800BBA6C = value;
+    D_800CA350[value >> 24] = (signed char) value;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E3C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E50);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E90);
+/* _cwc */
+/* Writes a transfer request to the hardware registers. */
+void func_800A9E90(unsigned long *p) {
+    *D_800BBA6C = 0x04000002;
+    *D_800BBA70 = (unsigned int)p;
+    *D_800BBA74 = 0;
+    *D_800BBA78 = 0x01000401;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9ED8);
+/* _param */
+int func_800A9ED8(int value) {
+    *D_800BBA6C = value | 0x10000000;
+    return *D_800BBA68 & 0xFFFFFF;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9F08);
+/* _addque */
+void func_800A9F08(int (*func)(), unsigned long *param, int cbdata) {
+    func_800A9F2C(func, param, 0, cbdata);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9F2C);
 
@@ -94,7 +207,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA43C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA58C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA6C8);
+/* set_alarm */
+void func_800AA6C8(void) {
+    D_800BBAA0 = VSync(-1) + 0xF0;
+    D_800BBAA4 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA6FC);
 
