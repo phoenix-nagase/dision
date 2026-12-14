@@ -65,7 +65,10 @@ ASFLAGS      = -EL -march=r3000 -mabi=32 -I. -Iinclude -no-pad-sections -O0 -G0
 # which moves the instruction before a jump into its delay slot where
 # nothing forbids it (-O2), places the load-delay nops and expands the
 # macros; tools/gasprep.py writes each `move` as the period's `addu` first.
-GAS_CFLAGS   = -EL -march=r3000 -mabi=32 -I. -Iinclude -no-pad-sections -O2 -G0
+# No -no-pad-sections here: each SDK object's code is padded with nops to a
+# multiple of 16 bytes from its start (0x144 bytes of LIBCD EVENT.OBJ take
+# 0x150), which is gas rounding the section's size.
+GAS_CFLAGS   = -EL -march=r3000 -mabi=32 -I. -Iinclude -O2 -G0
 
 CONFIG      := config/$(REGION)/main.yaml
 LD_SCRIPT   := config/$(REGION)/main.ld
@@ -167,7 +170,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # matches the functions in C here; the real one keeps a symbol's address in
 # a register across more accesses (docs: tools/docs/toolchain.md). Listed:
 # the SDK units of each program that have C in them.
-MAIN_SDK    := libetc_intr
+MAIN_SDK    := libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8
 ACE3_SDK    :=
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
