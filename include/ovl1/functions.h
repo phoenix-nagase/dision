@@ -18,6 +18,7 @@ extern void func_800D7C40(s32, s32);
 extern void func_800D7C60(s32, s32, s32);
 extern void func_800D7D08(s32);
 extern void func_800D80C0(void);
+extern void func_800D82A4(u8);
 extern void func_800DA828(s32);
 extern void func_800DC810(void);
 

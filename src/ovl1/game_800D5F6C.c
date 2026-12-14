@@ -84,7 +84,32 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D81F0);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D82A4);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8980);
+void func_800D8980(u8 *str)
+{
+    s32 i;
+
+    for (i = 0; i < D_800DDA58->f10; i++) {
+        if (str[i] == 10) {
+            D_800DDA58->f20 = D_800DDA58->f24;
+            D_800DDA58->f22 += D_800DDA58->f39 * D_800DDA58->f2E;
+        } else if (str[i] == 9) {
+            D_800DDA58->f20 = D_800DDA58->f24;
+        } else if (str[i] == 32) {
+            Unk800DDA58 *t = D_800DDA58;
+            s32 w;
+
+            if (t->f3B) {
+                w = t->f42;
+            } else {
+                w = t->f38;
+            }
+            w &= 0xFF; /* FAKE(expr): a mask that changes nothing puts the width in v1 and the state pointer in a0 */
+            t->f20 += w;
+        } else {
+            func_800D82A4(str[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8AA0);
 
