@@ -16,12 +16,16 @@ extern void func_8002C82C(s32 *, s32, s32, void (*)(void));
 extern void D_8009B904(void);
 /* The game program's SetDrawMode. */
 extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
+extern void func_800CD1A0(void);
 extern s32 func_800D2BA0(void);
+extern void func_800D4F0C(void);
+extern void func_800D5550(void);
 extern void func_800D7C40(s32, s32);
 extern void func_800D7C60(s32, s32, s32);
 extern void func_800D7D08(s32);
 extern void func_800D80C0(void);
 extern void func_800D82A4(u8);
+extern void func_800DA25C(void);
 extern s32 func_800DA4DC(void);
 extern void func_800DA77C(s32);
 extern void func_800DA828(s32);

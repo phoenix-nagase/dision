@@ -10,8 +10,50 @@ extern Unk800BCE50 *D_800BCE50;
 extern Unk800DD9DC *D_800DD9DC;
 extern char D_800DCE68[];
 extern Unk800DDA18 *D_800DDA18;
+extern char D_800DCB30[];
+extern char D_800DCCC8[];
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC5D8);
+s32 func_800CC5D8(void)
+{
+    s16 i;
+
+    D_800BCE60->f95C.f2 = 0;
+    D_800BCE60->f95C.f3 = 0;
+    D_800BCE60->f95C.f10 &= ~8;
+    D_800BCE60->f38C = D_800BCE60->f390;
+    D_800BCE60->f38E = D_800BCE60->f392;
+    D_800DD9D0 = (Unk800DD9D0 *)func_80027410(sizeof(Unk800DD9D0));
+    for (i = 0; i < 2; i++) {
+        D_800DD9D0->f0[i] = (void *)func_80027410(0x2000);
+    }
+    func_800DA25C();
+    D_800DD9D0->fC = 1;
+    D_800DD9D0->fE = 0;
+    D_800DD9D0->f44 = 0;
+    D_800DD9D0->f12 = 0;
+    D_800DD9D0->f40 = 0;
+    D_800DD9D0->f78 = 0;
+    D_800DD9D0->f58 = 0;
+    D_800DD9D0->f59 = 0;
+    D_800DD9D0->f5A = 0;
+    D_800DD9D0->f5D = 0;
+    D_800DD9D0->f5F = 0;
+    D_800DD9D0->f60 = 0;
+    D_800DD9D0->f5E = 0;
+    D_800DD9D0->f64 = D_800DCB30;
+    D_800DD9D0->f68 = D_800DCCC8;
+    D_800DD9D0->f5C = 0;
+    D_800DD9D0->f5B = 0;
+    D_800DD9D0->fD0 = 0;
+    D_800DD9D0->fD1 = 1;
+    D_800BCE60->f95C.f15 = 0;
+    func_800D4F0C();
+    func_800D5550();
+    D_800DD9D0->f18 = 0;
+    func_800D80C0();
+    func_800CD1A0();
+    return 0x04000000;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC764);
 
