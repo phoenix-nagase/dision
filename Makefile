@@ -184,7 +184,7 @@ $(SDK_OBJS): ASSEMBLER := gas
 # keeps &intrEnv in a register for the fields read after a call, as retail
 # does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
 # them by symbol). Every C function of the units named here matches with it.
-CDK_SDK     := libetc_intr
+CDK_SDK     := libetc_intr libetc_intr_dma
 CDK_OBJS    := $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
