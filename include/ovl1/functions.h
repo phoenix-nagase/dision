@@ -5,4 +5,15 @@
 
 #include "structs.h"
 
+extern s32 func_80027338(char *);
+extern s32 func_80027410(s32);
+extern s32 func_8002C63C(s32 *, s32);
+extern void func_8002C6A8(s32, s32);
+extern void func_8002C82C(s32 *, s32, s32, void (*)(void));
+/* The game program's func_8009B904; the overlay's split has it as data. */
+extern void D_8009B904(void);
+extern void func_800D80C0(void);
+extern void func_800DA828(s32);
+extern void func_800DC810(void);
+
 #endif /* OVL1_FUNCTIONS_H */

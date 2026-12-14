@@ -13,4 +13,8 @@ typedef struct {
     u8 r, g, b, semi;
 } Quad;
 
+typedef struct { char pad0[0x24]; s32 f24; } Unk800DD9DC;
+
+typedef struct { char pad0[0x48]; s32 f48; } Unk800DD9D0;
+
 #endif /* OVL1_STRUCTS_H */
