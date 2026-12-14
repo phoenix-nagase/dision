@@ -16,9 +16,16 @@ REGION_DEF  := -DREGION_$(shell echo $(REGION) | tr a-z A-Z)
 
 PYTHON      := ./.venv/bin/python
 CROSS       := mipsel-linux-gnu-
-TOOLCHAIN   := tools/toolchain/gcc-2.8.1-psx
-CPP         := $(TOOLCHAIN)/cpp
-CC1         := $(TOOLCHAIN)/cc1
+# The compiler a unit is built with: a build under tools/toolchain, the same
+# as [build] compiler in stagecoach.toml. The SDK's units name another one
+# and another assembler (below, "The SDK's compiler and assembler");
+# tools/batch.py reads those lines, so the tools compile a candidate for a
+# unit as the build does.
+COMPILER    ?= gcc-2.8.1-psx
+ASSEMBLER   ?= maspsx
+TOOLCHAIN    = tools/toolchain/$(COMPILER)
+CPP          = $(TOOLCHAIN)/cpp
+CC1          = $(TOOLCHAIN)/cc1
 # The maspsx checkout tools/get_toolchain.sh pins. tools/trycc.py and the
 # tools built on it read the same variable from the environment.
 MASPSX_DIR  ?= tools/maspsx
@@ -37,8 +44,8 @@ SDATA_G     ?= 0
 MASPSXFLAGS = --aspsx-version=$(ASPSX_VER) --expand-div --use-comm-section \
               --max-comm-alignment=4 -G$(SDATA_G)
 CC1FLAGS    = -quiet -O2 -G$(SDATA_G)
-CPPFLAGS    := -lang-c -undef -D__GNUC__=2 -D__GNUC_MINOR__=8 -Iinclude -Ibuild/$(REGION) \
-               $(REGION_DEF)
+CPPFLAGS     = -lang-c -undef -D__GNUC__=2 -D__GNUC_MINOR__=$(word 2,$(subst ., ,$(COMPILER))) \
+               -Iinclude -Ibuild/$(REGION) $(REGION_DEF)
 # A syntax-only pass with the host compiler before the period one: cc1
 # crashes on an undeclared name where clang says what it is. SYNTAX_CHECK=
 # skips it. (Not LINT: make predefines that.)
@@ -54,6 +61,11 @@ OBJCOPY     := $(CROSS)objcopy
 # everything after the first object. gas is always -G0: maspsx alone decides
 # which accesses are $gp-relative and writes them out as %gp_rel.
 ASFLAGS      = -EL -march=r3000 -mabi=32 -I. -Iinclude -no-pad-sections -O0 -G0
+# A unit whose ASSEMBLER is gas: the compiler's output goes to gas itself,
+# which moves the instruction before a jump into its delay slot where
+# nothing forbids it (-O2), places the load-delay nops and expands the
+# macros; tools/gasprep.py writes each `move` as the period's `addu` first.
+GAS_CFLAGS   = -EL -march=r3000 -mabi=32 -I. -Iinclude -no-pad-sections -O2 -G0
 
 CONFIG      := config/$(REGION)/main.yaml
 LD_SCRIPT   := config/$(REGION)/main.ld
@@ -103,6 +115,7 @@ setup:
 ## toolchain: build the period compiler from source
 toolchain:
 	bash tools/get_toolchain.sh 2.8.1-psx
+	bash tools/get_toolchain.sh 2.7.2-psx
 
 ## split: regenerate asm and the linker scripts from the target images
 split: $(CONFIG)
@@ -145,6 +158,21 @@ ACE3_G0 := libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padp
            libapi_counter libapi_first libapi_pad
 $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard src/ace3/*.c))): SDATA_G := 8
 
+# The SDK's compiler and assembler. Sony built the libraries with another
+# compiler than the game's and assembled them with an assembler that fills
+# delay slots as gas does: a library function that restores only $ra pops
+# its frame before `jr $ra` (the load of $ra cannot sit before the jump), any
+# other pops it in the delay slot, and a store before a `jal` is in its slot.
+# GCC 2.7.2 stands in for the compiler: it writes the epilogue that way and
+# matches the functions in C here; the real one keeps a symbol's address in
+# a register across more accesses (docs: tools/docs/toolchain.md). Listed:
+# the SDK units of each program that have C in them.
+MAIN_SDK    := libetc_intr
+ACE3_SDK    :=
+SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
+$(SDK_OBJS): COMPILER := gcc-2.7.2-psx
+$(SDK_OBJS): ASSEMBLER := gas
+
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.
 EXPAND_DIV :=
@@ -168,8 +196,11 @@ $(BUILD)/%.c.o: %.c
 	@# function body to the end of its output, but GCC 2.8.1 writes each in
 	@# place, between the assembly stubs (seen in its -G8 output of the
 	@# first split's empty functions; recheck on a unit with read-only data).
-	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm
-	$(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm
+	$(if $(filter gas,$(ASSEMBLER)),\
+	    $(PYTHON) tools/gasprep.py < $(BUILD)/$*.s > $(BUILD)/$*.gas.s && \
+	    $(AS) $(GAS_CFLAGS) -o $@ $(BUILD)/$*.gas.s,\
+	    $(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm && \
+	    $(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm)
 
 $(UNDEF_LD): config/$(REGION)/undefined_funcs_auto.txt config/$(REGION)/undefined_syms_auto.txt \
              $(wildcard config/$(REGION)/code_labels.txt)
