@@ -9,6 +9,7 @@
 void DMACallback(int a, int b);
 unsigned short GetIntrMask(void);
 void HookEntryInt(int *);
+void ResetEntryInt(void);
 void InterruptCallback(int a, int b);
 unsigned short SetIntrMask(unsigned short value);
 void VSyncCallbacks(void);
@@ -102,9 +103,35 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A2514);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A26E4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A282C);
+/* stopIntr: unhooks the handler and masks every interrupt, saving the
+   masks for restartIntr. */
+IntrEnv *func_800A282C(void) {
+    if (D_800B50AC.started == 0)
+        return 0;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A28CC);
+    EnterCriticalSection();
+    D_800B50AC.saveMask = *D_800B613C;
+    D_800B50AC.savePcr = *D_800B6140;
+    *D_800B6138 = *D_800B613C = 0;
+    *D_800B6140 &= 0x77777777;
+    ResetEntryInt();
+    D_800B50AC.started = 0;
+    return &D_800B50AC;
+}
+
+/* restartIntr: hooks the handler again and restores the masks stopIntr
+   saved. */
+IntrEnv *func_800A28CC(void) {
+    if (D_800B50AC.started)
+        return 0;
+
+    HookEntryInt(D_800B50AC.jmpbuf);
+    D_800B50AC.started = 1;
+    *D_800B613C = D_800B50AC.saveMask;
+    *D_800B6140 = D_800B50AC.savePcr;
+    ExitCriticalSection();
+    return &D_800B50AC;
+}
 
 /* memclr (the object's static): clears n words from p. The count is
    taken down to -1 in a copy, inside a test for zero: `while (n--)` gives

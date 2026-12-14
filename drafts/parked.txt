@@ -1,6 +1,4 @@
 # Drafts that do not match yet: <function> <program>: what still differs.
 func_800D8980 ovl1: 7 words, registers only, in the space (32) branch: retail keeps the cursor pointer in a0 and the width in v1, the draft has them the other way round (and the sum's operands swapped). 9 compiles.
-func_8012CBB4 main: needs the SDK's own compiler: 117 words against retail's 116 under GCC 2.7.2 through gas (the handler table is reached from a register retail keeps) (trapIntr)
-func_8012CD84 main: needs the SDK's own compiler: retail keeps &intrEnv.handlers in a register where 2.7.2 addresses enMask by symbol (setIntr)
-func_8012CECC main: needs the SDK's own compiler: retail stores through the register holding &intrEnv; matches under 2.8.x -mno-split-addresses, whose epilogues the unit's other functions do not have (stopIntr)
-func_8012CF6C main: needs the SDK's own compiler: as stopIntr (restartIntr)
+func_8012CBB4 main: SN's compiler (gcc-2.7.2-cdk -mmips-as, the unit's) gives the same 116 words but the printf of "intr timeout" takes its format's address after loading the two registers, so gas fills the jal's slot with it; retail loads the format first and leaves the slot empty (trapIntr)
+func_8012CD84 main: registers only under SN's compiler (gcc-2.7.2-cdk -mmips-as, the unit's): retail gives index s1, func s2 and the mask s3, the draft s2, s3 and s1; 7 minutes of the permuter got to score 10 with artificial rewrites (setIntr)

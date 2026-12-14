@@ -119,6 +119,7 @@ setup:
 toolchain:
 	bash tools/get_toolchain.sh 2.8.1-psx
 	bash tools/get_toolchain.sh 2.7.2-psx
+	bash tools/get_toolchain.sh 2.7.2-cdk
 
 ## split: regenerate asm and the linker scripts from the target images
 split: $(CONFIG)
@@ -177,6 +178,16 @@ ACE3_SDK    := libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libc
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
 $(SDK_OBJS): ASSEMBLER := gas
+# SN's own build, cygnus-2.7.2-970404 (tools/toolchain/gcc-2.7.2-cdk), run
+# with -mmips-as: told it writes for another assembler than gas, it stops
+# splitting a symbol's address into a lui and an addiu of their own, and it
+# keeps &intrEnv in a register for the fields read after a call, as retail
+# does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
+# them by symbol). Every C function of the units named here matches with it.
+CDK_SDK     := libetc_intr
+CDK_OBJS    := $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
+$(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
+$(CDK_OBJS): CC1FLAGS += -mmips-as
 
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.
