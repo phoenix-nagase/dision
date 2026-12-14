@@ -4,6 +4,9 @@
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/libspu.h"
+#include "psyq/libpress.h"
 #include "sdk_internal.h"
 
 extern s16 D_800B65C4[1026];   /* rsin_tbl */
