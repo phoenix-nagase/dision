@@ -64,6 +64,8 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D34FC);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3584);
 
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC088);
+
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D37FC);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3840);
@@ -175,6 +177,10 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4F0C);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4FF0);
 
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC48C);
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC4B4);
+
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D51FC);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5270);
@@ -198,6 +204,8 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D58B0);
 
 void func_800D5968(void) {
 }
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC504);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5970);
 

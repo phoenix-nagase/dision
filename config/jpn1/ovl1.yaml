@@ -49,13 +49,15 @@ segments:
     start: 0x0
     vram: 0x800CBFE8
     subsegments:
-      # Read-only data: strings, constants, jump tables. Raw for now; it is to
-      # be divided among the C units as `.rodata`. Where a jump table is not
-      # on an 8-byte boundary counted from the piece before it, splat takes
-      # it for a new object: those are the pieces after the first.
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata` (the units were cut where the first function reaching a new
+      # piece begins, and every symbol of a piece is used by that unit alone).
+      # The first word, the overlay's id, stays raw: no code refers to it, so
+      # no unit can be shown to own it.
       - [0x0, rodata]
-      - [0x24, rodata]
-      - [0x550, rodata]
+      - [0x4, .rodata, game_800CC5D8]
+      - [0x24, .rodata, game_800D181C]
+      - [0x550, .rodata, game_800D5F6C]
 
       # Code, 0x800CC5D8-0x800DCB00. Psy-Q objects are units of their own, named
       # <library>_<object> from the signature that matched them (Psy-Q 4.5
