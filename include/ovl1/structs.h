@@ -5,17 +5,97 @@
    shared ones are in include/structs.h. */
 
 #include "../structs.h"
+#include "psyq/libgpu.h"
 
-typedef struct { char pad0[8]; s32 f8; } Unk800DD910;
+typedef struct { s32 f0; s32 f4; s32 f8; } Unk800DD910;
 
 typedef struct {
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
     u8 r, g, b, semi;
 } Quad;
 
-typedef struct { char pad0[0x24]; s32 f24; } Unk800DD9DC;
+/* What an Unk800DD9DC's f2C points to. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    u16 f4;
+    s16 f6;
+    u16 f8;
+    s16 fA; /* index into D_800DD924 */
+    s16 fC;
+    s16 fE;
+} Unk800DD9DC_2C;
 
-typedef struct { char pad0[0x48]; s32 f48; } Unk800DD9D0;
+/* An entry of an Unk800DD9DC's f20: 12 bytes. */
+typedef struct { s16 f0; s16 f2; char pad4[8]; } Unk800DD9DC_20;
+
+/* 0x58 bytes. */
+typedef struct {
+    char pad0[4];
+    DR_MODE *f4; /* the next free packet, of any kind */
+    void *f8[2]; /* 0x8000 bytes each */
+    char pad10[4];
+    void *f14[2]; /* 0x40 bytes each */
+    s32 f1C;
+    Unk800DD9DC_20 *f20; /* 0x20 entries */
+    s32 f24;
+    char pad28[4];
+    Unk800DD9DC_2C *f2C; /* f30 */
+    Unk800DD9DC_2C f30;
+    s16 *f40; /* 0x10 entries, as f44 and f48 */
+    s16 *f44;
+    s16 *f48;
+    u8 *f4C; /* 0x40 bytes */
+    char pad50[4];
+    s32 f54;
+} Unk800DD9DC;
+
+/* A draw-mode record: 12 bytes. */
+typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
+
+typedef struct { s16 f0; s16 f2; s16 f4; s16 f6; s32 f8; } Unk800DD9D0_7C;
+
+/* 0xE4 bytes. */
+typedef struct {
+    void *f0[2]; /* 0x2000 bytes each */
+    void *f8;
+    s16 fC;
+    s16 fE;
+    char pad10[2];
+    s16 f12;
+    char pad14[4];
+    s32 f18;
+    char pad1C[0x24];
+    s32 f40;
+    s32 f44;
+    s32 f48;
+    s16 f4C; /* with f4E, the indices into D_800DD66C */
+    s16 f4E;
+    char pad50[8];
+    u8 f58;
+    u8 f59;
+    u8 f5A;
+    u8 f5B;
+    u8 f5C;
+    u8 f5D;
+    u8 f5E;
+    u8 f5F;
+    u8 f60;
+    char pad61[3];
+    void *f64;
+    void *f68;
+    char pad6C[0xC];
+    s32 f78;
+    Unk800DD9D0_7C f7C;
+    char pad88[0x48];
+    u8 fD0;
+    u8 fD1;
+    char padD2[1];
+    u8 fD3;
+    s32 fD4;
+    char padD8[8];
+    s32 fE0; /* index into D_800DD914 */
+} Unk800DD9D0;
 
 /* What an entry of Unk800DDA48's f2FC points to. */
 typedef struct {
@@ -31,19 +111,96 @@ typedef struct {
     u8 f119;
     u8 f11A;
     u8 f11B;
+    u8 f11C[100];
 } Unk800DDA48_2FC;
 
 typedef struct {
-    char pad0[0x2C];
+    char pad0[4];
+    s32 f4[7]; /* event descriptors: four of 0xF4000001, three of 0xF0000011 */
+    char pad20[0xC];
     s16 f2C[2];
     s16 f30[2];
-    char pad34[0x2B8];
+    char pad34[8];
+    s32 f3C; /* a file descriptor */
+    char pad40[0x14];
+    s16 f54[2]; /* free blocks, of 15 */
+    s16 f58[2]; /* files found */
+    char f5C[2][15][20]; /* their names */
+    char f2B4[2][26]; /* file names */
+    char pad2E8[4];
     char *f2EC[3];
     char *f2F8;
     Unk800DDA48_2FC *f2FC[2];
-    char pad304[0x44];
+    char pad304[0x10];
+    Unk800DDA48_2FC *f314;
+    char pad318[0x1E];
+    u8 f336;
+    char pad337[0x11];
     u8 f348[2];
     u8 f34A[2];
+    char pad34C[0xC];
+    s16 f358; /* a count of failed tries */
+    s16 f35A;
 } Unk800DDA48;
+
+/* A Quad with a colour per corner; a triangle uses the first three. */
+typedef struct {
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r0, g0, b0, semi;
+    u8 r1, g1, b1, pad17;
+    u8 r2, g2, b2, pad1B;
+    u8 r3, g3, b3, pad1F;
+} GQuad;
+
+/* The text drawing state, 0x4C bytes. */
+typedef struct {
+    POLY_FT4 *f0[2]; /* 1000 packets each */
+    POLY_FT4 *f8;    /* the next free packet */
+    char padC[4];
+    s32 f10;
+    void *f14[2];
+    char pad1C[4];
+    u16 f20;
+    u16 f22;
+    u16 f24;
+    char pad26[8];
+    s16 f2E;
+    char pad30[8];
+    u8 f38;
+    u8 f39;
+    u8 f3A;
+    u8 f3B;
+    char pad3C[4];
+    u8 f40;
+    u8 f41;
+    u8 f42;
+    u8 f43;
+    char pad44[8];
+} Unk800DDA58;
+
+
+
+typedef struct {
+    SPRT *f0[2];    
+    char pad8[4];
+    DR_MODE *fC[2]; 
+    char pad14[4];
+    s32 f18;
+    s32 f1C;
+    s32 f20;
+} Unk800DDA18;
+
+typedef struct { char pad0[8]; POLY_FT4 *f8; } Unk800DDA50;
+
+typedef struct {
+    RECT rect;
+    u8 r, g, b, semi;
+    s16 fC; 
+    s16 fE;
+    char pad10[4];
+} UnkDAE44;
+
+/* A RECT as two words. */
+typedef struct { s32 xy; s32 wh; } RectWords;
 
 #endif /* OVL1_STRUCTS_H */

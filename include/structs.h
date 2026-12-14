@@ -3,40 +3,73 @@
 
 /* Structures several programs share. */
 
+#include "psyq/libgte.h"
+
 /* The part at 0x95C of what 0x800BCE60 points to. */
 typedef struct {
     u8 f0;
     u8 f1;
-    char pad2[0xE];
+    u8 f2;
+    u8 f3;
+    char pad4[0xC];
     s32 f10;
-    char pad14[0x234];
+    char pad14[1];
+    u8 f15;
+    char pad16[2];
+    u8 f18[0x40];
+    u8 f58[0x10];
+    u16 f68[0x3C];
+    u16 fE0[0x3C];
+    u16 f158[0x3C];
+    u16 f1D0[0x3C];
     u16 f248[0x3C];
-    char pad2C0[0xF0];
+    u8 f2C0[0x3C];
+    u8 f2FC[0x3C];
+    u8 f338[0x3C];
+    u8 f374[0x3C];
     u8 f3B0[0x3C];
-    char pad3EC[0x104];
+    u8 f3EC[0x3C];
+    char pad428[0x14];
+    u8 f43C[0xB4];
     s32 f4F0[0x3C];
     s32 f5E0[0x3C];
     s32 f6D0;
+    s32 f6D4;
+    s32 f6D8;
 } Unk800BCE60_95C;
 
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
-    char pad0[0x18];
+    char pad0[4];
+    s32 f4;
+    u_long *f8;
+    char padC[0xC];
     s32 f18;
     s32 f1C;
     s32 f20;
     char pad24[0x20];
     s32 f44;
-    char pad48[0x344];
+    char pad48[0xDC];
+    s32 f124;
+    char pad128[4];
+    s32 f12C;
+    char pad130[0x25C];
     s16 f38C;
     s16 f38E;
-    char pad390[4];
+    s16 f390;
+    s16 f392;
     s32 f394;
-    char pad398[0x11];
+    char pad398[7];
+    u8 f39F;
+    s32 f3A0;
+    char pad3A4[4];
+    u8 f3A8;
     u8 f3A9;
     u8 f3AA;
     u8 f3AB;
-    char pad3AC[0x5B0];
+    char pad3AC[0x5A8];
+    s16 f954;
+    char pad956[6];
     Unk800BCE60_95C f95C;
 } Unk800BCE60;
 
@@ -50,6 +83,16 @@ typedef struct {
     u8 f12;
     s32 f14;
 } Unk800BCE48;
-typedef struct { char pad0[0x60]; s32 f60; } Unk800BCE50;
+typedef struct {
+    char pad0[0x90];
+    SVECTOR f90;
+    SVECTOR f98[2];
+} Unk800BCE50_C;
+typedef struct {
+    char pad0[0xC];
+    Unk800BCE50_C *fC;
+    char pad10[0x50];
+    s32 f60;
+} Unk800BCE50;
 
 #endif /* STRUCTS_H */

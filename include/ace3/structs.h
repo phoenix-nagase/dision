@@ -4,6 +4,7 @@
 /* Structures of the game program (ACE3.BIN in jpn1) only;
    shared ones are in include/structs.h. */
 
+#include "../psyq/libgpu.h"
 #include "../structs.h"
 
 typedef struct { char pad0[0xE20]; s32 fE20; } Unk800BCB98;
@@ -36,5 +37,259 @@ typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
 typedef struct { char pad0[8]; s32 f8; } Unk800BCD8C;
 
 typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
+
+/* What the entries of the pointer tables at 0x800BCE4C and 0x800BCE5C point to. */
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    VECTOR f8;
+    SVECTOR f18;
+    char pad20[0x18];
+    char f38[0x10];
+    s16 f48;
+} Unk800BCE4C;
+
+typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
+
+typedef struct { char pad[0x14]; } Unk800B3E6C;
+
+typedef struct { char pad[0x10]; } Unk800B3EBC;
+
+typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    char pad10[4];
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    char pad1A[2];
+    s16 f1C;
+    s16 f1E;
+    s16 f20;
+    s16 f22;
+    s16 f24;
+    char pad26[2];
+    s16 f28;
+    s16 f2A;
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    char pad32[2];
+    void *f34;
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    char pad44[4];
+    s16 f48;
+    s16 f4A;
+    s16 f4C;
+    char pad4E[2];
+    s32 f50;
+    char pad54[0x60];
+    s16 fB4;
+    s16 fB6;
+    s16 fB8;
+    char padBA[2];
+    s32 fBC;
+    s32 fC0;
+    s32 fC4;
+    s32 fC8;
+    s32 fCC;
+    s32 fD0;
+    s16 fD4;
+    s16 fD6;
+    s16 fD8;
+    char padDA[2];
+    s32 fDC;
+    s32 fE0;
+    s32 fE4;
+    char padE8[4];
+    s32 fEC;
+    s32 fF0;
+    char padF4[0x18];
+    s32 f10C;
+    s32 f110;
+    s32 f114;
+    char pad118[4];
+    s16 f11C;
+    s16 f11E;
+    s16 f120;
+    char pad122[2];
+    s32 f124;
+    s32 f128;
+    s32 f12C;
+    char pad130[4];
+    s32 f134;
+    s32 f138;
+    s32 f13C;
+    char pad140[4];
+    s16 f144;
+    s16 f146;
+    s16 f148;
+    char pad14A[2];
+    s32 f14C;
+    s32 f150;
+    s32 f154;
+    char pad158[4];
+    s16 f15C;
+    s16 f15E;
+} Unk800BCE54_28;
+
+typedef struct {
+    char pad0[4];
+    s32 f4;
+    s32 f8;
+    s16 fC;
+    char padE[0x1A];
+    Unk800BCE54_28 *f28;
+    char pad2C[0x20];
+    MATRIX f4C;
+} Unk800BCE54;
+
+/* The scratchpad as the drawing functions of game_800581C4 lay it out. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    void *fC;
+    void *f10;
+    VECTOR f14;
+    char pad24[0x3D0];
+    s16 f3F4;
+} Unk1F800000;
+
+/* Two ordering tables of five entries, and the one in use. */
+typedef struct {
+    s32 f0;
+    u_long *f4[2];
+    u_long fC[2][5];
+    u_long *f34;
+    u_long *f38;
+} Unk800BD050;
+
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    s16 f8;
+    s16 fA;
+    char padC[0xC];
+    s16 f18;
+    s16 f1A;
+    s32 f1C;
+    s32 f20;
+    s32 f24;
+    char pad28[4];
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    char pad32[2];
+    u8 f34;
+    u8 f35;
+    char pad36[2];
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    char pad44[4];
+    s32 f48;
+    s32 f4C;
+    s32 f50;
+    char pad54[4];
+    s16 f58;
+    s16 f5A;
+    s16 f5C;
+    char pad5E[2];
+    s32 f60;
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+    s32 f70;
+    char pad74[8];
+    s16 f7C;
+    s16 f7E;
+    s32 f80;
+    s32 f84;
+    s32 f88;
+    char pad8C[0xC];
+    s32 f98;
+    s32 f9C;
+    s32 fA0;
+} Unk800BD080_C8;
+
+typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
+
+typedef struct {
+    char pad0[0x24];
+    s32 f24;
+    s32 f28;
+    s32 f2C;
+    char pad30[4];
+    s16 f34;
+    s16 f36;
+    s16 f38;
+} Unk80076924;
+
+typedef struct {
+    SPRT f0;
+    SPRT f14;
+    LINE_F2 f28;
+    LINE_F2 f38;
+} Unk8005DEFC;
+
+typedef struct { s32 *f0; char pad4[0xC]; } Unk80066DCC_4;
+
+typedef struct {
+    u8 f0;
+    u16 f2;
+    Unk80066DCC_4 *f4;
+    s32 f8;
+    u_long *fC;
+    s32 *f10;
+    char pad14[0x24];
+} Unk80066DCC;
+
+typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
+
+typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
+
+typedef struct { char pad0[0x34]; Unk800BCE54_28 *f34; } Unk80063E4C;
+
+typedef struct {
+    char pad0[8];
+    u8 f8;
+    u8 f9;
+    u8 fA;
+    char padB[3];
+    u8 fE;
+    char padF[1];
+    u8 f10;
+} Unk800C6D60;
+
+/* The primitives of the seven parts func_8005E178 draws, behind one tag. */
+typedef struct {
+    u_long tag;
+    char pad4[4];
+    char f8[0x94];
+    char f9C[0x11C];
+    char f1B8[0x8C];
+    char f244[0xC8];
+    char f30C[0x78];
+    char f384[0x58];
+    char f3DC[4];
+} Unk8005E178;
+
+typedef struct { s32 v[6]; } Unk80024718;
+
+typedef struct { s32 f0; s32 f4; s32 f8; char padC[0x46]; s16 f52; } Unk800BD094;
+
+typedef struct { s32 v[8]; } Unk800246F8;
 
 #endif /* ACE3_STRUCTS_H */
