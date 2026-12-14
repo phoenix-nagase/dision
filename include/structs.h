@@ -44,7 +44,11 @@ typedef struct {
     s32 f20;
     char pad24[0x20];
     s32 f44;
-    char pad48[0x344];
+    char pad48[0xDC];
+    s32 f124;
+    char pad128[4];
+    s32 f12C;
+    char pad130[0x25C];
     s16 f38C;
     s16 f38E;
     s16 f390;

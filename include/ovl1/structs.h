@@ -45,7 +45,7 @@ typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
 /* 0xE4 bytes. */
 typedef struct {
     void *f0[2]; /* 0x2000 bytes each */
-    char pad8[4];
+    void *f8;
     s16 fC;
     s16 fE;
     char pad10[2];
@@ -56,8 +56,8 @@ typedef struct {
     s32 f40;
     s32 f44;
     s32 f48;
-    char pad4C[2];
-    u16 f4E;
+    s16 f4C; /* with f4E, the indices into D_800DD66C */
+    s16 f4E;
     char pad50[8];
     u8 f58;
     u8 f59;
@@ -73,7 +73,8 @@ typedef struct {
     void *f68;
     char pad6C[0xC];
     s32 f78;
-    char pad7C[0x54];
+    s32 f7C;
+    char pad80[0x50];
     u8 fD0;
     u8 fD1;
     char padD2[1];
