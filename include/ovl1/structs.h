@@ -17,26 +17,37 @@ typedef struct {
 /* What an Unk800DD9DC's f2C points to. */
 typedef struct {
     s16 f0;
-    char pad2[2];
+    s16 f2;
     u16 f4;
     s16 f6;
     u16 f8;
-    char padA[2];
+    s16 fA; /* index into D_800DD924 */
     s16 fC;
     s16 fE;
 } Unk800DD9DC_2C;
 
+/* An entry of an Unk800DD9DC's f20: 12 bytes. */
+typedef struct { s16 f0; s16 f2; char pad4[8]; } Unk800DD9DC_20;
+
+/* 0x58 bytes. */
 typedef struct {
     char pad0[4];
-    DR_MODE *f4; /* the next free packet */
-    char pad8[0x1C];
+    DR_MODE *f4; /* the next free packet, of any kind */
+    void *f8[2]; /* 0x8000 bytes each */
+    char pad10[4];
+    void *f14[2]; /* 0x40 bytes each */
+    s32 f1C;
+    Unk800DD9DC_20 *f20; /* 0x20 entries */
     s32 f24;
     char pad28[4];
-    Unk800DD9DC_2C *f2C;
-    char pad30[0x10];
-    s16 *f40;
-    char pad44[4];
+    Unk800DD9DC_2C *f2C; /* f30 */
+    Unk800DD9DC_2C f30;
+    s16 *f40; /* 0x10 entries, as f44 and f48 */
+    s16 *f44;
     s16 *f48;
+    u8 *f4C; /* 0x40 bytes */
+    char pad50[4];
+    s32 f54;
 } Unk800DD9DC;
 
 /* A draw-mode record: 12 bytes. */
