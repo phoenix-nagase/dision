@@ -38,7 +38,7 @@ s32 func_800CCE98(void)
     func_8002C6A8(0, 0);
     func_800DC810();
     D_800DD9DC->f24 = func_80027338(D_800DCE68);
-    if (D_800BCE60->f96C & 2) {
+    if (D_800BCE60->f95C.f10 & 2) {
         func_800DA828(1);
     } else {
         func_800DA828(0);
