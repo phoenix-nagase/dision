@@ -46,7 +46,8 @@ typedef struct {
     u16 f6;
     VECTOR f8;
     SVECTOR f18;
-    char pad20[0x28];
+    char pad20[0x18];
+    char f38[0x10];
     s16 f48;
 } Unk800BCE4C;
 

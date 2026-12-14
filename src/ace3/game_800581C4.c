@@ -21,6 +21,7 @@ Unk800BD050 *D_800BD050;
 Unk800BCDA0 *D_800BCDA0;
 Unk800BD098 *D_800BD098;
 Unk800BCE50 *D_800BCE50;
+extern Unk80071770 D_800C7BC8;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -837,7 +838,28 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80070CF4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800711FC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800713B0);
+void func_800713B0(s32 arg0)
+{
+    MATRIX m;
+    Unk800BCE4C *obj = D_800BCE5C[0];
+    SVECTOR *v = &D_800BCE50->fC->f90;
+
+    func_80030778(&obj->f18, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(v);
+    gte_rtv0();
+    gte_stlvnl(&D_800C7BC8.f0);
+    D_800C7BC8.f0.vx <<= 4;
+    D_800C7BC8.f0.vy <<= 4;
+    D_800C7BC8.f0.vz <<= 4;
+    D_800C7BC8.f0.vx += obj->f8.vx;
+    D_800C7BC8.f0.vy += obj->f8.vy;
+    D_800C7BC8.f0.vz += obj->f8.vz;
+    D_800C7BC8.f10.vx = obj->f18.vx;
+    D_800C7BC8.f10.vy = obj->f18.vy;
+    D_800C7BC8.f10.vz = obj->f18.vz;
+    func_8006B034(obj->f0, &D_800C7BC8, obj->f38, arg0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800714E0);
 
