@@ -37,9 +37,19 @@ typedef struct { char pad0[8]; s32 f8; } Unk800BCD8C;
 
 typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
 
-typedef struct { s32 f0; u8 f4; u8 f5; u16 f6; char f8[0x40]; s16 f48; } Unk800BCE4C;
-
-typedef struct { Unk800BCE4C *f0; } Unk800BCE5C;
+/* What the entries of the pointer tables at 0x800BCE4C and 0x800BCE5C point to. */
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    char f8[0x10];
+    s16 f18;
+    s16 f1A;
+    s16 f1C;
+    char pad1E[0x2A];
+    s16 f48;
+} Unk800BCE4C;
 
 typedef struct { char pad[0x38]; } Unk800B3B94;
 
@@ -49,7 +59,15 @@ typedef struct { char pad[0x10]; } Unk800B3EBC;
 
 typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
 
-typedef struct { char pad0[0xC4]; s32 fC4; s32 fC8; } Unk800BCE54_28;
+typedef struct {
+    char pad0[0x14];
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    char pad1A[0xAA];
+    s32 fC4;
+    s32 fC8;
+} Unk800BCE54_28;
 
 typedef struct {
     char pad0[4];

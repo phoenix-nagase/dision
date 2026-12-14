@@ -6,7 +6,7 @@
 #include "ace3/variables.h"
 
 /* Used by this file alone; defined in another. */
-Unk800BCE5C *D_800BCE5C;
+Unk800BCE4C **D_800BCE5C;
 s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;
@@ -245,7 +245,36 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80064400);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006447C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006466C);
+void func_8006466C(void)
+{
+    MATRIX m0;
+    MATRIX m1;
+    MATRIX m2;
+    SVECTOR r;
+
+    r.vx = D_800BCE54->f28->f14;
+    r.vy = D_800BCE54->f28->f16;
+    r.vz = D_800BCE54->f28->f18;
+    func_800308F0(&r, &m2);
+    r.vx = D_800BCE5C[0]->f18;
+    r.vy = D_800BCE5C[0]->f1A;
+    r.vz = D_800BCE5C[0]->f1C;
+    func_80030778(&r, &m1);
+    r.vy = 0;
+    func_80030778(&r, &m0);
+    m2.t[0] = 0;
+    m0.t[0] = 0;
+    m1.t[0] = 0;
+    m2.t[1] = 0;
+    m0.t[1] = 0;
+    m1.t[1] = 0;
+    m2.t[2] = 0x400;
+    m0.t[2] = 0x400;
+    m1.t[2] = 0x400;
+    SetMulMatrix(&m2, &m1);
+    SetTransMatrix(&m1);
+    func_8006477C(0xA0, 0xC8);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006477C);
 
@@ -573,7 +602,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800729DC);
 
 void func_80073928(s32 arg0)
 {
-    s32 kind = D_800BCE5C->f0->f48;
+    s32 kind = D_800BCE5C[0]->f48;
     s32 idx = arg0 & 0xFF;
 
     if (arg0 & 0x100) {
