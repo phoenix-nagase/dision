@@ -5,7 +5,6 @@
 #include "ovl1/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
-extern Unk800DDA48 *D_800DDA48;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
 

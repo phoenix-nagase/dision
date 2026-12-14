@@ -102,11 +102,20 @@ typedef struct {
     char pad0[0x2C];
     s16 f2C[2];
     s16 f30[2];
-    char pad34[0x2C8];
+    char pad34[8];
+    s32 f3C; /* a file descriptor */
+    char pad40[0x274];
+    char f2B4[2][26]; /* file names */
+    char pad2E8[0x14];
     Unk800DDA48_2FC *f2FC[2];
-    char pad304[0x44];
+    char pad304[0x32];
+    u8 f336;
+    char pad337[0x11];
     u8 f348[2];
     u8 f34A[2];
+    char pad34C[0xC];
+    s16 f358; /* a count of failed tries */
+    s16 f35A;
 } Unk800DDA48;
 
 /* A Quad with a colour per corner; a triangle uses the first three. */

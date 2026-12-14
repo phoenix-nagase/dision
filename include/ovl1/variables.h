@@ -7,5 +7,6 @@
 
 extern Unk800BCE60 *D_800BCE60;
 extern Unk800DD9D0 *D_800DD9D0;
+extern Unk800DDA48 *D_800DDA48;
 
 #endif /* OVL1_VARIABLES_H */

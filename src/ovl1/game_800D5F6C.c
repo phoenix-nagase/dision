@@ -1,6 +1,7 @@
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
+#include "ovl1/variables.h"
 #include "ovl1/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
@@ -9,6 +10,7 @@ extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
 extern u8 D_800DD8D4[];
 extern Unk800DD9D8 *D_800DD9D8;
+extern void *D_800DDA44;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
@@ -20,7 +22,53 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6814);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6AB4);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6D78);
+s32 func_800D6D78(s32 arg0, s32 arg1)
+{
+    s32 fd;
+    s32 r;
+
+    if (func_800D3D60() == 0) {
+        return 0;
+    }
+    if (D_800DDA48->f35A == 0) {
+        D_800DDA48->f35A = 1;
+        D_800DDA48->f358 = 0;
+    }
+    if (D_800DDA48->f336 == 0) {
+        fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x8002);
+        D_800DDA48->f3C = fd;
+        if (fd == -1) {
+            if (D_800DDA48->f358 < 3) {
+                D_800DDA48->f358++;
+                return 0;
+            }
+            func_800D3CE8();
+            D_800DDA48->f35A = 0;
+            return -1;
+        }
+        func_800AF408(fd, D_800DDA44, 0x280);
+        D_800DDA48->f336 = 1;
+    }
+    r = func_800D3EA8(arg0, 0);
+    if (r == -1) {
+        return 0;
+    }
+    func_800AF418(D_800DDA48->f3C);
+    D_800DDA48->f336 = 0;
+    if (r != 0) {
+        if (D_800DDA48->f358 < 3) {
+            D_800DDA48->f358++;
+            return 0;
+        }
+        D_800DDA48->f35A = 0;
+        func_800D3CE8();
+        return -1;
+    }
+    if (arg1 == 1) {
+        func_800D3CE8();
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6F04);
 
