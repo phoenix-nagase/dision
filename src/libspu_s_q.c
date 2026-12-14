@@ -1,3 +1,27 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_s_q", SpuQuit);
+void _SpuDataCallback(int);
+extern int D_80194860;   /* _spu_EVdma */
+extern volatile int D_80194914;   /* _spu_IRQCallback */
+extern int D_801948C8;   /* _spu_isCalled */
+extern volatile int D_80194910;   /* _spu_transferCallback */
+
+/* Undoes SpuStart: clears the hook and closes the event. */
+void SpuQuit(void) {
+    if (D_801948C8 == 1) {
+        D_801948C8 = 0;
+        EnterCriticalSection();
+        D_80194910 = 0;
+        D_80194914 = 0;
+        _SpuDataCallback(0);
+        CloseEvent(D_80194860);
+        DisableEvent(D_80194860);
+        ExitCriticalSection();
+    }
+}

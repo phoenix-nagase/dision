@@ -1,3 +1,11 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_p08", CatPrim);
+void CatPrim(void *tag, void *address) {
+    *(int *)tag = (*(int *)tag & 0xFF000000) | ((int)address & 0xFFFFFF);
+}

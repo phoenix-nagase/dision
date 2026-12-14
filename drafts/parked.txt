@@ -1,2 +1,7 @@
 # Drafts that do not match yet: <function> <program>: what still differs.
 func_800D8980 ovl1: 7 words, registers only, in the space (32) branch: retail keeps the cursor pointer in a0 and the width in v1, the draft has them the other way round (and the sum's operands swapped). 9 compiles.
+func_8012CBB4 main: needs the SDK's own compiler: 117 words against retail's 116 under GCC 2.7.2 through gas (the handler table is reached from a register retail keeps) (trapIntr)
+func_8012CD84 main: needs the SDK's own compiler: retail keeps &intrEnv.handlers in a register where 2.7.2 addresses enMask by symbol (setIntr)
+func_8012CECC main: needs the SDK's own compiler: retail stores through the register holding &intrEnv; matches under 2.8.x -mno-split-addresses, whose epilogues the unit's other functions do not have (stopIntr)
+func_8012CF6C main: needs the SDK's own compiler: as stopIntr (restartIntr)
+func_8012CFE4 main: needs the SDK's own compiler: 2.7.2 gives this leaf an 8-byte frame retail does not have (also its copies in INTR_VB.OBJ and INTR_DMA.OBJ, and in ace3) (memclr)

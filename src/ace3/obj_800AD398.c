@@ -1,3 +1,14 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/obj_800AD398", func_800AD398);
+int func_800AD398(u_int *p);   /* DecDCTBufSize */
+
+/* DecDCTBufSize */
+int func_800AD398(u_int *p) {
+    return *p & 0xFFFF;
+}

@@ -1,3 +1,15 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/obj_801318F8", func_801318F8);
+void func_801318F8(void);   /* SpuInit */
+void _SpuInit(int arg);
+
+/* SpuInit */
+void func_801318F8(void) {
+    _SpuInit(0);
+}
