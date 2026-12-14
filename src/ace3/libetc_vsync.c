@@ -7,6 +7,7 @@
 /* FAKE(section): string literals go to .rdata, which today's gas pads to 16
    bytes; in .rodata these strings keep the object's 0x44 bytes of read-only data. */
 static const char D_80024AE4[] __attribute__((section(".rodata"))) = "VSync: timeout\n";
+/* FAKE(section): as above. */
 static const char rcsid[] __attribute__((section(".rodata"))) =
     "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $";
 
