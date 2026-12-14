@@ -220,7 +220,25 @@ void func_800D5548(void) {
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5550);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D56E0);
+void func_800D56E0(void)
+{
+    func_800AF3B8();
+    D_800DDA48->f4[0] = func_800AF328(0xF4000001, 4, 0x2000, 0);
+    D_800DDA48->f4[1] = func_800AF328(0xF4000001, 0x8000, 0x2000, 0);
+    D_800DDA48->f4[2] = func_800AF328(0xF4000001, 0x100, 0x2000, 0);
+    D_800DDA48->f4[3] = func_800AF328(0xF4000001, 0x2000, 0x2000, 0);
+    D_800DDA48->f4[4] = func_800AF328(0xF0000011, 4, 0x2000, 0);
+    D_800DDA48->f4[5] = func_800AF328(0xF0000011, 0x8000, 0x2000, 0);
+    D_800DDA48->f4[6] = func_800AF328(0xF0000011, 0x100, 0x2000, 0);
+    func_800AF368(D_800DDA48->f4[0]);
+    func_800AF368(D_800DDA48->f4[1]);
+    func_800AF368(D_800DDA48->f4[2]);
+    func_800AF368(D_800DDA48->f4[3]);
+    func_800AF368(D_800DDA48->f4[4]);
+    func_800AF368(D_800DDA48->f4[5]);
+    func_800AF368(D_800DDA48->f4[6]);
+    func_800AF3C8();
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5870);
 

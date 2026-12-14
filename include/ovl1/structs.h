@@ -99,7 +99,9 @@ typedef struct {
 } Unk800DDA48_2FC;
 
 typedef struct {
-    char pad0[0x2C];
+    char pad0[4];
+    s32 f4[7]; /* event descriptors: four of 0xF4000001, three of 0xF0000011 */
+    char pad20[0xC];
     s16 f2C[2];
     s16 f30[2];
     char pad34[8];
