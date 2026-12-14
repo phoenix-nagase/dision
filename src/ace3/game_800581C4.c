@@ -1099,7 +1099,61 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800777B0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007786C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80077880);
+void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
+{
+    arg0->f0 = 0;
+    arg0->f24 = arg1;
+    arg0->fC4 = 0;
+    arg0->fC8 = 0;
+    arg0->f1C = -0xA0;
+    arg0->f1E = -0x78;
+    arg0->f20 = 0x140;
+    arg0->f22 = 0xF0;
+    arg0->f28 = arg2;
+    arg0->f2A = arg3;
+    arg0->f2C = arg4->vx << 6;
+    arg0->f2E = arg4->vy << 6;
+    arg0->f30 = arg4->vz << 6;
+    arg0->f4 = 0;
+    arg0->f8 = 0xFFB50000;
+    arg0->fC = 0;
+    arg0->f14 = 0;
+    arg0->f16 = 0;
+    arg0->f18 = 0;
+    arg0->fB4 = 0;
+    arg0->fB6 = 0;
+    arg0->fB8 = 0;
+    arg0->fBC = -1;
+    arg0->fC0 = -1;
+    arg0->fEC = 0;
+    arg0->fF0 = 0;
+    arg0->f11C = 0;
+    arg0->f11E = 0;
+    arg0->f120 = 0;
+    arg0->f10C = 0;
+    arg0->f110 = 0;
+    arg0->f114 = 0;
+    arg0->f144 = 0;
+    arg0->f146 = 0;
+    arg0->f148 = 0;
+    arg0->f134 = 0;
+    arg0->f138 = 0;
+    arg0->f13C = 0;
+    arg0->f124 = 0;
+    arg0->f128 = 0;
+    arg0->f12C = 0;
+    arg0->f14C = 0;
+    arg0->f150 = 0;
+    arg0->f154 = 0;
+    arg0->f15C = 0;
+    arg0->f15E = 0;
+    if (D_800BCE60->f39F != 0) {
+        arg0->f50 = 2;
+    } else {
+        arg0->f50 = 1;
+    }
+    func_800793C4(arg0, arg0->f50, D_800BCE5C[arg0->fC8]);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800779C8);
 

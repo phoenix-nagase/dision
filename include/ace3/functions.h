@@ -40,6 +40,7 @@ Unk800BD080_C8 *func_800685C0(s32 arg0, void *arg1, void *arg2, s32 arg3);
 void func_8006B034(s32 arg0, Unk80071770 *arg1, void *arg2, s32 arg3);
 void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *arg4);
 void func_8007786C(Unk800BCE54_28 *arg0);
+extern void func_800793C4(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2);
 s32 func_80083DFC(void *arg0, void *arg1);
 s32 func_800A70E8(void);
 void func_800A7138(s32 arg0);

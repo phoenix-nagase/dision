@@ -36,7 +36,9 @@ typedef struct {
     s16 f38E;
     char pad390[4];
     s32 f394;
-    char pad398[0x11];
+    char pad398[7];
+    u8 f39F;
+    char pad3A0[9];
     u8 f3A9;
     u8 f3AA;
     u8 f3AB;
