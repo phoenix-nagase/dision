@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/variables.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -36,7 +37,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048AD4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048B48);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048BDC);
+void func_80048BDC(void)
+{
+    D_800C7190.f4 = 1;
+    D_800C7190.pad0 = 0;
+    D_800C7190.f9 = 0xFF;
+    D_800C7190.f6 = -1;
+    D_800C7190.f8 = 0xFF;
+    D_800C7190.fA = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048C0C);
 

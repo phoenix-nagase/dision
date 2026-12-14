@@ -1,0 +1,3 @@
+
+func_800DEFEC = 0x800DEFEC; // type:func
+func_800FBC40 = 0x800FBC40; // type:func

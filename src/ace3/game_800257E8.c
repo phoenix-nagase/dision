@@ -34,6 +34,16 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026350);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_8002654C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800265F0);
+int func_800265F0(short *a0, short *a1)
+{
+    while (*a0 == *a1)
+    {
+        if (*(unsigned short *)a0 == 0)
+            return 0;
+        a0++;
+        a1++;
+    }
+    return *a0 - *a1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026628);

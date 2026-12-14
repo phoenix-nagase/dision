@@ -6,25 +6,34 @@
 #include "structs.h"
 #include "psyq/kernel.h"
 
+extern void func_80027084(void *, short, short, short, short);
 extern s32 func_80027338(char *);
 extern s32 func_80027410(s32);
+extern void func_80027538(s32);
 extern void func_8002B428(void);
 extern s32 func_8002B504(void);
+extern int func_8002B528(void);
 extern s32 func_8002C580(s32);
 extern s32 func_8002C63C(s32 *, s32);
 extern void func_8002C6A8(s32, s32);
 extern void func_8002C82C(s32 *, s32, s32, void (*)(void));
 extern void func_8002C8D8(Unk800DD9D0_7C *, s32, s32);
+extern void func_8002D96C(char *);
+extern void func_8002DA94(void);
 extern void func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */
 extern void D_8009B904(void);
+extern void func_800A8194(int);
 /* The game program's SetDrawMode. */
 extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
 /* The game program's strcpy, printf, sprintf, nextfile and firstfile. */
 extern char *func_800ADEA8(char *, char *);
 extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);
+extern void func_800AF338(int);
+extern void func_800AF358(void *);
 extern struct DIRENTRY *func_800AF428(struct DIRENTRY *);
+extern int func_800AF438(int);
 extern struct DIRENTRY *func_800AF5F8(char *, struct DIRENTRY *);
 /* The game program's OpenEvent, EnableEvent, EnterCriticalSection and
    ExitCriticalSection. */
@@ -36,6 +45,7 @@ extern void func_800AF3C8(void);
 extern s32 func_800AF3D8(char *, s32);
 extern s32 func_800AF408(s32, void *, s32);
 extern s32 func_800AF418(s32);
+extern void func_800AFD08(void *, int);
 extern s32 func_800CCFA4(void);
 extern void func_800CD1A0(void);
 extern s32 func_800D2BA0(void);
@@ -43,11 +53,20 @@ extern void func_800D3CE8(void);
 extern s32 func_800D3D60(void);
 extern s32 func_800D3D90(s32 i);
 extern s32 func_800D3EA8(s32, s32);
+extern void func_800D4158(void);
+extern void func_800D41C8(void);
 extern void func_800D4F0C(void);
+extern void func_800D4FF0(char *, s32);
+extern int func_800D51FC(void);
+extern void func_800D5290(void);
 extern void func_800D5550(void);
 extern void func_800D56E0(void);
 extern void func_800D58B0(void);
+extern s32 func_800D5EC4(u8);
 extern void func_800D5F6C(void);
+extern s32 func_800D64C4(s32 arg0);
+extern s32 func_800D6814(s32, s32);
+extern s32 func_800D6F04(s32, s32, s32);
 extern void func_800D7C40(s32, s32);
 extern void func_800D7C60(s32, s32, s32);
 extern void func_800D7C88(s32);
@@ -58,16 +77,23 @@ extern void func_800D80C0(void);
 extern void func_800D81F0(u_long *);
 extern void func_800D82A4(u8);
 extern void func_800D8AA0(char *);
+extern void func_800D8BA8(s32);
+extern void func_800D8CEC(s32);
 extern POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot);
 extern void *func_800D9A08(s32, s32, s32, void *);
 extern void func_800DA25C(void);
+extern void func_800DA418(s32);
+extern void func_800DA484(int);
 extern void func_800DA49C(s32);
 extern s32 func_800DA4DC(void);
+extern void func_800DA4F4(s32 arg0);
 extern u_long *func_800DA6FC(void);
+extern void func_800DA714(int, int, int, int, int);
 extern void func_800DA77C(s32);
 extern void func_800DA828(s32);
 extern void func_800DA838(s32, s32, s32, s32);
 extern void func_800DA9A8(s32, s32);
+extern void func_800DBF6C(s32, s32, s32, s32);
 extern void func_800DBFE4(void);
 extern void func_800DC028(s32);
 extern void func_800DC098(s32, s32);

@@ -1,10 +1,19 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCFD8 D_800BCFD8;
 u8 D_800BCEC8;
 u8 D_800BCFD4;
+unsigned char D_800BCEC9;
+short D_800BCECA;
+short D_800BCECC;
+short D_800BCECE;
+extern char D_800C7170[];
+extern char D_800C7180[];
+int *D_800BCFE0;
+int D_800BCFE4;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
@@ -125,7 +134,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004084C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040900);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800409AC);
+void func_800409AC(void)
+{
+    D_800BCECC = 0xA0;
+    D_800BCECE = 0x78;
+    D_800BCEC8 = 0;
+    D_800BCEC9 = 0;
+    D_800BCECA = 0x40;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800409D4);
 
@@ -149,7 +165,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800414D8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041640);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041654);
+void func_80041654(void)
+{
+    if (D_800BCFD4 != 2)
+        D_800BCFD4 = 1;
+}
 
 u8 func_80041670(void)
 {
@@ -162,7 +182,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041698);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041794);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041900);
+void func_80041900(void)
+{
+    D_800C7170[3] = 0xFF;
+    D_800C7170[4] = 0xFF;
+    D_800C7170[2] = 0;
+    *(short *)&D_800C7170[0] = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041920);
 
@@ -174,7 +200,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041ADC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041F88);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042524);
+void func_80042524(void)
+{
+    *(int *)D_800C7180 = -1;
+    *(int *)(D_800C7180 + 4) = 0;
+    *(char *)(D_800C7180 + 8) = 0;
+    *(char *)(D_800C7180 + 0xC) = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042544);
 
@@ -201,7 +233,20 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042938);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042B20);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042BF4);
+void func_80042BF4(void)
+{
+    int *p = D_800BCFE0;
+    Unk800BCE60 *q = D_800BCE60;
+    int *r;
+    int t;
+
+    p[4] = 0;
+    p[3] = 0;
+    p[2] = 0;
+    t = *(int *)((char *)q + 4);
+    r = p + t;
+    D_800BCFE4 = *r;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042C2C);
 

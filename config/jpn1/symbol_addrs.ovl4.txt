@@ -1,0 +1,4 @@
+
+func_800CDF38 = 0x800CDF38; // type:func
+func_800CE040 = 0x800CE040; // type:func
+func_800CE9B4 = 0x800CE9B4; // type:func
