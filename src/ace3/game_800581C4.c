@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/functions.h"
 
 /* Used by this file alone; defined in another. */
 Unk800BCE5C *D_800BCE5C;
@@ -310,7 +311,43 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068C80);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068D0C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068E28);
+Unk800BD080_C8 *func_80068E28(s32 arg0, void *arg1, void *arg2, s32 arg3)
+{
+    Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
+    s32 r;
+    s32 t; /* FAKE(var): keeps the constant with the field, apart from the random term */
+
+    if (p == 0) {
+        return 0;
+    }
+    p->f1A = 0x100;
+    p->f34 = 2;
+    p->f6 = 4;
+    p->f7 = 0;
+    p->f5 = 0;
+    p->f35 |= 0x18;
+    p->f7E = rand() & 3;
+    r = rand() & 0x3FF;
+    t = p->f30 - 0x200;
+    p->f30 = t + r;
+    if (arg3 & 0x20) {
+        p->f18 = 0x96;
+        p->f7C = 0x18;
+        p->f84 = 0x1000;
+        p->f88 = 0x1000;
+        p->f9C = 0x280;
+        p->f80 = 0x3C000;
+        p->fA0 = 0xC0;
+        p->f0 |= 0x10;
+    } else {
+        p->f18 = 0xF0;
+        p->f7C = 0x30;
+        p->f84 = 0x200;
+        p->f80 = 0x6E000;
+        p->f88 = 0xC00;
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068F34);
 

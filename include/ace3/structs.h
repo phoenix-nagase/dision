@@ -53,4 +53,54 @@ typedef struct { char pad0[0xC4]; s32 fC4; s32 fC8; } Unk800BCE54_28;
 
 typedef struct { char pad0[0x28]; Unk800BCE54_28 *f28; } Unk800BCE54;
 
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    s16 f8;
+    s16 fA;
+    char padC[0xC];
+    s16 f18;
+    s16 f1A;
+    s32 f1C;
+    s32 f20;
+    s32 f24;
+    char pad28[4];
+    s16 f2C;
+    s16 f2E;
+    u16 f30;
+    char pad32[2];
+    u8 f34;
+    u8 f35;
+    char pad36[2];
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    char pad44[4];
+    s32 f48;
+    s32 f4C;
+    s32 f50;
+    char pad54[4];
+    s16 f58;
+    s16 f5A;
+    s16 f5C;
+    char pad5E[2];
+    s32 f60;
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+    s32 f70;
+    char pad74[8];
+    s16 f7C;
+    s16 f7E;
+    s32 f80;
+    s32 f84;
+    s32 f88;
+    char pad8C[0x10];
+    s32 f9C;
+    s32 fA0;
+} Unk800BD080_C8;
+
 #endif /* ACE3_STRUCTS_H */
