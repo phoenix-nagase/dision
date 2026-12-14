@@ -1,4 +1,15 @@
 #include "common.h"
+#include "ace3/structs.h"
+
+/* Used by this file alone; defined in another. */
+Unk800BCE5C *D_800BCE5C;
+s32 D_800BCE14;
+Unk800B3B94 *D_800BCE18;
+Unk800B3E6C *D_800BCE1C;
+Unk800B3EBC *D_800BCE20;
+extern Unk800B3B94 D_800B3B94[];
+extern Unk800B3E6C D_800B3E6C[];
+extern Unk800B3EBC D_800B3EBC[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -441,7 +452,35 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80072938);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800729DC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80073928);
+void func_80073928(s32 arg0)
+{
+    s32 kind = D_800BCE5C->f0->f48;
+    s32 idx = arg0 & 0xFF;
+
+    if (arg0 & 0x100) {
+        D_800BCE14 = 0;
+        D_800BCE18 = &D_800B3B94[idx];
+    } else if (arg0 & 0x200) {
+        D_800BCE14 = 1;
+        D_800BCE18 = &D_800B3B94[idx];
+    } else if (arg0 & 0x400) {
+        D_800BCE14 = 2;
+        D_800BCE1C = &D_800B3E6C[idx];
+        D_800BCE20 = &D_800B3EBC[kind];
+    } else if (arg0 & 0x800) {
+        D_800BCE14 = 3;
+        D_800BCE1C = &D_800B3E6C[idx];
+        D_800BCE20 = &D_800B3EBC[kind];
+    } else if (arg0 & 0x1000) {
+        D_800BCE14 = 4;
+    } else if (arg0 & 0x2000) {
+        D_800BCE14 = 5;
+        D_800BCE18 = &D_800B3B94[idx];
+    } else if (arg0 & 0x4000) {
+        D_800BCE14 = 6;
+        D_800BCE18 = &D_800B3B94[idx];
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80073A30);
 
