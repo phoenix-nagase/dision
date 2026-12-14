@@ -174,7 +174,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # functions the same as 2.7.2 does. Listed: the SDK units of each program
 # that have C in them.
 MAIN_SDK    := libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry
-ACE3_SDK    := libetc_vsync libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry
+ACE3_SDK    := libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
 $(SDK_OBJS): ASSEMBLER := gas
@@ -184,7 +184,7 @@ $(SDK_OBJS): ASSEMBLER := gas
 # keeps &intrEnv in a register for the fields read after a call, as retail
 # does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
 # them by symbol). Every C function of the units named here matches with it.
-CDK_SDK     := libetc_intr libetc_intr_dma
+CDK_SDK     := libetc_intr libetc_intr_dma libcd_bios
 CDK_OBJS    := $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as

@@ -1,3 +1,35 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_e03", SetDefDrawEnv);
+int func_800A2D3C(void);   /* GetVideoMode */
+
+/* SetDefDrawEnv: drawing area and offset from the arguments, no texture
+   window, dithering on, drawing to the displayed area allowed below 257
+   lines (289 in PAL mode), texture page 10 and no clearing. */
+DRAWENV *SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h) {
+    int mode = func_800A2D3C();
+
+    env->clip.x = x;
+    env->clip.y = y;
+    env->clip.w = w;
+    env->tw.x = 0;
+    env->tw.y = 0;
+    env->tw.w = 0;
+    env->tw.h = 0;
+    env->r0 = 0;
+    env->g0 = 0;
+    env->b0 = 0;
+    env->dtd = 1;
+    env->clip.h = h;
+    env->dfe = mode ? h < 289 : h < 257;
+    env->ofs[0] = x;
+    env->ofs[1] = y;
+    env->tpage = 10;
+    env->isbg = 0;
+    return env;
+}

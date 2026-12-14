@@ -58,7 +58,21 @@ int CD_vol(unsigned char *a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_flush);
+/* CD_flush: acknowledges every pending CD-ROM interrupt, clears the
+   recorded statuses and resets the controller's register bank. */
+void CD_flush(void) {
+    *D_80193474 = 1;
+    while (*D_80193480 & 7) {
+        *D_80193474 = 1;
+        *D_80193480 = 7;
+        *D_8019347C = 7;
+    }
+    D_8019348C[1] = D_8019348C[2] = 0;
+    D_8019348C[0] = 2;
+    *D_80193474 = 0;
+    *D_80193480 = 0;
+    *D_80193484 = 0x1325;
+}
 
 int CD_initvol(void)
 {
