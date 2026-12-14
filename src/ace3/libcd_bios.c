@@ -1,4 +1,38 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
+
+extern int D_800B6260;   /* CD_cbready */
+extern int D_800B625C;   /* CD_cbsync */
+int CD_getsector(int a0, int a1);
+void CD_initintr(void);
+int CD_initvol(void);
+void CD_set_test_parmnum(int value);
+extern WordByte D_800B6268;   /* CD_status */
+extern int D_800B626C;   /* CD_status1 */
+int CD_vol(unsigned char *a);
+void InterruptCallback(int a, int b);
+void func_800A4B48(void);   /* callback */
+extern volatile unsigned int *D_800B6530;   /* cd_com_delay_reg */
+extern volatile unsigned int *D_800B6560;   /* cd_dma3_bcr_reg */
+extern volatile unsigned int *D_800B6564;   /* cd_dma3_chcr_reg */
+extern volatile unsigned int *D_800B655C;   /* cd_dma3_madr_reg */
+extern volatile unsigned int *D_800B6558;   /* cd_dpcr_reg */
+extern volatile unsigned char D_800B6538[3];   /* cd_intr_status */
+extern volatile unsigned char *D_800B6520;   /* cd_reg0 */
+extern volatile unsigned char *D_800B6524;   /* cd_reg1 */
+extern volatile unsigned char *D_800B6528;   /* cd_reg2 */
+extern volatile unsigned char *D_800B652C;   /* cd_reg3 */
+extern char D_800C7EC8[8];   /* cd_result_ready */
+extern char D_800C7EC0[8];   /* cd_result_sync */
+extern volatile unsigned int *D_800B6554;   /* cd_rom_delay_reg */
+extern volatile unsigned short *D_800B6534;   /* cd_spu_regs */
+extern int D_800B6504;   /* cd_test_parmnum */
+int func_800A34B8(void);   /* getintr */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", func_800A34B8);
 
@@ -8,22 +42,123 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_ready);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_cw);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_vol);
+/* Writes four command bytes from a to the CD-ROM parameter registers, with a fixed 0x20 last, and returns 0. */
+int CD_vol(unsigned char *a) {
+    *D_800B6520 = 2;
+    *D_800B6528 = a[0];
+    *D_800B652C = a[1];
+    *D_800B6520 = 3;
+    *D_800B6524 = a[2];
+    *D_800B6528 = a[3];
+    *D_800B652C = 0x20;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_flush);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_initvol);
+int CD_initvol(void)
+{
+    unsigned char data[4];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_initintr);
+    if (D_800B6534[0xDC] == 0) {
+        if (D_800B6534[0xDD] == 0) {
+            D_800B6534[0xC0] = 0x3FFF;
+            D_800B6534[0xC1] = 0x3FFF;
+        }
+    }
+    D_800B6534[0xD8] = 0x3FFF;
+    D_800B6534[0xD9] = 0x3FFF;
+    D_800B6534[0xD5] = 0xC001;
+
+    data[2] = 0x80;
+    data[0] = 0x80;
+    data[3] = 0;
+    data[1] = 0;
+
+    D_800B6520[0] = 2;
+    D_800B6528[0] = data[0];
+    D_800B652C[0] = data[1];
+
+    D_800B6520[0] = 3;
+    D_800B6524[0] = data[2];
+    D_800B6528[0] = data[3];
+    D_800B652C[0] = 0x20;
+
+    return 0;
+}
+
+void CD_initintr(void) {
+    D_800B6260 = 0;
+    D_800B625C = 0;
+    D_800B626C = 0;
+    D_800B6268.word = 0;
+    ResetCallback();
+    InterruptCallback(2, (int) &func_800A4B48);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_init);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_datasync);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_getsector);
+int CD_getsector(int a0, int a1)
+{
+    *D_800B6520 = 0;
+    *D_800B652C = 0x80;
+    *D_800B6554 = 0x20943;
+    *D_800B6530 = 0x1323;
+    *D_800B6558 |= 0x8000;
+    *D_800B655C = a0;
+    *D_800B6560 = a1 | 0x10000;
+    while ((*D_800B6520 & 0x40) == 0)
+        ;
+    *D_800B6564 = 0x11000000;
+    while (*D_800B6564 & 0x1000000)
+        ;
+    *D_800B6530 = 0x1325;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_getsector2);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_set_test_parmnum);
+void CD_set_test_parmnum(int value) {
+    D_800B6504 = value;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", func_800A4B48);
+/* callback */
+void func_800A4B48(void)
+{
+    int result;
+    unsigned char status;
+    volatile unsigned char *p;
+    volatile unsigned char *prev;
+
+    p = (unsigned char *) &D_800B6538[1];
+    prev = p - 1;
+    status = *D_800B6520 & 3;
+
+    for (;;) {
+        result = func_800A34B8();
+        if (result == 0) {
+            break;
+        }
+
+        if (result & 4) {
+            if (D_800B6260 != 0) {
+                ((void (*)(unsigned char, char *))D_800B6260)(
+                    *p, D_800C7EC8);
+            }
+        }
+
+        if (!(result & 2)) {
+            continue;
+        }
+        if (D_800B625C == 0) {
+            continue;
+        }
+
+        ((void (*)(unsigned char, char *))D_800B625C)(
+            *prev, D_800C7EC0);
+    }
+
+    *D_800B6520 = status;
+}

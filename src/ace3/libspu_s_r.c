@@ -1,3 +1,25 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_s_r", SpuRead);
+unsigned int SpuRead(unsigned char *a, unsigned int size);   /* SpuWrite */
+extern int D_800B47F8;   /* _spu_inTransfer */
+extern volatile int D_800B47FC;   /* _spu_transferCallback */
+int _spu_Fw(int a, int b);   /* _spu_write */
+
+/* SpuWrite */
+/* Clamps size to 0x7EFF0 and passes it on; D_800B47F8 is cleared when D_800B47FC is 0. */
+unsigned int SpuRead(unsigned char *a, unsigned int size) {
+    if (size > 0x7EFF0) {
+        size = 0x7EFF0;
+    }
+    _spu_Fw((int)a, size);
+    if (D_800B47FC == 0) {
+        D_800B47F8 = 0;
+    }
+    return size;
+}

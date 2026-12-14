@@ -1,34 +1,28 @@
 #include "common.h"
+#include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-/* LIBETC INTR.OBJ (intr.c 1.75): the interrupt environment and the callback
-   entry points that go through its table. */
-
-extern int printf(char *fmt, ...);
-extern void ChangeClearRCnt(int, int);
-extern void ResetEntryInt(void);
-extern void HookEntryInt(int *);
-extern int setjmp(int *);
-extern void *startIntrVSync(void);
-extern void *startIntrDMA(void);
-
-void func_8012CBB4(void);
-void func_8012CFE4(int *p, int n);
-
-/* intrEnv; the table's pointer (six wrappers call an entry through it), the
-   interrupt status and mask registers, the DMA control register and the
-   count of interrupts that stayed pending. */
-extern IntrEnv D_801935A0;
-extern void (**D_80194628)(void);
-extern volatile unsigned short *D_8019462C;
-extern volatile unsigned short *D_80194630;
-extern volatile unsigned int *D_80194634;
-extern int D_80194638;
-/* "unexpected interrupt(%04x)\n" and "intr timeout(%04x:%04x)\n". */
-extern char D_8012326C[];
-extern char D_80123288[];
+void DMACallback(int a, int b);
+unsigned short GetIntrMask(void);
+void HookEntryInt(int *);
+void InterruptCallback(int a, int b);
+unsigned short SetIntrMask(unsigned short value);
+void VSyncCallbacks(void);
+extern IntrEnv D_801935A0;   /* intrEnv */
+extern void (**D_80194628)(void);   /* intr_callbacks_ptr */
+extern volatile unsigned int *D_80194634;   /* intr_dpcr_reg */
+extern volatile unsigned short *D_80194630;   /* intr_i_mask_reg */
+extern volatile unsigned short *D_8019462C;   /* intr_i_stat_reg */
+void func_8012CFE4(int *p, int n);   /* intr_memclr */
+int setjmp(int *);
+IntrEnv *func_8012CADC(void);   /* startIntr */
+void *startIntrDMA(void);
+void *startIntrVSync(void);
+void func_8012CBB4(void);   /* trapIntr */
 
 int ResetCallback(void) {
     D_80194628[3]();
@@ -39,16 +33,20 @@ void InterruptCallback(int a, int b) {
     ((void (*)(int, int)) D_80194628[2])(a, b);
 }
 
+/* Its five call sites all set two argument registers, so the arguments are
+   forwarded explicitly here. The other entries in this family are left taking
+   none: their call sites disagree about arity, which is what a thunk relying on
+   register pass-through looks like. */
 void DMACallback(int a, int b) {
-    ((void (*)(int, int)) D_80194628[1])(a, b);
+    ((void (*)(int, int))D_80194628[1])(a, b);
 }
 
-int VSyncCallback(void (*f)(void)) {
-    ((void (*)(int, void (*)(void))) D_80194628[5])(4, f);
+int VSyncCallback(void(*a)(void)) {
+    ((void (*)(int, int))D_80194628[5])(4, (int)a);
 }
 
-void VSyncCallbacks(int a, int b) {
-    ((void (*)(int, int)) D_80194628[5])(a, b);
+void VSyncCallbacks(void) {
+    D_80194628[5]();
 }
 
 int StopCallback(void) {
@@ -76,7 +74,8 @@ unsigned short SetIntrMask(unsigned short value) {
 }
 
 /* startIntr */
-IntrEnv *func_8012CADC(void) {
+IntrEnv *func_8012CADC(void)
+{
     if (D_801935A0.started)
         return 0;
 
@@ -93,27 +92,19 @@ IntrEnv *func_8012CADC(void) {
     D_801935A0.started = 1;
     D_80194628[5] = (void (*)(void))startIntrVSync();
     D_80194628[1] = (void (*)(void))startIntrDMA();
-    /* _96_remove takes no argument; the library passes one. */
+    /* PROTO: _96_remove takes no argument; the library passes one */
     ((void (*)())_96_remove)((void *)D_80194628);
     ExitCriticalSection();
 
     return &D_801935A0;
 }
 
-/* trapIntr: while enabled interrupts are pending, acknowledges each and
-   calls its handler; reports an interrupt that stays pending. */
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CBB4);
 
-/* setIntr: installs func as the handler of interrupt index, enabling or
-   disabling its bit in the interrupt mask; returns the previous handler. */
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CD84);
 
-/* stopIntr */
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CECC);
 
-/* restartIntr: hooks the handler again and restores the masks stopIntr
-   saved. */
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CF6C);
 
-/* memclr (the object's static): clears n words from p. */
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CFE4);

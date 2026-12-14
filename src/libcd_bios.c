@@ -11,6 +11,7 @@ extern int D_801931B0;   /* CD_cbsync */
 int CD_getsector(int a0, int a1);
 void CD_initintr(void);
 int CD_initvol(void);
+void CD_set_test_parmnum(int value);
 extern WordByte D_801931BC;   /* CD_status */
 extern int D_801931C0;   /* CD_status1 */
 int CD_vol(unsigned char *a);
@@ -30,6 +31,7 @@ extern char D_801CB678[8];   /* cd_result_ready */
 extern char D_801CB670[8];   /* cd_result_sync */
 extern volatile unsigned int *D_801934A8;   /* cd_rom_delay_reg */
 extern volatile unsigned short *D_80193488;   /* cd_spu_regs */
+extern int D_80193458;   /* cd_test_parmnum */
 int func_80129D48(void);   /* getintr */
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", func_80129D48);
@@ -118,7 +120,9 @@ int CD_getsector(int a0, int a1)
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_getsector2);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_set_test_parmnum);
+void CD_set_test_parmnum(int value) {
+    D_80193458 = value;
+}
 
 /* callback */
 void func_8012B3D0(void)

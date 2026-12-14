@@ -1,33 +1,172 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTReset);
+void DMACallback(int a, int b);
+u32 *DecDCTGetEnv(u32 *arg0);
+u32 *DecDCTPutEnv(u32 *a0);
+void func_800ACC48(u32 *p, u32 x);   /* MDEC_in */
+int func_800ACD64(void);   /* MDEC_in_sync */
+void func_800ACCD8(int pad, u32 val);   /* MDEC_out */
+int func_800ACDF8(void);   /* MDEC_out_sync */
+void func_800ACB58(int option);   /* MDEC_reset */
+int func_800ACE8C(void);   /* MDEC_status */
+extern volatile unsigned int *D_800BBBF8;   /* gpu_gp1_reg */
+extern u32 *D_800BBBF4;   /* mdec_cmd_reg */
+extern u32 *D_800BBBC8;   /* mdec_dma0_bcr_reg */
+extern volatile unsigned int *D_800BBBCC;   /* mdec_dma0_chcr_reg */
+extern u32 *D_800BBBC4;   /* mdec_dma0_madr_reg */
+extern u32 *D_800BBBD4;   /* mdec_dma1_bcr_reg */
+extern volatile unsigned int *D_800BBBD8;   /* mdec_dma1_chcr_reg */
+extern u32 *D_800BBBD0;   /* mdec_dma1_madr_reg */
+extern u32 *D_800BBBFC;   /* mdec_dpcr_reg */
+extern u32 D_800BBAF8[16];   /* mdec_qtab_chroma */
+extern u32 D_800BBAB4[1];   /* mdec_qtab_cmd */
+extern u32 D_800BBAB8[16];   /* mdec_qtab_luma */
+extern u32 D_800BBB38[1];   /* mdec_scale_cmd */
+extern u32 D_800BBB3C[32];   /* mdec_scale_tbl */
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTGetEnv);
+/* HASM: hand-written assembly */
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTPutEnv);
+void DecDCTReset(int arg)
+{
+    if (arg == 0) {
+        ResetCallback();
+    }
+    func_800ACB58(arg);
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTin);
+u32 *DecDCTGetEnv(u32 *arg0) {
+    int i;
+    u32 *dst;
+    u32 *src;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTout);
+    dst = arg0;
+    src = D_800BBAB8;
+    for (i = 15; i != -1; i--) {
+        *dst++ = *src++;
+    }
+    dst = arg0 + 16;
+    src = D_800BBAF8;
+    for (i = 15; i != -1; i--) {
+        *dst++ = *src++;
+    }
+    dst = arg0 + 32;
+    src = D_800BBB3C;
+    for (i = 31; i != -1; i--) {
+        *dst++ = *src++;
+    }
+    return arg0;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTinSync);
+u32 *DecDCTPutEnv(u32 *a0)
+{
+    u32 *s0;
+    u32 *src;
+    u32 *dst;
+    int i;
+
+    s0 = a0;
+
+    dst = D_800BBAB8;
+    src = a0;
+    i = 15;
+    do {
+        *dst = *src;
+        src++;
+        dst++;
+    } while (--i != -1);
+
+    dst = D_800BBAF8;
+    src = s0 + 16;
+    i = 15;
+    do {
+        *dst = *src;
+        src++;
+        dst++;
+    } while (--i != -1);
+
+    func_800ACC48(D_800BBAB4, 0x20);
+    func_800ACC48(D_800BBB38, 0x20);
+    return s0;
+}
+
+void DecDCTin(u_int *p, int flags)
+{
+    if (flags & 1) {
+        *p = *p & 0xF7FFFFFF;
+    } else {
+        *p = *p | 0x08000000;
+    }
+
+    if (flags & 2) {
+        *p = *p | 0x02000000;
+    } else {
+        *p = *p & 0xFDFFFFFF;
+    }
+
+    func_800ACC48(p, *(u16 *)p);
+}
+
+/* A wrapper that adds nothing but a frame. The compiler of this era does not
+   turn the tail call into a jump, so it saves $ra, calls, and restores. Its
+   arguments reach func_800ACCD8 untouched, in the same registers. */
+void DecDCTout(u_int *pad, int val) {
+    func_800ACCD8((int)pad, val);
+}
+
+int DecDCTinSync(int a0)
+{
+    if (a0 != 0) {
+        return ((unsigned int)func_800ACE8C() >> 29) & 1;
+    }
+    return func_800ACD64();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCToutSync);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCTinCallback);
+int DecDCTinCallback(void(*a0)()) {
+    DMACallback(0, (int)a0);
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCToutCallback);
+int DecDCToutCallback(void(*a)()) {
+    DMACallback(1, (int)a);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACB58);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACC48);
+/* MDEC_in */
+void func_800ACC48(u32 *p, u32 x) {
+    func_800ACD64();
+    *D_800BBBFC |= 0x88;
+    *D_800BBBC4 = (u32)p + 4;
+    *D_800BBBC8 = (x >> 5 << 16) | 0x20;
+    *D_800BBBF4 = *p;
+    *D_800BBBCC = 0x1000201;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACCD8);
+/* MDEC_out */
+void func_800ACCD8(int pad, u32 val)
+{
+    func_800ACDF8();
+    *D_800BBBFC |= 0x88;
+    *D_800BBBD8 = 0;
+    *D_800BBBD0 = pad;
+    *D_800BBBD4 = (val >> 5 << 16) | 0x20;
+    *D_800BBBD8 = 0x1000200;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACD64);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACDF8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACE8C);
+/* _status */
+int func_800ACE8C(void) {
+    return *D_800BBBF8;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACEA4);
