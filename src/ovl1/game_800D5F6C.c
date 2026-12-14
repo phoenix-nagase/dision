@@ -9,7 +9,8 @@ extern Unk800DD910 *D_800DD910;
 extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
 extern u8 D_800DD8D4[];
-extern Unk800DD9D8 *D_800DD9D8;
+extern RECT *D_800DD9D8;
+extern s32 (*D_800DD924[])(void);
 extern void *D_800DDA44;
 extern Unk800DDA50 *D_800DDA50;
 
@@ -400,7 +401,7 @@ s32 func_800DACD0(void)
     s32 loc[2];
     Range *r;
     s32 t;
-    Unk800DD9D8 *d;
+    RECT *d;
     s32 mode;
 
     t = D_800DD9DC->f40[D_800DD9DC->f2C->fC];
@@ -423,12 +424,38 @@ s32 func_800DACD0(void)
     if (t >= r->hi) {
         return 1;
     }
-    d->f0 = D_800DD9DC->f2C->f0 + (d->f0 - D_800DD9DC->f2C->f0) * (t - r->lo) / (r->hi - r->lo);
-    d->f4 = d->f4 * (t - r->lo) / (r->hi - r->lo);
+    d->x = D_800DD9DC->f2C->f0 + (d->x - D_800DD9DC->f2C->f0) * (t - r->lo) / (r->hi - r->lo);
+    d->w = d->w * (t - r->lo) / (r->hi - r->lo);
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAE44);
+UnkDAE44 *func_800DAE44(UnkDAE44 *q, u_long *ot, RECT *o)
+{
+    UnkDAE44 *r = q;
+    TILE *p;
+
+    q++;
+    if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
+        return q;
+    }
+    p = (TILE *)D_800DD9DC->f4;
+    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
+    ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
+    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
+        return q;
+    }
+    ((RectWords *)&p->x0)->xy = ((D_800DD9D8->x + o->w) & 0xFFFF) | ((D_800DD9D8->y + o->h) << 16);
+    ((RectWords *)&p->x0)->wh = (u16)D_800DD9D8->w | (D_800DD9D8->h << 16);
+    p->r0 = r->r;
+    p->g0 = r->g;
+    p->b0 = r->b;
+    setTile(p);
+    setSemiTrans(p, r->semi);
+    p->tag = ot[D_800DD9DC->f2C->fE] | 0x03000000;
+    ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
+    return q;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB024);
 

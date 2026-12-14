@@ -171,7 +171,6 @@ typedef struct {
 
 typedef struct { s16 lo, hi; } Range;
 
-typedef struct { s16 f0; char pad2[2]; s16 f4; } Unk800DD9D8;
 
 typedef struct {
     SPRT *f0[2];    
@@ -184,5 +183,16 @@ typedef struct {
 } Unk800DDA18;
 
 typedef struct { char pad0[8]; POLY_FT4 *f8; } Unk800DDA50;
+
+typedef struct {
+    RECT rect;
+    u8 r, g, b, semi;
+    s16 fC; 
+    s16 fE;
+    char pad10[4];
+} UnkDAE44;
+
+/* A RECT as two words. */
+typedef struct { s32 xy; s32 wh; } RectWords;
 
 #endif /* OVL1_STRUCTS_H */
