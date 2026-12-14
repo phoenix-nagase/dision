@@ -9,6 +9,7 @@
 void DMACallback(int a, int b);
 unsigned short GetIntrMask(void);
 void HookEntryInt(int *);
+void ResetEntryInt(void);
 void InterruptCallback(int a, int b);
 unsigned short SetIntrMask(unsigned short value);
 void VSyncCallbacks(void);
@@ -102,8 +103,47 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CBB4);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CD84);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CECC);
+/* stopIntr: unhooks the handler and masks every interrupt, saving the
+   masks for restartIntr. */
+IntrEnv *func_8012CECC(void) {
+    if (D_801935A0.started == 0)
+        return 0;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CF6C);
+    EnterCriticalSection();
+    D_801935A0.saveMask = *D_80194630;
+    D_801935A0.savePcr = *D_80194634;
+    *D_8019462C = *D_80194630 = 0;
+    *D_80194634 &= 0x77777777;
+    ResetEntryInt();
+    D_801935A0.started = 0;
+    return &D_801935A0;
+}
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CFE4);
+/* restartIntr: hooks the handler again and restores the masks stopIntr
+   saved. */
+IntrEnv *func_8012CF6C(void) {
+    if (D_801935A0.started)
+        return 0;
+
+    HookEntryInt(D_801935A0.jmpbuf);
+    D_801935A0.started = 1;
+    *D_80194630 = D_801935A0.saveMask;
+    *D_80194634 = D_801935A0.savePcr;
+    ExitCriticalSection();
+    return &D_801935A0;
+}
+
+/* memclr (the object's static): clears n words from p. The count is
+   taken down to -1 in a copy, inside a test for zero: `while (n--)` gives
+   the same loop but GCC 2.7.2 then keeps an 8-byte frame retail lacks. */
+void func_8012CFE4(int *p, int n) {
+    int i;
+
+    i = n - 1;
+    if (n != 0) {
+        do {
+            *p++ = 0;
+            i--;
+        } while (i != -1);
+    }
+}
