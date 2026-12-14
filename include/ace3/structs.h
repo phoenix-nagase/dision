@@ -51,7 +51,24 @@ typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32
 
 typedef struct { char pad0[0xC4]; s32 fC4; s32 fC8; } Unk800BCE54_28;
 
-typedef struct { char pad0[0x28]; Unk800BCE54_28 *f28; } Unk800BCE54;
+typedef struct {
+    char pad0[4];
+    s32 f4;
+    s32 f8;
+    char padC[0x1C];
+    Unk800BCE54_28 *f28;
+    char pad2C[0x38];
+    s32 f64;
+} Unk800BCE54;
+
+/* Two ordering tables of five entries, and the one in use. */
+typedef struct {
+    s32 f0;
+    u_long *f4[2];
+    u_long fC[2][5];
+    u_long *f34;
+    u_long *f38;
+} Unk800BD050;
 
 typedef struct {
     s32 f0;
@@ -102,5 +119,7 @@ typedef struct {
     s32 f9C;
     s32 fA0;
 } Unk800BD080_C8;
+
+typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
 
 #endif /* ACE3_STRUCTS_H */

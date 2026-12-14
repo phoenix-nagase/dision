@@ -1,6 +1,8 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "psyq/libgpu.h"
 #include "ace3/functions.h"
+#include "ace3/variables.h"
 
 /* Used by this file alone; defined in another. */
 Unk800BCE5C *D_800BCE5C;
@@ -13,6 +15,8 @@ extern Unk800B3E6C D_800B3E6C[];
 extern Unk800B3EBC D_800B3EBC[];
 Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE4C;
+Unk800BD050 *D_800BD050;
+Unk800BCDA0 *D_800BCDA0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -52,7 +56,29 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005A2C4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005AE8C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B124);
+void func_8005B124(void)
+{
+    if (D_800BCE54->f4 == 0x20000) {
+        func_8005AE8C();
+    } else if (D_800BCE54->f4 == 0x80000) {
+        func_8005B234();
+    } else {
+        s32 i = D_800BCE60->f4;
+        Unk800BD050 *p = D_800BD050;
+
+        p->f38 = p->fC[i];
+        p->f34 = p->f4[i];
+        ClearOTagR(p->f38, 5);
+        if (func_800582F8() != 0) {
+            func_80032F18(0x80000, D_800BCE54->f8);
+        } else {
+            if (D_800BCDA0->f4 != 0) {
+                D_800BD050->f34 = func_8002D3F4(D_800BD050->f38, D_800BD050->f34);
+            }
+            DrawOTag(D_800BD050->f38 + 4);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B234);
 
