@@ -44,4 +44,12 @@ typedef struct {
     u8 f34A[2];
 } Unk800DDA48;
 
+typedef struct {
+    s16 x0, y0, x1, y1, x2, y2;
+    char padC[4];
+    u8 r0, g0, b0, semi;
+    u8 r1, g1, b1, pad17;
+    u8 r2, g2, b2;
+} Tri;
+
 #endif /* OVL1_STRUCTS_H */
