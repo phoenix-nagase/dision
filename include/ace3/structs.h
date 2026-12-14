@@ -44,7 +44,7 @@ typedef struct {
     u8 f4;
     u8 f5;
     u16 f6;
-    char f8[0x10];
+    VECTOR f8;
     s16 f18;
     s16 f1A;
     s16 f1C;
