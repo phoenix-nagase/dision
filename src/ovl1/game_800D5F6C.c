@@ -1,9 +1,11 @@
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
+#include "ovl1/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 extern Unk800DD910 *D_800DD910;
+extern Unk800DD9DC *D_800DD9DC;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
@@ -209,7 +211,18 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAE44);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB024);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB254);
+UnkDB254 *func_800DB254(UnkDB254 *q, u_long *ot)
+{
+    DR_MODE *p = D_800DD9DC->f4;
+    UnkDB254 *r;
+
+    D_800DD9DC->f4 = p + 1;
+    r = q;
+    q++;
+    func_800AC7F8(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
+    addPrim(&ot[D_800DD9DC->f2C->fE], p);
+    return q;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB374);
 

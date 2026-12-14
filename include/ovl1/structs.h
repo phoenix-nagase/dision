@@ -5,6 +5,7 @@
    shared ones are in include/structs.h. */
 
 #include "../structs.h"
+#include "psyq/libgpu.h"
 
 typedef struct { char pad0[8]; s32 f8; } Unk800DD910;
 
@@ -13,7 +14,20 @@ typedef struct {
     u8 r, g, b, semi;
 } Quad;
 
-typedef struct { char pad0[0x24]; s32 f24; } Unk800DD9DC;
+/* What an Unk800DD9DC's f2C points to. */
+typedef struct { char pad0[0xE]; s16 fE; } Unk800DD9DC_2C;
+
+typedef struct {
+    char pad0[4];
+    DR_MODE *f4; /* the next free packet */
+    char pad8[0x1C];
+    s32 f24;
+    char pad28[4];
+    Unk800DD9DC_2C *f2C;
+} Unk800DD9DC;
+
+/* A draw-mode record: 12 bytes. */
+typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
 
 typedef struct { char pad0[0x48]; s32 f48; } Unk800DD9D0;
 
