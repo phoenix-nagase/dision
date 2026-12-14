@@ -127,7 +127,7 @@ typedef struct {
     char pad28[4];
     s16 f2C;
     s16 f2E;
-    u16 f30;
+    s16 f30;
     char pad32[2];
     u8 f34;
     u8 f35;

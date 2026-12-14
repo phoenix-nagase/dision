@@ -456,7 +456,7 @@ Unk800BD080_C8 *func_80068E28(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
     s32 r;
-    s32 t; /* FAKE(var): keeps the constant with the field, apart from the random term */
+    s16 t; /* FAKE(var): keeps the constant with the field, apart from the random term */
 
     if (p == 0) {
         return 0;
@@ -496,7 +496,44 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068FA8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069018);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006903C);
+void func_8006903C(Unk800BD080_C8 *arg0)
+{
+    switch (arg0->f8) {
+    case 0:
+        arg0->f8++;
+    case 1:
+        if (arg0->fA > arg0->f7E) {
+            if (arg0->f0 & 1) {
+                arg0->f8++;
+            } else {
+                arg0->f4 = 1;
+                arg0->f8 = 0;
+                arg0->fA = -1;
+            }
+        }
+        arg0->f60 += arg0->f84;
+        arg0->f50 = arg0->f60 + arg0->f64;
+        arg0->f0 |= 0x4000;
+        break;
+    case 2:
+        break;
+    }
+    if (arg0->f0 & 8) {
+        s32 lim = arg0->f7C << 2;
+        s32 v = arg0->f30;
+
+        if (abs(v) > lim) {
+            arg0->f5C = lim;
+            if (v >= 0) {
+                arg0->f5C = -lim;
+            }
+        } else {
+            arg0->f5C = -arg0->f30;
+            arg0->f0 &= ~8;
+        }
+        arg0->f0 |= 0x2000;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069158);
 
