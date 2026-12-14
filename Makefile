@@ -119,6 +119,7 @@ setup:
 toolchain:
 	bash tools/get_toolchain.sh 2.8.1-psx
 	bash tools/get_toolchain.sh 2.7.2-psx
+	bash tools/get_toolchain.sh 2.7.2-cdk
 
 ## split: regenerate asm and the linker scripts from the target images
 split: $(CONFIG)
@@ -166,17 +167,27 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # delay slots as gas does: a library function that restores only $ra pops
 # its frame before `jr $ra` (the load of $ra cannot sit before the jump), any
 # other pops it in the delay slot, and a store before a `jal` is in its slot.
-# GCC 2.7.2 stands in for the compiler: it writes the epilogue that way and
-# matches the functions in C here; the real one keeps a symbol's address in
-# a register across more accesses and gives some leaves no frame
-# (tools/docs/toolchain.md, "A unit assembled by gas itself"; the functions
-# that need it are in drafts/parked.txt). Listed: the SDK units of each
-# program that have C in them.
-MAIN_SDK    := libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry
-ACE3_SDK    := libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry
+# The compiler is set per object. GCC 2.7.2 matches the C of every unit
+# listed here but CDK_SDK's, and is the only one LIBETC VSYNC.OBJ's VSync
+# matches with. SN's build (CDK_SDK, below) is the only one the CDK_SDK
+# units match with, and builds all but seven of the other units' C
+# functions the same as 2.7.2 does. Listed: the SDK units of each program
+# that have C in them.
+MAIN_SDK    := libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry
+ACE3_SDK    := libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
 $(SDK_OBJS): ASSEMBLER := gas
+# SN's own build, cygnus-2.7.2-970404 (tools/toolchain/gcc-2.7.2-cdk), run
+# with -mmips-as: told it writes for another assembler than gas, it stops
+# splitting a symbol's address into a lui and an addiu of their own, and it
+# keeps &intrEnv in a register for the fields read after a call, as retail
+# does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
+# them by symbol). Every C function of the units named here matches with it.
+CDK_SDK     := libetc_intr libetc_intr_dma libcd_bios
+CDK_OBJS    := $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
+$(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
+$(CDK_OBJS): CC1FLAGS += -mmips-as
 
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.

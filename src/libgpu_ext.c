@@ -6,6 +6,8 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
+int func_8012D4BC(void);   /* GetVideoMode */
+
 /* Psy-Q LoadTPage: loads a 4, 8 or 16-bit texture image at (x, y) and returns its texture page word. */
 u_short LoadTPage(u_long *pix, int tp, int abr, int x, int y, int w, int h) {
     RECT rect;
@@ -52,7 +54,31 @@ u_short LoadClut2(u_long *data, int x, int y)
     return GetClut(x, y) & 0xFFFF;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_ext", SetDefDrawEnv);
+/* SetDefDrawEnv: drawing area and offset from the arguments, no texture
+   window, dithering on, drawing to the displayed area allowed below 257
+   lines (289 in PAL mode), texture page 10 and no clearing. */
+DRAWENV *SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h) {
+    int mode = func_8012D4BC();
+
+    env->clip.x = x;
+    env->clip.y = y;
+    env->clip.w = w;
+    env->tw.x = 0;
+    env->tw.y = 0;
+    env->tw.w = 0;
+    env->tw.h = 0;
+    env->r0 = 0;
+    env->g0 = 0;
+    env->b0 = 0;
+    env->dtd = 1;
+    env->clip.h = h;
+    env->dfe = mode ? h < 289 : h < 257;
+    env->ofs[0] = x;
+    env->ofs[1] = y;
+    env->tpage = 10;
+    env->isbg = 0;
+    return env;
+}
 
 /* SetDefDispEnv: display area from the arguments, screen area and flags clear. */
 DISPENV *SetDefDispEnv(DISPENV *env, int x, int y, int w, int h) {
