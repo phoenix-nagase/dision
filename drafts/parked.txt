@@ -1,0 +1,2 @@
+# Drafts that do not match yet: program, draft, why.
+main drafts/libetc_intr.main.c  the whole unit (LIBETC INTR.OBJ) from Bellissima's C with dision's addresses; 1716 of 1728 bytes under gcc-2.8.1-psx. The SDK's epilogues differ from the game's compiler: a function that restores only $ra pops the frame before `jr $ra` (59 in main, 58 in ace3), others pop it in the delay slot. Needs the SDK's compiler (neither 2.7.2 nor 2.8.1 as built), then a compiler per unit.
