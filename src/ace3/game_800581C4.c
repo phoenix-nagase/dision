@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "ace3/functions.h"
 #include "ace3/variables.h"
@@ -168,7 +169,21 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F510);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F734);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F7FC);
+void func_8005F7FC(VECTOR *arg0, s16 *arg1)
+{
+    VECTOR v;
+    long ofx;
+    long ofy;
+    s32 h = func_800A70E8();
+
+    ReadGeomOffset(&ofx, &ofy);
+    ApplyRotMatrixLV(arg0, &v);
+    if (v.vz == 0) {
+        v.vz = 1;
+    }
+    arg1[0] = ofx + v.vx * h / v.vz;
+    arg1[1] = ofy + v.vy * h / v.vz;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F90C);
 
