@@ -155,7 +155,8 @@ typedef struct {
     s32 f80;
     s32 f84;
     s32 f88;
-    char pad8C[0x10];
+    char pad8C[0xC];
+    s32 f98;
     s32 f9C;
     s32 fA0;
 } Unk800BD080_C8;
