@@ -14,6 +14,8 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDCD4);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDD84);
 
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", D_800CC038);
+
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDF40);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CE4D0);

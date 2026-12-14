@@ -1,30 +1,87 @@
 #include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/libspu.h"
+#include "psyq/libpress.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdStatus);
+extern int D_800B6260;   /* CD_cbready */
+extern int D_800B625C;   /* CD_cbsync */
+extern unsigned char D_800B6279;   /* CD_com */
+int CD_datasync(int mode);
+extern int D_800B6264;   /* CD_debug */
+void CD_flush(void);
+int CD_getsector(int a0, int a1);
+int CD_getsector2(int a0, int a1);   /* CD_getsector */
+extern unsigned char D_800B6278;   /* CD_mode */
+extern unsigned char D_800B6274;   /* CD_pos */
+int CD_ready(int mode, unsigned char *result);
+extern WordByte D_800B6268;   /* CD_status */
+int CD_sync(int mode, unsigned char *result);
+int CD_vol(unsigned char *a);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdMode);
+int CdStatus(void) {
+    return D_800B6268.byte;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdLastCom);
+int CdMode(void) {
+    return D_800B6278;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdLastPos);
+int CdLastCom(void) {
+    return D_800B6279;
+}
+
+CdlLOC *CdLastPos(void) {
+    return (CdlLOC *)&D_800B6274;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdReset);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdFlush);
+void CdFlush(void) {
+    CD_flush();
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdSetDebug);
+int CdSetDebug(int value) {
+    int previous = D_800B6264;
+
+    D_800B6264 = value;
+    return previous;
+}
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", D_80024BB4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdComstr);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdIntstr);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdSync);
+/* Forwards both its arguments and the result: its callers pass two values
+   and test what comes back. */
+int CdSync(int a, u_char *b) {
+    return CD_sync(a, (unsigned char *)b);
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdReady);
+int CdReady(int mode, u_char *result) {
+    return CD_ready(mode, result);
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdSyncCallback);
+CdlCB CdSyncCallback(CdlCB value) {
+    int previous = D_800B625C;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdReadyCallback);
+    D_800B625C = (int)value;
+    return (CdlCB)previous;
+}
+
+CdlCB CdReadyCallback(CdlCB value) {
+    int previous = D_800B6260;
+
+    D_800B6260 = (int)value;
+    return (CdlCB)previous;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdControl);
 
@@ -32,12 +89,21 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdControlF);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdControlB);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdMix);
+int CdMix(CdlATV *vol) {
+    CD_vol((unsigned char *)vol);
+    return 1;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdGetSector);
+int CdGetSector(void *madr, int size) {
+    return CD_getsector((int)madr, size) == 0;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdGetSector2);
+int CdGetSector2(void *madr, int size) {
+    return CD_getsector2((int)madr, size) == 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdDataCallback);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdDataSync);
+int CdDataSync(int mode) {
+    return CD_datasync(mode);
+}

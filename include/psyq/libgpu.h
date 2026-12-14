@@ -40,6 +40,12 @@ typedef struct {
 #define setShadeTex(p, tge) \
     ((tge) ? setcode(p, getcode(p) | 0x01) : setcode(p, getcode(p) & ~0x01))
 
+/* A texture page word and a CLUT word from their parts. */
+#define getTPage(tp, abr, x, y) \
+    ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | \
+     (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
+#define getClut(x, y) (((y) << 6) | (((x) >> 4) & 0x3f))
+
 /* The length and command of each packet, as the Set* routines store them. */
 #define setPolyF3(p) setlen(p, 4), setcode(p, 0x20)
 #define setPolyFT3(p) setlen(p, 7), setcode(p, 0x24)

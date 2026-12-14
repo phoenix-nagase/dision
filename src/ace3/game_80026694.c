@@ -5,7 +5,37 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCB98 *D_800BCB98;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026694);
+int printf(const char *fmt, ...);
+
+s32 func_80026694(s32 arg0)
+{
+    s32 r = -1;
+
+    switch (arg0) {
+    case 1:
+        r = 3;
+        break;
+    case 2:
+        r = 2;
+        break;
+    case 3:
+        r = 5;
+        break;
+    case 4:
+        r = 1;
+        break;
+    case 5:
+        r = 4;
+        break;
+    case 6:
+        r = 7;
+        break;
+    case 7:
+        r = 6;
+        break;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026700);
 
@@ -22,6 +52,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026BA4);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026E84);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027064);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010030);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010048);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027084);
 
@@ -49,7 +83,19 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027478);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800274E0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027538);
+u32 func_80027538(u32 arg0)
+{
+    u32 p = arg0; /* FAKE(var): set again below; arg0 then stays in $a0 up to the branch */
+    u32 t = D_800BCE60->f18;
+
+    D_800BCE60->f1C = p;
+    p = arg0;
+    if (p < t) {
+        printf("Error: MemSet: Underflow %d bytes\n", t - p);
+        return 0;
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027584);
 
@@ -65,6 +111,8 @@ void func_800275FC(s32 arg0)
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027608);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800276C8);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010124);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800277F0);
 
