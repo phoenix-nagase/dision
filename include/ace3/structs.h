@@ -140,4 +140,15 @@ typedef struct {
 
 typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
 
+typedef struct {
+    char pad0[0x24];
+    s32 f24;
+    s32 f28;
+    s32 f2C;
+    char pad30[4];
+    s16 f34;
+    s16 f36;
+    s16 f38;
+} Unk80076924;
+
 #endif /* ACE3_STRUCTS_H */
