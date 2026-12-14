@@ -119,4 +119,14 @@ typedef struct { s16 lo, hi; } Range;
 
 typedef struct { s16 f0; char pad2[2]; s16 f4; } Unk800DD9D8;
 
+typedef struct {
+    SPRT *f0[2];    
+    char pad8[4];
+    DR_MODE *fC[2]; 
+    char pad14[4];
+    s32 f18;
+    s32 f1C;
+    s32 f20;
+} Unk800DDA18;
+
 #endif /* OVL1_STRUCTS_H */

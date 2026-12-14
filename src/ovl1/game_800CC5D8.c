@@ -9,6 +9,7 @@ extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
 extern Unk800DD9DC *D_800DD9DC;
 extern char D_800DCE68[];
+extern Unk800DDA18 *D_800DDA18;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC5D8);
 
@@ -55,7 +56,35 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCFA4);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD07C);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD1A0);
+void func_800CD1A0(void)
+{
+    s16 i;
+    s16 j;
+    SPRT *p;
+    DR_MODE *m;
+
+    D_800DDA18 = (Unk800DDA18 *)func_80027410(sizeof(Unk800DDA18));
+    D_800DDA18->f18 = 0;
+    D_800DDA18->f1C = 0;
+    D_800DDA18->f20 = 0;
+    for (i = 0; i < 2; i++) {
+        D_800DDA18->f0[i] = (SPRT *)func_80027410(1000 * sizeof(SPRT));
+        D_800DDA18->fC[i] = (DR_MODE *)func_80027410(100 * sizeof(DR_MODE));
+        p = D_800DDA18->f0[i];
+        for (j = 0; j < 1000; j++) {
+            setSprt(p);
+            p->w = 8;
+            p->h = 14;
+            p->clut = getClut(640, 262);
+            p++;
+        }
+        m = D_800DDA18->fC[i];
+        for (j = 0; j < 100; j++) {
+            func_800AC7F8(m, 0, 0, getTPage(0, 0, 704, 256), 0);
+            m++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD2F0);
 
