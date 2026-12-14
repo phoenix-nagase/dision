@@ -45,10 +45,8 @@ typedef struct {
     u8 f5;
     u16 f6;
     VECTOR f8;
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    char pad1E[0x2A];
+    SVECTOR f18;
+    char pad20[0x28];
     s16 f48;
 } Unk800BCE4C;
 
@@ -205,5 +203,9 @@ typedef struct {
     s32 *f10;
     char pad14[0x24];
 } Unk80066DCC;
+
+typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
+
+typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
 
 #endif /* ACE3_STRUCTS_H */

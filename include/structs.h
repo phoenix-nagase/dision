@@ -3,6 +3,8 @@
 
 /* Structures several programs share. */
 
+#include "psyq/libgte.h"
+
 /* The part at 0x95C of what 0x800BCE60 points to. */
 typedef struct {
     u8 f0;
@@ -52,6 +54,16 @@ typedef struct {
     u8 f12;
     s32 f14;
 } Unk800BCE48;
-typedef struct { char pad0[0x60]; s32 f60; } Unk800BCE50;
+typedef struct {
+    char pad0[0x90];
+    SVECTOR f90;
+    SVECTOR f98[2];
+} Unk800BCE50_C;
+typedef struct {
+    char pad0[0xC];
+    Unk800BCE50_C *fC;
+    char pad10[0x50];
+    s32 f60;
+} Unk800BCE50;
 
 #endif /* STRUCTS_H */

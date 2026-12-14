@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
+#include "psyq/inline_c.h"
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
@@ -18,6 +19,8 @@ Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE4C;
 Unk800BD050 *D_800BD050;
 Unk800BCDA0 *D_800BCDA0;
+Unk800BD098 *D_800BD098;
+Unk800BCE50 *D_800BCE50;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -374,9 +377,9 @@ void func_8006466C(void)
     r.vy = D_800BCE54->f28->f16;
     r.vz = D_800BCE54->f28->f18;
     func_800308F0(&r, &m2);
-    r.vx = D_800BCE5C[0]->f18;
-    r.vy = D_800BCE5C[0]->f1A;
-    r.vz = D_800BCE5C[0]->f1C;
+    r.vx = D_800BCE5C[0]->f18.vx;
+    r.vy = D_800BCE5C[0]->f18.vy;
+    r.vz = D_800BCE5C[0]->f18.vz;
     func_80030778(&r, &m1);
     r.vy = 0;
     func_80030778(&r, &m0);
@@ -848,7 +851,26 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007167C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80071708);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80071770);
+void func_80071770(Unk800BCE4C *arg0, Unk80071770 *arg1)
+{
+    MATRIX m;
+    SVECTOR *v = &D_800BCE50->fC->f98[D_800BD098->f1C & 1];
+
+    func_80030778(&arg0->f18, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(v);
+    gte_rtv0();
+    gte_stlvnl(&arg1->f0);
+    arg1->f0.vx <<= 4;
+    arg1->f0.vy <<= 4;
+    arg1->f0.vz <<= 4;
+    arg1->f0.vx += arg0->f8.vx;
+    arg1->f0.vy += arg0->f8.vy;
+    arg1->f0.vz += arg0->f8.vz;
+    arg1->f10.vx = arg0->f18.vx;
+    arg1->f10.vy = arg0->f18.vy;
+    arg1->f10.vz = arg0->f18.vz;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800718A0);
 
@@ -1238,12 +1260,12 @@ s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
     if (z0 != z1) {
         ret |= 0x10;
     }
-    x0 = arg0->f18 >> 2;
-    y0 = arg0->f1A >> 2;
-    z0 = arg0->f1C >> 2;
-    x1 = arg1->f18 >> 2;
-    y1 = arg1->f1A >> 2;
-    z1 = arg1->f1C >> 2;
+    x0 = arg0->f18.vx >> 2;
+    y0 = arg0->f18.vy >> 2;
+    z0 = arg0->f18.vz >> 2;
+    x1 = arg1->f18.vx >> 2;
+    y1 = arg1->f18.vy >> 2;
+    z1 = arg1->f18.vz >> 2;
     if (x0 != x1) {
         ret |= 0x10;
     }
