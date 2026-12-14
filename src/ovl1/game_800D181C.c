@@ -205,9 +205,26 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D58B0);
 void func_800D5968(void) {
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC504);
+char *func_800D5970(s32 arg0)
+{
+    if (arg0 == 0) {
+        return D_800DDA48->f2F8 + 8;
+    }
+    if (arg0 >= 4) {
+        return "";
+    }
+    return D_800DDA48->f2EC[arg0 - 1] + 8;
+}
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5970);
+/* The strings of a table in the data (0x800DD7F0: easy, normal, hard, very
+   hard), last first: the table is defined here. */
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC508);
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC514);
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC51C);
+
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC524);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D59C0);
 
@@ -225,7 +242,10 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5BF4);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5C2C);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5C74);
+char *func_800D5C74(void)
+{
+    return "";
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5C80);
 
