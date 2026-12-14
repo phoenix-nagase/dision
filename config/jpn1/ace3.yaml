@@ -52,24 +52,50 @@ segments:
     # to 0x800CBFE8: the range crt0 clears.
     bss_size: 0xEFE8
     subsegments:
-      # Read-only data: strings, constants, jump tables. Raw for now; it is to
-      # be divided among the C units as `.rodata`. Where a jump table is not
-      # on an 8-byte boundary counted from the piece before it, splat takes
-      # it for a new object: those are the pieces after the first.
-      - [0x0, rodata]
-      - [0x14, rodata]
-      - [0x340, rodata]
-      - [0x474, rodata]
-      - [0x13520, rodata]
-      - [0x139E4, rodata]
-      - [0x13BC8, rodata]
-      - [0x13E04, rodata]
-      - [0x13E30, rodata]
-      - [0x141BC, rodata]
-      - [0x143B8, rodata]
-      - [0x14814, rodata]
-      - [0x148C8, rodata]
-      - [0x148F4, rodata]
+      # Read-only data: strings, constants, jump tables, each unit's its own
+      # `.rodata`: a piece runs from the first object the unit's functions
+      # use to the next unit's (every object but one is used by one unit).
+      # Two pieces stay raw, with the reason above each.
+      - [0x0, .rodata, game_800257E8]
+      - [0x14, .rodata, game_80026694]
+      - [0x340, .rodata, game_80028848]
+      - [0x38C, .rodata, game_8002A2C0]
+      - [0x134F8, .rodata, game_80032518]
+      - [0x139E4, .rodata, game_80039230]
+      - [0x13BC8, .rodata, game_800399D4]
+      - [0x13E04, .rodata, game_80044C28]
+      - [0x13E30, .rodata, game_800469EC]
+      # 384 bytes nothing refers to, between two units' tables: no unit can
+      # be shown to own them.
+      - [0x1403C, rodata]
+      - [0x141BC, .rodata, game_8004DC38]
+      # The constants and the table of game_8004DC38's last functions
+      # (func_80056DDC to func_80057720). The table is 8-aligned from
+      # 0x14370 or 0x14398, not from the unit's start: a second object, whose
+      # first function is not known. Raw until the unit is cut there.
+      - [0x14370, rodata]
+      - [0x143D0, .rodata, game_800581C4]
+      - [0x1479C, .rodata, game_8007F9E8]
+      - [0x148C8, .rodata, game_80090210]
+      - [0x148F4, .rodata, libpad_padentry]
+      - [0x14914, .rodata, libsn_udivmod]
+      - [0x14A14, .rodata, libspu_spu]
+      - [0x14A64, .rodata, libspu_s_sca]
+      - [0x14AA4, .rodata, libspu_s_sva]
+      - [0x14AE4, .rodata, libetc_vsync]
+      - [0x14B28, .rodata, libetc_intr]
+      - [0x14B64, .rodata, libetc_intr_dma]
+      - [0x14B94, .rodata, libcd_event]
+      - [0x14BB4, .rodata, libcd_sys]
+      - [0x14D00, .rodata, libcd_bios]
+      - [0x14E24, .rodata, libcd_iso9660]
+      - [0x15014, .rodata, libcd_cdread]
+      - [0x1509C, .rodata, libgpu_sys]
+      - [0x15284, .rodata, libgpu_tmd]
+      - [0x153C4, .rodata, libpress_libpress]
+      - [0x15414, .rodata, libc2_prnt]
+      - [0x15634, .rodata, libc2_sprintf]
+      - [0x15714, .rodata, libc2_puts]
 
       # Code, 0x80025724-0x800B0130. Psy-Q objects are units of their own, named
       # <library>_<object> from the signature that matched them (Psy-Q 4.5

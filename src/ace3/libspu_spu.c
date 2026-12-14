@@ -1,5 +1,7 @@
 #include "common.h"
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libspu_spu", D_80024A14);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_init);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", func_8009F458);

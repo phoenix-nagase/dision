@@ -23,6 +23,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026E84);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027064);
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010030);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010048);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027084);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800271A0);
@@ -65,6 +69,8 @@ void func_800275FC(s32 arg0)
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027608);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800276C8);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010124);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800277F0);
 

@@ -1,5 +1,11 @@
 #include "common.h"
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_8002479C);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_800247AC);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_80024804);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007F9E8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FB24);
@@ -241,6 +247,8 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089A04);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089A94);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089B24);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_80024874);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089BB4);
 
