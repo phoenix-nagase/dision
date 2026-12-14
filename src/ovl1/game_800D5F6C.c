@@ -6,6 +6,7 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 extern Unk800DD910 *D_800DD910;
 extern Unk800DD9DC *D_800DD9DC;
+extern Unk800DDA58 *D_800DDA58;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
@@ -55,7 +56,29 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7D08);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8094);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D80C0);
+void func_800D80C0(void)
+{
+    s32 i;
+    s32 j;
+
+    D_800DDA58 = (Unk800DDA58 *)func_80027410(0x4C);
+    for (i = 0; i < 2; i++) {
+        D_800DDA58->f0[i] = (POLY_FT4 *)func_80027410(1000 * sizeof(POLY_FT4));
+        D_800DDA58->f14[i] = (void *)func_80027410(4);
+        D_800DDA58->f8 = D_800DDA58->f0[i];
+        D_800DDA58->f40 = 0;
+        D_800DDA58->f41 = 0;
+        func_800D7D08(4);
+        for (j = 0; j < 1000; j++) {
+            setPolyFT4(D_800DDA58->f8);
+            D_800DDA58->f8++;
+        }
+    }
+    D_800DDA58->f10 = 0;
+    D_800DDA58->f43 = 0;
+    func_800D7C40(10, 0xC8);
+    func_800D7C60(0x80, 0x80, 0x80);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D81F0);
 

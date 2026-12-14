@@ -67,4 +67,30 @@ typedef struct {
     u8 r3, g3, b3, pad1F;
 } GQuad;
 
+/* The text drawing state, 0x4C bytes. */
+typedef struct {
+    POLY_FT4 *f0[2]; /* 1000 packets each */
+    POLY_FT4 *f8;    /* the next free packet */
+    char padC[4];
+    s32 f10;
+    void *f14[2];
+    char pad1C[4];
+    u16 f20;
+    u16 f22;
+    u16 f24;
+    char pad26[8];
+    s16 f2E;
+    char pad30[8];
+    u8 f38;
+    u8 f39;
+    u8 f3A;
+    u8 f3B;
+    char pad3C[4];
+    u8 f40;
+    u8 f41;
+    u8 f42;
+    u8 f43;
+    char pad44[8];
+} Unk800DDA58;
+
 #endif /* OVL1_STRUCTS_H */
