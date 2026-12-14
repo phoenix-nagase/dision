@@ -27,3 +27,4 @@ func_800CC764 = 0x800CC764; // type:func
 func_800DC810 = 0x800DC810; // type:func
 func_800DAE44 = 0x800DAE44; // type:func
 func_800D3840 = 0x800D3840; // type:func
+func_800CD07C = 0x800CD07C; // type:func

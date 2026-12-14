@@ -19,6 +19,11 @@ extern void func_8002DB4C(s32);
 extern void D_8009B904(void);
 /* The game program's SetDrawMode. */
 extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
+/* The game program's strcpy, sprintf, nextfile and firstfile. */
+extern char *func_800ADEA8(char *, char *);
+extern s32 func_800AE8F8(char *, char *, ...);
+extern struct DIRENTRY *func_800AF428(struct DIRENTRY *);
+extern struct DIRENTRY *func_800AF5F8(char *, struct DIRENTRY *);
 /* The game program's OpenEvent, EnableEvent, EnterCriticalSection and
    ExitCriticalSection. */
 extern s32 func_800AF328(u32, s32, s32, void *);
@@ -29,6 +34,7 @@ extern void func_800AF3C8(void);
 extern s32 func_800AF3D8(char *, s32);
 extern s32 func_800AF408(s32, void *, s32);
 extern s32 func_800AF418(s32);
+extern s32 func_800CCFA4(void);
 extern void func_800CD1A0(void);
 extern s32 func_800D2BA0(void);
 extern void func_800D3CE8(void);
@@ -42,10 +48,14 @@ extern void func_800D58B0(void);
 extern void func_800D5F6C(void);
 extern void func_800D7C40(s32, s32);
 extern void func_800D7C60(s32, s32, s32);
+extern void func_800D7C88(s32);
+extern void func_800D7CD4(s32);
+extern void func_800D7CE4(s32, s32, s32);
 extern void func_800D7D08(s32);
 extern void func_800D80C0(void);
 extern void func_800D81F0(u_long *);
 extern void func_800D82A4(u8);
+extern void func_800D8AA0(char *);
 extern POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot);
 extern void *func_800D9A08(s32, s32, s32, void *);
 extern void func_800DA25C(void);

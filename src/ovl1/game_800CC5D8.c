@@ -13,6 +13,7 @@ extern Unk800DDA18 *D_800DDA18;
 extern void (**D_800DCB10[])(void);
 extern char D_800DCB30[];
 extern char D_800DCCC8[];
+extern char D_800CBFEC[];
 
 s32 func_800CC5D8(void)
 {
@@ -136,7 +137,28 @@ s32 func_800CCE98(void)
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCFA4);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD07C);
+s32 func_800CD07C(void)
+{
+    D_800DD9D0->f48--;
+    if (D_800BCE60->f44 == 0) {
+        if (!(D_800BCE60->f95C.f10 & 2) || (D_800BCE60->f12C & 0x10) || D_800DD9D0->f48 < 0) {
+            return func_800CCFA4();
+        }
+    }
+    func_800D81F0(D_800BCE60->f8);
+    func_800D7D08(7);
+    func_800D7C88(-1);
+    func_800D7CE4(1, 1, 1);
+    func_800D7CD4(1);
+    func_800D7C60(0x18, 0xB8, 0xD0);
+    if (D_800BCE60->f95C.f10 & 2) {
+        func_800D7C40(0xE9, 0x91);
+        func_800D8AA0(D_800CBFEC);
+    }
+    func_800DC9EC(D_800BCE60->f8);
+    func_800DCAA4();
+    return 0;
+}
 
 void func_800CD1A0(void)
 {
