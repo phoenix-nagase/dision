@@ -111,7 +111,48 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005CEDC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D000);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D344);
+void func_8005D344(SPRT *arg0)
+{
+    s32 i;
+
+    setSprt(arg0);
+    setSemiTrans(arg0, 1);
+    arg0->clut = 0x7F98;
+    arg0->u0 = 0xDC;
+    arg0->v0 = 0;
+    arg0->w = 0x24;
+    arg0->h = 0x11;
+    arg0->x0 = 0xEE;
+    arg0->y0 = 0xD2;
+    setaddr(arg0, arg0 + 1);
+    arg0++;
+    setSprt(arg0);
+    setSemiTrans(arg0, 1);
+    arg0->clut = 0x7E18;
+    arg0->u0 = 0xD8;
+    arg0->v0 = 0xA0;
+    arg0->w = 0x25;
+    arg0->h = 0x30;
+    arg0->x0 = 0x112;
+    arg0->y0 = 0xB6;
+    arg0++;
+    setSprt(arg0);
+    setSemiTrans(arg0, 1);
+    arg0->clut = 0x7F5B;
+    arg0->u0 = 0xD8;
+    arg0->v0 = 0xD0;
+    arg0->w = 0x28;
+    arg0->h = 0x28;
+    arg0->x0 = 0x107;
+    arg0->y0 = 0xAC;
+    arg0++;
+    for (i = 3; i < 6; i++) {
+        setSprt(arg0);
+        setSemiTrans(arg0, 1);
+        arg0->clut = 0x7F98;
+        arg0++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D468);
 
