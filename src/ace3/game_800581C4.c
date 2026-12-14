@@ -10,6 +10,8 @@ Unk800B3EBC *D_800BCE20;
 extern Unk800B3B94 D_800B3B94[];
 extern Unk800B3E6C D_800B3E6C[];
 extern Unk800B3EBC D_800B3EBC[];
+Unk800BCE54 *D_800BCE54;
+Unk800BCE4C **D_800BCE4C;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -241,7 +243,46 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80067088);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80067144);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80067380);
+Unk80067380 *func_80067380(Unk80067380 *arg0)
+{
+    s32 i;
+    s32 skip = D_800BCE54->f28->fC4 - 0x20;
+    s32 sel = D_800BCE54->f28->fC8;
+
+    for (i = 0; i < 0x20; i++) {
+        Unk800BCE4C *obj = D_800BCE4C[i];
+
+        if ((obj->f0 & 0x14000) == 0x14000 && skip != i) {
+            if (obj->f5 & 2) {
+                arg0->f4 = 8;
+            } else {
+                arg0->f4 = 0x10;
+            }
+            arg0->f0 = obj->f4;
+            arg0->f1 = obj->f5;
+            arg0->f2 = obj->f6;
+            arg0->f8 = obj->f8;
+            arg0->fC = obj->f0;
+            arg0->f6 = 0;
+            arg0->f7 = 0;
+            if (obj->f48 == 0x2B) {
+                arg0->f6 = 3;
+            } else if (obj->f48 == 0x23) {
+                arg0->f6 = 4;
+            } else if (obj->f48 == 0x24) {
+                arg0->f6 = 5;
+            }
+            if (sel == i) {
+                arg0->f5 = 1;
+            } else {
+                arg0->f5 = 0;
+            }
+            arg0++;
+        }
+    }
+    arg0->f0 = 0xFF;
+    return arg0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80067494);
 
