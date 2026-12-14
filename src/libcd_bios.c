@@ -34,6 +34,10 @@ extern volatile unsigned short *D_80193488;   /* cd_spu_regs */
 extern int D_80193458;   /* cd_test_parmnum */
 int func_80129D48(void);   /* getintr */
 
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_bios", D_80122EB4);
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_bios", D_80122EC4);
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", func_80129D48);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_sync);

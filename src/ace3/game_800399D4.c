@@ -83,6 +83,8 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DA08);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DCF0);
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800399D4", D_80023DEC);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DE5C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DFF8);

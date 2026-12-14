@@ -198,9 +198,14 @@ $(BUILD)/%.c.o: %.c
 	@$(if $(filter-out jpn1,$(REGION)),sed -i.bak 's#"asm/[a-z0-9]*/#"asm/$(REGION)/#g' $(BUILD)/$*.i && rm -f $(BUILD)/$*.i.bak)
 	$(CC1) $(CC1FLAGS) $(BUILD)/$*.i -o $(BUILD)/$*.s
 	@# No tools/ungpopt.py: GCC 2.7.2 under a non-zero -G appends every
-	@# function body to the end of its output, but GCC 2.8.1 writes each in
-	@# place, between the assembly stubs (seen in its -G8 output of the
-	@# first split's empty functions; recheck on a unit with read-only data).
+	@# function body to the end of its output, but this GCC 2.8.1 writes each
+	@# in place, between the assembly stubs, with its literals before it and
+	@# its jump table inside it (ace3's func_80026694 and func_80027538).
+	@# Retail's -G8 objects were not written so: an object's jump tables come
+	@# after all its literals (12 of ace3's constants precede the table of
+	@# an earlier function of their unit; none does in the -G0 overlays), as
+	@# when the bodies are deferred. Such a literal cannot be written in C
+	@# in place: see the note above the read-only data in ace3.yaml.
 	$(if $(filter gas,$(ASSEMBLER)),\
 	    $(PYTHON) tools/gasprep.py < $(BUILD)/$*.s > $(BUILD)/$*.gas.s && \
 	    $(AS) $(GAS_CFLAGS) -o $@ $(BUILD)/$*.gas.s,\

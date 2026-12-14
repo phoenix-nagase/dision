@@ -42,6 +42,14 @@ int func_800A51E4(int id, int name) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_iso9660", func_800A5288);
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_iso9660", D_80024FCC);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_iso9660", D_80024FD0);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_iso9660", D_80024FD4);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_iso9660", D_80024FF0);
+
 /* cd_read */
 /* Reads a record via CdIntToPos, runs CdRead on it with size 0x80, and returns whether CdReadSync reports 0. */
 int func_800A5524(int a, int b, int c) {

@@ -25,6 +25,8 @@ extern unsigned short D_800B47DC;   /* _spu_tsa */
 int _spu_Fw(int a, int b);   /* _spu_write */
 int func_8009F458(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libspu_spu", D_80024A14);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_init);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", func_8009F458);

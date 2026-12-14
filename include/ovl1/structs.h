@@ -8,4 +8,42 @@
 
 typedef struct { char pad0[8]; s32 f8; } Unk800DD910;
 
+typedef struct {
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r, g, b, semi;
+} Quad;
+
+typedef struct { char pad0[0x24]; s32 f24; } Unk800DD9DC;
+
+typedef struct { char pad0[0x48]; s32 f48; } Unk800DD9D0;
+
+/* What an entry of Unk800DDA48's f2FC points to. */
+typedef struct {
+    char pad0[4];
+    u16 f4[0x3C];
+    u8 f7C[0x1E];
+    u8 f9A[0x3C];
+    u8 fD6[0x3C];
+    u8 f112;
+    u8 f113;
+    s32 f114;
+    u8 f118;
+    u8 f119;
+    u8 f11A;
+    u8 f11B;
+} Unk800DDA48_2FC;
+
+typedef struct {
+    char pad0[0x2C];
+    s16 f2C[2];
+    s16 f30[2];
+    char pad34[0x2B8];
+    char *f2EC[3];
+    char *f2F8;
+    Unk800DDA48_2FC *f2FC[2];
+    char pad304[0x44];
+    u8 f348[2];
+    u8 f34A[2];
+} Unk800DDA48;
+
 #endif /* OVL1_STRUCTS_H */

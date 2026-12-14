@@ -62,7 +62,11 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearImage2);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", LoadImage);
 
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A40);
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", StoreImage);
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A4C);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", MoveImage);
 
@@ -75,6 +79,8 @@ void DrawPrim(void *p) {
     D_80192F20->call[14](0);
     D_80192F20->call[4]((u32 *)p + 1, n);
 }
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A88);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawOTag);
 

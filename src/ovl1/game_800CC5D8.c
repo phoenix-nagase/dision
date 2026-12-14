@@ -1,4 +1,15 @@
 #include "common.h"
+#include "psyq/libgpu.h"
+#include "ovl1/structs.h"
+#include "ovl1/variables.h"
+#include "ovl1/functions.h"
+
+/* Used by this file alone; defined in another. */
+extern Unk800BCE48 *D_800BCE48;
+extern Unk800BCE50 *D_800BCE50;
+extern Unk800DD9DC *D_800DD9DC;
+extern Unk800DD9D0 *D_800DD9D0;
+extern char D_800DCE68[];
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC5D8);
 
@@ -14,7 +25,32 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCD48);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCE38);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCE98);
+s32 func_800CCE98(void)
+{
+    s32 t;
+
+    D_800BCE48->f4 = 1;
+    D_800BCE48->f0 |= 9;
+    D_800BCE48->f14 = 0;
+    D_800BCE48->f10 = 0;
+    D_800BCE48->f11 = 0;
+    D_800BCE48->f12 = 0;
+    func_8002C6A8(0, 0);
+    func_800DC810();
+    D_800DD9DC->f24 = func_80027338(D_800DCE68);
+    if (D_800BCE60->f95C.f10 & 2) {
+        func_800DA828(1);
+    } else {
+        func_800DA828(0);
+    }
+    func_800D80C0();
+    D_800BCE50->f60 = 0x70;
+    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    D_800BCE60->f44 = 1;
+    func_8002C82C(&D_800BCE50->f60, 1, t, D_8009B904);
+    D_800DD9D0->f48 = 0x78;
+    return 0x04000000;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCFA4);
 

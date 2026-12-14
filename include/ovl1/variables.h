@@ -5,4 +5,6 @@
 
 #include "structs.h"
 
+extern Unk800BCE60 *D_800BCE60;
+
 #endif /* OVL1_VARIABLES_H */

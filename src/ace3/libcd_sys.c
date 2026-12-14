@@ -53,6 +53,8 @@ int CdSetDebug(int value) {
     return previous;
 }
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", D_80024BB4);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdComstr);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdIntstr);
