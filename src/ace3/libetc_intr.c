@@ -106,4 +106,17 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A282C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A28CC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libetc_intr", func_800A2944);
+/* memclr (the object's static): clears n words from p. The count is
+   taken down to -1 in a copy, inside a test for zero: `while (n--)` gives
+   the same loop but GCC 2.7.2 then keeps an 8-byte frame retail lacks. */
+void func_800A2944(int *p, int n) {
+    int i;
+
+    i = n - 1;
+    if (n != 0) {
+        do {
+            *p++ = 0;
+            i--;
+        } while (i != -1);
+    }
+}

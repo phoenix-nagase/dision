@@ -4,4 +4,3 @@ func_8012CBB4 main: needs the SDK's own compiler: 117 words against retail's 116
 func_8012CD84 main: needs the SDK's own compiler: retail keeps &intrEnv.handlers in a register where 2.7.2 addresses enMask by symbol (setIntr)
 func_8012CECC main: needs the SDK's own compiler: retail stores through the register holding &intrEnv; matches under 2.8.x -mno-split-addresses, whose epilogues the unit's other functions do not have (stopIntr)
 func_8012CF6C main: needs the SDK's own compiler: as stopIntr (restartIntr)
-func_8012CFE4 main: needs the SDK's own compiler: 2.7.2 gives this leaf an 8-byte frame retail does not have (also its copies in INTR_VB.OBJ and INTR_DMA.OBJ, and in ace3) (memclr)
