@@ -37,7 +37,9 @@ typedef struct {
     char pad0[0x2C];
     s16 f2C[2];
     s16 f30[2];
-    char pad34[0x2C8];
+    char pad34[0x2B8];
+    char *f2EC[3];
+    char *f2F8;
     Unk800DDA48_2FC *f2FC[2];
     char pad304[0x44];
     u8 f348[2];

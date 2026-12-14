@@ -22,7 +22,11 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearImage2);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", LoadImage);
 
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A40);
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", StoreImage);
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A4C);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", MoveImage);
 
@@ -31,6 +35,8 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearOTag);
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearOTagR);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawPrim);
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A88);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawOTag);
 

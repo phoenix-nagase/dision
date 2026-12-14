@@ -5,6 +5,8 @@
 Unk800BCBE0 *D_800BCBE0;
 extern Unk800BD080 *D_800BD080;
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800234F8);
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032518);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032754);
@@ -126,6 +128,8 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036824);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800369C8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036A84);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800239A0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036E84);
 
