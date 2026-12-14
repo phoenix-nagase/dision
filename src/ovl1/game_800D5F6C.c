@@ -11,6 +11,7 @@ extern Unk800DDA58 *D_800DDA58;
 extern u8 D_800DD8D4[];
 extern Unk800DD9D8 *D_800DD9D8;
 extern void *D_800DDA44;
+extern Unk800DDA50 *D_800DDA50;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
@@ -88,7 +89,19 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D783C);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7868);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7A58);
+void func_800D7A58(s16 x, s16 y, s16 start, s16 count, u_long *ot)
+{
+    s32 i;
+
+    for (i = start; i < start + count; i++) {
+        setUV4(D_800DDA50->f8, (i % 16) * 16, (i / 16) * 16, (i % 16) * 16 + 15, (i / 16) * 16,
+               (i % 16) * 16, (i / 16) * 16 + 15, (i % 16) * 16 + 15, (i / 16) * 16 + 15);
+        setXY4(D_800DDA50->f8, x + (i - start) * 16, y, x + (i - start) * 16 + 16, y,
+               x + (i - start) * 16, y + 0x20, x + (i - start) * 16 + 16, y + 0x20);
+        addPrim(ot, D_800DDA50->f8);
+        D_800DDA50->f8++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C18);
 

@@ -22,3 +22,4 @@ func_800D56E0 = 0x800D56E0; // type:func
 func_800D1108 = 0x800D1108; // type:func
 func_800D3B3C = 0x800D3B3C; // type:func
 func_800CD9A8 = 0x800CD9A8; // type:func
+func_800D7A58 = 0x800D7A58; // type:func
