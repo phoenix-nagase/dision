@@ -194,4 +194,16 @@ typedef struct {
     LINE_F2 f38;
 } Unk8005DEFC;
 
+typedef struct { s32 *f0; char pad4[0xC]; } Unk80066DCC_4;
+
+typedef struct {
+    u8 f0;
+    u16 f2;
+    Unk80066DCC_4 *f4;
+    s32 f8;
+    u_long *fC;
+    s32 *f10;
+    char pad14[0x24];
+} Unk80066DCC;
+
 #endif /* ACE3_STRUCTS_H */

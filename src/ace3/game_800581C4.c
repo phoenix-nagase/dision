@@ -420,7 +420,50 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80066C18);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80066C80);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80066DCC);
+void func_80066DCC(Unk80066DCC *arg0, Unk1F800000 *arg1)
+{
+    s32 lod;
+    s32 frac;
+    s32 next;
+    s32 *m0;
+    s32 *m1;
+
+    for (; arg0->f8 >= 0; arg0++) {
+        if (~arg0->f0 & 4) {
+            continue;
+        }
+        lod = arg0->f2 >> 12;
+        frac = arg0->f2 & 0xFFF;
+        if (lod < 0) {
+            lod = 0;
+        }
+        if (lod > 4) {
+            lod = 4;
+        }
+        m0 = arg0->f4[lod].f0;
+        arg0->f10 = m0;
+        if (frac == 0) {
+            continue;
+        }
+        next = 4;
+        if (lod < 4) {
+            next = lod + 1;
+        }
+        m1 = arg0->f4[next].f0;
+        if (arg0->f8 == 0) {
+            m0 = (s32 *)m0[1];
+            m1 = (s32 *)m1[1];
+        } else if (arg0->f8 == 1) {
+            m0 = (s32 *)m0[2];
+            m1 = (s32 *)m1[2];
+        } else {
+            m0 = (s32 *)m0[3];
+            m1 = (s32 *)m1[3];
+        }
+        arg0->fC = arg1->f4;
+        arg1->f4 = func_80066A9C(frac, m0, m1, arg1->f4);
+    }
+}
 
 void func_80066EF8(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4)
 {
@@ -516,7 +559,7 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
 {
     Unk1F800000 *sp = (Unk1F800000 *)0x1F800000;
     Unk80067380 buf0[0x60];
-    char buf1[0xE38];
+    Unk80066DCC buf1[0x41];
     char buf2[0x1E0];
     char buf3[0x1E0];
     char buf4[0x298];
