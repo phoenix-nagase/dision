@@ -8,7 +8,6 @@
 extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
 extern Unk800DD9DC *D_800DD9DC;
-extern Unk800DD9D0 *D_800DD9D0;
 extern char D_800DCE68[];
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC5D8);

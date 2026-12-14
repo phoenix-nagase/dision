@@ -2,6 +2,7 @@
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
 #include "ovl1/variables.h"
+#include "ovl1/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 extern Unk800DDA48 *D_800DDA48;
@@ -56,7 +57,39 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D2BA0);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D2C84);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D2E74);
+void func_800D2E74(void)
+{
+    s32 i;
+
+    func_800DA828(0x21E);
+    func_800DA77C(9);
+    func_800DA838(1, 1, 0, 0x14);
+    func_800DA838(0xF, 1, 0, 0x14);
+    func_800DA9A8(1, 0xA);
+    D_800DD9D0->f4E++;
+    D_800DD9D0->fD3 = 1;
+    for (i = 0; i < 8; i++) {
+        if (D_800DD9D0->f5F == i) {
+            func_800DA9A8(i + 6, 1);
+        } else {
+            func_800DA9A8(i + 6, 0);
+        }
+    }
+    /* FAKE(var): the loop counter takes the call's result; with a variable of
+       its own the counter and the stepped i + 6 swap registers. */
+    i = func_800D2BA0();
+    if (i) {
+        D_800BCE60->f95C.f10 |= 0x10;
+        if (D_800DD9D0->f5F != 6) {
+            func_800DA9A8(0xC, 2);
+        } else {
+            func_800DA9A8(0xD, 2);
+        }
+    } else {
+        D_800BCE60->f95C.f10 &= ~0x10;
+        func_800DA9A8(0xD, 2);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D2FB8);
 
