@@ -1,10 +1,23 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
 s32 D_800BD028;
 Unk800BCD8C *D_800BCD8C;
+unsigned char D_800BCFF0;
+unsigned char D_800BCFF1;
+int D_800BCFF4;
+/* The targets are small-data objects: at -G8 they must be reachable with a
+   single $gp-relative instruction, so they need sized declarations (a plain
+   `extern` declaration is not placed in small data by this compiler). */
+short D_800BD000;
+short D_800BCFFE;
+short D_800BCFFC;
+short D_800BD008;
+extern char D_800B23D8[];
+extern char D_800B2328[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -98,7 +111,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8005157C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800517F4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051824);
+void func_80051824(void)
+{
+    D_800BCFF0 = 255;
+    D_800BCFF1 = 255;
+    D_800BCFF4 = 0x100000;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051840);
 
@@ -130,7 +148,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800539D0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80053B24);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80053B5C);
+void func_80053B5C(void)
+{
+    D_800BD000 = 0x4000;
+    D_800BCFFE = 0x4000;
+    D_800BCFFC = 0x4000;
+    D_800BD008 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80053B78);
 
@@ -175,7 +199,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056080);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800560E4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056148);
+short func_80056148(char *p)
+{
+    return (short)((unsigned char)p[0] | ((unsigned char)p[1] << 8));
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056164);
 
@@ -202,11 +229,18 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8005671C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056778);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056964);
+unsigned char func_80056964(char *p)
+{
+    return *(unsigned char *)&D_800B23D8[p - (char *)0];
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8005697C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056A10);
+void func_80056A10(void)
+{
+    func_8002C71C(0);
+    func_8002C8D8(D_800B2328, 0, 0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056A44);
 

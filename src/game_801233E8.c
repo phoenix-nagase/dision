@@ -1,5 +1,8 @@
 #include "common.h"
 
+typedef struct { int f0, f1, f2, f3, f4; } S_801C4EE0;
+extern S_801C4EE0 D_801C4EE0[];
+
 u16 D_80194F48;
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80120000);
@@ -24,7 +27,25 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124060);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801240E8);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124120);
+void func_80124120(int a0, int a1, int a2, int a3, int a4)
+{
+    S_801C4EE0 *p;
+    int i;
+
+    p = D_801C4EE0;
+    for (i = 0; i < 1000; p++, i++) {
+        if (p->f0 != 0)
+            continue;
+        if (p->f1 != 0)
+            continue;
+        p->f0 = a0;
+        p->f1 = a1;
+        p->f2 = a2;
+        p->f3 = a3;
+        p->f4 = a4;
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124188);
 
@@ -44,7 +65,15 @@ INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122258);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124E98);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124F40);
+void func_80124F40(char *p)
+{
+    if (*(signed char *)(p + 8) >= 0)
+    {
+        *(unsigned char *)(p + 8) = *(unsigned char *)(p + 8) + 2;
+        *(unsigned char *)(p + 9) = *(unsigned char *)(p + 9) + 2;
+        *(unsigned char *)(p + 10) = *(unsigned char *)(p + 10) + 2;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124F74);
 
@@ -56,12 +85,68 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801250EC);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80125258);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801252B4);
+void func_801252B4(void *arg0)
+{
+    char *p = (char *)arg0 + 0x2F650;
+    char *q = (char *)arg0 + 0x28000;
+    u32 *pr = *(u32 **)(q + 0x6F2C);
+    u32 *ot = *(u32 **)(q + 0x6F28);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_8012539C);
+    *(u32 *)(pr + 1) = ((*(u8 *)(p + 10) << 16) | (*(u8 *)(p + 9) << 8) | *(u8 *)(p + 8)) | 0x28000000;
+    *(u32 *)(pr + 2) = (*(short *)(p + 2) << 16) | *(short *)(p + 0);
+    *(u32 *)(pr + 3) = (*(short *)(p + 2) << 16) | (*(short *)(p + 0) + *(unsigned short *)(p + 4));
+    *(u32 *)(pr + 4) = ((*(short *)(p + 2) + *(unsigned short *)(p + 6)) << 16) | *(short *)(p + 0);
+    *(u32 *)(pr + 5) = ((*(short *)(p + 2) + *(unsigned short *)(p + 6)) << 16) | (*(short *)(p + 0) + *(unsigned short *)(p + 4));
+    *(u32 *)(pr + 0) = 0x05000000 | *(u32 *)(ot + 1);
+    *(u32 *)(ot + 1) = ((u32)pr << 8) >> 8;
+    *(u32 **)(q + 0x6F2C) = pr + 6;
+}
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801253D8);
+void func_8012539C(short *a0)
+{
+    a0[0] = 0x46;
+    a0[1] = 0x96;
+    a0[2] = 0x1F4;
+    a0[3] = 2;
+    *(unsigned char *)&a0[4] = 0xFF;
+    *(unsigned char *)&a0[4] + 1;
+    ((unsigned char *)a0)[9] = 0xF0;
+    ((unsigned char *)a0)[10] = 0xF0;
+    *(int *)&a0[6] = 0;
+}
+
+void func_801253D8(void *arg)
+{
+    unsigned char *p = (unsigned char *)arg + 0x2F660;
+    unsigned char c = p[8];
+    char *q;
+
+    if (c < 0xFE) {
+        p[8] = c + 2;
+        p[9] += 2;
+        p[10] += 2;
+    } else if (c == 0xFE) {
+        p[8] = c + 1;
+        p[9] += 1;
+        p[10] += 1;
+    }
+
+    q = (char *)arg + 0x28000;
+    if (*(int *)(q + 0x6F38) == 0 && p[8] == 0xFF) {
+        *(int *)(q + 0x6F38) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80125478);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80125578);
+void func_80125578(short *a0)
+{
+    a0[0] = 0;
+    a0[1] = 0;
+    a0[2] = 0x280;
+    a0[3] = 0x1E0;
+    *(unsigned char *)&a0[4] = 0;
+    *((unsigned char *)&a0[4] + 1) = 0;
+    *((unsigned char *)&a0[4] + 2) = 0;
+    *(int *)&a0[6] = 0;
+}

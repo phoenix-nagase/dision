@@ -5,4 +5,8 @@
 
 #include "structs.h"
 
+extern int func_800A8500();
+extern void func_800CDFEC(void);
+extern void func_800CE154(int);
+
 #endif /* OVL4_FUNCTIONS_H */

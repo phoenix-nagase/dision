@@ -203,4 +203,48 @@ typedef struct {
 /* A RECT as two words. */
 typedef struct { s32 xy; s32 wh; } RectWords;
 
+typedef struct { char pad0[0x4E]; u16 f4E; } UnkLocal;
+
+typedef struct {
+    char pad0[0x4C];
+    s16 f4C;
+    u16 f4E;
+    char pad50[0xA];
+    u8 f5A;
+} UnkLocalDD9D0;
+
+typedef struct {
+    char pad0[0x12C];
+    s32 f12C;
+} UnkLocalBCE60;
+
+typedef struct {
+    char pad0[0x4E];
+    u16 f4E;
+    char pad1[0xA];
+    u8 f5A;
+} Unk800DD9D0_full;
+
+typedef struct { char pad0[0x4C]; s16 f4C; u16 f4E; char pad2[0xA]; u8 f5A; } Unk800D0BFC;
+
+typedef struct {
+    char pad0[0xC];
+    s16 fC;
+    s16 fE;
+    char pad10[0x3E];
+    u16 f4E;
+    char pad50[0x84];
+    s32 fD4;
+} UnkLocal800DD9D0;
+
+typedef struct {
+    char pad00[0x4C];
+    short f4C;
+    unsigned short f4E;
+    char pad50[0x5A - 0x50];
+    unsigned char f5A;
+    char pad5B[0xD0 - 0x5B];
+    unsigned char fD0;
+} S_800DD9D0;
+
 #endif /* OVL1_STRUCTS_H */
