@@ -7,16 +7,30 @@
 typedef struct {
     u8 f0;
     u8 f1;
-    char pad2[0xE];
+    u8 f2;
+    char pad3[0xD];
     s32 f10;
-    char pad14[0x234];
+    char pad14[4];
+    u8 f18[0x40];
+    u8 f58[0x10];
+    u16 f68[0x3C];
+    u16 fE0[0x3C];
+    u16 f158[0x3C];
+    u16 f1D0[0x3C];
     u16 f248[0x3C];
-    char pad2C0[0xF0];
+    u8 f2C0[0x3C];
+    u8 f2FC[0x3C];
+    u8 f338[0x3C];
+    u8 f374[0x3C];
     u8 f3B0[0x3C];
-    char pad3EC[0x104];
+    u8 f3EC[0x3C];
+    char pad428[0x14];
+    u8 f43C[0xB4];
     s32 f4F0[0x3C];
     s32 f5E0[0x3C];
     s32 f6D0;
+    s32 f6D4;
+    s32 f6D8;
 } Unk800BCE60_95C;
 
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
