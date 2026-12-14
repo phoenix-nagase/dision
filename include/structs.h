@@ -8,9 +8,12 @@ typedef struct {
     u8 f0;
     u8 f1;
     u8 f2;
-    char pad3[0xD];
+    u8 f3;
+    char pad4[0xC];
     s32 f10;
-    char pad14[4];
+    char pad14[1];
+    u8 f15;
+    char pad16[2];
     u8 f18[0x40];
     u8 f58[0x10];
     u16 f68[0x3C];
@@ -44,7 +47,8 @@ typedef struct {
     char pad48[0x344];
     s16 f38C;
     s16 f38E;
-    char pad390[4];
+    s16 f390;
+    s16 f392;
     s32 f394;
     char pad398[0x11];
     u8 f3A9;

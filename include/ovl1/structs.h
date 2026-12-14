@@ -42,15 +42,44 @@ typedef struct {
 /* A draw-mode record: 12 bytes. */
 typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
 
+/* 0xE4 bytes. */
 typedef struct {
-    char pad0[0x48];
+    void *f0[2]; /* 0x2000 bytes each */
+    char pad8[4];
+    s16 fC;
+    s16 fE;
+    char pad10[2];
+    s16 f12;
+    char pad14[4];
+    s32 f18;
+    char pad1C[0x24];
+    s32 f40;
+    s32 f44;
     s32 f48;
     char pad4C[2];
     u16 f4E;
-    char pad50[0xF];
+    char pad50[8];
+    u8 f58;
+    u8 f59;
+    u8 f5A;
+    u8 f5B;
+    u8 f5C;
+    u8 f5D;
+    u8 f5E;
     u8 f5F;
-    char pad60[0x73];
+    u8 f60;
+    char pad61[3];
+    void *f64;
+    void *f68;
+    char pad6C[0xC];
+    s32 f78;
+    char pad7C[0x54];
+    u8 fD0;
+    u8 fD1;
+    char padD2[1];
     u8 fD3;
+    char padD4[0xC];
+    s32 fE0; /* index into D_800DD914 */
 } Unk800DD9D0;
 
 /* What an entry of Unk800DDA48's f2FC points to. */

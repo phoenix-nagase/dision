@@ -22,10 +22,12 @@ extern void func_800D7C60(s32, s32, s32);
 extern void func_800D7D08(s32);
 extern void func_800D80C0(void);
 extern void func_800D82A4(u8);
+extern s32 func_800DA4DC(void);
 extern void func_800DA77C(s32);
 extern void func_800DA828(s32);
 extern void func_800DA838(s32, s32, s32, s32);
 extern void func_800DA9A8(s32, s32);
 extern void func_800DC810(void);
+extern s32 (*D_800DD914[])(void);
 
 #endif /* OVL1_FUNCTIONS_H */
