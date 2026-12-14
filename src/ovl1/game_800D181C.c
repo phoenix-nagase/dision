@@ -5,6 +5,8 @@
 #include "ovl1/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
+extern char D_800DDA38[];
+extern char D_800CC52C[];
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
 
@@ -335,7 +337,27 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5A70);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5AA8);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5AC8);
+/* PERFRAME(timer): f114 is a count of steps, 30 to the second, written as
+   hours, minutes and seconds and held below 1000 hours. */
+char *func_800D5AC8(u8 arg0)
+{
+    s32 t = D_800DDA48->f2FC[arg0]->f114;
+    s32 i;
+
+    if (t > 30 * 60 * 60 * 1000 - 1) {
+        t = 30 * 60 * 60 * 1000 - 1;
+    }
+    if (t < 0) {
+        t = 0;
+    }
+    func_800AE8F8(D_800DDA38, D_800CC52C, t / (30 * 60 * 60), t / (30 * 60) % 60, t / 30 % 60);
+    for (i = 0; i < 12; i++) {
+        if (D_800DDA38[i] == ' ') {
+            D_800DDA38[i] = '0';
+        }
+    }
+    return D_800DDA38;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5BF4);
 
