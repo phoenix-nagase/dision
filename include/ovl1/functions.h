@@ -38,10 +38,13 @@ extern s32 func_800D3EA8(s32, s32);
 extern void func_800D4F0C(void);
 extern void func_800D5550(void);
 extern void func_800D56E0(void);
+extern void func_800D58B0(void);
+extern void func_800D5F6C(void);
 extern void func_800D7C40(s32, s32);
 extern void func_800D7C60(s32, s32, s32);
 extern void func_800D7D08(s32);
 extern void func_800D80C0(void);
+extern void func_800D81F0(u_long *);
 extern void func_800D82A4(u8);
 extern POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot);
 extern void *func_800D9A08(s32, s32, s32, void *);
@@ -59,5 +62,7 @@ extern void func_800DC098(s32, s32);
 extern void func_800DC810(void);
 extern s32 (*D_800DD914[])(void);
 extern void (**D_800DD66C[])(void);
+extern void func_800DC9EC(u_long *);
+extern void func_800DCAA4(void);
 
 #endif /* OVL1_FUNCTIONS_H */
