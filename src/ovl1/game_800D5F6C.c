@@ -398,18 +398,14 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAC98);
 
 s32 func_800DACD0(void)
 {
-    s32 loc[2];
-    Range *r;
+    RECT r; /* x and y are the ends of a range; w is never read */
     s32 t;
     RECT *d;
     s32 mode;
 
     t = D_800DD9DC->f40[D_800DD9DC->f2C->fC];
-    loc[0] = D_800DD9DC->f2C->f4 | (D_800DD9DC->f2C->f6 << 16);
-    loc[1] = D_800DD9DC->f2C->f8; /* never read */
-    /* FAKE(expr): the two words are written whole and read back as shorts
-       through a struct pointer; retail re-reads them after the store to d. */
-    r = (Range *)loc;
+    ((RectWords *)&r)->xy = D_800DD9DC->f2C->f4 | (D_800DD9DC->f2C->f6 << 16);
+    ((RectWords *)&r)->wh = D_800DD9DC->f2C->f8;
     d = D_800DD9D8;
     mode = D_800DD9DC->f48[D_800DD9DC->f2C->fC];
     if (mode == 0) {
@@ -418,14 +414,14 @@ s32 func_800DACD0(void)
     if (mode == 2) {
         return 1;
     }
-    if (t < r->lo) {
+    if (t < r.x) {
         return 0;
     }
-    if (t >= r->hi) {
+    if (t >= r.y) {
         return 1;
     }
-    d->x = D_800DD9DC->f2C->f0 + (d->x - D_800DD9DC->f2C->f0) * (t - r->lo) / (r->hi - r->lo);
-    d->w = d->w * (t - r->lo) / (r->hi - r->lo);
+    d->x = D_800DD9DC->f2C->f0 + (d->x - D_800DD9DC->f2C->f0) * (t - r.x) / (r.y - r.x);
+    d->w = d->w * (t - r.x) / (r.y - r.x);
     return 1;
 }
 

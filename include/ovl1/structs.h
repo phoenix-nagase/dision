@@ -169,7 +169,6 @@ typedef struct {
     char pad44[8];
 } Unk800DDA58;
 
-typedef struct { s16 lo, hi; } Range;
 
 
 typedef struct {
