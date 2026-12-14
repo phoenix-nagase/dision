@@ -1,1 +1,2 @@
 # Drafts that do not match yet: <function> <program>: what still differs.
+func_800CCB38 ovl1: 35 words, same size: the three colour divisions (t * -29 / 60 + 0xE5 and so on) are scheduled and allocated differently; retail's mfhi results sit in t3/t4/t2 with each numerator computed before the previous quotient is finished, and it adds 229 where the draft adds -27. 9 compiles and a 150 s permuter run (best 775 from 995).
