@@ -31,3 +31,8 @@ func_800CD07C = 0x800CD07C; // type:func
 func_800D5AC8 = 0x800D5AC8; // type:func
 func_800D64C4 = 0x800D64C4; // type:func
 func_800D4658 = 0x800D4658; // type:func
+// The strings of the table at 0x800DD7F0, which only that data points to.
+D_800CC508 = 0x800CC508; // type:asciz
+D_800CC514 = 0x800CC514; // type:asciz
+D_800CC51C = 0x800CC51C; // type:asciz
+D_800CC524 = 0x800CC524; // type:asciz

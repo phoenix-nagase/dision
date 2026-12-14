@@ -16,9 +16,16 @@ REGION_DEF  := -DREGION_$(shell echo $(REGION) | tr a-z A-Z)
 
 PYTHON      := ./.venv/bin/python
 CROSS       := mipsel-linux-gnu-
-TOOLCHAIN   := tools/toolchain/gcc-2.8.1-psx
-CPP         := $(TOOLCHAIN)/cpp
-CC1         := $(TOOLCHAIN)/cc1
+# The compiler a unit is built with: a build under tools/toolchain, the same
+# as [build] compiler in stagecoach.toml. The SDK's units name another one
+# and another assembler (below, "The SDK's compiler and assembler");
+# tools/batch.py reads those lines, so the tools compile a candidate for a
+# unit as the build does.
+COMPILER    ?= gcc-2.8.1-psx
+ASSEMBLER   ?= maspsx
+TOOLCHAIN    = tools/toolchain/$(COMPILER)
+CPP          = $(TOOLCHAIN)/cpp
+CC1          = $(TOOLCHAIN)/cc1
 # The maspsx checkout tools/get_toolchain.sh pins. tools/trycc.py and the
 # tools built on it read the same variable from the environment.
 MASPSX_DIR  ?= tools/maspsx
@@ -37,8 +44,8 @@ SDATA_G     ?= 0
 MASPSXFLAGS = --aspsx-version=$(ASPSX_VER) --expand-div --use-comm-section \
               --max-comm-alignment=4 -G$(SDATA_G)
 CC1FLAGS    = -quiet -O2 -G$(SDATA_G)
-CPPFLAGS    := -lang-c -undef -D__GNUC__=2 -D__GNUC_MINOR__=8 -Iinclude -Ibuild/$(REGION) \
-               $(REGION_DEF)
+CPPFLAGS     = -lang-c -undef -D__GNUC__=2 -D__GNUC_MINOR__=$(word 2,$(subst ., ,$(COMPILER))) \
+               -Iinclude -Ibuild/$(REGION) $(REGION_DEF)
 # A syntax-only pass with the host compiler before the period one: cc1
 # crashes on an undeclared name where clang says what it is. SYNTAX_CHECK=
 # skips it. (Not LINT: make predefines that.)
@@ -54,6 +61,14 @@ OBJCOPY     := $(CROSS)objcopy
 # everything after the first object. gas is always -G0: maspsx alone decides
 # which accesses are $gp-relative and writes them out as %gp_rel.
 ASFLAGS      = -EL -march=r3000 -mabi=32 -I. -Iinclude -no-pad-sections -O0 -G0
+# A unit whose ASSEMBLER is gas: the compiler's output goes to gas itself,
+# which moves the instruction before a jump into its delay slot where
+# nothing forbids it (-O2), places the load-delay nops and expands the
+# macros; tools/gasprep.py writes each `move` as the period's `addu` first.
+# No -no-pad-sections here: each SDK object's code is padded with nops to a
+# multiple of 16 bytes from its start (0x144 bytes of LIBCD EVENT.OBJ take
+# 0x150), which is gas rounding the section's size.
+GAS_CFLAGS   = -EL -march=r3000 -mabi=32 -I. -Iinclude -O2 -G0
 
 CONFIG      := config/$(REGION)/main.yaml
 LD_SCRIPT   := config/$(REGION)/main.ld
@@ -103,6 +118,7 @@ setup:
 ## toolchain: build the period compiler from source
 toolchain:
 	bash tools/get_toolchain.sh 2.8.1-psx
+	bash tools/get_toolchain.sh 2.7.2-psx
 
 ## split: regenerate asm and the linker scripts from the target images
 split: $(CONFIG)
@@ -145,6 +161,23 @@ ACE3_G0 := libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padp
            libapi_counter libapi_first libapi_pad
 $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard src/ace3/*.c))): SDATA_G := 8
 
+# The SDK's compiler and assembler. Sony built the libraries with another
+# compiler than the game's and assembled them with an assembler that fills
+# delay slots as gas does: a library function that restores only $ra pops
+# its frame before `jr $ra` (the load of $ra cannot sit before the jump), any
+# other pops it in the delay slot, and a store before a `jal` is in its slot.
+# GCC 2.7.2 stands in for the compiler: it writes the epilogue that way and
+# matches the functions in C here; the real one keeps a symbol's address in
+# a register across more accesses and gives some leaves no frame
+# (tools/docs/toolchain.md, "A unit assembled by gas itself"; the functions
+# that need it are in drafts/parked.txt). Listed: the SDK units of each
+# program that have C in them.
+MAIN_SDK    := libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry
+ACE3_SDK    := libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry
+SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
+$(SDK_OBJS): COMPILER := gcc-2.7.2-psx
+$(SDK_OBJS): ASSEMBLER := gas
+
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.
 EXPAND_DIV :=
@@ -165,11 +198,19 @@ $(BUILD)/%.c.o: %.c
 	@$(if $(filter-out jpn1,$(REGION)),sed -i.bak 's#"asm/[a-z0-9]*/#"asm/$(REGION)/#g' $(BUILD)/$*.i && rm -f $(BUILD)/$*.i.bak)
 	$(CC1) $(CC1FLAGS) $(BUILD)/$*.i -o $(BUILD)/$*.s
 	@# No tools/ungpopt.py: GCC 2.7.2 under a non-zero -G appends every
-	@# function body to the end of its output, but GCC 2.8.1 writes each in
-	@# place, between the assembly stubs (seen in its -G8 output of the
-	@# first split's empty functions; recheck on a unit with read-only data).
-	$(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm
-	$(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm
+	@# function body to the end of its output, but this GCC 2.8.1 writes each
+	@# in place, between the assembly stubs, with its literals before it and
+	@# its jump table inside it (ace3's func_80026694 and func_80027538).
+	@# Retail's -G8 objects were not written so: an object's jump tables come
+	@# after all its literals (12 of ace3's constants precede the table of
+	@# an earlier function of their unit; none does in the -G0 overlays), as
+	@# when the bodies are deferred. Such a literal cannot be written in C
+	@# in place: see the note above the read-only data in ace3.yaml.
+	$(if $(filter gas,$(ASSEMBLER)),\
+	    $(PYTHON) tools/gasprep.py < $(BUILD)/$*.s > $(BUILD)/$*.gas.s && \
+	    $(AS) $(GAS_CFLAGS) -o $@ $(BUILD)/$*.gas.s,\
+	    $(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm && \
+	    $(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm)
 
 $(UNDEF_LD): config/$(REGION)/undefined_funcs_auto.txt config/$(REGION)/undefined_syms_auto.txt \
              $(wildcard config/$(REGION)/code_labels.txt)

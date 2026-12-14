@@ -13,7 +13,6 @@ extern Unk800DDA18 *D_800DDA18;
 extern void (**D_800DCB10[])(void);
 extern char D_800DCB30[];
 extern char D_800DCCC8[];
-extern char D_800CBFEC[];
 
 s32 func_800CC5D8(void)
 {
@@ -153,7 +152,7 @@ s32 func_800CD07C(void)
     func_800D7C60(0x18, 0xB8, 0xD0);
     if (D_800BCE60->f95C.f10 & 2) {
         func_800D7C40(0xE9, 0x91);
-        func_800D8AA0(D_800CBFEC);
+        func_800D8AA0("LOG OUT");
     }
     func_800DC9EC(D_800BCE60->f8);
     func_800DCAA4();
