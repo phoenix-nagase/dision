@@ -25,6 +25,8 @@ extern Unk80071770 D_800C7BC8;
 extern Unk800C6D60 D_800C6D60;
 extern Unk80024718 D_80024718;
 extern Unk800BD094 *D_800BD094;
+extern Unk80024718 D_800246E0;
+Unk80071770 *D_800BD0A0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -1101,7 +1103,31 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80076A38);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80076AC0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80076B18);
+void func_80076B18(s32 arg0, s32 arg1)
+{
+    /* A local array's initialiser in the original; a struct copy from the
+       program's read-only block until the unit owns its read-only data. */
+    Unk80024718 tbl = D_800246E0;
+    s32 i = arg1 * 2 + arg0;
+
+    if (tbl.v[i] == 8) {
+        D_800BD094->f0 = 4;
+    }
+    if (tbl.v[i] == 0x10) {
+        D_800BD094->f0 |= 0x40;
+    } else if (tbl.v[i] == 0x20 || tbl.v[i] == 0x40) {
+        D_800BD094->f0 |= 0x200;
+        D_800BD094->f0 &= ~0x40;
+    }
+    D_800BD0A0->f0.vx = D_800BCE18->f0.vx;
+    D_800BD0A0->f0.vy = D_800BCE18->f0.vy;
+    D_800BD0A0->f0.vz = D_800BCE18->f0.vz;
+    D_800BD0A0->f10.vx = D_800BCE18->f10.vx;
+    D_800BD0A0->f10.vy = D_800BCE18->f10.vy;
+    D_800BD0A0->f10.vz = D_800BCE18->f10.vz;
+    D_800BD094->f4 = tbl.v[i];
+    D_800BD094->f8 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80076C54);
 
