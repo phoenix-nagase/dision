@@ -12,10 +12,33 @@ extern RECT *D_800DD9D8;
 extern s32 (*D_800DD924[])(void);
 extern void *D_800DDA44;
 extern Unk800DDA50 *D_800DDA50;
+extern char D_800CC55C[];
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D64C4);
+s32 func_800D64C4(s32 arg0)
+{
+    char name[16];
+    struct DIRENTRY ent;
+    s32 n;
+
+    if (func_800D3D60() == 0) {
+        return -1;
+    }
+    n = 0;
+    D_800DDA48->f54[arg0] = 15;
+    func_800AE8F8(name, D_800CC55C, arg0);
+    if (func_800AF5F8(name, &ent) != 0) {
+        do {
+            func_800ADEA8(D_800DDA48->f5C[arg0][n], ent.name);
+            D_800DDA48->f54[arg0] -= (ent.size + 0x1FFF) / 0x2000;
+            n++;
+        } while (func_800AF428(&ent) != 0);
+    }
+    D_800DDA48->f58[arg0] = n;
+    func_800D3CE8();
+    return D_800DDA48->f54[arg0];
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6604);
 

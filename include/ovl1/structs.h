@@ -121,7 +121,10 @@ typedef struct {
     s16 f30[2];
     char pad34[8];
     s32 f3C; /* a file descriptor */
-    char pad40[0x274];
+    char pad40[0x14];
+    s16 f54[2]; /* free blocks, of 15 */
+    s16 f58[2]; /* files found */
+    char f5C[2][15][20]; /* their names */
     char f2B4[2][26]; /* file names */
     char pad2E8[0x14];
     Unk800DDA48_2FC *f2FC[2];

@@ -4,6 +4,7 @@
 /* Prototypes of the functions of overlay 1 (ACE.BPB entry 1). */
 
 #include "structs.h"
+#include "psyq/kernel.h"
 
 extern s32 func_80027338(char *);
 extern s32 func_80027410(s32);
