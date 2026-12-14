@@ -398,7 +398,32 @@ Unk80067380 *func_80067380(Unk80067380 *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80067494);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068334);
+u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
+{
+    Unk1F800000 *sp = (Unk1F800000 *)0x1F800000;
+    Unk80067380 buf0[0x60];
+    char buf1[0xE38];
+    char buf2[0x1E0];
+    char buf3[0x1E0];
+    char buf4[0x298];
+    Unk80067380 *list = buf0;
+
+    *arg3 = 0;
+    func_80067380(func_80067144(list));
+    func_80067494(arg0, list, buf1, buf2, buf3, buf4, arg3);
+    sp->f0 = arg1;
+    sp->f4 = arg2;
+    func_80066C80(buf4, sp);
+    func_80066DCC(buf1, sp);
+    func_80067088(buf2, sp);
+    SetRotMatrix(&D_800BCE54->f4C);
+    func_800626E0(buf4, sp);
+    func_80062BD4(buf1, sp);
+    sp->f3F4 = D_800BCE54->fC;
+    func_800637B0(buf2, sp);
+    func_800637B0(buf3, sp);
+    return sp->f4;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068454);
 

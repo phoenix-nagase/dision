@@ -95,11 +95,24 @@ typedef struct {
     char pad0[4];
     s32 f4;
     s32 f8;
-    char padC[0x1C];
+    s16 fC;
+    char padE[0x1A];
     Unk800BCE54_28 *f28;
-    char pad2C[0x38];
-    s32 f64;
+    char pad2C[0x20];
+    MATRIX f4C;
 } Unk800BCE54;
+
+/* The scratchpad as the drawing functions of game_800581C4 lay it out. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    void *fC;
+    void *f10;
+    VECTOR f14;
+    char pad24[0x3D0];
+    s16 f3F4;
+} Unk1F800000;
 
 /* Two ordering tables of five entries, and the one in use. */
 typedef struct {
