@@ -115,9 +115,37 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D939C);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9400);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D94C4);
+POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot)
+{
+    POLY_G4 *poly = p;
+    p++;
+    setPolyG4(poly);
+    setSemiTrans(poly, q->semi);
+    poly->r0 = q->r0;
+    poly->g0 = q->g0;
+    poly->b0 = q->b0;
+    poly->r1 = q->r1;
+    poly->g1 = q->g1;
+    poly->b1 = q->b1;
+    poly->r2 = q->r2;
+    poly->g2 = q->g2;
+    poly->b2 = q->b2;
+    poly->r3 = q->r3;
+    poly->g3 = q->g3;
+    poly->b3 = q->b3;
+    poly->x0 = q->x0;
+    poly->y0 = q->y0;
+    poly->x1 = q->x1;
+    poly->y1 = q->y1;
+    poly->x2 = q->x2;
+    poly->y2 = q->y2;
+    poly->x3 = q->x3;
+    poly->y3 = q->y3;
+    addPrim(ot, poly);
+    return p;
+}
 
-POLY_G3 *func_800D9624(Tri *q, POLY_G3 *p, u_long *ot)
+POLY_G3 *func_800D9624(GQuad *q, POLY_G3 *p, u_long *ot)
 {
     POLY_G3 *poly = p;
     p++;

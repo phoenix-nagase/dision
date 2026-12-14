@@ -58,12 +58,13 @@ typedef struct {
     u8 f34A[2];
 } Unk800DDA48;
 
+/* A Quad with a colour per corner; a triangle uses the first three. */
 typedef struct {
-    s16 x0, y0, x1, y1, x2, y2;
-    char padC[4];
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
     u8 r0, g0, b0, semi;
     u8 r1, g1, b1, pad17;
-    u8 r2, g2, b2;
-} Tri;
+    u8 r2, g2, b2, pad1B;
+    u8 r3, g3, b3, pad1F;
+} GQuad;
 
 #endif /* OVL1_STRUCTS_H */
