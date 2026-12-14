@@ -4,6 +4,8 @@
    cc1 writes a literal under `.rdata`, which today's gas aligns to 16 bytes
    and so pads the section to 0x50, where retail's takes 0x44 and the next
    object's strings follow at once. */
+/* FAKE(section): string literals go to .rdata, which today's gas pads to 16
+   bytes; in .rodata these strings keep the object's 0x44 bytes of read-only data. */
 static const char D_80024AE4[] __attribute__((section(".rodata"))) = "VSync: timeout\n";
 static const char rcsid[] __attribute__((section(".rodata"))) =
     "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $";
