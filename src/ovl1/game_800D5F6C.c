@@ -162,7 +162,7 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7D08);
 
 void func_800D8094(short *a0, short *a1)
 {
-    volatile void **p = (volatile void **)&D_800DDA58;
+    void **p = (void **)&D_800DDA58;
 
     *a0 = *(unsigned short *)((char *)*p + 0x20);
     *a1 = *(unsigned short *)((char *)*p + 0x22);
@@ -453,7 +453,7 @@ s32 func_800DA520(void)
     return 0;
 }
 
-int func_800DA694()
+int func_800DA694(void)
 {
     return (func_8002B528() ^ 3) == 0;
 }

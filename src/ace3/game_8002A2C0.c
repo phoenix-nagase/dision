@@ -201,8 +201,6 @@ s32 func_8002D6E0(void)
 
 void func_8002D6E8(void)
 {
-    int pad[1];
-
     SsUtReverbOff();
     SpuSetTransferStartAddr(0x1010);
     SpuWrite0(0x7EFF0);

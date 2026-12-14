@@ -13,7 +13,7 @@ INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011C05C);
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011C100);
 
-void func_8011C260() {
+void func_8011C260(void) {
     void *s = D_800BD054;
 
     func_8002C928(

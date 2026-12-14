@@ -12,7 +12,7 @@ extern s32 func_80027410(s32);
 extern void func_80027538(s32);
 extern void func_8002B428(void);
 extern s32 func_8002B504(void);
-extern int func_8002B528();
+extern int func_8002B528(void);
 extern s32 func_8002C580(s32);
 extern s32 func_8002C63C(s32 *, s32);
 extern void func_8002C6A8(s32, s32);

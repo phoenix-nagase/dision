@@ -79,7 +79,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002995C);
 void func_8002999C(int a0)
 {
     int s[8];
-    int pad[2];
+    int pad[2]; /* FAKE(pad): frame size, 8 bytes no code touches */
 
     s[0] = 0x200;
     if (a0)

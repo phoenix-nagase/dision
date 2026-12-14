@@ -31,8 +31,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800332A4);
 
 void func_800332C4(void)
 {
-    int pad;
-
     func_8005B124();
 }
 

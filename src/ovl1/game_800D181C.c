@@ -257,7 +257,6 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3A24);
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3A8C);
 
 void func_800D3AE8(void) {
-    int pad;
     char *p = (char *)D_800DD9D0;
 
     *(int *)(p + 0x48) = 0;
@@ -588,8 +587,8 @@ int func_800D5C80(void)
 
 int func_800D5CA0(void) {
     int p;
-    p = *(volatile int *)&D_800DDA48;
-    p = *(volatile int *)((char *)p + 0x2F8);
+    p = *(int *)&D_800DDA48;
+    p = *(int *)((char *)p + 0x2F8);
     return *(short *)((char *)p + 0x16);
 }
 
@@ -608,7 +607,7 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5D3C);
 
 void func_800D5D54(char arg0)
 {
-    int p = *(volatile int *)&D_800DDA48;
+    int p = *(int *)&D_800DDA48;
     *(char *)(*(int *)(p + 0x314) + 0x112) = arg0;
 }
 
