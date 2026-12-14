@@ -17,6 +17,7 @@ void func_8005B234(void);
 void func_8006477C(s32 arg0, s32 arg1);
 Unk800BD080_C8 *func_800685C0(s32 arg0, void *arg1, void *arg2, s32 arg3);
 void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *arg4);
+void func_8007786C(Unk800BCE54_28 *arg0);
 s32 func_800A70E8(void);
 int rand(void);
 int abs(int);

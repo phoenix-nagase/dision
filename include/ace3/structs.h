@@ -60,13 +60,34 @@ typedef struct { char pad[0x10]; } Unk800B3EBC;
 typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
 
 typedef struct {
-    char pad0[0x14];
+    s32 f0;
+    char pad4[0x10];
     s16 f14;
     s16 f16;
     s16 f18;
-    char pad1A[0xAA];
+    char pad1A[0x1A];
+    void *f34;
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    char pad44[4];
+    s16 f48;
+    s16 f4A;
+    s16 f4C;
+    char pad4E[2];
+    s32 f50;
+    char pad54[0x70];
     s32 fC4;
     s32 fC8;
+    s32 fCC;
+    s32 fD0;
+    s16 fD4;
+    s16 fD6;
+    s16 fD8;
+    char padDA[2];
+    s32 fDC;
+    s32 fE0;
+    s32 fE4;
 } Unk800BCE54_28;
 
 typedef struct {
