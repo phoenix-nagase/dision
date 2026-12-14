@@ -1,0 +1,2 @@
+# Drafts that do not match yet: <function> <program>: what still differs.
+func_800D8980 ovl1: 7 words, registers only, in the space (32) branch: retail keeps the cursor pointer in a0 and the width in v1, the draft has them the other way round (and the sum's operands swapped). 9 compiles.
