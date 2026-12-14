@@ -15,7 +15,16 @@ typedef struct {
 } Quad;
 
 /* What an Unk800DD9DC's f2C points to. */
-typedef struct { char pad0[0xE]; s16 fE; } Unk800DD9DC_2C;
+typedef struct {
+    s16 f0;
+    char pad2[2];
+    u16 f4;
+    s16 f6;
+    u16 f8;
+    char padA[2];
+    s16 fC;
+    s16 fE;
+} Unk800DD9DC_2C;
 
 typedef struct {
     char pad0[4];
@@ -24,6 +33,10 @@ typedef struct {
     s32 f24;
     char pad28[4];
     Unk800DD9DC_2C *f2C;
+    char pad30[0x10];
+    s16 *f40;
+    char pad44[4];
+    s16 *f48;
 } Unk800DD9DC;
 
 /* A draw-mode record: 12 bytes. */
@@ -92,5 +105,9 @@ typedef struct {
     u8 f43;
     char pad44[8];
 } Unk800DDA58;
+
+typedef struct { s16 lo, hi; } Range;
+
+typedef struct { s16 f0; char pad2[2]; s16 f4; } Unk800DD9D8;
 
 #endif /* OVL1_STRUCTS_H */

@@ -8,6 +8,7 @@ extern Unk800DD910 *D_800DD910;
 extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
 extern u8 D_800DD8D4[];
+extern Unk800DD9D8 *D_800DD9D8;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
 
@@ -333,7 +334,38 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA9DC);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAC98);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DACD0);
+s32 func_800DACD0(void)
+{
+    s32 loc[2];
+    Range *r;
+    s32 t;
+    Unk800DD9D8 *d;
+    s32 mode;
+
+    t = D_800DD9DC->f40[D_800DD9DC->f2C->fC];
+    loc[0] = D_800DD9DC->f2C->f4 | (D_800DD9DC->f2C->f6 << 16);
+    loc[1] = D_800DD9DC->f2C->f8; /* never read */
+    /* FAKE(expr): the two words are written whole and read back as shorts
+       through a struct pointer; retail re-reads them after the store to d. */
+    r = (Range *)loc;
+    d = D_800DD9D8;
+    mode = D_800DD9DC->f48[D_800DD9DC->f2C->fC];
+    if (mode == 0) {
+        return 0;
+    }
+    if (mode == 2) {
+        return 1;
+    }
+    if (t < r->lo) {
+        return 0;
+    }
+    if (t >= r->hi) {
+        return 1;
+    }
+    d->f0 = D_800DD9DC->f2C->f0 + (d->f0 - D_800DD9DC->f2C->f0) * (t - r->lo) / (r->hi - r->lo);
+    d->f4 = d->f4 * (t - r->lo) / (r->hi - r->lo);
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DAE44);
 
