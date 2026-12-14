@@ -42,6 +42,8 @@ typedef struct {
 /* A draw-mode record: 12 bytes. */
 typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
 
+typedef struct { s16 f0; s16 f2; s16 f4; s16 f6; s32 f8; } Unk800DD9D0_7C;
+
 /* 0xE4 bytes. */
 typedef struct {
     void *f0[2]; /* 0x2000 bytes each */
@@ -73,8 +75,8 @@ typedef struct {
     void *f68;
     char pad6C[0xC];
     s32 f78;
-    s32 f7C;
-    char pad80[0x50];
+    Unk800DD9D0_7C f7C;
+    char pad88[0x48];
     u8 fD0;
     u8 fD1;
     char padD2[1];

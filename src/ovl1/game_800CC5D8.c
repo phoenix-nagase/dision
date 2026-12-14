@@ -140,7 +140,64 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD968);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD978);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD9A8);
+void func_800CD9A8(void)
+{
+    GQuad q;
+    s32 pad[4]; /* FAKE(pad): frame size */
+    u_long *ot;
+    Unk800DD9D0_7C *p;
+
+    D_800DD9D0->fE = 1;
+    D_800DD9D0->f48 = 0;
+    D_800DD9D0->f5E = 0;
+    if (D_800DD9D0->f18 == 0) {
+        func_800D56E0();
+        func_800D3CE8();
+    }
+    D_800DD9D0->f18 = 1;
+    func_800DA838(1, 1, 0, 0x3C);
+    func_800DA838(3, 1, 0, 0x3C);
+    func_800DA838(0xF, 1, 0, 0x3C);
+    ot = func_800DA6FC();
+    q.x0 = 0x10A;
+    q.y0 = 0x1C;
+    q.x1 = 0x137;
+    q.y1 = 0x1C;
+    q.x2 = 0x10A;
+    q.y2 = 0x94;
+    q.x3 = 0x137;
+    q.y3 = 0x94;
+    q.semi = 0;
+    q.r0 = 0;
+    q.g0 = 0x70;
+    q.b0 = 0x78;
+    q.r1 = 0;
+    q.g1 = 0x70;
+    q.b1 = 0x78;
+    q.r2 = 0;
+    q.g2 = 0x70;
+    q.b2 = 0x78;
+    q.r3 = 0;
+    q.g3 = 0x70;
+    q.b3 = 0x78;
+    D_800DD9D0->f8 = func_800D94C4(&q, D_800DD9D0->f8, ot + 14);
+    if (D_800BCE60->f124 & 0x10) {
+        func_800DA9A8(5, 1);
+    } else {
+        func_800DA9A8(5, 0);
+    }
+    func_800DA828(0xBE);
+    func_800DA9A8(4, 1);
+    D_800DD9D0->f7C.f0 = 0x83D;
+    p = &D_800DD9D0->f7C;
+    p->f2 = 0;
+    p->f4 = 0;
+    p->f6 = 0;
+    p->f8 = 0;
+    func_800DA49C(2);
+    D_800DD9D0->fD1 = 1;
+    func_800DA9A8(0x10, 2);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CDB64);
 
