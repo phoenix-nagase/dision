@@ -273,4 +273,17 @@ typedef struct {
     u8 f10;
 } Unk800C6D60;
 
+/* The primitives of the seven parts func_8005E178 draws, behind one tag. */
+typedef struct {
+    u_long tag;
+    char pad4[4];
+    char f8[0x94];
+    char f9C[0x11C];
+    char f1B8[0x8C];
+    char f244[0xC8];
+    char f30C[0x78];
+    char f384[0x58];
+    char f3DC[4];
+} Unk8005E178;
+
 #endif /* ACE3_STRUCTS_H */
