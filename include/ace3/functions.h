@@ -16,7 +16,18 @@ void func_8005B234(void);
 void func_800626E0(void *arg0, Unk1F800000 *arg1);
 void func_80062BD4(void *arg0, Unk1F800000 *arg1);
 void func_800637B0(void *arg0, Unk1F800000 *arg1);
+void func_80063F80(void);
+void func_80063FCC(void);
+void func_80064400(Unk80063E4C *arg0, s32 arg1);
+void func_8006447C(Unk80063E4C *arg0, s32 arg1);
 void func_8006477C(s32 arg0, s32 arg1);
+void func_80064CB4(s32 arg0);
+void func_80064D98(Unk80063E4C *arg0, s32 arg1);
+void func_80065598(Unk80063E4C *arg0, s32 arg1);
+void func_80065D8C(Unk80063E4C *arg0, s32 arg1);
+void func_800660F8(Unk80063E4C *arg0, s32 arg1);
+void func_800662B4(void);
+void func_80066590(Unk80063E4C *arg0);
 u_long *func_80066A9C(s32 arg0, s32 *arg1, s32 *arg2, u_long *arg3);
 void func_80066C18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_80066C80(void *arg0, Unk1F800000 *arg1);
@@ -31,6 +42,7 @@ void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *arg
 void func_8007786C(Unk800BCE54_28 *arg0);
 s32 func_80083DFC(void *arg0, void *arg1);
 s32 func_800A70E8(void);
+void func_800A7138(s32 arg0);
 int rand(void);
 int abs(int);
 
