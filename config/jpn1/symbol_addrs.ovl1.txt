@@ -3,3 +3,4 @@ func_800DA4F4 = 0x800DA4F4; // type:func
 func_800D4140 = 0x800D4140; // type:func
 func_800D9294 = 0x800D9294; // type:func
 func_800CCE98 = 0x800CCE98; // type:func
+func_800D3D90 = 0x800D3D90; // type:func

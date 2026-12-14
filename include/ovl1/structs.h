@@ -17,4 +17,13 @@ typedef struct { char pad0[0x24]; s32 f24; } Unk800DD9DC;
 
 typedef struct { char pad0[0x48]; s32 f48; } Unk800DD9D0;
 
+typedef struct {
+    char pad0[0x2C];
+    s16 f2C[2];
+    s16 f30[2];
+    char pad34[0x314];
+    u8 f348[2];
+    u8 f34A[2];
+} Unk800DDA48;
+
 #endif /* OVL1_STRUCTS_H */

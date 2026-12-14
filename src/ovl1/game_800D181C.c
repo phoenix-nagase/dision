@@ -4,6 +4,7 @@
 #include "ovl1/variables.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
+extern Unk800DDA48 *D_800DDA48;
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
 
@@ -79,7 +80,41 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3CE8);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3D60);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3D90);
+s32 func_800D3D90(s32 i)
+{
+    if (D_800DDA48->f348[i] == 0) {
+        if (D_800DDA48->f2C[i] != 2) {
+            return 0;
+        }
+        return 6;
+    }
+    switch (D_800DDA48->f2C[i]) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 0:
+    case 3:
+        switch (D_800DDA48->f30[i]) {
+        case 0:
+            if (D_800DDA48->f34A[i] == 1) {
+                return 5;
+            }
+            if (D_800DDA48->f34A[i] == 0) {
+                return 4;
+            }
+            /* fallthrough */
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        }
+        break;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3EA8);
 
