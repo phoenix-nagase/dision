@@ -3,7 +3,6 @@
 
 /* Prototypes of the functions of the game program (ACE3.BIN in jpn1). */
 
-#include "../psyq/libgte.h"
 #include "structs.h"
 
 u32 func_8002B5FC(void);

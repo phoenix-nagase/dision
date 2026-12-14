@@ -123,7 +123,48 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005DCA8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005DE40);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005DEFC);
+void func_8005DEFC(Unk8005DEFC *arg0)
+{
+    LINE_F2 *line;
+    SPRT *sprt;
+
+    line = &arg0->f28;
+    setLineF2(line);
+    setSemiTrans(line, 1);
+    line->x0 = 0;
+    line->y0 = 0x2D;
+    line->x1 = 4;
+    line->y1 = 0x2D;
+    line = &arg0->f38;
+    setLineF2(line);
+    setSemiTrans(line, 1);
+    line->x0 = 0x55;
+    line->y0 = 0xE;
+    line->x1 = 0x140;
+    line->y1 = 0xE;
+    setSprt(&arg0->f0);
+    setSemiTrans(&arg0->f0, 1);
+    arg0->f0.clut = 0x7F98;
+    arg0->f0.x0 = 5;
+    arg0->f0.y0 = 0xC;
+    arg0->f0.u0 = 0;
+    arg0->f0.v0 = 0x37;
+    arg0->f0.w = 0x50;
+    arg0->f0.h = 0x49;
+    sprt = &arg0->f14;
+    setSprt(sprt);
+    setSemiTrans(sprt, 1);
+    sprt->clut = 0x7F98;
+    sprt->x0 = 9;
+    sprt->y0 = 0xC;
+    sprt->u0 = 0x18;
+    sprt->v0 = 0x2D;
+    sprt->w = 0xC;
+    sprt->h = 0xA;
+    CatPrim(&arg0->f28, line);
+    CatPrim(line, &arg0->f0);
+    CatPrim(&arg0->f0, sprt);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E018);
 

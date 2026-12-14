@@ -4,6 +4,7 @@
 /* Structures of the game program (ACE3.BIN in jpn1) only;
    shared ones are in include/structs.h. */
 
+#include "../psyq/libgpu.h"
 #include "../structs.h"
 
 typedef struct { char pad0[0xE20]; s32 fE20; } Unk800BCB98;
@@ -171,5 +172,12 @@ typedef struct {
     s16 f36;
     s16 f38;
 } Unk80076924;
+
+typedef struct {
+    SPRT f0;
+    SPRT f14;
+    LINE_F2 f28;
+    LINE_F2 f38;
+} Unk8005DEFC;
 
 #endif /* ACE3_STRUCTS_H */
