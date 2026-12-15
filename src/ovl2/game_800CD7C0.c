@@ -16,6 +16,8 @@ extern Ovl2Tab9E28 D_80109E28[];
 extern short D_801127AC[][6];
 extern short D_80109840[];
 extern char D_8009B904[];
+extern char D_800CC038[];
+extern int func_800A2098(int);
 
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
@@ -83,7 +85,23 @@ int func_800CDC68(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDCD4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDD84);
+void func_800CDD84(void)
+{
+    OVL2_GS->f1B6 = OVL2_GS->f1B4;
+    OVL2_GS->f1B4 = func_800A2098(1);
+    func_800F35B8(1);
+    func_800F33F8(2);
+    func_800F34C8(1, 1, 1);
+    func_800F34B0(1);
+    func_800F33A8(10, 10);
+    func_800F33D0(0x80, 0x80, 0x80);
+    func_800F4AE0((int)"CPU  %3d%% %3d\n", OVL2_CX->f48 * 100 / 240, OVL2_CX->f48);
+    func_800F4AE0((int)"GPU  %3d%% %3d\n", OVL2_CX->f4C * 100 / 240, OVL2_CX->f4C);
+    func_800F4AE0((int)"MEM  %8X\n     %8X\n     %8d\n", OVL2_CX->f18, OVL2_CX->f1C, OVL2_CX->f1C - OVL2_CX->f18);
+    func_800F4AE0((int)"PTA  %3d%% %3d\n", OVL2_GS->f1B8 * 100 / 240, OVL2_GS->f1B8);
+    func_800F4AE0((int)D_800CC038, OVL2_GS->f1B6);
+    OVL2_GS->f1B4 = func_800A2098(1) - OVL2_GS->f1B4;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", D_800CC038);
 
