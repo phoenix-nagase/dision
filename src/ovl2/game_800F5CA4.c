@@ -14,6 +14,9 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern void func_800F4A78(char *);
+extern char D_800CD66C[];
+extern char *D_8010EB3C[][3];
 extern int func_800E2494(int);
 extern void func_800A8680(unsigned long *, int);
 
@@ -167,7 +170,38 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD3E0);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD66C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F9CF0);
+void func_800F9CF0(void)
+{
+    TILE *p;
+    int i;
+
+    p = (TILE *)OVL2_GS->f274;
+    p->x0 = 0;
+    p->w = 0x84;
+    p->h = 0x13E;
+    p->y0 = 0x1D;
+    setlen(p, 3);
+    p->r0 = 0;
+    p->g0 = 0;
+    p->b0 = 0;
+    p->code = 0x60;
+    setaddr(p, getaddr(OVL2_GS->f8));
+    setaddr(OVL2_GS->f8, p);
+    OVL2_GS->f274 = (int)(p + 1);
+    i = OVL2_GS->f1E0[OVL2_GS->fC0];
+    if (i <= 0) i = 1;
+    if (i >= 0x25) i = 0x24;
+    func_800F35B8(7);
+    func_800F33D0(0, 0x80, 0);
+    func_800F33A8(0xC, 0x40);
+    func_800F4A78(D_800CD66C);
+    func_800F33A8(0xC, 0x60);
+    func_800F4A78(D_8010EB3C[i][0]);
+    func_800F33A8(0xC, 0x70);
+    func_800F4A78(D_8010EB3C[i][1]);
+    func_800F33A8(0xC, 0x90);
+    func_800F4A78(D_8010EB3C[i][2]);
+}
 
 void func_800F9E68(void)
 {

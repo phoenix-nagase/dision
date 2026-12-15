@@ -162,11 +162,15 @@ typedef struct {
     int f80;
     char pad84[4];
     short f88, f8A;
-    char pad8C[0x130 - 0x8C];
+    char pad8C[0xC0 - 0x8C];
+    int fC0;
+    char padC4[0x130 - 0xC4];
     int f130;
     char pad134[0x1C6 - 0x134];
     short f1C6;
-    char pad1C8[0x274 - 0x1C8];
+    char pad1C8[0x1E0 - 0x1C8];
+    short f1E0[1];
+    char pad1E2[0x274 - 0x1E2];
     int f274;
     int f278[1];
 } Ovl2Gs;
