@@ -81,6 +81,6 @@ void func_800CE070(int a0, int a1)
     if (a1 >= 0x19)
         a1 = 0x18;
     /* D_800D1544 is re-read before each store: access it through a volatile cast */
-    *(char *)(*(volatile int *)&D_800D1544 + 0x450) = a0;
-    *(char *)(*(volatile int *)&D_800D1544 + 0x451) = a1;
+    *(char *)(*(int *)&D_800D1544 + 0x450) = a0;
+    *(char *)(*(int *)&D_800D1544 + 0x451) = a1;
 }

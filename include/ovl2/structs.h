@@ -6,12 +6,12 @@
 
 #include "../structs.h"
 
-typedef struct { char pad[0xC]; short f; } Struct_80112DDC;
+typedef struct { char pad[0xC]; short f; } Unk80112DDC;
 
 typedef struct {
     char pad_[0x14];
     void *f14;
-} St_800ED6E8;
+} Unk80112DB0;
 
 typedef struct {
     short unk0;
@@ -22,14 +22,14 @@ typedef struct {
     unsigned short unkA;
     unsigned short unkC;
     unsigned short unkE;
-} Ent_800ED6E8;
+} Unk80112DB0_14;
 
 typedef struct {
     u8 pad0[6];
     s16 f6;
     u8 pad8[2];
     s16 fA;
-} S2;
+} Unk80112DAC_9C8;
 
 typedef struct {
     u8 pad0[0x20];
@@ -37,7 +37,7 @@ typedef struct {
     int f24;
     int f28;
     u8 pad2c[0x9C8 - 0x2C];
-    S2 *f9C8;
-} S;
+    Unk80112DAC_9C8 *f9C8;
+} Unk80112DAC;
 
 #endif /* OVL2_STRUCTS_H */

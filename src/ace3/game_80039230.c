@@ -3,7 +3,7 @@
 #include "ace3/functions.h"
 
 /* Used by this file alone; defined in another. */
-extern void *D_800B0F10[];
+extern int (*D_800B0F10[])(int);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039230);
 
@@ -30,7 +30,7 @@ int func_800393B8(int a)
     int v;
 
     while ((v = *(int *)a & 0x7F) != 0) {
-        a = ((int (*)())D_800B0F10[v])(a);
+        a = D_800B0F10[v](a);
     }
     return a;
 }

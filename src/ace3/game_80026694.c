@@ -198,7 +198,7 @@ void func_800287BC(short *dst, short *src)
     }
 }
 
-void func_800287E4(S_800287E4 *dst, S_800287E4 *src)
+void func_800287E4(Unk800287E4 *dst, Unk800287E4 *src)
 {
     *dst = *src;
 }

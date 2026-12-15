@@ -211,9 +211,6 @@ ace3	game_800469EC	func_8004BDA8	z-ai/glm-5.3-flash	5	29 word(s) differ
 ace3	game_800469EC	func_8004BE34	z-ai/glm-5.3-flash	7	11 word(s) differ
 ace3	game_800469EC	func_8004C2C8	z-ai/glm-5.3-flash	7	size differs: retail 112, built 116 (25 word(s) differ word by word)
 ace3	game_800469EC	func_8004C338	z-ai/glm-5.3-flash	5	15 word(s) differ
-ace3	game_800469EC	func_8004C824	z-ai/glm-5.3-flash	7	11 word(s) differ
-ace3	game_800469EC	func_8004C858	z-ai/glm-5.3-flash	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
-ace3	game_800469EC	func_8004CE9C	z-ai/glm-5.3-flash	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
 ace3	game_800469EC	func_8004D038	z-ai/glm-5.3-flash	4	size differs: retail 236, built 240 (42 word(s) differ word by word)
 ace3	game_800469EC	func_8004D794	z-ai/glm-5.3-flash	4	size differs: retail 108, built 96 (27 word(s) differ word by word)
 ace3	game_800469EC	func_8004DB40	z-ai/glm-5.3-flash	4	size differs: retail 248, built 256 (57 word(s) differ word by word)
@@ -282,6 +279,9 @@ ace3	game_8004DC38	func_80057640	z-ai/glm-5.3-flash	4	size differs: retail 224, 
 ace3	game_8004DC38	func_80057E34	z-ai/glm-5.3-flash	7	size differs: retail 136, built 144 (28 word(s) differ word by word)
 ace3	game_800581C4	func_8005860C	z-ai/glm-5.3-flash	4	26 word(s) differ
 ace3	game_800581C4	func_80058800	z-ai/glm-5.3-flash	4	size differs: retail 84, built 92 (22 word(s) differ word by word)
+ace3	game_800469EC	func_8004C824	z-ai/glm-5.3-flash	7	11 word(s) differ
+ace3	game_800469EC	func_8004C858	z-ai/glm-5.3-flash	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
+ace3	game_800469EC	func_8004CE9C	z-ai/glm-5.3-flash	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
 ace3	game_800581C4	func_80058854	z-ai/glm-5.3-flash	4	size differs: retail 16, built 20 (4 word(s) differ word by word)
 ace3	game_800581C4	func_80058888	z-ai/glm-5.3-flash	5	size differs: retail 20, built 16 (5 word(s) differ word by word)
 ace3	game_800581C4	func_8005889C	z-ai/glm-5.3-flash	5	18 word(s) differ

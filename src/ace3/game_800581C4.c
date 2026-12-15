@@ -7,7 +7,6 @@
 #include "ace3/variables.h"
 
 /* Used by this file alone; defined in another. */
-Unk800BCE4C **D_800BCE5C;
 s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;
@@ -15,8 +14,6 @@ Unk800B3EBC *D_800BCE20;
 extern Unk800B3B94 D_800B3B94[];
 extern Unk800B3E6C D_800B3E6C[];
 extern Unk800B3EBC D_800B3EBC[];
-Unk800BCE54 *D_800BCE54;
-Unk800BCE4C **D_800BCE4C;
 Unk800BD050 *D_800BD050;
 Unk800BCDA0 *D_800BCDA0;
 Unk800BD098 *D_800BD098;
@@ -232,7 +229,7 @@ loop1:
     d[0] = ((unsigned char *)arg0)[0x22];
     i = i + 1;
     d += 0x14;
-    if (i < 2) goto loop1;
+    if (i < 2) goto loop1; /* FAKE(goto): closes the first copy loop; a do-while here does not match */
 
     i = 0;
     d = (char *)arg2 + 0x2E;
@@ -452,6 +449,8 @@ void func_80061614(int a, int b, int c, void *s)
 
     func_8005F90C(c, a, b);
     i = 0;
+    /* FAKE(goto): the loop is entered and closed from outside the body */
+    /* FAKE(expr): volatile reloads the count at the entry test and each pass */
     if (*(volatile int *)((char *)s + 0x18) <= 0) goto end;
     p = (u16 *)s;
     q = (u16 *)s;
@@ -462,6 +461,7 @@ loop:
     q[114] = p[15];
     p += 2;
     q += 4;
+    /* FAKE(expr): volatile reload of the count, as at the entry test */
     if (i < *(volatile int *)((char *)s + 0x18)) goto loop;
 end:
     func_80061534(s);
@@ -945,7 +945,7 @@ int func_80068C80(void)
 {
     Unk800BD080_C8 *p;
 
-    /* the original call passes no arguments (callee reads garbage in $a0-$a3) */
+    /* PROTO: declared with four arguments; the original call passes none (callee reads garbage in $a0-$a3) */
     p = ((Unk800BD080_C8 *(*)(void))func_800685C0)();
 
     if (p == 0) {
@@ -1061,6 +1061,7 @@ Unk800BD080_C8 *func_80068F34(s32 arg0, void *arg1, void *arg2, s32 arg3)
 
 Unk800BD080_C8 *func_80068FA8(void)
 {
+    /* PROTO: declared with four arguments; this call passes none */
     Unk800BD080_C8 *p = ((Unk800BD080_C8 *(*)(void))func_800685C0)();
 
     if (p == 0) {
@@ -1140,12 +1141,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069A9C);
 
 void func_80069C8C(int *s)
 {
-    if (*(volatile int *)s & 4) {
+    if (*s & 4) {
         func_800809F0((char *)s + 0x1C, (char *)s + 0x8C, (char *)s + 0x10, 0);
         func_8002F3C0(0x1D, (char *)s + 0x1C, 0);
     } else {
         func_8008074C((char *)s + 0x1C, (char *)s + 0x8C, 0);
-        if ((*(volatile int *)((char *)s + 0x70) & 0x3F) < 2)
+        if ((*(int *)((char *)s + 0x70) & 0x3F) < 2)
             func_8002F3C0(0x1C, (char *)s + 0x1C, 0);
     }
 }
@@ -1278,7 +1279,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007084C);
 
 void func_80070A34(void *arg)
 {
-    S_80070A34 *a = (S_80070A34 *)arg;
+    Unk80070A34 *a = (Unk80070A34 *)arg;
 
     if (a->f54 < 0)
     {

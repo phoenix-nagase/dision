@@ -26,11 +26,10 @@ int func_800CDAF4(void)
     *(int *)D_800BCE48 |= 8;
 
     p[20] = p[20] + 1;
-    if (p[20] < 0x21)
-        goto zero;
-    p[20] = 0;
-    return 1;
-zero:
+    if (p[20] >= 0x21) {
+        p[20] = 0;
+        return 1;
+    }
     return 0;
 }
 

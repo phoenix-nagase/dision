@@ -253,6 +253,6 @@ typedef struct {
     s16 f22;
     s16 f24;
     s16 f26;
-} Layout800D7C40;
+} Unk800D7C40;
 
 #endif /* OVL1_STRUCTS_H */

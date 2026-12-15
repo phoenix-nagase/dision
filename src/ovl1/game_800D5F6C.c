@@ -152,7 +152,7 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C18);
 
 void func_800D7C40(s32 x, s32 y)
 {
-    Layout800D7C40 *p = (Layout800D7C40 *)D_800DDA58;
+    Unk800D7C40 *p = (Unk800D7C40 *)D_800DDA58;
     p->f20 = x;
     p->f24 = x;
     p->f22 = y;
@@ -161,8 +161,8 @@ void func_800D7C40(s32 x, s32 y)
 
 void func_800D7C60(s32 a, s32 b, s32 c)
 {
-    *(volatile u8 *)&D_800DDA58->padC[0] = a;
-    *(volatile u8 *)&D_800DDA58->padC[1] = b;
+    *(u8 *)&D_800DDA58->padC[0] = a;
+    *(u8 *)&D_800DDA58->padC[1] = b;
     *(u8 *)&D_800DDA58->padC[2] = c;
 }
 
@@ -254,14 +254,12 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     func_800ADEA8(p, arg1);
     ret = func_80027410(arg2);
     q = func_800AF3D8(buf, 1);
-    if (q == -1)
-        goto fail;
-    *arg3 = func_800AF3F8(q, ret, arg2);
-    goto done;
-fail:
-    *arg3 = q;
-    ret = 0;
-done:
+    if (q != -1) {
+        *arg3 = func_800AF3F8(q, ret, arg2);
+    } else {
+        *arg3 = q;
+        ret = 0;
+    }
     func_800AF418(q);
     return ret;
 }

@@ -57,7 +57,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080F70);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081298);
 
-void func_8008130C(void *p, int b)
+s32 func_8008130C(VECTOR *p, s32 b)
 {
     int *v;
     unsigned int a2;
@@ -194,9 +194,9 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80083A40);
 
 void func_80083C3C(int a0, int a1, unsigned int a2)
 {
-    Tbl t;
+    Unk80083C3C t;
 
-    t = *(Tbl *)D_80024804;
+    t = *(Unk80083C3C *)D_80024804;
     if (a2 < 4) {
         t.f[a2](a0, a1);
     }
@@ -358,7 +358,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089CD8);
 
 void func_80089D70(int *base)
 {
-    Rec *r;
+    Unk80089D70 *r;
     unsigned int flags;
     int i;
     short c;
@@ -367,7 +367,7 @@ void func_80089D70(int *base)
     if (flags == 0)
         return;
 
-    r = (Rec *)(base + 1);
+    r = (Unk80089D70 *)(base + 1);
     i = 0;
     while (flags != 0) {
         if (flags & 1) {

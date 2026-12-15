@@ -101,18 +101,18 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D3FA0);
 
 void func_800D4394(void)
 {
-    Struct_80112DDC *p;
+    Unk80112DDC *p;
 
-    p = (Struct_80112DDC *)*(volatile int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 0)
         func_800D3388();
-    p = (Struct_80112DDC *)*(volatile int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 1)
         func_800D38EC();
-    p = (Struct_80112DDC *)*(volatile int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 2)
         func_800D3BE0();
-    p = (Struct_80112DDC *)*(volatile int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 3)
         func_800D3FA0();
 }
@@ -232,9 +232,9 @@ void func_800DE73C(void)
 
     a = *(char **)&D_800BCE60;
     if ((*(int *)(a + 0x12C) & 0x20) && !(*(int *)(a + 0x128) & 0x5F)) {
-        (*(char * volatile *)&D_80112DC4)[0x7C] = 0;
-        (*(char * volatile *)&D_80112DC4)[0x7D] = 0;
-        (*(char * volatile *)&D_80112DC4)[0x7E] = 4;
+        (*(char **)&D_80112DC4)[0x7C] = 0;
+        (*(char **)&D_80112DC4)[0x7D] = 0;
+        (*(char **)&D_80112DC4)[0x7E] = 4;
     }
 }
 
@@ -330,7 +330,7 @@ void func_800DEFB4(void)
     int i;
 
     for (i = 0; i < 0x40; i++)
-        (*(char **)((char *)*(volatile int *)&D_80112DC0 + 0x5C))[i] = 0;
+        (*(char **)((char *)*(int *)&D_80112DC0 + 0x5C))[i] = 0;
 }
 
 int func_800DEFEC(void) { return 1; }
@@ -355,8 +355,8 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DFCC8);
 
 int func_800E019C(int arg)
 {
-    int pad[6];
-    (void)pad;
+    int pad[6]; /* FAKE(pad): frame size; no instruction touches it */
+    (void)pad; /* FAKE(expr): the cast uses the local so it is kept */
     return arg + 16;
 }
 
@@ -565,8 +565,8 @@ int func_800E4324(int a0)
     if ((unsigned)a0 >= 3) {
         return -1;
     } else {
-        volatile char *p = *(volatile char **)&D_80112DF0;
-        volatile char *q = *(volatile char **)(p + 0x2E8);
+        char *p = *(char **)&D_80112DF0;
+        char *q = *(char **)(p + 0x2E8);
         return (q[8] >> a0) & 1;
     }
 }
@@ -758,7 +758,7 @@ void func_800E83AC(void)
 
 void func_800E8404(void)
 {
-    volatile unsigned char **p = (volatile unsigned char **)&D_80112DF8;
+    unsigned char **p = (unsigned char **)&D_80112DF8;
 
     if (func_800E267C((*p)[4])) {
         (*p)[0] = 6;
@@ -953,7 +953,7 @@ int func_800EB944(void)
 {
     if (func_8002B528() == 3)
     {
-        volatile unsigned char **p = (volatile unsigned char **)&D_80112DF8;
+        unsigned char **p = (unsigned char **)&D_80112DF8;
         (*p)[1] = (*p)[1] + 1;
     }
 }

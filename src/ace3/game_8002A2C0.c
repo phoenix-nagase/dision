@@ -241,7 +241,7 @@ void func_8002D80C(short arg)
 }
 
 void func_8002D844(int a) {
-    SpuCommon *p = (SpuCommon *)D_800C5800;
+    Unk800C5800 *p = (Unk800C5800 *)D_800C5800;
 
     *(int *)p = 0xC0;
     a = a << 6;
@@ -305,6 +305,7 @@ int func_8002DCB0(int arg0)
     v = func_8002DD38(arg0);
     if (v == 0xFF)
         return 0xFF;
+    /* PROTO: declared with one argument; this call passes two */
     ((int (*)(int, int))func_8002E514)(arg0, v);
     return v;
 }
@@ -346,7 +347,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DE8C);
 
 int func_8002DEC8(int idx, short x, short y)
 {
-    E_8002DEC8 *p;
+    Unk8002DEC8 *p;
 
     if ((unsigned)idx >= 0x18)
         return 0xFF;
@@ -354,7 +355,7 @@ int func_8002DEC8(int idx, short x, short y)
         x = 0x3FFF;
     if (y >= 0x4000)
         y = 0x3FFF;
-    p = (E_8002DEC8 *)&D_800C5830[idx];
+    p = (Unk8002DEC8 *)&D_800C5830[idx];
     p->x = x;
     p->y = y;
     p->b |= 0x10;

@@ -40,18 +40,21 @@ typedef struct {
 
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
-    char pad0[4];
+    s32 f0;
     s32 f4;
     u_long *f8;
-    char padC[0xC];
+    u_long *fC;
+    s32 f10;
+    u_long *f14;
     s32 f18;
     s32 f1C;
     s32 f20;
-    char pad24[0x20];
+    s32 f24;
+    char pad28[0x1C];
     s32 f44;
     char pad48[0xDC];
     s32 f124;
-    char pad128[4];
+    s32 f128;
     s32 f12C;
     char pad130[0x25C];
     s16 f38C;
@@ -59,7 +62,9 @@ typedef struct {
     s16 f390;
     s16 f392;
     s32 f394;
-    char pad398[7];
+    char pad398[4];
+    u8 f39C;
+    char pad39D[2];
     u8 f39F;
     s32 f3A0;
     char pad3A4[4];
@@ -69,7 +74,9 @@ typedef struct {
     u8 f3AB;
     char pad3AC[0x5A8];
     s16 f954;
-    char pad956[6];
+    char pad956[4];
+    u8 f95A;
+    char pad95B;
     Unk800BCE60_95C f95C;
 } Unk800BCE60;
 

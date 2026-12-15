@@ -345,7 +345,7 @@ void func_80102E78(void) {
 
 void func_80102F5C(void)
 {
-    S *p = (S *)D_80112DAC;
+    Unk80112DAC *p = (Unk80112DAC *)D_80112DAC;
     int x;
 
     x = p->f9C8->f6;
@@ -363,7 +363,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801030E0);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80103100);
 
-void func_80103834() {
+void func_80103834(void) {
     func_80103100();
 }
 
@@ -422,7 +422,6 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801065C8);
 void func_8010673C(void)
 {
     unsigned char *p;
-    int pad;
 
     p = D_80112DAC;
     p[0x9D5] = p[0x9D5] + 1;
