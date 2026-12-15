@@ -12,6 +12,7 @@ extern Ovl2Cam *D_800BCE54;
 extern Ovl2Unk800BD044 *D_800BD044;
 extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
+extern int D_80111700[];
 extern int func_800FB330(int);
 extern int func_800E2494(int);
 extern void func_800A8680(unsigned long *, int);
@@ -232,7 +233,27 @@ int func_800FB574(void) {
     return *(int *)(D_800BCE60 + 0x44) == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB58C);
+int func_800FB58C(void)
+{
+    int *p;
+
+    p = (int *)func_80027338(*(int *)(D_800BCE50 + 0x60));
+    func_800ECDA8(p[0]);
+    if (OVL2_GS->f80 == 0)
+        func_800ECDA8(p[2]);
+    if (OVL2_GS->f80 == 1)
+        func_800ECDA8(p[3]);
+    if (OVL2_GS->f80 == 2)
+        func_800ECDA8(p[4]);
+    if (OVL2_GS->f80 == 3)
+        func_800ECDA8(p[5]);
+    func_8002D96C(p[1]);
+    func_80027538(p[1]);
+    if (OVL2_GS->f1C6 == 0)
+        func_800DEDF0(2, (1 << (OVL2_GS->f80 + 2)) | 2);
+    OVL2_GS->f130 = func_8002DB4C(D_80111700[OVL2_GS->f80]);
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB6E8);
 

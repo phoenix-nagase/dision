@@ -158,9 +158,13 @@ typedef struct {
     int f8;
     char padC[0x7D - 0xC];
     u8 f7D;
-    char pad7E[0x88 - 0x7E];
+    char pad7E[2];
+    int f80;
+    char pad84[4];
     short f88, f8A;
-    char pad8C[0x1C6 - 0x8C];
+    char pad8C[0x130 - 0x8C];
+    int f130;
+    char pad134[0x1C6 - 0x134];
     short f1C6;
     char pad1C8[0x274 - 0x1C8];
     int f274;
