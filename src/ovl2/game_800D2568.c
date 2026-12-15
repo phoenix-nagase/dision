@@ -594,7 +594,36 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DF45C);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DF5D8);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DF760);
+Ovl2PrimSrcG *func_800DF760(Ovl2PrimSrcG *s, u_long *ot, short *off)
+{
+    TILE *q;
+    Ovl2PrimSrcG *r = s;
+    int t;
+    volatile int *p;
+
+    s++;
+    if (r->fC != 0 && r->fE != ((u8 *)D_80112DC0[0x17])[r->fC]) {
+        return s;
+    }
+    q = (TILE *)D_80112DC0[1];
+    D_80112DC0[1] = (int)(q + 1);
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | (r->y1 << 16);
+    if (D_8010AEAC[((short *)D_80112DC0[0xF])[5]]() == 0) {
+        return s;
+    }
+    *(int *)&q->x0 = ((D_80112DB4->f0 + off[2]) & 0xFFFF) | ((D_80112DB4->f2 + off[3]) << 16);
+    *(int *)&q->w = (unsigned short)D_80112DB4->f4 | (D_80112DB4->f6 << 16);
+    t = r->r | (r->g << 8) | (r->b << 16);
+    setlen(q, 3);
+    *(int *)&q->r0 = t;
+    setcode(q, 0x60);
+    setSemiTrans(q, r->abe);
+    p = D_80112DC0;
+    *(u_long *)q = ot[((short *)p[0xF])[7]] | 0x03000000;
+    ot[((short *)p[0xF])[7]] = (u_long)q << 8 >> 8;
+    return s;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DF940);
 
