@@ -43,20 +43,6 @@ typedef struct {
 } Unk800BCE60_3B8;
 #define D_800BCE60_3B8 ((Unk800BCE60_3B8 *)((char *)D_800BCE60 + 0x3B8))
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    char pad14[4];
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-    s32 f20;
-    s32 f24;
-} Unk800C6ED0;
 typedef struct { u16 f0; u16 f2; u8 *f4; } Unk8004D038;
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; Unk8004D038 f8[2]; s32 f18; } Unk800B1A10;
 

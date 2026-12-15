@@ -116,7 +116,20 @@ s32 func_8003A444(void)
     return v;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A4E8);
+s32 func_8003A4E8(void)
+{
+    s32 best = 0x1000000;
+    s32 ret = 0xFF;
+    s32 i;
+
+    for (i = 2; i < 0x20; i++) {
+        if (!(~D_800BCE5C[i]->f0 & 0xC000) && (D_800C6FD0[i] & 0x800000) && D_800C6ED0[i] != 0 && D_800C6ED0[i]->f4 < best) {
+            best = D_800C6ED0[i]->f4;
+            ret = i;
+        }
+    }
+    return ret;
+}
 
 s32 func_8003A598(void)
 {

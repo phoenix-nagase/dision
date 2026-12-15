@@ -661,4 +661,20 @@ typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; } Unk800C6EA0;
 
 typedef struct { char pad0[4]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; } Unk8003A23C;
 
+/* What the entries of the pointer table at 0x800C6ED0 point to. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[4];
+    s16 f18;
+    s16 f1A;
+    s16 f1C;
+    s16 f1E;
+    s32 f20;
+    s32 f24;
+} Unk800C6ED0;
+
 #endif /* ACE3_STRUCTS_H */
