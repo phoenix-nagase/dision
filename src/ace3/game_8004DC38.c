@@ -117,7 +117,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051010);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051304);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800513D8);
+s32 func_800513D8(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    s32 v = p->f3D;
+    if (v == 0xFF) {
+        p->f1C = v;
+        return 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051414);
 
