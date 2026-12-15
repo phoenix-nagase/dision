@@ -200,6 +200,7 @@ extern void func_800AF3B8(void);
 extern void func_800AF3C8(void);
 extern int func_800AF328(unsigned int, int, int, void *);
 extern int func_800AF368(int);
+extern int abs(int);
 extern void func_800E1040(short, short, short, short, unsigned char);
 extern void func_800E0F88(short, short, short, short);
 extern void func_800E419C(void);
