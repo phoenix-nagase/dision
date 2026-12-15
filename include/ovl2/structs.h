@@ -25,11 +25,25 @@ typedef struct {
 } Unk80112DB0_14;
 
 typedef struct {
-    u8 pad0[6];
+    u8 pad0[2];
+    u8 f2;
+    u8 f3;
+    u16 f4;
     s16 f6;
-    u8 pad8[2];
+    s16 f8;
     s16 fA;
+    s16 fC;
 } Unk80112DAC_9C8;
+
+/* A counter entry (digits drawn from f0) of the table at Unk80112DAC.f9DC. */
+typedef struct {
+    u16 f0;
+    s16 f2, f4, f6;
+    char pad8[4];
+    s16 fC, fE, f10;
+    char pad12[2];
+    s16 f14, f16, f18;
+} Ovl2Counter;
 
 typedef struct {
     u8 pad0[0x20];
@@ -44,6 +58,8 @@ typedef struct {
     u8 f9D5;
     char pad9D6[2];
     u8 f9D8;
+    char pad9D9[3];
+    Ovl2Counter *f9DC[3];
 } Unk80112DAC;
 
 typedef struct {
@@ -221,7 +237,9 @@ typedef struct {
 
 /* The tpage word of the textured quads at Unk80112DC4_84.f38[]. */
 typedef struct {
-    char pad0[0xBA2];
+    char pad0[0xB9A];
+    u16 fB9A;
+    char padB9C[6];
     u16 fBA2;
 } Ovl2QuadTail;
 

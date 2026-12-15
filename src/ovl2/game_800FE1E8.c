@@ -600,7 +600,47 @@ void func_80102564(void)
 void func_80102650(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102658);
+#define S ((Unk80112DAC *)D_80112DAC)
+#define R (S->f9C8)
+
+void func_80102658(int arg)
+{
+    Ovl2Counter *e;
+    unsigned char k;
+    short t;
+    int i;
+    char *b;
+    int o;
+
+    k = R->f3;
+    e = S->f9DC[k];
+    S->f9D0 |= 1 << k;
+    e->f2 = R->f2;
+    t = arg + 0xF;
+    e->f4 = t;
+    e->f6 = t;
+    e->f0 = R->f4;
+    e->fC = ((int)R->f6 - 0x80) * 0x80;
+    e->fE = -R->f8 / 10;
+    e->f10 = ((int)R->fA - 0x80) * 0x80;
+    e->f14 = 0;
+    e->f16 = (R->fC << 12) / 360;
+    e->f18 = 0;
+
+    for (i = 0; i < 2; i++) {
+        b = ((Unk80112DC4_84 *)D_80112DC4)->f38[i];
+        o = R->f3 * 0x28;
+        *(short *)(b + o + 0xB9A) = 0x303F;
+        *(char *)(R->f3 * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
+        *(char *)(R->f3 * 0x28 + b + 0xB99) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
+        *(char *)(R->f3 * 0x28 + b + 0xBA0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
+        *(char *)(R->f3 * 0x28 + b + 0xBA1) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
+        *(char *)(R->f3 * 0x28 + b + 0xBA8) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
+        *(char *)(R->f3 * 0x28 + b + 0xBA9) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+        *(char *)(R->f3 * 0x28 + b + 0xBB0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
+        *(char *)(R->f3 * 0x28 + b + 0xBB1) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102AA8);
 
