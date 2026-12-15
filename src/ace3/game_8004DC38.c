@@ -60,6 +60,7 @@ extern s16 D_800104AC[];
 extern u8 D_800B2024[];
 extern s32 D_800B2048[];
 extern s32 D_800B2060[];
+extern Unk800BCE94 D_800BCE94;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -1285,7 +1286,7 @@ void func_800566F0(void)
 
 void func_8005671C(s32 arg0)
 {
-    D_800BD030->f0 = arg0;
+    D_800BD030->f0 = (Unk800BD030_0 *)arg0;
     D_800BD030->f4 = 0;
     D_800BD030->f6 = D_800BD030->f7 = 0xFF;
     D_800BD030->f8 = D_800BD030->f9 = 0;
@@ -1294,7 +1295,54 @@ void func_8005671C(s32 arg0)
     func_8002CC44(0, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056778);
+s32 func_80056778(void)
+{
+    Unk800BD030_0 *r = D_800BD030->f0;
+    if (r == 0) {
+        if (D_800BD030->f7 != 0xFF && func_8002DD7C(D_800BD030->f7) == 0) {
+            func_8002CC44(0xFF, 0, 0);
+            D_800BD030->f7 = 0xFF;
+            func_8004197C(1);
+        }
+        return 0;
+    }
+    if (r->f0 == D_800BD030->f4) {
+        do {
+            u8 op = r->f2;
+            if (op == 0) {
+                D_800BD030->f6 = r->f3;
+                D_800BD030->f7 = func_8002DB4C(r->f3);
+            } else if (op == 1 || op == 2) {
+                Unk800BD030 *d = D_800BD030; /* FAKE(var): loads the pointer ahead of the index */
+                (&d->f7)[r->f2] = r->f3;
+            } else if (op == 4) {
+                D_800BCE8E = r->f3;
+                if (D_800BCE60->f39C == 1) {
+                    func_80041920(D_800BCE8E, 0x52, 0x1E);
+                } else {
+                    func_80041920(D_800BCE8E, 0x10C, 0x1E);
+                }
+                D_800BD030->fC = r->f3;
+            }
+            r++;
+            D_800BD030->f0 = r;
+            if (r->f0 == -1) {
+                D_800BD030->f0 = 0;
+                break;
+            }
+        } while (r->f0 == D_800BD030->f4);
+    }
+    D_800BCE94.f0 = D_800BD030->f8;
+    D_800BCE94.f1 = D_800BD030->f9;
+    D_800BCE94.f2 = 0;
+    if (D_800BD030->f0 != 0) {
+        D_800BD030->f4++;
+        if (r->f0 < D_800BD030->f4) {
+            D_800BD030->f0 = 0;
+        }
+    }
+    return 1;
+}
 
 unsigned char func_80056964(char *p)
 {

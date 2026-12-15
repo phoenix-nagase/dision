@@ -578,7 +578,10 @@ typedef struct {
 
 typedef struct { s32 f0; s16 f4[4]; s16 fC[4]; u8 f14[4]; } Unk800BD020;
 
-typedef struct { s32 f0; s16 f4; u8 f6; u8 f7; u8 f8; u8 f9; char padA[2]; s32 fC; } Unk800BD030;
+/* A step of the list Unk800BD030 walks: the frame it is due at (-1 ends the list), what to do and with what. */
+typedef struct { s16 f0; u8 f2; u8 f3; } Unk800BD030_0;
+
+typedef struct { Unk800BD030_0 *f0; s16 f4; u8 f6; u8 f7; u8 f8; u8 f9; char padA[2]; s32 fC; } Unk800BD030;
 
 typedef struct {
     char pad0[3];
@@ -679,5 +682,8 @@ typedef struct { char pad0[6]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
 
 /* One of the 8-byte records D_800BCD94 points to. */
 typedef struct { char pad0[4]; s16 f4; char pad6[2]; } Unk800BCD94;
+
+/* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
+typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCE94;
 
 #endif /* ACE3_STRUCTS_H */
