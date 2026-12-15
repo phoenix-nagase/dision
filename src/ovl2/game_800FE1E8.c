@@ -414,7 +414,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80100304);
 
 int func_8010084C(char *a0, int a1, int a2)
 {
-    func_800FF4EC();
+    func_800FF4EC((Unk801016A4_0 *)a0, (Unk801016A4_1 *)a1);
     a2 = func_80100304(a0, a1, func_800FF95C(a0, a1, a2));
     if (*(int *)(a0 + 0x14) == 1) {
         if (*(int *)(a0 + 0x20) / 8 >= 0xC) {
@@ -463,7 +463,7 @@ POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
     if (z != 0) {
         for (i = 0; i < 0x30; i++) {
             short *q = (short *)(i * 2 + (int)a->fDC); /* FAKE(expr): integer arithmetic puts the index first in the addu */
-            y0 = *q; /* the variable the sprite loop uses for its top edge: one register for both */
+            y0 = *q; /* FAKE(var): the sprite loop's top edge; sharing it puts both in a0 */
             y0 += z;
             if (y0 >= 0x3E)
                 y0 %= 0x3E;
@@ -723,14 +723,14 @@ void func_80102184(void)
             ((Unk80112DAC *)D_80112DAC)->v18.vy = D_80112DC4[0x14] * 8 + 0x570;
             ((Unk80112DAC *)D_80112DAC)->v18.vz = 0;
             ((Unk80112DAC *)D_80112DAC)->f70 = 0x8000 - (D_80112DC4[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
-            x = ((Unk80112DAC *)D_80112DAC)->f20 / 256 * (n = 0x72 - D_80112DC4[0x14]) / 32;
+            x = ((Unk80112DAC *)D_80112DAC)->f20 / 256 * (n = 0x72 - D_80112DC4[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
             by = *(short *)(D_80112DC4[0x5B] + 0x42);
             bx = *(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A;
             x += bx;
             by += 0x9A;
             func_800A7118(x, by - (((Unk80112DAC *)D_80112DAC)->f28 / 256 * n / 32) * 2);
         } else {
-            goto far;
+            goto far; /* FAKE(goto): two separate range tests share one else block */
         }
     } else {
     far:

@@ -146,7 +146,7 @@ extern int func_800FE668(int a0, int a1);
 extern int func_800FE6E0(int);
 extern void func_800FF19C(int);
 extern void func_800FF390(void *);
-extern void func_800FF4EC(void);
+extern void func_800FF4EC(Unk801016A4_0 *, Unk801016A4_1 *);
 extern int func_800FF95C(void *, int, int);
 extern int func_80100304(void *, int, int);
 extern void func_801009AC(void *);

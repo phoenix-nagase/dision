@@ -131,16 +131,23 @@ typedef struct {
 typedef struct {
     char pad0[8];
     char *f8;
-    char padC[0x18 - 0xC];
+    int fC;
+    char pad10[4];
+    int f14;
     int f18;
-    char pad1C[0x24 - 0x1C];
+    char pad1C[4];
+    int f20;
     int f24;
     char pad28[0x2C - 0x28];
     MATRIX m2C;
     MATRIX m4C;
-    char pad6C[0x74 - 0x6C];
+    short f6C;
+    char pad6E[2];
+    short f70;
+    short f72;
     short f74;
-    char pad76[0x80 - 0x76];
+    char pad76[0x7C - 0x76];
+    int f7C;
     SVECTOR *f80;
     VECTOR *f84;
     int f88, f8C;
@@ -165,6 +172,11 @@ typedef struct {
     int f74[5];
     char pad88[0xD8 - 0x88];
     VECTOR vD8;
+    char padE8[0x194 - 0xE8];
+    SVECTOR v194;
+    char pad19C[0x1AC - 0x19C];
+    VECTOR v1AC;
+    MATRIX m1BC;
 } Unk801016A4_1;
 
 typedef struct {
