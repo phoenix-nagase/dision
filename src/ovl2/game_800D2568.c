@@ -751,7 +751,15 @@ void func_800DECA8(int a0, int a1)
     func_800DEB5C(a0, a1, 1, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DECD4);
+int func_800DECD4(int a, int b)
+{
+    int *p = D_80112DC4 + a;
+    Unk80112DC4_16C *base = (Unk80112DC4_16C *)p[0x5B];
+    short e = base[b].f6;
+    short f = -base[b].f8;
+
+    func_800DEB5C(a, b, 2, base[b].f4, e, f);
+}
 
 int func_800DED38(int a, int b)
 {
