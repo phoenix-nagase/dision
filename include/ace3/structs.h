@@ -41,7 +41,7 @@ typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
 
 typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
 
-typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
+typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0x153F]; s32 f1548; } Unk800BD080;
 
 typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
@@ -334,7 +334,7 @@ typedef struct { s32 f0; char pad4[0x30]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
 typedef struct {
     s32 f0;
-    char pad4[2];
+    s16 f4;
     s16 f6;
     u8 f8;
     u8 f9;
@@ -905,7 +905,7 @@ typedef struct {
     char pad8[4];
     s32 fC;
     s32 f10;
-    char pad14[2];
+    u16 f14;
     s16 f16;
     u16 f18;
     u16 f1A;
@@ -1010,9 +1010,9 @@ typedef struct { s32 f0; s32 f4; Unk800C7180_8 f8; Unk800C7180_8 fC; } Unk800C71
 
 typedef struct { s16 f0; u8 f2; u8 f3; } Unk800B149C;
 
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s32 f8[3]; char pad14[4]; } Unk800BCFE4;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s32 f8[3]; s32 f14; } Unk800BCFE4;
 
-typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; } Unk800C6EA0;
+typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; s32 f2C; } Unk800C6EA0;
 
 typedef struct { char pad0[4]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; } Unk8003A23C;
 
@@ -1034,7 +1034,11 @@ typedef struct {
 
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
 
-typedef struct { char pad0[0x1008]; Unk800BCFBC_1008 f1008[1]; } Unk800BCFBC;
+/* The packets D_800BCFBC holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
+typedef struct { u_long f0; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFBC_8;
+typedef struct { u_long f0; char pad4[20]; } Unk800BCFBC_408;
+
+typedef struct { u_long f0; u_long f4; Unk800BCFBC_8 f8[0x40]; Unk800BCFBC_408 f408[0x80]; Unk800BCFBC_1008 f1008[0x40]; Unk800BCFBC_1008 f1508[1]; } Unk800BCFBC;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
@@ -1056,14 +1060,14 @@ typedef struct {
 
 typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
 /* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
-typedef struct { char pad0[8]; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
 
 /* What D_800BCFB0 points to: a position on the ground plane in whole units. */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; } Unk800BCFB0;
 
 /* The 0x14-byte records D_800BCFAC holds from +0xC0C (and D_800BCFC8 from +0): three bytes, two shorts and one more. */
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; char padD[7]; } Unk800BCFAC_C0C;
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk800BCFAC_C0C;
 
 /* What D_800BCFAC holds: 0x10-byte records from +0x918. */
 typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
@@ -1072,10 +1076,17 @@ typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 typedef struct { u8 f0; } Unk800BCFD4;
 
 /* The 12-byte slots at 0x800C68E0, one per object, of the 32 the radar can show. */
-typedef struct { u8 f0; u8 f1; u8 f2; char pad3[3]; u8 f6; u8 f7; char pad8[4]; } Unk800C68E0;
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; char pad8[4]; } Unk800C68E0;
+
+/* D_800BCFAC from +0x18: 0x14-byte records. */
+typedef struct { char pad0[0x18]; Unk800BCFAC_C0C f18[1]; } Unk800BCFAC_18;
 
 /* What D_800BCFE4 holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
 typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[1]; } Unk800BCFE4_0C00;
 typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[1]; } Unk800BCFE4_1400s;
+
+typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
+
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk8003B7B0;
 
 #endif /* ACE3_STRUCTS_H */
