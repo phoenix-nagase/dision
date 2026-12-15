@@ -211,6 +211,7 @@ extern int func_800DECD4(int, int);
 extern void func_800DEBB8(int, unsigned int);
 extern int func_800FEEE0(void);
 extern int func_800E2794(int, int);
+extern int func_800AF3E8(int, int, int);
 extern int func_800AF3D8(char *, int);
 extern int func_800AF408(int, void *, int);
 extern int func_800AF418(int);
