@@ -503,7 +503,7 @@ typedef struct Unk800BCEC0 {
     char padA4[0x14];
 } Unk800BCEC0;
 
-typedef struct { char pad0[0x148]; u8 *f148; } Unk800BCEAC;
+typedef struct { u8 *f0; char pad4[0x144]; u8 *f148; } Unk800BCEAC;
 typedef struct {
     char pad0[2];
     u8 f2;
@@ -537,32 +537,51 @@ typedef struct {
     s32 f24;
 } Unk800BCEFC;
 
+/* What D_800BCEB4 points to, 0x40 bytes (func_80053BAC clears it). */
 typedef struct {
-    char pad0[4];
+    s32 f0;
     s32 f4;
-    char pad8[3];
+    s16 f8;
+    u8 fA;
     u8 fB;
     s32 fC;
     s32 f10;
     s32 f14;
-    char pad18[4];
+    s16 f18;
+    s16 f1A;
     u8 f1C;
-    char pad1D[3];
+    u8 f1D;
+    u8 f1E;
+    u8 f1F;
     u8 f20;
     u8 f21;
     u8 f22;
-    char pad23[9];
+    u8 f23;
+    u8 f24;
+    u8 f25;
+    u8 f26;
+    u8 f27;
+    u8 f28;
+    u8 f29;
+    u8 f2A;
+    u8 f2B;
     u8 f2C;
     u8 f2D;
     u8 f2E;
     u8 f2F;
-    char pad30[4];
+    u8 f30;
+    u8 f31;
+    s16 f32;
     u8 f34;
     u8 f35;
     u8 f36;
     u8 f37;
     u16 f38;
     u16 f3A;
+    u8 f3C;
+    u8 f3D;
+    u8 f3E;
+    u8 f3F;
 } Unk800BCEB4;
 
 typedef struct {
@@ -653,7 +672,7 @@ typedef struct {
 
 typedef struct { u8 f0; char pad1; u8 f2[2]; } Unk800B1FC4;
 
-typedef struct { char pad0[0x14]; s32 f14; } Unk800BCF50;
+typedef struct { char pad0[0x10]; s32 f10; s32 f14; } Unk800BCF50;
 
 /* What func_80056CAC fills and func_80056B88 copies into Unk800BD048. */
 typedef struct {
