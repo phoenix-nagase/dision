@@ -56,7 +56,7 @@ s32 func_8004E060(void)
         s32 n = r->f2[i];
         if (n != 0) {
             Unk800BCEC0 *p = &D_800BCEC0[n];
-            u8 c = *D_800BCEF8[n].f30;
+            u8 c = D_800BCEF8[n].f30->f0;
             p->f1D = 0;
             p->f1E = 0;
             p->f38 = 0;
@@ -83,9 +83,9 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004E80C);
 
 void func_8004E900(s32 arg0)
 {
-    u8 *q = D_800BCEFC[arg0].f8;
+    Unk800BCF04 *q = D_800BCEFC[arg0].f8;
     Unk800BCE4C *p = D_800BCE5C[arg0 + 0x20];
-    if (q[2] != 0xFF) {
+    if (q->f2 != 0xFF) {
         p->f0 |= 0x10000;
     }
 }
@@ -198,7 +198,7 @@ void func_8004FC04(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
     if (p->f3E == 0) {
-        s32 k = *D_800BCEF8[arg0].f14;
+        s32 k = D_800BCEF8[arg0].f14->f0;
         if (k == 1 || k == 3) {
             p->f63 = 0x2B;
         } else if (o->f48 == 0x1A) {
@@ -253,9 +253,9 @@ void func_80050134(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->f3E == 0) {
-        p->f80 = 0;
-        p->f82 = 0;
-        p->f84 = 0;
+        p->f80.vx = 0;
+        p->f80.vy = 0;
+        p->f80.vz = 0;
         p->f3E = 1;
     }
     p->f61 = 8;
@@ -357,7 +357,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051010);
 s32 func_80051304(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    s32 k = *D_800BCEF8[arg0].f14;
+    s32 k = D_800BCEF8[arg0].f14->f0;
     if (k == 7) {
         p->f3D = 0xE;
     } else if (k == 8) {
@@ -440,10 +440,10 @@ void func_80051F88(s32 arg0)
 s32 func_80052000(s32 arg0)
 {
     Unk800BCE4C *o = D_800BCE4C[arg0];
-    u8 *q = D_800BCEFC[arg0].f18;
+    Unk800BCF20 *q = D_800BCEFC[arg0].f18;
     if (q != 0) {
         VECTOR *v = &o->f8;
-        s32 n = *q;
+        s32 n = q->f0;
         if (n != 0) {
             return func_8008130C(v, (n & 0x7F) - 1);
         }
@@ -455,7 +455,7 @@ void func_80052060(s32 arg0)
 {
     Unk800BCEFC *r = &D_800BCEFC[arg0];
     Unk800BCE4C *o = D_800BCE4C[arg0];
-    if (*r->f14 == 6 && o->f58 == 0) {
+    if (r->f14->f0 == 6 && o->f58 == 0) {
         func_80051F88(arg0);
     }
 }
@@ -476,7 +476,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800539D0);
 
 void func_80053B24(s32 arg0, s32 arg1)
 {
-    u8 *t = D_800BCEFC[arg0].f18;
+    Unk800BCF20 *t = D_800BCEFC[arg0].f18;
     D_800BCEFC[arg0].f18 = D_800BCEFC[arg1].f18;
     D_800BCEFC[arg1].f18 = t;
 }

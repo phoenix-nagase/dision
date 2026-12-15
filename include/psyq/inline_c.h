@@ -69,4 +69,55 @@
     "lw $14, 28(%0)\n\tctc2 $13, $6\n\tctc2 $14, $7" \
     : : "r"(r0) : "$12", "$13", "$14")
 
+#define gte_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+
+#define gte_ldlvl(r0) __asm__ volatile( \
+    "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)" : : "r"(r0))
+
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile( \
+    "ctc2 %0, $21\n\tctc2 %1, $22\n\tctc2 %2, $23" \
+    : : "r"(r0), "r"(r1), "r"(r2))
+
+#define gte_intpl() __asm__ volatile("nop\n\tnop\n\tintpl")
+#define gte_dpcs() __asm__ volatile("nop\n\tnop\n\tdpcs")
+#define gte_dpcs_b() __asm__ volatile("dpcs")
+
+#define gte_ReadRotMatrix(r0) __asm__ volatile( \
+    "cfc2 $12, $0\n\tcfc2 $13, $1\n\tsw $12, 0(%0)\n\t" \
+    "sw $13, 4(%0)\n\tcfc2 $12, $2\n\tcfc2 $13, $3\n\t" \
+    "cfc2 $14, $4\n\tsw $12, 8(%0)\n\tsw $13, 12(%0)\n\t" \
+    "sw $14, 16(%0)" \
+    : : "r"(r0) : "$12", "$13", "$14", "memory")
+
+/* Not SDK names: one register each, from a value, where the game's code
+   loads the far colour's components or the colour one statement at a time. */
+#define gte_ldrfc(r0) __asm__ volatile("ctc2 %0, $21" : : "r"(r0))
+#define gte_ldgfc(r0) __asm__ volatile("ctc2 %0, $22" : : "r"(r0))
+#define gte_ldbfc(r0) __asm__ volatile("ctc2 %0, $23" : : "r"(r0))
+/* Any data or control register to or from a value. */
+#define gte_mtc2(r0, n) __asm__ volatile("mtc2 %0, $" #n : : "r"(r0))
+#define gte_ctc2(r0, n) __asm__ volatile("ctc2 %0, $" #n : : "r"(r0))
+#define gte_mfc2(r0, n) __asm__ volatile("mfc2 %0, $" #n : "=r"(r0))
+#define gte_cfc2(r0, n) __asm__ volatile("cfc2 %0, $" #n : "=r"(r0))
+#define gte_cfc2_n(r0, n) __asm__ volatile("cfc2 %0, $" #n "\n\tnop" : "=r"(r0))
+#define gte_swc2o(r0, n, o) __asm__ volatile("swc2 $" #n ", " #o "(%0)" : : "r"(r0) : "memory")
+#define gte_lwc2o(r0, n, o) __asm__ volatile("lwc2 $" #n ", " #o "(%0)" : : "r"(r0))
+#define gte_nclip_b() __asm__ volatile("nclip")
+#define gte_rtps_1() __asm__ volatile("nop\n\trtps")
+#define gte_rtps_b() __asm__ volatile("rtps")
+#define gte_rtv0_1() __asm__ volatile("nop\n\tmvmva 1, 0, 0, 3, 0")
+#define gte_mfc2_n(r0, n) __asm__ volatile("mfc2 %0, $" #n "\n\tnop" : "=r"(r0))
+#define gte_sqr0_b() __asm__ volatile("sqr 0")
+#define gte_ctc2z(n) __asm__ volatile("ctc2 $0, $" #n)
+#define gte_mtc2z(n) __asm__ volatile("mtc2 $0, $" #n)
+#define gte_ldfc0() __asm__ volatile("ctc2 $0, $21\n\tctc2 $0, $22\n\tctc2 $0, $23")
+#define gte_ldrgbdir(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+/* The far colour from three words, as func_8009211C has it: through v0, v1
+   and the pointer's own register, which it overwrites. */
+#define gte_ldfc_v(r0) __asm__ volatile( \
+    "lw $2, 4(%0)\n\tlw $3, 8(%0)\n\tlw %0, 0(%0)\n\tnop\n\t" \
+    "ctc2 %0, $21\n\tctc2 $2, $22\n\tctc2 $3, $23" \
+    : : "r"(r0) : "$2", "$3")
+#define gte_strgbo(r0, o) __asm__ volatile("swc2 $22, " #o "(%0)" : : "r"(r0) : "memory")
+
 #endif
