@@ -21,7 +21,9 @@ typedef struct {
 } Unk800BCFEC;
 
 typedef struct {
-    char pad0[0x60];
+    char pad0[0x14];
+    s32 f14;
+    char pad18[0x48];
     u8 f60;
     u8 f61;
     char pad62;
@@ -29,11 +31,12 @@ typedef struct {
     u8 f64;
     char pad65;
     s16 f66;
-    char pad68[0x18];
-    s16 f80;
-    s16 f82;
-    s16 f84;
-    char pad86[6];
+    char pad68[8];
+    s32 f70;
+    char pad74[4];
+    SVECTOR f78;
+    SVECTOR f80;
+    char pad88[4];
     char f8C[0x10];
     s16 f9C;
     char pad9E[0x1A];
@@ -92,14 +95,15 @@ typedef struct {
 typedef struct {
     char pad0[4];
     s32 f4;
-    char pad8[8];
+    char pad8[4];
+    s32 fC;
     s32 f10;
     char pad14[4];
     u16 f18;
     u16 f1A;
     u16 f1C;
 } Unk800BCEF8_14;
-typedef struct { char pad0[4]; s32 f4; s32 f8; } Unk800BCEF8_18;
+typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; } Unk800BCEF8_18;
 typedef struct {
     char pad0[0xC];
     Unk800BCF04 *fC;
@@ -126,6 +130,7 @@ typedef struct {
 } Unk800BCEFC;
 
 typedef struct { u16 f0; u16 f2; u8 *f4; } Unk8004D038;
+typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; Unk8004D038 f8[2]; s32 f18; } Unk800B1A10;
 
 Unk800BCFEC *D_800BCFEC;
 Unk800BCFE8 *D_800BCFE8;
@@ -159,6 +164,8 @@ extern u8 D_800B18D4[][8];
 extern Unk800C6ED0 *D_800C6ED0[];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
+extern Unk800B1A10 D_800B1A10[];
+extern struct { char pad[0xC]; } D_800B19B0[];
 
 
 void func_8004BA7C(s32 arg0);
@@ -182,6 +189,8 @@ void func_8002F3C0(s32 arg0, VECTOR *arg1, s32 arg2);
 s32 func_80027410(s32);
 s32 func_8004409C(s32 arg0);
 void func_80044360(s32 arg0, VECTOR *arg1);
+void func_8002F19C(s32 arg0, s32 arg1);
+void func_8004D038(Unk8004D038 *arg0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -217,7 +226,8 @@ s32 func_80047470(s32 arg0)
     if (b < 0) {
         b = 0;
     }
-    a += b + 2; return a >= t;
+    a += b + 2;
+    return a >= t;
 }
 
 s32 func_800475B0(s32 arg0)
@@ -248,7 +258,8 @@ s32 func_800475B0(s32 arg0)
     if (b < 0) {
         b = 0;
     }
-    a += b + 2; return a >= t;
+    a += b + 2;
+    return a >= t;
 }
 
 s32 func_800476F0(s32 arg0)
@@ -566,9 +577,9 @@ s32 func_8004A018(s32 arg0)
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
-        p->f80 = 0;
-        p->f82 = 0;
-        p->f84 = 0;
+        p->f80.vx = 0;
+        p->f80.vy = 0;
+        p->f80.vz = 0;
         break;
     case 1:
         return;
@@ -591,11 +602,11 @@ s32 func_8004A2D8(s32 arg0)
     case 0:
         if (func_80044034(arg0) == 0) {
             p->f64 = 1;
-            p->f80 = 0x4000;
+            p->f80.vx = 0x4000;
         }
         break;
     case 1:
-        if (p->f80 == 0) {
+        if (p->f80.vx == 0) {
             p->f64 = 2;
         }
         break;
@@ -616,11 +627,11 @@ s32 func_8004A394(s32 arg0)
     case 0:
         if (func_80044034(arg0) == 0) {
             p->f64 = 1;
-            p->f80 = 0x2000;
+            p->f80.vx = 0x2000;
         }
         break;
     case 1:
-        if (p->f80 == 0) {
+        if (p->f80.vx == 0) {
             p->f64 = 2;
         }
         break;
@@ -646,19 +657,19 @@ s32 func_8004A474(s32 arg0)
     switch (p->f64) {
     case 0:
         if (e->f8.vz > 0) {
-            p->f84 = -0x4000 - e->f18.vz;
+            p->f80.vz = -0x4000 - e->f18.vz;
         } else if (e->f8.vz < 0) {
-            p->f84 = 0x4000 - e->f18.vz;
+            p->f80.vz = 0x4000 - e->f18.vz;
         } else if (e->f8.vz == 0) {
             if (e->f8.vx & 1) {
-                p->f84 = -0x4000;
+                p->f80.vz = -0x4000;
             } else {
-                p->f84 = 0x4000;
+                p->f80.vz = 0x4000;
             }
         }
         p->f64 = 1;
     case 1:
-        if (p->f84 == 0) {
+        if (p->f80.vz == 0) {
             p->f64 = 2;
         }
         break;
@@ -679,19 +690,19 @@ s32 func_8004A56C(s32 arg0)
     switch (p->f64) {
     case 0:
         if (e->f8.vz > 0) {
-            p->f84 = -0x4000 - e->f18.vz;
+            p->f80.vz = -0x4000 - e->f18.vz;
         } else if (e->f8.vz < 0) {
-            p->f84 = 0x4000 - e->f18.vz;
+            p->f80.vz = 0x4000 - e->f18.vz;
         } else if (e->f8.vx & 1) {
-            p->f84 = -0x4000;
+            p->f80.vz = -0x4000;
         } else {
-            p->f84 = 0x4000;
+            p->f80.vz = 0x4000;
         }
         p->f64 = 1;
     case 1:
         e->f20.vy = -0x15000;
         e->f54 |= 0x200000;
-        if (p->f84 == 0) {
+        if (p->f80.vz == 0) {
             e->f20.vy = 0;
             p->f64 = 2;
         }
@@ -857,7 +868,44 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B4D8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B6E4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B88C);
+void func_8004B88C(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCEF8_14 *q = D_800BCEF8[arg0].f14;
+
+    switch (p->f64) {
+    case 0:
+        ((VECTOR *)e->f38)->vz = 0;
+        ((VECTOR *)e->f38)->vy = 0;
+        ((VECTOR *)e->f38)->vx = 0;
+        e->f20.vz = 0;
+        e->f20.vy = 0;
+        e->f20.vx = 0;
+        p->f14 = q->fC / ((p->f70 * 2) / q->fC);
+        p->f64 = 1;
+        break;
+    case 1:
+        e->f20.vz += p->f14;
+        if (e->f20.vz >= q->fC) {
+            p->f64 = 2;
+            p->f80.vx = 0x400;
+        }
+        break;
+    case 2:
+        if (e->f8.vy < D_800BCEF8[arg0].f18->f8) {
+            p->f64 = 3;
+        }
+        break;
+    case 3:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+    e->f54 |= 0x200000;
+}
 
 void func_8004BA0C(void)
 {
