@@ -432,16 +432,26 @@ typedef struct {
     u16 f12;
 } Unk80096518;
 
+/* A screen point of the scratchpad below, read whole or by half. */
+typedef union {
+    s32 w;
+    struct {
+        s16 x;
+        s16 y;
+    } v;
+} Unk1F80001C_E8;
+
 /* The scratchpad from 0x1F80001C as func_800962B8 and what it calls lay it out. */
 typedef struct {
-    char pad0[0x28];
+    SVECTOR f0;
+    MATRIX f8;
     u16 f28;
     char pad2A[2];
     s32 f2C[5][2];
     s32 f54[5][2];
     s32 f7C[7];
     s32 f98[5][4];
-    s32 fE8[4];
+    Unk1F80001C_E8 fE8[4];
     s32 fF8[4];
     char pad108[3];
     s8 f10B;
@@ -457,9 +467,9 @@ typedef struct {
 typedef struct {
     u_long *f0;
     u_long *f4;
-    char pad8[4];
+    s32 f8;
     s32 fC;
-    char pad10[4];
+    s32 f10;
     s16 f14;
     s16 f16;
     s16 f18;

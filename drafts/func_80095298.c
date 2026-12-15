@@ -48,7 +48,7 @@ void func_80095298(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
         b0 = c0 & 0xF;
         if (((c0 | c1) & 3) == 3)
         {
-            a1->f114[n++] = a1->fE8[i];
+            a1->f114[n++] = a1->fE8[i].w;
         }
         b1 = c1 & 0xF;
         if (b0 == 9)

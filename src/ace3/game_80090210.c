@@ -1073,7 +1073,37 @@ void func_80094380(int a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800943A8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094718);
+void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+{
+    a0->f8 = D_800BCE54->f28->f4 >> 12;
+    a0->fC = D_800BCE54->f28->f8 >> 12;
+    a0->f10 = D_800BCE54->f28->fC >> 12;
+    a0->f14 = D_800BCE54->f28->f14;
+    a0->f16 = D_800BCE54->f28->f16;
+    a0->f18 = D_800BCE54->f28->f18;
+    a0->f1A = D_800BCE54->f28->f24;
+    *(s32 *)&a1->f0.vx = (u16)a0->f14;
+    a1->f0.vz = a0->f18;
+    func_800308F0(&a1->f0, &a1->f8);
+    gte_SetRotMatrix(&a1->f8);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    *(s32 *)&a1->f28 = 0;
+    a1->fE8[0].v.x = a1->fE8[3].v.x = -160;
+    a1->fE8[1].v.x = a1->fE8[2].v.x = 160;
+    a1->fE8[0].v.y = a1->fE8[1].v.y = -120;
+    a1->fE8[2].v.y = a1->fE8[3].v.y = 120;
+    a1->f168 = D_800BCF90->f5C8;
+    if ((a1->f168 & 1) || (D_800BCE54->f244.f0->f2 & 0x400))
+    {
+        a1->f16C = 1;
+    }
+    else
+    {
+        a1->f16C = 0;
+    }
+}
 
 void func_800948A0(Unk1F80001C *a0, int n)
 {
@@ -1145,7 +1175,7 @@ void func_800949AC(Unk1F80001C *a0)
         {
             gte_lwc2o(p, 12, 0);
             gte_lwc2o(p, 13, 4);
-            s = a0->fE8;
+            s = &a0->fE8[0].w;
             d = a0->f98[i] - 1;
             for (j = 0; j < 8; j += 2)
             {
@@ -1328,7 +1358,7 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
             p = a0->f4;
             p[0] = ((u_long)(p + 4) << 8 >> 8) | 0x03000000;
             p[1] = col | 0x60000000;
-            p[2] = a1->fE8[0];
+            p[2] = a1->fE8[0].w;
             p[3] = 0x00F00140;
             a0->f4 = p + 4;
         }
@@ -1497,7 +1527,7 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         next = p + 4;
         p[0] = ((u_long)next << 8 >> 8) | 0x03000000;
         p[1] = a1->fF8[1] | 0x60000000;
-        p[2] = a1->fE8[0];
+        p[2] = a1->fE8[0].w;
         p[3] = 0x00F00140;
         a0->f4 = next;
     }
