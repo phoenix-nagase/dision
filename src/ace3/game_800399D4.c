@@ -63,7 +63,18 @@ void func_8003A07C(void)
     p->f11 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A0B4);
+void func_8003A0B4(Unk80063E4C *arg0)
+{
+    func_8003A12C(arg0);
+    func_8003A68C(arg0);
+    func_800413FC(arg0);
+    func_8003C5B0(arg0);
+    func_8003EFE0(arg0);
+    func_80063E4C(arg0);
+    func_8005E31C(arg0);
+    if (D_800BCE54->f4 & 0x800)
+        func_80042B20(arg0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A12C);
 
