@@ -8,8 +8,8 @@
 extern void *D_80112E0C;
 extern long *D_80112E10;
 extern Unk80112E18 *D_80112E18;
-extern Unk800BCE54 *D_800BCE54;
-extern Unk800BD044 *D_800BD044;
+extern Ovl2Cam *D_800BCE54;
+extern Ovl2Unk800BD044 *D_800BD044;
 extern char D_8010ED18[];
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
@@ -377,10 +377,10 @@ void func_800FC37C(void)
 void func_800FC488(void)
 {
     int buf[2];
-    Unk800BCE54 *p;
+    Ovl2Cam *p;
 
     func_800ADD18(buf, 0, 8);
-    D_800BCE54->f28 = (Unk800BCE54_28 *)((char *)D_800BCE54 + 0xB8);
+    D_800BCE54->f28 = (Ovl2Cam_28 *)((char *)D_800BCE54 + 0xB8);
     func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, buf);
     func_800FC37C();
     p = D_800BCE54;
@@ -467,7 +467,7 @@ void func_800FCE40(void)
     *f |= m;
     *(int *)(p + 0x14) = 0;
 
-    D_800BD044 = (Unk800BD044 *)func_80027410(0x44);
+    D_800BD044 = (Ovl2Unk800BD044 *)func_80027410(0x44);
     D_800BD044->f4 = (int *)func_80027410(0x400);
     D_800BD044->f8 = (int *)func_80027410(0x400);
     a = 0x340;

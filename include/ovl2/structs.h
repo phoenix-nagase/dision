@@ -95,14 +95,14 @@ typedef struct {
     SVECTOR f14;
     char pad1C[8];
     short f24;
-} Unk800BCE54_28;
+} Ovl2Cam_28;
 
 typedef struct {
     char pad0[0x28];
-    Unk800BCE54_28 *f28;
+    Ovl2Cam_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
-} Unk800BCE54;
+} Ovl2Cam;
 
 /* Two-halfword-pair entry of the block D_80112E18 points to. */
 typedef struct {
@@ -131,6 +131,6 @@ typedef struct {
     char pad0C[0x18];
     short f24, f26, f28, f2A, f2C, f2E, f30, f32;
     int f34, f38, f3C, f40;
-} Unk800BD044;
+} Ovl2Unk800BD044;
 
 #endif /* OVL2_STRUCTS_H */
