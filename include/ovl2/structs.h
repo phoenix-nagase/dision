@@ -622,4 +622,87 @@ typedef struct {
     short xA0, yA2;
 } Unk80100B94_W;
 
+typedef struct {
+    short f[16];
+} Elem_800ED398;
+
+typedef struct {
+    char pad0[0x14];
+    short *cur;
+    char pad1[0x1450 - 0x18];
+    Elem_800ED398 e[1];
+} Big_800ED398;
+
+typedef struct {
+    short x, y, z, w;
+} Vec4s_ED7D4;
+
+typedef struct {
+    short type;
+    short a, b, c;
+    Vec4s_ED7D4 prev;   
+    Vec4s_ED7D4 cur;    
+    char pad[0xA0 - 0x18];
+} Obj_ED7D4;
+
+typedef struct {
+    char pad0[0x14];
+    short *cmd;               
+    char pad1[0x52C - 0x18];
+    Obj_ED7D4 objs[1];        
+} Ctx_ED7D4;
+
+typedef struct {
+    short unk00;
+    short unk02;
+    short unk04;
+    short unk06;
+    short unk08;
+    short unk0A;
+    short unk0C;
+    short unk0E;
+    short unk10;
+    short unk12;
+    short unk14;
+    short unk16;
+    char pad[0xA0 - 0x18];
+} S2_ED880;
+
+typedef struct {
+    char pad0[0x14];
+    short *unk14;
+    char pad18[0x52C - 0x18];
+    S2_ED880 unk52C[1];
+} S1_ED880;
+
+typedef struct {
+    char f0;
+    char pad1[0x27];
+    char f28;
+    char f29;
+    char pad2[2];
+} Unk2C;
+
+typedef struct {
+    char pad[0x110];
+    Unk2C a[8];
+    Unk2C b[8];
+    char f3D0;
+    char f3D1;
+} UnkBig;
+
+typedef struct {
+    int f0;
+    int f4;
+    unsigned f8;
+    char *fC;
+    char *f10;
+    char *f14;
+    char *f18[10];
+    short s50;
+    short s52;
+    short s54;
+    short s56;
+} LocalS_800FC764;
+
 #endif

@@ -55,6 +55,7 @@ extern char D_800CD66C[];
 extern char *D_8010EB3C[][3];
 extern int func_800E2494(int);
 extern void func_800A8680(unsigned long *, int);
+extern UnkBig *D_80112E04;
 
 /* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
@@ -64,7 +65,23 @@ extern void func_800A8680(unsigned long *, int);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5FF8);
+void func_800F5FF8(void)
+{
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        D_80112E04->a[i].f29 = 0;
+        D_80112E04->a[i].f28 = 0;
+        D_80112E04->a[i].f0 = 0;
+    }
+    for (i = 0; i < 8; i++) {
+        D_80112E04->b[i].f29 = 0;
+        D_80112E04->b[i].f28 = 0;
+        D_80112E04->b[i].f0 = 0;
+    }
+    D_80112E04->f3D0 = 0;
+    D_80112E04->f3D1 = 0;
+}
 
 void func_800F60A4(void)
 {
@@ -930,7 +947,39 @@ void func_800FC750(void)
     D_80112E18->f4 = 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC764);
+char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
+                    unsigned arg5, int arg6, int arg7, int arg8, int arg9)
+{
+    LocalS_800FC764 s;
+    int i;
+
+    D_80112E18 = (Unk80112E18 *)buf;
+    buf = buf + 0x1106C;
+    a3 = ((a3 + 3) >> 2) << 2;
+    s.fC = buf;
+    buf = buf + a3;
+    s.f4 = a0;
+    s.f8 = a3;
+    s.f10 = buf;
+    arg4 = (arg4 + 3) >> 2;
+    arg5 = (arg5 + 3) >> 2;
+    buf = buf + arg4 * 4;
+    s.f14 = buf;
+    buf = buf + arg4 * 4;
+    for (i = 0; i < 10; i++) {
+        s.f18[i] = buf;
+        buf = buf + arg5 * 4;
+    }
+    s.s50 = arg6;
+    s.s52 = arg7;
+    s.s54 = arg8;
+    s.s56 = arg9;
+    s.f0 = a1;
+    func_800FC600(&s);
+    func_800FC5A8();
+    func_8002C6A8(0, 0);
+    return buf;
+}
 
 void func_800FC854(void)
 {
@@ -944,7 +993,29 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC89C);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC970);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCA70);
+int func_800FCA70(Unk80112E18 *a0, int a1)
+{
+    volatile int cnt;
+    volatile int t;
+    int r;
+
+    cnt = 0x40000;
+    if (a1 != 0) {
+        r = a0->f3;
+    } else {
+        while ((r = a0->f3) == 0) {
+            t = D_80112E18->f4;
+            cnt = cnt - 1;
+            if (cnt <= 0 || t != 0) {
+                a0->f3 = 1;
+                a0->f2 = (a0->f2 == 0);
+                a0->f48 = a0->f38[a0->f2].a;
+                a0->f4A = a0->f38[a0->f2].b;
+            }
+        }
+    }
+    return r;
+}
 
 void func_800FCB44(void)
 {

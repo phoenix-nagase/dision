@@ -1,13 +1,16 @@
-/* claude-sonnet-5-5, round 1 of 2: size differs: retail 84, built 80 (5 word(s) differ word by word) */
+/* claude-opus-5-5, round 2 of 2: 9 word(s) differ */
 #include "common.h"
 
-void func_8009DC70(unsigned char *p)
+int func_8009DC70(unsigned char *p)
 {
-    switch (p[0x46]) {
+    int type;
+
+    type = p[0x46];
+    switch (type) {
     case 2:
         p[0x37] = 0x44;
         *(unsigned char **)(p + 0x2C) = p + 0x51;
-        p[0x36] = 2;
+        p[0x36] = type;
         break;
     case 3:
         p[0x37] = 0x4D;

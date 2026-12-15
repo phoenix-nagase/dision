@@ -1,4 +1,4 @@
-/* claude-sonnet-5-5, round 2 of 2: size differs: retail 160, built 176 (44 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: size differs: retail 160, built 168 (41 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/functions.h"
@@ -12,11 +12,8 @@ int func_80083F40(int a0, int a1, int a2)
     int e;
     int t;
     int n;
-    short x = a0;
-    short y = a1;
-    short z = a2;
 
-    sum = x * x + y * y + z * z;
+    sum = a0 * a0 + a1 * a1 + a2 * a2;
 
     if (sum <= 0)
         return 0;
@@ -33,6 +30,5 @@ int func_80083F40(int a0, int a1, int a2)
     else
         t = sum << (e - 0x18);
 
-    sum = D_800B6DD4[t - 0x40];
-    return (sum << ((0x1F - e) >> 1)) >> 12;
+    return (D_800B6DD4[t - 0x40] << ((0x1F - e) >> 1)) >> 12;
 }

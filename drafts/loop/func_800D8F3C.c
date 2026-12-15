@@ -1,34 +1,25 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 232, built 220 (47 word(s) differ word by word) */
+/* claude-opus-5-5, round 2 of 2: 35 word(s) differ */
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
+#include "ovl1/variables.h"
+#include "ovl1/functions.h"
 
-extern void func_800AC7F8(char *prim, unsigned char a, unsigned char b, int flags, int z);
-
-char *func_800D8F3C(unsigned char *src, char *buf, u32 *ot)
+DR_MODE *func_800D8F3C(unsigned char *src, DR_MODE *buf, u32 *ot)
 {
-    unsigned char b0, b1, b2, b3;
+    DR_MODE *p;
     unsigned short h4, h6;
-    char *next;
-    char *p;
-    short t;
-    int flags;
 
-    b0 = src[0];
-    b1 = src[1];
-    b2 = src[2];
-    b3 = src[3];
+    p = buf;
     h6 = *(unsigned short *)(src + 6);
     h4 = *(unsigned short *)(src + 4);
-    next = buf + 0xC;
-    p = buf;
-    flags = ((b2 & 3) << 7) | ((b3 & 3) << 5);
-    t = ((h6 & 0x100) << 16) >> 20;
-    flags |= t;
-    flags |= (h4 & 0x3FF) >> 6;
-    t = h6 & 0x200;
-    func_800AC7F8(p, b0, b1, flags | (t << 2), 0);
-    *(u32 *)p = (*ot & 0xFFFFFF) | (*(u32 *)p & 0xFF000000);
-    *ot = ((u32)p & 0xFFFFFF) | (*ot & 0xFF000000);
-    return next;
+    buf++;
+    func_800AC7F8(p, src[0], src[1],
+                  ((src[2] & 3) << 7) | ((src[3] & 3) << 5)
+                  | (short)((short)(h6 & 0x100) >> 4)
+                  | ((h4 & 0x3FF) >> 6)
+                  | ((short)(h6 & 0x200) << 2), 0);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    return buf;
 }

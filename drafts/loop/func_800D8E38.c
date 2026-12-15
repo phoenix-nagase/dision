@@ -1,4 +1,4 @@
-/* claude-sonnet-5-5, round 1 of 4: size differs: retail 252, built 244 (46 word(s) differ word by word) */
+/* claude-opus-5-5, round 2 of 2: 12 word(s) differ */
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
@@ -12,10 +12,6 @@ void func_800D8E38(s32 *a0, s32 *a1, s32 *a2)
     RECT rect;
     s32 v;
     int i;
-    int n;
-    s32 *s;
-    s32 *d;
-    s32 *c;
 
     rect.x = 0x1B0;
     rect.y = 0x38;
@@ -25,21 +21,14 @@ void func_800D8E38(s32 *a0, s32 *a1, s32 *a2)
     if (*a0 == 0x1A7A6C55) {
         func_800AFD08(a0, v);
         a0 = (s32 *)v;
+        func_800271A0(v);
+    } else {
+        func_800271A0((s32)a0);
     }
-    func_800271A0((s32)a0);
-    n = 8;
-    i = 0;
-    s = a0;
-    d = a1;
-    c = a2;
-    do {
-        *d = s[5];
-        s++;
-        i++;
-        *c = 0xCE73CE73;
-        c++;
-        d++;
-    } while (i < n);
+    for (i = 0; i < 8; i++) {
+        a1[i] = a0[i + 5];
+        a2[i] = 0xCE73CE73;
+    }
     func_800A8440(&rect, a2);
     func_800A8194(0);
     func_80027538(v);

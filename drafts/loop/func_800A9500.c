@@ -1,4 +1,4 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: size differs: retail 152, built 160 (36 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: size differs: retail 152, built 144 (34 word(s) differ word by word) */
 #include "common.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
@@ -13,22 +13,9 @@
 extern short D_800BB968;
 extern short D_800BB96A;
 
-int func_800A9500(int x, int y)
+u_long func_800A9500(short x, short y)
 {
-    short sx;
-    short sy;
-
-    sx = x;
-    if (sx < 0)
-        x = 0;
-    else if (sx > D_800BB968 - 1)
-        x = (unsigned short)D_800BB968 - 1;
-
-    sy = y;
-    if (sy < 0)
-        y = 0;
-    else if (sy > D_800BB96A - 1)
-        y = (unsigned short)D_800BB96A - 1;
-
-    return 0xE4000000 | (x & 0x3FF) | ((y & 0x3FF) << 10);
+    x = (x < 0) ? 0 : ((D_800BB968 - 1 < x) ? D_800BB968 - 1 : x);
+    y = (y < 0) ? 0 : ((D_800BB96A - 1 < y) ? D_800BB96A - 1 : y);
+    return 0xE4000000 | ((y & 0x3ff) << 10) | (x & 0x3ff);
 }

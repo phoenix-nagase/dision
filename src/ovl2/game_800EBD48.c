@@ -119,7 +119,29 @@ int func_800ECE38(int arg, int a1)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ECEC8);
+int func_800ECEC8(int *p)
+{
+    int n;
+    int s;
+    int *list;
+    int i;
+    int a;
+
+    n = *p;
+    s = func_80027410(0x9000);
+    list = (int *)((int (*)(int *, int))func_80027338)(p, *p);
+    for (i = 0; i < n; i++) {
+        a = list[i];
+        if (*(int *)a == 0x1A7A6C55) {
+            func_800AFD08(a, s);
+            a = s;
+        }
+        func_800271A0(a);
+        func_800A8194(0);
+    }
+    func_80027538(s);
+    return 1;
+}
 
 void func_800ECF88(int arg)
 {
@@ -187,9 +209,58 @@ void func_800ED16C(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED190);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED2B4);
+void func_800ED2B4(void) {
+    char *base;
+    unsigned short *src;
+    unsigned short *dst;
+    int off;
+    int t;
+    int h;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED398);
+    base = (char *)D_80112DB0;
+    src = *(unsigned short **)(base + 0x14);
+    *(unsigned short **)(base + 0x14) = src + 8;
+    off = ((short)src[0] << 5) + 0x1450;
+    dst = (unsigned short *)(base + off);
+    dst[0] = 1;
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4] + (short)src[6] / 2;
+    h = (short)src[7] / 2;
+    t = src[5] + h - 1;
+    dst[6] = 1;
+    dst[7] = 2;
+    dst[5] = t;
+    dst[8] = src[4];
+    dst[9] = src[5];
+    dst[10] = src[6];
+    dst[11] = src[7];
+}
+
+void func_800ED398(void)
+{
+    Big_800ED398 *a;
+    short *s;
+    short *q;
+
+    a = (Big_800ED398 *)D_80112DB0;
+    s = a->cur;
+    a->cur = s + 8;
+    q = a->e[s[0]].f;
+    q[0] = 4;
+    q[1] = s[1];
+    q[2] = s[2];
+    q[3] = s[3];
+    q[4] = q[8];
+    q[5] = q[9];
+    q[6] = q[10];
+    q[7] = q[11];
+    q[10] = 1;
+    q[11] = 2;
+    q[8] = q[4] + q[6] / 2;
+    q[9] = q[5] + q[7] / 2 - 1;
+}
 
 void func_800ED468(void) {
     func_800ECD20();
@@ -224,9 +295,51 @@ void func_800ED6E8(void)
     d[11] = e->unkE;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED7D4);
+void func_800ED7D4(void)
+{
+    Ctx_ED7D4 *ctx;
+    short *s;
+    Obj_ED7D4 *p;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED880);
+    ctx = (Ctx_ED7D4 *)D_80112DB0;
+    s = ctx->cmd;
+    ctx->cmd = s + 8;
+    p = &ctx->objs[s[0]];
+    p->type = 3;
+    p->a = s[1];
+    p->b = s[2];
+    p->c = s[3];
+    p->prev.x = p->cur.x;
+    p->prev.y = p->cur.y;
+    p->prev.z = p->cur.z;
+    p->prev.w = p->cur.w;
+    p->cur.x = s[4];
+    p->cur.y = s[5];
+    p->cur.z = s[6];
+    p->cur.w = s[7];
+}
+
+void func_800ED880(void) {
+    S1_ED880 *p = (S1_ED880 *)D_80112DB0;
+    short *q;
+    S2_ED880 *r;
+
+    q = p->unk14;
+    p->unk14 = q + 8;
+    r = &p->unk52C[q[0]];
+    r->unk00 = 4;
+    r->unk02 = q[1];
+    r->unk04 = q[2];
+    r->unk06 = q[3];
+    r->unk08 = r->unk10;
+    r->unk0A = r->unk12;
+    r->unk0C = r->unk14;
+    r->unk0E = r->unk16;
+    r->unk14 = 1;
+    r->unk16 = 2;
+    r->unk10 = r->unk08 + r->unk0C / 2;
+    r->unk12 = r->unk0A + r->unk0E / 2 - 1;
+}
 
 void func_800ED958(void)
 {
@@ -360,7 +473,15 @@ int func_800F00A8(short arg)
     if (arg == 0xA) return 0x12;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F0144);
+int func_800F0144(int a0)
+{
+    switch (a0) {
+    case 3 ... 10:
+        return 1;
+    case 0 ... 2:
+        return 0;
+    }
+}
 
 int func_800F0174(int arg0) {
     func_800DEE08(1, 0, 0, 0);
@@ -1074,7 +1195,22 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5834);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F59B4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5A24);
+int func_800F5A24(void)
+{
+    unsigned char *p;
+    short *s;
+
+    p = D_80112E04;
+    if (*p != 0) {
+        s = (short *)(p + 2);
+        if (*s < (unsigned short)(*(unsigned short *)(D_800BCE60 + 0x3BA) / 30U)) {
+            goto inc; /* FAKE(goto): the increment sits after the return */
+        }
+    }
+    return 0;
+inc:
+    (*s)++;
+}
 
 void func_800F5A88(void)
 {

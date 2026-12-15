@@ -1,24 +1,23 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: 21 word(s) differ */
+/* claude-opus-5-5, round 2 of 2: 11 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libspu.h"
 
-extern int *D_800BCBAC;
+extern unsigned int *D_800BCBAC;
 
 int func_8002ABE0(int a0)
 {
-    int *p;
-    int v;
+    unsigned int *p;
+    unsigned int v;
     int bit;
-    int nv;
 
     p = D_800BCBAC;
     v = *p;
-    bit = ((unsigned)v >> 30) & 1;
-    nv = ~v;
+    bit = (v >> 30) & 1;
 
-    if (nv < 0)
+    if (!(v & 0x80000000))
         return -1;
 
     if (a0 != 0)
@@ -28,7 +27,7 @@ int func_8002ABE0(int a0)
     }
     else
     {
-        if (nv & 0x40000000)
+        if (!(v & 0x40000000))
             return bit;
     }
 

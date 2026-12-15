@@ -1,22 +1,20 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 116, built 120 (30 word(s) differ word by word) */
+/* claude-opus-5-5, round 2 of 2: MATCH, rejected by the host check: error: implicit declaration of function 'func_8002B588' [-Werror, */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libspu.h"
 
-extern void *D_800BCBBC;
+void *D_800BCBBC;
 
 int func_8002CAE4(int a0)
 {
     int *p = (int *)D_800BCBBC;
 
-    if (p[0x174 / 4] != a0)
-        return -1;
-    if (p[0] >= p[1])
-        return -1;
-    if (p[0x148 / 4] != 0)
-        return -1;
-    if ((func_8002B588() & 0x81000000) != 0x81000000)
-        return -1;
-    return func_8002B59C();
+    if (p[0x174 / 4] == a0 && p[0] < p[1] && p[0x148 / 4] == 0 &&
+        (func_8002B588() & 0x81000000) == 0x81000000)
+    {
+        return func_8002B59C();
+    }
+    return -1;
 }

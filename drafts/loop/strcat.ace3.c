@@ -1,21 +1,19 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: size differs: retail 164, built 168 (36 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: size differs: retail 176, built 168 (29 word(s) differ word by word) (retail has 12 byte(s) of paddi */
 #include "common.h"
 
 char *strcat(char *dst, char *src)
 {
-    signed char *p;
+    char *r;
 
-    if (dst == 0)
-        return 0;
-    if (src == 0)
+    if (dst == 0 || src == 0)
         return 0;
     if (dst + strlen(dst) == src + strlen(src))
         return 0;
-    p = (signed char *)dst;
-    while (*p++)
+    r = dst;
+    while (*dst++ != 0)
         ;
-    p--;
-    while ((*p++ = *(unsigned char *)src++) != 0)
+    dst--;
+    while ((*dst++ = *src++) != 0)
         ;
-    return dst;
+    return r;
 }

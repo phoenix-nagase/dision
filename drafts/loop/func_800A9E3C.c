@@ -1,4 +1,4 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: size differs: retail 20, built 32 (3 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: size differs: retail 20, built 32 (3 word(s) differ word by word) */
 #include "common.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
@@ -10,8 +10,9 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-extern unsigned char D_800CA350[];
+extern unsigned char D_800CA350[0x100];   /* gpu_ctlbuf */
 
-int func_800A9E3C(int a0) {
-    return D_800CA350[a0];
+int func_800A9E3C(int i)
+{
+    return D_800CA350[i];
 }

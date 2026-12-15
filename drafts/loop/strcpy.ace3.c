@@ -1,22 +1,16 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 3 of 6: size differs: retail 68, built 72 (18 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: 19 word(s) differ */
 #include "common.h"
 
-u8 *strcpy(u8 *dst, u8 *src)
+char *strcpy(char *dst, char *src)
 {
-    u8 *p;
-    int c;
+    char *r;
 
     if (dst == 0)
         return 0;
     if (src == 0)
         return 0;
-
-    p = dst;
-    c = *src++;
-    *p++ = c;
-    while (c != 0) {
-        c = *src++;
-        *p++ = c;
-    }
-    return dst;
+    r = dst;
+    while ((*dst++ = *src++) != 0)
+        ;
+    return r;
 }

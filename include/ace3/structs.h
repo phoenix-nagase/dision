@@ -1382,4 +1382,18 @@ typedef struct {
 
 typedef struct { int w[21]; } Tbl80089BB4;
 
+typedef struct {
+    unsigned char a;
+    unsigned char b;
+    short c;
+} Unk6570;
+
+typedef struct {
+    u8 pad0[2];
+    u8 b2;
+    u8 pad3[13];
+    int x : 12;
+    int y : 12;
+} S_800809F0;
+
 #endif /* ACE3_STRUCTS_H */

@@ -1,4 +1,4 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: size differs: retail 148, built 144 (29 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: size differs: retail 148, built 160 (3 word(s) differ word by word) */
 #include "common.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
@@ -9,22 +9,17 @@
 
 extern volatile unsigned int *D_800BBBF8;
 extern char D_800253E0[];
-extern int func_800ACEA4();
+extern int func_800ACEA4(char *);
 
 int func_800ACD64(void)
 {
-    volatile int timeout = 0x100000;
+    volatile int cnt = 0x100000;
 
-    if ((*D_800BBBF8 & 0x20000000) == 0)
-        return 0;
-
-    while (1) {
-        timeout = timeout - 1;
-        if (timeout == -1) {
+    while (*D_800BBBF8 & 0x20000000) {
+        if (--cnt == -1) {
             func_800ACEA4(D_800253E0);
             return -1;
         }
-        if ((*D_800BBBF8 & 0x20000000) == 0)
-            return 0;
     }
+    return 0;
 }

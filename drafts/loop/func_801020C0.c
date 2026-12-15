@@ -1,14 +1,15 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 52, built 44 (12 word(s) differ word by word) */
+/* claude-opus-5-5, round 2 of 2: 9 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-extern int *func_80027410(int);
-extern int D_80112DAC;
+extern char *D_80112DAC;
 
 void func_801020C0(void)
 {
-    int *ret;
-
-    ret = func_80027410(0xA7C);
-    ret[0x271] = -1;
-    D_80112DAC = (int)ret;
+    D_80112DAC = (char *)func_80027410(0xA7C);
+    *(int *)(D_80112DAC + 0x9C4) = -1;
 }

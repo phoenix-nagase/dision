@@ -1,19 +1,14 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: 1 word(s) differ */
+/* claude-opus-5-5, round 1 of 2: size differs: retail 112, built 108 (2 word(s) differ word by word) (retail has 4 byte(s) of padding */
 #include "common.h"
 
-unsigned char *memmove(unsigned char *dst, unsigned char *src, int n)
+char *memmove(char *dst, char *src, int n)
 {
-    unsigned char *d = dst;
-
-    if (d >= src) {
-        while (n-- > 0) {
-            d[n] = src[n];
-        }
+    if (dst >= src) {
+        while (n-- > 0)
+            dst[n] = src[n];
     } else {
-        while (n-- > 0) {
-            *d++ = *src++;
-        }
+        while (n-- > 0)
+            *dst++ = *src++;
     }
-
-    return d;
+    return dst;
 }

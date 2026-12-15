@@ -1,33 +1,31 @@
-/* z-ai/glm-5.3-flash, round 5 of 7: 32 word(s) differ */
+/* claude-opus-5-5, round 2 of 2: 12 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
-extern int D_80112E00;
+extern char *D_80112E00;
+
+#define G_BASE D_80112E00
+#define F8(o)  (*(u8 *)(G_BASE + (o)))
+#define F16(o) (*(s16 *)(G_BASE + (o)))
+#define FU16(o) (*(u16 *)(G_BASE + (o)))
 
 void func_800F34F4(int arg)
 {
-    char *p;
-    char *q;
-    int a;
-    unsigned short w1, w2;
-
     if (arg != 0) {
-        p = (char *)D_80112E00 + 0x8000;
-        p[0x2908] = 1;
-        q = (char *)D_80112E00 + 0x8000;
-        *(short *)(p + 0x28FE) = 0x15;
-        q[0x2909] = 2;
+        F8(0xA908) = 1;
+        F16(0xA8FE) = 0x15;
+        F8(0xA909) = 2;
     } else {
-        p = (char *)D_80112E00 + 0x8000;
-        *(short *)(p + 0x28FE) = 0x13;
-        p[0x2908] = 0;
+        F16(0xA8FE) = 0x13;
+        F8(0xA908) = 0;
     }
 
-    q = (char *)D_80112E00 + 0x8000;
-    a = q[0x2909] & 3;
-    w2 = *(unsigned short *)(q + 0x28F6);
-    w1 = *(unsigned short *)(q + 0x28F4);
-    a = (a << 5) | (((w2 & 0x100) << 16) >> 20) | ((w1 & 0x3FF) >> 6) | ((w2 & 0x200) << 2);
-    *(short *)(q + 0x28EC) = a;
-    a = (*(unsigned short *)(q + 0x28FE) << 6) | ((*(unsigned short *)(q + 0x28FC) >> 4) & 0x3F);
-    *(short *)(q + 0x28EE) = a;
+    F16(0xA8EC) = ((F8(0xA909) & 3) << 5)
+                 | ((F16(0xA8F6) & 0x100) >> 4)
+                 | ((F16(0xA8F4) & 0x3FF) >> 6)
+                 | ((F16(0xA8F6) & 0x200) << 2);
+    F16(0xA8EE) = (FU16(0xA8FE) << 6) | ((FU16(0xA8FC) >> 4) & 0x3F);
 }
