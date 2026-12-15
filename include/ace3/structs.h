@@ -421,11 +421,11 @@ typedef struct {
     s32 f7C[7];
     s32 f98[5][4];
     s32 fE8[4];
-    char padF8[4];
-    s32 fFC;
+    s32 fF8[2];
     char pad100[0xB];
     s8 f10B;
-    char pad10C[0x5C];
+    char pad10C[8];
+    s32 f114[21];
     s32 f168;
     char pad16C[4];
     s32 f170;
