@@ -1146,8 +1146,9 @@ typedef struct {
 /* The second argument of func_8002E8DC: a radius-like word and an angle in halfword units. */
 typedef struct {
     s32 f0;
-    char pad4[4];
+    s32 f4;
     u16 f8;
+    s16 fA;
 } Unk8002E8DC;
 
 /* An entry of the 20-byte table at 0x800B03AC. */
@@ -1160,5 +1161,15 @@ typedef struct {
     u8 f7[3];
     s16 fA[3];
 } Unk800BCE88;
+
+/* The second argument of func_8002ED2C (D_800BCFA0): a voice slot with its state byte and counters. */
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    s16 f4;
+    u8 f6;
+} Unk800BCFA0;
 
 #endif /* ACE3_STRUCTS_H */

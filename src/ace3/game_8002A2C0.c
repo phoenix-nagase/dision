@@ -743,7 +743,37 @@ void func_8002ED08(u8 *p, u8 a, u8 b, s16 c, u8 d)
     p[6] = d;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ED2C);
+u8 func_8002ED2C(void *a_, void *b_)
+{
+    Unk8002E8DC *a = a_;
+    Unk800BCFA0 *b = b_;
+    u8 t;
+
+    if (b->f0 == 0 && (u32)a->f0 < b->f4) {
+        t = b->f6;
+        if (t < a->f4) {
+            b->f0 = 1;
+            if (a->fA >= 0) {
+                b->f3 = func_8002DCB0(b->f1);
+            } else {
+                b->f3 = func_8002DCB0(b->f2);
+            }
+        } else if ((t >> 1) < a->f4) {
+            b->f0 = 1;
+            b->f3 = func_8002DB4C(rand() % 3 + 10);
+        }
+        func_8002F0D4(b->f3, -(rand() & 0x3FF));
+    }
+    if (b->f0 == 1) {
+        if (b->f3 != 0xFF) {
+            if (D_800C5830[b->f3].b == 0) {
+                b->f3 = 0xFF;
+                b->f0 = 0;
+            }
+        }
+    }
+    return b->f3;
+}
 
 void func_8002EE7C(u8 *arg0, u8 arg1)
 {
@@ -771,8 +801,9 @@ void func_8002EEA8(u8 *a0, u8 a1, unsigned short a2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002EEC8);
 
-int func_8002F0D4(int id, short a1)
+int func_8002F0D4(int id, int arg)
 {
+    short a1 = arg;
     struct { char pad[1]; unsigned char b; char pad2[10]; short s; } *p;
     int v;
 
