@@ -1,0 +1,85 @@
+/* Needs in the unit: extern POLY_G4 *func_800F7244(Ovl2PolySrcG4 *, POLY_G4 *, u_long *); (Ovl2Dd f8, f10A..f118 are in structs.h) */
+void func_800DB3F8(void)
+{
+    void *r;
+    Ovl2Dd *p;
+
+    if (((Ovl2Ctx *)D_800BCE60)->f12C & 0x30) {
+        func_800DEE08(1, 1, 0, 0x1E);
+        D_80112DDC[1] = 1;
+        func_800DEDF0(2, 0x1000);
+        func_8002DB4C(0x3B);
+    }
+    D_80112DDC[0x11D] = 0;
+    p = (Ovl2Dd *)D_80112DDC;
+    p->f10A = 0x3C;
+    p->f112 = 0x3C;
+    ((u8 *)p)[0x11A] = 0;
+    p->f10C = 0x98;
+    p->f10E = 0x41;
+    p->f110 = 0x98;
+    p->f114 = 0x140;
+    p->f116 = 0x41;
+    p->f118 = 0x140;
+    D_80112DDC[0x11B] = 0;
+    D_80112DDC[0x11C] = 0;
+    D_80112DDC[0x11E] = 0;
+    D_80112DDC[0x11F] = 0;
+    D_80112DDC[0x120] = 0;
+    D_80112DDC[0x122] = 0xFF;
+    D_80112DDC[0x123] = 0;
+    D_80112DDC[0x124] = 0;
+    D_80112DDC[0x126] = 0xFF;
+    D_80112DDC[0x127] = 0;
+    D_80112DDC[0x128] = 0;
+    r = func_800F7244((Ovl2PolySrcG4 *)(D_80112DDC + 0x10A), ((Ovl2Dd *)D_80112DDC)->f8, (u_long *)(D_80112DC4[2] + 4));
+    ((Ovl2Dd *)D_80112DDC)->f8 = r;
+    ((Ovl2Dd *)D_80112DDC)->f10A = 0x48;
+    ((Ovl2Dd *)D_80112DDC)->f10C = 0x98;
+    ((Ovl2Dd *)D_80112DDC)->f10E = 0x4D;
+    ((Ovl2Dd *)D_80112DDC)->f110 = 0x98;
+    ((Ovl2Dd *)D_80112DDC)->f112 = 0x48;
+    ((Ovl2Dd *)D_80112DDC)->f114 = 0x140;
+    ((Ovl2Dd *)D_80112DDC)->f116 = 0x4D;
+    ((Ovl2Dd *)D_80112DDC)->f118 = 0x140;
+    D_80112DDC[0x122] = 0;
+    D_80112DDC[0x123] = 0xFF;
+    D_80112DDC[0x124] = 0;
+    D_80112DDC[0x126] = 0;
+    D_80112DDC[0x127] = 0xFF;
+    D_80112DDC[0x128] = 0;
+    r = func_800F7244((Ovl2PolySrcG4 *)(D_80112DDC + 0x10A), ((Ovl2Dd *)D_80112DDC)->f8, (u_long *)(D_80112DC4[2] + 4));
+    ((Ovl2Dd *)D_80112DDC)->f8 = r;
+    ((Ovl2Dd *)D_80112DDC)->f10A = 0x53;
+    ((Ovl2Dd *)D_80112DDC)->f10C = 0x98;
+    ((Ovl2Dd *)D_80112DDC)->f10E = 0x58;
+    ((Ovl2Dd *)D_80112DDC)->f110 = 0x98;
+    ((Ovl2Dd *)D_80112DDC)->f112 = 0x53;
+    ((Ovl2Dd *)D_80112DDC)->f114 = 0x140;
+    ((Ovl2Dd *)D_80112DDC)->f116 = 0x58;
+    ((Ovl2Dd *)D_80112DDC)->f118 = 0x140;
+    D_80112DDC[0x122] = 0;
+    D_80112DDC[0x123] = 0;
+    D_80112DDC[0x124] = 0xFF;
+    D_80112DDC[0x126] = 0;
+    D_80112DDC[0x127] = 0;
+    D_80112DDC[0x128] = 0xFF;
+    r = func_800F7244((Ovl2PolySrcG4 *)(D_80112DDC + 0x10A), ((Ovl2Dd *)D_80112DDC)->f8, (u_long *)(D_80112DC4[2] + 4));
+    ((Ovl2Dd *)D_80112DDC)->f8 = r;
+    ((Ovl2Dd *)D_80112DDC)->f10A = 0x63;
+    ((Ovl2Dd *)D_80112DDC)->f10C = 0x98;
+    ((Ovl2Dd *)D_80112DDC)->f10E = 0x68;
+    ((Ovl2Dd *)D_80112DDC)->f110 = 0x98;
+    ((Ovl2Dd *)D_80112DDC)->f112 = 0x63;
+    ((Ovl2Dd *)D_80112DDC)->f114 = 0x140;
+    ((Ovl2Dd *)D_80112DDC)->f116 = 0x68;
+    ((Ovl2Dd *)D_80112DDC)->f118 = 0x140;
+    D_80112DDC[0x122] = 0xFF;
+    D_80112DDC[0x123] = 0xFF;
+    D_80112DDC[0x124] = 0xFF;
+    D_80112DDC[0x126] = 0xFF;
+    D_80112DDC[0x127] = 0xFF;
+    D_80112DDC[0x128] = 0xFF;
+    r = func_800F7244((Ovl2PolySrcG4 *)(D_80112DDC + 0x10A), ((Ovl2Dd *)D_80112DDC)->f8, (u_long *)(D_80112DC4[2] + 4));
+    ((Ovl2Dd *)D_80112DDC)->f8 = r;
+}

@@ -200,6 +200,7 @@ extern void func_800AF3B8(void);
 extern void func_800AF3C8(void);
 extern int func_800AF328(unsigned int, int, int, void *);
 extern int func_800AF368(int);
+extern int func_800FB2A0(int);
 extern int abs(int);
 extern void *func_800D1588(int, int, Ovl2TexRect *, int, void *);
 extern void func_800E419C(void);

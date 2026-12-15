@@ -517,7 +517,9 @@ typedef struct {
     char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
     char padD8[0xE4 - 0xD8];
     int fE4;
-    char padE8[0x140 - 0xE8];
+    char padE8[0x10A - 0xE8];
+    short f10A, f10C, f10E, f110, f112, f114, f116, f118;
+    char pad11A[0x140 - 0x11A];
     int f140;
 } Ovl2Dd;
 
@@ -546,5 +548,11 @@ typedef struct {
     short f14, f16;
     int f18;
 } Ovl2SprSrcG;
+
+/* Record D_80112DBC points to (a list of entry bytes, then a count at 0x3C, two tallies and the index of the last entry at 0x3F). */
+typedef struct {
+    u8 f0[0x3C];
+    u8 f3C, f3D, f3E, f3F;
+} Ovl2List;
 
 #endif /* OVL2_STRUCTS_H */
