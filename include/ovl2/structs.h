@@ -415,4 +415,7 @@ typedef struct {
     int f10;
 } Ovl2PrimSrcG;
 
+/* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
+typedef struct { short f0, f2, f4, f6, f8, fA, fC; } Ovl2Seg;
+
 #endif /* OVL2_STRUCTS_H */
