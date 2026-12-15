@@ -663,7 +663,9 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80043BF8);
 void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     Unk800BCFE4 *p = &((Unk800BCFE4 *)D_800BCFE4)[D_800BCFE0[2]];
-    s32 t = *(s32 *)&D_800BCE54->fC;
+    s32 t = *(s32 *)&D_800BCE54->fC; /* FAKE(var): read as a word before the stores; in place it is read as a byte after them */
+    /* FAKE(var): the three words go through a walking pointer; as members
+       their stores sink below the reload of the count. */
     s32 *q;
 
     p->f4 = 0;
