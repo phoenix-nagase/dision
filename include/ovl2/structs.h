@@ -46,15 +46,21 @@ typedef struct {
 } Ovl2Counter;
 
 typedef struct {
-    u8 pad0[0x20];
-    int f20;
+    SVECTOR v0;  /* view angles */
+    VECTOR v8;   /* eye */
+    SVECTOR v18; /* orbit angles */
+    int f20;     /* target, as a VECTOR with f24 and f28 */
     int f24;
     int f28;
-    u8 pad2c[0x9C8 - 0x2C];
+    int pad2C;
+    MATRIX m30;
+    MATRIX m50;
+    int f70;     /* orbit distance */
+    u8 pad74[0x9C8 - 0x74];
     Unk80112DAC_9C8 *f9C8;
     char pad9CC[4];
     int f9D0;
-    char pad9D4;
+    u8 f9D4;
     u8 f9D5;
     char pad9D6[2];
     u8 f9D8;

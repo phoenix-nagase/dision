@@ -615,7 +615,68 @@ void func_801020F4(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102120);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102184);
+void func_80102184(void)
+{
+    VECTOR neg;
+    VECTOR out;
+    SVECTOR sv;
+    MATRIX m;
+    int flag;
+    int dx, dy, dz;
+    int n, x, bx, by;
+
+    func_800A7118(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
+    if (((Unk80112DAC *)D_80112DAC)->f9D4 == 0 && D_80112DC4[0x14] >= 0x52) {
+        if (D_80112DC4[0x14] < 0x72) {
+            ((Unk80112DAC *)D_80112DAC)->v18.vx = 0x400 - (D_80112DC4[0x14] - 0x52) * 16;
+            ((Unk80112DAC *)D_80112DAC)->v18.vy = D_80112DC4[0x14] * 8 + 0x570;
+            ((Unk80112DAC *)D_80112DAC)->v18.vz = 0;
+            ((Unk80112DAC *)D_80112DAC)->f70 = 0x8000 - (D_80112DC4[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
+            x = ((Unk80112DAC *)D_80112DAC)->f20 / 256 * (n = 0x72 - D_80112DC4[0x14]) / 32;
+            by = *(short *)(D_80112DC4[0x5B] + 0x42);
+            bx = *(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A;
+            x += bx;
+            by += 0x9A;
+            func_800A7118(x, by - (((Unk80112DAC *)D_80112DAC)->f28 / 256 * n / 32) * 2);
+        } else {
+            goto far;
+        }
+    } else {
+    far:
+        ((Unk80112DAC *)D_80112DAC)->v18.vx = 0x200;
+        ((Unk80112DAC *)D_80112DAC)->v18.vy = 0x900;
+        ((Unk80112DAC *)D_80112DAC)->v18.vz = 0;
+        ((Unk80112DAC *)D_80112DAC)->f70 = 0x125C;
+        func_800A7118(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
+    }
+    sv.vx = 0;
+    sv.vy = 0;
+    sv.vz = ((Unk80112DAC *)D_80112DAC)->f70;
+    func_800A7718(&((Unk80112DAC *)D_80112DAC)->v18, &m);
+    func_800A6ED8(&m, (VECTOR *)&((Unk80112DAC *)D_80112DAC)->f20);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(&sv);
+    gte_rtv0tr();
+    gte_stlvnl(&((Unk80112DAC *)D_80112DAC)->v8);
+    gte_stflg(&flag);
+    dx = ((Unk80112DAC *)D_80112DAC)->f20 - ((Unk80112DAC *)D_80112DAC)->v8.vx;
+    dz = ((Unk80112DAC *)D_80112DAC)->f28 - ((Unk80112DAC *)D_80112DAC)->v8.vz;
+    dy = ((Unk80112DAC *)D_80112DAC)->f24 - ((Unk80112DAC *)D_80112DAC)->v8.vy;
+    ((Unk80112DAC *)D_80112DAC)->v0.vx = -func_800A7BB8(dy, func_800A62F8(dx * dx + dz * dz));
+    ((Unk80112DAC *)D_80112DAC)->v0.vy = func_800A7BB8(dx, dz);
+    ((Unk80112DAC *)D_80112DAC)->v0.vz = 0;
+    func_800A7718(&((Unk80112DAC *)D_80112DAC)->v0, &((Unk80112DAC *)D_80112DAC)->m30);
+    neg.vx = -((Unk80112DAC *)D_80112DAC)->v8.vx;
+    neg.vy = -((Unk80112DAC *)D_80112DAC)->v8.vy;
+    neg.vz = -((Unk80112DAC *)D_80112DAC)->v8.vz;
+    func_800A6ED8(&((Unk80112DAC *)D_80112DAC)->m30, &neg);
+    ((Unk80112DAC *)D_80112DAC)->m50 = ((Unk80112DAC *)D_80112DAC)->m30;
+    func_800A7448(&((Unk80112DAC *)D_80112DAC)->m30, &((Unk80112DAC *)D_80112DAC)->m50);
+    func_80102120(&((Unk80112DAC *)D_80112DAC)->m50);
+    func_800A68A8(&((Unk80112DAC *)D_80112DAC)->m50, &neg, &out);
+    func_800A6ED8(&((Unk80112DAC *)D_80112DAC)->m50, &out);
+}
 
 void func_80102564(void)
 {

@@ -141,4 +141,11 @@
 
 #define gte_dpct_b() __asm__ volatile("dpct")
 
+/* SDK names: the depth cue, the flag word and a quarter of the last z, stored. */
+#define gte_stdp(r0) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stflg(r0) __asm__ volatile( \
+    "cfc2 $12, $31\n\tnop\n\tsw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_stszotz(r0) __asm__ volatile( \
+    "mfc2 $12, $19\n\tnop\n\tsra $12, $12, 2\n\tsw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+
 #endif
