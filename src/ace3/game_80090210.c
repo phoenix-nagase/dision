@@ -1261,7 +1261,66 @@ int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A944);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B4EC);
+int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
+{
+    VECTOR v;
+    SVECTOR sv;
+    Unk800BCE54_258 **tbl;
+    Unk800BCE54_258 *m;
+    void *d;
+    int k;
+    int k2;
+    int frac;
+
+    v.vx = a1->vx >> 12;
+    v.vy = a1->vy >> 12;
+    v.vz = a1->vz >> 12;
+    sv.vx = (a2->f8 - a0->vx) >> 12;
+    sv.vy = (a2->fC - a0->vy) >> 12;
+    sv.vz = (a2->f10 - a0->vz) >> 12;
+    tbl = (Unk800BCE54_258 **)(a2->f4 * 4 + (s32)D_800BCE54->f258); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+    if (a2->f5 & 4)
+    {
+        k = (s16)a2->f6 >> 12;
+        frac = a2->f6 & 0xFFF;
+        if (k < 0)
+        {
+            k = 0;
+        }
+        if (k >= 5)
+        {
+            k = 4;
+        }
+        if (frac != 0)
+        {
+            k2 = 4;
+            d = a4;
+            if (k < k2)
+            {
+                k2 = k + 1;
+            }
+            m = tbl[k];
+            a4 = func_80066A9C(frac, m->f4, tbl[k2]->f4, d);
+        }
+        else
+        {
+            m = tbl[k];
+            d = m->f4;
+        }
+    }
+    else
+    {
+        m = tbl[0];
+        d = m->f4;
+    }
+    /* FAKE(var): d takes the result; with a variable of its own, cse passes a4
+       to func_80066A9C and a4 lands in a3 where retail has the table. */
+    d = (void *)func_8009A944(&v, out, a4, m, d, &sv);
+    out->vx += a0->vx;
+    out->vy += a0->vy;
+    out->vz += a0->vz;
+    return (int)d;
+}
 
 void func_8009B6AC(void)
 {

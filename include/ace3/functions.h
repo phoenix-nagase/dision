@@ -105,6 +105,7 @@ extern int func_80096A48(int);
 void func_800976F8(void);
 int func_80098DBC(VECTOR *, VECTOR *, int, void *, int);
 int func_80099894(VECTOR *, VECTOR *, int, int, void *);
+int func_8009A944(VECTOR *, VECTOR *, void *, Unk800BCE54_258 *, void *, SVECTOR *);
 extern void func_8009B6AC(void);
 extern void SsUtReverbOff(void);
 extern void SpuWrite0(int data);
