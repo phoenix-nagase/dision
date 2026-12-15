@@ -150,7 +150,14 @@ LINE_F4 *func_800F7014(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F711C);
+LINE_F4 *func_800F711C(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot)
+{
+    p = func_800F7014(s, p, ot);
+    s->y0++;
+    s->y1++;
+    s->y2++;
+    return func_800F7014(s, p, ot);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7180);
 
