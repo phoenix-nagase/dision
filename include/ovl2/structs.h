@@ -175,7 +175,9 @@ typedef struct {
 typedef struct {
     char pad0[8];
     int f8;
-    char padC[0x7D - 0xC];
+    char padC[0x50 - 0xC];
+    int f50;
+    char pad54[0x7D - 0x54];
     u8 f7D;
     char pad7E[2];
     int f80;

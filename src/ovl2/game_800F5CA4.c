@@ -14,6 +14,11 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern void func_800F34B0(short);
+extern void func_800F33F8(int);
+extern void func_800F34C8(int, int, int);
+extern void func_800F3DB4(int);
+extern char D_800CD688[];
 extern int func_8002C580(int);
 extern void func_8002C8D8(int, int, int);
 extern void func_8002C6F4(int);
@@ -517,7 +522,41 @@ int func_800FBC48(void)
     return 0x4000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBD74);
+int func_800FBD74(void)
+{
+    if (OVL2_CX->f96C & 8)
+        return 0x4000000;
+    if (OVL2_CX->f957 == 0 && !(OVL2_CX->f96C & 1))
+        return 0x4000000;
+    OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
+    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
+    OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
+    func_800F3DB4(OVL2_GS->f8);
+    func_800F35B8(7);
+    func_800F33F8(-1);
+    func_800F34C8(1, 1, 1);
+    func_800F34B0(1);
+    func_800F33D0(0x18, 0xB8, 0xD0);
+    if (OVL2_CX->f957 == 1) {
+        func_800F33A8(0xCA, 0x9B);
+        func_800F4AE0((int)"CONNECTION LOST");
+    }
+    if (OVL2_CX->f96C & 1) {
+        func_800F33A8(0xE9, 0x91);
+        func_800F4AE0((int)D_800CD688);
+    }
+    if (OVL2_CX->f12C & 0x10) {
+        if ((OVL2_CX->f128 & 0x2F) == 0)
+            return 0x4000000;
+    }
+    if (OVL2_GS->f50 > 0) {
+        OVL2_GS->f50--;
+        OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
+        return 0;
+    }
+    return 0x4000000;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD688);
 
