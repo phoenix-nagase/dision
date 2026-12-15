@@ -1903,7 +1903,37 @@ void func_800EB42C(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB4F4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB57C);
+void func_800EB57C(void)
+{
+    int s0;
+
+    s0 = func_800DEE84(2);
+    if (((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) || s0 == 0) {
+        if (s0 != 0 && s0 != 3) {
+            func_800DEE08(2, 3, -1, -1);
+            D_80112DF8[3] = 1;
+            func_8002DB4C(0x3C);
+        } else if (D_80112DF8[3] == 1) {
+            func_800DEE08(2, 0, 0, 0);
+            D_80112DF8[0] = 0x12;
+            D_80112DF8[1] = 0;
+        }
+    }
+    if (((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) || s0 == 0) {
+        if (s0 != 0 && s0 != 3) {
+            func_800DEE08(2, 3, -1, -1);
+            D_80112DF8[3] = 2;
+            func_8002DB4C(0x3B);
+        } else {
+            s0 = D_80112DF8[3];
+            if (s0 == 2) {
+                func_800DEE08(2, 0, 0, 0);
+                D_80112DF8[2] = s0;
+                OVL2_CX->f96C |= 2;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB73C);
 
