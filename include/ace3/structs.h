@@ -56,6 +56,13 @@ typedef struct {
     s32 f50;
     s32 f54;
     s8 f58;
+    u8 f59;
+    u8 f5A;
+    u8 f5B;
+    s32 f5C;
+    s32 f60;
+    s32 f64;
+    s32 f68;
 } Unk800BCE4C;
 
 typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
@@ -521,7 +528,7 @@ typedef struct {
     u8 f23;
 } Unk800BCF04;
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } Unk800BCF2C;
-typedef struct { char pad[0x18]; } Unk800BCF28;
+typedef struct { u8 f0; char pad1[3]; u32 f4; char pad8[0x10]; } Unk800BCF28;
 typedef struct { u8 f0; char pad1[0x2F]; } Unk800BCF30;
 typedef struct { u8 f0; u8 f1; char pad2; u8 f3; char pad4[0xA]; u8 fE; u8 fF; } Unk800BCF20;
 /* One of the records D_800BCEFC points to, 0x28 bytes each. */

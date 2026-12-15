@@ -1166,7 +1166,68 @@ s32 func_80052D70(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2)
     return len << sh;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80052FA8);
+s32 func_80052FA8(s32 arg0)
+{
+    Unk800BCF28 *c = D_800BCEFC[arg0].f10;
+    Unk800BCE4C *o = D_800BCE4C[arg0];
+    s32 i;
+    s32 k;
+    u32 d;
+    s32 r;
+    if (c->f0 == 0) {
+        return 0;
+    }
+    if (D_800BCE60->f38C == 0xC && o->f48 == 0x36) {
+        s32 x = o->f8.vx;
+        if (x >= -0x1B000000 && x <= -0x19000000) {
+            return 0;
+        }
+        if (x >= -0x14000000 && x <= -0x10000000) {
+            return 0;
+        }
+        if (x >= -0x7000000 && x <= -0x5000000) {
+            return 0;
+        }
+        if (x >= 0x800000 && x <= 0x3800000) {
+            return 0;
+        }
+    }
+    k = o->f5B;
+    i = arg0 + 0x20;
+    if (k == 0xFF) {
+        o->f5B = func_80046124(i);
+        if (o->f5B == k) {
+            if (o->f0 & 0x80) {
+                o->f5B = 0;
+            }
+            if (o->f5B == k) {
+                return 0;
+            }
+        }
+    }
+    if (o->f5B == 0) {
+        d = D_800C6ED0[i]->f4;
+    } else {
+        Unk800BCE4C *t = D_800BCE5C[o->f5B];
+        if (~D_800C6FD0[o->f5B] & 1) {
+            o->f5B = 0xFF;
+        }
+        d = abs((o->f8.vx - t->f8.vx) >> 12) + abs((o->f8.vy - t->f8.vy) >> 12) + abs((o->f8.vz - t->f8.vz) >> 12);
+    }
+    if (c->f4 < d) {
+        o->f5B = func_800464B0(i);
+        return 0;
+    }
+    if (c->f0 & 0x10) {
+        r = func_800535D4(arg0, d);
+    } else {
+        r = func_80053214(arg0, d);
+    }
+    if (r != 0) {
+        o->f5B = func_800464B0(i);
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80053214);
 
