@@ -14,6 +14,7 @@ extern int func_8002C6A8(int, int);
 extern void func_8002C71C(int);
 extern void func_8002C8D8(void *, int, int);
 extern void func_8002C928(int, int, int, int, void *);
+s32 func_8002CAD0(void);
 void func_8002CC44(s32, s32, s32);
 u_long *func_8002D3F4(u_long *arg0, u_long *arg1);
 void func_8002DDA8(s32 arg0);
