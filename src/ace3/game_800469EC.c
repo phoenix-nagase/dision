@@ -123,7 +123,19 @@ void func_80048A40(void)
     p->f2 = D_800BCEB4->fC;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048A80);
+s32 func_80048A80(void)
+{
+    Unk800BCE60_3B8_390 *e;
+    s32 i;
+
+    for (i = D_800BCE60_3B8->fA - 1; i >= 0; i--) {
+        e = &D_800BCE60_3B8->f390[i];
+        if (e->f1 == 0) {
+            return e->f6;
+        }
+    }
+    return -1;
+}
 
 s32 func_80048AD4(s32 arg0)
 {
