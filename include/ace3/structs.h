@@ -393,7 +393,11 @@ typedef struct {
     short pad1;
     short x;
     short y;
-    char pad2[10];
+    char pad8[4];
+    u16 fC;
+    char padE[3];
+    u8 f11;
+    char pad12[2];
 } Unk8002DEC8;
 
 typedef struct {
@@ -1125,5 +1129,18 @@ typedef struct {
     char pad0[6];
     s16 f6;
 } Unk800BD090;
+
+/* Layout of libspu's SpuVoiceAttr, which func_8002DF98 fills on the stack and hands to SpuSetVoiceAttr
+   (psyq/libspu.h cannot be included next to functions.h's own Spu prototypes). */
+typedef struct {
+    u32 voice;
+    u32 mask;
+    s16 volL;
+    s16 volR;
+    char pad0C[8];
+    u16 pitch;
+    u16 note;
+    char pad18[0x28];
+} Unk8002DF98;
 
 #endif /* ACE3_STRUCTS_H */

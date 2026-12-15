@@ -68,7 +68,10 @@ typedef struct {
     s16 f390;
     s16 f392;
     s32 f394;
-    char pad398[4];
+    u8 f398;
+    char pad399;
+    u8 f39A;
+    char pad39B;
     u8 f39C;
     u8 f39D;
     u8 f39E;

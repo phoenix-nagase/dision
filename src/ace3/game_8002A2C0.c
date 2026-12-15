@@ -496,7 +496,39 @@ int func_8002DF40(unsigned i, int x, int y)
     return 0xFF;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DF98);
+void func_8002DF98(s32 idx)
+{
+    Unk8002DF98 attr;
+    Unk8002DEC8 *p;
+    s32 scale;
+    s32 l;
+
+    scale = D_800BCE60->f398;
+    p = (Unk8002DEC8 *)&D_800C5830[idx];
+    attr.voice = 1 << idx;
+    attr.mask = 0x23;
+    if (D_800BCE60->f39A & 1) {
+        l = (abs(p->x) + abs(p->y)) * scale >> 9;
+        l = (l * p->f11) >> 7;
+        attr.volL = l;
+        attr.volR = l;
+    } else {
+        l = (p->x * scale) >> 8;
+        if (p->f11 == 0x80) {
+            attr.volL = l;
+        } else {
+            attr.volL = (l * p->f11) >> 7;
+        }
+        l = (p->y * scale) >> 8;
+        if (p->f11 == 0x80) {
+            attr.volR = l;
+        } else {
+            attr.volR = (l * p->f11) >> 7;
+        }
+    }
+    attr.note = p->fC;
+    SpuSetVoiceAttr(&attr);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E0D0);
 

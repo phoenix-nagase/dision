@@ -316,6 +316,7 @@ extern long SpuSetReverb(long on_off);
 extern unsigned long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 extern void SpuSetTransferStartAddr(int addr);
 extern long SpuSetCommonAttr(void *attr);
+extern int SpuSetVoiceAttr(Unk8002DF98 *);
 extern int VSync(int mode);
 extern int rcos(int a0);
 extern int SquareRoot0(int);
