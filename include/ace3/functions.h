@@ -99,6 +99,8 @@ void func_800948A0(Unk1F80001C *, int);
 void func_800949AC(Unk1F80001C *);
 int func_80094AC8(Unk1F800000_962B8 *, Unk1F80001C *);
 void func_80094D10(Unk1F800000_962B8 *, Unk1F80001C *);
+extern void func_80094F50(u8 *a0, int a1);
+extern void func_80095018(s32 *a0, int a1, int a2);
 void func_80095074(Unk1F800000_962B8 *, Unk1F80001C *);
 void func_80095298(Unk1F800000_962B8 *, Unk1F80001C *, int);
 void func_8009546C(Unk1F800000_962B8 *, Unk1F80001C *, int);

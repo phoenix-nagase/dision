@@ -153,10 +153,16 @@ typedef struct {
     s32 f8;
     char padC[4];
     s16 f10;
-    char pad12[0xA];
+    char pad12[2];
+    s32 f14;
+    s32 f18;
     s32 f1C;
     s16 f20;
     s16 f22;
+    s32 f24;
+    s32 f28;
+    char pad2C[0x12];
+    s16 f3E;
 } Unk800BCE54_244_0;
 
 typedef struct {
@@ -362,7 +368,8 @@ typedef struct {
 typedef struct {
     char pad0[0x5C8];
     s32 f5C8;
-    char pad5CC[0x34];
+    s32 f5CC;
+    char pad5D0[0x30];
     Unk800BCF90_600 f600;
     s32 f1098;
     char pad109C[0x2324];
