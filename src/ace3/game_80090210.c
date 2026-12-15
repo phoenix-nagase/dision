@@ -229,7 +229,48 @@ void func_80093040(Unk8009351C *a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009319C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093324);
+void func_80093324(Unk80093324 *a0, int a1)
+{
+    Unk800BCF90_1098 *e;
+    int x;
+    int y;
+    int z;
+
+    e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    if (e != 0)
+    {
+        e->f0 = 0;
+        x = a0->f4;
+        y = a0->f6;
+        z = a0->f8;
+        e->f10 = x;
+        e->f12 = y;
+        e->f14 = z;
+        e->f4 = a0->fC - (x << 8) - (x << 6);
+        e->f8 = a0->f10 - (y << 8) - (y << 6);
+        e->fC = a0->f14 - (z << 8) - (z << 6);
+        e->f1A = ((rand() & 0x7F) + 0xA0) * a0->fA / 4096;
+        if (a1 == 2)
+        {
+            e->f2 = a0->f2 / 256;
+            e->f16 = 0x8C;
+            e->f18 = 0xA04;
+        }
+        else
+        {
+            e->f2 = a0->f2 * 80 / 4096;
+            e->f16 = 0x18D;
+            if (a1 == 0)
+            {
+                e->f18 = 0x1600;
+            }
+            else
+            {
+                e->f18 = 0x1603;
+            }
+        }
+    }
+}
 
 void func_80093484(Unk8009351C *a0, int a1)
 {

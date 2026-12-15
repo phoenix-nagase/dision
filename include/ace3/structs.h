@@ -333,7 +333,8 @@ typedef struct {
     s32 f5C8;
     char pad5CC[0x34];
     Unk800BCF90_600 f600;
-    char pad1098[0x2328];
+    s32 f1098;
+    char pad109C[0x2324];
     s32 f33C0;
     char pad33C4[0x5A0];
     s32 f3964;
@@ -454,5 +455,33 @@ typedef struct {
     char padC[8];
     s32 f14;
 } Unk8009A484;
+
+/* A slot of the pool at 0x1098 of Unk800BCF90 (func_8007FDB4 hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s16 f10;
+    s16 f12;
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    s16 f1A;
+} Unk800BCF90_1098;
+
+/* What func_80093324 fills a slot from. */
+typedef struct {
+    char pad0[2];
+    s16 f2;
+    s16 f4;
+    s16 f6;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+} Unk80093324;
 
 #endif /* ACE3_STRUCTS_H */
