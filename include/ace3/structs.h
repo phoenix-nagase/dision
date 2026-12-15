@@ -283,6 +283,8 @@ typedef struct {
     u8 f10;
     u8 f11;
     u8 f12;
+    char pad13[9];
+    s32 f1C;
 } Unk800C6D60;
 
 /* The primitives of the seven parts func_8005E178 draws, behind one tag. */
@@ -303,5 +305,7 @@ typedef struct { s32 v[6]; } Unk80024718;
 typedef struct { s32 f0; s32 f4; s32 f8; char padC[0x46]; s16 f52; } Unk800BD094;
 
 typedef struct { s32 v[8]; } Unk800246F8;
+
+typedef struct { s16 f0; u8 f2; u8 f3; u8 f4; char pad5[3]; s16 f8; s16 fA; } Unk800C7170;
 
 #endif /* ACE3_STRUCTS_H */
