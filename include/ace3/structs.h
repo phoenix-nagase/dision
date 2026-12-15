@@ -167,6 +167,11 @@ typedef struct {
 } Unk800BCE54_258;
 
 typedef struct {
+    char pad0[0x1C];
+    u8 f1C;
+} Unk800BCE54_268;
+
+typedef struct {
     char pad0[4];
     s32 f4;
     s32 f8;
@@ -182,6 +187,8 @@ typedef struct {
     Unk800BCE54_244 f244;
     char pad250[8];
     Unk800BCE54_258 **f258;
+    char pad25C[0xC];
+    Unk800BCE54_268 *f268;
 } Unk800BCE54;
 
 /* The scratchpad as the drawing functions of game_800581C4 lay it out. */
@@ -433,10 +440,11 @@ typedef struct {
     s32 fF8[4];
     char pad108[3];
     s8 f10B;
-    char pad10C[8];
+    s32 f10C;
+    s32 f110;
     s32 f114[21];
     s32 f168;
-    char pad16C[4];
+    s32 f16C;
     s32 f170;
 } Unk1F80001C;
 

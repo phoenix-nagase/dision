@@ -850,7 +850,100 @@ void func_80095018(s32 *a0, int a1, int a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095074);
+void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+{
+    int k;
+    int m;
+    int col;
+    u_long *p;
+
+    if (D_800BCE54->f244.f0->f2 & 0x100)
+    {
+        k = D_800BCE54->f268->f1C;
+        k++;
+    }
+    else
+    {
+        k = 0;
+    }
+    if ((s16)a1->f28 != 0)
+    {
+        m = (s16)a1->f28;
+        if (m & 1)
+        {
+            func_80095298(a0, a1, 0);
+        }
+        if (m & 3)
+        {
+            func_8009546C(a0, a1, 1);
+        }
+        if (m & 6)
+        {
+            func_8009546C(a0, a1, 2);
+        }
+        if (k != 0)
+        {
+            func_80095CB8(a0, a1, k);
+        }
+        if (m & 0xC)
+        {
+            func_8009546C(a0, a1, 3);
+        }
+        if (m & 8)
+        {
+            if (a1->f170 != 0)
+            {
+                a1->fF8[4] = a1->f10C;
+                func_8009546C(a0, a1, 4);
+            }
+            else
+            {
+                func_80095298(a0, a1, 4);
+            }
+        }
+        if ((m & 0x10) && a1->f16C != 0)
+        {
+            func_80095298(a0, a1, 5);
+        }
+    }
+    else
+    {
+        col = ratan2(a0->fC, 0x7FFF) << 2;
+        if (col < a0->f14)
+        {
+            col = a1->fF8[0];
+        }
+        else
+        {
+            k = 0;
+            if (-a0->fC >= a1->f110)
+            {
+                col = a1->fF8[4];
+            }
+            else
+            {
+                col = -1;
+                if (a1->f16C != 0)
+                {
+                    col = a1->f10C;
+                }
+            }
+        }
+        if (col >= 0)
+        {
+            p = a0->f4;
+            p[0] = ((u_long)(p + 4) << 8 >> 8) | 0x03000000;
+            p[1] = col | 0x60000000;
+            p[2] = a1->fE8[0];
+            p[3] = 0x00F00140;
+            a0->f4 = p + 4;
+        }
+        if (k != 0)
+        {
+            func_80095CB8(a0, a1, k);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095298);
 
