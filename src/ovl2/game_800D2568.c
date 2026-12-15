@@ -3356,7 +3356,17 @@ int func_800EB98C(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB9EC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EBBD0);
+int func_800EBBD0(void)
+{
+    if (*(int *)(D_80112DA8 + 0x14) == 0) {
+        OVL2_GS->f86 = OVL2_GS->f86 + 1;
+        if ((unsigned char)D_800BCE48[0x10] == 0x8F) {
+            D_80112DF8[7] = 0x20;
+        } else {
+            D_80112DF8[7] = 1;
+        }
+    }
+}
 
 void func_800EBC3C(void)
 {
