@@ -41,6 +41,7 @@ extern char D_800C7160[];
 extern Unk800B1074 D_800B1074[];
 extern Unk800B1074 D_800B107C[];
 extern Unk800B1074 D_800B1084[];
+extern u16 D_800104AC[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
@@ -494,7 +495,29 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003C690);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003CB90);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D08C);
+void func_8003D08C(Unk80063E4C *arg0)
+{
+    s32 *out;
+    s32 *p;
+    u16 *q;
+
+    p = *(s32 **)((char *)arg0 + 4);
+    out = (s32 *)0x1F800100;
+    out[0] = p[0] >> 12;
+
+    p = *(s32 **)((char *)arg0 + 4);
+    out[1] = p[2] >> 12;
+
+    q = *(u16 **)((char *)arg0 + 8);
+    out[2] = ((s16)D_800104AC[q[1] & 0x3FFF]) >> 2;
+
+    q = *(u16 **)((char *)arg0 + 8);
+    out[3] = ((s16)D_800104AC[(q[1] & 0x3FFF) + 0x1000]) >> 2;
+
+    q = *(u16 **)((char *)arg0 + 8);
+    out[4] = *(s16 *)(q + 1);
+    D_800BCFB0 = (Unk800BCFB0 *)((s32)out);
+}
 
 void func_8003D138(void)
 {

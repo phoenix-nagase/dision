@@ -13,6 +13,14 @@ extern void CdFlush(void);
 extern void ResetGraph(int);
 extern void PadStopCom(void);
 extern int StopCallback(void);
+extern char D_80120000[];
+typedef struct {
+    void (*func)();
+    int pad;
+    int a0;
+    int a1;
+    int a2;
+} S_801C4EE0_t;
 typedef struct {
     short x, y;
     unsigned short w, h;
@@ -83,7 +91,56 @@ void func_80124120(int a0, int a1, int a2, int a3, int a4)
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124188);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124220);
+void func_80124220(void) {
+    S_801C4EE0_t *p = (S_801C4EE0_t *)D_801C4EE0;
+    int i;
+
+    for (i = 0; i < 1000; i++) {
+        void (*f)();
+        f = p->func;
+        if (f) {
+            if (p->a0) goto L294; /* FAKE(goto): the dispatch on argument count is a chain of labels */
+            if (p->a1) goto L2D0;
+            if (p->a2) goto L294;
+            f();
+            goto end_if;
+        L294:
+            if (p->a1) goto L2D0;
+            if (p->a2) goto L300;
+            {
+                int a0;
+                void (*g)();
+                a0 = p->a0;
+                g = p->func;
+                g(a0);
+            }
+            goto end_if;
+        L2D0:
+            if (p->a2) goto L300;
+            {
+                int a0, a1;
+                void (*g)();
+                a0 = p->a0;
+                a1 = p->a1;
+                g = p->func;
+                g(a0, a1);
+            }
+            goto end_if;
+        L300:
+            {
+                int a0, a1;
+                void (*g)();
+                a0 = p->a0;
+                a1 = p->a1;
+                g = p->func;
+                g(a0, a1, p->a2);
+            }
+        end_if:
+            ;
+        }
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124348);
 
@@ -135,7 +192,18 @@ INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122488);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801250EC);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80125258);
+void func_80125258(char *arg)
+{
+    unsigned short *p = (unsigned short *)(arg + 0x2F650);
+    char *q = arg + 0x28000;
+
+    if (*(int *)(q + 0x6F30) != *(int *)D_80120000 - 1)
+        return;
+
+    p[0] = p[0] - 0x32;
+    p[1] = p[1] + 0x1E;
+    p[2] = p[2] + 0x64;
+}
 
 void func_801252B4(void *arg0)
 {

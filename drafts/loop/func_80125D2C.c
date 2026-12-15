@@ -1,0 +1,47 @@
+/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: size differs: retail 284, built 288 (57 word(s) differ word by word) */
+#include "common.h"
+#include "psyq/kernel.h"
+#include "psyq/libapi.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libgpu.h"
+#include "psyq/libgte.h"
+#include "psyq/libspu.h"
+#include "psyq/libpress.h"
+#include "sdk_internal.h"
+
+struct GpuSysState {
+    u8 flag;
+    s16 w;
+    s16 h;
+};
+
+extern struct GpuSysState D_80192F2A;
+extern void (*D_80192F24)();
+extern char D_801229F8[];
+extern char D_80122A04[];
+extern char D_80122A18[];
+
+void func_80125D2C(char *name, RECT *rect)
+{
+    if (D_80192F2A.flag == 1) {
+        if (rect->w > D_80192F2A.w ||
+            rect->w + rect->x > D_80192F2A.w ||
+            rect->y > D_80192F2A.h ||
+            rect->y + rect->h > D_80192F2A.h ||
+            rect->w <= 0 ||
+            rect->x < 0 ||
+            rect->y < 0 ||
+            rect->h <= 0) {
+            D_80192F24(D_801229F8, name);
+        } else {
+            return;
+        }
+    } else if (D_80192F2A.flag == 2) {
+        D_80192F24(D_80122A18, name);
+    } else {
+        return;
+    }
+
+    D_80192F24(D_80122A04, rect->x, rect->y, rect->w, rect->h);
+}

@@ -1,52 +1,36 @@
-/* claude-sonnet-5-5, round 2 of 2: size differs: retail 284, built 288 (67 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 3 of 6: 24 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-} Local33C0;
+extern u8 *D_800BCF90;
 
-extern char *D_800BCF90;
-
-void func_80082C1C(void *a0, void *a1)
+void func_80082C1C(void *arg0, void *arg1)
 {
-    s32 *p = a0;
-    s32 *q = a1;
-    Local33C0 *r;
-    int x, y, z;
-    int v;
+    s32 x, y, z;
+    Unk800BCF90_33C0 *p;
+    s32 r;
 
-    r = (Local33C0 *)func_8007FDB4((s32 *)(D_800BCF90 + 0x600), 3, 7);
-    if (r != 0) {
-        x = q[0];
-        y = q[1];
-        z = q[2];
-        r->f4 = p[0] - x;
-        r->f8 = p[1] - y;
-        r->f16 = 0x87;
-        r->fC = p[2] - z;
-        v = rand();
-        r->f0 = (v & 1) + 4;
-        r->f2 = (v & 3) + 0x28;
-        x = ((-x) >> 6) - 0x40 + (v & 0x7F);
-        y = ((-y) >> 6) - 0x40 + ((v >> 3) & 0x7F);
-        z = ((-z) >> 6) - 0x40 + ((v >> 6) & 0x7F);
-        r->f10 = x;
-        r->f12 = y;
-        r->f14 = z;
-        r->f18 = 0x111;
-        r->f1A = (v & 0x3F) + 0xF0;
-    }
+    p = func_8007FDB4((s32 *)(D_800BCF90 + 0x600), 3, 7);
+    if (p == 0)
+        return;
+
+    x = ((s32 *)arg1)[0];
+    y = ((s32 *)arg1)[1];
+    ((s32 *)p)[1] = ((s32 *)arg0)[0] - x;
+    z = ((s32 *)arg1)[2];
+    ((s32 *)p)[2] = ((s32 *)arg0)[1] - y;
+    ((s32 *)p)[3] = ((s32 *)arg0)[2] - z;
+    ((s16 *)p)[11] = 0x87;
+
+    r = rand();
+
+    ((s16 *)p)[0] = (r & 1) + 4;
+    ((s16 *)p)[1] = (r & 3) + 0x28;
+    ((s16 *)p)[8] = ((-x >> 6) - 0x40) + (r & 0x7F);
+    ((s16 *)p)[9] = ((-y >> 6) - 0x40) + ((r >> 3) & 0x7F);
+    ((s16 *)p)[10] = ((-z >> 6) - 0x40) + ((r >> 6) & 0x7F);
+    ((s16 *)p)[12] = 0x111;
+    ((s16 *)p)[13] = (r & 0x3F) + 0xF0;
 }

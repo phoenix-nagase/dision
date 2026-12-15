@@ -26,7 +26,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009D694);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padSetActAlign);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DAF4);
+void func_8009DAF4(char *p)
+{
+    p[0x37] = 0x4D;
+    p[0x36] = 6;
+    *(int *)(p + 0x2C) = *(int *)(p + 0x20);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DB10);
 
@@ -44,12 +49,35 @@ void _padCmdParaMode(unsigned char *p, int mode)
     p[0x36] = 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DD44);
+void func_8009DD44(char *p)
+{
+    p[0x37] = 0x45;
+    *(int *)(p + 0x2C) = 0;
+    p[0x36] = 0;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DD58);
+void func_8009DD58(unsigned char *p, unsigned char v)
+{
+    p[0x37] = 0x4C;
+    *(unsigned char **)(p + 0x2C) = p + 0x24;
+    p[0x24] = v;
+    p[0x36] = 1;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DD78);
+void func_8009DD78(u8 *p, u8 c)
+{
+    p[0x37] = 0x46;
+    *(u32 *)(p + 0x2C) = (u32)(p + 0x24);
+    p[0x24] = c;
+    p[0x36] = 1;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DD98);
+void func_8009DD98(char *p, char v)
+{
+    p[0x37] = 0x47;
+    *(char **)(p + 0x2C) = p + 0x24;
+    p[0x24] = v;
+    p[0x36] = 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DDB8);

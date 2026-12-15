@@ -1,34 +1,37 @@
-/* claude-sonnet-5-5, round 1 of 2: size differs: retail 208, built 220 (50 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 3 of 6: size differs: retail 208, built 216 (50 word(s) differ word by word) */
 #include "common.h"
 
 extern unsigned short D_80194D48[];
 extern unsigned short D_80194D60[];
 
-unsigned short _spu_note2pitch(int key, int note, int a2, int pitch)
+int _spu_note2pitch(int a0, int a1, int a2, int a3)
 {
-    int sum;
-    int frac;
-    short n;
-    short rem;
+    unsigned short v1;
+    unsigned short low7;
+    short x;
+    int q;
     int oct;
-    short shift;
     int r;
+    unsigned int res;
+    int s;
 
-    sum = (pitch + note) & 0xFFFF;
-    n = a2 + (sum >> 7) - key;
-    frac = sum & 0x7F;
-    oct = n / 12;
-    rem = n % 12;
-    shift = oct - 2;
-    if (rem < 0) {
-        rem += 12;
-        shift = oct - 3;
+    a3 += a1;
+    v1 = a3;
+    x = (short)(a2 + (v1 >> 7) - a0);
+    q = x / 12;
+    low7 = v1 & 0x7F;
+    oct = q - 2;
+    r = x - q * 12;
+    if ((short)r < 0) {
+        r += 12;
+        oct = q - 3;
     }
-    r = (D_80194D48[rem] * D_80194D60[frac]) >> 16;
-    if (shift < 0) {
-        r = (r + (1 << (-shift - 1))) >> -shift;
+    res = (D_80194D48[(short)r] * D_80194D60[low7]) >> 16;
+    if ((short)oct >= 0) {
+        res = 0x3FFF;
     } else {
-        r = 0x3FFF;
+        s = -(short)oct;
+        res = (res + (1 << (s - 1))) >> s;
     }
-    return r;
+    return res & 0xFFFF;
 }

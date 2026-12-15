@@ -1,49 +1,60 @@
-/* claude-sonnet-5-5, round 2 of 2: size differs: retail 276, built 280 (64 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 5 of 7: 28 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern void func_800807A4(void *, void *, int);
+extern void func_800807A4(int *, int *, int);
 
-void func_8007FCA0(int mode, int *in)
+void func_8007FCA0(int mode, int *p)
 {
-    int p[3];
-    int pad;
-    int q[3];
-    int p0, p1, p2;
-    int a, b, c;
-    unsigned w;
-    unsigned s;
-    unsigned r;
+    int a[3];
+    int b[3];
+    int x, y, z;
+    int xh, zh, yh;
+    int bx, by, bz;
+    int shift;
+    int mask;
+    int byte;
 
-    p0 = in[1] << 12;
-    p1 = in[2] << 12;
-    p2 = in[3] << 12;
-    p[0] = p0;
-    p[1] = p1;
-    p[2] = p2;
-    a = in[1] >> 20;
-    c = in[3] >> 20;
-    q[0] = a << 12;
-    q[2] = c << 12;
-    b = in[2] >> 20;
-    q[1] = b << 12;
-    if (mode == 0) {
-        w = in[4];
-        func_800807A4(p, q, (w & 0xFFF) | (((w >> 12) & 0xFFF) << 16));
-    } else if (mode == 1) {
-        w = in[4];
-        s = w & 0xFFF;
-        r = (w >> 12) & 0xFFF;
-        if (s != 0) {
-            q[0] = q[0] << s;
-            q[1] = q[1] << s;
-            q[2] = q[2] << s;
+    x = p[1] << 12;
+    y = p[2] << 12;
+    z = p[3] << 12;
+    a[0] = x;
+    a[1] = y;
+    a[2] = z;
+
+    xh = p[1] >> 20;
+    zh = p[3] >> 20;
+    yh = p[2] >> 20;
+    bx = xh << 12;
+    bz = zh << 12;
+    b[0] = bx;
+    b[2] = bz;
+    by = yh << 12;
+    b[1] = by;
+
+    switch (mode) {
+    case 0:
+        func_800807A4(a, b, (((unsigned int *)p)[4] & 0xFFF) | (((((unsigned int *)p)[4] >> 12) & 0xFFF) << 16));
+        break;
+    case 1:
+        {
+            unsigned int w;
+            w = ((unsigned int *)p)[4];
+            byte = ((u8 *)p)[2];
+            shift = w & 0xFFF;
+            mask = (w >> 12) & 0xFFF;
+            if (shift != 0) {
+                b[0] = bx << shift;
+                b[1] = by << shift;
+                b[2] = bz << shift;
+            }
+            b[0] += x;
+            b[2] += z;
+            b[1] += y;
+            func_80083054(a, b, mask, byte);
         }
-        q[0] = q[0] + p0;
-        q[2] = q[2] + p2;
-        q[1] = q[1] + p1;
-        func_80083054(p, q, r, ((unsigned char *)in)[2]);
+        break;
     }
 }

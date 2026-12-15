@@ -1,51 +1,56 @@
-/* claude-sonnet-5-5, round 2 of 2: size differs: retail 296, built 292 (22 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: 4 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-extern void func_80077768(void *a, int b);
+extern void func_80077768(Unk800BCE54_28 *arg0, s32 arg1);
 
-Unk800BCE4C *func_80038F00(short *p)
-{
+void *func_80038F00(void *arg0) {
     Unk800BCE54_28 *s0;
-    int a3, a1, a2, mode;
-    unsigned w, sel;
-    Unk800BCE4C *r;
+    Unk800BCE4C **p;
+    Unk800BCE4C *a2ptr;
+    int v0, a3, a1, a2, v1;
+    u32 word;
 
     s0 = D_800BCE54->f28;
+    v0 = *(s16 *)((char *)arg0 + 2);
     a3 = s0->f24;
     a1 = s0->f28;
     a2 = s0->f2A;
-    mode = 0;
-    if (p[1] != 0 && a3 != p[1]) {
-        a3 = p[1];
-        mode = 1;
+    v1 = 0;
+    if (v0 != 0 && a3 != v0) {
+        a3 = v0;
+        v1 = 1;
     }
-    if (p[2] != 0 && a1 != p[2]) {
-        a1 = p[2];
-        mode = 2;
+    v0 = *(s16 *)((char *)arg0 + 4);
+    if (v0 != 0 && a1 != v0) {
+        a1 = v0;
+        v1 = 2;
     }
-    if (p[3] != 0 && a2 != p[3]) {
-        a2 = p[3];
-        mode = 2;
+    v0 = *(s16 *)((char *)arg0 + 6);
+    if (v0 != 0 && a2 != v0) {
+        a2 = v0;
+        v1 = 2;
     }
-    if (mode == 1) {
+    if (v1 == 1) {
         func_80077768(s0, a3);
-    } else if (mode == 2) {
-        func_800777B0(s0, a1, a2, a3, *(int *)((char *)D_800BCE54 + 0x288));
+    } else if (v1 == 2) {
+        func_800777B0(s0, a1, a2, a3, *(s32 *)((char *)D_800BCE54 + 0x288));
     }
     a1 = 0x2000;
-    w = *(unsigned *)p;
-    sel = (w >> 8) & 3;
-    r = D_800BCE5C[0];
-    if (sel != 0) {
-        r = *(Unk800BCE4C **)((char *)D_800BCE5C + ((w >> 8) & 0xFC));
-        if (sel == 1)
+    word = *(u32 *)arg0;
+    v1 = (word >> 8) & 3;
+    p = D_800BCE5C;
+    a2ptr = p[0];
+    if (v1 != 0) {
+        a2ptr = p[(word >> 8) & 0x3F];
+        if (v1 == 1) {
             a1 = 1;
-        else if (sel == 2)
+        } else if (v1 == 2) {
             a1 = 2;
+        }
     }
-    func_800793C4(s0, a1, r);
-    return (Unk800BCE4C *)(p + 4);
+    func_800793C4(s0, a1, a2ptr);
+    return (void *)((char *)arg0 + 8);
 }
