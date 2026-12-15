@@ -20,6 +20,7 @@ u8 D_800BCEA3;
 extern Unk800C65F0 D_800C65F0;
 extern Unk800C5A10 D_800C5A10[];
 extern s16 D_800104AC[];
+extern s16 D_8001A4B0[];
 Unk800BCE94 D_800BCE94;
 extern Unk800B03AC D_800B03AC[];
 Unk800BCE88 *D_800BCE88;
@@ -988,11 +989,52 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030BDC);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001A4B0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030D54);
-
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001B4B4);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800234B8);
+int func_80030D54(int a0, int a1)
+{
+    int i = 0;
+    int oct = 0;
+    int flip = 0;
+    int tbl[8] = { 0, 0x1000, 0x2000, 0x1000, 0x4000, 0x3000, 0x2000, 0x3000 };
+    int v;
+
+    if (a1 == 0 && a0 == 0) {
+        return 0;
+    }
+    if (a0 < 0) {
+        oct += 4;
+        a0 = -a0;
+        flip ^= 1;
+    }
+    if (a1 < 0) {
+        oct += 2;
+        a1 = -a1;
+        flip ^= 1;
+    }
+    if (a0 < a1) {
+        if (a1 != 0) {
+            i = (a0 << 11) / a1;
+        }
+    } else {
+        if (a1 != a0) {
+            oct += 1;
+            flip ^= 1;
+        }
+        if (a0 != 0) {
+            i = (a1 << 11) / a0;
+        }
+    }
+    v = D_8001A4B0[i];
+    if (flip) {
+        v = -v;
+    }
+    v += tbl[oct];
+    if (v >= 0x2000) {
+        v -= 0x4000;
+    }
+    return v;
+}
 
 int func_80030EB8(int a0)
 {
