@@ -5,6 +5,11 @@
 
 #include "structs.h"
 
+extern void func_800257E8(void);
+extern void func_80025B00(void);
+extern void func_80025DDC(void);
+extern void func_80025E38(void);
+extern void func_80025EA0(void);
 extern int func_800267A8(unsigned char *a0, unsigned char *a1);
 extern int func_800271A0(int);
 extern int func_80027478(int);
@@ -13,13 +18,17 @@ extern char *func_80027608(int, int, char *);
 extern void func_800276C8(char *, int, int, int);
 extern s32 func_800277F0(char *, int, int, int);
 s32 func_80028074(char *, void *, void *);
+extern void func_800287BC(short *dst, short *src);
+extern void func_800287E4(Unk800287E4 *dst, Unk800287E4 *src);
 extern void func_80028848(int, void *);
+extern void func_80028BC0(void *arg0);
 extern void func_8002937C(void *);
 void func_8002722C(void *, s32);
 s32 **func_80027338(void *);
 void *func_80027410(s32);
 extern char *func_8002939C(int arg);
 u32 func_8002B5FC(void);
+extern void func_8002BCD8(void);
 extern int func_8002C580(int);
 extern int func_8002C5E0(int);
 extern int func_8002C6A8(int, int);
@@ -28,9 +37,11 @@ void func_8002C8B8(int, int, void (*)(void));
 extern void func_8002C8D8(void *, int, int);
 extern void func_8002C928(int, int, int, int, void *);
 s32 func_8002CAD0(void);
+extern void func_8002CBCC(void);
 void func_8002CC44(s32, s32, s32);
 extern s32 func_8002CA2C(u32 *arg0);
 u_long *func_8002D3F4(u_long *arg0, u_long *arg1);
+extern void func_8002D880(int a0);
 extern int func_8002D96C(int);
 extern int func_8002DD38(int);
 extern s32 func_8002DB4C(s32);
