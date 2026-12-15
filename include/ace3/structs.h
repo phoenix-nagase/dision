@@ -449,7 +449,9 @@ typedef struct {
     u_int *f10[2];
     RECT f18[2];
     u_short f28[4];
-    u_short f30[0x8802];
+    u_short f30[0x8800];
+    s16 f11030;
+    s16 f11032;
     s16 f11034;
     s16 f11036;
     s32 f11038;
@@ -635,5 +637,19 @@ typedef struct { char pad0[0x3C]; u_long *f3C; } Unk800BD044;
 typedef struct { char pad0[2]; u8 f2[2]; } Unk800B1FC4;
 
 typedef struct { char pad0[0x14]; s32 f14; } Unk800BCF50;
+
+/* What func_80056CAC fills and func_80056B88 copies into Unk800BD048. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    u_int *f10[2];
+    u_int *f18[2];
+    s16 f20;
+    s16 f22;
+    s16 f24;
+    s16 f26;
+} Unk80056B88;
 
 #endif /* ACE3_STRUCTS_H */
