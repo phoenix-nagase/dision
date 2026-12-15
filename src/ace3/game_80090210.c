@@ -1206,7 +1206,74 @@ void func_800949AC(Unk1F80001C *a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094AC8);
+#define PT(i, k) ((s16 *)a1->f2C[i])[k]
+
+int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
+{
+    int h;
+    int sh;
+    int w;
+    int i;
+    int t;
+    int x;
+    int y;
+
+    h = -a0->fC;
+    sh = 2;
+    if (h > 0x8FFE)
+    {
+        sh = 3;
+    }
+    PT(0, 1) = (h + D_800BCE54->f244.f0->f22 * 2) >> sh;
+    PT(1, 1) = (h + D_800BCE54->f244.f0->f20 * 2) >> sh;
+    PT(2, 1) = (h + D_800BCE54->f244.f0->f10 * 2) >> sh;
+    PT(3, 1) = (h + (D_800BCE54->f244.f0->f10 >> 1)) >> sh;
+    PT(4, 1) = h >> sh;
+    w = 0x3BFF88 / a0->f1A;
+    for (i = 0; i < 5; i++)
+    {
+        PT(i, 0) = -w;
+        PT(i, 2) = w;
+        PT(i, 3) = PT(i, 1);
+        if (i == 2)
+        {
+            w >>= 1;
+        }
+    }
+    a1->f7C[0] = a1->f7C[1] = 0x7FFF >> (sh - 1);
+    a1->f7C[2] = 0x7800 >> (sh - 1);
+    a1->f7C[3] = 0x7800 >> sh;
+    if (a1->f170 != 0)
+    {
+        a1->f110 = 0x6800;
+        PT(4, 1) = PT(4, 3) = PT(4, 1) + 0xC00;
+    }
+    else if (a1->f16C != 0)
+    {
+        a1->f110 = (D_800BCE54->f28->f28 + D_800BCE54->f28->f2A) >> 1;
+        if (a1->f110 < 0x3400)
+        {
+            PT(4, 0) >>= 1;
+            PT(4, 2) >>= 1;
+        }
+    }
+    else
+    {
+        a1->f110 = 0x6800;
+    }
+    w = 4;
+    if (h < a1->f110)
+    {
+        gte_mtc2(a1->f110, 9);
+        gte_mtc2(h, 10);
+        w = 5;
+        gte_sqr0_1();
+        gte_mfc2(x, 25);
+        gte_mfc2(y, 26);
+        a1->f7C[4] = func_80083D88(x - y) >> sh;
+    }
+    return w;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094D10);
 

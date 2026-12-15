@@ -133,4 +133,6 @@
 
 #define gte_nccs() __asm__ volatile("nop\n\tnop\n\tnccs")
 
+#define gte_sqr0_1() __asm__ volatile("nop\n\tsqr 0")
+
 #endif
