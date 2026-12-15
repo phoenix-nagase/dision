@@ -3,6 +3,9 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
+/* Used by this file alone; defined in another. */
+int D_800BD0C8;
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009044C);
@@ -170,7 +173,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A944);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B4EC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B6AC);
+void func_8009B6AC(void)
+{
+    D_800BD0C8 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B6B8);
 
