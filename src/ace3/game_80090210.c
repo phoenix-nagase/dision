@@ -239,7 +239,35 @@ void func_80093944(void *arg)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800939D4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093B2C);
+u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3)
+{
+    int mode;
+    u_long y;
+
+    if (a3 == 0)
+    {
+        return prim;
+    }
+    mode = 1;
+    if (a3 < 0)
+    {
+        a3 = -a3;
+        mode = 2;
+    }
+    gte_ldfc0();
+    gte_ldrgbdir(0x62FFFFFF);
+    gte_lddp(0x1000 - a3);
+    prim[0] = *ot | 0x04000000;
+    *ot = (u_long)prim << 8 >> 8;
+    gte_dpcs_b();
+    prim[1] = ((mode & 3) << 5) | 0xE1000200;
+    mode = a2[0]; /* FAKE(var): mode reused for the first word; with a variable of its own the compiler knows mode is 1 or 2 and drops the & 3 above */
+    y = a2[1];
+    prim[3] = mode;
+    prim[4] = y;
+    gte_strgbo(prim, 8);
+    return prim + 5;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093BC4);
 
