@@ -21,13 +21,20 @@ typedef struct {
 } Unk800BCFEC;
 
 typedef struct Unk800BCEC0 {
-    char pad0[4];
+    s32 f0;
     s16 f4;
     s16 f6;
     s16 f8;
     char padA[0xA];
     s32 f14;
-    char pad18[0x27];
+    char pad18[4];
+    u8 f1C;
+    char pad1D[2];
+    u8 f1F;
+    VECTOR f20;
+    s32 f30;
+    s32 f34;
+    char pad38[7];
     u8 f3F;
     char pad40[0x20];
     u8 f60;
@@ -210,6 +217,7 @@ extern u8 D_800B18D4[][8];
 extern Unk800C6ED0 *D_800C6ED0[];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
+extern struct { char pad0[8]; s32 f8; Unk80071770 fC; char pad24[0x38]; } D_800C6630[2];
 extern u8 D_800B17E8[];
 extern Unk80071770 D_800C71A0[0x40];
 extern u8 D_800C77A0[0x40];
@@ -249,6 +257,8 @@ int func_8002DD7C(int a0);
 void func_8004197C(s32 arg0);
 s32 func_8002DB4C(s32 arg0);
 void func_80041920(s32 arg0, s32 arg1, s32 arg2);
+void func_8002F770(s32 *arg0, void *arg1);
+void func_8002F9AC(void *arg0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -352,7 +362,33 @@ s32 func_800476F0(s32 arg0)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004781C);
+s32 func_8004781C(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    VECTOR tgt;
+
+    p->f0 |= 0x3000000;
+    if (p->f1C == 2 || p->f1C == 4 || p->f1C == 9 || p->f1C == 0xA) {
+        tgt = D_800BCE5C[p->f1F]->f8;
+    } else {
+        tgt = p->f20;
+    }
+    if (tgt.vx + p->f30 >= e->f8.vx && tgt.vx - p->f30 <= e->f8.vx && tgt.vz + p->f30 >= e->f8.vz && tgt.vz - p->f30 <= e->f8.vz) {
+        p->f0 &= ~0x1000000;
+    }
+    if (p->f1C == 2 || p->f1C == 4 || p->f1C == 9 || p->f1C == 0xA) {
+        if (tgt.vx + p->f34 >= e->f8.vx && tgt.vx - p->f34 <= e->f8.vx && tgt.vz + p->f34 >= e->f8.vz && tgt.vz - p->f34 <= e->f8.vz
+            && tgt.vy + 0x800000 >= e->f8.vy && tgt.vy - 0x800000 <= e->f8.vy) {
+            p->f0 &= ~0x2000000;
+        }
+    } else {
+        if (tgt.vx + p->f34 >= e->f8.vx && tgt.vx - p->f34 <= e->f8.vx && tgt.vz + p->f34 >= e->f8.vz && tgt.vz - p->f34 <= e->f8.vz) {
+            p->f0 &= ~0x2000000;
+        }
+    }
+    return 0;
+}
 
 s32 func_80047A54(void)
 {
