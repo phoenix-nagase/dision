@@ -229,8 +229,12 @@ extern void func_80081D4C(void *, void *);
 extern void func_800822A4(void *, void *, void *, unsigned int);
 extern void func_80082B54(int *, int, int);
 extern void func_80082C1C(void *, void *);
+void func_80082E80(VECTOR *, VECTOR *, s32);
 extern void func_800833C8(int, void *);
 extern int func_8008488C(int, int, int);
+void func_80084D04(void *, s32);
+void func_80084E6C(VECTOR *, VECTOR *);
+void func_80084F6C(s32, s32);
 extern void func_80087168(); /* PROTO: callers pass int * and int arguments */
 extern void func_8008721C(); /* PROTO: callers pass int * and int arguments */
 extern void func_800873E0(); /* PROTO: callers pass int * and int arguments */
@@ -239,7 +243,10 @@ extern void func_80087AD0(int, int, int);
 extern void func_80088A84(void);
 extern void func_80089BB4(void *, int, unsigned int);
 extern void func_80089C40(void);
+extern void func_80089D70(int *base);
+extern void func_80089ED8(int *flags);
 extern int func_8008F950(int, int, int);
+void func_80090148(void *);
 u_long *func_80090A74(Unk80090A74 *, u_long *, u_long *);
 u_long *func_80090BF8(Unk80090A74 *, u_long *, POLY_FT4 *);
 u_long *func_80090ED0(Unk80090A74 *, u_long *, POLY_FT4 *);
@@ -255,9 +262,11 @@ extern int func_80083F40(int, int, int);
 u_long *func_80084474(u_long *, u_long *, int);
 void func_80089CD8(); /* PROTO: only its address is taken (func_8009423C); its arguments are not known yet */
 void func_8008DE18(POLY_FT4 *, s32 *);
+extern void func_80091654(u16 *a0);
 extern int func_80092014(VECTOR *a0, VECTOR *a1);
 extern void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3);
 void func_8009236C(void *, void *, void *);
+extern void func_800928F4(Unk800928F4 *a0);
 extern Unk800BCF90_60C *func_80092B04(void);
 extern void func_80093944(void *);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
