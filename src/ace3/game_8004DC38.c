@@ -221,7 +221,18 @@ s32 func_800513D8(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051414);
+void func_80051414(void)
+{
+    s32 i;
+    for (i = 0; i < 0x20; i++) {
+        if ((~D_800BCE4C[i]->f0 & 0xC000) == 0) {
+            func_80051A54(i);
+        }
+    }
+    if (D_800BCE60->f38C != 0x29) {
+        func_80051840();
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051498);
 
