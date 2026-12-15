@@ -165,14 +165,20 @@ typedef struct {
     u16 f20;
     u16 f22;
     u16 f24;
-    char pad26[8];
+    char pad26[2];
+    u16 f28; /* the texture page, f2A the palette */
+    u16 f2A;
+    s16 f2C;
     s16 f2E;
-    char pad30[8];
+    s16 f30;
+    s16 f32;
+    s16 f34;
+    s16 f36;
     u8 f38;
     u8 f39;
     u8 f3A;
     u8 f3B;
-    char pad3C[4];
+    void *f3C;
     u8 f40;
     u8 f41;
     u8 f42;
