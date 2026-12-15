@@ -66,6 +66,7 @@ u8 D_800BCEF0;
 Unk800BCEB8 *D_800BCEB8;
 extern Unk800C6E90 *D_800C6E90[];
 extern char D_800B20A8[];
+extern Unk80050FA8 *D_800C7110[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -986,7 +987,56 @@ s32 func_80050BB4(s32 arg0)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80050DE8);
+s32 func_80050DE8(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk80050FA8 *tbl = D_800C7110[D_800BCEF8[arg0].f30->f2];
+    Unk80050FA8 *e;
+    Unk800BCE4C *o;
+    Unk800BCE4C *pl;
+    if (p->f1D == 0) {
+        p->f38 = 0;
+        p->f1D = 1;
+        func_80050FA8(p, &tbl[p->f38]);
+        return 1;
+    }
+    o = D_800BCE5C[arg0];
+    pl = D_800BCE5C[0];
+    if (o->f48 == 0x2C && pl->f4E < 0) {
+        p->f63 = 0x32;
+        p->f61 = 9;
+        return 0;
+    }
+    arg0 = p->f0; /* FAKE(var): the flags share the parameter's variable; a local of their own swaps two registers */
+    e = &tbl[p->f38];
+    if (!(arg0 & 0x400000)) {
+        switch (e->f3) {
+        case 1:
+            if (p->f88 < e->f4) {
+                p->f0 = arg0 | 0x400000;
+            }
+            break;
+        case 2:
+            if (p->f66 >= e->f4) {
+                p->f0 = arg0 | 0x400000;
+            }
+            break;
+        }
+        if (!(p->f0 & 0x400000)) {
+            goto end; /* FAKE(goto): skips the advance when the step has not ended; an if around the advance re-tests the flag */
+        }
+    }
+    p->f38++;
+    func_80050FA8(p, &tbl[p->f38]);
+    if (p->f63 == 0xFF) {
+        p->f1C = p->f63;
+        return 0;
+    }
+    p->f0 &= ~0x400000;
+end:
+    p->f3D = 0xD;
+    return 1;
+}
 
 s32 func_80050FA8(Unk800BCEC0 *arg0, Unk80050FA8 *arg1)
 {
