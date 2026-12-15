@@ -1,28 +1,30 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 156, built 152 (36 word(s) differ word by word) */
+/* claude-opus-5-5, round 1 of 2: 2 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-extern unsigned char D_80112DC8[];
+extern unsigned char *D_80112DC8;
 
 int func_8010417C(int a0, int a1, short a2)
 {
-    int a3 = a0;
-    int v1 = a1;
+    short x = a0;
+    short y = a1;
+    short idx;
 
     if (a2 == 1) {
-        a3 = a0 + 1;
+        x = a0 + 1;
     }
     if (a2 == 2) {
-        v1 = a1 + 1;
+        y = a1 + 1;
     }
     if (a2 == 3) {
-        a3 = a3 + 1;
-        v1 = v1 + 1;
+        x++;
+        y++;
     }
 
-    a0 = (short)a3;
-    v1 = (short)v1 + 0x80;
-    a0 += v1 * 258 + 0x80;
-    a0 = (a0 + ((unsigned)a0 >> 31)) << 15 >> 16;
-
-    return ((D_80112DC8[a0] >> ((a3 & 1) << 2)) & 0xF) << 7;
+    idx = (x + (y + 0x80) * 258 + 0x80) / 2;
+    return ((D_80112DC8[idx] >> ((x & 1) << 2)) & 0xF) << 7;
 }

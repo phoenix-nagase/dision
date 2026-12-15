@@ -75,6 +75,8 @@ extern void func_800F3218(int);
 extern void func_800F3F2C(int);
 extern void func_800F4124(int);
 extern void func_800F4928(int a0, int a1, unsigned char *s);
+extern void func_800FC5A8(void);
+extern void func_800FC600(void *);
 extern void func_800FD770(int, int);
 extern int func_800FE764(int, int);
 extern void func_800FC148(void);

@@ -1,4 +1,4 @@
-/* claude-sonnet-5-5, round 2 of 5: 9 word(s) differ */
+/* claude-opus-5-5, round 2 of 2: 5 word(s) differ */
 #include "common.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
@@ -11,21 +11,19 @@ extern void func_80101AD4(int *a, int *b, int *c);
 
 void func_80101E4C(int *p, int *a1, int *a2)
 {
-    int t;
     int *c = a2;
     int *b = a1;
 
-    if (*(volatile int *)&p[7] == 1)
+    if (p[7] == 1)
     {
-        *(volatile int *)&p[7] = 2;
+        p[7] = 2;
     }
 
-    if (*(volatile int *)&p[7] == 3)
+    if (p[7] == 3)
     {
-        t = p[10];
-        if (t < 0x3C)
+        if (p[10] < 0x3C)
         {
-            p[10] = t + 1;
+            p[10]++;
         }
         else
         {

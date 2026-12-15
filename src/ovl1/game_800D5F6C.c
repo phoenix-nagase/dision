@@ -601,7 +601,17 @@ void func_800D7C60(s32 a, s32 b, s32 c)
     *(u8 *)&D_800DDA58->padC[2] = c;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7C88);
+void func_800D7C88(arg)
+    s16 arg;
+{
+    if (arg == -1) {
+        D_800DDA58->f40 = 0;
+        D_800DDA58->f41 = 0;
+    } else {
+        D_800DDA58->f40 = 1;
+        D_800DDA58->f41 = arg;
+    }
+}
 
 void func_800D7CD4(s32 arg0)
 {
@@ -773,7 +783,14 @@ void func_800D8980(u8 *str)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8AA0);
+void func_800D8AA0(__builtin_va_alist)
+    char *__builtin_va_alist;
+{
+    char buf[512];
+
+    D_800DDA58->f10 = func_8002877C(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
+    func_800D8980(buf);
+}
 
 s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
 {
@@ -845,7 +862,24 @@ void func_800D8F34(void) {
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8F3C);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9024);
+void *func_800D9024(LineQ *q, void *p, u_long *ot)
+{
+    LINE_F2 *l;
+
+    l = (LINE_F2 *)p;
+    p = (char *)p + sizeof(LINE_F2);
+    setLineF2(l);
+    setSemiTrans(l, q->semi);
+    l->r0 = q->r;
+    l->g0 = q->g;
+    l->b0 = q->b;
+    l->x0 = q->x0;
+    l->y0 = q->y0;
+    l->x1 = q->x1;
+    l->y1 = q->y1;
+    addPrim(ot, l);
+    return p;
+}
 
 void *func_800D90E8(LineQ *q, void *p, u_long *ot)
 {
@@ -857,7 +891,38 @@ void *func_800D90E8(LineQ *q, void *p, u_long *ot)
     return func_800D9024(q, r, ot);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9140);
+u8 *func_800D9140(u8 *src, u8 *dest, u32 *arg)
+{
+    u8 *p;
+    u32 v;
+
+    p = dest;
+    dest += 0x18;
+    p[3] = 5;
+    p[7] = 0x48;
+    *(u32 *)(p + 0x14) = 0x55555555;
+    if (src[0xF])
+    {
+        p[7] |= 2;
+    }
+    else
+    {
+        p[7] &= 0xFD;
+    }
+    v = *(u32 *)p;
+    p[4] = src[0xC];
+    p[5] = src[0xD];
+    p[6] = src[0xE];
+    *(u16 *)(p + 0x8) = *(u16 *)(src + 0x0);
+    *(u16 *)(p + 0xA) = *(u16 *)(src + 0x2);
+    *(u16 *)(p + 0xC) = *(u16 *)(src + 0x4);
+    *(u16 *)(p + 0xE) = *(u16 *)(src + 0x6);
+    *(u16 *)(p + 0x10) = *(u16 *)(src + 0x8);
+    *(u16 *)(p + 0x12) = *(u16 *)(src + 0xA);
+    *(u32 *)p = (v & 0xFF000000) | (*arg & 0xFFFFFF);
+    *arg = (*arg & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    return dest;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9230);
 
@@ -984,7 +1049,28 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA25C);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA2A8);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA340);
+int func_800DA340(void)
+{
+    int sum0;
+    int sum1;
+    int i;
+    short *p0;
+    short *p1;
+
+    sum0 = 0;
+    sum1 = 0;
+    p0 = func_800DA2A8(0);
+    p1 = func_800DA2A8(1);
+
+    for (i = 0; i < 100; i++)
+    {
+        sum0 += abs(*p0++);
+        sum1 += abs(*p1++);
+    }
+    sum0 /= 100;
+    sum1 /= 100;
+    return (short)((sum0 + sum1) / 2);
+}
 
 void func_800DA418(s32 arg0)
 {
@@ -997,7 +1083,14 @@ void func_800DA418(s32 arg0)
     func_800DA484(i);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA484);
+void func_800DA484(int arg0)
+{
+    int i = 5;
+
+    do {
+        i--;
+    } while (i >= 0);
+}
 
 void func_800DA49C(int c)
 {

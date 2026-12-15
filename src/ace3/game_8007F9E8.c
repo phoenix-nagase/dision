@@ -37,7 +37,15 @@ void func_800800E0(void *a0, int a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080140);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800804B8);
+void func_800804B8(int x, int a1, int a2)
+{
+    int *p;
+
+    a1 &= 0xF;
+    p = func_8007ECE8(1, (void *)x);
+    p[2] = (((p[2] & ~0xFF0) | ((a2 & 0xFF) << 4)) & ~0xF) | a1;
+    func_80080140(x, a1, a2);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080534);
 
@@ -45,7 +53,18 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008074C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800807A4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800809F0);
+void func_800809F0(void *a0, void *a1, void *a2, int a3)
+{
+    S_800809F0 *p;
+    int r;
+
+    r = func_80089E48(a2);
+    p = (S_800809F0 *)func_8007EEAC(0, a0, a1);
+    p->b2 = a3;
+    p->x = r;
+    p->y = r >> 16;
+    func_800807A4(a0, a1, r);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080A94);
 

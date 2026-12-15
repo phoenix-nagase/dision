@@ -1,4 +1,4 @@
-/* claude-sonnet-5-5, round 1 of 4: 15 word(s) differ */
+/* claude-opus-5-5, round 1 of 2: 14 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -30,16 +30,12 @@ void func_80067088(void *arg0, Unk1F800000 *arg1)
     Rec_80067088 *rec = (Rec_80067088 *)arg0;
     s16 *p;
 
-    if (rec->f0 >= 0) {
-        do {
-            p = rec->f98;
-            rec->fC = arg1->f4;
-            arg1->f4 = func_80066EF8(p[0], p[1], rec->f2C, arg1->f4, &arg1->f14);
-            rec->f10 = arg1->f4;
-            arg1->f4 = func_8006701C(p[4], rec->f40, arg1->f4);
-            rec->f14 = arg1->f4;
-            arg1->f4 = func_8006704C(p[2], rec->f48, arg1->f4);
-            rec++;
-        } while (rec->f0 >= 0);
+    while (rec->f0 >= 0) {
+        p = rec->f98;
+        rec->fC = arg1->f4;
+        rec->f10 = arg1->f4 = func_80066EF8(p[0], p[1], rec->f2C, arg1->f4, &arg1->f10);
+        rec->f14 = arg1->f4 = func_8006701C(p[4], rec->f40, arg1->f4);
+        arg1->f4 = func_8006704C(p[2], rec->f48, arg1->f4);
+        rec++;
     }
 }

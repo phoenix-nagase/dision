@@ -46,6 +46,11 @@ struct BF {
     unsigned e : 12;
     unsigned f : 3;
 };
+char *D_800BD080;
+struct Elem_8006C99C {
+    int f;
+    int pad[14];
+};
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -1539,7 +1544,24 @@ void func_80069D6C(void *a0)
         *(unsigned short *)((char *)a0 + 8) = v + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069D88);
+void func_80069D88(char *p)
+{
+    if (*(int *)p & 4)
+    {
+        char *q = p + 0x1C;
+        func_80080F10((int)q, 0);
+        func_8002F3C0(0x25, q, 0);
+    }
+    else
+    {
+        char *r = p + 0x1C;
+        func_80080F10((int)r, 0);
+        if ((*(int *)(p + 0x70) & 0x3F) < 2)
+        {
+            func_8002F3C0(0x1C, r, 0);
+        }
+    }
+}
 
 void func_80069E10(Unk800BCE4C *arg)
 {
@@ -1560,7 +1582,20 @@ void func_80069E10(Unk800BCE4C *arg)
     func_8002F3C0(0x1D, a3 + 0x1C, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069EC0);
+void func_80069EC0(int *arg)
+{
+    if (*arg & 4) {
+        arg += 7;
+        func_80080F10((int)arg, 1);
+        func_8002F3C0(0x1D, arg, 0);
+    } else {
+        int *q = arg + 7;
+        func_80080F10((int)q, 1);
+        if ((arg[0x1C] & 0x3F) < 2) {
+            func_8002F3C0(0x1C, q, 0);
+        }
+    }
+}
 
 void func_80069F48(S69F48 *x) {
     switch (x->s) {
@@ -1670,7 +1705,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C760);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_80024630);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C99C);
+void func_8006C99C(int a0)
+{
+    ((struct Elem_8006C99C *)(D_800BD080 + 0x15D4))[a0].f = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C9B8);
 
@@ -2990,7 +3028,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007D7E0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007DA1C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007DA98);
+void func_8007DA98(void)
+{
+    D_800BD0B0 = func_80027410(0x1C248);
+    func_8007DA1C();
+}
 
 void func_8007DAC8(void) {
     func_8007C9E8();

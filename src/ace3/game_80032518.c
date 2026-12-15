@@ -266,7 +266,22 @@ void func_80038AD4(void)
     func_8004E3A8();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038AF4);
+void func_80038AF4(char *a0)
+{
+    Unk800BCE4C **p;
+    int v;
+
+    p = D_800BCE5C;
+    *(int *)a0 |= 0x100;
+    v = (int)&(*p)->f8;
+    *(int *)(a0 + 0x38) = 0;
+    *(int *)(a0 + 0x3C) = 0;
+    *(int *)(a0 + 0x40) = 0;
+    *(short *)(a0 + 0x48) = 0;
+    *(short *)(a0 + 0x4A) = 0;
+    *(short *)(a0 + 0x4C) = 0;
+    *(int *)(a0 + 0x34) = v;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038B2C);
 

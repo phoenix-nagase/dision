@@ -1,17 +1,24 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: 12 word(s) differ */
+/* claude-opus-5-5, round 2 of 2: 3 word(s) differ */
 #include "common.h"
+#include "psyq/libgpu.h"
+#include "ovl1/structs.h"
+#include "ovl1/variables.h"
+#include "ovl1/functions.h"
 
 extern int D_800DDA20;
 extern int D_800DDA24;
 extern int D_800DDA2C;
 
-void func_800CD930(unsigned int a0)
+int func_800CD930(unsigned int size)
 {
+    unsigned int n;
     int v;
 
+    n = (size + 3) >> 2;
+    n <<= 2;
     v = D_800DDA20;
     D_800DDA24 = v;
-    a0 = ((a0 + 3) >> 2) << 2;
-    D_800DDA20 = v + a0;
-    D_800DDA2C = D_800DDA2C + a0;
+    D_800DDA20 = v + n;
+    D_800DDA2C = D_800DDA2C + n;
+    return v;
 }

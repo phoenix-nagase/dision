@@ -1,14 +1,19 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 56, built 60 (14 word(s) differ word by word) */
+/* claude-opus-5-5, round 2 of 2: MATCH, rejected by the host check: error: implicit declaration of function 'func_80038C28' [-Werror, */
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libspu.h"
 
-extern void *D_800BCEAC;
+typedef struct {
+    int pad[2];
+    u8 *arr[1];
+} D_800BCEAC_t;
+
+D_800BCEAC_t *D_800BCEAC;
 
 void func_80031E64(int idx)
 {
-    void **table = (void **)D_800BCEAC;
-
-    func_80054EBC(table[idx * 4 + 2]);
+    func_80054EBC(D_800BCEAC->arr[idx]);
     func_80038C28();
 }

@@ -1,6 +1,9 @@
 #include "common.h"
 #include "ace3/functions.h"
 
+/* Used by this file alone; defined in another. */
+extern struct { u8 a, b, c, d; } D_800C6D80[];
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044C28);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044F94);
@@ -66,7 +69,18 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_8004596C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045A40);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045FF0);
+void func_80045FF0(void)
+{
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        D_800C6D80[i].a = 0;
+        D_800C6D80[i].d = 0xFF;
+        D_800C6D80[i].c = 0xFF;
+        D_800C6D80[i].b = 0xFF;
+    }
+    D_800C6D80[0].a = 0xFF;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046030);
 

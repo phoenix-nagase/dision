@@ -792,7 +792,15 @@ void func_801020F4(void)
     p[0x40] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102120);
+void func_80102120(MATRIX *m)
+{
+    m->m[0][0] >>= 1;
+    m->m[0][1] >>= 1;
+    m->m[0][2] >>= 1;
+    m->m[2][0] >>= 1;
+    m->m[2][1] >>= 1;
+    m->m[2][2] >>= 1;
+}
 
 void func_80102184(void)
 {
