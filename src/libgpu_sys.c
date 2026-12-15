@@ -9,6 +9,10 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
+extern unsigned char D_80192F2A;
+extern void (*D_80192F24)();
+extern char D_80122A88[];
+
 extern int func_80127B38(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_80127A24(unsigned int);   /* _ctl */
 void func_80127A9C(unsigned long *p);   /* _cwc */
@@ -82,7 +86,21 @@ void DrawPrim(void *p) {
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A88);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawOTag);
+void DrawOTag(u_long *p)
+{
+    char *drv;
+    void *arg;
+    void (*func)();
+
+    if (D_80192F2A >= 2) {
+        D_80192F24(D_80122A88, p);
+    }
+
+    drv = (char *)D_80192F20;
+    arg = *(void **)(drv + 0x18);
+    func = *(void (**)())(drv + 0x8);
+    func(arg, p, 0, 0);
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", PutDrawEnv);
 

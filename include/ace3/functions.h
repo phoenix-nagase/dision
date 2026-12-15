@@ -351,6 +351,14 @@ extern int SquareRoot0(int);
 s32 func_800A70E8(void);
 void func_800A7138(s32 arg0);
 void OuterProduct0(VECTOR *v0, VECTOR *v1, VECTOR *v2);
+extern void InitCARD2(int);
+extern void StartCARD2(void);
+extern void StopCARD2(void);
+extern void _patch_card_info(void);
+extern void _patch_card(void);
+extern void _patch_card2(void);
+extern void _copy_memcard_patch(void);
+extern void _ExitCard(void);
 int rand(void);
 int abs(int);
 extern void srand(unsigned int value);
@@ -496,6 +504,10 @@ extern int func_800777B0(void *arg0, int arg1, int arg2, int arg3, int arg4);
 extern int func_8002C45C(void *);
 extern int *func_8002759C(int *, int *, int);
 extern void func_8006466C(void);
+extern int EnterCriticalSection(void);
+extern void ExitCriticalSection(void);
+extern void ChangeClearPAD(int a);
+extern int ReadInitPadFlag(void);
 s32 func_800AFD08(s32, s32 *);
 
 #endif /* ACE3_FUNCTIONS_H */
