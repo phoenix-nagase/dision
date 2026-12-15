@@ -738,7 +738,11 @@ void func_800DED68(int a0, int a1, short a2, short a3)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DEDA0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DEDF0);
+void func_800DEDF0(int a, int v)
+{
+    int o = a << 2;
+    *(int *)((char *)D_80112DC4 + o + 0x178) = v;
+}
 
 void func_800DEE08(int idx, int v0, int v1, int v2)
 {
