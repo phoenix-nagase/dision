@@ -38,6 +38,8 @@ typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
 
 typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
 
+typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
+
 /* What the entries of the pointer tables at 0x800BCE4C and 0x800BCE5C point to. */
 typedef struct {
     s32 f0;
@@ -57,12 +59,14 @@ typedef struct {
     s32 f54;
     s8 f58;
     s8 f59;
-    u8 f5A;
+    s8 f5A;
     u8 f5B;
     s32 f5C;
     s32 f60;
     s32 f64;
     s32 f68;
+    Unk80071770 f6C;
+    VECTOR f84;
 } Unk800BCE4C;
 
 typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
@@ -273,8 +277,6 @@ typedef struct {
     s32 *f10;
     char pad14[0x24];
 } Unk80066DCC;
-
-typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
 typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
 
@@ -570,7 +572,7 @@ typedef struct {
     u8 f23;
 } Unk800BCF04;
 typedef struct { s16 f0; char pad2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } Unk800BCF2C;
-typedef struct { u8 f0; char pad1[3]; u32 f4; char pad8[0x10]; } Unk800BCF28;
+typedef struct { u8 f0; u8 f1; char pad2[2]; u32 f4; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; s16 f14; char pad16[2]; } Unk800BCF28;
 typedef struct { u8 f0; char pad1[0x2F]; } Unk800BCF30;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; s16 f4[5]; u8 fE; u8 fF; } Unk800BCF20;
 /* One of the records D_800BCEFC points to, 0x28 bytes each. */

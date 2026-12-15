@@ -144,7 +144,7 @@ s32 func_80057720(void);
 void func_8004E900(s32 arg0);
 s32 func_8002B9EC(u_int **, Unk8002B9EC **);
 void func_8002BBE0(Unk8002B9EC *);
-void func_80051BA0(s32);
+s32 func_80051BA0(s32);
 void func_80052060(s32);
 s32 func_800520C8(s32);
 void func_800522B0(s32);
@@ -182,7 +182,7 @@ void func_8002EC48(s32, void *);
 s32 func_8004EBA4(s32 arg0, Unk800BCF2C *arg1);
 s32 func_8004ECC4(s32 arg0, Unk800BCF2C *arg1);
 void func_8004291C(s32);
-s32 func_80053214(s32, u32);
+s32 func_80053214(s32, s32);
 s32 func_800535D4(s32, u32);
 s32 func_8004D800(s32 arg0);
 void func_80083CA4(VECTOR *, Unk800BCE60_28 *, s32);
@@ -191,5 +191,6 @@ s32 func_8002D544(void);
 s32 func_80056634(void);
 s32 func_80056778(void);
 void func_800565E8(s32 arg0);
+void func_80031BB4(VECTOR *, SVECTOR *);
 
 #endif /* ACE3_FUNCTIONS_H */

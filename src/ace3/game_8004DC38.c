@@ -65,6 +65,7 @@ extern char D_800C77E0[];
 u8 D_800BCEF0;
 Unk800BCEB8 *D_800BCEB8;
 extern Unk800C6E90 *D_800C6E90[];
+extern char D_800B20A8[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -1502,7 +1503,73 @@ s32 func_80052FA8(s32 arg0)
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80053214);
+s32 func_80053214(s32 arg0, s32 arg1)
+{
+    VECTOR d;
+    Unk800BCF28 *c = D_800BCEFC[arg0].f10;
+    Unk800BCE4C *o = D_800BCE4C[arg0];
+    Unk800BCE4C *t = D_800BCE5C[o->f5B];
+    s32 n;
+    s32 spread;
+    s32 a;
+    o->f6C.f0 = o->f8;
+    o->f84 = t->f8;
+    n = arg1 / 144;
+    o->f84.vx += ((VECTOR *)t->f38)->vx * n;
+    o->f84.vy += ((VECTOR *)t->f38)->vy * n;
+    o->f84.vz += ((VECTOR *)t->f38)->vz * n;
+    o->f84.vy -= (n * 0x29D * n) >> 1;
+    d.vx = (o->f84.vx - o->f8.vx) >> 12;
+    d.vy = (o->f84.vy - o->f8.vy) >> 12;
+    d.vz = (o->f84.vz - o->f8.vz) >> 12;
+    func_80031BB4(&d, &o->f6C.f10);
+    if (D_800BCE60->f394 == 0 && (o->f0 & 0x80)) {
+        spread = 0x258;
+    } else if (c->f1 == 0) {
+        spread = 0;
+    } else if (c->f1 == 1) {
+        spread = 0xC8;
+    } else {
+        spread = 0x258;
+    }
+    if (spread * 2 != 0) {
+        o->f6C.f10.vx += rand() % (spread * 2) - spread;
+        o->f6C.f10.vy += rand() % (spread * 2) - spread;
+    }
+    a = o->f6C.f10.vx - o->f18.vx;
+    if (a > 0x1000) {
+        a = 0x2000 - a;
+    } else if (a < -0x1000) {
+        a = -0x2000 - a;
+    }
+    if (a < c->f8) {
+        return 1;
+    }
+    if (c->fA < a) {
+        return 1;
+    }
+    a = (o->f6C.f10.vy - o->f18.vy) & 0x3FFF;
+    if (a < c->fC) {
+        a += 0x4000;
+    }
+    if (c->fE < a) {
+        return 1;
+    }
+    if (o->f5A == 0) {
+        if (o->f64 % c->f10 == 0) {
+            func_8006B034(o->f0, &o->f6C, D_800B20A8, c->f0 - 1);
+        }
+        if (o->f64 >= c->f12) {
+            o->f5A = 1;
+            o->f64 = 0;
+        }
+    } else if (o->f64 >= c->f14) {
+        o->f5A = 0;
+        o->f64 = 0;
+    }
+    o->f64++;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800535D4);
 
