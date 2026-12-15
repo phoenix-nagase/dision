@@ -76,6 +76,7 @@ extern Unk800DDA48_2FC *func_800D5A70(u8);
 extern char *func_800D5AC8(u8);
 extern int func_800D5BF4(u8);
 extern char *func_800D5C2C(u8);
+extern int func_800D5C80(void);
 extern char *func_800D5CC0(int);
 extern s32 func_800D6604(s32, s32);
 extern s32 func_800D6AB4(s32, s32, s32);
