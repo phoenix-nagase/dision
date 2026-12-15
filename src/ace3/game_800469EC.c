@@ -551,7 +551,7 @@ s32 func_80049E28(s32 arg0)
         }
         break;
     case 1:
-        return;
+        break;
     case 2:
         p->f63 = 0xFF;
         break;
@@ -570,7 +570,7 @@ s32 func_80049EC4(s32 arg0)
         p->f64 = 1;
         break;
     case 1:
-        return;
+        break;
     case 2:
         p->f63 = 0xFF;
         break;
@@ -628,7 +628,7 @@ s32 func_8004A018(s32 arg0)
         p->f80.vz = 0;
         break;
     case 1:
-        return;
+        break;
     case 2:
         p->f63 = 0xFF;
         break;
