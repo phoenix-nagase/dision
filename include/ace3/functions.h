@@ -136,5 +136,8 @@ void func_800A7138(s32 arg0);
 int rand(void);
 int abs(int);
 void func_8002C4DC(void);
+u32 func_80027538(u32 arg0);
+void func_800323F8(s32);
+void func_80037E50(void);
 
 #endif /* ACE3_FUNCTIONS_H */
