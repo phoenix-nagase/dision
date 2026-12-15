@@ -33,6 +33,8 @@ Unk800BCEB4 *D_800BCEB4;
 Unk800BCEF8 *D_800BCEF8;
 Unk800BCEB0 *D_800BCEB0;
 extern Unk800B29F4 *D_800B29F4[];
+Unk800BD044 *D_800BD044;
+extern RECT D_800BCD98[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -697,4 +699,15 @@ s32 func_80057E34(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057EBC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80058134);
+s32 func_80058134(void)
+{
+    RECT r;
+    func_8002C6A8(0, 0);
+    DecDCToutCallback(0);
+    r = D_800BCD98[0];
+    VSync(0);
+    LoadImage(&r, D_800BD044->f3C);
+    DrawSync(0);
+    D_800BCE60->f0 &= ~4;
+    return 1;
+}
