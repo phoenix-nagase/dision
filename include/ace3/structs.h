@@ -354,4 +354,8 @@ typedef struct { char pad0[4]; s16 f4[4]; s16 fC[4]; u8 f14[4]; } Unk800BD020;
 
 typedef struct { s32 f0; s16 f4; u8 f6; u8 f7; u8 f8; u8 f9; char padA[2]; s32 fC; } Unk800BD030;
 
+typedef struct { char pad0[4]; s32 f4; s32 f8; } Unk800BCEF8_18;
+
+typedef struct { char pad0[0x18]; Unk800BCEF8_18 *f18; char pad1C[0x24]; } Unk800BCEF8;
+
 #endif /* ACE3_STRUCTS_H */
