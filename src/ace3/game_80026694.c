@@ -199,11 +199,55 @@ void func_800273FC(s32 arg0)
     D_800BCE60->f18 = arg0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027410);
+void *func_80027410(s32 arg0)
+{
+    u32 size = arg0;
+    u32 old;
+    u32 new;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027478);
+    size += 3;
+    size >>= 2;
+    old = D_800BCE60->f1C;
+    new = old + size * 4;
+    D_800BCE60->f1C = new;
+    if (new > 0x801FB700) {
+        printf("Error: MemAlloc: Overflow %d bytes (REQ: %d bytes)\n", new - 0x801FB700, size * 4);
+        return 0;
+    }
+    return (void *)old;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800274E0);
+int func_80027478(int arg0)
+{
+    u32 size = arg0;
+    u32 new;
+
+    size += 3;
+    size >>= 2;
+    new = D_800BCE60->f1C;
+    new += size * 4;
+    if (new > 0x801FB700) {
+        printf("Error: MemNoAlloc: Overflow %d bytes (REQ: %d bytes)\n", new - 0x801FB700, size * 4);
+        return 0;
+    }
+    return D_800BCE60->f1C;
+}
+
+u32 func_800274E0(u32 size)
+{
+    u32 new;
+    u32 lo;
+
+    size >>= 2;
+    new = D_800BCE60->f1C;
+    lo = D_800BCE60->f18;
+    new += size * 4;
+    if (new < lo) {
+        printf("Error: MemFree: Underflow %d bytes (REQ: %d bytes)\n", lo - new, size * 4);
+        return 0;
+    }
+    return D_800BCE60->f1C;
+}
 
 u32 func_80027538(u32 arg0)
 {
