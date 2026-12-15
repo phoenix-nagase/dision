@@ -260,4 +260,17 @@ typedef struct {
 /* A line to draw: the two ends, then the colour. */
 typedef struct { s16 x0, y0, x1, y1; u8 r, g, b, semi; } LineQ;
 
+/* An entry of a sprite list, 0x1C bytes; fC and fE as in UnkDAE44. */
+typedef struct {
+    s16 x, y;
+    u8 r, g, b, semi;
+    u16 cx; /* the palette's place in VRAM: x, then y */
+    s16 cy;
+    s16 u, v; /* the pixel in the page, as an unwrapped coordinate */
+    s16 w, h;
+    s16 fC;
+    s16 fE;
+    char pad18[4];
+} UnkDB024;
+
 #endif /* OVL1_STRUCTS_H */

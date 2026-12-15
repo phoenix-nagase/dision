@@ -1068,7 +1068,32 @@ UnkDAE44 *func_800DAE44(UnkDAE44 *q, u_long *ot, RECT *o)
     return q;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB024);
+UnkDB024 *func_800DB024(UnkDB024 *q, u_long *ot, RECT *o)
+{
+    UnkDB024 *r = q;
+    SPRT *p;
+
+    q++;
+    if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
+        return q;
+    }
+    p = (SPRT *)D_800DD9DC->f4;
+    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
+        return q;
+    }
+    ((RectWords *)&p->x0)->xy = ((r->x + o->w) & 0xFFFF) | ((r->y + o->h) << 16);
+    *(s32 *)&p->w = ((r->w << 2) & 0xFFFF) | (r->h << 16);
+    ((RectWords *)&p->x0)->wh = ((s16)(r->u % 64) << 2) | ((s16)(r->v % 256) << 8) | (getClut(r->cx, r->cy) << 16);
+    p->r0 = r->r;
+    p->g0 = r->g;
+    p->b0 = r->b;
+    setSprt(p);
+    setSemiTrans(p, r->semi);
+    p->tag = ot[D_800DD9DC->f2C->fE] | 0x04000000;
+    ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
+    return q;
+}
 
 UnkDB254 *func_800DB254(UnkDB254 *q, u_long *ot)
 {
