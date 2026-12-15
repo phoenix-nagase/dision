@@ -123,7 +123,9 @@ typedef struct {
     s16 f30[2];
     char pad34[8];
     s32 f3C; /* a file descriptor */
-    char pad40[0x14];
+    char pad40[0x10];
+    s16 f50; /* the slot being read, 0 to 2 */
+    char pad52[2];
     s16 f54[2]; /* free blocks, of 15 */
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
