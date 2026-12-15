@@ -13,6 +13,7 @@ extern int func_80027338(int);
 extern int func_80027410(int);
 extern int func_80027538(int);
 extern void func_8002B428(void);
+extern int func_8002B504(void);
 extern int func_8002B528(void);
 extern int func_8002B59C(void);
 extern void func_8002C928(int, int, int, int, void *);
