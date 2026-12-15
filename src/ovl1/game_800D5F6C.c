@@ -1001,7 +1001,41 @@ int func_800DA9D4(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA9DC);
+s32 func_800DA9DC(void)
+{
+    RECT r; /* x, y and w are three points of a range; h is never read */
+    s32 t;
+    RECT *d;
+    s32 mode;
+
+    t = D_800DD9DC->f40[D_800DD9DC->f2C->fC];
+    ((RectWords *)&r)->xy = D_800DD9DC->f2C->f4 | (D_800DD9DC->f2C->f6 << 16);
+    ((RectWords *)&r)->wh = D_800DD9DC->f2C->f8;
+    d = D_800DD9D8;
+    mode = D_800DD9DC->f48[D_800DD9DC->f2C->fC];
+    if (mode == 0) {
+        return 0;
+    }
+    if (mode == 2) {
+        return 1;
+    }
+    if (t < r.x) {
+        return 0;
+    }
+    if (t < r.y) {
+        d->x = D_800DD9DC->f2C->f0 + (d->x - D_800DD9DC->f2C->f0) * (t - r.x) / (r.y - r.x);
+        d->y = D_800DD9DC->f2C->f2 + (d->y - D_800DD9DC->f2C->f2) / abs(d->y - D_800DD9DC->f2C->f2);
+        d->w = d->w * (t - r.x) / (r.y - r.x);
+        d->h = 2;
+        return 1;
+    }
+    if (t >= r.w) {
+        return 1;
+    }
+    d->y = D_800DD9DC->f2C->f2 + (d->y - D_800DD9DC->f2C->f2) * (t - r.y) / (r.w - r.y);
+    d->h = d->h * (t - r.y) / (r.w - r.y);
+    return 1;
+}
 
 int func_800DAC98(void)
 {

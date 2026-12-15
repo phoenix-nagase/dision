@@ -119,5 +119,6 @@ extern s32 (*D_800DD914[])(void);
 extern void (**D_800DD66C[])(void);
 extern void func_800DC9EC(u_long *);
 extern void func_800DCAA4(void);
+extern int abs(int);
 
 #endif /* OVL1_FUNCTIONS_H */
