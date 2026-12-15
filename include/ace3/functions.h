@@ -11,7 +11,7 @@ extern int func_80027478(int);
 extern int func_800275C8(void);
 extern char *func_80027608(int, int, char *);
 extern void func_800276C8(char *, int, int, int);
-extern void func_800277F0(char *, int, int, int);
+extern s32 func_800277F0(char *, int, int, int);
 s32 func_80028074(char *, void *, void *);
 extern void func_80028848(int, void *);
 extern void func_8002937C(void *);

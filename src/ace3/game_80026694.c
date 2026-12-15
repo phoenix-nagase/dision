@@ -11,6 +11,8 @@ Unk800BCB84 *D_800BCB84;
 extern Unk800B01D4 D_800B01D4[];
 extern char D_80010030[];
 extern char D_80010048[];
+s32 D_800BCE68;
+extern Unk80010124 D_80010124[];
 
 int printf(const char *fmt, ...);
 
@@ -231,7 +233,17 @@ int *func_8002759C(int *dst, int *src, int n)
     return dst;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800275C8);
+int func_800275C8(void)
+{
+    Unk800BCB98 *g = D_800BCB98;
+
+    D_800BCE68 = 0x100010;
+    g->fE14[0] = 0x56140000;
+    g->fE14[1] = 0x56540000;
+    g->f0 = 0;
+    g->fE14[2] = 0x56940000;
+    g->fE20 = 0;
+}
 
 void func_800275FC(s32 arg0)
 {
@@ -244,7 +256,23 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800276C8);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010124);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800277F0);
+s32 func_800277F0(char *x, int y, int val, int digits)
+{
+    Unk80010124 hex = D_80010124[0];
+    char buf[12];
+    char *p;
+    s32 i;
+
+    if (digits >= 10)
+        return -1;
+    p = buf + 8;
+    *p = 0;
+    for (i = 0; i < digits; i++) {
+        *--p = hex.c[val & 0xF];
+        val >>= 4;
+    }
+    return (s32)func_80027608((int)x, y, p);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800278A8);
 
