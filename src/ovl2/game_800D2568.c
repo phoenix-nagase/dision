@@ -665,7 +665,13 @@ void func_800DE540(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE718);
+void func_800DE718(void)
+{
+    Ovl2Gs *g = OVL2_GS;
+    g->f7E = 0;
+    g->f50 = 0;
+    OVL2_GS->f7D = 1;
+}
 
 void func_800DE73C(void)
 {
