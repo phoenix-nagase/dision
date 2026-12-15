@@ -996,7 +996,7 @@ typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BD034;
 /* A key of the paths at 0x800C6E90: a position and three angles, 0x14 bytes; a position of -1 ends the path. */
 typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s16 fE; s16 f10; char pad12[2]; } Unk800C6E90;
 
-typedef struct { s16 f0; u8 f2; u8 f3; u8 f4; char pad5[3]; s16 f8; s16 fA; } Unk800C7170;
+typedef struct { s16 f0; u8 f2; u8 f3; u8 f4; char pad5; u8 f6; u8 f7; s16 f8; s16 fA; } Unk800C7170;
 
 
 typedef struct { u8 f0; u8 f1; s16 f2; } Unk800C7180_8;
