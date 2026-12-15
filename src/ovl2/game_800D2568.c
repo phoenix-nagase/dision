@@ -2871,7 +2871,75 @@ void func_800EA2E8(void)
     D_80112DF8[1]++;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EA3F4);
+int func_800EA3F4(void)
+{
+    int i, r, m;
+
+    m = func_800DEE84(1);
+    r = func_800E267C(D_80112DF8[4]);
+    for (i = 0; i < 6; i++) {
+        if (D_80112DF8[6] == i) {
+            *(char *)(i + D_80112DC0[0x17] + 2) = 0;
+        } else {
+            *(char *)(i + D_80112DC0[0x17] + 2) = 1;
+        }
+    }
+    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    ((char *)D_80112DC0[0x17])[0x1E] = 0;
+    if (r == 2 || r == 6) {
+        D_80112DF8[0] = 3;
+        D_80112DF8[1] = 0;
+    }
+    if (r == 0) {
+        return 0;
+    }
+    if (m == 2) {
+        if (OVL2_CX->f130 & 8) {
+            if (D_80112DF8[6] < 5) {
+                D_80112DF8[6] += 1;
+            } else {
+                D_80112DF8[6] = 0;
+            }
+            func_8002DB4C(0x3D);
+        }
+        if (OVL2_CX->f130 & 4) {
+            if (D_80112DF8[6] == 0) {
+                D_80112DF8[6] = 5;
+            } else {
+                D_80112DF8[6] -= 1;
+            }
+            func_8002DB4C(0x3D);
+        }
+    }
+    if (((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) || m == 0) {
+        if (m != 0 && m != 3) {
+            func_800DEE08(1, 3, -1, -1);
+            D_80112DF8[3] = 1;
+            func_8002DB4C(0x3C);
+        } else {
+            if (D_80112DF8[3] == 1) {
+                func_800DEE08(1, 0, 0, 0);
+                D_80112DF8[0] = 0xE;
+                D_80112DF8[1] = 0;
+            }
+        }
+    }
+    if (((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) || m == 0) {
+        if (m != 0 && m != 3) {
+            func_800DEE08(1, 3, -1, -1);
+            D_80112DF8[3] = 2;
+            func_8002DB4C(0x3B);
+            return 0;
+        } else {
+            if (D_80112DF8[3] == 2) {
+                func_800DEE08(1, 0, 0, 0);
+                D_80112DF8[0] = 0;
+                D_80112DF8[1] = 0;
+            }
+        }
+    }
+    return 0;
+}
 
 void func_800EA744(void)
 {
