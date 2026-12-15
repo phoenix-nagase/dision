@@ -220,7 +220,36 @@ s32 func_80047470(s32 arg0)
     a += b + 2; return a >= t;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800475B0);
+s32 func_800475B0(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEF8_14 *q = D_800BCEF8[arg0].f14;
+    s32 lim = D_800BCEF8[arg0].f18->f4;
+    s32 y = e->f8.vy;
+    s32 t;
+    s32 a;
+    s32 b;
+
+    if (y < lim) {
+        return 2;
+    }
+    if (((VECTOR *)e->f38)->vy >= 0) {
+        return 0;
+    }
+    t = (lim - y) / ((VECTOR *)e->f38)->vy;
+    if (t < 0) {
+        return 2;
+    }
+    a = e->f18.vz / ((s16)q->f18 >> 1);
+    if (a < 0) {
+        a = -a;
+    }
+    b = -e->f18.vx / ((s16)q->f1C >> 1);
+    if (b < 0) {
+        b = 0;
+    }
+    a += b + 2; return a >= t;
+}
 
 s32 func_800476F0(s32 arg0)
 {
