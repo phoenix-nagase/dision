@@ -1150,4 +1150,13 @@ typedef struct { u32 f0; u8 f4; u8 f5; s16 f6; s32 f8[6]; } Unk800BD0B8_818;
 /* What D_800BD0B8 points to. */
 typedef struct { char pad0[0x818]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
 
+/* What func_8005DCA8 draws: two sprites and three lines. */
+typedef struct {
+    SPRT f0;
+    SPRT f14;
+    LINE_F2 f28;
+    LINE_F2 f38;
+    LINE_F2 f48;
+} Unk8005DCA8;
+
 #endif /* ACE3_STRUCTS_H */

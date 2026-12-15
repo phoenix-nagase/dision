@@ -445,7 +445,7 @@ extern void func_8005C990(void *);
 extern void func_8005CEDC(SPRT *);
 extern void func_8005D344(SPRT *);
 extern void func_8005D844(Unk8005D844 *);
-extern void func_8005DCA8(void *);
+extern void func_8005DCA8(Unk8005DCA8 *);
 extern void func_8005DEFC(Unk8005DEFC *);
 extern void func_80038C78(void);
 extern void func_8002A2C0(void);
