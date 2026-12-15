@@ -413,7 +413,54 @@ void func_8003D138(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D280);
+void func_8003D280(void)
+{
+    s32 id = D_800C6D60.fE;
+    s32 dist = 0x40000;
+    s32 i;
+    s32 d;
+
+    if (D_800BCE60->f128 & 0x8000) {
+        if (id != 0xFF && (D_800C6FD0[id] & 0x100) && D_800C6A60[id].f8 != -1) {
+            dist = D_800C6A60[id].f8;
+        } else {
+            for (i = 2; i < 0x40; i++) {
+                if (!(~D_800C6FD0[i] & 0x100) && D_800C6A60[i].f8 != -1 && D_800C6A60[i].f8 < dist)
+                    dist = D_800C6A60[i].f8;
+            }
+        }
+        dist += dist >> 2;
+    } else {
+        if (id != 0xFF) {
+            if (D_800C6A60[id].f8 != -1)
+                dist = D_800C6A60[id].f8;
+        } else {
+            for (i = 2; i < 0x20; i++) {
+                if (D_800C6A60[i].f8 != -1 && D_800C6A60[i].f8 < dist)
+                    dist = D_800C6A60[i].f8;
+            }
+        }
+        if (dist < 0x3000)
+            dist = 0x4000;
+        else if (dist < 0x6000)
+            dist = 0x8000;
+        else
+            dist = 0x10000;
+    }
+    d = D_800C6D60.f1C;
+    dist = (d + dist) >> 1;
+    if (dist & 1) {
+        if (d < dist)
+            dist++;
+        else
+            dist--;
+    }
+    if (dist < 0x2000)
+        dist = 0x2000;
+    if (dist > 0x40000)
+        dist = 0x40000;
+    D_800C6D60.f1C = dist;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D458);
 
