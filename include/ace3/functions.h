@@ -50,6 +50,7 @@ extern int func_8002E514(int);
 extern int func_8002E64C(int a0, int a1);
 extern void func_8002F178(int);
 extern void func_8002F3C0(s32, void *, s32);
+void func_8002F460(s32, void *, s32);
 extern int func_8002F500(int);
 extern void func_80030178(void);
 extern int func_80030464(void);
@@ -241,7 +242,8 @@ extern void func_800873E0(); /* PROTO: callers pass int * and int arguments */
 extern void func_800878B4(void);
 void func_80087584(s32, s32, s32);
 extern void func_80087AD0(int, int, int);
-void func_80088454(s32, s32 *);
+void func_80088254(s32, s32, s32);
+void func_80088454(s32, Unk800BCF90_36C4 *);
 extern void func_80088A84(void);
 extern void func_80089BB4(void *, int, unsigned int);
 extern void func_80089C40(void);
