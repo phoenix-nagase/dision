@@ -325,7 +325,7 @@ typedef struct {
 
 typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
 
-typedef struct { char pad0[0x34]; Unk800BCE54_28 *f34; } Unk80063E4C;
+typedef struct { s32 f0; char pad4[0x30]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
 typedef struct {
     s32 f0;
