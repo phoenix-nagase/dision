@@ -53,6 +53,7 @@ extern Unk800C6A60 D_800C6A60[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
 extern char D_80024384[];
+extern s32 *D_800C6ED0[];
 
 s32 func_8004E060(void)
 {
@@ -425,7 +426,29 @@ void func_80051414(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051498);
+void func_80051498(void)
+{
+    s32 i;
+    for (i = 0; i < 0x20; i++) {
+        s32 j = i + 0x20;
+        Unk800BCE4C *o = D_800BCE4C[i];
+        o->f0 &= ~0x8000;
+        if ((~o->f0 & 0x4000) == 0) {
+            s32 f = D_800C6FD0[j];
+            if (f & 1) {
+                if (f & 0x10) {
+                    o->f0 |= 0x8000;
+                } else if (*D_800C6ED0[j] & 0x80) {
+                    o->f0 |= 0x8000;
+                } else if (D_800BCE5C[j]->f4E <= 0) {
+                    o->f0 |= 0x8000;
+                }
+            } else if (f & 2) {
+                o->f0 |= 0x8000;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8005157C);
 
