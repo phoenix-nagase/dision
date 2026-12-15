@@ -3371,7 +3371,15 @@ void func_800EB42C(void)
     ((unsigned char *)D_80112DF8)[7] = ((unsigned char *)D_80112DF8)[7] + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB4F4);
+void func_800EB4F4(void)
+{
+    D_80112DF8[8] = 1;
+    func_800DEDF0(1, 0xC01);
+    func_800DECA8(1, 0);
+    func_800DEE08(2, 1, 0, 0x14);
+    D_80112DF8[1] = D_80112DF8[1] + 1;
+    ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x45;
+}
 
 void func_800EB57C(void)
 {
