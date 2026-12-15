@@ -144,5 +144,10 @@ s32 func_80057720(void);
 void func_8004E900(s32 arg0);
 s32 func_8002B9EC(u_int **, Unk8002B9EC **);
 void func_8002BBE0(Unk8002B9EC *);
+void func_80051BA0(s32);
+void func_80052060(s32);
+void func_800520C8(s32);
+void func_800522B0(s32);
+void func_80052FA8(s32);
 
 #endif /* ACE3_FUNCTIONS_H */
