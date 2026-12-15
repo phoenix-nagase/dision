@@ -47,6 +47,8 @@ extern void func_80030778(SVECTOR *, MATRIX *);
 extern void func_800DE908(int, int, int);
 extern void func_800E38DC(int, int);
 extern void func_800ECD4C(int, int);
+extern void func_800FC148(void);
+extern void func_800FC488(void);
 extern void func_80101EE4(void);
 extern void func_80102120(MATRIX *);
 extern void func_800A7118(int, int);

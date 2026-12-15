@@ -121,6 +121,8 @@ typedef struct {
     SVECTOR f14;
     char pad1C[8];
     short f24;
+    char pad26[0xC4 - 0x26];
+    int fC4;
 } Ovl2Cam_28;
 
 typedef struct {
@@ -165,5 +167,14 @@ typedef struct {
     unsigned char f4[4];
     unsigned char f8[4];
 } Unk80111A54;
+/* What the entries of the pointer table D_800BCE5C point to (ace3's Unk800BCE4C, head only). */
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    VECTOR f8;
+    SVECTOR f18;
+} Ovl2Obj;
 
 #endif /* OVL2_STRUCTS_H */
