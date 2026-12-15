@@ -128,7 +128,7 @@ typedef struct {
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
     char f2B4[2][26]; /* file names */
-    char pad2E8[4];
+    s32 *f2E8; /* a 0x80-byte header buffer */
     char *f2EC[3];
     char *f2F8;
     Unk800DDA48_2FC *f2FC[2];
