@@ -30,8 +30,9 @@ u_long *func_80093C90(u_long *ot, u_long *prim, int a2);
 void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3);
 int func_80092014(VECTOR *a0, VECTOR *a1);
 #include "psyq/libgpu.h"
-u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, u_long *a2)
 {
+    POLY_FT4 *prim = (POLY_FT4 *)a2;
     int s;
     int lim;
     int k;
