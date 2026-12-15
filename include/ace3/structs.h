@@ -42,7 +42,59 @@ typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
 
 typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
 
-typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0x153F]; s32 f1548; } Unk800BD080;
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    s16 f8;
+    s16 fA;
+    char padC[0xC];
+    s16 f18;
+    s16 f1A;
+    s32 f1C;
+    s32 f20;
+    s32 f24;
+    char pad28[4];
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    char pad32[2];
+    u8 f34;
+    u8 f35;
+    char pad36[2];
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    char pad44[4];
+    s32 f48;
+    s32 f4C;
+    s32 f50;
+    char pad54[4];
+    s16 f58;
+    s16 f5A;
+    s16 f5C;
+    char pad5E[2];
+    s32 f60;
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+    s32 f70;
+    char pad74[8];
+    s16 f7C;
+    s16 f7E;
+    s32 f80;
+    s32 f84;
+    s32 f88;
+    char pad8C[0xC];
+    s32 f98;
+    s32 f9C;
+    s32 fA0;
+} Unk800BD080_C8;
+
+/* f0 is a flag word; the 0xA4-byte records of the 32 slots start at +0xC8. */
+typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0xBF]; Unk800BD080_C8 fC8[32]; s32 f1548; } Unk800BD080;
 
 typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
@@ -246,56 +298,6 @@ typedef struct {
     u_long *f38;
 } Unk800BD050;
 
-typedef struct {
-    s32 f0;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    s16 f8;
-    s16 fA;
-    char padC[0xC];
-    s16 f18;
-    s16 f1A;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    char pad28[4];
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
-    char pad32[2];
-    u8 f34;
-    u8 f35;
-    char pad36[2];
-    s32 f38;
-    s32 f3C;
-    s32 f40;
-    char pad44[4];
-    s32 f48;
-    s32 f4C;
-    s32 f50;
-    char pad54[4];
-    s16 f58;
-    s16 f5A;
-    s16 f5C;
-    char pad5E[2];
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    char pad74[8];
-    s16 f7C;
-    s16 f7E;
-    s32 f80;
-    s32 f84;
-    s32 f88;
-    char pad8C[0xC];
-    s32 f98;
-    s32 f9C;
-    s32 fA0;
-} Unk800BD080_C8;
 
 typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
 
