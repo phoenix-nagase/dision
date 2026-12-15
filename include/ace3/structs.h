@@ -662,13 +662,23 @@ typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; Unk80071770 f8; } Unk80
 typedef struct { char pad[0xC]; } Unk800B29F4;
 
 typedef struct {
-    char pad0[4];
+    s32 f0;
     u_long *f4[2];
     u_long fC[2][2];
     u_long *f1C;
     u_long *f20;
-    char pad24[0x18];
+    s16 f24;
+    s16 f26;
+    s16 f28;
+    s16 f2A;
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    s16 f32;
+    s32 f34;
+    s32 f38;
     u_long *f3C;
+    s32 f40;
 } Unk800BD044;
 
 typedef struct { u8 f0; char pad1; u8 f2[2]; } Unk800B1FC4;
@@ -699,7 +709,7 @@ typedef struct { char pad0[2]; u8 f2; u8 f3; u8 f4; u8 f5; } Unk800C67A0;
 typedef struct { char pad0[6]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
 
 /* One of the 8-byte records D_800BCD94 points to. */
-typedef struct { char pad0[4]; s16 f4; char pad6[2]; } Unk800BCD94;
+typedef struct { s16 f0; s16 f2; s16 f4; char pad6[2]; } Unk800BCD94;
 
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
 typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCE94;

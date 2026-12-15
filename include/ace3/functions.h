@@ -181,5 +181,6 @@ void func_8002E8DC(s32, void *);
 void func_8002EC48(s32, void *);
 s32 func_8004EBA4(s32 arg0, Unk800BCF2C *arg1);
 s32 func_8004ECC4(s32 arg0, Unk800BCF2C *arg1);
+void func_8004291C(s32);
 
 #endif /* ACE3_FUNCTIONS_H */
