@@ -1477,7 +1477,79 @@ int func_800E4EF0(int a, int b)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E5100);
+int func_800E5100(int a, int b)
+{
+    int r, s, seed, n;
+    int *q;
+
+    if (func_800E264C() == 0) {
+        return 0;
+    }
+    if ((((unsigned char *)OVL2_DF0->f2E8)[8] >> OVL2_DF0->f50) & 1) {
+        if (func_800E264C() == 0) {
+            return 0;
+        }
+        if (OVL2_DF0->f35A == 0) {
+            OVL2_DF0->f35A = 1;
+            OVL2_DF0->f358 = 0;
+        }
+        if (OVL2_DF0->f336 == 0) {
+            r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
+            OVL2_DF0->f3C = r;
+            if (r == -1) {
+                if (OVL2_DF0->f358 < 3) {
+                    OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+                    return 0;
+                }
+                func_800E25D4();
+                OVL2_DF0->f35A = 0;
+                OVL2_DF0->f50 = 0;
+                return -1;
+            }
+            func_800AF3E8(r, OVL2_DF0->f50 * 0x480 + 0x300, 0);
+            func_800AF3F8(OVL2_DF0->f3C, (int *)OVL2_DF0->f2EC[OVL2_DF0->f50], 0x480);
+            OVL2_DF0->f336 = 1;
+        }
+        s = func_800E2794(a, 0);
+        if (s == -1) {
+            return 0;
+        }
+        func_800AF418(OVL2_DF0->f3C);
+        OVL2_DF0->f336 = 0;
+        if (s != 0) {
+            if (OVL2_DF0->f358 < 3) {
+                OVL2_DF0->f358 = OVL2_DF0->f358 + 1;
+                return 0;
+            }
+            func_800E25D4();
+            OVL2_DF0->f35A = 0;
+            OVL2_DF0->f50 = 0;
+            return -1;
+        }
+        seed = 0x41434533;
+        q = (int *)OVL2_DF0->f2EC[OVL2_DF0->f50];
+        q++;
+        n = 0x11E;
+        do {
+            seed ^= *q++;
+        } while (--n >= 0);
+        if (*(int *)OVL2_DF0->f2EC[OVL2_DF0->f50] != seed) {
+            func_800E25D4();
+            OVL2_DF0->f35A = 0;
+            OVL2_DF0->f50 = 0;
+            return 2;
+        }
+    }
+    if (OVL2_DF0->f50 < 2) {
+        OVL2_DF0->f50 = OVL2_DF0->f50 + 1;
+        return 0;
+    }
+    OVL2_DF0->f50 = 0;
+    if (b == 1) {
+        func_800E25D4();
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E53A0);
 
