@@ -1,28 +1,36 @@
-/* z-ai/glm-5.3-flash, round 4 of 7: 38 word(s) differ (1 of them relocations to the wrong address) */
+/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: 36 word(s) differ (1 of them relocations to the wrong address) */
 #include "common.h"
+#include "ace3/structs.h"
+#include "ace3/functions.h"
+#include "ace3/variables.h"
 
-extern int *func_8007ECE8(int a0, int a1);
-extern void func_80083C3C(int a0, int a1, int a2, int a3);
+extern void func_80083C3C(VECTOR *, int, int, int);
 
-void func_80083CA4(int val, int type, int obj)
+void func_80083CA4(VECTOR *a0, Unk800BCE60_28 *a1, s32 a2)
 {
     int x;
+    int type;
     int *p;
     int t8;
     int t4;
 
-    x = val;
+    x = (int)a1;
+    type = a2;
+
     switch (type) {
     case 0:
         if ((x & 0xF) != 0) {
             return;
         }
+        if (((x >> 4) & 7) != 0) {
+            x = 0;
+            break;
+        }
         x = 0;
-        if (((val >> 4) & 7) == 0) {
+        if ((rand() & 7) != 0) {
             x = 1;
-            if ((rand() & 7) == 0) {
-                x = 0;
-            }
+        } else {
+            x = 0;
         }
         break;
     case 1:
@@ -32,10 +40,10 @@ void func_80083CA4(int val, int type, int obj)
         break;
     }
 
-    p = func_8007ECE8(6, obj);
+    p = func_8007ECE8(6, a0);
     t8 = (p[2] & ~0xFF0) | ((x & 0xFF) << 4);
     t4 = (p[1] & ~0xF00) | ((type & 0xF) << 8);
     p[1] = t4;
-    func_80083C3C(obj, x, type, t8);
+    func_80083C3C(a0, x, type, t8);
     p[2] = t8;
 }

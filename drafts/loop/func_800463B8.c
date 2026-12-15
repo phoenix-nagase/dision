@@ -1,35 +1,43 @@
-/* z-ai/glm-5.3-flash, round 3 of 6: size differs: retail 248, built 252 (52 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: 32 word(s) differ */
 #include "common.h"
+#include "ace3/functions.h"
 
-typedef struct { unsigned char pad, b1, b2, b3; } Ent800C6D80;
-extern Ent800C6D80 D_800C6D80[];
-extern char *D_800BCE60;
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} Entry;
 
-int func_800464B0(int);
+extern Entry D_800C6D80[];
+extern u8 D_800C6D81;
+u8 *D_800BCE60;
 
-int func_800463B8(int a0, int a1) {
-    unsigned char *s0;
+u8 func_800463B8(s32 a0, s32 a1)
+{
+    Entry *p;
 
     if (a1 == 0xFF) {
         return a1;
     }
-    if (a1 != 0 && D_800C6D80[0].b1 == a0) {
+    if (a1 == 0 && D_800C6D81 == a0) {
         return 0xFF;
     }
-    s0 = (unsigned char *)&D_800C6D80[a1];
-    if (s0[2] == 0xFF) {
-        s0[2] = a0;
-    } else if (s0[3] != 0xFF) {
-        if (*(int *)((char *)D_800BCE60 + 0x394) == 0 && a1 == 0) {
+    p = &D_800C6D80[a1];
+    if (p->f2 == 0xFF) {
+        p->f2 = a0;
+    } else if (p->f3 == 0xFF) {
+        if (*(int *)(D_800BCE60 + 0x394) == 0 && a1 == 0) {
             return 0xFF;
         }
-        D_800C6D80[a1].b3 = a0;
-    } else if (a0 != 0) {
-        return 0xFF;
+        D_800C6D80[a1].f3 = a0;
     } else {
-        func_800464B0(s0[3]);
-        s0[3] = 0;
+        if (a0 != 0) {
+            return 0xFF;
+        }
+        func_800464B0(p->f3);
+        p->f3 = 0;
     }
-    D_800C6D80[a0].b1 = a1;
+    D_800C6D80[a0].f1 = a1;
     return a1;
 }

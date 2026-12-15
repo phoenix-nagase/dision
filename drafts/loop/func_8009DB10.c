@@ -1,37 +1,54 @@
-/* claude-sonnet-5-5, round 1 of 2: 6 word(s) differ */
+/* deepseek/deepseek-v4.1-flash-1214, round 4 of 7: 1 word(s) differ */
 #include "common.h"
 
-int func_8009DB10(unsigned char *a0)
-{
-    int i, j, cnt, lim;
-    unsigned char *p;
-    unsigned char *o;
-    unsigned char *tbl;
+int func_8009DB10(u8 *arg0) {
+    int i;
+    int j;
+    int count;
+    int limit;
+    int offset;
+    int ff;
+    int v;
+    u8 *p;
 
-    for (i = 0; i < a0[0xE9]; i++) {
-        cnt = 0;
-        p = *(unsigned char **)(a0 + 0x20);
-        j = 5;
-        do {
-            if (*p++ == i) cnt++;
-            j--;
-        } while (j >= 0);
-        tbl = *(unsigned char **)(a0 + 4);
-        lim = tbl[i * 5 + 2];
-        p = *(unsigned char **)(a0 + 0x20);
-        if (lim == 0) lim = 1;
-        o = a0;
-        for (j = 0; j < 6; j++, o++) {
+    if (arg0[0xE9] == 0) {
+        goto end;
+    }
+    i = 0;
+    ff = 0xFF;
+    offset = 0;
+    for (;;) {
+        p = *(u8 **)(arg0 + 0x20);
+        count = 0;
+        for (j = 5; j >= 0; j--) {
             if (*p++ == i) {
-                if (cnt < lim) {
-                    o[0x5D] = 0xFF;
-                    cnt--;
+                count++;
+            }
+        }
+        limit = *(u8 *)(offset + (int)*(u8 **)(arg0 + 4) + 2);
+        p = *(u8 **)(arg0 + 0x20);
+        if (limit == 0) {
+            limit = 1;
+        }
+        for (j = 0; j < 6; j++) {
+            if (*p++ == i) {
+                if (count < limit) {
+                    arg0[0x5D + j] = ff;
+                    count--;
                 } else {
-                    o[0x5D] = i;
+                    arg0[0x5D + j] = i;
                 }
             }
         }
+        v = arg0[0xE9];
+        i++;
+        if (i < v) {
+            offset += 5;
+            continue;
+        }
+        break;
     }
-    a0[0x46] = 0xFE;
+end:
+    arg0[0x46] = 0xFE;
     return 0;
 }
