@@ -2,6 +2,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
 extern char *D_80112DFC;
@@ -19,7 +20,30 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC11C);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCEB8);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC340);
+void func_800EC340(void)
+{
+    int k, j;
+    char *d;
+    POLY_FT4 *p;
+    unsigned short *r;
+    unsigned char *c;
+
+    for (k = 0; k < 2; k++) {
+        p = (POLY_FT4 *)(D_80112DFC + 0xC + k * 0xA0);
+        for (j = 0; j < *(int *)(D_80112DFC + 0x1A0); j++) {
+            d = D_80112DFC;
+            c = (unsigned char *)(d + 0x160 + j * 8);
+            r = (unsigned short *)(d + 0x180 + j * 8);
+            setPolyFT4(p);
+            setXYWH(p, r[0], r[1], r[2], r[3]);
+            setUVWH(p, c[0], c[2], c[4], c[6]);
+            p->r0 = 0x80; p->g0 = 0x80; p->b0 = 0x80;
+            p->tpage = 0x9E;
+            p->clut = (*(unsigned short *)(D_80112DFC + 0x152) << 6) | ((*(unsigned short *)(D_80112DFC + 0x150) >> 4) & 0x3F);
+            p++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC4EC);
 
