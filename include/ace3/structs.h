@@ -50,6 +50,8 @@ typedef struct {
     char pad30[8];
     char f38[0x10];
     s16 f48;
+    char pad4A[4];
+    s16 f4E;
 } Unk800BCE4C;
 
 typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
