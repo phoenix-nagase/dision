@@ -1183,11 +1183,50 @@ void func_800DC424(void) {
 void func_800DC42C(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC434);
+void func_800DC434(void)
+{
+    s32 b;
+    s32 a;
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC5C4);
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC5D0);
+    a = 1;
+    if (func_800D3D90(0) == 5) goto set;
+    if (func_800D3D90(1) != 5) { a = 0; goto done; }
+set:
+    a = 1;
+done:
+    b = D_800BCE60->f95C.f8 & 1;
+    func_800D7D08(4);
+    func_800D7C88(2);
+    func_800D7CE4(1, 0x1E, 0x28);
+    func_800D7CD4(func_800DA8BC(3));
+    func_800D7C60(0x80, 0x80, 0x80);
+    func_800D7C40(0x6A, 0x96);
+    func_800D8AA0("New Account");
+    func_800D7C40(0x6A, 0xCC);
+    if (a) {
+        func_800D8AA0("Download");
+    } else {
+        func_800D7C88(1);
+        func_800D7C60(8, 0x30, 0x28);
+        func_800D8AA0("Download");
+        func_800D7C88(2);
+        func_800D7C60(0x80, 0x80, 0x80);
+    }
+    func_800D7C40(0x6A, 0x101);
+    if (b) {
+        func_800D8AA0("re-Open");
+    } else {
+        func_800D7C88(1);
+        func_800D7C60(8, 0x30, 0x28);
+        func_800D8AA0("re-Open");
+        func_800D7C88(2);
+        func_800D7C60(0x80, 0x80, 0x80);
+    }
+    func_800D7CE4(1, 0x1E, 0x28);
+    func_800D7CD4(func_800DA8BC(4));
+    func_800D7C60(0x80, 0x80, 0x80);
+}
 
 void func_800DC5E4(void) {
 }

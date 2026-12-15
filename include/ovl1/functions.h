@@ -102,6 +102,7 @@ extern void func_800DA714(int, int, int, int, int);
 extern void func_800DA77C(s32);
 extern void func_800DA828(s32);
 extern void func_800DA838(s32, s32, s32, s32);
+extern int func_800DA8BC(int i);
 extern void func_800DA8E0(void);
 extern void func_800DA9A8(s32, s32);
 extern void func_800DBD20(s32, s32, s32);
