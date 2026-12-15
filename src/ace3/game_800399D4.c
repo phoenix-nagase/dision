@@ -210,7 +210,19 @@ void func_800409AC(void)
     D_800BCECA = 0x40;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800409D4);
+s32 func_800409D4(u8 arg0)
+{
+    if (D_800BCEC8 == 0) {
+        D_800BCEC8 = 1;
+        D_800BCECC = 0xA0;
+        D_800BCECE = 0x78;
+        D_800BCEC9 = arg0;
+        D_800BCECA = 2;
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 s32 func_80040A18(void)
 {
