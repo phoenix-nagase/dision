@@ -282,7 +282,7 @@ void func_800F74C8(void)
 {
     Ovl2Snd *p;
 
-    D_80112E0C = p = (Ovl2Snd *)func_80027410(0x101C);
+    D_80112E0C = p = (Ovl2Snd *)func_80027410(0x101C); /* FAKE(expr): the global is stored first, then the fields through p */
     p->fC = 0x3FFF;
     p->f4 = 0;
     p->f8 = 0;
@@ -563,7 +563,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB330);
 int func_800FB4F0(void)
 {
     int r;
-    int one;
+    int one; /* FAKE(var): the constant 1 is a variable kept in a saved register across the call */
 
     *(int *)(D_800BCE50 + 0x60) = 0x71;
     r = func_8002C63C(D_800BCE50 + 0x60, 1);
