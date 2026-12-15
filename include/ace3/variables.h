@@ -5,6 +5,7 @@
 
 #include "structs.h"
 
+Unk800BCE4C **D_800BCE4C;
 Unk800BCE4C **D_800BCE5C;
 Unk800BCE60 *D_800BCE60;
 extern struct { char pad[3]; unsigned char b; char pad2[16]; } D_800C5830[];
