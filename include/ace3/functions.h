@@ -522,7 +522,7 @@ extern int EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern void ChangeClearPAD(int a);
 extern int ReadInitPadFlag(void);
-extern void func_800AFA4C();
+extern void func_800AFA4C(void);
 extern int InitPAD2(char *, int, char *, int);
 extern int StartPAD2(void);
 extern void PAD_init2();
