@@ -232,7 +232,29 @@ int func_800FF0BC(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF100);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF19C);
+void func_800FF19C(int a0)
+{
+    *(int *)(D_80112DA8 + 0x14) = a0;
+    *(int *)(D_80112DA8 + 0x20) = 0;
+    switch (a0) {
+    case 1:
+        func_8002DB4C(0x62);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x130), 0x64, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x134), 0x64, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x138), 0x64, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x13C), 0x64, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x140), 0x64, 0x78);
+        break;
+    case 3:
+        func_8002DB4C(0x63);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x130), 0, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x134), 0, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x138), 0, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x13C), 0, 0x78);
+        func_8002DF40(*(int *)((char *)D_80112DC4 + 0x140), 0, 0x78);
+        break;
+    }
+}
 
 void func_800FF2BC(void) {
     func_8002DB4C(0x62);
