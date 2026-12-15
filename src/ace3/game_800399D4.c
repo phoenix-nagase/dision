@@ -305,7 +305,26 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003E274);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003E69C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003EC0C);
+int func_8003EC0C(void *st, short *out, unsigned short *in)
+{
+    int r1, r2, s, d;
+
+    r1 = (*(int *)st >> 23) + 0x80;
+    r2 = (-((int *)st)[2] >> 23) + 0x80;
+    if (r1 >= 0x100) r1 = 0xFF;
+    if (r1 < 0) r1 = 0;
+    if (r2 >= 0x100) r2 = 0xFF;
+    if (r2 < 0) r2 = 0;
+    out[0] = r1 - in[0];
+    out[1] = r2 - in[1];
+    s = out[0];
+    if (s < 0) return -1;
+    d = out[1];
+    if (d < 0) return -1;
+    if (s >= 0x80) return -1;
+    if (d >= 0x80) return -1;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003ECBC);
 
@@ -724,7 +743,31 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044360);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044474);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004463C);
+void func_8004463C(unsigned short *a0)
+{
+    if ((short)a0[0] >= 0x1001) {
+        a0[0] = 0x2000 - (short)a0[0];
+        a0[1] = a0[1] + 0x2000;
+        a0[2] = a0[2] + 0x2000;
+    }
+    if ((short)a0[0] < -0x1000) {
+        a0[0] = -0x2000 - (short)a0[0];
+        a0[1] = a0[1] + 0x2000;
+        a0[2] = a0[2] + 0x2000;
+    }
+    if ((short)a0[1] >= 0x2000) {
+        a0[1] = a0[1] - 0x4000;
+    }
+    if ((short)a0[1] < -0x2000) {
+        a0[1] = a0[1] + 0x4000;
+    }
+    if ((short)a0[2] >= 0x2000) {
+        a0[2] = a0[2] - 0x4000;
+    }
+    if ((short)a0[2] < -0x2000) {
+        a0[2] = a0[2] + 0x4000;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004470C);
 

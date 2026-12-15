@@ -56,7 +56,6 @@ Unk800BCF0C *D_800BCF0C;
 u8 *D_800BCF1C;
 Unk800BCEE0 *D_800BCEE0;
 Unk800BCEF8 *D_800BCEF8;
-extern s32 D_800C6FD0[];
 struct { char pad0[0xC]; u16 fC; } *D_800BCEB4;
 Unk800BCEEC *D_800BCEEC;
 Unk800BCE54 *D_800BCE54;
@@ -83,7 +82,6 @@ extern VECTOR D_800B17F0[];
 extern u8 D_800B1880[][8];
 extern u16 D_800B18C0[];
 extern u8 D_800B18D4[][8];
-extern Unk800C6ED0 *D_800C6ED0[];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
 extern struct { char pad0[8]; s32 f8; Unk80071770 fC; char pad24[0x38]; } D_800C6630[2];
@@ -111,22 +109,18 @@ s32 func_8004D124(u8 c);
 void func_8004E0FC(s32 arg0);
 void func_8004E124(s32 arg0);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
-void func_8002F3C0(s32 arg0, VECTOR *arg1, s32 arg2);
 s32 func_8004409C(s32 arg0);
 void func_80044360(s32 arg0, VECTOR *arg1);
 void func_8002F19C(s32 arg0, s32 arg1);
 void func_8004D038(Unk8004D038 *arg0);
-s32 func_80030D54(s32 arg0, s32 arg1);
 void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
 s32 func_8005650C(void);
-s32 func_8006CB30(void);
 int func_8002DD7C(int a0);
-void func_8004197C(s32 arg0);
-s32 func_8002DB4C(s32 arg0);
-s32 func_80041920(s32 arg0, s32 arg1, s32 arg2);
 void func_8002F770(s32 *arg0, void *arg1);
 void func_8002F9AC(void *arg0);
+
+/* Used by this file alone; defined in another. */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
