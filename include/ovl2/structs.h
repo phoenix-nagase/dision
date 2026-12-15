@@ -59,5 +59,15 @@ typedef struct {
     unsigned short f58[2];
     char f5C[2][15][0x14];
 } Unk80112DF0;
+/* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */
+typedef struct {
+    s16 f0, f2;
+    u16 f4, f6;
+    s16 f8;
+    u16 fA, fC, fE;
+    s16 f10;
+    s16 pad12;
+    u8 f14, f15, f16, f17;
+} Unk80112DB0_R18;
 
 #endif /* OVL2_STRUCTS_H */
