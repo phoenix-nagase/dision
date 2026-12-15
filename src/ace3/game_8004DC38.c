@@ -2208,7 +2208,7 @@ s32 func_80056778(void)
     return 1;
 }
 
-unsigned char func_80056964(char *p)
+int func_80056964(char *p)
 {
     return *(unsigned char *)&D_800B23D8[p - (char *)0];
 }
