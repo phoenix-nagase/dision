@@ -43,7 +43,7 @@ void func_800FE1E8(void)
         return;
     case 2:
         *(char *)(D_80112DC0[0x17] + 0x3D) = 0;
-        goto chk;
+        goto chk; /* FAKE(goto): lays the shared tail between cases 5 and 6, as retail does */
     case 3:
         *(char *)(D_80112DC0[0x17] + 0x3D) = 1;
         goto chk;
