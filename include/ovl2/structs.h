@@ -83,16 +83,27 @@ typedef struct {
     short fA;
 } Unk80112DC4_16C;
 
+/* Record the pointers at Unk80112DF0 + 0x2EC point to (a halfword at 0x14 and a bit mask at 0x16). */
+typedef struct {
+    char pad0[0x14];
+    short f14;
+    u16 f16;
+} Ovl2McRec;
+
 typedef struct {
     char pad0[0x3C];
     int f3C;
-    char pad40[0x54 - 0x40];
+    char pad40[0x50 - 0x40];
+    short f50;
+    char pad52[2];
     unsigned short f54[2];
     unsigned short f58[2];
     char f5C[2][15][0x14];
     char pad2B4[0x2E8 - 0x2B4];
     int *f2E8;
-    char pad2EC[0x314 - 0x2EC];
+    Ovl2McRec *f2EC[3];
+    Ovl2McRec *f2F8;
+    Ovl2McRec *f2FC[6];
     int *f314;
     char pad318[0x336 - 0x318];
     u8 f336;
@@ -297,7 +308,8 @@ typedef struct {
     int f44;
     int f48;
     int f4C;
-    char pad50[0x128 - 0x50];
+    char pad50[0x124 - 0x50];
+    int f124;
     int f128;
     int f12C;
     int f130;
@@ -496,7 +508,8 @@ typedef struct {
 } Ovl2TexRect;
 /* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
 typedef struct {
-    char pad0[0xC];
+    char pad0[8];
+    void *f8;
     short fC;
     char padE[2];
     int f10;
@@ -504,7 +517,9 @@ typedef struct {
     char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
     char padD8[0xE4 - 0xD8];
     int fE4;
-    char padE8[0x140 - 0xE8];
+    char padE8[0x10A - 0xE8];
+    short f10A, f10C, f10E, f110, f112, f114, f116, f118;
+    char pad11A[0x140 - 0x11A];
     int f140;
 } Ovl2Dd;
 
@@ -522,5 +537,22 @@ typedef struct {
 
 /* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
 typedef struct { short f0, f2, f4, f6, f8, fA, fC; } Ovl2Seg;
+
+/* Source of a gated SPRT: position, colour and a semi-transparency byte at 7, a texture word at 8, offsets at 0xA..0xE, a size at 0x10/0x12, then the gate (index at 0x14, value at 0x16). 0x1C bytes. */
+typedef struct {
+    short x0, y0;
+    u8 r, g, b, abe;
+    u16 f8;
+    short fA, fC, fE;
+    short w, h;
+    short f14, f16;
+    int f18;
+} Ovl2SprSrcG;
+
+/* Record D_80112DBC points to (a list of entry bytes, then a count at 0x3C, two tallies and the index of the last entry at 0x3F). */
+typedef struct {
+    u8 f0[0x3C];
+    u8 f3C, f3D, f3E, f3F;
+} Ovl2List;
 
 #endif /* OVL2_STRUCTS_H */
