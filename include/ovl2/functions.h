@@ -112,6 +112,7 @@ extern int func_800E25D4(void);
 extern int func_800E264C(void);
 extern int func_800AD808(int);
 extern int func_800E267C(int);
+extern void func_80100FC4(void);
 extern void func_800E22E4(int, int);
 extern void func_800E2F44(void);
 extern int func_800E3B5C(void);
