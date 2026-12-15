@@ -1120,4 +1120,10 @@ typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
 
+/* What the game program's 0x800BD090 points to (func_80084F6C reads a halfword at 6). */
+typedef struct {
+    char pad0[6];
+    s16 f6;
+} Unk800BD090;
+
 #endif /* ACE3_STRUCTS_H */
