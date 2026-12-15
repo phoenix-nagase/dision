@@ -171,7 +171,7 @@ typedef struct {
     u8 f7D;
     char pad7E[2];
     int f80;
-    char pad84[4];
+    short f84, f86;
     short f88, f8A;
     char pad8C[0xC0 - 0x8C];
     int fC0;
@@ -187,5 +187,13 @@ typedef struct {
     int f274;
     int f278[1];
 } Ovl2Gs;
+
+/* The record D_80112E10 points to (menu state: mode and step halfwords, flags at 0x10). */
+typedef struct {
+    short f0;
+    short f2;
+    char pad4[0x10 - 4];
+    int f10;
+} Ovl2Menu;
 
 #endif /* OVL2_STRUCTS_H */

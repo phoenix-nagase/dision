@@ -14,6 +14,8 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern void func_800F9B10(void);
+extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
 extern int func_800F8FA8(int, int);
 extern int func_800F7EA4(int);
@@ -28,6 +30,7 @@ extern void func_800A8680(unsigned long *, int);
 /* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
+#define OVL2_MN ((Ovl2Menu *)D_80112E10)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
 
@@ -256,7 +259,43 @@ void func_800FA8E0(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FAA48);
+void func_800FAA48(void)
+{
+    int n;
+
+    if (OVL2_MN->f2 == 2)
+        func_800DEF94(4, 0);
+    else
+        func_800DEF94(4, 1);
+    if (func_800DEE84(8) == 0) {
+        if (OVL2_MN->f2 == 1) {
+            OVL2_MN->f10 = 0;
+            OVL2_GS->f84 = 3;
+            OVL2_GS->f86 = 0;
+            func_800F9B10();
+            func_80027538((int)D_80112E10);
+            func_800F7524(3, 0);
+            func_8002DB4C(0x5A);
+        }
+        if (OVL2_MN->f2 == 2) {
+            if (!(OVL2_CX->f96C & 0x10)) {
+                func_800DEE08(3, 1, 0, 0x19);
+                func_800DEE08(5, 1, 0, 0x19);
+                func_800DEE08(6, 1, 0, 0x19);
+                n = 8;
+            } else
+                n = 3;
+            func_800DEE08(n, 1, 0, 0x19);
+            func_800DEDF0(0, 0x7701);
+            func_8002DB4C(0x5A);
+            OVL2_MN->f0 = 0;
+            OVL2_MN->f10 |= 2;
+        }
+    } else
+        func_800F7C24(func_800DEEA8(8));
+    if (OVL2_CX->f96C & 0x10)
+        func_800F9CF0();
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FABE8);
 
