@@ -116,13 +116,6 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     int s;
     int k;
     int lim;
-    int z0;
-    int z1;
-    int w0;
-    int w1;
-    int x;
-    int y;
-    u_long *o;
 
     s = a0->fC;
     if (s < 0)
@@ -137,9 +130,17 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     lim >>= 2;
     for (;;)
     {
+        int z0;
+        int z1;
+        int w0;
+        int w1;
+        int x;
+        int y;
+        u_long *o;
+
         if (s < 0)
         {
-            goto ret; /* FAKE(goto): a break would let the compiler roll this test to the bottom of the loop */
+            break;
         }
         if (s != 0)
         {
@@ -177,7 +178,7 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                 x = SPH(4);
                 if (x + w0 > 0xA0 && SPH(6) + w1 > 0xA0)
                 {
-                    goto next;
+                    goto next; /* FAKE(goto): every rejection jumps to the step at the end of the body */
                 }
                 if (x - w0 < -0xA0 && SPH(6) - w1 < -0xA0)
                 {
@@ -208,7 +209,6 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         a0++;
         s = a0->fC;
     }
-ret:
     return (u_long *)prim;
 }
 
