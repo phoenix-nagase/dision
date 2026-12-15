@@ -108,6 +108,7 @@ extern void func_80103834(void);
 extern void func_80103854(void);
 extern void func_801073B0(void *);
 extern void func_80107518(int, void *, void *, void *, void *, void *, int *);
+extern void func_80108298(void);
 int func_80108334(void);
 extern void func_801085F8(int);
 extern void func_80108874(int);

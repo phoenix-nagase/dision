@@ -82,4 +82,10 @@ typedef struct {
 
 typedef struct { char padD8[0xD8]; VECTOR vD8; } Unk801016A4_1;
 
+typedef struct {
+    int f0;
+    short f4;
+    short f6;
+} Unk80112C08;
+
 #endif /* OVL2_STRUCTS_H */
