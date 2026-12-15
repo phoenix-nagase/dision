@@ -268,7 +268,18 @@ void func_8004BD68(s32 arg0, s32 arg1, SVECTOR *arg2)
     arg2->vz = D_800B18C0[D_800B18D4[arg0 - 2][arg1]];
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BDA8);
+void func_8004BDA8(s32 arg0)
+{
+    Unk800BCEF4 *q = &D_800BCEF4[arg0];
+    Unk800BCEEC *p;
+    s32 i;
+
+    q->f0 &= ~1;
+    p = &D_800BCEEC[arg0];
+    for (i = 0; i < p->f2; i++) {
+        D_800C6FD0[p->f4[i]] &= ~0x100000;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BE34);
 
