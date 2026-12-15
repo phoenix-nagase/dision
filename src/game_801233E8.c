@@ -99,7 +99,7 @@ void func_80124220(void) {
         void (*f)();
         f = p->func;
         if (f) {
-            if (p->a0) goto L294;
+            if (p->a0) goto L294; /* FAKE(goto): the dispatch on argument count is a chain of labels */
             if (p->a1) goto L2D0;
             if (p->a2) goto L294;
             f();
