@@ -90,7 +90,11 @@ typedef struct {
     unsigned short f54[2];
     unsigned short f58[2];
     char f5C[2][15][0x14];
-    char pad2B4[0x336 - 0x2B4];
+    char pad2B4[0x2E8 - 0x2B4];
+    int *f2E8;
+    char pad2EC[0x314 - 0x2EC];
+    int *f314;
+    char pad318[0x336 - 0x318];
     u8 f336;
     char pad337[0x358 - 0x337];
     s16 f358;
@@ -500,6 +504,8 @@ typedef struct {
     char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
     char padD8[0xE4 - 0xD8];
     int fE4;
+    char padE8[0x140 - 0xE8];
+    int f140;
 } Ovl2Dd;
 
 /* The scratch record D_80112DB4 points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
