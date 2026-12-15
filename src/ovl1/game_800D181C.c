@@ -100,7 +100,23 @@ void func_800D2154(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D21D0);
+void func_800D21D0(void)
+{
+    s32 r;
+
+    r = func_800D3D90(D_800DD9D0->f5A);
+    if (r == 2 || r == 6) {
+        D_800DD9D0->f4C = 0;
+        D_800DD9D0->f4E = 0;
+        D_800DD9D0->fD0 = 0;
+    } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
+        D_800DD9D0->f4C = 0;
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x59);
+        D_800DD9D0->fD0 = 0;
+    }
+}
+
 
 void func_800D2268(void)
 {
@@ -114,7 +130,23 @@ void func_800D2268(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D22E4);
+void func_800D22E4(void)
+{
+    s32 r;
+
+    r = func_800D3D90(D_800DD9D0->f5A);
+    if (r == 2 || r == 6) {
+        D_800DD9D0->f4C = 0;
+        D_800DD9D0->f4E = 0;
+        D_800DD9D0->fD0 = 0;
+    } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
+        D_800DD9D0->f4C = 2;
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x59);
+        D_800DD9D0->fD0 = 0;
+    }
+}
+
 
 void func_800D237C(void)
 {
@@ -125,7 +157,26 @@ void func_800D237C(void)
     func_800D5548();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D23CC);
+void func_800D23CC(void)
+{
+    s32 r;
+
+    r = func_800D6604(D_800DD9D0->f5A, 1);
+    if (r == -1) {
+        *(u16 *)&D_800DD9D0->f4E += 2;
+        func_800DA9A8(1, 14);
+        func_800DA49C(6);
+    }
+    if (r == 2) {
+        *(u16 *)&D_800DD9D0->f4E += 2;
+        func_800DA9A8(1, 8);
+        func_800DA49C(6);
+    }
+    if (r == 1) {
+        *(u16 *)&D_800DD9D0->f4E += 1;
+    }
+}
+
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D248C);
 
@@ -911,4 +962,22 @@ int func_800D5E74(int a0) {
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5EC4);
+s32 func_800D5EC4(s32 arg0)
+{
+    s32 fd;
+
+    if (func_800D3D60() == 0) {
+        return 0;
+    }
+    fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x20200);
+    D_800DDA48->f3C = fd;
+    if (fd == -1) {
+        func_800AF418(-1);
+        func_800D3CE8();
+        return -1;
+    }
+    func_800AF418(fd);
+    func_800D3CE8();
+    return 1;
+}
+
