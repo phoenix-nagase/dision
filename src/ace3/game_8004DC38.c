@@ -51,7 +51,7 @@ extern Unk800C6A60 D_800C6A60[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
 extern char D_80024384[];
-extern s32 *D_800C6ED0[];
+extern Unk800BCF24 *D_800C6ED0[];
 extern Unk800C67A0 *D_800C67A0[];
 extern s32 D_800BCE80;
 s32 D_800BD040;
@@ -61,6 +61,7 @@ extern u8 D_800B2024[];
 extern s32 D_800B2048[];
 extern s32 D_800B2060[];
 extern Unk800BCE94 D_800BCE94;
+extern char D_800C77E0[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -758,7 +759,7 @@ void func_80051498(void)
             if (f & 1) {
                 if (f & 0x10) {
                     o->f0 |= 0x8000;
-                } else if (*D_800C6ED0[j] & 0x80) {
+                } else if (D_800C6ED0[j]->f0 & 0x80) {
                     o->f0 |= 0x8000;
                 } else if (D_800BCE5C[j]->f4E <= 0) {
                     o->f0 |= 0x8000;
@@ -786,7 +787,47 @@ void func_80051824(void)
     D_800BCFF4 = 0x100000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051840);
+void func_80051840(void)
+{
+    s32 i;
+    if (D_800BCFF0 != 0xFF && (~D_800BCE54->f4 & 4)) {
+        func_8002DDA8(D_800BCFF0);
+        D_800BCFF0 = 0xFF;
+    }
+    D_800BCFF1 = 0xFF;
+    D_800BCFF4 = 0x100000;
+    for (i = 0; i < 0x20; i++) {
+        Unk800BCE4C *o = D_800BCE4C[i];
+        if ((~o->f0 & 0xC000) == 0 && (o->f48 == 0x23 || o->f48 == 0x24 || o->f48 == 0x2B)) {
+            Unk800BCF24 *e = D_800C6ED0[i + 0x20];
+            if (e != 0 && D_800BCFF4 > e->f4) {
+                D_800BCFF1 = i + 0x20;
+                D_800BCFF4 = e->f4;
+            }
+        }
+    }
+    if (D_800BCFF0 != 0xFF && (D_800BCFF1 == 0xFF || D_800BCFF4 >= 0x2000)) {
+        func_8002DDA8(D_800BCFF0);
+        D_800BCFF0 = 0xFF;
+        return;
+    }
+    if (D_800BCFF1 != 0xFF) {
+        s32 k = D_800BCFF0;
+        if (k == 0xFF) {
+            if (D_800BCFF4 < 0x2000) {
+                D_800BCFF0 = func_8002DCB0(0x5C);
+            }
+            if (D_800BCFF0 == k) {
+                return;
+            }
+        }
+        func_8002E6DC(D_800C77E0, &D_800BCE54->f28->f4, &D_800BCE5C[D_800BCFF1]->f8);
+        func_8002E67C(D_800BCFF0);
+        func_8002E84C(D_800BCFF0, D_800C77E0, 2);
+        func_8002E8DC(D_800BCFF0, D_800C77E0);
+        func_8002EC48(D_800BCFF0, D_800C77E0);
+    }
+}
 
 s32 func_80051A54(s32 arg0)
 {

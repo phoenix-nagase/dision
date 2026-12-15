@@ -173,5 +173,11 @@ void func_80050AC0(s32 arg0);
 int func_8002DD7C(int a0);
 s32 func_8002DB4C(s32 arg0);
 unsigned char func_80056964(char *p);
+u8 func_8002DCB0(s32);
+void func_8002E67C(s32);
+void func_8002E6DC(void *, s32 *, VECTOR *);
+void func_8002E84C(s32, void *, s32);
+void func_8002E8DC(s32, void *);
+void func_8002EC48(s32, void *);
 
 #endif /* ACE3_FUNCTIONS_H */
