@@ -42,7 +42,59 @@ typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
 
 typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
 
-typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0x153F]; s32 f1548; } Unk800BD080;
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    s16 f8;
+    s16 fA;
+    char padC[0xC];
+    s16 f18;
+    s16 f1A;
+    s32 f1C;
+    s32 f20;
+    s32 f24;
+    char pad28[4];
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    char pad32[2];
+    u8 f34;
+    u8 f35;
+    char pad36[2];
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    char pad44[4];
+    s32 f48;
+    s32 f4C;
+    s32 f50;
+    char pad54[4];
+    s16 f58;
+    s16 f5A;
+    s16 f5C;
+    char pad5E[2];
+    s32 f60;
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+    s32 f70;
+    char pad74[8];
+    s16 f7C;
+    s16 f7E;
+    s32 f80;
+    s32 f84;
+    s32 f88;
+    char pad8C[0xC];
+    s32 f98;
+    s32 f9C;
+    s32 fA0;
+} Unk800BD080_C8;
+
+/* f0 is a flag word; the 0xA4-byte records of the 32 slots start at +0xC8. */
+typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0xBF]; Unk800BD080_C8 fC8[32]; s32 f1548; } Unk800BD080;
 
 typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
@@ -246,56 +298,6 @@ typedef struct {
     u_long *f38;
 } Unk800BD050;
 
-typedef struct {
-    s32 f0;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    s16 f8;
-    s16 fA;
-    char padC[0xC];
-    s16 f18;
-    s16 f1A;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    char pad28[4];
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
-    char pad32[2];
-    u8 f34;
-    u8 f35;
-    char pad36[2];
-    s32 f38;
-    s32 f3C;
-    s32 f40;
-    char pad44[4];
-    s32 f48;
-    s32 f4C;
-    s32 f50;
-    char pad54[4];
-    s16 f58;
-    s16 f5A;
-    s16 f5C;
-    char pad5E[2];
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    char pad74[8];
-    s16 f7C;
-    s16 f7E;
-    s32 f80;
-    s32 f84;
-    s32 f88;
-    char pad8C[0xC];
-    s32 f98;
-    s32 f9C;
-    s32 fA0;
-} Unk800BD080_C8;
 
 typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
 
@@ -329,7 +331,12 @@ typedef struct {
     char pad14[0x24];
 } Unk80066DCC;
 
-typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
+typedef struct {
+    char pad0[0x1C];
+    s32 f1C;
+    char pad20[0x18];
+    s32 f38;
+} Unk800BD098;
 
 typedef struct { s32 f0; char pad4[0x30]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
@@ -451,7 +458,9 @@ typedef struct {
     s32 f33C0;
     char pad33C4[0x300];
     s32 f36C4;
-    char pad36C8[0x29C];
+    char pad36C8[0x280];
+    s32 f3948;
+    char pad394C[0x18];
     s32 f3964;
     char pad3968[0x1C0];
     s32 f3B28;
@@ -867,7 +876,9 @@ typedef struct {
 } Unk800BCEB4;
 
 typedef struct {
-    char pad0[0x10];
+    s32 f0;
+    s32 f4;
+    char pad8[8];
     s32 f10;
     s32 f14;
     s32 f18;
@@ -1110,5 +1121,56 @@ typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34
 /* One end of what func_80091CE8 draws: three packed screen points, each after its clip code (func_800965D4). */
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
+
+/* One of the 2 x 5 entries of Unk800BD054.f12: a flag byte, two shorts and four more. */
+typedef struct { u8 f0; u8 pad1; s16 f2; s16 f4; s16 f6[4]; } Unk800BD054_12;
+
+/* What D_800BD054 points to. */
+typedef struct {
+    u8 f0; u8 f1; char pad2[2]; s32 f4; s16 f8; u8 fA; char padB; s32 fC; u8 f10; char pad11;
+    Unk800BD054_12 f12[2][5];
+    u8 f9E; u8 f9F; u8 fA0; u8 fA1; u8 fA2[2][20];
+    char padCA[2]; s32 fCC; s32 fD0; s32 fD4;
+} Unk800BD054;
+
+/* The argument of func_800586AC. */
+typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; s32 fC; } Unk800586AC;
+
+/* The 0x14-byte records func_80066C80 walks, until one has no f10. */
+typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f10; } Unk80066C80;
+
+/* The 0x14-byte records func_8005D844 fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
+typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
+
+/* The first argument of func_8007995C, func_8007A060 and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
+typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
+typedef struct { Unk8007A260_A0 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
+
+/* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; } Unk8007A260;
+
+/* What func_8007599C sets up from a position (the first member is an object of three more positions, f8..f10 here). */
+typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
+typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
+
+/* The 0x20-byte records D_800BD0B8 holds from +0x818 (one per object), and D_800BCE5C[i] points to the same shape. */
+typedef struct { u32 f0; u8 f4; u8 f5; s16 f6; s32 f8[6]; } Unk800BD0B8_818;
+
+/* What D_800BD0B8 points to. */
+typedef struct { char pad0[0x818]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
+
+/* What func_8005DCA8 draws: two sprites and three lines. */
+typedef struct {
+    SPRT f0;
+    SPRT f14;
+    LINE_F2 f28;
+    LINE_F2 f38;
+    LINE_F2 f48;
+} Unk8005DCA8;
+/* What the game program's 0x800BD090 points to (func_80084F6C reads a halfword at 6). */
+typedef struct {
+    char pad0[6];
+    s16 f6;
+} Unk800BD090;
 
 #endif /* ACE3_STRUCTS_H */
