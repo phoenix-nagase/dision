@@ -1046,4 +1046,7 @@ typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7[5]; u8 fC; char pa
 /* What D_800BCFAC holds: 0x10-byte records from +0x918. */
 typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 
+/* One byte at 0x800BCFD4 (what the prim buffer is linked with); a struct so its loads stay below the prim stores. */
+typedef struct { u8 f0; } Unk800BCFD4;
+
 #endif /* ACE3_STRUCTS_H */

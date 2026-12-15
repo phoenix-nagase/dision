@@ -6,7 +6,7 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCFD8 D_800BCFD8;
 u8 D_800BCEC8;
-u8 D_800BCFD4;
+Unk800BCFD4 D_800BCFD4;
 unsigned char D_800BCEC9;
 short D_800BCECA;
 short D_800BCECC;
@@ -595,30 +595,44 @@ void func_800414A4(void)
     D_800BCFC8 = *r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800414D8);
+void func_800414D8(void)
+{
+    u_long *ot = D_800BCE54->f10;
+    char *p = (char *)D_800BCFC8;
+
+    addPrim(ot, p);
+    if (D_800BCFD4.f0) {
+        addPrim(ot, p + 0x14);
+        addPrim(ot, p + 0x28);
+        addPrim(ot, p + 0x48);
+        addPrim(ot, p + 0x58);
+        addPrim(ot, p + 0x38);
+        addPrim(ot, p + 0x60);
+    }
+}
 
 void func_80041640(void)
 {
-    D_800BCFD4 = 0;
+    D_800BCFD4.f0 = 0;
     D_800BCFD0 = 0;
     D_800BCFD6 = 0;
 }
 
 void func_80041654(void)
 {
-    if (D_800BCFD4 != 2)
-        D_800BCFD4 = 1;
+    if (D_800BCFD4.f0 != 2)
+        D_800BCFD4.f0 = 1;
 }
 
 u8 func_80041670(void)
 {
-    return D_800BCFD4;
+    return D_800BCFD4.f0;
 }
 
 void func_8004167C(void)
 {
-    if (D_800BCFD4 == 2)
-        D_800BCFD4 = 3;
+    if (D_800BCFD4.f0 == 2)
+        D_800BCFD4.f0 = 3;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041698);
