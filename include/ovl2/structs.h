@@ -83,6 +83,13 @@ typedef struct {
     short fA;
 } Unk80112DC4_16C;
 
+/* Record the pointers at Unk80112DF0 + 0x2EC point to (a halfword at 0x14 and a bit mask at 0x16). */
+typedef struct {
+    char pad0[0x14];
+    short f14;
+    u16 f16;
+} Ovl2McRec;
+
 typedef struct {
     char pad0[0x3C];
     int f3C;
@@ -92,7 +99,9 @@ typedef struct {
     char f5C[2][15][0x14];
     char pad2B4[0x2E8 - 0x2B4];
     int *f2E8;
-    char pad2EC[0x314 - 0x2EC];
+    Ovl2McRec *f2EC[3];
+    Ovl2McRec *f2F8;
+    char pad2FC[0x314 - 0x2FC];
     int *f314;
     char pad318[0x336 - 0x318];
     u8 f336;
