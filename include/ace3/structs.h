@@ -313,7 +313,9 @@ typedef struct {
     s32 f4;
     s32 f8;
     s32 fC;
-    char pad10[6];
+    s16 f10;
+    s16 f12;
+    s16 f14;
     s16 f16;
     s16 f18;
     s16 f1A;
