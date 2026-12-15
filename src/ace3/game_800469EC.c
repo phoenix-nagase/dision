@@ -12,10 +12,16 @@ typedef struct {
 } Unk800BCFEC;
 
 typedef struct {
-    char pad0[0x63];
+    char pad0[0x60];
+    u8 f60;
+    char pad61[2];
     u8 f63;
     u8 f64;
-    char pad65[0x27];
+    char pad65[0x1B];
+    s16 f80;
+    s16 f82;
+    s16 f84;
+    char pad86[6];
     char f8C[0x10];
     s16 f9C;
     char pad9E[0x1A];
@@ -70,6 +76,8 @@ extern s32 D_800C6FD0[];
 struct { char pad0[0xC]; u16 fC; } *D_800BCEB4;
 Unk800BCEEC *D_800BCEEC;
 Unk800BCE54 *D_800BCE54;
+Unk800BCE4C **D_800BCE5C;
+u8 D_800BCEF1;
 extern VECTOR D_800B17F0[];
 extern u8 D_800B1880[][8];
 extern u16 D_800B18C0[];
@@ -86,6 +94,10 @@ void func_8004CA28(void);
 void func_8004C86C(void);
 void func_8004CE9C(void);
 void func_8004C824(void);
+s32 func_80047B00(s32 arg0);
+void func_80047D68(s32 arg0);
+void func_80081298(VECTOR *arg0, void *arg1, s32 arg2);
+void func_80038320(s32 arg0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -313,7 +325,19 @@ void func_8004BDA8(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BE34);
+void func_8004BE34(void)
+{
+    Unk800BCF0C *p;
+    s32 i;
+
+    for (i = 0; i < D_800BCEF1; i++) {
+        if (D_800BCF18[i] & 1) {
+            p = &D_800BCF0C[i];
+            D_800C6FD0[p->f2] |= 0x200000;
+            D_800C6FD0[p->f3] |= 0x400000;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BED4);
 
