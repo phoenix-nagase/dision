@@ -385,4 +385,22 @@ typedef struct {
     u16 f12;
 } Unk80096518;
 
+/* The scratchpad from 0x1F80001C as func_800962B8 and what it calls lay it out. */
+typedef struct {
+    char pad0[0x28];
+    u16 f28;
+    char pad2A[0xBE];
+    s32 fE8;
+    char padEC[0x10];
+    s32 fFC;
+    char pad100[0xB];
+    s8 f10B;
+} Unk1F80001C;
+
+/* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+} Unk1F800000_962B8;
+
 #endif /* ACE3_STRUCTS_H */
