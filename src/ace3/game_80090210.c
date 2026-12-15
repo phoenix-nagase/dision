@@ -140,7 +140,78 @@ void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3)
     gte_stlvnl(a2);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092168);
+int func_80092168(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
+{
+    int z0;
+    int z1;
+    int t;
+    int i;
+
+    z0 = a0->vz;
+    z1 = a1->vz;
+    if (z0 < near)
+    {
+        if (z1 >= near)
+        {
+            goto clip; /* FAKE(goto): the first test's passing case jumps into the second's clip */
+        }
+        return 0;
+    }
+    else if (z1 < near)
+    {
+    clip:
+        t = ((near - z0) << 12) / (z1 - z0);
+        if (z0 < z1)
+        {
+            func_8009211C(a0, (s32 *)a1, a0, t);
+        }
+        else
+        {
+            func_8009211C(a0, (s32 *)a1, a1, t);
+        }
+    }
+    gte_cfc2(z0, 26);
+    work[0].vx = 0xB8;
+    work[0].vy = 0x90;
+    work[0].vz = z0;
+    work[1].vx = -0xB8;
+    work[1].vy = 0x90;
+    work[1].vz = z0;
+    work[2].vx = -0xB8;
+    work[2].vy = -0x90;
+    work[2].vz = z0;
+    work[3].vx = 0xB8;
+    work[3].vy = -0x90;
+    work[3].vz = z0;
+    for (i = 0; i < 4; i++)
+    {
+        OuterProduct0(&work[i], &work[(i + 1) & 3], &work[4]);
+        z0 = func_80092014(&work[4], a0);
+        z1 = func_80092014(&work[4], a1);
+        if (z0 < 0)
+        {
+            if (z1 >= 0)
+            {
+                goto clip2;
+            }
+            return 0;
+        }
+        else if (z1 < 0)
+        {
+        clip2:
+            t = (z0 << 12) / (z0 - z1);
+            if (z0 < z1)
+            {
+                func_8009211C(a0, (s32 *)a1, a0, t);
+            }
+            else
+            {
+                func_8009211C(a0, (s32 *)a1, a1, t);
+            }
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009236C);
 
