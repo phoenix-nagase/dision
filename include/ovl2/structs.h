@@ -70,6 +70,32 @@ typedef struct {
     u8 f14, f15, f16, f17;
 } Unk80112DB0_R18;
 
+typedef struct {
+    char pad0[0x2C];
+    MATRIX m2C;
+    MATRIX m4C;
+    char pad6C[0x88 - 0x6C];
+    int f88, f8C;
+    VECTOR v90;
+    VECTOR vA0;
+} Unk801016A4_0;
+
+typedef struct { char padD8[0xD8]; VECTOR vD8; } Unk801016A4_1;
+
+typedef struct {
+    int f0;
+    short f4;
+    short f6;
+} Unk80112C08;
+
+typedef struct {
+    u8 f0, f1;
+    u16 f2;
+    u8 f4, f5;
+    s16 f6;
+    int f8;
+    int fC;
+} Unk801073B0_R;
 /* Source of a LINE_F4 vertex set: four points, a colour and the abe flag. */
 typedef struct {
     short x0, y0, x1, y1, x2, y2, x3, y3;
