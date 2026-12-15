@@ -78,6 +78,7 @@ extern int func_800D5BF4(u8);
 extern char *func_800D5C2C(u8);
 extern char *func_800D5CC0(int);
 extern s32 func_800D6604(s32, s32);
+extern s32 func_800D6AB4(s32, s32, s32);
 extern void func_800D5550(void);
 extern void func_800D56E0(void);
 extern void func_800D58B0(void);
