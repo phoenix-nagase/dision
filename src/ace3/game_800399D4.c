@@ -71,7 +71,20 @@ s32 func_8003A624(void)
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A62C);
+s32 func_8003A62C(void)
+{
+    s32 i = D_800C6D60.f12;
+    s32 v;
+
+    if (D_800BCE60->f38C == 0x16) {
+        if (i != 0xFF) {
+            v = D_800C6FD0[i];
+            if ((v & 0x100) && (~v & 0x400))
+                return 0xB;
+        }
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A68C);
 
