@@ -7,7 +7,6 @@
 #include "ace3/variables.h"
 
 /* Used by this file alone; defined in another. */
-Unk800BCE4C **D_800BCE5C;
 s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;

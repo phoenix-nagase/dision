@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 #include "ace3/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
@@ -25,7 +26,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004E060);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004E0FC);
+void func_8004E0FC(s32 arg0)
+{
+    D_800BCE5C[arg0]->f0 |= 0x10000;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004E124);
 
