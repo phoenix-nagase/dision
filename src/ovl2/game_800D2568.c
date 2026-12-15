@@ -1257,7 +1257,10 @@ void func_800E2A44(void)
     func_800ADEA8(D_800BCE60 + 0x948, (int)OVL2_DF0->f2F8 + 8);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E2A7C);
+void func_800E2A7C(void)
+{
+    func_800ADEA8((char *)OVL2_DF0->f2F8 + 8, (int)D_800BCE60 + 0x948);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E2AB4);
 
