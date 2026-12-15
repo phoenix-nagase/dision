@@ -2,7 +2,7 @@
 
 typedef struct { int f0, f1, f2, f3, f4; } S_801C4EE0;
 extern S_801C4EE0 D_801C4EE0[];
-extern void SpuSetTransferStartAddr(int);
+extern unsigned int SpuSetTransferStartAddr(unsigned int);
 extern void SpuWrite0(int);
 extern void func_801240E8(void);
 extern void DrawSync(int);

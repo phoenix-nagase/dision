@@ -21,10 +21,25 @@ typedef struct {
 } B4;
 
 /* libgpu's table of driver routines (SYS.OBJ): the RCS stamp of sys.c, then
-   the routines the library dispatches through. */
+   the routines the library dispatches through, in the SDK's order. The
+   library queues most work as addque2(routine, param, size, arg). */
 typedef struct {
     const char *version;
-    int (*call[15])();
+    int (*addque)();
+    int (*addque2)();
+    int (*clr)();
+    int (*ctl)();
+    int (*cwb)();
+    int (*cwc)();
+    int (*drs)();
+    int (*dws)();
+    int (*exeque)();
+    int (*getctl)();
+    int (*otc)();
+    int (*param)();
+    int (*reset)();
+    int (*status)();
+    int (*sync)();
 } GpuDriver;
 
 /* libetc's interrupt state (INTR.OBJ). */

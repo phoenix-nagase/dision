@@ -8,6 +8,7 @@
 #include "psyq/libspu.h"
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
+#include "ace3/functions.h"
 
 int ReadInitPadFlag(void);
 int func_800AFAC4(void);   /* RemovePatchPad */
@@ -28,11 +29,38 @@ int ReadInitPadFlag(void) {
     return D_800BCB34;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", PAD_init);
+void PAD_init(int a, int b, int c, int d)
+{
+    _remove_ChgclrPAD();
+    EnterCriticalSection();
+    _patch_pad();
+    ExitCriticalSection();
+    ChangeClearPAD(0);
+    func_800AFA4C();
+    PAD_init2(a, b, c, d);
+    D_800BCB34 = 1;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", InitPAD);
+int InitPAD(char *a, int b, char *c, int d)
+{
+    _remove_ChgclrPAD();
+    EnterCriticalSection();
+    _patch_pad();
+    ExitCriticalSection();
+    ChangeClearPAD(0);
+    func_800AFA4C();
+    InitPAD2(a, b, c, d);
+    D_800BCB34 = 1;
+    return 1;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", StartPAD);
+int StartPAD(void)
+{
+    StartPAD2();
+    ChangeClearPAD(0);
+    EnablePAD();
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", StopPAD);
 

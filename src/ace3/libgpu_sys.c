@@ -9,6 +9,11 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
+/* Used by this file alone; defined in another. */
+extern unsigned char D_800BB966;
+extern int (*D_800BB960)(char *, u_long *);
+extern char D_800251E4[];
+
 extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_800A9E18(unsigned int);   /* _ctl */
 void func_800A9E90(unsigned long *p);   /* _cwc */
@@ -75,13 +80,19 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTagR);
 
 void DrawPrim(void *p) {
     int n = ((P_TAG *)p)->len;
-    D_800BB95C->call[14](0);
-    D_800BB95C->call[4]((u32 *)p + 1, n);
+    D_800BB95C->sync(0);
+    D_800BB95C->cwb((u32 *)p + 1, n);
 }
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251E4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawOTag);
+void DrawOTag(u_long *p)
+{
+    if (D_800BB966 >= 2) {
+        D_800BB960(D_800251E4, p);
+    }
+    D_800BB95C->addque2(D_800BB95C->cwc, p, 0, 0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", PutDrawEnv);
 
@@ -101,7 +112,7 @@ DISPENV *GetDispEnv(DISPENV *arg) {
 
 /* Calls entry 13 of the driver table and returns the top bit of its result. */
 int GetODE(void) {
-    return (unsigned int)D_800BB95C->call[13]() >> 31;
+    return (unsigned int)D_800BB95C->status() >> 31;
 }
 
 /* SetDrawArea: packet that sets the drawing area to rect. */
