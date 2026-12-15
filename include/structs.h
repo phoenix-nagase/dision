@@ -43,9 +43,9 @@ typedef struct {
     char pad0[4];
     s32 f4;
     u_long *f8;
-    char padC[4];
+    u_long *fC;
     s32 f10;
-    s32 f14;
+    u_long *f14;
     s32 f18;
     s32 f1C;
     s32 f20;

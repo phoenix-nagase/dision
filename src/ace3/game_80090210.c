@@ -3,6 +3,7 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/inline_c.h"
+#include "psyq/libetc.h"
 
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
@@ -10,6 +11,7 @@ Unk800BCF90 *D_800BCF90;
 Unk800BCE48 *D_800BCE48;
 int D_800BCE30;
 int D_800BCE34;
+RECT D_800BCE38;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
@@ -583,7 +585,49 @@ int func_8009B6B8(int a0, int a1)
     return 0x4000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B7CC);
+int func_8009B7CC(void)
+{
+    int t;
+    RECT *r;
+
+    if (func_8002CAD0() == D_800BCE34)
+    {
+        r = (RECT *)0x1F800000;
+        t = func_8002CA2C(0);
+        switch (D_800BCE30)
+        {
+        case 1:
+            r->x = 0;
+            r->y = 0;
+            r->w = 0x140;
+            r->h = 0xF0;
+            D_800BCE60->f14 = func_80093B2C(D_800BCE60->fC, D_800BCE60->f14, (u_long *)0x1F800000, -t);
+            break;
+        case 2:
+            r->x = 0;
+            r->y = 0;
+            r->w = 0x140;
+            r->h = 0x1E0;
+            D_800BCE60->f14 = func_80093B2C(D_800BCE60->fC, D_800BCE60->f14, (u_long *)0x1F800000, -t);
+            break;
+        }
+    }
+    if (D_800BD0C8 != 0)
+    {
+        return 0;
+    }
+    if (D_800BCE48->f4 == 0)
+    {
+        VSync(0);
+        ClearImage(&D_800BCE38, 0, 0, 0);
+        DrawSync(0);
+    }
+    D_800BCE48->f10 = 0;
+    D_800BCE48->f11 = 0;
+    D_800BCE48->f12 = 0;
+    D_800BCE48->f0 |= 8;
+    return 0x2000000;
+}
 
 void func_8009B904(void)
 {
