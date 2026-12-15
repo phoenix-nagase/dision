@@ -900,7 +900,7 @@ void func_800891EC(int a0, Unk800BCE54 *a1)
                 func_8008762C(a1->f4 + p, a1->f8, *(s32 *)((char *)a1 + 0xC) + ((r & 1) << 22));
             } else {
                 v0 = 0x52;
-                goto L;
+                goto L; /* FAKE(goto): the three 0x52 tails share one store */
             }
         } else {
             v0 = 0x52;
