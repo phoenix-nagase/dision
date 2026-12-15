@@ -103,7 +103,7 @@ typedef struct {
     int *f2E8;
     Ovl2McRec *f2EC[3];
     Ovl2McRec *f2F8;
-    char pad2FC[0x314 - 0x2FC];
+    Ovl2McRec *f2FC[6];
     int *f314;
     char pad318[0x336 - 0x318];
     u8 f336;
