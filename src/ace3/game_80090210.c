@@ -15,6 +15,19 @@ RECT D_800BCE38;
 Unk800BCE54 *D_800BCE54;
 extern s16 D_800B6DD4[];
 
+/* The game's own form of addPrims: the three address bytes of a tag moved
+   with one lwl or swl, the length byte left alone. */
+#define getaddr_l(p, t) __asm__ volatile("lwl %0, 2(%1)" : "=r"(t) : "r"(p))
+#define setaddr_l(p, t) __asm__ volatile("swl %0, 2(%1)" : : "r"(t), "r"(p) : "memory")
+#define addPrims_l(ot, p0, p1, t_) \
+    { \
+        u_long u_; \
+        getaddr_l(ot, t_); \
+        u_ = (u_long)(p0) << 8; \
+        setaddr_l(p1, t_); \
+        setaddr_l(ot, u_); \
+    }
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009044C);
@@ -733,7 +746,62 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095298);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009546C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800957A4);
+u_long *func_800957A4(u_long *ot, u_long *prim)
+{
+    Unk1F800000_962B8 *sp;
+    Unk1F80001C *r;
+    u_long *p;
+    int f;
+    int t;
+    u_long tag;
+
+    r = (Unk1F80001C *)0x1F80001C;
+    sp = (Unk1F800000_962B8 *)0x1F800000;
+    sp->f0 = ot;
+    sp->f4 = prim + 2;
+    func_80094718((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    if (D_800BCE60->f38C == 6)
+    {
+        r->f170 = 1;
+    }
+    else
+    {
+        r->f170 = 0;
+    }
+    func_80094D10(sp, r);
+    func_800948A0(r, func_80094AC8(sp, r));
+    func_800949AC(r);
+    func_80095074(sp, r);
+    t = D_800BCE54->f244.f0[1];
+    if (t & 0x200)
+    {
+        func_80095930(sp, r);
+    }
+    f = 0;
+    if (r->f168 & 4)
+    {
+        f = 1;
+    }
+    p = prim;
+    if (sp->f4 == prim + 2)
+    {
+        p[0] = 0x01000000;
+        p[1] = f | 0xE6000000;
+        addPrims_l(ot, p, p, tag);
+    }
+    else
+    {
+        p[0] = ((u_long)(prim + 2) << 8 >> 8) | 0x01000000;
+        p[1] = 0xE6000001;
+        p = sp->f4;
+        p[0] = 0x01000000;
+        p[1] = f | 0xE6000000;
+        addPrims_l(ot, prim, p, tag);
+    }
+    sp->f4 = p + 2;
+    D_800BCF90->f5C8 = 0;
+    return sp->f4;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095930);
 
@@ -785,19 +853,6 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         a0->f4 = next;
     }
 }
-
-/* The game's own form of addPrims: the three address bytes of a tag moved
-   with one lwl or swl, the length byte left alone. */
-#define getaddr_l(p, t) __asm__ volatile("lwl %0, 2(%1)" : "=r"(t) : "r"(p))
-#define setaddr_l(p, t) __asm__ volatile("swl %0, 2(%1)" : : "r"(t), "r"(p) : "memory")
-#define addPrims_l(ot, p0, p1, t_) \
-    { \
-        u_long u_; \
-        getaddr_l(ot, t_); \
-        u_ = (u_long)(p0) << 8; \
-        setaddr_l(p1, t_); \
-        setaddr_l(ot, u_); \
-    }
 
 u_long *func_800962B8(u_long *ot, u_long *prim)
 {
