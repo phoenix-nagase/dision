@@ -1365,7 +1365,16 @@ void func_800E3640(void)
     *(u8 *)(*(int *)(p + 0x2E8) + 8) = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E3658);
+void func_800E3658(int a)
+{
+    if (a == -1) {
+        OVL2_DF0->f2F8->f16 = 0;
+        func_800ADEA8((char *)OVL2_DF0->f2F8 + 8, (int)D_800BCE60 + 0x948);
+    } else if (a < 3) {
+        OVL2_DF0->f2EC[a]->f16 = 0;
+        func_800ADEA8((char *)OVL2_DF0->f2EC[a] + 8, (int)D_800BCE60 + 0x948);
+    }
+}
 
 void func_800E36E0(unsigned char a0)
 {
