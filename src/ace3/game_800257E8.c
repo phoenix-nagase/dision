@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
@@ -9,6 +10,7 @@
 /* Used by this file alone; defined in another. */
 extern char D_80010000[];
 extern int D_800B01C4[];
+int *D_800BCE58;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 
@@ -20,7 +22,33 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025BC8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025DDC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025E38);
+void func_80025E38(void)
+{
+    struct {
+        u32 mask;
+        short a, b;
+        int pad1[2];
+        short c, d;
+        u32 e, f;
+        int pad2[3];
+    } attr;
+    unsigned char mix[4];
+
+    attr.mask = 0x3C3;
+    attr.a = 0x3FFF;
+    attr.b = 0x3FFF;
+    attr.c = 0x7FFF;
+    attr.d = 0x7FFF;
+    attr.e = 1;
+    attr.f = 1;
+    SpuSetCommonAttr(&attr);
+
+    mix[0] = 0xFF;
+    mix[1] = 0;
+    mix[2] = 0xFF;
+    mix[3] = 0;
+    CdMix((CdlATV *)mix);
+}
 
 void func_80025EA0(void)
 {
@@ -40,7 +68,20 @@ void func_80025EA0(void)
     func_800275C8();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025F68);
+void func_80025F68(void)
+{
+    func_800257E8();
+    func_80028BC0((char *)D_800BCE60 + 0x15C);
+    *(int *)((char *)D_800BCE60 + 0x120) |= 1;
+    func_80025B00();
+    func_80025DDC();
+    func_80025E38();
+    func_8002BCD8();
+    func_80025EA0();
+    func_8002D75C();
+    func_8002CBCC();
+    func_8002D880(1);
+}
 
 void func_80025FE8(void)
 {
@@ -59,7 +100,21 @@ s32 func_80026044(void)
     return 0x60000004;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026050);
+void func_80026050(void)
+{
+    int *s = (int *)D_800BCE60;
+    int x = s[1] ^ 1;
+    int *p = D_800BCE58 + x * 1029;
+    int *q;
+
+    s[1] = x;
+    q = p + 2;
+    s[3] = (int)q;
+    s[2] = (int)(p + 3);
+    s[4] = (int)(p + 4);
+    s[5] = (int)(p + 5);
+    ClearOTagR((u_long *)q, 3);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800260C0);
 

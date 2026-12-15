@@ -2,19 +2,38 @@
 # model, rounds, closest result. Written by tools/integrate.py; tools/batch.py
 # leaves these out unless --tried. The closest candidate is drafts/loop/<function>.c
 # (<function>.<program>.c for a real name).
+ace3	game_800257E8	func_800257E8	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 792, built 928 (222 word(s) differ word by word)
+ace3	game_800257E8	func_80025B00	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 200, built 192 (46 word(s) differ word by word)
 ace3	game_800257E8	func_80025B00	z-ai/glm-5.3-flash	5	size differs: retail 200, built 208 (13 word(s) differ word by word)
+ace3	game_800257E8	func_80025BC8	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 532, built 528 (131 word(s) differ word by word)
+ace3	game_800257E8	func_80025DDC	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 92, built 96 (17 word(s) differ word by word)
 ace3	game_800257E8	func_80025DDC	z-ai/glm-5.3-flash	4	size differs: retail 92, built 96 (17 word(s) differ word by word)
-ace3	game_800257E8	func_80025E38	z-ai/glm-5.3-flash	4	9 word(s) differ
-ace3	game_800257E8	func_80025F68	z-ai/glm-5.3-flash	4	compile error
-ace3	game_800257E8	func_80026050	z-ai/glm-5.3-flash	4	size differs: retail 112, built 116 (19 word(s) differ word by word)
+ace3	game_800257E8	func_800260C0	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 232, built 252 (62 word(s) differ word by word)
 ace3	game_800257E8	func_800260C0	z-ai/glm-5.3-flash	6	size differs: retail 232, built 236 (51 word(s) differ word by word)
+ace3	game_800257E8	func_80026350	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 508, built 552 (137 word(s) differ word by word)
+ace3	game_800257E8	func_8002654C	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 164, built 168 (40 word(s) differ word by word)
 ace3	game_800257E8	func_8002654C	z-ai/glm-5.3-flash	6	29 word(s) differ
+ace3	game_80026694	func_8002685C	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 840, built 804 (130 word(s) differ word by word)
+ace3	game_80026694	func_80026BA4	deepseek/deepseek-v4.1-flash-1214	5	169 word(s) differ (1 of them relocations to the wrong address)
+ace3	game_80026694	func_80026E84	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 480, built 524 (123 word(s) differ word by word)
+ace3	game_80026694	func_80027084	deepseek/deepseek-v4.1-flash-1214	5	6 word(s) differ
 ace3	game_80026694	func_80027608	z-ai/glm-5.3-flash	6	size differs: retail 192, built 196 (49 word(s) differ word by word)
-ace3	game_80028848	func_80028A7C	z-ai/glm-5.3-flash	5	size differs: retail 160, built 156 (19 word(s) differ word by word)
+ace3	game_80026694	func_800276C8	deepseek/deepseek-v4.1-flash-1214	6	size differs: retail 296, built 280 (72 word(s) differ word by word)
+ace3	game_80026694	func_80027990	deepseek/deepseek-v4.1-flash-1214	5	54 word(s) differ
+ace3	game_80026694	func_80027AE0	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 324, built 328 (57 word(s) differ word by word)
+ace3	game_80026694	func_80027C3C	deepseek/deepseek-v4.1-flash-1214	7	24 word(s) differ
+ace3	game_80026694	func_80027E80	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 500, built 504 (117 word(s) differ word by word)
+ace3	game_80028848	func_8002895C	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 288, built 296 (44 word(s) differ word by word)
+ace3	game_80028848	func_80028B1C	deepseek/deepseek-v4.1-flash-1214	6	size differs: retail 164, built 160 (19 word(s) differ word by word)
 ace3	game_80028848	func_80028B1C	z-ai/glm-5.3-flash	7	size differs: retail 164, built 160 (19 word(s) differ word by word)
+ace3	game_80028848	func_8002939C	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 84, built 88 (22 word(s) differ word by word)
 ace3	game_80028848	func_8002939C	z-ai/glm-5.3-flash	4	size differs: retail 84, built 88 (22 word(s) differ word by word)
-ace3	game_80028848	func_800294C4	z-ai/glm-5.3-flash	7	size differs: retail 196, built 200 (50 word(s) differ word by word)
+ace3	game_80028848	func_80029734	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 552, built 572 (141 word(s) differ word by word)
+ace3	game_80028848	func_80029A44	deepseek/deepseek-v4.1-flash-1214	2	size differs: retail 404, built 432 (107 word(s) differ word by word)
+ace3	game_80028848	func_80029BD8	deepseek/deepseek-v4.1-flash-1214	1	out of tokens
+ace3	game_80028848	func_80029D70	deepseek/deepseek-v4.1-flash-1214	2	size differs: retail 140, built 152 (35 word(s) differ word by word)
 ace3	game_80028848	func_80029D70	z-ai/glm-5.3-flash	4	21 word(s) differ (1 of them relocations to the wrong address)
+ace3	game_80028848	func_80029DFC	deepseek/deepseek-v4.1-flash-1214	3	size differs: retail 120, built 136 (31 word(s) differ word by word)
 ace3	game_80028848	func_80029DFC	z-ai/glm-5.3-flash	5	size differs: retail 120, built 136 (31 word(s) differ word by word)
 ace3	game_80028848	func_8002A200	z-ai/glm-5.3-flash	5	size differs: retail 192, built 200 (47 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002ABE0	z-ai/glm-5.3-flash	5	22 word(s) differ
