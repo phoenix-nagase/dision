@@ -298,15 +298,20 @@ typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
 /* What D_800BD048 points to: the state around the DecDCT (MDEC) calls. */
 typedef struct {
-    char pad0[2];
+    u8 f0;
+    u8 f1;
     u8 f2;
     u8 f3;
     u8 f4;
     u8 f5;
-    char pad6[0x12];
+    char pad6[2];
+    u_int *f8[2];
+    u_int *f10[2];
     RECT f18[2];
     u_short f28[4];
-    u_short f30[0x8804];
+    u_short f30[0x8802];
+    s16 f11034;
+    s16 f11036;
     s32 f11038;
     s32 f1103C;
     s32 f11040;
@@ -337,7 +342,9 @@ typedef struct {
     s16 f80;
     s16 f82;
     s16 f84;
-    char pad86[0x32];
+    char pad86[2];
+    s32 f88;
+    char pad8C[0x2C];
 } Unk800BCEC0;
 
 typedef struct { char pad0[0x148]; u8 *f148; } Unk800BCEAC;
@@ -357,13 +364,23 @@ typedef struct {
     u8 f20;
     u8 f21;
     u8 f22;
-    char pad23[0xA];
+    char pad23[9];
+    u8 f2C;
     u8 f2D;
     u8 f2E;
     u8 f2F;
 } Unk800BCEB4;
 
-typedef struct { char pad0[0x34]; u8 f34[4]; s32 f38[4]; } Unk800BCEB0;
+typedef struct {
+    char pad0[0x10];
+    s32 f10;
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+    char pad20[0x14];
+    u8 f34[4];
+    s32 f38[4];
+} Unk800BCEB0;
 
 typedef struct { s32 f0; s16 f4[4]; s16 fC[4]; u8 f14[4]; } Unk800BD020;
 
