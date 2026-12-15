@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
+#include "psyq/libapi.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCB98 *D_800BCB98;
@@ -56,7 +57,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026BA4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026E84);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027064);
+void func_80027064(void)
+{
+    PadStopCom();
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010030);
 

@@ -38,7 +38,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045148);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800451AC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045240);
+void func_80045240(void)
+{
+    func_80045278();
+    func_8004C5B8();
+    func_800455B8();
+    func_80045768();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045278);
 

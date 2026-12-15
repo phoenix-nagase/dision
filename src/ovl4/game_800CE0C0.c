@@ -3,9 +3,33 @@
 
 /* Used by this file alone; defined in another. */
 extern char D_800BCE60[];
+extern int *D_800D1544;
 extern char D_800D1504[];
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE0C0);
+void func_800CE0C0(int arg)
+{
+    char *p;
+
+    switch (arg) {
+    case 13:
+        func_800CDFDC();
+        break;
+    case 10:
+        func_800CDF88();
+        break;
+    case 8:
+        func_800CE040();
+        break;
+    case 1:
+        p = (char *)D_800D1544;
+        p[0x452] = 1;
+        break;
+    case 2:
+        p = (char *)D_800D1544;
+        p[0x452] = 2;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE154);
 

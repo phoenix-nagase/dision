@@ -58,7 +58,15 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6CBC);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6DA4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6E68);
+void func_800F6E68(int a, int b, int c)
+{
+    int r;
+
+    r = func_800F6DA4(a, b, c);
+    *(unsigned short *)(a + 2) = *(unsigned short *)(a + 2) + 1;
+    *(unsigned short *)(a + 6) = *(unsigned short *)(a + 6) + 1;
+    func_800F6DA4(a, r, c);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6EC0);
 
@@ -288,4 +296,20 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCC7C);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCE40);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCF80);
+void func_800FCF80(void) {
+    struct { short f0; short f1; short f2; short f3; } s;
+    int mask;
+
+    mask = 0xEFFFFFFF;
+    *(int *)D_800BCE60 = *(int *)D_800BCE60 & mask;
+    s.f0 = 0x340;
+    s.f1 = 0x100;
+    s.f2 = 0xC0;
+    s.f3 = 0x80;
+    func_800A8318(&s, 0, 0, 0);
+    s.f0 = 0x340;
+    s.f1 = 0x180;
+    func_800A8318(&s, 0, 0, 0);
+    D_80112DC4[0x4A] = 1;
+    func_80027538(*(int *)D_80112E18);
+}
