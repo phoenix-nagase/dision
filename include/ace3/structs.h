@@ -427,6 +427,11 @@ typedef struct {
 typedef struct {
     u_long *f0;
     u_long *f4;
+    char pad8[0xC];
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    s16 f1A;
 } Unk1F800000_962B8;
 
 /* A projected point: a clip code (-1 when the projection failed), the screen position and a colour. */

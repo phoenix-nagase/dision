@@ -978,7 +978,54 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009757C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800976F8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80097EB4);
+u_long *func_80097EB4(u_long *ot, u_long *prim)
+{
+    Unk1F800000_962B8 *sp;
+    u_long *q;
+    u_long *p;
+    int f;
+    u_long tag;
+
+    sp = (Unk1F800000_962B8 *)0x1F800000;
+    q = prim + 2;
+    sp->f0 = ot;
+    sp->f4 = q;
+    q[0] = ((u_long)(prim + 6) << 8 >> 8) | 0x03000000;
+    *(s32 *)(q + 2) = 0xFF88FF60; /* FAKE(expr): stores through a cast, which keep the load of D_800BCE54 below them */
+    *(s32 *)(q + 3) = 0x00F00140;
+    q[1] = 0x60000000;
+    sp->f4 = prim + 6;
+    sp->f14 = D_800BCE54->f28->f14;
+    sp->f16 = D_800BCE54->f28->f16;
+    sp->f18 = D_800BCE54->f28->f18;
+    sp->f1A = D_800BCE54->f28->f24;
+    func_80095CB8((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
+    func_800976F8();
+    f = 0;
+    if (D_800BCF90->f5C8 & 4)
+    {
+        f = 1;
+    }
+    p = prim;
+    if (sp->f4 == q)
+    {
+        prim[0] = 0x01000000;
+        prim[1] = f | 0xE6000000;
+        addPrims_l(ot, prim, p, tag);
+    }
+    else
+    {
+        prim[0] = ((u_long)q << 8 >> 8) | 0x01000000;
+        prim[1] = 0xE6000001;
+        p = sp->f4;
+        p[0] = 0x01000000;
+        p[1] = f | 0xE6000000;
+        addPrims_l(ot, prim, p, tag);
+    }
+    D_800BCF90->f5C8 = 0;
+    prim = p + 2;
+    return prim;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098044);
 
