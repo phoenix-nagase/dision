@@ -405,4 +405,16 @@ typedef struct {
     u_long *f4;
 } Unk1F800000_962B8;
 
+/* A projected point: a clip code (-1 when the projection failed), the screen position and a colour. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+} Unk8009830C_Out;
+
+typedef struct {
+    char pad0[0x4C];
+    s32 f4C[20];
+} Unk8009830C;
+
 #endif /* ACE3_STRUCTS_H */
