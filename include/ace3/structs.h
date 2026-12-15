@@ -160,17 +160,62 @@ typedef struct {
 } Unk800BCE54_28;
 
 typedef struct {
+    char pad0[2];
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    char padC[4];
+    s16 f10;
+    char pad12[2];
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+    s16 f20;
+    s16 f22;
+    s32 f24;
+    s32 f28;
+    char pad2C[0x12];
+    s16 f3E;
+} Unk800BCE54_244_0;
+
+typedef struct {
+    Unk800BCE54_244_0 *f0;
+    s32 f4;
+    s32 f8;
+} Unk800BCE54_244;
+
+typedef struct {
+    char pad0[4];
+    s32 *f4;
+} Unk800BCE54_258;
+
+typedef struct {
+    char pad0[0x1C];
+    u8 f1C;
+} Unk800BCE54_268;
+
+typedef struct {
     char pad0[4];
     s32 f4;
     s32 f8;
     s16 fC;
     char padE[2];
     u_long *f10;
-    char pad14[0x14];
+    u_long *f14;
+    char pad18[0x10];
     Unk800BCE54_28 *f28;
     char pad2C[0x20];
     MATRIX f4C;
-    char pad6C[0x24C];
+    char pad6C[0x1D8];
+    Unk800BCE54_244 f244;
+    char pad250[8];
+    Unk800BCE54_258 **f258;
+    char pad25C[0xC];
+    Unk800BCE54_268 *f268;
+    char pad26C[0x24];
+    u16 f290;
+    u16 f292;
+    char pad294[0x24];
     s32 f2B8;
 } Unk800BCE54;
 
@@ -374,7 +419,9 @@ typedef struct {
     s32 f4;
     s32 f8;
     s32 fC;
-    char pad10[6];
+    s16 f10;
+    s16 f12;
+    s16 f14;
     s16 f16;
     s16 f18;
     s16 f1A;
@@ -390,11 +437,15 @@ typedef struct {
 typedef struct {
     char pad0[0x5C8];
     s32 f5C8;
-    char pad5CC[0x34];
+    s32 f5CC;
+    char pad5D0[0x30];
     Unk800BCF90_600 f600;
-    char pad1098[0x2328];
+    s32 f1098;
+    char pad109C[0x2324];
     s32 f33C0;
-    char pad33C4[0x5A0];
+    char pad33C4[0x300];
+    s32 f36C4;
+    char pad36C8[0x29C];
     s32 f3964;
     char pad3968[0x1C0];
     s32 f3B28;
@@ -461,28 +512,48 @@ typedef struct {
     u16 f12;
 } Unk80096518;
 
+/* A screen point of the scratchpad below, read whole or by half. */
+typedef union {
+    s32 w;
+    struct {
+        s16 x;
+        s16 y;
+    } v;
+} Unk1F80001C_E8;
+
 /* The scratchpad from 0x1F80001C as func_800962B8 and what it calls lay it out. */
 typedef struct {
-    char pad0[0x28];
+    SVECTOR f0;
+    MATRIX f8;
     u16 f28;
     char pad2A[2];
     s32 f2C[5][2];
     s32 f54[5][2];
     s32 f7C[7];
     s32 f98[5][4];
-    s32 fE8[4];
-    char padF8[4];
-    s32 fFC;
-    char pad100[0xB];
+    Unk1F80001C_E8 fE8[4];
+    s32 fF8[4];
+    char pad108[3];
     s8 f10B;
-    char pad10C[0x5C];
+    s32 f10C;
+    s32 f110;
+    s32 f114[21];
     s32 f168;
+    s32 f16C;
+    s32 f170;
 } Unk1F80001C;
 
 /* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */
 typedef struct {
     u_long *f0;
     u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    s16 f1A;
 } Unk1F800000_962B8;
 
 /* A projected point: a clip code (-1 when the projection failed), the screen position and a colour. */
@@ -504,6 +575,103 @@ typedef struct {
     s32 f28;
 } Unk80098714;
 
+/* The fifth argument of func_80099894 as func_8009A484 fills it. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s16 f4;
+    s32 f8;
+    char padC[8];
+    s32 f14;
+} Unk8009A484;
+
+/* A slot of the pool at 0x1098 of Unk800BCF90 (func_8007FDB4 hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s16 f10;
+    s16 f12;
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    s16 f1A;
+} Unk800BCF90_1098;
+
+/* What func_80093324 fills a slot from. */
+typedef struct {
+    char pad0[2];
+    s16 f2;
+    s16 f4;
+    s16 f6;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+} Unk80093324;
+
+/* The third argument of func_8009B4EC. */
+typedef struct {
+    char pad0[4];
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+} Unk8009B4EC;
+
+/* What func_800928F4 steps: a counter at 6 and a position. */
+typedef struct {
+    s32 f0;
+    char pad4[2];
+    s16 f6;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char f14[0xC];
+    char f20[4];
+} Unk800928F4;
+
+/* A slot of the pool at 0x36C4 of Unk800BCF90 (func_8007FDB4 hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    void (*f10)();
+} Unk800BCF90_36C4;
+
+/* An entry of the position tables func_8009423C spawns from. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+} Unk800B445C;
+
+/* A projected point of func_8009757C: a clip code (-1 when the projection
+   failed), the screen position, two shorts and a colour. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+} Unk8009757C;
+
+/* A line func_80090A74 draws: two screen points, two depths and a state
+   (0 unused, negative ends the list). */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+} Unk80090A74;
 /* What D_800BD048 points to: the state around the DecDCT (MDEC) calls. */
 typedef struct {
     u8 f0;

@@ -1209,22 +1209,22 @@ void func_8006C5B4(void)
     func_800684D4();
 }
 
-void func_8006C5EC(int arg0, int arg1)
+void func_8006C5EC(u_long *ot, u_long *prim)
 {
-    int buf1[516];
-    int buf2[516];
-    int buf3[516];
-    int buf4[516];
-    int buf5[516];
-    int buf6[516];
-    int r;
+    Unk80090A74 buf1[129];
+    Unk80090A74 buf2[129];
+    Unk80090A74 buf3[129];
+    Unk80090A74 buf4[129];
+    Unk80090A74 buf5[129];
+    Unk80090A74 buf6[129];
+    u_long *r;
 
     func_8006C20C(buf1, buf2, buf3, buf4, buf5, buf6);
-    r = func_80090A74(buf1, arg0, arg1);
-    r = func_80090BF8(buf2, arg0, r);
-    r = func_80090ED0(buf3, arg0, r);
-    r = func_800911B0(buf4, arg0, r);
-    func_80091370(buf6, arg0, r);
+    r = func_80090A74(buf1, ot, prim);
+    r = func_80090BF8(buf2, ot, (POLY_FT4 *)r);
+    r = func_80090ED0(buf3, ot, (POLY_FT4 *)r);
+    r = func_800911B0(buf4, ot, r);
+    func_80091370(buf6, ot, (POLY_FT4 *)r);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C6B8);
