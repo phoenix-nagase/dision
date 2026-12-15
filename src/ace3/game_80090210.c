@@ -126,7 +126,40 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009319C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093324);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093484);
+void func_80093484(Unk8009351C *a0, int a1)
+{
+    Unk800BCF90_33C0 *e;
+    Unk8009351C *s;
+    int x;
+    int y;
+    int z;
+
+    e = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (e != 0)
+    {
+        s = a0; /* FAKE(var): retail copies the saved argument to a0 after the call and reads through the copy */
+        x = s->fC;
+        y = s->f10;
+        z = s->f14;
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        if (a1 != 0)
+        {
+            x = s->f4;
+            e->f14 = 1;
+            e->f10 = x;
+        }
+        else
+        {
+            e->f14 = 0;
+        }
+        x = s->f2;
+        y = s->fA;
+        e->f0 = x | 0x10000000;
+        e->f16 = y;
+    }
+}
 
 void func_8009351C(Unk8009351C *a0, int a1)
 {
