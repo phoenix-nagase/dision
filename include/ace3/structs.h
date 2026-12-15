@@ -1144,4 +1144,10 @@ typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; u16 f14; u16 f16
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
 typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
 
+/* The 0x20-byte records D_800BD0B8 holds from +0x818 (one per object), and D_800BCE5C[i] points to the same shape. */
+typedef struct { u32 f0; u8 f4; u8 f5; s16 f6; s32 f8[6]; } Unk800BD0B8_818;
+
+/* What D_800BD0B8 points to. */
+typedef struct { char pad0[0x818]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
+
 #endif /* ACE3_STRUCTS_H */
