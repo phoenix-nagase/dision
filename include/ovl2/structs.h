@@ -286,7 +286,9 @@ typedef struct {
     int f12C;
     char pad130[0x38C - 0x130];
     short f38C;
-    char pad38E[0x957 - 0x38E];
+    char pad38E[0x954 - 0x38E];
+    s16 f954;
+    char pad956[1];
     u8 f957;
     char pad958[0x95E - 0x958];
     u8 f95E;
@@ -303,7 +305,8 @@ typedef struct {
     int f50;
     char pad54[0x7D - 0x54];
     u8 f7D;
-    char pad7E[2];
+    u8 f7E;
+    char pad7F[1];
     int f80;
     short f84, f86;
     short f88, f8A;

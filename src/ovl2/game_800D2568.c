@@ -13,6 +13,9 @@ extern unsigned char D_8010A3A8;
 extern int *D_800BCE54;
 extern char D_800CCE10[];
 
+#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
+
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D2568);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D2BCC);
@@ -1003,7 +1006,43 @@ void func_800E660C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E6658);
+void func_800E6658(void)
+{
+    OVL2_GS->f7E = 0;
+    OVL2_GS->f7D = 1;
+    switch (OVL2_CX->f954) {
+    case 0:
+        OVL2_GS->f84 = 1;
+        break;
+    case 1:
+        OVL2_GS->f84 = 5;
+        break;
+    case 2:
+        if (OVL2_CX->f96C & 0x80) {
+            OVL2_GS->f84 = 7;
+        } else if (OVL2_CX->f96C & 0x40) {
+            OVL2_GS->f84 = 5;
+        } else {
+            OVL2_GS->f84 = 7;
+        }
+        break;
+    case 3:
+        OVL2_GS->f84 = 8;
+        break;
+    default:
+        OVL2_GS->f84 = 7;
+        break;
+    }
+    if (OVL2_CX->f96C & 0x20) {
+        OVL2_GS->f84 = 5;
+        OVL2_GS->f86 = 0;
+    } else if (OVL2_CX->f96C & 8) {
+        OVL2_GS->f84 = 6;
+    } else if (OVL2_CX->f38C == 0x3B) {
+        OVL2_GS->f84 = 8;
+    }
+    OVL2_GS->f86 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E67AC);
 
