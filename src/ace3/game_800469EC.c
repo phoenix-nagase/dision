@@ -21,9 +21,15 @@ typedef struct {
 } Unk800BCFEC;
 
 typedef struct {
-    char pad0[0x14];
+    char pad0[4];
+    s16 f4;
+    s16 f6;
+    s16 f8;
+    char padA[0xA];
     s32 f14;
-    char pad18[0x48];
+    char pad18[0x27];
+    u8 f3F;
+    char pad40[0x20];
     u8 f60;
     u8 f61;
     char pad62;
@@ -31,7 +37,8 @@ typedef struct {
     u8 f64;
     char pad65;
     s16 f66;
-    char pad68[8];
+    s32 f68;
+    s32 f6C;
     s32 f70;
     char pad74[4];
     SVECTOR f78;
@@ -460,7 +467,46 @@ void func_8004960C(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004966C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004986C);
+void func_8004986C(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *t = D_800BCE5C[p->f3F];
+    s32 d;
+
+    D_800C6FD0[arg0] |= 0x20;
+    switch (p->f64) {
+    case 0:
+        p->f64 = 1;
+        break;
+    case 1:
+        d = (t->f18.vx - e->f18.vx) & 0x3FFF;
+        if (d > 0x2000) {
+            d -= 0x4000;
+        }
+        e->f18.vx += d / 4;
+        d = (t->f18.vz - e->f18.vz) & 0x3FFF;
+        if (d > 0x2000) {
+            d -= 0x4000;
+        }
+        e->f18.vz += d / 4;
+        d = (t->f18.vy - e->f18.vy) & 0x3FFF;
+        if (d > 0x2000) {
+            d -= 0x4000;
+        }
+        e->f18.vy += d / 4;
+        e->f8.vx += (p->f68 - e->f8.vx) >> 8;
+        e->f8.vy += (p->f6C - e->f8.vy) >> 8;
+        e->f8.vz += (p->f70 - e->f8.vz) >> 8;
+        break;
+    case 2:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 s32 func_80049A1C(s32 arg0)
 {
