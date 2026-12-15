@@ -324,7 +324,8 @@ typedef struct {
     u8 f1C;
     u8 f1D;
     u8 f1E;
-    char pad1F[0x19];
+    u8 f1F;
+    char pad20[0x18];
     s32 f38;
     u8 f3C;
     u8 f3D;
@@ -355,7 +356,9 @@ typedef struct { char pad0[8]; u8 *f8; char padC[8]; u8 *f14; u8 *f18; char pad1
 typedef struct {
     char pad0[4];
     s32 f4;
-    char pad8[8];
+    char pad8[3];
+    u8 fB;
+    s32 fC;
     s32 f10;
     s32 f14;
     char pad18[4];
@@ -369,6 +372,13 @@ typedef struct {
     u8 f2D;
     u8 f2E;
     u8 f2F;
+    char pad30[4];
+    u8 f34;
+    u8 f35;
+    u8 f36;
+    u8 f37;
+    u16 f38;
+    u16 f3A;
 } Unk800BCEB4;
 
 typedef struct {
@@ -388,7 +398,7 @@ typedef struct { s32 f0; s16 f4; u8 f6; u8 f7; u8 f8; u8 f9; char padA[2]; s32 f
 
 typedef struct { char pad0[4]; s32 f4; s32 f8; } Unk800BCEF8_18;
 
-typedef struct { char pad0[0x18]; Unk800BCEF8_18 *f18; char pad1C[0x14]; u8 *f30; char pad34[0xC]; } Unk800BCEF8;
+typedef struct { char pad0[0x14]; s32 *f14; Unk800BCEF8_18 *f18; char pad1C[0x14]; u8 *f30; char pad34[0xC]; } Unk800BCEF8;
 
 typedef struct { u8 f0; u8 f1; char pad2[6]; Unk80071770 f8; } Unk80050FA8;
 

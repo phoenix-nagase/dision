@@ -191,7 +191,25 @@ void func_8004FBA4(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004FC04);
+void func_8004FC04(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCE4C *o = D_800BCE5C[arg0];
+    if (p->f3E == 0) {
+        s32 k = *D_800BCEF8[arg0].f14;
+        if (k == 1 || k == 3) {
+            p->f63 = 0x2B;
+        } else if (o->f48 == 0x1A) {
+            p->f63 = 0x2A;
+        } else if (o->f48 == 0x2C) {
+            p->f63 = 0x28;
+        } else {
+            p->f63 = rand() % 3 + 0x28;
+        }
+        p->f3E = 1;
+    }
+    p->f61 = 9;
+}
 
 void func_8004FCF0(s32 arg0)
 {
