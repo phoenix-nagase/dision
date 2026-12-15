@@ -23,7 +23,36 @@ typedef struct {
 
 typedef struct { s32 f0; char pad4[8]; } Unk800BCEF4;
 typedef struct { char pad0[2]; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
-typedef struct { s16 f0; u8 f2; u8 f3; char pad4[2]; s16 f6; } Unk800BCEE0;
+typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
+typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
+
+/* The part at 0x3B8 of what 0x800BCE60 points to. */
+typedef struct { char pad0; u8 f1; char pad2[4]; u8 f6; char pad7; } Unk800BCE60_3B8_390;
+typedef struct {
+    char pad0[2];
+    u16 f2;
+    char pad4[6];
+    u8 fA;
+    u8 fB;
+    char padC[0x384];
+    Unk800BCE60_3B8_390 f390[1];
+} Unk800BCE60_3B8;
+#define D_800BCE60_3B8 ((Unk800BCE60_3B8 *)((char *)D_800BCE60 + 0x3B8))
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[4];
+    s16 f18;
+    s16 f1A;
+    s16 f1C;
+    s16 f1E;
+    s32 f20;
+    s32 f24;
+} Unk800C6ED0;
 typedef struct { char pad0[4]; VECTOR f4; SVECTOR f14; } Unk800BCEF8_C;
 typedef struct { char pad0[0xC]; Unk800BCEF8_C *fC; } Unk800BCEF8;
 
@@ -38,10 +67,25 @@ u8 *D_800BCF1C;
 Unk800BCEE0 *D_800BCEE0;
 Unk800BCEF8 *D_800BCEF8;
 extern s32 D_800C6FD0[];
+struct { char pad0[0xC]; u16 fC; } *D_800BCEB4;
+Unk800BCEEC *D_800BCEEC;
+Unk800BCE54 *D_800BCE54;
+extern VECTOR D_800B17F0[];
+extern u8 D_800B1880[][8];
+extern u16 D_800B18C0[];
+extern u8 D_800B18D4[][8];
+extern Unk800C6ED0 *D_800C6ED0[];
+
 
 void func_8004BA7C(s32 arg0);
 void func_80072780(Unk80071770 *arg0);
 void func_80044188(s32 arg0, void *arg1, s32 arg2, void *arg3);
+s32 func_80054DBC(void);
+s32 func_80044034(s32 arg0);
+void func_8004CA28(void);
+void func_8004C86C(void);
+void func_8004CE9C(void);
+void func_8004C824(void);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -71,7 +115,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048658);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048758);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048A40);
+void func_80048A40(void)
+{
+    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+
+    p->fB = func_80054DBC();
+    p->f2 = D_800BCEB4->fC;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048A80);
 
