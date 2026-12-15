@@ -1,6 +1,14 @@
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/functions.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libapi.h"
+#include "psyq/stdio.h"
+
+/* Used by this file alone; defined in another. */
+extern char D_80010000[];
+extern int D_800B01C4[];
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 
@@ -34,7 +42,17 @@ void func_80025EA0(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025F68);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025FE8);
+void func_80025FE8(void)
+{
+    DrawSync(0);
+    VSyncCallback(0);
+    CdFlush();
+    func_80027064();
+    StopCARD();
+    ResetGraph(3);
+    StopCallback();
+    printf(D_80010000);
+}
 
 s32 func_80026044(void)
 {
@@ -63,4 +81,23 @@ int func_800265F0(short *a0, short *a1)
     return *a0 - *a1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80026628);
+int func_80026628(int a0)
+{
+    unsigned i;
+    int *p;
+
+    i = 0;
+    p = D_800B01C4;
+    for (;;)
+    {
+        if (func_800265F0((short *)a0, (short *)p[1]) == 0)
+            return p[0];
+        i = i + 1;
+        if (i < 2)
+        {
+            p += 2;
+            continue;
+        }
+        return -2;
+    }
+}

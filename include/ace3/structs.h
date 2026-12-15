@@ -12,7 +12,12 @@ typedef struct { char pad0[0xE20]; s32 fE20; } Unk800BCB98;
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
 
 typedef struct {
-    char pad0[0x160];
+    s32 f0;
+    s32 f4;
+    char pad8[0x140];
+    s32 f148;
+    s32 f14C;
+    char pad150[0x10];
     s32 f160;
     s32 f164;
     s32 f168;
@@ -1037,6 +1042,23 @@ typedef struct { u_long f0; u_long f4; Unk800BCFBC_8 f8[0x40]; Unk800BCFBC_408 f
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
+typedef struct { void (*f[4])(); } Fns_80081BC8;
+
+typedef struct {
+    int f0;
+    int f4;
+    short f8;
+    short fA;
+} Unk800C65F0;
+
+typedef struct {
+    int f0;
+    int f4;
+    short f8;
+    char fA[10];
+} Unk800C5A10;
+
+typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
 /* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
