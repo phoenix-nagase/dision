@@ -1033,4 +1033,8 @@ typedef struct { char pad0[0x1008]; Unk800BCFBC_1008 f1008[1]; } Unk800BCFBC;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
+/* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
+typedef struct { char pad0[8]; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
+
 #endif /* ACE3_STRUCTS_H */
