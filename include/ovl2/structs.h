@@ -90,7 +90,9 @@ typedef struct {
     unsigned short f54[2];
     unsigned short f58[2];
     char f5C[2][15][0x14];
-    char pad2B4[0x314 - 0x2B4];
+    char pad2B4[0x2E8 - 0x2B4];
+    int *f2E8;
+    char pad2EC[0x314 - 0x2EC];
     int *f314;
     char pad318[0x336 - 0x318];
     u8 f336;

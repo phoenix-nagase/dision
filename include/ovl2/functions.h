@@ -47,6 +47,7 @@ extern void func_800AC7F8(void *, int, int, int, void *);
 extern void func_800ACA6C(int, int);
 extern void func_80077880(Ovl2Cam_28 *, int, int, int, void *);
 extern void func_80030778(SVECTOR *, MATRIX *);
+extern int func_800AF3F8(int, int *, int);
 extern void func_800CF564(int);
 extern void func_800CF640(int);
 extern void func_800D0830(int pg);
