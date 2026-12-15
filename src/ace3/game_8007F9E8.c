@@ -208,12 +208,46 @@ void func_800830DC(int *a0, int *a1, int a2, int a3)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800831D0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800833C8);
+void func_800833C8(s32 *a0, s32 *a1)
+{
+    Unk800928F4 *s;
+    s32 x, z, y, hx, hz;
+    VECTOR v;
+
+    s = (Unk800928F4 *)&D_800BCF90->f3B28;
+    s->f0 = 1;
+    s->f6 = 0;
+    x = a1[0];
+    y = a1[1];
+    z = a1[2];
+    x = a0[0] + x * 8;
+    y = a0[1] + y * 8;
+    hx = x >> 8;
+    z = a0[2] + z * 8;
+    s->f8 = x;
+    s->fC = y;
+    *(s32 *)s->f14 = x - hx;
+    *(s32 *)(s->f14 + 4) = y - 0x2710000;
+    hz = z >> 8;
+    *(s32 *)(s->f14 + 8) = z - hz;
+    *(s32 *)s->f20 = x + hx;
+    *(s32 *)(s->f20 + 4) = y + 0x2710000;
+    s->f10 = z;
+    *(s32 *)(s->f20 + 8) = z + hz;
+    if (func_8009A800((VECTOR *)s->f14, (VECTOR *)s->f20, &v, 0x1F800000) <= 0x7FFFFFFE) {
+        *(s32 *)s->f20 = v.vx;
+        *(s32 *)(s->f20 + 4) = v.vy;
+        *(s32 *)(s->f20 + 8) = v.vz;
+    }
+    *(s32 *)s->f14 = x - (hx << 3);
+    *(s32 *)(s->f14 + 4) = y - 0x13880000;
+    *(s32 *)(s->f14 + 8) = z - (hz << 3);
+}
 
 void func_8008350C(void *a0, void *a1)
 {
     func_8007ED9C(9, a0, a1);
-    func_800833C8((int)a0, a1);
+    func_800833C8(a0, a1);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80083554);
