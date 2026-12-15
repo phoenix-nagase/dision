@@ -1168,7 +1168,68 @@ void func_8004B3C8(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B4D8);
+void func_8004B4D8(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    s32 lim;
+    s32 r;
+
+    switch (p->f64) {
+    case 0:
+        p->f80.vz = 0;
+        p->f80.vy = 0;
+        p->f80.vx = 0;
+        p->f8 = 0;
+        p->f6 = 0;
+        p->f4 = 0;
+        e->f20.vz = 0;
+        e->f20.vy = 0;
+        e->f20.vx = 0;
+        e->f30.vx = 0;
+        e->f30.vy = 0;
+        e->f30.vz = 0;
+        e->f54 |= 0x800000;
+        r = rand();
+        switch (*(s32 *)&D_800BCE54->fC & 3) {
+        case 0:
+            e->f30.vz = (r & 0x3FF) - 0x200;
+            break;
+        case 1:
+            e->f30.vy = (r & 0xFF) - 0x80;
+            break;
+        case 2:
+            e->f30.vx = (r & 0xFF) - 0x80;
+            break;
+        case 3:
+            e->f30.vx = -0x10;
+            break;
+        }
+        p->f64 = 1;
+        break;
+    case 1:
+        e->f54 |= 0x800000;
+        ((VECTOR *)e->f38)->vy += 0x400;
+        func_80081C30(&e->f8, e->f38, p->f66, 0);
+        if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
+            lim = 0;
+        } else {
+            lim = 0xFF800000;
+        }
+        if (e->f8.vy > lim) {
+            func_80081298(&e->f8, e->f38, 0);
+            func_8002F3C0(0x1B, &e->f8, 0);
+            p->f64 = 2;
+        }
+        break;
+    case 2:
+        func_80038320(arg0);
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 void func_8004B6E4(s32 arg0)
 {
