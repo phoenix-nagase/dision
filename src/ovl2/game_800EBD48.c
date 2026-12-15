@@ -587,6 +587,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F26EC);
 
 int func_800F2820(void)
 {
+    /* ALIAS: the table as 8-byte rows of bytes, as in func_800F2618 */
     extern char D_8010B400_b[][8] __asm__("D_8010B400");
     Ovl2Ctx *c;
     int idx;
@@ -701,7 +702,7 @@ void func_800F2EB0(void)
     if (r == 1) {
         t = D_80112750[*(short *)(D_800BCE60 + 0x38C)];
         if (t == r || t == 3)
-            goto A;
+            goto A; /* FAKE(goto): the t == 1 and r == 2 tests share the call block A; the labels sit inside later blocks */
         func_8002B428();
         func_800DEDF0(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = r;
