@@ -227,7 +227,42 @@ void func_80093040(Unk8009351C *a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009319C);
+void func_8009319C(Unk80093324 *a0)
+{
+    Unk800BCF90_1098 *e;
+    int t;
+    int s;
+    int x;
+    int y;
+    int z;
+
+    if ((*(s32 *)&D_800BCE54->fC & 1) == 0)
+    {
+        e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+        if (e != 0)
+        {
+            t = a0->f2;
+            s = a0->fA;
+            e->f0 = t / 1024;
+            e->f2 = ((rand() & 0xF) + 0x40) * t / 4096;
+            x = a0->f4;
+            y = a0->f6;
+            z = a0->f8;
+            e->f16 = 6;
+            e->f10 = x;
+            e->f12 = y;
+            e->f14 = z;
+            x = a0->fC + (x << 9);
+            y = a0->f10 + (y << 9);
+            z = a0->f14 + (z << 9);
+            e->f4 = x + ((((rand() & 0xFF) - 0x80) * s) >> 3);
+            e->f8 = y + ((((rand() & 0xFF) - 0x80) * s) >> 3);
+            e->fC = z + ((((rand() & 0xFF) - 0x80) * s) >> 3);
+            e->f18 = 0x111;
+            e->f1A = (((rand() & 0xF) + 0xF0) * s) >> 12;
+        }
+    }
+}
 
 void func_80093324(Unk80093324 *a0, int a1)
 {
