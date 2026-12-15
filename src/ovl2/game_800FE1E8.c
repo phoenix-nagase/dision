@@ -459,7 +459,27 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102658);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102AA8);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102BFC);
+void func_80102BFC(void)
+{
+    unsigned char *s;
+
+    *(unsigned short *)(D_80112DAC + 0x9CC) |= 1 << *(unsigned char *)(D_80112DAC + 0x9CE);
+    s = *(unsigned char **)((int)D_80112DAC + (*(unsigned char *)(D_80112DAC + 0x9CE) << 2) + 0xA5C);
+    s[0] = *(unsigned char *)(*(char **)(D_80112DAC + 0x9C8) + 4);
+    s[1] = *(unsigned char *)(*(char **)(D_80112DAC + 0x9C8) + 3);
+    *(unsigned char *)(D_80112DAC + 0x9CE) = *(unsigned char *)(D_80112DAC + 0x9CE) + 1;
+    func_800DEE08(2, 1, 0, 0x1E);
+    func_800DEF94(5, s[0]);
+    if (*(unsigned char *)(D_80112DAC + 0x9CE) >= 2) {
+        func_800DEE08(3, 1, 0, 0x1E);
+        func_800DEF94(6, s[-4]);
+    }
+    if (*(unsigned char *)(D_80112DAC + 0x9CE) >= 3) {
+        func_800DEE08(4, 1, 0, 0x1E);
+        func_800DEF94(7, s[-8]);
+    }
+    func_8002DB4C(0x64);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102D1C);
 
