@@ -23,8 +23,6 @@ extern void func_8002C82C(int, int, int, char *);
 extern char D_8009B904[];
 extern void (*D_8010984C[])(int);
 extern int func_800FE864(unsigned int, unsigned int, int);
-extern void func_800ED0D4(int, int, int);
-extern void func_80027380(int, int, int);
 typedef struct {
     int w[6];
 } Ovl2Blk24;
