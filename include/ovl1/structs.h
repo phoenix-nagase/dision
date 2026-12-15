@@ -34,7 +34,7 @@ typedef struct {
     char pad0[4];
     DR_MODE *f4; /* the next free packet, of any kind */
     void *f8[2]; /* 0x8000 bytes each */
-    char pad10[4];
+    u_long *f10;
     void *f14[2]; /* 0x40 bytes each */
     s32 f1C;
     Unk800DD9DC_20 *f20; /* 0x20 entries */
@@ -46,7 +46,8 @@ typedef struct {
     s16 *f44;
     s16 *f48;
     u8 *f4C; /* 0x40 bytes */
-    char pad50[4];
+    s16 f50;
+    s16 f52;
     s32 f54;
 } Unk800DD9DC;
 
@@ -122,16 +123,17 @@ typedef struct {
     s16 f30[2];
     char pad34[8];
     s32 f3C; /* a file descriptor */
-    char pad40[0x14];
+    char pad40[0x10];
+    s16 f50; /* the slot being read, 0 to 2 */
+    char pad52[2];
     s16 f54[2]; /* free blocks, of 15 */
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
     char f2B4[2][26]; /* file names */
-    char pad2E8[4];
+    s32 *f2E8; /* a 0x80-byte header buffer */
     char *f2EC[3];
     char *f2F8;
-    Unk800DDA48_2FC *f2FC[2];
-    char pad304[0x10];
+    Unk800DDA48_2FC *f2FC[6]; 
     Unk800DDA48_2FC *f314;
     char pad318[0x1E];
     u8 f336;
@@ -163,14 +165,20 @@ typedef struct {
     u16 f20;
     u16 f22;
     u16 f24;
-    char pad26[8];
+    char pad26[2];
+    u16 f28; /* the texture page, f2A the palette */
+    u16 f2A;
+    s16 f2C;
     s16 f2E;
-    char pad30[8];
+    s16 f30;
+    s16 f32;
+    s16 f34;
+    s16 f36;
     u8 f38;
     u8 f39;
     u8 f3A;
     u8 f3B;
-    char pad3C[4];
+    void *f3C;
     u8 f40;
     u8 f41;
     u8 f42;
@@ -190,7 +198,7 @@ typedef struct {
     s32 f20;
 } Unk800DDA18;
 
-typedef struct { char pad0[8]; POLY_FT4 *f8; } Unk800DDA50;
+typedef struct { void *f0[2]; POLY_FT4 *f8; } Unk800DDA50;
 
 typedef struct {
     RECT rect;
@@ -254,5 +262,36 @@ typedef struct {
     s16 f24;
     s16 f26;
 } Unk800D7C40;
+
+/* A line to draw: the two ends, then the colour. */
+typedef struct { s16 x0, y0, x1, y1; u8 r, g, b, semi; } LineQ;
+
+/* An entry of a sprite list, 0x1C bytes; fC and fE as in UnkDAE44. */
+typedef struct {
+    s16 x, y;
+    u8 r, g, b, semi;
+    u16 cx; /* the palette's place in VRAM: x, then y */
+    s16 cy;
+    s16 u, v; /* the pixel in the page, as an unwrapped coordinate */
+    s16 w, h;
+    s16 fC;
+    s16 fE;
+    char pad18[4];
+} UnkDB024;
+
+/* A textured quad to draw, 0x2C bytes. */
+typedef struct {
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r, g, b, semi;
+    char pad14[3];
+    u8 abr;
+    char pad18[8];
+    s16 u, v; /* the texture's corner as an unwrapped VRAM coordinate */
+    u8 w;
+    char pad25;
+    u8 h;
+    char pad27;
+    u16 cx, cy; /* the palette */
+} UnkD9748;
 
 #endif /* OVL1_STRUCTS_H */

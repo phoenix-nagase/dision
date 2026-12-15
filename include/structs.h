@@ -11,7 +11,9 @@ typedef struct {
     u8 f1;
     u8 f2;
     u8 f3;
-    char pad4[0xC];
+    char pad4[4];
+    s32 f8;
+    char padC[4];
     s32 f10;
     char pad14[1];
     u8 f15;
