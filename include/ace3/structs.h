@@ -1111,4 +1111,18 @@ typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
 
+/* One of the 2 x 5 entries of Unk800BD054.f12: a flag byte, two shorts and four more. */
+typedef struct { u8 f0; u8 pad1; s16 f2; s16 f4; s16 f6[4]; } Unk800BD054_12;
+
+/* What D_800BD054 points to. */
+typedef struct {
+    u8 f0; u8 f1; char pad2[2]; s32 f4; s16 f8; u8 fA; char padB; s32 fC; u8 f10; char pad11;
+    Unk800BD054_12 f12[2][5];
+    u8 f9E; u8 f9F; u8 fA0; u8 fA1; u8 fA2[2][20];
+    char padCA[2]; s32 fCC; s32 fD0; s32 fD4;
+} Unk800BD054;
+
+/* The argument of func_800586AC. */
+typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; s32 fC; } Unk800586AC;
+
 #endif /* ACE3_STRUCTS_H */

@@ -28,6 +28,7 @@ extern Unk800246F8 D_800246F8;
 int *D_800BD074;
 int D_800BD078;
 extern char D_800BCE24[];
+Unk800BD054 *D_800BD054;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -37,7 +38,37 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800582F8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005860C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800586AC);
+void func_800586AC(Unk800586AC *a)
+{
+    int i, j, k;
+    D_800BD054->fCC = a->f4;
+    D_800BD054->fD0 = a->f8;
+    D_800BD054->fD4 = a->fC;
+    D_800BD054->fA1 = a->f0;
+    D_800BD054->f9E = 0;
+    D_800BD054->f9F = 0;
+    D_800BD054->fA0 = 0;
+    D_800BD054->fA = 0;
+    D_800BD054->f4 = D_800BD054->fC = D_800BD054->f1 = 0;
+    D_800BD054->f0 = 0;
+    D_800BD054->f10 = 0;
+    D_800BD054->f8 = 0;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 5; j++) {
+            D_800BD054->f12[i][j].f0 = 0;
+            D_800BD054->f12[i][j].f2 = 0;
+            D_800BD054->f12[i][j].f4 = 0;
+            for (k = 0; k < 4; k++) {
+                D_800BD054->f12[i][j].f6[k] = -1;
+            }
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 20; j++) {
+            D_800BD054->fA2[i][j] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80058800);
 
