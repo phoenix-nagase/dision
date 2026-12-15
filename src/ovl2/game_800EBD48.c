@@ -794,7 +794,36 @@ B:
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3218);
+#define G ((char *)D_80112DC4)
+#define F(o) (*(int *)(G + o))
+
+void func_800F3218(int a)
+{
+    int r;
+    func_8002DDA8(F(0x130));
+    func_8002DDA8(F(0x134));
+    func_8002DDA8(F(0x138));
+    func_8002DDA8(F(0x13C));
+    func_8002DDA8(F(0x140));
+    F(0x130) = func_8002DB4C(0x5D);
+    F(0x134) = func_8002DB4C(0x5E);
+    F(0x138) = func_8002DB4C(0x5F);
+    F(0x13C) = func_8002DB4C(0x60);
+    F(0x140) = func_8002DB4C(0x61);
+    r = func_8002DE68(0x5D);
+    func_8002DE24(F(0x130), (unsigned short)(a + r));
+    r = func_8002DE68(0x5E);
+    func_8002DE24(F(0x134), (unsigned short)(a + r));
+    r = func_8002DE68(0x5F);
+    func_8002DE24(F(0x138), (unsigned short)(a + r));
+    r = func_8002DE68(0x60);
+    func_8002DE24(F(0x13C), (unsigned short)(a + r));
+    r = func_8002DE68(0x61);
+    func_8002DE24(F(0x140), (unsigned short)(a + r));
+}
+
+#undef F
+#undef G
 
 void func_800F33A8(int a0, int a1)
 {
