@@ -1150,4 +1150,15 @@ typedef struct {
     u16 f8;
 } Unk8002E8DC;
 
+/* An entry of the 20-byte table at 0x800B03AC. */
+typedef struct { char pad0[0xE]; u8 fE; char padF[5]; } Unk800B03AC;
+
+/* The work area 0x800BCE88 points to (three-slot input state; f4 = held, f7 = last seen, fA = hold time). */
+typedef struct {
+    s32 f0;
+    u8 f4[3];
+    u8 f7[3];
+    s16 fA[3];
+} Unk800BCE88;
+
 #endif /* ACE3_STRUCTS_H */
