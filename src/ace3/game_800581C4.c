@@ -34,6 +34,7 @@ extern s32 D_800BD0C4;
 extern s16 *D_800B2334[];
 extern S12 D_800B4334[];
 Unk800BD0B8 *D_800BD0B8;
+Unk800BD0B0 *D_800BD0B0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -2438,7 +2439,41 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007C00C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007C9E8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007CC6C);
+int func_8007CC6C(int ch, Unk800BD0B0_Msg *m)
+{
+    u32 mask = D_800BD0B0->f12124;
+    Unk800BD0B0_Chan *c;
+    Unk800BD0B0_Msg *e;
+    s32 h;
+    if (ch == -1) {
+        if (mask == -1) return -1;
+        ch = 0;
+        while (mask & (1 << ch)) ch++;
+        mask |= 1 << ch;
+        c = &D_800BD0B0->f12128[ch];
+        c->f4 = 0;
+        c->f0 = 0;
+        D_800BD0B0->f12124 = mask;
+    } else {
+        if (~mask & (1 << ch)) return -1;
+        c = &D_800BD0B0->f12128[ch];
+    }
+    if (c->f0 - c->f4 >= 0x20) return ch;
+    {
+        c->f8[c->f0 & 0x1F] = 0;
+        c->f88[c->f0 & 0x1F] = 0x3F;
+        h = c->f0;
+        c->f0 = h + 1;
+        e = &c->f108[h & 0x1F];
+        e->f0 = m->f0;
+        e->f4 = m->f4;
+        e->f8 = m->f8;
+        e->f10 = m->f10;
+        e->f14 = m->f14;
+        e->f18 = m->f18;
+    }
+    return ch;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007CDF8);
 

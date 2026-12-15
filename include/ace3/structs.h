@@ -1173,4 +1173,13 @@ typedef struct {
     s16 f6;
 } Unk800BD090;
 
+/* A message queued on a Unk800BD0B0_Chan: the words func_8007CC6C copies (fC and f1C are left alone). */
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } Unk800BD0B0_Msg;
+
+/* One 0x508-byte channel of Unk800BD0B0: a ring of 32 messages with a head and tail count. */
+typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg f108[32]; } Unk800BD0B0_Chan;
+
+/* What D_800BD0B0 points to: a bitmask of channels in use at +0x12124, the channels after it. */
+typedef struct { char pad0[0x12124]; u32 f12124; Unk800BD0B0_Chan f12128[32]; } Unk800BD0B0;
+
 #endif /* ACE3_STRUCTS_H */
