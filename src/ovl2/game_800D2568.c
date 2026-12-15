@@ -3346,7 +3346,13 @@ int func_800EB944(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB98C);
+int func_800EB98C(void)
+{
+    if (func_8002B528() == 1) {
+        ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x49;
+        D_80112DF8[1] -= 2;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB9EC);
 
