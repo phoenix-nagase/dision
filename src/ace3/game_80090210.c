@@ -554,7 +554,30 @@ u_long *func_800962B8(u_long *ot, u_long *prim)
     return sp->f4;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800963F8);
+#define MAX2(a, b) ((a) > (b) ? (a) : (b))
+#define MIN2(a, b) ((a) < (b) ? (a) : (b))
+
+int func_800963F8(int p0, int p1, int p2, int p3)
+{
+    int a;
+    int b;
+    int c;
+    int d;
+
+    a = p0 >> 16;
+    b = p1 >> 16;
+    c = p2 >> 16;
+    d = p3 >> 16;
+    if (MAX2(MAX2(a, b), MAX2(c, d)) - MIN2(MIN2(a, b), MIN2(c, d)) >= 0x200)
+    {
+        return 1;
+    }
+    a = (s16)p0;
+    b = (s16)p1;
+    c = (s16)p2;
+    d = (s16)p3;
+    return MAX2(MAX2(a, b), MAX2(c, d)) - MIN2(MIN2(a, b), MIN2(c, d)) >= 0x400;
+}
 
 #define AVG_BYTES(a, b) \
     (((((a) & 0xFF00FF) + ((b) & 0xFF00FF)) >> 1 & 0xFF00FF) | \
