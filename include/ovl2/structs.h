@@ -159,4 +159,6 @@ typedef struct {
     int f34, f38, f3C, f40;
 } Ovl2Unk800BD044;
 
+typedef struct { unsigned char f0, f1; } E;
+
 #endif /* OVL2_STRUCTS_H */
