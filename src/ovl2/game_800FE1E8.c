@@ -3,6 +3,7 @@
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
 extern unsigned char D_80111784[];
@@ -15,6 +16,7 @@ extern void *D_800BCE5C;
 extern char *D_800BCE54;
 extern char *D_80112E30;
 extern Unk80112C08 D_80112C08[];
+extern RECT D_800CD76C;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE1E8);
 
@@ -279,7 +281,40 @@ void func_800FF2F0(void)
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", D_800CD76C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF390);
+void func_800FF390(void *arg)
+{
+    char *a = arg;
+    RECT r;
+    short *q;
+    int i;
+
+    *(int *)(a + 0x78) = 0xC8;
+    *(short *)(a + 0x70) = 0x100;
+    *(short *)(a + 0x108) = 0x200;
+    *(short *)(a + 0x6C) = 0;
+    *(int *)(a + 0x7C) = 0;
+    *(short *)(a + 0x72) = 0;
+    *(short *)(a + 0x10A) = 0;
+    *(int *)(a + 0xC) = 0;
+    r = D_800CD76C;
+    q = (short *)(a + 0xB0);
+    q[0] = 0xF;
+    q[1] = 0x347F;
+    q[3] = 0xC0;
+    q[2] = 0;
+    q[4] = 0x1F;
+    q[5] = 0x1F;
+    func_800A84A0((int)&r, (int)(a + 0xBC));
+    for (i = 0; i < 2; i++)
+        *(int *)(a + i * 4) = func_80027410(0x400);
+    for (i = 0; i < 0x40; i++) {
+        *(int *)(i * 8 + *(char **)(a + 0x80)) = 0;
+        *(int *)(i * 8 + *(char **)(a + 0x80) + 4) = 0;
+        *(int *)(i * 16 + *(char **)(a + 0x84)) = 0;
+        *(int *)(i * 16 + *(char **)(a + 0x84) + 4) = 0;
+        *(int *)(i * 16 + *(char **)(a + 0x84) + 8) = 0x5DA8 - (i * 0xC35 * 8) / 64;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF4EC);
 
