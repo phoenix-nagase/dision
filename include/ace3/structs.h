@@ -900,7 +900,8 @@ typedef struct {
     char pad8[4];
     s32 fC;
     s32 f10;
-    char pad14[4];
+    char pad14[2];
+    s16 f16;
     u16 f18;
     u16 f1A;
     u16 f1C;
