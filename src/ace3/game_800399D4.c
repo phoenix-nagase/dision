@@ -1055,7 +1055,44 @@ s32 func_80044034(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004409C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044188);
+s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+
+    if (arg2 < 0x80)
+        return 0;
+    arg3->vx = func_80030D54(-arg1->vy, arg1->vz);
+    arg3->vy = func_80030D54(arg1->vx, arg1->vz);
+    if (arg2 < 0x300) {
+        arg3->vz = -e->f18.vz;
+    } else if (arg2 >= 0x1FFF) {
+        arg3->vz = 0;
+    } else {
+        arg3->vz = func_80030D54(arg1->vx, -arg1->vy);
+        if (arg3->vx < 0) {
+            if (arg3->vx >= -0x3FF) {
+                if (arg3->vy < 0x200) {
+                    if (arg3->vy >= -0x1FF)
+                        arg3->vz += 0x2000;
+                }
+            }
+        }
+        arg3->vz &= 0x3FFF;
+        arg3->vx &= 0x3FFF;
+        if (arg3->vz >= 0x2000)
+            arg3->vz -= 0x4000;
+        if (arg3->vx >= 0x2000)
+            arg3->vx -= 0x4000;
+    }
+    p->f80.vz = arg3->vz;
+    if ((u16)(arg3->vz + 0x7F) < 0xFF) {
+        p->f80.vx = arg3->vx;
+        if ((u16)(arg3->vx + 0x7F) < 0xFF)
+            p->f80.vy = arg3->vy;
+    }
+    return 1;
+}
 
 s32 func_80044360(s32 arg0, VECTOR *arg1)
 {
