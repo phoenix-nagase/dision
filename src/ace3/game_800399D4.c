@@ -184,7 +184,11 @@ u8 func_80041670(void)
     return D_800BCFD4;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004167C);
+void func_8004167C(void)
+{
+    if (D_800BCFD4 == 2)
+        D_800BCFD4 = 3;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041698);
 
