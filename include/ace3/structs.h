@@ -511,7 +511,48 @@ typedef struct Unk800BCEC0 {
     char padA4[0x14];
 } Unk800BCEC0;
 
-typedef struct { u8 *f0; char pad4[0x144]; u8 *f148; } Unk800BCEAC;
+/* What D_800BCEAC points to, 0x258 bytes: the addresses func_80053E08 makes of the offsets in Unk800BCEB8. */
+typedef struct {
+    u8 *f0;
+    u8 *f4;
+    u8 *f8[4];
+    u8 *f18[4];
+    u8 *f28[4];
+    u8 *f38[4];
+    u8 *f48[4][16];
+    u8 *f148[4];
+    s16 f158[4][16];
+    u8 *f1D8[8];
+    u8 *f1F8[8];
+    u8 *f218[4];
+    u8 *f228[4];
+    u8 *f238[4];
+    u8 *f248[4];
+} Unk800BCEAC;
+
+typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
+
+/* What D_800BCEB8 points to: offsets from its own start, laid out as Unk800BCEAC is. */
+typedef struct {
+    char pad0[4];
+    s16 f4;
+    s16 f6;
+    s16 f8[4];
+    s16 f10[4];
+    s16 f18[4];
+    s16 f20[4];
+    s16 f28[4][16];
+    s16 fA8[4];
+    s16 fB0[4][16];
+    s16 f130[8];
+    s16 f140[8];
+    s16 f150[4];
+    s16 f158[4];
+    s16 f160[4];
+    s16 f168[4];
+    s32 f170;
+    Unk800BCEB8_174 f174[1];
+} Unk800BCEB8;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -691,7 +732,7 @@ typedef struct {
 
 typedef struct { u8 f0; char pad1; u8 f2[2]; } Unk800B1FC4;
 
-typedef struct { char pad0[0x10]; s32 f10; s32 f14; } Unk800BCF50;
+typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 f14; } Unk800BCF50;
 
 /* What func_80056CAC fills and func_80056B88 copies into Unk800BD048. */
 typedef struct {
