@@ -598,7 +598,35 @@ void func_800E3640(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E3658);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E36E0);
+void func_800E36E0(unsigned char a0)
+{
+    int i;
+    int j;
+    unsigned char *src;
+    Unk800BCE60_95C *q;
+
+    src = *(unsigned char **)((char *)*(int *)&D_80112DF0 + (a0 << 2) + 0x2FC);
+    q = &((Unk800BCE60 *)D_800BCE60)->f95C;
+    q->f1 = a0;
+    q->f6D0 = *(int *)(src + 0x114);
+    ((Unk800BCE60 *)D_800BCE60)->f38C = src[0x113];
+    ((Unk800BCE60 *)D_800BCE60)->f394 = src[0x112];
+    for (i = 0; i < 0x3C; i++) {
+        q->f248[i] = *(unsigned short *)(src + 4 + i * 2);
+        q->f3B0[i] = (src + i)[0x7C];
+        q->f4F0[i] = (src + i)[0x9A];
+        q->f5E0[i] = (src + i)[0xD6];
+        ((Unk800BCE60 *)D_800BCE60)->f38E = src[0x118];
+        ((Unk800BCE60 *)D_800BCE60)->f3A9 = src[0x119];
+        ((Unk800BCE60 *)D_800BCE60)->f3AA = src[0x11A];
+        ((Unk800BCE60 *)D_800BCE60)->f3AB = src[0x11B];
+    }
+    for (i = 0, j = 1; i < 0x1E; i++) {
+        q->f3B0[i * 2] = (src + i)[0x7C] & 0xF;
+        q->f3B0[j] = (src + i)[0x7C] >> 4;
+        j += 2;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E37F8);
 
