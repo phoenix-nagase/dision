@@ -977,7 +977,7 @@ int func_80108334(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108478);
 
-void func_801084D0(void)
+void func_801084D0(short a0, int a1)
 {
     short v[4];
     int t;
@@ -1004,7 +1004,41 @@ void func_801084D0(void)
     func_80030F64((char *)D_80112DC4 + 0x100, v);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801085F8);
+void func_801085F8(int mode)
+{
+    Unk80112C08 *e;
+    int a, s, r;
+
+    a = func_800DEEA8(2);
+    e = &D_80112C08[(unsigned char)D_80112E30[0x4000]];
+    s = (e->f4 == 0) * 2;
+    if (mode == 0) {
+        { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; func_800A7118(r + 0x50, 0x84); }
+        ((Ovl2Obj **)D_800BCE5C)[D_80112C08[(unsigned char)D_80112E30[0x4000]].f2]->f18.vx = 0;
+        ((Ovl2Obj **)D_800BCE5C)[D_80112C08[(unsigned char)D_80112E30[0x4000]].f2]->f18.vy = 0x1000;
+        ((Ovl2Obj **)D_800BCE5C)[D_80112C08[(unsigned char)D_80112E30[0x4000]].f2]->f18.vz = 0;
+        ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
+        ((Ovl2Cam *)D_800BCE54)->f28->f8 = 0xFFF00000;
+        ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
+    } else if (mode == 1) {
+        func_801084D0(e->f2, a);
+        func_800A7118(0xA0, 0xF0);
+        ((Ovl2Obj **)D_800BCE5C)[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
+        ((Ovl2Obj **)D_800BCE5C)[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
+        ((Ovl2Obj **)D_800BCE5C)[s]->f18.vz = ((unsigned short *)D_80112DC4)[0x82];
+        ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
+        ((Ovl2Cam *)D_800BCE54)->f28->f8 = D_80112DC4[0x3F];
+        ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
+    } else if (mode == 2) {
+        { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; func_800A7118(r + 0x50, 0x84); }
+        ((Ovl2Obj **)D_800BCE5C)[2]->f18.vx = 0;
+        ((Ovl2Obj **)D_800BCE5C)[2]->f18.vy = 0x1000;
+        ((Ovl2Obj **)D_800BCE5C)[2]->f18.vz = 0;
+        ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
+        ((Ovl2Cam *)D_800BCE54)->f28->f8 = 0xFFF00000;
+        ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108874);
 
