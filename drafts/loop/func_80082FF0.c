@@ -1,27 +1,30 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 100, built 96 (21 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 3 of 6: 6 word(s) differ */
 #include "common.h"
+#include "ace3/structs.h"
+#include "ace3/functions.h"
+#include "ace3/variables.h"
 
-extern char D_800BCF90[];
+extern u8 *D_800BCF90;
 
-int func_80082FF0(void)
-{
-    int *p = (int *)(D_800BCF90 + 0x3964);
-    int v = *p;
+Unk800BCF90_3968 *func_80082FF0(void) {
+    u8 *base;
+    Unk800BCF90_3968 *ret;
+    u32 bits;
     int mask;
-    int m = 1;
-    int r = (int)(D_800BCF90 + 0x3968);
+    u32 tmp;
 
-    if (v < 0)
-        return 0;
-
-    mask = v & ((unsigned)v >> 16);
-
-    while (mask & m)
-    {
-        m <<= 1;
-        r += 0x1C;
+    base = D_800BCF90;
+    ret = (Unk800BCF90_3968 *)(base + 0x3968);
+    bits = *(u32 *)(base + 0x3964);
+    if ((int)bits < 0) return 0;
+    mask = 1;
+    tmp = bits & (bits >> 16);
+    if (tmp & mask) {
+        do {
+            mask <<= 1;
+            ret++;
+        } while (tmp & mask);
     }
-
-    *p = (v | m) | (m << 16);
-    return r;
+    *(u32 *)(base + 0x3964) = (bits | mask) | (mask << 16);
+    return ret;
 }

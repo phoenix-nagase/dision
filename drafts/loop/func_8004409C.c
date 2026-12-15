@@ -1,30 +1,30 @@
-/* claude-sonnet-5-5, round 2 of 2: 40 word(s) differ */
+/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: 6 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-int func_8004409C(int i)
+int func_8004409C(int idx)
 {
     Unk800BCE4C *p;
-    Unk800BCF24 *c;
+    s16 *c;
     Unk800BCEC0 *q;
     int v;
     int lim;
-    unsigned u;
+    u16 u;
 
-    p = D_800BCE5C[i];
-    c = D_800BCEF8[i].f14;
-    q = &D_800BCEC0[i];
+    p = D_800BCE5C[idx];
+    q = D_800BCEC0 + idx;
+    c = (s16 *)D_800BCEF8[idx].f14;
     q->f80.vz = 0;
     q->f80.vy = 0;
     q->f80.vx = 0;
 
     v = p->f18.vz;
-    u = (unsigned short)p->f18.vz;
+    u = *(u16 *)&p->f18.vz;
     if (v != 0) {
         v = -v;
-        lim = (short)c->f18;
+        lim = c[0xC];
         if (lim < v)
             v = lim;
         lim = -lim;
@@ -35,16 +35,17 @@ int func_8004409C(int i)
     }
 
     v = p->f18.vx;
-    u = (unsigned short)p->f18.vx;
-    if (v == 0)
-        return 0;
-    v = -v;
-    lim = (short)c->f1A;
-    if (lim < v)
-        v = lim;
-    lim = (short)c->f1C;
-    if (v < lim)
-        v = lim;
-    p->f18.vx = u + v;
-    return 1;
+    u = *(u16 *)&p->f18.vx;
+    if (v != 0) {
+        v = -v;
+        lim = c[0xD];
+        if (lim < v)
+            v = lim;
+        lim = c[0xE];
+        if (v < lim)
+            v = lim;
+        p->f18.vx = u + v;
+        return 1;
+    }
+    return 0;
 }

@@ -194,7 +194,22 @@ void func_800A9E18(unsigned int value) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E3C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E50);
+int func_800A9E50(unsigned int *p, int n)
+{
+    int c;
+
+    c = n - 1;
+    *D_800BBA6C = 0x04000000;
+    if (n == 0)
+        return 0;
+
+    do {
+        *D_800BBA68 = *p++;
+        c--;
+    } while (c != -1);
+
+    return 0;
+}
 
 /* _cwc */
 /* Writes a transfer request to the hardware registers. */
@@ -232,7 +247,22 @@ void func_800AA6C8(void) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA6FC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA840);
+int func_800AA840(int a0)
+{
+    *D_800BBA6C = 0x10000007;
+
+    if ((*D_800BBA68 & 0xFFFFFF) != 2) {
+        *D_800BBA68 = (*D_800BBA6C & 0x3FFF) | 0xE1001000;
+        (void)*D_800BBA68;
+        return 0;
+    }
+
+    if (!(a0 & 8))
+        return 1;
+
+    *D_800BBA6C = 0x09000001;
+    return 2;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", LoadImage2);
 

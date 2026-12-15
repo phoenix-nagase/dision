@@ -1,23 +1,44 @@
-/* claude-sonnet-5-5, round 1 of 2: size differs: retail 260, built 132 (65 word(s) differ word by word) */
+/* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: size differs: retail 260, built 340 (85 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern int func_8008CD80();
-extern void func_8008CEFC();
-
-void func_8008D244(int *a0)
+void func_8008D244(u8 *arg0)
 {
-    int *p = a0 + 4;
-    int v = *(int *)((char *)D_800BCE60 + 0x28);
+    u8 *s1;
+    u8 *s0;
+    u32 v1;
 
-    ((short *)p)[0x11] = -1;
-    ((short *)p)[0x12] = 2;
-    ((short *)p)[0x10] = 0;
-    p[10] = 0x24;
-    p[11] = (v << 9) + v;
-    if (func_8008CD80(p, a0[3], 0)) {
-        func_8008CEFC(a0, p, 5, 0x13E);
+    s1 = arg0;
+    s0 = s1 + 0x10;
+    v1 = *(u32 *)((u8 *)D_800BCE60 + 0x28);
+
+    *(u32 *)(s0 + 0x00) = CFC2(0);
+    *(u32 *)(s0 + 0x04) = CFC2(1);
+    *(u32 *)(s0 + 0x08) = CFC2(2);
+    *(u32 *)(s0 + 0x0C) = CFC2(3);
+    *(u32 *)(s0 + 0x10) = CFC2(4);
+    *(u32 *)(s0 + 0x14) = CFC2(5);
+    *(u32 *)(s0 + 0x18) = CFC2(6);
+    *(u32 *)(s0 + 0x1C) = CFC2(7);
+
+    *(s16 *)(s0 + 0x22) = -1;
+    *(s16 *)(s0 + 0x24) = 2;
+    *(s16 *)(s0 + 0x20) = 0;
+    *(u32 *)(s0 + 0x28) = 0x24;
+    *(u32 *)(s0 + 0x2C) = v1 * 0x201;
+
+    if (func_8008CD80(s0, *(u32 *)(s1 + 0x0C), CFC2(26)) != 0) {
+        func_8008CEFC(s1, s0, 5, 0x13E);
+
+        CTC2(0, *(u32 *)(s0 + 0x00));
+        CTC2(1, *(u32 *)(s0 + 0x04));
+        CTC2(2, *(u32 *)(s0 + 0x08));
+        CTC2(3, *(u32 *)(s0 + 0x0C));
+        CTC2(4, *(u32 *)(s0 + 0x10));
+        CTC2(5, *(u32 *)(s0 + 0x14));
+        CTC2(6, *(u32 *)(s0 + 0x18));
+        CTC2(7, *(u32 *)(s0 + 0x1C));
     }
 }
