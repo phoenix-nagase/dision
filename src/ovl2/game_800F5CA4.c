@@ -14,6 +14,7 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
 extern int func_800A0E88(int, int);
 extern void func_800A1308(int);
 extern int func_8002C63C(int, int);
@@ -111,16 +112,32 @@ void func_800F6CB4(void) {
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6CBC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6DA4);
+LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
+{
+    LINE_F2 *q = p;
+    p++;
+    setlen(q, 3);
+    setcode(q, 0x40);
+    setSemiTrans(q, s->abe);
+    q->r0 = s->r;
+    q->g0 = s->g;
+    q->b0 = s->b;
+    q->x0 = s->x0;
+    q->y0 = s->y0;
+    q->x1 = s->x1;
+    q->y1 = s->y1;
+    addPrim(ot, q);
+    return p;
+}
 
 void func_800F6E68(int a, int b, int c)
 {
     int r;
 
-    r = func_800F6DA4(a, b, c);
+    r = (int)func_800F6DA4((Ovl2PrimSrc2 *)a, (LINE_F2 *)b, (u_long *)c);
     *(unsigned short *)(a + 2) = *(unsigned short *)(a + 2) + 1;
     *(unsigned short *)(a + 6) = *(unsigned short *)(a + 6) + 1;
-    func_800F6DA4(a, r, c);
+    func_800F6DA4((Ovl2PrimSrc2 *)a, (LINE_F2 *)r, (u_long *)c);
 }
 
 LINE_F3 *func_800F6EC0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot)

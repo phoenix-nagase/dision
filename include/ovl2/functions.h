@@ -121,7 +121,6 @@ extern int func_800D1214(void);
 extern int func_8002C6A8(int, int);
 extern int func_800F07B0(void);
 extern void func_800F5A88(void);
-extern int func_800F6DA4(int, int, int);
 extern void func_800F6E68(int a, int b, int c);
 extern void func_800AF358(int);
 extern void func_800E2874(void);

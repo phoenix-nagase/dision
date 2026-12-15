@@ -82,6 +82,12 @@ typedef struct {
     u8 r, g, b, abe;
 } Ovl2LineSrc3;
 
+/* Source of a LINE_F2 or TILE: two points (or position and size), a colour and the abe flag. */
+typedef struct {
+    short x0, y0, x1, y1;
+    u8 r, g, b, abe;
+} Ovl2PrimSrc2;
+
 /* Source of a POLY_G3: three points, then a colour per vertex at 0x10/0x14/0x18. */
 typedef struct {
     short x0, y0, x1, y1, x2, y2;
