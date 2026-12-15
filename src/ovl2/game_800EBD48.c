@@ -13,6 +13,7 @@ extern char *D_80112E00;
 extern unsigned char *D_80112E04;
 extern unsigned char D_80112750[];
 extern char *D_80112DB8;
+extern unsigned char D_8010B368[];
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EBD48);
 
@@ -491,7 +492,40 @@ void func_800F2618(void *arg)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F26EC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F2820);
+int func_800F2820(void)
+{
+    extern char D_8010B400_b[][8] __asm__("D_8010B400");
+    Ovl2Ctx *c;
+    int idx;
+    int s;
+
+    if (func_800DEE84(1) == 0) {
+        ((Ovl2Gs *)D_80112DC4)->f7C = 0;
+        ((Ovl2Gs *)D_80112DC4)->f7D = 0;
+        ((Ovl2Gs *)D_80112DC4)->f7E = 0;
+        func_80027538((int)D_80112DB0);
+        func_800DEBB8(0, 1);
+        func_800DEDF0(0, 3);
+        func_800DEE08(0xF, 1, 0, 0x19);
+        func_8010097C();
+        if (*(int *)((char *)D_80112DB0 + 0xC) != 0 &&
+            D_8010B400_b[**(short **)((char *)D_80112DB0 + 0x189C)][6] == 0xA) {
+            ((Ovl2Gs *)D_80112DC4)->f11C = 1;
+            c = (Ovl2Ctx *)D_800BCE60;
+            c->f95E++;
+            c->f954 = 2;
+            idx = **(short **)((char *)D_80112DB0 + 0x189C);
+            s = D_8010B368[idx - 8];
+            func_800FEE68(idx);
+            ((Ovl2Ctx *)D_800BCE60)->f3A8 = s;
+            return 0;
+        } else {
+            ((Ovl2Ctx *)D_800BCE60)->f95E = 0;
+            ((Ovl2Ctx *)D_800BCE60)->f96C &= ~0x80;
+            ((Ovl2Ctx *)D_800BCE60)->f954 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F2990);
 
