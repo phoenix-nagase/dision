@@ -1,14 +1,17 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 200, built 208 (13 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 4: size differs: retail 200, built 204 (13 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
+#include "ace3/functions.h"
+#include "psyq/libetc.h"
+#include "psyq/libcd.h"
+#include "psyq/libapi.h"
+#include "psyq/stdio.h"
 
 typedef struct { char d[8]; } St8;
 
 extern char D_800BCB7C[];
 extern char D_800BCB74[8];
-extern void *D_800BCE60;
-extern void func_800A2D28();
-extern void func_8002654C();
 
 void func_80025B00(void)
 {
@@ -28,6 +31,6 @@ void func_80025B00(void)
     InitCARD(0);
     StartCARD();
     _bu_init();
-    func_8002654C(D_800BCE60 + 0x50, D_800BCB74, 2, 3);
+    func_8002654C((char *)D_800BCE60 + 0x50, D_800BCB74, 2, 3);
     ExitCriticalSection();
 }

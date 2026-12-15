@@ -100,7 +100,34 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD18C);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F60F0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6774);
+int *func_800F6774(int *p, int mode) {
+    short arr[4];
+    int *q = p;
+    int *base = q;
+    int *t;
+
+    q = q + 3;
+
+    if (mode == 0) {
+        arr[0] = 0;
+        arr[1] = 0;
+        arr[2] = 0x140;
+        arr[3] = 0x1E0;
+    } else if (mode == 1) {
+        arr[0] = 0x14;
+        arr[1] = 0x46;
+        arr[2] = 0x80;
+        arr[3] = 0xF0;
+    }
+
+    func_800A8F20(base, arr);
+
+    t = D_80112DC4;
+    *(unsigned *)base = (*(unsigned *)base & 0xFF000000) | (*(unsigned *)t[2] & 0xFFFFFF);
+    *(unsigned *)t[2] = (*(unsigned *)t[2] & 0xFF000000) | ((unsigned)base & 0xFFFFFF);
+
+    return q;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6848);
 

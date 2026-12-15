@@ -1,13 +1,11 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: 4 word(s) differ */
+/* claude-sonnet-5-5, round 1 of 4: 3 word(s) differ */
 #include "common.h"
 
-extern unsigned short *D_80194F0C;
+extern volatile unsigned short *D_80194F0C;
 
 void _padWaitRXready(void)
 {
-    unsigned short *p = D_80194F0C;
-    unsigned short v;
+    volatile unsigned short *p = D_80194F0C;
     do {
-        v = p[2];
-    } while ((v & 2) == 0);
+    } while ((p[2] & 2) == 0);
 }

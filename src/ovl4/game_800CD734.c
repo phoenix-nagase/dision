@@ -8,7 +8,21 @@ INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CD734);
 
 INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CD780);
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CDEFC);
+void func_800CDEFC(void)
+{
+    unsigned i;
+    int *p;
+    char *b;
+
+    b = (char *)D_800D1544;
+    b[0x451] = 0;
+    b[0x450] = 0;
+    p = (int *)D_800D1544 + 1;
+    for (i = 0; i < 0x113; i++) {
+        *p = 0;
+        p++;
+    }
+}
 
 void func_800CDF38(void)
 {
