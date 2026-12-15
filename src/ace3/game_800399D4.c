@@ -691,7 +691,65 @@ void func_8003F284(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003F2CC);
+void func_8003F2CC(void)
+{
+    Unk800C6D60 *c;
+    Unk800C6D60 *d;
+    u8 *u;
+    Unk800C67A0 *o;
+    Unk800C6ED0 *e;
+    s32 i;
+
+    c = &D_800C6D60;
+    c->f12 = 0xFF;
+    i = 2;
+    d = c;
+    u = &D_800BCEC9;
+    for (; i < 0x40; i++) {
+        o = D_800C67A0[i];
+        e = D_800C6ED0[i];
+        if (o == 0)
+            continue;
+        o->f0 = 0;
+        if (e == 0)
+            continue;
+        if (~*(s32 *)D_800BCE5C[i] & 0x4000)
+            continue;
+        if (!(D_800C6FD0[i] & 0x1000))
+            continue;
+        if (o->f2 == 0)
+            continue;
+        if (~e->f20 & 0x20000)
+            continue;
+        if (~*(s32 *)e & 1)
+            continue;
+        o->f0 = 1;
+        if (c->fE == i) {
+            o->f0 = 2;
+            if (!(~*(s32 *)D_800BCE5C[i] & 0x40))
+                continue;
+            if (!(*(s32 *)e & 8))
+                continue;
+            if (!(D_800C6FD0[i] & 0x4000))
+                continue;
+            if (!(~*(s32 *)D_800BCEB4 & 4))
+                continue;
+            if (d->f10 != 0)
+                continue;
+            if (o->f1 == 0 || D_800BCEC9 != i) {
+                o->f1 = func_800409D4(i);
+            } else if (u[-1] == 2) {
+                o->f0 = 3;
+                d->f12 = i;
+            } else if (u[-1] == 0) {
+                o->f1 = 0;
+            }
+        } else {
+            if (o->f1 != 0 && D_800BCEC9 == i)
+                o->f1 = func_80040A18(o->f1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003F520);
 
@@ -754,7 +812,7 @@ void func_800409AC(void)
     D_800BCECA = 0x40;
 }
 
-s32 func_800409D4(u8 arg0)
+s32 func_800409D4(s32 arg0)
 {
     if (D_800BCEC8 == 0) {
         D_800BCEC8 = 1;
@@ -768,7 +826,7 @@ s32 func_800409D4(u8 arg0)
     }
 }
 
-s32 func_80040A18(void)
+s32 func_80040A18(s32 arg0)
 {
     D_800BCEC8 = 0;
     return 0xFF;

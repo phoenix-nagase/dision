@@ -335,5 +335,7 @@ void func_8002ED2C(void *a, void *b);
 void func_80044F94(void *a, void *b, VECTOR *c);
 s32 func_8002DBE0(s32 a);
 int func_80045090(int *p);
+s32 func_800409D4(s32 arg0);
+s32 func_80040A18(s32 arg0);
 
 #endif /* ACE3_FUNCTIONS_H */
