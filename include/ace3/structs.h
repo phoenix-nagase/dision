@@ -1179,8 +1179,14 @@ typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 
 /* One 0x508-byte channel of Unk800BD0B0: a ring of 32 messages with a head and tail count. */
 typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg f108[32]; } Unk800BD0B0_Chan;
 
-/* What D_800BD0B0 points to: a bitmask of channels in use at +0x12124, the channels after it. */
-typedef struct { char pad0[0x12124]; u32 f12124; Unk800BD0B0_Chan f12128[32]; } Unk800BD0B0;
+/* The 0x40-byte messages of a Unk800BD0B0_Chan2 (func_8007BC88 copies twelve of the sixteen words). */
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; } Unk800BD0B0_Msg2;
+
+/* One 0x908-byte channel of the first kind in Unk800BD0B0: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */
+typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg2 f108[32]; } Unk800BD0B0_Chan2;
+
+/* What D_800BD0B0 points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
+typedef struct { u32 f0; Unk800BD0B0_Chan2 f4[32]; char pad12104[0x20]; u32 f12124; Unk800BD0B0_Chan f12128[32]; } Unk800BD0B0;
 
 /* The first argument of func_8006A978 and func_80069900: a position at f1C, angles at f2C, the part func_80068E28 gets at f38, flag bits at f6C and f70, a divisor at fA0. */
 typedef struct {

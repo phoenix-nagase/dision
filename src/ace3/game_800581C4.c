@@ -2463,7 +2463,45 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007AFFC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007B438);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007BC88);
+int func_8007BC88(int ch, Unk800BD0B0_Msg2 *m)
+{
+    u32 mask = D_800BD0B0->f0;
+    Unk800BD0B0_Chan2 *c;
+    Unk800BD0B0_Msg2 *e;
+    s32 h;
+    if (ch == -1) {
+        if (mask == -1) return -1;
+        ch = 0;
+        while (mask & (1 << ch)) ch++;
+        mask |= 1 << ch;
+        c = &D_800BD0B0->f4[ch];
+        c->f4 = 0;
+        c->f0 = 0;
+        D_800BD0B0->f0 = mask;
+    } else {
+        if (~mask & (1 << ch)) return -1;
+        c = &D_800BD0B0->f4[ch];
+    }
+    if (c->f0 - c->f4 >= 0x20) return ch;
+    c->f8[c->f0 & 0x1F] = 0;
+    c->f88[c->f0 & 0x1F] = 0x5A;
+    h = c->f0;
+    c->f0 = h + 1;
+    e = &c->f108[h & 0x1F];
+    e->f0 = m->f0;
+    e->f4 = m->f4;
+    e->f8 = m->f8;
+    e->f10 = m->f10;
+    e->f14 = m->f14;
+    e->f18 = m->f18;
+    e->f20 = m->f20;
+    e->f24 = m->f24;
+    e->f28 = m->f28;
+    e->f30 = m->f30;
+    e->f34 = m->f34;
+    e->f38 = m->f38;
+    return ch;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007BE3C);
 
