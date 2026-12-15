@@ -421,4 +421,11 @@ typedef struct {
     s32 f4C[20];
 } Unk8009830C;
 
+typedef struct {
+    char pad0[0x20];
+    s32 f20;
+    s32 f24;
+    s32 f28;
+} Unk80098714;
+
 #endif /* ACE3_STRUCTS_H */

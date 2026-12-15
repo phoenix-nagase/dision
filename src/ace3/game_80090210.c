@@ -832,7 +832,69 @@ void func_8009830C(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098414);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098714);
+void func_80098714(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
+{
+    int x;
+    int y;
+    int z;
+    int s;
+    int i;
+    int flag;
+    int t;
+    int xx;
+    int yy;
+
+    a2 <<= 10;
+    x = a0->f20;
+    z = a0->f28;
+    y = a0->f24;
+    t = z + 0x2000;
+    t -= a2;
+    gte_mtc2(t, 1);
+    s = abs(t);
+    s = 0x1000 - s * 0xF00 / 0x2000;
+    xx = x - 0x2000;
+    yy = (y * s / 0x1000) << 16;
+    for (i = 0; i < 16; i++, out++)
+    {
+        x = xx * s / 0x1000;
+        x = (x & 0xFFFF) | yy;
+        gte_mtc2(x, 0);
+        xx += 0x400;
+        gte_rtps_1();
+        gte_cfc2_n(flag, 31);
+        if (flag < 0)
+        {
+            out->f0 = -1;
+            continue;
+        }
+        gte_mfc2(x, 14);
+        z = 0;
+        y = x >> 16;
+        gte_dpcs_b();
+        out->f4 = x;
+        x = (s16)x;
+        if (x < -160)
+        {
+            z = 1;
+        }
+        else if (x > 160)
+        {
+            z = 2;
+        }
+        if (y < -120)
+        {
+            z |= 4;
+        }
+        else if (y > 120)
+        {
+            z |= 8;
+        }
+        out->f0 = z;
+        gte_swc2o(out, 22, 8);
+    }
+    out->f0 = -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098850);
 
