@@ -59,6 +59,7 @@ void func_80030778(SVECTOR *arg0, MATRIX *arg1);
 void func_800308F0(SVECTOR *arg0, MATRIX *arg1);
 extern void func_80030A68(SVECTOR *, MATRIX *);
 extern int func_80030D54(int a, int b);
+extern int func_80030EB8(int a0);
 void func_80032F18(s32 arg0, s32 arg1);
 extern void func_80035740(s32 arg0);
 extern int func_800364C4(int, int);
@@ -279,6 +280,8 @@ u_long *func_80084474(u_long *, u_long *, int);
 void func_80089CD8(); /* PROTO: only its address is taken (func_8009423C); its arguments are not known yet */
 void func_8008DE18(POLY_FT4 *, s32 *);
 extern void func_80091654(u16 *a0);
+extern u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2);
+extern u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2);
 extern int func_80092014(VECTOR *a0, VECTOR *a1);
 extern void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3);
 void func_8009236C(void *, void *, void *);

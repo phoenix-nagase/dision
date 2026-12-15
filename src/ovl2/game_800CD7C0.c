@@ -406,7 +406,17 @@ void func_800CF564(int pg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CF640);
+void func_800CF640(int a)
+{
+    int i;
+    u8 c;
+
+    i = a + (D_80112DD0->f2 << 2);
+    if (i < D_80112DD0->f254) {
+        c = D_80112DD0->f204[i];
+        func_800ED000(OVL2_GS->f1DC[c], 0x3C0, 0x100, 0x300, 1);
+    }
+}
 
 void func_800CF6B0(void)
 {
