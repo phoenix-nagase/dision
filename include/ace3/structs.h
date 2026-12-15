@@ -35,7 +35,9 @@ typedef struct {
     s32 (*f4)(s32);
     char pad8[0x10];
     u32 f18;
-    char pad1C[4];
+    u8 f1C;
+    u8 f1D;
+    char pad1E[2];
     s32 f20;
     char pad24[0xC];
     s32 f30;
@@ -1006,7 +1008,7 @@ typedef struct { u8 f0; u8 f1; u8 f2; char pad3[5]; s32 f8; } Unk800C6A60;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
 
 /* The header func_8002B9EC hands func_800572C8 with a frame's data. */
-typedef struct { char pad0[6]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
+typedef struct { u8 f0; char pad1; u8 f2; char pad3[3]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
 
 /* One of the 8-byte records D_800BCD94 points to. */
 typedef struct { s16 f0; s16 f2; s16 f4; char pad6[2]; } Unk800BCD94;
@@ -1200,5 +1202,26 @@ typedef struct {
     s16 f4;
     u8 f6;
 } Unk800BCFA0;
+
+/* The sound-stream cursor 0x800BCBB4 points to: frame stepping state and the current frame's header and data. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    char pad8[4];
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    char pad18[0x1C];
+    s32 f34;
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+} Unk800BCBB4;
+
+/* What 0x800BCBB0 points to: a bit mask of busy channels and a 16-byte slot per channel from offset 4. */
+typedef struct {
+    u32 f0;
+    s32 f4[1];
+} Unk800BCBB0;
 
 #endif /* ACE3_STRUCTS_H */
