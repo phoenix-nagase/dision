@@ -3,13 +3,20 @@
 #include "ace3/functions.h"
 
 typedef struct { u8 f0; u8 f1; s16 f2; s16 f4; s16 f6; } Unk800BCFEC_8;
+/* The primitives of one frame: 0x800BCFEC has one for each draw buffer. */
 typedef struct {
-    s32 f0[2];
+    SPRT f0[0x20];
+    POLY_FT4 f280[0x20];
+    DR_TPAGE f780;
+} Unk800BCFE8;
+typedef struct {
+    Unk800BCFE8 *f0[2];
     Unk800BCFEC_8 f8[0x20];
     s32 f108;
     s32 f10C;
     s32 f110;
-    char pad114[8];
+    s32 f114;
+    s32 f118;
     s32 f11C;
 } Unk800BCFEC;
 
@@ -110,7 +117,7 @@ typedef struct {
 typedef struct { u16 f0; u16 f2; u8 *f4; } Unk8004D038;
 
 Unk800BCFEC *D_800BCFEC;
-s32 D_800BCFE8;
+Unk800BCFE8 *D_800BCFE8;
 Unk800BCEC0 *D_800BCEC0;
 u8 D_800BCEDE;
 Unk800BCEF4 *D_800BCEF4;
@@ -125,6 +132,7 @@ Unk800BCEEC *D_800BCEEC;
 Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE5C;
 u8 D_800BCEF1;
+struct { char pad0[0x10]; s32 f10; s32 f14; s32 f18; s32 f1C; } *D_800BCEB0;
 u8 D_800BCEF0;
 Unk800BCEFC *D_800BCEFC;
 Unk800BCF04 *D_800BCF04;
@@ -796,7 +804,34 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C3C4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C5B8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C6EC);
+void func_8004C6EC(void)
+{
+    s32 i;
+    s32 j;
+
+    D_800BCFEC = (Unk800BCFEC *)func_80027410(sizeof(Unk800BCFEC));
+    for (i = 0; i < 2; i++) {
+        D_800BCFE8 = (Unk800BCFE8 *)func_80027410(sizeof(Unk800BCFE8));
+        D_800BCFEC->f0[i] = D_800BCFE8;
+        for (j = 0; j < 0x20; j++) {
+            setPolyFT4(&D_800BCFE8->f280[j]);
+        }
+        for (j = 0; j < 0x20; j++) {
+            setSprt(&D_800BCFE8->f0[j]);
+        }
+        setlen(&D_800BCFE8->f780, 1);
+        D_800BCFE8->f780.code[0] = 0xE1000656;
+    }
+    for (j = 0; j < 0x20; j++) {
+        D_800BCFEC->f8[j].f0 = 0;
+    }
+    D_800BCFEC->f10C = 0;
+    D_800BCFEC->f108 = 0;
+    D_800BCFEC->f110 = 0;
+    D_800BCFEC->f114 = 0;
+    D_800BCFEC->f118 = 0;
+    D_800BCFEC->f11C = 0xFF;
+}
 
 void func_8004C824(void)
 {
