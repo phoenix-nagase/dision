@@ -286,66 +286,121 @@ typedef struct {
     char pad0[4];
     int f4;
     int f8;
-    char pad0C[0x44 - 0xC];
+    char pad0C[0x18 - 0xC];
+    int f18;
+    int f1C;
+    char pad20[0x44 - 0x20];
     int f44;
-    char pad48[0x128 - 0x48];
+    int f48;
+    int f4C;
+    char pad50[0x128 - 0x50];
     int f128;
     int f12C;
     int f130;
     char pad134[0x38C - 0x134];
     short f38C;
-    char pad38E[0x3A0 - 0x38E];
+    short f38E;
+    char pad390[0x3A0 - 0x390];
     int f3A0;
     char pad3A4[4];
     u8 f3A8;
     char pad3A9[0x954 - 0x3A9];
-    s16 f954;
+    short f954;
     char pad956[1];
     u8 f957;
     char pad958[0x95E - 0x958];
     u8 f95E;
     u8 f95F;
-    char pad960[0x96C - 0x960];
+    char pad960[0x964 - 0x960];
+    int f964;
+    char pad968[4];
     int f96C;
+    char pad970[0x103C - 0x970];
+    int f103C;
 } Ovl2Ctx;
 
 /* The block D_80112DC4 points to (graphics state: the ordering table, the frame counters). */
 typedef struct {
-    char pad0[8];
+    char pad0[0x8 - 0x0];
     int f8;
-    char padC[0x50 - 0xC];
+    char padC[0x1C - 0xC];
+    int *f1C;
+    char pad20[0x24 - 0x20];
+    int *f24;
+    int f28;
+    char pad2C[0x30 - 0x2C];
+    short f30;
+    short f32;
+    short f34;
+    char pad36[0x4C - 0x36];
+    int f4C;
     int f50;
-    char pad54[0x7D - 0x54];
+    char pad54[0x7C - 0x54];
+    u8 f7C;
     u8 f7D;
     u8 f7E;
-    char pad7F[1];
+    u8 f7F;
     int f80;
-    short f84, f86;
-    short f88, f8A;
+    short f84;
+    short f86;
+    short f88;
+    short f8A;
     char pad8C[0x94 - 0x8C];
     int f94;
-    char pad98[0xB8 - 0x98];
+    int f98;
+    char pad9C[0xA0 - 0x9C];
+    int fA0;
+    int fA4;
+    int fA8;
+    char padAC[0xB8 - 0xAC];
     int fB8;
-    char padBC[4];
+    char padBC[0xC0 - 0xBC];
     int fC0;
-    char padC4[0xD0 - 0xC4];
+    int fC4;
+    char padC8[0xD0 - 0xC8];
     int fD0;
     int fD4;
-    short fD8, fDA, fDC, fDE;
-    char padE0[0xF4 - 0xE0];
+    short fD8;
+    short fDA;
+    short fDC;
+    short fDE;
+    int fE0;
+    int fE4;
+    char padE8[0xF4 - 0xE8];
     int fF4;
-    char padF8[0x118 - 0xF8];
+    char padF8[0x108 - 0xF8];
+    int f108;
+    char pad10C[0x118 - 0x10C];
     int f118;
-    char pad11C[0x130 - 0x11C];
+    int f11C;
+    char pad120[0x130 - 0x120];
     int f130;
-    char pad134[0x1C6 - 0x134];
+    int f134;
+    int f138;
+    int f13C;
+    int f140;
+    int f144;
+    int f148;
+    char pad14C[0x1B0 - 0x14C];
+    u8 f1B0;
+    u8 f1B1;
+    u8 f1B2;
+    char pad1B3;
+    u16 f1B4;
+    short f1B6;
+    int f1B8;
+    char pad1BC[0x1C4 - 0x1BC];
+    short f1C4;
     short f1C6;
     int f1C8;
     int f1CC;
     int f1D0;
-    char pad1D4[0x1E0 - 0x1D4];
+    int *f1D4;
+    int *f1D8;
+    int *f1DC;
     short f1E0[1];
-    char pad1E2[0x274 - 0x1E2];
+    char pad1E2[0x270 - 0x1E2];
+    int f270;
     int f274;
     int f278[1];
 } Ovl2Gs;
@@ -391,6 +446,49 @@ typedef struct {
     u16 f6;
 } Ovl2Ent;
 
+/* Record D_80112DD0 points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
+typedef struct {
+    u8 f0, f1, f2, f3, f4;
+    char pad5[0x200 - 5];
+    char *f200;
+    u8 f204[0x50];
+    int f254;
+    int f258;
+    int f25C;
+} Ovl2Dd0;
+
+/* Record the pointer at D_80112DC0 + 0x5C points to (per-object flag bytes). */
+typedef struct {
+    u8 f0, f1, f2, f3, f4, f5;
+    char pad6[0x32 - 6];
+    u8 f32, f33, f34;
+    u8 f35[4];
+    u8 f39[4];
+} Ovl2Dc0_Rec;
+
+/* Block D_80112DC0 points to. */
+typedef struct {
+    char pad0[0x5C];
+    Ovl2Dc0_Rec *f5C;
+} Ovl2Dc0;
+
+/* Record D_80112DB8 points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
+typedef struct {
+    u8 f0, f1, f2, f3;
+    u8 f4[0xB4];
+    int fB8;
+} Ovl2Db8;
+
+/* Entry of the 8-byte table D_80109E28 (the icon index is at 5). */
+typedef struct {
+    u8 f0, f1, f2, f3, f4, f5, f6, f7;
+} Ovl2Tab9E28;
+
+/* Source rectangle of a textured quad: texture page position, then size. */
+typedef struct {
+    short x, y;
+    u16 w, h;
+} Ovl2TexRect;
 /* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
 typedef struct {
     char pad0[0xC];
