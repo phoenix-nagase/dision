@@ -577,7 +577,7 @@ void func_800F30D4(void)
     if (r == one) {
         v = D_80112750[*(short *)(D_800BCE60 + 0x38C)];
         if (v == one)
-            goto A;
+            goto A; /* FAKE(goto): both arms share the call tail; the label sits inside the second test */
         x = 3;
         if (v == x)
             goto A;
