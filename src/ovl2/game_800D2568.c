@@ -1599,7 +1599,6 @@ void func_800EB174(void)
 int func_800EB280(void)
 {
     int r;
-    unsigned char *p;
 
     r = func_800E267C(D_80112DF8[4]);
     func_800DEE08(1, 2, 0x14, 0x14);
