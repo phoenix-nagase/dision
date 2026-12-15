@@ -147,7 +147,16 @@ typedef struct {
 } Unk800BCE54_28;
 
 typedef struct {
-    s16 *f0;
+    char pad0[2];
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    char padC[0x10];
+    s32 f1C;
+} Unk800BCE54_244_0;
+
+typedef struct {
+    Unk800BCE54_244_0 *f0;
     s32 f4;
     s32 f8;
 } Unk800BCE54_244;
@@ -421,8 +430,8 @@ typedef struct {
     s32 f7C[7];
     s32 f98[5][4];
     s32 fE8[4];
-    s32 fF8[2];
-    char pad100[0xB];
+    s32 fF8[4];
+    char pad108[3];
     s8 f10B;
     char pad10C[8];
     s32 f114[21];
@@ -435,7 +444,9 @@ typedef struct {
 typedef struct {
     u_long *f0;
     u_long *f4;
-    char pad8[0xC];
+    char pad8[4];
+    s32 fC;
+    char pad10[4];
     s16 f14;
     s16 f16;
     s16 f18;
