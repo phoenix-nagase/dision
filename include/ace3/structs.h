@@ -283,14 +283,23 @@ typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
 typedef struct { char pad0[0x34]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
 typedef struct {
-    char pad0[8];
+    s32 f0;
+    char pad4[2];
+    s16 f6;
     u8 f8;
     u8 f9;
     u8 fA;
-    char padB[3];
+    u8 fB;
+    u8 fC;
+    u8 fD;
     u8 fE;
-    char padF[1];
+    u8 fF;
     u8 f10;
+    u8 f11;
+    u8 f12;
+    u8 f13;
+    char pad14[8];
+    s32 f1C;
 } Unk800C6D60;
 
 /* The primitives of the seven parts func_8005E178 draws, behind one tag. */
@@ -770,5 +779,43 @@ typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BD034;
 
 /* A key of the paths at 0x800C6E90: a position and three angles, 0x14 bytes; a position of -1 ends the path. */
 typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s16 fE; s16 f10; char pad12[2]; } Unk800C6E90;
+
+typedef struct { s16 f0; u8 f2; u8 f3; u8 f4; char pad5[3]; s16 f8; s16 fA; } Unk800C7170;
+
+typedef struct { u8 f0; u8 f1; char pad2[4]; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
+
+typedef struct { u8 f0; u8 f1; s16 f2; } Unk800C7180_8;
+
+typedef struct { s32 f0; s32 f4; Unk800C7180_8 f8; Unk800C7180_8 fC; } Unk800C7180;
+
+typedef struct { s16 f0; u8 f2; u8 f3; } Unk800B149C;
+
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s32 f8[3]; char pad14[4]; } Unk800BCFE4;
+
+typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; } Unk800C6EA0;
+
+typedef struct { char pad0[4]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; } Unk8003A23C;
+
+/* What the entries of the pointer table at 0x800C6ED0 point to. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[4];
+    s16 f18;
+    s16 f1A;
+    s16 f1C;
+    s16 f1E;
+    s32 f20;
+    s32 f24;
+} Unk800C6ED0;
+
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
+
+typedef struct { char pad0[0x1008]; Unk800BCFBC_1008 f1008[1]; } Unk800BCFBC;
+
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
 #endif /* ACE3_STRUCTS_H */

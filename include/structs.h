@@ -83,7 +83,9 @@ typedef struct {
     s16 f3AC;
     char pad3AE[0x5A6];
     s16 f954;
-    char pad956[6];
+    char pad956[4];
+    u8 f95A;
+    char pad95B;
     Unk800BCE60_95C f95C;
 } Unk800BCE60;
 
