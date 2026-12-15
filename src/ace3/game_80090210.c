@@ -36,7 +36,76 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009044C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090A74);
+u_long *func_80090A74(Unk80090A74 *a0, u_long *ot, u_long *prim)
+{
+    int s;
+    int lim;
+    int z;
+    int xy0;
+    int xy1;
+    int a;
+    int b;
+    u_long *o;
+    int d;
+
+    s = a0->fC;
+    if (s < 0)
+    {
+        return prim;
+    }
+    gte_ldfc0();
+    gte_ldrgbdir(0x52000000);
+    lim = (s16)D_800BCE54->f28->f24 >> 2;
+    do
+    {
+        if (s != 0 && lim < (z = a0->f8))
+        {
+            if (s < 0x1C)
+            {
+                s = (0x1C - s) << 7;
+            }
+            else
+            {
+                s = 0;
+            }
+            gte_lddp(s);
+            gte_mtc2(0x6433D, 20);
+            gte_mtc2(0x14CFBF, 21);
+            xy0 = a0->f0;
+            xy1 = a0->f4;
+            gte_dpct_b();
+            a = xy0 >> 16;
+            b = xy1 >> 16;
+            if ((a > 0x78 && b > 0x78) || (a < -0x78 && b < -0x78))
+            {
+                goto skip; /* FAKE(goto): both rejections share the read of MAC1 below */
+            }
+            a = (s16)xy0;
+            b = (s16)xy1;
+            if ((a > 0xA0 && b > 0xA0) || (a < -0xA0 && b < -0xA0))
+            {
+                goto skip;
+            }
+            prim[2] = xy0;
+            prim[4] = xy1;
+            xy0 = a0->fA;
+            z = (z + xy0) >> 4;
+            o = (u_long *)(z * 4 + (s32)ot); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+            prim[0] = *o | 0x04000000;
+            *o = (u_long)prim << 8 >> 8;
+            gte_swc2o(prim, 20, 4);
+            gte_swc2o(prim, 21, 12);
+            prim += 5;
+            goto next;
+        skip:
+            gte_mfc2(d, 25); /* a read nothing uses: it waits for the GTE */
+        }
+    next:
+        a0++;
+        s = a0->fC;
+    } while (s >= 0);
+    return prim;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090BF8);
 

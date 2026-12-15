@@ -139,4 +139,6 @@
     "mtc2 %0, $9\n\tmtc2 %0, $10\n\tmtc2 %0, $11" : : "r"(r0))
 #define gte_gpl12() __asm__ volatile("nop\n\tnop\n\tgpl 1")
 
+#define gte_dpct_b() __asm__ volatile("dpct")
+
 #endif

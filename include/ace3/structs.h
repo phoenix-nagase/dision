@@ -594,4 +594,14 @@ typedef struct {
     s32 fC;
 } Unk8009757C;
 
+/* A line func_80090A74 draws: two screen points, two depths and a state
+   (0 unused, negative ends the list). */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+} Unk80090A74;
+
 #endif /* ACE3_STRUCTS_H */
