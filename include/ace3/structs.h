@@ -329,7 +329,12 @@ typedef struct {
     char pad14[0x24];
 } Unk80066DCC;
 
-typedef struct { char pad0[0x1C]; s32 f1C; } Unk800BD098;
+typedef struct {
+    char pad0[0x1C];
+    s32 f1C;
+    char pad20[0x18];
+    s32 f38;
+} Unk800BD098;
 
 typedef struct { s32 f0; char pad4[0x30]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
@@ -451,7 +456,9 @@ typedef struct {
     s32 f33C0;
     char pad33C4[0x300];
     s32 f36C4;
-    char pad36C8[0x29C];
+    char pad36C8[0x280];
+    s32 f3948;
+    char pad394C[0x18];
     s32 f3964;
     char pad3968[0x1C0];
     s32 f3B28;
@@ -867,7 +874,9 @@ typedef struct {
 } Unk800BCEB4;
 
 typedef struct {
-    char pad0[0x10];
+    s32 f0;
+    s32 f4;
+    char pad8[8];
     s32 f10;
     s32 f14;
     s32 f18;
@@ -1110,5 +1119,11 @@ typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34
 /* One end of what func_80091CE8 draws: three packed screen points, each after its clip code (func_800965D4). */
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
+
+/* What the game program's 0x800BD090 points to (func_80084F6C reads a halfword at 6). */
+typedef struct {
+    char pad0[6];
+    s16 f6;
+} Unk800BD090;
 
 #endif /* ACE3_STRUCTS_H */
