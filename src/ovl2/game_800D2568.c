@@ -1407,7 +1407,16 @@ void func_800E4254(void) {
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCDB4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E425C);
+int func_800E425C(int a)
+{
+    if (a == 0) {
+        return (int)OVL2_DF0->f2F8 + 8;
+    }
+    if (a >= 4) {
+        return (int)D_800CCDB4;
+    }
+    return (int)OVL2_DF0->f2EC[a - 1] + 8;
+}
 
 int func_800E42AC(int idx, int sh)
 {
