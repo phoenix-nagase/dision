@@ -13,5 +13,8 @@ extern void DecDCTout(u_int *buf, int size);
 extern int DecDCToutCallback(void (*func)());
 extern int DecDCToutSync(int mode);
 extern void DecDCTvlc(u_int *bs, u_int *buf);
+extern int DecDCTvlc2(u_int *bs, u_int *buf, u_short *table);
+extern int DecDCTvlcSize2(int size);
+extern void DecDCTvlcBuild(u_short *table);
 
 #endif /* PSYQ_LIBPRESS_H */

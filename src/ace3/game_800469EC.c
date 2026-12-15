@@ -20,42 +20,6 @@ typedef struct {
     s32 f11C;
 } Unk800BCFEC;
 
-typedef struct Unk800BCEC0 {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-    s16 f8;
-    char padA[0xA];
-    s32 f14;
-    char pad18[4];
-    u8 f1C;
-    char pad1D[2];
-    u8 f1F;
-    VECTOR f20;
-    s32 f30;
-    s32 f34;
-    char pad38[7];
-    u8 f3F;
-    char pad40[0x20];
-    u8 f60;
-    u8 f61;
-    char pad62;
-    u8 f63;
-    u8 f64;
-    char pad65;
-    s16 f66;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    char pad74[4];
-    SVECTOR f78;
-    SVECTOR f80;
-    char pad88[4];
-    char f8C[0x10];
-    s16 f9C;
-    char pad9E[0x1A];
-} Unk800BCEC0;
-
 typedef struct { s32 f0; char pad4[8]; } Unk800BCEF4;
 typedef struct { u16 f0; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
 typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
@@ -79,101 +43,6 @@ typedef struct {
 } Unk800BCE60_3B8;
 #define D_800BCE60_3B8 ((Unk800BCE60_3B8 *)((char *)D_800BCE60 + 0x3B8))
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    char pad14[4];
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-    s32 f20;
-    s32 f24;
-} Unk800C6ED0;
-typedef struct {
-    char pad0[4];
-    VECTOR f4;
-    SVECTOR f14;
-    char pad1C;
-    u8 f1D;
-    u8 f1E;
-    char pad1F;
-    u8 f20;
-    u8 f21;
-    u8 f22;
-    u8 f23;
-} Unk800BCF04;
-typedef struct {
-    char pad0[4];
-    s32 f4;
-    char pad8[4];
-    s32 fC;
-    s32 f10;
-    char pad14[4];
-    u16 f18;
-    u16 f1A;
-    u16 f1C;
-    s16 f1E;
-    char pad20[8];
-} Unk800BCF24;
-typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; char padC[0xC]; } Unk800BCF44;
-typedef struct { char pad[0x10]; } Unk800BCF2C;
-typedef struct { char pad[0xC]; } Unk800BCF38;
-typedef struct { char pad[8]; } Unk800BCF40;
-typedef struct { char pad[0x20]; } Unk800BCF48;
-typedef struct {
-    char pad0[3];
-    u8 f3;
-    VECTOR f4;
-    SVECTOR f14;
-    char pad1C;
-    u8 f1D;
-    u8 f1E;
-    char pad1F;
-    u8 f20;
-    u8 f21;
-    u8 f22;
-    u8 f23;
-    s32 f24;
-    s32 f28;
-} Unk800BCF00;
-typedef struct {
-    char pad0[4];
-    Unk800BCE4C *f4;
-    struct Unk800BCEC0 *f8;
-    Unk800BCF00 *fC;
-    Unk800BCF2C *f10;
-    Unk800BCF24 *f14;
-    Unk800BCF44 *f18;
-    Unk800BCF38 *f1C;
-    Unk800BCF40 *f20;
-    s32 f24;
-    u8 f28[4];
-    u8 f2C[4];
-    Unk800BCF48 *f30;
-    s32 f34;
-    s32 f38;
-    s32 f3C;
-} Unk800BCEF8;
-typedef struct { char pad[0x18]; } Unk800BCF28;
-typedef struct { char pad[0x30]; } Unk800BCF30;
-typedef struct { char pad[0x10]; } Unk800BCF20;
-typedef struct {
-    char pad0[4];
-    Unk800BCE4C *f4;
-    Unk800BCF04 *f8;
-    Unk800BCF2C *fC;
-    Unk800BCF28 *f10;
-    Unk800BCF30 *f14;
-    Unk800BCF20 *f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-} Unk800BCEFC;
-
 typedef struct { u16 f0; u16 f2; u8 *f4; } Unk8004D038;
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; Unk8004D038 f8[2]; s32 f18; } Unk800B1A10;
 
@@ -187,7 +56,6 @@ Unk800BCF0C *D_800BCF0C;
 u8 *D_800BCF1C;
 Unk800BCEE0 *D_800BCEE0;
 Unk800BCEF8 *D_800BCEF8;
-extern s32 D_800C6FD0[];
 struct { char pad0[0xC]; u16 fC; } *D_800BCEB4;
 Unk800BCEEC *D_800BCEEC;
 Unk800BCE54 *D_800BCE54;
@@ -214,7 +82,6 @@ extern VECTOR D_800B17F0[];
 extern u8 D_800B1880[][8];
 extern u16 D_800B18C0[];
 extern u8 D_800B18D4[][8];
-extern Unk800C6ED0 *D_800C6ED0[];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
 extern struct { char pad0[8]; s32 f8; Unk80071770 fC; char pad24[0x38]; } D_800C6630[2];
@@ -242,23 +109,18 @@ s32 func_8004D124(u8 c);
 void func_8004E0FC(s32 arg0);
 void func_8004E124(s32 arg0);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
-void func_8002F3C0(s32 arg0, VECTOR *arg1, s32 arg2);
-s32 func_80027410(s32);
 s32 func_8004409C(s32 arg0);
 void func_80044360(s32 arg0, VECTOR *arg1);
 void func_8002F19C(s32 arg0, s32 arg1);
 void func_8004D038(Unk8004D038 *arg0);
-s32 func_80030D54(s32 arg0, s32 arg1);
 void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
 s32 func_8005650C(void);
-s32 func_8006CB30(void);
 int func_8002DD7C(int a0);
-void func_8004197C(s32 arg0);
-s32 func_8002DB4C(s32 arg0);
-void func_80041920(s32 arg0, s32 arg1, s32 arg2);
 void func_8002F770(s32 *arg0, void *arg1);
 void func_8002F9AC(void *arg0);
+
+/* Used by this file alone; defined in another. */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -711,9 +573,9 @@ void func_8004986C(s32 arg0)
             d -= 0x4000;
         }
         e->f18.vy += d / 4;
-        e->f8.vx += (p->f68 - e->f8.vx) >> 8;
-        e->f8.vy += (p->f6C - e->f8.vy) >> 8;
-        e->f8.vz += (p->f70 - e->f8.vz) >> 8;
+        e->f8.vx += (p->f68.f0.vx - e->f8.vx) >> 8;
+        e->f8.vy += (p->f68.f0.vy - e->f8.vy) >> 8;
+        e->f8.vz += (p->f68.f0.vz - e->f8.vz) >> 8;
         break;
     case 2:
         p->f63 = 0xFF;
@@ -775,7 +637,7 @@ void func_80049C4C(s32 arg0)
         p->f64 = 1;
         break;
     case 1:
-        d = (func_80030D54((p->f68 - e->f8.vx) >> 12, (p->f70 - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
+        d = (func_80030D54((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
         if (d >= 0x2000) {
             d |= 0xC000;
         }
@@ -786,7 +648,7 @@ void func_80049C4C(s32 arg0)
         } else if (d < 0) {
             e->f18.vy -= q->f1E;
         }
-        dy = p->f6C - e->f8.vy;
+        dy = p->f68.f0.vy - e->f8.vy;
         if (dy > 0x5000) {
             e->f8.vy += 0x5000;
         } else if (dy < -0x5000) {
@@ -1041,14 +903,14 @@ s32 func_8004A678(s32 arg0)
     if (D_800BCEF8[arg0].f18->f0 < 2 || D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
         switch (p->f64) {
         case 0:
-            p->f80.vz = p->f78.vz;
+            p->f80.vz = p->f68.f10.vz;
             p->f80.vy = 0;
             p->f80.vx = 0;
             p->f64 = 2;
         case 2:
             if (p->f80.vz == 0) {
                 p->f64 = 3;
-                p->f80.vx = p->f78.vx;
+                p->f80.vx = p->f68.f10.vx;
             }
             break;
         case 3:
@@ -1066,7 +928,7 @@ s32 func_8004A678(s32 arg0)
     } else {
         switch (p->f64) {
         case 0:
-            p->f80 = p->f78;
+            p->f80 = p->f68.f10;
             p->f64 = 1;
         case 1:
             if (p->f80.vx == 0 && p->f80.vz == 0) {
@@ -1237,7 +1099,7 @@ void func_8004B108(s32 arg0)
         if (d >= 0x2000) {
             d |= 0xC000;
         }
-        p->f78.vx = d;
+        p->f68.f10.vx = d;
         p->f80.vy = 0;
         p->f80.vx = 0;
         if (d > 0) {
@@ -1257,7 +1119,7 @@ void func_8004B108(s32 arg0)
     case 1:
         if (p->f80.vz == 0) {
             p->f64 = 2;
-            p->f80.vx = p->f78.vx;
+            p->f80.vx = p->f68.f10.vx;
         }
         p->f61 = 2;
         break;
@@ -1461,7 +1323,7 @@ void func_8004B88C(s32 arg0)
         e->f20.vz = 0;
         e->f20.vy = 0;
         e->f20.vx = 0;
-        p->f14 = q->fC / ((p->f70 * 2) / q->fC);
+        p->f14 = q->fC / ((p->f68.f0.vz * 2) / q->fC);
         p->f64 = 1;
         break;
     case 1:

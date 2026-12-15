@@ -34,7 +34,10 @@ void func_800332C4(void)
     func_8005B124();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800332E4);
+void func_800332E4(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
+    func_80030778((SVECTOR *)((char *)arg0 + 0x14), arg1);
+    TransposeMatrix(arg1, arg2);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033324);
 
@@ -77,7 +80,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034360);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800343C8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800346C0);
+u32 *func_800346C0(u32 *a0, u32 *a1, int a2)
+{
+    ((u8 *)a1)[3] = 1;
+    a1[1] = (a2 & 0x9FF) | 0xE1000000;
+    a1[0] = (a1[0] & 0xFF000000) | (a0[0] & 0xFFFFFF);
+    a0[0] = (a0[0] & 0xFF000000) | ((u32)a1 & 0xFFFFFF);
+    return a1 + 2;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034718);
 

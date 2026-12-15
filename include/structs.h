@@ -38,6 +38,9 @@ typedef struct {
     s32 f6D8;
 } Unk800BCE60_95C;
 
+/* One of the 8-byte records f28 of Unk800BCE60 points to. */
+typedef struct { char pad[8]; } Unk800BCE60_28;
+
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
     s32 f0;
@@ -50,11 +53,12 @@ typedef struct {
     s32 f1C;
     s32 f20;
     s32 f24;
-    char pad28[0x1C];
+    Unk800BCE60_28 *f28;
+    char pad2C[0x18];
     s32 f44;
     char pad48[0xDC];
     s32 f124;
-    char pad128[4];
+    s32 f128;
     s32 f12C;
     char pad130[0x25C];
     s16 f38C;
@@ -62,17 +66,26 @@ typedef struct {
     s16 f390;
     s16 f392;
     s32 f394;
-    char pad398[7];
+    char pad398[4];
+    u8 f39C;
+    u8 f39D;
+    u8 f39E;
     u8 f39F;
     s32 f3A0;
-    char pad3A4[4];
+    u8 f3A4;
+    u8 f3A5;
+    u8 f3A6;
+    u8 f3A7;
     u8 f3A8;
     u8 f3A9;
     u8 f3AA;
     u8 f3AB;
-    char pad3AC[0x5A8];
+    s16 f3AC;
+    char pad3AE[0x5A6];
     s16 f954;
-    char pad956[6];
+    char pad956[4];
+    u8 f95A;
+    char pad95B;
     Unk800BCE60_95C f95C;
 } Unk800BCE60;
 

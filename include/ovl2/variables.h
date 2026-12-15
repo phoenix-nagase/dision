@@ -5,4 +5,11 @@
 
 #include "structs.h"
 
+extern char *D_800BCE48;
+extern char *D_800BCE60;
+extern char *D_80112DA8;
+extern volatile int *D_80112DC0;
+extern int *D_80112DC4;
+extern unsigned char *D_80112DDC;
+
 #endif /* OVL2_VARIABLES_H */
