@@ -85,7 +85,7 @@ int func_80083D88(int);
 s32 func_80083DFC(void *arg0, void *arg1);
 extern int func_80083F40(int, int, int);
 u_long *func_80084474(u_long *, u_long *, int);
-void func_80089CD8();
+void func_80089CD8(); /* PROTO: only its address is taken (func_8009423C); its arguments are not known yet */
 void func_8008DE18(POLY_FT4 *, s32 *);
 extern int func_80092014(VECTOR *a0, VECTOR *a1);
 extern void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3);

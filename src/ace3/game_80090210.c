@@ -1127,8 +1127,6 @@ void func_800937D8(Unk80093324 *a0, int n)
     int a;
     int b;
     int c;
-    int x;
-    int y;
 
     if (n > 0)
     {
