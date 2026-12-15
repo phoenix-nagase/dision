@@ -1,4 +1,5 @@
 
+func_800D2BCC = 0x800D2BCC; // type:func
 func_800D5BD4 = 0x800D5BD4; // type:func
 func_800DE540 = 0x800DE540; // type:func
 func_800DEFEC = 0x800DEFEC; // type:func
