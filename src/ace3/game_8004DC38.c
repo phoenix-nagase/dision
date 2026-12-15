@@ -3,6 +3,8 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/libpress.h"
+#include "psyq/libetc.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
@@ -677,7 +679,21 @@ void func_80057CC4(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057CD0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057E34);
+s32 func_80057E34(void)
+{
+    Unk800BCD8C *p = D_800BCD8C;
+    s32 **s;
+    if (p->f4 == 0 || p->f0 == 0) {
+        return 0x4000000;
+    }
+    if (p->f8 == 0) {
+        s = func_80027338(p->f0);
+        func_8002722C(func_80027338(*s), **s);
+        DrawSync(0);
+        return 0x4000000;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057EBC);
 
