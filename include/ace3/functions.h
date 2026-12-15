@@ -239,7 +239,9 @@ extern void func_80087168(); /* PROTO: callers pass int * and int arguments */
 extern void func_8008721C(); /* PROTO: callers pass int * and int arguments */
 extern void func_800873E0(); /* PROTO: callers pass int * and int arguments */
 extern void func_800878B4(void);
+void func_80087584(s32, s32, s32);
 extern void func_80087AD0(int, int, int);
+void func_80088454(s32, s32 *);
 extern void func_80088A84(void);
 extern void func_80089BB4(void *, int, unsigned int);
 extern void func_80089C40(void);
