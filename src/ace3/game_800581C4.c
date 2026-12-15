@@ -1485,7 +1485,37 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006E7E0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006E874);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006E908);
+s32 func_8006E908(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
+{
+    s32 u;
+
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > hi) {
+        x = hi;
+    }
+    if (x > mid) {
+        mid = ((x - mid) << 12) / (hi - mid);
+        mid = (mid >> 1) + 0x800;
+    } else {
+        mid = (x << 12) / mid;
+        mid >>= 1;
+    }
+    if (mid > 0x1000) {
+        mid = 0x1000;
+    }
+    if (mid < -0x1000) {
+        mid = -0x1000;
+    }
+    u = ((a3 + 0x1000) >> 1) - mid;
+    mid = (u > 0 ? p * u : n * u) / 4096;
+    y >>= 12;
+    if (y < -0xD626) {
+        y = -0xD626;
+    }
+    return (mid * (0x1000 - y * 2867 / -54822)) / 4096;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006EA88);
 
