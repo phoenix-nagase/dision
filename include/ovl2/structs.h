@@ -291,7 +291,8 @@ typedef struct {
     char pad48[0x128 - 0x48];
     int f128;
     int f12C;
-    char pad130[0x38C - 0x130];
+    int f130;
+    char pad134[0x38C - 0x134];
     short f38C;
     char pad38E[0x3A0 - 0x38E];
     int f3A0;
