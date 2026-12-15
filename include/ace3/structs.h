@@ -52,7 +52,7 @@ typedef struct {
     s16 f48;
     char pad4A[4];
     s16 f4E;
-    char pad50[4];
+    s32 f50;
     s32 f54;
     s8 f58;
 } Unk800BCE4C;
@@ -612,7 +612,7 @@ typedef struct {
 typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; char padC[0xC]; } Unk800BCF44;
 typedef struct { char pad0[8]; u32 f8; } Unk800BCF38;
 typedef struct { char pad[8]; } Unk800BCF40;
-typedef struct { u8 f0; char pad1[0x1F]; } Unk800BCF48;
+typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
 typedef struct {
     char pad0[4];
@@ -633,7 +633,8 @@ typedef struct {
     s32 f3C;
 } Unk800BCEF8;
 
-typedef struct { u8 f0; u8 f1; char pad2[6]; Unk80071770 f8; } Unk80050FA8;
+/* One of the 0x20-byte steps the tables at 0x800C7110 hold. */
+typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; Unk80071770 f8; } Unk80050FA8;
 
 typedef struct { char pad[0xC]; } Unk800B29F4;
 

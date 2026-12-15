@@ -146,7 +146,7 @@ s32 func_8002B9EC(u_int **, Unk8002B9EC **);
 void func_8002BBE0(Unk8002B9EC *);
 void func_80051BA0(s32);
 void func_80052060(s32);
-void func_800520C8(s32);
+s32 func_800520C8(s32);
 void func_800522B0(s32);
 void func_80052FA8(s32);
 s32 func_80048AD4(s32 arg0);
@@ -157,5 +157,9 @@ u8 func_800464B0(s32);
 s32 func_8002C5E0(s32);
 void func_8002C7AC(s32, s32 **, void (*)(void));
 void func_80057CC4(void);
+void func_800797FC(s32);
+void func_8004CEB0(s32);
+void func_80048758(s32);
+s32 func_80051E34(s32 arg0);
 
 #endif /* ACE3_FUNCTIONS_H */
