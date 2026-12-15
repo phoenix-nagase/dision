@@ -1040,8 +1040,8 @@ typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s
 /* What D_800BCFB0 points to: a position on the ground plane in whole units. */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; } Unk800BCFB0;
 
-/* The 0x14-byte records D_800BCFAC holds from +0xC0C: three bytes and one more. */
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7[5]; u8 fC; char padD[7]; } Unk800BCFAC_C0C;
+/* The 0x14-byte records D_800BCFAC holds from +0xC0C (and D_800BCFC8 from +0): three bytes, two shorts and one more. */
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; char padD[7]; } Unk800BCFAC_C0C;
 
 /* What D_800BCFAC holds: 0x10-byte records from +0x918. */
 typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;

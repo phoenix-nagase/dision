@@ -637,7 +637,57 @@ void func_8004167C(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041698);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041794);
+void func_80041794(s32 arg0)
+{
+    Unk800BCFAC_C0C *r;
+    Unk800BCFE4_C00 *q;
+    s32 a;
+    s32 b;
+    s32 t;
+
+    r = (Unk800BCFAC_C0C *)D_800BCFC8;
+    r->f4 = D_800C6D60.fB;
+    r->f5 = D_800C6D60.fC;
+    b = 0x140 - arg0;
+    r->f6 = D_800C6D60.fD;
+    r->f8 = 0x10F - arg0;
+    r->fA = 0xE;
+    r->fC = (arg0 != 0) ? 0x78 : 0xAA;
+    r = (Unk800BCFAC_C0C *)(D_800BCFC8 + 0x14);
+    r->f4 = D_800C6D60.fB;
+    r->f5 = D_800C6D60.fC;
+    r->f6 = D_800C6D60.fD;
+    r->f8 = b;
+    r->fA = 0xE;
+    t = 0;
+    if (arg0 >= 0xF)
+        t = arg0 - 0xE;
+    a = 0x14E - arg0;
+    q = (Unk800BCFE4_C00 *)(D_800BCFC8 + 0x28);
+    q->f8 = a;
+    q->fA = 0xE;
+    q->fC = t;
+    q->fE = 3;
+    q->f4 = D_800C6D60.f8;
+    q->f5 = D_800C6D60.f9;
+    q->f6 = D_800C6D60.fA;
+    q = (Unk800BCFE4_C00 *)(D_800BCFC8 + 0x38);
+    q->f4 = 0;
+    q->f5 = 0;
+    q->f6 = 0;
+    q->f8 = 0x149 - arg0;
+    q->fA = 0x11;
+    q->fC = t + 5;
+    q->fE = 0x22;
+    q = (Unk800BCFE4_C00 *)(D_800BCFC8 + 0x48);
+    q->f8 = a;
+    q->fA = 0x33;
+    q->fC = t;
+    q->fE = 3;
+    q->f4 = D_800C6D60.f8;
+    q->f5 = D_800C6D60.f9;
+    q->f6 = D_800C6D60.fA;
+}
 
 void func_80041900(void)
 {
