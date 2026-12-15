@@ -257,4 +257,7 @@ typedef struct {
     s16 f26;
 } Unk800D7C40;
 
+/* A line to draw: the two ends, then the colour. */
+typedef struct { s16 x0, y0, x1, y1; u8 r, g, b, semi; } LineQ;
+
 #endif /* OVL1_STRUCTS_H */

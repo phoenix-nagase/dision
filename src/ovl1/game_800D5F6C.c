@@ -1159,7 +1159,57 @@ void func_800DBB30(void)
     D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBD20);
+void func_800DBD20(s16 x, s16 y, s32 arg2)
+{
+    LineQ q;
+    s16 sx;
+    s16 sy;
+
+    func_800D7D08(4);
+    func_800D7C88(2);
+    func_800D7CE4(1, 0x1E, 0x28);
+    func_800D7CD4(func_800DA8BC(0xF));
+    func_800D7C60(0x80, 0x80, 0x80);
+    func_800D7C40(x, y);
+    func_800D8AA0(func_800D5970(arg2));
+    if (D_800DD9DC->f54 & 4) {
+        q.semi = 0;
+        q.r = 0x28;
+        q.g = 0x28;
+        q.b = 0x28;
+        func_800D8094(&sx, &sy);
+        q.x0 = sx;
+        q.y0 = sy;
+        q.x1 = sx + 8;
+        q.y1 = sy;
+        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        q.x0 = sx;
+        q.y0 = sy + 9;
+        q.x1 = sx + 8;
+        q.y1 = sy + 9;
+        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        q.x0 = sx;
+        q.y0 = sy + 0x12;
+        q.x1 = sx + 8;
+        q.y1 = sy + 0x12;
+        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        q.x0 = sx;
+        q.y0 = sy;
+        q.x1 = sx;
+        q.y1 = sy + 0x12;
+        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        q.x0 = sx + 4;
+        q.y0 = sy;
+        q.x1 = sx + 4;
+        q.y1 = sy + 0x12;
+        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        q.x0 = sx + 8;
+        q.y0 = sy;
+        q.x1 = sx + 8;
+        q.y1 = sy + 0x12;
+        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBF6C);
 
