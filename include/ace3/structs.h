@@ -1052,4 +1052,8 @@ typedef struct { u8 f0; } Unk800BCFD4;
 /* The 12-byte slots at 0x800C68E0, one per object, of the 32 the radar can show. */
 typedef struct { u8 f0; u8 f1; u8 f2; char pad3[3]; u8 f6; u8 f7; char pad8[4]; } Unk800C68E0;
 
+/* What D_800BCFE4 holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
+typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[1]; } Unk800BCFE4_0C00;
+typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[1]; } Unk800BCFE4_1400s;
+
 #endif /* ACE3_STRUCTS_H */
