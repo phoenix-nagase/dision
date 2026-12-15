@@ -5,23 +5,21 @@
 
 /* Used by this file alone; defined in another. */
 extern Ovl2Dd0 *D_80112DD0;
+extern int D_80112DD4;
+extern Ovl2Db8 *D_80112DB8;
 extern void *D_8010BA08[];
 extern void (*D_80109D78[])(void);
 extern void (*D_80109884[])(void);
 extern void (*D_8010984C[])(int);
 extern int (*D_8010BA98[])(void);
-extern Ovl2Db8 *D_80112DB8;
 extern Ovl2Tab9E28 D_80109E28[];
-#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 extern short D_801127AC[][6];
-#define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
-extern int D_80112DD4;
 extern short D_80109840[];
 extern char D_8009B904[];
 
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+#define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
 
 int func_800CD7C0(void)
 {
@@ -110,7 +108,7 @@ void func_800CE554(int mode)
     if (OVL2_CX->f96C & 0x10) {
         idx = OVL2_GS->fC4;
     } else {
-        idx = ((int (*)(int, int))func_800FE6E0)(OVL2_CX->f38C, 0);
+        idx = ((int (*)(int, int))func_800FE6E0)(OVL2_CX->f38C, 0); /* FAKE(expr): retail reads two arguments; functions.h declares one for func_800FE668's sake */
     }
     if (mode == 0) {
         ((Unk800BCE50 *)D_800BCE50)->f60 = D_80109840[idx];
@@ -353,7 +351,7 @@ void func_800CF364(void)
     func_800DEDF0(0, 7);
     func_800DEDF0(2, 0);
     func_800DEF94(1, OVL2_GS->f7E + 1);
-    OVL2_GS->fC4 = ((int (*)(int, int))func_800FE6E0)(OVL2_CX->f38C, OVL2_CX->f38E);
+    OVL2_GS->fC4 = ((int (*)(int, int))func_800FE6E0)(OVL2_CX->f38C, OVL2_CX->f38E); /* FAKE(expr): see func_800CE554 */
     func_8002DB4C(0x5A);
     func_800F3218(0);
 }
@@ -423,8 +421,6 @@ void func_800CF6C0(void)
     addPrim(OVL2_GS->f8, d);
 }
 
-#define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
-
 void func_800CF854(void)
 {
     char *c;
@@ -488,7 +484,7 @@ void func_800D04F4(void)
 void func_800D0588(void)
 {
     char *c;
-    Ovl2Dd0 *d;
+    Ovl2Dd0 *d; /* FAKE(var): the call result goes through d, which keeps the sw of f270 in the jal slot */
     int i;
 
     c = (char *)OVL2_CX + 0xD48;
