@@ -9,6 +9,8 @@ extern char D_800CCDB4[];
 extern unsigned char *D_80112DF8;
 struct S_5C { char pad[0x5C]; unsigned char *f5C; };
 extern char D_8010AC60[];
+extern unsigned char D_8010A3A8;
+extern int *D_800BCE54;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D2568);
 
@@ -245,7 +247,29 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", jtbl_800CC864);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DDFA4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE078);
+void func_800DE078(void)
+{
+    if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
+        if ((*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0) {
+            *(int *)((char *)D_80112DC4 + 0x11C) = 1;
+            D_800BCE60[0x95F] = 1;
+            D_800BCE60[0x3A8] = D_8010A3A8;
+        }
+    }
+    if (*(int *)(D_800BCE60 + 0x12C) & 0x20) {
+        if ((*(int *)(D_800BCE60 + 0x128) & 0x5F) == 0) {
+            func_800DEBB8(0, 1);
+            D_80112DDC[0] = 0;
+            D_80112DDC[1] = 0;
+            ((Unk80112DC4_84 *)D_80112DC4)->f84 = 0;
+            ((Unk80112DC4_84 *)D_80112DC4)->f86 = 0;
+            D_800BCE60[0x95F] = 0;
+            func_80027538(*(int *)((char *)D_80112DC4 + 0x28));
+            *(int *)(D_800BCE60 + 0x12C) = 0;
+        }
+    }
+    D_800BCE54[1] = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE188);
 
