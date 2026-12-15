@@ -8,6 +8,7 @@
 extern char D_800DDA38[];
 extern Unk800DDA48_2FC *D_800DD7F0[];
 extern int D_800DD6A4[];
+extern char *D_800DD800[];
 extern char *strcpy(char *, const char *);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
@@ -213,7 +214,47 @@ int func_800D2BA0(void) {
     return (p[0x2F0] | p[0x32C] | p[0x368] | p[0x3A4]) != 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D2C84);
+void func_800D2C84(u8 a0, u8 a1)
+{
+    func_800D7D08(4);
+    func_800D7C88(2);
+    func_800D7CE4(1, 10, 20);
+    func_800D7CD4(func_800DA8BC(15));
+    func_800D7C60(0x80, 0x80, 0x80);
+    func_800D7C40(0x40, 0x32);
+    func_800D8AA0(func_800D5970(0));
+    func_800D7D08(3);
+    if (a1 == 6) {
+        func_800D7C40(0x8C, 0x147);
+        func_800D8AA0("new file");
+    } else if (a1 == 7) {
+        func_800D7C40(0x8C, 0x147);
+        func_800D8AA0("simulation");
+    } else if (func_800D59C0(a0, a1)) {
+        func_800D7C40(0x6A, 0x118);
+        func_800D8AA0((char *)func_800D5BF4(a1));
+        func_800D7C40(0x6A, 0x140);
+        func_800D8AA0("level");
+        func_800D7C40(0x96, 0x140);
+        func_800D8AA0((char *)func_800D5A70(a1));
+        func_800D7C40(0x6A, 0x154);
+        func_800D8AA0("time");
+        func_800D7C40(0x96, 0x154);
+        func_800D8AA0(func_800D5AC8(a1));
+        func_800D7C40(0x6A, 0x168);
+        func_800D8AA0("unit");
+        func_800D7C40(0x96, 0x168);
+        func_800D8AA0(func_800D5C2C(a1));
+        func_800D7C40(0x6A, 0x17C);
+        func_800D8AA0("control");
+        func_800D7C40(0x96, 0x17C);
+        func_800D8AA0(func_800D5CC0(a0));
+    } else {
+        func_800D7C40(0x8C, 0x147);
+        func_800D8AA0("no data");
+    }
+}
+
 
 void func_800D2E74(void)
 {
@@ -774,7 +815,11 @@ int func_800D5CA0(void) {
     return *(short *)((char *)p + 0x16);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5CC0);
+char *func_800D5CC0(int arg0)
+{
+    return D_800DD800[(u8)D_800DDA48->f2EC[arg0][0x464]];
+}
+
 
 int func_800D5CF4(void)
 {
