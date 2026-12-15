@@ -5,6 +5,7 @@
 #include "psyq/libpress.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/stdio.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
@@ -47,6 +48,7 @@ extern s32 D_800C6FD0[];
 extern u8 D_800C70D0[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
+extern char D_80024370[];
 
 s32 func_8004E060(void)
 {
@@ -930,7 +932,28 @@ void func_80056D7C(void)
     func_8002C928(D_800BD048->f11038, D_800BD048->f11040, D_800BD048->f1103C, flags, func_80056C9C);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056DDC);
+s32 func_80056DDC(s32 arg0)
+{
+    volatile s32 n;
+    if (arg0 != 0) {
+        if (func_800572C8(D_800BD048) == 0) {
+            return 0;
+        }
+    } else {
+        n = 0x78;
+        while (func_800572C8(D_800BD048) == 0) {
+            func_8002C4DC();
+            VSync(0);
+            n--;
+            if (n < 0) {
+                printf(D_80024370);
+                D_800BD048->f4 = 1;
+                break;
+            }
+        }
+    }
+    return 1;
+}
 
 s32 func_80056E8C(void)
 {
