@@ -345,7 +345,49 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094AC8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094D10);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094F50);
+void func_80094F50(u8 *a0, int a1)
+{
+    if (a1 > -41192)
+    {
+        gte_ldrgb(a0);
+        a1 = (-33000 - a1) >> 1;
+    }
+    else
+    {
+        gte_mtc2z(6);
+        a1 = 0x1000 - ((-41192 - a1) >> 3);
+    }
+    gte_lddp(a1);
+    a1 = a0[0] - 0x60;
+    if (a1 < 0)
+    {
+        gte_ctc2z(21);
+    }
+    else
+    {
+        gte_ldrfc(a1 << 4);
+    }
+    a1 = a0[1] - 0x60;
+    if (a1 < 0)
+    {
+        gte_ctc2z(22);
+    }
+    else
+    {
+        gte_ldgfc(a1 << 4);
+    }
+    a1 = a0[2] - 0x20;
+    if (a1 < 0)
+    {
+        gte_ctc2z(23);
+    }
+    else
+    {
+        gte_ldbfc(a1 << 4);
+    }
+    gte_dpcs();
+    gte_strgb(a0);
+}
 
 void func_80095018(s32 *a0, int a1, int a2)
 {
