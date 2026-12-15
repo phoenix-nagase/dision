@@ -1128,4 +1128,7 @@ typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; s32 fC; } Unk800586AC;
 /* The 0x14-byte records func_80066C80 walks, until one has no f10. */
 typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f10; } Unk80066C80;
 
+/* The 0x14-byte records func_8005D844 fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
+typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
+
 #endif /* ACE3_STRUCTS_H */

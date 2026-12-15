@@ -239,7 +239,51 @@ void func_8005D344(SPRT *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D468);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D844);
+void func_8005D844(Unk8005D844 *p)
+{
+    int i;
+
+    p->f3 = 4;
+    p->f7 = 0x66;
+    p->fE = 0x7F98;
+    p->fC = 0x9E;
+    p->fD = 0x21;
+    p->f10 = 0x19;
+    p->f12 = 0x14;
+    p->f8 = 0xEE;
+    p->fA = 0xBE;
+    p++;
+    for (i = 1; i < 5; i++) {
+        p->f3 = 4;
+        p->f7 = 0x66;
+        p->fE = 0x7F98;
+        p->fC = 0x38;
+        p->fD = 0x30;
+        p->f10 = 5;
+        p->f12 = 7;
+        p->f8 = 0xED + i * 5;
+        p->fA = 0xB6;
+        p++;
+    }
+    for (i = 5; i < 7; i++) {
+        p->f3 = 4;
+        p->f7 = 0x66;
+        p->fE = 0x7F98;
+        p->fC = 0x38;
+        p->fD = 0x30;
+        p->f10 = 5;
+        p->f12 = 7;
+        p->f8 = 0xE3 + i * 5;
+        p->fA = 0xAD;
+        p++;
+    }
+    for (i = 7; i < 10; i++) {
+        p->f3 = 4;
+        p->f7 = 0x66;
+        p->fE = 0x7F98;
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D998);
 
