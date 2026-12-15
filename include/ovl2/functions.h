@@ -47,6 +47,8 @@ extern void func_80030778(SVECTOR *, MATRIX *);
 extern void func_800DE908(int, int, int);
 extern void func_800E38DC(int, int);
 extern void func_800ECD4C(int, int);
+extern void func_800FC148(void);
+extern void func_800FC488(void);
 extern void func_80101EE4(void);
 extern void func_80102120(MATRIX *);
 extern void func_800A7118(int, int);
@@ -131,6 +133,7 @@ extern void *func_801073B0(void *);
 extern void func_80107518(int, void *, void *, void *, void *, void *, int *);
 extern void func_80108298(void);
 int func_80108334(void);
+extern void func_801084D0(short a0, int a1);
 extern void func_801085F8(int);
 extern void func_80108874(int);
 extern int (*D_80111710[])();
@@ -191,5 +194,6 @@ extern void func_800F2C34(void);
 extern void func_800F2618(void *arg);
 extern int func_800DECD4(int, int);
 extern void func_800DEBB8(int, unsigned int);
+extern int func_800FEEE0(void);
 
 #endif /* OVL2_FUNCTIONS_H */
