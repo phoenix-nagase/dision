@@ -1271,7 +1271,56 @@ void func_8006903C(Unk800BD080_C8 *arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069158);
+void func_80069158(Unk800BD080_C8 *r)
+{
+    s32 lim;
+    s32 sv;
+    s32 uv;
+
+    if (r->f8 == 1) {
+        goto L;
+    }
+    if (r->f8 < 2) {
+        if (r->f8 == 0) {
+            r->f8++;
+        L:
+        if (r->fA > r->f7E) {
+            if (r->f0 & 1) {
+                r->f8++;
+            } else {
+                r->f4 = 1;
+                r->f8 = 0;
+                r->fA = -1;
+            }
+            r->f4C = 0;
+        }
+        if (r->fA < 7) {
+            r->f4C += 0x29D;
+        } else {
+            if (r->f50 < r->f80) {
+                r->f60 += r->f84;
+            }
+            r->f50 = r->f60 + r->f64;
+        }
+        r->f0 |= 0x4000;
+        }
+    }
+    if (r->f0 & 8) {
+        lim = r->f7C << 2;
+        sv = r->f30;
+        uv = (u16)r->f30;
+        if (lim < (sv >= 0 ? sv : -sv)) {
+            r->f5C = lim;
+            if (sv >= 0) {
+                r->f5C = -lim;
+            }
+        } else {
+            r->f5C = -uv;
+            r->f0 &= ~8;
+        }
+        r->f0 |= 0x2000;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800692C4);
 
