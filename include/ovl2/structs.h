@@ -133,4 +133,35 @@ typedef struct {
     int f34, f38, f3C, f40;
 } Ovl2Unk800BD044;
 
+/* The block D_800BCE60 points to (the game's context record); fields as far as typed. */
+typedef struct {
+    char pad0[4];
+    int f4;
+    int f8;
+    char pad0C[0x38C - 0xC];
+    short f38C;
+    char pad38E[0x957 - 0x38E];
+    u8 f957;
+    char pad958[0x95E - 0x958];
+    u8 f95E;
+    u8 f95F;
+    char pad960[0x96C - 0x960];
+    int f96C;
+} Ovl2Ctx;
+
+/* The block D_80112DC4 points to (graphics state: the ordering table, the frame counters). */
+typedef struct {
+    char pad0[8];
+    int f8;
+    char padC[0x7D - 0xC];
+    u8 f7D;
+    char pad7E[0x88 - 0x7E];
+    short f88, f8A;
+    char pad8C[0x1C6 - 0x8C];
+    short f1C6;
+    char pad1C8[0x274 - 0x1C8];
+    int f274;
+    int f278[1];
+} Ovl2Gs;
+
 #endif /* OVL2_STRUCTS_H */

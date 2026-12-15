@@ -11,6 +11,14 @@ extern Unk80112E18 *D_80112E18;
 extern Ovl2Cam *D_800BCE54;
 extern Ovl2Unk800BD044 *D_800BD044;
 extern char D_8010ED18[];
+extern int (*D_80111730[])(void);
+extern int func_800FB330(int);
+extern int func_800E2494(int);
+extern void func_800A8680(unsigned long *, int);
+
+/* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
+#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
 
@@ -320,7 +328,43 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBD74);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD688);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBF70);
+int func_800FBF70(void)
+{
+    int r;
+    int f;
+
+    OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
+    OVL2_CX->f957 = 0;
+    f = OVL2_CX->f96C;
+    OVL2_CX->f96C = f & ~1;
+    if (OVL2_GS->f1C6 != 0) {
+        OVL2_GS->f88 = 0;
+        OVL2_GS->f8A = 0;
+        return 0x4000000;
+    }
+    if (f & 8) return 0x4000000;
+    if (OVL2_CX->f95F == 1) return 0x4000000;
+    if (OVL2_CX->f95E != 0) return 0x4000000;
+    if (OVL2_CX->f38C == 0x3B) return 0x4000000;
+    r = D_80111730[OVL2_GS->f7D]();
+    OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
+    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
+    OVL2_GS->f274 = func_800FB330(OVL2_GS->f274);
+    OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
+    if (r == 0) return 0;
+    if (r == 1) {
+        OVL2_GS->f7D++;
+        return 0;
+    }
+    if (r == 2) {
+        OVL2_GS->f88 = 0;
+        OVL2_GS->f8A = 0;
+        OVL2_GS->f1C6 = 1;
+        return 0x4000000;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC148);
 
