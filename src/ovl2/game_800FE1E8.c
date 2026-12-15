@@ -6,6 +6,8 @@
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
+extern int (*D_80112790[])(void *);
+extern unsigned char *D_80112E1C;
 extern unsigned char D_80111784[];
 extern unsigned char D_80111A54[];
 extern unsigned char D_80112228[];
@@ -18,7 +20,59 @@ extern char *D_80112E30;
 extern Unk80112C08 D_80112C08[];
 extern RECT D_800CD76C;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE1E8);
+void func_800FE1E8(void)
+{
+    int s1, f, r;
+
+    s1 = func_8002B504();
+    f = D_80112790[D_80112DC4[0x99]](D_80112790);
+    if (f & 1)
+        D_80112DC4[0x99]++;
+    if (f & 2) {
+        D_80112E1C[1] = 1;
+        return;
+    }
+    if (f & 4)
+        D_80112DC4[0x99] = 1;
+    r = func_800FEEE0();
+    if (r != 0)
+        func_800DEDF0(0, 0xA000003);
+    switch (r) {
+    case 1:
+        *(char *)(D_80112DC0[0x17] + 0x3D) = 4;
+        return;
+    case 2:
+        *(char *)(D_80112DC0[0x17] + 0x3D) = 0;
+        goto chk;
+    case 3:
+        *(char *)(D_80112DC0[0x17] + 0x3D) = 1;
+        goto chk;
+    case 4:
+        *(char *)(D_80112DC0[0x17] + 0x3D) = 2;
+        if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
+            if (func_8002B46C() != 0)
+                D_80112E1C[1] = 2;
+            func_8002DB4C(0x3B);
+        }
+        return;
+    case 5:
+        *(char *)(D_80112DC0[0x17] + 0x3D) = 3;
+        goto chk;
+    case 6:
+        goto c6;
+    default:
+        return;
+    }
+chk:
+    if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
+        if (func_8002B46C() != 0)
+            D_80112E1C[1] = 2;
+        func_8002DB4C(0x3B);
+    }
+    return;
+c6:
+    *(char *)(D_80112DC0[0x17] + 0x3D) = 5;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE444);
 
@@ -232,8 +286,8 @@ int func_800FEDEC(int c)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FEE68);
 
-int *func_800FEEE0(void) {
-    return *(int **)D_8011278C;
+int func_800FEEE0(void) {
+    return *D_8011278C;
 }
 
 void func_800FEEF8(int arg)

@@ -195,5 +195,6 @@ extern void func_800F2C34(void);
 extern void func_800F2618(void *arg);
 extern int func_800DECD4(int, int);
 extern void func_800DEBB8(int, unsigned int);
+extern int func_800FEEE0(void);
 
 #endif /* OVL2_FUNCTIONS_H */
