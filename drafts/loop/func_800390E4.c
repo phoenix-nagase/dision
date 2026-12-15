@@ -1,19 +1,24 @@
-/* z-ai/glm-5.3-flash, round 4 of 7: 7 word(s) differ */
+/* claude-sonnet-5-5, round 1 of 2: 2 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 #include "ace3/functions.h"
 
-extern int D_800BCE5C;
+extern Unk800BCE4C **D_800BCE5C;
 
-void *func_800390E4(void *a0)
+void *func_800390E4(unsigned *a0)
 {
-    int *p = (int *)((*(int *)a0 >> 6 & 0xFC) + D_800BCE5C);
-    *p |= 0x14000;
-    *(short *)(0x18 + (char *)p) = *(short *)(0x4 + (char *)a0);
-    *(short *)(0x1A + (char *)p) = *(short *)(0x6 + (char *)a0);
-    *(short *)(0x1C + (char *)p) = *(short *)(0x8 + (char *)a0);
-    *(int *)(0x8 + (char *)p) = *(int *)(0xC + (char *)a0) << 12;
-    *(int *)(0xC + (char *)p) = *(int *)(0x10 + (char *)a0) << 12;
-    *(int *)(0x10 + (char *)p) = *(int *)(0x14 + (char *)a0) << 12;
+    Unk800BCE4C *p;
+    unsigned short *s = (unsigned short *)a0;
+    int *w = (int *)a0;
+
+    p = *(Unk800BCE4C **)((char *)D_800BCE5C + ((a0[0] >> 6) & 0xFC));
+    p->f0 |= 0x14000;
+    *(unsigned short *)((char *)p + 0x18) = s[2];
+    *(unsigned short *)((char *)p + 0x1A) = s[3];
+    *(unsigned short *)((char *)p + 0x1C) = s[4];
+    p->f8.vx = w[3] << 12;
+    p->f8.vy = w[4] << 12;
+    p->f8.vz = w[5] << 12;
     return (char *)a0 + 0x18;
 }

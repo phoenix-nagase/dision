@@ -1,14 +1,23 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 116, built 100 (29 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 2: size differs: retail 116, built 120 (30 word(s) differ word by word) */
 #include "common.h"
+#include "ace3/structs.h"
+#include "ace3/functions.h"
+#include "ace3/variables.h"
 
 extern short D_800B6DD4[];
 
 int func_80083D88(int a0)
 {
     int a1;
+    int t;
 
     if (a0 <= 0) return 0;
-    a1 = a0;            /* handwritten: mtc2 $a0,$30 / mfc2 $a1,$31 */
+    a1 = 0;
+    t = a0;
+    while (t > 0) {
+        t <<= 1;
+        a1++;
+    }
     a1 &= 0x1E;
     if (a1 < 0x18) {
         a0 >>= 0x18 - a1;

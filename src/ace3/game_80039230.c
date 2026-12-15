@@ -4,6 +4,7 @@
 
 /* Used by this file alone; defined in another. */
 extern int (*D_800B0F10[])(int);
+int D_800BCF78;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039230);
 
@@ -35,7 +36,10 @@ int func_800393B8(int a)
     return a;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039420);
+void func_80039420(void)
+{
+    D_800BCF78 = 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_80039430);
 

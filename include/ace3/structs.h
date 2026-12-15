@@ -1380,4 +1380,6 @@ typedef struct {
     s32 x, y, z;
 } V3_800711FC;
 
+typedef struct { int w[21]; } Tbl80089BB4;
+
 #endif /* ACE3_STRUCTS_H */
