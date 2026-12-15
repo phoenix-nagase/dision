@@ -665,6 +665,9 @@ typedef struct {
 /* One of the 12-byte records at 0x800C6A60. */
 typedef struct { u8 f0; u8 f1; u8 f2; char pad3[9]; } Unk800C6A60;
 
-typedef struct { char pad0[4]; u8 f4; u8 f5; } Unk8004ECC4;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; } Unk8004ECC4;
+
+/* What the pointers at 0x800C67A0 point to. */
+typedef struct { char pad0[2]; u8 f2; u8 f3; u8 f4; u8 f5; } Unk800C67A0;
 
 #endif /* ACE3_STRUCTS_H */
