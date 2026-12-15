@@ -19,6 +19,11 @@ extern Unk800B445C D_800B445C[];
 extern Unk800B445C D_800B44B0[];
 extern Unk800B445C D_800B44EC[];
 extern Unk800B445C D_800B457C[];
+extern s32 D_800B7104[];
+
+/* GTE operations as this unit has them, without the nops of the library's macros. */
+#define gte_gpf12_b() __asm__ volatile("gpf 1")
+#define gte_rtpt_b() __asm__ volatile("rtpt")
 
 /* The game's own form of addPrims: the three address bytes of a tag moved
    with one lwl or swl, the length byte left alone. */
@@ -472,7 +477,119 @@ void func_80091654(u16 *a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800916A8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80091A70);
+u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
+{
+    int x;
+    int y;
+    int v;
+    u_long *p;
+    int i;
+    int clip;
+    int k;
+    s32 *w;
+    s32 *t2;
+    s32 *q;
+
+    x = a2->f0;
+    y = a2->fC;
+    if (x == 0)
+    {
+        return prim;
+    }
+    v = a1->f20;
+    gte_ctc2(y << 16 >> 16, 5);
+    gte_ctc2(y >> 16, 6);
+    y = D_800B7104[v & 0xFFF];
+    gte_mtc2(x, 8);
+    gte_mtc2(y << 16 >> 16, 9);
+    gte_mtc2(y >> 16, 10);
+    p = prim;
+    a1->f28 = 0x10000000;
+    gte_gpf12_b();
+    clip = func_800965D4((short *)&a2->fC);
+    gte_mfc2(y, 25);
+    gte_mfc2_n(v, 26);
+    v &= 0xFFFF;
+    gte_ctc2(v | (-y << 16), 0);
+    gte_ctc2(v, 2);
+    gte_ctc2(y << 16, 1);
+    gte_ctc2z(3);
+    gte_ctc2(0x1000, 4);
+    a1->f2C = 0x0EC8061F;
+    a1->f30 = 0x0B500B50;
+    for (i = 0; i < 8; i++)
+    {
+        gte_lwc2o(a1, 0, 0x28);
+        gte_lwc2o(a1, 2, 0x2C);
+        gte_lwc2o(a1, 4, 0x30);
+        x = a2->f4;
+        y = a2->fC;
+        gte_rtpt_b();
+        p[1] = 0x3A030303;
+        p[5] = 0x30303;
+        p[7] = 0x30303;
+        p[3] = x;
+        p[4] = y;
+        if (i & 1)
+        {
+            q = D_800B7104;
+            t2 = q + 0x200;
+            k = (i + 1) * 0x100;
+            x = q[k];
+            w = q + 0x100;
+            y = w[k];
+            w = t2;
+            v = w[k];
+            a1->f28 = x;
+            a1->f2C = y;
+            a1->f30 = v;
+        }
+        else
+        {
+            x = *(s16 *)&a1->f28;
+            y = *(s16 *)&a1->f2C;
+            v = *(s16 *)&a1->f30;
+            *(s16 *)&a1->f28 = -x;
+            *(s16 *)&a1->f2C = -y;
+            *(s16 *)&a1->f30 = -v;
+        }
+        if (clip != 0)
+        {
+            gte_swc2o(a1, 12, 0x34);
+            gte_swc2o(a1, 13, 0x38);
+            gte_swc2o(a1, 14, 0x3C);
+            x = clip;
+            x &= func_800965D4((short *)&a1->f34);
+            if (x != 0)
+            {
+                x &= func_800965D4((short *)&a1->f38);
+                if (x != 0)
+                {
+                    x &= func_800965D4((short *)&a1->f3C);
+                    if (x != 0)
+                    {
+                        continue;
+                    }
+                }
+            }
+            x = a1->f34;
+            y = a1->f38;
+            v = a1->f3C;
+            p[2] = x;
+            p[6] = y;
+            p[8] = v;
+        }
+        else
+        {
+            gte_swc2o(p, 12, 8);
+            gte_swc2o(p, 13, 0x18);
+            gte_swc2o(p, 14, 0x20);
+        }
+        p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
+        p += 9;
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80091CE8);
 

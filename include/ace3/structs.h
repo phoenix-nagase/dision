@@ -1104,4 +1104,10 @@ typedef struct { char pad0[0x18]; s32 f18; s32 f1C; } Unk800BCBA8;
 
 typedef struct { u8 d[12]; } S12;
 
+/* The second argument of func_80091A70 and func_800916A8: the rotation matrix saved in f0, an angle, and scratch screen points. */
+typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; } Unk80091A70;
+
+/* One end of what func_80091CE8 draws: fC and the words after it are packed screen points. */
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } Unk80091CE8;
+
 #endif /* ACE3_STRUCTS_H */
