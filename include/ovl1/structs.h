@@ -247,4 +247,12 @@ typedef struct {
     unsigned char fD0;
 } S_800DD9D0;
 
+typedef struct {
+    char pad0[0x20];
+    s16 f20;
+    s16 f22;
+    s16 f24;
+    s16 f26;
+} Layout800D7C40;
+
 #endif /* OVL1_STRUCTS_H */

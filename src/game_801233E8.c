@@ -2,6 +2,17 @@
 
 typedef struct { int f0, f1, f2, f3, f4; } S_801C4EE0;
 extern S_801C4EE0 D_801C4EE0[];
+extern void SpuSetTransferStartAddr(int);
+extern void SpuWrite0(int);
+extern void func_801240E8(void);
+extern void DrawSync(int);
+extern int VSyncCallback(void(*a)(void));
+extern void SsVabClose(short);
+extern void SpuQuit(void);
+extern void CdFlush(void);
+extern void ResetGraph(int);
+extern void PadStopCom(void);
+extern int StopCallback(void);
 
 u16 D_80194F48;
 
@@ -23,7 +34,23 @@ u16 func_80124030(void)
     return D_80194F48;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124060);
+void func_80124060(void *arg0)
+{
+    void *p;
+
+    p = arg0 + 0x2F670;
+    SpuSetTransferStartAddr(0x1010);
+    SpuWrite0(0x7D000);
+    func_801240E8();
+    DrawSync(0);
+    VSyncCallback(0);
+    SsVabClose(*(short *)(p + 2));
+    SpuQuit();
+    CdFlush();
+    ResetGraph(3);
+    PadStopCom();
+    StopCallback();
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801240E8);
 

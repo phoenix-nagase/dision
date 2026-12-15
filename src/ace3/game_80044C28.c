@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/functions.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044C28);
 
@@ -6,7 +7,24 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044F94);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045024);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045090);
+int func_80045090(int *p) {
+    int x, y, s, shift, r;
+
+    x = p[0];
+    y = p[1];
+    s = abs(x) + abs(y);
+    if (s <= 0x57FFF) {
+        if (s <= 0xAFFF) {
+            shift = 0;
+        } else {
+            shift = 3;
+        }
+        r = SquareRoot0((x >> shift) * (x >> shift) + (y >> shift) * (y >> shift)) << shift;
+    } else {
+        r = 0x100000;
+    }
+    return abs(func_80030D54(r, p[2]));
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045148);
 
@@ -20,7 +38,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800455B8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045768);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045898);
+void func_80045898(void)
+{
+    func_800458D0();
+    func_80045A40();
+    func_8004C3C4();
+    func_80046030();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800458D0);
 

@@ -41,7 +41,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026700);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026754);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800267A8);
+int func_800267A8(unsigned char *a0, unsigned char *a1)
+{
+    if (a0[0] == a1[0] && a0[1] == a1[1] && a0[2] == a1[2])
+        return 0;
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800267F0);
 
@@ -65,7 +70,20 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_8002722C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800272F0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027338);
+int *func_80027338(int *a0) {
+    int *p;
+    int n;
+    int i;
+
+    p = a0 + 1;
+    n = *(unsigned short *)a0;
+    for (i = 0; i < n; i++, p++) {
+        if ((*p & 0x80000000) == 0) {
+            *p += (int)a0;
+        }
+    }
+    return a0 + 1;
+}
 
 int func_80027380(int add, int *arr, int n)
 {
@@ -80,7 +98,24 @@ int func_80027380(int add, int *arr, int n)
     return add;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800273BC);
+int func_800273BC(unsigned char *p, int n, int a2) {
+    int sum;
+    int k;
+
+    p += 4;
+    n -= 4;
+    sum = 0;
+    if (n != 0) {
+        k = 0x10001;
+        do {
+            sum = sum + *p;
+            sum = sum + k + n;
+            n -= 2;
+            p += 2;
+        } while (n != 0);
+    }
+    return sum - a2;
+}
 
 void func_800273FC(s32 arg0)
 {
@@ -163,4 +198,7 @@ void func_800287BC(short *dst, short *src)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800287E4);
+void func_800287E4(S_800287E4 *dst, S_800287E4 *src)
+{
+    *dst = *src;
+}

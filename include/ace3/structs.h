@@ -292,4 +292,60 @@ typedef struct { s32 f0; s32 f4; s32 f8; char padC[0x46]; s16 f52; } Unk800BD094
 
 typedef struct { s32 v[8]; } Unk800246F8;
 
+typedef struct {
+    u8 data[24];
+} __attribute__((packed)) S_800287E4;
+
+typedef struct {
+    int pad[4];
+    short f10;
+    short f12;
+} SpuCommon;
+
+typedef struct {
+    unsigned char f0;
+    unsigned char b;
+    short pad1;
+    short x;
+    short y;
+    char pad2[10];
+} E_8002DEC8;
+
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 pad[4];
+    short f6;
+    short f8;
+    short fA;
+} S_8003F284;
+
+typedef struct {
+    char pad0[0x8];
+    int f8;
+    int fC;
+    int f10;
+    char pad14[0x24];
+    int f38;
+    int f3C;
+    int f40;
+    char pad44[0x10];
+    int f54;
+} S_80070A34;
+
+/* These two are defined in this unit (the target reaches them via $gp),
+   so they must be tentative definitions, not extern declarations. */
+typedef struct { char pad28[0x28]; Unk800BCE54_28 *f28; } Unk800797FC_54;
+
+typedef struct {
+    void (*f[4])(int, int);
+} Tbl;
+
+typedef struct {
+    short count;            
+    short limit;            
+    char pad[0xC];
+    void (*cb)();           
+} Rec;
+
 #endif /* ACE3_STRUCTS_H */

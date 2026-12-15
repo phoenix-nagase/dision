@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 #include "ace3/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
@@ -18,6 +19,9 @@ short D_800BCFFC;
 short D_800BD008;
 extern char D_800B23D8[];
 extern char D_800B2328[];
+extern short *D_800B2334[];
+extern char D_800BCD98[];
+int *D_800BD044;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -191,7 +195,18 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055ED8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055F3C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055FA4);
+int func_80055FA4(unsigned char *p) {
+    int s1;
+
+    s1 = (int)(p + *p);
+    p = p + 1;
+    if (rand() & 1) {
+        func_80054EBC((int)(p + 1));
+    } else {
+        func_80054EBC((int)(p + *p));
+    }
+    return s1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056004);
 
@@ -234,7 +249,30 @@ unsigned char func_80056964(char *p)
     return *(unsigned char *)&D_800B23D8[p - (char *)0];
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8005697C);
+int func_8005697C(int arg)
+{
+    short **base;
+    short **entry;
+    unsigned short cur;
+    unsigned short val;
+
+    if (arg == 0xFF) {
+        func_8002C71C(0);
+        return 0xFF;
+    }
+
+    base = D_800B2334;
+    entry = base + arg;
+    cur = **entry & 0x7FF;
+    val = func_8002CAD0() & 0x7FF;
+    if (cur == val) {
+        return arg;
+    }
+
+    func_8002C71C(0);
+    func_8002C8D8(*entry, 0, 0);
+    return arg;
+}
 
 void func_80056A10(void)
 {
@@ -293,4 +331,16 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057E34);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057EBC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80058134);
+int func_80058134(void)
+{
+    RECT r;
+
+    func_8002C6A8(0, 0);
+    DecDCToutCallback(0);
+    r = *(RECT *)D_800BCD98;
+    VSync(0);
+    LoadImage(&r, (u_long *)D_800BD044[0xF]);
+    DrawSync(0);
+    *(int *)D_800BCE60 = *(int *)D_800BCE60 & ~4;
+    return 1;
+}

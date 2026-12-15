@@ -1,6 +1,9 @@
 #include "common.h"
 #include "ace3/variables.h"
 
+/* Used by this file alone; defined in another. */
+extern int *D_800C6ED0[];
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80046DFC);
@@ -147,7 +150,22 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004CEB0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D038);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D124);
+int func_8004D124(unsigned char c)
+{
+    if ((unsigned char)(c - 0x41) < 0x1A)
+        return c - 0x41;
+    if ((unsigned char)(c - 0x30) < 0xA)
+        return c - 0x13;
+    if (c == '.')
+        return 0x1A;
+    if (c == '!')
+        return 0x1B;
+    if (c == '?')
+        return 0x1C;
+    if (c == ' ')
+        return 0x50;
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D1AC);
 
@@ -157,7 +175,23 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D680);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D794);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D800);
+int func_8004D800(int idx)
+{
+    int *p = D_800C6ED0[idx];
+
+    p[0] = 0;
+    p[1] = 0x100000;
+    p[4] = 0;
+    p[3] = 0;
+    p[2] = 0;
+    *(short *)(0x18 + (char *)p) = 0;
+    *(short *)(0x1A + (char *)p) = 0;
+    *(short *)(0x1C + (char *)p) = 0;
+    *(short *)(0x1E + (char *)p) = 0;
+    p[8] = 0;
+    p[9] = 0;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D84C);
 

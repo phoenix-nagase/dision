@@ -2,3 +2,6 @@
 func_800CDF38 = 0x800CDF38; // type:func
 func_800CE040 = 0x800CE040; // type:func
 func_800CE9B4 = 0x800CE9B4; // type:func
+func_800CDFDC = 0x800CDFDC; // type:func
+func_800CDFEC = 0x800CDFEC; // type:func
+func_800CE070 = 0x800CE070; // type:func
