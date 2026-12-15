@@ -1442,7 +1442,14 @@ int func_800E44E0(int a)
     return D_8010B06C[((unsigned char *)OVL2_DF0->f2FC[a & 0xFF])[0x113]];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E4518);
+extern int D_8010B160[];
+extern unsigned char D_8010B178[];
+
+int func_800E4518(int a)
+{
+    unsigned char *r = (unsigned char *)OVL2_DF0->f2FC[a & 0xFF];
+    return D_8010B160[D_8010B178[r[0x113]]];
+}
 
 char *func_800E4560(void)
 {
