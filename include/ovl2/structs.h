@@ -220,7 +220,10 @@ typedef struct {
 typedef struct {
     char pad0[8];
     int f8;
-    char padC[0x50 - 0xC];
+    char padC[0x24 - 0xC];
+    int *f24;
+    int f28;
+    char pad2C[0x50 - 0x2C];
     int f50;
     char pad54[0x7C - 0x54];
     u8 f7C;
