@@ -122,17 +122,25 @@ typedef struct {
 
 /* The block D_80112E18 points to (a ten-step cycle over f10, two phases at f38). */
 typedef struct {
-    char pad0;
+    u8 f0;
     u8 f1;
     u8 f2;
     u8 f3;
     u8 f4;
-    char pad5[0xB];
+    u8 f5;
+    char pad6[2];
+    int f8[2];
     int f10[10];
     Unk80112E18_38 f38[2];
     u16 f48;
     u16 f4A;
-    u16 f4C;
+    s16 f4C;
+    s16 f4E;
+    char f50[0x11050 - 0x50];
+    s16 f11050;
+    s16 f11052;
+    u16 f11054;
+    s16 f11056;
 } Unk80112E18;
 
 typedef struct {
@@ -175,7 +183,9 @@ typedef struct {
     short f88, f8A;
     char pad8C[0xC0 - 0x8C];
     int fC0;
-    char padC4[0x130 - 0xC4];
+    char padC4[0x118 - 0xC4];
+    int f118;
+    char pad11C[0x130 - 0x11C];
     int f130;
     char pad134[0x1C6 - 0x134];
     short f1C6;
@@ -195,5 +205,13 @@ typedef struct {
     char pad4[0x10 - 4];
     int f10;
 } Ovl2Menu;
+
+/* Record D_80112E14 points to (read as three halfwords at 6, 8 and 0xA). */
+typedef struct {
+    char pad0[6];
+    u16 f6;
+    s16 f8;
+    s16 fA;
+} Ovl2Unk80112E14;
 
 #endif /* OVL2_STRUCTS_H */

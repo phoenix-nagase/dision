@@ -14,6 +14,12 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern Ovl2Unk80112E14 *D_80112E14;
+extern int func_8002B9EC(int *, void *);
+extern int func_800ACF58(int, int, void *);
+extern int func_800AD398(int);
+extern void func_800ACF28(int);
+extern void func_8002BBE0(void *);
 extern void func_800F9B10(void);
 extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
@@ -645,7 +651,52 @@ void func_800FCB44(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCC7C);
+int func_800FCC7C(Unk80112E18 *p)
+{
+    int t;
+    int v;
+    int a;
+
+    if (OVL2_GS->f118 == 1) {
+        if (func_8002B9EC(&t, &D_80112E14) != 0)
+            return 0;
+        OVL2_GS->f118 = 0;
+        if (D_80112E14->f6 == 0)
+            p->f4 = 1;
+        p->f11054 = D_80112E14->f6;
+        a = D_80112E14->fA;
+        if (p->f11052 != a) {
+            p->f11052 = a;
+            p->f11056 = (a * p->f4C) >> 1;
+            p->f4E = a;
+            p->f38[1].d = a;
+            p->f38[0].d = a;
+        }
+        if (p->f11050 != D_80112E14->f8) {
+            v = D_80112E14->f8;
+            p->f11050 = v;
+            if (p->f5)
+                v = v * 3 >> 1;
+            p->f38[1].c = v;
+            p->f38[0].c = v;
+        }
+        p->f0 ^= 1;
+        func_800ACF28(func_800AD398(t) / 4 + 1);
+        if (func_800ACF58(t, p->f8[p->f0], p->f50) == 1)
+            return 0;
+        OVL2_GS->f118 = 1;
+        func_8002BBE0(D_80112E14);
+        return 1;
+    }
+    if (OVL2_GS->f118 != 0)
+        return 1;
+    if (func_800ACF58(0, 0, p->f50) != 1) {
+        OVL2_GS->f118 = 1;
+        func_8002BBE0(D_80112E14);
+        return 1;
+    }
+    return 0;
+}
 
 void func_800FCE40(void)
 {
