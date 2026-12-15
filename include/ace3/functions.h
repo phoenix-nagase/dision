@@ -36,6 +36,7 @@ void func_8005D998(s32 *arg0, u_long *arg1, void *arg2);
 void func_8005DE40(s32 *arg0, u_long *arg1, void *arg2);
 void func_8005E018(s32 *arg0, u_long *arg1, void *arg2);
 extern int func_8005E460(int, int, int);
+void func_8005F2B4(s32 *, s32 *, int, int);
 void func_800626E0(void *arg0, Unk1F800000 *arg1);
 void func_80062BD4(void *arg0, Unk1F800000 *arg1);
 void func_800637B0(void *arg0, Unk1F800000 *arg1);

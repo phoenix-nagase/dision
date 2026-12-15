@@ -411,7 +411,49 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800943A8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094718);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800948A0);
+void func_800948A0(Unk1F80001C *a0, int n)
+{
+    s32 *p;
+    s32 *q;
+    s32 *z;
+    int bad;
+    int i;
+    int t;
+
+    gte_mtc2z(4);
+    gte_mtc2z(5);
+    p = a0->f2C[0];
+    q = a0->f54[0];
+    z = a0->f7C;
+    bad = 1;
+    for (i = 0; i < n; i++, p += 2, q += 2, z++)
+    {
+        t = *z;
+        gte_lwc2o(p, 0, 0);
+        gte_lwc2o(p, 2, 4);
+        gte_mtc2(t, 1);
+        gte_mtc2(t, 3);
+        gte_rtpt();
+        if (bad == 0)
+        {
+            func_8005F2B4(q - 2, q - 1, 0xA0, 0x78);
+        }
+        gte_cfc2_n(bad, 31);
+        bad &= 0x6000;
+        if (bad == 0)
+        {
+            gte_swc2o(p, 12, 0);
+            gte_swc2o(p, 13, 4);
+            gte_swc2o(q, 12, 0);
+            gte_swc2o(q, 13, 4);
+            a0->f28 |= 1 << i;
+        }
+    }
+    if (bad == 0)
+    {
+        func_8005F2B4(q - 2, q - 1, 0xA0, 0x78);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800949AC);
 

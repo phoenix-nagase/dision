@@ -389,7 +389,11 @@ typedef struct {
 typedef struct {
     char pad0[0x28];
     u16 f28;
-    char pad2A[0xBE];
+    char pad2A[2];
+    s32 f2C[5][2];
+    s32 f54[5][2];
+    s32 f7C[7];
+    char pad98[0x50];
     s32 fE8;
     char padEC[0x10];
     s32 fFC;
