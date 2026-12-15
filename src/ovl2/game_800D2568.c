@@ -2864,7 +2864,24 @@ void func_800E8D78(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E8E28);
+void func_800E8E28(void)
+{
+    int r = func_800E53A0(D_80112DF8[4], D_80112DF8[5], 1);
+
+    if (r == -1) {
+        D_80112DF8[1] = 6;
+        ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x50;
+    }
+    if (r == 2) {
+        D_80112DF8[1] = 6;
+        ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x51;
+    }
+    if (r == 1) {
+        D_80112DF8[0] = 0xD;
+        D_80112DF8[1] = 0;
+        func_800DEE08(2, 0, 0, 0);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E8EF0);
 
