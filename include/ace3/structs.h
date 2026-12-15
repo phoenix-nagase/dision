@@ -520,7 +520,7 @@ typedef struct {
 typedef struct { char pad[0x10]; } Unk800BCF2C;
 typedef struct { char pad[0x18]; } Unk800BCF28;
 typedef struct { u8 f0; char pad1[0x2F]; } Unk800BCF30;
-typedef struct { u8 f0; u8 f1; char pad2; u8 f3; char pad4[0xC]; } Unk800BCF20;
+typedef struct { u8 f0; u8 f1; char pad2; u8 f3; char pad4[0xA]; u8 fE; u8 fF; } Unk800BCF20;
 /* One of the records D_800BCEFC points to, 0x28 bytes each. */
 typedef struct {
     char pad0[4];
