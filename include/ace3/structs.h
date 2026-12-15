@@ -360,7 +360,9 @@ typedef struct {
     s32 f1098;
     char pad109C[0x2324];
     s32 f33C0;
-    char pad33C4[0x5A0];
+    char pad33C4[0x300];
+    s32 f36C4;
+    char pad36C8[0x29C];
     s32 f3964;
     char pad3968[0x1C0];
     s32 f3B28;
@@ -540,5 +542,22 @@ typedef struct {
     char f14[0xC];
     char f20[4];
 } Unk800928F4;
+
+/* A slot of the pool at 0x36C4 of Unk800BCF90 (func_8007FDB4 hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    void (*f10)();
+} Unk800BCF90_36C4;
+
+/* An entry of the position tables func_8009423C spawns from. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+} Unk800B445C;
 
 #endif /* ACE3_STRUCTS_H */

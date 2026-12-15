@@ -14,6 +14,10 @@ int D_800BCE34;
 RECT D_800BCE38;
 Unk800BCE54 *D_800BCE54;
 extern s16 D_800B6DD4[];
+extern Unk800B445C D_800B445C[];
+extern Unk800B445C D_800B44B0[];
+extern Unk800B445C D_800B44EC[];
+extern Unk800B445C D_800B457C[];
 
 /* The game's own form of addPrims: the three address bytes of a tag moved
    with one lwl or swl, the length byte left alone. */
@@ -750,7 +754,53 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093D1C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093FC0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009423C);
+void func_8009423C(int a0)
+{
+    Unk800BCF90_36C4 *e;
+    Unk800B445C *tbl;
+    int n;
+    int i;
+
+    switch (a0)
+    {
+    case 0:
+        tbl = D_800B445C;
+        n = 7;
+        break;
+    case 1:
+        tbl = D_800B445C;
+        n = 5;
+        break;
+    case 2:
+        tbl = D_800B44B0;
+        n = 5;
+        break;
+    case 3:
+        tbl = D_800B44EC;
+        n = 12;
+        break;
+    case 4:
+        tbl = D_800B457C;
+        n = 10;
+        break;
+    default:
+        return;
+    }
+    for (i = 0; i < n; i++, tbl++)
+    {
+        e = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        if (e == 0)
+        {
+            break;
+        }
+        e->f0 = i * 2 + (rand() & 1);
+        e->f2 = 0x7FFF;
+        e->f4 = tbl->f0;
+        e->f8 = tbl->f4;
+        e->fC = tbl->f8;
+        e->f10 = func_80089CD8;
+    }
+}
 
 void func_80094380(int a0)
 {
