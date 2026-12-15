@@ -229,7 +229,10 @@ void func_800428EC(void)
     D_800BCFD8.f0 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800428F8);
+void func_800428F8(void)
+{
+    func_80041F88(&D_800BCFD8);
+}
 
 void func_8004291C(s32 arg0)
 {
