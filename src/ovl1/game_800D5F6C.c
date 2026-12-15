@@ -670,7 +670,42 @@ int func_800DB910(int a0)
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB928);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBB30);
+void func_800DBB30(void)
+{
+    struct { GQuad q; s32 pad[4]; } l;
+
+    l.q.semi = 0;
+    l.q.x0 = 0x5A; l.q.y0 = 0xD5;
+    l.q.x1 = 0x5F; l.q.y1 = 0xD5;
+    l.q.x2 = 0x5A; l.q.y2 = 0x17D;
+    l.q.x3 = 0x5F; l.q.y3 = 0x17D;
+    l.q.r0 = 0; l.q.g0 = 0; l.q.b0 = 0;
+    l.q.r1 = 0; l.q.g1 = 0; l.q.b1 = 0;
+    l.q.r2 = 0xFF; l.q.g2 = 0; l.q.b2 = 0;
+    l.q.r3 = 0xFF; l.q.g3 = 0; l.q.b3 = 0;
+    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
+    l.q.x0 = 0x66; l.q.y0 = 0xD5;
+    l.q.x1 = 0x6B; l.q.y1 = 0xD5;
+    l.q.x2 = 0x66; l.q.y2 = 0x17D;
+    l.q.x3 = 0x6B; l.q.y3 = 0x17D;
+    l.q.r2 = 0; l.q.g2 = 0xFF; l.q.b2 = 0;
+    l.q.r3 = 0; l.q.g3 = 0xFF; l.q.b3 = 0;
+    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
+    l.q.x0 = 0x71; l.q.y0 = 0xD5;
+    l.q.x1 = 0x76; l.q.y1 = 0xD5;
+    l.q.x2 = 0x71; l.q.y2 = 0x17D;
+    l.q.x3 = 0x76; l.q.y3 = 0x17D;
+    l.q.r2 = 0; l.q.g2 = 0; l.q.b2 = 0xFF;
+    l.q.r3 = 0; l.q.g3 = 0; l.q.b3 = 0xFF;
+    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
+    l.q.x0 = 0x81; l.q.y0 = 0xD5;
+    l.q.x1 = 0x86; l.q.y1 = 0xD5;
+    l.q.x2 = 0x81; l.q.y2 = 0x17D;
+    l.q.x3 = 0x86; l.q.y3 = 0x17D;
+    l.q.r2 = 0xFF; l.q.g2 = 0xFF; l.q.b2 = 0xFF;
+    l.q.r3 = 0xFF; l.q.g3 = 0xFF; l.q.b3 = 0xFF;
+    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBD20);
 

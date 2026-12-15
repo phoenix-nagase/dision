@@ -34,7 +34,7 @@ typedef struct {
     char pad0[4];
     DR_MODE *f4; /* the next free packet, of any kind */
     void *f8[2]; /* 0x8000 bytes each */
-    char pad10[4];
+    u_long *f10;
     void *f14[2]; /* 0x40 bytes each */
     s32 f1C;
     Unk800DD9DC_20 *f20; /* 0x20 entries */
