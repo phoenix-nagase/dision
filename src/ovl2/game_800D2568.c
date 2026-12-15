@@ -1559,7 +1559,20 @@ int func_800E46A0(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E4760);
+int func_800E4760(int a)
+{
+    int s;
+
+    if (func_800E264C() == 0) {
+        return 0;
+    }
+    s = func_800AD808(a << 4);
+    func_800E25D4();
+    if (s == 1) {
+        return 1;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E47B0);
 
