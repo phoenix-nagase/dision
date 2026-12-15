@@ -131,4 +131,6 @@
 #define gte_mtc2_n(r0, n) __asm__ volatile("mtc2 %0, $" #n "\n\tnop" : : "r"(r0))
 #define gte_nop() __asm__ volatile("nop")
 
+#define gte_nccs() __asm__ volatile("nop\n\tnop\n\tnccs")
+
 #endif

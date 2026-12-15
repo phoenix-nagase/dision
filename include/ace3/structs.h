@@ -563,4 +563,14 @@ typedef struct {
     s32 f8;
 } Unk800B445C;
 
+/* A projected point of func_8009757C: a clip code (-1 when the projection
+   failed), the screen position, two shorts and a colour. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+} Unk8009757C;
+
 #endif /* ACE3_STRUCTS_H */
