@@ -84,10 +84,17 @@ typedef struct {
 } Unk80112DC4_16C;
 
 typedef struct {
-    char pad0[0x54];
+    char pad0[0x3C];
+    int f3C;
+    char pad40[0x54 - 0x40];
     unsigned short f54[2];
     unsigned short f58[2];
     char f5C[2][15][0x14];
+    char pad2B4[0x336 - 0x2B4];
+    u8 f336;
+    char pad337[0x358 - 0x337];
+    s16 f358;
+    s16 f35A;
 } Unk80112DF0;
 /* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */
 typedef struct {
@@ -284,9 +291,16 @@ typedef struct {
     char pad48[0x128 - 0x48];
     int f128;
     int f12C;
-    char pad130[0x38C - 0x130];
+    int f130;
+    char pad134[0x38C - 0x134];
     short f38C;
-    char pad38E[0x957 - 0x38E];
+    char pad38E[0x3A0 - 0x38E];
+    int f3A0;
+    char pad3A4[4];
+    u8 f3A8;
+    char pad3A9[0x954 - 0x3A9];
+    s16 f954;
+    char pad956[1];
     u8 f957;
     char pad958[0x95E - 0x958];
     u8 f95E;
@@ -303,11 +317,14 @@ typedef struct {
     int f50;
     char pad54[0x7D - 0x54];
     u8 f7D;
-    char pad7E[2];
+    u8 f7E;
+    char pad7F[1];
     int f80;
     short f84, f86;
     short f88, f8A;
-    char pad8C[0xB8 - 0x8C];
+    char pad8C[0x94 - 0x8C];
+    int f94;
+    char pad98[0xB8 - 0x98];
     int fB8;
     char padBC[4];
     int fC0;
@@ -373,5 +390,32 @@ typedef struct {
     u8 f5;
     u16 f6;
 } Ovl2Ent;
+
+/* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
+typedef struct {
+    char pad0[0xC];
+    short fC;
+    char padE[2];
+    int f10;
+    char pad14[0xB8 - 0x14];
+    char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
+    char padD8[0xE4 - 0xD8];
+    int fE4;
+} Ovl2Dd;
+
+/* The scratch record D_80112DB4 points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
+typedef struct { short f0, f2, f4, f6; } Ovl2Cur;
+typedef struct { int w0, w4; } Ovl2CurW;
+
+/* Source of a gated LINE_F2 or TILE: two points (or position and size), a colour and the abe flag, a gate index at 0xC and its value at 0xE. */
+typedef struct {
+    short x0, y0, x1, y1;
+    u8 r, g, b, abe;
+    short fC, fE;
+    int f10;
+} Ovl2PrimSrcG;
+
+/* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
+typedef struct { short f0, f2, f4, f6, f8, fA, fC; } Ovl2Seg;
 
 #endif /* OVL2_STRUCTS_H */
