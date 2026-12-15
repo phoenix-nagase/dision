@@ -508,7 +508,8 @@ typedef struct {
 } Ovl2TexRect;
 /* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
 typedef struct {
-    char pad0[0xC];
+    char pad0[8];
+    void *f8;
     short fC;
     char padE[2];
     int f10;

@@ -19,6 +19,7 @@ extern int (*D_8010AEAC[])(void);
 extern void (*D_8010984C[])(int);
 extern char D_8010A784[], D_8010A794[], D_8010A7A0[], D_8010A7B0[];
 extern char D_8010A8F0[], D_8010A9E0[], D_8010AA80[], D_8010AB50[];
+extern Ovl2TexRect D_8010A7C0[];
 
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
@@ -176,7 +177,24 @@ int func_800D32FC(int arg)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D3388);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D38EC);
+void func_800D38EC(void)
+{
+    unsigned char *p;
+    int m;
+
+    p = D_80112DDC + 0x34;
+    m = 1 << D_80112DDC[0x1F];
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xB7, &D_8010A7C0[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xD8, &D_8010A7C0[func_800D32FC(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xF9, &D_8010A7C0[func_800D32FC(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x11A, &D_8010A7C0[func_800D32FC(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x13B, &D_8010A7C0[func_800D32FC(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB7, &D_8010A7C0[func_800D32FC(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xD8, &D_8010A7C0[func_800D32FC(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xF9, &D_8010A7C0[func_800D32FC(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x11A, &D_8010A7C0[func_800D32FC(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x13B, &D_8010A7C0[func_800D32FC(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D3BE0);
 
