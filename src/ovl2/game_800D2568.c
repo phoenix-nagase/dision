@@ -2190,7 +2190,14 @@ void func_800E6658(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E67AC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E6954);
+extern void (**D_8010B1E8[])(void);
+
+void func_800E6954(void)
+{
+    Ovl2Gs *g = OVL2_GS;
+
+    D_8010B1E8[g->f84][g->f86]();
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E69A8);
 
