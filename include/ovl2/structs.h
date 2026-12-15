@@ -238,7 +238,10 @@ typedef struct {
     int f0;
     int f4;
     int f8;
-    char padC[0x1018 - 0xC];
+    int fC;
+    int f10;
+    int f14;
+    char pad18[0x1018 - 0x18];
     int f1018;
 } Ovl2Snd;
 
