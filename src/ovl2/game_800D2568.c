@@ -1414,7 +1414,10 @@ char *func_800E4560(void)
     return D_800CCDB4;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E456C);
+int func_800E456C(void)
+{
+    return ((unsigned char *)OVL2_DF0->f2E8)[8];
+}
 
 int func_800E458C(void) {
     int p;
