@@ -1,10 +1,16 @@
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
+#include "ace3/functions.h"
 #include "psyq/libapi.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCB98 *D_800BCB98;
+Unk800BCB84 *D_800BCB84;
+extern Unk800B01D4 D_800B01D4[];
+extern char D_80010030[];
+extern char D_80010048[];
 
 int printf(const char *fmt, ...);
 
@@ -38,9 +44,27 @@ s32 func_80026694(s32 arg0)
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026700);
+s32 func_80026700(s32 arg0)
+{
+    s32 i;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026754);
+    for (i = 0; i < D_800BCB84->fC4; i++) {
+        if (D_800BCB84->fC8[i].f0 == arg0)
+            return D_800BCB84->fC8[i].f1;
+    }
+    return 0;
+}
+
+s32 func_80026754(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; i < D_800BCB84->fC4; i++) {
+        if (D_800BCB84->fC8[i].f0 == arg0)
+            return D_800BCB84->fC8[i].f2;
+    }
+    return 0;
+}
 
 int func_800267A8(unsigned char *a0, unsigned char *a1)
 {
@@ -49,7 +73,17 @@ int func_800267A8(unsigned char *a0, unsigned char *a1)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800267F0);
+s32 func_800267F0(u8 *arg0)
+{
+    u32 i;
+    Unk800B01D4 *p;
+
+    for (i = 0, p = D_800B01D4; i < 3; i++, p++) {
+        if (func_800267A8(arg0, p->f1) == 0)
+            return p->f0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_8002685C);
 
@@ -68,13 +102,49 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010048);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027084);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800271A0);
+int func_800271A0(int tim)
+{
+    TIM_IMAGE ti;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_8002722C);
+    if (OpenTIM((u_long *)tim))
+        printf(D_80010030, tim);
+    if (!ReadTIM(&ti))
+        printf(D_80010048, tim);
+    if (ti.paddr)
+        LoadImage(ti.prect, ti.paddr);
+    if (ti.caddr)
+        LoadImage(ti.crect, ti.caddr);
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800272F0);
+void func_8002722C(void *arg0, s32 n)
+{
+    TIM_IMAGE ti;
+    s32 i;
 
-int *func_80027338(int *a0) {
+    for (i = 0; i < n; i++) {
+        if (OpenTIM(*(u_long **)arg0))
+            printf(D_80010030, *(u_long **)arg0);
+        if (!ReadTIM(&ti))
+            printf(D_80010048, *(u_long **)arg0);
+        if (ti.paddr)
+            LoadImage(ti.prect, ti.paddr);
+        if (ti.caddr)
+            LoadImage(ti.crect, ti.caddr);
+        arg0 = (u_long **)arg0 + 1;
+    }
+}
+
+s32 func_800272F0(s32 arg0, s32 *arg1)
+{
+    s32 r = func_800AFD08(arg0, arg1);
+
+    func_8002722C((void *)func_80027338(arg1), *arg1);
+    return r;
+}
+
+s32 **func_80027338(void *arg0)
+{
+    int *a0 = arg0;
     int *p;
     int n;
     int i;
@@ -86,7 +156,7 @@ int *func_80027338(int *a0) {
             *p += (int)a0;
         }
     }
-    return a0 + 1;
+    return (s32 **)(a0 + 1);
 }
 
 int func_80027380(int add, int *arr, int n)
@@ -182,7 +252,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027990);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027AE0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027C24);
+s32 func_80027C24(s32 c, u8 **pp)
+{
+    *(*pp)++ = c;
+    return c;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027C3C);
 
@@ -190,7 +264,17 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027E80);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80028074);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_8002877C);
+s32 func_8002877C(char *buf, char *fmt, void *ap)
+{
+    char *st[2];
+    s32 n;
+
+    st[1] = buf;
+    st[0] = buf;
+    n = func_80028074(fmt, ap, st);
+    buf[n] = 0;
+    return n;
+}
 
 void func_800287BC(short *dst, short *src)
 {

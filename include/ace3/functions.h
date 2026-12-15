@@ -5,12 +5,14 @@
 
 #include "structs.h"
 
+extern int func_800267A8(unsigned char *a0, unsigned char *a1);
 extern int func_800271A0(int);
 extern int func_80027478(int);
 extern int func_800275C8(void);
 extern char *func_80027608(int, int, char *);
 extern void func_800276C8(char *, int, int, int);
 extern void func_800277F0(char *, int, int, int);
+s32 func_80028074(char *, void *, void *);
 extern void func_80028848(int, void *);
 extern void func_8002937C(void *);
 void func_8002722C(void *, s32);
@@ -437,5 +439,6 @@ extern int func_800777B0(void *arg0, int arg1, int arg2, int arg3, int arg4);
 extern int func_8002C45C(void *);
 extern int *func_8002759C(int *, int *, int);
 extern void func_8006466C(void);
+s32 func_800AFD08(s32, s32 *);
 
 #endif /* ACE3_FUNCTIONS_H */
