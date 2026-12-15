@@ -39,7 +39,7 @@ void func_80051414(void);
 void func_80051498(void);
 void func_8005157C(void);
 void func_80051840(void);
-void func_80051A54(s32);
+s32 func_80051A54(s32);
 void func_80051F88(s32);
 void func_80054EBC(u8 *);
 extern s32 func_80056164(u8 *p);
@@ -142,5 +142,7 @@ void func_80037E50(void);
 void func_800573E8(void);
 s32 func_80057720(void);
 void func_8004E900(s32 arg0);
+s32 func_8002B9EC(u_int **, Unk8002B9EC **);
+void func_8002BBE0(Unk8002B9EC *);
 
 #endif /* ACE3_FUNCTIONS_H */
