@@ -320,7 +320,7 @@ void func_80041900(void)
     D_800C7170.f0 = 0;
 }
 
-s32 func_80041920(s32 arg0, s16 arg1, s16 arg2)
+s32 func_80041920(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800C7170 *p;
 
