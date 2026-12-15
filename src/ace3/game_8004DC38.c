@@ -53,6 +53,7 @@ RECT D_800BD038;
 extern char D_80024384[];
 extern s32 *D_800C6ED0[];
 extern Unk800C67A0 *D_800C67A0[];
+extern s32 D_800BCE80;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -1301,7 +1302,24 @@ s32 func_80057084(Unk800BD048 *arg0, s32 arg1)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80057170);
+void func_80057170(void)
+{
+    if (D_800BD048->f5 != 0 && D_800BCE80 > 0) {
+        func_80029BD8();
+        D_800BCE80 = 0;
+    }
+    LoadImage((RECT *)D_800BD048->f28, (u_long *)D_800BD048->f10[D_800BD048->f1]);
+    D_800BD048->f1 ^= 1;
+    D_800BD048->f28[0] += D_800BD048->f28[2];
+    if ((s16)D_800BD048->f28[0] < D_800BD048->f18[D_800BD048->f2].x + D_800BD048->f18[D_800BD048->f2].w) {
+        DecDCTout(D_800BD048->f10[D_800BD048->f1], D_800BD048->f11036);
+    } else {
+        D_800BD048->f3 = 1;
+        D_800BD048->f2 ^= 1;
+        D_800BD048->f28[0] = D_800BD048->f18[D_800BD048->f2].x;
+        D_800BD048->f28[1] = D_800BD048->f18[D_800BD048->f2].y;
+    }
+}
 
 s32 func_800572C8(Unk800BD048 *arg0)
 {
