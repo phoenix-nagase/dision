@@ -11,6 +11,7 @@ extern int *D_8011278C;
 extern char *D_80112DAC;
 extern int D_80112BF4;
 extern void *D_800BCE5C;
+extern char *D_800BCE54;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE1E8);
 
@@ -631,7 +632,34 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801073B0);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80107518);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_8010817C);
+int func_8010817C(int a0, int a1, int a2, int *a3)
+{
+    char b20[0x400];
+    char b420[0xE00];
+    char b1220[0x140];
+    char b1360[0x140];
+    char b14A0[0x280];
+
+    int *s = (int *)0x1F800000;
+    char *q;
+
+    *a3 = 0;
+    q = b20;
+    func_801073B0(q);
+    func_80107518(a0, q, b420, b1220, b1360, b14A0, a3);
+    s[0] = a1;
+    s[1] = a2;
+    func_80066C80(b14A0, s);
+    func_80066DCC(b420, s);
+    func_80067088(b1220, s);
+    func_800A7048(D_800BCE54 + 0x4C);
+    func_800626E0(b14A0, s);
+    func_80062BD4(b420, s);
+    ((short *)s)[0x1FA] = *(unsigned short *)(D_800BCE54 + 0xC);
+    func_800637B0(b1220, s);
+    func_800637B0(b1360, s);
+    return s[1];
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108298);
 
