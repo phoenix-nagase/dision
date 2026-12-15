@@ -1,7 +1,12 @@
 #include "common.h"
+#include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/libcd.h"
+
+/* Used by this file alone; defined in another. */
+Unk800BCBA4 *D_800BCBA4;
+Unk800BCBA8 *D_800BCBA8;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028848);
 
@@ -29,7 +34,14 @@ void func_80028BC0(void *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028C24);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002937C);
+void func_8002937C(void *arg0)
+{
+    s32 i;
+    Unk800BCBA4 *p = D_800BCBA4;
+
+    for (i = 5; i >= 0; i--, p++)
+        p->f0 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002939C);
 
@@ -131,11 +143,28 @@ void func_800296B8(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_800296F0);
+void func_800296F0(void)
+{
+    char *s;
+
+    s = func_8002939C(0xA1);
+    if (s != 0) {
+        s[0] = 1;
+        s[2] = (rand() & 0x3F) + 0x61;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029734);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002995C);
+int func_8002995C(s32 arg0)
+{
+    s32 i = arg0 & 0x7FF;
+
+    if (arg0 & 0x800)
+        return D_800BCBA8->f1C + i * 8;
+    else
+        return D_800BCBA8->f18 + i * 8;
+}
 
 void func_8002999C(int a0)
 {

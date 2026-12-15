@@ -7,7 +7,8 @@
 #include "../psyq/libgpu.h"
 #include "../structs.h"
 
-typedef struct { char pad0[0xE20]; s32 fE20; } Unk800BCB98;
+typedef struct { s32 f0; s32 f4; } Unk800BCB98_4;
+typedef struct { s32 f0; Unk800BCB98_4 f4[0x1C2]; s32 fE14[3]; s32 fE20; } Unk800BCB98;
 
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
 
@@ -1088,5 +1089,17 @@ typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[1]; } Unk800BCFE4_140
 typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
 
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk8003B7B0;
+
+typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCB84_C8;
+
+typedef struct { char pad0[0xC4]; s32 fC4; Unk800BCB84_C8 *fC8; } Unk800BCB84;
+
+typedef struct { u8 f0; u8 f1[3]; } Unk800B01D4;
+
+typedef struct { char c[16]; } Unk80010124;
+
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800BCBA4;
+
+typedef struct { char pad0[0x18]; s32 f18; s32 f1C; } Unk800BCBA8;
 
 #endif /* ACE3_STRUCTS_H */
