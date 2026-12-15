@@ -26,6 +26,7 @@ extern Unk800C67A0 *D_800C67A0[0x40];
 extern Unk800C7180 D_800C7180;
 extern Unk800B149C D_800B149C[];
 extern Unk800C6EA0 D_800C6EA0;
+extern Unk800B10CC D_800B1234[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
@@ -377,7 +378,25 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040740);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004084C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040900);
+void func_80040900(s32 arg0, s32 arg1, s32 arg2)
+{
+    Unk800B10CC *t = &D_800B1234[arg0];
+    Unk800BCFBC_1008 *p;
+
+    if (t->f2 != 0) {
+        p = &((Unk800BCFBC *)D_800BCFBC)->f1008[D_800BCFB8[4]];
+        p->f4 = 0;
+        p->f5 = 0x83;
+        p->f6 = 0;
+        p->f8 = arg1 + 2;
+        p->fA = arg2;
+        p->fC = t->f0;
+        p->fD = t->f1;
+        p->f10 = t->f2;
+        p->f12 = t->f3;
+        D_800BCFB8[4]++;
+    }
+}
 
 void func_800409AC(void)
 {
