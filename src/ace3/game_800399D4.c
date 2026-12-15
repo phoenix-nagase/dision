@@ -25,10 +25,29 @@ int D_800BCFAC;
 extern Unk800C67A0 *D_800C67A0[0x40];
 extern Unk800C7180 D_800C7180;
 extern Unk800B149C D_800B149C[];
+extern Unk800C6EA0 D_800C6EA0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A008);
+void func_8003A008(void)
+{
+    Unk800C6D60 *p;
+
+    D_800C6D60.f0 = 0;
+    p = &D_800C6D60;
+    p->fE = 0xFF;
+    p->f12 = 0xFF;
+    p->f13 = 0xFF;
+    p->fF = 0;
+    p->f6 = 0;
+    D_800C6EA0.f28 = 0xC80;
+    func_80063AF0();
+    func_8005E2C0();
+    func_8003B924();
+    func_8003ECBC();
+    func_80041120();
+    func_80042938();
+}
 
 void func_8003A07C(void)
 {
@@ -195,7 +214,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003ECBC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003EF40);
 
-void func_8003EFE0(void)
+void func_8003EFE0(Unk80063E4C *arg0)
 {
     func_8003F018();
     func_8003F520();
