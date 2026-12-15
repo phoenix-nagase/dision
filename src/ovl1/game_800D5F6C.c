@@ -825,7 +825,36 @@ POLY_G3 *func_800D9624(GQuad *q, POLY_G3 *p, u_long *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9748);
+POLY_FT4 *func_800D9748(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
+{
+    POLY_FT4 *poly = p;
+    p++;
+    setPolyFT4(poly);
+    setSemiTrans(poly, q->semi);
+    poly->r0 = q->r;
+    poly->g0 = q->g;
+    poly->b0 = q->b;
+    poly->x0 = q->x0;
+    poly->y0 = q->y0;
+    poly->x1 = q->x1;
+    poly->y1 = q->y1;
+    poly->x2 = q->x2;
+    poly->y2 = q->y2;
+    poly->x3 = q->x3;
+    poly->y3 = q->y3;
+    poly->u0 = (q->u % 64) * 4;
+    poly->v0 = q->v % 256;
+    poly->u1 = q->w + ((q->u % 64) * 4);
+    poly->v1 = q->v % 256;
+    poly->u2 = (q->u % 64) * 4;
+    poly->v2 = (q->v % 256) + q->h;
+    poly->u3 = q->w + ((q->u % 64) * 4);
+    poly->v3 = (q->v % 256) + q->h;
+    poly->tpage = getTPage(0, q->abr, q->u, q->v);
+    poly->clut = getClut(q->cx, q->cy);
+    addPrim(ot, poly);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9A08);
 

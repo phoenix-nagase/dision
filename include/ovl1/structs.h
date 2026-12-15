@@ -273,4 +273,19 @@ typedef struct {
     char pad18[4];
 } UnkDB024;
 
+/* A textured quad to draw, 0x2C bytes. */
+typedef struct {
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r, g, b, semi;
+    char pad14[3];
+    u8 abr;
+    char pad18[8];
+    s16 u, v; /* the texture's corner as an unwrapped VRAM coordinate */
+    u8 w;
+    char pad25;
+    u8 h;
+    char pad27;
+    u16 cx, cy; /* the palette */
+} UnkD9748;
+
 #endif /* OVL1_STRUCTS_H */
