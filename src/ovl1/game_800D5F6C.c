@@ -699,7 +699,34 @@ int func_800DB910(int a0)
     return a0 + 0x10;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB928);
+UnkDAE44 *func_800DB928(UnkDAE44 *q, u_long *ot, RECT *o)
+{
+    UnkDAE44 *r = q;
+    LINE_F2 *p;
+
+    q++;
+    if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
+        return q;
+    }
+    p = (LINE_F2 *)D_800DD9DC->f4;
+    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
+    ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
+    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
+        return q;
+    }
+    p->x0 = D_800DD9D8->x + o->w;
+    p->y0 = D_800DD9D8->y + o->h;
+    p->x1 = D_800DD9D8->w + o->w;
+    p->y1 = D_800DD9D8->h + o->h;
+    p->r0 = r->r;
+    p->g0 = r->g;
+    p->b0 = r->b;
+    setLineF2(p);
+    setSemiTrans(p, r->semi);
+    addPrim(&ot[D_800DD9DC->f2C->fE], p);
+    return q;
+}
 
 void func_800DBB30(void)
 {
