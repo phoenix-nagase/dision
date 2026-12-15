@@ -210,6 +210,8 @@ extern u8 D_800B18D4[][8];
 extern Unk800C6ED0 *D_800C6ED0[];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
+extern Unk80071770 D_800C71A0[0x40];
+extern u8 D_800C77A0[0x40];
 extern Unk800B1A10 D_800B1A10[];
 extern struct { char pad[0xC]; } D_800B19B0[];
 
@@ -1004,7 +1006,53 @@ s32 func_8004AC90(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004AD98);
+void func_8004AD98(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *lead = D_800BCE5C[0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk80071770 *h;
+    u8 *fl;
+    s32 i;
+    Unk80071770 *tbl; /* FAKE(var): the table's address is formed before the index */
+
+    p->f61 = 9;
+    switch (p->f64) {
+    case 0:
+        for (i = 0; i < 0x40; i++) {
+            D_800C71A0[i].f0.vx = lead->f8.vx - ((VECTOR *)lead->f38)->vx * (0x40 - i);
+            D_800C71A0[i].f0.vy = lead->f8.vy - ((VECTOR *)lead->f38)->vy * (0x40 - i);
+            D_800C71A0[i].f0.vz = lead->f8.vz - ((VECTOR *)lead->f38)->vz * (0x40 - i);
+            D_800C71A0[i].f10 = lead->f18;
+            D_800C77A0[i] = 1;
+        }
+        p->f64 = 1;
+        break;
+    case 1:
+        tbl = D_800C71A0;
+        i = D_800BCE60->f24 & 0x3F;
+        h = &tbl[i];
+        fl = &D_800C77A0[i];
+        *(Unk80071770 *)&e->f8 = *h;
+        if (*fl == 0) {
+            e->f4E = 0;
+        }
+        *h = *(Unk80071770 *)&lead->f8;
+        if (lead->f4E > 0) {
+            *fl = 1;
+        } else {
+            *fl = 0;
+        }
+        *(VECTOR *)e->f38 = *(VECTOR *)lead->f38;
+        break;
+    case 2:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 void func_8004AFAC(s32 arg0)
 {
