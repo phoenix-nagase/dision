@@ -202,7 +202,23 @@ LINE_F4 *func_800F711C(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot)
     return func_800F7014(s, p, ot);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7180);
+TILE *func_800F7180(Ovl2PrimSrc2 *s, TILE *p, u_long *ot)
+{
+    TILE *q = p;
+    p++;
+    setlen(q, 3);
+    setcode(q, 0x60);
+    setSemiTrans(q, s->abe);
+    q->r0 = s->r;
+    q->g0 = s->g;
+    q->b0 = s->b;
+    q->x0 = s->x0;
+    q->y0 = s->y0;
+    q->w = s->x1;
+    q->h = s->y1;
+    addPrim(ot, q);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7244);
 
