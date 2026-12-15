@@ -46,6 +46,7 @@ extern int func_800DED38(int, int);
 extern void func_800DEDF0(int, int);
 extern void func_800DEE08(int, int, int, int);
 extern int func_800DEE84(int);
+extern int func_800DEEA8(int);
 extern void func_800DEF94(int, int);
 extern void func_800E25D4(void);
 extern int func_800E264C(void);
