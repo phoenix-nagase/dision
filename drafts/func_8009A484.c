@@ -1,4 +1,10 @@
-#include "head.h"
+#include "common.h"
+#include "ace3/structs.h"
+#include "ace3/variables.h"
+#include "ace3/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libetc.h"
+
 Unk800BCE54 *D_800BCE54;
 int func_80099894(VECTOR *, VECTOR *, int, int, void *);
 int func_8009A484(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3, int a4)
