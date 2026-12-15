@@ -1429,7 +1429,12 @@ int func_800E4394(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E43B4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E44E0);
+extern int D_8010B06C[];
+
+int func_800E44E0(int a)
+{
+    return D_8010B06C[((unsigned char *)OVL2_DF0->f2FC[a & 0xFF])[0x113]];
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E4518);
 
