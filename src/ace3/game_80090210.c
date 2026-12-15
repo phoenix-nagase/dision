@@ -64,7 +64,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80091CE8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092014);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009211C);
+void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3)
+{
+    gte_lddp(a3);
+    gte_ldlvl(a0);
+    gte_ldfc_v(a1);
+    gte_intpl();
+    gte_stlvnl(a2);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092168);
 

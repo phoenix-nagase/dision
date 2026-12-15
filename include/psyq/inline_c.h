@@ -95,6 +95,12 @@
 #define gte_ldgfc(r0) __asm__ volatile("ctc2 %0, $22" : : "r"(r0))
 #define gte_ldbfc(r0) __asm__ volatile("ctc2 %0, $23" : : "r"(r0))
 #define gte_ldrgbdir(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+/* The far colour from three words, as func_8009211C has it: through v0, v1
+   and the pointer's own register, which it overwrites. */
+#define gte_ldfc_v(r0) __asm__ volatile( \
+    "lw $2, 4(%0)\n\tlw $3, 8(%0)\n\tlw %0, 0(%0)\n\tnop\n\t" \
+    "ctc2 %0, $21\n\tctc2 $2, $22\n\tctc2 $3, $23" \
+    : : "r"(r0) : "$2", "$3")
 #define gte_strgbo(r0, o) __asm__ volatile("swc2 $22, " #o "(%0)" : : "r"(r0) : "memory")
 
 #endif
