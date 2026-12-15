@@ -784,7 +784,50 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800319C8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031BB4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031CD8);
+void func_80031CD8(int *v, short *out)
+{
+    int a, b, c, x, y, z, s, shift, d, pitch, yaw, ax, az;
+
+    a = v[0];
+    b = v[1];
+    c = v[2];
+    x = a >> 12;
+    y = b >> 12;
+    z = c >> 12;
+    s = abs(x) + abs(z);
+    if (s <= 0xAFFFF) {
+        ax = x;
+        az = z;
+        shift = 0;
+        if (s > 0xB000) {
+            ax = a >> 16;
+            az = c >> 16;
+            shift = 4;
+        }
+        d = func_80083F40(ax, 0, az) << shift;
+    } else {
+        d = 0x100000;
+    }
+    pitch = func_80030D54(-y, d);
+    yaw = func_80030D54(x, z);
+    if (pitch > 0x1000) {
+        pitch = 0x2000 - pitch;
+        yaw += 0x2000;
+    }
+    if (pitch < -0x1000) {
+        pitch = -0x2000 - pitch;
+        yaw += 0x2000;
+    }
+    if (yaw >= 0x2000) {
+        yaw -= 0x4000;
+    }
+    if (yaw < -0x2000) {
+        yaw += 0x4000;
+    }
+    out[0] = pitch;
+    out[1] = yaw;
+    out[2] = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031E08);
 
