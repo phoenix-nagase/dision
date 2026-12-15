@@ -102,6 +102,7 @@
 #define gte_cfc2_n(r0, n) __asm__ volatile("cfc2 %0, $" #n "\n\tnop" : "=r"(r0))
 #define gte_swc2o(r0, n, o) __asm__ volatile("swc2 $" #n ", " #o "(%0)" : : "r"(r0) : "memory")
 #define gte_lwc2o(r0, n, o) __asm__ volatile("lwc2 $" #n ", " #o "(%0)" : : "r"(r0))
+#define gte_nclip_b() __asm__ volatile("nclip")
 #define gte_rtps_b() __asm__ volatile("rtps")
 #define gte_rtv0_1() __asm__ volatile("nop\n\tmvmva 1, 0, 0, 3, 0")
 #define gte_mfc2_n(r0, n) __asm__ volatile("mfc2 %0, $" #n "\n\tnop" : "=r"(r0))

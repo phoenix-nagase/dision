@@ -455,7 +455,62 @@ void func_800948A0(Unk1F80001C *a0, int n)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800949AC);
+void func_800949AC(Unk1F80001C *a0)
+{
+    s32 *p;
+    s32 *out;
+    s32 *s;
+    s32 *d;
+    int i;
+    int j;
+    int m;
+
+    p = a0->f2C[0];
+    out = &a0->f7C[1];
+    i = 0;
+    m = (s16)a0->f28;
+    a0->f7C[0] = 0xAAA;
+    for (; m != 0; m >>= 1, i++, p += 2, out++)
+    {
+        if (i >= 5)
+        {
+            break;
+        }
+        *out = 0;
+        if (m & 1)
+        {
+            gte_lwc2o(p, 12, 0);
+            gte_lwc2o(p, 13, 4);
+            s = a0->fE8;
+            d = a0->f98[i] - 1;
+            for (j = 0; j < 8; j += 2)
+            {
+                gte_lwc2o(s, 14, 0);
+                s++;
+                d++;
+                gte_nclip_b();
+                gte_stopz(d);
+                if (*d == 0)
+                {
+                    *out |= 3 << j;
+                }
+                else if (*d > 0)
+                {
+                    *out |= 2 << j;
+                }
+                else
+                {
+                    *out |= 1 << j;
+                }
+            }
+            *out |= *out << 8;
+        }
+    }
+    for (i++; i < 7; i++)
+    {
+        a0->f7C[i] = 0x555;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094AC8);
 
@@ -578,7 +633,7 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         next = p + 4;
         p[0] = ((u_long)next << 8 >> 8) | 0x03000000;
         p[1] = a1->fFC | 0x60000000;
-        p[2] = a1->fE8;
+        p[2] = a1->fE8[0];
         p[3] = 0x00F00140;
         a0->f4 = next;
     }

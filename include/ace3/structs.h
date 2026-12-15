@@ -393,9 +393,9 @@ typedef struct {
     s32 f2C[5][2];
     s32 f54[5][2];
     s32 f7C[7];
-    char pad98[0x50];
-    s32 fE8;
-    char padEC[0x10];
+    s32 f98[5][4];
+    s32 fE8[4];
+    char padF8[4];
     s32 fFC;
     char pad100[0xB];
     s8 f10B;
