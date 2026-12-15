@@ -1056,4 +1056,8 @@ typedef struct { u8 f0; u8 f1; u8 f2; char pad3[3]; u8 f6; u8 f7; char pad8[4]; 
 typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[1]; } Unk800BCFE4_0C00;
 typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[1]; } Unk800BCFE4_1400s;
 
+typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
+
+typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk8003B7B0;
+
 #endif /* ACE3_STRUCTS_H */
