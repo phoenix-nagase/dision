@@ -251,7 +251,31 @@ POLY_G4 *func_800F7244(Ovl2PolySrcG4 *s, POLY_G4 *p, u_long *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F73A4);
+POLY_G3 *func_800F73A4(Ovl2PolySrcG3 *s, POLY_G3 *p, u_long *ot)
+{
+    POLY_G3 *q = p;
+    p++;
+    setlen(q, 6);
+    setcode(q, 0x30);
+    setSemiTrans(q, s->abe);
+    q->r0 = s->r0;
+    q->g0 = s->g0;
+    q->b0 = s->b0;
+    q->r1 = s->r1;
+    q->g1 = s->g1;
+    q->b1 = s->b1;
+    q->r2 = s->r2;
+    q->g2 = s->g2;
+    q->b2 = s->b2;
+    q->x0 = s->x0;
+    q->y0 = s->y0;
+    q->x1 = s->x1;
+    q->y1 = s->y1;
+    q->x2 = s->x2;
+    q->y2 = s->y2;
+    addPrim(ot, q);
+    return p;
+}
 
 void func_800F74C8(void)
 {
