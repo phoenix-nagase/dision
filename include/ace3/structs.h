@@ -164,7 +164,8 @@ typedef struct {
     s16 fC;
     char padE[2];
     u_long *f10;
-    char pad14[0x14];
+    u_long *f14;
+    char pad18[0x10];
     Unk800BCE54_28 *f28;
     char pad2C[0x20];
     MATRIX f4C;
@@ -508,5 +509,17 @@ typedef struct {
     s32 fC;
     s32 f10;
 } Unk8009B4EC;
+
+/* What func_800928F4 steps: a counter at 6 and a position. */
+typedef struct {
+    s32 f0;
+    char pad4[2];
+    s16 f6;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char f14[0xC];
+    char f20[4];
+} Unk800928F4;
 
 #endif /* ACE3_STRUCTS_H */
