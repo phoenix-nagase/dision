@@ -124,4 +124,13 @@ typedef struct {
     u16 f4C;
 } Unk80112E18;
 
+typedef struct {
+    int f0;
+    int *f4;
+    int *f8;
+    char pad0C[0x18];
+    short f24, f26, f28, f2A, f2C, f2E, f30, f32;
+    int f34, f38, f3C, f40;
+} Unk800BD044;
+
 #endif /* OVL2_STRUCTS_H */

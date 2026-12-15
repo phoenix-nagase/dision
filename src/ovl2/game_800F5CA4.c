@@ -9,6 +9,7 @@ extern void *D_80112E0C;
 extern long *D_80112E10;
 extern Unk80112E18 *D_80112E18;
 extern Unk800BCE54 *D_800BCE54;
+extern Unk800BD044 *D_800BD044;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
 
@@ -410,7 +411,50 @@ void func_800FCB44(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCC7C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCE40);
+void func_800FCE40(void)
+{
+    struct { short f0, f1, f2, f3; } s;
+    int a, b, c, d;
+    int v;
+    int *f = (int *)D_800BCE60;
+    int m = 0x10000000;
+    char *p = D_800BCE48;
+    *f |= m;
+    *(int *)(p + 0x14) = 0;
+
+    D_800BD044 = (Unk800BD044 *)func_80027410(0x44);
+    D_800BD044->f4 = (int *)func_80027410(0x400);
+    D_800BD044->f8 = (int *)func_80027410(0x400);
+    a = 0x340;
+    b = 0x100;
+    c = 0x180;
+    d = 0xC0;
+    D_800BD044->f0 = 0;
+    D_800BD044->f24 = a;
+    D_800BD044->f26 = b;
+    D_800BD044->f28 = a;
+    D_800BD044->f2A = c;
+    D_800BD044->f2C = d;
+    D_800BD044->f2E = 0x80;
+    D_800BD044->f30 = 0;
+    D_800BD044->f32 = 0;
+    v = D_80112DC4[0x4B];
+    if (v)
+        D_800BD044->f34 = v;
+    D_800BD044->f38 = 0;
+    D_800BD044->f3C = 0;
+    D_800BD044->f40 = 0x78;
+    s.f0 = a;
+    s.f1 = b;
+    s.f2 = d;
+    s.f3 = 0x80;
+    func_800A8318(&s, 0, 0, 0);
+    s.f0 = a;
+    s.f1 = c;
+    func_800A8318(&s, 0, 0, 0);
+    D_80112DC4[0x45] = 0x8000;
+    D_80112DC4[0x46] = 1;
+}
 
 void func_800FCF80(void) {
     struct { short f0; short f1; short f2; short f3; } s;
