@@ -62,7 +62,6 @@ ace3	game_800581C4	func_8007DA98	z-ai/glm-5.3-flash	4	size differs: retail 48, b
 ace3	game_800581C4	func_8007E890	z-ai/glm-5.3-flash	4	4 word(s) differ
 ace3	game_800581C4	func_8007F9CC	z-ai/glm-5.3-flash	6	6 word(s) differ
 ace3	game_8007F9E8	func_80090110	z-ai/glm-5.3-flash	5	6 word(s) differ
-ace3	game_80090210	func_8009B6AC	z-ai/glm-5.3-flash	5	size differs: retail 12, built 16 (4 word(s) differ word by word)
 main	game_801233E8	func_801240E8	z-ai/glm-5.3-flash	4	size differs: retail 56, built 64 (15 word(s) differ word by word)
 main	game_801233E8	func_80124188	z-ai/glm-5.3-flash	4	size differs: retail 152, built 160 (36 word(s) differ word by word)
 main	game_801233E8	func_80124E98	z-ai/glm-5.3-flash	7	size differs: retail 168, built 184 (42 word(s) differ word by word)
