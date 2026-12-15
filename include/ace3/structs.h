@@ -1152,7 +1152,21 @@ typedef struct {
 } Unk8002E8DC;
 
 /* An entry of the 20-byte table at 0x800B03AC. */
-typedef struct { char pad0[0xE]; u8 fE; char padF[5]; } Unk800B03AC;
+typedef struct {
+    char pad0[3];
+    u8 f3;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    u16 f8;
+    char padA[4];
+    u8 fE;
+    char padF[5];
+} Unk800B03AC;
+
+/* An entry of the table at 0x800B0488: a texture rectangle's u, v, width, height. */
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B0488;
 
 /* The work area 0x800BCE88 points to (three-slot input state; f4 = held, f7 = last seen, fA = hold time). */
 typedef struct {
