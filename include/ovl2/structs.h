@@ -38,9 +38,23 @@ typedef struct {
     int f28;
     u8 pad2c[0x9C8 - 0x2C];
     Unk80112DAC_9C8 *f9C8;
+    char pad9CC[4];
+    int f9D0;
+    char pad9D4;
+    u8 f9D5;
+    char pad9D6[2];
+    u8 f9D8;
 } Unk80112DAC;
 
-typedef struct { char pad[0x84]; short f84; short f86; } Unk80112DC4_84;
+typedef struct {
+    char pad0[0x38];
+    char *f38[2];
+    char pad40[0x10];
+    int f50;
+    char pad54[0x30];
+    short f84;
+    short f86;
+} Unk80112DC4_84;
 
 typedef struct { char pad[0xE0]; int fE0; } Unk80112DDC_E0;
 
@@ -177,5 +191,27 @@ typedef struct {
     VECTOR f8;
     SVECTOR f18;
 } Ovl2Obj;
+
+/* The first word after a primitive's tag word: colour and GPU command. */
+typedef struct {
+    u8 pad0[3];
+    u8 len;
+    u8 r, g, b, code;
+} Ovl2PrimHead;
+
+/* A sprite primitive as the menus build them (a SPRT, 0x14 bytes). */
+typedef struct {
+    Ovl2PrimHead hd;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 w, h;
+} Ovl2Sprt;
+
+/* The tpage word of the textured quads at Unk80112DC4_84.f38[]. */
+typedef struct {
+    char pad0[0xBA2];
+    u16 fBA2;
+} Ovl2QuadTail;
 
 #endif /* OVL2_STRUCTS_H */
