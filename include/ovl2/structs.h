@@ -84,10 +84,17 @@ typedef struct {
 } Unk80112DC4_16C;
 
 typedef struct {
-    char pad0[0x54];
+    char pad0[0x3C];
+    int f3C;
+    char pad40[0x54 - 0x40];
     unsigned short f54[2];
     unsigned short f58[2];
     char f5C[2][15][0x14];
+    char pad2B4[0x336 - 0x2B4];
+    u8 f336;
+    char pad337[0x358 - 0x337];
+    s16 f358;
+    s16 f35A;
 } Unk80112DF0;
 /* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */
 typedef struct {
