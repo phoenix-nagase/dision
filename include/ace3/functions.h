@@ -75,6 +75,7 @@ extern void func_8007E2B0(int, void *, int, int, int);
 extern int func_8007E530(void);
 s32 func_80083DFC(void *arg0, void *arg1);
 extern int func_80083F40(int, int, int);
+extern Unk800BCF90_60C *func_80092B04(void);
 extern void *func_80093944(void *);
 extern void func_8009423C(int);
 extern void func_800962B8(int, int);
