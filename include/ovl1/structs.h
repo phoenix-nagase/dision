@@ -303,4 +303,54 @@ typedef struct {
     u16 cx, cy; /* the palette */
 } UnkD9748;
 
+/* A 24-byte name, copied as a unit. */
+typedef struct { char s[24]; } Str24;
+
+/* A 0x5C-byte record of the game context (D_800BCE60 + 0x15C). */
+typedef struct {
+    char pad0[0x16];
+    u16 f16[20];
+    char pad3E[2];
+    Str24 f40;
+    s32 f58;
+} Unk800BCE60_15C;
+
+/* One memory-card slot's record behind Unk800DDA48's f2EC and f2F8. */
+typedef struct {
+    u16 f0[20];
+    Str24 f28;
+    s32 f40;
+} Unk800DDA48_Slot2C4;
+
+typedef struct {
+    char pad0[8];
+    char f8[5];
+    char padD[7];
+    s16 f14;
+    s16 f16;
+    char pad18[0xA];
+    u16 f22[0x3C];
+    u16 f9A[0x3C];
+    u16 f112[0x3C];
+    u16 f18A[0x3C];
+    u8 f202[0x1E]; /* all four are indexed to 0x3C: one run of 0x78 bytes */
+    u8 f220[0x1E];
+    u8 f23E[0x1E];
+    u8 f25C[0x1E];
+    char pad27A[0x46];
+    s16 f2C0;
+    s16 f2C2;
+    Unk800DDA48_Slot2C4 f2C4[6];
+    u8 f45C;
+    u8 f45D;
+    u8 f45E;
+    char pad45F;
+    u16 f460;
+    u16 f462;
+    u8 f464;
+    char pad465[3];
+    s32 f468;
+    u8 f46C[0x11];
+} Unk800DDA48_Slot;
+
 #endif /* OVL1_STRUCTS_H */
