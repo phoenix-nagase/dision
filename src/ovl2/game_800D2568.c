@@ -653,7 +653,16 @@ int func_800DE188(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE3CC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE4BC);
+void func_800DE4BC(void)
+{
+    OVL2_GS->f7D = OVL2_GS->f7D + 1;
+    D_800BCE48[0x10] = 0x8F;
+    D_800BCE48[0x11] = 0x87;
+    D_800BCE48[0x12] = 0x53;
+    *(int *)D_800BCE48 |= 8;
+    func_800FF19C(2);
+    OVL2_GS->f1C6 = 0xA;
+}
 
 void func_800DE540(void)
 {
