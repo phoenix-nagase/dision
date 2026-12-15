@@ -97,7 +97,12 @@ typedef struct {
 } Ovl2McRec;
 
 typedef struct {
-    char pad0[0x3C];
+    char pad0[0x28];
+    int f28;
+    char pad2C[0x30 - 0x2C];
+    short f30;
+    short f32;
+    char pad34[0x3C - 0x34];
     int f3C;
     char pad40[0x50 - 0x40];
     short f50;
@@ -113,7 +118,12 @@ typedef struct {
     int *f314;
     char pad318[0x336 - 0x318];
     u8 f336;
-    char pad337[0x358 - 0x337];
+    char pad337[0x348 - 0x337];
+    u8 f348, f349, f34A, f34B, f34C, f34D;
+    char pad34E[0x350 - 0x34E];
+    u8 f350, f351;
+    char pad352[0x354 - 0x352];
+    int f354;
     s16 f358;
     s16 f35A;
 } Unk80112DF0;
@@ -369,7 +379,8 @@ typedef struct {
     short f954;
     u8 f956;
     u8 f957;
-    char pad958[0x95E - 0x958];
+    char pad958[0x95D - 0x958];
+    u8 f95D;
     u8 f95E;
     u8 f95F;
     char pad960[0x964 - 0x960];
