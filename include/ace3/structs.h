@@ -379,4 +379,6 @@ typedef struct { char pad[0xC]; } Unk800B29F4;
 
 typedef struct { char pad0[0x3C]; u_long *f3C; } Unk800BD044;
 
+typedef struct { char pad0[2]; u8 f2[2]; } Unk800B1FC4;
+
 #endif /* ACE3_STRUCTS_H */
