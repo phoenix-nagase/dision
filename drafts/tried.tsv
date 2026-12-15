@@ -538,7 +538,6 @@ ovl1	game_800D5F6C	func_800DC6C4	z-ai/glm-5.3-flash	6	51 word(s) differ
 ovl1	game_800D5F6C	func_800DC7AC	z-ai/glm-5.3-flash	4	size differs: retail 100, built 96 (16 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC9EC	z-ai/glm-5.3-flash	5	24 word(s) differ
 ovl2	game_800CD7C0	func_800CDCD4	z-ai/glm-5.3-flash	4	21 word(s) differ
-ovl2	game_800CD7C0	func_800CF640	z-ai/glm-5.3-flash	5	11 word(s) differ
 ovl2	game_800CD7C0	func_800D07C0	z-ai/glm-5.3-flash	5	4 word(s) differ
 ovl2	game_800D2568	func_800D2FA8	z-ai/glm-5.3-flash	7	size differs: retail 224, built 220 (51 word(s) differ word by word)
 ovl2	game_800D2568	func_800D911C	z-ai/glm-5.3-flash	4	7 word(s) differ

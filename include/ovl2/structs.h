@@ -46,15 +46,21 @@ typedef struct {
 } Ovl2Counter;
 
 typedef struct {
-    u8 pad0[0x20];
-    int f20;
+    SVECTOR v0;  /* view angles */
+    VECTOR v8;   /* eye */
+    SVECTOR v18; /* orbit angles */
+    int f20;     /* target, as a VECTOR with f24 and f28 */
     int f24;
     int f28;
-    u8 pad2c[0x9C8 - 0x2C];
+    int pad2C;
+    MATRIX m30;
+    MATRIX m50;
+    int f70;     /* orbit distance */
+    u8 pad74[0x9C8 - 0x74];
     Unk80112DAC_9C8 *f9C8;
     char pad9CC[4];
     int f9D0;
-    char pad9D4;
+    u8 f9D4;
     u8 f9D5;
     char pad9D6[2];
     u8 f9D8;
@@ -123,16 +129,55 @@ typedef struct {
 } Unk80112DB0_R18;
 
 typedef struct {
-    char pad0[0x2C];
+    char pad0[8];
+    char *f8;
+    int fC;
+    char pad10[4];
+    int f14;
+    int f18;
+    char pad1C[4];
+    int f20;
+    int f24;
+    char pad28[0x2C - 0x28];
     MATRIX m2C;
     MATRIX m4C;
-    char pad6C[0x88 - 0x6C];
+    short f6C;
+    char pad6E[2];
+    short f70;
+    short f72;
+    short f74;
+    char pad76[0x7C - 0x76];
+    int f7C;
+    SVECTOR *f80;
+    VECTOR *f84;
     int f88, f8C;
     VECTOR v90;
     VECTOR vA0;
+    char padB0[0xDC - 0xB0];
+    short *fDC;
+    VECTOR *fE0;
+    char padE4[0xF0 - 0xE4];
+    SVECTOR **fF0; /* three trails of 15 angles */
+    VECTOR **fF4;  /* three trails of 15 positions */
+    void *fF8;
+    SVECTOR vFC;
 } Unk801016A4_0;
 
-typedef struct { char padD8[0xD8]; VECTOR vD8; } Unk801016A4_1;
+/* Scratch block the trail functions share. */
+typedef struct {
+    MATRIX m0;
+    char pad20[0x20];
+    MATRIX m40;
+    int f60[5];
+    int f74[5];
+    char pad88[0xD8 - 0x88];
+    VECTOR vD8;
+    char padE8[0x194 - 0xE8];
+    SVECTOR v194;
+    char pad19C[0x1AC - 0x19C];
+    VECTOR v1AC;
+    MATRIX m1BC;
+} Unk801016A4_1;
 
 typedef struct {
     short f0;
@@ -555,4 +600,15 @@ typedef struct {
     u8 f3C, f3D, f3E, f3F;
 } Ovl2List;
 
-#endif /* OVL2_STRUCTS_H */
+/* Scratch block as func_80100B94 lays it out. */
+typedef struct {
+    int f0;
+    MATRIX m4;
+    MATRIX m24;
+    MATRIX m44;
+    MATRIX m64;
+    char pad84[0xA0 - 0x84];
+    short xA0, yA2;
+} Unk80100B94_W;
+
+#endif
