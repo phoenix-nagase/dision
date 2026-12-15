@@ -24,6 +24,7 @@ extern s32 D_800B7104[];
 /* GTE operations as this unit has them, without the nops of the library's macros. */
 #define gte_gpf12_b() __asm__ volatile("gpf 1")
 #define gte_rtpt_b() __asm__ volatile("rtpt")
+#define gte_gpf12() __asm__ volatile("nop\n\tnop\n\tgpf 1")
 
 /* The game's own form of addPrims: the three address bytes of a tag moved
    with one lwl or swl, the length byte left alone. */
@@ -475,7 +476,147 @@ void func_80091654(u16 *a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800916A8);
+/* Takes the next 9-word primitive (a POLY_G4) and links it to the one after. */
+#define QUAD(p) \
+    p = prim; \
+    prim += 9; \
+    p[0] = ((u_long)prim << 8 >> 8) | 0x08000000
+
+u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
+{
+    int x;
+    int y;
+    int v;
+    int clip;
+    int w;
+    u_long *p;
+
+    x = a2->f0;
+    y = a2->f8[0].f4;
+    if (x == 0)
+    {
+        a2->f8[0].f0 = func_800965D4((short *)&a2->f8[0].f4);
+        a2->f8[1] = a2->f8[2] = a2->f8[0];
+        return prim;
+    }
+    v = a1->f20;
+    gte_ctc2(y << 16 >> 16, 5);
+    gte_ctc2(y >> 16, 6);
+    y = D_800B7104[v & 0xFFF];
+    gte_mtc2(x, 8);
+    gte_mtc2(y << 16 >> 16, 9);
+    gte_mtc2(y >> 16, 10);
+    gte_gpf12();
+    clip = func_800965D4((short *)&a2->f8[0].f4);
+    gte_mfc2(y, 25);
+    gte_mfc2_n(v, 26);
+    w = v & 0xFFFF;
+    gte_ctc2(w | (-y << 16), 0);
+    gte_ctc2(w, 2);
+    gte_ctc2(y << 16, 1);
+    gte_ctc2z(3);
+    gte_ctc2(0x1000, 4);
+    gte_mtc2(0x10000000, 0);
+    a2->f8[0].f0 = clip;
+    v = a1->f24;
+    gte_rtps_b();
+    x = D_800B7104[(v / 3) & 0xFFF];
+    y = D_800B7104[(v * 2 / 3) & 0xFFF];
+    v = D_800B7104[v & 0xFFF];
+    a1->f28 = x;
+    a1->f2C = y;
+    a1->f30 = v;
+    gte_swc2o(a1, 14, 0x34);
+    gte_lwc2o(a1, 0, 0x28);
+    gte_lwc2o(a1, 2, 0x2C);
+    gte_lwc2o(a1, 4, 0x30);
+    x = *(s16 *)&a1->f28;
+    y = *(s16 *)&a1->f2C;
+    gte_rtpt_b();
+    v = *(s16 *)&a1->f30;
+    *(s16 *)&a1->f28 = -x;
+    *(s16 *)&a1->f2C = -y;
+    *(s16 *)&a1->f30 = -v;
+    if (clip != 0)
+    {
+        a1->f40 = func_800965D4((short *)&a1->f34);
+    }
+    gte_swc2o(a1, 12, 0x38);
+    gte_swc2o(a1, 13, 0x3C);
+    gte_swc2o(a2, 14, 0x14);
+    gte_lwc2o(a1, 0, 0x28);
+    gte_lwc2o(a1, 2, 0x2C);
+    gte_lwc2o(a1, 4, 0x30);
+    x = func_800965D4((short *)&a2->f8[1].f4);
+    gte_rtpt_b();
+    a2->f8[1].f0 = x;
+    if (clip != 0)
+    {
+        y = func_800965D4((short *)&a1->f38);
+        a1->f44 = y;
+        y &= clip & x;
+        if (y != 0)
+        {
+            y &= func_800965D4((short *)&a1->f3C);
+        }
+    }
+    if (!(clip & y))
+    {
+        QUAD(p);
+        x = a2->f8[1].f4;
+        y = a2->f8[0].f4;
+        v = a2->f4;
+        p[2] = x;
+        p[4] = y;
+        p[3] = v;
+        x = a1->f3C;
+        y = a1->f38;
+        p[1] = p[5] = p[7] = 0x3A020202;
+        p[6] = x;
+        p[8] = y;
+    }
+    gte_swc2o(a1, 12, 0x3C);
+    if (clip != 0)
+    {
+        clip &= func_800965D4((short *)&a1->f3C);
+        x = a1->f40;
+        y = a1->f44;
+    }
+    if (!(clip & x & y))
+    {
+        QUAD(p);
+        x = a1->f38;
+        y = a2->f8[0].f4;
+        v = a2->f4;
+        p[2] = x;
+        p[4] = y;
+        p[3] = v;
+        x = a1->f34;
+        y = a1->f3C;
+        p[1] = p[5] = p[7] = 0x3A020202;
+        p[6] = x;
+        p[8] = y;
+    }
+    gte_swc2o(a1, 13, 0x38);
+    gte_swc2o(a2, 14, 0x1C);
+    clip &= a2->f8[2].f0 = func_800965D4((short *)&a2->f8[2].f4);
+    if (clip == 0 || (clip &= func_800965D4((short *)&a1->f38)) == 0)
+    {
+        QUAD(p);
+        x = a2->f8[2].f4;
+        y = a2->f8[0].f4;
+        v = a2->f4;
+        p[2] = x;
+        p[4] = y;
+        p[3] = v;
+        x = a1->f38;
+        y = a1->f3C;
+        p[1] = p[5] = p[7] = 0x3A020202;
+        p[6] = x;
+        p[8] = y;
+    }
+    return prim;
+}
 
 u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
 {
@@ -491,7 +632,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     s32 *q;
 
     x = a2->f0;
-    y = a2->fC;
+    y = a2->f8[0].f4;
     if (x == 0)
     {
         return prim;
@@ -506,7 +647,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     p = prim;
     a1->f28 = 0x10000000;
     gte_gpf12_b();
-    clip = func_800965D4((short *)&a2->fC);
+    clip = func_800965D4((short *)&a2->f8[0].f4);
     gte_mfc2(y, 25);
     gte_mfc2_n(v, 26);
     v &= 0xFFFF;
@@ -523,7 +664,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
         gte_lwc2o(a1, 2, 0x2C);
         gte_lwc2o(a1, 4, 0x30);
         x = a2->f4;
-        y = a2->fC;
+        y = a2->f8[0].f4;
         gte_rtpt_b();
         p[1] = 0x3A030303;
         p[5] = 0x30303;
