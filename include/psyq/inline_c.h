@@ -69,4 +69,32 @@
     "lw $14, 28(%0)\n\tctc2 $13, $6\n\tctc2 $14, $7" \
     : : "r"(r0) : "$12", "$13", "$14")
 
+#define gte_lddp(r0) __asm__ volatile("mtc2 %0, $8" : : "r"(r0))
+
+#define gte_ldlvl(r0) __asm__ volatile( \
+    "lwc2 $9, 0(%0)\n\tlwc2 $10, 4(%0)\n\tlwc2 $11, 8(%0)" : : "r"(r0))
+
+#define gte_ldfcdir(r0, r1, r2) __asm__ volatile( \
+    "ctc2 %0, $21\n\tctc2 %1, $22\n\tctc2 %2, $23" \
+    : : "r"(r0), "r"(r1), "r"(r2))
+
+#define gte_intpl() __asm__ volatile("nop\n\tnop\n\tintpl")
+#define gte_dpcs() __asm__ volatile("nop\n\tnop\n\tdpcs")
+#define gte_dpcs_b() __asm__ volatile("dpcs")
+
+#define gte_ReadRotMatrix(r0) __asm__ volatile( \
+    "cfc2 $12, $0\n\tcfc2 $13, $1\n\tsw $12, 0(%0)\n\t" \
+    "sw $13, 4(%0)\n\tcfc2 $12, $2\n\tcfc2 $13, $3\n\t" \
+    "cfc2 $14, $4\n\tsw $12, 8(%0)\n\tsw $13, 12(%0)\n\t" \
+    "sw $14, 16(%0)" \
+    : : "r"(r0) : "$12", "$13", "$14", "memory")
+
+/* Not SDK names: one register each, from a value, where the game's code
+   loads the far colour's components or the colour one statement at a time. */
+#define gte_ldrfc(r0) __asm__ volatile("ctc2 %0, $21" : : "r"(r0))
+#define gte_ldgfc(r0) __asm__ volatile("ctc2 %0, $22" : : "r"(r0))
+#define gte_ldbfc(r0) __asm__ volatile("ctc2 %0, $23" : : "r"(r0))
+#define gte_ldrgbdir(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
+#define gte_strgbo(r0, o) __asm__ volatile("swc2 $22, " #o "(%0)" : : "r"(r0) : "memory")
+
 #endif

@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/inline_c.h"
 
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
@@ -265,7 +266,25 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094D10);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80094F50);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095018);
+void func_80095018(s32 *a0, int a1, int a2)
+{
+    if (a2 > 0)
+    {
+        if (a2 >= 0x1000)
+        {
+            *a0 = a1;
+            return;
+        }
+        gte_ldrfc((a1 & 0xFF) << 4);
+        a1 >>= 8;
+        gte_ldgfc((a1 & 0xFF) << 4);
+        gte_ldbfc((a1 >> 4) & 0xFF0);
+        gte_ldrgb(a0);
+        gte_lddp(a2);
+        gte_dpcs();
+        gte_strgb(a0);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095074);
 
