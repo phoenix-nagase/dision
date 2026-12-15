@@ -270,7 +270,58 @@ Unk800BCF90_60C *func_80092B04(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092B80);
+void func_80092B80(void *arg)
+{
+    Unk80093324 *p;
+    Unk800BCF90_1098 *e;
+    int s;
+    int x;
+    int y;
+    int z;
+    int vx;
+    int vy;
+    int vz;
+
+    s = ((Unk80093324 *)arg)->fA;
+    x = ((Unk80093324 *)arg)->fC + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
+    y = ((Unk80093324 *)arg)->f10 + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
+    z = ((Unk80093324 *)arg)->f14 + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
+    p = arg;
+    /* FAKE(var): the parameter is reused for the slot, as retail's registers have it */
+    arg = func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+    if (arg != 0)
+    {
+        ((Unk800BCF90_1098 *)arg)->f2 = 10;
+        ((Unk800BCF90_1098 *)arg)->f0 = 0;
+        ((Unk800BCF90_1098 *)arg)->f4 = x;
+        ((Unk800BCF90_1098 *)arg)->f8 = y;
+        ((Unk800BCF90_1098 *)arg)->fC = z;
+        ((Unk800BCF90_1098 *)arg)->f16 = 0;
+        ((Unk800BCF90_1098 *)arg)->f18 = 0x100;
+        ((Unk800BCF90_1098 *)arg)->f1A = (s * ((rand() & 0x3F) + 0x4E)) >> 12;
+    }
+    if (((*(u32 *)p >> 13) & 1) && (rand() & 1))
+    {
+        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (e != 0)
+        {
+            vx = (u16)p->f4 << 16;
+            vy = (u16)p->f6 << 16;
+            vz = (u16)p->f8 << 16;
+            e->f0 = 0;
+            e->f2 = (rand() & 7) + 0x14;
+            e->f18 = 0;
+            e->f1A = (rand() & 7) + 0xC;
+            e->f4 = x + (vx >> 16);
+            e->f8 = y + (vy >> 16);
+            e->fC = z + (vz >> 16);
+            e->f10 = (vx >> 17) + (rand() & 0xFF) - 0x80;
+            e->f12 = (vy >> 17) + (rand() & 0xFF) - 0x80;
+            e->f14 = (vz >> 17) + (rand() & 0xFF) - 0x80;
+            e->f16 = 0x188;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092D90);
 
