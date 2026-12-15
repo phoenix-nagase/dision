@@ -1139,4 +1139,8 @@ typedef struct { s32 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 /* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[0xC]; s32 f1C; s32 f20; } Unk8007A260;
 
+/* What func_8007599C sets up from a position (the first member is an object of three more positions, f8..f10 here). */
+typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
+typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
+
 #endif /* ACE3_STRUCTS_H */
