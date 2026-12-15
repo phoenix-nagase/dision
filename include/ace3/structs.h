@@ -52,6 +52,8 @@ typedef struct {
     s16 f48;
     char pad4A[4];
     s16 f4E;
+    char pad50[4];
+    s32 f54;
 } Unk800BCE4C;
 
 typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
