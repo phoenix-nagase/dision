@@ -94,6 +94,13 @@
 #define gte_ldrfc(r0) __asm__ volatile("ctc2 %0, $21" : : "r"(r0))
 #define gte_ldgfc(r0) __asm__ volatile("ctc2 %0, $22" : : "r"(r0))
 #define gte_ldbfc(r0) __asm__ volatile("ctc2 %0, $23" : : "r"(r0))
+/* Any data or control register to or from a value. */
+#define gte_mtc2(r0, n) __asm__ volatile("mtc2 %0, $" #n : : "r"(r0))
+#define gte_ctc2(r0, n) __asm__ volatile("ctc2 %0, $" #n : : "r"(r0))
+#define gte_mfc2(r0, n) __asm__ volatile("mfc2 %0, $" #n : "=r"(r0))
+#define gte_cfc2(r0, n) __asm__ volatile("cfc2 %0, $" #n : "=r"(r0))
+#define gte_mfc2_n(r0, n) __asm__ volatile("mfc2 %0, $" #n "\n\tnop" : "=r"(r0))
+#define gte_sqr0_b() __asm__ volatile("sqr 0")
 #define gte_ctc2z(n) __asm__ volatile("ctc2 $0, $" #n)
 #define gte_mtc2z(n) __asm__ volatile("mtc2 $0, $" #n)
 #define gte_ldfc0() __asm__ volatile("ctc2 $0, $21\n\tctc2 $0, $22\n\tctc2 $0, $23")

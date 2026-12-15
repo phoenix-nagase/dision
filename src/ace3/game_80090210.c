@@ -12,6 +12,7 @@ Unk800BCE48 *D_800BCE48;
 int D_800BCE30;
 int D_800BCE34;
 RECT D_800BCE38;
+extern s16 D_800B6DD4[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
@@ -67,7 +68,50 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80091A70);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80091CE8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092014);
+int func_80092014(VECTOR *a0, VECTOR *a1)
+{
+    int x;
+    int y;
+    int z;
+    int bx;
+    int by;
+
+    x = a0->vx;
+    y = a0->vy;
+    z = a0->vz;
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+    bx = a1->vx;
+    by = a1->vy;
+    gte_sqr0_b();
+    x = x * bx;
+    bx = by * y;
+    bx = x + bx + a1->vz * z;
+    gte_mfc2(x, 25);
+    gte_mfc2(y, 26);
+    gte_mfc2(z, 27);
+    x = x + y + z;
+    gte_mtc2(x, 30);
+    if (x <= 0)
+    {
+        return 0x7FFFFFFF;
+    }
+    gte_mfc2_n(y, 31);
+    y &= 0xFE;
+    if (y < 0x18)
+    {
+        x >>= 0x18 - y;
+    }
+    else
+    {
+        x <<= y - 0x18;
+    }
+    x = D_800B6DD4[x - 0x40];
+    y = (0x1F - y) >> 1;
+    x = (x << y) >> 12;
+    return bx / x;
+}
 
 void func_8009211C(VECTOR *a0, s32 *a1, VECTOR *a2, int a3)
 {
