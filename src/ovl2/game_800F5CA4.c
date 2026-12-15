@@ -1,6 +1,8 @@
 #include "common.h"
+#include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
 extern void *D_80112E0C;
@@ -72,7 +74,28 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6EC0);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6FB0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7014);
+LINE_F4 *func_800F7014(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot)
+{
+    LINE_F4 *q = p;
+    p++;
+    setlen(q, 6);
+    setcode(q, 0x4C);
+    q->pad = 0x55555555;
+    setSemiTrans(q, s->abe);
+    q->r0 = s->r;
+    q->g0 = s->g;
+    q->b0 = s->b;
+    q->x0 = s->x0;
+    q->y0 = s->y0;
+    q->x1 = s->x1;
+    q->y1 = s->y1;
+    q->x2 = s->x2;
+    q->y2 = s->y2;
+    q->x3 = s->x3;
+    q->y3 = s->y3;
+    addPrim(ot, q);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F711C);
 
