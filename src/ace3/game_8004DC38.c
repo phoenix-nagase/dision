@@ -221,7 +221,15 @@ short func_80056148(char *p)
     return (short)((unsigned char)p[0] | ((unsigned char)p[1] << 8));
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056164);
+s32 func_80056164(u8 *p)
+{
+    s32 v;
+    v = *p++;
+    v |= *p++ << 8;
+    v |= *p++ << 16;
+    v |= *p << 24;
+    return v;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056198);
 
