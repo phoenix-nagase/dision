@@ -105,7 +105,7 @@ extern void func_800D82A4(u8);
 extern void func_800D8AA0(char *);
 extern void func_800D8BA8(s32);
 extern void func_800D8CEC(s32);
-extern void *func_800D9024();
+extern void *func_800D9024(LineQ *q, void *p, u_long *ot);
 extern void *func_800D90E8(LineQ *q, void *p, u_long *ot);
 extern POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot);
 extern void *func_800D9A08(s32, s32, s32, void *);

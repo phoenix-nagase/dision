@@ -3144,7 +3144,7 @@ void func_8007F8E4(void)
         p = (char *)D_800BCE60;
         if (*(u8 *)(p + 0x3A5) != 0) {
             if ((*(s32 *)(p + 0x12C) & 0x10) || r == 1) {
-                goto call;
+                goto call; /* FAKE(goto): shares the 0x40 branch's call */
             }
         } else if (*(s32 *)(p + 0x12C) & 0x40) {
         call:
