@@ -63,6 +63,8 @@ extern s32 func_800D3EA8(s32, s32);
 extern s32 func_800D4140(void);
 extern void func_800D4158(void);
 extern void func_800D41C8(void);
+extern void func_800D47B8(s32);
+extern void func_800D4808(u8 *);
 extern void func_800D4F0C(void);
 extern void func_800D4FF0(char *, s32);
 extern int func_800D51FC(void);
