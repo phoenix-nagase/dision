@@ -375,7 +375,54 @@ void func_8009351C(Unk8009351C *a0, int a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800935AC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800937D8);
+void func_800937D8(Unk80093324 *a0, int n)
+{
+    Unk800BCF90_1098 *e;
+    int i;
+    int px;
+    int py;
+    int pz;
+    int t;
+    int s;
+    int r;
+    int rnd;
+    int a;
+    int b;
+    int c;
+    int x;
+    int y;
+
+    if (n > 0)
+    {
+        px = a0->fC;
+        py = a0->f10;
+        pz = a0->f14;
+        t = a0->f4;
+        s = a0->f6;
+        r = a0->fA;
+        for (i = 0; i < n; i++)
+        {
+            e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+            if (e == 0)
+            {
+                break;
+            }
+            *(s32 *)&e->f0 = (t + i * 2) << 16;
+            rnd = rand();
+            a = ((((rnd >> 2) & 0xFF) - 0x80) * s) >> 8;
+            b = ((((rnd >> 4) & 0xFF) - 0x80) * s) >> 8;
+            c = (((rnd & 0xFF) - 0x80) * s) >> 8;
+            e->f16 = 0x188;
+            e->f4 = px + (a << 9);
+            e->f8 = py + (b << 9);
+            e->fC = pz + (c << 9);
+            e->f10 = c;
+            e->f12 = a - (a >> 2);
+            e->f14 = b;
+            e->f1A = r * ((rand() & 0xFFF) + 0x800) / 4096;
+        }
+    }
+}
 
 void func_80093944(void *arg)
 {
