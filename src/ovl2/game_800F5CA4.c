@@ -14,6 +14,9 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern int func_8002C63C(int, int);
+extern void func_8002C82C(int, int, int, char *);
+extern char D_8009B904[];
 extern void (*D_8010984C[])(int);
 extern int func_800FE864(unsigned int, unsigned int, int);
 extern void func_800ED0D4(int, int, int);
@@ -444,7 +447,18 @@ int func_800FB7A4(void) {
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB7F4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB948);
+int func_800FB948(void)
+{
+    int r;
+
+    *(int *)(D_800BCE50 + 0x60) = 0x72;
+    r = func_8002C63C(D_800BCE50 + 0x60, 1);
+    r = func_80027410(r);
+    OVL2_GS->f1D0 = r;
+    OVL2_CX->f44 = 1;
+    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    return 1;
+}
 
 int func_800FB9C4(void)
 {
