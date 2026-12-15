@@ -685,7 +685,11 @@ int func_800DE8F0(void) {
     return D_80112DC4[2];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE908);
+void func_800DE908(int v, int unused, int idx)
+{
+    char *p = (char *)D_80112DC4;
+    *(int *)(p + ((idx & 0xFF) << 2) + 0x160) = v;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE924);
 
