@@ -520,7 +520,47 @@ int func_80101A0C(int *p)
     return result;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101AD4);
+void func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
+{
+    int i, j, k;
+
+    prim = func_80101514(0, a->f8, prim);
+    for (i = 0; i < 3; i++) {
+        for (j = 14; j > 0; j--) {
+            a->fF4[i][j].vx = a->fF4[i][j - 1].vx;
+            a->fF4[i][j].vy = a->fF4[i][j - 1].vy;
+            a->fF4[i][j].vz = a->fF4[i][j - 1].vz;
+            a->fF0[i][j].vx = a->fF0[i][j - 1].vx;
+            a->fF0[i][j].vy = a->fF0[i][j - 1].vy;
+            a->fF0[i][j].vz = a->fF0[i][j - 1].vz;
+        }
+        a->fF0[i]->vx += func_800ADD48() & 0x1F;
+        a->fF0[i]->vy += func_800ADD48() & 0x1F;
+        a->fF0[i]->vz += func_800ADD48() & 0x1F;
+        func_800A7488(a->fF0[i], &w->m0);
+        func_800A6ED8(&w->m0, &a->fF4[i][1]);
+        gte_SetRotMatrix(w);
+        gte_SetTransMatrix(w);
+        gte_ldv0(&a->vFC);
+        gte_rtv0tr();
+        gte_stlvnl(a->fF4[i]);
+        if (func_80101A0C((int *)a->fF4[i]) == 0) {
+            func_80100FDC(i, a);
+        } else {
+            for (j = 0; j < 15; j++) {
+                func_800A7488(&a->fF0[i][j], &w->m0);
+                func_800A6ED8(&w->m0, &a->fF4[i][j]);
+                func_800A6748(&a->m2C, &w->m0, &w->m40);
+                func_801017A8(a->fF8, w, 5);
+                if (j != 0)
+                    prim = func_801018D8(a, w->f60, j - 1, prim);
+                for (k = 0; k < 5; k++)
+                    w->f74[k] = w->f60[k];
+            }
+        }
+    }
+    func_80101514(1, a->f8 + 0x3FC, prim);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101E4C);
 

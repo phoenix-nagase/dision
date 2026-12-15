@@ -123,16 +123,32 @@ typedef struct {
 } Unk80112DB0_R18;
 
 typedef struct {
-    char pad0[0x2C];
+    char pad0[8];
+    char *f8;
+    char padC[0x2C - 0xC];
     MATRIX m2C;
     MATRIX m4C;
     char pad6C[0x88 - 0x6C];
     int f88, f8C;
     VECTOR v90;
     VECTOR vA0;
+    char padB0[0xF0 - 0xB0];
+    SVECTOR **fF0; /* three trails of 15 angles */
+    VECTOR **fF4;  /* three trails of 15 positions */
+    void *fF8;
+    SVECTOR vFC;
 } Unk801016A4_0;
 
-typedef struct { char padD8[0xD8]; VECTOR vD8; } Unk801016A4_1;
+/* Scratch block the trail functions share. */
+typedef struct {
+    MATRIX m0;
+    char pad20[0x20];
+    MATRIX m40;
+    int f60[5];
+    int f74[5];
+    char pad88[0xD8 - 0x88];
+    VECTOR vD8;
+} Unk801016A4_1;
 
 typedef struct {
     short f0;
