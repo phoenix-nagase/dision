@@ -134,14 +134,25 @@ typedef struct {
     int fC;
     char pad10[4];
     SVECTOR f14;
-    char pad1C[8];
+    char pad1C[4];
+    short f20;
+    short f22;
     short f24;
     char pad26[0xC4 - 0x26];
     int fC4;
 } Ovl2Cam_28;
 
+/* A 12-byte GPU packet (DR_MODE-sized): the ordering-table link word, then two words. */
 typedef struct {
-    char pad0[0x28];
+    unsigned tag;
+    unsigned code[2];
+} Ovl2Tag12;
+
+typedef struct {
+    char pad0[0x10];
+    unsigned *f10;
+    Ovl2Tag12 *f14;
+    char pad18[0x10];
     Ovl2Cam_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
