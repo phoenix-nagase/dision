@@ -35,6 +35,7 @@ void func_80051A54(s32);
 void func_80051F88(s32);
 void func_80054EBC(u8 *);
 extern s32 func_80056164(u8 *p);
+extern void func_800566F0(void);
 void func_8005671C(s32);
 extern void func_80056A44(void);
 s32 func_80056A54(s32, s32);
