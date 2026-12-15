@@ -25,6 +25,7 @@ void func_800308F0(SVECTOR *arg0, MATRIX *arg1);
 void func_80032F18(s32 arg0, s32 arg1);
 extern void func_8004C998(void);
 extern void func_8004E3A8(void);
+void func_800505DC(s32, VECTOR *);
 void func_80051414(void);
 void func_80051498(void);
 void func_8005157C(void);
