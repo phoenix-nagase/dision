@@ -42,6 +42,7 @@ extern Unk800BCF50 *D_800BCF50;
 s32 *D_800BD034;
 s32 D_800BD024;
 s32 *D_800BD02C;
+extern u8 D_800BCE8E;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -676,7 +677,26 @@ void func_800565E8(s32 arg0)
     func_8002CC44(0, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056634);
+s32 func_80056634(void)
+{
+    if (D_800BD01C == 2) {
+        if (D_800BCE60->f39C == 1) {
+            func_80041920(D_800BCE8E, 0x52, 0x1E);
+        } else {
+            func_80041920(D_800BCE8E, 0x10C, 0x1E);
+        }
+        return 1;
+    }
+    if (D_800BD01C == 1) {
+        D_800BD01C = 0;
+        func_8002CC44(0xFF, 0, 0);
+        if (D_800BCE54->f4 == 4) {
+            func_8005697C(D_800BCEB4->f2C);
+        }
+        func_8004197C(1);
+    }
+    return 0;
+}
 
 void func_800566F0(void)
 {
