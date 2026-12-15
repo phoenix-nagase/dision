@@ -64,6 +64,7 @@ extern Unk800BCE94 D_800BCE94;
 extern char D_800C77E0[];
 u8 D_800BCEF0;
 Unk800BCEB8 *D_800BCEB8;
+extern Unk800C6E90 *D_800C6E90[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -997,7 +998,74 @@ s32 func_80050FA8(Unk800BCEC0 *arg0, Unk80050FA8 *arg1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80051010);
+s32 func_80051010(s32 arg0)
+{
+    VECTOR v;
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCE4C *o = D_800BCE5C[arg0];
+    Unk800C6E90 *tbl;
+    Unk800C6E90 *a;
+    Unk800C6E90 *b;
+    s32 n;
+    s32 f;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    if (D_800BCE60->f38C == 3) {
+        o->f5 |= 8;
+    }
+    tbl = D_800C6E90[D_800BCEF8[arg0].f30->f2];
+    n = p->f38 / 8;
+    f = p->f38 % 8;
+    a = &tbl[n];
+    b = &tbl[n + 1];
+    if (b->f0 == -1) {
+        p->f1C = 0xFF;
+        return 0;
+    }
+    v = o->f8; /* never read again */
+    ((VECTOR *)o->f38)->vx = (b->f0 - a->f0) * f / 8 + a->f0 - o->f8.vx;
+    ((VECTOR *)o->f38)->vy = (b->f4 - a->f4) * f / 8 + a->f4 - o->f8.vy;
+    ((VECTOR *)o->f38)->vz = (b->f8 - a->f8) * f / 8 + a->f8 - o->f8.vz;
+    dx = b->fC - a->fC;
+    dy = b->fE - a->fE;
+    dz = b->f10 - a->f10;
+    if ((dy & 0x3FFF) > 0x1C00 && (dy & 0x3FFF) < 0x2400) {
+        if (dy > 0) {
+            dy -= 0x2000;
+        } else {
+            dy += 0x2000;
+        }
+        dx = 0x2000 - b->fC - a->fC;
+        dz = b->f10 + a->f10 - 0x2000;
+    }
+    if (dx >= 0x2000) {
+        dx -= 0x4000;
+    }
+    if (dx < -0x2000) {
+        dx += 0x4000;
+    }
+    if (dy >= 0x2000) {
+        dy -= 0x4000;
+    }
+    if (dy < -0x2000) {
+        dy += 0x4000;
+    }
+    if (dz >= 0x2000) {
+        dz -= 0x4000;
+    }
+    if (dz < -0x2000) {
+        dz += 0x4000;
+    }
+    o->f18.vx = a->fC + dx * f / 8;
+    o->f18.vy = a->fE + dy * f / 8;
+    o->f18.vz = a->f10 + dz * f / 8;
+    p->f3D = 0xD;
+    p->f63 = 8;
+    p->f61 = 9;
+    p->f38++;
+    return 1;
+}
 
 s32 func_80051304(s32 arg0)
 {
