@@ -180,7 +180,27 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED7D4);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED880);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED958);
+void func_800ED958(void)
+{
+    Unk80112DB0 *g = (Unk80112DB0 *)D_80112DB0;
+    Unk80112DB0_R18 *r = g->f14;
+    short *o;
+    int a, b, c;
+    g->f14 = r + 1;
+    b = r->f2 != -1;
+    o = (short *)((char *)g + (r->f0 * 0xA0 + 0x52C) + (r->f10 * 16 + 0x20));
+    o[0] = (r->f4 & 0x3F) << 2;
+    o[1] = *((u8 *)r + 6);
+    a = r->f8;
+    o[2] = a << 2;
+    o[3] = r->fA;
+    c = r->f6;
+    o[4] = ((r->f17 & 3) << 7) | (b << 5) | (((c & 0x100) << 16) >> 20) | ((r->f4 & 0x3FF) >> 6) | ((c & 0x200) << 2);
+    o[5] = (r->fE << 6) | ((r->fC >> 4) & 0x3F);
+    ((u8 *)o)[0xC] = r->f14;
+    ((u8 *)o)[0xD] = r->f15;
+    ((u8 *)o)[0xE] = r->f16;
+}
 
 void func_800EDA60(void)
 {
