@@ -1038,7 +1038,7 @@ typedef struct { char pad0[8]; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12;
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
 
 /* What D_800BCFB0 points to: a position on the ground plane in whole units. */
-typedef struct { s32 f0; s32 f4; } Unk800BCFB0;
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; } Unk800BCFB0;
 
 /* The 0x14-byte records D_800BCFAC holds from +0xC0C: three bytes and one more. */
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7[5]; u8 fC; char padD[7]; } Unk800BCFAC_C0C;
@@ -1048,5 +1048,8 @@ typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 
 /* One byte at 0x800BCFD4 (what the prim buffer is linked with); a struct so its loads stay below the prim stores. */
 typedef struct { u8 f0; } Unk800BCFD4;
+
+/* The 12-byte slots at 0x800C68E0, one per object, of the 32 the radar can show. */
+typedef struct { u8 f0; u8 f1; u8 f2; char pad3[3]; u8 f6; u8 f7; char pad8[4]; } Unk800C68E0;
 
 #endif /* ACE3_STRUCTS_H */
