@@ -256,7 +256,10 @@ void func_8004BA0C(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BA7C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BD18);
+void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2)
+{
+    *arg2 = D_800B17F0[D_800B1880[arg0 - 2][arg1]];
+}
 
 void func_8004BD68(s32 arg0, s32 arg1, SVECTOR *arg2)
 {
