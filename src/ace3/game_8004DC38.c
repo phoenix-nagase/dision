@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libpress.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
