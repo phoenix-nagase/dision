@@ -14,6 +14,13 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern void (*D_8010984C[])(int);
+extern int func_800FE864(unsigned int, unsigned int, int);
+extern void func_800ED0D4(int, int, int);
+extern void func_80027380(int, int, int);
+typedef struct {
+    int w[6];
+} Ovl2Blk24;
 extern Ovl2Ent **D_800BCE5C;
 extern int **D_800BCE4C;
 extern void func_800F34B0(short);

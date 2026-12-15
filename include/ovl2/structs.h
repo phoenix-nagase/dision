@@ -187,13 +187,17 @@ typedef struct {
     int f80;
     short f84, f86;
     short f88, f8A;
-    char pad8C[0xC0 - 0x8C];
+    char pad8C[0xB8 - 0x8C];
+    int fB8;
+    char padBC[4];
     int fC0;
     char padC4[0xD0 - 0xC4];
     int fD0;
     int fD4;
     short fD8, fDA, fDC, fDE;
-    char padE0[0x118 - 0xE0];
+    char padE0[0xF4 - 0xE0];
+    int fF4;
+    char padF8[0x118 - 0xF8];
     int f118;
     char pad11C[0x130 - 0x11C];
     int f130;
@@ -208,12 +212,17 @@ typedef struct {
     int f278[1];
 } Ovl2Gs;
 
-/* The record D_80112E10 points to (menu state: mode and step halfwords, flags at 0x10). */
+/* The record D_80112E10 points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */
 typedef struct {
     short f0;
     short f2;
-    char pad4[0x10 - 4];
+    int f4;
+    int f8;
+    int fC;
     int f10;
+    char pad14[0x120 - 0x14];
+    int f120;
+    int f124[6];
 } Ovl2Menu;
 
 /* Record D_80112E14 points to (read as three halfwords at 6, 8 and 0xA). */
@@ -235,7 +244,8 @@ typedef struct {
 
 /* Entry of the table D_800BCE5C points to (flag byte at 5, halfword at 6). */
 typedef struct {
-    char pad0[5];
+    int f0;
+    char pad4;
     u8 f5;
     u16 f6;
 } Ovl2Ent;
