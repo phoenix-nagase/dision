@@ -123,9 +123,11 @@ typedef struct {
     s16 f30[2];
     char pad34[8];
     s32 f3C; /* a file descriptor */
-    char pad40[0x10];
+    char pad40[0xC];
+    s16 f4C;
+    s16 f4E;
     s16 f50; /* the slot being read, 0 to 2 */
-    char pad52[2];
+    s16 f52;
     s16 f54[2]; /* free blocks, of 15 */
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
@@ -135,14 +137,21 @@ typedef struct {
     char *f2F8;
     Unk800DDA48_2FC *f2FC[6]; 
     Unk800DDA48_2FC *f314;
-    char pad318[0x1E];
+    char pad318[8];
+    s32 f320;
+    char pad324[0x10];
+    u8 f334;
+    char pad335;
     u8 f336;
-    char pad337[0x11];
+    char pad337;
+    char f338[14];
+    char pad346[2];
     u8 f348[2];
     u8 f34A[2];
     char pad34C[0xC];
     s16 f358; /* a count of failed tries */
     s16 f35A;
+    s16 f35C;
 } Unk800DDA48;
 
 /* A Quad with a colour per corner; a triangle uses the first three. */

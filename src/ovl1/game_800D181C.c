@@ -8,6 +8,7 @@
 extern char D_800DDA38[];
 extern Unk800DDA48_2FC *D_800DD7F0[];
 extern int D_800DD6A4[];
+extern char *strcpy(char *, const char *);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D181C);
 
@@ -587,7 +588,35 @@ void func_800D5528(void)
 void func_800D5548(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5550);
+void func_800D5550(void)
+{
+    Unk800DDA48 *p;
+    s16 i;
+
+    D_800DDA48->f358 = 0;
+    D_800DDA48->f35A = 0;
+    D_800DDA48->f35C = 0;
+    func_800D51FC();
+    func_800D5290();
+    func_800D5548();
+    func_800D3CE8();
+    D_800DDA48->f320 = 0;
+    D_800DDA48->f4C = 0;
+    D_800DDA48->f4E = 0;
+    D_800DDA48->f50 = 0;
+    D_800DDA48->f52 = 0;
+    D_800DDA48->f336 = 0;
+    D_800DDA48->f334 = 0;
+    strcpy(D_800DDA48->f338, "empty account");
+    strcpy(D_800DDA48->f2B4[0], "bu00:BISLPSP02020AC3ES");
+    strcpy(D_800DDA48->f2B4[1], "bu10:BISLPSP02020AC3ES");
+    p = D_800DDA48;
+    for (i = 0; i < 2; i++) {
+        p->f2C[i] = 2;
+        p->f30[i] = 2;
+    }
+}
+
 
 void func_800D56E0(void)
 {
