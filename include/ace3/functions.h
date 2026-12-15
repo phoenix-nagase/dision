@@ -27,6 +27,7 @@ void func_8002722C(void *, s32);
 s32 **func_80027338(void *);
 void *func_80027410(s32);
 extern char *func_8002939C(int arg);
+extern s32 func_8002AC3C(s32);
 u32 func_8002B5FC(void);
 extern void func_8002BCD8(void);
 extern int func_8002C580(int);

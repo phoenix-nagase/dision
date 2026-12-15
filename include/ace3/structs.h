@@ -23,9 +23,9 @@ typedef struct {
     s32 f164;
     s32 f168;
     s32 f16C;
-    char pad170[4];
+    s32 f170;
     s32 f174;
-    char pad178[4];
+    s32 f178;
     u32 f17C;
     u32 f180;
 } Unk800BCBBC;
