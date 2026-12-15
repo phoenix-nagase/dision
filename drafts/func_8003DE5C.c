@@ -8,7 +8,6 @@ extern Unk800C68E0 D_800C68E0[];
 extern Unk800C6A60 D_800C6A60[];
 void func_8003DFF8(void *arg0);
 void func_8003E274(Unk80024718 *arg0);
-extern s32 D_800C6D7C;
 
 void func_8003DE5C(void)
 {
@@ -23,7 +22,7 @@ void func_8003DE5C(void)
         if (!(~D_800C6FD0[i] & 0x2000) && D_800C6A60[i].f2 != 0)
             func_8003DFF8(&D_800C6A60[i]);
     }
-    if (D_800C6D7C <= 0x8000) {
+    if (D_800C6D60.f1C <= 0x8000) {
         for (i = 0; i < 0x20; i++)
             func_8003DFF8(&D_800C68E0[i]);
     }
