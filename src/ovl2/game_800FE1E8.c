@@ -402,12 +402,10 @@ void func_80101EE4(void)
 {
     char *p;
     int i;
-    int a, j;
-    unsigned int r;
+    int a, j, r;
     short *e;
 
-    p = D_80112DA8 = (char *)func_80027410(0x110);
-    *(char **)&D_80112DA8 = p;
+    D_80112DA8 = p = (char *)func_80027410(0x110);
     *(int *)(p + 0x80) = func_80027410(0x200);
     *(int *)(p + 0x84) = func_80027410(0x400);
     *(int *)(p + 0xDC) = func_80027410(0x60);
@@ -418,9 +416,9 @@ void func_80101EE4(void)
         r = func_800A61C8(a);
         j = i * 8;
         e = (short *)(j + *(int *)(p + 0x104));
-        *e = ((int)(r + (r >> 31))) >> 1;
-        r = func_800A60F8(a, e);
-        *(short *)(&(*(char **)(p + 0x104))[j + 2]) = ((int)(r + (r >> 31))) >> 1;
+        *e = r / 2;
+        r = func_800A60F8(a);
+        *(short *)(&(*(char **)(p + 0x104))[j + 2]) = r / 2;
         *(short *)(&(*(char **)(p + 0x104))[j + 4]) = 0;
     }
     *(int *)(p + 0xC) = 0;
