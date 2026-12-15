@@ -200,7 +200,7 @@ void func_800FEC84(unsigned int a)
                 char *b = D_800BCE60;
                 *(b + D_80111A54[j + k * 12 + 4] + 0x9B4) = 1;
             }
-            c = ((E *)(k * 12 + D_80111A54))->f1;
+            c = ((Unk80111A54 *)(k * 12 + D_80111A54))->f1;
             for (j = 0; j < c; j++)
                 {
                 char *b = D_800BCE60;

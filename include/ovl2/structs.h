@@ -159,6 +159,11 @@ typedef struct {
     int f34, f38, f3C, f40;
 } Ovl2Unk800BD044;
 
-typedef struct { unsigned char f0, f1; } E;
+/* A 12-byte entry of D_80111A54: two counts, then two lists of indices into D_800BCE60. */
+typedef struct {
+    unsigned char f0, f1, f2, f3;
+    unsigned char f4[4];
+    unsigned char f8[4];
+} Unk80111A54;
 
 #endif /* OVL2_STRUCTS_H */
