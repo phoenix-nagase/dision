@@ -845,9 +845,9 @@ int func_80105C20(int a0)
         gte_ldv0(D_80112DAC + 0x9BC);
         gte_rtps();
         gte_stsxy(sp10);
-        gte_swc2o(&sp18, 8, 0);
-        __asm__ volatile("cfc2 $12, $31\n\tnop\n\tsw $12, 0(%0)" : : "r"(&sp1C) : "$12", "memory"); /* FAKE(asm): cfc2 of the GTE flag word; no gte_ macro for it */
-        __asm__ volatile("mfc2 $12, $19\n\tnop\n\tsra $12, $12, 2\n\tsw $12, 0(%0)" : : "r"(&sp20) : "$12", "memory"); /* FAKE(asm): mfc2 of the GTE order-table z; no gte_ macro for it */
+        gte_stdp(&sp18);
+        gte_stflg(&sp1C);
+        gte_stszotz(&sp20);
         func_800F33A8(sp10[0] - 10, sp10[1]);
         func_800F33D0(0x80, 0x80, 0x80);
         ((int (*)(char *, int, int))func_800F4AE0)("%2d:%2d", *(int *)(D_80112DAC + 0x9C4) / 60, *(int *)(D_80112DAC + 0x9C4) % 60);
