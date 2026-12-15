@@ -390,4 +390,16 @@ typedef struct {
     u16 f6;
 } Ovl2Ent;
 
+/* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
+typedef struct {
+    char pad0[0xC];
+    short fC;
+    char padE[2];
+    int f10;
+    char pad14[0xB8 - 0x14];
+    char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
+    char padD8[0xE4 - 0xD8];
+    int fE4;
+} Ovl2Dd;
+
 #endif /* OVL2_STRUCTS_H */

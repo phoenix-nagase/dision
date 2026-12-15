@@ -13,6 +13,9 @@ extern unsigned char D_8010A3A8;
 extern int *D_800BCE54;
 extern char D_800CCE10[];
 extern void *D_80112DEC;
+extern void (*D_8010984C[])(int);
+extern char D_8010A784[], D_8010A794[], D_8010A7A0[], D_8010A7B0[];
+extern char D_8010A8F0[], D_8010A9E0[], D_8010AA80[], D_8010AB50[];
 
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
@@ -325,7 +328,47 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE3CC);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE4BC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE540);
+void func_800DE540(void)
+{
+    D_8010984C[OVL2_GS->f1C6](0);
+    if (OVL2_GS->f1C6 == 3) {
+        D_80112DDC[0] = 9;
+        D_80112DDC[1] = 0;
+        ((Ovl2Dd *)D_80112DDC)->fC = 0;
+        D_80112DDC[4] = 0;
+        D_80112DDC[5] = 0;
+        D_80112DDC[6] = 0;
+        D_80112DDC[2] = 0;
+        ((Ovl2Dd *)D_80112DDC)->f10 = 0;
+        D_80112DDC[0x1C] = 0;
+        D_80112DDC[0x1D] = 0;
+        D_80112DDC[0x1E] = 0;
+        D_80112DDC[0x1F] = 0;
+        D_80112DDC[0x20] = 0;
+        D_80112DDC[0x21] = 0;
+        D_80112DDC[0x22] = 0;
+        D_80112DDC[0x23] = 0;
+        func_80100994();
+        ((Ovl2Dd *)D_80112DDC)->fC8 = D_8010A784;
+        ((Ovl2Dd *)D_80112DDC)->fCC = D_8010A794;
+        ((Ovl2Dd *)D_80112DDC)->fD0 = D_8010A7A0;
+        ((Ovl2Dd *)D_80112DDC)->fD4 = D_8010A7B0;
+        ((Ovl2Dd *)D_80112DDC)->fB8 = D_8010A8F0;
+        ((Ovl2Dd *)D_80112DDC)->fBC = D_8010A9E0;
+        ((Ovl2Dd *)D_80112DDC)->fC0 = D_8010AA80;
+        ((Ovl2Dd *)D_80112DDC)->fE4 = 0;
+        ((Ovl2Dd *)D_80112DDC)->fC4 = D_8010AB50;
+        if (((Ovl2Dd *)D_80112DDC)->fC < 4) {
+            func_800ECF88(((int *)D_80112DC4[0x1BC / 4])[((Ovl2Dd *)D_80112DDC)->fC]);
+        }
+        func_800D180C();
+        func_800D18E4();
+        func_800D19A8();
+        func_800D1A3C();
+        OVL2_GS->f50 = 0;
+        OVL2_GS->f7D = 1;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE718);
 

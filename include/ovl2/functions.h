@@ -199,5 +199,11 @@ extern int func_800E2794(int, int);
 extern int func_800AF3D8(char *, int);
 extern int func_800AF408(int, void *, int);
 extern int func_800AF418(int);
+extern void func_80100994(void);
+extern void func_800ECF88(int);
+extern void func_800D180C(void);
+extern void func_800D18E4(void);
+extern void func_800D19A8(void);
+extern void func_800D1A3C(void);
 
 #endif /* OVL2_FUNCTIONS_H */
