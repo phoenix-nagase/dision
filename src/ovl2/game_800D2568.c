@@ -1415,7 +1415,12 @@ int func_800E4324(int a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E435C);
+extern int D_8010B1B8[];
+
+int func_800E435C(int a)
+{
+    return D_8010B1B8[((unsigned char *)OVL2_DF0->f2FC[a & 0xFF])[0x112]];
+}
 
 int func_800E4394(void)
 {
