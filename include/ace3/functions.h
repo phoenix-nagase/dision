@@ -152,6 +152,7 @@ void func_8005157C(void);
 void func_80051840(void);
 s32 func_80051A54(s32);
 void func_80051F88(s32);
+extern void func_80053B24(s32 arg0, s32 arg1);
 extern void func_80053DA0(void);
 void func_80054EBC(u8 *);
 extern s32 func_80056164(u8 *p);

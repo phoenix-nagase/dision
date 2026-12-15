@@ -1,15 +1,20 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 2 of 5: 7 word(s) differ */
+/* claude-sonnet-5-5, round 4 of 7: 4 word(s) differ */
 #include "common.h"
 
-extern u8 *D_801CDB48[];
+typedef struct {
+    char pad0[0x14];
+    char f14;
+    char pad15[0x98 - 0x15];
+    int f98;
+    char pad9c[0xB0 - 0x9C];
+} SndRec;
 
-void _SsSndReplay(int a0, short a1)
+extern SndRec *D_801CDB48[];
+
+void _SsSndReplay(short a0, short a1)
 {
-    u8 *p;
-    int off;
+    SndRec **p = &D_801CDB48[a0];
 
-    p = D_801CDB48[(short)a0];
-    off = a1 * 0xB0;
-    *(p + off + 0x14) = 1;
-    *(int *)(off + D_801CDB48[(short)a0] + 0x98) &= ~8;
+    (*p)[a1].f14 = 1;
+    (*p)[a1].f98 &= ~8;
 }

@@ -13,6 +13,13 @@ extern void CdFlush(void);
 extern void ResetGraph(int);
 extern void PadStopCom(void);
 extern int StopCallback(void);
+typedef struct {
+    short x, y;
+    unsigned short w, h;
+    unsigned char r, g, b, pad;
+    unsigned short u, v, uw, vh;
+    unsigned short clut, tpage;
+} Spr;
 
 u16 D_80194F48;
 
@@ -102,7 +109,25 @@ void func_80124F40(char *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124F74);
+void func_80124F74(Spr *s, int off)
+{
+    char *c = (char *)(off + 0x28000);
+    unsigned *p = *(unsigned **)(c + 0x6F2C);
+    unsigned *ot = *(unsigned **)(c + 0x6F28);
+
+    p[1] = ((s->b << 16) | (s->g << 8) | s->r) | 0x2C000000;
+    p[2] = (s->y << 16) | s->x;
+    p[3] = (s->tpage << 16) | (s->v << 8) | s->u;
+    p[4] = (s->y << 16) | (s->x + s->w);
+    p[5] = (s->clut << 16) | (s->v << 8) | (s->u + s->uw - 1);
+    p[6] = ((s->y + s->h) << 16) | s->x;
+    p[7] = ((s->v + s->vh - 1) << 8) | s->u;
+    p[8] = ((s->y + s->h) << 16) | (s->x + s->w);
+    p[9] = ((s->v + s->vh - 1) << 8) | (s->u + s->uw - 1);
+    p[0] = ot[1] | 0x09000000;
+    ot[1] = ((unsigned)p << 8) >> 8;
+    *(unsigned **)(c + 0x6F2C) = p + 10;
+}
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122468);
 

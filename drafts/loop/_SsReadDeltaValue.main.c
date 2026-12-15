@@ -1,20 +1,23 @@
-/* deepseek/deepseek-v4.1-flash-1214, round 5 of 7: size differs: retail 164, built 168 (42 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 3 of 6: 44 word(s) differ */
 #include "common.h"
 
-extern u8 *D_801CDB48[];
+typedef struct {
+    unsigned char *p;
+    char pad[0x84];
+    int v;
+    char pad2[0x20];
+} SeqS;
+
+extern SeqS *D_801CDB48[];
 
 int _SsReadDeltaValue(short a, short b)
 {
-    u8 *base;
-    u8 *p;
-    int c;
-    int byte;
-    int delta;
+    SeqS *s;
+    unsigned int c;
+    unsigned int byte;
 
-    base = b * 0xB0 + D_801CDB48[a];
-    p = *(u8 **)base;
-    c = *p++;
-    *(u8 **)base = p;
+    s = D_801CDB48[a] + b;
+    c = *s->p++;
 
     if (c == 0)
         return 0;
@@ -22,16 +25,9 @@ int _SsReadDeltaValue(short a, short b)
     if (c & 0x80) {
         c &= 0x7F;
         do {
-            p = *(u8 **)base;
-            c <<= 7;
-            byte = *p++;
-            *(u8 **)base = p;
-            c += byte & 0x7F;
+            byte = *s->p++;
+            c = (c << 7) + (byte & 0x7F);
         } while (byte & 0x80);
     }
-
-    delta = (c << 2) + c;
-    delta <<= 1;
-    *(int *)(base + 0x88) += delta;
-    return delta;
+    s->v += c * 10;
 }

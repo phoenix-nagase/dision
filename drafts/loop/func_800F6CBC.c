@@ -1,24 +1,32 @@
-/* z-ai/glm-5.3-flash, round 3 of 6: 48 word(s) differ */
+/* claude-sonnet-5-5, round 3 of 6: 7 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
-extern int func_800AC7F8();
-
-int func_800F6CBC(unsigned char *src, unsigned long *ot, unsigned long *prim)
+unsigned long *func_800F6CBC(unsigned char *src, unsigned long *p, unsigned long *ot)
 {
-    volatile int flag;
-    unsigned long *p, *next, v;
+    unsigned long *q;
+    int a, b, c, d;
+    int tp;
+    unsigned int x;
     int flags;
 
-    p = ot;
-    next = ot + 3;
-    flag = 0;
-    flags = ((src[2] & 3) << 7) | ((src[3] & 3) << 5);
-    flags |= ((*(unsigned short *)(src + 6) & 0x100) << 16 >> 20) << 16 >> 16;
-    flags |= (*(unsigned short *)(src + 4) & 0x3FF) >> 6;
-    flags |= ((*(unsigned short *)(src + 6) & 0x200) << 16 >> 16) << 2;
-    func_800AC7F8(p, src[0], src[1], flags);
-    v = *p;
-    *p = (v & 0xFF000000) | (*prim & 0xFFFFFF);
-    *prim = (*prim & 0xFF000000) | (v & 0xFFFFFF);
-    return (int)next;
+    q = p;
+    a = src[0];
+    b = src[1];
+    c = src[2];
+    d = src[3];
+    tp = *(unsigned short *)(src + 6);
+    x = *(unsigned short *)(src + 4);
+    p = p + 3;
+    flags = ((c & 3) << 7) | ((d & 3) << 5);
+    flags |= (short)(((tp & 0x100) << 16) >> 20);
+    flags |= (x & 0x3FF) >> 6;
+    flags |= (short)(tp & 0x200) << 2;
+    func_800AC7F8(q, a, b, flags, 0);
+    *q = (*q & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((unsigned long)q & 0xFFFFFF);
+    return p;
 }

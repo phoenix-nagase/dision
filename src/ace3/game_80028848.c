@@ -70,7 +70,21 @@ int func_80028A7C(int a0)
     return y;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028B1C);
+int func_80028B1C(int x)
+{
+    int t;
+    short r;
+
+    t = x + rsin(-((short)x / 2) & 0xFFF) * 7 / 24;
+    r = t;
+    if (r < -0x1000) {
+        r = -0x1000;
+    }
+    if (r >= 0x1000) {
+        r = 0xFFF;
+    }
+    return r;
+}
 
 void func_80028BC0(void *arg0)
 {

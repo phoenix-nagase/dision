@@ -63,6 +63,8 @@ Unk800BCEB8 *D_800BCEB8;
 extern Unk800C6E90 *D_800C6E90[];
 extern char D_800B20A8[];
 extern Unk80050FA8 *D_800C7110[];
+extern unsigned char D_800B20C8[];
+extern unsigned char D_800B20CC[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -1619,7 +1621,45 @@ s32 func_80053214(s32 arg0, s32 arg1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800535D4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800539D0);
+void func_800539D0(void)
+{
+    int i;
+    int s0, s1, s2;
+
+    for (i = 0; i < 4; i++) {
+        s0 = D_800B20C8[i];
+        s1 = s0 + 1;
+        if (rand() & 1) {
+            func_80053B24(s0, s1);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        s0 = D_800B20CC[i];
+        s1 = s0 + 1;
+        s2 = s0 + 2;
+        switch (rand() % 6) {
+        case 0:
+            break;
+        case 1:
+            func_80053B24(s1, s2);
+            break;
+        case 2:
+            func_80053B24(s0, s1);
+            break;
+        case 3:
+            func_80053B24(s0, s1);
+            func_80053B24(s1, s2);
+            break;
+        case 4:
+            func_80053B24(s1, s2);
+            func_80053B24(s0, s1);
+            break;
+        case 5:
+            func_80053B24(s0, s2);
+            break;
+        }
+    }
+}
 
 void func_80053B24(s32 arg0, s32 arg1)
 {

@@ -1,8 +1,16 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padSetAct);
+void _padSetAct(int *p, int a, int b) {
+    *(int *)((char *)p + 0x28) = a;
+    *((char *)p + 0x34) = b;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padSetCmd);
+void _padSetCmd(char *p, char a, int b, char c)
+{
+    p[0x37] = a;
+    *(int *)(p + 0x2C) = b;
+    p[0x36] = c;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padSendAtLoadInfo);
 
@@ -28,7 +36,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DC70);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DCC4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padCmdParaMode);
+void _padCmdParaMode(unsigned char *p, int mode)
+{
+    p[0x37] = 0x43;
+    *(unsigned char **)(p + 0x2C) = p + 0x24;
+    p[0x24] = mode;
+    p[0x36] = 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DD44);
 
