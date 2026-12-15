@@ -338,7 +338,16 @@ void func_80056A44(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056A54);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056AC8);
+s32 func_80056AC8(RECT *arg0)
+{
+    Unk800BD048 *p = D_800BD048;
+    s32 i = p->f2 == 0;
+    arg0->x = p->f18[i].x;
+    arg0->y = p->f18[i].y;
+    arg0->w = p->f18[0].w;
+    arg0->h = p->f18[0].h;
+    return 1;
+}
 
 s32 func_80056B1C(void)
 {
