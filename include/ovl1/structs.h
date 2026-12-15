@@ -46,7 +46,8 @@ typedef struct {
     s16 *f44;
     s16 *f48;
     u8 *f4C; /* 0x40 bytes */
-    char pad50[4];
+    s16 f50;
+    s16 f52;
     s32 f54;
 } Unk800DD9DC;
 

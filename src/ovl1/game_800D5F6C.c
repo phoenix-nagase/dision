@@ -676,7 +676,13 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBD20);
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBF6C);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DBFE4);
+void func_800DBFE4(void)
+{
+    Unk800DD9DC *d = D_800DD9DC;
+    if (d->f54 & 1) {
+        func_800DBD20(d->f50, d->f52, 0);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC028);
 
