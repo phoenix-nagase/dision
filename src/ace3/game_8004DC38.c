@@ -606,7 +606,60 @@ s32 func_80050720(s32 arg0)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800508D0);
+s32 func_800508D0(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    s32 t = p->f1F;
+    s32 k;
+    s32 j;
+    if (D_800BCE5C[t]->f4E <= 0) {
+        p->f1C = 0xFF;
+        return 0;
+    }
+    if (p->f1C == 4 && p->f3C == 2 && (p->f0 & 0x2000000) && p->f3F == t) {
+        return 1;
+    }
+    if (!(p->f0 & 0x1000000)) {
+        k = p->f60;
+        if (k == 0xFF) {
+            if (p->f1C == 2) {
+                p->f60 = func_800463B8(arg0, p->f1F);
+            }
+            j = p->f60;
+            if (j == k) {
+                p->f60 = func_80046124(arg0);
+                if (p->f60 == j) {
+                    func_80050AC0(arg0);
+                    return 1;
+                }
+            }
+            p->f3D = 1;
+            p->f44.vx = 0;
+            p->f44.vy = 0;
+            p->f44.vz = 0;
+            p->f3F = p->f60;
+            return 1;
+        }
+        if (p->f3C == 1) {
+            if (p->fA0 < D_800BCEF8[arg0].f1C->f8) {
+                p->f3D = 4;
+            }
+            return 1;
+        }
+        if (p->f3C == 4) {
+            if (D_800BCEF8[arg0].f1C->f8 < p->fA0) {
+                p->f3D = 1;
+            }
+            return 1;
+        }
+        if (p->f3C == 2) {
+            return 1;
+        }
+    }
+    p->f60 = func_800464B0(arg0);
+    func_80050AC0(arg0);
+    return 1;
+}
 
 void func_80050AC0(s32 arg0)
 {
