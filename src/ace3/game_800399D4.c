@@ -78,7 +78,21 @@ void func_8003A0B4(Unk80063E4C *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A12C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A23C);
+void func_8003A23C(Unk8003A23C *arg0)
+{
+    Unk800C6EA0 *q;
+
+    func_8003AA60();
+    func_8003ADB4();
+    arg0->f10 = func_8003A444();
+    arg0->f14 = func_8003A598();
+    q = &D_800C6EA0;
+    q->f20 = arg0->f4;
+    if (func_8003A5C0() == 0)
+        q->f24 = arg0->f8;
+    else
+        q->f24 = arg0->fC;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A2B8);
 
