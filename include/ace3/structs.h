@@ -395,6 +395,8 @@ typedef struct {
     s32 fFC;
     char pad100[0xB];
     s8 f10B;
+    char pad10C[0x5C];
+    s32 f168;
 } Unk1F80001C;
 
 /* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */

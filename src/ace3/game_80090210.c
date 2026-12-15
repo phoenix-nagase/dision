@@ -498,7 +498,61 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800962B8);
+/* The game's own form of addPrims: the three address bytes of a tag moved
+   with one lwl or swl, the length byte left alone. */
+#define getaddr_l(p, t) __asm__ volatile("lwl %0, 2(%1)" : "=r"(t) : "r"(p))
+#define setaddr_l(p, t) __asm__ volatile("swl %0, 2(%1)" : : "r"(t), "r"(p) : "memory")
+#define addPrims_l(ot, p0, p1, t_) \
+    { \
+        u_long u_; \
+        getaddr_l(ot, t_); \
+        u_ = (u_long)(p0) << 8; \
+        setaddr_l(p1, t_); \
+        setaddr_l(ot, u_); \
+    }
+
+u_long *func_800962B8(u_long *ot, u_long *prim)
+{
+    Unk1F800000_962B8 *sp;
+    u_long *q;
+    u_long *p;
+    int f;
+    u_long tag;
+
+    sp = (Unk1F800000_962B8 *)0x1F800000;
+    q = prim + 2;
+    sp->f0 = ot;
+    sp->f4 = q;
+    func_80094718((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    func_80095FA0((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    func_800948A0((Unk1F80001C *)0x1F80001C, 4);
+    func_800949AC((Unk1F80001C *)0x1F80001C);
+    func_80096184((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    f = 0;
+    if (((Unk1F80001C *)0x1F80001C)->f168 & 4)
+    {
+        f = 1;
+    }
+    p = prim;
+    if (sp->f4 == q)
+    {
+        p[0] = 0x01000000;
+        p[1] = f | 0xE6000000;
+        addPrims_l(ot, p, p, tag);
+    }
+    else
+    {
+        p[0] = ((u_long)q << 8 >> 8) | 0x01000000;
+        p[1] = 0xE6000001;
+        p = sp->f4;
+        p[0] = 0x01000000;
+        p[1] = f | 0xE6000000;
+        addPrims_l(ot, prim, p, tag);
+    }
+    sp->f4 = p + 2;
+    D_800BCF90->f5C8 = 0;
+    return sp->f4;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800963F8);
 
@@ -547,10 +601,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096630);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096A48);
 
-void func_8009754C(int a0, int a1)
+void func_8009754C(int a0, u_long *a1)
 {
-    int t;
-    t = func_80096A48(a0);
+    u_long *t;
+    t = (u_long *)func_80096A48(a0);
     func_800962B8(a1, t);
 }
 
