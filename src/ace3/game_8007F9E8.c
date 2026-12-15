@@ -8,6 +8,7 @@ extern char D_80024804[];
 Unk800BCF90 *D_800BCF90;
 extern char D_8002479C[];
 Unk800BCEB0 *D_800BCEB0;
+extern Unk800BD098 *D_800BD098;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_8002479C);
 
@@ -170,7 +171,42 @@ void func_80082D38(void *a0, void *a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082D80);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082E80);
+void func_80082E80(VECTOR *a, VECTOR *b, s32 c)
+{
+    s32 h;
+    s32 d;
+    s32 w;
+    VECTOR v;
+    int *r;
+
+    if (D_800BCE54->f0 & 0x100)
+        return;
+    h = ((a->vy - c) >> 12) + 0x400;
+    if (h < 0)
+        return;
+    if ((D_800BD098->f38 & 0xF) != 1)
+        return;
+    d = func_80083F40(b->vx >> 4, b->vy >> 4, b->vz >> 4) << 4;
+    if (d > 0x88BF) {
+        h = (h - (h >> 2)) + ((d - 0x2ABC2) >> 9);
+        if (h < 0)
+            return;
+        if (h < 0x400) {
+            h = (0x1000 - rcos(h)) >> 4;
+        }
+        if (h < 0x50)
+            return;
+        if (h >= 0x100)
+            h = 0xFF;
+        v.vx = a->vx - (b->vx << 1);
+        v.vy = c;
+        v.vz = a->vz - (b->vz << 1);
+        r = func_8007ECE8(3, &v);
+        w = (r[2] & 0xFFFFF00F) | ((h & 0xFF) << 4);
+        r[2] = w;
+        func_80082D80(&v, h);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082FF0);
 

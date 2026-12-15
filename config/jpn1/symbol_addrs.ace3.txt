@@ -803,3 +803,4 @@ func_80087AD0 = 0x80087AD0; // type:func
 func_80088D60 = 0x80088D60; // type:func
 func_800885DC = 0x800885DC; // type:func
 func_80088454 = 0x80088454; // type:func
+func_80082E80 = 0x80082E80; // type:func
