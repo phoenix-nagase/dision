@@ -1051,7 +1051,66 @@ void func_8004AFAC(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B108);
+void func_8004B108(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    VECTOR v;
+    s16 d;
+
+    switch (p->f64) {
+    case 0:
+        if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
+            v.vx = (e->f8.vx >> 12) + 0xE000;
+            v.vz = (e->f8.vz >> 12) + 0x2000;
+        } else {
+            v.vx = e->f8.vx >> 12;
+            v.vz = e->f8.vz >> 12;
+        }
+        d = (func_80030D54(v.vx, v.vz) - e->f18.vy - 0x2000) & 0x3FFF;
+        if (d >= 0x2000) {
+            d |= 0xC000;
+        }
+        p->f78.vx = d;
+        p->f80.vy = 0;
+        p->f80.vx = 0;
+        if (d > 0) {
+            p->f80.vz = 0x1000 - e->f18.vz;
+        } else if (d < 0) {
+            p->f80.vz = -0x1000 - e->f18.vz;
+        } else {
+            p->f80.vz = 0;
+        }
+        p->f80.vz &= 0x3FFF;
+        if (p->f80.vz >= 0x2000) {
+            p->f80.vz -= 0x4000;
+        }
+        p->f64 = 1;
+        p->f61 = 2;
+        break;
+    case 1:
+        if (p->f80.vz == 0) {
+            p->f64 = 2;
+            p->f80.vx = p->f78.vx;
+        }
+        p->f61 = 2;
+        break;
+    case 2:
+        p->f61 = 2;
+        if (p->f80.vx == 0) {
+            p->f64 = 3;
+            p->f61 = 0;
+        }
+        break;
+    case 3:
+        p->f61 = 0;
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 void func_8004B308(s32 arg0)
 {
