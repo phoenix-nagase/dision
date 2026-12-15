@@ -448,7 +448,98 @@ void func_80100994(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801009AC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80100B94);
+POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
+{
+    int *ot;
+    int i;
+    int z;
+    int size;
+    int x1, y0, y1;
+    POLY_FT4 *ret;
+    int *o;
+
+    z = a->f74;
+    ot = (int *)a->f8;
+    if (z != 0) {
+        for (i = 0; i < 0x30; i++) {
+            short *q = (short *)(i * 2 + (int)a->fDC); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+            y0 = *q; /* the variable the sprite loop uses for its top edge: one register for both */
+            y0 += z;
+            if (y0 >= 0x3E)
+                y0 %= 0x3E;
+            *q = y0;
+        }
+    }
+    gte_ldrfc(D_800BCE48[0x10] << 4);
+    gte_ldgfc(D_800BCE48[0x11] << 4);
+    gte_ldbfc(D_800BCE48[0x12] << 4);
+    gte_ldrgbdir(0x2CB4B4B4);
+    for (i = 0; i < 0x30; i++) {
+        if (a->f18 == 1 && a->f24 < a->fDC[i])
+            continue;
+        if (a->f18 == 3 && a->fDC[i] < a->f24)
+            continue;
+        func_800A7488((SVECTOR *)&((Unk801016A4_0 *)D_80112DA8)->f88, &w->m44);
+        func_800A6ED8(&w->m44, &((Unk801016A4_0 *)D_80112DA8)->fE0[i]);
+        z = a->fDC[i];
+        func_800A7488(&a->f80[z], &w->m64);
+        func_800A6ED8(&w->m64, &a->f84[z]);
+        func_800A6748(&w->m64, &w->m44, &w->m4);
+        func_800A6748(&a->m2C, &w->m4, &w->m24);
+        gte_SetRotMatrix(&w->m24);
+        gte_SetTransMatrix(&w->m24);
+        gte_mtc2z(0);
+        gte_mtc2z(1);
+        gte_rtps();
+        *(int *)&p->u0 = 0x343FE020;
+        *(int *)&p->u1 = 0x000FE02F;
+        *(short *)&p->u2 = 0xEF20;
+        *(short *)&p->u3 = 0xEF2F;
+        gte_mfc2(z, 19);
+        gte_swc2o(w, 14, 0xA0);
+        if (z <= 0)
+            continue;
+        gte_dpcs_b();
+        size = 0xFA00 / z;
+        if (size < 2)
+            size = 2;
+        w->f0 = z >> 8;
+        z = w->xA0 - (size >> 2);
+        x1 = z + (size >> 1);
+        y0 = w->yA2 - (size >> 1);
+        if (x1 < 0)
+            continue;
+        if (z > 0x140)
+            continue;
+        y1 = y0 + size;
+        if (y1 < 0)
+            continue;
+        if (y0 > 0x1E0)
+            continue;
+        *(int *)&p->x0 = (y0 << 16) | z;
+        *(int *)&p->x1 = (y0 << 16) | x1;
+        *(int *)&p->x2 = (y1 << 16) | z;
+        *(int *)&p->x3 = (y1 << 16) | x1;
+        gte_strgbo(p, 4);
+        z = w->f0;
+        if (z >= 0x100)
+            z = 0xFF;
+        o = (int *)(z * 4 + (int)ot); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+        p->tag = *o | 0x09000000;
+        *o = (u_long)p << 8 >> 8;
+        p++;
+    }
+    ret = p;
+    if (a->f18 == 1 && a->f24 >= 0x40) {
+        a->f24 = 0;
+        a->f18 = 2;
+    }
+    if (a->f18 == 3 && a->f24 >= 0x40) {
+        a->f24 = 0;
+        a->f18 = 0;
+    }
+    return ret;
+}
 
 void func_80100FAC(void) {
     *(int *)(D_80112DA8 + 0x1C) = 1;

@@ -131,14 +131,25 @@ typedef struct {
 typedef struct {
     char pad0[8];
     char *f8;
-    char padC[0x2C - 0xC];
+    char padC[0x18 - 0xC];
+    int f18;
+    char pad1C[0x24 - 0x1C];
+    int f24;
+    char pad28[0x2C - 0x28];
     MATRIX m2C;
     MATRIX m4C;
-    char pad6C[0x88 - 0x6C];
+    char pad6C[0x74 - 0x6C];
+    short f74;
+    char pad76[0x80 - 0x76];
+    SVECTOR *f80;
+    VECTOR *f84;
     int f88, f8C;
     VECTOR v90;
     VECTOR vA0;
-    char padB0[0xF0 - 0xB0];
+    char padB0[0xDC - 0xB0];
+    short *fDC;
+    VECTOR *fE0;
+    char padE4[0xF0 - 0xE4];
     SVECTOR **fF0; /* three trails of 15 angles */
     VECTOR **fF4;  /* three trails of 15 positions */
     void *fF8;
@@ -577,4 +588,15 @@ typedef struct {
     u8 f3C, f3D, f3E, f3F;
 } Ovl2List;
 
-#endif /* OVL2_STRUCTS_H */
+/* Scratch block as func_80100B94 lays it out. */
+typedef struct {
+    int f0;
+    MATRIX m4;
+    MATRIX m24;
+    MATRIX m44;
+    MATRIX m64;
+    char pad84[0xA0 - 0x84];
+    short xA0, yA2;
+} Unk80100B94_W;
+
+#endif
