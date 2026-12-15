@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libspu.h"
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
 #include "psyq/libapi.h"
@@ -41,7 +42,7 @@ void func_80025E38(void)
     attr.d = 0x7FFF;
     attr.e = 1;
     attr.f = 1;
-    SpuSetCommonAttr(&attr);
+    SpuSetCommonAttr((SpuCommonAttr *)&attr);
 
     mix[0] = 0xFF;
     mix[1] = 0;

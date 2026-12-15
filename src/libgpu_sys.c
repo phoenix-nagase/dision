@@ -12,6 +12,8 @@
 extern unsigned char D_80192F2A;
 extern void (*D_80192F24)();
 extern char D_80122A88[];
+extern char D_80122A40[];
+extern void func_80125D2C(char *name, RECT *r);
 
 extern int func_80127B38(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_80127A24(unsigned int);   /* _ctl */
@@ -68,7 +70,11 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", LoadImage);
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A40);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", StoreImage);
+int StoreImage(RECT *rect, u_long *p)
+{
+    func_80125D2C(D_80122A40, rect);
+    return D_80192F20->addque2(D_80192F20->drs, rect, 8, p);
+}
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A4C);
 
@@ -80,8 +86,8 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearOTagR);
 
 void DrawPrim(void *p) {
     int n = ((P_TAG *)p)->len;
-    D_80192F20->call[14](0);
-    D_80192F20->call[4]((u32 *)p + 1, n);
+    D_80192F20->sync(0);
+    D_80192F20->cwb((u32 *)p + 1, n);
 }
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A88);
@@ -120,7 +126,7 @@ DISPENV *GetDispEnv(DISPENV *arg) {
 
 /* Calls entry 13 of the driver table and returns the top bit of its result. */
 int GetODE(void) {
-    return (unsigned int)D_80192F20->call[13]() >> 31;
+    return (unsigned int)D_80192F20->status() >> 31;
 }
 
 /* SetTexWindow: packet that sets the texture window. */

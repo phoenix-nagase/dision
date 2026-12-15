@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libspu.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCBBC *D_800BCBBC;
@@ -424,7 +425,7 @@ void func_8002D80C(short arg)
     *(int *)D_800C5800 = 3;
     *(short *)(D_800C5800 + 4) = arg;
     *(short *)(D_800C5800 + 6) = arg;
-    SpuSetCommonAttr(D_800C5800);
+    SpuSetCommonAttr((SpuCommonAttr *)D_800C5800);
 }
 
 void func_8002D844(int a) {
@@ -434,7 +435,7 @@ void func_8002D844(int a) {
     a = a << 6;
     p->f12 = a;
     p->f10 = a;
-    SpuSetCommonAttr(p);
+    SpuSetCommonAttr((SpuCommonAttr *)p);
 }
 
 void func_8002D880(int a0)
@@ -445,7 +446,7 @@ void func_8002D880(int a0)
     } else {
         *(int *)(D_800C5800 + 0x18) = 0;
     }
-    SpuSetCommonAttr(D_800C5800);
+    SpuSetCommonAttr((SpuCommonAttr *)D_800C5800);
 }
 
 void func_8002D8C8(int a0)
@@ -458,7 +459,7 @@ void func_8002D8C8(int a0)
         p[5] = 1;
     else
         p[5] = 0;
-    SpuSetCommonAttr(D_800C5800);
+    SpuSetCommonAttr((SpuCommonAttr *)D_800C5800);
 }
 
 void func_8002D910(int addr, unsigned long *buf, unsigned long size)
@@ -678,7 +679,7 @@ void func_8002DF98(s32 idx)
         }
     }
     attr.note = p->fC;
-    SpuSetVoiceAttr(&attr);
+    SpuSetVoiceAttr((SpuVoiceAttr *)&attr);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E0D0);

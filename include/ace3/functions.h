@@ -358,9 +358,7 @@ extern long SpuClearReverbWorkArea(long mode);
 extern void SpuSetReverbDepth(void *attr);
 extern long SpuSetReverb(long on_off);
 extern unsigned long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
-extern void SpuSetTransferStartAddr(int addr);
-extern long SpuSetCommonAttr(void *attr);
-extern int SpuSetVoiceAttr(Unk8002DF98 *);
+extern unsigned int SpuSetTransferStartAddr(unsigned int addr);
 extern int VSync(int mode);
 extern int rcos(int a0);
 extern int SquareRoot0(int);
@@ -524,6 +522,12 @@ extern int EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern void ChangeClearPAD(int a);
 extern int ReadInitPadFlag(void);
+extern void func_800AFA4C(void);
+extern int InitPAD2(char *, int, char *, int);
+extern int StartPAD2(void);
+extern void PAD_init2();
+extern void _patch_pad();
+extern void _remove_ChgclrPAD();
 s32 func_800AFD08(s32, s32 *);
 
 #endif /* ACE3_FUNCTIONS_H */

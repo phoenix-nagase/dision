@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libspu.h"
 #include "psyq/libcd.h"
 
 /* Used by this file alone; defined in another. */
@@ -269,7 +270,7 @@ void func_8002999C(int a0)
         s[6] = 0;
     else
         s[6] = 1;
-    SpuSetCommonAttr(s);
+    SpuSetCommonAttr((SpuCommonAttr *)s);
 }
 
 void func_800299D8(int vol, int flag)
