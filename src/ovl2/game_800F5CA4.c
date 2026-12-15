@@ -123,7 +123,26 @@ void func_800F6E68(int a, int b, int c)
     func_800F6DA4(a, r, c);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6EC0);
+LINE_F3 *func_800F6EC0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot)
+{
+    LINE_F3 *q = p;
+    p++;
+    setlen(q, 5);
+    setcode(q, 0x48);
+    q->pad = 0x55555555;
+    setSemiTrans(q, s->abe);
+    q->r0 = s->r;
+    q->g0 = s->g;
+    q->b0 = s->b;
+    q->x0 = s->x0;
+    q->y0 = s->y0;
+    q->x1 = s->x1;
+    q->y1 = s->y1;
+    q->x2 = s->x2;
+    q->y2 = s->y2;
+    addPrim(ot, q);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6FB0);
 
