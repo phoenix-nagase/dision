@@ -503,6 +503,8 @@ typedef struct {
     char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
     char padD8[0xE4 - 0xD8];
     int fE4;
+    char padE8[0x140 - 0xE8];
+    int f140;
 } Ovl2Dd;
 
 /* The scratch record D_80112DB4 points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */

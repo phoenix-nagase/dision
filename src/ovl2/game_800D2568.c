@@ -491,7 +491,62 @@ void func_800DE078(void)
     D_800BCE54[1] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE188);
+int func_800DE188(void)
+{
+    int *p;
+
+    OVL2_GS->f270 = OVL2_GS->f270 + 1;
+    if (OVL2_GS->f270 < 2) {
+        return 0;
+    }
+    {
+        OVL2_GS->f270 = 0;
+        ((Ovl2Dd *)D_80112DDC)->fC = 0;
+        D_80112DDC[0] = 0;
+        D_80112DDC[1] = 0;
+        D_80112DDC[4] = 0;
+        D_80112DDC[5] = 0;
+        D_80112DDC[6] = 0;
+        D_80112DDC[2] = 0;
+        ((Ovl2Dd *)D_80112DDC)->f140 = 0;
+        ((Ovl2Dd *)D_80112DDC)->f10 = 0;
+        D_80112DDC[0x1C] = 0;
+        D_80112DDC[0x1D] = 0;
+        D_80112DDC[0x1E] = 0;
+        D_80112DDC[0x1F] = 0;
+        D_80112DDC[0x20] = 0;
+        D_80112DDC[0x21] = 0;
+        D_80112DDC[0x22] = 0;
+        D_80112DDC[0x23] = 0;
+        func_80100994();
+        ((Ovl2Dd *)D_80112DDC)->fC8 = D_8010A784;
+        ((Ovl2Dd *)D_80112DDC)->fCC = D_8010A794;
+        ((Ovl2Dd *)D_80112DDC)->fD0 = D_8010A7A0;
+        ((Ovl2Dd *)D_80112DDC)->fD4 = D_8010A7B0;
+        ((Ovl2Dd *)D_80112DDC)->fB8 = D_8010A8F0;
+        ((Ovl2Dd *)D_80112DDC)->fBC = D_8010A9E0;
+        ((Ovl2Dd *)D_80112DDC)->fC0 = D_8010AA80;
+        ((Ovl2Dd *)D_80112DDC)->fE4 = 0;
+        ((Ovl2Dd *)D_80112DDC)->fC4 = D_8010AB50;
+        if (((Ovl2Dd *)D_80112DDC)->fC < 4) {
+            func_800ECF88(((int *)D_80112DC4[0x1BC / 4])[((Ovl2Dd *)D_80112DDC)->fC]);
+        }
+        func_800D180C();
+        func_800D18E4();
+        func_800D19A8();
+        func_800D1A3C();
+        OVL2_GS->f50 = 0;
+        OVL2_GS->f7D = 1;
+        OVL2_GS->f1C6 = 0;
+        p = (int *)func_80027338(*(int *)(D_800BCE50 + 0x60));
+        OVL2_GS->f1C = p;
+        func_800DE908(func_80027338(p[1]), 0x16, 2);
+        OVL2_GS->f98 = OVL2_GS->f1C[2];
+        OVL2_GS->fA0 = OVL2_GS->f1C[4];
+        OVL2_GS->fA4 = OVL2_GS->f1C[5];
+        OVL2_GS->fA8 = OVL2_GS->f1C[6];
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE3CC);
 
