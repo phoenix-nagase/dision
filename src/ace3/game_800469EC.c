@@ -173,7 +173,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C5B8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C6EC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C824);
+void func_8004C824(void)
+{
+    D_800BCFEC->f10C = 0;
+    D_800BCFEC->f108 = 0;
+    D_800BCFE8 = D_800BCFEC->f0[D_800BCE60->f4];
+}
 
 s32 func_8004C858(void)
 {
