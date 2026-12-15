@@ -334,7 +334,18 @@ u8 *func_80056080(u8 *arg0)
     return end;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800560E4);
+u8 *func_800560E4(u8 *arg0)
+{
+    s32 a = *arg0++;
+    u8 *end = arg0 + *arg0;
+    arg0++;
+    if (a == (u8)D_800BCE60->f394) {
+        func_80054EBC(arg0 + 1);
+    } else {
+        func_80054EBC(arg0 + *arg0);
+    }
+    return end;
+}
 
 short func_80056148(char *p)
 {
