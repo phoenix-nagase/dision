@@ -19,6 +19,7 @@ u8 D_800BCEA2;
 u8 D_800BCEA3;
 extern Unk800C65F0 D_800C65F0;
 extern Unk800C5A10 D_800C5A10[];
+extern s16 D_800104AC[];
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001038C);
 
@@ -582,7 +583,47 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E84C);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800104AC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E8DC);
+s32 func_8002E8DC(s32 idx, void *arg)
+{
+    Unk8002DEC8 *p;
+    s32 x, a, lim, px, py;
+
+    if (idx == 0xFF) {
+        return 0xFF;
+    }
+    p = (Unk8002DEC8 *)&D_800C5830[idx];
+    p->b |= 0x10;
+    x = p->x;
+    a = (((Unk8002E8DC *)arg)->f8 >> 1) & 0x3FFF;
+    px = x * D_800104AC[a];
+    py = x * D_800104AC[a + 0x1000];
+    p->x = px >> 14;
+    p->y = py >> 14;
+    if (p->x < 0) {
+        p->x = -p->x;
+    }
+    if (p->y < 0) {
+        p->y = -p->y;
+    }
+    lim = 0x4000 - (((Unk8002E8DC *)arg)->f0 << 6);
+    if (lim < 0) {
+        lim = 0;
+    }
+    x = (x * lim) >> 14;
+    if (p->x < x) {
+        p->x = x;
+    }
+    if (p->y < x) {
+        p->y = x;
+    }
+    if (p->x >= 0x4000) {
+        p->x = 0x3FFF;
+    }
+    if (p->y >= 0x4000) {
+        p->y = 0x3FFF;
+    }
+    return idx;
+}
 
 int func_8002EA24(int idx, int a1)
 {

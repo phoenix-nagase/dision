@@ -1143,4 +1143,11 @@ typedef struct {
     char pad18[0x28];
 } Unk8002DF98;
 
+/* The second argument of func_8002E8DC: a radius-like word and an angle in halfword units. */
+typedef struct {
+    s32 f0;
+    char pad4[4];
+    u16 f8;
+} Unk8002E8DC;
+
 #endif /* ACE3_STRUCTS_H */
