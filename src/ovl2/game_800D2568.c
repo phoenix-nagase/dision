@@ -1199,7 +1199,26 @@ void func_800E0798(int a)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E08D4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E0F88);
+void func_800E0F88(short x, short y, short w, short h)
+{
+    Ovl2Gs *g = OVL2_GS;
+    TILE *p = (TILE *)g->f274;
+    unsigned *ot = (unsigned *)(g->f8 + 0x20);
+    volatile int *c;
+
+    g->f274 = (int)(p + 1);
+    setlen(p, 3);
+    p->code = 0x40;
+    p->r0 = 0x60;
+    p->g0 = 0x60;
+    p->b0 = 0x60;
+    c = D_80112DC0;
+    p->x0 = x;
+    p->y0 = y;
+    p->w = w;
+    p->h = h;
+    addPrim(&ot[((short *)c[0xF])[7] + 1], p);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1040);
 
