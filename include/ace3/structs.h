@@ -498,7 +498,9 @@ typedef struct Unk800BCEC0 {
     s32 f88;
     char f8C[0x10];
     s16 f9C;
-    char pad9E[0x1A];
+    char pad9E[2];
+    u32 fA0;
+    char padA4[0x14];
 } Unk800BCEC0;
 
 typedef struct { char pad0[0x148]; u8 *f148; } Unk800BCEAC;
@@ -608,7 +610,7 @@ typedef struct {
     char pad20[8];
 } Unk800BCF24;
 typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; char padC[0xC]; } Unk800BCF44;
-typedef struct { char pad[0xC]; } Unk800BCF38;
+typedef struct { char pad0[8]; u32 f8; } Unk800BCF38;
 typedef struct { char pad[8]; } Unk800BCF40;
 typedef struct { u8 f0; char pad1[0x1F]; } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
@@ -673,5 +675,8 @@ typedef struct { char pad0[2]; u8 f2; u8 f3; u8 f4; u8 f5; } Unk800C67A0;
 
 /* The header func_8002B9EC hands func_800572C8 with a frame's data. */
 typedef struct { char pad0[6]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
+
+/* One of the 8-byte records D_800BCD94 points to. */
+typedef struct { char pad0[4]; s16 f4; char pad6[2]; } Unk800BCD94;
 
 #endif /* ACE3_STRUCTS_H */

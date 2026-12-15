@@ -152,5 +152,7 @@ void func_80052FA8(s32);
 s32 func_80048AD4(s32 arg0);
 s32 func_80052000(s32);
 void func_80029BD8(void);
+u8 func_80046124(s32);
+u8 func_800464B0(s32);
 
 #endif /* ACE3_FUNCTIONS_H */
