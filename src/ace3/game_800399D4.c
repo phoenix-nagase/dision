@@ -657,6 +657,25 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004470C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044884);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800449DC);
+s32 func_800449DC(s32 arg0, s32 arg1)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCF24 *e = D_800BCEF8[arg0].f14;
+
+    if (arg1 == 0) {
+        p->f6 = 0;
+    } else if (arg1 > 0) {
+        if (arg1 < e->f1E)
+            p->f6 = arg1;
+        else
+            p->f6 = e->f1E;
+    } else {
+        if (-e->f1E >= arg1)
+            p->f6 = -e->f1E;
+        else
+            p->f6 = arg1;
+    }
+    return p->f6;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044A6C);
