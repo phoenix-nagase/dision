@@ -418,7 +418,14 @@ void func_80056C9C(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056CAC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056D7C);
+void func_80056D7C(void)
+{
+    s32 flags = (D_800BCD8C->f4 != 0) << 14;
+    if (D_800BD048->f5 != 0) {
+        flags |= 0x800;
+    }
+    func_8002C928(D_800BD048->f11038, D_800BD048->f11040, D_800BD048->f1103C, flags, func_80056C9C);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056DDC);
 
