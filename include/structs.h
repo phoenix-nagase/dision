@@ -40,7 +40,7 @@ typedef struct {
 
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
-    char pad0[4];
+    s32 f0;
     s32 f4;
     u_long *f8;
     u_long *fC;
@@ -49,7 +49,8 @@ typedef struct {
     s32 f18;
     s32 f1C;
     s32 f20;
-    char pad24[0x20];
+    s32 f24;
+    char pad28[0x1C];
     s32 f44;
     char pad48[0xDC];
     s32 f124;

@@ -46,9 +46,14 @@ typedef struct {
     u16 f6;
     VECTOR f8;
     SVECTOR f18;
-    char pad20[0x18];
+    VECTOR f20;
+    SVECTOR f30;
     char f38[0x10];
     s16 f48;
+    char pad4A[4];
+    s16 f4E;
+    char pad50[4];
+    s32 f54;
 } Unk800BCE4C;
 
 typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
@@ -146,7 +151,9 @@ typedef struct {
     s32 f4;
     s32 f8;
     s16 fC;
-    char padE[0x1A];
+    char padE[2];
+    u_long *f10;
+    char pad14[0x14];
     Unk800BCE54_28 *f28;
     char pad2C[0x20];
     MATRIX f4C;
