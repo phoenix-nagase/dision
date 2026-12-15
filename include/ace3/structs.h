@@ -1029,7 +1029,11 @@ typedef struct {
 
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
 
-typedef struct { char pad0[0x1008]; Unk800BCFBC_1008 f1008[1]; } Unk800BCFBC;
+/* The packets D_800BCFBC holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
+typedef struct { u_long f0; char pad4[12]; } Unk800BCFBC_8;
+typedef struct { u_long f0; char pad4[20]; } Unk800BCFBC_408;
+
+typedef struct { u_long f0; u_long f4; Unk800BCFBC_8 f8[0x40]; Unk800BCFBC_408 f408[0x80]; Unk800BCFBC_1008 f1008[0x40]; Unk800BCFBC_1008 f1508[1]; } Unk800BCFBC;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
