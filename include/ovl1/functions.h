@@ -37,7 +37,7 @@ extern s32 func_800ADEF8(char *);
 extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);
 extern void func_800AF338(int);
-extern void func_800AF358(void *);
+extern s32 func_800AF358(void *);
 extern s32 func_800AF3E8(s32, s32, s32);
 extern s32 func_800AF3F8(s32, s32, s32);
 extern struct DIRENTRY *func_800AF428(struct DIRENTRY *);
