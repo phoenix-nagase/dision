@@ -23,18 +23,25 @@ typedef struct {
     s32 f164;
     s32 f168;
     s32 f16C;
-    char pad170[4];
+    s32 f170;
     s32 f174;
-    char pad178[4];
+    s32 f178;
     u32 f17C;
     u32 f180;
 } Unk800BCBBC;
 
 typedef struct {
     s32 f0;
-    char pad4[0x14];
+    s32 (*f4)(s32);
+    char pad8[0x10];
     u32 f18;
-    char pad1C[0x24];
+    u8 f1C;
+    u8 f1D;
+    char pad1E[2];
+    s32 f20;
+    char pad24[0xC];
+    s32 f30;
+    char pad34[0xC];
     s32 f40;
 } Unk800BCBAC;
 
@@ -395,7 +402,11 @@ typedef struct {
     short pad1;
     short x;
     short y;
-    char pad2[10];
+    char pad8[4];
+    u16 fC;
+    char padE[3];
+    u8 f11;
+    char pad12[2];
 } Unk8002DEC8;
 
 typedef struct {
@@ -999,7 +1010,7 @@ typedef struct { u8 f0; u8 f1; u8 f2; char pad3[5]; s32 f8; } Unk800C6A60;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
 
 /* The header func_8002B9EC hands func_800572C8 with a frame's data. */
-typedef struct { char pad0[6]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
+typedef struct { u8 f0; char pad1; u8 f2; char pad3[3]; u16 f6; s16 f8; s16 fA; } Unk8002B9EC;
 
 /* One of the 8-byte records D_800BCD94 points to. */
 typedef struct { s16 f0; s16 f2; s16 f4; char pad6[2]; } Unk800BCD94;
@@ -1111,7 +1122,17 @@ typedef struct { char c[16]; } Unk80010124;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800BCBA4;
 
-typedef struct { char pad0[0x18]; s32 f18; s32 f1C; } Unk800BCBA8;
+typedef struct {
+    s32 f0;
+    s32 f4;
+    char pad8[4];
+    s32 fC;
+    char pad10[8];
+    s32 f18;
+    s32 f1C;
+    char pad20[8];
+    u8 f28;
+} Unk800BCBA8;
 
 typedef struct { u8 d[12]; } S12;
 
@@ -1193,5 +1214,81 @@ typedef struct {
     char pad0[0x18]; s16 f18; u16 f1A; VECTOR f1C; u16 f2C[3]; char pad32[6]; char f38[0x30];
     s32 f68; s32 f6C; s32 f70; char pad74[0x24]; s32 f98; char pad9C[4]; s32 fA0;
 } Unk8006A978;
+/* Layout of libspu's SpuVoiceAttr, which func_8002DF98 fills on the stack and hands to SpuSetVoiceAttr
+   (psyq/libspu.h cannot be included next to functions.h's own Spu prototypes). */
+typedef struct {
+    u32 voice;
+    u32 mask;
+    s16 volL;
+    s16 volR;
+    char pad0C[8];
+    u16 pitch;
+    u16 note;
+    char pad18[0x28];
+} Unk8002DF98;
+
+/* The second argument of func_8002E8DC: a radius-like word and an angle in halfword units. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u16 f8;
+    s16 fA;
+} Unk8002E8DC;
+
+/* An entry of the 20-byte table at 0x800B03AC. */
+typedef struct {
+    char pad0[3];
+    u8 f3;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    u16 f8;
+    char padA[4];
+    u8 fE;
+    char padF[5];
+} Unk800B03AC;
+
+/* An entry of the table at 0x800B0488: a texture rectangle's u, v, width, height. */
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B0488;
+
+/* The work area 0x800BCE88 points to (three-slot input state; f4 = held, f7 = last seen, fA = hold time). */
+typedef struct {
+    s32 f0;
+    u8 f4[3];
+    u8 f7[3];
+    s16 fA[3];
+} Unk800BCE88;
+
+/* The second argument of func_8002ED2C (D_800BCFA0): a voice slot with its state byte and counters. */
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    s16 f4;
+    u8 f6;
+} Unk800BCFA0;
+
+/* The sound-stream cursor 0x800BCBB4 points to: frame stepping state and the current frame's header and data. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    char pad8[4];
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    char pad18[0x1C];
+    s32 f34;
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+} Unk800BCBB4;
+
+/* What 0x800BCBB0 points to: a bit mask of busy channels and a 16-byte slot per channel from offset 4. */
+typedef struct {
+    u32 f0;
+    s32 f4[1];
+} Unk800BCBB0;
 
 #endif /* ACE3_STRUCTS_H */
