@@ -21,6 +21,7 @@ extern char D_800B23D8[];
 extern char D_800B2328[];
 Unk800BD048 *D_800BD048;
 s32 D_800BD01C;
+Unk800BCEC0 *D_800BCEC0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -89,7 +90,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800505DC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80050690);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800506F8);
+void func_800506F8(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    p->f3D = 0;
+    p->f63 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80050720);
 
