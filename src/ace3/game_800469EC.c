@@ -845,7 +845,19 @@ s32 func_8004C858(void)
     return D_800BCFEC->f11C;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C86C);
+void func_8004C86C(void)
+{
+    u_long *ot = D_800BCE54->f10;
+    s32 i;
+
+    for (i = 0; i < D_800BCFEC->f108; i++) {
+        addPrim(ot, &D_800BCFE8->f280[i]);
+    }
+    for (i = 0; i < D_800BCFEC->f10C; i++) {
+        addPrim(ot, &D_800BCFE8->f0[i]);
+    }
+    addPrim(ot, &D_800BCFE8->f780);
+}
 
 void func_8004C998(void)
 {
