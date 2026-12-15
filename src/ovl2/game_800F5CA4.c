@@ -14,6 +14,8 @@ extern char D_8010ED18[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
+extern Ovl2Ent **D_800BCE5C;
+extern int **D_800BCE4C;
 extern void func_800F34B0(short);
 extern void func_800F33F8(int);
 extern void func_800F34C8(int, int, int);

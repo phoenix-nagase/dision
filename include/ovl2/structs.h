@@ -109,10 +109,14 @@ typedef struct {
 typedef struct {
     char pad0[0x10];
     int f10;
-    char pad14[0x28 - 0x14];
+    int f14;
+    int f18[2];
+    int f20[2];
     Ovl2Cam_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
+    char pad6C[0x250 - 0x6C];
+    int *f250;
 } Ovl2Cam;
 
 /* Two-halfword-pair entry of the block D_80112E18 points to. */
@@ -185,7 +189,11 @@ typedef struct {
     short f88, f8A;
     char pad8C[0xC0 - 0x8C];
     int fC0;
-    char padC4[0x118 - 0xC4];
+    char padC4[0xD0 - 0xC4];
+    int fD0;
+    int fD4;
+    short fD8, fDA, fDC, fDE;
+    char padE0[0x118 - 0xE0];
     int f118;
     char pad11C[0x130 - 0x11C];
     int f130;
@@ -224,5 +232,12 @@ typedef struct {
     char padC[0x1018 - 0xC];
     int f1018;
 } Ovl2Snd;
+
+/* Entry of the table D_800BCE5C points to (flag byte at 5, halfword at 6). */
+typedef struct {
+    char pad0[5];
+    u8 f5;
+    u16 f6;
+} Ovl2Ent;
 
 #endif /* OVL2_STRUCTS_H */
