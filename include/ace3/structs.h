@@ -36,7 +36,7 @@ typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
 
 typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
 
-typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
+typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0x153F]; s32 f1548; } Unk800BD080;
 
 typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
@@ -329,7 +329,7 @@ typedef struct { s32 f0; char pad4[0x30]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
 typedef struct {
     s32 f0;
-    char pad4[2];
+    s16 f4;
     s16 f6;
     u8 f8;
     u8 f9;
@@ -900,7 +900,7 @@ typedef struct {
     char pad8[4];
     s32 fC;
     s32 f10;
-    char pad14[2];
+    u16 f14;
     s16 f16;
     u16 f18;
     u16 f1A;
@@ -1005,9 +1005,9 @@ typedef struct { s32 f0; s32 f4; Unk800C7180_8 f8; Unk800C7180_8 fC; } Unk800C71
 
 typedef struct { s16 f0; u8 f2; u8 f3; } Unk800B149C;
 
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s32 f8[3]; char pad14[4]; } Unk800BCFE4;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s32 f8[3]; s32 f14; } Unk800BCFE4;
 
-typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; } Unk800C6EA0;
+typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; s32 f2C; } Unk800C6EA0;
 
 typedef struct { char pad0[4]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; } Unk8003A23C;
 
@@ -1034,8 +1034,8 @@ typedef struct { char pad0[0x1008]; Unk800BCFBC_1008 f1008[1]; } Unk800BCFBC;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
 /* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
-typedef struct { char pad0[8]; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
+typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
 
 /* What D_800BCFB0 points to: a position on the ground plane in whole units. */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; } Unk800BCFB0;
