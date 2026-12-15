@@ -782,7 +782,10 @@ int func_800DEE84(int arg0)
     return t[arg0 * 2 / 2];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DEEA8);
+int func_800DEEA8(int a)
+{
+    return ((short *)D_80112DC0[0x14])[a];
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DEECC);
 
