@@ -118,7 +118,8 @@ typedef struct {
 typedef struct {
     char pad0[4];
     s32 f4[7]; /* event descriptors: four of 0xF4000001, three of 0xF0000011 */
-    char pad20[0xC];
+    char pad20[8];
+    s32 f28;
     s16 f2C[2];
     s16 f30[2];
     char pad34[8];
@@ -148,7 +149,13 @@ typedef struct {
     char pad346[2];
     u8 f348[2];
     u8 f34A[2];
-    char pad34C[0xC];
+    u8 f34C;
+    u8 f34D;
+    char pad34E[2];
+    u8 f350;
+    u8 f351;
+    char pad352[2];
+    s32 f354;
     s16 f358; /* a count of failed tries */
     s16 f35A;
     s16 f35C;
