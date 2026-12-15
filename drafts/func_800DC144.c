@@ -1,29 +1,4 @@
-#include "common.h"
-#include "ovl2/structs.h"
-#include "ovl2/variables.h"
-#include "ovl2/functions.h"
-#include "psyq/libgpu.h"
-
-/* Used by this file alone; defined in another. */
-extern char D_80112DF0[];
-extern char D_800CCDB4[];
-extern unsigned char *D_80112DF8;
-struct S_5C { char pad[0x5C]; unsigned char *f5C; };
-extern char D_8010AC60[];
-extern unsigned char D_8010A3A8;
-extern int *D_800BCE54;
-extern char D_800CCE10[];
-extern void *D_80112DEC;
-extern Ovl2Cur *D_80112DB4;
-extern int (*D_8010AEAC[])(void);
-extern void (*D_8010984C[])(int);
-extern char D_8010A784[], D_8010A794[], D_8010A7A0[], D_8010A7B0[];
-extern char D_8010A8F0[], D_8010A9E0[], D_8010AA80[], D_8010AB50[];
-extern Ovl2TexRect D_8010A7C0[];
-extern Ovl2List *D_80112DBC;
-
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
-#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
+/* Needs in the unit: extern Ovl2List *D_80112DBC; extern Ovl2List/Ovl2Dc0_Rec in structs.h; extern int func_800FB2A0(int); (functions.h). */
 void func_800DC144(void)
 {
     int i;
