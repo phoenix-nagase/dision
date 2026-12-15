@@ -18,6 +18,8 @@ extern int func_8002F500(int);
 void func_80030778(SVECTOR *arg0, MATRIX *arg1);
 void func_800308F0(SVECTOR *arg0, MATRIX *arg1);
 void func_80032F18(s32 arg0, s32 arg1);
+void func_8003DA08(void);
+void func_8003DCF0(void);
 void func_8003F018(void);
 void func_8003F054(void);
 void func_8003F520(void);

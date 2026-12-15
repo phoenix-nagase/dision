@@ -128,7 +128,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D458);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D5C0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D9C8);
+void func_8003D9C8(void)
+{
+    func_8003DA08();
+    if (D_800C6D60.f1C <= 0x8000)
+        func_8003DCF0();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DA08);
 
