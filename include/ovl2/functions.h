@@ -62,7 +62,7 @@ extern void func_800F4124(int);
 extern int func_800FE764(int, int);
 extern void func_800FC148(void);
 extern void func_800FC488(void);
-extern int func_800FEE68(int);
+extern void func_800FEE68(int);
 extern void func_8010097C(void);
 extern void func_80101EE4(void);
 extern void func_80102120(MATRIX *);
