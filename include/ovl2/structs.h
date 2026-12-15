@@ -88,4 +88,13 @@ typedef struct {
     short f6;
 } Unk80112C08;
 
+typedef struct {
+    u8 f0, f1;
+    u16 f2;
+    u8 f4, f5;
+    s16 f6;
+    int f8;
+    int fC;
+} Unk801073B0_R;
+
 #endif /* OVL2_STRUCTS_H */

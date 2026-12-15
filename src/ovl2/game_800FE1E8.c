@@ -689,7 +689,57 @@ void func_80107358(void) {
     *(int *)(D_800BCE60 + 0x96C) |= 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801073B0);
+void *func_801073B0(void *arg)
+{
+    Unk801073B0_R *r = arg;
+    int i;
+    char *e;
+    char *c;
+    int cur, sel;
+
+    c = *(char **)(D_800BCE54 + 0x28);
+    cur = *(int *)(c + 0xC4);
+    sel = *(int *)(c + 0xC8);
+    for (i = 0; i < 0x20; i++) {
+        e = *(char **)((char *)D_800BCE5C + i * 4);
+        if ((*(int *)e & 0x14000) != 0x14000 || cur == i)
+            continue;
+        if (*(unsigned char *)(e + 5) & 1) {
+            if (sel == i) {
+                if (*(int *)(*(char **)(D_800BCE54 + 0x28) + 0x50) & 6) {
+                    r->f4 = 2;
+                } else {
+                    goto four;
+                }
+            } else {
+four:
+                r->f4 = 4;
+            }
+        } else {
+            r->f4 = 1;
+        }
+        r->f0 = *(unsigned char *)(e + 4);
+        r->f1 = *(unsigned char *)(e + 5);
+        r->f2 = *(unsigned short *)(e + 6);
+        r->f8 = (int)(e + 8);
+        r->fC = *(int *)e;
+        if (*(short *)(e + 0x48) == 0x2B)
+            r->f6 = 3;
+        else if (*(short *)(e + 0x48) == 0x23)
+            r->f6 = 4;
+        else if (*(short *)(e + 0x48) == 0x24)
+            r->f6 = 5;
+        else
+            r->f6 = 0;
+        if (sel == i)
+            r->f5 = 1;
+        else
+            r->f5 = 0;
+        r++;
+    }
+    r->f0 = 0xFF;
+    return r;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80107518);
 

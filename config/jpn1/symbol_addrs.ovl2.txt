@@ -202,3 +202,4 @@ func_801084D0 = 0x801084D0; // type:func
 func_80108334 = 0x80108334; // type:func
 func_80109660 = 0x80109660; // type:func
 func_8010084C = 0x8010084C; // type:func
+func_801073B0 = 0x801073B0; // type:func
