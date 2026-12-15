@@ -953,7 +953,36 @@ void func_80056C9C(void)
     D_800BD048->f4 = 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056CAC);
+u8 *func_80056CAC(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9)
+{
+    Unk80056B88 a;
+    D_800BD048 = (Unk800BD048 *)arg2;
+    arg2 += sizeof(Unk800BD048);
+    arg3 = (arg3 + 3) >> 2;
+    arg4 = (arg4 + 3) >> 2;
+    arg5 = (arg5 + 3) >> 2;
+    a.fC = (s32)arg2;
+    arg2 += arg3 * 4;
+    a.f4 = arg0;
+    a.f8 = arg3 * 4;
+    a.f10[0] = (u_int *)arg2;
+    a.f0 = arg1;
+    arg2 += arg4 * 4;
+    a.f10[1] = (u_int *)arg2;
+    arg2 += arg4 * 4;
+    a.f18[0] = (u_int *)arg2;
+    arg2 += arg5 * 4;
+    a.f18[1] = (u_int *)arg2;
+    arg2 += arg5 * 4;
+    a.f20 = arg6;
+    a.f22 = arg7;
+    a.f24 = arg8;
+    a.f26 = arg9;
+    func_80056B88(&a);
+    func_80056B30();
+    func_8002C6A8(0, 0);
+    return arg2;
+}
 
 void func_80056D7C(void)
 {
