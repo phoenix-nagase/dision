@@ -642,7 +642,45 @@ int func_8002E64C(int a0, int a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E67C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E6DC);
+s32 func_8002E6DC(void *a0, s32 *a1, VECTOR *a2)
+{
+    MATRIX m;
+    VECTOR v;
+    VECTOR out;
+    s32 d;
+    s32 t;
+
+    d = func_80083DFC(a1, a2);
+    if (((Unk8002E8DC *)a0)->f0 == 0 || ((Unk8002E8DC *)a0)->f0 == 0x100000) {
+        ((Unk8002E8DC *)a0)->f4 = 0;
+    } else {
+        ((Unk8002E8DC *)a0)->f4 = ((Unk8002E8DC *)a0)->f0 - d;
+    }
+    t = ((Unk8002E8DC *)a0)->f4;
+    if (t < 0) {
+        t = -t;
+    }
+    if (t >= 0x12D) {
+        ((Unk8002E8DC *)a0)->f4 = 0;
+    }
+    ((Unk8002E8DC *)a0)->f0 = d;
+    func_800308F0((SVECTOR *)(a1 + 4), &m);
+    v.vx = (a2->vx - a1[0]) >> 12;
+    v.vy = (a2->vy - a1[1]) >> 12;
+    v.vz = (a2->vz - a1[2]) >> 12;
+    ApplyMatrixLV(&m, &v, &out);
+    ((Unk8002E8DC *)a0)->f8 = func_80030D54(out.vz, out.vx) & 0x3FFF;
+    if (out.vz >= 0) {
+        ((Unk8002E8DC *)a0)->fA += 0x100;
+    } else {
+        ((Unk8002E8DC *)a0)->fA -= 0x100;
+    }
+    if (((Unk8002E8DC *)a0)->fA > 0x400) {
+        ((Unk8002E8DC *)a0)->fA = 0x400;
+    } else if (((Unk8002E8DC *)a0)->fA < -0x400) {
+        ((Unk8002E8DC *)a0)->fA = -0x400;
+    }
+}
 
 void func_8002E834(void *a0)
 {
