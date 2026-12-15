@@ -56,6 +56,7 @@ extern Unk800C67A0 *D_800C67A0[];
 extern s32 D_800BCE80;
 s32 D_800BD040;
 Unk800BCD94 *D_800BCD94;
+extern s16 D_800104AC[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -530,7 +531,27 @@ s32 func_80050720(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800508D0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80050AC0);
+void func_80050AC0(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    p->f3F = p->f1F;
+    if (p->f3D != 2) {
+        s32 k = p->f1C;
+        p->f3D = 2;
+        if (k == 2) {
+            p->f44.vx = 0;
+            p->f44.vy = ((rand() & 0x1FF) - 0x100) << 7;
+            p->f44.vz = 0x1000000;
+        } else if (k == 4) {
+            s32 y, z;
+            p->f44.vx = D_800104AC[((arg0 & 0xF) << 10) & 0x3FFF] << 7;
+            y = (rand() & 0x1FF) - 0x100;
+            z = D_800104AC[(((arg0 & 0xF) << 10) & 0x3FFF) + 0x1000];
+            p->f44.vy = y << 7;
+            p->f44.vz = z << 7;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80050BB4);
 
