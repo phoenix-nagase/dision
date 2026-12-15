@@ -2,6 +2,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "psyq/inline_c.h"
 
 /* Used by this file alone; defined in another. */
 extern unsigned char D_80111784[];
@@ -565,7 +566,28 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80104218);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801048F0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80105C20);
+int func_80105C20(int a0)
+{
+    int sp20;
+    int sp1C;
+    int sp18;
+    short sp10[2];
+
+    if (*(int *)(D_80112DAC + 0x9C4) >= 0) {
+        gte_SetRotMatrix(D_80112DAC + 0x50);
+        gte_SetTransMatrix(D_80112DAC + 0x50);
+        gte_ldv0(D_80112DAC + 0x9BC);
+        gte_rtps();
+        gte_stsxy(sp10);
+        gte_swc2o(&sp18, 8, 0);
+        __asm__ volatile("cfc2 $12, $31\n\tnop\n\tsw $12, 0(%0)" : : "r"(&sp1C) : "$12", "memory");
+        __asm__ volatile("mfc2 $12, $19\n\tnop\n\tsra $12, $12, 2\n\tsw $12, 0(%0)" : : "r"(&sp20) : "$12", "memory");
+        func_800F33A8(sp10[0] - 10, sp10[1]);
+        func_800F33D0(0x80, 0x80, 0x80);
+        ((int (*)(char *, int, int))func_800F4AE0)("%2d:%2d", *(int *)(D_80112DAC + 0x9C4) / 60, *(int *)(D_80112DAC + 0x9C4) % 60);
+    }
+    return a0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80105D54);
 
