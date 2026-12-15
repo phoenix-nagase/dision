@@ -210,6 +210,7 @@ extern u8 D_800B18D4[][8];
 extern Unk800C6ED0 *D_800C6ED0[];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
+extern u8 D_800B17E8[];
 extern Unk80071770 D_800C71A0[0x40];
 extern u8 D_800C77A0[0x40];
 extern Unk800B1A10 D_800B1A10[];
@@ -242,6 +243,12 @@ void func_8004D038(Unk8004D038 *arg0);
 s32 func_80030D54(s32 arg0, s32 arg1);
 void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
+s32 func_8005650C(void);
+s32 func_8006CB30(void);
+int func_8002DD7C(int a0);
+void func_8004197C(s32 arg0);
+s32 func_8002DB4C(s32 arg0);
+void func_80041920(s32 arg0, s32 arg1, s32 arg2);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -553,7 +560,42 @@ s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80049438);
+s32 func_80049438(void)
+{
+    if (D_800C7190.f4 == 1 && D_800C7190.f6 >= 0) {
+        if (func_8005650C() != 0 || (func_8006CB30() & 0x7000)) {
+            D_800C7190.f6 = -1;
+        }
+    }
+    if (D_800C7190.f4 == 2) {
+        if (func_8005650C() != 0) {
+            func_8002DDA8(D_800C7190.f8);
+            func_8004197C(0);
+            D_800C7190.f4 = 1;
+            D_800C7190.f6 = -1;
+            D_800C7190.f8 = 0xFF;
+        } else if (func_8002DD7C(D_800C7190.f8) == 0 || D_800C7190.f8 == 0xFF) {
+            func_8004197C(1);
+            D_800C7190.f4 = 1;
+            D_800C7190.f6 = -1;
+            D_800C7190.f8 = 0xFF;
+        }
+    }
+    if (D_800C7190.f6 == 0 && (D_800BCE54->f4 & 4) && D_800C7190.f4 == 1) {
+        D_800C7190.f8 = func_8002DB4C(D_800C7190.f9);
+        func_80041920(D_800B17E8[D_800C7190.fA], 0x10C, 0x1E);
+        D_800C7190.f4 = 2;
+        D_800C7190.f6 = -1;
+    }
+    if (D_800C7190.f6 == 0xC) {
+        if (D_800C7190.f4 == 1 && func_8005650C() == 0) {
+            func_8002DB4C(0x35);
+        }
+    }
+    if (D_800C7190.f6 >= 0) {
+        D_800C7190.f6--;
+    }
+}
 
 void func_8004960C(s32 arg0)
 {
