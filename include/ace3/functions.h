@@ -209,6 +209,8 @@ void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *arg
 void func_8007786C(Unk800BCE54_28 *arg0);
 extern void func_800793C4(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2);
 extern int func_800794D8(unsigned char arg);
+void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2);
+void func_8007A060(Unk8007A260_A *a0, s32 *a1, s32 *a2);
 extern void func_8007BF30(void);
 extern int func_8007C00C(int);
 extern void func_8007C9E8(void);

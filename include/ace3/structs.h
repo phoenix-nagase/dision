@@ -1133,4 +1133,10 @@ typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f1
 /* The 0x14-byte records func_8005D844 fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
 typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
 
+/* The first argument of func_8007995C, func_8007A060 and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
+typedef struct { s32 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
+
+/* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[0xC]; s32 f1C; s32 f20; } Unk8007A260;
+
 #endif /* ACE3_STRUCTS_H */
