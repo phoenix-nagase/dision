@@ -5,6 +5,7 @@
 
 #include "structs.h"
 
+void *func_80027410(s32);
 extern char *func_8002939C(int arg);
 u32 func_8002B5FC(void);
 extern int func_8002C6A8(int, int);
@@ -21,6 +22,7 @@ void func_80032F18(s32 arg0, s32 arg1);
 extern void func_8004C998(void);
 extern void func_8004E3A8(void);
 void func_80054EBC(s32);
+void func_8005671C(s32);
 s32 func_800582F8(void);
 void func_8005AE8C(void);
 extern void func_8005B124(void);
