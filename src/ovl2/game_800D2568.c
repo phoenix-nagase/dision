@@ -2359,7 +2359,26 @@ void func_800E6954(void)
     D_8010B1E8[g->f84][g->f86]();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E69A8);
+int func_800E69A8(int a)
+{
+    switch (a) {
+    case 0:
+        return 0x12;
+    case 1:
+        return 0x11;
+    case 2:
+        OVL2_CX->f964 &= ~1;
+        OVL2_GS->f94 = 0x60000004;
+        D_80112DF8[2] = 1;
+        return 0;
+    case 3:
+        OVL2_CX->f954 = a;
+        OVL2_CX->f96C |= 0x10;
+        D_80112DF8[2] = 1;
+        return 0x12;
+    }
+    return 0;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE40);
 
