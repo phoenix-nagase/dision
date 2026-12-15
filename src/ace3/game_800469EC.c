@@ -671,7 +671,35 @@ void func_8004B308(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B3C8);
+void func_8004B3C8(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    VECTOR *pos;
+    void *vel;
+
+    switch (p->f64) {
+    case 0:
+        p->f64 = 1;
+        break;
+    case 1:
+        pos = &e->f8;
+        vel = e->f38;
+        func_80081C30(pos, vel, p->f66, 1);
+        if (p->f66 >= (e->f8.vx & 0x1F) + 0x10) {
+            func_80081298(pos, vel, 0);
+            func_8002F3C0(0x1B, pos, 0);
+            p->f64 = 2;
+        }
+        break;
+    case 2:
+        func_80038320(arg0);
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B4D8);
 
