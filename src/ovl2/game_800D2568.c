@@ -756,7 +756,13 @@ void func_800DED68(int a0, int a1, short a2, short a3)
     func_800DEB5C(a0, a1, 1, a2, a3, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DEDA0);
+int func_800DEDA0(int a, int b, unsigned short *out)
+{
+    int *p = D_80112DC4 + a;
+    out[0] = ((unsigned short *)(p[0x5B] + b * 12))[2];
+    out[1] = ((unsigned short *)(p[0x5B] + b * 12))[3];
+    return 1;
+}
 
 void func_800DEDF0(int a, int v)
 {
