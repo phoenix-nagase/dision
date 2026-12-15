@@ -345,4 +345,31 @@ typedef struct {
     s32 f14;
 } Unk8009351C;
 
+/* A slot of the pool at 0x3968 of Unk800BCF90 (func_80082FF0 hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+} Unk800BCF90_3968;
+
+/* What func_80093944 fills a slot from. */
+typedef struct {
+    char pad0[2];
+    s16 f2;
+    u8 f4;
+    char pad5[1];
+    s16 f6;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+} Unk80093944;
+
 #endif /* ACE3_STRUCTS_H */
