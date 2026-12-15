@@ -367,7 +367,7 @@ typedef struct {
     u8 f3A8;
     char pad3A9[0x954 - 0x3A9];
     short f954;
-    char pad956[1];
+    u8 f956;
     u8 f957;
     char pad958[0x95E - 0x958];
     u8 f95E;
