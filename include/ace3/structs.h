@@ -189,6 +189,9 @@ typedef struct {
     Unk800BCE54_258 **f258;
     char pad25C[0xC];
     Unk800BCE54_268 *f268;
+    char pad26C[0x24];
+    u16 f290;
+    u16 f292;
 } Unk800BCE54;
 
 /* The scratchpad as the drawing functions of game_800581C4 lay it out. */

@@ -877,7 +877,72 @@ void func_80093D1C(int x, int y, int z, int flag)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093FC0);
+void func_80093FC0(int t)
+{
+    int a;
+    int k;
+    int x;
+    int y;
+    int z;
+
+    if (t < 0xB)
+    {
+        return;
+    }
+    if (t < 0x2E0)
+    {
+        a = rsin(t << 6);
+        if (a < 0)
+        {
+            a = -a;
+        }
+        if (t >= 0x186)
+        {
+            a = (a >> 1) + 0x800;
+        }
+        D_800BCE54->f14 = func_80093C90(D_800BCE54->f10 + 2, D_800BCE54->f14, 0x1000 - a);
+        D_800BCF90->f5C8 = 1;
+        if (t < 0x187)
+        {
+            a = rand();
+            if (a & 1)
+            {
+                D_800BCE54->f290 += (a >> 1) & 1;
+                D_800BCE54->f292 += (a >> 3) & 7;
+            }
+            if (t & 1)
+            {
+                if (t < 0x6F)
+                {
+                    x = -9500 << 12;
+                    y = -2400 << 12;
+                    z = 0xFEC78000;
+                }
+                else if (t < 0xC9)
+                {
+                    x = 0xFE4A8000;
+                    y = 0xFF63C000;
+                    z = 0xFF254000;
+                }
+                else if (t < 0x119)
+                {
+                    k = ((t - 0xDC) << 12) / 50;
+                    x = (-(k * 1000) / 4096 - 16000) << 12;
+                    y = (k * 500 / 4096 - 2500) << 12;
+                    z = (k * 12000 / 4096 + 55000) << 12;
+                }
+                else
+                {
+                    k = ((t - 0x140) << 12) / 40;
+                    x = (k * 1000 / 4096 - 18000) << 12;
+                    y = (k * 800 / 4096 - 2500) << 12;
+                    z = (k * 7000 / 4096 + 63000) << 12;
+                }
+                func_80093D1C(x, y, z, t >> 1);
+            }
+        }
+    }
+}
 
 void func_8009423C(int a0)
 {

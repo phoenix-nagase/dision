@@ -89,6 +89,7 @@ void func_8009236C(void *, void *, void *);
 extern Unk800BCF90_60C *func_80092B04(void);
 extern void func_80093944(void *);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
+extern u_long *func_80093C90(u_long *ot, u_long *prim, int a2);
 extern void func_8009423C(int);
 void func_80094718(Unk1F800000_962B8 *, Unk1F80001C *);
 void func_800948A0(Unk1F80001C *, int);
