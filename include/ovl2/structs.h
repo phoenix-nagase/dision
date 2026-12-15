@@ -107,7 +107,9 @@ typedef struct {
 } Ovl2Cam_28;
 
 typedef struct {
-    char pad0[0x28];
+    char pad0[0x10];
+    int f10;
+    char pad14[0x28 - 0x14];
     Ovl2Cam_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
