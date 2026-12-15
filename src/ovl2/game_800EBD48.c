@@ -732,4 +732,21 @@ void func_800F5A88(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5AC4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5B04);
+int func_800F5B04(int a0)
+{
+    char *p = D_800BCE60 + 0x95C;
+
+    if (*(short *)(D_800BCE60 + 0x954) != 1)
+        return 0;
+    if (!(p[0x2E2] || p[0x31E] || p[0x35A] || p[0x396] || a0 == 0x22))
+        return 0;
+    if (!(p[0x2E7] || p[0x323] || p[0x35F] || p[0x39B] || a0 == 0x27))
+        return 0;
+    if (!(p[0x2D2] || p[0x30E] || p[0x34A] || p[0x386] || a0 == 0x12))
+        return 0;
+    if (!(p[0x2F5] || p[0x331] || p[0x36D] || p[0x3A9] || a0 == 0x35))
+        return 0;
+    if (!p[0x2F0] && !p[0x32C] && !p[0x368] && !p[0x3A4] && a0 != 0x30)
+        return 0;
+    return 1;
+}
