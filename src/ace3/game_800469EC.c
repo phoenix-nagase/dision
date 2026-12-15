@@ -694,7 +694,38 @@ void func_8004CE9C(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004CEB0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D038);
+void func_8004D038(Unk8004D038 *arg0)
+{
+    Unk800BCFEC_8 *q;
+    s32 x = arg0->f0;
+    s32 y = arg0->f2;
+    s32 i = 0;
+    s32 g;
+    s32 n;
+
+    while (1) {
+        if (arg0->f4[i] == 0) {
+            break;
+        }
+        g = func_8004D124(arg0->f4[i++]);
+        if (g == 0x50) {
+            x += 10;
+            continue;
+        }
+        if (g == -1) {
+            break;
+        }
+        n = D_800BCFEC->f110;
+        D_800BCFEC->f110 = n + 1;
+        q = &D_800BCFEC->f8[n];
+        q->f0 = 0;
+        q->f1 = g;
+        q->f2 = 0;
+        q->f4 = x;
+        q->f6 = y;
+        x = D_800B1914[g].f2 + x - 1;
+    }
+}
 
 s32 func_8004D124(u8 c)
 {
