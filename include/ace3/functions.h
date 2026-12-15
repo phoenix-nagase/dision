@@ -77,6 +77,7 @@ Unk800BCF90_33C0 *func_8007FDB4(s32 *, int, int);
 Unk800BCF90_3968 *func_80082FF0(void);
 s32 func_80083DFC(void *arg0, void *arg1);
 extern int func_80083F40(int, int, int);
+void func_8009236C(void *, void *, void *);
 extern Unk800BCF90_60C *func_80092B04(void);
 extern void func_80093944(void *);
 extern void func_8009423C(int);

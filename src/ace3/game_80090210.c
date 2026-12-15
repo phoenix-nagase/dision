@@ -77,7 +77,31 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092168);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009236C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092850);
+void func_80092850(u16 *a0)
+{
+    u32 m;
+    char *p;
+    void *q;
+    void *sp;
+
+    m = a0[0];
+    p = (char *)a0 + 4;
+    if (m != 0)
+    {
+        q = (void *)0x1F80001C;
+        sp = (void *)0x1F800000;
+        gte_ReadRotMatrix((MATRIX *)0x1F800118);
+        do
+        {
+            if (m & 1)
+            {
+                func_8009236C(sp, q, p);
+            }
+            m >>= 1;
+            p += 0x1C;
+        } while (m != 0);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800928F4);
 
