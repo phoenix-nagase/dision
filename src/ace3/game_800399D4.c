@@ -96,7 +96,25 @@ void func_8003A23C(Unk8003A23C *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A2B8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A444);
+s32 func_8003A444(void)
+{
+    Unk800C6D60 *p = &D_800C6D60;
+    s32 v = p->f13;
+
+    if (v == 0xFF) {
+        if (p->fE != 0xFF) {
+            v = p->fE;
+        } else if (D_800BCE60->f12C & 0x2000) {
+            v = func_8003A4E8();
+        }
+    }
+    if (!(D_800BCE60->f128 & 0x2000))
+        v = D_800C6D60.fE;
+    D_800C6D60.f13 = v;
+    if (v == 0xFF)
+        return -1;
+    return v;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A4E8);
 
