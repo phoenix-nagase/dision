@@ -195,3 +195,4 @@ func_800F30D4 = 0x800F30D4; // type:func
 func_800F7014 = 0x800F7014; // type:func
 func_800FC37C = 0x800FC37C; // type:func
 func_800FC488 = 0x800FC488; // type:func
+func_800FCB44 = 0x800FCB44; // type:func

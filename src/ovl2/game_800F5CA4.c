@@ -7,7 +7,7 @@
 /* Used by this file alone; defined in another. */
 extern void *D_80112E0C;
 extern long *D_80112E10;
-extern char D_80112E18[];
+extern Unk80112E18 *D_80112E18;
 extern Unk800BCE54 *D_800BCE54;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
@@ -360,24 +360,23 @@ void func_800FC488(void)
 void func_800FC5A8(void) {
     func_800AC898(0);
     func_800ACB34(func_800FCB44);
-    func_800AD2A8(*(int *)D_80112E18 + 0x50);
-    (*(char **)D_80112E18)[4] = 0;
-    (*(char **)D_80112E18)[3] = 1;
+    func_800AD2A8((int)D_80112E18 + 0x50);
+    D_80112E18->f4 = 0;
+    D_80112E18->f3 = 1;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC600);
 
 void func_800FC750(void)
 {
-    char *p = *(char **)D_80112E18;
-    p[4] = 1;
+    D_80112E18->f4 = 1;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC764);
 
 void func_800FC854(void)
 {
-    int base = *(int *)D_80112E18 + 0x10000;
+    int base = (int)D_80112E18 + 0x10000;
 
     func_8002C928(*(int *)(base + 0x1058), *(int *)(base + 0x1060),
                   *(int *)(base + 0x105C), 0x1000, func_800FC750);
@@ -389,7 +388,25 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC970);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCA70);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCB44);
+void func_800FCB44(void)
+{
+    func_800A8440((int)&D_80112E18->f48, D_80112E18->f10[D_80112E18->f1]);
+    if (D_80112E18->f1 < 9)
+        D_80112E18->f1 = D_80112E18->f1 + 1;
+    else
+        D_80112E18->f1 = 0;
+    D_80112E18->f48 = D_80112E18->f48 + D_80112E18->f4C;
+    if ((short)D_80112E18->f48 <
+        D_80112E18->f38[D_80112E18->f2].a + D_80112E18->f38[D_80112E18->f2].c) {
+        func_800ACA6C(D_80112E18->f10[D_80112E18->f1],
+                      *(short *)((char *)D_80112E18 + 0x11056));
+    } else {
+        D_80112E18->f3 = 1;
+        D_80112E18->f2 = D_80112E18->f2 ^ 1;
+        D_80112E18->f48 = D_80112E18->f38[D_80112E18->f2].a;
+        D_80112E18->f4A = D_80112E18->f38[D_80112E18->f2].b;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCC7C);
 
@@ -410,5 +427,5 @@ void func_800FCF80(void) {
     s.f1 = 0x180;
     func_800A8318(&s, 0, 0, 0);
     D_80112DC4[0x4A] = 1;
-    func_80027538(*(int *)D_80112E18);
+    func_80027538((int)D_80112E18);
 }

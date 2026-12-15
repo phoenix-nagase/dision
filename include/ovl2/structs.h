@@ -104,4 +104,24 @@ typedef struct {
     MATRIX f4C;
 } Unk800BCE54;
 
+/* Two-halfword-pair entry of the block D_80112E18 points to. */
+typedef struct {
+    short a, b, c, d;
+} Unk80112E18_38;
+
+/* The block D_80112E18 points to (a ten-step cycle over f10, two phases at f38). */
+typedef struct {
+    char pad0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u8 f4;
+    char pad5[0xB];
+    int f10[10];
+    Unk80112E18_38 f38[2];
+    u16 f48;
+    u16 f4A;
+    u16 f4C;
+} Unk80112E18;
+
 #endif /* OVL2_STRUCTS_H */
