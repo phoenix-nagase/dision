@@ -22,6 +22,8 @@ extern int func_8002CB58(int);
 extern int func_8002CBA4(short);
 extern int func_8002DDA8(int);
 extern int func_800A62F8(int);
+extern void func_800A6E78(MATRIX *, SVECTOR *, SVECTOR *);
+extern void func_800A7718(SVECTOR *, MATRIX *);
 extern int func_800A7BB8(int, int);
 extern void func_800A8194(int);
 extern void func_800A8440(int, int);
