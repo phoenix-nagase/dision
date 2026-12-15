@@ -379,7 +379,8 @@ typedef struct {
     short f954;
     char pad956[1];
     u8 f957;
-    char pad958[0x95E - 0x958];
+    char pad958[0x95D - 0x958];
+    u8 f95D;
     u8 f95E;
     u8 f95F;
     char pad960[0x964 - 0x960];
