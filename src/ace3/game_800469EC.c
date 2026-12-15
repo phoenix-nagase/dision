@@ -14,7 +14,8 @@ typedef struct {
 typedef struct {
     char pad0[0x60];
     u8 f60;
-    char pad61[2];
+    u8 f61;
+    char pad62;
     u8 f63;
     u8 f64;
     char pad65[0x1B];
@@ -220,7 +221,33 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004966C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004986C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80049A1C);
+s32 func_80049A1C(s32 arg0)
+{
+    Unk800BCEC0 *p;
+    s32 sp10[2];
+
+    D_800C6FD0[arg0] |= 0x20;
+    p = &D_800BCEC0[arg0];
+    switch (p->f64) {
+    case 0:
+        p->f64 = 1;
+        break;
+    case 1:
+        func_80044188(arg0, p->f8C, p->f9C, sp10);
+        break;
+    case 2:
+        if (func_80044034(arg0) == 0) {
+            p->f64 = 3;
+        }
+        break;
+    case 3:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80049AF8);
 
