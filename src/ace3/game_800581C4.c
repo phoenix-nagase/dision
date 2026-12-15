@@ -703,7 +703,45 @@ void func_80066C18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     func_80066A9C(arg1, (s32 *)arg2, (s32 *)arg6, (u_long *)arg5);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80066C80);
+void func_80066C80(Unk80066C80 *arg0, Unk1F800000 *arg1)
+{
+    s32 lod;
+    s32 frac;
+    s32 next;
+    s32 *m0;
+    s32 *m1;
+    s32 *dst;
+
+    for (; arg0->f10 != 0; arg0++) {
+        if (~arg0->f0 & 4) {
+            continue;
+        }
+        lod = (s16)arg0->f2 >> 12;
+        frac = arg0->f2 & 0xFFF;
+        if (lod < 0) {
+            lod = 0;
+        }
+        if (lod > 4) {
+            lod = 4;
+        }
+        if (frac != 0) {
+            next = 4;
+            if (lod < 4) {
+                next = lod + 1;
+            }
+            m0 = arg0->f4[lod];
+            m1 = arg0->f4[next];
+            dst = (s32 *)arg1->f4;
+            arg1->f4 = (u_long *)(dst + 9);
+            func_8002759C(dst, m0, 9);
+            dst[1] = (s32)arg1->f4;
+            arg1->f4 = func_80066A9C(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->f4);
+            arg0->f10 = dst;
+        } else {
+            arg0->f10 = arg0->f4[lod];
+        }
+    }
+}
 
 void func_80066DCC(Unk80066DCC *arg0, Unk1F800000 *arg1)
 {
@@ -867,7 +905,7 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     func_80067494(arg0, list, buf1, buf2, buf3, buf4, arg3);
     sp->f0 = arg1;
     sp->f4 = arg2;
-    func_80066C80(buf4, sp);
+    func_80066C80((Unk80066C80 *)buf4, sp);
     func_80066DCC(buf1, sp);
     func_80067088(buf2, sp);
     SetRotMatrix(&D_800BCE54->f4C);

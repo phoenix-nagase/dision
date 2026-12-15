@@ -1125,4 +1125,7 @@ typedef struct {
 /* The argument of func_800586AC. */
 typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; s32 fC; } Unk800586AC;
 
+/* The 0x14-byte records func_80066C80 walks, until one has no f10. */
+typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f10; } Unk80066C80;
+
 #endif /* ACE3_STRUCTS_H */
