@@ -1,8 +1,27 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSetAct);
+typedef struct {
+    char pad0[0x24];
+    unsigned char b24;
+    char pad1[7];
+    void *p2C;
+    char pad2[5];
+    unsigned char b35;
+    unsigned char b36;
+} PadCmdParaMode;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSetCmd);
+void _padSetAct(char *p, int a1, char a2)
+{
+    *(int *)(p + 0x28) = a1;
+    *(char *)(p + 0x34) = a2;
+}
+
+void _padSetCmd(char *p, int a, int b, int c)
+{
+    p[0x36] = a;
+    *(int *)(p + 0x2C) = b;
+    p[0x35] = c;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSendAtLoadInfo);
 
@@ -28,7 +47,12 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135E00);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135E54);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padCmdParaMode);
+void _padCmdParaMode(PadCmdParaMode *p, unsigned char c) {
+    p->b36 = 0x43;
+    p->p2C = &p->b24;
+    p->b24 = c;
+    p->b35 = 1;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135ED4);
 

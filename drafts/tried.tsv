@@ -35,6 +35,7 @@ ace3	game_80028848	func_80029D70	z-ai/glm-5.3-flash	4	21 word(s) differ (1 of th
 ace3	game_80028848	func_80029DFC	deepseek/deepseek-v4.1-flash-1214	3	size differs: retail 120, built 136 (31 word(s) differ word by word)
 ace3	game_80028848	func_80029DFC	z-ai/glm-5.3-flash	5	size differs: retail 120, built 136 (31 word(s) differ word by word)
 ace3	game_80028848	func_8002A200	z-ai/glm-5.3-flash	5	size differs: retail 192, built 200 (47 word(s) differ word by word)
+ace3	game_8002A2C0	func_8002ABE0	deepseek/deepseek-v4.1-flash-1214	4	21 word(s) differ
 ace3	game_8002A2C0	func_8002ABE0	z-ai/glm-5.3-flash	5	22 word(s) differ
 ace3	game_8002A2C0	func_8002AC3C	z-ai/glm-5.3-flash	4	size differs: retail 152, built 164 (31 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002ACD4	z-ai/glm-5.3-flash	7	11 word(s) differ
@@ -455,11 +456,121 @@ ace3	game_80090210	func_80094F50	z-ai/glm-5.3-flash	7	size differs: retail 200, 
 ace3	game_80090210	func_80095018	z-ai/glm-5.3-flash	6	size differs: retail 92, built 148 (37 word(s) differ word by word)
 ace3	game_80090210	func_800965D4	z-ai/glm-5.3-flash	5	size differs: retail 92, built 84 (20 word(s) differ word by word)
 ace3	game_80090210	func_8009B6AC	z-ai/glm-5.3-flash	5	size differs: retail 12, built 16 (4 word(s) differ word by word)
+ace3	libapi_pad	StopPAD	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 56, built 64 (2 word(s) differ word by word)
+ace3	libc2_bzero	bzero	deepseek/deepseek-v4.1-flash-1214	6	6 word(s) differ
+ace3	libcd_cdread	CdReadSync	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 260, built 256 (54 word(s) differ word by word)
+ace3	libgpu_p33	SetDrawTPage	deepseek/deepseek-v4.1-flash-1214	7	5 word(s) differ
+ace3	libgpu_p41	SetDrawMode	deepseek/deepseek-v4.1-flash-1214	6	size differs: retail 148, built 144 (17 word(s) differ word by word)
+ace3	libgpu_sys	_GPU_ResetCallback	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 40, built 48 (2 word(s) differ word by word)
+ace3	libgte_fgo_00	TransposeMatrix	deepseek/deepseek-v4.1-flash-1214	7	14 word(s) differ
+ace3	libgte_mtx_07	TransMatrix	deepseek/deepseek-v4.1-flash-1214	4	7 word(s) differ
+ace3	libpad_padseqd	_dirFailAuto	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 224, built 220 (28 word(s) differ word by word)
+ace3	libpad_padseqd	_padInitDirSeq	deepseek/deepseek-v4.1-flash-1214	4	12 word(s) differ
+ace3	libpress_build	DecDCTvlcBuild	deepseek/deepseek-v4.1-flash-1214	5	4 word(s) differ
+ace3	libpress_libpress	DecDCToutSync	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 72, built 80 (17 word(s) differ word by word)
+ace3	libsn_divdi3	__divdi3	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 152, built 128 (38 word(s) differ word by word)
+ace3	libsn_udivdi3	__udivdi3	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+ace3	libspu_s_rdd	SpuReadDecodedData	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 108, built 104 (17 word(s) differ word by word)
+ace3	libspu_s_sr	SpuSetReverb	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 204, built 196 (38 word(s) differ word by word)
+ace3	libspu_s_srd	SpuSetReverbDepth	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 120, built 116 (23 word(s) differ word by word)
+ace3	libspu_sr_gaks	SpuGetAllKeysStatus	deepseek/deepseek-v4.1-flash-1214	7	12 word(s) differ
+ace3	libspu_sr_gaks	SpuRGetAllKeysStatus	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 212, built 200 (39 word(s) differ word by word)
 main	game_801233E8	func_801240E8	z-ai/glm-5.3-flash	4	size differs: retail 56, built 64 (15 word(s) differ word by word)
 main	game_801233E8	func_80124188	z-ai/glm-5.3-flash	4	size differs: retail 152, built 160 (36 word(s) differ word by word)
 main	game_801233E8	func_80124E98	z-ai/glm-5.3-flash	7	size differs: retail 168, built 184 (42 word(s) differ word by word)
 main	game_801233E8	func_80125258	z-ai/glm-5.3-flash	5	2 word(s) differ
 main	game_801233E8	func_80125478	z-ai/glm-5.3-flash	7	58 word(s) differ
+main	libapi_counter	GetRCnt	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 56, built 52 (10 word(s) differ word by word)
+main	libapi_counter	ResetRCnt	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 52, built 48 (12 word(s) differ word by word)
+main	libapi_counter	SetRCnt	deepseek/deepseek-v4.1-flash-1214	7	16 word(s) differ
+main	libapi_counter	StartRCnt	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 48, built 52 (12 word(s) differ word by word)
+main	libapi_counter	StopRCnt	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 52, built 56 (14 word(s) differ word by word)
+main	libc2_putchar	_putchar	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 252, built 248 (60 word(s) differ word by word)
+main	libc2_putchar	_putchar_flash	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 60, built 64 (15 word(s) differ word by word)
+main	libcd_bios	CD_getsector2	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 236, built 240 (1 word(s) differ word by word)
+main	libcd_cdread	CdRead	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 256, built 240 (62 word(s) differ word by word)
+main	libcd_cdread	CdReadBreak	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 140, built 144 (30 word(s) differ word by word)
+main	libcd_event	CdInit	deepseek/deepseek-v4.1-flash-1214	5	25 word(s) differ
+main	libcd_sys	CdComstr	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 52, built 48 (10 word(s) differ word by word)
+main	libcd_sys	CdDataCallback	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 36, built 48 (3 word(s) differ word by word)
+main	libcd_sys	CdIntToPos	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 260, built 272 (61 word(s) differ word by word)
+main	libcd_sys	CdIntstr	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 52, built 48 (10 word(s) differ word by word)
+main	libcd_sys	CdReset	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 108, built 112 (12 word(s) differ word by word)
+main	libgpu_sys	ClearImage2	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 152, built 160 (14 word(s) differ word by word)
+main	libgpu_sys	ClearOTag	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 200, built 208 (41 word(s) differ word by word)
+main	libgpu_sys	ClearOTagR	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 172, built 176 (19 word(s) differ word by word)
+main	libgpu_sys	DrawOTag2	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 252, built 256 (1 word(s) differ word by word)
+main	libgpu_sys	DrawOTagEnv	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 216, built 400 (68 word(s) differ word by word)
+main	libgpu_sys	DrawSync	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 104, built 112 (2 word(s) differ word by word)
+main	libgpu_sys	DrawSyncCallback	deepseek/deepseek-v4.1-flash-1214	4	24 word(s) differ
+main	libgpu_sys	LoadImage2	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 236, built 240 (6 word(s) differ word by word)
+main	libgpu_sys	MoveImage	deepseek/deepseek-v4.1-flash-1214	6	size differs: retail 184, built 192 (27 word(s) differ word by word)
+main	libgpu_sys	SetDispMask	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 152, built 144 (38 word(s) differ word by word)
+main	libgpu_sys	SetDrawStp	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 40, built 48 (2 word(s) differ word by word)
+main	libgpu_sys	SetGraphDebug	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 92, built 112 (25 word(s) differ word by word)
+main	libgpu_sys	SetGraphQueue	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 164, built 176 (44 word(s) differ word by word)
+main	libgpu_sys	SetPriority	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 40, built 48 (2 word(s) differ word by word)
+main	libgpu_sys	StoreImage2	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 236, built 240 (1 word(s) differ word by word)
+main	libpad_padcmd	_padGetActSize	deepseek/deepseek-v4.1-flash-1214	4	5 word(s) differ
+main	libpad_padcmd	_padLoadActInfo	deepseek/deepseek-v4.1-flash-1214	6	25 word(s) differ
+main	libpad_padcmd	_padSendAtLoadInfo	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libpad_padcmd	_padSetActAlign	deepseek/deepseek-v4.1-flash-1214	4	7 word(s) differ
+main	libpad_padcmd	_padSetMainMode	deepseek/deepseek-v4.1-flash-1214	5	22 word(s) differ
+main	libpad_padentry	PadChkMtap	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 76, built 80 (14 word(s) differ word by word)
+main	libpad_padentry	PadInfoAct	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 212, built 224 (3 word(s) differ word by word)
+main	libpad_padentry	PadInfoComb	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 168, built 176 (2 word(s) differ word by word)
+main	libpad_padentry	PadInfoMode	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 248, built 256 (2 word(s) differ word by word)
+main	libpad_padentry	PadSetAct	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 72, built 80 (2 word(s) differ word by word)
+main	libpad_padentry	PadSetActAlign	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 56, built 64 (2 word(s) differ word by word)
+main	libpad_padentry	PadSetMainMode	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 72, built 80 (2 word(s) differ word by word)
+main	libpad_padmain	PadEnableCom	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 280, built 260 (63 word(s) differ word by word)
+main	libpad_padmain	_padChkVsync	deepseek/deepseek-v4.1-flash-1214	5	4 word(s) differ
+main	libpad_padmain	_padClrIntSio0	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 144, built 148 (35 word(s) differ word by word)
+main	libpad_padmain	_padSetVsyncParam	deepseek/deepseek-v4.1-flash-1214	4	4 word(s) differ
+main	libpad_padmain	_padStartCom	deepseek/deepseek-v4.1-flash-1214	6	50 word(s) differ (1 of them relocations to the wrong address)
+main	libpad_padmain	_padStopCom	deepseek/deepseek-v4.1-flash-1214	4	5 word(s) differ
+main	libpad_padmain	_padWaitRXready	deepseek/deepseek-v4.1-flash-1214	5	4 word(s) differ
+main	libsnd_midiread	_SsSeqPlay	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 252, built 256 (63 word(s) differ word by word)
+main	libsnd_miditime	_SsReadDeltaValue	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 164, built 168 (42 word(s) differ word by word)
+main	libsnd_replay	_SsSndReplay	deepseek/deepseek-v4.1-flash-1214	5	7 word(s) differ
+main	libsnd_ssinit	_SsInit	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 232, built 236 (42 word(s) differ word by word)
+main	libsnd_ssinit_c	SsInit	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libsnd_sssattr	SsSetSerialAttr	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libsnd_sssmv	SsSetMVol	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libsnd_ssstart	SsStart	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libsnd_ssstart	SsStart2	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libsnd_ssstop	SsSepStop	deepseek/deepseek-v4.1-flash-1214	4	6 word(s) differ
+main	libsnd_ssstop	SsSeqStop	deepseek/deepseek-v4.1-flash-1214	4	5 word(s) differ
+main	libsnd_sssv	SsSetSerialVol	deepseek/deepseek-v4.1-flash-1214	5	2 word(s) differ
+main	libsnd_ut_keyv	SsUtKeyOffV	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 116, built 104 (25 word(s) differ word by word)
+main	libsnd_vm_n2p	SsPitchFromNote	deepseek/deepseek-v4.1-flash-1214	4	61 word(s) differ
+main	libsnd_vm_nowof	_SsVmKeyOffNow	deepseek/deepseek-v4.1-flash-1214	4	43 word(s) differ (1 of them relocations to the wrong address)
+main	libsnd_vm_seq	_SsVmGetSeqLVol	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 72, built 76 (13 word(s) differ word by word)
+main	libsnd_vm_seq	_SsVmGetSeqRVol	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 72, built 76 (13 word(s) differ word by word)
+main	libsnd_vm_seq	_SsVmGetSeqVol	deepseek/deepseek-v4.1-flash-1214	4	10 word(s) differ (1 of them relocations to the wrong address)
+main	libsnd_vm_seq	_SsVmSeqKeyOff	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 184, built 196 (45 word(s) differ word by word)
+main	libsnd_vm_vsu	_SsVmVSetUp	deepseek/deepseek-v4.1-flash-1214	6	size differs: retail 192, built 200 (47 word(s) differ word by word)
+main	libsnd_vs_vab	SsVabClose	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 128, built 124 (24 word(s) differ word by word)
+main	libsnd_vs_vh	SsVabFakeHead	deepseek/deepseek-v4.1-flash-1214	4	6 word(s) differ
+main	libsnd_vs_vh	SsVabOpenHeadSticky	deepseek/deepseek-v4.1-flash-1214	4	6 word(s) differ
+main	libsnd_vs_vh2	SsVabOpenHead	deepseek/deepseek-v4.1-flash-1214	4	4 word(s) differ
+main	libsnd_vs_vtb	SsVabTransBody	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 192, built 200 (47 word(s) differ word by word)
+main	libsnd_vs_vtc	SsVabTransCompleted	deepseek/deepseek-v4.1-flash-1214	4	2 word(s) differ
+main	libspu_s_ini	_SpuInit	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 232, built 256 (51 word(s) differ word by word)
+main	libspu_s_it	_spu_setInTransfer	deepseek/deepseek-v4.1-flash-1214	6	size differs: retail 40, built 32 (10 word(s) differ word by word)
+main	libspu_s_m_f	SpuFree	deepseek/deepseek-v4.1-flash-1214	4	12 word(s) differ
+main	libspu_s_m_init	SpuInitMalloc	deepseek/deepseek-v4.1-flash-1214	5	18 word(s) differ
+main	libspu_s_m_util	_SpuIsInAllocateArea	deepseek/deepseek-v4.1-flash-1214	7	28 word(s) differ
+main	libspu_s_m_util	_SpuIsInAllocateArea_	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 140, built 136 (31 word(s) differ word by word)
+main	libspu_s_snc	SpuSetNoiseClock	deepseek/deepseek-v4.1-flash-1214	5	9 word(s) differ
+main	libspu_s_snv	SpuSetNoiseVoice	deepseek/deepseek-v4.1-flash-1214	4	4 word(s) differ
+main	libspu_s_srv	SpuSetReverbVoice	deepseek/deepseek-v4.1-flash-1214	4	4 word(s) differ
+main	libspu_s_stm	SpuSetTransferMode	deepseek/deepseek-v4.1-flash-1214	5	10 word(s) differ
+main	libspu_s_stsa	SpuSetTransferStartAddr	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 92, built 88 (13 word(s) differ word by word)
+main	libspu_spu	_spu_FiDMA	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 188, built 192 (22 word(s) differ word by word)
+main	libspu_spu	_spu_Fr_	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 168, built 176 (19 word(s) differ word by word)
+main	libspu_spu	_spu_FsetRXXa	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 164, built 160 (33 word(s) differ word by word)
+main	libspu_spu	_spu_Fw1ts	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 92, built 96 (8 word(s) differ word by word)
 ovl1	game_800CC5D8	func_800CCC90	z-ai/glm-5.3-flash	4	size differs: retail 184, built 188 (34 word(s) differ word by word)
 ovl1	game_800CC5D8	func_800CCD48	z-ai/glm-5.3-flash	7	size differs: retail 240, built 248 (44 word(s) differ word by word)
 ovl1	game_800CC5D8	func_800CCE38	z-ai/glm-5.3-flash	4	size differs: retail 96, built 104 (23 word(s) differ word by word)

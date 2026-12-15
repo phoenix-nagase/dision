@@ -9,6 +9,18 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
+struct PadStateInternal {
+    char pad0[0x10];
+    struct PadStateInternal *field10;
+    char pad14[0x1c];
+    unsigned char *field30;
+    unsigned int field34;
+    unsigned char field38;
+    char pad39[0x10];
+    unsigned char field49;
+};
+extern void *(*D_80194EBC)(int);
+
 /* LIBPAD PADENTRY.OBJ: the public entries, each a call of PADMAIN.OBJ's. */
 int _padChkVsync(void);
 void _padStartCom(void);
@@ -28,7 +40,28 @@ void PadStopCom(void) {
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadChkMtap);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadGetState);
+int PadGetState(int port)
+{
+    struct PadStateInternal *p;
+
+    p = (struct PadStateInternal *)D_80194EBC(port);
+    if ((p->field34 & 0xFFFF0000) == 0) {
+        if (p == p->field10 || p->field38 == 0) {
+            if (*(p->field30) == 0) {
+                return p->field49;
+            }
+        }
+    }
+    switch (p->field49) {
+    case 2:
+        return 1;
+    case 3:
+        return 1;
+    case 6:
+        return 4;
+    }
+    return p->field49;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadInfoMode);
 
