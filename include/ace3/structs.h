@@ -616,7 +616,7 @@ typedef struct {
     u8 f3;
     VECTOR f4;
     SVECTOR f14;
-    char pad1C;
+    u8 f1C;
     u8 f1D;
     u8 f1E;
     char pad1F;
