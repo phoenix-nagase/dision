@@ -140,7 +140,32 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CEDA8);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CF1DC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CF364);
+#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
+#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+
+void func_800CF364(void)
+{
+    OVL2_GS->f1C4 = 0;
+    OVL2_GS->f50 = 0;
+    OVL2_GS->f7D = 1;
+    func_800DEE08(1, 1, 0, 0x28);
+    func_800DEE08(2, 1, 0, 0x28);
+    func_800DE79C();
+    func_800E11F4(1, 0);
+    func_800DECA8(0, 2);
+    if (OVL2_GS->f7E == 4) {
+        func_800DEBB8(0, 1);
+        func_800DECA8(0, 0);
+        func_800DEE08(0xF, 1, 0, 0x19);
+        OVL2_GS->f7E = 0;
+    }
+    func_800DEDF0(0, 7);
+    func_800DEDF0(2, 0);
+    func_800DEF94(1, OVL2_GS->f7E + 1);
+    OVL2_GS->fC4 = ((int (*)(int, int))func_800FE6E0)(OVL2_CX->f38C, OVL2_CX->f38E);
+    func_8002DB4C(0x5A);
+    func_800F3218(0);
+}
 
 void func_800CF494(void) {
     int *p;

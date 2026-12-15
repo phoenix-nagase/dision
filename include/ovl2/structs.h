@@ -206,7 +206,8 @@ typedef struct {
     int f12C;
     char pad130[0x38C - 0x130];
     short f38C;
-    char pad38E[0x957 - 0x38E];
+    short f38E;
+    char pad390[0x957 - 0x390];
     u8 f957;
     char pad958[0x95E - 0x958];
     u8 f95E;
@@ -223,7 +224,8 @@ typedef struct {
     int f50;
     char pad54[0x7D - 0x54];
     u8 f7D;
-    char pad7E[2];
+    u8 f7E;
+    char pad7F;
     int f80;
     short f84, f86;
     short f88, f8A;
@@ -231,7 +233,8 @@ typedef struct {
     int fB8;
     char padBC[4];
     int fC0;
-    char padC4[0xD0 - 0xC4];
+    int fC4;
+    char padC8[0xD0 - 0xC8];
     int fD0;
     int fD4;
     short fD8, fDA, fDC, fDE;
@@ -241,7 +244,8 @@ typedef struct {
     int f118;
     char pad11C[0x130 - 0x11C];
     int f130;
-    char pad134[0x1C6 - 0x134];
+    char pad134[0x1C4 - 0x134];
+    short f1C4;
     short f1C6;
     int f1C8;
     int f1CC;
@@ -293,5 +297,28 @@ typedef struct {
     u8 f5;
     u16 f6;
 } Ovl2Ent;
+
+/* Record D_80112DD0 points to (a menu list: two index bytes at 2 and 3, a byte table at 0x204, two words at 0x258). */
+typedef struct {
+    u8 f0, f1, f2, f3;
+    char pad4[0x204 - 4];
+    u8 f204[1];
+    char pad205[0x258 - 0x205];
+    int f258;
+    int f25C;
+} Ovl2Dd0;
+
+/* Record the pointer at D_80112DC0 + 0x5C points to (per-object flag bytes). */
+typedef struct {
+    u8 f0, f1, f2;
+    char pad3[0x32 - 3];
+    u8 f32, f33, f34;
+} Ovl2Dc0_Rec;
+
+/* Block D_80112DC0 points to. */
+typedef struct {
+    char pad0[0x5C];
+    Ovl2Dc0_Rec *f5C;
+} Ovl2Dc0;
 
 #endif /* OVL2_STRUCTS_H */
