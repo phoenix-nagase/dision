@@ -254,7 +254,27 @@ void func_80050534(s32 arg0)
     p->f61 = 8;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800505DC);
+void func_800505DC(s32 arg0, VECTOR *arg1)
+{
+    s32 v;
+    func_80050690(arg0, arg1);
+    v = D_800BCEB0->f10 + 0x4000000;
+    if (arg1->vx < v) {
+        arg1->vx = v;
+    }
+    v = D_800BCEB0->f14 - 0x4000000;
+    if (v < arg1->vx) {
+        arg1->vx = v;
+    }
+    v = D_800BCEB0->f18 + 0x4000000;
+    if (arg1->vz < v) {
+        arg1->vz = v;
+    }
+    v = D_800BCEB0->f1C - 0x4000000;
+    if (v < arg1->vz) {
+        arg1->vz = v;
+    }
+}
 
 void func_80050690(s32 arg0, VECTOR *arg1)
 {

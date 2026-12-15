@@ -28,6 +28,7 @@ void func_800451AC(VECTOR *, VECTOR *, VECTOR *);
 extern void func_8004C998(void);
 extern void func_8004E3A8(void);
 void func_800505DC(s32, VECTOR *);
+extern void func_80050690(s32 arg0, VECTOR *arg1);
 void func_80051414(void);
 void func_80051498(void);
 void func_8005157C(void);
