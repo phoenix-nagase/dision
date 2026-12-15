@@ -318,7 +318,31 @@ s32 func_800277F0(char *x, int y, int val, int digits)
     return (s32)func_80027608((int)x, y, p);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800278A8);
+u32 *func_800278A8(u32 *ot, u32 *prim)
+{
+    Unk800BCB98_4 *e;
+    s32 i;
+    s32 n;
+
+    n = D_800BCB98->f0;
+    e = D_800BCB98->f4;
+    for (i = 0; i < n; i++) {
+        prim[1] = 0x64808080;
+        prim[2] = e->f0;
+        prim[3] = e->f4;
+        e++;
+        prim[4] = 0x60006;
+        *prim = *ot | 0x04000000;
+        *ot = ((u32)prim << 8) >> 8;
+        prim += 5;
+    }
+    setlen(prim, 1);
+    prim[1] = 0xE1000015;
+    addPrim(ot, prim);
+    D_800BCE68 = 0x100010;
+    D_800BCB98->f0 = 0;
+    return prim + 2;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027990);
 
