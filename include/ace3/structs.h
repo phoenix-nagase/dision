@@ -722,4 +722,7 @@ typedef struct { s16 f0; s16 f2; s16 f4; char pad6[2]; } Unk800BCD94;
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
 typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCE94;
 
+/* One of the 4-byte entries D_800BD034 points to: which of two things to start and its argument. */
+typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BD034;
+
 #endif /* ACE3_STRUCTS_H */

@@ -186,5 +186,10 @@ s32 func_80053214(s32, u32);
 s32 func_800535D4(s32, u32);
 s32 func_8004D800(s32 arg0);
 void func_80083CA4(VECTOR *, Unk800BCE60_28 *, s32);
+void func_80041654(void);
+s32 func_8002D544(void);
+s32 func_80056634(void);
+s32 func_80056778(void);
+void func_800565E8(s32 arg0);
 
 #endif /* ACE3_FUNCTIONS_H */
