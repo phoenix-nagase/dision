@@ -1,55 +1,50 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 236, built 260 (64 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 2 of 2: 40 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
-
-extern char *D_800BCE5C;
-extern char *D_800BCEF8;
-extern char *D_800BCEC0;
+#include "ace3/functions.h"
 
 int func_8004409C(int i)
 {
-    short *p;
-    short *c;
-    short *q;
+    Unk800BCE4C *p;
+    Unk800BCF24 *c;
+    Unk800BCEC0 *q;
     int v;
     int lim;
     unsigned u;
 
-    p = *(short **)(D_800BCE5C + i * 4);
-    c = *(short **)(D_800BCEF8 + i * 64 + 0x14);
-    q = (short *)(D_800BCEC0 + i * 184);
-    q[0x42] = 0;
-    q[0x41] = 0;
-    q[0x40] = 0;
+    p = D_800BCE5C[i];
+    c = D_800BCEF8[i].f14;
+    q = &D_800BCEC0[i];
+    q->f80.vz = 0;
+    q->f80.vy = 0;
+    q->f80.vx = 0;
 
-    v = p[0xE];
-    u = *(unsigned short *)&p[0xE];
+    v = p->f18.vz;
+    u = (unsigned short)p->f18.vz;
     if (v != 0) {
         v = -v;
-        lim = c[0xC];
+        lim = (short)c->f18;
         if (lim < v)
             v = lim;
-        lim = c[0xE];
-        if (v < -lim)
-            v = -lim;
-        u = u + v;
-        p[0xE] = u;
+        lim = -lim;
+        if (v < lim)
+            v = lim;
+        p->f18.vz = u + v;
         return 1;
     }
 
-    v = p[0xC];
-    u = *(unsigned short *)&p[0xC];
+    v = p->f18.vx;
+    u = (unsigned short)p->f18.vx;
     if (v == 0)
         return 0;
     v = -v;
-    lim = c[0xD];
+    lim = (short)c->f1A;
     if (lim < v)
         v = lim;
-    lim = c[0xE];
-    if (v < -lim)
-        v = -lim;
-    u = u + v;
-    p[0xC] = u;
+    lim = (short)c->f1C;
+    if (v < lim)
+        v = lim;
+    p->f18.vx = u + v;
     return 1;
 }

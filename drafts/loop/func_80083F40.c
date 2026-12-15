@@ -1,9 +1,9 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 160, built 208 (52 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 2 of 2: size differs: retail 160, built 176 (44 word(s) differ word by word) */
 #include "common.h"
+#include "ace3/structs.h"
+#include "ace3/functions.h"
+#include "ace3/variables.h"
 
-/* The mtc2/mfc2/sqr instructions are handwritten; the surrounding arithmetic
-   is compiled C. GTE access goes through the intrinsics provided by
-   common.h (declared there, not redefined here). */
 extern short D_800B6DD4[];
 
 int func_80083F40(int a0, int a1, int a2)
@@ -11,18 +11,23 @@ int func_80083F40(int a0, int a1, int a2)
     int sum;
     int e;
     int t;
+    int n;
+    short x = a0;
+    short y = a1;
+    short z = a2;
 
-    gte_mtc2_9(a0);
-    gte_mtc2_10(a1);
-    gte_mtc2_11(a2);
-    gte_sqr0();
-    sum = gte_mfc2_25() + gte_mfc2_26() + gte_mfc2_27();
-    gte_mtc2_30(sum);
+    sum = x * x + y * y + z * z;
 
     if (sum <= 0)
         return 0;
 
-    e = gte_mfc2_31() & 0xFE;
+    n = 0;
+    t = sum;
+    while (t > 0) {
+        t <<= 1;
+        n++;
+    }
+    e = n & 0xFE;
     if (e < 0x18)
         t = sum >> (0x18 - e);
     else

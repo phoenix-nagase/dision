@@ -1,20 +1,20 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 144, built 152 (37 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 2: 24 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/variables.h"
 #include "ace3/functions.h"
 
-u32 *func_800363B0(u32 *a0, u32 *a1, unsigned short a2, short a3,
-                   unsigned short a4, short a5, unsigned short a6, short a7)
+u_long *func_800363B0(int a0, u_long *a1, int a2, int a3, int a4, int a5, int a6, int a7)
 {
-    u32 m = 0xFFFFFF;
+    u_long *ot = (u_long *)a0;
 
     a1[0] = 0x05000000;
     a1[1] = 0x01000000;
+    a1[3] = (a2 & 0xFFFF) | (a3 << 16);
     a1[2] = 0x80000000;
-    a1[3] = a2 | (a3 << 16);
-    a1[4] = a4 | (a5 << 16);
-    a1[5] = a6 | (a7 << 16);
-    a1[0] = (a1[0] & 0xFF000000) | (a0[0] & m);
-    a0[0] = (a0[0] & 0xFF000000) | ((u32)a1 & m);
+    a1[4] = (a4 & 0xFFFF) | (a5 << 16);
+    a1[5] = (a6 & 0xFFFF) | (a7 << 16);
+    a1[0] = (a1[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
+    ot[0] = (ot[0] & 0xFF000000) | ((u_long)a1 & 0xFFFFFF);
     return a1 + 6;
 }
