@@ -372,4 +372,15 @@ typedef struct {
     s32 f1C;
 } Unk80093944;
 
+/* A vertex func_80096518 averages: a position, a colour and a texture coordinate. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s16 f4;
+    char pad6[6];
+    u32 fC;
+    char pad10[2];
+    u16 f12;
+} Unk80096518;
+
 #endif /* ACE3_STRUCTS_H */

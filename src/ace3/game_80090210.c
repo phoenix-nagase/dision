@@ -387,7 +387,18 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800962B8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800963F8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096518);
+#define AVG_BYTES(a, b) \
+    (((((a) & 0xFF00FF) + ((b) & 0xFF00FF)) >> 1 & 0xFF00FF) | \
+     ((((a) & ~0xFF00FF) + ((b) & ~0xFF00FF)) >> 1 & ~0xFF00FF))
+
+void func_80096518(Unk80096518 *a0, Unk80096518 *a1, Unk80096518 *a2)
+{
+    a0->f0 = (a1->f0 + a2->f0) >> 1;
+    a0->f2 = (a1->f2 + a2->f2) >> 1;
+    a0->f4 = (a1->f4 + a2->f4) >> 1;
+    a0->fC = AVG_BYTES(a1->fC, a2->fC);
+    a0->f12 = AVG_BYTES(a1->f12, a2->f12);
+}
 
 int func_800965D4(short *a0)
 {
