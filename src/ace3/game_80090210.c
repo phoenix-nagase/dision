@@ -327,7 +327,74 @@ void func_80092B80(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092D90);
+void func_80092D90(Unk80093324 *a0)
+{
+    Unk800BCF90_1098 *e;
+    Unk800BCF90_1098 *e2;
+    int s;
+    int x;
+    int y;
+    int z;
+    int vx;
+    int vy;
+    int vz;
+
+    if (((*(s32 *)&D_800BCE54->fC + a0->f2) & 1) == 0)
+    {
+        s = a0->fA;
+        x = a0->fC + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
+        y = a0->f10 + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
+        z = a0->f14 + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
+        if (((*(u32 *)a0 >> 14) & 1) && (rand() & 3))
+        {
+            e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+            if (e != 0)
+            {
+                e->f2 = 10;
+                e->f0 = 0;
+                e->f4 = x;
+                e->f8 = y;
+                e->fC = z;
+                e->f16 = 0;
+                e->f18 = 0x100;
+                e->f1A = (s * ((rand() & 0x3F) + 0x3A)) >> 12;
+            }
+        }
+        e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+        if (e != 0)
+        {
+            e->f0 = -3;
+            e->f2 = 0x28;
+            e->f4 = x;
+            e->f8 = y;
+            e->fC = z;
+            e->f16 = 0;
+            e->f18 = 0x210;
+            e->f1A = (s * ((rand() & 0x7F) + 0x4C)) >> 12;
+        }
+        if (((*(u32 *)a0 >> 13) & 1) && (rand() & 1))
+        {
+            e2 = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+            if (e2 != 0)
+            {
+                vx = (u16)a0->f4 << 16;
+                vy = (u16)a0->f6 << 16;
+                vz = (u16)a0->f8 << 16;
+                e2->f0 = 0;
+                e2->f2 = (rand() & 7) + 0x14;
+                e2->f18 = 0;
+                e2->f1A = (rand() & 7) + 0xC;
+                e2->f4 = x + (vx >> 16);
+                e2->f8 = y + (vy >> 16);
+                e2->fC = z + (vz >> 16);
+                e2->f10 = (vx >> 17) + (rand() & 0xFF) - 0x80;
+                e2->f12 = (vy >> 17) + (rand() & 0xFF) - 0x80;
+                e2->f14 = (vz >> 17) + (rand() & 0xFF) - 0x80;
+                e2->f16 = 0x188;
+            }
+        }
+    }
+}
 
 void func_80093040(Unk8009351C *a0)
 {
