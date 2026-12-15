@@ -55,7 +55,34 @@ void func_80092AB8(void)
     D_800BCF90->f3B28 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092B04);
+Unk800BCF90_60C *func_80092B04(void)
+{
+    int i;
+    int bit;
+    u32 m;
+    Unk800BCF90_60C *e;
+    Unk800BCF90_600 *q;
+
+    q = &D_800BCF90->f600;
+    for (i = 0; i < 3; i++)
+    {
+        m = q->f0[i];
+        if (m != -1)
+        {
+            bit = 1;
+            e = q->fC[i];
+            while (m & bit)
+            {
+                bit <<= 1;
+                e++;
+            }
+            q->f0[i] = m | bit;
+            q->fA8C[i] |= bit;
+            return e;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092B80);
 
