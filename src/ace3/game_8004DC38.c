@@ -27,6 +27,7 @@ Unk800BCEAC *D_800BCEAC;
 Unk800BD030 *D_800BD030;
 Unk800BCEFC *D_800BCEFC;
 Unk800BD020 *D_800BD020;
+Unk800BCEB4 *D_800BCEB4;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -292,7 +293,17 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055DFC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055E64);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055ED8);
+u8 *func_80055ED8(u8 *arg0)
+{
+    u8 *end = arg0 + *arg0;
+    arg0++;
+    if (D_800BCEB4->f2E > D_800BCEB4->f2D) {
+        func_80054EBC(arg0 + 1);
+    } else {
+        func_80054EBC(arg0 + *arg0);
+    }
+    return end;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80055F3C);
 
