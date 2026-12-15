@@ -1330,7 +1330,7 @@ void func_80069158(Unk800BD080_C8 *r)
     s32 uv;
 
     if (r->f8 == 1) {
-        goto L;
+        goto L; /* FAKE(goto): enters the f8 == 0 arm past its increment */
     }
     if (r->f8 < 2) {
         if (r->f8 == 0) {
@@ -2336,7 +2336,6 @@ s32 func_8007A0F0(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
-    s32 len;
 
     switch (p->f0) {
     case 0:
