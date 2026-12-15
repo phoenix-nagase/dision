@@ -85,6 +85,15 @@ typedef struct {
     u8 r2, g2, b2, p2;
 } Ovl2PolySrcG3;
 
+/* Source of a POLY_G4: four points, then a colour per vertex at 0x10/0x14/0x18/0x1C (abe flag in the first). */
+typedef struct {
+    short x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r0, g0, b0, abe;
+    u8 r1, g1, b1, p1;
+    u8 r2, g2, b2, p2;
+    u8 r3, g3, b3, p3;
+} Ovl2PolySrcG4;
+
 /* The camera block D_800BCE54 points to (ace3 has the same type in more detail). */
 typedef struct {
     char pad0[4];
@@ -168,7 +177,9 @@ typedef struct {
     int f130;
     char pad134[0x1C6 - 0x134];
     short f1C6;
-    char pad1C8[0x1E0 - 0x1C8];
+    int f1C8;
+    int f1CC;
+    char pad1D0[0x1E0 - 0x1D0];
     short f1E0[1];
     char pad1E2[0x274 - 0x1E2];
     int f274;
