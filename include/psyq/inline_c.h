@@ -120,4 +120,15 @@
     : : "r"(r0) : "$2", "$3")
 #define gte_strgbo(r0, o) __asm__ volatile("swc2 $22, " #o "(%0)" : : "r"(r0) : "memory")
 
+/* More of the same, from the second half of game_80090210. */
+#define gte_stsv(r0) __asm__ volatile( \
+    "mfc2 $12, $9\n\tmfc2 $13, $10\n\tmfc2 $14, $11\n\t" \
+    "sh $12, 0(%0)\n\tsh $13, 2(%0)\n\tsh $14, 4(%0)" \
+    : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_rtv0_b() __asm__ volatile("mvmva 1, 0, 0, 3, 0")
+#define gte_rtv1_b() __asm__ volatile("mvmva 1, 0, 1, 3, 0")
+#define gte_rtv2_b() __asm__ volatile("mvmva 1, 0, 2, 3, 0")
+#define gte_mtc2_n(r0, n) __asm__ volatile("mtc2 %0, $" #n "\n\tnop" : : "r"(r0))
+#define gte_nop() __asm__ volatile("nop")
+
 #endif

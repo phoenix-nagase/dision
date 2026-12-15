@@ -97,6 +97,8 @@ extern void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1);
 extern u_long *func_800962B8(u_long *, u_long *);
 extern int func_800965D4(short *a0);
 extern int func_80096A48(int);
+int func_80098DBC(VECTOR *, VECTOR *, int, void *, int);
+int func_80099894(VECTOR *, VECTOR *, int, int, void *);
 extern void func_8009B6AC(void);
 extern void SsUtReverbOff(void);
 extern void SpuWrite0(int data);

@@ -12,6 +12,7 @@ Unk800BCE48 *D_800BCE48;
 int D_800BCE30;
 int D_800BCE34;
 RECT D_800BCE38;
+Unk800BCE54 *D_800BCE54;
 extern s16 D_800B6DD4[];
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
@@ -912,7 +913,33 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A484);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A5D0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A800);
+int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
+{
+    char buf[0x240];
+    VECTOR v0;
+    VECTOR v1;
+    int r;
+    int t;
+    Unk800BCE54_244 *q;
+
+    q = &D_800BCE54->f244;
+    t = q->f4;
+    v0.vx = a0->vx >> 12;
+    v0.vy = a0->vy >> 12;
+    v0.vz = a0->vz >> 12;
+    v1.vx = a1->vx >> 12;
+    v1.vy = a1->vy >> 12;
+    v1.vz = a1->vz >> 12;
+    func_80098DBC(&v0, &v1, a3, buf, t);
+    v1.vx -= v0.vx;
+    v1.vy -= v0.vy;
+    v1.vz -= v0.vz;
+    r = func_80099894(&v1, out, a3, q->f8, buf);
+    out->vx += a0->vx;
+    out->vy += a0->vy;
+    out->vz += a0->vz;
+    return r;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A944);
 

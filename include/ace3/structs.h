@@ -150,6 +150,12 @@ typedef struct {
     char pad0[4];
     s32 f4;
     s32 f8;
+} Unk800BCE54_244;
+
+typedef struct {
+    char pad0[4];
+    s32 f4;
+    s32 f8;
     s16 fC;
     char padE[2];
     u_long *f10;
@@ -157,6 +163,8 @@ typedef struct {
     Unk800BCE54_28 *f28;
     char pad2C[0x20];
     MATRIX f4C;
+    char pad6C[0x1D8];
+    Unk800BCE54_244 f244;
 } Unk800BCE54;
 
 /* The scratchpad as the drawing functions of game_800581C4 lay it out. */
@@ -434,5 +442,15 @@ typedef struct {
     s32 f24;
     s32 f28;
 } Unk80098714;
+
+/* The fifth argument of func_80099894 as func_8009A484 fills it. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s16 f4;
+    s32 f8;
+    char padC[8];
+    s32 f14;
+} Unk8009A484;
 
 #endif /* ACE3_STRUCTS_H */
