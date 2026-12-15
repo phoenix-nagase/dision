@@ -403,4 +403,16 @@ typedef struct {
     int fE4;
 } Ovl2Dd;
 
+/* The scratch record D_80112DB4 points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
+typedef struct { short f0, f2, f4, f6; } Ovl2Cur;
+typedef struct { int w0, w4; } Ovl2CurW;
+
+/* Source of a gated LINE_F2 or TILE: two points (or position and size), a colour and the abe flag, a gate index at 0xC and its value at 0xE. */
+typedef struct {
+    short x0, y0, x1, y1;
+    u8 r, g, b, abe;
+    short fC, fE;
+    int f10;
+} Ovl2PrimSrcG;
+
 #endif /* OVL2_STRUCTS_H */

@@ -2,6 +2,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
 extern char D_80112DF0[];
@@ -13,6 +14,8 @@ extern unsigned char D_8010A3A8;
 extern int *D_800BCE54;
 extern char D_800CCE10[];
 extern void *D_80112DEC;
+extern Ovl2Cur *D_80112DB4;
+extern int (*D_8010AEAC[])(void);
 extern void (*D_8010984C[])(int);
 extern char D_8010A784[], D_8010A794[], D_8010A7A0[], D_8010A7B0[];
 extern char D_8010A8F0[], D_8010A9E0[], D_8010AA80[], D_8010AB50[];
@@ -611,7 +614,35 @@ int func_800E01AC(int arg) {
     return arg + 0x10;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E01C4);
+Ovl2PrimSrcG *func_800E01C4(Ovl2PrimSrcG *s, u_long *ot, short *off)
+{
+    LINE_F2 *q;
+    Ovl2PrimSrcG *r = s;
+    int t;
+
+    s++;
+    if (r->fC != 0 && r->fE != ((u8 *)D_80112DC0[0x17])[r->fC]) {
+        return s;
+    }
+    q = (LINE_F2 *)D_80112DC0[1];
+    D_80112DC0[1] = (int)(q + 1);
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | (r->y1 << 16);
+    if (D_8010AEAC[((short *)D_80112DC0[0xF])[5]]() == 0) {
+        return s;
+    }
+    q->x0 = D_80112DB4->f0 + off[2];
+    q->y0 = D_80112DB4->f2 + off[3];
+    q->x1 = D_80112DB4->f4 + off[2];
+    q->y1 = D_80112DB4->f6 + off[3];
+    t = r->r | (r->g << 8) | (r->b << 16);
+    setlen(q, 3);
+    *(int *)&q->r0 = t;
+    setcode(q, 0x40);
+    setSemiTrans(q, r->abe);
+    addPrim(&ot[((short *)D_80112DC0[0xF])[7]], q);
+    return s;
+}
 
 void func_800E03CC(void) {
 }
