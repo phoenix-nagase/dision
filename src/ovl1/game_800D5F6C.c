@@ -180,7 +180,82 @@ s32 func_800D6814(s32 arg0, s32 arg1)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D6AB4);
+s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 fd;
+    s32 r;
+    s32 sum;
+    s32 *p;
+    s32 i;
+
+    if (func_800D3D60() == 0) {
+        return 0;
+    }
+    if (((s16)((Unk800DDA48_2FC *)D_800DDA48->f2EC[arg1])->f4[9] >> D_800DDA48->f50) & 1) {
+        if (func_800D3D60() == 0) {
+            return 0;
+        }
+        if (D_800DDA48->f35A == 0) {
+            D_800DDA48->f35A = 1;
+            D_800DDA48->f358 = 0;
+        }
+        if (D_800DDA48->f336 == 0) {
+            fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x8001);
+            D_800DDA48->f3C = fd;
+            if (fd == -1) {
+                if (D_800DDA48->f358 < 3) {
+                    D_800DDA48->f358++;
+                    return 0;
+                }
+                D_800DDA48->f35A = 0;
+                func_800D3CE8();
+                D_800DDA48->f50 = 0;
+                return -1;
+            }
+            func_800AF3E8(fd, D_800DDA48->f50 * 0x180 + 0x1080 + arg1 * 0x900, 0);
+            func_800AF3F8(D_800DDA48->f3C, (s32)D_800DDA48->f2FC[D_800DDA48->f50], 0x180);
+            D_800DDA48->f336 = 1;
+        }
+        r = func_800D3EA8(arg0, 0);
+        if (r == -1) {
+            return 0;
+        }
+        func_800AF418(D_800DDA48->f3C);
+        D_800DDA48->f336 = 0;
+        if (r != 0) {
+            if (D_800DDA48->f358 < 3) {
+                D_800DDA48->f358++;
+                return 0;
+            }
+            D_800DDA48->f35A = 0;
+            func_800D3CE8();
+            D_800DDA48->f50 = 0;
+            return -1;
+        }
+        sum = 0x41434533;
+        p = (s32 *)D_800DDA48->f2FC[D_800DDA48->f50];
+        p++;
+        for (i = 0x5E; i >= 0; i--) {
+            sum ^= *p++;
+        }
+        if (*(s32 *)D_800DDA48->f2FC[D_800DDA48->f50] != sum) {
+            func_800D3CE8();
+            D_800DDA48->f35A = 0;
+            D_800DDA48->f50 = 0;
+            return 2;
+        }
+    }
+    if (D_800DDA48->f50 < 6) {
+        D_800DDA48->f50++;
+        return 0;
+    }
+    if (arg2 == 1) {
+        func_800D3CE8();
+    }
+    D_800DDA48->f35A = 0;
+    D_800DDA48->f50 = 0;
+    return 1;
+}
 
 s32 func_800D6D78(s32 arg0, s32 arg1)
 {

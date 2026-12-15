@@ -133,8 +133,7 @@ typedef struct {
     s32 *f2E8; /* a 0x80-byte header buffer */
     char *f2EC[3];
     char *f2F8;
-    Unk800DDA48_2FC *f2FC[2];
-    char pad304[0x10];
+    Unk800DDA48_2FC *f2FC[6]; 
     Unk800DDA48_2FC *f314;
     char pad318[0x1E];
     u8 f336;
