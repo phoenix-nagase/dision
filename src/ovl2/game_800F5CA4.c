@@ -342,7 +342,38 @@ int func_800F787C(void) {
     return tbl[p[1] * 6];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F78B0);
+int func_800F78B0(void)
+{
+    int mask;
+    int i;
+    int m;
+    int v;
+
+    mask = 0xF;
+    for (i = 1; i < 0x38; i++) {
+        if (i == 0x13 || i == 0x31 || i == 0x36)
+            continue;
+        v = ((unsigned char *)D_800BCE60)[i + 0xC1C];
+        m = 5;
+        if (v)
+            m = v;
+        v = ((unsigned char *)D_800BCE60)[i + 0xC58];
+        if (v && v < m)
+            m = v;
+        v = ((unsigned char *)D_800BCE60)[i + 0xC94];
+        if (v && v < m)
+            m = v;
+        if (m == 5)
+            return 0;
+        if (m >= 2)
+            mask &= ~8;
+        if (m >= 3)
+            mask &= ~4;
+        if (m >= 4)
+            mask &= ~2;
+    }
+    return mask;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7994);
 
