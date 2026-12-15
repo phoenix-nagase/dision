@@ -306,7 +306,8 @@ typedef struct {
     int f44;
     int f48;
     int f4C;
-    char pad50[0x128 - 0x50];
+    char pad50[0x124 - 0x50];
+    int f124;
     int f128;
     int f12C;
     int f130;
