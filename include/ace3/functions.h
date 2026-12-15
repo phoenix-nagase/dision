@@ -28,6 +28,7 @@ void func_80051498(void);
 void func_8005157C(void);
 void func_80051F88(s32);
 void func_80054EBC(u8 *);
+extern s32 func_80056164(u8 *p);
 void func_8005671C(s32);
 s32 func_80056A54(s32, s32);
 extern void func_80056C9C(void);
