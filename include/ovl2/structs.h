@@ -102,6 +102,18 @@ typedef struct {
     u8 r, g, b, abe;
 } Ovl2LineSrc4;
 
+/* Source of a LINE_F3 vertex set: three points, a colour and the abe flag. */
+typedef struct {
+    short x0, y0, x1, y1, x2, y2;
+    u8 r, g, b, abe;
+} Ovl2LineSrc3;
+
+/* Source of a LINE_F2 or TILE: two points (or position and size), a colour and the abe flag. */
+typedef struct {
+    short x0, y0, x1, y1;
+    u8 r, g, b, abe;
+} Ovl2PrimSrc2;
+
 /* Source of a POLY_G3: three points, then a colour per vertex at 0x10/0x14/0x18. */
 typedef struct {
     short x0, y0, x1, y1, x2, y2;
@@ -110,6 +122,15 @@ typedef struct {
     u8 r1, g1, b1, p1;
     u8 r2, g2, b2, p2;
 } Ovl2PolySrcG3;
+
+/* Source of a POLY_G4: four points, then a colour per vertex at 0x10/0x14/0x18/0x1C (abe flag in the first). */
+typedef struct {
+    short x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r0, g0, b0, abe;
+    u8 r1, g1, b1, p1;
+    u8 r2, g2, b2, p2;
+    u8 r3, g3, b3, p3;
+} Ovl2PolySrcG4;
 
 /* The camera block D_800BCE54 points to (ace3 has the same type in more detail). */
 typedef struct {
@@ -124,10 +145,16 @@ typedef struct {
 } Ovl2Cam_28;
 
 typedef struct {
-    char pad0[0x28];
+    char pad0[0x10];
+    int f10;
+    int f14;
+    int f18[2];
+    int f20[2];
     Ovl2Cam_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
+    char pad6C[0x250 - 0x6C];
+    int *f250;
 } Ovl2Cam;
 
 /* Two-halfword-pair entry of the block D_80112E18 points to. */
@@ -137,17 +164,25 @@ typedef struct {
 
 /* The block D_80112E18 points to (a ten-step cycle over f10, two phases at f38). */
 typedef struct {
-    char pad0;
+    u8 f0;
     u8 f1;
     u8 f2;
     u8 f3;
     u8 f4;
-    char pad5[0xB];
+    u8 f5;
+    char pad6[2];
+    int f8[2];
     int f10[10];
     Unk80112E18_38 f38[2];
     u16 f48;
     u16 f4A;
-    u16 f4C;
+    s16 f4C;
+    s16 f4E;
+    char f50[0x11050 - 0x50];
+    s16 f11050;
+    s16 f11052;
+    u16 f11054;
+    s16 f11056;
 } Unk80112E18;
 
 typedef struct {
@@ -158,5 +193,105 @@ typedef struct {
     short f24, f26, f28, f2A, f2C, f2E, f30, f32;
     int f34, f38, f3C, f40;
 } Ovl2Unk800BD044;
+
+/* The block D_800BCE60 points to (the game's context record); fields as far as typed. */
+typedef struct {
+    char pad0[4];
+    int f4;
+    int f8;
+    char pad0C[0x44 - 0xC];
+    int f44;
+    char pad48[0x128 - 0x48];
+    int f128;
+    int f12C;
+    char pad130[0x38C - 0x130];
+    short f38C;
+    char pad38E[0x957 - 0x38E];
+    u8 f957;
+    char pad958[0x95E - 0x958];
+    u8 f95E;
+    u8 f95F;
+    char pad960[0x96C - 0x960];
+    int f96C;
+} Ovl2Ctx;
+
+/* The block D_80112DC4 points to (graphics state: the ordering table, the frame counters). */
+typedef struct {
+    char pad0[8];
+    int f8;
+    char padC[0x50 - 0xC];
+    int f50;
+    char pad54[0x7D - 0x54];
+    u8 f7D;
+    char pad7E[2];
+    int f80;
+    short f84, f86;
+    short f88, f8A;
+    char pad8C[0xB8 - 0x8C];
+    int fB8;
+    char padBC[4];
+    int fC0;
+    char padC4[0xD0 - 0xC4];
+    int fD0;
+    int fD4;
+    short fD8, fDA, fDC, fDE;
+    char padE0[0xF4 - 0xE0];
+    int fF4;
+    char padF8[0x118 - 0xF8];
+    int f118;
+    char pad11C[0x130 - 0x11C];
+    int f130;
+    char pad134[0x1C6 - 0x134];
+    short f1C6;
+    int f1C8;
+    int f1CC;
+    int f1D0;
+    char pad1D4[0x1E0 - 0x1D4];
+    short f1E0[1];
+    char pad1E2[0x274 - 0x1E2];
+    int f274;
+    int f278[1];
+} Ovl2Gs;
+
+/* The record D_80112E10 points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */
+typedef struct {
+    short f0;
+    short f2;
+    int f4;
+    int f8;
+    int fC;
+    int f10;
+    char pad14[0x120 - 0x14];
+    int f120;
+    int f124[6];
+} Ovl2Menu;
+
+/* Record D_80112E14 points to (read as three halfwords at 6, 8 and 0xA). */
+typedef struct {
+    char pad0[6];
+    u16 f6;
+    s16 f8;
+    s16 fA;
+} Ovl2Unk80112E14;
+
+/* The record D_80112E0C points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
+typedef struct {
+    int f0;
+    int f4;
+    int f8;
+    int fC;
+    int f10;
+    int f14;
+    char pad18[0x1018 - 0x18];
+    int f1018;
+} Ovl2Snd;
+
+/* Entry of the table D_800BCE5C points to (flag byte at 5, halfword at 6). */
+typedef struct {
+    int f0;
+    char pad4;
+    u8 f5;
+    u16 f6;
+} Ovl2Ent;
 
 #endif /* OVL2_STRUCTS_H */
