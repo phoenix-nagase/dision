@@ -53,4 +53,11 @@ typedef struct {
     short fA;
 } Unk80112DC4_16C;
 
+typedef struct {
+    char pad0[0x54];
+    unsigned short f54[2];
+    unsigned short f58[2];
+    char f5C[2][15][0x14];
+} Unk80112DF0;
+
 #endif /* OVL2_STRUCTS_H */
