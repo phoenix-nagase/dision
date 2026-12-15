@@ -524,7 +524,13 @@ void func_800DCC80(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DCDC4);
+int func_800DCDC4(void)
+{
+    if (func_800DEE84(1) == 2) {
+        D_80112DDC[0] = 0;
+        D_80112DDC[1] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DCE0C);
 
