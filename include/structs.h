@@ -54,7 +54,7 @@ typedef struct {
     s32 f44;
     char pad48[0xDC];
     s32 f124;
-    char pad128[4];
+    s32 f128;
     s32 f12C;
     char pad130[0x25C];
     s16 f38C;
@@ -74,7 +74,9 @@ typedef struct {
     u8 f3AB;
     char pad3AC[0x5A8];
     s16 f954;
-    char pad956[6];
+    char pad956[4];
+    u8 f95A;
+    char pad95B;
     Unk800BCE60_95C f95C;
 } Unk800BCE60;
 
