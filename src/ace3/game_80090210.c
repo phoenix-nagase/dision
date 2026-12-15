@@ -899,7 +899,77 @@ void func_80098714(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098850);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098C68);
+int func_80098C68(VECTOR *a0, SVECTOR *a1, int a2, VECTOR *out)
+{
+    int y0;
+    int dx;
+    int dy;
+    int dz;
+    int d;
+    int c;
+
+    y0 = a0->vy;
+    dx = a1->vx;
+    dy = a1->vy;
+    dz = a1->vz;
+    d = a2 - y0;
+    if (dy > 0)
+    {
+        if (a2 >= y0)
+        {
+            goto calc; /* FAKE(goto): the positive case jumps into the negative case's division */
+        }
+        return 0;
+    }
+    else if (dy < 0)
+    {
+        if (y0 < a2)
+        {
+            return 0;
+        }
+    calc:
+        out->vx = dx * d / dy;
+        out->vz = dz * d / dy;
+        out->vy = d;
+    }
+    else
+    {
+        if (a2 != y0)
+        {
+            return 0;
+        }
+        out->vx = dx;
+        out->vz = dz;
+        out->vy = d;
+    }
+    if (dx >= 0)
+    {
+        c = dx < out->vx;
+    }
+    else
+    {
+        c = out->vx < dx;
+    }
+    if (c)
+    {
+        out->vx = dx;
+        out->vy = dy;
+    }
+    if (dz >= 0)
+    {
+        c = dz < out->vz;
+    }
+    else
+    {
+        c = out->vz < dz;
+    }
+    if (c)
+    {
+        out->vz = dz;
+        out->vy = dy;
+    }
+    return out->vy != dy;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098DBC);
 
