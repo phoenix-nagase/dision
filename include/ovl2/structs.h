@@ -250,7 +250,9 @@ typedef struct {
     int f1C8;
     int f1CC;
     int f1D0;
-    char pad1D4[0x1E0 - 0x1D4];
+    int *f1D4;
+    int *f1D8;
+    int *f1DC;
     short f1E0[1];
     char pad1E2[0x274 - 0x1E2];
     int f274;
@@ -320,5 +322,17 @@ typedef struct {
     char pad0[0x5C];
     Ovl2Dc0_Rec *f5C;
 } Ovl2Dc0;
+
+/* Record D_80112DB8 points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
+typedef struct {
+    u8 f0, f1, f2, f3;
+    u8 f4[0xB4];
+    int fB8;
+} Ovl2Db8;
+
+/* Entry of the 8-byte table D_80109E28 (the icon index is at 5). */
+typedef struct {
+    u8 f0, f1, f2, f3, f4, f5, f6, f7;
+} Ovl2Tab9E28;
 
 #endif /* OVL2_STRUCTS_H */
