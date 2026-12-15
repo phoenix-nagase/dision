@@ -40,6 +40,25 @@ typedef struct {
     Unk80112DAC_9C8 *f9C8;
 } Unk80112DAC;
 
+typedef struct { char pad[0x84]; short f84; short f86; } Unk80112DC4_84;
+
+typedef struct { char pad[0xE0]; int fE0; } Unk80112DDC_E0;
+
+typedef struct {
+    short f0;
+    short f2;
+    short f4;
+    unsigned short f6;
+    unsigned short f8;
+    short fA;
+} Unk80112DC4_16C;
+
+typedef struct {
+    char pad0[0x54];
+    unsigned short f54[2];
+    unsigned short f58[2];
+    char f5C[2][15][0x14];
+} Unk80112DF0;
 /* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */
 typedef struct {
     s16 f0, f2;
