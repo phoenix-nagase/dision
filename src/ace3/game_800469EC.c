@@ -204,7 +204,19 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BE34);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BED4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C2C8);
+void func_8004C2C8(s32 arg0)
+{
+    Unk800BCF0C *p;
+    s32 *t = D_800C6FD0;
+    /* FAKE(expr): both addresses are summed as integers, index first; as
+       pointer arithmetic the sums come out base first. */
+    s32 *q = (s32 *)(arg0 * 4 + (s32)D_800BCF18);
+
+    *q |= 1;
+    p = (Unk800BCF0C *)(arg0 * 0x14 + (s32)D_800BCF0C);
+    t[p->f2] |= 0x200000;
+    t[p->f3] |= 0x400000;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C338);
 
