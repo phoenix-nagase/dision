@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 212, built 272 (68 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 2 of 5: size differs: retail 212, built 240 (58 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -9,11 +9,14 @@
 
 void func_80061ED4(char *a0, char *a1, char *a2, char *a3)
 {
-    int t0, t1, v1, flag;
+    int t0, v1;
+    char *t1;
+    int idx;
+    int flag;
 
     gte_ldv3(a0, a1, a2);
     t0 = *(int *)(a0 + 8);
-    t1 = *(int *)(a3 + 4);
+    t1 = *(char **)(a3 + 4);
     gte_rtpt();
     v1 = *(int *)(a1 + 8);
     *(int *)(t1 + 4) = t0;
@@ -28,26 +31,15 @@ void func_80061ED4(char *a0, char *a1, char *a2, char *a3)
     *(unsigned short *)(t1 + 0x18) = v1;
     t0 = *(short *)(a3 + 0x26A);
     v1 = *(short *)(a3 + 0x268);
-    *(char *)(t1 + 7) = 0x34;
+    *(unsigned char *)(t1 + 7) = 0x34;
     *(short *)(t1 + 0xE) = t0;
     *(short *)(t1 + 0x1A) = v1;
-    t0 = *(int *)(a3 + 0x264);
+    idx = *(int *)(a3 + 0x264);
     gte_stflg(&flag);
     if (flag >= 0) {
-        int v0, r = t0 << 2;
-        v0 = *(int *)(a3 + 4);
-        v0 += 0x28;
-        *(int *)(a3 + 4) = v0;
-        v0 = *(int *)(a3 + 0);
-        v0 = r + v0;
-        v0 = *(int *)v0;
-        *(int *)t1 = v0 | 0x09000000;
-        v0 = *(int *)(a3 + 0);
-        r += v0;
-        v0 = ((int)t1 << 8) >> 8;
-        *(int *)r = v0;
-        gte_stsxy0(t1 + 8);
-        gte_stsxy1(t1 + 0x14);
-        gte_stsxy2(t1 + 0x20);
+        *(char **)(a3 + 4) = *(char **)(a3 + 4) + 0x28;
+        *(unsigned int *)t1 = *(unsigned int *)(*(char **)a3 + idx * 4) | 0x09000000;
+        *(unsigned int *)(*(char **)a3 + idx * 4) = (unsigned int)t1 & 0xFFFFFF;
+        gte_stsxy3(t1 + 8, t1 + 0x14, t1 + 0x20);
     }
 }

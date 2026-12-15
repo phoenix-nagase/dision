@@ -1,7 +1,9 @@
-/* z-ai/glm-5.3-flash, round 5 of 7: 40 word(s) differ */
+/* claude-sonnet-5-5, round 1 of 4: 31 word(s) differ */
 #include "common.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
+#include "ovl1/variables.h"
+#include "ovl1/functions.h"
 
 extern short *func_800DA2A8(int);
 
@@ -13,16 +15,17 @@ int func_800DA340(void)
     short *p0 = func_800DA2A8(0);
     short *p1 = func_800DA2A8(1);
 
-    for (; i < 100; i++)
+    do
     {
         int a = *p0++;
         int b = *p1++;
+        i++;
         if (a < 0) a = -a;
-        if (b < 0) b = -b;
         sum0 += a;
+        if (b < 0) b = -b;
         sum1 += b;
-    }
+    } while (i < 100);
     sum0 /= 100;
     sum1 /= 100;
-    return (sum0 + sum1) / 2;
+    return (short)((sum0 + sum1) / 2);
 }

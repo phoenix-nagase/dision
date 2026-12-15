@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: 14 word(s) differ */
+/* claude-sonnet-5-5, round 3 of 6: 6 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -7,15 +7,15 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-int func_80079CB0(char *arg)
-{
-    int local1;
-    int local2;
-    int r;
+extern int func_80079B1C();
 
-    r = func_80079B1C(arg, &local1, &local2);
-    r = r + 0xFFF7C000 - *(int *)(arg + 4);
-    if (r < 0)
-        return 0;
-    return r;
+int func_80079CB0(int *arg)
+{
+    int v[4];
+    int t;
+
+    t = func_80079B1C(arg, v, v + 2) + 0xFFF7C000 - arg[1];
+    if (t >= 0)
+        return t;
+    return 0;
 }

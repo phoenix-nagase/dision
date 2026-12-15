@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 244, built 256 (62 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 5 of 7: size differs: retail 244, built 252 (63 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -7,40 +7,33 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern int * volatile D_800BD0B0;
+extern char *D_800BD0B0;
 
 void func_8007CEB0(void)
 {
-    int ptr;
-    int p;
+    int *p;
     int mask;
     int i;
     int a;
-    int v;
-    int *q;
+    int one = 1;
 
-    ptr = (int)D_800BD0B0;
-    p = ptr + 0x12128;
-    mask = *(int *)(ptr + 0x12124);
-    for (i = 0; i < 0x20; i++) {
-        if (mask & (1 << i)) {
-            a = *(int *)(p + 4);
-            while (a < *(int *)p) {
-                q = (int *)(p + (a & 0x1F) * 4);
-                q[2] = q[2] + 1;
-                q[0x22] = q[0x22] - 1;
+    p = (int *)(D_800BD0B0 + 0x12128);
+    mask = *(int *)(D_800BD0B0 + 0x12124);
+    for (i = 0; i < 0x20; i++, p += 0x142) {
+        if (mask & (one << i)) {
+            a = p[1];
+            while (a < p[0]) {
+                p[2 + (a & 0x1F)] = p[2 + (a & 0x1F)] + 1;
+                p[0x22 + (a & 0x1F)] = p[0x22 + (a & 0x1F)] - 1;
                 a = a + 1;
             }
-            v = *(int *)(p + 4);
-            if (*(int *)(p + (v & 0x1F) * 4 + 0x88) >= 0) {
-                *(int *)(p + 4) = v + 1;
+            if (p[0x22 + (p[1] & 0x1F)] < 0) {
+                p[1] = p[1] + 1;
             }
-            if (*(int *)(p + 4) < *(int *)p) {
-                mask = mask & ~(1 << i);
+            if (!(p[1] < p[0])) {
+                mask = mask & ~(one << i);
             }
         }
-        i = i + 1;
-        p = p + 0x508;
     }
-    *(int *)((int)D_800BD0B0 + 0x12124) = mask;
+    *(int *)(D_800BD0B0 + 0x12124) = mask;
 }

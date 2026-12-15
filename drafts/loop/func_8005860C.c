@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: 26 word(s) differ */
+/* claude-sonnet-5-5, round 1 of 4: 25 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -10,8 +10,8 @@
 extern int D_800BD054;
 extern int func_800586AC();
 
-int func_8005860C(int a0, int a1, int a2, int a3, short p5, short p6,
-                  short p7, short p8, short p9, short p10, short p11, short p12)
+int func_8005860C(int a0, int a1, int a2, int a3, int p5, int p6,
+                  int p7, int p8, int p9, int p10, int p11, int p12)
 {
     struct {
         int f0;
@@ -37,6 +37,7 @@ int func_8005860C(int a0, int a1, int a2, int a3, short p5, short p6,
     local.s[5] = p10;
     local.s[6] = p11;
     local.s[7] = p12;
-    func_8002C6A8(0, func_800586AC(&local));
+    func_800586AC(&local);
+    func_8002C6A8(0, 0);
     return s0;
 }

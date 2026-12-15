@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 3 of 6: size differs: retail 152, built 252 (63 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 4 of 7: 9 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -7,25 +7,33 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-void func_8005EB20(short *dst, short *src, int count, unsigned char *p, long val)
+void func_8005EB20(short *dst, unsigned short *src, int count, unsigned char *p, long val)
 {
     int i;
-    int v;
-    int r;
+    unsigned int v;
+    unsigned int r;
+    unsigned int a = p[0];
+    unsigned int b = p[1];
+    unsigned int c = p[2];
+    long w = val;
 
-    CTC2(p[0] << 4, 21);
-    CTC2(p[1] << 4, 22);
-    CTC2(p[2] << 4, 23);
-    MTC2(val, 8);
+    a <<= 4;
+    b <<= 4;
+    c <<= 4;
+    gte_ctc2(a, 21);
+    gte_ctc2(b, 22);
+    gte_ctc2(c, 23);
+    gte_mtc2(w, 8);
 
     for (i = 0; i < count; i++)
     {
         v = *src++;
         if (v != 0)
         {
-            MTC2(v, 28);
-            INTPL();
-            r = MFC2(29);
+            gte_mtc2(v, 28);
+            gte_nop();
+            gte_intpl();
+            gte_mfc2(r, 29);
             if (v & 0x8000)
             {
                 r |= 0x8000;

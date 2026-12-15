@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 3 of 6: 46 word(s) differ */
+/* claude-sonnet-5-5, round 2 of 5: 33 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
@@ -10,23 +10,25 @@ void func_8002B610(int *a0, int a1, int a2)
 {
     int t;
     int d;
-    int n;
+    int q;
     int *s;
 
     t = a2;
-    d = t != 0 ? 0x918 : 0x800;
-    a2 = a1 / d;
-    n = 8;
+    if (t)
+        d = 0x918;
+    else
+        d = 0x800;
+    q = a1 / d;
     s = D_800BCBB4;
-    s[0] = n;
+    s[0] = 8;
     s[4] = (int)a0;
     s[2] = t;
     s[6] = 0;
     s[10] = 0;
     s[13] = 0;
     s[14] = 0;
-    s[3] = a2;
-    s[5] = (int)a0 + n * a2 * 4;
+    s[3] = q;
+    s[5] = (int)(a0 + s[0] * q);
     s[7] = (int)a0;
     s[1] = (d - 0x20) >> 2;
     s[8] = s[5];

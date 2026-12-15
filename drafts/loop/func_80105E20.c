@@ -1,32 +1,34 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: 8 word(s) differ */
+/* claude-sonnet-5-5, round 2 of 5: 3 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-typedef struct { s16 unk00; u8 unk02; u8 pad03[0xD]; s16 unk10; } Rec;
-typedef struct { char pad[0x9C8]; Rec *recs; } S1;
-typedef struct { char pad[0x50]; int unk50; } S2;
-
-extern S1 *D_80112DAC;
-extern S2 *D_80112DC4;
-extern void (*D_80112B9C[])(void);
+typedef struct { s16 a; u8 b; u8 pad[13]; } Rec16;
+extern char *D_80112DAC;
+extern void (*D_80112B9C[])(int);
 extern void func_80105D54(void);
-extern void func_801030E0(void);
 
 void func_80105E20(void)
 {
-    Rec *rec;
+    Rec16 *p;
+    Rec16 *q;
 
-    if (D_80112DAC->recs->unk00 != D_80112DC4->unk50)
+    if (((Rec16 *)*(Rec16 **)(D_80112DAC + 0x9C8))->a != D_80112DC4[0x14])
     {
-        do
-        {
-            rec = D_80112DAC->recs;
-            D_80112B9C[rec->unk02]();
-            rec = D_80112DAC->recs;
-            D_80112DAC->recs = rec + 1;
-        } while (rec->unk10 == D_80112DC4->unk50);
+        goto done;
     }
-
+    do
+    {
+        p = *(Rec16 **)(D_80112DAC + 0x9C8);
+        D_80112B9C[p->b](p->a);
+        q = *(Rec16 **)(D_80112DAC + 0x9C8);
+        *(Rec16 **)(D_80112DAC + 0x9C8) = q + 1;
+    } while (q[1].a == D_80112DC4[0x14]);
+done:
     func_80105D54();
     func_801030E0();
-    D_80112DC4->unk50 = D_80112DC4->unk50 + 1;
+    D_80112DC4[0x14] = D_80112DC4[0x14] + 1;
 }

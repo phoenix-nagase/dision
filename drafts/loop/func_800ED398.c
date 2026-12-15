@@ -1,43 +1,37 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 208, built 188 (50 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 4: 46 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
 typedef struct {
-    short f0;
-    unsigned short f2, f4, f6;
-    char pad8[0xC];
-    int f14;
-} S1_800ED398;
+    char pad[0x14];
+    short *p;
+} A_800ED398;
 
-typedef struct {
-    short f0, f2, f4, f6, f8, fA, fC, fE, f10, f12, f14, f16;
-} S2_800ED398;
-
-extern S1_800ED398 *D_80112DB0;
+extern A_800ED398 *D_80112DB0;
 
 void func_800ED398(void)
 {
-    S1_800ED398 *p;
-    S2_800ED398 *q;
-    short t, u;
-    int a, b;
+    A_800ED398 *a;
+    short *s;
+    unsigned short *q;
 
-    p = D_80112DB0;
-    p->f14 += 0x10;
-    q = (S2_800ED398 *)((char *)p + p->f0 * 32 + 0x1450);
-    q->f0 = 4;
-    q->f2 = p->f2;
-    q->f4 = p->f4;
-    q->f6 = p->f6;
-    a = q->f10;
-    u = q->f16;
-    b = q->f12;
-    t = q->f14;
-    q->fE = u;
-    q->f8 = a;
-    q->fA = b;
-    q->fC = t;
-    q->f14 = 1;
-    q->f16 = 2;
-    q->f10 = a + t / 2;
-    q->f12 = b + u / 2 - 1;
+    a = D_80112DB0;
+    s = a->p;
+    a->p = s + 8;
+    q = (unsigned short *)((char *)a + s[0] * 32 + 0x1450);
+    q[0] = 4;
+    q[1] = s[1];
+    q[2] = s[2];
+    q[7] = q[11];
+    q[4] = q[8];
+    q[5] = q[9];
+    q[6] = q[10];
+    q[10] = 1;
+    q[11] = 2;
+    q[8] = q[4] + (short)q[6] / 2;
+    q[9] = q[5] + (short)q[7] / 2 - 1;
+    q[3] = s[3];
 }

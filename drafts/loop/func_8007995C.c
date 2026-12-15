@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 4 of 7: size differs: retail 120, built 200 (50 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 4 of 7: size differs: retail 120, built 124 (28 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -7,18 +7,15 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-void func_8007995C(int *a0, int a1, VECTOR *a2)
+void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2)
 {
-    SVECTOR *v = *(SVECTOR **)&a0[2];
-    VECTOR *b = *(VECTOR **)&a0[0];
+    s32 *p = a0->f8;
+    s32 x = p[0] >> 5;
+    s32 y = p[1] >> 5;
+    s32 z = p[2] >> 5;
+    s32 *b = a0->f0->f0;
 
-    gte_SetIR1(a1);
-    gte_SetIR2(v->vx >> 5);
-    gte_SetIR3(v->vy >> 5);
-    gte_SetIR0(v->vz >> 5);
-    gte_gpf();
-
-    a2->vy = b->vy + gte_GetMAC2();
-    a2->vz = b->vz + gte_GetMAC3();
-    a2->vx = b->vx + gte_GetMAC1();
+    a2[1] = a1 * y + b[1];
+    a2[2] = a1 * z + b[2];
+    a2[0] = a1 * x + b[0];
 }

@@ -1,22 +1,19 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 76, built 72 (19 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 4: 4 word(s) differ */
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "ovl1/structs.h"
+#include "ovl1/variables.h"
+#include "ovl1/functions.h"
 
-extern char *D_800DDA58[];
+extern Unk800DDA58 *D_800DDA58;
 
-void func_800D7C88(int arg)
+void func_800D7C88(s32 arg)
 {
-    char *p;
-
     if ((short)arg == -1) {
-        p = *D_800DDA58;
-        p[0x40] = 0;
-        p = *D_800DDA58;
-        p[0x41] = 0;
+        D_800DDA58->f40 = 0;
+        D_800DDA58->f41 = 0;
     } else {
-        p = *D_800DDA58;
-        p[0x40] = 1;
-        p = *D_800DDA58;
-        p[0x41] = arg;
+        D_800DDA58->f40 = 1;
+        D_800DDA58->f41 = arg;
     }
 }

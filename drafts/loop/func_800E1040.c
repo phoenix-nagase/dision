@@ -1,49 +1,41 @@
-/* z-ai/glm-5.3-flash, round 4 of 7: size differs: retail 216, built 212 (53 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 2 of 5: 24 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
-extern char *D_80112DC0;
-extern char *D_80112DC4;
-
-void func_800E1040(int a, short b, int c, int d, unsigned char e)
+void func_800E1040(int a, int b, int c, int d, unsigned char e)
 {
     char *p;
     char *t;
-    char *r;
-    char *tab;
-    char *o;
-    int ac;
-    int cc;
-    int i;
-    int u;
-    int v;
-    int m1;
-    int m2;
+    int *tab;
+    int *o;
+    int idx;
+    unsigned m1;
+    unsigned m2;
+    short sa = a;
+    short sc = c;
 
-    p = D_80112DC4;
-    ac = a;
+    p = (char *)D_80112DC4;
     t = *(char **)(p + 0x274);
-    cc = c;
     *(char **)(p + 0x274) = t + 0x10;
-    r = *(char **)(p + 8);
+    tab = (int *)(*(char **)(p + 8) + 0x20);
     t[3] = 3;
     t[7] = 0x60;
-    tab = r + 0x20;
     t[7] = e ? 0x62 : 0x60;
     t[4] = 0x60;
     t[5] = 0x60;
     t[6] = 0x60;
-    o = D_80112DC0;
-    m1 = 0xFFFFFF;
-    *(short *)(t + 8) = ac;
+    o = (int *)D_80112DC0;
+    *(short *)(t + 8) = sa;
     *(short *)(t + 0xA) = b;
-    *(short *)(t + 0xC) = cc;
+    *(short *)(t + 0xC) = sc;
     *(short *)(t + 0xE) = d;
+    m1 = 0xFFFFFF;
     m2 = 0xFF000000;
-    i = *(short *)(*(char **)(o + 0x3C) + 0xE);
-    u = *(int *)t;
-    v = *(int *)(tab + i * 4 + 4);
-    *(int *)t = (u & m2) | (v & m1);
-    i = *(short *)(*(char **)(o + 0x3C) + 0xE);
-    v = *(int *)(tab + i * 4 + 4);
-    *(int *)(tab + i * 4 + 4) = (v & m2) | ((int)t & m1);
+    idx = *(short *)(*(char **)((char *)o + 0x3C) + 0xE);
+    *(unsigned *)t = (*(unsigned *)t & m2) | ((unsigned)tab[idx + 1] & m1);
+    idx = *(short *)(*(char **)((char *)o + 0x3C) + 0xE);
+    tab[idx + 1] = (tab[idx + 1] & m2) | ((unsigned)t & m1);
 }
