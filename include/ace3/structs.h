@@ -1346,4 +1346,38 @@ typedef struct {
     s16 h10, h12, h14;
 } D_796B8;
 
+typedef struct {
+    unsigned char flags;
+    unsigned char idx;
+    unsigned char n1;
+    unsigned char n2;
+    short a;
+    short b;
+    short c;
+    short d;
+} EffA;
+
+typedef struct {
+    char pad[4];
+    short f4;
+    short f6;
+    short f8;
+    short fa;
+    short fc;
+} EffB;
+
+typedef struct {
+    u32 f0;
+    char pad4[0x128];
+    u32 f12C;
+    u32 f130;
+    char pad134[0x269];
+    u8 f39D;
+    u8 f39E;
+} PadX;
+
+typedef struct {
+    s32 x, y, z;
+} V3_800711FC;
+
 #endif /* ACE3_STRUCTS_H */
