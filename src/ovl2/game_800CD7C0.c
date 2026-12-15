@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 
@@ -15,6 +16,8 @@ extern Ovl2Tab9E28 D_80109E28[];
 extern short D_801127AC[][6];
 #define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
 extern int D_80112DD4;
+extern short D_80109840[];
+extern char D_8009B904[];
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CD7C0);
 
@@ -82,7 +85,33 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDF40);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CE4D0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CE554);
+#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
+#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+
+void func_800CE554(int mode)
+{
+    int idx;
+    int r;
+
+    if (OVL2_CX->f96C & 0x10) {
+        idx = OVL2_GS->fC4;
+    } else {
+        idx = ((int (*)(int, int))func_800FE6E0)(OVL2_CX->f38C, 0);
+    }
+    if (mode == 0) {
+        ((Unk800BCE50 *)D_800BCE50)->f60 = D_80109840[idx];
+        r = func_80027410(func_8002C63C(D_800BCE50 + 0x60, 1));
+        OVL2_GS->f108 = r;
+        }
+    if (mode == 1) {
+        ((Unk800BCE50 *)D_800BCE50)->f60 = D_80109840[idx];
+        r = OVL2_GS->f108;
+    }
+    OVL2_GS->fE4 = func_800FE764(OVL2_CX->f38C, idx);
+    OVL2_CX->f44 = 1;
+    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    OVL2_GS->f1C6++;
+}
 
 void func_800CE6B0(void)
 {
@@ -144,9 +173,6 @@ void func_800CED38(void)
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CEDA8);
-
-#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 
 void func_800CF1DC(void)
 {
@@ -229,7 +255,31 @@ void func_800CF6B0(void)
     D_80112DD0->f4 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CF6C0);
+void func_800CF6C0(void)
+{
+    int i;
+    SPRT *p;
+    DR_MODE *d;
+
+    for (i = 0; i < 11; i++) {
+        p = (SPRT *)(D_80112DD0->f200 + i * 0x14);
+        setSprt(p);
+        p->x0 = 0x65;
+        p->w = 0x90;
+        p->r0 = 0x80;
+        p->g0 = 0x80;
+        p->b0 = 0x80;
+        p->u0 = 0;
+        p->v0 = i * 0x12;
+        p->y0 = i * 0x18 + 0x78;
+        p->h = 0x12;
+        p->clut = ((D_80112DD0->f4 + 0xD2) << 6) | 0x3F;
+        addPrim(OVL2_GS->f8, p);
+    }
+    d = (DR_MODE *)(D_80112DD0->f200 + 0xF0);
+    func_800AC7F8(d, 0, 0, ((((D_80112DD0->f4 >> 1) << 6) + 0x280) & 0x3FF) >> 6 | 0x10, 0);
+    addPrim(OVL2_GS->f8, d);
+}
 
 #define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
 
