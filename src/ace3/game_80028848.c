@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libcd.h"
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028848);
 
@@ -149,7 +150,33 @@ void func_8002999C(int a0)
     SpuSetCommonAttr(s);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_800299D8);
+void func_800299D8(int vol, int flag)
+{
+    char buf[4];
+
+    if (vol >= 0x97)
+        vol = 0x96;
+    else if (vol < 0)
+        vol = 0;
+
+    if (flag)
+    {
+        vol = vol >> 1;
+        buf[3] = vol;
+        buf[2] = vol;
+        buf[1] = vol;
+        buf[0] = vol;
+    }
+    else
+    {
+        buf[2] = vol;
+        buf[0] = vol;
+        buf[3] = 0;
+        buf[1] = 0;
+    }
+
+    CdMix((CdlATV *)buf);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029A44);
 

@@ -21,6 +21,7 @@ extern void InitCARD(int val);
 extern int InitPAD(char *, int, char *, int);
 extern int Krom2RawAdd(unsigned int);
 extern int OpenEvent(unsigned int desc, int spec, int mode, long (*func)());
+extern void PadStopCom(void);
 extern int ResetRCnt(int spec);
 extern void ReturnFromException(void);
 extern void SendPAD(char *, int, char *, int);
