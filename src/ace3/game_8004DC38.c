@@ -45,7 +45,6 @@ Unk800BD030_0 *D_800BD02C;
 extern u8 D_800BCE8E;
 extern u8 D_800C70D0[];
 extern char D_80024370[];
-extern Unk800C6A60 D_800C6A60[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
 extern char D_80024384[];

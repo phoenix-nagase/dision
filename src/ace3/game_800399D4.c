@@ -31,6 +31,7 @@ extern Unk800B10CC D_800B10DC[];
 extern s32 D_800C6ECC;
 int D_800BCF98;
 extern s8 D_800B14F8[][8];
+Unk800BCFB0 *D_800BCFB0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
 
@@ -345,7 +346,35 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003CB90);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D08C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D138);
+void func_8003D138(void)
+{
+    s32 i = 2;
+    s32 dx;
+    s32 dz;
+    s32 m = -1; /* FAKE(var): -1 held in a saved register for the whole loop; the store is written twice to the same end */
+    Unk800BCE4C *e;
+    Unk800C6A60 *p;
+
+    for (; i < 0x40; i++) {
+        p = &D_800C6A60[i];
+        e = D_800BCE5C[i];
+        if (!(D_800C6FD0[i] & 0x2000)) {
+            p->f8 = m;
+        } else if (e->f0 & 0x40) {
+            p->f8 = m;
+        } else {
+            dx = (e->f8.vx >> 12) - D_800BCFB0->f0;
+            dz = D_800BCFB0->f4 - (e->f8.vz >> 12);
+            if (((dx < 0) ? -dx : dx) < 0x4000 && ((dz < 0) ? -dz : dz) < 0x4000) {
+                p->f8 = SquareRoot0(dx * dx + dz * dz);
+            } else {
+                dx >>= 4;
+                dz >>= 4;
+                p->f8 = SquareRoot0(dx * dx + dz * dz) << 4;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D280);
 

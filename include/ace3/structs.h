@@ -976,7 +976,7 @@ typedef struct {
 } Unk80056B88;
 
 /* One of the 12-byte records at 0x800C6A60. */
-typedef struct { u8 f0; u8 f1; u8 f2; char pad3[9]; } Unk800C6A60;
+typedef struct { u8 f0; u8 f1; u8 f2; char pad3[5]; s32 f8; } Unk800C6A60;
 
 /* What the pointers at 0x800C67A0 point to. */
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
@@ -1036,5 +1036,8 @@ typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 /* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
 typedef struct { char pad0[8]; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
+
+/* What D_800BCFB0 points to: a position on the ground plane in whole units. */
+typedef struct { s32 f0; s32 f4; } Unk800BCFB0;
 
 #endif /* ACE3_STRUCTS_H */
