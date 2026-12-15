@@ -794,7 +794,36 @@ B:
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3218);
+#define G ((char *)D_80112DC4)
+#define F(o) (*(int *)(G + o))
+
+void func_800F3218(int a)
+{
+    int r;
+    func_8002DDA8(F(0x130));
+    func_8002DDA8(F(0x134));
+    func_8002DDA8(F(0x138));
+    func_8002DDA8(F(0x13C));
+    func_8002DDA8(F(0x140));
+    F(0x130) = func_8002DB4C(0x5D);
+    F(0x134) = func_8002DB4C(0x5E);
+    F(0x138) = func_8002DB4C(0x5F);
+    F(0x13C) = func_8002DB4C(0x60);
+    F(0x140) = func_8002DB4C(0x61);
+    r = func_8002DE68(0x5D);
+    func_8002DE24(F(0x130), (unsigned short)(a + r));
+    r = func_8002DE68(0x5E);
+    func_8002DE24(F(0x134), (unsigned short)(a + r));
+    r = func_8002DE68(0x5F);
+    func_8002DE24(F(0x138), (unsigned short)(a + r));
+    r = func_8002DE68(0x60);
+    func_8002DE24(F(0x13C), (unsigned short)(a + r));
+    r = func_8002DE68(0x61);
+    func_8002DE24(F(0x140), (unsigned short)(a + r));
+}
+
+#undef F
+#undef G
 
 void func_800F33A8(int a0, int a1)
 {
@@ -833,7 +862,39 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3F2C);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4124);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F46E4);
+void func_800F46E4(int a0, int a1, unsigned char *s)
+{
+    int i;
+    char *p;
+    int n;
+    unsigned char *q;
+
+    func_800AC7F8(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, 0, 0);
+    addPrim(*(u_long **)(D_80112E00 + 0x8000 + 0x28DC), *(u_long **)(D_80112E00 + 0x8000 + 0x28C8));
+    *(char **)(D_80112E00 + 0x8000 + 0x28C8) += 0xC;
+    for (i = 0; i < *(int *)(D_80112E00 + 0x8000 + 0x28D0); i++) {
+        q = s + i;
+        if (*q == 10) {
+            *(unsigned short *)(D_80112E00 + 0x8000 + 0x28E4) = *(unsigned short *)(D_80112E00 + 0x8000 + 0x28E8);
+            *(unsigned short *)(D_80112E00 + 0x8000 + 0x28E6) += *(unsigned char *)(D_80112E00 + 0x8000 + 0x2901) * *(short *)(D_80112E00 + 0x8000 + 0x28F2);
+        } else if (*q == 9) {
+            *(unsigned short *)(D_80112E00 + 0x8000 + 0x28E4) = *(unsigned short *)(D_80112E00 + 0x8000 + 0x28E8);
+        } else if (*q == 0x20) {
+            p = D_80112E00 + 0x8000;
+            if (*(unsigned char *)(p + 0x2903))
+                *(unsigned short *)(p + 0x28E4) += *(unsigned char *)(p + 0x290A);
+            else {
+                n = *(unsigned char *)(p + 0x2900) + 1;
+                *(unsigned short *)(p + 0x28E4) += n;
+            }
+        } else {
+            func_800F3F2C(*q);
+        }
+    }
+    func_800AC7F8(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, *(short *)(D_80112E00 + 0x8000 + 0x28EC), 0);
+    addPrim(*(u_long **)(D_80112E00 + 0x8000 + 0x28DC), *(u_long **)(D_80112E00 + 0x8000 + 0x28C8));
+    *(char **)(D_80112E00 + 0x8000 + 0x28C8) += 0xC;
+}
 
 void func_800F4928(int a0, int a1, unsigned char *s)
 {
