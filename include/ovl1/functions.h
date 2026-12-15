@@ -82,7 +82,7 @@ extern void func_800D7C60(s32, s32, s32);
 extern void func_800D7C88(s32);
 extern void func_800D7CD4(s32);
 extern void func_800D7CE4(s32, s32, s32);
-extern void func_800D7D08(s32);
+extern s32 func_800D7D08(s32);
 extern void func_800D8094(short *a0, short *a1);
 extern void func_800D80C0(void);
 extern void func_800D81F0(u_long *);
