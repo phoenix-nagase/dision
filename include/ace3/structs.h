@@ -299,4 +299,140 @@ typedef struct { s32 f0; s32 f4; s32 f8; char padC[0x46]; s16 f52; } Unk800BD094
 
 typedef struct { s32 v[8]; } Unk800246F8;
 
+/* A slot of the three pools of 32 below. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    char pad10[6];
+    s16 f16;
+    s16 f18;
+    s16 f1A;
+} Unk800BCF90_60C;
+
+/* Three pools with a mask of the slots in use and of those taken since the last clear. */
+typedef struct {
+    s32 f0[3];
+    Unk800BCF90_60C fC[3][32];
+    s32 fA8C[3];
+} Unk800BCF90_600;
+
+typedef struct {
+    char pad0[0x5C8];
+    s32 f5C8;
+    char pad5CC[0x34];
+    Unk800BCF90_600 f600;
+    char pad1098[0x2328];
+    s32 f33C0;
+    char pad33C4[0x5A0];
+    s32 f3964;
+    char pad3968[0x1C0];
+    s32 f3B28;
+} Unk800BCF90;
+
+/* A slot of the pool at 0x33C0 of Unk800BCF90 (func_8007FDB4 hands one out). */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s16 f14;
+    s16 f16;
+} Unk800BCF90_33C0;
+
+/* What func_80093484 and func_8009351C fill a slot from. */
+typedef struct {
+    char pad0[2];
+    s16 f2;
+    s32 f4;
+    char pad8[2];
+    s16 fA;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+} Unk8009351C;
+
+/* A slot of the pool at 0x3968 of Unk800BCF90 (func_80082FF0 hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+} Unk800BCF90_3968;
+
+/* What func_80093944 fills a slot from. */
+typedef struct {
+    char pad0[2];
+    s16 f2;
+    u8 f4;
+    char pad5[1];
+    s16 f6;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+} Unk80093944;
+
+/* A vertex func_80096518 averages: a position, a colour and a texture coordinate. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s16 f4;
+    char pad6[6];
+    u32 fC;
+    char pad10[2];
+    u16 f12;
+} Unk80096518;
+
+/* The scratchpad from 0x1F80001C as func_800962B8 and what it calls lay it out. */
+typedef struct {
+    char pad0[0x28];
+    u16 f28;
+    char pad2A[2];
+    s32 f2C[5][2];
+    s32 f54[5][2];
+    s32 f7C[7];
+    s32 f98[5][4];
+    s32 fE8[4];
+    char padF8[4];
+    s32 fFC;
+    char pad100[0xB];
+    s8 f10B;
+    char pad10C[0x5C];
+    s32 f168;
+} Unk1F80001C;
+
+/* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+} Unk1F800000_962B8;
+
+/* A projected point: a clip code (-1 when the projection failed), the screen position and a colour. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+} Unk8009830C_Out;
+
+typedef struct {
+    char pad0[0x4C];
+    s32 f4C[20];
+} Unk8009830C;
+
+typedef struct {
+    char pad0[0x20];
+    s32 f20;
+    s32 f24;
+    s32 f28;
+} Unk80098714;
+
 #endif /* ACE3_STRUCTS_H */
