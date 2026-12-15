@@ -148,7 +148,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C7AC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C82C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C8B8);
+void func_8002C8B8(int a0, int a1, void (*fn)(void))
+{
+    func_8002C7AC(a0, (s32 **)a1, fn);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C8D8);
 
@@ -312,7 +315,18 @@ int func_8002DCB0(int arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DCF8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DD38);
+int func_8002DD38(int arg)
+{
+    int i;
+
+    for (i = 12; i < 0x18; i++) {
+        if (D_800C5830[i].b == 0) {
+            D_800C5830[i].b = 2;
+            return i;
+        }
+    }
+    return 0xFF;
+}
 
 int func_8002DD7C(int a0)
 {
@@ -664,7 +678,16 @@ int func_80030EB8(int a0)
     return t;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030EF8);
+void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v)
+{
+    MATRIX buf;
+
+    func_80030A68(r, &buf);
+    ApplyMatrixLV(&buf, m, v);
+    v->vx = v->vx >> 2;
+    v->vy = v->vy >> 2;
+    v->vz = v->vz >> 2;
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800234D8);
 

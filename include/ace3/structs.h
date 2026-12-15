@@ -864,4 +864,6 @@ typedef struct { char pad0[0x1008]; Unk800BCFBC_1008 f1008[1]; } Unk800BCFBC;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
+typedef struct { void (*f[4])(); } Fns_80081BC8;
+
 #endif /* ACE3_STRUCTS_H */

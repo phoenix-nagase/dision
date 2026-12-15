@@ -4,6 +4,7 @@
 
 /* Used by this file alone; defined in another. */
 extern char D_80024804[];
+extern char D_8002479C[];
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_8002479C);
 
@@ -77,13 +78,28 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081760);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081994);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081BC8);
+void func_80081BC8(int a0, int a1, unsigned int a2)
+{
+    Fns_80081BC8 fns;
+
+    *(Fns_80081BC8 *)&fns = *(Fns_80081BC8 *)D_8002479C;
+
+    if (a2 < 4)
+        fns.f[a2](a0, a1);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081C30);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081D4C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081F94);
+void func_80081F94(void *a0, void *a1)
+{
+    void *s0 = a0;
+    void *s1 = a1;
+
+    func_8007ED9C(3, s0, s1);
+    func_80081D4C(s0, s1);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081FDC);
 
@@ -182,7 +198,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800831D0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800833C8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008350C);
+void func_8008350C(void *a0, void *a1)
+{
+    func_8007ED9C(9, a0, a1);
+    func_800833C8((int)a0, a1);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80083554);
 
