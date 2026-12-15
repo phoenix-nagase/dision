@@ -80,8 +80,6 @@ extern void func_80043BF0(Unk80063E4C *arg0);
 void func_80043BF8(Unk80063E4C *arg0);
 void func_800451AC(VECTOR *, VECTOR *, VECTOR *);
 u_long *func_800363B0(int, u_long *, int, int, int, int, int, int);
-void func_800463B8(s32 arg0, s32 arg1);
-void func_800464B0(s32 arg0);
 extern void func_8004C998(void);
 extern void func_8004E3A8(void);
 void func_800505DC(s32, VECTOR *);

@@ -51,7 +51,6 @@ extern Unk800C6A60 D_800C6A60[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
 extern char D_80024384[];
-extern Unk800BCF24 *D_800C6ED0[];
 extern Unk800C67A0 *D_800C67A0[];
 extern s32 D_800BCE80;
 s32 D_800BD040;
@@ -702,7 +701,7 @@ void func_800502D4(s32 arg0)
         p->f63 = 0;
     }
     if (D_800BCE54->f4 & 0x800) {
-        Unk800BCF24 *e = D_800C6ED0[arg0];
+        Unk800BCF24 *e = (Unk800BCF24 *)D_800C6ED0[arg0];
         if (e->f4 <= 0x1000 || (e->f0 & 2)) {
             if (!(D_800BCEB4->f8 & 0xF)) {
                 if (D_800BCE60->f38C == 7) {
@@ -1247,7 +1246,7 @@ void func_80051840(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = D_800BCE4C[i];
         if ((~o->f0 & 0xC000) == 0 && (o->f48 == 0x23 || o->f48 == 0x24 || o->f48 == 0x2B)) {
-            Unk800BCF24 *e = D_800C6ED0[i + 0x20];
+            Unk800BCF24 *e = (Unk800BCF24 *)D_800C6ED0[i + 0x20];
             if (e != 0 && D_800BCFF4 > e->f4) {
                 D_800BCFF1 = i + 0x20;
                 D_800BCFF4 = e->f4;
