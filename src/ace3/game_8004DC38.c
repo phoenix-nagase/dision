@@ -169,7 +169,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800539D0);
 
 void func_80053B24(s32 arg0, s32 arg1)
 {
-    s32 t = D_800BCEFC[arg0].f18;
+    u8 *t = D_800BCEFC[arg0].f18;
     D_800BCEFC[arg0].f18 = D_800BCEFC[arg1].f18;
     D_800BCEFC[arg1].f18 = t;
 }

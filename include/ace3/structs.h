@@ -34,7 +34,7 @@ typedef struct {
 
 typedef struct { char pad0[8]; s32 f8; } Unk800BCBE0;
 
-typedef struct { char pad0[8]; s32 f8; } Unk800BCD8C;
+typedef struct { char pad0[4]; s32 f4; s32 f8; } Unk800BCD8C;
 
 typedef struct { char pad0[0x1548]; s32 f1548; } Unk800BD080;
 
@@ -292,12 +292,44 @@ typedef struct { s32 f0; s32 f4; s32 f8; char padC[0x46]; s16 f52; } Unk800BD094
 
 typedef struct { s32 v[8]; } Unk800246F8;
 
-typedef struct { char pad0[2]; u8 f2; char pad3[1]; u8 f4; } Unk800BD048;
+/* What D_800BD048 points to: the state around the DecDCT (MDEC) calls. */
+typedef struct {
+    char pad0[2];
+    u8 f2;
+    u8 f3;
+    u8 f4;
+    u8 f5;
+    char pad6[0x12];
+    RECT f18[2];
+    u_short f28[4];
+    u_short f30[0x8804];
+    s32 f11038;
+    s32 f1103C;
+    s32 f11040;
+} Unk800BD048;
 
-typedef struct { char pad0[0x1C]; u8 f1C; char pad1D[0x20]; u8 f3D; u8 f3E; char pad3F[0x22]; u8 f61; char pad62[1]; u8 f63; char pad64[0x54]; } Unk800BCEC0;
+/* One of the records D_800BCEC0 points to, 0xB8 bytes each. */
+typedef struct {
+    s32 f0;
+    char pad4[0x18];
+    u8 f1C;
+    char pad1D[0x20];
+    u8 f3D;
+    u8 f3E;
+    char pad3F[0x22];
+    u8 f61;
+    char pad62[1];
+    u8 f63;
+    char pad64[0x1C];
+    s16 f80;
+    s16 f82;
+    s16 f84;
+    char pad86[0x32];
+} Unk800BCEC0;
 
-typedef struct { char pad0[0x148]; s32 f148; } Unk800BCEAC;
+typedef struct { char pad0[0x148]; u8 *f148; } Unk800BCEAC;
 
-typedef struct { char pad0[8]; u8 *f8; char padC[0xC]; s32 f18; char pad1C[0xC]; } Unk800BCEFC;
+/* One of the records D_800BCEFC points to, 0x28 bytes each. */
+typedef struct { char pad0[8]; u8 *f8; char padC[0xC]; u8 *f18; char pad1C[0xC]; } Unk800BCEFC;
 
 #endif /* ACE3_STRUCTS_H */
