@@ -1,5 +1,47 @@
 #include "common.h"
 #include "ace3/variables.h"
+#include "ace3/functions.h"
+
+typedef struct {
+    s32 f0[0x42];
+    s32 f108;
+    s32 f10C;
+    s32 f110;
+    char pad114[8];
+    s32 f11C;
+} Unk800BCFEC;
+
+typedef struct {
+    char pad0[0x63];
+    u8 f63;
+    u8 f64;
+    char pad65[0x27];
+    char f8C[0x10];
+    s16 f9C;
+    char pad9E[0x1A];
+} Unk800BCEC0;
+
+typedef struct { s32 f0; char pad4[8]; } Unk800BCEF4;
+typedef struct { char pad0[2]; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
+typedef struct { s16 f0; u8 f2; u8 f3; char pad4[2]; s16 f6; } Unk800BCEE0;
+typedef struct { char pad0[4]; VECTOR f4; SVECTOR f14; } Unk800BCEF8_C;
+typedef struct { char pad0[0xC]; Unk800BCEF8_C *fC; } Unk800BCEF8;
+
+Unk800BCFEC *D_800BCFEC;
+s32 D_800BCFE8;
+Unk800BCEC0 *D_800BCEC0;
+u8 D_800BCEDE;
+Unk800BCEF4 *D_800BCEF4;
+s32 *D_800BCF18;
+Unk800BCF0C *D_800BCF0C;
+u8 *D_800BCF1C;
+Unk800BCEE0 *D_800BCEE0;
+Unk800BCEF8 *D_800BCEF8;
+extern s32 D_800C6FD0[];
+
+void func_8004BA7C(s32 arg0);
+void func_80072780(Unk80071770 *arg0);
+void func_80044188(s32 arg0, void *arg1, s32 arg2, void *arg3);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -133,7 +175,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C6EC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C824);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C858);
+s32 func_8004C858(void)
+{
+    return D_800BCFEC->f11C;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C86C);
 
