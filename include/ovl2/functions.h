@@ -30,6 +30,7 @@ extern void func_800ACB34(void *);
 extern void func_800AD2A8(int);
 extern void func_800ADEA8(char *, int);
 extern void func_800AFD08(int, int);
+extern void func_800D1B6C(void);
 extern void func_800D3388(void);
 extern void func_800D38EC(void);
 extern void func_800D3BE0(void);
