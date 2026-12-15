@@ -5,7 +5,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044C28);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044F94);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045024);
+void func_80045024(SVECTOR *a, MATRIX *m, SVECTOR *b, VECTOR *out)
+{
+    VECTOR v;
+
+    v.vx = (((int *)b)[0] - ((int *)a)[0]) >> 12;
+    v.vy = (((int *)b)[1] - ((int *)a)[1]) >> 12;
+    v.vz = (((int *)b)[2] - ((int *)a)[2]) >> 12;
+    ApplyMatrixLV(m, &v, out);
+}
 
 int func_80045090(int *p) {
     int x, y, s, shift, r;
@@ -30,7 +38,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045148);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800451AC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045240);
+void func_80045240(void)
+{
+    func_80045278();
+    func_8004C5B8();
+    func_800455B8();
+    func_80045768();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045278);
 
