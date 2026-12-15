@@ -1212,7 +1212,7 @@ UnkDAE44 *func_800DB928(UnkDAE44 *q, u_long *ot, RECT *o)
 
 void func_800DBB30(void)
 {
-    struct { GQuad q; s32 pad[4]; } l;
+    struct { GQuad q; s32 pad[4]; } l; /* FAKE(pad): the frame is 0x10 bigger than the quad */
 
     l.q.semi = 0;
     l.q.x0 = 0x5A; l.q.y0 = 0xD5;
@@ -1326,10 +1326,14 @@ void func_800DC434(void)
     s32 b;
     s32 a;
 
-
     a = 1;
-    if (func_800D3D90(0) == 5) goto set;
-    if (func_800D3D90(1) != 5) { a = 0; goto done; }
+    if (func_800D3D90(0) == 5) {
+        goto set; /* FAKE(goto): keeps the 5 in a register and the two tests as branches, not a setcc */
+    }
+    if (func_800D3D90(1) != 5) {
+        a = 0;
+        goto done;
+    }
 set:
     a = 1;
 done:
