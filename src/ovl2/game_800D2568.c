@@ -3078,7 +3078,22 @@ int func_800E9C40(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E9E20);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E9EC4);
+int func_800E9EC4(void)
+{
+    int r;
+
+    func_800E6A6C(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
+    r = func_800E47B0(D_80112DF8[4]);
+    if (r == 0) {
+        return 1;
+    }
+    if (r == -1) {
+        D_80112DF8[1] = D_80112DF8[1] + 4;
+    }
+    if (r == 1) {
+        D_80112DF8[1] = D_80112DF8[1] + 1;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E9F64);
 
