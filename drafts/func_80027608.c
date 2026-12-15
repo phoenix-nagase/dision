@@ -2,6 +2,8 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+Unk800BCB98 *D_800BCB98;
+
 char *func_80027608(int x, int y, char *str)
 {
     u8 *s = (u8 *)str;
