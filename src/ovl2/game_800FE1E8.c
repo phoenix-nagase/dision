@@ -90,7 +90,32 @@ int func_800FE8D8(int a0, unsigned int a1)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE950);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE9C0);
+int func_800FE9C0(int a0, unsigned int a1, int a2)
+{
+    int v;
+    unsigned char *p;
+    int i;
+
+    if (a1 >= 0x25)
+        a1 = 0;
+    if (a2 == 0)
+        return D_80111A54[a1 * 12];
+    if (a0 == 13)
+        return 1;
+    p = D_80111A54;
+    i = a1 * 12;
+    v = p[i + 1];
+    if (a0 == 0x2A)
+        return v;
+    if (*(int *)(D_800BCE60 + 0x96C) & 0x10) {
+        v++;
+        if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37 && (*(int *)((char *)D_80112DC4 + 0x26C) & 8))
+            v++;
+    } else if (a0 == 0xE || a0 == 0x1C || a0 == 0x1D || a0 == 0x2B || a0 == 0x2C) {
+        v++;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FEAD4);
 
