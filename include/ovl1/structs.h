@@ -118,14 +118,17 @@ typedef struct {
 typedef struct {
     char pad0[4];
     s32 f4[7]; /* event descriptors: four of 0xF4000001, three of 0xF0000011 */
-    char pad20[0xC];
+    char pad20[8];
+    s32 f28;
     s16 f2C[2];
     s16 f30[2];
     char pad34[8];
     s32 f3C; /* a file descriptor */
-    char pad40[0x10];
+    char pad40[0xC];
+    s16 f4C;
+    s16 f4E;
     s16 f50; /* the slot being read, 0 to 2 */
-    char pad52[2];
+    s16 f52;
     s16 f54[2]; /* free blocks, of 15 */
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
@@ -135,14 +138,27 @@ typedef struct {
     char *f2F8;
     Unk800DDA48_2FC *f2FC[6]; 
     Unk800DDA48_2FC *f314;
-    char pad318[0x1E];
+    char pad318[8];
+    s32 f320;
+    char pad324[0x10];
+    u8 f334;
+    char pad335;
     u8 f336;
-    char pad337[0x11];
+    char pad337;
+    char f338[14];
+    char pad346[2];
     u8 f348[2];
     u8 f34A[2];
-    char pad34C[0xC];
+    u8 f34C;
+    u8 f34D;
+    char pad34E[2];
+    u8 f350;
+    u8 f351;
+    char pad352[2];
+    s32 f354;
     s16 f358; /* a count of failed tries */
     s16 f35A;
+    s16 f35C;
 } Unk800DDA48;
 
 /* A Quad with a colour per corner; a triangle uses the first three. */
@@ -293,5 +309,55 @@ typedef struct {
     char pad27;
     u16 cx, cy; /* the palette */
 } UnkD9748;
+
+/* A 24-byte name, copied as a unit. */
+typedef struct { char s[24]; } Str24;
+
+/* A 0x5C-byte record of the game context (D_800BCE60 + 0x15C). */
+typedef struct {
+    char pad0[0x16];
+    u16 f16[20];
+    char pad3E[2];
+    Str24 f40;
+    s32 f58;
+} Unk800BCE60_15C;
+
+/* One memory-card slot's record behind Unk800DDA48's f2EC and f2F8. */
+typedef struct {
+    u16 f0[20];
+    Str24 f28;
+    s32 f40;
+} Unk800DDA48_Slot2C4;
+
+typedef struct {
+    char pad0[8];
+    char f8[5];
+    char padD[7];
+    s16 f14;
+    s16 f16;
+    char pad18[0xA];
+    u16 f22[0x3C];
+    u16 f9A[0x3C];
+    u16 f112[0x3C];
+    u16 f18A[0x3C];
+    u8 f202[0x1E]; /* all four are indexed to 0x3C: one run of 0x78 bytes */
+    u8 f220[0x1E];
+    u8 f23E[0x1E];
+    u8 f25C[0x1E];
+    char pad27A[0x46];
+    s16 f2C0;
+    s16 f2C2;
+    Unk800DDA48_Slot2C4 f2C4[6];
+    u8 f45C;
+    u8 f45D;
+    u8 f45E;
+    char pad45F;
+    u16 f460;
+    u16 f462;
+    u8 f464;
+    char pad465[3];
+    s32 f468;
+    u8 f46C[0x11];
+} Unk800DDA48_Slot;
 
 #endif /* OVL1_STRUCTS_H */
