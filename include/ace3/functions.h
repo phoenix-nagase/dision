@@ -80,6 +80,7 @@ extern int func_80083F40(int, int, int);
 void func_8009236C(void *, void *, void *);
 extern Unk800BCF90_60C *func_80092B04(void);
 extern void func_80093944(void *);
+extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
 extern void func_8009423C(int);
 extern void func_800962B8(int, int);
 extern int func_80096A48(int);

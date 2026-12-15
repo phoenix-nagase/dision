@@ -293,7 +293,32 @@ u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3)
     return prim + 5;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80093BC4);
+u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3)
+{
+    u_long *p;
+    s32 *r;
+
+    if (a3 >= 0x1000)
+    {
+        return prim;
+    }
+    r = (s32 *)0x1F800000;
+    r[0] = 0;
+    r[1] = 0x00F00140;
+    a3 = 0x1000 - a3;
+    if (a2 == 0)
+    {
+        a3 = -a3;
+    }
+    D_800BCF90->f5C8 = 1;
+    prim = func_80093B2C(ot, prim, (u_long *)0x1F800000, a3);
+    p = prim;
+    prim += 2;
+    p[0] = 0x01000000;
+    p[1] = 0xE6000001;
+    addPrim(ot, p);
+    return prim;
+}
 
 u_long *func_80093C90(u_long *ot, u_long *prim, int a2)
 {

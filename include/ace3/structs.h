@@ -312,7 +312,9 @@ typedef struct {
 } Unk800BCF90_600;
 
 typedef struct {
-    char pad0[0x600];
+    char pad0[0x5C8];
+    s32 f5C8;
+    char pad5CC[0x34];
     Unk800BCF90_600 f600;
     char pad1098[0x2328];
     s32 f33C0;
