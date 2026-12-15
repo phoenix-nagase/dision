@@ -214,4 +214,13 @@ typedef struct {
     s16 fA;
 } Ovl2Unk80112E14;
 
+/* The record D_80112E0C points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
+typedef struct {
+    int f0;
+    int f4;
+    int f8;
+    char padC[0x1018 - 0xC];
+    int f1018;
+} Ovl2Snd;
+
 #endif /* OVL2_STRUCTS_H */
