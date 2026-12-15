@@ -652,4 +652,9 @@ typedef struct {
     s16 f26;
 } Unk80056B88;
 
+/* One of the 12-byte records at 0x800C6A60. */
+typedef struct { u8 f0; u8 f1; u8 f2; char pad3[9]; } Unk800C6A60;
+
+typedef struct { char pad0[4]; u8 f4; u8 f5; } Unk8004ECC4;
+
 #endif /* ACE3_STRUCTS_H */
