@@ -496,7 +496,90 @@ void func_8009351C(Unk8009351C *a0, int a1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800935AC);
+void func_800935AC(Unk80093324 *a0, int n, int kind)
+{
+    Unk800BCF90_60C *e;
+    int i;
+    int px;
+    int py;
+    int pz;
+    int seed;
+    int t;
+    int sp;
+    int r;
+    int rnd;
+    int age;
+    int a;
+    int b;
+    int c;
+
+    if (n > 0)
+    {
+        seed = rand();
+        srand(a0->f2);
+        px = a0->fC;
+        py = a0->f10;
+        pz = a0->f14;
+        t = a0->f4;
+        sp = a0->f6;
+        r = a0->fA;
+        for (i = 0; i < n; i++)
+        {
+            rnd = rand();
+            if (kind != 0)
+            {
+                age = t - (i + (rnd & 3));
+                rnd = ((rnd >> 2) & 7) + 0x14;
+            }
+            else
+            {
+                age = t - (i + (rnd & 1));
+                rnd = (rnd & 7) + 8;
+            }
+            if (age < 0 || age >= rnd)
+            {
+                rand();
+                rand();
+                continue;
+            }
+            e = func_80092B04();
+            if (e != 0)
+            {
+                e->f0 = age | (rnd << 16);
+                rnd = rand();
+                a = ((rnd & 0x1FF) - 0x100) * sp;
+                b = (((rnd >> 2) & 0x1FF) - 0x100) * sp;
+                c = (((rnd >> 4) & 0x1FF) - 0x100) * sp;
+                e->f16 = 0;
+                e->f4 = px + (a << 4);
+                e->f8 = py + (b << 4);
+                e->fC = pz + (c << 4);
+                rnd = rand();
+                e->f1A = (r * (((rnd >> 3) & 0x7FF) + 0xC00)) >> 12;
+                if (kind != 0)
+                {
+                    if (kind == 1)
+                    {
+                        e->f18 = 0x110;
+                    }
+                    else
+                    {
+                        e->f18 = 0x210;
+                    }
+                }
+                else if (rnd & 3)
+                {
+                    e->f18 = 0x100;
+                }
+                else
+                {
+                    e->f18 = 0;
+                }
+            }
+        }
+        srand(seed);
+    }
+}
 
 void func_800937D8(Unk80093324 *a0, int n)
 {

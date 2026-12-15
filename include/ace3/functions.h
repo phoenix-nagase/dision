@@ -117,5 +117,6 @@ s32 func_800A70E8(void);
 void func_800A7138(s32 arg0);
 int rand(void);
 int abs(int);
+extern void srand(unsigned int value);
 
 #endif /* ACE3_FUNCTIONS_H */
