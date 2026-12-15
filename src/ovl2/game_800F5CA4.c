@@ -144,7 +144,14 @@ LINE_F3 *func_800F6EC0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6FB0);
+LINE_F3 *func_800F6FB0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot)
+{
+    p = func_800F6EC0(s, p, ot);
+    s->y0++;
+    s->y1++;
+    s->y2++;
+    return func_800F6EC0(s, p, ot);
+}
 
 LINE_F4 *func_800F7014(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot)
 {
