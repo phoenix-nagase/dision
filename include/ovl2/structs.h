@@ -222,10 +222,11 @@ typedef struct {
     int f8;
     char padC[0x50 - 0xC];
     int f50;
-    char pad54[0x7D - 0x54];
+    char pad54[0x7C - 0x54];
+    u8 f7C;
     u8 f7D;
     u8 f7E;
-    char pad7F;
+    u8 f7F;
     int f80;
     short f84, f86;
     short f88, f8A;
@@ -238,9 +239,13 @@ typedef struct {
     int fD0;
     int fD4;
     short fD8, fDA, fDC, fDE;
-    char padE0[0xF4 - 0xE0];
+    int fE0;
+    int fE4;
+    char padE8[0xF4 - 0xE8];
     int fF4;
-    char padF8[0x118 - 0xF8];
+    char padF8[0x108 - 0xF8];
+    int f108;
+    char pad10C[0x118 - 0x10C];
     int f118;
     char pad11C[0x130 - 0x11C];
     int f130;
@@ -300,12 +305,13 @@ typedef struct {
     u16 f6;
 } Ovl2Ent;
 
-/* Record D_80112DD0 points to (a menu list: two index bytes at 2 and 3, a byte table at 0x204, two words at 0x258). */
+/* Record D_80112DD0 points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
 typedef struct {
-    u8 f0, f1, f2, f3;
-    char pad4[0x204 - 4];
-    u8 f204[1];
-    char pad205[0x258 - 0x205];
+    u8 f0, f1, f2, f3, f4;
+    char pad5[0x200 - 5];
+    char *f200;
+    u8 f204[0x50];
+    int f254;
     int f258;
     int f25C;
 } Ovl2Dd0;
@@ -315,6 +321,8 @@ typedef struct {
     u8 f0, f1, f2;
     char pad3[0x32 - 3];
     u8 f32, f33, f34;
+    u8 f35[4];
+    u8 f39[4];
 } Ovl2Dc0_Rec;
 
 /* Block D_80112DC0 points to. */
