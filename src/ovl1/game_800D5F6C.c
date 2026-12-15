@@ -123,7 +123,38 @@ void func_800D7600(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7644);
+void func_800D7644(s32 x, s32 y)
+{
+    s16 i;
+    s16 j;
+    s16 pal[16];
+    RECT rect;
+
+    D_800DDA50 = (Unk800DDA50 *)func_80027410(12);
+    for (i = 0; i < 2; i++) {
+        D_800DDA50->f8 = D_800DDA50->f0[i] = (void *)func_80027410(4000);
+        for (j = 0; j < 100; j++) {
+            setPolyFT4(D_800DDA50->f8);
+            setSemiTrans(D_800DDA50->f8, 0);
+            D_800DDA50->f8->r0 = 0x80;
+            D_800DDA50->f8->g0 = 0x80;
+            D_800DDA50->f8->b0 = 0x80;
+            D_800DDA50->f8->tpage = 0x1D;
+            D_800DDA50->f8->clut = getClut(x, y);
+            D_800DDA50->f8++;
+        }
+    }
+    rect.x = x;
+    rect.y = y;
+    rect.w = 16;
+    rect.h = 1;
+    pal[0] = 0;
+    pal[1] = 0x7FFF;
+    for (j = 2; j < 16; j++) {
+        pal[j] = -0x8000;
+    }
+    func_800AA8E0(&rect, (u_long *)pal);
+}
 
 int func_800D783C(unsigned char *a)
 {

@@ -26,6 +26,7 @@ extern void func_8002DB4C(s32);
 extern void D_8009B904(void);
 extern void func_800A2098(int);
 extern void func_800A8194(int);
+extern s32 func_800AA8E0(RECT *rect, u_long *p);
 /* The game program's SetDrawMode. */
 extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
 extern int func_800AD808(int);

@@ -191,7 +191,7 @@ typedef struct {
     s32 f20;
 } Unk800DDA18;
 
-typedef struct { char pad0[8]; POLY_FT4 *f8; } Unk800DDA50;
+typedef struct { void *f0[2]; POLY_FT4 *f8; } Unk800DDA50;
 
 typedef struct {
     RECT rect;
