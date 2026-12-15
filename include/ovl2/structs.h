@@ -70,4 +70,16 @@ typedef struct {
     u8 f14, f15, f16, f17;
 } Unk80112DB0_R18;
 
+typedef struct {
+    char pad0[0x2C];
+    MATRIX m2C;
+    MATRIX m4C;
+    char pad6C[0x88 - 0x6C];
+    int f88, f8C;
+    VECTOR v90;
+    VECTOR vA0;
+} Unk801016A4_0;
+
+typedef struct { char padD8[0xD8]; VECTOR vD8; } Unk801016A4_1;
+
 #endif /* OVL2_STRUCTS_H */
