@@ -366,7 +366,15 @@ s32 func_80056B1C(void)
     return D_800BD048->f2 == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056B30);
+void func_80056B30(void)
+{
+    DecDCTReset(0);
+    DecDCTvlcSize2(0);
+    DecDCToutCallback(func_80057170);
+    DecDCTvlcBuild(D_800BD048->f30);
+    D_800BD048->f4 = 0;
+    D_800BD048->f3 = 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056B88);
 
