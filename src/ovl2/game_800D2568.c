@@ -846,7 +846,37 @@ Ovl2PrimSrcG *func_800DF760(Ovl2PrimSrcG *s, u_long *ot, short *off)
     return s;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DF940);
+Ovl2SprSrcG *func_800DF940(Ovl2SprSrcG *s, u_long *ot, short *off)
+{
+    SPRT *q;
+    Ovl2SprSrcG *r = s;
+    int t;
+    volatile int *p;
+
+    s++;
+    if (r->f14 != 0 && r->f16 != ((u8 *)D_80112DC0[0x17])[r->f14]) {
+        return s;
+    }
+    q = (SPRT *)D_80112DC0[1];
+    D_80112DC0[1] = (int)(q + 1);
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->w | (r->h << 16);
+    if (D_8010AEAC[((short *)D_80112DC0[0xF])[5]]() == 0) {
+        return s;
+    }
+    *(int *)&q->x0 = ((D_80112DB4->f0 + off[2]) & 0xFFFF) | ((D_80112DB4->f2 + off[3]) << 16);
+    *(int *)&q->w = ((r->w << 2) & 0xFFFF) | (r->h << 16);
+    *(int *)&q->u0 = ((short)(r->fC % 64) << 2) | ((short)(r->fE % 256) << 8) | ((r->fA << 6 | ((r->f8 >> 4) & 0x3F)) << 16);
+    t = r->r | (r->g << 8) | (r->b << 16);
+    setlen(q, 4);
+    *(int *)&q->r0 = t;
+    setcode(q, 0x64);
+    setSemiTrans(q, r->abe);
+    p = D_80112DC0;
+    *(u_long *)q = ot[((short *)p[0xF])[7]] | 0x04000000;
+    ot[((short *)p[0xF])[7]] = (u_long)q << 8 >> 8;
+    return s;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DFBA8);
 

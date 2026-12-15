@@ -523,4 +523,15 @@ typedef struct {
 /* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
 typedef struct { short f0, f2, f4, f6, f8, fA, fC; } Ovl2Seg;
 
+/* Source of a gated SPRT: position, colour and a semi-transparency byte at 7, a texture word at 8, offsets at 0xA..0xE, a size at 0x10/0x12, then the gate (index at 0x14, value at 0x16). 0x1C bytes. */
+typedef struct {
+    short x0, y0;
+    u8 r, g, b, abe;
+    u16 f8;
+    short fA, fC, fE;
+    short w, h;
+    short f14, f16;
+    int f18;
+} Ovl2SprSrcG;
+
 #endif /* OVL2_STRUCTS_H */
