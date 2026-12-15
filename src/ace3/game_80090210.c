@@ -7,6 +7,9 @@
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
 Unk800BCF90 *D_800BCF90;
+Unk800BCE48 *D_800BCE48;
+int D_800BCE30;
+int D_800BCE34;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
@@ -547,7 +550,38 @@ void func_8009B6AC(void)
     D_800BD0C8 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B6B8);
+int func_8009B6B8(int a0, int a1)
+{
+    int h;
+
+    D_800BCE48->f14 = 0;
+    D_800BCE48->f0 |= 5;
+    if (D_800BCE48->f4 == 0)
+    {
+        h = 0xF0;
+        if (D_800BCE60->f4 != 0)
+        {
+            D_800BCE60->f14 = func_800363B0(D_800BCE60->f10, D_800BCE60->f14, 0, 0x100, 0, 0, 0x140, h);
+        }
+        else
+        {
+            D_800BCE60->f14 = func_800363B0(D_800BCE60->f10, D_800BCE60->f14, 0, 0, 0, 0x100, 0x140, h);
+        }
+        D_800BCE30 = 1;
+    }
+    else if (D_800BCE48->f4 == 1)
+    {
+        D_800BCE30 = 2;
+    }
+    else
+    {
+        D_800BCE30 = 0;
+    }
+    D_800BCE34 = a0;
+    D_800BD0C8 = 1;
+    func_8002C8B8(a0, a1, func_8009B6AC);
+    return 0x4000000;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009B7CC);
 
