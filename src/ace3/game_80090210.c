@@ -325,7 +325,116 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800911B0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80091370);
+u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
+{
+    s32 *sp;
+    int s;
+    int k;
+    int lim;
+
+    s = a0->fC;
+    if (s < 0)
+    {
+        /* FAKE(dead): a read of lim before it is set, in two arms that are the
+           same; it raises lim's allocation priority over a0's (s5 against s6). */
+        if (lim)
+        {
+            return (u_long *)prim;
+        }
+        else
+        {
+            return (u_long *)prim;
+        }
+    }
+    sp = (s32 *)0x1F800000;
+    gte_ldrgbdir(0x2E838383);
+    gte_ldfc0();
+    lim = (s16)D_800BCE54->f28->f24;
+    k = lim * 6;
+    lim >>= 2;
+    for (;;)
+    {
+        int z0;
+        int z1;
+        int w0;
+        int w1;
+        int x;
+        int y;
+        u_long *o;
+
+        if (s < 0)
+        {
+            break;
+        }
+        if (s != 0)
+        {
+            z0 = a0->f8;
+            z1 = a0->fA;
+            if (lim < z0 && lim < z1)
+            {
+                if (s < 0xE)
+                {
+                    s = (0xE - s) << 8;
+                }
+                else
+                {
+                    s = 0;
+                }
+                gte_lddp(s);
+                w0 = a0->f0;
+                w1 = a0->f4;
+                gte_dpcs_b();
+                sp[3] = w0;
+                w0 = k / z0;
+                sp[2] = w1;
+                w1 = k / z1;
+                if (w0 <= 0)
+                {
+                    w0 = 1;
+                }
+                if (w1 <= 0)
+                {
+                    w1 = 1;
+                }
+                sp[4] = w1;
+                sp[5] = w0;
+                gte_strgbo(prim, 4);
+                x = SPH(4);
+                if (x + w0 > 0xA0 && SPH(6) + w1 > 0xA0)
+                {
+                    goto next; /* FAKE(goto): every rejection jumps to the step at the end of the body */
+                }
+                if (x - w0 < -0xA0 && SPH(6) - w1 < -0xA0)
+                {
+                    goto next;
+                }
+                y = SPH(5);
+                if (y + w0 > 0x78 && SPH(7) + w1 > 0x78)
+                {
+                    goto next;
+                }
+                if (y - w0 < -0x78 && SPH(7) - w1 < -0x78)
+                {
+                    goto next;
+                }
+                z0 = (z0 + z1) >> 4;
+                o = (u_long *)(z0 * 4 + (s32)ot); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+                prim->tag = *o | 0x09000000;
+                *o = (u_long)prim << 8 >> 8;
+                *(s16 *)&prim->u2 = 0x9FD0;
+                *(s32 *)&prim->u0 = 0x455660D0;
+                *(s32 *)&prim->u1 = 0x003860DF;
+                *(s16 *)&prim->u3 = 0x9FDF;
+                func_8008DE18(prim, sp);
+                prim++;
+            }
+        }
+    next:
+        a0++;
+        s = a0->fC;
+    }
+    return (u_long *)prim;
+}
 
 void func_80091654(u16 *a0)
 {
