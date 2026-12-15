@@ -270,7 +270,8 @@ typedef struct {
     int *f1D8;
     int *f1DC;
     short f1E0[1];
-    char pad1E2[0x274 - 0x1E2];
+    char pad1E2[0x270 - 0x1E2];
+    int f270;
     int f274;
     int f278[1];
 } Ovl2Gs;
@@ -329,8 +330,8 @@ typedef struct {
 
 /* Record the pointer at D_80112DC0 + 0x5C points to (per-object flag bytes). */
 typedef struct {
-    u8 f0, f1, f2, f3;
-    char pad4[0x32 - 4];
+    u8 f0, f1, f2, f3, f4, f5;
+    char pad6[0x32 - 6];
     u8 f32, f33, f34;
     u8 f35[4];
     u8 f39[4];
@@ -353,5 +354,11 @@ typedef struct {
 typedef struct {
     u8 f0, f1, f2, f3, f4, f5, f6, f7;
 } Ovl2Tab9E28;
+
+/* Source rectangle of a textured quad: texture page position, then size. */
+typedef struct {
+    short x, y;
+    u16 w, h;
+} Ovl2TexRect;
 
 #endif /* OVL2_STRUCTS_H */

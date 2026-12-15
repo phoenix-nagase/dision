@@ -373,7 +373,22 @@ void func_800CF504(int a, int b)
     func_800ED000(OVL2_GS->f1D4[D_80112DD0->f204[b + (a << 2)]], 0x3C0, 0x154, 0x180, 6);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CF564);
+void func_800CF564(int pg)
+{
+    int i, n, q;
+
+    q = D_80112DD0->f254 / 4;
+    n = 4;
+    if (pg >= q) {
+        n = D_80112DD0->f254 - q * 4;
+    }
+
+    for (i = 0; i < n; i++) {
+        if (i + pg * 4 < D_80112DD0->f254) {
+            func_800ED000(OVL2_GS->f1D4[D_80112DD0->f204[i + pg * 4]], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CF640);
 
@@ -502,7 +517,50 @@ void func_800D0970(int pg)
     func_800ED000(OVL2_GS->f1DC[D_80109E28[D_80112DB8->f4[pg + D_80112DB8->f2 * 4]].f5], 0x3C0, 0x100, 0x300, 1);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D09E8);
+int func_800D09E8(void)
+{
+    char *c;
+    int i;
+
+    c = (char *)OVL2_CX + 0xD98;
+    OVL2_GS->f270++;
+    if (OVL2_GS->f270 < 2) {
+        return 0;
+    }
+    OVL2_GS->f270 = 0;
+    OVL2_GS->f1C6 = 0;
+    D_80112DB8->f0 = 0;
+    D_80112DB8->f1 = 0;
+    D_80112DB8->f3 = 0;
+    D_80112DB8->f2 = 0;
+    OVL2_GS->f7D = 1;
+    OVL2_DC0->f5C->f5 = 1;
+    func_800DECA8(0, 3);
+    func_800DEDF0(0, 0xB);
+    D_80112DB8->fB8 = 0;
+    for (i = 0x1A; i < 0xAF; i++) {
+        if ((D_800BCE60 + i)[0xD98] != 0) {
+            D_80112DB8->f4[D_80112DB8->fB8] = i;
+            D_80112DB8->fB8++;
+        }
+    }
+    func_800D0830(D_80112DB8->f2);
+    func_800D0970(D_80112DB8->f3);
+    OVL2_DC0->f5C->f32 = 1;
+    OVL2_DC0->f5C->f33 = 0;
+    OVL2_DC0->f5C->f34 = 0;
+    for (i = 0; i < 4; i++) {
+        if (i < D_80112DB8->fB8) {
+            *(i + OVL2_DC0->f5C->f35) = c[D_80112DB8->f4[i]];
+            *(i + OVL2_DC0->f5C->f39) = 2;
+        } else {
+            *(i + OVL2_DC0->f5C->f35) = 0;
+            *(i + OVL2_DC0->f5C->f39) = 0;
+        }
+    }
+    func_800DEF94(0x31, 0);
+    D_80112DD4 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D0C34);
 
