@@ -44,4 +44,13 @@ typedef struct { char pad[0x84]; short f84; short f86; } Unk80112DC4_84;
 
 typedef struct { char pad[0xE0]; int fE0; } Unk80112DDC_E0;
 
+typedef struct {
+    short f0;
+    short f2;
+    short f4;
+    unsigned short f6;
+    unsigned short f8;
+    short fA;
+} Unk80112DC4_16C;
+
 #endif /* OVL2_STRUCTS_H */
