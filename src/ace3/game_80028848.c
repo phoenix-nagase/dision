@@ -77,7 +77,7 @@ void func_80028BC0(void *arg0)
     void *s0;
 
     s0 = arg0;
-    func_8002937C(arg0);
+    func_8002937C();
     if (s0 != 0)
     {
         func_80028848(1, s0);
@@ -90,7 +90,7 @@ void func_80028BC0(void *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028C24);
 
-void func_8002937C(void *arg0)
+void func_8002937C(void)
 {
     s32 i;
     Unk800BCBA4 *p = D_800BCBA4;

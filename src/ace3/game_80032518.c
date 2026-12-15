@@ -230,7 +230,7 @@ void func_80038C78(void) {
 
     off = 0x18C;
     *p = *p | 0x10000000;
-    func_8006C530(p);
+    func_8006C530();
     D_800BCF5C = func_80027478(i);
     D_800BCF58 = (int)func_80027410(0x98C);
     func_8002759C((int *)D_800BCF58, (int *)D_800BCE54->f28, 0x63);

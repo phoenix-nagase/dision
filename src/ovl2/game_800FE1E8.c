@@ -90,7 +90,7 @@ int func_800FE668(int a0, int a1)
 {
     int r;
 
-    r = func_800FE6E0(a0);
+    r = func_800FE6E0(a0, a1);
     switch (r)
     {
     case 1:

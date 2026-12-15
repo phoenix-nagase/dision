@@ -2818,10 +2818,10 @@ void func_8007F448(void)
     s32 off;
     s32 k;
 
-    ((void (*)(void))func_8002937C)();
+    func_8002937C();
     D_800BCE60->f0 |= 0x10000000;
     if (D_800BCE60->f3A5 != 0) {
-        i = ((int (*)(char *))func_80056964)((char *)(s32)D_800BCE60->f38C);
+        i = func_80056964((char *)(s32)D_800BCE60->f38C);
         p = D_800B2334[i];
         if (func_8002CB58(*p) == 0) {
             k = (s16)D_800BCE60->f38C % 6;
@@ -2832,7 +2832,7 @@ void func_8007F448(void)
     } else {
         func_8002C8D8(D_800B4334, 0, 0);
     }
-    ((void (*)(void))func_8006C530)();
+    func_8006C530();
     func_80079680();
     i = 0;
     off = 0x1850;
