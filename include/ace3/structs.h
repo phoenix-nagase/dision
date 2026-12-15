@@ -1134,10 +1134,11 @@ typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f1
 typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
 
 /* The first argument of func_8007995C, func_8007A060 and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
-typedef struct { s32 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
+typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
+typedef struct { Unk8007A260_A0 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 
 /* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[0xC]; s32 f1C; s32 f20; } Unk8007A260;
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; } Unk8007A260;
 
 /* What func_8007599C sets up from a position (the first member is an object of three more positions, f8..f10 here). */
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
