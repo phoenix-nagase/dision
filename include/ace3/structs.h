@@ -47,7 +47,7 @@ typedef struct {
     VECTOR f8;
     SVECTOR f18;
     VECTOR f20;
-    char pad30[8];
+    SVECTOR f30;
     char f38[0x10];
     s16 f48;
     char pad4A[4];

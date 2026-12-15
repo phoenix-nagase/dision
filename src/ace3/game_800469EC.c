@@ -50,7 +50,7 @@ typedef struct Unk800BCEC0 {
 } Unk800BCEC0;
 
 typedef struct { s32 f0; char pad4[8]; } Unk800BCEF4;
-typedef struct { char pad0[2]; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
+typedef struct { u16 f0; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
 typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
 typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
 
@@ -109,7 +109,8 @@ typedef struct {
     u16 f18;
     u16 f1A;
     u16 f1C;
-    char pad1E[0xA];
+    s16 f1E;
+    char pad20[8];
 } Unk800BCF24;
 typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; char padC[0xC]; } Unk800BCF44;
 typedef struct { char pad[0x10]; } Unk800BCF2C;
@@ -236,6 +237,9 @@ s32 func_8004409C(s32 arg0);
 void func_80044360(s32 arg0, VECTOR *arg1);
 void func_8002F19C(s32 arg0, s32 arg1);
 void func_8004D038(Unk8004D038 *arg0);
+s32 func_80030D54(s32 arg0, s32 arg1);
+void func_8004E94C(s32 arg0);
+void func_8004C338(s32 arg0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -1225,7 +1229,44 @@ void func_8004C338(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004C3C4);
+void func_8004C3C4(void)
+{
+    Unk800BCE4C *ea;
+    Unk800BCE4C *eb;
+    s32 i;
+    s32 a;
+    s32 b;
+
+    for (i = 0; i < D_800BCEF1; i++) {
+        if (D_800BCF18[i] & 1) {
+            a = D_800BCF0C[i].f2;
+            b = D_800BCF0C[i].f3;
+            ea = D_800BCE5C[a];
+            eb = D_800BCE5C[b];
+            if (ea->f4E <= 0 && eb->f4E > 0) {
+                if ((~D_800C6FD0[b] & 1) && (eb->f0 & 0x10000)) {
+                    if (b < 0x20) {
+                        func_80038320(b);
+                    } else {
+                        func_8004E94C(b - 0x20);
+                    }
+                }
+                eb->f4E = 0;
+                if (D_800BCF0C[i].f0 == 5) {
+                    func_8004C338(i);
+                }
+            }
+            if ((D_800BCE54->f4 & 0xE) && b < 0x20) {
+                if ((D_800C6FD0[a] & 4) && (~D_800C6FD0[b] & 4)) {
+                    func_80038320(b);
+                }
+                if ((~ea->f0 & 0x4000) && (eb->f0 & 0x4000)) {
+                    eb->f0 &= ~0x4000;
+                }
+            }
+        }
+    }
+}
 
 void func_8004C5B8(void)
 {
