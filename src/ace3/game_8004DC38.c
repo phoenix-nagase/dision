@@ -62,6 +62,7 @@ extern s32 D_800B2048[];
 extern s32 D_800B2060[];
 extern Unk800BCE94 D_800BCE94;
 extern char D_800C77E0[];
+u8 D_800BCEF0;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -92,7 +93,69 @@ void func_8004E0FC(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004E124);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004E3A8);
+void func_8004E3A8(void)
+{
+    s32 i;
+    Unk800BCE4C *o;
+    Unk800BCF04 *q;
+    Unk800BCF2C *c;
+    Unk800BCEFC *r;
+    for (i = 0; i < 0x20; i++) {
+        o = D_800BCE4C[i];
+        o->f0 = i + 0x20;
+        D_800C6FD0[i + 0x20] = 0;
+    }
+    for (i = 0; i < D_800BCEF0; i++) {
+        o = D_800BCE4C[i];
+        r = &D_800BCEFC[i];
+        q = r->f8;
+        c = r->fC;
+        o->f0 |= 0x4000;
+        D_800C67A0[i + 0x20] = func_80027410(0xC);
+        D_800C6ED0[i + 0x20] = func_80027410(0x28);
+        func_8004D800(i + 0x20);
+        if (q->f0 == 0) {
+            o->f0 |= 0x40;
+        } else if (q->f0 == 1) {
+            o->f0 |= 0x80;
+        } else if (q->f0 == 2) {
+            o->f0 |= 0x100;
+        }
+        o->f54 = 0;
+        o->f5 = 0;
+        *(Unk80071770 *)&o->f8 = *(Unk80071770 *)&q->f4; /* FAKE(expr): the position and the angles are copied as one 24-byte record */
+        if (q->f2 == 0xFF) {
+            o->f4 = 0;
+        } else {
+            o->f4 = q->f2;
+        }
+        if (q->f1F == 1) {
+            o->f5 |= 2;
+        }
+        o->f6 = 0;
+        o->f48 = q->f1;
+        o->f4E = c->f0;
+        o->f20.vx = 0;
+        o->f20.vy = 0;
+        o->f20.vz = 0;
+        o->f30.vx = 0;
+        o->f30.vy = 0;
+        o->f30.vz = 0;
+        ((VECTOR *)o->f38)->vx = 0;
+        ((VECTOR *)o->f38)->vy = 0;
+        ((VECTOR *)o->f38)->vz = 0;
+        o->f54 = 0x80000000;
+        D_800C6ED0[i + 0x20]->f4 = func_80083DFC(&o->f8, &D_800BCE5C[0]->f8);
+        o->f58 = 0;
+        o->f59 = 0;
+        o->f5A = 0;
+        o->f5B = 0xFF;
+        o->f5C = 0;
+        o->f60 = 0;
+        o->f64 = 0;
+        o->f68 = 1;
+    }
+}
 
 void func_8004E620(void)
 {

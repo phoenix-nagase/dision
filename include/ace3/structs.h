@@ -513,7 +513,8 @@ typedef struct Unk800BCEC0 {
 
 typedef struct { u8 *f0; char pad4[0x144]; u8 *f148; } Unk800BCEAC;
 typedef struct {
-    char pad0[2];
+    u8 f0;
+    u8 f1;
     u8 f2;
     char pad3;
     VECTOR f4;
@@ -521,13 +522,13 @@ typedef struct {
     u8 f1C;
     u8 f1D;
     u8 f1E;
-    char pad1F;
+    u8 f1F;
     u8 f20;
     u8 f21;
     u8 f22;
     u8 f23;
 } Unk800BCF04;
-typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } Unk800BCF2C;
+typedef struct { s16 f0; char pad2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } Unk800BCF2C;
 typedef struct { u8 f0; char pad1[3]; u32 f4; char pad8[0x10]; } Unk800BCF28;
 typedef struct { u8 f0; char pad1[0x2F]; } Unk800BCF30;
 typedef struct { u8 f0; u8 f1; char pad2; u8 f3; char pad4[0xA]; u8 fE; u8 fF; } Unk800BCF20;
