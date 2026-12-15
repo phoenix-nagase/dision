@@ -354,7 +354,39 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101AD4);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101E4C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101EE4);
+void func_80101EE4(void)
+{
+    char *p;
+    int i;
+    int a, j;
+    unsigned int r;
+    short *e;
+
+    p = D_80112DA8 = (char *)func_80027410(0x110);
+    *(char **)&D_80112DA8 = p;
+    *(int *)(p + 0x80) = func_80027410(0x200);
+    *(int *)(p + 0x84) = func_80027410(0x400);
+    *(int *)(p + 0xDC) = func_80027410(0x60);
+    *(int *)(p + 0xE0) = func_80027410(0x300);
+    *(int *)(p + 0x104) = func_80027410(0x80);
+    for (i = 0; i < 0x10; i++) {
+        a = i << 8;
+        r = func_800A61C8(a);
+        j = i * 8;
+        e = (short *)(j + *(int *)(p + 0x104));
+        *e = ((int)(r + (r >> 31))) >> 1;
+        r = func_800A60F8(a, e);
+        *(short *)(&(*(char **)(p + 0x104))[j + 2]) = ((int)(r + (r >> 31))) >> 1;
+        *(short *)(&(*(char **)(p + 0x104))[j + 4]) = 0;
+    }
+    *(int *)(p + 0xC) = 0;
+    *(int *)(p + 0x14) = 0;
+    *(int *)(p + 0x18) = 0;
+    *(int *)(p + 0x1C) = 0;
+    func_800FF390(p);
+    func_801009AC(p);
+    func_80101570(p);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101FEC);
 
