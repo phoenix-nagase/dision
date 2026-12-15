@@ -7,7 +7,7 @@
 /* Used by this file alone; defined in another. */
 extern char *D_80112DFC;
 extern short *D_80112DB0;
-struct S_8010B400 { short pad0; short f; short pad1[2]; };
+struct S_8010B400 { short f0; short f; short pad1[2]; };
 extern struct S_8010B400 D_8010B400[];
 extern char *D_80112E00;
 extern unsigned char *D_80112E04;
@@ -454,7 +454,37 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF68);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F1430);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F16C4);
+void func_800F16C4(void *arg)
+{
+    func_800EE9E4(arg);
+    *(int *)((char *)D_80112DB0 + 0x1698) = 1;
+    switch (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f0) {
+    case 0x174:
+    case 0x16A:
+    case 0x178:
+        ((Ovl2Gs *)D_80112DC4)->f12C = 0x912;
+        break;
+    case 0x14B:
+    case 0x10E:
+        ((Ovl2Gs *)D_80112DC4)->f12C = 0x913;
+        break;
+    case 0x135:
+        ((Ovl2Gs *)D_80112DC4)->f12C = 0x915;
+        break;
+    default:
+        *(int *)((char *)D_80112DB0 + 0x1698) = 0;
+        break;
+    }
+    if (func_800F072C() != 0) {
+        func_800DEDF0(0, *(int *)((char *)D_80112DB0 + 0xF30) | 0x800000);
+        func_800DEE08(3, 1, 0, 0xA);
+        *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x32) = 0;
+    }
+    if (*(int *)((char *)D_80112DB0 + 0x1698) != 0)
+        func_8002DB4C(0x37);
+    ((Ovl2Gs *)D_80112DC4)->f86 = 7;
+    *(int *)((char *)D_80112DB0 + 0xF44) = 0xB4;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F1848);
 

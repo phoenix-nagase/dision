@@ -373,7 +373,8 @@ typedef struct {
     char pad10C[0x118 - 0x10C];
     int f118;
     int f11C;
-    char pad120[0x130 - 0x120];
+    char pad120[0x12C - 0x120];
+    int f12C;
     int f130;
     int f134;
     int f138;
