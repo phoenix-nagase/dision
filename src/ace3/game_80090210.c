@@ -5,6 +5,7 @@
 
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
+Unk800BCF90 *D_800BCF90;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
@@ -40,7 +41,19 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092850);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800928F4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092AB8);
+void func_80092AB8(void)
+{
+    int i;
+
+    for (i = 0; i < 3; i++)
+    {
+        D_800BCF90->f600.f0[i] &= ~D_800BCF90->f600.fA8C[i];
+        D_800BCF90->f600.fA8C[i] = 0;
+    }
+    D_800BCF90->f33C0 = 0;
+    D_800BCF90->f3964 = 0;
+    D_800BCF90->f3B28 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80092B04);
 

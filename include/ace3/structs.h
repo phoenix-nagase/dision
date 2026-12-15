@@ -292,4 +292,25 @@ typedef struct { s32 f0; s32 f4; s32 f8; char padC[0x46]; s16 f52; } Unk800BD094
 
 typedef struct { s32 v[8]; } Unk800246F8;
 
+/* A slot of the three pools of 32 below. */
+typedef struct { char pad0[0x1C]; } Unk800BCF90_60C;
+
+/* Three pools with a mask of the slots in use and of those taken since the last clear. */
+typedef struct {
+    s32 f0[3];
+    Unk800BCF90_60C fC[3][32];
+    s32 fA8C[3];
+} Unk800BCF90_600;
+
+typedef struct {
+    char pad0[0x600];
+    Unk800BCF90_600 f600;
+    char pad1098[0x2328];
+    s32 f33C0;
+    char pad33C4[0x5A0];
+    s32 f3964;
+    char pad3968[0x1C0];
+    s32 f3B28;
+} Unk800BCF90;
+
 #endif /* ACE3_STRUCTS_H */
