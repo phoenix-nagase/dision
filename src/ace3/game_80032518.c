@@ -100,7 +100,63 @@ u32 *func_800346C0(u32 *a0, u32 *a1, int a2)
     return a1 + 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034718);
+#define P ((PadX *)D_800BCE60)
+
+void func_80034718(void) {
+    Unk800BCE54 *a = D_800BCE54;
+    PadX *p;
+    short *s;
+    a->f0 |= 0x40;
+    s = (short *)((char *)a + 0x29C);
+    if (P->f130 & 1) {
+        *(u16 *)((char *)a + 0x29C) -= 1;
+    }
+    if (P->f130 & 2) {
+        *(u16 *)((char *)a + 0x29C) += 1;
+    }
+    if (*(short *)((char *)a + 0x29C) < 0) {
+        *(short *)((char *)a + 0x29C) = 4;
+    }
+    if (!(*(short *)((char *)a + 0x29C) < 5)) {
+        *(short *)((char *)a + 0x29C) = 0;
+    }
+    if (*(short *)((char *)a + 0x29C) == 1) {
+        PadX *q = P;
+        if (q->f130 & 0xC) {
+            q->f39D = q->f39D == 0;
+        }
+    }
+    if (*s == 2) {
+        PadX *r = P;
+        if (r->f130 & 0xC) {
+            r->f39E = r->f39E == 0;
+            if (P->f39E) {
+                func_80035740(0);
+            } else {
+                func_80035740(1);
+            }
+        }
+    }
+    if (P->f12C & 0x40) {
+        *s = 0;
+    }
+    p = P;
+    if (p->f12C & 0x10) {
+        switch (*s) {
+        case 0:
+            p->f0 |= 0x8000000;
+            break;
+        case 3:
+            p->f0 |= 0x8000000;
+            D_800BCE54->f0 |= 0x40000000;
+            break;
+        case 4:
+            p->f0 |= 0x8000000;
+            D_800BCE54->f0 |= 0x80000000;
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034930);
 

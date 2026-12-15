@@ -915,7 +915,40 @@ void func_8002EEA8(u8 *a0, u8 a1, unsigned short a2)
     a0[0] = v | 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002EEC8);
+int func_8002EEC8(EffA *p)
+{
+    EffB *q;
+
+    if (p->idx == 0xFF)
+        return 0xFF;
+    q = (EffB *)((char *)D_800C5830 + p->idx * 20);
+    if (p->flags & 1) {
+        int t = ((p->c << 14) / p->n1);
+        int d = (D_800104AC[t & 0x3FFF] * p->a) >> 14;
+        q->f4 += d;
+        q->f6 += d;
+        if (q->f4 >= 0x4000)
+            q->f4 = 0x3FFF;
+        if (q->f6 >= 0x4000)
+            q->f6 = 0x3FFF;
+        if (q->f4 < 0)
+            q->f4 = 0;
+        if (q->f6 < 0)
+            q->f6 = 0;
+        p->c++;
+        if (!(p->c < p->n1))
+            p->c = 0;
+    }
+    if (p->flags & 2) {
+        int t = ((p->d << 14) / p->n2);
+        int m = D_800104AC[t & 0x3FFF] * p->b;
+        q->fc = func_8002E64C(q->fc, (m << 2) >> 16);
+        p->d++;
+        if (!(p->d < p->n2))
+            p->d = 0;
+    }
+    return p->idx;
+}
 
 int func_8002F0D4(int id, int arg)
 {

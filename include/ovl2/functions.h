@@ -62,6 +62,7 @@ extern void func_800DE79C(void);
 extern void func_800DE908(int, int, int);
 extern void func_800E11F4(int, int);
 extern void func_800E38DC(int, int);
+extern int func_800E456C(void);
 extern int func_800E4760(int a);
 extern void func_800EC6B4(short *, short *, short *, short *, int);
 extern void func_800EC824(void);
