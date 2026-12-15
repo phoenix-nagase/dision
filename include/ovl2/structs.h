@@ -85,4 +85,23 @@ typedef struct {
     u8 r2, g2, b2, p2;
 } Ovl2PolySrcG3;
 
+/* The camera block D_800BCE54 points to (ace3 has the same type in more detail). */
+typedef struct {
+    char pad0[4];
+    int f4;
+    int f8;
+    int fC;
+    char pad10[4];
+    SVECTOR f14;
+    char pad1C[8];
+    short f24;
+} Unk800BCE54_28;
+
+typedef struct {
+    char pad0[0x28];
+    Unk800BCE54_28 *f28;
+    MATRIX f2C;
+    MATRIX f4C;
+} Unk800BCE54;
+
 #endif /* OVL2_STRUCTS_H */

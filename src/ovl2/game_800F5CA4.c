@@ -8,7 +8,7 @@
 extern void *D_80112E0C;
 extern long *D_80112E10;
 extern char D_80112E18[];
-extern int *D_800BCE54;
+extern Unk800BCE54 *D_800BCE54;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
 
@@ -328,7 +328,34 @@ void func_800FC37C(void)
     func_800A6E78(&m, &v, (SVECTOR *)(p + 0x72));
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC488);
+void func_800FC488(void)
+{
+    int buf[2];
+    Unk800BCE54 *p;
+
+    func_800ADD18(buf, 0, 8);
+    D_800BCE54->f28 = (Unk800BCE54_28 *)((char *)D_800BCE54 + 0xB8);
+    func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, buf);
+    func_800FC37C();
+    p = D_800BCE54;
+    p->f28->f4 = 0;
+    p->f28->f8 = 0xFFE00000;
+    p->f28->fC = 0;
+    p->f28->f14.vx = -0x1000;
+    p->f28->f14.vy = 0;
+    p->f28->f14.vz = 0;
+    p->f2C.t[2] = 0;
+    p->f2C.t[1] = 0;
+    p->f2C.t[0] = 0;
+    p->f4C.t[2] = 0;
+    p->f4C.t[1] = 0;
+    p->f4C.t[0] = 0;
+    func_80030778(&p->f28->f14, &p->f2C);
+    func_800A7448(&D_800BCE54->f2C, &D_800BCE54->f4C);
+    func_80102120(&D_800BCE54->f4C);
+    func_800A7118(0, 0);
+    func_800A7138(D_800BCE54->f28->f24);
+}
 
 void func_800FC5A8(void) {
     func_800AC898(0);
