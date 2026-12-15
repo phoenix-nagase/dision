@@ -89,13 +89,24 @@ typedef struct {
     u8 f22;
     u8 f23;
 } Unk800BCF04;
-typedef struct { char pad0[4]; s32 f4; char pad8[8]; s32 f10; } Unk800BCEF8_14;
+typedef struct {
+    char pad0[4];
+    s32 f4;
+    char pad8[8];
+    s32 f10;
+    char pad14[4];
+    u16 f18;
+    u16 f1A;
+    u16 f1C;
+} Unk800BCEF8_14;
+typedef struct { char pad0[4]; s32 f4; s32 f8; } Unk800BCEF8_18;
 typedef struct {
     char pad0[0xC];
     Unk800BCF04 *fC;
     char pad10[4];
     Unk800BCEF8_14 *f14;
-    char pad18[0x28];
+    Unk800BCEF8_18 *f18;
+    char pad1C[0x24];
 } Unk800BCEF8;
 typedef struct { char pad[0x10]; } Unk800BCF2C;
 typedef struct { char pad[0x18]; } Unk800BCF28;
@@ -169,6 +180,8 @@ void func_8004E124(s32 arg0);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
 void func_8002F3C0(s32 arg0, VECTOR *arg1, s32 arg2);
 s32 func_80027410(s32);
+s32 func_8004409C(s32 arg0);
+void func_80044360(s32 arg0, VECTOR *arg1);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
 
@@ -679,7 +692,50 @@ s32 func_8004AC90(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004AD98);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004AFAC);
+void func_8004AFAC(s32 arg0)
+{
+    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCEF8_18 *h = D_800BCEF8[arg0].f18;
+    s32 hi = h->f8;
+    s32 lo = h->f4;
+    VECTOR v;
+
+    switch (p->f64) {
+    case 0:
+        if (func_8004409C(arg0) == 0) {
+            if (e->f8.vy > hi) {
+                p->f64 = 1;
+            } else if (e->f8.vy < lo) {
+                p->f64 = 1;
+            } else {
+                p->f64 = 2;
+            }
+        }
+        break;
+    case 1:
+        if (e->f8.vy > hi) {
+            v.vz = 0;
+            v.vx = 0;
+            v.vy = lo;
+            func_80044360(arg0, &v);
+        } else if (e->f8.vy < lo) {
+            v.vz = 0;
+            v.vx = 0;
+            v.vy = hi;
+            func_80044360(arg0, &v);
+        } else {
+            p->f64 = 2;
+        }
+        break;
+    case 2:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004B108);
 
