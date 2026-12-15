@@ -1,20 +1,17 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: 6 word(s) differ */
+/* claude-sonnet-5-5, round 3 of 6: 4 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-void func_80102120(unsigned short *a0)
+void func_80102120(MATRIX *m)
 {
-    short t0, t1, t2, t3, t4, t5;
-
-    t0 = (short)a0[0] >> 1;
-    t1 = (short)a0[1] >> 1;
-    t2 = (short)a0[7] >> 1;
-    *(short *)(a0 + 0) = t0;
-    t3 = (short)a0[2] >> 1;
-    *(short *)(a0 + 1) = t1;
-    t4 = (short)a0[6] >> 1;
-    *(short *)(a0 + 7) = t2;
-    *(short *)(a0 + 2) = t3;
-    t5 = (short)a0[8] >> 1;
-    *(short *)(a0 + 6) = t4;
-    *(short *)(a0 + 8) = t5;
+    m->m[0][0] >>= 1;
+    m->m[0][1] >>= 1;
+    m->m[0][2] >>= 1;
+    m->m[2][1] >>= 1;
+    m->m[2][0] >>= 1;
+    m->m[2][2] >>= 1;
 }

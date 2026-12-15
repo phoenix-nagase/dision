@@ -1,20 +1,29 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 96, built 112 (22 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 3 of 6: size differs: retail 96, built 100 (25 word(s) differ word by word) */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-int func_8002E67C(int id)
+struct Q {
+    char x;
+    unsigned char b;
+    char p[2];
+    int w;
+    int w2;
+    short c;
+    short d;
+} __attribute__((packed));
+
+void func_8002E67C(s32 id)
 {
-    struct { char x; unsigned char b; int w; int w2; short c; short d; } __attribute__((packed)) *q;
     int r;
+    struct Q *q;
 
     r = id;
     if (r == 0xFF)
-        return r;
-    q = (void *)&D_800C5830[r];
+        return;
+    q = (struct Q *)((char *)D_800C5830 + r * 20);
     q->b |= 0x10;
     q->w = q->w2;
     q->c = q->d;
-    return r;
 }

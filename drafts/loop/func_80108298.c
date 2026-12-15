@@ -1,29 +1,25 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: 26 word(s) differ */
+/* claude-sonnet-5-5, round 4 of 7: 11 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-extern unsigned char *D_80112E30;
-extern void *D_800BCE50;
-extern void *D_800BCE60;
-extern char D_80112C08[];
+extern char *D_80112E30;
+extern Unk80112C08 D_80112C08[];
 extern char D_8009B904[];
-extern int func_8002C63C(void *a0, int a1);
-extern int func_80027410(int a0);
-extern void func_8002C82C(void *a0, int a1, int a2, char *a3);
 
 void func_80108298(void)
 {
-    unsigned char *p;
-    void *q;
-    int v;
     int r;
+    int one;
 
-    p = D_80112E30;
-    v = *(short *)(D_80112C08 + (p[0x4000] * 8));
-    q = D_800BCE50;
-    *(int *)((char *)q + 0x60) = v;
-    r = func_8002C63C((char *)q + 0x60, 1);
+    *(int *)(D_800BCE50 + 0x60) = D_80112C08[(unsigned char)D_80112E30[0x4000]].f0;
+    r = func_8002C63C(D_800BCE50 + 0x60, 1);
     r = func_80027410(r);
-    *(int *)((char *)D_800BCE60 + 0x44) = 1;
-    func_8002C82C((char *)q + 0x60, 1, r, D_8009B904);
-    D_80112E30[0x4001] = 1;
+    one = 1;
+    func_8002C82C(D_800BCE50 + 0x60, one, r, D_8009B904);
+    *(int *)(D_800BCE60 + 0x44) = one;
+    D_80112E30[0x4001] = one;
 }

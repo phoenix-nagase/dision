@@ -1,35 +1,39 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 172, built 176 (38 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 2 of 5: 6 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
-typedef struct { short x; u16 w[7]; } S1;   /* size 0x10 */
-typedef struct { u16 w[12]; } S2;
-
-extern void *D_80112DB0;
+extern char *D_80112DB0;
 
 void func_800ED7D4(void)
 {
     char *base;
-    S1 *s;
-    S2 *r;
-    u16 a3, a0, a2;
+    unsigned short *s;
+    unsigned short *r;
+    unsigned short a3, a0, a2, t0;
+    int off;
 
-    base = (char *)D_80112DB0;
-    s = *(S1 **)(base + 0x14);
-    *(S1 **)(base + 0x14) = s + 1;
-    r = (S2 *)(base + s->x * 0xA0 + 0x52C);
-    a3 = r->w[8];
-    a0 = r->w[10];
-    a2 = r->w[11];
-    r->w[0] = 3;
-    r->w[1] = s->w[0];
-    r->w[2] = s->w[1];
-    r->w[4] = a3;
-    r->w[6] = a0;
-    r->w[7] = a2;
-    r->w[5] = r->w[9];
-    r->w[3] = s->w[2];
-    r->w[8] = s->w[3];
-    r->w[9] = s->w[4];
-    r->w[10] = s->w[5];
-    r->w[11] = s->w[6];
+    base = D_80112DB0;
+    s = *(unsigned short **)(base + 0x14);
+    *(unsigned short **)(base + 0x14) = s + 8;
+    off = (*(short *)s) * 0xA0 + 0x52C;
+    r = (unsigned short *)(base + off);
+    r[0] = 3;
+    r[1] = s[1];
+    a3 = r[8];
+    a0 = r[10];
+    a2 = r[11];
+    r[2] = s[2];
+    t0 = s[3];
+    r[4] = a3;
+    r[6] = a0;
+    r[7] = a2;
+    r[5] = r[9];
+    r[3] = t0;
+    r[8] = s[4];
+    r[9] = s[5];
+    r[10] = s[6];
+    r[11] = s[7];
 }

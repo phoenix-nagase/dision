@@ -1,22 +1,25 @@
-/* z-ai/glm-5.3-flash, round 6 of 7: 21 word(s) differ */
+/* claude-sonnet-5-5, round 1 of 4: 13 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-extern int *D_800BCE60;
-extern int **D_80112DA8;
 extern void func_800A8680(int, int);
 
-void func_800FF100(int *dst)
+void func_800FF100(unsigned int *dst)
 {
-    int **t;
-    int *p;
-    int m1, m2;
+    int *base;
+    unsigned int *p;
+    int a0;
 
-    t = D_80112DA8;
-    func_800A8680((int)(t[2] = t[D_800BCE60[1]]), 0x100);
-    t = D_80112DA8;
-    m1 = 0xFFFFFF;
-    m2 = 0xFF000000;
-    p = t[2];
-    *p = (*dst & m1) | (*p & m2);
-    *dst = (*dst & m2) | (((int)t[2] + 0x3FC) & m1);
+    base = (int *)D_80112DA8;
+    a0 = base[((int *)D_800BCE60)[1]];
+    base[2] = a0;
+    func_800A8680(a0, 0x100);
+    base = (int *)D_80112DA8;
+    p = (unsigned int *)base[2];
+    *p = (*p & 0xFF000000) | (*dst & 0xFFFFFF);
+    *dst = (*dst & 0xFF000000) | ((base[2] + 0x3FC) & 0xFFFFFF);
 }

@@ -1,31 +1,22 @@
-/* z-ai/glm-5.3-flash, round 2 of 5: size differs: retail 160, built 164 (37 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 4: 6 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-extern int func_8002DB4C(void);
-extern void func_8002E6DC(void *, void *, int);
-extern void func_8002E84C(int, void *, int);
-extern void func_8002E8DC(int, void *);
-extern void func_8002EA24(int, int);
-extern void func_8002F0D4(int, int);
-extern char *D_800BCE54;
+extern void func_8002EA24(s32, s32);
 
-void func_8002F3C0(int a1, int a2, int a3)
+void func_8002F3C0(s32 a0, void *a1, s32 a2)
 {
-    char buf[0x20];
-    int h;
-    void *p;
+    VECTOR v;
+    s32 h;
 
-    h = func_8002DB4C();
-    if (h == 0xFF)
-        return;
-
-    p = *(void **)(D_800BCE54 + 0x28);
-    func_8002E6DC(buf, (char *)p + 4, a2);
-    func_8002E84C(h, buf, a3 & 0xFF);
-    func_8002E8DC(h, buf);
-    func_8002EA24(h, *(short *)(buf + 0x1A));
-    func_8002F0D4(h, (rand() & 0x3FF) - 0x200);
+    h = func_8002DB4C(a0);
+    if (h != 0xFF) {
+        func_8002E6DC(&v, &D_800BCE54->f28->f4, (VECTOR *)a1);
+        func_8002E84C(h, &v, a2 & 0xFF);
+        func_8002E8DC(h, &v);
+        func_8002EA24(h, *(s16 *)((char *)&v + 0xA));
+        func_8002F0D4(h, (rand() & 0x3FF) - 0x200);
+    }
 }

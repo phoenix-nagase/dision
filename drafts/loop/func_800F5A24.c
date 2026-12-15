@@ -1,22 +1,24 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 100, built 104 (3 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 1 of 4: 4 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
-extern u8 *D_80112E04;
-extern u8 *D_800BCE60;
+extern unsigned char *D_80112E04;
 
 int func_800F5A24(void)
 {
-    u8 *p;
-    u16 v;
+    unsigned char *p;
+    unsigned short q;
 
     p = D_80112E04;
-    if (*p == 0) {
-        return 0;
-    }
-    if ((short)*(u16 *)(p + 2) < (int)(*(u16 *)(D_800BCE60 + 0x3BA) / 30)) {
-        v = *(u16 *)(p + 2) + 1;
-        *(u16 *)(p + 2) = v;
-        return v;
+    if (*p != 0) {
+        q = *(unsigned short *)(D_800BCE60 + 0x3BA) / 30;
+        if (*(short *)(p + 2) < (int)q) {
+            *(unsigned short *)(p + 2) = *(unsigned short *)(p + 2) + 1;
+            return;
+        }
     }
     return 0;
 }

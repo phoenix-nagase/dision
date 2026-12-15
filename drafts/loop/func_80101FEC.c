@@ -1,24 +1,27 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 212, built 236 (58 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 2 of 5: 35 word(s) differ */
 #include "common.h"
+#include "ovl2/structs.h"
+#include "ovl2/variables.h"
+#include "ovl2/functions.h"
+#include "psyq/inline_c.h"
+#include "psyq/libgpu.h"
 
-extern void *D_80112DA8;
 extern int func_8010084C();
 extern int func_80100B94();
 extern int func_80101E4C();
 
-int func_80101FEC(void *param) {
+int func_80101FEC(int param) {
     int a2;
     char *s0;
     int s1;
     int s2;
 
-    a2 = (int)param;
-    s0 = (char *)D_80112DA8;
-    CTC2(0xA00000, 24);
-    CTC2(0xF00000, 25);
-    CTC2(0xFA, 26);
-    CTC2(-0x2BB0, 27);
-    CTC2(0x1555000, 28);
+    a2 = param;
+    s0 = D_80112DA8;
+    gte_SetGeomOffset(0xA0, 0xF0);
+    gte_SetGeomScreen(0xFA);
+    gte_SetDQA(-0x2BB0);
+    gte_SetDQB(0x1555000);
     s1 = *(int *)(s0 + 0x14);
     s2 = *(int *)(s0 + 0x18);
     if (s1 != 0) {

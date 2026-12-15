@@ -1291,4 +1291,59 @@ typedef struct {
     s32 f4[1];
 } Unk800BCBB0;
 
+typedef struct {
+    int pad[9];
+    int f;
+    int pad2[13];
+} Ent92;
+
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s16 f4;
+    s16 f6;
+    int f8;
+} AvgS;
+
+typedef struct {
+    char pad0[8];
+    short a;
+    char pad1[0x22];
+    short b;
+    char pad2[0x0E];
+    int c;
+} F69D18;
+
+typedef struct {
+    int flags;
+    int pad4;
+    short s;
+    char pad0a[0x46];
+    int f50;
+    char pad54[0x0C];
+    int f60;
+    int f64;
+    char pad68[0x18];
+    int f80;
+    int f84;
+} S69F48;
+
+typedef struct { s32 a[3]; } Tbl80079564;
+
+typedef struct {
+    s32 w0, w4, w8;
+    char pad[4];
+    u16 h10, h12, h14;
+} T_796B8;
+
+typedef struct {
+    s32 w0, w4, w8;
+} T2_796B8;
+
+typedef struct {
+    s32 w0, w4, w8;
+    char pad[4];
+    s16 h10, h12, h14;
+} D_796B8;
+
 #endif /* ACE3_STRUCTS_H */

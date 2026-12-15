@@ -1,4 +1,4 @@
-/* z-ai/glm-5.3-flash, round 1 of 4: size differs: retail 204, built 196 (44 word(s) differ word by word) */
+/* claude-sonnet-5-5, round 3 of 6: 23 word(s) differ */
 #include "common.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
@@ -7,29 +7,34 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern char *D_800BCE54;
-
-void func_80079730(int *src, int *src2, short mode)
+void func_80079730(s32 *a, s32 *b, int mode)
 {
-    int *p;
+    Unk800BCE54 *g;
+    Unk800BCE54_28 *p;
+    s32 *d;
+    s32 *e;
 
-    if (src == 0 || mode == 0) {
-        *(short *)(*(int **)(D_800BCE54 + 0x28) + 0x15C) = 0;
-        return;
+    if (a == 0) goto fail;
+    if (mode == 0) goto fail;
+    g = D_800BCE54;
+    p = g->f28;
+    p->f134 = a[0];
+    d = &p->f134;
+    d[1] = a[1];
+    d[2] = a[2];
+    ((u16 *)d)[8] = ((u16 *)a)[8];
+    ((u16 *)d)[9] = ((u16 *)a)[9];
+    ((u16 *)d)[10] = ((u16 *)a)[10];
+    p->f14C = b[0];
+    e = &p->f14C;
+    e[1] = b[1];
+    e[2] = b[2];
+    p = g->f28;
+    if (p->f15C == 0) {
+        p->f15E = 1;
     }
-    p = *(int **)(D_800BCE54 + 0x28);
-    p[0x4D] = src[0];
-    p[0x4E] = src[1];
-    p[0x4F] = src[2];
-    *(short *)((char *)p + 0x144) = *(short *)((char *)src + 0x10);
-    *(short *)((char *)p + 0x146) = *(short *)((char *)src + 0x12);
-    *(short *)((char *)p + 0x148) = *(short *)((char *)src + 0x14);
-    p[0x53] = src2[0];
-    p[0x54] = src2[1];
-    p[0x55] = src2[2];
-    p = *(int **)(D_800BCE54 + 0x28);
-    if (*(short *)((char *)p + 0x15C) == 0) {
-        *(short *)((char *)p + 0x15E) = 1;
-    }
-    *(short *)((char *)p + 0x15C) = mode;
+    D_800BCE54->f28->f15C = mode;
+    return;
+fail:
+    D_800BCE54->f28->f15C = 0;
 }
