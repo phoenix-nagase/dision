@@ -153,7 +153,40 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80047D68);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004833C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004856C);
+void func_8004856C(void)
+{
+    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+    VECTOR *pos;
+    s32 x;
+    s32 z;
+
+    p->f0 = 0;
+    p->f1 = 0;
+    p->f2 = 0;
+    p->f4 = D_800BCE60->f38C;
+    p->f5 = D_800BCE60->f38C;
+    p->fB = 4;
+    p->fA = 0;
+    p->f8 = 0;
+    *((u8 *)D_800BCE60 + 0x956) = 0;
+    pos = &D_800BCE5C[0]->f8;
+    x = ((pos->vx >> 12) + 0x40000) >> 11;
+    if (x < 0) {
+        x = 0;
+    }
+    if (x >= 0x100) {
+        x = 0xFF;
+    }
+    p->fC[p->f8].f0 = x;
+    z = ((pos->vz >> 12) + 0x40000) >> 11;
+    if (z < 0) {
+        z = 0;
+    }
+    if (z >= 0x100) {
+        z = 0xFF;
+    }
+    p->fC[p->f8].f1 = z;
+}
 
 void func_80048658(void)
 {
