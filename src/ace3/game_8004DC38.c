@@ -955,7 +955,42 @@ s32 func_800520C8(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_800522B0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80052D70);
+s32 func_80052D70(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2)
+{
+    VECTOR d;
+    VECTOR m;
+    s32 sh = 0;
+    s32 len;
+    d.vx = arg1->vx - arg0->vx;
+    d.vy = arg1->vy - arg0->vy;
+    d.vz = arg1->vz - arg0->vz;
+    m.vx = abs(d.vx);
+    m.vy = abs(d.vy);
+    m.vz = abs(d.vz);
+    if (m.vx < 0x1000 && m.vy < 0x1000 && m.vz < 0x1000) {
+        arg2->vx = 0;
+        arg2->vy = 0;
+        arg2->vz = 0;
+        return 0;
+    }
+    while (1) {
+        if (m.vx < 0x4000 && m.vy < 0x4000 && m.vz < 0x4000) {
+            break;
+        }
+        sh++;
+        m.vx >>= 1;
+        m.vy >>= 1;
+        m.vz >>= 1;
+    }
+    len = SquareRoot0(m.vx * m.vx + m.vy * m.vy + m.vz * m.vz);
+    d.vx >>= sh;
+    d.vy >>= sh;
+    d.vz >>= sh;
+    arg2->vx = (d.vx << 14) / len;
+    arg2->vy = (d.vy << 14) / len;
+    arg2->vz = (d.vz << 14) / len;
+    return len << sh;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80052FA8);
 

@@ -631,7 +631,7 @@ typedef struct {
     s16 f1E;
     char pad20[8];
 } Unk800BCF24;
-typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; char padC[0xC]; } Unk800BCF44;
+typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; char padC[8]; s16 f14; char pad16[2]; } Unk800BCF44;
 typedef struct { char pad0[8]; u32 f8; } Unk800BCF38;
 typedef struct { char pad[8]; } Unk800BCF40;
 typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
