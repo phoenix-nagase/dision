@@ -220,7 +220,9 @@ typedef struct {
 typedef struct {
     char pad0[8];
     int f8;
-    char padC[0x24 - 0xC];
+    char padC[0x1C - 0xC];
+    int *f1C;
+    char pad20[4];
     int *f24;
     int f28;
     char pad2C[0x50 - 0x2C];
@@ -233,7 +235,13 @@ typedef struct {
     int f80;
     short f84, f86;
     short f88, f8A;
-    char pad8C[0xB8 - 0x8C];
+    char pad8C[0x98 - 0x8C];
+    int f98;
+    char pad9C[4];
+    int fA0;
+    int fA4;
+    int fA8;
+    char padAC[0xB8 - 0xAC];
     int fB8;
     char padBC[4];
     int fC0;
@@ -321,8 +329,8 @@ typedef struct {
 
 /* Record the pointer at D_80112DC0 + 0x5C points to (per-object flag bytes). */
 typedef struct {
-    u8 f0, f1, f2;
-    char pad3[0x32 - 3];
+    u8 f0, f1, f2, f3;
+    char pad4[0x32 - 4];
     u8 f32, f33, f34;
     u8 f35[4];
     u8 f39[4];
