@@ -6,6 +6,7 @@
 /* Used by this file alone; defined in another. */
 extern Ovl2Dd0 *D_80112DD0;
 extern void *D_8010BA08[];
+extern void (*D_80109D78[])(void);
 extern void (*D_80109884[])(void);
 extern void (*D_8010984C[])(int);
 extern int (*D_8010BA98[])(void);
@@ -392,7 +393,11 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D04F4);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D0588);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D07C0);
+void func_800D07C0(void)
+{
+    D_80112DD0->f200 = (char *)D_80112DD0 + (OVL2_CX->f4 * 252 + 8);
+    D_80109D78[D_80112DD0->f0]();
+}
 
 void func_800D0828(void) {
 }
