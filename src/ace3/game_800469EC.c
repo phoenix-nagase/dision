@@ -143,8 +143,8 @@ typedef struct {
     Unk800BCF38 *f1C;
     Unk800BCF40 *f20;
     s32 f24;
-    s32 f28;
-    s32 f2C;
+    u8 f28[4];
+    u8 f2C[4];
     Unk800BCF48 *f30;
     s32 f34;
     s32 f38;
@@ -1426,7 +1426,40 @@ s32 func_8004D124(u8 c)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D1AC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D4D0);
+void func_8004D4D0(void)
+{
+    s32 i;
+
+    D_800BCEF8 = (Unk800BCEF8 *)func_80027410(D_800BCEE8 * sizeof(Unk800BCEF8));
+    D_800BCEC0 = (Unk800BCEC0 *)func_80027410(0x20 * sizeof(Unk800BCEC0));
+    for (i = 0; i < D_800BCEE8; i++) {
+        D_800BCEF8[i].f4 = D_800BCE5C[i];
+        D_800BCEF8[i].f8 = &D_800BCEC0[i];
+        D_800BCEF8[i].fC = &D_800BCF00[i];
+        D_800BCEF8[i].f10 = &D_800BCF2C[D_800BCF00[i].f20];
+        D_800BCEF8[i].f14 = &D_800BCF24[D_800BCF00[i].f3];
+        D_800BCEF8[i].f18 = &D_800BCF44[D_800BCF00[i].f21];
+        if (D_800BCF00[i].f22 == 0xFF) {
+            D_800BCEF8[i].f1C = 0;
+        } else {
+            D_800BCEF8[i].f1C = &D_800BCF38[D_800BCF00[i].f22];
+        }
+        if (D_800BCF00[i].f23 == 0xFF) {
+            D_800BCEF8[i].f20 = 0;
+        } else {
+            D_800BCEF8[i].f20 = &D_800BCF40[D_800BCF00[i].f23];
+        }
+        D_800BCEF8[i].f24 = 0;
+        /* Two words copied into bytes: the stores are through a cast, which
+           is why every global is loaded again after them. */
+        *(s32 *)D_800BCEF8[i].f28 = D_800BCF00[i].f24;
+        *(s32 *)D_800BCEF8[i].f2C = D_800BCF00[i].f28;
+        D_800BCEF8[i].f3C = 0;
+        D_800BCEF8[i].f38 = 0;
+        D_800BCEF8[i].f34 = 0;
+        D_800BCEF8[i].f30 = &D_800BCF48[D_800BCEF8[i].f28[0]];
+    }
+}
 
 void func_8004D680(void)
 {
