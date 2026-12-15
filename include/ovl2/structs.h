@@ -70,4 +70,67 @@ typedef struct {
     u8 f14, f15, f16, f17;
 } Unk80112DB0_R18;
 
+/* Source of a LINE_F4 vertex set: four points, a colour and the abe flag. */
+typedef struct {
+    short x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r, g, b, abe;
+} Ovl2LineSrc4;
+
+/* Source of a POLY_G3: three points, then a colour per vertex at 0x10/0x14/0x18. */
+typedef struct {
+    short x0, y0, x1, y1, x2, y2;
+    int pad;
+    u8 r0, g0, b0, abe;
+    u8 r1, g1, b1, p1;
+    u8 r2, g2, b2, p2;
+} Ovl2PolySrcG3;
+
+/* The camera block D_800BCE54 points to (ace3 has the same type in more detail). */
+typedef struct {
+    char pad0[4];
+    int f4;
+    int f8;
+    int fC;
+    char pad10[4];
+    SVECTOR f14;
+    char pad1C[8];
+    short f24;
+} Ovl2Cam_28;
+
+typedef struct {
+    char pad0[0x28];
+    Ovl2Cam_28 *f28;
+    MATRIX f2C;
+    MATRIX f4C;
+} Ovl2Cam;
+
+/* Two-halfword-pair entry of the block D_80112E18 points to. */
+typedef struct {
+    short a, b, c, d;
+} Unk80112E18_38;
+
+/* The block D_80112E18 points to (a ten-step cycle over f10, two phases at f38). */
+typedef struct {
+    char pad0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u8 f4;
+    char pad5[0xB];
+    int f10[10];
+    Unk80112E18_38 f38[2];
+    u16 f48;
+    u16 f4A;
+    u16 f4C;
+} Unk80112E18;
+
+typedef struct {
+    int f0;
+    int *f4;
+    int *f8;
+    char pad0C[0x18];
+    short f24, f26, f28, f2A, f2C, f2E, f30, f32;
+    int f34, f38, f3C, f40;
+} Ovl2Unk800BD044;
+
 #endif /* OVL2_STRUCTS_H */

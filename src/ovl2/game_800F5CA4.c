@@ -1,11 +1,16 @@
 #include "common.h"
+#include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
 extern void *D_80112E0C;
 extern long *D_80112E10;
-extern char D_80112E18[];
+extern Unk80112E18 *D_80112E18;
+extern Ovl2Cam *D_800BCE54;
+extern Ovl2Unk800BD044 *D_800BD044;
+extern char D_8010ED18[];
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
 
@@ -72,7 +77,28 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6EC0);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6FB0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7014);
+LINE_F4 *func_800F7014(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot)
+{
+    LINE_F4 *q = p;
+    p++;
+    setlen(q, 6);
+    setcode(q, 0x4C);
+    q->pad = 0x55555555;
+    setSemiTrans(q, s->abe);
+    q->r0 = s->r;
+    q->g0 = s->g;
+    q->b0 = s->b;
+    q->x0 = s->x0;
+    q->y0 = s->y0;
+    q->x1 = s->x1;
+    q->y1 = s->y1;
+    q->x2 = s->x2;
+    q->y2 = s->y2;
+    q->x3 = s->x3;
+    q->y3 = s->y3;
+    addPrim(ot, q);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F711C);
 
@@ -213,7 +239,29 @@ int func_800FB9C4(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBA30);
+int func_800FBA30(void)
+{
+    int v;
+    int a;
+
+    v = func_80027338(*(int *)(D_800BCE50 + 0x60));
+    D_80112DC4[6] = v;
+    func_8002D96C(*(int *)(v + 0x20));
+    func_800ECDA8(*(int *)(D_80112DC4[6] + 0x1C));
+    func_80027538(*(int *)(D_80112DC4[6] + 0x1C));
+    D_80112DC4[0x2B] = *(int *)(D_80112DC4[6] + 0x14);
+    D_80112DC4[0x55] = func_80027410(0x80);
+    a = func_80027410(0x10);
+    D_80112DC4[0x6F] = a;
+    func_800ECD4C(D_80112DC4[6] + 0x10, a);
+    D_80112DC4[0x56] = func_80027338(*(int *)(D_80112DC4[6] + 0xC));
+    a = func_80027338(*(int *)(D_80112DC4[6] + 8));
+    D_80112DC4[0x57] = a;
+    func_800DE908(a, 0x1B, 0);
+    func_800E38DC(D_80112DC4[6], *(int *)(D_80112DC4[6] + 4));
+    func_80101EE4();
+    return 1;
+}
 
 int func_800FBB74(void)
 {
@@ -244,7 +292,29 @@ int func_800FBC0C(void)
 
 int func_800FBC40(void) { return 0; }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBC48);
+int func_800FBC48(void)
+{
+    char *p;
+
+    ((char *)D_80112DC4)[0x7C] = 0;
+    ((char *)D_80112DC4)[0x7D] = 0;
+    D_80112DC4[0x9D] = *(int *)((char *)D_80112DC4 + (*(int *)(D_800BCE60 + 4) << 2) + 0x278);
+    func_800DE908(func_80027338((int)D_8010ED18), 8, 2);
+    func_800DEDF0(2, 0);
+    func_800DEE08(1, 1, 0, 0x78);
+    if (*(u8 *)(D_800BCE60 + 0x957) == 1) {
+        func_800DEDF0(2, 0x40);
+        D_80112DC4[0x14] = 0x78;
+        p = D_800BCE60;
+        *(int *)(p + (*(short *)(p + 0x38C) << 2) + 0xF3C) += *(short *)(p + 0x958);
+        *(int *)(p + 0x1034) += *(short *)(p + 0x958);
+    }
+    if (*(int *)(D_800BCE60 + 0x96C) & 1) {
+        func_800DEDF0(2, 0x80);
+        D_80112DC4[0x14] = 0x78;
+    }
+    return 0x4000000;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBD74);
 
@@ -254,31 +324,105 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FBF70);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC148);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC37C);
+void func_800FC37C(void)
+{
+    SVECTOR v;
+    SVECTOR r;
+    MATRIX m;
+    short *a;
+    short *b;
+    int *c;
+    char *p;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC488);
+    v.vz = 0x1000;
+    p = (char *)D_800BCE54;
+    v.vx = 0;
+    v.vy = 0;
+    a = (short *)(p + 0x8C);
+    b = (short *)(p + 0x6C);
+    a[0] = 0x800;
+    a[3] = 0x800;
+    a[6] = 0x800;
+    a[1] = 0;
+    a[4] = 0;
+    a[7] = 0;
+    a[2] = 0;
+    a[5] = 0;
+    a[8] = 0;
+    c = (int *)(p + 0xAC);
+    b[0] = 0;
+    b[1] = 0;
+    b[2] = 0;
+    b[3] = 0;
+    b[4] = 0;
+    b[5] = 0;
+    b[6] = 0;
+    b[7] = 0;
+    b[8] = 0;
+    c[0] = 0x54;
+    c[1] = 0x54;
+    c[2] = 0x54;
+    r.vx = 0;
+    r.vy = 0;
+    r.vz = 0;
+    func_800A7718(&r, &m);
+    func_800A6E78(&m, &v, (SVECTOR *)b);
+    r.vx = 0;
+    r.vy = 0;
+    r.vz = 0;
+    func_800A7718(&r, &m);
+    func_800A6E78(&m, &v, (SVECTOR *)(p + 0x72));
+}
+
+void func_800FC488(void)
+{
+    int buf[2];
+    Ovl2Cam *p;
+
+    func_800ADD18(buf, 0, 8);
+    D_800BCE54->f28 = (Ovl2Cam_28 *)((char *)D_800BCE54 + 0xB8);
+    func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, buf);
+    func_800FC37C();
+    p = D_800BCE54;
+    p->f28->f4 = 0;
+    p->f28->f8 = 0xFFE00000;
+    p->f28->fC = 0;
+    p->f28->f14.vx = -0x1000;
+    p->f28->f14.vy = 0;
+    p->f28->f14.vz = 0;
+    p->f2C.t[2] = 0;
+    p->f2C.t[1] = 0;
+    p->f2C.t[0] = 0;
+    p->f4C.t[2] = 0;
+    p->f4C.t[1] = 0;
+    p->f4C.t[0] = 0;
+    func_80030778(&p->f28->f14, &p->f2C);
+    func_800A7448(&D_800BCE54->f2C, &D_800BCE54->f4C);
+    func_80102120(&D_800BCE54->f4C);
+    func_800A7118(0, 0);
+    func_800A7138(D_800BCE54->f28->f24);
+}
 
 void func_800FC5A8(void) {
     func_800AC898(0);
     func_800ACB34(func_800FCB44);
-    func_800AD2A8(*(int *)D_80112E18 + 0x50);
-    (*(char **)D_80112E18)[4] = 0;
-    (*(char **)D_80112E18)[3] = 1;
+    func_800AD2A8((int)D_80112E18 + 0x50);
+    D_80112E18->f4 = 0;
+    D_80112E18->f3 = 1;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC600);
 
 void func_800FC750(void)
 {
-    char *p = *(char **)D_80112E18;
-    p[4] = 1;
+    D_80112E18->f4 = 1;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC764);
 
 void func_800FC854(void)
 {
-    int base = *(int *)D_80112E18 + 0x10000;
+    int base = (int)D_80112E18 + 0x10000;
 
     func_8002C928(*(int *)(base + 0x1058), *(int *)(base + 0x1060),
                   *(int *)(base + 0x105C), 0x1000, func_800FC750);
@@ -290,11 +434,72 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC970);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCA70);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCB44);
+void func_800FCB44(void)
+{
+    func_800A8440((int)&D_80112E18->f48, D_80112E18->f10[D_80112E18->f1]);
+    if (D_80112E18->f1 < 9)
+        D_80112E18->f1 = D_80112E18->f1 + 1;
+    else
+        D_80112E18->f1 = 0;
+    D_80112E18->f48 = D_80112E18->f48 + D_80112E18->f4C;
+    if ((short)D_80112E18->f48 <
+        D_80112E18->f38[D_80112E18->f2].a + D_80112E18->f38[D_80112E18->f2].c) {
+        func_800ACA6C(D_80112E18->f10[D_80112E18->f1],
+                      *(short *)((char *)D_80112E18 + 0x11056));
+    } else {
+        D_80112E18->f3 = 1;
+        D_80112E18->f2 = D_80112E18->f2 ^ 1;
+        D_80112E18->f48 = D_80112E18->f38[D_80112E18->f2].a;
+        D_80112E18->f4A = D_80112E18->f38[D_80112E18->f2].b;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCC7C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FCE40);
+void func_800FCE40(void)
+{
+    struct { short f0, f1, f2, f3; } s;
+    int a, b, c, d;
+    int v;
+    int *f = (int *)D_800BCE60;
+    int m = 0x10000000;
+    char *p = D_800BCE48;
+    *f |= m;
+    *(int *)(p + 0x14) = 0;
+
+    D_800BD044 = (Ovl2Unk800BD044 *)func_80027410(0x44);
+    D_800BD044->f4 = (int *)func_80027410(0x400);
+    D_800BD044->f8 = (int *)func_80027410(0x400);
+    a = 0x340;
+    b = 0x100;
+    c = 0x180;
+    d = 0xC0;
+    D_800BD044->f0 = 0;
+    D_800BD044->f24 = a;
+    D_800BD044->f26 = b;
+    D_800BD044->f28 = a;
+    D_800BD044->f2A = c;
+    D_800BD044->f2C = d;
+    D_800BD044->f2E = 0x80;
+    D_800BD044->f30 = 0;
+    D_800BD044->f32 = 0;
+    v = D_80112DC4[0x4B];
+    if (v)
+        D_800BD044->f34 = v;
+    D_800BD044->f38 = 0;
+    D_800BD044->f3C = 0;
+    D_800BD044->f40 = 0x78;
+    s.f0 = a;
+    s.f1 = b;
+    s.f2 = d;
+    s.f3 = 0x80;
+    func_800A8318(&s, 0, 0, 0);
+    s.f0 = a;
+    s.f1 = c;
+    func_800A8318(&s, 0, 0, 0);
+    D_80112DC4[0x45] = 0x8000;
+    D_80112DC4[0x46] = 1;
+}
 
 void func_800FCF80(void) {
     struct { short f0; short f1; short f2; short f3; } s;
@@ -311,5 +516,5 @@ void func_800FCF80(void) {
     s.f1 = 0x180;
     func_800A8318(&s, 0, 0, 0);
     D_80112DC4[0x4A] = 1;
-    func_80027538(*(int *)D_80112E18);
+    func_80027538((int)D_80112E18);
 }
