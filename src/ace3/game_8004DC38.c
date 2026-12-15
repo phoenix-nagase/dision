@@ -26,6 +26,7 @@ Unk800BCEC0 *D_800BCEC0;
 Unk800BCEAC *D_800BCEAC;
 void *D_800BD030;
 Unk800BCEFC *D_800BCEFC;
+Unk800BD020 *D_800BD020;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004DC38);
 
@@ -287,7 +288,18 @@ s32 func_80056164(u8 *p)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056198);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_80056234);
+void func_80056234(s32 arg0, s32 arg1)
+{
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (D_800BD020->f14[i] == 0xFF) {
+            D_800BD020->f14[i] = arg0;
+            D_800BD020->fC[i] = arg1;
+            D_800BD020->f4[i] = 0;
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8005628C);
 
