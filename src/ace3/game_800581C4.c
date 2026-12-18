@@ -591,7 +591,81 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C680);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C990);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005CB48);
+void func_8005CB48(HudState *h, u_long *ot, AltitudePackets *p)
+{
+    SPRT *sprite;
+    DR_AREA *clip, *restore;
+    s32 value;
+    s32 scroll;
+    s32 x;
+    s32 i;
+    s32 y;
+    RECT rect;
+
+    value = (-(h->altitude >> 12) * 2) / 3;
+    scroll = (value / 10) % 10;
+    if (value > 99999)
+        value = 99999;
+    else if (value < -9999)
+        value = -9999;
+    if (value < 0) {
+        sprite = p->sprites + 12;
+        func_8003B7B0(11, 243, 103, 0, sprite, h->color);
+        value = -value;
+        addPrim(ot, p->sprites + 12);
+    }
+    sprite = p->sprites + 7;
+    x = 283;
+    for (i = 0; i < 5; i++) {
+        func_8003B7B0(value % 10, x, 102, 1, sprite, h->color);
+        value /= 10;
+        addPrim(ot, sprite);
+        if (!value)
+            break;
+        x -= 10;
+        sprite++;
+    }
+    sprite = p->sprites;
+    sprite->r0 = h->r;
+    sprite->g0 = h->g;
+    sprite->b0 = h->b;
+    sprite++;
+    sprite->r0 = h->r;
+    sprite->g0 = h->g;
+    sprite->b0 = h->b;
+    sprite++;
+    if (scroll < 0)
+        scroll += 10;
+    i = 2;
+    y = scroll + 96;
+    for (; i < 7; i++) {
+        sprite->r0 = h->r;
+        sprite->g0 = h->g;
+        sprite->b0 = h->b;
+        sprite->y0 = (i - 3) * 10 + y;
+        sprite++;
+    }
+    rect.x = 302;
+    rect.y = 96;
+    rect.w = 6;
+    rect.h = 40;
+    if (D_800BCE60->f4 == 1)
+        rect.y += 256;
+    clip = &p->area[0];
+    SetDrawArea(clip, &rect);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 320;
+    rect.h = 240;
+    if (D_800BCE60->f4 == 1)
+        rect.y += 256;
+    restore = &p->area[1];
+    SetDrawArea(restore, &rect);
+    CatPrim(p->sprites + 1, clip);
+    CatPrim(clip, p->sprites + 2);
+    CatPrim(p->sprites + 6, restore);
+    addPrims(ot, p->sprites, restore);
+}
 
 void func_8005CEDC(SPRT *arg0)
 {
@@ -1019,7 +1093,7 @@ void func_8005E178(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
         func_8005C680(arg0, arg1, arg2->f8);
     }
     if (arg0->flags & 2) {
-        func_8005CB48(arg0, arg1, arg2->f9C);
+        func_8005CB48(arg0, arg1, &arg2->altitude);
     }
     if (arg0->flags & 4) {
         func_8005D000(arg0, arg1, arg2->f1B8);

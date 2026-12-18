@@ -416,10 +416,15 @@ typedef struct {
 } HudState;
 
 typedef struct {
+    SPRT sprites[13];
+    DR_AREA area[2];
+} AltitudePackets;
+
+typedef struct {
     u_long tag;
     char pad4[4];
     char f8[0x94];
-    char f9C[0x11C];
+    AltitudePackets altitude;
     SPRT f1B8[7];
     char f244[0xC8];
     SPRT f30C[6];
