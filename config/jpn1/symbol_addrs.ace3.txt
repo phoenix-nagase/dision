@@ -1009,3 +1009,7 @@ D_8002456C = 0x8002456C; // force_not_migration:True
 func_8005EBB8 = 0x8005EBB8; // type:func
 func_80032518 = 0x80032518; // type:func
 func_80039430 = 0x80039430; // type:func
+func_80046DFC = 0x80046DFC; // type:func
+func_8004701C = 0x8004701C; // type:func
+func_80047B00 = 0x80047B00; // type:func
+func_800469EC = 0x800469EC; // type:func
