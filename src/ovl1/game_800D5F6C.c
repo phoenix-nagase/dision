@@ -1652,7 +1652,26 @@ void func_800DC6B4(void) {
 void func_800DC6BC(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC6C4);
+extern Unk800DD9DC *D_800DD9DC;
+typedef u32 *(*Fn800DD934)(u32 *, u_long *, Unk800DD9DC_20 *);
+extern Fn800DD934 D_800DD934[];
+typedef void (*Fn800DD950)(void);
+extern Fn800DD950 D_800DD950[];
+
+void func_800DC6C4(int idx)
+{
+    u32 *p;
+    u_long *s2;
+
+    p = ((u32 **)D_800DD9DC->f24)[idx];
+    s2 = D_800DD9DC->f10;
+    while (*p != -1) {
+        if (*p < 7) {
+            p = D_800DD934[*p](p + 1, s2, &D_800DD9DC->f20[idx]);
+        }
+    }
+    D_800DD950[idx]();
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC7AC);
 

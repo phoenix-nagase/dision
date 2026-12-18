@@ -103,15 +103,9 @@ ace3	game_8002A2C0	func_8002BBE0	claude-sonnet-5-5	5	size differs: retail 196, b
 ace3	game_8002A2C0	func_8002BBE0	z-ai/glm-5.3-flash	4	size differs: retail 196, built 204 (42 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002BCA4	claude-sonnet-5-5	4	12 word(s) differ (1 of them relocations to the wrong address)
 ace3	game_8002A2C0	func_8002BCA4	z-ai/glm-5.3-flash	4	12 word(s) differ (1 of them relocations to the wrong address)
-ace3	game_8002A2C0	func_8002BD34	claude-sonnet-5-5	4	size differs: retail 40, built 44 (4 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002BD34	z-ai/glm-5.3-flash	4	size differs: retail 40, built 36 (4 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002BD5C	claude-sonnet-5-5	4	size differs: retail 44, built 48 (12 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002BD5C	z-ai/glm-5.3-flash	5	size differs: retail 44, built 48 (12 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002BD88	claude-opus-5-5	2	size differs: retail 20, built 24 (6 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002BD88	claude-sonnet-5-5	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002BD88	z-ai/glm-5.3-flash	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002BDCC	claude-sonnet-5-5	4	size differs: retail 72, built 80 (19 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002BDCC	z-ai/glm-5.3-flash	7	size differs: retail 72, built 76 (17 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002BE14	claude-sonnet-5-5	5	26 word(s) differ
 ace3	game_8002A2C0	func_8002BE14	z-ai/glm-5.3-flash	7	size differs: retail 208, built 212 (22 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002BEE4	claude-sonnet-5-5	6	size differs: retail 752, built 756 (71 word(s) differ word by word)
@@ -122,8 +116,6 @@ ace3	game_8002A2C0	func_8002C41C	z-ai/glm-5.3-flash	5	size differs: retail 64, b
 ace3	game_8002A2C0	func_8002C45C	claude-opus-5-5	2	size differs: retail 128, built 132 (14 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002C45C	claude-sonnet-5-5	4	size differs: retail 128, built 132 (14 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002C45C	z-ai/glm-5.3-flash	6	size differs: retail 128, built 132 (14 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002C580	claude-sonnet-5-5	5	size differs: retail 96, built 104 (24 word(s) differ word by word)
-ace3	game_8002A2C0	func_8002C580	z-ai/glm-5.3-flash	4	size differs: retail 96, built 104 (24 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002C6A8	claude-opus-5-5	2	size differs: retail 76, built 92 (20 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002C6A8	claude-sonnet-5-5	4	size differs: retail 76, built 84 (21 word(s) differ word by word)
 ace3	game_8002A2C0	func_8002C6A8	z-ai/glm-5.3-flash	4	size differs: retail 76, built 84 (21 word(s) differ word by word)
@@ -239,7 +231,6 @@ ace3	game_8002A2C0	func_80032040	z-ai/glm-5.3-flash	5	size differs: retail 48, b
 ace3	game_80032518	func_80032F3C	claude-sonnet-5-5	5	2 word(s) differ
 ace3	game_80032518	func_80033324	z-ai/glm-5.3-flash	5	size differs: retail 180, built 160 (45 word(s) differ word by word)
 ace3	game_80032518	func_800333D8	z-ai/glm-5.3-flash	4	20 word(s) differ
-ace3	game_80032518	func_8003342C	z-ai/glm-5.3-flash	6	13 word(s) differ
 ace3	game_80032518	func_80033814	claude-sonnet-5-5	7	104 word(s) differ
 ace3	game_80032518	func_80033DC0	claude-sonnet-5-5	5	9 word(s) differ
 ace3	game_80032518	func_80034000	z-ai/glm-5.3-flash	6	size differs: retail 64, built 68 (17 word(s) differ word by word)
@@ -311,7 +302,6 @@ ace3	game_80032518	func_80038AF4	deepseek/deepseek-v4.1-flash-1214	5	7 word(s) d
 ace3	game_80032518	func_80038AF4	z-ai/glm-5.3-flash	4	size differs: retail 56, built 68 (16 word(s) differ word by word)
 ace3	game_80032518	func_80038F00	claude-sonnet-5-5	2	size differs: retail 296, built 292 (22 word(s) differ word by word)
 ace3	game_80032518	func_80038F00	deepseek/deepseek-v4.1-flash-1214	5	4 word(s) differ
-ace3	game_80032518	func_80039028	z-ai/glm-5.3-flash	5	size differs: retail 188, built 192 (47 word(s) differ word by word)
 ace3	game_80032518	func_800390E4	claude-opus-5-5	2	2 word(s) differ
 ace3	game_80032518	func_800390E4	claude-sonnet-5-5	2	2 word(s) differ
 ace3	game_80032518	func_800390E4	deepseek/deepseek-v4.1-flash-1214	5	2 word(s) differ
@@ -496,8 +486,6 @@ ace3	game_800581C4	func_8005860C	z-ai/glm-5.3-flash	4	26 word(s) differ
 ace3	game_800581C4	func_80058800	claude-opus-5-5	2	size differs: retail 84, built 92 (22 word(s) differ word by word)
 ace3	game_800581C4	func_80058800	claude-sonnet-5-5	4	size differs: retail 84, built 92 (22 word(s) differ word by word)
 ace3	game_800581C4	func_80058800	z-ai/glm-5.3-flash	4	size differs: retail 84, built 92 (22 word(s) differ word by word)
-ace3	game_800581C4	func_80058854	claude-sonnet-5-5	4	size differs: retail 16, built 20 (5 word(s) differ word by word)
-ace3	game_800581C4	func_80058854	z-ai/glm-5.3-flash	4	size differs: retail 16, built 20 (4 word(s) differ word by word)
 ace3	game_800581C4	func_80058888	claude-opus-5-5	2	size differs: retail 20, built 24 (6 word(s) differ word by word)
 ace3	game_800581C4	func_80058888	claude-sonnet-5-5	4	size differs: retail 20, built 24 (6 word(s) differ word by word)
 ace3	game_800581C4	func_80058888	z-ai/glm-5.3-flash	5	size differs: retail 20, built 16 (5 word(s) differ word by word)
@@ -755,7 +743,6 @@ ace3	game_800581C4	func_8007E530	z-ai/glm-5.3-flash	4	compile error
 ace3	game_800581C4	func_8007E6D8	claude-opus-5-5	2	size differs: retail 72, built 76 (14 word(s) differ word by word)
 ace3	game_800581C4	func_8007E6D8	claude-sonnet-5-5	6	10 word(s) differ
 ace3	game_800581C4	func_8007E6D8	z-ai/glm-5.3-flash	4	size differs: retail 72, built 80 (18 word(s) differ word by word)
-ace3	game_800581C4	func_8007E890	z-ai/glm-5.3-flash	4	4 word(s) differ
 ace3	game_800581C4	func_8007EC54	claude-sonnet-5-5	4	size differs: retail 148, built 160 (39 word(s) differ word by word)
 ace3	game_800581C4	func_8007EC54	z-ai/glm-5.3-flash	7	size differs: retail 148, built 156 (38 word(s) differ word by word)
 ace3	game_800581C4	func_8007ECE8	claude-opus-5-5	2	size differs: retail 180, built 176 (36 word(s) differ word by word)
@@ -792,7 +779,6 @@ ace3	game_8007F9E8	func_80081760	claude-sonnet-5-5	5	size differs: retail 564, b
 ace3	game_8007F9E8	func_80081994	claude-sonnet-5-5	5	size differs: retail 564, built 568 (105 word(s) differ word by word)
 ace3	game_8007F9E8	func_80081D4C	claude-sonnet-5-5	4	size differs: retail 584, built 580 (118 word(s) differ word by word)
 ace3	game_8007F9E8	func_80081FDC	claude-sonnet-5-5	5	size differs: retail 528, built 540 (95 word(s) differ word by word)
-ace3	game_8007F9E8	func_800821EC	z-ai/glm-5.3-flash	4	size differs: retail 184, built 188 (47 word(s) differ word by word)
 ace3	game_8007F9E8	func_800822A4	claude-sonnet-5-5	7	86 word(s) differ (1 of them relocations to the wrong address)
 ace3	game_8007F9E8	func_80082594	claude-sonnet-5-5	4	size differs: retail 472, built 484 (90 word(s) differ word by word)
 ace3	game_8007F9E8	func_800827E0	claude-sonnet-5-5	4	size differs: retail 476, built 480 (61 word(s) differ word by word)
@@ -878,9 +864,6 @@ ace3	game_8007F9E8	func_800877FC	z-ai/glm-5.3-flash	5	4 word(s) differ
 ace3	game_8007F9E8	func_800878B4	claude-sonnet-5-5	4	compile error
 ace3	game_8007F9E8	func_80087C7C	claude-sonnet-5-5	4	size differs: retail 612, built 620 (143 word(s) differ word by word)
 ace3	game_8007F9E8	func_80087EE0	claude-sonnet-5-5	5	size differs: retail 588, built 596 (134 word(s) differ word by word)
-ace3	game_8007F9E8	func_8008812C	claude-sonnet-5-5	2	1 word(s) differ
-ace3	game_8007F9E8	func_8008812C	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 144, built 148 (9 word(s) differ word by word)
-ace3	game_8007F9E8	func_8008812C	z-ai/glm-5.3-flash	7	size differs: retail 144, built 148 (28 word(s) differ word by word)
 ace3	game_8007F9E8	func_800881BC	claude-opus-5-5	2	size differs: retail 152, built 156 (19 word(s) differ word by word)
 ace3	game_8007F9E8	func_800881BC	claude-sonnet-5-5	2	size differs: retail 152, built 156 (19 word(s) differ word by word)
 ace3	game_8007F9E8	func_800881BC	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 152, built 156 (19 word(s) differ word by word)
@@ -905,17 +888,6 @@ ace3	game_8007F9E8	func_80089488	claude-sonnet-5-5	2	size differs: retail 124, b
 ace3	game_8007F9E8	func_80089488	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 124, built 128 (22 word(s) differ word by word)
 ace3	game_8007F9E8	func_80089488	z-ai/glm-5.3-flash	4	4 word(s) differ
 ace3	game_8007F9E8	func_80089504	claude-sonnet-5-5	4	size differs: retail 648, built 664 (148 word(s) differ word by word)
-ace3	game_8007F9E8	func_8008978C	z-ai/glm-5.3-flash	4	size differs: retail 244, built 256 (53 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089974	z-ai/glm-5.3-flash	5	size differs: retail 144, built 140 (27 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089A04	claude-sonnet-5-5	2	size differs: retail 144, built 148 (22 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089A04	deepseek/deepseek-v4.1-flash-1214	5	size differs: retail 144, built 148 (22 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089A04	z-ai/glm-5.3-flash	7	8 word(s) differ
-ace3	game_8007F9E8	func_80089A94	claude-sonnet-5-5	2	size differs: retail 144, built 148 (22 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089A94	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 144, built 148 (22 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089A94	z-ai/glm-5.3-flash	7	size differs: retail 144, built 140 (27 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089B24	claude-sonnet-5-5	2	size differs: retail 144, built 148 (22 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089B24	deepseek/deepseek-v4.1-flash-1214	4	size differs: retail 144, built 148 (22 word(s) differ word by word)
-ace3	game_8007F9E8	func_80089B24	z-ai/glm-5.3-flash	4	size differs: retail 144, built 148 (28 word(s) differ word by word)
 ace3	game_8007F9E8	func_80089C40	claude-opus-5-5	2	size differs: retail 152, built 148 (37 word(s) differ word by word)
 ace3	game_8007F9E8	func_80089C40	claude-sonnet-5-5	2	compile error
 ace3	game_8007F9E8	func_80089C40	deepseek/deepseek-v4.1-flash-1214	4	compile error
@@ -1484,8 +1456,6 @@ ovl1	game_800D5F6C	func_800DB834	z-ai/glm-5.3-flash	7	21 word(s) differ
 ovl1	game_800D5F6C	func_800DC5EC	claude-opus-5-5	2	size differs: retail 168, built 184 (42 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC5EC	claude-sonnet-5-5	4	size differs: retail 168, built 184 (46 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC5EC	z-ai/glm-5.3-flash	4	13 word(s) differ
-ovl1	game_800D5F6C	func_800DC6C4	claude-sonnet-5-5	4	size differs: retail 232, built 236 (39 word(s) differ word by word)
-ovl1	game_800D5F6C	func_800DC6C4	z-ai/glm-5.3-flash	6	51 word(s) differ
 ovl1	game_800D5F6C	func_800DC7AC	claude-opus-5-5	2	size differs: retail 100, built 96 (16 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC7AC	claude-sonnet-5-5	4	size differs: retail 100, built 96 (16 word(s) differ word by word)
 ovl1	game_800D5F6C	func_800DC7AC	z-ai/glm-5.3-flash	4	size differs: retail 100, built 96 (16 word(s) differ word by word)
@@ -1499,8 +1469,6 @@ ovl2	game_800D2568	func_800DC0A0	z-ai/glm-5.3-flash	7	22 word(s) differ
 ovl2	game_800D2568	func_800DCB5C	z-ai/glm-5.3-flash	7	3 word(s) differ
 ovl2	game_800D2568	func_800DCBE0	z-ai/glm-5.3-flash	6	9 word(s) differ
 ovl2	game_800D2568	func_800DCDC4	z-ai/glm-5.3-flash	4	size differs: retail 72, built 68 (13 word(s) differ word by word)
-ovl2	game_800D2568	func_800DE3CC	claude-sonnet-5-5	4	size differs: retail 240, built 248 (25 word(s) differ word by word)
-ovl2	game_800D2568	func_800DE3CC	z-ai/glm-5.3-flash	7	size differs: retail 240, built 244 (24 word(s) differ word by word)
 ovl2	game_800D2568	func_800DE4BC	z-ai/glm-5.3-flash	4	size differs: retail 132, built 136 (11 word(s) differ word by word)
 ovl2	game_800D2568	func_800DE718	z-ai/glm-5.3-flash	5	size differs: retail 36, built 40 (9 word(s) differ word by word)
 ovl2	game_800D2568	func_800DE908	z-ai/glm-5.3-flash	6	4 word(s) differ
