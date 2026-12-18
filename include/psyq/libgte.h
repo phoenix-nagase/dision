@@ -48,6 +48,7 @@ extern MATRIX *RotMatrixYXZ(SVECTOR *r, MATRIX *m);
 extern MATRIX *RotMatrixZ(int r, MATRIX *m);
 extern void RotTrans(SVECTOR *v0, VECTOR *v1, long* flag);
 extern int RotTransPers(SVECTOR *v0, int* sxy, long* p, long* flag);
+extern int RotTransPers3(SVECTOR *, SVECTOR *, SVECTOR *, int *, int *, int *, long *, long *);
 extern void SetBackColor(int rbk, int gbk, int bbk);
 extern void SetColorMatrix(MATRIX *m);
 extern void SetGeomOffset(int ofx, int ofy);

@@ -1606,7 +1606,20 @@ void func_8006466C(void)
     func_8006477C(0xA0, 0xC8);
 }
 
-extern SVECTOR D_800B2C18[];
+SVECTOR D_800B2C18[4] = {
+    {0, -20, 0, 0}, {0, 20, 180, 0}, {-90, 20, -30, 0}, {90, 20, -30, 0},
+};
+
+/* Compass labels in eighth-turn order. Single letters have no second glyph. */
+u8 D_800B2C38[8][2] = {
+    {0, 0xFF}, {0, 1}, {1, 0xFF}, {2, 1},
+    {2, 0xFF}, {2, 3}, {3, 0xFF}, {0, 3},
+};
+
+/* Texture U and width for each compass glyph. */
+u8 D_800BCDD4[4][2] = {
+    {70, 15}, {86, 15}, {120, 16}, {104, 15},
+};
 
 void func_8006477C(s32 x, s32 y)
 {
