@@ -1090,7 +1090,28 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E1CC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E2B0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E530);
+struct BF_8007E530 {
+    unsigned int f0 : 4;
+    unsigned int f4 : 3;
+    unsigned int f7 : 7;
+    unsigned int f14 : 9;
+    unsigned int f23 : 9;
+    unsigned char b4;
+    unsigned char b5;
+};
+
+void func_8007E530(int a0, int a1, int a2, int a3)
+{
+    struct BF_8007E530 *p;
+
+    p = (struct BF_8007E530 *)func_8007DF28(2);
+    p->b4 = a0;
+    p->b5 = a1;
+    p->f0 = 2;
+    p->f4 = 4;
+    p->f14 = a3;
+    p->f23 = a2;
+}
 
 s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
 {
@@ -1218,9 +1239,9 @@ void func_8007E968(void *a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E998);
 
-int func_8007EB30(void)
+void func_8007EB30(int x, int y, int value, int previous)
 {
-    return func_8007E530();
+    func_8007E530(x, y, value, previous);
 }
 
 void func_8007EB50(int *arg) {
@@ -1266,7 +1287,23 @@ int *func_8007EBB4(int *p, int *out, int flag)
     return p + (*s1 & 0xF);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007EC54);
+void func_8007EC54(s32 arg)
+{
+    int *x;
+    int i;
+    int local;
+
+    x = D_800BD0B8->f10;
+    for (i = 0; i < D_800BD0B8->f0; i++) {
+        local = 0;
+        do {
+            if ((s32)x >= (s32)D_800BD0B8->f8) {
+                x = D_800BD0B8->f4;
+            }
+            x = func_8007EBB4(x, &local, arg);
+        } while (local == 0);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007ECE8);
 

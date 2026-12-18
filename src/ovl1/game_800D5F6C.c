@@ -924,7 +924,16 @@ u8 *func_800D9140(u8 *src, u8 *dest, u32 *arg)
     return dest;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9230);
+u8 *func_800D9230(s16 *src, u8 *dest, u32 *ot)
+{
+    u8 *next;
+
+    next = func_800D9140((u8 *)src, dest, ot);
+    src[1]++;
+    src[3]++;
+    src[5]++;
+    return func_800D9140((u8 *)src, next, ot);
+}
 
 LINE_F4 *func_800D9294(Quad *q, LINE_F4 *p, u_long *ot)
 {
@@ -947,7 +956,16 @@ LINE_F4 *func_800D9294(Quad *q, LINE_F4 *p, u_long *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D939C);
+LINE_F4 *func_800D939C(Quad *q, LINE_F4 *p, u_long *ot)
+{
+    LINE_F4 *next;
+
+    next = func_800D9294(q, p, ot);
+    q->y0++;
+    q->y1++;
+    q->y2++;
+    return func_800D9294(q, next, ot);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9400);
 

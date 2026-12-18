@@ -1,15 +1,13 @@
 #include "common.h"
 #include "ovl4/functions.h"
+#include "ovl4/variables.h"
 
 /* Used by this file alone; defined in another. */
 extern char D_800BCE60[];
-extern int *D_800D1544;
 extern char D_800D1504[];
 
 void func_800CE0C0(int arg)
 {
-    char *p;
-
     switch (arg) {
     case 13:
         func_800CDFDC();
@@ -21,19 +19,60 @@ void func_800CE0C0(int arg)
         func_800CE040();
         break;
     case 1:
-        p = (char *)D_800D1544;
-        p[0x452] = 1;
+        D_800D1544->f452 = 1;
         break;
     case 2:
-        p = (char *)D_800D1544;
-        p[0x452] = 2;
+        D_800D1544->f452 = 2;
         break;
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE154);
+extern s32 func_8002DBE0(s32);
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE218);
+void func_800CE154(int arg)
+{
+    u8 column;
+    Ovl4Text *p;
+    int row;
+
+    if (arg < 0x20) {
+        func_800CE0C0(arg);
+        if (arg != 0)
+            func_8002DBE0(0x3F);
+    } else {
+        p = D_800D1544;
+        row = p->row;
+        p->text.cells[row * 44 + p->column] = arg;
+        column = D_800D1544->column + 1;
+        D_800D1544->column = column;
+        if (column >= 44)
+            func_800CDF88();
+        D_800D1544->f453 = 0;
+        func_8002DBE0(0x3F);
+    }
+}
+
+void func_800CE218(u8 *s)
+{
+    int c;
+    u8 column;
+
+    c = *s++;
+    if (c != 0) {
+        do {
+            if (c < 0x20) {
+                func_800CE0C0(c);
+            } else {
+                D_800D1544->text.cells[D_800D1544->row * 44 + D_800D1544->column] = c;
+                column = D_800D1544->column + 1;
+                D_800D1544->column = column;
+                if (column >= 44)
+                    func_800CDF88();
+            }
+            c = *s++;
+        } while (c != 0);
+    }
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", D_800CD690);
 

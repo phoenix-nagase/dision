@@ -70,7 +70,7 @@ typedef struct {
     s16 f392;
     s32 f394;
     u8 f398;
-    char pad399;
+    u8 f399;
     u8 f39A;
     char pad39B;
     u8 f39C;
