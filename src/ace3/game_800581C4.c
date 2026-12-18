@@ -3322,7 +3322,157 @@ void func_80072114(void)
     func_800301F0(&D_800C7BE8);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80072178);
+void func_800293F0(int);
+void func_800295CC(void);
+void func_80029604(void);
+s32 func_8003A624(void);
+s32 func_8003A62C(void);
+void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
+void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
+void func_80070CF4(Unk800BCE4C *, Unk800BD094 *);
+void func_80082BAC(int *, int, int *, int);
+extern s16 D_800B3B28[];
+
+void func_80072178(s32 flags)
+{
+    Unk800BCE4C *obj = D_800BCE5C[0];
+    Unk800BD098_0 *spec = D_800BD098->f0;
+    s32 damage, ground, capacity, selection;
+    s32 gun, weapon, alt;
+    u8 *timers;
+
+    if (flags & 1) {
+        damage = 0;
+        if (obj->f54 & 0x3F) {
+            obj->f54 &= ~0x3F;
+            damage = 1;
+            obj->f4E -= spec->f88;
+        }
+        if (obj->f54 & 0x7FC0) {
+            obj->f54 &= ~0x7FC0;
+            damage |= 2;
+            obj->f4E -= spec->f8A;
+        }
+        if (D_800BD094->f4C < 8)
+            damage |= 0x10;
+        else if (D_800BD094->f4C < 0x600)
+            damage |= 8;
+        D_800BD098->f24 = damage;
+    }
+    if (flags & 4)
+        func_8007084C(obj, D_800BD094);
+    if (D_800BD094->f10 & 0x1000) {
+        D_800BD094->f10 &= ~0x1000;
+        obj->f5 |= 8;
+    } else {
+        obj->f5 &= ~8;
+    }
+    D_800BD094->f10 &= ~0x20;
+    func_80070A80(obj, D_800BD094);
+    D_800BD094->f10 &= ~0xF;
+    if (flags & 2)
+        func_80070CF4(obj, D_800BD094);
+    if (flags & 4)
+        func_80070A34(obj);
+    if (flags & 2) {
+        ground = func_800711FC((V3_800711FC *)&obj->f8, &D_800BD098->normal.vx, &D_800BD098->f38);
+        if (((ground - obj->f8.vy) >> 12) < 66)
+            D_800BD094->f10 |= 8;
+        D_800BD098->f28 = ground;
+        D_800BD098->f2C = ground - obj->f8.vy;
+    }
+    if (D_800BD094->f10 & 0x20) {
+        obj->f4E = -1;
+        obj->f38.vx = 0;
+        obj->f38.vy = 0;
+        obj->f38.vz = 0;
+        obj->f8.vx = D_800BD094->contact.vx;
+        obj->f8.vy = D_800BD094->contact.vy;
+        obj->f8.vz = D_800BD094->contact.vz;
+    }
+    if ((flags & 2) && (D_800BD094->f10 & 0xF)) {
+        if ((D_800BD094->f10 & 1) && (flags & 0x40))
+            obj->f4E = -1;
+        if (flags & 0x10) {
+            s32 factor = 0xF00;
+            obj->f18.vx = obj->f18.vx * factor / 0x1000;
+            obj->f18.vz = obj->f18.vz * factor / 0x1000;
+            if (obj->f38.vy > 0)
+                obj->f38.vy = 0;
+            if (flags & 0x20) {
+                damage = 5;
+                if (D_800BCE60->f394 <= 0)
+                    damage = 3;
+                if (D_800BCE60->f394 >= 2)
+                    damage = 100;
+                obj->f4E -= damage;
+                D_800BD098->f24 |= 4;
+                if (!((s32)D_800BCE60->f28 & 7))
+                    func_8002DBE0(0x27);
+                func_80082BAC((int *)&obj->f8, (int)&obj->f38, (int *)&D_800BD094->contact, 0);
+            }
+        }
+    }
+
+    if (!(D_800BD094->f0 & 0x7000)) {
+        if (D_800BD098->f24 & 1) {
+            func_800295CC();
+            D_800BD094->f54 = 1;
+        }
+        if (D_800BD098->f24 & 2) {
+            func_80029604();
+            D_800BD094->f54 = 12;
+        }
+        if (D_800BD098->f24 & 4) {
+            func_80029588();
+            D_800BD094->f54 = 1;
+        }
+        if (D_800BD094->f4C < 0x400)
+            func_8006CB44(0);
+        func_80072114();
+    }
+    if (D_800BD094->f54) {
+        D_800BD094->f54--;
+        func_8006CB44(1);
+    }
+    if (D_800BD094->f48 > 0x8C000) {
+        func_8006CB44(2);
+        func_800293F0(0x800);
+    }
+
+    alt = func_8003A5C0();
+    gun = D_800BCE60->f3A9;
+    if (!alt) {
+        weapon = D_800BCE60->f3AA;
+        capacity = spec->f7C;
+        timers = D_800BD094->f58;
+    } else {
+        weapon = D_800BCE60->f3AB;
+        capacity = spec->f7E;
+        timers = D_800BD094->f64;
+    }
+    selection = func_8003A624();
+    if (selection >= 0)
+        gun = selection;
+    selection = func_8003A62C();
+    if (selection >= 0)
+        weapon = selection;
+    if (capacity > D_800B3B28[weapon])
+        capacity = D_800B3B28[weapon];
+    D_800BD098->f4 = capacity;
+    func_800718E0();
+    if (flags & 8) {
+        if (D_800BD094->f56)
+            D_800BD094->f56--;
+        D_800BD094->f10 &= ~0x2000;
+        if (D_800BCE60->f128 & 0x800)
+            func_80072094(gun);
+        D_800BD094->f10 &= ~0x4000;
+        if (D_800BCE60->f12C & 0x1000)
+            func_800720D4(weapon, (int)timers);
+    }
+    D_800BD098->f20 = D_800BD098->f4 - func_800718A0((char *)timers, D_800BD098->f4, 0);
+}
 
 void func_80072780(Unk80071770 *pose)
 {
