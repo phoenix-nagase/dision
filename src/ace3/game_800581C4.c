@@ -3824,7 +3824,152 @@ void func_80070A34(void *arg)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80070A80);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80070CF4);
+void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
+{
+    VECTOR next, other;
+    s32 side = 0;
+    s32 surface = 0;
+    s32 x, y, z;
+    WorldBounds *bounds;
+    s32 limit, paddedY;
+    s32 px, py, pz;
+    s32 x0, z0, x1, z1;
+    s32 start, end, index, height, hit;
+    Unk800BCE54_244 *map;
+    u16 *tiles;
+    TerrainCell *cell;
+    const SVECTOR *normal;
+
+    px = obj->f8.vx;
+    py = obj->f8.vy;
+    pz = obj->f8.vz;
+    x = obj->f38.vx + px;
+    y = obj->f38.vy + py;
+    z = obj->f38.vz + pz;
+    bounds = &D_800BCE54->bounds;
+    if (x < bounds->minX + 0x84) {
+        surface = 4;
+        side = 1;
+        x = bounds->minX + 0x84;
+    }
+    if (x > bounds->maxX - 0x84) {
+        surface = 4;
+        side = 2;
+        x = bounds->maxX - 0x84;
+    }
+    if (y < bounds->minY + 0x84) {
+        surface = 3;
+        side = 3;
+        y = bounds->minY + 0x84;
+    }
+    if (y > bounds->maxY - 0x84) {
+        surface = 1;
+        side = 4;
+        y = bounds->maxY - 0x84;
+    }
+    if (z < bounds->minZ + 0x84) {
+        surface = 4;
+        side = 5;
+        z = bounds->minZ + 0x84;
+    }
+    if (z > bounds->maxZ - 0x84) {
+        surface = 4;
+        side = 6;
+        z = bounds->maxZ - 0x84;
+    }
+    if (side) {
+        normal = D_80024630;
+        obj->f8.vx = x;
+        obj->f8.vy = y;
+        obj->f8.vz = z;
+        p->normal.vx = normal[side].vx;
+        p->normal.vy = normal[side].vy;
+        p->normal.vz = normal[side].vz;
+        D_800BD0C4 = surface;
+        p->surface = surface;
+        p->f10 |= 2;
+    }
+
+    if (obj->f8.vy < -0xBB8000)
+        return;
+    map = &D_800BCE54->f244;
+    tiles = map->f4;
+    next.vx = obj->f8.vx + obj->f38.vx;
+    next.vy = obj->f8.vy + obj->f38.vy;
+    next.vz = obj->f8.vz + obj->f38.vz;
+    x1 = (next.vx >> 23) + 0x80;
+    z1 = (next.vz >> 23) + 0x80;
+    x0 = (obj->f8.vx >> 23) + 0x80;
+    z0 = (obj->f8.vz >> 23) + 0x80;
+    /* Out-of-range coordinates wrap within the eight tiles at each edge. */
+    if (x0 < 0) x0 &= 7;
+    if (z0 < 0) z0 &= 7;
+    if (x1 < 0) x1 &= 7;
+    if (z1 < 0) z1 &= 7;
+    if (x0 >= 0x100) x0 = (x0 & 7) + 0xF8;
+    if (z0 >= 0x100) z0 = (z0 & 7) + 0xF8;
+    if (x1 >= 0x100) x1 = (x1 & 7) + 0xF8;
+    if (z1 >= 0x100) z1 = (z1 & 7) + 0xF8;
+    start = x0 + (z0 << 8);
+    end = x1 + (z1 << 8);
+    index = tiles[start] & 0x1FF;
+    if (!index)
+        return;
+    cell = map->f8[index];
+    paddedY = (obj->f8.vy >> 12) + 0x84;
+    limit = cell->f16;
+    height = next.vy >> 12;
+    if (paddedY < limit && height + 0x84 < limit && start == end)
+        return;
+
+    if (start == end)
+        hit = func_8009A5D0((s32 *)&obj->f8, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
+    else
+        hit = func_8009A800(&obj->f8, &next, &p->contact, 0x1F800000);
+    if (hit <= 0x7FFFFFFE) {
+        p->normal.vx = D_800BD0C0[0];
+        p->normal.vy = D_800BD0C0[1];
+        p->normal.vz = D_800BD0C0[2];
+        p->surface = D_800BD0C4;
+        p->f10 |= 1;
+    }
+
+    /* Probe vertically in the direction of motion. */
+    if (cell->f16 < height + 0x63) {
+        next.vx = obj->f8.vx;
+        next.vy = obj->f8.vy + obj->f38.vy + 0x44000;
+        next.vz = obj->f8.vz;
+        other.vx = obj->f8.vx;
+        other.vy = obj->f8.vy + obj->f38.vy - 0x44000;
+        other.vz = obj->f8.vz;
+        if (obj->f38.vy > 0)
+            hit = func_8009A5D0((s32 *)&other, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
+        else
+            hit = func_8009A5D0((s32 *)&next, (s32 *)&other, (s32 *)&p->contact, 0x1F800000);
+        if (hit <= 0x7FFFFFFE) {
+            p->normal.vx = D_800BD0C0[0];
+            p->normal.vy = D_800BD0C0[1];
+            p->normal.vz = D_800BD0C0[2];
+            p->surface = D_800BD0C4;
+            p->f10 |= 2;
+            if (obj->f38.vy > 0)
+                obj->f8.vy = p->contact.vy - 0x42000;
+            else
+                obj->f8.vy = p->contact.vy + 0x42000;
+        }
+    }
+    if (cell->f14 < height - 60) {
+        obj->f8.vy = (cell->f14 - 60) << 12;
+        p->normal.vx = 0;
+        p->normal.vy = -0x1000;
+        p->normal.vz = 0;
+        p->f10 |= 4;
+        p->contact.vx = obj->f8.vx;
+        p->contact.vy = obj->f8.vy;
+        p->contact.vz = obj->f8.vz;
+        p->surface = 0;
+    }
+}
 
 s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
     s32 x, z;
@@ -4236,7 +4381,6 @@ s32 func_8003A624(void);
 s32 func_8003A62C(void);
 void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
 void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
-void func_80070CF4(Unk800BCE4C *, Unk800BD094 *);
 void func_80082BAC(int *, int, int *, int);
 extern s16 D_800B3B28[];
 
