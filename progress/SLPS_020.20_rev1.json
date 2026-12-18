@@ -3,16 +3,16 @@
 "total_code": 977920,
 "matched_code": 313132,
 "total_data": 1230112,
-"matched_data": 3068,
+"matched_data": 3124,
 "total_functions": 3049,
 "matched_functions": 1753,
 "complete_code": 6608,
 "complete_data": 232,
-"total_units": 226,
+"total_units": 228,
 "complete_units": 41,
 "fuzzy_match_percent": 32.02020615183246,
 "matched_code_percent": 32.02020615183246,
-"matched_data_percent": 0.24940818397024012,
+"matched_data_percent": 0.2539606149683931,
 "matched_functions_percent": 57.494260413250245,
 "complete_code_percent": 0.6757198952879581,
 "complete_data_percent": 0.018860071278062485
@@ -11982,9 +11982,9 @@
 "total_code": 112484,
 "matched_code": 29944,
 "matched_code_percent": 26.620674940435972,
-"total_data": 784,
-"matched_data": 280,
-"matched_data_percent": 35.714285714285715,
+"total_data": 840,
+"matched_data": 336,
+"matched_data_percent": 40.0,
 "total_functions": 220,
 "matched_functions": 106,
 "matched_functions_percent": 48.18181818181818,
@@ -11997,6 +11997,11 @@
 },
 "sections": [
 {
+"name": ".data",
+"size": 48,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata",
 "size": 280,
 "fuzzy_match_percent": 100.0
@@ -12005,6 +12010,11 @@
 "name": ".rodata (assembly)",
 "size": 504,
 "fuzzy_match_percent": 0.0
+},
+{
+"name": ".sdata",
+"size": 8,
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -23588,7 +23598,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 52496,
+"total_data": 10984,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -23604,7 +23614,81 @@
 "sections": [
 {
 "name": ".data",
-"size": 52496,
+"size": 10984,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/A2C48.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 41356,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 41356,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/ACDDC.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 100,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 100,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -32213,16 +32297,16 @@
 "total_code": 566916,
 "matched_code": 167244,
 "total_data": 202204,
-"matched_data": 1980,
+"matched_data": 2036,
 "total_functions": 1726,
 "matched_functions": 906,
 "complete_code": 3340,
 "complete_data": 116,
-"total_units": 110,
+"total_units": 112,
 "complete_units": 24,
 "fuzzy_match_percent": 29.500666765446734,
 "matched_code_percent": 29.500666765446734,
-"matched_data_percent": 0.9792091155466757,
+"matched_data_percent": 1.0069039188146625,
 "matched_functions_percent": 52.49130938586327,
 "complete_code_percent": 0.589152537589343,
 "complete_data_percent": 0.057367806769401196
