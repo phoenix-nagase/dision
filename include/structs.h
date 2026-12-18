@@ -5,6 +5,19 @@
 
 #include "psyq/libgte.h"
 
+/* Six memory card slots and the working copy each hold 0x180 bytes. */
+typedef struct {
+    int checksum;
+    u16 f4[60];
+    u8 f7C[30]; /* Two four-bit values per byte. */
+    u8 f9A[60];
+    u8 fD6[60];
+    u8 f112, f113;
+    int frames;
+    u8 f118, f119, f11A, f11B;
+    u8 f11C[100];
+} McSaveRecord;
+
 /* The part at 0x95C of what 0x800BCE60 points to. */
 typedef struct {
     u8 f0;

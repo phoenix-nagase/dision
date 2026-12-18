@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 290440,
+"matched_code": 291924,
 "total_data": 1230112,
-"matched_data": 2320,
+"matched_data": 2384,
 "total_functions": 3049,
-"matched_functions": 1726,
+"matched_functions": 1730,
 "complete_code": 6608,
 "complete_data": 232,
 "total_units": 226,
 "complete_units": 41,
-"fuzzy_match_percent": 29.699770942408378,
-"matched_code_percent": 29.699770942408378,
-"matched_data_percent": 0.18860071278062485,
-"matched_functions_percent": 56.60872417185963,
+"fuzzy_match_percent": 29.85152159685864,
+"matched_code_percent": 29.85152159685864,
+"matched_data_percent": 0.1938034910642283,
+"matched_functions_percent": 56.739914726139716,
 "complete_code_percent": 0.6757198952879581,
 "complete_data_percent": 0.018860071278062485
 },
@@ -26592,16 +26592,16 @@
 {
 "name": "ovl2/game_800D2568",
 "measures": {
-"fuzzy_match_percent": 38.48069261415875,
+"fuzzy_match_percent": 39.90193073858413,
 "total_code": 104416,
-"matched_code": 40180,
-"matched_code_percent": 38.48069261415875,
+"matched_code": 41664,
+"matched_code_percent": 39.90193073858413,
 "total_data": 1692,
-"matched_data": 80,
-"matched_data_percent": 4.7281323877068555,
+"matched_data": 144,
+"matched_data_percent": 8.51063829787234,
 "total_functions": 278,
-"matched_functions": 212,
-"matched_functions_percent": 76.2589928057554,
+"matched_functions": 216,
+"matched_functions_percent": 77.6978417266187,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -26612,12 +26612,12 @@
 "sections": [
 {
 "name": ".rodata",
-"size": 80,
+"size": 144,
 "fuzzy_match_percent": 100.0
 },
 {
 "name": ".rodata (assembly)",
-"size": 1612,
+"size": 1548,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -27793,7 +27793,7 @@
 {
 "name": "func_800E2F44",
 "size": 352,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148413252
 }
@@ -27897,7 +27897,7 @@
 {
 "name": "func_800E3E3C",
 "size": 400,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148417084
 }
@@ -27993,7 +27993,7 @@
 {
 "name": "func_800E43B4",
 "size": 300,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148418484
 }
@@ -28321,7 +28321,7 @@
 {
 "name": "func_800E6C4C",
 "size": 432,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148428876
 }
@@ -32255,19 +32255,19 @@
 "name": "Overlays",
 "measures": {
 "total_code": 245736,
-"matched_code": 89068,
+"matched_code": 90552,
 "total_data": 44644,
-"matched_data": 540,
+"matched_data": 604,
 "total_functions": 645,
-"matched_functions": 459,
+"matched_functions": 463,
 "complete_code": 0,
 "complete_data": 0,
 "total_units": 8,
 "complete_units": 0,
-"fuzzy_match_percent": 36.245401569163654,
-"matched_code_percent": 36.245401569163654,
-"matched_data_percent": 1.209569035032703,
-"matched_functions_percent": 71.16279069767442,
+"fuzzy_match_percent": 36.84930168961813,
+"matched_code_percent": 36.84930168961813,
+"matched_data_percent": 1.3529253651106532,
+"matched_functions_percent": 71.78294573643412,
 "complete_code_percent": 0.0,
 "complete_data_percent": 0.0
 }

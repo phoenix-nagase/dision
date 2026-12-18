@@ -98,23 +98,6 @@ typedef struct {
     s32 fE0; /* index into D_800DD914 */
 } Unk800DD9D0;
 
-/* What an entry of Unk800DDA48's f2FC points to. */
-typedef struct {
-    char pad0[4];
-    u16 f4[0x3C];
-    u8 f7C[0x1E];
-    u8 f9A[0x3C];
-    u8 fD6[0x3C];
-    u8 f112;
-    u8 f113;
-    s32 f114;
-    u8 f118;
-    u8 f119;
-    u8 f11A;
-    u8 f11B;
-    u8 f11C[100];
-} Unk800DDA48_2FC;
-
 typedef struct {
     char pad0[4];
     s32 f4[7]; /* event descriptors: four of 0xF4000001, three of 0xF0000011 */
@@ -136,8 +119,8 @@ typedef struct {
     s32 *f2E8; /* a 0x80-byte header buffer */
     char *f2EC[3];
     char *f2F8;
-    Unk800DDA48_2FC *f2FC[6]; 
-    Unk800DDA48_2FC *f314;
+    McSaveRecord *f2FC[6];
+    McSaveRecord *f314;
     char pad318[8];
     s32 f320;
     char pad324[0x10];

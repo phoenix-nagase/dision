@@ -6,7 +6,7 @@
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 extern char D_800DDA38[];
-extern Unk800DDA48_2FC *D_800DD7F0[];
+extern char *D_800DD7F0[];
 extern int D_800DD6A4[];
 extern char *D_800DD800[];
 extern char *strcpy(char *, const char *);
@@ -519,7 +519,7 @@ void func_800D2C84(u8 a0, u8 a1)
         func_800D7C40(0x6A, 0x140);
         func_800D8AA0("level");
         func_800D7C40(0x96, 0x140);
-        func_800D8AA0((char *)func_800D5A70(a1));
+        func_800D8AA0(func_800D5A70(a1));
         func_800D7C40(0x6A, 0x154);
         func_800D8AA0("time");
         func_800D7C40(0x96, 0x154);
@@ -859,11 +859,11 @@ INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D41C8);
 void func_800D4658(void)
 {
     s32 i;
-    Unk800DDA48_2FC *dst = D_800DDA48->f314;
+    McSaveRecord *dst = D_800DDA48->f314;
     Unk800BCE60_95C *q = &D_800BCE60->f95C;
 
     func_800ADFB8("pMcrd->my_data : %8x\n", dst);
-    dst->f114 = q->f6D0;
+    dst->frames = q->f6D0;
     dst->f113 = D_800BCE60->f38C;
     dst->f112 = D_800BCE60->f394;
     for (i = 0; i < 0x3C; i++) {
@@ -904,12 +904,12 @@ void func_800D4D6C(int idx)
 {
     if (idx == -1)
     {
-        ((Unk800DDA48_2FC *)D_800DDA48->f2F8)->f4[9] = 0;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = 0;
         func_800ADEA8(D_800DDA48->f2F8 + 8, (char *)D_800BCE60 + 0x948);
     }
     else if (idx < 3)
     {
-        ((Unk800DDA48_2FC *)D_800DDA48->f2EC[idx])->f4[9] = 0;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2EC[idx])->f16 = 0;
         func_800ADEA8((char *)D_800DDA48->f2EC[idx] + 8, (char *)D_800BCE60 + 0x948);
     }
 }
@@ -917,11 +917,11 @@ void func_800D4D6C(int idx)
 void func_800D4DF4(u8 arg0)
 {
     s32 i;
-    Unk800DDA48_2FC *src = D_800DDA48->f2FC[arg0];
+    McSaveRecord *src = D_800DDA48->f2FC[arg0];
     Unk800BCE60_95C *q = &D_800BCE60->f95C;
 
     q->f1 = arg0;
-    q->f6D0 = src->f114;
+    q->f6D0 = src->frames;
     D_800BCE60->f38C = src->f113;
     D_800BCE60->f394 = src->f112;
     for (i = 0; i < 0x3C; i++) {
@@ -943,7 +943,7 @@ void func_800D4DF4(u8 arg0)
 void func_800D4F0C(void)
 {
     s32 i;
-    Unk800DDA48_2FC *p;
+    McSaveRecord *p;
 
     D_800DDA48 = (Unk800DDA48 *)func_80027410(0x360);
     D_800DDA48->f2E8 = (s32 *)func_80027410(0x80);
@@ -955,7 +955,7 @@ void func_800D4F0C(void)
         }
     }
     for (i = 0; i < 7; i++) {
-        p = (Unk800DDA48_2FC *)func_80027410(0x180);
+        p = (McSaveRecord *)func_80027410(0x180);
         if (i < 6) {
             D_800DDA48->f2FC[i] = p;
         } else {
@@ -1126,15 +1126,15 @@ int func_800D5A20(void)
 
 int func_800D5A38(int a0)
 {
-    Unk800DDA48_2FC *p;
+    u8 *p;
 
     if ((unsigned)a0 >= 3)
         return -1;
-    p = *(Unk800DDA48_2FC **)((char *)D_800DDA48 + 0x2E8);
-    return (((u8 *)p)[8] >> a0) & 1;
+    p = (u8 *)D_800DDA48->f2E8;
+    return (p[8] >> a0) & 1;
 }
 
-Unk800DDA48_2FC *func_800D5A70(unsigned char idx)
+char *func_800D5A70(unsigned char idx)
 {
     return D_800DD7F0[D_800DDA48->f2FC[idx]->f112];
 }
@@ -1144,11 +1144,11 @@ int func_800D5AA8(void)
     return D_800DDA48->f314->f112;
 }
 
-/* PERFRAME(timer): f114 is a count of steps, 30 to the second, written as
+/* PERFRAME(timer): frames is a count of steps, 30 to the second, written as
    hours, minutes and seconds and held below 1000 hours. */
 char *func_800D5AC8(u8 arg0)
 {
-    s32 t = D_800DDA48->f2FC[arg0]->f114;
+    s32 t = D_800DDA48->f2FC[arg0]->frames;
     s32 i;
 
     if (t > 30 * 60 * 60 * 1000 - 1) {

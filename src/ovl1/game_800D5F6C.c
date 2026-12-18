@@ -193,7 +193,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
     if (func_800D3D60() == 0) {
         return 0;
     }
-    if (((s16)((Unk800DDA48_2FC *)D_800DDA48->f2EC[arg1])->f4[9] >> D_800DDA48->f50) & 1) {
+    if (((s16)((Unk800DDA48_Slot *)D_800DDA48->f2EC[arg1])->f16 >> D_800DDA48->f50) & 1) {
         if (func_800D3D60() == 0) {
             return 0;
         }
@@ -388,12 +388,12 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         D_800DDA48->f358 = 0;
     }
     if (arg2 < 6) {
-        ((Unk800DDA48_2FC *)D_800DDA48->f2F8)->f4[8] = arg2;
-        ((Unk800DDA48_2FC *)D_800DDA48->f2F8)->f4[9] = ((Unk800DDA48_2FC *)D_800DDA48->f2EC[arg1])->f4[9];
-        ((Unk800DDA48_2FC *)D_800DDA48->f2F8)->f4[9] |= 1 << arg2;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f14 = arg2;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = ((Unk800DDA48_Slot *)D_800DDA48->f2EC[arg1])->f16;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 |= 1 << arg2;
     } else if (arg2 == 6) {
-        ((Unk800DDA48_2FC *)D_800DDA48->f2F8)->f4[8] = 0;
-        ((Unk800DDA48_2FC *)D_800DDA48->f2F8)->f4[9] = 0;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f14 = 0;
+        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = 0;
     }
     if (D_800DDA48->f336 == 0) {
         sum = 0x41434533;
