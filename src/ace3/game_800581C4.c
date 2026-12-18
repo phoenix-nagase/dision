@@ -3400,7 +3400,7 @@ void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
 
     if (in->buttons < 0 && (D_800BCE60->f4 || AXIS_ABS(player->f18.vz) >= 0x223)) {
         if (D_800BD094->f4 == 0x1000000)
-            func_80073B18((s32)player, p, out, f, 0);
+            func_80073B18(player, p, out, f, 0);
         else
             func_8007407C(player);
         return;
@@ -3495,9 +3495,180 @@ void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
     }
 }
 
-#undef AXIS_ABS
+void func_8006DD5C(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
+                   Unk800BCE4C *player, s32 *rates, Unk800BD094 *settings)
+{
+    SVECTOR *rot = &player->f18;
+    s32 x, y, throttle, maxX, maxY;
+    s32 z, maxZ, dz;
+    s32 rawZ, rawX, correction, amount, angleFactor, bank, limit;
+    s32 dx;
+    u32 buttons;
+    s32 scaled;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006DD5C);
+    maxY = 0x1000;
+    maxX = 0x1000;
+    throttle = 0;
+    z = 0;
+    y = 0;
+    x = 0;
+    rawX = 0;
+    rawZ = 0;
+    buttons = in->buttons;
+    if (in->analog & 2) {
+        rawZ += in->axis[1];
+    } else {
+        if (buttons & 0x2000000)
+            rawZ -= 0x1000;
+        if (buttons & 0x4000000)
+            rawZ += 0x1000;
+    }
+    if (in->analog & 1) {
+        rawX += in->axis[0];
+    } else {
+        if (buttons & 0x800000)
+            rawX += maxX;
+        if (buttons & 0x1000000)
+            rawX -= maxX;
+    }
+
+    /* Ease the bank back toward level with the stick near center. */
+    dx = 0;
+    dz = 0;
+    amount = AXIS_ABS(rawZ);
+    limit = AXIS_ABS(rot->vz);
+    angleFactor = 0x1000 - AXIS_ABS(rot->vx);
+    if (amount < 0x800) {
+        amount = 0x800 - amount;
+        dz = (-rot->vz * amount / 0x800) * angleFactor / 0x1000;
+    }
+    if (rot->vz > 0x800)
+        dz -= (limit - 0x800) * angleFactor / 0x1000;
+    if (rot->vz < -0x800)
+        dz += (limit - 0x800) * angleFactor / 0x1000;
+    dz = dz * (0x1000 - AXIS_ABS(rawX)) / 0x1000;
+
+    /* Reduce input that would steepen the bank. */
+    angleFactor = AXIS_ABS(rot->vz);
+    amount = 0x400;
+    if ((rot->vz > 0 && rawZ > 0) || (rot->vz < 0 && rawZ < 0)) {
+        limit = 0x1000;
+        if (angleFactor >= amount)
+            limit = 0x1000 - ((angleFactor - amount) << 12) / (0x800 - amount);
+        if (limit > 0x1000)
+            limit = 0x1000;
+        if (limit < 0)
+            limit = 0;
+        amount = rates[0];
+    } else {
+        limit = 0x1000;
+        amount = rates[1];
+    }
+    dz += limit * rawZ / 0x1000;
+    limit = D_800104AC[rot->vz & 0x3FFF] >> 2;
+    if (limit > 0x1000)
+        limit = 0x1000;
+    if (limit < -0x1000)
+        limit = -0x1000;
+    /* Round the signed product toward zero before shifting. */
+    limit = limit * amount;
+    if (limit < 0)
+        limit += 0xFFF;
+    limit >>= 12;
+    limit = limit * settings->f4C / 0x1000;
+    scaled = (u16)rot->vy + limit;
+    rot->vy = scaled;
+
+    /* Redistribute pitch input as the aircraft rolls. */
+    scaled = rot->vz;
+    bank = AXIS_ABS(scaled);
+    amount = 0x1000;
+    limit = 0x800;
+    if (bank >= limit)
+        amount = 0x1000 - ((bank - limit) << 12) / (0x1000 - limit);
+    if (bank < 0x1000)
+        dx += amount * rawX / 0x1000;
+    else
+        dx -= amount * rawX / 0x1000;
+    amount = 0;
+    if (bank >= limit)
+        amount = ((bank - limit) << 12) / (0x1000 - limit);
+    if (rot->vz < 0)
+        correction = amount * AXIS_ABS(rawX) / 0x1000;
+    else
+        correction = -amount * AXIS_ABS(rawX) / 0x1000;
+    amount = 0x1000 - AXIS_ABS(rot->vx);
+    if (bank < 0x1000)
+        dz += correction * amount / 0x1000;
+    amount = AXIS_ABS(rot->vx) * AXIS_ABS(rawX) / 0x1000;
+    limit = rates[1];
+    if (bank > 0x1000)
+        limit = -limit;
+    limit = limit * settings->f4C / 0x1000;
+    limit = limit * amount / 0x1000;
+    rot->vx += limit;
+    x += dx;
+    maxX = AXIS_ABS(x);
+    z += dz;
+    maxZ = AXIS_ABS(z);
+    if (in->analog & 4) {
+        y += in->axis[2];
+        maxY = AXIS_ABS(y);
+    } else {
+        if (buttons & 0x20000000)
+            y -= maxY;
+        if (buttons & 0x40000000)
+            y += maxY;
+    }
+    if (y > 0x1000)
+        y = 0x1000;
+    if (y < -0x1000)
+        y = -0x1000;
+    if (maxY > 0x1000)
+        maxY = 0x1000;
+    if (maxY < -0x1000)
+        maxY = -0x1000;
+    if (in->analog & 8) {
+        throttle += in->axis[3];
+    } else {
+        if (buttons & 0x8000000)
+            throttle += 0x1000;
+        if (buttons & 0x10000000)
+            throttle -= 0x1000;
+    }
+
+    if (AXIS_ABS(x) < AXIS_ABS(p->x)) {
+        scaled = (p->x * 128) / 200;
+        p->x = scaled;
+    }
+    if (AXIS_ABS(y) < AXIS_ABS(p->y)) {
+        scaled = (p->y * 128) / 200;
+        p->y = scaled;
+    }
+    if (AXIS_ABS(z) < AXIS_ABS(p->z)) {
+        scaled = (p->z * 128) / 200;
+        p->z = scaled;
+    }
+    if (AXIS_ABS(throttle) < AXIS_ABS(p->throttle)) {
+        scaled = (p->throttle * 128) / 140;
+        p->throttle = scaled;
+    }
+
+    smooth_axes(p, f, x, y, z, throttle);
+
+    p->x += x >> 3;
+    p->y += y >> 2;
+    p->z += z >> 5;
+    p->throttle += throttle >> 5;
+    clamp_axes(p, maxX, maxY, maxZ);
+
+    out->x = p->x;
+    out->y = p->y;
+    out->z = p->z;
+    out->throttle = p->throttle;
+}
+
+#undef AXIS_ABS
 
 void func_8006E7E0(int a0, short *a1)
 {
@@ -4216,14 +4387,14 @@ void func_80072780(Unk80071770 *pose)
     func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)p);
 }
 
-void func_80072938(int arg, int a1)
+void func_80072938(Unk800BCE4C *player, s32 *rates)
 {
     Unk800BCE60 *p = D_800BCE60;
 
     if (p->input.buttons < 0) {
-        func_80073B18(arg, D_800BD088, D_800BD08C, D_800BD090, 0);
+        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
     } else if (p->input.flags & 4) {
-        func_8006DD5C(&p->input, D_800BD088, D_800BD08C, D_800BD090, arg, a1, D_800BD094);
+        func_8006DD5C(&p->input, D_800BD088, D_800BD08C, D_800BD090, player, rates, D_800BD094);
     } else {
         func_8006D0DC(&p->input, D_800BD088, D_800BD08C, D_800BD090);
     }
