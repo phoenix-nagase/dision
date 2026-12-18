@@ -420,7 +420,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B5BC);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B648);
 
 extern Unk800B3B94 D_800B3B94[];
-extern s16 D_800104AC[];
+extern const s16 D_800104AC[];
 extern Unk80071770 D_800C79B0;
 u8 D_800BD05C;
 void func_800428EC(void);
@@ -2159,7 +2159,93 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80065598);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800657B0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80065D8C);
+extern Unk800C67A0 *D_800C67A0[];
+
+s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
+{
+    union {
+        struct { DVECTOR pad[2]; VECTOR local; } view;
+        DVECTOR xy[3];
+    } scratch;
+    Unk800C6ED0 *target;
+    Unk800C67A0 *screen;
+    LINE_G4 *line;
+    s32 angle, elevation, i;
+    s32 dx, dy;
+    s16 height;
+    s32 width;
+    s32 sine, cosine;
+    u8 r, g, b;
+
+    if (D_800C6D60.fE == 0xFF)
+        return 0;
+    target = D_800C6ED0[D_800C6D60.fE];
+    if (!target)
+        return 0;
+    if (!(target->f0 & 1))
+        return 0;
+    if (target->f18 < 0x400 && (~target->f20 & 0x20000))
+        return 0;
+    if (target->f20 & 0x20000) {
+        screen = D_800C67A0[D_800C6D60.fE];
+        if (!screen)
+            return 0;
+        dx = screen->f8 - 160;
+        dy = screen->fA - 120;
+        if (SquareRoot0(dx * dx + dy * dy) < 64)
+            return 0;
+    }
+    func_80044F94(&D_800BCE54->f28->f4, &D_800BCE5C[D_800C6D60.fE]->f8, &scratch.view.local);
+    angle = func_80030D54(scratch.view.local.vx, scratch.view.local.vy);
+    elevation = func_80030D54(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
+                                        scratch.view.local.vy * scratch.view.local.vy),
+                              scratch.view.local.vz);
+    height = D_800104AC[(elevation >> 1) & 0x3FFF] >> 9;
+    scratch.xy[0].vx = 0;
+    width = height;
+    scratch.xy[0].vy = width;
+    if (width < 6)
+        scratch.xy[0].vy = 6;
+    width = 11 - (height >> 1);
+    if (width < 3)
+        width = 3;
+    scratch.xy[1].vx = width;
+    scratch.xy[2].vx = -width;
+    scratch.xy[1].vy = 0;
+    scratch.xy[2].vy = 0;
+    sine = D_800104AC[angle & 0x3FFF];
+    cosine = D_800104AC[(angle & 0x3FFF) + 0x1000];
+    dx = ((sine * 3) >> 10) + 160;
+    dy = ((cosine * 3) >> 10) + 120;
+    for (i = 0; i < 3; i++) {
+        s16 x = scratch.xy[i].vx;
+        s16 y = scratch.xy[i].vy;
+        scratch.xy[i].vx = ((cosine * x + sine * y) >> 14) + dx;
+        scratch.xy[i].vy = ((-sine * x + cosine * y) >> 14) + dy;
+    }
+    r = D_800C6D60.f8 >> 2;
+    g = D_800C6D60.f9 >> 2;
+    b = D_800C6D60.fA >> 2;
+    line = &D_800BD078->path[D_800BD074->path];
+    line->r0 = r;
+    line->g0 = g;
+    line->b0 = b;
+    line->r1 = D_800C6D60.f8;
+    line->g1 = D_800C6D60.f9;
+    line->b1 = D_800C6D60.fA;
+    line->r2 = r;
+    line->g2 = g;
+    line->b2 = b;
+    line->r3 = r;
+    line->g3 = g;
+    line->b3 = b;
+    *(s32 *)&line->x0 = *(s32 *)&scratch.xy[1];
+    *(s32 *)&line->x1 = *(s32 *)&scratch.xy[0];
+    *(s32 *)&line->x2 = *(s32 *)&scratch.xy[2];
+    *(s32 *)&line->x3 = *(s32 *)&scratch.xy[1];
+    D_800BD074->path++;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800660F8);
 
