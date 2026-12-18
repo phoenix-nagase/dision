@@ -1677,7 +1677,469 @@ void func_8005F7FC(VECTOR *arg0, DVECTOR *out)
     out->vy = ofy + v.vy * h / v.vz;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F90C);
+extern s32 D_800BD068, D_800BD06C;
+extern MATRIX D_800B2BF8;
+
+#define COPY_TERRAIN_XYZ(dst, src) { \
+    (dst)->vx = (src).vx; \
+    (dst)->vy = (src).vy; \
+    (dst)->vz = (src).vz; \
+}
+
+#define CLAMP_TERRAIN_AXIS(point, axis) \
+    ((point)->axis = (point)->axis < -32768 ? -32768 : (point)->axis > 32767 ? 32767 : (point)->axis)
+
+/* Project the view onto the two horizontal planes and order the footprint
+ * vertices. The caller uses the minima to place the grid in world space. */
+void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid *grid)
+{
+    struct {
+        VECTOR v[24], candidates[4];
+        s32 indices[8];
+        SVECTOR corners[4], clip[4];
+        MATRIX rot, inv, projection;
+    } work, *p = &work;
+    VECTOR pos;
+    DVECTOR screen[8];
+    union {
+        s32 ids[4];
+        VECTOR tmp;
+    } scratch;
+    s32 order[4], rest[2];
+    VECTOR active[3];
+    VECTOR points[7];
+    VECTOR *origin = &pos;
+    long flag, depth;
+    s32 distance, x, z, below, mask, selected, i, n, leftIndex;
+    s32 left, right, leftCorner, rightCorner, remaining, planes, opposite;
+    s32 minX, minZ, diff, available, bit;
+
+    grid->count = 0;
+    distance = func_800A70E8();
+    x = (view->w >> 1) * 32767 / distance;
+    z = (view->h >> 1) * 32767 / distance;
+    origin->vx = position->vx >> 12;
+    origin->vy = position->vy >> 12;
+    origin->vz = position->vz >> 12;
+    grid->position.vx = origin->vx;
+    grid->position.vy = origin->vy;
+    grid->position.vz = origin->vz;
+    grid->rotation.vx = rotation->vx;
+    grid->rotation.vy = rotation->vy;
+    grid->rotation.vz = rotation->vz;
+
+    below = origin->vy < -3000;
+    p->corners[0].vx = rotation->vx;
+    p->corners[0].vy = 0;
+    p->corners[0].vz = rotation->vz;
+    RotMatrixYXZ(p->corners, &p->rot);
+    TransposeMatrix(&p->rot, &p->inv);
+    p->rot.t[0] = p->rot.t[1] = p->rot.t[2] = 0;
+    p->inv.t[0] = p->inv.t[1] = p->inv.t[2] = 0;
+    p->corners[0].vz = 32767;
+    p->corners[0].vx = -x;
+    p->corners[0].vy = -z;
+    p->corners[1].vz = 32767;
+    p->corners[1].vx = x;
+    p->corners[1].vy = -z;
+    p->corners[2].vz = 32767;
+    p->corners[2].vx = x;
+    p->corners[2].vy = z;
+    p->corners[3].vz = 32767;
+    p->corners[3].vx = -x;
+    p->corners[3].vy = z;
+
+    /* Bits in mask correspond to v[] indices. The first four are corner
+     * rays, 4..7 are clipped endpoints, 8..11 intersect Y=0 and 12..15
+     * intersect Y=-3000. The selected mask indexes output slots. */
+    mask = 15;
+    selected = 0x25;
+    SetRotMatrix(&p->rot);
+    i = 0;
+    SetTransMatrix(&p->rot);
+    RotTrans(&p->corners[0], &p->v[0], &flag);
+    RotTrans(&p->corners[1], &p->v[1], &flag);
+    RotTrans(&p->corners[2], &p->v[2], &flag);
+    RotTrans(&p->corners[3], &p->v[3], &flag);
+    p->projection = D_800B2BF8;
+    p->indices[0] = -1;
+    p->indices[2] = func_8005F174(p->v, 4);
+    p->indices[5] = func_8005F124(p->v, 4);
+    for (; i < 4; i++) {
+        if (func_8005F510(origin, &p->v[i], 0, &p->v[i + 8]))
+            mask |= 0x100 << i;
+        if (func_8005F510(origin, &p->v[i], -3000, &p->v[i + 12]))
+            mask |= 0x1000 << i;
+    }
+
+    if (mask & 0xF00) {
+        SetRotMatrix(&p->projection);
+        SetTransMatrix(&p->projection);
+        func_8005F7FC(&p->v[8], &screen[0]);
+        func_8005F7FC(&p->v[9], &screen[1]);
+        func_8005F7FC(&p->v[10], &screen[2]);
+        func_8005F7FC(&p->v[11], &screen[3]);
+        p->v[16].vx = screen[0].vx;
+        p->v[16].vy = 0;
+        p->v[16].vz = screen[0].vy;
+        p->v[17].vx = screen[1].vx;
+        p->v[17].vy = 0;
+        p->v[17].vz = screen[1].vy;
+        p->v[18].vx = screen[2].vx;
+        p->v[18].vy = 0;
+        p->v[18].vz = screen[2].vy;
+        p->v[19].vx = screen[3].vx;
+        p->v[19].vy = 0;
+        p->v[19].vz = screen[3].vy;
+    }
+    if (mask & 0xF000) {
+        SetRotMatrix(&p->projection);
+        SetTransMatrix(&p->projection);
+        func_8005F7FC(&p->v[12], &screen[4]);
+        func_8005F7FC(&p->v[13], &screen[5]);
+        func_8005F7FC(&p->v[14], &screen[6]);
+        func_8005F7FC(&p->v[15], &screen[7]);
+        p->v[20].vx = screen[4].vx;
+        p->v[20].vy = 0;
+        p->v[20].vz = screen[4].vy;
+        p->v[21].vx = screen[5].vx;
+        p->v[21].vy = 0;
+        p->v[21].vz = screen[5].vy;
+        p->v[22].vx = screen[6].vx;
+        p->v[22].vy = 0;
+        p->v[22].vz = screen[6].vy;
+        p->v[23].vx = screen[7].vx;
+        p->v[23].vy = 0;
+        p->v[23].vz = screen[7].vy;
+    }
+    if (below && !(mask & 0xFF00))
+        return;
+
+    p->corners[0].vx = -32768;
+    p->corners[0].vy = -pos.vy;
+    p->corners[0].vz = 32767;
+    p->corners[1].vx = 32767;
+    p->corners[1].vy = -pos.vy;
+    p->corners[1].vz = 32767;
+    p->corners[2].vx = -32768;
+    p->corners[2].vy = -pos.vy - 3000;
+    p->corners[2].vz = 32767;
+    p->corners[3].vx = 32767;
+    p->corners[3].vy = -pos.vy - 3000;
+    p->corners[3].vz = 32767;
+    SetRotMatrix(&p->inv);
+    RotTransPers(&p->corners[0], (int *)&p->clip[0], &depth, &flag);
+    RotTransPers(&p->corners[1], (int *)&p->clip[1], &depth, &flag);
+    RotTransPers(&p->corners[2], (int *)&p->clip[2], &depth, &flag);
+    RotTransPers(&p->corners[3], (int *)&p->clip[3], &depth, &flag);
+    SetRotMatrix(&p->rot);
+    if (func_8005F2B4((s32 *)&p->clip[0], (s32 *)&p->clip[1], view->w >> 1, view->h >> 1)) {
+        p->clip[1].vz = p->clip[0].vz = 32767;
+        func_8005F734(&p->clip[0], &p->v[4], origin, distance);
+        func_8005F734(&p->clip[1], &p->v[5], origin, distance);
+        mask |= 0x30;
+        selected |= 0x18;
+        p->indices[3] = 4;
+        p->indices[4] = 5;
+    }
+    if (func_8005F2B4((s32 *)&p->clip[2], (s32 *)&p->clip[3], view->w >> 1, view->h >> 1)) {
+        p->clip[3].vz = p->clip[2].vz = 32767;
+        func_8005F734(&p->clip[2], &p->v[6], origin, distance);
+        func_8005F734(&p->clip[3], &p->v[7], origin, distance);
+        mask |= 0xC0;
+        if ((~selected & 8) || ((selected & 8) && p->v[6].vx < p->v[4].vx)) {
+            p->indices[3] = 6;
+            selected |= 8;
+        }
+        if ((~selected & 16) || ((selected & 16) && p->v[7].vx > p->v[5].vx)) {
+            p->indices[4] = 7;
+            selected |= 16;
+        }
+    }
+
+    i = 0;
+    if (below) {
+        if ((mask & 0xF00) == 0xF00 || ((mask & 0xF000) == 0xF000 && origin->vy != 0))
+            i = 1;
+    } else if ((mask & 0xF00) == 0xF00 || ((mask & 0xF000) == 0xF000 && origin->vy != -3000)) {
+        i = 1;
+    }
+
+    /* An incomplete plane needs the clipped endpoints as well. */
+    if (!i) {
+        s32 right, left;
+        remaining = 0;
+        if (below) {
+            s32 leftCorner, rightCorner;
+            s32 nearIndex;
+            s32 n;
+            selected &= ~1;
+            n = 0;
+            for (; i < 4; i++) {
+                if (mask & (0x1000 << i)) {
+                    remaining = i + 12;
+                    scratch.ids[n] = remaining;
+                    COPY_TERRAIN_XYZ(&p->candidates[n], p->v[i + 12]);
+                    n++;
+                }
+            }
+            switch (n) {
+            case 1:
+                if (selected & 8) selected &= ~4;
+                if (selected & 16) selected &= ~32;
+                selected |= 1;
+                p->indices[0] = scratch.ids[0];
+                break;
+            case 2:
+                right = func_8005F124(&p->candidates[0], 2);
+                left = func_8005F174(&p->candidates[0], 2);
+                p->indices[1] = scratch.ids[left];
+                p->indices[6] = scratch.ids[right];
+                selected |= 0x42;
+                break;
+            case 3: {
+                right = func_8005F124(&p->candidates[0], 3);
+                left = func_8005F174(&p->candidates[0], 3);
+                p->indices[1] = scratch.ids[left];
+                p->indices[6] = scratch.ids[right];
+                selected |= 0x42;
+                available = 7 & ~(1 << right);
+                available &= ~(1 << left);
+                for (i = 0; i < 3; i++) {
+                    bit = 1 << i;
+                    if (available & bit) {
+                        remaining = i;
+                        break;
+                    }
+                }
+                p->indices[0] = scratch.ids[remaining];
+                selected |= 1;
+                if (mask & (0x100 << (scratch.ids[left] - 12))) {
+                    p->indices[2] = scratch.ids[left] - 4;
+                    selected |= 4;
+                }
+                if (mask & (0x100 << (scratch.ids[right] - 12))) {
+                    p->indices[5] = scratch.ids[right] - 4;
+                    selected |= 32;
+                }
+                break;
+            }
+            /* Retained from the original switch. When Y < -3000, a full
+             * set of four hits takes the complete-plane path above. */
+            case 4: {
+                s32 diff;
+                right = func_8005F124(&p->candidates[0], 4);
+                left = func_8005F174(&p->candidates[0], 4);
+                n = 0;
+                available = 15 & ~(1 << right);
+                available &= ~(1 << left);
+                for (i = 0; i < 4; i++) {
+                    bit = 1 << i;
+                    if (available & bit)
+                        rest[n++] = i;
+                }
+                diff = left - right;
+
+                if ((diff < 0 ? -diff : diff) == 2) {
+                    nearIndex = p->candidates[rest[0]].vz > p->candidates[rest[1]].vz;
+                    available = nearIndex ^ 1;
+                    order[0] = scratch.ids[rest[nearIndex]];
+                    order[1] = scratch.ids[left];
+                    order[2] = scratch.ids[rest[available]];
+                    order[3] = scratch.ids[right];
+                } else {
+                    leftIndex = p->candidates[rest[0]].vx > p->candidates[rest[1]].vx;
+                    available = leftIndex ^ 1;
+                    rightCorner = rest[available];
+                    leftCorner = rest[leftIndex];
+                    if (p->v[right].vz > p->v[rightCorner].vz) {
+                        order[0] = leftCorner;
+                        order[1] = left;
+                        order[2] = right;
+                        order[3] = rightCorner;
+                    } else {
+                        order[0] = left;
+                        order[1] = leftCorner;
+                        order[2] = rightCorner;
+                        order[3] = right;
+                    }
+                }
+                p->indices[1] = scratch.ids[order[0]];
+                if (mask & (0x100 << order[0])) p->indices[1] -= 4;
+                p->indices[2] = scratch.ids[order[1]];
+                if (mask & (0x100 << order[1])) p->indices[2] -= 4;
+                p->indices[5] = scratch.ids[order[2]];
+                if (mask & (0x100 << order[2])) p->indices[5] -= 4;
+                p->indices[6] = scratch.ids[order[3]];
+                if (mask & (0x100 << order[3])) p->indices[6] -= 4;
+                selected |= 0x66;
+                selected &= ~0x18;
+                if (mask & (0x100 << p->indices[2])) p->indices[2] += 8;
+                if (mask & (0x100 << p->indices[5])) p->indices[5] += 8;
+                break;
+            }
+            }
+        } else {
+            n = 0;
+            for (; i < 4; i++) {
+                if (mask & (0x100 << i)) {
+                    active[n] = p->v[i + 8];
+                    scratch.ids[n++] = i + 8;
+                }
+            }
+            if (n >= 3) {
+                s32 left;
+                left = func_8005F174(active, n);
+                right = func_8005F124(active, n);
+                p->indices[2] = scratch.ids[left];
+                p->indices[5] = scratch.ids[right];
+            }
+        }
+    } else {
+        s32 leftIndex, nearIndex, available;
+
+        planes = left = right = 0;
+        if ((mask & 0xF000) == 0xF000) {
+            left = func_8005F174(&p->v[12], 4);
+            right = func_8005F124(&p->v[12], 4);
+            planes = 2;
+        }
+        if ((mask & 0xF00) == 0xF00) {
+            left = func_8005F174(&p->v[8], 4);
+            right = func_8005F124(&p->v[8], 4);
+            planes |= 1;
+        }
+        n = 0;
+        available = 15 & ~(1 << right);
+        available &= ~(1 << left);
+        for (i = 0; i < 4; i++) {
+            bit = 1 << i;
+            if (available & bit)
+                order[n++] = i;
+        }
+        diff = left - right;
+
+        if ((diff < 0 ? -diff : diff) == 2) {
+            nearIndex = p->v[order[0]].vz > p->v[order[1]].vz;
+            available = nearIndex ^ 1;
+            scratch.ids[0] = order[nearIndex];
+            scratch.ids[1] = left;
+            scratch.ids[2] = order[available];
+            scratch.ids[3] = right;
+            opposite = 1;
+        } else {
+            leftIndex = p->v[order[0]].vx > p->v[order[1]].vx;
+            available = leftIndex ^ 1;
+            rightCorner = order[available];
+            leftCorner = order[leftIndex];
+            opposite = 0;
+            if (p->v[right].vz > p->v[rightCorner].vz) {
+                scratch.ids[0] = leftCorner;
+                scratch.ids[1] = left;
+                scratch.ids[2] = right;
+                scratch.ids[3] = rightCorner;
+            } else {
+                scratch.ids[0] = left;
+                scratch.ids[1] = leftCorner;
+                scratch.ids[2] = rightCorner;
+                scratch.ids[3] = right;
+            }
+        }
+        if (func_8005F1C4(p->v, 4)) {
+            if (below) {
+                for (i = 0; i < 4; i++) {
+                    if (mask & (0x100 << scratch.ids[i]))
+                        p->indices[i] = scratch.ids[i] + 8;
+                    else
+                        p->indices[i] = scratch.ids[i];
+                }
+            } else if (grid->rotation.vx > 0) {
+                for (i = 0; i < 4; i++)
+                    p->indices[i] = scratch.ids[i] + 12;
+            } else {
+                for (i = 0; i < 4; i++)
+                    p->indices[i] = scratch.ids[i] + 8;
+            }
+            selected = 15;
+        } else if (below || origin->vy == -3000) {
+            selected = 15;
+            if (opposite) {
+                p->indices[0] = scratch.ids[0] + 12;
+                p->indices[1] = scratch.ids[1] + 8;
+                p->indices[2] = scratch.ids[2] + 8;
+                p->indices[3] = scratch.ids[3] + 8;
+            } else {
+                p->indices[0] = scratch.ids[0] + 12;
+                p->indices[1] = scratch.ids[0] + 8;
+                p->indices[2] = scratch.ids[1] + 8;
+                p->indices[3] = scratch.ids[2] + 8;
+                p->indices[4] = scratch.ids[3] + 8;
+                p->indices[5] = scratch.ids[3] + 12;
+                selected = 63;
+            }
+        } else if (planes & 2) {
+            p->indices[0] = -1;
+            p->indices[1] = scratch.ids[0] + 12;
+            p->indices[2] = scratch.ids[1] + 12;
+            p->indices[3] = scratch.ids[2] + 12;
+            p->indices[4] = scratch.ids[3] + 12;
+            selected = 31;
+        } else {
+            p->indices[0] = -1;
+            p->indices[1] = scratch.ids[0] + 8;
+            p->indices[2] = scratch.ids[1] + 8;
+            p->indices[3] = scratch.ids[2] + 8;
+            p->indices[4] = scratch.ids[3] + 8;
+            selected = 31;
+        }
+    }
+
+    /* Restore yaw and find the lower bounds of the selected vertices. */
+    p->corners[0].vx = 0;
+    p->corners[0].vy = rotation->vy;
+    p->corners[0].vz = 0;
+    RotMatrixYXZ(p->corners, &p->rot);
+    SetRotMatrix(&p->rot);
+    minZ = minX = 0x7FFFFFFF;
+    for (i = 0; i < 7; i++) {
+        s32 n, id;
+        bit = 1 << i;
+        if (selected & bit) {
+            n = grid->count;
+            id = p->indices[i];
+            if (id >= 0) {
+                COPY_TERRAIN_XYZ(&scratch.tmp, p->v[id]);
+                ApplyRotMatrixLV(&scratch.tmp, &p->candidates[0]);
+                points[n].vx = p->candidates[0].vx;
+                points[n].vz = p->candidates[0].vz;
+            } else {
+                points[n].vx = points[n].vz = 0;
+            }
+            if (points[n].vx < minX) minX = points[n].vx;
+            if (points[n].vz < minZ) minZ = points[n].vz;
+            grid->count = n + 1;
+        }
+    }
+
+    /* The original clamps the entire vector, including an unwritten Y.
+     * Only X and Z are copied to the grid. */
+    for (i = 0; i < grid->count; i++) {
+        points[i].vx -= 0x8000;
+        points[i].vx -= minX;
+        points[i].vz -= 0x8000;
+        points[i].vz -= minZ;
+        CLAMP_TERRAIN_AXIS(&points[i], vx);
+        CLAMP_TERRAIN_AXIS(&points[i], vy);
+        CLAMP_TERRAIN_AXIS(&points[i], vz);
+        grid->points[i].vx = points[i].vx;
+        grid->points[i].vy = points[i].vz;
+    }
+    D_800BD068 = minX;
+    D_800BD06C = minZ;
+}
+
+#undef CLAMP_TERRAIN_AXIS
+#undef COPY_TERRAIN_XYZ
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80060CB8);
 
