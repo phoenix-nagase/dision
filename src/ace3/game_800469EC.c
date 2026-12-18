@@ -443,10 +443,10 @@ s32 func_80047470(s32 arg0)
     if (lim < y) {
         return 2;
     }
-    if (((VECTOR *)e->f38)->vy <= 0) {
+    if (e->f38.vy <= 0) {
         return 0;
     }
-    t = (lim - y) / ((VECTOR *)e->f38)->vy;
+    t = (lim - y) / e->f38.vy;
     if (t < 0) {
         return 2;
     }
@@ -475,10 +475,10 @@ s32 func_800475B0(s32 arg0)
     if (y < lim) {
         return 2;
     }
-    if (((VECTOR *)e->f38)->vy >= 0) {
+    if (e->f38.vy >= 0) {
         return 0;
     }
-    t = (lim - y) / ((VECTOR *)e->f38)->vy;
+    t = (lim - y) / e->f38.vy;
     if (t < 0) {
         return 2;
     }
@@ -506,12 +506,12 @@ s32 func_800476F0(s32 arg0)
     if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || (z = e->f8.vz) < D_800BCEB0->f18 || z > D_800BCEB0->f1C) {
         return 2;
     }
-    x += ((VECTOR *)e->f38)->vx << 8;
-    z2 = z + (((VECTOR *)e->f38)->vz << 8);
+    x += e->f38.vx << 8;
+    z2 = z + (e->f38.vz << 8);
     if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || z2 < D_800BCEB0->f18 || z2 > D_800BCEB0->f1C) {
         return 1;
     }
-    y = e->f8.vy + (((VECTOR *)e->f38)->vy << 8);
+    y = e->f8.vy + (e->f38.vy << 8);
     if (D_800BCE60->f38C == 0x2A) {
         if (y > 0x3A98000) {
             return 1;
@@ -640,7 +640,7 @@ s32 func_80047B00(s32 i)
             break;
         }
         if (score == 2) {
-            func_8006B034(obj->f0, (Unk80071770 *)&obj->f8, obj->f38, rule->f0 - 1);
+            func_8006B034(obj->f0, (Unk80071770 *)&obj->f8, &obj->f38, rule->f0 - 1);
         }
     } else {
         p->f5C.parts.count = 0;
@@ -743,19 +743,19 @@ s32 func_80047D68(s32 i)
                 flags = 0x10202;
                 break;
             }
-            func_80068800(obj->f0, &obj->f8, obj->f38, target->f0, flags);
+            func_80068800(obj->f0, &obj->f8, &obj->f38, target->f0, flags);
             break;
         case 2:
-            func_80068C0C(obj->f0, &obj->f8, obj->f38, target->f0);
+            func_80068C0C(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         case 3:
-            func_80068C80(obj->f0, &obj->f8, obj->f38, target->f0);
+            func_80068C80(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         case 8:
-            func_80068BA8(obj->f0, &obj->f8, obj->f38, target->f0);
+            func_80068BA8(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         case 9:
-            func_800689E8(obj->f0, &obj->f8, obj->f38, target->f0);
+            func_800689E8(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         }
         p->f5C.parts.timer = 0;
@@ -1521,9 +1521,9 @@ s32 func_8004A018(s32 arg0)
     switch (p->f64) {
     case 0:
         p->f64 = 1;
-        ((VECTOR *)e->f38)->vx = 0;
-        ((VECTOR *)e->f38)->vy = 0;
-        ((VECTOR *)e->f38)->vz = 0;
+        e->f38.vx = 0;
+        e->f38.vy = 0;
+        e->f38.vz = 0;
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
@@ -1742,12 +1742,12 @@ s32 func_8004A7E8(s32 a)
             p->f64 = 2;
         break;
     case 2:
-        v = ((VECTOR *)obj->f38)->vx;
+        v = obj->f38.vx;
         if (abs(v) > 0xA000)
-            ((VECTOR *)obj->f38)->vx = v >> 1;
-        v = ((VECTOR *)obj->f38)->vz;
+            obj->f38.vx = v >> 1;
+        v = obj->f38.vz;
         if (abs(v) > 0xA000)
-            ((VECTOR *)obj->f38)->vz = v >> 1;
+            obj->f38.vz = v >> 1;
         c = (s16)q->f1A * 2;
         t = p->f68.f10.vx;
         if (t < c)
@@ -1793,24 +1793,24 @@ s32 func_8004AC90(s32 arg0)
     p->f61 = 9;
     switch (p->f64) {
     case 0:
-        ((VECTOR *)e->f38)->vx = 0;
-        ((VECTOR *)e->f38)->vy = 0;
-        ((VECTOR *)e->f38)->vz = 0;
+        e->f38.vx = 0;
+        e->f38.vy = 0;
+        e->f38.vz = 0;
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
         p->f64 = 1;
         break;
     case 1:
-        if (-q->f4 < ((VECTOR *)e->f38)->vy) {
-            ((VECTOR *)e->f38)->vy -= q->f10;
+        if (-q->f4 < e->f38.vy) {
+            e->f38.vy -= q->f10;
         }
         if (e->f8.vy < (s32)0xE7000000) {
             p->f64 = 2;
         }
         break;
     case 2:
-        ((VECTOR *)e->f38)->vy = 0;
+        e->f38.vy = 0;
         break;
     case 3:
         p->f63 = 0xFF;
@@ -1835,9 +1835,9 @@ void func_8004AD98(s32 arg0)
     switch (p->f64) {
     case 0:
         for (i = 0; i < 0x40; i++) {
-            D_800C71A0[i].f0.vx = lead->f8.vx - ((VECTOR *)lead->f38)->vx * (0x40 - i);
-            D_800C71A0[i].f0.vy = lead->f8.vy - ((VECTOR *)lead->f38)->vy * (0x40 - i);
-            D_800C71A0[i].f0.vz = lead->f8.vz - ((VECTOR *)lead->f38)->vz * (0x40 - i);
+            D_800C71A0[i].f0.vx = lead->f8.vx - lead->f38.vx * (0x40 - i);
+            D_800C71A0[i].f0.vy = lead->f8.vy - lead->f38.vy * (0x40 - i);
+            D_800C71A0[i].f0.vz = lead->f8.vz - lead->f38.vz * (0x40 - i);
             D_800C71A0[i].f10 = lead->f18;
             D_800C77A0[i] = 1;
         }
@@ -1858,7 +1858,7 @@ void func_8004AD98(s32 arg0)
         } else {
             *fl = 0;
         }
-        *(VECTOR *)e->f38 = *(VECTOR *)lead->f38;
+        e->f38 = lead->f38;
         break;
     case 2:
         p->f63 = 0xFF;
@@ -1987,7 +1987,7 @@ void func_8004B308(s32 arg0)
         if (e->f48 == 0x2C) {
             flag = 1;
         }
-        func_80081298(&e->f8, e->f38, flag);
+        func_80081298(&e->f8, &e->f38, flag);
         break;
     case 1:
         p->f64 = 2;
@@ -2014,7 +2014,7 @@ void func_8004B3C8(s32 arg0)
         break;
     case 1:
         pos = &e->f8;
-        vel = e->f38;
+        vel = &e->f38;
         func_80081C30(pos, vel, p->f66, 1);
         if (p->f66 >= (e->f8.vx & 0x1F) + 0x10) {
             func_80081298(pos, vel, 0);
@@ -2072,15 +2072,15 @@ void func_8004B4D8(s32 arg0)
         break;
     case 1:
         e->f54 |= 0x800000;
-        ((VECTOR *)e->f38)->vy += 0x400;
-        func_80081C30(&e->f8, e->f38, p->f66, 0);
+        e->f38.vy += 0x400;
+        func_80081C30(&e->f8, &e->f38, p->f66, 0);
         if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
             lim = 0;
         } else {
             lim = 0xFF800000;
         }
         if (e->f8.vy > lim) {
-            func_80081298(&e->f8, e->f38, 0);
+            func_80081298(&e->f8, &e->f38, 0);
             func_8002F3C0(0x1B, &e->f8, 0);
             p->f64 = 2;
         }
@@ -2125,9 +2125,9 @@ void func_8004B6E4(s32 arg0)
             e->f18.vx -= 4;
         }
         pos = &e->f8;
-        vel = e->f38;
+        vel = &e->f38;
         e->f54 |= 0x800000;
-        ((VECTOR *)e->f38)->vy += 0x29D;
+        e->f38.vy += 0x29D;
         func_80081C30(pos, vel, p->f66, 0);
         if (e->f8.vy > (s32)0xFF800000) {
             func_80081298(pos, vel, 0);
@@ -2152,9 +2152,9 @@ void func_8004B88C(s32 arg0)
 
     switch (p->f64) {
     case 0:
-        ((VECTOR *)e->f38)->vz = 0;
-        ((VECTOR *)e->f38)->vy = 0;
-        ((VECTOR *)e->f38)->vx = 0;
+        e->f38.vz = 0;
+        e->f38.vy = 0;
+        e->f38.vx = 0;
         e->f20.vz = 0;
         e->f20.vy = 0;
         e->f20.vx = 0;

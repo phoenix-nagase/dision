@@ -121,7 +121,7 @@ typedef struct {
     SVECTOR f18;
     VECTOR f20;
     SVECTOR f30;
-    char f38[0x10];
+    VECTOR f38;
     s16 f48;
     s16 f4A;
     s16 f4C;
@@ -356,7 +356,9 @@ typedef struct {
     s32 f1C;
     char pad20[4];
     s32 f24;
-    char pad28[0x10];
+    char pad28[4];
+    s32 f2C;
+    char pad30[8];
     s32 f38;
 } Unk800BD098;
 
@@ -411,11 +413,33 @@ typedef struct {
 
 typedef struct { s32 v[6]; } Unk80024718;
 
+/* Allocated by func_8006CCE0. The filter stores the first three
+ * controls in a different order from the state and output. */
+typedef struct {
+    s16 x, y, z, throttle;
+} AxisState;
+
+typedef struct {
+    s16 f0, f2, x, y, z, fA, fC, throttle;
+} AxisOutput;
+
+typedef struct {
+    s16 z, x, y, throttle, brake, fA;
+    s32 fC;
+} AxisFilter;
+
 typedef struct {
     s32 f0, f4, f8;
     char padC[4];
     s32 f10;
-    char pad14[0x3E];
+    char pad14[0x1C];
+    s16 f30, f32, f34;
+    char pad36[2];
+    s16 f38, f3A, f3C;
+    char pad3E[0xA];
+    s32 f48;
+    s16 f4C;
+    char pad4E[4];
     s16 f52;
     char pad54[4];
     u8 f58[12];

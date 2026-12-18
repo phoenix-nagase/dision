@@ -202,9 +202,9 @@ void func_8004E3A8(void)
         o->f30.vx = 0;
         o->f30.vy = 0;
         o->f30.vz = 0;
-        ((VECTOR *)o->f38)->vx = 0;
-        ((VECTOR *)o->f38)->vy = 0;
-        ((VECTOR *)o->f38)->vz = 0;
+        o->f38.vx = 0;
+        o->f38.vy = 0;
+        o->f38.vz = 0;
         o->f54 = 0x80000000;
         D_800C6ED0[i + 0x20]->f4 = func_80083DFC(&o->f8, &D_800BCE5C[0]->f8);
         o->f58 = 0;
@@ -404,9 +404,9 @@ void func_8004ED9C(s32 arg0)
     if (p->f3E == 0) {
         p->f3E = 1;
     }
-    p->f68.f0.vx = o->f8.vx + ((VECTOR *)o->f38)->vx;
-    p->f68.f0.vy = o->f8.vy + ((VECTOR *)o->f38)->vy;
-    p->f68.f0.vz = o->f8.vz + ((VECTOR *)o->f38)->vz;
+    p->f68.f0.vx = o->f8.vx + o->f38.vx;
+    p->f68.f0.vy = o->f8.vy + o->f38.vy;
+    p->f68.f0.vz = o->f8.vz + o->f38.vz;
     p->f68.f10 = o->f18;
     func_800505DC(arg0, &p->f68.f0);
     p->f63 = 4;
@@ -1073,9 +1073,9 @@ s32 func_80051010(s32 arg0)
         return 0;
     }
     v = o->f8; /* never read again */
-    ((VECTOR *)o->f38)->vx = (b->f0 - a->f0) * f / 8 + a->f0 - o->f8.vx;
-    ((VECTOR *)o->f38)->vy = (b->f4 - a->f4) * f / 8 + a->f4 - o->f8.vy;
-    ((VECTOR *)o->f38)->vz = (b->f8 - a->f8) * f / 8 + a->f8 - o->f8.vz;
+    o->f38.vx = (b->f0 - a->f0) * f / 8 + a->f0 - o->f8.vx;
+    o->f38.vy = (b->f4 - a->f4) * f / 8 + a->f4 - o->f8.vy;
+    o->f38.vz = (b->f8 - a->f8) * f / 8 + a->f8 - o->f8.vz;
     dx = b->fC - a->fC;
     dy = b->fE - a->fE;
     dz = b->f10 - a->f10;
@@ -1193,9 +1193,9 @@ void func_8005157C(void)
         Unk800BCE4C *o = D_800BCE4C[i];
         if ((~o->f0 & 0xC000) == 0 && !(D_800C6FD0[i + 0x20] & 0x400000)) {
             if (o->f54 & 0x80000000) {
-                o->f8.vx += ((VECTOR *)o->f38)->vx;
-                o->f8.vy += ((VECTOR *)o->f38)->vy;
-                o->f8.vz += ((VECTOR *)o->f38)->vz;
+                o->f8.vx += o->f38.vx;
+                o->f8.vy += o->f38.vy;
+                o->f8.vz += o->f38.vz;
             }
             o->f54 &= 0xFF000000;
         }
@@ -1563,9 +1563,9 @@ s32 func_80053214(s32 arg0, s32 arg1)
     o->f6C.f0 = o->f8;
     o->f84 = t->f8;
     n = arg1 / 144;
-    o->f84.vx += ((VECTOR *)t->f38)->vx * n;
-    o->f84.vy += ((VECTOR *)t->f38)->vy * n;
-    o->f84.vz += ((VECTOR *)t->f38)->vz * n;
+    o->f84.vx += t->f38.vx * n;
+    o->f84.vy += t->f38.vy * n;
+    o->f84.vz += t->f38.vz * n;
     o->f84.vy -= (n * 0x29D * n) >> 1;
     d.vx = (o->f84.vx - o->f8.vx) >> 12;
     d.vy = (o->f84.vy - o->f8.vy) >> 12;
