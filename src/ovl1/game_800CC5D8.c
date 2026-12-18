@@ -190,7 +190,7 @@ s32 func_800CD07C(void)
 {
     D_800DD9D0->f48--;
     if (D_800BCE60->f44 == 0) {
-        if (!(D_800BCE60->f95C.f10 & 2) || (D_800BCE60->f12C & 0x10) || D_800DD9D0->f48 < 0) {
+        if (!(D_800BCE60->f95C.f10 & 2) || (D_800BCE60->input.fC & 0x10) || D_800DD9D0->f48 < 0) {
             return func_800CCFA4();
         }
     }
@@ -313,7 +313,7 @@ void func_800CD9A8(void)
     q.g3 = 0x70;
     q.b3 = 0x78;
     D_800DD9D0->f8 = func_800D94C4(&q, D_800DD9D0->f8, ot + 14);
-    if (D_800BCE60->f124 & 0x10) {
+    if (D_800BCE60->input.f4 & 0x10) {
         func_800DA9A8(5, 1);
     } else {
         func_800DA9A8(5, 0);
@@ -1193,12 +1193,12 @@ void func_800D1108(void)
     } else {
         func_800DA9A8(8, 1);
     }
-    if (D_800BCE60->f12C & 0x40) {
+    if (D_800BCE60->input.fC & 0x40) {
         D_800DD9D0->f4C = 0x12;
         D_800DD9D0->f4E = 0;
         func_800DA838(D_800DD9D0->f5D + 6, 0, 0, 0);
         func_8002DB4C(0x59);
-    } else if (D_800BCE60->f12C & 0x20) {
+    } else if (D_800BCE60->input.fC & 0x20) {
         D_800DD9D0->f4C = 0x10;
         D_800DD9D0->f4E = 0;
         func_800DA838(D_800DD9D0->f5D + 6, 0, 0, 0);

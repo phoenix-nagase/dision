@@ -56,6 +56,13 @@ typedef struct {
 /* One of the 8-byte records f28 of Unk800BCE60 points to. */
 typedef struct { char pad[8]; } Unk800BCE60_28;
 
+typedef struct {
+    s32 flags, f4, buttons;
+    s32 fC, f10, f14;
+    u32 analog;
+    s32 axis[4];
+} AxisInput;
+
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
     s32 f0;
@@ -72,11 +79,8 @@ typedef struct {
     char pad2C[0x18];
     s32 f44;
     char pad48[0xD8];
-    s32 f120;
-    s32 f124;
-    s32 f128;
-    s32 f12C;
-    char pad130[0x25C];
+    AxisInput input;
+    char pad14C[0x240];
     s16 f38C;
     s16 f38E;
     s16 f390;

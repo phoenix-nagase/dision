@@ -317,7 +317,7 @@ int func_80034040(void)
             func_8003048C();
             func_8002C6A8(0, 0);
             if (D_800BCE60->f3A5 == 1 ||
-                (D_800BCE60->f128 & 0x10)) {
+                (D_800BCE60->input.buttons & 0x10)) {
                 D_800BCE60->f3A5 = 0;
                 return 0x60000000 | D_800BCE60->f3A0;
             }
@@ -487,7 +487,7 @@ void func_80035044(void *arg0, void *arg1)
     if (p->f2 >= 2) {
         p->f2 = 0;
     }
-    if (D_800BCE60->f12C & 0x10) {
+    if (D_800BCE60->input.fC & 0x10) {
         switch (p->f2) {
         case 0:
             D_800BCE54->f0 |= 0x40000000;

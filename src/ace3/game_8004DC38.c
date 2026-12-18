@@ -2655,7 +2655,7 @@ s32 func_80057CD0(void)
     if (D_800BCE60->f3A8 == 0) {
         D_800BCE60->f3A4++;
         if ((D_800BCE60->f3A4 & 3) != 1) {
-            if ((D_800BCE60->f128 & 0x300) == 0x300) {
+            if ((D_800BCE60->input.buttons & 0x300) == 0x300) {
                 D_800BCE60->f3A5 = 2;
             } else {
                 D_800BCE60->f3A5 = 1;
