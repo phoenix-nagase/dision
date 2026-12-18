@@ -94,7 +94,7 @@ extern struct { char pad[0xC]; } D_800B19B0[];
 
 void func_8004BA7C(s32 arg0);
 void func_80072780(Unk80071770 *arg0);
-void func_80044188(s32 arg0, void *arg1, s32 arg2, void *arg3);
+s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 func_80054DBC(void);
 s32 func_80044034(s32 arg0);
 void func_8004CA28(void);
@@ -102,7 +102,7 @@ void func_8004C86C(void);
 void func_8004CE9C(void);
 void func_8004C824(void);
 s32 func_80047B00(s32 arg0);
-void func_80047D68(s32 arg0);
+s32 func_80047D68(s32 arg0);
 void func_80081298(VECTOR *arg0, void *arg1, s32 arg2);
 void func_80038320(s32 arg0);
 s32 func_8004D124(u8 c);
@@ -111,6 +111,7 @@ void func_8004E124(s32 arg0);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
 s32 func_8004409C(s32 arg0);
 s32 func_80044360(s32 arg0, VECTOR *arg1);
+s32 func_80044474(s32 arg0, VECTOR *arg1);
 void func_8002F19C(s32 arg0, s32 arg1);
 void func_8004D038(Unk8004D038 *arg0);
 void func_8004E94C(s32 arg0);
@@ -312,8 +313,8 @@ void func_80046DFC(void)
     }
 }
 
-void func_80049AF8(s32);
-void func_8004966C(s32);
+s32 func_80049AF8(s32);
+s32 func_8004966C(s32);
 void func_8004960C(s32);
 void func_80049C4C(s32);
 s32 func_80049A1C(s32);
@@ -326,7 +327,7 @@ s32 func_8004A394(s32);
 s32 func_8004A474(s32);
 s32 func_8004A56C(s32);
 s32 func_8004A678(s32);
-void func_8004A7E8(s32);
+s32 func_8004A7E8(s32);
 void func_8004AA3C(s32);
 s32 func_8004AC90(s32);
 void func_8004AD98(s32);
@@ -626,12 +627,12 @@ s32 func_80047B00(s32 i)
             break;
         case 5:
             if ((p->f5C.word & 0x50) == 0x50) {
-                u32 count = p->f5C.count;
+                u32 count = p->f5C.parts.count;
                 pos = &obj->f8;
                 if (count & 1)
                     score++;
                 func_800831D0(pos, &obj->f18, (count & 0xF) << 6, 0);
-                if ((p->f5C.count & 0xF) == 0)
+                if ((p->f5C.parts.count & 0xF) == 0)
                     func_8002F3C0(0xD, pos, 0);
             }
             break;
@@ -642,14 +643,140 @@ s32 func_80047B00(s32 i)
             func_8006B034(obj->f0, (Unk80071770 *)&obj->f8, obj->f38, rule->f0 - 1);
         }
     } else {
-        p->f5C.count = 0;
+        p->f5C.parts.count = 0;
         return 1;
     }
-    p->f5C.count++;
+    p->f5C.parts.count++;
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80047D68);
+extern Unk800C6EA0 D_800C6EA0;
+Unk800BD080_C8 *func_80068800(s32, void *, void *, s32, s32);
+Unk800BD080_C8 *func_800689E8(s32, void *, void *, s32);
+Unk800BD080_C8 *func_80068BA8(s32, void *, void *, s32);
+Unk800BD080_C8 *func_80068C0C(s32, void *, void *, s32);
+s32 func_80068C80(s32, void *, void *, s32);
+s32 func_80048C0C(s32 event, s32 delay, u8 selector);
+
+/* The caller ignores v0. Some paths leave it unspecified. */
+s32 func_80047D68(s32 i)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[i];
+    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCE4C *target = D_800BCE5C[p->f60];
+    Unk800BCF38 *cfg = D_800BCEF8[i].f1C;
+    Unk800BCF44 *params = D_800BCEF8[i].f18;
+    s32 delay;
+    s32 kind;
+    s32 mode;
+    s32 flags;
+
+    if (!cfg || !cfg->f0)
+        return 0;
+    if (D_800BCE60->f38C == 0x17 && D_800BCE54->f8 == 0) {
+        if (obj->f8.vy > -0x3C00000)
+            return 0;
+        if (abs(obj->f8.vx) < 0x9470000)
+            return 0;
+        if (abs(obj->f8.vz) < 0x9470000)
+            return 0;
+    }
+    if (p->f60 < 32) {
+        u32 one = 1;
+        if (D_800BD080->f0 & (one << p->f60)) {
+            p->f5C.parts.timer = 0;
+            return 0;
+        }
+    } else {
+        u32 mask = 1U << (p->f60 - 32);
+        if (D_800BD080->f4 & mask) {
+            p->f5C.parts.timer = 0;
+            return 0;
+        }
+    }
+    if (p->fB4 < cfg->f4 && p->fA0 <= cfg->f8) {
+        p->f5C.parts.timer++;
+    } else {
+        p->f5C.parts.timer = 0;
+        return 0;
+    }
+    delay = params->f16;
+    if (obj->f0 & 0x80) {
+        if (D_800BCE60->f394 == 0)
+            delay *= 2;
+        if (D_800BCE60->f394 >= 2) {
+            delay >>= 1;
+            if (delay < 60)
+                delay = 60;
+        }
+    }
+    if (p->f5C.parts.timer >= delay || (p->f60 && (~D_800C6FD0[p->f60] & 0x400))) {
+        kind = cfg->f0;
+        if (kind == 3 && (D_800C6FD0[p->f60] & 0x400))
+            kind = 1;
+        switch (kind) {
+        case 1:
+        case 4:
+            if (D_800BCE60->f394 == 0 && (obj->f0 & 0x80))
+                mode = 0;
+            else
+                mode = D_800BCEF8[i].f18->f0;
+            switch (mode) {
+            case 0:
+                flags = 0x8000002;
+                break;
+            case 1:
+                flags = 0x102;
+                break;
+            case 2:
+                flags = 0x10102;
+                break;
+            case 3:
+                if (obj->f0 & 0x40)
+                    flags = 0x20202;
+                else if (D_800BCE60->f394 == 3)
+                    flags = 0x20202;
+                else
+                    flags = 0x10202;
+                break;
+            default:
+                flags = 0x10202;
+                break;
+            }
+            func_80068800(obj->f0, &obj->f8, obj->f38, target->f0, flags);
+            break;
+        case 2:
+            func_80068C0C(obj->f0, &obj->f8, obj->f38, target->f0);
+            break;
+        case 3:
+            func_80068C80(obj->f0, &obj->f8, obj->f38, target->f0);
+            break;
+        case 8:
+            func_80068BA8(obj->f0, &obj->f8, obj->f38, target->f0);
+            break;
+        case 9:
+            func_800689E8(obj->f0, &obj->f8, obj->f38, target->f0);
+            break;
+        }
+        p->f5C.parts.timer = 0;
+        if (D_800C6FD0[i] & 0x800000) {
+            if ((D_800BCE5C[i]->f0 & 0x40) && p->f60 < 32)
+                func_80048C0C(3, 0, D_800BCEF8[i].f10->f3);
+            if (D_800BCE5C[i]->f0 & 0x80)
+                func_80048C0C(7, 0, D_800BCEF8[i].f10->f3);
+        }
+    }
+    if (p->f60)
+        return 0;
+    if (p->f5C.parts.timer > (delay >> 1) && p->f5C.parts.timer < params->f16)
+        D_800C6EA0.f2C |= 1;
+    if (p->f5C.parts.timer == (delay >> 2)) {
+        if ((D_800C6FD0[i] & 0x800000) && (obj->f0 & 0x80))
+            func_80048C0C(6, 0, D_800BCEF8[i].f10->f3);
+        else
+            func_80048C0C(0, 0, 0);
+    }
+}
 
 void func_8004833C(void)
 {
@@ -809,14 +936,182 @@ s32 func_80048B48(void)
 void func_80048BDC(void)
 {
     D_800C7190.f4 = 1;
-    D_800C7190.pad0 = 0;
+    D_800C7190.flags = 0;
     D_800C7190.f9 = 0xFF;
     D_800C7190.f6 = -1;
     D_800C7190.f8 = 0xFF;
     D_800C7190.fA = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048C0C);
+extern u8 D_800B1518[];
+extern u8 D_800B1520[];
+extern u8 D_800B17C0[];
+s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2);
+
+/* All callers supply events 0 through 9. */
+s32 func_80048C0C(s32 event, s32 delay, u8 selector)
+{
+    s32 mission = D_800BCE60->f38C;
+    u8 cue;
+    s32 index;
+    u32 mask;
+
+    if (~D_800BCE54->f4 & 4)
+        return 0;
+    if (D_800C7190.f4 != 1)
+        return 0;
+    switch (event) {
+    case 0:
+        if (D_800BCE54->fC & 7)
+            return 0;
+        if (~D_800C7190.flags & 0x10) {
+            selector = D_800B1520[mission * 11 + 0];
+            if (!selector)
+                return 0;
+            cue = 0x68;
+            D_800C7190.flags |= 0x10;
+        } else if (~D_800C7190.flags & 0x20) {
+            selector = D_800B1520[mission * 11 + 1];
+            if (!selector)
+                return 0;
+            cue = 0x69;
+            D_800C7190.flags |= 0x20;
+        } else {
+            return 0;
+        }
+        break;
+    case 1:
+        if (D_800BCE54->fC & 3)
+            return 0;
+        if (~D_800C7190.flags & 0x40) {
+            selector = D_800B1520[mission * 11 + 2];
+            if (!selector)
+                return 0;
+            cue = 0x6A;
+            D_800C7190.flags |= 0x40;
+        } else if (~D_800C7190.flags & 0x80) {
+            selector = D_800B1520[mission * 11 + 3];
+            if (!selector)
+                return 0;
+            cue = 0x6B;
+            D_800C7190.flags |= 0x80;
+        } else {
+            return 0;
+        }
+        break;
+    case 2:
+        if (D_800BCE54->fC & 3)
+            return 0;
+        if (D_800C7190.flags & 0x100)
+            return 0;
+        selector = D_800B1520[mission * 11 + 4];
+        if (!selector)
+            return 0;
+        cue = 0x6C;
+        D_800C7190.flags |= 0x100;
+        break;
+    case 3:
+        if (D_800BCE54->fC & 3)
+            return 0;
+        if (selector >= 7)
+            return 0;
+        index = D_800B1518[selector];
+        if (selector != D_800B1520[index + mission * 11])
+            return 0;
+        if (index == 0xFF)
+            return 0;
+        mask = 1U << index;
+        if (D_800C7190.flags & mask)
+            return 0;
+        cue = D_800B17C0[index];
+        D_800C7190.flags |= mask;
+        break;
+    case 4:
+        if (D_800BCE54->fC & 7)
+            return 0;
+        if (D_800C7190.flags & 0x200)
+            return 0;
+        if (selector != D_800B1520[mission * 11 + 9])
+            return 0;
+        D_800C7190.flags |= 0x200;
+        cue = 0x75;
+        break;
+    case 5:
+        if (D_800BCE54->fC & 7)
+            return 0;
+        if (D_800C7190.flags & 0x400)
+            return 0;
+        if (selector != D_800B1520[mission * 11 + 10])
+            return 0;
+        D_800C7190.flags |= 0x400;
+        cue = 0x76;
+        break;
+    case 6:
+        if (D_800BCE54->fC & 7)
+            return 0;
+        if (!func_8004925C(selector, mission, 6))
+            return 0;
+        if (selector == 1 && (~D_800C7190.flags & 0x800)) {
+            cue = 0x78;
+            D_800C7190.flags |= 0x800;
+        } else if (selector == 4 && (~D_800C7190.flags & 0x1000)) {
+            cue = 0x79;
+            D_800C7190.flags |= 0x1000;
+        } else {
+            return 0;
+        }
+        break;
+    case 7:
+        if (D_800BCE54->fC & 3)
+            return 0;
+        if (!func_8004925C(selector, mission, 7))
+            return 0;
+        if (selector == 1 && (~D_800C7190.flags & 0x2000)) {
+            cue = 0x7A;
+            D_800C7190.flags |= 0x2000;
+        } else if (selector == 4 && (~D_800C7190.flags & 0x4000)) {
+            cue = 0x7B;
+            D_800C7190.flags |= 0x4000;
+        } else {
+            return 0;
+        }
+        break;
+    case 8:
+        if (D_800BCE54->fC & 15)
+            return 0;
+        if (!func_8004925C(selector, mission, 8))
+            return 0;
+        if (selector == 1 && (~D_800C7190.flags & 0x8000)) {
+            cue = 0x7C;
+            D_800C7190.flags |= 0x8000;
+        } else if (selector == 4 && (~D_800C7190.flags & 0x10000)) {
+            cue = 0x7D;
+            D_800C7190.flags |= 0x10000;
+        } else {
+            return 0;
+        }
+        break;
+    case 9:
+        if (D_800BCE54->fC & 7)
+            return 0;
+        if (!func_8004925C(selector, mission, 9))
+            return 0;
+        if (selector == 1 && (~D_800C7190.flags & 0x20000)) {
+            cue = 0x7E;
+            D_800C7190.flags |= 0x20000;
+        } else if (selector == 4 && (~D_800C7190.flags & 0x40000)) {
+            cue = 0x7F;
+            D_800C7190.flags |= 0x40000;
+        } else {
+            return 0;
+        }
+        break;
+    }
+    D_800C7190.f9 = cue;
+    D_800C7190.f6 = delay;
+    D_800C7190.fA = selector;
+    return 1;
+}
 
 s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
 {
@@ -913,13 +1208,74 @@ s32 func_80049438(void)
 
 void func_8004960C(s32 arg0)
 {
-    s32 sp10[2];
+    SVECTOR sp10;
 
     D_800C6FD0[arg0] |= 0x20;
-    func_80044188(arg0, D_800BCEC0[arg0].f8C, D_800BCEC0[arg0].f9C, sp10);
+    func_80044188(arg0, &D_800BCEC0[arg0].f8C, D_800BCEC0[arg0].f9C, &sp10);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004966C);
+/* The caller ignores v0. Some paths leave it unspecified. */
+s32 func_8004966C(s32 i)
+{
+    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCEC0 *p;
+    VECTOR target;
+    VECTOR local;
+    SVECTOR rot;
+    s32 d;
+    s32 limit;
+
+    D_800C6FD0[i] |= 0x20;
+    p = &D_800BCEC0[i];
+    switch (p->f64) {
+    case 0:
+        target.vx = p->f68.f0.vx >> 12;
+        target.vz = p->f68.f0.vz >> 12;
+        d = obj->f8.vy - func_80030D54(target.vx, target.vz);
+        if (d < 0)
+            d = -d;
+        if (d > 0x400)
+            p->f64 = 1;
+        else
+            p->f64 = 2;
+        break;
+    case 1:
+        target.vx = p->f68.f0.vx;
+        target.vy = obj->f8.vy;
+        target.vz = p->f68.f0.vz;
+        func_80044F94(&obj->f8, &target, &local);
+        d = func_80045090(&local.vx);
+        func_80044188(i, &local, d, &rot);
+        d = rot.vx;
+        if (d < 0)
+            d = -d;
+        if (d < 16) {
+            d = rot.vy;
+            if (d < 0)
+                d = -d;
+            if (d < 16)
+                p->f64 = 2;
+        }
+        break;
+    case 2:
+        if (func_80044034(i) == 0)
+            p->f64 = 3;
+        break;
+    case 3:
+        func_80044360(i, &p->f68.f0);
+        limit = 0x7FFFF;
+        d = obj->f8.vy - p->f68.f0.vy;
+        if (abs(d) <= limit)
+            p->f64 = 4;
+        break;
+    case 4:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 void func_8004986C(s32 arg0)
 {
@@ -965,7 +1321,7 @@ void func_8004986C(s32 arg0)
 s32 func_80049A1C(s32 arg0)
 {
     Unk800BCEC0 *p;
-    s32 sp10[2];
+    SVECTOR sp10;
 
     D_800C6FD0[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
@@ -974,7 +1330,7 @@ s32 func_80049A1C(s32 arg0)
         p->f64 = 1;
         break;
     case 1:
-        func_80044188(arg0, p->f8C, p->f9C, sp10);
+        func_80044188(arg0, &p->f8C, p->f9C, &sp10);
         break;
     case 2:
         if (func_80044034(arg0) == 0) {
@@ -990,7 +1346,45 @@ s32 func_80049A1C(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80049AF8);
+/* The caller ignores v0. Some paths leave it unspecified. */
+s32 func_80049AF8(s32 i)
+{
+    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCEC0 *p;
+    s32 d;
+    s32 limit;
+
+    D_800C6FD0[i] |= 0x20;
+    p = &D_800BCEC0[i];
+    switch (p->f64) {
+    case 0:
+        if (func_80044034(i) == 0)
+            p->f64 = 1;
+        break;
+    case 1:
+        if (func_80044474(i, &p->f68.f0) == 0)
+            p->f64 = 2;
+        break;
+    case 2:
+        if (func_80044034(i) == 0)
+            p->f64 = 3;
+        break;
+    case 3:
+        func_80044360(i, &p->f68.f0);
+        limit = 0x3FFFF;
+        d = obj->f8.vy - p->f68.f0.vy;
+        if (abs(d) <= limit)
+            p->f64 = 0;
+        break;
+    case 4:
+        if (func_80044034(i) == 0)
+            p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 void func_80049C4C(s32 arg0)
 {
@@ -1093,7 +1487,7 @@ s32 func_80049EC4(s32 arg0)
 s32 func_80049F38(s32 arg0)
 {
     Unk800BCEC0 *p;
-    s32 sp10[2];
+    SVECTOR sp10;
 
     D_800C6FD0[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
@@ -1103,7 +1497,7 @@ s32 func_80049F38(s32 arg0)
         p->f64 = 1;
         break;
     case 1:
-        func_80044188(arg0, p->f8C, p->f9C, sp10);
+        func_80044188(arg0, &p->f8C, p->f9C, &sp10);
         break;
     case 2:
         if (func_80044034(arg0) == 0) {
@@ -1321,7 +1715,72 @@ s32 func_8004A678(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004A7E8);
+/* The caller ignores v0. Some paths leave it unspecified. */
+s32 func_8004A7E8(s32 a)
+{
+    Unk800BCE4C *obj = D_800BCE5C[a];
+    Unk800BCEC0 *p = &D_800BCEC0[a];
+    Unk800BCF24 *q = D_800BCEF8[a].f14;
+    s32 t;
+    s32 v;
+    s32 c;
+
+    switch (p->f64) {
+    case 0:
+        p->f61 = 0;
+        if (func_80044034(a) == 0) {
+            p->f61 = 9;
+            obj->f20.vz = 0;
+            obj->f20.vy = 0;
+            obj->f20.vx = 0;
+            p->f80.vz = p->f68.f10.vz;
+            p->f64 = 1;
+        }
+        break;
+    case 1:
+        if (p->f80.vz == 0)
+            p->f64 = 2;
+        break;
+    case 2:
+        v = ((VECTOR *)obj->f38)->vx;
+        if (abs(v) > 0xA000)
+            ((VECTOR *)obj->f38)->vx = v >> 1;
+        v = ((VECTOR *)obj->f38)->vz;
+        if (abs(v) > 0xA000)
+            ((VECTOR *)obj->f38)->vz = v >> 1;
+        c = (s16)q->f1A * 2;
+        t = p->f68.f10.vx;
+        if (t < c)
+            c = t;
+        obj->f18.vx += c;
+        p->f68.f10.vx -= c;
+        if (p->f68.f10.vx == 0)
+            p->f64 = 3;
+        break;
+    case 3:
+        p->f61 = 10;
+        if (obj->f18.vx > 0 && abs(obj->f18.vz) < 0x1000) {
+            if (obj->f18.vx > (s16)q->f1A)
+                obj->f18.vx -= q->f1A;
+        } else if (obj->f18.vx > -0x1000) {
+            obj->f18.vx -= q->f1A;
+        }
+        if (obj->f20.vz >= q->fC) {
+            if (p->f68.f10.vy == 0) {
+                if (func_80044034(a) != 0)
+                    break;
+            }
+            p->f64 = 4;
+        }
+        break;
+    case 4:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004AA3C);
 
