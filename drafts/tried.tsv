@@ -343,9 +343,7 @@ ace3	game_80044C28	func_80046854	z-ai/glm-5.3-flash	4	size differs: retail 212, 
 ace3	game_80044C28	func_80046928	claude-sonnet-5-5	2	size differs: retail 196, built 208 (52 word(s) differ word by word)
 ace3	game_80044C28	func_80046928	deepseek/deepseek-v4.1-flash-1214	7	size differs: retail 196, built 208 (52 word(s) differ word by word)
 ace3	game_80044C28	func_80046928	z-ai/glm-5.3-flash	7	size differs: retail 196, built 208 (52 word(s) differ word by word)
-ace3	game_800469EC	func_80046DFC	claude-sonnet-5-5	5	5 word(s) differ
 ace3	game_800469EC	func_80047A54	z-ai/glm-5.3-flash	6	10 word(s) differ
-ace3	game_800469EC	func_80047B00	claude-sonnet-5-5	5	size differs: retail 616, built 612 (121 word(s) differ word by word)
 ace3	game_800469EC	func_8004856C	z-ai/glm-5.3-flash	4	size differs: retail 236, built 240 (57 word(s) differ word by word)
 ace3	game_800469EC	func_80048658	z-ai/glm-5.3-flash	5	size differs: retail 256, built 244 (64 word(s) differ word by word)
 ace3	game_800469EC	func_80048758	claude-sonnet-5-5	4	size differs: retail 744, built 764 (171 word(s) differ word by word)

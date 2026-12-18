@@ -110,7 +110,7 @@ void func_8004E0FC(s32 arg0);
 void func_8004E124(s32 arg0);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
 s32 func_8004409C(s32 arg0);
-void func_80044360(s32 arg0, VECTOR *arg1);
+s32 func_80044360(s32 arg0, VECTOR *arg1);
 void func_8002F19C(s32 arg0, s32 arg1);
 void func_8004D038(Unk8004D038 *arg0);
 void func_8004E94C(s32 arg0);
@@ -122,11 +122,312 @@ void func_8002F9AC(void *arg0);
 
 /* Used by this file alone; defined in another. */
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_800469EC);
+extern Unk800BD080 *D_800BD080;
+extern Unk800C6D80 D_800C6D80[];
+s32 func_80047470(s32);
+s32 func_800475B0(s32);
+s32 func_800476F0(s32);
+s32 func_8004781C(s32);
+s32 func_80050720(s32);
+s32 func_800508D0(s32);
+s32 func_80050BB4(s32);
+s32 func_80050DE8(s32);
+s32 func_80051010(s32);
+s32 func_80051304(s32);
+s32 func_800513D8(s32);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80046DFC);
+void func_800469EC(void)
+{
+    s32 i;
+    u32 one;
+    Unk800BCE4C *obj;
+    Unk800BCEC0 *p;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004701C);
+    for (i = 2; i < 32; i++) {
+        obj = D_800BCE5C[i];
+        p = &D_800BCEC0[i];
+        if (~obj->f0 & 0xC000)
+            continue;
+        if (D_800C6FD0[i] & 2) {
+            D_800C6FD0[i] &= ~0x100000;
+            p->f3D = 12;
+            if (p->f1C == 6)
+                p->f1C = 0;
+            continue;
+        }
+        if (p->f1C == 5) {
+            D_800C6FD0[i] &= ~0x100000;
+            func_80050DE8(i);
+            continue;
+        }
+        if (p->f1C == 6) {
+            D_800C6FD0[i] &= ~0x100000;
+            func_80051010(i);
+            continue;
+        }
+        if (p->f1C == 7) {
+            func_80051304(i);
+            continue;
+        }
+        if (p->f1C == 8) {
+            func_800513D8(i);
+            continue;
+        }
+        if (D_800C6FD0[i] & 0x100000)
+            continue;
+        func_8004781C(i);
+        if (p->f3C == 11)
+            continue;
+        if (func_800476F0(i)) {
+            p->f3D = 11;
+            p->f60 = func_800464B0(i);
+            p->f3F = p->f1F;
+            p->f44 = p->f20;
+            continue;
+        }
+        if (p->f3C == 10)
+            continue;
+        if (func_800475B0(i) || func_80047470(i)) {
+            p->f3D = 10;
+            p->f60 = func_800464B0(i);
+            p->f3F = p->f1F;
+            continue;
+        }
+        if (p->f3C == 7)
+            continue;
+        one = 1;
+        if (D_800BD080->f0 & (one << i)) {
+            p->f3D = 7;
+            p->f60 = func_800464B0(i);
+            continue;
+        }
+        if (p->f3C == 5)
+            continue;
+        if ((obj->f0 & 0x1C0) != 0x40 && (D_800C6ED0[i]->f0 & 0x2000000) &&
+            D_800BCE60->f394 != 3) {
+            p->f3D = 5;
+            p->f60 = func_800464B0(i);
+            continue;
+        }
+        switch (p->f1C) {
+        case 2:
+        case 4:
+            func_800508D0(i);
+            break;
+        case 9:
+        case 10:
+            func_80050BB4(i);
+            break;
+        case 1:
+        case 3:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        default:
+            func_80050720(i);
+            break;
+        }
+        if (p->f60 == 0xFF || (u32)(p->f1C - 9) < 2)
+            continue;
+        if (p->fB6 > D_800BCEF8[i].f18->f14) {
+            p->f60 = func_800464B0(i);
+            continue;
+        }
+        if (p->f60 && (~D_800C6FD0[p->f60] & 1)) {
+            p->f60 = 0xFF;
+            continue;
+        }
+        if (D_800C6D80[i].b == 0xFF) {
+            p->f60 = 0xFF;
+            continue;
+        }
+        D_800C6FD0[i] |= 0x10000;
+    }
+}
+
+void func_8004F4D8(s32);
+void func_8004ED9C(s32);
+void func_8004EE68(s32);
+void func_8004EF80(s32);
+void func_8004F034(s32);
+void func_8004F0C8(s32);
+void func_8004F570(s32);
+s32 func_8004FB28(s32);
+void func_8004FBA4(s32);
+void func_8004FC04(s32);
+void func_8004FCF0(s32);
+void func_8004FD38(s32);
+s32 func_8004FD9C(s32);
+void func_8004FF88(s32);
+void func_800500EC(s32);
+void func_80050134(s32);
+void func_80050184(s32);
+void func_800502D4(s32);
+void func_80050534(s32);
+
+void func_80046DFC(void)
+{
+    int i;
+    Unk800BCEC0 *p;
+    unsigned inp;
+
+    for (i = 2; i < 0x20; i++) {
+        inp = D_800BCE5C[i]->f0;
+        p = &D_800BCEC0[i];
+        if ((~inp & 0xC000) != 0)
+            continue;
+        if (p->f1C == 6)
+            continue;
+        if (p->f3C != p->f3D) {
+            p->f3C = p->f3D;
+            p->f3E = 0;
+        }
+        switch (p->f3C) {
+        case 0: func_8004F4D8(i); break;
+        case 1: func_8004ED9C(i); break;
+        case 2: func_8004EE68(i); break;
+        case 3: func_8004EF80(i); break;
+        case 4: func_8004F034(i); break;
+        case 5: func_8004F0C8(i); break;
+        case 7: func_8004F570(i); break;
+        case 10: func_8004FB28(i); break;
+        case 11: func_8004FBA4(i); break;
+        case 12: func_8004FC04(i); break;
+        case 14: func_8004FCF0(i); break;
+        case 15: func_8004FD38(i); break;
+        case 16: func_8004FD9C(i); break;
+        case 17: func_8004FF88(i); break;
+        case 18: func_800500EC(i); break;
+        case 19: func_80050134(i); break;
+        case 20: func_80050184(i); break;
+        case 21: func_800502D4(i); break;
+        case 22: func_80050534(i); break;
+        default: break;
+        }
+        if (p->f3D == 0xFF) {
+            p->f3C = p->f3D;
+            p->f0 |= 0x200000;
+        }
+    }
+}
+
+void func_80049AF8(s32);
+void func_8004966C(s32);
+void func_8004960C(s32);
+void func_80049C4C(s32);
+s32 func_80049A1C(s32);
+void func_8004986C(s32);
+s32 func_80049E28(s32);
+s32 func_80049EC4(s32);
+s32 func_80049F38(s32);
+s32 func_8004A2D8(s32);
+s32 func_8004A394(s32);
+s32 func_8004A474(s32);
+s32 func_8004A56C(s32);
+s32 func_8004A678(s32);
+void func_8004A7E8(s32);
+void func_8004AA3C(s32);
+s32 func_8004AC90(s32);
+void func_8004AD98(s32);
+void func_8004AFAC(s32);
+void func_8004B108(s32);
+void func_8004B308(s32);
+void func_8004B3C8(s32);
+void func_8004B4D8(s32);
+void func_8004B6E4(s32);
+s32 func_8004A018(s32);
+void func_8004A0C0(s32);
+void func_8004B88C(s32);
+void func_80044A6C(s32);
+void func_80044C28(s32);
+
+void func_8004701C(void)
+{
+    s32 i;
+    Unk800BCE4C *obj;
+    Unk800BCEC0 *p;
+
+    for (i = 2; i < 32; i++) {
+        obj = D_800BCE5C[i];
+        p = &D_800BCEC0[i];
+        if (~obj->f0 & 0xC000)
+            continue;
+        if (p->f1C == 6)
+            continue;
+        if (p->f62 != p->f63) {
+            p->f0 &= ~0x400000;
+            p->f62 = p->f63;
+            p->f64 = 0;
+            p->f66 = 0;
+            obj->f30.vx = 0;
+            obj->f30.vy = 0;
+            obj->f30.vz = 0;
+        }
+        switch (p->f62) {
+        case 4:
+            if (D_800BCEF8[i].f14->f0 == 1) {
+                func_80049AF8(i);
+            } else if ((p->f3C != 3 && D_800BCEF8[i].f18->f0 == 0) ||
+                       D_800BCE60->f38C == 32 || D_800BCE60->f38C == 47 ||
+                       D_800BCE60->f38C == 53) {
+                func_8004966C(i);
+            } else {
+                func_8004960C(i);
+            }
+            break;
+        case 5:
+            if (D_800BCEF8[i].f14->f0 == 1)
+                func_80049AF8(i);
+            else if (D_800BCEF8[i].f14->f0 == 3)
+                func_80049C4C(i);
+            else
+                func_80049A1C(i);
+            break;
+        case 6: func_80049AF8(i); break;
+        case 7: func_8004986C(i); break;
+        case 0: func_80049E28(i); break;
+        case 8: func_80049EC4(i); break;
+        case 9: func_80049F38(i); break;
+        case 10: func_8004A2D8(i); break;
+        case 11: func_8004A394(i); break;
+        case 13: func_8004A474(i); break;
+        case 14: func_8004A56C(i); break;
+        case 12: func_8004A678(i); break;
+        case 15:
+        case 16:
+        case 17: func_8004A7E8(i); break;
+        case 25: func_8004AA3C(i); break;
+        case 26: func_8004AC90(i); break;
+        case 27: func_8004AD98(i); break;
+        case 30: func_8004AFAC(i); break;
+        case 31: func_8004B108(i); break;
+        case 40: func_8004B308(i); break;
+        case 41: func_8004B3C8(i); break;
+        case 42: func_8004B4D8(i); break;
+        case 43: func_8004B6E4(i); break;
+        case 50: func_8004A018(i); break;
+        case 51: func_8004A0C0(i); break;
+        case 52: func_8004B88C(i); break;
+        }
+        p->f66++;
+        if (p->f63 == 0xFF) {
+            p->f0 |= 0x400000;
+            p->f62 = p->f63;
+            obj->f30.vx = 0;
+            obj->f30.vy = 0;
+            obj->f30.vz = 0;
+        }
+    }
+    for (i = 2; i < 32; i++) {
+        if ((~D_800BCE5C[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
+            func_80044A6C(i);
+    }
+    for (i = 2; i < 32; i++) {
+        if ((~D_800BCE5C[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
+            func_80044C28(i);
+    }
+}
 
 s32 func_80047470(s32 arg0)
 {
@@ -271,7 +572,82 @@ s32 func_80047A54(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80047B00);
+void func_800831D0(VECTOR *, SVECTOR *, s32, s32);
+
+s32 func_80047B00(s32 i)
+{
+    s32 score = 0;
+    Unk800BCEC0 *p = &D_800BCEC0[i];
+    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCF40 *rule = D_800BCEF8[i].f20;
+    VECTOR *pos;
+
+    if (!rule)
+        return 1;
+    if (p->fA0 < rule->f4) {
+        switch (D_800BCEF8[i].f18->f0) {
+        case 0:
+            if (p->fB4 > 0x800 && p->fB4 < 0x2000)
+                score++;
+            break;
+        case 1:
+            if (p->fB4 > 0x100 && p->fB4 < 0x1000)
+                score++;
+            break;
+        case 2:
+            if (p->fB4 < 0x1000)
+                score++;
+            break;
+        case 3:
+            if (p->fB4 < 0x1000)
+                score++;
+            break;
+        }
+        switch (rule->f0) {
+        case 1:
+            if ((p->f5C.word & 0x41) == 0x40)
+                score++;
+            break;
+        case 2:
+            if ((p->f5C.word & 0x43) == 0x40)
+                score++;
+            break;
+        case 3:
+            if ((p->f5C.word & 0x27) == 0x20)
+                score++;
+            break;
+        case 4:
+            if ((p->f5C.word & 0x41) == 0x40)
+                score++;
+            break;
+        case 6:
+            if ((p->f5C.word & 0x13) == 0x10)
+                score++;
+            break;
+        case 5:
+            if ((p->f5C.word & 0x50) == 0x50) {
+                u32 count = p->f5C.count;
+                pos = &obj->f8;
+                if (count & 1)
+                    score++;
+                func_800831D0(pos, &obj->f18, (count & 0xF) << 6, 0);
+                if ((p->f5C.count & 0xF) == 0)
+                    func_8002F3C0(0xD, pos, 0);
+            }
+            break;
+        default:
+            break;
+        }
+        if (score == 2) {
+            func_8006B034(obj->f0, (Unk80071770 *)&obj->f8, obj->f38, rule->f0 - 1);
+        }
+    } else {
+        p->f5C.count = 0;
+        return 1;
+    }
+    p->f5C.count++;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80047D68);
 

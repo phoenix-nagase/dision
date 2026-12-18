@@ -744,6 +744,8 @@ typedef struct {
     s32 f11040;
 } Unk800BD048;
 
+typedef struct { u8 a, b, c, d; } Unk800C6D80;
+
 /* One of the records D_800BCEC0 points to, 0xB8 bytes each. */
 typedef struct Unk800BCEC0 {
     s32 f0;
@@ -768,10 +770,11 @@ typedef struct Unk800BCEC0 {
     s16 f40;
     char pad42[2];
     VECTOR f44;
-    char pad54[0xC];
+    char pad54[8];
+    union { u32 word; u16 count; } f5C;
     u8 f60;
     u8 f61;
-    char pad62;
+    u8 f62;
     u8 f63;
     u8 f64;
     char pad65;
@@ -783,7 +786,9 @@ typedef struct Unk800BCEC0 {
     s16 f9C;
     char pad9E[2];
     u32 fA0;
-    char padA4[0x14];
+    char padA4[0x10];
+    s16 fB4;
+    s16 fB6;
 } Unk800BCEC0;
 
 /* What D_800BCEAC points to, 0x258 bytes: the addresses func_80053E08 makes of the offsets in Unk800BCEB8. */
@@ -961,7 +966,7 @@ typedef struct {
 } Unk800BCF24;
 typedef struct { u8 f0; u8 f1; char pad2[2]; s32 f4; s32 f8; char padC[8]; s16 f14; char pad16[2]; } Unk800BCF44;
 typedef struct { char pad0[8]; u32 f8; } Unk800BCF38;
-typedef struct { char pad[8]; } Unk800BCF40;
+typedef struct { u16 f0; char pad2[2]; u32 f4; } Unk800BCF40;
 typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
 typedef struct {

@@ -117,7 +117,6 @@ void func_8004596C(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045A40);
 
-typedef struct { u8 a, b, c, d; } Unk800C6D80;
 extern Unk800C6D80 D_800C6D80[];
 
 void func_80045FF0(void)
