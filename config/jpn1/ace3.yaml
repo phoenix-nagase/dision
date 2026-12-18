@@ -86,6 +86,7 @@ segments:
       # first function is not known. Raw until the unit is cut there.
       - [0x14370, rodata]
       - [0x143D0, .rodata, game_800581C4]
+      - [0x146E0, .rodata, game_80073928]
       - [0x1479C, .rodata, game_8007F9E8]
       - [0x148C8, .rodata, game_80090210]
       - [0x148F4, .rodata, libpad_padentry]
@@ -127,6 +128,7 @@ segments:
       - [0x369EC, c, game_800469EC]
       - [0x3DC38, c, game_8004DC38]
       - [0x481C4, c, game_800581C4]
+      - [0x63928, c, game_80073928]
       - [0x6F9E8, c, game_8007F9E8]
       - [0x80210, c, game_80090210]
       - [0x8B910, c, libpad_padmain]          # LIBPAD PADMAIN.OBJ

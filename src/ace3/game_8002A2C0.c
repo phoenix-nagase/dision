@@ -89,9 +89,15 @@ int func_8002B504(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B528);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B588);
+int func_8002B588(void)
+{
+    return D_800BCBAC->f0;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B59C);
+int func_8002B59C(void)
+{
+    return D_800BCBAC->f40;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B5B0);
 
@@ -127,7 +133,13 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B9EC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002BBE0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002BCA4);
+int func_8002BCA4(void)
+{
+    if (D_800BCBAC->f20 != 0x40) {
+        return 0;
+    }
+    return D_800BCBB4[13];
+}
 
 void func_8002BCD8(void) {
     int *v;

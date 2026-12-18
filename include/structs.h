@@ -58,7 +58,8 @@ typedef struct {
     Unk800BCE60_28 *f28;
     char pad2C[0x18];
     s32 f44;
-    char pad48[0xDC];
+    char pad48[0xD8];
+    s32 f120;
     s32 f124;
     s32 f128;
     s32 f12C;
