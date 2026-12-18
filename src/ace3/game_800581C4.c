@@ -381,7 +381,205 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80059E1C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005A034);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005A2C4);
+extern u8 D_800C78F0[4][38];
+extern s32 D_800C7990[4];
+
+#define LINK_BORDER() { \
+    p[0] = *ot | 0x08000000; \
+    *ot = ((u32)p << 8) >> 8; \
+    p += 9; \
+}
+
+#define BORDER_VERTICAL(op) { \
+    p[2] = (start << 16) | edge; \
+    p[6] = (end << 16) | edge; \
+    p[1] = 0x3AFFFFFF; \
+    p[3] = 0x030303; \
+    p[5] = 0xFFFFFF; \
+    p[4] = (start << 16) | (edge op dx); \
+    p[8] = (end << 16) | (edge op nextWidth); \
+    p[7] = 0x030303; \
+    LINK_BORDER(); \
+}
+
+#define BORDER_CORNER(op) { \
+    p[1] = 0x3AFFFFFF; \
+    p[3] = 0x3A030303; \
+    p[5] = 0x3AFFFFFF; \
+    p[7] = 0x3A030303; \
+    p[2] = (start << 16) | edge; \
+    p[4] = (start << 16) | (edge op dx); \
+    p[6] = (end << 16) | edge; \
+    p[8] = (end << 16) | (edge op nextWidth); \
+    LINK_BORDER(); \
+}
+
+#define BORDER_HORIZONTAL(op) { \
+    p[2] = (edge << 16) | start; \
+    p[6] = (edge << 16) | end; \
+    p[1] = 0x3AFFFFFF; \
+    p[3] = 0x030303; \
+    p[5] = 0xFFFFFF; \
+    p[4] = ((edge op dy) << 16) | start; \
+    p[8] = ((edge op nextWidth) << 16) | end; \
+    p[7] = 0x030303; \
+    LINK_BORDER(); \
+}
+
+u32 *func_8005A2C4(u32 *prim, u32 *ot) {
+    BorderShape shape;
+    u8 widths[4][38];
+    u32 *p;
+    s32 side, i;
+    s16 phase;
+    u16 midpoint;
+    s16 edge;
+    s32 count;
+    s16 framesPerPhase, phases;
+    s32 range;
+    s32 period, amplitude;
+    s32 jitter;
+    s16 dy;
+    s16 start, end, dx, nextWidth;
+
+    shape = D_80024420;
+    p = prim;
+    period = 10;
+    amplitude = 8;
+
+    /* The profile draw is repeated for every sample. Only the last draw
+     * survives, but the intermediate draws advance the random sequence. */
+    if ((s32)D_800BCE60->f24 % (period * amplitude) == period * amplitude - 1) {
+        range = amplitude;
+        for (side = 0; side < 4; side++) {
+            for (i = 0; i < 38; i++) {
+                D_800C78F0[side][i] = range * rand() / 32767;
+                D_800C7990[side] = rand() * 4 / 32767;
+            }
+        }
+    }
+
+    /* The original selects row 4 past the table when rand() == 32767.
+     * In jpn1 that aliases widths[0], still unwritten on the first side. */
+    framesPerPhase = amplitude;
+    phases = period;
+    phase = (s32)D_800BCE60->f24 % (phases * framesPerPhase) / framesPerPhase;
+    midpoint = (u16)phases >> 1;
+    for (side = 0; side < 4; side++) {
+        for (i = 0; i < 38; i++) {
+            if (phase % phases < midpoint) {
+                jitter = D_800C78F0[side][i];
+                widths[side][i] = phase * (shape.samples[D_800C7990[side]][i] + jitter) / midpoint + 16;
+            } else {
+                jitter = D_800C78F0[side][i];
+                widths[side][i] = shape.samples[D_800C7990[side]][i] + jitter + 16
+                    - (phase - midpoint) * (shape.samples[D_800C7990[side]][i] + jitter) / midpoint;
+            }
+        }
+    }
+
+    /* Left and right edges have two extra runs for the rounded corners. */
+    for (side = 0; side < 4; side++) {
+        switch (side) {
+        case 0:
+            count = 36;
+            dy = 8;
+            edge = 32;
+            for (i = 0; i < count; i++) {
+                start = 100 + i * dy;
+                end = start + dy;
+                dx = widths[side][i];
+                nextWidth = widths[side][i + 1];
+                BORDER_VERTICAL(+);
+            }
+            dy = 4;
+            edge = 32;
+            for (i = 0; i < 8; ) {
+                start = 100 + dy * i;
+                end = 100 + dy * (i + 1);
+                dx = i * i / 2 - 8 * i + 32;
+                i++;
+                nextWidth = i * i / 2 - 8 * i + 32;
+                BORDER_CORNER(+);
+            }
+            dy = 4;
+            edge = 32;
+            for (i = 0; i < 8; ) {
+                start = 348 + dy * i;
+                end = 348 + dy * (i + 1);
+                dx = i * i / 2;
+                i++;
+                nextWidth = i * i / 2;
+                BORDER_CORNER(+);
+            }
+            break;
+        case 1:
+            count = 36;
+            dy = 8;
+            edge = 288;
+            for (i = 0; i < count; i++) {
+                start = 100 + i * dy;
+                end = start + dy;
+                dx = widths[side][i];
+                nextWidth = widths[side][i + 1];
+                BORDER_VERTICAL(-);
+            }
+            dy = 4;
+            edge = 288;
+            for (i = 0; i < 8; ) {
+                start = 100 + dy * i;
+                end = 100 + dy * (i + 1);
+                dx = i * i / 2 - 8 * i + 32;
+                i++;
+                nextWidth = i * i / 2 - 8 * i + 32;
+                BORDER_CORNER(-);
+            }
+            dy = 4;
+            edge = 288;
+            for (i = 0; i < 8; ) {
+                start = 348 + dy * i;
+                end = 348 + dy * (i + 1);
+                dx = i * i / 2;
+                i++;
+                nextWidth = i * i / 2;
+                BORDER_CORNER(-);
+            }
+            break;
+        case 2:
+            count = 33;
+            dx = 8;
+            edge = 100;
+            for (i = 0; i < count; i++) {
+                start = 32 + i * dx;
+                end = start + dx;
+                dy = widths[side][i];
+                nextWidth = widths[side][i + 1];
+                BORDER_HORIZONTAL(+);
+            }
+            break;
+        case 3:
+            count = 33;
+            dx = 8;
+            edge = 380;
+            for (i = 0; i < count; i++) {
+                start = 32 + i * dx;
+                end = start + dx;
+                dy = widths[side][i];
+                nextWidth = widths[side][i + 1];
+                BORDER_HORIZONTAL(-);
+            }
+            break;
+        }
+    }
+    setlen(p, 1);
+    p[1] = 0xE1000240;
+    addPrim(ot, p);
+    return p + 2;
+}
+#undef BORDER_VERTICAL
+#undef BORDER_CORNER
+#undef BORDER_HORIZONTAL
+#undef LINK_BORDER
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005AE8C);
 
