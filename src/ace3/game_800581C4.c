@@ -1532,7 +1532,167 @@ void func_8006466C(void)
     func_8006477C(0xA0, 0xC8);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006477C);
+extern SVECTOR D_800B2C18[];
+
+void func_8006477C(s32 x, s32 y)
+{
+    s32 xy[4];
+    s32 pad[2]; /* FAKE(pad): eight unused bytes between the projected vertices and face tests */
+    s32 face[4];
+    long depth, flag;
+    s32 i;
+    s32 dim, bright;
+    POLY_G3 *tri;
+    LINE_G2 *edge;
+
+    SetGeomOffset(x, y);
+    for (i = 0; i < 4; i++)
+        RotTransPers(&D_800B2C18[i], &xy[i], &depth, &flag);
+    SetGeomOffset(160, 120);
+    face[0] = NormalClip(xy[0], xy[2], xy[1]);
+    face[1] = NormalClip(xy[0], xy[1], xy[3]);
+    face[2] = NormalClip(xy[0], xy[3], xy[2]);
+    face[3] = NormalClip(xy[1], xy[2], xy[3]);
+    dim = 0x10;
+    bright = 0x40;
+    tri = &D_800BD078->triangles[D_800BD074->triangles];
+    if (face[0] > 0) {
+        tri->r0 = 0;
+        tri->g0 = dim;
+        tri->b0 = 0;
+        tri->r1 = 0;
+        tri->g1 = dim;
+        tri->b1 = 0;
+        tri->r2 = 0;
+        tri->g2 = bright;
+        tri->b2 = 0;
+        *(s32 *)&tri->x0 = xy[0];
+        *(s32 *)&tri->x1 = xy[2];
+        *(s32 *)&tri->x2 = xy[1];
+        tri++;
+        D_800BD074->triangles++;
+    }
+    if (face[1] > 0) {
+        tri->r0 = 0;
+        tri->g0 = dim;
+        tri->b0 = 0;
+        tri->r1 = 0;
+        tri->g1 = bright;
+        tri->b1 = 0;
+        tri->r2 = 0;
+        tri->g2 = dim;
+        tri->b2 = 0;
+        *(s32 *)&tri->x0 = xy[0];
+        *(s32 *)&tri->x1 = xy[1];
+        *(s32 *)&tri->x2 = xy[3];
+        tri++;
+        D_800BD074->triangles++;
+    }
+    if (face[2] > 0) {
+        tri->r0 = 0;
+        tri->g0 = dim;
+        tri->b0 = 0;
+        tri->r1 = 0;
+        tri->g1 = dim;
+        tri->b1 = 0;
+        tri->r2 = 0;
+        tri->g2 = dim;
+        tri->b2 = 0;
+        *(s32 *)&tri->x0 = xy[0];
+        *(s32 *)&tri->x1 = xy[3];
+        *(s32 *)&tri->x2 = xy[2];
+        tri++;
+        D_800BD074->triangles++;
+    }
+    if (face[3] > 0) {
+        tri->r0 = 0;
+        tri->g0 = bright;
+        tri->b0 = 0;
+        tri->r1 = 0;
+        tri->g1 = dim;
+        tri->b1 = 0;
+        tri->r2 = 0;
+        tri->g2 = dim;
+        tri->b2 = 0;
+        *(s32 *)&tri->x0 = xy[1];
+        *(s32 *)&tri->x1 = xy[2];
+        *(s32 *)&tri->x2 = xy[3];
+        D_800BD074->triangles++;
+    }
+    dim = 0x18;
+    edge = &D_800BD078->gradients[D_800BD074->gradients];
+    if ((face[0] >= 0) || (face[1] >= 0)) {
+        edge->r0 = 0;
+        edge->g0 = dim;
+        edge->b0 = 0;
+        edge->r1 = 0;
+        edge->g1 = bright;
+        edge->b1 = 0;
+        *(s32 *)&edge->x0 = xy[0];
+        *(s32 *)&edge->x1 = xy[1];
+        edge++;
+        D_800BD074->gradients++;
+    }
+    if ((face[0] >= 0) || (face[2] >= 0)) {
+        edge->r0 = 0;
+        edge->g0 = dim;
+        edge->b0 = 0;
+        edge->r1 = 0;
+        edge->g1 = dim;
+        edge->b1 = 0;
+        *(s32 *)&edge->x0 = xy[0];
+        *(s32 *)&edge->x1 = xy[2];
+        edge++;
+        D_800BD074->gradients++;
+    }
+    if ((face[1] >= 0) || (face[2] >= 0)) {
+        edge->r0 = 0;
+        edge->g0 = dim;
+        edge->b0 = 0;
+        edge->r1 = 0;
+        edge->g1 = dim;
+        edge->b1 = 0;
+        *(s32 *)&edge->x0 = xy[0];
+        *(s32 *)&edge->x1 = xy[3];
+        edge++;
+        D_800BD074->gradients++;
+    }
+    if ((face[0] >= 0) || (face[3] >= 0)) {
+        edge->r0 = 0;
+        edge->g0 = bright;
+        edge->b0 = 0;
+        edge->r1 = 0;
+        edge->g1 = dim;
+        edge->b1 = 0;
+        *(s32 *)&edge->x0 = xy[1];
+        *(s32 *)&edge->x1 = xy[2];
+        edge++;
+        D_800BD074->gradients++;
+    }
+    if ((face[1] >= 0) || (face[3] >= 0)) {
+        edge->r0 = 0;
+        edge->g0 = bright;
+        edge->b0 = 0;
+        edge->r1 = 0;
+        edge->g1 = dim;
+        edge->b1 = 0;
+        *(s32 *)&edge->x0 = xy[1];
+        *(s32 *)&edge->x1 = xy[3];
+        edge++;
+        D_800BD074->gradients++;
+    }
+    if ((face[2] >= 0) || (face[3] >= 0)) {
+        edge->r0 = 0;
+        edge->g0 = dim;
+        edge->b0 = 0;
+        edge->r1 = 0;
+        edge->g1 = dim;
+        edge->b1 = 0;
+        *(s32 *)&edge->x0 = xy[2];
+        *(s32 *)&edge->x1 = xy[3];
+        D_800BD074->gradients++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80064CB4);
 
@@ -1548,7 +1708,103 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800660F8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800662B4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80066590);
+s32 func_80066A74(s32, s32);
+
+void func_80066590(Unk80063E4C *ctx)
+{
+    SVECTOR point;
+    SVECTOR screen;
+    MATRIX matrix;
+    VECTOR offset;
+    long depth, flag;
+    Unk800BCE4C *player = D_800BCE5C[0];
+    LINE_F2 *line;
+    VECTOR *camera;
+    s32 idx = D_800C6D60.fE;
+    s32 height, delta, frames;
+
+    if (idx != 0xFF && (D_800BCE60->f38C == 13 || (~D_800C6FD0[idx] & 0x400))) {
+        height = D_800BCE5C[idx]->f8.vy;
+        if (height < player->f8.vy)
+            height = ctx->f2C;
+    } else {
+        height = ctx->f2C;
+    }
+    delta = 0;
+    if (player->f8.vy < height)
+        delta = height - player->f8.vy;
+    frames = func_80066A74(delta, ((VECTOR *)player->f38)->vy + (((VECTOR *)player->f38)->vy >> 1));
+    if (D_800BCE60->f3AA == 9 || (func_8003A5C0() == 1 && D_800BCE60->f3AB == 9)) {
+        offset.vx = ((VECTOR *)player->f38)->vx * frames;
+        offset.vz = ((VECTOR *)player->f38)->vz * frames;
+    } else {
+        offset.vx = (((VECTOR *)player->f38)->vx + (((VECTOR *)player->f38)->vx >> 1)) * frames;
+        offset.vz = (((VECTOR *)player->f38)->vz + (((VECTOR *)player->f38)->vz >> 1)) * frames;
+    }
+    camera = (VECTOR *)&D_800BCE54->f28->f4;
+    point.vx = (player->f8.vx + offset.vx - camera->vx) >> 12;
+    point.vy = (height - camera->vy) >> 12;
+    point.vz = (player->f8.vz + offset.vz - camera->vz) >> 12;
+    func_800308F0((SVECTOR *)&D_800BCE54->f28->f14, &matrix);
+    matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    RotTransPers(&point, (s32 *)&screen, &depth, &flag);
+    line = &D_800BD078->lines[D_800BD074->lines];
+    line->r0 = D_800C6D60.f8;
+    line->g0 = D_800C6D60.f9;
+    line->b0 = D_800C6D60.fA;
+    line->x0 = screen.vx - 10;
+    line->y0 = screen.vy - 10;
+    line->x1 = screen.vx + 10;
+    line->y1 = screen.vy + 10;
+    D_800BD074->lines++;
+    line++;
+    line->r0 = D_800C6D60.f8;
+    line->g0 = D_800C6D60.f9;
+    line->b0 = D_800C6D60.fA;
+    line->x0 = screen.vx - 10;
+    line->y0 = screen.vy + 10;
+    line->x1 = screen.vx + 10;
+    line->y1 = screen.vy - 10;
+    D_800BD074->lines++;
+    line++;
+    line->r0 = D_800C6D60.f8;
+    line->g0 = D_800C6D60.f9;
+    line->b0 = D_800C6D60.fA;
+    line->x0 = screen.vx;
+    line->y0 = screen.vy - 6;
+    line->x1 = screen.vx + 6;
+    line->y1 = screen.vy;
+    D_800BD074->lines++;
+    line++;
+    line->r0 = D_800C6D60.f8;
+    line->g0 = D_800C6D60.f9;
+    line->b0 = D_800C6D60.fA;
+    line->x0 = screen.vx + 6;
+    line->y0 = screen.vy;
+    line->x1 = screen.vx;
+    line->y1 = screen.vy + 6;
+    D_800BD074->lines++;
+    line++;
+    line->r0 = D_800C6D60.f8;
+    line->g0 = D_800C6D60.f9;
+    line->b0 = D_800C6D60.fA;
+    line->x0 = screen.vx;
+    line->y0 = screen.vy + 6;
+    line->x1 = screen.vx - 6;
+    line->y1 = screen.vy;
+    D_800BD074->lines++;
+    line++;
+    line->r0 = D_800C6D60.f8;
+    line->g0 = D_800C6D60.f9;
+    line->b0 = D_800C6D60.fA;
+    line->x0 = screen.vx - 6;
+    line->y0 = screen.vy;
+    line->x1 = screen.vx;
+    line->y1 = screen.vy - 6;
+    D_800BD074->lines++;
+}
 
 int func_80066A74(int a0, int a1)
 {

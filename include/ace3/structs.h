@@ -360,7 +360,7 @@ typedef struct {
     s32 f38;
 } Unk800BD098;
 
-typedef struct { s32 f0; char pad4[0x30]; Unk800BCE54_28 *f34; } Unk80063E4C;
+typedef struct { s32 f0; char pad4[0x28]; s32 f2C; char pad30[4]; Unk800BCE54_28 *f34; } Unk80063E4C;
 
 typedef struct {
     s32 f0;
