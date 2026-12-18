@@ -125,7 +125,18 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033324);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800333D8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003342C);
+extern u_long *func_80068334(s32, u_long *, u_long *, s32 *);
+
+void func_8003342C(void)
+{
+    s32 work[130];
+    Unk800BCE54 *p;
+    u_long *r;
+
+    p = D_800BCE54;
+    r = func_80068334((s32)&p->f244, p->f10 + 1, p->f14, work);
+    D_800BCE54->f14 = r;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003346C);
 
@@ -612,7 +623,50 @@ void *func_80038E98(void *a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038F00);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80039028);
+typedef struct {
+    u32 f0;
+    u16 f4;
+    u16 f6;
+    u16 f8;
+    u16 fA;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+} Src80039028;
+
+typedef struct {
+    s32 f0;
+    u8 f4;
+    u8 f5;
+    u16 f6;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    s16 f18;
+    s16 f1A;
+    s16 f1C;
+    s16 f1E;
+} Dst80039028;
+
+void *func_80039028(Src80039028 *a0)
+{
+    Dst80039028 *a1;
+
+    a1 = (Dst80039028 *)D_800BCE5C[(a0->f0 >> 8) & 0x3F];
+    a1->f0 |= 0x14000;
+    a1->f18 = a0->f4;
+    a1->f1A = a0->f6;
+    a1->f1C = a0->f8;
+    a1->f8 = a0->fC << 12;
+    a1->fC = a0->f10 << 12;
+    a1->f10 = a0->f14 << 12;
+    if ((a0->f0 >> 14) & 1)
+        a1->f5 |= 8;
+    else
+        a1->f5 &= 0xF7;
+    return a0 + 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800390E4);
 
