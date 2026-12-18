@@ -710,7 +710,7 @@ void func_800D3B3C(void)
         func_800DA9A8(0x10, D_800DD9D0->f5A);
     }
     func_800DA9A8(3, D_800BCE60->f394);
-    if (D_800BCE60->f124 & 0x10) {
+    if (D_800BCE60->input.f4 & 0x10) {
         func_800DA9A8(5, 1);
     } else {
         func_800DA9A8(5, 0);

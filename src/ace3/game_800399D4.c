@@ -159,11 +159,11 @@ s32 func_8003A444(void)
     if (v == 0xFF) {
         if (p->fE != 0xFF) {
             v = p->fE;
-        } else if (D_800BCE60->f12C & 0x2000) {
+        } else if (D_800BCE60->input.fC & 0x2000) {
             v = func_8003A4E8();
         }
     }
-    if (!(D_800BCE60->f128 & 0x2000))
+    if (!(D_800BCE60->input.buttons & 0x2000))
         v = D_800C6D60.fE;
     D_800C6D60.f13 = v;
     if (v == 0xFF)
@@ -272,7 +272,7 @@ s32 func_8003ABEC(void)
     Unk800C6D60 *p;
     s32 r;
     s32 dir;
-    s32 flags = D_800BCE60->f12C;
+    s32 flags = D_800BCE60->input.fC;
 
     if (flags & 0x200000) {
         dir = 0;
@@ -468,7 +468,7 @@ void func_8003C5B0(Unk80063E4C *arg0)
     func_8003D9C8();
     func_8003DE5C();
     func_8003C690();
-    if (D_800BCE60->f95A == 0 && (D_800BCE60->f128 & 0x8000)) {
+    if (D_800BCE60->f95A == 0 && (D_800BCE60->input.buttons & 0x8000)) {
         func_8003E69C();
         func_8003CB90();
     }
@@ -556,7 +556,7 @@ void func_8003D280(void)
     s32 i;
     s32 d;
 
-    if (D_800BCE60->f128 & 0x8000) {
+    if (D_800BCE60->input.buttons & 0x8000) {
         if (id != 0xFF && (D_800C6FD0[id] & 0x100) && D_800C6A60[id].f8 != -1) {
             dist = D_800C6A60[id].f8;
         } else {

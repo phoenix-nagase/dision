@@ -778,7 +778,7 @@ void func_8005C270(void)
             ((mode == 0 || mode == 1 || mode == 5 || mode == 6 || mode == 4) &&
              D_800BCE54->fC < 300)) {
             if (~state & 0x40) {
-                if (D_800BCE60->f12C & 0x40) {
+                if (D_800BCE60->input.fC & 0x40) {
                     func_80073A30();
                     func_8004291C(9);
                     func_8002937C();
@@ -3247,9 +3247,255 @@ void func_8006D078(void)
         s0->f4E = 0x1E;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006D0DC);
+#define AXIS_ABS(v) ((v) >= 0 ? (v) : -(v))
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006D678);
+static inline void smooth_axes(AxisState *p, AxisFilter *f, s32 x, s32 y, s32 z, s32 throttle)
+{
+    s32 stepX, stepY, stepZ, brake;
+
+    stepZ = (AXIS_ABS(f->z - z) >> 2) + 2;
+    stepX = (AXIS_ABS(f->x - x) >> 2) + 2;
+    stepY = (AXIS_ABS(f->y - y) >> 2) + 2;
+    if (f->z > z)
+        f->z -= stepZ;
+    if (f->z < z)
+        f->z += stepZ;
+    if (f->x > x)
+        f->x -= stepX;
+    if (f->x < x)
+        f->x += stepX;
+    if (f->y > y)
+        f->y -= stepY;
+    if (f->y < y)
+        f->y += stepY;
+    if (AXIS_ABS(f->z - z) < stepZ)
+        f->z = z;
+    if (AXIS_ABS(f->x - x) < stepX)
+        f->x = x;
+    if (AXIS_ABS(f->y - y) < stepY)
+        f->y = y;
+
+    brake = 0;
+    if (throttle < -0x800)
+        brake = -(throttle + 0x800) << 1;
+    if (f->brake < brake)
+        f->brake += 0x80;
+    if (f->brake > brake)
+        f->brake -= 0x80;
+    f->throttle = (p->throttle + 0x1000) >> 1;
+}
+
+static inline void clamp_axes(AxisState *p, s32 maxX, s32 maxY, s32 maxZ)
+{
+    if (p->x < -maxX)
+        p->x = -maxX;
+    if (p->x > maxX)
+        p->x = maxX;
+    if (p->y < -maxY)
+        p->y = -maxY;
+    if (p->y > maxY)
+        p->y = maxY;
+    if (p->z < -maxZ)
+        p->z = -maxZ;
+    if (p->z > maxZ)
+        p->z = maxZ;
+    if (p->throttle < -0x1000)
+        p->throttle = -0x1000;
+    if (p->throttle > 0x1000)
+        p->throttle = 0x1000;
+}
+
+void func_8006D0DC(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
+{
+    s32 x, y, z, throttle;
+    s32 maxX, maxY, maxZ;
+    u32 buttons;
+    s32 scaled;
+
+    maxZ = 0x1000;
+    maxY = 0x1000;
+    maxX = 0x1000;
+    throttle = 0;
+    z = 0;
+    y = 0;
+    x = 0;
+    buttons = in->buttons;
+    if (in->analog & 1) {
+        x += in->axis[0];
+        maxX = AXIS_ABS(x);
+    } else {
+        if (buttons & 0x800000)
+            x += maxX;
+        if (buttons & 0x1000000)
+            x -= maxX;
+    }
+    if (in->analog & 4) {
+        y += in->axis[2];
+        maxY = AXIS_ABS(y);
+    } else {
+        if (buttons & 0x20000000)
+            y -= maxY;
+        if (buttons & 0x40000000)
+            y += maxY;
+    }
+    if (in->analog & 2) {
+        z += in->axis[1];
+        maxZ = AXIS_ABS(z);
+    } else {
+        if (buttons & 0x2000000)
+            z -= maxZ;
+        if (buttons & 0x4000000)
+            z += maxZ;
+    }
+    if (in->analog & 8) {
+        throttle += in->axis[3];
+    } else {
+        if (buttons & 0x8000000)
+            throttle += 0x1000;
+        if (buttons & 0x10000000)
+            throttle -= 0x1000;
+    }
+
+    /* Decay an axis only when the requested magnitude has dropped. */
+    if (AXIS_ABS(x) < AXIS_ABS(p->x)) {
+        scaled = (p->x * 128) / 200;
+        p->x = scaled;
+    }
+    if (AXIS_ABS(y) < AXIS_ABS(p->y)) {
+        scaled = (p->y * 128) / 200;
+        p->y = scaled;
+    }
+    if (AXIS_ABS(z) < AXIS_ABS(p->z)) {
+        scaled = (p->z * 128) / 200;
+        p->z = scaled;
+    }
+    if (AXIS_ABS(throttle) < AXIS_ABS(p->throttle)) {
+        scaled = (p->throttle * 128) / 140;
+        p->throttle = scaled;
+    }
+
+    smooth_axes(p, f, x, y, z, throttle);
+
+    p->x += x >> 3;
+    p->y += y >> 2;
+    p->z += z >> 5;
+    p->throttle += throttle >> 5;
+    clamp_axes(p, maxX, maxY, maxZ);
+
+    out->x = p->x;
+    out->y = p->y;
+    out->z = p->z;
+    out->throttle = p->throttle;
+}
+
+void func_8007407C(Unk800BCE4C *player);
+
+void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
+{
+    s32 x, y, z, throttle;
+    s32 maxX, maxY, maxZ;
+    u32 buttons;
+    s32 scaled;
+    Unk800BCE4C *player = D_800BCE5C[0];
+
+    if (in->buttons < 0 && (D_800BCE60->f4 || AXIS_ABS(player->f18.vz) >= 0x223)) {
+        if (D_800BD094->f4 == 0x1000000)
+            func_80073B18((s32)player, p, out, f, 0);
+        else
+            func_8007407C(player);
+        return;
+    }
+    maxZ = 0x1000;
+    maxY = 0x1000;
+    maxX = 0x1000;
+    throttle = 0;
+    z = 0;
+    y = 0;
+    x = 0;
+    buttons = in->buttons;
+    if (in->analog & 1) {
+        x += in->axis[0];
+        maxX = AXIS_ABS(x);
+    } else {
+        if (buttons & 0x800000)
+            x += maxX;
+        if (buttons & 0x1000000)
+            x -= maxX;
+    }
+    if (in->analog & 4) {
+        y += in->axis[2];
+        maxY = AXIS_ABS(y);
+    } else {
+        if (buttons & 0x20000000)
+            y -= maxY;
+        if (buttons & 0x40000000)
+            y += maxY;
+    }
+    if (in->analog & 2) {
+        z += in->axis[1];
+        maxZ = AXIS_ABS(z);
+    } else {
+        if (buttons & 0x2000000)
+            z -= maxZ;
+        if (buttons & 0x4000000)
+            z += maxZ;
+    }
+    if (in->analog & 8) {
+        throttle += in->axis[3];
+    } else {
+        if (buttons & 0x8000000)
+            throttle += 0x1000;
+        if (buttons & 0x10000000)
+            throttle -= 0x1000;
+    }
+
+    /* Decay an axis only when the requested magnitude has dropped. */
+    if (AXIS_ABS(x) < AXIS_ABS(p->x)) {
+        scaled = (p->x * 128) / 220;
+        p->x = scaled;
+    }
+    if (AXIS_ABS(y) < AXIS_ABS(p->y)) {
+        scaled = (p->y * 128) / 220;
+        p->y = scaled;
+    }
+    if (AXIS_ABS(z) < AXIS_ABS(p->z)) {
+        scaled = (p->z * 128) / 220;
+        p->z = scaled;
+    }
+    if (AXIS_ABS(throttle) < AXIS_ABS(p->throttle)) {
+        scaled = (p->throttle * 128) / 140;
+        p->throttle = scaled;
+    }
+
+    smooth_axes(p, f, x, y, z, throttle);
+
+    p->x += x >> 5;
+    p->y += y >> 5;
+    p->z += z >> 5;
+    p->throttle += throttle >> 5;
+    clamp_axes(p, maxX, maxY, maxZ);
+
+    out->throttle = p->throttle;
+    out->x = p->x;
+    if (D_800BCE60->input.flags & 4) {
+        out->y = p->z;
+        out->z = p->y + (p->z >> 5);
+        if (out->z > 0x1000)
+            out->z = 0x1000;
+        if (out->z < -0x1000)
+            out->z = -0x1000;
+        player = D_800BCE5C[0];
+        if (player->f18.vz > 12)
+            player->f18.vz -= 12;
+        if (player->f18.vz < -12)
+            player->f18.vz += 12;
+    } else {
+        out->y = p->y;
+        out->z = p->z;
+    }
+}
+
+#undef AXIS_ABS
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006DD5C);
 
@@ -3905,10 +4151,10 @@ void func_80072178(s32 flags)
         if (D_800BD094->f56)
             D_800BD094->f56--;
         D_800BD094->f10 &= ~0x2000;
-        if (D_800BCE60->f128 & 0x800)
+        if (D_800BCE60->input.buttons & 0x800)
             func_80072094(gun);
         D_800BD094->f10 &= ~0x4000;
-        if (D_800BCE60->f12C & 0x1000)
+        if (D_800BCE60->input.fC & 0x1000)
             func_800720D4(weapon, (int)timers);
     }
     D_800BD098->f20 = D_800BD098->f4 - func_800718A0((char *)timers, D_800BD098->f4, 0);
@@ -3974,12 +4220,12 @@ void func_80072938(int arg, int a1)
 {
     Unk800BCE60 *p = D_800BCE60;
 
-    if (p->f128 < 0) {
+    if (p->input.buttons < 0) {
         func_80073B18(arg, D_800BD088, D_800BD08C, D_800BD090, 0);
-    } else if (p->f120 & 4) {
-        func_8006DD5C(&p->f120, D_800BD088, D_800BD08C, D_800BD090, arg, a1, D_800BD094);
+    } else if (p->input.flags & 4) {
+        func_8006DD5C(&p->input, D_800BD088, D_800BD08C, D_800BD090, arg, a1, D_800BD094);
     } else {
-        func_8006D0DC(&p->f120, D_800BD088, D_800BD08C, D_800BD090);
+        func_8006D0DC(&p->input, D_800BD088, D_800BD08C, D_800BD090);
     }
 }
 

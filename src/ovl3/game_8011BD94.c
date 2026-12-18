@@ -47,7 +47,7 @@ int func_8011BD94(void)
         D_800BD054->f4 = D_800BD054->f4 + 1;
         break;
     case 2:
-        if (D_800BCE60->f12C & 0x40)
+        if (D_800BCE60->input.fC & 0x40)
             D_800BD054->fA0 = 1;
         if (func_8011CB5C(0))
             D_800BD050->state = 3;
