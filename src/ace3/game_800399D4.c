@@ -392,7 +392,7 @@ s32 func_8003B758(s32 arg0)
     return v;
 }
 
-void func_8003B7B0(s32 arg0, s16 arg1, s16 arg2, s32 arg3, Unk8003B7B0 *arg4, s32 arg5)
+void func_8003B7B0(s32 arg0, s16 arg1, s16 arg2, s32 arg3, SPRT *arg4, s32 arg5)
 {
     Unk800B1074 *t;
     s32 ten;
@@ -405,51 +405,51 @@ void func_8003B7B0(s32 arg0, s16 arg1, s16 arg2, s32 arg3, Unk8003B7B0 *arg4, s3
         t = D_800B1084;
     }
     if (arg5 == 0) {
-        arg4->f4 = 0;
-        arg4->f5 = 0x83;
-        arg4->f6 = 0;
+        arg4->r0 = 0;
+        arg4->g0 = 0x83;
+        arg4->b0 = 0;
     } else if (arg5 == 1) {
-        arg4->f4 = 0x83;
-        arg4->f5 = 0;
-        arg4->f6 = 0;
+        arg4->r0 = 0x83;
+        arg4->g0 = 0;
+        arg4->b0 = 0;
     } else if (arg5 == 2) {
-        arg4->f4 = 0x83;
-        arg4->f5 = 0x83;
-        arg4->f6 = 0;
+        arg4->r0 = 0x83;
+        arg4->g0 = 0x83;
+        arg4->b0 = 0;
     } else if (arg5 == 3) {
-        arg4->f4 = 0x83;
-        arg4->f5 = 0x83;
-        arg4->f6 = 0x83;
+        arg4->r0 = 0x83;
+        arg4->g0 = 0x83;
+        arg4->b0 = 0x83;
     }
     ten = 10;
     if (arg0 == ten) {
-        arg4->fA = arg2 + 3;
-        arg4->f10 = 4;
-        arg4->f8 = arg1;
-        arg4->f12 = 3;
-        arg4->fC = 0;
-        arg4->fD = 0;
+        arg4->y0 = arg2 + 3;
+        arg4->w = 4;
+        arg4->x0 = arg1;
+        arg4->h = 3;
+        arg4->u0 = 0;
+        arg4->v0 = 0;
     } else if (arg0 == 11) {
-        arg4->fA = arg2 + 2;
-        arg4->f10 = 6;
-        arg4->f12 = 2;
-        arg4->f8 = arg1;
-        arg4->fC = 0x2C;
-        arg4->fD = ten;
+        arg4->y0 = arg2 + 2;
+        arg4->w = 6;
+        arg4->h = 2;
+        arg4->x0 = arg1;
+        arg4->u0 = 0x2C;
+        arg4->v0 = ten;
     } else if (arg0 == -1) {
-        arg4->f10 = 4;
-        arg4->f8 = arg1;
-        arg4->fA = arg2;
-        arg4->f12 = 6;
-        arg4->fC = 0x28;
-        arg4->fD = 6;
+        arg4->w = 4;
+        arg4->x0 = arg1;
+        arg4->y0 = arg2;
+        arg4->h = 6;
+        arg4->u0 = 0x28;
+        arg4->v0 = 6;
     } else {
-        arg4->f8 = arg1;
-        arg4->fA = arg2;
-        arg4->f10 = t->f4;
-        arg4->f12 = t->f3;
-        arg4->fC = t->f0 + arg0 * t->f4;
-        arg4->fD = t->f1;
+        arg4->x0 = arg1;
+        arg4->y0 = arg2;
+        arg4->w = t->f4;
+        arg4->h = t->f3;
+        arg4->u0 = t->f0 + arg0 * t->f4;
+        arg4->v0 = t->f1;
     }
 }
 

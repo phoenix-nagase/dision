@@ -383,14 +383,28 @@ typedef struct {
 } Unk800C6D60;
 
 /* The primitives of the seven parts func_8005E178 draws, behind one tag. */
+/* Input shared by the HUD sprite renderers in func_8005E178. */
+typedef struct {
+    u32 flags;
+    s32 altitude;
+    char pad8[4];
+    s32 gauge;
+    char pad10[12];
+    u8 lineR, lineG, lineB, pad1F;
+    u8 r, g, b, pad23;
+    s16 color;
+    s16 mode;
+    s32 frames;
+} HudState;
+
 typedef struct {
     u_long tag;
     char pad4[4];
     char f8[0x94];
     char f9C[0x11C];
-    char f1B8[0x8C];
+    SPRT f1B8[7];
     char f244[0xC8];
-    char f30C[0x78];
+    SPRT f30C[6];
     char f384[0x58];
     char f3DC[4];
 } Unk8005E178;
@@ -1139,7 +1153,7 @@ typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[1]; } Unk800BCFE4_140
 
 typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
 
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk8003B7B0;
+
 
 typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCB84_C8;
 
