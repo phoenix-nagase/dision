@@ -1410,52 +1410,150 @@ void func_8005F0E4(int a0) {
     }
 }
 
-int func_8005F124(int *arg0, int arg1)
+int func_8005F124(VECTOR *points, int count)
 {
-    int t;
+    int right = 0;
     int i;
 
-    t = 0;
-    for (i = 1; i < arg1; i++)
-    {
-        if (arg0[t * 4] < arg0[i * 4])
-        {
-            t = i;
+    for (i = 1; i < count; i++) {
+        if (points[right].vx < points[i].vx)
+            right = i;
+    }
+    return right;
+}
+
+int func_8005F174(VECTOR *points, int count)
+{
+    int left = 0;
+    int i;
+
+    for (i = 1; i < count; i++) {
+        if (points[left].vx > points[i].vx)
+            left = i;
+    }
+    return left;
+}
+
+s32 func_8005F1C4(VECTOR *v, s32 count)
+{
+    DVECTOR buf[3];
+    DVECTOR *xy = buf;
+    s32 i, positive;
+
+    positive = 0;
+    xy[0].vx = 0;
+    xy[0].vy = 0;
+    xy[2].vx = v[count - 1].vx >> 1;
+    xy[2].vy = v[count - 1].vz >> 1;
+    for (i = 0; i < count; i++) {
+        xy[1] = xy[2];
+        xy[2].vx = v->vx >> 1;
+        xy[2].vy = v->vz >> 1;
+        if (NormalClip(*(int *)&xy[0], *(int *)&xy[1], *(int *)&xy[2]) > 0)
+            positive++;
+        v++;
+    }
+    if (positive == 0 || positive == count)
+        i = 1;
+    else
+        i = 0;
+    return i;
+}
+
+#define GRID_OUTCODE(p, code, left, top, right, bottom)\
+    {                                                 \
+        if ((p)->vx < left) (code) |= 1;              \
+        else if ((p)->vx > right) (code) |= 2;        \
+        if ((p)->vy < top) (code) |= 4;               \
+        else if ((p)->vy > bottom) (code) |= 8;       \
+    }
+
+s32 func_8005F2B4(s32 *first, s32 *second, int width, int height)
+{
+    DVECTOR *a = (DVECTOR *)first;
+    DVECTOR *b = (DVECTOR *)second;
+    DVECTOR *tmp;
+    s32 codeA, codeB, edge, i;
+    s32 left = -width, top = -height;
+
+    codeA = codeB = 0;
+    GRID_OUTCODE(a, codeA, left, top, width, height);
+    GRID_OUTCODE(b, codeB, left, top, width, height);
+    for (i = 0; i < 8; i++) {
+        if (codeA & codeB)
+            return 0;
+        if (!(codeA | codeB))
+            return 1;
+        if (!codeA) {
+            tmp = a;
+            a = b;
+            b = tmp;
+            codeB = 0;
+        } else if (codeA & 3) {
+            edge = codeA & 1 ? left : width;
+            a->vy += (b->vy - a->vy) * (edge - a->vx) / (b->vx - a->vx);
+            a->vx = edge;
+        } else if (codeA & 12) {
+            edge = codeA & 4 ? top : height;
+            a->vx += (b->vx - a->vx) * (edge - a->vy) / (b->vy - a->vy);
+            a->vy = edge;
         }
+        codeA = 0;
+        GRID_OUTCODE(a, codeA, left, top, width, height);
     }
-    return t;
+    return 1;
 }
 
-int func_8005F174(int (*a)[4], int n)
+#undef GRID_OUTCODE
+
+s32 func_8005F510(VECTOR *origin, VECTOR *ray, s32 planeY, VECTOR *out)
 {
-    int i;
-    int r;
+    s32 clamp, extent;
+    s32 dy = planeY - origin->vy;
 
-    r = 0;
-    for (i = 1; i < n; i++)
-    {
-        if (*a[r] > *a[i])
-            r = i;
+    if (ray->vy > 0) {
+        if (planeY < origin->vy)
+            return 0;
+        out->vx = ray->vx * dy / ray->vy;
+        out->vz = ray->vz * dy / ray->vy;
+        out->vy = dy;
+    } else if (ray->vy < 0) {
+        if (planeY > origin->vy)
+            return 0;
+        out->vx = ray->vx * dy / ray->vy;
+        out->vz = ray->vz * dy / ray->vy;
+        out->vy = dy;
+    } else {
+        if (planeY != origin->vy)
+            return 0;
+        out->vx = ray->vx;
+        out->vz = ray->vz;
+        out->vy = dy;
     }
-    return r;
+    extent = ray->vx;
+    clamp = extent >= 0 ? out->vx > extent : out->vx < extent;
+    if (clamp) {
+        out->vx = extent;
+        out->vy = ray->vy;
+    }
+    extent = ray->vz;
+    clamp = extent >= 0 ? out->vz > extent : out->vz < extent;
+    if (clamp) {
+        out->vz = extent;
+        out->vy = ray->vy;
+    }
+    return out->vy != ray->vy;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F1C4);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F2B4);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F510);
-
-VECTOR *func_8005F734(VECTOR *v, VECTOR *out, int unused, int d) {
-    short *p = (short *)v;
+VECTOR *func_8005F734(SVECTOR *v, VECTOR *out, VECTOR *unused, int d) {
     VECTOR t;
-    t.vx = p[0] * p[2] / d;
-    t.vy = p[1] * p[2] / d;
-    t.vz = p[2];
+    t.vx = v->vx * v->vz / d;
+    t.vy = v->vy * v->vz / d;
+    t.vz = v->vz;
     return ApplyRotMatrixLV(&t, out);
 }
 
-void func_8005F7FC(VECTOR *arg0, s16 *arg1)
+void func_8005F7FC(VECTOR *arg0, DVECTOR *out)
 {
     VECTOR v;
     long ofx;
@@ -1467,8 +1565,8 @@ void func_8005F7FC(VECTOR *arg0, s16 *arg1)
     if (v.vz == 0) {
         v.vz = 1;
     }
-    arg1[0] = ofx + v.vx * h / v.vz;
-    arg1[1] = ofy + v.vy * h / v.vz;
+    out->vx = ofx + v.vx * h / v.vz;
+    out->vy = ofy + v.vy * h / v.vz;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F90C);

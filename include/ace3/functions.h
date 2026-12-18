@@ -234,7 +234,7 @@ extern void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, Terra
 extern void func_80060CB8(TerrainGrid *grid);
 extern void func_80061534(TerrainGrid *grid);
 void func_80061614(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid *grid);
-void func_8005F2B4(s32 *, s32 *, int, int);
+s32 func_8005F2B4(s32 *, s32 *, int, int);
 void func_800626E0(void *arg0, Unk1F800000 *arg1);
 void func_80062BD4(void *arg0, Unk1F800000 *arg1);
 void func_800637B0(void *arg0, Unk1F800000 *arg1);
