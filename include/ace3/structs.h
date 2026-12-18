@@ -106,7 +106,7 @@ typedef struct {
 } Unk800BD080_C8;
 
 /* f0 is a flag word; the 0xA4-byte records of the 32 slots start at +0xC8. */
-typedef struct { s32 f0; char pad4[4]; u8 f8; char pad9[0xBF]; Unk800BD080_C8 fC8[32]; s32 f1548; } Unk800BD080;
+typedef struct { s32 f0; u32 f4; u8 f8; char pad9[0xBF]; Unk800BD080_C8 fC8[32]; s32 f1548; } Unk800BD080;
 
 typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
@@ -771,7 +771,7 @@ typedef struct Unk800BCEC0 {
     char pad42[2];
     VECTOR f44;
     char pad54[8];
-    union { u32 word; u16 count; } f5C;
+    union { u32 word; struct { u16 count; s16 timer; } parts; } f5C;
     u8 f60;
     u8 f61;
     u8 f62;
@@ -782,7 +782,7 @@ typedef struct Unk800BCEC0 {
     Unk80071770 f68;
     SVECTOR f80;
     s32 f88;
-    char f8C[0x10];
+    VECTOR f8C;
     s16 f9C;
     char pad9E[2];
     u32 fA0;
@@ -964,8 +964,8 @@ typedef struct {
     s16 f1E;
     char pad20[8];
 } Unk800BCF24;
-typedef struct { u8 f0; u8 f1; char pad2[2]; s32 f4; s32 f8; char padC[8]; s16 f14; char pad16[2]; } Unk800BCF44;
-typedef struct { char pad0[8]; u32 f8; } Unk800BCF38;
+typedef struct { u8 f0; u8 f1; char pad2[2]; s32 f4; s32 f8; char padC[8]; s16 f14; s16 f16; } Unk800BCF44;
+typedef struct { u16 f0; char pad2[2]; s32 f4; u32 f8; } Unk800BCF38;
 typedef struct { u16 f0; char pad2[2]; u32 f4; } Unk800BCF40;
 typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
