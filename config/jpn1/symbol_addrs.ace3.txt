@@ -1035,3 +1035,4 @@ func_8005CB48 = 0x8005CB48; // type:func
 D_800B2C18 = 0x800B2C18; // size:0x20
 D_800B2C38 = 0x800B2C38; // size:0x10
 D_800BCDD4 = 0x800BCDD4; // size:0x8
+func_80058938 = 0x80058938; // type:func

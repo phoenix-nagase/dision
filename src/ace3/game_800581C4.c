@@ -106,7 +106,158 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80058888);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005889C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80058938);
+extern RECT D_800C7800[];
+extern u_long *D_800C78A0[];
+
+s32 func_80058938(Unk800BD054 *p)
+{
+    u_int *data;
+    Unk8002B9EC *h;
+    u8 type, state, frame, index, last;
+    s32 i, j, slot;
+    s32 baseX, baseY, color, word;
+    s16 *palette;
+
+    if (func_8002B9EC(&data, &h))
+        return 0;
+    if (!h->f6)
+        p->fA0 = 1;
+    type = h->fC & 15;
+    state = h->fC >> 4;
+    frame = h->fD;
+    index = h->fF;
+    last = h->f13 & 15;
+    if (index < 2) {
+        palette = (s16 *)data;
+        palette += 10;
+        for (color = 0; color < 256; color++, palette++) {
+            if (*palette)
+                *palette |= 0x8000;
+        }
+    } else {
+        for (word = 0x23D; word < 0x465; word++)
+            data[word] = data[word + 1];
+    }
+    if (index == last + 15) {
+        p->f9E = !p->f9E;
+        if (frame == 1)
+            p->f9E = 0;
+        for (i = 0; i < 5; i++) {
+            p->f12[p->f9E][i].f0 = 0;
+            p->f12[p->f9E][i].f2 = -1;
+            p->f12[p->f9E][i].f4 = -1;
+            for (j = 0; j < 4; j++)
+                p->f12[p->f9E][i].f6[j] = 0;
+        }
+    }
+    /* The final four image blocks each supply two tile flags. */
+    switch (index) {
+    case 17:
+        p->fA2[p->f9E][0] = h->f13 >> 4;
+        break;
+    case 16:
+        p->fA2[p->f9E][1] = h->f13 >> 4;
+        break;
+    case 15:
+        p->fA2[p->f9E][2] = h->f13 >> 4;
+        break;
+    case 14:
+        p->fA2[p->f9E][3] = h->f13 >> 4;
+        break;
+    case 13:
+        p->fA2[p->f9E][4] = h->f13 >> 4;
+        break;
+    case 12:
+        p->fA2[p->f9E][5] = h->f13 >> 4;
+        break;
+    case 11:
+        p->fA2[p->f9E][6] = h->f13 >> 4;
+        break;
+    case 10:
+        p->fA2[p->f9E][7] = h->f13 >> 4;
+        break;
+    case 9:
+        p->fA2[p->f9E][8] = h->f13 >> 4;
+        break;
+    case 8:
+        p->fA2[p->f9E][9] = h->f13 >> 4;
+        break;
+    case 7:
+        p->fA2[p->f9E][10] = h->f13 >> 4;
+        break;
+    case 6:
+        p->fA2[p->f9E][11] = h->f13 >> 4;
+        break;
+    case 5:
+        p->fA2[p->f9E][12] = h->f13 >> 4;
+        p->fA2[p->f9E][16] = h->f13 >> 4;
+        break;
+    case 4:
+        p->fA2[p->f9E][13] = h->f13 >> 4;
+        p->fA2[p->f9E][17] = h->f13 >> 4;
+        break;
+    case 3:
+        p->fA2[p->f9E][14] = h->f13 >> 4;
+        p->fA2[p->f9E][18] = h->f13 >> 4;
+        break;
+    case 2:
+        p->fA2[p->f9E][15] = h->f13 >> 4;
+        p->fA2[p->f9E][19] = h->f13 >> 4;
+        break;
+    }
+    if ((h->f10 & 15) == 1) {
+        slot = h->f10 >> 4;
+        p->f12[p->f9E][slot].f0 = h->f11 & 15;
+        p->f12[p->f9E][slot].f2 = h->f14;
+        p->f12[p->f9E][slot].f4 = h->f16;
+        for (i = 0; i < 4; i++)
+            p->f12[p->f9E][slot].f6[i] = h->f18[i];
+    }
+    if (!type) {
+        if (index >= 2) {
+            if (!p->f9E) {
+                baseX = 0x300;
+                baseY = 0;
+            } else {
+                baseX = 0x380;
+                baseY = 0;
+            }
+            D_800C7800[index].x = baseX - (((index - 2) % 4) - 3) * 32;
+            D_800C7800[index].y = baseY - ((index - 2) / 4 - 3) * 70;
+            D_800C7800[index].w = 32;
+            D_800C7800[index].h = 70;
+        } else {
+            D_800C7800[index].x = 0x300;
+            D_800C7800[index].w = 256;
+            D_800C7800[index].h = 1;
+            if (!p->f9E) {
+                if (index != 0) {
+                    if (index == 1)
+                        D_800C7800[1].y = 0x118;
+                } else {
+                    D_800C7800[0].y = 0x119;
+                }
+            } else {
+                if (index != 0) {
+                    if (index == 1)
+                        D_800C7800[1].y = 0x11A;
+                } else {
+                    D_800C7800[0].y = 0x11B;
+                }
+            }
+        }
+        D_800C78A0[index] = (u_long *)(data + 5);
+        LoadImage(&D_800C7800[index], (u_long *)(data + 5));
+    }
+    if (state == 1) {
+        if (frame != 1)
+            p->f0 = 1;
+        else
+            p->f0 = 2;
+    }
+    func_8002BBE0(h);
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005911C);
 
