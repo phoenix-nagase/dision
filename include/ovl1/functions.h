@@ -75,7 +75,7 @@ extern int func_800D51FC(void);
 extern void func_800D5290(void);
 extern void func_800D5548(void);
 extern int func_800D59C0(int, int);
-extern Unk800DDA48_2FC *func_800D5A70(u8);
+extern char *func_800D5A70(u8);
 extern char *func_800D5AC8(u8);
 extern int func_800D5BF4(u8);
 extern char *func_800D5C2C(u8);

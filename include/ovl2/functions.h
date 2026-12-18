@@ -140,7 +140,7 @@ extern int func_800E5664(int a0, int a1);
 extern int func_800E5A28(int, int, int, int);
 extern int func_800E5CA4(int, int, int, int);
 extern int func_800E69A8(int);
-extern void func_800E6C4C(int, int, int);
+extern void func_800E6C4C(u8, u8, int);
 extern int func_800ECDA8(int);
 extern int func_800ECE38(int arg, int a1);
 extern void func_800ED0D4(int arg);
