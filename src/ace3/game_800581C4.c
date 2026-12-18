@@ -1475,32 +1475,45 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005F90C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80060CB8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80061534);
+/* Minimum X and Z of the projected points, set by func_8005F90C. */
+s32 D_800BD068;
+s32 D_800BD06C;
 
-void func_80061614(int a, int b, int c, void *s)
+void func_80061534(TerrainGrid *grid)
 {
-    u16 *p, *q;
+    s32 i;
+    s32 x, z, px, pz;
+
+    x = grid->position.vx + (D_800BD068 + 0x8000);
+    z = grid->position.vz + (D_800BD06C + 0x8000);
+    grid->tileX = (x >> 11) + 128;
+    grid->tileZ = (z >> 11) + 128;
+    x &= 0x7FF;
+    z &= 0x7FF;
+    grid->offsetX = x - 1024;
+    grid->offsetZ = z - 1024;
+    for (i = 0; i < grid->count; i++) {
+        px = grid->points[i].vx + x;
+        pz = grid->points[i].vy + z;
+        px = px < -32768 ? -32768 : px > 30719 ? 30719 : px;
+        pz = pz < -32768 ? -32768 : pz > 30719 ? 30719 : pz;
+        grid->points[i].vx = px;
+        grid->points[i].vy = pz;
+    }
+}
+
+void func_80061614(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid *grid)
+{
     int i;
 
-    func_8005F90C(c, a, b);
-    i = 0;
-    /* FAKE(goto): the loop is entered and closed from outside the body */
-    /* FAKE(expr): volatile reloads the count at the entry test and each pass */
-    if (*(volatile int *)((char *)s + 0x18) <= 0) goto end;
-    p = (u16 *)s;
-    q = (u16 *)s;
-loop:
-    q[112] = p[14];
-    q[113] = -*(u16 *)((char *)s + 4);
-    i++;
-    q[114] = p[15];
-    p += 2;
-    q += 4;
-    /* FAKE(expr): volatile reload of the count, as at the entry test */
-    if (i < *(volatile int *)((char *)s + 0x18)) goto loop;
-end:
-    func_80061534(s);
-    func_80060CB8(s);
+    func_8005F90C(view, position, rotation, grid);
+    for (i = 0; i < grid->count; i++) {
+        grid->vertices[i].vx = grid->points[i].vx;
+        grid->vertices[i].vy = -grid->position.vy;
+        grid->vertices[i].vz = grid->points[i].vy;
+    }
+    func_80061534(grid);
+    func_80060CB8(grid);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800616B0);
