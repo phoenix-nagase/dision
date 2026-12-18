@@ -2153,7 +2153,139 @@ void func_8006477C(s32 x, s32 y)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80064CB4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80064D98);
+s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
+{
+    MATRIX rotation;
+    DVECTOR left, right;
+    MATRIX view;
+    long depth, flag, first;
+    s32 pitch;
+    SVECTOR *v = (SVECTOR *)0x1F800000;
+    SVECTOR *angles = v + 3;
+    DVECTOR *label = (DVECTOR *)(v + 4);
+    LINE_F2 *line;
+    SPRT *digit;
+    s32 i, fade, delta, degrees, value, y, z;
+    u8 r, g, b;
+
+    pitch = ctx->angles->vx;
+    angles->vx = pitch;
+    angles->vy = 0;
+    angles->vz = ctx->angles->vz;
+    func_800308F0(angles, &rotation);
+    func_800308F0(ctx->f10, &view);
+    MulMatrix2(&view, &rotation);
+    SetRotMatrix(&rotation);
+    rotation.t[0] = rotation.t[1] = rotation.t[2] = 0;
+    SetTransMatrix(&rotation);
+    line = &D_800BD078->lines[D_800BD074->lines];
+    i = -4;
+    angles->vx = (pitch / 227 + i) * 227;
+    for (; i < 5; i++) {
+        fade = (i < 0 ? 5 + i : 5 - i) * 2;
+        fade = fade * fade * 4;
+        if (fade > 255)
+            fade = 255;
+        r = D_800C6D60.f8 * fade >> 8;
+        g = D_800C6D60.f9 * fade >> 8;
+        b = D_800C6D60.fA * fade >> 8;
+        y = -D_800104AC[angles->vx & 0x3FFF] >> 4;
+        v[0].vy = v[1].vy = v[2].vy = y;
+        z = D_800104AC[(angles->vx & 0x3FFF) + 0x1000] >> 4;
+        v[0].vz = v[1].vz = v[2].vz = z;
+        if (!angles->vx) {
+            delta = angles->vx - pitch;
+            if (delta < 0)
+                delta = -delta;
+            if (delta < 445)
+                delta = 445;
+            v[0].vx = -100 - (delta >> 2);
+            v[1].vx = -100 - (delta >> 1);
+        } else {
+            delta = angles->vx - pitch;
+            if (delta < 0)
+                delta = -delta;
+            v[0].vx = -200 - (delta >> 4);
+            v[1].vx = -200 - (delta >> 3);
+        }
+        v[2].vx = v[1].vx + 20;
+        RotTransPers3(v, v + 1, v + 2, (s32 *)&line->x0, (s32 *)&line->x1, (s32 *)label, &depth, &flag);
+        if (!(flag & 0x80000000)) {
+            line->r0 = r;
+            line->g0 = g;
+            line->b0 = b;
+            line++;
+            D_800BD074->lines++;
+        }
+        v[0].vx = -v[0].vx;
+        v[1].vx = -v[1].vx;
+        v[2].vx = v[1].vx - 20;
+        RotTransPers3(v, v + 1, v + 2, (s32 *)&line->x0, (s32 *)&line->x1, (s32 *)label, &depth, &flag);
+        if (!(flag & 0x80000000)) {
+            line->r0 = r;
+            line->g0 = g;
+            line->b0 = b;
+            line++;
+            D_800BD074->lines++;
+        }
+        angles->vx += 227;
+    }
+
+    angles->vx = pitch;
+    v[0].vx = -208;
+    v[1].vx = -192;
+    v[2].vx = -152;
+    v[0].vy = -D_800104AC[angles->vx & 0x3FFF] >> 4;
+    v[0].vz = D_800104AC[(angles->vx & 0x3FFF) + 0x1000] >> 4;
+    v[1].vy = v[0].vy;
+    v[2].vy = v[0].vy;
+    v[1].vz = v[0].vz;
+    v[2].vz = v[0].vz;
+    RotTransPers3(v, v + 1, v + 2, (s32 *)&line->x0, (s32 *)&line->x1, (s32 *)label, &depth, &flag);
+    if (!(flag & 0x80000000)) {
+        line->r0 = D_800C6D60.f8;
+        line->g0 = D_800C6D60.f9;
+        line->b0 = D_800C6D60.fA;
+        line++;
+        D_800BD074->lines++;
+    }
+    first = flag;
+    left = *label;
+    v[0].vx = -v[0].vx;
+    v[1].vx = -v[1].vx;
+    v[2].vx = -v[2].vx;
+    RotTransPers3(v, v + 1, v + 2, (s32 *)&line->x0, (s32 *)&line->x1, (s32 *)label, &depth, &flag);
+    if (!(flag & 0x80000000)) {
+        line->r0 = D_800C6D60.f8;
+        line->g0 = D_800C6D60.f9;
+        line->b0 = D_800C6D60.fA;
+        D_800BD074->lines++;
+    }
+    first |= flag;
+    right = *label;
+    if (!(first & 0x80000000)) {
+        digit = &D_800BD078->sprites[D_800BD074->sprites];
+        degrees = pitch * 360 / 16384;
+        if (degrees < 0) {
+            func_8003B7B0(-1, left.vx - 9, left.vy - 3, 3, digit++, D_800C6D60.f11);
+            D_800BD074->sprites++;
+            func_8003B7B0(-1, right.vx - 9, right.vy - 3, 3, digit++, D_800C6D60.f11);
+            D_800BD074->sprites++;
+            degrees = -degrees;
+        }
+        value = (degrees / 10) % 10;
+        func_8003B7B0(value, left.vx - 4, left.vy - 3, 3, digit++, D_800C6D60.f11);
+        D_800BD074->sprites++;
+        func_8003B7B0(value, right.vx - 4, right.vy - 3, 3, digit++, D_800C6D60.f11);
+        D_800BD074->sprites++;
+        value = degrees % 10;
+        func_8003B7B0(value, left.vx + 1, left.vy - 3, 3, digit++, D_800C6D60.f11);
+        D_800BD074->sprites++;
+        func_8003B7B0(value, right.vx + 1, right.vy - 3, 3, digit, D_800C6D60.f11);
+        D_800BD074->sprites++;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80065598);
 

@@ -246,7 +246,7 @@ void func_80064400(Unk80063E4C *arg0, s32 arg1);
 void func_8006447C(Unk80063E4C *arg0, s32 arg1);
 void func_8006477C(s32 arg0, s32 arg1);
 void func_80064CB4(s32 arg0);
-void func_80064D98(Unk80063E4C *arg0, s32 arg1);
+s32 func_80064D98(Unk80063E4C *arg0, s32 arg1);
 void func_80065598(Unk80063E4C *arg0, s32 arg1);
 s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1);
 void func_800660F8(Unk80063E4C *arg0, s32 arg1);

@@ -417,7 +417,9 @@ typedef struct {
     s32 f0;
     char pad4[4];
     SVECTOR *angles;
-    char padC[0x20];
+    char padC[4];
+    SVECTOR *f10;
+    char pad14[0x18];
     s32 f2C;
     char pad30[4];
     Unk800BCE54_28 *f34;
