@@ -2289,7 +2289,110 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80065598);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800657B0);
+#define COMPASS_QUAD(a, b, c, d, letter) { \
+    poly->tpage = 0x36; \
+    poly->clut = 0x7F98; \
+    poly->r0 = D_800C6D60.fB >> 2; \
+    poly->g0 = D_800C6D60.fC >> 2; \
+    poly->b0 = D_800C6D60.fD >> 2; \
+    *(s32 *)&poly->x0 = xy[a]; \
+    *(s32 *)&poly->x1 = xy[b]; \
+    *(s32 *)&poly->x2 = xy[c]; \
+    *(s32 *)&poly->x3 = xy[d]; \
+    { \
+        u8 *uv = D_800BCDD4[D_800B2C38[dir][letter]]; \
+        poly->u0 = uv[0]; \
+        poly->v0 = 40; \
+        poly->u1 = uv[0] + uv[1]; \
+        poly->v1 = 40; \
+        poly->u2 = uv[0]; \
+        poly->v2 = 50; \
+        poly->u3 = uv[0] + uv[1]; \
+        poly->v3 = 50; \
+    } \
+}
+
+s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
+{
+    SVECTOR v[6];
+    s32 xy[6];
+    long depth, flag;
+    s32 dir, y, top;
+    s32 x0, x1, x2, z0, z1, z2;
+    POLY_FT4 *poly;
+
+    angle &= 0x3FFF;
+    if (angle & 0x7FF)
+        return -1;
+
+    dir = angle >> 11;
+    if (angle & 0x800) {
+        x0 = D_800104AC[(angle - 192) & 0x3FFF] >> 3;
+        x1 = D_800104AC[angle & 0x3FFF] >> 3;
+        z0 = D_800104AC[((angle - 192) & 0x3FFF) + 0x1000] >> 3;
+        x2 = D_800104AC[(angle + 192) & 0x3FFF] >> 3;
+        y = ((D_800104AC[-ctx->angles->vx & 0x3FFF] >> 2) * 3) >> 2;
+        z1 = D_800104AC[(angle & 0x3FFF) + 0x1000] >> 3;
+        z2 = D_800104AC[((angle + 192) & 0x3FFF) + 0x1000] >> 3;
+        top = y - 144;
+
+        v[0].vx = x0;
+        v[0].vz = z0;
+        v[1].vx = x1;
+        v[1].vz = z1;
+        v[2].vx = x2;
+        v[2].vz = z2;
+        v[3].vx = x0;
+        v[3].vz = z0;
+        v[4].vx = x1;
+        v[4].vz = z1;
+        v[5].vx = x2;
+        v[5].vz = z2;
+        v[3].vy = y;
+        v[4].vy = y;
+        v[5].vy = y;
+        v[0].vy = top;
+        v[1].vy = top;
+        v[2].vy = top;
+
+        RotTransPers3(v, v + 1, v + 2, xy, xy + 1, xy + 2, &depth, &flag);
+        RotTransPers3(v + 3, v + 4, v + 5, xy + 3, xy + 4, xy + 5, &depth, &flag);
+
+        poly = &D_800BD078->textured[D_800BD074->textured];
+        COMPASS_QUAD(0, 1, 3, 4, 0);
+        poly++;
+        D_800BD074->textured++;
+        COMPASS_QUAD(1, 2, 4, 5, 1);
+    } else {
+        x0 = D_800104AC[(angle - 128) & 0x3FFF] >> 3;
+        x1 = D_800104AC[(angle + 128) & 0x3FFF] >> 3;
+        z0 = D_800104AC[((angle - 128) & 0x3FFF) + 0x1000] >> 3;
+        y = ((D_800104AC[-ctx->angles->vx & 0x3FFF] >> 2) * 3) >> 2;
+        top = y - 196;
+        z1 = D_800104AC[((angle + 128) & 0x3FFF) + 0x1000] >> 3;
+        v[0].vx = x0;
+        v[0].vz = z0;
+        v[1].vx = x1;
+        v[1].vz = z1;
+        v[2].vx = x0;
+        v[2].vz = z0;
+        v[3].vx = x1;
+        v[3].vz = z1;
+        v[2].vy = y;
+        v[3].vy = y;
+        v[0].vy = top;
+        v[1].vy = top;
+
+        RotTransPers3(v, v + 1, v + 2, xy, xy + 1, xy + 2, &depth, &flag);
+        RotTransPers(v + 3, xy + 3, &depth, &flag);
+
+        poly = &D_800BD078->textured[D_800BD074->textured];
+        COMPASS_QUAD(0, 1, 2, 3, 0);
+    }
+    return ++D_800BD074->textured;
+}
+
+#undef COMPASS_QUAD
 
 extern Unk800C67A0 *D_800C67A0[];
 
