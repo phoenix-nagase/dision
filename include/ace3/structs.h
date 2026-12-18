@@ -250,9 +250,18 @@ typedef struct {
 } Unk800BCE54_244_0;
 
 typedef struct {
+    s32 minX, maxX, minY, maxY, minZ, maxZ;
+} WorldBounds;
+
+typedef struct {
+    char pad0[0x14];
+    s16 f14, f16;
+} TerrainCell;
+
+typedef struct {
     Unk800BCE54_244_0 *f0;
-    s32 f4;
-    s32 f8;
+    u16 *f4;
+    TerrainCell **f8;
 } Unk800BCE54_244;
 
 typedef struct {
@@ -290,7 +299,7 @@ typedef struct {
     u16 f290;
     u16 f292;
     char pad294[0xC];
-    s32 f2A0, f2A4, f2A8, f2AC, f2B0, f2B4;
+    WorldBounds bounds;
     s32 f2B8;
 } Unk800BCE54;
 
@@ -432,7 +441,9 @@ typedef struct {
     s32 f0, f4, f8;
     char padC[4];
     s32 f10;
-    char pad14[0x1C];
+    SVECTOR normal;
+    VECTOR contact;
+    s32 surface;
     s16 f30, f32, f34;
     char pad36[2];
     s16 f38, f3A, f3C;
