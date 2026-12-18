@@ -186,7 +186,80 @@ void func_8005BC64(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005BE0C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C270);
+void func_8005BE0C(void);
+void func_80073A30(void);
+
+void func_8005C270(void)
+{
+    Unk800B1FC4 *entry = &D_800B1FC4[D_800BCEA8];
+    s32 state;
+    u8 mode;
+
+    if (D_800BCE54->f4 == 0x400) {
+        func_8005BC64();
+        return;
+    }
+    if (D_800BCE54->f4 == 0x2000) {
+        func_8005BE0C();
+        return;
+    }
+    if (D_800BCE54->f4 == 0x1000)
+        return;
+    state = func_8006CB30();
+    mode = entry->f0;
+    if (mode != 7 && (~state & 0x200)) {
+        if (mode == 2 || mode == 3 ||
+            ((mode == 0 || mode == 1 || mode == 5 || mode == 6 || mode == 4) &&
+             D_800BCE54->fC < 300)) {
+            if (~state & 0x40) {
+                if (D_800BCE60->f12C & 0x40) {
+                    func_80073A30();
+                    func_8004291C(9);
+                    func_8002937C();
+                    D_800BCEB4->f14 = 0;
+                    D_800BCEB4->f1C = 0xFF;
+                }
+                if (D_800BCE54->fC & 0x10) {
+                    D_800BCE54->f14 = func_8003563C(D_800BCE54->f10, D_800BCE54->f14,
+                                                    0x50, 0xD0, 0x8300, "PRESS START BUTTON");
+                    D_800BCE54->f14 = func_8003563C(D_800BCE54->f10, D_800BCE54->f14,
+                                                    0x60, 0xD8, 0x8300, "FOR AUTO PILOT");
+                }
+            }
+        }
+    }
+    if (D_800BCE54->fC == 3600)
+        func_8004CEB0(10);
+    if (state & 0x7000)
+        func_80032F18(0x2000, 1);
+    else if (D_800BCE54->fC >= 5400)
+        func_80032F18(0x2000, 4);
+    else if (state & 0x80)
+        func_80032F18(0x2000, 2);
+    else if (state & 0x100)
+        func_80032F18(0x2000, 0x10);
+    else if (state & 0x200)
+        func_80032F18(0x2000, 0);
+    else if (entry->f0 == 7) {
+        if (D_800BCEB4->f8 >= 390) {
+            func_80032F18(0x2000, 2);
+            D_800BCEB4->f2F = 1;
+        }
+        if (D_800BCEB4->f8 < 0) {
+            func_80032F18(0x2000, 0x20);
+            D_800BCEB4->f2F = 0;
+        }
+        if (D_800BCE54->fC == 900) {
+            if (D_800BCEB4->fA == 1) {
+                func_80032F18(0x2000, 2);
+                D_800BCEB4->f2F = 1;
+            } else {
+                func_80032F18(0x2000, 0x20);
+                D_800BCEB4->f2F = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C5B0);
 
@@ -1174,7 +1247,64 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800684D4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800685C0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068800);
+/* The initialized tables in .data supply these small commons at link time. */
+u16 D_800BCDDC[4], D_800BCDE4[4], D_800BCDEC[4];
+u16 D_800BCDF4[4], D_800BCDFC[4], D_800BCE04[4];
+
+Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
+{
+    Unk800BD080_C8 *p;
+    s32 a, b, c;
+
+    p = func_800685C0(arg0, arg1, arg2, arg3);
+    if (p == 0) {
+        return 0;
+    }
+    if (~flags & 0x1000000) {
+        p->f35 |= 8;
+    }
+    if (flags & 0x2000000) {
+        p->f35 |= 0x20;
+    } else {
+        p->f35 |= 0x10;
+    }
+    if (flags & 0x4000000) {
+        p->f0 |= 0x80;
+    }
+    if (flags & 0x8000000) {
+        p->f0 |= 0x100;
+    }
+    p->f0 |= 8;
+    p->f6 = 0;
+    p->f7 = 0;
+    a = flags & 0xFF;
+    b = (flags >> 8) & 0xFF;
+    c = (flags >> 16) & 0xFF;
+    if (a == 2) {
+        a = func_80083DFC(arg1, p->f74) >= 5000;
+    }
+    switch (a) {
+    case 0:
+        p->f5 = 0;
+        p->f18 = D_800BCDEC[b];
+        p->f7C = D_800BCDDC[c];
+        p->f7E = D_800BCDE4[c];
+        p->f80 = 0x50000;
+        p->f84 = 0x1E00;
+        p->f88 = 0xE00;
+        break;
+    case 1:
+        p->f5 = a;
+        p->f18 = D_800BCE04[b];
+        p->f7C = D_800BCDF4[c];
+        p->f7E = D_800BCDFC[c];
+        p->f80 = 0x78000;
+        p->f84 = 0x1400;
+        p->f88 = 0x1400;
+        break;
+    }
+    return p;
+}
 
 Unk800BD080_C8 *func_800689E8(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
@@ -2119,7 +2249,6 @@ void func_800718E0(void)
 }
 
 extern void func_80029448(int);
-extern Unk800BD080_C8 *func_80068800(s32, void *, void *, s32, s32);
 
 void func_80071950(char *a0)
 {

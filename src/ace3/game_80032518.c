@@ -334,8 +334,7 @@ int func_80034040(void)
 void func_80034160(void)
 {
     Unk800BCE54 *p;
-    s32 *q;
-    s32 tmp;
+    u_long *tmp;
 
     D_800BCE54->f0 &= ~2;
     func_800339E0(func_80033104, D_800BCE54);
@@ -343,11 +342,10 @@ void func_80034160(void)
     if (D_800BCE54->f4 & 0x1000)
     {
         func_8003514C();
-        tmp = func_800353E8(((s32 *)D_800BCE60)[3], ((s32 *)D_800BCE54)[5]);
+        tmp = func_800353E8(D_800BCE60->fC, D_800BCE54->f14);
         p = D_800BCE54;
-        q = (s32 *)D_800BCE60;
-        ((s32 *)p)[5] = tmp;
-        q[0] |= 0x2000000;
+        p->f14 = tmp;
+        D_800BCE60->f0 |= 0x2000000;
 
         if (p->f0 & 0x20)
         {
@@ -520,9 +518,8 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800235F4);
 
 extern char D_800104AC[];
 extern char D_800235F4[];
-extern int func_8003563C(int, int, int, int, int, char *);
 
-int func_800353E8(int a0, int a1)
+u_long *func_800353E8(u_long *a0, u_long *a1)
 {
     int x;
     int y;

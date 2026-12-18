@@ -93,7 +93,8 @@ typedef struct {
     s32 f68;
     s32 f6C;
     s32 f70;
-    char pad74[8];
+    VECTOR *f74;
+    char pad78[4];
     s16 f7C;
     s16 f7E;
     s32 f80;
