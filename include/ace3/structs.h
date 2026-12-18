@@ -259,6 +259,17 @@ typedef struct {
 } TerrainCell;
 
 typedef struct {
+    VECTOR position;
+    SVECTOR rotation;
+    s32 count;
+    DVECTOR points[7];
+    s32 tileX, tileZ;
+    s32 offsetX, offsetZ;
+    u8 pad48[0x98];
+    SVECTOR vertices[7];
+} TerrainGrid;
+
+typedef struct {
     Unk800BCE54_244_0 *f0;
     u16 *f4;
     TerrainCell **f8;
