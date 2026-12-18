@@ -966,17 +966,17 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800390E4);
 
 void *func_8003916C(void *p)
 {
-    struct { int w[3]; int pad_; unsigned short h[3]; } loc;
+    Unk80071770 loc;
     unsigned int *wp = (unsigned int *)p;
     unsigned short *hp = (unsigned short *)p;
     unsigned int w;
 
-    loc.w[0] = wp[3] << 12;
-    loc.w[1] = wp[4] << 12;
-    loc.w[2] = wp[5] << 12;
-    loc.h[0] = hp[2];
-    loc.h[1] = hp[3];
-    loc.h[2] = hp[4];
+    loc.f0.vx = wp[3] << 12;
+    loc.f0.vy = wp[4] << 12;
+    loc.f0.vz = wp[5] << 12;
+    loc.f10.vx = hp[2];
+    loc.f10.vy = hp[3];
+    loc.f10.vz = hp[4];
 
     w = wp[0];
     if (((w >> 8) & 7) == 0) {

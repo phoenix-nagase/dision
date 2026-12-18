@@ -43,11 +43,7 @@ extern u16 *D_800BD0C0;
 extern s32 D_800BD0C4;
 s32 D_800BD058;
 Unk800BCEB4 *D_800BCEB4;
-char *D_800BD080;
-struct Elem_8006C99C {
-    int f;
-    int pad[14];
-};
+Unk800BD080 *D_800BD080;
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
 
@@ -2487,7 +2483,25 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     return sp->f4;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80068454);
+Unk800BD080_33E4 *func_80068454(int a0, int a1, unsigned short a2, int a3)
+{
+    u32 used = D_800BD080->f33E0;
+    s32 i;
+    Unk800BD080_33E4 *entry;
+
+    if (used == 0xFFFFFFFF)
+        return 0;
+    for (i = 0; used & (1U << i); i++)
+        ;
+    used |= 1U << i;
+    entry = &D_800BD080->f33E4[i];
+    D_800BD080->f33E0 = used;
+    entry->f0 = a3;
+    entry->f2 = a2;
+    entry->f4 = a1;
+    entry->f8 = a0;
+    return entry;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800684D4);
 
@@ -3087,7 +3101,23 @@ void func_8006AAFC(char *q)
                   *(int *)(p + 0x9C) / *(int *)(p + 0xA0));
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006ABB8);
+void func_8006ABB8(void)
+{
+    u32 active = D_800BD080->f1548;
+    Unk800BD080_C8 *slot;
+    s32 i;
+
+    if (!active)
+        return;
+    slot = D_800BD080->fC8;
+    for (i = 0; i < 32; i++, slot++) {
+        if (~active & (1U << i))
+            continue;
+        slot->f1C += slot->f38;
+        slot->f20 += slot->f3C;
+        slot->f24 += slot->f40;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006AC34);
 
@@ -3139,9 +3169,27 @@ u_long *func_8006C5EC(u_long *ot, u_long *prim)
     return func_80091370(buf6, ot, (POLY_FT4 *)r);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C6B8);
+void func_8006C6B8(int index, int flags, Unk80071770 *pose)
+{
+    Unk800BD080_C8 *slot = D_800BD080->fC8;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C740);
+    slot += index;
+
+    D_800BD080->f1548 |= 1U << index;
+    slot->f34 = flags;
+    slot->f35 = flags >> 8;
+    slot->f1C = pose->f0.vx;
+    slot->f20 = pose->f0.vy;
+    slot->f24 = pose->f0.vz;
+    slot->f2C = pose->f10.vx;
+    slot->f2E = pose->f10.vy;
+    slot->f30 = pose->f10.vz;
+}
+
+void func_8006C740(int index)
+{
+    D_800BD080->f1548 &= ~(1U << index);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C760);
 
@@ -3157,7 +3205,9 @@ const SVECTOR D_80024630[] = {
 
 void func_8006C99C(int a0)
 {
-    ((struct Elem_8006C99C *)(D_800BD080 + 0x15D4))[a0].f = 0;
+    Unk800BD080_15D0 *entry = &D_800BD080->f15D0[a0];
+
+    entry->life = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C9B8);

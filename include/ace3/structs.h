@@ -62,7 +62,8 @@ typedef struct {
     u8 f7;
     s16 f8;
     s16 fA;
-    char padC[0xC];
+    s32 surface;
+    SVECTOR normal;
     s16 f18;
     s16 f1A;
     s32 f1C;
@@ -100,14 +101,37 @@ typedef struct {
     s32 f80;
     s32 f84;
     s32 f88;
-    char pad8C[0xC];
+    s32 f8C, f90, f94;
     s32 f98;
     s32 f9C;
     s32 fA0;
 } Unk800BD080_C8;
 
-/* f0 is a flag word; the 0xA4-byte records of the 32 slots start at +0xC8. */
-typedef struct { s32 f0; u32 f4; u8 f8; char pad9[0xBF]; Unk800BD080_C8 fC8[32]; s32 f1548; } Unk800BD080;
+typedef struct {
+    s32 flags;
+    s32 life;
+    VECTOR start, end, velocity;
+    char pad38[4];
+} Unk800BD080_15D0;
+
+typedef struct {
+    s16 f0, f2;
+    s32 f4, f8;
+} Unk800BD080_33E4;
+
+typedef struct {
+    s32 f0;
+    u32 f4;
+    u8 f8;
+    char pad9[0xBF];
+    Unk800BD080_C8 fC8[32];
+    u32 f1548;
+    char pad154C[0x84];
+    Unk800BD080_15D0 f15D0[128];
+    u32 f33D0[4];
+    u32 f33E0;
+    Unk800BD080_33E4 f33E4[32];
+} Unk800BD080;
 
 typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
