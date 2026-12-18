@@ -12,9 +12,9 @@ Unk800BD098 *D_800BD098;
 Unk800BCE50 *D_800BCE50;
 extern Unk80071770 D_800C7BC8;
 extern Unk800C6D60 D_800C6D60;
-void *D_800BD088;
-void *D_800BD08C;
-void *D_800BD090;
+AxisState *D_800BD088;
+AxisOutput *D_800BD08C;
+AxisFilter *D_800BD090;
 Unk800BD094 *D_800BD094;
 extern Unk80071770 *D_800BD0A0;
 /* The two display buffers allocated by func_80063AF0 each occupy 0x9D4 bytes. */
@@ -1733,13 +1733,13 @@ void func_80066590(Unk80063E4C *ctx)
     delta = 0;
     if (player->f8.vy < height)
         delta = height - player->f8.vy;
-    frames = func_80066A74(delta, ((VECTOR *)player->f38)->vy + (((VECTOR *)player->f38)->vy >> 1));
+    frames = func_80066A74(delta, player->f38.vy + (player->f38.vy >> 1));
     if (D_800BCE60->f3AA == 9 || (func_8003A5C0() == 1 && D_800BCE60->f3AB == 9)) {
-        offset.vx = ((VECTOR *)player->f38)->vx * frames;
-        offset.vz = ((VECTOR *)player->f38)->vz * frames;
+        offset.vx = player->f38.vx * frames;
+        offset.vz = player->f38.vz * frames;
     } else {
-        offset.vx = (((VECTOR *)player->f38)->vx + (((VECTOR *)player->f38)->vx >> 1)) * frames;
-        offset.vz = (((VECTOR *)player->f38)->vz + (((VECTOR *)player->f38)->vz >> 1)) * frames;
+        offset.vx = (player->f38.vx + (player->f38.vx >> 1)) * frames;
+        offset.vz = (player->f38.vz + (player->f38.vz >> 1)) * frames;
     }
     camera = (VECTOR *)&D_800BCE54->f28->f4;
     point.vx = (player->f8.vx + offset.vx - camera->vx) >> 12;
@@ -2481,23 +2481,23 @@ void func_80069900(Unk8006A978 *p)
         if (p->f70 & 0x20) {
             a.f10 += 0x2AA;
             a.f12 += 0x2AA;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
             a.f12 -= 0x555;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
             a.f10 -= 0x2AA;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
             a.f12 += 0x555;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
         } else {
             a.f14 = 0;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
             a.f10 += 0x471;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
             a.f10 -= 0x8E3;
             a.f12 += 0x800;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
             a.f12 -= 0x1000;
-            func_80068E28(p->f6C, &a, p->f38, p->f70);
+            func_80068E28(p->f6C, &a, &p->f38, p->f70);
         }
         p->f18 = 0;
     }
@@ -2717,28 +2717,27 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006CB44);
 
 void func_8006CCE0(void)
 {
-    void *p;
+    AxisState *state;
+    AxisFilter *filter;
 
-    p = func_80027410(8);
-    D_800BD088 = p;
-    ((short *)p)[0] = 0;
-    ((short *)p)[1] = 0;
-    ((short *)p)[2] = 0;
-    ((short *)p)[3] = 0;
+    state = func_80027410(sizeof(AxisState));
+    D_800BD088 = state;
+    state->x = 0;
+    state->y = 0;
+    state->z = 0;
+    state->throttle = 0;
 
-    p = func_80027410(0x10);
-    D_800BD090 = p;
-    ((short *)p)[0] = 0;
-    ((short *)p)[1] = 0;
-    ((short *)p)[2] = 0;
-    ((short *)p)[3] = 0;
-    ((short *)p)[4] = 0;
-    ((short *)p)[5] = 0;
-    ((s32 *)p)[3] = 0;
+    filter = func_80027410(sizeof(AxisFilter));
+    D_800BD090 = filter;
+    filter->z = 0;
+    filter->x = 0;
+    filter->y = 0;
+    filter->throttle = 0;
+    filter->brake = 0;
+    filter->fA = 0;
+    filter->fC = 0;
 
-    p = func_80027410(0x10);
-    D_800BD08C = p;
-
+    D_800BD08C = func_80027410(sizeof(AxisOutput));
     D_800BD094 = func_80027410(0x70);
     D_800BD098 = func_80027410(0x3C);
     D_800BD0A0 = func_80027410(0x38);
@@ -2984,7 +2983,7 @@ void func_800713B0(s32 arg0)
     D_800C7BC8.f10.vx = obj->f18.vx;
     D_800C7BC8.f10.vy = obj->f18.vy;
     D_800C7BC8.f10.vz = obj->f18.vz;
-    func_8006B034(obj->f0, &D_800C7BC8, obj->f38, arg0);
+    func_8006B034(obj->f0, &D_800C7BC8, &obj->f38, arg0);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800714E0);
@@ -3073,7 +3072,7 @@ void func_80071950(char *a0)
     func_8002DB4C(0xE);
     func_80029448(1);
     func_80071770(r, &buf);
-    func_80068800(r->f0, &buf, r->f38, D_800BD098->f18, 0x10102);
+    func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x10102);
 }
 
 void func_80071A00(char *a0)
@@ -3093,7 +3092,7 @@ void func_80071A00(char *a0)
     func_8002DB4C(0x1A);
     func_80029448(10);
     func_80071770(r, &buf);
-    func_80068800(r->f0, &buf, r->f38, D_800BD098->f18, 0x7010102);
+    func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x7010102);
 }
 
 void func_80071AB0(char *a0)
@@ -3109,7 +3108,7 @@ void func_80071AB0(char *a0)
             func_8002DB4C(0xE);
             func_80029448(2);
             func_80071770(q, &buf);
-            func_80068C0C(q->f0, &buf, q->f38, D_800BD098->f18);
+            func_80068C0C(q->f0, &buf, &q->f38, D_800BD098->f18);
         }
     }
 }
@@ -3129,7 +3128,7 @@ void func_80071B54(char *a0)
     func_8002DB4C(0x10);
     func_80029448(3);
     func_80071770(s0, &buf);
-    func_80068C80(s0->f0, &buf, s0->f38, D_800BD098->f18);
+    func_80068C80(s0->f0, &buf, &s0->f38, D_800BD098->f18);
 }
 
 void func_80071BF8(char *arg)
@@ -3145,7 +3144,7 @@ void func_80071BF8(char *arg)
             func_8002DB4C(0xE);
             func_80029448(4);
             func_80071770(s0, &buf);
-            func_80068D0C(s0->f0, &buf, s0->f38, D_800BD098->f18);
+            func_80068D0C(s0->f0, &buf, &s0->f38, D_800BD098->f18);
         }
     }
 }
@@ -3167,7 +3166,7 @@ void func_80071C9C(char *a0)
     func_8002DB4C(0x10);
     func_80029448(5);
     func_80071770(s, &buf);
-    func_80068A58(s->f0, &buf, s->f38, D_800BD098->f18);
+    func_80068A58(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
 void func_80071D40(char *a0)
@@ -3187,7 +3186,7 @@ void func_80071D40(char *a0)
     func_8002DB4C(0xF);
     func_80029448(6);
     func_80071770(s, &buf);
-    func_80068AFC(s->f0, &buf, s->f38, D_800BD098->f18);
+    func_80068AFC(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
 extern void func_8008350C(void *, void *);
@@ -3231,7 +3230,7 @@ void func_80071EBC(char *a0)
     func_8002DB4C(0xE);
     func_80029448(8);
     func_80071770(s, &buf);
-    func_80068BA8(s->f0, &buf, s->f38, D_800BD098->f18);
+    func_80068BA8(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
 void func_80071F60(char *arg0)
@@ -3285,11 +3284,85 @@ void func_800720D4(int idx, int arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80072114);
+typedef struct {
+    s32 f0, f4;
+    u16 throttle;
+    s16 fA, fC;
+} Unk800C7BE8;
+
+extern Unk800C7BE8 D_800C7BE8;
+void func_800301F0(Unk800C7BE8 *);
+
+void func_80072114(void)
+{
+    Unk800BD094 *p = D_800BD094;
+    AxisOutput *out = D_800BD08C;
+
+    D_800C7BE8.f4 = D_800BD098->f2C;
+    D_800C7BE8.f0 = p->f48;
+    D_800C7BE8.throttle = out->throttle;
+    D_800C7BE8.fC = p->f30;
+    D_800C7BE8.fA = p->f34;
+    func_800301F0(&D_800C7BE8);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80072178);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80072780);
+void func_80072780(Unk80071770 *pose)
+{
+    SVECTOR forward;
+    MATRIX m;
+    VECTOR velocity;
+    Unk800BCE4C *player = D_800BCE5C[0];
+    Unk800BD094 *p = D_800BD094;
+    AxisState *state = D_800BD088;
+    AxisOutput *out = D_800BD08C;
+    AxisFilter *filter = D_800BD090;
+
+    player->f0 |= 0x1C000;
+    p->f30 = 0;
+    p->f32 = 0;
+    p->f34 = 0;
+    p->f38 = 0;
+    p->f3A = 0;
+    p->f3C = 0;
+    p->f4C = 0x1000;
+    out->x = 0;
+    out->y = 0;
+    out->z = 0;
+    out->fA = 0;
+    out->fC = 0;
+    out->throttle = 0x1000;
+    filter->z = 0;
+    filter->x = 0;
+    filter->y = 0;
+    filter->throttle = 0;
+    filter->brake = 0;
+    filter->fC = 0;
+    state->x = 0;
+    state->y = 0;
+    state->z = 0;
+    state->throttle = 0;
+    *(Unk80071770 *)&player->f8 = *pose;
+    p->f48 = 0x21000;
+    forward.vx = 0;
+    forward.vy = 0;
+    forward.vz = 0x1080;
+    func_80030778(&player->f18, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&forward);
+    gte_rtv0();
+    gte_stlvnl(&velocity);
+    velocity.vx <<= 5;
+    velocity.vy <<= 5;
+    velocity.vz <<= 5;
+    player->f38.vx = velocity.vx;
+    player->f38.vy = velocity.vy;
+    player->f38.vz = velocity.vz;
+    D_800BD094->f10 = 0;
+    D_800BD098->f24 = 0;
+    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)p);
+}
 
 void func_80072938(int arg, int a1)
 {
