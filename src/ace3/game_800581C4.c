@@ -263,7 +263,98 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005911C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800592E0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80059488);
+u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot)
+{
+    s32 page, clut;
+    s16 shade, time, duration;
+    s32 frames;
+    s16 width;
+    s32 i, height, u, v;
+    s32 left, top;
+    s32 x, y;
+    u32 rgb;
+
+    page = clut = 0;
+    shade = 128;
+    left = 32;
+    top = 100;
+    if (ctx->fA == 1) {
+        frames = ctx->f12[D_800BD054->f9F][D_800BD054->f10].f4
+               - ctx->f12[D_800BD054->f9F][D_800BD054->f10].f2 - 1;
+        shade = -(ctx->fC << 7) / frames + 128;
+        if (shade > 128)
+            shade = 128;
+        if (shade < 0)
+            shade = 0;
+    }
+    if (ctx->fA == 8) {
+        duration = ctx->f12[ctx->f9F][ctx->f10].f6[0];
+        /* Pulse amplitude. The tile loop reuses v for the texture coordinate. */
+        v = (u16)ctx->f12[ctx->f9F][ctx->f10].f6[1];
+        if (!duration) {
+            duration = 16;
+            v = 8;
+        }
+        time = 0;
+        if (ctx->fC < duration * 2)
+            time = ctx->fC;
+        shade = time * time * -(s16)v / (duration * duration)
+              + time * ((s16)v + (s16)v) / duration + 128;
+        if (shade > 255)
+            shade = 255;
+        if (shade < 0)
+            shade = 0;
+    }
+    rgb = (shade << 16) | (shade << 8) | shade;
+
+    /* The last tile row starts on the next texture page. */
+    for (i = 0; i < 20; i++) {
+        width = 64;
+        switch (i / 4) {
+        case 3: height = 46; break;
+        case 4: height = 24; break;
+        default: height = 70; break;
+        }
+        switch (ctx->f9F) {
+        case 0:
+            page = i < 16 ? 0x8C : 0x9C;
+            clut = !ctx->fA2[0][i] ? 0x4630 : 0x4670;
+            break;
+        case 1:
+            page = i < 16 ? 0x8E : 0x9E;
+            clut = !ctx->fA2[ctx->f9F][i] ? 0x46B0 : 0x46F0;
+            break;
+        }
+        x = left | ((i % 4) * width);
+        u = (i % 4) * width;
+        switch (i / 4) {
+        case 3:
+            y = top + 210;
+            v = 210;
+            break;
+        case 4:
+            y = top | 256;
+            v = 0;
+            break;
+        default:
+            y = top + height * (i / 4);
+            v = height * (i / 4);
+            break;
+        }
+        p[1] = page;
+        p[3] = (y << 16) | (s16)x;
+        p[4] = (clut << 16) | ((v & 255) << 8) | (u & 255);
+        p[5] = (height << 16) | width;
+        p[2] = rgb;
+        ((u8 *)p)[11] = 0x64;
+        ((u8 *)p)[7] = 0xE1;
+        ((u8 *)p)[6] = 0;
+        p[0] = ot[3] | 0x05000000;
+        ot[3] = ((u32)p << 8) >> 8;
+        p += 6;
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800598BC);
 
