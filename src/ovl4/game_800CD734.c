@@ -1,8 +1,6 @@
 #include "common.h"
 #include "ovl4/functions.h"
-
-/* Used by this file alone; defined in another. */
-extern int *D_800D1544;
+#include "ovl4/variables.h"
 
 INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CD734);
 
@@ -12,12 +10,11 @@ void func_800CDEFC(void)
 {
     unsigned i;
     int *p;
-    char *b;
+    Ovl4Text *b = D_800D1544;
 
-    b = (char *)D_800D1544;
-    b[0x451] = 0;
-    b[0x450] = 0;
-    p = (int *)D_800D1544 + 1;
+    b->row = 0;
+    b->column = 0;
+    p = D_800D1544->text.words;
     for (i = 0; i < 0x113; i++) {
         *p = 0;
         p++;
@@ -26,14 +23,14 @@ void func_800CDEFC(void)
 
 void func_800CDF38(void)
 {
-    int *base;
+    Ovl4Text *base;
     int *src;
     int *dst;
     unsigned i;
 
     base = D_800D1544;
-    dst = base + 1;
-    src = base + 0xC;
+    dst = base->text.words;
+    src = base->text.words + 11;
     for (i = 0; i < 0x108; i++)
     {
         *dst = *src;
@@ -47,33 +44,46 @@ void func_800CDF38(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CDF88);
+void func_800CDF88(void)
+{
+    Ovl4Text *p;
+    u8 row;
+
+    D_800D1544->column = 0;
+    p = D_800D1544;
+    row = p->row;
+    if (row >= 24) {
+        func_800CDF38();
+    } else {
+        p->row = row + 1;
+    }
+}
 
 void func_800CDFDC(void)
 {
-    *(unsigned char *)(D_800D1544 + 0x114) = 0;
+    D_800D1544->column = 0;
 }
 
 void func_800CDFEC(void)
 {
-    unsigned char *p = (unsigned char *)D_800D1544;
+    Ovl4Text *p = D_800D1544;
     unsigned char v;
 
-    v = p[0x450];
+    v = p->column;
     if (v == 0)
     {
-        p[0x450] = 0x2B;
-        p = (unsigned char *)D_800D1544;
-        v = p[0x451];
+        p->column = 0x2B;
+        p = D_800D1544;
+        v = p->row;
         if (v == 0)
         {
-            p[0x450] = 0;
+            p->column = 0;
             return;
         }
-        p[0x451] = v - 1;
+        p->row = v - 1;
         return;
     }
-    p[0x450] = v - 1;
+    p->column = v - 1;
 }
 
 void func_800CE040(void)
@@ -94,7 +104,6 @@ void func_800CE070(int a0, int a1)
         a1 = 0;
     if (a1 >= 0x19)
         a1 = 0x18;
-    /* D_800D1544 is re-read before each store: access it through a volatile cast */
-    *(char *)(*(int *)&D_800D1544 + 0x450) = a0;
-    *(char *)(*(int *)&D_800D1544 + 0x451) = a1;
+    D_800D1544->column = a0;
+    D_800D1544->row = a1;
 }

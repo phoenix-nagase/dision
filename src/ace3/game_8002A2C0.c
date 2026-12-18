@@ -7,7 +7,7 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCBBC *D_800BCBBC;
 Unk800BCBAC *D_800BCBAC;
-extern char D_800C5800[];
+extern SpuCommonAttr D_800C5800[];
 extern char D_800C6620[];
 extern short D_800B0500[];
 extern short D_8001B4B4[];
@@ -496,48 +496,64 @@ void func_8002D75C(void) {
     func_8002F254();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002D79C);
+void func_8002D79C(int arg)
+{
+    int volume;
+
+    D_800C5800->mask = 0x3C3;
+    D_800C5800->mvol.left = 0x3FFF;
+    D_800C5800->mvol.right = 0x3FFF;
+    if (arg != 0)
+        D_800C5800->cd.mix = 1;
+    else
+        D_800C5800->cd.mix = 0;
+    D_800C5800->cd.reverb = 0;
+    volume = D_800BCE60->f399 >> 1;
+    D_800C5800->cd.volume.right = volume;
+    D_800C5800->cd.volume.left = volume;
+    SpuSetCommonAttr(D_800C5800);
+}
 
 void func_8002D80C(short arg)
 {
-    *(int *)D_800C5800 = 3;
-    *(short *)(D_800C5800 + 4) = arg;
-    *(short *)(D_800C5800 + 6) = arg;
-    SpuSetCommonAttr((SpuCommonAttr *)D_800C5800);
+    D_800C5800->mask = 3;
+    D_800C5800->mvol.left = arg;
+    D_800C5800->mvol.right = arg;
+    SpuSetCommonAttr(D_800C5800);
 }
 
 void func_8002D844(int a) {
-    Unk800C5800 *p = (Unk800C5800 *)D_800C5800;
+    SpuCommonAttr *p = D_800C5800;
 
-    *(int *)p = 0xC0;
+    p->mask = 0xC0;
     a = a << 6;
-    p->f12 = a;
-    p->f10 = a;
-    SpuSetCommonAttr((SpuCommonAttr *)p);
+    p->cd.volume.right = a;
+    p->cd.volume.left = a;
+    SpuSetCommonAttr(p);
 }
 
 void func_8002D880(int a0)
 {
-    *(int *)D_800C5800 = 0x200;
+    D_800C5800->mask = 0x200;
     if (a0 != 0) {
-        *(int *)(D_800C5800 + 0x18) = 1;
+        D_800C5800->cd.mix = 1;
     } else {
-        *(int *)(D_800C5800 + 0x18) = 0;
+        D_800C5800->cd.mix = 0;
     }
-    SpuSetCommonAttr((SpuCommonAttr *)D_800C5800);
+    SpuSetCommonAttr(D_800C5800);
 }
 
 void func_8002D8C8(int a0)
 {
-    int *p;
+    SpuCommonAttr *p;
 
-    *(int *)D_800C5800 = 0x100;
-    p = (int *)D_800C5800;
+    D_800C5800->mask = 0x100;
+    p = D_800C5800;
     if (a0)
-        p[5] = 1;
+        p->cd.reverb = 1;
     else
-        p[5] = 0;
-    SpuSetCommonAttr((SpuCommonAttr *)D_800C5800);
+        p->cd.reverb = 0;
+    SpuSetCommonAttr(D_800C5800);
 }
 
 void func_8002D910(int addr, unsigned long *buf, unsigned long size)
@@ -611,7 +627,19 @@ void func_8002DAF4(void)
     SpuClearReverbWorkArea(D_800C65F4[0]);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DB4C);
+int func_8002DB4C(int a0)
+{
+    int c;
+
+    if ((unsigned)(a0 - 0x2E) < 4)
+        func_8002DBE0(a0);
+    c = *(u8 *)&D_800C5A10[a0];
+    if (c != 0xFF || (c = func_8002DD38()) != 0xFF) {
+        func_8002E514(a0, c);
+        return c;
+    }
+    return 0xFF;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DBE0);
 
@@ -619,7 +647,7 @@ int func_8002DC7C(int a0, int a1)
 {
     if (a1 == 0xFF)
         return a1;
-    func_8002E514(a0);
+    func_8002E514(a0, a1);
     return a1;
 }
 
@@ -627,11 +655,10 @@ int func_8002DCB0(int arg0)
 {
     int v;
 
-    v = func_8002DD38(arg0);
+    v = func_8002DD38();
     if (v == 0xFF)
         return 0xFF;
-    /* PROTO: declared with one argument; this call passes two */
-    ((int (*)(int, int))func_8002E514)(arg0, v);
+    func_8002E514(arg0, v);
     return v;
 }
 
@@ -645,7 +672,7 @@ int func_8002DCF8(int c) {
     return 0xFF;
 }
 
-int func_8002DD38(int arg)
+int func_8002DD38(void)
 {
     int i;
 
@@ -665,7 +692,16 @@ int func_8002DD7C(int a0)
     return D_800C5830[a0].b;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DDA8);
+int func_8002DDA8(s32 idx)
+{
+    u8 *p;
+
+    if ((unsigned)idx >= 24)
+        return 0xFF;
+    p = (u8 *)D_800C5830 + idx * 20;
+    p[1] = 2;
+    return idx;
+}
 
 void func_8002DDE0(void)
 {
@@ -1143,7 +1179,17 @@ void func_8002F6E4(int idx, int val)
     D_800C6630[idx].f = val;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F70C);
+extern unsigned char D_800B0964[];
+
+void func_8002F70C(int a0, int a1)
+{
+    unsigned short v;
+
+    v = D_800BCE5C[a1]->f48;
+    if (v < 0x30) {
+        D_800C6630[a0].f4 = D_800B0964[v & 0x3F];
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F770);
 

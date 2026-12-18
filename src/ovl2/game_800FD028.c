@@ -78,7 +78,17 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD770);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD7D0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD8F4);
+void func_800FD8F4(int arg)
+{
+    u8 *p = D_80112E1C;
+    Ovl2Gs *q = (Ovl2Gs *)D_80112DC4;
+    u8 *entry = p + (arg + p[5] * 4);
+    int index = entry[6];
+    int *table = q->f1DC;
+    int mode = 1;
+
+    func_800ED000(table[index], 0x3C0, 0x100, 0x300, mode);
+}
 
 void func_800FD958(void)
 {

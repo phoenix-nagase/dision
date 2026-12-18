@@ -1192,7 +1192,7 @@ typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 
 typedef struct { u32 f0; u8 f4; u8 f5; s16 f6; s32 f8[6]; } Unk800BD0B8_818;
 
 /* What D_800BD0B8 points to. */
-typedef struct { char pad0[0x818]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
+typedef struct { int f0; int *f4, *f8; char padC[4]; int *f10; char pad14[0x818 - 0x14]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
 
 /* What func_8005DCA8 draws: two sprites and three lines. */
 typedef struct {
@@ -1306,7 +1306,8 @@ typedef struct {
 } Unk800BCBB0;
 
 typedef struct {
-    int pad[9];
+    int f0, f4;
+    int pad8[7];
     int f;
     int pad2[13];
 } Ent92;

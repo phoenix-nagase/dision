@@ -538,7 +538,23 @@ void *func_8005E40C(void *a0, void *a1, void *a2)
     return (char *)s1 + 0x424;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E460);
+int func_8005E460(int a0, int a1, int a2)
+{
+    Unk800BCE54 *g;
+    unsigned short *p;
+    unsigned s0;
+
+    g = D_800BCE54;
+    p = (unsigned short *)((a1 << 9) + ((a0 << 1) + g->f244.f4));
+    s0 = *p;
+    if (a2) {
+        *p = a2 | (s0 & 0xFE00);
+        if (g->f0 & 2) {
+            func_8007EB30(a0, a1, a2, s0 & 0x1FF);
+        }
+    }
+    return s0 & 0x1FF;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E4CC);
 
