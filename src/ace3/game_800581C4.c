@@ -3095,7 +3095,299 @@ const SVECTOR D_800245C8[] = {
     {      0,       0, -0x1000, 0},
 };
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006A11C);
+typedef struct {
+    s32 x, y, z, flags;
+} CollisionTarget;
+
+typedef struct {
+    s32 reach, radiusSq;
+} CollisionRadius;
+
+typedef struct {
+    Unk800BD080_C8 *slot;
+    Unk800BCE4C *obj;
+} CollisionPair;
+
+/* The stores precede the count check. Pair 8 uses the first two words
+ * of the result vector, which only becomes live in the second pass. */
+typedef union {
+    CollisionPair pairs[9];
+    struct {
+        CollisionPair pairs[8];
+        VECTOR point;
+    } result;
+} CollisionWork;
+
+int func_8009B4EC(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
+
+#define SLOT_ABS(x) ((x) >= 0 ? (x) : -(x))
+
+void func_8006A11C(void)
+{
+    CollisionRadius radii[64];
+    CollisionWork work;
+    VECTOR hit;
+    u32 active;
+    CollisionTarget *targets = (CollisionTarget *)0x1F800000;
+    CollisionRadius *r = radii;
+    Unk800BCE4C *obj;
+    Unk800BD080_C8 *slot;
+    WorldBounds *bounds;
+    Unk800BCE54_244 *map;
+    u16 *tiles;
+    s32 i, j, count, pending = 0;
+    s32 flags, radius, speed, mask, dx, dy, dz, reachSq;
+    s32 x, y, z, vx, vy, vz;
+    s32 side, surface, result, start, end, index, limit;
+    s32 x0, z0, x1, z1;
+    const SVECTOR *normal;
+
+    active = D_800BD080->f1548;
+    if (!active)
+        return;
+    count = 0;
+    for (i = 0; i < 64; i++) {
+        s32 px, py, pz, flags;
+        Unk800BCE4C *obj = D_800BCE5C[i];
+        flags = obj->f0;
+        if ((flags & 0x4200) == 0x4200) {
+            count++;
+            radius = obj->f4A;
+            px = obj->f8.vx;
+            py = obj->f8.vy;
+            pz = obj->f8.vz;
+            px = px >> 12;
+            py = py >> 12;
+            pz = pz >> 12;
+            targets->x = px;
+            targets->y = py;
+            targets->z = pz;
+            targets->flags = flags;
+            targets++;
+            r->reach = radius * 3;
+            r->radiusSq = radius * radius;
+            r++;
+        }
+    }
+
+    slot = D_800BD080->fC8;
+    for (i = 0; i < 32; i++, slot++) {
+        s32 x, y, z;
+        if (~active & (1U << i))
+            continue;
+        vx = slot->f38;
+        vy = slot->f3C;
+        vz = slot->f40;
+        j = (SLOT_ABS(vx) + SLOT_ABS(vy) + SLOT_ABS(vz)) >> 13;
+        speed = j;
+        targets = (CollisionTarget *)0x1F800000;
+        r = radii;
+        x = (slot->f1C + vx) >> 12;
+        y = (slot->f20 + vy) >> 12;
+        z = (slot->f24 + vz) >> 12;
+        mask = slot->f6C & 0x1C0;
+        reachSq = speed * speed / 9;
+        for (j = 0; j < count; j++, targets++, r++) {
+            Unk800BCE4C *obj;
+            s32 extent;
+            s32 accept = ~mask & 0x1C0;
+            flags = targets->flags;
+            if (!(flags & accept))
+                continue;
+            dx = targets->x - x;
+            dy = targets->y - y;
+            dz = targets->z - z;
+            if (SLOT_ABS(dx) + SLOT_ABS(dy) + SLOT_ABS(dz) > r->reach + speed)
+                continue;
+            extent = r->radiusSq;
+            if (dx * dx + dy * dy + dz * dz > extent + reachSq)
+                continue;
+            obj = D_800BCE5C[flags & 0x3F];
+            if (!(flags & 0x1800)) {
+                obj->f54 |= (u16)slot->f1A;
+                obj->f50 = slot->f6C;
+                slot->f1C = x << 12;
+                slot->f20 = y << 12;
+                slot->f24 = z << 12;
+                slot->f8C = slot->f38;
+                slot->f90 = slot->f3C;
+                slot->f94 = slot->f40;
+                slot->f38 = 0;
+                slot->f3C = 0;
+                slot->f40 = 0;
+                slot->f0 |= 2;
+                slot->f18 = 0;
+                slot->f4 = 2;
+                slot->f8 = 0;
+                slot->fA = 0;
+            } else {
+                work.pairs[pending].slot = slot;
+                work.pairs[pending].obj = obj;
+                if (pending < 8)
+                    pending++;
+            }
+        }
+    }
+
+    for (i = 0; i < pending; i++) {
+        Unk800BD080_C8 *slot;
+        obj = work.pairs[i].obj;
+        slot = work.pairs[i].slot;
+        if ((obj->f0 & 0x1020) == 0x1020 && (~obj->f5 & 2)) {
+            result = func_8009B4EC((VECTOR *)&slot->f1C, (VECTOR *)&slot->f38,
+                                   (Unk8009B4EC *)obj, &work.result.point, (u_long *)0x1F800000);
+        } else {
+            work.result.point.vx = slot->f1C;
+            work.result.point.vy = slot->f20;
+            work.result.point.vz = slot->f24;
+            result = 0;
+        }
+        if (result <= 0x7FFFFFFE) {
+            obj->f54 |= (u16)slot->f1A;
+            obj->f50 = slot->f6C;
+            slot->f1C = work.result.point.vx;
+            slot->f20 = work.result.point.vy;
+            slot->f24 = work.result.point.vz;
+            slot->f8C = slot->f38;
+            slot->f90 = slot->f3C;
+            slot->f94 = slot->f40;
+            slot->f38 = 0;
+            slot->f3C = 0;
+            slot->f40 = 0;
+            slot->f18 = 0;
+            slot->f8 = 0;
+            slot->fA = 0;
+            slot->f0 |= 2;
+            slot->f4 = 2;
+        }
+    }
+
+    bounds = &D_800BCE54->bounds;
+    map = &D_800BCE54->f244;
+    tiles = map->f4;
+    slot = D_800BD080->fC8;
+    for (i = 0; i < 32; i++, slot++) {
+        s32 px, py, pz;
+        side = 0;
+        if (~active & (1U << i))
+            continue;
+        px = slot->f1C;
+        py = slot->f20;
+        pz = slot->f24;
+        x = slot->f38 + px;
+        y = slot->f3C + py;
+        z = slot->f40 + pz;
+        surface = 0;
+        if (x < bounds->minX) {
+            side = 1;
+            surface = 4;
+            x = bounds->minX;
+        }
+        if (x > bounds->maxX) {
+            side = 2;
+            surface = 4;
+            x = bounds->maxX;
+        }
+        if (y < bounds->minY) {
+            side = 3;
+            surface = 3;
+            y = bounds->minY;
+        }
+        if (y > bounds->maxY) {
+            side = 4;
+            surface = 1;
+            y = bounds->maxY;
+        }
+        if (z < bounds->minZ) {
+            side = 5;
+            surface = 4;
+            z = bounds->minZ;
+        }
+        if (z > bounds->maxZ) {
+            side = 6;
+            surface = 4;
+            z = bounds->maxZ;
+        }
+        if (side) {
+            slot->f0 |= 4;
+            normal = &D_800245C8[side];
+            slot->f18 = 0;
+            slot->f1C = x;
+            slot->f20 = y;
+            slot->f24 = z;
+            slot->normal.vx = normal->vx;
+            slot->normal.vy = normal->vy;
+            slot->normal.vz = normal->vz;
+            D_800BD0C4 = surface;
+            slot->surface = surface;
+            slot->f8C = slot->f38;
+            slot->f90 = slot->f3C;
+            slot->f94 = slot->f40;
+            slot->f38 = 0;
+            slot->f3C = 0;
+            slot->f40 = 0;
+            slot->f4 = 2;
+            slot->f8 = 0;
+            slot->fA = 0;
+            continue;
+        }
+        x0 = (px >> 23) + 0x80;
+        z0 = (pz >> 23) + 0x80;
+        x1 = (x >> 23) + 0x80;
+        z1 = (z >> 23) + 0x80;
+        if (x0 < 0) x0 &= 7;
+        if (z0 < 0) z0 &= 7;
+        if (x1 < 0) x1 &= 7;
+        if (z1 < 0) z1 &= 7;
+        if (x0 >= 256) x0 = (x0 & 7) + 248;
+        if (z0 >= 256) z0 = (z0 & 7) + 248;
+        if (x1 >= 256) x1 = (x1 & 7) + 248;
+        if (z1 >= 256) z1 = (z1 & 7) + 248;
+        start = x0 + (z0 << 8);
+        end = x1 + (z1 << 8);
+        work.result.point.vx = x;
+        work.result.point.vy = y;
+        work.result.point.vz = z;
+        if (start == end) {
+            TerrainCell *cell;
+            s32 h1, h2;
+            index = tiles[start] & 0x1FF;
+            if (!index)
+                continue;
+            cell = map->f8[index];
+            h1 = py >> 12;
+            limit = cell->f16;
+            h2 = y >> 12;
+            if (h1 < limit && h2 < limit)
+                continue;
+            side = func_8009A5D0(&slot->f1C, (s32 *)&work.result.point, (s32 *)&hit, 0x1F800000);
+        } else {
+            side = func_8009A800((VECTOR *)&slot->f1C, &work.result.point, &hit, 0x1F800000);
+        }
+        if (side <= 0x7FFFFFFE) {
+            slot->f0 |= 4;
+            slot->f18 = 0;
+            slot->f1C = hit.vx;
+            slot->f20 = hit.vy;
+            slot->f24 = hit.vz;
+            slot->f8C = slot->f38;
+            slot->f90 = slot->f3C;
+            slot->f94 = slot->f40;
+            slot->f38 = 0;
+            slot->f3C = 0;
+            slot->f40 = 0;
+            slot->normal.vx = D_800BD0C0[0];
+            slot->normal.vy = D_800BD0C0[1];
+            slot->normal.vz = D_800BD0C0[2];
+            slot->surface = D_800BD0C4;
+            slot->f4 = 2;
+            slot->f8 = 0;
+            slot->fA = 0;
+        }
+    }
+}
+
+#undef SLOT_ABS
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006A978);
 
