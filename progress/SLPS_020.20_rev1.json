@@ -3,7 +3,7 @@
 "total_code": 977920,
 "matched_code": 310672,
 "total_data": 1230112,
-"matched_data": 2956,
+"matched_data": 3068,
 "total_functions": 3049,
 "matched_functions": 1751,
 "complete_code": 6608,
@@ -12,7 +12,7 @@
 "complete_units": 41,
 "fuzzy_match_percent": 31.768651832460733,
 "matched_code_percent": 31.768651832460733,
-"matched_data_percent": 0.2403033219739341,
+"matched_data_percent": 0.24940818397024012,
 "matched_functions_percent": 57.4286651361102,
 "complete_code_percent": 0.6757198952879581,
 "complete_data_percent": 0.018860071278062485
@@ -11983,8 +11983,8 @@
 "matched_code": 27484,
 "matched_code_percent": 24.433697236940365,
 "total_data": 784,
-"matched_data": 168,
-"matched_data_percent": 21.428571428571427,
+"matched_data": 280,
+"matched_data_percent": 35.714285714285715,
 "total_functions": 220,
 "matched_functions": 104,
 "matched_functions_percent": 47.27272727272727,
@@ -11998,12 +11998,12 @@
 "sections": [
 {
 "name": ".rodata",
-"size": 168,
+"size": 280,
 "fuzzy_match_percent": 100.0
 },
 {
 "name": ".rodata (assembly)",
-"size": 616,
+"size": 504,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -32213,7 +32213,7 @@
 "total_code": 566916,
 "matched_code": 164784,
 "total_data": 202204,
-"matched_data": 1868,
+"matched_data": 1980,
 "total_functions": 1726,
 "matched_functions": 904,
 "complete_code": 3340,
@@ -32222,7 +32222,7 @@
 "complete_units": 24,
 "fuzzy_match_percent": 29.066740046144403,
 "matched_code_percent": 29.066740046144403,
-"matched_data_percent": 0.9238195090107021,
+"matched_data_percent": 0.9792091155466757,
 "matched_functions_percent": 52.37543453070683,
 "complete_code_percent": 0.589152537589343,
 "complete_data_percent": 0.057367806769401196

@@ -2786,7 +2786,7 @@ int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     VECTOR v0;
     VECTOR v1;
     int r;
-    int t;
+    u16 *t;
     Unk800BCE54_244 *q;
 
     q = &D_800BCE54->f244;

@@ -24,12 +24,12 @@ void func_80032518(int a0)
 
     switch (a0) {
     case 6:
-        D_800BCE54->f2A0 = 0x80000001;
-        D_800BCE54->f2A4 = 0x7FFFFFFF;
-        D_800BCE54->f2A8 = 0x80000001;
-        D_800BCE54->f2AC = 0;
-        D_800BCE54->f2B0 = 0x80000001;
-        D_800BCE54->f2B4 = 0x7FFFFFFF;
+        D_800BCE54->bounds.minX = 0x80000001;
+        D_800BCE54->bounds.maxX = 0x7FFFFFFF;
+        D_800BCE54->bounds.minY = 0x80000001;
+        D_800BCE54->bounds.maxY = 0;
+        D_800BCE54->bounds.minZ = 0x80000001;
+        D_800BCE54->bounds.maxZ = 0x7FFFFFFF;
         D_800BCE54->f0 |= 0x18;
         r[0x7C/4] = 0x80000001;
         r[0x80/4] = 0xFF6E0000;
@@ -41,12 +41,12 @@ void func_80032518(int a0)
     case 32:
     case 47:
     case 53:
-        D_800BCE54->f2A0 = 0x80000001;
-        D_800BCE54->f2A4 = 0x7FFFFFFF;
-        D_800BCE54->f2A8 = 0xFF48A000;
-        D_800BCE54->f2AC = 0x1770000;
-        D_800BCE54->f2B0 = 0x80000001;
-        D_800BCE54->f2B4 = 0x7FFFFFFF;
+        D_800BCE54->bounds.minX = 0x80000001;
+        D_800BCE54->bounds.maxX = 0x7FFFFFFF;
+        D_800BCE54->bounds.minY = 0xFF48A000;
+        D_800BCE54->bounds.maxY = 0x1770000;
+        D_800BCE54->bounds.minZ = 0x80000001;
+        D_800BCE54->bounds.maxZ = 0x7FFFFFFF;
         D_800BCE54->f0 |= 0x10;
         r[0x7C/4] = 0xDE96E000;
         r[0x80/4] = 0xFF5D4000;
@@ -56,12 +56,12 @@ void func_80032518(int a0)
         r[0x94/4] = 0x11764000;
         return;
     case 55:
-        D_800BCE54->f2A0 = 0x80000001;
-        D_800BCE54->f2A4 = 0x7FFFFFFF;
-        D_800BCE54->f2A8 = 0xFF48A000;
-        D_800BCE54->f2AC = 0x1770000;
-        D_800BCE54->f2B0 = 0x80000001;
-        D_800BCE54->f2B4 = 0x7FFFFFFF;
+        D_800BCE54->bounds.minX = 0x80000001;
+        D_800BCE54->bounds.maxX = 0x7FFFFFFF;
+        D_800BCE54->bounds.minY = 0xFF48A000;
+        D_800BCE54->bounds.maxY = 0x1770000;
+        D_800BCE54->bounds.minZ = 0x80000001;
+        D_800BCE54->bounds.maxZ = 0x7FFFFFFF;
         D_800BCE54->f0 |= 0x10;
         r[0x7C/4] = 0x80000001;
         r[0x80/4] = 0xFF5D4000;
@@ -74,12 +74,12 @@ void func_80032518(int a0)
     case 58:
         {
             Unk800BCE54 *d = D_800BCE54;
-            d->f2A0 = 0x80000001;
-            d->f2A4 = 0x7FFFFFFF;
-            d->f2A8 = 0x80000001;
-            d->f2AC = 0x7FFFFFFF;
-            d->f2B0 = 0x80000001;
-            d->f2B4 = 0x7FFFFFFF;
+            d->bounds.minX = 0x80000001;
+            d->bounds.maxX = 0x7FFFFFFF;
+            d->bounds.minY = 0x80000001;
+            d->bounds.maxY = 0x7FFFFFFF;
+            d->bounds.minZ = 0x80000001;
+            d->bounds.maxZ = 0x7FFFFFFF;
             r[0] |= 0x1000;
             r[0x7C/4] = 0x80000001;
             r[0x80/4] = 0x80000001;
@@ -97,12 +97,12 @@ void func_80032518(int a0)
         r[0x8C/4] = 0x7FFFFFFF;
         r[0x90/4] = 0;
         r[0x94/4] = 0x7FFFFFFF;
-        D_800BCE54->f2A0 = 0x80000001;
-        D_800BCE54->f2A4 = 0x7FFFFFFF;
-        D_800BCE54->f2A8 = 0x80000001;
-        D_800BCE54->f2AC = 0x7FFFFFFF;
-        D_800BCE54->f2B0 = 0x80000001;
-        D_800BCE54->f2B4 = 0x7FFFFFFF;
+        D_800BCE54->bounds.minX = 0x80000001;
+        D_800BCE54->bounds.maxX = 0x7FFFFFFF;
+        D_800BCE54->bounds.minY = 0x80000001;
+        D_800BCE54->bounds.maxY = 0x7FFFFFFF;
+        D_800BCE54->bounds.minZ = 0x80000001;
+        D_800BCE54->bounds.maxZ = 0x7FFFFFFF;
         return;
     }
 }

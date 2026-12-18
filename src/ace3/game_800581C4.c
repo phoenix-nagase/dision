@@ -1061,7 +1061,7 @@ int func_8005E460(int a0, int a1, int a2)
     unsigned s0;
 
     g = D_800BCE54;
-    p = (unsigned short *)((a1 << 9) + ((a0 << 1) + g->f244.f4));
+    p = (u16 *)((a1 << 9) + ((a0 << 1) + (s32)g->f244.f4));
     s0 = *p;
     if (a2) {
         *p = a2 | (s0 & 0xFE00);
@@ -2610,7 +2610,15 @@ void func_80069FC0(void) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80069FC8);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_800245C8);
+const SVECTOR D_800245C8[] = {
+    {      0,       0,       0, 0},
+    { 0x1000,       0,       0, 0},
+    {-0x1000,       0,       0, 0},
+    {      0,  0x1000,       0, 0},
+    {      0, -0x1000,       0, 0},
+    {      0,       0,  0x1000, 0},
+    {      0,       0, -0x1000, 0},
+};
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006A11C);
 
@@ -2697,7 +2705,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C740);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C760);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_80024630);
+const SVECTOR D_80024630[] = {
+    {      0,       0,       0, 0},
+    { 0x1000,       0,       0, 0},
+    {-0x1000,       0,       0, 0},
+    {      0,  0x1000,       0, 0},
+    {      0, -0x1000,       0, 0},
+    {      0,       0,  0x1000, 0},
+    {      0,       0, -0x1000, 0},
+};
 
 void func_8006C99C(int a0)
 {
@@ -2915,7 +2931,7 @@ s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
 
     x = (a0->x >> 23) + 0x80;
     z = (a0->z >> 23) + 0x80;
-    tab = *(u16 **)((char *)D_800BCE54 + 0x248);
+    tab = D_800BCE54->f244.f4;
     if (x < 0) x &= 7;
     if (z < 0) z &= 7;
     if (x >= 0x100) x = (x & 7) + 0xF8;
