@@ -117,7 +117,38 @@ void func_80026050(void)
     ClearOTagR((u_long *)q, 3);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800260C0);
+typedef struct {
+    int f0;
+    int f4;
+    char pad[0x1C];
+    int f24;
+    int f28;
+} FrameCounters;
+
+void func_800260C0(void)
+{
+    char *s;
+    int f0;
+    FrameCounters *p;
+
+    s = (char *)D_800BCE58 + ((FrameCounters *)D_800BCE60)->f4 * 0x1014;
+    PutDispEnv(*(void **)(s + 4));
+    PutDrawEnv(*(void **)s);
+    if (~((FrameCounters *)D_800BCE60)->f0 & 4) {
+        DrawOTag((u_long *)(s + 0x10));
+    }
+    p = (FrameCounters *)D_800BCE60;
+    f0 = p->f0;
+    if (~f0 & 0x20000000) {
+        if (~f0 & 0x2000000) {
+            p->f28 = p->f28 + 1;
+        } else {
+            p->f0 = f0 & 0xFDFFFFFF;
+        }
+        p = (FrameCounters *)D_800BCE60;
+    }
+    p->f24 = p->f24 + 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", main);
 

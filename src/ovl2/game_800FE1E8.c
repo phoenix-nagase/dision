@@ -88,7 +88,35 @@ int func_800FE564(void)
     return v;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE584);
+extern void (*D_80111758[])(void);
+
+
+void func_800FE584(void)
+{
+    u8 *p;
+    Ovl2Gs *q;
+    Unk800BCE60 *r;
+
+    D_80111758[D_80112E1C[0]]();
+
+    p = D_80112E1C;
+
+    switch (p[1]) {
+    case 1:
+        r = (Unk800BCE60 *)D_800BCE60;
+        q = (Ovl2Gs *)D_80112DC4;
+        q->f84 = 2;
+        q->f86 = 0;
+        r->f38C = *(p + (p[4] + (p[5] << 2)) + 6);
+        func_80027538(q->f28);
+        break;
+    case 2:
+        ((Ovl2Gs *)D_80112DC4)->f7C = 0;
+        ((Ovl2Gs *)D_80112DC4)->f7D = 0;
+        func_80027538(((Ovl2Gs *)D_80112DC4)->f28);
+        break;
+    }
+}
 
 int func_800FE668(int a0, int a1)
 {

@@ -1,3 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_s_gvex", SpuGetVoiceEnvelope);
+extern unsigned int D_801948D8;
+
+void SpuGetVoiceEnvelope(int voice, short *out)
+{
+    *out = *(unsigned short *)((voice << 4) + D_801948D8 + 0xC);
+}

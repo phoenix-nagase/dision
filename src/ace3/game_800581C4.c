@@ -590,7 +590,70 @@ int func_8005EAB8(int a0, int a1, int a2) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EB20);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EBB8);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_8002456C);
+
+extern char D_8002456C[];
+extern char D_800BCDCC[];
+extern int printf(const char *fmt, ...);
+extern void func_8005EB20(unsigned short *dst, unsigned short *src, int len, int a, int b);
+
+void func_8005EBB8(int arg0, short *p, int n)
+{
+    unsigned short a[0x400];
+    unsigned short b[0x400];
+    RECT st;
+    RECT rect;
+    int s1, s2, s6, s7, i, k;
+
+    st = *(RECT *)D_800BCDCC;
+    DrawSync(0);
+    if (StoreImage(&st, (u_long *)a) == -1)
+        printf(D_8002456C);
+    DrawSync(0);
+    s2 = 0x140;
+    s6 = 0x180;
+    s1 = 0;
+    s7 = 0xF0;
+    i = 0;
+    do {
+        func_8005EB20(b, a, 0x400, arg0, rsin(i << 6));
+        if (i & 1) {
+            rect.x = s1;
+            s1 += 0x40;
+            rect.y = s7;
+            rect.w = 0x10;
+            rect.h = 0x10;
+            if (s1 >= 0x100) {
+                s1 = 0;
+                s7 = 0x1F0;
+            }
+            LoadImage(&rect, (u_long *)b);
+            rect.x += 0x10;
+            LoadImage(&rect, (u_long *)(b + 0x100));
+            rect.x += 0x10;
+            LoadImage(&rect, (u_long *)(b + 0x200));
+            rect.x += 0x10;
+            LoadImage(&rect, (u_long *)(b + 0x300));
+        } else {
+            rect.x = s2;
+            s2 += 0x10;
+            rect.h = 0x40;
+            rect.y = s6;
+            rect.w = 0x10;
+            if (s2 >= 0x180) {
+                s2 = 0x140;
+                s6 += 0x40;
+            }
+            LoadImage(&rect, (u_long *)b);
+        }
+        i++;
+        DrawSync(0);
+    } while (i < 0x10);
+    for (k = 0; k < n; k++) {
+        p[3] = a[p[0]];
+        p += 6;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EDC8);
 
@@ -1674,7 +1737,7 @@ void func_8006C5B4(void)
     func_800684D4();
 }
 
-void func_8006C5EC(u_long *ot, u_long *prim)
+u_long *func_8006C5EC(u_long *ot, u_long *prim)
 {
     Unk80090A74 buf1[129];
     Unk80090A74 buf2[129];
@@ -1689,7 +1752,7 @@ void func_8006C5EC(u_long *ot, u_long *prim)
     r = func_80090BF8(buf2, ot, (POLY_FT4 *)r);
     r = func_80090ED0(buf3, ot, (POLY_FT4 *)r);
     r = func_800911B0(buf4, ot, r);
-    func_80091370(buf6, ot, (POLY_FT4 *)r);
+    return func_80091370(buf6, ot, (POLY_FT4 *)r);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C6B8);

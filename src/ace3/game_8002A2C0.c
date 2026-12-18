@@ -31,7 +31,7 @@ u8 D_800BCE8E;
 u8 D_800BCE8F;
 extern int D_800C65F4[];
 extern Ent92 D_800C6630[];
-int *D_800BCBA8;
+Unk800BCBA8 *D_800BCBA8;
 int *D_800BCBB4;
 extern Unk6570 D_800C6570[32];
 unsigned char D_800BCE98;
@@ -81,7 +81,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B46C);
 
 int func_8002B504(void)
 {
-    int v = D_800BCBA8[3];
+    int v = D_800BCBA8->fC;
     if (v == 5)
         v = -1;
     return v;

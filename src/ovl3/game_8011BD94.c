@@ -1,14 +1,87 @@
 #include "common.h"
 #include "ovl3/structs.h"
 #include "ovl3/functions.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
-extern void *D_800BD054;
+extern struct S_800BD054 *D_800BD054;
 extern char D_8011E98C[];
 extern char D_8011E994[];
-extern int *D_800BD050;
+extern Ovl3State *D_800BD050;
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011BD94);
+extern Unk800BCE60 *D_800BCE60;
+extern Unk800BCE48 *D_800BCE48;
+extern RECT D_8011EA3C;
+extern RECT D_8011EA44;
+extern int func_80027478(int);
+extern int func_8011C05C(int, int, int, unsigned int, short, short, short, short, short, short, short, short);
+extern void func_8011C260(void);
+extern int func_8011C2F0(int);
+extern int func_8011CB5C(int);
+extern int func_8011C2B4(void);
+extern int func_8011C2D8(void);
+extern int func_800A8318(RECT *, u_char, u_char, u_char);
+
+int func_8011BD94(void)
+{
+    int v;
+    switch (D_800BD050->state) {
+    case 0:
+        v = func_80027478(0);
+        func_8011C05C(D_800BD050->f58, D_800BD050->f5C, v, 0xD740,
+                      D_800BD050->s[0], D_800BD050->s[1], D_800BD050->s[2],
+                      D_800BD050->s[3], D_800BD050->s[4], D_800BD050->s[5],
+                      D_800BD050->s[6], D_800BD050->s[7]);
+        func_8011C260();
+        D_800BD050->state = 1;
+        break;
+    case 1:
+        if (D_800BCE60->f4 == 0) {
+            D_800BCE60->f4 = 0;
+            if (func_8011C2F0(1)) {
+                D_800BD050->state = 2;
+            } else if (D_800BD054->fA0 == 1) {
+                D_800BD050->state = 3;
+            }
+        }
+        D_800BD054->f4 = D_800BD054->f4 + 1;
+        break;
+    case 2:
+        if (D_800BCE60->f12C & 0x40)
+            D_800BD054->fA0 = 1;
+        if (func_8011CB5C(0))
+            D_800BD050->state = 3;
+        break;
+    case 3:
+        func_8011C2B4();
+        func_8011C2D8();
+        D_8011EA3C.x = 0;
+        D_8011EA3C.w = 0x140;
+        D_8011EA3C.y = 0;
+        D_8011EA3C.h = 0xF0;
+        func_800A8318(&D_8011EA3C, 0, 0, 0);
+        if (D_800BCE60->f4 != 0)
+            return 0;
+        D_800BD050->state = 4;
+        break;
+    case 4:
+        func_8011C2D8();
+        D_8011EA44.x = 0;
+        D_8011EA44.w = 0x140;
+        D_8011EA44.y = 0;
+        D_8011EA44.h = 0xF0;
+        func_800A8318(&D_8011EA44, 0, 0, 0);
+        D_800BD050->state = 5;
+        break;
+    case 5:
+        D_800BCE60->f0 &= 0xEFFFFFFF;
+        D_800BCE48->f4 = 0;
+        D_800BCE48->f14 = 2;
+        D_800BCE48->f0 |= 5;
+        return 1;
+    }
+    return 0;
+}
 
 int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, short q2, short q3, short q4, short q5, short q6, short q7)
 {
@@ -42,7 +115,44 @@ int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, s
     return a2;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011C100);
+void func_8011C100(void *arg)
+{
+    int *a = arg;
+    struct S_800BD054 *p;
+    int i, j, k;
+
+    p = D_800BD054;
+    p->fCC = a[1];
+    p->fD0 = a[2];
+    p->fD4 = a[3];
+    p->fA1 = *(unsigned char *)a;
+    D_800BD054->f9E = 0;
+    D_800BD054->f9F = 0;
+    D_800BD054->fA0 = 0;
+    D_800BD054->fA = 0;
+    D_800BD054->fC = 0;
+    D_800BD054->f4 = 0;
+    D_800BD054->f1 = 0;
+    D_800BD054->f0 = 0;
+    D_800BD054->f10 = 0;
+    D_800BD054->f8 = 0;
+    D_800BD054->f10 = 0;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 5; j++) {
+            D_800BD054->sub[i][j].a = 0;
+            D_800BD054->sub[i][j].b = 0;
+            D_800BD054->sub[i][j].c = 0;
+            for (k = 0; k < 4; k++) {
+                D_800BD054->sub[i][j].d[k] = -1;
+            }
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 20; j++) {
+            D_800BD054->arr[i][j] = 0;
+        }
+    }
+}
 
 void func_8011C260(void) {
     void *s = D_800BD054;
@@ -122,7 +232,7 @@ INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011E744);
 int func_8011E7FC(void)
 {
     func_8002C6A8(0, 0);
-    func_800A8440(D_8011E98C, D_800BD050[0x18]);
-    func_800A8440(D_8011E994, D_800BD050[0x19]);
+    func_800A8440(D_8011E98C, D_800BD050->f60);
+    func_800A8440(D_8011E994, D_800BD050->f64);
     return 1;
 }

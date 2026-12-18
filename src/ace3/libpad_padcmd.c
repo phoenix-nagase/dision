@@ -80,4 +80,9 @@ void func_8009DD98(char *p, char v)
     p[0x36] = 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009DDB8);
+void func_8009DDB8(char *p)
+{
+    p[0x37] = 0x4B;
+    *(int *)(p + 0x2C) = 0;
+    p[0x36] = 0;
+}

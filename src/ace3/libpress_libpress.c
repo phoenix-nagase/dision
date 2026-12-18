@@ -135,7 +135,34 @@ int DecDCToutCallback(void(*a)()) {
     DMACallback(1, (int)a);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACB58);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253C4);
+
+extern char D_800253C4[];
+extern int printf(const char *, ...);
+
+void func_800ACB58(int option)
+{
+    switch (option) {
+    case 0:
+        *D_800BBBF8 = 0x80000000;
+        *D_800BBBCC = 0;
+        *D_800BBBD8 = 0;
+        *D_800BBBF8 = 0x60000000;
+        func_800ACC48(D_800BBAB4, 0x20);
+        func_800ACC48(D_800BBB38, 0x20);
+        break;
+    case 1:
+        *D_800BBBF8 = 0x80000000;
+        *D_800BBBCC = 0;
+        *D_800BBBD8 = 0;
+        (void)*D_800BBBD8;
+        *D_800BBBF8 = 0x60000000;
+        break;
+    default:
+        printf(D_800253C4, option);
+        break;
+    }
+}
 
 /* MDEC_in */
 void func_800ACC48(u32 *p, u32 x) {

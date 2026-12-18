@@ -477,7 +477,55 @@ int func_800EDC80(short *arr, short val, int n)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDCC0);
+void func_800EDCC0(unsigned a0)
+{
+    short a[12];
+    short b[8];
+    short *p = a;
+    char *d;
+
+    p[0] = 0x380;
+    p[1] = 0x100;
+    p[6] = 0x300;
+    p[7] = 1;
+    switch (a0) {
+    case 0:
+    case 1:
+    case 6:
+        p[2] = 0x50;
+        p[3] = 0x50;
+        break;
+    case 3:
+        p[2] = 0x90;
+        p[3] = 0x40;
+        break;
+    case 4:
+    case 9:
+        p[2] = 0x80;
+        p[3] = 0x60;
+        break;
+    case 5:
+        p[2] = 0xA0;
+        p[3] = 0x40;
+        break;
+    case 2:
+        p[2] = 0xA0;
+        p[3] = 0x50;
+        break;
+    }
+    d = (char *)D_80112DB0;
+    b[0] = p[0];
+    b[1] = p[1];
+    b[2] = p[2];
+    b[3] = p[3];
+    b[4] = p[6];
+    b[5] = p[7];
+    b[6] = 0x100;
+    b[7] = 1;
+    *(int *)((char *)D_80112DB0 + 0xF3C) =
+        func_800EC6B4(&b[0], (short *)(d + 0x1674), &b[4], (short *)(d + 0x1654),
+                      *(int *)(d + 0xF34), *(int *)(d + 0x1650));
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDDF4);
 
@@ -1134,7 +1182,7 @@ void func_800F33D0(int a0, int a1, int a2)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F33F8);
 
-void func_800F34B0(short arg0)
+void func_800F34B0(int arg0)
 {
     *(short *)(D_80112E00 + 0x8000 + 0x2910) = arg0;
 }

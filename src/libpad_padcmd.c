@@ -10,7 +10,7 @@ typedef struct {
     unsigned char b36;
 } PadCmdParaMode;
 
-void _padSetAct(char *p, int a1, char a2)
+void _padSetAct(char *p, int a1, int a2)
 {
     *(int *)(p + 0x28) = a1;
     *(char *)(p + 0x34) = a2;
@@ -90,4 +90,9 @@ void func_80135F28(char *p, char c)
     p[0x35] = 1;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135F48);
+void func_80135F48(u8 *p)
+{
+    p[0x36] = 0x4B;
+    *(u32 *)(p + 0x2C) = 0;
+    p[0x35] = 0;
+}

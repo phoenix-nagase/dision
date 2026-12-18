@@ -4,6 +4,7 @@
 #include "ace3/functions.h"
 #include "psyq/libspu.h"
 #include "psyq/libcd.h"
+#include "psyq/libpress.h"
 
 /* Used by this file alone; defined in another. */
 Unk800BCBA4 *D_800BCBA4;
@@ -305,7 +306,28 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029A44);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029BD8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029D70);
+Unk800BCBAC *D_800BCBAC;
+int D_800BCE80;
+
+void func_80029D70(int a0, int *a1)
+{
+    int v;
+
+    D_800BCBA8->f28 = a1[0];
+    D_800BCBA8->f2C = a1[1];
+    v = a0 & 0xFF;
+    if (v == 1) {
+        if (D_800BCBA8->f24 != 0) {
+            if (DecDCToutSync(1) != 0) {
+                D_800BCE80 = v;
+                return;
+            }
+        }
+        func_80029BD8();
+    } else {
+        D_800BCBAC->f34 = 5;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029DFC);
 
@@ -313,4 +335,39 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029E74);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029FE4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002A200);
+void func_8002A200(unsigned char a0, int *a1)
+{
+    Unk800BCBAC *p;
+    void (*fn)(int *);
+
+    D_800BCBA8->f28 = a1[0];
+    D_800BCBA8->f2C = a1[1];
+
+    if (a0 == 5)
+    {
+        p = D_800BCBAC;
+        if (~p->f0 & 0x80)
+        {
+            p->f20 = 0xFF;
+            p->f34 = 1;
+            p->f0 = (p->f0 | 0x20) & ~0x10;
+            if (p->f24)
+            {
+                p->f10 = p->f24 + 1;
+                p->f24 = 0;
+            }
+        }
+        else
+        {
+            return;
+        }
+    }
+    else if (a0 != 2)
+    {
+        return;
+    }
+
+    fn = D_800BCBAC->fC;
+    if (fn)
+        fn(a1);
+}

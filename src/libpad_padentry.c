@@ -73,4 +73,10 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadSetActAlign);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadSetMainMode);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadSetAct);
+extern void _padSetAct(char *, int, int);
+
+void PadSetAct(int port, int data, int length)
+{
+    char *p = D_80194EBC(port);
+    _padSetAct(p, data, length);
+}

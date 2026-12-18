@@ -596,7 +596,7 @@ void func_800850D8(void)
     func_80084D04(&D_800BCF90->f600, 3);
     func_80084D04(&D_800BCF90->f1098, 10);
     func_80089ED8(&D_800BCF90->f33C0);
-    func_80090148(&D_800BCF90->f3948);
+    func_80090148(D_800BCF90->f3948);
     func_80091654((u16 *)&D_800BCF90->f3964);
     func_800928F4((Unk800928F4 *)&D_800BCF90->f3B28);
 }
@@ -1337,4 +1337,40 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800900A4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80090110);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80090148);
+extern void func_800831D0(VECTOR *v, SVECTOR *s, s32 a, s32 b);
+
+void func_80090148(s32 *p)
+{
+    s32 x;
+    s32 y;
+    Unk800BCE4C *q;
+
+    x = p[0];
+    if (x <= 0)
+        return;
+
+    y = p[1];
+    if (x >= (y >> 16)) {
+        p[0] = 0;
+    } else {
+        p[0] = x + 1;
+    }
+
+    if ((D_800BCE54->f0 & 2) == 0)
+        return;
+
+    if ((y & 0xFFFF) != 5)
+        return;
+
+    x = (x - 1) << 6;
+    y = (D_800BCE54->f28->f50 == 1);
+
+    if ((D_800BCE60->f128 & 0x800) == 0) {
+        x += 0x100;
+        if (x >= 0x401)
+            x = 0x400;
+    }
+
+    q = *D_800BCE5C;
+    func_800831D0(&q->f8, &q->f18, x, y);
+}

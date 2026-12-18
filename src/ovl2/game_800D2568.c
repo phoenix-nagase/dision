@@ -1420,7 +1420,58 @@ void func_800E1F84(void) {
 void func_800E1F8C(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1F94);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC914);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC91C);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC924);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC92C);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC934);
+
+extern char D_800CC914[];
+extern char D_800CC91C[];
+extern char D_800CC924[];
+extern char D_800CC92C[];
+extern char D_800CC934[];
+extern int func_800E44E0(int);
+extern int func_800E435C(int);
+extern int func_800E43B4(int);
+extern int func_800E4518(int);
+extern int func_800E45AC(int);
+
+void func_800E1F94(int a, int b)
+{
+    unsigned char s1;
+
+    func_800F35B8(4);
+    func_800F33F8(2);
+    func_800F34C8(1, 10, 20);
+    func_800F34B0(func_800DEEA8(15));
+    func_800F33D0(0x80, 0x80, 0x80);
+    func_800F35B8(3);
+    s1 = b;
+    if (func_800E42AC(a & 0xFF, s1)) {
+        func_800F33A8(0x60, 0x11C);
+        func_800F4AE0(func_800E44E0(s1));
+        func_800F33A8(0x60, 0x135);
+        func_800F4AE0((int)D_800CC914);
+        func_800F33A8(0x8E, 0x135);
+        func_800F4AE0(func_800E435C(s1));
+        func_800F33A8(0x60, 0x145);
+        func_800F4AE0((int)D_800CC91C);
+        func_800F33A8(0x8E, 0x145);
+        func_800F4AE0(func_800E43B4(s1));
+        func_800F33A8(0x60, 0x155);
+        func_800F4AE0((int)D_800CC924);
+        func_800F33A8(0x8E, 0x155);
+        func_800F4AE0(func_800E4518(s1));
+        func_800F33A8(0x60, 0x165);
+        func_800F4AE0((int)D_800CC92C);
+        func_800F33A8(0x8E, 0x165);
+        func_800F4AE0(func_800E45AC(s1));
+    } else {
+        func_800F33A8(0x8C, 0x141);
+        func_800F4AE0((int)D_800CC934);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E2124);
 
@@ -2575,7 +2626,7 @@ void func_800E6A6C(int a, int b)
     func_800F35B8(4);
     func_800F33F8(2);
     func_800F34C8(1, 10, 20);
-    ((void (*)(int))func_800F34B0)(func_800DEEA8(15));
+    func_800F34B0(func_800DEEA8(15));
     if (b == 0) {
         func_800F33A8(0x51, 0xD6);
     } else if (b == one) {

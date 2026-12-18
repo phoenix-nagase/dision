@@ -51,4 +51,42 @@ typedef struct {
     unsigned char row;
 } Obj8011D474;
 
+struct S_800BD054_sub {
+    unsigned char a;
+    unsigned char pad;
+    short b;
+    short c;
+    short d[4];
+};
+
+struct S_800BD054 {
+    unsigned char f0;
+    unsigned char f1;
+    unsigned char pad2[2];
+    int f4;
+    short f8;
+    unsigned char fA;
+    unsigned char padB;
+    int fC;
+    unsigned char f10;
+    unsigned char pad11;
+    struct S_800BD054_sub sub[2][5];
+    unsigned char f9E;
+    unsigned char f9F;
+    unsigned char fA0;
+    unsigned char fA1;
+    unsigned char arr[2][20];
+    unsigned char padCA[2];
+    int fCC;
+    int fD0;
+    int fD4;
+};
+
+typedef struct {
+    int state;
+    char pad4[0x40];
+    short s[8];
+    int f54, f58, f5C, f60, f64;
+} Ovl3State;
+
 #endif /* OVL3_STRUCTS_H */
