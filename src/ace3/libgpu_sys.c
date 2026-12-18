@@ -10,7 +10,7 @@
 #include "sdk_internal.h"
 
 /* Used by this file alone; defined in another. */
-extern unsigned char D_800BB966;
+extern unsigned char D_800BB966[];
 extern int (*D_800BB960)(char *, u_long *);
 extern char D_800251E4[];
 
@@ -60,15 +60,39 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawSync);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A81FC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearImage);
+extern void func_800A81FC(char *, RECT *);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025178);
+
+extern char D_80025178[];
+
+int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
+{
+    func_800A81FC(D_80025178, rect);
+    return D_800BB95C->addque2(D_800BB95C->clr, rect, 8, (b << 16) | (g << 8) | r);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearImage2);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", LoadImage);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025190);
+
+extern char D_80025190[];
+
+int LoadImage(RECT *rect, u_long *p)
+{
+    func_800A81FC(D_80025190, rect);
+    return D_800BB95C->addque2(D_800BB95C->dws, rect, 8, p);
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_8002519C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", StoreImage);
+extern char D_8002519C[];
+
+int StoreImage(RECT *rect, u_long *p)
+{
+    func_800A81FC(D_8002519C, rect);
+    return D_800BB95C->addque2(D_800BB95C->drs, rect, 8, p);
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251A8);
 
@@ -88,13 +112,28 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251E4);
 
 void DrawOTag(u_long *p)
 {
-    if (D_800BB966 >= 2) {
+    if (D_800BB966[0] >= 2) {
         D_800BB960(D_800251E4, p);
     }
     D_800BB95C->addque2(D_800BB95C->cwc, p, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", PutDrawEnv);
+extern void func_800A91D8(DR_ENV *, DRAWENV *);
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251F8);
+
+extern char D_800251F8[];
+
+DRAWENV *PutDrawEnv(DRAWENV *env)
+{
+    if (D_800BB966[0] >= 2)
+        D_800BB960(D_800251F8, (u_long *)env);
+    func_800A91D8(&env->dr_env, env);
+    env->dr_env.tag |= 0xFFFFFF;
+    D_800BB95C->addque2(D_800BB95C->cwc, &env->dr_env, 0x40, 0);
+    memcpy(D_800BB966 + 0xE, (unsigned char *)env, sizeof(DRAWENV));
+    return env;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawOTagEnv);
 

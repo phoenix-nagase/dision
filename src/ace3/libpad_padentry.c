@@ -40,4 +40,11 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadSetActAlign);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadSetMainMode);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padentry", PadSetAct);
+extern void *(*D_800B4698)(int);
+extern void _padSetAct(int *, int, int);
+
+void PadSetAct(int port, int data, int length)
+{
+    int *p = D_800B4698(port);
+    _padSetAct(p, data, length);
+}

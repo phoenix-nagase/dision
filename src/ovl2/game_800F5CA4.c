@@ -28,7 +28,7 @@ typedef struct {
 } Ovl2Blk24;
 extern Ovl2Ent **D_800BCE5C;
 extern int **D_800BCE4C;
-extern void func_800F34B0(short);
+extern void func_800F34B0(int);
 extern void func_800F33F8(int);
 extern void func_800F34C8(int, int, int);
 extern void func_800F3DB4(int);
@@ -441,7 +441,73 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD398);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F8FA8);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F9B10);
+extern int func_800FEBB8(int, int, int, int);
+
+void func_800F9B10(void)
+{
+    int r;
+
+    r = func_800FEBB8(*(short *)(D_800BCE60 + 0x38C), *(short *)(D_800BCE60 + 0x38E), 0, ((u8 *)D_80112E10)[0x14]);
+    switch (r) {
+    case 0:
+        D_800BCE60[0x3A9] = 1;
+        break;
+    case 1:
+        D_800BCE60[0x3A9] = 2;
+        break;
+    case 2:
+        D_800BCE60[0x3A9] = 3;
+        break;
+    case 3:
+        D_800BCE60[0x3A9] = 4;
+        break;
+    case 4:
+        D_800BCE60[0x3A9] = 5;
+        break;
+    case 5:
+        D_800BCE60[0x3A9] = 6;
+        break;
+    }
+    r = func_800FEBB8(*(short *)(D_800BCE60 + 0x38C), *(short *)(D_800BCE60 + 0x38E), 1, ((u8 *)D_80112E10)[0x15]);
+    switch (r) {
+    case 0:
+        D_800BCE60[0x3AA] = 0;
+        D_800BCE60[0x3AB] = 0;
+        break;
+    case 1:
+        D_800BCE60[0x3AA] = 1;
+        D_800BCE60[0x3AB] = 1;
+        break;
+    case 2:
+        D_800BCE60[0x3AA] = 2;
+        D_800BCE60[0x3AB] = 2;
+        break;
+    case 3:
+        D_800BCE60[0x3AA] = 1;
+        D_800BCE60[0x3AB] = 3;
+        break;
+    case 4:
+        D_800BCE60[0x3AA] = 4;
+        D_800BCE60[0x3AB] = 4;
+        break;
+    case 5:
+        D_800BCE60[0x3AA] = 10;
+        D_800BCE60[0x3AB] = 10;
+        break;
+    case 6:
+        D_800BCE60[0x3AA] = 7;
+        D_800BCE60[0x3AB] = 7;
+        break;
+    case 7:
+        D_800BCE60[0x3AA] = 1;
+        D_800BCE60[0x3AB] = 5;
+        break;
+    case 8:
+        D_800BCE60[0x3AA] = 6;
+        D_800BCE60[0x3AB] = 6;
+        break;
+    }
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD3E0);
 

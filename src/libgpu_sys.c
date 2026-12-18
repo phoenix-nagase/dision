@@ -9,7 +9,7 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-extern unsigned char D_80192F2A;
+extern unsigned char D_80192F2A[];
 extern void (*D_80192F24)();
 extern char D_80122A88[];
 extern char D_80122A40[];
@@ -62,11 +62,27 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawSync);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80125D2C);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearImage);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A1C);
+
+extern char D_80122A1C[];
+
+int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
+{
+    func_80125D2C(D_80122A1C, rect);
+    return D_80192F20->addque2(D_80192F20->clr, rect, 8, (b << 16) | (g << 8) | r);
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearImage2);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", LoadImage);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A34);
+
+extern char D_80122A34[];
+
+int LoadImage(RECT *rect, u_long *p)
+{
+    func_80125D2C(D_80122A34, rect);
+    return D_80192F20->addque2(D_80192F20->dws, rect, 8, p);
+}
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A40);
 
@@ -98,7 +114,7 @@ void DrawOTag(u_long *p)
     void *arg;
     void (*func)();
 
-    if (D_80192F2A >= 2) {
+    if (D_80192F2A[0] >= 2) {
         D_80192F24(D_80122A88, p);
     }
 
@@ -108,7 +124,22 @@ void DrawOTag(u_long *p)
     func(arg, p, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", PutDrawEnv);
+extern void func_80126DE4(DR_ENV *, DRAWENV *);
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A9C);
+
+extern char D_80122A9C[];
+
+DRAWENV *PutDrawEnv(DRAWENV *env)
+{
+    if (D_80192F2A[0] >= 2)
+        D_80192F24(D_80122A9C, (u_long *)env);
+    func_80126DE4(&env->dr_env, env);
+    env->dr_env.tag |= 0xFFFFFF;
+    D_80192F20->addque2(D_80192F20->cwc, &env->dr_env, 0x40, 0);
+    memcpy(D_80192F2A + 0xE, (unsigned char *)env, sizeof(DRAWENV));
+    return env;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawOTagEnv);
 

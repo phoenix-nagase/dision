@@ -67,7 +67,18 @@ void func_80124060(void *arg0)
     StopCallback();
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801240E8);
+void func_801240E8(void)
+{
+    int i;
+
+    for (i = 0; i < 1000; i++) {
+        D_801C4EE0[i].f0 = 0;
+        D_801C4EE0[i].f1 = 0;
+        D_801C4EE0[i].f2 = 0;
+        D_801C4EE0[i].f3 = 0;
+        D_801C4EE0[i].f4 = 0;
+    }
+}
 
 void func_80124120(int a0, int a1, int a2, int a3, int a4)
 {
@@ -89,7 +100,26 @@ void func_80124120(int a0, int a1, int a2, int a3, int a4)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124188);
+void func_80124188(int a, int b, int c, int d, int e)
+{
+    S_801C4EE0 *p;
+    int i;
+
+    p = D_801C4EE0;
+    i = 0;
+    do {
+        if (p->f0 == a && p->f1 == b && p->f2 == c && p->f3 == d && p->f4 == e) {
+            p->f0 = 0;
+            p->f1 = 0;
+            p->f2 = 0;
+            p->f3 = 0;
+            p->f4 = 0;
+            return;
+        }
+        p++;
+        i++;
+    } while (i < 1000);
+}
 
 void func_80124220(void) {
     S_801C4EE0_t *p = (S_801C4EE0_t *)D_801C4EE0;
