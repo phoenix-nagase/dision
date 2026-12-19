@@ -5,6 +5,7 @@
 #include "psyq/inline_c.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "ace3/packets.h"
 
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
@@ -14,30 +15,10 @@ int D_800BCE30;
 int D_800BCE34;
 RECT D_800BCE38;
 Unk800BCE54 *D_800BCE54;
-extern s16 D_800B6DD4[];
 extern Unk800B445C D_800B445C[];
 extern Unk800B445C D_800B44B0[];
 extern Unk800B445C D_800B44EC[];
 extern Unk800B445C D_800B457C[];
-extern s32 D_800B7104[];
-
-/* GTE operations as this unit has them, without the nops of the library's macros. */
-#define gte_gpf12_b() __asm__ volatile("gpf 1")
-#define gte_rtpt_b() __asm__ volatile("rtpt")
-#define gte_gpf12() __asm__ volatile("nop\n\tnop\n\tgpf 1")
-
-/* The game's own form of addPrims: the three address bytes of a tag moved
-   with one lwl or swl, the length byte left alone. */
-#define getaddr_l(p, t) __asm__ volatile("lwl %0, 2(%1)" : "=r"(t) : "r"(p))
-#define setaddr_l(p, t) __asm__ volatile("swl %0, 2(%1)" : : "r"(t), "r"(p) : "memory")
-#define addPrims_l(ot, p0, p1, t_) \
-    { \
-        u_long u_; \
-        getaddr_l(ot, t_); \
-        u_ = (u_long)(p0) << 8; \
-        setaddr_l(p1, t_); \
-        setaddr_l(ot, u_); \
-    }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
 
@@ -502,7 +483,7 @@ u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     v = a1->f20;
     gte_ctc2(y << 16 >> 16, 5);
     gte_ctc2(y >> 16, 6);
-    y = D_800B7104[v & 0xFFF];
+    y = ((s32 *)D_800B7104)[v & 0xFFF];
     gte_mtc2(x, 8);
     gte_mtc2(y << 16 >> 16, 9);
     gte_mtc2(y >> 16, 10);
@@ -520,9 +501,9 @@ u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     a2->f8[0].f0 = clip;
     v = a1->f24;
     gte_rtps_b();
-    x = D_800B7104[(v / 3) & 0xFFF];
-    y = D_800B7104[(v * 2 / 3) & 0xFFF];
-    v = D_800B7104[v & 0xFFF];
+    x = ((s32 *)D_800B7104)[(v / 3) & 0xFFF];
+    y = ((s32 *)D_800B7104)[(v * 2 / 3) & 0xFFF];
+    v = ((s32 *)D_800B7104)[v & 0xFFF];
     a1->f28 = x;
     a1->f2C = y;
     a1->f30 = v;
@@ -640,7 +621,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     v = a1->f20;
     gte_ctc2(y << 16 >> 16, 5);
     gte_ctc2(y >> 16, 6);
-    y = D_800B7104[v & 0xFFF];
+    y = ((s32 *)D_800B7104)[v & 0xFFF];
     gte_mtc2(x, 8);
     gte_mtc2(y << 16 >> 16, 9);
     gte_mtc2(y >> 16, 10);
@@ -673,7 +654,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
         p[4] = y;
         if (i & 1)
         {
-            q = D_800B7104;
+            q = (s32 *)D_800B7104;
             t2 = q + 0x200;
             k = (i + 1) * 0x100;
             x = q[k];
@@ -732,25 +713,10 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     return p;
 }
 
-/* The translation's half of the library's gte_ReadRotMatrix. */
-#define gte_ReadRotMatrix_tr(r0) __asm__ volatile( \
-    "cfc2 $12, $5\n\tcfc2 $13, $6\n\tcfc2 $14, $7\n\t" \
-    "sw $12, 20(%0)\n\tsw $13, 24(%0)\n\tsw $14, 28(%0)" \
-    : : "r"(r0) : "$12", "$13", "$14", "memory")
 /* One depth for the three vertices, and no Z translation. */
 #define gte_ldvz3(m0) __asm__ volatile( \
     "lhu $8, %0\n\tnop\n\tmtc2 $8, $1\n\tmtc2 $8, $3\n\tmtc2 $8, $5\n\tctc2 $0, $7" \
     : : "m"(m0) : "$8")
-/* addPrims_l with its own temporary, declared after the shifted address. */
-#define addPrims_lu(ot, p0, p1) \
-    { \
-        u_long u_; \
-        u_long t_; \
-        getaddr_l(ot, t_); \
-        u_ = (u_long)(p0) << 8; \
-        setaddr_l(p1, t_); \
-        do { setaddr_l(ot, u_); } while (0); /* FAKE(block): a block of its own around the second swl gives retail's scheduling */ \
-    }
 
 void func_80091CE8(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3)
 {
@@ -1963,7 +1929,6 @@ int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int sh;
     int w;
     int i;
-    int t;
     int x;
     int y;
 

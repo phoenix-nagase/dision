@@ -5,6 +5,11 @@
 
 #include "structs.h"
 
+extern s16 D_800B6DD4[];
+/* Packed trigonometric table. The second label starts at the high halfword. */
+extern u16 D_800B7104[];
+extern s16 D_800B7106[];
+
 Unk800BCE4C **D_800BCE4C;
 Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE5C;
