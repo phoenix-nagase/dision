@@ -152,4 +152,20 @@
     : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_gpf12_b() __asm__ volatile("gpf 1")
 
+#define gte_sqr0() __asm__ volatile("nop\n\tnop\n\tsqr 0")
+#define gte_rtpt_b() __asm__ volatile("rtpt")
+#define gte_gpl12_b() __asm__ volatile("gpl 1")
+#define gte_rtv0tr_b() __asm__ volatile("mvmva 1, 0, 0, 0, 0")
+#define gte_gpf12() __asm__ volatile("nop\n\tnop\n\tgpf 1")
+
+/* The far colour's three components from one value (after gte_ldir123). */
+#define gte_ldfc123(r0) __asm__ volatile( \
+    "ctc2 %0, $21\n\tctc2 %0, $22\n\tctc2 %0, $23" : : "r"(r0))
+
+/* The translation's half of the library's gte_ReadRotMatrix. */
+#define gte_ReadRotMatrix_tr(r0) __asm__ volatile( \
+    "cfc2 $12, $5\n\tcfc2 $13, $6\n\tcfc2 $14, $7\n\t" \
+    "sw $12, 20(%0)\n\tsw $13, 24(%0)\n\tsw $14, 28(%0)" \
+    : : "r"(r0) : "$12", "$13", "$14", "memory")
+
 #endif

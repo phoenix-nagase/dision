@@ -58,6 +58,8 @@ extern MATRIX *SetMulMatrix(MATRIX *m0, MATRIX *m1);
 extern MATRIX *SetMulRotMatrix(MATRIX *m0);
 extern void SetRotMatrix(MATRIX *m);
 extern void SetTransMatrix(MATRIX *m);
+extern SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v0, SVECTOR *v1);
+extern MATRIX *ScaleMatrix(MATRIX *m, VECTOR *v);
 extern int SquareRoot0(int a);
 extern MATRIX *TransposeMatrix(MATRIX *m0, MATRIX *m1);
 extern int VectorNormal(VECTOR *v0, VECTOR *v1);
