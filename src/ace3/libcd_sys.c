@@ -55,9 +55,29 @@ int CdSetDebug(int value) {
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", D_80024BB4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdComstr);
+extern char D_80024BB4[];
+extern char *D_800B6280[];
+extern char *D_800B6300[];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_sys", CdIntstr);
+char *CdComstr(u_char id) {
+    unsigned int index;
+
+    index = id & 0xFF;
+    if (index >= 0x1C) {
+        return D_80024BB4;
+    }
+    return D_800B6280[index];
+}
+
+char *CdIntstr(u_char id) {
+    unsigned int index;
+
+    index = id & 0xFF;
+    if (index >= 7) {
+        return D_80024BB4;
+    }
+    return D_800B6300[index];
+}
 
 /* Forwards both its arguments and the result: its callers pass two values
    and test what comes back. */

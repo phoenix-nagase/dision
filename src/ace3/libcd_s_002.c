@@ -6,7 +6,17 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_s_002", CdIntToPos);
+#define itob(v) ((v) / 10 * 16 + (v) % 10)
+
+CdlLOC *CdIntToPos(int i, CdlLOC *p) {
+    i += 150;
+    p->sector = itob(i % 75);
+    i /= 75;
+    p->second = itob(i % 60);
+    i /= 60;
+    p->minute = itob(i);
+    return p;
+}
 
 /* CdPosToInt: converts a BCD minute/second/frame position to a sector number. */
 int CdPosToInt(CdlLOC *p) {

@@ -357,6 +357,8 @@ typedef struct {
     u_long fC[2][5];
     u_long *f34;
     u_long *f38;
+    s16 f3C[8];
+    s32 f4C, f50, f54, f58, f5C, f60;
 } Unk800BD050;
 
 

@@ -311,4 +311,14 @@ typedef struct CdReadState {
     volatile int oldready;
 } CdReadState;
 
+/* Root counter register block, with 16 bytes per channel. */
+typedef struct {
+    volatile u16 count;
+    u8 pad02[2];
+    s16 mode;
+    u8 pad06[2];
+    volatile s16 target;
+    u8 pad0A[6];
+} RCntRegs;
+
 #endif /* SDK_INTERNAL_H */

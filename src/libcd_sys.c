@@ -55,9 +55,29 @@ int CdSetDebug(int value) {
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", D_80122D68);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdComstr);
+extern char D_80122D68[];
+extern char *D_801931D4[];
+extern char *D_80193254[];
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdIntstr);
+char *CdComstr(u_char id) {
+    unsigned int index;
+
+    index = id & 0xFF;
+    if (index >= 0x1C) {
+        return D_80122D68;
+    }
+    return D_801931D4[index];
+}
+
+char *CdIntstr(u_char id) {
+    unsigned int index;
+
+    index = id & 0xFF;
+    if (index >= 7) {
+        return D_80122D68;
+    }
+    return D_80193254[index];
+}
 
 /* Forwards both its arguments and the result: its callers pass two values
    and test what comes back. */
@@ -108,7 +128,17 @@ int CdDataSync(int mode) {
     return CD_datasync(mode);
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdIntToPos);
+#define itob(v) ((v) / 10 * 16 + (v) % 10)
+
+CdlLOC *CdIntToPos(int i, CdlLOC *p) {
+    i += 150;
+    p->sector = itob(i % 75);
+    i /= 75;
+    p->second = itob(i % 60);
+    i /= 60;
+    p->minute = itob(i);
+    return p;
+}
 
 /* CdPosToInt: converts a BCD minute/second/frame position to a sector number. */
 int CdPosToInt(CdlLOC *p) {
