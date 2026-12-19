@@ -70,7 +70,93 @@ const BorderShape D_80024420 = {{
     },
 }};
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800582F8);
+Unk800BCE48 *D_800BCE48;
+int func_8005860C(int, int, int, int, int, int, int, int, int, int, int, int);
+void func_80058800(void);
+int func_80058864(void);
+int func_80058888(void);
+int func_8005889C(int);
+int func_8005911C(int);
+
+s32 func_800582F8(void)
+{
+    RECT r;
+    RECT r2;
+    int v;
+    Unk800BCE48 *p;
+    unsigned t;
+    switch (D_800BD050->f0) {
+    case 0:
+        v = func_80027478(0);
+        func_8005860C(D_800BD050->f50, D_800BD050->f54, v, 0x47C0,
+                      D_800BD050->f3C[0], D_800BD050->f3C[1], D_800BD050->f3C[2], D_800BD050->f3C[3],
+                      D_800BD050->f3C[4], D_800BD050->f3C[5], D_800BD050->f3C[6], D_800BD050->f3C[7]);
+        func_80058800();
+        D_800BD050->f0 = 1;
+        break;
+    case 1:
+        if (D_800BCE60->f4 == 0) {
+            D_800BCE60->f4 = 0;
+            if (func_8005889C(1)) {
+                D_800BD050->f0 = 2;
+            } else {
+                D_800BD050->f60--;
+                if (D_800BD050->f60 <= 0)
+                    D_800BD054->fA0 = 1;
+                if (D_800BD054->fA0) {
+                    if (D_800BCDA0->f4)
+                        func_8002CC44(0xFF, 0, 0);
+                    D_800BD050->f0 = 3;
+                }
+            }
+        }
+        D_800BD054->f4++;
+        break;
+    case 2:
+        if (D_800BCE60->input.fC & 0x40)
+            D_800BD054->fA0 = 1;
+        if (func_8005911C(0)) {
+            D_800BD050->f0 = 3;
+            D_800BD054->f4 = 0;
+        }
+        break;
+    case 3:
+        func_80058864();
+        func_80058888();
+        r.x = 0; r.y = 0; r.w = 0x140; r.h = 0x1E0;
+        ClearImage(&r, 0, 0, 0);
+        if (D_800BCE60->f4 == 0) {
+            D_800BD050->f0 = 4;
+        }
+        return 0;
+    case 4:
+        r2.x = 0; r2.y = 0; r2.w = 0x140; r2.h = 0x1E0;
+        ClearImage(&r2, 0, 0, 0);
+        D_800BD050->f0 = 5;
+        break;
+    case 5:
+        D_800BD050->f0 = 6;
+        break;
+    case 6:
+        t = D_800BCE60->f0;
+        p = D_800BCE48;
+        D_800BCE60->f0 = t & 0xEFFFFFFF;
+        p->f4 = 0;
+        p->f14 = 2;
+        p->f0 |= 5;
+        D_800BD050->f0 = 7;
+        break;
+    case 7:
+        D_800BD050->f0 = 8;
+        break;
+    case 8:
+        D_800BD050->f0 = 9;
+        break;
+    case 9:
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005860C);
 
