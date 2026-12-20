@@ -1,0 +1,2598 @@
+#include "common.h"
+#include "ace3/structs.h"
+#include "psyq/libgte.h"
+#include "psyq/libgpu.h"
+#include "psyq/inline_c.h"
+#include "ace3/functions.h"
+#include "ace3/variables.h"
+
+Unk800BD098 *D_800BD098;
+Unk800BCE50 *D_800BCE50;
+extern Unk80071770 D_800C7BC8;
+AxisState *D_800BD088;
+AxisOutput *D_800BD08C;
+AxisFilter *D_800BD090;
+Unk800BD094 *D_800BD094;
+extern Unk80071770 *D_800BD0A0;
+extern u16 *D_800BD0C0;
+extern s32 D_800BD0C4;
+
+extern const s16 D_800104AC[];
+
+#define ABS(v) ((v) >= 0 ? (v) : -(v))
+
+const SVECTOR D_80024630[] = {
+    {      0,       0,       0, 0},
+    { 0x1000,       0,       0, 0},
+    {-0x1000,       0,       0, 0},
+    {      0,  0x1000,       0, 0},
+    {      0, -0x1000,       0, 0},
+    {      0,       0,  0x1000, 0},
+    {      0,       0, -0x1000, 0},
+};
+
+void func_8006CCE0(void)
+{
+    AxisState *state;
+    AxisFilter *filter;
+
+    state = func_80027410(sizeof(AxisState));
+    D_800BD088 = state;
+    state->x = 0;
+    state->y = 0;
+    state->z = 0;
+    state->throttle = 0;
+
+    filter = func_80027410(sizeof(AxisFilter));
+    D_800BD090 = filter;
+    filter->z = 0;
+    filter->x = 0;
+    filter->y = 0;
+    filter->throttle = 0;
+    filter->brake = 0;
+    filter->fA = 0;
+    filter->fC = 0;
+
+    D_800BD08C = func_80027410(sizeof(AxisOutput));
+    D_800BD094 = func_80027410(0x70);
+    D_800BD098 = func_80027410(0x3C);
+    D_800BD0A0 = func_80027410(0x38);
+}
+
+extern char *D_800B3AC8[];
+
+char *func_8006CD6C(int a0)
+{
+    int i;
+    switch (a0) {
+    case 1: case 12: i = 3; break;
+    case 2: case 13: i = 4; break;
+    case 3: i = 7; break;
+    case 4: i = 8; break;
+    case 5: i = 9; break;
+    case 6: i = 10; break;
+    case 7: i = 11; break;
+    case 8: case 28: i = 0x13; break;
+    case 9: i = 12; break;
+    case 10: i = 1; break;
+    case 11: i = 2; break;
+    case 14: case 18: i = 5; break;
+    case 15: case 19: i = 6; break;
+    case 16: i = 0xD; break;
+    case 17: case 29: i = 0x12; break;
+    case 20: i = 0xF; break;
+    case 21: i = 0x10; break;
+    case 22: case 30: i = 0x14; break;
+    case 23: i = 0xE; break;
+    case 24: i = 0x11; break;
+    case 25: i = 0x16; break;
+    case 26: i = 0x15; break;
+    case 27: i = 0x17; break;
+    default: i = 0; break;
+    }
+    return D_800B3AC8[i];
+}
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006CE70);
+
+void func_8006D078(void)
+{
+    Unk800BCE4C *s0 = *D_800BCE5C;
+    char *r;
+
+    s0->f0 |= 0x1C000;
+    r = func_8006CD6C(s0->f48);
+    s0->f4E = *(u16 *)(r + 0x84);
+    if (*(int *)((char *)D_800BCE60 + 0x394) >= 2)
+        s0->f4E = 0x1E;
+}
+
+#define AXIS_ABS(v) ((v) >= 0 ? (v) : -(v))
+
+static inline void smooth_axes(AxisState *p, AxisFilter *f, s32 x, s32 y, s32 z, s32 throttle)
+{
+    s32 stepX, stepY, stepZ, brake;
+
+    stepZ = (AXIS_ABS(f->z - z) >> 2) + 2;
+    stepX = (AXIS_ABS(f->x - x) >> 2) + 2;
+    stepY = (AXIS_ABS(f->y - y) >> 2) + 2;
+    if (f->z > z)
+        f->z -= stepZ;
+    if (f->z < z)
+        f->z += stepZ;
+    if (f->x > x)
+        f->x -= stepX;
+    if (f->x < x)
+        f->x += stepX;
+    if (f->y > y)
+        f->y -= stepY;
+    if (f->y < y)
+        f->y += stepY;
+    if (AXIS_ABS(f->z - z) < stepZ)
+        f->z = z;
+    if (AXIS_ABS(f->x - x) < stepX)
+        f->x = x;
+    if (AXIS_ABS(f->y - y) < stepY)
+        f->y = y;
+
+    brake = 0;
+    if (throttle < -0x800)
+        brake = -(throttle + 0x800) << 1;
+    if (f->brake < brake)
+        f->brake += 0x80;
+    if (f->brake > brake)
+        f->brake -= 0x80;
+    f->throttle = (p->throttle + 0x1000) >> 1;
+}
+
+static inline void clamp_axes(AxisState *p, s32 maxX, s32 maxY, s32 maxZ)
+{
+    if (p->x < -maxX)
+        p->x = -maxX;
+    if (p->x > maxX)
+        p->x = maxX;
+    if (p->y < -maxY)
+        p->y = -maxY;
+    if (p->y > maxY)
+        p->y = maxY;
+    if (p->z < -maxZ)
+        p->z = -maxZ;
+    if (p->z > maxZ)
+        p->z = maxZ;
+    if (p->throttle < -0x1000)
+        p->throttle = -0x1000;
+    if (p->throttle > 0x1000)
+        p->throttle = 0x1000;
+}
+
+void func_8006D0DC(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
+{
+    s32 x, y, z, throttle;
+    s32 maxX, maxY, maxZ;
+    u32 buttons;
+    s32 scaled;
+
+    maxZ = 0x1000;
+    maxY = 0x1000;
+    maxX = 0x1000;
+    throttle = 0;
+    z = 0;
+    y = 0;
+    x = 0;
+    buttons = in->buttons;
+    if (in->analog & 1) {
+        x += in->axis[0];
+        maxX = AXIS_ABS(x);
+    } else {
+        if (buttons & 0x800000)
+            x += maxX;
+        if (buttons & 0x1000000)
+            x -= maxX;
+    }
+    if (in->analog & 4) {
+        y += in->axis[2];
+        maxY = AXIS_ABS(y);
+    } else {
+        if (buttons & 0x20000000)
+            y -= maxY;
+        if (buttons & 0x40000000)
+            y += maxY;
+    }
+    if (in->analog & 2) {
+        z += in->axis[1];
+        maxZ = AXIS_ABS(z);
+    } else {
+        if (buttons & 0x2000000)
+            z -= maxZ;
+        if (buttons & 0x4000000)
+            z += maxZ;
+    }
+    if (in->analog & 8) {
+        throttle += in->axis[3];
+    } else {
+        if (buttons & 0x8000000)
+            throttle += 0x1000;
+        if (buttons & 0x10000000)
+            throttle -= 0x1000;
+    }
+
+    /* Decay an axis only when the requested magnitude has dropped. */
+    if (AXIS_ABS(x) < AXIS_ABS(p->x)) {
+        scaled = (p->x * 128) / 200;
+        p->x = scaled;
+    }
+    if (AXIS_ABS(y) < AXIS_ABS(p->y)) {
+        scaled = (p->y * 128) / 200;
+        p->y = scaled;
+    }
+    if (AXIS_ABS(z) < AXIS_ABS(p->z)) {
+        scaled = (p->z * 128) / 200;
+        p->z = scaled;
+    }
+    if (AXIS_ABS(throttle) < AXIS_ABS(p->throttle)) {
+        scaled = (p->throttle * 128) / 140;
+        p->throttle = scaled;
+    }
+
+    smooth_axes(p, f, x, y, z, throttle);
+
+    p->x += x >> 3;
+    p->y += y >> 2;
+    p->z += z >> 5;
+    p->throttle += throttle >> 5;
+    clamp_axes(p, maxX, maxY, maxZ);
+
+    out->x = p->x;
+    out->y = p->y;
+    out->z = p->z;
+    out->throttle = p->throttle;
+}
+
+void func_8007407C(Unk800BCE4C *player);
+
+void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
+{
+    s32 x, y, z, throttle;
+    s32 maxX, maxY, maxZ;
+    u32 buttons;
+    s32 scaled;
+    Unk800BCE4C *player = D_800BCE5C[0];
+
+    if (in->buttons < 0 && (D_800BCE60->f4 || AXIS_ABS(player->f18.vz) >= 0x223)) {
+        if (D_800BD094->f4 == 0x1000000)
+            func_80073B18(player, p, out, f, 0);
+        else
+            func_8007407C(player);
+        return;
+    }
+    maxZ = 0x1000;
+    maxY = 0x1000;
+    maxX = 0x1000;
+    throttle = 0;
+    z = 0;
+    y = 0;
+    x = 0;
+    buttons = in->buttons;
+    if (in->analog & 1) {
+        x += in->axis[0];
+        maxX = AXIS_ABS(x);
+    } else {
+        if (buttons & 0x800000)
+            x += maxX;
+        if (buttons & 0x1000000)
+            x -= maxX;
+    }
+    if (in->analog & 4) {
+        y += in->axis[2];
+        maxY = AXIS_ABS(y);
+    } else {
+        if (buttons & 0x20000000)
+            y -= maxY;
+        if (buttons & 0x40000000)
+            y += maxY;
+    }
+    if (in->analog & 2) {
+        z += in->axis[1];
+        maxZ = AXIS_ABS(z);
+    } else {
+        if (buttons & 0x2000000)
+            z -= maxZ;
+        if (buttons & 0x4000000)
+            z += maxZ;
+    }
+    if (in->analog & 8) {
+        throttle += in->axis[3];
+    } else {
+        if (buttons & 0x8000000)
+            throttle += 0x1000;
+        if (buttons & 0x10000000)
+            throttle -= 0x1000;
+    }
+
+    /* Decay an axis only when the requested magnitude has dropped. */
+    if (AXIS_ABS(x) < AXIS_ABS(p->x)) {
+        scaled = (p->x * 128) / 220;
+        p->x = scaled;
+    }
+    if (AXIS_ABS(y) < AXIS_ABS(p->y)) {
+        scaled = (p->y * 128) / 220;
+        p->y = scaled;
+    }
+    if (AXIS_ABS(z) < AXIS_ABS(p->z)) {
+        scaled = (p->z * 128) / 220;
+        p->z = scaled;
+    }
+    if (AXIS_ABS(throttle) < AXIS_ABS(p->throttle)) {
+        scaled = (p->throttle * 128) / 140;
+        p->throttle = scaled;
+    }
+
+    smooth_axes(p, f, x, y, z, throttle);
+
+    p->x += x >> 5;
+    p->y += y >> 5;
+    p->z += z >> 5;
+    p->throttle += throttle >> 5;
+    clamp_axes(p, maxX, maxY, maxZ);
+
+    out->throttle = p->throttle;
+    out->x = p->x;
+    if (D_800BCE60->input.flags & 4) {
+        out->y = p->z;
+        out->z = p->y + (p->z >> 5);
+        if (out->z > 0x1000)
+            out->z = 0x1000;
+        if (out->z < -0x1000)
+            out->z = -0x1000;
+        player = D_800BCE5C[0];
+        if (player->f18.vz > 12)
+            player->f18.vz -= 12;
+        if (player->f18.vz < -12)
+            player->f18.vz += 12;
+    } else {
+        out->y = p->y;
+        out->z = p->z;
+    }
+}
+
+void func_8006DD5C(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
+                   Unk800BCE4C *player, s32 *rates, Unk800BD094 *settings)
+{
+    SVECTOR *rot = &player->f18;
+    s32 x, y, throttle, maxX, maxY;
+    s32 z, maxZ, dz;
+    s32 rawZ, rawX, correction, amount, angleFactor, bank, limit;
+    s32 dx;
+    u32 buttons;
+    s32 scaled;
+
+    maxY = 0x1000;
+    maxX = 0x1000;
+    throttle = 0;
+    z = 0;
+    y = 0;
+    x = 0;
+    rawX = 0;
+    rawZ = 0;
+    buttons = in->buttons;
+    if (in->analog & 2) {
+        rawZ += in->axis[1];
+    } else {
+        if (buttons & 0x2000000)
+            rawZ -= 0x1000;
+        if (buttons & 0x4000000)
+            rawZ += 0x1000;
+    }
+    if (in->analog & 1) {
+        rawX += in->axis[0];
+    } else {
+        if (buttons & 0x800000)
+            rawX += maxX;
+        if (buttons & 0x1000000)
+            rawX -= maxX;
+    }
+
+    /* Ease the bank back toward level with the stick near center. */
+    dx = 0;
+    dz = 0;
+    amount = AXIS_ABS(rawZ);
+    limit = AXIS_ABS(rot->vz);
+    angleFactor = 0x1000 - AXIS_ABS(rot->vx);
+    if (amount < 0x800) {
+        amount = 0x800 - amount;
+        dz = (-rot->vz * amount / 0x800) * angleFactor / 0x1000;
+    }
+    if (rot->vz > 0x800)
+        dz -= (limit - 0x800) * angleFactor / 0x1000;
+    if (rot->vz < -0x800)
+        dz += (limit - 0x800) * angleFactor / 0x1000;
+    dz = dz * (0x1000 - AXIS_ABS(rawX)) / 0x1000;
+
+    /* Reduce input that would steepen the bank. */
+    angleFactor = AXIS_ABS(rot->vz);
+    amount = 0x400;
+    if ((rot->vz > 0 && rawZ > 0) || (rot->vz < 0 && rawZ < 0)) {
+        limit = 0x1000;
+        if (angleFactor >= amount)
+            limit = 0x1000 - ((angleFactor - amount) << 12) / (0x800 - amount);
+        if (limit > 0x1000)
+            limit = 0x1000;
+        if (limit < 0)
+            limit = 0;
+        amount = rates[0];
+    } else {
+        limit = 0x1000;
+        amount = rates[1];
+    }
+    dz += limit * rawZ / 0x1000;
+    limit = D_800104AC[rot->vz & 0x3FFF] >> 2;
+    if (limit > 0x1000)
+        limit = 0x1000;
+    if (limit < -0x1000)
+        limit = -0x1000;
+    /* Round the signed product toward zero before shifting. */
+    limit = limit * amount;
+    if (limit < 0)
+        limit += 0xFFF;
+    limit >>= 12;
+    limit = limit * settings->f4C / 0x1000;
+    scaled = (u16)rot->vy + limit;
+    rot->vy = scaled;
+
+    /* Redistribute pitch input as the aircraft rolls. */
+    scaled = rot->vz;
+    bank = AXIS_ABS(scaled);
+    amount = 0x1000;
+    limit = 0x800;
+    if (bank >= limit)
+        amount = 0x1000 - ((bank - limit) << 12) / (0x1000 - limit);
+    if (bank < 0x1000)
+        dx += amount * rawX / 0x1000;
+    else
+        dx -= amount * rawX / 0x1000;
+    amount = 0;
+    if (bank >= limit)
+        amount = ((bank - limit) << 12) / (0x1000 - limit);
+    if (rot->vz < 0)
+        correction = amount * AXIS_ABS(rawX) / 0x1000;
+    else
+        correction = -amount * AXIS_ABS(rawX) / 0x1000;
+    amount = 0x1000 - AXIS_ABS(rot->vx);
+    if (bank < 0x1000)
+        dz += correction * amount / 0x1000;
+    amount = AXIS_ABS(rot->vx) * AXIS_ABS(rawX) / 0x1000;
+    limit = rates[1];
+    if (bank > 0x1000)
+        limit = -limit;
+    limit = limit * settings->f4C / 0x1000;
+    limit = limit * amount / 0x1000;
+    rot->vx += limit;
+    x += dx;
+    maxX = AXIS_ABS(x);
+    z += dz;
+    maxZ = AXIS_ABS(z);
+    if (in->analog & 4) {
+        y += in->axis[2];
+        maxY = AXIS_ABS(y);
+    } else {
+        if (buttons & 0x20000000)
+            y -= maxY;
+        if (buttons & 0x40000000)
+            y += maxY;
+    }
+    if (y > 0x1000)
+        y = 0x1000;
+    if (y < -0x1000)
+        y = -0x1000;
+    if (maxY > 0x1000)
+        maxY = 0x1000;
+    if (maxY < -0x1000)
+        maxY = -0x1000;
+    if (in->analog & 8) {
+        throttle += in->axis[3];
+    } else {
+        if (buttons & 0x8000000)
+            throttle += 0x1000;
+        if (buttons & 0x10000000)
+            throttle -= 0x1000;
+    }
+
+    if (AXIS_ABS(x) < AXIS_ABS(p->x)) {
+        scaled = (p->x * 128) / 200;
+        p->x = scaled;
+    }
+    if (AXIS_ABS(y) < AXIS_ABS(p->y)) {
+        scaled = (p->y * 128) / 200;
+        p->y = scaled;
+    }
+    if (AXIS_ABS(z) < AXIS_ABS(p->z)) {
+        scaled = (p->z * 128) / 200;
+        p->z = scaled;
+    }
+    if (AXIS_ABS(throttle) < AXIS_ABS(p->throttle)) {
+        scaled = (p->throttle * 128) / 140;
+        p->throttle = scaled;
+    }
+
+    smooth_axes(p, f, x, y, z, throttle);
+
+    p->x += x >> 3;
+    p->y += y >> 2;
+    p->z += z >> 5;
+    p->throttle += throttle >> 5;
+    clamp_axes(p, maxX, maxY, maxZ);
+
+    out->x = p->x;
+    out->y = p->y;
+    out->z = p->z;
+    out->throttle = p->throttle;
+}
+
+#undef AXIS_ABS
+
+void func_8006E7E0(int a0, short *a1)
+{
+    int m;
+    int a, b, c;
+
+    if (a0 <= 0x14FFF)
+        m = a0 / 21;
+    else
+        m = 0x1000;
+
+    a = a1[2];
+    b = a1[3];
+    c = a1[4];
+
+    a = a * m / 4096;
+    b = b * m / 4096;
+    c = c * m / 4096;
+
+    a1[2] = a;
+    a1[3] = b;
+    a1[4] = c;
+}
+
+void func_8006E874(int n, s16 *p)
+{
+    int scale;
+    int y, z, x;
+
+    if (n <= 0x14FFF)
+        scale = n / 21;
+    else
+        scale = 0x1000;
+
+    y = p[1];
+    z = p[2];
+    x = p[0];
+
+    y = y * scale / 4096;
+    z = z * scale / 4096;
+    x = x * scale / 4096;
+
+    p[1] = y;
+    p[2] = z;
+    p[0] = x;
+}
+
+s32 func_8006E908(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
+{
+    s32 u;
+
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > hi) {
+        x = hi;
+    }
+    if (x > mid) {
+        mid = ((x - mid) << 12) / (hi - mid);
+        mid = (mid >> 1) + 0x800;
+    } else {
+        mid = (x << 12) / mid;
+        mid >>= 1;
+    }
+    if (mid > 0x1000) {
+        mid = 0x1000;
+    }
+    if (mid < -0x1000) {
+        mid = -0x1000;
+    }
+    u = ((a3 + 0x1000) >> 1) - mid;
+    mid = (u > 0 ? p * u : n * u) / 4096;
+    y >>= 12;
+    if (y < -0xD626) {
+        y = -0xD626;
+    }
+    return (mid * (0x1000 - y * 2867 / -54822)) / 4096;
+}
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006EA88);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006EC70);
+
+/* The constant direction func_8006EE38 rotates. Declared as an array so its
+   address is formed the way retail forms it (as for a local initializer). */
+extern SVECTOR D_800BCE0C[];
+
+/* Aims a1 at where a0 faces: a0's rotation (transposed) times a1's own gives
+   the matrix that turns the constant direction into a1's frame; the two
+   angles of the result go to a1 + 0x38 and + 0x3A, and + 0x3C is cleared. */
+void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
+{
+    MATRIX m1;
+    MATRIX m2;
+    VECTOR out;
+    SVECTOR v;
+
+    v = D_800BCE0C[0];
+    func_800308F0((SVECTOR *)&a0->f18, &m1);
+    func_80030778((SVECTOR *)&a1->f40, &m2);
+    MulMatrix(&m1, &m2);
+    gte_SetRotMatrix(&m1);
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    *(s16 *)((char *)a1 + 0x38) = func_80030D54(-out.vy, out.vz);
+    *(s16 *)((char *)a1 + 0x3A) = func_80030D54(out.vx, out.vz);
+    *(s16 *)((char *)a1 + 0x3C) = 0;
+}
+
+void *memset(unsigned char *s, int c, int n);
+void func_80030F64(void *, short *);
+void func_800293F0(int);
+s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
+
+/* One step of winged flight for the player. The airspeed along the nose is
+   capped at lim[15]; func_8006EA88 gives the ground factor g and the air
+   density terms. Lift follows speed, density and the aim angle st->f38; below
+   the stall figure lim[25] the controls fade (stall) and above it they gain
+   authority (eff, ctl). Gravity is scaled by the lift left after pitch and
+   bank, the nose is drawn toward the aim angles, the stick axes scaled by
+   the rate limits feed the running turn rates (clamped, then decayed), and
+   thrust from func_8006E908 plus two drag terms change the velocity. */
+void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *st)
+{
+    SVECTOR sv;
+    VECTOR acc;
+    SVECTOR v;
+    MATRIX m;
+    VECTOR out;
+    SVECTOR sv2;
+    VECTOR out2;
+    MATRIX m2;
+    union {
+        VECTOR v;
+        SVECTOR s;
+    } w;
+    union {
+        MATRIX m;
+        struct {
+            SVECTOR in;
+            VECTOR out;
+        } r;
+    } b;
+    VECTOR o3;
+    MATRIX m4;
+    s32 low;
+    s32 mid;
+    s32 high;
+    SVECTOR *aim;
+    s32 speed;
+    s32 g;
+    s32 stall;
+    s32 ctl;
+    s32 ky;
+    SVECTOR *rot;
+    s32 grav;
+    s32 cap;
+    s32 k;
+    s32 a;
+    s32 q;
+    s32 aoa;
+    s32 l;
+    s32 c;
+    s32 slope;
+    s32 gain;
+    s32 nose;
+    s32 scale;
+    s32 bank;
+    s32 lo;
+    s32 hi;
+    s32 ceil;
+    s32 drag;
+    s32 eff;
+    s32 lift;
+    s32 ang;
+    s32 co;
+    s32 si;
+    s32 t;
+    s32 top;
+    s32 kx;
+    s32 kz;
+    s32 mx;
+    s32 my;
+    s32 mz;
+    s32 rx;
+    s32 ry;
+    s32 rz;
+    s32 px;
+    s32 py;
+    s32 pz;
+    s32 rate;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 damp;
+    s32 thr;
+    s32 power;
+    s32 push;
+
+    rot = &player->f18;
+    aim = (SVECTOR *)&st->f38;
+    memset((unsigned char *)&acc, 0, sizeof(acc));
+    func_800308F0(rot, &m);
+    gte_SetRotMatrix(&m);
+    v.vx = -player->f38.vx >> 5;
+    v.vy = -player->f38.vy >> 5;
+    v.vz = -player->f38.vz >> 5;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    speed = ABS(out.vz) << 5;
+    if (lim[15] < speed) {
+        scale = (lim[15] << 6) / speed;
+        player->f38.vx = player->f38.vx * scale / 64;
+        player->f38.vy = player->f38.vy * scale / 64;
+        player->f38.vz = player->f38.vz * scale / 64;
+        speed = lim[15];
+    }
+    stall = 0;
+    g = func_8006EA88(player->f8.vy, speed, lim, &low, &mid, &high);
+    grav = -0x29D;
+    cap = 0x1785;
+    a = low;
+    if (a < 0x1D000) {
+        a = 0x1D000;
+    }
+    q = (speed << 11) / a;
+    q <<= 1;
+    aoa = aim->vx;
+    if (aoa < 0) {
+        l = lim[21];
+        if (aoa < l) {
+            aoa = l;
+        }
+        slope = lim[23] - 0x1000;
+    } else {
+        l = lim[22];
+        if (l < aoa) {
+            aoa = l;
+        }
+        slope = lim[24] - 0x1000;
+    }
+    c = slope * aoa / l + 0x1000;
+    q = q * c / 4096;
+    if (q + c > 0x2320 && q > 0x1800 && c > 0x1400) {
+        st->f10 |= 0x1000;
+    }
+    if (q < lim[25]) {
+        stall = 0x1000;
+        eff = 0;
+    } else {
+        eff = (q - lim[25]) * lim[26] / 4096;
+        if (eff > 0x1000) {
+            eff = (eff - 0x1000) * lim[27] / 4096 + 0x1000;
+        }
+        if (lim[23] < eff) {
+            eff = lim[23];
+        }
+        if (q - lim[25] < 0x100) {
+            stall = 0x1000 - ((q - lim[25]) << 4);
+        }
+    }
+    ctl = eff;
+    if (ctl > 0x1000) {
+        ctl = 0x1000;
+    }
+    lift = q;
+    st->f4C = ctl;
+    if (lift > 0x1000) {
+        lift = 0x1000;
+    }
+    nose = 0x1000;
+    nose -= ABS(rot->vx);
+    lift = nose * lift / 4096;
+    ang = rot->vz & 0x3FFF;
+    co = D_800104AC[ang + 0x1000];
+    si = D_800104AC[ang];
+    if (ABS(co) <= 0x400) {
+        co = co < 0 ? -0x400 : 0x400;
+    }
+    bank = (si << 12) / co;
+    bank = lift * ABS(bank) / 4096;
+    top = q;
+    if (cap < top) {
+        top = cap;
+    }
+    if (top < bank) {
+        lift = top;
+    } else {
+        lift = func_80083F40(bank, lift, 0);
+        if (top < lift) {
+            lift = top;
+        }
+    }
+    func_80030778(rot, &m2);
+    gte_SetRotMatrix(&m2);
+    if (g < 0x1000) {
+        grav = grav * g / 4096;
+    }
+    grav = grav * lift / 4096;
+    sv2.vx = 0;
+    sv2.vy = grav;
+    sv2.vz = 0;
+    gte_ldv0(&sv2);
+    gte_rtv0();
+    gte_stlvnl(&out2);
+    acc.vx += out2.vx;
+    acc.vy += out2.vy;
+    acc.vz += out2.vz;
+    w.v.vy = (0x1000 - g) * 0x29D / 4096 + 0x29D;
+    w.v.vx = 0;
+    w.v.vz = 0;
+    acc.vx += w.v.vx;
+    acc.vy += w.v.vy;
+    acc.vz += w.v.vz;
+    mx = lim[5];
+    my = lim[6];
+    mz = lim[7];
+    kx = lim[8];
+    ky = lim[9];
+    kz = lim[10];
+    if (stall != 0) {
+        kx += stall;
+        kz += stall;
+        if (kx > 0x1000) {
+            kx = 0x1000;
+        }
+        if (kz > 0x1000) {
+            kz = 0x1000;
+        }
+    }
+    sv2.vx = 0;
+    sv2.vy = 0;
+    sv2.vz = rot->vz;
+    func_80030778(&sv2, &m2);
+    gte_SetRotMatrix(&m2);
+    gte_ldv0(aim);
+    gte_rtv0();
+    gte_stlvnl(&out2);
+    if (st->f4 & 0xC108) {
+        kx >>= 2;
+    }
+    rx = out2.vx * kx / 4096;
+    ry = out2.vy * ky / 4096;
+    rz = out2.vz * kz / 4096;
+    if (rx < -mx) {
+        rx = -mx;
+    }
+    if (mx < rx) {
+        rx = mx;
+    }
+    if (ry < -my) {
+        ry = -my;
+    }
+    if (my < ry) {
+        ry = my;
+    }
+    if (rz < -mz) {
+        rz = -mz;
+    }
+    if (mz < rz) {
+        rz = mz;
+    }
+    if (~st->f10 & 2) {
+        rot->vx += rx;
+        rot->vy += ry;
+        rot->vz += rz;
+    }
+    if (stall != 0) {
+        if (~st->f10 & 1) {
+            if ((~st->f10 & 0xA) == 0xA) {
+                push = -(stall * 37) / 4096;
+                if (-0x1000 - push < rot->vx) {
+                    rot->vx += push;
+                }
+            }
+        }
+    }
+    px = in->x;
+    py = in->y;
+    pz = in->z;
+    if (px < 0) {
+        rate = lim[1];
+    } else {
+        rate = lim[0];
+    }
+    {
+        s32 ca = 0xC78;
+        s32 cb = 0x3200;
+        s32 load = aim->vx * (speed >> 1);
+
+        if (load < 0) {
+            load += 0x1FFF;
+        }
+        load >>= 13;
+        load = ABS(load);
+        if (cb < load) {
+            load = 0x3200;
+        }
+        gain = ca - load * ca / cb;
+        load = in->x;
+        ca = ABS(load);
+        gain = gain * ca / 4096;
+        gain = rate * gain / 4096;
+        load = in->z;
+        load = ABS(load);
+        cb = ca + load;
+        rate += gain;
+        if (cb == 0) {
+            ca = 0;
+            load = ca;
+        } else {
+            ca = (ca << 12) / cb;
+            load = (load << 12) / cb;
+        }
+        px = px * ca / 4096;
+        pz = pz * load / 4096;
+    }
+    px = px * eff / 4096;
+    pz = pz * eff / 4096;
+    py = py * (0x1000 - stall) / 4096;
+    dx = px * rate / 4096;
+    dy = py * lim[2] / 4096;
+    dz = pz * lim[3] / 4096;
+    damp = lim[4];
+    x = st->f30 + dx * damp / 4096;
+    y = st->f32 + dy * damp / 4096;
+    z = st->f34 + dz * damp / 4096;
+    x = x >= -rate ? (x > rate ? rate : x) : -rate;
+    l = lim[2];
+    y = y >= -l ? (l < y ? l : y) : -l;
+    l = lim[3];
+    z = z >= -l ? (l < z ? l : z) : -l;
+    sv.vx = x;
+    sv.vy = y;
+    sv.vz = z;
+    if (eff > 0x1000) {
+        k = 0x1000 - lim[4];
+    } else {
+        k = 0x1000 - lim[4] * eff / 4096;
+        if (k > 0xFFC) {
+            k = 0xFFC;
+        }
+    }
+    if (ABS(dx) < ABS(x)) {
+        x = x * k / 4096;
+        if (ABS(x) < ABS(dx)) {
+            x = dx;
+        }
+    }
+    if (ABS(dy) < ABS(y)) {
+        y = y * k / 4096;
+        if (ABS(y) < ABS(dy)) {
+            y = dy;
+        }
+    }
+    if (ABS(dz) < ABS(z)) {
+        z = z * k / 4096;
+        if (ABS(z) < ABS(dz)) {
+            z = dz;
+        }
+    }
+    if (g < 0x1000) {
+        k = g;
+        if (k < 0x80) {
+            k = 0x80;
+        }
+        x = x * k / 4096;
+        y = y * k / 4096;
+        z = z * k / 4096;
+    }
+    st->f30 = x;
+    st->f32 = y;
+    st->f34 = z;
+    power = lim[18];
+    if (st->f4 & 8) {
+        low = 0xA000;
+        mid = 0x10000;
+        high = 0x1A000;
+        power >>= 1;
+    } else if (st->f4 & 0x100) {
+        low = 0x8000;
+        mid = 0x19A00;
+        high = 0x37000;
+    } else if (st->f4 & 0xC000) {
+        low = 0x1000;
+        mid = 0xF000;
+        high = 0x3C000;
+        power >>= 1;
+    }
+    if (low < 0) {
+        low = 0;
+    }
+    if (in->throttle >= 0 && ctl >= 0x1000) {
+        thr = in->throttle + (ABS(aim->vx) << 2);
+        if (thr < -0x1000) {
+            thr = -0x1000;
+        }
+        if (thr > 0x1000) {
+            thr = 0x1000;
+        }
+    } else {
+        thr = in->throttle;
+    }
+    t = func_8006E908(speed, high, mid, thr, player->f8.vy, power, power);
+    t = t >= -0x2000 ? (t > 0x2000 ? 0x2000 : t) : -0x2000;
+    lo = lim[20];
+    ceil = D_800104AC[rot->vx & 0x3FFF] >> 2;
+    ceil = 0x1000 - ceil;
+    hi = lim[19];
+    if (rot->vx > 0) {
+        ceil = (hi - lo) * ceil / 4096;
+        ceil += lo;
+    } else {
+        ceil = hi;
+    }
+    if (ceil < t) {
+        t = ceil;
+    }
+    if (t < -ceil) {
+        t = -ceil;
+    }
+    t = t * ctl / 4096;
+    w.s.vx = 0;
+    w.s.vy = 0;
+    w.s.vz = t;
+    func_80030778(rot, &b.m);
+    gte_SetRotMatrix(&b.m);
+    gte_ldv0(&w.s);
+    gte_rtv0();
+    gte_stlvnl(&o3);
+    if (o3.vy < 0 && g < 0x1000) {
+        o3.vy = o3.vy * g / 4096;
+    }
+    acc.vx += o3.vx;
+    acc.vy += o3.vy;
+    acc.vz += o3.vz;
+    st->f48 = speed;
+    drag = lim[28];
+    drag = (drag << 12) / 4096;
+    w.v.vx = -player->f38.vx * drag / 4096;
+    w.v.vy = -player->f38.vy * drag / 4096;
+    w.v.vz = -player->f38.vz * drag / 4096;
+    func_80030778(rot, &m4);
+    gte_SetRotMatrix(&m4);
+    b.r.in.vz = func_80083F40(w.v.vx >> 1, w.v.vy >> 1, w.v.vz >> 1);
+    b.r.in.vx = 0;
+    b.r.in.vy = 0;
+    gte_ldv0(&b.r.in);
+    gte_rtv0();
+    gte_stlvnl(&b.r.out);
+    b.r.out.vx <<= 1;
+    b.r.out.vy <<= 1;
+    b.r.out.vz <<= 1;
+    if (g < 0x1000 && b.r.out.vy < 0) {
+        b.r.out.vy = b.r.out.vy * g / 4096;
+    }
+    acc.vx += b.r.out.vx;
+    acc.vy += b.r.out.vy;
+    acc.vz += b.r.out.vz;
+    if (g < 0x1000 && w.v.vy < 0) {
+        w.v.vy = w.v.vy * g / 4096;
+    }
+    acc.vx += w.v.vx;
+    acc.vy += w.v.vy;
+    acc.vz += w.v.vz;
+    player->f38.vx += acc.vx;
+    player->f38.vy += acc.vy;
+    player->f38.vz += acc.vz;
+    func_80031BB4(&player->f38, (SVECTOR *)((char *)st + 0x40));
+    player->f30.vx = sv.vx;
+    player->f30.vy = sv.vy;
+    player->f30.vz = sv.vz;
+    func_80030F64(&player->f18, (short *)&player->f30);
+    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    func_800293F0(0x1000 - ctl);
+}
+
+void *memset(unsigned char *s, int c, int n);
+void func_80030F64(void *, short *);
+void func_800313A8(void *, void *, void *);
+void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+
+/* The four blocks func_800702D8 works on, as far as it reads them: the body
+   it moves, the control input, the per-craft limits and the flight state. */
+typedef struct {
+    char pad0[0x18];
+    SVECTOR rot;
+    char pad20[0x10];
+    SVECTOR turn;
+    VECTOR velocity;
+} FlightBody;
+
+typedef struct {
+    char pad0[4];
+    s16 pitch;
+    s16 yaw;
+    s16 roll;
+    char padA[4];
+    s16 throttle;
+} FlightInput;
+
+typedef struct {
+    s32 pitchRate;
+    char pad4[4];
+    s32 yawRate;
+    s32 rollRate;
+    char pad10[0x2C];
+    s32 maxSpeed;
+    char pad40[8];
+    s32 thrust;
+} FlightLimits;
+
+typedef struct {
+    char pad0[0x30];
+    s16 turn[3];
+    char pad36[0xA];
+    SVECTOR f40;
+    s32 speed;
+    s16 f4C;
+} FlightState;
+
+/* One step of flight control. The three stick axes scaled by their rate
+   limits are added to the running turn rates, which are clamped, applied to
+   the orientation and then decayed by 0xF7F/0x1000 (never below the input
+   itself). The throttle gives a thrust along the nose, cut when it would
+   push past the speed range; with a drag of 1/256 it changes the velocity,
+   which is clamped per axis to 0xB4000. */
+void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightState *st)
+{
+    SVECTOR sv;
+    VECTOR acc;
+    SVECTOR v;
+    MATRIX m;
+    VECTOR out;
+    SVECTOR sv2;
+    MATRIX m2;
+    VECTOR out2;
+    VECTOR drag;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 l;
+    s32 speed;
+    s32 thrust;
+    s32 fwd;
+    s32 k;
+    SVECTOR *rot;
+
+    rot = &body->rot;
+    memset((unsigned char *)&acc, 0, sizeof(acc));
+    dx = in->pitch;
+    dy = in->yaw;
+    dz = in->roll;
+    k = 0xF7F;
+    l = lim->pitchRate;
+    dx = dx * l / 4096;
+    dy = dy * lim->yawRate / 4096;
+    dz = dz * lim->rollRate / 4096;
+    x = st->turn[0] + dx;
+    y = st->turn[1] + dy;
+    z = st->turn[2] + dz;
+    x = x >= -l ? (l < x ? l : x) : -l;
+    l = lim->yawRate;
+    y = y >= -l ? (l < y ? l : y) : -l;
+    l = lim->rollRate;
+    if (z < -l) {
+        z = -l;
+    } else if (z > l) {
+        z = l;
+    }
+    sv.vx = x;
+    sv.vy = y;
+    sv.vz = z;
+    if (ABS(dx) < ABS(x)) {
+        x = x * k / 4096;
+        if (ABS(x) < ABS(dx)) {
+            x = dx;
+        }
+    }
+    if (ABS(dy) < ABS(y)) {
+        y = y * k / 4096;
+        if (ABS(y) < ABS(dy)) {
+            y = dy;
+        }
+    }
+    if (ABS(dz) < ABS(z)) {
+        z = z * k / 4096;
+        if (ABS(z) < ABS(dz)) {
+            z = dz;
+        }
+    }
+    st->turn[0] = x;
+    st->turn[1] = y;
+    st->turn[2] = z;
+    body->turn.vx = sv.vx;
+    body->turn.vy = sv.vy;
+    body->turn.vz = sv.vz;
+    func_80030F64(&body->rot, (short *)&body->turn);
+    speed = func_80083F40(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
+    func_800308F0(rot, &m);
+    gte_SetRotMatrix(&m);
+    v.vx = body->velocity.vx >> 6;
+    v.vy = body->velocity.vy >> 6;
+    v.vz = body->velocity.vz >> 6;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    thrust = lim->thrust;
+    thrust = in->throttle * thrust >> 12;
+    fwd = out.vz << 6;
+    if (fwd < 0 && thrust < 0) {
+        thrust = 0;
+    }
+    if (fwd > lim->maxSpeed && thrust > 0) {
+        thrust = 0;
+    }
+    sv2.vx = 0;
+    sv2.vy = 0;
+    sv2.vz = thrust;
+    func_80030778(rot, &m2);
+    gte_SetRotMatrix(&m2);
+    gte_ldv0(&sv2);
+    gte_rtv0();
+    gte_stlvnl(&out2);
+    acc.vx += out2.vx;
+    acc.vy += out2.vy;
+    acc.vz += out2.vz;
+    drag.vx = -body->velocity.vx >> 8;
+    drag.vy = -body->velocity.vy >> 8;
+    drag.vz = -body->velocity.vz >> 8;
+    acc.vx += drag.vx;
+    acc.vy += drag.vy;
+    acc.vz += drag.vz;
+    body->velocity.vx += acc.vx;
+    body->velocity.vy += acc.vy;
+    body->velocity.vz += acc.vz;
+    if (body->velocity.vx > 0xB4000) {
+        body->velocity.vx = 0xB4000;
+    }
+    if (body->velocity.vx < -0xB4000) {
+        body->velocity.vx = -0xB4000;
+    }
+    if (body->velocity.vy > 0xB4000) {
+        body->velocity.vy = 0xB4000;
+    }
+    if (body->velocity.vy < -0xB4000) {
+        body->velocity.vy = -0xB4000;
+    }
+    if (body->velocity.vz > 0xB4000) {
+        body->velocity.vz = 0xB4000;
+    }
+    if (body->velocity.vz < -0xB4000) {
+        body->velocity.vz = -0xB4000;
+    }
+    st->speed = speed;
+    func_80031BB4(&body->velocity, &st->f40);
+    func_8006EE38((Unk8007599C_A *)body, (Unk8007599C_B *)st);
+    st->f4C = 0x1000;
+}
+
+/* Applies an object's pending orientation requests (the bits of the word at
+   +0x54, cleared afterwards except the top byte) when both of bits 14 and 15
+   of its first word are set: angle and vector updates from its own rotation
+   or from ref's, and last the aim of func_8006EE38, here inline. */
+void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
+{
+    MATRIX m1;
+    MATRIX m2;
+    VECTOR out;
+    SVECTOR v;
+
+    if ((~((int *)obj)[0] & 0xC000) != 0) {
+        return;
+    }
+    if (((int *)obj)[0x54 / 4] & 0x400000) {
+        func_80030F64((int *)obj + 0x18 / 4, (short *)((int *)obj + 0x30 / 4));
+    }
+    if (((int *)obj)[0x54 / 4] & 0x100000) {
+        func_80030F64((int *)ref + 0x40 / 4, (short *)((int *)obj + 0x30 / 4));
+        if (((int *)obj)[0x54 / 4] & 0x100000) {
+            func_800313A8((int *)obj + 0x18 / 4, (int *)obj + 0x30 / 4, (int *)ref + 0x40 / 4);
+        }
+    }
+    if (((int *)obj)[0x54 / 4] & 0x20000) {
+        func_80030EF8((VECTOR *)((int *)obj + 0x20 / 4), (SVECTOR *)((int *)obj + 0x18 / 4), (VECTOR *)((int *)obj + 0x38 / 4));
+    }
+    if (((int *)obj)[0x54 / 4] & 0x10000) {
+        func_80030EF8((VECTOR *)((int *)obj + 0x20 / 4), (SVECTOR *)((int *)ref + 0x40 / 4), (VECTOR *)((int *)obj + 0x38 / 4));
+    }
+    if (((int *)obj)[0x54 / 4] & 0xF80000) {
+        v = D_800BCE0C[0];
+        func_800308F0((SVECTOR *)((int *)obj + 0x18 / 4), &m1);
+        func_80030778((SVECTOR *)((int *)ref + 0x40 / 4), &m2);
+        MulMatrix(&m1, &m2);
+        gte_SetRotMatrix(&m1);
+        gte_ldv0(&v);
+        gte_rtv0();
+        gte_stlvnl(&out);
+        *(short *)((char *)ref + 0x38) = func_80030D54(-out.vy, out.vz);
+        *(short *)((char *)ref + 0x3A) = func_80030D54(out.vx, out.vz);
+        *(short *)((char *)ref + 0x3C) = 0;
+    }
+    ((int *)obj)[0x54 / 4] &= 0xFF000000;
+}
+
+void func_80070A34(void *arg)
+{
+    Unk80070A34 *a = (Unk80070A34 *)arg;
+
+    if (a->f54 < 0)
+    {
+        a->f8 += a->f38;
+        a->fC += a->f3C;
+        a->f10 += a->f40;
+    }
+}
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80070A80);
+
+void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
+{
+    VECTOR next, other;
+    s32 side = 0;
+    s32 surface = 0;
+    s32 x, y, z;
+    WorldBounds *bounds;
+    s32 limit, paddedY;
+    s32 px, py, pz;
+    s32 x0, z0, x1, z1;
+    s32 start, end, index, height, hit;
+    Unk800BCE54_244 *map;
+    u16 *tiles;
+    TerrainCell *cell;
+    const SVECTOR *normal;
+
+    px = obj->f8.vx;
+    py = obj->f8.vy;
+    pz = obj->f8.vz;
+    x = obj->f38.vx + px;
+    y = obj->f38.vy + py;
+    z = obj->f38.vz + pz;
+    bounds = &D_800BCE54->bounds;
+    if (x < bounds->minX + 0x84) {
+        surface = 4;
+        side = 1;
+        x = bounds->minX + 0x84;
+    }
+    if (x > bounds->maxX - 0x84) {
+        surface = 4;
+        side = 2;
+        x = bounds->maxX - 0x84;
+    }
+    if (y < bounds->minY + 0x84) {
+        surface = 3;
+        side = 3;
+        y = bounds->minY + 0x84;
+    }
+    if (y > bounds->maxY - 0x84) {
+        surface = 1;
+        side = 4;
+        y = bounds->maxY - 0x84;
+    }
+    if (z < bounds->minZ + 0x84) {
+        surface = 4;
+        side = 5;
+        z = bounds->minZ + 0x84;
+    }
+    if (z > bounds->maxZ - 0x84) {
+        surface = 4;
+        side = 6;
+        z = bounds->maxZ - 0x84;
+    }
+    if (side) {
+        normal = D_80024630;
+        obj->f8.vx = x;
+        obj->f8.vy = y;
+        obj->f8.vz = z;
+        p->normal.vx = normal[side].vx;
+        p->normal.vy = normal[side].vy;
+        p->normal.vz = normal[side].vz;
+        D_800BD0C4 = surface;
+        p->surface = surface;
+        p->f10 |= 2;
+    }
+
+    if (obj->f8.vy < -0xBB8000)
+        return;
+    map = &D_800BCE54->f244;
+    tiles = map->f4;
+    next.vx = obj->f8.vx + obj->f38.vx;
+    next.vy = obj->f8.vy + obj->f38.vy;
+    next.vz = obj->f8.vz + obj->f38.vz;
+    x1 = (next.vx >> 23) + 0x80;
+    z1 = (next.vz >> 23) + 0x80;
+    x0 = (obj->f8.vx >> 23) + 0x80;
+    z0 = (obj->f8.vz >> 23) + 0x80;
+    /* Out-of-range coordinates wrap within the eight tiles at each edge. */
+    if (x0 < 0) x0 &= 7;
+    if (z0 < 0) z0 &= 7;
+    if (x1 < 0) x1 &= 7;
+    if (z1 < 0) z1 &= 7;
+    if (x0 >= 0x100) x0 = (x0 & 7) + 0xF8;
+    if (z0 >= 0x100) z0 = (z0 & 7) + 0xF8;
+    if (x1 >= 0x100) x1 = (x1 & 7) + 0xF8;
+    if (z1 >= 0x100) z1 = (z1 & 7) + 0xF8;
+    start = x0 + (z0 << 8);
+    end = x1 + (z1 << 8);
+    index = tiles[start] & 0x1FF;
+    if (!index)
+        return;
+    cell = map->f8[index];
+    paddedY = (obj->f8.vy >> 12) + 0x84;
+    limit = cell->f16;
+    height = next.vy >> 12;
+    if (paddedY < limit && height + 0x84 < limit && start == end)
+        return;
+
+    if (start == end)
+        hit = func_8009A5D0((s32 *)&obj->f8, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
+    else
+        hit = func_8009A800(&obj->f8, &next, &p->contact, 0x1F800000);
+    if (hit <= 0x7FFFFFFE) {
+        p->normal.vx = D_800BD0C0[0];
+        p->normal.vy = D_800BD0C0[1];
+        p->normal.vz = D_800BD0C0[2];
+        p->surface = D_800BD0C4;
+        p->f10 |= 1;
+    }
+
+    /* Probe vertically in the direction of motion. */
+    if (cell->f16 < height + 0x63) {
+        next.vx = obj->f8.vx;
+        next.vy = obj->f8.vy + obj->f38.vy + 0x44000;
+        next.vz = obj->f8.vz;
+        other.vx = obj->f8.vx;
+        other.vy = obj->f8.vy + obj->f38.vy - 0x44000;
+        other.vz = obj->f8.vz;
+        if (obj->f38.vy > 0)
+            hit = func_8009A5D0((s32 *)&other, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
+        else
+            hit = func_8009A5D0((s32 *)&next, (s32 *)&other, (s32 *)&p->contact, 0x1F800000);
+        if (hit <= 0x7FFFFFFE) {
+            p->normal.vx = D_800BD0C0[0];
+            p->normal.vy = D_800BD0C0[1];
+            p->normal.vz = D_800BD0C0[2];
+            p->surface = D_800BD0C4;
+            p->f10 |= 2;
+            if (obj->f38.vy > 0)
+                obj->f8.vy = p->contact.vy - 0x42000;
+            else
+                obj->f8.vy = p->contact.vy + 0x42000;
+        }
+    }
+    if (cell->f14 < height - 60) {
+        obj->f8.vy = (cell->f14 - 60) << 12;
+        p->normal.vx = 0;
+        p->normal.vy = -0x1000;
+        p->normal.vz = 0;
+        p->f10 |= 4;
+        p->contact.vx = obj->f8.vx;
+        p->contact.vy = obj->f8.vy;
+        p->contact.vz = obj->f8.vz;
+        p->surface = 0;
+    }
+}
+
+s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
+    s32 x, z;
+    u16 *tab;
+    s32 buf0[4];
+    s32 buf1[4];
+    s32 buf2[4];
+    s32 r;
+    s32 lim;
+    u16 *p;
+
+    x = (a0->x >> 23) + 0x80;
+    z = (a0->z >> 23) + 0x80;
+    tab = D_800BCE54->f244.f4;
+    if (x < 0) x &= 7;
+    if (z < 0) z &= 7;
+    if (x >= 0x100) x = (x & 7) + 0xF8;
+    if (z >= 0x100) z = (z & 7) + 0xF8;
+    if ((tab[x + (z << 8)] & 0x1FF) == 0) {
+        if (a1) {
+            a1[0] = 0;
+            a1[1] = -0x1000;
+            a1[2] = 0;
+        }
+        if (a2) {
+            *a2 = 1;
+        }
+        return 0;
+    }
+    lim = 0xFF448000;
+    if (lim < a0->y) lim = a0->y;
+    buf0[0] = a0->x;
+    buf0[1] = lim;
+    buf0[2] = a0->z;
+    buf1[0] = a0->x;
+    buf1[1] = 0;
+    buf1[2] = a0->z;
+    r = func_8009A5D0(buf0, buf1, buf2, 0x1F800000);
+    if (r <= 0x7FFFFFFE) {
+        if (a1) {
+            p = D_800BD0C0;
+            a1[0] = p[0];
+            a1[1] = p[1];
+            a1[2] = p[2];
+        }
+        if (a2) {
+            *a2 = D_800BD0C4;
+        }
+        return buf2[1];
+    }
+    if (a1) {
+        a1[0] = 0;
+        a1[1] = -0x1000;
+        a1[2] = 0;
+    }
+    if (a2) {
+        *a2 = 0;
+    }
+    return 0;
+}
+
+void func_800713B0(s32 arg0)
+{
+    MATRIX m;
+    Unk800BCE4C *obj = D_800BCE5C[0];
+    SVECTOR *v = &D_800BCE50->fC->f90;
+
+    func_80030778(&obj->f18, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(v);
+    gte_rtv0();
+    gte_stlvnl(&D_800C7BC8.f0);
+    D_800C7BC8.f0.vx <<= 4;
+    D_800C7BC8.f0.vy <<= 4;
+    D_800C7BC8.f0.vz <<= 4;
+    D_800C7BC8.f0.vx += obj->f8.vx;
+    D_800C7BC8.f0.vy += obj->f8.vy;
+    D_800C7BC8.f0.vz += obj->f8.vz;
+    D_800C7BC8.f10.vx = obj->f18.vx;
+    D_800C7BC8.f10.vy = obj->f18.vy;
+    D_800C7BC8.f10.vz = obj->f18.vz;
+    func_8006B034(obj->f0, &D_800C7BC8, &obj->f38, arg0);
+}
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_800714E0);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80071544);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_800715AC);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80071614);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8007167C);
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80071708);
+
+void func_80071770(Unk800BCE4C *arg0, Unk80071770 *arg1)
+{
+    MATRIX m;
+    SVECTOR *v = &D_800BCE50->fC->f98[D_800BD098->f1C & 1];
+
+    func_80030778(&arg0->f18, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(v);
+    gte_rtv0();
+    gte_stlvnl(&arg1->f0);
+    arg1->f0.vx <<= 4;
+    arg1->f0.vy <<= 4;
+    arg1->f0.vz <<= 4;
+    arg1->f0.vx += arg0->f8.vx;
+    arg1->f0.vy += arg0->f8.vy;
+    arg1->f0.vz += arg0->f8.vz;
+    arg1->f10.vx = arg0->f18.vx;
+    arg1->f10.vy = arg0->f18.vy;
+    arg1->f10.vz = arg0->f18.vz;
+}
+
+int func_800718A0(char *p, int n, char c)
+{
+    int i;
+    int count;
+
+    count = 0;
+    for (i = 0; i < n; i++, p++)
+    {
+        if (*p == 0)
+        {
+            *p = c;
+            c = 0;
+            count++;
+        }
+    }
+    return count;
+}
+
+void func_800718E0(void)
+{
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        if (D_800BD094->f58[i]) {
+            D_800BD094->f58[i]--;
+        }
+    }
+    for (i = 0; i < 12; i++) {
+        if (D_800BD094->f64[i]) {
+            D_800BD094->f64[i]--;
+        }
+    }
+}
+
+extern void func_80029448(int);
+
+void func_80071950(char *a0)
+{
+    Unk800BCE4C *r;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0)
+        return;
+    if (func_800718A0(a0, D_800BD098->f4, 0x96) == 0)
+        return;
+
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+
+    r = *D_800BCE5C;
+    func_8002DB4C(0xE);
+    func_80029448(1);
+    func_80071770(r, &buf);
+    func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x10102);
+}
+
+void func_80071A00(char *a0)
+{
+    Unk800BCE4C *r;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0)
+        return;
+    if (func_800718A0(a0, D_800BD098->f4, 0x96) == 0)
+        return;
+
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+
+    r = *D_800BCE5C;
+    func_8002DB4C(0x1A);
+    func_80029448(10);
+    func_80071770(r, &buf);
+    func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x7010102);
+}
+
+void func_80071AB0(char *a0)
+{
+    Unk80071770 buf;
+    Unk800BCE4C *q;
+
+    if (D_800BD098->f1C != 0) {
+        if (func_800718A0(a0, D_800BD098->f4, 0x4B) != 0) {
+            D_800BD094->f10 |= 0x4000;
+            D_800BD098->f1C--;
+            q = *D_800BCE5C;
+            func_8002DB4C(0xE);
+            func_80029448(2);
+            func_80071770(q, &buf);
+            func_80068C0C(q->f0, &buf, &q->f38, D_800BD098->f18);
+        }
+    }
+}
+
+void func_80071B54(char *a0)
+{
+    Unk800BCE4C *s0;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0)
+        return;
+    if (func_800718A0(a0, D_800BD098->f4, 0x96) == 0)
+        return;
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+    s0 = *D_800BCE5C;
+    func_8002DB4C(0x10);
+    func_80029448(3);
+    func_80071770(s0, &buf);
+    func_80068C80(s0->f0, &buf, &s0->f38, D_800BD098->f18);
+}
+
+void func_80071BF8(char *arg)
+{
+    Unk80071770 buf;
+    Unk800BCE4C *s0;
+
+    if (D_800BD098->f1C != 0) {
+        if (func_800718A0(arg, D_800BD098->f4, 0xFA) != 0) {
+            D_800BD094->f10 |= 0x4000;
+            D_800BD098->f1C--;
+            s0 = *D_800BCE5C;
+            func_8002DB4C(0xE);
+            func_80029448(4);
+            func_80071770(s0, &buf);
+            func_80068D0C(s0->f0, &buf, &s0->f38, D_800BD098->f18);
+        }
+    }
+}
+
+void func_80071C9C(char *a0)
+{
+    Unk800BCE4C *s;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0) {
+        return;
+    }
+    if (func_800718A0(a0, D_800BD098->f4, 0xB4) == 0) {
+        return;
+    }
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+    s = *D_800BCE5C;
+    func_8002DB4C(0x10);
+    func_80029448(5);
+    func_80071770(s, &buf);
+    func_80068A58(s->f0, &buf, &s->f38, D_800BD098->f18);
+}
+
+void func_80071D40(char *a0)
+{
+    Unk800BCE4C *s;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0) {
+        return;
+    }
+    if (func_800718A0(a0, D_800BD098->f4, 0xB4) == 0) {
+        return;
+    }
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+    s = *D_800BCE5C;
+    func_8002DB4C(0xF);
+    func_80029448(6);
+    func_80071770(s, &buf);
+    func_80068AFC(s->f0, &buf, &s->f38, D_800BD098->f18);
+}
+
+extern void func_8008350C(void *, void *);
+
+void func_80071DE4(char *a0)
+{
+    Unk800BD098 *a1;
+    Unk800BCE4C *s0;
+    Unk800BCE4C *p;
+
+    a1 = D_800BD098;
+    if (a1->f1C != 0 && a1->f18 != -1) {
+        if (func_800718A0(a0, a1->f4, 0xB4) != 0) {
+            D_800BD094->f10 |= 0x4000;
+            a1 = D_800BD098;
+            a1->f1C--;
+            s0 = *D_800BCE5C;
+            func_8002DB4C(0x19);
+            func_80029448(7);
+            func_80068F34(s0->f0, &s0->f8, &s0->f38, D_800BD098->f18);
+            p = D_800BCE5C[D_800BD098->f18 & 0x3F];
+            func_8008350C(&p->f8, &p->f38);
+        }
+    }
+}
+
+void func_80071EBC(char *a0)
+{
+    Unk800BCE4C *s;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0) {
+        return;
+    }
+    if (func_800718A0(a0, D_800BD098->f4, 0x5A) == 0) {
+        return;
+    }
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+    s = *D_800BCE5C;
+    func_8002DB4C(0xE);
+    func_80029448(8);
+    func_80071770(s, &buf);
+    func_80068BA8(s->f0, &buf, &s->f38, D_800BD098->f18);
+}
+
+void func_80071F60(char *arg0)
+{
+    Unk800BCE4C *s0;
+    Unk80071770 buf;
+
+    if (D_800BD098->f1C == 0)
+        return;
+    if (func_800718A0(arg0, D_800BD098->f4, 0xB4) == 0)
+        return;
+    D_800BD094->f10 |= 0x4000;
+    D_800BD098->f1C--;
+    s0 = *D_800BCE5C;
+    func_8002DB4C(0x10);
+    func_80029448(9);
+    func_80071770(s0, &buf);
+    func_800689E8(s0->f0, &buf, &s0->f38, D_800BD098->f18);
+}
+
+void func_80072004(char *a0)
+{
+    Unk800BCE4C *s0;
+    if (D_800BD098->f1C) {
+        if (func_800718A0(a0, D_800BD098->f4, 0xB4)) {
+            D_800BD094->f10 |= 0x4000;
+            D_800BD098->f1C--;
+            s0 = *D_800BCE5C;
+            func_8002DB4C(0x58);
+            func_80068FA8(s0->f0, &s0->f8, &s0->f38, D_800BD098->f18);
+        }
+    }
+}
+
+void func_80072094(int index)
+{
+    int (*f)(void) = D_800B3B44[index];
+
+    if (f != 0)
+    {
+        f();
+    }
+}
+
+void func_800720D4(int idx, int arg)
+{
+    void (*fn)();
+    fn = D_800B3B60[idx];
+    if (fn != 0) {
+        fn(arg);
+    }
+}
+
+typedef struct {
+    s32 f0, f4;
+    u16 throttle;
+    s16 fA, fC;
+} Unk800C7BE8;
+
+extern Unk800C7BE8 D_800C7BE8;
+void func_800301F0(Unk800C7BE8 *);
+
+void func_80072114(void)
+{
+    Unk800BD094 *p = D_800BD094;
+    AxisOutput *out = D_800BD08C;
+
+    D_800C7BE8.f4 = D_800BD098->f2C;
+    D_800C7BE8.f0 = p->f48;
+    D_800C7BE8.throttle = out->throttle;
+    D_800C7BE8.fC = p->f30;
+    D_800C7BE8.fA = p->f34;
+    func_800301F0(&D_800C7BE8);
+}
+
+void func_800293F0(int);
+void func_800295CC(void);
+void func_80029604(void);
+s32 func_8003A624(void);
+s32 func_8003A62C(void);
+void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
+void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
+void func_80082BAC(int *, int, int *, int);
+extern s16 D_800B3B28[];
+
+void func_80072178(s32 flags)
+{
+    Unk800BCE4C *obj = D_800BCE5C[0];
+    Unk800BD098_0 *spec = D_800BD098->f0;
+    s32 damage, ground, capacity, selection;
+    s32 gun, weapon, alt;
+    u8 *timers;
+
+    if (flags & 1) {
+        damage = 0;
+        if (obj->f54 & 0x3F) {
+            obj->f54 &= ~0x3F;
+            damage = 1;
+            obj->f4E -= spec->f88;
+        }
+        if (obj->f54 & 0x7FC0) {
+            obj->f54 &= ~0x7FC0;
+            damage |= 2;
+            obj->f4E -= spec->f8A;
+        }
+        if (D_800BD094->f4C < 8)
+            damage |= 0x10;
+        else if (D_800BD094->f4C < 0x600)
+            damage |= 8;
+        D_800BD098->f24 = damage;
+    }
+    if (flags & 4)
+        func_8007084C(obj, D_800BD094);
+    if (D_800BD094->f10 & 0x1000) {
+        D_800BD094->f10 &= ~0x1000;
+        obj->f5 |= 8;
+    } else {
+        obj->f5 &= ~8;
+    }
+    D_800BD094->f10 &= ~0x20;
+    func_80070A80(obj, D_800BD094);
+    D_800BD094->f10 &= ~0xF;
+    if (flags & 2)
+        func_80070CF4(obj, D_800BD094);
+    if (flags & 4)
+        func_80070A34(obj);
+    if (flags & 2) {
+        ground = func_800711FC((V3_800711FC *)&obj->f8, &D_800BD098->normal.vx, &D_800BD098->f38);
+        if (((ground - obj->f8.vy) >> 12) < 66)
+            D_800BD094->f10 |= 8;
+        D_800BD098->f28 = ground;
+        D_800BD098->f2C = ground - obj->f8.vy;
+    }
+    if (D_800BD094->f10 & 0x20) {
+        obj->f4E = -1;
+        obj->f38.vx = 0;
+        obj->f38.vy = 0;
+        obj->f38.vz = 0;
+        obj->f8.vx = D_800BD094->contact.vx;
+        obj->f8.vy = D_800BD094->contact.vy;
+        obj->f8.vz = D_800BD094->contact.vz;
+    }
+    if ((flags & 2) && (D_800BD094->f10 & 0xF)) {
+        if ((D_800BD094->f10 & 1) && (flags & 0x40))
+            obj->f4E = -1;
+        if (flags & 0x10) {
+            s32 factor = 0xF00;
+            obj->f18.vx = obj->f18.vx * factor / 0x1000;
+            obj->f18.vz = obj->f18.vz * factor / 0x1000;
+            if (obj->f38.vy > 0)
+                obj->f38.vy = 0;
+            if (flags & 0x20) {
+                damage = 5;
+                if (D_800BCE60->f394 <= 0)
+                    damage = 3;
+                if (D_800BCE60->f394 >= 2)
+                    damage = 100;
+                obj->f4E -= damage;
+                D_800BD098->f24 |= 4;
+                if (!((s32)D_800BCE60->f28 & 7))
+                    func_8002DBE0(0x27);
+                func_80082BAC((int *)&obj->f8, (int)&obj->f38, (int *)&D_800BD094->contact, 0);
+            }
+        }
+    }
+
+    if (!(D_800BD094->f0 & 0x7000)) {
+        if (D_800BD098->f24 & 1) {
+            func_800295CC();
+            D_800BD094->f54 = 1;
+        }
+        if (D_800BD098->f24 & 2) {
+            func_80029604();
+            D_800BD094->f54 = 12;
+        }
+        if (D_800BD098->f24 & 4) {
+            func_80029588();
+            D_800BD094->f54 = 1;
+        }
+        if (D_800BD094->f4C < 0x400)
+            func_8006CB44(0);
+        func_80072114();
+    }
+    if (D_800BD094->f54) {
+        D_800BD094->f54--;
+        func_8006CB44(1);
+    }
+    if (D_800BD094->f48 > 0x8C000) {
+        func_8006CB44(2);
+        func_800293F0(0x800);
+    }
+
+    alt = func_8003A5C0();
+    gun = D_800BCE60->f3A9;
+    if (!alt) {
+        weapon = D_800BCE60->f3AA;
+        capacity = spec->f7C;
+        timers = D_800BD094->f58;
+    } else {
+        weapon = D_800BCE60->f3AB;
+        capacity = spec->f7E;
+        timers = D_800BD094->f64;
+    }
+    selection = func_8003A624();
+    if (selection >= 0)
+        gun = selection;
+    selection = func_8003A62C();
+    if (selection >= 0)
+        weapon = selection;
+    if (capacity > D_800B3B28[weapon])
+        capacity = D_800B3B28[weapon];
+    D_800BD098->f4 = capacity;
+    func_800718E0();
+    if (flags & 8) {
+        if (D_800BD094->f56)
+            D_800BD094->f56--;
+        D_800BD094->f10 &= ~0x2000;
+        if (D_800BCE60->input.buttons & 0x800)
+            func_80072094(gun);
+        D_800BD094->f10 &= ~0x4000;
+        if (D_800BCE60->input.fC & 0x1000)
+            func_800720D4(weapon, (int)timers);
+    }
+    D_800BD098->f20 = D_800BD098->f4 - func_800718A0((char *)timers, D_800BD098->f4, 0);
+}
+
+void func_80072780(Unk80071770 *pose)
+{
+    SVECTOR forward;
+    MATRIX m;
+    VECTOR velocity;
+    Unk800BCE4C *player = D_800BCE5C[0];
+    Unk800BD094 *p = D_800BD094;
+    AxisState *state = D_800BD088;
+    AxisOutput *out = D_800BD08C;
+    AxisFilter *filter = D_800BD090;
+
+    player->f0 |= 0x1C000;
+    p->f30 = 0;
+    p->f32 = 0;
+    p->f34 = 0;
+    p->f38 = 0;
+    p->f3A = 0;
+    p->f3C = 0;
+    p->f4C = 0x1000;
+    out->x = 0;
+    out->y = 0;
+    out->z = 0;
+    out->fA = 0;
+    out->fC = 0;
+    out->throttle = 0x1000;
+    filter->z = 0;
+    filter->x = 0;
+    filter->y = 0;
+    filter->throttle = 0;
+    filter->brake = 0;
+    filter->fC = 0;
+    state->x = 0;
+    state->y = 0;
+    state->z = 0;
+    state->throttle = 0;
+    *(Unk80071770 *)&player->f8 = *pose;
+    p->f48 = 0x21000;
+    forward.vx = 0;
+    forward.vy = 0;
+    forward.vz = 0x1080;
+    func_80030778(&player->f18, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&forward);
+    gte_rtv0();
+    gte_stlvnl(&velocity);
+    velocity.vx <<= 5;
+    velocity.vy <<= 5;
+    velocity.vz <<= 5;
+    player->f38.vx = velocity.vx;
+    player->f38.vy = velocity.vy;
+    player->f38.vz = velocity.vz;
+    D_800BD094->f10 = 0;
+    D_800BD098->f24 = 0;
+    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)p);
+}
+
+void func_80072938(Unk800BCE4C *player, s32 *rates)
+{
+    Unk800BCE60 *p = D_800BCE60;
+
+    if (p->input.buttons < 0) {
+        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
+    } else if (p->input.flags & 4) {
+        func_8006DD5C(&p->input, D_800BD088, D_800BD08C, D_800BD090, player, rates, D_800BD094);
+    } else {
+        func_8006D0DC(&p->input, D_800BD088, D_800BD08C, D_800BD090);
+    }
+}
+
+extern s32 D_800BCE14;
+extern Unk800B3B94 *D_800BCE18;
+extern Unk800B3E6C *D_800BCE1C;
+extern Unk800B3EBC *D_800BCE20;
+
+void func_8007601C(Unk800BCE4C *, Unk800BD094 *);
+s32 func_80076AC0(VECTOR *, Unk800B3B94 *);
+void func_80076360(int);
+void func_80074560(Unk800BCE4C *, Unk800BD094 *);
+s32 func_80076428(VECTOR *, Unk800B3B94 *);
+void func_80076B18(s32, s32);
+void func_80074878(Unk800BCE4C *, Unk800BD094 *, s32);
+s32 func_80074BA8(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
+s32 func_80076924(char *, s32 *, s32, Unk80076924 *);
+void func_80076C54(s32, s32);
+void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
+s32 func_80075084(Unk800BCE4C *, Unk800BD094 *, void *, VECTOR *);
+void func_8007542C(Unk800BCE4C *, Unk800BD094 *, AxisState *, AxisOutput *, AxisFilter *);
+void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
+s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
+int func_80076A38(int *, int *);
+void func_80075E08(Unk800BCE4C *, char *, s16 *, s16 *, s32 *, s32);
+void func_80076DEC(s32, s32);
+void func_80079564(s32);
+
+/* The control block's fields this function reads that Unk800BD094 keeps as padding. */
+typedef struct {
+    s32 flags;
+    s32 mode;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[8];
+    VECTOR contact;
+    char pad2C[0x14];
+    s16 f40, f42, f44;
+    char pad46[2];
+    s32 f48;
+    s16 f4C;
+    s16 f4E;
+    s16 f50;
+} PlayerControl;
+
+/* What func_80076924 fills and D_800BD0A0 points to share a layout. */
+typedef struct {
+    VECTOR pos;
+    char pad10[0x10];
+    s32 f20;
+    VECTOR f24;
+    SVECTOR f34;
+    char pad3C[4];
+} TargetView;
+
+typedef struct {
+    VECTOR pos;
+    SVECTOR rot;
+    s32 f18;
+    VECTOR f1C;
+    SVECTOR f2C;
+    s32 f34;
+} ChaseView;
+
+#define CTL ((PlayerControl *)D_800BD094)
+#define VIEW ((ChaseView *)D_800BD0A0)
+
+/* Runs one frame of the player's flight control for the current control
+ * mode, then fills the chase view and counts the frame. */
+void func_800729DC(void)
+{
+    TargetView seen;
+    TargetView aim;
+    MATRIX m;
+    SVECTOR d;
+    VECTOR v;
+    TargetView tv;
+    Unk800BCE4C *player = D_800BCE5C[0];
+    s32 *rates = (s32 *)D_800BD098->f0;
+
+    switch (D_800BD094->f4) {
+    case 1:
+        func_80072938(player, rates);
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        if (D_800BD094->f10 & 0xF) {
+            if (D_800BD08C->z > 0x100) {
+                D_800BD08C->z = 0x100;
+            }
+            if (D_800BD08C->z < -0x100) {
+                D_800BD08C->z = -0x100;
+            }
+        }
+        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        func_80072178(-1);
+        break;
+    case 0x1000000:
+        func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        func_80072178(-0x53);
+        break;
+    case 0x2000000:
+        func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        func_80072178(-0x5B);
+        break;
+    case 0x4000000:
+        func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        func_8007601C(player, D_800BD094);
+        func_80072178(-0x5B);
+        {
+            s32 r = func_80076AC0(&player->f8, D_800BCE18);
+
+            if (D_800BD094->f0 == 0x10 && r != 0) {
+                CTL->f50 += 2;
+                if (CTL->f50 > 0x3C) {
+                    func_80076360(1);
+                    D_800BD094->f0 |= 0x280;
+                }
+            }
+        }
+        break;
+    case 0x8000000:
+        player->f18.vy = 0;
+        if (player->f18.vz < 4) {
+            player->f18.vz += 4;
+        }
+        if (player->f18.vz >= -3) {
+            player->f18.vz -= 4;
+        }
+        if (D_800BCE60->f4 != 0 || abs(player->f18.vz) >= 0x223) {
+            ((void (*)(Unk800BCE4C *, AxisState *, AxisOutput *, AxisFilter *))func_8007407C)(player, D_800BD088, D_800BD08C, D_800BD090);
+        } else {
+            D_800BD08C->z = 0;
+            D_800BD08C->y = 0;
+            D_800BD08C->x = 0;
+            D_800BD08C->throttle = 0;
+            D_800BD08C->fC = 0;
+            D_800BD08C->fA = 0;
+            D_800BD088->x = 0;
+            D_800BD088->y = 0;
+            D_800BD088->z = 0;
+            D_800BD088->throttle = 0;
+        }
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        func_8007601C(player, D_800BD094);
+        func_80072178(-0x5B);
+        break;
+    case 0x10000000:
+        D_800BD08C->z = 0;
+        D_800BD08C->y = 0;
+        D_800BD08C->x = 0;
+        D_800BD08C->throttle = 0;
+        D_800BD08C->fC = 0;
+        D_800BD08C->fA = 0;
+        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        func_8007601C(player, D_800BD094);
+        func_80072178(-0x5B);
+        break;
+    case 2:
+        D_800BD08C->z = 0;
+        D_800BD08C->y = 0;
+        D_800BD08C->x = 0;
+        D_800BD08C->throttle = 0;
+        D_800BD08C->fC = 0;
+        D_800BD08C->fA = 0;
+        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        func_80072178(0x47);
+        break;
+    case 4:
+        func_80072938(player, rates);
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        if (D_800BD094->f10 & 0xF) {
+            if (D_800BD08C->z > 0x100) {
+                D_800BD08C->z = 0x100;
+            }
+            if (D_800BD08C->z < -0x100) {
+                D_800BD08C->z = -0x100;
+            }
+        }
+        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        func_80072178(-9);
+        break;
+    case 0x200000:
+        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 1);
+        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        func_80072178(0x47);
+        break;
+    case 0x400000:
+        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
+        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        func_80072178(0x47);
+        break;
+    case 0x100000:
+        func_80074560(player, D_800BD094);
+        func_80072178(6);
+        break;
+    case 8:
+        {
+            s32 r;
+
+            func_80072938(player, rates);
+            r = func_80076428(&player->f8, D_800BCE18);
+            if (D_800BD094->f10 & 9) {
+                if (r == 0) {
+                    player->f4E = -1;
+                } else if (r == 1) {
+                    D_800BD094->f0 |= 0x80;
+                    func_8002DB4C(0x5A);
+                    if (D_800BCE14 == r) {
+                        func_8002DB4C(0x5B);
+                    }
+                } else {
+                    D_800BD094->f0 |= 0x100;
+                }
+                if (D_800BCE14 == 0) {
+                    func_80076B18(0, 2);
+                } else {
+                    func_80076B18(1, 2);
+                }
+                CTL->f4E = 0x1E;
+            }
+            func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+            {
+                s32 flags = -9;
+
+                if (r != 0) {
+                    flags = -0x19;
+                }
+                func_80072178(flags);
+            }
+            VIEW->f34 = r;
+        }
+        break;
+    case 0x20:
+        {
+            VECTOR *pos;
+            s32 r;
+
+            func_80074878(player, D_800BD094, 0);
+            func_80072178(0x46);
+            pos = &player->f8;
+            r = func_80076428(pos, D_800BCE18);
+            if ((D_800BD094->f10 & 9) && r == 0) {
+                D_800BD098->f24 |= 4;
+                if (((s32)D_800BCE60->f28 & 7) == 0) {
+                    func_8002DBE0(0x27);
+                }
+                func_80082BAC((int *)pos, (int)&player->f38, (int *)&CTL->contact, 0);
+                if (--CTL->f4E <= 0) {
+                    player->f4E = -1;
+                }
+            }
+        }
+        break;
+    case 0x40:
+        {
+            s32 r;
+
+            func_80074878(player, D_800BD094, 1);
+            r = func_80076428(&player->f8, D_800BCE18);
+            if ((D_800BD094->f10 & 9) && r == 0) {
+                player->f4E = -1;
+            }
+            func_80072178(6);
+        }
+        break;
+    case 0x10:
+        if (func_80074BA8(player, D_800BD094, D_800BD090, D_800BCE18)) {
+            if (D_800BCE14 == 0) {
+                func_80076B18(0, 2);
+            } else {
+                func_80076B18(1, 2);
+            }
+        }
+        func_80072178(6);
+        VIEW->f34 = 1;
+        break;
+    case 0x100:
+        {
+            s32 r;
+            s32 limit;
+
+            func_80072938(player, rates);
+            func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+            r = func_80076924((char *)player, (s32 *)D_800BCE1C, (s32)D_800BCE20, (Unk80076924 *)&seen);
+            func_80072178(-9);
+            if (D_800BD094->f8 == 0) {
+                D_800BD094->f8 = 1;
+                CTL->fC = 0;
+            }
+            if (r != 0 && D_800BD094->f8 == 1) {
+                CTL->fC++;
+            } else {
+                CTL->fC = 0;
+            }
+            limit = 0x2D;
+            if (CTL->fC > limit) {
+                D_800BD094->f0 |= 0x80;
+                if (D_800BCE14 == 2) {
+                    func_80076C54(0, 2);
+                } else {
+                    func_80076C54(1, 2);
+                }
+            }
+            VIEW->f34 = r;
+        }
+        break;
+    case 0x200:
+        func_80074E64(player, (s32 *)D_800BD094, (s16 *)D_800BD090, (s32 *)D_800BCE1C);
+        func_80072178(4);
+        if (D_800BCE14 == 2) {
+            func_80076C54(0, 2);
+        } else {
+            func_80076C54(1, 2);
+        }
+        break;
+    case 0x400:
+        {
+            Unk800BCE4C *target = D_800BCE5C[*(s32 *)D_800BCE1C];
+            s32 r;
+
+            func_80076924((char *)player, (s32 *)D_800BCE1C, (s32)D_800BCE20, (Unk80076924 *)&aim);
+            r = func_80075084(player, D_800BD094, &aim.f24, &target->f38);
+            func_80072178(4);
+            if (r != 0) {
+                if (D_800BCE14 == 2) {
+                    func_80076C54(0, 3);
+                } else {
+                    func_80076C54(1, 3);
+                }
+            }
+        }
+        break;
+    case 0x800:
+        func_8007542C(player, D_800BD094, D_800BD088, D_800BD08C, D_800BD090);
+        func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+        func_80072178(4);
+        VIEW->f34 = 0;
+        break;
+    case 0x1000:
+        func_80072178(4);
+        break;
+    case 0x2000:
+        func_8007599C((Unk8007599C_A *)player, (Unk8007599C_B *)D_800BD094, (s32 *)D_800BCE18);
+        func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+        D_800BD098->f2C = 0;
+        D_800BD094->f48 = 0;
+        D_800BD08C->throttle = -0x1000;
+        func_80072114();
+        break;
+    case 0x4000:
+    case 0x8000:
+        {
+            s32 late;
+
+            D_800BD088->throttle = 0x1000;
+            late = D_800BD094->f4 == 0x8000;
+            if (func_80075B04(player, (s32 *)D_800BD094, (s16 *)D_800BD08C, (s16 *)D_800BD090, (s32 *)D_800BCE18, late)) {
+                func_80072938(player, rates);
+                func_8006E7E0(D_800BD094->f48, (short *)D_800BD08C);
+                func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
+                func_8006EF30(player, D_800BD08C, rates, D_800BD094);
+                func_80072178(-0x29);
+                if (func_80076A38((int *)&player->f8, (int *)D_800BCE18)) {
+                    func_80076DEC(late, 2);
+                }
+            } else {
+                func_80072114();
+            }
+        }
+        break;
+    case 0x10000:
+        func_80075E08(player, (char *)D_800BD094, (s16 *)D_800BD08C, (s16 *)D_800BD090, (s32 *)D_800BCE18, 0);
+        func_80076DEC(0, 2);
+        break;
+    case 0x20000000:
+        func_80072114();
+        break;
+    }
+    if (D_800BD094->f4 & 0x18) {
+        Unk800B3B94 *t = D_800BCE18;
+        VECTOR *pos;
+        int a, b, c;
+        int ta, tb, tc;
+        u16 ua;
+
+        pos = &player->f8;
+        func_80030778(&t->f10, &m);
+        d.vx = (pos->vx - t->f0.vx) >> 12;
+        d.vy = (pos->vy - t->f0.vy) >> 12;
+        d.vz = (pos->vz - t->f0.vz) >> 12;
+        gte_SetRotMatrix(&m);
+        gte_ldv0(&d);
+        gte_rtv0();
+        gte_stlvnl(&v);
+        VIEW->f1C.vx = v.vx << 12;
+        VIEW->f1C.vy = v.vy << 12;
+        VIEW->f1C.vz = v.vz << 12;
+        a = CTL->f40;
+        b = CTL->f42;
+        c = CTL->f44;
+        ta = t->f10.vx;
+        ua = t->f10.vx;
+        if (ta - a < 0x2000) {
+            a -= 0x4000;
+        }
+        if (ta - a > 0x2000) {
+            a += 0x4000;
+        }
+        tb = t->f10.vy;
+        if (tb - b < 0x2000) {
+            b -= 0x4000;
+        }
+        if (tb - b > 0x2000) {
+            b += 0x4000;
+        }
+        tc = t->f10.vz;
+        if (tc - c < 0x2000) {
+            c -= 0x4000;
+        }
+        if (tc - c > 0x2000) {
+            c += 0x4000;
+        }
+        VIEW->f2C.vx = a - ua;
+        VIEW->f2C.vy = b - t->f10.vy;
+        VIEW->f2C.vz = c - t->f10.vz;
+        VIEW->f18 = func_80083DFC(D_800BCE18, pos);
+    }
+    if (D_800BD094->f4 & 0x1F00) {
+        Unk800BCE4C *target = D_800BCE5C[*(s32 *)D_800BCE1C];
+        SVECTOR *rot;
+        s32 r;
+
+        r = func_80076924((char *)player, (s32 *)D_800BCE1C, (s32)D_800BCE20, (Unk80076924 *)&tv);
+        rot = &target->f18;
+        VIEW->rot.vx = rot->vx;
+        VIEW->rot.vy = rot->vy;
+        VIEW->rot.vz = rot->vz;
+        VIEW->pos.vx = tv.pos.vx;
+        VIEW->pos.vy = tv.pos.vy;
+        VIEW->pos.vz = tv.pos.vz;
+        VIEW->f1C.vx = tv.f24.vx;
+        VIEW->f1C.vy = tv.f24.vy;
+        VIEW->f1C.vz = tv.f24.vz;
+        VIEW->f2C.vx = tv.f34.vx;
+        VIEW->f2C.vy = tv.f34.vy;
+        VIEW->f2C.vz = tv.f34.vz;
+        VIEW->f18 = tv.f20;
+        VIEW->f34 = r;
+    }
+    if (player->f4E <= 0 && !(D_800BD094->f0 & 0x7000)) {
+        (*(u16 *)((char *)D_800BCE60 + 0x958))++;
+        ((void (*)(int))func_800763CC)(0);
+        if (~D_800BCE54->f0 & 0x10) {
+            if (D_800BD094->f10 & 0x2F) {
+                func_80079564(1);
+            } else {
+                func_80079564(0);
+            }
+        } else {
+            func_80079564(2);
+        }
+    }
+}
+
+#undef CTL
+#undef VIEW

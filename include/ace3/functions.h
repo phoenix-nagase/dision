@@ -263,7 +263,17 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
 extern Unk800BD080_33E4 *func_80068454(int, int, unsigned short, int);
 extern void func_800684D4(void);
 Unk800BD080_C8 *func_800685C0(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags);
+extern Unk800BD080_C8 *func_800689E8(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068A58(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068AFC(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068BA8(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068C0C(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern int func_80068C80(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068D0C(s32 arg0, void *arg1, void *arg2, s32 arg3);
 extern Unk800BD080_C8 *func_80068E28(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068F34(s32 arg0, void *arg1, void *arg2, s32 arg3);
+extern Unk800BD080_C8 *func_80068FA8(s32 arg0, void *arg1, void *arg2, s32 arg3);
 void func_800694CC(Unk8006A978 *p);
 extern void func_8006AF20(void);
 void func_8006B034(s32 arg0, Unk80071770 *arg1, void *arg2, s32 arg3);

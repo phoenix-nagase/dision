@@ -4,6 +4,7 @@
 #include "ovl2/functions.h"
 #include "psyq/inline_c.h"
 #include "psyq/libgpu.h"
+#include "ace3/packets.h"
 
 /* Used by this file alone; defined in another. */
 extern int (*D_80112790[])(void *);
@@ -663,9 +664,389 @@ void func_800FF4EC(Unk801016A4_0 *a, Unk801016A4_1 *w)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF95C);
+/* Scratch layout of the trail renderer: the current ring's 16 projected
+   points and the previous ring's 16 behind them. */
+typedef struct {
+    int pad;
+    DVECTOR xy[32];
+    s32 depth[32];
+    s32 cue[32];
+    char pad184[0x38];
+    MATRIX local;
+    MATRIX screen;
+} TrailProjection;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80100304);
+/* The parameters are used directly: a typed local copy of either one
+   reorders the prologue moves. */
+#define ACT ((Unk801016A4_0 *)actor)
+#define PRJ ((TrailProjection *)scratch)
+
+/* The trail's 16 ring points, reread after every store to them. */
+#define PTS (*(SVECTOR **)((char *)ACT + 0x104))
+
+/* Sets a ring point's depth while the trail grows (state 1) or shrinks
+   (state 3) through this ring; f20 counts eighths of a ring. */
+#define TRAIL_Z(i) \
+    if (ACT->f20 / 8 == ring - 1) { \
+        if (ACT->f14 == 1) { \
+            PTS[i].vz = (7 - (ACT->f20 - (ring - 1) * 8)) * 25000 / 64; \
+        } else { \
+            PTS[i].vz = 0; \
+        } \
+    } else if (ACT->f20 / 8 == ring) { \
+        if (ACT->f14 == 3) { \
+            PTS[i].vz = (-ACT->f20 % 8) * 25000 / 64; \
+        } else { \
+            PTS[i].vz = 0; \
+        } \
+    }
+
+/* Draws the first seven rings of the trail and, after each ring's quads, a
+   16-colour palette upload faded by the ring's depth cue. The cursor is
+   advanced before the upload packet's words are written, so they go through
+   the packet pointer and the list link through the saved cursor. */
+int func_800FF95C(void *actor, int scratch, int cursor)
+{
+    int idx;
+    int ring;
+    int tpage;
+    int clut;
+    int v;
+    int *ot;
+    int i;
+    int mac;
+    int uv0;
+    int uv1;
+    int uv2;
+    int uv3;
+    u_long *pkt;
+    u_long *load;
+    DVECTOR *p;
+    DVECTOR *q;
+    DVECTOR *prevP;
+    DVECTOR *prevQ;
+    int x;
+    int y;
+    int z;
+    int *slot;
+    int c;
+    int *out;
+    int k;
+
+    idx = 0;
+    ring = 0;
+    tpage = *(u16 *)((char *)ACT + 0xB0);
+    clut = *(u16 *)((char *)ACT + 0xB2);
+    v = 0xE0 - ((ACT->f7C << 2) & 0x1F);
+    ot = (int *)ACT->f8;
+    for (; ring < 7; ring++, idx += 8) {
+        func_800A79A8(&((Unk801016A4_0 *)D_80112DA8)->f80[idx], &PRJ->local);
+        func_800A6ED8(&PRJ->local, &ACT->f84[idx]);
+        func_800A6748(&ACT->m2C, &PRJ->local, &PRJ->screen);
+        gte_SetRotMatrix(&PRJ->screen);
+        gte_SetTransMatrix(&PRJ->screen);
+        i = 0;
+        do {
+            TRAIL_Z(i);
+            gte_ldv0(&PTS[i]);
+            i++;
+            if (i < 16) {
+                TRAIL_Z(i);
+                gte_ldv1(&PTS[i]);
+            } else {
+                gte_rtps_b();
+                gte_stsxy(&PRJ->xy[i - 1]);
+                gte_stsz(&PRJ->depth[i - 1]);
+                gte_swc2o(&PRJ->cue[i - 1], 24, 0);
+                break;
+            }
+            i++;
+            if (i < 16) {
+                TRAIL_Z(i);
+                gte_ldv2(&PTS[i]);
+            } else {
+                gte_rtpt_b();
+                out = (int *)&PRJ->xy[i - 2];
+                gte_swc2o(out, 12, 0);
+                gte_swc2o(out, 13, 4);
+                out = &PRJ->depth[i - 2];
+                gte_mfc2(mac, 24);
+                gte_swc2o(out, 17, 0);
+                gte_swc2o(out, 18, 4);
+                PRJ->cue[i - 2] = PRJ->cue[i - 1] = mac;
+                break;
+            }
+            i++;
+            gte_rtpt_b();
+            out = (int *)&PRJ->xy[i - 3];
+            gte_stsxy3c(out);
+            out = &PRJ->depth[i - 3];
+            gte_mfc2(mac, 8);
+            gte_stsz3c(out);
+            PRJ->cue[i - 3] = PRJ->cue[i - 2] = PRJ->cue[i - 1] = mac;
+        } while (i < 16);
+        if (ring != 0) {
+            gte_ldfc123(0x800);
+            pkt = (u_long *)cursor;
+            i = 0;
+            uv0 = (v << 8) | (clut << 16);
+            {
+                int page = (tpage << 16) | 0x1F;
+                uv1 = (v << 8) | page;
+            }
+            uv2 = (v + 0x1F) << 8;
+            uv3 = uv2 | 0x1F;
+            for (; i < 16; i++) {
+                if (ACT->f14 == 1 && ACT->f20 / 8 < ring - 1) {
+                    break;
+                }
+                if (ACT->f14 == 3 && ring - 1 < ACT->f20 / 8) {
+                    break;
+                }
+                x = (i + 1) % 16;
+                prevP = &PRJ->xy[i + 16];
+                prevQ = &PRJ->xy[x + 16];
+                p = &PRJ->xy[i];
+                q = &PRJ->xy[x];
+                if (prevP->vx < 0 && prevQ->vx < 0 && p->vx < 0 && q->vx < 0) {
+                    continue;
+                }
+                if (prevP->vy < 0 && prevQ->vy < 0 && p->vy < 0 && q->vy < 0) {
+                    continue;
+                }
+                if (prevP->vx > 320 && prevQ->vx > 320 && p->vx > 320 && q->vx > 320) {
+                    continue;
+                }
+                if (prevP->vy > 480 && prevQ->vy > 480 && p->vy > 480 && q->vy > 480) {
+                    continue;
+                }
+                x = *(int *)prevP;
+                c = *(int *)p;
+                z = *(int *)q;
+                gte_mtc2(x, 12);
+                gte_mtc2(c, 13);
+                gte_mtc2(z, 14);
+                pkt[2] = x;
+                pkt[6] = c;
+                gte_nclip_b();
+                pkt[1] = 0x2C838383;
+                y = *(int *)prevQ;
+                pkt[8] = z;
+                pkt[4] = y;
+                {
+                    int side;
+
+                    gte_mfc2_n(side, 24);
+                    if (side < 0) {
+                        continue;
+                    }
+                }
+                pkt[3] = uv0;
+                pkt[5] = uv1;
+                pkt[7] = uv2;
+                pkt[9] = uv3;
+                x = PRJ->depth[i + 16] >> 8;
+                if (x >= 0x100) {
+                    x = 0xFF;
+                }
+                slot = (int *)((x << 2) + (int)ot);
+                pkt[0] = *slot | 0x09000000;
+                *slot = (u_long)pkt << 8 >> 8;
+                pkt += 10;
+            }
+            cursor = (int)pkt;
+            load = (u_long *)cursor;
+            cursor += 0x34;
+            pkt[0] = 0x0C000000;
+            pkt[1] = 0xA0000000;
+            pkt[12] = 0x01000000;
+            pkt[2] = 0x00D103F0;
+            pkt[3] = 0x00010010;
+            gte_ldrfc(D_800BCE48[0x10] << 4);
+            gte_ldgfc(D_800BCE48[0x11] << 4);
+            gte_ldbfc(D_800BCE48[0x12] << 4);
+            for (k = 0; k < 16; k++) {
+                x = ((s16 *)((char *)ACT + 0xBC))[k];
+                y = PRJ->cue[0];
+                gte_mtc2(x, 28);
+                gte_mtc2(y, 8);
+                gte_intpl();
+                gte_mfc2_n(y, 29);
+                ((u16 *)pkt)[k + 8] = y;
+            }
+            x = (PRJ->depth[16] >> 8) + 5;
+            if (x >= 0x100) {
+                x = 0xFF;
+            }
+            {
+                int *head = (int *)((x << 2) + (int)ot);
+                addPrims_lu(head, load, load);
+            }
+        }
+        for (i = 0; i < 16; i++) {
+            x = *(int *)&PRJ->xy[i];
+            y = PRJ->depth[i];
+            c = PRJ->cue[i];
+            *(int *)&PRJ->xy[i + 16] = x;
+            PRJ->depth[i + 16] = y;
+            PRJ->cue[i + 16] = c;
+        }
+    }
+    return cursor;
+}
+
+/* Draws the 16-ring trail as textured quads between consecutive rings.
+   One variable carries the neighbour index, the copied corner words and the
+   table bucket, another the three packed words: both stay out of the loop
+   pass and keep their registers. The store operands share one pointer so
+   the following depth-cue addresses are computed again. */
+int func_80100304(void *actor, int scratch, int cursor)
+{
+    int idx;
+    int ring;
+    int tpage;
+    int clut;
+    int scroll;
+    int *ot;
+    int i;
+    int mac;
+    int v;
+    int uv0;
+    int uv1;
+    int uv2;
+    u_long *pkt;
+    DVECTOR *p;
+    DVECTOR *q;
+    DVECTOR *prevP;
+    DVECTOR *prevQ;
+    int x;
+    int y;
+    int z;
+    int *slot;
+    int c;
+    int *out;
+
+    idx = 48;
+    ring = 0;
+    tpage = *(u16 *)((char *)ACT + 0xB0);
+    clut = *(u16 *)((char *)ACT + 0xB2);
+    scroll = (ACT->f7C & 7) << 2;
+    ot = (int *)ACT->f8;
+    for (; ring < 16; ring++, idx++) {
+        func_800A79A8(&ACT->f80[idx], &PRJ->local);
+        func_800A6ED8(&PRJ->local, &ACT->f84[idx]);
+        func_800A6748(&ACT->m2C, &PRJ->local, &PRJ->screen);
+        gte_SetRotMatrix(&PRJ->screen);
+        gte_SetTransMatrix(&PRJ->screen);
+        i = 0;
+        do {
+            SVECTOR *points = *(SVECTOR **)((char *)ACT + 0x104);
+            gte_ldv0(&points[i]);
+            if (++i >= 16) {
+                gte_rtps_b();
+                gte_stsxy(&PRJ->xy[i - 1]);
+                gte_stsz(&PRJ->depth[i - 1]);
+                gte_swc2o(&PRJ->cue[i - 1], 24, 0);
+                break;
+            }
+            gte_ldv1(&points[i]);
+            if (++i >= 16) {
+                gte_rtpt_b();
+                out = (int *)&PRJ->xy[i - 2];
+                gte_swc2o(out, 12, 0);
+                gte_swc2o(out, 13, 4);
+                out = &PRJ->depth[i - 2];
+                gte_mfc2(mac, 24);
+                gte_swc2o(out, 17, 0);
+                gte_swc2o(out, 18, 4);
+                PRJ->cue[i - 2] = PRJ->cue[i - 1] = mac;
+                break;
+            }
+            gte_ldv2(&points[i]);
+            i++;
+            gte_rtpt_b();
+            out = (int *)&PRJ->xy[i - 3];
+            gte_stsxy3c(out);
+            out = &PRJ->depth[i - 3];
+            gte_mfc2(mac, 8);
+            gte_stsz3c(out);
+            PRJ->cue[i - 3] = PRJ->cue[i - 2] = PRJ->cue[i - 1] = mac;
+        } while (i < 16);
+        if (ring != 0) {
+            gte_ldfc123(0x800);
+            pkt = (u_long *)cursor;
+            i = 0;
+            v = ((((ring - 1) & 7) << 2) - scroll) & 0x1F;
+            uv0 = (v + 0xC0) << 8;
+            uv1 = (v + 0xC7) << 8;
+            uv2 = uv1 | 0x1F;
+            for (; i < 16; i++) {
+                if (ACT->f14 == 1 && ACT->f20 - 48 < ring) {
+                    break;
+                }
+                if (ACT->f14 == 3 && ring < ACT->f20 - 48) {
+                    break;
+                }
+                x = (i + 1) % 16;
+                prevP = &PRJ->xy[i] + 16;
+                prevQ = &PRJ->xy[x] + 16;
+                p = &PRJ->xy[i];
+                q = &PRJ->xy[x];
+                if (prevP->vx < 0 && prevQ->vx < 0 && p->vx < 0 && q->vx < 0) {
+                    continue;
+                }
+                if (prevP->vy < 0 && prevQ->vy < 0 && p->vy < 0 && q->vy < 0) {
+                    continue;
+                }
+                if (prevP->vx > 320 && prevQ->vx > 320 && p->vx > 320 && q->vx > 320) {
+                    continue;
+                }
+                if (prevP->vy > 480 && prevQ->vy > 480 && p->vy > 480 && q->vy > 480) {
+                    continue;
+                }
+                x = *(int *)prevP;
+                y = *(int *)prevQ;
+                pkt[2] = x;
+                pkt[4] = y;
+                x = *(int *)p;
+                y = *(int *)q;
+                z = 0x2C838383;
+                pkt[1] = z;
+                z = uv0 | (clut << 16);
+                pkt[3] = z;
+                pkt[7] = uv1;
+                z = (tpage << 16) | 0x1F;
+                pkt[5] = uv0 | z;
+                pkt[6] = x;
+                pkt[8] = y;
+                pkt[9] = uv2;
+                x = PRJ->depth[i + 16] >> 8;
+                if (x >= 0x100) {
+                    x = 0xFF;
+                }
+                slot = (int *)((x << 2) + (int)ot);
+                pkt[0] = *slot | 0x09000000;
+                *slot = (u_long)pkt << 8 >> 8;
+                pkt += 10;
+            }
+            cursor = (int)pkt;
+        }
+        for (i = 0; i < 16; i++) {
+            x = *(int *)&PRJ->xy[i];
+            y = PRJ->depth[i];
+            c = PRJ->cue[i];
+            *(int *)&PRJ->xy[i + 16] = x;
+            PRJ->cue[i + 16] = c;
+            PRJ->depth[i + 16] = y;
+        }
+    }
+    return cursor;
+}
+
+#undef ACT
+#undef PRJ
+#undef PTS
+#undef TRAIL_Z
 
 int func_8010084C(char *a0, int a1, int a2)
 {
@@ -1236,7 +1617,115 @@ void func_801030E0(void)
     func_80102FF0();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80103100);
+/* A ground marker: a square that shrinks in over `life` frames. */
+typedef struct {
+    u16 f0;
+    s16 state;
+    s16 left;
+    s16 life;
+    char pad8[4];
+    s16 x, y, z;
+    char pad12[2];
+    SVECTOR angles;
+    s16 sx, sy;
+} GroundMarker;
+
+typedef struct {
+    char pad0[0xB8C];
+    POLY_FT4 marks[32];
+} MarkerPackets;
+
+#define SPAN(m) (((m)->life - (m)->left) * 128 / (m)->life)
+#define NSPAN(m) (-(((m)->life - (m)->left) * 128) / (m)->life)
+
+void func_80103100(void)
+{
+    SVECTOR sv[4];
+    SVECTOR sxy[4];
+    MATRIX local;
+    MATRIX screen;
+    VECTOR pos;
+    long p;
+    long flag;
+    long otz;
+    MarkerPackets *buf;
+    GroundMarker *m;
+    int i;
+
+    buf = (MarkerPackets *)D_80112DC4[0x10];
+    for (i = 0; i < 32; i++) {
+        Unk80112DAC *g = (Unk80112DAC *)D_80112DAC;
+
+        if (!((g->f9D0 >> i) & 1)) {
+            continue;
+        }
+        m = (GroundMarker *)g->f9DC[i];
+        m->sx = -1;
+        m->sy = -1;
+        if (abs(m->x - g->f20) > 0x400) {
+            continue;
+        }
+        if (abs(m->z - g->f28) > 0x400) {
+            continue;
+        }
+        if (m->state == 1 && m->left > 0) {
+            sv[0].vx = NSPAN(m);
+            sv[0].vy = 0;
+            sv[0].vz = SPAN(m);
+            sv[1].vx = SPAN(m);
+            sv[1].vy = 0;
+            sv[1].vz = SPAN(m);
+            sv[2].vx = NSPAN(m);
+            sv[2].vy = 0;
+            sv[2].vz = NSPAN(m);
+            sv[3].vx = SPAN(m);
+            sv[3].vy = 0;
+            sv[3].vz = NSPAN(m);
+            m->left--;
+        } else {
+            sv[0].vx = -0x80;
+            sv[0].vy = 0;
+            sv[0].vz = 0x80;
+            sv[1].vx = 0x80;
+            sv[1].vy = 0;
+            sv[1].vz = 0x80;
+            sv[2].vx = -0x80;
+            sv[2].vy = 0;
+            sv[2].vz = -0x80;
+            sv[3].vx = 0x80;
+            sv[3].vy = 0;
+            sv[3].vz = -0x80;
+        }
+        func_800A79A8(&m->angles, &local);
+        pos.vx = m->x;
+        pos.vy = m->y;
+        pos.vz = m->z;
+        func_800A6ED8(&local, &pos);
+        gte_MulMatrix0(&((Unk80112DAC *)D_80112DAC)->m50, &local, &screen);
+        gte_SetTransMatrix(&((Unk80112DAC *)D_80112DAC)->m50);
+        gte_ldlv0((char *)&local + 20);
+        gte_rtv0tr();
+        gte_stlvnl((char *)&screen + 20);
+        gte_SetRotMatrix(&screen);
+        gte_SetTransMatrix(&screen);
+        gte_ldv3(&sv[0], &sv[1], &sv[2]);
+        gte_rtpt();
+        gte_stsxy3(&sxy[0], &sxy[1], &sxy[2]);
+        gte_stdp(&p);
+        gte_stflg(&flag);
+        gte_stszotz(&otz);
+        gte_ldv0(&sv[3]);
+        gte_rtps();
+        gte_stsxy(&sxy[3]);
+        gte_stdp(&p);
+        gte_stflg(&flag);
+        gte_stszotz(&otz);
+        m->sx = (sxy[0].vx + sxy[3].vx) / 2;
+        m->sy = (sxy[0].vy + sxy[3].vy) / 2;
+        setXY4(&buf->marks[i], sxy[0].vx, sxy[0].vy, sxy[1].vx, sxy[1].vy, sxy[2].vx, sxy[2].vy, sxy[3].vx, sxy[3].vy);
+        addPrim(D_80112DC4[5], &buf->marks[i]);
+    }
+}
 
 void func_80103834(void) {
     func_80103100();
@@ -1246,7 +1735,74 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80103854);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_8010417C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80104218);
+/* A quad with per-corner shade levels and the two split fractions. */
+typedef struct {
+    char pad0[4];
+    s16 tu;
+    s16 tv;
+    s16 shade[4];
+    CVECTOR col[4];
+    SVECTOR pos[4];
+} ShadeQuad;
+
+/* Moves colour d towards s by t/128 per channel, keeping d's code byte. */
+#define BLEND(d, s, t) \
+    *(u_long *)&(d) = ((d).r + ((s).r - (d).r) * (t) / 128) | \
+                      (((d).g + ((s).g - (d).g) * (t) / 128) << 8) | \
+                      (((d).b + ((s).b - (d).b) * (t) / 128) << 16) | ((d).cd << 24)
+
+/* Projects the quad's corners into the packet (the first only when the
+   quad was split along u), looks up the four corner colours by shade level
+   and blends them along the split edges. */
+void func_80104218(ShadeQuad *q, POLY_G4 *o, short su, short sv)
+{
+    long p;
+    long flag;
+    long otz;
+
+    if (su == -8) {
+        gte_ldv0(&q->pos[0]);
+        gte_rtps();
+        gte_stsxy(&o->x0);
+        gte_stdp(&p);
+        gte_stflg(&flag);
+        gte_stszotz(&otz);
+    } else {
+        gte_swc2o(&o->x0, 12, 0);
+    }
+    gte_ldv3(&q->pos[1], &q->pos[2], &q->pos[3]);
+    gte_rtpt();
+    gte_swc2o(&o->x1, 12, 0);
+    gte_swc2o(&o->x2, 13, 0);
+    gte_stsxy(&o->x3);
+    gte_stszotz(&otz);
+    *(int *)&q->col[0] = ((int *)(D_80112DAC + 0x894))[q->shade[0] / 128];
+    *(int *)&q->col[1] = ((int *)(D_80112DAC + 0x894))[q->shade[1] / 128];
+    *(int *)&q->col[2] = ((int *)(D_80112DAC + 0x894))[q->shade[2] / 128];
+    *(int *)&q->col[3] = ((int *)(D_80112DAC + 0x894))[q->shade[3] / 128];
+    if (su == -8) {
+        BLEND(q->col[0], q->col[1], q->tu);
+        BLEND(q->col[2], q->col[3], q->tu);
+    }
+    if (sv == -8) {
+        BLEND(q->col[0], q->col[2], q->tv);
+        BLEND(q->col[1], q->col[3], q->tv);
+    }
+    if (su == 8) {
+        BLEND(q->col[1], q->col[0], q->tu - 0x80);
+        BLEND(q->col[3], q->col[2], q->tu - 0x80);
+    }
+    if (sv == 8) {
+        BLEND(q->col[2], q->col[0], q->tv - 0x80);
+        BLEND(q->col[3], q->col[1], q->tv - 0x80);
+    }
+    *(u_long *)&o->r0 = *(u_long *)&q->col[0] | (o->code << 24);
+    *(u_long *)&o->r1 = *(u_long *)&q->col[1];
+    *(u_long *)&o->r2 = *(u_long *)&q->col[2];
+    *(u_long *)&o->r3 = *(u_long *)&q->col[3];
+}
+
+#undef BLEND
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801048F0);
 

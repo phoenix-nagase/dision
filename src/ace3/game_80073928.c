@@ -888,14 +888,246 @@ void func_800779C8(s32 *a0, s32 n, short *out)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80077A30);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80077DD0);
+void func_800313A8(SVECTOR *a, SVECTOR *b, SVECTOR *c);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80078234);
+/* The distance between two values, each side written out as the game has it (no abs). */
+#define ADIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
+
+void func_80077DD0(Unk800BCE54_28 *arg0)
+{
+    SVECTOR r;
+    VECTOR out;
+    MATRIX m1;
+    MATRIX m2;
+    MATRIX *pm1;
+    MATRIX *pm2;
+    SVECTOR *rot;
+    s32 dx, dy, dz; /* FAKE(var): the target angles and the tail's angle deltas share these three; apart, the targets leave a3/a2/a1 */
+    s32 sx, sy, sz;
+    s32 f;
+    s32 b;
+    s32 n;
+
+    if (D_800BCE60->input.buttons & 0x2000) {
+        n = arg0->fBC;
+    } else {
+        n = -1;
+    }
+    func_800779C8((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
+    dx = r.vx;
+    dy = r.vy;
+    dz = r.vz;
+    f = D_800BCE60->input.analog;
+    if (f & 0x10) {
+        dx -= *(s32 *)((char *)D_800BCE60 + 0x14C);
+    }
+    if (f & 0x20) {
+        dy += *(s32 *)((char *)D_800BCE60 + 0x150);
+    }
+    b = D_800BCE60->input.buttons;
+    if (b & 0x100000) {
+        dy += 0x2000;
+    }
+    if (b & 0x10000) {
+        dx += 0x1000;
+    }
+    if (b & 0x20000) {
+        dx -= 0x1000;
+    }
+    if (b & 0x40000) {
+        dy -= 0x1000;
+    }
+    if (b & 0x80000) {
+        dy += 0x1000;
+    }
+    if (arg0->fB6 - dy < -0x2000) {
+        arg0->fB6 += 0x4000;
+    }
+    if (arg0->fB6 - dy > 0x2000) {
+        arg0->fB6 -= 0x4000;
+    }
+    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+        arg0->fB4 = dx;
+        arg0->fB6 = dy;
+        arg0->fB8 = dz;
+        func_8007786C(arg0);
+    } else {
+        sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
+        sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
+        sz = (ADIFF(arg0->fB8, dz) + 2) >> 2;
+        if (arg0->fB4 < dx) {
+            arg0->fB4 += sx;
+        }
+        if (dx < arg0->fB4) {
+            arg0->fB4 -= sx;
+        }
+        if (arg0->fB6 < dy) {
+            arg0->fB6 += sy;
+        }
+        if (dy < arg0->fB6) {
+            arg0->fB6 -= sy;
+        }
+        if (arg0->fB8 < dz) {
+            arg0->fB8 += sz;
+        }
+        if (dz < arg0->fB8) {
+            arg0->fB8 -= sz;
+        }
+        if (ADIFF(arg0->fB4, dx) < sx) {
+            arg0->fB4 = dx;
+        }
+        if (ADIFF(arg0->fB6, dy) < sy) {
+            arg0->fB6 = dy;
+        }
+        if (ADIFF(arg0->fB8, dz) < sz) {
+            arg0->fB8 = dz;
+        }
+    }
+    pm1 = &m1;
+    func_80030778((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    rot = (SVECTOR *)&arg0->fB4;
+    pm2 = &m2;
+    func_80030778(rot, pm2);
+    MulMatrix(pm1, pm2);
+    gte_SetRotMatrix(pm1);
+    gte_ldv0(&arg0->f2C);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    arg0->f38 = out.vx << 6;
+    arg0->f3C = out.vy << 6;
+    arg0->f40 = out.vz << 6;
+    if (arg0->f0 & 0x100) {
+        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    } else {
+        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        dx = r.vx - arg0->f14;
+        dy = r.vy - arg0->f16;
+        dz = r.vz - arg0->f18;
+    }
+    arg0->f48 = dx;
+    arg0->f4A = dy;
+    arg0->f4C = dz;
+}
+
+void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
+{
+    SVECTOR r;
+    VECTOR out;
+    MATRIX m1;
+    MATRIX m2;
+    MATRIX *pm1;
+    MATRIX *pm2;
+    SVECTOR *rot;
+    s32 dx, dy, dz; /* FAKE(var): the target angles and the tail's angle deltas share these three; apart, the targets leave a3/a2/a1 */
+    s32 sx, sy, sz;
+    s32 f;
+    s32 b;
+
+    func_800779C8((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, arg1, (short *)&r);
+    dx = r.vx;
+    dy = r.vy;
+    dz = r.vz;
+    f = D_800BCE60->input.analog;
+    if (f & 0x10) {
+        dx -= *(s32 *)((char *)D_800BCE60 + 0x14C);
+    }
+    if (f & 0x20) {
+        dy += *(s32 *)((char *)D_800BCE60 + 0x150);
+    }
+    b = D_800BCE60->input.buttons;
+    if (b & 0x100000) {
+        dy += 0x2000;
+    }
+    if (b & 0x10000) {
+        dx += 0x1000;
+    }
+    if (b & 0x20000) {
+        dx -= 0x1000;
+    }
+    if (b & 0x40000) {
+        dy -= 0x1000;
+    }
+    if (b & 0x80000) {
+        dy += 0x1000;
+    }
+    if (arg0->fB6 - dy < -0x2000) {
+        arg0->fB6 += 0x4000;
+    }
+    if (arg0->fB6 - dy > 0x2000) {
+        arg0->fB6 -= 0x4000;
+    }
+    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+        arg0->fB4 = dx;
+        arg0->fB6 = dy;
+        arg0->fB8 = dz;
+        func_8007786C(arg0);
+    } else {
+        sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
+        sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
+        sz = (ADIFF(arg0->fB8, dz) + 2) >> 2;
+        if (arg0->fB4 < dx) {
+            arg0->fB4 += sx;
+        }
+        if (dx < arg0->fB4) {
+            arg0->fB4 -= sx;
+        }
+        if (arg0->fB6 < dy) {
+            arg0->fB6 += sy;
+        }
+        if (dy < arg0->fB6) {
+            arg0->fB6 -= sy;
+        }
+        if (arg0->fB8 < dz) {
+            arg0->fB8 += sz;
+        }
+        if (dz < arg0->fB8) {
+            arg0->fB8 -= sz;
+        }
+        if (ADIFF(arg0->fB4, dx) < sx) {
+            arg0->fB4 = dx;
+        }
+        if (ADIFF(arg0->fB6, dy) < sy) {
+            arg0->fB6 = dy;
+        }
+        if (ADIFF(arg0->fB8, dz) < sz) {
+            arg0->fB8 = dz;
+        }
+    }
+    pm1 = &m1;
+    func_80030778((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    rot = (SVECTOR *)&arg0->fB4;
+    pm2 = &m2;
+    func_80030778(rot, pm2);
+    MulMatrix(pm1, pm2);
+    gte_SetRotMatrix(pm1);
+    gte_ldv0(&arg0->f2C);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    arg0->f38 = out.vx << 6;
+    arg0->f3C = out.vy << 6;
+    arg0->f40 = out.vz << 6;
+    if (arg0->f0 & 0x100) {
+        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    } else {
+        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        dx = r.vx - arg0->f14;
+        dy = r.vy - arg0->f16;
+        dz = r.vz - arg0->f18;
+    }
+    arg0->f48 = dx;
+    arg0->f4A = dy;
+    arg0->f4C = dz;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007867C);
 
 extern s16 D_800104AC[];
-void func_800313A8(SVECTOR *a, SVECTOR *b, SVECTOR *c);
 
 void func_8007895C(Unk800BCE54_28 *arg0)
 {
@@ -1385,9 +1617,69 @@ void func_80079924(void) {
     func_80035740(0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007995C);
+void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2)
+{
+    s32 *p = a0->f8;
+    s32 *b;
+    s32 x, y, z;
+    s32 ox, oy, oz;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_800799D4);
+    b = (s32 *)a0->f0;
+    x = p[0] >> 5;
+    y = p[1] >> 5;
+    z = p[2] >> 5;
+    gte_lddp(a1);
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+    gte_gpf0();
+    x = b[0];
+    y = b[1];
+    z = b[2];
+    gte_stMAC123(ox, oy, oz);
+    a2[0] = ox + x;
+    a2[1] = oy + y;
+    a2[2] = oz + z;
+}
+
+int func_800799D4(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
+{
+    VECTOR v;
+    MATRIX m;
+    SVECTOR sv;
+    MATRIX *pm;
+    Unk8007A260_A0 *obj;
+    s32 x, y, z;
+    s32 ox, oy, oz;
+
+    obj = a0->f0;
+    pm = &m;
+    func_80030778((SVECTOR *)&obj->f10, pm);
+    gte_SetRotMatrix(pm);
+    a1 >>= 5;
+    sv.vx = 0;
+    sv.vy = 0;
+    sv.vz = a1;
+    gte_ldv0(&sv);
+    gte_rtv0();
+    gte_stlvnl(&v);
+    x = v.vx;
+    y = v.vy;
+    z = v.vz;
+    /* Four statements, not gte_ldIR0123: with one statement the three loads fold into its operands. */
+    gte_lddp(a2);
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+    gte_gpf0();
+    x = obj->f0[0];
+    y = obj->f0[1];
+    z = obj->f0[2];
+    gte_stMAC123(ox, oy, oz);
+    a3[0] = ox + x;
+    a3[1] = oy + y;
+    a3[2] = oz + z;
+}
 
 int func_80079AE8(void *arg)
 {

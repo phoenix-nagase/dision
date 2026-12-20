@@ -88,7 +88,273 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
 
 #undef SET_LIGHT_IR
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009044C);
+/* The record func_8009044C draws. */
+typedef struct {
+    s32 f0;
+    s16 f4;
+    char pad6[2];
+    u16 f8;
+    u16 fA;
+    u16 fC;
+    u16 fE;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+} Unk8009044C;
+
+/* The scratchpad from 0x1F80001C as func_8009044C lays it out. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10[2];
+    s32 f18[2];
+    s32 f20;
+    s32 f24;
+    s32 f28[2];
+    s32 f30[2];
+    s32 f38[2];
+    s32 f40[2];
+    s32 f48;
+} Unk8009044C_r;
+
+/* A byte and a halfword of a packet, signed and not. */
+#define PKT_B(p, n) (((u8 *)(p))[n])
+#define PKT_H(p, n) (((s16 *)(p))[n])
+#define PKT_UH(p, n) (((u16 *)(p))[n])
+
+void func_8009044C(Unk8009044C *arg0)
+{
+    Unk8009044C_r *r;
+    Unk1F800000_962B8 *sp;
+    u_long *prim;
+    u_long *p;
+    s32 a; /* FAKE(var): retail keeps s1 for the kind, the counter, the fade, a corner and the loop index in turn */
+    s32 b; /* FAKE(var): retail keeps s2 for the index, the texture column, a corner, the half height and the faded colour in turn */
+    s32 c; /* FAKE(var): retail keeps a2 for a corner in one branch and the centre in the other */
+    s32 d;
+    s32 kind;
+
+    r = (Unk8009044C_r *)0x1F80001C;
+    a = arg0->f4;
+    b = arg0->f0 - 2;
+    r->f0 = a;
+    r->f4 = b;
+    sp = (Unk1F800000_962B8 *)0x1F800000;
+    if (D_800BCE54->f28->f50 != 1)
+    {
+        func_80090210(b, a, (char *)0x1F80001C);
+    }
+    if (a >= 5 || b < 0)
+    {
+        return;
+    }
+    if (D_800BCE54->f28->f50 != 1)
+    {
+        return;
+    }
+    if (D_800BCE54->f28->f0 & 0x200)
+    {
+        return;
+    }
+    prim = sp->f4;
+    a = (s32)D_800BCE60->f28; /* the counter, declared as a pointer */
+    r->fC = ((s32 *)D_800BCF90)[a & 0xFF];
+    r->f8 = a;
+    if (r->f4 == 0 && r->f0 != 3)
+    {
+        POLY_FT4 *q;
+
+        if (r->f0 >= 5)
+        {
+            goto end; /* FAKE(goto): an early leave that still stores the packet pointer; the kind is tested again below */
+        }
+        prim[0] = sp->f0[2] | 0x09000000;
+        sp->f0[2] = (u_long)prim << 8 >> 8;
+        PKT_UH(r, 12) = arg0->f8;
+        PKT_UH(r, 13) = arg0->fA;
+        PKT_UH(r, 14) = arg0->fC;
+        q = (POLY_FT4 *)prim;
+        PKT_UH(r, 15) = arg0->fE;
+        prim += 10;
+        switch (r->f0)
+        {
+        case 0:
+            r->f20 = 1;
+            r->f24 = 3;
+            *(s32 *)&q->r0 = 0x2E838383;
+            *(s32 *)&q->u0 = 0x445660A0;
+            *(s32 *)&q->u1 = 0x003860AF;
+            *(s16 *)&q->u2 = 0x9FA0;
+            *(s16 *)&q->u3 = 0x9FAF;
+            PKT_UH(r, 12) += r->fC & 1;
+            PKT_UH(r, 13) += (r->fC >> 1) & 1;
+            break;
+        case 1:
+            r->f20 = 2;
+            r->f24 = 4;
+            *(s16 *)&q->u2 = 0x9FB0;
+            *(s32 *)&q->r0 = 0x2E838383;
+            *(s32 *)&q->u0 = 0x449660B0;
+            *(s32 *)&q->u1 = 0x003860BF;
+            *(s16 *)&q->u3 = 0x9FBF;
+            PKT_UH(r, 12) += r->fC & 1;
+            PKT_UH(r, 13) += (r->fC >> 1) & 1;
+            break;
+        case 2:
+            r->f20 = 3;
+            r->f24 = 4;
+            *(s16 *)&q->u2 = 0x9FC0;
+            *(s32 *)&q->r0 = 0x2E838383;
+            *(s32 *)&q->u0 = 0x44D660C0;
+            *(s32 *)&q->u1 = 0x003860CF;
+            *(s16 *)&q->u3 = 0x9FCF;
+            break;
+        case 4:
+            r->f20 = 6;
+            r->f24 = 7;
+            *(s16 *)&q->u2 = 0x9FD0;
+            *(s32 *)&q->r0 = 0x2E838383;
+            *(s32 *)&q->u0 = 0x455660D0;
+            *(s32 *)&q->u1 = 0x003860DF;
+            *(s16 *)&q->u3 = 0x9FDF;
+            break;
+        }
+        func_8008DE18(q, r->f10);
+    }
+    kind = r->f0;
+    if (kind < 5)
+    {
+        gte_ctc2z(21);
+        gte_ctc2z(22);
+        gte_ctc2z(23);
+        if (kind < 3)
+        {
+            a = r->fC & 0x7FF;
+            gte_lddp(a);
+            if (kind == 0)
+            {
+                gte_mtc2(0x2E838383, 6);
+                r->f20 = 0xE;
+                r->f24 = 0x10;
+            }
+            else if (kind == 1)
+            {
+                gte_mtc2(0x2E738393, 6);
+                r->f20 = 0x13;
+                r->f24 = 0x15;
+            }
+            else
+            {
+                gte_mtc2(0x2E737383, 6);
+                r->f20 = 0xF;
+                r->f24 = 0x12;
+            }
+            p = prim;
+            prim += 10;
+            gte_dpcs_b();
+            p[0] = sp->f0[2] | 0x09000000;
+            sp->f0[2] = (u_long)p << 8 >> 8;
+            b = (r->f8 % 5) << 5;
+            p[3] = b | 0x40566000;
+            p[5] = (b + 0x1F) | 0x00386000;
+            PKT_H(p, 14) = b | 0x9F00;
+            PKT_H(p, 18) = (b + 0x1F) | 0x9F00;
+            a = arg0->f10;
+            b = arg0->f14;
+            r->f18[0] = a;
+            r->f18[1] = b;
+            gte_swc2o(p, 22, 4);
+            func_8008DE18((POLY_FT4 *)r->f28, r->f10);
+            if (r->f8 & 1)
+            {
+                a = r->f38[0];
+                b = r->f30[0];
+                c = r->f48;
+                d = r->f40[0];
+            }
+            else
+            {
+                a = r->f30[0];
+                b = r->f38[0];
+                c = r->f40[0];
+                d = r->f48;
+            }
+            p[2] = a;
+            p[4] = b;
+            p[6] = c;
+            p[8] = d;
+        }
+        else
+        {
+            a = (r->f4 << 10) + (r->fC & 0x3FF);
+            gte_lddp(a);
+            if (kind == 3)
+            {
+                gte_mtc2(0x2E231333, 6);
+            }
+            else
+            {
+                gte_mtc2(0x2E332313, 6);
+            }
+            p = prim;
+            c = arg0->f18;
+            gte_dpcs_b();
+            a = 100 - ((r->fC >> 7) & 7);
+            b = 90 - ((r->fC >> 7) & 7);
+            r->f30[0] = c;
+            PKT_UH(r, 0x1C) = PKT_UH(r, 0x18) - a;
+            PKT_UH(r, 0x20) = PKT_UH(r, 0x18) + a;
+            PKT_UH(r, 0x1D) = PKT_UH(r, 0x19) - b;
+            PKT_UH(r, 0x21) = PKT_UH(r, 0x19) + b;
+            gte_mfc2(b, 22);
+            for (a = 0; a < 4; a++, p += 10)
+            {
+                p[0] = ((u_long)(p + 10) << 8 >> 8) | 0x09000000;
+                p[1] = b;
+                p[3] = 0x459680E0;
+                p[5] = 0x003880FF;
+                PKT_H(p, 14) = 0x9FE0;
+                PKT_H(p, 18) = 0x9FFF;
+                p[2] = c;
+                PKT_UH(p, 12) = PKT_UH(r, 0x18);
+                PKT_UH(p, 9) = PKT_UH(r, 0x19);
+                if (a & 1)
+                {
+                    PKT_UH(p, 8) = PKT_UH(p, 16) = PKT_UH(r, 0x20);
+                }
+                else
+                {
+                    PKT_UH(p, 8) = PKT_UH(p, 16) = PKT_UH(r, 0x1C);
+                }
+                if (a & 2)
+                {
+                    PKT_UH(p, 13) = PKT_UH(p, 17) = PKT_UH(r, 0x21);
+                }
+                else
+                {
+                    PKT_UH(p, 13) = PKT_UH(p, 17) = PKT_UH(r, 0x1D);
+                }
+            }
+            {
+                u_long *ot;
+                u_long *first;
+                u_long *last;
+                u_long t;
+
+                ot = sp->f0;
+                first = p - 40;
+                last = p - 10;
+                ot += 2; /* FAKE(expr): the offset added after the two packet addresses gives retail's registers */
+                addPrims_l(ot, first, last, t);
+            }
+            prim = p;
+        }
+    }
+end:
+    sp->f4 = prim;
+}
 
 u_long *func_80090A74(Unk80090A74 *a0, u_long *ot, u_long *prim)
 {
@@ -2272,7 +2538,113 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095298);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009546C);
+void func_8009546C(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
+{
+    s32 c1;
+    s32 c0;
+    s32 m0;
+    s32 m1;
+    s32 opz;
+    s32 v;
+    int i;
+    int cnt;
+    s32 *q;
+
+    c0 = a1->fF8[n - 1];
+    c1 = a1->fF8[n];
+    gte_ldrfc((c1 & 0xFF) << 4);
+    gte_ldgfc((c1 >> 4) & 0xFF0);
+    gte_ldbfc((c1 >> 12) & 0xFF0);
+    gte_ldrgbdir(c0);
+    q = a1->f2C[n - 1];
+    gte_lwc2o(q, 12, 0);
+    gte_lwc2o(q, 13, 4);
+    gte_lwc2o(q, 14, 8);
+    m0 = a1->f7C[n];
+    m1 = a1->f7C[n + 1];
+    gte_nclip_b();
+    cnt = 0;
+    gte_mfc2_n(opz, 24);
+    opz >>= 4;
+    for (i = 0; i < 4; i++, m0 >>= 2, m1 >>= 2)
+    {
+        if (((m0 | m1) & 3) == 3)
+        {
+            a1->f114[cnt] = a1->fE8[i].w;
+            if (opz != 0 && (v = a1->f98[n - 1][i]) > 0)
+            {
+                v = (v << 8) / opz;
+                gte_lddp(v);
+                gte_dpcs();
+                gte_strgb(&a1->f134[cnt]);
+            }
+            else
+            {
+                a1->f134[cnt] = c0;
+            }
+            cnt++;
+        }
+        if ((m0 & 0xF) == 9)
+        {
+            a1->f114[cnt] = (a1->f54 + n)[-1][1];
+            a1->f134[cnt] = c0;
+            cnt++;
+        }
+        if ((m1 & 0xF) == 9)
+        {
+            a1->f114[cnt] = (a1->f54 + n)[0][1];
+            a1->f134[cnt] = c1;
+            cnt++;
+        }
+        if ((m1 & 0xF) == 6)
+        {
+            a1->f114[cnt] = (a1->f54 + n)[0][0];
+            a1->f134[cnt] = c1;
+            cnt++;
+        }
+        if ((m0 & 0xF) == 6)
+        {
+            a1->f114[cnt] = (a1->f54 + n)[-1][0];
+            a1->f134[cnt] = c0;
+            cnt++;
+        }
+    }
+    while (cnt >= 3)
+    {
+        if (cnt >= 4)
+        {
+            u_long *p;
+
+            p = a0->f4;
+            a0->f4 = p + 9;
+            p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
+            p[1] = a1->f134[0] | 0x38000000;
+            p[2] = a1->f114[0];
+            p[3] = a1->f134[cnt - 3];
+            p[4] = (&a1->f114[cnt])[-3];
+            p[5] = a1->f134[cnt - 1];
+            p[6] = (&a1->f114[cnt])[-1];
+            p[7] = a1->f134[cnt - 2];
+            p[8] = (&a1->f114[cnt])[-2];
+            cnt -= 2;
+        }
+        if (cnt == 3)
+        {
+            u_long *p;
+
+            p = a0->f4;
+            a0->f4 = p + 7;
+            p[0] = ((u_long)(p + 7) << 8 >> 8) | 0x06000000;
+            p[1] = a1->f134[0] | 0x30000000;
+            p[2] = a1->f114[0];
+            p[3] = a1->f134[1];
+            p[4] = a1->f114[1];
+            p[5] = a1->f134[2];
+            p[6] = a1->f114[2];
+            break;
+        }
+    }
+}
 
 u_long *func_800957A4(u_long *ot, u_long *prim)
 {
@@ -2331,9 +2703,264 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     return sp->f4;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095930);
+/* The words of D_800BCE54->f268 that func_80095930 reads. */
+typedef struct {
+    char pad0[4];
+    s32 f4;
+    char pad8[0x10];
+    s32 f18;
+} Unk80095930_268;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095CB8);
+/* A halfword of the work words. */
+#define R_H(r, n) (((s16 *)(r)->f114)[n])
+
+void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
+{
+    Unk800BCE54 *ctx;
+    Unk80095930_268 *src;
+    u_long *p;
+    u_long *next;
+    u_long *head;
+    s32 h;
+    s32 col;
+    s32 wide;
+    s32 tp;
+    s32 ang; /* FAKE(var): retail keeps a1 for the arc angle and then the texture step */
+    s32 a;
+    s32 flag;
+    s32 cnt;
+    s32 v0; /* FAKE(var): retail keeps v0 for the table x, the texture u and v bytes and the list head in turn; apart they take other registers and the last test is threaded away */
+    s32 v1; /* FAKE(var): retail keeps v1 for the depth cue, the half width, the table z, the screen words and the texture v byte in turn */
+    s16 *tbl2;
+
+    ctx = D_800BCE54;
+    src = (Unk80095930_268 *)ctx->f268;
+    h = src->f4;
+    col = src->f18;
+    wide = h & 1;
+    h >>= 16;
+    h -= sp->fC;
+    v1 = (h - 0xFA0) >> 3;
+    if (v1 >= 0x1000)
+        return;
+    gte_SetRotMatrix(&ctx->f4C);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    tp = 0x39;
+    if (col >> 24)
+        tp = 0x59;
+    gte_lddp(v1);
+    gte_ctc2z(21);
+    gte_ctc2z(22);
+    gte_ctc2z(23);
+    col = ((u32)(col << 8) >> 8) | 0x2E000000;
+    gte_mtc2(col, 6);
+    gte_dpcs();
+    ang = ratan2(0xC8, sp->f1A);
+    a = ((((u16)sp->f16 << 16) >> 18) - ang) & 0xF80;
+    gte_mfc2(col, 22);
+    v1 = -0xC00;
+    if (wide)
+        v1 = -0x1800;
+    R_H(r, 1) = (h + v1) >> 2;
+    R_H(r, 3) = (h - v1) >> 2;
+    v0 = D_800B7104[a * 2] << 2;
+    tbl2 = (s16 *)(D_800B7104 + 1);
+    R_H(r, 2) = v0;
+    R_H(r, 0) = v0;
+    v1 = tbl2[a * 2] << 2;
+    gte_lwc2o(r, 0, 0x114);
+    gte_lwc2o(r, 2, 0x118);
+    gte_mtc2(v1, 1);
+    gte_mtc2(v1, 3);
+    gte_mtc2z(4);
+    gte_mtc2z(5);
+    flag = 0;
+    p = sp->f4;
+    gte_rtpt_b();
+    cnt = (ang >> 6) + 2;
+    ang = (a >> 7) - 1;
+    gte_swc2o(r, 12, 0x11C);
+    gte_swc2o(r, 13, 0x120);
+    for (; cnt > 0; cnt--) {
+        a = (a + 0x80) & 0xFFF;
+        v0 = D_800B7104[a * 2] << 2;
+        R_H(r, 2) = v0;
+        R_H(r, 0) = v0;
+        v1 = tbl2[a * 2] << 2;
+        gte_lwc2o(r, 0, 0x114);
+        gte_lwc2o(r, 2, 0x118);
+        gte_mtc2(v1, 1);
+        gte_mtc2(v1, 3);
+        v0 = ang + 1;
+        ang = v0 & 0xF;
+        gte_rtpt_b();
+        v1 = r->f114[2];
+        v0 &= 3;
+        p[2] = v1;
+        v1 = r->f114[3];
+        v0 <<= 6;
+        PKT_B(p, 0x1C) = v0;
+        PKT_B(p, 0xC) = v0;
+        v0 += 0x3F;
+        PKT_B(p, 0x24) = v0;
+        PKT_B(p, 0x14) = v0;
+        p[6] = v1;
+        if (wide) {
+            v0 = (ang << 4) & 0x40;
+            v1 = v0 - 0x80;
+            v0 -= 0x41;
+        } else {
+            v0 = (ang << 3) & 0x60;
+            v1 = v0 - 0x80;
+            v0 -= 0x61;
+        }
+        PKT_B(p, 0x15) = v1;
+        PKT_B(p, 0xD) = v1;
+        PKT_B(p, 0x25) = v0;
+        PKT_B(p, 0x1D) = v0;
+        gte_swc2o(r, 12, 0x11C);
+        gte_swc2o(r, 13, 0x120);
+        if (abs(R_H(r, 4)) + abs(R_H(r, 6)) > 0x168 || abs(R_H(r, 5)) + abs(R_H(r, 7)) > 0x118) {
+            if (flag == 0) {
+                if (p != sp->f4)
+                    break;
+                continue;
+            }
+            flag = 0;
+        } else {
+            flag = 1;
+        }
+        next = p + 10;
+        p[0] = ((u_long)next << 8 >> 8) | 0x09000000;
+        p[1] = col;
+        PKT_H(p, 7) = 0x4ED6;
+        PKT_H(p, 11) = tp;
+        p[4] = r->f114[2];
+        p[8] = r->f114[3];
+        p = next;
+    }
+    v0 = (s32)sp->f4;
+    if ((s32)p == v0)
+        return;
+    if (tp == 0x59) {
+        head = p;
+        p += 2;
+        head[0] = ((u_long)p << 8 >> 8) | 0x01000000;
+        head[1] = 0xE1000220;
+    }
+    sp->f4 = p;
+}
+
+void func_80095CB8(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
+{
+    u_long *first;
+    u_long *cur;
+    u_long *rnd;
+    int i;
+    int n; /* FAKE(var): the fade factor and the point count share one variable (t0) */
+    s32 t; /* FAKE(var): the first MAC1 read, the shaded colour, the random word and the screen point share one variable; apart they leave a3 */
+    s32 x, y, z;
+    s32 gy, gz;
+    s32 depth;
+    s32 d;
+    s32 vx, vy;
+    u_long *p;
+    unsigned shade;
+    Unk800BCE54 *ctx;
+
+    if (a2 <= 0) {
+        return;
+    }
+    if (a2 > 0x100) {
+        a2 = 0x100;
+    }
+    ctx = D_800BCE54;
+    gte_SetRotMatrix((MATRIX *)ctx->pad2C);
+    gte_mtc2z(0);
+    gte_mtc2(0x2000, 1);
+    first = a0->f4;
+    cur = first + 2;
+    gte_rtv0_b();
+    *first = (((u32)cur << 8) >> 8) | 0x01000000;
+    first[1] = 0xE1000220;
+    rnd = (u_long *)D_800BCF90;
+    n = *((u8 *)ctx->f268 + 0x13);
+    n = (0x80 - n) << 5;
+    gte_mfc2(t, 25);
+    gte_mfc2(gy, 26);
+    gte_mfc2(gz, 27);
+    gte_ctc2(0x60, 21);
+    gte_ctc2(0x70, 22);
+    gte_ctc2(0x80, 23);
+    gte_ldrgbdir(0x6A807060);
+    gte_lddp(n);
+    x = -t;
+    y = -gy;
+    a1->f158[0] = x;
+    a1->f158[1] = y;
+    gte_dpcs_b();
+    z = -gz;
+    a1->f158[2] = z;
+    a1->f0.vx = (x & 0x1FFF) - 0x1000;
+    a1->f0.vy = (y & 0x1FFF) - 0x1000;
+    a1->f0.vz = (z & 0x1FFF) - 0x1000;
+    gte_mfc2_n(t, 22);
+    gte_ldrgbdir(t);
+    shade = (unsigned)t >> 8;
+    gte_SetRotMatrix(&ctx->f4C);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2(0x2000, 7);
+    i = 0;
+    n = i; /* FAKE(expr): the count is copied from the counter, not cleared on its own */
+    for (; i < a2; i++) {
+        gte_ldv0(&a1->f0);
+        t = *rnd++;
+        gte_rtps_b();
+        vx = (u16)a1->f158[0] + t;
+        t >>= 8;
+        vy = (u16)a1->f158[1] + t;
+        t >>= 8;
+        a1->f0.vx = (vx & 0x1FFF) - 0x1000;
+        a1->f0.vy = (vy & 0x1FFF) - 0x1000;
+        a1->f0.vz = (((u16)a1->f158[2] + t) & 0x1FFF) - 0x1000;
+        gte_mfc2(t, 14);
+        gte_mfc2(depth, 19);
+        if (abs(t >> 16) < 0x79 && abs((short)t) < 0xA1) {
+            d = depth - 0x2000;
+            if (d < 0) {
+                d = 0x2000 - depth;
+            }
+            depth = d;
+            if (depth < 0x1001) {
+                gte_lddp(depth);
+                p = (u_long *)((char *)cur + (n * 8 + 4));
+                gte_dpcs_b();
+                n++;
+                p[1] = t;
+                if (n >= 7) {
+                    u_long *nx = cur + 15;
+                    *cur = (((u32)nx << 8) >> 8) | 0x0E000000;
+                    cur = nx;
+                    n = 0;
+                }
+                gte_swc2o(p, 22, 0);
+                if ((i & 0xF) == 0) {
+                    *(u8 *)p = shade;
+                }
+            }
+        }
+    }
+    if (n != 0) {
+        u_long *out = (u_long *)((char *)cur + (n * 8 + 4));
+        a0->f4 = out;
+        *cur = (n << 25) | (((u32)out << 8) >> 8);
+    } else if (first + 2 != cur) {
+        a0->f4 = cur;
+    }
+}
 
 void func_80095FA0(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
@@ -2556,7 +3183,280 @@ void func_8009754C(int a0, u_long *a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009757C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800976F8);
+void func_8009757C(Unk8009757C *out, s16 *src, int a2);
+
+/* The scratchpad work area of func_800976F8: the centre point, a ring of table words and two rows of projected points. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC[24];
+    Unk8009757C f6C[2][25];
+} Unk800976F8_1C;
+
+/* The texture corner and page for a strip from the signs of two sums. */
+#define STRIP_UV(a, b) \
+    z = 0xA8; \
+    v = (a)->fA + (b)->fA; \
+    x0 = (b)->f8; \
+    w = v >> 1; \
+    if ((a)->f8 + x0 < 0) { \
+        x0 = 0xFF; \
+    } else { \
+        x0 = 0; \
+        z = 0xAA; \
+    } \
+    if (w < 0) { \
+        w = 0xFF; \
+    } else { \
+        w = 0; \
+        z += 4; \
+    }
+
+void func_800976F8(void)
+{
+    Unk800976F8_1C *base;
+    Unk1F800000_962B8 *sp;
+    Unk8009757C *p0;
+    Unk8009757C *p1; /* FAKE(var): the fan's row pointer and the strips' far row share one variable (s3) */
+    u_long *prim;
+    u_long *n;
+    u_long *q;
+    s32 i;
+    s32 j;
+    s32 flag;
+    s32 code;
+    s32 a;
+    s32 c;
+    s32 x0;
+    s32 w; /* FAKE(var): the second row's values and the next row number share one variable; its use as the third argument is what puts the values in a2 */
+    s32 z;
+    s32 v; /* FAKE(var): the centre's clip code and the sum of two heights share one variable; a temporary of its own for the sum swaps v0 and v1 */
+    s32 d; /* FAKE(var): the line loop keeps its far row code apart from c (t1, not t4) */
+
+    base = (Unk800976F8_1C *)0x1F80001C;
+    sp = (Unk1F800000_962B8 *)0x1F800000;
+    ((SVECTOR *)base)->vx = 0x3000;
+    ((SVECTOR *)base)->vy = 0;
+    ((SVECTOR *)base)->vz = 0;
+    func_80030778((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
+    MulMatrix0((MATRIX *)D_800BCE54->pad6C, (MATRIX *)0x1F800024, (MATRIX *)0x1F800044);
+    gte_SetLightMatrix((MATRIX *)0x1F800044);
+    SetMulMatrix(&D_800BCE54->f4C, (MATRIX *)0x1F800024);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    gte_ctc2(0x300, 13);
+    gte_ctc2(0x380, 14);
+    gte_ctc2(0x600, 15);
+    gte_ctc2(0x1000, 16);
+    gte_ctc2(0x10000000, 17);
+    gte_ctc2z(18);
+    gte_ctc2(0x1000, 19);
+    gte_ctc2z(20);
+    gte_ldrgbdir(0x34838383);
+    gte_mtc2z(0);
+    gte_mtc2(0xC00, 1);
+    i = 0;
+    p1 = base->f6C[0];
+    gte_rtps_b();
+    for (; i < 24; i++) {
+        base->fC[i] = ((s32 *)D_800B7104)[(i << 12) / 24];
+    }
+    gte_cfc2_n(flag, 31);
+    if (flag < 0) {
+        base->f0 = -1;
+    } else {
+        gte_swc2o(base, 14, 4);
+        gte_mtc2z(0);
+        gte_mtc2(-0x1000, 1);
+        gte_nccs();
+        base->f0 = func_800965D4((short *)&base->f4);
+        gte_swc2o(base, 22, 8);
+    }
+    gte_ldrgbdir(0x3C838383);
+    func_8009757C(p1, (s16 *)base->fC, 1);
+    v = base->f0;
+    if (v != -1) {
+        code = v;
+        q = sp->f4;
+        a = p1[0].f0;
+        for (i = 0; i < 24; i++, p1++) {
+            x0 = a;
+            a = p1[1].f0;
+            if (x0 != -1 && a != -1 && !(code & x0 & a)) {
+                q[0] = ((u_long)(q + 10) << 8 >> 8) | 0x09000000;
+                x0 = base->f8;
+                w = p1[0].fC;
+                z = p1[1].fC;
+                q[1] = x0;
+                q[4] = w;
+                q[7] = z;
+                z = p1[1].f4;
+                x0 = base->f4;
+                w = p1[0].f4;
+                q[8] = z;
+                q[2] = x0;
+                q[5] = w;
+                STRIP_UV(&p1[0], &p1[1]);
+                *(s16 *)((char *)q + 0x1A) = z;
+                {
+                    u32 hi = w << 8;
+                    s32 lo = x0 | 0x3FF00000;
+
+                    q[3] = hi | lo;
+                }
+                ((u8 *)q)[0x18] = *(u8 *)&p1[0].f8 + x0;
+                ((u8 *)q)[0x19] = *(u8 *)&p1[0].fA + w;
+                ((u8 *)q)[0x24] = *(u8 *)&p1[1].f8 + x0;
+                ((u8 *)q)[0x25] = *(u8 *)&p1[1].fA + w;
+                q += 10;
+            }
+        }
+        sp->f4 = q;
+    }
+    prim = sp->f4;
+    for (j = 1; j < 8; j++) {
+        w = j + 1;
+        p1 = base->f6C[w & 1];
+        p0 = base->f6C[j & 1];
+        if (j == 7) {
+            gte_ctc2(0x500, 13);
+            gte_ctc2(0x500, 14);
+            gte_ctc2(0x500, 15);
+            gte_ctc2(0x924, 16);
+            gte_ctc2(0x9240000, 17);
+            gte_ctc2(0x924, 19);
+            gte_ldrgbdir(0x3AA06858);
+        }
+        func_8009757C(p0, (s16 *)base->fC, w);
+        c = p1[0].f0;
+        a = p0[0].f0;
+        for (i = 0; i < 24; i++, p1++, p0++) {
+            x0 = c;
+            w = a;
+            c = p1[1].f0;
+            a = p0[1].f0;
+            if (x0 != -1 && w != -1 && c != -1 && a != -1 && !(x0 & w & c & a)) {
+                prim[0] = ((u_long)(prim + 13) << 8 >> 8) | 0x0C000000;
+                x0 = p1[0].fC;
+                w = p1[1].fC;
+                prim[1] = x0;
+                prim[4] = w;
+                if (j < 7) {
+                    x0 = p0[0].fC;
+                    w = p0[1].fC;
+                    prim[7] = x0;
+                    prim[10] = w;
+                } else {
+                    prim[10] = 0;
+                    prim[7] = 0;
+                }
+                x0 = p1[0].f4;
+                w = p1[1].f4;
+                prim[2] = x0;
+                prim[5] = w;
+                x0 = p0[0].f4;
+                w = p0[1].f4;
+                prim[8] = x0;
+                prim[11] = w;
+                STRIP_UV(&p0[0], &p0[1]);
+                *(s16 *)((char *)prim + 0xE) = 0x3FF0;
+                *(s16 *)((char *)prim + 0x1A) = z;
+                ((u8 *)prim)[0xC] = *(u8 *)&p1[0].f8 + x0;
+                ((u8 *)prim)[0xD] = *(u8 *)&p1[0].fA + w;
+                ((u8 *)prim)[0x18] = *(u8 *)&p1[1].f8 + x0;
+                ((u8 *)prim)[0x19] = *(u8 *)&p1[1].fA + w;
+                ((u8 *)prim)[0x24] = *(u8 *)&p0[0].f8 + x0;
+                ((u8 *)prim)[0x25] = *(u8 *)&p0[0].fA + w;
+                ((u8 *)prim)[0x30] = *(u8 *)&p0[1].f8 + x0;
+                ((u8 *)prim)[0x31] = *(u8 *)&p0[1].fA + w;
+                prim += 13;
+            }
+        }
+    }
+    sp->f4 = prim;
+    x0 = 0xE1000220;
+    prim[0] = ((u_long)(prim + 2) << 8 >> 8) | 0x01000000;
+    prim[1] = x0;
+    p0 = base->f6C[0];
+    p1 = base->f6C[1];
+    a = p0[0].f0;
+    d = p1[0].f0;
+    n = prim + 2;
+    sp->f4 = n;
+    for (i = 0; i < 24; i++, p0++, p1++) {
+        x0 = a;
+        w = d;
+        a = p0[1].f0;
+        d = p1[1].f0;
+        if (x0 != -1 && w != -1 && a != -1 && d != -1 && !(x0 & w & a & d)) {
+            u_long *e = n + 9;
+
+            n[0] = ((u_long)e << 8 >> 8) | 0x08000000;
+            n[1] = 0x3A000000;
+            n[3] = 0;
+            x0 = p1[0].fC;
+            w = p1[1].fC;
+            n[5] = x0;
+            n[7] = w;
+            x0 = p0[0].f4;
+            w = p0[1].f4;
+            n[2] = x0;
+            n[4] = w;
+            x0 = p1[0].f4;
+            w = p1[1].f4;
+            n[6] = x0;
+            n[8] = w;
+            n = e;
+        }
+    }
+    sp->f4 = n;
+    func_8009757C(base->f6C[0], (s16 *)base->fC, 9);
+    p0 = base->f6C[0];
+    p1 = base->f6C[1];
+    c = p1[0].f0;
+    a = p0[0].f0;
+    n = sp->f4;
+    for (i = 0; i < 24; i++, p1++, p0++) {
+        x0 = c;
+        w = a;
+        c = p1[1].f0;
+        a = p0[1].f0;
+        if (x0 != -1 && w != -1 && c != -1 && a != -1 && !(x0 & w & c & a)) {
+            u_long *e = n + 20;
+
+            n[0] = ((u_long)(n + 10) << 8 >> 8) | 0x09000000;
+            n[10] = ((u_long)e << 8 >> 8) | 0x09000000;
+            n[1] = 0xE1000240;
+            n[11] = 0xE1000220;
+            n[12] = 0x3A010101;
+            n[2] = 0x3A010101;
+            n[14] = 0x10101;
+            n[4] = 0x10101;
+            n[8] = 0x939393;
+            n[6] = 0x939393;
+            x0 = p1[0].fC;
+            w = p1[1].fC;
+            n[16] = x0;
+            n[18] = w;
+            x0 = p0[0].f4;
+            w = p0[1].f4;
+            n[13] = x0;
+            n[3] = x0;
+            n[15] = w;
+            n[5] = w;
+            x0 = p1[0].f4;
+            w = p1[1].f4;
+            n[17] = x0;
+            n[7] = x0;
+            n[19] = w;
+            n[9] = w;
+            n = e;
+        }
+    }
+    sp->f4 = n;
+}
 
 u_long *func_80097EB4(u_long *ot, u_long *prim)
 {
