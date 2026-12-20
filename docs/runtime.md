@@ -291,3 +291,28 @@ Highlighting selects CLUT row 21 and blend mode 2. Turning the highlight
 off selects row 19 and disables transparency while retaining the blend mode.
 Passing -1 to `setOverlayTextBlend` clears both the enable and mode fields.
 A port must preserve this distinction when rebuilding the texture page.
+
+## Controller queries and GPU transfers
+
+Both controller libraries use 0xF0-byte port records. The three query
+functions accept negative indices to request counts. Mode table entries
+are 16-bit values. Actuator records have five bytes selected by IDs 1–5.
+Combination records have an eight-byte stride on PS1 and point to byte
+indices. A host representation needs native pointers for these lists.
+
+The two versions differ in how they read the serial command byte and gate
+the direct state return in `PadGetState`. Offsets below are hexadecimal.
+
+| Program | Command byte | Required zero bytes | Extra zero byte when the pointer at 10 differs from the record |
+| --- | --- | --- | --- |
+| Boot | 36 | 36, 37 | 38 |
+| ACE3 | 37 | 37, 38 | 39 |
+
+The serial poll substitutes 0x42 for a zero command. The direct state return
+also requires the byte addressed by the pointer at 30 to be zero. Otherwise
+states 2 and 3 map to 1, and state 6 maps to 4.
+
+`StoreImage2` and `DrawOTag2` wait for channel 2 DMA to become idle and the
+GPU to signal readiness. They set the alarm to the current VSync count plus
+240 and return -1 on timeout before installing the callback or invoking
+the driver. The temporary callback restores the normal handler.

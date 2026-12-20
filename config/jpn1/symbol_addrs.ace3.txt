@@ -1202,3 +1202,4 @@ displayMessages = 0x800B1A10; // size:0x5B0
 audioPitchCurve = 0x800B0500; // size:0x400
 sdkAtanTable = 0x800BB104; // size:0x802
 vlcTableStream = 0x800BBC34;
+D_80025140 = 0x80025140; // force_not_migration:True

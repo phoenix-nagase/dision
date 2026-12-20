@@ -11,7 +11,7 @@
 
 /* Used by this file alone; defined in another. */
 extern unsigned char D_800BB966[];
-extern int (*D_800BB960)(char *, u_long *);
+extern int (*D_800BB960)(char *, ...);
 extern char D_800251E4[];
 
 extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
@@ -56,7 +56,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawSyncCallback);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDispMask);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawSync);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025140);
+extern char D_80025140[];
+
+int DrawSync(int mode)
+{
+    if (D_800BB966[0] >= 2)
+        D_800BB960(D_80025140, mode);
+    return D_800BB95C->sync(mode);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A81FC);
 
@@ -178,7 +186,10 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9468);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9500);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9598);
+unsigned int func_800A9598(short x, short y)
+{
+    return 0xE5000000 | ((y & 0x7FF) << 11) | (x & 0x7FF);
+}
 
 /* get_tw */
 unsigned int func_800A95B4(RECT *tw)
@@ -231,7 +242,10 @@ void func_800A9E18(unsigned int value) {
     D_800CA350[value >> 24] = (signed char) value;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9E3C);
+int func_800A9E3C(int index)
+{
+    return D_800CA350[index];
+}
 
 int func_800A9E50(unsigned int *p, int n)
 {
@@ -305,12 +319,44 @@ int func_800AA840(int a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", LoadImage2);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", StoreImage2);
+extern void _GPU_ResetCallback(void);
+
+int StoreImage2(RECT *rect, u_long *pixels)
+{
+    func_800A81FC(D_8002519C, rect);
+    D_800BBAA0 = VSync(-1) + 0xF0;
+    D_800BBAA4 = 0;
+    while ((*D_800BBA78 & 0x01000000) || !(*D_800BBA6C & 0x04000000)) {
+        if (func_800AA6FC())
+            return -1;
+    }
+    DMACallback(2, _GPU_ResetCallback);
+    D_800BB95C->drs(rect, pixels);
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", MoveImage2);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawOTag2);
+int DrawOTag2(u_long *ot)
+{
+    if (D_800BB966[0] >= 2)
+        D_800BB960(D_800251E4, ot);
+    D_800BBAA0 = VSync(-1) + 0xF0;
+    D_800BBAA4 = 0;
+    while ((*D_800BBA78 & 0x01000000) || !(*D_800BBA6C & 0x04000000)) {
+        if (func_800AA6FC())
+            return -1;
+    }
+    DMACallback(2, _GPU_ResetCallback);
+    D_800BB95C->cwc(ot);
+    return 0;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", _GPU_ResetCallback);
+extern void func_800AA1DC(void);
+
+void _GPU_ResetCallback(void)
+{
+    DMACallback(2, func_800AA1DC);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AAD20);
