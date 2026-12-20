@@ -2898,7 +2898,45 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DB30);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DBC4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DC3C);
+/* Applies one object message: bits 7-9 pick the kind, bits 10-15 the 0x20-byte record. */
+void func_8007DC3C(unsigned *a0, char *a1)
+{
+    int v;
+
+    switch ((*a0 >> 7) & 7) {
+    case 0:
+        *(int *)((char *)D_800BD0B8 + 0x14) = 1;
+        break;
+    case 1:
+        a1 += (*a0 >> 5) & 0x7E0;
+        if ((*a0 >> 16) & 1) {
+            *(unsigned *)a1 |= 0x14000;
+        } else {
+            *(unsigned *)a1 &= 0xFFFEBFFF;
+        }
+        break;
+    case 2:
+        a1 += (*a0 >> 5) & 0x7E0;
+        a1[4] = ((unsigned char *)a0)[2];
+        a1[5] = ((unsigned char *)a0)[3];
+        break;
+    case 3:
+        a1 += (*a0 >> 5) & 0x7E0;
+        *(unsigned short *)(a1 + 6) = (*a0 >> 16) & 0x7FFF;
+        break;
+    case 4:
+        v = *a0 >> 10;
+        v &= 0x3F;
+        if (v == 0) {
+            v = -1;
+        }
+        *(int *)((char *)D_800BD0B8 + 0x1840) = v;
+        *(int *)((char *)D_800BD0B8 + 0x1830) = 0;
+        *(int *)((char *)D_800BD0B8 + 0x1834) = 0;
+        *(int *)((char *)D_800BD0B8 + 0x1838) = 0;
+        break;
+    }
+}
 
 void func_8007DD58(int *a0, char *a1)
 {
@@ -2924,7 +2962,84 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DE64);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DF28);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DFC4);
+/* The object messages func_8007DC3C applies: a common head, then what each kind carries. */
+struct BF_8007DFC4 {
+    unsigned type : 4;
+    unsigned sub : 3;
+    unsigned kind : 3;
+    unsigned idx : 6;
+    unsigned on : 1;
+    unsigned rest : 15;
+};
+struct BF_8007DFC4_B {
+    unsigned type : 4;
+    unsigned sub : 3;
+    unsigned kind : 3;
+    unsigned idx : 6;
+    unsigned char b2;
+    unsigned char b3;
+};
+struct BF_8007DFC4_W {
+    unsigned type : 4;
+    unsigned sub : 3;
+    unsigned kind : 3;
+    unsigned idx : 6;
+    unsigned val : 15;
+    unsigned top : 1;
+};
+struct BF_8007DFC4_H {
+    unsigned type : 4;
+    unsigned sub : 3;
+    unsigned kind : 3;
+    unsigned idx : 6;
+    unsigned short h2;
+};
+
+void func_8007DFC4(s32 a, s32 b, s32 c, s32 d)
+{
+    void *p;
+    int one = 1;
+
+    p = func_8007DF28(one);
+    switch (a) {
+    case 0:
+        *(int *)p = 1;
+        break;
+    case 1:
+        ((struct BF_8007DFC4 *)p)->type = one;
+        ((struct BF_8007DFC4 *)p)->sub = 0;
+        ((struct BF_8007DFC4 *)p)->kind = a;
+        ((struct BF_8007DFC4 *)p)->idx = b;
+        ((struct BF_8007DFC4 *)p)->on = c;
+        ((struct BF_8007DFC4 *)p)->rest = 0;
+        break;
+    case 2:
+        ((struct BF_8007DFC4_B *)p)->type = one;
+        ((struct BF_8007DFC4_B *)p)->sub = 0;
+        ((struct BF_8007DFC4_B *)p)->kind = a;
+        ((struct BF_8007DFC4_B *)p)->idx = b;
+        ((struct BF_8007DFC4_B *)p)->b2 = c;
+        ((struct BF_8007DFC4_B *)p)->b3 = d;
+        break;
+    case 3:
+        ((struct BF_8007DFC4_W *)p)->type = one;
+        ((struct BF_8007DFC4_W *)p)->sub = 0;
+        ((struct BF_8007DFC4_W *)p)->kind = a;
+        ((struct BF_8007DFC4_W *)p)->idx = b;
+        ((struct BF_8007DFC4_W *)p)->val = c;
+        ((struct BF_8007DFC4_W *)p)->top = 0;
+        break;
+    case 4:
+        ((struct BF_8007DFC4_H *)p)->type = one;
+        ((struct BF_8007DFC4_H *)p)->sub = 0;
+        ((struct BF_8007DFC4_H *)p)->kind = a;
+        if (b < 0)
+            b = 0;
+        ((struct BF_8007DFC4_H *)p)->idx = b;
+        ((struct BF_8007DFC4_H *)p)->h2 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E1CC);
 
@@ -3193,7 +3308,34 @@ void func_8007F0F8(void)
     b[0] = b[0] + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F1D4);
+extern void func_8007E998(int *, char *);
+extern void func_8007F048(int *, char *);
+
+/* Dispatches one queued message on its class and returns the next one (the low four bits are its length in words). */
+int *func_8007F1D4(int *arg)
+{
+    char *recs = (char *)D_800BD0B8 + 0x1020;
+    struct BF *m = (struct BF *)arg;
+
+    switch (m->b) {
+    case 0:
+        func_8007DC3C((unsigned *)arg, recs);
+        break;
+    case 1:
+        func_8007DD58(arg, recs);
+        break;
+    case 2:
+        func_8007E998(arg, recs);
+        break;
+    case 3:
+        func_8007F048(arg, recs);
+        break;
+    case 4:
+        func_8007EB50(arg);
+        break;
+    }
+    return arg + m->a;
+}
 
 extern void *memset(unsigned char *, int, int);
 extern void func_80079730(void *, VECTOR *, int);

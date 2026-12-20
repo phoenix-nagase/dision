@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libgpu.h"
+#include "psyq/inline_c.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 
@@ -170,7 +171,123 @@ void func_800CDD84(void)
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", D_800CC038);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDF40);
+extern void func_800A8680(unsigned long *, int);
+extern void func_800F3DB4(int);
+extern void func_800FF100(int);
+extern int func_80101FEC(int);
+extern int func_800E2494(int);
+extern void func_8002DAF4(void);
+extern void func_8002DDE0(void);
+extern int (**D_80109814[])(void);
+
+/* The head of the screen state: an ordering table and a primitive buffer for each frame. */
+typedef struct {
+    int ot[2];
+    int cur_ot;
+    int sub[2];
+    int cur_sub;
+    char pad18[0x20];
+    int f38[2];
+    int f40;
+} Ovl2GsHead;
+#define GSH ((Ovl2GsHead *)D_80112DC4)
+/* The first word of the decoder state. */
+typedef struct {
+    int flags;
+} Ovl2Dec;
+#define DEC ((Ovl2Dec *)D_800BCE48)
+
+#define DC0_BYTE(off) (*(u8 *)((int)OVL2_DC0->f5C + (off)))
+
+int func_800CDF40(void)
+{
+    GSH->f40 = GSH->f38[OVL2_CX->f4];
+    OVL2_GS->f274 = OVL2_GS->f278[OVL2_CX->f4];
+    GSH->cur_ot = GSH->ot[OVL2_CX->f4];
+    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
+    func_800F3DB4(OVL2_GS->f8);
+    func_800FF100(OVL2_GS->f8 + 0x3C);
+    GSH->cur_sub = GSH->sub[OVL2_CX->f4];
+    func_800A8680((unsigned long *)GSH->cur_sub, 0x100);
+    setaddr(GSH->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, GSH->cur_sub + 0x3FC);
+    D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
+    D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
+    gte_ctc2(0xC00, 13);
+    gte_ctc2(0xC00, 14);
+    gte_ctc2(0xC00, 15);
+    gte_ldfc123(0x600);
+    gte_ctc2(-0x7800, 27);
+    gte_ctc2(0x3000000, 28);
+    gte_ctc2(0x8000000, 8);
+    gte_ctc2(0x4000000, 9);
+    gte_ctc2(0x400, 10);
+    gte_ctc2(0x400FC00, 11);
+    gte_ctc2(0, 12);
+    gte_ctc2(0x2000400, 16);
+    gte_ctc2(0x4000200, 17);
+    gte_ctc2(0x2000200, 18);
+    gte_ctc2(0x2000400, 19);
+    gte_ctc2(0x200, 20);
+    if (OVL2_CX->f124 & 0x10)
+        func_800DEF94(0x14, 1);
+    else
+        func_800DEF94(0x14, 0);
+    DC0_BYTE(0x20) = *(u8 *)(D_800BCE60 + 0x394);
+    D_80109814[OVL2_GS->f7C][OVL2_GS->f7D]();
+    if (OVL2_CX->f96C & 0x10) {
+        if (OVL2_GS->f84 != 6) {
+            if (OVL2_GS->f7C == 0)
+                func_800DEF94(0x2C, OVL2_GS->f7E + 9);
+            else
+                func_800DEF94(0x2C, 5);
+        }
+    } else if (OVL2_GS->f7C != 1 && OVL2_GS->f84 != 6) {
+        if (OVL2_GS->f7C != 0)
+            func_800DEF94(0x2C, OVL2_GS->f7E + 5);
+        else
+            func_800DEF94(0x2C, OVL2_GS->f7E + 1);
+    }
+    OVL2_GS->f274 = func_80101FEC(OVL2_GS->f274);
+    OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
+    OVL2_GS->f4C++;
+    if (OVL2_CX->f124 & 0x10)
+        DC0_BYTE(0x28) = 1;
+    else
+        DC0_BYTE(0x28) = 0;
+    if (OVL2_GS->f94 != 0) {
+        func_8002DDA8(OVL2_GS->f130);
+        func_8002DDA8(OVL2_GS->f134);
+        func_8002DDA8(OVL2_GS->f138);
+        func_8002DDA8(OVL2_GS->f13C);
+        func_8002DDA8(OVL2_GS->f140);
+        func_8002DAF4();
+        func_8002DDE0();
+        func_8002C6A8(0, 0);
+        DEC->flags |= 4;
+        if (*(u8 *)&OVL2_GS->f94 == 4) {
+            *(short *)(D_800BCE60 + 0x390) = OVL2_CX->f38C;
+            *(short *)(D_800BCE60 + 0x392) = OVL2_CX->f38E;
+        }
+        return OVL2_GS->f94;
+    }
+    if (OVL2_GS->f7F == 1) {
+        func_8002DDE0();
+        func_8002C6A8(0, 0);
+        DEC->flags |= 4;
+        *(short *)(D_800BCE60 + 0x390) = OVL2_CX->f38C;
+        *(short *)(D_800BCE60 + 0x392) = OVL2_CX->f38E;
+        return 0x60000004;
+    }
+    if (OVL2_GS->f11C == 1) {
+        func_8002DDE0();
+        func_8002C6A8(0, 0);
+        OVL2_CX->f3A0 = 3;
+        DEC->flags |= 4;
+        return 0x60000005;
+    }
+    return 0;
+}
 
 void func_800CE4D0(void)
 {

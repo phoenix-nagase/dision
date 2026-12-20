@@ -1080,9 +1080,96 @@ void func_8003C650(void)
     D_800BCFAC = *r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003C690);
+#define HUD ((Unk800BCFA8_0 *)D_800BCFA8)
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003CB90);
+/* Links a draw-mode packet (two words long) in front of an ordering-table entry. */
+#define ADD_MODE(ot, p) (*(u_long *)(p) = *(ot) | 0x02000000, *(ot) = (u_long)(p) << 8 >> 8)
+
+void func_8003C690(void)
+{
+    u_long *ot = (u_long *)D_800BCE54->f10;
+    LINE_F3 *l;
+    s32 i;
+
+    if (HUD->f18 & 2) {
+        for (i = 0; i < 3; i++) {
+            addPrim(ot, &PKT->fC74[i]);
+        }
+    }
+    for (i = 0; i < HUD->f10; i++) {
+        addPrim(ot, &PKT->f918[i]);
+    }
+    addPrim(ot, &PKT->fC0C[0]);
+    addPrim(ot, &PKT->fC0C[1]);
+    addPrim(ot, &PKT->f0[1]);
+    ADD_MODE(ot, &PKT->fA58[4]);
+    if (HUD->f18 & 1) {
+        for (i = 0; i < 2; i++) {
+            addPrim(ot, &PKT->fC54[i]);
+        }
+    }
+    for (i = 0, l = PKT->f998; i < HUD->f14; i++, l++) {
+        addPrim(ot, l);
+    }
+    for (i = 0; i < HUD->f8; i++) {
+        addPrim(ot, &PKT->f18[i]);
+    }
+    ADD_MODE(ot, &PKT->fA58[3]);
+    addPrims(ot, &PKT->fACC[4], &PKT->fACC[7]);
+    addPrim(ot, &PKT->fC34[1]);
+    ADD_MODE(ot, &PKT->fA58[2]);
+    addPrim(ot, &PKT->fA94[0]);
+    addPrim(ot, &PKT->fAA4);
+    ADD_MODE(ot, &PKT->fA58[1]);
+    addPrims(ot, &PKT->fACC[0], &PKT->fACC[3]);
+    addPrim(ot, &PKT->fC34[0]);
+    ADD_MODE(ot, &PKT->fA58[0]);
+    addPrim(ot, &PKT->f0[0]);
+    addPrim(ot, &PKT->fA94[1]);
+}
+
+void func_8003CB90(void)
+{
+    u_long *ot = (u_long *)D_800BCE54->f10;
+    s32 i;
+
+    if (D_800BCE54->fC & 8) {
+        addPrim(ot, &PKT->fFFC);
+    }
+    addPrim(ot, &PKT->f1060[3]);
+    for (i = 0; i < HUD->fC; i++) {
+        addPrim(ot, &PKT->f518[i]);
+    }
+    addPrim(ot, &PKT->f1060[2]);
+    for (i = 0; i < 2; i++) {
+        addPrim(ot, &PKT->fFCC[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        addPrim(ot, &PKT->f1010[i]);
+    }
+    addPrim(ot, &PKT->f1060[1]);
+    for (i = 0; i < 10; i++) {
+        addPrim(ot, &PKT->fF2C[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        addPrim(ot, &PKT->fECC[i]);
+    }
+    for (i = 0; i < 3; i++) {
+        addPrim(ot, &PKT->fCD4[i]);
+    }
+    ADD_MODE(ot, &PKT->fCB0[2]);
+    for (i = 3; i < 7; i++) {
+        addPrim(ot, &PKT->fCD4[i]);
+    }
+    ADD_MODE(ot, &PKT->fCB0[1]);
+    for (i = 0; i < 4; i++) {
+        addPrim(ot, &PKT->fDEC[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        addPrim(ot, &PKT->fE8C[i]);
+    }
+    ADD_MODE(ot, &PKT->fCB0[0]);
+}
 
 void func_8003D08C(Unk80063E4C *arg0)
 {

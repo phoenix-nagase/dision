@@ -5,7 +5,173 @@
 /* Used by this file alone; defined in another. */
 extern unsigned char D_800C70D0[];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80044C28);
+void func_8006EC70(s32 y, s32 *out0, s32 *ground, s32 *out2);
+
+/* The altitude limits of an aircraft type: cruise, ceiling, floor and the fastest climb. */
+typedef struct {
+    char pad0[4];
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+} Unk80044C28;
+
+s32 func_80044C28(s32 idx)
+{
+    s32 sp10;
+    s32 ground;
+    s32 sp18;
+    Unk800BCE4C *o = D_800BCE5C[idx];
+    Unk800BCEC0 *a = &D_800BCEC0[idx];
+    Unk80044C28 *lim = (Unk80044C28 *)D_800BCEF8[idx].f14;
+    s32 rate;
+    s32 step;
+    s32 lo;
+    s32 hi;
+    s32 tgt;
+    s32 n;
+    s32 d;
+
+    if (D_800C6ED0[idx] == 0) {
+        return 1;
+    }
+    rate = lim->f10;
+    step = D_800BCEF8[idx].f18->f1 + 1;
+    func_8006EC70(o->f8.vy, &sp10, &ground, &sp18);
+    lo = lim->fC;
+    tgt = lim->f4;
+    hi = lim->f8;
+    switch (a->f61) {
+    case 0:
+        tgt = lim->f4;
+        break;
+    case 1:
+        tgt = lim->f8;
+        break;
+    case 2:
+        tgt = lim->fC;
+        break;
+    case 3:
+        tgt = ground;
+        break;
+    case 4: {
+        Unk800BCE4C *t;
+
+        n = a->f3F;
+        t = D_800BCE5C[n];
+        if (n == 0 || a->f60 == 0) {
+            if (a->f8C.vz >= 0) {
+                tgt = ground + a->f88 * 8;
+            } else {
+                tgt = ground;
+            }
+        } else if (o->f0 & 0x40) {
+            if (a->f8C.vz >= 0) {
+                tgt = t->f20.vz + a->f88 * 8;
+            } else {
+                tgt = lim->f4;
+            }
+        } else {
+            tgt = lim->f4;
+        }
+        break;
+    }
+    case 5: {
+        Unk800BCE4C *t;
+
+        rate = 0x100;
+        step = 8;
+        n = a->f3F;
+        t = D_800BCE5C[n];
+        if (n == 0) {
+            tgt = ground;
+        } else {
+            tgt = t->f20.vz;
+        }
+        if (a->f8C.vz < 0) {
+            d = -a->f88;
+        } else {
+            d = a->f88;
+        }
+        if (a->f88 > 0x4000) {
+            d <<= 3;
+        }
+        tgt += d;
+        break;
+    }
+    case 6: {
+        Unk800BCE4C *t;
+
+        t = D_800BCE5C[a->f3F];
+        if (a->f8C.vz < 0) {
+            tgt = lim->f4;
+        } else {
+            s32 gap = a->f88;
+
+            tgt = t->f20.vz + gap;
+        }
+        break;
+    }
+    case 7: {
+        Unk800BCE4C *t;
+
+        n = a->f3F;
+        t = D_800BCE5C[n];
+        if (n == 0) {
+            tgt = ground;
+        } else {
+            tgt = t->f20.vz;
+        }
+        if (a->f8C.vz < 0) {
+            d = -a->f88;
+        } else {
+            d = a->f88;
+        }
+        if (a->f88 > 0x4000) {
+            d <<= 3;
+        }
+        tgt += d;
+        break;
+    }
+    case 8:
+        rate = 0x100;
+        step = 8;
+        tgt = ground - (ground >> 3);
+        break;
+    case 9:
+        return 0;
+    case 10:
+        tgt = lo;
+        lo = 0;
+        rate = 0x100;
+        step = 8;
+        break;
+    }
+    if (hi < tgt) {
+        tgt = hi;
+    } else if (tgt < lo) {
+        tgt = lo;
+    }
+    tgt -= o->f20.vz;
+    if (a->f14 < tgt) {
+        a->f14 += step;
+    } else if (tgt < a->f14) {
+        a->f14 -= step;
+    }
+    if (rate < a->f14) {
+        a->f14 = rate;
+    } else if (a->f14 < -rate) {
+        a->f14 = -rate;
+    }
+    o->f54 |= 0x200000;
+    o->f20.vz += a->f14;
+    if (hi < o->f20.vz) {
+        o->f20.vz = hi;
+    } else if (o->f20.vz < lo) {
+        o->f20.vz = lo;
+    }
+    return 0;
+}
 
 void func_80044F94(void *a, void *b, VECTOR *c)
 {

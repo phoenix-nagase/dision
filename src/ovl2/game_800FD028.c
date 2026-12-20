@@ -100,7 +100,99 @@ void func_800FD958(void)
     *(unsigned char *)(D_80112DC0[0x17] + 0x2F) = one;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD9CC);
+/* Frames the page arrow stays lit after a page change. */
+extern int D_80112DD4;
+
+#define PG_ROW (D_80112E1C[4])
+#define PG_PAGE (D_80112E1C[5])
+#define PG_COUNT (*(short *)(D_80112E1C + 0x42))
+#define PG_LAST ((PG_COUNT - 1) / 4)
+#define PG_ARROWS (*(unsigned char *)(D_80112DC0[0x17] + 0x33))
+#define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
+#define PAD_NEW (*(int *)(D_800BCE60 + 0x12C))
+#define PAD_REPEAT (*(int *)(D_800BCE60 + 0x130))
+
+void func_800FD9CC(void)
+{
+    int arrows;
+
+    if (D_80112DD4 == 0) {
+        arrows = 0;
+        if (PG_PAGE < PG_LAST)
+            arrows = 2;
+        if (PG_PAGE != 0)
+            arrows |= 1;
+        func_800DEF94(0x31, arrows);
+        PG_ARROWS = 0;
+    } else {
+        D_80112DD4--;
+    }
+    if (PAD_REPEAT & 2) {
+        if (PG_ROW < 3) {
+            if (PG_ROW + PG_PAGE * 4 < PG_COUNT - 1) {
+                PG_ROW++;
+                func_8002DB4C(0x3D);
+            }
+        } else if (PG_PAGE < PG_LAST) {
+            PG_ROW = 0;
+            PG_PAGE++;
+            func_800FD7D0(PG_PAGE);
+            PG_ARROWS = 2;
+            D_80112DD4 = 0xC;
+            func_8002DB4C(0x3D);
+        }
+        func_800FD8F4(PG_ROW);
+    }
+    if (PAD_REPEAT & 1) {
+        if (PG_ROW == 0) {
+            if (PG_PAGE != 0) {
+                PG_ROW = 3;
+                PG_PAGE--;
+                func_800FD7D0(PG_PAGE);
+                PG_ARROWS = 1;
+                D_80112DD4 = 0xC;
+                func_8002DB4C(0x3D);
+            }
+        } else {
+            PG_ROW--;
+            func_8002DB4C(0x3D);
+        }
+        func_800FD8F4(PG_ROW);
+    }
+    if (PAD_REPEAT & 0x200) {
+        if (PG_PAGE < PG_LAST) {
+            PG_PAGE++;
+            if (PG_ROW + PG_PAGE * 4 >= PG_COUNT - 1)
+                PG_ROW = (PG_COUNT - 1) % 4;
+            func_8002DB4C(0x3D);
+            PG_ARROWS = 2;
+            D_80112DD4 = 0xC;
+        }
+        func_800FD7D0(PG_PAGE);
+        func_800FD8F4(PG_ROW);
+    }
+    if (PAD_REPEAT & 0x100) {
+        if (PG_PAGE != 0) {
+            PG_PAGE--;
+            func_8002DB4C(0x3D);
+            PG_ARROWS = 1;
+            D_80112DD4 = 0xC;
+        }
+        func_800FD7D0(PG_PAGE);
+        func_800FD8F4(PG_ROW);
+    }
+    if ((PAD_NEW & 0x10) && (PAD_HELD & 0x2F) == 0) {
+        *(short *)(D_80112E1C + 2) = 1;
+        D_80112E1C[0] = 2;
+        func_8002DB4C(0x3C);
+    }
+    if ((PAD_NEW & 0x20) && (PAD_HELD & 0x5F) == 0) {
+        *(short *)(D_80112E1C + 2) = 2;
+        D_80112E1C[0] = 2;
+        func_8002DB4C(0x3B);
+    }
+    *(unsigned char *)(D_80112DC0[0x17] + 0x34) = PG_ROW;
+}
 
 void func_800FDE78(void) {
     int i;

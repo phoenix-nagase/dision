@@ -3191,7 +3191,221 @@ void func_8008B310(Unk8008B310 *a0, s32 a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008B7AC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008BA8C);
+/* An 8-byte vector copied by words. */
+typedef union {
+    SVECTOR v;
+    s32 w[2];
+} Unk8008BA8C_vec;
+
+/* The record func_8008BA8C draws: flags, a level, the centre and four corners. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    Unk8008BA8C_vec f8;
+    SVECTOR f10;
+    SVECTOR f18;
+    SVECTOR f20;
+    SVECTOR f28;
+} Unk8008BA8C_e;
+
+/* The scratchpad work area of func_8008BA8C at 0x1F80001C. */
+typedef struct {
+    Unk8008BA8C_vec f0;
+    s16 f8;
+    s16 fA;
+    s32 fC;
+    s32 f10;
+    char pad14[0x1C];
+    SVECTOR f30;
+    SVECTOR f38;
+    SVECTOR f40;
+    MATRIX f48;
+    MATRIX f68;
+} Unk8008BA8C_w;
+
+void func_8008B7AC(Unk8008BA8C_w *, void *);
+
+/* The scratchpad header as func_8008BA8C reads it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    char pad10[0xA];
+    u16 f1A;
+} Unk8008BA8C_sp;
+
+void func_8008BA8C(Unk8008BA8C_e *e, s32 mode, s32 depth)
+{
+    Unk8008BA8C_w *w = (Unk8008BA8C_w *)0x1F80001C;
+    Unk8008BA8C_sp *sp = (Unk8008BA8C_sp *)0x1F800000;
+    u_long *p;
+    u_long *q;
+    u_long *next;
+    u_long *last;
+    u_long *ot;
+    u_long *first;
+    u_long tmp;
+    s32 x;
+    s32 y;
+    s32 s;
+    s32 i;
+    s32 v;
+    s32 k;
+    s32 lim;
+    s32 x2;
+    s32 y2;
+    s32 h;
+    s32 tx;
+    s32 ty;
+    s32 neg;
+
+    w->f0 = e->f8;
+    gte_ldv0(w);
+    gte_rtps();
+    p = sp->f4;
+    p[1] = 0x2E808080;
+    p[3] = 0x4F162080;
+    p[5] = 0x0039209F;
+    ((s16 *)p)[14] = 0x3F80;
+    ((s16 *)p)[18] = 0x3F9F;
+    gte_cfc2_n(i, 31);
+    if (i < 0)
+        return;
+    gte_stsxy((s32 *)0x1F800024);
+    x = abs(w->f8);
+    if (x > 0xB0)
+        return;
+    y = abs(w->fA);
+    if (y > 0x88)
+        return;
+    if (mode & 0xFF00) {
+        gte_ldv0(&e->f10);
+        gte_ldv1(&e->f18);
+        gte_ldv2(&e->f20);
+        gte_rtpt();
+        s = x + y;
+        w->fC = ((0x138 - s) << 12) / 0x138;
+        gte_stsxy3(&p[2], &p[4], &p[6]);
+        gte_ldv0(&e->f28);
+        gte_rtps();
+        next = p + 10;
+        x2 = w->f8;
+        y2 = w->fA;
+        p[0] = ((u_long)next << 8 >> 8) | 0x09000000;
+        s = 0xD0 - (abs(x2) + abs(y2));
+        gte_stsxy(&p[8]);
+        p = next;
+        if (s > 0) {
+            *(s32 *)&w->f30 = 0;
+            w->f30.vz = ((u16)w->f8 << 2) + ((u16)w->fA << 3);
+            RotMatrix((SVECTOR *)0x1F80004C, (MATRIX *)0x1F800064);
+            gte_SetRotMatrix((MATRIX *)0x1F800064);
+            h = s >> 2;
+            i = h + 0x17;
+            s = h + 0xE;
+            w->f10 = (i << 16) | (i << 8) | i | 0x2E000000;
+            w->f30.vz = 0x400;
+            RotMatrix((SVECTOR *)0x1F80004C, (MATRIX *)0x1F800084);
+            tx = w->f8;
+            gte_ctc2(tx, 5);
+            ty = w->fA;
+            gte_ctc2(ty, 6);
+            gte_ctc2(sp->f1A, 7);
+            neg = -s;
+            w->f30.vx = neg;
+            w->f30.vy = neg;
+            w->f30.vz = 0;
+            w->f38.vx = 0;
+            w->f38.vy = neg;
+            w->f38.vz = 0;
+            w->f40.vx = neg;
+            w->f40.vy = 0;
+            w->f40.vz = 0;
+            gte_ldv0((SVECTOR *)0x1F80004C);
+            gte_ldv1((SVECTOR *)0x1F800054);
+            gte_ldv2((SVECTOR *)0x1F80005C);
+            for (i = 0; i < 4; i++) {
+                if (i != 0)
+                    func_80086948(&w->f68);
+                q = p + 1;
+                q[7] = *(s32 *)&w->f8;
+                gte_rtpt_b();
+                p[0] = ((u_long)(p + 10) << 8 >> 8) | 0x09000000;
+                ((s16 *)q)[12] = 0x3FA0;
+                q[2] = 0x4F5620A0;
+                q[4] = 0x003920BF;
+                ((s16 *)q)[16] = 0x3FBF;
+                q[0] = w->f10;
+                gte_swc2o(p, 12, 8);
+                if (i & 1) {
+                    gte_swc2o(p, 14, 0x10);
+                    gte_swc2o(p, 13, 0x18);
+                } else {
+                    gte_swc2o(p, 13, 0x10);
+                    gte_swc2o(p, 14, 0x18);
+                }
+                p += 10;
+            }
+            gte_SetRotMatrix(&D_800BCE54->f4C);
+            gte_SetTransMatrix(&D_800BCE54->f4C);
+        }
+        last = p - 10;
+        ot = sp->f0;
+        first = sp->f4;
+        addPrims_l(ot + 0xFFE, first, last, tmp);
+        sp->f4 = p;
+    } else {
+        if (!(mode & 0xFF))
+            return;
+        s = x + y;
+        w->fC = ((0x138 - s) << 12) / 0x138;
+    }
+    k = mode & 0xFF;
+    if (k == 0)
+        return;
+    if (w->fC > 0x800) {
+        if (k == 1) {
+            u_long *t;
+            u_long tag;
+            s32 wh;
+            s32 c;
+
+            e->f0 |= 1;
+            c = (w->fC - 0x800) * 80 / 2048;
+            c |= (c << 16) | (c << 8);
+            wh = 0x00F00140;
+            tag = *sp->f0 | 0x03000000;
+            t = sp->f4;
+            t[0] = tag;
+            *sp->f0 = (u_long)t << 8 >> 8;
+            t[1] = c | 0x62000000;
+            ((s16 *)t)[4] = -0xA0;
+            ((s16 *)t)[5] = -0x78;
+            t[3] = wh;
+            sp->f4 = t + 4;
+        } else {
+            e->f0 |= 2;
+            e->f4 = (w->fC - 0x800) << 1;
+        }
+        v = w->fC;
+        if (v > 0xC00)
+            w->fC = 0x3000 - v * 3;
+    }
+    s = ((w->fC - 0x200) >> 5) + 0x18;
+    if (s > 0xF0)
+        s = 0xF0;
+    else
+        s += rand() & 7;
+    depth -= 0x380000;
+    lim = sp->fC;
+    if (depth < lim)
+        s -= (lim - depth) >> 14;
+    if (s > 0) {
+        w->f10 = s;
+        func_8008B7AC(w, sp);
+    }
+}
 
 /* The drawing context func_8008C644 appends to. */
 typedef struct {
