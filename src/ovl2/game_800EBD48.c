@@ -22,7 +22,90 @@ struct S12 {
 };
 extern char *D_80112E08;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EBD48);
+extern unsigned char *D_80112DF8;
+extern void (**D_8010B30C[])(void);
+extern void func_800E4858(void);
+extern POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim);
+/* The record D_80112DF8 points to: page and item bytes, state flags and the packet cursor. */
+typedef struct {
+    u8 f0, f1, f2, f3, f4, f5, f6, f7, f8, f9;
+    int fC;
+} Ovl2Df8;
+#define DF8 ((Ovl2Df8 *)D_80112DF8)
+#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
+
+void func_800EBD48(void)
+{
+    switch (OVL2_GS->fE0) {
+    case 0:
+    case 2:
+    case 3:
+        DF8->fC = OVL2_GS->f274;
+        break;
+    case 1:
+    case 4:
+        DF8->fC = *(int *)(D_80112DDC + 8);
+        break;
+    }
+    func_800E4858();
+    if (OVL2_CX->f124 & 0x10)
+        func_800DEF94(0x28, 1);
+    else
+        func_800DEF94(0x28, 0);
+    if (DF8->f8 == 0)
+        func_800DEF94(0x10, DF8->f4);
+    else
+        *(u8 *)(D_80112DC0[0x17] + 0x10) = 2;
+    func_800DEF94(0x11, 0);
+    func_800F35B8(4);
+    func_800F33F8(2);
+    func_800F34C8(1, 0xA, 0x14);
+    func_800F34B0(func_800DEEA8(0xF));
+    func_800F33D0(0x80, 0x80, 0x80);
+    func_800F33A8(0x32, 0x49);
+    func_800F4AE0((int)(D_800BCE60 + 0x948));
+    D_8010B30C[DF8->f0][DF8->f1]();
+    if (DF8->f9 != 1)
+        DF8->fC = (int)func_800E6DFC(0xE3, 0x157, (u_long *)OVL2_GS->f8, (*(int *)(D_800BCE60 + 0x20) % 64) << 6, (POLY_FT4 *)DF8->fC);
+    switch (OVL2_GS->fE0) {
+    case 0:
+    case 2:
+    case 3:
+        OVL2_GS->f274 = DF8->fC;
+        break;
+    case 1:
+    case 4:
+        *(int *)(D_80112DDC + 8) = DF8->fC;
+        break;
+    }
+    if (DF8->f2 == 1) {
+        func_800E419C();
+        func_800DE908(D_80112DC4[0x57], 0x1B, 0);
+        OVL2_GS->f84 = 7;
+        OVL2_GS->f86 = 0;
+        func_80027538((int)D_80112DF8);
+        if (OVL2_GS->fE0 == 0) {
+            switch (OVL2_CX->f38C) {
+            case 0x14:
+            case 0x23:
+            case 0x28:
+            case 0x2D:
+                OVL2_CX->f954 = 2;
+                OVL2_CX->f96C |= 1;
+                OVL2_GS->f94 = 0x60000003;
+                break;
+            default:
+                OVL2_CX->f96C &= ~1;
+                break;
+            }
+        }
+        OVL2_CX->f96C &= ~8;
+    } else if (DF8->f2 == 2) {
+        func_800E419C();
+        OVL2_GS->f94 = 0x60000004;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC11C);
 
@@ -661,7 +744,7 @@ void func_800E1040(int x, int y, int w, int h, int z);
 #define VIEW_KIND (*(int *)((char *)D_80112DB0 + 0x28))
 
 /* Returns zero on early exits. No caller consumes a fallthrough result. */
-int func_800EE9E4(void *arg)
+int func_800EE9E4(void)
 {
     int n;
     int i;
@@ -793,7 +876,165 @@ int func_800EE9E4(void *arg)
 #undef VIEW_T
 #undef VIEW_KIND
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EF4F4);
+extern void func_800EDF84(void);
+/* One frame of a panel's texture animation. */
+typedef struct {
+    s8 u, p1, v, p3, w, p5, h, p7;
+    s16 tpage;
+    s16 clut;
+    u8 r, g, b, pF;
+} Ovl2PanelFrame;
+/* A panel: kind, three key times, the start and end rectangles and the texture animation. */
+typedef struct {
+    s16 kind;
+    s16 t0, t1, t2;
+    s16 fx, fy, fw, fh;
+    s16 tx, ty, tw, th;
+    s16 nframes;
+    s16 delay;
+    s16 frame;
+    s16 tick;
+    Ovl2PanelFrame frames[8];
+} Ovl2Panel;
+/* D_80112DB0 as the panel pass uses it: the clock, two buffers of sixteen quads and the sixteen panels. */
+typedef struct {
+    char pad0[0x10];
+    int t;
+    char pad14[0x18];
+    POLY_FT4 polys[2][16];
+    Ovl2Panel panels[16];
+    char padF2C[0xC];
+    int fF38;
+    int fF3C;
+    int fF40;
+} Ovl2PanelView;
+#define OVL2_PV ((Ovl2PanelView *)D_80112DB0)
+#define PANEL (OVL2_PV->panels[i])
+
+int func_800EF4F4(void)
+{
+    int i;
+    u_long *ot;
+    POLY_FT4 *q;
+    int ret;
+    short x;
+
+    ot = (u_long *)D_80112DC4[2];
+    for (i = 0; i < 16; i++) {
+        q = &OVL2_PV->polys[*(int *)(D_800BCE60 + 4)][i];
+        if (PANEL.kind == 0)
+            continue;
+        switch (PANEL.kind) {
+        case 0:
+            break;
+        case 1:
+            if (PANEL.t0 <= OVL2_PV->t) {
+                if (OVL2_PV->t < PANEL.t1) {
+                    short sx = PANEL.fx + (PANEL.tx - PANEL.fx) * (OVL2_PV->t - PANEL.t0) / (PANEL.t1 - PANEL.t0);
+                    short y = PANEL.fy;
+                    short w = PANEL.fw + (PANEL.tw - PANEL.fw) * (OVL2_PV->t - PANEL.t0) / (PANEL.t1 - PANEL.t0);
+
+                    setXYWH(q, sx, y, w, 2);
+                    addPrim(ot, q);
+                } else if (OVL2_PV->t < PANEL.t2) {
+                    short y;
+                    short w;
+                    short h;
+
+                    x = PANEL.tx;
+                    w = PANEL.tw;
+                    y = PANEL.fy + (PANEL.ty - PANEL.fy) * (OVL2_PV->t - PANEL.t1) / (PANEL.t2 - PANEL.t1);
+                    h = PANEL.fh + (PANEL.th - PANEL.fh) * (OVL2_PV->t - PANEL.t1) / (PANEL.t2 - PANEL.t1);
+                    setXYWH(q, x, y, w, h);
+                    addPrim(ot, q);
+                } else {
+                    setXYWH(q, PANEL.tx, PANEL.ty, PANEL.tw, PANEL.th);
+                    addPrim(ot, q);
+                    PANEL.kind = 2;
+                }
+            }
+            break;
+        case 2:
+            setXYWH(q, PANEL.tx, PANEL.ty, PANEL.tw, PANEL.th);
+            addPrim(ot, q);
+            break;
+        case 3:
+            if (PANEL.t0 <= OVL2_PV->t) {
+                if (OVL2_PV->t < PANEL.t2) {
+                    short sx = PANEL.fx + (PANEL.tx - PANEL.fx) * (OVL2_PV->t - PANEL.t0) / (PANEL.t2 - PANEL.t0);
+                    short y = PANEL.fy + (PANEL.ty - PANEL.fy) * (OVL2_PV->t - PANEL.t0) / (PANEL.t2 - PANEL.t0);
+                    short w = PANEL.fw + (PANEL.tw - PANEL.fw) * (OVL2_PV->t - PANEL.t0) / (PANEL.t2 - PANEL.t0);
+                    short h = PANEL.fh + (PANEL.th - PANEL.fh) * (OVL2_PV->t - PANEL.t0) / (PANEL.t2 - PANEL.t0);
+
+                    setXYWH(q, sx, y, w, h);
+                    addPrim(ot, q);
+                } else {
+                    setXYWH(q, PANEL.tx, PANEL.ty, PANEL.tw, PANEL.th);
+                    addPrim(ot, q);
+                    PANEL.kind = 2;
+                }
+            }
+            break;
+        case 4:
+            if (PANEL.t0 <= OVL2_PV->t) {
+                if (OVL2_PV->t < PANEL.t1) {
+                    short y;
+                    short w;
+                    short h;
+
+                    x = PANEL.fx;
+                    w = PANEL.fw;
+                    y = PANEL.fy + (PANEL.ty - PANEL.fy) * (OVL2_PV->t - PANEL.t0) / (PANEL.t1 - PANEL.t0);
+                    h = PANEL.fh + (PANEL.th - PANEL.fh) * (OVL2_PV->t - PANEL.t0) / (PANEL.t1 - PANEL.t0);
+                    setXYWH(q, x, y, w, h);
+                    addPrim(ot, q);
+                } else if (OVL2_PV->t < PANEL.t2) {
+                    short sx = PANEL.fx + (PANEL.tx - PANEL.fx) * (OVL2_PV->t - PANEL.t1) / (PANEL.t2 - PANEL.t1);
+                    short y = PANEL.ty;
+                    short w = PANEL.fw + (PANEL.tw - PANEL.fw) * (OVL2_PV->t - PANEL.t1) / (PANEL.t2 - PANEL.t1);
+
+                    setXYWH(q, sx, y, w, 2);
+                    addPrim(ot, q);
+                } else {
+                    setXYWH(q, PANEL.tx, PANEL.ty, PANEL.tw, PANEL.th);
+                    addPrim(ot, q);
+                    PANEL.kind = 0;
+                }
+            }
+            break;
+        case 5: {
+            Ovl2PanelFrame *f;
+
+            if (PANEL.tick >= PANEL.delay) {
+                PANEL.frame++;
+                PANEL.tick = 0;
+                if (PANEL.frame >= PANEL.nframes)
+                    PANEL.frame = 0;
+            } else {
+                PANEL.tick++;
+            }
+            f = &PANEL.frames[PANEL.frame];
+            q->tpage = f->tpage;
+            q->clut = f->clut;
+            setXYWH(q, PANEL.fx, PANEL.fy, PANEL.fw, PANEL.fh);
+            setUVWH(q, f->u, f->v, f->w - 1, f->h - 1);
+            q->r0 = f->r;
+            q->g0 = f->g;
+            q->b0 = f->b;
+            addPrim(ot, q);
+            break;
+        }
+        }
+    }
+    if (OVL2_PV->fF38 == 1) {
+        ret = func_800ECC70((int)((u_long *)D_80112DC4[2] + 2), &OVL2_PV->fF40);
+        if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6 == 0)
+            func_800EDF84();
+    } else if (OVL2_PV->fF38 == 2) {
+        ret = 2;
+    }
+    return ret;
+}
 
 int func_800F00A8(short arg)
 {
@@ -848,7 +1089,196 @@ int func_800F0174(int arg0) {
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F0244);
+extern void func_8002CC44(s32, s32, s32);
+typedef struct {
+    short x, y, w, h;
+} Ovl2Box;
+/* D_80112DB0 as the picture setup uses it: text flag, picture count, screen and texture boxes. */
+typedef struct {
+    char pad0[0xF38];
+    int fF38;
+    char padF3C[0x714];
+    int count;
+    Ovl2Box rects[4];
+    Ovl2Box uvs[4];
+    char pad1694[4];
+    int f1698;
+} Ovl2PictView;
+#define OVL2_PIC ((Ovl2PictView *)D_80112DB0)
+
+void func_800F0244(short kind)
+{
+    D_80112DC4[0x45] = 0;
+    OVL2_PIC->fF38 = 0;
+    D_80112DC4[0x45] = 0;
+    OVL2_PIC->f1698 = 0;
+    func_800FEE68(**(short **)((char *)D_80112DB0 + 0x189C));
+    switch (kind) {
+    case 0:
+        OVL2_PIC->fF38 = 1;
+        OVL2_PIC->f1698 = 1;
+        OVL2_PIC->count = 1;
+        OVL2_PIC->rects[0].x = 0x78;
+        OVL2_PIC->rects[0].y = 0x5D;
+        OVL2_PIC->rects[0].w = 0x50;
+        OVL2_PIC->rects[0].h = 0xA0;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x50;
+        OVL2_PIC->uvs[0].h = 0x50;
+        func_800EDCC0(kind);
+        func_8002DB4C(0x6A);
+        break;
+    case 1:
+        OVL2_PIC->fF38 = 1;
+        OVL2_PIC->f1698 = 1;
+        OVL2_PIC->count = 1;
+        OVL2_PIC->rects[0].x = 0x78;
+        OVL2_PIC->rects[0].y = 0x5D;
+        OVL2_PIC->rects[0].w = 0x50;
+        OVL2_PIC->rects[0].h = 0xA0;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x50;
+        OVL2_PIC->uvs[0].h = 0x50;
+        func_800EDCC0(kind);
+        func_8002DB4C(0x67);
+        break;
+    case 2:
+        OVL2_PIC->fF38 = 1;
+        OVL2_PIC->f1698 = 1;
+        OVL2_PIC->count = 2;
+        OVL2_PIC->rects[0].x = 0x46;
+        OVL2_PIC->rects[0].y = 0x5D;
+        OVL2_PIC->rects[0].w = 0x50;
+        OVL2_PIC->rects[0].h = 0xA0;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x50;
+        OVL2_PIC->uvs[0].h = 0x50;
+        OVL2_PIC->rects[1].x = 0xAA;
+        OVL2_PIC->rects[1].y = 0x5D;
+        OVL2_PIC->rects[1].w = 0x50;
+        OVL2_PIC->rects[1].h = 0xA0;
+        OVL2_PIC->uvs[1].x = 0x50;
+        OVL2_PIC->uvs[1].y = 0;
+        OVL2_PIC->uvs[1].w = 0x50;
+        OVL2_PIC->uvs[1].h = 0x50;
+        func_800EDCC0(kind);
+        func_8002DB4C(0x67);
+        break;
+    case 3:
+        OVL2_PIC->count = 2;
+        OVL2_PIC->rects[0].x = 0x4A;
+        OVL2_PIC->rects[0].y = 0x63;
+        OVL2_PIC->rects[0].w = 0x30;
+        OVL2_PIC->rects[0].h = 0x60;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x30;
+        OVL2_PIC->uvs[0].h = 0x30;
+        OVL2_PIC->rects[1].x = 0x96;
+        OVL2_PIC->rects[1].y = 0x63;
+        OVL2_PIC->rects[1].w = 0x60;
+        OVL2_PIC->rects[1].h = 0x80;
+        OVL2_PIC->uvs[1].x = 0x30;
+        OVL2_PIC->uvs[1].y = 0;
+        OVL2_PIC->uvs[1].w = 0x60;
+        OVL2_PIC->uvs[1].h = 0x40;
+        if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 2) {
+            OVL2_PIC->fF38 = 1;
+            OVL2_PIC->f1698 = 1;
+            func_800EDCC0(kind);
+        } else if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 1) {
+            D_80112DC4[0x45] = 0x4000;
+        }
+        func_8002CC44(5, D_80112DC4[0x2C], D_80112DC4[0x2D]);
+        break;
+    case 4:
+        OVL2_PIC->count = 1;
+        OVL2_PIC->rects[0].x = 0x60;
+        OVL2_PIC->rects[0].y = 0x46;
+        OVL2_PIC->rects[0].w = 0x80;
+        OVL2_PIC->rects[0].h = 0xC0;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x80;
+        OVL2_PIC->uvs[0].h = 0x60;
+        if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 2) {
+            OVL2_PIC->fF38 = 1;
+            OVL2_PIC->f1698 = 1;
+            func_800EDCC0(kind);
+        } else {
+            D_80112DC4[0x45] = 0x4000;
+        }
+        break;
+    case 5:
+        OVL2_PIC->count = 3;
+        OVL2_PIC->rects[0].x = 0x34;
+        OVL2_PIC->rects[0].y = 0x5D;
+        OVL2_PIC->rects[0].w = 0x30;
+        OVL2_PIC->rects[0].h = 0x60;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x30;
+        OVL2_PIC->uvs[0].h = 0x30;
+        OVL2_PIC->rects[1].x = 0xDD;
+        OVL2_PIC->rects[1].y = 0x5D;
+        OVL2_PIC->rects[1].w = 0x30;
+        OVL2_PIC->rects[1].h = 0x60;
+        OVL2_PIC->uvs[1].x = 0x70;
+        OVL2_PIC->uvs[1].y = 0;
+        OVL2_PIC->uvs[1].w = 0x30;
+        OVL2_PIC->uvs[1].h = 0x30;
+        OVL2_PIC->rects[2].x = 0x80;
+        OVL2_PIC->rects[2].y = 0x73;
+        OVL2_PIC->rects[2].w = 0x40;
+        OVL2_PIC->rects[2].h = 0x80;
+        OVL2_PIC->uvs[2].x = 0x30;
+        OVL2_PIC->uvs[2].y = 0;
+        OVL2_PIC->uvs[2].w = 0x40;
+        OVL2_PIC->uvs[2].h = 0x40;
+        OVL2_PIC->fF38 = 1;
+        OVL2_PIC->f1698 = 1;
+        func_800EDCC0(kind);
+        break;
+    case 6:
+        OVL2_PIC->count = 1;
+        OVL2_PIC->rects[0].x = 0x78;
+        OVL2_PIC->rects[0].y = 0x57;
+        OVL2_PIC->rects[0].w = 0x50;
+        OVL2_PIC->rects[0].h = 0xA0;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x50;
+        OVL2_PIC->uvs[0].h = 0x50;
+        OVL2_PIC->fF38 = 1;
+        OVL2_PIC->f1698 = 1;
+        func_800EDCC0(kind);
+        break;
+    case 7:
+    case 11:
+        OVL2_PIC->f1698 = 1;
+        break;
+    case 9:
+        OVL2_PIC->count = 1;
+        OVL2_PIC->rects[0].x = 0x60;
+        OVL2_PIC->rects[0].y = 0x64;
+        OVL2_PIC->rects[0].w = 0x80;
+        OVL2_PIC->rects[0].h = 0xC0;
+        OVL2_PIC->uvs[0].x = 0;
+        OVL2_PIC->uvs[0].y = 0;
+        OVL2_PIC->uvs[0].w = 0x80;
+        OVL2_PIC->uvs[0].h = 0x60;
+        D_80112DC4[0x45] = 0x4000;
+        break;
+    case 10:
+        D_80112DC4[0x47] = 1;
+        D_800BCE60[0x95E]++;
+        *(short *)(D_800BCE60 + 0x954) = 2;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F072C);
 
@@ -973,7 +1403,7 @@ void func_800F13DC(void)
         *(short *)((char *)D_80112DC4 + 0x86) = 5;
     }
 
-    func_800EE9E4(p);
+    func_800EE9E4();
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF60);
@@ -984,7 +1414,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F1430);
 
 void func_800F16C4(void *arg)
 {
-    func_800EE9E4(arg);
+    func_800EE9E4();
     *(int *)((char *)D_80112DB0 + 0x1698) = 1;
     switch (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f0) {
     case 0x174:
@@ -1020,7 +1450,7 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF70);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F1A7C);
 
-extern void func_800F0244(int);
+extern void func_800F0244(short kind);
 extern void func_8002CC44(s32, s32, s32);
 
 int func_800F1B8C(void *arg)
@@ -1028,7 +1458,7 @@ int func_800F1B8C(void *arg)
     char *p;
     Ovl2Gs *q;
 
-    func_800EE9E4(arg);
+    func_800EE9E4();
     func_800F0244(D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6);
     p = (char *)D_80112DB0;
     q = (Ovl2Gs *)D_80112DC4;
@@ -1048,7 +1478,7 @@ int func_800F1B8C(void *arg)
 void func_800F1C8C(void *arg) {
     int x;
 
-    func_800EE9E4(arg);
+    func_800EE9E4();
     if (func_8002B59C() != 0) {
         *(short *)(*(int *)&D_80112DC4 + 0x86) = 0xB;
         return;
@@ -1082,7 +1512,7 @@ void func_800F1D04(void *arg)
     int idx;
     u8 *seen;
 
-    func_800EE9E4(arg);
+    func_800EE9E4();
     if (F1D_KIND == 8)
         func_800EE570();
     if (F1D_KIND == 0xB)
@@ -1183,7 +1613,7 @@ void func_800F1D04(void *arg)
 
 int func_800F2240(void *arg)
 {
-    func_800EE9E4(arg);
+    func_800EE9E4();
     if (*(int *)(D_800BCE60 + 0x12C) & 0x10)
         func_800DEE08(1, 0, 0, 0);
     if (func_800DEE84(1) != 0)
@@ -1216,7 +1646,69 @@ int func_800F2240(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F23CC);
+extern void func_800F07F4(void);
+#define OVL2_VW23 ((char *)D_80112DB0)
+#define ENTRY_F23CC (D_8010B400[**(short **)(OVL2_VW23 + 0x189C)])
+
+/* PROTO: integer result; only the early exits return 0, the rest falls off the end as retail does. */
+int func_800F23CC(void)
+{
+    int r;
+
+    r = func_800DEE84(3);
+    func_800EE9E4();
+    if (*(int *)(OVL2_VW23 + 0x1698) != 0) {
+        if (func_8002B59C() == 0) {
+            *(int *)(OVL2_VW23 + 0xF44) -= 1;
+            return 0;
+        }
+        if (*(int *)(OVL2_VW23 + 0x1698) != 0) {
+            if (func_8002CAE4(D_80112DC4[0x4B]) == -1) {
+                func_800DEE08(3, 3, -1, -1);
+            } else if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
+                func_800DEE08(3, 3, -1, -1);
+                func_8002C6A8(0, 0);
+            }
+        }
+    }
+    if (r == 0) {
+        func_800F07B0();
+        func_800F07F4();
+        *(int *)(OVL2_VW23 + 0x1C) = func_800F00A8(ENTRY_F23CC.f6);
+        if (*(int *)(OVL2_VW23 + 0xC) == 0 || ENTRY_F23CC.f6 == 10) {
+            *(short *)((char *)D_80112DC4 + 0x86) = 14;
+            D_80112DC4[0x69] = 30;
+            return 0;
+        }
+        switch (ENTRY_F23CC.f6) {
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 11:
+            if (*(unsigned *)(OVL2_VW23 + 0x24) < 3) {
+                *(short *)((char *)D_80112DC4 + 0x86) = 14;
+                D_80112DC4[0x69] = 30;
+            } else {
+                *(short *)((char *)D_80112DC4 + 0x86) = 5;
+            }
+            break;
+        case 0:
+        case 1:
+        case 2:
+            if (*(unsigned *)(OVL2_VW23 + 0x24) >= 3) {
+                *(short *)((char *)D_80112DC4 + 0x86) = 14;
+                *(int *)(OVL2_VW23 + 0x10) = 30;
+            } else {
+                *(short *)((char *)D_80112DC4 + 0x86) = 5;
+            }
+            break;
+        }
+    }
+}
 
 void func_800F2618(void *arg)
 {
@@ -1227,7 +1719,7 @@ void func_800F2618(void *arg)
     int idx;
     int *cnt;
 
-    func_800EE9E4(arg);
+    func_800EE9E4();
     p = (short *)D_80112DB0;
     x = *(int *)((char *)p + 0x10);
     if (x > 0) {
@@ -1570,11 +2062,217 @@ void func_800F34C8(int a0, int a1, int a2)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F34F4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F35B8);
+extern char D_8010BAD8[], D_8010BB38[], D_8010BB98[], D_8010BBA4[], D_8010BBB0[];
+/* The text state D_80112E00 points to (0xA914 bytes): two buffers of 300 glyph sprites and their cursor, then the print position, colour, font cell and advance, texture origin, CLUT position and per-font flags that func_800F35B8 sets. */
+typedef struct {
+    char pad0[0x5DC4];
+    SPRT sprt[2][300];
+    SPRT *cur;
+    char pad8CA8[0xA8C8 - 0x8CA8];
+    void *f28C8;
+    int f28CC;
+    int f28D0;
+    int f28D4[2];
+    int f28DC;
+    int f28E0;
+    short f28E4, f28E6;
+    short f28E8, f28EA;
+    short tpage;
+    short clut;
+    short f28F0, f28F2;
+    short tx, ty;
+    short u, v;
+    unsigned short cx, cy;
+    unsigned char f2900, f2901, f2902, f2903;
+    char *f2904;
+    unsigned char f2908, abr, f290A;
+    char f290B;
+    short f290C, f290E;
+    short f2910;
+} Ovl2Text;
+#define TXT ((Ovl2Text *)D_80112E00)
+
+void func_800F35B8(int a0)
+{
+    Ovl2Text *p;
+
+    switch (a0) {
+    case 1:
+        TXT->f2900 = 6;
+        TXT->f2901 = 6;
+        TXT->f28F0 = 0x10;
+        TXT->f28F2 = 2;
+        TXT->tx = 0x140;
+        TXT->ty = 0x140;
+        TXT->cx = 0x140;
+        TXT->cy = 0x158;
+        TXT->f2902 = 0x20;
+        TXT->f2903 = 0;
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        break;
+    case 2:
+        TXT->f2900 = 6;
+        TXT->f2901 = 6;
+        TXT->f28F0 = 0x20;
+        TXT->f28F2 = 2;
+        TXT->tx = 0x188;
+        TXT->ty = 0x118;
+        TXT->cx = 0x180;
+        TXT->cy = 0x1FE;
+        TXT->f2902 = 0x20;
+        TXT->f2903 = 0;
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        break;
+    case 3:
+        TXT->f2900 = 0x10;
+        TXT->f2901 = 0x15;
+        TXT->f28F0 = 0x10;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x300;
+        TXT->ty = 0x17E;
+        TXT->cx = 0x190;
+        TXT->cy = 0x2D;
+        TXT->f2902 = 0x21;
+        TXT->f2903 = 1;
+        TXT->f2904 = D_8010BB38;
+        TXT->f290A = 4;
+        TXT->f2908 = 1;
+        TXT->abr = 2;
+        break;
+    case 4:
+        TXT->f2900 = 0x10;
+        TXT->f2901 = 0x15;
+        TXT->f28F0 = 0x10;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x300;
+        TXT->ty = 0x100;
+        TXT->cx = 0x190;
+        TXT->cy = 0x2D;
+        TXT->f2902 = 0x21;
+        TXT->f2903 = 1;
+        TXT->f2904 = D_8010BAD8;
+        TXT->f290A = 4;
+        TXT->f2908 = 1;
+        TXT->abr = 2;
+        break;
+    case 5:
+        TXT->f2900 = 0xC;
+        TXT->f2901 = 0x10;
+        TXT->f28F0 = 0x15;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x340;
+        TXT->ty = 0;
+        TXT->cx = 0x1A0;
+        TXT->cy = 0x13;
+        TXT->f2902 = 0x21;
+        TXT->f2903 = 1;
+        TXT->f2904 = D_8010BBB0;
+        TXT->f290A = 4;
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        break;
+    case 6:
+        TXT->f2900 = 0xC;
+        TXT->f2901 = 0x10;
+        TXT->f28F0 = 0x15;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x340;
+        TXT->ty = 0;
+        TXT->cx = 0x1A0;
+        TXT->cy = 0x15;
+        TXT->f2902 = 0x21;
+        TXT->f2903 = 1;
+        TXT->f2904 = D_8010BBB0;
+        TXT->f290A = 4;
+        TXT->f2908 = 1;
+        TXT->abr = 2;
+        break;
+    case 7:
+        TXT->f2900 = 6;
+        TXT->f2901 = 0xA;
+        TXT->f28F0 = 0x19;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x180;
+        TXT->ty = 0x180;
+        TXT->cx = 0x190;
+        TXT->cy = 0x1FF;
+        TXT->f2902 = 0x30;
+        TXT->f2903 = 0;
+        TXT->f290A = 6;
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        break;
+    case 8:
+        TXT->f2900 = 8;
+        TXT->f2901 = 0x1D;
+        TXT->f28F0 = 0xC;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x396;
+        TXT->ty = 0x180;
+        TXT->cx = 0x1B0;
+        TXT->cy = 0x2F;
+        TXT->f2902 = 0x30;
+        TXT->f2903 = 0;
+        TXT->f290A = 6;
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        TXT->f2903 = 1;
+        TXT->f2904 = D_8010BB98;
+        break;
+    case 9:
+        TXT->f2900 = 8;
+        TXT->f2901 = 0x1D;
+        TXT->f28F0 = 0xC;
+        TXT->f28F2 = 1;
+        TXT->tx = 0x380;
+        TXT->ty = 0x180;
+        TXT->cx = 0x1B0;
+        TXT->cy = 0x30;
+        TXT->f2902 = 0x30;
+        TXT->f2903 = 0;
+        TXT->f290A = 6;
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        TXT->f2903 = 1;
+        TXT->f2904 = D_8010BBA4;
+        break;
+    }
+    p = TXT;
+    p->tpage = getTPage(0, p->abr, p->tx, p->ty);
+    p->clut = getClut(p->cx, p->cy);
+    p->u = (short)(p->tx % 64) * 4;
+    p->v = p->ty % 256;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCFCC);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3C14);
+void func_800F3C14(void)
+{
+    int k, j;
+
+    D_80112E00 = (char *)func_80027410(0xA914);
+    for (k = 0; k < 2; k++) {
+        TXT->f28D4[k] = func_80027410(4);
+        TXT->cur = TXT->sprt[k];
+        TXT->f2908 = 0;
+        TXT->abr = 0;
+        func_800F35B8(4);
+        for (j = 0; j < 300; j++) {
+            setlen(TXT->cur, 4);
+            setcode(TXT->cur, 0x64);
+            TXT->cur->r0 = 0x80;
+            TXT->cur->g0 = 0x80;
+            TXT->cur->b0 = 0x80;
+            TXT->cur++;
+        }
+    }
+    TXT->f28D0 = 0;
+    TXT->f290B = 0;
+    func_800F33A8(10, 0xC8);
+    func_800F33D0(0x80, 0x80, 0x80);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3DB4);
 
@@ -1591,7 +2289,80 @@ void func_800F3EF4(int a0)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3F2C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4124);
+/* The upper half of the text state, as seen from D_80112E00 + 0x8000. */
+typedef struct {
+    char pad0[0x28CC];
+    unsigned char r, g, b, f28CF;
+    int f28D0;
+    int f28D4[2];
+    u_long *ot;
+    int f28E0;
+    short x, y;
+    short f28E8, f28EA;
+    short tpage;
+    short clut;
+    short cols, sy;
+    short tx, ty;
+    short u, v;
+    unsigned short cx, cy;
+    unsigned char w, h, first, prop;
+    unsigned char *widths;
+    unsigned char abe, abr, f290A;
+    char tween;
+    short t0, t1;
+    short t;
+} Ovl2Font;
+#define OVL2_FONT ((Ovl2Font *)(D_80112E00 + 0x8000))
+#define OVL2_QCUR (*(POLY_FT4 **)(D_80112E00 + 0x5DC0))
+/* A textured quad as packed words: position pairs and texture pairs with CLUT and page. */
+typedef struct {
+    u_long tag;
+    u_long rgb;
+    u_long xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3;
+} Ovl2QuadW;
+
+/* PROTO: integer result; only the early exit returns 0, the rest falls off the end as retail does. */
+int func_800F4124(int a0)
+{
+    Ovl2Font *p;
+    Ovl2QuadW *q;
+    unsigned char c;
+    short u, v;
+
+    p = OVL2_FONT;
+    c = a0 - p->first;
+    q = (Ovl2QuadW *)OVL2_QCUR;
+    u = p->u + (c % p->cols) * p->w;
+    v = p->v + (c / p->cols) * p->h;
+    q->uv0 = u | (v << 8) | (p->clut << 16);
+    q->uv1 = (u + (p->w - 1)) | (v << 8) | (p->tpage << 16);
+    q->uv2 = u | ((v + (p->h - 1)) << 8);
+    q->uv3 = (u + (p->w - 1)) | ((v + (p->h - 1)) << 8);
+    q->rgb = p->r | (p->g << 8) | (p->b << 16);
+    if (p->tween == 1 && p->t < p->t0)
+        return 0;
+    if (p->tween == 1 && p->t < p->t1) {
+        q->xy0 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0)) << 16) | (unsigned short)p->x;
+        q->xy1 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0)) << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
+        q->xy2 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0) + (p->h - 1) * p->sy * (p->t - p->t0) / (p->t1 - p->t0)) << 16) | (unsigned short)p->x;
+        q->xy3 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0) + (p->h - 1) * p->sy * (p->t - p->t0) / (p->t1 - p->t0)) << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
+    } else {
+        q->xy0 = (p->y << 16) | (unsigned short)p->x;
+        q->xy1 = (p->y << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
+        q->xy2 = ((p->y + (p->h - 1) * p->sy) << 16) | (unsigned short)p->x;
+        q->xy3 = ((p->y + (p->h - 1) * p->sy) << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
+    }
+    setlen(q, 9);
+    setcode(q, 0x2C);
+    setSemiTrans(q, OVL2_FONT->abe);
+    q->tag = *OVL2_FONT->ot | 0x09000000;
+    *OVL2_FONT->ot = (u_long)q << 8 >> 8;
+    if (OVL2_FONT->prop)
+        OVL2_FONT->x += OVL2_FONT->widths[c];
+    else
+        OVL2_FONT->x += OVL2_FONT->w + 1;
+    OVL2_QCUR++;
+}
 
 void func_800F46E4(int a0, int a1, unsigned char *s)
 {

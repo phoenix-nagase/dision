@@ -389,7 +389,234 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027C3C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027E80);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80028074);
+extern u8 D_800BCA55[];
+extern char D_800BCB9C[];
+char *func_80027C3C(unsigned long long val, s32 flags, s32 prec, s32 base, s32 *len, char *digits);
+s32 func_80027E80(void *st, char *s, s32 flags, s32 sign, s32 width, s32 prec, s32 len);
+int strlen(char *);
+char *memchr(char *, int, int);
+
+#define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])
+#define ISDIGIT(c) (D_800BCA55[c] & 4)
+
+s32 func_80028074(char *fmt0, void *ap, void *st)
+{
+    u8 *fmt = (u8 *)fmt0;
+    s32 len;
+    char buf;
+    s32 count = 0;
+    s32 c;
+    s32 flags;
+    s32 width;
+    s32 prec;
+    s32 sign;
+    s32 n;
+    s32 d;
+    s32 m;
+    unsigned long long uv;
+    long long sv;
+    char *str;
+    char *q;
+
+    for (;;) {
+        while ((c = *fmt++) != 0 && c != '%') {
+            func_80027C24(c, st);
+            count++;
+        }
+        fmt--;
+        if (c == 0)
+            return count;
+        flags = 0;
+        width = 0;
+        prec = -1;
+        sign = 0;
+    again:
+        switch (*++fmt) {
+        case 0:
+            return count;
+        case ' ':
+            if (sign == 0)
+                sign = ' ';
+            goto again; /* FAKE(goto): each flag case loops back to the switch for the next format character */
+        case '#':
+            flags |= 0x10;
+            goto again;
+        case '+':
+            sign = '+';
+            goto again;
+        case '0':
+            if (sign != '-' && prec <= 0)
+                flags |= 0x40;
+            goto again;
+        case 'h':
+            flags |= 1;
+            goto again;
+        case 'l':
+            flags |= 2;
+            goto again;
+        case 'L':
+            flags |= 0xC;
+            goto again;
+        case '.':
+            d = *++fmt;
+            if (d == '*') {
+                n = ARG(s32);
+            } else {
+                n = 0;
+                while (ISDIGIT(d)) {
+                    n = n * 10 + (d - '0');
+                    d = *++fmt;
+                }
+                fmt--;
+            }
+            prec = n;
+            goto again;
+        case '*':
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            if (*fmt == '*') {
+                width = ARG(s32);
+                if (width >= 0)
+                    goto again;
+                width = -width;
+                flags |= 0x20;
+                goto again;
+            } else {
+                n = 0;
+                do {
+                    n = n * 10 + (*fmt++ - '0');
+                } while (ISDIGIT(*fmt));
+                width = n;
+                fmt--;
+                goto again;
+            }
+        case '-':
+            flags |= 0x20;
+            goto again;
+        case 'n':
+            if (flags & 2)
+                *ARG(s32 *) = count;
+            else if (flags & 1)
+                *ARG(s16 *) = count;
+            else
+                *ARG(s32 *) = count;
+            break;
+        case 'X':
+            if (flags & 4)
+                uv = ARG(unsigned long long);
+            else if (flags & 1)
+                uv = (u16)ARG(s32);
+            else
+                uv = ARG(u32);
+            if ((flags & 0x10) && uv != 0)
+                flags |= 0x100;
+            str = func_80027C3C(uv, flags, prec, 16, &len, "0123456789ABCDEF");
+            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            break;
+        case 'p':
+            if (prec == -1)
+                prec = 8;
+        case 'x':
+            if (flags & 4)
+                uv = ARG(unsigned long long);
+            else if (flags & 1)
+                uv = (u16)ARG(s32);
+            else
+                uv = ARG(u32);
+            if ((flags & 0x10) && uv != 0)
+                flags |= 0x80;
+            str = func_80027C3C(uv, flags, prec, 16, &len, "0123456789abcdef");
+            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            break;
+        case 'o':
+            if (flags & 4)
+                uv = ARG(unsigned long long);
+            else if (flags & 1)
+                uv = (u16)ARG(s32);
+            else
+                uv = ARG(u32);
+            if ((flags & 0x10) && uv != 0)
+                flags |= 0x200;
+            str = func_80027C3C(uv, flags, prec, 8, &len, "0123456789abcdef");
+            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            break;
+        case 'b':
+            if (flags & 4)
+                uv = ARG(unsigned long long);
+            else if (flags & 1)
+                uv = (u16)ARG(s32);
+            else
+                uv = ARG(u32);
+            if ((flags & 0x10) && uv != 0)
+                flags |= 0x400;
+            str = func_80027C3C(uv, flags, prec, 2, &len, "0123456789abcdef");
+            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            break;
+        case 'c':
+            buf = ARG(s32);
+            count += func_80027E80(st, &buf, flags, 0, width, prec, 1);
+            break;
+        case 'U':
+        case 'Z':
+            flags |= 2;
+        case 'u':
+            if (flags & 4)
+                uv = ARG(unsigned long long);
+            else if (flags & 1)
+                uv = (u16)ARG(s32);
+            else
+                uv = ARG(u32);
+            str = func_80027C3C(uv, flags, prec, 10, &len, "0123456789abcdef");
+            count += func_80027E80(st, str, flags, 0, width, prec, len);
+            break;
+        case 'D':
+        case 'I':
+            flags |= 2;
+        case 'd':
+        case 'i':
+            if (flags & 4)
+                sv = ARG(long long);
+            else if (flags & 1)
+                sv = (s16)ARG(s32);
+            else
+                sv = ARG(s32);
+            if (sv < 0) {
+                sv = -sv;
+                sign = '-';
+            }
+            str = func_80027C3C(sv, flags, prec, 10, &len, "0123456789abcdef");
+            count += func_80027E80(st, str, flags, sign, width, prec, len);
+            break;
+        case 's':
+            str = ARG(char *);
+            if (str == 0)
+                str = D_800BCB9C;
+            if (prec < 0) {
+                len = strlen(str);
+            } else {
+                q = memchr(str, 0, prec);
+                m = prec;
+                if (q != 0)
+                    m = q - str;
+                len = m;
+            }
+            count += func_80027E80(st, str, flags, 0, width, len, len);
+            break;
+        default:
+            func_80027C24(*fmt, st);
+            count++;
+            break;
+        }
+        fmt++;
+    }
+}
 
 s32 func_8002877C(char *buf, char *fmt, void *ap)
 {

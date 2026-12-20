@@ -55,7 +55,73 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_80010430);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_80010464);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A2C0);
+#include "psyq/libcd.h"
+
+extern void func_8002B428(void);
+extern s32 func_8002B094(void *);
+extern s32 func_8002B194(u_char *r);
+extern s32 func_8002AE0C(void);
+
+void func_8002A2C0(void)
+{
+    s32 r, s, q;
+
+    switch (D_800BCBA8->f0) {
+    case 0:
+        if (*(u_char *)&D_800BCBA8->f28 & 0x10) {
+            D_800BCBA8->fC = 4;
+            func_8002B428();
+        } else {
+            r = 0;
+            s = CdSync(1, (u_char *)&D_800BCBA8->f28);
+            if (D_800BCBAC->f4) {
+                r = D_800BCBAC->f4(s);
+            }
+            if (D_800BCBAC->f0 & 0x10) {
+                if (r == 0) {
+                    if (D_800BCBAC->f30-- <= 0) {
+                        D_800BCBAC->f20 = 0xFF;
+                        D_800BCBAC->f0 = (D_800BCBAC->f0 | 0x20) & ~0x10;
+                        CdControlF(9, 0);
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+        break;
+    case 2:
+        if (func_8002B094(&D_800BCBA8->f28) == 1) {
+            D_800BCBA8->f0 = 3;
+            D_800BCBA8->f4 = 0;
+        }
+        break;
+    case 3:
+        q = func_8002B194((u_char *)&D_800BCBA8->f28);
+        if (q < 0) {
+            D_800BCBA8->f0 = 2;
+            D_800BCBA8->f4 = 0;
+        } else if (q == 1) {
+            D_800BCBA8->f0 = 4;
+            D_800BCBA8->f4 = 0;
+        }
+        break;
+    case 4:
+        if (*(u_char *)&D_800BCBA8->f28 & 0x10) {
+            func_8002B428();
+        } else {
+            q = func_8002AE0C();
+            if (q == 1) {
+                D_800BCBA8->f0 = 0;
+                D_800BCBA8->f4 = 0;
+            } else if (q < 0) {
+                D_800BCBA8->f0 = 2;
+                D_800BCBA8->f4 = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A498);
 
@@ -75,7 +141,96 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B034);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B094);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B194);
+u8 D_800BCE74[4];
+u8 D_800BCE71;
+
+/* The CD stream state with the retry step, the tick it started at and the tick counter it reads. */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    char pad10[0x10];
+    s32 *f20;
+} Unk8002B194;
+
+#define RETRY ((Unk8002B194 *)D_800BCBA8)
+
+s32 func_8002B194(u_char *r)
+{
+    if ((r[0] & 1) && (r[1] & 0x40)) {
+        RETRY->fC = 5;
+        return -1;
+    }
+    if ((r[0] & 4) && (r[1] & 4)) {
+        RETRY->fC = 5;
+        return -1;
+    }
+    if (r[0] & 0x10) {
+        RETRY->f4 = 0;
+        RETRY->fC = 4;
+    }
+    if (CdSync(1, r) != 2) {
+        return 0;
+    }
+    switch (RETRY->f4) {
+    case 0:
+        if (~r[0] & 0x10) {
+            RETRY->f4 = 1;
+            RETRY->fC = 0;
+            RETRY->f8 = *RETRY->f20;
+        }
+        goto ready; /* FAKE(goto): shares the ready query that state 1 ends with, which retail keeps in state 1 */
+    case 1:
+        if (RETRY->f8 + 0xB4 < *RETRY->f20) {
+            RETRY->fC = 4;
+            return -2;
+        }
+        if (r[0] & 2) {
+            RETRY->f4 = 2;
+        }
+    ready:
+        CdControlB(1, 0, r);
+        return 0;
+    case 2:
+        if (CdControlB(0x13, 0, r)) {
+            RETRY->f4 = 3;
+        }
+        break;
+    case 3:
+        D_800BCE74[0] = 0;
+        D_800BCE74[1] = 2;
+        D_800BCE74[2] = 0;
+        D_800BCE74[3] = 0;
+        if (CdControl(2, D_800BCE74, r)) {
+            RETRY->f4 = 4;
+        }
+        break;
+    case 4:
+        if (CdControl(0x15, 0, r)) {
+            RETRY->f4 = 5;
+        }
+        break;
+    case 5:
+        if (CdControl(1, 0, r)) {
+            RETRY->f4 = 6;
+        }
+        break;
+    case 6:
+        D_800BCE71 = 0x80;
+        if (CdControl(0xE, &D_800BCE71, r)) {
+            RETRY->f4 = 7;
+            RETRY->f8 = *RETRY->f20;
+        }
+        break;
+    case 7:
+        if (RETRY->f8 + 3 < *RETRY->f20) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B428);
 

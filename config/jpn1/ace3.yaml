@@ -80,11 +80,10 @@ segments:
       # be shown to own them.
       - [0x1403C, rodata]
       - [0x141BC, .rodata, game_8004DC38]
-      # The constants and the table of game_8004DC38's last functions
-      # (func_80056DDC to func_80057720). The table is 8-aligned from
-      # 0x14370 or 0x14398, not from the unit's start: a second object, whose
-      # first function is not known. Raw until the unit is cut there.
-      - [0x14370, rodata]
+      # The movie player's table is 8-aligned relative to the GMV strings.
+      # Use the first movie routine as the provisional object boundary.
+      - [0x14370, .rodata, game_80056AC8]
+      - [0x143CC, pad]  # align the following object to eight bytes
       - [0x143D0, .rodata, game_800581C4]
       - [0x14630, .rodata, game_8006CCE0]
       - [0x146E0, .rodata, game_80073928]
@@ -128,6 +127,7 @@ segments:
       - [0x34C28, c, game_80044C28]
       - [0x369EC, c, game_800469EC]
       - [0x3DC38, c, game_8004DC38]
+      - [0x46AC8, c, game_80056AC8]
       - [0x481C4, c, game_800581C4]
       - [0x5CCE0, c, game_8006CCE0]
       - [0x63928, c, game_80073928]
