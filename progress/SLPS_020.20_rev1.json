@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 575012,
+"matched_code": 578704,
 "total_data": 1230104,
-"matched_data": 399988,
+"matched_data": 400052,
 "total_functions": 3049,
-"matched_functions": 2056,
+"matched_functions": 2084,
 "complete_code": 17068,
 "complete_data": 78436,
 "total_units": 277,
 "complete_units": 95,
-"fuzzy_match_percent": 58.79949280104712,
-"matched_code_percent": 58.79949280104712,
-"matched_data_percent": 32.516600222420216,
-"matched_functions_percent": 67.4319448999672,
+"fuzzy_match_percent": 59.177028795811516,
+"matched_code_percent": 59.177028795811516,
+"matched_data_percent": 32.52180303454017,
+"matched_functions_percent": 68.35027877992785,
 "complete_code_percent": 1.7453370418848169,
 "complete_data_percent": 6.376371428757244
 },
@@ -2064,16 +2064,16 @@
 {
 "name": "main/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 16.883539362394274,
+"fuzzy_match_percent": 22.739102147039688,
 "total_code": 12296,
-"matched_code": 2076,
-"matched_code_percent": 16.883539362394274,
+"matched_code": 2796,
+"matched_code_percent": 22.739102147039688,
 "total_data": 488,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 60,
-"matched_functions": 24,
-"matched_functions_percent": 40.0,
+"matched_functions": 31,
+"matched_functions_percent": 51.666666666666664,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2140,7 +2140,7 @@
 {
 "name": "DrawSync",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148687044
 }
@@ -2308,7 +2308,7 @@
 {
 "name": "SetDrawStp",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148690800
 }
@@ -2364,7 +2364,7 @@
 {
 "name": "func_801271A4",
 "size": 28,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148692388
 }
@@ -2428,7 +2428,7 @@
 {
 "name": "func_80127A48",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148694600
 }
@@ -2532,7 +2532,7 @@
 {
 "name": "StoreImage2",
 "size": 236,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148697560
 }
@@ -2548,7 +2548,7 @@
 {
 "name": "DrawOTag2",
 "size": 252,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148698120
 }
@@ -2556,7 +2556,7 @@
 {
 "name": "func_80128904",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148698372
 }
@@ -2774,16 +2774,16 @@
 {
 "name": "main/libpad_padentry",
 "measures": {
-"fuzzy_match_percent": 30.201342281879196,
+"fuzzy_match_percent": 93.6241610738255,
 "total_code": 1192,
-"matched_code": 360,
-"matched_code_percent": 30.201342281879196,
+"matched_code": 1116,
+"matched_code_percent": 93.6241610738255,
 "total_data": 32,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 32,
+"matched_data_percent": 100.0,
 "total_functions": 11,
-"matched_functions": 5,
-"matched_functions_percent": 45.45454545454545,
+"matched_functions": 10,
+"matched_functions_percent": 90.9090909090909,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2793,9 +2793,9 @@
 },
 "sections": [
 {
-"name": ".rodata (assembly)",
+"name": ".rodata",
 "size": 32,
-"fuzzy_match_percent": 0.0
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -2842,7 +2842,7 @@
 {
 "name": "PadInfoMode",
 "size": 248,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148746660
 }
@@ -2850,7 +2850,7 @@
 {
 "name": "PadInfoAct",
 "size": 212,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148746908
 }
@@ -2858,7 +2858,7 @@
 {
 "name": "PadInfoComb",
 "size": 168,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148747120
 }
@@ -2866,7 +2866,7 @@
 {
 "name": "PadSetActAlign",
 "size": 56,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148747288
 }
@@ -2874,7 +2874,7 @@
 {
 "name": "PadSetMainMode",
 "size": 72,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148747344
 }
@@ -2900,16 +2900,16 @@
 {
 "name": "main/libpad_padif",
 "measures": {
-"fuzzy_match_percent": 12.698412698412698,
+"fuzzy_match_percent": 31.746031746031747,
 "total_code": 1512,
-"matched_code": 192,
-"matched_code_percent": 12.698412698412698,
+"matched_code": 480,
+"matched_code_percent": 31.746031746031747,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 5,
-"matched_functions": 1,
-"matched_functions_percent": 20.0,
+"matched_functions": 3,
+"matched_functions_percent": 60.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2922,7 +2922,7 @@
 {
 "name": "func_80135F68",
 "size": 72,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148753256
 }
@@ -2930,7 +2930,7 @@
 {
 "name": "func_80135FB0",
 "size": 216,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148753328
 }
@@ -20304,16 +20304,16 @@
 {
 "name": "ace3/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 16.031798608810863,
+"fuzzy_match_percent": 21.66280225240146,
 "total_code": 12076,
-"matched_code": 1936,
-"matched_code_percent": 16.031798608810863,
+"matched_code": 2616,
+"matched_code_percent": 21.66280225240146,
 "total_data": 488,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 56,
-"matched_functions": 22,
-"matched_functions_percent": 39.285714285714285,
+"matched_functions": 28,
+"matched_functions_percent": 50.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -20380,7 +20380,7 @@
 {
 "name": "DrawSync",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148172180
 }
@@ -20572,7 +20572,7 @@
 {
 "name": "func_800A9598",
 "size": 28,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148177304
 }
@@ -20636,7 +20636,7 @@
 {
 "name": "func_800A9E3C",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148179516
 }
@@ -20740,7 +20740,7 @@
 {
 "name": "StoreImage2",
 "size": 236,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148182476
 }
@@ -20756,7 +20756,7 @@
 {
 "name": "DrawOTag2",
 "size": 252,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148183036
 }
@@ -20764,7 +20764,7 @@
 {
 "name": "_GPU_ResetCallback",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148183288
 }
@@ -21410,16 +21410,16 @@
 {
 "name": "ace3/libpad_padentry",
 "measures": {
-"fuzzy_match_percent": 13.953488372093023,
+"fuzzy_match_percent": 93.68770764119601,
 "total_code": 1204,
-"matched_code": 168,
-"matched_code_percent": 13.953488372093023,
+"matched_code": 1128,
+"matched_code_percent": 93.68770764119601,
 "total_data": 32,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 32,
+"matched_data_percent": 100.0,
 "total_functions": 11,
-"matched_functions": 4,
-"matched_functions_percent": 36.36363636363637,
+"matched_functions": 10,
+"matched_functions_percent": 90.9090909090909,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21429,9 +21429,9 @@
 },
 "sections": [
 {
-"name": ".rodata (assembly)",
+"name": ".rodata",
 "size": 32,
-"fuzzy_match_percent": 0.0
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -21470,7 +21470,7 @@
 {
 "name": "PadGetState",
 "size": 204,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148126140
 }
@@ -21478,7 +21478,7 @@
 {
 "name": "PadInfoMode",
 "size": 248,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148126344
 }
@@ -21486,7 +21486,7 @@
 {
 "name": "PadInfoAct",
 "size": 212,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148126592
 }
@@ -21494,7 +21494,7 @@
 {
 "name": "PadInfoComb",
 "size": 168,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148126804
 }
@@ -21502,7 +21502,7 @@
 {
 "name": "PadSetActAlign",
 "size": 56,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148126972
 }
@@ -21510,7 +21510,7 @@
 {
 "name": "PadSetMainMode",
 "size": 72,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148127028
 }
@@ -21536,16 +21536,16 @@
 {
 "name": "ace3/libpad_padif",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 18.3206106870229,
 "total_code": 1572,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 288,
+"matched_code_percent": 18.3206106870229,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 5,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 40.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21558,7 +21558,7 @@
 {
 "name": "func_8009C6E0",
 "size": 72,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148124384
 }
@@ -21566,7 +21566,7 @@
 {
 "name": "func_8009C728",
 "size": 216,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148124456
 }
@@ -34171,19 +34171,19 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 16876,
+"matched_code": 18640,
 "total_data": 637902,
-"matched_data": 237238,
+"matched_data": 237270,
 "total_functions": 367,
-"matched_functions": 184,
+"matched_functions": 198,
 "complete_code": 5620,
 "complete_data": 20900,
 "total_units": 108,
 "complete_units": 40,
-"fuzzy_match_percent": 21.69932623566322,
-"matched_code_percent": 21.69932623566322,
-"matched_data_percent": 37.19035212305339,
-"matched_functions_percent": 50.13623978201635,
+"fuzzy_match_percent": 23.96749472817981,
+"matched_code_percent": 23.96749472817981,
+"matched_data_percent": 37.19536856758562,
+"matched_functions_percent": 53.950953678474114,
 "complete_code_percent": 7.226251092938332,
 "complete_data_percent": 3.2763653351141713
 }
@@ -34193,19 +34193,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 334992,
+"matched_code": 336920,
 "total_data": 202198,
-"matched_data": 160310,
+"matched_data": 160342,
 "total_functions": 1726,
-"matched_functions": 1101,
+"matched_functions": 1115,
 "complete_code": 11448,
 "complete_data": 57008,
 "total_units": 138,
 "complete_units": 51,
-"fuzzy_match_percent": 59.090235590457844,
-"matched_code_percent": 59.090235590457844,
-"matched_data_percent": 79.28367243988566,
-"matched_functions_percent": 63.7891077636153,
+"fuzzy_match_percent": 59.43032124688666,
+"matched_code_percent": 59.43032124688666,
+"matched_data_percent": 79.29949851136016,
+"matched_functions_percent": 64.60023174971032,
 "complete_code_percent": 2.019346781533772,
 "complete_data_percent": 28.19414633181337
 }

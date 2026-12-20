@@ -21,6 +21,48 @@ typedef struct {
     unsigned char b[4];
 } B4;
 
+/* LIBPAD port record. PadChkMtap indexes these with a 0xF0 stride. */
+typedef struct {
+    u8 count;
+    u8 pad1[3];
+    u8 *indices;
+} PadCombination;
+
+struct PadStateInternal {
+    u16 *modes;
+    u8 *actuators;
+    PadCombination *combinations;
+    struct PadStateInternal *slots;
+    struct PadStateInternal *field10;
+    char pad14[0x1C];
+    u8 *field30;
+    union {
+        u32 word;
+        u8 bytes[4];
+    } field34;
+    u8 field38;
+    u8 field39;
+    char pad3A[2];
+    u8 *status;
+    char pad40[9];
+    u8 field49;
+    char pad4A[2];
+    int field4C;
+    char pad50[0x93];
+    u8 modeCount, modeOffset, padE5;
+    u16 modeId;
+    u8 id, actuatorCount, combinationCount;
+    char padEB[5];
+};
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(struct PadStateInternal, slots) == 0xC, "pad slots");
+_Static_assert(__builtin_offsetof(struct PadStateInternal, status) == 0x3C, "pad status");
+_Static_assert(sizeof(PadCombination) == 8, "pad combination stride");
+_Static_assert(sizeof(struct PadStateInternal) == 0xF0, "pad port stride");
+_Static_assert(__builtin_offsetof(struct PadStateInternal, id) == 0xE8, "pad id");
+#endif
+
 /* libgpu's table of driver routines (SYS.OBJ): the RCS stamp of sys.c, then
    the routines the library dispatches through, in the SDK's order. The
    library queues most work as addque2(routine, param, size, arg). */

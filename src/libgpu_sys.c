@@ -10,7 +10,7 @@
 #include "sdk_internal.h"
 
 extern unsigned char D_80192F2A[];
-extern void (*D_80192F24)();
+extern void (*D_80192F24)(char *, ...);
 extern char D_80122A88[];
 extern char D_80122A40[];
 extern void func_80125D2C(char *name, RECT *r);
@@ -58,7 +58,15 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawSyncCallback);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", SetDispMask);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawSync);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229E4);
+extern char D_801229E4[];
+
+int DrawSync(int mode)
+{
+    if (D_80192F2A[0] >= 2)
+        D_80192F24(D_801229E4, mode);
+    return D_80192F20->sync(mode);
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80125D2C);
 
@@ -183,7 +191,15 @@ void SetDrawOffset(DR_OFFSET *p, u_short *at) {
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", SetPriority);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", SetDrawStp);
+void SetDrawStp(DR_PRIO *p, int enabled)
+{
+    setlen(p, 2);
+    if (enabled)
+        p->code[0] = 0xE6000001;
+    else
+        p->code[0] = 0xE6000000;
+    p->code[1] = 0;
+}
 
 /* SetDrawMode: packet that sets the drawing mode and texture window. */
 void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw) {
@@ -202,7 +218,10 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127074);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_8012710C);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_801271A4);
+unsigned int func_801271A4(short x, short y)
+{
+    return 0xE5000000 | ((y & 0x7FF) << 11) | (x & 0x7FF);
+}
 
 /* get_tw */
 unsigned int func_801271C0(RECT *tw)
@@ -255,7 +274,10 @@ void func_80127A24(unsigned int value) {
     D_801C9D48[value >> 24] = (signed char) value;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127A48);
+int func_80127A48(int index)
+{
+    return D_801C9D48[index];
+}
 
 int func_80127A5C(unsigned int *p, int n)
 {
@@ -323,12 +345,44 @@ int func_8012844C(int a0) {
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", LoadImage2);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", StoreImage2);
+extern void func_80128904(void);
+
+int StoreImage2(RECT *rect, u_long *pixels)
+{
+    func_80125D2C(D_80122A40, rect);
+    D_80193064 = VSync(-1) + 0xF0;
+    D_80193068 = 0;
+    while ((*D_8019303C & 0x01000000) || !(*D_80193030 & 0x04000000)) {
+        if (func_80128308())
+            return -1;
+    }
+    DMACallback(2, func_80128904);
+    D_80192F20->drs(rect, pixels);
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", MoveImage2);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawOTag2);
+int DrawOTag2(u_long *ot)
+{
+    if (D_80192F2A[0] >= 2)
+        D_80192F24(D_80122A88, ot);
+    D_80193064 = VSync(-1) + 0xF0;
+    D_80193068 = 0;
+    while ((*D_8019303C & 0x01000000) || !(*D_80193030 & 0x04000000)) {
+        if (func_80128308())
+            return -1;
+    }
+    DMACallback(2, func_80128904);
+    D_80192F20->cwc(ot);
+    return 0;
+}
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80128904);
+extern void func_80127DE8(void);
+
+void func_80128904(void)
+{
+    DMACallback(2, func_80127DE8);
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_8012892C);

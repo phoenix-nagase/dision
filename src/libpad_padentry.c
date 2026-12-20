@@ -9,17 +9,9 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-struct PadStateInternal {
-    char pad0[0x10];
-    struct PadStateInternal *field10;
-    char pad14[0x1c];
-    unsigned char *field30;
-    unsigned int field34;
-    unsigned char field38;
-    char pad39[0x10];
-    unsigned char field49;
-};
-extern void *(*D_80194EBC)(int);
+extern struct PadStateInternal *(*D_80194EBC)(int);
+extern int _padSetActAlign(struct PadStateInternal *, u8 *);
+extern int _padSetMainMode(struct PadStateInternal *, int, int);
 
 /* LIBPAD PADENTRY.OBJ: the public entries, each a call of PADMAIN.OBJ's. */
 int _padChkVsync(void);
@@ -44,8 +36,8 @@ int PadGetState(int port)
 {
     struct PadStateInternal *p;
 
-    p = (struct PadStateInternal *)D_80194EBC(port);
-    if ((p->field34 & 0xFFFF0000) == 0) {
+    p = D_80194EBC(port);
+    if ((p->field34.word & 0xFFFF0000) == 0) {
         if (p == p->field10 || p->field38 == 0) {
             if (*(p->field30) == 0) {
                 return p->field49;
@@ -63,20 +55,87 @@ int PadGetState(int port)
     return p->field49;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadInfoMode);
+int PadInfoMode(int port, int mode, int param)
+{
+    struct PadStateInternal *p = D_80194EBC(port);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadInfoAct);
+    switch (mode) {
+    case 1:
+        return p->id;
+    case 2:
+        return p->modeId;
+    case 3:
+        return p->modeOffset;
+    case 4:
+        if (param < 0)
+            return p->modeCount;
+        if (param < p->modeCount)
+            return p->modes[param];
+        return 0;
+    case 100:
+        return p->field4C;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadInfoComb);
+int PadInfoAct(int port, int act, int id)
+{
+    struct PadStateInternal *p = D_80194EBC(port);
+    u8 *entry;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadSetActAlign);
+    if (act < 0)
+        return p->actuatorCount;
+    if (act >= p->actuatorCount)
+        return 0;
+    entry = p->actuators + act * 5;
+    switch (id) {
+    case 1:
+        return entry[0];
+    case 2:
+        return entry[1];
+    case 3:
+        return entry[2];
+    case 4:
+        return entry[3];
+    case 5:
+        return entry[4];
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadSetMainMode);
+int PadInfoComb(int port, int combo, int index)
+{
+    struct PadStateInternal *p = D_80194EBC(port);
+    PadCombination *entry;
 
-extern void _padSetAct(char *, int, int);
+    if (combo < 0)
+        return p->combinationCount;
+    if (combo >= p->combinationCount)
+        return 0;
+    entry = &p->combinations[combo];
+    if (index < 0)
+        return entry->count;
+    if (index >= entry->count)
+        return 0;
+    return entry->indices[index];
+}
+
+int PadSetActAlign(int port, u8 *align)
+{
+    struct PadStateInternal *p = D_80194EBC(port);
+    return _padSetActAlign(p, align);
+}
+
+int PadSetMainMode(int port, int mode, int lock)
+{
+    struct PadStateInternal *p = D_80194EBC(port);
+    return _padSetMainMode(p, mode & 0xFF, lock & 0xFF);
+}
+
+extern void _padSetAct(struct PadStateInternal *, int, int);
 
 void PadSetAct(int port, int data, int length)
 {
-    char *p = D_80194EBC(port);
+    struct PadStateInternal *p = D_80194EBC(port);
     _padSetAct(p, data, length);
 }
