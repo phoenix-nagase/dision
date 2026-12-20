@@ -84,10 +84,7 @@ extern u16 D_800B18C0[];
 extern u8 D_800B18D4[][8];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
-extern struct { char pad0[8]; s32 f8; Unk80071770 fC; char pad24[0x38]; } D_800C6630[2];
 extern u8 D_800B17E8[];
-extern Unk80071770 D_800C71A0[0x40];
-extern u8 D_800C77A0[0x40];
 extern Unk800B1A10 D_800B1A10[];
 extern struct { char pad[0xC]; } D_800B19B0[];
 
@@ -330,7 +327,7 @@ s32 func_8004A678(s32);
 s32 func_8004A7E8(s32);
 void func_8004AA3C(s32);
 s32 func_8004AC90(s32);
-void func_8004AD98(s32);
+void updateDelayedPose(s32);
 void func_8004AFAC(s32);
 void func_8004B108(s32);
 void func_8004B308(s32);
@@ -400,7 +397,7 @@ void func_8004701C(void)
         case 17: func_8004A7E8(i); break;
         case 25: func_8004AA3C(i); break;
         case 26: func_8004AC90(i); break;
-        case 27: func_8004AD98(i); break;
+        case 27: updateDelayedPose(i); break;
         case 30: func_8004AFAC(i); break;
         case 31: func_8004B108(i); break;
         case 40: func_8004B308(i); break;
@@ -811,11 +808,11 @@ void func_8004833C(void)
         }
     }
     func_8002F770(id, out);
-    if (D_800C6630[0].f8 != -1) {
-        D_800C6630[0].fC = *(Unk80071770 *)&D_800BCE5C[D_800C6630[0].f8]->f8;
+    if (trackedSlots[0].objectIndex != -1) {
+        trackedSlots[0].pose = *(Unk80071770 *)&D_800BCE5C[trackedSlots[0].objectIndex]->f8;
     }
-    if (D_800C6630[1].f8 != -1) {
-        D_800C6630[1].fC = *(Unk80071770 *)&D_800BCE5C[D_800C6630[1].f8]->f8;
+    if (trackedSlots[1].objectIndex != -1) {
+        trackedSlots[1].pose = *(Unk80071770 *)&D_800BCE5C[trackedSlots[1].objectIndex]->f8;
     }
     func_8002F9AC(&D_800BCE54->f28->f4);
 }
@@ -1821,7 +1818,7 @@ s32 func_8004AC90(s32 arg0)
     }
 }
 
-void func_8004AD98(s32 arg0)
+void updateDelayedPose(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCE4C *lead = D_800BCE5C[0];
@@ -1835,19 +1832,19 @@ void func_8004AD98(s32 arg0)
     switch (p->f64) {
     case 0:
         for (i = 0; i < 0x40; i++) {
-            D_800C71A0[i].f0.vx = lead->f8.vx - lead->f38.vx * (0x40 - i);
-            D_800C71A0[i].f0.vy = lead->f8.vy - lead->f38.vy * (0x40 - i);
-            D_800C71A0[i].f0.vz = lead->f8.vz - lead->f38.vz * (0x40 - i);
-            D_800C71A0[i].f10 = lead->f18;
-            D_800C77A0[i] = 1;
+            leadPoseHistory[i].f0.vx = lead->f8.vx - lead->f38.vx * (0x40 - i);
+            leadPoseHistory[i].f0.vy = lead->f8.vy - lead->f38.vy * (0x40 - i);
+            leadPoseHistory[i].f0.vz = lead->f8.vz - lead->f38.vz * (0x40 - i);
+            leadPoseHistory[i].f10 = lead->f18;
+            leadPoseFlags[i] = 1;
         }
         p->f64 = 1;
         break;
     case 1:
-        tbl = D_800C71A0;
+        tbl = leadPoseHistory;
         i = D_800BCE60->f24 & 0x3F;
         h = &tbl[i];
-        fl = &D_800C77A0[i];
+        fl = &leadPoseFlags[i];
         *(Unk80071770 *)&e->f8 = *h;
         if (*fl == 0) {
             e->f4E = 0;

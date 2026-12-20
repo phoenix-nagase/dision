@@ -4549,7 +4549,6 @@ s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
 
 #undef COMPASS_QUAD
 
-extern Unk800C67A0 *D_800C67A0[];
 
 s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
 {

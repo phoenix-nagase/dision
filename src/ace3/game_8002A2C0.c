@@ -32,7 +32,6 @@ u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
 extern int D_800C65F4[];
-extern Ent92 D_800C6630[];
 Unk800BCBA8 *D_800BCBA8;
 int *D_800BCBB4;
 extern Unk6570 D_800C6570[32];
@@ -1327,13 +1326,13 @@ void func_8002F460(s32 a0, void *a1, s32 a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F500);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", initTrackedSlots);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F620);
 
 void func_8002F6E4(int idx, int val)
 {
-    D_800C6630[idx].f = val;
+    trackedSlots[idx].f24 = val;
 }
 
 extern unsigned char D_800B0964[];
@@ -1344,7 +1343,7 @@ void func_8002F70C(int a0, int a1)
 
     v = D_800BCE5C[a1]->f48;
     if (v < 0x30) {
-        D_800C6630[a0].f4 = D_800B0964[v & 0x3F];
+        trackedSlots[a0].f4 = D_800B0964[v & 0x3F];
     }
 }
 
@@ -1398,7 +1397,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800301F0);
 int func_80030464(void)
 {
     func_80030178();
-    func_8002F500(2);
+    initTrackedSlots(2);
     return 0;
 }
 
@@ -1427,7 +1426,7 @@ int func_800304F4(void)
 {
     int *p = (int *)D_800C6620;
 
-    func_8002F500(2);
+    initTrackedSlots(2);
     p[2] = 0;
     p[1] = 0;
     p[0] = 0;

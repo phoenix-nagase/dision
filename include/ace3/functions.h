@@ -64,7 +64,7 @@ extern int func_8002F0D4(int id, int arg);
 extern void func_8002F178(int);
 extern void func_8002F3C0(s32, void *, s32);
 void func_8002F460(s32, void *, s32);
-extern int func_8002F500(int);
+extern int initTrackedSlots(int count);
 extern void func_80030178(void);
 extern int func_80030464(void);
 void func_80030778(SVECTOR *arg0, MATRIX *arg1);
