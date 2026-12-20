@@ -266,3 +266,28 @@ at 16-color intervals. The separate 192 × 12 banner uses a 16-color palette
 at (0, 486). Each upload completes before the next transfer. The sprite
 stores the texture page at offset 0x14 and the CLUT ID at 0x16. The GPU
 packet puts the CLUT ID in the first UV word and the page in the second.
+
+## Overlay 2 font selection and spacing
+
+The text state at the pointer stored in `80112E00` is 0xA914 bytes on PS1.
+The sprite and textured quad paths share font state at offset 0xA8CC.
+`drawOverlayString` saves a byte count from the resident `strlen` before
+reading the print position. The sprite path consumes that many bytes.
+
+| Font selection | First glyph | Horizontal advance |
+| --- | --- | --- |
+| 1, 2 | 0x20 | Cell width plus one |
+| 3, 4 | 0x21 | Separate byte tables at 8010BB38 and 8010BAD8 |
+| 5, 6 | 0x21 | Shared table at 8010BBB0 |
+| 7 | 0x30 | Cell width plus one |
+| 8, 9 | 0x30 | Separate byte tables at 8010BB98 and 8010BBA4 |
+
+Spaces use a separate advance in proportional mode. Tab restores the initial
+x position. Line feed also moves down by cell height times vertical scale.
+A fixed-width selection can leave a stale table pointer. Only read the
+table when proportional spacing is enabled.
+
+Highlighting selects CLUT row 21 and blend mode 2. Turning the highlight
+off selects row 19 and disables transparency while retaining the blend mode.
+Passing -1 to `setOverlayTextBlend` clears both the enable and mode fields.
+A port must preserve this distinction when rebuilding the texture page.

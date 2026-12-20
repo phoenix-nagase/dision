@@ -58,8 +58,8 @@ void func_800EBD48(void)
     else
         *(u8 *)(D_80112DC0[0x17] + 0x10) = 2;
     func_800DEF94(0x11, 0);
-    func_800F35B8(4);
-    func_800F33F8(2);
+    selectOverlayFont(4);
+    setOverlayTextBlend(2);
     func_800F34C8(1, 0xA, 0x14);
     func_800F34B0(func_800DEEA8(0xF));
     func_800F33D0(0x80, 0x80, 0x80);
@@ -2034,6 +2034,57 @@ void func_800F3218(int a)
 #undef F
 #undef G
 
+extern unsigned char font4Advances[], font3Advances[];
+extern unsigned char font8Advances[], font9Advances[], font56Advances[];
+
+typedef struct {
+    unsigned char r, g, b, f28CF;
+    int textLength;
+    int f28D4[2];
+    u_long *ot;
+    int f28E0;
+    short x, y;
+    short f28E8, f28EA;
+    short tpage;
+    short clut;
+    short cols, sy;
+    short tx, ty;
+    short u, v;
+    unsigned short cx, cy;
+    unsigned char w, h, first, prop;
+    unsigned char *widths;
+    unsigned char abe, abr, spaceWidth;
+    char tween;
+    short t0, t1;
+    short t;
+} OverlayFont;
+
+/* Several routines address the same fields relative to the 32 KiB boundary. */
+typedef struct {
+    char pad0[0x28CC];
+    OverlayFont font;
+} OverlayFontView;
+#define FONT_VIEW ((OverlayFontView *)(D_80112E00 + 0x8000))
+#define FONT (FONT_VIEW->font)
+
+/* The text state D_80112E00 points to (0xA914 bytes): two buffers of 300 glyph sprites and their cursor, then the print position, colour, font cell and advance, texture origin, CLUT position and per-font flags that selectOverlayFont sets. */
+typedef struct {
+    char pad0[0x5DC4];
+    SPRT sprt[2][300];
+    SPRT *cur;
+    char pad8CA8[0xA8C8 - 0x8CA8];
+    void *f28C8;
+    OverlayFont font;
+} Ovl2Text;
+#define TXT ((Ovl2Text *)D_80112E00)
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(OverlayFontView, font) + 0x8000 == __builtin_offsetof(Ovl2Text, font), "upper font view");
+_Static_assert(sizeof(Ovl2Text) == 0xA914, "text state size");
+_Static_assert(__builtin_offsetof(Ovl2Text, cur) == 0x8CA4, "glyph cursor");
+_Static_assert(__builtin_offsetof(Ovl2Text, font.widths) == 0xA904, "advance table");
+#endif
+
 void func_800F33A8(int a0, int a1)
 {
     char *p = D_80112E00 + 0x8000;
@@ -2046,7 +2097,17 @@ void func_800F33D0(int a0, int a1, int a2)
     *(int *)(*(int *)&D_80112E00 + 0x8000 + 0x28CC) = a0 | (a1 << 8) | (a2 << 16);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F33F8);
+void setOverlayTextBlend(short mode)
+{
+    if (mode == -1) {
+        FONT.abe = 0;
+        FONT.abr = 0;
+    } else {
+        FONT.abe = 1;
+        FONT.abr = mode;
+    }
+    FONT.tpage = getTPage(0, FONT.abr, FONT.tx, FONT.ty);
+}
 
 void func_800F34B0(int arg0)
 {
@@ -2060,190 +2121,173 @@ void func_800F34C8(int a0, int a1, int a2)
     *(short *)(D_80112E00 + 0x8000 + 0x290E) = a2;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F34F4);
+void setOverlayTextHighlight(int enabled)
+{
+    /* Disabling blending leaves the previous page mode intact. */
+    if (enabled) {
+        FONT.cy = 0x15;
+        FONT.abe = 1;
+        FONT.abr = 2;
+    } else {
+        FONT.cy = 0x13;
+        FONT.abe = 0;
+    }
+    FONT.tpage = getTPage(0, FONT.abr, FONT.tx, FONT.ty);
+    FONT.clut = getClut(FONT.cx, FONT.cy);
+}
 
-extern char D_8010BAD8[], D_8010BB38[], D_8010BB98[], D_8010BBA4[], D_8010BBB0[];
-/* The text state D_80112E00 points to (0xA914 bytes): two buffers of 300 glyph sprites and their cursor, then the print position, colour, font cell and advance, texture origin, CLUT position and per-font flags that func_800F35B8 sets. */
-typedef struct {
-    char pad0[0x5DC4];
-    SPRT sprt[2][300];
-    SPRT *cur;
-    char pad8CA8[0xA8C8 - 0x8CA8];
-    void *f28C8;
-    int f28CC;
-    int f28D0;
-    int f28D4[2];
-    int f28DC;
-    int f28E0;
-    short f28E4, f28E6;
-    short f28E8, f28EA;
-    short tpage;
-    short clut;
-    short f28F0, f28F2;
-    short tx, ty;
-    short u, v;
-    unsigned short cx, cy;
-    unsigned char f2900, f2901, f2902, f2903;
-    char *f2904;
-    unsigned char f2908, abr, f290A;
-    char f290B;
-    short f290C, f290E;
-    short f2910;
-} Ovl2Text;
-#define TXT ((Ovl2Text *)D_80112E00)
-
-void func_800F35B8(int a0)
+void selectOverlayFont(int a0)
 {
     Ovl2Text *p;
 
     switch (a0) {
     case 1:
-        TXT->f2900 = 6;
-        TXT->f2901 = 6;
-        TXT->f28F0 = 0x10;
-        TXT->f28F2 = 2;
-        TXT->tx = 0x140;
-        TXT->ty = 0x140;
-        TXT->cx = 0x140;
-        TXT->cy = 0x158;
-        TXT->f2902 = 0x20;
-        TXT->f2903 = 0;
-        TXT->f2908 = 0;
-        TXT->abr = 0;
+        TXT->font.w = 6;
+        TXT->font.h = 6;
+        TXT->font.cols = 0x10;
+        TXT->font.sy = 2;
+        TXT->font.tx = 0x140;
+        TXT->font.ty = 0x140;
+        TXT->font.cx = 0x140;
+        TXT->font.cy = 0x158;
+        TXT->font.first = 0x20;
+        TXT->font.prop = 0;
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
         break;
     case 2:
-        TXT->f2900 = 6;
-        TXT->f2901 = 6;
-        TXT->f28F0 = 0x20;
-        TXT->f28F2 = 2;
-        TXT->tx = 0x188;
-        TXT->ty = 0x118;
-        TXT->cx = 0x180;
-        TXT->cy = 0x1FE;
-        TXT->f2902 = 0x20;
-        TXT->f2903 = 0;
-        TXT->f2908 = 0;
-        TXT->abr = 0;
+        TXT->font.w = 6;
+        TXT->font.h = 6;
+        TXT->font.cols = 0x20;
+        TXT->font.sy = 2;
+        TXT->font.tx = 0x188;
+        TXT->font.ty = 0x118;
+        TXT->font.cx = 0x180;
+        TXT->font.cy = 0x1FE;
+        TXT->font.first = 0x20;
+        TXT->font.prop = 0;
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
         break;
     case 3:
-        TXT->f2900 = 0x10;
-        TXT->f2901 = 0x15;
-        TXT->f28F0 = 0x10;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x300;
-        TXT->ty = 0x17E;
-        TXT->cx = 0x190;
-        TXT->cy = 0x2D;
-        TXT->f2902 = 0x21;
-        TXT->f2903 = 1;
-        TXT->f2904 = D_8010BB38;
-        TXT->f290A = 4;
-        TXT->f2908 = 1;
-        TXT->abr = 2;
+        TXT->font.w = 0x10;
+        TXT->font.h = 0x15;
+        TXT->font.cols = 0x10;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x300;
+        TXT->font.ty = 0x17E;
+        TXT->font.cx = 0x190;
+        TXT->font.cy = 0x2D;
+        TXT->font.first = 0x21;
+        TXT->font.prop = 1;
+        TXT->font.widths = font3Advances;
+        TXT->font.spaceWidth = 4;
+        TXT->font.abe = 1;
+        TXT->font.abr = 2;
         break;
     case 4:
-        TXT->f2900 = 0x10;
-        TXT->f2901 = 0x15;
-        TXT->f28F0 = 0x10;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x300;
-        TXT->ty = 0x100;
-        TXT->cx = 0x190;
-        TXT->cy = 0x2D;
-        TXT->f2902 = 0x21;
-        TXT->f2903 = 1;
-        TXT->f2904 = D_8010BAD8;
-        TXT->f290A = 4;
-        TXT->f2908 = 1;
-        TXT->abr = 2;
+        TXT->font.w = 0x10;
+        TXT->font.h = 0x15;
+        TXT->font.cols = 0x10;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x300;
+        TXT->font.ty = 0x100;
+        TXT->font.cx = 0x190;
+        TXT->font.cy = 0x2D;
+        TXT->font.first = 0x21;
+        TXT->font.prop = 1;
+        TXT->font.widths = font4Advances;
+        TXT->font.spaceWidth = 4;
+        TXT->font.abe = 1;
+        TXT->font.abr = 2;
         break;
     case 5:
-        TXT->f2900 = 0xC;
-        TXT->f2901 = 0x10;
-        TXT->f28F0 = 0x15;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x340;
-        TXT->ty = 0;
-        TXT->cx = 0x1A0;
-        TXT->cy = 0x13;
-        TXT->f2902 = 0x21;
-        TXT->f2903 = 1;
-        TXT->f2904 = D_8010BBB0;
-        TXT->f290A = 4;
-        TXT->f2908 = 0;
-        TXT->abr = 0;
+        TXT->font.w = 0xC;
+        TXT->font.h = 0x10;
+        TXT->font.cols = 0x15;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x340;
+        TXT->font.ty = 0;
+        TXT->font.cx = 0x1A0;
+        TXT->font.cy = 0x13;
+        TXT->font.first = 0x21;
+        TXT->font.prop = 1;
+        TXT->font.widths = font56Advances;
+        TXT->font.spaceWidth = 4;
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
         break;
     case 6:
-        TXT->f2900 = 0xC;
-        TXT->f2901 = 0x10;
-        TXT->f28F0 = 0x15;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x340;
-        TXT->ty = 0;
-        TXT->cx = 0x1A0;
-        TXT->cy = 0x15;
-        TXT->f2902 = 0x21;
-        TXT->f2903 = 1;
-        TXT->f2904 = D_8010BBB0;
-        TXT->f290A = 4;
-        TXT->f2908 = 1;
-        TXT->abr = 2;
+        TXT->font.w = 0xC;
+        TXT->font.h = 0x10;
+        TXT->font.cols = 0x15;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x340;
+        TXT->font.ty = 0;
+        TXT->font.cx = 0x1A0;
+        TXT->font.cy = 0x15;
+        TXT->font.first = 0x21;
+        TXT->font.prop = 1;
+        TXT->font.widths = font56Advances;
+        TXT->font.spaceWidth = 4;
+        TXT->font.abe = 1;
+        TXT->font.abr = 2;
         break;
     case 7:
-        TXT->f2900 = 6;
-        TXT->f2901 = 0xA;
-        TXT->f28F0 = 0x19;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x180;
-        TXT->ty = 0x180;
-        TXT->cx = 0x190;
-        TXT->cy = 0x1FF;
-        TXT->f2902 = 0x30;
-        TXT->f2903 = 0;
-        TXT->f290A = 6;
-        TXT->f2908 = 0;
-        TXT->abr = 0;
+        TXT->font.w = 6;
+        TXT->font.h = 0xA;
+        TXT->font.cols = 0x19;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x180;
+        TXT->font.ty = 0x180;
+        TXT->font.cx = 0x190;
+        TXT->font.cy = 0x1FF;
+        TXT->font.first = 0x30;
+        TXT->font.prop = 0;
+        TXT->font.spaceWidth = 6;
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
         break;
     case 8:
-        TXT->f2900 = 8;
-        TXT->f2901 = 0x1D;
-        TXT->f28F0 = 0xC;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x396;
-        TXT->ty = 0x180;
-        TXT->cx = 0x1B0;
-        TXT->cy = 0x2F;
-        TXT->f2902 = 0x30;
-        TXT->f2903 = 0;
-        TXT->f290A = 6;
-        TXT->f2908 = 0;
-        TXT->abr = 0;
-        TXT->f2903 = 1;
-        TXT->f2904 = D_8010BB98;
+        TXT->font.w = 8;
+        TXT->font.h = 0x1D;
+        TXT->font.cols = 0xC;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x396;
+        TXT->font.ty = 0x180;
+        TXT->font.cx = 0x1B0;
+        TXT->font.cy = 0x2F;
+        TXT->font.first = 0x30;
+        TXT->font.prop = 0;
+        TXT->font.spaceWidth = 6;
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
+        TXT->font.prop = 1;
+        TXT->font.widths = font8Advances;
         break;
     case 9:
-        TXT->f2900 = 8;
-        TXT->f2901 = 0x1D;
-        TXT->f28F0 = 0xC;
-        TXT->f28F2 = 1;
-        TXT->tx = 0x380;
-        TXT->ty = 0x180;
-        TXT->cx = 0x1B0;
-        TXT->cy = 0x30;
-        TXT->f2902 = 0x30;
-        TXT->f2903 = 0;
-        TXT->f290A = 6;
-        TXT->f2908 = 0;
-        TXT->abr = 0;
-        TXT->f2903 = 1;
-        TXT->f2904 = D_8010BBA4;
+        TXT->font.w = 8;
+        TXT->font.h = 0x1D;
+        TXT->font.cols = 0xC;
+        TXT->font.sy = 1;
+        TXT->font.tx = 0x380;
+        TXT->font.ty = 0x180;
+        TXT->font.cx = 0x1B0;
+        TXT->font.cy = 0x30;
+        TXT->font.first = 0x30;
+        TXT->font.prop = 0;
+        TXT->font.spaceWidth = 6;
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
+        TXT->font.prop = 1;
+        TXT->font.widths = font9Advances;
         break;
     }
     p = TXT;
-    p->tpage = getTPage(0, p->abr, p->tx, p->ty);
-    p->clut = getClut(p->cx, p->cy);
-    p->u = (short)(p->tx % 64) * 4;
-    p->v = p->ty % 256;
+    p->font.tpage = getTPage(0, p->font.abr, p->font.tx, p->font.ty);
+    p->font.clut = getClut(p->font.cx, p->font.cy);
+    p->font.u = (short)(p->font.tx % 64) * 4;
+    p->font.v = p->font.ty % 256;
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCFCC);
@@ -2254,11 +2298,11 @@ void func_800F3C14(void)
 
     D_80112E00 = (char *)func_80027410(0xA914);
     for (k = 0; k < 2; k++) {
-        TXT->f28D4[k] = func_80027410(4);
+        TXT->font.f28D4[k] = func_80027410(4);
         TXT->cur = TXT->sprt[k];
-        TXT->f2908 = 0;
-        TXT->abr = 0;
-        func_800F35B8(4);
+        TXT->font.abe = 0;
+        TXT->font.abr = 0;
+        selectOverlayFont(4);
         for (j = 0; j < 300; j++) {
             setlen(TXT->cur, 4);
             setcode(TXT->cur, 0x64);
@@ -2268,8 +2312,8 @@ void func_800F3C14(void)
             TXT->cur++;
         }
     }
-    TXT->f28D0 = 0;
-    TXT->f290B = 0;
+    TXT->font.textLength = 0;
+    TXT->font.tween = 0;
     func_800F33A8(10, 0xC8);
     func_800F33D0(0x80, 0x80, 0x80);
 }
@@ -2289,30 +2333,6 @@ void func_800F3EF4(int a0)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3F2C);
 
-/* The upper half of the text state, as seen from D_80112E00 + 0x8000. */
-typedef struct {
-    char pad0[0x28CC];
-    unsigned char r, g, b, f28CF;
-    int f28D0;
-    int f28D4[2];
-    u_long *ot;
-    int f28E0;
-    short x, y;
-    short f28E8, f28EA;
-    short tpage;
-    short clut;
-    short cols, sy;
-    short tx, ty;
-    short u, v;
-    unsigned short cx, cy;
-    unsigned char w, h, first, prop;
-    unsigned char *widths;
-    unsigned char abe, abr, f290A;
-    char tween;
-    short t0, t1;
-    short t;
-} Ovl2Font;
-#define OVL2_FONT ((Ovl2Font *)(D_80112E00 + 0x8000))
 #define OVL2_QCUR (*(POLY_FT4 **)(D_80112E00 + 0x5DC0))
 /* A textured quad as packed words: position pairs and texture pairs with CLUT and page. */
 typedef struct {
@@ -2322,45 +2342,45 @@ typedef struct {
 } Ovl2QuadW;
 
 /* PROTO: integer result; only the early exit returns 0, the rest falls off the end as retail does. */
-int func_800F4124(int a0)
+int drawQuadGlyph(int a0)
 {
-    Ovl2Font *p;
+    OverlayFontView *p;
     Ovl2QuadW *q;
     unsigned char c;
     short u, v;
 
-    p = OVL2_FONT;
-    c = a0 - p->first;
+    p = FONT_VIEW;
+    c = a0 - p->font.first;
     q = (Ovl2QuadW *)OVL2_QCUR;
-    u = p->u + (c % p->cols) * p->w;
-    v = p->v + (c / p->cols) * p->h;
-    q->uv0 = u | (v << 8) | (p->clut << 16);
-    q->uv1 = (u + (p->w - 1)) | (v << 8) | (p->tpage << 16);
-    q->uv2 = u | ((v + (p->h - 1)) << 8);
-    q->uv3 = (u + (p->w - 1)) | ((v + (p->h - 1)) << 8);
-    q->rgb = p->r | (p->g << 8) | (p->b << 16);
-    if (p->tween == 1 && p->t < p->t0)
+    u = p->font.u + (c % p->font.cols) * p->font.w;
+    v = p->font.v + (c / p->font.cols) * p->font.h;
+    q->uv0 = u | (v << 8) | (p->font.clut << 16);
+    q->uv1 = (u + (p->font.w - 1)) | (v << 8) | (p->font.tpage << 16);
+    q->uv2 = u | ((v + (p->font.h - 1)) << 8);
+    q->uv3 = (u + (p->font.w - 1)) | ((v + (p->font.h - 1)) << 8);
+    q->rgb = p->font.r | (p->font.g << 8) | (p->font.b << 16);
+    if (p->font.tween == 1 && p->font.t < p->font.t0)
         return 0;
-    if (p->tween == 1 && p->t < p->t1) {
-        q->xy0 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0)) << 16) | (unsigned short)p->x;
-        q->xy1 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0)) << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
-        q->xy2 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0) + (p->h - 1) * p->sy * (p->t - p->t0) / (p->t1 - p->t0)) << 16) | (unsigned short)p->x;
-        q->xy3 = ((p->y + p->h * p->sy / 2 * (p->t1 - p->t) / (p->t1 - p->t0) + (p->h - 1) * p->sy * (p->t - p->t0) / (p->t1 - p->t0)) << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
+    if (p->font.tween == 1 && p->font.t < p->font.t1) {
+        q->xy0 = ((p->font.y + p->font.h * p->font.sy / 2 * (p->font.t1 - p->font.t) / (p->font.t1 - p->font.t0)) << 16) | (unsigned short)p->font.x;
+        q->xy1 = ((p->font.y + p->font.h * p->font.sy / 2 * (p->font.t1 - p->font.t) / (p->font.t1 - p->font.t0)) << 16) | ((p->font.x + (p->font.w - 1)) & 0xFFFF);
+        q->xy2 = ((p->font.y + p->font.h * p->font.sy / 2 * (p->font.t1 - p->font.t) / (p->font.t1 - p->font.t0) + (p->font.h - 1) * p->font.sy * (p->font.t - p->font.t0) / (p->font.t1 - p->font.t0)) << 16) | (unsigned short)p->font.x;
+        q->xy3 = ((p->font.y + p->font.h * p->font.sy / 2 * (p->font.t1 - p->font.t) / (p->font.t1 - p->font.t0) + (p->font.h - 1) * p->font.sy * (p->font.t - p->font.t0) / (p->font.t1 - p->font.t0)) << 16) | ((p->font.x + (p->font.w - 1)) & 0xFFFF);
     } else {
-        q->xy0 = (p->y << 16) | (unsigned short)p->x;
-        q->xy1 = (p->y << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
-        q->xy2 = ((p->y + (p->h - 1) * p->sy) << 16) | (unsigned short)p->x;
-        q->xy3 = ((p->y + (p->h - 1) * p->sy) << 16) | ((p->x + (p->w - 1)) & 0xFFFF);
+        q->xy0 = (p->font.y << 16) | (unsigned short)p->font.x;
+        q->xy1 = (p->font.y << 16) | ((p->font.x + (p->font.w - 1)) & 0xFFFF);
+        q->xy2 = ((p->font.y + (p->font.h - 1) * p->font.sy) << 16) | (unsigned short)p->font.x;
+        q->xy3 = ((p->font.y + (p->font.h - 1) * p->font.sy) << 16) | ((p->font.x + (p->font.w - 1)) & 0xFFFF);
     }
     setlen(q, 9);
     setcode(q, 0x2C);
-    setSemiTrans(q, OVL2_FONT->abe);
-    q->tag = *OVL2_FONT->ot | 0x09000000;
-    *OVL2_FONT->ot = (u_long)q << 8 >> 8;
-    if (OVL2_FONT->prop)
-        OVL2_FONT->x += OVL2_FONT->widths[c];
+    setSemiTrans(q, FONT.abe);
+    q->tag = *FONT.ot | 0x09000000;
+    *FONT.ot = (u_long)q << 8 >> 8;
+    if (FONT.prop)
+        FONT.x += FONT.widths[c];
     else
-        OVL2_FONT->x += OVL2_FONT->w + 1;
+        FONT.x += FONT.w + 1;
     OVL2_QCUR++;
 }
 
@@ -2421,12 +2441,19 @@ void func_800F4928(int a0, int a1, unsigned char *s)
                 *(unsigned short *)(p + 0x28E4) += n;
             }
         } else {
-            func_800F4124(*q);
+            drawQuadGlyph(*q);
         }
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4A78);
+extern int strlen(char *);
+
+void drawOverlayString(char *s)
+{
+    OverlayFontView *p = FONT_VIEW;
+    p->font.textLength = strlen(s);
+    func_800F46E4(FONT.x, FONT.y, (unsigned char *)s);
+}
 
 int func_800F4AE0(int fmt, ...)
 {

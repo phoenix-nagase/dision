@@ -2276,8 +2276,8 @@ int func_801067B0(void)
     func_800DEE08(2, 0, 0, 0);
     func_800DEE08(3, 0, 0, 0);
     func_800DEE08(4, 0, 0, 0);
-    func_800F35B8(7);
-    func_800F33F8(-1);
+    selectOverlayFont(7);
+    setOverlayTextBlend(-1);
     func_800F34C8(1, 1, 1);
     func_800F34B0(1);
     func_800F3218(0x100);

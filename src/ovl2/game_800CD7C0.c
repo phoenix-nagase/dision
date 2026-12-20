@@ -84,8 +84,8 @@ int func_800CD7F0(void)
     OVL2_GS->f1B1 = 0;
     OVL2_GS->f1B2 = 0;
     OVL2_CX->f103C = 0xC;
-    func_800F35B8(1);
-    func_800F33F8(-1);
+    selectOverlayFont(1);
+    setOverlayTextBlend(-1);
     func_800F34C8(1, 1, 1);
     func_800F34B0(1);
     OVL2_GS->f50 = 0;
@@ -154,8 +154,8 @@ void func_800CDD84(void)
 {
     OVL2_GS->f1B6 = OVL2_GS->f1B4;
     OVL2_GS->f1B4 = func_800A2098(1);
-    func_800F35B8(1);
-    func_800F33F8(2);
+    selectOverlayFont(1);
+    setOverlayTextBlend(2);
     func_800F34C8(1, 1, 1);
     func_800F34B0(1);
     func_800F33A8(10, 10);

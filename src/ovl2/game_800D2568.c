@@ -433,13 +433,13 @@ void func_800D31A8(void) {
 
 void func_800D31B0(void)
 {
-    func_800F35B8(6);
+    selectOverlayFont(6);
     func_800F33D0(0x80, 0x80, 0x80);
 }
 
 void func_800D31E0(void)
 {
-    func_800F35B8(6);
+    selectOverlayFont(6);
     func_800F33D0(0x80, 0x80, 0x80);
 }
 
@@ -447,7 +447,7 @@ void func_800D3210(void)
 {
     int x;
 
-    func_800F35B8(6);
+    selectOverlayFont(6);
     x = 0x80;
     func_800F33D0(x, x, x);
 }
@@ -466,7 +466,7 @@ void func_800D3240(void)
 
 void func_800D32DC(void)
 {
-    func_800F34F4(1);
+    setOverlayTextHighlight(1);
 }
 
 int func_800D32FC(int arg)
@@ -2878,13 +2878,13 @@ void func_800DC43C(void)
 
     r = (Ovl2Cx95C *)(D_800BCE60 + 0x95C);
     code = func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]);
-    func_800F35B8(4);
-    func_800F33F8(2);
+    selectOverlayFont(4);
+    setOverlayTextBlend(2);
     func_800F33D0(0x80, 0x80, 0x80);
     func_800F33A8(0x1D, 0x41);
     func_800F4AE0((int)(D_800BCE60 + 0x948));
-    func_800F33F8(-1);
-    func_800F35B8(8);
+    setOverlayTextBlend(-1);
+    selectOverlayFont(8);
     k = D_80112DBC->f0[D_80112DBC->f3F];
     if (*(int *)(D_800BCE60 + 0x394) == 0) {
         t = r->f68[k];
@@ -2901,8 +2901,8 @@ void func_800DC43C(void)
     }
     func_800F33A8(0xEA, 0x98);
     func_800F4B40(D_800CC800, t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
-    func_800F35B8(3);
-    func_800F33F8(2);
+    selectOverlayFont(3);
+    setOverlayTextBlend(2);
     func_800F33A8(0xB4, 0x6E);
     func_800F4AE0((int)D_800CC80C, r->f6D4);
     func_800F33A8(0xB4, 0x80);
@@ -2915,7 +2915,7 @@ void func_800DC43C(void)
     func_800F4AE0((int)D_8010A3BC[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0x5E, 0xFD);
     func_800F4AE0((int)D_8010A4B0[code]);
-    func_800F33F8(1);
+    setOverlayTextBlend(1);
     func_800F33A8(0xFD, 0xFB);
     t = r->f248[D_80112DBC->f0[D_80112DBC->f3F]];
     func_800F4B40(D_800CC818, t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
@@ -2923,8 +2923,8 @@ void func_800DC43C(void)
     func_800F4AE0((int)D_800CC80C, r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0xAF, 0x12F);
     func_800F4AE0((int)D_800CC80C, r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
-    func_800F35B8(8);
-    func_800F33F8(2);
+    selectOverlayFont(8);
+    setOverlayTextBlend(2);
     func_800F33A8(0x91, 0x167);
     t = r->f6D0;
     if (t < 0) {
@@ -3238,15 +3238,15 @@ void func_800DD1D0(void)
         OVL2_SND->f0 &= ~2;
     func_800F7524(sel, OVL2_SND->f8);
     t = func_8002B59C();
-    func_800F35B8(3);
-    func_800F33F8(2);
+    selectOverlayFont(3);
+    setOverlayTextBlend(2);
     func_800F33D0(0x80, 0x80, 0x80);
     func_800F33A8(0x66, 0x90);
     func_800F4B40(D_800CC834, OVL2_SND->f8);
     func_800F33A8(0x7C, 0x90);
     func_800F4AE0((int)D_8010A568[OVL2_SND->f8]);
-    func_800F35B8(4);
-    func_800F33F8(2);
+    selectOverlayFont(4);
+    setOverlayTextBlend(2);
     func_800F33A8(200, 0x18A);
     if (func_8002B588() & 0x40000000) {
         if (CX20_DD1D0 % 60 / 30)
@@ -4282,12 +4282,12 @@ void func_800E1F94(int a, int b)
 {
     unsigned char s1;
 
-    func_800F35B8(4);
-    func_800F33F8(2);
+    selectOverlayFont(4);
+    setOverlayTextBlend(2);
     func_800F34C8(1, 10, 20);
     func_800F34B0(func_800DEEA8(15));
     func_800F33D0(0x80, 0x80, 0x80);
-    func_800F35B8(3);
+    selectOverlayFont(3);
     s1 = b;
     if (func_800E42AC(a & 0xFF, s1)) {
         func_800F33A8(0x60, 0x11C);
@@ -5929,8 +5929,8 @@ void func_800E6A6C(int a, int b)
     if (a == one) {
         mask &= ~(one << D_80112DF8[5]);
     }
-    func_800F35B8(4);
-    func_800F33F8(2);
+    selectOverlayFont(4);
+    setOverlayTextBlend(2);
     func_800F34C8(1, 10, 20);
     func_800F34B0(func_800DEEA8(15));
     if (b == 0) {
@@ -5989,12 +5989,12 @@ void func_800E6C4C(u8 a, u8 b, int c)
     int one;
 
     mask = func_800E458C();
-    func_800F35B8(4);
-    func_800F33F8(2);
+    selectOverlayFont(4);
+    setOverlayTextBlend(2);
     func_800F34C8(1, 10, 20);
     func_800F34B0(func_800DEEA8(15));
     func_800F33D0(0x80, 0x80, 0x80);
-    func_800F35B8(3);
+    selectOverlayFont(3);
     one = 1;
     if (c != one && (mask & (one << a))) {
         func_800F33A8(0x5E, 0x126);

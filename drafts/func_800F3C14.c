@@ -15,7 +15,7 @@ extern unsigned char D_80112750[];
 extern char *D_80112DB8;
 extern unsigned char D_8010B368[];
 
-extern void func_800F35B8(int);
+extern void selectOverlayFont(int);
 void func_800F3C14(void)
 {
     int k, j;
@@ -26,7 +26,7 @@ void func_800F3C14(void)
         *(char *)(D_80112E00 + 0x8000 + 0x2908) = 0;
         *(int *)(D_80112E00 + 0x8000 + 0xCA4) = (int)D_80112E00 + 0x5DC4 + k * 0x1770;
         *(char *)(D_80112E00 + 0x8000 + 0x2909) = 0;
-        func_800F35B8(4);
+        selectOverlayFont(4);
         for (j = 0; j < 300; j++) {
             ((P_TAG *)*(int *)(D_80112E00 + 0x8000 + 0xCA4))->len = 4;
             ((P_TAG *)*(int *)(D_80112E00 + 0x8000 + 0xCA4))->code = 0x64;

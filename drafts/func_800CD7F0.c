@@ -5,7 +5,7 @@
 
 extern Ovl2Cam *D_800BCE54;
 extern void func_800FEDEC(int);
-extern void func_800F33F8(int);
+extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
 extern void func_800F34B0(int);
 
@@ -65,8 +65,8 @@ int func_800CD7F0(void)
     OVL2_GS->f1B1 = 0;
     OVL2_GS->f1B2 = 0;
     OVL2_CX->f103C = 0xC;
-    func_800F35B8(1);
-    func_800F33F8(-1);
+    selectOverlayFont(1);
+    setOverlayTextBlend(-1);
     func_800F34C8(1, 1, 1);
     func_800F34B0(1);
     OVL2_GS->f50 = 0;
