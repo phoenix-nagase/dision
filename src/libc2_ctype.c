@@ -1,5 +1,19 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libc2_ctype", toupper);
+extern unsigned char D_80193079[];
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libc2_ctype", tolower);
+int toupper(int c)
+{
+    signed char x = c;
+    if (D_80193079[(unsigned char)x] & 2)
+        x = c - 0x20;
+    return x;
+}
+
+int tolower(int c)
+{
+    signed char x = c;
+    if (D_80193079[(unsigned char)x] & 1)
+        x = c + 0x20;
+    return x;
+}
