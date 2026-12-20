@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 573340,
+"matched_code": 573568,
 "total_data": 1230104,
 "matched_data": 399916,
 "total_functions": 3049,
-"matched_functions": 2049,
-"complete_code": 16840,
+"matched_functions": 2050,
+"complete_code": 17068,
 "complete_data": 78364,
 "total_units": 275,
-"complete_units": 93,
-"fuzzy_match_percent": 58.628517670157066,
-"matched_code_percent": 58.628517670157066,
+"complete_units": 94,
+"fuzzy_match_percent": 58.65183246073298,
+"matched_code_percent": 58.65183246073298,
 "matched_data_percent": 32.51074705878527,
-"matched_functions_percent": 67.20236142997705,
-"complete_code_percent": 1.7220222513089005,
+"matched_functions_percent": 67.23515906854706,
+"complete_code_percent": 1.7453370418848169,
 "complete_data_percent": 6.370518265122299
 },
 "units": [
@@ -21966,36 +21966,36 @@
 {
 "name": "ace3/libpress_build",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 228,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 228,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 228,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "DecDCTvlcBuild",
 "size": 228,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148192936
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -34119,20 +34119,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 334764,
+"matched_code": 334992,
 "total_data": 202198,
 "matched_data": 160310,
 "total_functions": 1726,
-"matched_functions": 1100,
-"complete_code": 11220,
+"matched_functions": 1101,
+"complete_code": 11448,
 "complete_data": 57008,
 "total_units": 138,
-"complete_units": 50,
-"fuzzy_match_percent": 59.05001799208348,
-"matched_code_percent": 59.05001799208348,
+"complete_units": 51,
+"fuzzy_match_percent": 59.090235590457844,
+"matched_code_percent": 59.090235590457844,
 "matched_data_percent": 79.28367243988566,
-"matched_functions_percent": 63.73117033603708,
-"complete_code_percent": 1.9791291831594098,
+"matched_functions_percent": 63.7891077636153,
+"complete_code_percent": 2.019346781533772,
 "complete_data_percent": 28.19414633181337
 }
 },
