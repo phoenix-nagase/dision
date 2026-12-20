@@ -29,10 +29,10 @@ void func_80135FB0(struct PadStateInternal *p)
         D_80194EC0(&p->slots[0]);
         D_80194EC0(&p->slots[1]);
     }
-    if (p->field34.bytes[2] == 0)
+    if (p->field34.boot.command == 0)
         _padSioRW2(p, 0x42);
     else
-        _padSioRW2(p, p->field34.bytes[2]);
+        _padSioRW2(p, p->field34.boot.command);
 }
 
 extern int D_80194EF4;
@@ -50,7 +50,7 @@ int func_80136088(struct PadStateInternal *p)
     }
 
     a1 = 0;
-    if (p->field34.bytes[2] == 0)
+    if (p->field34.boot.command == 0)
         a1 = D_80194EF4;
 
     r = _padSioRW2(p, a1);

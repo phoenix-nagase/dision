@@ -1,110 +1,157 @@
 #include "common.h"
+#include "sdk_internal.h"
 
-typedef struct {
-    char pad0[0x24];
-    unsigned char b24;
-    char pad1[7];
-    void *p2C;
-    char pad2[5];
-    unsigned char b35;
-    unsigned char b36;
-} PadCmdParaMode;
+extern void (*D_80194EAC)(void *);
 
-void _padSetAct(char *p, int a1, int a2)
+void func_80135ED4(PadPort *);
+void func_80135EE8(PadPort *, u8);
+void func_80135F08(PadPort *, u8);
+void func_80135F28(PadPort *, u8);
+void func_80135F48(PadPort *);
+
+void _padSetAct(PadPort *p, u8 *data, int length)
 {
-    *(int *)(p + 0x28) = a1;
-    *(char *)(p + 0x34) = a2;
+    p->actData = data;
+    p->field34.boot.actLength = length;
 }
 
-void _padSetCmd(char *p, int a, int b, int c)
+void _padSetCmd(PadPort *p, int command, u8 *data, int length)
 {
-    p[0x36] = a;
-    *(int *)(p + 0x2C) = b;
-    p[0x35] = c;
+    p->field34.boot.command = command;
+    p->commandData = data;
+    p->field34.boot.length = length;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSendAtLoadInfo);
+void _padSendAtLoadInfo(PadPort *p)
+{
+    switch (p->phase) {
+    case 2:
+        func_80135ED4(p);
+        break;
+    case 3:
+        func_80135EE8(p, p->modeOffset);
+        break;
+    case 4:
+        func_80135F28(p, p->index);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padRecvAtLoadInfo);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padGetActSize);
+int _padGetActSize(PadPort *p)
+{
+    int modeBytes = ((p->modeCount + 1) >> 1) << 2;
+    u16 actuatorBytes = ((p->actuatorCount * 5 + 3) & 0xFFC) + 4;
+
+    return modeBytes + actuatorBytes + p->combinationBytes.boot;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padLoadActInfo);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135900);
+void sendPadActInfoQuery(PadPort *p)
+{
+    switch (p->phase) {
+    case 2:
+        func_80135EE8(p, p->index);
+        break;
+    case 3:
+        func_80135F08(p, p->index);
+        break;
+    case 4:
+        if (p->subIndex == 0)
+            func_80135F28(p, p->index);
+        else
+            func_80135F48(p);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_801359A8);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSetActAlign);
 
-void func_80135C84(unsigned char *p)
+void func_80135C84(PadPort *p)
 {
-    *(unsigned int *)(p + 0x2C) = *(unsigned int *)(p + 0x20);
-    p[0x36] = 0x4D;
-    p[0x35] = 6;
+    p->commandData = p->alignment;
+    p->field34.boot.command = 0x4D;
+    p->field34.boot.length = 6;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135CA0);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSetMainMode);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135E00);
-
-extern void (*D_80194EAC)(void *);
-
-int func_80135E54(u8 *p)
+void sendPadModeCommand(PadPort *p)
 {
-    if (p[0x53] != 0) {
-        if (p[0x46] == 2)
-            return 1;
-        p[0x46] = 0xFE;
-        return 0;
+    switch (p->phase) {
+    case 2:
+        p->field34.boot.command = 0x44;
+        p->commandData = p->mode;
+        p->field34.boot.length = 2;
+        break;
+    case 3:
+        p->field34.boot.command = 0x4D;
+        p->commandData = p->mapping;
+        p->field34.boot.length = 6;
+        break;
     }
-    D_80194EAC(p);
+}
+
+int func_80135E54(PadPort *p)
+{
+    if (p->sameMode) {
+        if (p->phase == 2)
+            return 1;
+        p->phase = 0xFE;
+    } else {
+        D_80194EAC(p);
+    }
     return 0;
 }
 
-void _padCmdParaMode(PadCmdParaMode *p, unsigned char c) {
-    p->b36 = 0x43;
-    p->p2C = &p->b24;
-    p->b24 = c;
-    p->b35 = 1;
+void _padCmdParaMode(PadPort *p, u8 value)
+{
+    p->field34.boot.command = 0x43;
+    p->commandData = &p->parameter;
+    p->parameter = value;
+    p->field34.boot.length = 1;
 }
 
-void func_80135ED4(u8 *p)
+void func_80135ED4(PadPort *p)
 {
-    p[0x36] = 0x45;
-    *(int *)(p + 0x2C) = 0;
-    p[0x35] = 0;
+    p->field34.boot.command = 0x45;
+    p->commandData = 0;
+    p->field34.boot.length = 0;
 }
 
-void func_80135EE8(char *p, char v)
+void func_80135EE8(PadPort *p, u8 value)
 {
-    *(unsigned char *)(p + 0x36) = 0x4C;
-    *(char **)(p + 0x2C) = p + 0x24;
-    *(unsigned char *)(p + 0x24) = v;
-    *(unsigned char *)(p + 0x35) = 1;
+    p->field34.boot.command = 0x4C;
+    p->commandData = &p->parameter;
+    p->parameter = value;
+    p->field34.boot.length = 1;
 }
 
-void func_80135F08(u8 *p, u8 a1)
+void func_80135F08(PadPort *p, u8 value)
 {
-    p[0x36] = 0x46;
-    *(u32 *)(p + 0x2C) = (u32)(p + 0x24);
-    p[0x24] = a1;
-    p[0x35] = 1;
+    p->field34.boot.command = 0x46;
+    p->commandData = &p->parameter;
+    p->parameter = value;
+    p->field34.boot.length = 1;
 }
 
-void func_80135F28(char *p, char c)
+void func_80135F28(PadPort *p, u8 value)
 {
-    p[0x36] = 0x47;
-    *(char **)(p + 0x2C) = p + 0x24;
-    p[0x24] = c;
-    p[0x35] = 1;
+    p->field34.boot.command = 0x47;
+    p->commandData = &p->parameter;
+    p->parameter = value;
+    p->field34.boot.length = 1;
 }
 
-void func_80135F48(u8 *p)
+void func_80135F48(PadPort *p)
 {
-    p[0x36] = 0x4B;
-    *(u32 *)(p + 0x2C) = 0;
-    p[0x35] = 0;
+    p->field34.boot.command = 0x4B;
+    p->commandData = 0;
+    p->field34.boot.length = 0;
 }

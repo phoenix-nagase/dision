@@ -29,10 +29,10 @@ void func_8009C728(struct PadStateInternal *p)
         D_800B469C(&p->slots[0]);
         D_800B469C(&p->slots[1]);
     }
-    if (p->field34.bytes[3] == 0)
+    if (p->field34.game.command == 0)
         _padSioRW2(p, 0x42);
     else
-        _padSioRW2(p, p->field34.bytes[3]);
+        _padSioRW2(p, p->field34.game.command);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padif", func_8009C800);

@@ -331,6 +331,7 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C6D60, name: after_tables}
       - {start: 0xACE40, type: .bss, vram: 0x800C71A0, name: pose_history}
       - {start: 0xACE40, type: bss, vram: 0x800C77E0, name: after_history}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7CB8, name: direct_ports}
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}
