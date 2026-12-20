@@ -109,7 +109,7 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010048);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027084);
 
-int func_800271A0(int tim)
+void uploadTim(void *tim)
 {
     TIM_IMAGE ti;
 

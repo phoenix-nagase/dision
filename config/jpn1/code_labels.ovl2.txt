@@ -1,1 +1,2 @@
 relocateOffsetList = 0x80027338;
+uploadTim = 0x800271A0;

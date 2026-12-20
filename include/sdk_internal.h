@@ -55,6 +55,15 @@ typedef struct {
     int stack[1024];
 } IntrEnv;
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(IntrEnv, inInterrupt) == 2, "interrupt flag");
+_Static_assert(__builtin_offsetof(IntrEnv, handlers) == 4, "interrupt handlers");
+_Static_assert(__builtin_offsetof(IntrEnv, enMask) == 0x30, "interrupt mask");
+_Static_assert(__builtin_offsetof(IntrEnv, jmpbuf) == 0x38, "saved context");
+_Static_assert(__builtin_offsetof(IntrEnv, stack) == 0x68, "interrupt stack");
+_Static_assert(sizeof(IntrEnv) == 0x1068, "interrupt environment");
+#endif
+
 /* A polyline is terminated by this word rather than by its length alone. */
 #define GPU_POLYLINE_END 0x55555555
 

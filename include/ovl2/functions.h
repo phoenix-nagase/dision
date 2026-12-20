@@ -8,7 +8,7 @@
 
 extern void (*D_8010B9F0[])(void);
 extern void func_80027084(int, short, short, short, short);
-extern void func_800271A0(int);
+extern void uploadTim(void *tim);
 extern int func_8002722C(int *, int);
 extern int relocateOffsetList(int);
 extern void func_80027380(void *, void *, int);

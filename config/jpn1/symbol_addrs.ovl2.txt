@@ -408,3 +408,4 @@ drawBank0Callbacks = 0x8010AEE0;
 drawBank1Callbacks = 0x8010AF60;
 drawBank2Callbacks = 0x8010AFE0;
 relocateOffsetList = 0x80027338; // type:func absolute:True
+uploadTim = 0x800271A0; // type:func absolute:True

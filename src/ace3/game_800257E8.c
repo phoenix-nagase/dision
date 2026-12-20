@@ -91,8 +91,8 @@ void func_80025EA0(void)
     a = (int *)relocateOffsetList((void *)b);
     func_8002D96C(a[4]);
     func_8002722C(relocateOffsetList((void *)a[0]), *(s32 *)a[0]);
-    func_800271A0(a[1]);
-    func_800271A0(a[2]);
+    uploadTim((void *)a[1]);
+    uploadTim((void *)a[2]);
     func_8002722C(relocateOffsetList((void *)a[3]), *(s32 *)a[3]);
     DrawSync(0);
     initTextQueue();
