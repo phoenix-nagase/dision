@@ -1,3 +1,13 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_sssmv", SsSetMVol);
+#include "psyq/libspu.h"
+
+void SsSetMVol(short left, short right)
+{
+    SpuCommonAttr attr;
+
+    attr.mask = 3;
+    attr.mvol.left = left * 129;
+    attr.mvol.right = right * 129;
+    SpuSetCommonAttr(&attr);
+}
