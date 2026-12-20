@@ -153,7 +153,7 @@ s32 func_800CCE98(void)
     D_800BCE48->f12 = 0;
     func_8002C6A8(0, 0);
     func_800DC810();
-    D_800DD9DC->f24 = func_80027338(D_800DCE68);
+    D_800DD9DC->f24 = relocateOffsetList(D_800DCE68);
     if (D_800BCE60->f95C.f10 & 2) {
         func_800DA828(1);
     } else {
@@ -172,11 +172,11 @@ int func_800CCFA4(void)
 {
     char *s0;
 
-    s0 = (char *)func_80027338((char *)D_800BCE50->f60);
+    s0 = (char *)relocateOffsetList((char *)D_800BCE50->f60);
     func_8002D96C(*(char **)(s0 + 0x20));
     func_8002DA94();
     *(s32 *)D_800DD9DC = *(s32 *)*(s32 *)s0;
-    D_800DD9DC->f24 = func_80027338(*(char **)s0);
+    D_800DD9DC->f24 = relocateOffsetList(*(char **)s0);
     func_800D4FF0(s0 + 4, *(s32 *)(s0 + 8));
     func_800D8BA8(*(s32 *)(s0 + 0x10));
     func_800D8CEC(*(s32 *)(s0 + 0x18));

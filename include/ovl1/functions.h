@@ -8,7 +8,7 @@
 
 extern void func_80027084(void *, short, short, short, short);
 extern s32 func_800271A0(s32);
-extern s32 func_80027338(char *);
+extern s32 relocateOffsetList(char *);
 extern s32 func_80027410(s32);
 extern void func_80027538(s32);
 extern int func_8002877C(char *buf, char *fmt, void *ap);

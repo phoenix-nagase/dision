@@ -529,8 +529,8 @@ s32 func_80057E34(void)
         return 0x4000000;
     }
     if (p->f8 == 0) {
-        s = func_80027338(p->f0);
-        func_8002722C(func_80027338(*s), **s);
+        s = relocateOffsetList(p->f0);
+        func_8002722C(relocateOffsetList(*s), **s);
         DrawSync(0);
         return 0x4000000;
     }

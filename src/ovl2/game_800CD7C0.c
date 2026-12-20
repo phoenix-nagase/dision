@@ -7,7 +7,7 @@
 extern Ovl2Dd0 *D_80112DD0;
 extern int D_80112DD4;
 extern Ovl2Db8 *D_80112DB8;
-extern void *D_8010BA08[];
+extern void (*D_8010BA08[])(void);
 extern void (*D_80109D78[])(void);
 extern void (*D_80109884[])(void);
 extern void (*D_8010984C[])(int);
@@ -219,10 +219,10 @@ void func_800CE6EC(void)
 {
     int t;
 
-    t = func_80027338(((Unk800BCE50 *)D_800BCE50)->f60);
+    t = relocateOffsetList(((Unk800BCE50 *)D_800BCE50)->f60);
     OVL2_GS->f24 = (int *)t;
     OVL2_GS->fB8 = *(int *)t;
-    OVL2_GS->fF4 = func_80027338(OVL2_GS->f24[1]);
+    OVL2_GS->fF4 = relocateOffsetList(OVL2_GS->f24[1]);
     OVL2_GS->f1C6 = 3;
 }
 
@@ -249,11 +249,11 @@ void func_800CE7EC(void)
     if (*(int *)(D_800BCE60 + 0x44) != 1) {
         t = *(int *)(D_800BCE50 + 0x60);
         D_80112DC4[0xA] = t;
-        p = (int *)func_80027338(t);
+        p = (int *)relocateOffsetList(t);
         func_800ECDA8(p[2]);
         func_80027538(p[2]);
-        D_80112DC4[0x75] = func_80027338(p[0]);
-        D_80112DC4[0x77] = func_80027338(p[1]);
+        D_80112DC4[0x75] = relocateOffsetList(p[0]);
+        D_80112DC4[0x77] = relocateOffsetList(p[1]);
         *(short *)((char *)D_80112DC4 + 0x1C6) = 3;
     }
 }
@@ -278,12 +278,12 @@ void func_800CE924(void)
     if (OVL2_CX->f44 != 1) {
         t = ((Unk800BCE50 *)D_800BCE50)->f60;
         OVL2_GS->f28 = t;
-        p = (int *)func_80027338(t);
+        p = (int *)relocateOffsetList(t);
         func_800ECDA8(p[3]);
         func_80027538(p[3]);
-        OVL2_GS->f1D4 = (int *)func_80027338(p[0]);
-        OVL2_GS->f1D8 = (int *)func_80027338(p[1]);
-        OVL2_GS->f1DC = (int *)func_80027338(p[2]);
+        OVL2_GS->f1D4 = (int *)relocateOffsetList(p[0]);
+        OVL2_GS->f1D8 = (int *)relocateOffsetList(p[1]);
+        OVL2_GS->f1DC = (int *)relocateOffsetList(p[2]);
         OVL2_GS->f1C6 = 3;
     }
 }
@@ -307,9 +307,9 @@ void func_800CEA6C(void)
     if (OVL2_CX->f44 != 1) {
         t = ((Unk800BCE50 *)D_800BCE50)->f60;
         OVL2_GS->f28 = t;
-        p = (int *)func_80027338(t);
-        OVL2_GS->f1D4 = (int *)func_80027338(p[0]);
-        OVL2_GS->f1DC = (int *)func_80027338(p[1]);
+        p = (int *)relocateOffsetList(t);
+        OVL2_GS->f1D4 = (int *)relocateOffsetList(p[0]);
+        OVL2_GS->f1DC = (int *)relocateOffsetList(p[1]);
         OVL2_GS->f1C6 = 3;
     }
 }
@@ -334,9 +334,9 @@ void func_800CEB94(void)
         if (OVL2_CX->f95F == 0) {
             OVL2_GS->f1C6 = 3;
         } else {
-            p = (int *)func_80027338(((Unk800BCE50 *)D_800BCE50)->f60);
+            p = (int *)relocateOffsetList(((Unk800BCE50 *)D_800BCE50)->f60);
             OVL2_GS->f1C = p;
-            func_800DE908(func_80027338(p[1]), 0x16, 2);
+            setDrawScriptBank(relocateOffsetList(p[1]), 0x16, 2);
             OVL2_GS->f98 = OVL2_GS->f1C[2];
             OVL2_GS->fA0 = OVL2_GS->f1C[4];
             OVL2_GS->fA4 = OVL2_GS->f1C[5];
@@ -915,7 +915,7 @@ void func_800D1258(void)
 void func_800D129C(void) {
     int *p;
     p = *(int **)&D_80112DC4;
-    (*(void (**)(void))((char *)D_8010BA08 + (*(short *)((char *)p + 0x86) * 4)))();
+    D_8010BA08[*(short *)((char *)p + 0x86)]();
 }
 
 void func_800D12E0(void)

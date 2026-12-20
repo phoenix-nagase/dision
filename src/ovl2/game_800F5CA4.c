@@ -10,7 +10,7 @@ extern long *D_80112E10;
 extern Unk80112E18 *D_80112E18;
 extern Ovl2Cam *D_800BCE54;
 extern Ovl2Unk800BD044 *D_800BD044;
-extern char D_8010ED18[];
+extern char drawBundleB[];
 extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
@@ -233,7 +233,7 @@ extern void func_800F5AC4(void);
 extern void func_800F5CA4(void);
 extern void func_800F74C8(void);
 extern int func_800A8500(RECT *, int, int);
-extern char D_8010BBF0[];
+extern char drawBundleA[];
 extern char D_8010E854[];
 extern u8 D_8010E638[];
 /* The 12-byte records behind the three lists at D_80112DC4 + 0x16C. */
@@ -314,7 +314,7 @@ int func_800F60F0(void)
     for (i = 0; i < 2; i++)
         GSI->f38[i] = func_80027410(0x129C);
     func_800DE924();
-    func_800DE908(func_80027338((int)D_8010BBF0), 1, 2);
+    setDrawScriptBank(relocateOffsetList((int)drawBundleA), 1, 2);
     func_800DEDF0(0, 0);
     func_800DEDF0(1, 0);
     func_800DEDF0(2, 1);
@@ -1138,7 +1138,7 @@ int func_800FB58C(void)
 {
     int *p;
 
-    p = (int *)func_80027338(*(int *)(D_800BCE50 + 0x60));
+    p = (int *)relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
     func_800ECDA8(p[0]);
     if (OVL2_GS->f80 == 0)
         func_800ECDA8(p[2]);
@@ -1215,7 +1215,7 @@ int func_800FBA30(void)
     int v;
     int a;
 
-    v = func_80027338(*(int *)(D_800BCE50 + 0x60));
+    v = relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
     D_80112DC4[6] = v;
     func_8002D96C(*(int *)(v + 0x20));
     func_800ECDA8(*(int *)(D_80112DC4[6] + 0x1C));
@@ -1225,10 +1225,10 @@ int func_800FBA30(void)
     a = func_80027410(0x10);
     D_80112DC4[0x6F] = a;
     func_800ECD4C(D_80112DC4[6] + 0x10, a);
-    D_80112DC4[0x56] = func_80027338(*(int *)(D_80112DC4[6] + 0xC));
-    a = func_80027338(*(int *)(D_80112DC4[6] + 8));
+    D_80112DC4[0x56] = relocateOffsetList(*(int *)(D_80112DC4[6] + 0xC));
+    a = relocateOffsetList(*(int *)(D_80112DC4[6] + 8));
     D_80112DC4[0x57] = a;
-    func_800DE908(a, 0x1B, 0);
+    setDrawScriptBank(a, 0x1B, 0);
     func_800E38DC(D_80112DC4[6], *(int *)(D_80112DC4[6] + 4));
     func_80101EE4();
     return 1;
@@ -1270,7 +1270,7 @@ int func_800FBC48(void)
     ((char *)D_80112DC4)[0x7C] = 0;
     ((char *)D_80112DC4)[0x7D] = 0;
     D_80112DC4[0x9D] = *(int *)((char *)D_80112DC4 + (*(int *)(D_800BCE60 + 4) << 2) + 0x278);
-    func_800DE908(func_80027338((int)D_8010ED18), 8, 2);
+    setDrawScriptBank(relocateOffsetList((int)drawBundleB), 8, 2);
     func_800DEDF0(2, 0);
     func_800DEE08(1, 1, 0, 0x78);
     if (*(u8 *)(D_800BCE60 + 0x957) == 1) {

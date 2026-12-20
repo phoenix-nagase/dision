@@ -145,11 +145,11 @@ s32 func_800272F0(s32 arg0, s32 *arg1)
 {
     s32 r = func_800AFD08(arg0, arg1);
 
-    func_8002722C((void *)func_80027338(arg1), *arg1);
+    func_8002722C((void *)relocateOffsetList(arg1), *arg1);
     return r;
 }
 
-s32 **func_80027338(void *arg0)
+s32 **relocateOffsetList(void *arg0)
 {
     int *a0 = arg0;
     int *p;
