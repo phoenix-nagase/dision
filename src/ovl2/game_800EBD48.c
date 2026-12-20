@@ -1089,9 +1089,9 @@ void func_800F1D04(void *arg)
         func_800EE0D8();
     if (*(int *)((char *)F1D_GS + 0x114) != 0) {
         if (F1D_KIND == 9)
-            ((int (*)(int))func_800FD408)(0x40);
+            func_800FD408(0x40);
         else
-            ((int (*)(int))func_800FD408)(0x10);
+            func_800FD408(0x10);
         if (F1D_GS->f128 == 0) {
             for (i = 0; i < *(int *)(F1D_VW + 0x1650); i++) {
                 F1D_GS->f274 = func_800FD48C(F1D_GS->f274, *(int *)((char *)F1D_GS + 8) + 8,

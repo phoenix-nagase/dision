@@ -217,7 +217,7 @@ extern void func_800E94E0(void);
 extern void func_800FCE40(void);
 extern void func_800FCF80(void);
 extern int func_800FD028(void);
-extern int func_800FD408(void);
+extern int func_800FD408(int unused);
 extern void func_800FF2F0(void);
 extern int func_800E57F0(int, int, int);
 extern void func_800E95DC(void);

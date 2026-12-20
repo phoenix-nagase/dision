@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/axes.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "psyq/inline_c.h"
@@ -68,65 +69,6 @@ void func_80073928(s32 arg0)
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80073A30);
-
-/* The same helpers as game_8006CCE0.c; a shared header would hold them. */
-#define AXIS_ABS(v) ((v) >= 0 ? (v) : -(v))
-
-static inline void smooth_axes(AxisState *p, AxisFilter *f, s32 x, s32 y, s32 z, s32 throttle)
-{
-    s32 stepX, stepY, stepZ, brake;
-
-    stepZ = (AXIS_ABS(f->z - z) >> 2) + 2;
-    stepX = (AXIS_ABS(f->x - x) >> 2) + 2;
-    stepY = (AXIS_ABS(f->y - y) >> 2) + 2;
-    if (f->z > z)
-        f->z -= stepZ;
-    if (f->z < z)
-        f->z += stepZ;
-    if (f->x > x)
-        f->x -= stepX;
-    if (f->x < x)
-        f->x += stepX;
-    if (f->y > y)
-        f->y -= stepY;
-    if (f->y < y)
-        f->y += stepY;
-    if (AXIS_ABS(f->z - z) < stepZ)
-        f->z = z;
-    if (AXIS_ABS(f->x - x) < stepX)
-        f->x = x;
-    if (AXIS_ABS(f->y - y) < stepY)
-        f->y = y;
-
-    brake = 0;
-    if (throttle < -0x800)
-        brake = -(throttle + 0x800) << 1;
-    if (f->brake < brake)
-        f->brake += 0x80;
-    if (f->brake > brake)
-        f->brake -= 0x80;
-    f->throttle = (p->throttle + 0x1000) >> 1;
-}
-
-static inline void clamp_axes(AxisState *p, s32 maxX, s32 maxY, s32 maxZ)
-{
-    if (p->x < -maxX)
-        p->x = -maxX;
-    if (p->x > maxX)
-        p->x = maxX;
-    if (p->y < -maxY)
-        p->y = -maxY;
-    if (p->y > maxY)
-        p->y = maxY;
-    if (p->z < -maxZ)
-        p->z = -maxZ;
-    if (p->z > maxZ)
-        p->z = maxZ;
-    if (p->throttle < -0x1000)
-        p->throttle = -0x1000;
-    if (p->throttle > 0x1000)
-        p->throttle = 0x1000;
-}
 
 void func_80073B18(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilter *f, int climb)
 {
@@ -333,9 +275,6 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     a0->f18.vz = ((SVECTOR *)(pos + 1))->vz;
 }
 
-/* Frames spent in the current step: the s32 at 0xC, still padding in Unk800BD094. */
-#define ST_COUNT(st) (*(s32 *)(st)->padC)
-
 s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, Unk800B3B94 *d, VECTOR *target)
 {
     s32 dx, dy, dz;
@@ -393,7 +332,7 @@ s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, Unk800B3B94 *d, VECTOR *
             && AXIS_ABS(player->f38.vy - target->vy) < 0x100
             && AXIS_ABS(player->f38.vz - target->vz) < 0x100) {
             st->f8 = 1;
-            ST_COUNT(st) = 0;
+            st->fC = 0;
         }
         break;
     case 1:
@@ -401,14 +340,14 @@ s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, Unk800B3B94 *d, VECTOR *
         player->f38.vy = target->vy - dy;
         player->f38.vz = target->vz - dz;
         if (AXIS_ABS(dx) + AXIS_ABS(dy) + AXIS_ABS(dz) < 0x3000) {
-            if (ST_COUNT(st) == 0x96) {
+            if (st->fC == 0x96) {
                 id = 0x5F;
                 if (D_800BCE14 == 2)
                     id = 0x5E;
                 func_8002DB4C(id);
             }
-            ST_COUNT(st)++;
-            if (ST_COUNT(st) > 300)
+            st->fC++;
+            if (st->fC > 300)
                 return 1;
         }
         break;
@@ -432,7 +371,7 @@ void func_8007542C(Unk800BCE4C *player, Unk800BD094 *st, AxisState *p, AxisOutpu
     switch (st->f8) {
     case 0:
         st->f8 = 1;
-        ST_COUNT(st) = 0;
+        st->fC = 0;
         p->x = 0;
         p->y = 0;
         p->z = 0;
@@ -440,21 +379,21 @@ void func_8007542C(Unk800BCE4C *player, Unk800BD094 *st, AxisState *p, AxisOutpu
         break;
     case 1:
         throttle = -0x800;
-        if (ST_COUNT(st) >= 0x4C) {
+        if (st->fC >= 0x4C) {
             st->f8 = 2;
-            ST_COUNT(st) = 0;
+            st->fC = 0;
         } else {
-            ST_COUNT(st)++;
+            st->fC++;
         }
         break;
     case 2:
         throttle = -0x800;
         z = (0x71C - rot->vz) << 1;
-        if (ST_COUNT(st) >= 0x79) {
+        if (st->fC >= 0x79) {
             st->f8 = 3;
-            ST_COUNT(st) = 0;
+            st->fC = 0;
         } else {
-            ST_COUNT(st)++;
+            st->fC++;
         }
         break;
     case 3:
@@ -2549,11 +2488,6 @@ typedef struct {
     s16 *d;
 } CamArgs;
 
-typedef struct {
-    VECTOR pos;
-    SVECTOR rot;
-} CamPose;
-
 extern u8 D_800B4104[];
 extern CamMode D_800B40AC[];
 extern CamMode D_800B40DC[];
@@ -2563,9 +2497,6 @@ CamMode *D_800BD0A8;
 void func_8007AE40(void *, void *);
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
-
-/* The saved pose at 0xF4, still padding in Unk800BCE54_28. */
-#define CAM_POSE(c) ((CamPose *)(c)->padF4)
 
 void func_8007AFFC(Unk800BCE54_28 *arg0)
 {
@@ -2629,13 +2560,13 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
         rx = arg0->f14;
         ry = arg0->f16;
         rz = arg0->f18;
-        *(s32 *)((char *)arg0 + 0x160) = 0;
-        CAM_POSE(arg0)->pos.vx = x;
-        CAM_POSE(arg0)->pos.vy = y;
-        CAM_POSE(arg0)->pos.vz = z;
-        CAM_POSE(arg0)->rot.vx = rx;
-        CAM_POSE(arg0)->rot.vy = ry;
-        CAM_POSE(arg0)->rot.vz = rz;
+        arg0->f160 = 0;
+        arg0->fF4.pos.vx = x;
+        arg0->fF4.pos.vy = y;
+        arg0->fF4.pos.vz = z;
+        arg0->fF4.rot.vx = rx;
+        arg0->fF4.rot.vy = ry;
+        arg0->fF4.rot.vz = rz;
         if (in->pick < 0)
             arg0->fEC = D_800B4104[arg0->fF0++ & 0x1F];
         else
@@ -2654,12 +2585,12 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
         arg0->fCC = 1;
     case 1:
         mode = D_800BD0A8;
-        done = mode->step(&args, (char *)arg0 + 0x160, lesser(mode->limit, in->time));
+        done = mode->step(&args, &arg0->f160, lesser(mode->limit, in->time));
         if (D_800BD0A8->kind == 1) {
-            func_8007AE40((char *)arg0 + 0x164, arg0->padF4);
-            arg0->f34 = arg0->padF4;
+            func_8007AE40(&arg0->f164, &arg0->fF4);
+            arg0->f34 = &arg0->fF4;
         } else {
-            arg0->f34 = (char *)arg0 + 0x164;
+            arg0->f34 = &arg0->f164;
         }
         if (done || in->pressed || arg0->f15E) {
             arg0->f15E = 0;
