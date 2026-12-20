@@ -202,6 +202,12 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
       - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: game_801233E8}
       - {start: 0x74F88, type: bss, vram: 0x801C9D00, name: sdk_bss}
+      - {start: 0x74F88, type: .bss, vram: 0x801C9E50, name: gpu_queue}
+      - {start: 0x74F88, type: bss, vram: 0x801CB650, name: after_gpu_queue}
+      - {start: 0x74F88, type: .bss, vram: 0x801CB6A8, name: iso_cache}
+      - {start: 0x74F88, type: bss, vram: 0x801CDAA8, name: after_iso_cache}
+      - {start: 0x74F88, type: .bss, vram: 0x801CDBC8, name: libsnd_ssinit}
+      - {start: 0x74F88, type: bss, vram: 0x801CE3C8, name: after_sound_clear}
       - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: libsnd_vs_vab}
       - {start: 0x74F88, type: bss, vram: 0x801CEC08, name: before_vab_sizes}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: libsnd_vs_vtb}
