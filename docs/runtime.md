@@ -101,6 +101,28 @@ The SPU register code uses a biased base at `0x801CEC20`. Halfword indices
 should use the effective register addresses without indexing past the
 bank size array.
 
+## Sequence volume and voice status
+
+The boot sequence getters use the low byte of the selector to choose a
+pointer at `801CDB48`. The next byte indexes tracks with a stride of
+176 bytes. The signed volume pair is at offsets `0x58` and `0x5A`.
+All three getters store the low halfword of the selector at `801CEBEC`.
+The stereo getter returns that signed halfword and writes both volumes
+through its output pointers. The single-channel getters return the volume.
+
+ACE3's `SpuRGetAllKeysStatus` writes at **absolute voice indices** in the
+output array. It intersects the inclusive range with voices 0 through 23
+and returns -3 without writes for an empty intersection. Status is 0 for
+silence, 3 for the key bit alone, 2 for a nonzero envelope alone and 1
+when both are set. On a host, sample the current envelope for each voice
+even when its key bit is clear.
+
+## CD startup
+
+Both programs call `tryCdInit` up to five times in `CdInit`. Each attempt
+calls `CD_initvol` only if `CD_init` returned zero. Both calls must return
+zero for the helper to report success (1).
+
 ## Controller polling and DMA callbacks
 
 The boot routine at `80134A2C` and ACE3 routine at `8009BA54` check bit 0

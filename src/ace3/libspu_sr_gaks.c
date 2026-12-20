@@ -2,10 +2,41 @@
 #include "psyq/libspu.h"
 #include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_sr_gaks", SpuRGetAllKeysStatus);
-
 extern volatile unsigned short *D_800B47C4;
-extern int D_800B4750;
+extern unsigned int D_800B4750;
+
+int SpuRGetAllKeysStatus(int start, int end, char *status)
+{
+    int i, envelope;
+
+    if (start < 0)
+        start = 0;
+    if (start >= 24)
+        return -3;
+    if (end >= 24)
+        end = 23;
+    if (end < 0)
+        return -3;
+    if (end < start)
+        return -3;
+    end++;
+    for (i = start; i < end; i++) {
+        /* FAKE(expr): non-volatile envx view matches the retail load order. */
+        envelope = ((SpuVoiceRegs *)D_800B47C4)[i].envx;
+        if (D_800B4750 & (1 << i)) {
+            if (envelope != 0)
+                status[i] = 1;
+            else
+                status[i] = 3;
+        } else {
+            if (envelope != 0)
+                status[i] = 2;
+            else
+                status[i] = 0;
+        }
+    }
+    return 0;
+}
 
 void SpuGetAllKeysStatus(char *out)
 {
@@ -15,17 +46,13 @@ void SpuGetAllKeysStatus(char *out)
     int three = 3;
     int two = 2;
     u8 *p = (u8 *)out;
-    SpuVoiceRegs *q;
     int test;
     int h;
 
     for (; i < n; i++, p++) {
-        q = (SpuVoiceRegs *)((i << 4) + (u32)D_800B47C4);
+        /* FAKE(expr): same non-volatile voice view as the range query. */
+        h = ((SpuVoiceRegs *)D_800B47C4)[i].envx;
         test = D_800B4750 & (one << i);
-        /* FAKE(expr): the voice's current envelope volume, through a
-           non-volatile copy of D_800B47C4; indexed as halfwords of D_800B47C4
-           the registers come out differently */
-        h = q->envx;
 
         if (test) {
             if (h)
