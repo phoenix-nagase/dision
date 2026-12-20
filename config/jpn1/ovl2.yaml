@@ -84,5 +84,7 @@ segments:
       - [0x3F084, data]
       - [0x3FA08, .data, menu_actions]
       - [0x3FA30, data]
+      - [0x45728, .data, state_steps]
+      - [0x45770, data]
 
   - [0x46E4C]

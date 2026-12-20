@@ -15,7 +15,7 @@ extern int (*D_80111730[])(void);
 extern int D_80111700[];
 extern int func_800FB330(int);
 extern POLY_G4 *func_800F7244(Ovl2PolySrcG4 *, POLY_G4 *, u_long *);
-extern void func_800F4A78(char *);
+extern void drawOverlayString(char *);
 extern char D_800CD66C[];
 extern char *D_8010EB3C[][3];
 extern int func_800E2494(int);

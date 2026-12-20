@@ -29,7 +29,7 @@ typedef struct {
 extern Ovl2Ent **D_800BCE5C;
 extern int **D_800BCE4C;
 extern void func_800F34B0(int);
-extern void func_800F33F8(int);
+extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
 extern void func_800F3DB4(int);
 extern char D_800CD688[];
@@ -50,7 +50,7 @@ extern int func_800F8FA8(int, int);
 extern int func_800F7EA4(int);
 extern void (*D_8010ECF8[])(void);
 extern POLY_G4 *func_800F7244(Ovl2PolySrcG4 *, POLY_G4 *, u_long *);
-extern void func_800F4A78(char *);
+extern void drawOverlayString(char *);
 extern char D_800CD66C[];
 extern char *D_8010EB3C[][3];
 extern int func_800E2494(int);
@@ -392,8 +392,8 @@ int func_800F60F0(void)
         BGH->f4[i] = func_80027410(0x1000);
     func_800F5AC4();
     func_800F5FF8();
-    func_800F35B8(7);
-    func_800F33F8(1);
+    selectOverlayFont(7);
+    setOverlayTextBlend(1);
     func_800F34C8(1, 1, 1);
     func_800F34B0(1);
     {
@@ -847,8 +847,8 @@ int func_800F7EA4(int p)
     if (OVL2_MN->f10 & 1) {
         d = func_800DEEA8(1);
         off = (25 - d) * (25 - d) * -325 / 625;
-        func_800F35B8(7);
-        func_800F33F8(-1);
+        selectOverlayFont(7);
+        setOverlayTextBlend(-1);
         func_800F34C8(1, 0, 1);
         func_800F34B0(1);
         if (func_800DEE60(1) == 1)
@@ -980,16 +980,16 @@ void func_800F9CF0(void)
     i = OVL2_GS->f1E0[OVL2_GS->fC0];
     if (i <= 0) i = 1;
     if (i >= 0x25) i = 0x24;
-    func_800F35B8(7);
+    selectOverlayFont(7);
     func_800F33D0(0, 0x80, 0);
     func_800F33A8(0xC, 0x40);
-    func_800F4A78(D_800CD66C);
+    drawOverlayString(D_800CD66C);
     func_800F33A8(0xC, 0x60);
-    func_800F4A78(D_8010EB3C[i][0]);
+    drawOverlayString(D_8010EB3C[i][0]);
     func_800F33A8(0xC, 0x70);
-    func_800F4A78(D_8010EB3C[i][1]);
+    drawOverlayString(D_8010EB3C[i][1]);
     func_800F33A8(0xC, 0x90);
-    func_800F4A78(D_8010EB3C[i][2]);
+    drawOverlayString(D_8010EB3C[i][2]);
 }
 
 void func_800F9E68(void)
@@ -1298,8 +1298,8 @@ int func_800FBD74(void)
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
     func_800F3DB4(OVL2_GS->f8);
-    func_800F35B8(7);
-    func_800F33F8(-1);
+    selectOverlayFont(7);
+    setOverlayTextBlend(-1);
     func_800F34C8(1, 1, 1);
     func_800F34B0(1);
     func_800F33D0(0x18, 0xB8, 0xD0);

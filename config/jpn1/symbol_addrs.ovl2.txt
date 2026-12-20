@@ -409,3 +409,15 @@ drawBank1Callbacks = 0x8010AF60;
 drawBank2Callbacks = 0x8010AFE0;
 relocateOffsetList = 0x80027338; // type:func absolute:True
 uploadTim = 0x800271A0; // type:func absolute:True
+
+font4Advances = 0x8010BAD8;
+font3Advances = 0x8010BB38;
+font8Advances = 0x8010BB98;
+font9Advances = 0x8010BBA4;
+font56Advances = 0x8010BBB0;
+selectOverlayFont = 0x800F35B8; // type:func
+drawQuadGlyph = 0x800F4124; // type:func
+setOverlayTextBlend = 0x800F33F8; // type:func
+setOverlayTextHighlight = 0x800F34F4; // type:func
+drawOverlayString = 0x800F4A78; // type:func
+strlen = 0x800ADEF8; // type:func absolute:True
