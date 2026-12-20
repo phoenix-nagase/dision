@@ -6,12 +6,20 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
+extern int CD_init(void);
+extern int CD_initvol(void);
+
 void func_800A2E4C(void);   /* def_cbready */
 void func_800A2E24(void);   /* def_cbsync */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_event", CdInit);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_event", func_800A2DE8);
+int tryCdInit(void)
+{
+    if (CD_init() != 0)
+        return 0;
+    return CD_initvol() == 0;
+}
 
 /* def_cbsync */
 /* Three wrappers that forward one fixed pair of arguments. The last two are
