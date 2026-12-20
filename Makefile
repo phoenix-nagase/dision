@@ -204,6 +204,17 @@ $(BUILD)/%.s.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
 
+# The fixed-point lookup tables live in this unit's read-only data.
+$(BUILD)/src/ace3/game_8002A2C0.c.o: $(BUILD)/angle_tables.inc
+$(BUILD)/angle_tables.inc: scripts/angle_tables.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< > $@.tmp && mv $@.tmp $@
+
+$(BUILD)/src/ace3/angle_pairs.c.o: $(BUILD)/angle_pairs.inc
+$(BUILD)/angle_pairs.inc: scripts/angle_tables.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< --pairs > $@.tmp && mv $@.tmp $@
+
 # C goes through the period toolchain: cpp -> cc1 -> maspsx -> gas. maspsx
 # stands in for Sony's ASPSX (its delay-slot nops, load-delay nops and macro
 # expansions).

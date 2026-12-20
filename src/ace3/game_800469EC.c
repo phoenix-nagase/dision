@@ -1231,7 +1231,7 @@ s32 func_8004966C(s32 i)
     case 0:
         target.vx = p->f68.f0.vx >> 12;
         target.vz = p->f68.f0.vz >> 12;
-        d = obj->f8.vy - func_80030D54(target.vx, target.vz);
+        d = obj->f8.vy - angleAtan2(target.vx, target.vz);
         if (d < 0)
             d = -d;
         if (d > 0x400)
@@ -1407,7 +1407,7 @@ void func_80049C4C(s32 arg0)
         p->f64 = 1;
         break;
     case 1:
-        d = (func_80030D54((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
+        d = (angleAtan2((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
         if (d >= 0x2000) {
             d |= 0xC000;
         }
@@ -1930,7 +1930,7 @@ void func_8004B108(s32 arg0)
             v.vx = e->f8.vx >> 12;
             v.vz = e->f8.vz >> 12;
         }
-        d = (func_80030D54(v.vx, v.vz) - e->f18.vy - 0x2000) & 0x3FFF;
+        d = (angleAtan2(v.vx, v.vz) - e->f18.vy - 0x2000) & 0x3FFF;
         if (d >= 0x2000) {
             d |= 0xC000;
         }

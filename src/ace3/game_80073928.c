@@ -1618,7 +1618,6 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007867C);
 
-extern s16 D_800104AC[];
 
 void func_8007895C(Unk800BCE54_28 *arg0)
 {
@@ -1636,7 +1635,7 @@ void func_8007895C(Unk800BCE54_28 *arg0)
 
     x = D_800BCE54->fC << 6;
     arg0->fB8 = 0;
-    x = ((u16 *)D_800104AC)[x & 0xFC0];
+    x = ((u16 *)angleSinTable)[x & 0xFC0];
     dy = 0x1000 - ((s16)x >> 2);
     dx = -dy;
     dy *= 2;

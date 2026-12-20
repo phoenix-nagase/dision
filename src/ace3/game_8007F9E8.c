@@ -1234,7 +1234,7 @@ void func_8008591C(Unk80085C8C *a0, POLY_FT4 *a1)
         q = a0->f58;
         r = *(s32 *)&a0->f18;
         if (p != q) {
-            q = ((s32 *)D_800B7104)[p];
+            q = ((s32 *)anglePairs)[p];
             a0->f58 = p;
             sn = (u32)q >> 16;
             gte_ctc2(sn | (-q << 16), 0);
@@ -1376,11 +1376,11 @@ void func_800860A4(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     if (n < 0x800) {
         int i = (n >> 1) & 0xFFF;
 
-        hi = 0x1000 - D_800B7106[i * 2];
+        hi = 0x1000 - anglePairCos[i * 2];
     } else {
         int i = ((n - 0x800) >> 1) & 0xFFF;
 
-        hi = D_800B7106[i * 2];
+        hi = anglePairCos[i * 2];
     }
     c = a0->f60;
     gte_lddp(0x1200 - (hi >> 1));
@@ -1700,7 +1700,7 @@ void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     w->f90 = c;
     if (c >= 0xAAB)
         tbl = (s32 *)((char *)tbl + ((b << 1) & 0xC));
-    a = a * *(s16 *)&((s32 *)D_800B7104)[c >> 2] / 4096;
+    a = a * *(s16 *)&((s32 *)anglePairs)[c >> 2] / 4096;
     gte_mfc2_n(b, 19);
     w->f70 = a;
     if (b <= 0)
@@ -2945,7 +2945,7 @@ void func_8008B048(u32 *a0)
         return;
     sp = (Unk8008B048_sp *)0x1F80001C;
     for (i = 0; i < 32; i++) {
-        sp->f24[i] = v = D_800B7104[i * 0x100];
+        sp->f24[i] = v = anglePairs[i * 0x100];
         if (i < 9)
             sp->f24[i + 0x20] = v;
     }
@@ -3143,7 +3143,7 @@ void func_8008B310(Unk8008B310 *a0, s32 a1)
     work->f1C.t[2] = 0;
     gte_SetTransMatrix(m);
     i = 0;
-    sn = D_800B7106;
+    sn = anglePairCos;
     tbl2 = (u16 *)(sn - 1);
     d = ((s32)D_800BCE60->f24 << 6) & 0xFFF;
     x = d << 1;
@@ -3647,7 +3647,7 @@ void func_8008C9D4(Unk8008C9D4 *a0)
     ApplyMatrixSV(m, v, v);
     u = a0->f88;
     i = 0;
-    tbl = (s16 *)D_800B7104;
+    tbl = (s16 *)anglePairs;
     b = tbl + 1;
     a = tbl;
     z = &a0->f88[0].vz;
@@ -3770,7 +3770,7 @@ int func_8008CD80(Unk8008D140_10 *p, s32 sh, int h)
     a = p->f2C;
     c = p->f28;
     gte_rtps_b();
-    a = ((s32 *)D_800B7104)[a & 0xFFF];
+    a = ((s32 *)anglePairs)[a & 0xFFF];
     c <<= sh;
     b = a >> 16;
     a = (short)a;
@@ -3831,11 +3831,11 @@ void func_8008CEFC(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
     *(s32 *)&v[0] = 0;
     one = 0x1000;
     v[0].vz = one;
-    e = ((s32 *)D_800B7104)[(ang >> 1) & 0xFFF];
+    e = ((s32 *)anglePairs)[(ang >> 1) & 0xFFF];
     v[1].vy = 0x40;
     v[1].vz = e >> 16;
     v[1].vx = e;
-    e = ((s32 *)D_800B7104)[ang & 0xFFF];
+    e = ((s32 *)anglePairs)[ang & 0xFFF];
     v[2].vy = 0x96;
     v[2].vz = e >> 16;
     step = one / n;
@@ -3845,13 +3845,13 @@ void func_8008CEFC(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
         a += step;
         p[6] = w;
         gte_rtpt_b();
-        e = ((s32 *)D_800B7104)[a & 0xFFF];
+        e = ((s32 *)anglePairs)[a & 0xFFF];
         v[0].vz = e >> 16;
         v[0].vx = e;
-        e = ((s32 *)D_800B7104)[(a + (ang >> 1)) & 0xFFF];
+        e = ((s32 *)anglePairs)[(a + (ang >> 1)) & 0xFFF];
         v[1].vz = e >> 16;
         v[1].vx = e;
-        e = ((s32 *)D_800B7104)[(a + ang) & 0xFFF];
+        e = ((s32 *)anglePairs)[(a + ang) & 0xFFF];
         v[2].vz = e >> 16;
         v[2].vx = e;
         next = p + 9;

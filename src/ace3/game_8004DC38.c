@@ -39,7 +39,6 @@ Unk800BD030_0 *D_800BD02C;
 extern u8 D_800BCE8E;
 extern u8 D_800C70D0[];
 extern Unk800C67A0 *D_800C67A0[];
-extern s16 D_800104AC[];
 extern u8 D_800B2024[];
 extern s32 D_800B2048[];
 extern s32 D_800B2060[];
@@ -1147,9 +1146,9 @@ void func_80050AC0(s32 arg0)
             p->f44.vz = 0x1000000;
         } else if (k == 4) {
             s32 y, z;
-            p->f44.vx = D_800104AC[((arg0 & 0xF) << 10) & 0x3FFF] << 7;
+            p->f44.vx = angleSinTable[((arg0 & 0xF) << 10) & 0x3FFF] << 7;
             y = (rand() & 0x1FF) - 0x100;
-            z = D_800104AC[(((arg0 & 0xF) << 10) & 0x3FFF) + 0x1000];
+            z = angleSinTable[(((arg0 & 0xF) << 10) & 0x3FFF) + 0x1000];
             p->f44.vy = y << 7;
             p->f44.vz = z << 7;
         }
@@ -1733,9 +1732,9 @@ s32 func_800522B0(s32 arg0)
         o->f38.vz = 0;
         break;
     case 1:
-        o->f38.vx = (q->f8 * D_800104AC[q->f2 & 0x3FFF]) >> 14;
+        o->f38.vx = (q->f8 * angleSinTable[q->f2 & 0x3FFF]) >> 14;
         o->f38.vy = 0;
-        o->f38.vz = (D_800104AC[(q->f2 & 0x3FFF) + 0x1000] * q->f8) >> 14;
+        o->f38.vz = (angleSinTable[(q->f2 & 0x3FFF) + 0x1000] * q->f8) >> 14;
         break;
     case 2:
         o->f38.vx = 0;

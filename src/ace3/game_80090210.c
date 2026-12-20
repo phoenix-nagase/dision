@@ -817,7 +817,7 @@ u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     v = a1->f20;
     gte_ctc2(y << 16 >> 16, 5);
     gte_ctc2(y >> 16, 6);
-    y = ((s32 *)D_800B7104)[v & 0xFFF];
+    y = ((s32 *)anglePairs)[v & 0xFFF];
     gte_mtc2(x, 8);
     gte_mtc2(y << 16 >> 16, 9);
     gte_mtc2(y >> 16, 10);
@@ -835,9 +835,9 @@ u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     a2->f8[0].f0 = clip;
     v = a1->f24;
     gte_rtps_b();
-    x = ((s32 *)D_800B7104)[(v / 3) & 0xFFF];
-    y = ((s32 *)D_800B7104)[(v * 2 / 3) & 0xFFF];
-    v = ((s32 *)D_800B7104)[v & 0xFFF];
+    x = ((s32 *)anglePairs)[(v / 3) & 0xFFF];
+    y = ((s32 *)anglePairs)[(v * 2 / 3) & 0xFFF];
+    v = ((s32 *)anglePairs)[v & 0xFFF];
     a1->f28 = x;
     a1->f2C = y;
     a1->f30 = v;
@@ -955,7 +955,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     v = a1->f20;
     gte_ctc2(y << 16 >> 16, 5);
     gte_ctc2(y >> 16, 6);
-    y = ((s32 *)D_800B7104)[v & 0xFFF];
+    y = ((s32 *)anglePairs)[v & 0xFFF];
     gte_mtc2(x, 8);
     gte_mtc2(y << 16 >> 16, 9);
     gte_mtc2(y >> 16, 10);
@@ -988,7 +988,7 @@ u_long *func_80091A70(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
         p[4] = y;
         if (i & 1)
         {
-            q = (s32 *)D_800B7104;
+            q = (s32 *)anglePairs;
             t2 = q + 0x200;
             k = (i + 1) * 0x100;
             x = q[k];
@@ -1084,7 +1084,7 @@ void func_80091CE8(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk80091A70 *a3
     }
     else
     {
-        y = func_80030EB8((x << 14) / len);
+        y = angleAsin((x << 14) / len);
         a3->f24 = (y >> 2) + 0x400;
         prim = func_800916A8(prim, a3, a1);
         a3->f24 = 0x400 - (y >> 2);
@@ -2767,8 +2767,8 @@ void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
         v1 = -0x1800;
     R_H(r, 1) = (h + v1) >> 2;
     R_H(r, 3) = (h - v1) >> 2;
-    v0 = D_800B7104[a * 2] << 2;
-    tbl2 = (s16 *)(D_800B7104 + 1);
+    v0 = anglePairs[a * 2] << 2;
+    tbl2 = (s16 *)(anglePairs + 1);
     R_H(r, 2) = v0;
     R_H(r, 0) = v0;
     v1 = tbl2[a * 2] << 2;
@@ -2787,7 +2787,7 @@ void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
     gte_swc2o(r, 13, 0x120);
     for (; cnt > 0; cnt--) {
         a = (a + 0x80) & 0xFFF;
-        v0 = D_800B7104[a * 2] << 2;
+        v0 = anglePairs[a * 2] << 2;
         R_H(r, 2) = v0;
         R_H(r, 0) = v0;
         v1 = tbl2[a * 2] << 2;
@@ -3447,7 +3447,7 @@ void func_800976F8(void)
     p1 = base->f6C[0];
     gte_rtps_b();
     for (; i < 24; i++) {
-        base->fC[i] = ((s32 *)D_800B7104)[(i << 12) / 24];
+        base->fC[i] = ((s32 *)anglePairs)[(i << 12) / 24];
     }
     gte_cfc2_n(flag, 31);
     if (flag < 0) {
@@ -3719,7 +3719,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     {
         a = 0x800;
     }
-    w = ((s16 *)&((s32 *)D_800B7104)[a & 0xFFF])[1];
+    w = ((s16 *)&((s32 *)anglePairs)[a & 0xFFF])[1];
     if (w < 0)
     {
         w = -w;
@@ -3848,7 +3848,7 @@ void func_80098414(Unk1F800000_962B8 *sp, s32 t)
 
     buf = (Unk8009830C *)((char *)sp + 0x1C);
     gte_ReadRotMatrix(buf);
-    v = ((s16 *)D_800B7104)[((t << 6) & 0x1FC0) + 1];
+    v = ((s16 *)anglePairs)[((t << 6) & 0x1FC0) + 1];
     w = sp->f1A;
     x0 = (v + 0x1000) / 64 + 0x80;
     gte_ctc2(x0, 26);
@@ -3857,7 +3857,7 @@ void func_80098414(Unk1F800000_962B8 *sp, s32 t)
     for (i = 0, k = 0; i < 20; k++)
     {
         i++;
-        ((s16 *)buf)[k * 2 + 0x26] = (w = ((s32 *)D_800B7104)[k * 0xCC]) >> 17;
+        ((s16 *)buf)[k * 2 + 0x26] = (w = ((s32 *)anglePairs)[k * 0xCC]) >> 17;
         ((s16 *)buf)[k * 2 + 0x27] = (s16)w >> 1;
     }
     ((s32 *)buf)[i + 0x13] = ((s32 *)buf)[0x13];

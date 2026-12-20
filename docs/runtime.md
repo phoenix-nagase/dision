@@ -28,3 +28,20 @@ At 8011B690, `ovl3UploadImages` builds rectangles in the array at 8011E99C. The 
 The 19 source ranges span 319424 distinct bytes. Compute the transfer size as width × height × 2. Width counts 16-bit VRAM words. Pixel depth must come from the drawing commands. The final transfer reads 16 colors from 800F900C into VRAM at (320, 480). The drawing code at 8011B5C4 packs the same coordinates into a CLUT identifier.
 
 For a renderer test, record the source, x, y, width and height of each transfer and the two synchronization points. The palette source lies between earlier image sources in memory. Walking the sources in address order would change the sequence. Keep the original upload order and obtain the bytes from the player's disc.
+
+## ACE3 fixed-point angles
+
+The game uses two angle scales. Keep the table index and amplitude scale together when porting a caller.
+
+| Symbol | Address | Domain | Output |
+| --- | --- | --- | --- |
+| angleSinTable | 800104AC | 16384 steps per turn, plus a quarter turn | Signed sine scaled by 16384 |
+| angleAtanTable | 8001A4B0 | Ratio from 0 through 2048, divided by 2048 | First octant in 16384 steps per turn |
+| angleAsinTable | 8001B4B4 | Magnitude from 0 through 16384, divided by 16384 | First quadrant in 16384 steps per turn |
+| anglePairs | 800B7104 | 4096 steps per turn | Signed sine and cosine scaled by 4096 |
+
+The [generator](../scripts/angle_tables.py) computes the tables without reading a disc. For the first three, the last halfword repeats the endpoint. The positive peak of the large sine table reaches 16384 only within three samples of a quarter turn. Ordinary rounding would produce 51 additional full-scale entries across the table. The negative peak uses ordinary rounding. This reproduces the observed values. The original table generation method is unknown.
+
+At 80030D54, `angleAtan2(y, x)` folds the input into an octant, uses integer division for the ratio, then restores the quadrant. It returns zero at the origin and wraps the negative x axis to -8192. At 80030EB8, `angleAsin` clamps the magnitude to 16384 and restores the sign.
+
+For the packed table, the low halfword is sine and the high halfword is cosine. The symbol `anglePairCos` at 800B7106 points into the first pair. A host implementation should preserve the signed interpretation of each halfword and the low/high order of packed reads. At index 0 the packed value is 0x10000000 and at index 1024 it is 0x00001000.

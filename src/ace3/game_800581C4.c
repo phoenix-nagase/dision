@@ -697,7 +697,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B5BC);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B648);
 
 extern Unk800B3B94 D_800B3B94[];
-extern const s16 D_800104AC[];
 extern Unk80071770 D_800C79B0;
 u8 D_800BD05C;
 void func_800428EC(void);
@@ -852,8 +851,8 @@ void func_8005B654(void)
             angle = entry->f10.vy + offset;
             pose.f10.vy = angle - 0x2000;
         }
-        x = radius * D_800104AC[angle & 0x3FFF];
-        z = radius * D_800104AC[(angle & 0x3FFF) + 0x1000];
+        x = radius * angleSinTable[angle & 0x3FFF];
+        z = radius * angleSinTable[(angle & 0x3FFF) + 0x1000];
         pose.f0.vx += x >> 2;
         pose.f0.vz += z >> 2;
     } else if (flags & 0xC00) {
@@ -4345,9 +4344,9 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
         r = D_800C6D60.f8 * fade >> 8;
         g = D_800C6D60.f9 * fade >> 8;
         b = D_800C6D60.fA * fade >> 8;
-        y = -D_800104AC[angles->vx & 0x3FFF] >> 4;
+        y = -angleSinTable[angles->vx & 0x3FFF] >> 4;
         v[0].vy = v[1].vy = v[2].vy = y;
-        z = D_800104AC[(angles->vx & 0x3FFF) + 0x1000] >> 4;
+        z = angleSinTable[(angles->vx & 0x3FFF) + 0x1000] >> 4;
         v[0].vz = v[1].vz = v[2].vz = z;
         if (!angles->vx) {
             delta = angles->vx - pitch;
@@ -4391,8 +4390,8 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     v[0].vx = -208;
     v[1].vx = -192;
     v[2].vx = -152;
-    v[0].vy = -D_800104AC[angles->vx & 0x3FFF] >> 4;
-    v[0].vz = D_800104AC[(angles->vx & 0x3FFF) + 0x1000] >> 4;
+    v[0].vy = -angleSinTable[angles->vx & 0x3FFF] >> 4;
+    v[0].vz = angleSinTable[(angles->vx & 0x3FFF) + 0x1000] >> 4;
     v[1].vy = v[0].vy;
     v[2].vy = v[0].vy;
     v[1].vz = v[0].vz;
@@ -4483,13 +4482,13 @@ s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
 
     dir = angle >> 11;
     if (angle & 0x800) {
-        x0 = D_800104AC[(angle - 192) & 0x3FFF] >> 3;
-        x1 = D_800104AC[angle & 0x3FFF] >> 3;
-        z0 = D_800104AC[((angle - 192) & 0x3FFF) + 0x1000] >> 3;
-        x2 = D_800104AC[(angle + 192) & 0x3FFF] >> 3;
-        y = ((D_800104AC[-ctx->angles->vx & 0x3FFF] >> 2) * 3) >> 2;
-        z1 = D_800104AC[(angle & 0x3FFF) + 0x1000] >> 3;
-        z2 = D_800104AC[((angle + 192) & 0x3FFF) + 0x1000] >> 3;
+        x0 = angleSinTable[(angle - 192) & 0x3FFF] >> 3;
+        x1 = angleSinTable[angle & 0x3FFF] >> 3;
+        z0 = angleSinTable[((angle - 192) & 0x3FFF) + 0x1000] >> 3;
+        x2 = angleSinTable[(angle + 192) & 0x3FFF] >> 3;
+        y = ((angleSinTable[-ctx->angles->vx & 0x3FFF] >> 2) * 3) >> 2;
+        z1 = angleSinTable[(angle & 0x3FFF) + 0x1000] >> 3;
+        z2 = angleSinTable[((angle + 192) & 0x3FFF) + 0x1000] >> 3;
         top = y - 144;
 
         v[0].vx = x0;
@@ -4520,12 +4519,12 @@ s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
         D_800BD074->textured++;
         COMPASS_QUAD(1, 2, 4, 5, 1);
     } else {
-        x0 = D_800104AC[(angle - 128) & 0x3FFF] >> 3;
-        x1 = D_800104AC[(angle + 128) & 0x3FFF] >> 3;
-        z0 = D_800104AC[((angle - 128) & 0x3FFF) + 0x1000] >> 3;
-        y = ((D_800104AC[-ctx->angles->vx & 0x3FFF] >> 2) * 3) >> 2;
+        x0 = angleSinTable[(angle - 128) & 0x3FFF] >> 3;
+        x1 = angleSinTable[(angle + 128) & 0x3FFF] >> 3;
+        z0 = angleSinTable[((angle - 128) & 0x3FFF) + 0x1000] >> 3;
+        y = ((angleSinTable[-ctx->angles->vx & 0x3FFF] >> 2) * 3) >> 2;
         top = y - 196;
-        z1 = D_800104AC[((angle + 128) & 0x3FFF) + 0x1000] >> 3;
+        z1 = angleSinTable[((angle + 128) & 0x3FFF) + 0x1000] >> 3;
         v[0].vx = x0;
         v[0].vz = z0;
         v[1].vx = x1;
@@ -4587,11 +4586,11 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
             return 0;
     }
     func_80044F94(&D_800BCE54->f28->f4, &D_800BCE5C[D_800C6D60.fE]->f8, &scratch.view.local);
-    angle = func_80030D54(scratch.view.local.vx, scratch.view.local.vy);
-    elevation = func_80030D54(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
+    angle = angleAtan2(scratch.view.local.vx, scratch.view.local.vy);
+    elevation = angleAtan2(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
                                         scratch.view.local.vy * scratch.view.local.vy),
                               scratch.view.local.vz);
-    height = D_800104AC[(elevation >> 1) & 0x3FFF] >> 9;
+    height = angleSinTable[(elevation >> 1) & 0x3FFF] >> 9;
     scratch.xy[0].vx = 0;
     width = height;
     scratch.xy[0].vy = width;
@@ -4604,8 +4603,8 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
     scratch.xy[2].vx = -width;
     scratch.xy[1].vy = 0;
     scratch.xy[2].vy = 0;
-    sine = D_800104AC[angle & 0x3FFF];
-    cosine = D_800104AC[(angle & 0x3FFF) + 0x1000];
+    sine = angleSinTable[angle & 0x3FFF];
+    cosine = angleSinTable[(angle & 0x3FFF) + 0x1000];
     dx = ((sine * 3) >> 10) + 160;
     dy = ((cosine * 3) >> 10) + 120;
     for (i = 0; i < 3; i++) {

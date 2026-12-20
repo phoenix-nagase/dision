@@ -5,10 +5,15 @@
 
 #include "structs.h"
 
+/* One full turn and one unit of amplitude both use 0x4000. */
+extern const s16 angleSinTable[];
+extern const s16 angleAtanTable[];
+extern const s16 angleAsinTable[];
+
 extern s16 D_800B6DD4[];
 /* Packed trigonometric table. The second label starts at the high halfword. */
-extern u16 D_800B7104[];
-extern s16 D_800B7106[];
+extern u16 anglePairs[];
+extern s16 anglePairCos[];
 
 Unk800BCE4C **D_800BCE4C;
 Unk800BCE54 *D_800BCE54;
