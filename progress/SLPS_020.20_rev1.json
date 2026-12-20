@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 510640,
+"matched_code": 513524,
 "total_data": 1230112,
 "matched_data": 218128,
 "total_functions": 3049,
-"matched_functions": 1961,
-"complete_code": 8812,
+"matched_functions": 1988,
+"complete_code": 10736,
 "complete_data": 264,
 "total_units": 230,
-"complete_units": 56,
-"fuzzy_match_percent": 52.216950261780106,
-"matched_code_percent": 52.216950261780106,
+"complete_units": 73,
+"fuzzy_match_percent": 52.51186191099477,
+"matched_code_percent": 52.51186191099477,
 "matched_data_percent": 17.732369085091438,
-"matched_functions_percent": 64.31616923581502,
-"complete_code_percent": 0.9010962041884817,
+"matched_functions_percent": 65.20170547720564,
+"complete_code_percent": 1.0978403141361257,
 "complete_data_percent": 0.021461460419864208
 },
 "units": [
@@ -2466,16 +2466,16 @@
 {
 "name": "main/libpad_padcmd",
 "measures": {
-"fuzzy_match_percent": 9.380234505862646,
+"fuzzy_match_percent": 13.40033500837521,
 "total_code": 2388,
-"matched_code": 224,
-"matched_code_percent": 9.380234505862646,
+"matched_code": 320,
+"matched_code_percent": 13.40033500837521,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 20,
-"matched_functions": 9,
-"matched_functions_percent": 45.0,
+"matched_functions": 10,
+"matched_functions_percent": 50.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2592,7 +2592,7 @@
 {
 "name": "func_80135E54",
 "size": 96,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148752980
 }
@@ -2784,16 +2784,16 @@
 {
 "name": "main/libpad_padif",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 12.698412698412698,
 "total_code": 1512,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 192,
+"matched_code_percent": 12.698412698412698,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 5,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 20.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2822,7 +2822,7 @@
 {
 "name": "func_80136088",
 "size": 192,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148753544
 }
@@ -2856,16 +2856,16 @@
 {
 "name": "main/libpad_padmain",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 4.326923076923077,
 "total_code": 3328,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 144,
+"matched_code_percent": 4.326923076923077,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 13,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 7.6923076923076925,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2966,7 +2966,7 @@
 {
 "name": "_padClrIntSio0",
 "size": 144,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148750640
 }
@@ -2992,29 +2992,29 @@
 {
 "name": "main/libpad_waitrc2",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 192,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 192,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 192,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "setRC2wait",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148754776
 }
@@ -3022,14 +3022,14 @@
 {
 "name": "chkRC2wait",
 "size": 160,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148754808
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -3376,36 +3376,36 @@
 {
 "name": "main/libsnd_ssinit_c",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 56,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 56,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 56,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsInit",
 "size": 56,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148717784
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -3416,36 +3416,36 @@
 {
 "name": "main/libsnd_sssattr",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 192,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 192,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 192,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsSetSerialAttr",
 "size": 192,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148718088
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -3456,36 +3456,36 @@
 {
 "name": "main/libsnd_sssmv",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 80,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 80,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 80,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsSetMVol",
 "size": 80,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148718280
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -3496,16 +3496,16 @@
 {
 "name": "main/libsnd_ssstart",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 8.290155440414507,
 "total_code": 772,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 64,
+"matched_code_percent": 8.290155440414507,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 5,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 40.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -3526,7 +3526,7 @@
 {
 "name": "SsStart",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148718920
 }
@@ -3534,7 +3534,7 @@
 {
 "name": "SsStart2",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148718952
 }
@@ -3624,36 +3624,36 @@
 {
 "name": "main/libsnd_sssv",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 260,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 260,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 260,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsSetSerialVol",
 "size": 260,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148723656
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4206,36 +4206,36 @@
 {
 "name": "main/libsnd_vs_vab",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 128,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 128,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 128,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsVabClose",
 "size": 128,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733592
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4358,36 +4358,36 @@
 {
 "name": "main/libsnd_vs_vtb",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 192,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 192,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 192,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsVabTransBody",
 "size": 192,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148734984
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4398,36 +4398,36 @@
 {
 "name": "main/libsnd_vs_vtc",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 40,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 40,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 40,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsVabTransCompleted",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148735176
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -5196,36 +5196,36 @@
 {
 "name": "main/libspu_s_snv",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 36,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 36,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 36,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetNoiseVoice",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148740440
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -5236,36 +5236,36 @@
 {
 "name": "main/libspu_s_srv",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 36,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 36,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 36,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetReverbVoice",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148741272
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -5276,36 +5276,36 @@
 {
 "name": "main/libspu_s_stm",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 48,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 48,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 48,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetTransferMode",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148743016
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -5316,36 +5316,36 @@
 {
 "name": "main/libspu_s_stsa",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 92,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 92,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 92,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetTransferStartAddr",
 "size": 92,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148742920
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -20447,16 +20447,16 @@
 {
 "name": "ace3/libpad_padcmd",
 "measures": {
-"fuzzy_match_percent": 7.301173402868318,
+"fuzzy_match_percent": 10.430247718383312,
 "total_code": 3068,
-"matched_code": 224,
-"matched_code_percent": 7.301173402868318,
+"matched_code": 320,
+"matched_code_percent": 10.430247718383312,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 20,
-"matched_functions": 9,
-"matched_functions_percent": 45.0,
+"matched_functions": 10,
+"matched_functions_percent": 50.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -20573,7 +20573,7 @@
 {
 "name": "func_8009DCC4",
 "size": 96,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148129988
 }
@@ -20837,16 +20837,16 @@
 {
 "name": "ace3/libpad_padmain",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 4.0862656072644725,
 "total_code": 3524,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 144,
+"matched_code_percent": 4.0862656072644725,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 13,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 7.6923076923076925,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -20947,7 +20947,7 @@
 {
 "name": "_padClrIntSio0",
 "size": 144,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148124188
 }
@@ -21069,16 +21069,16 @@
 {
 "name": "ace3/libpad_padseqd",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 18.6046511627907,
 "total_code": 1204,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 224,
+"matched_code_percent": 18.6046511627907,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 5,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 20.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21115,7 +21115,7 @@
 {
 "name": "_dirFailAuto",
 "size": 224,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148132824
 }
@@ -21141,29 +21141,29 @@
 {
 "name": "ace3/libpad_waitrc2",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 192,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 192,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 192,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "setRC2wait",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148133104
 }
@@ -21171,14 +21171,14 @@
 {
 "name": "chkRC2wait",
 "size": 160,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148133136
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -22071,36 +22071,36 @@
 {
 "name": "ace3/libspu_s_sr",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 204,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 204,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 204,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetReverb",
 "size": 204,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148138472
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -22231,36 +22231,36 @@
 {
 "name": "ace3/libspu_s_srv",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 36,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 36,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 36,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetReverbVoice",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148141560
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -22271,36 +22271,36 @@
 {
 "name": "ace3/libspu_s_stm",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 48,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 48,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 48,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetTransferMode",
 "size": 48,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148143832
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -22311,36 +22311,36 @@
 {
 "name": "ace3/libspu_s_stsa",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 92,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 92,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 92,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuSetTransferStartAddr",
 "size": 92,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148143736
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -32348,20 +32348,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 13308,
+"matched_code": 15156,
 "total_data": 637904,
 "matched_data": 214420,
 "total_functions": 367,
-"matched_functions": 150,
-"complete_code": 4048,
+"matched_functions": 168,
+"complete_code": 5400,
 "complete_data": 132,
 "total_units": 95,
-"complete_units": 22,
-"fuzzy_match_percent": 17.111556858509488,
-"matched_code_percent": 17.111556858509488,
+"complete_units": 34,
+"fuzzy_match_percent": 19.487733374479248,
+"matched_code_percent": 19.487733374479248,
 "matched_data_percent": 33.61320825704181,
-"matched_functions_percent": 40.87193460490463,
-"complete_code_percent": 5.204958082600422,
+"matched_functions_percent": 45.776566757493185,
+"complete_code_percent": 6.943372936275266,
 "complete_data_percent": 0.020692768817878553
 }
 },
@@ -32370,20 +32370,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 307720,
+"matched_code": 308756,
 "total_data": 202204,
 "matched_data": 2728,
 "total_functions": 1726,
-"matched_functions": 1064,
-"complete_code": 4764,
+"matched_functions": 1073,
+"complete_code": 5336,
 "complete_data": 132,
 "total_units": 113,
-"complete_units": 34,
-"fuzzy_match_percent": 54.279646367363064,
-"matched_code_percent": 54.279646367363064,
+"complete_units": 39,
+"fuzzy_match_percent": 54.462389489800955,
+"matched_code_percent": 54.462389489800955,
 "matched_data_percent": 1.349132559197642,
-"matched_functions_percent": 61.64542294322132,
-"complete_code_percent": 0.8403361344537815,
+"matched_functions_percent": 62.16685979142526,
+"complete_code_percent": 0.9412329163403397,
 "complete_data_percent": 0.06528060770311171
 }
 },

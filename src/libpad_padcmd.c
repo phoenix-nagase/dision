@@ -50,7 +50,19 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padSetMainMode);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135E00);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_80135E54);
+extern void (*D_80194EAC)(void *);
+
+int func_80135E54(u8 *p)
+{
+    if (p[0x53] != 0) {
+        if (p[0x46] == 2)
+            return 1;
+        p[0x46] = 0xFE;
+        return 0;
+    }
+    D_80194EAC(p);
+    return 0;
+}
 
 void _padCmdParaMode(PadCmdParaMode *p, unsigned char c) {
     p->b36 = 0x43;

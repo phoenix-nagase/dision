@@ -169,8 +169,10 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # other pops it in the delay slot, and a store before a `jal` is in its slot.
 # Choose by object. For example, VSync matches GCC 2.7.2-psx, while
 # the LIBC2 comparison routines need the CDK build below.
-MAIN_SDK    := libc2_ctype libc2_strcmp libc2_strncmp libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
-ACE3_SDK    := libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3 libc2_ctype libc2_strcmp libc2_strncmp libc2_puts libgpu_p00 libpad_padcmd libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry libapi_counter libspu_sr_gaks
+MAIN_SDK    := libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_sssv libsnd_vs_vab libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
+               libc2_ctype libc2_strcmp libc2_strncmp libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
+ACE3_SDK    := libpad_padmain libpad_padseqd libpad_waitrc2 libspu_s_sr libspu_s_srv libspu_s_stm libspu_s_stsa \
+               libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3 libc2_ctype libc2_strcmp libc2_strncmp libc2_puts libgpu_p00 libpad_padcmd libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry libapi_counter libspu_sr_gaks
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
 $(SDK_OBJS): ASSEMBLER := gas
@@ -181,9 +183,12 @@ $(SDK_OBJS): ASSEMBLER := gas
 # does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
 # them by symbol). Every C function of the units named here matches with it.
 # The signed-byte comparisons in LIBC2 also match this compiler.
-CDK_SDK     := libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_puts
-CDK_ACE3    := libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
-CDK_OBJS    := $(CDK_ACE3:%=$(BUILD)/src/ace3/%.c.o) $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
+CDK_SDK     := libpad_padcmd libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
+               libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_puts
+CDK_ACE3    := libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
+CDK_MAIN    := libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_sssv libsnd_vs_vab libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
+CDK_OBJS    := $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
+               $(CDK_ACE3:%=$(BUILD)/src/ace3/%.c.o) $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
 
