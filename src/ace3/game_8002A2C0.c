@@ -20,7 +20,10 @@ u8 D_800BCEA1;
 u8 D_800BCEA2;
 u8 D_800BCEA3;
 extern Unk800C65F0 D_800C65F0;
-extern Unk800C5A10 D_800C5A10[];
+static Unk800C5A10 D_800C5A10[144];
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(D_800C5A10) == 0xB40, "record table extent");
+#endif
 Unk800BCE94 D_800BCE94;
 extern Unk800B03AC D_800B03AC[];
 Unk800BCE88 *D_800BCE88;

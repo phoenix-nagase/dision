@@ -11,7 +11,36 @@
 /* Used by this file alone; defined in another. */
 extern char D_80010000[];
 extern int D_800B01C4[];
-int *D_800BCE58;
+typedef struct {
+    DRAWENV *draw;
+    DISPENV *display;
+    u_long ot[3];
+    u_long packets[1024];
+} GameFrame;
+
+typedef struct {
+    DRAWENV draw[3];
+    DISPENV display[3];
+    Unk800BCE48 control;
+    u8 pad168[0x70];
+    GameFrame frames[2];
+    Unk800BCE60 state;
+    u8 pad3238[0x94];
+    Unk800BCE50 scene;
+    u8 pad3330[0x18];
+} GameDisplay;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(GameFrame) == 0x1014, "frame stride");
+_Static_assert(__builtin_offsetof(GameDisplay, control) == 0x150, "control");
+_Static_assert(__builtin_offsetof(GameDisplay, frames) == 0x1D8, "frames");
+_Static_assert(__builtin_offsetof(GameDisplay, state) == 0x2200, "state");
+_Static_assert(__builtin_offsetof(GameDisplay, scene) == 0x32CC, "scene");
+_Static_assert(sizeof(GameDisplay) == 0x3348, "display extent");
+#endif
+
+static GameDisplay gameDisplay;
+GameFrame *gameFrames;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 
@@ -66,7 +95,7 @@ void func_80025EA0(void)
     func_800271A0(a[2]);
     func_8002722C(func_80027338((void *)a[3]), *(s32 *)a[3]);
     DrawSync(0);
-    func_800275C8();
+    initTextQueue();
 }
 
 void func_80025F68(void)
@@ -101,19 +130,19 @@ s32 func_80026044(void)
     return 0x60000004;
 }
 
-void func_80026050(void)
+void beginGameFrame(void)
 {
     int *s = (int *)D_800BCE60;
     int x = s[1] ^ 1;
-    int *p = D_800BCE58 + x * 1029;
+    GameFrame *p = &gameFrames[x];
     int *q;
 
     s[1] = x;
-    q = p + 2;
+    q = (int *)p->ot;
     s[3] = (int)q;
-    s[2] = (int)(p + 3);
-    s[4] = (int)(p + 4);
-    s[5] = (int)(p + 5);
+    s[2] = (int)&p->ot[1];
+    s[4] = (int)&p->ot[2];
+    s[5] = (int)p->packets;
     ClearOTagR((u_long *)q, 3);
 }
 
@@ -125,17 +154,17 @@ typedef struct {
     int f28;
 } FrameCounters;
 
-void func_800260C0(void)
+void presentGameFrame(void)
 {
-    char *s;
+    GameFrame *frame;
     int f0;
     FrameCounters *p;
 
-    s = (char *)D_800BCE58 + ((FrameCounters *)D_800BCE60)->f4 * 0x1014;
-    PutDispEnv(*(void **)(s + 4));
-    PutDrawEnv(*(void **)s);
+    frame = &gameFrames[((FrameCounters *)D_800BCE60)->f4];
+    PutDispEnv(frame->display);
+    PutDrawEnv(frame->draw);
     if (~((FrameCounters *)D_800BCE60)->f0 & 4) {
-        DrawOTag((u_long *)(s + 0x10));
+        DrawOTag(&frame->ot[2]);
     }
     p = (FrameCounters *)D_800BCE60;
     f0 = p->f0;

@@ -1076,17 +1076,17 @@ void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 button
 
 void func_80077460(char *arg)
 {
-    char *p;
+    int x;
 
-    p = func_80027608(0xE6, 0xB4, D_800BCE24) + 0xC;
-    func_800277F0(p, 0xB4, *(int *)(arg + 0x00), 8);
-    func_800277F0(p, 0xBA, *(int *)(arg + 0x50), 8);
-    func_800276C8(p, 0xC0, *(int *)(arg + 0x04) >> 12, 0x207);
-    func_800276C8(p, 0xC6, *(int *)(arg + 0x08) >> 12, 0x207);
-    func_800276C8(p, 0xCC, *(int *)(arg + 0x0C) >> 12, 0x207);
-    func_800276C8(p, 0xD2, *(short *)(arg + 0x14), 0x207);
-    func_800276C8(p, 0xD8, *(short *)(arg + 0x16), 0x207);
-    func_800276C8(p, 0xDE, *(short *)(arg + 0x18), 0x207);
+    x = queueText(0xE6, 0xB4, D_800BCE24) + 0xC;
+    queueHex(x, 0xB4, *(int *)(arg + 0x00), 8);
+    queueHex(x, 0xBA, *(int *)(arg + 0x50), 8);
+    queueDecimal(x, 0xC0, *(int *)(arg + 0x04) >> 12, 0x207);
+    queueDecimal(x, 0xC6, *(int *)(arg + 0x08) >> 12, 0x207);
+    queueDecimal(x, 0xCC, *(int *)(arg + 0x0C) >> 12, 0x207);
+    queueDecimal(x, 0xD2, *(short *)(arg + 0x14), 0x207);
+    queueDecimal(x, 0xD8, *(short *)(arg + 0x16), 0x207);
+    queueDecimal(x, 0xDE, *(short *)(arg + 0x18), 0x207);
 }
 
 void func_8007754C(Unk800BCE54_28 *p, int flags)

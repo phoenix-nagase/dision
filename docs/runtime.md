@@ -45,3 +45,19 @@ The [generator](../scripts/angle_tables.py) computes the tables without reading 
 At 80030D54, `angleAtan2(y, x)` folds the input into an octant, uses integer division for the ratio, then restores the quadrant. It returns zero at the origin and wraps the negative x axis to -8192. At 80030EB8, `angleAsin` clamps the magnitude to 16384 and restores the sign.
 
 For the packed table, the low halfword is sine and the high halfword is cosine. The symbol `anglePairCos` at 800B7106 points into the first pair. A host implementation should preserve the signed interpretation of each halfword and the low/high order of packed reads. At index 0 the packed value is 0x10000000 and at index 1024 it is 0x00001000.
+
+## Resident display and text state
+
+The display setup at 800257E8 uses the storage at 800BD0D0. Its three draw environments start at offsets 0, 5C and B8. The display environments start at 114, 128 and 13C. The final environment ends at 150. The region between control state and the frame pair includes fields whose meanings are still open.
+
+The pointer at 800BCE58 selects the frame pair at offset 1D8. Each frame spans 1014 hex bytes. It has two environment pointers, three ordering table words and 1024 packet words. The second frame ends at offset 2200 where the shared game state begins. The scene pointer is set to offset 32CC.
+
+- At 80026050, `beginGameFrame` toggles the frame index, resets three links with ClearOTagR and points the packet cursor just past them.
+- At 800260C0, `presentGameFrame` installs both environments. Flag 4 suppresses DrawOTag. Counter updates still run.
+- A host port needs to separate native pointer sizes from these PS1 offsets. Check alternating frame indices, the ordering table head at word 4 and the initial packet cursor at word 5.
+
+The text queue at 800C04E8 holds up to 450 glyphs. Each queued character advances x by six. The next glyph after capacity is reached leaves x unchanged. Three palette choices supply the upper half of the packed UV and CLUT word. Emitting the sprites writes five words per glyph, appends a two-word draw mode command and clears the count. Check empty, full and one-over-capacity strings.
+
+## Paired CD reads
+
+At 8002AE0C, the loader divides the arena at 800C1408 into halves at 800C1408 and 800C3408. It calls the blocking read helper at 8002AD90 for four 2048-byte sectors per half. Check that the second read preserves the first half and ends immediately before 800C5408.

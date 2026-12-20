@@ -6,7 +6,12 @@
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
-Unk800BCB98 *D_800BCB98;
+static TextQueue textQueueStorage;
+TextQueue *textQueue;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(TextQueue) == 0xE24, "glyph queue extent");
+#endif
 Unk800BCB84 *D_800BCB84;
 extern Unk800B01D4 D_800B01D4[];
 extern char D_80010030[];
@@ -277,31 +282,31 @@ int *func_8002759C(int *dst, int *src, int n)
     return dst;
 }
 
-int func_800275C8(void)
+void initTextQueue(void)
 {
-    Unk800BCB98 *g = D_800BCB98;
+    TextQueue *g = textQueue;
 
     D_800BCE68 = 0x100010;
-    g->fE14[0] = 0x56140000;
-    g->fE14[1] = 0x56540000;
-    g->f0 = 0;
-    g->fE14[2] = 0x56940000;
-    g->fE20 = 0;
+    g->palettes[0] = 0x56140000;
+    g->palettes[1] = 0x56540000;
+    g->count = 0;
+    g->palettes[2] = 0x56940000;
+    g->paletteIndex = 0;
 }
 
-void func_800275FC(s32 arg0)
+void setTextPalette(s32 arg0)
 {
-    D_800BCB98->fE20 = arg0;
+    textQueue->paletteIndex = arg0;
 }
 
-char *func_80027608(int x, int y, char *str)
+int queueText(int x, int y, char *str)
 {
     u8 *s = (u8 *)str;
     s32 c = *s++;
-    Unk800BCB98 *g = D_800BCB98;
-    s32 n = g->f0;
-    Unk800BCB98_4 *e = &g->f4[n];
-    s32 clut = g->fE14[g->fE20];
+    TextQueue *g = textQueue;
+    s32 n = g->count;
+    TextGlyph *e = &g->glyphs[n];
+    s32 clut = g->palettes[g->paletteIndex];
     s32 u;
     s32 v;
     int yh = y << 16;
@@ -317,21 +322,21 @@ char *func_80027608(int x, int y, char *str)
         v = c >> 4;
         u = u * 4 + u * 2;
         v = (v * 4 + v * 2 + 0x40) << 8;
-        e->f0 = (x & 0xFFFF) | yh;
+        e->xy = (x & 0xFFFF) | yh;
         x += 6;
-        e->f4 = u | v | clut;
+        e->uvClut = u | v | clut;
         e++;
         c = *s++;
     }
-    D_800BCB98->f0 = n;
-    return (char *)x;
+    textQueue->count = n;
+    return x;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_800276C8);
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", queueDecimal);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010124);
 
-s32 func_800277F0(char *x, int y, int val, int digits)
+s32 queueHex(int x, int y, int val, int digits)
 {
     Unk80010124 hex = D_80010124[0];
     char buf[12];
@@ -346,21 +351,21 @@ s32 func_800277F0(char *x, int y, int val, int digits)
         *--p = hex.c[val & 0xF];
         val >>= 4;
     }
-    return (s32)func_80027608((int)x, y, p);
+    return queueText(x, y, p);
 }
 
-u32 *func_800278A8(u32 *ot, u32 *prim)
+u32 *emitTextSprites(u32 *ot, u32 *prim)
 {
-    Unk800BCB98_4 *e;
+    TextGlyph *e;
     s32 i;
     s32 n;
 
-    n = D_800BCB98->f0;
-    e = D_800BCB98->f4;
+    n = textQueue->count;
+    e = textQueue->glyphs;
     for (i = 0; i < n; i++) {
         prim[1] = 0x64808080;
-        prim[2] = e->f0;
-        prim[3] = e->f4;
+        prim[2] = e->xy;
+        prim[3] = e->uvClut;
         e++;
         prim[4] = 0x60006;
         *prim = *ot | 0x04000000;
@@ -371,7 +376,7 @@ u32 *func_800278A8(u32 *ot, u32 *prim)
     prim[1] = 0xE1000015;
     addPrim(ot, prim);
     D_800BCE68 = 0x100010;
-    D_800BCB98->f0 = 0;
+    textQueue->count = 0;
     return prim + 2;
 }
 
