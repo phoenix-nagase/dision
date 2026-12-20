@@ -78,5 +78,11 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0x3D7C0, data]
+      - [0x3EC84, .data, menu_steps]
+      - [0x3EC98, data]
+      - [0x3EEF8, .data, draw_completions]
+      - [0x3F084, data]
+      - [0x3FA08, .data, menu_actions]
+      - [0x3FA30, data]
 
   - [0x46E4C]

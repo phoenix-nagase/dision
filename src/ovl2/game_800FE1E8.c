@@ -2757,7 +2757,7 @@ int func_80108334(void)
             return 0;
         if (func_800DEE84(2) == 0) {
             s1 = *(int *)(D_800BCE50 + 0x60);
-            t = (int *)func_80027338(*(int *)func_80027338(s1));
+            t = (int *)relocateOffsetList(*(int *)relocateOffsetList(s1));
             func_800ED0D4(t[0]);
             func_800AFD08(t[1], (int)D_80112E30);
             *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20) = D_80112E30;

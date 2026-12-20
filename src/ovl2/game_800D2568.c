@@ -3281,12 +3281,12 @@ void func_800DDFA4(void)
         return;
     t = *(int *)(D_800BCE50 + 0x60);
     (*pp)[10] = t;
-    s0 = (int *)func_80027338(t);
+    s0 = (int *)relocateOffsetList(t);
     func_800ECDA8(s0[2]);
     func_80027538(s0[2]);
-    t = func_80027338(s0[0]);
+    t = relocateOffsetList(s0[0]);
     (*pp)[0x75] = t;
-    t = func_80027338(s0[1]);
+    t = relocateOffsetList(s0[1]);
     (*pp)[0x77] = t;
     D_80112DDC[1]++;
 }
@@ -3362,9 +3362,9 @@ int func_800DE188(void)
         OVL2_GS->f50 = 0;
         OVL2_GS->f7D = 1;
         OVL2_GS->f1C6 = 0;
-        p = (int *)func_80027338(*(int *)(D_800BCE50 + 0x60));
+        p = (int *)relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
         OVL2_GS->f1C = p;
-        func_800DE908(func_80027338(p[1]), 0x16, 2);
+        setDrawScriptBank(relocateOffsetList(p[1]), 0x16, 2);
         OVL2_GS->f98 = OVL2_GS->f1C[2];
         OVL2_GS->fA0 = OVL2_GS->f1C[4];
         OVL2_GS->fA4 = OVL2_GS->f1C[5];
@@ -3469,10 +3469,9 @@ int func_800DE8F0(void) {
     return D_80112DC4[2];
 }
 
-void func_800DE908(int v, int unused, int idx)
+void setDrawScriptBank(int v, int unused, int idx)
 {
-    char *p = (char *)D_80112DC4;
-    *(int *)(p + ((idx & 0xFF) << 2) + 0x160) = v;
+    OVL2_GS->scripts[idx & 0xFF] = (int **)v;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE924);
@@ -4136,7 +4135,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1040);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1118);
 
-void func_800E11E4(void) {
+void drawScriptNoOp(void) {
 }
 
 void func_800E11EC(void) {
@@ -4317,18 +4316,40 @@ void func_800E1F94(int a, int b)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E2124);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E22E4);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Gs, scripts) == 0x160, "script banks");
+_Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "slot records");
+_Static_assert(__builtin_offsetof(Ovl2Gs, activeSlots) == 0x178, "active masks");
+_Static_assert(sizeof(Unk80112DC4_16C) == 12, "slot stride");
+#endif
 
-void func_800E23FC(void)
+/* Command handlers advance past their own variable-length operands. */
+extern int *(*ovl2Commands[])(int *, u_long *, Unk80112DC4_16C *);
+extern void (**ovl2Completions[])(void);
+
+void runDrawScript(int slot, int bank)
+{
+    int *pc = OVL2_GS->scripts[bank][slot];
+    u_long *ot = (u_long *)OVL2_GS->f8;
+
+    if (bank == 0)
+        func_800E08D4(slot);
+    while (*pc != -1) {
+        pc = ovl2Commands[*pc](pc + 1, ot, &OVL2_GS->records[bank][slot]);
+    }
+    ovl2Completions[bank][slot]();
+}
+
+void runActiveDrawScripts(void)
 {
     int i, j;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 0x20; j++) {
-            int v = *(int *)((char *)D_80112DC4 + (i << 2) + 0x178);
-            int m = 1 << j;
+            u32 v = OVL2_GS->activeSlots[i];
+            u32 m = 1u << j;
             if ((v & m) != 0) {
-                func_800E22E4(j, i);
+                runDrawScript(j, i);
             }
         }
     }

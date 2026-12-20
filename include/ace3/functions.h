@@ -24,7 +24,7 @@ extern void func_80028848(int, void *);
 extern void func_80028BC0(void *arg0);
 extern void func_8002937C(void);
 void func_8002722C(void *, s32);
-s32 **func_80027338(void *);
+s32 **relocateOffsetList(void *);
 void *func_80027410(s32);
 extern char *func_8002939C(int arg);
 extern void func_80029588(void);

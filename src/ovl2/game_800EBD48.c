@@ -81,7 +81,7 @@ void func_800EBD48(void)
     }
     if (DF8->f2 == 1) {
         func_800E419C();
-        func_800DE908(D_80112DC4[0x57], 0x1B, 0);
+        setDrawScriptBank(D_80112DC4[0x57], 0x1B, 0);
         OVL2_GS->f84 = 7;
         OVL2_GS->f86 = 0;
         func_80027538((int)D_80112DF8);
@@ -186,11 +186,11 @@ int func_800ECDA8(int arg)
     p = (int *)func_80027410(0x30000);
     if (*(int *)arg == 0x1A7A6C55) {
         func_800AFD08(arg, (int)p);
-        q = (int *)func_80027338((int)p);
+        q = (int *)relocateOffsetList((int)p);
         val = *p;
         func_8002722C(q, val);
     } else {
-        q = (int *)func_80027338(arg);
+        q = (int *)relocateOffsetList(arg);
         val = *(int *)arg;
         func_8002722C(q, val);
     }
@@ -208,12 +208,12 @@ int func_800ECE38(int arg, int a1)
     if (*(int *)arg == 0x1A7A6C55)
     {
         func_800AFD08(arg, r);
-        p = (int)func_80027338(r);
+        p = (int)relocateOffsetList(r);
         a1 = *(int *)r;
     }
     else
     {
-        p = (int)func_80027338(arg);
+        p = (int)relocateOffsetList(arg);
         a1 = *(int *)arg;
     }
     func_8002722C((int *)p, a1);
@@ -232,7 +232,7 @@ int func_800ECEC8(int *p)
 
     n = *p;
     s = func_80027410(0x9000);
-    list = (int *)((int (*)(int *, int))func_80027338)(p, *p);
+    list = (int *)((int (*)(int *, int))relocateOffsetList)(p, *p);
     for (i = 0; i < n; i++) {
         a = list[i];
         if (*(int *)a == 0x1A7A6C55) {

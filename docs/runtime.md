@@ -61,3 +61,22 @@ The text queue at 800C04E8 holds up to 450 glyphs. Each queued character advance
 ## Paired CD reads
 
 At 8002AE0C, the loader divides the arena at 800C1408 into halves at 800C1408 and 800C3408. It calls the blocking read helper at 8002AD90 for four 2048-byte sectors per half. Check that the second read preserves the first half and ends immediately before 800C5408.
+
+## Overlay 2 draw scripts
+
+The resident function `relocateOffsetList` at 80027338 reads a halfword count, skips the first word and visits that many 32-bit entries. It adds the list base to entries whose high bit is clear. Already relocated PS1 RAM addresses have the high bit set. It returns the address of the first entry.
+
+In overlay 2, drawBundleA at 8010BBF0 and drawBundleB at 8010ED18 contain identical lists before relocation. Each holds eight scripts. The original loader modifies the offsets in place. A port can share immutable source bytes if it builds a separate resolved list for each base. Do not store native pointers in the disc format or use their high bits as relocation flags.
+
+At 800E23FC, `runActiveDrawScripts` visits three banks, scanning slots 0 through 31 in ascending order. The state has script lists at offset 160, per-bank record arrays at 16C and active masks at 178. The slot records have a 12-byte stride. At 800E22E4, `runDrawScript` performs an extra setup call for bank zero, runs commands until a signed -1 word and invokes the bank's completion callback for the slot.
+
+| Command index | Bytes including opcode |
+| --- | ---: |
+| 0 | 24 |
+| 1 | 32 |
+| 2 | 16 |
+| 3 | 36 |
+| 4, 5 | 20 |
+| 6 | 24 |
+
+For each embedded list the script lengths in commands are 215, 27, 6, 18, 12, 61, 43 and 43. The eighth terminator ends 10596 bytes from the list base. The next 12 bytes are zero. Their ownership is uncertain. Check the final terminator and each offset before decoding a list from an external disc.

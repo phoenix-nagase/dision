@@ -1120,7 +1120,7 @@ void func_800DA418(s32 arg0)
     int i;
 
     D_800DDA68 = (unsigned char *)func_80027410(0xC);
-    *(s32 *)(D_800DDA68 + 8) = func_80027338((char *)arg0);
+    *(s32 *)(D_800DDA68 + 8) = relocateOffsetList((char *)arg0);
     for (i = 0; i < 8; i++)
         D_800DDA68[i] = 0;
     func_800DA484(i);
