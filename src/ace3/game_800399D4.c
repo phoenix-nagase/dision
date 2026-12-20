@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCFD8 D_800BCFD8;
@@ -43,7 +44,174 @@ extern Unk800B1074 D_800B107C[];
 extern Unk800B1074 D_800B1084[];
 extern u16 D_800104AC[];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800399D4);
+/* Shared with other units, which define them the same way. */
+int D_800BCF64, D_800BCF70;
+union { int value; u16 low; } D_800BCF68;
+unsigned short D_800BCF74;
+int D_800BCC10, D_800BCC14, D_800BCC18;
+Unk800BCF90 *D_800BCF90;
+u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3);
+u_long *func_800939D4(u_long *ot, u_long *prim, int a2);
+u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);
+
+#define STAGE (*(int *)((char *)D_800BCE60 + 0x1038))
+
+void func_800399D4(void)
+{
+    s32 flags = 0;
+    s32 val = 0;
+    s32 t = D_800BCF68.value - D_800BCF74 + 2;
+
+    if (D_800BCE60->input.fC & 0x40) {
+        D_800BCF70 = 1;
+        switch (D_800BCF64) {
+        case 1:
+            D_800BCF64 = 3;
+            break;
+        case 2:
+            D_800BCF64 = 4;
+            D_800BCC10 = 0x1680;
+            D_800BCC14 = 0x1800;
+            break;
+        case 0:
+            break;
+        }
+    }
+    if (D_800BCF64 >= 1 && D_800BCF64 <= 3) {
+        if (D_800BCF68.value <= 0) {
+            D_800BCC10 = 0;
+            D_800BCC14 = 0;
+        } else {
+            D_800BCC10 = (t - 1) << 7;
+            D_800BCC14 = (t - 1) << 8;
+        }
+        if (D_800BCC10 < 0)
+            D_800BCC10 = 0;
+        if (D_800BCC14 < 0)
+            D_800BCC14 = 0;
+        if (D_800BCC10 >= 0x1800) {
+            if (D_800BCF64 == 1) {
+                D_800BCF64 = 2;
+            } else if (D_800BCF64 == 3) {
+                D_800BCF64 = 4;
+                D_800BCC10 = 0x1680;
+                D_800BCC14 = 0x1800;
+            }
+        }
+        if (D_800BCF74 < 0x31) {
+            D_800BCF64 = 4;
+            D_800BCC10 = 0x1680;
+            D_800BCC14 = 0x1800;
+        }
+    } else if (D_800BCF64 == 4) {
+        D_800BCC10 -= 0x80;
+        if (D_800BCC10 <= 0) {
+            D_800BCC10 = 0;
+            D_800BCF64 = 5;
+            func_80032F18(0x40, D_800BCE54->f8);
+        }
+        if (D_800BCF70 == 0 && D_800BCF74 < 0x19)
+            D_800BCC14 -= 0x100;
+        if (D_800BCC14 <= 0)
+            D_800BCC14 = 0;
+    } else if (D_800BCF64 == 0 || D_800BCF64 == 5) {
+        D_800BCC10 = 0;
+        D_800BCC14 = 0;
+        D_800BCC18 = 0;
+    }
+    if (D_800BCF64 >= 4 && D_800BCF64 <= 5) {
+        switch (STAGE) {
+        case 9:
+        case 12:
+        case 26:
+        case 28:
+        case 48:
+        case 58:
+        case 61:
+        case 62:
+        case 64:
+        case 66:
+        case 67:
+        case 91:
+            flags = 1;
+            break;
+        default:
+            flags = 0;
+            break;
+        }
+    } else if (D_800BCF64 == 1 || D_800BCF64 == 3 || D_800BCF64 == 0) {
+        flags = STAGE == 42;
+    }
+    D_800BCE54->f14 = func_80093BC4(D_800BCE60->fC, D_800BCE54->f14, flags, D_800BCC10);
+    D_800BCE54->f14 = func_800939D4(D_800BCE54->f10, D_800BCE54->f14, D_800BCC14 - 0x800);
+    flags = 0;
+    switch (STAGE) {
+    case 39:
+        if (t >= 0x97 && t <= D_800BCF68.value) {
+            flags |= 1;
+            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x96);
+        }
+        break;
+    case 89:
+        if (t >= 0x23B && t <= D_800BCF68.value) {
+            flags |= 1;
+            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x23A);
+        }
+        break;
+    case 52:
+        if (t >= 0x97 && t <= D_800BCF68.value) {
+            flags |= 1;
+            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x96);
+        }
+        break;
+    case 40:
+    case 90:
+        if (t >= 1 && t <= 0x5A) {
+            flags |= 1;
+            val = 0x1000 - (D_800BCC18 << 12) / 90;
+        }
+        break;
+    case 53:
+        if (t >= 1 && t <= 0x5A) {
+            flags = 1;
+            val |= 0x1000 - (D_800BCC18 << 12) / 90;
+        }
+        break;
+    case 58:
+        if (t >= 0x1FF && t <= D_800BCF68.value) {
+            flags |= 2;
+            val = (D_800BCC18 << 12) / (D_800BCF68.value - 0x1FE);
+        }
+        break;
+    case 91:
+        if (t >= 0x14B && t <= D_800BCF68.value) {
+            val = (D_800BCC18 << 11) / (D_800BCF68.value - 0x14A);
+            flags |= 2;
+        }
+        break;
+    case 42:
+        if (t >= 1 && t <= 0x70) {
+            flags |= 2;
+            D_800BCF90->f5C8 |= 1;
+            val = 0xA00 - (D_800BCC18 * 0xA00) / 114;
+        }
+        if (t >= 0x71 && t <= 0x80) {
+            flags |= 1;
+            val = 0x400;
+            D_800BCF90->f5C8 |= 1;
+        }
+        break;
+    }
+    if (flags & 1) {
+        D_800BCE54->f14 = func_80084474(D_800BCE54->f10 + 2, D_800BCE54->f14, val);
+        D_800BCC18++;
+        D_800BCF90->f5C8 |= 1;
+    }
+    if (flags & 2) {
+        D_800BCE54->f14 = func_8008FC9C(D_800BCE54->f10, D_800BCE54->f14, val);
+        D_800BCC18++;
+    }
+}
 
 void func_8003A008(void)
 {
@@ -374,7 +542,105 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003AFC0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003B2E4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003B34C);
+Unk800BCEFC *D_800BCEFC;
+s32 func_8003B758(s32 arg0);
+
+s32 func_8003B34C(void)
+{
+    MATRIX m;
+    SVECTOR v;
+    long p;
+    long flag;
+    s32 i;
+    s32 d;
+    s32 lim;
+    Unk800BCE4C *e;
+    Unk800C6ED0 *q;
+    Unk800C6ED0 *q2;
+    Unk800C67A0 *w;
+    u8 *script;
+
+    SetRotMatrix(&D_800BCE54->f4C);
+    m.t[0] = m.t[1] = m.t[2] = 0;
+    SetTransMatrix(&m);
+    for (i = 2; i < 0x40; i++) {
+        e = D_800BCE5C[i];
+        q = D_800C6ED0[i];
+        w = D_800C67A0[i];
+        if (~e->f0 & 0x4000)
+            continue;
+        if (q == 0)
+            continue;
+        if (w == 0)
+            continue;
+        q->f20 = 0;
+        d = (e->f8.vx - D_800BCE54->f28->f4) >> 12;
+        if (d < -0x8000 || d > 0x7FFF)
+            continue;
+        v.vx = d;
+        d = (e->f8.vy - D_800BCE54->f28->f8) >> 12;
+        if (d < -0x8000 || d > 0x7FFF)
+            continue;
+        v.vy = d;
+        d = (e->f8.vz - D_800BCE54->f28->fC) >> 12;
+        if (d < -0x8000 || d > 0x7FFF)
+            continue;
+        v.vz = d;
+        q->f20 |= 0x10000;
+        w->f6 = func_8003B758(RotTransPers(&v, (int *)&w->f8, &p, &flag));
+        if (flag < 0)
+            continue;
+        q->f20 |= 0x40000;
+        if ((u16)w->f8 > 0x140)
+            continue;
+        if (w->fA > 0xF0)
+            continue;
+        if (w->fA < 0)
+            continue;
+        q->f20 |= 0x20000;
+    }
+    for (i = 2; i < 0x40; i++) {
+        q2 = D_800C6ED0[i];
+        if (~D_800BCE5C[i]->f0 & 0x4000)
+            continue;
+        if ((q2->f20 & 0x20000) && (D_800BCE54->f4 & 4)) {
+            if (~D_800BCE60->f0 & 0x20000000)
+                q2->f24++;
+            lim = 0x5A;
+            if (D_800BCE60->f38C == 6)
+                lim = 0;
+            if ((~D_800C6FD0[i] & 0x1000000) && q2->f24 >= lim) {
+                D_800C6FD0[i] |= 0x1000000;
+                if (i < 0x20) {
+                    script = (u8 *)D_800BCEF8[i].f38;
+                } else {
+                    s32 k = i - 0x20;
+
+                    script = (u8 *)D_800BCEFC[k].f20;
+                }
+                if (script != 0)
+                    func_80054EBC(script);
+            }
+            if (D_800BCE54->f8 > 0) {
+                if ((~D_800C6FD0[i] & 0x2000000) && q2->f24 >= lim) {
+                    D_800C6FD0[i] |= 0x2000000;
+                    if (i < 0x20) {
+                        script = (u8 *)D_800BCEF8[i].f3C;
+                    } else {
+                        s32 k = i - 0x20;
+
+                        script = (u8 *)D_800BCEFC[k].f24;
+                    }
+                    if (script != 0)
+                        func_80054EBC(script);
+                }
+            }
+        } else {
+            q2->f24 = 0;
+        }
+    }
+    return 0;
+}
 
 s32 func_8003B758(s32 arg0)
 {
@@ -453,9 +719,334 @@ void func_8003B7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 arg5)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003B924);
+u8 D_800BCC2C[8];
+u8 D_800BCC34[8];
+u8 D_800BCC3C[8];
+u8 D_800BCC44[8];
+u8 D_800BCC4C[4];
+u8 D_800BCC50[4];
+u16 D_800BCC54[4];
+u16 D_800BCC5C[4];
+u8 D_800BCC64[4];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003C250);
+/* The PKT packets D_800BCFAC points to: one 0x1080-byte set per draw buffer. */
+typedef struct {
+    DR_AREA f0[2];
+    SPRT f18[0x40];
+    TILE f518[0x40];
+    LINE_F2 f918[8];
+    LINE_F3 f998[8];
+    DR_MODE fA58[5];
+    DR_TPAGE fA94[2];
+    POLY_FT4 fAA4;
+    POLY_FT4 fACC[8];
+    SPRT fC0C[2];
+    TILE fC34[2];
+    LINE_F2 fC54[2];
+    POLY_F3 fC74[3];
+    DR_MODE fCB0[3];
+    POLY_FT4 fCD4[7];
+    POLY_FT4 fDEC[4];
+    TILE fE8C[4];
+    LINE_F3 fECC[4];
+    LINE_F2 fF2C[10];
+    POLY_F4 fFCC[2];
+    SPRT fFFC;
+    SPRT f1010[4];
+    DR_TPAGE f1060[4];
+} Unk800BCFAC_0;
+#define PKT ((Unk800BCFAC_0 *)D_800BCFAC)
+
+void func_8003C250(void);
+
+#define setXY2(p, _x0, _y0, _x1, _y1) \
+    ((p)->x0 = (_x0), (p)->y0 = (_y0), (p)->x1 = (_x1), (p)->y1 = (_y1))
+#define setXY3(p, _x0, _y0, _x1, _y1, _x2, _y2) \
+    ((p)->x0 = (_x0), (p)->y0 = (_y0), (p)->x1 = (_x1), (p)->y1 = (_y1), (p)->x2 = (_x2), (p)->y2 = (_y2))
+#define setRGB0(p, _r0, _g0, _b0) ((p)->r0 = (_r0), (p)->g0 = (_g0), (p)->b0 = (_b0))
+
+typedef struct { int buf[2]; int f8, fC, f10, f14, f18; } Unk800BCFA8_0;
+void func_8003B924(void)
+{
+    RECT r;
+    s32 j;
+    s32 i;
+    SPRT *s;
+    TILE *t;
+    LINE_F2 *l2;
+    LINE_F3 *l3;
+    POLY_FT4 *p;
+    POLY_F4 *f4;
+
+    D_800BCFA8 = func_80027410(0x1C);
+    for (j = 0; j < 2; j++) {
+        ((Unk800BCFA8_0 *)D_800BCFA8)->buf[j] = D_800BCFAC = (int)func_80027410(0x1080);
+        s = PKT->f18;
+        for (i = 0; i < 0x40; i++) {
+            setSprt(s);
+            s->clut = 0x7F98;
+            setSemiTrans(s, 1);
+            s++;
+        }
+        t = PKT->f518;
+        for (i = 0; i < 0x40; i++) {
+            setTile(t);
+            setSemiTrans(t, 1);
+            t++;
+        }
+        l2 = PKT->f918;
+        for (i = 0; i < 8; i++) {
+            setLineF2(l2);
+            setRGB0(l2, 0, 0x80, 0);
+            setSemiTrans(l2, 1);
+            l2++;
+        }
+        l3 = PKT->f998;
+        for (i = 0; i < 8; i++) {
+            setLineF3(l3);
+            setRGB0(l3, 0, 0x80, 0);
+            setSemiTrans(l3, 1);
+            l3++;
+        }
+        r.x = 0xC;
+        r.y = 0xE;
+        r.w = 0x40;
+        r.h = 0x40;
+        if (j == 1)
+            r.y = 0x10E;
+        SetDrawArea(&PKT->f0[0], &r);
+        r.x = 0;
+        r.y = 0;
+        r.w = 0x140;
+        r.h = 0xF0;
+        if (j == 1)
+            r.y = 0x100;
+        SetDrawArea(&PKT->f0[1], &r);
+        l2 = PKT->fC54;
+        for (i = 0; i < 2; i++) {
+            setLineF2(l2);
+            setSemiTrans(l2, 1);
+            l2++;
+        }
+        for (i = 0; i < 3; i++) {
+            setPolyF3(&PKT->fC74[i]);
+            setSemiTrans(&PKT->fC74[i], 1);
+        }
+        p = PKT->fCD4;
+        for (i = 0; i < 7; i++) {
+            setPolyFT4(p);
+            setSemiTrans(p, 1);
+            setRGB0(p, 0x83, 0x83, 0x83);
+            p->tpage = 5;
+            p->clut = 0x5714;
+            setXYWH(p, D_800BCC2C[i], D_800BCC34[i], D_800BCC3C[i], D_800BCC44[i]);
+            p++;
+        }
+        p = PKT->fDEC;
+        t = PKT->fE8C;
+        for (i = 0; i < 4; i++) {
+            setPolyFT4(p);
+            setSemiTrans(p, 1);
+            setRGB0(p, 0x83, 0x83, 0x83);
+            p->tpage = 0x36;
+            p->clut = 0x7F99;
+            setXYWH(p, D_800BCC4C[i], D_800BCC50[i], 0x10, 0x10);
+            setTile(t);
+            setSemiTrans(t, 1);
+            setRGB0(t, 0, 0, 0);
+            t->x0 = D_800BCC4C[i];
+            t->y0 = D_800BCC50[i];
+            t->w = 0x10;
+            t->h = 0x10;
+            p++;
+            t++;
+        }
+        setUV4(&PKT->fDEC[0], 0x70, 0x37, 0x80, 0x37, 0x70, 0x47, 0x80, 0x47);
+        setUV4(&PKT->fDEC[1], 0x7F, 0x37, 0x6F, 0x37, 0x7F, 0x47, 0x6F, 0x47);
+        setUV4(&PKT->fDEC[2], 0x70, 0x46, 0x80, 0x46, 0x70, 0x36, 0x80, 0x36);
+        setUV4(&PKT->fDEC[3], 0x7F, 0x46, 0x6F, 0x46, 0x7F, 0x36, 0x6F, 0x36);
+        l3 = PKT->fECC;
+        for (i = 0; i < 4; i++) {
+            setLineF3(l3);
+            setSemiTrans(l3, 1);
+            setRGB0(l3, 0, 0xFF, 0);
+            l3++;
+        }
+        setXY3(&PKT->fECC[0], 0x88, 0x58, 0x80, 0x58, 0x80, 0x60);
+        setXY3(&PKT->fECC[1], 0xB8, 0x58, 0xC0, 0x58, 0xC0, 0x60);
+        setXY3(&PKT->fECC[2], 0x88, 0x98, 0x80, 0x98, 0x80, 0x90);
+        setXY3(&PKT->fECC[3], 0xB8, 0x98, 0xC0, 0x98, 0xC0, 0x90);
+        l2 = PKT->fF2C;
+        for (i = 0; i < 10; i++) {
+            setLineF2(l2);
+            setSemiTrans(l2, 1);
+            setRGB0(l2, 0, 0xFF, 0);
+            l2++;
+        }
+        setXY2(&PKT->fF2C[0], 0x9C, 0x58, 0xA4, 0x58);
+        setXY2(&PKT->fF2C[1], 0x9C, 0x78, 0xA4, 0x78);
+        setXY2(&PKT->fF2C[2], 0x9C, 0x98, 0xA4, 0x98);
+        setXY2(&PKT->fF2C[3], 0x80, 0x78, 0x84, 0x78);
+        setXY2(&PKT->fF2C[4], 0xBC, 0x78, 0xC0, 0x78);
+        setXY2(&PKT->fF2C[5], 0x80, 0x74, 0x80, 0x7C);
+        setXY2(&PKT->fF2C[6], 0xA0, 0x74, 0xA0, 0x7C);
+        setXY2(&PKT->fF2C[7], 0xC0, 0x74, 0xC0, 0x7C);
+        setXY2(&PKT->fF2C[8], 0xA0, 0x58, 0xA0, 0x5C);
+        setXY2(&PKT->fF2C[9], 0xA0, 0x98, 0xA0, 0x94);
+        f4 = PKT->fFCC;
+        for (i = 0; i < 2; i++) {
+            setPolyF4(f4);
+            setSemiTrans(f4, 1);
+            setRGB0(f4, 0x10, 0x20, 0x10);
+            f4++;
+        }
+        s = &PKT->fFFC;
+        setSprt(s);
+        setSemiTrans(s, 1);
+        setRGB0(s, 0x83, 0x83, 0x83);
+        s->clut = 0x7F98;
+        s->x0 = 0x9C;
+        s->y0 = 0x74;
+        s->w = 8;
+        s->h = 9;
+        s = PKT->f1010;
+        for (i = 0; i < 4; i++) {
+            setSprt(s);
+            setSemiTrans(s, 1);
+            setRGB0(s, 0, 0x83, 0);
+            s->clut = 0x7F98;
+            s->x0 = D_800BCC54[i];
+            s->y0 = D_800BCC5C[i];
+            s->u0 = D_800BCC64[i];
+            s->v0 = 0x67;
+            s->w = 0xC;
+            s->h = 7;
+            s++;
+        }
+        setlen(&PKT->f1060[0], 1);
+        PKT->f1060[0].code[0] = 0xE1000205;
+        setlen(&PKT->f1060[1], 1);
+        PKT->f1060[1].code[0] = 0xE1000236;
+        setlen(&PKT->f1060[2], 1);
+        PKT->f1060[2].code[0] = 0xE1000236;
+        setlen(&PKT->f1060[3], 1);
+        PKT->f1060[3].code[0] = 0xE1000236;
+        PKT->fCB0[0].code[0] = 0xE6000000;
+        PKT->fCB0[0].code[1] = 0;
+        PKT->fCB0[1].code[0] = 0xE6000002;
+        PKT->fCB0[1].code[1] = 0;
+        PKT->fCB0[2].code[0] = 0xE6000000;
+        PKT->fCB0[2].code[1] = 0;
+    }
+    func_8003C250();
+}
+
+extern s32 D_800B108C[][2];
+extern u8 D_800B10AC[][4];
+extern u8 D_800B10BC[][4];
+
+void func_8003C250(void)
+{
+    s32 j;
+    s32 i;
+    s32 k;
+    POLY_FT4 *p;
+    Unk800BCFAC_0 *b;
+    int *r;
+    SPRT *s;
+    TILE *t;
+
+    for (j = 0; j < 2; j++) {
+        r = D_800BCFA8 + j;
+        D_800BCFAC = *r;
+        p = &PKT->fAA4;
+        setPolyFT4(p);
+        setSemiTrans(p, 1);
+        p->r0 = 0x63;
+            p->g0 = 0x63;
+            p->b0 = 0x63;
+        p->tpage = 5;
+        p->clut = 0x5714;
+        for (i = 0; i < 8; i++) {
+            k = i & 3;
+            p = &PKT->fACC[i];
+            setPolyFT4(p);
+            setSemiTrans(p, 1);
+            p->tpage = 0x36;
+            p->r0 = 0x80;
+            p->g0 = 0x80;
+            p->b0 = 0x80;
+            p->clut = 0x7F99;
+            p->x0 = D_800B108C[k][0];
+            p->y0 = D_800B108C[k][1];
+            p->x1 = D_800B108C[k][0] + 0x20;
+            p->y1 = D_800B108C[k][1];
+            p->x2 = D_800B108C[k][0];
+            p->y2 = D_800B108C[k][1] + 0x20;
+            p->x3 = D_800B108C[k][0] + 0x20;
+            p->y3 = D_800B108C[k][1] + 0x20;
+            p->u0 = D_800B10AC[k][0];
+            p->v0 = D_800B10BC[k][0];
+            p->u1 = D_800B10AC[k][1];
+            p->v1 = D_800B10BC[k][1];
+            p->u2 = D_800B10AC[k][2];
+            p->v2 = D_800B10BC[k][2];
+            p->u3 = D_800B10AC[k][3];
+            p->v3 = D_800B10BC[k][3];
+        }
+        b = PKT;
+        for (i = 0; i < 3; i++) {
+            setaddr(&b->fACC[i], &b->fACC[i + 1]);
+            setaddr(&b->fACC[i + 4], &b->fACC[i + 5]);
+        }
+        s = &PKT->fC0C[0];
+        s->clut = 0x7F18;
+        s->v0 = 0x37;
+        s->w = 0x50;
+        s->h = 0x49;
+        setSprt(s);
+        s->u0 = 0;
+        s->x0 = 6;
+        setSemiTrans(s, 1);
+        s->y0 = 0xC;
+        s = &PKT->fC0C[1];
+        s->clut = 0x7F98;
+        setSprt(s);
+        s->v0 = 0x2D;
+        s->u0 = 0;
+        s->h = 0xA;
+        s->x0 = 0xA;
+        setSemiTrans(s, 1);
+        s->w = 0xC;
+        s->y0 = 0xC;
+        setlen(&PKT->fA94[0], 1);
+        PKT->fA94[0].code[0] = 0xE1000236;
+        setlen(&PKT->fA94[1], 1);
+        PKT->fA94[1].code[0] = 0xE1000236;
+        for (i = 0; i < 2; i++) {
+            t = &PKT->fC34[i];
+            setTile(t);
+            setSemiTrans(t, 1);
+            t->r0 = 0;
+            t->g0 = 0;
+            t->b0 = 0;
+            t->x0 = D_800B108C[0][0];
+            t->y0 = D_800B108C[0][1];
+            t->w = 0x40;
+            t->h = 0x40;
+        }
+        PKT->fA58[0].code[0] = 0xE6000000;
+        PKT->fA58[0].code[1] = 0;
+        PKT->fA58[1].code[0] = 0xE6000002;
+        PKT->fA58[1].code[1] = 0;
+        PKT->fA58[2].code[0] = 0xE6000000;
+        PKT->fA58[2].code[1] = 0;
+        PKT->fA58[3].code[0] = 0xE6000002;
+        PKT->fA58[3].code[1] = 0;
+        PKT->fA58[4].code[0] = 0xE6000000;
+        PKT->fA58[4].code[1] = 0;
+    }
+}
 
 void func_8003C5B0(Unk80063E4C *arg0)
 {
@@ -1064,9 +1655,213 @@ s32 func_800419C0(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041ADC);
+/* The portrait window's packets, from +0x1E8 of what D_800BCFC8 points to. */
+typedef struct {
+    char pad0[0x1E8];
+    POLY_FT4 f1E8;
+    POLY_FT4 f210;
+    TILE f238;
+    TILE f248;
+    TILE f258;
+    DR_TPAGE f268;
+    DR_TPAGE f270;
+} Unk800BCFC8_1E8;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041F88);
+s32 func_80041ADC(void)
+{
+    Unk800C7170 *c = &D_800C7170;
+    Unk800BCFC8_1E8 *b;
+    POLY_FT4 *p;
+    TILE *t;
+    s16 w;
+    s16 h;
+    s16 x;
+    s16 y;
+    s16 x6;
+    s16 y3;
+
+    if (c->f2 == 0)
+        return 0;
+    w = c->f6 - 0xB;
+    h = c->f7 - 5;
+    x = c->f8 + (0x2B - c->f6) / 2;
+    y = c->fA + (0x29 - c->f7) / 2;
+    x6 = x + 6;
+    y3 = y + 3;
+    if (w <= 0)
+        w = 1;
+    if (h <= 0)
+        h = 1;
+    p = &((Unk800BCFC8_1E8 *)D_800BCFC8)->f210;
+    p->r0 = D_800C6D60.fB;
+    p->g0 = D_800C6D60.fC;
+    p->b0 = D_800C6D60.fD;
+    setXYWH(p, x, y, c->f6, c->f7);
+    p = &((Unk800BCFC8_1E8 *)D_800BCFC8)->f1E8;
+    p->clut = (c->f3 << 6) + getClut(0x160, 0xC8);
+    setXYWH(p, x6, y3, w - 1, h - 1);
+    setUVWH(p, (c->f3 & 7) << 5, (c->f3 >> 3) * 36 + 0x80, 0x1F, 0x23);
+    w -= 2;
+    if (w <= 0)
+        w = 1;
+    h -= 3;
+    if (h <= 0)
+        h = 1;
+    b = (Unk800BCFC8_1E8 *)D_800BCFC8;
+    t = &b->f238;
+    t->x0 = x + 7;
+    t->y0 = y + 4;
+    t->w = w;
+    t->h = h;
+    t = &b->f248;
+    t->x0 = x + 7;
+    t->y0 = y3 + D_800BCE54->fC * 4 % h;
+    t->w = w;
+    t->h = 1;
+    t = &b->f258;
+    t->x0 = x + 7;
+    t->y0 = y3 + D_800BCE54->fC * 5 % h;
+    t->w = w;
+    t->h = 1;
+    addPrim(D_800BCE54->f10, &b->f210);
+    addPrim(D_800BCE54->f10, &b->f1E8);
+    addPrim(D_800BCE54->f10, &b->f248);
+    addPrim(D_800BCE54->f10, t);
+    addPrim(D_800BCE54->f10, &b->f268);
+    addPrim(D_800BCE54->f10, &b->f238);
+    addPrim(D_800BCE54->f10, &b->f270);
+    return 0;
+}
+
+s32 func_8004C858(void);
+/* One of the 0x10-byte message layouts at 0x800B1254. */
+typedef struct {
+    u8 f0;
+    u8 f1;
+    s16 f2;
+    u16 f4;
+    u16 f6;
+    u8 f8;
+    u8 f9;
+    u8 fA;
+    u8 fB;
+    s16 fC;
+    s16 fE;
+} Unk800B1254;
+
+extern Unk800B1254 D_800B1254[];
+extern u8 D_800B1424[][4];
+
+s32 func_80041F88(Unk800BCFD8 *arg0)
+{
+    u_long *ot = D_800BCE54->f10;
+    Unk800B1254 *r;
+    SPRT *p;
+    DR_TPAGE *dm;
+    s32 kind;
+    s32 low;
+    u8 *t;
+
+    if (arg0->f0 == 0)
+        return 0;
+    if (arg0->f1 == 0xFF)
+        return 0;
+    r = &D_800B1254[arg0->f1];
+    if (~D_800BCE60->f0 & 0x20000000) {
+        if (arg0->f2 == r->fE) {
+            if (func_8004C858() == 0xFF)
+                func_8002DB4C(r->fC);
+        }
+        arg0->f2++;
+        if (arg0->f2 >= r->f2)
+            arg0->f0 = 0;
+    }
+    kind = r->f0 & 0xF0;
+    low = r->f0 & 0xF;
+    if (!(low == 1 ? arg0->f2 & 6 : low == 2 ? arg0->f2 & 2 : 1))
+        goto end; /* FAKE(goto): the blink phase skips the drawing but still returns the live flag; an early return duplicates the load */
+    p = (SPRT *)(D_800BCFC8 + 0x68 + D_800BCFC4[2] * 20);
+    t = D_800B1424[r->f8];
+    setRGB0(p, 0x50, 0x50, 0x50);
+    p->clut = 0x7F9B;
+    p->x0 = r->f4 + r->f9;
+    p->y0 = r->f6 + 2;
+    p->u0 = t[0];
+    p->v0 = t[1];
+    p->w = t[2];
+    p->h = t[3];
+    addPrim(ot, p);
+    D_800BCFC4[2]++;
+    if (r->fA != 0xFF) {
+        p++;
+        t = D_800B1424[r->fA];
+            setRGB0(p, 0x50, 0x50, 0x50);
+        p->clut = 0x7F9B;
+        p->x0 = r->f4 + r->fB;
+        p->y0 = r->f6 + 2;
+        p->u0 = t[0];
+        p->v0 = t[1];
+        p->w = t[2];
+        p->h = t[3];
+        addPrim(ot, p);
+        D_800BCFC4[2]++;
+    }
+    if (kind != 0) {
+        p++;
+        if (r->f1 == 0) {
+            setRGB0(p, 0x80, 0, 0);
+        } else if (r->f1 == 1) {
+            setRGB0(p, 0x80, 0x40, 0);
+        } else if (r->f1 == 2) {
+            setRGB0(p, 0, 0, 0x80);
+        } else {
+            setRGB0(p, 0xFF, 0xFF, 0xFF);
+        }
+        p->clut = 0x7F9B;
+        p->x0 = r->f4 + 0x1C;
+        if (kind == 0x10)
+            p->y0 = r->f6 - 0xA;
+        else
+            p->y0 = r->f6 + 0xA;
+        p->u0 = 0x1C;
+        p->v0 = 0;
+        p->w = 0x4A;
+        p->h = 9;
+        addPrim(ot, p);
+        D_800BCFC4[2]++;
+    }
+    dm = (DR_TPAGE *)(D_800BCFC8 + 0x1A8 + D_800BCFC4[3] * 8);
+    setlen(dm, 1);
+    dm->code[0] = 0xE1000636;
+    addPrim(ot, dm);
+    D_800BCFC4[3]++;
+    p++;
+    if (r->f1 == 0) {
+        setRGB0(p, 0x80, 0, 0);
+    } else if (r->f1 == 1) {
+        setRGB0(p, 0x80, 0x40, 0);
+    } else if (r->f1 == 2) {
+        setRGB0(p, 0, 0, 0x80);
+    } else {
+        setRGB0(p, 0xFF, 0xFF, 0xFF);
+    }
+    p->clut = 0x7F9B;
+    p->x0 = r->f4;
+    p->y0 = r->f6;
+    p->u0 = 0;
+    p->v0 = 0xA;
+    p->w = 0x84;
+    p->h = 9;
+    addPrim(ot, p);
+    D_800BCFC4[2]++;
+    dm++;
+    setlen(dm, 1);
+    dm->code[0] = 0xE1000616;
+    addPrim(ot, dm);
+    D_800BCFC4[3]++;
+end:
+    return arg0->f0;
+}
 
 void func_80042524(void)
 {
@@ -1173,9 +1968,413 @@ void func_80042C2C(void)
         addPrim(ot, &((Unk800BCFE4_1400s *)D_800BCFE4)->f1400[i]);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042D98);
+void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80043EFC(s32 arg0, s16 arg1, s16 arg2);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004357C);
+extern s16 D_800B14C8[];
+extern s16 D_800B14D0[];
+extern s16 D_800B14D8[];
+extern s16 D_800B14E0[];
+extern s16 D_800B14E8[];
+extern s16 D_800B14F0[];
+
+/* What the argument's +0x38 points to: the aircraft's pose and speed. */
+typedef struct {
+    VECTOR f0;
+    SVECTOR f10;
+    s32 f18;
+    s32 f1C;
+    s32 f20;
+    s32 f24;
+    char pad28[6];
+    u16 f2E;
+    char pad30[4];
+    s32 f34;
+} Unk80042D98_38;
+
+typedef struct {
+    char pad0[0x30];
+    s32 f30;
+    char pad34[4];
+    Unk80042D98_38 *f38;
+} Unk80042D98;
+
+void func_80042D98(Unk80063E4C *arg0)
+{
+    MATRIX m;
+    SVECTOR sv;
+    int sxy[4];
+    VECTOR v;
+    VECTOR out;
+    SVECTOR ang;
+    long p;
+    long flag;
+    Unk800BCE4C *e;
+    Unk80042D98_38 *q;
+    Unk800BCFE4_C00 *l;
+    s32 i;
+    s32 j;
+    s32 t;
+    s16 d;
+    s32 x;
+    s32 y;
+    s16 *py;
+
+    q = ((Unk80042D98 *)arg0)->f38;
+    e = D_800BCE5C[0];
+    v.vx = (q->f0.vx - D_800BCE54->f28->f4) >> 12;
+    v.vy = (q->f0.vy - D_800BCE54->f28->f8) >> 12;
+    v.vz = (q->f0.vz - D_800BCE54->f28->fC) >> 12;
+    if (D_800BCE60->f38C == 0x19) {
+        v.vx += rsin(q->f10.vy) >> 3;
+        v.vz += rcos(q->f10.vy) >> 3;
+    } else {
+        v.vx += rsin(q->f10.vy) >> 8;
+        v.vz += rcos(q->f10.vy) >> 8;
+    }
+    ApplyMatrixLV(&D_800BCE54->f4C, &v, &out);
+    m.t[0] = out.vx;
+    m.t[1] = out.vy;
+    m.t[2] = out.vz;
+    func_80030778(&q->f10, &m);
+    SetMulMatrix(&D_800BCE54->f4C, &m);
+    SetTransMatrix(&m);
+    for (i = 0; i < 0x10; i++) {
+        for (j = 0; j < 3; j++) {
+            sv.vx = D_800B14C8[j];
+            sv.vy = D_800B14D8[j] - i * i * 8;
+            sv.vz = -i * 0x400 + D_800B14E0[j];
+            RotTransPers(&sv, &sxy[j], &p, &flag);
+            if (flag < 0)
+                goto next0; /* FAKE(goto): a failed projection skips the call after the inner loop; a flag would be tested again */
+        }
+        func_80043E0C(sxy[0], sxy[1], sxy[2], i);
+    next0:;
+    }
+    for (i = 0; i < 0x10; i++) {
+        for (j = 0; j < 3; j++) {
+            sv.vx = D_800B14D0[j];
+            sv.vy = D_800B14D8[j] - i * i * 8;
+            sv.vz = -i * 0x400 + D_800B14E0[j];
+            RotTransPers(&sv, &sxy[j], &p, &flag);
+            if (flag < 0)
+                goto next1;
+        }
+        func_80043E0C(sxy[0], sxy[1], sxy[2], i);
+    next1:;
+    }
+    for (i = 0; i < 0x10; i++) {
+        for (j = 0, py = D_800B14F0; j < 4; py++, j++) {
+            sv.vx = D_800B14E8[j];
+            sv.vy = *py - i * i * 8;
+            sv.vz = -i * 0x400;
+            RotTransPers(&sv, &sxy[j], &p, &flag);
+            if (flag < 0)
+                goto next2;
+        }
+        func_80043E74(sxy[0], sxy[1], sxy[2], sxy[3]);
+    next2:;
+    }
+    ang = q->f10;
+    ang.vy = 0x4000 - ang.vy;
+    v.vx = (D_800BCE5C[0]->f8.vx - q->f0.vx) >> 12;
+    v.vy = (D_800BCE5C[0]->f8.vy - q->f0.vy) >> 12;
+    v.vz = (D_800BCE5C[0]->f8.vz - q->f0.vz) >> 12;
+    func_80030778(&ang, &m);
+    ApplyMatrixLV(&m, &v, &out);
+    t = (func_80030D54(q->f1C >> 12, -q->f24 >> 12) * 2 + q->f2E) & 0x3FFF;
+    if (t > 0x200 && t < 0x2000) {
+        if (t > 0x800) {
+            if (!(D_800BCE54->fC & 0x7F))
+                func_8004291C(0xD);
+        }
+        func_80043EFC(0, 0x50, 0x78);
+    } else if (t >= 0x2000 && t < 0x3E00) {
+        if (t < 0x3800) {
+            if (!(D_800BCE54->fC & 0x7F))
+                func_8004291C(0xC);
+        }
+        func_80043EFC(1, 0xF0, 0x78);
+    }
+    if (q->f34 == 1) {
+        if (!(D_800BCE54->fC & 0x7F))
+            func_8004291C(3);
+    } else {
+        d = (u16)e->f18.vx - func_80030D54(q->f20 >> 12, -q->f24 >> 12);
+        if (d > 0x200 && q->f18 > 0x800 && q->f18 < 0x4000) {
+            if (q->f24 < 0 && d > 0x800) {
+                if ((D_800BCE54->fC & 0x7F) == 0x40)
+                    func_8004291C(0xB);
+            }
+            func_80043EFC(3, 0xA0, 0xB4);
+        } else if (((Unk80042D98 *)arg0)->f30 <= 0xFFFFF || d < -0x200) {
+            if ((D_800BCE54->fC & 0x7F) == 0x40)
+                func_8004291C(0xA);
+            func_80043EFC(2, 0xA0, 0x3C);
+        }
+    }
+    x = -out.vx / 100;
+    if (x > 0x40)
+        x = 0x40;
+    if (x < -0x40)
+        x = -0x40;
+    y = (-out.vy - 0x46) / 100;
+    if (y > 0x40)
+        y = 0x40;
+    if (y < -0x40)
+        y = -0x40;
+    l = (Unk800BCFE4_C00 *)(D_800BCFE4 + 0xC00 + D_800BCFE0[3] * 16);
+    l->f4 = 0;
+    l->f5 = 0xFF;
+    l->f6 = 0;
+    l->f8 = l->fC = x + 0xA0;
+    l->fA = 100;
+    l->fE = 0x8C;
+    D_800BCFE0[3]++;
+    l++;
+    l->f4 = 0;
+    l->f5 = 0xFF;
+    l->f6 = 0;
+    l->f8 = 0x8C;
+    l->fC = 0xB4;
+    l->fA = l->fE = y + 0x78;
+    D_800BCFE0[3]++;
+    l++;
+    l->f4 = 0;
+    l->f5 = 0x40;
+    l->f6 = 0;
+    l->f8 = l->fC = 0xA0;
+    l->fA = 100;
+    l->fE = 0x8C;
+    D_800BCFE0[3]++;
+    l++;
+    l->f4 = 0;
+    l->f5 = 0x40;
+    l->f6 = 0;
+    l->f8 = 0x8C;
+    l->fC = 0xB4;
+    l->fA = l->fE = 0x78;
+    D_800BCFE0[3]++;
+}
+
+s32 func_8004357C(Unk80063E4C *arg0)
+{
+    Unk80042D98_38 *q = ((Unk80042D98 *)arg0)->f38;
+    Unk800BCE4C *e = D_800BCE5C[0];
+    Unk800BCFE4_C00 *l;
+    s32 t;
+    s16 d;
+    s32 v;
+
+    if (func_8006CB30() & 0x80)
+        return 0;
+    if (q->f18 > 0x2000) {
+        t = ((u16)e->f18.vy + func_80030D54(q->f1C >> 12, -q->f24 >> 12)) & 0x3FFF;
+        d = t;
+        if (t >= 0x2000)
+            d = t | 0xC000;
+        if (d > 0x100) {
+            if (d > 0x400) {
+                if (!(D_800BCE54->fC & 0x7F))
+                    func_8004291C(0xD);
+            }
+            func_80043EFC(0, 0x50, 0x78);
+        } else if (d < -0x100) {
+            if (d < -0x400) {
+                if (!(D_800BCE54->fC & 0x7F))
+                    func_8004291C(0xC);
+            }
+            func_80043EFC(1, 0xF0, 0x78);
+        }
+        if (q->f20 > 0 && e->f18.vx < 0) {
+            if (e->f18.vx < -0x800) {
+                if ((D_800BCE54->fC & 0x7F) == 0x40)
+                    func_8004291C(0xA);
+            }
+            func_80043EFC(2, 0xA0, 0x3C);
+        }
+        if (q->f20 < -1 && e->f18.vx > 0) {
+            if (e->f18.vx > 0x800) {
+                if ((D_800BCE54->fC & 0x7F) == 0x40)
+                    func_8004291C(0xB);
+            }
+            func_80043EFC(3, 0xA0, 0xB4);
+        }
+    }
+    v = q->f1C >> 12;
+    v = v / 50;
+    v = -v;
+    if (v > 0x40)
+        v = 0x40;
+    if (v < -0x40)
+        v = -0x40;
+    l = (Unk800BCFE4_C00 *)(D_800BCFE4 + 0xC00 + D_800BCFE0[3] * 16);
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = v + 0xA0;
+    l->fA = 0x9C;
+    l->fC = v + 0xA0;
+    l->fE = 0xCC;
+    D_800BCFE0[3]++;
+    v = q->f20 >> 12;
+    v = v / 80;
+    v = -v;
+    if (v > 0x40)
+        v = 0x40;
+    if (v < -0x40)
+        v = -0x40;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0x88;
+    l->fA = v + 0xB4;
+    l->fC = 0xB8;
+    l->fE = v + 0xB4;
+    D_800BCFE0[3]++;
+    v = q->f24 >> 12;
+    v = v / 150;
+    v = -v;
+    if (v > 0x18)
+        v = 0x18;
+    if (v < -0x18)
+        v = -0x18;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0xA0;
+    l->fA = 0x9C - v;
+    l->fC = v + 0xB8;
+    l->fE = 0xB4;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = v + 0xB8;
+    l->fA = 0xB4;
+    l->fC = 0xA0;
+    l->fE = v + 0xCC;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0xA0;
+    l->fA = v + 0xCC;
+    l->fC = 0x88 - v;
+    l->fE = 0xB4;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0x88 - v;
+    l->fA = 0xB4;
+    l->fC = 0xA0;
+    l->fE = 0x9C - v;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0xA0;
+    l->fA = 0x9C;
+    l->fC = 0xB8;
+    l->fE = 0xB4;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0xB8;
+    l->fA = 0xB4;
+    l->fC = 0xA0;
+    l->fE = 0xCC;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0xA0;
+    l->fA = 0xCC;
+    l->fC = 0x88;
+    l->fE = 0xB4;
+    D_800BCFE0[3]++;
+    l++;
+    if (v == 0) {
+        l->f4 = 0;
+        l->f5 = 0;
+        l->f6 = 0xFF;
+    } else {
+        l->f4 = 0;
+        l->f5 = 0xFF;
+        l->f6 = 0;
+    }
+    l->f8 = 0x88;
+    l->fA = 0xB4;
+    l->fC = 0xA0;
+    l->fE = 0x9C;
+    D_800BCFE0[3]++;
+    return 0;
+}
 
 void func_80043BF0(Unk80063E4C *arg0)
 {

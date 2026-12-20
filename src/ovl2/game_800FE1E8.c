@@ -2226,7 +2226,62 @@ void func_80106780(void)
     func_80103854();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801067B0);
+extern unsigned char D_801127AC[];
+typedef struct { short f0, f2; } Pair;
+extern Pair D_80112AAC[];
+extern void (*D_80112B9C[])(short);
+extern void func_8002CC44(int, int, int);
+extern void func_8002D6E0(int);
+extern void func_800ECEC8(int);
+extern void func_801020C0(short);
+
+/* A 16-byte command record and the view block D_80112DAC points to, as far as this function uses it. */
+typedef struct { short f0; u8 f2; char pad3[0xD]; } Ovl2ViewCmd;
+typedef struct { char pad0[0x9C8]; Ovl2ViewCmd *f9C8; } Ovl2ViewBlk;
+#define VW ((Ovl2ViewBlk *)D_80112DAC)
+/* PROTO: early zero, final void call has no result. */
+int func_801067B0(void)
+{
+    short t;
+
+    t = *(short *)(D_800BCE60 + 0x38C);
+    if (*(short *)(D_801127AC + t * 12) == -1) {
+        ((Unk80112DC4_84 *)D_80112DC4)->f84 += 1;
+        return 0;
+    }
+    func_801020C0(t);
+    func_80105F04();
+    func_80105F78();
+    func_801020F4();
+    func_800F7514(D_801127AC);
+    if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 1) {
+        func_8002CC44(2, 0, 0);
+        func_8002D6E0(*(int *)(*(char **)((char *)D_80112DC4 + 0x20) + 0x18));
+    }
+    if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 0) {
+        func_8002CC44(2, 0, 0);
+    }
+    func_800ECEC8(*(int *)(*(char **)((char *)D_80112DC4 + 0x20) + 0xC));
+    VW->f9C8 = *(Ovl2ViewCmd **)((char *)D_80112DC4 + 0x1C0);
+    while (VW->f9C8->f0 == -1) {
+        D_80112B9C[VW->f9C8->f2](VW->f9C8->f0);
+        VW->f9C8++;
+    }
+    D_80112DAC[0x9CE] = 0;
+    func_80102564();
+    ((Unk80112DC4_84 *)D_80112DC4)->f86 += 1;
+    D_80112DAC[0x9D4] = 0;
+    D_80112DAC[0x9D5] = 0;
+    D_80112DAC[0x9D6] = 0;
+    func_800DEE08(2, 0, 0, 0);
+    func_800DEE08(3, 0, 0, 0);
+    func_800DEE08(4, 0, 0, 0);
+    func_800F35B8(7);
+    func_800F33F8(-1);
+    func_800F34C8(1, 1, 1);
+    func_800F34B0(1);
+    func_800F3218(0x100);
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", D_800CD784);
 

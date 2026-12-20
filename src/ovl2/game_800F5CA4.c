@@ -63,7 +63,120 @@ extern UnkBig *D_80112E04;
 #define OVL2_MN ((Ovl2Menu *)D_80112E10)
 #define OVL2_SN ((Ovl2Snd *)D_80112E0C)
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F5CA4);
+extern void func_800FE950(int);
+extern void func_800FEC84(unsigned int);
+/* The mission result at D_800BCE60 + 0x3B8. */
+typedef struct {
+    short f0;
+    short time;
+    u8 mission;
+    char pad5[5];
+    u8 kills;
+    u8 rank;
+} Ovl2Result;
+/* The records at D_800BCE60 + 0x95C: best and last time and rank per mission, per difficulty. */
+typedef struct {
+    char pad0[0x68];
+    u16 best[4][60];
+    u16 last[60];
+    u8 bestRank[4][60];
+    u8 lastRank[60];
+    char pad3EC[0x6D0 - 0x3EC];
+    int total;
+} Ovl2Records;
+/* The per-mission tallies in the context D_800BCE60 points to. */
+typedef struct {
+    char pad0[0x958];
+    short gain;
+    char pad95A[0xE4C - 0x95A];
+    int kills[60];
+    int score[60];
+    int allTime;
+    int allKills;
+    int allScore;
+} Ovl2Tally;
+#define OVL2_TALLY ((Ovl2Tally *)D_800BCE60)
+
+void func_800F5CA4(void)
+{
+    Ovl2Records *s;
+    Ovl2Result *r;
+    u8 m;
+    int diff;
+    u8 rank;
+    short t;
+
+    s = (Ovl2Records *)(D_800BCE60 + 0x95C);
+    r = (Ovl2Result *)(D_800BCE60 + 0x3B8);
+    m = *(u8 *)(D_800BCE60 + 0x3BC);
+    diff = *(int *)(D_800BCE60 + 0x394);
+    rank = *(u8 *)(D_800BCE60 + 0x3C3);
+    t = *(short *)(D_800BCE60 + 0x3BA);
+    if (t != 0) {
+        s->last[m] = t;
+        if (diff == 0 && s->best[0][m] > t)
+            s->best[0][m] = t;
+        if (diff == 1 && s->best[1][m] > t)
+            s->best[1][m] = t;
+        if (diff == 2 && s->best[2][m] > t)
+            s->best[2][m] = t;
+        if (diff == 3 && s->best[3][m] > t)
+            s->best[3][m] = t;
+        s->total += t;
+    }
+    func_800FE950(OVL2_CX->f38C);
+    func_800FEC84(OVL2_CX->f38C);
+    s->lastRank[m] = rank;
+    if (diff == 0) {
+        if (s->bestRank[0][m] == 0)
+            s->bestRank[0][m] = rank;
+        else if (s->bestRank[0][m] > rank)
+            s->bestRank[0][m] = rank;
+    }
+    if (diff == 1) {
+        if (s->bestRank[1][m] == 0)
+            s->bestRank[1][m] = rank;
+        else if (s->bestRank[1][m] > rank)
+            s->bestRank[1][m] = rank;
+    }
+    if (diff == 2) {
+        if (s->bestRank[2][m] == 0)
+            s->bestRank[2][m] = rank;
+        else if (s->bestRank[2][m] > rank)
+            s->bestRank[2][m] = rank;
+    }
+    if (diff == 3) {
+        if (s->bestRank[3][m] == 0)
+            s->bestRank[3][m] = rank;
+        else if (s->bestRank[3][m] > rank)
+            s->bestRank[3][m] = rank;
+    }
+    switch (rank) {
+    case 0:
+        ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = 0;
+        break;
+    case 1:
+        ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = 1;
+        break;
+    case 2:
+        ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = 2;
+        break;
+    case 3:
+        ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = 3;
+        break;
+    case 4:
+        ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = 4;
+        break;
+    case 5:
+        ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = 5;
+        break;
+    }
+    ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = rank;
+    OVL2_TALLY->kills[m] = r->kills;
+    OVL2_TALLY->allKills += r->kills;
+    OVL2_TALLY->score[m] += OVL2_TALLY->gain;
+    OVL2_TALLY->allScore += OVL2_TALLY->gain;
+}
 
 void func_800F5FF8(void)
 {
@@ -111,11 +224,189 @@ void func_800F60A4(void)
 void func_800F60E8(void) {
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD184);
+extern void func_8002CBCC(void);
+extern void func_8002DA94(void);
+extern void func_800DE924(void);
+extern void func_800F3C14(void);
+extern int func_800F5B04(int);
+extern void func_800F5AC4(void);
+extern void func_800F5CA4(void);
+extern void func_800F74C8(void);
+extern int func_800A8500(RECT *, int, int);
+extern char D_8010BBF0[];
+extern char D_8010E854[];
+extern u8 D_8010E638[];
+/* The 12-byte records behind the three lists at D_80112DC4 + 0x16C. */
+typedef struct { short f0, f2; char pad4[8]; } Ovl2Rec12;
+#define CXB(off) (*(u8 *)(D_800BCE60 + (off)))
+/* The pointer slots of the graphics state this function fills. */
+typedef struct {
+    int f0[2];
+    int f8;
+    int fC[2];
+    char pad14[0x38 - 0x14];
+    int f38[2];
+    char pad40[0x16C - 0x40];
+    Ovl2Rec12 *f16C[3];
+    char pad178[0x1AC - 0x178];
+    short *f1AC;
+    char pad1B0[0x1C6 - 0x1B0];
+    short f1C6;
+    char pad1C8[0x268 - 0x1C8];
+    int f268;
+    char pad26C[0x278 - 0x26C];
+    int f278[2];
+} Ovl2GsInit;
+#define GSI ((Ovl2GsInit *)D_80112DC4)
+/* The head of the block D_80112E04 points to, as this function clears it. */
+typedef struct {
+    char f0, f1;
+    short f2;
+    int f4[2];
+    char padC[0x3D4 - 0xC];
+    short f3D4;
+} Ovl2BigHead;
+#define BGH ((Ovl2BigHead *)D_80112E04)
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD18C);
+int func_800F60F0(void)
+{
+    int i, k;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F60F0);
+    D_800BCE48[0x44] = 1;
+    ((int *)D_800BCE48)[1] = 1;
+    ((int *)D_800BCE48)[5] = 0;
+    ((int *)D_800BCE48)[0] |= 9;
+    func_8002C6A8(0, 0);
+    D_800BCE48[0x10] = 0;
+    D_800BCE48[0x11] = 0;
+    D_800BCE48[0x12] = 0;
+    func_8002CBCC();
+    D_80112DC4 = (int *)func_80027410(0x284);
+    for (i = 0; i < 2; i++)
+        GSI->f278[i] = func_80027410(0x8000);
+    if (CXB(0x3BC) == 0x36)
+        CXB(0x3BC) = 0x22;
+    if (CXB(0x3BC) == 0x3A)
+        CXB(0x3BC) = 0x27;
+    if (CXB(0x3BD) == 0x38)
+        CXB(0x3BD) = 0x2A;
+    if (CXB(0x3BD) == 0x39)
+        CXB(0x3BD) = 0x25;
+    if (OVL2_CX->f957 == 1) {
+        OVL2_CX->f38C = D_8010E638[OVL2_CX->f38C];
+        OVL2_CX->f954 = 0;
+    }
+    OVL2_GS->f80 = func_800FB2A0(OVL2_CX->f38C);
+    for (k = 0; k < 3; k++) {
+        GSI->f16C[k] = (Ovl2Rec12 *)func_80027410(0x180);
+        for (i = 0; i < 0x20; i++) {
+            GSI->f16C[k][i].f0 = 0;
+            GSI->f16C[k][i].f2 = 0;
+            func_800DECA8(k, i);
+        }
+    }
+    GSI->f1AC = (short *)func_80027410(0x10);
+    GSI->f1AC[5] = -1;
+    for (i = 0; i < 2; i++) {
+        GSI->f0[i] = func_80027410(0x40);
+        GSI->fC[i] = func_80027410(0x400);
+    }
+    for (i = 0; i < 2; i++)
+        GSI->f38[i] = func_80027410(0x129C);
+    func_800DE924();
+    func_800DE908(func_80027338((int)D_8010BBF0), 1, 2);
+    func_800DEDF0(0, 0);
+    func_800DEDF0(1, 0);
+    func_800DEDF0(2, 1);
+    func_800F3C14();
+    D_800BCE54 = (Ovl2Cam *)func_80027410(0x2BC);
+    func_800E37F8();
+    func_800F74C8();
+    func_800F7514(D_8010E854);
+    GSI->f1C6 = 0;
+    func_8002DA94();
+    if (OVL2_CX->f96C & 0x10) {
+        OVL2_GS->fC4 = 0;
+        if (OVL2_CX->f954 == 1)
+            OVL2_CX->f954 = 3;
+        if (OVL2_CX->f96C & 0x10)
+            OVL2_CX->f38C = 0x3B;
+    }
+    if (OVL2_CX->f954 == 1) {
+        switch (CXB(0x3BC)) {
+        case 0x12:
+        case 0x22:
+        case 0x27:
+        case 0x30:
+        case 0x35:
+            OVL2_CX->f96C |= 8;
+            OVL2_GS->fE0 = 2;
+            if (func_800F5B04(CXB(0x3BC))) {
+                if (OVL2_CX->f96C & 0x20) {
+                    OVL2_CX->f96C &= ~0x20;
+                    OVL2_GS->fE0 = 3;
+                } else {
+                    OVL2_CX->f96C |= 0x20;
+                }
+            }
+            break;
+        default:
+            OVL2_CX->f96C &= ~8;
+            break;
+        }
+        if (OVL2_CX->f96C & 8) {
+            func_800F5CA4();
+            return 0x4000000;
+        }
+    }
+    if (OVL2_CX->f95F == 1)
+        return 0x4000000;
+    if (OVL2_CX->f96C & 1)
+        return 0x4000000;
+    if (OVL2_CX->f957 == 1)
+        return 0x4000000;
+    switch (OVL2_CX->f954) {
+    case 0:
+    case 2:
+        if (OVL2_CX->f96C & 0x10)
+            OVL2_CX->f38C = 0x3B;
+        return 0x4000000;
+    case 1:
+        OVL2_CX->f38C = CXB(0x3BD);
+        if (OVL2_CX->f96C & 0x10)
+            OVL2_CX->f38C = 0x3B;
+        break;
+    case 3:
+        OVL2_CX->f38C = 0x3B;
+        break;
+    }
+    func_800F5CA4();
+    D_80112E04 = (UnkBig *)func_80027410(0x3D8);
+    BGH->f0 = 0;
+    BGH->f2 = 0;
+    BGH->f1 = 0;
+    BGH->f0 = 0;
+    BGH->f3D4 = 0;
+    GSI->f268 = 0;
+    for (i = 0; i < 2; i++)
+        BGH->f4[i] = func_80027410(0x1000);
+    func_800F5AC4();
+    func_800F5FF8();
+    func_800F35B8(7);
+    func_800F33F8(1);
+    func_800F34C8(1, 1, 1);
+    func_800F34B0(1);
+    {
+        RECT r1 = { 0x140, 0, 0x20, 0x80 };
+        RECT r2 = { 0x140, 0x15C, 0x10, 1 };
+
+        func_800A8500(&r1, 0x3C0, 0x100);
+        func_800A8194(0);
+        func_800A8500(&r2, 0x3C0, 0x180);
+        func_800A8194(0);
+    }
+    return 0x4000000;
+}
 
 int *func_800F6774(int *p, int mode) {
     short arr[4];
@@ -429,7 +720,164 @@ int func_800F7BE8(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7C24);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7EA4);
+extern void func_800F4B40(char *fmt, ...);
+extern DVECTOR D_8010EB24[];
+
+/* A status record the menu block points to at 8 (shown) and 0xC (previous). */
+typedef struct {
+    u8 f0;
+    u8 f1, f2, f3, f4, f5;
+    s16 f6, f8, fA;
+    int fC;
+    s16 f10;
+    u8 f12, f13, f14;
+} Ovl2Stat;
+
+#define OT_F7EA4 ((u_long *)OVL2_GS->f8)
+#define PT_F7EA4(k, v, n) \
+    pts[k].vx = (s16)(v) * D_8010EB24[n].vx / 375 + 0xEC; \
+    pts[k].vy = (s16)(v) * D_8010EB24[n].vy / 375 + 0x134
+#define TRI_F7EA4(a, b) \
+    g->x0 = pts[0].vx + off; \
+    g->y0 = pts[0].vy; \
+    g->x1 = pts[a].vx + off; \
+    g->y1 = pts[a].vy; \
+    g->x2 = pts[b].vx + off; \
+    g->y2 = pts[b].vy; \
+    p = (int)func_800F73A4(g, (POLY_G3 *)p, OT_F7EA4)
+
+int func_800F7EA4(int p)
+{
+    Ovl2Stat cur;
+    SVECTOR pts[6];
+    Ovl2PrimSrc2 line;
+    Ovl2PolySrcG3 tri;
+    Ovl2Stat *a;
+    Ovl2Stat *b;
+    int v1, v2, v3, v4, v5;
+    int h6, h8, hA, wC, h10;
+    int off;
+    int t;
+    int i;
+    Ovl2PrimSrc2 *l;
+    Ovl2PolySrcG3 *g;
+    int d;
+    int r;
+
+    if (OVL2_MN->f10 == 0)
+        return p;
+    a = (Ovl2Stat *)OVL2_MN->f8;
+    b = (Ovl2Stat *)OVL2_MN->fC;
+    off = func_800DEEA8(6);
+    if (off > 20)
+        off = 20;
+    off = (20 - off) * (20 - off) * 325 / 400;
+    if (func_800DEE84(2) == 1) {
+        cur.f0 = a->f0;
+        cur.f12 = a->f12;
+        cur.f13 = a->f13;
+        cur.f14 = a->f14;
+        t = func_800DEEA8(2);
+        v1 = b->f1 * 25 + (a->f1 - b->f1) * t;
+        v2 = b->f2 * 25 + (a->f2 - b->f2) * t;
+        v3 = b->f3 * 25 + (a->f3 - b->f3) * t;
+        v4 = b->f4 * 25 + (a->f4 - b->f4) * t;
+        v5 = b->f5 * 25 + (a->f5 - b->f5) * t;
+        h6 = b->f6 + (a->f6 - b->f6) * t / 25;
+        h8 = b->f8 + (a->f8 - b->f8) * t / 25;
+        hA = b->fA + (a->fA - b->fA) * t / 25;
+        wC = b->fC + (a->fC - b->fC) * t / 25;
+        h10 = b->f10 + (a->f10 - b->f10) * t / 25;
+    } else {
+        h6 = a->f6;
+        h8 = a->f8;
+        hA = a->fA;
+        wC = a->fC;
+        h10 = a->f10;
+        v1 = a->f1 * 25;
+        v2 = a->f2 * 25;
+        v3 = a->f3 * 25;
+        v4 = a->f4 * 25;
+        v5 = a->f5 * 25;
+    }
+    pts[0].vx = D_8010EB24[0].vx + 0xEC;
+    pts[0].vy = D_8010EB24[0].vy + 0x134;
+    PT_F7EA4(1, v1, 1);
+    PT_F7EA4(2, v2, 2);
+    PT_F7EA4(3, v3, 4);
+    PT_F7EA4(4, v4, 5);
+    PT_F7EA4(5, v5, 3);
+    l = &line;
+    for (i = 1; i < 6; i++) {
+        l->r = 0x40;
+        l->g = 0x40;
+        l->b = 0x40;
+        l->abe = 0;
+        l->x0 = D_8010EB24[0].vx + (short)(off + 0xEC);
+        l->y0 = D_8010EB24[0].vy + 0x134;
+        l->x1 = D_8010EB24[i].vx + (short)(off + 0xEC);
+        l->y1 = D_8010EB24[i].vy + 0x134;
+        p = (int)func_800F6E68(l, (LINE_F2 *)p, OT_F7EA4);
+    }
+    for (i = 0; i < 5; i++) {
+        l->x0 = D_8010EB24[i + 1].vx + (short)(off + 0xEC);
+        l->y0 = D_8010EB24[i + 1].vy + 0x134;
+        l->x1 = D_8010EB24[(i + 1) % 5 + 1].vx + (short)(off + 0xEC);
+        l->y1 = D_8010EB24[(i + 1) % 5 + 1].vy + 0x134;
+        p = (int)func_800F6E68(l, (LINE_F2 *)p, OT_F7EA4);
+    }
+    if (OVL2_MN->f10 & 2) {
+        g = &tri;
+        g->r0 = 0xCF;
+        g->g0 = 0x8B;
+        g->b0 = 0x17;
+        g->r1 = 0xCF;
+        g->g1 = 0x8B;
+        g->b1 = 0x17;
+        g->r2 = 0xCF;
+        g->g2 = 0x8B;
+        g->b2 = 0x17;
+        g->abe = 0;
+        TRI_F7EA4(1, 2);
+        TRI_F7EA4(2, 5);
+        TRI_F7EA4(5, 3);
+        TRI_F7EA4(3, 4);
+        TRI_F7EA4(4, 1);
+    }
+    if (OVL2_MN->f10 & 1) {
+        d = func_800DEEA8(1);
+        off = (25 - d) * (25 - d) * -325 / 625;
+        func_800F35B8(7);
+        func_800F33F8(-1);
+        func_800F34C8(1, 0, 1);
+        func_800F34B0(1);
+        if (func_800DEE60(1) == 1)
+            func_800F33D0(0xE1, 0x5F, 0xA);
+        else if (func_800DEE60(1) == 0)
+            func_800F33D0(0xE5, 0xE5, 0xD5);
+        func_800F33A8(off + 0x46, 0x102);
+        func_800F4AE0((int)"%2d@", h8 / 100);
+        func_800F33A8(off + 0x5B, 0x102);
+        func_800F4B40("%2d", h8 % 100);
+        func_800F33A8(off + 0x46, 0x10D);
+        func_800F4AE0((int)"%2d@", h6 / 100);
+        func_800F33A8(off + 0x5B, 0x10D);
+        func_800F4B40("%2d", h6 % 100);
+        func_800F33A8(off + 0x46, 0x118);
+        func_800F4AE0((int)"%2d@", hA / 100);
+        func_800F33A8(off + 0x5B, 0x118);
+        func_800F4B40("%2d", hA % 100);
+        func_800F33A8(off + 0x46, 0x123);
+        func_800F4AE0((int)"%5d\n", wC);
+        func_800F33A8(off + 0x3C, 0x12E);
+        func_800F4AE0((int)"%5d\n", h10);
+    }
+    r = func_800DEE60(1);
+    func_800DEF94(6, a->f13);
+    func_800DEF94(1, 1);
+    func_800DEF94(5, a->f12 + r * 3);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F8AC4);
 
