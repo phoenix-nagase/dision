@@ -891,7 +891,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035184);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800235F4);
 
-extern char D_800104AC[];
 extern char D_800235F4[];
 
 u_long *func_800353E8(u_long *a0, u_long *a1)
@@ -899,7 +898,7 @@ u_long *func_800353E8(u_long *a0, u_long *a1)
     int x;
     int y;
 
-    x = *(u16 *)(D_800104AC + (((u32)D_800BCE54->fC << 9) & 0x7E00));
+    x = (u16)angleSinTable[((u32)D_800BCE54->fC << 8) & 0x3F00];
     x = (short)x >> 2;
     if (x < 0) x = -x;
     y = (x >> 6) << 8;

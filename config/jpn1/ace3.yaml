@@ -302,6 +302,9 @@ segments:
       - [0xA0130, data]
       - [0xA2C18, .data, game_800581C4]
       - [0xA2C48, data]
+      # No code owner established for the packed trigonometric table.
+      - [0xA7104, .data, angle_pairs]
+      - [0xAB104, data]
       - {start: 0xACDD4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}

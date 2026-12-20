@@ -12,7 +12,6 @@ Unk800BCBAC *D_800BCBAC;
 extern SpuCommonAttr D_800C5800[];
 extern char D_800C6620[];
 extern short D_800B0500[];
-extern short D_8001B4B4[];
 /* The target reaches these bytes with %gp_rel, so they must be small-data
    objects known to this compilation unit, not mere extern declarations
    (which gcc 2.7.2 addresses with lui/%lo). Tentative definitions put them
@@ -22,8 +21,6 @@ u8 D_800BCEA2;
 u8 D_800BCEA3;
 extern Unk800C65F0 D_800C65F0;
 extern Unk800C5A10 D_800C5A10[];
-extern s16 D_800104AC[];
-extern s16 D_8001A4B0[];
 Unk800BCE94 D_800BCE94;
 extern Unk800B03AC D_800B03AC[];
 Unk800BCE88 *D_800BCE88;
@@ -1031,7 +1028,7 @@ s32 func_8002E6DC(void *a0, s32 *a1, VECTOR *a2)
     v.vy = (a2->vy - a1[1]) >> 12;
     v.vz = (a2->vz - a1[2]) >> 12;
     ApplyMatrixLV(&m, &v, &out);
-    ((Unk8002E8DC *)a0)->f8 = func_80030D54(out.vz, out.vx) & 0x3FFF;
+    ((Unk8002E8DC *)a0)->f8 = angleAtan2(out.vz, out.vx) & 0x3FFF;
     if (out.vz >= 0) {
         ((Unk8002E8DC *)a0)->fA += 0x100;
     } else {
@@ -1054,7 +1051,7 @@ void func_8002E834(void *a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E84C);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800104AC);
+#include "angle_tables.inc"
 
 s32 func_8002E8DC(s32 idx, void *arg)
 {
@@ -1068,8 +1065,8 @@ s32 func_8002E8DC(s32 idx, void *arg)
     p->b |= 0x10;
     x = p->x;
     a = (((Unk8002E8DC *)arg)->f8 >> 1) & 0x3FFF;
-    px = x * D_800104AC[a];
-    py = x * D_800104AC[a + 0x1000];
+    px = x * angleSinTable[a];
+    py = x * angleSinTable[a + 0x1000];
     p->x = px >> 14;
     p->y = py >> 14;
     if (p->x < 0) {
@@ -1208,7 +1205,7 @@ int func_8002EEC8(EffA *p)
     q = (EffB *)((char *)D_800C5830 + p->idx * 20);
     if (p->flags & 1) {
         int t = ((p->c << 14) / p->n1);
-        int d = (D_800104AC[t & 0x3FFF] * p->a) >> 14;
+        int d = (angleSinTable[t & 0x3FFF] * p->a) >> 14;
         q->f4 += d;
         q->f6 += d;
         if (q->f4 >= 0x4000)
@@ -1225,7 +1222,7 @@ int func_8002EEC8(EffA *p)
     }
     if (p->flags & 2) {
         int t = ((p->d << 14) / p->n2);
-        int m = D_800104AC[t & 0x3FFF] * p->b;
+        int m = angleSinTable[t & 0x3FFF] * p->b;
         q->fc = func_8002E64C(q->fc, (m << 2) >> 16);
         p->d++;
         if (!(p->d < p->n2))
@@ -1473,17 +1470,17 @@ void func_80030778(SVECTOR *arg0, MATRIX *arg1)
     x = (u16)arg0->vx;
     z = (u16)arg0->vz;
     y = (u16)arg0->vy;
-    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
-    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
-    sy = D_800104AC[y & 0x3FFF];
-    sz = D_800104AC[z & 0x3FFF];
+    cx = angleSinTable[(x & 0x3FFF) + 0x1000];
+    cz = angleSinTable[(z & 0x3FFF) + 0x1000];
+    sy = angleSinTable[y & 0x3FFF];
+    sz = angleSinTable[z & 0x3FFF];
     gte_mtc2(cx, 8);
     gte_mtc2(sy, 9);
     gte_mtc2(sz, 10);
     gte_mtc2(cz, 11);
-    sx = D_800104AC[x & 0x3FFF];
+    sx = angleSinTable[x & 0x3FFF];
     gte_gpf0_b();
-    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    cy = angleSinTable[(y & 0x3FFF) + 0x1000];
     gte_mfc2(m02, 25);
     gte_mfc2(m10, 26);
     gte_mfc2(m11, 27);
@@ -1560,17 +1557,17 @@ void func_800308F0(SVECTOR *arg0, MATRIX *arg1)
     x = (u16)arg0->vx;
     z = (u16)arg0->vz;
     y = (u16)arg0->vy;
-    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
-    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
-    sy = D_800104AC[y & 0x3FFF];
-    sz = D_800104AC[z & 0x3FFF];
+    cx = angleSinTable[(x & 0x3FFF) + 0x1000];
+    cz = angleSinTable[(z & 0x3FFF) + 0x1000];
+    sy = angleSinTable[y & 0x3FFF];
+    sz = angleSinTable[z & 0x3FFF];
     gte_mtc2(cx, 8);
     gte_mtc2(sy, 9);
     gte_mtc2(sz, 10);
     gte_mtc2(cz, 11);
-    sx = D_800104AC[x & 0x3FFF];
+    sx = angleSinTable[x & 0x3FFF];
     gte_gpf0_b();
-    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    cy = angleSinTable[(y & 0x3FFF) + 0x1000];
     gte_mfc2(m02, 25);
     gte_mfc2(m10, 26);
     gte_mfc2(m11, 27);
@@ -1647,17 +1644,17 @@ void func_80030A68(SVECTOR *arg0, MATRIX *arg1)
     x = (u16)arg0->vx;
     z = (u16)arg0->vz;
     y = (u16)arg0->vy;
-    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
-    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
-    sy = D_800104AC[y & 0x3FFF];
-    sz = D_800104AC[z & 0x3FFF];
+    cx = angleSinTable[(x & 0x3FFF) + 0x1000];
+    cz = angleSinTable[(z & 0x3FFF) + 0x1000];
+    sy = angleSinTable[y & 0x3FFF];
+    sz = angleSinTable[z & 0x3FFF];
     gte_mtc2(cx, 8);
     gte_mtc2(sy, 9);
     gte_mtc2(sz, 10);
     gte_mtc2(cz, 11);
-    sx = D_800104AC[x & 0x3FFF];
+    sx = angleSinTable[x & 0x3FFF];
     gte_gpf0_b();
-    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    cy = angleSinTable[(y & 0x3FFF) + 0x1000];
     gte_mfc2(m02, 25);
     gte_mfc2(m10, 26);
     gte_mfc2(m11, 27);
@@ -1734,17 +1731,17 @@ void func_80030BDC(SVECTOR *arg0, MATRIX *arg1)
     x = (u16)arg0->vx;
     y = (u16)arg0->vy;
     z = (u16)arg0->vz;
-    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
-    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
-    sy = D_800104AC[y & 0x3FFF];
-    sz = D_800104AC[z & 0x3FFF];
+    cx = angleSinTable[(x & 0x3FFF) + 0x1000];
+    cy = angleSinTable[(y & 0x3FFF) + 0x1000];
+    sy = angleSinTable[y & 0x3FFF];
+    sz = angleSinTable[z & 0x3FFF];
     gte_mtc2(cx, 8);
     gte_mtc2(sz, 9);
     gte_mtc2(sy, 10);
     gte_mtc2(cy, 11);
-    sx = D_800104AC[x & 0x3FFF];
+    sx = angleSinTable[x & 0x3FFF];
     gte_gpf0_b();
-    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
+    cz = angleSinTable[(z & 0x3FFF) + 0x1000];
     gte_mfc2(cxsz, 25);
     gte_mfc2(cxsy, 26);
     gte_mfc2(cxcy, 27);
@@ -1790,11 +1787,7 @@ void func_80030BDC(SVECTOR *arg0, MATRIX *arg1)
     arg1->m[0][2] = (czsy + k) >> 14;
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001A4B0);
-
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001B4B4);
-
-int func_80030D54(int a0, int a1)
+int angleAtan2(int a0, int a1)
 {
     int i = 0;
     int oct = 0;
@@ -1828,7 +1821,7 @@ int func_80030D54(int a0, int a1)
             i = (a1 << 11) / a0;
         }
     }
-    v = D_8001A4B0[i];
+    v = angleAtanTable[i];
     if (flip) {
         v = -v;
     }
@@ -1839,7 +1832,7 @@ int func_80030D54(int a0, int a1)
     return v;
 }
 
-int func_80030EB8(int a0)
+int angleAsin(int a0)
 {
     int a1;
     int t;
@@ -1850,7 +1843,7 @@ int func_80030EB8(int a0)
         t = -t;
     if (t >= 0x4001)
         t = 0x4000;
-    t = D_8001B4B4[t];
+    t = angleAsinTable[t];
     if (a1 < 0)
         t = -t;
     return t;
@@ -1932,8 +1925,8 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta)
     vb.vx >>= 4;
     vb.vy >>= 4;
     vb.vz >>= 4;
-    x = func_80030EB8(-va.vy >> 4);
-    r = func_80030D54(-va.vx, va.vz);
+    x = angleAsin(-va.vy >> 4);
+    r = angleAtan2(-va.vx, va.vz);
     y = -r;
     sv.vx = -x;
     sv.vy = r;
@@ -1944,7 +1937,7 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta)
     vb.vx >>= 2;
     vb.vy >>= 2;
     vb.vz >>= 2;
-    z = func_80030D54(vb.vx, -vb.vy);
+    z = angleAtan2(vb.vx, -vb.vy);
     if (x > 0x1000) {
         x = 0x2000 - x;
         y += 0x2000;
@@ -2018,8 +2011,8 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
     vb.vx >>= 4;
     vb.vy >>= 4;
     vb.vz >>= 4;
-    x = func_80030EB8(-va.vy >> 4);
-    r = func_80030D54(-va.vx, va.vz);
+    x = angleAsin(-va.vy >> 4);
+    r = angleAtan2(-va.vx, va.vz);
     y = -r;
     sv.vx = -x;
     sv.vy = r;
@@ -2030,7 +2023,7 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
     vb.vx >>= 2;
     vb.vy >>= 2;
     vb.vz >>= 2;
-    z = func_80030D54(vb.vx, -vb.vy);
+    z = angleAtan2(vb.vx, -vb.vy);
     if (x > 0x1000) {
         x = 0x2000 - x;
         y += 0x2000;
@@ -2100,9 +2093,9 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
         }
         b = func_80083F40(x >> sh, 0, z >> sh) << sh;
     }
-    out[0] = func_80030D54(y, b);
-    out[1] = -func_80030D54(x, -z);
-    out[2] = -func_80030D54(x, y);
+    out[0] = angleAtan2(y, b);
+    out[1] = -angleAtan2(x, -z);
+    out[2] = -angleAtan2(x, y);
     if ((out[1] >= 0 ? out[1] : -out[1]) > 0x1000) {
         len = -len;
     }
@@ -2112,7 +2105,7 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
 /* The angles from a0 (a position, then a rotation at +0x10) toward the point
    a1, taking only the first two of a0's own angles: the offset in 1/4096
    units goes through the inverse rotation, and pitch, yaw and a third angle
-   come from func_80030D54. Returns the distance (0x100000 when out of range
+   come from angleAtan2. Returns the distance (0x100000 when out of range
    for the square root), negated when the yaw is past a quarter turn.
    func_800317F0 is the same with all three of a0's angles. */
 s32 func_800319C8(s32 *a0, s32 *a1, s16 *out)
@@ -2161,9 +2154,9 @@ s32 func_800319C8(s32 *a0, s32 *a1, s16 *out)
         }
         b = func_80083F40(x >> sh, 0, z >> sh) << sh;
     }
-    out[0] = func_80030D54(y, b);
-    out[1] = -func_80030D54(x, -z);
-    out[2] = -func_80030D54(x, y);
+    out[0] = angleAtan2(y, b);
+    out[1] = -angleAtan2(x, -z);
+    out[2] = -angleAtan2(x, y);
     if ((out[1] >= 0 ? out[1] : -out[1]) > 0x1000) {
         len = -len;
     }
@@ -2196,8 +2189,8 @@ void func_80031CD8(int *v, short *out)
     } else {
         d = 0x100000;
     }
-    pitch = func_80030D54(-y, d);
-    yaw = func_80030D54(x, z);
+    pitch = angleAtan2(-y, d);
+    yaw = angleAtan2(x, z);
     if (pitch > 0x1000) {
         pitch = 0x2000 - pitch;
         yaw += 0x2000;

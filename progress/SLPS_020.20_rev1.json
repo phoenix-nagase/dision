@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 571572,
 "total_data": 1230108,
-"matched_data": 220360,
+"matched_data": 314580,
 "total_functions": 3049,
 "matched_functions": 2026,
 "complete_code": 16620,
-"complete_data": 372,
-"total_units": 232,
-"complete_units": 74,
+"complete_data": 16756,
+"total_units": 234,
+"complete_units": 75,
 "fuzzy_match_percent": 58.44772578534032,
 "matched_code_percent": 58.44772578534032,
-"matched_data_percent": 17.913874228929494,
+"matched_data_percent": 25.573364289964783,
 "matched_functions_percent": 66.44801574286652,
 "complete_code_percent": 1.6995255235602094,
-"complete_data_percent": 0.030241247110009854
+"complete_data_percent": 1.362156818750874
 },
 "units": [
 {
@@ -6123,6 +6123,43 @@
 }
 },
 {
+"name": "ace3/angle_pairs",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16384,
+"matched_data": 16384,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16384,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 16384,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/angle_pairs.c"
+}
+},
+{
 "name": "ace3/game_800257E8",
 "measures": {
 "fuzzy_match_percent": 27.79552715654952,
@@ -6918,8 +6955,8 @@
 "matched_code": 15068,
 "matched_code_percent": 45.157036681850876,
 "total_data": 78188,
-"matched_data": 88,
-"matched_data_percent": 0.11254924029262803,
+"matched_data": 77924,
+"matched_data_percent": 99.66235227912212,
 "total_functions": 180,
 "matched_functions": 111,
 "matched_functions_percent": 61.666666666666664,
@@ -6933,12 +6970,12 @@
 "sections": [
 {
 "name": ".rodata",
-"size": 88,
+"size": 77924,
 "fuzzy_match_percent": 100.0
 },
 {
 "name": ".rodata (assembly)",
-"size": 78100,
+"size": 264,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -8144,7 +8181,7 @@
 }
 },
 {
-"name": "func_80030D54",
+"name": "angleAtan2",
 "size": 356,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -8152,7 +8189,7 @@
 }
 },
 {
-"name": "func_80030EB8",
+"name": "angleAsin",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23723,7 +23760,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 41356,
+"total_data": 17596,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -23739,7 +23776,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 41356,
+"size": 17596,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/AB104.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 7376,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 7376,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -32469,19 +32543,19 @@
 "total_code": 566916,
 "matched_code": 334036,
 "total_data": 202200,
-"matched_data": 4020,
+"matched_data": 98240,
 "total_functions": 1726,
 "matched_functions": 1091,
 "complete_code": 11220,
-"complete_data": 232,
-"total_units": 114,
-"complete_units": 40,
+"complete_data": 16616,
+"total_units": 116,
+"complete_units": 41,
 "fuzzy_match_percent": 58.921603906046045,
 "matched_code_percent": 58.921603906046045,
-"matched_data_percent": 1.9881305637982196,
+"matched_data_percent": 48.58555885262117,
 "matched_functions_percent": 63.20973348783314,
 "complete_code_percent": 1.9791291831594098,
-"complete_data_percent": 0.11473788328387735
+"complete_data_percent": 8.217606330365975
 }
 },
 {

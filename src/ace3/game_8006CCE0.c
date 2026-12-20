@@ -18,7 +18,6 @@ extern Unk80071770 *D_800BD0A0;
 extern u16 *D_800BD0C0;
 extern s32 D_800BD0C4;
 
-extern const s16 D_800104AC[];
 
 #define ABS(v) ((v) >= 0 ? (v) : -(v))
 
@@ -367,7 +366,7 @@ void func_8006DD5C(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
         amount = rates[1];
     }
     dz += limit * rawZ / 0x1000;
-    limit = D_800104AC[rot->vz & 0x3FFF] >> 2;
+    limit = angleSinTable[rot->vz & 0x3FFF] >> 2;
     if (limit > 0x1000)
         limit = 0x1000;
     if (limit < -0x1000)
@@ -576,8 +575,8 @@ void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
     gte_ldv0(&v);
     gte_rtv0();
     gte_stlvnl(&out);
-    *(s16 *)((char *)a1 + 0x38) = func_80030D54(-out.vy, out.vz);
-    *(s16 *)((char *)a1 + 0x3A) = func_80030D54(out.vx, out.vz);
+    *(s16 *)((char *)a1 + 0x38) = angleAtan2(-out.vy, out.vz);
+    *(s16 *)((char *)a1 + 0x3A) = angleAtan2(out.vx, out.vz);
     *(s16 *)((char *)a1 + 0x3C) = 0;
 }
 
@@ -750,8 +749,8 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     nose -= ABS(rot->vx);
     lift = nose * lift / 4096;
     ang = rot->vz & 0x3FFF;
-    co = D_800104AC[ang + 0x1000];
-    si = D_800104AC[ang];
+    co = angleSinTable[ang + 0x1000];
+    si = angleSinTable[ang];
     if (ABS(co) <= 0x400) {
         co = co < 0 ? -0x400 : 0x400;
     }
@@ -982,7 +981,7 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     t = func_8006E908(speed, high, mid, thr, player->f8.vy, power, power);
     t = t >= -0x2000 ? (t > 0x2000 ? 0x2000 : t) : -0x2000;
     lo = lim[20];
-    ceil = D_800104AC[rot->vx & 0x3FFF] >> 2;
+    ceil = angleSinTable[rot->vx & 0x3FFF] >> 2;
     ceil = 0x1000 - ceil;
     hi = lim[19];
     if (rot->vx > 0) {
@@ -1277,8 +1276,8 @@ void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
         gte_ldv0(&v);
         gte_rtv0();
         gte_stlvnl(&out);
-        *(short *)((char *)ref + 0x38) = func_80030D54(-out.vy, out.vz);
-        *(short *)((char *)ref + 0x3A) = func_80030D54(out.vx, out.vz);
+        *(short *)((char *)ref + 0x38) = angleAtan2(-out.vy, out.vz);
+        *(short *)((char *)ref + 0x3A) = angleAtan2(out.vx, out.vz);
         *(short *)((char *)ref + 0x3C) = 0;
     }
     ((int *)obj)[0x54 / 4] &= 0xFF000000;

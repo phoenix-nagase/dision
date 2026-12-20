@@ -45,7 +45,7 @@ int func_80045090(int *p) {
     } else {
         r = 0x100000;
     }
-    return abs(func_80030D54(r, p[2]));
+    return abs(angleAtan2(r, p[2]));
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045148);

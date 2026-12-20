@@ -42,7 +42,6 @@ extern char D_800C7160[];
 extern Unk800B1074 D_800B1074[];
 extern Unk800B1074 D_800B107C[];
 extern Unk800B1074 D_800B1084[];
-extern u16 D_800104AC[];
 
 /* Shared with other units, which define them the same way. */
 int D_800BCF64, D_800BCF70;
@@ -1100,10 +1099,10 @@ void func_8003D08C(Unk80063E4C *arg0)
     out[1] = p[2] >> 12;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out[2] = ((s16)D_800104AC[q[1] & 0x3FFF]) >> 2;
+    out[2] = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out[3] = ((s16)D_800104AC[(q[1] & 0x3FFF) + 0x1000]) >> 2;
+    out[3] = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
 
     q = *(u16 **)((char *)arg0 + 8);
     out[4] = *(s16 *)(q + 1);
@@ -2083,7 +2082,7 @@ void func_80042D98(Unk80063E4C *arg0)
     v.vz = (D_800BCE5C[0]->f8.vz - q->f0.vz) >> 12;
     func_80030778(&ang, &m);
     ApplyMatrixLV(&m, &v, &out);
-    t = (func_80030D54(q->f1C >> 12, -q->f24 >> 12) * 2 + q->f2E) & 0x3FFF;
+    t = (angleAtan2(q->f1C >> 12, -q->f24 >> 12) * 2 + q->f2E) & 0x3FFF;
     if (t > 0x200 && t < 0x2000) {
         if (t > 0x800) {
             if (!(D_800BCE54->fC & 0x7F))
@@ -2101,7 +2100,7 @@ void func_80042D98(Unk80063E4C *arg0)
         if (!(D_800BCE54->fC & 0x7F))
             func_8004291C(3);
     } else {
-        d = (u16)e->f18.vx - func_80030D54(q->f20 >> 12, -q->f24 >> 12);
+        d = (u16)e->f18.vx - angleAtan2(q->f20 >> 12, -q->f24 >> 12);
         if (d > 0x200 && q->f18 > 0x800 && q->f18 < 0x4000) {
             if (q->f24 < 0 && d > 0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
@@ -2170,7 +2169,7 @@ s32 func_8004357C(Unk80063E4C *arg0)
     if (func_8006CB30() & 0x80)
         return 0;
     if (q->f18 > 0x2000) {
-        t = ((u16)e->f18.vy + func_80030D54(q->f1C >> 12, -q->f24 >> 12)) & 0x3FFF;
+        t = ((u16)e->f18.vy + angleAtan2(q->f1C >> 12, -q->f24 >> 12)) & 0x3FFF;
         d = t;
         if (t >= 0x2000)
             d = t | 0xC000;
@@ -2469,14 +2468,14 @@ s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
 
     if (arg2 < 0x80)
         return 0;
-    arg3->vx = func_80030D54(-arg1->vy, arg1->vz);
-    arg3->vy = func_80030D54(arg1->vx, arg1->vz);
+    arg3->vx = angleAtan2(-arg1->vy, arg1->vz);
+    arg3->vy = angleAtan2(arg1->vx, arg1->vz);
     if (arg2 < 0x300) {
         arg3->vz = -e->f18.vz;
     } else if (arg2 >= 0x1FFF) {
         arg3->vz = 0;
     } else {
-        arg3->vz = func_80030D54(arg1->vx, -arg1->vy);
+        arg3->vz = angleAtan2(arg1->vx, -arg1->vy);
         if (arg3->vx < 0) {
             if (arg3->vx >= -0x3FF) {
                 if (arg3->vy < 0x200) {
@@ -2511,7 +2510,7 @@ s32 func_80044360(s32 arg0, VECTOR *arg1)
     p->f80.vz = -e->f18.vz;
     if (p->f80.vz != 0)
         return 1;
-    ang = func_80030D54(-((arg1->vy - e->f8.vy) >> 12), 0x800);
+    ang = angleAtan2(-((arg1->vy - e->f8.vy) >> 12), 0x800);
     lim = D_800BCEF8[arg0].f14->f16;
     if (lim == 0)
         lim = 0xE38;
