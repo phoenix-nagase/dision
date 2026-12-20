@@ -20,7 +20,73 @@ extern Unk800B445C D_800B44B0[];
 extern Unk800B445C D_800B44EC[];
 extern Unk800B445C D_800B457C[];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80090210);
+#define SET_LIGHT_IR(r, g, b) { gte_mtc2(r, 9); gte_mtc2(g, 10); gte_mtc2(b, 11); }
+
+/* Rotate the light direction into the player frame and interpolate the
+   selected colour. Cases 0 and 1 share both colour and attenuation. */
+void func_80090210(int arg0, unsigned arg1, char *arg2)
+{
+    MATRIX *m;
+    MATRIX *save;
+    int y, z, a, b, u;
+    if (arg0 < 0 || arg1 >= 6) return;
+    save = (MATRIX *)(arg2 + 0x50);
+    gte_ReadRotMatrix(save);
+    gte_ReadRotMatrix_tr(save);
+    m = (MATRIX *)(arg2 + 0x70);
+    func_80030778(&D_800BCE5C[0]->f18, m);
+    gte_SetRotMatrix(m);
+    gte_mtc2(0xFF9C0000, 0);
+    gte_mtc2(0xF38, 1);
+    gte_rtv0();
+    gte_mfc2(u, 25);
+    gte_mfc2(y, 26);
+    gte_mfc2(z, 27);
+    D_800BCE54->f78.vx = u;
+    D_800BCE54->f78.vy = y;
+    D_800BCE54->f78.vz = z;
+    gte_SetRotMatrix(save);
+    switch (arg1) {
+    case 0:
+    case 1:
+        SET_LIGHT_IR(0xA00, 0x600, 0x300);
+        u = arg0 << 11;
+        break;
+    case 2:
+        SET_LIGHT_IR(0xE00, 0x800, 0x200);
+        u = arg0 << 11;
+        break;
+    case 3:
+        SET_LIGHT_IR(0x800, 0x600, 0xA00);
+        u = arg0 << 10;
+        break;
+    case 4:
+        SET_LIGHT_IR(0x200, 0x400, 0xE00);
+        u = arg0 << 10;
+        break;
+    case 5:
+        SET_LIGHT_IR(0x200, 0xC00, 0x200);
+        u = arg0 << 8;
+        break;
+    }
+    gte_lddp(u);
+    gte_ldfc0();
+    gte_cfc2(a, 17);
+    gte_cfc2(b, 18);
+    a >>= 16;
+    a <<= 16;
+    gte_intpl_b();
+    b &= 0xffff;
+    gte_mfc2(u, 25);
+    gte_mfc2(y, 26);
+    gte_mfc2(z, 27);
+    a |= u & 0xffff;
+    gte_ctc2(a, 17);
+    gte_ctc2(b | (y << 16), 18);
+    gte_ctc2(z, 20);
+}
+
+#undef SET_LIGHT_IR
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009044C);
 
