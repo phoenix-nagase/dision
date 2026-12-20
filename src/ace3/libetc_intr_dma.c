@@ -10,19 +10,19 @@ void InterruptCallback(int a, int b);
 int printf(char *fmt, ...);
 extern volatile int *D_800B61A8;   /* intr_dma_madr_reg: the DMA channels' registers */
 extern volatile unsigned int *D_800B6184;   /* intr_dicr_reg */
-extern int D_800B6188[8];   /* intr_dma_callbacks */
-void func_800A2D00(int *p, int n);   /* intr_dma_memclr */
-void *func_800A2C54(int index, void *func);   /* setIntrDMA */
-void *startIntrDMA(void);
+DmaHandler dmaHandlers[8] = {0};
+void func_800A2D00(DmaHandler *p, int n);   /* intr_dma_memclr */
+DmaHandler func_800A2C54(int index, DmaHandler func);   /* setIntrDMA */
+DmaSetter startIntrDMA(void);
 void func_800A2AD4(void);   /* trapIntrDMA */
 
-/* Clears the table at D_800B6188 and the DMA word D_800B6184 points at, registers
+/* Clears the table at dmaHandlers and the DMA word D_800B6184 points at, registers
    func_800A2AD4 for slot 3, and returns func_800A2C54. */
-void *startIntrDMA(void) {
-    func_800A2D00(D_800B6188, 8);
+DmaSetter startIntrDMA(void) {
+    func_800A2D00(dmaHandlers, 8);
     *D_800B6184 = 0;
     InterruptCallback(3, (int) func_800A2AD4);
-    return (void *) func_800A2C54;
+    return func_800A2C54;
 }
 
 /* trapIntrDMA: while DMA interrupts are flagged, acknowledges each and calls
@@ -35,8 +35,8 @@ void func_800A2AD4(void) {
         for (i = 0; mask && i < 7; i++, mask >>= 1) {
             if (mask & 1) {
                 *D_800B6184 &= (1 << (i + 24)) | 0xFFFFFF;
-                if (D_800B6188[i])
-                    ((void (*)(void))D_800B6188[i])();
+                if (dmaHandlers[i])
+                    dmaHandlers[i]();
             }
         }
     }
@@ -49,16 +49,16 @@ void func_800A2AD4(void) {
 
 /* setIntrDMA: installs func as the callback of DMA channel index, enabling
    or disabling its interrupt; returns the previous callback. */
-void *func_800A2C54(int index, void *func) {
-    void *prev;
+DmaHandler func_800A2C54(int index, DmaHandler func) {
+    DmaHandler prev;
 
-    prev = (void *)D_800B6188[index];
+    prev = dmaHandlers[index];
     if (func != prev) {
         if (func) {
-            D_800B6188[index] = (int)func;
+            dmaHandlers[index] = func;
             *D_800B6184 = (*D_800B6184 & 0xFFFFFF) | 0x800000 | (1 << (index + 16));
         } else {
-            D_800B6188[index] = 0;
+            dmaHandlers[index] = 0;
             *D_800B6184 = ((*D_800B6184 & 0xFFFFFF) | 0x800000) & ~(1 << (index + 16));
         }
     }
@@ -68,7 +68,7 @@ void *func_800A2C54(int index, void *func) {
 /* memclr (the object's static): clears n words from p. The count is
    taken down to -1 in a copy, inside a test for zero: `while (n--)` gives
    the same loop but GCC 2.7.2 then keeps an 8-byte frame retail lacks. */
-void func_800A2D00(int *p, int n) {
+void func_800A2D00(DmaHandler *p, int n) {
     int i;
 
     i = n - 1;

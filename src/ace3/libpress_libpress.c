@@ -6,16 +6,16 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-void DMACallback(int a, int b);
 u32 *DecDCTGetEnv(u32 *arg0);
 u32 *DecDCTPutEnv(u32 *a0);
 void func_800ACC48(u32 *p, u32 x);   /* MDEC_in */
+void func_800ACEA4(char *);
 int func_800ACD64(void);   /* MDEC_in_sync */
 void func_800ACCD8(int pad, u32 val);   /* MDEC_out */
 int func_800ACDF8(void);   /* MDEC_out_sync */
 void func_800ACB58(int option);   /* MDEC_reset */
 int func_800ACE8C(void);   /* MDEC_status */
-extern volatile unsigned int *D_800BBBF8;   /* gpu_gp1_reg */
+extern volatile unsigned int *D_800BBBF8;   /* mdec_control_status_reg */
 extern u32 *D_800BBBF4;   /* mdec_cmd_reg */
 extern u32 *D_800BBBC8;   /* mdec_dma0_bcr_reg */
 extern volatile unsigned int *D_800BBBCC;   /* mdec_dma0_chcr_reg */
@@ -127,12 +127,12 @@ int DecDCTinSync(int a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCToutSync);
 
-int DecDCTinCallback(void(*a0)()) {
-    DMACallback(0, (int)a0);
+DmaHandler DecDCTinCallback(DmaHandler handler) {
+    return DMACallback(0, handler);
 }
 
-int DecDCToutCallback(void(*a)()) {
-    DMACallback(1, (int)a);
+DmaHandler DecDCToutCallback(DmaHandler handler) {
+    return DMACallback(1, handler);
 }
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253C4);
@@ -185,9 +185,37 @@ void func_800ACCD8(int pad, u32 val)
     *D_800BBBD8 = 0x1000200;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACD64);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253E0);
+extern char D_800253E0[];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACDF8);
+int func_800ACD64(void)
+{
+    volatile int remaining = 0x100000;
+
+    while (*D_800BBBF8 & 0x20000000) {
+        if (--remaining == -1) {
+            func_800ACEA4(D_800253E0);
+            return -1;
+        }
+    }
+    return 0;
+}
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253F0);
+extern char D_800253F0[];
+
+int func_800ACDF8(void)
+{
+    volatile int remaining = 0x100000;
+
+    while (*D_800BBBD8 & 0x1000000) {
+        if (--remaining == -1) {
+            func_800ACEA4(D_800253F0);
+            return -1;
+        }
+    }
+    return 0;
+}
 
 /* _status */
 int func_800ACE8C(void) {

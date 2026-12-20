@@ -460,7 +460,6 @@ int rand(void);
 int abs(int);
 extern void srand(unsigned int value);
 extern int DrawSync(int);
-extern int DecDCToutCallback(void(*a)());
 extern int (*D_800B3B44[])(void);
 extern void (*D_800B3B60[])();
 void func_8002C4DC(void);

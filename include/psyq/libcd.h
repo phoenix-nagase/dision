@@ -2,6 +2,7 @@
 #define PSYQ_LIBCD_H
 
 #include "types.h"
+#include "psyq/libetc.h"
 
 /* libcd's types, as the CD library's objects use them. */
 
@@ -53,7 +54,7 @@ extern char *CdComstr(u_char com);
 extern int CdControl(u_char com, u_char *param, u_char *result);
 extern int CdControlB(u_char com, u_char *param, u_char *result);
 extern int CdControlF(u_char com, u_char *param);
-extern void (*CdDataCallback(void (*func)()));
+extern DmaHandler CdDataCallback(DmaHandler func);
 extern int CdDataSync(int mode);
 extern void CdFlush(void);
 extern int CdGetSector(void *madr, int size);

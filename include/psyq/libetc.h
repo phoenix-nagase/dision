@@ -3,6 +3,10 @@
 
 #include "types.h"
 
+typedef void (*DmaHandler)(void);
+typedef DmaHandler (*DmaSetter)(int, DmaHandler);
+extern DmaHandler DMACallback(int channel, DmaHandler handler);
+
 /* Prototypes, as the SDK declares them. */
 extern int CheckCallback(void);
 extern int GetVideoMode(void);

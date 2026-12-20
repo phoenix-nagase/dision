@@ -100,3 +100,27 @@ The SPU register code uses a biased base at `0x801CEC20`. Halfword indices
 `0xCA` through `0xCD` address `0x801CEDB4` through `0x801CEDBA`. Host code
 should use the effective register addresses without indexing past the
 bank size array.
+
+## Controller polling and DMA callbacks
+
+The boot routine at `80134A2C` and ACE3 routine at `8009BA54` check bit 0
+of the interrupt mask at `1F801074` before checking the status at
+`1F801070`. With either bit clear they return zero. With both bits set
+they invoke the optional hook and return one even if no hook was installed.
+The separate `_padChkVsync` function reads a pending value and clears it.
+Test two consecutive reads with no intervening update. The second returns
+zero. The receive wait polls bit 1 of the halfword at `1F801044`.
+
+Each executable has its own array of eight DMA handler pointers. The
+boot copy begins at `8019467C`, the ACE3 copy at `800B6188`. Startup
+clears eight entries. Dispatch scans channels 0 through 6 only. Installing
+a handler returns the previous one. Reinstalling the same handler skips
+the register write. A host test can register A, replace it with B, then
+remove B and expect null, A and B as the three return values.
+
+ACE3 uses channels 0 and 1 for motion decoder input and output. CD data
+uses channel 3 and SPU data uses channel 4. The decoder input wait tests
+bit 29 of `1F801824`, while the output wait tests bit 24 of `1F801098`.
+Both initialize a countdown to `0x100000` and report timeout when the
+decremented value reaches minus one. A host test should allow the busy
+flag to clear after exactly `0x100000` busy reads.

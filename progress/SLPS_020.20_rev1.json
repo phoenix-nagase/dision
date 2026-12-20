@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 572152,
+"matched_code": 573340,
 "total_data": 1230106,
-"matched_data": 351194,
+"matched_data": 351258,
 "total_functions": 3049,
-"matched_functions": 2032,
+"matched_functions": 2049,
 "complete_code": 16840,
-"complete_data": 33740,
-"total_units": 248,
+"complete_data": 33804,
+"total_units": 250,
 "complete_units": 81,
-"fuzzy_match_percent": 58.50703534031414,
-"matched_code_percent": 58.50703534031414,
-"matched_data_percent": 28.549897325921506,
-"matched_functions_percent": 66.64480157428665,
+"fuzzy_match_percent": 58.628517670157066,
+"matched_code_percent": 58.628517670157066,
+"matched_data_percent": 28.55510012958233,
+"matched_functions_percent": 67.20236142997705,
 "complete_code_percent": 1.7220222513089005,
-"complete_data_percent": 2.7428530549399808
+"complete_data_percent": 2.7480558586008037
 },
 "units": [
 {
@@ -1220,16 +1220,16 @@
 {
 "name": "main/libcd_sys",
 "measures": {
-"fuzzy_match_percent": 43.18181818181818,
+"fuzzy_match_percent": 50.6198347107438,
 "total_code": 1936,
-"matched_code": 836,
-"matched_code_percent": 43.18181818181818,
+"matched_code": 980,
+"matched_code_percent": 50.6198347107438,
 "total_data": 332,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 23,
-"matched_functions": 18,
-"matched_functions_percent": 78.26086956521739,
+"matched_functions": 20,
+"matched_functions_percent": 86.95652173913044,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -1280,7 +1280,7 @@
 {
 "name": "CdReset",
 "size": 108,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148701684
 }
@@ -1400,7 +1400,7 @@
 {
 "name": "CdDataCallback",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148703104
 }
@@ -1612,20 +1612,25 @@
 "total_code": 668,
 "matched_code": 668,
 "matched_code_percent": 100.0,
-"total_data": 48,
-"matched_data": 48,
+"total_data": 80,
+"matched_data": 80,
 "matched_data_percent": 100.0,
 "total_functions": 4,
 "matched_functions": 4,
 "matched_functions_percent": 100.0,
 "complete_code": 668,
 "complete_code_percent": 100.0,
-"complete_data": 48,
+"complete_data": 80,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
 "sections": [
+{
+"name": ".data",
+"size": 32,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 48,
@@ -2856,16 +2861,16 @@
 {
 "name": "main/libpad_padmain",
 "measures": {
-"fuzzy_match_percent": 4.326923076923077,
+"fuzzy_match_percent": 11.298076923076923,
 "total_code": 3328,
-"matched_code": 144,
-"matched_code_percent": 4.326923076923077,
+"matched_code": 376,
+"matched_code_percent": 11.298076923076923,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 13,
-"matched_functions": 1,
-"matched_functions_percent": 7.6923076923076925,
+"matched_functions": 5,
+"matched_functions_percent": 38.46153846153846,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2894,7 +2899,7 @@
 {
 "name": "func_80134A2C",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148747820
 }
@@ -2910,7 +2915,7 @@
 {
 "name": "_padChkVsync",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148748288
 }
@@ -2926,7 +2931,7 @@
 {
 "name": "_padStopCom",
 "size": 68,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148748512
 }
@@ -2974,7 +2979,7 @@
 {
 "name": "_padWaitRXready",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148750784
 }
@@ -3574,16 +3579,16 @@
 {
 "name": "main/libsnd_ssstop",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 17.94871794871795,
 "total_code": 468,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 84,
+"matched_code_percent": 17.94871794871795,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 3,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 66.66666666666667,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -3604,7 +3609,7 @@
 {
 "name": "SsSeqStop",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148723560
 }
@@ -3612,7 +3617,7 @@
 {
 "name": "SsSepStop",
 "size": 44,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148723600
 }
@@ -6042,7 +6047,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 387440,
+"total_data": 385124,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -6058,7 +6063,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 387440,
+"size": 385124,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/7469C.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 2284,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 2284,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -17389,16 +17431,16 @@
 {
 "name": "ace3/libapi_pad",
 "measures": {
-"fuzzy_match_percent": 76.96335078534031,
+"fuzzy_match_percent": 84.29319371727749,
 "total_code": 764,
-"matched_code": 588,
-"matched_code_percent": 76.96335078534031,
+"matched_code": 644,
+"matched_code_percent": 84.29319371727749,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 10,
-"matched_functions": 8,
-"matched_functions_percent": 80.0,
+"matched_functions": 9,
+"matched_functions_percent": 90.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -17451,7 +17493,7 @@
 {
 "name": "StopPAD",
 "size": 56,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148203028
 }
@@ -18927,16 +18969,16 @@
 {
 "name": "ace3/libcd_sys",
 "measures": {
-"fuzzy_match_percent": 28.940568475452196,
+"fuzzy_match_percent": 38.24289405684755,
 "total_code": 1548,
-"matched_code": 448,
-"matched_code_percent": 28.940568475452196,
+"matched_code": 592,
+"matched_code_percent": 38.24289405684755,
 "total_data": 332,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 21,
-"matched_functions": 16,
-"matched_functions_percent": 76.19047619047619,
+"matched_functions": 18,
+"matched_functions_percent": 85.71428571428571,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -18987,7 +19029,7 @@
 {
 "name": "CdReset",
 "size": 108,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148151012
 }
@@ -19107,7 +19149,7 @@
 {
 "name": "CdDataCallback",
 "size": 36,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148152432
 }
@@ -19303,20 +19345,25 @@
 "total_code": 668,
 "matched_code": 668,
 "matched_code_percent": 100.0,
-"total_data": 48,
-"matched_data": 48,
+"total_data": 80,
+"matched_data": 80,
 "matched_data_percent": 100.0,
 "total_functions": 4,
 "matched_functions": 4,
 "matched_functions_percent": 100.0,
 "complete_code": 668,
 "complete_code_percent": 100.0,
-"complete_data": 48,
+"complete_data": 80,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
 "sections": [
+{
+"name": ".data",
+"size": 32,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 48,
@@ -21105,16 +21152,16 @@
 {
 "name": "ace3/libpad_padmain",
 "measures": {
-"fuzzy_match_percent": 4.0862656072644725,
+"fuzzy_match_percent": 10.669693530079455,
 "total_code": 3524,
-"matched_code": 144,
-"matched_code_percent": 4.0862656072644725,
+"matched_code": 376,
+"matched_code_percent": 10.669693530079455,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 13,
-"matched_functions": 1,
-"matched_functions_percent": 7.6923076923076925,
+"matched_functions": 5,
+"matched_functions_percent": 38.46153846153846,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21143,7 +21190,7 @@
 {
 "name": "func_8009BA54",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148121172
 }
@@ -21159,7 +21206,7 @@
 {
 "name": "_padChkVsync",
 "size": 20,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148121676
 }
@@ -21175,7 +21222,7 @@
 {
 "name": "_padStopCom",
 "size": 68,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148121900
 }
@@ -21223,7 +21270,7 @@
 {
 "name": "_padWaitRXready",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148124332
 }
@@ -21503,16 +21550,16 @@
 {
 "name": "ace3/libpress_libpress",
 "measures": {
-"fuzzy_match_percent": 70.57416267942584,
+"fuzzy_match_percent": 88.27751196172248,
 "total_code": 1672,
-"matched_code": 1180,
-"matched_code_percent": 70.57416267942584,
+"matched_code": 1476,
+"matched_code_percent": 88.27751196172248,
 "total_data": 80,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 16,
-"matched_functions": 12,
-"matched_functions_percent": 75.0,
+"matched_functions": 14,
+"matched_functions_percent": 87.5,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21627,7 +21674,7 @@
 {
 "name": "func_800ACD64",
 "size": 148,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148191588
 }
@@ -21635,7 +21682,7 @@
 {
 "name": "func_800ACDF8",
 "size": 148,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148191736
 }
@@ -23947,7 +23994,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 17596,
+"total_data": 13632,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -23963,7 +24010,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 17596,
+"size": 13632,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/A61A8.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 3932,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 3932,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -33076,21 +33160,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 15456,
+"matched_code": 15916,
 "total_data": 637902,
-"matched_data": 214574,
+"matched_data": 214606,
 "total_functions": 367,
-"matched_functions": 173,
+"matched_functions": 181,
 "complete_code": 5620,
-"complete_data": 284,
-"total_units": 98,
+"complete_data": 316,
+"total_units": 99,
 "complete_units": 36,
-"fuzzy_match_percent": 19.873476315383428,
-"matched_code_percent": 19.873476315383428,
-"matched_data_percent": 33.63745528309991,
-"matched_functions_percent": 47.13896457765667,
+"fuzzy_match_percent": 20.46494882476984,
+"matched_code_percent": 20.46494882476984,
+"matched_data_percent": 33.64247172763214,
+"matched_functions_percent": 49.31880108991825,
 "complete_code_percent": 7.226251092938332,
-"complete_data_percent": 0.04452094522356099
+"complete_data_percent": 0.04953738975579321
 }
 },
 {
@@ -33098,21 +33182,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 334036,
+"matched_code": 334764,
 "total_data": 202200,
-"matched_data": 134252,
+"matched_data": 134284,
 "total_functions": 1726,
-"matched_functions": 1091,
+"matched_functions": 1100,
 "complete_code": 11220,
-"complete_data": 33000,
-"total_units": 121,
+"complete_data": 33032,
+"total_units": 122,
 "complete_units": 42,
-"fuzzy_match_percent": 58.921603906046045,
-"matched_code_percent": 58.921603906046045,
-"matched_data_percent": 66.39564787339268,
-"matched_functions_percent": 63.20973348783314,
+"fuzzy_match_percent": 59.05001799208348,
+"matched_code_percent": 59.05001799208348,
+"matched_data_percent": 66.4114737883284,
+"matched_functions_percent": 63.73117033603708,
 "complete_code_percent": 1.9791291831594098,
-"complete_data_percent": 16.320474777448073
+"complete_data_percent": 16.33630069238378
 }
 },
 {

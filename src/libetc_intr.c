@@ -6,7 +6,6 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-void DMACallback(int a, int b);
 unsigned short GetIntrMask(void);
 void HookEntryInt(int *);
 void ResetEntryInt(void);
@@ -21,7 +20,7 @@ extern volatile unsigned short *D_8019462C;   /* intr_i_stat_reg */
 void func_8012CFE4(int *p, int n);   /* intr_memclr */
 int setjmp(int *);
 IntrEnv *func_8012CADC(void);   /* startIntr */
-void *startIntrDMA(void);
+DmaSetter startIntrDMA(void);
 void *startIntrVSync(void);
 void func_8012CBB4(void);   /* trapIntr */
 
@@ -38,8 +37,8 @@ void InterruptCallback(int a, int b) {
    forwarded explicitly here. The other entries in this family are left taking
    none: their call sites disagree about arity, which is what a thunk relying on
    register pass-through looks like. */
-void DMACallback(int a, int b) {
-    ((void (*)(int, int))D_80194628[1])(a, b);
+DmaHandler DMACallback(int channel, DmaHandler handler) {
+    return ((DmaSetter)D_80194628[1])(channel, handler);
 }
 
 int VSyncCallback(void(*a)(void)) {
