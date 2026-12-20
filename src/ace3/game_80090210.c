@@ -9,6 +9,8 @@
 
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
+u16 *D_800BD0C0;
+s32 D_800BD0C4;
 Unk800BCF90 *D_800BCF90;
 Unk800BCE48 *D_800BCE48;
 int D_800BCE30;
@@ -4302,7 +4304,366 @@ void func_80099750(s32 *a0, s16 *a1, SVECTOR *out)
 
 #undef LDV
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80099894);
+typedef struct {
+    u32 f0;
+    u16 f4;
+    u16 f6;
+    char pad8[8];
+    u32 f10;
+} Unk8009A944_f;
+
+typedef struct {
+    s16 v[4];
+    u32 f8;
+} Unk80099894_r;
+
+typedef struct {
+    char pad0[4];
+    s32 *f4;
+    char pad8[4];
+    s32 *fC;
+    s32 *f10;
+} Unk8009A944_m;
+
+/* The ray casts' own GTE and divider statements (func_80099894 and
+   func_8009A944). FAKE(asm): gte_stlvnl_v0 lists $14 with $12 and $13 as the SDK's
+   macros do although it does not write it: without it the loop counter
+   moves from t7 to t6. The quotient of gte_div is read back with gte_mflo;
+   GCC 2.8.1 refuses "hi"/"lo" in a clobber list. */
+#define gte_llv0_b() __asm__ volatile("mvmva 1, 1, 0, 3, 1")
+/* The rotated vector back into V0, its z kept in a register. */
+#define gte_stlvnl_v0(r0) __asm__ volatile( \
+    "mfc2 $12, $9\n\tmfc2 $13, $10\n\tmfc2 %0, $11\n\t" \
+    "andi $12, $12, 0xFFFF\n\tsll $13, $13, 16\n\tor $12, $12, $13\n\t" \
+    "mtc2 %0, $1\n\tmtc2 $12, $0" \
+    : "=r"(r0) : : "$12", "$13", "$14")
+#define gte_div(r0, r1) __asm__ volatile("div $0,%0,%1" : : "r"(r0), "r"(r1))
+#define gte_mflo(r0) __asm__ volatile("mflo %0" : "=r"(r0))
+
+#define VERT_9A944(i) ((s16 *)((char *)verts + ((i) << 3)))
+#define NEGL_9A944(p) \
+    { \
+        s32 nz; \
+\
+        a = (p)[0]; \
+        t = (p)[1]; \
+        nz = (p)[2]; \
+        a = -a; \
+        a &= 0xFFFF; \
+        t = -t; \
+        t <<= 16; \
+        a |= t; \
+        nz = -nz; \
+        gte_ctc2(a, 8); \
+        gte_ctc2(nz, 9); \
+    }
+#define NEGL_99894(p) \
+    { \
+        s32 ny; \
+\
+        a = (p)[0]; \
+        ny = (p)[1]; \
+        t = (p)[2]; \
+        a = -a; \
+        a &= 0xFFFF; \
+        ny = -ny; \
+        ny <<= 16; \
+        a |= ny; \
+        t = -t; \
+        gte_ctc2(a, 8); \
+        gte_ctc2(t, 9); \
+    }
+#define DIST_9A944() \
+    gte_mfc2_n(t, 25); \
+    d = -(t << 12); \
+    gte_div(d, z)
+#define BEST_9A944(nn, ff) \
+    if (t >= 0 && t <= maxd && t < best) \
+    { \
+        best = t; \
+        bn = (nn); \
+        bf = (ff); \
+    }
+
+/* Quads and triangles differ only in where two statements stand. */
+#define P1_9A944_1() \
+    p1 = VERT_9A944(t); \
+    gte_llv0_b()
+#define P1_9A944_2() \
+    gte_llv0_b(); \
+    p1 = VERT_9A944(t)
+#define HIT_9A944_1(e) \
+    a = (s32)((char *)nb + e->f4); \
+    w = e->f0; \
+    gte_mflo(t)
+#define HIT_9A944_2(e) \
+    gte_mflo(t); \
+    a = (s32)((char *)nb + e->f4); \
+    w = e->f0
+
+#define FACES_9A944(q, n, f, e, list, STEP, K, NEGL) \
+    i = 0; \
+    q = (list); \
+    for (cnt = q[0], e = (Unk8009A944_f *)(q + 1); i < cnt; i++, e = (Unk8009A944_f *)((char *)e + (STEP))) \
+    { \
+        n = (s16 *)((char *)nb + e->f4); \
+        gte_ldv0(n); \
+        f = e->f0; \
+        if (f & 0x200) \
+        { \
+            gte_rtv0_b(); \
+            w = e->f10; \
+            t = w & 0xFF; \
+            w >>= 8; \
+            p0 = VERT_9A944(t); \
+            gte_stlvnl_v0(z); \
+            if (z < 0) \
+            { \
+                NEGL(p0) \
+                t = w & 0xFF; \
+                p1 = VERT_9A944(t); \
+                gte_llv0_b(); \
+                t = (w >> 8) & 0xFF; \
+                a = (s32)VERT_9A944(t); \
+                gte_lwc2o(p0, 12, 0); \
+                gte_lwc2o(p1, 13, 0); \
+                DIST_9A944(); \
+                gte_nclip_b(); \
+                gte_mfc2(z, 24); \
+                gte_lwc2o(a, 12, 0); \
+                gte_nclip(); \
+                if (z >= 0) \
+                { \
+                    gte_mfc2(z, 24); \
+                    gte_lwc2o(p0, 13, 0); \
+                    gte_nclip(); \
+                    if (z <= 0) \
+                    { \
+                        gte_mfc2_n(z, 24); \
+                        if (z >= 0) \
+                        { \
+                            gte_mflo(t); \
+                            BEST_9A944(n, f); \
+                        } \
+                    } \
+                } \
+            } \
+            p0 = (s16 *)((char *)nb + e->f6); \
+            gte_ldv0(p0); \
+            gte_rtv0(); \
+            w = e->f10; \
+            w >>= 8; \
+            gte_stlvnl_v0(z); \
+            if (z >= 0) \
+            { \
+                continue; \
+            } \
+            NEGL(p1) \
+            t = w & 0xFF; \
+            w >>= 8; \
+            p1 = VERT_9A944(t); \
+            gte_llv0_b(); \
+            t = w & 0xFF; \
+            w >>= 8; \
+            a = (s32)VERT_9A944(t); \
+            w = (u32)VERT_9A944(w); \
+            gte_lwc2o(p1, 12, 0); \
+            gte_lwc2o(a, 13, 0); \
+            DIST_9A944(); \
+            gte_nclip_b(); \
+            gte_mfc2(z, 24); \
+            gte_lwc2o(w, 12, 0); \
+            gte_nclip(); \
+            if (z > 0) \
+            { \
+                continue; \
+            } \
+            gte_mfc2(z, 24); \
+            gte_lwc2o(p1, 13, 0); \
+            gte_nclip(); \
+            if (z < 0) \
+            { \
+                continue; \
+            } \
+            gte_mfc2_n(z, 24); \
+            if (z > 0) \
+            { \
+                continue; \
+            } \
+            gte_mflo(t); \
+            w = e->f0; \
+            a = (s32)p0; \
+        } \
+        else \
+        { \
+            gte_rtv0_b(); \
+            w = e->f10; \
+            t = w & 0xFF; \
+            w >>= 8; \
+            p0 = VERT_9A944(t); \
+            gte_stlvnl_v0(z); \
+            if (z >= 0) \
+            { \
+                continue; \
+            } \
+            NEGL(p0) \
+            t = w & 0xFF; \
+            w >>= 8; \
+            P1_9A944_##K(); \
+            t = w & 0xFF; \
+            w >>= 8; \
+            a = (s32)VERT_9A944(t); \
+            w = (u32)VERT_9A944(w); \
+            gte_lwc2o(p0, 12, 0); \
+            gte_lwc2o(p1, 13, 0); \
+            DIST_9A944(); \
+            if (f & 0x100) \
+            { \
+                gte_nclip_b(); \
+                gte_mfc2(z, 24); \
+                gte_lwc2o(a, 12, 0); \
+                gte_nclip(); \
+                if (z < 0) \
+                { \
+                    continue; \
+                } \
+                gte_mfc2(z, 24); \
+                gte_lwc2o(p0, 13, 0); \
+                gte_nclip(); \
+                if (z > 0) \
+                { \
+                    continue; \
+                } \
+                gte_mfc2_n(z, 24); \
+                if (z < 0) \
+                { \
+                    continue; \
+                } \
+            } \
+            else \
+            { \
+                gte_nclip_b(); \
+                gte_mfc2(z, 24); \
+                gte_lwc2o(w, 12, 0); \
+                gte_nclip(); \
+                if (z < 0) \
+                { \
+                    continue; \
+                } \
+                gte_mfc2(z, 24); \
+                gte_lwc2o(a, 13, 0); \
+                gte_nclip(); \
+                if (z > 0) \
+                { \
+                    continue; \
+                } \
+                gte_mfc2(z, 24); \
+                gte_lwc2o(p0, 12, 0); \
+                gte_nclip(); \
+                if (z < 0) \
+                { \
+                    continue; \
+                } \
+                gte_mfc2_n(z, 24); \
+                if (z > 0) \
+                { \
+                    continue; \
+                } \
+            } \
+            HIT_9A944_##K(e); \
+        } \
+        BEST_9A944((void *)a, w); \
+    }
+
+#define REC_99894 ((Unk80099894_r *)buf)
+
+int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
+{
+    SVECTOR dir;
+    MATRIX m1;
+    MATRIX m2;
+    s32 best;
+    s32 maxd;
+    u32 bf;
+    void *bn;
+    void *nb;
+    s32 cnt;
+    s32 i;
+    s32 *quads;
+    s32 *tris;
+    Unk8009A944_f *e1;
+    Unk8009A944_f *e2;
+    s16 *n1;
+    s16 *n2;
+    u32 f1;
+    u32 f2;
+    u32 w;
+    s16 *p0;
+    s16 *p1;
+    s32 a;
+    s32 z;
+    s32 t;
+    s32 d;
+    void *verts;
+    Unk8009A944_m *model;
+
+    dir.vx = a0->vx;
+    best = 0x7FFFFFFF;
+    dir.vy = a0->vy;
+    dir.vz = a0->vz;
+    maxd = func_80083D88(VectorNormalSS(&dir, &dir));
+    func_80099428(&m1, &dir);
+    m1.t[2] = 0;
+    m1.t[1] = 0;
+    m1.t[0] = 0;
+    m2.m[0][0] = 0x1000;
+    m2.m[0][1] = 0;
+    m2.m[0][2] = 0;
+    m2.m[1][0] = 0;
+    m2.m[1][1] = 0x1000;
+    m2.m[1][2] = 0;
+    m2.m[2][0] = 0;
+    m2.m[2][1] = 0;
+    m2.m[2][2] = 0x1000;
+    m2.t[2] = 0;
+    m2.t[1] = 0;
+    m2.t[0] = 0;
+    gte_MulMatrix0(&m1, &m2, &m2);
+    gte_SetTransMatrix(&m1);
+    gte_ldlv0(m2.t);
+    gte_rtv0tr();
+    gte_stlvnl(m2.t);
+    gte_SetRotMatrix(&m2);
+    gte_SetTransMatrix(&m2);
+    gte_mtc2(0, 14);
+    for (; ~REC_99894->f8 & 0x200000; buf = REC_99894 + 1)
+    {
+        model = (Unk8009A944_m *)a3[REC_99894->f8 & 0x1FF];
+        func_80099750(model->f4, (s16 *)buf, (SVECTOR *)a2);
+        verts = (void *)a2;
+        nb = *(void **)((char *)D_800BCE54 + 0x25C);
+        FACES_9A944(quads, n1, f1, e1, model->f10, 0x30, 1, NEGL_99894)
+        FACES_9A944(tris, n2, f2, e2, model->fC, 0x24, 2, NEGL_99894)
+    }
+    if (best <= 0x7FFF)
+    {
+        out->vx = dir.vx * best;
+        out->vy = dir.vy * best;
+        D_800BD0C0 = bn;
+        D_800BD0C4 = bf;
+        out->vz = dir.vz * best;
+    }
+    else
+    {
+        out->vz = 0;
+        out->vy = 0;
+        out->vx = 0;
+        D_800BD0C0 = 0;
+    }
+    return best;
+}
+
+#undef REC_99894
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A484);
 
@@ -4336,7 +4697,86 @@ int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A944);
+int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, void *a4, SVECTOR *a5)
+{
+    SVECTOR dir;
+    MATRIX m1;
+    MATRIX m2;
+    s32 best;
+    s32 maxd;
+    u32 bf;
+    void *bn;
+    void *nb;
+    s32 cnt;
+    s32 i;
+    s32 *quads;
+    s32 *tris;
+    Unk8009A944_f *e1;
+    Unk8009A944_f *e2;
+    s16 *n1;
+    s16 *n2;
+    u32 f1;
+    u32 f2;
+    u32 w;
+    s16 *p0;
+    s16 *p1;
+    s32 a;
+    s32 z;
+    s32 t;
+    s32 d;
+    void *verts;
+
+    dir.vx = a0->vx;
+    best = 0x7FFFFFFF;
+    dir.vy = a0->vy;
+    dir.vz = a0->vz;
+    maxd = func_80083D88(VectorNormalSS(&dir, &dir));
+    func_80099428(&m1, &dir);
+    m1.t[2] = 0;
+    m1.t[1] = 0;
+    m1.t[0] = 0;
+    m2.m[0][0] = 0x1000;
+    m2.m[0][1] = 0;
+    m2.m[0][2] = 0;
+    m2.m[1][0] = 0;
+    m2.m[1][1] = 0x1000;
+    m2.m[1][2] = 0;
+    m2.m[2][0] = 0;
+    m2.m[2][1] = 0;
+    m2.m[2][2] = 0x1000;
+    m2.t[2] = 0;
+    m2.t[1] = 0;
+    m2.t[0] = 0;
+    gte_MulMatrix0(&m1, &m2, &m2);
+    gte_SetTransMatrix(&m1);
+    gte_ldlv0(m2.t);
+    gte_rtv0tr();
+    gte_stlvnl(m2.t);
+    gte_SetRotMatrix(&m2);
+    gte_SetTransMatrix(&m2);
+    gte_mtc2(0, 14);
+    func_80099750(a4, (s16 *)a5, a2);
+    verts = a2;
+    nb = *(void **)((char *)D_800BCE54 + 0x25C);
+    FACES_9A944(quads, n1, f1, e1, ((Unk8009A944_m *)model)->f10, 0x30, 1, NEGL_9A944)
+    FACES_9A944(tris, n2, f2, e2, ((Unk8009A944_m *)model)->fC, 0x24, 2, NEGL_9A944)
+    if (best <= 0x7FFF)
+    {
+        out->vx = dir.vx * best;
+        out->vy = dir.vy * best;
+        D_800BD0C0 = bn;
+        D_800BD0C4 = bf;
+        out->vz = dir.vz * best;
+    }
+    else
+    {
+        D_800BD0C0 = 0;
+        out->vz = 0;
+        out->vy = 0;
+        out->vx = 0;
+    }
+    return best;
+}
 
 int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *a4)
 {
