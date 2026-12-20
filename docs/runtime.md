@@ -124,3 +124,36 @@ bit 29 of `1F801824`, while the output wait tests bit 24 of `1F801098`.
 Both initialize a countdown to `0x100000` and report timeout when the
 decremented value reaches minus one. A host test should allow the busy
 flag to clear after exactly `0x100000` busy reads.
+
+## SDK queues and ISO lookup
+
+| Storage | Boot | ACE3 | Bytes per program |
+| --- | --- | --- | ---: |
+| GPU draw queue | 801C9E50 | 800CA458 | 6,144 |
+| Cached file records | 801CB6A8 | 800C7EF8 | 1,536 |
+| Cached directories | 801CBCA8 | 800C84F8 | 5,632 |
+| Shared ISO scratch sector | 801CD2A8 | 800C9AF8 | 2,048 |
+
+GPU submission at `80127B38` and `800A9F2C` wraps the next index with
+`& 63` and multiplies by 96 to address a queue entry. The first three
+words are the function, parameter and callback data. The remaining 21
+words are inline storage. If the parameter points into that storage,
+a host queue must keep the packet alive through dispatch. Preserve the
+distinction between inline data and an external parameter pointer.
+
+`isoLoadPathTable` and `isoLoadDirectory` reuse the same sector within
+each program. The cache groups adjacent ranges by use. Their original
+source declarations are unknown. The lookup walks up to 128 directories
+and stops at a zero parent. Returned directory numbers start at one.
+The extent load uses a base 44 bytes before the first extent field,
+then adds the directory number times 44. In a host implementation,
+validate the number and index `dirs[number - 1].extent`. The biased
+base does not represent an extra field in the file cache.
+
+`isoNameMatches` compares at most 12 bytes even though each cached file
+has a 16-byte name field. `isoReadSectors` passes a count and a separate
+mode of `0x80` to `CdRead`. It checks for a zero sync result.
+
+Boot sound initialization also clears 32 rows of 16 words at `801CDBC8`.
+The clear loop establishes the extent and iteration order. The purpose
+of the individual words remains unknown.

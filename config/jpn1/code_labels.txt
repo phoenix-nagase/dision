@@ -1,3 +1,16 @@
 /* A biased base for halfword indexing. This is not separate storage.
  * The buffered noise and reverb registers use indices 0xCA through 0xCD. */
 spuBufferedRegisterBase = vabBodySize + 0x10;
+/* Field addresses used by the remaining SDK assembly. */
+gpuQueueParam = gpuDrawQueue + 0x4;
+gpuQueueData = gpuDrawQueue + 0x8;
+gpuQueuePacket = gpuDrawQueue + 0xC;
+isoFileSecond = cdIsoCache + 0x1;
+isoFileSector = cdIsoCache + 0x2;
+isoFileSize = cdIsoCache + 0x4;
+isoFileName = cdIsoCache + 0x8;
+isoExtentBias = cdIsoCache + 0x5DC;
+isoDirId = cdIsoCache + 0x600;
+isoDirParent = cdIsoCache + 0x604;
+isoDirExtent = cdIsoCache + 0x608;
+isoSector = cdIsoCache + 0x1C00;

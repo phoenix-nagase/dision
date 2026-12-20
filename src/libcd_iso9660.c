@@ -9,38 +9,38 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-int func_8012BAC4(int id, int name);   /* CD_searchdir */
-int func_8012B7E0(int a, int b);   /* _cmp */
-extern CdIsoDir D_801CBCA8[128];   /* cd_iso_dirs */
-int func_8012BE04(int a, int b, int c);   /* cd_read */
-int strcmp(int a0, int a1);
-int strncmp(unsigned char *a, unsigned char *b, int n);
+int isoFindDirectory(int id, signed char *name);   /* CD_searchdir */
+int isoNameMatches(signed char *a, signed char *b);   /* _cmp */
+extern CdIsoCache cdIsoCache;
+int isoReadSectors(int sectors, int start, u_long *dest);   /* cd_read */
+int strcmp(signed char *a, signed char *b);
+int strncmp(signed char *a, signed char *b, int n);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_iso9660", CdSearchFile);
 
 /* _cmp */
-/* Forwards its arguments and adds a third. */
-int func_8012B7E0(int a, int b) {
-    return strncmp((unsigned char *) a, (unsigned char *) b, 0xC) == 0;
+/* Retail compares only the first twelve bytes. */
+int isoNameMatches(signed char *a, signed char *b) {
+    return strncmp(a, b, 12) == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_iso9660", func_8012B800);
+INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_iso9660", isoLoadPathTable);
 
 /* CD_searchdir */
 /* Searches the directory cache for the entry whose parent is directory id
    and whose name is name; returns its number (its index plus 1), or -1. */
-int func_8012BAC4(int id, int name) {
+int isoFindDirectory(int id, signed char *name) {
     int i;
     for (i = 0; i < 128; i++) {
-        if (D_801CBCA8[i].parent == 0)
+        if (cdIsoCache.dirs[i].parent == 0)
             break;
-        if (D_801CBCA8[i].parent == id && strcmp(name, (int)D_801CBCA8[i].name) == 0)
+        if (cdIsoCache.dirs[i].parent == id && strcmp(name, cdIsoCache.dirs[i].name) == 0)
             return i + 1;
     }
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_iso9660", func_8012BB68);
+INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_iso9660", isoLoadDirectory);
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_iso9660", D_80123190);
 
@@ -51,11 +51,11 @@ INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_iso9660", D_80123198);
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_iso9660", D_801231B4);
 
 /* cd_read */
-/* Reads a record via CdIntToPos, runs CdRead on it with size 0x80, and returns whether CdReadSync reports 0. */
-int func_8012BE04(int a, int b, int c) {
+/* 0x80 is the read mode. The caller supplies the sector count. */
+int isoReadSectors(int sectors, int start, u_long *dest) {
     int buf[2];
-    CdIntToPos(b, (CdlLOC *)buf);
+    CdIntToPos(start, (CdlLOC *)buf);
     CdControl(2, (unsigned char *)buf, 0);
-    CdRead(a, (u_long *)c, 0x80);
+    CdRead(sectors, dest, 0x80);
     return CdReadSync(0, 0) == 0;
 }

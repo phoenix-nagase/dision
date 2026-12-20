@@ -320,5 +320,9 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C6550, name: after_records}
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}
+      - {start: 0xACE40, type: bss, vram: 0x800CA2F8, name: after_iso_cache}
+      - {start: 0xACE40, type: .bss, vram: 0x800CA458, name: gpu_queue}
+      - {start: 0xACE40, type: bss, vram: 0x800CBC58, name: after_gpu_queue}
 
   - [0xAD000]

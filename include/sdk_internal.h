@@ -5,6 +5,7 @@
    declare: only the units that hold library code include this. */
 
 #include "types.h"
+#include "psyq/libcd.h"
 #include <psyq/libgte.h>
 #include <psyq/libgpu.h>
 
@@ -283,8 +284,24 @@ typedef struct {
     int id;
     int parent;
     int extent;
-    char name[32];
+    signed char name[32];
 } CdIsoDir;
+
+typedef struct {
+    CdlFILE files[64];
+    CdIsoDir dirs[128];
+    u_long sector[512];
+} CdIsoCache;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(GpuQueue) == 96, "draw queue stride");
+_Static_assert(__builtin_offsetof(GpuQueue, buf) == 12, "inline packet");
+_Static_assert(sizeof(CdlFILE) == 24, "file stride");
+_Static_assert(sizeof(CdIsoDir) == 44, "directory stride");
+_Static_assert(__builtin_offsetof(CdIsoCache, dirs) == 0x600, "directory cache");
+_Static_assert(__builtin_offsetof(CdIsoCache, sector) == 0x1C00, "sector buffer");
+_Static_assert(sizeof(CdIsoCache) == 0x2400, "ISO cache extent");
+#endif
 
 /* libcd's timeout alarm (BIOS.OBJ): the VSync count to give up at, a
    polling count, and the name of the waiting function. */
