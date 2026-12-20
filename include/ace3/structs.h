@@ -7,8 +7,17 @@
 #include "../psyq/libgpu.h"
 #include "../structs.h"
 
-typedef struct { s32 f0; s32 f4; } Unk800BCB98_4;
-typedef struct { s32 f0; Unk800BCB98_4 f4[0x1C2]; s32 fE14[3]; s32 fE20; } Unk800BCB98;
+typedef struct {
+    s32 xy;
+    s32 uvClut;
+} TextGlyph;
+
+typedef struct {
+    s32 count;
+    TextGlyph glyphs[450];
+    s32 palettes[3];
+    s32 paletteIndex;
+} TextQueue;
 
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
 

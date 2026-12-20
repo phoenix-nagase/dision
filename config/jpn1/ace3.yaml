@@ -308,6 +308,14 @@ segments:
       - {start: 0xACDD4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
+      - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
+      - {start: 0xACE40, type: bss, vram: 0x800C0418, name: after_display}
+      - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
+      - {start: 0xACE40, type: bss, vram: 0x800C130C, name: after_text}
+      - {start: 0xACE40, type: .bss, vram: 0x800C1408, name: cd_buffers}
+      - {start: 0xACE40, type: bss, vram: 0x800C5408, name: after_cd}
+      - {start: 0xACE40, type: .bss, vram: 0x800C5A10, name: game_8002A2C0}
+      - {start: 0xACE40, type: bss, vram: 0x800C6550, name: after_records}
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}
 
