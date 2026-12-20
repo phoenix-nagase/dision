@@ -316,3 +316,23 @@ states 2 and 3 map to 1, and state 6 maps to 4.
 GPU to signal readiness. They set the alarm to the current VSync count plus
 240 and return -1 on timeout before installing the callback or invoking
 the driver. The temporary callback restores the normal handler.
+
+## Direct controller records and commands
+
+ACE3 reserves two 0xF0-byte records at `800C7CB8`. They end at the RC2
+timer storage at `800C7E98`. The two port helpers use different conventions.
+`lookupDirectPadPort` picks the first record if bits 4–7 of the selector
+are zero and the second otherwise. `directPadPortCode` returns 0x10 for
+the first address, 0x20 for the second and 0xFF for an unknown address.
+A port should avoid treating the helpers as inverses.
+
+The send callback selects a command, length and pointer into the record.
+Mode setup sends two bytes at offset 0x51 during phase 2, then six mapping
+bytes at 0x5D during phase 3. The separate alignment command uses the
+caller's six-byte buffer. Keep that buffer live through the transfer.
+
+`_padGetActSize` rounds the mode list and actuator list up to separate
+four-byte boundaries, adds four bytes and includes the combination storage
+size. Boot reads that size as a word at offset 0xEC. ACE3 reads a halfword
+at the same offset. Preserve these target sizes when decoding records on
+a host with wider pointers.

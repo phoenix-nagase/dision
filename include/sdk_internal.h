@@ -34,28 +34,62 @@ struct PadStateInternal {
     PadCombination *combinations;
     struct PadStateInternal *slots;
     struct PadStateInternal *field10;
-    char pad14[0x1C];
+    void (*send)(struct PadStateInternal *);
+    int (*receive)(struct PadStateInternal *);
+    char pad1C[4];
+    u8 *alignment;
+    u8 parameter;
+    char pad25[3];
+    u8 *actData;
+    u8 *commandData;
     u8 *field30;
     union {
         u32 word;
         u8 bytes[4];
+        struct {
+            u8 actLength, length, command, pad37;
+        } boot;
+        struct {
+            u8 actLength, field35, length, command;
+        } game;
     } field34;
     u8 field38;
     u8 field39;
     char pad3A[2];
     u8 *status;
-    char pad40[9];
+    char pad40[6];
+    u8 phase, index, subIndex;
     u8 field49;
-    char pad4A[2];
+    u8 field4A, pad4B;
     int field4C;
-    char pad50[0x93];
+    u8 pad50;
+    u8 mode[2];
+    u8 sameMode;
+    char pad54[9];
+    u8 mapping[6];
+    char pad63[0x80];
     u8 modeCount, modeOffset, padE5;
     u16 modeId;
     u8 id, actuatorCount, combinationCount;
-    char padEB[5];
+    u8 padEB;
+    union {
+        u32 boot;
+        u16 game;
+    } combinationBytes;
 };
 
+typedef struct PadStateInternal PadPort;
+void _padSetAct(PadPort *, u8 *, int);
+int _padSetActAlign(PadPort *, u8 *);
+int _padSetMainMode(PadPort *, u8, u8);
+
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(PadPort, commandData) == 0x2C, "command pointer");
+_Static_assert(__builtin_offsetof(PadPort, field34.boot.command) == 0x36, "boot command");
+_Static_assert(__builtin_offsetof(PadPort, field34.game.command) == 0x37, "game command");
+_Static_assert(__builtin_offsetof(PadPort, phase) == 0x46, "command phase");
+_Static_assert(__builtin_offsetof(PadPort, mode) == 0x51, "mode bytes");
+_Static_assert(__builtin_offsetof(PadPort, mapping) == 0x5D, "mapping bytes");
 _Static_assert(__builtin_offsetof(struct PadStateInternal, slots) == 0xC, "pad slots");
 _Static_assert(__builtin_offsetof(struct PadStateInternal, status) == 0x3C, "pad status");
 _Static_assert(sizeof(PadCombination) == 8, "pad combination stride");

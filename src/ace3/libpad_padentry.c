@@ -10,8 +10,6 @@
 #include "sdk_internal.h"
 
 extern struct PadStateInternal *(*D_800B4698)(int);
-extern int _padSetActAlign(struct PadStateInternal *, u8 *);
-extern int _padSetMainMode(struct PadStateInternal *, int, int);
 
 /* LIBPAD PADENTRY.OBJ: the public entries, each a call of PADMAIN.OBJ's. */
 int _padChkVsync(void);
@@ -132,9 +130,7 @@ int PadSetMainMode(int port, int mode, int lock)
     return _padSetMainMode(p, mode & 0xFF, lock & 0xFF);
 }
 
-extern void _padSetAct(struct PadStateInternal *, int, int);
-
-void PadSetAct(int port, int data, int length)
+void PadSetAct(int port, u8 *data, int length)
 {
     struct PadStateInternal *p = D_800B4698(port);
     _padSetAct(p, data, length);

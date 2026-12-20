@@ -354,3 +354,5 @@ bootBannerClutX = 0x80194F7C;
 bootBannerClutY = 0x80194F80;
 bootRowOrder = 0x80120018;
 D_801229E4 = 0x801229E4; // force_not_migration:True
+sendPadActInfoQuery = 0x80135900; // type:func
+sendPadModeCommand = 0x80135E00; // type:func
