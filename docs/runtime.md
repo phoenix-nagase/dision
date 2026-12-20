@@ -180,3 +180,27 @@ and a 4-bit image at (384, 0). The image width is 32 VRAM words, or
 128 pixels, and its height is 96. The header and two blocks occupy
 6,208 bytes. The original disc supplies the image. The uploader submits
 pixels before the palette even though the palette appears first in the file.
+
+## ACE3 tracked objects and pose history
+
+The initializer at `8002F500` stores a count and three rows of four byte
+IDs at `800C6610`. Active slot i gets IDs 6 + 3i through 8 + 3i. Inactive
+entries get 255. The two observed C callers request two slots. The loop
+does not clamp its argument, so a host caller must enforce the capacity
+of four.
+
+The four records at `800C6630` have a stride of 92 bytes. An object index
+of minus one at offset 8 prevents the pose refresh at offset 12. The
+address `800C6680` is the first record's six trailing halfwords. A separate
+64-entry pointer array begins at `800C67A0`. The 64 bytes immediately
+following the pointers remain unclassified. The loops at `8003DCF0` and
+`8003DE5C` visit 32 records at `800C68E0`, each 12 bytes long. A second
+array at `800C6A60` contains 64 records with the same stride.
+
+`updateDelayedPose` seeds 64 poses at `800C71A0` from the lead object's
+position, velocity and angles, extrapolating backwards by one to 64
+steps. The flags at `800C77A0` start at one. The update uses the low six
+bits of the frame counter. It copies the old pose to the follower before
+overwriting that slot with the current lead pose and flag. Test frames
+0 and 64 against the same slot. A zero stored flag clears the follower's
+field at offset `0x4E`.

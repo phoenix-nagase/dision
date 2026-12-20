@@ -322,6 +322,14 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C5408, name: after_cd}
       - {start: 0xACE40, type: .bss, vram: 0x800C5A10, name: game_8002A2C0}
       - {start: 0xACE40, type: bss, vram: 0x800C6550, name: after_records}
+      - {start: 0xACE40, type: .bss, vram: 0x800C6610, name: slot_channels}
+      - {start: 0xACE40, type: bss, vram: 0x800C6620, name: before_slots}
+      - {start: 0xACE40, type: .bss, vram: 0x800C6630, name: tracked_slots}
+      - {start: 0xACE40, type: bss, vram: 0x800C68A0, name: after_slots}
+      - {start: 0xACE40, type: .bss, vram: 0x800C68E0, name: object_tables}
+      - {start: 0xACE40, type: bss, vram: 0x800C6D60, name: after_tables}
+      - {start: 0xACE40, type: .bss, vram: 0x800C71A0, name: pose_history}
+      - {start: 0xACE40, type: bss, vram: 0x800C77E0, name: after_history}
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}

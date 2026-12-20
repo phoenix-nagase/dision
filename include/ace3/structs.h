@@ -1456,11 +1456,29 @@ typedef struct {
 } Unk800BCBB0;
 
 typedef struct {
-    int f0, f4;
-    int pad8[7];
-    int f;
-    int pad2[13];
-} Ent92;
+    s32 count;
+    u8 ids[3][4];
+} ChannelMap;
+
+typedef struct {
+    s32 f0, f4;
+    s32 objectIndex;
+    Unk80071770 pose;
+    s32 f24, f28;
+    s16 f2C, f2E;
+    u8 f30;
+    u8 pad31[0x1F];
+    s16 tail[6];
+} TrackedSlot;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(ChannelMap) == 16, "channel map");
+_Static_assert(sizeof(TrackedSlot) == 0x5C, "tracked slot stride");
+_Static_assert(__builtin_offsetof(TrackedSlot, pose) == 0xC, "object pose");
+_Static_assert(__builtin_offsetof(TrackedSlot, f24) == 0x24, "initialization");
+_Static_assert(__builtin_offsetof(TrackedSlot, tail) == 0x50, "six halfwords");
+_Static_assert(sizeof(Unk80071770) == 24, "pose stride");
+#endif
 
 typedef struct {
     s16 f0;

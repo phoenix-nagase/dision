@@ -38,7 +38,6 @@ s32 D_800BD024;
 Unk800BD030_0 *D_800BD02C;
 extern u8 D_800BCE8E;
 extern u8 D_800C70D0[];
-extern Unk800C67A0 *D_800C67A0[];
 extern u8 D_800B2024[];
 extern s32 D_800B2048[];
 extern s32 D_800B2060[];
