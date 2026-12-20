@@ -232,3 +232,21 @@ reconstruction rounds the arctangent of (i + 3/8) / 1024 in those units.
 That offset reproduces all 1,025 halfwords, including the endpoint at
 index 1024. The original generation method is unknown. The resident
 game's separate arctangent table uses 16,384 units per turn.
+
+## LIBPRESS video lookup table
+
+`DecDCTvlcBuild` expands a fixed stream at `800BBC34`. The terminal
+control ends just before `800BCA41`. The source spans 3,597 bytes.
+The destination holds 34,816 little-endian halfwords.
+
+A control below `0xF0` copies one more byte than its value. Distance
+zero selects literal bytes. Otherwise copy forward from the selected
+distance behind the current output, allowing a run to use bytes it just
+wrote. Control `0xF0` returns to literal mode. Higher controls combine
+with the next byte, high byte first. Subtract `0xF0FF` to obtain the
+distance. The pair `0xFFFF` ends expansion. Finally, starting at index
+four, XOR each halfword with the already processed word four places back.
+
+The SDK trusts the built-in stream. When handling disc input on a host,
+bound reads to the stream, reject distances beyond the bytes already
+produced and require exactly 69,632 output bytes before the XOR pass.
