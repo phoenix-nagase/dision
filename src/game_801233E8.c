@@ -1,26 +1,17 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 
-typedef struct { int f0, f1, f2, f3, f4; } S_801C4EE0;
-extern S_801C4EE0 D_801C4EE0[];
 extern unsigned int SpuSetTransferStartAddr(unsigned int);
 extern void SpuWrite0(int);
 extern void func_801240E8(void);
-extern void DrawSync(int);
 extern int VSyncCallback(void(*a)(void));
 extern void SsVabClose(short);
 extern void SpuQuit(void);
 extern void CdFlush(void);
-extern void ResetGraph(int);
 extern void PadStopCom(void);
 extern int StopCallback(void);
 extern char D_80120000[];
-typedef struct {
-    void (*func)();
-    int pad;
-    int a0;
-    int a1;
-    int a2;
-} S_801C4EE0_t;
+
 typedef struct {
     short x, y;
     unsigned short w, h;
@@ -28,6 +19,81 @@ typedef struct {
     unsigned short u, v, uw, vh;
     unsigned short clut, tpage;
 } Spr;
+
+/* main alternates buffers at offsets 0 and 0x17790. ClearOTagR
+   clears the eight links just before the packet area. */
+typedef struct {
+    DRAWENV draw;
+    DISPENV display;
+    u32 ot[8];
+    u32 packets[24000];
+} BootBuffer;
+
+typedef struct {
+    Spr sprite;
+    u8 f18[0xE0 - 0x18];
+    int fE0, fE4, fE8, fEC;
+    u8 fF0[12];
+} BootItem;
+
+typedef struct {
+    short x, y;
+    u16 w, h;
+    u8 r, g, b, pad;
+    int fC;
+} BootRect;
+
+typedef struct {
+    s16 f0, vabId;
+    u8 f4[0x70];
+} BootAudio;
+
+typedef struct {
+    BootBuffer buffers[2];
+    u8 bufferIndex;
+    u8 pad[3];
+    BootBuffer *current;
+    u32 *ot;
+    u32 *nextPacket;
+    int frame;
+    int f2EF34;
+    int fadeComplete;
+    int f2EF3C;
+    BootItem items[5];
+    BootItem f2F42C[2];
+    u8 f2F624[0x2C];
+    BootRect bar;
+    BootRect fade;
+    BootAudio audio;
+    int phase;
+    int phaseChanged;
+    u8 f2F6EC[4]; /* Extent to the callback array. */
+} BootState;
+
+/* Check target offsets even when a field is only accessed from assembly.
+   This storage is cleared at startup, outside the verified image. */
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(BootBuffer) == 0x17790, "boot buffer stride");
+_Static_assert(__builtin_offsetof(BootState, nextPacket) == 0x2EF2C, "packet cursor");
+_Static_assert(__builtin_offsetof(BootState, bar) == 0x2F650, "bar position");
+_Static_assert(__builtin_offsetof(BootState, phaseChanged) == 0x2F6E8, "phase flag");
+_Static_assert(sizeof(BootState) == 0x2F6F0, "boot state extent");
+#endif
+
+/* Each pass invokes one of the two callbacks with up to three arguments. */
+typedef void (*BootCallback)(); /* PROTO: callbacks take zero through three arguments. */
+typedef struct {
+    BootCallback update, draw;
+    int a0, a1, a2;
+} BootTask;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(BootTask) == 0x14, "callback stride");
+#endif
+
+/* main passes this same storage to both display setup and the task loop. */
+static BootState D_801957F0;
+static BootTask D_801C4EE0[1000];
 
 u16 D_80194F48;
 
@@ -49,17 +115,16 @@ u16 func_80124030(void)
     return D_80194F48;
 }
 
-void func_80124060(void *arg0)
+void func_80124060(BootState *state)
 {
-    void *p;
+    BootAudio *audio = &state->audio;
 
-    p = arg0 + 0x2F670;
     SpuSetTransferStartAddr(0x1010);
     SpuWrite0(0x7D000);
     func_801240E8();
     DrawSync(0);
     VSyncCallback(0);
-    SsVabClose(*(short *)(p + 2));
+    SsVabClose(audio->vabId);
     SpuQuit();
     CdFlush();
     ResetGraph(3);
@@ -72,48 +137,49 @@ void func_801240E8(void)
     int i;
 
     for (i = 0; i < 1000; i++) {
-        D_801C4EE0[i].f0 = 0;
-        D_801C4EE0[i].f1 = 0;
-        D_801C4EE0[i].f2 = 0;
-        D_801C4EE0[i].f3 = 0;
-        D_801C4EE0[i].f4 = 0;
+        D_801C4EE0[i].update = 0;
+        D_801C4EE0[i].draw = 0;
+        D_801C4EE0[i].a0 = 0;
+        D_801C4EE0[i].a1 = 0;
+        D_801C4EE0[i].a2 = 0;
     }
 }
 
-void func_80124120(int a0, int a1, int a2, int a3, int a4)
+void func_80124120(BootCallback update, BootCallback draw, int a0, int a1, int a2)
 {
-    S_801C4EE0 *p;
+    BootTask *p;
     int i;
 
     p = D_801C4EE0;
     for (i = 0; i < 1000; p++, i++) {
-        if (p->f0 != 0)
+        if (p->update != 0)
             continue;
-        if (p->f1 != 0)
+        if (p->draw != 0)
             continue;
-        p->f0 = a0;
-        p->f1 = a1;
-        p->f2 = a2;
-        p->f3 = a3;
-        p->f4 = a4;
+        p->update = update;
+        p->draw = draw;
+        p->a0 = a0;
+        p->a1 = a1;
+        p->a2 = a2;
         return;
     }
 }
 
-void func_80124188(int a, int b, int c, int d, int e)
+void func_80124188(BootCallback update, BootCallback draw, int a0, int a1, int a2)
 {
-    S_801C4EE0 *p;
+    BootTask *p;
     int i;
 
     p = D_801C4EE0;
     i = 0;
     do {
-        if (p->f0 == a && p->f1 == b && p->f2 == c && p->f3 == d && p->f4 == e) {
-            p->f0 = 0;
-            p->f1 = 0;
-            p->f2 = 0;
-            p->f3 = 0;
-            p->f4 = 0;
+        if (p->update == update && p->draw == draw &&
+            p->a0 == a0 && p->a1 == a1 && p->a2 == a2) {
+            p->update = 0;
+            p->draw = 0;
+            p->a0 = 0;
+            p->a1 = 0;
+            p->a2 = 0;
             return;
         }
         p++;
@@ -121,13 +187,14 @@ void func_80124188(int a, int b, int c, int d, int e)
     } while (i < 1000);
 }
 
-void func_80124220(void) {
-    S_801C4EE0_t *p = (S_801C4EE0_t *)D_801C4EE0;
+void func_80124220(void)
+{
+    BootTask *p = D_801C4EE0;
     int i;
 
     for (i = 0; i < 1000; i++) {
-        void (*f)();
-        f = p->func;
+        BootCallback f;
+        f = p->update;
         if (f) {
             if (p->a0) goto L294; /* FAKE(goto): the dispatch on argument count is a chain of labels */
             if (p->a1) goto L2D0;
@@ -139,9 +206,9 @@ void func_80124220(void) {
             if (p->a2) goto L300;
             {
                 int a0;
-                void (*g)();
+                BootCallback g;
                 a0 = p->a0;
-                g = p->func;
+                g = p->update;
                 g(a0);
             }
             goto end_if;
@@ -149,20 +216,20 @@ void func_80124220(void) {
             if (p->a2) goto L300;
             {
                 int a0, a1;
-                void (*g)();
+                BootCallback g;
                 a0 = p->a0;
                 a1 = p->a1;
-                g = p->func;
+                g = p->update;
                 g(a0, a1);
             }
             goto end_if;
         L300:
             {
                 int a0, a1;
-                void (*g)();
+                BootCallback g;
                 a0 = p->a0;
                 a1 = p->a1;
-                g = p->func;
+                g = p->update;
                 g(a0, a1, p->a2);
             }
         end_if:
@@ -172,7 +239,57 @@ void func_80124220(void) {
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124348);
+void func_80124348(void)
+{
+    BootTask *p = D_801C4EE0;
+    int i;
+
+    for (i = 0; i < 1000; i++) {
+        BootCallback f;
+        f = p->draw;
+        if (f) {
+            if (p->a0) goto L294; /* FAKE(goto): the dispatch on argument count is a chain of labels */
+            if (p->a1) goto L2D0;
+            if (p->a2) goto L294;
+            f();
+            goto end_if;
+        L294:
+            if (p->a1) goto L2D0;
+            if (p->a2) goto L300;
+            {
+                int a0;
+                BootCallback g;
+                a0 = p->a0;
+                g = p->draw;
+                g(a0);
+            }
+            goto end_if;
+        L2D0:
+            if (p->a2) goto L300;
+            {
+                int a0, a1;
+                BootCallback g;
+                a0 = p->a0;
+                a1 = p->a1;
+                g = p->draw;
+                g(a0, a1);
+            }
+            goto end_if;
+        L300:
+            {
+                int a0, a1;
+                BootCallback g;
+                a0 = p->a0;
+                a1 = p->a1;
+                g = p->draw;
+                g(a0, a1, p->a2);
+            }
+        end_if:
+            ;
+        }
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124464);
 
@@ -196,11 +313,10 @@ void func_80124F40(char *p)
     }
 }
 
-void func_80124F74(Spr *s, int off)
+void func_80124F74(Spr *s, BootState *state)
 {
-    char *c = (char *)(off + 0x28000);
-    unsigned *p = *(unsigned **)(c + 0x6F2C);
-    unsigned *ot = *(unsigned **)(c + 0x6F28);
+    unsigned *p = state->nextPacket;
+    unsigned *ot = state->ot;
 
     p[1] = ((s->b << 16) | (s->g << 8) | s->r) | 0x2C000000;
     p[2] = (s->y << 16) | s->x;
@@ -213,7 +329,7 @@ void func_80124F74(Spr *s, int off)
     p[9] = ((s->v + s->vh - 1) << 8) | (s->u + s->uw - 1);
     p[0] = ot[1] | 0x09000000;
     ot[1] = ((unsigned)p << 8) >> 8;
-    *(unsigned **)(c + 0x6F2C) = p + 10;
+    state->nextPacket = p + 10;
 }
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122468);
@@ -222,34 +338,32 @@ INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122488);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801250EC);
 
-void func_80125258(char *arg)
+void func_80125258(BootState *state)
 {
-    unsigned short *p = (unsigned short *)(arg + 0x2F650);
-    char *q = arg + 0x28000;
+    BootRect *p = &state->bar;
 
-    if (*(int *)(q + 0x6F30) != *(int *)D_80120000 - 1)
+    if (state->frame != *(int *)D_80120000 - 1)
         return;
 
-    p[0] = p[0] - 0x32;
-    p[1] = p[1] + 0x1E;
-    p[2] = p[2] + 0x64;
+    p->x -= 0x32;
+    p->y += 0x1E;
+    p->w += 0x64;
 }
 
-void func_801252B4(void *arg0)
+void func_801252B4(BootState *state)
 {
-    char *p = (char *)arg0 + 0x2F650;
-    char *q = (char *)arg0 + 0x28000;
-    u32 *pr = *(u32 **)(q + 0x6F2C);
-    u32 *ot = *(u32 **)(q + 0x6F28);
+    BootRect *p = &state->bar;
+    u32 *pr = state->nextPacket;
+    u32 *ot = state->ot;
 
-    *(u32 *)(pr + 1) = ((*(u8 *)(p + 10) << 16) | (*(u8 *)(p + 9) << 8) | *(u8 *)(p + 8)) | 0x28000000;
-    *(u32 *)(pr + 2) = (*(short *)(p + 2) << 16) | *(short *)(p + 0);
-    *(u32 *)(pr + 3) = (*(short *)(p + 2) << 16) | (*(short *)(p + 0) + *(unsigned short *)(p + 4));
-    *(u32 *)(pr + 4) = ((*(short *)(p + 2) + *(unsigned short *)(p + 6)) << 16) | *(short *)(p + 0);
-    *(u32 *)(pr + 5) = ((*(short *)(p + 2) + *(unsigned short *)(p + 6)) << 16) | (*(short *)(p + 0) + *(unsigned short *)(p + 4));
+    *(u32 *)(pr + 1) = ((p->b << 16) | (p->g << 8) | p->r) | 0x28000000;
+    *(u32 *)(pr + 2) = (p->y << 16) | p->x;
+    *(u32 *)(pr + 3) = (p->y << 16) | (p->x + p->w);
+    *(u32 *)(pr + 4) = ((p->y + p->h) << 16) | p->x;
+    *(u32 *)(pr + 5) = ((p->y + p->h) << 16) | (p->x + p->w);
     *(u32 *)(pr + 0) = 0x05000000 | *(u32 *)(ot + 1);
     *(u32 *)(ot + 1) = ((u32)pr << 8) >> 8;
-    *(u32 **)(q + 0x6F2C) = pr + 6;
+    state->nextPacket = pr + 6;
 }
 
 void func_8012539C(short *a0)
@@ -259,35 +373,48 @@ void func_8012539C(short *a0)
     a0[2] = 0x1F4;
     a0[3] = 2;
     *(unsigned char *)&a0[4] = 0xFF;
-    *(unsigned char *)&a0[4] + 1;
     ((unsigned char *)a0)[9] = 0xF0;
     ((unsigned char *)a0)[10] = 0xF0;
     *(int *)&a0[6] = 0;
 }
 
-void func_801253D8(void *arg)
+void func_801253D8(BootState *state)
 {
-    unsigned char *p = (unsigned char *)arg + 0x2F660;
-    unsigned char c = p[8];
-    char *q;
+    BootRect *p = &state->fade;
+    unsigned char c = p->r;
 
     if (c < 0xFE) {
-        p[8] = c + 2;
-        p[9] += 2;
-        p[10] += 2;
+        p->r = c + 2;
+        p->g += 2;
+        p->b += 2;
     } else if (c == 0xFE) {
-        p[8] = c + 1;
-        p[9] += 1;
-        p[10] += 1;
+        p->r = c + 1;
+        p->g += 1;
+        p->b += 1;
     }
 
-    q = (char *)arg + 0x28000;
-    if (*(int *)(q + 0x6F38) == 0 && p[8] == 0xFF) {
-        *(int *)(q + 0x6F38) = 1;
+    if (state->fadeComplete == 0 && p->r == 0xFF) {
+        state->fadeComplete = 1;
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80125478);
+void func_80125478(BootState *state)
+{
+    BootRect *fade = &state->fade;
+    u32 *pr = state->nextPacket;
+    u32 *ot = state->ot;
+
+    pr[1] = (fade->b << 16) | (fade->g << 8) | fade->r | 0x62000000;
+    pr[2] = (fade->y << 16) | fade->x;
+    pr[3] = (fade->h << 16) | fade->w;
+    pr[0] = ot[0] | 0x03000000;
+    ot[0] = ((u32)pr << 8) >> 8;
+    state->nextPacket = pr + 4;
+    setlen(state->nextPacket, 1);
+    state->nextPacket[1] = 0xE1000240;
+    addPrim(ot, state->nextPacket);
+    state->nextPacket += 2;
+}
 
 void func_80125578(short *a0)
 {

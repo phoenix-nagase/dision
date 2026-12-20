@@ -1,5 +1,19 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libc2_ctype", toupper);
+extern unsigned char D_800BCA55[];
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libc2_ctype", tolower);
+int toupper(int c)
+{
+    signed char x = c;
+    if (D_800BCA55[(unsigned char)x] & 2)
+        x = c - 0x20;
+    return x;
+}
+
+int tolower(int c)
+{
+    signed char x = c;
+    if (D_800BCA55[(unsigned char)x] & 1)
+        x = c + 0x20;
+    return x;
+}

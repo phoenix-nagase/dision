@@ -1,3 +1,15 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libc2_strcpy", strcpy);
+char *strcpy(char *dst, char *src)
+{
+    char *r;
+
+    if (dst == 0)
+        return 0;
+    if (src == 0)
+        return 0;
+    r = dst;
+    while ((*dst++ = *src++) != 0)
+        ;
+    return r;
+}
