@@ -494,11 +494,6 @@ typedef struct {
 } AxisOutput;
 
 typedef struct {
-    s16 z, x, y, throttle, brake, fA;
-    s32 fC;
-} AxisFilter;
-
-typedef struct {
     s32 f0, f4, f8;
     char padC[4];
     s32 f10;
