@@ -11,8 +11,10 @@ extern char D_80024804[];
 Unk800BCF90 *D_800BCF90;
 extern char D_8002479C[];
 Unk800BCEB0 *D_800BCEB0;
+Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
 extern char D_80024874[];
+extern char D_800B43AC[];
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_8002479C);
 
@@ -1022,7 +1024,176 @@ void func_800850D8(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80085204);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800854B8);
+/* One point of func_800854B8's input. */
+typedef struct {
+    s16 f0;
+    char pad2[2];
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    char pad10[8];
+    u16 f18;
+    u16 f1A;
+} Unk800854B8_pt;
+
+/* func_800854B8's input: a mask of live points for each group. */
+typedef struct {
+    u32 f0[3];
+    Unk800854B8_pt fC[3][0x20];
+} Unk800854B8;
+
+/* A projected point kept for the second pass. */
+typedef struct {
+    s32 xy;
+    s16 otz;
+    s16 size;
+} Unk800854B8_out;
+
+/* func_800854B8's work area on the scratchpad. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[0x14];
+    u32 f28[4];
+    MATRIX f38;
+    s32 f58;
+    char pad5C[4];
+    s32 f60;
+    Unk800854B8_out f64[1];
+} Unk800854B8_1C;
+
+/* The scratchpad as func_800854B8 uses it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[4];
+    u16 f18;
+    u16 f1A;
+} Unk800854B8_sp;
+
+extern void (*D_800B439C[])(Unk800854B8_1C *, Unk800854B8_out *, Unk800854B8_pt *);
+
+void func_800854B8(Unk800854B8 *a0)
+{
+    Unk800854B8_sp *sp;
+    Unk800854B8_1C *work;
+    Unk800854B8_pt *pt;
+    Unk800854B8_out *out;
+    u32 mask;
+    int n;
+    int j;
+    int bit;
+    int a; /* FAKE(var): retail keeps a2 for the x offset, the shift, the screen x and y, the context word and the point's flags in turn; apart they take other registers */
+    int b; /* FAKE(var): likewise a0: the y offset, the packed xy, the projection distance, the depth and the handler index */
+    int c; /* FAKE(var): likewise a3: the z offset and the screen point */
+    int size;
+    int u;
+
+    sp = (Unk800854B8_sp *)0x1F800000;
+    work = (Unk800854B8_1C *)0x1F80001C;
+    n = 0;
+    for (j = 0; j < 3; j++) {
+        mask = a0->f0[j];
+        work->f28[j] = 0;
+        if (mask == 0)
+            continue;
+        pt = a0->fC[j];
+        for (bit = 0; mask != 0; bit++, pt++, mask >>= 1) {
+            if (!(mask & 1))
+                continue;
+            if (pt->f0 < 0)
+                continue;
+            a = (pt->f4 - sp->f8) >> 12;
+            if ((u32)(a + 0x8000) > 0xFFFF)
+                continue;
+            b = (pt->f8 - sp->fC) >> 12;
+            if ((u32)(b + 0x8000) > 0xFFFF)
+                continue;
+            c = (pt->fC - sp->f10) >> 12;
+            if ((u32)(c + 0x8000) > 0xFFFF)
+                continue;
+            u = pt->f1A;
+            work->f64[n].size = u;
+            size = (s16)u;
+            if (size < 0x100 && abs(a) + abs(b) + abs(c) < 0x400) {
+                b = ((u32)(a << 17) >> 16) | (b << 17);
+                c <<= 1;
+                a = 1;
+            } else {
+                b = (a & 0xFFFF) | (b << 16);
+                a = 0;
+            }
+            gte_mtc2(b, 0);
+            gte_mtc2(c, 1);
+            b = (s16)sp->f1A;
+            gte_rtps_b();
+            size *= b;
+            gte_mfc2(b, 27);
+            if (b < (s16)sp->f1A)
+                continue;
+            b >>= a;
+            size /= b;
+            if (size == 0)
+                continue;
+            gte_mfc2_n(c, 14);
+            a = (s16)c;
+            work->f64[n].size = size;
+            if (abs(a) > size + 0xA0)
+                continue;
+            a = c >> 16;
+            if (abs(a) > size + 0x78)
+                continue;
+            b = (b >> 3) - 1;
+            work->f64[n].xy = c;
+            if (b >= 0xFFF)
+                b = 0xFFE;
+            else if (b < 0)
+                b = 0;
+            work->f64[n].otz = b;
+            n++;
+            work->f28[j] |= 1 << bit;
+        }
+    }
+    if (n == 0)
+        return;
+    gte_ReadRotMatrix(&work->f38);
+    gte_mtc2z(1);
+    n = 0;
+    j = 0;
+    work->f58 = -1;
+    work->f0 = sp->f0;
+    work->f4 = sp->f4;
+    a = *(s32 *)((char *)D_800BCE54->f268 + 0x10);
+    work->f60 = ((u32)(a << 8) >> 8) | 0x2E000000;
+    for (; j < 2; j++) {
+        mask = work->f28[j];
+        if (mask == 0)
+            continue;
+        pt = a0->fC[j];
+        for (; mask != 0; mask >>= 1, pt++) {
+            if (!(mask & 1))
+                continue;
+            work->f10 = -(s16)sp->f18;
+            a = (s16)pt->f18;
+            b = ((u32)a >> 4) & 0xF;
+            out = &work->f64[n];
+            if (b >= 4)
+                b = 3;
+            n++;
+            work->f8 = (a >> 8) & 3;
+            work->fC = a & 0xF;
+            D_800B439C[b](work, out, pt);
+        }
+    }
+    sp->f4 = work->f4;
+    gte_SetRotMatrix(&work->f38);
+}
 
 /* What func_80085C8C and func_800860A4 prepare for func_8008591C: a quad's size, offset and
    centre, and the angle its rotation was last loaded for. */
@@ -1259,13 +1430,421 @@ void func_800860A4(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     a0->f4 = prim + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80086320);
+/* One of the 32 records of a pool of func_8008700C. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    char pad10[6];
+    u16 f16;
+    s16 f18;
+    s16 f1A;
+} Unk8008700C_e;
+
+/* The scratchpad header as func_80086A0C reads it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[6];
+    u16 f1A;
+} Unk80086A0C_sp;
+
+/* func_80086A0C's work area. */
+typedef struct {
+    MATRIX f0;
+    MATRIX f20;
+    s32 f40;
+    s16 f44;
+    char pad46[0x12];
+    s32 f58;
+    s32 f5C;
+    s32 f60;
+    char pad64[4];
+    s32 f68;
+    s32 f6C;
+    s32 f70;
+    s32 f74;
+    SVECTOR f78;
+    SVECTOR f80;
+    SVECTOR f88;
+    s32 f90;
+    s32 f94;
+    s32 f98;
+    s32 f9C;
+} Unk80086A0C_w;
+
+void func_800867E4(SVECTOR *r, int scale, MATRIX *m);
+void func_80086948(MATRIX *);
+
+/* The three 11-bit fields of a packed word (the middle one shares bit 10). */
+#define P_LO(a) (((a) << 21) >> 21)
+#define P_MID(a) (((a) << 11) >> 21)
+#define P_HI(a) ((a) >> 21)
+
+void func_80086320(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
+{
+    Unk80086A0C_sp *sp = (Unk80086A0C_sp *)arg1;
+    Unk80086A0C_w *w = (Unk80086A0C_w *)arg2;
+    s32 a; /* FAKE(var): retail keeps s2 for the x offset, the packed xy, the table word, the size, the first translation word and the packet length in turn; apart they spread over other registers */
+    s32 b; /* FAKE(var): likewise s1: the y offset, the depth, the second translation word and the winding */
+    s32 c; /* FAKE(var): likewise s3: the z offset, the screen point, the third translation word and the colour word */
+    s32 near;
+    s32 v;
+    s32 sh;
+
+    a = (e->f4 - sp->f8) >> 12;
+    if ((u32)(a + 0x8000) > 0xFFFF)
+        return;
+    b = (e->f8 - sp->fC) >> 12;
+    if ((u32)(b + 0x8000) > 0xFFFF)
+        return;
+    c = (e->fC - sp->f10) >> 12;
+    if ((u32)(c + 0x8000) > 0xFFFF)
+        return;
+    gte_SetRotMatrix(w);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    a = (u16)a | (b << 16);
+    gte_mtc2(a, 0);
+    gte_mtc2(c, 1);
+    a = ((s32 *)D_800BCF90)[((u32)e >> 2) & 0x7F];
+    gte_rtps_b();
+    gte_nop();
+    w->f40 = a;
+    if (e->f16 & 0x100)
+        w->f44 = (u16)e->f0 << 8;
+    else
+        w->f44 = 0;
+    v = e->f1A;
+    w->f70 = v;
+    a = v * (s16)sp->f1A;
+    gte_mfc2_n(b, 19);
+    if (b <= 0)
+        return;
+    a = a / b;
+    near = b - a;
+    if (near < ((s16)sp->f1A >> 4))
+        return;
+    gte_mfc2_n(c, 14);
+    if (abs(c >> 16) > a + 0x78)
+        return;
+    if (abs((s16)c) > a + 0xA0)
+        return;
+    if (a < 3) {
+        u_long *p;
+
+        b >>= 3;
+        p = sp->f4;
+        if (b >= 0xFFF)
+            b = 0xFFE;
+        else if (b < 0)
+            b = 0;
+        p[0] = sp->f0[b] | 0x02000000;
+        sp->f0[b] = (u_long)p << 8 >> 8;
+        b = w->f40;
+        if ((w->f44 + (b >> 16) + b) & 0x800)
+            p[1] = 0x68636363;
+        else
+            p[1] = 0x68181818;
+        p[2] = c;
+        sp->f4 = p + 3;
+        return;
+    }
+    w->f74 = a;
+    w->f68 = b;
+    if (near < (s16)sp->f1A) {
+        w->f6C = 4;
+        w->f70 <<= w->f6C;
+    } else {
+        w->f6C = 0;
+    }
+    gte_mfc2(a, 25);
+    gte_mfc2(b, 26);
+    gte_mfc2(c, 27);
+    sh = w->f6C;
+    if (sh != 0) {
+        a <<= sh;
+        b <<= sh;
+        c <<= sh;
+    }
+    func_800867E4((SVECTOR *)&w->f40, w->f70, &w->f20);
+    func_80086948(&w->f20);
+    gte_ctc2(a, 5);
+    gte_ctc2(b, 6);
+    gte_ctc2(c, 7);
+    gte_mtc2z(0);
+    gte_mtc2(-0x800, 1);
+    gte_mtc2(0x04000000, 2);
+    gte_mtc2(0x200, 3);
+    gte_mtc2(0xFD000000, 4);
+    a = (*(u16 *)&w->f40 & 7) << 9;
+    gte_mtc2(a, 5);
+    a = w->f74;
+    b = w->f68;
+    gte_rtpt_b();
+    gte_nop();
+    b >>= 3;
+    if (b >= 0xFFF)
+        b = 0xFFE;
+    else if (b < 0)
+        b = 0;
+    if (a >= 7) {
+        u_long *p;
+        u_long t;
+
+        a = (s16)w->f40;
+        t = sp->f0[b] | 0x07000000;
+        p = sp->f4;
+        p[0] = t;
+        sp->f0[b] = (u_long)p << 8 >> 8;
+        if (a & 1)
+            p[3] = 0x45D610E0;
+        else
+            p[3] = 0x45D61FEF;
+        p[5] = 0x003810EF;
+        a = 8;
+        c = 0x24000000;
+        *(s16 *)&p[7] = 0x1FE0;
+        gte_swc2o(p, 12, 8);
+        gte_swc2o(p, 13, 0x10);
+        gte_swc2o(p, 14, 0x18);
+    } else {
+        u_long *p;
+        u_long t;
+
+        a = 5;
+        c = 0x20000000;
+        t = sp->f0[b] | 0x04000000;
+        p = sp->f4;
+        p[0] = t;
+        sp->f0[b] = (u_long)sp->f4 << 8 >> 8;
+        gte_swc2o(p, 12, 8);
+        gte_swc2o(p, 13, 0xC);
+        gte_swc2o(p, 14, 0x10);
+    }
+    gte_nclip();
+    gte_mfc2_n(b, 24);
+    if (b < 0)
+        c |= 0x636363;
+    else
+        c |= 0x181818;
+    sp->f4[1] = c;
+    sp->f4 = sp->f4 + a;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800867E4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80086948);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80086A0C);
+void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
+{
+    Unk80086A0C_sp *sp = (Unk80086A0C_sp *)arg1;
+    Unk80086A0C_w *w = (Unk80086A0C_w *)arg2;
+    s32 *tbl;
+    s32 *q;
+    u_long *p;
+    u_long *next;
+    u_long *last;
+    u_long *ot;
+    u_long *first;
+    u_long tmp;
+    s32 a; /* FAKE(var): retail keeps a1 for the x offset, the packed xy, the table word, the size and the first translation word in turn; apart they spread over other registers */
+    s32 b; /* FAKE(var): likewise t0: the y offset, the record's first word, the depth and the cue */
+    s32 c; /* FAKE(var): likewise a3: the z offset, the divisor, the screen point, the cue, the colour index and the base */
+    s32 near;
+    s32 t;
+    s32 k;
+    s32 cnt;
+    s32 sh;
+    char *col;
+
+    a = (e->f4 - sp->f8) >> 12;
+    if ((u32)(a + 0x8000) > 0xFFFF)
+        return;
+    b = (e->f8 - sp->fC) >> 12;
+    if ((u32)(b + 0x8000) > 0xFFFF)
+        return;
+    c = (e->fC - sp->f10) >> 12;
+    if ((u32)(c + 0x8000) > 0xFFFF)
+        return;
+    gte_SetRotMatrix(w);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    a = (u16)a | (b << 16);
+    gte_mtc2(a, 0);
+    gte_mtc2(c, 1);
+    tbl = (s32 *)D_800BCF90;
+    q = tbl + 0x108;
+    gte_rtps_b();
+    a = tbl[((u32)e >> 2) & 0x7F];
+    w->f40 = a;
+    b = e->f0;
+    if (e->f16 & 0x100)
+        w->f44 = b << 6;
+    else
+        w->f44 = 0;
+    q = (s32 *)((char *)q + ((a >> 4) & 0x1C));
+    tbl += a & 0x3F;
+    c = e->f2;
+    a = e->f1A;
+    if (c == 0)
+        c = 1;
+    c = (b << 12) / c;
+    w->f90 = c;
+    if (c >= 0xAAB)
+        tbl = (s32 *)((char *)tbl + ((b << 1) & 0xC));
+    a = a * *(s16 *)&((s32 *)D_800B7104)[c >> 2] / 4096;
+    gte_mfc2_n(b, 19);
+    w->f70 = a;
+    if (b <= 0)
+        return;
+    a = a * (s16)sp->f1A / b;
+    near = b - a;
+    if (near < ((s16)sp->f1A >> 4))
+        return;
+    gte_mfc2_n(c, 14);
+    if (abs(c >> 16) > a + 0x78)
+        return;
+    if (abs((s16)c) > a + 0xA0)
+        return;
+    c = (b - 0x400) >> 2;
+    if (c >= 0x1000)
+        return;
+    if (c < 0)
+        c = 0;
+    gte_lddp(c);
+    gte_swc2o(w, 25, 0x58);
+    gte_swc2o(w, 26, 0x5C);
+    gte_swc2o(w, 27, 0x60);
+    gte_ldfc123(0x30);
+    gte_ldrgbdir(0x6A000000);
+    t = (u16)e->f18;
+    c = t & 0xFF;
+    k = t << 16;
+    if (c >= 7)
+        c = 6;
+    col = (char *)D_800B43AC + c * 12;
+    gte_lwc2o(col, 20, 0);
+    gte_lwc2o(col, 21, 4);
+    gte_lwc2o(col, 22, 8);
+    cnt = (k >> 24) & 0x1F;
+    gte_dpct_b();
+    if (near < (s16)sp->f1A) {
+        w->f6C = 4;
+        w->f70 <<= w->f6C;
+    } else {
+        w->f6C = 0;
+    }
+    if (cnt & 0x10) {
+        c = (a - 4) >> 1;
+        cnt &= 0xF;
+        if (c <= 0)
+            c = 1;
+        if (c < cnt)
+            cnt = c;
+    }
+    c = b >> 3;
+    if (c >= 0xFFF)
+        c = 0xFFE;
+    else if (c < 0)
+        c = 0;
+    w->f68 = c;
+    gte_swc2o(w, 20, 0x94);
+    gte_swc2o(w, 21, 0x98);
+    gte_swc2o(w, 22, 0x9C);
+    func_800867E4((SVECTOR *)&w->f40, w->f70 << 2, &w->f20);
+    func_80086948(&w->f20);
+    a = w->f58;
+    b = w->f5C;
+    sh = w->f6C;
+    c = w->f60;
+    if (sh != 0) {
+        a <<= sh;
+        b <<= sh;
+        c <<= sh;
+    }
+    gte_ctc2(a, 5);
+    gte_ctc2(b, 6);
+    gte_ctc2(c, 7);
+    tbl++;
+    c = w->f90 - 0x200;
+    p = sp->f4;
+    b = c + (a & 0x3FF);
+    for (; cnt > 0; cnt--) {
+        gte_lddp(b);
+        gte_lwc2o(w, 20, 0x94);
+        gte_lwc2o(w, 21, 0x98);
+        gte_lwc2o(w, 22, 0x9C);
+        a = *q++;
+        gte_dpct_b();
+        w->f78.vx = P_MID(a);
+        w->f78.vy = P_LO(a);
+        w->f78.vz = P_HI(a);
+        a = *q++;
+        w->f80.vx = P_LO(a);
+        w->f80.vy = P_HI(a);
+        w->f80.vz = P_MID(a);
+        a = *q++;
+        w->f88.vx = P_HI(a);
+        w->f88.vy = P_MID(a);
+        w->f88.vz = P_LO(a);
+        gte_swc2o(p, 20, 4);
+        gte_swc2o(p, 20, 0xC);
+        gte_swc2o(p, 21, 0x14);
+        gte_swc2o(p, 21, 0x1C);
+        gte_swc2o(p, 22, 0x24);
+        gte_swc2o(p, 22, 0x2C);
+        gte_lwc2o(w, 0, 0x78);
+        gte_lwc2o(w, 1, 0x7C);
+        gte_lwc2o(w, 2, 0x80);
+        gte_lwc2o(w, 3, 0x84);
+        gte_lwc2o(w, 4, 0x88);
+        gte_lwc2o(w, 5, 0x8C);
+        a = *q++;
+        gte_rtpt_b();
+        w->f78.vx = P_HI(a);
+        w->f78.vy = P_MID(a);
+        w->f78.vz = P_LO(a);
+        a = *q++;
+        w->f80.vx = P_MID(a);
+        w->f80.vy = P_LO(a);
+        w->f80.vz = P_HI(a);
+        a = *q++;
+        w->f88.vx = P_LO(a);
+        w->f88.vy = P_HI(a);
+        w->f88.vz = P_MID(a);
+        gte_swc2o(p, 12, 8);
+        gte_swc2o(p, 13, 0x10);
+        gte_swc2o(p, 14, 0x18);
+        gte_lwc2o(w, 0, 0x78);
+        gte_lwc2o(w, 1, 0x7C);
+        gte_lwc2o(w, 2, 0x80);
+        gte_lwc2o(w, 3, 0x84);
+        gte_lwc2o(w, 4, 0x88);
+        gte_lwc2o(w, 5, 0x8C);
+        next = p + 13;
+        p[0] = ((u_long)next << 8 >> 8) | 0x0C000000;
+        gte_rtpt_b();
+        b = *tbl++;
+        b = c + (b & 0x3FF);
+        gte_swc2o(p, 12, 0x20);
+        gte_swc2o(p, 13, 0x28);
+        gte_swc2o(p, 14, 0x30);
+        p = next;
+    }
+    last = p - 13;
+    ot = (u_long *)(w->f68 * 4 + (s32)sp->f0);
+    first = sp->f4;
+    addPrims_l(ot, first, last, tmp);
+    sp->f4 = p;
+}
 
 /* The scratchpad stack saves the caller stack pointer above the new stack. */
 #define SetSpadStack(addr) \
@@ -1273,13 +1852,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80086A0C);
                      : : "r"(addr) : "$8", "memory")
 #define ResetSpadStack() \
     __asm__ volatile("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "$29", "memory")
-
-/* One of the 32 records of a pool of func_8008700C. */
-typedef struct {
-    char pad0[0x18];
-    s16 f18;
-    s16 f1A;
-} Unk8008700C_e;
 
 /* Ten masks of the records in use, then the ten pools. */
 typedef struct {
@@ -1963,9 +2535,381 @@ void func_80089ED8(int *flags) {
     } while (m != 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089F44);
+/* The record func_80089F44 draws: a spin count and period, a position and a
+   size. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    char pad10[6];
+    s16 f16;
+} Unk80089F44_e;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008A61C);
+/* func_80089F44's work area. */
+typedef struct {
+    s32 f0;
+    s16 f4;
+    s16 f6;
+    char pad8[4];
+    u_long *fC;
+    SVECTOR f10;
+    s16 f18;
+    s16 f1A;
+    char pad1C[8];
+    s16 f24[0x2A];
+    s32 f78;
+} Unk80089F44_w;
+
+/* The scratchpad header as func_80089F44 reads it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[6];
+    u16 f1A;
+} Unk80089F44_sp;
+
+/* A halfword of a packet. */
+#define PKT_H(p, n) (((s16 *)(p))[n])
+
+void func_80089F44(Unk80089F44_e *e, Unk80089F44_w *w)
+{
+    Unk80089F44_sp *sp;
+    u_long *p;
+    u_long *q;
+    u_long *next; /* FAKE(var): retail keeps a2 for the header packet, the next packet and the closing packet in turn */
+    u_long tmp;
+    s32 n; /* FAKE(var): retail keeps s0 for the three offsets, the size, the slot index and the fade in turn; apart they take other registers */
+    s32 d; /* FAKE(var): retail keeps t1 for the period and then the segment count */
+    s32 m; /* FAKE(var): retail keeps t2 for the spin count and then the step shift */
+    s32 flag;
+    s32 sz;
+    s32 u; /* FAKE(var): retail keeps v1 for the count seed and then the raw size */
+    s32 i;
+    s32 k; /* FAKE(var): retail keeps a0 for the size under test and then the table index */
+    u_long *ot;
+    u_long *first;
+
+    sp = (Unk80089F44_sp *)0x1F800000;
+    n = (e->f4 - sp->f8) >> 12;
+    w->f10.vx = n;
+    if (abs(n) > 0x7FFF)
+        return;
+    n = (e->f8 - sp->fC) >> 12;
+    w->f10.vy = n;
+    if (abs(n) > 0x7FFF)
+        return;
+    n = (e->fC - sp->f10) >> 12;
+    w->f10.vz = n;
+    if (abs(n) > 0x7FFF)
+        return;
+    gte_ldv0(&w->f10);
+    gte_rtps();
+    d = e->f2;
+    m = e->f0;
+    if (d <= 0)
+        d = 1;
+    if ((d >> 1) >= m)
+        w->f0 = 0x24;
+    else
+        w->f0 = (d - m) * 72 / d;
+    gte_cfc2_n(flag, 31);
+    if (flag < 0)
+        return;
+    gte_mfc2(sz, 19);
+    gte_swc2o(w, 14, 0x18);
+    if (sz == 0)
+        sz = 1;
+    n = e->f16 * (s16)sp->f1A / sz;
+    n = rsin((m << 10) / d) * n / 4096;
+    if (abs(w->f18) > n + 0xA0)
+        return;
+    if (abs(w->f1A) > n + 0x78)
+        return;
+    w->f4 = n;
+    n = (sz >> 3) - 0xC;
+    if (n >= 0xFFF)
+        n = 0xFFE;
+    else if (n < 0)
+        n = 0;
+    w->fC = sp->f0 + n;
+    n = w->f0;
+    if (sz > 10000)
+        n = (n * (0xB3B0 - sz) / 46000) & 0xFF;
+    w->f0 = n | (n << 8) | (n << 16);
+    if (w->f4 < 2) {
+        u_long *r;
+        u_long t;
+
+        t = *w->fC | 0x02000000;
+        r = sp->f4;
+        r[0] = t;
+        *w->fC = (u_long)r << 8 >> 8;
+        r[1] = w->f0 | 0x6A000000;
+        r[2] = *(s32 *)&w->f18;
+        r += 3;
+        sp->f4 = r;
+        return;
+    }
+    next = sp->f4;
+    next[0] = ((u_long)(next + 2) << 8 >> 8) | 0x01000000;
+    next[1] = 0xE6000001;
+    k = w->f4;
+    if (k < 5)
+        m = 3;
+    else if (k < 10)
+        m = 2;
+    else
+        m = k < 0x2C;
+    u = 0x20;
+    d = u >> m;
+    u = (u16)w->f4;
+    p = next + 2;
+    if (w->f4 < 0x19) {
+        u_long *last;
+
+        last = (u_long *)(d * 0x1C + (s32)p - 0x1C);
+        PKT_H(p, 8) = PKT_H(last, 12) = w->f18;
+        PKT_H(p, 9) = PKT_H(last, 13) = w->f1A + w->f4;
+        for (i = 1; i < d; i++) {
+            next = p + 7;
+            p[0] = ((u_long)next << 8 >> 8) | 0x06000000;
+            p[1] = 0x32000000;
+            p[3] = p[5] = w->f0;
+            p[2] = *(s32 *)&w->f18;
+            k = i << m;
+            PKT_H(p, 12) = PKT_H(next, 8) = w->f18 + w->f24[k] * w->f4 / 4096;
+            PKT_H(p, 13) = PKT_H(next, 9) = w->f1A + w->f24[k + 8] * w->f4 / 4096;
+            p = next;
+        }
+        q = p + 7;
+        p[0] = ((u_long)q << 8 >> 8) | 0x06000000;
+        p[1] = 0x32000000;
+        p[3] = p[5] = w->f0;
+        next = q;
+        p[2] = *(s32 *)&w->f18;
+    } else {
+        u_long *last;
+
+        w->f6 = u - 0x18;
+        last = (u_long *)(d * 0x24 + (s32)p - 0x24);
+        PKT_H(p, 4) = PKT_H(p, 8) = PKT_H(last, 12) = PKT_H(last, 16) = w->f18;
+        PKT_H(p, 5) = PKT_H(last, 13) = w->f1A + w->f6;
+        PKT_H(p, 9) = PKT_H(last, 17) = w->f1A + w->f4;
+        for (i = 1; i < d; i++) {
+            next = p + 9;
+            p[0] = ((u_long)next << 8 >> 8) | 0x08000000;
+            p[1] = 0x3A000000;
+            p[5] = 0;
+            k = i << m;
+            p[3] = p[7] = w->f0;
+            PKT_H(p, 12) = PKT_H(next, 4) = w->f18 + w->f24[k] * w->f6 / 4096;
+            PKT_H(p, 13) = PKT_H(next, 5) = w->f1A + w->f24[k + 8] * w->f6 / 4096;
+            PKT_H(p, 16) = PKT_H(next, 8) = w->f18 + w->f24[k] * w->f4 / 4096;
+            PKT_H(p, 17) = PKT_H(next, 9) = w->f1A + w->f24[k + 8] * w->f4 / 4096;
+            p = next;
+        }
+        q = p + 9;
+        p[0] = ((u_long)q << 8 >> 8) | 0x08000000;
+        p[1] = 0x3A000000;
+        p[5] = 0;
+        next = q;
+        p[3] = p[7] = w->f0;
+    }
+    next[0] = 0x01000000;
+    next[1] = w->f78;
+    ot = w->fC;
+    first = sp->f4;
+    addPrims_l(ot, first, next, tmp);
+    sp->f4 = next + 2;
+}
+
+/* The record func_8008A61C draws: a spin count and period, a position, two
+   angles and a size. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    u16 f10;
+    u16 f12;
+    char pad14[2];
+    s16 f16;
+} Unk8008A61C_e;
+
+/* func_8008A61C's work area. */
+typedef struct {
+    s32 f0;
+    char pad4[4];
+    s32 f8;
+    u_long *fC;
+    SVECTOR f10;
+    char pad18[4];
+    s32 f1C;
+    s32 f20;
+    s16 f24[16][2];
+    char pad64[0x14];
+    s32 f78;
+    s32 f7C;
+    s32 f80;
+    s32 f84;
+    MATRIX f88;
+    MATRIX fA8;
+    SVECTOR fC8;
+    VECTOR fD0;
+} Unk8008A61C_w;
+
+/* The scratchpad header as func_8008A61C reads it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+} Unk8008A61C_sp;
+
+/* The ordering-table slot for the last depth. */
+#define A61C_SLOT() \
+    gte_mfc2_n(sz, 19); \
+    n = (sz >> 3) - 0xC; \
+    if (n >= 0xFFF) \
+        n = 0xFFE; \
+    else if (n < 0) \
+        n = 0; \
+    w->fC = sp->f0 + n
+
+void func_8008A61C(Unk8008A61C_e *e, Unk8008A61C_w *w)
+{
+    Unk8008A61C_sp *sp;
+    u_long *p;
+    MATRIX *m;
+    s32 d;
+    s32 n; /* FAKE(var): retail keeps s0 for the three offsets, the spin count and the slot index in turn; apart they take other registers */
+    s32 t;
+    s32 sz;
+    s32 c;
+    s32 i;
+    s32 a;
+    s32 ta;
+    s32 g;
+    s32 b;
+
+    sp = (Unk8008A61C_sp *)0x1F800000;
+    n = (e->f4 - sp->f8) >> 12;
+    w->f10.vx = n;
+    if (abs(n) > 0x7FFF)
+        return;
+    n = (e->f8 - sp->fC) >> 12;
+    w->f10.vy = n;
+    if (abs(n) > 0x7FFF)
+        return;
+    n = (e->fC - sp->f10) >> 12;
+    w->f10.vz = n;
+    if (abs(n) > 0x7FFF)
+        return;
+    gte_ldv0(&w->f10);
+    gte_rtv0();
+    d = e->f2;
+    n = e->f0;
+    if (d <= 0)
+        d = 1;
+    gte_mvlvtr();
+    m = &w->fA8;
+    w->fC8.vx = e->f10;
+    w->fC8.vy = e->f12;
+    w->fC8.vz = n << 7;
+    RotMatrixYXZ(&w->fC8, m);
+    t = rsin((n << 10) / d) * e->f16 / 4096;
+    w->fD0.vx = w->fD0.vy = w->fD0.vz = t;
+    ScaleMatrix(m, &w->fD0);
+    SetMulMatrix(&w->f88, m);
+    gte_mtc2z(0);
+    gte_mtc2z(1);
+    gte_mtc2(0x0C000000, 2);
+    gte_mtc2z(3);
+    gte_mtc2(0x10000000, 4);
+    gte_mtc2z(5);
+    p = sp->f4;
+    gte_rtpt_1();
+    if ((d >> 1) >= n)
+        w->f0 = 0x24;
+    else
+        w->f0 = (d - n) * 72 / d;
+    gte_stflg(&w->f8);
+    if (w->f8 >= 0) {
+        gte_stsxy12(&w->f1C, &w->f20);
+        w->f7C = w->f1C;
+        w->f80 = w->f20;
+        A61C_SLOT();
+        if (n > 10000)
+            w->f0 = ((u32)(w->f0 * (0xB3B0 - sz)) / 46000) & 0xFF;
+    }
+    w->f84 = w->f8;
+    c = w->f0;
+    w->f0 = c | (c << 8) | (c << 16);
+    for (i = 1; i < 16; i++) {
+        a = w->f24[i][0];
+        ta = a * 3 / 4;
+        b = w->f24[i + 4][0];
+        gte_mtc2((ta & 0xFFFF) | ((b * 3 / 4) << 16), 2);
+        gte_mtc2((a & 0xFFFF) | (b << 16), 4);
+        gte_rtpt();
+        if (w->f8 < 0) {
+            gte_stflg(&w->f8);
+            if (w->f8 < 0)
+                continue;
+            gte_stsxy12(&w->f1C, &w->f20);
+            A61C_SLOT();
+        } else {
+            p[2] = 0x3A000000;
+            p[6] = 0;
+            p[3] = w->f1C;
+            p[5] = w->f20;
+            p[1] = 0xE6000001;
+            p[10] = 0xE6000000;
+            gte_stflg(&w->f8);
+            if (w->f8 < 0)
+                continue;
+            p[4] = w->f0;
+            p[8] = w->f0;
+            gte_stsxy12(&w->f1C, &w->f20);
+            p[7] = w->f1C;
+            p[9] = w->f20;
+            p[0] = *w->fC | 0x0A000000;
+            *w->fC = (u_long)p << 8 >> 8;
+            p += 11;
+            A61C_SLOT();
+        }
+    }
+    if (w->f8 >= 0) {
+        if (w->f84 >= 0) {
+            p[2] = 0x3A000000;
+            p[6] = 0;
+            g = w->f0;
+            p[1] = 0xE6000001;
+            p[8] = g;
+            p[4] = g;
+            p[10] = w->f78;
+            p[3] = w->f1C;
+            p[5] = w->f20;
+            p[7] = w->f7C;
+            p[9] = w->f80;
+            p[0] = *w->fC | 0x0A000000;
+            *w->fC = (u_long)p << 8 >> 8;
+            p += 11;
+        }
+    }
+    gte_SetRotMatrix(&w->f88);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    sp->f4 = p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008ABF0);
 
@@ -2249,8 +3193,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008B7AC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008BA8C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008C0A0);
-
 /* The drawing context func_8008C644 appends to. */
 typedef struct {
     char pad0[4];
@@ -2286,6 +3228,231 @@ typedef struct {
     s16 f5C;
     s16 f5E;
 } Unk8008C644;
+
+void func_8008C644(Unk8008C644_ctx *a0, Unk8008C644 *a1);
+
+/* A vector copied as two words. */
+typedef union {
+    SVECTOR s;
+    s32 w[2];
+} Unk8008C0A0_vec;
+
+
+
+/* The trail emitter's settings: a count and flag word, a colour, a packed far
+   colour, two records of four vectors, two pairs of vectors and a word. */
+typedef struct {
+    char pad0[0xC];
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    Unk8008C0A0_vec f18[2][4];
+    Unk8008C0A0_vec f58[2][2];
+    s32 f78;
+} Unk8008C0A0_set;
+
+/* What the context's last word points at here. */
+typedef struct {
+    s32 f0;
+    s16 f4;
+    s16 f6;
+    char pad8[4];
+    s32 fC;
+} Unk8008C0A0_src;
+
+/* The trail as func_8008C0A0 fills it (Unk8008C644 for the drawing half). */
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    u32 fC;
+    u32 f10;
+    Unk8008C0A0_vec f14[2];
+    SVECTOR f24;
+    Unk8008C0A0_vec f2C[2];
+    char pad3C[8];
+    s32 f44;
+    s16 f48;
+    s16 f4A;
+    s32 f4C;
+    s32 f50;
+    char pad54[0xC];
+} Unk8008C0A0_10;
+
+typedef struct {
+    char pad0[4];
+    u_long *f4;
+    char pad8[4];
+    s32 fC;
+    Unk8008C0A0_10 f10;
+    char pad70[0x3F6 - 0x70];
+    s16 f3F6;
+    u_long *f3F8;
+    Unk8008C0A0_src *f3FC;
+} Unk8008C0A0_ctx;
+
+/* The settings behind D_800BCE50, as this function reads them. */
+#define TRAIL_SET ((Unk8008C0A0_set *)D_800BCE50->fC)
+
+void func_8008C0A0(Unk8008C0A0_ctx *a0)
+{
+    Unk8008C0A0_10 *t;
+    Unk8008C0A0_src *src;
+    Unk8008C0A0_vec *r;
+    u_long *p;
+    u_long *q;
+    u_long *ot;
+    u_long *first;
+    u_long tmp;
+    s32 n;
+    s32 dp;
+    s32 w;
+    s32 v;
+    s32 a;
+    s32 col;
+    s32 i;
+
+    w = TRAIL_SET->fC;
+    n = w & 0xFF;
+    if (n <= 0)
+        return;
+    if (n >= 3)
+        n = 2;
+    src = a0->f3FC;
+    a0->f10.f0 = n;
+    dp = src->f6;
+    t = &a0->f10;
+    if (dp <= 0)
+        return;
+    if (dp > 0x1000)
+        dp = 0x1000;
+    if ((w >> 8) & 0xFF)
+        w = src->f0;
+    else
+        w = 0;
+    *(s32 *)((char *)t + 8) = w;
+    t->f4 = (s32)D_800BCE60->f28;
+    if (t->f4 & 1) {
+        col = 0x333333;
+    } else {
+        gte_lddp(dp);
+        gte_ldrgbdir(TRAIL_SET->f10);
+        w = TRAIL_SET->f14;
+        gte_ctc2((w & 0xFF) << 4, 21);
+        w >>= 8;
+        gte_ctc2((w & 0xFF) << 4, 22);
+        gte_ctc2((w >> 4) & 0xFF0, 23);
+        gte_dpcs();
+        gte_mfc2_n(col, 22);
+        col = (u32)(col << 8) >> 8;
+    }
+    t->f50 = D_800BCE60->f0 & 0x20000000;
+    v = a0->f3FC->fC;
+    t->fC = v;
+    if (t->f50 == 0)
+        t->fC = v << 2;
+    t->f4C = TRAIL_SET->f78;
+    for (i = 0; i < n; i++) {
+        r = (Unk8008C0A0_vec *)((char *)TRAIL_SET + (i * 16 + 0x58));
+        t->f14[0] = r[0];
+        t->f14[1] = r[1];
+        w = t->f8;
+        if (w != 0) {
+            a = (s16)w;
+            if (a != 0) {
+                if (a < 0)
+                    a = TRAIL_SET->f18[i][0].s.pad * -a;
+                else
+                    a = a * TRAIL_SET->f18[i][1].s.pad;
+                t->f14[1].s.vy += a >> 12;
+            }
+            a = w >> 16;
+            if (a != 0) {
+                if (a < 0)
+                    a = TRAIL_SET->f18[i][3].s.pad * -a;
+                else
+                    a = a * TRAIL_SET->f18[i][2].s.pad;
+                t->f14[1].s.vy += a >> 12;
+            }
+        }
+        gte_mtc2((s32)t->f14[0].s.vx, 9);
+        gte_mtc2((s32)t->f14[0].s.vy, 10);
+        gte_mtc2((s32)t->f14[0].s.vz, 11);
+        gte_ctc2((s32)t->f14[1].s.vx, 21);
+        gte_ctc2((s32)t->f14[1].s.vy, 22);
+        gte_ctc2((s32)t->f14[1].s.vz, 23);
+        gte_lddp(dp);
+        r = TRAIL_SET->f18[i];
+        gte_intpl_b();
+        t->f2C[0] = r[0];
+        t->f2C[1] = r[1];
+        {
+            s32 x, y, z;
+
+            gte_mfc2_n(x, 25);
+            t->f24.vx = x;
+            gte_mfc2_n(y, 26);
+            t->f24.vy = y;
+            gte_mfc2_n(z, 27);
+            t->f24.vz = z;
+        }
+        gte_ldv0(&t->f2C[0].s);
+        gte_ldv1(&t->f2C[1].s);
+        gte_ldv2(&r[2]);
+        p = a0->f4;
+        p[5] = col;
+        gte_rtpt_b();
+        p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
+        p[14] = col;
+        p[1] = 0x3A030303;
+        p[9] = ((u_long)(p + 18) << 8 >> 8) | 0x08000000;
+        p[10] = 0x3A030303;
+        if (t->f50 == 0) {
+            w = rand() & 0xFFF;
+            if (w >= (0xF7E - dp) * 2)
+                t->fC |= 1 << i;
+        }
+        t->f10 = (t->fC >> i) & 0x55555555;
+        gte_swc2o(p + 9, 12, 8);
+        gte_swc2o(p + 9, 13, 0x20);
+        gte_swc2o(p, 14, 8);
+        p[3] = 0x10101;
+        p[12] = 0x10101;
+        gte_avsz3_b();
+        t->f48 = t->f14[0].s.vx - t->f2C[1].s.vx;
+        t->f4A = t->f14[0].s.vy - t->f2C[0].s.vy;
+        gte_mfc2(w, 24);
+        gte_ldv0(&t->f14[0].s);
+        gte_ldv1(&t->f24);
+        gte_ldv2(&r[3]);
+        p[7] = 0x30303;
+        p[16] = 0x30303;
+        gte_rtpt_b();
+        w >>= a0->fC + 10;
+        w = w + (4 - a0->f3F6);
+        if (w < -0x4B)
+            w = -0x4B;
+        else if (w > 0x4C)
+            w = 0x4C;
+        w >>= 2;
+        t->f44 = w;
+        gte_swc2o(p, 12, 0x18);
+        q = p + 9;
+        gte_swc2o(q, 12, 0x18);
+        gte_swc2o(p, 13, 0x10);
+        gte_swc2o(q, 13, 0x10);
+        gte_swc2o(p, 14, 0x20);
+        ot = (u_long *)(w * 4 + (s32)a0->f3F8);
+        first = a0->f4;
+        addPrims_l(ot, first, q, tmp);
+        a0->f4 = p + 18;
+        if (t->f10 != 0)
+            func_8008C644((Unk8008C644_ctx *)a0, (Unk8008C644 *)t);
+        t->f4 += 0x20;
+    }
+    if (t->f50 == 0)
+        a0->f3FC->fC = t->fC;
+}
 
 void func_8008C644(Unk8008C644_ctx *a0, Unk8008C644 *a1)
 {
@@ -3044,11 +4211,532 @@ void func_8008DE18(POLY_FT4 *p, s32 *arg1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008E038);
+/* The scratchpad header as func_8008E038 reads it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    char pad14[6];
+    u16 f1A;
+} Unk8008E038_sp;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008E4F8);
+/* func_8008E038's work area: the target, a scattered point, the two ends
+   made from them and the segment func_8008DE18 draws. */
+typedef struct {
+    SVECTOR f0;
+    SVECTOR f8;
+    SVECTOR f10;
+    SVECTOR f18;
+    Unk8008DE18 f20;
+} Unk8008E038_1C;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008EB58);
+void func_8008E038(void)
+{
+    Unk8008E038_1C *work;
+    Unk8008E038_sp *sp;
+    u_long *p;
+    u_long *first;
+    u_long *last;
+    u_long *ot;
+    u16 *src;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 d; /* FAKE(var): the distance sum, the depth cue and the texture column share one variable (a1) */
+    s32 col;
+    s32 w;
+    s32 t;
+    s32 i; /* FAKE(var): the fade factor and the loop counter share one variable (s2) */
+    s32 v;
+    s32 flag;
+
+    work = (Unk8008E038_1C *)0x1F80001C;
+    sp = (Unk8008E038_sp *)0x1F800000;
+    x = *(s32 *)((char *)D_800BCE54->f28 + 0x9C);
+    y = *(s32 *)((char *)D_800BCE54->f28 + 0xA0);
+    z = *(s32 *)((char *)D_800BCE54->f28 + 0xA4);
+    x >>= 7;
+    y >>= 7;
+    z >>= 7;
+    d = abs(x) + abs(y) + abs(z);
+    work->f0.vx = x;
+    work->f0.vy = y;
+    work->f0.vz = z;
+    if (d < 0x200 || d > 0x3000)
+        return;
+    col = 0x2E0F0F0F;
+    gte_ldfc0();
+    gte_ldrgbdir(col);
+    i = (0x800 - d) << 2;
+    if (i > 0) {
+        gte_lddp(i);
+        gte_dpcs();
+        gte_mfc2_n(col, 22);
+        gte_ldrgbdir(col);
+    }
+    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_mtc2z(0);
+    gte_mtc2(0x1000, 1);
+    p = sp->f4;
+    src = (u16 *)D_800BCF90;
+    gte_rtv0_b();
+    x = -(sp->f8 >> 9);
+    y = -(sp->fC >> 9);
+    z = -(sp->f10 >> 9);
+    w = (s16)sp->f1A * 140;
+    gte_mfc2_n(t, 25);
+    x -= t;
+    gte_mfc2_n(t, 26);
+    y -= t;
+    gte_mfc2_n(t, 27);
+    z -= t;
+    gte_SetRotMatrix(&D_800BCE54->f4C);
+    gte_ctc2(0x1000, 7);
+    d = (d - 0x800) >> 8;
+    if (d < 0)
+        d = 0;
+    else if (d > 10)
+        d = 10;
+    d = 0xA0 - d;
+    gte_ctc2(d, 26);
+    for (i = 0; i < 16; i++, src += 4) {
+        work->f8.vx = ((src[0] + x) & 0x3FFF) - 0x2000;
+        work->f8.vy = ((src[1] + y) & 0x3FFF) - 0x2000;
+        work->f8.vz = ((src[2] + z) & 0x3FFF) - 0x2000;
+        gte_ldv0(&work->f8);
+        work->f10.vx = work->f8.vx - work->f0.vx;
+        work->f10.vy = work->f8.vy - work->f0.vy;
+        work->f10.vz = work->f8.vz - work->f0.vz;
+        work->f18.vx = work->f8.vx + work->f0.vx;
+        work->f18.vy = work->f8.vy + work->f0.vy;
+        work->f18.vz = work->f8.vz + work->f0.vz;
+        gte_ldv1(&work->f10);
+        gte_ldv2(&work->f18);
+        p[0] = ((u_long)(p + 10) << 8 >> 8) | 0x09000000;
+        gte_rtpt_b();
+        d = (i << 1) & 0xE0;
+        p[3] = d | 0x40D6C000;
+        v = d + 0x3F;
+        p[5] = v | 0x37C000;
+        *(s16 *)&p[7] = d | 0xFF00;
+        *(s16 *)&p[9] = v | 0xFF00;
+        gte_cfc2_n(flag, 31);
+        if (flag < 0)
+            continue;
+        gte_swc2o(work, 13, 0x28);
+        if (abs((s16)work->f20.f8) >= 0xF1)
+            continue;
+        if (abs((s16)work->f20.fA) >= 0xC9)
+            continue;
+        p[1] = col;
+        gte_swc2o(work, 14, 0x2C);
+        gte_mfc2_n(t, 18);
+        if (t != 0)
+            work->f20.f10 = w / t;
+        else
+            work->f20.f10 = 0;
+        gte_mfc2_n(t, 19);
+        if (t != 0)
+            work->f20.f14 = w / t;
+        else
+            work->f20.f14 = 0;
+        func_8008DE18((POLY_FT4 *)p, (s32 *)&work->f20);
+        p += 10;
+    }
+    first = sp->f4;
+    last = p - 10;
+    if (first != p) {
+        ot = sp->f0 + 0x1C;
+        addPrims_lu(ot, first, last);
+        sp->f4 = p;
+    }
+    gte_ctc2(sp->f1A, 26);
+    gte_ctc2z(7);
+}
+
+/* The scratchpad as func_8008E4F8 and func_8008EB58 use it. */
+typedef struct {
+    u_long *f0;
+    u_long *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    u16 f14;
+    u16 f16;
+    u16 f18;
+} Unk8008E4F8_sp;
+
+/* Their work area on the scratchpad: the saved rotation, three points and a second matrix. */
+typedef struct {
+    MATRIX f0;
+    SVECTOR f20;
+    SVECTOR f28;
+    SVECTOR f30;
+    char pad38[8];
+    MATRIX f40;
+    char pad60[0x14];
+    s32 f74;
+} Unk8008E4F8_1C;
+
+/* One point of the field: the base position plus three bytes of a random word, wrapped to +-0x1000. */
+#define SCATTER(v) \
+    { \
+        int a_; \
+        int b_; \
+        a_ = x + r; \
+        r >>= 8; \
+        b_ = y + r; \
+        r >>= 8; \
+        (v).vx = (a_ & 0x1FFF) - 0x1000; \
+        (v).vy = (b_ & 0x1FFF) - 0x1000; \
+        (v).vz = ((z + r) & 0x1FFF) - 0x1000; \
+    }
+
+void func_8008E4F8(void)
+{
+    Unk8008E4F8_1C *work;
+    Unk8008E4F8_sp *sp;
+    MATRIX *m;
+    u_long *q;
+    u_long *next;
+    u_long *first;
+    u_long *last;
+    u_long *ot;
+    u_long *p;
+    s32 *src;
+    int x;
+    int y;
+    int z;
+    int n; /* FAKE(var): the fade factor, the shaded colour and both loop counters share one variable (t1) */
+    int t;
+    int r; /* FAKE(var): the camera height, the first fade, the random word and the depth share one variable (a0) */
+    int d;
+    int j;
+
+    work = (Unk8008E4F8_1C *)0x1F80001C;
+    sp = (Unk8008E4F8_sp *)0x1F800000;
+    gte_ReadRotMatrix(work);
+    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_mtc2z(0);
+    gte_mtc2(0x2000, 1);
+    x = -sp->f8 >> 10;
+    gte_rtv0_b();
+    r = sp->fC;
+    y = -r >> 10;
+    z = -sp->f10 >> 10;
+    r += D_800BCEB0->f4;
+    n = r >> 14;
+    if (n < 0) {
+        n = 0;
+    } else if (n > 0x1000) {
+        n = 0x1000;
+    }
+    gte_mfc2_n(t, 25);
+    x -= t;
+    gte_mfc2_n(t, 26);
+    y -= t;
+    gte_mfc2_n(t, 27);
+    z -= t;
+    gte_SetRotMatrix(work);
+    gte_ctc2(0x2000, 7);
+    if (n > 0) {
+        gte_ctc2(0x30, 21);
+        gte_ctc2z(22);
+        gte_ctc2z(23);
+        gte_ldrgbdir(0x6203135F);
+        r = 0x1080 - n * 2;
+        if (r < 0) {
+            r = 0;
+        }
+        gte_lddp(r);
+        p = sp->f4;
+        sp->f4 = p + 4;
+        gte_dpcs_b();
+        p[0] = sp->f0[1] | 0x03000000;
+        sp->f0[1] = (u_long)p << 8 >> 8;
+        p[2] = 0xFF88FF60;
+        p[3] = 0x00F00140;
+        gte_swc2o(p, 22, 4);
+    }
+    gte_ldrgbdir(0x52534333);
+    gte_ctc2(0xC30, 21);
+    gte_ctc2(0xB30, 22);
+    gte_ctc2(0x1F0, 23);
+    gte_lddp(n);
+    q = sp->f4;
+    src = (s32 *)D_800BCF90;
+    gte_dpcs_b();
+    work->f20.vx = (x & 0x1FFF) - 0x1000;
+    work->f20.vy = (y & 0x1FFF) - 0x1000;
+    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    gte_mfc2(n, 22);
+    gte_ldfc123(0x30);
+    gte_ldrgbdir(n);
+    for (n = 0; n < 0x40; n++, q += 13) {
+        for (j = 0; j < 0xC; j += 4) {
+            gte_lwc2o(work, 0, 0x20);
+            gte_lwc2o(work, 1, 0x24);
+            r = *src++;
+            gte_rtps_b();
+            SCATTER(work->f20);
+            gte_mfc2(r, 19);
+            gte_mfc2(q[j + 2], 14);
+            d = r - 0x2000;
+            if (d < 0) {
+                d = 0x2000 - r;
+            }
+            r = d;
+            if (r > 0x1000) {
+                r = 0x1000;
+            }
+            gte_lddp(r);
+            gte_dpcs();
+            q[j + 3] = 0x30303;
+            gte_mfc2_n(q[j + 1], 22);
+        }
+    }
+    work->f20.vx = sp->f14 - *(u16 *)((char *)D_800BCE54->f28 + 0xAC);
+    work->f20.vy = sp->f16 - *(u16 *)((char *)D_800BCE54->f28 + 0xAE);
+    work->f20.vz = sp->f18 - *(u16 *)((char *)D_800BCE54->f28 + 0xB0);
+    m = &work->f40;
+    func_800308F0(&work->f20, m);
+    gte_SetRotMatrix(m);
+    work->f20.vx = *(s32 *)((char *)D_800BCE54->f28 + 0x9C) >> 9;
+    work->f20.vy = *(s32 *)((char *)D_800BCE54->f28 + 0xA0) >> 9;
+    work->f20.vz = *(s32 *)((char *)D_800BCE54->f28 + 0xA4) >> 9;
+    gte_lwc2o(work, 0, 0x20);
+    gte_lwc2o(work, 1, 0x24);
+    gte_rtv0();
+    gte_mfc2_n(t, 25);
+    gte_ctc2(t, 5);
+    gte_mfc2_n(t, 26);
+    gte_ctc2(t, 6);
+    gte_mfc2_n(t, 27);
+    gte_ctc2(t + 0x2000, 7);
+    n = 0;
+    q = sp->f4;
+    work->f20.vx = (x & 0x1FFF) - 0x1000;
+    work->f20.vy = (y & 0x1FFF) - 0x1000;
+    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    src = (s32 *)D_800BCF90;
+    r = *src++;
+    SCATTER(work->f28);
+    r = *src++;
+    SCATTER(work->f30);
+    for (; n < 0x40; n++) {
+        gte_lwc2o(work, 0, 0x20);
+        gte_lwc2o(work, 1, 0x24);
+        gte_lwc2o(work, 2, 0x28);
+        gte_lwc2o(work, 3, 0x2C);
+        gte_lwc2o(work, 4, 0x30);
+        gte_lwc2o(work, 5, 0x34);
+        r = *src++;
+        gte_rtpt_b();
+        SCATTER(work->f20);
+        r = *src++;
+        SCATTER(work->f28);
+        r = *src++;
+        SCATTER(work->f30);
+        next = q + 13;
+        *q = ((u_long)next << 8 >> 8) | 0x0C000000;
+        gte_swc2o(q, 12, 0x10);
+        gte_swc2o(q, 13, 0x20);
+        gte_swc2o(q, 14, 0x30);
+        q = next;
+    }
+    first = sp->f4;
+    if (first != q) {
+        last = q - 13;
+        ot = sp->f0 + 0xFFE;
+        addPrims_lu(ot, first, last);
+        sp->f4 = q;
+    }
+    gte_SetRotMatrix(work);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+}
+
+/* How func_8008EB58 reads D_800BCE54->f268. */
+typedef struct {
+    char pad0[0xC];
+    s32 fC;
+    char pad10[0xC];
+    s32 f1C;
+} Unk8008EB58_268;
+
+void func_8008EB58(void)
+{
+    Unk8008E4F8_1C *work;
+    Unk8008E4F8_sp *sp;
+    Unk8008EB58_268 *s;
+    MATRIX *m;
+    u_long *q;
+    u_long *next;
+    u_long *last;
+    u_long *first;
+    u_long *ot;
+    s32 *src;
+    int x; /* FAKE(var): x, y and z first hold the fade inputs (f268's fC, f1C and the height sum); apart, the saved registers s2-s4 rotate */
+    int y;
+    int z;
+    int n;
+    int t;
+    int r; /* FAKE(var): the camera height, the random word and the depth share one variable (a0) */
+    int d;
+    int j;
+    int k;
+    int u;
+
+    work = (Unk8008E4F8_1C *)0x1F80001C;
+    sp = (Unk8008E4F8_sp *)0x1F800000;
+    s = (Unk8008EB58_268 *)D_800BCE54->f268;
+    x = s->fC;
+    n = ((u8 *)&s->f1C)[1];
+    y = s->f1C;
+    if (n == 0)
+        return;
+    gte_ldfc123(0x30);
+    gte_ldrgbdir(0x5225211D);
+    y >>= 16;
+    gte_lddp(y);
+    if (y >= 0x1000)
+        return;
+    gte_dpcs_b();
+    r = sp->fC;
+    z = r + D_800BCEB0->f4;
+    if (n > 0x55)
+        n = 0x55;
+    if (z < 0) {
+        x = (s16)x - ((x >> 17) & 0x7F) * ((u32)x >> 24);
+        k = (r >> 12) + 0x800;
+        x -= k;
+    } else {
+        x = z >> 8;
+    }
+    gte_mfc2(y, 22);
+    if (x >= 0x1000)
+        return;
+    gte_lddp(x);
+    gte_ldrgbdir(y);
+    if (x > 0) {
+        gte_dpcs_b();
+        n -= n * x / 4096;
+        gte_mfc2(x, 22);
+        if (n <= 0)
+            return;
+        gte_ldrgbdir(x);
+    }
+    gte_ReadRotMatrix(work);
+    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_mtc2z(0);
+    gte_mtc2(0x2000, 1);
+    work->f74 = n;
+    gte_rtv0_1();
+    x = -sp->f8 >> 8;
+    y = -sp->fC >> 8;
+    z = -sp->f10 >> 8;
+    y += (s32)D_800BCE60->f28 << 7;
+    gte_mfc2_n(t, 25);
+    x -= t;
+    gte_mfc2_n(t, 26);
+    y -= t;
+    gte_mfc2_n(t, 27);
+    z -= t;
+    gte_SetRotMatrix(work);
+    gte_ctc2(0x2000, 7);
+    q = sp->f4;
+    work->f20.vx = (x & 0x1FFF) - 0x1000;
+    work->f20.vy = (y & 0x1FFF) - 0x1000;
+    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    src = (s32 *)D_800BCF90;
+    for (; n > 0; n--, q += 13) {
+        for (j = 0; j < 0xC; j += 4) {
+            gte_lwc2o(work, 0, 0x20);
+            gte_lwc2o(work, 1, 0x24);
+            r = *src++;
+            gte_rtps_b();
+            SCATTER(work->f20);
+            gte_mfc2(r, 19);
+            gte_mfc2(q[j + 2], 14);
+            d = r - 0x2000;
+            if (d < 0) {
+                d = 0x2000 - r;
+            }
+            r = d;
+            if (r > 0x1000) {
+                r = 0x1000;
+            }
+            gte_lddp(r);
+            gte_dpcs();
+            q[j + 3] = 0x30303;
+            gte_mfc2_n(q[j + 1], 22);
+        }
+    }
+    work->f20.vx = sp->f14 - *(u16 *)((char *)D_800BCE54->f28 + 0xAC);
+    work->f20.vy = sp->f16 - *(u16 *)((char *)D_800BCE54->f28 + 0xAE);
+    work->f20.vz = sp->f18 - *(u16 *)((char *)D_800BCE54->f28 + 0xB0);
+    m = &work->f40;
+    func_800308F0(&work->f20, m);
+    gte_SetRotMatrix(m);
+    work->f20.vx = *(s32 *)((char *)D_800BCE54->f28 + 0x9C) >> 8;
+    work->f20.vy = *(s32 *)((char *)D_800BCE54->f28 + 0xA0) >> 8;
+    u = *(s32 *)((char *)D_800BCE54->f28 + 0xA4); /* read here: a load between the two vy stores keeps the first one */
+    work->f20.vy -= 0x80;
+    work->f20.vz = u >> 8;
+    gte_lwc2o(work, 0, 0x20);
+    gte_lwc2o(work, 1, 0x24);
+    gte_rtv0();
+    gte_mfc2_n(t, 25);
+    gte_ctc2(t, 5);
+    gte_mfc2_n(t, 26);
+    gte_ctc2(t, 6);
+    gte_mfc2_n(t, 27);
+    gte_ctc2(t + 0x2000, 7);
+    q = sp->f4;
+    work->f20.vx = (x & 0x1FFF) - 0x1000;
+    work->f20.vy = (y & 0x1FFF) - 0x1000;
+    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    src = (s32 *)D_800BCF90;
+    n = work->f74;
+    r = *src++;
+    SCATTER(work->f28);
+    r = *src++;
+    SCATTER(work->f30);
+    for (; n > 0; n--) {
+        gte_lwc2o(work, 0, 0x20);
+        gte_lwc2o(work, 1, 0x24);
+        gte_lwc2o(work, 2, 0x28);
+        gte_lwc2o(work, 3, 0x2C);
+        gte_lwc2o(work, 4, 0x30);
+        gte_lwc2o(work, 5, 0x34);
+        r = *src++;
+        gte_rtpt_b();
+        SCATTER(work->f20);
+        r = *src++;
+        SCATTER(work->f28);
+        r = *src++;
+        SCATTER(work->f30);
+        next = q + 13;
+        *q = ((u_long)next << 8 >> 8) | 0x0C000000;
+        gte_swc2o(q, 12, 0x10);
+        gte_swc2o(q, 13, 0x20);
+        gte_swc2o(q, 14, 0x30);
+        q = next;
+    }
+    last = q - 13;
+    ot = sp->f0;
+    first = sp->f4;
+    ot += 0x1C;
+    addPrims_lu(ot, first, last);
+    sp->f4 = q;
+    gte_SetRotMatrix(work);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+}
 
 /* The scratchpad as func_8008F1B8 uses it. */
 typedef struct {

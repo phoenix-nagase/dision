@@ -4,6 +4,25 @@
 /* GTE access macros, after the SDK's inline_c.h. The coprocessor mnemonics
    are the assembler macros of include/gte_macros.inc. */
 
+/* Load the low halves of a long vector into vertex 0. */
+#define gte_ldlv0(r0) __asm__ volatile( \
+    "lhu $13, 4(%0)\n\tlhu $12, 0(%0)\n\tsll $13, $13, 16\n\t" \
+    "or $12, $12, $13\n\tmtc2 $12, $0\n\tlwc2 $1, 8(%0)" \
+    : : "r"(r0) : "$12", "$13")
+
+/* The SDK's translation from the last rotation result. */
+#define gte_mvlvtr() __asm__ volatile( \
+    "mfc2 $12, $25\n\tmfc2 $13, $26\n\tmfc2 $14, $27\n\t" \
+    "ctc2 $12, $5\n\tctc2 $13, $6\n\tctc2 $14, $7" : : : "$12", "$13", "$14")
+/* The second and third screen points to two addresses. */
+#define gte_stsxy12(r0, r1) __asm__ volatile( \
+    "swc2 $13, 0(%0)\n\tswc2 $14, 0(%1)" : : "r"(r0), "r"(r1) : "memory")
+/* rtpt with one nop before it. */
+#define gte_rtpt_1() __asm__ volatile("nop\n\trtpt")
+
+/* avsz3 with no padding before it. */
+#define gte_avsz3_b() __asm__ volatile("avsz3")
+
 #define gte_ldv0(r0) __asm__ volatile( \
     "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)" : : "r"(r0))
 
