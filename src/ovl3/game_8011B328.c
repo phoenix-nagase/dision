@@ -73,7 +73,103 @@ INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B258);
 
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B274);
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011B328", func_8011B39C);
+/* One record of the 339-entry table at 0x80119FCC. */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    u16 f4;
+    u16 f6;
+    s16 f8;
+    u8 fA;
+    u8 fB;
+    u8 fC;
+    u8 fD;
+} Unk80119FCC;
+
+typedef struct { Unk80119FCC e[0x153]; } Unk80119FCC_All;
+typedef struct { s16 v[13]; } Unk8011B258;
+
+/* What func_8011B39C fills in. */
+typedef struct {
+    s32 f0[0x153];
+    s32 f54C[0x153];
+    u16 fA98[0x153];
+    u16 fD3E[0x153];
+    u8 fFE4[0x153];
+    u8 f1137[0x153];
+    s16 f128A[0x153];
+    u16 f1530;
+    s16 f1532;
+    s16 f1534;
+    s32 f1538;
+} Unk8011B39C;
+
+extern Unk80119FCC_All D_80119FCC;
+extern Unk8011B258 D_8011B258;
+extern Unk8011B258 D_8011B274;
+extern int ovl3PaletteX, ovl3PaletteY;
+
+void func_8011B39C(Unk8011B39C *p)
+{
+    Unk80119FCC_All table = D_80119FCC;
+    Unk8011B258 codesA = D_8011B258; /* FAKE(pad): retail copies this 13-entry table to the stack and never reads it */
+    Unk8011B258 codesB = D_8011B274; /* FAKE(pad): copied to the stack and never read, like codesA */
+    s32 i;
+
+    p->f1532 = 0;
+    p->f1534 = 0;
+    for (i = 0; i < 0x153; i++) {
+        p->f0[i] = table.e[i].f0;
+        p->f54C[i] = table.e[i].f2 + 0x2A8;
+        p->fA98[i] = table.e[i].f4;
+        p->fD3E[i] = table.e[i].f6;
+        p->fFE4[i] = table.e[i].fA;
+        p->f1137[i] = table.e[i].fC;
+        p->f1530 = ((u16)ovl3PaletteY << 6) | ((ovl3PaletteX >> 4) & 0x3F);
+        switch (table.e[i].f8) {
+        case 0:
+            p->f128A[i] = 0x27;
+            break;
+        case 1:
+            p->f128A[i] = 0x2A;
+            break;
+        case 2:
+            p->f128A[i] = 0x2B;
+            break;
+        case 3:
+            p->f128A[i] = 0x2C;
+            break;
+        case 4:
+            p->f128A[i] = 0x3B;
+            break;
+        case 5:
+            p->f128A[i] = 0x37;
+            break;
+        case 6:
+            p->f128A[i] = 0x3A;
+            break;
+        case 7:
+            p->f128A[i] = 0x2D;
+            break;
+        case 8:
+            p->f128A[i] = 0x2E;
+            break;
+        case 9:
+            p->f128A[i] = 0x3C;
+            break;
+        case 10:
+            p->f128A[i] = 0x2F;
+            break;
+        case 11:
+            p->f128A[i] = 0x3D;
+            break;
+        case 12:
+            p->f128A[i] = 0x3E;
+            break;
+        }
+    }
+    p->f1538 = 0;
+}
 
 /* Each coordinate is stored as a separate word. LoadImage measures widths
  * in 16-bit VRAM words, regardless of the image's pixel format. */

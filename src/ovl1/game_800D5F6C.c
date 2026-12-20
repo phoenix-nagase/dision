@@ -16,7 +16,162 @@ extern unsigned char *D_800DDA68;
 extern u8 D_800DD870[];
 extern u8 D_800DD810[];
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D5F6C);
+extern void func_800D3F88(void);
+extern void func_800D3FF4(void);
+extern s32 func_800D4060(s32, s32);
+extern s32 func_800AD3B8(s32);
+extern s32 func_800AD3C8(s32);
+extern s32 func_800AD3D8(s32);
+
+/* The card state with the per-slot bytes that the shared layout keeps as single fields or padding. */
+typedef struct {
+    char pad0[0x318];
+    s32 timer;
+    char pad31C[0x30];
+    u8 step[2];
+    u8 event[2];
+    u8 tries[2];
+} Unk800D5F6C;
+
+#define CARD ((Unk800D5F6C *)D_800DDA48)
+#define CARD_STEP(n) (CARD->step[n])
+#define CARD_EVENT(n) (CARD->event[n])
+#define CARD_TRIES(n) (CARD->tries[n])
+#define CARD_TIMER (CARD->timer)
+
+void func_800D5F6C(void)
+{
+    s32 n = D_800DDA48->f354;
+
+    switch (CARD_STEP(n)) {
+    case 0:
+        D_800DDA48->f354 = 1 - D_800DDA48->f354;
+        break;
+    case 1:
+        func_800D3F88();
+        func_800AD3B8(n << 4);
+        CARD_STEP(n) = 2;
+        CARD_TIMER = 300;
+        break;
+    case 2:
+        CARD_EVENT(n) = func_800D3EA8(n, 3);
+        if (CARD_TIMER < 0) {
+            CARD_STEP(n) = 1;
+        } else {
+            CARD_TIMER--;
+        }
+        break;
+    case 3:
+        D_800DDA48->f2C[n] = CARD_EVENT(n);
+        switch (D_800DDA48->f2C[n]) {
+        case 0:
+            if (D_800DDA48->f348[n] == 1) {
+                if (D_800DDA48->f28 != 0) {
+                    CARD_STEP(n) = 1;
+                } else {
+                    CARD_STEP(n) = 0;
+                }
+                D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            } else {
+                func_800D3FF4();
+                func_800AD3D8(n << 4);
+                CARD_STEP(n) = 4;
+            }
+            break;
+        case 2:
+            if (CARD_TRIES(n) > 0x10) {
+                D_800DDA48->f348[n] = 1;
+            } else {
+                D_800DDA48->f348[n] = 0;
+                CARD_TRIES(n)++;
+            }
+            if (D_800DDA48->f28 != 0) {
+                CARD_STEP(n) = 1;
+            } else {
+                CARD_STEP(n) = 0;
+            }
+            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            D_800DDA48->f34A[n] = 0;
+            break;
+        case 3:
+            D_800DDA48->f2C[n] = 0;
+            func_800D3FF4();
+            func_800AD3D8(n << 4);
+            CARD_STEP(n) = 4;
+            D_800DDA48->f348[n] = 0;
+            CARD_TRIES(n) = 0;
+            break;
+        case 1:
+            if (CARD_TRIES(n) > 0x10) {
+                D_800DDA48->f348[n] = 1;
+            } else {
+                D_800DDA48->f348[n] = 0;
+                CARD_TRIES(n)++;
+            }
+            if (D_800DDA48->f28 == 1) {
+                CARD_STEP(n) = 1;
+            } else {
+                CARD_STEP(n) = 0;
+            }
+            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            break;
+        default:
+            D_800DDA48->f348[n] = 1;
+            CARD_STEP(n) = 1;
+            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            break;
+        }
+        break;
+    case 4:
+        do {
+            CARD_EVENT(n) = func_800D4060(n, 5);
+        } while (CARD_EVENT(n) == 0xFF);
+        break;
+    case 5:
+        D_800DDA48->f2C[n] = CARD_EVENT(n);
+        func_800D3F88();
+        func_800AD3C8(n << 4);
+        CARD_STEP(n) = 6;
+        break;
+    case 6:
+        CARD_EVENT(n) = func_800D3EA8(n, 7);
+        break;
+    case 7:
+        D_800DDA48->f30[n] = CARD_EVENT(n);
+        D_800DDA48->f348[n] = 1;
+        switch (D_800DDA48->f30[n]) {
+        case 0:
+            CARD_STEP(n) = 8;
+            break;
+        case 1:
+        case 2:
+            if (CARD_TRIES(n) > 0x10) {
+                D_800DDA48->f348[n] = 1;
+            } else {
+                D_800DDA48->f348[n] = 0;
+                CARD_TRIES(n)++;
+            }
+            CARD_STEP(n) = 1;
+            break;
+        case 3:
+            D_800DDA48->f348[n] = 1;
+            CARD_STEP(n) = 1;
+            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            break;
+        }
+        break;
+    case 8:
+        D_800DDA48->f3C = func_800AF3D8(D_800DDA48->f2B4[n], 0x8001);
+        if (D_800DDA48->f3C != -1) {
+            D_800DDA48->f34A[n] = 1;
+        }
+        func_800AF418(D_800DDA48->f3C);
+        CARD_STEP(n) = 1;
+        D_800DDA48->f348[n] = 1;
+        D_800DDA48->f354 = 1 - D_800DDA48->f354;
+        break;
+    }
+}
 
 s32 func_800D64C4(s32 arg0)
 {
@@ -754,7 +909,97 @@ void func_800D80C0(void)
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D81F0);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D82A4);
+/* The text state with the fields that the shared layout keeps as padding. */
+typedef struct {
+    POLY_FT4 *f0[2];
+    POLY_FT4 *f8;
+    u8 fC;
+    u8 fD;
+    u8 fE;
+    u8 fF;
+    s32 f10;
+    void *f14[2];
+    u_long *f1C;
+    u16 f20;
+    u16 f22;
+    u16 f24;
+    u16 f26;
+    u16 f28;
+    u16 f2A;
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    s16 f32;
+    s16 f34;
+    s16 f36;
+    u8 f38;
+    u8 f39;
+    u8 f3A;
+    u8 f3B;
+    u8 *f3C;
+    u8 f40;
+    u8 f41;
+    u8 f42;
+    u8 f43;
+    s16 f44;
+    s16 f46;
+    s16 f48;
+} Unk800D82A4;
+
+#define TEXT ((Unk800D82A4 *)D_800DDA58)
+
+s32 func_800D82A4(u8 ch)
+{
+    u8 idx;
+    s32 row, col;
+    s16 u;
+    u8 v;
+
+    idx = ch - TEXT->f3A;
+    row = idx / TEXT->f2C;
+    col = idx % TEXT->f2C;
+    u = col * TEXT->f38 + TEXT->f30 % 64 * 4;
+    v = row * TEXT->f39;
+    v += TEXT->f32 % 256;
+    setUVWH(TEXT->f8, u, v, TEXT->f38 - 1, TEXT->f39 - 1);
+    setSemiTrans(TEXT->f8, TEXT->f40);
+    TEXT->f8->r0 = TEXT->fC;
+    TEXT->f8->g0 = TEXT->fD;
+    TEXT->f8->b0 = TEXT->fE;
+    {
+        Unk800D82A4 *t = TEXT;
+
+        t->f8->tpage = getTPage(0, t->f41, t->f30, t->f32);
+        t->f8->clut = t->f2A;
+        if (t->f43 == 1) {
+            if (t->f48 < t->f44) {
+                return 0;
+            }
+            if (t->f48 < t->f46) {
+                setXYWH(t->f8, t->f20,
+                        t->f22 + t->f39 * t->f2E / 2 * (t->f46 - t->f48) / (t->f46 - t->f44),
+                        t->f38 - 1,
+                        (t->f39 - 1) * t->f2E * (t->f48 - t->f44) / (t->f46 - t->f44));
+            } else {
+                setXYWH(t->f8, t->f20, t->f22, t->f38 - 1, (t->f39 - 1) * t->f2E);
+            }
+        } else {
+            setXYWH(t->f8, t->f20, t->f22, t->f38 - 1, (t->f39 - 1) * t->f2E);
+        }
+    }
+    {
+        Unk800D82A4 *t = TEXT;
+
+        addPrim(t->f1C, t->f8);
+        if (t->f3B) {
+            t->f20 += t->f3C[idx];
+        } else {
+            t->f20 += t->f38;
+        }
+    }
+    TEXT->f8++;
+    /* no value on this path: retail sets v0 only for the clipped glyph, and the caller reads neither */
+}
 
 void func_800D8980(u8 *str)
 {
@@ -1055,7 +1300,65 @@ POLY_FT4 *func_800D9748(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9A08);
+extern s32 func_800A60F8(s32); /* rsin */
+extern s32 func_800A61C8(s32); /* rcos */
+
+/* The textured quad of func_800D9748 as this function fills it: the size as two halfwords. */
+typedef struct {
+    s16 x0, y0, x1, y1, x2, y2, x3, y3;
+    u8 r, g, b, semi;
+    char pad14[3];
+    u8 abr;
+    char pad18[8];
+    s16 u, v;
+    s16 w, h;
+    u16 cx, cy;
+} Quad800D9A08;
+
+/* A point (px, py) turned by the angle a; x is halved for the screen's pixel shape. */
+#define TURN_X(a, px, py) ((func_800A61C8(a) * (px) / 4096 + func_800A60F8(a) * (py) / 4096) / 2)
+#define TURN_Y(a, px, py) (-func_800A60F8(a) * (px) / 4096 + func_800A61C8(a) * (py) / 4096)
+
+POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
+{
+    Quad800D9A08 q;
+    u_long *ot;
+
+    ot = func_800DA6FC();
+    q.u = 0x2E3;
+    q.v = 0x94;
+    q.w = 7;
+    q.h = 15;
+    q.cx = 0x180;
+    q.cy = 10;
+    q.r = 0x80;
+    q.g = 0x80;
+    q.b = 0x80;
+    q.semi = 0;
+    q.abr = 0;
+    q.x0 = x + TURN_X(angle, -7, -7);
+    q.y0 = y + TURN_Y(angle, -7, -7);
+    q.x1 = x + TURN_X(angle, 7, -7);
+    q.y1 = y + TURN_Y(angle, 7, -7);
+    q.x2 = x + TURN_X(angle, -7, 7);
+    q.y2 = y + TURN_Y(angle, -7, 7);
+    q.x3 = x + TURN_X(angle, 7, 7);
+    q.y3 = y + TURN_Y(angle, 7, 7);
+    p = func_800D9748((UnkD9748 *)&q, p, ot);
+    q.u = 0x2E2;
+    q.v = 0xA4;
+    q.w = 13;
+    q.h = 27;
+    q.x0 = x + TURN_X(-angle, -13, -13);
+    q.y0 = y + TURN_Y(-angle, -13, -13);
+    q.x1 = x + TURN_X(-angle, 13, -13);
+    q.y1 = y + TURN_Y(-angle, 13, -13);
+    q.x2 = x + TURN_X(-angle, -13, 13);
+    q.y2 = y + TURN_Y(-angle, -13, 13);
+    q.x3 = x + TURN_X(-angle, 13, 13);
+    q.y3 = y + TURN_Y(-angle, 13, 13);
+    return func_800D9748((UnkD9748 *)&q, p, ot);
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC58C);
 

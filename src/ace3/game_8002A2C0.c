@@ -3,6 +3,7 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/libspu.h"
+#include "psyq/libpress.h"
 #include "psyq/libgte.h"
 #include "psyq/inline_c.h"
 
@@ -124,7 +125,152 @@ void func_8002A2C0(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A498);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A79C);
+s32 *D_800BCBB0;
+void func_80029E74(int *);
+void func_80029FE4(int *);
+s32 func_8002A498(s32);
+void func_80029DFC(void);
+void func_8002B610(s32 arg0, s32 arg1, s32 arg2);
+void func_8002B6D0(void);
+void func_8002999C(int a0);
+
+/* The stream request as func_8002A79C fills it. */
+typedef struct {
+    s32 f0;
+    s32 (*f4)(s32);
+    void (*f8)(s32);
+    void (*fC)(int *);
+    s32 f10;
+    s32 f14;
+    s32 f18;
+    u8 f1C;
+    u8 f1D;
+    char pad1E[0xE];
+    s32 f2C;
+    s32 f30;
+    s32 f34;
+    char pad38[4];
+    s32 f3C;
+    s32 f40;
+} Unk8002A79C;
+
+typedef struct {
+    s32 f0;
+    char pad4[0x1C];
+    s32 *f20;
+    s32 f24;
+    s32 f28;
+} Unk8002A79C_A8;
+
+#define REQ ((Unk8002A79C *)D_800BCBAC)
+#define CDS ((Unk8002A79C_A8 *)D_800BCBA8)
+
+s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
+{
+    s32 sync;
+    s32 kind;
+    s32 tick;
+    s32 wait;
+
+    if (CDS->f0 != 0) {
+        return -1;
+    }
+    sync = CdSync(1, (u_char *)&CDS->f28);
+    if (sync != 2) {
+        return 0;
+    }
+    if ((s32)entry[0] >= 0) {
+        *D_800BCBB0 = 0;
+        done(-3);
+        return 1;
+    }
+    CDS->f24 = 0;
+    REQ->f0 = 0;
+    REQ->f10 = entry[1];
+    REQ->f40 = 0;
+    REQ->f34 = 0;
+    REQ->f8 = done;
+    kind = (entry[0] >> 27) & 3;
+    tick = *CDS->f20;
+    switch (kind) {
+    case 0:
+        REQ->fC = func_80029E74;
+        REQ->f4 = 0;
+        REQ->f18 = arg1;
+        REQ->f14 = entry[0] & 0x7FFFF;
+        REQ->f2C = REQ->f10 + (s32)((entry[0] & 0x7FFFF) - 1) / 512;
+        break;
+    case 1:
+        REQ->fC = func_80029FE4;
+        REQ->f4 = func_8002A498;
+        REQ->f18 = arg1;
+        REQ->f0 |= 0x2000;
+        REQ->f1C = 1;
+        REQ->f1D = (entry[0] >> 19) & 0x1F;
+        REQ->f14 = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
+        REQ->f2C = REQ->f10 + REQ->f14 - 1;
+        if (flags & 0x2000) {
+            wait = 1;
+        } else {
+            wait = 0;
+        }
+        if (flags & 0x800) {
+            CDS->f24 = 1;
+        }
+        func_8002B610(arg1, arg2, wait);
+        func_8002B6D0();
+        REQ->f3C = tick + 2;
+        REQ->f3C += REQ->f14 * 6 / 15;
+        break;
+    case 2:
+        func_8002999C(1);
+        if (flags & 0x1000) {
+            REQ->f0 |= 0x4000;
+        }
+        REQ->fC = func_80029FE4;
+        REQ->f4 = func_8002A498;
+        REQ->f0 |= 0x400;
+        REQ->f1C = 1;
+        REQ->f1D = (entry[0] >> 19) & 0x1F;
+        REQ->f14 = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
+        REQ->f2C = REQ->f10 + REQ->f14 - 1;
+        REQ->f3C = tick + 2;
+        REQ->f3C += REQ->f14 * 6 / 15;
+        break;
+    case 3:
+        func_8002999C(1);
+        if (flags & 0x1000) {
+            REQ->f0 |= 0x4000;
+        } else if (flags & 0x4000) {
+            REQ->f0 |= 0x8000;
+        }
+        if (flags & 0x800) {
+            CDS->f24 = 1;
+        }
+        REQ->fC = func_80029FE4;
+        REQ->f4 = func_8002A498;
+        REQ->f0 |= 0x2000;
+        REQ->f18 = arg1;
+        REQ->f1C = 1;
+        REQ->f1D = (entry[0] >> 19) & 0x1F;
+        REQ->f14 = (entry[0] & 0x7FFFF) << ((entry[0] >> 24) & 7);
+        if (flags & 0x2000) {
+            wait = 1;
+        } else {
+            wait = 0;
+        }
+        REQ->f2C = REQ->f10 + REQ->f14 - 1;
+        func_8002B610(arg1, arg2, wait);
+        func_8002B6D0();
+        REQ->f3C = tick + 2;
+        REQ->f3C += REQ->f14 * 6 / 15;
+        break;
+    default:
+        return -1;
+    }
+    func_80029DFC();
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ABE0);
 
@@ -2226,7 +2372,7 @@ void func_80031EDC(void)
     func_800798A8();
 }
 
-void func_80031EFC(void) {
+void func_80031EFC(s32 unused) {
     func_8002C71C(0);
 }
 
@@ -2247,7 +2393,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031FA8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031FD8);
 
-void func_80032008(void) {
+void func_80032008(s32 unused) {
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80032010);
@@ -2260,7 +2406,142 @@ void func_80032070(void) {
 void func_80032078(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80032080);
+void func_80031E64(s32 arg0);
+void func_80031EA4(s32 arg0);
+void func_80031F24(s32 arg0);
+void func_80031F64(s32 arg0);
+void func_80031FA8(s32 arg0);
+void func_80031FD8(s32 arg0);
+void func_80032010(s32 arg0);
+void func_80032040(s32 arg0);
+
+/* The next state for each state that ends, in the order func_80032080 reads them. */
+extern s32 D_800B09D4[];
+
+s32 func_80032080(s32 next, s32 arg)
+{
+    s32 state = D_800BCE54->f4;
+    s32 step = D_800BCE54->f8;
+    s32 ret = 0;
+
+    if (next == 8) {
+        func_80031E9C();
+    }
+    if (next == 0x40) {
+        func_80031EDC();
+    }
+    if (next == 0x200) {
+        func_80031F1C();
+    }
+    if (next == 0x2000) {
+        func_80031F5C();
+    }
+    if (next == 0x10000) {
+        func_80031FA0();
+    }
+    if (state == 2) {
+        func_80031E64(step);
+    }
+    if (state == 0x10) {
+        func_80031EA4(step);
+    }
+    if (state == 0x80) {
+        func_80031EFC(step);
+    }
+    if (state == 0x400) {
+        func_80031F24(step);
+    }
+    if (state == 0x4000) {
+        func_80031F64(step);
+    }
+    if (state == 8) {
+        func_80031FA8(arg);
+    }
+    if (state == 0x40) {
+        func_80031FD8(arg);
+    }
+    if (state == 0x200) {
+        func_80032008(arg);
+    }
+    if (state == 0x2000) {
+        func_80032010(arg);
+    }
+    if (state == 0x10000) {
+        func_80032040(arg);
+    }
+    if (state == 0x80000) {
+        func_80032040(arg);
+    }
+    if (state == 0x100000) {
+        func_80032070();
+    }
+    if (state == 0x200000) {
+        func_80032078();
+    }
+    if (state == 1) {
+        ret = D_800B09D4[0];
+        func_8002C6A8(0, 0);
+    }
+    if (state == 2) {
+        ret = D_800B09D4[1];
+    }
+    if (state == 0x10) {
+        ret = D_800B09D4[2];
+    }
+    if (state == 0x80) {
+        ret = D_800B09D4[3];
+    }
+    if (state == 0x400) {
+        ret = D_800B09D4[4];
+    }
+    if (state == 0x4000) {
+        ret = D_800B09D4[5];
+    }
+    if (state == 0x20000) {
+        ret = D_800B09D4[6];
+    }
+    if (state == 0x100000) {
+        ret = D_800B09D4[7];
+    }
+    if (state == 0x200000) {
+        ret = D_800B09D4[8];
+    }
+    if (state == 0x4000000) {
+        ret = D_800B09D4[14];
+    }
+    if (state == 0x10000000) {
+        ret = D_800B09D4[11];
+        D_800BCE60->f3AC++;
+        func_8003048C();
+        func_8002C6A8(0, 0);
+        DecDCToutCallback(0);
+    }
+    if (state == 0x400000) {
+        ret = D_800B09D4[9];
+        func_8003048C();
+        func_8002C6A8(0, 0);
+        DecDCToutCallback(0);
+    }
+    if (state == 0x800000) {
+        ret = D_800B09D4[10];
+        func_8003048C();
+        func_8002C6A8(0, 0);
+        DecDCToutCallback(0);
+    }
+    if (state == 0x1000000) {
+        ret = D_800B09D4[12];
+        func_8003048C();
+        func_8002C6A8(0, 0);
+        DecDCToutCallback(0);
+    }
+    if (state == 0x2000000) {
+        ret = D_800B09D4[13];
+        func_8003048C();
+        func_8002C6A8(0, 0);
+        DecDCToutCallback(0);
+    }
+    return ret;
+}
 
 void func_800323F8(s32 arg0)
 {

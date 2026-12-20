@@ -1189,7 +1189,70 @@ void func_80100FC4(void)
     p[10] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80100FDC);
+/* The record comes in as void * (functions.h); a local copy of the pointer changes the saved-register order. */
+#define TRAIL_A ((Unk801016A4_0 *)arg)
+
+void func_80100FDC(int i, void *arg)
+{
+    int z;
+    short w, h;
+    int x, y;
+    int j;
+
+    z = func_800ADD48() & 0x3FFF;
+    w = z * 0xA0 / 0xFA;
+    h = z * 0xF0 / 0xFA;
+    switch (func_800ADD48() & 3) {
+    case 0:
+        x = w;
+        y = (func_800ADD48() % 0x1E0 - 0xF0) * z / 0xFA;
+        TRAIL_A->fF4[i]->vx = x;
+        TRAIL_A->fF4[i]->vy = y;
+        TRAIL_A->fF4[i]->vz = z;
+        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0x1FF;
+        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0xDFF;
+        TRAIL_A->fF0[i]->vz = 0;
+        break;
+    case 1:
+        x = -w;
+        y = (func_800ADD48() % 0x1E0 - 0xF0) * z / 0xFA;
+        TRAIL_A->fF4[i]->vx = x;
+        TRAIL_A->fF4[i]->vy = y;
+        TRAIL_A->fF4[i]->vz = z;
+        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0x1FF;
+        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0x5FF;
+        TRAIL_A->fF0[i]->vz = 0;
+        break;
+    case 2:
+        x = (func_800ADD48() % 0x140 - 0xA0) * z / 0xFA;
+        y = h;
+        TRAIL_A->fF4[i]->vx = x;
+        TRAIL_A->fF4[i]->vy = y;
+        TRAIL_A->fF4[i]->vz = z;
+        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0xDFF;
+        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0xFFF;
+        TRAIL_A->fF0[i]->vz = 0;
+        break;
+    case 3:
+        x = (func_800ADD48() % 0x140 - 0xA0) * z / 0xFA;
+        y = -h;
+        TRAIL_A->fF4[i]->vx = x;
+        TRAIL_A->fF4[i]->vy = y;
+        TRAIL_A->fF4[i]->vz = z;
+        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0x5FF;
+        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0xFFF;
+        TRAIL_A->fF0[i]->vz = 0;
+        break;
+    }
+    for (j = 1; j < 15; j++) {
+        TRAIL_A->fF0[i][j].vx = TRAIL_A->fF0[i][j - 1].vx;
+        TRAIL_A->fF0[i][j].vy = TRAIL_A->fF0[i][j - 1].vy;
+        TRAIL_A->fF0[i][j].vz = TRAIL_A->fF0[i][j - 1].vz;
+        TRAIL_A->fF4[i][j].vx = TRAIL_A->fF4[i][j - 1].vx;
+        TRAIL_A->fF4[i][j].vy = TRAIL_A->fF4[i][j - 1].vy;
+        TRAIL_A->fF4[i][j].vz = TRAIL_A->fF4[i][j - 1].vz;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101514);
 
@@ -1731,7 +1794,127 @@ void func_80103834(void) {
     func_80103100();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80103854);
+extern u_short func_800AC708(int, int);
+/* The selection pointers in the map state. */
+typedef struct {
+    char pad0[0xA5C];
+    u8 *sel[4];
+} Ovl2DacSel;
+#define MAP_N (*(u8 *)(D_80112DAC + 0x9CE))
+#define MAP_HIDE (*(u8 *)(D_80112DAC + 0x9D6))
+#define MAP_FRAME (*(int *)(D_800BCE60 + 4))
+#define MAP_P1 (MAP_N > 1 || (MAP_N == 1 && a != 1))
+#define MAP_P2 (MAP_N > 2 || (MAP_N == 2 && b != 1))
+
+void func_80103854(void)
+{
+    Ovl2PrimSrc2 box; /* filled but never drawn in retail */
+    int a, b, c;
+    int ta, tb;
+    SPRT *sa;
+    SPRT *sb;
+    DR_MODE *m;
+    u_long *ot;
+    Ovl2Counter *e;
+
+    a = func_800DEE84(2);
+    b = func_800DEE84(3);
+    c = func_800DEE84(4);
+    ta = func_800DEEA8(3);
+    tb = func_800DEEA8(4);
+    sa = (SPRT *)(D_80112DAC + (MAP_FRAME * 0x28 + 0x8D4));
+    m = (DR_MODE *)(D_80112DAC + (MAP_FRAME * 0x24 + 0x924));
+    sb = (SPRT *)(D_80112DAC + (MAP_FRAME * 0x28 + 0x96C));
+    ot = (u_long *)(D_80112DC4[2] + 4);
+    addPrim(ot, m);
+    m++;
+    box.r = 0x80;
+    box.g = 0x80;
+    box.b = 0x80;
+    box.abe = 0;
+    if (MAP_P1) {
+        if (b == 0 || b == 2) {
+            sa->u0 = (MAP_N - 1) % 4 * 0x3C;
+            sa->v0 = 0xBB;
+            sa->clut = (((MAP_N - 1) / 4 + 0x10) << 6) | 0x1B;
+            sa->x0 = 0x11;
+            sa->y0 = 0x49;
+            sb->u0 = (MAP_N - 1) % 4 * 0x38 + 0x20;
+            sb->v0 = 0xB4;
+            sb->clut = (((MAP_N - 1) / 4 + 0x33) << 6) | 0x19;
+            sb->x0 = 0x11;
+            sb->y0 = 0x93;
+            e = ((Unk80112DAC *)D_80112DAC)->f9DC[*((Ovl2DacSel *)D_80112DAC)->sel[MAP_N - 1]];
+            box.x0 = 0x4D;
+            box.y0 = 0x6D;
+            box.x1 = *(u_short *)((char *)e + 0x1C);
+            box.y1 = *(u_short *)((char *)e + 0x1E);
+        } else {
+            int dy;
+
+            sa->u0 = (MAP_N - 2) % 4 * 0x3C;
+            sa->v0 = 0xBB;
+            sa->clut = (((MAP_N - 2) / 4 + 0x10) << 6) | 0x1B;
+            sa->x0 = 0x11;
+            dy = ta * 0x6B / 0x1E;
+            sa->y0 = dy + 0x49;
+            sb->u0 = (MAP_N - 2) % 4 * 0x38 + 0x20;
+            sb->v0 = 0xB4;
+            sb->clut = func_800AC708(0x190, (MAP_N - 2) / 4 + 0x33);
+            sb->x0 = 0x11;
+            sb->y0 = dy + 0x93;
+        }
+    }
+    sa++;
+    sb++;
+    if (MAP_P2) {
+        if (c == 0 || c == 2) {
+            sa->u0 = (MAP_N - 2) % 4 * 0x3C;
+            sa->v0 = 0xBB;
+            sa->clut = (((MAP_N - 2) / 4 + 0x10) << 6) | 0x1B;
+            sa->x0 = 0x11;
+            sa->y0 = 0xB4;
+            sb->u0 = (MAP_N - 2) % 4 * 0x38 + 0x20;
+            sb->v0 = 0xB4;
+            sb->clut = (((MAP_N - 2) / 4 + 0x33) << 6) | 0x19;
+            sb->x0 = 0x11;
+            sb->y0 = 0xFE;
+        } else {
+            int dy;
+
+            sa->u0 = (MAP_N - 3) % 4 * 0x3C;
+            sa->v0 = 0xBB;
+            sa->clut = (((MAP_N - 3) / 4 + 0x10) << 6) | 0x1B;
+            sa->x0 = 0x11;
+            dy = tb * 0x137 / 0x1E;
+            sa->y0 = dy + 0xB4;
+            sb->u0 = (MAP_N - 3) % 4 * 0x38 + 0x20;
+            sb->v0 = 0xB4;
+            sb->clut = (((MAP_N - 3) / 4 + 0x33) << 6) | 0x19;
+            sb->x0 = 0x11;
+            sb->y0 = dy + 0xFE;
+        }
+    }
+    sa = (SPRT *)(D_80112DAC + (MAP_FRAME * 0x28 + 0x8D4));
+    if (MAP_P1 && MAP_HIDE == 0) {
+        addPrim(ot, sa);
+        sa++;
+    }
+    if (MAP_P2 && MAP_HIDE == 0)
+        addPrim(ot, sa);
+    if (MAP_HIDE == 0) {
+        addPrim(ot, m);
+        m++;
+    }
+    sa = (SPRT *)(D_80112DAC + (MAP_FRAME * 0x28 + 0x96C));
+    if (MAP_P1 && MAP_HIDE == 0) {
+        addPrim(ot, sa);
+        sa++;
+    }
+    if (MAP_P2 && MAP_HIDE == 0)
+        addPrim(ot, sa);
+    addPrim(ot, m);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_8010417C);
 

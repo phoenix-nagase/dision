@@ -119,7 +119,7 @@ void func_8006C588(void);
 void func_8006CE70(Unk800BCE4C *arg0);
 void func_8004D794(s32 arg0);
 void func_800324AC(u32 arg0);
-void func_80032080(s32 arg0, s32 arg1);
+s32 func_80032080(s32 next, s32 arg);
 void func_80032518(int a0);
 
 /* The stage header the stage block starts with, as far as the camera setup reads it. */

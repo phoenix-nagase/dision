@@ -183,7 +183,186 @@ int func_8011C2D8(void) {
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011C2F0);
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011C39C);
+/* Header of one streamed picture chunk. */
+typedef struct {
+    char pad0[6];
+    u16 f6;
+    char pad8[4];
+    u8 fC;
+    u8 fD;
+    u8 fE;
+    u8 fF;
+    u8 f10;
+    u8 f11;
+    u8 f12;
+    u8 f13;
+    u16 f14;
+    u16 f16;
+    u16 f18[4];
+} Chunk8011C39C;
+
+extern int func_8002B9EC(u_long **data, Chunk8011C39C **chunk);
+extern void func_8002BBE0(Chunk8011C39C *chunk);
+extern RECT D_8011EA4C[];
+extern u_long *D_8011EA9C[];
+
+int func_8011C39C(struct S_800BD054 *s)
+{
+    u_long *data;
+    Chunk8011C39C *chunk;
+    u8 lo;
+    u8 hi;
+    s32 n;
+    u8 page;
+    u8 mode;
+    s32 i, j, k;
+    s32 x, y;
+
+    if (func_8002B9EC(&data, &chunk) != 0) {
+        return 0;
+    }
+    if (chunk->f6 == 0) {
+        s->fA0 = 1;
+    }
+    lo = chunk->fC & 0xF;
+    hi = chunk->fC >> 4;
+    n = chunk->f13 & 0xF;
+    page = chunk->fF;
+    mode = chunk->fD;
+    if (page == 0) {
+        s16 *p;
+
+        p = (s16 *)data;
+        p += 10;
+        for (i = 0; i < 0x100; i++, p++) {
+            if (*p != 0) {
+                *p |= 0x8000;
+            }
+        }
+    } else {
+        for (j = 0; j < 0x1426; j++) {
+            s16 skip = j / 573;
+
+            data[j] = data[j + skip];
+        }
+    }
+    if (page == n + 7) {
+        s->f9E = s->f9E == 0;
+        if (mode == 1) {
+            s->f9E = 0;
+        }
+        for (k = 0; k < 5; k++) {
+            s->sub[s->f9E][k].a = 0;
+            s->sub[s->f9E][k].b = -1;
+            s->sub[s->f9E][k].c = -1;
+            for (j = 0; j < 4; j++) {
+                s->sub[s->f9E][k].d[j] = 0;
+            }
+        }
+    }
+    switch (page) {
+    case 17:
+        s->arr[s->f9E][0] = chunk->f13 >> 4;
+        break;
+    case 16:
+        s->arr[s->f9E][1] = chunk->f13 >> 4;
+        break;
+    case 15:
+        s->arr[s->f9E][2] = chunk->f13 >> 4;
+        break;
+    case 14:
+        s->arr[s->f9E][3] = chunk->f13 >> 4;
+        break;
+    case 13:
+        s->arr[s->f9E][4] = chunk->f13 >> 4;
+        break;
+    case 12:
+        s->arr[s->f9E][5] = chunk->f13 >> 4;
+        break;
+    case 11:
+        s->arr[s->f9E][6] = chunk->f13 >> 4;
+        break;
+    case 10:
+        s->arr[s->f9E][7] = chunk->f13 >> 4;
+        break;
+    case 9:
+        s->arr[s->f9E][8] = chunk->f13 >> 4;
+        break;
+    case 8:
+        s->arr[s->f9E][9] = chunk->f13 >> 4;
+        break;
+    case 7:
+        s->arr[s->f9E][10] = chunk->f13 >> 4;
+        break;
+    case 6:
+        s->arr[s->f9E][11] = chunk->f13 >> 4;
+        break;
+    case 5:
+        s->arr[s->f9E][12] = chunk->f13 >> 4;
+        s->arr[s->f9E][16] = chunk->f13 >> 4;
+        break;
+    case 4:
+        s->arr[s->f9E][13] = chunk->f13 >> 4;
+        s->arr[s->f9E][17] = chunk->f13 >> 4;
+        break;
+    case 3:
+        s->arr[s->f9E][14] = chunk->f13 >> 4;
+        s->arr[s->f9E][18] = chunk->f13 >> 4;
+        break;
+    case 2:
+        s->arr[s->f9E][15] = chunk->f13 >> 4;
+        s->arr[s->f9E][19] = chunk->f13 >> 4;
+        break;
+    }
+    if ((chunk->f10 & 0xF) == 1) {
+        s32 slot = chunk->f10 >> 4;
+
+        s->sub[s->f9E][slot].a = chunk->f11 & 0xF;
+        s->sub[s->f9E][slot].b = chunk->f14;
+        s->sub[s->f9E][slot].c = chunk->f16;
+        for (k = 0; k < 4; k++) {
+            s->sub[s->f9E][slot].d[k] = chunk->f18[k];
+        }
+    }
+    if (lo == 0) {
+        if (page != 0) {
+            s32 col;
+
+            if (s->f9E == 0) {
+                x = 0x140;
+                y = 0;
+            } else {
+                x = 0x200;
+                y = 0;
+            }
+            col = page - 1;
+            D_8011EA4C[page].x = x - (col % 4 - 3) * 40;
+            D_8011EA4C[page].y = y - (col / 4 - 1) * 240;
+            D_8011EA4C[page].w = 40;
+            D_8011EA4C[page].h = 240;
+        } else {
+            D_8011EA4C[0].x = 0;
+            D_8011EA4C[0].w = 0x100;
+            D_8011EA4C[0].h = 1;
+            if (s->f9E == 0) {
+                D_8011EA4C[0].y = 0x1FE;
+            } else {
+                D_8011EA4C[0].y = 0x1FF;
+            }
+        }
+        D_8011EA9C[page] = data + 5;
+        LoadImage(&D_8011EA4C[page], data + 5);
+    }
+    if (hi == 1) {
+        if (mode != 1) {
+            s->f0 = 1;
+        } else {
+            s->f0 = 2;
+        }
+    }
+    func_8002BBE0(chunk);
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011CB5C);
 
