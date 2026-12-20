@@ -250,3 +250,19 @@ four, XOR each halfword with the already processed word four places back.
 The SDK trusts the built-in stream. When handling disc input on a host,
 bound reads to the stream, reject distances beyond the bytes already
 produced and require exactly 69,632 output bytes before the XOR pass.
+
+## Boot graphics
+
+The boot program uploads five 4-bit images from the contiguous range
+`[80120038, 80122258)`. Each is 48 rows high. The transfer widths in VRAM
+words are 16, 17, 22, 15 and 21, giving sprite widths of 64, 68, 88, 60 and
+84 pixels. Preserve the distinction when computing texture coordinates.
+The 31 bytes copied to the stack by `drawBootItem` at `801249A4` come from
+`80120018`. They control row order and the draw routine marks consumed
+entries in its local copy.
+
+`initBootPalette` transfers 256 colors to (0, 485) and records ten CLUT IDs
+at 16-color intervals. The separate 192 × 12 banner uses a 16-color palette
+at (0, 486). Each upload completes before the next transfer. The sprite
+stores the texture page at offset 0x14 and the CLUT ID at 0x16. The GPU
+packet puts the CLUT ID in the first UV word and the page in the second.

@@ -17,7 +17,7 @@ typedef struct {
     unsigned short w, h;
     unsigned char r, g, b, pad;
     unsigned short u, v, uw, vh;
-    unsigned short clut, tpage;
+    unsigned short tpage, clut;
 } Spr;
 
 /* main alternates buffers at offsets 0 and 0x17790. ClearOTagR
@@ -31,7 +31,7 @@ typedef struct {
 
 typedef struct {
     Spr sprite;
-    u8 f18[0xE0 - 0x18];
+    s16 rows[100];
     int fE0, fE4, fE8, fEC;
     u8 fF0[12];
 } BootItem;
@@ -49,6 +49,12 @@ typedef struct {
 } BootAudio;
 
 typedef struct {
+    u16 ids[10];
+    u8 pad14[20];
+    int count;
+} BootPalette;
+
+typedef struct {
     BootBuffer buffers[2];
     u8 bufferIndex;
     u8 pad[3];
@@ -61,7 +67,7 @@ typedef struct {
     int f2EF3C;
     BootItem items[5];
     BootItem f2F42C[2];
-    u8 f2F624[0x2C];
+    BootPalette palette;
     BootRect bar;
     BootRect fade;
     BootAudio audio;
@@ -73,6 +79,10 @@ typedef struct {
 /* Check target offsets even when a field is only accessed from assembly.
    This storage is cleared at startup, outside the verified image. */
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(BootItem) == 0xFC, "boot item stride");
+_Static_assert(__builtin_offsetof(BootItem, rows) == 0x18, "row offsets");
+_Static_assert(__builtin_offsetof(BootState, palette) == 0x2F624, "palette state");
+_Static_assert(__builtin_offsetof(BootPalette, count) == 0x28, "palette count");
 _Static_assert(sizeof(BootBuffer) == 0x17790, "boot buffer stride");
 _Static_assert(__builtin_offsetof(BootState, nextPacket) == 0x2EF2C, "packet cursor");
 _Static_assert(__builtin_offsetof(BootState, bar) == 0x2F650, "bar position");
@@ -293,15 +303,67 @@ void func_80124348(void)
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124464);
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80120018);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootRowOrder);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801249A4);
+INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", drawBootItem);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124CEC);
+extern u_long *bootItemPixels[];
+extern int bootItemX[], bootItemY[], bootItemWordWidths[], bootItemHeights[];
+extern int bootItemPixelWidths[], bootItemPixelHeights[];
+int D_80194F50, D_80194F58;
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122258);
+void initBootItem(BootItem *item, int index)
+{
+    RECT rect;
+    int pageX, pageY, i;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124E98);
+    rect.x = bootItemX[index];
+    rect.y = bootItemY[index];
+    rect.w = bootItemWordWidths[index];
+    rect.h = bootItemHeights[index];
+    LoadImage(&rect, bootItemPixels[index]);
+    DrawSync(0);
+    pageX = bootItemX[index] / 64 * 64;
+    pageY = bootItemY[index] / 256 * 256;
+    item->sprite.tpage = getTPage(0, 0, pageX, pageY);
+    item->sprite.w = bootItemPixelWidths[index];
+    item->sprite.h = bootItemPixelHeights[index];
+    item->sprite.u = (bootItemX[index] - pageX) * 4;
+    item->sprite.v = bootItemY[index] - pageY;
+    item->sprite.uw = bootItemPixelWidths[index];
+    item->sprite.vh = bootItemPixelHeights[index];
+    item->fE0 = D_80194F50;
+    item->fE4 = 0;
+    item->fE8 = D_80194F58;
+    item->fEC = 0;
+    item->sprite.r = 128;
+    item->sprite.g = 128;
+    item->sprite.b = 128;
+    for (i = 99; i >= 0; i--)
+        item->rows[i] = 0;
+}
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootPalettePixels);
+
+extern u_long bootPalettePixels[];
+int bootPaletteX, bootPaletteY;
+
+void initBootPalette(BootPalette *palette)
+{
+    RECT rect;
+    int i;
+
+    palette->count = 10;
+    rect.x = bootPaletteX;
+    rect.y = bootPaletteY;
+    rect.w = 256;
+    rect.h = 1;
+    LoadImage(&rect, bootPalettePixels);
+    DrawSync(0);
+    for (i = 0; i < palette->count; i++) {
+        palette->ids[i] = getClut(bootPaletteX + i * 16, bootPaletteY);
+    }
+}
 
 void func_80124F40(char *p)
 {
@@ -320,9 +382,9 @@ void func_80124F74(Spr *s, BootState *state)
 
     p[1] = ((s->b << 16) | (s->g << 8) | s->r) | 0x2C000000;
     p[2] = (s->y << 16) | s->x;
-    p[3] = (s->tpage << 16) | (s->v << 8) | s->u;
+    p[3] = (s->clut << 16) | (s->v << 8) | s->u;
     p[4] = (s->y << 16) | (s->x + s->w);
-    p[5] = (s->clut << 16) | (s->v << 8) | (s->u + s->uw - 1);
+    p[5] = (s->tpage << 16) | (s->v << 8) | (s->u + s->uw - 1);
     p[6] = ((s->y + s->h) << 16) | s->x;
     p[7] = ((s->v + s->vh - 1) << 8) | s->u;
     p[8] = ((s->y + s->h) << 16) | (s->x + s->w);
@@ -332,11 +394,52 @@ void func_80124F74(Spr *s, BootState *state)
     state->nextPacket = p + 10;
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122468);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootBannerPalette);
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80122488);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootBannerPixels);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_801250EC);
+extern u_long bootBannerPixels[], bootBannerPalette[];
+int bootBannerWidth, bootBannerHeight, bootBannerWordWidth, bootBannerRows;
+int bootBannerX, bootBannerY, bootBannerClutX, bootBannerClutY;
+
+void initBootBanner(BootItem *item)
+{
+    RECT rect;
+    int pageX, pageY, i;
+
+    rect.x = bootBannerX;
+    rect.y = bootBannerY;
+    rect.w = bootBannerWordWidth;
+    rect.h = bootBannerRows;
+    LoadImage(&rect, bootBannerPixels);
+    DrawSync(0);
+    rect.x = bootBannerClutX;
+    rect.y = bootBannerClutY;
+    rect.w = 16;
+    rect.h = 1;
+    LoadImage(&rect, bootBannerPalette);
+    DrawSync(0);
+
+    pageX = bootBannerX / 64 * 64;
+    pageY = bootBannerY / 256 * 256;
+    item->sprite.tpage = getTPage(0, 0, pageX, pageY);
+    item->sprite.clut = getClut(bootBannerClutX, bootBannerClutY);
+    item->sprite.w = bootBannerWidth;
+    item->sprite.h = bootBannerHeight;
+    item->sprite.u = (bootBannerX - pageX) * 4;
+    item->sprite.v = bootBannerY - pageY;
+    item->sprite.uw = bootBannerWidth;
+    item->sprite.vh = bootBannerHeight;
+    item->fE0 = D_80194F50;
+    item->fE4 = 0;
+    item->fE8 = D_80194F58;
+    item->fEC = 0;
+    item->sprite.r = 0;
+    item->sprite.g = 0;
+    item->sprite.b = 0;
+    for (i = 99; i >= 0; i--)
+        item->rows[i] = 0;
+}
 
 void func_80125258(BootState *state)
 {
