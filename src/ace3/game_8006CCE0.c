@@ -248,7 +248,6 @@ void func_8006D0DC(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
     out->throttle = p->throttle;
 }
 
-void func_8007407C(Unk800BCE4C *player);
 
 void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
@@ -262,7 +261,7 @@ void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
         if (D_800BD094->f4 == 0x1000000)
             func_80073B18(player, p, out, f, 0);
         else
-            func_8007407C(player);
+            func_8007407C(player, p, out, f);
         return;
     }
     maxZ = 0x1000;
@@ -2143,7 +2142,6 @@ s32 func_80076924(char *, s32 *, s32, Unk80076924 *);
 void func_80076C54(s32, s32);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
 s32 func_80075084(Unk800BCE4C *, Unk800BD094 *, void *, VECTOR *);
-void func_8007542C(Unk800BCE4C *, Unk800BD094 *, AxisState *, AxisOutput *, AxisFilter *);
 void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
 s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
 int func_80076A38(int *, int *);
@@ -2258,7 +2256,7 @@ void func_800729DC(void)
             player->f18.vz -= 4;
         }
         if (D_800BCE60->f4 != 0 || abs(player->f18.vz) >= 0x223) {
-            ((void (*)(Unk800BCE4C *, AxisState *, AxisOutput *, AxisFilter *))func_8007407C)(player, D_800BD088, D_800BD08C, D_800BD090);
+            func_8007407C(player, D_800BD088, D_800BD08C, D_800BD090);
         } else {
             D_800BD08C->z = 0;
             D_800BD08C->y = 0;

@@ -4,6 +4,7 @@
 /* Prototypes of the functions of overlay 2 (ACE.BPB entry 2). */
 
 #include "structs.h"
+#include "../psyq/libgpu.h"
 
 extern void (*D_8010B9F0[])(void);
 extern void func_80027084(int, short, short, short, short);
@@ -144,7 +145,8 @@ extern void func_800E6C4C(u8, u8, int);
 extern int func_800ECDA8(int);
 extern int func_800ECE38(int arg, int a1);
 extern void func_800ED0D4(int arg);
-void func_800EE9E4(void *);
+void func_800E0F88(int, int, int, int);
+int func_800EE9E4(void *);
 extern void func_800F33A8(int, int);
 extern void func_800F33D0(int, int, int);
 extern void func_800F33F8(int);
@@ -198,7 +200,7 @@ extern int func_800D1214(void);
 extern int func_8002C6A8(int, int);
 extern int func_800F07B0(void);
 extern void func_800F5A88(void);
-extern void func_800F6E68(int a, int b, int c);
+extern LINE_F2 *func_800F6E68(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
 extern int func_800AF358(int);
 extern void func_800E2874(void);
 extern void func_800E28E0(void);

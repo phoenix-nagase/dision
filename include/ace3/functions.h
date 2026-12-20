@@ -596,6 +596,8 @@ extern void func_8006D0DC(AxisInput *, AxisState *, AxisOutput *, AxisFilter *);
 extern void func_8006D678(AxisInput *, AxisState *, AxisOutput *, AxisFilter *);
 extern void func_8006DD5C(AxisInput *, AxisState *, AxisOutput *, AxisFilter *, Unk800BCE4C *, s32 *, Unk800BD094 *);
 extern void func_80072938(Unk800BCE4C *player, s32 *rates);
+extern void func_8007407C(Unk800BCE4C *, AxisState *, AxisOutput *, AxisFilter *);
+extern void func_8007542C(Unk800BCE4C *, Unk800BD094 *, AxisState *, AxisOutput *, AxisFilter *);
 extern void func_80073B18(Unk800BCE4C *, AxisState *, AxisOutput *, AxisFilter *, int);
 extern void func_8008FFAC(int *arg);
 extern int func_800777B0(void *arg0, int arg1, int arg2, int arg3, int arg4);
