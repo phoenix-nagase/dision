@@ -134,4 +134,66 @@ typedef struct {
     s32 f60;
 } Unk800BCE50;
 
+typedef struct {
+    s16 z, x, y, throttle, brake, fA;
+    s32 fC;
+} AxisFilter;
+
+/* Object lists shared by the game and overlay 2. */
+typedef struct {
+    s16 f0;
+    s16 radius;
+    void *mesh[3];
+} DrawModel;
+
+typedef struct {
+    char pad0[0xC];
+    DrawModel **near;
+    char pad10[4];
+    DrawModel **far;
+} DrawTables;
+
+typedef struct {
+    u8 f0;
+    u16 f2;
+    DrawModel **slot;
+    s32 lod;
+    void *mesh;
+    DrawModel *model;
+    MATRIX m;
+    void *f34;
+} DrawPlain;
+
+typedef struct {
+    s32 lod;
+    void *f4[2];
+    void *fC, *f10, *f14;
+    DrawModel *f18[2];
+    DrawModel *f20, *f24, *f28;
+    void *f2C[10];
+    s32 depth;
+    MATRIX m;
+    MATRIX m2;
+    AxisFilter *filter;
+    void *f9C;
+} DrawParts;
+
+typedef struct {
+    u8 f0;
+    u16 f2;
+    DrawModel **slot;
+    s16 x, y, z;
+    DrawModel *model;
+} DrawFar;
+
+typedef struct {
+    s32 id;
+    s16 x, y;
+} DrawMark;
+
+typedef struct {
+    s32 count;
+    DrawMark marks[1];
+} DrawMarks;
+
 #endif /* STRUCTS_H */

@@ -1735,9 +1735,9 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80103854);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_8010417C);
 
-/* A quad with per-corner shade levels and the two split fractions. */
+/* A quad with its map cell, the two split fractions and per-corner shade levels. */
 typedef struct {
-    char pad0[4];
+    s16 x, y;
     s16 tu;
     s16 tv;
     s16 shade[4];
@@ -1802,9 +1802,239 @@ void func_80104218(ShadeQuad *q, POLY_G4 *o, short su, short sv)
     *(u_long *)&o->r3 = *(u_long *)&q->col[3];
 }
 
-#undef BLEND
+extern unsigned char *D_80112DC8;
+extern int func_800A2098(int);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801048F0);
+/* The draw area set before the ground grid: x 84, y 0, 150 by 256. */
+const short D_800CD774[4] = { 0x54, 0, 0x96, 0x100 };
+
+/* Shade level (0 to 0x780) of map cell (cx, cy): the map is 258 cells wide
+   with its origin at (0x80, 0x80), one nibble per cell. */
+#define SHADE(cx, cy) \
+    (((D_80112DC8[((cx) + 0x80 + ((cy) + 0x80) * 258) / 2] >> (((cx) & 1) * 4)) & 0xF) << 7)
+#define OT ((u_long *)D_80112DC4[5])
+#define TIME D_80112DC4[0x14]
+#define BASE (*(u16 *)(D_80112DC4[0x5B] + 0x42))
+
+/* Draws the 17 by 17 ground grid around the view point as shaded quads into
+   the packet buffer and returns the next free packet. Each cell's corners
+   take their height and colour from the shade map; the cells on the four
+   edges are clipped to the grid's fractional position (tu, tv). After frame
+   0x3C a textured panel slides in over it, with a fading tile while it
+   settles. */
+int *func_801048F0(int *prim)
+{
+    SVECTOR pts[4];
+    long otz;
+    ShadeQuad *q;
+    POLY_G4 *o;
+    short i, j;
+
+    func_800A8F20(prim, (short *)D_800CD774);
+    addPrim(OT + 0xFF, prim);
+    prim += 3;
+    func_800A2098(1);
+    if (D_80112DAC[0x9D4] != 0 || TIME >= 0x53) {
+        q = (ShadeQuad *)0x1F800000;
+        gte_SetRotMatrix(D_80112DAC + 0x50);
+        gte_SetTransMatrix(D_80112DAC + 0x50);
+        for (i = -8; i < 9; i++) {
+            q->y = i + *(int *)(D_80112DAC + 0x28) / 128;
+            q->tv = *(int *)(D_80112DAC + 0x28) % 128;
+            if (*(int *)(D_80112DAC + 0x28) < 0) {
+                q->y--;
+                q->tv += 0x80;
+            }
+            for (j = -8; j < 9; j++) {
+                otz = *(int *)(D_80112DAC + 0x20);
+                q->x = j + otz / 128;
+                q->tu = otz % 128;
+                if (otz < 0) {
+                    q->x--;
+                    q->tu += 0x80;
+                }
+                o = (POLY_G4 *)prim;
+                prim += 9;
+                if (j == -8) {
+                    q->shade[0] = SHADE(q->x, q->y);
+                    q->pos[0].vx = q->x * 128;
+                    q->pos[0].vy = -q->shade[0];
+                    q->pos[0].vz = q->y * 128;
+                } else {
+                    *(int *)&q->pos[0].vx = *(int *)&q->pos[1].vx;
+                    *(int *)&q->pos[0].vz = *(int *)&q->pos[1].vz;
+                    q->shade[0] = q->shade[1];
+                }
+                q->shade[1] = SHADE(q->x + 1, q->y);
+                q->shade[2] = SHADE(q->x, q->y + 1);
+                q->shade[3] = SHADE(q->x + 1, q->y + 1);
+                q->pos[1].vx = (q->x + 1) * 128;
+                q->pos[1].vy = -q->shade[1];
+                q->pos[1].vz = q->y * 128;
+                q->pos[2].vx = q->x * 128;
+                q->pos[2].vy = -q->shade[2];
+                q->pos[2].vz = (q->y * 128) + 0x80;
+                q->pos[3].vx = (q->x + 1) * 128;
+                q->pos[3].vy = -q->shade[3];
+                q->pos[3].vz = (q->y * 128) + 0x80;
+                if (j == -8) {
+                    q->pos[0].vx += q->tu;
+                    q->pos[2].vx += q->tu;
+                    q->shade[0] += (q->shade[1] - q->shade[0]) * q->tu / 128;
+                    q->shade[2] += (q->shade[3] - q->shade[2]) * q->tu / 128;
+                    q->pos[0].vy = -q->shade[0];
+                    q->pos[2].vy = -q->shade[2];
+                }
+                if (j == 8) {
+                    q->pos[1].vx += q->tu - 0x80;
+                    q->pos[3].vx += q->tu - 0x80;
+                    q->shade[1] += (q->shade[1] - q->shade[0]) * (q->tu - 0x80) / 128;
+                    q->shade[3] += (q->shade[3] - q->shade[2]) * (q->tu - 0x80) / 128;
+                    q->pos[1].vy = -q->shade[1];
+                    q->pos[3].vy = -q->shade[3];
+                }
+                if (i == -8) {
+                    q->pos[0].vz += q->tv;
+                    q->pos[1].vz += q->tv;
+                    q->shade[0] += (q->shade[2] - q->shade[0]) * q->tv / 128;
+                    q->shade[1] += (q->shade[3] - q->shade[1]) * q->tv / 128;
+                    q->pos[0].vy = -q->shade[0];
+                    q->pos[1].vy = -q->shade[1];
+                }
+                if (i == 8) {
+                    q->pos[2].vz += q->tv - 0x80;
+                    q->pos[3].vz += q->tv - 0x80;
+                    q->shade[2] += (q->shade[2] - q->shade[0]) * (q->tv - 0x80) / 128;
+                    q->shade[3] += (q->shade[3] - q->shade[1]) * (q->tv - 0x80) / 128;
+                    q->pos[2].vy = -q->shade[2];
+                    q->pos[3].vy = -q->shade[3];
+                }
+                if (j == -8) {
+                    gte_ldv0(&q->pos[0]);
+                    gte_rtps();
+                    gte_stsxy(&o->x0);
+                } else {
+                    gte_swc2o(&o->x0, 12, 0);
+                }
+                gte_ldv3(&q->pos[1], &q->pos[2], &q->pos[3]);
+                gte_rtpt();
+                *(int *)&q->col[0] = ((int *)(D_80112DAC + 0x894))[q->shade[0] / 128];
+                *(int *)&q->col[1] = ((int *)(D_80112DAC + 0x894))[q->shade[1] / 128];
+                *(int *)&q->col[2] = ((int *)(D_80112DAC + 0x894))[q->shade[2] / 128];
+                *(int *)&q->col[3] = ((int *)(D_80112DAC + 0x894))[q->shade[3] / 128];
+                gte_swc2o(&o->x1, 12, 0);
+                gte_swc2o(&o->x2, 13, 0);
+                gte_stsxy(&o->x3);
+                gte_stszotz(&otz);
+                if (j == -8) {
+                    BLEND(q->col[0], q->col[1], q->tu);
+                    BLEND(q->col[2], q->col[3], q->tu);
+                }
+                if (i == -8) {
+                    BLEND(q->col[0], q->col[2], q->tv);
+                    BLEND(q->col[1], q->col[3], q->tv);
+                }
+                if (j == 8) {
+                    BLEND(q->col[1], q->col[0], q->tu - 0x80);
+                    BLEND(q->col[3], q->col[2], q->tu - 0x80);
+                }
+                if (i == 8) {
+                    BLEND(q->col[2], q->col[0], q->tv - 0x80);
+                    BLEND(q->col[3], q->col[1], q->tv - 0x80);
+                }
+                *(u_long *)&o->r0 = *(u_long *)&q->col[0] | 0x38000000;
+                *(u_long *)&o->r1 = *(u_long *)&q->col[1];
+                *(u_long *)&o->r2 = *(u_long *)&q->col[2];
+                *(u_long *)&o->r3 = *(u_long *)&q->col[3];
+                o->tag = OT[otz >> 6] | 0x08000000;
+                OT[otz >> 6] = (u_long)o << 8 >> 8;
+            }
+        }
+    }
+    if (D_80112DAC[0x9D4] == 0 && TIME >= 0x3C) {
+        TILE *t;
+        POLY_FT4 *f;
+
+        if (TIME < 0x42) {
+            pts[0].vx = pts[2].vx = 0x9A - (TIME - 0x3C) * 8;
+            pts[1].vx = pts[3].vx = TIME * 8 - 0x146;
+            pts[0].vy = pts[1].vy = BASE + 0x99;
+            pts[2].vy = pts[3].vy = BASE + 0x9B;
+        } else if (TIME < 0x52) {
+            pts[0].vx = pts[2].vx = 0x60;
+            pts[1].vx = pts[3].vx = 0xE0;
+            pts[0].vy = pts[1].vy = BASE + 0x9A - (TIME - 0x42) * 8;
+            pts[2].vy = pts[3].vy = (TIME - 0x42) * 8 + (BASE + 0x9A);
+        } else {
+            pts[0].vx = pts[2].vx = 0x60;
+            pts[1].vx = pts[3].vx = 0xE0;
+            pts[0].vy = pts[1].vy = BASE + 0x1A;
+            pts[2].vy = pts[3].vy = BASE + 0x11A;
+        }
+        if (TIME == 0x3C) {
+            func_8002DB4C(100);
+        }
+        if (TIME == 0x52) {
+            func_8002DB4C(0x66);
+        }
+        if ((unsigned)(TIME - 0x52) < 0x20) {
+            t = (TILE *)prim;
+            prim += 4;
+            setlen(t, 3);
+            setcode(t, 0x62);
+            t->x0 = *(int *)(D_80112DAC + 0x20) / 256 + 0x92;
+            t->y0 = 0x9A - (*(int *)(D_80112DAC + 0x28) / 256 + 8) * 2;
+            t->w = 0x10;
+            t->h = 0x20;
+            t->r0 = -0x80 - (TIME - 0x52) * 2;
+            t->g0 = -0x80 - (TIME - 0x52) * 2;
+            t->b0 = -0x80 - (TIME - 0x52) * 2;
+            addPrim(OT + 0xFF, t);
+        }
+        f = (POLY_FT4 *)prim;
+        prim += 10;
+        setPolyFT4(f);
+        f->x0 = pts[0].vx;
+        f->y0 = pts[0].vy;
+        f->x1 = pts[1].vx;
+        f->y1 = pts[1].vy;
+        f->x2 = pts[2].vx;
+        f->y2 = pts[2].vy;
+        f->x3 = pts[3].vx;
+        f->y3 = pts[3].vy;
+        if (TIME < 0x52) {
+            f->r0 = 0x80;
+            f->g0 = 0x80;
+            f->b0 = 0x80;
+        } else if (TIME < 0x72) {
+            f->r0 = -0x80 - (TIME - 0x52) * 4;
+            f->g0 = -0x80 - (TIME - 0x52) * 4;
+            f->b0 = -0x80 - (TIME - 0x52) * 4;
+        } else {
+            f->r0 = 0;
+            f->g0 = 0;
+            f->b0 = 0;
+        }
+        f->tpage = 0x25;
+        f->clut = 0x5714;
+        f->u1 = 0x7F;
+        f->v2 = 0x7F;
+        f->u3 = 0x7F;
+        f->v3 = 0x7F;
+        f->u0 = 0;
+        f->v0 = 0;
+        f->v1 = 0;
+        f->u2 = 0;
+        addPrim(OT + 0xFF, f);
+    }
+    return prim;
+}
+
+#undef SHADE
+#undef OT
+#undef TIME
+#undef BASE
+#undef BLEND
 
 int func_80105C20(int a0)
 {
@@ -2098,7 +2328,337 @@ four:
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80107518);
+extern void func_800308F0(SVECTOR *, MATRIX *);
+
+/* The overlay's copy of ace3's func_80067494 without the far objects: sorts
+   the object list (16-byte entries ended by a 0xFF model) into the plain
+   list (flags 9), the list with animated parts (flag 2) and the list of
+   parts without animation, and adds screen marks. An entry further than
+   0x2C000 taxicab units (in 1/1024ths) from the eye, or with no flag in 0xF,
+   is dropped. Each is culled against the view by its radius projected at its
+   depth. Every list ends with a marker. The flag 2 path clears the filter of
+   the other list's entry, as retail does. */
+typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; VECTOR *f8; s32 fC; } DrawEntry;
+typedef struct {
+    char pad0[4];
+    VECTOR eye;
+    char pad14[0xC];
+    u16 f20, f22;
+    s16 f24;
+    char pad26[6];
+    s16 f2C, f2E, f30;
+    char pad32[0xB4 - 0x32];
+    s16 fB4, fB6, fB8;
+} DrawCam;
+extern AxisFilter *D_800BD090;
+
+#define EN ((DrawEntry *)arg1)
+#define TB ((DrawTables *)arg0)
+#define O1 ((DrawPlain *)arg2)
+#define O2 ((DrawParts *)arg3)
+#define O3 ((DrawParts *)arg4)
+#define O4 ((DrawFar *)arg5)
+#define MK ((DrawMarks *)arg6)
+
+void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, int *arg6)
+{
+    MATRIX m;
+    SVECTOR ang;
+    DrawCam *cam;
+    VECTOR *eye;
+    MATRIX *rot;
+    MATRIX *rot2;
+    int lim;
+    int h;
+    int halfw;
+    int halfh;
+    AxisFilter *filter;
+    int lod;
+    int x, y, z;
+    int idx;
+
+    cam = *(DrawCam **)(D_800BCE54 + 0x28);
+    h = cam->f24;
+    lim = h << 2;
+    lim += h << 3;
+    eye = &cam->eye;
+    rot = (MATRIX *)(D_800BCE54 + 0x4C);
+    rot2 = (MATRIX *)(D_800BCE54 + 0x6C);
+    halfw = (s16)cam->f20 >> 1;
+    halfh = (s16)cam->f22 >> 1;
+    for (; EN->f0 != 0xFF; arg1 = EN + 1) {
+        VECTOR *pos = EN->f8;
+        int dx = pos->vx - eye->vx;
+        int dy = pos->vy - eye->vy;
+        int dz = pos->vz - eye->vz;
+        int dist;
+
+        x = dx >> 10;
+        y = dy >> 10;
+        z = dz >> 10;
+        dist = abs(x) + abs(y) + abs(z);
+        if (dist > 0x2C000) {
+            continue;
+        }
+        if (EN->f4 & 0xF) {
+            DrawModel *model;
+            void *mesh;
+
+            idx = EN->f0;
+            idx *= 4;
+            filter = D_800BD090;
+            if (lim * 4 < dist) {
+                idx += 2;
+            } else if (lim * 2 < dist) {
+                idx += 1;
+            }
+            model = TB->near[idx];
+            if (lim < dist) {
+                lod = 0;
+                mesh = model->mesh[0];
+            } else if ((lim >> 1) < dist) {
+                lod = 1;
+                mesh = model->mesh[1];
+            } else {
+                lod = 2;
+                mesh = model->mesh[2];
+            }
+            x >>= 2 - lod;
+            y >>= 2 - lod;
+            z >>= 2 - lod;
+            gte_SetRotMatrix(rot);
+            gte_mtc2_2((x & 0xFFFF) | (y << 16), z, 0, 1);
+            gte_rtps();
+            if (EN->f4 & 9) {
+                O1->f0 = EN->f1;
+                O1->f2 = EN->f2;
+                O1->slot = &TB->near[idx];
+                O1->lod = lod;
+                O1->model = model;
+                O1->mesh = mesh;
+                O1->f34 = 0;
+                gte_stlvnl(O1->m.t);
+            } else if (EN->f4 & 2) {
+                DrawModel **parts;
+                int k;
+
+                O3->filter = 0;
+                parts = (DrawModel **)TB->near[3];
+                for (k = 0; k < 2; k++) {
+                    DrawModel *p = parts[k];
+                    void *v;
+
+                    if (lod == 0) {
+                        v = p->mesh[0];
+                    } else if (lod == 1) {
+                        v = p->mesh[1];
+                    } else {
+                        v = p->mesh[2];
+                    }
+                    O2->f4[k] = v;
+                    O2->f18[k] = p;
+                }
+                O2->f20 = parts[2];
+                O2->f24 = parts[7];
+                O2->f28 = parts[9];
+                for (k = 0; k < 10; k++) {
+                    DrawModel *p = parts[k + 2];
+                    void *v;
+
+                    if (lod == 0) {
+                        v = p->mesh[0];
+                    } else if (lod == 1) {
+                        v = p->mesh[1];
+                    } else {
+                        v = p->mesh[2];
+                    }
+                    O2->f2C[k] = v;
+                    if (k == 0) {
+                        O2->fC = v;
+                    }
+                    if (k == 5) {
+                        O2->f10 = v;
+                    }
+                    if (k == 7) {
+                        O2->f14 = v;
+                    }
+                }
+                O2->lod = lod;
+                gte_stlvnl(O2->m.t);
+            } else {
+                DrawModel **parts;
+                DrawModel *a, *b, *c;
+                void *va, *vb, *vc;
+                int k;
+
+                O3->filter = 0;
+                parts = (DrawModel **)TB->near[3];
+                for (k = 0; k < 2; k++) {
+                    DrawModel *p = parts[k];
+                    void *v;
+
+                    if (lod == 0) {
+                        v = p->mesh[0];
+                    } else if (lod == 1) {
+                        v = p->mesh[1];
+                    } else {
+                        v = p->mesh[2];
+                    }
+                    O3->f4[k] = v;
+                    O3->f18[k] = p;
+                }
+                O3->f20 = parts[2];
+                O3->f24 = parts[7];
+                O3->f28 = parts[9];
+                a = parts[2];
+                b = parts[7];
+                c = parts[9];
+                if (lod == 0) {
+                    va = a->mesh[0];
+                    vb = b->mesh[0];
+                    vc = c->mesh[0];
+                } else if (lod == 1) {
+                    va = a->mesh[1];
+                    vb = b->mesh[1];
+                    vc = c->mesh[1];
+                } else {
+                    va = a->mesh[2];
+                    vb = b->mesh[2];
+                    vc = c->mesh[2];
+                }
+                O3->f14 = vc;
+                O3->fC = va;
+                O3->f10 = vb;
+                O3->lod = lod;
+                gte_stlvnl(O3->m.t);
+            }
+            gte_mfc2_n(z, 27);
+            z >>= lod;
+            dist = model->radius >> (2 - lod);
+            if (z < -dist) {
+                continue;
+            }
+            gte_mfc2(y, 14);
+            if (EN->f4 & 2) {
+                O2->depth = z;
+            } else if (EN->f4 & 4) {
+                O3->depth = z;
+            }
+            if (z <= 0) {
+                z = 1;
+            }
+            z = dist * h / z;
+            x = (y << 16) >> 16;
+            y >>= 16;
+            if (dist * 16 < z) {
+                z = dist * 4;
+            }
+            if (abs(x) > halfw + z) {
+                continue;
+            }
+            if (abs(y) > halfh + z) {
+                continue;
+            }
+            func_80030778((SVECTOR *)((char *)EN->f8 + 0x10), &m);
+            if (EN->fC != 0) {
+                int n = MK->count;
+
+                MK->marks[n].id = EN->fC;
+                MK->marks[n].x = x;
+                MK->marks[n].y = y;
+                MK->count = n + 1;
+            }
+            if (EN->f4 & 9) {
+                gte_ldclmv(&m);
+                gte_rtir();
+                gte_stclmv(&O1->m);
+                gte_ldclmv((char *)&m + 2);
+                gte_rtir();
+                gte_stclmv((char *)&O1->m + 2);
+                gte_ldclmv((char *)&m + 4);
+                gte_rtir();
+                gte_stclmv((char *)&O1->m + 4);
+                arg2 = O1 + 1;
+            } else if (EN->f4 & 2) {
+                if (EN->f5 != 0) {
+                    int ax = cam->fB4;
+                    int ay = cam->fB6;
+                    u16 bx = cam->fB4;
+                    int sway = (abs(ax) + abs(ay)) * 4;
+                    int az;
+
+                    if (sway > 0x1000) {
+                        sway = 0x1000;
+                    }
+                    sway = 0x1000 - sway;
+                    ax = ((s16)*(u16 *)&filter->x >> 4) * sway / 4096;
+                    ay = ((s16)*(u16 *)&filter->y >> 5) * sway / 4096;
+                    az = ((s16)*(u16 *)&filter->z >> 3) * sway / 4096;
+                    ang.vx = bx - ax;
+                    ang.vy = cam->fB6 - ay;
+                    ang.vz = cam->fB8 - az;
+                    func_800308F0(&ang, &O2->m);
+                    O2->m.t[0] = -cam->f2C >> (-lod + 6);
+                    O2->m.t[1] = -cam->f2E >> (-lod + 6);
+                    O2->m.t[2] = -cam->f30 >> (-lod + 6);
+                } else {
+                    gte_ldclmv(&m);
+                    gte_rtir();
+                    gte_stclmv(&O2->m);
+                    gte_ldclmv((char *)&m + 2);
+                    gte_rtir();
+                    gte_stclmv((char *)&O2->m + 2);
+                    gte_ldclmv((char *)&m + 4);
+                    gte_rtir();
+                    gte_stclmv((char *)&O2->m + 4);
+                }
+                gte_SetRotMatrix(rot2);
+                gte_ldclmv(&m);
+                gte_rtir();
+                gte_stclmv(&O2->m2);
+                gte_ldclmv((char *)&m + 2);
+                gte_rtir();
+                gte_stclmv((char *)&O2->m2 + 2);
+                gte_ldclmv((char *)&m + 4);
+                gte_rtir();
+                gte_stclmv((char *)&O2->m2 + 4);
+                arg3 = O2 + 1;
+            } else {
+                gte_ldclmv(&m);
+                gte_rtir();
+                gte_stclmv(&O3->m);
+                gte_ldclmv((char *)&m + 2);
+                gte_rtir();
+                gte_stclmv((char *)&O3->m + 2);
+                gte_ldclmv((char *)&m + 4);
+                gte_rtir();
+                gte_stclmv((char *)&O3->m + 4);
+                gte_SetRotMatrix(rot2);
+                gte_ldclmv(&m);
+                gte_rtir();
+                gte_stclmv(&O3->m2);
+                gte_ldclmv((char *)&m + 2);
+                gte_rtir();
+                gte_stclmv((char *)&O3->m2 + 2);
+                gte_ldclmv((char *)&m + 4);
+                gte_rtir();
+                gte_stclmv((char *)&O3->m2 + 4);
+                arg4 = O3 + 1;
+            }
+        }
+    }
+    O1->lod = -1;
+    O2->lod = -1;
+    O3->lod = -1;
+    O4->model = 0;
+}
+#undef EN
+#undef TB
+#undef O1
+#undef O2
+#undef O3
+#undef O4
+#undef MK
 
 int func_8010817C(int a0, int a1, int a2, int *a3)
 {

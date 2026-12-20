@@ -1714,14 +1714,52 @@ int func_8005EAB8(int a0, int a1, int a2) {
     *p = 0xFFE;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EB20);
+/* Fades `count` 15-bit colours from src into dst towards the far colour (the
+   three bytes at arg3, scaled by 16) by the factor val, keeping bit 15. A
+   zero colour stays zero. */
+void func_8005EB20(unsigned short *dst, unsigned short *src, int count, int arg3, int val)
+{
+    int i;
+    unsigned int v;
+    unsigned int r;
+    unsigned char *p = (unsigned char *)arg3;
+    unsigned int a, b, c;
+
+    a = p[0] << 4;
+    b = p[1] << 4;
+    c = p[2] << 4;
+    gte_ctc2(a, 21);
+    gte_ctc2(b, 22);
+    gte_ctc2(c, 23);
+    gte_mtc2(val, 8);
+
+    for (i = 0; i < count; i++)
+    {
+        v = *src++;
+        if (v != 0)
+        {
+            gte_mtc2(v, 28);
+            gte_nop();
+            gte_intpl();
+            gte_mfc2(r, 29);
+            if (v & 0x8000)
+            {
+                r |= 0x8000;
+            }
+        }
+        else
+        {
+            r = 0;
+        }
+        *dst++ = r;
+    }
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_8002456C);
 
 extern char D_8002456C[];
 extern char D_800BCDCC[];
 extern int printf(const char *fmt, ...);
-extern void func_8005EB20(unsigned short *dst, unsigned short *src, int len, int a, int b);
 
 void func_8005EBB8(int arg0, short *p, int n)
 {
@@ -5025,62 +5063,6 @@ extern void *D_800B2C60[];
    parts without animation. Each is culled against the view by its radius
    projected at its depth. Every list ends with a marker.
    cam->f20, f22 and the filter axes are read as unsigned and cast back. */
-typedef struct {
-    s16 f0;
-    s16 radius;
-    void *mesh[3];
-} DrawModel;
-
-typedef struct {
-    char pad0[0xC];
-    DrawModel **near;
-    char pad10[4];
-    DrawModel **far;
-} DrawTables;
-
-typedef struct {
-    u8 f0;
-    u16 f2;
-    DrawModel **slot;
-    s32 lod;
-    void *mesh;
-    DrawModel *model;
-    MATRIX m;
-    void *f34;
-} DrawPlain;
-
-typedef struct {
-    s32 lod;
-    void *f4[2];
-    void *fC, *f10, *f14;
-    DrawModel *f18[2];
-    DrawModel *f20, *f24, *f28;
-    void *f2C[10];
-    s32 depth;
-    MATRIX m;
-    MATRIX m2;
-    AxisFilter *filter;
-    void *f9C;
-} DrawParts;
-
-typedef struct {
-    u8 f0;
-    u16 f2;
-    DrawModel **slot;
-    s16 x, y, z;
-    DrawModel *model;
-} DrawFar;
-
-typedef struct {
-    s32 id;
-    s16 x, y;
-} DrawMark;
-
-typedef struct {
-    s32 count;
-    DrawMark marks[1];
-} DrawMarks;
-
 #define TB ((DrawTables *)arg0)
 #define O1 ((DrawPlain *)arg2)
 #define O2 ((DrawParts *)arg3)
