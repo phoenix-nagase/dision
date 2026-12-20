@@ -80,3 +80,23 @@ At 800E23FC, `runActiveDrawScripts` visits three banks, scanning slots 0 through
 | 6 | 24 |
 
 For each embedded list the script lengths in commands are 215, 27, 6, 18, 12, 61, 43 and 43. The eighth terminator ends 10596 bytes from the list base. The next 12 bytes are zero. Their ownership is uncertain. Check the final terminator and each offset before decoding a list from an external disc.
+
+## Boot sound banks
+
+The boot program tracks 16 VAB slots. The byte states at `0x801CEBF8` are
+free (0), ready (1) and pending (2). The body sizes at `0x801CEC10` and SPU
+addresses at `0x801CEC58` are parallel arrays of 32-bit words. The count at
+`0x801CEC50` is a halfword. Keep the gaps between these objects independent.
+
+The normal opener supplies an allocation callback. The sticky opener uses
+a caller-supplied SPU address. For a pending slot, `SsVabTransBody` selects
+the transfer address, calls `SpuWrite` and marks the bank ready. A ready
+slot alone does not prove the hardware transfer has completed. Test the
+transfer status separately. A host implementation should reject indices
+outside 0–15 before indexing. Retail rejects 16 in `SsVabClose` but allows
+it through the initial check in `SsVabTransBody`.
+
+The SPU register code uses a biased base at `0x801CEC20`. Halfword indices
+`0xCA` through `0xCD` address `0x801CEDB4` through `0x801CEDBA`. Host code
+should use the effective register addresses without indexing past the
+bank size array.

@@ -611,9 +611,9 @@ extern int ReadInitPadFlag(void);
 extern void func_800AFA4C(void);
 extern int InitPAD2(char *, int, char *, int);
 extern int StartPAD2(void);
-extern void PAD_init2();
-extern void _patch_pad();
-extern void _remove_ChgclrPAD();
+extern void PAD_init2(int, int, int, int);
+extern void _patch_pad(void);
+extern void _remove_ChgclrPAD(void);
 s32 func_800AFD08(s32, s32 *);
 
 #endif /* ACE3_FUNCTIONS_H */

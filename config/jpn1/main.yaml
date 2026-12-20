@@ -200,6 +200,13 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
       - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: game_801233E8}
       - {start: 0x74F88, type: bss, vram: 0x801C9D00, name: sdk_bss}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: libsnd_vs_vab}
+      - {start: 0x74F88, type: bss, vram: 0x801CEC08, name: before_vab_sizes}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: libsnd_vs_vtb}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC50, name: libsnd_vm_init}
+      - {start: 0x74F88, type: bss, vram: 0x801CEC54, name: before_vab_addresses}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC58, name: libsnd_vs_vh2}
+      - {start: 0x74F88, type: bss, vram: 0x801CEC98, name: after_vab_addresses}
       - {start: 0x74F88, type: .bss, vram: 0x801CEDF8, name: libpad_waitrc2}
 
   - [0x75000]

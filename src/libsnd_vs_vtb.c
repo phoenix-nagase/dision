@@ -1,12 +1,11 @@
 #include "common.h"
+#include "vab.h"
 
-extern unsigned char D_801CEBF8[];
-extern unsigned int D_801CEC58[];
-extern unsigned int D_801CEC10[];
+unsigned int vabBodySize[VAB_SLOTS] __attribute__((section(".bss"))) = {0}; /* FAKE(section): cleared SDK storage. */
+
 extern int SpuSetTransferMode(int);
 extern unsigned int SpuSetTransferStartAddr(unsigned int);
-extern unsigned int SpuRead(unsigned char *, unsigned int); /* SpuWrite in this SDK */
-extern void _spu_setInTransfer(int);
+extern unsigned int SpuWrite(unsigned char *, unsigned int);
 
 int SsVabTransBody(unsigned char *data, short vab)
 {
@@ -14,21 +13,21 @@ int SsVabTransBody(unsigned char *data, short vab)
     unsigned int addr;
 
     /* Retail accepts 16 here even though SsVabClose rejects it. */
-    if ((unsigned short)vab >= 0x11)
+    if ((unsigned short)vab > VAB_SLOTS)
         goto fail; /* FAKE(goto): all failures reset the transfer flag. */
 
     idx = (short)vab;
-    if (D_801CEBF8[idx] != 2)
+    if (vabState[idx] != VAB_PENDING)
         goto fail;
 
-    addr = D_801CEC58[idx];
+    addr = vabSpuAddress[idx];
 
     SpuSetTransferMode(0);
     if (!SpuSetTransferStartAddr(addr))
         goto fail;
 
-    SpuRead(data, D_801CEC10[idx]);
-    D_801CEBF8[idx] = 1;
+    SpuWrite(data, vabBodySize[idx]);
+    vabState[idx] = VAB_READY;
     return idx;
 
 fail:

@@ -1,22 +1,22 @@
 #include "common.h"
+#include "vab.h"
+
+unsigned char vabState[VAB_SLOTS] __attribute__((section(".bss"))) = {0}; /* FAKE(section): cleared SDK storage. */
 
 extern void SpuFree(unsigned int);
-extern unsigned char D_801CEBF8[];
-extern unsigned int D_801CEC58[];
-extern unsigned short D_801CEC50;
 
 void SsVabClose(short vab)
 {
     int v;
 
-    if ((unsigned short)vab >= 0x10)
+    if ((unsigned short)vab >= VAB_SLOTS)
         return;
 
     v = (short)vab;
-    if (D_801CEBF8[v] != 1)
+    if (vabState[v] != VAB_READY)
         return;
 
-    SpuFree(D_801CEC58[v]);
-    D_801CEBF8[v] = 0;
-    D_801CEC50 = D_801CEC50 - 1;
+    SpuFree(vabSpuAddress[v]);
+    vabState[v] = VAB_FREE;
+    vabCount = vabCount - 1;
 }

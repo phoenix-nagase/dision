@@ -6,19 +6,19 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-unsigned int SpuRead(unsigned char *a, unsigned int size);   /* SpuWrite */
-extern int D_8019490C;   /* _spu_inTransfer */
-extern volatile int D_80194910;   /* _spu_transferCallback */
+unsigned int SpuWrite(unsigned char *a, unsigned int size);
+extern int spuTransferComplete;
+extern volatile int spuTransferCallback;
 int _spu_Fw(int a, int b);
 
-/* Clamps size to 0x7EFF0 and passes it on; D_8019490C is cleared when D_80194910 is 0. */
-unsigned int SpuRead(unsigned char *a, unsigned int size) {
+/* Clamps size to 0x7EFF0 and passes it on; spuTransferComplete is cleared when spuTransferCallback is 0. */
+unsigned int SpuWrite(unsigned char *a, unsigned int size) {
     if (size > 0x7EFF0) {
         size = 0x7EFF0;
     }
     _spu_Fw((int)a, size);
-    if (D_80194910 == 0) {
-        D_8019490C = 0;
+    if (spuTransferCallback == 0) {
+        spuTransferComplete = 0;
     }
     return size;
 }
