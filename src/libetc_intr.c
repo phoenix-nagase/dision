@@ -12,7 +12,7 @@ void ResetEntryInt(void);
 void InterruptCallback(int a, int b);
 unsigned short SetIntrMask(unsigned short value);
 void VSyncCallbacks(void);
-extern IntrEnv D_801935A0;   /* intrEnv */
+extern IntrEnv intrEnv;
 extern void (**D_80194628)(void);   /* intr_callbacks_ptr */
 extern volatile unsigned int *D_80194634;   /* intr_dpcr_reg */
 extern volatile unsigned short *D_80194630;   /* intr_i_mask_reg */
@@ -58,7 +58,7 @@ int RestartCallback(void) {
 }
 
 int CheckCallback(void) {
-    return D_801935A0.inInterrupt;
+    return intrEnv.inInterrupt;
 }
 
 unsigned short GetIntrMask(void) {
@@ -76,26 +76,26 @@ unsigned short SetIntrMask(unsigned short value) {
 /* startIntr */
 IntrEnv *func_8012CADC(void)
 {
-    if (D_801935A0.started)
+    if (intrEnv.started)
         return 0;
 
     *D_8019462C = *D_80194630 = 0;
     *D_80194634 = 0x33333333;
 
-    func_8012CFE4((int *)&D_801935A0, sizeof(D_801935A0) / sizeof(int));
-    if (setjmp(D_801935A0.jmpbuf))
+    func_8012CFE4((int *)&intrEnv, sizeof(intrEnv) / sizeof(int));
+    if (setjmp(intrEnv.jmpbuf))
         func_8012CBB4();
 
-    D_801935A0.jmpbuf[1] = (int)&D_801935A0.stack[1004];
-    HookEntryInt(D_801935A0.jmpbuf);
+    intrEnv.jmpbuf[1] = (int)&intrEnv.stack[1004];
+    HookEntryInt(intrEnv.jmpbuf);
 
-    D_801935A0.started = 1;
+    intrEnv.started = 1;
     D_80194628[5] = (void (*)(void))startIntrVSync();
     D_80194628[1] = (void (*)(void))startIntrDMA();
         ((void (*)())_96_remove)((void *)D_80194628);
     ExitCriticalSection();
 
-    return &D_801935A0;
+    return &intrEnv;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CBB4);
@@ -105,31 +105,31 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CD84);
 /* stopIntr: unhooks the handler and masks every interrupt, saving the
    masks for restartIntr. */
 IntrEnv *func_8012CECC(void) {
-    if (D_801935A0.started == 0)
+    if (intrEnv.started == 0)
         return 0;
 
     EnterCriticalSection();
-    D_801935A0.saveMask = *D_80194630;
-    D_801935A0.savePcr = *D_80194634;
+    intrEnv.saveMask = *D_80194630;
+    intrEnv.savePcr = *D_80194634;
     *D_8019462C = *D_80194630 = 0;
     *D_80194634 &= 0x77777777;
     ResetEntryInt();
-    D_801935A0.started = 0;
-    return &D_801935A0;
+    intrEnv.started = 0;
+    return &intrEnv;
 }
 
 /* restartIntr: hooks the handler again and restores the masks stopIntr
    saved. */
 IntrEnv *func_8012CF6C(void) {
-    if (D_801935A0.started)
+    if (intrEnv.started)
         return 0;
 
-    HookEntryInt(D_801935A0.jmpbuf);
-    D_801935A0.started = 1;
-    *D_80194630 = D_801935A0.saveMask;
-    *D_80194634 = D_801935A0.savePcr;
+    HookEntryInt(intrEnv.jmpbuf);
+    intrEnv.started = 1;
+    *D_80194630 = intrEnv.saveMask;
+    *D_80194634 = intrEnv.savePcr;
     ExitCriticalSection();
-    return &D_801935A0;
+    return &intrEnv;
 }
 
 /* memclr (the object's static): clears n words from p. The count is

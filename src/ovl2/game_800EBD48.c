@@ -239,7 +239,7 @@ int func_800ECEC8(int *p)
             func_800AFD08(a, s);
             a = s;
         }
-        func_800271A0(a);
+        uploadTim((void *)a);
         func_800A8194(0);
     }
     func_80027538(s);
@@ -254,11 +254,11 @@ void func_800ECF88(int arg)
     if (*(int *)arg == 0x1A7A6C55)
     {
         func_800AFD08(arg, s0);
-        func_800271A0(s0);
+        uploadTim((void *)s0);
     }
     else
     {
-        func_800271A0(arg);
+        uploadTim((void *)arg);
     }
     func_800A8194(0);
     func_80027538(s0);

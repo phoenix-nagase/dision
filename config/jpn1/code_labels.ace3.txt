@@ -11,3 +11,6 @@ isoDirId = cdIsoCache + 0x600;
 isoDirParent = cdIsoCache + 0x604;
 isoDirExtent = cdIsoCache + 0x608;
 isoSector = cdIsoCache + 0x1C00;
+intrActive = intrEnv + 0x2;
+intrHandlers = intrEnv + 0x4;
+intrEnabledMask = intrEnv + 0x30;

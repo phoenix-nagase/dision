@@ -826,11 +826,11 @@ void func_800D8CEC(s32 arg)
     if (*(s32 *)arg == 0x1A7A6C55)
     {
         func_800AFD08((void *)arg, r);
-        func_800271A0(r);
+        uploadTim((void *)r);
     }
     else
     {
-        func_800271A0(arg);
+        uploadTim((void *)arg);
     }
     func_800A8194(0);
     func_80027538(r);

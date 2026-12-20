@@ -11,7 +11,7 @@ extern void func_80025DDC(void);
 extern void func_80025E38(void);
 extern void func_80025EA0(void);
 extern int func_800267A8(unsigned char *a0, unsigned char *a1);
-extern int func_800271A0(int);
+extern void uploadTim(void *tim);
 extern int func_80027478(int);
 extern void initTextQueue(void);
 extern int queueText(int, int, char *);

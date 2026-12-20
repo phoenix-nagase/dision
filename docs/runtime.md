@@ -157,3 +157,26 @@ mode of `0x80` to `CdRead`. It checks for a zero sync result.
 Boot sound initialization also clears 32 rows of 16 words at `801CDBC8`.
 The clear loop establishes the extent and iteration order. The purpose
 of the individual words remains unknown.
+
+## Interrupt and SPU storage in the loaded image
+
+The boot interrupt environment starts at `801935A0` and ACE3 uses
+`800B50AC`. Each occupies 4,200 bytes. Startup clears the environment,
+sets up a saved context at offset `0x38` and installs a stack pointer
+at word 1004 of the 1024-word stack starting at offset `0x68`. A host
+must supply its own interrupt and context handling. The saved addresses
+are meaningful only in the PS1 address space.
+
+`SpuWrite0` and `SpuClearReverbWorkArea` share a 1,024-byte zero source
+per executable at `80194948` and `800B4834` respectively for boot and
+ACE3. Both transfer in chunks of up to 1,024 bytes. These buffers and
+the interrupt environments are zero-filled in the disc images.
+
+## Overlay 4 indexed image
+
+The call at `800CEE4C` passes `800CF4D0` to the resident `uploadTim`
+routine at `800271A0`. The TIM has a 16-color palette at VRAM (384, 97)
+and a 4-bit image at (384, 0). The image width is 32 VRAM words, or
+128 pixels, and its height is 96. The header and two blocks occupy
+6,208 bytes. The original disc supplies the image. The uploader submits
+pixels before the palette even though the palette appears first in the file.

@@ -197,8 +197,12 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0x16618, data]
+      - [0x735A0, .data, interrupt_state]
+      - [0x74608, data]
       - [0x7467C, .data, libetc_intr_dma]
       - [0x7469C, data]
+      - [0x74948, .data, spu_zero]
+      - [0x74D48, data]
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
       - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: game_801233E8}
       - {start: 0x74F88, type: bss, vram: 0x801C9D00, name: sdk_bss}
