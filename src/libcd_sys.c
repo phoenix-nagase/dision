@@ -40,7 +40,24 @@ CdlLOC *CdLastPos(void) {
     return (CdlLOC *)&D_801931C8;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdReset);
+void CD_initintr(void);
+int CD_init(void);
+int CD_initvol(void);
+
+int CdReset(int mode)
+{
+    if (mode == 2) {
+        CD_initintr();
+        return 1;
+    }
+    if (CD_init() != 0)
+        return 0;
+    if (mode == 1) {
+        if (CD_initvol() != 0)
+            return 0;
+    }
+    return 1;
+}
 
 void CdFlush(void) {
     CD_flush();
@@ -122,7 +139,10 @@ int CdGetSector2(void *madr, int size) {
     return CD_getsector2((int)madr, size) == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdDataCallback);
+DmaHandler CdDataCallback(DmaHandler func)
+{
+    return DMACallback(3, func);
+}
 
 int CdDataSync(int mode) {
     return CD_datasync(mode);

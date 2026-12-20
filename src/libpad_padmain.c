@@ -1,18 +1,48 @@
 #include "common.h"
+#include "psyq/libapi.h"
+
+void ChangeClearRCnt(int, int);
+void SysDeqIntRP(int, void *);
+extern volatile int *D_80194F08;
+extern void (*D_80194ED0)(void);
+extern int D_80194F10;
+extern int D_801CEDC8;
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", PadEnableCom);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padSetVsyncParam);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", func_80134A2C);
+int func_80134A2C(void)
+{
+    volatile int *irq = D_80194F08;
+
+    if (!(irq[1] & 1))
+        return 0;
+    if (!(irq[0] & 1))
+        return 0;
+    if (D_80194ED0)
+        D_80194ED0();
+    return 1;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", func_80134A94);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padChkVsync);
+int _padChkVsync(void)
+{
+    int pending = D_80194F10;
+    D_80194F10 = 0;
+    return pending;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padStartCom);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padStopCom);
+void _padStopCom(void)
+{
+    EnterCriticalSection();
+    ChangeClearRCnt(3, 1);
+    SysDeqIntRP(2, &D_801CEDC8);
+    ExitCriticalSection();
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padInitSioMode);
 
@@ -23,7 +53,6 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padSioRW);
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padSioRW2);
 
 extern int chkRC2wait(void);
-extern volatile int *D_80194F08;
 extern volatile unsigned short *D_80194F0C;
 
 int _padClrIntSio0(void)
@@ -44,4 +73,10 @@ int _padClrIntSio0(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padWaitRXready);
+void _padWaitRXready(void)
+{
+    volatile unsigned short *port = D_80194F0C;
+
+    while (!(port[2] & 2)) {
+    }
+}

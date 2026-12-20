@@ -2,6 +2,14 @@
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_ssstop", _SsSndStop);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_ssstop", SsSeqStop);
+void _SsSndStop(short, short);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_ssstop", SsSepStop);
+void SsSeqStop(short seq)
+{
+    _SsSndStop(seq, 0);
+}
+
+void SsSepStop(short sep, short seq)
+{
+    _SsSndStop(sep, seq);
+}

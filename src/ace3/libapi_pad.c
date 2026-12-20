@@ -62,7 +62,16 @@ int StartPAD(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", StopPAD);
+void DisablePAD(void);
+void StopPAD2(void);
+
+void StopPAD(void)
+{
+    DisablePAD();
+    StopPAD2();
+    func_800AFAC4();
+    D_800BCB34 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", func_800AFA4C);
 

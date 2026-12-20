@@ -6,7 +6,7 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-void _SpuDataCallback(int);
+void _SpuDataCallback(DmaHandler);
 extern int D_800B474C;   /* _spu_EVdma */
 extern volatile int D_800B4800;   /* _spu_IRQCallback */
 extern int D_800B47B4;   /* _spu_isCalled */

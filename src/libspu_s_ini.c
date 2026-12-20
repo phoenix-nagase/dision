@@ -9,7 +9,7 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-void _SpuDataCallback(int);
+void _SpuDataCallback(DmaHandler);
 extern int D_80194860;   /* _spu_EVdma */
 void _spu_FiDMA(void);
 extern int D_801948C8;   /* _spu_isCalled */
@@ -21,7 +21,7 @@ void SpuStart(void) {
     if (D_801948C8 == 0) {
         D_801948C8 = 1;
         EnterCriticalSection();
-        _SpuDataCallback((int)_spu_FiDMA);
+        _SpuDataCallback(_spu_FiDMA);
         D_80194860 = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
         EnableEvent(D_80194860);
         ExitCriticalSection();

@@ -6,9 +6,8 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-void DMACallback(int a, int b);
-void _SpuDataCallback(int);
+void _SpuDataCallback(DmaHandler);
 
-void _SpuDataCallback(int value) {
+void _SpuDataCallback(DmaHandler value) {
     DMACallback(4, value);
 }
