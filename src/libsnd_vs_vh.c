@@ -1,11 +1,21 @@
 #include "common.h"
+#include "vab.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_vs_vh", SsVabOpenHeadSticky);
+int useVabAddress(int size, int address, int bank);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_vs_vh", SsVabFakeHead);
+short SsVabOpenHeadSticky(u8 *header, short bank, int address)
+{
+    return _SsVabOpenHeadWithMode(header, bank, useVabAddress, address);
+}
 
-int func_80131420(int a0, int a1) {
-    return a1;
+short SsVabFakeHead(u8 *header, short bank, int address)
+{
+    return _SsVabOpenHeadWithMode(header, bank, useVabAddress, address);
+}
+
+int useVabAddress(int size, int address, int bank)
+{
+    return address;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_vs_vh", _SsVabOpenHeadWithMode);

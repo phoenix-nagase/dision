@@ -44,7 +44,7 @@ typedef struct {
 } BootRect;
 
 typedef struct {
-    s16 f0, vabId;
+    s16 masterVolume, vabId;
     u8 f4[0x70];
 } BootAudio;
 
@@ -103,7 +103,7 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", main);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80123BEC);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80123E14);
+INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", initBootDisplayAndAudio);
 
 u16 func_80124030(void)
 {
@@ -115,7 +115,7 @@ u16 func_80124030(void)
     return D_80194F48;
 }
 
-void func_80124060(BootState *state)
+void shutdownBootDevices(BootState *state)
 {
     BootAudio *audio = &state->audio;
 

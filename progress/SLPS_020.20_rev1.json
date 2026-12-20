@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 571852,
-"total_data": 1230108,
-"matched_data": 351048,
+"matched_code": 572152,
+"total_data": 1230106,
+"matched_data": 351194,
 "total_functions": 3049,
-"matched_functions": 2027,
-"complete_code": 16620,
-"complete_data": 33596,
-"total_units": 245,
-"complete_units": 79,
-"fuzzy_match_percent": 58.476357984293195,
-"matched_code_percent": 58.476357984293195,
-"matched_data_percent": 28.537982030846074,
-"matched_functions_percent": 66.48081338143653,
-"complete_code_percent": 1.6995255235602094,
-"complete_data_percent": 2.731142306204008
+"matched_functions": 2032,
+"complete_code": 16840,
+"complete_data": 33740,
+"total_units": 248,
+"complete_units": 81,
+"fuzzy_match_percent": 58.50703534031414,
+"matched_code_percent": 58.50703534031414,
+"matched_data_percent": 28.549897325921506,
+"matched_functions_percent": 66.64480157428665,
+"complete_code_percent": 1.7220222513089005,
+"complete_data_percent": 2.7428530549399808
 },
 "units": [
 {
@@ -68,7 +68,7 @@
 }
 },
 {
-"name": "func_80123E14",
+"name": "initBootDisplayAndAudio",
 "size": 540,
 "fuzzy_match_percent": 0.0,
 "metadata": {
@@ -84,7 +84,7 @@
 }
 },
 {
-"name": "func_80124060",
+"name": "shutdownBootDevices",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3888,8 +3888,8 @@
 "total_code": 836,
 "matched_code": 0,
 "matched_code_percent": 0.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 2,
+"matched_data": 2,
 "matched_data_percent": 100.0,
 "total_functions": 1,
 "matched_functions": 0,
@@ -3897,11 +3897,17 @@
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
-"complete_data_percent": 100.0,
+"complete_data_percent": 0.0,
 "total_units": 1,
 "complete_units": 0
 },
-"sections": [],
+"sections": [
+{
+"name": ".bss",
+"size": 2,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "_SsVmInit",
@@ -4216,20 +4222,26 @@
 "total_code": 128,
 "matched_code": 128,
 "matched_code_percent": 100.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 16,
+"matched_data": 16,
 "matched_data_percent": 100.0,
 "total_functions": 1,
 "matched_functions": 1,
 "matched_functions_percent": 100.0,
 "complete_code": 128,
 "complete_code_percent": 100.0,
-"complete_data": 0,
+"complete_data": 16,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".bss",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "SsVabClose",
@@ -4252,16 +4264,16 @@
 {
 "name": "main/libsnd_vs_vh",
 "measures": {
-"fuzzy_match_percent": 0.7299270072992701,
+"fuzzy_match_percent": 10.218978102189782,
 "total_code": 1096,
-"matched_code": 8,
-"matched_code_percent": 0.7299270072992701,
+"matched_code": 112,
+"matched_code_percent": 10.218978102189782,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 4,
-"matched_functions": 1,
-"matched_functions_percent": 25.0,
+"matched_functions": 3,
+"matched_functions_percent": 75.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -4274,7 +4286,7 @@
 {
 "name": "SsVabOpenHeadSticky",
 "size": 52,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733880
 }
@@ -4282,13 +4294,13 @@
 {
 "name": "SsVabFakeHead",
 "size": 52,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733932
 }
 },
 {
-"name": "func_80131420",
+"name": "useVabAddress",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4316,44 +4328,50 @@
 {
 "name": "main/libsnd_vs_vh2",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 156,
-"matched_code": 0,
-"matched_code_percent": 0.0,
-"total_data": 0,
-"matched_data": 0,
+"matched_code": 156,
+"matched_code_percent": 100.0,
+"total_data": 64,
+"matched_data": 64,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 156,
+"complete_code_percent": 100.0,
+"complete_data": 64,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".bss",
+"size": 64,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "SsVabOpenHead",
 "size": 52,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733720
 }
 },
 {
-"name": "func_8013134C",
+"name": "allocateVabBody",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733772
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4368,20 +4386,26 @@
 "total_code": 192,
 "matched_code": 192,
 "matched_code_percent": 100.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 64,
+"matched_data": 64,
 "matched_data_percent": 100.0,
 "total_functions": 1,
 "matched_functions": 1,
 "matched_functions_percent": 100.0,
 "complete_code": 192,
 "complete_code_percent": 100.0,
-"complete_data": 0,
+"complete_data": 64,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".bss",
+"size": 64,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "SsVabTransBody",
@@ -4612,29 +4636,29 @@
 {
 "name": "main/libspu_s_it",
 "measures": {
-"fuzzy_match_percent": 37.5,
+"fuzzy_match_percent": 100.0,
 "total_code": 64,
-"matched_code": 24,
-"matched_code_percent": 37.5,
+"matched_code": 64,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 1,
-"matched_functions_percent": 50.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 64,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_spu_setInTransfer",
 "size": 40,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148743256
 }
@@ -4649,7 +4673,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -5016,7 +5040,7 @@
 "sections": [],
 "functions": [
 {
-"name": "SpuRead",
+"name": "SpuWrite",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -6086,13 +6110,13 @@
 }
 },
 {
-"name": "main/data/sdk_bss.bss",
+"name": "main/data/after_vab_addresses.bss",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 20728,
+"total_data": 352,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -6108,7 +6132,118 @@
 "sections": [
 {
 "name": ".bss",
-"size": 20728,
+"size": 352,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/before_vab_addresses.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/before_vab_sizes.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 8,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/sdk_bss.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 20216,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 20216,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -32941,21 +33076,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 15156,
-"total_data": 637904,
-"matched_data": 214428,
+"matched_code": 15456,
+"total_data": 637902,
+"matched_data": 214574,
 "total_functions": 367,
-"matched_functions": 168,
-"complete_code": 5400,
-"complete_data": 140,
-"total_units": 95,
-"complete_units": 34,
-"fuzzy_match_percent": 19.487733374479248,
-"matched_code_percent": 19.487733374479248,
-"matched_data_percent": 33.6144623642429,
-"matched_functions_percent": 45.776566757493185,
-"complete_code_percent": 6.943372936275266,
-"complete_data_percent": 0.0219468760189621
+"matched_functions": 173,
+"complete_code": 5620,
+"complete_data": 284,
+"total_units": 98,
+"complete_units": 36,
+"fuzzy_match_percent": 19.873476315383428,
+"matched_code_percent": 19.873476315383428,
+"matched_data_percent": 33.63745528309991,
+"matched_functions_percent": 47.13896457765667,
+"complete_code_percent": 7.226251092938332,
+"complete_data_percent": 0.04452094522356099
 }
 },
 {

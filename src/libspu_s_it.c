@@ -1,10 +1,17 @@
 #include "common.h"
 
-extern int D_8019490C;
+extern int spuTransferComplete;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_s_it", _spu_setInTransfer);
+void _spu_setInTransfer(int mode)
+{
+    if (mode == 1) {
+        spuTransferComplete = 0;
+    } else {
+        spuTransferComplete = 1;
+    }
+}
 
 int _spu_getInTransfer(void)
 {
-    return (D_8019490C ^ 1) != 0;
+    return (spuTransferComplete ^ 1) != 0;
 }

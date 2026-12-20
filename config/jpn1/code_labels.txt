@@ -1,0 +1,3 @@
+/* A biased base for halfword indexing. This is not separate storage.
+ * The buffered noise and reverb registers use indices 0xCA through 0xCD. */
+spuBufferedRegisterBase = vabBodySize + 0x10;

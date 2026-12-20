@@ -10,7 +10,7 @@
 #include "sdk_internal.h"
 
 extern int D_80194860;   /* _spu_EVdma */
-extern int D_8019490C;   /* _spu_inTransfer */
+extern int spuTransferComplete;
 extern int D_80194868;   /* _spu_trans_mode */
 
 /* Returns 1 if a transfer is already flagged done; otherwise polls, waiting
@@ -19,15 +19,15 @@ int SpuIsTransferCompleted(int arg)
 {
     int result;
 
-    if (D_80194868 == 1 || D_8019490C == 1)
+    if (D_80194868 == 1 || spuTransferComplete == 1)
         return 1;
 
     result = TestEvent(D_80194860);
     if (arg == 1) {
         while (result == 0)
             result = TestEvent(D_80194860);
-        D_8019490C = 1;
+        spuTransferComplete = 1;
     } else if (result == 1) {
-        D_8019490C = result;
+        spuTransferComplete = result;
     }
 }
