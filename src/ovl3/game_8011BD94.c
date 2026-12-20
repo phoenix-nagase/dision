@@ -5,8 +5,6 @@
 
 /* Used by this file alone; defined in another. */
 extern struct S_800BD054 *D_800BD054;
-extern char D_8011E98C[];
-extern char D_8011E994[];
 extern Ovl3State *D_800BD050;
 
 extern Unk800BCE60 *D_800BCE60;
@@ -229,10 +227,13 @@ INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011E474);
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011E744);
 
+static RECT uploadLeft = {320, 0, 160, 512};
+static RECT uploadRight = {480, 256, 96, 256};
+
 int func_8011E7FC(void)
 {
     func_8002C6A8(0, 0);
-    func_800A8440(D_8011E98C, D_800BD050->f60);
-    func_800A8440(D_8011E994, D_800BD050->f64);
+    LoadImage(&uploadLeft, D_800BD050->f60);
+    LoadImage(&uploadRight, D_800BD050->f64);
     return 1;
 }

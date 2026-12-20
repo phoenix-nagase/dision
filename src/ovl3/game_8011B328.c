@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "ovl3/structs.h"
 
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800CBFEC);
@@ -74,4 +75,89 @@ INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B274);
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011B328", func_8011B39C);
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011B328", func_8011B690);
+/* Each coordinate is stored as a separate word. LoadImage measures widths
+ * in 16-bit VRAM words, regardless of the image's pixel format. */
+static int image0W = 32, image0H = 240, image0X = 480, image0Y = 0;
+static int image1W = 32, image1H = 240, image1X = 480, image1Y = 256;
+static int image2W = 32, image2H = 240, image2X = 672, image2Y = 0;
+static int image3W = 32, image3H = 240, image3X = 672, image3Y = 256;
+static int image4W = 64, image4H = 240, image4X = 704, image4Y = 0;
+static int image5W = 64, image5H = 240, image5X = 768, image5Y = 0;
+static int image6W = 64, image6H = 240, image6X = 704, image6Y = 256;
+/* Second copy of the palette coordinates. No known reader. */
+static int extraX = 320, extraY = 480;
+static int image7W = 64, image7H = 240, image7X = 832, image7Y = 0;
+static int image8W = 64, image8H = 240, image8X = 896, image8Y = 0;
+int ovl3PaletteX = 320, ovl3PaletteY = 480;
+static int image9W = 64, image9H = 240, image9X = 768, image9Y = 256;
+static int image10W = 64, image10H = 240, image10X = 960, image10Y = 0;
+static int image11W = 64, image11H = 240, image11X = 832, image11Y = 256;
+static int image12W = 18, image12H = 72, image12X = 896, image12Y = 352;
+static int image13W = 10, image13H = 96, image13X = 896, image13Y = 256;
+static int image14W = 32, image14H = 32, image14X = 906, image14Y = 288;
+static int image15W = 32, image15H = 32, image15X = 906, image15Y = 320;
+static int image16W = 16, image16H = 32, image16X = 938, image16Y = 320;
+static int image17W = 40, image17H = 32, image17X = 906, image17Y = 256;
+
+extern RECT ovl3UploadRects[];
+extern u_long D_800CBFEC[];
+extern u_long D_800CFBEC[];
+extern u_long D_800D37EC[];
+extern u_long D_800D73EC[];
+extern u_long D_800DAFEC[];
+extern u_long D_800E27EC[];
+extern u_long D_800EA00C[];
+extern u_long D_800F180C[];
+extern u_long D_800F902C[];
+extern u_long D_8010082C[];
+extern u_long D_8010802C[];
+extern u_long D_8010F82C[];
+extern u_long D_8011702C[];
+extern u_long D_80117A4C[];
+extern u_long D_801181CC[];
+extern u_long D_801189CC[];
+extern u_long D_801191CC[];
+extern u_long D_801195CC[];
+extern u_long D_800F900C[];
+
+#define UPLOAD_IMAGE(i, image, pixels) \
+    (r[i].x = image##X, \
+     r[i].y = image##Y, \
+     r[i].w = image##W, \
+     r[i].h = image##H, \
+     LoadImage(&r[i], pixels))
+
+void ovl3UploadImages(void)
+{
+    RECT *r = ovl3UploadRects;
+
+    UPLOAD_IMAGE(0, image0, D_800CBFEC);
+    UPLOAD_IMAGE(1, image1, D_800CFBEC);
+    UPLOAD_IMAGE(2, image2, D_800D37EC);
+    UPLOAD_IMAGE(3, image3, D_800D73EC);
+    UPLOAD_IMAGE(4, image4, D_800DAFEC);
+    UPLOAD_IMAGE(5, image5, D_800E27EC);
+    UPLOAD_IMAGE(6, image6, D_800EA00C);
+    UPLOAD_IMAGE(7, image7, D_800F180C);
+    UPLOAD_IMAGE(8, image8, D_800F902C);
+    UPLOAD_IMAGE(9, image9, D_8010082C);
+    UPLOAD_IMAGE(10, image10, D_8010802C);
+    UPLOAD_IMAGE(11, image11, D_8010F82C);
+    DrawSync(0);
+
+    UPLOAD_IMAGE(12, image12, D_8011702C);
+    UPLOAD_IMAGE(13, image13, D_80117A4C);
+    UPLOAD_IMAGE(14, image14, D_801181CC);
+    UPLOAD_IMAGE(15, image15, D_801189CC);
+    UPLOAD_IMAGE(16, image16, D_801191CC);
+    UPLOAD_IMAGE(17, image17, D_801195CC);
+
+    r[18].x = ovl3PaletteX;
+    r[18].y = ovl3PaletteY;
+    r[18].w = 16;
+    r[18].h = 1;
+    LoadImage(&r[18], D_800F900C);
+    DrawSync(0);
+}
+
+#undef UPLOAD_IMAGE

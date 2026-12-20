@@ -1,0 +1,2 @@
+LoadImage = 0x800A8440;
+DrawSync = 0x800A8194;

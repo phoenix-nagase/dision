@@ -1144,3 +1144,5 @@ func_80098414 = 0x80098414; // type:func
 func_80099428 = 0x80099428; // type:func
 func_80099750 = 0x80099750; // type:func
 func_80090210 = 0x80090210; // type:func
+padRC2Start = 0x800C7E98;
+padRC2Timeout = 0x800C7E9C;

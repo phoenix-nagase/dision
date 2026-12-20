@@ -192,6 +192,10 @@ CDK_OBJS    := $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
 
+# WAITRC2 owns two adjacent words. Keep its BSS at eight bytes in both programs.
+RC2_OBJS := $(BUILD)/src/libpad_waitrc2.c.o $(BUILD)/src/ace3/libpad_waitrc2.c.o
+$(RC2_OBJS): GAS_CFLAGS += -no-pad-sections
+
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.
 EXPAND_DIV :=
