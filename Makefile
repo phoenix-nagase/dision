@@ -222,6 +222,11 @@ $(BUILD)/angle_pairs.inc: scripts/angle_tables.py
 	@mkdir -p $(dir $@)
 	$(PYTHON) $< --pairs > $@.tmp && mv $@.tmp $@
 
+$(BUILD)/src/ace3/libgte_ratan.c.o: $(BUILD)/sdk_atan.inc
+$(BUILD)/sdk_atan.inc: scripts/angle_tables.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< --ratan > $@.tmp && mv $@.tmp $@
+
 # C goes through the period toolchain: cpp -> cc1 -> maspsx -> gas. maspsx
 # stands in for Sony's ASPSX (its delay-slot nops, load-delay nops and macro
 # expansions).

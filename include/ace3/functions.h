@@ -484,7 +484,7 @@ u8 func_800464B0(s32);
 void func_8002C7AC(s32, s32 **, void (*)(void));
 void func_80057CC4(void);
 void func_800797FC(s32);
-void func_8004CEB0(s32);
+void selectDisplayMessage(s32);
 void func_80048758(s32);
 s32 func_80051E34(s32 arg0);
 void func_8004E94C(s32);

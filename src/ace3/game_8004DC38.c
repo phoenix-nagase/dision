@@ -1670,9 +1670,9 @@ s32 func_800520C8(s32 arg0)
                 func_800797FC(o->f0);
             }
             if (D_800BCE60->f38C == 0x16 && o->f48 == 0x46) {
-                func_8004CEB0(0x2E);
+                selectDisplayMessage(0x2E);
             } else if (o->f0 & 0x80) {
-                func_8004CEB0(7);
+                selectDisplayMessage(7);
             }
         }
         func_80048758(i);
@@ -2524,7 +2524,7 @@ void func_800540E0(void)
                         if (D_800BCE60->f38C == 0x35) {
                             n = 0x20;
                         }
-                        func_8004CEB0(n);
+                        selectDisplayMessage(n);
                     }
                 }
             }
@@ -3053,7 +3053,7 @@ u8 *func_80054EBC(u8 *p)
             D_800BCEB4->f22 = 0;
             break;
         case 0x33:
-            func_8004CEB0(D_800BCEB4->f2B);
+            selectDisplayMessage(D_800BCEB4->f2B);
             break;
         case 0x34:
             D_800BCEB4->f2B = *p++;
