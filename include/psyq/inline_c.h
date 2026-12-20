@@ -259,4 +259,17 @@
         gte_stclmv((char *)(r3) + 4); \
     }
 
+/* Three rotation or interpolation outputs and four multiply inputs. */
+#define gte_stMAC123(r0, r1, r2) __asm__ volatile("mfc2 %0, $25\n\tmfc2 %1, $26\n\tmfc2 %2, $27" : "=r"(r0), "=r"(r1), "=r"(r2))
+#define gte_intpl_b() __asm__ volatile("intpl")
+#define gte_ldIR0123(r0, r1, r2, r3) __asm__ volatile("mtc2 %0, $8\n\tmtc2 %1, $9\n\tmtc2 %2, $10\n\tmtc2 %3, $11" : : "r"(r0), "r"(r1), "r"(r2), "r"(r3))
+
+/* Load the light source matrix from five packed words. */
+#define gte_SetLightMatrix(r0) __asm__ volatile( \
+    "lw $12, 0(%0)\n\tlw $13, 4(%0)\n\tctc2 $12, $8\n\t" \
+    "ctc2 $13, $9\n\tlw $12, 8(%0)\n\tlw $13, 12(%0)\n\t" \
+    "lw $14, 16(%0)\n\tctc2 $12, $10\n\tctc2 $13, $11\n\t" \
+    "ctc2 $14, $12" \
+    : : "r"(r0) : "$12", "$13", "$14")
+
 #endif

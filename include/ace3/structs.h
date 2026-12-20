@@ -320,7 +320,9 @@ typedef struct {
     Unk800BCE54_28 *f28;
     char pad2C[0x20];
     MATRIX f4C;
-    char pad6C[0x20];
+    char pad6C[0xC];
+    SVECTOR f78;
+    char pad80[0xC];
     MATRIX f8C;
     s32 fAC, fB0, fB4;
     char padB8[0x244 - 0xB8];
