@@ -1,13 +1,13 @@
 #include "common.h"
 
-extern unsigned int D_800C7E9C;
-extern unsigned int D_800C7E98;
+unsigned int padRC2Start __attribute__((section(".bss"))) = 0; /* FAKE(section): Keep the timer in cleared RAM. */
+unsigned int padRC2Timeout __attribute__((section(".bss"))) = 0; /* FAKE(section): Keep the timer in cleared RAM. */
 
 void setRC2wait(unsigned int ticks)
 {
     int v = *(volatile unsigned short *)0x1F801120;
-    D_800C7E9C = ticks;
-    D_800C7E98 = v;
+    padRC2Timeout = ticks;
+    padRC2Start = v;
 }
 
 int chkRC2wait(void)
@@ -18,7 +18,8 @@ int chkRC2wait(void)
 
     s = *p;
     cnt = s;
-    if (cnt < D_800C7E98) {
+    /* A wrap uses the target register, or 65536 when it is zero. */
+    if (cnt < padRC2Start) {
         volatile unsigned short *q = (volatile unsigned short *)0x1F801128;
         if (*q) {
             cnt += *q;
@@ -26,7 +27,8 @@ int chkRC2wait(void)
             cnt += 0x10000;
         }
     }
+    /* Convert a full-rate counter to the same units as the /8 clock. */
     return !(*(volatile unsigned short *)0x1F801124 & 0x200)
-        ? D_800C7E9C <= ((cnt - D_800C7E98) >> 3)
-        : D_800C7E9C <= (cnt - D_800C7E98);
+        ? padRC2Timeout <= ((cnt - padRC2Start) >> 3)
+        : padRC2Timeout <= (cnt - padRC2Start);
 }

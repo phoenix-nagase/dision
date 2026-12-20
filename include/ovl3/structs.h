@@ -86,7 +86,8 @@ typedef struct {
     int state;
     char pad4[0x40];
     short s[8];
-    int f54, f58, f5C, f60, f64;
+    int f54, f58, f5C;
+    u_long *f60, *f64;
 } Ovl3State;
 
 #endif /* OVL3_STRUCTS_H */

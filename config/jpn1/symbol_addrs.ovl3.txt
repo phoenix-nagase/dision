@@ -9,3 +9,10 @@ func_8011C05C = 0x8011C05C; // type:func
 func_8011D474 = 0x8011D474; // type:func
 func_8011BD94 = 0x8011BD94; // type:func
 func_8011C100 = 0x8011C100; // type:func
+
+ovl3UploadImages = 0x8011B690; // type:func
+LoadImage = 0x800A8440; // type:func absolute:True
+DrawSync = 0x800A8194; // type:func absolute:True
+ovl3PaletteX = 0x8011E8F4;
+ovl3PaletteY = 0x8011E8F8;
+ovl3UploadRects = 0x8011E99C;
