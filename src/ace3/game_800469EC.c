@@ -43,8 +43,24 @@ typedef struct {
 } Unk800BCE60_3B8;
 #define D_800BCE60_3B8 ((Unk800BCE60_3B8 *)((char *)D_800BCE60 + 0x3B8))
 
-typedef struct { u16 f0; u16 f2; u8 *f4; } Unk8004D038;
-typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; Unk8004D038 f8[2]; s32 f18; } Unk800B1A10;
+typedef struct {
+    u16 x, y;
+    u8 *text;
+} MessageLine;
+
+typedef struct {
+    u8 flags, f1;
+    s16 f2;
+    s32 lineCount;
+    MessageLine lines[2];
+    s32 selector;
+} DisplayMessage;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MessageLine) == 8, "message line");
+_Static_assert(sizeof(DisplayMessage) == 28, "display message");
+_Static_assert(__builtin_offsetof(DisplayMessage, selector) == 24, "message selector");
+#endif
 
 Unk800BCFEC *D_800BCFEC;
 Unk800BCFE8 *D_800BCFE8;
@@ -85,7 +101,7 @@ extern u8 D_800B18D4[][8];
 extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
 extern u8 D_800B1FC0[];
 extern u8 D_800B17E8[];
-extern Unk800B1A10 D_800B1A10[];
+extern DisplayMessage displayMessages[52];
 extern struct { char pad[0xC]; } D_800B19B0[];
 
 
@@ -102,7 +118,7 @@ s32 func_80047B00(s32 arg0);
 s32 func_80047D68(s32 arg0);
 void func_80081298(VECTOR *arg0, void *arg1, s32 arg2);
 void func_80038320(s32 arg0);
-s32 func_8004D124(u8 c);
+s32 messageGlyphIndex(u8 c);
 void func_8004E0FC(s32 arg0);
 void func_8004E124(s32 arg0);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
@@ -110,7 +126,7 @@ s32 func_8004409C(s32 arg0);
 s32 func_80044360(s32 arg0, VECTOR *arg1);
 s32 func_80044474(s32 arg0, VECTOR *arg1);
 void func_8002F19C(s32 arg0, s32 arg1);
-void func_8004D038(Unk8004D038 *arg0);
+void appendMessageLine(MessageLine *arg0);
 void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
 s32 func_8005650C(void);
@@ -2412,30 +2428,30 @@ void func_8004CE9C(void)
     D_800BCFEC->f11C = 0xFF;
 }
 
-void func_8004CEB0(s32 arg0)
+void selectDisplayMessage(s32 id)
 {
-    Unk800B1A10 *r;
+    DisplayMessage *r;
     s32 i;
 
-    if (arg0 == 0xFF) {
+    if (id == 0xFF) {
         return;
     }
-    if (D_800BCFEC->f11C == arg0) {
+    if (D_800BCFEC->f11C == id) {
         return;
     }
-    r = &D_800B1A10[arg0];
-    D_800BCFEC->f11C = arg0;
+    r = &displayMessages[id];
+    D_800BCFEC->f11C = id;
     D_800BCFEC->f114 = r->f1;
     D_800BCFEC->f118 = r->f2;
     D_800BCFEC->f110 = 0;
-    if (r->f0 & 1) {
-        func_8002F19C((u8)r->f18, 0x1E);
-    } else if (r->f0 & 2) {
+    if (r->flags & 1) {
+        func_8002F19C((u8)r->selector, 0x1E);
+    } else if (r->flags & 2) {
         func_8002C71C(0);
-        func_8002C8D8(&D_800B19B0[r->f18], 0, 0);
+        func_8002C8D8(&D_800B19B0[r->selector], 0, 0);
     }
-    for (i = 0; i < r->f4; i++) {
-        func_8004D038(&r->f8[i]);
+    for (i = 0; i < r->lineCount; i++) {
+        appendMessageLine(&r->lines[i]);
     }
     for (i = D_800BCFEC->f110; i < 0x20; i++) {
         D_800BCFEC->f8[i].f0 = 0;
@@ -2445,20 +2461,20 @@ void func_8004CEB0(s32 arg0)
     }
 }
 
-void func_8004D038(Unk8004D038 *arg0)
+void appendMessageLine(MessageLine *line)
 {
     Unk800BCFEC_8 *q;
-    s32 x = arg0->f0;
-    s32 y = arg0->f2;
+    s32 x = line->x;
+    s32 y = line->y;
     s32 i = 0;
     s32 g;
     s32 n;
 
     while (1) {
-        if (arg0->f4[i] == 0) {
+        if (line->text[i] == 0) {
             break;
         }
-        g = func_8004D124(arg0->f4[i++]);
+        g = messageGlyphIndex(line->text[i++]);
         if (g == 0x50) {
             x += 10;
             continue;
@@ -2478,7 +2494,7 @@ void func_8004D038(Unk8004D038 *arg0)
     }
 }
 
-s32 func_8004D124(u8 c)
+s32 messageGlyphIndex(u8 c)
 {
     if ((u8)(c - 'A') < 26) {
         return c - 'A';

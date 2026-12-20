@@ -204,3 +204,31 @@ bits of the frame counter. It copies the old pose to the follower before
 overwriting that slot with the current lead pose and flag. Test frames
 0 and 64 against the same slot. A zero stored flag clears the follower's
 field at offset `0x4E`.
+
+## Resident message display
+
+The resident table at `800B1A10` contains 52 records of 28 bytes. Each
+holds up to two lines with unsigned coordinates and a 32-bit pointer to
+zero-terminated text. In this image 23 records use one line and 29 use
+both. Follow the count even when the unused line has a non-null pointer.
+A host reader should resolve the original pointers against the loaded
+resident image and check the bounds of each string.
+
+`selectDisplayMessage` ignores ID 255 and the current ID. Validate other
+IDs before indexing on a host. `appendMessageLine` advances ten pixels
+for a space without allocating a glyph. Unsupported characters end that
+line. The longest observed message needs 21 of the 32 glyph slots across
+both lines. Keep the text and its records in the disc input.
+
+## Pitch and SDK angle lookups
+
+The curve at `800B0500` holds 512 signed halfwords. The user at
+`8002EC48` clamps the index to 0–511. The curve rises from -1113 through
+zero at index 256 to 2326. The adjustment goes through the packed note
+arithmetic at `8002E64C` before the SPU voice update.
+
+The SDK `ratan2` table at `800BB104` uses 4096 units per turn. The
+reconstruction rounds the arctangent of (i + 3/8) / 1024 in those units.
+That offset reproduces all 1,025 halfwords, including the endpoint at
+index 1024. The original generation method is unknown. The resident
+game's separate arctangent table uses 16,384 units per turn.

@@ -918,7 +918,7 @@ void func_8005BC64(void)
                 id = 0x27;
             else if (pad & 0x8000)
                 id = 0x2D;
-            func_8004CEB0(id);
+            selectDisplayMessage(id);
             func_80032F18(0x800, D_800BCE54->f8);
         }
     }
@@ -1043,7 +1043,7 @@ void func_8005BE0C(void)
         func_80037E50();
     }
     if (!D_800BCE54->fC && id != 0xFF)
-        func_8004CEB0(id);
+        selectDisplayMessage(id);
 }
 
 void func_80073A30(void);
@@ -1088,7 +1088,7 @@ void func_8005C270(void)
         }
     }
     if (D_800BCE54->fC == 3600)
-        func_8004CEB0(10);
+        selectDisplayMessage(10);
     if (state & 0x7000)
         func_80032F18(0x2000, 1);
     else if (D_800BCE54->fC >= 5400)

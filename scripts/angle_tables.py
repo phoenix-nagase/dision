@@ -38,6 +38,13 @@ def pairs():
         yield round(4096 * math.cos(phase)) & 0xFFFF
 
 
+def ratan():
+    # A 3/8-bin offset reproduces all 1025 samples in jpn1. The original
+    # generator is unknown. This SDK routine uses 4096 units per turn.
+    for i in range(1025):
+        yield round(math.atan((i + 3/8) / 1024) * 4096 / math.tau)
+
+
 def emit(declaration, values):
     print(f"{declaration}[] = {{")
     for i in range(0, len(values), 12):
@@ -48,8 +55,10 @@ def emit(declaration, values):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--pairs"]:
         emit("u16 anglePairs", list(pairs()))
+    elif sys.argv[1:] == ["--ratan"]:
+        emit("s16 sdkAtanTable", list(ratan()))
     elif not sys.argv[1:]:
         for name, values in tables():
             emit(f"const s16 {name}", values)
     else:
-        sys.exit("usage: angle_tables.py [--pairs]")
+        sys.exit("usage: angle_tables.py [--pairs | --ratan]")

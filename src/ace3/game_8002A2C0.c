@@ -11,7 +11,7 @@ Unk800BCBBC *D_800BCBBC;
 Unk800BCBAC *D_800BCBAC;
 extern SpuCommonAttr D_800C5800[];
 extern char D_800C6620[];
-extern short D_800B0500[];
+extern short audioPitchCurve[512];
 /* The target reaches these bytes with %gp_rel, so they must be small-data
    objects known to this compilation unit, not mere extern declarations
    (which gcc 2.7.2 addresses with lui/%lo). Tentative definitions put them
@@ -1125,7 +1125,7 @@ int func_8002EC48(int idx, int *arg) {
     v1 = ((arg[1] + 0x470) * 0x200) / 0x8E0;
     if (v1 < 0) v1 = 0;
     if (v1 >= 0x200) v1 = 0x1FF;
-    *(short *)(s0 + 0xC) = func_8002E64C(*(short *)(s0 + 0xE), D_800B0500[v1]);
+    *(short *)(s0 + 0xC) = func_8002E64C(*(short *)(s0 + 0xE), audioPitchCurve[v1]);
     return idx;
 }
 
