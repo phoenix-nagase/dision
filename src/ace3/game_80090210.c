@@ -3170,15 +3170,199 @@ int func_800965D4(short *a0)
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096630);
+/* What func_80096630 draws into: the next free packet, and the texture
+   page and palette words. */
+typedef struct {
+    u_long *f0;
+    char pad4[0x24];
+    u16 f28;
+    u16 f2A;
+} Unk80096630_c;
+
+/* Split a quad in four around its edge and centre points, and draw or split
+   again each quarter. q holds the four corners and receives the quarter's
+   own four after them. */
+void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int depth)
+{
+    Unk80096518 *v;
+    u_long *p;
+    u_long *n;
+    s32 i;
+    s32 k;
+    s32 c; /* FAKE(var): retail keeps v0 for the depth read back and the clip code */
+    s32 z;
+    s32 any;
+    s32 zmax;
+    s32 zmin;
+    s32 a; /* FAKE(var): retail keeps a1 for the projection flags, the corner index, the two areas and the packet words in turn */
+    s32 b; /* FAKE(var): retail keeps a2 for the shared clip bits, the second area and the packet words in turn */
+
+    func_80096518(buf, q[0], q[1]);
+    gte_ldv0(buf);
+    func_80096518(buf + 1, q[0], q[2]);
+    gte_rtps_b();
+    func_80096518(buf + 2, q[1], q[3]);
+    func_80096518(buf + 3, q[2], q[3]);
+    func_80096518(buf + 4, q[1], q[2]);
+    for (i = 0, v = buf; i < 4; i++, v++)
+    {
+        gte_swc2o(v, 14, 8);
+        gte_mfc2_n(c, 19);
+        v->f10 = c;
+        gte_cfc2(a, 31);
+        gte_ldv0(v + 1);
+        a &= 0x7E01E000;
+        gte_rtps_1();
+        if (a != 0)
+        {
+            v->f6 = -1;
+        }
+        else
+        {
+            v->f6 = func_800965D4((short *)&v->f8);
+        }
+    }
+    gte_swc2o(v, 14, 8);
+    gte_mfc2_n(c, 19);
+    v->f10 = c;
+    gte_cfc2(a, 31);
+    if (a & 0x7E01E000)
+    {
+        c = -1;
+    }
+    else
+    {
+        c = func_800965D4((short *)&v->f8);
+    }
+    v->f6 = c;
+    depth--;
+    for (i = 0; i < 4; i++)
+    {
+        b = -1;
+        any = 0;
+        zmax = 0;
+        zmin = 0x7FFF;
+        for (a = 0; a < 4; a++)
+        {
+            if (i == a)
+            {
+                q[i + 4] = q[i];
+            }
+            else
+            {
+                k = a + i;
+                if (k == 3)
+                {
+                    q[a + 4] = buf + 4;
+                }
+                else if (k < 3)
+                {
+                    q[a + 4] = (Unk80096518 *)((char *)buf + (k * 0x14 - 0x14));
+                }
+                else
+                {
+                    q[a + 4] = (Unk80096518 *)((char *)buf + (k * 0x14 - 0x28));
+                }
+            }
+            v = q[a + 4];
+            c = v->f6;
+            z = v->f10;
+            b &= c;
+            any |= c;
+            if (zmax < z)
+            {
+                zmax = z;
+            }
+            else if (z < zmin)
+            {
+                zmin = z;
+            }
+        }
+        if ((u32)(zmax - 0x79) >= 0x777F || b != 0)
+        {
+            continue;
+        }
+        if (any >= 0)
+        {
+            gte_lwc2o(q[7], 12, 8);
+            gte_lwc2o(q[5], 13, 8);
+            gte_lwc2o(q[6], 14, 8);
+            zmax -= zmin;
+            gte_nop();
+            gte_nclip_b();
+            gte_mfc2_n(a, 24);
+            if (a >= 0)
+            {
+                continue;
+            }
+            gte_lwc2o(q[4], 12, 8);
+            a = -a;
+            gte_nop();
+            gte_nclip_b();
+            gte_mfc2_n(b, 24);
+            if (b <= 0)
+            {
+                continue;
+            }
+            a += b;
+            if (a > 0x400)
+            {
+                zmax = (a * zmax) >> 16;
+                if (zmax > 0x200)
+                {
+                    any = -1;
+                }
+                else if (any > 0 && func_800963F8(q[4]->f8, q[5]->f8, q[6]->f8, q[7]->f8) != 0)
+                {
+                    any = -1;
+                }
+            }
+        }
+        if (any < 0 && depth >= 0)
+        {
+            func_80096630(q + 4, buf + 5, ctx, depth);
+            continue;
+        }
+        p = ctx->f0;
+        n = p + 13;
+        p[0] = ((u_long)n << 8 >> 8) | 0x0C000000;
+        ctx->f0 = n;
+        a = q[4]->fC;
+        b = q[4]->f8;
+        p[1] = a;
+        p[2] = b;
+        a = q[5]->fC;
+        b = q[5]->f8;
+        p[4] = a;
+        p[5] = b;
+        a = q[6]->fC;
+        b = q[6]->f8;
+        p[7] = a;
+        p[8] = b;
+        a = q[7]->fC;
+        b = q[7]->f8;
+        p[10] = a;
+        p[11] = b;
+        ((u16 *)p)[7] = ctx->f28;
+        ((u16 *)p)[13] = ctx->f2A;
+        a = q[4]->f12;
+        b = q[5]->f12;
+        ((u16 *)p)[6] = a;
+        ((u16 *)p)[12] = b;
+        a = q[6]->f12;
+        b = q[7]->f12;
+        ((u16 *)p)[18] = a;
+        ((u16 *)p)[24] = b;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096A48);
 
-void func_8009754C(int a0, u_long *a1)
+void func_8009754C(void *cells, u_long *ot, u_long *prim)
 {
     u_long *t;
-    t = (u_long *)func_80096A48(a0);
-    func_800962B8(a1, t);
+    t = func_80096A48(cells, ot, prim);
+    func_800962B8(ot, t);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009757C);
@@ -3794,7 +3978,167 @@ void func_80098714(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
     out->f0 = -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098850);
+/* The scratchpad from 0x1F80001C as func_80098850 lays it out: the saved
+   matrix, the point func_80098714 starts from, and two rows of 17 points. */
+typedef struct {
+    s32 f0[8];
+    s32 f20;
+    s32 f24;
+    s32 f28;
+    s32 f2C;
+    s32 f30;
+    Unk8009830C_Out f34[2][17];
+} Unk80098850;
+
+/* One of the two rows, by the parity of its index. */
+#define ROW_98850(buf, n) ((Unk8009830C_Out *)((char *)(buf) + (((n) & 1) * 0xCC + 0x34)))
+
+void func_80098850(Unk1F800000_962B8 *sp)
+{
+    Unk80098850 *buf;
+    u_long *prim;
+    u_long *n;
+    Unk8009830C_Out *r0;
+    Unk8009830C_Out *r1;
+    s32 pass;
+    s32 hi;
+    s32 j;
+    s32 i;
+    s32 b;
+    s32 c;
+    s32 x; /* FAKE(var): retail keeps a2 for the screen distance, the first row index, the previous clip code and a colour in turn */
+    s32 y; /* FAKE(var): retail keeps a0 for a coordinate, the shared clip bits and a screen point in turn */
+    s32 k;
+
+    buf = (Unk80098850 *)((char *)sp + 0x1C);
+    x = sp->f1A;
+    gte_ctc2(0, 21);
+    gte_ctc2(0, 22);
+    gte_ctc2(0, 23);
+    func_8005E7EC(0x7D0, 0x4E20, x);
+    gte_ReadRotMatrix(buf);
+    gte_ReadRotMatrix_tr(buf);
+    gte_SetRotMatrix((MATRIX *)((char *)D_800BCE54 + 0x2C)); /* a matrix the struct has no field for yet */
+    gte_mtc2z(0);
+    gte_mtc2(0x1000, 1);
+    x = sp->f8;
+    y = sp->f10;
+    gte_rtv0_b();
+    buf->f20 = (-x >> 11) & 0x3FF;
+    buf->f28 = (-y >> 11) & 0x3FF;
+    buf->f24 = ((-sp->fC >> 11) & 0x7FF) - 0x14CC;
+    gte_swc2o(buf, 11, 0x30);
+    gte_SetRotMatrix(buf);
+    gte_ldrgbdir(0xC05020);
+    {
+        u_long *q;
+
+        q = sp->f4;
+        prim = q + 2;
+        q[0] = ((u_long)prim << 8 >> 8) | 0x01000000;
+        q[1] = 0xE1000220;
+    }
+    for (pass = 0; pass < 4; pass++)
+    {
+        x = -(buf->f30 >> 10) + 4;
+        hi = -(buf->f30 >> 10) + 0xD;
+        if (x < 0)
+        {
+            x = 0;
+        }
+        if (hi > 0x10)
+        {
+            hi = 0x10;
+        }
+        k = x + 1;
+        func_80098714((Unk80098714 *)buf, ROW_98850(buf, k), x);
+        for (j = k; j <= hi; j++)
+        {
+            r1 = ROW_98850(buf, j + 1);
+            r0 = ROW_98850(buf, j);
+            if (j == hi)
+            {
+                for (i = 16; i >= 0; i--)
+                {
+                    r1[i].f0 = -1;
+                }
+            }
+            else
+            {
+                func_80098714((Unk80098714 *)buf, r1, j);
+            }
+            c = r0->f0;
+            for (i = 0; i < 16; i++, r0++, r1++)
+            {
+                x = c;
+                c = r0[1].f0;
+                b = r1->f0;
+                y = c & b;
+                if (x == -1)
+                {
+                    continue;
+                }
+                if (y == -1)
+                {
+                    continue;
+                }
+                if (x & y)
+                {
+                    continue;
+                }
+                if ((c | b) < 0)
+                {
+                    u_long *p;
+
+                    p = prim;
+                    prim += 5;
+                    x = r0->f8;
+                    y = r0->f4;
+                    p[0] = ((u_long)prim << 8 >> 8) | 0x04000000;
+                    p[1] = x | 0x52000000;
+                    p[2] = y;
+                    if (c < 0)
+                    {
+                        x = r1->f8;
+                        y = r1->f4;
+                    }
+                    else
+                    {
+                        x = r0[1].f8;
+                        y = r0[1].f4;
+                    }
+                    p[3] = x;
+                    p[4] = y;
+                }
+                else
+                {
+                    n = prim + 8;
+                    x = r0[1].f8;
+                    y = r0[1].f4;
+                    prim[0] = ((u_long)n << 8 >> 8) | 0x07000000;
+                    prim[1] = x | 0x5A000000;
+                    prim[2] = y;
+                    x = r0->f8;
+                    y = r0->f4;
+                    prim[3] = x;
+                    prim[4] = y;
+                    x = r1->f8;
+                    y = r1->f4;
+                    prim[5] = x;
+                    prim[6] = y;
+                    rand();
+                    rand();
+                    prim[7] = 0x55555555;
+                    prim = n;
+                }
+            }
+        }
+        buf->f24 += 0x800;
+    }
+    sp->f4 = prim;
+}
+
+#undef ROW_98850
 
 int func_80098C68(VECTOR *a0, SVECTOR *a1, int a2, VECTOR *out)
 {
