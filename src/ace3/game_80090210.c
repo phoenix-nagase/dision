@@ -2541,7 +2541,92 @@ u_long *func_80097EB4(u_long *ot, u_long *prim)
     return prim;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098044);
+void func_80084978(int *base, int n);
+u_long *func_8008FAA8(u_long *ot, u_long *buf, u_long *a2, int a3);
+void func_80098414(Unk1F800000_962B8 *sp, s32 t);
+void func_80098850(Unk1F800000_962B8 *sp);
+
+u_long *func_80098044(u_long *ot, u_long *prim)
+{
+    Unk1F800000_962B8 *sp;
+    u_long *q;
+    u_long *p;
+    u_long *r;
+    u_long *s;
+    u_long *n;
+    s32 t;
+    s32 a;
+    s32 w;
+    int f;
+    u_long tag;
+
+    sp = (Unk1F800000_962B8 *)0x1F800000;
+    t = (s32)D_800BCE60->f28;
+    a = t * 0x1E00 / 450 % 0x1E00;
+    if (a > 0x800)
+    {
+        a = 0x800;
+    }
+    w = ((s16 *)&((s32 *)D_800B7104)[a & 0xFFF])[1];
+    if (w < 0)
+    {
+        w = -w;
+    }
+    w = 0x12AA - w;
+    if (w < 0x72E)
+    {
+        w = 0x72E;
+    }
+    prim = func_8008FAA8(ot - 0xFFF, prim, 0, w);
+    q = prim + 2;
+    sp->f0 = ot;
+    sp->f4 = q;
+    sp->f8 = D_800BCE54->f28->f4;
+    sp->fC = D_800BCE54->f28->f8;
+    sp->f10 = D_800BCE54->f28->fC;
+    sp->f1A = D_800BCE54->f28->f24;
+    r = prim + 4;
+    s = prim + 8;
+    q[0] = ((u_long)r << 8 >> 8) | 0x01000000;
+    q[1] = 0xE1000200;
+    r[0] = ((u_long)s << 8 >> 8) | 0x04000000;
+    r[1] = 0x60000000;
+    r[2] = 0xFF88FF60;
+    r[3] = 0x00F00140;
+    sp->f4 = s;
+    gte_SetRotMatrix(&D_800BCE54->f4C);
+    gte_SetTransMatrix(&D_800BCE54->f4C);
+    func_80098414((Unk1F800000_962B8 *)0x1F800000, t);
+    func_80098850((Unk1F800000_962B8 *)0x1F800000);
+    f = 0;
+    if (D_800BCF90->f5C8 & 4)
+    {
+        f = 1;
+    }
+    p = prim;
+    if (sp->f4 == q)
+    {
+        prim[0] = 0x01000000;
+        prim[1] = f | 0xE6000000;
+        addPrims_l(ot, prim, p, tag);
+    }
+    else
+    {
+        prim[0] = ((u_long)q << 8 >> 8) | 0x01000000;
+        prim[1] = 0xE6000001;
+        n = sp->f4;
+        p = n + 2;
+        n[0] = ((u_long)p << 8 >> 8) | 0x01000000;
+        n[1] = 0xE1000220;
+        p[0] = 0x01000000;
+        p[1] = f | 0xE6000000;
+        addPrims_l(ot, prim, p, tag);
+    }
+    prim = p + 2;
+    D_800BCF90->f5C8 = 0;
+    func_80084978((int *)(ot - 0xFFE), 0xFFF);
+    return prim;
+}
 
 void func_8009830C(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
 {
@@ -2593,7 +2678,91 @@ void func_8009830C(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
     *out = out[-20];
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098414);
+void func_80098414(Unk1F800000_962B8 *sp, s32 t)
+{
+    Unk8009830C *buf;
+    u_long *prim;
+    u_long *n;
+    Unk8009830C_Out *p0;
+    Unk8009830C_Out *p1;
+    s32 i;
+    s32 j;
+    s32 v;
+    s32 w; /* FAKE(var): the screen height, the table word and the second row's values share one variable; its use as the third argument is what puts the row values in a2 */
+    s32 base;
+    s32 a, c;
+    s32 x0; /* FAKE(var): the screen distance and the first row's values share one variable, which puts the distance in a0 */
+    s32 k; /* FAKE(var): a second counter indexes the tables so that i can be incremented first, as retail orders it */
+
+    buf = (Unk8009830C *)((char *)sp + 0x1C);
+    gte_ReadRotMatrix(buf);
+    v = ((s16 *)D_800B7104)[((t << 6) & 0x1FC0) + 1];
+    w = sp->f1A;
+    x0 = (v + 0x1000) / 64 + 0x80;
+    gte_ctc2(x0, 26);
+    *(s32 *)((char *)buf + 0x48) = x0 << 11;
+    func_8005E7EC(0x2710, 0x4E20, w);
+    for (i = 0, k = 0; i < 20; k++)
+    {
+        i++;
+        ((s16 *)buf)[k * 2 + 0x26] = (w = ((s32 *)D_800B7104)[k * 0xCC]) >> 17;
+        ((s16 *)buf)[k * 2 + 0x27] = (s16)w >> 1;
+    }
+    ((s32 *)buf)[i + 0x13] = ((s32 *)buf)[0x13];
+    gte_ldrgbdir(0x3C878787);
+    gte_ldfc0();
+    base = 0x3000 - ((t << 7) & 0x3FF);
+    prim = sp->f4;
+    func_8009830C(buf, (Unk8009830C_Out *)((char *)buf + 0xA0), base);
+    for (i = 0; i < 24; i++)
+    {
+        p1 = (Unk8009830C_Out *)((char *)buf + (((i + 1) & 1) * 0xFC + 0xA0));
+        p0 = (Unk8009830C_Out *)((char *)buf + ((i & 1) * 0xFC + 0xA0));
+        base -= 0x400;
+        func_8009830C(buf, p1, base);
+        a = p0[0].f0;
+        c = p1[0].f0;
+        for (j = 0; j < 20; j++, p0++, p1++)
+        {
+            x0 = a;
+            w = c;
+            a = p0[1].f0;
+            c = p1[1].f0;
+            if (x0 != -1 && w != -1 && a != -1 && c != -1 && !(x0 & w & a & c))
+            {
+                n = prim + 13;
+                prim[0] = ((u_long)n << 8 >> 8) | 0x0C000000;
+                x0 = p0[0].f8;
+                w = p0[1].f8;
+                prim[1] = x0;
+                prim[4] = w;
+                x0 = p0[0].f4;
+                w = p0[1].f4;
+                prim[2] = x0;
+                prim[5] = w;
+                x0 = p1[0].f8;
+                w = p1[1].f8;
+                prim[7] = x0;
+                prim[10] = w;
+                x0 = p1[0].f4;
+                w = p1[1].f4;
+                prim[3] = 0x4ED68000;
+                prim[6] = 0x0019803F;
+                *(s16 *)&prim[9] = -0x4100;
+                *(s16 *)&prim[12] = -0x40C1;
+                prim[8] = x0;
+                prim[11] = w;
+                prim = n;
+            }
+        }
+    }
+    sp->f4 = prim;
+    gte_SetRotMatrix(buf);
+    gte_ctc2z(5);
+    gte_ctc2z(6);
+    gte_ctc2z(7);
+    gte_ctc2((u16)sp->f1A, 26);
+}
 
 void func_80098714(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
 {
@@ -2735,9 +2904,93 @@ int func_80098C68(VECTOR *a0, SVECTOR *a1, int a2, VECTOR *out)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098DBC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80099428);
+#define IDENT(m_) \
+    (m_)->m[0][0] = 0x1000; (m_)->m[0][1] = 0; (m_)->m[0][2] = 0; \
+    (m_)->m[1][0] = 0; (m_)->m[1][1] = 0x1000; (m_)->m[1][2] = 0; \
+    (m_)->m[2][0] = 0; (m_)->m[2][1] = 0; (m_)->m[2][2] = 0x1000
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80099750);
+void func_80099428(MATRIX *m, SVECTOR *v)
+{
+    MATRIX t;
+    s32 d;
+    s32 y; /* FAKE(var): the height and the negated cosine share one variable; that is what puts d in a0 and it in a1 */
+    s32 c;
+    s32 s;
+
+    IDENT(m);
+    d = func_80083F40(v->vx, 0, v->vz);
+    y = v->vy;
+    IDENT(&t);
+    t.m[1][1] = d;
+    t.m[2][2] = d;
+    t.m[1][2] = -y;
+    t.m[2][1] = y;
+    gte_MulMatrix0(m, &t, m);
+    if (d != 0)
+    {
+        c = (v->vx << 12) / d;
+        s = (v->vz << 12) / d;
+        IDENT(&t);
+        y = -c;
+        t.m[0][2] = y;
+        t.m[2][0] = c;
+        t.m[0][0] = s;
+        t.m[2][2] = s;
+        gte_MulMatrix0(m, &t, m);
+    }
+}
+
+#undef IDENT
+
+typedef struct {
+    s16 xy[3][2];
+    s16 z[3];
+    s16 pad;
+} Unk80099750_Tri;
+
+#define LDV(p, i, r0, r1) \
+    { \
+        int xy_; \
+        int z_; \
+        xy_ = ((p->xy[i][0] + tx) & 0xFFFF) | ((p->xy[i][1] + ty) << 16); \
+        z_ = p->z[i] + tz; \
+        gte_mtc2_2(xy_, z_, r0, r1); \
+    }
+void func_80099750(s32 *a0, s16 *a1, SVECTOR *out)
+{
+    Unk80099750_Tri *p;
+    int n;
+    int tx;
+    int ty;
+    int tz;
+
+    tx = a1[0];
+    n = *a0++;
+    p = (Unk80099750_Tri *)a0;
+    ty = a1[1];
+    tz = a1[2];
+    LDV(p, 0, 0, 1);
+    gte_nop();
+    do
+    {
+        gte_rtv0_b();
+        LDV(p, 1, 2, 3);
+        gte_stsv(out);
+        out++;
+        gte_rtv1_b();
+        LDV(p, 2, 4, 5);
+        gte_stsv(out);
+        out++;
+        gte_rtv2_b();
+        p++;
+        n -= 3;
+        LDV(p, 0, 0, 1);
+        gte_stsv(out);
+        out++;
+    } while (n > 0);
+}
+
+#undef LDV
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80099894);
 

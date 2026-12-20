@@ -72,7 +72,7 @@ void func_800308F0(SVECTOR *arg0, MATRIX *arg1);
 extern void func_80030A68(SVECTOR *, MATRIX *);
 extern int func_80030D54(int a, int b);
 extern int func_80030EB8(int a0);
-extern void func_800317F0(s32 a0, VECTOR *v, short *out);
+s32 func_800317F0(s32 *a0, VECTOR *v, s16 *out);
 void func_80032F18(s32 arg0, s32 arg1);
 extern void func_80032F3C(void);
 extern void func_8003307C(void);

@@ -3,6 +3,8 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/libspu.h"
+#include "psyq/libgte.h"
+#include "psyq/inline_c.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCBBC *D_800BCBBC;
@@ -1286,13 +1288,352 @@ int func_80030750(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030778);
+void func_80030778(SVECTOR *arg0, MATRIX *arg1)
+{
+    int x;
+    int y;
+    int z;
+    int cx;
+    int cz;
+    int sy;
+    int sz;
+    int sx;
+    int cy;
+    int m02;
+    int m10;
+    int m11;
+    int cysz;
+    int cycz;
+    int m22;
+    int sycz;
+    int sysz;
+    int p;
+    int q;
+    int r;
+    int u;
+    int v;
+    int w;
+    int k;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800308F0);
+    x = (u16)arg0->vx;
+    z = (u16)arg0->vz;
+    y = (u16)arg0->vy;
+    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
+    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
+    sy = D_800104AC[y & 0x3FFF];
+    sz = D_800104AC[z & 0x3FFF];
+    gte_mtc2(cx, 8);
+    gte_mtc2(sy, 9);
+    gte_mtc2(sz, 10);
+    gte_mtc2(cz, 11);
+    sx = D_800104AC[x & 0x3FFF];
+    gte_gpf0_b();
+    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    gte_mfc2(m02, 25);
+    gte_mfc2(m10, 26);
+    gte_mfc2(m11, 27);
+    gte_mtc2(cy, 8);
+    gte_mtc2(sz, 9);
+    gte_mtc2(cz, 10);
+    gte_mtc2(cx, 11);
+    arg1->m[0][2] = m02 >> 16;
+    gte_gpf0_b();
+    m10 >>= 16;
+    m11 >>= 16;
+    arg1->m[1][0] = m10;
+    arg1->m[1][1] = m11;
+    gte_mfc2(cysz, 25);
+    gte_mfc2(cycz, 26);
+    gte_mfc2(m22, 27);
+    gte_mtc2(sy, 8);
+    gte_mtc2(cz, 9);
+    gte_mtc2(sz, 10);
+    arg1->m[2][2] = m22 >> 16;
+    gte_gpf0_b();
+    q = cycz >> 14;
+    arg1->m[1][2] = -sx >> 2;
+    p = cysz >> 14;
+    gte_mfc2(sycz, 25);
+    gte_mfc2(sysz, 26);
+    gte_mtc2(sx, 8);
+    r = sycz >> 14;
+    gte_mtc2(r, 9);
+    gte_mtc2(p, 10);
+    gte_mtc2(q, 11);
+    gte_gpf0();
+    gte_mfc2(u, 25);
+    gte_mfc2(v, 26);
+    gte_mfc2(w, 27);
+    gte_mtc2(sx, 8);
+    r = sysz >> 14;
+    gte_mtc2(r, 9);
+    arg1->m[0][1] = (u - cysz) >> 16;
+    gte_gpf0_b();
+    arg1->m[2][0] = (v - sycz) >> 16;
+    arg1->m[2][1] = (sysz + w) >> 16;
+    gte_mfc2_n(k, 25);
+    arg1->m[0][0] = (cycz + k) >> 16;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030A68);
+void func_800308F0(SVECTOR *arg0, MATRIX *arg1)
+{
+    int x;
+    int y;
+    int z;
+    int cx;
+    int cz;
+    int sy;
+    int sz;
+    int sx;
+    int cy;
+    int m02;
+    int m10;
+    int m11;
+    int cysz;
+    int cycz;
+    int m22;
+    int sycz;
+    int sysz;
+    int p;
+    int q;
+    int r;
+    int u;
+    int v;
+    int w;
+    int k;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030BDC);
+    x = (u16)arg0->vx;
+    z = (u16)arg0->vz;
+    y = (u16)arg0->vy;
+    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
+    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
+    sy = D_800104AC[y & 0x3FFF];
+    sz = D_800104AC[z & 0x3FFF];
+    gte_mtc2(cx, 8);
+    gte_mtc2(sy, 9);
+    gte_mtc2(sz, 10);
+    gte_mtc2(cz, 11);
+    sx = D_800104AC[x & 0x3FFF];
+    gte_gpf0_b();
+    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    gte_mfc2(m02, 25);
+    gte_mfc2(m10, 26);
+    gte_mfc2(m11, 27);
+    gte_mtc2(cy, 8);
+    gte_mtc2(sz, 9);
+    gte_mtc2(cz, 10);
+    gte_mtc2(cx, 11);
+    arg1->m[2][0] = m02 >> 16;
+    gte_gpf0_b();
+    m10 >>= 16;
+    m11 >>= 16;
+    arg1->m[0][1] = m10;
+    arg1->m[1][1] = m11;
+    gte_mfc2(cysz, 25);
+    gte_mfc2(cycz, 26);
+    gte_mfc2(m22, 27);
+    gte_mtc2(sy, 8);
+    gte_mtc2(cz, 9);
+    gte_mtc2(sz, 10);
+    arg1->m[2][2] = m22 >> 16;
+    gte_gpf0_b();
+    q = cycz >> 14;
+    arg1->m[2][1] = -sx >> 2;
+    p = cysz >> 14;
+    gte_mfc2(sycz, 25);
+    gte_mfc2(sysz, 26);
+    gte_mtc2(sx, 8);
+    r = sycz >> 14;
+    gte_mtc2(r, 9);
+    gte_mtc2(p, 10);
+    gte_mtc2(q, 11);
+    gte_gpf0();
+    gte_mfc2(u, 25);
+    gte_mfc2(v, 26);
+    gte_mfc2(w, 27);
+    gte_mtc2(sx, 8);
+    r = sysz >> 14;
+    gte_mtc2(r, 9);
+    arg1->m[1][0] = (u - cysz) >> 16;
+    gte_gpf0_b();
+    arg1->m[0][2] = (v - sycz) >> 16;
+    arg1->m[1][2] = (sysz + w) >> 16;
+    gte_mfc2_n(k, 25);
+    arg1->m[0][0] = (cycz + k) >> 16;
+}
+
+void func_80030A68(SVECTOR *arg0, MATRIX *arg1)
+{
+    int x;
+    int y;
+    int z;
+    int cx;
+    int cz;
+    int sy;
+    int sz;
+    int sx;
+    int cy;
+    int m02;
+    int m10;
+    int m11;
+    int cysz;
+    int cycz;
+    int m22;
+    int sycz;
+    int sysz;
+    int p;
+    int q;
+    int r;
+    int u;
+    int v;
+    int w;
+    int k;
+
+    x = (u16)arg0->vx;
+    z = (u16)arg0->vz;
+    y = (u16)arg0->vy;
+    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
+    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
+    sy = D_800104AC[y & 0x3FFF];
+    sz = D_800104AC[z & 0x3FFF];
+    gte_mtc2(cx, 8);
+    gte_mtc2(sy, 9);
+    gte_mtc2(sz, 10);
+    gte_mtc2(cz, 11);
+    sx = D_800104AC[x & 0x3FFF];
+    gte_gpf0_b();
+    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    gte_mfc2(m02, 25);
+    gte_mfc2(m10, 26);
+    gte_mfc2(m11, 27);
+    gte_mtc2(cy, 8);
+    gte_mtc2(sz, 9);
+    gte_mtc2(cz, 10);
+    gte_mtc2(cx, 11);
+    arg1->m[0][2] = m02 >> 14;
+    gte_gpf0_b();
+    m10 >>= 14;
+    m11 >>= 14;
+    arg1->m[1][0] = m10;
+    arg1->m[1][1] = m11;
+    gte_mfc2(cysz, 25);
+    gte_mfc2(cycz, 26);
+    gte_mfc2(m22, 27);
+    gte_mtc2(sy, 8);
+    gte_mtc2(cz, 9);
+    gte_mtc2(sz, 10);
+    arg1->m[2][2] = m22 >> 14;
+    gte_gpf0_b();
+    q = cycz >> 14;
+    arg1->m[1][2] = -sx;
+    p = cysz >> 14;
+    gte_mfc2(sycz, 25);
+    gte_mfc2(sysz, 26);
+    gte_mtc2(sx, 8);
+    r = sycz >> 14;
+    gte_mtc2(r, 9);
+    gte_mtc2(p, 10);
+    gte_mtc2(q, 11);
+    gte_gpf0();
+    gte_mfc2(u, 25);
+    gte_mfc2(v, 26);
+    gte_mfc2(w, 27);
+    gte_mtc2(sx, 8);
+    r = sysz >> 14;
+    gte_mtc2(r, 9);
+    arg1->m[0][1] = (u - cysz) >> 14;
+    gte_gpf0_b();
+    arg1->m[2][0] = (v - sycz) >> 14;
+    arg1->m[2][1] = (sysz + w) >> 14;
+    gte_mfc2_n(k, 25);
+    arg1->m[0][0] = (cycz + k) >> 14;
+}
+
+void func_80030BDC(SVECTOR *arg0, MATRIX *arg1)
+{
+    int x;
+    int y;
+    int z;
+    int cx;
+    int cy;
+    int sy;
+    int sz;
+    int sx;
+    int cz;
+    int cxsz;
+    int cxsy;
+    int cxcy;
+    int czcx;
+    int czcy;
+    int czsy;
+    int szcy;
+    int szsy;
+    int p;
+    int q;
+    int r;
+    int u;
+    int v;
+    int w;
+    int k;
+
+    x = (u16)arg0->vx;
+    y = (u16)arg0->vy;
+    z = (u16)arg0->vz;
+    cx = D_800104AC[(x & 0x3FFF) + 0x1000];
+    cy = D_800104AC[(y & 0x3FFF) + 0x1000];
+    sy = D_800104AC[y & 0x3FFF];
+    sz = D_800104AC[z & 0x3FFF];
+    gte_mtc2(cx, 8);
+    gte_mtc2(sz, 9);
+    gte_mtc2(sy, 10);
+    gte_mtc2(cy, 11);
+    sx = D_800104AC[x & 0x3FFF];
+    gte_gpf0_b();
+    cz = D_800104AC[(z & 0x3FFF) + 0x1000];
+    gte_mfc2(cxsz, 25);
+    gte_mfc2(cxsy, 26);
+    gte_mfc2(cxcy, 27);
+    gte_mtc2(cz, 8);
+    gte_mtc2(cx, 9);
+    gte_mtc2(cy, 10);
+    gte_mtc2(sy, 11);
+    arg1->m[0][1] = -cxsz >> 14;
+    gte_gpf0_b();
+    arg1->m[2][0] = -cxsy >> 14;
+    arg1->m[2][1] = sx;
+    gte_mfc2(czcx, 25);
+    gte_mfc2(czcy, 26);
+    gte_mfc2(czsy, 27);
+    gte_mtc2(sz, 8);
+    gte_mtc2(cy, 9);
+    gte_mtc2(sy, 10);
+    arg1->m[2][2] = cxcy >> 14;
+    gte_gpf0_b();
+    r = czsy >> 14;
+    czcx >>= 14;
+    p = czcy >> 14;
+    arg1->m[1][1] = czcx;
+    gte_mfc2(szsy, 26);
+    gte_mfc2(szcy, 25);
+    q = szsy >> 14;
+    gte_mtc2(sx, 8);
+    gte_mtc2(r, 9);
+    gte_mtc2(p, 10);
+    gte_mtc2(q, 11);
+    gte_gpf0();
+    r = szcy >> 14;
+    gte_mfc2(u, 25);
+    gte_mfc2(v, 26);
+    gte_mfc2(w, 27);
+    gte_mtc2(sx, 8);
+    gte_mtc2(r, 9);
+    arg1->m[0][0] = (czcy - w) >> 14;
+    gte_gpf0_b();
+    arg1->m[1][0] = (szcy + u) >> 14;
+    arg1->m[1][2] = (szsy - v) >> 14;
+    gte_mfc2_n(k, 25);
+    arg1->m[0][2] = (czsy + k) >> 14;
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001A4B0);
 
@@ -1375,13 +1716,304 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800234D8);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800234E8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030F64);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800313A8);
+/* func_80030F64's two local initializers (the unit vectors it carries through
+   the rotations), still assembly data: declared as arrays so their addresses
+   are formed as for a local initializer. */
+extern VECTOR D_800234D8[];
+extern VECTOR D_800234E8[];
+void func_80030BDC(SVECTOR *, MATRIX *);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800317F0);
+#define ABS(v) ((v) >= 0 ? (v) : -(v))
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800319C8);
+/* Turns the orientation rot by the small rotation delta and writes the
+   resulting angles back. Two reference vectors go through delta's matrix and
+   then rot's; the new pitch and yaw come from the first, the roll from the
+   second after undoing pitch and yaw, and all three are folded back into
+   range. Near the poles (|pitch| close to 0x1000) small yaw and roll steps
+   are doubled, up to three times. */
+void func_80030F64(SVECTOR *rot, SVECTOR *delta)
+{
+    MATRIX m;
+    SVECTOR sv;
+    VECTOR a = D_800234D8[0];
+    VECTOR b = D_800234E8[0];
+    VECTOR va;
+    VECTOR vb;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 r;
+
+    sv.vx = delta->vx;
+    sv.vy = delta->vy;
+    sv.vz = delta->vz;
+    if (ABS(rot->vx) > 0xF90 && ABS(sv.vx) < 8) {
+        sv.vx <<= 1;
+    }
+    if (ABS(rot->vx) > 0xF88 && ABS(sv.vy) < 8) {
+        sv.vy <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFC8 && ABS(sv.vx) < 12) {
+        sv.vx <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFC0 && ABS(sv.vy) < 12) {
+        sv.vy <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFE0 && ABS(sv.vx) < 16) {
+        sv.vx <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFDA && ABS(sv.vy) < 16) {
+        sv.vy <<= 1;
+    }
+    func_80030A68(&sv, &m);
+    gte_SetRotMatrix(&m);
+    ApplyRotMatrixLV(&a, &va);
+    ApplyRotMatrixLV(&b, &vb);
+    func_80030A68(rot, &m);
+    gte_SetRotMatrix(&m);
+    ApplyRotMatrixLV(&va, &va);
+    ApplyRotMatrixLV(&vb, &vb);
+    vb.vx >>= 4;
+    vb.vy >>= 4;
+    vb.vz >>= 4;
+    x = func_80030EB8(-va.vy >> 4);
+    r = func_80030D54(-va.vx, va.vz);
+    y = -r;
+    sv.vx = -x;
+    sv.vy = r;
+    sv.vz = 0;
+    func_80030BDC(&sv, &m);
+    gte_SetRotMatrix(&m);
+    ApplyRotMatrixLV(&vb, &vb);
+    vb.vx >>= 2;
+    vb.vy >>= 2;
+    vb.vz >>= 2;
+    z = func_80030D54(vb.vx, -vb.vy);
+    if (x > 0x1000) {
+        x = 0x2000 - x;
+        y += 0x2000;
+        z += 0x2000;
+    }
+    if (x < -0x1000) {
+        x = -0x2000 - x;
+        y += 0x2000;
+        z += 0x2000;
+    }
+    if (y >= 0x2000) {
+        y -= 0x4000;
+    }
+    if (y < -0x2000) {
+        y += 0x4000;
+    }
+    if (z >= 0x2000) {
+        z -= 0x4000;
+    }
+    if (z < -0x2000) {
+        z += 0x4000;
+    }
+    rot->vx = x;
+    rot->vy = y;
+    rot->vz = z;
+}
+
+/* func_80030F64 with the result written to out instead of back to rot. */
+void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
+{
+    MATRIX m;
+    SVECTOR sv;
+    VECTOR a = D_800234D8[0];
+    VECTOR b = D_800234E8[0];
+    VECTOR va;
+    VECTOR vb;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 r;
+
+    sv.vx = delta->vx;
+    sv.vy = delta->vy;
+    sv.vz = delta->vz;
+    if (ABS(rot->vx) > 0xF90 && ABS(sv.vx) < 8) {
+        sv.vx <<= 1;
+    }
+    if (ABS(rot->vx) > 0xF88 && ABS(sv.vy) < 8) {
+        sv.vy <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFC8 && ABS(sv.vx) < 12) {
+        sv.vx <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFC0 && ABS(sv.vy) < 12) {
+        sv.vy <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFE0 && ABS(sv.vx) < 16) {
+        sv.vx <<= 1;
+    }
+    if (ABS(rot->vx) > 0xFDA && ABS(sv.vy) < 16) {
+        sv.vy <<= 1;
+    }
+    func_80030A68(&sv, &m);
+    gte_SetRotMatrix(&m);
+    ApplyRotMatrixLV(&a, &va);
+    ApplyRotMatrixLV(&b, &vb);
+    func_80030A68(rot, &m);
+    gte_SetRotMatrix(&m);
+    ApplyRotMatrixLV(&va, &va);
+    ApplyRotMatrixLV(&vb, &vb);
+    vb.vx >>= 4;
+    vb.vy >>= 4;
+    vb.vz >>= 4;
+    x = func_80030EB8(-va.vy >> 4);
+    r = func_80030D54(-va.vx, va.vz);
+    y = -r;
+    sv.vx = -x;
+    sv.vy = r;
+    sv.vz = 0;
+    func_80030BDC(&sv, &m);
+    gte_SetRotMatrix(&m);
+    ApplyRotMatrixLV(&vb, &vb);
+    vb.vx >>= 2;
+    vb.vy >>= 2;
+    vb.vz >>= 2;
+    z = func_80030D54(vb.vx, -vb.vy);
+    if (x > 0x1000) {
+        x = 0x2000 - x;
+        y += 0x2000;
+        z += 0x2000;
+    }
+    if (x < -0x1000) {
+        x = -0x2000 - x;
+        y += 0x2000;
+        z += 0x2000;
+    }
+    if (y >= 0x2000) {
+        y -= 0x4000;
+    }
+    if (y < -0x2000) {
+        y += 0x4000;
+    }
+    if (z >= 0x2000) {
+        z -= 0x4000;
+    }
+    if (z < -0x2000) {
+        z += 0x4000;
+    }
+    out->vx = x;
+    out->vy = y;
+    out->vz = z;
+}
+
+s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
+{
+    MATRIX m;
+    VECTOR v;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 len;
+    s32 a;
+    s32 b;
+    s32 sh;
+
+    func_800308F0((SVECTOR *)(a0 + 4), &m);
+    gte_SetRotMatrix(&m);
+    x = (a0[0] - a1->vx) >> 12;
+    y = (a0[1] - a1->vy) >> 12;
+    z = (a0[2] - a1->vz) >> 12;
+    a = x >= 0 ? x : -x;
+    a += y >= 0 ? y : -y;
+    a += z >= 0 ? z : -z;
+    if (a > 0xAFFF) {
+        len = 0x100000;
+    } else {
+        len = func_80083F40(x, y, z);
+    }
+    v.vx = x;
+    v.vy = y;
+    v.vz = z;
+    ApplyRotMatrixLV(&v, &v);
+    x = v.vx;
+    y = v.vy;
+    z = v.vz;
+    a = (x >= 0 ? x : -x) + (z >= 0 ? z : -z);
+    if (a > 0x57FFF) {
+        b = 0x100000;
+    } else {
+        sh = 3;
+        if (a <= 0xAFFF) {
+            sh = 0;
+        }
+        b = func_80083F40(x >> sh, 0, z >> sh) << sh;
+    }
+    out[0] = func_80030D54(y, b);
+    out[1] = -func_80030D54(x, -z);
+    out[2] = -func_80030D54(x, y);
+    if ((out[1] >= 0 ? out[1] : -out[1]) > 0x1000) {
+        len = -len;
+    }
+    return len;
+}
+
+/* The angles from a0 (a position, then a rotation at +0x10) toward the point
+   a1, taking only the first two of a0's own angles: the offset in 1/4096
+   units goes through the inverse rotation, and pitch, yaw and a third angle
+   come from func_80030D54. Returns the distance (0x100000 when out of range
+   for the square root), negated when the yaw is past a quarter turn.
+   func_800317F0 is the same with all three of a0's angles. */
+s32 func_800319C8(s32 *a0, s32 *a1, s16 *out)
+{
+    MATRIX m;
+    VECTOR v;
+    SVECTOR sv;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 len;
+    s32 a;
+    s32 b;
+    s32 sh;
+
+    sv.vx = ((SVECTOR *)(a0 + 4))->vx;
+    sv.vy = ((SVECTOR *)(a0 + 4))->vy;
+    sv.vz = 0;
+    func_800308F0(&sv, &m);
+    gte_SetRotMatrix(&m);
+    x = (a0[0] - a1[0]) >> 12;
+    y = (a0[1] - a1[1]) >> 12;
+    z = (a0[2] - a1[2]) >> 12;
+    a = x >= 0 ? x : -x;
+    a += y >= 0 ? y : -y;
+    a += z >= 0 ? z : -z;
+    if (a > 0xAFFF) {
+        len = 0x100000;
+    } else {
+        len = func_80083F40(x, y, z);
+    }
+    v.vx = x;
+    v.vy = y;
+    v.vz = z;
+    ApplyRotMatrixLV(&v, &v);
+    x = v.vx;
+    y = v.vy;
+    z = v.vz;
+    a = (x >= 0 ? x : -x) + (z >= 0 ? z : -z);
+    if (a > 0x57FFF) {
+        b = 0x100000;
+    } else {
+        sh = 3;
+        if (a <= 0xAFFF) {
+            sh = 0;
+        }
+        b = func_80083F40(x >> sh, 0, z >> sh) << sh;
+    }
+    out[0] = func_80030D54(y, b);
+    out[1] = -func_80030D54(x, -z);
+    out[2] = -func_80030D54(x, y);
+    if ((out[1] >= 0 ? out[1] : -out[1]) > 0x1000) {
+        len = -len;
+    }
+    return len;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031BB4);
 
