@@ -79,7 +79,61 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074878);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074BA8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074E64);
+void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
+{
+    VECTOR v;
+    SVECTOR sv;
+    MATRIX m;
+    Unk800BCE4C *p;
+    VECTOR *pos;
+    s32 *q;
+    Unk800BCE4C *p2;
+    s32 r;
+    MATRIX *pm;
+    SVECTOR *psv;
+    VECTOR *pv;
+
+    a2[0] = 0;
+    a2[1] = 0;
+    a2[2] = 0;
+    a2[3] = 0x800;
+    a2[4] = 0;
+    a2[5] = 0;
+    *(s32 *)(a2 + 6) = 0;
+    p = D_800BCE5C[a3[0]];
+    q = a3 + 1;
+    pm = &m;
+    func_80030778(&p->f18, pm);
+    sv.vx = a3[1] >> 6;
+    sv.vy = q[1] >> 6;
+    sv.vz = (q[2] - 0x64000) >> 6;
+    pos = &p->f8;
+    gte_SetRotMatrix(pm);
+    psv = &sv;
+    gte_ldv0(psv);
+    gte_rtv0();
+    pv = &v;
+    gte_stlvnl(pv);
+    a0->f8.vx = p->f8.vx + (v.vx << 6);
+    a0->f8.vy = pos->vy + (v.vy << 6);
+    a0->f8.vz = pos->vz + (v.vz << 6);
+    p2 = D_800BCE5C[a3[0]];
+    r = func_80083F40(p2->f38.vx >> 6, p2->f38.vy >> 6, p2->f38.vz >> 6);
+    r = r << 6;
+    sv.vx = 0;
+    sv.vy = 0;
+    sv.vz = r >> 5;
+    a1[0x12] = r;
+    gte_ldv0(psv);
+    gte_rtv0();
+    gte_stlvnl(pv);
+    a0->f38.vx = v.vx << 5;
+    a0->f38.vy = v.vy << 5;
+    a0->f38.vz = v.vz << 5;
+    a0->f18.vx = ((SVECTOR *)(pos + 1))->vx;
+    a0->f18.vy = ((SVECTOR *)(pos + 1))->vy;
+    a0->f18.vz = ((SVECTOR *)(pos + 1))->vz;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80075084);
 
@@ -121,9 +175,179 @@ void func_8007599C(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
     func_8006EE38(a0, a1);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80075B04);
+s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
+{
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR out;
+    MATRIX *pm;
+    s32 t;
+    s32 lim; /* FAKE(var): -0x1000 loaded once, right after the call, for both stores */
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80075E08);
+    switch (b[2]) {
+    case 0:
+        func_8007599C((Unk8007599C_A *)a0, (Unk8007599C_B *)b, a4);
+        lim = -0x1000;
+        b[0x12] = 0;
+        a0->f38.vx = 0;
+        a0->f38.vy = 0;
+        a0->f38.vz = 0;
+        ((s16 *)b)[0x18] = 0;
+        ((s16 *)b)[0x19] = 0;
+        ((s16 *)b)[0x1A] = 0;
+        ((s16 *)b)[0x1C] = 0;
+        ((s16 *)b)[0x1D] = 0;
+        ((s16 *)b)[0x1E] = 0;
+        ((s16 *)b)[0x26] = 0;
+        /* FAKE(dead): both arms are the same; a5 read after the call above keeps
+           it in a saved register (s5), and the test itself leaves no code. */
+        if (a5) {
+            a2[2] = 0;
+            a2[3] = 0;
+            a2[4] = 0;
+            a2[5] = 0;
+            a2[6] = 0;
+            a2[7] = lim;
+            a3[0] = 0;
+            a3[1] = 0;
+            a3[2] = 0;
+            a3[3] = lim;
+            a3[4] = 0;
+            b[3] = 0;
+            b[2] = 1;
+        } else {
+            a2[2] = 0;
+            a2[3] = 0;
+            a2[4] = 0;
+            a2[5] = 0;
+            a2[6] = 0;
+            a2[7] = lim;
+            a3[0] = 0;
+            a3[1] = 0;
+            a3[2] = 0;
+            a3[3] = lim;
+            a3[4] = 0;
+            b[3] = 0;
+            b[2] = 1;
+        }
+        break;
+    case 1:
+        a2[7] = (b[3] << 13) / 90 - 0x1000;
+        if (a2[7] > 0x1000) {
+            a2[7] = 0x1000;
+        }
+        a3[3] = a2[7];
+        b[3]++;
+        if (b[3] >= 0x5B) {
+            b[2] = 2;
+            b[3] = 0;
+            if (D_800BD094->f52 >= 0) {
+                func_8002DDA8(D_800BD094->f52);
+            }
+            D_800BD094->f52 = func_8002DB4C(0x5C);
+        }
+        break;
+    case 2:
+        t = 0x30C;
+        if (a5 == 0) {
+            t = 0x11C;
+        }
+        b[0x12] += t;
+        rot.vx = 0;
+        rot.vy = 0;
+        rot.vz = t;
+        pm = &m;
+        func_80030778(&a0->f18, pm);
+        gte_SetRotMatrix(pm);
+        gte_ldv0(&rot);
+        gte_rtv0();
+        gte_stlvnl(&out);
+        a0->f38.vx += out.vx;
+        a0->f38.vy += out.vy;
+        a0->f38.vz += out.vz;
+        a0->f8.vx += a0->f38.vx;
+        a0->f8.vy += a0->f38.vy;
+        a0->f8.vz += a0->f38.vz;
+        if (b[0x12] > 0xF000) {
+            b[2] = 3;
+            b[3] = 0;
+            if (D_800BD094->f52 >= 0) {
+                func_8002DDA8(D_800BD094->f52);
+            }
+        }
+        break;
+    case 3:
+        return 1;
+    }
+    func_8006EE38((Unk8007599C_A *)a0, (Unk8007599C_B *)b);
+    return 0;
+}
+
+void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
+{
+    SVECTOR sv;
+    MATRIX m;
+    VECTOR v;
+    MATRIX *pm;
+    s32 one; /* FAKE(var): 0x1000 for the three stores; the vector's own 0x1000 is loaded again */
+
+    func_8007599C((Unk8007599C_A *)a0, (Unk8007599C_B *)a1, a4);
+    one = 0x1000;
+    *(s16 *)(a1 + 0x30) = 0;
+    *(s16 *)(a1 + 0x32) = 0;
+    *(s16 *)(a1 + 0x34) = 0;
+    *(s16 *)(a1 + 0x38) = 0;
+    *(s16 *)(a1 + 0x3A) = 0;
+    *(s16 *)(a1 + 0x3C) = 0;
+    *(s16 *)(a1 + 0x4C) = one;
+    a2[2] = 0;
+    a2[3] = 0;
+    a2[4] = 0;
+    a2[5] = 0;
+    a2[6] = 0;
+    a2[7] = one;
+    a3[3] = one;
+    a3[0] = 0;
+    a3[1] = 0;
+    a3[2] = 0;
+    a3[4] = 0;
+    *(s32 *)(a1 + 0x48) = 0x20000;
+    *(s32 *)(a1 + 0xC) = 0;
+    sv.vx = 0;
+    sv.vy = 0;
+    sv.vz = 0x1000;
+    pm = &m;
+    func_80030778(&a0->f18, pm);
+    gte_SetRotMatrix(pm);
+    gte_ldv0(&sv);
+    gte_rtv0();
+    gte_stlvnl(&v);
+    v.vx <<= 5;
+    v.vy <<= 5;
+    v.vz <<= 5;
+    a0->f38.vx = v.vx;
+    a0->f38.vy = v.vy;
+    a0->f38.vz = v.vz;
+    if (a5) {
+        sv.vy = -0x7D0;
+        sv.vx = 0;
+        sv.vz = 0x1388;
+    } else {
+        sv.vy = -0xDAC;
+        sv.vx = 0;
+        sv.vz = 0x32C8;
+    }
+    gte_ldv0(&sv);
+    gte_rtv0();
+    gte_stlvnl(&v);
+    v.vx <<= 12;
+    v.vy <<= 12;
+    v.vz <<= 12;
+    a0->f8.vx += v.vx;
+    a0->f8.vy += v.vy;
+    a0->f8.vz += v.vz;
+    func_8006EE38((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007601C);
 
@@ -224,7 +448,84 @@ void func_80076408(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80076428);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_800765B0);
+/* Unk80076924 has no members yet for the position at 0, 4, 8 and the distance at 0x20, so those are written through a word view. */
+void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *out)
+{
+    MATRIX m1;
+    MATRIX m2;
+    SVECTOR sv1;
+    SVECTOR sv2;
+    VECTOR o1;
+    VECTOR o2;
+    Unk800B3B94 *a = arg0;
+    Unk800B3B94 *b = arg2;
+    s32 *vb = (s32 *)arg3;
+    s32 dx, dy, dz; /* FAKE(var): the second object's angles and the position deltas share these three; apart, the angles leave a1-a3 */
+
+    dx = b->f10.vx;
+    dy = b->f10.vy;
+    dz = b->f10.vz;
+    if (a->f10.vx - dx < 0x2000) {
+        dx -= 0x4000;
+    }
+    if (a->f10.vx - dx > 0x2000) {
+        dx += 0x4000;
+    }
+    if (a->f10.vy - dy < 0x2000) {
+        dy -= 0x4000;
+    }
+    if (a->f10.vy - dy > 0x2000) {
+        dy += 0x4000;
+    }
+    if (a->f10.vz - dz < 0x2000) {
+        dz -= 0x4000;
+    }
+    if (a->f10.vz - dz > 0x2000) {
+        dz += 0x4000;
+    }
+    out->f34 = dx - a->f10.vx;
+    out->f36 = dy - a->f10.vy;
+    out->f38 = dz - a->f10.vz;
+    func_80030778(&a->f10, &m1);
+    func_80030778(&b->f10, &m2);
+    sv1.vx = arg1[0] >> 6;
+    sv1.vy = arg1[1] >> 6;
+    sv1.vz = arg1[2] >> 6;
+    sv2.vx = vb[0] >> 6;
+    sv2.vy = vb[1] >> 6;
+    sv2.vz = vb[2] >> 6;
+    gte_SetRotMatrix(&m1);
+    gte_ldv0(&sv1);
+    gte_rtv0();
+    gte_stlvnl(&o1);
+    gte_SetRotMatrix(&m2);
+    gte_ldv0(&sv2);
+    gte_rtv0();
+    gte_stlvnl(&o2);
+    dx = (b->f0.vx - a->f0.vx) >> 6;
+    dy = (b->f0.vy - a->f0.vy) >> 6;
+    dz = (b->f0.vz - a->f0.vz) >> 6;
+    dx += o2.vx - o1.vx;
+    dy += o2.vy - o1.vy;
+    dz += o2.vz - o1.vz;
+    out->f24 = dx << 6;
+    out->f28 = dy << 6;
+    out->f2C = dz << 6;
+    dx >>= 6;
+    dy >>= 6;
+    dz >>= 6;
+    ((s32 *)out)[0] = (o1.vx << 6) + a->f0.vx;
+    ((s32 *)out)[1] = (o1.vy << 6) + a->f0.vy;
+    ((s32 *)out)[2] = (o1.vz << 6) + a->f0.vz;
+    ((s32 *)out)[0] = (o1.vx << 6) + a->f0.vx;
+    ((s32 *)out)[1] = (o1.vy << 6) + a->f0.vy;
+    ((s32 *)out)[2] = (o1.vz << 6) + a->f0.vz;
+    if (abs(dx) + abs(dy) + abs(dz) > 0xB000) {
+        ((s32 *)out)[8] = 0x10000;
+    } else {
+        ((s32 *)out)[8] = func_80083F40(dx, dy, dz);
+    }
+}
 
 s32 func_80076924(char *arg0, s32 *arg1, s32 arg2, Unk80076924 *arg3)
 {
@@ -397,7 +698,76 @@ void func_80077460(char *arg)
     func_800276C8(p, 0xDE, *(short *)(arg + 0x18), 0x207);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007754C);
+void func_8007754C(Unk800BCE54_28 *p, int flags)
+{
+    MATRIX m;
+    SVECTOR in;
+    VECTOR o;
+    s32 q; /* FAKE(var): the object pointer and the speed term share one variable; a pointer local set once is loaded after the angles, and apart the subtractions move ahead of the fE4 load */
+    s32 tx, ty, tz;
+    u16 t;
+    s32 dx, dy, dz;
+
+    if (flags & 0x40) {
+        if (p->fD4 < 0x1000) {
+            p->fD4 += 0x80;
+        }
+    }
+    if (flags & 0x10) {
+        if (p->fD4 >= -0xFFF) {
+            p->fD4 -= 0x80;
+        }
+    }
+    if (flags & 0x80) {
+        t = p->fD6;
+        p->fD6 = t - 0x80;
+        if (p->fD6 < -0x2000) {
+            p->fD6 = t + 0x3F80;
+        }
+    }
+    if (flags & 0x20) {
+        t = p->fD6;
+        p->fD6 = t + 0x80;
+        if (p->fD6 > 0x2000) {
+            p->fD6 = t - 0x3F80;
+        }
+    }
+    if (flags & 0x400) {
+        if (p->fE4 <= 0x31FFFF) {
+            p->fE4 += 0xA000;
+        }
+    }
+    if (flags & 0x800) {
+        if (p->fE4 > 0) {
+            p->fE4 -= 0xA000;
+        }
+    }
+    q = (s32)p->f34;
+    dx = p->fD4;
+    dy = p->fD6;
+    dz = p->fD8;
+    tx = ((Unk800B3B94 *)q)->f10.vx;
+    ty = ((Unk800B3B94 *)q)->f10.vy;
+    tz = ((Unk800B3B94 *)q)->f10.vz;
+    in.vx = 0;
+    in.vy = 0;
+    q = -p->fE4 >> 7;
+    dx -= tx;
+    dy -= ty;
+    dz -= tz;
+    in.vz = q;
+    func_80030778((SVECTOR *)&p->fD4, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&in);
+    gte_rtv0();
+    gte_stlvnl(&o);
+    p->f38 = o.vx << 7;
+    p->f3C = o.vy << 7;
+    p->f40 = o.vz << 7;
+    p->f48 = dx;
+    p->f4A = dy;
+    p->f4C = dz;
+}
 
 void func_80077768(int arg0, int arg1)
 {
@@ -502,7 +872,7 @@ void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *
     func_800793C4(arg0, arg0->f50, D_800BCE5C[arg0->fC8]);
 }
 
-void func_800779C8(s32 a0, s32 n, short *out)
+void func_800779C8(s32 *a0, s32 n, short *out)
 {
     Unk800BCE4C *p;
 
@@ -524,15 +894,336 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80078234);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007867C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007895C);
+extern s16 D_800104AC[];
+void func_800313A8(SVECTOR *a, SVECTOR *b, SVECTOR *c);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80078B28);
+void func_8007895C(Unk800BCE54_28 *arg0)
+{
+    SVECTOR r;
+    VECTOR out;
+    MATRIX m1;
+    MATRIX m2;
+    SVECTOR v;
+    MATRIX *pm1;
+    MATRIX *pm2;
+    SVECTOR *rot;
+    s32 x;
+    s32 dx, dy, dz;
+    s32 sx, sy, sz;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80078D70);
+    x = D_800BCE54->fC << 6;
+    arg0->fB8 = 0;
+    x = ((u16 *)D_800104AC)[x & 0xFC0];
+    dy = 0x1000 - ((s16)x >> 2);
+    dx = -dy;
+    dy *= 2;
+    arg0->fB4 = dx;
+    arg0->fB6 = dy;
+    pm1 = &m1;
+    func_80030778((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    rot = (SVECTOR *)&arg0->fB4;
+    pm2 = &m2;
+    func_80030778(rot, pm2);
+    MulMatrix(pm1, pm2);
+    sx = arg0->f2C;
+    sy = arg0->f2E;
+    sz = arg0->f30;
+    v.vx = sx;
+    v.vy = sy;
+    v.vz = sz;
+    gte_SetRotMatrix(pm1);
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    arg0->f38 = out.vx << 6;
+    arg0->f3C = out.vy << 6;
+    arg0->f40 = out.vz << 6;
+    if (arg0->f0 & 0x100) {
+        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    } else {
+        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        dx = r.vx - arg0->f14;
+        dy = r.vy - arg0->f16;
+        dz = r.vz - arg0->f18;
+    }
+    arg0->f48 = dx;
+    arg0->f4A = dy;
+    arg0->f4C = dz;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80078FDC);
+void func_80078B28(Unk800BCE54_28 *p)
+{
+    MATRIX m;
+    SVECTOR in;
+    VECTOR o;
+    s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
+    s32 tx, ty;
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 a;
+    u16 t;
+    s32 dx, dy, dz;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_800791E8);
+    if (D_800BCE60->f0 & 0x20000000) {
+        return;
+    }
+    a = p->fD0 << 7;
+    if (a > 0x1000) {
+        a = 0x1000;
+    }
+    if (p->fD0 == 0) {
+        p->fE4 = -p->f30 << 6;
+        t = p->f16;
+        p->fD6 = t + 0x2000;
+        if (p->fD6 < -0x2000) {
+            p->fD6 = t + 0x6000;
+        }
+        if (p->fD6 > 0x2000) {
+            p->fD6 -= 0x4000;
+        }
+    }
+    if (p->fE4 <= 0xAEFFFF) {
+        p->fE4 += a * 10 / 4096 * 4096;
+    }
+    if (p->fD4 >= -0x7FF) {
+        p->fD4 -= a / 128;
+    }
+    p->fD6 += a / 128;
+    if (p->fD6 > 0x2000) {
+        p->fD6 -= 0x4000;
+    }
+    n = p->fD0;
+    q = (s32)p->f34;
+    dx = p->fD4;
+    dy = p->fD6;
+    dz = p->fD8;
+    p->fD0 = n + 1;
+    tx = ((Unk800B3B94 *)q)->f10.vx;
+    ty = ((Unk800B3B94 *)q)->f10.vy;
+    q = ((Unk800B3B94 *)q)->f10.vz;
+    in.vx = 0;
+    in.vy = 0;
+    n = -p->fE4 >> 9;
+    dx -= tx;
+    dy -= ty;
+    dz -= q;
+    in.vz = n;
+    func_80030778((SVECTOR *)&p->fD4, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&in);
+    gte_rtv0();
+    gte_stlvnl(&o);
+    p->f38 = o.vx << 9;
+    p->f3C = o.vy << 9;
+    p->f40 = o.vz << 9;
+    p->f48 = dx;
+    p->f4A = dy;
+    p->f4C = dz;
+}
+
+void func_80078D70(Unk800BCE54_28 *p)
+{
+    MATRIX m;
+    SVECTOR in;
+    VECTOR o;
+    s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
+    s32 tx, ty;
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 a;
+    s32 dx, dy, dz;
+
+    if (D_800BCE60->f0 & 0x20000000) {
+        return;
+    }
+    a = p->fD0 << 7;
+    if (a > 0x1000) {
+        a = 0x1000;
+    }
+    if (p->fD0 == 0) {
+        p->fE4 = 0x190000 - (p->f30 << 6);
+        p->fD6 = p->f16;
+        p->fD8 = p->f18;
+    }
+    if (p->fE4 <= 0xAEFFFF) {
+        p->fE4 += a * 20 / 4096 * 4096;
+    }
+    if (p->fD4 >= -0x7FF) {
+        p->fD4 -= a / 128;
+    }
+    if (p->fD8 > 0x10) {
+        p->fD8 -= 0x10;
+    }
+    if (p->fD8 < -0x10) {
+        p->fD8 += 0x10;
+    }
+    if (abs(p->fD8) < 0x10) {
+        p->fD8 = 0;
+    }
+    p->fD6 += a / 128;
+    if (p->fD6 > 0x2000) {
+        p->fD6 -= 0x4000;
+    }
+    n = p->fD0;
+    q = (s32)p->f34;
+    dx = p->fD4;
+    dy = p->fD6;
+    dz = p->fD8;
+    p->fD0 = n + 1;
+    tx = ((Unk800B3B94 *)q)->f10.vx;
+    ty = ((Unk800B3B94 *)q)->f10.vy;
+    q = ((Unk800B3B94 *)q)->f10.vz;
+    in.vx = 0;
+    in.vy = 0;
+    n = -p->fE4 >> 9;
+    dx -= tx;
+    dy -= ty;
+    dz -= q;
+    in.vz = n;
+    func_80030778((SVECTOR *)&p->fD4, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&in);
+    gte_rtv0();
+    gte_stlvnl(&o);
+    p->f38 = o.vx << 9;
+    p->f3C = o.vy << 9;
+    p->f40 = o.vz << 9;
+    p->f48 = dx;
+    p->f4A = dy;
+    p->f4C = dz;
+}
+
+void func_80078FDC(Unk800BCE54_28 *p)
+{
+    MATRIX m;
+    SVECTOR in;
+    VECTOR o;
+    s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
+    s32 tx, ty;
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 a;
+    s32 dx, dy, dz;
+
+    if (D_800BCE60->f0 & 0x20000000) {
+        return;
+    }
+    a = p->fD0 << 7;
+    if (a > 0x1000) {
+        a = 0x1000;
+    }
+    if (p->fD0 == 0) {
+        p->fE4 = 0x190000 - (p->f30 << 6);
+        p->fD6 = p->f16;
+        p->fD8 = p->f18;
+    }
+    if (p->fE4 <= 0x3E7FFF) {
+        p->fE4 += a * 10 / 4096 * 4096;
+    }
+    if (p->fD8 > 0x10) {
+        p->fD8 -= 0x10;
+    }
+    if (p->fD8 < -0x10) {
+        p->fD8 += 0x10;
+    }
+    if (abs(p->fD8) < 0x10) {
+        p->fD8 = 0;
+    }
+    n = p->fD0;
+    q = (s32)p->f34;
+    dx = p->fD4;
+    dy = p->fD6;
+    dz = p->fD8;
+    p->fD0 = n + 1;
+    tx = ((Unk800B3B94 *)q)->f10.vx;
+    ty = ((Unk800B3B94 *)q)->f10.vy;
+    q = ((Unk800B3B94 *)q)->f10.vz;
+    in.vx = 0;
+    in.vy = 0;
+    n = -p->fE4 >> 9;
+    dx -= tx;
+    dy -= ty;
+    dz -= q;
+    in.vz = n;
+    func_80030778((SVECTOR *)&p->fD4, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&in);
+    gte_rtv0();
+    gte_stlvnl(&o);
+    p->f38 = o.vx << 9;
+    p->f3C = o.vy << 9;
+    p->f40 = o.vz << 9;
+    p->f48 = dx;
+    p->f4A = dy;
+    p->f4C = dz;
+}
+
+void func_800791E8(Unk800BCE54_28 *p)
+{
+    MATRIX m;
+    SVECTOR in;
+    VECTOR o;
+    s32 q; /* FAKE(var): the object pointer and its third angle share one variable; a pointer local set once is loaded three instructions later */
+    s32 tx, ty;
+    s32 n; /* FAKE(var): the frame count and the speed term share one variable; apart, the subtractions move ahead of the fE4 load */
+    s32 a;
+    s32 b;
+    s32 v;
+    s16 h;
+    s32 dx, dy, dz;
+
+    if (D_800BCE60->f0 & 0x20000000) {
+        return;
+    }
+    a = p->fD0 << 5;
+    if (a > 0x1000) {
+        a = 0x1000;
+    }
+    v = -(rsin(a >> 1) << 9);
+    b = a >> 2;
+    a = v / 4096;
+    a -= 0xE00;
+    b = 0x2000 - (rsin(b) << 1);
+    p->fD4 = a;
+    h = ((Unk800B3B94 *)p->f34)->f10.vy + b;
+    p->fD6 = h;
+    if (h < -0x2000) {
+        p->fD6 = h + 0x4000;
+    }
+    if (p->fD6 > 0x2000) {
+        p->fD6 -= 0x4000;
+    }
+    n = p->f30;
+    dx = p->fD4;
+    dy = p->fD6;
+    dz = p->fD8;
+    n = (-n << 10) - (b << 9);
+    p->fE4 = n;
+    n = p->fD0;
+    q = (s32)p->f34;
+    p->fD0 = n + 1;
+    tx = ((Unk800B3B94 *)q)->f10.vx;
+    ty = ((Unk800B3B94 *)q)->f10.vy;
+    q = ((Unk800B3B94 *)q)->f10.vz;
+    in.vx = 0;
+    in.vy = 0;
+    n = -p->fE4 >> 9;
+    dx -= tx;
+    dy -= ty;
+    dz -= q;
+    in.vz = n;
+    func_80030778((SVECTOR *)&p->fD4, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&in);
+    gte_rtv0();
+    gte_stlvnl(&o);
+    p->f38 = o.vx << 9;
+    p->f3C = o.vy << 9;
+    p->f40 = o.vz << 9;
+    p->f48 = dx;
+    p->f4A = dy;
+    p->f4C = dz;
+}
 
 void func_800793C4(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
 {
@@ -794,7 +1485,52 @@ void func_80079CFC(int *min, int *max, int *v)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80079DAC);
+void func_80031CD8(int *v, short *out);
+
+void func_80079DAC(Unk8007A260_A *a, s32 *b, s32 *c)
+{
+    MATRIX m;
+    SVECTOR s;
+    VECTOR v;
+    VECTOR *pv;
+    SVECTOR *rot;
+    s16 *sv;
+    s32 *o;
+    s32 tx, ty, tz;
+    s32 x, y, z;
+
+    pv = &v;
+    v.vx = ((s32 *)a->f4)[0] - a->f0->f0[0];
+    v.vy = ((s32 *)a->f4)[1] - a->f0->f0[1];
+    v.vz = ((s32 *)a->f4)[2] - a->f0->f0[2];
+    rot = (SVECTOR *)(c + 4);
+    func_80031CD8((int *)pv, (short *)rot);
+    func_80030778(rot, &m);
+    gte_SetRotMatrix(&m);
+    x = b[0] >> 6;
+    y = b[1] >> 6;
+    z = b[2] >> 6;
+    sv = a->fC;
+    tx = sv[0];
+    ty = sv[1];
+    tz = sv[2];
+    s.vx = tx + x;
+    s.vy = ty + y;
+    s.vz = tz + z;
+    gte_ldv0(&s);
+    gte_rtv0();
+    gte_stlvnl(pv);
+    tx = v.vx << 6;
+    ty = v.vy << 6;
+    tz = v.vz << 6;
+    o = a->f0->f0;
+    x = o[0];
+    y = o[1];
+    z = o[2];
+    c[0] = tx + x;
+    c[1] = ty + y;
+    c[2] = tz + z;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80079F2C);
 
@@ -1364,7 +2100,50 @@ void func_8007F0F8(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F1D4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F298);
+extern void *memset(unsigned char *, int, int);
+extern void func_80079730(void *, VECTOR *, int);
+
+
+void func_8007F298(void)
+{
+    int i;
+    SVECTOR sv;
+    MATRIX m;
+    int a, b, c;
+
+    *(int *)((char *)D_800BD0B8 + 0x1018) = 0;
+    *(int *)((char *)D_800BD0B8 + 0x1840) = -1;
+    *(int *)((char *)D_800BD0B8 + 0x1844) = -1;
+    *(int *)((char *)D_800BD0B8 + 0x1848) = 0;
+    *(int *)((char *)D_800BD0B8 + 0x101C) = *(int *)((char *)D_800BD0B8 + 0x10);
+    memset((unsigned char *)&sv, 0, sizeof(sv));
+    sv.vz = 0x4800;
+    func_80030778((SVECTOR *)((char *)D_800BD0B8 + 0x1038), &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&sv);
+    gte_rtv0();
+    gte_stlvnl((VECTOR *)((char *)D_800BD0B8 + 0x1820));
+    a = *(int *)((char *)D_800BD0B8 + 0x1820);
+    b = *(int *)((char *)D_800BD0B8 + 0x1824);
+    *(int *)((char *)D_800BD0B8 + 0x1830) = 0;
+    *(int *)((char *)D_800BD0B8 + 0x1834) = 0;
+    *(int *)((char *)D_800BD0B8 + 0x1838) = 0;
+    *(int *)((char *)D_800BD0B8 + 0x1820) = a << 3;
+    c = *(int *)((char *)D_800BD0B8 + 0x1828);
+    *(int *)((char *)D_800BD0B8 + 0x1824) = b << 3;
+    *(int *)((char *)D_800BD0B8 + 0x1828) = c << 3;
+    func_800849EC();
+    func_8007DA1C();
+    func_8006C530();
+    for (i = 0; i < 0x40; i++) {
+        func_8002759C((int *)((char *)D_800BD0B8 + 0x1020 + i * 0x20), (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+    }
+    for (i = 0; i < 0x40; i++) {
+        func_8002759C((int *)D_800BCE5C[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+    }
+    func_800796B8((T_796B8 *)((char *)*D_800BCE5C + 8), (T2_796B8 *)((char *)D_800BD0B8 + 0x1820));
+    func_80079730(0, 0, 0);
+}
 
 void func_8007F448(void)
 {

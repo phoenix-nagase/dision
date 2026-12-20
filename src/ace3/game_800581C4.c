@@ -2468,13 +2468,439 @@ void func_80061614(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid 
     func_80060CB8(grid);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800616B0);
+/* A terrain vertex as the triangle writers take it: the model position, the
+   texture coordinate and the colour word. */
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 uv;
+    s32 rgb;
+} TerrainVertex;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80061768);
+/* A vertex as func_800626E0 projects it: screen position, depth and depth cue. */
+typedef struct {
+    s32 sxy;
+    s32 sz;
+    s32 dp;
+    s32 pad;
+} TerrainPoint;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800619E0);
+/* The draw state of the terrain writers (the scratchpad block): the ordering
+   table, the packet cursor, the face list, the projected points, the quad
+   handed to the subdivider and the current depth slot and texture. */
+typedef struct {
+    u_long *ot;
+    POLY_GT3 *prim;
+    s32 *list;
+    s32 *rowA;
+    s32 *rowB;
+    s32 trans[3];
+    TerrainPoint points[33];
+    s32 *verts;
+    s32 quad[12];
+    s32 otz;
+    s16 tpage;
+    s16 clut;
+} TerrainDraw;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80061C3C);
+u_long *func_8006258C(s32 *quad, TerrainDraw *draw);
+
+/* Sets the translation to the rotated origin and, unless that is beyond the
+   far limit, projects the vertex list three at a time into 16-byte points.
+   Returns the last triple written, or 0. The second parameter's register
+   then holds the vertex count. */
+TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *out)
+{
+    int x;
+    int y;
+    int z;
+
+    gte_ldv0(origin);
+    gte_rtv0tr();
+    origin = (SVECTOR *)list[0];
+    out -= 3;
+    list++;
+    gte_mfc2(x, 25);
+    gte_mfc2(y, 26);
+    gte_ctc2(x, 5);
+    gte_mfc2(z, 27);
+    gte_ctc2(y, 6);
+    gte_ctc2(z, 7);
+    if (z > 0x7000) {
+        return 0;
+    }
+    do {
+        int v;
+        int u;
+
+        gte_lwc2o(list, 0, 0);
+        gte_lwc2o(list, 2, 4);
+        gte_lwc2o(list, 4, 8);
+        v = list[3];
+        u = v;
+        gte_lwc2o(list, 5, 16);
+        gte_mtc2(u, 1);
+        u = v >> 16;
+        gte_mtc2(u, 3);
+        gte_rtpt();
+        list += 5;
+        origin = (SVECTOR *)((int)origin - 3);
+        out += 3;
+        gte_swc2o(out, 12, 0);
+        gte_swc2o(out, 17, 4);
+        gte_swc2o(out, 8, 8);
+        gte_swc2o(out, 13, 0x10);
+        gte_swc2o(out, 18, 0x14);
+        gte_swc2o(out, 8, 0x18);
+        gte_swc2o(out, 14, 0x20);
+        gte_swc2o(out, 19, 0x24);
+        gte_swc2o(out, 8, 0x28);
+    } while ((int)origin > 0);
+    return out;
+}
+
+typedef struct {
+    SVECTOR pos;
+    u32 flags;
+} TerrainEntry;
+
+typedef struct {
+    s32 f0;
+    s32 *verts;
+    s32 f8;
+    s32 *ft4;
+    s32 *gt4;
+} TerrainModel;
+
+void func_80061C3C(TerrainDraw *s);
+void func_800619E0(TerrainDraw *s);
+
+void func_80061768(TerrainEntry *cell, TerrainModel **models, TerrainDraw *s)
+{
+    u32 flags;
+    u32 f;
+    TerrainModel *m;
+    TerrainPoint *out;
+    TerrainPoint *pts;
+    int row;
+    s32 *list;
+    s32 *p;
+    int n;
+    s32 corner;
+    int tx;
+    int ty;
+    int tz;
+    int x;
+    int y;
+    int z;
+    u32 w;
+    int c;
+    u32 h;
+
+    gte_ldfc123(0x830);
+    for (; flags = cell->flags, f = flags, ~flags & 0x200000; cell++) {
+        m = models[flags & 0x1FF];
+        gte_SetTransVector(s->trans);
+        gte_ldv0(cell);
+        if (flags & 0x400000) {
+            s32 *t = s->rowA;
+            s32 *u = s->rowB;
+            s->rowB = t;
+            s->rowA = u;
+        }
+        gte_rtv0tr_b();
+        out = &s->points[-3];
+        pts = s->points;
+        row = (flags >> 16) & 0x1F;
+        list = m->verts;
+        corner = pts[3].sxy;
+        p = list + 1;
+        n = list[0];
+        gte_mfc2(tx, 25);
+        gte_mfc2(ty, 26);
+        gte_ctc2(tx, 5);
+        gte_mfc2(tz, 27);
+        gte_ctc2(ty, 6);
+        gte_ctc2(tz, 7);
+        if (tz > 0x7000) {
+            gte_lwc2o(p, 0, 0x14);
+            gte_lwc2o(p, 1, 0x20);
+            gte_rtps();
+            gte_swc2o(pts, 14, 0x30);
+            s->rowB[row] = pts[3].sxy;
+            continue;
+        }
+        x = p[0];
+        y = p[1];
+        z = p[2];
+        w = p[3];
+        c = p[4];
+        h = w >> 16;
+        do {
+            gte_mtc2(x, 0);
+            gte_mtc2(y, 2);
+            gte_mtc2(z, 4);
+            gte_mtc2(w, 1);
+            gte_mtc2(h, 3);
+            gte_mtc2(c, 5);
+            p += 5;
+            gte_rtpt_b();
+            n -= 3;
+            out += 3;
+            x = p[0];
+            y = p[1];
+            z = p[2];
+            w = p[3];
+            c = p[4];
+            h = w >> 16;
+            gte_stsxyzp3(out);
+        } while (n > 0);
+        f ^= f & (f << 16);
+        if (f & 0x08000000) {
+            pts[2].sxy = corner;
+        }
+        if (f & 0x02000000) {
+            corner = s->rowA[row - 1];
+            pts[0].sxy = corner;
+        }
+        if (f & 0x04000000) {
+            corner = s->rowA[row];
+            pts[1].sxy = corner;
+        }
+        s->rowB[row] = pts[3].sxy;
+        s->verts = m->verts + 1;
+        s->list = m->gt4;
+        func_80061C3C(s);
+        s->list = m->ft4;
+        func_800619E0(s);
+    }
+}
+
+/* Textured quads (POLY_FT4) of one terrain block, from nine-word records. A
+   far quad is drawn as it is, depth-cued by its first corner; a near one goes
+   to the subdivider. */
+void func_800619E0(TerrainDraw *s)
+{
+    int i;
+    TerrainPoint *points;
+    u_long *out;
+    u_long *ot;
+    int n;
+    s32 *rec;
+    s32 *quad;
+    u_int w;
+    TerrainPoint *p0;
+    TerrainPoint *p1;
+    TerrainPoint *p2;
+    TerrainPoint *p3;
+    int idx;
+    int c;
+    int z;
+    int z2;
+    int op;
+    u_long *link;
+
+    i = 0;
+    points = s->points;
+    rec = s->list + 1;
+    out = (u_long *)s->prim;
+    ot = s->ot;
+    n = s->list[0];
+    for (; i < n; i++, rec += 9) {
+        w = rec[4];
+        idx = w & 0xFF;
+        w >>= 8;
+        p0 = &points[idx];
+        idx = w & 0xFF;
+        w >>= 8;
+        p1 = &points[idx];
+        idx = w & 0xFF;
+        w >>= 8;
+        p2 = &points[idx];
+        p3 = &points[w];
+        w = p0->sxy;
+        gte_lwc2o(p1, 13, 0);
+        gte_lwc2o(p2, 14, 0);
+        gte_mtc2(w, 12);
+        idx = p3->sxy;
+        gte_nop();
+        gte_nclip_b();
+        z2 = p1->sz;
+        if (z2 < p0->sz) {
+            z2 = p0->sz;
+        }
+        z = p3->sz;
+        if (z < p2->sz) {
+            z = p2->sz;
+        }
+        if (z < z2) {
+            z = z2;
+        }
+        gte_mfc2(op, 24);
+        gte_mtc2(idx, 12);
+        if (op <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        if ((u_int)(z - 0x79) >= 0x777F) {
+            continue;
+        }
+        z >>= 3;
+        if (z >= 0x38F) {
+            gte_lwc2o(p0, 8, 8);
+            gte_lwc2o(rec, 6, 0x20);
+            link = (u_long *)((int)ot + z * 4);
+            out[2] = w;
+            out[0] = *link | 0x09000000;
+            *link = (u_long)out << 8 >> 8;
+            gte_nop();
+            gte_dpcs_b();
+            w = rec[7];
+            idx = rec[5];
+            z = rec[6];
+            out[7] = w;
+            w >>= 16;
+            out[3] = idx;
+            out[5] = z;
+            out[9] = w;
+            gte_swc2o(out, 22, 4);
+            gte_swc2o(out, 13, 0x10);
+            gte_swc2o(out, 14, 0x18);
+            gte_swc2o(out, 12, 0x20);
+            out += 10;
+        } else {
+            quad = s->quad;
+            s->otz = z;
+            s->quad[0] = rec[0];
+            w = rec[2];
+            idx = rec[3];
+            quad[2] = w;
+            quad[3] = idx;
+            w = rec[5];
+            idx = rec[6];
+            z = rec[7];
+            quad[7] = z;
+            quad[5] = w;
+            quad[6] = idx;
+            c = (rec[8] & 0xFFFFFF) | 0x3C000000;
+            quad[8] = c;
+            quad[9] = c;
+            quad[10] = c;
+            quad[11] = c;
+            s->prim = (POLY_GT3 *)out;
+            out = func_8006258C(quad, s);
+        }
+    }
+    s->prim = (POLY_GT3 *)out;
+}
+
+void func_80061C3C(TerrainDraw *s)
+{
+    int i;
+    TerrainPoint *verts;
+    u_long *out;
+    u_long *ot;
+    int n;
+    s32 *rec;
+    u_int w;
+    TerrainPoint *p0;
+    TerrainPoint *p1;
+    TerrainPoint *p2;
+    TerrainPoint *p3;
+    int idx;
+    int z;
+    int z2;
+    int op;
+    u_long *link;
+
+    i = 0;
+    verts = s->points;
+    rec = s->list + 1;
+    out = (u_long *)s->prim;
+    ot = s->ot;
+    n = s->list[0];
+    for (; i < n; i++, rec += 12) {
+        w = rec[4];
+        idx = w & 0xFF;
+        w >>= 8;
+        p0 = &verts[idx];
+        idx = w & 0xFF;
+        w >>= 8;
+        p1 = &verts[idx];
+        idx = w & 0xFF;
+        w >>= 8;
+        p2 = &verts[idx];
+        p3 = &verts[w];
+        w = p0->sxy;
+        gte_lwc2o(p1, 13, 0);
+        gte_lwc2o(p2, 14, 0);
+        gte_mtc2(w, 12);
+        idx = p3->sxy;
+        gte_nop();
+        gte_nclip_b();
+        z2 = p1->sz;
+        if (z2 < p0->sz) {
+            z2 = p0->sz;
+        }
+        z = p3->sz;
+        if (z < p2->sz) {
+            z = p2->sz;
+        }
+        if (z < z2) {
+            z = z2;
+        }
+        gte_mfc2(op, 24);
+        gte_mtc2(idx, 12);
+        idx = op; /* FAKE(var): routing the clip result through idx keeps the point indices in the retail registers */
+        if (idx <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        if ((u_int)(z - 0x79) >= 0x777F) {
+            continue;
+        }
+        z >>= 3;
+        if (z >= 0x38F) {
+            gte_lwc2o(p0, 8, 8);
+            gte_ldrgb4_rec(rec);
+            out[2] = w;
+            gte_nop();
+            gte_dpct_b();
+            link = (u_long *)((int)ot + z * 4);
+            out[0] = *link | 0x0C000000;
+            *link = (u_long)out << 8 >> 8;
+            w = rec[7];
+            idx = rec[5];
+            z = rec[6];
+            gte_swc2o(out, 20, 0x10);
+            gte_swc2o(out, 21, 0x1C);
+            gte_swc2o(out, 22, 0x28);
+            out[3] = idx;
+            out[6] = z;
+            gte_dpcs_b();
+            out[9] = w;
+            w >>= 16;
+            out[12] = w;
+            gte_swc2o(out, 22, 4);
+            gte_swc2o(out, 13, 0x14);
+            gte_swc2o(out, 14, 0x20);
+            gte_swc2o(out, 12, 0x2C);
+            out += 13;
+        } else {
+            s->otz = z;
+            s->prim = (POLY_GT3 *)out;
+            out = func_8006258C(rec, s);
+        }
+    }
+    s->prim = (POLY_GT3 *)out;
+}
 
 void func_80061E50(AvgS *dst, AvgS *a, AvgS *b)
 {
@@ -2485,33 +2911,986 @@ void func_80061E50(AvgS *dst, AvgS *a, AvgS *b)
     dst->f6 = ((a->f6 & (int)0xFEFEFEFF) + (b->f6 & (int)0xFEFEFEFF)) >> 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80061ED4);
+/* Projects one textured, shaded triangle and links it unless the GTE flags
+   an error. */
+void func_80061ED4(TerrainVertex *a, TerrainVertex *b, TerrainVertex *c, TerrainDraw *draw)
+{
+    int t;
+    int u;
+    POLY_GT3 *p;
+    int flag;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80061FA8);
+    gte_ldv3(a, b, c);
+    t = a->rgb;
+    p = draw->prim;
+    gte_rtpt_b();
+    u = b->rgb;
+    *(s32 *)&p->r0 = t;
+    *(s32 *)&p->r1 = u;
+    t = c->uv;
+    u = c->rgb;
+    *(u16 *)&p->u2 = t;
+    *(s32 *)&p->r2 = u;
+    t = a->uv;
+    u = b->uv;
+    *(u16 *)&p->u0 = t;
+    *(u16 *)&p->u1 = u;
+    t = draw->clut;
+    u = draw->tpage;
+    p->code = 0x34;
+    p->clut = t;
+    p->tpage = u;
+    t = draw->otz;
+    gte_cfc2_n(flag, 31);
+    if (flag >= 0) {
+        draw->prim++;
+        p->tag = draw->ot[t] | 0x09000000;
+        draw->ot[t] = (u_long)p << 8 >> 8;
+        gte_swc2o(p, 12, 8);
+        gte_swc2o(p, 13, 0x14);
+        gte_swc2o(p, 14, 0x20);
+    }
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006258C);
+#define COPY(n) \
+    child->c[3].w[0] = q->c[n].w[0]; \
+    child->c[3].w[1] = q->c[n].w[1]; \
+    child->c[3].w[2] = q->c[n].w[2]; \
+    *(s32 *)&child->sxy[3] = *(s32 *)&q->sxy[n]; \
+    child->sz[3] = q->sz[n]
+#define SHIFT() \
+    w0 = child->c[2].w[0]; \
+    w1 = child->c[2].w[1]; \
+    w2 = child->c[2].w[2]; \
+    child->c[1].w[0] = w0; \
+    child->c[1].w[1] = w1; \
+    child->c[1].w[2] = w2
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800626E0);
+typedef union {
+    TerrainVertex v;
+    AvgS a;
+    s32 w[3];
+} QuadCorner;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062828);
+typedef struct {
+    QuadCorner c[4];
+    DVECTOR sxy[4];
+    s16 sz[4];
+} TerrainQuad;
+
+int func_80061FA8(s32 *quad, TerrainDraw *draw, int level, int flags)
+{
+    TerrainQuad *q = (TerrainQuad *)quad;
+    int clip;
+    TerrainQuad *child;
+    POLY_GT4 *p;
+    int otz;
+    int i;
+    int in;
+    int x;
+    int y;
+    s16 *sz;
+    int t;
+    s16 z0;
+    s16 z1;
+    s32 c0, c1, c2, c3;
+    u16 t0, t1, t2, t3;
+    s32 s0, s1, s2, s3;
+    s32 w0, w1, w2;
+
+    gte_lwc2o(q, 0, 0);
+    gte_lwc2o(q, 1, 4);
+    gte_lwc2o(q, 2, 12);
+    gte_lwc2o(q, 3, 16);
+    gte_lwc2o(q, 4, 24);
+    gte_lwc2o(q, 5, 28);
+    clip = 0;
+    child = q + 1;
+    gte_rtpt_b();
+    p = (POLY_GT4 *)draw->prim;
+    otz = draw->otz;
+    p->tpage = draw->tpage;
+    p->clut = draw->clut;
+    gte_stsxy3c(q->sxy);
+    for (i = 0; i < 4; i++) {
+        in = 0;
+        x = q->sxy[i].vx;
+        if (x < -0xA0) {
+            clip |= 1 << i;
+        } else if (x > 0xA0) {
+            clip |= 0x10 << i;
+        } else {
+            in = 1;
+        }
+        y = q->sxy[i].vy;
+        if (y < -0x78) {
+            clip |= 0x100 << i;
+        } else if (y > 0x78) {
+            clip |= 0x1000 << i;
+        } else {
+            in++;
+        }
+        if (in >= 2) {
+            goto visible; /* FAKE(goto): a corner on screen bypasses the four trivial rejection tests */
+        }
+    }
+    if ((clip & 0xF) == 0xF) {
+        return 0;
+    }
+    if (((clip >> 4) & 0xF) == 0xF) {
+        return 0;
+    }
+    if (((clip >> 8) & 0xF) == 0xF) {
+        return 0;
+    }
+    if (((clip >> 12) & 0xF) == 0xF) {
+        return 0;
+    }
+visible:
+    gte_mfc2(t, 17);
+    gte_sho(t, q->sz, 0);
+    gte_mfc2_n(t, 18);
+    gte_sho(t, q->sz, 2);
+    gte_mfc2_n(t, 19);
+    gte_sho(t, q->sz, 4);
+    gte_nclip_b();
+    z0 = q->sz[1];
+    if (q->sz[1] < q->sz[0]) {
+        z0 = q->sz[0];
+    }
+    z1 = q->sz[3];
+    if (q->sz[3] < q->sz[2]) {
+        z1 = q->sz[2];
+    }
+    if (z1 < z0) {
+        z1 = z0;
+    }
+    i = z1;
+    if (i < 0x1F) {
+        return 0;
+    }
+    gte_mfc2(in, 24);
+    gte_lwc2o(&q->sxy[3], 15, 0);
+    if (in < 0) {
+        in = -in;
+    }
+    gte_nclip_b();
+    gte_mfc2_n(i, 24);
+    if (i < 0) {
+        i = -i;
+    }
+    in += i;
+    if (in <= 0x13FFE && level >= 4) {
+        level = 3;
+    }
+    if (in < 0x703F && level >= 3) {
+        level = 2;
+    }
+    if (in < 0x307F && level >= 2) {
+        level = 1;
+    }
+    if (in < 0x14FF && level > 0) {
+        level = 0;
+    }
+    level--;
+    if (level < 0) {
+        if (flags & 1) {
+            c0 = q->c[1].v.rgb;
+            c1 = q->c[3].v.rgb;
+            c2 = q->c[0].v.rgb;
+            c3 = q->c[2].v.rgb;
+            t0 = q->c[1].v.uv;
+            t1 = q->c[3].v.uv;
+            t2 = q->c[0].v.uv;
+            t3 = q->c[2].v.uv;
+            s0 = *(s32 *)&q->sxy[1];
+            s1 = *(s32 *)&q->sxy[3];
+            s2 = *(s32 *)&q->sxy[0];
+            s3 = *(s32 *)&q->sxy[2];
+        } else {
+            c0 = q->c[0].v.rgb;
+            c1 = q->c[1].v.rgb;
+            c2 = q->c[2].v.rgb;
+            c3 = q->c[3].v.rgb;
+            t0 = q->c[0].v.uv;
+            t1 = q->c[1].v.uv;
+            t2 = q->c[2].v.uv;
+            t3 = q->c[3].v.uv;
+            s0 = *(s32 *)&q->sxy[0];
+            s1 = *(s32 *)&q->sxy[1];
+            s2 = *(s32 *)&q->sxy[2];
+            s3 = *(s32 *)&q->sxy[3];
+        }
+        *(s32 *)&p->r0 = c0;
+        *(s32 *)&p->r1 = c1;
+        *(s32 *)&p->r2 = c2;
+        *(s32 *)&p->r3 = c3;
+        *(u16 *)&p->u0 = t0;
+        *(u16 *)&p->u1 = t1;
+        *(u16 *)&p->u2 = t2;
+        *(u16 *)&p->u3 = t3;
+        *(s32 *)&p->x0 = s0;
+        *(s32 *)&p->x1 = s1;
+        *(s32 *)&p->x2 = s2;
+        *(s32 *)&p->x3 = s3;
+        p->tag = draw->ot[otz] | 0x0C000000;
+        draw->ot[otz] = (u_long)p << 8 >> 8;
+        draw->prim = (POLY_GT3 *)((POLY_GT4 *)draw->prim + 1);
+        return 1;
+    }
+    if (flags & 1) {
+        func_80061E50(&child->c[0].a, &q->c[0].a, &q->c[3].a);
+    } else {
+        func_80061E50(&child->c[0].a, &q->c[1].a, &q->c[2].a);
+    }
+    func_80061E50(&child->c[1].a, &q->c[0].a, &q->c[2].a);
+    func_80061E50(&child->c[2].a, &q->c[0].a, &q->c[1].a);
+    COPY(0);
+    if (func_80061FA8((s32 *)child, draw, level, flags + 2)) {
+        func_80061ED4(&q->c[0].v, &q->c[1].v, &child->c[2].v, draw);
+    }
+    SHIFT();
+    func_80061E50(&child->c[2].a, &q->c[1].a, &q->c[3].a);
+    COPY(1);
+    if (func_80061FA8((s32 *)child, draw, level, flags + 3)) {
+        func_80061ED4(&q->c[1].v, &q->c[3].v, &child->c[2].v, draw);
+    }
+    SHIFT();
+    func_80061E50(&child->c[2].a, &q->c[2].a, &q->c[3].a);
+    COPY(3);
+    if (func_80061FA8((s32 *)child, draw, level, flags)) {
+        func_80061ED4(&q->c[3].v, &q->c[2].v, &child->c[2].v, draw);
+    }
+    SHIFT();
+    func_80061E50(&child->c[2].a, &q->c[0].a, &q->c[2].a);
+    COPY(2);
+    if (func_80061FA8((s32 *)child, draw, level, flags + 1)) {
+        func_80061ED4(&q->c[2].v, &q->c[0].v, &child->c[2].v, draw);
+    }
+    return 1;
+}
+
+#undef COPY
+#undef SHIFT
+
+u_long *func_8006258C(s32 *face, TerrainDraw *draw)
+{
+    char *rec = (char *)face;
+    char *s = (char *)draw;
+    char *d;
+    u_int w;
+    char *tbl;
+    int a;
+    int t;
+    int h;
+
+    *(u16 *)(s + 0x268) = *(u16 *)(rec + 0x1A);
+    d = s + 0x270;
+    *(u16 *)(s + 0x26A) = *(u16 *)(rec + 0x16);
+    gte_lwc2o(rec, 6, 0x20);
+    gte_lwc2o(rec, 20, 0x24);
+    gte_lwc2o(rec, 21, 0x28);
+    gte_lwc2o(rec, 22, 0x2C);
+    w = *(u_int *)(rec + 0xC);
+    tbl = *(char **)(s + 0x230);
+    t = w & 0xFF;
+    w >>= 8;
+    a = *(s32 *)(tbl + t);
+    t = w & 0xFF;
+    w >>= 8;
+    *(u16 *)(d + 0x1C) = *(u16 *)(tbl + t);
+    t = w & 0xFF;
+    w >>= 8;
+    *(s32 *)(d + 0x18) = a;
+    a = *(s32 *)(tbl + t);
+    t = *(u16 *)(tbl + w);
+    w = *(u_int *)(rec + 8);
+    gte_mtc2(a, 0);
+    gte_mtc2(t, 1);
+    *(s32 *)(d + 0x24) = a;
+    *(u16 *)(d + 0x28) = t;
+    gte_rtps_b();
+    t = w & 0xFF;
+    w >>= 8;
+    a = *(s32 *)(tbl + t);
+    t = w & 0xFF;
+    h = *(u16 *)(tbl + t);
+    w >>= 8;
+    *(s32 *)(s + 0x270) = a;
+    *(u16 *)(d + 4) = h;
+    gte_dpct_b();
+    t = w & 0xFF;
+    w >>= 8;
+    a = *(s32 *)(tbl + t);
+    h = *(u16 *)(tbl + w);
+    gte_swc2o(d, 20, 0x14);
+    gte_swc2o(d, 21, 0x20);
+    gte_swc2o(d, 22, 0x2C);
+    *(s32 *)(d + 0xC) = a;
+    *(u16 *)(d + 0x10) = h;
+    gte_dpcs_b();
+    a = *(s32 *)(rec + 0x1C);
+    w = *(u16 *)(rec + 0x14);
+    t = *(u16 *)(rec + 0x18);
+    *(u16 *)(d + 0x1E) = a;
+    a = (u_int)a >> 16;
+    *(u16 *)(d + 6) = w;
+    *(u16 *)(d + 0x12) = t;
+    *(u16 *)(d + 0x2A) = a;
+    gte_swc2o(d, 22, 8);
+    gte_stsxy(s + 0x2AC);
+    gte_stszh(s + 0x2B6);
+    func_80061FA8((s32 *)d, draw, 4, 0);
+    return *(u_long **)(s + 4);
+}
+
+typedef struct {
+    char pad0[8];
+    s16 x, y, z;
+    s16 padE;
+    TerrainModel *node;
+} TerrainRecord;
+
+
+
+void func_800626E0(void *arg, Unk1F800000 *arg1)
+{
+#define arg0 ((TerrainRecord *)arg)
+    TerrainModel *node;
+    int *v;
+    int *q;
+    int *out;
+    int n;
+    int far;
+    int w0, w1, w2, w3, w4;
+    unsigned int hi;
+    int x, y, z;
+
+    far = 0x830;
+    gte_ctc2(0x830, 21);
+    gte_ctc2(0x830, 22);
+    gte_ctc2(0x830, 23);
+    for (; (node = arg0->node) != 0; arg = arg0 + 1) {
+        x = arg0->x;
+        y = arg0->y;
+        z = arg0->z;
+        gte_ldtr(x, y, z);
+        v = node->verts;
+        out = (int *)arg1 - 4;
+        q = v + 1;
+        n = v[0];
+        w0 = v[1];
+        w1 = q[1];
+        w2 = q[2];
+        w3 = q[3];
+        w4 = q[4];
+        hi = (unsigned int)w3 >> 16;
+        do {
+            gte_mtc2(w0, 0);
+            gte_mtc2(w1, 2);
+            gte_mtc2(w2, 4);
+            gte_mtc2(w3, 1);
+            gte_mtc2(hi, 3);
+            gte_mtc2(w4, 5);
+            q += 5;
+            gte_rtpt_b();
+            n -= 3;
+            out += 12;
+            w0 = q[0];
+            w1 = q[1];
+            w2 = q[2];
+            w3 = q[3];
+            w4 = q[4];
+            hi = (unsigned int)w3 >> 16;
+            gte_stsxyzp3(out);
+        } while (n > 0);
+        ((TerrainDraw *)arg1)->verts = node->verts + 1;
+        ((TerrainDraw *)arg1)->list = node->gt4;
+        func_80061C3C((TerrainDraw *)arg1);
+        ((TerrainDraw *)arg1)->list = node->ft4;
+        func_800619E0((TerrainDraw *)arg1);
+    }
+}
+#undef arg0
+
+void func_80062828(int *a0, short *a1)
+{
+    int n;
+    short *a3;
+    int w;
+    int t;
+
+    a3 = a1 - 6;
+    a1 += 0x147;
+    n = *a0;
+    a0 += 1;
+    do {
+        gte_lwc2o(a0, 0, 0);
+        gte_lwc2o(a0, 2, 4);
+        gte_lwc2o(a0, 4, 8);
+        w = a0[3];
+        t = w;
+        gte_lwc2o(a0, 5, 16);
+        gte_mtc2(t, 1);
+        t = w >> 16;
+        gte_mtc2(t, 3);
+        gte_rtpt();
+        a0 += 5;
+        n -= 3;
+        a3 += 6;
+        a1 += 3;
+        gte_stsxy3c(a3);
+        gte_mfc2_n(w, 17);
+        gte_sho(w, a1, 0);
+        gte_mfc2_n(w, 18);
+        gte_sho(w, a1, 2);
+        gte_mfc2_n(w, 19);
+        gte_sho(w, a1, 4);
+    } while (n > 0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800628BC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062A38);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062BD4);
+/* The projected vertices of one model part and the packet state, as the
+   quad and triangle writers below take them: the scratchpad block again
+   (Unk1F800000), with the vertex list, the depth shift and the two tables
+   func_80062BD4 fills, and the depth bias and second ordering table of the
+   depth-cued writers. */
+typedef struct {
+    u_long *ot;
+    u_long *prim;
+    s32 *list;
+    s32 shift;
+    s32 sxy[165];
+    s16 sz[166];
+    s32 f3F0;
+    s16 f3F4;
+    s16 bias;
+    u_long *nearOt;
+} PartDraw;
+
+
+typedef struct {
+    int pad0[5];
+    int f14;
+    int f18;
+} PartNode;
+
+typedef struct {
+    int f0;
+    int f4;
+    int f8;
+    int *fC;
+    PartNode *f10;
+    MATRIX f14;
+    void (*f34)(Unk1F800000 *);
+} PartRecord;
+
+void func_80062D68(Unk1F800000 *);
+void func_80062EC8(PartDraw *);
+
+void func_80062BD4(void *arg0, Unk1F800000 *arg1)
+{
+#define rec ((PartRecord *)arg0)
+    int *v;
+    int *q;
+    int *out;
+    short *h;
+    int n;
+    int w0, w1, w2, w3, w4;
+    unsigned int hi;
+    int t;
+
+    for (; rec->f8 >= 0; arg0 = rec + 1) {
+        arg1->fC = (void *)rec->f8;
+        gte_SetRotMatrix(&rec->f14);
+        gte_SetTransMatrix(&rec->f14);
+        if (rec->f34 != 0) {
+            rec->f34(arg1);
+        }
+        out = (int *)&arg1->f4;
+        v = rec->fC;
+        h = (short *)((char *)arg1 + 0x29E);
+        q = v + 1;
+        n = v[0];
+        w0 = v[1];
+        w1 = q[1];
+        w2 = q[2];
+        w3 = q[3];
+        w4 = q[4];
+        hi = (unsigned int)w3 >> 16;
+        do {
+            gte_mtc2(w0, 0);
+            gte_mtc2(w1, 2);
+            gte_mtc2(w2, 4);
+            gte_mtc2(w3, 1);
+            gte_mtc2(hi, 3);
+            gte_mtc2(w4, 5);
+            q += 5;
+            gte_rtpt_b();
+            n -= 3;
+            out += 3;
+            h += 3;
+            w0 = q[0];
+            w1 = q[1];
+            w2 = q[2];
+            w3 = q[3];
+            w4 = q[4];
+            hi = (unsigned int)w3 >> 16;
+            gte_stsxy3c(out);
+            gte_mfc2_n(t, 17);
+            gte_sho(t, h, 0);
+            gte_mfc2_n(t, 18);
+            gte_sho(t, h, 2);
+            gte_mfc2_n(t, 19);
+            gte_sho(t, h, 4);
+        } while (n > 0);
+        arg1->f8 = rec->f10->f14;
+        func_80062D68(arg1);
+        arg1->f8 = rec->f10->f18;
+        func_80062EC8((PartDraw *)arg1);
+    }
+}
+#undef rec
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062D68);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062EC8);
+/* Textured, shaded quads (POLY_GT4) from nine-word records: four vertex
+   indices in one word, then the colour and texture words of the packet. A
+   quad is kept when either of its two triangles faces the screen. */
+void func_80062EC8(PartDraw *s)
+{
+    u_long *out;
+    s32 *words;
+    int i;
+    s32 *xy;
+    s32 *rec;
+    int n;
+    u_long *ot;
+    s16 *z;
+    u_int w;
+    int i0;
+    int i1;
+    int i2;
+    int a;
+    int b;
+    int c;
+    int op;
+    u_long *link;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006305C);
+    i = 0;
+    xy = s->sxy;
+    rec = s->list + 1;
+    out = s->prim;
+    n = s->list[0];
+    ot = s->ot;
+    z = s->sz;
+    words = (s32 *)out;
+    for (; i < n; i++, rec += 9) {
+        w = rec[1];
+        i0 = w & 0xFF;
+        w >>= 8;
+        i1 = w & 0xFF;
+        a = xy[i0];
+        gte_lwc2o(&xy[i1], 13, 0);
+        w >>= 8;
+        i2 = w & 0xFF;
+        gte_lwc2o(&xy[i2], 14, 0);
+        w >>= 8;
+        gte_mtc2(a, 12);
+        c = xy[w];
+        gte_nclip_b();
+        gte_mfc2(op, 24);
+        gte_mtc2(c, 12);
+        if (op <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        c = (z[i0] + z[i1] + z[i2] + z[w]) >> 2;
+        c >>= s->shift;
+        if ((u_int)(c - 0x1F) >= 0x77D9) {
+            continue;
+        }
+        link = (u_long *)((int)ot + (c >> 3) * 4);
+        out[0] = *link | 0x0C000000;
+        *link = (u_long)out << 8 >> 8;
+        b = rec[2];
+        c = rec[6];
+        words[2] = a;
+        words[1] = b;
+        words[3] = c;
+        a = rec[3];
+        b = rec[7];
+        c = rec[4];
+        words[4] = a;
+        gte_swc2o(out, 13, 0x14);
+        words[6] = b;
+        words[7] = c;
+        gte_swc2o(out, 14, 0x20);
+        a = rec[8];
+        b = rec[5];
+        words[9] = a;
+        a = (u_int)a >> 16;
+        words[10] = b;
+        gte_swc2o(out, 12, 0x2C);
+        words[12] = a;
+        words += 13;
+        out += 13;
+    }
+    s->prim = out;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800631F8);
+void func_8006305C(PartDraw *s)
+{
+    u_long *out;
+    s32 *words;
+    int i;
+    s32 *xy;
+    s16 *z;
+    s32 *rec;
+    int n;
+    u_long *ot;
+    u_int w;
+    int i0;
+    int i1;
+    int a;
+    int op;
+    u_long *link;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800633D8);
+    i = 0;
+    xy = s->sxy;
+    z = s->sz;
+    rec = s->list + 1;
+    out = s->prim;
+    ot = s->nearOt;
+    n = s->list[0];
+    words = (s32 *)out;
+    for (; i < n; i++, rec += 8) {
+        w = rec[1];
+        i0 = w & 0xFF;
+        w >>= 8;
+        i1 = w & 0xFF;
+        w >>= 8;
+        gte_lwc2o(&xy[i0], 12, 0);
+        gte_lwc2o(&xy[i1], 13, 0);
+        gte_lwc2o(&xy[w], 14, 0);
+        gte_nclip();
+        gte_mfc2(op, 24);
+        gte_nop();
+        if (op <= 0) {
+            continue;
+        }
+        a = z[i0];
+        i0 = z[w];
+        op = z[i1];
+        gte_mtc2(a, 17);
+        gte_mtc2(op, 18);
+        gte_mtc2(i0, 19);
+        gte_avsz3();
+        gte_mfc2(w, 24);
+        i0 = (int)w >> (s->shift + 10);
+        w = *(s16 *)((char *)s + 0x3F6);
+        op = i0 + 4;
+        i0 = op - w;
+        if ((u_int)(i0 + 0x4B) >= 0x98) {
+            continue;
+        }
+        link = (u_long *)((int)ot + (i0 >> 2) * 4);
+        out[0] = *link | 0x09000000;
+        *link = (u_long)out << 8 >> 8;
+        gte_swc2o(out, 12, 8);
+        gte_swc2o(out, 13, 0x14);
+        gte_swc2o(out, 14, 0x20);
+        a = rec[2];
+        gte_mtc2(a, 6);
+        gte_mtc2(a, 20);
+        gte_lwc2o(rec, 21, 0xC);
+        gte_lwc2o(rec, 22, 0x10);
+        gte_nop();
+        gte_nop();
+        gte_dpct_b();
+        words[3] = rec[5];
+        words[6] = rec[6];
+        words[9] = rec[7];
+        gte_swc2o(out, 20, 4);
+        gte_swc2o(out, 21, 0x10);
+        gte_swc2o(out, 22, 0x1C);
+        words += 10;
+        out += 10;
+    }
+    s->prim = out;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006358C);
+/* Textured quads (POLY_GT4) with depth-cued colours: the first colour through
+   DPCS, the other three through DPCT. Linked into the near table by the
+   biased average depth. */
+void func_800631F8(PartDraw *s)
+{
+    u_long *out;
+    s32 *words;
+    int i;
+    s32 *xy;
+    s16 *z;
+    s32 *rec;
+    int n;
+    u_long *ot;
+    u_int w;
+    int i0;
+    int i1;
+    int i2;
+    int a;
+    int d;
+    int op;
+    u_long *link;
+    int bias;
+    int sum;
+
+    i = 0;
+    xy = s->sxy;
+    z = s->sz;
+    rec = s->list + 1;
+    out = s->prim;
+    ot = s->nearOt;
+    n = s->list[0];
+    words = (s32 *)out;
+    for (; i < n; i++, rec += 9) {
+        w = rec[1];
+        i0 = w & 0xFF;
+        w >>= 8;
+        i1 = w & 0xFF;
+        a = xy[i0];
+        gte_lwc2o(&xy[i1], 13, 0);
+        w >>= 8;
+        i2 = w & 0xFF;
+        gte_lwc2o(&xy[i2], 14, 0);
+        w >>= 8;
+        gte_mtc2(a, 12);
+        d = xy[w];
+        gte_nclip_b();
+        gte_mfc2(op, 24);
+        gte_mtc2(d, 12);
+        if (op <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        d = z[i0] + z[i1] + z[i2] + z[w];
+        d >>= 2;
+        d >>= s->shift;
+        bias = s->bias;
+        sum = d + 4;
+        d = sum - bias;
+        if ((u_int)(d + 0x4B) >= 0x98) {
+            continue;
+        }
+        link = (u_long *)((int)ot + (d >> 2) * 4);
+        out[0] = *link | 0x0C000000;
+        *link = (u_long)out << 8 >> 8;
+        words[2] = a;
+        gte_swc2o(out, 13, 0x14);
+        gte_swc2o(out, 14, 0x20);
+        gte_swc2o(out, 12, 0x2C);
+        gte_lwc2o(rec, 6, 8);
+        gte_dpcs();
+        words[3] = rec[6];
+        words[6] = rec[7];
+        gte_swc2o(out, 22, 4);
+        gte_lwc2o(rec, 20, 0xC);
+        gte_lwc2o(rec, 21, 0x10);
+        gte_lwc2o(rec, 22, 0x14);
+        gte_nop();
+        gte_nop();
+        gte_dpct_b();
+        a = rec[8];
+        words[9] = a;
+        words[12] = (u_int)a >> 16;
+        gte_swc2o(out, 20, 0x10);
+        gte_swc2o(out, 21, 0x1C);
+        gte_swc2o(out, 22, 0x28);
+        words += 13;
+        out += 13;
+    }
+    s->prim = out;
+}
+
+void func_800633D8(PartDraw *s)
+{
+    u_long *out;
+    s32 *words;
+    int i;
+    s32 *xy;
+    s16 *z;
+    s32 *rec;
+    int n;
+    u_long *ot;
+    int normals;
+    u_int w;
+    int i0;
+    int i1;
+    int d;
+    int op;
+    u_long *link;
+    int bias;
+
+    xy = s->sxy;
+    z = s->sz;
+    out = s->prim;
+    rec = s->list + 1;
+    ot = s->nearOt;
+    normals = s->f3F0;
+    n = s->list[0];
+    gte_mtc2(0x34808080, 6);
+    words = (s32 *)out;
+    for (i = 0; i < n; i++, rec += 6) {
+        w = rec[1];
+        i0 = w & 0xFF;
+        w >>= 8;
+        i1 = w & 0xFF;
+        w >>= 8;
+        gte_lwc2o(&xy[i0], 12, 0);
+        gte_lwc2o(&xy[i1], 13, 0);
+        gte_lwc2o(&xy[w], 14, 0);
+        gte_nclip();
+        gte_mfc2_n(op, 24);
+        if (op <= 0) {
+            continue;
+        }
+        i0 = z[i0];
+        i1 = z[i1];
+        d = z[w];
+        gte_mtc2(i0, 17);
+        gte_mtc2(i1, 18);
+        gte_mtc2(d, 19);
+        gte_avsz3();
+        gte_mfc2(d, 24);
+        bias = s->bias;
+        d >>= s->shift + 10;
+        d -= bias;
+        if ((u_int)(d + 0x4B) >= 0x98) {
+            continue;
+        }
+        i0 = normals + ((u8 *)rec)[8] * 8;
+        i1 = normals + ((u8 *)rec)[9] * 8;
+        w = normals + ((u8 *)rec)[10] * 8;
+        gte_ldv3(i0, i1, w);
+        gte_nct();
+        link = (u_long *)((int)ot + (d >> 2) * 4);
+        out[0] = *link | 0x09000000;
+        *link = (u_long)out << 8 >> 8;
+        i1 = rec[3];
+        i0 = rec[4];
+        d = rec[5];
+        words[3] = i1;
+        words[6] = i0;
+        words[9] = d;
+        gte_stsxy3_gt3(out);
+        gte_strgb3_gt3(out);
+        words += 10;
+        out += 10;
+    }
+    s->prim = out;
+}
+
+void func_8006358C(PartDraw *s)
+{
+    u_long *out;
+    s32 *words;
+    int i;
+    s32 *xy;
+    s16 *z;
+    s32 *rec;
+    int n;
+    u_long *ot;
+    int normals;
+    u_int w;
+    int i0;
+    int i1;
+    int i2;
+    int a;
+    int d;
+    int op;
+    u_long *link;
+    int bias;
+    int t;
+
+    xy = s->sxy;
+    z = s->sz;
+    out = s->prim;
+    rec = s->list + 1;
+    ot = s->nearOt;
+    normals = s->f3F0;
+    n = s->list[0];
+    gte_mtc2(0x3C808080, 6);
+    words = (s32 *)out;
+    for (i = 0; i < n; i++, rec += 6) {
+        w = rec[1];
+        i0 = w & 0xFF;
+        w >>= 8;
+        i1 = w & 0xFF;
+        a = xy[i0];
+        gte_lwc2o(&xy[i1], 13, 0);
+        w >>= 8;
+        i2 = w & 0xFF;
+        gte_lwc2o(&xy[i2], 14, 0);
+        w >>= 8;
+        gte_mtc2(a, 12);
+        d = xy[w];
+        gte_nclip_b();
+        gte_mfc2(op, 24);
+        gte_mtc2(d, 12);
+        if (op <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        d = (z[i0] + z[i1] + z[i2] + z[w]) >> 2;
+        d >>= s->shift;
+        bias = s->bias;
+        d -= bias;
+        if ((u_int)(d + 0x4B) >= 0x98) {
+            continue;
+        }
+        i0 = normals + ((u8 *)rec)[8] * 8;
+        gte_ldv0(i0);
+        gte_ncs();
+        i1 = normals + ((u8 *)rec)[9] * 8;
+        i2 = normals + ((u8 *)rec)[10] * 8;
+        w = normals + ((u8 *)rec)[11] * 8;
+        gte_ldv2(w);
+        gte_ldv1(i2);
+        gte_swc2o(out, 22, 4);
+        gte_ldv0(i1);
+        gte_nct();
+        link = (u_long *)((int)ot + (d >> 2) * 4);
+        out[0] = *link | 0x0C000000;
+        *link = (u_long)out << 8 >> 8;
+        d = rec[3];
+        words[2] = a;
+        words[3] = d;
+        t = rec[4];
+        a = rec[5];
+        words[9] = a;
+        a = (u_int)a >> 16;
+        words[6] = t;
+        words[12] = a;
+        gte_stsxy3_gt4q(out);
+        gte_swc2o(out, 20, 0x10);
+        gte_swc2o(out, 21, 0x1C);
+        gte_swc2o(out, 22, 0x28);
+        words += 13;
+        out += 13;
+    }
+    s->prim = out;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800637B0);
 
@@ -3349,7 +4728,105 @@ int func_80066A74(int a0, int a1)
     return i;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80066A9C);
+/* Blends two vertex lists (a count, then five-word records of three packed
+   positions as func_800616B0 reads them) by arg0 into a third: each vertex of
+   the first goes to IR1-3, the matching one of the second to the far colour,
+   and INTPL gives the result. Returns the end of the output. The second
+   parameter's register then holds the first list's packed depth word. */
+u_long *func_80066A9C(s32 arg0, s32 *arg1, s32 *arg2, u_long *arg3)
+{
+    s32 *a;
+    s32 *b;
+    s16 *o;
+    s32 n;
+    s32 ax;
+    s32 ay;
+    s32 az;
+    s32 bx;
+    s32 by;
+    s32 bz;
+    s32 wb;
+
+    gte_mtc2(arg0, 8);
+    a = arg1 + 1;
+    b = arg2 + 1;
+    o = (s16 *)arg3 - 8;
+    n = arg1[0];
+    arg3[0] = n;
+    do {
+        ax = a[0];
+        az = *(s16 *)&a[3];
+        arg1 = (s32 *)a[3];
+        ay = ax >> 16;
+        ax = (s16)ax;
+        gte_mtc2(ax, 9);
+        gte_mtc2(ay, 10);
+        gte_mtc2(az, 11);
+        bx = b[0];
+        bz = *(s16 *)&b[3];
+        by = bx >> 16;
+        bx = (s16)bx;
+        wb = b[3];
+        gte_ctc2(bx, 21);
+        gte_ctc2(by, 22);
+        gte_ctc2(bz, 23);
+        gte_intpl();
+        o += 10;
+        bx = b[1];
+        bz = wb >> 16;
+        by = bx >> 16;
+        bx = (s16)bx;
+        gte_mfc2(ax, 9);
+        gte_mfc2(ay, 10);
+        gte_mfc2(az, 11);
+        o[0] = ax;
+        o[1] = ay;
+        o[6] = az;
+        ax = a[1];
+        az = (s32)arg1 >> 16;
+        ay = ax >> 16;
+        ax = (s16)ax;
+        gte_mtc2(ax, 9);
+        gte_mtc2(ay, 10);
+        gte_mtc2(az, 11);
+        gte_ctc2(bx, 21);
+        gte_ctc2(by, 22);
+        gte_ctc2(bz, 23);
+        gte_intpl();
+        bx = b[2];
+        bz = *(s16 *)&b[4];
+        by = bx >> 16;
+        bx = (s16)bx;
+        gte_mfc2(ax, 9);
+        gte_mfc2(ay, 10);
+        gte_mfc2(az, 11);
+        o[2] = ax;
+        o[3] = ay;
+        o[7] = az;
+        ax = a[2];
+        az = *(s16 *)&a[4];
+        ay = ax >> 16;
+        ax = (s16)ax;
+        gte_mtc2(ax, 9);
+        gte_mtc2(ay, 10);
+        gte_mtc2(az, 11);
+        gte_ctc2(bx, 21);
+        gte_ctc2(by, 22);
+        gte_ctc2(bz, 23);
+        gte_intpl();
+        a += 5;
+        b += 5;
+        n -= 3;
+        gte_mfc2(ax, 9);
+        gte_mfc2(ay, 10);
+        gte_mfc2(az, 11);
+        o[4] = ax;
+        o[5] = ay;
+        o[8] = az;
+    } while (n > 0);
+    o += 10;
+    return (u_long *)o;
+}
 
 void func_80066C18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
 {
@@ -4513,11 +5990,299 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006AF58);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006B034);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006B110);
+/* Three angles without SVECTOR's padding word, as func_8006B110 keeps them. */
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+} Angles3;
+
+/* One queued particle launch: the pool slot, the kind (as func_8006C760
+   takes it), a word kept in the particle, the object that fires and the
+   velocity to add. Eight of them follow the count at +0x154C of the block
+   D_800BD080 points to (padding in the shared struct). */
+typedef struct {
+    s16 slot;
+    s16 kind;
+    s32 f4;
+    Unk80071770 *owner;
+    VECTOR *velocity;
+} ParticleRequest;
+
+typedef struct {
+    char pad0[0x154C];
+    s32 count;
+    ParticleRequest requests[8];
+} ParticleQueue;
+
+void func_8007E8C4(void *a, int b, int c, int d);
+
+/* Launches every queued particle and empties the queue. Each one starts at
+   its owner's position less one step of velocity; the velocity is the kind's
+   muzzle speed along the owner's facing plus the queued velocity, with a
+   random spread unless flag bit 16 is set and a downward bias unless bit 1
+   is. A request whose kept word has bit 13 set is also reported through
+   func_8007E8C4. */
+void func_8006B110(void)
+{
+    VECTOR out0;
+    VECTOR out1;
+    MATRIX m;
+    Angles3 sv0;
+    Angles3 sv1;
+    Unk80071770 pose;
+    s32 i;
+    Unk800BD080_15D0 *p;
+    Unk80071770 *owner;
+    s32 rx;
+    s32 ry;
+    s32 rz;
+    ParticleRequest *req;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    req = ((ParticleQueue *)D_800BD080)->requests;
+    for (i = 0; i < ((ParticleQueue *)D_800BD080)->count; i++, req++) {
+        owner = req->owner;
+        p = &D_800BD080->f15D0[req->slot];
+        *(s32 *)p->pad38 = req->f4;
+        x = owner->f10.vx;
+        y = owner->f10.vy;
+        z = owner->f10.vz;
+        sv0.vx = x;
+        sv0.vy = y;
+        sv0.vz = z;
+        func_80030778((SVECTOR *)&sv0, &m);
+        gte_SetRotMatrix(&m);
+        switch (req->kind) {
+        case 0:
+            p->flags = 0x20410;
+            p->life = 0x25;
+            sv0.vx = 0;
+            sv0.vy = 0;
+            sv0.vz = 0x1580;
+            sv1.vx = 0;
+            sv1.vy = 0;
+            sv1.vz = 0x800;
+            break;
+        case 1:
+            p->flags = 0x20820;
+            p->life = 0x18;
+            sv0.vx = 0;
+            sv0.vy = 0;
+            sv0.vz = 0x19C0;
+            sv1.vx = 0;
+            sv1.vy = 0;
+            sv1.vz = 0x990;
+            break;
+        case 2:
+            p->flags = 0x41040;
+            p->life = 0x3E;
+            sv0.vx = 0;
+            sv0.vy = 0;
+            sv0.vz = 0x1020;
+            sv1.vx = 0;
+            sv1.vy = 0;
+            sv1.vz = 0x4C0;
+            break;
+        case 3:
+            p->flags = 0x82080;
+            p->life = 0x23;
+            sv0.vx = 0;
+            sv0.vy = 0;
+            sv0.vz = 0x1120;
+            sv1.vx = 0;
+            sv1.vy = 0;
+            sv1.vz = 0;
+            break;
+        case 4:
+            p->flags = 0x94103;
+            p->life = 0x10;
+            sv0.vx = 0;
+            sv0.vy = 0;
+            sv0.vz = 0x35C0;
+            sv1.vx = 0;
+            sv1.vy = 0;
+            sv1.vz = 0;
+            break;
+        case 5:
+            p->flags = 0x98202;
+            p->life = 0x10;
+            sv0.vx = 0;
+            sv0.vy = 0;
+            sv0.vz = 0x2B00;
+            sv1.vx = 0;
+            sv1.vy = 0;
+            sv1.vz = 0x800;
+            break;
+        }
+        gte_ldv0(&sv0);
+        gte_rtv0();
+        gte_stlvnl(&out0);
+        gte_ldv0(&sv1);
+        gte_rtv0();
+        gte_stlvnl(&out1);
+        rx = ry = rz = 0;
+        if (~p->flags & 0x10000) {
+            rx = (0x4000 - rand()) >> 1;
+            ry = (0x4000 - rand()) >> 1;
+            rz = (0x4000 - rand()) >> 1;
+        }
+        if (~p->flags & 2) {
+            ry -= 0x3332;
+        }
+        p->velocity.vx = (out0.vx << 7) + req->velocity->vx + rx;
+        p->velocity.vy = (out0.vy << 7) + req->velocity->vy + ry;
+        p->velocity.vz = (out0.vz << 7) + req->velocity->vz + rz;
+        x = owner->f0.vx - p->velocity.vx;
+        y = owner->f0.vy - p->velocity.vy;
+        z = owner->f0.vz - p->velocity.vz;
+        p->start.vx = x;
+        p->start.vy = y;
+        p->start.vz = z;
+        p->end.vx = x + (out1.vx << 8);
+        p->end.vy = y + (out1.vy << 8);
+        p->end.vz = z + (out1.vz << 8);
+        if (*(s32 *)p->pad38 & 0x2000) {
+            pose.f0.vx = p->start.vx;
+            pose.f0.vy = p->start.vy;
+            pose.f0.vz = p->start.vz;
+            pose.f10.vx = owner->f10.vx;
+            pose.f10.vy = owner->f10.vy;
+            pose.f10.vz = owner->f10.vz;
+            func_8007E8C4((void *)(s32)req->slot, (int)&pose, (int)&p->velocity, req->kind);
+        }
+    }
+    ((ParticleQueue *)D_800BD080)->count = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006B504);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C20C);
+/* Projects every live particle of the pool into one of six line lists, picked
+   by the particle's flag bits 4 to 8 (else the sixth); each list ends with a
+   state of -1. Both ends are taken relative to the camera in 1/4096 units and
+   must fit 16 bits; near particles are scaled up by 2 or 4 before the
+   projection and the depths scaled back down. A depth outside 1..0x77F7
+   zeroes the state, which is otherwise the remaining lifetime. */
+#define ABS(v) ((v) >= 0 ? (v) : -(v))
+
+void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
+                   Unk80090A74 *d, Unk80090A74 *e, Unk80090A74 *f)
+{
+    int i;
+    int j;
+    int range;
+    int cx;
+    int cy;
+    int cz;
+    u32 *bits;
+    u32 mask;
+    Unk800BD080_15D0 *p;
+    Unk80090A74 *q;
+    int x;
+    int y;
+    int z;
+    int sum;
+    int scale;
+    int state;
+    int depth;
+    int screen;
+    int dummy;
+    VECTOR *camera;
+
+    camera = (VECTOR *)&D_800BCE54->f28->f4;
+    cx = camera->vx;
+    cy = camera->vy;
+    cz = camera->vz;
+    range = D_800BCE54->f28->f24 << 2;
+    range += D_800BCE54->f28->f24 << 3;
+    bits = D_800BD080->f33D0;
+    for (i = 0; i < 128; i += 32, bits++) {
+        mask = *bits;
+        if (mask == 0) {
+            continue;
+        }
+        for (j = 0; j < 32; j++) {
+            if (!(mask & (1 << j))) {
+                continue;
+            }
+            p = &D_800BD080->f15D0[i + j];
+            x = (p->start.vx - cx) >> 12;
+            y = (p->start.vy - cy) >> 12;
+            z = (p->start.vz - cz) >> 12;
+            if (ABS(x) > 0x7FFF || ABS(y) > 0x7FFF || ABS(z) > 0x7FFF) {
+                continue;
+            }
+            sum = ABS(x) + ABS(y) + ABS(z);
+            if (sum > range) {
+                scale = 0;
+            } else if (sum > (range >> 1)) {
+                scale = 1;
+            } else {
+                scale = 2;
+            }
+            x <<= scale;
+            y <<= scale;
+            z <<= scale;
+            gte_mtc2((x & 0xFFFF) | (y << 16), 0);
+            gte_mtc2(z, 1);
+            x = (p->end.vx - cx) >> 12;
+            y = (p->end.vy - cy) >> 12;
+            z = (p->end.vz - cz) >> 12;
+            if (ABS(x) > 0x7FFF || ABS(y) > 0x7FFF || ABS(z) > 0x7FFF) {
+                continue;
+            }
+            x <<= scale;
+            y <<= scale;
+            z <<= scale;
+            gte_mtc2((x & 0xFFFF) | (y << 16), 2);
+            gte_mtc2(z, 3);
+            gte_rtpt();
+            /* one variable: the flag word picks the list, then it holds the
+               lifetime that becomes the line's state */
+            state = p->flags;
+            if (state & 0x10) {
+                q = a++;
+            } else if (state & 0x20) {
+                q = b++;
+            } else if (state & 0x40) {
+                q = c++;
+            } else if (state & 0x80) {
+                q = d++;
+            } else if (state & 0x100) {
+                q = e++;
+            } else {
+                q = f++;
+            }
+            state = p->life;
+            gte_mfc2_n(depth, 17);
+            if (depth <= 0 || depth >= 0x77F8) {
+                state = 0;
+            }
+            depth >>= scale;
+            gte_mfc2_n(screen, 12);
+            q->f0 = screen;
+            q->f8 = depth;
+            gte_mfc2(dummy, 12);
+            gte_mfc2_n(depth, 18);
+            if (depth <= 0 || depth >= 0x77F8) {
+                state = 0;
+            }
+            depth >>= scale;
+            gte_mfc2_n(screen, 13);
+            q->f4 = screen;
+            q->fA = depth;
+            q->fC = state;
+        }
+    }
+    a->fC = -1;
+    b->fC = -1;
+    c->fC = -1;
+    d->fC = -1;
+    e->fC = -1;
+    f->fC = -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C530);
 
@@ -4571,7 +6336,82 @@ void func_8006C740(int index)
     D_800BD080->f1548 &= ~(1U << index);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C760);
+/* Starts particle `slot` of the pool func_8006C9B8 steps: marks it live, sets
+   its flags and lifetime by kind, puts both ends at pos (the second pushed
+   out along the facing that follows pos, by a length that depends on the
+   kind) and stores the velocity. An unknown kind leaves the offset vector
+   unset, as retail does. */
+void func_8006C760(int slot, VECTOR *pos, VECTOR *velocity, int kind)
+{
+    MATRIX m;
+    VECTOR out;
+    SVECTOR sv;
+    Unk800BD080_15D0 *e;
+    u32 *mask;
+
+    mask = D_800BD080->f33D0;
+    mask += slot >> 5;
+    *mask |= 1 << (slot & 0x1F);
+    func_80030778((SVECTOR *)((char *)pos + 0x10), &m);
+    gte_SetRotMatrix(&m);
+    e = &D_800BD080->f15D0[slot];
+    switch (kind) {
+    case 0:
+        e->flags = 0x20410;
+        e->life = 0x25;
+        sv.vx = 0;
+        sv.vy = 0;
+        sv.vz = 0x800;
+        break;
+    case 1:
+        e->flags = 0x20820;
+        e->life = 0x18;
+        sv.vx = 0;
+        sv.vy = 0;
+        sv.vz = 0x990;
+        break;
+    case 2:
+        e->flags = 0x41040;
+        e->life = 0x3E;
+        sv.vx = 0;
+        sv.vy = 0;
+        sv.vz = 0x4C0;
+        break;
+    case 3:
+        e->flags = 0x82080;
+        e->life = 0x23;
+        sv.vx = 0;
+        sv.vy = 0;
+        sv.vz = 0;
+        break;
+    case 4:
+        e->flags = 0x94103;
+        e->life = 0x10;
+        sv.vx = 0;
+        sv.vy = 0;
+        sv.vz = 0;
+        break;
+    case 5:
+        e->flags = 0x98202;
+        e->life = 0x10;
+        sv.vx = 0;
+        sv.vy = 0;
+        sv.vz = 0x800;
+        break;
+    }
+    gte_ldv0(&sv);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    e->start.vx = pos->vx;
+    e->start.vy = pos->vy;
+    e->start.vz = pos->vz;
+    e->end.vx = e->start.vx + (out.vx << 8);
+    e->end.vy = e->start.vy + (out.vy << 8);
+    e->end.vz = e->start.vz + (out.vz << 8);
+    e->velocity.vx = velocity->vx;
+    e->velocity.vy = velocity->vy;
+    e->velocity.vz = velocity->vz;
+}
 
 const SVECTOR D_80024630[] = {
     {      0,       0,       0, 0},
@@ -4590,7 +6430,74 @@ void func_8006C99C(int a0)
     entry->life = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006C9B8);
+/* Steps the 128 particles of the pool at +0x15D0 (60 bytes each, live ones
+   marked in the four mask words at +0x33D0): counts the lifetime down and
+   clears the bit when it runs out, adds the velocity to the two positions,
+   then, by the complement of the flag word, adds gravity (bit 1) and scales
+   the velocity by 4000/4096 through GPF (bit 0). */
+void func_8006C9B8(void)
+{
+    u32 *mask;
+    int i;
+    int j;
+    u32 m;
+
+    mask = (u32 *)((char *)D_800BD080 + 0x33D0);
+    gte_mtc2(4000, 8);
+    for (i = 0; i < 0x80; i += 0x20, mask++) {
+        m = *mask;
+        if (m == 0) {
+            continue;
+        }
+        for (j = 0; j < 0x20; j++) {
+            int bit;
+            int *p;
+            int flags;
+            int vx;
+            int vy;
+            int vz;
+
+            bit = 1 << j;
+            if (!(m & bit)) {
+                continue;
+            }
+            p = (int *)((char *)D_800BD080 + 0x15D0 + (i + j) * 60);
+            if (--p[1] < 0) {
+                m &= ~bit;
+                continue;
+            }
+            vx = p[10];
+            vy = p[11];
+            vz = p[12];
+            p[2] += vx;
+            p[3] += vy;
+            p[4] += vz;
+            p[6] += vx;
+            p[7] += vy;
+            p[8] += vz;
+            flags = ~p[0];
+            if (flags & 2) {
+                vy += 0x444;
+            }
+            vx >>= 6;
+            vy >>= 6;
+            vz >>= 6;
+            if (flags & 1) {
+                gte_mtc2(vx, 9);
+                gte_mtc2(vy, 10);
+                gte_mtc2(vz, 11);
+                gte_gpf12();
+                gte_mfc2(vx, 25);
+                gte_mfc2(vy, 26);
+                gte_mfc2(vz, 27);
+            }
+            p[10] = vx << 6;
+            p[11] = vy << 6;
+            p[12] = vz << 6;
+        }
+        *mask = m;
+    }
+}
 
 void func_8006CB10(void)
 {
@@ -5182,13 +7089,265 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006EA88);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006EC70);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006EE38);
+/* The constant direction func_8006EE38 rotates. Declared as an array so its
+   address is formed the way retail forms it (as for a local initializer). */
+extern SVECTOR D_800BCE0C[];
+
+/* Aims a1 at where a0 faces: a0's rotation (transposed) times a1's own gives
+   the matrix that turns the constant direction into a1's frame; the two
+   angles of the result go to a1 + 0x38 and + 0x3A, and + 0x3C is cleared. */
+void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
+{
+    MATRIX m1;
+    MATRIX m2;
+    VECTOR out;
+    SVECTOR v;
+
+    v = D_800BCE0C[0];
+    func_800308F0((SVECTOR *)&a0->f18, &m1);
+    func_80030778((SVECTOR *)&a1->f40, &m2);
+    MulMatrix(&m1, &m2);
+    gte_SetRotMatrix(&m1);
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    *(s16 *)((char *)a1 + 0x38) = func_80030D54(-out.vy, out.vz);
+    *(s16 *)((char *)a1 + 0x3A) = func_80030D54(out.vx, out.vz);
+    *(s16 *)((char *)a1 + 0x3C) = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006EF30);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800702D8);
+void *memset(unsigned char *s, int c, int n);
+void func_80030F64(void *, short *);
+void func_800313A8(void *, void *, void *);
+void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8007084C);
+/* The four blocks func_800702D8 works on, as far as it reads them: the body
+   it moves, the control input, the per-craft limits and the flight state. */
+typedef struct {
+    char pad0[0x18];
+    SVECTOR rot;
+    char pad20[0x10];
+    SVECTOR turn;
+    VECTOR velocity;
+} FlightBody;
+
+typedef struct {
+    char pad0[4];
+    s16 pitch;
+    s16 yaw;
+    s16 roll;
+    char padA[4];
+    s16 throttle;
+} FlightInput;
+
+typedef struct {
+    s32 pitchRate;
+    char pad4[4];
+    s32 yawRate;
+    s32 rollRate;
+    char pad10[0x2C];
+    s32 maxSpeed;
+    char pad40[8];
+    s32 thrust;
+} FlightLimits;
+
+typedef struct {
+    char pad0[0x30];
+    s16 turn[3];
+    char pad36[0xA];
+    SVECTOR f40;
+    s32 speed;
+    s16 f4C;
+} FlightState;
+
+/* One step of flight control. The three stick axes scaled by their rate
+   limits are added to the running turn rates, which are clamped, applied to
+   the orientation and then decayed by 0xF7F/0x1000 (never below the input
+   itself). The throttle gives a thrust along the nose, cut when it would
+   push past the speed range; with a drag of 1/256 it changes the velocity,
+   which is clamped per axis to 0xB4000. */
+void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightState *st)
+{
+    SVECTOR sv;
+    VECTOR acc;
+    SVECTOR v;
+    MATRIX m;
+    VECTOR out;
+    SVECTOR sv2;
+    MATRIX m2;
+    VECTOR out2;
+    VECTOR drag;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 l;
+    s32 speed;
+    s32 thrust;
+    s32 fwd;
+    s32 k;
+    SVECTOR *rot;
+
+    rot = &body->rot;
+    memset((unsigned char *)&acc, 0, sizeof(acc));
+    dx = in->pitch;
+    dy = in->yaw;
+    dz = in->roll;
+    k = 0xF7F;
+    l = lim->pitchRate;
+    dx = dx * l / 4096;
+    dy = dy * lim->yawRate / 4096;
+    dz = dz * lim->rollRate / 4096;
+    x = st->turn[0] + dx;
+    y = st->turn[1] + dy;
+    z = st->turn[2] + dz;
+    x = x >= -l ? (l < x ? l : x) : -l;
+    l = lim->yawRate;
+    y = y >= -l ? (l < y ? l : y) : -l;
+    l = lim->rollRate;
+    if (z < -l) {
+        z = -l;
+    } else if (z > l) {
+        z = l;
+    }
+    sv.vx = x;
+    sv.vy = y;
+    sv.vz = z;
+    if (ABS(dx) < ABS(x)) {
+        x = x * k / 4096;
+        if (ABS(x) < ABS(dx)) {
+            x = dx;
+        }
+    }
+    if (ABS(dy) < ABS(y)) {
+        y = y * k / 4096;
+        if (ABS(y) < ABS(dy)) {
+            y = dy;
+        }
+    }
+    if (ABS(dz) < ABS(z)) {
+        z = z * k / 4096;
+        if (ABS(z) < ABS(dz)) {
+            z = dz;
+        }
+    }
+    st->turn[0] = x;
+    st->turn[1] = y;
+    st->turn[2] = z;
+    body->turn.vx = sv.vx;
+    body->turn.vy = sv.vy;
+    body->turn.vz = sv.vz;
+    func_80030F64(&body->rot, (short *)&body->turn);
+    speed = func_80083F40(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
+    func_800308F0(rot, &m);
+    gte_SetRotMatrix(&m);
+    v.vx = body->velocity.vx >> 6;
+    v.vy = body->velocity.vy >> 6;
+    v.vz = body->velocity.vz >> 6;
+    gte_ldv0(&v);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    thrust = lim->thrust;
+    thrust = in->throttle * thrust >> 12;
+    fwd = out.vz << 6;
+    if (fwd < 0 && thrust < 0) {
+        thrust = 0;
+    }
+    if (fwd > lim->maxSpeed && thrust > 0) {
+        thrust = 0;
+    }
+    sv2.vx = 0;
+    sv2.vy = 0;
+    sv2.vz = thrust;
+    func_80030778(rot, &m2);
+    gte_SetRotMatrix(&m2);
+    gte_ldv0(&sv2);
+    gte_rtv0();
+    gte_stlvnl(&out2);
+    acc.vx += out2.vx;
+    acc.vy += out2.vy;
+    acc.vz += out2.vz;
+    drag.vx = -body->velocity.vx >> 8;
+    drag.vy = -body->velocity.vy >> 8;
+    drag.vz = -body->velocity.vz >> 8;
+    acc.vx += drag.vx;
+    acc.vy += drag.vy;
+    acc.vz += drag.vz;
+    body->velocity.vx += acc.vx;
+    body->velocity.vy += acc.vy;
+    body->velocity.vz += acc.vz;
+    if (body->velocity.vx > 0xB4000) {
+        body->velocity.vx = 0xB4000;
+    }
+    if (body->velocity.vx < -0xB4000) {
+        body->velocity.vx = -0xB4000;
+    }
+    if (body->velocity.vy > 0xB4000) {
+        body->velocity.vy = 0xB4000;
+    }
+    if (body->velocity.vy < -0xB4000) {
+        body->velocity.vy = -0xB4000;
+    }
+    if (body->velocity.vz > 0xB4000) {
+        body->velocity.vz = 0xB4000;
+    }
+    if (body->velocity.vz < -0xB4000) {
+        body->velocity.vz = -0xB4000;
+    }
+    st->speed = speed;
+    func_80031BB4(&body->velocity, &st->f40);
+    func_8006EE38((Unk8007599C_A *)body, (Unk8007599C_B *)st);
+    st->f4C = 0x1000;
+}
+
+/* Applies an object's pending orientation requests (the bits of the word at
+   +0x54, cleared afterwards except the top byte) when both of bits 14 and 15
+   of its first word are set: angle and vector updates from its own rotation
+   or from ref's, and last the aim of func_8006EE38, here inline. */
+void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
+{
+    MATRIX m1;
+    MATRIX m2;
+    VECTOR out;
+    SVECTOR v;
+
+    if ((~((int *)obj)[0] & 0xC000) != 0) {
+        return;
+    }
+    if (((int *)obj)[0x54 / 4] & 0x400000) {
+        func_80030F64((int *)obj + 0x18 / 4, (short *)((int *)obj + 0x30 / 4));
+    }
+    if (((int *)obj)[0x54 / 4] & 0x100000) {
+        func_80030F64((int *)ref + 0x40 / 4, (short *)((int *)obj + 0x30 / 4));
+        if (((int *)obj)[0x54 / 4] & 0x100000) {
+            func_800313A8((int *)obj + 0x18 / 4, (int *)obj + 0x30 / 4, (int *)ref + 0x40 / 4);
+        }
+    }
+    if (((int *)obj)[0x54 / 4] & 0x20000) {
+        func_80030EF8((VECTOR *)((int *)obj + 0x20 / 4), (SVECTOR *)((int *)obj + 0x18 / 4), (VECTOR *)((int *)obj + 0x38 / 4));
+    }
+    if (((int *)obj)[0x54 / 4] & 0x10000) {
+        func_80030EF8((VECTOR *)((int *)obj + 0x20 / 4), (SVECTOR *)((int *)ref + 0x40 / 4), (VECTOR *)((int *)obj + 0x38 / 4));
+    }
+    if (((int *)obj)[0x54 / 4] & 0xF80000) {
+        v = D_800BCE0C[0];
+        func_800308F0((SVECTOR *)((int *)obj + 0x18 / 4), &m1);
+        func_80030778((SVECTOR *)((int *)ref + 0x40 / 4), &m2);
+        MulMatrix(&m1, &m2);
+        gte_SetRotMatrix(&m1);
+        gte_ldv0(&v);
+        gte_rtv0();
+        gte_stlvnl(&out);
+        *(short *)((char *)ref + 0x38) = func_80030D54(-out.vy, out.vz);
+        *(short *)((char *)ref + 0x3A) = func_80030D54(out.vx, out.vz);
+        *(short *)((char *)ref + 0x3C) = 0;
+    }
+    ((int *)obj)[0x54 / 4] &= 0xFF000000;
+}
 
 void func_80070A34(void *arg)
 {

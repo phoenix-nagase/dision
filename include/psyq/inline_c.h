@@ -168,4 +168,95 @@
     "sw $12, 20(%0)\n\tsw $13, 24(%0)\n\tsw $14, 28(%0)" \
     : : "r"(r0) : "$12", "$13", "$14", "memory")
 
+/* A halfword store that is an asm statement, for the value gte_mfc2_n just
+   read (func_80062828, func_80062BD4: the three screen depths as shorts). A C
+   store cannot stand in: as the last statement of the loop it is taken into
+   the branch's delay slot, where retail has a nop, and loop.c makes a second
+   pointer for it. Two statements per depth (gte_mfc2_n then this), not one
+   three-depth macro: the statement count sets the live lengths, and with
+   them global-alloc's order, that func_80062BD4 needs. */
+#define gte_sho(r0, r1, o) __asm__ volatile("sh %0, " #o "(%1)" : : "r"(r0), "r"(r1) : "memory")
+
+/* Three projected vertices as 16-byte records: screen xy, screen z and the
+   depth cue of the last one (func_800626E0). One operand, so the output
+   pointer counts one reference in the loop: with nine gte_swc2o it outranks
+   every other loop register and takes v1 where retail has t3. */
+#define gte_stsxyzp3(r0) __asm__ volatile( \
+    "swc2 $12, 0(%0)\n\tswc2 $17, 4(%0)\n\tswc2 $8, 8(%0)\n\t" \
+    "swc2 $13, 16(%0)\n\tswc2 $18, 20(%0)\n\tswc2 $8, 24(%0)\n\t" \
+    "swc2 $14, 32(%0)\n\tswc2 $19, 36(%0)\n\tswc2 $8, 40(%0)" \
+    : : "r"(r0) : "memory")
+
+/* The SDK's average of three depths (func_80062D68 and the AVSZ3 rows). */
+#define gte_avsz3() __asm__ volatile("nop\n\tnop\n\tavsz3")
+
+/* The SDK's second and third vertex loads (func_8006358C: one statement each;
+   as two gte_lwc2o each the second index's life is two insns longer and it
+   drops below the first screen point in global-alloc's order). */
+#define gte_ldv1(r0) __asm__ volatile("lwc2 $2, 0(%0)\n\tlwc2 $3, 4(%0)" : : "r"(r0))
+#define gte_ldv2(r0) __asm__ volatile("lwc2 $4, 0(%0)\n\tlwc2 $5, 4(%0)" : : "r"(r0))
+
+/* The quad writers' last three screen points into a POLY_GT4 (the first is
+   stored as a word before the fourth is projected): one operand, so the
+   packet pointer counts one reference (func_8006358C; as three gte_swc2o it
+   outranks the record pointer). */
+#define gte_stsxy3_gt4q(r0) __asm__ volatile( \
+    "swc2 $13, 0x14(%0)\n\tswc2 $14, 0x20(%0)\n\tswc2 $12, 0x2C(%0)" : : "r"(r0) : "memory")
+
+/* The SDK's three screen points and three colours into a POLY_GT3, one
+   operand each (func_800633D8; either one is enough there to put the packet
+   pointer below the record pointer). */
+#define gte_stsxy3_gt3(r0) __asm__ volatile( \
+    "swc2 $12, 8(%0)\n\tswc2 $13, 20(%0)\n\tswc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define gte_strgb3_gt3(r0) __asm__ volatile( \
+    "swc2 $20, 4(%0)\n\tswc2 $21, 16(%0)\n\tswc2 $22, 28(%0)" : : "r"(r0) : "memory")
+
+/* The four colour words of a twelve-word terrain record (primary colour and
+   the three colour FIFO entries, for dpct then dpcs) in one statement, so the
+   record pointer counts one reference (func_80061C3C: as four gte_lwc2o it
+   outranks the point table and the record cursor: s0/s1/s2 rotate). */
+#define gte_ldrgb4_rec(r0) __asm__ volatile( \
+    "lwc2 $6, 0x20(%0)\n\tlwc2 $20, 0x24(%0)\n\tlwc2 $21, 0x28(%0)\n\tlwc2 $22, 0x2C(%0)" : : "r"(r0))
+
+/* The last screen depth as a halfword through t4 (func_8006258C); the header's
+   gte_stszotz and gte_stflg are the same shape for other values. */
+#define gte_stszh(r0) __asm__ volatile( \
+    "mfc2 $12, $19\n\tnop\n\tsh $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+
+/* The translation from three words (the library's gte_SetTransVector). */
+#define gte_SetTransVector(r0) __asm__ volatile( \
+    "lw $12, 0(%0)\n\tlw $13, 4(%0)\n\tlw $14, 8(%0)\n\t" \
+    "ctc2 $12, $5\n\tctc2 $13, $6\n\tctc2 $14, $7" \
+    : : "r"(r0) : "$12", "$13", "$14")
+
+/* The general-purpose multiply without the shift (the header has only the
+   shifted gte_gpf12 pair); func_80030778 and its three siblings. */
+#define gte_gpf0() __asm__ volatile("nop\n\tnop\n\tgpf 0")
+#define gte_gpf0_b() __asm__ volatile("gpf 0")
+
+#define gte_mtc2_2(r0, r1, n0, n1) __asm__ volatile("mtc2 %0, $" #n0 "\n\tmtc2 %1, $" #n1 : : "r"(r0), "r"(r1))
+
+#define gte_ldclmv(r0) __asm__ volatile( \
+    "lhu $12, 0(%0)\n\tlhu $13, 6(%0)\n\tlhu $14, 12(%0)\n\t" \
+    "mtc2 $12, $9\n\tmtc2 $13, $10\n\tmtc2 $14, $11" \
+    : : "r"(r0) : "$12", "$13", "$14")
+#define gte_rtir() __asm__ volatile("nop\n\tnop\n\tmvmva 1, 0, 3, 3, 0")
+#define gte_stclmv(r0) __asm__ volatile( \
+    "mfc2 $12, $9\n\tmfc2 $13, $10\n\tmfc2 $14, $11\n\t" \
+    "sh $12, 0(%0)\n\tsh $13, 6(%0)\n\tsh $14, 12(%0)" \
+    : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_MulMatrix0(r1, r2, r3) \
+    { \
+        gte_SetRotMatrix(r1); \
+        gte_ldclmv(r2); \
+        gte_rtir(); \
+        gte_stclmv(r3); \
+        gte_ldclmv((char *)(r2) + 2); \
+        gte_rtir(); \
+        gte_stclmv((char *)(r3) + 2); \
+        gte_ldclmv((char *)(r2) + 4); \
+        gte_rtir(); \
+        gte_stclmv((char *)(r3) + 4); \
+    }
+
 #endif

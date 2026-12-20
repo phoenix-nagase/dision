@@ -522,7 +522,146 @@ void func_800FF390(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF4EC);
+extern void func_800A79A8(SVECTOR *, MATRIX *);
+
+/* Advances the chase path by the craft's speed. The speed (0x80 plus the
+   distance of fC's low nine bits from 0x100) accumulates in f72; each 390
+   units is one step (f74) and f72 keeps the rest. On a step the frame counter
+   f7C and the two optional counters move on, the 8-byte angle records (f80)
+   and 16-byte positions (f84) shift up by that many places with the positions
+   rebased on the old last one, and each freed place gets angles from
+   func_800A60F8 and a position: (0, 390, 0) turned by the next record's
+   matrix and added to the next position. Afterwards the last segment scaled
+   by f72 / 390 gives v90 (negated into the two translations), the same
+   fraction between places 42 and 43 gives the point aimed at, and its two
+   angles build m4C, m2C and the final translation.
+
+   va, vb and vc are shared temporaries: retail keeps one register for each
+   through both loops (v1, a0, a1). */
+void func_800FF4EC(Unk801016A4_0 *a, Unk801016A4_1 *w)
+{
+    int i, ang;
+    int t, r;
+    SVECTOR *psv;
+    VECTOR *pv;
+    int bx, by, bz;
+    int dx, dy, dz;
+    int x, y, z;
+    VECTOR *q;
+    int va, vb, vc;
+
+    t = abs((a->fC & 0x1FF) - 0x100) + 0x80;
+    a->f72 += t;
+    a->f74 = a->f72 / 390;
+    a->f72 %= 390;
+    a->f70 = t;
+    if (a->f74 != 0) {
+        a->f7C = (a->f7C + a->f74) & 7;
+        if (a->f14 == 1 || a->f14 == 3)
+            a->f20 += a->f74;
+        if (a->f18 == 1 || a->f18 == 3)
+            a->f24 += a->f74;
+        i = 0x40;
+        ang = a->f74;
+        psv = &a->f80[62];
+        pv = &a->f84[62];
+        bx = pv->vx;
+        by = pv->vy;
+        bz = pv->vz;
+        while (ang < i) {
+            i--;
+            va = ((int *)psv)[0];
+            vb = ((int *)psv)[1];
+            ((int *)psv)[2] = va;
+            ((int *)psv)[3] = vb;
+            psv--;
+            va = pv->vx;
+            vb = pv->vy;
+            vc = pv->vz;
+            pv[1].vx = va - bx;
+            pv[1].vy = vb - by;
+            pv[1].vz = vc - bz;
+            pv--;
+        }
+        i = a->f74;
+        ang = a->f6C;
+        psv = &a->f80[i - 1];
+        pv = &a->f84[i];
+        gte_mtc2(0, 0);
+        gte_mtc2(0x186, 1);
+        do {
+            ang++;
+            va = func_800A60F8(ang * 16);
+            psv->vx = va >> 6;
+            psv->vy = va >> 5;
+            psv->vz = 0;
+            func_800A79A8(psv + 1, &w->m1BC);
+            gte_SetRotMatrix(&w->m1BC);
+            vb = pv->vy;
+            vc = pv->vz;
+            gte_ctc2(pv->vx, 5);
+            gte_ctc2(vb, 6);
+            gte_ctc2(vc, 7);
+            i--;
+            psv--;
+            gte_rtv0tr();
+            pv--;
+            gte_stlvnl(pv);
+        } while (i > 0);
+        a->f6C = ang;
+    }
+    vc = a->f72;
+    va = (vc << 12) / 390;
+    q = &a->f84[62];
+    dx = q[0].vx - q[1].vx;
+    dz = q[0].vz - q[1].vz;
+    dy = q[0].vy - q[1].vy;
+    gte_lddp(va);
+    gte_mtc2(dx, 9);
+    gte_mtc2(dy, 10);
+    gte_mtc2(dz, 11);
+    w->v194.vz = 0;
+    ((SVECTOR *)&a->f88)->vz = 0;
+    gte_gpf12_b();
+    q = &a->f84[42];
+    gte_mfc2(x, 25);
+    gte_mfc2(y, 26);
+    gte_mfc2(z, 27);
+    gte_ldlvl(q);
+    q = &a->f84[43];
+    gte_ldrfc(q->vx);
+    gte_ldgfc(q->vy);
+    gte_ldbfc(q->vz);
+    a->v90.vx = x;
+    a->v90.vy = y;
+    gte_intpl();
+    a->v90.vz = z;
+    w->v1AC.vx = a->m4C.t[0] = -x;
+    w->v1AC.vy = a->m4C.t[1] = -y;
+    w->v1AC.vz = a->m4C.t[2] = -z;
+    {
+        int ex, ey, ez;
+        gte_mfc2(ex, 25);
+        gte_mfc2(ey, 26);
+        gte_mfc2(ez, 27);
+        dx = ex - x;
+        dz = ez - z;
+        dy = ey - y;
+    }
+    ((SVECTOR *)&a->f88)->vx = w->v194.vx = func_800A7BB8(dy, dz);
+    ((SVECTOR *)&a->f88)->vy = w->v194.vy = func_800A7BB8(dx, dz);
+    func_800A7488(&w->v194, &a->m4C);
+    func_800A7448(&a->m4C, &a->m2C);
+    func_800A68A8(&a->m2C, &w->v1AC, &w->v1AC);
+    {
+        vc = w->v1AC.vx;
+        va = w->v1AC.vy;
+        r = w->v1AC.vz;
+        a->vA0.vx = a->m2C.t[0] = vc;
+        a->vA0.vy = a->m2C.t[1] = va;
+        a->vA0.vz = a->m2C.t[2] = r;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF95C);
 
@@ -689,7 +828,40 @@ void func_801016A4(Unk801016A4_0 *a, Unk801016A4_1 *b)
     func_800A6ED8(&a->m2C, &a->vA0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801017A8);
+void func_801017A8(void *a, void *b, int n)
+{
+    SVECTOR *v = (SVECTOR *)a;
+    int i = 0;
+    long *out = (long *)((char *)b + 0x60);
+    MATRIX *m = (MATRIX *)((char *)b + 0x40);
+
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    do {
+        gte_ldv0(v);
+        v++;
+        i++;
+        if (i >= n) {
+            gte_rtpt();
+            gte_swc2o(&out[i - 1], 12, 0);
+            return;
+        }
+        gte_ldv1(v);
+        v++;
+        i++;
+        if (i >= n) {
+            gte_rtpt();
+            gte_swc2o(&out[i - 2], 12, 0);
+            gte_swc2o(&out[i - 1], 13, 0);
+            return;
+        }
+        gte_ldv2(v);
+        v++;
+        gte_rtpt();
+        i++;
+        gte_stsxy3(&out[i - 3], &out[i - 2], &out[i - 1]);
+    } while (i < n);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801018D8);
 
@@ -803,7 +975,38 @@ void func_80101EE4(void)
     func_80101570(p);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101FEC);
+int func_80101E4C(char *a0, int a1, int a2);
+
+/* One frame of the effect: sets the screen offset (160, 240), the projection
+   distance and the depth-cue coefficients, runs whichever of the three
+   drawers are switched on (the third only when the first two are off), each
+   taking and returning the packet cursor, and counts the frame. */
+int func_80101FEC(int prim)
+{
+    char *s;
+    int first;
+    int second;
+
+    s = D_80112DA8;
+    gte_ctc2(0xA00000, 24);
+    gte_ctc2(0xF00000, 25);
+    gte_ctc2(0xFA, 26);
+    gte_ctc2(-0x2BB0, 27);
+    gte_ctc2(0x1555000, 28);
+    first = *(int *)(s + 0x14);
+    second = *(int *)(s + 0x18);
+    if (first != 0) {
+        prim = func_8010084C(s, 0x1F800000, prim);
+    }
+    if (second != 0) {
+        prim = (int)func_80100B94((Unk801016A4_0 *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
+    }
+    if (first == 0 && second == 0 && *(int *)(s + 0x1C) != 0) {
+        prim = func_80101E4C(s, 0x1F800000, prim);
+    }
+    (*(int *)(s + 0xC))++;
+    return prim;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801020C0);
 
