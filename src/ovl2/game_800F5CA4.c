@@ -173,14 +173,12 @@ LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
     return p;
 }
 
-void func_800F6E68(int a, int b, int c)
+LINE_F2 *func_800F6E68(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
 {
-    int r;
-
-    r = (int)func_800F6DA4((Ovl2PrimSrc2 *)a, (LINE_F2 *)b, (u_long *)c);
-    *(unsigned short *)(a + 2) = *(unsigned short *)(a + 2) + 1;
-    *(unsigned short *)(a + 6) = *(unsigned short *)(a + 6) + 1;
-    func_800F6DA4((Ovl2PrimSrc2 *)a, (LINE_F2 *)r, (u_long *)c);
+    p = func_800F6DA4(s, p, ot);
+    s->y0++;
+    s->y1++;
+    return func_800F6DA4(s, p, ot);
 }
 
 LINE_F3 *func_800F6EC0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot)

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/axes.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "psyq/inline_c.h"
@@ -107,64 +108,6 @@ void func_8006D078(void)
         s0->f4E = 0x1E;
 }
 
-#define AXIS_ABS(v) ((v) >= 0 ? (v) : -(v))
-
-static inline void smooth_axes(AxisState *p, AxisFilter *f, s32 x, s32 y, s32 z, s32 throttle)
-{
-    s32 stepX, stepY, stepZ, brake;
-
-    stepZ = (AXIS_ABS(f->z - z) >> 2) + 2;
-    stepX = (AXIS_ABS(f->x - x) >> 2) + 2;
-    stepY = (AXIS_ABS(f->y - y) >> 2) + 2;
-    if (f->z > z)
-        f->z -= stepZ;
-    if (f->z < z)
-        f->z += stepZ;
-    if (f->x > x)
-        f->x -= stepX;
-    if (f->x < x)
-        f->x += stepX;
-    if (f->y > y)
-        f->y -= stepY;
-    if (f->y < y)
-        f->y += stepY;
-    if (AXIS_ABS(f->z - z) < stepZ)
-        f->z = z;
-    if (AXIS_ABS(f->x - x) < stepX)
-        f->x = x;
-    if (AXIS_ABS(f->y - y) < stepY)
-        f->y = y;
-
-    brake = 0;
-    if (throttle < -0x800)
-        brake = -(throttle + 0x800) << 1;
-    if (f->brake < brake)
-        f->brake += 0x80;
-    if (f->brake > brake)
-        f->brake -= 0x80;
-    f->throttle = (p->throttle + 0x1000) >> 1;
-}
-
-static inline void clamp_axes(AxisState *p, s32 maxX, s32 maxY, s32 maxZ)
-{
-    if (p->x < -maxX)
-        p->x = -maxX;
-    if (p->x > maxX)
-        p->x = maxX;
-    if (p->y < -maxY)
-        p->y = -maxY;
-    if (p->y > maxY)
-        p->y = maxY;
-    if (p->z < -maxZ)
-        p->z = -maxZ;
-    if (p->z > maxZ)
-        p->z = maxZ;
-    if (p->throttle < -0x1000)
-        p->throttle = -0x1000;
-    if (p->throttle > 0x1000)
-        p->throttle = 0x1000;
-}
-
 void func_8006D0DC(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
     s32 x, y, z, throttle;
@@ -248,7 +191,6 @@ void func_8006D0DC(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
     out->throttle = p->throttle;
 }
 
-void func_8007407C(Unk800BCE4C *player);
 
 void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
@@ -262,7 +204,7 @@ void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
         if (D_800BD094->f4 == 0x1000000)
             func_80073B18(player, p, out, f, 0);
         else
-            func_8007407C(player);
+            func_8007407C(player, p, out, f);
         return;
     }
     maxZ = 0x1000;
@@ -2143,7 +2085,6 @@ s32 func_80076924(char *, s32 *, s32, Unk80076924 *);
 void func_80076C54(s32, s32);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
 s32 func_80075084(Unk800BCE4C *, Unk800BD094 *, void *, VECTOR *);
-void func_8007542C(Unk800BCE4C *, Unk800BD094 *, AxisState *, AxisOutput *, AxisFilter *);
 void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
 s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
 int func_80076A38(int *, int *);
@@ -2258,7 +2199,7 @@ void func_800729DC(void)
             player->f18.vz -= 4;
         }
         if (D_800BCE60->f4 != 0 || abs(player->f18.vz) >= 0x223) {
-            ((void (*)(Unk800BCE4C *, AxisState *, AxisOutput *, AxisFilter *))func_8007407C)(player, D_800BD088, D_800BD08C, D_800BD090);
+            func_8007407C(player, D_800BD088, D_800BD08C, D_800BD090);
         } else {
             D_800BD08C->z = 0;
             D_800BD08C->y = 0;

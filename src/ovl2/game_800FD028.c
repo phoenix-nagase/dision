@@ -7,7 +7,7 @@ extern unsigned char *D_80112E1C;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
 
-int func_800FD408(void)
+int func_800FD408(int unused)
 {
     int *p;
     int val;

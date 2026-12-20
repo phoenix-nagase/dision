@@ -173,6 +173,11 @@ typedef struct { char pad[0x10]; } Unk800B3EBC;
 typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
 
 typedef struct {
+    VECTOR pos;
+    SVECTOR rot;
+} CamPose;
+
+typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
@@ -225,7 +230,7 @@ typedef struct {
     char padE8[4];
     s32 fEC;
     s32 fF0;
-    char padF4[0x18];
+    CamPose fF4;
     s32 f10C;
     s32 f110;
     s32 f114;
@@ -252,6 +257,8 @@ typedef struct {
     char pad158[4];
     s16 f15C;
     s16 f15E;
+    s32 f160;
+    CamPose f164;
 } Unk800BCE54_28;
 
 typedef struct {
@@ -495,7 +502,7 @@ typedef struct {
 
 typedef struct {
     s32 f0, f4, f8;
-    char padC[4];
+    s32 fC; /* Frames spent in the current step. */
     s32 f10;
     SVECTOR normal;
     VECTOR contact;
