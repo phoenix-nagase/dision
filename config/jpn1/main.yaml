@@ -55,8 +55,8 @@ segments:
       # `.rodata`: a piece runs from the first object the unit's functions use
       # to the next unit's (the SDK's pieces are in the order the linker put
       # them, not the order of their code).
-      - [0x0, .rodata, boot_phases]
-      - [0xC, .rodata, game_801233E8]
+      - [0x0, .rodata, boot_constants]
+      - [0x38, .rodata, game_801233E8]
       - [0x2940, .rodata, libgpu_sys]
       - [0x2B28, .rodata, libc2_prnt]
       - [0x2D48, .rodata, libcd_event]
@@ -206,7 +206,14 @@ segments:
       - [0x7469C, data]
       - [0x74948, .data, spu_zero]
       - [0x74D48, data]
+      - [0x74F40, .data, boot_sector]
+      - [0x74F48, data]
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
+      - {start: 0x74F88, type: .bss, vram: 0x80194F90, name: boot_exec}
+      - {start: 0x74F88, type: bss, vram: 0x80194FCC, name: after_boot_exec}
+      - {start: 0x74F88, type: .bss, vram: 0x80194FD0, name: boot_file}
+      - {start: 0x74F88, type: bss, vram: 0x80194FE8, name: after_boot_file}
+      - {start: 0x74F88, type: .bss, vram: 0x80194FF0, name: boot_sector}
       - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: game_801233E8}
       - {start: 0x74F88, type: bss, vram: 0x801C9D00, name: sdk_bss}
       - {start: 0x74F88, type: .bss, vram: 0x801C9E50, name: gpu_queue}
