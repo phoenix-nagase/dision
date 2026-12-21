@@ -1384,9 +1384,9 @@ void func_8005C270(void)
                     D_800BCEB4->f1C = 0xFF;
                 }
                 if (D_800BCE54->fC & 0x10) {
-                    D_800BCE54->f14 = func_8003563C(D_800BCE54->f10, D_800BCE54->f14,
+                    D_800BCE54->f14 = drawPromptText(D_800BCE54->f10, D_800BCE54->f14,
                                                     0x50, 0xD0, 0x8300, "PRESS START BUTTON");
-                    D_800BCE54->f14 = func_8003563C(D_800BCE54->f10, D_800BCE54->f14,
+                    D_800BCE54->f14 = drawPromptText(D_800BCE54->f10, D_800BCE54->f14,
                                                     0x60, 0xD8, 0x8300, "FOR AUTO PILOT");
                 }
             }

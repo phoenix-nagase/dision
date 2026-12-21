@@ -441,7 +441,7 @@ void func_8003AA60(void)
             if (D_800C6D60.fE != k) {
                 D_800C6D60.fE = k;
                 func_800464B0(0);
-                func_800463B8(0, k);
+                attachObjectLink(0, k);
             }
         } else {
             func_8003ABEC();
@@ -452,12 +452,12 @@ void func_8003AA60(void)
         if (k != D_800C6D60.fE) {
             D_800C6D60.fE = k;
             func_800464B0(0);
-            func_800463B8(0, k);
+            attachObjectLink(0, k);
         }
     } else {
         D_800C6D60.fE = 0xFF;
         func_800464B0(0);
-        func_800463B8(0, 0xFF);
+        attachObjectLink(0, 0xFF);
     }
 }
 
@@ -483,7 +483,7 @@ s32 func_8003ABEC(void)
         return 0;
     p->fE = r;
     func_800464B0(0);
-    func_800463B8(0, r);
+    attachObjectLink(0, r);
     return 0;
 }
 
@@ -510,7 +510,7 @@ s32 func_8003AC8C(void)
         if (q->fE == 0xFF || (D_800BCF98 >= 0x1F && D_800C6ED0[v]->f1E >= 0x1F)) {
             q->fE = v;
             func_800464B0(0);
-            func_800463B8(0, v);
+            attachObjectLink(0, v);
             D_800BCF98 = 0;
         }
     }
