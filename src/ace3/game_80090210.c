@@ -2376,36 +2376,36 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int i;
     int c;
 
-    a1->fF8[0] = D_800BCE54->f244.f0->f1C | 0x30303;
+    a1->gradient[0] = D_800BCE54->f244.f0->f1C | 0x30303;
     if (a0->fC < -33000)
     {
-        func_80094F50((u8 *)&a1->fF8[0], a0->fC);
+        func_80094F50((u8 *)&a1->gradient[0], a0->fC);
     }
     k = (D_800BCE54->f244.f0->f3E * 2 - ((s16)a0->f16 >> 1)) & 0x1FFF;
     if (k > 0x1000)
     {
         k = 0x2000 - k;
     }
-    a1->fF8[1] = D_800BCE54->f244.f0->f14;
-    a1->fF8[2] = D_800BCE54->f244.f0->f24;
-    a1->fF8[3] = D_800BCE54->f244.f0->f18;
-    a1->fF8[4] = D_800BCE54->f244.f0->f28;
+    a1->gradient[1] = D_800BCE54->f244.f0->f14;
+    a1->gradient[2] = D_800BCE54->f244.f0->f24;
+    a1->gradient[3] = D_800BCE54->f244.f0->f18;
+    a1->gradient[4] = D_800BCE54->f244.f0->f28;
     if (k >= 0x1000)
     {
-        a1->fF8[1] = a1->fF8[3];
-        a1->fF8[2] = a1->fF8[4];
+        a1->gradient[1] = a1->gradient[3];
+        a1->gradient[2] = a1->gradient[4];
     }
     else if (k != 0)
     {
         for (i = 1; i < 3; i++)
         {
-            if (a1->fF8[i] != a1->fF8[i + 2])
+            if (a1->gradient[i] != a1->gradient[i + 2])
             {
-                func_80095018(&a1->fF8[i], a1->fF8[i + 2], k);
+                func_80095018(&a1->gradient[i], a1->gradient[i + 2], k);
             }
         }
     }
-    a1->fF8[3] = a1->fF8[4] = D_800BCE54->f244.f0->f8;
+    a1->gradient[3] = a1->gradient[4] = D_800BCE54->f244.f0->f8;
     a1->f10C = D_800BCE54->f244.f0->f4;
     if ((a1->f168 & 2) && (k = D_800BCF90->f5CC) != 0)
     {
@@ -2413,7 +2413,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         gte_mtc2(k, 8);
         for (i = 0; i < 3; i++)
         {
-            k = a1->fF8[i];
+            k = a1->gradient[i];
             gte_ldir123(0x5B0);
             gte_mtc2((k & 0xFF) << 4, 25);
             k >>= 8;
@@ -2421,7 +2421,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
             gte_mtc2((k >> 4) & 0xFF0, 27);
             gte_gpl12();
             gte_mfc2_n(c, 22);
-            a1->fF8[i] = c;
+            a1->gradient[i] = c;
         }
     }
 }
@@ -2533,7 +2533,7 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         {
             if (a1->f170 != 0)
             {
-                a1->fF8[4] = a1->f10C;
+                a1->gradient[4] = a1->f10C;
                 func_8009546C(a0, a1, 4);
             }
             else
@@ -2551,14 +2551,14 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         col = ratan2(a0->fC, 0x7FFF) << 2;
         if (col < a0->f14)
         {
-            col = a1->fF8[0];
+            col = a1->gradient[0];
         }
         else
         {
             k = 0;
             if (-a0->fC >= a1->f110)
             {
-                col = a1->fF8[4];
+                col = a1->gradient[4];
             }
             else
             {
@@ -2599,8 +2599,8 @@ void func_8009546C(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
     int cnt;
     s32 *q;
 
-    c0 = a1->fF8[n - 1];
-    c1 = a1->fF8[n];
+    c0 = a1->gradient[n - 1];
+    c1 = a1->gradient[n];
     gte_ldrfc((c1 & 0xFF) << 4);
     gte_ldgfc((c1 >> 4) & 0xFF0);
     gte_ldbfc((c1 >> 12) & 0xFF0);
@@ -3020,12 +3020,12 @@ void func_80095FA0(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int y;
     int i;
 
-    a1->fF8[0] = D_800BCE54->f244.f0->f1C;
-    a1->fF8[1] = a1->fF8[2] = D_800BCE54->f244.f0->f8;
-    a1->fF8[3] = a1->fF8[4] = D_800BCE54->f244.f0->f4;
+    a1->gradient[0] = D_800BCE54->f244.f0->f1C;
+    a1->gradient[1] = a1->gradient[2] = D_800BCE54->f244.f0->f8;
+    a1->gradient[3] = a1->gradient[4] = D_800BCE54->f244.f0->f4;
     if (!(D_800BCE54->f244.f0->f2 & 0x400) && !(a1->f168 & 1))
     {
-        a1->fF8[4] |= 0x01000000;
+        a1->gradient[4] |= 0x01000000;
     }
     h = D_800BCE54->f28->f2A;
     if (h > 0x6800)
@@ -3074,7 +3074,7 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     m = (s16)a1->f28;
     if (m != 0)
     {
-        if (a1->f10B == 0)
+        if (((s8 *)&a1->gradient[4])[3] == 0)
         {
             if (m & 1)
             {
@@ -3098,12 +3098,12 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
             func_80095298(a0, a1, 2);
         }
     }
-    else if (a1->f10B != 0)
+    else if (((s8 *)&a1->gradient[4])[3] != 0)
     {
         p = a0->f4;
         next = p + 4;
         p[0] = ((u_long)next << 8 >> 8) | 0x03000000;
-        p[1] = a1->fF8[1] | 0x60000000;
+        p[1] = a1->gradient[1] | 0x60000000;
         p[2] = a1->fE8[0].w;
         p[3] = 0x00F00140;
         a0->f4 = next;
