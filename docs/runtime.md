@@ -1258,7 +1258,27 @@ and 1 and the counter before assuming that capacity is safe on a host.
 The first digit uses the entire thousands quotient of the shifted
 distance. Only the remaining three digits use a remainder by ten.
 
+The diagonal marker at 800401AC consumes four two-point lines, or
+nine with flag 0x20. The ninth has identical endpoints at the center.
+The hexagon at 8003FD48 consumes six three-point lines, or three with
+flag 0x100. The two pools hold 64 and 128 entries respectively. Check
+the cumulative counts across slots before appending on a host. Both
+functions return 1 when the target is missing. The dispatcher ignores
+the result and neither drawing path defines one.
+
+At 80042544 view flag 2 takes precedence over flag 1. The sustained
+condition for panel 6 must hold for 30 updates. A byte counter wraps
+after 255 and resets when another branch wins. Both four-byte indicators
+advance before the countdown and both must finish before a zero timer
+can release the selection.
+
 ## Overlay 2 grid and page 14
+
+The 0x5718-byte allocation at 800DE924 contains the timer at +0x170
+and both packet banks. The pointer at +0x3C points back into the block
+at +0x40 after setup. Rebase it if the block moves. Each of three
+separate 0xD8-byte arrays holds 18 records. Setup clears only the first
+two halfwords of each record.
 
 At 800DE79C both packet banks receive 273 translucent cells and a
 separate opaque cursor each. At 800E14D0 the intersection of the 32
