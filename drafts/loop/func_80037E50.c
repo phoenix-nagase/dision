@@ -4,24 +4,8 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-typedef struct UnkB4 {
-    char pad0[0x23];
-    unsigned char f23;
-    unsigned char f24;
-    unsigned char f25;
-    unsigned char f26;
-    char pad27[2];
-    unsigned char f29;
-    unsigned char f2A;
-    char pad2B[0x12];
-    unsigned char f3D;
-    unsigned char pad3E;
-    unsigned char f3F;
-} UnkB4;
-
-extern UnkB4 *D_800BCEB4;
+extern Unk800BCEB4 *D_800BCEB4;
 extern void func_80079924(int);
-extern void func_80048A40(void);
 extern void func_80038054(int, int);
 extern void func_80038078(int, int);
 
@@ -29,7 +13,7 @@ extern void func_80038078(int, int);
 #define H38C (*(short *)(BP + 0x38C))
 #define H38E (*(short *)(BP + 0x38E))
 #define W3A0 (*(int *)(BP + 0x3A0))
-#define B3BD (*(unsigned char *)(BP + 0x3BD))
+#define B3BD (D_800BCE60->replay.f5)
 #define B3A9 (*(unsigned char *)(BP + 0x3A9))
 #define B3AA (*(unsigned char *)(BP + 0x3AA))
 #define B3AB (*(unsigned char *)(BP + 0x3AB))
@@ -40,7 +24,7 @@ void func_80037E50(void)
     int s1;
     int s0;
     int s3;
-    UnkB4 *p;
+    Unk800BCEB4 *p;
     unsigned char fl;
 
     D_800BCEB4->f3F++;
@@ -88,7 +72,7 @@ void func_80037E50(void)
             goto tail;
         } else if (s0 == 5) {
             s2 = 0x2000000;
-            func_80048A40();
+            finishDebriefReplay();
             H38C = B3BD;
             func_8003048C();
             s1 = 0;
@@ -102,7 +86,7 @@ void func_80037E50(void)
             s2 = 0x800000;
             s1 = 0;
         tail:
-            func_80048A40();
+            finishDebriefReplay();
             func_8003048C();
         } else {
             goto call;

@@ -65,15 +65,6 @@ extern UnkBig *D_80112E04;
 #define OVL2_SN ((Ovl2Snd *)D_80112E0C)
 
 extern void func_800FEC84(unsigned int);
-/* The mission result at D_800BCE60 + 0x3B8. */
-typedef struct {
-    short f0;
-    short time;
-    u8 mission;
-    char pad5[5];
-    u8 kills;
-    u8 rank;
-} Ovl2Result;
 /* The per-mission tallies in the context D_800BCE60 points to. */
 typedef struct {
     char pad0[0x958];
@@ -90,18 +81,18 @@ typedef struct {
 void func_800F5CA4(void)
 {
     Unk800BCE60_95C *s;
-    Ovl2Result *r;
+    ReplayData *r;
     u8 m;
     int diff;
     u8 rank;
     short t;
 
     s = (Unk800BCE60_95C *)(D_800BCE60 + 0x95C);
-    r = (Ovl2Result *)(D_800BCE60 + 0x3B8);
-    m = *(u8 *)(D_800BCE60 + 0x3BC);
+    r = &((Unk800BCE60 *)D_800BCE60)->replay;
+    m = ((Unk800BCE60 *)D_800BCE60)->replay.mission;
     diff = ((Unk800BCE60 *)D_800BCE60)->difficulty;
-    rank = *(u8 *)(D_800BCE60 + 0x3C3);
-    t = *(short *)(D_800BCE60 + 0x3BA);
+    rank = ((Unk800BCE60 *)D_800BCE60)->replay.rank;
+    t = ((Unk800BCE60 *)D_800BCE60)->replay.frames.signedTicks;
     if (t != 0) {
         s->lastFrames[m] = t;
         if (diff == 0 && s->bestFrames[0][m] > t)
@@ -162,8 +153,8 @@ void func_800F5CA4(void)
         break;
     }
     ((Ovl2Dc0 *)D_80112DC0)->f5C->f1 = rank;
-    OVL2_TALLY->kills[m] = r->kills;
-    OVL2_TALLY->allKills += r->kills;
+    OVL2_TALLY->kills[m] = r->count;
+    OVL2_TALLY->allKills += r->count;
     OVL2_TALLY->score[m] += OVL2_TALLY->gain;
     OVL2_TALLY->allScore += OVL2_TALLY->gain;
 }

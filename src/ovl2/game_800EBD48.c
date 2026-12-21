@@ -2994,7 +2994,6 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4C04);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4DF0);
 
-typedef struct { u8 id, color; s16 time; u8 x, y, pad[2]; } ReplayEvent;
 typedef struct { u8 x, y, color, active; } ReplayMarker;
 typedef struct { char label[40]; u8 id, value; u8 pad[2]; } MenuEntry;
 typedef struct {
@@ -3007,20 +3006,11 @@ typedef struct {
     u16 ticks;
 } MenuLists;
 
-typedef struct {
-    u8 pad[10];
-    u8 count, padB;
-    u8 path[450][2];
-    ReplayEvent events[64];
-} ReplayData;
-
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(DebriefLabelText) == 0x180, "label pool");
 _Static_assert(sizeof(MenuEntry) == 44, "debrief row");
 _Static_assert(__builtin_offsetof(MenuLists, first) == 0x110, "first list");
 _Static_assert(__builtin_offsetof(MenuLists, ticks) == 0x3D4, "timer");
-_Static_assert(sizeof(ReplayEvent) == 8, "event stride");
-_Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
 #endif
 
 #define LISTS ((MenuLists *)D_80112E04)
@@ -3131,7 +3121,7 @@ void drawMenuTimer(void)
     short seconds;
     unsigned char *p;
 
-    ticks = *(unsigned short *)(D_800BCE60 + 0x3BA);
+    ticks = ((Unk800BCE60 *)D_800BCE60)->replay.frames.ticks;
     p = D_80112E04;
     if (p[0] == 0)
         fraction = 0;
@@ -3168,7 +3158,7 @@ int func_800F5A24(void)
     p = D_80112E04;
     if (*p != 0) {
         s = (short *)(p + 2);
-        if (*s < (unsigned short)(*(unsigned short *)(D_800BCE60 + 0x3BA) / 30U)) {
+        if (*s < (unsigned short)(((Unk800BCE60 *)D_800BCE60)->replay.frames.ticks / 30U)) {
             goto inc; /* FAKE(goto): the increment sits after the return */
         }
     }
@@ -3188,7 +3178,7 @@ void func_800F5AC4(void)
     int i;
 
     i = 0;
-    D_80112E08 = D_800BCE60 + 0x3B8;
+    D_80112E08 = (char *)&((Unk800BCE60 *)D_800BCE60)->replay;
     do {
         ((MenuLists *)D_80112E04)->markers[i].active = 0;
         i++;

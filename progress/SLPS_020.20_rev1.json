@@ -11967,7 +11967,7 @@
 }
 },
 {
-"name": "func_8004856C",
+"name": "initDebriefReplay",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -11975,7 +11975,7 @@
 }
 },
 {
-"name": "func_80048658",
+"name": "sampleDebriefPath",
 "size": 256,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -11983,7 +11983,7 @@
 }
 },
 {
-"name": "func_80048758",
+"name": "recordDebriefEvent",
 "size": 744,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -11991,7 +11991,7 @@
 }
 },
 {
-"name": "func_80048A40",
+"name": "finishDebriefReplay",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -11999,7 +11999,7 @@
 }
 },
 {
-"name": "func_80048A80",
+"name": "findLastColorZeroSlot",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13085,7 +13085,7 @@
 }
 },
 {
-"name": "func_80054DBC",
+"name": "calculateMissionRank",
 "size": 256,
 "fuzzy_match_percent": 100.0,
 "metadata": {

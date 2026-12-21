@@ -1058,7 +1058,7 @@ typedef struct {
     s16 f8;
     u8 fA;
     u8 fB;
-    s32 fC;
+    union { s32 word; u16 low; } frames;
     s32 f10;
     s32 f14;
     s16 f18;

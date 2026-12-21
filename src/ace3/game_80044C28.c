@@ -423,7 +423,7 @@ void func_8004658C(void) {
     if (*(int *)((char *)a0 + 4) & 4) {
         if (*(short *)((char *)D_800BCE60 + 0x38C) != 9 ||
             *(int *)((char *)a0 + 8) <= 0) {
-            func_80048658();
+            sampleDebriefPath();
         }
     }
 }

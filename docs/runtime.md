@@ -885,6 +885,20 @@ On each active step the object copies its target position. Above 0x2000 it adds 
 
 The replay starts at context offset 0x3B8. The range from +0x0C to +0x38F fits 450 coordinate pairs. The renderer at 0x800F5388 selects a pair by dividing replay time by four. The 64 eight-byte events at +0x390 end at context offset 0x948. Each due event activates the marker at the same index. Even an unknown ID advances the cursor. The caller draws the lists immediately after stepping events and ignores the return value, which reports whether events remained on entry.
 
+The mission recorder seeds the first coordinate pair without advancing
+the sample count. It then samples every 120 ticks while fewer than 450
+pairs have been written. Coordinates saturate at 0 and 255. Each
+accepted event stores the frame count divided by 30 and the originating
+object slot. The recorder writes the ID before checking eligibility.
+A host implementation must check capacity before that first write,
+even for an event that might be rejected.
+
+For time-based ranks the game compares the full signed frame counter
+against two thresholds. It then saves only the low 16 bits at replay
+offset +2. The debrief timer reads that value unsigned, while the
+mission tally reads it signed. Preserve both interpretations and the
+little-endian order on a host.
+
 IDs 0 through 47 and 0x70 through 0x74 use separate eight-row lists and distinct sounds. Rows accumulate by ID, so two IDs sharing one of the 48 font strings can produce separate rows. Preserve the font punctuation and the five shared pointers. A host loader should check the event count, coordinate indices and distinct IDs per list before replay. The original assumes those bounds. The two mode thresholds are 15 and 3599 ticks.
 
 ### Tracked slot initialization

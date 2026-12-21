@@ -5,6 +5,19 @@
 
 #include "psyq/libgte.h"
 
+typedef struct { u8 id, color; s16 time; u8 x, y, slot, pad; } ReplayEvent;
+
+typedef struct {
+    u8 f0, f1;
+    union { u16 ticks; s16 signedTicks; } frames;
+    u8 mission, f5;
+    char pad6[2];
+    s16 samples;
+    u8 count, rank;
+    u8 path[450][2];
+    ReplayEvent events[64];
+} ReplayData;
+
 /* Six memory card slots and the working copy each hold 0x180 bytes. */
 typedef struct {
     int checksum;
@@ -101,7 +114,8 @@ typedef struct {
     u8 f3AA;
     u8 f3AB;
     s16 f3AC;
-    char pad3AE[0x59A];
+    char pad3AE[10];
+    ReplayData replay;
     char playerName[12];
     s16 f954;
     char pad956;
@@ -117,6 +131,11 @@ _Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks
 _Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(__builtin_offsetof(Unk800BCE60, difficulty) == 0x394, "active difficulty");
+_Static_assert(sizeof(ReplayEvent) == 8, "event stride");
+_Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");
+_Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
+_Static_assert(sizeof(ReplayData) == 0x590, "mission replay");
+_Static_assert(__builtin_offsetof(Unk800BCE60, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(Unk800BCE60, playerName) == 0x948, "player name");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C.saveId) == 0x968, "save identifier");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C) == 0x95C, "menu record block");

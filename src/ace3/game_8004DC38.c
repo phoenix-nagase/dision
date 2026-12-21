@@ -795,7 +795,7 @@ s32 func_8004FD9C(s32 arg0)
     Unk800BCE4C *o = D_800BCE5C[arg0];
     if (p->f3E == 0) {
         s32 k = 0;
-        s32 n = func_80048A80();
+        s32 n = findLastColorZeroSlot();
         if (n != -1 && D_800BCE5C[n]->f8.vx < 0) {
             k = 3;
         }
@@ -1698,7 +1698,7 @@ s32 func_800520C8(s32 arg0)
                 selectDisplayMessage(7);
             }
         }
-        func_80048758(i);
+        recordDebriefEvent(i);
         D_800C6FD0[i] = (D_800C6FD0[i] & 0xFF000000) | 2;
         func_80051E34(arg0);
         if (D_800BCEFC[arg0].f1C != 0) {
@@ -2313,7 +2313,7 @@ void func_80053BAC(void)
     D_800BCEB4->f8 = 0;
     D_800BCEB4->fA = 0;
     D_800BCEB4->fB = 0;
-    D_800BCEB4->fC = 0;
+    D_800BCEB4->frames.word = 0;
     D_800BCEB4->f10 = 0;
     D_800BCEB4->f14 = 0;
     D_800BCEB4->f1C = 0;
@@ -2474,11 +2474,11 @@ void func_800540E0(void)
                 func_80054EBC(D_800BCEAC->f38[k]);
             }
             if (D_800BCE60->f38C != 9 || D_800BCE54->f8 == 0) {
-                D_800BCEB4->fC++;
+                D_800BCEB4->frames.word++;
             }
             D_800BCEB4->f10++;
             if (D_800BCEB4->f1C == 0) {
-                D_800BCEB4->f14 = D_800BCEB4->fC;
+                D_800BCEB4->f14 = D_800BCEB4->frames.word;
             } else if (D_800BCEB4->f1C == 1) {
                 if (D_800BCEB4->f14 > 0) {
                     D_800BCEB4->f14--;
@@ -2658,7 +2658,7 @@ void func_800540E0(void)
     if (mode == 0x800) {
         if (~D_800BCE60->f0 & 0x20000000) {
             if (D_800BCEB4->f1C == 0) {
-                D_800BCEB4->f14 = D_800BCEB4->fC;
+                D_800BCEB4->f14 = D_800BCEB4->frames.word;
             } else if (D_800BCEB4->f1C == 1) {
                 if (D_800BCEB4->f14 > 0) {
                     D_800BCEB4->f14--;
@@ -2675,7 +2675,7 @@ void func_800540E0(void)
     }
 }
 
-s32 func_80054DBC(void)
+s32 calculateMissionRank(void)
 {
     Unk800BCEB4 *p = D_800BCEB4;
     s32 k = p->f34;
@@ -2700,7 +2700,7 @@ s32 func_80054DBC(void)
         return 1;
     }
     if (k == 2) {
-        a = p->fC;
+        a = p->frames.word;
         if (a < p->f38) {
             return 1;
         }
@@ -3104,7 +3104,7 @@ u8 *func_80054EBC(u8 *p)
             func_8005F0E4(1);
             break;
         case 0x3C:
-            p = func_80055C4C(p, D_800BCEB4->fC);
+            p = func_80055C4C(p, D_800BCEB4->frames.word);
             break;
         case 0x3D:
             p = func_80056080(p);
