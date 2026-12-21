@@ -69,8 +69,8 @@ typedef struct {
     u8 v[0x153];
     s16 tpage[0x153];
     u16 clut;
-    s16 f1532;
-    s16 f1534;
+    s16 firstPicture;
+    s16 lastPicture;
     s32 elapsed;
 } Ovl3Records;
 

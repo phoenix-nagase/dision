@@ -1577,3 +1577,16 @@ rotation fields starting at +8.
   0x801CEB78. The voice allocator reads it at 0x8012F57C to adjust the
   low five bits of the release parameter, capped at 31. The stop path
   resets this shared offset. The name describes its observed behavior.
+
+### Scrolling pictures and sound ticks
+
+- Overlay 3 at 0x8011E474 takes the records at state offset 0x354,
+  the active ordering table and the packet cursor. Even frames move the
+  remaining pictures up two pixels. The scan stops at y >= 501 and
+  advances the first index past entries with y < -49 before the last one.
+  Each selected picture consumes five sprite words and two texture page
+  words. The final two words are present even for an empty range.
+  The ordering table links packets in reverse emission order. Keep GPU
+  links as 24-bit addresses separate from native pointers.
+- In main, the sequence tick calls 0x8012E0B8 at 0x8012DC68. This wrapper
+  sign-extends both 16-bit indices and forwards them to `_SsSeqPlay`.

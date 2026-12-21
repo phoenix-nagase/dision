@@ -100,8 +100,8 @@ void func_8011B39C(Ovl3Records *p)
     Unk8011B258 codesB = D_8011B274; /* FAKE(pad): copied to the stack and never read, like codesA */
     s32 i;
 
-    p->f1532 = 0;
-    p->f1534 = 0;
+    p->firstPicture = 0;
+    p->lastPicture = 0;
     for (i = 0; i < 0x153; i++) {
         p->x[i] = table.e[i].f0;
         p->y[i] = table.e[i].f2 + 0x2A8;
