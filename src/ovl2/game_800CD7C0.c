@@ -149,6 +149,10 @@ int func_800CDC68(void)
     return 0;
 }
 
+int (*D_8010982C[])(void) = {
+    func_800CD7C0, func_800CD7F0, func_800CDAF4, func_800CDBF0, func_800CDC68,
+};
+
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDCD4);
 
 void func_800CDD84(void)

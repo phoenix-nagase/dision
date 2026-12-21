@@ -1290,7 +1290,20 @@ typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
 
 typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCB84_C8;
 
-typedef struct { char pad0[0xC4]; s32 fC4; Unk800BCB84_C8 *fC8; } Unk800BCB84;
+typedef struct {
+    u8 id;
+    u8 pad1[3];
+    u8 *input;
+    u8 pad8[8];
+} GamePadSlot;
+
+typedef struct {
+    u8 raw[2][34];
+    GamePadSlot slots[8];
+    s32 fC4;
+    Unk800BCB84_C8 *fC8;
+    s32 mode;
+} Unk800BCB84;
 
 typedef struct { u8 f0; u8 f1[3]; } Unk800B01D4;
 

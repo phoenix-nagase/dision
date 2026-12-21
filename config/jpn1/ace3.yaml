@@ -314,11 +314,13 @@ segments:
       - [0xA7104, .data, angle_pairs]
       - [0xAB104, .data, libgte_ratan]
       - [0xAB908, data]
+      - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
+      - [0xACB88, data]
       - {start: 0xACDD4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
-      - {start: 0xACE40, type: bss, vram: 0x800C0418, name: after_display}
+      - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
       - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
       - {start: 0xACE40, type: bss, vram: 0x800C130C, name: after_text}
       - {start: 0xACE40, type: .bss, vram: 0x800C1408, name: cd_buffers}
