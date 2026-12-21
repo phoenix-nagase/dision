@@ -6279,7 +6279,16 @@ void func_8008FFAC(int *arg)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800900A4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80090110);
+void func_8007EFBC(int, int);
+
+void func_80090110(s32 packed)
+{
+    Unk800BCF90 *p = D_800BCF90;
+
+    p->f3948[1] = packed;
+    p->f3948[0] = 1;
+    func_8007EFBC(packed & 0xF, packed >> 16);
+}
 
 extern void func_800831D0(VECTOR *v, SVECTOR *s, s32 a, s32 b);
 

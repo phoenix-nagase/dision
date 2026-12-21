@@ -1354,7 +1354,16 @@ int func_800361BC(void)
     return 0x4000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003623C);
+void func_8007DBC4(s32 **);
+
+void func_8003623C(void)
+{
+    func_800357C0();
+    func_8007DBC4(relocateOffsetList(*relocateOffsetList((void *)D_800BCE50->f60)));
+    D_800BCE54->f4 = 0x80;
+    D_800BCE54->f8 = 0;
+    func_80032080(0, 0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800362A0);
 
