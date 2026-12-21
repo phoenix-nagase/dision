@@ -2852,7 +2852,7 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         p->f28 = 0;
         /* fall through */
     case 1:
-        func_80083DFC(a0->f0, a0->f4);
+        worldDistance(a0->f0, a0->f4);
         if (p->f28)
             p->f28--;
         x = angleSinTable[a0->f0->f14 & 0x3FFF] * 10;

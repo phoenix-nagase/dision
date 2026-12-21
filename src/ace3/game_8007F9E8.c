@@ -1393,7 +1393,62 @@ int func_80083D88(int a0)
     return (a0 << n) >> 12;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80083DFC);
+s32 worldDistance(void *arg0, void *arg1)
+{
+    VECTOR *a = arg0;
+    VECTOR *b = arg1;
+    int dx, dy, dz;
+    int x, y, z;
+    int shift;
+    int s, t;
+    int lim;
+
+    x = a->vx;
+    y = a->vy;
+    z = a->vz;
+    t = b->vx;
+    lim = b->vy;
+    shift = b->vz;
+    dx = (s32)((u32)x - (u32)t);
+    x = dx >> 12;
+    dy = (s32)((u32)y - (u32)lim);
+    y = dy >> 12;
+    dz = (s32)((u32)z - (u32)shift);
+    z = dz >> 12;
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+    lim = 0xB000;
+    shift = 0;
+    gte_sqr0_b();
+    s = abs(x) + abs(y);
+    t = s + abs(z);
+    if (t > 0x58000)
+        return 0x100000;
+    if (t > lim) {
+        gte_mtc2(dx >> 15, 9);
+        gte_mtc2(dy >> 15, 10);
+        gte_mtc2(dz >> 15, 11);
+        shift = 3;
+        gte_sqr0_1();
+    }
+    gte_mfc2(x, 25);
+    gte_mfc2(y, 26);
+    gte_mfc2(z, 27);
+    x = (s32)((u32)x + (u32)y + (u32)z);
+    gte_mtc2(x, 30);
+    if (x <= 0)
+        return 0;
+    gte_mfc2_n(y, 31);
+    y &= 0xFE;
+    if (y < 0x18)
+        x >>= 0x18 - y;
+    else
+        x <<= y - 0x18;
+    x = D_800B6DD4[x - 0x40];
+    y = (0x1F - y) >> 1;
+    return ((x << y) >> 12) << shift;
+}
 
 int func_80083F40(int a0, int a1, int a2)
 {
@@ -3662,7 +3717,7 @@ void func_80089C40(int a0, Unk800BCF90_36C4 *a1)
     x = (x >> 3) & 1;
     if (D_800BCE54->f0 & 2) {
         p = &a1->f4;
-        if (func_80083DFC((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
+        if (worldDistance((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
             return;
         func_80083CA4((VECTOR *)p, x, 3);
     } else {
@@ -3681,7 +3736,7 @@ void func_80089CD8(int a0, Unk800BCF90_36C4 *a1)
     x = (x >> 3) & 1;
     if (D_800BCE54->f0 & 2) {
         p = &a1->f4;
-        if (func_80083DFC((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
+        if (worldDistance((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
             return;
         func_80083CA4((VECTOR *)p, x, 2);
     } else {
@@ -5192,7 +5247,6 @@ typedef struct {
     Unk8008D140_10 f10;
 } Unk8008D140;
 
-void func_80086948(MATRIX *);
 
 int func_8008CD80(Unk8008D140_10 *, s32, int);
 void func_8008CEFC(Unk8008D140 *, Unk8008D140_10 *, int, int);

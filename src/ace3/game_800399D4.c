@@ -589,7 +589,7 @@ void func_8003ADB4(void)
                 restoreGameVoice(D_800BCFA3);
                 func_8002E8DC(D_800BCFA3, &objectAudio);
             }
-            d = func_80083DFC(s2, e + 8);
+            d = worldDistance(s2, e + 8);
             if (d < 0x2000) {
                 func_80044F94(s2, e + 8, &v);
                 if (v.vz >= 0) {

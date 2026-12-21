@@ -162,7 +162,7 @@ Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 fl
     b = (flags >> 8) & 0xFF;
     c = (flags >> 16) & 0xFF;
     if (a == 2) {
-        a = func_80083DFC(arg1, p->f74) >= 5000;
+        a = worldDistance(arg1, p->f74) >= 5000;
     }
     switch (a) {
     case 0:
@@ -346,7 +346,7 @@ Unk800BD080_C8 *func_80068D0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
     p->f88 = 0xA00;
     p->f35 |= 0x18;
     if (arg3 != -1) {
-        d = func_80083DFC(arg1, &D_800BCE5C[arg3 & 0x3F]->f8);
+        d = worldDistance(arg1, &D_800BCE5C[arg3 & 0x3F]->f8);
         if (arg3 & 0x20) {
             p->f98 = (d >> 2) + (d >> 1);
         } else {

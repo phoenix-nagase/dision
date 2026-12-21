@@ -1563,3 +1563,17 @@ store the step itself. The site check has different yaw arithmetic.
 0 outside the allowed limits, 1 for the preferred region and heading,
 and 2 for other accepted poses. The player passes adjacent position and
 rotation fields starting at +8.
+
+### World distance and sound release
+
+- `worldDistance` (ace3 0x80083DFC) takes two positions with three leading
+  signed 32-bit coordinates. Subtract modulo 32 bits before shifting right
+  by 12. The sum of the absolute shifted components selects the scale.
+  Above 0xB000 it recomputes from the deltas shifted by 15 and restores
+  three bits after the square-root lookup. Above 0x58000 it returns
+  0x100000. Preserve signed low-halfword GTE inputs, the nonpositive
+  sum check and lookup truncation for replay and visibility thresholds.
+- `resetVoiceReleaseOffset` (main 0x8012F5D8) clears one halfword at
+  0x801CEB78. The voice allocator reads it at 0x8012F57C to adjust the
+  low five bits of the release parameter, capped at 31. The stop path
+  resets this shared offset. The name describes its observed behavior.

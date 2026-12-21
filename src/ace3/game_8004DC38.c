@@ -281,7 +281,7 @@ void func_8004E3A8(void)
         o->f38.vy = 0;
         o->f38.vz = 0;
         o->f54 = 0x80000000;
-        D_800C6ED0[i + 0x20]->f4 = func_80083DFC(&o->f8, &D_800BCE5C[0]->f8);
+        D_800C6ED0[i + 0x20]->f4 = worldDistance(&o->f8, &D_800BCE5C[0]->f8);
         o->f58 = 0;
         o->f59 = 0;
         o->f5A = 0;
@@ -1912,7 +1912,7 @@ s32 func_800522B0(s32 arg0)
         if (arg0 == 0) {
             best = 0x7FFFFFFF;
             for (i = 0; i < 3; i++) {
-                s32 d = func_80083DFC(&D_800B2078[i], &p->f8);
+                s32 d = worldDistance(&D_800B2078[i], &p->f8);
                 if (d < best) {
                     best = d;
                     D_800BD008 = i;

@@ -2008,7 +2008,7 @@ s32 func_8002E6DC(void *a0, s32 *a1, VECTOR *a2)
     s32 d;
     s32 t;
 
-    d = func_80083DFC(a1, a2);
+    d = worldDistance(a1, a2);
     if (((Unk8002E8DC *)a0)->f0 == 0 || ((Unk8002E8DC *)a0)->f0 == 0x100000) {
         ((Unk8002E8DC *)a0)->f4 = 0;
     } else {
