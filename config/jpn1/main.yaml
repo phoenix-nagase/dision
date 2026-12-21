@@ -234,6 +234,8 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x801CEC54, name: before_vab_addresses}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC58, name: libsnd_vs_vh2}
       - {start: 0x74F88, type: bss, vram: 0x801CEC98, name: after_vab_addresses}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEDC8, name: pad_interrupt}
+      - {start: 0x74F88, type: bss, vram: 0x801CEDE0, name: after_pad_interrupt}
       - {start: 0x74F88, type: .bss, vram: 0x801CEDF8, name: libpad_waitrc2}
 
   - [0x75000]

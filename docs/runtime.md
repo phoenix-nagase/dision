@@ -479,3 +479,18 @@ four sides. The four profile choices start at `800C7990`, after an
 eight-byte gap. Each sample consumes two random draws. Only the last
 profile choice per side survives, but skipping the earlier draws would
 change the subsequent random sequence.
+
+## Controller interrupt startup
+
+Boot and ACE3 each keep a 16-byte interrupt record followed by two
+frame counters. The handler and poll callbacks occupy offsets 4 and 8.
+Startup disables communication, replaces the priority-2 interrupt
+record in a critical section, acknowledges the interrupt and enables
+bit zero in the mask. It then resets both ports outside the critical
+section, clears both counters and enables communication.
+
+`PadEnableCom` returns the previous two-bit mask. Bit zero represents
+the inverse of the first port's disable flag. Bit one represents the
+second port's enable flag. Requesting the current mask leaves both
+counters alone. On a change, each requested port gets a reset callback
+if it has waited at least 150 frames, then its counter is cleared.

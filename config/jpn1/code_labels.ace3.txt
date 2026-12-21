@@ -17,3 +17,4 @@ intrEnabledMask = intrEnv + 0x30;
 slotHalfwords = trackedSlots + 0x50;
 D_800C5832 = gameVoices + 2;
 D_800C5834 = gameVoices + 4;
+D_800C7C0C = padWaitFrames + 4;

@@ -28,6 +28,22 @@ typedef struct {
     u8 *indices;
 } PadCombination;
 
+typedef struct {
+    void *link;
+    int (*handler)(void);
+    int (*poll)(void);
+    int reserved;
+} PadVsync;
+extern PadVsync padVsync;
+
+extern int padWaitFrames[2];
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(PadVsync) == 16, "pad interrupt record");
+_Static_assert(__builtin_offsetof(PadVsync, handler) == 4, "pad handler");
+_Static_assert(__builtin_offsetof(PadVsync, poll) == 8, "pad poll");
+#endif
+
 struct PadStateInternal {
     u16 *modes;
     u8 *actuators;
