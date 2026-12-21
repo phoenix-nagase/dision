@@ -1142,3 +1142,15 @@ at +0x18. Both use inclusive limits from origin through origin plus extent.
 Test both independently. Site 2 (zero-based) has preferred points outside
 the allowed rectangle. With valid angles, a point in both gives 1, allowed
 only gives 2 and outside allowed gives 0. A yaw error can change 1 to 2.
+
+### Overlay resource requests
+
+Overlay 2 and the resident loader share a 32-bit slot at +0x60 of the
+object pointed to by D_800BCE50. The overlay writes a file ID. 8002C63C
+sums the sizes without changing the IDs. 8002C82C replaces each ID with
+the destination address before queuing its read. Only the last read gets
+the completion callback. The routine always submits a final read, so the
+count must be positive. Overlay 2 requests one file at a time here.
+
+When moving this code to a wider host, keep the slot four bytes wide and
+resolve the stored guest address before accessing its contents.
