@@ -1259,6 +1259,7 @@ D_800C6D81 = 0x800C6D81;
 D_800C6ED8 = 0x800C6ED8;
 D_800C7050 = 0x800C7050;
 flightAudio = 0x800C7BE8;
+spuCenterNotes = 0x800B4780; // size:0x30
 spuBlockLimit = 0x800B4824;
 spuLastBlock = 0x800B4828;
 spuBlocks = 0x800B482C;

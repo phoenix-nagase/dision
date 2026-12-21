@@ -1739,3 +1739,21 @@ stride is 12 bytes and the last word is a target address.
 The preceding channel offsets are four vectors at 800B4124 and 31 pairs
 at 800B4144. The wide path at 8007C9E8 loads only the packed XY word
 in the rotation loop. Loading a full vector there would also overwrite Z.
+
+### SPU voice attributes
+
+Both programs have the same voice setter. A zero attribute mask selects
+all fields, while the voice bitmap still gates each of the 24 slots.
+A sample note updates the per-voice center before pitch conversion.
+An explicit note overrides direct pitch when both bits are present.
+Initialization walks the center notes backward from slot 23, writing
+0xC000. The boot envelope reader reads halfword six of the same register
+bank used by the setter.
+
+Sweep modes 1 through 7 clamp signed volume to 0 through 127. Without
+a sweep the low 15 bits pass through. Full ADSR words are written before
+the individual fields. Updating the sustain rate also replaces bits 6
+through 15 of ADSR2, including clearing bit 13. Preserve the order of
+the volatile accesses. The trailing delay has no result consumed by
+callers. A host audio backend needs the write ordering and device timing,
+not a duration inferred from the host speed of that loop.

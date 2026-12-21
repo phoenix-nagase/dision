@@ -76,7 +76,7 @@ extern SpuTransferCallbackProc SpuSetTransferCallback(SpuTransferCallbackProc fu
 extern unsigned int SpuSetTransferStartAddr(unsigned int addr);
 /* Returns a value in this release of the library, and the game uses it;
    later SDK headers declare it void. */
-extern int SpuSetVoiceAttr(SpuVoiceAttr *arg);
+extern void SpuSetVoiceAttr(SpuVoiceAttr *arg);
 extern void SpuStart(void);
 extern unsigned int SpuWrite(unsigned char *addr, unsigned int size);
 
