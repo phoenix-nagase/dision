@@ -2398,7 +2398,33 @@ void func_8002F460(s32 a0, void *a1, s32 a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", initTrackedSlots);
+/* Both callers discard the result. The int signature preserves the loop delay slots. */
+int initTrackedSlots(int count)
+{
+    int i;
+
+    slotChannels.count = count;
+    for (i = 0; i < count; i++) {
+        slotChannels.ids[0][i] = 3 * i + 6;
+        slotChannels.ids[1][i] = 3 * i + 7;
+        slotChannels.ids[2][i] = 3 * i + 8;
+        trackedSlots[i].f0 = 0;
+        trackedSlots[i].objectIndex = -1;
+        func_8002E834(&trackedSlots[i].f24);
+        trackedSlots[i].f30 = 0;
+        trackedSlots[i].tail[5] = 0;
+        trackedSlots[i].tail[4] = 0;
+        trackedSlots[i].tail[3] = 0;
+        trackedSlots[i].tail[2] = 0;
+        trackedSlots[i].tail[1] = 0;
+        trackedSlots[i].tail[0] = 0;
+    }
+    for (; i < 4; i++) {
+        slotChannels.ids[0][i] = 0xFF;
+        slotChannels.ids[1][i] = 0xFF;
+        slotChannels.ids[2][i] = 0xFF;
+    }
+}
 
 void resetTrackedSlots(void)
 {

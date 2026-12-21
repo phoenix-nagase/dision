@@ -56,6 +56,8 @@ segments:
       # be shown to own it.
       - [0x0, rodata]
       - [0x4, .rodata, game_800CD7C0]
+      - [0x64, .rodata, menu_list_steps]
+      - [0x274, rodata]
       - [0x7EC, .rodata, game_800D2568]
       - [0xE88, .rodata, game_800EBD48]
       - [0x1184, .rodata, game_800F5CA4]
@@ -79,8 +81,8 @@ segments:
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0x3D7C0, data]
       - [0x3D844, .data, game_800CD7C0]
-      - [0x3D858, data]
-      - [0x3DD90, .data, menu_list_steps]
+      - [0x3D864, data]
+      - [0x3D89C, .data, menu_list_steps]
       - [0x3DDA8, data]
       - [0x3EC84, .data, menu_steps]
       - [0x3EC98, data]

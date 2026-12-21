@@ -877,3 +877,15 @@ On each active step the object copies its target position. Above 0x2000 it adds 
 The replay starts at context offset 0x3B8. The range from +0x0C to +0x38F fits 450 coordinate pairs. The renderer at 0x800F5388 selects a pair by dividing replay time by four. The 64 eight-byte events at +0x390 end at context offset 0x948. Each due event activates the marker at the same index. Even an unknown ID advances the cursor. The caller draws the lists immediately after stepping events and ignores the return value, which reports whether events remained on entry.
 
 IDs 0 through 47 and 0x70 through 0x74 use separate eight-row lists and distinct sounds. Rows accumulate by ID, so two IDs sharing one of the 48 font strings can produce separate rows. Preserve the font punctuation and the five shared pointers. A host loader should check the event count, coordinate indices and distinct IDs per list before replay. The original assumes those bounds. The two mode thresholds are 15 and 3599 ticks.
+
+### Tracked slot initialization
+
+The two callers of 0x8002F500 request two slots and ignore the return register. The first slot gets channels 6 through 8 and the second gets 9 through 11. Initialization writes 0xFF into all unused channel entries without resetting the unused slot records. The target signature keeps the original scheduling. Use a void initializer and check the count against the four-slot capacity on a host.
+
+### Overlay 2 menu selection and details
+
+The three callbacks at 0x80109884 dispatch on the phase at +0x1C4. The secondary dispatch uses +0x1C6 immediately afterward. Bit 0x10 at context offset 0x96C restricts navigation to two choices instead of four. Confirmation runs before navigation. The handler checks the phase again after querying the script.
+
+The next 66 pointers at 0x80109890 run in reverse storage order from SC000 to SC065. The resource and detail tables that follow have 62 entries each. The list builder scans 79 availability bytes starting at +0xD48. A host must validate selected IDs before indexing the shorter tables. The valid range of the availability flags still needs producer-side confirmation.
+
+Each detail record has a page count and two script values per page. The renderer draws the current page before input changes the page index. Both directions can fire in one tick. The second nonzero script value takes priority when both scripts start. Zero-page entries skip the draw and set the indicator to 3. The exit test still runs.
