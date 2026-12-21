@@ -70,7 +70,7 @@ void func_80095298(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
     }
     if (n >= 3)
     {
-        col = a1->fF8[a2];
+        col = a1->gradient[a2];
         col4 = col | 0x28000000;
         col |= 0x20000000;
         do

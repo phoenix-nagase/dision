@@ -270,14 +270,14 @@ int func_800F60F0(void)
 {
     int i, k;
 
-    D_800BCE48[0x44] = 1;
-    ((int *)D_800BCE48)[1] = 1;
-    ((int *)D_800BCE48)[5] = 0;
-    ((int *)D_800BCE48)[0] |= 9;
+    D_800BCE48->f44 = 1;
+    D_800BCE48->f4 = 1;
+    D_800BCE48->f14 = 0;
+    D_800BCE48->f0 |= 9;
     func_8002C6A8(0, 0);
-    D_800BCE48[0x10] = 0;
-    D_800BCE48[0x11] = 0;
-    D_800BCE48[0x12] = 0;
+    D_800BCE48->f10 = 0;
+    D_800BCE48->f11 = 0;
+    D_800BCE48->f12 = 0;
     func_8002CBCC();
     D_80112DC4 = (int *)func_80027410(0x284);
     for (i = 0; i < 2; i++)
@@ -2330,9 +2330,9 @@ void func_800FCE40(void)
     int v;
     int *f = (int *)D_800BCE60;
     int m = 0x10000000;
-    char *p = D_800BCE48;
+    Unk800BCE48 *p = D_800BCE48;
     *f |= m;
-    *(int *)(p + 0x14) = 0;
+    p->f14 = 0;
 
     D_800BD044 = (Ovl2Unk800BD044 *)func_80027410(0x44);
     D_800BD044->f4 = (int *)func_80027410(0x400);

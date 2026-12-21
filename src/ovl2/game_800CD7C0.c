@@ -101,14 +101,14 @@ int func_800CDAF4(void)
     int *p;
 
     i = D_80112DC4[20];
-    D_800BCE48[0x10] = (i * 143) / 32;
+    D_800BCE48->f10 = (i * 143) / 32;
     i = D_80112DC4[20];
-    D_800BCE48[0x11] = (i * 135) / 32;
+    D_800BCE48->f11 = (i * 135) / 32;
     i = D_80112DC4[20];
-    D_800BCE48[0x12] = (i * 83) / 32;
+    D_800BCE48->f12 = (i * 83) / 32;
 
     p = D_80112DC4;
-    *(int *)D_800BCE48 |= 8;
+    D_800BCE48->f0 |= 8;
 
     p[20] = p[20] + 1;
     if (p[20] >= 0x21) {
@@ -194,11 +194,6 @@ typedef struct {
     int f40;
 } Ovl2GsHead;
 #define GSH ((Ovl2GsHead *)D_80112DC4)
-/* The first word of the decoder state. */
-typedef struct {
-    int flags;
-} Ovl2Dec;
-#define DEC ((Ovl2Dec *)D_800BCE48)
 
 #define DC0_BYTE(off) (*(u8 *)((int)OVL2_DC0->f5C + (off)))
 
@@ -267,7 +262,7 @@ int func_800CDF40(void)
         func_8002DAF4();
         func_8002DDE0();
         func_8002C6A8(0, 0);
-        DEC->flags |= 4;
+        D_800BCE48->f0 |= 4;
         if (*(u8 *)&OVL2_GS->f94 == 4) {
             *(short *)(D_800BCE60 + 0x390) = OVL2_CX->f38C;
             *(short *)(D_800BCE60 + 0x392) = OVL2_CX->f38E;
@@ -277,7 +272,7 @@ int func_800CDF40(void)
     if (OVL2_GS->f7F == 1) {
         func_8002DDE0();
         func_8002C6A8(0, 0);
-        DEC->flags |= 4;
+        D_800BCE48->f0 |= 4;
         *(short *)(D_800BCE60 + 0x390) = OVL2_CX->f38C;
         *(short *)(D_800BCE60 + 0x392) = OVL2_CX->f38E;
         return 0x60000004;
@@ -286,7 +281,7 @@ int func_800CDF40(void)
         func_8002DDE0();
         func_8002C6A8(0, 0);
         OVL2_CX->f3A0 = 3;
-        DEC->flags |= 4;
+        D_800BCE48->f0 |= 4;
         return 0x60000005;
     }
     return 0;

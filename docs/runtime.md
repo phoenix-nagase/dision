@@ -930,3 +930,14 @@ colors. The renderer reads adjacent pairs for segment numbers 1 through 4.
 The signed byte at relative offset 10B is the high byte of the last color
 on the little-endian target. Setting bit 24 changes that same byte. A host
 implementation must preserve this overlap and the separate word at 10C.
+
+### Shared display control
+
+At 8002580C the resident initializer stores the address of the control block
+at offset 0x150 in the display allocation. The offsets at 8 and 12 in that
+block are signed words. The menu saves their low halves. The next three
+bytes at 0x10 through 0x12 are unsigned color channels. At 80107200 overlay
+2 selects a 32-step fade for a first channel of at least 143, otherwise a
+single step. Preserve the unsigned comparison on hosts with signed plain
+char. The byte written at 0x44 is also in this allocation. Its purpose and
+the extent of the unused space before the frame buffers remain unconfirmed.

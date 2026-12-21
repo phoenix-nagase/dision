@@ -289,15 +289,7 @@ typedef struct {
     u_long *cur;
 } Ovl4Buffers;
 
-typedef struct {
-    int flags;
-    int f4;
-    char pad8[8];
-    u8 f10, f11, f12;
-    int f14;
-} Ovl4Fade;
-
-extern Ovl4Fade *D_800BCE48;
+extern Unk800BCE48 *D_800BCE48;
 extern Ovl4Buffers *D_800D1548;
 extern int D_800D1524;
 extern int D_800D1528;
@@ -321,7 +313,7 @@ int func_800CED74(void)
 
     D_800BCE48->f4 = 1;
     D_800BCE48->f14 = 0;
-    D_800BCE48->flags |= 1;
+    D_800BCE48->f0 |= 1;
     CONTEXT->f0 |= 0x10000000;
     D_800D1544 = func_80027410(0x464);
     D_800D1548 = func_80027410(0xC);
@@ -353,7 +345,7 @@ int func_800CEEFC(void)
     Ovl4Context *ctx;
     Ovl4State *st;
     Ovl4Buffers *bufs;
-    Ovl4Fade *fade;
+    Unk800BCE48 *fade;
     int frame;
 
     rect->w = 0x140;
@@ -387,7 +379,7 @@ int func_800CEEFC(void)
         D_800BCE48->f10 = 0;
         D_800BCE48->f11 = 0;
         D_800BCE48->f12 = 0;
-        D_800BCE48->flags |= 8;
+        D_800BCE48->f0 |= 8;
         D_800D1524 = -0x1000;
         D_800D1544->f0 = 4;
         break;
@@ -434,7 +426,7 @@ int func_800CEEFC(void)
         fade->f14 = 0;
         D_800BCE48->f11 = 0;
         D_800BCE48->f12 = 0;
-        D_800BCE48->flags |= 9;
+        D_800BCE48->f0 |= 9;
         D_800D1524 = -0x1000;
         D_800D1544->f0 = 11;
         break;

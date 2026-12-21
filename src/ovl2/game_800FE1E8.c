@@ -913,9 +913,9 @@ int func_800FF95C(void *actor, int scratch, int cursor)
             pkt[12] = 0x01000000;
             pkt[2] = 0x00D103F0;
             pkt[3] = 0x00010010;
-            gte_ldrfc(D_800BCE48[0x10] << 4);
-            gte_ldgfc(D_800BCE48[0x11] << 4);
-            gte_ldbfc(D_800BCE48[0x12] << 4);
+            gte_ldrfc(D_800BCE48->f10 << 4);
+            gte_ldgfc(D_800BCE48->f11 << 4);
+            gte_ldbfc(D_800BCE48->f12 << 4);
             for (k = 0; k < 16; k++) {
                 x = ((s16 *)((char *)ACT + 0xBC))[k];
                 y = PRJ->cue[0];
@@ -1157,9 +1157,9 @@ POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
             *q = y0;
         }
     }
-    gte_ldrfc(D_800BCE48[0x10] << 4);
-    gte_ldgfc(D_800BCE48[0x11] << 4);
-    gte_ldbfc(D_800BCE48[0x12] << 4);
+    gte_ldrfc(D_800BCE48->f10 << 4);
+    gte_ldgfc(D_800BCE48->f11 << 4);
+    gte_ldbfc(D_800BCE48->f12 << 4);
     gte_ldrgbdir(0x2CB4B4B4);
     for (i = 0; i < 0x30; i++) {
         if (a->f18 == 1 && a->f24 < a->fDC[i])
@@ -2584,7 +2584,7 @@ void func_80107200(void)
     {
         D_80112DDC[1] = D_80112DDC[1] + 1;
 
-        if (D_800BCE48[0x10] >= 0x8F)
+        if (D_800BCE48->f10 >= 0x8F)
             D_80112BF4 = 0x20;
         else
             D_80112BF4 = 1;
@@ -2597,10 +2597,10 @@ void func_80107270(void)
     if (D_80112BF4 == 0) {
         D_80112DDC[1] = D_80112DDC[1] + 1;
     }
-    D_800BCE48[0x10] = (D_80112BF4 * 143) / 32;
-    D_800BCE48[0x11] = (D_80112BF4 * 135) / 32;
-    D_800BCE48[0x12] = (D_80112BF4 * 83) / 32;
-    *(int *)D_800BCE48 |= 8;
+    D_800BCE48->f10 = (D_80112BF4 * 143) / 32;
+    D_800BCE48->f11 = (D_80112BF4 * 135) / 32;
+    D_800BCE48->f12 = (D_80112BF4 * 83) / 32;
+    D_800BCE48->f0 |= 8;
 }
 
 void func_80107358(void) {

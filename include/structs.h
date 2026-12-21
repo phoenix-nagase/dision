@@ -127,12 +127,22 @@ _Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes")
 typedef struct {
     s32 f0;
     s32 f4;
-    char pad8[8];
+    s32 screenX;
+    s32 screenY;
     u8 f10;
     u8 f11;
     u8 f12;
     s32 f14;
+    u8 pad18[0x2C];
+    u8 f44;
 } Unk800BCE48;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE48, screenX) == 8, "screen X offset");
+_Static_assert(__builtin_offsetof(Unk800BCE48, screenY) == 12, "screen Y offset");
+_Static_assert(__builtin_offsetof(Unk800BCE48, f10) == 0x10, "fade color");
+_Static_assert(__builtin_offsetof(Unk800BCE48, f44) == 0x44, "display byte");
+#endif
 typedef struct {
     char pad0[0x90];
     SVECTOR f90;
