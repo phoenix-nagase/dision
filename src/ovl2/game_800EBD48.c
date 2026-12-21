@@ -247,7 +247,7 @@ int func_800ECC70(int a0, int *a1)
 }
 
 void func_800ECD20(void) {
-    func_80027538(*(int *)((char *)*(int *)((char *)&D_800BCE50) + 0x60));
+    func_80027538(D_800BCE50->f60);
 }
 
 int func_800ECD4C(int **source, int **out)
@@ -1515,11 +1515,11 @@ int func_800F07F4(void)
     if (*(int *)(p + 0xC) == 0) {
         return 0;
     }
-    *(int *)(D_800BCE50 + 0x60) = pictureRecords[**(short **)(p + 0x189C)].fileId;
-    r = func_80027410(func_8002C63C(D_800BCE50 + 0x60, 1));
+    D_800BCE50->f60 = pictureRecords[**(short **)(p + 0x189C)].fileId;
+    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     one = 1;
     OVL2_CX->f44 = one;
-    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     return 1;
 }
 
@@ -1708,7 +1708,7 @@ int func_800F1430(void)
         return 0;
     }
     /* From here retail leaves the result unset: there is no other return. */
-    size = *(int *)(D_800BCE50 + 0x60);
+    size = D_800BCE50->f60;
     file = (int *)relocateOffsetList(size);
     *(int *)((char *)D_80112DC4 + 0x28) = size;
     if (*(int *)file[3] != 0) {

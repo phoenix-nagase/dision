@@ -27,7 +27,6 @@ extern int func_800FB330(int);
 extern LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
-extern int func_8002C63C(int, int);
 extern void (*D_8010984C[])(int);
 typedef struct {
     int w[6];
@@ -1745,12 +1744,12 @@ int func_800FB4F0(void)
     int r;
     int one; /* FAKE(var): the constant 1 is a variable kept in a saved register across the call */
 
-    *(int *)(D_800BCE50 + 0x60) = 0x71;
-    r = func_8002C63C(D_800BCE50 + 0x60, 1);
+    D_800BCE50->f60 = 0x71;
+    r = func_8002C63C(&D_800BCE50->f60, 1);
     r = func_80027410(r);
     one = 1;
     OVL2_CX->f44 = one;
-    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     OVL2_GS->f1C8 = one;
     OVL2_GS->f1CC = 0;
     return 1;
@@ -1764,7 +1763,7 @@ int func_800FB58C(void)
 {
     int *p;
 
-    p = (int *)relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
+    p = (int *)relocateOffsetList(D_800BCE50->f60);
     func_800ECDA8(p[0]);
     if (OVL2_GS->f80 == 0)
         func_800ECDA8(p[2]);
@@ -1786,14 +1785,14 @@ int func_800FB6E8(void)
 {
     int r, size;
 
-    *(int *)(D_800BCE50 + 0x60) = groundBundleIds[OVL2_CX->f38C];
-    size = func_8002C63C(D_800BCE50 + 0x60, 1);
+    D_800BCE50->f60 = groundBundleIds[OVL2_CX->f38C];
+    size = func_8002C63C(&D_800BCE50->f60, 1);
     OVL2_GS->f1C8 += size;
     r = func_80027410(size);
     OVL2_GS->f1D0 = r;
     OVL2_GS->f1CC = 0;
     OVL2_CX->f44 = 1;
-    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     return 1;
 }
 
@@ -1823,7 +1822,7 @@ int func_800FB7F4(void)
     int t;
     int *q;
 
-    v = (int *)relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
+    v = (int *)relocateOffsetList(D_800BCE50->f60);
     OVL2_GS->groundBundle = v;
     OVL2_GS->viewCommands = (Unk80112DAC_9C8 *)v[2];
     q = OVL2_GS->groundBundle;
@@ -1845,12 +1844,12 @@ int func_800FB948(void)
 {
     int r;
 
-    *(int *)(D_800BCE50 + 0x60) = 0x72;
-    r = func_8002C63C(D_800BCE50 + 0x60, 1);
+    D_800BCE50->f60 = 0x72;
+    r = func_8002C63C(&D_800BCE50->f60, 1);
     r = func_80027410(r);
     OVL2_GS->f1D0 = r;
     OVL2_CX->f44 = 1;
-    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     return 1;
 }
 
@@ -1878,7 +1877,7 @@ int func_800FBA30(void)
     int v;
     int a;
 
-    v = relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
+    v = relocateOffsetList(D_800BCE50->f60);
     D_80112DC4[6] = v;
     loadSampleBank((void *)*(int *)(v + 0x20));
     func_800ECDA8(*(int *)(D_80112DC4[6] + 0x1C));

@@ -10,4 +10,7 @@ u32 func_80027538(u32 address);
 s32 func_8002D6E0(int unused);
 void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 
+int func_8002C63C(int *ids, int count);
+void func_8002C82C(int *ids, int count, int address, void (*done)(s32));
+
 #endif

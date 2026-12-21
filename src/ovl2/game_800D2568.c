@@ -3246,7 +3246,7 @@ void func_800DDFA4(void)
     pp = &D_80112DC4;
     if (*(int *)(D_800BCE60 + 0x44) == 1)
         return;
-    t = *(int *)(D_800BCE50 + 0x60);
+    t = D_800BCE50->f60;
     (*pp)[10] = t;
     s0 = (int *)relocateOffsetList(t);
     func_800ECDA8(s0[2]);
@@ -3329,7 +3329,7 @@ int func_800DE188(void)
         OVL2_GS->f50 = 0;
         OVL2_GS->f7D = 1;
         OVL2_GS->f1C6 = 0;
-        p = (int *)relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
+        p = (int *)relocateOffsetList(D_800BCE50->f60);
         OVL2_GS->f1C = p;
         setDrawScriptBank(relocateOffsetList(p[1]), 0x16, 2);
         OVL2_GS->f98 = OVL2_GS->f1C[2];

@@ -1471,8 +1471,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800358F8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035A38);
 
-extern int func_8002C63C(int *, int);
-extern void func_8002C82C(int *, int, int, void (*)(s32));
 
 int loadSecondStageFile(void)
 {

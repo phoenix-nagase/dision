@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ace3/variables.h"
+#include "ace3/structs.h"
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800B3B94) == 0x38, "target site stride");

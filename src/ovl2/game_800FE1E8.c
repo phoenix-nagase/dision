@@ -3024,11 +3024,11 @@ void func_80108298(void)
 {
     int buffer;
 
-    *(int *)(D_800BCE50 + 0x60) = D_80112C08[(u8)D_80112E30[0x4000]].f0;
-    buffer = func_8002C63C(D_800BCE50 + 0x60, 1);
+    D_800BCE50->f60 = D_80112C08[(u8)D_80112E30[0x4000]].f0;
+    buffer = func_8002C63C(&D_800BCE50->f60, 1);
     buffer = func_80027410(buffer);
     /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
-    func_8002C82C(D_800BCE50 + 0x60, *(int *)(D_800BCE60 + 0x44) = 1, buffer, D_8009B904);
+    func_8002C82C(&D_800BCE50->f60, *(int *)(D_800BCE60 + 0x44) = 1, buffer, D_8009B904);
     D_80112E30[0x4001] = 1;
 }
 
@@ -3044,7 +3044,7 @@ int func_80108334(void)
         if (*(int *)(D_800BCE60 + 0x44) == 1)
             return 0;
         if (func_800DEE84(2) == 0) {
-            s1 = *(int *)(D_800BCE50 + 0x60);
+            s1 = D_800BCE50->f60;
             t = (int *)relocateOffsetList(*(int *)relocateOffsetList(s1));
             func_800ED0D4(t[0]);
             func_800AFD08(t[1], (int)D_80112E30);
@@ -3258,11 +3258,11 @@ void func_80108E88(void)
     }
     if ((PAD_HIT & 0x10) && !(PAD_HELD & 0x2F)) {
         if (D_80112C08[LIST_SEL].f4 != 0) {
-            *(int *)(D_800BCE50 + 0x60) = D_80112C08[LIST_SEL].f4;
-            r = func_80027410(func_8002C63C(D_800BCE50 + 0x60, 1));
+            D_800BCE50->f60 = D_80112C08[LIST_SEL].f4;
+            r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
             /* FAKE(expr): the store of 1 to 0x44 is made while the arguments are
              * set up, sharing the constant with the second one */
-            func_8002C82C(D_800BCE50 + 0x60, *(int *)(D_800BCE60 + 0x44) = 1, r, D_8009B904);
+            func_8002C82C(&D_800BCE50->f60, *(int *)(D_800BCE60 + 0x44) = 1, r, D_8009B904);
         }
         D_80112DDC[1] = 3;
         func_800DEE08(2, 3, -1, -1);

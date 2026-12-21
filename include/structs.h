@@ -181,6 +181,9 @@ typedef struct {
     char pad64[0xC];
     s32 f70, f74;
 } Unk800BCE50;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE50, f60) == 0x60, "stream request slot");
+#endif
 
 typedef struct {
     s16 z, x, y, throttle, brake, fA;
