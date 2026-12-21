@@ -460,3 +460,5 @@ drawMenuTimer = 0x800F5834; // type:func
 markStageEntries = 0x800FE950; // type:func
 stepMapTarget = 0x80105D54; // type:func
 tryCdStandby = 0x8002B46C; // type:func absolute:True
+initPictureList = 0x800F0898; // type:func
+pictureCommands = 0x8010B980;

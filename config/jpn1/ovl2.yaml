@@ -88,6 +88,8 @@ segments:
       - [0x3EEC4, data]
       - [0x3EEF8, .data, draw_completions]
       - [0x3F084, data]
+      - [0x3F998, .data, game_800EBD48]
+      - [0x3F9CC, data]
       - [0x3FA08, .data, menu_actions]
       - [0x3FA30, data]
       - [0x42B3C, .data, stat_axes]

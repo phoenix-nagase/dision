@@ -7,9 +7,10 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern int func_800319C8();
+s32 func_800319C8(s32 *, s32 *, s16 *);
 
-void func_800694CC(Unk8006A978 *p) {
+void func_800694CC(Unk800BD080_C8 *p)
+{
     int a0;
     int v[3];
     int d;
@@ -35,7 +36,7 @@ void func_800694CC(Unk8006A978 *p) {
     v[0] = q[0] + r[0] * a0;
     v[1] = q[1] + r[1] * a0;
     v[2] = q[2] + r[2] * a0;
-    p->f68 = func_800319C8((char *)p + 0x1C, v, (char *)p + 0x58);
+    p->f68 = func_800319C8(&p->f1C, v, &p->f58);
     m = *(short *)((char *)p + 0x7C);
     x = *(short *)((char *)p + 0x58);
     *(short *)((char *)p + 0x5C) = 0;
