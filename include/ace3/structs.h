@@ -891,10 +891,8 @@ typedef struct {
 
 /* An entry of the position tables func_8009423C spawns from. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-} Unk800B445C;
+    s32 x, y, z;
+} EffectPosition;
 
 /* A projected point of func_8009757C: a clip code (-1 when the projection
    failed), the screen position, two shorts and a colour. */

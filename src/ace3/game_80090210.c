@@ -16,10 +16,77 @@ int D_800BCE30;
 int D_800BCE34;
 RECT D_800BCE38;
 Unk800BCE54 *D_800BCE54;
-extern Unk800B445C D_800B445C[];
-extern Unk800B445C D_800B44B0[];
-extern Unk800B445C D_800B44EC[];
-extern Unk800B445C D_800B457C[];
+
+/* Whole world coordinates stored with 12 fractional bits. */
+#define EFFECT_POS(x, y, z) { (x) * 4096, (y) * 4096, (z) * 4096 }
+
+EffectPosition effectPositions0[] = {
+    EFFECT_POS(-7416, -700, -3380),
+    EFFECT_POS(-7490, -400, -7465),
+    EFFECT_POS(-7477, -400, 7367),
+    EFFECT_POS(3324, -700, -7472),
+    EFFECT_POS(7478, -400, -7557),
+    EFFECT_POS(-12000, -250, -2500),
+    EFFECT_POS(0, -700, -10500),
+};
+
+EffectPosition effectPositions2[] = {
+    EFFECT_POS(2636, -300, -200),
+    EFFECT_POS(-2900, -200, -7350),
+    EFFECT_POS(-5700, -300, 5240),
+    EFFECT_POS(7700, -100, -3340),
+    EFFECT_POS(7530, -130, 1374),
+};
+
+EffectPosition effectPositions3[] = {
+    EFFECT_POS(88972, -400, 77371),
+    EFFECT_POS(86666, -240, 87256),
+    EFFECT_POS(74481, -350, 74900),
+    EFFECT_POS(68000, -1200, 69500),
+    EFFECT_POS(20510, -400, 36000),
+    EFFECT_POS(20375, -500, 23886),
+    EFFECT_POS(1000, -1150, -2650),
+    EFFECT_POS(-8270, -540, 9600),
+    EFFECT_POS(4664, -820, 4098),
+    EFFECT_POS(9000, -360, -2610),
+    EFFECT_POS(-7412, -400, -4950),
+    EFFECT_POS(-1543, -500, -48052),
+};
+
+EffectPosition effectPositions4[] = {
+    EFFECT_POS(53224, -200, -1000),
+    EFFECT_POS(1000, -1150, -2650),
+    EFFECT_POS(-8270, -540, 9600),
+    EFFECT_POS(4664, -820, 4098),
+    EFFECT_POS(9000, -360, -2610),
+    EFFECT_POS(-7412, -400, -4950),
+    EFFECT_POS(21503, -200, 47867),
+    EFFECT_POS(951, -200, 36362),
+    EFFECT_POS(-34927, -400, 2308),
+    EFFECT_POS(-31475, -750, 27869),
+};
+
+#undef EFFECT_POS
+
+/* Sixteen four-bit colour indices per row, low nibble first. */
+u32 cellColourRows[16][2] = {
+    {0x482848FF, 0xFF884828},
+    {0xD484D48F, 0xF884D484},
+    {0x48284828, 0x88284828},
+    {0x82028202, 0x82028202},
+    {0x48284828, 0x48284848},
+    {0xD484D484, 0xD484D488},
+    {0xF8484828, 0x4828488F},
+    {0xFF828202, 0x820288FF},
+    {0xFF884828, 0x482848FF},
+    {0xF884D484, 0xD484D48F},
+    {0xD8284828, 0x48284848},
+    {0x82028202, 0x82028202},
+    {0x48284828, 0x48284828},
+    {0xD484D488, 0x8484D484},
+    {0x4828488F, 0xF8284828},
+    {0x820288FF, 0xFF828202},
+};
 
 #define SET_LIGHT_IR(r, g, b) { gte_mtc2(r, 9); gte_mtc2(g, 10); gte_mtc2(b, 11); }
 
@@ -2099,30 +2166,30 @@ void func_80093FC0(int t)
 void func_8009423C(int a0)
 {
     Unk800BCF90_36C4 *e;
-    Unk800B445C *tbl;
+    EffectPosition *tbl;
     int n;
     int i;
 
     switch (a0)
     {
     case 0:
-        tbl = D_800B445C;
+        tbl = effectPositions0;
         n = 7;
         break;
     case 1:
-        tbl = D_800B445C;
+        tbl = effectPositions0;
         n = 5;
         break;
     case 2:
-        tbl = D_800B44B0;
+        tbl = effectPositions2;
         n = 5;
         break;
     case 3:
-        tbl = D_800B44EC;
+        tbl = effectPositions3;
         n = 12;
         break;
     case 4:
-        tbl = D_800B457C;
+        tbl = effectPositions4;
         n = 10;
         break;
     default:
@@ -2137,9 +2204,9 @@ void func_8009423C(int a0)
         }
         e->f0 = i * 2 + (rand() & 1);
         e->f2 = 0x7FFF;
-        e->f4 = tbl->f0;
-        e->f8 = tbl->f4;
-        e->fC = tbl->f8;
+        e->f4 = tbl->x;
+        e->f8 = tbl->y;
+        e->fC = tbl->z;
         e->f10 = func_80089CD8;
     }
 }

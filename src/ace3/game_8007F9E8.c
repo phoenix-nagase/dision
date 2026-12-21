@@ -3866,7 +3866,61 @@ void func_800877FC(int a0, int a1, int a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800878B4);
+void func_800878B4(s32 a0, s32 a1, s32 a2)
+{
+    Unk800BCF90_1098 *p;
+    int i;
+    int velocityY;
+    int height;
+    int duration, r, life, baseY;
+
+    velocityY = 0;
+    i = 0;
+    height = a1;
+    for (; i < 3; i++) {
+        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p == 0)
+            return;
+        r = rand();
+        p->f12 = velocityY;
+        velocityY -= 0xDC;
+        p->f8 = height;
+        height -= 0x100000;
+        p->f0 = -1;
+        life = (r & 7) + 0x28;
+        p->f2 = ((unsigned)i << 1) + life;
+        p->f10 = (r & 0xFF) - 0x80;
+        p->f14 = ((r >> 7) & 0xFF) - 0x80;
+        p->f16 = 0x87;
+        p->f18 = 0x210;
+        p->f4 = a0;
+        p->fC = a2;
+        p->f1A = ((unsigned)i << 8) + ((r & 0xFF) + 0x1F4);
+    }
+    velocityY = -140;
+    for (i = 0; i < 8; i++) {
+        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p == 0)
+            return;
+        r = rand();
+        p->f0 = -1;
+        duration = (r & 3) + 0x16;
+        p->f2 = i + duration;
+        p->f4 = a0 + (((r & 0xFF) - 0x80) * 8192);
+        p->f8 = a1 + ((((r >> 3) & 0xFF) - 0x80) * 8192);
+        p->fC = a2 + ((((r >> 6) & 0xFF) - 0x80) * 8192);
+        r = (r >> 8) | ((u32)r << 7);
+        baseY = velocityY - 0x80;
+        velocityY -= 0x6E;
+        a1 -= 0x50000;
+        p->f10 = (r & 0xFF) - 0x80;
+        p->f12 = baseY + ((r >> 3) & 0xFF);
+        p->f14 = ((r >> 6) & 0xFF) - 0x80;
+        p->f16 = 0x85;
+        p->f18 = 0x100;
+        p->f1A = ((unsigned)i << 7) + (((r >> 4) & 0x7F) + 0x104);
+    }
+}
 
 void func_80087AD0(s32 x, s32 y, s32 z)
 {
@@ -3913,7 +3967,7 @@ void func_80087AD0(s32 x, s32 y, s32 z)
 
 void func_80087C18(int a0, int a1, int a2)
 {
-    func_800878B4();
+    func_800878B4(a0, a1, a2);
     func_80087AD0(a0, a1, a2);
     func_80087168(a0, a1, a2, 0x7080018);
 }
