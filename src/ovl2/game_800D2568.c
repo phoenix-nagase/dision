@@ -4799,9 +4799,81 @@ int func_800E3B5C(void)
     return func_800E3AE8();
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD6C);
+/* The context's six 0x5C-byte blocks at 0x15C, as a slot array. */
+typedef struct { short f0[0x20]; Ovl2SlotTail f40; int f58; } Ovl2CxSlot;
+typedef struct { char pad0[0x15C]; Ovl2CxSlot f15C[6]; } Ovl2CxSlots;
+#define CXS ((Ovl2CxSlots *)D_800BCE60)
+extern char *strcpy(char *, const char *);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E3B7C);
+/* Blank the four save records (f2EC[0..2] and f2F8): the name "Nemo", cleared
+ * tables, the six slot blocks copied from the context, and the option bits. */
+void func_800E3B7C(void)
+{
+    Ovl2McFull *m;
+    Ovl2RecSlot *d;
+    int n;
+    int i;
+    int j;
+    u8 *p; /* walks back from the record's byte 0x10; f46C is at 0x46C of it */
+
+    for (n = 0; n < 4; n++) {
+        if (n < 3) {
+            m = (Ovl2McFull *)OVL2_DF0->f2EC[n];
+        } else {
+            m = (Ovl2McFull *)OVL2_DF0->f2F8;
+        }
+        strcpy((char *)m + 8, "Nemo");
+        m->f14 = 0;
+        m->f16 = 0;
+        for (i = 0; i < 0x3C; i++) {
+            m->f18A[i] = 0;
+            m->f112[i] = 0;
+            m->f9A[i] = 0;
+            m->f22[i] = 0;
+            m->f202[i] = 0;
+            m->f220[i] = 0;
+            m->f23E[i] = 0;
+            m->f25C[i] = 0;
+        }
+        m->f2C0 = 0;
+        m->f2C2 = 0;
+        for (i = 0; i < 6; i++) {
+            d = &m->f2C4[i];
+            for (j = 0; j < 0x14; j++) {
+                d->f0[j] = CXS->f15C[i].f0[j + 0xB];
+            }
+            d->f28 = CXS->f15C[i].f40;
+            d->f40 = CXS->f15C[i].f58;
+        }
+        m->f45C = 0;
+        m->f45D = 0xCC;
+        m->f45E = 0xCC;
+        m->f462 = 0;
+        m->f460 = 0;
+        m->f16 = 0;
+        if (((int *)D_800BCE60)[0x48] & 4) {
+            m->f464 = 0;
+        } else {
+            m->f464 = 1;
+        }
+        m->f468 = 0;
+        if (*(u8 *)(D_800BCE60 + 0x39C) & 1) {
+            m->f468 = 1;
+        }
+        if (((int *)D_800BCE60)[0x48] & 1) {
+            m->f468 |= 2;
+        }
+        if (((int *)D_800BCE60)[0x48] & 2) {
+            m->f468 |= 4;
+        }
+        if (*(u8 *)(D_800BCE60 + 0x95A) == 1) {
+            m->f468 |= 8;
+        }
+        for (i = 0x10, p = (u8 *)m + i; i >= 0; i--, p--) {
+            p[0x46C] = 0;
+        }
+    }
+}
 
 void func_800E3E14(void) {
     func_800E3B7C();

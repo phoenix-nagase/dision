@@ -959,7 +959,98 @@ void func_800CF750(void)
     func_800DA49C(0x13);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CF7B4);
+extern int func_800A8EF0(void);
+
+/* The screen offset pair in Unk800BCE48's padding. */
+#define SCREEN_X (((s32 *)D_800BCE48)[2])
+#define SCREEN_Y (((s32 *)D_800BCE48)[3])
+
+/* Menu step: the pad moves the offset pair at 8 and 0xC of D_800BCE48
+ * within limits, a button resets it, then confirm or cancel. */
+void func_800CF7B4(void)
+{
+    s32 dy = 0;
+    s32 dx;
+    s32 x;
+    s32 y;
+    s32 pad;
+
+    pad = D_800BCE60->input.f10;
+    x = SCREEN_X;
+    y = SCREEN_Y;
+    dx = dy;
+    if (pad & 0xF) {
+        if (pad & 8) {
+            dx = x < 12;
+        }
+        if (pad & 4) {
+            if (x >= -11) {
+                dx = -1;
+            }
+        }
+        if (pad & 2) {
+            if (y < 8) {
+                dy = 1;
+            }
+        }
+        if (pad & 1) {
+            if (y > 0) {
+                dy = -1;
+            }
+        }
+        if (dx != 0 || dy != 0) {
+            func_8002DB4C(0x2E);
+            SCREEN_X = x + dx;
+            SCREEN_Y = y + dy;
+        }
+    }
+    if (dy == -1) {
+        func_800DA9A8(6, 1);
+    } else {
+        func_800DA9A8(6, 0);
+    }
+    if (dx == 1) {
+        func_800DA9A8(7, 1);
+    } else {
+        func_800DA9A8(7, 0);
+    }
+    if (dy == 1) {
+        func_800DA9A8(8, 1);
+    } else {
+        func_800DA9A8(8, 0);
+    }
+    if (dx == -1) {
+        func_800DA9A8(9, 1);
+    } else {
+        func_800DA9A8(9, 0);
+    }
+    if (D_800BCE60->input.f4 & 0x10) {
+        if (*(s16 *)((char *)D_800BCE60 + 0x68) > 0x80) {
+            SCREEN_X = -2;
+            SCREEN_Y = 0;
+        }
+    } else if (*(u16 *)((char *)D_800BCE60 + 0x60) & 0x1000) {
+        SCREEN_X = -2;
+        SCREEN_Y = 0;
+        func_8002DB4C(0x30);
+    }
+    if (func_800A8EF0() == 1) {
+        D_800BCE48->f0 |= 2;
+    }
+    pad = D_800BCE60->input.fC;
+    if (pad & 0x30) {
+        D_800BCE48->f0 |= 2;
+        if (pad & 0x10) {
+            D_800DD9D0->f4C = 7;
+            D_800DD9D0->f4E = 0;
+            func_8002DB4C(0x59);
+        } else if (pad & 0x20) {
+            D_800DD9D0->f4C = 6;
+            D_800DD9D0->f4E = 0;
+            func_8002DB4C(0x3B);
+        }
+    }
+}
 
 void func_800CFA34(void)
 {
@@ -1549,7 +1640,68 @@ void func_800D0DC8(void)
     func_800DA49C(0x1F);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800D0E54);
+extern s32 func_800D5A38(s32);
+
+/* Menu step over three entries (f5D): move, then open the entry or go back. */
+void func_800D0E54(void)
+{
+    s32 r;
+    s32 pad;
+    r = func_800D3D90(D_800DD9D0->f5A);
+    if (r == 2 || r == 6) {
+        D_800DD9D0->f4C = 9;
+        D_800DD9D0->f4E = 0;
+        func_800DC028(0);
+        return;
+    }
+    if (D_800BCE60->input.f10 & 2) {
+        if (D_800DD9D0->f5D < 2) {
+            D_800DD9D0->f5D++;
+        } else {
+            D_800DD9D0->f5D = 0;
+        }
+        func_8002DB4C(0x3D);
+    }
+    if (D_800BCE60->input.f10 & 1) {
+        if (D_800DD9D0->f5D == 0) {
+            D_800DD9D0->f5D = 2;
+        } else {
+            D_800DD9D0->f5D--;
+        }
+        func_8002DB4C(0x3D);
+    }
+    if (D_800DD9D0->f5D == 0) {
+        func_800DA9A8(6, 0);
+    } else {
+        func_800DA9A8(6, 1);
+    }
+    if (D_800DD9D0->f5D == 1) {
+        func_800DA9A8(7, 0);
+    } else {
+        func_800DA9A8(7, 1);
+    }
+    if (D_800DD9D0->f5D == 2) {
+        func_800DA9A8(8, 0);
+    } else {
+        func_800DA9A8(8, 1);
+    }
+    pad = D_800BCE60->input.fC;
+    if (pad & 0x40) {
+        if (func_800D5A38(D_800DD9D0->f5D)) {
+            D_800DD9D0->f4C = 0x11;
+        } else {
+            D_800DD9D0->f4C = 0x12;
+            D_800DD9D0->padD2[0] = 1;
+        }
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x59);
+    } else if (pad & 0x20) {
+        D_800DD9D0->f4C = 0xB;
+        D_800DD9D0->f4E = 0;
+        func_800DC028(0);
+        func_8002DB4C(0x3B);
+    }
+}
 
 void func_800D1080(void) {
     D_800DD9D0->f4E = D_800DD9D0->f4E + 1;

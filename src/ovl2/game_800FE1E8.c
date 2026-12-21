@@ -3095,7 +3095,92 @@ void func_80108D90(void)
     func_800DEF94(4, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108E88);
+extern char D_8009B904[];
+extern void func_800A8680(u_long *, int); /* ClearOTagR */
+
+#define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
+#define PAD_HIT (*(int *)(D_800BCE60 + 0x12C))
+/* The index into D_80112C08, and how the list was left (1 or 2). */
+#define LIST_SEL (*(u8 *)(D_80112E30 + 0x4000))
+#define LIST_LEFT (*(u8 *)(D_80112E30 + 0x4003))
+/* The 0x40-entry ordering table at 0x10 of what D_800BCE54 points to. */
+#define VIEW_OT (*(u_long **)(D_800BCE54 + 0x10))
+#define MAIN_OT (*(u_long **)((char *)D_80112DC4 + 8))
+
+/* State step over the D_80112C08 entries: two pad bits move the selection
+ * (0 to 0x30), 0x10 loads the entry's file if it has one and leaves with 1,
+ * 0x20 leaves with 2; the view's ordering table is cleared and linked into
+ * entry 3 of the main one each pass. */
+void func_80108E88(void)
+{
+    int r;
+
+    func_800DEF94(1, 0);
+    if (PAD_HELD & 4) {
+        func_800DEF94(2, 1);
+    } else {
+        func_800DEF94(2, 0);
+    }
+    if (PAD_HELD & 8) {
+        func_800DEF94(3, 1);
+    } else {
+        func_800DEF94(3, 0);
+    }
+    if (*(short *)(*(char **)((char *)D_80112DC4 + 0x16C) + 0x6A) == 2) {
+        func_800DEF94(4, 1);
+    } else {
+        func_800DEF94(4, 0);
+    }
+    if (PAD_HIT & 8) {
+        if (LIST_SEL < 0x30) {
+            LIST_SEL++;
+        }
+        func_80108298();
+        func_800DEE08(2, 3, -1, -1);
+        func_800DEE08(8, 3, -1, -1);
+    }
+    if (PAD_HIT & 4) {
+        if (LIST_SEL != 0) {
+            LIST_SEL--;
+        }
+        func_80108298();
+        func_800DEE08(2, 3, -1, -1);
+        func_800DEE08(8, 3, -1, -1);
+    }
+    if ((PAD_HIT & 0x10) && !(PAD_HELD & 0x2F)) {
+        if (D_80112C08[LIST_SEL].f4 != 0) {
+            *(int *)(D_800BCE50 + 0x60) = D_80112C08[LIST_SEL].f4;
+            r = func_80027410(func_8002C63C(D_800BCE50 + 0x60, 1));
+            /* FAKE(expr): the store of 1 to 0x44 is made while the arguments are
+             * set up, sharing the constant with the second one */
+            func_8002C82C(D_800BCE50 + 0x60, *(int *)(D_800BCE60 + 0x44) = 1, r, D_8009B904);
+        }
+        D_80112DDC[1] = 3;
+        func_800DEE08(2, 3, -1, -1);
+        func_800DEE08(8, 3, -1, -1);
+        func_800DEE08(1, 3, -1, -1);
+        func_800DEE08(3, 3, -1, -1);
+        func_800DEE08(0xB, 3, -1, -1);
+        func_800DEE08(5, 3, -1, -1);
+        LIST_LEFT = 1;
+    }
+    func_80108334();
+    func_800A8680(VIEW_OT, 0x40);
+    setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
+    setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
+    func_801085F8(0);
+    func_80108874(1);
+    if ((PAD_HIT & 0x20) && !(PAD_HELD & 0x5F)) {
+        D_80112DDC[1] = 3;
+        func_800DEE08(8, 3, -1, -1);
+        func_800DEE08(2, 3, -1, -1);
+        func_800DEE08(1, 3, -1, -1);
+        func_800DEE08(3, 3, -1, -1);
+        func_800DEE08(0xB, 3, -1, -1);
+        func_800DEE08(5, 3, -1, -1);
+        LIST_LEFT = 2;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801092BC);
 

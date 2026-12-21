@@ -12,3 +12,4 @@ func_800CE154 = 0x800CE154; // type:func
 func_800CE218 = 0x800CE218; // type:func
 uploadTim = 0x800271A0; // type:func absolute:True
 overlayTim = 0x800CF4D0; // size:0x1840
+memset = 0x800ADD18; // type:func

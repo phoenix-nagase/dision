@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ovl4/functions.h"
 #include "ovl4/variables.h"
+#include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
 extern char D_800BCE60[];
@@ -74,17 +75,204 @@ void func_800CE218(u8 *s)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", D_800CD690);
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE2E4);
+extern char *D_800D0FC4[];
+extern char *func_800ADD88(char *, char *);
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE498);
+int func_800CE2E4(int arg)
+{
+    char buf[256] = "\n";
+    u8 *s;
+    int c;
+    u8 column;
 
-INCLUDE_RODATA("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", D_800CD6D4);
+    s = (u8 *)buf;
+    func_800ADD88((char *)s, D_800D0FC4[arg]);
+    if (arg >= 0 && arg < 10)
+        func_800ADD88((char *)s, ":especial data");
+    if (arg >= 10 && arg < 0x53)
+        func_800ADD88((char *)s, ":special data");
+    if (arg >= 0x53 && arg < 0x68)
+        func_800ADD88((char *)s, ":parameter");
+    if (arg >= 0x68)
+        func_800ADD88((char *)s, ":subsystem");
+    func_800ADD88((char *)s, " purged");
+    s = (u8 *)buf;
+    c = *s++;
+    if (c != 0) {
+        do {
+            if (c < 0x20) {
+                func_800CE0C0(c);
+            } else {
+                D_800D1544->text.cells[D_800D1544->row * 44 + D_800D1544->column] = c;
+                column = D_800D1544->column + 1;
+                D_800D1544->column = column;
+                if (column >= 44)
+                    func_800CDF88();
+            }
+            c = *s++;
+        } while (c != 0);
+    }
+    return D_800D0FC4[arg + 1] == 0;
+}
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE554);
+/* The game context as this file reads it; the player name is the bytes at 0x948. */
+typedef struct {
+    int f0;
+    int frame;
+    u_long *f8;
+    u_long *ot;
+    char pad10[0x390];
+    int f3A0;
+} Ovl4Context;
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE808);
+#define CONTEXT (*(Ovl4Context **)D_800BCE60)
+
+void func_800CE498(u8 *script)
+{
+    u8 column;
+    Ovl4Text *p;
+    int row;
+    int c;
+    u8 *ctx;
+
+    ctx = (u8 *)CONTEXT;
+    c = *(ctx + script[3] + 0x948);
+    if (c == 0)
+        return;
+    if (c >= 0x20) {
+        p = D_800D1544;
+        row = p->row;
+        p->text.cells[row * 44 + p->column] = c;
+        column = D_800D1544->column + 1;
+        D_800D1544->column = column;
+        if (column >= 44)
+            func_800CDF88();
+        D_800D1544->f453 = 0;
+        func_8002DBE0(0x3F);
+    }
+}
+
+/* Close the packet run with the font's texture page. */
+#define ADD_TPAGE(ot, tp, prim) \
+    ((tp) = (DR_TPAGE *)(prim), setlen(tp, 1), (tp)->code[0] = 0xE1000006, addPrim(ot, tp))
+
+u_long *func_800CE554(u_long *ot, u_long *prim, int x, int y, int color)
+{
+    u8 *text;
+    int px, py;
+    DR_TPAGE *tp;
+
+    text = D_800D1544->text.cells;
+    for (py = y; py < y + 400; py += 16) {
+        for (px = x; px < x + 264; px += 6) {
+            int c = *text++;
+
+            if (c > 0x20) {
+                c -= 0x20;
+                prim[1] = color | 0x66000000;
+                prim[3] = ((c & 0xF) << 3) | ((c >> 4) << 12) | 0x18580000;
+                prim[4] = 0x100006;
+                ((s16 *)prim)[4] = px;
+                ((s16 *)prim)[5] = py;
+                *prim = *ot | 0x04000000;
+                *ot = (u_long)prim << 8 >> 8;
+                prim += 5;
+            }
+        }
+    }
+    D_800D1544->f453++;
+    if (D_800D1544->f452 == 0) {
+        ADD_TPAGE(ot, tp, prim);
+    } else {
+        int spinner[4] = { '|', '/', '-', '\\' };
+        Ovl4Text *state = D_800D1544;
+        int c;
+
+        switch (state->f452) {
+        case 1:
+            c = 0x7F;
+            if (state->f453 & 0x10)
+                c = 0x20;
+            break;
+        case 2:
+            c = spinner[(state->f453 >> 3) & 3];
+            break;
+        default:
+            c = 0x20;
+            break;
+        }
+        c -= 0x20;
+        py = y + D_800D1544->row * 16;
+        x += D_800D1544->column * 6;
+        if (c != 0) {
+            prim[1] = color | 0x66000000;
+            prim[3] = ((c & 0xF) << 3) | ((c >> 4) << 12) | 0x18580000;
+            ((s16 *)prim)[4] = x;
+            ((s16 *)prim)[5] = py;
+            prim[4] = 0x100006;
+            *prim = *ot | 0x04000000;
+            *ot = (u_long)prim << 8 >> 8;
+            prim += 5;
+        }
+        ADD_TPAGE(ot, tp, prim);
+    }
+    return (u_long *)(tp + 1);
+}
+
+/* The text state with the packet cursors that follow the cells. */
+typedef struct {
+    Ovl4Text base;
+    u_long *prims[2];
+    u_long *prim;
+    s16 wait;
+    s16 pc;
+} Ovl4State;
+#define STATE ((Ovl4State *)D_800D1544)
+
+extern int D_800D1520;
+extern char D_800D14F8[];
+extern void func_800CE218(u8 *s);
+extern int func_8002C6A8(int, int);
+extern int func_8002C8D8(char *, int, int);
+
+int func_800CE808(u8 *script, u8 **strings)
+{
+    if (STATE->wait == 0 || --STATE->wait == 0) {
+        script += STATE->pc * 4;
+        switch (script[0]) {
+        case 0:
+            return 1;
+        case 1:
+            func_800CE154(script[2]);
+            break;
+        case 2:
+            func_800CE218(strings[script[3]]);
+            break;
+        case 3:
+            func_800CE498(script);
+            break;
+        case 4:
+            if (func_800CE2E4(D_800D1520) != 0 || func_800CE2E4(++D_800D1520) != 0) {
+                STATE->pc++;
+                script += 4;
+            } else {
+                D_800D1520++;
+            }
+            break;
+        case 5:
+            func_8002C6A8(0, 0);
+            func_8002C8D8(D_800D14F8, 0, 0);
+            break;
+        }
+        if (script[0] != 4) {
+            STATE->pc++;
+            script += 4;
+        }
+        STATE->wait = script[1];
+    }
+    return 0;
+}
 
 int func_800CE9B4(void)
 {
@@ -96,6 +284,163 @@ int func_800CE9B4(void)
 
 INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE9F4);
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CED74);
+typedef struct {
+    u_long *bufs[2];
+    u_long *cur;
+} Ovl4Buffers;
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CEEFC);
+typedef struct {
+    int flags;
+    int f4;
+    char pad8[8];
+    u8 f10, f11, f12;
+    int f14;
+} Ovl4Fade;
+
+extern Ovl4Fade *D_800BCE48;
+extern Ovl4Buffers *D_800D1548;
+extern int D_800D1524;
+extern int D_800D1528;
+extern u8 D_800D0D50[];
+extern u8 *D_800D0D10[];
+extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
+extern u_long *func_800CE9F4(u_long *, u_long *);
+extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
+
+extern int D_800D1530[];
+extern u_long overlayTim[];
+extern void *func_80027410(int);
+extern void uploadTim(u_long *);
+extern int func_800AC6C8(int, int, int, int);
+extern void func_800CDEFC(void);
+extern char *strcpy(char *, const char *);
+
+int func_800CED74(void)
+{
+    int i;
+
+    D_800BCE48->f4 = 1;
+    D_800BCE48->f14 = 0;
+    D_800BCE48->flags |= 1;
+    CONTEXT->f0 |= 0x10000000;
+    D_800D1544 = func_80027410(0x464);
+    D_800D1548 = func_80027410(0xC);
+    STATE->prims[0] = func_80027410(0x65F0);
+    STATE->prims[1] = func_80027410(0x65F0);
+    D_800D1548->bufs[0] = func_80027410(0x11C);
+    D_800D1548->bufs[1] = func_80027410(0x11C);
+    func_800CDEFC();
+    D_800D1544->f0 = 0;
+    D_800D1544->f452 = 0;
+    D_800D1544->f453 = 0;
+    STATE->wait = 0;
+    STATE->pc = 0;
+    uploadTim(overlayTim);
+    if (*((u8 *)CONTEXT + 0x948) == 0)
+        strcpy((char *)CONTEXT + 0x948, "Nemo");
+    D_800D1520 = 0;
+    D_800D1524 = 0;
+    D_800D1528 = 0;
+    for (i = 0; i < 5; i++)
+        D_800D1530[i] = func_800AC6C8(2, 1, 0x2C0 + i * 0x40, 0) << 16;
+    func_800CE9B4();
+    return 0x4000000;
+}
+
+int func_800CEEFC(void)
+{
+    RECT *rect = (RECT *)0x1F800000;
+    Ovl4Context *ctx;
+    Ovl4State *st;
+    Ovl4Buffers *bufs;
+    Ovl4Fade *fade;
+    int frame;
+
+    rect->w = 0x140;
+    rect->h = 0x1E0;
+    rect->x = 0;
+    rect->y = 0;
+    ctx = CONTEXT;
+    st = STATE;
+    bufs = D_800D1548;
+    frame = ctx->frame;
+    st->prim = st->prims[frame];
+    bufs->cur = bufs->bufs[frame];
+    STATE->prim = func_800CE554(ctx->f8, st->prim, 4, 0x28, 0x808080);
+    switch (D_800D1544->f0) {
+    case 0:
+        D_800D1524 = 0;
+        D_800D1528 = 0;
+        D_800D1544->f0 = 1;
+        break;
+    case 1:
+        D_800D1548->cur = func_800CE9F4(CONTEXT->f8, D_800D1548->cur);
+        D_800D1524 = 0;
+        D_800D1528++;
+        break;
+    case 2:
+        D_800D1524 -= 0x88;
+        if (D_800D1524 < -0x1000)
+            D_800D1544->f0 = 3;
+        break;
+    case 3:
+        D_800BCE48->f10 = 0;
+        D_800BCE48->f11 = 0;
+        D_800BCE48->f12 = 0;
+        D_800BCE48->flags |= 8;
+        D_800D1524 = -0x1000;
+        D_800D1544->f0 = 4;
+        break;
+    case 4:
+        D_800D1524 = -0x1000;
+        D_800D1544->f0 = 5;
+        break;
+    case 5:
+        func_800CE808(D_800D0D50, D_800D0D10);
+        D_800D1524 = -0x1000;
+        D_800D1544->f0 = 6;
+        D_800D1544->f452 = 1;
+        break;
+    case 6:
+        D_800D1544->f452 = 1;
+        D_800D1524 += 0x2A;
+        if (D_800D1524 >= 0) {
+            D_800D1524 = 0;
+            D_800D1544->f0 = 7;
+        }
+        break;
+    case 7:
+        if (func_800CE808(D_800D0D50, D_800D0D10))
+            D_800D1544->f0 = 8;
+        D_800D1524 = 0;
+        break;
+    case 8:
+        D_800D1544->f452 = 1;
+        D_800D1524 -= 0x2A;
+        if (D_800D1524 < -0xFFF) {
+            D_800D1524 = -0x1000;
+            D_800D1544->f0 = 9;
+        }
+        break;
+    case 9:
+        D_800D1524 = -0x1000;
+        D_800D1544->f0 = 10;
+        break;
+    case 10:
+        func_8002C6A8(0, 0);
+        fade = D_800BCE48;
+        fade->f10 = 0;
+        fade->f4 = 0;
+        fade->f14 = 0;
+        D_800BCE48->f11 = 0;
+        D_800BCE48->f12 = 0;
+        D_800BCE48->flags |= 9;
+        D_800D1524 = -0x1000;
+        D_800D1544->f0 = 11;
+        break;
+    case 11:
+        return CONTEXT->f3A0 | 0x60000000;
+    }
+    STATE->prim = func_80093B2C(CONTEXT->ot, STATE->prim, (u_long *)rect, D_800D1524);
+    return 0;
+}

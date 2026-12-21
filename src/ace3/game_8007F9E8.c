@@ -22,7 +22,52 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_800247AC);
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8007F9E8", D_80024804);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007F9E8);
+void func_8007F9E8(u32 sel, s32 *s)
+{
+    extern void func_80080EB4(int *arg, int sel);
+    s32 v[3];
+    /* FAKE(var): x and y hold the coordinates, then the shifted record
+     * words the cases mask into arguments. */
+    s32 x, y, z;
+
+    x = s[0] >> 12;
+    y = s[1] >> 12;
+    z = s[2] >> 12;
+    v[0] = x << 12;
+    v[1] = y << 12;
+    v[2] = z << 12;
+    switch (sel) {
+    case 0:
+        x = (u32)s[2] >> 4;
+        ((void (*)(void *, int))func_8007FE28)(v, x & 0xFF); /* PROTO: declared with three arguments */
+        break;
+    case 1:
+        x = (u32)s[2] >> 4;
+        func_80080140((int)v, (u32)s[2] & 0xF, x & 0xFF);
+        break;
+    case 2:
+        x = (u32)s[1] >> 8;
+        func_80082594(v, (void *)(x & 0xF));
+        break;
+    case 3:
+        x = (u32)s[2] >> 4;
+        func_80082D80((VECTOR *)v, x & 0xFF);
+        break;
+    case 4:
+        x = (u32)s[2] >> 4;
+        ((void (*)(void *, int))func_80089BB4)(v, x & 0xFF); /* PROTO: the definition takes three arguments */
+        break;
+    case 5:
+        x = (u32)s[2] >> 4;
+        func_80080EB4(v, x & 0xFF);
+        break;
+    case 6:
+        x = (u32)s[2] >> 4;
+        y = (u32)s[1] >> 8;
+        func_80083C3C((int)v, x & 0xFF, y & 0xF);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FB24);
 
@@ -63,7 +108,132 @@ void func_800800E0(void *a0, int a1)
     func_8007FE28(a0, a1, v);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080140);
+void func_80080140(int arg0, int kind, int type)
+{
+    Unk800BCF90_60C *e;
+    Unk800BCF90_1098 *q;
+    s32 x, y, z;
+    s32 r;
+    s32 py;
+    s32 i;
+
+    if ((u32)type > 5) {
+        return;
+    }
+    x = ((s32 *)arg0)[0];
+    y = ((s32 *)arg0)[1];
+    z = ((s32 *)arg0)[2];
+    if ((u32)type >= 3) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            return;
+        }
+        q->f16 = 0x90;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        q->f14 = 0;
+        switch ((u32)type) {
+        case 3:
+            *(s32 *)&q->f0 = 0x100000;
+            *(s32 *)&q->f10 = 0xFF800000;
+            q->f18 = 0x601;
+            q->f1A = (rand() & 0x3F) + 0xD0;
+            break;
+        case 4:
+            *(s32 *)&q->f0 = 0x140000;
+            *(s32 *)&q->f10 = 0xFF600000;
+            q->f18 = 0x800;
+            q->f1A = (rand() & 0x3F) + 0x10C;
+            break;
+        default:
+        case 5:
+            *(s32 *)&q->f0 = 0x140000;
+            *(s32 *)&q->f10 = 0xFF600000;
+            q->f18 = 0x803;
+            q->f1A = (rand() & 0x3F) + 0x10C;
+            break;
+        }
+    } else {
+        e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        if (type == 2) {
+            if (kind == 1) {
+                e->f0 = 0xEFFFF;
+                e->f16 = 0;
+                *(s32 *)&e->f18 = 0x640120;
+            } else {
+                e->f0 = 0xBFFFF;
+                e->f16 = 0;
+                e->f18 = 0x100;
+                e->f1A = (rand() & 0x7F) + 0x78;
+                for (i = 0; i < 4; i++) {
+                    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+                    if (q == 0) {
+                        break;
+                    }
+                    q->f0 = 0;
+                    q->f2 = i + 0x10;
+                    r = rand();
+                    q->f4 = x + (((r & 0xFF) - 0x80) << 8);
+                    py = ((((r >> 3) & 0xFF) - 0x80) << 8) - 0x28000;
+                    q->f8 = y + py;
+                    q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 8);
+                    r = (r >> 8) | (r << 7);
+                    q->f10 = ((r & 0xFF) - 0x80) << 2;
+                    q->f12 = ((r >> 1) & 0x3FC) - 0x280;
+                    q->f14 = (((r >> 6) & 0xFF) - 0x80) << 2;
+                    q->f16 = 0x18A;
+                    q->f18 = 0;
+                    q->f1A = (i & 3) + 0xE;
+                }
+            }
+        } else {
+            switch (kind) {
+            default:
+            case 0:
+                e->f0 = 0xAFFFF;
+                e->f16 = 0;
+                *(s32 *)&e->f18 = 0x500000;
+                break;
+            case 1:
+                e->f0 = 0xCFFFF;
+                e->f16 = 0;
+                *(s32 *)&e->f18 = 0x500120;
+                break;
+            case 2:
+                e->f0 = 0xAFFFF;
+                e->f16 = 0;
+                *(s32 *)&e->f18 = 0x500121;
+                break;
+            case 3:
+                e->f0 = 0xAFFFF;
+                e->f16 = 0;
+                *(s32 *)&e->f18 = 0x500122;
+                break;
+            case 4: {
+                s32 n;
+
+                e->f0 = 0xCFFFF;
+                n = rand();
+                e->f10 = (n & 0x3F) - 0x20;
+                e->f12 = ((n >> 3) & 0x3F) - 0x20;
+                e->f14 = ((n >> 6) & 0x3F) - 0x20;
+                e->f16 = 0x88;
+                *(s32 *)&e->f18 = 0x640123;
+                break;
+            }
+            case 5:
+                e->f0 = 0xAFFFF;
+                e->f16 = 0;
+                *(s32 *)&e->f18 = 0x500124;
+                break;
+            }
+        }
+    }
+}
 
 void func_800804B8(int x, int a1, int a2)
 {
@@ -86,7 +256,74 @@ void func_8008074C(void *a, void *b, int c)
     func_80080534(a, b);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800807A4);
+void func_800807A4(void *arg0, void *arg1, int arg2)
+{
+    Unk800BCF90_60C *e;
+    /* The 0x33C0 slot is written through the 0x1098 slot layout here. */
+    Unk800BCF90_1098 *q;
+    s32 x, y, z;
+    s32 vx, vy, vz;
+    s32 i;
+
+    x = ((s32 *)arg0)[0];
+    y = ((s32 *)arg0)[1];
+    z = ((s32 *)arg0)[2];
+    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (e != 0) {
+        e->f0 = 0xEFFFF;
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        e->f16 = 0;
+        *(s32 *)&e->f18 = 0x1000100;
+    }
+    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (q != 0) {
+        s32 n = rand();
+
+        q->f0 = 0;
+        q->f2 = (n & 3) + 9;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        *(s32 *)&q->f10 = arg2;
+        q->f14 = 1;
+        q->f16 = (n & 0x3F) + 0x190;
+    }
+    vx = -((s32 *)arg1)[0] >> 11;
+    vy = -((s32 *)arg1)[1] >> 11;
+    vz = -((s32 *)arg1)[2] >> 11;
+    for (i = 0; i < 8; i++) {
+        s32 r;
+        s32 t;
+
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        q->f0 = 0;
+        q->f2 = i + 0x18;
+        r = rand();
+        q->f4 = x + (((r & 0xFF) - 0x80) << 9);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 9);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 9);
+        r = (r >> 8) | (r << 7);
+        q->f10 = vx + (((r & 0xFF) - 0x80) << 1);
+        t = ((r >> 2) & 0x1FE) - 0x130;
+        q->f12 = vy + t;
+        q->f14 = vz + ((((r >> 6) & 0xFF) - 0x80) << 1);
+        if (i < 2) {
+            q->f16 = 0x8B;
+            q->f18 = 0x1504;
+            q->f1A = (r & 0x1F) + 0xF0;
+            q->f12 -= 0x80;
+        } else {
+            q->f16 = 0x188;
+            q->f18 = 0;
+            q->f1A = i + 0x14;
+        }
+    }
+}
 
 void func_800809F0(void *a0, void *a1, void *a2, int a3)
 {
@@ -103,7 +340,77 @@ void func_800809F0(void *a0, void *a1, void *a2, int a3)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080A94);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080C08);
+void func_80080C08(s32 x, s32 y, s32 z)
+{
+    /* All three pools are written through the 0x1098 slot layout here
+     * (s16 halves of the first word). */
+    Unk800BCF90_1098 *q;
+    s32 r;
+    s32 i;
+
+    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (q != 0) {
+        r = rand();
+        q->f0 = -1;
+        q->f2 = (r & 7) + 0x28;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        q->f10 = 0;
+        q->f16 = 0x95;
+        q->f12 = -0x200 - (r & 0x3F);
+        q->f14 = 0;
+        q->f18 = 0x210;
+        q->f1A = (r & 0x7F) + 0x2D0;
+        for (i = 0; i < 7; i++) {
+            q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+            if (q == 0) {
+                break;
+            }
+            r = rand();
+            q->f0 = -1 - i * 2;
+            q->f2 = (r & 3) + 0xC;
+            q->f4 = x + (((r & 0xFF) - 0x80) << 14);
+            q->f8 = y;
+            q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 14);
+            q->f16 = 0;
+            q->f18 = 0x100;
+            q->f1A = ((r >> 7) & 0x7F) + 0x1F4;
+        }
+    }
+    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (q != 0) {
+        r = rand();
+        q->f0 = 0;
+        q->f2 = (r & 3) + 0x18;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        q->f14 = 1;
+        q->f16 = (r & 0x7F) + 0x4B0;
+        *(s32 *)&q->f10 = 0x400;
+    }
+    y -= 0x50000;
+    for (i = 0; i < 10; i++) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        r = rand();
+        q->f0 = 0;
+        q->f2 = (r & 0xF) + 0x1E;
+        q->f4 = x + (((r & 0xFF) - 0x80) << 13);
+        q->f8 = y;
+        q->fC = z + ((((r >> 4) & 0xFF) - 0x80) << 13);
+        r = rand();
+        q->f10 = ((r & 0xFF) - 0x80) << 1;
+        q->f12 = ((r >> 2) & 0x1FE) - 0x240;
+        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 1;
+        q->f16 = 0x8D;
+        q->f18 = 0x1C04;
+        q->f1A = ((r >> 8) & 0x7F) + 0x320;
+    }
+}
 
 void func_80080EB4(int *arg, int sel)
 {
@@ -122,7 +429,108 @@ void func_80080F10(int a0, int a1)
     ((void (*)(int, int, int))func_80080EB4)(a0, a1, t); /* PROTO: the definition takes two arguments */
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080F70);
+void func_80080F70(void *arg0, void *arg1, int flag)
+{
+    extern void func_80089504(s32, s32, s32);
+    Unk800BCF90_60C *e;
+    Unk800BCF90_1098 *q;
+    s32 x, y, z;
+    s32 dx, dy, dz;
+    s32 py;
+    s32 k;
+    /* FAKE(var): the burst and the four sparks share one random value,
+     * the debris loop has its own. */
+    s32 n;
+    s32 r;
+    s32 i;
+
+    x = ((s32 *)arg0)[0];
+    y = ((s32 *)arg0)[1];
+    z = ((s32 *)arg0)[2];
+    if (flag == 1) {
+        func_80089504(x, y, z);
+        return;
+    }
+    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (e != 0) {
+        n = rand();
+        e->f0 = 0x1CFFFF;
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        e->f16 = 0;
+        e->f18 = 0x210;
+        e->f1A = (n & 0x3F) + 0x24C;
+    }
+    for (i = 0; i < 4; i++) {
+        /* These slots of the 0x600 pool are written with the halves of f0. */
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (q == 0) {
+            break;
+        }
+        n = rand();
+        q->f0 = -(n & 1) - i * 2;
+        q->f2 = ((n >> 1) & 3) + 0xF;
+        q->f4 = x + (((n & 0xFF) - 0x80) << 12);
+        q->f8 = y + ((((n >> 3) & 0xFF) - 0x80) << 12);
+        q->fC = z + ((((n >> 6) & 0xFF) - 0x80) << 12);
+        q->f18 = 0x100;
+        {
+            s32 t = ((n >> 7) & 0x7F) + 0x12C;
+
+            q->f1A = t - i * 32;
+        }
+        q->f16 = 0;
+    }
+    /* Likewise the slot of the 0x33C0 pool: halves of f0, s16 at 0x14 and 0x16. */
+    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (q != 0) {
+        s32 m = rand();
+
+        q->f0 = 0;
+        q->f2 = (m & 3) + 0x10;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        q->f14 = 0;
+        q->f16 = (m & 0xFF) + 0x640;
+    }
+    dx = ((s32 *)arg1)[0] >> 9;
+    dy = ((s32 *)arg1)[1] >> 9;
+    dz = (((s32 *)arg1)[2] >> 9) - 0x80;
+    for (i = 0; i < 16; i++) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        q->f0 = 0;
+        q->f2 = i + 0x1C;
+        r = rand();
+        q->f4 = x + (((r & 0xFF) - 0x80) << 9);
+        py = ((((r >> 3) & 0xFF) - 0x80) << 9) - 0x28000;
+        q->f8 = y + py;
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 9);
+        r = (r >> 8) | (r << 7);
+        {
+            s32 t = dx - 0x80;
+
+            q->f10 = t + (r & 0xFF);
+        }
+        k = ((r >> 3) & 0xFF) - 0xC0;
+        q->f12 = dy + k;
+        q->f14 = dz + ((r >> 6) & 0xFF);
+        if (i < 3) {
+            q->f16 = 0x8C;
+            q->f18 = 0x1504;
+            q->f1A = i * 32 + 0x118;
+            q->f12 -= 0x80;
+        } else {
+            q->f16 = 0x188;
+            q->f18 = 0;
+            q->f1A = i + 0x18;
+        }
+    }
+}
 
 void func_80081298(void *a0, void *a1, int a2)
 {
@@ -154,9 +562,144 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008136C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008158C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081760);
+void func_80081760(s32 *pos, s32 *vel)
+{
+    /* The 0x600 slot is written through the 0x1098 slot layout here. */
+    Unk800BCF90_1098 *q;
+    s32 vx, vy, vz;
+    s32 px, py, pz;
+    s32 r;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081994);
+    vx = vel[0];
+    vy = vel[1];
+    vz = vel[2];
+    px = pos[0] + vx;
+    vx = -vx >> 11;
+    py = pos[1] + vy;
+    vy = -vy >> 11;
+    pz = pos[2] + vz;
+    vz = -vz >> 11;
+    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (q != 0) {
+        r = rand();
+        q->f0 = 0;
+        q->f2 = (r & 0x1F) + 0x1E;
+        q->f4 = px + (((r & 0xFF) - 0x80) << 9);
+        q->f8 = py + ((((r >> 3) & 0xFF) - 0x80) << 9);
+        q->fC = pz + ((((r >> 6) & 0xFF) - 0x80) << 9);
+        r = (r >> 8) | (r << 7);
+        {
+            s32 t = vx - 0x80;
+
+            q->f10 = t + (r & 0xFF);
+        }
+        q->f12 = vy - 0x100;
+        {
+            s32 t = vz - 0x80;
+
+            q->f14 = t + ((r >> 7) & 0xFF);
+        }
+        q->f16 = 0x84;
+        q->f18 = 0x210;
+        q->f1A = (r & 0x7F) + 0x78;
+    }
+    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    if (q != 0) {
+        r = rand();
+        q->f0 = 0;
+        q->f2 = (r & 0xF) + 0x12;
+        q->f4 = px + (((r & 0xFF) - 0x80) << 9);
+        q->f8 = py + ((((r >> 3) & 0xFF) - 0x80) << 9);
+        q->fC = pz + ((((r >> 6) & 0xFF) - 0x80) << 9);
+        r = (r >> 8) | (r << 7);
+        {
+            s32 t = vx - 0x40;
+
+            q->f10 = t + (r & 0x7F);
+        }
+        q->f12 = vy - 0x100;
+        {
+            s32 t = vz - 0x40;
+
+            q->f14 = t + ((r >> 7) & 0x7F);
+        }
+        q->f16 = 0x83;
+        q->f18 = 0x1604;
+        q->f1A = (r & 0x3F) + 0x64;
+    }
+}
+
+void func_80081994(s32 *pos, s32 *vel)
+{
+    s32 vx, vy, vz;
+    s32 px, py, pz;
+    s32 r;
+
+    vx = vel[0];
+    vy = vel[1];
+    vz = vel[2];
+    px = pos[0] - vx;
+    vx = -vx >> 7;
+    py = pos[1] - vy;
+    vy = -vy >> 7;
+    pz = pos[2] - vz;
+    vz = -vz >> 7;
+    r = rand();
+    {
+        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+
+        if (q != 0) {
+            q->f0 = 0;
+            q->f2 = (r & 0xF) + 0x1E;
+            q->f4 = px + (((r & 0xFF) - 0x80) << 8);
+            q->f8 = py + ((((r >> 3) & 0xFF) - 0x80) << 8);
+            q->fC = pz + ((((r >> 6) & 0xFF) - 0x80) << 8);
+            r = (r >> 8) | (r << 7);
+            {
+                s32 t = vx - 0x80;
+
+                q->f10 = t + (r & 0xFF);
+            }
+            q->f12 = vy - 0xC0;
+            {
+                s32 t = vz - 0x80;
+
+                q->f14 = t + ((r >> 7) & 0xFF);
+            }
+            q->f16 = 0x86;
+            q->f18 = 0x1804;
+            q->f1A = (r & 0xFF) + 0xC8;
+        }
+    }
+    if (r & 1) {
+        /* The 0x600 slot is written through the 0x1098 slot layout here. */
+        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+
+        if (q != 0) {
+            r = rand();
+            q->f0 = -1;
+            q->f2 = (r & 0x1F) + 0x32;
+            q->f4 = px + (((r & 0xFF) - 0x80) << 8);
+            q->f8 = py + ((((r >> 3) & 0xFF) - 0x80) << 8);
+            q->fC = pz + ((((r >> 6) & 0xFF) - 0x80) << 8);
+            r = (r >> 8) | (r << 7);
+            {
+                s32 t = vx - 0x40;
+
+                q->f10 = t + (r & 0x7F);
+            }
+            q->f12 = vy - 0xC0;
+            {
+                s32 t = vz - 0x40;
+
+                q->f14 = t + ((r >> 7) & 0x7F);
+            }
+            q->f16 = 0x87;
+            q->f18 = 0x210;
+            q->f1A = (r & 0x7F) + 0xC8;
+        }
+    }
+}
 
 void func_80081BC8(int a0, int a1, unsigned int a2)
 {
@@ -201,7 +744,75 @@ void func_80081C30(void *a0, void *a1, u32 a2, u32 a3)
     func_80081BC8((int)a0, (int)a1, a3);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081D4C);
+void func_80081D4C(void *arg0, void *arg1)
+{
+    extern void func_80089504(s32, s32, s32);
+    Unk800BCF90_60C *e;
+    Unk800BCF90_33C0 *p;
+    Unk800BCF90_1098 *q;
+    s32 x, y, z;
+    s32 vx, vy, vz;
+    s32 life;
+    s32 i;
+
+    x = ((s32 *)arg0)[0];
+    y = ((s32 *)arg0)[1];
+    z = ((s32 *)arg0)[2];
+    if (D_800BCE54->f0 & 0x100) {
+        func_80089504(x, y, z);
+        return;
+    }
+    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (e != 0) {
+        e->f0 = 0xFFFFF;
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        e->f16 = 0;
+        *(s32 *)&e->f18 = 0x1900100;
+    }
+    p = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (p != 0) {
+        p->f0 = 0xC0000;
+        p->f4 = x;
+        p->f8 = y;
+        p->fC = z;
+        *(s32 *)&p->f14 = 0x2BC0000;
+    }
+    vy = -((s32 *)arg1)[1] >> 12;
+    vz = -((s32 *)arg1)[2] >> 12;
+    vx = -((s32 *)arg1)[0] >> 12;
+    life = (vx & 0x3F) + 0x258;
+    for (i = 0; i < 20; i++) {
+        s32 r;
+        s32 t;
+
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        q->f0 = 0;
+        q->f2 = i + 0x14;
+        r = rand();
+        q->f4 = x + (((r & 0xFF) - 0x80) << 8);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 8);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 8);
+        r = (r >> 8) | (r << 7);
+        q->f10 = vx + (((r & 0xFF) - 0x80) << 1);
+        t = ((r >> 2) & 0x1FE) - 0x120;
+        q->f12 = vy + t;
+        q->f14 = vz + ((((r >> 6) & 0xFF) - 0x80) << 1);
+        if (i < 6) {
+            q->f16 = 0x8A;
+            q->f18 = 0x1804;
+            q->f1A = life;
+        } else {
+            q->f16 = 0x188;
+            q->f18 = 0;
+            q->f1A = (i >> 1) + 0x12;
+        }
+    }
+}
 
 void func_80081F94(void *a0, void *a1)
 {
@@ -235,7 +846,90 @@ void func_800821EC(void *a0, void *a1, int a2)
     func_80081FDC(a0, a1, a2);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800822A4);
+void func_800822A4(void *arg0, void *arg1, void *arg2, unsigned int arg3)
+{
+    s32 *p = (s32 *)arg0;
+    s32 *v = (s32 *)arg1;
+    Unk800BCF90_60C *e;
+    Unk800BCF90_1098 *q;
+    s32 vx, vy, vz;
+    s32 px, py, pz;
+    s32 r;
+
+    vx = v[0];
+    vy = v[1];
+    vz = v[2];
+    px = p[0] + vx + (((rand() & 0x3F) - 0x20) << 12);
+    vx >>= 9;
+    py = p[1] + vy + (((rand() & 0x3F) - 0x20) << 12);
+    vy >>= 9;
+    pz = p[2] + vz + (((rand() & 0x3F) - 0x20) << 12);
+    vz >>= 9;
+    r = rand();
+    if ((s32)arg2 == 1) {
+        func_80082D80((VECTOR *)p, 0x200);
+    } else {
+        e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (e != 0) {
+            e->f0 = 0x100000;
+            e->f4 = px;
+            e->f8 = py;
+            e->fC = pz;
+            e->f16 = 0;
+            e->f18 = 0x100;
+            e->f1A = (r & 0xF) + 0x5A;
+        }
+        e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (e != 0) {
+            e->f0 = 0x640000;
+            e->f4 = px;
+            e->f8 = py;
+            e->fC = pz;
+            {
+                s32 t = -vx - 0x40;
+
+                e->f10 = t + (r & 0x7F);
+            }
+            e->f12 = ((r >> 3) & 0x7F) - 0xB0;
+            {
+                s32 t = -vz - 0x40;
+
+                e->f14 = t + ((r >> 6) & 0x7F);
+            }
+            e->f16 = 0x80;
+            e->f18 = 0x210;
+            e->f1A = (r & 0x3F) + 0x44;
+        }
+    }
+    if (r & 1) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q != 0) {
+            *(s32 *)&q->f0 = 0x180000;
+            q->f4 = px;
+            q->f8 = py;
+            q->fC = pz;
+            r = rand();
+            {
+                s32 t = -vx - 0x80;
+
+                q->f10 = t + (r & 0xFF);
+            }
+            {
+                s32 t = -vy - 0x80;
+
+                q->f12 = t + ((r >> 3) & 0xFF);
+            }
+            {
+                s32 t = -vz - 0x80;
+
+                q->f14 = t + ((r >> 6) & 0xFF);
+            }
+            q->f16 = 0x188;
+            q->f18 = 0;
+            q->f1A = (r & 7) + 0x10;
+        }
+    }
+}
 
 void func_80082504(void *a0, void *a1, int mode, void *a3)
 {
@@ -1022,7 +1716,81 @@ void func_800850D8(void)
     func_800928F4((Unk800928F4 *)&D_800BCF90->f3B28);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80085204);
+u_long *func_80085204(u_long *arg0, u_long *arg1)
+{
+    /* The scratchpad header the effect routines share: the ordering table,
+     * the packet cursor, the viewer's position and angles. */
+    typedef struct {
+        u_long *f0;
+        u_long *f4;
+        s32 f8;
+        s32 fC;
+        s32 f10;
+        s16 f14;
+        s16 f16;
+        s16 f18;
+        s16 f1A;
+    } Scratch;
+    extern void (*D_800B4388[])(void);
+    /* PROTO: defined further down with argument types declared there */
+    extern void func_8008BA8C();
+    extern void func_8008B310(); /* PROTO: as above */
+    extern void func_8008D9F4(); /* PROTO: as above */
+    extern void func_800854B8(); /* PROTO: as above */
+    extern void func_8008700C(); /* PROTO: as above */
+    extern void func_8008B048(); /* PROTO: as above */
+    extern void func_8009044C(); /* PROTO: as above */
+    extern void func_80092850(); /* PROTO: as above */
+    Scratch *sp = (Scratch *)0x1F800000;
+    Unk800BCE54 *g = D_800BCE54;
+    s32 v;
+
+    sp->f0 = arg0;
+    sp->f4 = arg1;
+    sp->f8 = g->f28->f4;
+    sp->fC = g->f28->f8;
+    sp->f10 = g->f28->fC;
+    sp->f14 = g->f28->f14;
+    sp->f16 = g->f28->f16;
+    sp->f18 = g->f28->f18;
+    sp->f1A = g->f28->f24;
+    if ((g->f28->f50 & 0x870) || (*(u32 *)D_800BCE60 & 0x20000000)) {
+        *(s32 *)((char *)D_800BCF90 + 0x5C8) |= 1;
+    }
+    v = *(s16 *)((char *)D_800BCE54->f244.f0 + 0x6C);
+    if (v != 0) {
+        char *f = (char *)D_800BCF90;
+        char *e = f + 0x5C8;
+
+        func_8008BA8C(e, v, -D_800BCEB0->f4);
+        v = *(s32 *)((char *)D_800BCE54->f244.f0 + 0x70);
+        if (v != 0) {
+            if (*(s16 *)((char *)D_800BCE60 + 0x38E) == 0x19 && D_800BCE54->f28->f50 == 2) {
+                *(s32 *)e |= 4;
+            } else {
+                func_8008B310(e, v);
+            }
+        }
+    }
+    if (*(u8 *)((char *)D_800BCE54->f244.f0 + 0x6E) != 0) {
+        func_8008D9F4();
+    }
+    v = *(u8 *)((char *)D_800BCE54->f244.f0 + 0x6F);
+    if (v > 0) {
+        if (v < 6) {
+            D_800B4388[v - 1]();
+        }
+    }
+    func_800854B8((char *)D_800BCF90 + 0x600);
+    func_8008700C((char *)D_800BCF90 + 0x1098);
+    func_8008B048((char *)D_800BCF90 + 0x33C0);
+    func_8009044C((char *)D_800BCF90 + 0x3948);
+    func_80092850((char *)D_800BCF90 + 0x3964);
+    if (*(u8 *)((char *)D_800BCE60 + 0x3A5) != 0 || (D_800BCE54->f28->f50 & 0x200)) {
+        func_8008FFAC((int *)sp);
+    }
+    return sp->f4;
+}
 
 /* One point of func_800854B8's input. */
 typedef struct {
@@ -2043,9 +2811,138 @@ void func_80087C18(int a0, int a1, int a2)
     func_80087168(a0, a1, a2, 0x7080018);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80087C7C);
+void func_80087C7C(s32 x, s32 y, s32 z)
+{
+    /* The 0x600 pool written through the 0x1098 slot layout. */
+    Unk800BCF90_1098 *q;
+    s32 vy;
+    s32 yy;
+    s32 r;
+    s32 i;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80087EE0);
+    vy = -0x180;
+    for (i = 0, yy = y; i < 3; i++) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (q == 0) {
+            return;
+        }
+        r = rand();
+        q->f0 = -1;
+        q->f2 = i + 0x2A;
+        q->f4 = x + (((r & 0xFF) - 0x80) << 13);
+        q->f8 = yy + ((((r >> 3) & 0xFF) - 0x80) << 13);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 13);
+        r = rand();
+        q->f10 = (r & 0xFF) - 0x80;
+        {
+            s32 t = vy - 0x80;
+
+            q->f12 = t + ((r >> 3) & 0xFF);
+        }
+        q->f14 = ((r >> 6) & 0xFF) - 0x80;
+        q->f16 = 0x86;
+        q->f18 = 0x210;
+        q->f1A = (r & 0xFF) + 0x384;
+        vy -= 0x64;
+        yy -= 0x100000;
+    }
+    vy = -0x154;
+    y += 0x1F4000;
+    for (i = 0; i < 9; i++) {
+        /* FAKE(var): the size is built in two variables; written as one
+         * expression the multiply is folded into a second counter. */
+        s32 t;
+        s32 u;
+
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (q == 0) {
+            return;
+        }
+        r = rand();
+        q->f0 = -1;
+        t = i * 2;
+        u = (r & 7) + 0x18;
+        t += u;
+        q->f2 = t;
+        q->f4 = x + (((r & 0xFF) - 0x80) << 14);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 14);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 14);
+        r = rand();
+        q->f12 = vy;
+        {
+            s32 t = vy - 0x62;
+
+            vy = t - (r & 7);
+        }
+        y -= 0x50000;
+        q->f10 = ((r & 0xFF) - 0x80) << 1;
+        q->f14 = (((r >> 7) & 0xFF) - 0x80) << 1;
+        q->f16 = 0x85;
+        q->f18 = 0x100;
+        {
+            s32 t = ((r >> 2) & 0x7F) + 0x1F0;
+
+            q->f1A = i * 128 + t;
+        }
+    }
+}
+
+void func_80087EE0(s32 x, s32 y, s32 z)
+{
+    Unk800BCF90_1098 *q;
+    s32 vy;
+    s32 r;
+    s32 i;
+
+    vy = -300;
+    for (i = 0; i < 16; i++) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        r = rand();
+        q->f0 = 10;
+        q->f2 = i + 0x4A;
+        q->f4 = x + (((r & 0xFF) - 0x80) << 12);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 12);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 12);
+        r = (r >> 8) | (r << 7);
+        q->f10 = ((r & 0xFF) - 0x80) << 2;
+        q->f12 = vy + ((((r >> 3) & 0xFF) - 0x80) << 2);
+        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 2;
+        q->f16 = 0x96;
+        q->f18 = 0x1C04;
+        {
+            s32 t = ((r >> 1) & 0xFF) + 0x4B0;
+
+            q->f1A = i * 32 + t;
+        }
+        vy -= 100;
+    }
+    for (i = 0; i < 8; i++) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        r = rand();
+        q->f0 = 0;
+        q->f2 = i + 0x32;
+        q->f4 = x + (((r & 0xFF) - 0x80) << 12);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 12);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 12);
+        r = (r >> 8) | (r << 7);
+        q->f10 = ((r & 0xFF) - 0x80) << 1;
+        q->f12 = ((((r >> 3) & 0xFF) - 0x80) << 1) - 0x100;
+        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 1;
+        q->f16 = 0x95;
+        q->f18 = 0;
+        {
+            s32 t = (r & 0x1F) + 0x28;
+
+            q->f1A = i * 2 + t;
+        }
+    }
+}
 
 void func_8008812C(int a0, unsigned short *a1)
 {
@@ -2300,7 +3197,73 @@ void func_80089378(int a0, Unk800BCF90_36C4 *a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089488);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80089504);
+void func_80089504(s32 x, s32 y, s32 z)
+{
+    /* All three pools are written through the 0x1098 slot layout here. */
+    Unk800BCF90_1098 *q;
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        s32 r;
+
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (q == 0) {
+            break;
+        }
+        r = rand();
+        q->f0 = ~i;
+        q->f2 = (r & 7) + 0x18;
+        q->f4 = x + (((r & 0xFF) - 0x80) << 11);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 11);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 11);
+        r = (r << 8) | (r >> 7);
+        q->f10 = ((r & 0xFF) - 0x80) << 1;
+        q->f12 = (((r >> 3) & 0xFF) - 0x80) << 1;
+        q->f14 = (((r >> 6) & 0xFF) - 0x80) << 1;
+        q->f16 = 0x85;
+        q->f18 = 0x100;
+        q->f1A = (r & 0xFF) + 0x12C;
+    }
+    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (q != 0) {
+        s32 n = rand();
+
+        q->f0 = 0;
+        q->f2 = (n & 3) + 0x14;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        q->f14 = 0;
+        q->f16 = (n & 0xFF) + 0x640;
+    }
+    for (i = 0; i < 24; i++) {
+        s32 r;
+
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        q->f0 = 0;
+        q->f2 = i + 0x32;
+        r = rand();
+        q->f4 = x + (((r & 0xFF) - 0x80) << 11);
+        q->f8 = y + ((((r >> 3) & 0xFF) - 0x80) << 11);
+        q->fC = z + ((((r >> 6) & 0xFF) - 0x80) << 11);
+        r = (r >> 8) | (r << 7);
+        q->f10 = (r & 0xFF) - 0x80;
+        q->f12 = ((r >> 3) & 0xFF) - 0x80;
+        q->f14 = ((r >> 6) & 0xFF) - 0x80;
+        if (i & 1) {
+            q->f16 = 0x87;
+            q->f18 = 0x1804;
+            q->f1A = i * 32 + 0x244;
+        } else {
+            q->f16 = 0x180;
+            q->f18 = 0;
+            q->f1A = i + 0x1E;
+        }
+    }
+}
 
 void func_8008978C(int a0, int a1, int a2)
 {

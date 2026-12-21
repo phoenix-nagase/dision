@@ -549,7 +549,91 @@ void func_8003342C(void)
     D_800BCE54->f14 = r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003346C);
+#include "psyq/inline_c.h"
+
+/* One of the two display frames; game_800257E8.c owns the array. */
+typedef struct {
+    DRAWENV *draw;
+    DISPENV *display;
+    u_long ot[3];
+    u_long packets[1024];
+} GameFrame;
+GameFrame *gameFrames;
+
+void func_8003346C(void)
+{
+    extern u_long *func_8005E6DC(); /* PROTO: still assembly, arguments not recovered */
+    extern u_long *func_8005EFF0(); /* PROTO: still assembly, arguments not recovered */
+    extern u_long *func_8005EDC8(); /* PROTO: still assembly, arguments not recovered */
+    extern u_long *func_800943A8(); /* PROTO: still assembly, arguments not recovered */
+    extern u_long *func_800957A4(u_long *ot, u_long *prim);
+    extern u_long *func_80097EB4(u_long *ot, u_long *prim);
+    extern u_long *func_80098044(u_long *ot, u_long *prim);
+    TerrainGrid grid;
+    SVECTOR rot;
+    VECTOR pos;
+    Unk800BCE54_28 *cam = D_800BCE54->f28;
+
+    rot.vx = cam->f14 >> 2;
+    rot.vy = cam->f16 >> 2;
+    rot.vz = cam->f18 >> 2;
+    if (~D_800BCE54->f0 & 0x100) {
+        MATRIX *m;
+
+        func_80061614((VECTOR *)&cam->f4, &rot, (RECT *)&cam->f1C, &grid);
+        m = &D_800BCE54->f4C;
+        gte_SetRotMatrix(m);
+        gte_SetTransMatrix(m);
+        D_800BCE54->f14 = func_8005E6DC(&D_800BCE54->f244, &grid, D_800BCE54->f10 + 1, D_800BCE54->f14);
+    }
+    if (D_800BCE54->f0 & 8) {
+        MATRIX *m;
+
+        pos.vx = cam->f4 + 0x40000000;
+        pos.vy = cam->f8 - 0xC00000;
+        pos.vz = cam->fC;
+        func_80061614(&pos, &rot, (RECT *)&cam->f1C, &grid);
+        m = &D_800BCE54->f4C;
+        gte_SetRotMatrix(m);
+        gte_SetTransMatrix(m);
+        D_800BCE54->f14 = func_8005E6DC(&D_800BCE54->f244, &grid, D_800BCE54->f10 + 1, D_800BCE54->f14);
+    }
+    if (D_800BCE54->f0 & 4) {
+        D_800BCE54->f14 = func_8005EFF0(D_800BCE54->f10 + 1, D_800BCE54->f14);
+    }
+    {
+        char *h = (char *)D_800BCE54->f244.f0;
+        s32 n = *(s32 *)(h + 0x74);
+
+        if (n != 0) {
+            D_800BCE54->f14 = func_8005EDC8(D_800BCE54->f10 + 1, D_800BCE54->f14, h + 0x78, n);
+        }
+    }
+    if (~D_800BCE54->f0 & 0x200) {
+        GameFrame *f = &gameFrames[D_800BCE60->f4];
+
+        D_800BCE54->f14 = func_800943A8(D_800BCE54->f10 + 1, D_800BCE54->f14, f->draw, (char *)D_800BCE54 + 0x298);
+    }
+    {
+        u_long *ot = D_800BCE54->f10 + 0xFFF;
+
+        switch (D_800BCE54->f244.f0->f2 & 7) {
+        case 1:
+            D_800BCE54->f14 = func_800957A4(ot, D_800BCE54->f14);
+            break;
+        case 2:
+            /* PROTO: declared void; this caller stores what it leaves in v0 */
+            D_800BCE54->f14 = ((u_long *(*)(void *, u_long *, u_long *))func_8009754C)(&grid, ot, D_800BCE54->f14);
+            break;
+        case 3:
+            D_800BCE54->f14 = func_80097EB4(ot, D_800BCE54->f14);
+            break;
+        case 4:
+            D_800BCE54->f14 = func_80098044(ot, D_800BCE54->f14);
+            break;
+        }
+    }
+}
 
 void func_800337BC(void)
 {
@@ -563,7 +647,141 @@ void func_800337DC(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033814);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800339E0);
+/* Links a two-word mode packet in front of an ordering table entry. */
+#define ADD_MODE(ot, p) (*(u_long *)(p) = *(ot) | 0x02000000, *(ot) = (u_long)(p) << 8 >> 8)
+
+typedef void (*StageSetup)(void);
+
+/* PROTO: unprototyped on purpose; two callers pass the draw state as a second
+ * argument, which is not used. */
+void func_800339E0(setup)
+    StageSetup setup;
+{
+    /* The stage draw state behind D_800BCE54 as this routine uses it. */
+    typedef struct {
+        s32 f0;
+        char pad4[0xC];
+        u_long *f10;
+        u_long *f14;
+        u_long *f18[2];
+        u_long *f20[2];
+        Unk800BCE54_28 *f28;
+        MATRIX f2C;
+        MATRIX f4C;
+        char pad6C[0x220];
+        s16 f28C;
+        s16 f28E;
+        s16 f290;
+        s16 f292;
+        s16 f294;
+        s16 f296;
+        s16 f298;
+        s16 f29A;
+    } Stage;
+    extern void func_8007B438(Unk800BCE54_28 *arg0);
+    extern void func_8003A2B8(); /* PROTO: still assembly, arguments not recovered */
+    extern void func_80033814(); /* PROTO: still assembly, arguments not recovered */
+    DRAWENV *env;
+    u_long *p;
+    s32 ox, oy;
+    s32 w, h;
+
+    {
+        s32 i = D_800BCE60->f4;
+
+        ((Stage *)D_800BCE54)->f10 = ((Stage *)D_800BCE54)->f18[i];
+        ((Stage *)D_800BCE54)->f14 = ((Stage *)D_800BCE54)->f20[i];
+    }
+    ClearOTagR(((Stage *)D_800BCE54)->f10, 0x1000);
+    addPrims(D_800BCE60->f8, ((Stage *)D_800BCE54)->f10 + 0xFFF, ((Stage *)D_800BCE54)->f10);
+    ((Stage *)D_800BCE54)->f28C = 0;
+    ((Stage *)D_800BCE54)->f28E = 0;
+    ((Stage *)D_800BCE54)->f290 = 0;
+    ((Stage *)D_800BCE54)->f292 = 0;
+    setup();
+    func_8007B438(((Stage *)D_800BCE54)->f28);
+    func_800332E4((SVECTOR *)((Stage *)D_800BCE54)->f28, &((Stage *)D_800BCE54)->f2C, &((Stage *)D_800BCE54)->f4C);
+    {
+        GameFrame *f = &gameFrames[D_800BCE60->f4]; /* FAKE(var): the frame pointer is its own value */
+
+        env = f->draw;
+    }
+    p = ((Stage *)D_800BCE54)->f14;
+    ox = env->ofs[0];
+    oy = env->ofs[1];
+    w = env->clip.w;
+    h = env->clip.h;
+    ((Stage *)D_800BCE54)->f294 = ((Stage *)D_800BCE54)->f28C + ox;
+    ((Stage *)D_800BCE54)->f296 = ((Stage *)D_800BCE54)->f28E + oy;
+    ((Stage *)D_800BCE54)->f298 = ((Stage *)D_800BCE54)->f290 + (ox + (w >> 1));
+    ((Stage *)D_800BCE54)->f29A = ((Stage *)D_800BCE54)->f292 + (oy + (h >> 1));
+    if (((Stage *)D_800BCE54)->f290 != 0) {
+        setTile((TILE *)p);
+        ((TILE *)p)->r0 = 0;
+        ((TILE *)p)->g0 = 0;
+        ((TILE *)p)->b0 = 0;
+        ((TILE *)p)->x0 = 0;
+        ((TILE *)p)->y0 = 0;
+        ((TILE *)p)->w = ((Stage *)D_800BCE54)->f290;
+        ((TILE *)p)->h = 0xF0;
+        addPrim(((Stage *)D_800BCE54)->f10, p);
+        p += 4;
+    }
+    if (((Stage *)D_800BCE54)->f292 != 0) {
+        setTile((TILE *)p);
+        ((TILE *)p)->r0 = 0;
+        ((TILE *)p)->g0 = 0;
+        ((TILE *)p)->b0 = 0;
+        ((TILE *)p)->x0 = 0;
+        ((TILE *)p)->y0 = 0;
+        ((TILE *)p)->w = w;
+        ((TILE *)p)->h = ((Stage *)D_800BCE54)->f292;
+        addPrim(((Stage *)D_800BCE54)->f10, p);
+        p += 4;
+    }
+    {
+        Stage *s = (Stage *)D_800BCE54;
+
+        s->f14 = p;
+        p[1] = ((oy << 11) | ox) | 0xE5000000;
+        p[2] = 0;
+        ADD_MODE(s->f10, p);
+    }
+    {
+        Stage *s = (Stage *)D_800BCE54;
+        u_long *q = p + 3;
+        s32 x = s->f294;
+        s32 y = s->f296;
+
+        s->f14 = q;
+        q[1] = ((y << 11) | x) | 0xE5000000;
+        q[2] = 0;
+        ADD_MODE(s->f10 + 1, q);
+        s->f14 = p + 6;
+    }
+    SetGeomOffset(0, 0);
+    func_80033324();
+    func_800333D8();
+    func_8003342C();
+    func_8003346C();
+    {
+        Stage *s = (Stage *)D_800BCE54;
+        u_long *q = s->f14;
+
+        q[1] = ((s->f29A << 11) | s->f298) | 0xE5000000;
+        q[2] = 0;
+        ADD_MODE(s->f10 + 0xFFF, q);
+        q += 3;
+        s->f14 = q;
+    }
+    SetGeomOffset(0xA0, 0x78);
+    func_8003A2B8();
+    func_800337BC();
+    func_800337DC();
+    if (~((Stage *)D_800BCE54)->f0 & 1) {
+        func_80033814();
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033DC0);
 
@@ -699,7 +917,121 @@ void func_800342EC(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034360);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800343C8);
+/* Links a three-word packet in front of an ordering table entry. */
+#define ADD_LEN3(ot, p) (*(u_long *)(p) = *(u_long *)(ot) | 0x03000000, *(u_long *)(ot) = (u_long)(p) << 8 >> 8)
+
+u_long *func_800343C8(u32 ot, u_long *prim, RECT *rect, s32 mode)
+{
+    s32 x = rect->x;
+    s32 y = rect->y;
+    s32 w = rect->w;
+    s32 h = rect->h;
+    s32 clut;
+    u32 corner;
+    u32 edge;
+    u32 fill;
+    SPRT_8 *sp;
+    TILE *tl;
+
+    switch (mode) {
+    case 1:
+        clut = 0x5DD6;
+        corner = 0x76808080;
+        edge = 0x62000000;
+        fill = 0x62484848;
+        break;
+    case 2:
+        clut = 0x5D56;
+        corner = 0x76808080;
+        edge = 0x62000098;
+        fill = 0x620030F8;
+        break;
+    default:
+        clut = 0x5D56;
+        corner = 0x74808080;
+        edge = 0x60000098;
+        fill = 0x600030F8;
+        break;
+    }
+    /* Four 8x8 corner sprites, then four edge tiles and three fill tiles.
+     * Colour and code go in as one word, as do the texture corner and CLUT. */
+    sp = (SPRT_8 *)prim;
+    *(u_long *)&sp->r0 = corner;
+    sp->x0 = x;
+    sp->y0 = y;
+    *(u_long *)&sp->u0 = (clut << 16) | 0x40E8;
+    ADD_LEN3(ot, sp);
+    sp++;
+    *(u_long *)&sp->r0 = corner;
+    sp->x0 = x + w - 8;
+    sp->y0 = y;
+    *(u_long *)&sp->u0 = (clut << 16) | 0x40F8;
+    ADD_LEN3(ot, sp);
+    sp++;
+    *(u_long *)&sp->r0 = corner;
+    sp->x0 = x;
+    sp->y0 = y + h - 8;
+    *(u_long *)&sp->u0 = (clut << 16) | 0x50E8;
+    ADD_LEN3(ot, sp);
+    sp++;
+    *(u_long *)&sp->r0 = corner;
+    sp->x0 = x + w - 8;
+    sp->y0 = y + h - 8;
+    *(u_long *)&sp->u0 = (clut << 16) | 0x50F8;
+    ADD_LEN3(ot, sp);
+    sp++;
+    tl = (TILE *)sp;
+    *(u_long *)&tl->r0 = edge;
+    tl->x0 = x;
+    tl->y0 = y + 8;
+    tl->w = 2;
+    tl->h = h - 16;
+    ADD_LEN3(ot, tl);
+    tl++;
+    *(u_long *)&tl->r0 = edge;
+    tl->x0 = x + w - 2;
+    tl->y0 = y + 8;
+    tl->w = 2;
+    tl->h = h - 16;
+    ADD_LEN3(ot, tl);
+    tl++;
+    *(u_long *)&tl->r0 = edge;
+    tl->x0 = x + 8;
+    tl->y0 = y;
+    tl->w = w - 16;
+    tl->h = 2;
+    ADD_LEN3(ot, tl);
+    tl++;
+    *(u_long *)&tl->r0 = edge;
+    tl->x0 = x + 8;
+    tl->y0 = y + h - 2;
+    tl->w = w - 16;
+    tl->h = 2;
+    ADD_LEN3(ot, tl);
+    tl++;
+    *(u_long *)&tl->r0 = fill;
+    tl->x0 = x + 8;
+    tl->y0 = y + 2;
+    tl->w = w - 16;
+    tl->h = 6;
+    ADD_LEN3(ot, tl);
+    tl++;
+    *(u_long *)&tl->r0 = fill;
+    tl->x0 = x + 2;
+    tl->y0 = y + 8;
+    tl->w = w - 4;
+    tl->h = h - 16;
+    ADD_LEN3(ot, tl);
+    tl++;
+    *(u_long *)&tl->r0 = fill;
+    tl->x0 = x + 8;
+    tl->y0 = y + h - 8;
+    tl->w = w - 16;
+    tl->h = 6;
+    ADD_LEN3(ot, tl);
+    tl++;
+    return (u_long *)tl;
+}
 
 u32 *func_800346C0(u32 *a0, u32 *a1, int a2)
 {
@@ -885,7 +1217,40 @@ void func_8003514C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035184);
+/* The frame and the highlight bar of the two-choice prompt: this function's two local
+ * initialisers, declared without a size like the pair above. */
+extern RECT D_800BCBD0[];
+extern RECT D_800BCBD8[];
+/* The two rows' vertical offsets; retail indexes them from their own address. */
+extern s32 D_800B0AF4[];
+
+u_long *func_80035184(int a0, u_long *a1)
+{
+    RECT frame = D_800BCBD0[0];
+    RECT box = D_800BCBD8[0];
+    s16 *sel = &CAM->f29C;
+
+    if (sel[1] == 0) {
+        a1 = func_80034360(box.x + 0x3A, box.y + 5 + D_800B0AF4[0], a0, a1, &D_800B0A58[12], 0x60);
+        a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
+    } else {
+        a1 = func_80034360(box.x + 0x3A, box.y + 5 + D_800B0AF4[0], a0, a1, &D_800B0A58[12], 0x40);
+        a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
+    }
+    if (sel[1] == 1) {
+        a1 = func_80034360(box.x + 0x40, box.y + 5 + D_800B0AF4[1], a0, a1, &D_800B0A58[13], 0x60);
+        a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
+    } else {
+        a1 = func_80034360(box.x + 0x40, box.y + 5 + D_800B0AF4[1], a0, a1, &D_800B0A58[13], 0x40);
+        a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
+    }
+    box.y += D_800B0AF4[sel[1]];
+    a1 = func_800343C8(a0, a1, &box, 1);
+    a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
+    a1 = func_800343C8(a0, a1, &frame, 2);
+    a1 = func_80034360(0x7D, 0x5A, a0, a1, &D_800B0A58[14], 0xC0);
+    return (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x15);
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800235F4);
 
@@ -999,13 +1364,201 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036440);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800364C4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800365FC);
+/* Four gradient quads that close in from the screen edges: n = 0 covers
+ * nothing, n = 0x1000 meets in the centre. */
+u_long *func_800365FC(u_long *ot, u_long *prim, s32 n, u32 inner, u32 outer)
+{
+    s32 x = (n * 160) / 4096;
+    s32 rx = 320 - x;
+    s32 y = (n * 120) / 4096;
+    s32 ry = 240 - y;
+    POLY_G4 *q = (POLY_G4 *)prim;
+
+    setPolyG4(q);
+    *(u_long *)&q->r0 = inner | 0x38000000;
+    *(u_long *)&q->r1 = inner;
+    *(u_long *)&q->r2 = outer;
+    *(u_long *)&q->r3 = outer;
+    q->x0 = 0;
+    q->y0 = 0;
+    q->x1 = 320;
+    q->y1 = 0;
+    q->x2 = x;
+    q->y2 = y;
+    q->x3 = rx;
+    q->y3 = y;
+    addPrim(ot, q);
+    q++;
+    setPolyG4(q);
+    *(u_long *)&q->r0 = inner | 0x38000000;
+    *(u_long *)&q->r1 = inner;
+    *(u_long *)&q->r2 = outer;
+    *(u_long *)&q->r3 = outer;
+    q->x0 = 320;
+    q->y0 = 240;
+    q->x1 = 0;
+    q->y1 = 240;
+    q->x2 = rx;
+    q->y2 = ry;
+    q->x3 = x;
+    q->y3 = ry;
+    addPrim(ot, q);
+    q++;
+    setPolyG4(q);
+    *(u_long *)&q->r0 = inner | 0x38000000;
+    *(u_long *)&q->r1 = inner;
+    *(u_long *)&q->r2 = outer;
+    *(u_long *)&q->r3 = outer;
+    q->x0 = 0;
+    q->y0 = 240;
+    q->x1 = 0;
+    q->y1 = 0;
+    q->x2 = x;
+    q->y2 = ry;
+    q->x3 = x;
+    q->y3 = y;
+    addPrim(ot, q);
+    q++;
+    setPolyG4(q);
+    *(u_long *)&q->r0 = inner | 0x38000000;
+    *(u_long *)&q->r1 = inner;
+    *(u_long *)&q->r2 = outer;
+    *(u_long *)&q->r3 = outer;
+    q->x0 = 320;
+    q->y0 = 0;
+    q->x1 = 320;
+    q->y1 = 240;
+    q->x2 = rx;
+    q->y2 = y;
+    q->x3 = rx;
+    q->y3 = ry;
+    addPrim(ot, q);
+    q++;
+    return (u_long *)q;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036824);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800369C8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036A84);
+int func_80036A84(int arg0, int arg1)
+{
+    /* The fade state behind D_800BCBE0 as this routine uses it. */
+    typedef struct {
+        s16 f0;
+        s16 f2;
+        u8 f4;
+        u8 f5;
+        u8 f6;
+        u8 f7;
+        s32 f8;
+        s32 fC;
+        s32 f10;
+        s32 f14;
+        s32 f18;
+        s32 f1C;
+        s32 f20;
+        s32 f24;
+        u8 f28;
+        u8 f29;
+        char pad2A[3];
+        u8 f2D;
+        char pad2E[6];
+        s32 f34;
+        s32 f38;
+    } Fade;
+    /* PROTO: still assembly in this unit, argument types not recovered */
+    extern int func_80036824();
+    extern int func_800847A8(); /* PROTO: defined in game_8007F9E8.c with pointer arguments */
+    RECT rect;
+    s32 s;
+    s32 inv;
+    /* FAKE(var): t holds the angle, then its sine; k is the fourth argument
+     * of both calls. Separate variables change the sign extensions and the
+     * registers. */
+    s32 t;
+    s32 u;
+    s32 k;
+
+    if (((Fade *)D_800BCBE0)->f6 == 1) {
+        s = ((Fade *)D_800BCBE0)->f2;
+    } else {
+        s = (((Fade *)D_800BCBE0)->f6 == 2) << 12;
+    }
+    arg1 = func_80036824(arg0, arg1);
+    if (s > 0x1000) {
+        s = 0x1000;
+    }
+    inv = 0x1000 - s;
+    ((Fade *)D_800BCBE0)->f29 = (s * 255) / 4096;
+    ((Fade *)D_800BCBE0)->f2D = (s * 131) / 4096;
+    if (((Fade *)D_800BCBE0)->f38 < 0xA00) {
+        ((Fade *)D_800BCBE0)->fC = 0;
+    }
+    if (s > 0x400) {
+        ((Fade *)D_800BCBE0)->fC |= 0x80;
+    }
+    if (s > 0x500) {
+        ((Fade *)D_800BCBE0)->f14 = inv * 0xA00;
+        ((Fade *)D_800BCBE0)->fC |= 1;
+    }
+    if (s > 0x600) {
+        s32 d = -(inv << 15);
+
+        ((Fade *)D_800BCBE0)->f10 = d;
+        ((Fade *)D_800BCBE0)->fC |= 2;
+        if (d > 0) {
+            ((Fade *)D_800BCBE0)->f10 = 0;
+        }
+    }
+    if (s > 0x700) {
+        ((Fade *)D_800BCBE0)->fC |= 4;
+        ((Fade *)D_800BCBE0)->f34 = (inv * 0x2C3B2) / 4096;
+    }
+    if (s > 0x800) {
+        ((Fade *)D_800BCBE0)->fC |= 0x40;
+    }
+    if (s > 0x900) {
+        ((Fade *)D_800BCBE0)->f18 = s;
+        ((Fade *)D_800BCBE0)->fC |= 0x18;
+        ((Fade *)D_800BCBE0)->f1C = (inv * 199) / 4096;
+        ((Fade *)D_800BCBE0)->f20 = inv / 1024;
+        ((Fade *)D_800BCBE0)->f24 = s % 5;
+        if (((Fade *)D_800BCBE0)->f20 < ((Fade *)D_800BCBE0)->f24) {
+            ((Fade *)D_800BCBE0)->f24 = ((Fade *)D_800BCBE0)->f20;
+        }
+    }
+    if (*(u8 *)((char *)D_800BCE60 + 0x39E) == 0) {
+        arg1 = (int)func_8005E40C(&((Fade *)D_800BCBE0)->fC, (void *)arg0, (void *)arg1);
+    }
+    t = (s << 12) / 768;
+    if (t > 0x1000) {
+        t = 0x1000;
+    }
+    t = angleSinTable[t & 0x3FFF] >> 2;
+    {
+        s32 x = t << 2;
+
+        rect.w = (x * 0x140) / 4096;
+    }
+    if (rect.w > 0x140) {
+        rect.w = 0x140;
+    }
+    rect.h = (t * 0xF0) / 4096;
+    rect.y = (0xF0 - rect.h) >> 1;
+    rect.x = (0x140 - rect.w) >> 1;
+    k = inv << 1;
+    arg1 = func_800847A8(arg0, arg1, &rect, k);
+    u = ((Fade *)D_800BCBE0)->f0 << 6;
+    if (u > 0x1000) {
+        u = 0x1000;
+    }
+    k = (u32)((0x1000 - u) * 131) >> 4;
+    k &= 0xFF00;
+    arg1 = (int)func_800365FC((u_long *)arg0, (u_long *)arg1, u, k, (k >> 1) & 0xFF00);
+    ((Fade *)D_800BCBE0)->f38++;
+    return arg1;
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800239A0);
 

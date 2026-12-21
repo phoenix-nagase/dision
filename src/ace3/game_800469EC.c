@@ -105,7 +105,7 @@ extern DisplayMessage displayMessages[52];
 extern struct { char pad[0xC]; } D_800B19B0[];
 
 
-void func_8004BA7C(s32 arg0);
+s32 func_8004BA7C(s32 arg0);
 void func_80072780(Unk80071770 *arg0);
 s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 func_80054DBC(void);
@@ -894,7 +894,90 @@ void func_80048658(void)
     p->f2++;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_80048758);
+void func_80048758(s32 arg0)
+{
+    /* An f390 entry in full; the file's typedef names f1 and f6 alone. */
+    typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; char pad7; } EventEntry;
+    /* The byte counters of what D_800BCEB4 points to, which its declaration leaves out. */
+    typedef struct { char pad0[0xB]; u8 fB; char padC[0x21]; u8 f2D; u8 f2E; char pad2F[0xD]; u8 f3C; } EventCounters;
+    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+    Unk800BCE4C *obj = D_800BCE5C[arg0];
+    EventEntry *e = (EventEntry *)&D_800BCE60_3B8->f390[p->fA];
+    s32 v;
+
+    e->f0 = obj->f48;
+    if (~D_800C6FD0[arg0] & 0x800) {
+        return;
+    }
+    if (obj->f48 == 0x2D) {
+        s32 mission = D_800BCE60->f38C;
+
+        ((EventCounters *)D_800BCEB4)->f3C++;
+        if (((EventCounters *)D_800BCEB4)->f3C < 4) {
+            return;
+        }
+        if (mission != 0x11 && mission != 0x1F && mission != 0x26 && mission != 0x2E && mission != 0x34) {
+            return;
+        }
+    }
+    if (~obj->f0 & 0x80) {
+        e->f0 = 0x74;
+    } else if (e->f0 == 0x30) {
+        e->f0 = 0x72;
+    } else if (e->f0 == 0x31) {
+        e->f0 = 0x73;
+    } else if (e->f0 >= 0x31) {
+        if (D_800C6FD0[arg0] & 0x400) {
+            e->f0 = 0x70;
+        } else {
+            e->f0 = 0x71;
+        }
+    }
+    if (D_800BCE60->f38C == 0x21 && obj->f48 == 0x1B) {
+        e->f1 = 1;
+        ((EventCounters *)D_800BCEB4)->f2D++;
+    } else if (D_800C6FD0[arg0] & 0x100) {
+        if (!(obj->f50 & 0x3F)) {
+            e->f1 = 4;
+            ((EventCounters *)D_800BCEB4)->f2E++;
+        } else {
+            e->f1 = 1;
+            ((EventCounters *)D_800BCEB4)->f2D++;
+        }
+    } else if (obj->f0 & 0x100) {
+        e->f1 = 3;
+        if (!(obj->f50 & 0x3F)) {
+            ((EventCounters *)D_800BCEB4)->fB++;
+        }
+    } else if (!(obj->f50 & 0x3F)) {
+        e->f1 = 0;
+        ((EventCounters *)D_800BCEB4)->f2E++;
+    } else if (obj->f0 & 0x40) {
+        e->f1 = 2;
+    } else {
+        e->f1 = 1;
+        ((EventCounters *)D_800BCEB4)->f2D++;
+    }
+    e->f6 = arg0;
+    v = ((obj->f8.vx >> 12) + 0x40000) >> 11;
+    if (v < 0) {
+        v = 0;
+    }
+    if (v > 0xFF) {
+        v = 0xFF;
+    }
+    e->f4 = v;
+    v = ((obj->f8.vz >> 12) + 0x40000) >> 11;
+    if (v < 0) {
+        v = 0;
+    }
+    if (v > 0xFF) {
+        v = 0xFF;
+    }
+    e->f5 = v;
+    e->f2 = p->f2 / 30;
+    p->fA++;
+}
 
 void func_80048A40(void)
 {
@@ -1793,7 +1876,74 @@ s32 func_8004A7E8(s32 a)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004AA3C);
+void func_8004AA3C(s32 arg0)
+{
+    Unk800BCE4C *obj = D_800BCE5C[arg0];
+    Unk800BCEC0 *c = &D_800BCEC0[arg0];
+    s32 duration;
+    s32 step;
+    s32 t; /* FAKE(var): one local holds the angle, then the frames left */
+
+    if (D_800BCE60->f38C == 0x1A) {
+        duration = 0xA8C;
+        step = 0x5000;
+    } else {
+        duration = 0x1C20;
+        step = 0x4000;
+    }
+    c->f61 = 9;
+    switch (c->f64) {
+    case 0:
+        obj->f8.vx = 0xFDBE0000;
+        obj->f8.vy = 0xFF59A000 - step * duration;
+        obj->f8.vz = 0xF15CC000;
+        obj->f18.vx = 0;
+        obj->f18.vy = 0;
+        obj->f18.vz = 0x400;
+        obj->f38.vx = 0;
+        obj->f38.vy = 0;
+        obj->f38.vz = 0;
+        obj->f20.vx = 0;
+        obj->f20.vy = 0;
+        obj->f20.vz = 0;
+        c->f64 = 1;
+        break;
+    case 1:
+        t = ((c->f66 << 15) / duration) & 0x3FFF;
+        obj->f8.vx = 0xFDBE0000 - (angleSinTable[t] << 11);
+        obj->f8.vz = 0xF35CC000 - (angleSinTable[t + 0x1000] << 11);
+        if (c->f66 == duration) {
+            obj->f8.vy = 0xFF59A000;
+            c->f64 = 2;
+        } else {
+            obj->f8.vy = 0xFF59A000 - step * (duration - c->f66);
+        }
+        obj->f18.vy = t - 0x1000;
+        t = duration - c->f66;
+        if (t < obj->f18.vz) {
+            obj->f18.vz = t;
+        }
+        break;
+    case 2:
+        t = 0x130 - (c->f66 - duration);
+        obj->f8.vx -= t << 9;
+        if (obj->f8.vy > (s32)0xFFB9A000) {
+            obj->f8.vy = 0xFFB9A000;
+        } else if (obj->f8.vy < (s32)0xFFB9A000) {
+            obj->f8.vy += 0x8000;
+        }
+        obj->f8.vz = 0xF15CC000;
+        if (t == 0) {
+            c->f64 = 3;
+        }
+        break;
+    case 3:
+        break;
+    default:
+        c->f64 = 0;
+        break;
+    }
+}
 
 s32 func_8004AC90(s32 arg0)
 {
@@ -2205,7 +2355,76 @@ void func_8004BA0C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BA7C);
+s32 func_8004BA7C(s32 arg0)
+{
+    /* The members of a D_800BCEF4 record past f0, which the file's typedef leaves as padding. */
+    typedef struct { s32 f0; u16 f4; u8 f6; u8 f7; s32 f8; } GroupState;
+    void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2);
+    void func_8004BDA8(s32 arg0);
+    u8 members[8];
+    Unk800BCEEC *group = &D_800BCEEC[arg0];
+    GroupState *state = (GroupState *)&D_800BCEF4[arg0];
+    Unk800C6ED0 *lead;
+    Unk800BCEC0 *c;
+    s32 count = 0;
+    s32 i;
+    s32 bit;
+
+    for (i = 0; i < group->f2; i++) {
+        if (D_800C6FD0[group->f4[i]] & 1) {
+            if (count == 0) {
+                state->f6 = group->f4[i];
+                D_800C6FD0[group->f4[i]] &= ~0x100000;
+            } else {
+                D_800C6FD0[group->f4[i]] |= 0x100000;
+            }
+            members[count] = group->f4[i];
+            count++;
+            if (state->f7 != 1) {
+                bit = 1 << group->f4[i];
+                if (D_800BD080->f0 & bit) {
+                    state->f7 = 1;
+                    state->f8 = 0;
+                }
+            }
+        }
+    }
+    state->f4 = count;
+    if (state->f4 < 2) {
+        func_8004BDA8(arg0);
+    }
+    lead = D_800C6ED0[state->f6];
+    if (lead == 0) {
+        return 1;
+    }
+    if (state->f7 != 1 && (lead->f0 & 0x20)) {
+        state->f7 = 1;
+        state->f8 = 0;
+    }
+    for (i = 1; i < state->f4; i++) {
+        c = &D_800BCEC0[members[i]];
+        if (state->f7 == 1) {
+            if (state->f8 == 0) {
+                c->f63 = 0xC;
+                c->f3D = 0x17;
+                c->f61 = 0;
+                c->f68.f10.vx = 0x1000;
+                c->f68.f10.vy = 0;
+                c->f68.f10.vz = c->f44.vx >> 7;
+            }
+            if (c->f0 & 0x400000) {
+                func_8004BDA8(arg0);
+                c->f3D = 0xFF;
+                c->f63 = 0xFF;
+            }
+        } else {
+            c->f3D = 3;
+            c->f3F = state->f6;
+            func_8004BD18(state->f4, i, &c->f44);
+        }
+    }
+    state->f8++;
+}
 
 void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2)
 {
@@ -2418,7 +2637,102 @@ void func_8004C998(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004CA28);
+void func_8004CA28(void)
+{
+    Unk800BCFEC_8 *e;
+    u8 *g;
+    SPRT *sprt;
+    POLY_FT4 *poly;
+    s32 i;
+    s32 active = 0;
+    u16 clut = D_800BCFEC->f118 + 0x7F58;
+    s32 w, h;
+
+    for (i = 0; i < D_800BCFEC->f110; i++) {
+        e = &D_800BCFEC->f8[i];
+        g = (u8 *)&D_800B1914[e->f1];
+        if (e->f0 == 0) {
+            continue;
+        }
+        if (e->f0 == 1) {
+            sprt = &D_800BCFE8->f0[D_800BCFEC->f10C];
+            sprt->r0 = 0x80;
+            sprt->g0 = 0x80;
+            sprt->b0 = 0x80;
+            setSemiTrans(sprt, 1);
+            sprt->x0 = e->f4;
+            sprt->y0 = e->f6;
+            sprt->u0 = g[0];
+            sprt->v0 = g[1];
+            sprt->clut = clut;
+            sprt->w = g[2];
+            sprt->h = g[3];
+            D_800BCFEC->f10C++;
+            if (~D_800BCE60->f0 & 0x20000000) {
+                e->f2++;
+            }
+            if (e->f2 >= D_800BCFEC->f114) {
+                e->f0 = 3;
+                e->f2 = 0;
+            }
+        } else if (e->f0 == 2) {
+            s32 x = e->f4;
+            s32 y = e->f6;
+            s32 pw = g[2];
+            s32 ph = g[3];
+            s32 c;
+
+            poly = &D_800BCFE8->f280[D_800BCFEC->f108];
+            setXYWH(poly, x, y, pw, ph);
+            setSemiTrans(poly, 1);
+            setUVWH(poly, g[0], g[1], g[2], g[3]);
+            poly->clut = clut;
+            poly->tpage = 0x56;
+            c = e->f2 << 5;
+            poly->r0 = c;
+            poly->g0 = c;
+            poly->b0 = c;
+            D_800BCFEC->f108++;
+            if (~D_800BCE60->f0 & 0x20000000) {
+                e->f2++;
+            }
+            if (e->f2 >= 8) {
+                e->f0 = 1;
+                e->f2 = 0;
+            }
+        } else if (e->f0 == 3) {
+            s32 x, y;
+            w = g[2] >> e->f2;
+            h = g[3] >> e->f2;
+            x = e->f4 + ((g[2] - w) >> 1);
+            y = e->f6 + ((g[3] - h) >> 1);
+            poly = &D_800BCFE8->f280[D_800BCFEC->f108];
+            poly->r0 = 0x80;
+            poly->g0 = 0x80;
+            poly->b0 = 0x80;
+            setXYWH(poly, x, y, w, h);
+            setSemiTrans(poly, 1);
+            setUVWH(poly, g[0], g[1], g[2], g[3]);
+            poly->clut = clut;
+            poly->tpage = 0x56;
+            D_800BCFEC->f108++;
+            if (~D_800BCE60->f0 & 0x20000000) {
+                e->f2++;
+            }
+            if (w == 0 && h == 0) {
+                e->f0 = 0;
+                e->f2 = 0;
+            }
+        }
+        if (e->f0 != 0) {
+            active++;
+        }
+    }
+    if (active == 0) {
+        D_800BCFEC->f110 = 0;
+        D_800BCFEC->f11C = 0xFF;
+    }
+}
 
 void func_8004CE9C(void)
 {
@@ -2606,7 +2920,91 @@ s32 func_8004D800(s32 arg0)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D84C);
+void func_8004D84C(void)
+{
+    /* Members the shared structs leave as padding: the first three bytes of a
+       D_800BCF00 record, the start values in a D_800BCF48 record and the two
+       words before f14 of a D_800BCEC0 record. */
+    typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; VECTOR f4; SVECTOR f14; } Unk800BCF00_x;
+    typedef struct { u8 f0; u8 f1; char pad2[6]; VECTOR f8; s32 f18; s32 f1C; } Unk800BCF48_x;
+    typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
+    Unk800BCE4C *obj;
+    Unk800BCF00_x *rec;
+    Unk800BCF2C *kind;
+    Unk800BCF48_x *init;
+    Unk800BCEC0 *c;
+    s32 i;
+
+    for (i = 2; i < 0x20; i++) {
+        obj = D_800BCE5C[i];
+        obj->f0 = i;
+        D_800C6FD0[i] = 0;
+    }
+    for (i = 2; i < D_800BCEE8; i++) {
+        obj = D_800BCE5C[i];
+        rec = (Unk800BCF00_x *)D_800BCEF8[i].fC;
+        kind = D_800BCEF8[i].f10;
+        init = (Unk800BCF48_x *)D_800BCEF8[i].f30;
+        obj->f0 |= 0x4000;
+        D_800C67A0[i] = (Unk800C67A0 *)func_80027410(sizeof(Unk800C67A0));
+        D_800C6ED0[i] = (Unk800C6ED0 *)func_80027410(sizeof(Unk800C6ED0));
+        func_8004D800(i);
+        if (rec->f0 == 0) {
+            obj->f0 |= 0x40;
+        } else if (rec->f0 == 1) {
+            obj->f0 |= 0x80;
+        } else if (rec->f0 == 2) {
+            obj->f0 |= 0x100;
+        }
+        obj->f4 = rec->f2;
+        obj->f4E = kind->f0;
+        obj->f48 = rec->f1;
+        obj->f8 = rec->f4;
+        obj->f18 = rec->f14;
+        D_800C6ED0[i]->f4 = func_80083DFC(&obj->f8, &D_800BCE5C[0]->f8);
+        obj->f20.vx = 0;
+        obj->f20.vy = 0;
+        obj->f20.vz = D_800BCEF8[i].f14->f4;
+        obj->f30.vx = 0;
+        obj->f30.vy = 0;
+        obj->f30.vz = 0;
+        obj->f38.vx = 0;
+        obj->f38.vy = 0;
+        obj->f38.vz = 0;
+        obj->f54 = 0x80200000;
+        c = &D_800BCEC0[i];
+        c->f0 = 0;
+        c->f1C = init->f0;
+        c->f1D = 0;
+        c->f1E = 0;
+        c->f38 = 0;
+        c->f1F = init->f1;
+        c->f20 = init->f8;
+        c->f30 = init->f18;
+        c->f34 = init->f1C;
+        c->f3C = 0xFF;
+        c->f3D = 0xFF;
+        c->f3E = 0;
+        c->f40 = 0;
+        c->f62 = 0xFF;
+        c->f63 = 0xFF;
+        c->f64 = 0;
+        c->f3F = 0xFF;
+        c->f60 = 0xFF;
+        c->f61 = 0;
+        c->f66 = 0;
+        c->fB6 = 0;
+        c->f4 = 0;
+        c->f6 = 0;
+        c->f8 = 0;
+        ((Unk800BCEC0_x *)c)->fC = 0;
+        ((Unk800BCEC0_x *)c)->f10 = 0;
+        c->f14 = 0;
+        c->f80.vx = 0;
+        c->f80.vy = 0;
+        c->f80.vz = 0;
+    }
+}
 
 void func_8004DB40(void)
 {

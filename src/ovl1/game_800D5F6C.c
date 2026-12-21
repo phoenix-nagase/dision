@@ -1916,9 +1916,98 @@ void func_800DC028(s32 mode)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC5B0);
+/* Draw the three entries of the card list, greyed "empty" where the mask
+ * has no bit; arg1 == 1 hides the selected one. */
+void func_800DC098(s32 arg0, s32 arg1)
+{
+    s32 mask;
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC098);
+    mask = func_800D5C80();
+    if (arg1 == 1) {
+        mask &= ~(1 << D_800DD9D0->f5D);
+    }
+    if (D_800DD9DC->f54 & 2) {
+        if (arg0 == 0) {
+            func_800D7D08(4);
+            func_800D7CE4(1, 1, 1);
+            func_800D7C88(2);
+            func_800D7CD4(1);
+            func_800D7C40(0x6A, 0x96);
+            if (mask & 1) {
+                func_800D7C60(0x80, 0x80, 0x80);
+                func_800D8AA0(func_800D5970(1));
+            } else {
+                func_800D7C60(0x40, 0x40, 0x40);
+                func_800D8AA0("empty");
+            }
+            func_800D7C40(0x6A, 0xCC);
+            if ((mask >> 1) & 1) {
+                func_800D7C60(0x80, 0x80, 0x80);
+                func_800D8AA0(func_800D5970(2));
+            } else {
+                func_800D7C60(0x40, 0x40, 0x40);
+                func_800D8AA0("empty");
+            }
+            func_800D7C40(0x6A, 0x101);
+            if ((mask >> 2) & 1) {
+                func_800D7C60(0x80, 0x80, 0x80);
+                func_800D8AA0(func_800D5970(3));
+            } else {
+                func_800D7C60(0x40, 0x40, 0x40);
+                func_800D8AA0("empty");
+            }
+        }
+        if (arg0 == 1) {
+            func_800D7D08(4);
+            func_800D7C88(2);
+            func_800D7CE4(1, 1, 1);
+            func_800D7CD4(1);
+            if (D_800DD9DC->f54 & 8) {
+                func_800D7C40(0x51, 0xBD);
+            } else {
+                func_800D7C40(0x6A, 0xBD);
+            }
+            arg0 = mask & 1;
+            if (arg0) {
+                func_800D7C60(0x80, 0x80, 0x80);
+                func_800DA9A8(2, 0);
+                func_800D8AA0(func_800D5970(1));
+            } else {
+                func_800D7C60(0x40, 0x40, 0x40);
+                func_800DA9A8(2, 1);
+                func_800D8AA0("empty");
+            }
+            if (D_800DD9DC->f54 & 8) {
+                func_800D7C40(0x51, 0xF2);
+            } else {
+                func_800D7C40(0x6A, 0xF2);
+            }
+            arg0 = (mask >> 1) & 1;
+            if (arg0) {
+                func_800D7C60(0x80, 0x80, 0x80);
+                func_800D8AA0(func_800D5970(2));
+            } else {
+                func_800D7C60(0x40, 0x40, 0x40);
+                func_800D8AA0("empty");
+            }
+            if (D_800DD9DC->f54 & 8) {
+                func_800D7C40(0x51, 0x125);
+            } else {
+                func_800D7C40(0x6A, 0x125);
+            }
+            arg0 = (mask >> 2) & 1;
+            if (arg0) {
+                func_800D7C60(0x80, 0x80, 0x80);
+                func_800DA9A8(4, 0);
+                func_800D8AA0(func_800D5970(3));
+            } else {
+                func_800D7C60(0x40, 0x40, 0x40);
+                func_800DA9A8(4, 1);
+                func_800D8AA0("empty");
+            }
+        }
+    }
+}
 
 void func_800DC424(void) {
 }

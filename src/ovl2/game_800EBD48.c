@@ -370,7 +370,98 @@ void func_800ED468(void) {
     *(int *)((char *)D_80112DB0 + 0xF38) = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED498);
+/* One 0x18-byte sprite definition in the script D_80112DB0's f14 walks. */
+typedef struct {
+    short id;
+    short abr;      /* -1: opaque */
+    u16 x;          /* texture position in VRAM */
+    short y;
+    short w;
+    u16 h;
+    u16 clutX;
+    u16 clutY;
+    u16 f10;
+    char pad12[2];
+    u8 r, g, b;
+    u8 mode;        /* 0, 1, 2: 4-, 8-, 15-bit texture */
+} Ovl2SpriteDef;
+
+/* Where a definition's texture is, in a sprite's 0xA0-byte record. */
+typedef struct {
+    short u, v, w, h;
+    u16 tpage, clut;
+    u8 r, g, b;
+} Ovl2SpriteTex;
+
+typedef struct {
+    char pad0[0x18];
+    u16 f18;
+    char pad1A[6];
+    Ovl2SpriteTex tex;
+    char pad30[0x70];
+} Ovl2Sprite;
+
+/* The part of what D_80112DB0 points to that the sprites use. */
+typedef struct {
+    char pad0[0x14];
+    Ovl2SpriteDef *next;
+    char pad18[0x14];
+    POLY_FT4 polys[2][16];
+    Ovl2Sprite sprites[1];
+} Ovl2Sprites;
+
+#define SPRITES ((Ovl2Sprites *)D_80112DB0)
+
+/* Take the next sprite definition and set up its record and both frames'
+ * textured quads. */
+void func_800ED498(void)
+{
+    Ovl2SpriteDef *def;
+    Ovl2Sprite *sprite;
+    Ovl2SpriteTex *tex;
+    POLY_FT4 *p;
+    int scale;
+    int abr;
+    int i;
+    int semi;
+
+    def = SPRITES->next;
+    SPRITES->next = def + 1;
+    sprite = &SPRITES->sprites[def->id];
+    sprite->f18 = def->f10;
+    tex = &sprite->tex;
+    if (def->mode == 0) {
+        scale = 4;
+    }
+    if (def->mode == 1) {
+        scale = 2;
+    }
+    if (def->mode == 2) {
+        scale = 1;
+    }
+    abr = def->abr;
+    tex->u = (def->x & 0x3F) * scale;
+    tex->v = (u8)def->y;
+    tex->w = def->w * scale;
+    tex->h = def->h;
+    tex->tpage = getTPage(def->mode, def->abr, def->x, def->y);
+    tex->clut = getClut(def->clutX, def->clutY);
+    tex->r = def->r;
+    tex->g = def->g;
+    tex->b = def->b;
+    semi = abr != -1;
+    for (i = 0; i < 2; i++) {
+        p = &SPRITES->polys[i][def->id];
+        setPolyFT4(p);
+        setSemiTrans(p, semi);
+        p->r0 = def->r;
+        p->g0 = def->g;
+        p->b0 = def->b;
+        p->tpage = tex->tpage;
+        p->clut = tex->clut;
+        setUVWH(p, tex->u, tex->v, tex->w - 1, tex->h - 1);
+    }
+}
 
 void func_800ED6E8(void)
 {
@@ -1410,7 +1501,85 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF60);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF68);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F1430);
+extern void func_8002D6E0(int);
+extern int func_800A8500(RECT *, int, int);
+extern void func_800EDDF4(void);
+extern RECT D_800CCF60;
+extern RECT D_800CCF68;
+
+/* State step: relocate the loaded file's offset lists, hand its parts to
+ * func_8002D6E0, func_800ECF88 (one to four) and func_800ECE38, then keep a
+ * copy of a screen rectangle; sets state 6. */
+int func_800F1430(void)
+{
+    int *file;
+    int *pics;
+    int size;
+    int count;
+
+    func_800EE9E4();
+    if (*(int *)(D_800BCE60 + 0x44) != 0) {
+        return 0;
+    }
+    /* From here retail leaves the result unset: there is no other return. */
+    size = *(int *)(D_800BCE50 + 0x60);
+    file = (int *)relocateOffsetList(size);
+    *(int *)((char *)D_80112DC4 + 0x28) = size;
+    if (*(int *)file[3] != 0) {
+        func_8002D6E0(file[3]);
+    }
+    {
+        Unk80112DB0 *db = D_80112DB0;
+        volatile int *dc = D_80112DC0;
+
+        *(int *)((char *)db + 0xF34) = file[0];
+        *(u8 *)(dc[0x17] + 0x33) = D_8010B400[**(short **)((char *)db + 0x189C)].f5;
+    }
+    count = *(int *)file[1];
+    {
+        RECT store = D_800CCF60;
+
+        *(int *)((char *)D_80112DC4 + 0xB0) = 0;
+        *(int *)((char *)D_80112DC4 + 0xB4) = 0;
+        pics = (int *)relocateOffsetList(file[1]);
+        {
+            RECT strip = D_800CCF68;
+
+            func_800A8500(&strip, 0x340, 0x100);
+            func_800A8194(0);
+            *(int *)((char *)D_80112DB0 + 0x1694) = 0;
+            switch (count) {
+            case 1:
+                func_800ECF88(pics[0]);
+                break;
+            case 2:
+                func_800ECF88(pics[0]);
+                func_800ECF88(pics[1]);
+                break;
+            case 3:
+                func_800ECF88(pics[0]);
+                func_800ECF88(pics[1]);
+                func_800ECF88(pics[2]);
+                break;
+            case 4:
+                func_800ECF88(pics[0]);
+                func_800ECF88(pics[1]);
+                func_800ECF88(pics[2]);
+                func_800ECF88(pics[3]);
+                break;
+            }
+            if (*(int *)file[2] != 0) {
+                func_800ECE38(file[2], 0x4000);
+                func_800EDDF4();
+            }
+            func_80027538(pics[0]);
+            *(int *)((char *)D_80112DB0 + 0x1694) = func_80027410(0x8100);
+            func_800A84A0((int)&store, *(int *)((char *)D_80112DB0 + 0x1694));
+            func_800A8194(0);
+            *(short *)((char *)D_80112DC4 + 0x86) = 6;
+        }
+    }
+}
 
 void func_800F16C4(void *arg)
 {
@@ -1444,7 +1613,52 @@ void func_800F16C4(void *arg)
     *(int *)((char *)D_80112DB0 + 0xF44) = 0xB4;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F1848);
+#define DB0_INT(off) (*(int *)((char *)D_80112DB0 + (off)))
+
+/* State step: while 0x1698 of D_80112DB0 is set, count 0xF44 down and watch
+ * func_8002CAE4 and the confirm button; once slot 3 is idle, set up state 8. */
+int func_800F1848(void)
+{
+    int r;
+    int v;
+
+    r = func_800DEE84(3);
+    func_800EE9E4();
+    if (DB0_INT(0x1698) != 0) {
+        if (func_8002B59C() == 0) {
+            if (DB0_INT(0xF44) > 0) {
+                DB0_INT(0xF44)--;
+                return 0;
+            }
+        }
+        if (DB0_INT(0x1698) != 0) {
+            if (func_8002CAE4(*(int *)((char *)D_80112DC4 + 0x12C)) == -1) {
+                func_800DEE08(3, 3, -1, -1);
+            } else if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
+                func_800DEE08(3, 3, -1, -1);
+                func_8002C6A8(0, 0);
+            }
+        }
+    }
+    if (r == 0) {
+        func_800F07B0();
+        func_800DEDF0(0, DB0_INT(0xF30) | (1 << DB0_INT(0x1C)));
+        DB0_INT(0x16AC) = func_800F0174(D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6);
+        func_800DEE08(1, 1, 0, 15);
+        if (DB0_INT(0x16AC) != 0) {
+            func_800DEE08(DB0_INT(0x16AC), 1, 0, 15);
+        }
+        func_8002DB4C(100);
+        v = D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6;
+        if (v == 0) {
+            *(char *)(D_80112DC0[0x17] + 0x32) = 0;
+        } else if (v == 1) {
+            *(char *)(D_80112DC0[0x17] + 0x32) = v;
+        }
+        *(short *)((char *)D_80112DC4 + 0x86) = 8;
+    }
+    /* Retail leaves the result unset here: only the early exit returns 0. */
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF70);
 
