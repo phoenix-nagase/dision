@@ -807,15 +807,14 @@ typedef struct {
     s32 f28;
 } Unk80098714;
 
-/* The fifth argument of func_80099894 as func_8009A484 fills it. */
+/* Each cell contributes a translation and a model index. Bit 21 ends the list. */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s32 f8;
-    char padC[8];
-    s32 f14;
-} Unk8009A484;
+    s16 v[4];
+    u32 id;
+} TerrainCastRecord;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(TerrainCastRecord) == 12, "terrain cast record stride");
+#endif
 
 /* A slot of the pool at 0x1098 of Unk800BCF90 (func_8007FDB4 hands one out). */
 typedef struct {

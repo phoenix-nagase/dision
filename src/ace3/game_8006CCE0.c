@@ -1396,7 +1396,7 @@ void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
         return;
 
     if (start == end)
-        hit = func_8009A5D0((s32 *)&obj->f8, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
+        hit = castTerrainAtStart((s32 *)&obj->f8, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
     else
         hit = func_8009A800(&obj->f8, &next, &p->contact, 0x1F800000);
     if (hit <= 0x7FFFFFFE) {
@@ -1416,9 +1416,9 @@ void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
         other.vy = obj->f8.vy + obj->f38.vy - 0x44000;
         other.vz = obj->f8.vz;
         if (obj->f38.vy > 0)
-            hit = func_8009A5D0((s32 *)&other, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
+            hit = castTerrainAtStart((s32 *)&other, (s32 *)&next, (s32 *)&p->contact, 0x1F800000);
         else
-            hit = func_8009A5D0((s32 *)&next, (s32 *)&other, (s32 *)&p->contact, 0x1F800000);
+            hit = castTerrainAtStart((s32 *)&next, (s32 *)&other, (s32 *)&p->contact, 0x1F800000);
         if (hit <= 0x7FFFFFFE) {
             p->normal.vx = D_800BD0C0[0];
             p->normal.vy = D_800BD0C0[1];
@@ -1480,7 +1480,7 @@ s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
     buf1[0] = a0->x;
     buf1[1] = 0;
     buf1[2] = a0->z;
-    r = func_8009A5D0(buf0, buf1, buf2, 0x1F800000);
+    r = castTerrainAtStart(buf0, buf1, buf2, 0x1F800000);
     if (r <= 0x7FFFFFFE) {
         if (a1) {
             p = D_800BD0C0;

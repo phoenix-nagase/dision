@@ -457,7 +457,7 @@ void func_8007599C(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
     w[0] = a2[0];
     w[1] = a2[1] + 0x64000;
     w[2] = a2[2];
-    if (func_8009A5D0(v, w, &a1->f1C, 0x1F800000) <= 0x7FFFFFFE) {
+    if (castTerrainAtStart(v, w, &a1->f1C, 0x1F800000) <= 0x7FFFFFFE) {
         t = D_800BD0C0;
         a1->f14 = t[0];
         a1->f16 = t[1];
@@ -2252,7 +2252,7 @@ s32 func_80079B1C(s32 *a0, s16 *a1, s32 *a2) {
     v1[0] = a0[0];
     v1[1] = 0;
     v1[2] = a0[2];
-    r = func_8009A5D0(v0, v1, out, 0x1F800000);
+    r = castTerrainAtStart(v0, v1, out, 0x1F800000);
     if (r <= 0x7FFFFFFE) {
         if (a1 != 0) {
             p = D_800BD0C0;

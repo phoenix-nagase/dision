@@ -1687,7 +1687,7 @@ void initStatPanel(void)
         }
         OVL2_GS->fC4 = 0;
     }
-    func_800FC148();
+    allocateOverlaySceneBuffers();
     func_800FC488();
     OVL2_MN->fC = (int)D_8010EB0C;
     OVL2_MN->f8 = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
@@ -2047,7 +2047,42 @@ int func_800FBF70(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC148);
+void allocateOverlaySceneBuffers(void)
+{
+    int i;
+
+    OVL2_GS->fD8 = 0x3F0;
+    OVL2_GS->fDA = 0xF8;
+    OVL2_GS->fDC = 0x10;
+    OVL2_GS->fDE = 8;
+    OVL2_GS->fD0 = func_80027410(0x100);
+    OVL2_GS->fD4 = func_80027410(OVL2_GS->fDE << 5);
+    for (i = 0; i < 2; i++) {
+        D_800BCE54->f18[i] = func_80027410(0x100);
+        D_800BCE54->f20[i] = func_80027410(0x4800);
+    }
+    D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
+    D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
+    D_800BCE5C = (Ovl2Ent **)func_80027410(0x100);
+    D_800BCE4C = (int **)(D_800BCE5C + 32);
+    for (i = 0; i < 2; i++) {
+        (D_800BCE5C[i] = (Ovl2Ent *)func_80027410(0x58))->f0 = 0;
+    }
+    for (i = 2; i < 0x20; i++) {
+        (D_800BCE5C[i] = (Ovl2Ent *)func_80027410(0x5C))->f0 = 0;
+    }
+    for (i = 0; i < 0x20; i++) {
+        D_800BCE5C[i]->f5 = 0;
+        D_800BCE5C[i]->f6 = 0;
+    }
+    for (i = 0; i < 0x20; i++) {
+        *(D_800BCE4C[i] = (int *)func_80027410(0x94)) = 0;
+    }
+    /* Retail requests one word. The other 63 entries overlap the next nine allocations. */
+    D_800BCE54->f250 = (int *)func_80027410(4);
+    for (i = 0; i < 0x40; i++)
+        D_800BCE54->f250[i] = func_80027410(0x1C);
+}
 
 void func_800FC37C(void)
 {

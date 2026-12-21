@@ -84,7 +84,7 @@ extern int func_800FF0BC(void *);
 extern POLY_FT4 *drawPagedTexture(POLY_FT4 *, u_long *, RECT *, RECT *);
 extern void uploadPageRow(int, int);
 extern int func_800FE764(int, int);
-extern void func_800FC148(void);
+extern void allocateOverlaySceneBuffers(void);
 extern void func_800FC488(void);
 extern void func_800FEE68(int);
 extern void func_8010097C(void);

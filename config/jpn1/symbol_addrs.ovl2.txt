@@ -452,3 +452,4 @@ stageDiscMask = 0x80112750;
 discCheck = 0x8011278C;
 discCheckSteps = 0x80112790;
 discCheckState = 0x80112E20;
+allocateOverlaySceneBuffers = 0x800FC148; // type:func

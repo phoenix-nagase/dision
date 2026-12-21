@@ -431,7 +431,7 @@ extern void func_8009754C(void *cells, u_long *ot, u_long *prim);
 void func_800976F8(void);
 int func_80098DBC(VECTOR *, VECTOR *, int, void *, u16 *);
 int func_80099894(VECTOR *, VECTOR *, int, TerrainCell **, void *);
-s32 func_8009A5D0(s32 *a0, s32 *a1, s32 *a2, s32 a3);
+s32 castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch);
 extern int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3);
 int func_8009A944(VECTOR *, VECTOR *, void *, Unk800BCE54_258 *, void *, SVECTOR *);
 extern void func_8009B6AC(s32 result);
