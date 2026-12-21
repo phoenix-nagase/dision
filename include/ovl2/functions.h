@@ -161,7 +161,7 @@ extern void func_800E6C4C(u8, u8, int);
 extern int func_800ECDA8(int);
 extern int func_800ECE38(int arg, int a1);
 int func_800FE864(unsigned int, unsigned int, int);
-void func_800E0F88(int, int, int, int);
+void drawMenuLine(int, int, int, int);
 int func_800EE9E4(void);
 extern void func_800F33A8(int, int);
 extern void func_800F33D0(int, int, int);
