@@ -46,6 +46,23 @@ At 80030D54, `angleAtan2(y, x)` folds the input into an octant, uses integer div
 
 For the packed table, the low halfword is sine and the high halfword is cosine. The symbol `anglePairCos` at 800B7106 points into the first pair. A host implementation should preserve the signed interpretation of each halfword and the low/high order of packed reads. At index 0 the packed value is 0x10000000 and at index 1024 it is 0x00001000.
 
+## Resident startup and scene changes
+
+The controller state at 800C0418 spans D0 hex bytes. The first 68 decimal bytes are two direct input buffers. The eight slots at offset 44 use port IDs 0 through 3 and 16 through 19. Their input pointers advance by 26 decimal bytes through the shared state from offset 50 up to, but excluding, offset 120. The map has two three-byte records. Initialization starts communication before enabling both ports. The display reset at 80025DDC writes 11 to the control flags before applying them and starting the counter.
+
+The loop at 800261A8 records counter samples on either side of DrawSync, waits for VSync and presents the frame. A scene can request an extra DrawSync after presentation by setting bit 3 of the shared flags. Keep the two waits distinct when tracing frame timing.
+
+The dispatcher at 80026350 uses the nine 16-byte descriptors at 800B0134. Each holds a step table, an overlay number, a load address and the initial allocation cursor. A negative overlay number means resident code. The two callbacks at 800B4674 handle a pending overlay change. Completion bit 02000000 resets the step and records the loaded overlay. The step result uses the following masks in priority order.
+
+| Mask (hex) | Action |
+| --- | --- |
+| 20000000 | Select the scene in the low byte and restart at step zero |
+| 08000000 | Advance one scene and restart at step zero |
+| 10000000 | Select the step in the low byte |
+| 04000000 | Advance one step |
+
+Scene selection reloads the descriptor. Independently, bit 40000000 resets the allocation cursor and requests the extra DrawSync. A host implementation must resolve the active overlay before using the step table address. In overlay 2 the five callbacks at 8010982C return 0 to wait, 1 to increment the local index or 2 to clear the halfword at offset 1C6 and return 04000000 to the enclosing dispatcher.
+
 ## Resident display and text state
 
 The display setup at 800257E8 uses the storage at 800BD0D0. Its three draw environments start at offsets 0, 5C and B8. The display environments start at 114, 128 and 13C. The final environment ends at 150. The region between control state and the frame pair includes fields whose meanings are still open.

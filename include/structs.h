@@ -76,9 +76,16 @@ typedef struct {
     s32 f20;
     s32 f24;
     Unk800BCE60_28 *f28;
-    char pad2C[0x18];
+    s32 sceneIndex;
+    s32 sceneStep;
+    s32 overlay;
+    s32 loadedOverlay;
+    s32 loadAddress;
+    s32 heapStart;
     s32 f44;
-    char pad48[0xD8];
+    u32 beforeDrawSync;
+    u32 afterDrawSync;
+    u8 padInput[8 * 26];
     AxisInput input;
     char pad14C[0x240];
     s16 f38C;

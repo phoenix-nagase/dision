@@ -4877,7 +4877,7 @@ int func_8009B6B8(int a0, int a1)
     return 0x4000000;
 }
 
-int func_8009B7CC(void)
+int func_8009B7CC(int overlay, int loadAddress)
 {
     int t;
     RECT *r;
