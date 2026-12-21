@@ -79,6 +79,20 @@ The text queue at 800C04E8 holds up to 450 glyphs. Each queued character advance
 
 At 8002AE0C, the loader divides the arena at 800C1408 into halves at 800C1408 and 800C3408. It calls the blocking read helper at 8002AD90 for four 2048-byte sectors per half. Check that the second read preserves the first half and ends immediately before 800C5408.
 
+## Resident commands, input and positional sound
+
+The priority command at offset 14C of the record selected by 800BCBBC is serviced before the 16 queued commands. The producer at 8002C6F4 selects opcode 6, writes its argument at 150 and clears the stage and final word. The consumer at 8002C41C passes the argument to 8002ABE0 and records it at 178. The regular queue indices do not advance during priority processing.
+
+At 8002D544 the low 24 bits of the little-endian word at input offset 4 test the three held bytes together. The high byte belongs to the previous sample. A host can check the three held bytes directly.
+
+The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both skip the rest of the work when the selector returns FF. On success they narrow the third argument to a byte and add a random pitch offset from -512 through 511. Neither initializes the local distance and angle history before 8002E6DC reads it. Check stack history on hardware before choosing deterministic initial values for a port. No caller examined consumes the return register of 8002E6DC.
+
+## Overlay 2 menu and capture
+
+The timer setup at 800E11F4 uses the halfword at shared offset 38C to select a word and bit pair from 8010ADAC. It sets the flag relative to offset F0 of the menu block and saves the original indices at 174 and 176. Entry 59 contains (48, 48). Its reachability is unknown. For any host implementation, mask the shift count to five bits as the R3000 does. Preserve the original index when recording it.
+
+The capture routine at 800E5ED0 writes a TIM header at 80200000 and reads 320 by 480 pixels with StoreImage2. The file write requests 4B014 hex bytes, exactly 20 header bytes plus two bytes for each pixel. The encoded block length of 2580C hex instead counts 12 bytes plus one byte per pixel. Preserve both values for matching. Treat this as a debug path and avoid mapping its absolute output address or forwarding its file operations on a host.
+
 ## Overlay 2 draw scripts
 
 The resident function `relocateOffsetList` at 80027338 reads a halfword count, skips the first word and visits that many 32-bit entries. It adds the list base to entries whose high bit is clear. Already relocated PS1 RAM addresses have the high bit set. It returns the address of the first entry.

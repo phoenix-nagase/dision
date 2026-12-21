@@ -3788,7 +3788,30 @@ Ovl2SprSrcG *func_800DF940(Ovl2SprSrcG *s, u_long *ot, short *off)
     return s;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DFBA8);
+int *func_800DFBA8(int *p, u_long *ot, Unk80112DC4_16C *record)
+{
+    int *prim;
+    int page;
+    unsigned x;
+    int bits;
+    unsigned short *q;
+    volatile int *ctx;
+
+    prim = *(int **)((char *)D_80112DC0 + 4);
+    *(int *)((char *)D_80112DC0 + 4) = (int)prim + 0xC;
+    q = (unsigned short *)p;
+    p += 3;
+    bits = (((unsigned char *)q)[7] & 3) << 5;
+    page = q[1];
+    x = q[0];
+    bits |= (short)(((page & 0x100) << 16) >> 20);
+    bits |= (x & 0x3FF) >> 6;
+    page = bits | ((short)(page & 0x200) << 2);
+    func_800AC7F8(prim, 0, 0, page, 0);
+    ctx = D_80112DC0;
+    addPrim(&ot[((short *)ctx[15])[7]], prim);
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DFCC8);
 
@@ -4133,7 +4156,23 @@ void func_800E0F88(int x, int y, int w, int h)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1040);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1118);
+void func_800E1118(int abr)
+{
+    int *base;
+    int *tbl;
+    int *p;
+    int *q;
+    int z;
+
+    tbl = (int *)D_80112DC4[2];
+    base = (int *)D_80112DC0;
+    p = (int *)base[1];
+    base[1] = (int)(p + 3);
+    z = 0;
+    func_800AC7F8(p, z, z, (abr & 3) << 5, 0);
+    q = (int *)D_80112DC0;
+    addPrim(&tbl[((short *)q[15])[7]], p);
+}
 
 void drawScriptNoOp(void) {
 }
@@ -4141,7 +4180,32 @@ void drawScriptNoOp(void) {
 void func_800E11EC(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E11F4);
+extern short D_8010ADAC[][2];
+
+typedef struct {
+    char pad0[0x170];
+    s16 timer, mode;
+    u16 word, bit;
+} MenuTimer;
+
+void func_800E11F4(int mode, int timer)
+{
+    short *t;
+    short (*list)[2] = D_8010ADAC;
+    MenuTimer *c = (MenuTimer *)D_80112DC0;
+    Ovl2Ctx *x = (Ovl2Ctx *)D_800BCE60;
+    unsigned short u0, u1;
+
+    c->mode = mode;
+    c->timer = timer;
+    t = list[x->f38C];
+    u0 = t[0];
+    u1 = t[1];
+    /* R3000 variable shifts use the low five bits of the shift count. */
+    *(u32 *)((char *)c + (t[0] << 2) + 0xF0) |= 1u << t[1];
+    c->word = u0;
+    c->bit = u1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1258);
 
@@ -4355,7 +4419,27 @@ void runActiveDrawScripts(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E2494);
+int func_800A2098(int);
+void func_800DEECC(void);
+
+int func_800E2494(int cursor)
+{
+    int *q;
+    int *p = (int *)cursor;
+
+    D_80112DB4 = (Ovl2Cur *)0x1F800000;
+    func_800A2098(1);
+    *(int *)((char *)D_80112DC0 + 4) = (int)p + 0xC;
+    func_800AC7F8(p, 0, 0, 0, 0);
+    addPrim((int *)D_80112DC4[2], p);
+    runActiveDrawScripts();
+    q = *(int **)((char *)D_80112DC0 + 4);
+    *(int *)((char *)D_80112DC0 + 4) = (int)q + 0xC;
+    func_800AC7F8(q, 0, 0, 0, 0);
+    addPrim((int *)D_80112DC4[2], q);
+    func_800DEECC();
+    return *(int *)((char *)D_80112DC0 + 4);
+}
 
 int func_800E25D4(void)
 {
@@ -5815,7 +5899,32 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE1C);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE24);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E5ED0);
+extern char D_800CCE1C[];
+extern char D_800CCE24[];
+int StoreImage2(RECT *, u_long *);
+
+typedef struct {
+    u32 magic, mode, blockSize, origin, dimensions;
+} CaptureHeader;
+
+void func_800E5ED0(void)
+{
+    CaptureHeader *header = (CaptureHeader *)0x80200000;
+    RECT s;
+    int id;
+
+    s = *(RECT *)D_800CCE1C;
+    header->magic = 0x10;
+    header->mode = 2;
+    header->blockSize = 0x2580C;
+    header->origin = 0;
+    header->dimensions = 0x1E00140;
+    s.y = 0;
+    StoreImage2(&s, (u_long *)0x80200014);
+    id = func_800AF3D8(D_800CCE24, 0x202);
+    func_800AF408(id, header, 0x4B014);
+    func_800AF418(id);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E5F88);
 

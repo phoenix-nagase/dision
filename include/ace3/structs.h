@@ -25,9 +25,13 @@ typedef struct {
     s32 f0;
     s32 f4;
     char pad8[0x140];
-    s32 f148;
-    s32 f14C;
-    char pad150[0x10];
+    s32 priorityActive;
+    u8 opcode;
+    u8 stage;
+    u8 pad14E[2];
+    s32 argument;
+    u8 pad154[8];
+    s32 f15C;
     s32 f160;
     s32 f164;
     s32 f168;
@@ -1441,12 +1445,17 @@ typedef struct {
 /* An entry of the table at 0x800B0488: a texture rectangle's u, v, width, height. */
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B0488;
 
-/* The work area 0x800BCE88 points to (three-slot input state; f4 = held, f7 = last seen, fA = hold time). */
+/* Three input slots. The little-endian word also includes previous[0]. */
 typedef struct {
     s32 f0;
-    u8 f4[3];
-    u8 f7[3];
-    s16 fA[3];
+    union {
+        struct {
+            u8 held[3];
+            u8 previous[3];
+            s16 frames[3];
+        } slots;
+        u32 word;
+    } input;
     u8 pad10[12];
     s16 f1C, f1E;
 } Unk800BCE88;
