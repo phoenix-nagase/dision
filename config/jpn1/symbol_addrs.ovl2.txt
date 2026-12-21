@@ -504,3 +504,4 @@ sceneCodeLabels = 0x80109890;
 detailResourceIds = 0x80109998;
 menuDetails = 0x80109A90;
 fontCostFormat = 0x800CC038;
+loadSampleBank = 0x8002D96C; // type:func absolute:True

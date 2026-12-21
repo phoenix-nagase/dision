@@ -941,3 +941,23 @@ bytes at 0x10 through 0x12 are unsigned color channels. At 80107200 overlay
 single step. Preserve the unsigned comparison on hosts with signed plain
 char. The byte written at 0x44 is also in this allocation. Its purpose and
 the extent of the unused space before the frame buffers remain unconfirmed.
+
+### Sample banks and SDK return values
+
+The resident sample bank loader at 8002D96C is also called by overlays 1
+and 2. Its 12-byte header starts with a destination slot and descriptor
+count, then a signed word offset to the payload, a transfer address and a
+byte count. The 20-byte descriptors follow the header. The transfer offset
+is relative to the start of the bank. Check both the 144-slot destination
+and the input extent before using external buffers on a host.
+
+In both programs the SPU completion poll returns the event result and
+latches completion on 1. Waiting repeats until a nonzero event and returns
+1. The boot sound wrapper consumes the low 16 bits. The interrupt table
+entries at indices 3, 4 and 6 return the environment address or zero.
+The VSync setter returns the previous callback word for slot 4. The SDK
+entry points expose these as 32-bit values on the target. Preserve pointer
+width separately when representing the callbacks on a host.
+
+The resident card clear routine forwards the write result for block 63.
+OpenTMD saves and returns the same primitive count.

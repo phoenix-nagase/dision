@@ -25,7 +25,7 @@ void *startIntrVSync(void);
 void func_8012CBB4(void);   /* trapIntr */
 
 int ResetCallback(void) {
-    D_80194628[3]();
+    return (int)((IntrEnv *(*)(void))D_80194628[3])();
 }
 
 /* Its call sites set two argument registers, so they are forwarded. */
@@ -42,7 +42,7 @@ DmaHandler DMACallback(int channel, DmaHandler handler) {
 }
 
 int VSyncCallback(void(*a)(void)) {
-    ((void (*)(int, int))D_80194628[5])(4, (int)a);
+    return ((int (*)(int, unsigned int))D_80194628[5])(4, (unsigned int)a);
 }
 
 void VSyncCallbacks(void) {
@@ -50,11 +50,11 @@ void VSyncCallbacks(void) {
 }
 
 int StopCallback(void) {
-    D_80194628[4]();
+    return (int)((IntrEnv *(*)(void))D_80194628[4])();
 }
 
 int RestartCallback(void) {
-    D_80194628[6]();
+    return (int)((IntrEnv *(*)(void))D_80194628[6])();
 }
 
 int CheckCallback(void) {

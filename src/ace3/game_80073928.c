@@ -2165,7 +2165,7 @@ void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2)
     a2[2] = oz + z;
 }
 
-int func_800799D4(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
+void func_800799D4(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
 {
     VECTOR v;
     MATRIX m;

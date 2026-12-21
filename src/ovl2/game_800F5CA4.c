@@ -1790,7 +1790,7 @@ int func_800FB58C(void)
         func_800ECDA8(p[4]);
     if (OVL2_GS->f80 == 3)
         func_800ECDA8(p[5]);
-    func_8002D96C(p[1]);
+    loadSampleBank((void *)p[1]);
     func_80027538(p[1]);
     if (OVL2_GS->f1C6 == 0)
         func_800DEDF0(2, (1 << (OVL2_GS->f80 + 2)) | 2);
@@ -1896,7 +1896,7 @@ int func_800FBA30(void)
 
     v = relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
     D_80112DC4[6] = v;
-    func_8002D96C(*(int *)(v + 0x20));
+    loadSampleBank((void *)*(int *)(v + 0x20));
     func_800ECDA8(*(int *)(D_80112DC4[6] + 0x1C));
     func_80027538(*(int *)(D_80112DC4[6] + 0x1C));
     D_80112DC4[0x2B] = *(int *)(D_80112DC4[6] + 0x14);

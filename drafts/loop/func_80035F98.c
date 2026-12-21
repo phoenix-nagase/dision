@@ -20,7 +20,7 @@ int func_80035F98(void)
     s32 *p;
 
     s3 = (s32 *)func_80027338((void *)s2[0x18]);
-    func_8002D96C(s3[3]);
+    loadSampleBank((void *)s3[3]);
     func_800272F0(s3[2], s3[3]);
     DrawSync(0);
     n = (s3[2] - (int)s3) >> 2;

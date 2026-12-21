@@ -3519,7 +3519,7 @@ void func_800DECA8(int a0, int a1)
     func_800DEB5C(a0, a1, 1, 0, 0, 0);
 }
 
-int func_800DECD4(int a, int b)
+void func_800DECD4(int a, int b)
 {
     int *p = D_80112DC4 + a;
     Unk80112DC4_16C *base = (Unk80112DC4_16C *)p[0x5B];

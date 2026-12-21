@@ -274,7 +274,7 @@ int func_800CCFA4(void)
     char *s0;
 
     s0 = (char *)relocateOffsetList((char *)D_800BCE50->f60);
-    func_8002D96C(*(char **)(s0 + 0x20));
+    loadSampleBank(*(char **)(s0 + 0x20));
     func_8002DA94();
     *(s32 *)D_800DD9DC = *(s32 *)*(s32 *)s0;
     D_800DD9DC->f24 = (s32)relocateOffsetList(*(char **)s0);

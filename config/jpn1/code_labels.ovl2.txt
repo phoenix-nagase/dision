@@ -19,3 +19,4 @@ DecDCTvlc2 = 0x800ACF58;
 uploadTimAt = 0x80027084;
 tryCdStandby = 0x8002B46C;
 strcpy = 0x800ADEA8;
+loadSampleBank = 0x8002D96C;

@@ -137,7 +137,7 @@ void func_80025EA0(void)
     enqueueStreamRead(0, (void *)b, 0);
     func_8002C580(0);
     a = (int *)relocateOffsetList((void *)b);
-    func_8002D96C(a[4]);
+    loadSampleBank((void *)a[4]);
     func_8002722C(relocateOffsetList((void *)a[0]), *(s32 *)a[0]);
     uploadTim((void *)a[1]);
     uploadTim((void *)a[2]);

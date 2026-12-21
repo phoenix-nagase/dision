@@ -22,7 +22,7 @@ extern s32 func_8002C63C(s32 *, s32);
 extern void func_8002C6A8(void *, void (*)(s32));
 extern void func_8002C82C(s32 *, s32, s32, void (*)(s32));
 extern void func_8002C8D8(Unk800DD9D0_7C *, s32, void (*)(s32));
-extern void func_8002D96C(char *);
+extern void loadSampleBank(void *bank);
 extern void func_8002DA94(void);
 extern s32 func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */

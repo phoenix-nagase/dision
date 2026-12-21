@@ -8,7 +8,7 @@ extern struct game_800DECD4_s D_80112DC4;
 
 struct game_800DECD4_e { char pad[4]; short f4; short f6; unsigned short f8; char pad2[2]; };
 
-int func_800DECD4(int a0, int a1)
+void func_800DECD4(int a0, int a1)
 {
     struct game_800DECD4_e *e = (struct game_800DECD4_e *)(D_80112DC4.p[a0] + a1 * 12);
     int f6 = e->f6;

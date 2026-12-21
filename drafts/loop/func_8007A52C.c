@@ -8,7 +8,7 @@
 #include "ace3/variables.h"
 
 int func_80079AE8(Unk8007A260_A *a);
-int func_800799D4(Unk8007A260_A *a, int b, int c, s32 *d);
+void func_800799D4(Unk8007A260_A *a, int b, int c, s32 *d);
 
 int func_8007A52C(Unk8007A260_A *a0, s32 *st, int n)
 {
