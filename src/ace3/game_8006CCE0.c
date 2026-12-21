@@ -9,7 +9,7 @@
 
 Unk800BD098 *D_800BD098;
 Unk800BCE50 *D_800BCE50;
-extern Unk80071770 D_800C7BC8;
+extern Unk80071770 rotatedPose;
 AxisState *D_800BD088;
 AxisOutput *D_800BD08C;
 AxisFilter *D_800BD090;
@@ -1514,17 +1514,17 @@ void func_800713B0(s32 arg0)
     gte_SetRotMatrix(&m);
     gte_ldv0(v);
     gte_rtv0();
-    gte_stlvnl(&D_800C7BC8.f0);
-    D_800C7BC8.f0.vx <<= 4;
-    D_800C7BC8.f0.vy <<= 4;
-    D_800C7BC8.f0.vz <<= 4;
-    D_800C7BC8.f0.vx += obj->f8.vx;
-    D_800C7BC8.f0.vy += obj->f8.vy;
-    D_800C7BC8.f0.vz += obj->f8.vz;
-    D_800C7BC8.f10.vx = obj->f18.vx;
-    D_800C7BC8.f10.vy = obj->f18.vy;
-    D_800C7BC8.f10.vz = obj->f18.vz;
-    func_8006B034(obj->f0, &D_800C7BC8, &obj->f38, arg0);
+    gte_stlvnl(&rotatedPose.f0);
+    rotatedPose.f0.vx <<= 4;
+    rotatedPose.f0.vy <<= 4;
+    rotatedPose.f0.vz <<= 4;
+    rotatedPose.f0.vx += obj->f8.vx;
+    rotatedPose.f0.vy += obj->f8.vy;
+    rotatedPose.f0.vz += obj->f8.vz;
+    rotatedPose.f10.vx = obj->f18.vx;
+    rotatedPose.f10.vy = obj->f18.vy;
+    rotatedPose.f10.vz = obj->f18.vz;
+    func_8006B034(obj->f0, &rotatedPose, &obj->f38, arg0);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_800714E0);

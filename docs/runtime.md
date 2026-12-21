@@ -464,3 +464,18 @@ indices 12 through 23, marks a free slot with state 2 and returns 255
 on exhaustion. Offset 1 holds flags and offset 3 holds allocation state.
 Note adjustment reads a signed halfword at offset 12. The SPU attribute
 path uses the same bits as an unsigned note.
+
+## Position history and profile sampling
+
+The ring at `800C79C8` is independent of the 64 delayed poses.
+The writer at `800662B4` advances a byte index unless bit 29 of the
+game flags is set. It wraps at 32 and writes the current slot even
+when advancement is paused. Each 16-byte vector combines the object
+position, a rotated offset and 32 times the velocity. The reader masks
+its index with 31. The poses on either side occupy 24 bytes each.
+
+Profile generation at `800C78F0` stores 38 jitter bytes per side for
+four sides. The four profile choices start at `800C7990`, after an
+eight-byte gap. Each sample consumes two random draws. Only the last
+profile choice per side survives, but skipping the earlier draws would
+change the subsequent random sequence.
