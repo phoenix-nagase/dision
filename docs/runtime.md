@@ -1627,3 +1627,20 @@ rotation fields starting at +8.
   stride into the stack. Index one reaches the packed X endpoints and
   a word at stack offset 0xC with no visible initialization here.
   Check the end tick in a runtime trace before modeling another leg.
+
+### Particle bursts and animated quads
+
+- The callback at `0x80088A84` emits four bursts only at age
+  `lifetime - 1`. The X offsets start at -0x1F4000 and advance by
+  0xFA000. Sound 24 uses the original position when flag 2 is set.
+- At `0x80080A94`, a failed central allocation still allows up to
+  20 particles. The first failed particle allocation ends the loop
+  before the next random draw. Preserve that order for replay.
+- At `0x80085A94`, a zero frame divisor becomes one. Sizes below
+  eight reset rotation. Sizes through 16 use 32-pixel cells, larger
+  sizes use 64. The upper texture endpoints are inclusive. An even
+  mode appends a draw command after the quad, advancing the packet
+  cursor by 44 bytes. Odd modes advance by 40.
+- Overlay 2 passes both the packet cursor and the ordering table to
+  the map passes at `0x80106ABC` and `0x80106AE0`. The terrain pass
+  reads the global table. The timer returns the input cursor unchanged.

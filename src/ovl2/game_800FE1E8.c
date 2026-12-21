@@ -2089,7 +2089,9 @@ const short D_800CD774[4] = { 0x54, 0, 0x96, 0x100 };
    edges are clipped to the grid's fractional position (tu, tv). After frame
    0x3C a textured panel slides in over it, with a fading tile while it
    settles. */
-int *func_801048F0(int *prim)
+/* The map dispatcher passes the packet cursor and current ordering table.
+   This pass reads the table through OT so it sees any change to the global. */
+int *func_801048F0(int *prim, u_long *ot)
 {
     SVECTOR pts[4];
     long otz;
@@ -2303,7 +2305,8 @@ int *func_801048F0(int *prim)
 #undef BASE
 #undef BLEND
 
-int func_80105C20(int a0)
+/* The timer uses the text helpers and passes the packet cursor through. */
+int *func_80105C20(int *prim, u_long *ot)
 {
     int sp20;
     int sp1C;
@@ -2323,7 +2326,7 @@ int func_80105C20(int a0)
         func_800F33D0(0x80, 0x80, 0x80);
         func_800F4AE0((int)"%2d:%2d", MAP_VIEW->seconds / 60, MAP_VIEW->seconds % 60);
     }
-    return a0;
+    return prim;
 }
 
 int stepMapTarget(void)
