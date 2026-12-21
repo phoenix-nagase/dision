@@ -1101,9 +1101,6 @@ void func_800CF750(void)
 
 extern int func_800A8EF0(void);
 
-/* The screen offset pair in Unk800BCE48's padding. */
-#define SCREEN_X (((s32 *)D_800BCE48)[2])
-#define SCREEN_Y (((s32 *)D_800BCE48)[3])
 
 /* Menu step: the pad moves the offset pair at 8 and 0xC of D_800BCE48
  * within limits, a button resets it, then confirm or cancel. */
@@ -1116,8 +1113,8 @@ void func_800CF7B4(void)
     s32 pad;
 
     pad = D_800BCE60->input.f10;
-    x = SCREEN_X;
-    y = SCREEN_Y;
+    x = D_800BCE48->screenX;
+    y = D_800BCE48->screenY;
     dx = dy;
     if (pad & 0xF) {
         if (pad & 8) {
@@ -1140,8 +1137,8 @@ void func_800CF7B4(void)
         }
         if (dx != 0 || dy != 0) {
             func_8002DB4C(0x2E);
-            SCREEN_X = x + dx;
-            SCREEN_Y = y + dy;
+            D_800BCE48->screenX = x + dx;
+            D_800BCE48->screenY = y + dy;
         }
     }
     if (dy == -1) {
@@ -1166,12 +1163,12 @@ void func_800CF7B4(void)
     }
     if (D_800BCE60->input.f4 & 0x10) {
         if (*(s16 *)((char *)D_800BCE60 + 0x68) > 0x80) {
-            SCREEN_X = -2;
-            SCREEN_Y = 0;
+            D_800BCE48->screenX = -2;
+            D_800BCE48->screenY = 0;
         }
     } else if (*(u16 *)((char *)D_800BCE60 + 0x60) & 0x1000) {
-        SCREEN_X = -2;
-        SCREEN_Y = 0;
+        D_800BCE48->screenX = -2;
+        D_800BCE48->screenY = 0;
         func_8002DB4C(0x30);
     }
     if (func_800A8EF0() == 1) {

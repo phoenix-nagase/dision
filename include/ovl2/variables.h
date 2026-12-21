@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern char *D_800BCE48;
+extern Unk800BCE48 *D_800BCE48;
 extern int D_800BCE50;
 extern char *D_800BCE60;
 extern char *D_80112DA8;

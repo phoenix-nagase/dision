@@ -35,9 +35,6 @@ typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
 typedef struct { int p0, p1, p2; u8 r, g, b, abe, f10; } Ovl2GLine3Src;
 typedef struct { int p0, p1, p2, p3; u8 r, g, b, abe, f14; } Ovl2GLine4Src;
 extern Ovl2GLine4 D_8010AC20[];
-/* The record D_800BCE48 points to, as far as this file uses it: a flag word, then two signed offsets at 8 and 0xC. */
-typedef struct { int f0; int f4; int f8; int fC; } Ovl2Ce48;
-#define OVL2_E48 ((Ovl2Ce48 *)D_800BCE48)
 extern int func_800A8EF0(void);
 extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
@@ -2453,8 +2450,8 @@ void func_800DA870(void)
             func_800DECA8(2, 0xF);
             func_800DEDF0(0, 0);
             func_800DEDF0(2, 0x8000);
-            *(unsigned short *)(D_80112DDC + 0x106) = *(unsigned short *)(D_800BCE48 + 8);
-            *(unsigned short *)(D_80112DDC + 0x108) = *(unsigned short *)(D_800BCE48 + 0xC);
+            *(unsigned short *)(D_80112DDC + 0x106) = (u16)D_800BCE48->screenX;
+            *(unsigned short *)(D_80112DDC + 0x108) = (u16)D_800BCE48->screenY;
             break;
         case 3:
             D_80112DDC[1] = 7;
@@ -2686,16 +2683,16 @@ int func_800DB714(void)
     int played;
 
     played = 0;
-    if ((OVL2_CX->f130 & 8) && OVL2_E48->f8 < 0xC) {
-        OVL2_E48->f8++;
+    if ((OVL2_CX->f130 & 8) && D_800BCE48->screenX < 0xC) {
+        D_800BCE48->screenX++;
         func_800DEF94(7, 1);
         func_8002DB4C(0x2E);
         played = 1;
     } else {
         func_800DEF94(7, 0);
     }
-    if ((OVL2_CX->f130 & 4) && OVL2_E48->f8 >= -0xB) {
-        OVL2_E48->f8--;
+    if ((OVL2_CX->f130 & 4) && D_800BCE48->screenX >= -0xB) {
+        D_800BCE48->screenX--;
         func_800DEF94(9, 1);
         if (!played) {
             func_8002DB4C(0x2E);
@@ -2704,8 +2701,8 @@ int func_800DB714(void)
     } else {
         func_800DEF94(9, 0);
     }
-    if ((OVL2_CX->f130 & 2) && OVL2_E48->fC < 8) {
-        OVL2_E48->fC++;
+    if ((OVL2_CX->f130 & 2) && D_800BCE48->screenY < 8) {
+        D_800BCE48->screenY++;
         func_800DEF94(8, 1);
         if (!played) {
             func_8002DB4C(0x2E);
@@ -2714,8 +2711,8 @@ int func_800DB714(void)
     } else {
         func_800DEF94(8, 0);
     }
-    if ((OVL2_CX->f130 & 1) && OVL2_E48->fC > 0) {
-        OVL2_E48->fC--;
+    if ((OVL2_CX->f130 & 1) && D_800BCE48->screenY > 0) {
+        D_800BCE48->screenY--;
         func_800DEF94(6, 1);
         if (!played) {
             func_8002DB4C(0x2E);
@@ -2725,36 +2722,36 @@ int func_800DB714(void)
         func_800DEF94(6, 0);
     }
     if (func_800A8EF0() != 0) {
-        OVL2_E48->f0 |= 2;
+        D_800BCE48->f0 |= 2;
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
         func_800DEE08(1, 1, 0, 0x1E);
         D_80112DDC[1] = 1;
         func_800DEDF0(0, 3);
         func_800DEDF0(2, 0x1000);
-        OVL2_E48->f0 |= 2;
+        D_800BCE48->f0 |= 2;
         func_8002DB4C(0x3C);
     } else if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
-        OVL2_E48->f8 = OVL2_DDT->f106;
-        OVL2_E48->fC = OVL2_DDT->f108;
+        D_800BCE48->screenX = OVL2_DDT->f106;
+        D_800BCE48->screenY = OVL2_DDT->f108;
         func_800DEE08(1, 1, 0, 0x1E);
         D_80112DDC[1] = 1;
         func_800DEDF0(0, 3);
         func_800DEDF0(2, 0x1000);
-        OVL2_E48->f0 |= 2;
+        D_800BCE48->f0 |= 2;
         func_8002DB4C(0x3B);
         OVL2_CX->f12C = 0;
     } else {
         if (OVL2_CX->f124 & 0x10) {
             if (*(short *)(D_800BCE60 + 0x68) > 0x80) {
-                OVL2_E48->f8 = -2;
-                OVL2_E48->fC = 0;
+                D_800BCE48->screenX = -2;
+                D_800BCE48->screenY = 0;
             }
         }
         if (!(OVL2_CX->f124 & 0x10)) {
             if (*(unsigned short *)(D_800BCE60 + 0x60) & 0x1000) {
-                OVL2_E48->f8 = -2;
-                OVL2_E48->fC = 0;
+                D_800BCE48->screenX = -2;
+                D_800BCE48->screenY = 0;
                 func_8002DB4C(0x30);
             }
         }
@@ -3016,10 +3013,10 @@ void func_800DCC80(void)
         p[1] = p[1] + 1;
         func_800DEE08(1, 1, 0, 0x19);
     } else {
-        D_800BCE48[0x10] = (v * 143) / 29;
-        D_800BCE48[0x11] = (v * 135) / 29;
-        D_800BCE48[0x12] = (v * 83) / 29;
-        *(int *)D_800BCE48 |= 8;
+        D_800BCE48->f10 = (v * 143) / 29;
+        D_800BCE48->f11 = (v * 135) / 29;
+        D_800BCE48->f12 = (v * 83) / 29;
+        D_800BCE48->f0 |= 8;
     }
 }
 
@@ -3393,10 +3390,10 @@ void func_800DE3CC(void)
 void func_800DE4BC(void)
 {
     OVL2_GS->f7D = OVL2_GS->f7D + 1;
-    D_800BCE48[0x10] = 0x8F;
-    D_800BCE48[0x11] = 0x87;
-    D_800BCE48[0x12] = 0x53;
-    *(int *)D_800BCE48 |= 8;
+    D_800BCE48->f10 = 0x8F;
+    D_800BCE48->f11 = 0x87;
+    D_800BCE48->f12 = 0x53;
+    D_800BCE48->f0 |= 8;
     func_800FF19C(2);
     OVL2_GS->f1C6 = 0xA;
 }
@@ -4700,8 +4697,8 @@ void func_800E2AB4(void)
             m->f28E[i] |= (((Ovl2CxPack *)r)->f43C[i * 4 + j] & 3) << (j * 2);
         }
     }
-    m->f460 = OVL2_E48->f8;
-    m->f462 = OVL2_E48->fC;
+    m->f460 = D_800BCE48->screenX;
+    m->f462 = D_800BCE48->screenY;
     m->f45D = D_800BCE60[0x398];
     m->f45E = D_800BCE60[0x399];
     m->f45C = D_800BCE60[0x39A];
@@ -4828,8 +4825,8 @@ void func_800E30F4(u8 *out)
     } else {
         ((int *)D_800BCE60)[0x48] &= ~4;
     }
-    OVL2_E48->f8 = ((Ovl2McFull *)OVL2_DF0->f2F8)->f460;
-    OVL2_E48->fC = ((Ovl2McFull *)OVL2_DF0->f2F8)->f462;
+    D_800BCE48->screenX = ((Ovl2McFull *)OVL2_DF0->f2F8)->f460;
+    D_800BCE48->screenY = ((Ovl2McFull *)OVL2_DF0->f2F8)->f462;
     D_800BCE60[0x398] = m->f45D;
     D_800BCE60[0x399] = m->f45E;
     D_800BCE60[0x39A] = m->f45C;
@@ -4879,7 +4876,7 @@ void func_800E30F4(u8 *out)
     } else {
         D_800BCE60[0x95A] = 0;
     }
-    OVL2_E48->f0 |= 2;
+    D_800BCE48->f0 |= 2;
 }
 
 void func_800E3640(void)
@@ -6077,10 +6074,10 @@ int func_800E63F4(void)
             OVL2_GS->f94 = 0x60000002;
         }
     } else {
-        D_800BCE48[0x10] = s0 * 143 / 30;
-        D_800BCE48[0x11] = s0 * 135 / 30;
-        D_800BCE48[0x12] = s0 * 83 / 30;
-        *(int *)D_800BCE48 |= 8;
+        D_800BCE48->f10 = s0 * 143 / 30;
+        D_800BCE48->f11 = s0 * 135 / 30;
+        D_800BCE48->f12 = s0 * 83 / 30;
+        D_800BCE48->f0 |= 8;
     }
 }
 
@@ -7768,7 +7765,7 @@ int func_800EBBD0(void)
 {
     if (*(int *)(D_80112DA8 + 0x14) == 0) {
         OVL2_GS->f86 = OVL2_GS->f86 + 1;
-        if ((unsigned char)D_800BCE48[0x10] == 0x8F) {
+        if (D_800BCE48->f10 == 0x8F) {
             D_80112DF8[7] = 0x20;
         } else {
             D_80112DF8[7] = 1;
@@ -7781,8 +7778,8 @@ void func_800EBC3C(void)
     if (--D_80112DF8[7] == 0) {
         (*(unsigned short *)((char *)D_80112DC4 + 0x86))++;
     }
-    D_800BCE48[0x10] = (D_80112DF8[7] * 143) / 32;
-    D_800BCE48[0x11] = (D_80112DF8[7] * 135) / 32;
-    D_800BCE48[0x12] = (D_80112DF8[7] * 83) / 32;
-    *(int *)D_800BCE48 |= 8;
+    D_800BCE48->f10 = (D_80112DF8[7] * 143) / 32;
+    D_800BCE48->f11 = (D_80112DF8[7] * 135) / 32;
+    D_800BCE48->f12 = (D_80112DF8[7] * 83) / 32;
+    D_800BCE48->f0 |= 8;
 }

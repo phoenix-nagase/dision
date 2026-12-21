@@ -23,7 +23,7 @@ typedef struct {
     DRAWENV draw[3];
     DISPENV display[3];
     Unk800BCE48 control;
-    u8 pad168[0x70];
+    u8 pad198[0x40];
     GameFrame frames[2];
     Unk800BCE60 state;
     u8 pad3238[0x94];
