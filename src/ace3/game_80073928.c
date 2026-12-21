@@ -66,7 +66,37 @@ void func_80073928(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80073A30);
+void func_80073A30(void)
+{
+    Unk800BD094 *p = D_800BD094;
+    Unk800BD098 *q = D_800BD098;
+
+    p->f10 = 0;
+    q->f24 = 0;
+    switch (p->f4) {
+    case 8:
+        if (D_800BCE14 == 0)
+            func_80076B18(0, 1);
+        else
+            func_80076B18(1, 1);
+        break;
+    case 0x100:
+        if (D_800BCE14 == 2)
+            func_80076C54(0, 1);
+        else
+            func_80076C54(1, 1);
+        break;
+    case 0x4000:
+        func_80076DEC(0, 1);
+        break;
+    case 0x8000:
+        func_80076DEC(1, 1);
+        break;
+    case 0x4000000:
+        func_80076360(1);
+        break;
+    }
+}
 
 void func_80073B18(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilter *f, int climb)
 {
@@ -663,7 +693,52 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     func_8006EE38((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007601C);
+void func_8007601C(Unk800BCE4C *player, Unk800BD094 *st)
+{
+    s32 t, speed;
+    VECTOR saved;
+
+    switch (st->f8) {
+    case 0:
+        if (st->f4 == 0x4000000) {
+            st->f8 = 1;
+            st->fC = 0;
+            st->f4E = 0;
+            st->f50 = 0;
+            st->f0 = 0x10;
+        }
+        break;
+    case 1:
+        t = st->fC;
+        if (t > 300)
+            t = 300;
+        speed = t * 0x1400 / 300;
+        speed <<= 6;
+        player->f38.vy = player->f38.vy * (t - 300) / 300;
+        player->f38.vz = player->f38.vz * (t - 300) / 300;
+        if (player->f8.vy < 0xEA60000) {
+            player->f8.vy += speed >> 1;
+            player->f8.vz += speed << 1;
+        } else {
+            player->f8.vy = 0xEA60000;
+        }
+        saved = player->f38;
+        player->f38.vy = speed;
+        func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+        st->f48 = func_80083F40(-player->f38.vx >> 6, -player->f38.vy >> 6,
+                                -player->f38.vz >> 6) << 6;
+        player->f38 = saved;
+        st->fC++;
+        if (player->f8.vy > 0) {
+            st->f4E++;
+            if (st->f4E > 300 && st->f4 == 0x4000000)
+                player->f4E = -1;
+            else if (st->f4E > 30 && st->f4 == 0x8000000)
+                st->f0 |= 0x200;
+        }
+        break;
+    }
+}
 
 void func_80076274(void)
 {
@@ -727,8 +802,8 @@ void func_80076360(int arg)
         D_800BD094->f0 = 0x10;
         D_800BD094->f4 = 0x4000000;
         D_800BD094->f8 = 0;
-        *(s16 *)((char *)D_800BD094 + 0x4E) = 0;
-        *(s16 *)((char *)D_800BD094 + 0x50) = 0;
+        D_800BD094->f4E = 0;
+        D_800BD094->f50 = 0;
     }
     else if (arg == 1)
     {
@@ -2602,7 +2677,42 @@ int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
     return ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AAB4);
+s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+{
+    s32 ret = 0;
+    s32 vec[3];
+    s32 x, y;
+
+    switch (p->f0) {
+    case 0:
+        p->f1C = 0;
+        p->f0 = 1;
+        p->f24 = D_800BCE60->f24 & 15;
+        p->f20 = n;
+        p->f28 = 0;
+        /* fall through */
+    case 1:
+        func_80083DFC(a0->f0, a0->f4);
+        if (p->f28)
+            p->f28--;
+        x = angleSinTable[a0->f0->f14 & 0x3FFF] * 10;
+        y = (angleSinTable[a0->f0->f10 & 0x3FFF] * 15 >> 1) - 0x14000;
+        vec[2] = -0x50000;
+        vec[0] = x;
+        vec[1] = y;
+        func_80079DAC(a0, vec, &p->f4);
+        if (p->f24 & 8) {
+            if (p->f24 & 4)
+                p->f18 = a0->f0->f14;
+            else
+                p->f18 = -a0->f0->f14;
+        }
+        p->f1C++;
+        if (n && p->f1C >= p->f20)
+            ret = 1;
+    }
+    return ret;
+}
 
 s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 {

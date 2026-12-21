@@ -587,7 +587,7 @@ typedef struct {
     SVECTOR f40;
     s32 f48;
     s16 f4C;
-    char pad4E[4];
+    s16 f4E, f50;
     s16 f52;
     s16 f54, f56;
     u8 f58[12];

@@ -7,7 +7,7 @@ s32 stepReplayOverhead(Unk8007A260_A *, Unk8007A260 *, s32);
 s32 stepReplayOrbit(Unk8007A260_A *, Unk8007A260 *, s32);
 s32 func_8007A6CC(Unk8007A260_A *, Unk8007A260 *, s32);
 s32 func_8007A8C4(Unk8007A260_A *, Unk8007A260 *, s32);
-s32 func_8007AAB4(Unk8007A260_A *, Unk8007A260 *, s32);
+s32 stepReplayBankOffset(Unk8007A260_A *, Unk8007A260 *, s32);
 s32 stepReplayOffset(Unk8007A260_A *, Unk8007A260 *, s32);
 
 CamMode replayModes[6] = {
@@ -20,7 +20,7 @@ CamMode replayModes[6] = {
 };
 
 CamMode replayTargetModes[2] = {
-    {func_8007AAB4, 390, 1},
+    {stepReplayBankOffset, 390, 1},
     {stepReplayOffset, 390, 1}
 };
 

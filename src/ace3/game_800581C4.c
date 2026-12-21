@@ -1475,7 +1475,6 @@ void func_8005BE0C(void)
         selectDisplayMessage(id);
 }
 
-void func_80073A30(void);
 
 void func_8005C270(void)
 {
@@ -1579,7 +1578,54 @@ void initHudPackets(HudPackets *p)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C680);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C990);
+void initAltitudePackets(AltitudePackets *packets)
+{
+    SPRT *p = packets->sprites;
+    int i;
+
+    setSprt(p);
+    p->clut = 0x7F98;
+    setSemiTrans(p, 1);
+    p->u0 = 0x82;
+    p->v0 = 0xF;
+    p->w = 0x36;
+    p->h = 0x10;
+    p->x0 = 0xEF;
+    p->y0 = 0x60;
+    CatPrim(p, p + 1);
+    p++;
+    setSprt(p);
+    p->clut = 0x7F98;
+    setSemiTrans(p, 1);
+    p->u0 = 0xB8;
+    p->v0 = 0xF;
+    p->w = 0x13;
+    p->h = 0x29;
+    p->x0 = 0x125;
+    p->y0 = 0x60;
+    p++;
+
+    for (i = 2; i < 7; i++) {
+        setSprt(p);
+        p->clut = 0x7F98;
+        setSemiTrans(p, 1);
+        p->u0 = 0x24;
+        p->v0 = 0x2D;
+        p->w = 6;
+        p->h = 0xA;
+        p->x0 = 0x12E;
+        if (i < 6)
+            setaddr(p, p + 1);
+        p++;
+    }
+
+    for (i = 7; i < 13; i++) {
+        setSprt(p);
+        p->clut = 0x7F98;
+        setSemiTrans(p, 1);
+        p++;
+    }
+}
 
 void func_8005CB48(HudState *h, u_long *ot, AltitudePackets *p)
 {
@@ -2110,7 +2156,7 @@ void func_8005E10C(void *arg)
 {
     Unk8005E178 *p = arg;
     initHudPackets(&p->f8);
-    func_8005C990(&p->altitude);
+    initAltitudePackets(&p->altitude);
     func_8005CEDC(p->f1B8);
     func_8005D344(p->f30C);
     func_8005D844(p->f244);
