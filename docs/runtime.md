@@ -1676,3 +1676,15 @@ rotation fields starting at +8.
   strictly below the input level. Kinds 0 and 1 emit four quads each,
   the others one. The caller checks for a positive level and the final
   entry has threshold zero, so the chain always has a last packet.
+
+### Camera selections and tracked voices
+
+- The seven-way switch at 0x80076F04 uses the first pair of modes for
+  each of the three paired handlers. Selection 4 calls the single handler
+  with zero. Values outside 0 through 6 leave the selection alone.
+  The dispatch at 0x80073A30 uses the next phase of the same handlers.
+- The voice selector at 0x8002F70C treats the object type as unsigned.
+  Types 0 through 47 select one of five tracked voice presets. Other
+  values leave the previous preset in place. The three sample IDs feed
+  the channel initializers. Each preset ends with four parameter pairs
+  whose first bytes are read individually by 0x8002F9AC.

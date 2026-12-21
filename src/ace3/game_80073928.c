@@ -12,12 +12,9 @@ s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;
 Unk800B3EBC *D_800BCE20;
-extern Unk80024718 D_80024718;
 extern Unk800BD094 *D_800BD094;
 extern Unk800BD098 *D_800BD098;
-extern Unk80024718 D_800246E0;
 Unk80071770 *D_800BD0A0;
-extern Unk800246F8 D_800246F8;
 extern char D_800BCE24[];
 extern u16 *D_800BD0C0;
 extern s32 D_800BD0C4;
@@ -1067,21 +1064,17 @@ int func_80076A38(int *p, int *q) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80076AC0);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80073928", D_800246E0);
-
 void func_80076B18(s32 arg0, s32 arg1)
 {
-    /* A local array's initialiser in the original; a struct copy from the
-       program's read-only block until the unit owns its read-only data. */
-    Unk80024718 tbl = D_800246E0;
+    s32 modes[] = {8, 8, 0x10, 0x10, 0x20, 0x40};
     s32 i = arg1 * 2 + arg0;
 
-    if (tbl.v[i] == 8) {
+    if (modes[i] == 8) {
         D_800BD094->f0 = 4;
     }
-    if (tbl.v[i] == 0x10) {
+    if (modes[i] == 0x10) {
         D_800BD094->f0 |= 0x40;
-    } else if (tbl.v[i] == 0x20 || tbl.v[i] == 0x40) {
+    } else if (modes[i] == 0x20 || modes[i] == 0x40) {
         D_800BD094->f0 |= 0x200;
         D_800BD094->f0 &= ~0x40;
     }
@@ -1091,28 +1084,24 @@ void func_80076B18(s32 arg0, s32 arg1)
     D_800BD0A0->f10.vx = D_800BCE18->f10.vx;
     D_800BD0A0->f10.vy = D_800BCE18->f10.vy;
     D_800BD0A0->f10.vz = D_800BCE18->f10.vz;
-    D_800BD094->f4 = tbl.v[i];
+    D_800BD094->f4 = modes[i];
     D_800BD094->f8 = 0;
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80073928", D_800246F8);
-
 void func_80076C54(s32 arg0, s32 arg1)
 {
-    /* A local array's initialiser in the original; a struct copy from the
-       program's read-only block until the unit owns its read-only data. */
-    Unk800246F8 tbl = D_800246F8;
+    s32 modes[] = {0x100, 0x100, 0x200, 0x200, 0x400, 0x400, 0x800, 0x1000};
     s32 i = arg1 * 2 + arg0;
 
-    if (tbl.v[i] == 0x100) {
+    if (modes[i] == 0x100) {
         D_800BD094->f0 = 8;
     }
-    if (tbl.v[i] == 0x200 || tbl.v[i] == 0x400 || tbl.v[i] == 0x1000) {
+    if (modes[i] == 0x200 || modes[i] == 0x400 || modes[i] == 0x1000) {
         D_800BD094->f0 |= 0x40;
-    } else if (tbl.v[i] == 0x800) {
+    } else if (modes[i] == 0x800) {
         D_800BD094->f0 &= ~0x40;
     }
-    if (tbl.v[i] == 0x800 || tbl.v[i] == 0x1000) {
+    if (modes[i] == 0x800 || modes[i] == 0x1000) {
         D_800BD094->f0 |= 0x200;
     }
     D_800BD0A0->f0.vx = 0;
@@ -1121,7 +1110,7 @@ void func_80076C54(s32 arg0, s32 arg1)
     D_800BD0A0->f10.vx = 0;
     D_800BD0A0->f10.vy = 0;
     D_800BD0A0->f10.vz = 0;
-    D_800BD094->f4 = tbl.v[i];
+    D_800BD094->f4 = modes[i];
     D_800BD094->f8 = 0;
 }
 
@@ -1136,36 +1125,57 @@ void func_80076DBC(void)
     a->f8 = 0;
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80073928", D_80024718);
-
 void func_80076DEC(s32 arg0, s32 arg1)
 {
-    /* A local array's initialiser in the original; a struct copy from the
-       program's read-only block until the unit owns its read-only data. */
-    Unk80024718 tbl = D_80024718;
+    s32 modes[] = {0x4000, 0x8000, 0x10000, 0x10000, 4, 4};
     s32 i = arg1 * 2 + arg0;
 
-    if (tbl.v[i] == 0x4000 || tbl.v[i] == 0x8000) {
+    if (modes[i] == 0x4000 || modes[i] == 0x8000) {
         D_800BD094->f52 = -1;
     }
     D_800BD094->f0 = 2;
-    if (tbl.v[i] == 0x10000) {
+    if (modes[i] == 0x10000) {
         D_800BD094->f0 |= 0x40;
         if (D_800BD094->f52 >= 0) {
             func_8002DDA8(D_800BD094->f52);
         }
-    } else if (tbl.v[i] == 4) {
+    } else if (modes[i] == 4) {
         func_80076274();
         D_800BD094->f0 |= 0x280;
         if (D_800BD094->f52 >= 0) {
             func_8002DDA8(D_800BD094->f52);
         }
     }
-    D_800BD094->f4 = tbl.v[i];
+    D_800BD094->f4 = modes[i];
     D_800BD094->f8 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80076F04);
+void func_80076F04(void)
+{
+    switch (D_800BCE14) {
+    case 0:
+        func_80076B18(0, 0);
+        break;
+    case 1:
+        func_80076B18(1, 0);
+        break;
+    case 2:
+        func_80076C54(0, 0);
+        break;
+    case 3:
+        func_80076C54(1, 0);
+        break;
+    case 4:
+        func_80076360(0);
+        break;
+    case 5:
+        func_80076DEC(0, 0);
+        break;
+    case 6:
+        func_80076DEC(1, 0);
+        break;
+    }
+}
 
 void func_80076FA4(void) {
     if ((D_800BD094->f0 & 0x7000) == 0) {

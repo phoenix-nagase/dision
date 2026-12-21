@@ -307,6 +307,8 @@ segments:
       - [0xA0380, .data, game_8002A2C0]
       - [0xA0390, .data, stream_handlers]
       - [0xA03AC, data]
+      - [0xA0900, .data, tracked_voices]
+      - [0xA0994, data]
       - [0xA0A58, .data, pause_sprites]
       - [0xA0AFC, data]
       - [0xA0B08, .data, stage_files]
