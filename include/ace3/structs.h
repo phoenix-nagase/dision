@@ -1477,7 +1477,7 @@ typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg2 f108[
 /* What D_800BD0B0 points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
 typedef struct { u32 f0; Unk800BD0B0_Chan2 f4[32]; char pad12104[0x20]; u32 f12124; Unk800BD0B0_Chan f12128[32]; } Unk800BD0B0;
 
-/* The first argument of func_8006A978 and func_80069900: a position at f1C, angles at f2C, the part func_80068E28 gets at f38, flag bits at f6C and f70, a divisor at fA0. */
+/* The first argument of func_8006A978: a position at f1C, angles at f2C, the part func_80068E28 gets at f38, flag bits at f6C and f70, a divisor at fA0. */
 typedef struct {
     char pad0[0x18]; s16 f18; u16 f1A; VECTOR f1C; u16 f2C[3]; char pad32[6]; char f38[0x30];
     s32 f68; s32 f6C; s32 f70; char pad74[0x24]; s32 f98; char pad9C[4]; s32 fA0;
@@ -1600,29 +1600,6 @@ typedef struct {
     s16 f6;
     int f8;
 } AvgS;
-
-typedef struct {
-    char pad0[8];
-    short a;
-    char pad1[0x22];
-    short b;
-    char pad2[0x0E];
-    int c;
-} F69D18;
-
-typedef struct {
-    int flags;
-    int pad4;
-    short s;
-    char pad0a[0x46];
-    int f50;
-    char pad54[0x0C];
-    int f60;
-    int f64;
-    char pad68[0x18];
-    int f80;
-    int f84;
-} S69F48;
 
 typedef struct { s32 a[3]; } Tbl80079564;
 

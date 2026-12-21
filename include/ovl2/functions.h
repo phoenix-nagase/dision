@@ -13,6 +13,7 @@ extern int func_8002722C(int *, int);
 extern int relocateOffsetList(int);
 extern void func_80027380(void *, void *, int);
 extern int func_80027410(int);
+extern int func_8002CBCC(void);
 extern int func_80027538(int);
 extern int func_8002877C(char *, int, void *);
 extern void func_8002B428(void);

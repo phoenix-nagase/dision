@@ -316,7 +316,7 @@ segments:
       - [0xA0DA0, data]
       - [0xA2C18, .data, game_800581C4]
       - [0xA2C48, data]
-      - [0xA2CBC, .data, game_80068454]
+      - [0xA2C80, .data, game_80068454]
       - [0xA2D1C, data]
       - [0xA3B28, .data, weapon_handlers]
       - [0xA3B94, data]

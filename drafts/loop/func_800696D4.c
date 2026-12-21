@@ -7,7 +7,7 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-void func_800696D4(Unk8006A978 *p)
+void func_800696D4(Unk800BD080_C8 *p)
 {
     char *q = (char *)p;
     Unk800BCE54 *g;

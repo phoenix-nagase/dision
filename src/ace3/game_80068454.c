@@ -32,7 +32,34 @@ Unk800BD080_33E4 *func_80068454(int a0, int a1, unsigned short a2, int a3)
     return entry;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800684D4);
+/* Expiry consumes the slot even if the target no longer accepts the effect. */
+void tickDelayedEffects(void)
+{
+    u32 mask = D_800BD080->f33E0;
+    Unk800BD080_33E4 *r;
+    Unk800BCE4C *p;
+    int i;
+
+    if (mask) {
+        r = D_800BD080->f33E4;
+        for (i = 0; i < 32; i++, r++) {
+            if (~mask & (1U << i))
+                continue;
+            if (--r->f0 < 0) {
+                p = D_800BCE5C[r->f4 & 0x3F];
+                mask &= ~(1U << i);
+                if ((p->f0 & 0x4200) == 0x4200) {
+                    u32 filter = r->f8 & 0x1C0;
+                    if (p->f0 & filter)
+                        continue;
+                    p->f54 |= (u16)r->f2;
+                    p->f50 = r->f8;
+                }
+            }
+        }
+        D_800BD080->f33E0 = mask;
+    }
+}
 
 Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
 {
@@ -509,154 +536,190 @@ void func_80069158(Unk800BD080_C8 *r)
     }
 }
 
+void func_800692C4(Unk800BD080_C8 *entry);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800692C4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800694CC);
 
+void func_800696D4(Unk800BD080_C8 *entry);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800696D4);
 
-void func_80069900(Unk8006A978 *p)
+void func_80069900(Unk800BD080_C8 *entry)
 {
     Unk8007A260_A0 a;
-    func_800694CC(p);
-    if (p->f68 < p->f98) {
-        a.f0[0] = p->f1C.vx;
-        a.f0[1] = p->f1C.vy;
-        a.f0[2] = p->f1C.vz;
-        a.f10 = p->f2C[0];
-        a.f12 = p->f2C[1];
-        a.f14 = p->f2C[2];
-        if (p->f70 & 0x20) {
+    func_800694CC(entry);
+    if (entry->f68 < entry->f98) {
+        a.f0[0] = entry->f1C;
+        a.f0[1] = entry->f20;
+        a.f0[2] = entry->f24;
+        a.f10 = entry->f2C;
+        a.f12 = entry->f2E;
+        a.f14 = entry->f30;
+        if (entry->f70 & 0x20) {
             a.f10 += 0x2AA;
             a.f12 += 0x2AA;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
             a.f12 -= 0x555;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
             a.f10 -= 0x2AA;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
             a.f12 += 0x555;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
         } else {
             a.f14 = 0;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
             a.f10 += 0x471;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
             a.f10 -= 0x8E3;
             a.f12 += 0x800;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
             a.f12 -= 0x1000;
-            func_80068E28(p->f6C, &a, &p->f38, p->f70);
+            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
         }
-        p->f18 = 0;
+        entry->f18 = 0;
     }
 }
 
+void func_80069A9C(Unk800BD080_C8 *entry);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_80069A9C);
 
-void func_80069C8C(int *s)
+void func_80069C8C(Unk800BD080_C8 *entry)
 {
-    if (*s & 4) {
-        func_800809F0((char *)s + 0x1C, (char *)s + 0x8C, (char *)s + 0x10, 0);
-        func_8002F3C0(0x1D, (char *)s + 0x1C, 0);
+    if (entry->f0 & 4) {
+        func_800809F0((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
+        func_8002F3C0(0x1D, (char *)entry + 0x1C, 0);
     } else {
-        func_8008074C((char *)s + 0x1C, (char *)s + 0x8C, 0);
-        if ((*(int *)((char *)s + 0x70) & 0x3F) < 2)
-            func_8002F3C0(0x1C, (char *)s + 0x1C, 0);
+        func_8008074C((char *)entry + 0x1C, (char *)entry + 0x8C, 0);
+        if ((entry->f70 & 0x3F) < 2)
+            func_8002F3C0(0x1C, (char *)entry + 0x1C, 0);
     }
 }
 
-void func_80069D18(F69D18 *s)
+void func_80069D18(Unk800BD080_C8 *entry)
 {
-    switch (s->a) {
+    switch (entry->f8) {
     case 0:
-        s->a++;
+        entry->f8++;
     case 1:
-        s->c += 0x29D;
-        if (s->b >= -0x7FF) {
-            s->b -= 0x20;
+        entry->f3C += 0x29D;
+        if (entry->f2C >= -0x7FF) {
+            entry->f2C -= 0x20;
         }
         break;
     }
 }
 
-void func_80069D6C(void *a0)
+void func_80069D6C(Unk800BD080_C8 *entry)
 {
-    short v = *(short *)((char *)a0 + 8);
-    if (v == 0)
-        *(unsigned short *)((char *)a0 + 8) = v + 1;
+    if (entry->f8 == 0)
+        entry->f8++;
 }
 
-void func_80069D88(char *p)
+void func_80069D88(Unk800BD080_C8 *entry)
 {
-    if (*(int *)p & 4)
+    if (entry->f0 & 4)
     {
-        char *q = p + 0x1C;
+        char *q = (char *)entry + 0x1C;
         func_80080F10((int)q, 0);
         func_8002F3C0(0x25, q, 0);
     }
     else
     {
-        char *r = p + 0x1C;
+        char *r = (char *)entry + 0x1C;
         func_80080F10((int)r, 0);
-        if ((*(int *)(p + 0x70) & 0x3F) < 2)
+        if ((entry->f70 & 0x3F) < 2)
         {
             func_8002F3C0(0x1C, r, 0);
         }
     }
 }
 
-void func_80069E10(Unk800BCE4C *arg)
+void func_80069E10(Unk800BD080_C8 *entry)
 {
-    char *src;
-    char *a3;
+    Unk800BCE4C *src;
 
-    a3 = (char *)arg;
-    if (*(s32 *)(a3 + 0x0) & 1)
+    if (entry->f0 & 1)
         return;
-    src = (char *)D_800BCE5C[(*(s32 *)(a3 + 0x70) & 0x3F)];
-    *(s32 *)(a3 + 0x1C) = *(s32 *)(src + 0x8);
-    *(s32 *)(a3 + 0x20) = *(s32 *)(src + 0xC);
-    *(s32 *)(a3 + 0x24) = *(s32 *)(src + 0x10);
-    *(u16 *)(a3 + 0x2C) = *(u16 *)(src + 0x18);
-    *(u16 *)(a3 + 0x2E) = *(u16 *)(src + 0x1A);
-    *(u16 *)(a3 + 0x30) = *(u16 *)(src + 0x1C);
-    func_800809F0(a3 + 0x1C, a3 + 0x8C, a3 + 0x10, 0);
-    func_8002F3C0(0x1D, a3 + 0x1C, 0);
+    src = D_800BCE5C[entry->f70 & 0x3F];
+    entry->f1C = src->f8.vx;
+    entry->f20 = src->f8.vy;
+    entry->f24 = src->f8.vz;
+    entry->f2C = src->f18.vx;
+    entry->f2E = src->f18.vy;
+    entry->f30 = src->f18.vz;
+    func_800809F0(&entry->f1C, &entry->f8C, &entry->normal, 0);
+    func_8002F3C0(0x1D, &entry->f1C, 0);
 }
 
-void func_80069EC0(int *arg)
+void func_80069EC0(Unk800BD080_C8 *entry)
 {
-    if (*arg & 4) {
-        arg += 7;
+    if (entry->f0 & 4) {
+        int *arg = &entry->f1C;
         func_80080F10((int)arg, 1);
         func_8002F3C0(0x1D, arg, 0);
     } else {
-        int *q = arg + 7;
+        int *q = &entry->f1C;
         func_80080F10((int)q, 1);
-        if ((arg[0x1C] & 0x3F) < 2) {
+        if ((entry->f70 & 0x3F) < 2) {
             func_8002F3C0(0x1C, q, 0);
         }
     }
 }
 
-void func_80069F48(S69F48 *x) {
-    switch (x->s) {
+void func_80069F48(Unk800BD080_C8 *entry)
+{
+    switch (entry->f8) {
     case 0:
-        x->s = *(unsigned short *)&x->s + 1;
+        entry->f8++;
     case 1:
-        if (x->f50 < x->f80) {
-            x->f60 = x->f60 + x->f84;
+        if (entry->f50 < entry->f80) {
+            entry->f60 = entry->f60 + entry->f84;
         }
-        x->f50 = x->f60 + x->f64;
-        x->flags |= 0x4000;
+        entry->f50 = entry->f60 + entry->f64;
+        entry->f0 |= 0x4000;
         break;
     }
 }
 
-void func_80069FC0(void) {
+void ignoreEffectPhase(Unk800BD080_C8 *entry)
+{
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_80069FC8);
+typedef void (*EffectHandler)(Unk800BD080_C8 *);
+extern EffectHandler effectPhase0[5], effectPhase1[5], effectPhase2[5];
+
+/* Visit the slots active at frame start. Read the counter after the handler. */
+void dispatchEffectPhases(void)
+{
+    u32 mask = D_800BD080->f1548;
+    Unk800BD080_C8 *p;
+    EffectHandler f;
+    int i = 0;
+
+    if (mask) {
+        p = D_800BD080->fC8;
+        for (; i < 32; i++, p++) {
+            if (~mask & (1U << i))
+                continue;
+            switch (p->f4) {
+            case 0:
+                f = effectPhase0[p->f5];
+                break;
+            case 1:
+                f = effectPhase1[p->f6];
+                break;
+            case 2:
+                f = effectPhase2[p->f7];
+                break;
+            default:
+                f = ignoreEffectPhase;
+                break;
+            }
+            f(p);
+            p->fA++;
+        }
+    }
+}
 
 const SVECTOR D_800245C8[] = {
     {      0,       0,       0, 0},
@@ -1095,7 +1158,7 @@ void func_8006AF20(void)
 {
     func_8006A11C();
     func_8006ABB8();
-    func_80069FC8();
+    dispatchEffectPhases();
     func_8006AC34();
 }
 
@@ -1977,7 +2040,7 @@ void func_8006C5B4(void)
     func_8006B110();
     func_8006B504();
     func_8006AF20();
-    func_800684D4();
+    tickDelayedEffects();
 }
 
 u_long *func_8006C5EC(u_long *ot, u_long *prim)
@@ -2184,6 +2247,18 @@ s32 func_8006CB30(void)
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006CB44);
+
+EffectHandler effectPhase0[5] = {
+    func_8006903C, func_80069158, func_80069D18, func_80069F48, func_80069D6C
+};
+
+EffectHandler effectPhase1[5] = {
+    func_800694CC, func_800692C4, func_800696D4, func_80069900, func_80069A9C
+};
+
+EffectHandler effectPhase2[5] = {
+    func_80069C8C, func_80069D88, func_80069E10, func_80069EC0, ignoreEffectPhase
+};
 
 u16 cameraBonusOffsets[8][2] = {
     {0, 2}, {5, 6}, {6, 6}, {0, 2}, {5, 3}, {0, 2}, {6, 4}, {3, 1}

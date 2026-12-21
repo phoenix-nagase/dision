@@ -2,7 +2,6 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
-int func_80068454(int arg0, int arg1, int arg2, int arg3);
 void func_8006A978(Unk8006A978 *p, int range)
 {
     int i;

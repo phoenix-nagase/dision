@@ -829,3 +829,15 @@ Each 20-byte game voice keeps a second stereo pair and note. Initialization copi
 The 60 records at 0x80111784 each contain a group, a count and seven entry IDs. The flag writer falls back to record zero for an out-of-range stage. Record 55 stores ID 22 with count zero. Preserve the stored ID for indexed readers and ignore it when iterating by count.
 
 The map target advances in X and Z while ticks remain. Its signed sine and cosine products divide by 4096 with truncation toward zero. An arithmetic right shift alone would round negative fractions differently.
+
+### Effect phases and delayed updates
+
+dispatchEffectPhases takes a snapshot of the 32 active bits at entry. Changes to that mask during a handler do not change which slots it visits on this pass. For phases 0 through 2 the index comes from the corresponding byte at offset 5, 6 or 7 in the 0xA4-byte record. Each phase has five handlers. Other phases call the empty handler. The dispatcher increments the halfword at offset 0xA after each call, so a handler that writes -1 leaves zero for the next pass.
+
+The separate delay pool has 32 slots of 12 bytes. tickDelayedEffects decrements the signed halfword countdown before testing for expiry. It frees an expired slot even when the target fails the 0x4200 flag check or shares a filter bit in 0x1C0. The target index uses six bits. The value ORed into the target at offset 0x54 is the zero-extended halfword at slot offset 2, independent of the countdown.
+
+### Picture script dispatch and rectangle count
+
+Overlay 2 uses 13 handlers at 0x8010B980. The dispatcher advances past the command and time halfwords before invoking each due handler. Opcode zero executes its handler and stops the loop. initPictureList allocates 0x18A0 bytes and positions its current entry after the count word and the selected number of entries.
+
+Opcode 12 at 0x800EDAD4 supplies five arguments at the call at 0x800EDBB4. The callee at 0x800EC6B4 reads a sixth word from the caller's stack at offset 0x14 and forwards it to 0x800EC4EC as a rectangle count. The other caller at 0x800EDDD0 supplies that word. The opcode handler does not initialize it. The command table alone does not establish whether a script uses opcode 12. Confirm reachability and the intended count before translating this path to a host renderer.
