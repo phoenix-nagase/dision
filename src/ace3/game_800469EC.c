@@ -774,7 +774,7 @@ void func_8004833C(void)
     for (i = 2; i < 0x20; i++) {
         if (!(~D_800C6FD0[i] & 1) && !(D_800C6FD0[i] & 0x400000)) {
             if (D_800C6ED0[i]->f20 & 0x10000) {
-                d = func_80083DFC(&D_800BCE54->f28->f4, &D_800BCE5C[i]->f8);
+                d = worldDistance(&D_800BCE54->f28->f4, &D_800BCE5C[i]->f8);
             } else {
                 d = 0x8000;
             }
@@ -2983,7 +2983,7 @@ void func_8004D84C(void)
         obj->f48 = rec->f1;
         obj->f8 = rec->f4;
         obj->f18 = rec->f14;
-        D_800C6ED0[i]->f4 = func_80083DFC(&obj->f8, &D_800BCE5C[0]->f8);
+        D_800C6ED0[i]->f4 = worldDistance(&obj->f8, &D_800BCE5C[0]->f8);
         obj->f20.vx = 0;
         obj->f20.vy = 0;
         obj->f20.vz = D_800BCEF8[i].f14->f4;

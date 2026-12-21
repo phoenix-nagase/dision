@@ -265,7 +265,7 @@ int updateTargetRanges(void)
             if ((i & 15) != (D_800BCE54->fC & 15))
                 continue;
         }
-        target->f4 = func_80083DFC(&obj->f8, &self->f8);
+        target->f4 = worldDistance(&obj->f8, &self->f8);
         if (i < 32) {
             if (target->f4 < 0x84D0)
                 target->f0 |= 0x80;
@@ -597,7 +597,7 @@ int chooseObjectParent(s32 slot)
                 continue;
             if (abs((child->f8.vz - candidate->f8.vz) >> 12) > bestDistance)
                 continue;
-            distance = func_80083DFC(&child->f8, &candidate->f8);
+            distance = worldDistance(&child->f8, &candidate->f8);
             if (distance < bestDistance) {
                 best = i;
                 bestDistance = distance;

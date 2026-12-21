@@ -2623,7 +2623,7 @@ void func_800729DC(void)
         VIEW->f2C.vx = a - ua;
         VIEW->f2C.vy = b - t->f10.vy;
         VIEW->f2C.vz = c - t->f10.vz;
-        VIEW->f18 = func_80083DFC(D_800BCE18, pos);
+        VIEW->f18 = worldDistance(D_800BCE18, pos);
     }
     if (D_800BD094->f4 & 0x1F00) {
         Unk800BCE4C *target = D_800BCE5C[D_800BCE1C->objectIndex];

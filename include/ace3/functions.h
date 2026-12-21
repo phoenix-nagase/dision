@@ -440,7 +440,7 @@ Unk800BCF90_33C0 *func_8007FDB4(s32 *, int, int);
 Unk800BCF90_3968 *allocateEffectSlot(void);
 void func_80083054(void *, void *, int, int);
 int func_80083D88(int);
-s32 func_80083DFC(void *arg0, void *arg1);
+s32 worldDistance(void *arg0, void *arg1);
 extern int func_80083F40(int, int, int);
 u_long *func_80084474(u_long *, u_long *, int);
 void func_80089CD8(int, Unk800BCF90_36C4 *);

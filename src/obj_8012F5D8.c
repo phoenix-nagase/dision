@@ -1,3 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/obj_8012F5D8", func_8012F5D8);
+extern u16 D_801CEB78;
+
+void resetVoiceReleaseOffset(void)
+{
+    D_801CEB78 = 0;
+}

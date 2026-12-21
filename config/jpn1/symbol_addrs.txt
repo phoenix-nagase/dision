@@ -415,3 +415,4 @@ spuLastBlock = 0x8019493C;
 spuBlocks = 0x80194940;
 bootSpuBlocks = 0x801CECA0;
 spuRequests = 0x801CEDA8;
+resetVoiceReleaseOffset = 0x8012F5D8; // type:func
