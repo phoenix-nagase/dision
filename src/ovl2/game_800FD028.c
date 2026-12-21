@@ -243,16 +243,16 @@ void func_800FDF64(void)
 {
     ((char *)D_80112DC0[23])[0x33] = 0;
     if (*(int *)(D_800BCE60 + 0x130) & 2) {
-        int a = *(int *)(D_800BCE60 + 0x394);
+        int a = ((Unk800BCE60 *)D_800BCE60)->difficulty;
         if (a < 2) {
-            *(int *)(D_800BCE60 + 0x394) = a + 1;
+            ((Unk800BCE60 *)D_800BCE60)->difficulty = a + 1;
             func_8002DB4C(0x3D);
         }
     }
     if (*(int *)(D_800BCE60 + 0x130) & 1) {
-        int b = *(int *)(D_800BCE60 + 0x394);
+        int b = ((Unk800BCE60 *)D_800BCE60)->difficulty;
         if (b > 0) {
-            *(int *)(D_800BCE60 + 0x394) = b - 1;
+            ((Unk800BCE60 *)D_800BCE60)->difficulty = b - 1;
             func_8002DB4C(0x3D);
         }
     }

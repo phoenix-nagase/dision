@@ -103,7 +103,7 @@ void func_8006D078(void)
     s0->f0 |= 0x1C000;
     r = func_8006CD6C(s0->f48);
     s0->f4E = *(u16 *)(r + 0x84);
-    if (*(int *)((char *)D_800BCE60 + 0x394) >= 2)
+    if (D_800BCE60->difficulty >= 2)
         s0->f4E = 0x1E;
 }
 
@@ -1993,9 +1993,9 @@ void func_80072178(s32 flags)
                 obj->f38.vy = 0;
             if (flags & 0x20) {
                 damage = 5;
-                if (D_800BCE60->f394 <= 0)
+                if (D_800BCE60->difficulty <= 0)
                     damage = 3;
-                if (D_800BCE60->f394 >= 2)
+                if (D_800BCE60->difficulty >= 2)
                     damage = 100;
                 obj->f4E -= damage;
                 D_800BD098->f24 |= 4;

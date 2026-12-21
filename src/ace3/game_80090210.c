@@ -541,18 +541,7 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 
     s = a0->fC;
     if (s < 0)
-    {
-        /* FAKE(dead): a read of lim before it is set, in two arms that are the
-           same; it raises lim's allocation priority over a0's (s5 against s6). */
-        if (lim)
-        {
-            return (u_long *)prim;
-        }
-        else
-        {
-            return (u_long *)prim;
-        }
-    }
+        return (u_long *)prim;
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
@@ -640,6 +629,9 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         a0++;
         s = a0->fC;
     }
+    /* FAKE(dead): keeps the initialized depth limit in s5 and a0 in s6. */
+    if (lim)
+        return (u_long *)prim;
     return (u_long *)prim;
 }
 
@@ -654,18 +646,7 @@ u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 
     s = a0->fC;
     if (s < 0)
-    {
-        /* FAKE(dead): a read of lim before it is set, in two arms that are the
-           same; it raises lim's allocation priority over a0's (s5 against s6). */
-        if (lim)
-        {
-            return (u_long *)prim;
-        }
-        else
-        {
-            return (u_long *)prim;
-        }
-    }
+        return (u_long *)prim;
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
@@ -753,6 +734,9 @@ u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         a0++;
         s = a0->fC;
     }
+    /* FAKE(dead): keeps the initialized depth limit in s5 and a0 in s6. */
+    if (lim)
+        return (u_long *)prim;
     return (u_long *)prim;
 }
 

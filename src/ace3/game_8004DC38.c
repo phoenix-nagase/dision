@@ -107,7 +107,7 @@ void func_8004DC38(void)
             a->f8 = pl->f8;
             a->f8.vz += 0x1000000;
             a->f8.vy -= 0x100000;
-            if (D_800BCE60->f394 >= 2) {
+            if (D_800BCE60->difficulty >= 2) {
                 if (rand() & 1) {
                     a->f8.vx += 0x400000;
                 } else {
@@ -618,7 +618,7 @@ s32 func_8004F570(s32 arg0)
         return 0;
     }
     if (p->f3E == 3) {
-        s32 d = D_800BCE60->f394;
+        s32 d = D_800BCE60->difficulty;
 
         if (d == 3) {
             p->f3E = 1;
@@ -648,7 +648,7 @@ s32 func_8004F570(s32 arg0)
     if (p->f3E == 1) {
         if (p->f40 <= ((Unk800BCF44_10 *)w)->f12) {
             p->f3E = 2;
-            lvl = D_800BCE60->f394 & 3;
+            lvl = D_800BCE60->difficulty & 3;
             ang = (rand() & 0x3FFF) - 0x2000;
             if (k->f0 == 1) {
                 s16 v = k->f14;
@@ -2080,7 +2080,7 @@ s32 func_80053214(s32 arg0, s32 arg1)
     d.vy = (o->f84.vy - o->f8.vy) >> 12;
     d.vz = (o->f84.vz - o->f8.vz) >> 12;
     vectorToPitchYaw(&d, &o->f6C.f10);
-    if (D_800BCE60->f394 == 0 && (o->f0 & 0x80)) {
+    if (D_800BCE60->difficulty == 0 && (o->f0 & 0x80)) {
         spread = 0x258;
     } else if (c->f1 == 0) {
         spread = 0;
@@ -2188,7 +2188,7 @@ s32 func_800535D4(s32 arg0, u32 arg1)
     flags = 0;
     if (c->f0 == 0x11) {
         flags = 0x100;
-        if (D_800BCE60->f394 != 0 || !(o->f0 & 0x80)) {
+        if (D_800BCE60->difficulty != 0 || !(o->f0 & 0x80)) {
             if (c->f1 == 0) {
                 flags = 0x20100;
             } else if (c->f1 == 1) {
@@ -2199,10 +2199,10 @@ s32 func_800535D4(s32 arg0, u32 arg1)
     if (o->f5A == 0) {
         a = c->f12;
         if (o->f0 & 0x80) {
-            if (D_800BCE60->f394 == 0) {
+            if (D_800BCE60->difficulty == 0) {
                 a <<= 1;
             }
-            if (D_800BCE60->f394 >= 2) {
+            if (D_800BCE60->difficulty >= 2) {
                 a >>= 1;
             }
         }
@@ -2643,7 +2643,7 @@ void func_800540E0(void)
                 }
             }
             if (D_800BCE60->f38C == 0x37) {
-                if (D_800BCE60->f394 == 0) {
+                if (D_800BCE60->difficulty == 0) {
                     if (D_800BCE5C[0]->f8.vz > 0x11D28000) {
                         func_80054EBC(D_800BCEAC->f148[1]);
                     }
@@ -3253,7 +3253,7 @@ u8 *func_80055F3C(u8 *arg0)
     u8 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (D_800BCE60->f95C.f3B0[a] != 0) {
+    if (D_800BCE60->f95C.lastRank[a] != 0) {
         func_80054EBC(arg0 + 1);
     } else {
         func_80054EBC(arg0 + *arg0);
@@ -3304,7 +3304,7 @@ u8 *func_800560E4(u8 *arg0)
     s32 a = *arg0++;
     u8 *end = arg0 + *arg0;
     arg0++;
-    if (a == (u8)D_800BCE60->f394) {
+    if (a == (u8)D_800BCE60->difficulty) {
         func_80054EBC(arg0 + 1);
     } else {
         func_80054EBC(arg0 + *arg0);

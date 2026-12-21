@@ -216,7 +216,7 @@ void func_800469EC(void)
         if (p->f3C == 5)
             continue;
         if ((obj->f0 & 0x1C0) != 0x40 && (D_800C6ED0[i]->f0 & 0x2000000) &&
-            D_800BCE60->f394 != 3) {
+            D_800BCE60->difficulty != 3) {
             p->f3D = 5;
             p->f60 = func_800464B0(i);
             continue;
@@ -712,9 +712,9 @@ s32 func_80047D68(s32 i)
     }
     delay = params->f16;
     if (obj->f0 & 0x80) {
-        if (D_800BCE60->f394 == 0)
+        if (D_800BCE60->difficulty == 0)
             delay *= 2;
-        if (D_800BCE60->f394 >= 2) {
+        if (D_800BCE60->difficulty >= 2) {
             delay >>= 1;
             if (delay < 60)
                 delay = 60;
@@ -727,7 +727,7 @@ s32 func_80047D68(s32 i)
         switch (kind) {
         case 1:
         case 4:
-            if (D_800BCE60->f394 == 0 && (obj->f0 & 0x80))
+            if (D_800BCE60->difficulty == 0 && (obj->f0 & 0x80))
                 mode = 0;
             else
                 mode = D_800BCEF8[i].f18->f0;
@@ -744,7 +744,7 @@ s32 func_80047D68(s32 i)
             case 3:
                 if (obj->f0 & 0x40)
                     flags = 0x20202;
-                else if (D_800BCE60->f394 == 3)
+                else if (D_800BCE60->difficulty == 3)
                     flags = 0x20202;
                 else
                     flags = 0x10202;

@@ -355,7 +355,7 @@ int attachObjectLink(s32 child, s32 parent)
         if (p->c == 0xFF) {
             p->c = child;
         } else if (p->d == 0xFF) {
-            if (D_800BCE60->f394 == 0 && parent == 0) {
+            if (D_800BCE60->difficulty == 0 && parent == 0) {
                 return 0xFF;
             }
             objectLinks[parent].d = child;

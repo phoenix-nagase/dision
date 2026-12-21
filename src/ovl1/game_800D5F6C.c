@@ -1449,16 +1449,16 @@ void resetMenuRecords(void)
     for (i = 0; i < 60; i++) {
         Unk800BCE60_95C *q = (Unk800BCE60_95C *)base;
 
-        q->f374[i] = 0;
-        q->f338[i] = 0;
-        q->f2FC[i] = 0;
-        q->f2C0[i] = 0;
-        q->f3B0[i] = 0;
-        q->f1D0[i] = 0xD2F0;
-        q->f158[i] = 0xD2F0;
-        q->fE0[i] = 0xD2F0;
-        q->f68[i] = 0xD2F0;
-        q->f248[i] = 0xD2F0;
+        q->bestRank[3][i] = 0;
+        q->bestRank[2][i] = 0;
+        q->bestRank[1][i] = 0;
+        q->bestRank[0][i] = 0;
+        q->lastRank[i] = 0;
+        q->bestFrames[3][i] = 0xD2F0;
+        q->bestFrames[2][i] = 0xD2F0;
+        q->bestFrames[1][i] = 0xD2F0;
+        q->bestFrames[0][i] = 0xD2F0;
+        q->lastFrames[i] = 0xD2F0;
         q->f4F0[i] = 0;
         q->f5E0[i] = 0;
     }
