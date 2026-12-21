@@ -2059,14 +2059,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E6DC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E7EC);
 
-int func_8005EAB8(int a0, int a1, int a2) {
+void buildRangeThresholds(int a0, int a1, s16 *a2) {
     short *p;
     int d;
     int i;
     int n;
     int v;
 
-    p = (short *)a2;
+    p = a2;
     d = a1 - a0;
     i = 0;
     do {

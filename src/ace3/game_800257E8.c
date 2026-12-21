@@ -28,10 +28,11 @@ typedef struct {
     Unk800BCE60 state;
     u8 pad3238[0x94];
     Unk800BCE50 scene;
-    u8 pad3330[0x18];
+    u8 pad3344[4];
 } GameDisplay;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE60, frameCounter) == 0x28, "frame counter");
 _Static_assert(__builtin_offsetof(Unk800BCE60, sceneIndex) == 0x2C, "scene index");
 _Static_assert(__builtin_offsetof(Unk800BCE60, padInput) == 0x50, "pad input");
 _Static_assert(__builtin_offsetof(Unk800BCE60, input) == 0x120, "axis input");
@@ -40,6 +41,8 @@ _Static_assert(__builtin_offsetof(GameDisplay, control) == 0x150, "control");
 _Static_assert(__builtin_offsetof(GameDisplay, frames) == 0x1D8, "frames");
 _Static_assert(__builtin_offsetof(GameDisplay, state) == 0x2200, "state");
 _Static_assert(__builtin_offsetof(GameDisplay, scene) == 0x32CC, "scene");
+_Static_assert(__builtin_offsetof(GameDisplay, scene.f70) == 0x333C, "pending transition");
+_Static_assert(__builtin_offsetof(GameDisplay, scene.f74) == 0x3340, "pending argument");
 _Static_assert(sizeof(GameDisplay) == 0x3348, "display extent");
 #endif
 
@@ -191,35 +194,27 @@ void beginGameFrame(void)
     ClearOTagR((u_long *)q, 3);
 }
 
-typedef struct {
-    int f0;
-    int f4;
-    char pad[0x1C];
-    int f24;
-    int f28;
-} FrameCounters;
-
 void presentGameFrame(void)
 {
     GameFrame *frame;
     int f0;
-    FrameCounters *p;
+    Unk800BCE60 *p;
 
-    frame = &gameFrames[((FrameCounters *)D_800BCE60)->f4];
+    frame = &gameFrames[D_800BCE60->f4];
     PutDispEnv(frame->display);
     PutDrawEnv(frame->draw);
-    if (~((FrameCounters *)D_800BCE60)->f0 & 4) {
+    if (~D_800BCE60->f0 & 4) {
         DrawOTag(&frame->ot[2]);
     }
-    p = (FrameCounters *)D_800BCE60;
+    p = D_800BCE60;
     f0 = p->f0;
     if (~f0 & 0x20000000) {
         if (~f0 & 0x2000000) {
-            p->f28 = p->f28 + 1;
+            p->frameCounter = p->frameCounter + 1;
         } else {
             p->f0 = f0 & 0xFDFFFFFF;
         }
-        p = (FrameCounters *)D_800BCE60;
+        p = D_800BCE60;
     }
     p->f24 = p->f24 + 1;
 }

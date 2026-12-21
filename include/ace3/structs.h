@@ -362,7 +362,9 @@ typedef struct {
     char pad25C[0xC];
     Unk800BCE54_268 *f268;
     u32 *f26C;
-    char pad270[0x20];
+    char pad270[0x18];
+    s16 *f288;
+    char pad28C[4];
     u16 f290;
     u16 f292;
     char pad294[0xC];
@@ -448,8 +450,8 @@ typedef struct {
 
 typedef struct {
     Unk800BD098_0 *f0;
-    s32 f4;
-    char pad8[0x10];
+    s32 f4, f8, fC, f10;
+    char pad14[4];
     s32 f18;
     s32 f1C;
     s32 f20;
@@ -459,6 +461,11 @@ typedef struct {
     SVECTOR normal;
     s32 f38;
 } Unk800BD098;
+
+typedef struct {
+    s16 file;
+    u8 first, second;
+} StageEntry;
 
 typedef struct {
     s32 f0;
@@ -1233,7 +1240,7 @@ typedef struct {
     u8 f8, f9, fA;
 } PanelCue;
 
-typedef struct { char pad0[4]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; } Unk8003A23C;
+typedef struct { s32 f0, f4, f8, fC, f10, f14; } Unk8003A23C;
 
 /* What the entries of the pointer table at 0x800C6ED0 point to. */
 typedef struct {

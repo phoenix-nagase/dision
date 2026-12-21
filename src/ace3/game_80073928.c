@@ -1160,45 +1160,37 @@ void func_8007754C(Unk800BCE54_28 *p, int flags)
     p->f4C = dz;
 }
 
-void func_80077768(int arg0, int arg1)
+void setCameraScale(Unk800BCE54_28 *view, int scale)
 {
-    int s0 = arg0;
-    int s1 = arg1;
-
-    *(short *)(s0 + 0x24) = (short)s1;
-    func_800A7138(s1);
-    func_8005E7EC(*(short *)(s0 + 0x28), *(short *)(s0 + 0x2A), s1);
+    view->f24 = (short)scale;
+    func_800A7138(scale);
+    func_8005E7EC(view->f28, view->f2A, scale);
 }
 
-int func_800777B0(void *arg0, int arg1, int arg2, int arg3, int arg4)
+int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *thresholds)
 {
-    char *p = arg0;
-    int a = arg1;
-    int b = arg2;
-    int c = arg3;
-
-    if (b < a)
+    if (upper < lower)
         return 0;
 
-    if (a < 1000)
-        a = 1000;
-    if (a >= 31768)
-        a = 31767;
+    if (lower < 1000)
+        lower = 1000;
+    if (lower >= 31768)
+        lower = 31767;
 
-    if (b < 1000)
-        b = 1000;
-    if (b >= 31768)
-        b = 31767;
+    if (upper < 1000)
+        upper = 1000;
+    if (upper >= 31768)
+        upper = 31767;
 
-    func_8005EAB8(a, b, arg4);
+    buildRangeThresholds(lower, upper, thresholds);
 
-    *(short *)(p + 0x28) = a;
-    *(short *)(p + 0x2A) = b;
+    view->f28 = lower;
+    view->f2A = upper;
 
-    if (c == 0)
-        c = *(short *)(p + 0x24);
+    if (scale == 0)
+        scale = view->f24;
 
-    func_80077768((int)p, c);
+    setCameraScale(view, scale);
     return 1;
 }
 

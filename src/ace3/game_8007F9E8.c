@@ -3416,9 +3416,9 @@ void func_80089CD8(int a0, int a1)
         p = a1 + 4;
         if (func_80083DFC((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
             return;
-        func_80083CA4((VECTOR *)p, (Unk800BCE60_28 *)x, 2);
+        func_80083CA4((VECTOR *)p, x, 2);
     } else {
-        func_80083C3C((int)((VECTOR *)(a1 + 4)), (int)((Unk800BCE60_28 *)x), 2);
+        func_80083C3C((int)((VECTOR *)(a1 + 4)), x, 2);
     }
 }
 
@@ -4508,7 +4508,7 @@ void func_8008C0A0(Unk8008C0A0_ctx *a0)
     else
         w = 0;
     *(s32 *)((char *)t + 8) = w;
-    t->f4 = (s32)D_800BCE60->f28;
+    t->f4 = D_800BCE60->frameCounter;
     if (t->f4 & 1) {
         col = 0x333333;
     } else {
@@ -5054,7 +5054,7 @@ void func_8008CEFC(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
 void func_8008D140(Unk8008D140 *a0)
 {
     Unk8008D140_10 *m = &a0->f10;
-    int c = (int)D_800BCE60->f28;
+    int c = D_800BCE60->frameCounter;
     int h;
     s32 k;
 
@@ -5077,7 +5077,7 @@ void func_8008D140(Unk8008D140 *a0)
 void func_8008D244(Unk8008D140 *a0)
 {
     Unk8008D140_10 *m = &a0->f10;
-    int c = (int)D_800BCE60->f28;
+    int c = D_800BCE60->frameCounter;
     int h;
     s32 k;
 
@@ -5100,7 +5100,7 @@ void func_8008D244(Unk8008D140 *a0)
 void func_8008D348(Unk8008D140 *a0)
 {
     Unk8008D140_10 *m = &a0->f10;
-    int c = (int)D_800BCE60->f28;
+    int c = D_800BCE60->frameCounter;
     int h;
     s32 k;
 
@@ -5815,7 +5815,7 @@ void func_8008EB58(void)
     x = -sp->f8 >> 8;
     y = -sp->fC >> 8;
     z = -sp->f10 >> 8;
-    y += (s32)D_800BCE60->f28 << 7;
+    y += D_800BCE60->frameCounter << 7;
     gte_mfc2_n(t, 25);
     x -= t;
     gte_mfc2_n(t, 26);
@@ -6000,7 +6000,7 @@ void func_8008F1B8(void)
     x = -sp->f8 >> 8;
     y = -sp->fC >> 8;
     z = -sp->f10 >> 8;
-    y += (s32)D_800BCE60->f28 << 7;
+    y += D_800BCE60->frameCounter << 7;
     gte_mfc2_n(t, 25);
     x -= t;
     gte_mfc2_n(t, 26);

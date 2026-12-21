@@ -307,6 +307,10 @@ segments:
       - [0xA0340, data]
       - [0xA0380, .data, game_8002A2C0]
       - [0xA0390, data]
+      - [0xA0A58, .data, game_80032518]
+      - [0xA0AFC, data]
+      - [0xA0B08, .data, stage_files]
+      - [0xA0C64, data]
       - [0xA2C18, .data, game_800581C4]
       - [0xA2C48, data]
       - [0xA4824, .data, spu_allocator]
@@ -325,6 +329,8 @@ segments:
       - [0xACB88, data]
       - {start: 0xACBA4, type: .sdata, name: pad_cd_state, linker_section_order: .data}
       - [0xACBB4, data]
+      - {start: 0xACBC0, type: .sdata, name: pause_rects, linker_section_order: .data}
+      - [0xACBE0, data]
       - {start: 0xACDD4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
