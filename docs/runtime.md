@@ -1688,3 +1688,19 @@ rotation fields starting at +8.
   values leave the previous preset in place. The three sample IDs feed
   the channel initializers. Each preset ends with four parameter pairs
   whose first bytes are read individually by 0x8002F9AC.
+
+### Projected part packets
+
+- The quad writers at 0x800628BC and 0x80062A38 read a count followed
+  by six-word or nine-word records. The projected coordinate array has
+  165 packed words before the halfword depths. Keep a quad if the first
+  clip result is positive or the second is negative.
+- The quad writers average four signed depths before applying the supplied
+  shift. The flat writer accepts depths from 16 and the shaded writer from
+  31. Both reject depths at or above 0x77F8. The final record word packs
+  the last two UV pairs. The two packets occupy 10 and 13 words.
+- The shaded triangle path at 0x80062D68 takes eight words per record
+  and uses MAC0 after AVSZ3, shifted by the part shift plus 10.
+  It accepts the same depth interval as shaded quads. Only accepted
+  triangles advance the cursor by 10 words. The ordering table keeps
+  the low 24 address bits, so a native renderer needs a packet mapping.
