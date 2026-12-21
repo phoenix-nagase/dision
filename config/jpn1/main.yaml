@@ -229,18 +229,18 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x801CE908, name: after_voice_state}
       - {start: 0x74F88, type: .bss, vram: 0x801CE910, name: voice_registers}
       - {start: 0x74F88, type: bss, vram: 0x801CEA90, name: after_voice_registers}
-      - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: libsnd_vs_vab}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: vab_state}
       - {start: 0x74F88, type: bss, vram: 0x801CEC08, name: before_vab_sizes}
-      - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: libsnd_vs_vtb}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: vab_sizes}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC50, name: libsnd_vm_init}
       - {start: 0x74F88, type: bss, vram: 0x801CEC54, name: before_vab_addresses}
-      - {start: 0x74F88, type: .bss, vram: 0x801CEC58, name: libsnd_vs_vh2}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC58, name: vab_addresses}
       - {start: 0x74F88, type: bss, vram: 0x801CEC98, name: after_vab_addresses}
       - {start: 0x74F88, type: .bss, vram: 0x801CECA0, name: spu_blocks}
       - {start: 0x74F88, type: .bss, vram: 0x801CEDA8, name: spu_requests}
       - {start: 0x74F88, type: bss, vram: 0x801CEDBC, name: after_spu_requests}
       - {start: 0x74F88, type: .bss, vram: 0x801CEDC8, name: pad_interrupt}
       - {start: 0x74F88, type: bss, vram: 0x801CEDE0, name: after_pad_interrupt}
-      - {start: 0x74F88, type: .bss, vram: 0x801CEDF8, name: libpad_waitrc2}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEDF8, name: pad_timer}
 
   - [0x75000]

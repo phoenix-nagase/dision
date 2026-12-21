@@ -144,7 +144,7 @@ split: $(CONFIG)
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
-ACE3_G0 := spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
+ACE3_G0 := pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
            libspu_s_m_util libspu_s_srmp libspu_s_sra libspu_s_srd libspu_s_srv \
@@ -171,7 +171,8 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # Choose by object. For example, VSync matches GCC 2.7.2-psx, while
 # the LIBC2 comparison routines need the CDK build below.
 # These units own their tentative definitions in BSS.
-SDK_STORAGE := spu_blocks spu_requests ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
+SDK_STORAGE := pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
+               spu_blocks spu_requests ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=
@@ -203,9 +204,9 @@ $(CDK_OBJS): CC1FLAGS += -mmips-as
 # them with the shared memcpy prototype. Game units still need built-in abs.
 $(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-builtin
 
-# WAITRC2 owns two adjacent words. Keep its BSS at eight bytes in both programs.
-RC2_OBJS := $(BUILD)/src/libpad_waitrc2.c.o $(BUILD)/src/ace3/libpad_waitrc2.c.o
-$(RC2_OBJS): GAS_CFLAGS += -no-pad-sections
+# The next string pool follows the 0x44 bytes in VSYNC.OBJ immediately.
+# Leave the native .rdata output unpadded in both links.
+$(BUILD)/src/libetc_vsync.c.o $(BUILD)/src/ace3/libetc_vsync.c.o: GAS_CFLAGS += -no-pad-sections
 
 # maspsx expands division with its checks in every unit (MASPSXFLAGS
 # above), so no unit is listed here; tools/permute.py reads this line.

@@ -1,8 +1,6 @@
 #include "common.h"
 #include "vab.h"
 
-unsigned int vabBodySize[VAB_SLOTS] __attribute__((section(".bss"))) = {0}; /* FAKE(section): cleared SDK storage. */
-
 extern int SpuSetTransferMode(int);
 extern unsigned int SpuSetTransferStartAddr(unsigned int);
 extern unsigned int SpuWrite(unsigned char *, unsigned int);

@@ -1,8 +1,6 @@
 #include "common.h"
 #include "vab.h"
 
-unsigned char vabState[VAB_SLOTS] __attribute__((section(".bss"))) = {0}; /* FAKE(section): cleared SDK storage. */
-
 extern void SpuFree(unsigned int);
 
 void SsVabClose(short vab)
