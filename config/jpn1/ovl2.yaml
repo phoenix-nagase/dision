@@ -91,6 +91,8 @@ segments:
       - [0x3EEDC, data]
       - [0x3EEF8, .data, draw_completions]
       - [0x3F084, data]
+      - [0x3F1E8, .data, menu_banks]
+      - [0x3F200, data]
       - [0x3F308, .data, menu_end_steps]
       - [0x3F324, data]
       - [0x3F998, .data, game_800EBD48]

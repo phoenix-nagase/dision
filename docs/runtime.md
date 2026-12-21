@@ -424,6 +424,15 @@ initialization and frame handlers at `8010ED10`. The panel's own state
 indexes a separate six-entry table at `8010ECF8`. Its three text lines
 come from a 37-row table. The renderer clamps the index to 1 through 36.
 
+Banks 3 and 4 follow the same two halfword indices. The four steps at
+`8010B1D0` include a fade with RGB (143, 135, 83) scaled by the timer
+over 30 ticks. When the timer finishes, step 2 handles stage 0x10 specially
+and remaps 0x25 to 0x39 and 0x2A to 0x38. The two steps at `8010B1E0`
+first select slot 1 and then wait for input bit 0x10 with mask 0x2F
+clear in the other input word. They select bank 5, slot 0 on acceptance.
+The dispatcher ignores callback return registers. In particular, the 1
+in v0 at 800E65F8 is the slot index being stored.
+
 The chart has five spokes and a closed perimeter. Relative to its origin
 at (236, 308), the first five stat bytes map to spokes 1, 2, 4, 5 and 3.
 A value of 15 reaches the endpoint. Interpolation uses 25 ticks and
