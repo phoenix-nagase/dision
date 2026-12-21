@@ -22,6 +22,15 @@ typedef struct {
 typedef struct { u8 f0; u8 f1; s16 f2; } PanelIndicator;
 typedef struct { PanelIndicator cue; s32 f4; } Unk800BCFD8;
 
+/* One entry of a background-music list. */
+typedef struct Track {
+    s16 id;
+    s16 fade;
+    s16 time;
+    s16 skip;
+    struct Track *next;
+} Track;
+
 typedef struct {
     u8 opcode, stage;
     s16 f2;

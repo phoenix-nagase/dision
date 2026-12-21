@@ -1720,3 +1720,22 @@ rotation fields starting at +8.
 - The cell renderer reads a repeating pattern of 16 rows with two
   32-bit words per row. Each word contains eight four-bit colour indices
   in low-to-high order. The row index wraps after subtracting six.
+
+### Mission and replay music
+
+The mission selector at 80056964 reads a byte from 800B23D8. The 64 bytes
+before the next object all index the 41 list heads at 800B2334. Trailing
+zeros do not establish how many missions are playable. Of 43 records at
+800B2124, records 19 and 37 advance once and the others loop back to
+themselves. The separate 08E7 record at 800B2328 has no successor.
+
+Replay setup at 8007F448 uses the first of seven looping records at
+800B4334 by default. On the mission path it checks the selected track ID
+and falls back on a zero result to entry 1 plus the signed mission
+remainder modulo six. Preserve the high ID bits when queuing playback.
+Rebuild the links by record index on hosts with wider pointers. The disc
+stride is 12 bytes and the last word is a target address.
+
+The preceding channel offsets are four vectors at 800B4124 and 31 pairs
+at 800B4144. The wide path at 8007C9E8 loads only the packed XY word
+in the rotation loop. Loading a full vector there would also overwrite Z.

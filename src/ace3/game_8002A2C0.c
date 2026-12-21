@@ -837,15 +837,6 @@ s32 stepStreamRead(StreamCommand *cmd)
     return 0;
 }
 
-/* One entry of a background-music list, and the command that walks it. */
-typedef struct Track {
-    s16 id;
-    s16 fade;
-    s16 time;
-    s16 skip;
-    struct Track *next;
-} Track;
-
 /* Steps one background-music command: 0 starts the stream for the current
  * track entry, 1 fades it in, 2 waits for the end and moves to the next entry.
  * Returns 1 when the list is finished. */

@@ -5,6 +5,8 @@
 
 #include "structs.h"
 
+extern Track *missionTrackLists[41];
+
 /* Drive state, current request and stream channels. */
 Unk800BCBA8 *D_800BCBA8;
 Unk800BCBAC *D_800BCBAC;
