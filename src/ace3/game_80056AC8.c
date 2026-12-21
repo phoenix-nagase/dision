@@ -78,7 +78,7 @@ void func_80056B88(Unk80056B88 *arg0)
     D_800BD048->f3 = 0;
 }
 
-void func_80056C9C(void)
+void func_80056C9C(s32 result)
 {
     D_800BD048->f4 = 1;
 }
@@ -483,7 +483,7 @@ void func_80057BBC(void)
     }
 }
 
-void func_80057CC4(void)
+void func_80057CC4(s32 result)
 {
     D_800BCD8C->f8 = 0;
 }
@@ -513,7 +513,7 @@ s32 func_80057CD0(void)
     if (D_800BCD8C->f4 != 0 && n != 0) {
         D_800BCD8C->f0 = func_80027410(func_8002C5E0(n));
         D_800BCD8C->f8 = 1;
-        func_8002C7AC(n, D_800BCD8C->f0, func_80057CC4);
+        enqueueStreamRead(n, D_800BCD8C->f0, func_80057CC4);
     } else {
         D_800BCD8C->f0 = 0;
         D_800BCD8C->f4 = 0;

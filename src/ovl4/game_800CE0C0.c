@@ -234,7 +234,7 @@ extern int D_800D1520;
 extern char D_800D14F8[];
 extern void func_800CE218(u8 *s);
 extern int func_8002C6A8(int, int);
-extern int func_8002C8D8(char *, int, int);
+extern void func_8002C8D8(char *, int, void (*)(s32));
 
 int func_800CE808(u8 *script, u8 **strings)
 {

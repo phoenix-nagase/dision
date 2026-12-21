@@ -2983,7 +2983,6 @@ int func_8010817C(int a0, int a1, int a2, int *a3)
     return s[1];
 }
 
-extern char D_8009B904[];
 
 void func_80108298(void)
 {

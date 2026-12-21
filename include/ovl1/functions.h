@@ -20,13 +20,13 @@ extern int func_8002B528(void);
 extern s32 func_8002C580(s32);
 extern s32 func_8002C63C(s32 *, s32);
 extern void func_8002C6A8(s32, s32);
-extern void func_8002C82C(s32 *, s32, s32, void (*)(void));
-extern void func_8002C8D8(Unk800DD9D0_7C *, s32, s32);
+extern void func_8002C82C(s32 *, s32, s32, void (*)(s32));
+extern void func_8002C8D8(Unk800DD9D0_7C *, s32, void (*)(s32));
 extern void func_8002D96C(char *);
 extern void func_8002DA94(void);
 extern void func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */
-extern void D_8009B904(void);
+extern void D_8009B904(s32 result);
 extern void func_800A2098(int);
 extern s32 func_800AA8E0(RECT *rect, u_long *p);
 /* The game program's SetDrawMode. */

@@ -25,7 +25,8 @@ typedef struct {
     u8 opcode, stage;
     s16 f2;
     void *data;
-    s32 f8, fC, f10;
+    s32 f8, fC;
+    void (*complete)(s32);
 } StreamCommand;
 
 typedef struct {
@@ -33,12 +34,7 @@ typedef struct {
     s32 f4;
     StreamCommand commands[16];
     s32 priorityActive;
-    u8 opcode;
-    u8 stage;
-    u8 pad14E[2];
-    s32 argument;
-    u8 pad154[8];
-    s32 f15C;
+    StreamCommand priority;
     s32 f160;
     s32 f164;
     s32 readDone;
@@ -482,11 +478,11 @@ typedef struct {
 
 typedef struct {
     s32 f0;
-    char pad4[4];
+    VECTOR *position;
     SVECTOR *angles;
     char padC[4];
     SVECTOR *f10;
-    char pad14[0x18];
+    s32 f14, f18, count, f20, marks, dim;
     s32 f2C;
     char pad30[4];
     Unk800BCE54_28 *f34;
@@ -517,9 +513,9 @@ typedef struct {
 typedef struct {
     u32 flags;
     s32 altitude;
-    char pad8[4];
+    s32 f8;
     s32 gauge;
-    char pad10[12];
+    s32 count, marks, dim;
     u8 lineR, lineG, lineB, pad1F;
     u8 r, g, b, pad23;
     s16 color;
@@ -533,8 +529,13 @@ typedef struct {
 } AltitudePackets;
 
 typedef struct {
+    SPRT sprites[5];
+    POLY_F4 quads[2];
+} HudPackets;
+
+typedef struct {
     DR_TPAGE page;
-    char f8[0x94];
+    HudPackets f8;
     AltitudePackets altitude;
     SPRT f1B8[7];
     Unk8005D844 f244[10];
@@ -1094,9 +1095,11 @@ typedef struct {
     s32 f14;
     s32 f18;
     s32 f1C;
-    char pad20[0x14];
+    s32 f20;
+    s32 f24[4];
     u8 f34[4];
     s32 f38[4];
+    u8 f48[4];
 } Unk800BCEB0;
 
 typedef struct { s32 f0; s16 f4[4]; s16 fC[4]; u8 f14[4]; } Unk800BD020;

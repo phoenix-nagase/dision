@@ -28,7 +28,6 @@ Unk800BCEFC *D_800BCEFC;
 Unk800BD020 *D_800BD020;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BCEF8 *D_800BCEF8;
-Unk800BCEB0 *D_800BCEB0;
 extern Unk800B29F4 *D_800B29F4[];
 extern u16 *D_800B2334[];
 s32 D_800BCEA8;
@@ -3537,7 +3536,7 @@ void func_80056A10(void)
     func_8002C8D8(D_800B2328, 0, 0);
 }
 
-void func_80056A44(void)
+void func_80056A44(s32 result)
 {
     D_800BD01C = 1;
 }
@@ -3547,7 +3546,7 @@ s32 func_80056A54(s32 arg0, s32 arg1)
     func_8002C71C(0);
     if (arg1 != 0xFF) {
         Unk800B29F4 *p = D_800B29F4[arg0];
-        func_8002C8D8(&p[arg1], 1, (int)func_80056A44);
+        func_8002C8D8(&p[arg1], 1, func_80056A44);
         return arg1;
     }
 }

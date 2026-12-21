@@ -27,8 +27,6 @@ extern LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
 extern int func_8002C63C(int, int);
-extern void func_8002C82C(int, int, int, char *);
-extern char D_8009B904[];
 extern void (*D_8010984C[])(int);
 typedef struct {
     int w[6];
@@ -40,7 +38,7 @@ extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
 extern char D_800CD688[];
 extern int func_8002C580(int);
-extern void func_8002C8D8(int, int, int);
+extern void func_8002C8D8(int, int, void (*)(s32));
 extern void func_8002C6F4(int);
 extern void func_8002C71C(int);
 extern Ovl2Unk80112E14 *D_80112E14;
@@ -2140,7 +2138,7 @@ void func_800FC5A8(void) {
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC600);
 
-void func_800FC750(void)
+void func_800FC750(s32 result)
 {
     D_80112E18->f4 = 1;
 }

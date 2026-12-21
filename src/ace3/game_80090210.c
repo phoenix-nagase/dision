@@ -4838,7 +4838,7 @@ int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *
     return (int)d;
 }
 
-void func_8009B6AC(void)
+void func_8009B6AC(s32 result)
 {
     D_800BD0C8 = 0;
 }
@@ -4920,7 +4920,7 @@ int func_8009B7CC(int overlay, int loadAddress)
     return 0x2000000;
 }
 
-void func_8009B904(void)
+void func_8009B904(s32 result)
 {
     D_800BCE60->f44 = 0;
 }

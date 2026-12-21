@@ -134,7 +134,7 @@ void func_80025EA0(void)
     int b;
 
     b = func_80027478(func_8002C5E0(0));
-    func_8002C7AC(0, (s32 **)b, 0);
+    enqueueStreamRead(0, (void *)b, 0);
     func_8002C580(0);
     a = (int *)relocateOffsetList((void *)b);
     func_8002D96C(a[4]);

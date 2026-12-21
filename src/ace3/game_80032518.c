@@ -1430,7 +1430,7 @@ void func_80035740(s32 arg0)
     }
 }
 
-void func_800357B4(void)
+void func_800357B4(s32 result)
 {
     D_800BCBE0->f8 = 0;
 }
@@ -1478,7 +1478,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800358F8);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035A38);
 
 extern int func_8002C63C(int *, int);
-extern void func_8002C82C(int *, int, int, int);
+extern void func_8002C82C(int *, int, int, void (*)(s32));
 
 int loadSecondStageFile(void)
 {
@@ -1487,7 +1487,7 @@ int loadSecondStageFile(void)
     D_800BCE50->f60 = secondStageFiles[D_800BCE60->f38E];
     t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, (int)t, (int)func_800357B4);
+    func_8002C82C(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     func_800357C0();
     return 0x4000000;
 }
@@ -1514,7 +1514,7 @@ int loadStageEntry(void)
     D_800BCE50->f60 = stageEntries[D_800BCE60->f3A6].file;
     t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
-    func_8002C82C(&D_800BCE50->f60, 1, (int)t, (int)func_800357B4);
+    func_8002C82C(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     func_800357C0();
     return 0x4000000;
 }
@@ -1841,7 +1841,6 @@ void func_80037108(void)
 }
 
 Unk800BCEB4 *D_800BCEB4;
-Unk800BCEB0 *D_800BCEB0;
 s32 D_800BCED0;
 s32 D_800BCED4;
 s32 D_800BCED8;
@@ -1857,9 +1856,6 @@ int func_800304CC(void);
 void func_80042524(void);
 void func_8004596C(void);
 void func_80056234(s32 arg0, s32 arg1);
-
-/* The parts of what D_800BCEB0 points to that func_800371C4 reads. */
-typedef struct { char pad0[0x24]; s32 f24[4]; char pad34[0x14]; u8 f48[4]; } Unk800371C4;
 
 s32 func_800371C4(void)
 {
@@ -1902,7 +1898,7 @@ s32 func_800371C4(void)
             setPlayerCameraMode(D_800BCE60->f39F);
             func_80032F18(4, D_800BCE54->f8);
             D_800BCE60->f0 &= ~0x10000000;
-            selectDisplayMessage(((Unk800371C4 *)D_800BCEB0)->f48[D_800BCE54->f8]);
+            selectDisplayMessage(D_800BCEB0->f48[D_800BCE54->f8]);
         }
     } else if (mode & 4) {
         if (func_8006CB30() & 0x7000) {
@@ -1912,7 +1908,7 @@ s32 func_800371C4(void)
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
             func_8002C71C(0);
-        } else if (D_800BCEB4->f10 == ((Unk800371C4 *)D_800BCEB0)->f24[D_800BCE54->f8]) {
+        } else if (D_800BCEB4->f10 == D_800BCEB0->f24[D_800BCE54->f8]) {
             D_800BCEB4->f2A = 5;
             D_800BCEB4->f29 = 9;
             func_80032F18(8, 4);
@@ -1938,7 +1934,7 @@ s32 func_800371C4(void)
             }
             func_8002C71C(0);
         }
-        n = ((Unk800371C4 *)D_800BCEB0)->f24[D_800BCE54->f8] - D_800BCEB4->f10;
+        n = D_800BCEB0->f24[D_800BCE54->f8] - D_800BCEB4->f10;
         if (n == 0x708) {
             selectDisplayMessage(0xA);
             D_800BCEB4->f1C = 1;
@@ -2390,7 +2386,7 @@ void func_80038B2C(void)
     func_8002CBCC();
     func_80056198();
     func_8004CE9C();
-    func_8005B648();
+    resetSavedPose();
     func_8004856C();
     func_80038A6C();
     func_80038AD4();

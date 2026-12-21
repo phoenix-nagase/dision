@@ -97,7 +97,7 @@ int func_800393B8(int a)
     return a;
 }
 
-void func_80039420(void)
+void func_80039420(s32 result)
 {
     D_800BCF78 = 1;
 }
@@ -111,7 +111,7 @@ int D_800BCF64, D_800BCF6C, D_800BCF70;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 extern void func_800798EC(void);
-extern void func_800304F4(void);
+extern int func_800304F4(void);
 extern void func_800849EC(void);
 extern void func_8007DA1C(void);
 

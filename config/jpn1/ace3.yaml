@@ -306,7 +306,8 @@ segments:
       - [0xA01E0, .data, game_80028848]
       - [0xA0340, data]
       - [0xA0380, .data, game_8002A2C0]
-      - [0xA0390, data]
+      - [0xA0390, .data, stream_handlers]
+      - [0xA03AC, data]
       - [0xA0A58, .data, pause_sprites]
       - [0xA0AFC, data]
       - [0xA0B08, .data, stage_files]
@@ -364,7 +365,6 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C65FC, name: after_reverb}
       - {start: 0xACE40, type: .bss, vram: 0x800C6610, name: slot_channels}
       - {start: 0xACE40, type: .bss, vram: 0x800C6620, name: slot_origin}
-      - {start: 0xACE40, type: bss, vram: 0x800C662C, name: after_origin}
       - {start: 0xACE40, type: .bss, vram: 0x800C6630, name: tracked_slots}
       - {start: 0xACE40, type: bss, vram: 0x800C68A0, name: after_slots}
       - {start: 0xACE40, type: .bss, vram: 0x800C68E0, name: object_tables}
