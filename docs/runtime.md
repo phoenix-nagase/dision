@@ -1231,3 +1231,39 @@ to Y and skips the character counter increment. The supported interval is
 space. Otherwise every character advances six pixels. Flags 2, 4 and 8 apply
 the pulse, bright sweep and dark sweep in that order. Each rendered glyph
 links one sprite. A final draw mode is linked even for an empty string.
+
+## Radar packets and target distances
+
+At 8003E69C the player position selects a 128-unit window on a 256-unit
+map. The origin clamps to 0 through 128. Seven textured quads use half
+that origin as their UV offset. The four eight-byte arrays at 800BCC70
+each have one unused trailing byte. The two heading quads share the
+middle endpoint across iterations. Preserve the signed right shift of
+each table sample by ten bits.
+
+The map checks slots 2 through 63 twice. Slots with flag 0x100 go first,
+with an opaque red tile offset by one pixel on both axes. The second
+pass chooses translucent blue, yellow or grey by object flags. Both
+passes reject projected coordinates outside 0 through 127.
+
+At 8003F2CC the selected slot alone can advance to state 2 or 3 in
+the scanned range. At 8003F520 a nonzero state other than 1 with a
+distance record consumes four sprites at once. The allocation at
+8003ECBC ends after the four sprites at offset 0x1508. Check slots 0
+and 1 and the counter before assuming that capacity is safe on a host.
+The first digit uses the entire thousands quotient of the shifted
+distance. Only the remaining three digits use a remainder by ten.
+
+## Overlay 2 grid and page 14
+
+At 800DE79C both packet banks receive 273 translucent cells and a
+separate opaque cursor each. At 800E14D0 the intersection of the 32
+column masks at 8010AD2C and the live words at offset 0xF0 selects
+cells. The masks contain 273 set bits in total, bounding the packet
+count even when every live bit is set.
+
+Page 14 dispatches its third step through 8010B2DC. Results 2 and 6
+switch to page 3, step 0 and bypass both input checks. Result 0 keeps
+the current page and also skips both checks. The dispatcher ignores the
+return register. Use a void callback on the host and preserve the two
+independent checks for other results.

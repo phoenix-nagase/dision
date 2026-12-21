@@ -3431,7 +3431,54 @@ void func_800DE73C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE79C);
+typedef struct {
+    char pad0[0x170];
+    s16 timer, mode;
+    u16 word, bit;
+    POLY_FT4 cells[2][273];
+    POLY_FT4 cursor[2];
+} MenuTimer;
+
+void initMenuGrid(void)
+{
+    int i, k;
+    volatile int *p;
+    POLY_FT4 *q;
+
+    p = D_80112DC0;
+    for (i = 0; i < 0x20; i++) {
+        p[0x3C] = 0;
+        p[0x1C] = 0;
+        p++;
+    }
+    ((MenuTimer *)D_80112DC0)->timer = 0;
+    ((MenuTimer *)D_80112DC0)->mode = 0;
+    OVL2_F5C[2] = 0;
+    for (k = 0; k < 2; k++) {
+        q = ((MenuTimer *)D_80112DC0)->cells[k];
+        for (i = 0; i < 273; i++, q++) {
+            setPolyFT4(q);
+            setSemiTrans(q, 1);
+            q->r0 = 0x80; q->g0 = 0x80; q->b0 = 0x80;
+            q->u0 = 0xF0; q->v0 = 0x7E;
+            q->u1 = 0xF8; q->v1 = 0x7E;
+            q->u2 = 0xF0; q->v2 = 0x8A;
+            q->u3 = 0xF8; q->v3 = 0x8A;
+            q->tpage = 0x47;
+            q->clut = 0x2D8;
+        }
+        q = &((MenuTimer *)D_80112DC0)->cursor[k];
+        setPolyFT4(q);
+        setSemiTrans(q, 0);
+        q->r0 = 0x80; q->g0 = 0x80; q->b0 = 0x80;
+        q->u0 = 0xD4; q->v0 = 0x1B;
+        q->u1 = 0xE0; q->v1 = 0x1B;
+        q->u2 = 0xD4; q->v2 = 0x2F;
+        q->u3 = 0xE0; q->v3 = 0x2F;
+        q->tpage = 7;
+        q->clut = 0x358;
+    }
+}
 
 int func_800DE8F0(void) {
     return D_80112DC4[2];
@@ -4245,12 +4292,6 @@ void func_800E11EC(void) {
 }
 
 extern short D_8010ADAC[][2];
-
-typedef struct {
-    char pad0[0x170];
-    s16 timer, mode;
-    u16 word, bit;
-} MenuTimer;
 
 void func_800E11F4(int mode, int timer)
 {
@@ -7514,7 +7555,64 @@ int func_800EA8AC(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EAC04);
+/* PROTO: the page dispatcher ignores the result. The live result register keeps the branch delay slot empty. */
+int updateMenuPage14(void)
+{
+    int i, r, m;
+
+    m = func_800DEE84(2);
+    r = func_800E267C(DF8->f4);
+    func_800E6C4C(DF8->f6, DF8->f5, DF8->fA);
+    OVL2_F5C[1] = 0x40;
+    for (i = 0; i < 6; i++) {
+        if (DF8->f6 == i) {
+            if (OVL2_CX->f124 & 0x10) {
+                OVL2_F5C[i + 2] = 3;
+            } else {
+                OVL2_F5C[i + 2] = 0;
+            }
+        } else {
+            OVL2_F5C[i + 2] = 1;
+        }
+    }
+    OVL2_F5C[9] = DF8->f6 + 1;
+    OVL2_F5C[0x1E] = DF8->f6 + 1;
+    if (r == 2 || r == 6) {
+        DF8->f0 = 3;
+        DF8->f1 = 0;
+    } else if (r != 0) {
+        if ((OVL2_CX->f12C & 0x40) || m == 0) {
+            if (m != 0 && m != 3) {
+                func_800DEE08(2, 3, -1, -1);
+                func_800DEE08(4, 3, -1, -1);
+                DF8->f3 = 1;
+                func_8002DB4C(0x3C);
+            } else {
+                if (DF8->f3 == 1) {
+                    func_800DEE08(2, 0, 0, 0);
+                    func_800DEE08(4, 0, 0, 0);
+                    DF8->f0 = 0xF;
+                    DF8->f1 = 0;
+                }
+            }
+        }
+        if (((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) || m == 0) {
+            if (m != 0 && m != 3) {
+                func_800DEE08(2, 3, -1, -1);
+                func_800DEE08(4, 3, -1, -1);
+                DF8->f3 = 2;
+                func_8002DB4C(0x3B);
+            } else {
+                if (DF8->f3 == 2) {
+                    func_800DEE08(2, 0, 0, 0);
+                    func_800DEE08(4, 0, 0, 0);
+                    DF8->f0 = 0xD;
+                    DF8->f1 = 0;
+                }
+            }
+        }
+    }
+}
 
 void func_800EAF44(void)
 {

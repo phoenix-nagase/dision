@@ -515,3 +515,6 @@ detailStages = 0x80112228;
 detailPictures = 0x80112330;
 fontCostFormat = 0x800CC038;
 loadSampleBank = 0x8002D96C; // type:func absolute:True
+initMenuGrid = 0x800DE79C; // type:func
+updateMenuPage14 = 0x800EAC04; // type:func
+menuGridMasks = 0x8010AD2C;
