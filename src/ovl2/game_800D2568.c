@@ -4154,7 +4154,24 @@ void func_800E0F88(int x, int y, int w, int h)
     addPrim(&ot[((short *)c[0xF])[7] + 1], p);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1040);
+void drawMenuTile(int x, int y, int w, int h, u8 abe)
+{
+    TILE *p = (TILE *)OVL2_GS->f274;
+    u_long *ot;
+
+    OVL2_GS->f274 = (int)(p + 1);
+    ot = (u_long *)OVL2_GS->f8 + 8;
+    setTile(p);
+    setSemiTrans(p, abe);
+    p->r0 = 0x60;
+    p->g0 = 0x60;
+    p->b0 = 0x60;
+    p->x0 = x;
+    p->y0 = y;
+    p->w = w;
+    p->h = h;
+    addPrim(&ot[((s16 *)D_80112DC0[0xF])[7] + 1], p);
+}
 
 void func_800E1118(int abr)
 {

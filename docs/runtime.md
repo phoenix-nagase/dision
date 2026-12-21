@@ -785,3 +785,17 @@ Both terrain wrappers pass a 12-byte translation and model record followed by a 
 `drawLetterbox` emits 13 words for a positive amount. Ordering-table slot 0xFFF narrows the draw area. Slot 1 restores the full page and draws the two black bars. At full strength these occupy 32 lines at the top and 48 at the bottom. Preserve the length byte when updating a 24-bit link.
 
 Overlay 2 splits one 256-byte allocation into two arrays of 32 guest addresses. A separate table at context offset 0x250 requests only four bytes at 0x800FC31C. The loop at 0x800FC338 stores 64 addresses of consecutive 28-byte allocations there. With the word-aligned bump allocator, slots 1 through 63 overlap exactly the first nine blocks. Slot 8 is later overwritten with menu data. Model this alias within a bounded guest arena until its lifetime is understood. A host array of one pointer cannot safely reproduce these writes.
+
+## Radar markers and overlay drawing
+
+Both radar lists use 12-byte records. The 64 object slots include a distance at offset 8. The 32 secondary slots share the sprite fields in the first eight bytes. Bit 0 enables emission, bit 3 selects the small marker and bit 4 supplies brightness from the lock byte. Bit 2 dims the marker to one eighth when bit 1 of the frame word at context offset 0xC is set.
+
+The radar packet buffer has 64 initialized sprites starting at offset 0x18. Each visible contact consumes one sprite, centered by subtracting half its width and height. The emitter has no capacity check. The input array sizes alone do not establish how many markers can be visible together. Check the live count before sizing host buffers.
+
+The heading arrow rotates three points by the difference between object and view yaw in 14-bit angle units. It emits two green line segments with a shared tip. The two callers of the radar style setup at 0x8004ECC4 ignore its return register. Treat it as a side effect on the record in a port.
+
+Overlay 2 uses a 16-byte gray tile in drawMenuTile. Its ordering-table slot is the signed layer plus nine words from the base. The final argument controls semitransparency.
+
+### Unresolved overlay renderer call
+
+At 0x800E68CC the overlay calls the resident renderer with the horizontal window center still in a3. The resident code copies a3 into s2 at 0x80068354 and stores zero through it at 0x80068374. The resident caller at func_8003342C passes a work array there. No direct call or literal pointer to 0x800E67AC was found in the resident and overlay 2 images. Reachability remains unresolved. Do not interpret that coordinate as a host pointer.

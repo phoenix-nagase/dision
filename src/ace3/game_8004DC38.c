@@ -451,25 +451,26 @@ s32 func_8004EBA4(s32 arg0, Unk800BCF2C *arg1)
     }
 }
 
+/* Both callers discard the result. A void declaration fills the last branch delay slot. */
 s32 func_8004ECC4(s32 arg0, Unk800BCF2C *arg1)
 {
-    Unk800C6A60 *p = &D_800C6A60[arg0];
+    RadarBlip *p = &D_800C6A60[arg0];
     if (arg1->f5 == 1) {
-        p->f0 |= 0x10;
+        p->flags |= 0x10;
     }
     if (arg1->f4 == 0) {
-        p->f1 = 0;
+        p->style = 0;
     } else if (arg1->f4 == 1) {
-        p->f1 = 1;
+        p->style = 1;
     }
     if (D_800C6FD0[arg0] & 0x100) {
-        p->f2 = 1;
+        p->color = 1;
     } else if (D_800BCE5C[arg0]->f0 & 0x40) {
-        p->f2 = 2;
+        p->color = 2;
     } else if (D_800BCE5C[arg0]->f0 & 0x100) {
-        p->f2 = 3;
+        p->color = 3;
     } else {
-        p->f2 = 0;
+        p->color = 0;
     }
 }
 
@@ -2882,12 +2883,12 @@ u8 *func_80054EBC(u8 *p)
                 D_800BCE5C[(u8)a]->f0 &= ~0x1C0;
                 D_800BCE5C[(u8)a]->f0 |= 0x80;
                 D_800C67A0[(u8)a]->f5 = 1;
-                D_800C6A60[(u8)a].f2 = 1;
+                D_800C6A60[(u8)a].color = 1;
                 D_800C6FD0[(u8)a] &= ~0x200;
             } else if (*p == 0) {
                 D_800C6FD0[(u8)a] &= ~0x100;
                 D_800C67A0[(u8)a]->f5 = 0;
-                D_800C6A60[(u8)a].f2 = 0;
+                D_800C6A60[(u8)a].color = 0;
             }
             p++;
             break;
@@ -2898,7 +2899,7 @@ u8 *func_80054EBC(u8 *p)
                 D_800BCE5C[(u8)a]->f0 &= ~0x1C0;
                 D_800BCE5C[(u8)a]->f0 |= 0x40;
                 D_800C67A0[(u8)a]->f5 = 3;
-                D_800C6A60[(u8)a].f2 = 2;
+                D_800C6A60[(u8)a].color = 2;
                 D_800C6FD0[(u8)a] &= ~0x100;
                 if ((u8)a == D_800C6D60.fE) {
                     D_800C6D60.fE = func_800464B0(0);
@@ -2906,7 +2907,7 @@ u8 *func_80054EBC(u8 *p)
             } else if (*p == 0) {
                 D_800C6FD0[(u8)a] &= ~0x200;
                 D_800C67A0[(u8)a]->f5 = 0;
-                D_800C6A60[(u8)a].f2 = 0;
+                D_800C6A60[(u8)a].color = 0;
             }
             p++;
             break;

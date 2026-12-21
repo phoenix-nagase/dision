@@ -1215,8 +1215,18 @@ typedef struct {
     s16 f26;
 } Unk80056B88;
 
-/* One of the 12-byte records at 0x800C6A60. */
-typedef struct { u8 f0; u8 f1; u8 f2; char pad3[5]; s32 f8; } Unk800C6A60;
+/* Shared by the 32 secondary contacts and the 64 object slots. */
+typedef struct {
+    u8 flags;
+    u8 style;
+    u8 color;
+    u8 lock;
+    u8 heading;
+    u8 level;
+    u8 x;
+    u8 y;
+    s32 dist;
+} RadarBlip;
 
 /* What the pointers at 0x800C67A0 point to. */
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
@@ -1289,10 +1299,9 @@ typedef struct {
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
 
 /* The packets D_800BCFBC holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
-typedef struct { u_long f0; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFBC_8;
 typedef struct { u_long f0; char pad4[20]; } Unk800BCFBC_408;
 
-typedef struct { u_long f0; u_long f4; Unk800BCFBC_8 f8[0x40]; Unk800BCFBC_408 f408[0x80]; Unk800BCFBC_1008 f1008[0x40]; Unk800BCFBC_1008 f1508[1]; } Unk800BCFBC;
+typedef struct { u_long f0; u_long f4; LINE_F2 f8[0x40]; Unk800BCFBC_408 f408[0x80]; Unk800BCFBC_1008 f1008[0x40]; Unk800BCFBC_1008 f1508[1]; } Unk800BCFBC;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
@@ -1335,12 +1344,6 @@ typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 
 /* One byte at 0x800BCFD4 (what the prim buffer is linked with); a struct so its loads stay below the prim stores. */
 typedef struct { u8 f0; } Unk800BCFD4;
-
-/* The 12-byte slots at 0x800C68E0, one per object, of the 32 the radar can show. */
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; char pad8[4]; } Unk800C68E0;
-
-/* D_800BCFAC from +0x18: 0x14-byte records. */
-typedef struct { char pad0[0x18]; Unk800BCFAC_C0C f18[1]; } Unk800BCFAC_18;
 
 /* What D_800BCFE4 holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
 typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[1]; } Unk800BCFE4_0C00;
