@@ -691,3 +691,13 @@ The pause and confirmation highlights move by 11 pixels per row. Each sprite occ
 The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
 
 `func_80032F3C` supplies four inputs to `func_8003A23C` and forwards a changed second output to `func_8007E890` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
+
+## Overlay 1 memory-card setup
+
+The menu allocates three 0x480-byte account slots and a working copy, plus six 0x180-byte preview records and one scratch record. The 0x80-byte index carries 0x990426 at offset 4 and the occupied-account mask at offset 8. The two card ports have separate status bytes. Account selection wraps over three positions and checks the mask on confirmation.
+
+Each slot takes 20 halfwords starting at entry 11 from each of six pilot records, followed by a 24-byte field and a word. The initialization loop also clears 60 bytes at each of 0x202, 0x220, 0x23E and 0x25C. These ranges overlap and together clear through 0x297 inclusive. A host implementation that clears only four 30-byte arrays leaves 30 bytes untouched.
+
+The 0x280-byte card header contains the two-block count, title, one shared palette at 0x60, space for three 128-byte icon frames at 0x80 and a final 128-byte record at 0x200. Validate the icon count and source offsets before unpacking the icon list. Retail expects at least one and at most three icons.
+
+The save preview uses a mission byte to index 61 label pointers and a parallel unit lookup. Multiple entries share a label. Preserve those IDs and the original spellings. Validate mission, difficulty and control indices against their respective table lengths. The displayed time uses 30 steps per second and saturates at 999 hours, 59 minutes and 59 seconds.

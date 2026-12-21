@@ -56,7 +56,7 @@ s32 func_800CC5D8(void)
     D_800DD9D0->fD0 = 0;
     D_800DD9D0->fD1 = 1;
     D_800BCE60->f95C.f15 = 0;
-    func_800D4F0C();
+    allocateCardBuffers();
     func_800D5550();
     D_800DD9D0->f18 = 0;
     func_800D80C0();
@@ -262,7 +262,7 @@ s32 func_800CCE98(void)
     }
     func_800D80C0();
     D_800BCE50->f60 = 0x70;
-    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    t = (s32)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     D_800BCE60->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, t, D_8009B904);
     D_800DD9D0->f48 = 0x78;
@@ -278,7 +278,7 @@ int func_800CCFA4(void)
     func_8002DA94();
     *(s32 *)D_800DD9DC = *(s32 *)*(s32 *)s0;
     D_800DD9DC->f24 = relocateOffsetList(*(char **)s0);
-    func_800D4FF0(s0 + 4, *(s32 *)(s0 + 8));
+    buildCardHeader((s32 **)(s0 + 4), *(s32 **)(s0 + 8));
     func_800D8BA8(*(s32 *)(s0 + 0x10));
     func_800D8CEC(*(s32 *)(s0 + 0x18));
     func_80027538(*(s32 *)(s0 + 0x10));
@@ -398,7 +398,7 @@ void func_800CD9A8(void)
     D_800DD9D0->f5E = 0;
     if (D_800DD9D0->f18 == 0) {
         func_800D56E0();
-        func_800D3CE8();
+        resetCardPorts();
     }
     D_800DD9D0->f18 = 1;
     func_800DA838(1, 1, 0, 0x3C);
@@ -2077,17 +2077,20 @@ void func_800D1738(void) {
 
 void func_800D1798(void)
 {
+    char *ports;
+
     (*D_800DD9D0).f48 = 0;
     D_800DD9D0->f10 = 0;
     (*D_800DD9D0).fE = 1;
-    D_800DDA30 = (char *)func_80027410(4);
+    ports = func_80027410(4);
+    D_800DDA30 = ports;
     D_800DDA30[0] = 0;
     D_800DDA30[1] = 0;
     (*D_800DD9D0).padD2[0] = 0;
     (*D_800DD9D0).f4C = 0;
     (*D_800DD9D0).f4E = 0;
-    func_800D51FC();
-    func_800D5290();
+    initializeCardIndex();
+    initializeCardSlots();
     func_800D5548();
 }
 

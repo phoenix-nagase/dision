@@ -78,10 +78,11 @@ segments:
       - [0x10E80, data]
       - [0x114C8, .data, game_800CC5D8]
       - [0x11608, .data, game_800D181C]
-      - [0x116BC, data]
       - [0x11820, .data, game_800D5F6C]
       - [0x11828, data]
       - [0x11A38, .data, menu_arena]
       - [0x11A48, data]
+      - [0x11A50, .data, card_state]
+      - [0x11A64, data]
 
   - [0x11A94]

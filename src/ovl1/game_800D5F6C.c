@@ -10,7 +10,6 @@ extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
 extern RECT *D_800DD9D8;
 extern s32 (*D_800DD924[])(void);
-extern void *D_800DDA44;
 extern Unk800DDA50 *D_800DDA50;
 extern unsigned char *D_800DDA68;
 extern u8 D_800DD870[];
@@ -193,7 +192,7 @@ s32 func_800D64C4(s32 arg0)
         } while (func_800AF428(&ent) != 0);
     }
     D_800DDA48->f58[arg0] = n;
-    func_800D3CE8();
+    resetCardPorts();
     return D_800DDA48->f54[arg0];
 }
 
@@ -220,7 +219,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
                 D_800DDA48->f358++;
                 return 0;
             }
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             return -1;
         }
@@ -241,7 +240,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
         sum ^= *p++;
     }
     if (D_800DDA48->f2E8[0] != sum || D_800DDA48->f2E8[1] != 0x990426) {
-        func_800D3CE8();
+        resetCardPorts();
         D_800DDA48->f35A = 0;
         return 2;
     }
@@ -251,12 +250,12 @@ s32 func_800D6604(s32 arg0, s32 arg1)
             return 0;
         }
         D_800DDA48->f35A = 0;
-        func_800D3CE8();
+        resetCardPorts();
         return -1;
     }
     D_800DDA48->f35A = 0;
     if (arg1 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     return 1;
 }
@@ -288,7 +287,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
                     D_800DDA48->f358++;
                     return 0;
                 }
-                func_800D3CE8();
+                resetCardPorts();
                 D_800DDA48->f35A = 0;
                 D_800DDA48->f50 = 0;
                 return -1;
@@ -308,7 +307,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
                 D_800DDA48->f358++;
                 return 0;
             }
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             D_800DDA48->f50 = 0;
             return -1;
@@ -320,7 +319,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
             sum ^= *p++;
         }
         if (*(s32 *)D_800DDA48->f2EC[D_800DDA48->f50] != sum) {
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             D_800DDA48->f50 = 0;
             return 2;
@@ -332,7 +331,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
     }
     D_800DDA48->f50 = 0;
     if (arg1 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     return 1;
 }
@@ -365,7 +364,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
                     return 0;
                 }
                 D_800DDA48->f35A = 0;
-                func_800D3CE8();
+                resetCardPorts();
                 D_800DDA48->f50 = 0;
                 return -1;
             }
@@ -385,7 +384,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
                 return 0;
             }
             D_800DDA48->f35A = 0;
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f50 = 0;
             return -1;
         }
@@ -396,7 +395,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
             sum ^= *p++;
         }
         if (*(s32 *)D_800DDA48->f2FC[D_800DDA48->f50] != sum) {
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             D_800DDA48->f50 = 0;
             return 2;
@@ -407,7 +406,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
         return 0;
     }
     if (arg2 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     D_800DDA48->f35A = 0;
     D_800DDA48->f50 = 0;
@@ -434,11 +433,11 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
                 D_800DDA48->f358++;
                 return 0;
             }
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             return -1;
         }
-        func_800AF408(fd, D_800DDA44, 0x280);
+        func_800AF408(fd, cardHeader, 0x280);
         D_800DDA48->f336 = 1;
     }
     r = func_800D3EA8(arg0, 0);
@@ -453,11 +452,11 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
             return 0;
         }
         D_800DDA48->f35A = 0;
-        func_800D3CE8();
+        resetCardPorts();
         return -1;
     }
     if (arg1 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     return 1;
 }
@@ -498,7 +497,7 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
                 D_800DDA48->f358++;
                 return 0;
             }
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             return -1;
         }
@@ -517,12 +516,12 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
             D_800DDA48->f358++;
             return 0;
         }
-        func_800D3CE8();
+        resetCardPorts();
         D_800DDA48->f35A = 0;
         return -1;
     }
     if (arg2 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     return 1;
 }
@@ -564,7 +563,7 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
                 D_800DDA48->f358++;
                 return 0;
             }
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             return -1;
         }
@@ -584,11 +583,11 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
             return 0;
         }
         D_800DDA48->f35A = 0;
-        func_800D3CE8();
+        resetCardPorts();
         return -1;
     }
     if (arg3 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     return 1;
 }
@@ -622,7 +621,7 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
                 D_800DDA48->f358++;
                 return 0;
             }
-            func_800D3CE8();
+            resetCardPorts();
             D_800DDA48->f35A = 0;
             return -1;
         }
@@ -641,12 +640,12 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             D_800DDA48->f358++;
             return 0;
         }
-        func_800D3CE8();
+        resetCardPorts();
         D_800DDA48->f35A = 0;
         return -1;
     }
     if (arg3 == 1) {
-        func_800D3CE8();
+        resetCardPorts();
     }
     return 1;
 }
@@ -1047,7 +1046,7 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     func_800ADEA8(buf, arg0);
     p = buf + func_800ADEF8(arg0);
     func_800ADEA8(p, arg1);
-    ret = func_80027410(arg2);
+    ret = (s32)func_80027410(arg2);
     q = func_800AF3D8(buf, 1);
     if (q != -1) {
         *arg3 = func_800AF3F8(q, ret, arg2);
@@ -1067,7 +1066,7 @@ void func_800D8CEC(s32 arg)
 {
     s32 r;
 
-    r = func_80027410(0x10000);
+    r = (s32)func_80027410(0x10000);
     if (*(s32 *)arg == 0x1A7A6C55)
     {
         func_800AFD08((void *)arg, r);
@@ -1085,7 +1084,7 @@ void func_800D8D64(void *a0, short a1, short a2, short a3, short a4)
 {
     int x;
 
-    x = func_80027410(0x10000);
+    x = (s32)func_80027410(0x10000);
     if (*(int *)a0 == 0x1A7A6C55)
     {
         func_800AFD08(a0, x);
@@ -1922,7 +1921,7 @@ void func_800DC098(s32 arg0, s32 arg1)
 {
     s32 mask;
 
-    mask = func_800D5C80();
+    mask = occupiedAccountMask();
     if (arg1 == 1) {
         mask &= ~(1 << D_800DD9D0->f5D);
     }
@@ -2116,7 +2115,7 @@ void func_800DC810(void)
 
     D_800DD9DC = (Unk800DD9DC *)func_80027410(sizeof(Unk800DD9DC));
     D_800DD9DC->f20 = (Unk800DD9DC_20 *)func_80027410(0x20 * sizeof(Unk800DD9DC_20));
-    D_800DD9DC->f24 = func_80027410(0x80);
+    D_800DD9DC->f24 = (s32)func_80027410(0x80);
     for (i = 0; i < 0x20; i++) {
         D_800DD9DC->f20[i].f0 = 0;
         D_800DD9DC->f20[i].f2 = 0;
