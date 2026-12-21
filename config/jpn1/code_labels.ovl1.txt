@@ -8,3 +8,4 @@ SpuReadDecodedData = 0x800A0E88;
 SpuIsTransferCompleted = 0x800A1308;
 SetDrawArea = 0x800A8F20;
 SetDrawMode = 0x800AC7F8;
+strcpy = 0x800ADEA8;

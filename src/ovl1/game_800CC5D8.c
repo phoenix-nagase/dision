@@ -772,7 +772,7 @@ void func_800CEB90(void)
             D_800DD9D0->f4C = 2;
             D_800DD9D0->f4E = 0;
             s = func_800D5970(0);
-            func_800ADEA8((char *)D_800BCE60 + 0x948, s);
+            strcpy((char *)D_800BCE60 + 0x948, s);
             func_800CE3F4();
             *(s32 *)((char *)D_800BCE60 + 0x964) &= ~1;
             func_8002DB4C(0x59);

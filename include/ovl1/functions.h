@@ -33,7 +33,7 @@ extern s32 func_800AA8E0(RECT *rect, u_long *p);
 extern int func_800AD808(int);
 /* The game program's strcmp, strcpy, printf, sprintf, nextfile and firstfile. */
 extern s32 func_800ADE38(char *, char *);
-extern char *func_800ADEA8(char *, char *);
+extern char *strcpy(char *, const char *);
 extern s32 func_800ADEF8(char *);
 extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);

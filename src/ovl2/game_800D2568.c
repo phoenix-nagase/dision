@@ -4629,12 +4629,12 @@ int func_800E2A2C(void) {
 
 void func_800E2A44(void)
 {
-    func_800ADEA8(D_800BCE60 + 0x948, (int)OVL2_DF0->f2F8 + 8);
+    strcpy(D_800BCE60 + 0x948, (char *)OVL2_DF0->f2F8 + 8);
 }
 
 void func_800E2A7C(void)
 {
-    func_800ADEA8((char *)OVL2_DF0->f2F8 + 8, (int)D_800BCE60 + 0x948);
+    strcpy((char *)OVL2_DF0->f2F8 + 8, D_800BCE60 + 0x948);
 }
 
 void func_800E2AB4(void)
@@ -4795,7 +4795,7 @@ void func_800E30F4(u8 *out)
     m = (Ovl2McFull *)OVL2_DF0->f2F8;
     r = (u8 *)D_800BCE60 + 0x95C;
     *out = m->f14;
-    func_800ADEA8(D_800BCE60 + 0x948, (int)OVL2_DF0->f2F8 + 8);
+    strcpy(D_800BCE60 + 0x948, (char *)OVL2_DF0->f2F8 + 8);
     *(int *)(D_800BCE60 + 0x968) = ((Ovl2McFull *)OVL2_DF0->f2F8)->f4;
     for (i = 0; i < 0x3C; i++) {
         ((short *)(r + 0x68))[i] = m->f22[i];
@@ -4892,10 +4892,10 @@ void func_800E3658(int a)
 {
     if (a == -1) {
         OVL2_DF0->f2F8->f16 = 0;
-        func_800ADEA8((char *)OVL2_DF0->f2F8 + 8, (int)D_800BCE60 + 0x948);
+        strcpy((char *)OVL2_DF0->f2F8 + 8, D_800BCE60 + 0x948);
     } else if (a < 3) {
         OVL2_DF0->f2EC[a]->f16 = 0;
-        func_800ADEA8((char *)OVL2_DF0->f2EC[a] + 8, (int)D_800BCE60 + 0x948);
+        strcpy((char *)OVL2_DF0->f2EC[a] + 8, D_800BCE60 + 0x948);
     }
 }
 
@@ -4982,7 +4982,6 @@ int func_800E3B5C(void)
 typedef struct { short f0[0x20]; Ovl2SlotTail f40; int f58; } Ovl2CxSlot;
 typedef struct { char pad0[0x15C]; Ovl2CxSlot f15C[6]; } Ovl2CxSlots;
 #define CXS ((Ovl2CxSlots *)D_800BCE60)
-extern char *strcpy(char *, const char *);
 
 /* Blank the four save records (f2EC[0..2] and f2F8): the name "Nemo", cleared
  * tables, the six slot blocks copied from the context, and the option bits. */
@@ -5061,7 +5060,6 @@ void func_800E3E14(void) {
 void func_800E3E34(void) {
 }
 
-extern char *strcpy(char *, const char *);
 
 void func_800E3E3C(void)
 {
@@ -5527,7 +5525,7 @@ int func_800E4DB0(int idx)
     func_800AE8F8(name, D_800CCE10, (OVL2_DF0->f54[idx] = 0xF, idx));
     if (func_800AF5F8(name, ent)) {
         do {
-            func_800ADEA8(OVL2_DF0->f5C[idx][n], (int)ent);
+            strcpy(OVL2_DF0->f5C[idx][n], (char *)ent);
             OVL2_DF0->f54[idx] -= (*(int *)(ent + 0x18) + 0x1FFF) / 0x2000;
             n++;
         } while (func_800AF428(ent));
@@ -5982,12 +5980,12 @@ int func_800E5CA4(int a, int b, int c, int d)
     return 1;
 }
 
-void func_800E5EA0(int arg)
+void func_800E5EA0(const char *arg)
 {
     char *p;
 
     p = (char *)OVL2_DF0->f2F8;
-    func_800ADEA8(p + 8, arg);
+    strcpy(p + 8, arg);
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE1C);

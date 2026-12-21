@@ -187,7 +187,7 @@ s32 func_800D64C4(s32 arg0)
     func_800AE8F8(name, "bu%1d0:*.*", arg0);
     if (func_800AF5F8(name, &ent) != 0) {
         do {
-            func_800ADEA8(D_800DDA48->f5C[arg0][n], ent.name);
+            strcpy(D_800DDA48->f5C[arg0][n], ent.name);
             D_800DDA48->f54[arg0] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
         } while (func_800AF428(&ent) != 0);
@@ -652,7 +652,7 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 
 void func_800D75B4(char *arg) {
-    func_800ADEA8(D_800DDA48->f2F8 + 8, arg);
+    strcpy(D_800DDA48->f2F8 + 8, arg);
 }
 
 void func_800D75E4(void)
@@ -1011,9 +1011,9 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     s32 ret;
     s32 q;
 
-    func_800ADEA8(buf, arg0);
+    strcpy(buf, arg0);
     p = buf + func_800ADEF8(arg0);
-    func_800ADEA8(p, arg1);
+    strcpy(p, arg1);
     ret = (s32)func_80027410(arg2);
     q = func_800AF3D8(buf, 1);
     if (q != -1) {

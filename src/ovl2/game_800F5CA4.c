@@ -435,7 +435,7 @@ int *func_800F6774(int *p, int mode) {
     return q;
 }
 
-extern void func_800F5018(void);
+extern int stepDebriefEvents(void);
 extern void func_800F56D8(void);
 extern void func_800F59B4(void);
 extern int func_800F5A24(void);
@@ -495,7 +495,7 @@ int func_800F6848(void)
         OVL2_GS->f274 = func_8002D3F4(OVL2_GS->f8, OVL2_GS->f274);
     }
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
-    func_800F5018();
+    stepDebriefEvents();
     func_800F56D8();
     drawMenuTimer();
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 0);
