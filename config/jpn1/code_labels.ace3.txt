@@ -1,3 +1,5 @@
+/* Halfword register indices 0xC4 through 0xCD address the request buffer. */
+spuBufferedRegisterBase = spuRequests - 0x188;
 /* Field addresses used by the remaining SDK assembly. */
 gpuQueueParam = gpuDrawQueue + 0x4;
 gpuQueueData = gpuDrawQueue + 0x8;

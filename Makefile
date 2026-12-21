@@ -172,7 +172,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # the LIBC2 comparison routines need the CDK build below.
 # These units own their tentative definitions in BSS.
 SDK_STORAGE := pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
-               spu_blocks spu_requests ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
+               spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=
@@ -191,7 +191,7 @@ $(SDK_OBJS): ASSEMBLER := gas
 # does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
 # them by symbol). Every C function of the units named here matches with it.
 # The signed-byte comparisons in LIBC2 also match this compiler.
-CDK_SDK     := libcd_sys libpad_padcmd libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
+CDK_SDK     := libspu_s_sk libspu_s_ini libcd_sys libpad_padcmd libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
                libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts
 CDK_ACE3    := libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
 CDK_MAIN    := libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
@@ -201,6 +201,7 @@ CDK_OBJS    := $(PITCH_OBJS) $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
                $(CDK_ACE3:%=$(BUILD)/src/ace3/%.c.o) $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
+$(BUILD)/src/ace3/libspu_s_sk.c.o $(BUILD)/src/libspu_s_sk.c.o: ASSEMBLER := gas
 
 # Both voice setters use the game compiler with SDK address formation
 # and gas delay slots. The object includes two volume sweep tables.
