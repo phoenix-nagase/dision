@@ -1,8 +1,6 @@
 #include "common.h"
 #include "vab.h"
 
-unsigned int vabSpuAddress[VAB_SLOTS] __attribute__((section(".bss"))) = {0}; /* FAKE(section): cleared SDK storage. */
-
 extern int SpuMalloc(int);
 
 int allocateVabBody(int size, int unused, int bank);

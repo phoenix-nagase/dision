@@ -400,7 +400,7 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C7C28, name: pad_status}
       - {start: 0xACE40, type: .bss, vram: 0x800C7C70, name: pad_aux}
       - {start: 0xACE40, type: .bss, vram: 0x800C7CB8, name: direct_ports}
-      - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: pad_timer}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}
       - {start: 0xACE40, type: bss, vram: 0x800CA2F8, name: after_iso_cache}

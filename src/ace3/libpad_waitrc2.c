@@ -1,7 +1,5 @@
 #include "common.h"
-
-unsigned int padRC2Start __attribute__((section(".bss"))) = 0; /* FAKE(section): Keep the timer in cleared RAM. */
-unsigned int padRC2Timeout __attribute__((section(".bss"))) = 0; /* FAKE(section): Keep the timer in cleared RAM. */
+#include "sdk_internal.h"
 
 void setRC2wait(unsigned int ticks)
 {

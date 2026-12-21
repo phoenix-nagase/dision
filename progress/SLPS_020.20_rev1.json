@@ -8,8 +8,8 @@
 "matched_functions": 2440,
 "complete_code": 19992,
 "complete_data": 94407,
-"total_units": 393,
-"complete_units": 170,
+"total_units": 398,
+"complete_units": 175,
 "fuzzy_match_percent": 73.08082460732984,
 "matched_code_percent": 73.08082460732984,
 "matched_data_percent": 34.28344965226263,
@@ -3339,26 +3339,20 @@
 "total_code": 192,
 "matched_code": 192,
 "matched_code_percent": 100.0,
-"total_data": 8,
-"matched_data": 8,
+"total_data": 0,
+"matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 192,
 "complete_code_percent": 100.0,
-"complete_data": 8,
+"complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [
-{
-"name": ".bss",
-"size": 8,
-"fuzzy_match_percent": 100.0
-}
-],
+"sections": [],
 "functions": [
 {
 "name": "setRC2wait",
@@ -4571,26 +4565,20 @@
 "total_code": 128,
 "matched_code": 128,
 "matched_code_percent": 100.0,
-"total_data": 16,
-"matched_data": 16,
+"total_data": 0,
+"matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
 "matched_functions": 1,
 "matched_functions_percent": 100.0,
 "complete_code": 128,
 "complete_code_percent": 100.0,
-"complete_data": 16,
+"complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [
-{
-"name": ".bss",
-"size": 16,
-"fuzzy_match_percent": 100.0
-}
-],
+"sections": [],
 "functions": [
 {
 "name": "SsVabClose",
@@ -4681,26 +4669,20 @@
 "total_code": 156,
 "matched_code": 156,
 "matched_code_percent": 100.0,
-"total_data": 64,
-"matched_data": 64,
+"total_data": 0,
+"matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 156,
 "complete_code_percent": 100.0,
-"complete_data": 64,
+"complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [
-{
-"name": ".bss",
-"size": 64,
-"fuzzy_match_percent": 100.0
-}
-],
+"sections": [],
 "functions": [
 {
 "name": "SsVabOpenHead",
@@ -4735,26 +4717,20 @@
 "total_code": 192,
 "matched_code": 192,
 "matched_code_percent": 100.0,
-"total_data": 64,
-"matched_data": 64,
+"total_data": 0,
+"matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
 "matched_functions": 1,
 "matched_functions_percent": 100.0,
 "complete_code": 192,
 "complete_code_percent": 100.0,
-"complete_data": 64,
+"complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [
-{
-"name": ".bss",
-"size": 64,
-"fuzzy_match_percent": 100.0
-}
-],
+"sections": [],
 "functions": [
 {
 "name": "SsVabTransBody",
@@ -6174,6 +6150,43 @@
 }
 },
 {
+"name": "main/pad_timer",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 8,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 8,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 8,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/pad_timer.c"
+}
+},
+{
 "name": "main/spu_allocator",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -6319,6 +6332,117 @@
 "main"
 ],
 "source_path": "src/spu_zero.c"
+}
+},
+{
+"name": "main/vab_addresses",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 64,
+"matched_data": 64,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 64,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 64,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/vab_addresses.c"
+}
+},
+{
+"name": "main/vab_sizes",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 64,
+"matched_data": 64,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 64,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 64,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/vab_sizes.c"
+}
+},
+{
+"name": "main/vab_state",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 16,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/vab_state.c"
 }
 },
 {
@@ -22988,26 +23112,20 @@
 "total_code": 192,
 "matched_code": 192,
 "matched_code_percent": 100.0,
-"total_data": 8,
-"matched_data": 8,
+"total_data": 0,
+"matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 192,
 "complete_code_percent": 100.0,
-"complete_data": 8,
+"complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [
-{
-"name": ".bss",
-"size": 8,
-"fuzzy_match_percent": 100.0
-}
-],
+"sections": [],
 "functions": [
 {
 "name": "setRC2wait",
@@ -24979,6 +25097,43 @@
 "ace3"
 ],
 "source_path": "src/ace3/pad_status.c"
+}
+},
+{
+"name": "ace3/pad_timer",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 8,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 8,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 8,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/pad_timer.c"
 }
 },
 {
@@ -38526,8 +38681,8 @@
 "matched_functions": 221,
 "complete_code": 6784,
 "complete_data": 25407,
-"total_units": 129,
-"complete_units": 56,
+"total_units": 133,
+"complete_units": 60,
 "fuzzy_match_percent": 30.617703029367895,
 "matched_code_percent": 30.617703029367895,
 "matched_data_percent": 37.90196284376416,
@@ -38548,8 +38703,8 @@
 "matched_functions": 1336,
 "complete_code": 12672,
 "complete_data": 62436,
-"total_units": 200,
-"complete_units": 92,
+"total_units": 201,
+"complete_units": 93,
 "fuzzy_match_percent": 71.93305533800422,
 "matched_code_percent": 71.93305533800422,
 "matched_data_percent": 83.34660448185645,

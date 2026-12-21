@@ -51,6 +51,8 @@ typedef struct {
 extern PadVsync padVsync;
 
 extern int padWaitFrames[2];
+extern unsigned int padRC2Start;
+extern unsigned int padRC2Timeout;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(PadVsync) == 16, "pad interrupt record");

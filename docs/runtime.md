@@ -4,7 +4,7 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 
 ## Controller timeout
 
-LIBPAD stores a counter sample and a timeout in two words. The serial I/O routines also write these words directly. Keep each program's pair independent.
+LIBPAD stores a counter sample and a timeout in two words. The serial I/O routines also write these words directly. Keep each program's pair independent. Each pair occupies exactly eight bytes of cleared memory. The boot pair ends at the BSS boundary, while the resident pair ends at 800C7EA0.
 
 | Program | setRC2wait | chkRC2wait | padRC2Start | padRC2Timeout |
 | --- | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ For each embedded list the script lengths in commands are 215, 27, 6, 18, 12, 61
 The boot program tracks 16 VAB slots. The byte states at `0x801CEBF8` are
 free (0), ready (1) and pending (2). The body sizes at `0x801CEC10` and SPU
 addresses at `0x801CEC58` are parallel arrays of 32-bit words. The count at
-`0x801CEC50` is a halfword. Keep the gaps between these objects independent.
+`0x801CEC50` is a halfword. The three arrays occupy 16, 64 and 64 bytes of cleared memory respectively. Keep the gaps between these objects independent.
 
 The normal opener supplies an allocation callback. The sticky opener uses
 a caller-supplied SPU address. For a pending slot, `SsVabTransBody` selects
