@@ -7,6 +7,8 @@
 
 extern void func_8002C6A8(void *, void (*)(s32));
 extern void func_8002C928(int, int, int, int, void *);
+void func_8011B328(St_8011B328 *);
+void func_8011B39C(Ovl3Records *);
 extern void ovl3UploadImages(void);
 extern void func_8011C100(void *);
 extern int func_8011C2A0(void);

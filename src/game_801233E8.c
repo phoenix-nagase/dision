@@ -1,5 +1,8 @@
 #include "common.h"
 #include "psyq/libgpu.h"
+#include "psyq/libcd.h"
+#include "psyq/libapi.h"
+#include "boot.h"
 
 extern unsigned int SpuSetTransferStartAddr(unsigned int);
 extern void SpuWrite0(int);
@@ -10,7 +13,6 @@ extern void SpuQuit(void);
 extern void CdFlush(void);
 extern void PadStopCom(void);
 extern int StopCallback(void);
-extern const int bootPhaseFrames[];
 
 typedef struct {
     short x, y;
@@ -33,7 +35,7 @@ typedef struct {
     Spr sprite;
     s16 rows[100];
     int drawHeight, heightPhase, curve, curvePhase;
-    int fF0, stripe23, stripe01;
+    int stripeLimit, stripe23, stripe01;
 } BootItem;
 
 typedef struct {
@@ -46,7 +48,9 @@ typedef struct {
 typedef struct {
     s16 masterVolume, vabId;
     s16 f4, f6, f8, fA;
-    u8 padC[0x68];
+    u8 padC[8];
+    int voices[3];
+    u8 pad20[0x54];
 } BootAudio;
 
 typedef struct {
@@ -65,9 +69,9 @@ typedef struct {
     int frame;
     int f2EF34;
     int fadeComplete;
-    int f2EF3C;
+    int readComplete;
     BootItem items[5];
-    BootItem f2F42C[2];
+    BootItem banners[2];
     BootPalette palette;
     BootRect bar;
     BootRect fade;
@@ -80,6 +84,7 @@ typedef struct {
 /* Check target offsets even when a field is only accessed from assembly.
    This storage is cleared at startup, outside the verified image. */
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(BootState, audio.voices) == 0x2F684, "voice handles");
 _Static_assert(sizeof(BootItem) == 0xFC, "boot item stride");
 _Static_assert(__builtin_offsetof(BootItem, rows) == 0x18, "row offsets");
 _Static_assert(__builtin_offsetof(BootState, palette) == 0x2F624, "palette state");
@@ -108,12 +113,177 @@ static BootTask D_801C4EE0[1000];
 
 u16 D_80194F48;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", main);
-
+extern CdlFILE bootFile;
+extern struct EXEC bootExec;
+unsigned int bootReadState = 0;
+u_long *bootHeaderBuffer = bootHeaderSector;
+void initBootDisplayAndAudio(BootBuffer *, BootState *);
+void initBootItem(BootItem *, int);
+void initBootBanner(BootItem *);
+void initBootPalette(BootPalette *);
+void initBootBar(BootRect *);
+void initBootFade(BootRect *);
+void scheduleBootPhases(BootState *);
 void addBootTask(BootCallback, BootCallback, int, int, int);
-void removeBootTask(BootCallback, BootCallback, int, int, int);
 void updateBootBar(BootState *);
 void drawBootBar(BootState *);
+void runBootUpdates(void);
+void runBootDraws(void);
+void shutdownBootDevices(BootState *);
+u16 func_80124030(void);
+extern s16 SsUtKeyOnV(short, short, short, short, short, short, short, short);
+extern int SsUtKeyOffV(s16);
+
+int main(void)
+{
+    BootState *s = &D_801957F0;
+    int i, result, j;
+    BootPath path;
+    u8 mode[8];
+
+    ResetCallback();
+    while (!CdInit()) {}
+    VSync(3);
+    path = bootExecutablePath;
+    mode[0] = 0x80;
+    CdControlB(14, mode, 0);
+    VSync(3);
+    CdSearchFile(&bootFile, path.path);
+    /* Retry the header before starting the executable body transfer. */
+    do {
+        switch (bootReadState) {
+        case 0:
+            while (!CdControlB(2, (u8 *)&bootFile.pos, 0)) {}
+            bootReadState = 1;
+            break;
+        case 1:
+            while (!CdRead(1, bootHeaderBuffer, 0x80)) {}
+            bootReadState = 2;
+            break;
+        case 2:
+            result = CdReadSync(1, 0);
+            if (result < 0) bootReadState = 0;
+            else if (result == 0) bootReadState = 3;
+            break;
+        case 3:
+            bootExec = ((struct XF_HDR *)bootHeaderBuffer)->exec;
+            bootReadState = 4;
+            break;
+        }
+    } while (bootReadState != 4);
+    bootReadState = 0;
+    do {
+        switch (bootReadState) {
+        case 0:
+            bootFile.pos.sector++;
+            while (!CdControlB(2, (u8 *)&bootFile.pos, 0)) {}
+            bootReadState = 1;
+            break;
+        case 1:
+            while (!CdRead((bootFile.size - 2048) / 2048, (u_long *)bootExec.t_addr, 0x80)) {}
+            bootReadState = 2;
+            break;
+        }
+    } while (bootReadState != 2);
+    initBootDisplayAndAudio(s->buffers, s);
+    clearBootTasks();
+    s->bufferIndex = 1;
+    s->current = &s->buffers[1];
+    s->ot = s->current->ot;
+    s->nextPacket = s->current->packets;
+    s->frame = 0;
+    s->f2EF34 = 0;
+    s->fadeComplete = 0;
+    s->readComplete = 0;
+    s->phase = 0;
+    s->phaseChanged = 0;
+    for (i = 0; i < 5; i++) initBootItem(&s->items[i], i);
+    initBootBanner(s->banners);
+    initBootPalette(&s->palette);
+    initBootBar(&s->bar);
+    initBootFade(&s->fade);
+    s->items[0].sprite.x = 147;
+    s->items[0].sprite.y = 206;
+    s->items[1].sprite.x = s->items[0].sprite.x + s->items[0].sprite.w;
+    s->items[1].sprite.y = s->items[0].sprite.y;
+    s->banners[0].sprite.x = 320 - s->banners[0].sprite.w / 2;
+    s->banners[0].sprite.y = s->items[0].sprite.y - s->banners[0].sprite.h - 15;
+    s->items[2].sprite.x = s->items[1].sprite.x + s->items[1].sprite.w;
+    s->items[2].sprite.y = s->items[1].sprite.y;
+    s->items[3].sprite.x = s->items[2].sprite.x + s->items[2].sprite.w;
+    s->items[3].sprite.y = s->items[2].sprite.y;
+    s->items[4].sprite.x = s->items[3].sprite.x + s->items[3].sprite.w;
+    s->items[4].sprite.y = s->items[3].sprite.y;
+
+    addBootTask(scheduleBootPhases, 0, (int)s, 0, 0);
+    addBootTask(updateBootBar, drawBootBar, (int)s, 0, 0);
+    /* Poll the transfer while the boot animation runs. */
+    for (;;) {
+        switch (bootReadState) {
+        case 0:
+            bootFile.pos.sector++;
+            while (!CdControlB(2, (u8 *)&bootFile.pos, 0)) {}
+            bootReadState = 1;
+            break;
+        case 1:
+            while (!CdRead((bootFile.size - 2048) / 2048, (u_long *)bootExec.t_addr, 0x80)) {}
+            bootReadState = 2;
+            break;
+        case 2:
+            result = CdReadSync(1, 0);
+            if (result < 0) bootReadState = 0;
+            else if (result == 0) bootReadState = 4;
+            break;
+        }
+        if (bootReadState == 4) s->readComplete = 1;
+        if (s->current == s->buffers) s->current = &s->buffers[1];
+        else s->current = s->buffers;
+        s->bufferIndex ^= 1;
+        s->ot = s->current->ot;
+        s->nextPacket = s->current->packets;
+        s->items[0].stripeLimit = 100;
+        s->items[0].stripe23 = (func_80124030() * s->items[0].stripeLimit / 32767);
+        if (s->items[0].stripe23 < -100) s->items[0].stripe23 = -100;
+        if (s->items[0].stripe23 > 100) s->items[0].stripe23 = 100;
+        s->items[0].stripe01 = -(func_80124030() * s->items[0].stripeLimit / 32767);
+        if (s->items[0].stripe01 < -100) s->items[0].stripe01 = -100;
+        if (s->items[0].stripe01 > 100) s->items[0].stripe01 = 100;
+
+        for (j = 1; j < 5; j++) {
+            s->items[j].stripe23 = s->items[0].stripe23;
+            s->items[j].stripe01 = s->items[0].stripe01;
+        }
+        if (s->frame == 1)
+            s->audio.voices[0] = SsUtKeyOnV(0, s->audio.vabId, 0, 0, s->audio.f8, s->audio.f6, 127, 127);
+        if (s->frame == 115) {
+            s->audio.voices[1] = SsUtKeyOnV(1, s->audio.vabId, 0, 1, s->audio.f8, s->audio.f6, 127, 127);
+            s->audio.voices[2] = SsUtKeyOnV(2, s->audio.vabId, 0, 2, s->audio.f8, s->audio.f6, 127, 127);
+        }
+        if (s->fadeComplete == 1 && s->readComplete == 1) {
+            SsUtKeyOffV(s->audio.voices[0]);
+            SsUtKeyOffV(s->audio.voices[1]);
+            SsUtKeyOffV(s->audio.voices[2]);
+            break;
+        }
+        ClearOTagR((u_long *)s->ot, 8);
+        runBootUpdates();
+        runBootDraws();
+        DrawSync(0);
+        VSync(0);
+        PutDispEnv(&s->current->display);
+        PutDrawEnv(&s->current->draw);
+        DrawOTag((u_long *)&s->ot[7]);
+        s->frame++;
+    }
+    shutdownBootDevices(s);
+    bootExec.s_addr = 0x801FFFF0;
+    bootExec.s_size = 0;
+    FlushCache();
+    EnterCriticalSection();
+    return Exec(&bootExec, 1, 0);
+}
+
+void removeBootTask(BootCallback, BootCallback, int, int, int);
 void updateBootItem(BootItem *, BootState *);
 void drawBootItem(BootItem *, BootState *);
 void brightenBootBanner(char *);
@@ -146,7 +316,7 @@ void scheduleBootPhases(BootState *state)
         state->phaseChanged = 0;
     }
     if (state->phaseChanged == 1 && state->phase == 2) {
-        addBootTask(brightenBootBanner, drawBootBanner, (int)&state->f2F42C[0], (int)state, 0);
+        addBootTask(brightenBootBanner, drawBootBanner, (int)&state->banners[0], (int)state, 0);
         state->phaseChanged = 0;
     }
     if (state->phaseChanged == 1 && state->phase == 3) {

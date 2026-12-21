@@ -4,33 +4,13 @@
 #include "ovl3/functions.h"
 #include "psyq/libgpu.h"
 
-/* The whole of the overlay's state block, of which Ovl3State names the start. */
-typedef struct {
-    int state;
-    void *f4;
-    void *f8;
-    char padC[0x48];
-    short width;
-    short height;
-    int f58;
-    int f5C;
-    u_long *f60;
-    u_long *f64;
-    int f68;
-    char f6C[0x2E8];
-    char f354[0x153C];
-    int f1890;
-} Ovl3Block;
-
-extern Ovl3Block *D_800BD050;
+extern Ovl3State *D_800BD050;
 extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
 extern short *D_800BCD94;
 extern void *func_80027410(int);
 extern int func_800A84A0(RECT *, u_long *);
 extern int func_800A8318(RECT *, u_char, u_char, u_char);
-extern void func_8011B328(void *);
-extern void func_8011B39C(void *);
 
 int func_8011BB7C(void)
 {
@@ -46,9 +26,9 @@ int func_8011BB7C(void)
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 9;
     D_800BCE60->f0 |= 0x10000000;
-    D_800BD050 = func_80027410(sizeof(Ovl3Block));
-    D_800BD050->f4 = func_80027410(0x2000);
-    D_800BD050->f8 = func_80027410(0x2000);
+    D_800BD050 = func_80027410(sizeof(Ovl3State));
+    D_800BD050->packets[0] = func_80027410(0x2000);
+    D_800BD050->packets[1] = func_80027410(0x2000);
     D_800BD050->width = 0x140;
     D_800BD050->state = 0;
     D_800BD050->height = 0xF0;
@@ -77,9 +57,9 @@ int func_8011BB7C(void)
     }
     DrawSync(0);
     ovl3UploadImages();
-    D_800BD050->f1890 = D_800BCE60->f24;
+    D_800BD050->start = D_800BCE60->f24;
     D_800BD050->f68 = 1;
-    func_8011B328(D_800BD050->f6C);
-    func_8011B39C(D_800BD050->f354);
+    func_8011B328(&D_800BD050->marker);
+    func_8011B39C(&D_800BD050->records);
     return 0x04000000;
 }

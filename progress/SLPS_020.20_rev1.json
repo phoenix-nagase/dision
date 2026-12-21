@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 744072,
+"matched_code": 746124,
 "total_data": 1230092,
 "matched_data": 426784,
 "total_functions": 3049,
-"matched_functions": 2472,
+"matched_functions": 2473,
 "complete_code": 52124,
-"complete_data": 103929,
+"complete_data": 103921,
 "total_units": 414,
 "complete_units": 187,
-"fuzzy_match_percent": 76.0872054973822,
-"matched_code_percent": 76.0872054973822,
+"fuzzy_match_percent": 76.29703861256544,
+"matched_code_percent": 76.29703861256544,
 "matched_data_percent": 34.695291083918924,
-"matched_functions_percent": 81.07576254509675,
+"matched_functions_percent": 81.10856018366678,
 "complete_code_percent": 5.33008835078534,
-"complete_data_percent": 8.448880246355557
+"complete_data_percent": 8.448229888496146
 },
 "units": [
 {
@@ -173,25 +173,20 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 2056,
-"matched_data": 2056,
+"total_data": 2048,
+"matched_data": 2048,
 "matched_data_percent": 100.0,
 "total_functions": 0,
 "matched_functions": 0,
 "matched_functions_percent": 100.0,
 "complete_code": 0,
 "complete_code_percent": 100.0,
-"complete_data": 2056,
+"complete_data": 2048,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
 "sections": [
-{
-"name": ".data",
-"size": 8,
-"fuzzy_match_percent": 100.0
-},
 {
 "name": ".bss",
 "size": 2048,
@@ -248,16 +243,16 @@
 {
 "name": "main/game_801233E8",
 "measures": {
-"fuzzy_match_percent": 66.512274201019,
+"fuzzy_match_percent": 90.27327466419639,
 "total_code": 8636,
-"matched_code": 5744,
-"matched_code_percent": 66.512274201019,
-"total_data": 224792,
-"matched_data": 214288,
-"matched_data_percent": 95.32723584469198,
+"matched_code": 7796,
+"matched_code_percent": 90.27327466419639,
+"total_data": 224800,
+"matched_data": 214296,
+"matched_data_percent": 95.32740213523131,
 "total_functions": 23,
-"matched_functions": 21,
-"matched_functions_percent": 91.30434782608695,
+"matched_functions": 22,
+"matched_functions_percent": 95.65217391304348,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -272,6 +267,11 @@
 "fuzzy_match_percent": 100.0
 },
 {
+"name": ".sdata",
+"size": 8,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata (assembly)",
 "size": 10504,
 "fuzzy_match_percent": 0.0
@@ -281,7 +281,7 @@
 {
 "name": "main",
 "size": 2052,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148676584
 }
@@ -39291,21 +39291,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 24480,
+"matched_code": 26532,
 "total_data": 637901,
 "matched_data": 241909,
 "total_functions": 367,
-"matched_functions": 222,
+"matched_functions": 223,
 "complete_code": 6784,
-"complete_data": 25407,
+"complete_data": 25399,
 "total_units": 133,
 "complete_units": 60,
-"fuzzy_match_percent": 31.476623977781205,
-"matched_code_percent": 31.476623977781205,
+"fuzzy_match_percent": 34.11510569356581,
+"matched_code_percent": 34.11510569356581,
 "matched_data_percent": 37.92265570989856,
-"matched_functions_percent": 60.490463215258856,
+"matched_functions_percent": 60.762942779291556,
 "complete_code_percent": 8.722933703646557,
-"complete_data_percent": 3.9829064384598865
+"complete_data_percent": 3.981652325360832
 }
 },
 {

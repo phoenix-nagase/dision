@@ -5,7 +5,7 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_ut_keyv", SsUtKeyOnV);
 
 extern int D_801CDB3C;
 
-int SsUtKeyOffV(u16 ch)
+int SsUtKeyOffV(s16 ch)
 {
     int result;
 
@@ -13,7 +13,7 @@ int SsUtKeyOffV(u16 ch)
         result = -1;
     } else {
         D_801CDB3C = 1;
-        if (ch >= SOUND_VOICES) {
+        if ((u16)ch >= SOUND_VOICES) {
             D_801CDB3C = 0;
             result = -1;
         } else {

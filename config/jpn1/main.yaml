@@ -5,7 +5,7 @@
 #
 # Target is the loadable image with the 2 KB PS-X EXE header stripped
 # (tools/extract.py writes it); tools/mkexe.py writes the header again.
-# Built -G0 (as measured on the USA release; recheck here).
+# The startup game unit uses -G8. SDK objects use -G0.
 name: ac3_jpn1_main
 sha1: 9f694e18d083ab4662b2cf5222c8e29b9dec4d51
 
@@ -208,7 +208,7 @@ segments:
       - [0x74944, data]
       - [0x74948, .data, spu_zero]
       - [0x74D48, data]
-      - [0x74F40, .data, boot_sector]
+      - {start: 0x74F40, type: .sdata, name: game_801233E8, linker_section_order: .data}
       - [0x74F48, data]
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
       - {start: 0x74F88, type: .bss, vram: 0x80194F90, name: boot_exec}
