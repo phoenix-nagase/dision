@@ -47,12 +47,12 @@ extern void func_800F9B10(void);
 extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
 extern int func_800F8FA8(int, int);
-extern int func_800F7EA4(int);
-extern void (*D_8010ECF8[])(void);
+extern int drawStatChart(int);
+extern void (*statPanelSteps[6])(void);
 extern POLY_G4 *func_800F7244(Ovl2PolySrcG4 *, POLY_G4 *, u_long *);
 extern void drawOverlayString(char *);
 extern char D_800CD66C[];
-extern char *D_8010EB3C[][3];
+extern char *statPanelLines[37][3];
 extern int func_800E2494(int);
 extern void func_800A8680(unsigned long *, int);
 extern UnkBig *D_80112E04;
@@ -721,7 +721,7 @@ int func_800F7BE8(void)
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7C24);
 
 extern void func_800F4B40(char *fmt, ...);
-extern DVECTOR D_8010EB24[];
+extern DVECTOR statChartAxes[6];
 
 /* A status record the menu block points to at 8 (shown) and 0xC (previous). */
 typedef struct {
@@ -735,8 +735,8 @@ typedef struct {
 
 #define OT_F7EA4 ((u_long *)OVL2_GS->f8)
 #define PT_F7EA4(k, v, n) \
-    pts[k].vx = (s16)(v) * D_8010EB24[n].vx / 375 + 0xEC; \
-    pts[k].vy = (s16)(v) * D_8010EB24[n].vy / 375 + 0x134
+    pts[k].vx = (s16)(v) * statChartAxes[n].vx / 375 + 0xEC; \
+    pts[k].vy = (s16)(v) * statChartAxes[n].vy / 375 + 0x134
 #define TRI_F7EA4(a, b) \
     g->x0 = pts[0].vx + off; \
     g->y0 = pts[0].vy; \
@@ -746,7 +746,7 @@ typedef struct {
     g->y2 = pts[b].vy; \
     p = (int)func_800F73A4(g, (POLY_G3 *)p, OT_F7EA4)
 
-int func_800F7EA4(int p)
+int drawStatChart(int p)
 {
     Ovl2Stat cur;
     SVECTOR pts[6];
@@ -800,8 +800,8 @@ int func_800F7EA4(int p)
         v4 = a->f4 * 25;
         v5 = a->f5 * 25;
     }
-    pts[0].vx = D_8010EB24[0].vx + 0xEC;
-    pts[0].vy = D_8010EB24[0].vy + 0x134;
+    pts[0].vx = statChartAxes[0].vx + 0xEC;
+    pts[0].vy = statChartAxes[0].vy + 0x134;
     PT_F7EA4(1, v1, 1);
     PT_F7EA4(2, v2, 2);
     PT_F7EA4(3, v3, 4);
@@ -813,17 +813,17 @@ int func_800F7EA4(int p)
         l->g = 0x40;
         l->b = 0x40;
         l->abe = 0;
-        l->x0 = D_8010EB24[0].vx + (short)(off + 0xEC);
-        l->y0 = D_8010EB24[0].vy + 0x134;
-        l->x1 = D_8010EB24[i].vx + (short)(off + 0xEC);
-        l->y1 = D_8010EB24[i].vy + 0x134;
+        l->x0 = statChartAxes[0].vx + (short)(off + 0xEC);
+        l->y0 = statChartAxes[0].vy + 0x134;
+        l->x1 = statChartAxes[i].vx + (short)(off + 0xEC);
+        l->y1 = statChartAxes[i].vy + 0x134;
         p = (int)func_800F6E68(l, (LINE_F2 *)p, OT_F7EA4);
     }
     for (i = 0; i < 5; i++) {
-        l->x0 = D_8010EB24[i + 1].vx + (short)(off + 0xEC);
-        l->y0 = D_8010EB24[i + 1].vy + 0x134;
-        l->x1 = D_8010EB24[(i + 1) % 5 + 1].vx + (short)(off + 0xEC);
-        l->y1 = D_8010EB24[(i + 1) % 5 + 1].vy + 0x134;
+        l->x0 = statChartAxes[i + 1].vx + (short)(off + 0xEC);
+        l->y0 = statChartAxes[i + 1].vy + 0x134;
+        l->x1 = statChartAxes[(i + 1) % 5 + 1].vx + (short)(off + 0xEC);
+        l->y1 = statChartAxes[(i + 1) % 5 + 1].vy + 0x134;
         p = (int)func_800F6E68(l, (LINE_F2 *)p, OT_F7EA4);
     }
     if (OVL2_MN->f10 & 2) {
@@ -959,7 +959,7 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD3E0);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD66C);
 
-void func_800F9CF0(void)
+void drawStatPanelLines(void)
 {
     TILE *p;
     int i;
@@ -985,11 +985,11 @@ void func_800F9CF0(void)
     func_800F33A8(0xC, 0x40);
     drawOverlayString(D_800CD66C);
     func_800F33A8(0xC, 0x60);
-    drawOverlayString(D_8010EB3C[i][0]);
+    drawOverlayString(statPanelLines[i][0]);
     func_800F33A8(0xC, 0x70);
-    drawOverlayString(D_8010EB3C[i][1]);
+    drawOverlayString(statPanelLines[i][1]);
     func_800F33A8(0xC, 0x90);
-    drawOverlayString(D_8010EB3C[i][2]);
+    drawOverlayString(statPanelLines[i][2]);
 }
 
 void func_800F9E68(void)
@@ -999,7 +999,7 @@ void func_800F9E68(void)
     *(short *)((char *)p + 0) = 1;
     func_800DEF94(4, 0);
     if (*(int *)((char *)D_800BCE60 + 0x96C) & 0x10)
-        func_800F9CF0();
+        drawStatPanelLines();
 }
 
 extern void func_800F7994(int);
@@ -1084,7 +1084,7 @@ void func_800F9EC8(void)
         }
     }
     if (OVL2_CX->f96C & 0x10)
-        func_800F9CF0();
+        drawStatPanelLines();
     else
         func_800F7994(1);
     ok = 1;
@@ -1140,7 +1140,7 @@ void func_800FA860(void)
         OVL2_MN->f2 = 0;
     }
     if (OVL2_CX->f96C & 0x10)
-        func_800F9CF0();
+        drawStatPanelLines();
 }
 
 void func_800FA8E0(void)
@@ -1148,7 +1148,7 @@ void func_800FA8E0(void)
     short *p;
 
     if (OVL2_CX->f96C & 0x10)
-        func_800F9CF0();
+        drawStatPanelLines();
     if (OVL2_CX->f12C & 0x10) {
         if ((OVL2_CX->f128 & 0x2F) == 0) {
             func_800DEE08(8, 3, -1, -1);
@@ -1210,7 +1210,7 @@ void func_800FAA48(void)
     } else
         func_800F7C24(func_800DEEA8(8));
     if (OVL2_CX->f96C & 0x10)
-        func_800F9CF0();
+        drawStatPanelLines();
 }
 
 extern int func_800F78B0(void);
@@ -1244,7 +1244,7 @@ typedef struct {
 } Ovl2Obj2;
 #define OVL2_OBJ2 ((Ovl2Obj2 *)D_800BCE5C[2])
 
-void func_800FABE8(void)
+void initStatPanel(void)
 {
     int mask;
     int i;
@@ -1348,7 +1348,7 @@ void func_800FABE8(void)
     *(short *)((char *)D_80112DC4 + 0x86) += 1;
 }
 
-void func_800FB10C(void)
+void runStatPanel(void)
 {
     if (~OVL2_CX->f96C & 0x10) {
         if (*(short *)D_80112E10 != 5)
@@ -1363,8 +1363,8 @@ void func_800FB10C(void)
         func_800F8C0C();
         OVL2_GS->f274 = func_800F8FA8(OVL2_GS->f274, OVL2_GS->f8);
     }
-    OVL2_GS->f274 = func_800F7EA4(OVL2_GS->f274);
-    D_8010ECF8[*(short *)D_80112E10]();
+    OVL2_GS->f274 = drawStatChart(OVL2_GS->f274);
+    statPanelSteps[*(short *)D_80112E10]();
     func_800F7524(0, 0);
 }
 
