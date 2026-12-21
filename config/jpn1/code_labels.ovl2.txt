@@ -2,3 +2,6 @@ relocateOffsetList = 0x80027338;
 uploadTim = 0x800271A0;
 strlen = 0x800ADEF8;
 StoreImage2 = 0x800AA9CC;
+ClearOTagR = 0x800A8680;
+strcat = 0x800ADD88;
+ClearImage = 0x800A8318;

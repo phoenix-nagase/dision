@@ -31,7 +31,6 @@ extern int **D_800BCE4C;
 extern void func_800F34B0(int);
 extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
-extern void func_800F3DB4(int);
 extern char D_800CD688[];
 extern int func_8002C580(int);
 extern void func_8002C8D8(int, int, int);
@@ -54,7 +53,6 @@ extern void drawOverlayString(char *);
 extern char D_800CD66C[];
 extern char *statPanelLines[37][3];
 extern int func_800E2494(int);
-extern void func_800A8680(unsigned long *, int);
 extern UnkBig *D_80112E04;
 
 /* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
@@ -460,7 +458,7 @@ int func_800F6848(void)
     int c;
 
     OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
-    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
     if (OVL2_CX->f96C & 1)
@@ -474,7 +472,7 @@ int func_800F6848(void)
     if (OVL2_CX->f957 == 1)
         return 0x4000000;
     func_800F33D0(5, 0x32, 0x35);
-    func_800F3DB4(OVL2_GS->f8);
+    func_800F3DB4((u_long *)OVL2_GS->f8);
     r = D_80111710[OVL2_GS->f1C6]();
     c = D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0];
     if (r == 1 || r == 2) {
@@ -1638,7 +1636,7 @@ void runStatPanel(void)
             func_800F7524(1, 0);
     }
     if (*D_80112E10 != 0x20002) {
-        func_800A8680((unsigned long *)D_800BCE54->f10, 0x40);
+        ClearOTagR((unsigned long *)D_800BCE54->f10, 0x40);
         setaddr(D_800BCE54->f10, getaddr(OVL2_GS->f8 + 0xC)), setaddr(OVL2_GS->f8 + 0xC, D_800BCE54->f10 + 0xFC);
         func_800F7BE8();
     }
@@ -1765,7 +1763,7 @@ int func_800FBA30(void)
     D_80112DC4[0x55] = func_80027410(0x80);
     a = func_80027410(0x10);
     D_80112DC4[0x6F] = a;
-    func_800ECD4C(D_80112DC4[6] + 0x10, a);
+    func_800ECD4C((int **)(D_80112DC4[6] + 0x10), (int **)a);
     D_80112DC4[0x56] = relocateOffsetList(*(int *)(D_80112DC4[6] + 0xC));
     a = relocateOffsetList(*(int *)(D_80112DC4[6] + 8));
     D_80112DC4[0x57] = a;
@@ -1835,10 +1833,10 @@ int func_800FBD74(void)
     if (OVL2_CX->f957 == 0 && !(OVL2_CX->f96C & 1))
         return 0x4000000;
     OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
-    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
-    func_800F3DB4(OVL2_GS->f8);
+    func_800F3DB4((u_long *)OVL2_GS->f8);
     selectOverlayFont(7);
     setOverlayTextBlend(-1);
     func_800F34C8(1, 1, 1);
@@ -1886,7 +1884,7 @@ int func_800FBF70(void)
     if (OVL2_CX->f38C == 0x3B) return 0x4000000;
     r = D_80111730[OVL2_GS->f7D]();
     OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
-    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     OVL2_GS->f274 = func_800FB330(OVL2_GS->f274);
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
@@ -2139,7 +2137,7 @@ int func_800FCC7C(Unk80112E18 *p)
 
 void func_800FCE40(void)
 {
-    struct { short f0, f1, f2, f3; } s;
+    RECT s;
     int a, b, c, d;
     int v;
     int *f = (int *)D_800BCE60;
@@ -2170,32 +2168,32 @@ void func_800FCE40(void)
     D_800BD044->f38 = 0;
     D_800BD044->f3C = 0;
     D_800BD044->f40 = 0x78;
-    s.f0 = a;
-    s.f1 = b;
-    s.f2 = d;
-    s.f3 = 0x80;
-    func_800A8318(&s, 0, 0, 0);
-    s.f0 = a;
-    s.f1 = c;
-    func_800A8318(&s, 0, 0, 0);
+    s.x = a;
+    s.y = b;
+    s.w = d;
+    s.h = 0x80;
+    ClearImage(&s, 0, 0, 0);
+    s.x = a;
+    s.y = c;
+    ClearImage(&s, 0, 0, 0);
     D_80112DC4[0x45] = 0x8000;
     D_80112DC4[0x46] = 1;
 }
 
 void func_800FCF80(void) {
-    struct { short f0; short f1; short f2; short f3; } s;
+    RECT s;
     int mask;
 
     mask = 0xEFFFFFFF;
     *(int *)D_800BCE60 = *(int *)D_800BCE60 & mask;
-    s.f0 = 0x340;
-    s.f1 = 0x100;
-    s.f2 = 0xC0;
-    s.f3 = 0x80;
-    func_800A8318(&s, 0, 0, 0);
-    s.f0 = 0x340;
-    s.f1 = 0x180;
-    func_800A8318(&s, 0, 0, 0);
+    s.x = 0x340;
+    s.y = 0x100;
+    s.w = 0xC0;
+    s.h = 0x80;
+    ClearImage(&s, 0, 0, 0);
+    s.x = 0x340;
+    s.y = 0x180;
+    ClearImage(&s, 0, 0, 0);
     D_80112DC4[0x4A] = 1;
     func_80027538((int)D_80112E18);
 }

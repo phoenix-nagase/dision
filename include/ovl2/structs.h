@@ -471,7 +471,9 @@ typedef struct {
     int **scripts[3];
     Unk80112DC4_16C *records[3];
     u32 activeSlots[3];
-    char pad184[0x1B0 - 0x184];
+    char pad184[0x1A4 - 0x184];
+    int f1A4;
+    char pad1A8[8];
     u8 f1B0;
     u8 f1B1;
     u8 f1B2;
