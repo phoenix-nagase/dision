@@ -219,6 +219,16 @@ then adds the directory number times 44. In a host implementation,
 validate the number and index `dirs[number - 1].extent`. The biased
 base does not represent an extra field in the file cache.
 
+A directory cache hit returns 1 without I/O. A miss reads a single sector
+and returns -1 on failure without changing the cached number. The first two
+records get the names `.` and `..`. Later names copy the exact byte count
+at offset 32, then append a zero. A zero record length, the sector end or
+64 records ends the walk. When room remains, the next empty filename marks
+the end of the cache. On a host, check record and name bounds before copying,
+decode unaligned little-endian words explicitly and keep sector words 32 bits.
+The search caller tests for zero, so a negative read result can leave it
+searching the previous contents.
+
 `isoNameMatches` compares at most 12 bytes even though each cached file
 has a 16-byte name field. `isoReadSectors` passes a count and a separate
 mode of `0x80` to `CdRead`. It checks for a zero sync result.
