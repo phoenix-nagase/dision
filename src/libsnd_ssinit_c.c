@@ -2,7 +2,7 @@
 
 #include "psyq/libetc.h"
 extern void func_801318F8(void);
-extern int SpuClearReverbWorkArea(int);
+extern long SpuClearReverbWorkArea(long);
 extern void _SsInit(void);
 
 void SsInit(void)
