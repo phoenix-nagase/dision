@@ -480,11 +480,11 @@ void func_800CED38(void)
     }
 }
 
-extern void func_800E18B8(void);
+extern int drawMenuChoiceFrame(void);
 
 void stepMenuChoice(void)
 {
-    func_800E18B8();
+    drawMenuChoiceFrame();
     if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F) && OVL2_GS->f1C6 == 3) {
         OVL2_GS->f1C4++;
         if (OVL2_GS->f7E == 0) {

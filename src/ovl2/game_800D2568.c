@@ -2829,7 +2829,50 @@ int func_800DBFC4(unsigned char *a)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DC0A0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DC144);
+void initResultsList(void)
+{
+    int i;
+    int *r;
+    Unk800BCE60_95C *records = &((Unk800BCE60 *)D_800BCE60)->f95C;
+
+    r = (int *)relocateOffsetList(D_80112DC4[10] = D_800BCE50->f60);
+    func_800ECDA8(r[1]);
+    func_800ECDA8(*(int *)(D_80112DC4[6] + 0x18));
+    func_80027538(r[1]);
+    D_80112DC4[0x77] = relocateOffsetList(r[0]);
+    D_80112DBC = (Ovl2List *)func_80027410(sizeof(Ovl2List));
+    D_80112DBC->f3C = 0;
+    for (i = 0; i < 0x3B; i++) {
+        if (((Unk800BCE60 *)D_800BCE60)->f95C.lastRank[i] != 0) {
+            D_80112DBC->f0[D_80112DBC->f3C] = i;
+            D_80112DBC->f3C++;
+        }
+    }
+    D_80112DBC->f0[D_80112DBC->f3C] = (u8)((Unk800BCE60 *)D_800BCE60)->f38C;
+    D_80112DBC->f3C++;
+    D_80112DBC->f3D = 0;
+    for (i = 0; i < 0x40; i++) {
+        if (records->f18[i] == 1) {
+            D_80112DBC->f3D++;
+        }
+    }
+    D_80112DBC->f3E = 0;
+    for (i = 0; i < 0x10; i++) {
+        if (records->f58[i] == 1) {
+            D_80112DBC->f3E++;
+        }
+    }
+    D_80112DBC->f3F = D_80112DBC->f3C - 1;
+    func_800ED000(*(int *)(D_80112DC4[0x77] + func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
+    D_80112DDC[1] += 1;
+    func_800DECA8(2, 0x11);
+    func_800DECA8(2, 0x12);
+    func_800DEDF0(2, 0x60000);
+
+    OVL2_F5C[0x32] = ((Unk800BCE60 *)D_800BCE60)->f95C.lastRank[D_80112DBC->f0[D_80112DBC->f3F]];
+    ((Ovl2Dc0_Rec *)D_80112DC0[0x17])->f33 = (u8)((Unk800BCE60 *)D_800BCE60)->difficulty;
+    ((Ovl2Dc0_Rec *)D_80112DC0[0x17])->f35[0] = ((Unk800BCE60 *)D_800BCE60)->f95C.f1;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC800);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC80C);
@@ -2837,7 +2880,7 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC810);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC818);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC828);
 
-void func_800DC43C(void)
+void stepResultsList(void)
 {
     Unk800BCE60_95C *r;
     int code;
@@ -2999,53 +3042,146 @@ int func_800DCDC4(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DCE0C);
+extern char *D_80112DD8;
+extern int meterSounds[34][3];
+
+/* The two packet banks share five marker orbits. */
+typedef struct {
+    SPRT left[2][108];
+    SPRT right[2][108];
+    DR_MODE sep0[2];
+    DR_MODE sep1[2];
+    SPRT mark[2][5];
+    char pad22B8[0x2380 - 0x22B8];
+    DR_MODE sep2[2];
+    short xDivisor[5];
+    short yDivisor[5];
+    short angleStep[5];
+    short frame;
+    u8 f23B8;
+    u8 f23B9;
+} Ovl2Meter;
+#define OVL2_MT ((Ovl2Meter *)D_80112DD8)
+
+void initAudioMeter(void)
+{
+    SPRT *pa;
+    SPRT *pb;
+    SPRT *pe;
+    int i;
+    int j;
+    int k;
+
+    D_80112DD8 = (char *)func_80027410(sizeof(Ovl2Meter));
+    OVL2_MT->frame = 0;
+    OVL2_MT->f23B8 = 2;
+    OVL2_MT->f23B9 = 0;
+    func_800F7514(meterSounds);
+    for (i = 0; i < 2; i++) {
+        pa = OVL2_MT->left[i];
+        pb = OVL2_MT->right[i];
+        for (j = 0; j < 18; j++) {
+            for (k = 0; k < 6; k++) {
+                setSprt(pa);
+                setSemiTrans(pa, 1);
+                pa->r0 = 0x80;
+                pa->g0 = 0x80;
+                pa->b0 = 0x80;
+                pa->x0 = j * 8 + 0x9C;
+                pa->y0 = 0x15E - k * 0x10;
+                pa->w = 8;
+                pa->h = 0x10;
+                if (k < 3) {
+                    pa->u0 = 0xDC;
+                    pa->v0 = 0x24;
+                    pa->clut = 0xEDB;
+                } else {
+                    pa->u0 = 0xE4;
+                    pa->v0 = 0x14;
+                    pa->clut = 0xF1B;
+                }
+                pa++;
+                pb->u0 = 0xEC;
+                pb->v0 = 0x18;
+                setSprt(pb);
+                setSemiTrans(pb, 1);
+                pb->r0 = 0x80;
+                pb->g0 = 0x80;
+                pb->b0 = 0x80;
+                pb->x0 = j * 8 + 0x9C;
+                pb->y0 = 0x15E - k * 0x10;
+                pb->w = 8;
+                pb->h = 0x10;
+                pb->clut = 0xE9B;
+                pb++;
+            }
+        }
+        SetDrawMode(&OVL2_MT->sep0[i], 0, 0, 0x1D, 0);
+        SetDrawMode(&OVL2_MT->sep1[i], 0, 0, 0x5D, 0);
+    }
+    for (i = 0; i < 2; i++) {
+        pe = OVL2_MT->mark[i];
+        for (k = 0; k < 5; k++) {
+            setSprt(pe);
+            setSemiTrans(pe, 1);
+            pe->r0 = 0x80;
+            pe->g0 = 0x80;
+            pe->b0 = 0x80;
+            pe->w = 0x4C;
+            pe->h = 0x54;
+            pe->u0 = 0;
+            pe->v0 = 0;
+            pe->clut = 0xD5B;
+            pe++;
+        }
+        SetDrawMode(&OVL2_MT->sep2[i], 0, 0, 0x5D, 0);
+    }
+    OVL2_MT->xDivisor[0] = OVL2_MT->yDivisor[0] = 4;
+    OVL2_MT->angleStep[0] = 32;
+    OVL2_MT->xDivisor[1] = OVL2_MT->yDivisor[1] = 4;
+    OVL2_MT->angleStep[1] = -48;
+    OVL2_MT->xDivisor[2] = OVL2_MT->yDivisor[2] = 12;
+    OVL2_MT->angleStep[2] = 56;
+    OVL2_MT->xDivisor[3] = OVL2_MT->yDivisor[3] = 12;
+    OVL2_MT->angleStep[3] = -24;
+    OVL2_MT->xDivisor[4] = OVL2_MT->yDivisor[4] = 8;
+    OVL2_MT->angleStep[4] = 64;
+    func_800DECA8(2, 0x13);
+    func_800DEDF0(2, 0x80000);
+    func_800DECA8(0, 0xE);
+    func_800DEDF0(0, 0x4001);
+    func_800ECDA8(D_80112DC4[0x2A]);
+    func_8002DDA8(D_80112DC4[0x4C]);
+    func_8002DDA8(D_80112DC4[0x4D]);
+    func_8002DDA8(D_80112DC4[0x4E]);
+    func_8002DDA8(D_80112DC4[0x4F]);
+    func_8002DDA8(D_80112DC4[0x50]);
+    D_80112DDC[1]++;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC834);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC838);
 
-extern char *D_80112DD8;
 extern int *D_80112E0C;
 extern char *D_8010A568[];
 extern char D_800CC834[], D_800CC838[];
 extern int func_8002B588(void);
 extern int func_8002C580(int);
 
-/* The meter block D_80112DD8 points to: per display buffer, two banks of
-   18 x 6 bar packets, three separators and five markers. */
-typedef struct { u_long tag; char pad4[0x10]; } Ovl2MeterBar;
-typedef struct { u_long tag; char pad4[8]; } Ovl2MeterSep;
-typedef struct { u_long tag; char pad4[4]; short x, y; char padC[8]; } Ovl2MeterMark;
-typedef struct {
-    Ovl2MeterBar left[2][108];
-    Ovl2MeterBar right[2][108];
-    Ovl2MeterSep sep0[2];
-    Ovl2MeterSep sep1[2];
-    Ovl2MeterMark mark[2][5];
-    char pad22B8[0x2380 - 0x22B8];
-    Ovl2MeterSep sep2[2];
-    short f2398[5];
-    short f23A2[5];
-    short f23AC[5];
-    short f23B6;
-    u8 f23B8;
-    u8 f23B9;
-} Ovl2Meter;
-#define OVL2_MT ((Ovl2Meter *)D_80112DD8)
 #define OVL2_SND ((Ovl2Snd *)D_80112E0C)
 #define OT_DD1D0 ((u_long *)(OVL2_GS->f8 + 4))
 #define CX20_DD1D0 (*(int *)(D_800BCE60 + 0x20))
 
-void func_800DD1D0(void)
+void stepAudioMeter(void)
 {
     int sums[20];
     int sel;
     short *a;
     short *b;
-    Ovl2MeterBar *left;
-    Ovl2MeterBar *right;
-    Ovl2MeterMark *m;
+    SPRT *left;
+    SPRT *right;
+    SPRT *m;
     short *q;
     int i;
     int j;
@@ -3089,13 +3225,13 @@ void func_800DD1D0(void)
     addPrim(OT_DD1D0, &OVL2_MT->sep1[OVL2_CX->f4]);
     m = OVL2_MT->mark[OVL2_CX->f4];
     func_800F77A4();
-    q = &m->y;
+    q = &m->y0;
     for (e = 0; e < 5; e++) {
-        c = OVL2_MT->f23AC[e];
-        w = OVL2_MT->f2398[e];
-        h = OVL2_MT->f23A2[e];
-        q[-1] = rcos(OVL2_MT->f23B6 * c) * 0x4C / w / 4096 + 0x25;
-        q[0] = rsin(OVL2_MT->f23B6 * c) * 0x54 / h / 4096 + 0x12E;
+        c = OVL2_MT->angleStep[e];
+        w = OVL2_MT->xDivisor[e];
+        h = OVL2_MT->yDivisor[e];
+        q[-1] = rcos(OVL2_MT->frame * c) * 0x4C / w / 4096 + 0x25;
+        q[0] = rsin(OVL2_MT->frame * c) * 0x54 / h / 4096 + 0x12E;
         q += 10;
         addPrim(OT_DD1D0, m);
         m++;
@@ -3223,7 +3359,7 @@ void func_800DD1D0(void)
         func_800F4B40(D_800CC838, t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
     }
     if (!(func_8002B588() & 0x2000000) || (func_8002B588() & 0x40000000))
-        OVL2_MT->f23B6++;
+        OVL2_MT->frame++;
     if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
         func_800DEBB8(0, 1);
         D_80112DDC[0] = 0;
@@ -4227,10 +4363,10 @@ int func_800E08D4(int a)
     }
 }
 
-void func_800E0F88(int x, int y, int w, int h)
+void drawMenuLine(int x0, int y0, int x1, int y1)
 {
     Ovl2Gs *g = OVL2_GS;
-    TILE *p = (TILE *)g->f274;
+    LINE_F2 *p = (LINE_F2 *)g->f274;
     unsigned *ot = (unsigned *)(g->f8 + 0x20);
     volatile int *c;
 
@@ -4241,10 +4377,10 @@ void func_800E0F88(int x, int y, int w, int h)
     p->g0 = 0x60;
     p->b0 = 0x60;
     c = D_80112DC0;
-    p->x0 = x;
-    p->y0 = y;
-    p->w = w;
-    p->h = h;
+    p->x0 = x0;
+    p->y0 = y0;
+    p->x1 = x1;
+    p->y1 = y1;
     addPrim(&ot[((short *)c[0xF])[7] + 1], p);
 }
 
@@ -4318,7 +4454,55 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1334);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E14D0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E18B8);
+/* PROTO: keep the result register live for switch scheduling. The caller ignores it. */
+int drawMenuChoiceFrame(void)
+{
+    int tick, i, h;
+
+    tick = func_800DEEA8(2);
+
+    switch (func_800DEE84(2)) {
+    case 0:
+        break;
+    case 1:
+    case 3:
+        for (i = 0; i < 17 && i <= tick; i++) {
+            h = (tick - i) * 7;
+            if (h > 0x8C) {
+                h = 0x8C;
+            }
+            drawMenuTile(0xA8, (s16)(0x102 + i * 9), (s16)h, 2, 0);
+        }
+        h = tick * 75 / 17;
+        if (h > 0x4B) {
+            h = 0x4B;
+        }
+        drawMenuTile(0xE8, 0xA0, (s16)h, 2, 0);
+        for (i = 0; i < 16 && i <= tick; i++) {
+            h = (tick - i) * 242 / 20;
+            if (h > 0xF2) {
+                h = 0xF2;
+            }
+            drawMenuLine((s16)(0xE8 + i * 5), 0xA0, (s16)(0xE8 + i * 5), (s16)(h + 0xA0));
+        }
+        h = tick * 144 / 17;
+        if (h > 0x90) {
+            h = 0x90;
+        }
+        drawMenuLine(0xA8, 0x102, 0xA8, (s16)(h + 0x102));
+        break;
+    case 2:
+        for (i = 0; i < 17; i++) {
+            drawMenuTile(0xA8, (s16)(0x102 + i * 9), 0x8C, 2, 0);
+        }
+        drawMenuTile(0xE8, 0xA0, 0x4B, 2, 0);
+        for (i = 0; i < 16; i++) {
+            drawMenuLine((s16)(0xE8 + i * 5), 0xA0, (s16)(0xE8 + i * 5), 0x192);
+        }
+        drawMenuLine(0xA8, 0x102, 0xA8, 0x192);
+        break;
+    }
+}
 
 void func_800E1B48(void)
 {

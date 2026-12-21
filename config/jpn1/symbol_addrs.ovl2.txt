@@ -518,3 +518,16 @@ loadSampleBank = 0x8002D96C; // type:func absolute:True
 initMenuGrid = 0x800DE79C; // type:func
 updateMenuPage14 = 0x800EAC04; // type:func
 menuGridMasks = 0x8010AD2C;
+initResultsList = 0x800DC144; // type:func
+stepResultsList = 0x800DC43C; // type:func
+initAudioMeter = 0x800DCE0C; // type:func
+stepAudioMeter = 0x800DD1D0; // type:func
+drawMenuLine = 0x800E0F88; // type:func
+drawMenuChoiceFrame = 0x800E18B8; // type:func
+meterSounds = 0x8010A5EC;
+resultsListSteps = 0x8010ACD8;
+audioMeterSteps = 0x8010ACF0;
+// Earlier step lists referenced across the results and audio data splits.
+D_8010AC9C = 0x8010AC9C;
+D_8010ACA4 = 0x8010ACA4;
+D_8010ACB8 = 0x8010ACB8;

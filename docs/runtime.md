@@ -1267,3 +1267,34 @@ switch to page 3, step 0 and bypass both input checks. Result 0 keeps
 the current page and also skips both checks. The dispatcher ignores the
 return register. Use a void callback on the host and preserve the two
 independent checks for other results.
+
+## Overlay 2 results list, audio meter and choice frame
+
+The results initializer at 800DC144 scans last ranks for indices 0
+through 58, then always appends the low byte of the current selection.
+The appended entry can duplicate an earlier one. The 60 slots suffice
+for 59 ranked entries and that final selection. The two separate tallies
+count bytes equal to 1 in the 64-byte and 16-byte flag arrays. The
+initial highlight uses the appended slot. Keep the rank index distinct
+from its position in the list.
+
+The audio meter at 800DCE0C uses a 0x23BC-byte block. Each display
+buffer has two banks of 18 columns of six sprites, five orbiting sprites
+and three draw modes. The signed angle steps are 32, -48, 56, -24 and
+64. At 800DD1D0 both banks use the same 18 levels. Before porting, check
+the last two groups of five samples. The accumulator index stops at 18
+and only elements 0 through 17 are explicitly cleared. A level of 7
+would also exceed a column's six packets. Check the sample range before
+assuming that level is unreachable.
+
+The table at 8010A5EC has 34 twelve-byte rows including a final all-zero
+row. The selector at 800F7524 passes the row address to 8002C8D8. The
+two menu step arrays at 8010ACD8 and 8010ACF0 use no arguments. The
+dispatcher at 800DE3CC passes a state pointer through its generic entry.
+Use adapters for the differing callback signatures on a host.
+
+The choice frame at 800E18B8 takes its counter from 800DEEA8 and its
+state from 800DEE84. States 1 and 3 animate the frame. State 2 draws
+all 18 tiles and 17 lines immediately. The caller ignores the result
+register. The primitive at 800E0F88 uses command 0x40, so the last
+two coordinates specify the second endpoint.
