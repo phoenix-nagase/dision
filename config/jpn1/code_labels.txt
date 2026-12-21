@@ -44,3 +44,4 @@ D_801CE912 = voiceRegisters + 0x2;
 D_801CE914 = voiceRegisters + 0x4;
 D_801CE916 = voiceRegisters + 0x6;
 D_801CE918 = voiceRegisters + 0x8;
+D_801CEDDC = padWaitFrames + 4;

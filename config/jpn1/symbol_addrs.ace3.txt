@@ -1226,3 +1226,6 @@ profileChoices = 0x800C7990;
 savedPose = 0x800C79B0;
 predictedPositions = 0x800C79C8;
 rotatedPose = 0x800C7BC8;
+padVsync = 0x800C7BF8;
+padWaitFrames = 0x800C7C08;
+D_800C7C0C = 0x800C7C0C;

@@ -1,16 +1,56 @@
 #include "common.h"
+#include "sdk_internal.h"
 #include "psyq/libapi.h"
 
 void ChangeClearRCnt(int, int);
 void SysDeqIntRP(int, void *);
+void SysEnqIntRP(int, void *);
 extern volatile int *D_80194F08;
 extern void (*D_80194ED0)(void);
 extern int D_80194F10;
-extern int D_801CEDC8;
+extern int D_80194EE0;
+extern void (*D_80194EAC)(void *);
+extern PadPort *D_80194EDC;
+extern int D_80194EFC, D_80194EF8;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", PadEnableCom);
+int PadEnableCom(int mask)
+{
+    int mode = mask;
+    int old = (D_80194EFC << 1) | !D_80194EF8;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padSetVsyncParam);
+    if (old == mode)
+        return old;
+    D_80194EE0 = 0;
+    if (mode & 1) {
+        D_80194EF8 = 0;
+        if (padWaitFrames[0] >= 150)
+            D_80194EAC(D_80194EDC);
+        padWaitFrames[0] = 0;
+    } else {
+        D_80194EF8 = 1;
+    }
+    if (mode & 2) {
+        D_80194EFC = 1;
+        if (padWaitFrames[1] >= 150)
+            D_80194EAC(D_80194EDC + 1);
+        padWaitFrames[1] = 0;
+    } else {
+        D_80194EFC = 0;
+    }
+    D_80194EE0 = 1;
+    return old;
+}
+
+int func_80134A94(void);
+int func_80134A2C(void);
+
+void _padSetVsyncParam(void)
+{
+    padVsync.handler = func_80134A94;
+    padVsync.poll = func_80134A2C;
+    padVsync.link = 0;
+    padVsync.reserved = 0;
+}
 
 int func_80134A2C(void)
 {
@@ -34,13 +74,30 @@ int _padChkVsync(void)
     return pending;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padStartCom);
+void _padStartCom(void)
+{
+    volatile int *irq;
+
+    D_80194EE0 = 0;
+    EnterCriticalSection();
+    SysDeqIntRP(2, &padVsync);
+    SysEnqIntRP(2, &padVsync);
+    irq = D_80194F08;
+    irq[0] = -2;
+    irq[1] |= 1;
+    ChangeClearRCnt(3, 0);
+    ExitCriticalSection();
+    D_80194EAC(D_80194EDC);
+    D_80194EAC(D_80194EDC + 1);
+    padWaitFrames[0] = padWaitFrames[1] = 0;
+    D_80194EE0 = 1;
+}
 
 void _padStopCom(void)
 {
     EnterCriticalSection();
     ChangeClearRCnt(3, 1);
-    SysDeqIntRP(2, &D_801CEDC8);
+    SysDeqIntRP(2, &padVsync);
     ExitCriticalSection();
 }
 
