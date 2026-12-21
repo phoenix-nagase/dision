@@ -250,7 +250,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045768);
 void func_80045898(void)
 {
     func_800458D0();
-    func_80045A40();
+    applyObjectHits();
     func_8004C3C4();
     func_80046030();
 }
@@ -296,7 +296,161 @@ void func_8004596C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045A40);
+/* All three weapon records store the unsigned damage halfword at offset 2. */
+#define WEAPON_DAMAGE(record) (*(u16 *)((u8 *)(record) + 2))
+
+void applyObjectHits(void)
+{
+    Unk800BCE4C *o;
+    s32 i;
+    s32 src;
+    s32 flags;
+    u16 hp;
+
+    for (i = 2; i < 0x40; i++) {
+        o = D_800BCE5C[i];
+        if (~o->f0 & 0x200) {
+            continue;
+        }
+        if (~D_800C6FD0[i] & 1) {
+            continue;
+        }
+        hp = o->f4E;
+        if (o->f4E >= 10000) {
+            continue;
+        }
+        src = o->f50 & 0x3F;
+        flags = o->f54;
+        if (flags & 0x3F) {
+            if ((D_800BCE54->f4 & 4) && D_800BCE60->f38C != 0xD && !(D_800BCE60->f38C == 0x16 && o->f48 == 0x46)) {
+                if (src == 0) {
+                    s32 dmg = 0;
+
+                    if (flags & 1) {
+                        dmg = 10;
+                    } else if (flags & 2) {
+                        dmg = 0x10;
+                    } else if (flags & 4) {
+                        dmg = 0x32;
+                    } else if (flags & 8) {
+                        dmg = 0x12;
+                    } else if (flags & 0x10) {
+                        dmg = 0x20;
+                    } else if (flags & 0x20) {
+                        dmg = 0x82;
+                    }
+                    if (D_800BCE60->difficulty == 0) {
+                        dmg <<= 1;
+                    }
+                    o->f4E -= dmg;
+                } else {
+                    void *weapon;
+
+                    if (src < 0x20) {
+                        weapon = D_800BCEF8[src].f20;
+                    } else if (src < 0x40) {
+                        weapon = D_800BCEFC[src - 0x20].f10;
+                    } else {
+                        goto dead; /* FAKE(goto): retail retains both range checks after masking the source to six bits */
+                    }
+                    if (weapon != 0) {
+                        o->f4E = hp - WEAPON_DAMAGE(weapon);
+                    }
+                }
+            }
+        dead:
+            if (o->f4E <= 0) {
+                if (D_800BCE60->f38C == 0x2A) {
+                    func_8002F3C0(0x58, &o->f8, 0);
+                } else if (i < 0x20) {
+                    func_8002F3C0(0x1B, &o->f8, 0);
+                } else {
+                    func_8002F3C0(0x1D, &o->f8, 0);
+                }
+            }
+        }
+        if (o->f54 & 0x7FC0) {
+            if ((D_800BCE54->f4 & 4) && !(D_800BCE60->f38C == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
+                if (src == 0) {
+                    s32 dmg = 0;
+
+                    if (o->f54 & 0x40) {
+                        dmg = 0x46;
+                    } else if (o->f54 & 0x80) {
+                        dmg = 0x5A;
+                    } else if (o->f54 & 0x100) {
+                        dmg = 0x28;
+                    } else if (o->f54 & 0x200) {
+                        dmg = 0xD2;
+                    } else if (o->f54 & 0x400) {
+                        dmg = o->f4E;
+                    } else if (o->f54 & 0x800) {
+                        dmg = o->f4E;
+                    } else if (o->f54 & 0x1000) {
+                        dmg = 0x46;
+                    } else if (o->f54 & 0x2000) {
+                        dmg = 0x46;
+                    } else if (o->f54 & 0x4000) {
+                        dmg = o->f4E;
+                    }
+                    if (D_800BCE60->difficulty == 0) {
+                        dmg <<= 1;
+                    }
+                    o->f4E -= dmg;
+                } else {
+                    void *weapon;
+
+                    if (src < 0x20) {
+                        weapon = D_800BCEF8[src].f1C;
+                    } else if (src < 0x40) {
+                        weapon = D_800BCEFC[src - 0x20].f10;
+                    } else {
+                        goto hit;
+                    }
+                    if (weapon != 0) {
+                        o->f4E -= WEAPON_DAMAGE(weapon);
+                    }
+                }
+            }
+        hit:
+            if (!(o->f54 & 0x4000)) {
+                if (D_800BCE60->f38C == 0x2A) {
+                    func_8002F3C0(0x58, &o->f8, 0);
+                } else if (i < 0x20) {
+                    func_8002F3C0(0x1B, &o->f8, 0);
+                } else {
+                    func_8002F3C0(0x1D, &o->f8, 0);
+                }
+            }
+        }
+        if (o->f54 & 0x8000) {
+            if (D_800C6FD0[i] & 0x800000) {
+                func_80048C0C(5, 0, D_800BCEF8[i].f10->f3);
+            }
+        }
+        if ((D_800C6FD0[i] & 0x800000) && o->f4E > 0 && (o->f54 & 0x7FC0) && (o->f0 & 0x80)) {
+            func_80048C0C(9, 0, D_800BCEF8[src].f10->f3);
+        }
+        if (o->f54 & 0x7FFF) {
+            if (src < 0x20 && (D_800C6FD0[src] & 0x800000) && o->f4E <= 0) {
+                func_80048C0C(4, 0, D_800BCEF8[src].f10->f3);
+            }
+            if (D_800BCE60->f38C == 9 || D_800BCE60->f38C == 0x29 || D_800BCE60->f38C == 0x2B) {
+                if (o->f0 & 0x40) {
+                    if (o->f4E <= 20) {
+                        selectDisplayMessage(8);
+                    } else if (o->f4E < 60) {
+                        selectDisplayMessage(0x24);
+                    }
+                }
+            }
+        }
+        o->f54 &= ~0x3F;
+        o->f54 &= ~0x7FC0;
+    }
+}
+
+#undef WEAPON_DAMAGE
 
 
 void func_80045FF0(void)
@@ -338,7 +492,63 @@ void func_80046030(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046124);
+int chooseObjectParent(s32 slot)
+{
+    Unk800BCE4C *child, *candidate;
+    int group, candidateGroup;
+    int best, bestDistance;
+    int i, distance, flags;
+
+    child = D_800BCE5C[slot];
+    if (slot != (D_800BCE54->fC & 0x3F)) {
+        return 0xFF;
+    }
+    bestDistance = 0x100000;
+    group = child->f0 & 0x1C0;
+    best = 0xFF;
+    if (child->f0 & 0x80) {
+        if (D_800BCE60->difficulty == 0) {
+            if (objectLinks[0].c == 0xFF && objectLinks[0].b != slot)
+                best = 0;
+        } else {
+            if ((objectLinks[0].c == 0xFF || objectLinks[0].d == 0xFF) && objectLinks[0].b != slot)
+                best = 0;
+        }
+    }
+    if (best == 0xFF) {
+        for (i = 2; i < 0x40; i++) {
+            if (slot == i)
+                continue;
+            candidate = D_800BCE5C[i];
+            if (~candidate->f0 & 0x4000)
+                continue;
+            flags = D_800C6FD0[i];
+            if (!(flags & 1))
+                continue;
+            if (flags & 0x800000)
+                continue;
+            candidateGroup = candidate->f0 & 0x1C0;
+            if (candidateGroup == group || candidateGroup == 0x100)
+                continue;
+            if (objectLinks[i].c != 0xFF && objectLinks[i].d != 0xFF)
+                continue;
+            if (objectLinks[slot].c == i || objectLinks[slot].d == i)
+                continue;
+            if (group == 0x40 && (flags & 0x100) && D_800BCE60->f38C != 0x1E)
+                continue;
+            if (abs((child->f8.vx - candidate->f8.vx) >> 12) > bestDistance)
+                continue;
+            if (abs((child->f8.vz - candidate->f8.vz) >> 12) > bestDistance)
+                continue;
+            distance = func_80083DFC(&child->f8, &candidate->f8);
+            if (distance < bestDistance) {
+                best = i;
+                bestDistance = distance;
+            }
+        }
+    }
+    return attachObjectLink(slot, best);
+}
 
 int attachObjectLink(s32 child, s32 parent)
 {

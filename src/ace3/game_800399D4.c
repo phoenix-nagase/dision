@@ -567,7 +567,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003AFC0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003B2E4);
 
-Unk800BCEFC *D_800BCEFC;
 s32 func_8003B758(s32 arg0);
 
 s32 func_8003B34C(void)

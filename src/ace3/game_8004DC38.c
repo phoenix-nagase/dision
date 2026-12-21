@@ -24,7 +24,6 @@ s32 D_800BD01C;
 Unk800BCEC0 *D_800BCEC0;
 Unk800BCEAC *D_800BCEAC;
 Unk800BD030 *D_800BD030;
-Unk800BCEFC *D_800BCEFC;
 Unk800BD020 *D_800BD020;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BCEF8 *D_800BCEF8;
@@ -1064,7 +1063,7 @@ s32 func_80050720(s32 arg0)
         if (p->f0 & 0x2000000) {
             return 1;
         }
-        p->f60 = func_80046124(arg0);
+        p->f60 = chooseObjectParent(arg0);
         if (p->f60 == k) {
             return 1;
         }
@@ -1121,7 +1120,7 @@ s32 func_800508D0(s32 arg0)
             }
             j = p->f60;
             if (j == k) {
-                p->f60 = func_80046124(arg0);
+                p->f60 = chooseObjectParent(arg0);
                 if (p->f60 == j) {
                     func_80050AC0(arg0);
                     return 1;
@@ -2026,7 +2025,7 @@ s32 func_80052FA8(s32 arg0)
     k = o->f5B;
     i = arg0 + 0x20;
     if (k == 0xFF) {
-        o->f5B = func_80046124(i);
+        o->f5B = chooseObjectParent(i);
         if (o->f5B == k) {
             if (o->f0 & 0x80) {
                 o->f5B = 0;

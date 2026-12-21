@@ -6,6 +6,9 @@
 #include "ovl1/functions.h"
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800DDA18) == 0x24, "small font state");
+_Static_assert(__builtin_offsetof(Unk800DDA18, sprite) == 8, "sprite cursor");
+_Static_assert(__builtin_offsetof(Unk800DDA18, drawMode) == 0x14, "draw mode cursor");
 _Static_assert(sizeof(Unk800DD9D0) == 0xE4, "menu allocation");
 _Static_assert(__builtin_offsetof(Unk800DD9D0, ranks) == 0x94, "mission ranks");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C.bestRank) == 0xC1C, "rank table");
@@ -341,17 +344,105 @@ void func_800CD1A0(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD2F0);
+extern u8 menuGlyphAdvances[92];
+
+typedef struct {
+    u8 r, g, b;
+} MenuTextColor;
+
+/* Small-font text at (x, y). flags: 1 proportional, 2 pulsing, 4 a bright run sweeping in, 8 one dark letter sweeping. */
+void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 flags)
+{
+    MenuTextColor c;
+    s16 n;
+    s16 len;
+    u8 px;
+    u8 line;
+    s32 ch;
+
+    n = 0;
+    len = strlen((char *)str);
+    px = 0;
+    line = 0;
+
+    while ((ch = *str) != 0) {
+        if (ch == '\n') {
+            px = 0;
+            line++;
+            str++;
+            continue;
+        }
+        if ((u32)(ch - 0x21) >= 0x5A) {
+            *str = ' ';
+        }
+        if (*str == ' ') {
+            if (flags & 1) {
+                px += 4;
+            } else {
+                px += 6;
+            }
+        } else {
+            c.r = col.r;
+            c.g = col.g;
+            c.b = col.b;
+            if (flags & 2) {
+                c.r = col.r + abs(D_800DDA18->f20 % 120 - 60) * col.r / 60 - col.r / 2;
+                c.g = col.g + abs(D_800DDA18->f20 % 120 - 60) * col.g / 60 - col.g / 2;
+                c.b = col.b + abs(D_800DDA18->f20 % 120 - 60) * col.b / 60 - col.b / 2;
+            }
+            if (flags & 4) {
+                if (n < D_800DDA18->f20 / 4 % (len + 4)) {
+                    c.r = col.r * 2;
+                    c.g = col.g * 2;
+                    c.b = col.b * 2;
+                } else {
+                    c.r = col.r / 4;
+                    c.g = col.g / 4;
+                    c.b = col.b / 4;
+                }
+            }
+            if (flags & 8) {
+                if (n == D_800DDA18->f20 / 5 % (len + 4)) {
+                    c.r = col.r / 4;
+                    c.g = col.g / 4;
+                    c.b = col.b / 4;
+                } else {
+                    c.r = col.r * 2;
+                    c.g = col.g * 2;
+                    c.b = col.b * 2;
+                }
+            }
+            D_800DDA18->sprite->r0 = c.r;
+            D_800DDA18->sprite->g0 = c.g;
+            D_800DDA18->sprite->b0 = c.b;
+            D_800DDA18->sprite->x0 = px + x;
+            D_800DDA18->sprite->y0 = line + y;
+            D_800DDA18->sprite->u0 = (*str - 0x41) % 32 * 8;
+            D_800DDA18->sprite->v0 = (*str - 0x21) / 32 * 14;
+            addPrim(ot, D_800DDA18->sprite);
+            D_800DDA18->sprite++;
+            if (flags & 1) {
+                px += menuGlyphAdvances[*str - 0x21];
+            } else {
+                px += 6;
+            }
+        }
+        str++;
+        n++;
+    }
+    addPrim(ot, D_800DDA18->drawMode);
+    D_800DDA18->drawMode++;
+}
 
 void func_800CD8C8(void) {
     int *p = (int *)D_800BCE60;
     Unk800DDA18 *q = D_800DDA18;
     DR_MODE *b;
 
-    *(SPRT **)&q->pad8 = q->f0[p[1]];
+    q->sprite = q->f0[p[1]];
     b = q->fC[p[1]];
     q->f20 = q->f20 + 1;
-    *(DR_MODE **)&q->pad14 = b;
+    q->drawMode = b;
 }
 
 void resetMenuArena(u32 base)
