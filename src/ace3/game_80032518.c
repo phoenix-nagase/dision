@@ -931,7 +931,7 @@ void func_80034160(void)
         {
             p->f0 &= ~0x20;
             func_8002DDE0();
-            ((void (*)())func_8002937C)();
+            func_8002937C();
             func_80032F18(0x400, D_800BCE54->f8);
             func_8006D078();
         }

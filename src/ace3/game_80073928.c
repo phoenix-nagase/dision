@@ -733,7 +733,7 @@ void func_80076360(int arg)
     }
 }
 
-void func_800763CC(void)
+void func_800763CC(int unused)
 {
     int a0;
 

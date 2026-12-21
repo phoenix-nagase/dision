@@ -3364,7 +3364,6 @@ void func_8005628C(void)
     s32 k;
     s32 a;
     s32 b;
-    extern s32 func_80041670(void); /* PROTO: defined to return u8; this caller compares the whole register */
     if (~D_800BCE60->f0 & 0x20000000) {
         for (i = 0; i < 4; i++) {
             k = D_800BD020->f14[i];

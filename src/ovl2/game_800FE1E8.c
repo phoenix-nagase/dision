@@ -2513,8 +2513,6 @@ void func_80106780(void)
 extern unsigned char D_801127AC[];
 typedef struct { short f0, f2; } Pair;
 extern Pair D_80112AAC[];
-extern void func_8002D6E0(int);
-extern void func_800ECEC8(int);
 
 /* PROTO: early zero, final void call has no result. */
 int func_801067B0(void)
@@ -2538,7 +2536,7 @@ int func_801067B0(void)
     if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 0) {
         func_8002CC44(2, 0, 0);
     }
-    func_800ECEC8(((Ovl2Gs *)D_80112DC4)->groundBundle[3]);
+    func_800ECEC8((int *)((Ovl2Gs *)D_80112DC4)->groundBundle[3]);
     MAP_VIEW->f9C8 = ((Ovl2Gs *)D_80112DC4)->viewCommands;
     while (MAP_VIEW->f9C8->frame == -1) {
         D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);

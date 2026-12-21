@@ -633,7 +633,6 @@ void func_800D2E74(void)
     }
 }
 
-extern s32 func_800DA898(s32); /* PROTO: defined as returning s16; this caller uses the result without extending it */
 extern int func_800D5CA0(void);
 extern void func_800D4DF4(u8);
 

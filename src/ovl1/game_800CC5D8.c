@@ -280,7 +280,7 @@ int func_800CCFA4(void)
     *(s32 *)D_800DD9DC = *(s32 *)*(s32 *)s0;
     D_800DD9DC->f24 = (s32)relocateOffsetList(*(char **)s0);
     buildCardHeader((s32 **)(s0 + 4), *(s32 **)(s0 + 8));
-    func_800D8BA8(*(s32 *)(s0 + 0x10));
+    func_800D8BA8(*(int **)(s0 + 0x10));
     func_800D8CEC(*(s32 *)(s0 + 0x18));
     func_80027538(*(s32 *)(s0 + 0x10));
     func_800DA418(*(s32 *)(s0 + 0xC));

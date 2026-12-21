@@ -1688,7 +1688,6 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF60);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF68);
 
-extern void func_8002D6E0(int);
 extern int func_800A8500(RECT *, int, int);
 extern void func_800EDDF4(void);
 extern RECT D_800CCF60;
