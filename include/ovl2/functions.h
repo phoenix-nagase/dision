@@ -7,6 +7,11 @@
 #include "ace3/resident.h"
 #include "../psyq/libgpu.h"
 
+extern void func_800E1334(void);
+extern void func_800E14D0(void);
+extern void func_800E1258(void);
+extern void func_80100FAC(void);
+
 /* Menu banks 3 and 4, selected by the halfword at 0x84. */
 extern void func_800E6288(void);
 extern void func_800E6334(void);

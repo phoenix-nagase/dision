@@ -25,11 +25,6 @@ extern unsigned char *D_80112DF8;
 extern void (**D_8010B30C[])(void);
 extern void func_800E4858(void);
 extern POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim);
-/* The record D_80112DF8 points to: page and item bytes, state flags and the packet cursor. */
-typedef struct {
-    u8 f0, f1, f2, f3, f4, f5, f6, f7, f8, f9;
-    int fC;
-} Ovl2Df8;
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)

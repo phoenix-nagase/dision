@@ -1364,9 +1364,10 @@ typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCB84_C8;
 typedef struct {
     u8 id;
     u8 state;
-    u8 pad2[2];
+    u8 padState;
+    u8 pad3;
     u8 *input;
-    u8 pad8[6];
+    u8 actuatorMap[6];
     u8 retry;
     u8 padF;
 } GamePadSlot;

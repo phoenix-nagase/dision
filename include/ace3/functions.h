@@ -605,7 +605,7 @@ extern void func_80025FE8(void);
 extern void func_8002D910(int addr, unsigned long *buf, unsigned long size);
 extern void func_80080F10(void *a0, int a1);
 extern int func_800265F0(short *a0, short *a1);
-extern int func_80026628(int a0);
+extern int func_80026628(short *modes);
 extern void func_8002DA94(void);
 extern void func_800299D8(int vol, int flag);
 extern void initHudPackets(HudPackets *);
