@@ -15,4 +15,20 @@ typedef struct {
     u8 column, row, f452, f453;
 } Ovl4Text;
 
+/* The game context as overlay 4 reads it; the player name is the bytes at 0x948. */
+typedef struct {
+    int f0;
+    int frame;
+    u_long *f8;
+    u_long *ot;
+    char pad10[0x10];
+    int f20;
+    char pad24[0x104];
+    int held;
+    int pressed;
+    int repeat;
+    char pad134[0x26C];
+    int f3A0;
+} Ovl4Context;
+
 #endif /* OVL4_STRUCTS_H */

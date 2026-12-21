@@ -643,7 +643,48 @@ int queueText(int x, int y, char *str)
     return x;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", queueDecimal);
+int queueDecimal(int x, int y, int value, int flags)
+{
+    unsigned short width;
+    unsigned short i;
+    int n;
+    int sign;
+    char buf[10];
+    char *p;
+    int q;
+
+    width = flags & 0xFF;
+    flags &= 0xF00;
+    if (width >= 10)
+        return -1;
+    p = buf + 9;
+    sign = value;
+    n = abs(sign);
+    i = 0;
+    *p = 0;
+    buf[8] = '0';
+    for (; i < width; i++) {
+        p--;
+        if (n != 0) {
+            q = n / 10;
+            *p = n - q * 10 + '0';
+            n = q;
+        } else if (i != 0) {
+            if (flags & 0x400) {
+                p++;
+                break;
+            }
+            if (flags & 0x100) *p = '0';
+            else *p = ' ';
+        }
+    }
+    if (flags & 0x200) {
+        p--;
+        if (sign < 0) *p = '-';
+        else *p = '+';
+    }
+    return queueText(x, y, p);
+}
 
 typedef struct { char c[16]; } HexDigits;
 

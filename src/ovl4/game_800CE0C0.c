@@ -4,7 +4,6 @@
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
-extern char D_800BCE60[];
 extern char D_800D1504[];
 
 void func_800CE0C0(int arg)
@@ -116,17 +115,7 @@ int func_800CE2E4(int arg)
     return D_800D0FC4[arg + 1] == 0;
 }
 
-/* The game context as this file reads it; the player name is the bytes at 0x948. */
-typedef struct {
-    int f0;
-    int frame;
-    u_long *f8;
-    u_long *ot;
-    char pad10[0x390];
-    int f3A0;
-} Ovl4Context;
-
-#define CONTEXT (*(Ovl4Context **)D_800BCE60)
+#define CONTEXT D_800BCE60
 
 void func_800CE498(u8 *script)
 {
@@ -278,7 +267,7 @@ int func_800CE9B4(void)
 {
     int v;
 
-    v = *(int *)(*(int *)D_800BCE60 + 4);
+    v = CONTEXT->frame;
     return func_800A8500((int)D_800D1504 + (v << 3), 0x2C0, 0);
 }
 

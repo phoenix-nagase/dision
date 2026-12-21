@@ -18,3 +18,7 @@ GetTPage = 0x800AC6C8; // type:func absolute:True
 SetDrawMode = 0x800AC7F8; // type:func absolute:True
 rsin = 0x800A60F8; // type:func absolute:True
 transitionPages = 0x800D1530; // size:0x14
+initSamplePlayer = 0x800CD734; // type:func
+updateSamplePlayer = 0x800CD780; // type:func
+sampleRequests = 0x800CF2B0; // size:0x198
+sampleLabels = 0x800CF448; // size:0x88

@@ -52,10 +52,11 @@ segments:
       # Read-only data: strings, constants, jump tables, each unit's its own
       # `.rodata`: a piece runs from the first object the unit's functions use
       # to the next unit's. What stays raw has the reason above it.
-      # The overlay's id word and 272 bytes after it that no code refers to:
-      # no unit can be shown to own them.
+      # The overlay ID precedes 34 track labels addressed in reverse order.
       - [0x0, rodata]
-      - [0x114, .rodata, game_800CD734]
+      - [0x4, .rodata, game_800CD734]
+      # The pointer at 800D0D4C starts a separate string block. Retain it raw.
+      - [0x204, rodata]
       - [0x1674, .rodata, game_800CE0C0]
 
       # Code, 0x800CD734-0x800CF2A8. Psy-Q objects are units of their own, named
@@ -70,6 +71,8 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0x32C0, data]
+      - [0x32C8, .data, game_800CD734]
+      - [0x34E8, data]
       - [0x5548, .data, game_800CE0C0]
 
   - [0x5564]
