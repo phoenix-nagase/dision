@@ -554,7 +554,7 @@ s32 findLastColorZeroSlot(void);
 int attachObjectLink(s32, s32);
 void func_80050AC0(s32 arg0);
 int func_8002DD7C(int a0);
-int func_80056964(char *p);
+int missionTrackIndex(int mission);
 s32 func_8002DCB0(s32);
 int restoreGameVoice(s32);
 s32 func_8002E6DC(void *, s32 *, VECTOR *);

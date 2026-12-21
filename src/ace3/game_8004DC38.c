@@ -7,6 +7,78 @@
 #include "psyq/libgpu.h"
 #include "psyq/stdio.h"
 
+Track missionTracks[43] = {
+    {0x831, 0, 0, 0, &missionTracks[0]},
+    {0x832, 0, 0, 0, &missionTracks[1]},
+    {0x833, 0, 0, 0, &missionTracks[2]},
+    {0x834, 0, 0, 0, &missionTracks[3]},
+    {0x831, 0, 0, 0, &missionTracks[4]},
+    {0x835, 0, 0, 0, &missionTracks[5]},
+    {0x831, 0, 0, 0, &missionTracks[6]},
+    {0x836, 0, 0, 0, &missionTracks[7]},
+    {0x837, 0, 0, 0, &missionTracks[8]},
+    {0x838, 0, 0, 0, &missionTracks[9]},
+    {0x839, 0, 0, 0, &missionTracks[10]},
+    {0x831, 0, 0, 0, &missionTracks[11]},
+    {0x83A, 0, 0, 0, &missionTracks[12]},
+    {0x83B, 0, 0, 0, &missionTracks[13]},
+    {0x831, 0, 0, 0, &missionTracks[14]},
+    {0x831, 0, 0, 0, &missionTracks[15]},
+    {0x83D, 0, 0, 0, &missionTracks[16]},
+    {0x83E, 0, 0, 0, &missionTracks[17]},
+    {0x83F, 0, 0, 0, &missionTracks[18]},
+    {0x840, 0, 0, 0, &missionTracks[20]},
+    {0x828, 0, 0, 0, &missionTracks[20]},
+    {0x841, 0, 0, 0, &missionTracks[21]},
+    {0x831, 0, 0, 0, &missionTracks[22]},
+    {0x827, 0, 0, 0, &missionTracks[23]},
+    {0x828, 0, 0, 0, &missionTracks[24]},
+    {0x829, 0, 0, 0, &missionTracks[25]},
+    {0x827, 0, 0, 0, &missionTracks[26]},
+    {0x827, 0, 0, 0, &missionTracks[27]},
+    {0x82A, 0, 0, 0, &missionTracks[28]},
+    {0x82B, 0, 0, 0, &missionTracks[29]},
+    {0x82C, 0, 0, 0, &missionTracks[30]},
+    {0x82D, 0, 0, 0, &missionTracks[31]},
+    {0x82E, 0, 0, 0, &missionTracks[32]},
+    {0x82F, 0, 0, 0, &missionTracks[33]},
+    {0x830, 0, 0, 0, &missionTracks[34]},
+    {0x824, 0, 0, 0, &missionTracks[35]},
+    {0x825, 0, 0, 0, &missionTracks[36]},
+    {0x826, 0, 0, 0, &missionTracks[38]},
+    {0x826, 1, 90, 360, &missionTracks[38]},
+    {0x846, 0, 0, 0, &missionTracks[39]},
+    {0x844, 0, 0, 0, &missionTracks[40]},
+    {0x845, 0, 0, 0, &missionTracks[41]},
+    {0x842, 0, 0, 0, &missionTracks[42]},
+};
+
+Track singlePlayTrack = {0x8E7, 0, 0, 0, 0};
+
+Track *missionTrackLists[41] = {
+    &missionTracks[0], &missionTracks[1], &missionTracks[2],
+    &missionTracks[3], &missionTracks[4], &missionTracks[5],
+    &missionTracks[6], &missionTracks[7], &missionTracks[8],
+    &missionTracks[9], &missionTracks[10], &missionTracks[11],
+    &missionTracks[12], &missionTracks[13], &missionTracks[14],
+    &missionTracks[15], &missionTracks[16], &missionTracks[17],
+    &missionTracks[18], &missionTracks[19], &missionTracks[21],
+    &missionTracks[22], &missionTracks[23], &missionTracks[24],
+    &missionTracks[25], &missionTracks[26], &missionTracks[27],
+    &missionTracks[28], &missionTracks[29], &missionTracks[30],
+    &missionTracks[31], &missionTracks[32], &missionTracks[33],
+    &missionTracks[34], &missionTracks[35], &missionTracks[36],
+    &missionTracks[37], &missionTracks[39], &missionTracks[40],
+    &missionTracks[41], &missionTracks[42],
+};
+
+u8 missionTrackIndices[64] = {
+    0, 9, 7, 5, 38, 13, 31, 36, 20, 0, 10, 24, 3, 30, 7, 1,
+    31, 39, 18, 0, 13, 30, 8, 2, 0, 10, 9, 24, 15, 38, 40, 20,
+    32, 27, 23, 5, 31, 20, 34, 27, 10, 9, 22, 3, 30, 35, 18, 29,
+    19, 0, 1, 31, 39, 33, 23, 32, 22, 40, 37, 0, 0, 0, 0, 0,
+};
+
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
 s32 D_800BD028;
@@ -18,8 +90,6 @@ int D_800BCFF4;
    `extern` declaration is not placed in small data by this compiler). */
 short D_800BCFFC[3];
 short D_800BD008;
-extern char D_800B23D8[];
-extern char D_800B2328[];
 s32 D_800BD01C;
 Unk800BCEC0 *D_800BCEC0;
 Unk800BCEAC *D_800BCEAC;
@@ -28,7 +98,6 @@ Unk800BD020 *D_800BD020;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BCEF8 *D_800BCEF8;
 extern Unk800B29F4 *D_800B29F4[];
-extern u16 *D_800B2334[];
 s32 D_800BCEA8;
 extern Unk800BCF50 *D_800BCF50;
 Unk800BD034 *D_800BD034;
@@ -2334,7 +2403,7 @@ void func_80053BAC(void)
     D_800BCEB4->f29 = 0;
     D_800BCEB4->f2A = 0;
     D_800BCEB4->f2B = 0xFF;
-    D_800BCEB4->f2C = func_80056964((char *)(s32)D_800BCE60->f38C);
+    D_800BCEB4->f2C = missionTrackIndex(D_800BCE60->f38C);
     D_800BCEB4->f2D = 0;
     D_800BCEB4->f2E = 0;
     D_800BCEB4->f2F = 0;
@@ -3537,9 +3606,9 @@ s32 func_80056778(void)
     return 1;
 }
 
-int func_80056964(char *p)
+int missionTrackIndex(int mission)
 {
-    return *(unsigned char *)&D_800B23D8[p - (char *)0];
+    return missionTrackIndices[mission];
 }
 
 s32 func_8005697C(s32 arg0)
@@ -3548,9 +3617,9 @@ s32 func_8005697C(s32 arg0)
         func_8002C71C(0);
         return 0xFF;
     }
-    if ((*D_800B2334[arg0] & 0x7FF) != (func_8002CAD0() & 0x7FF)) {
+    if ((missionTrackLists[arg0]->id & 0x7FF) != (func_8002CAD0() & 0x7FF)) {
         func_8002C71C(0);
-        func_8002C8D8(D_800B2334[arg0], 0, 0);
+        func_8002C8D8(missionTrackLists[arg0], 0, 0);
     }
     return arg0;
 }
@@ -3558,7 +3627,7 @@ s32 func_8005697C(s32 arg0)
 void func_80056A10(void)
 {
     func_8002C71C(0);
-    func_8002C8D8(D_800B2328, 0, 0);
+    func_8002C8D8(&singlePlayTrack, 0, 0);
 }
 
 void func_80056A44(s32 result)
