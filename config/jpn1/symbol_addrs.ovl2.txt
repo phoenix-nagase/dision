@@ -427,3 +427,4 @@ statPanelHandlers = 0x8010ED10;
 statPanelLines = 0x8010EB3C;
 drawStatChart = 0x800F7EA4; // type:func
 initStatPanel = 0x800FABE8; // type:func
+StoreImage2 = 0x800AA9CC; // type:func absolute:True

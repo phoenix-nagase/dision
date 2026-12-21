@@ -84,6 +84,8 @@ segments:
       - [0x3DDA8, data]
       - [0x3EC84, .data, menu_steps]
       - [0x3EC98, data]
+      - [0x3EDC4, .data, menu_timer_bits]
+      - [0x3EEC4, data]
       - [0x3EEF8, .data, draw_completions]
       - [0x3F084, data]
       - [0x3FA08, .data, menu_actions]
