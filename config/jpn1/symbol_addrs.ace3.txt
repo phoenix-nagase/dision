@@ -1211,3 +1211,4 @@ sendPadActInfoQuery = 0x8009D5EC; // type:func
 sendPadModeCommand = 0x8009DC70; // type:func
 tryCdInit = 0x800A2DE8; // type:func
 consoleBuffer = 0x800CBF68; // size:0x20
+gameSpuCommon = 0x800C5800;
