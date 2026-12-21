@@ -108,7 +108,7 @@ typedef struct {
     s32 f6C;
     s32 f70;
     VECTOR *f74;
-    char pad78[4];
+    VECTOR *f78;
     s16 f7C;
     s16 f7E;
     s32 f80;
@@ -135,8 +135,9 @@ typedef struct {
 typedef struct {
     s32 f0;
     u32 f4;
-    u8 f8;
-    char pad9[0xBF];
+    u8 slots[64];
+    u8 users[64];
+    u8 owners[64];
     Unk800BD080_C8 fC8[32];
     u32 f1548;
     char pad154C[0x84];
@@ -380,7 +381,8 @@ typedef struct {
     u_long *f34;
     u_long *f38;
     s16 f3C[8];
-    s32 f4C, f50, f54, f58, f5C, f60;
+    s16 f4C, f4E;
+    s32 f50, f54, f58, f5C, f60;
 } Unk800BD050;
 
 
@@ -403,6 +405,18 @@ typedef struct {
     LINE_F2 f28;
     LINE_F2 f38;
 } Unk8005DEFC;
+
+/* The 0x14-byte records func_8005D844 fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
+typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
+
+/* What func_8005DCA8 draws: two sprites and three lines. */
+typedef struct {
+    SPRT f0;
+    SPRT f14;
+    LINE_F2 f28;
+    LINE_F2 f38;
+    LINE_F2 f48;
+} Unk8005DCA8;
 
 typedef struct { s32 *f0; char pad4[0xC]; } Unk80066DCC_4;
 
@@ -490,15 +504,14 @@ typedef struct {
 } AltitudePackets;
 
 typedef struct {
-    u_long tag;
-    char pad4[4];
+    DR_TPAGE page;
     char f8[0x94];
     AltitudePackets altitude;
     SPRT f1B8[7];
-    char f244[0xC8];
+    Unk8005D844 f244[10];
     SPRT f30C[6];
-    char f384[0x58];
-    char f3DC[4];
+    Unk8005DCA8 f384;
+    Unk8005DEFC f3DC;
 } Unk8005E178;
 
 typedef struct { s32 v[6]; } Unk80024718;
@@ -1348,13 +1361,17 @@ typedef struct {
 } Unk800BD054;
 
 /* The argument of func_800586AC. */
-typedef struct { u8 f0; char pad1[3]; s32 f4; s32 f8; s32 fC; } Unk800586AC;
+typedef struct {
+    union {
+        s32 word;
+        u8 mode;
+    } f0;
+    s32 f4, f8, fC;
+    s16 f10[8];
+} Unk800586AC;
 
 /* The 0x14-byte records func_80066C80 walks, until one has no f10. */
 typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f10; } Unk80066C80;
-
-/* The 0x14-byte records func_8005D844 fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
-typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
 
 /* The first argument of func_8007995C, func_8007A060 and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
 typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
@@ -1373,14 +1390,6 @@ typedef struct { u32 f0; u8 f4; u8 f5; s16 f6; s32 f8[6]; } Unk800BD0B8_818;
 /* What D_800BD0B8 points to. */
 typedef struct { int f0; int *f4, *f8; char padC[4]; int *f10; char pad14[0x818 - 0x14]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
 
-/* What func_8005DCA8 draws: two sprites and three lines. */
-typedef struct {
-    SPRT f0;
-    SPRT f14;
-    LINE_F2 f28;
-    LINE_F2 f38;
-    LINE_F2 f48;
-} Unk8005DCA8;
 /* What the game program's 0x800BD090 points to (func_80084F6C reads a halfword at 6). */
 typedef struct {
     char pad0[6];

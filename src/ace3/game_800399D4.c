@@ -506,7 +506,7 @@ void func_8003ADB4(void)
             func_8002ED08(D_800BCFA0, 3, 3, 0x400, 0x10);
         r = D_800BD080;
         if (r->f0 & 1) {
-            s2 = (void *)(r->f8 * 164 + (s32)r + 0xE4);
+            s2 = (void *)&r->fC8[r->slots[0]].f1C;
             e = (char *)D_800BCE5C[0];
             func_8002E6DC(&objectAudio, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
             func_8002ED2C(&objectAudio, D_800BCFA0);
