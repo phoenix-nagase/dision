@@ -338,5 +338,7 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800CA2F8, name: after_iso_cache}
       - {start: 0xACE40, type: .bss, vram: 0x800CA458, name: gpu_queue}
       - {start: 0xACE40, type: bss, vram: 0x800CBC58, name: after_gpu_queue}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBF68, name: console_buffer}
+      - {start: 0xACE40, type: bss, vram: 0x800CBF88, name: after_console}
 
   - [0xAD000]

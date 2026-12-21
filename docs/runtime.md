@@ -151,10 +151,18 @@ flag to clear after exactly `0x100000` busy reads.
 
 | Storage | Boot | ACE3 | Bytes per program |
 | --- | --- | --- | ---: |
+| Console output | 801CB650 | 800CBF68 | 32 |
 | GPU draw queue | 801C9E50 | 800CA458 | 6,144 |
 | Cached file records | 801CB6A8 | 800C7EF8 | 1,536 |
 | Cached directories | 801CBCA8 | 800C84F8 | 5,632 |
 | Shared ISO scratch sector | 801CD2A8 | 800C9AF8 | 2,048 |
+
+The console flushes to file descriptor 1 before appending byte 33.
+A tab emits at least one space and advances to the next multiple of eight.
+A newline emits CR then LF and resets the column. Both `putchar` and
+`puts` flush pending output. This implementation of `puts` adds no newline
+and prints `<NULL>` for a null pointer. Neither routine supplies a reliable
+return value. Keep the buffer and column state separate for each program.
 
 GPU submission at `80127B38` and `800A9F2C` wraps the next index with
 `& 63` and multiplies by 96 to address a queue entry. The first three
