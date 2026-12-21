@@ -310,7 +310,6 @@ segments:
       - [0xA0A58, .data, pause_sprites]
       - [0xA0AFC, data]
       - [0xA0B08, .data, stage_files]
-      - [0xA0C64, data]
       - [0xA0CA0, .data, game_80032518]
       - [0xA0DA0, data]
       - [0xA0F10, .data, game_80039230]

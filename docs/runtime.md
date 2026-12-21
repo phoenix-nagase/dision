@@ -1488,3 +1488,24 @@ The card renderer at 800F8FA8 scales the first three bytes of each four-byte
 record by 38/15 for the bars. It copies the fourth byte separately. Preserve
 the value 2 in row 6. The adjacent stat panel has its own request at
 8010EB00 and a zero-initialized 24-byte previous record at 8010EB0C.
+
+## First stage read and title fade
+
+The first-stage loader at 800358F8 clears the two halfwords at offsets
+0x958 and 0x3AC and submits one file. Set the busy flag before submitting
+the read. The callback clears it even when completion is immediate.
+
+The loader indexes 60 fade modes at 800B0C64. The file array has 61 entries,
+so a host must validate the fade index separately. The stage cycle advances
+before the lookup and overrides the selected mode with 1. Mode 1 draws a
+zoom with 17 pairs of signed scale factors. The index clamps to 0 through
+16 for drawing, while the stored counter continues to increase.
+
+The difficulty label appears for the first 40 ticks. The stage name uses
+eight pixels per byte for centering. Flag 0x10 at offset 0x20 adds an
+underscore twelve pixels to its left without changing the center.
+
+The script-driven transition at 80037E50 handles routes 0 through 5 and 9
+when no low priority bits are pending at offset 0x2A. Other values on
+that path reach the transition call with unspecified arguments. Validate
+the opcode 1 operand before dispatching in a host implementation.
