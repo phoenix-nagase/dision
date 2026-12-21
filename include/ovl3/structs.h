@@ -28,29 +28,6 @@ typedef struct {
     int f2E4;           
 } St_8011B328;
 
-typedef struct {
-    unsigned char a;
-    unsigned char pad1;
-    short b;
-    short c;
-    short d[3];
-    short e;
-} Ent8011D474;
-
-typedef struct {
-    unsigned char pad0[4];
-    int x4;
-    unsigned char pad8[2];
-    unsigned char state;
-    unsigned char padB;
-    int count;
-    unsigned char idx;
-    unsigned char pad11;
-    Ent8011D474 ent[2][5];
-    unsigned char pad9E;
-    unsigned char row;
-} Obj8011D474;
-
 struct S_800BD054_sub {
     unsigned char a;
     unsigned char pad;
