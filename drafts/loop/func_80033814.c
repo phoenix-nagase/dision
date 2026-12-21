@@ -1,5 +1,6 @@
 /* claude-sonnet-5-5, round 4 of 7: 104 word(s) differ */
 #include "common.h"
+#include "psyq/string.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
@@ -39,7 +40,6 @@ typedef struct {
 extern Unk80033814Src *D_800BD098;
 extern s32 D_800BD0A0;
 extern char *D_800BD094;
-extern void *memset(void *, int, int);
 extern void func_8003A0B4(void *);
 
 void func_80033814(void)

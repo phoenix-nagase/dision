@@ -1,9 +1,9 @@
 /* claude-sonnet-5-5, round 1 of 4: size differs: retail 412, built 420 (89 word(s) differ word by word) */
 #include "common.h"
+#include "psyq/string.h"
 
 extern char D_800CBF90[];
 extern int D_800CBF88;
-extern int strcmp(char *, char *);
 extern int firstfile2(char *, void *);
 extern void func_800AF794();
 

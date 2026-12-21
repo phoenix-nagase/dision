@@ -988,3 +988,27 @@ The record block at +0x95C has 60 mission slots per row. The result handler at 8
 - 800DC43C selects a time only for 0 through 2. The angle selection in 8005B654 assumes a nonnegative difficulty. Check the mode and restored value before using either path. The existence of a fourth results row does not establish that the three-way display accepts it.
 - 8005BC64 and 8005BE0C rely on at least one bit in mask 0xFF00 of D_800BD058 for message selection and timing. A zero flag word is possible during setup. Trace mode entry before assuming those handlers always have a selection.
 - 800EF4F4 can leave the incoming s1 in the result register when the panel state is neither 1 nor 2. The call at 800F1E7C in 800F1D04 tests only outcomes 1 and 2. Its incoming s1 matches neither. Preserve the caller's no-action path for those states without treating the incidental register value as a new result code.
+
+### LIBC2 memory and string calls
+
+The target uses 32-bit counts. Both copies of `memcpy` and the resident
+`memset` test the count as a signed word. With a nonpositive count,
+the copy returns its destination and the fill returns zero. Neither
+writes anything. Both return zero for a null destination. The fill
+uses the low byte of the value. The two GPU system objects each call
+`memcpy` three times, including the snapshot of the volatile display
+environment. Keep those calls when building the target. The compiler
+also emits a call to the resident `memset` for the 254-byte buffer tail
+in overlay 4.
+
+Both `strcmp` implementations compare signed bytes and treat a null
+pointer as less than a non-null pointer. Two null pointers compare equal.
+The length routines at 801293B8 and 800ADEF8 return zero for null.
+Preserve these cases with separate functions on a host where the
+standard library or compiler assumes other behavior.
+
+The two card menus select the first enabled slot with both a matching
+player name and a matching save identifier. The three enable bits are
+in byte 8 of the card index. The record starts with a checksum, then
+the identifier at +4 and the 12-byte name field at +8. The active
+name and identifier are at game state offsets 0x948 and 0x968.

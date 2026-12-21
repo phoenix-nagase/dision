@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "ace3/structs.h"
 #include "ace3/axes.h"
 #include "psyq/libgte.h"
@@ -580,7 +581,6 @@ void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
     *(s16 *)((char *)a1 + 0x3C) = 0;
 }
 
-void *memset(unsigned char *s, int c, int n);
 void func_80030F64(void *, short *);
 void func_800293F0(int);
 s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
@@ -675,7 +675,7 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
 
     rot = &player->f18;
     aim = (SVECTOR *)&st->f38;
-    memset((unsigned char *)&acc, 0, sizeof(acc));
+    memset(&acc, 0, sizeof(acc));
     func_800308F0(rot, &m);
     gte_SetRotMatrix(&m);
     v.vx = -player->f38.vx >> 5;
@@ -1052,7 +1052,6 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     func_800293F0(0x1000 - ctl);
 }
 
-void *memset(unsigned char *s, int c, int n);
 void func_80030F64(void *, short *);
 void func_800313A8(void *, void *, void *);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
@@ -1127,7 +1126,7 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
     SVECTOR *rot;
 
     rot = &body->rot;
-    memset((unsigned char *)&acc, 0, sizeof(acc));
+    memset(&acc, 0, sizeof(acc));
     dx = in->pitch;
     dy = in->yaw;
     dz = in->roll;

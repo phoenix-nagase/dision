@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
 #include "ovl1/variables.h"
@@ -570,7 +571,7 @@ void func_800CE5AC(void)
 
     func_800DA9A8(2, D_800DD9D0->f5B);
     name = func_800D5970(0);
-    len = func_800ADEF8(name);
+    len = strlen(name);
     if (D_800BCE60->input.f10 & 8) {
         if (D_800DD9D0->f5B < 14) {
             if (D_800DD9D0->f5B == 13) {
@@ -773,7 +774,7 @@ void func_800CEB90(void)
             D_800DD9D0->f4C = 2;
             D_800DD9D0->f4E = 0;
             s = func_800D5970(0);
-            strcpy((char *)D_800BCE60 + 0x948, s);
+            strcpy(D_800BCE60->playerName, s);
             func_800CE3F4();
             *(s32 *)((char *)D_800BCE60 + 0x964) &= ~1;
             func_8002DB4C(0x59);
@@ -1283,7 +1284,7 @@ void func_800CFC94(void) {
         D_800DD9D0->f4E = 0;
         resetMenuRecords();
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-        *(s32 *)((char *)D_800BCE60 + 0x968) = func_800D4140();
+        D_800BCE60->f95C.saveId = func_800D4140();
         func_800D4158();
         func_8002DB4C(0x59);
     } else if (flags & 0x20) {
@@ -1359,7 +1360,7 @@ void func_800CFEA4(void)
             D_800DD9D0->f4E = 0;
             resetMenuRecords();
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
-            *(int *)((char *)D_800BCE60 + 0x968) = func_800D4140();
+            D_800BCE60->f95C.saveId = func_800D4140();
             func_800D4158();
             func_8002DB4C(0x59);
         } else if (t & 0x20) {
@@ -1488,7 +1489,7 @@ void func_800D0384(void)
             resetMenuRecords();
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
             r = func_800D4140();
-            *(int *)((char *)D_800BCE60 + 0x968) = r;
+            D_800BCE60->f95C.saveId = r;
             func_800D4158();
             func_8002DB4C(0x59);
         } else if (flags & 0x20) {
@@ -1595,7 +1596,7 @@ void func_800D076C(void) {
         *(s16 *)((char *)D_800DD9D0 + 0x4E) = 0;
         resetMenuRecords();
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-        *(s32 *)((char *)D_800BCE60 + 0x968) = func_800D4140();
+        D_800BCE60->f95C.saveId = func_800D4140();
         func_800D4158();
         func_8002DB4C(0x59);
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
@@ -1749,7 +1750,7 @@ void func_800D0CEC(void) {
             D_800DD9D0->f4E = 0;
             resetMenuRecords();
             *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-            *(int *)((char *)D_800BCE60 + 0x968) = func_800D4140();
+            D_800BCE60->f95C.saveId = func_800D4140();
             func_800D4158();
             func_8002DB4C(0x59);
         } else if (flags & 0x20) {
@@ -1892,7 +1893,7 @@ void func_800D12A4(void)
     D_800DD9D0->f4E = D_800DD9D0->f4E + 1;
     func_800DA9A8(1, 0x27);
     func_800DA9A8(4, 0x18);
-    *(s32 *)((char *)D_800BCE60 + 0x968) = func_800D4140();
+    D_800BCE60->f95C.saveId = func_800D4140();
     func_800D4158();
 }
 

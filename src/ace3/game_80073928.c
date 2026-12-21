@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "ace3/structs.h"
 #include "ace3/axes.h"
 #include "psyq/libgte.h"
@@ -986,7 +987,6 @@ void func_80076FA4(void) {
     }
 }
 
-void *memset(unsigned char *s, int c, int n);
 void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 
@@ -997,8 +997,8 @@ void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 button
     s32 shift;
     SVECTOR *camRot;
 
-    memset((unsigned char *)&rot, 0, sizeof(rot));
-    memset((unsigned char *)&mov, 0, sizeof(mov));
+    memset(&rot, 0, sizeof(rot));
+    memset(&mov, 0, sizeof(mov));
     shift = (buttons << 1) & 4;
     if (buttons & 0x10)
         rot.vx -= 0x40;
@@ -3627,8 +3627,6 @@ int *func_8007F1D4(int *arg)
     return arg + m->a;
 }
 
-extern void *memset(unsigned char *, int, int);
-
 
 void func_8007F298(void)
 {
@@ -3642,7 +3640,7 @@ void func_8007F298(void)
     *(int *)((char *)D_800BD0B8 + 0x1844) = -1;
     *(int *)((char *)D_800BD0B8 + 0x1848) = 0;
     *(int *)((char *)D_800BD0B8 + 0x101C) = *(int *)((char *)D_800BD0B8 + 0x10);
-    memset((unsigned char *)&sv, 0, sizeof(sv));
+    memset(&sv, 0, sizeof(sv));
     sv.vz = 0x4800;
     func_80030778((SVECTOR *)((char *)D_800BD0B8 + 0x1038), &m);
     gte_SetRotMatrix(&m);

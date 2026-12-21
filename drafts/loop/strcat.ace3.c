@@ -1,5 +1,6 @@
 /* claude-opus-5-5, round 1 of 2: size differs: retail 176, built 168 (29 word(s) differ word by word) (retail has 12 byte(s) of paddi */
 #include "common.h"
+#include "psyq/string.h"
 
 char *strcat(char *dst, char *src)
 {

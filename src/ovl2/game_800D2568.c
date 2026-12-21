@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/libetc.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
@@ -2849,7 +2850,7 @@ void func_800DC43C(void)
     setOverlayTextBlend(2);
     func_800F33D0(0x80, 0x80, 0x80);
     func_800F33A8(0x1D, 0x41);
-    func_800F4AE0((int)(D_800BCE60 + 0x948));
+    func_800F4AE0((int)(((Unk800BCE60 *)D_800BCE60)->playerName));
     setOverlayTextBlend(-1);
     selectOverlayFont(8);
     k = D_80112DBC->f0[D_80112DBC->f3F];
@@ -4595,12 +4596,12 @@ int func_800E2A2C(void) {
 
 void func_800E2A44(void)
 {
-    strcpy(D_800BCE60 + 0x948, (char *)OVL2_DF0->f2F8 + 8);
+    strcpy(((Unk800BCE60 *)D_800BCE60)->playerName, (char *)OVL2_DF0->f2F8 + 8);
 }
 
 void func_800E2A7C(void)
 {
-    strcpy((char *)OVL2_DF0->f2F8 + 8, D_800BCE60 + 0x948);
+    strcpy((char *)OVL2_DF0->f2F8 + 8, ((Unk800BCE60 *)D_800BCE60)->playerName);
 }
 
 void func_800E2AB4(void)
@@ -4615,7 +4616,7 @@ void func_800E2AB4(void)
 
     m = (Ovl2McFull *)OVL2_DF0->f2F8;
     r = &((Unk800BCE60 *)D_800BCE60)->f95C;
-    m->f4 = *(int *)(D_800BCE60 + 0x968);
+    m->f4 = ((Unk800BCE60 *)D_800BCE60)->f95C.saveId;
     for (j = 0; j < 6; j++) {
         d = &m->f2C4[j];
         for (i = 0xB; i < 0x1F; i++) {
@@ -4761,8 +4762,8 @@ void func_800E30F4(u8 *out)
     m = (Ovl2McFull *)OVL2_DF0->f2F8;
     r = &((Unk800BCE60 *)D_800BCE60)->f95C;
     *out = m->f14;
-    strcpy(D_800BCE60 + 0x948, (char *)OVL2_DF0->f2F8 + 8);
-    *(int *)(D_800BCE60 + 0x968) = ((Ovl2McFull *)OVL2_DF0->f2F8)->f4;
+    strcpy(((Unk800BCE60 *)D_800BCE60)->playerName, (char *)OVL2_DF0->f2F8 + 8);
+    ((Unk800BCE60 *)D_800BCE60)->f95C.saveId = ((Ovl2McFull *)OVL2_DF0->f2F8)->f4;
     for (i = 0; i < 0x3C; i++) {
         r->bestFrames[0][i] = m->f22[i];
         r->bestFrames[1][i] = m->f9A[i];
@@ -4858,10 +4859,10 @@ void func_800E3658(int a)
 {
     if (a == -1) {
         OVL2_DF0->f2F8->f16 = 0;
-        strcpy((char *)OVL2_DF0->f2F8 + 8, D_800BCE60 + 0x948);
+        strcpy((char *)OVL2_DF0->f2F8 + 8, ((Unk800BCE60 *)D_800BCE60)->playerName);
     } else if (a < 3) {
         OVL2_DF0->f2EC[a]->f16 = 0;
-        strcpy((char *)OVL2_DF0->f2EC[a] + 8, D_800BCE60 + 0x948);
+        strcpy((char *)OVL2_DF0->f2EC[a] + 8, ((Unk800BCE60 *)D_800BCE60)->playerName);
     }
 }
 
@@ -5272,15 +5273,11 @@ void func_800E4688(char val)
 
 int func_800E46A0(void) {
     int i;
-    int k;
 
     for (i = 0; i < 3; i++) {
-        k = i * 4;
-        if ((*(unsigned char *)((int)OVL2_DF0->f2E8 + 8) >> i) & 1) {
-            if (func_800ADE38(*(int *)((char *)OVL2_DF0 + k + 0x2EC) + 8,
-                              D_800BCE60 + 0x948) == 0) {
-                if (*(int *)(*(int *)((char *)OVL2_DF0 + k + 0x2EC) + 4) ==
-                    *(int *)(D_800BCE60 + 0x968)) {
+        if ((((u8 *)OVL2_DF0->f2E8)[8] >> i) & 1) {
+            if (strcmp(OVL2_DF0->f2EC[i]->name, ((Unk800BCE60 *)D_800BCE60)->playerName) == 0) {
+                if (OVL2_DF0->f2EC[i]->saveId == ((Unk800BCE60 *)D_800BCE60)->f95C.saveId) {
                     return i;
                 }
             }
@@ -5619,7 +5616,7 @@ int func_800E5100(int a, int b)
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        if (*(int *)OVL2_DF0->f2EC[OVL2_DF0->f50] != seed) {
+        if (OVL2_DF0->f2EC[OVL2_DF0->f50]->checksum != seed) {
             func_800E25D4();
             OVL2_DF0->f35A = 0;
             OVL2_DF0->f50 = 0;

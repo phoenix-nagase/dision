@@ -18,5 +18,7 @@ DecDCTvlcSize2 = 0x800ACF28;
 DecDCTvlc2 = 0x800ACF58;
 uploadTimAt = 0x80027084;
 tryCdStandby = 0x8002B46C;
+memset = 0x800ADD18;
+strcmp = 0x800ADE38;
 strcpy = 0x800ADEA8;
 loadSampleBank = 0x8002D96C;

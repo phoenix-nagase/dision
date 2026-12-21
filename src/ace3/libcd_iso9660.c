@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -13,7 +14,6 @@ int isoFindDirectory(int id, signed char *name);   /* CD_searchdir */
 int isoNameMatches(signed char *a, signed char *b);   /* _cmp */
 extern CdIsoCache cdIsoCache;
 int isoReadSectors(int sectors, int start, u_long *dest);   /* cd_read */
-int strcmp(signed char *a, signed char *b);
 int strncmp(signed char *a, signed char *b, int n);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_iso9660", CdSearchFile);
@@ -34,7 +34,7 @@ int isoFindDirectory(int id, signed char *name) {
     for (i = 0; i < 128; i++) {
         if (cdIsoCache.dirs[i].parent == 0)
             break;
-        if (cdIsoCache.dirs[i].parent == id && strcmp(name, cdIsoCache.dirs[i].name) == 0)
+        if (cdIsoCache.dirs[i].parent == id && strcmp((const char *)name, (const char *)cdIsoCache.dirs[i].name) == 0)
             return i + 1;
     }
     return -1;
