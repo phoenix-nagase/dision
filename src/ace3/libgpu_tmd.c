@@ -37,7 +37,7 @@ TIM_IMAGE *ReadTIM(TIM_IMAGE *timimg)
 
 /* Passes its own two arguments straight through and adds three pointers. */
 int OpenTMD(u_long *a, int b) {
-    D_800CBC68 = func_800AB1BC((int *)a, b, &D_800CBC64, &D_800CBC5C, &D_800CBC60);
+    return D_800CBC68 = func_800AB1BC((int *)a, b, &D_800CBC64, &D_800CBC5C, &D_800CBC60);
 }
 
 /* Unpacks the next primitive of the open TMD object into *tmdprim, with its

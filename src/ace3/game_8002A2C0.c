@@ -1542,19 +1542,31 @@ void func_8002D910(int addr, unsigned long *buf, unsigned long size)
     SpuIsTransferCompleted(1);
 }
 
-int func_8002D96C(int a)
+typedef struct {
+    u8 first, count;
+    s16 dataWord;
+    s32 address;
+    u32 size;
+} SampleBankHeader;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(SampleBankHeader) == 12, "sample bank header");
+_Static_assert(sizeof(Unk800C5A10) == 20, "sample descriptor stride");
+#endif
+
+void loadSampleBank(void *bank)
 {
-    u8 *p = (u8 *)a;
+    SampleBankHeader *header = bank;
     Unk800C5A10 *src;
     int i;
 
-    src = (Unk800C5A10 *)(p + 0xC);
-    for (i = 0; i < p[1]; i++) {
-        D_800C5A10[p[0] + i] = src[i];
+    src = (Unk800C5A10 *)(header + 1);
+    for (i = 0; i < header->count; i++) {
+        D_800C5A10[header->first + i] = src[i];
     }
-    func_8002D910(*(int *)(p + 4),
-                  (unsigned long *)(a + (*(short *)(p + 2) << 2)),
-                  *(int *)(p + 8));
+    func_8002D910(header->address,
+                  (unsigned long *)((u8 *)bank + header->dataWord * 4),
+                  header->size);
 }
 
 void func_8002DA20(void)

@@ -13,8 +13,7 @@ extern int D_800B474C;   /* _spu_EVdma */
 extern int D_800B47F8;   /* _spu_inTransfer */
 extern int D_800B4754;   /* _spu_trans_mode */
 
-/* Returns 1 if a transfer is already flagged done; otherwise polls, waiting
-   when arg is 1, and returns no value. */
+/* Waiting normalizes completion to 1. Polling forwards the event result. */
 int SpuIsTransferCompleted(int arg)
 {
     int result;
@@ -26,8 +25,10 @@ int SpuIsTransferCompleted(int arg)
     if (arg == 1) {
         while (result == 0)
             result = TestEvent(D_800B474C);
-        D_800B47F8 = 1;
+        result = 1;
+        D_800B47F8 = result;
     } else if (result == 1) {
         D_800B47F8 = result;
     }
+    return result;
 }

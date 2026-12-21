@@ -14,7 +14,7 @@ extern int D_80194668;   /* Vcount */
 void func_8012D1D8(int *p, int n);   /* intr_memclr */
 extern int D_80194648[8];   /* intr_vsync_callbacks */
 extern volatile unsigned int *D_8019466C;   /* intr_vsync_rcnt_mode_reg */
-void func_8012D1AC(int i, unsigned int v);   /* setIntrVSync */
+int func_8012D1AC(int i, unsigned int v);   /* setIntrVSync */
 void *startIntrVSync(void);
 void func_8012D140(void);   /* trapIntrVSync */
 
@@ -40,10 +40,12 @@ void func_8012D140(void) {
 }
 
 /* setIntrVSync */
-void func_8012D1AC(int i, unsigned int v) {
-    if (v != D_80194648[i]) {
+int func_8012D1AC(int i, unsigned int v) {
+    int previous = D_80194648[i];
+    if (v != previous) {
         D_80194648[i] = v;
     }
+    return previous;
 }
 
 /* memclr (the object's static): clears n words from p. The count is

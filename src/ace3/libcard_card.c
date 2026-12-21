@@ -8,5 +8,5 @@
 
 int _card_clear(int value) {
     _new_card();
-    _card_write(value, 0x3F, 0);
+    return _card_write(value, 0x3F, 0);
 }
