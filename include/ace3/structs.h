@@ -542,17 +542,14 @@ typedef struct {
 } Unk800C5800;
 
 typedef struct {
-    unsigned char f0;
-    unsigned char b;
-    short pad1;
-    short x;
-    short y;
-    char pad8[4];
-    u16 fC;
-    char padE[3];
-    u8 f11;
-    char pad12[2];
-} Unk8002DEC8;
+    u8 f0, flags, f2, state;
+    s16 x, y;
+    u8 pad8[4];
+    s16 note;
+    u8 padE[2];
+    u8 f10, f11;
+    s16 f12;
+} GameVoice;
 
 typedef struct {
     char pad0[0x8];
@@ -1422,6 +1419,8 @@ typedef struct {
     u8 f4[3];
     u8 f7[3];
     s16 fA[3];
+    u8 pad10[12];
+    s16 f1C, f1E;
 } Unk800BCE88;
 
 /* The second argument of func_8002ED2C (D_800BCFA0): a voice slot with its state byte and counters. */
@@ -1434,25 +1433,21 @@ typedef struct {
     u8 f6;
 } Unk800BCFA0;
 
-/* The sound-stream cursor 0x800BCBB4 points to: frame stepping state and the current frame's header and data. */
+/* Stream headers and sector payloads occupy separate parts of the same buffer. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    char pad8[4];
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    char pad18[0x1C];
-    s32 f34;
-    s32 f38;
-    s32 f3C;
-    s32 f40;
+    s32 headerWords, payloadWords, mode, count;
+    s32 *headers, *payloads;
+    s32 f18;
+    s32 *f1C, *f20;
+    s32 f24, f28;
+    s32 *f2C, *f30;
+    s32 f34, f38;
+    s32 *f3C, *f40;
 } Unk800BCBB4;
 
-/* What 0x800BCBB0 points to: a bit mask of busy channels and a 16-byte slot per channel from offset 4. */
 typedef struct {
-    u32 f0;
-    s32 f4[1];
+    u32 busy;
+    s32 slots[32][4];
 } Unk800BCBB0;
 
 typedef struct {
@@ -1539,15 +1534,6 @@ typedef struct {
     short c;
     short d;
 } EffA;
-
-typedef struct {
-    char pad[4];
-    short f4;
-    short f6;
-    short f8;
-    short fa;
-    short fc;
-} EffB;
 
 typedef struct {
     u32 f0;

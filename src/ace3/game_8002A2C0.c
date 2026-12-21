@@ -34,7 +34,7 @@ u8 D_800BCE8E;
 u8 D_800BCE8F;
 extern int D_800C65F4[];
 Unk800BCBA8 *D_800BCBA8;
-int *D_800BCBB4;
+Unk800BCBB4 *D_800BCBB4;
 extern Unk6570 D_800C6570[32];
 unsigned char D_800BCE98;
 unsigned char D_800BCE99;
@@ -125,7 +125,7 @@ void func_8002A2C0(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A498);
 
-s32 *D_800BCBB0;
+Unk800BCBB0 *D_800BCBB0;
 void func_80029E74(int *);
 void func_80029FE4(int *);
 s32 func_8002A498(s32);
@@ -180,7 +180,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
         return 0;
     }
     if ((s32)entry[0] >= 0) {
-        *D_800BCBB0 = 0;
+        D_800BCBB0->busy = 0;
         done(-3);
         return 1;
     }
@@ -401,7 +401,14 @@ int func_8002B59C(void)
     return D_800BCBAC->f40;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B5B0);
+s32 *func_8002B5B0(void)
+{
+    unsigned int channel = D_800BCBAC->f1D;
+
+    if (channel >= 32 || !(D_800BCBB0->busy & (1u << channel)))
+        return 0;
+    return D_800BCBB0->slots[channel];
+}
 
 u32 func_8002B5FC(void)
 {
@@ -410,14 +417,23 @@ u32 func_8002B5FC(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B610);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B6D0);
+void func_8002B6D0(void)
+{
+    s32 *p = D_800BCBB4->headers;
+    int stride = D_800BCBB4->headerWords;
+    int i;
+
+    for (i = 0; i < D_800BCBB4->count; i++, p += stride) {
+        *(u8 *)p = 0;
+    }
+}
 
 int func_8002B718(unsigned char *p) {
     int n;
     int stride;
     int i;
 
-    stride = *D_800BCBB4;
+    stride = D_800BCBB4->headerWords;
     n = p[2];
     for (i = 0; i < n; i++) {
         if (p[0] != 2) {
@@ -440,7 +456,7 @@ int func_8002BCA4(void)
     if (D_800BCBAC->f20 != 0x40) {
         return 0;
     }
-    return D_800BCBB4[13];
+    return D_800BCBB4->f34;
 }
 
 void func_8002BCD8(void) {
@@ -684,7 +700,27 @@ int func_8002CBA4(void)
     return ((unsigned)*(int *)func_8002995C() >> 29) & 3;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CBCC);
+extern Unk800BCE88 inputState;
+
+int func_8002CBCC(void)
+{
+    int i;
+
+    D_800BCE94.f2 = 0;
+    D_800BCE94.f1 = 0;
+    D_800BCE94.f0 = 0;
+    D_800BCE8F = 0;
+    D_800BCE8E = 0;
+    D_800BCE88 = &inputState;
+    for (i = 0; i < 3; i++) {
+        D_800BCE88->f4[i] = 0;
+        D_800BCE88->f7[i] = 0;
+        D_800BCE88->fA[i] = 0;
+    }
+    D_800BCE88->f1E = 0x4A16;
+    D_800BCE88->f1C = 0x3A;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CC44);
 
@@ -967,7 +1003,7 @@ int func_8002DCB0(int arg0)
 int func_8002DCF8(int c) {
     int i;
     for (i = 12; i < 0x18; i++) {
-        if (((unsigned char *)D_800C5830)[i * 0x14] == c) {
+        if (gameVoices[i].f0 == c) {
             return i;
         }
     }
@@ -979,8 +1015,8 @@ int func_8002DD38(void)
     int i;
 
     for (i = 12; i < 0x18; i++) {
-        if (D_800C5830[i].b == 0) {
-            D_800C5830[i].b = 2;
+        if (gameVoices[i].state == 0) {
+            gameVoices[i].state = 2;
             return i;
         }
     }
@@ -991,7 +1027,7 @@ int func_8002DD7C(int a0)
 {
     if (a0 == 0xFF)
         return 0xFF;
-    return D_800C5830[a0].b;
+    return gameVoices[a0].state;
 }
 
 int func_8002DDA8(s32 idx)
@@ -1000,7 +1036,7 @@ int func_8002DDA8(s32 idx)
 
     if ((unsigned)idx >= 24)
         return 0xFF;
-    p = (u8 *)D_800C5830 + idx * 20;
+    p = (u8 *)gameVoices + idx * 20;
     p[1] = 2;
     return idx;
 }
@@ -1023,7 +1059,7 @@ int func_8002DE24(int idx, short val)
 
     if ((unsigned)idx >= 0x18)
         return 0xFF;
-    base = (char *)D_800C5830;
+    base = (char *)gameVoices;
     p = base + idx * 20;
     b = p[1];
     *(short *)(p + 0xC) = val;
@@ -1047,7 +1083,7 @@ int func_8002DE8C(int idx, unsigned short *a1, unsigned short *a2)
 
 int func_8002DEC8(int idx, short x, short y)
 {
-    Unk8002DEC8 *p;
+    GameVoice *p;
 
     if ((unsigned)idx >= 0x18)
         return 0xFF;
@@ -1055,10 +1091,10 @@ int func_8002DEC8(int idx, short x, short y)
         x = 0x3FFF;
     if (y >= 0x4000)
         y = 0x3FFF;
-    p = (Unk8002DEC8 *)&D_800C5830[idx];
+    p = &gameVoices[idx];
     p->x = x;
     p->y = y;
-    p->b |= 0x10;
+    p->flags |= 0x10;
     return idx;
 }
 
@@ -1068,7 +1104,7 @@ int func_8002DF40(unsigned i, int x, int y)
     int v;
 
     if (i < 0x18) {
-        p = (char *)&D_800C5830[i];
+        p = (char *)&gameVoices[i];
         *(short *)(p + 0x12) = y;
         v = (x << 7) / 100;
         p[0x10] = v;
@@ -1080,12 +1116,12 @@ int func_8002DF40(unsigned i, int x, int y)
 void func_8002DF98(s32 idx)
 {
     Unk8002DF98 attr;
-    Unk8002DEC8 *p;
+    GameVoice *p;
     s32 scale;
     s32 l;
 
     scale = D_800BCE60->f398;
-    p = (Unk8002DEC8 *)&D_800C5830[idx];
+    p = &gameVoices[idx];
     attr.voice = 1 << idx;
     attr.mask = 0x23;
     if (D_800BCE60->f39A & 1) {
@@ -1107,7 +1143,7 @@ void func_8002DF98(s32 idx)
             attr.volR = (l * p->f11) >> 7;
         }
     }
-    attr.note = p->fC;
+    attr.note = (u16)p->note;
     SpuSetVoiceAttr((SpuVoiceAttr *)&attr);
 }
 
@@ -1119,24 +1155,38 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E514);
 
 int func_8002E5B4(int idx)
 {
-    struct S { unsigned char f0; char f1[3]; char pad[12]; unsigned char f10; unsigned char f11; short f12; };
-    struct S *p;
+    GameVoice *p;
 
     if (idx == 0xFF)
         return 0xFF;
 
-    p = &((struct S *)D_800C5830)[idx];
+    p = &gameVoices[idx];
     p->f0 = 0xFF;
-    p->f1[0] = 0;
-    p->f1[1] = 0;
+    p->flags = 0;
+    p->f2 = 0;
     p->f10 = 0x80;
     p->f11 = 0x80;
     p->f12 = 0;
-    p->f1[2] = 0;
+    p->state = 0;
     return idx;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E604);
+void func_8002E604(void)
+{
+    int i;
+    GameVoice *p;
+
+    for (i = 0; i < 24; i++) {
+        p = &gameVoices[i];
+        p->f0 = 0xFF;
+        p->flags = 0;
+        p->f2 = 0;
+        p->state = 0;
+        p->f10 = 0x80;
+        p->f11 = 0x80;
+        p->f12 = 0;
+    }
+}
 
 int func_8002E64C(int a0, int a1)
 {
@@ -1203,14 +1253,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E84C);
 
 s32 func_8002E8DC(s32 idx, void *arg)
 {
-    Unk8002DEC8 *p;
+    GameVoice *p;
     s32 x, a, lim, px, py;
 
     if (idx == 0xFF) {
         return 0xFF;
     }
-    p = (Unk8002DEC8 *)&D_800C5830[idx];
-    p->b |= 0x10;
+    p = &gameVoices[idx];
+    p->flags |= 0x10;
     x = p->x;
     a = (((Unk8002E8DC *)arg)->f8 >> 1) & 0x3FFF;
     px = x * angleSinTable[a];
@@ -1249,7 +1299,7 @@ int func_8002EA24(int idx, int a1)
     unsigned short h;
 
     if (idx == 0xFF) return 0xFF;
-    p = (char *)&D_800C5830[idx];
+    p = (char *)&gameVoices[idx];
     p[1] |= 0x10;
     if (a1 < 0) {
         h = *(unsigned short *)(p + 4);
@@ -1266,7 +1316,7 @@ int func_8002EC48(int idx, int *arg) {
     int v1;
 
     if (idx == 0xFF) return idx;
-    s0 = (char *)D_800C5830 + idx * 20;
+    s0 = (char *)gameVoices + idx * 20;
     *(unsigned char *)(s0 + 1) |= 0x10;
     v1 = ((arg[1] + 0x470) * 0x200) / 0x8E0;
     if (v1 < 0) v1 = 0;
@@ -1311,7 +1361,7 @@ u8 func_8002ED2C(void *a_, void *b_)
     }
     if (b->f0 == 1) {
         if (b->f3 != 0xFF) {
-            if (D_800C5830[b->f3].b == 0) {
+            if (gameVoices[b->f3].state == 0) {
                 b->f3 = 0xFF;
                 b->f0 = 0;
             }
@@ -1346,24 +1396,24 @@ void func_8002EEA8(u8 *a0, u8 a1, unsigned short a2)
 
 int func_8002EEC8(EffA *p)
 {
-    EffB *q;
+    GameVoice *q;
 
     if (p->idx == 0xFF)
         return 0xFF;
-    q = (EffB *)((char *)D_800C5830 + p->idx * 20);
+    q = &gameVoices[p->idx];
     if (p->flags & 1) {
         int t = ((p->c << 14) / p->n1);
         int d = (angleSinTable[t & 0x3FFF] * p->a) >> 14;
-        q->f4 += d;
-        q->f6 += d;
-        if (q->f4 >= 0x4000)
-            q->f4 = 0x3FFF;
-        if (q->f6 >= 0x4000)
-            q->f6 = 0x3FFF;
-        if (q->f4 < 0)
-            q->f4 = 0;
-        if (q->f6 < 0)
-            q->f6 = 0;
+        q->x += d;
+        q->y += d;
+        if (q->x >= 0x4000)
+            q->x = 0x3FFF;
+        if (q->y >= 0x4000)
+            q->y = 0x3FFF;
+        if (q->x < 0)
+            q->x = 0;
+        if (q->y < 0)
+            q->y = 0;
         p->c++;
         if (!(p->c < p->n1))
             p->c = 0;
@@ -1371,7 +1421,7 @@ int func_8002EEC8(EffA *p)
     if (p->flags & 2) {
         int t = ((p->d << 14) / p->n2);
         int m = angleSinTable[t & 0x3FFF] * p->b;
-        q->fc = func_8002E64C(q->fc, (m << 2) >> 16);
+        q->note = func_8002E64C(q->note, (m << 2) >> 16);
         p->d++;
         if (!(p->d < p->n2))
             p->d = 0;
@@ -1382,15 +1432,15 @@ int func_8002EEC8(EffA *p)
 int func_8002F0D4(int id, int arg)
 {
     short a1 = arg;
-    struct { char pad[1]; unsigned char b; char pad2[10]; short s; } *p;
+    GameVoice *p;
     int v;
 
     if (id == 0xFF)
         return id;
-    p = (void *)&D_800C5830[id];
-    p->b |= 0x10;
-    v = func_8002E64C(p->s, a1);
-    p->s = v;
+    p = &gameVoices[id];
+    p->flags |= 0x10;
+    v = func_8002E64C(p->note, a1);
+    p->note = v;
     return id;
 }
 

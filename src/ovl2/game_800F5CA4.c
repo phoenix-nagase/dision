@@ -224,7 +224,7 @@ void func_800F60A4(void)
 void func_800F60E8(void) {
 }
 
-extern void func_8002CBCC(void);
+extern int func_8002CBCC(void);
 extern void func_8002DA94(void);
 extern void func_800DE924(void);
 extern void func_800F3C14(void);
