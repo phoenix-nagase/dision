@@ -95,6 +95,10 @@ The timer setup at 800E11F4 uses the halfword at shared offset 38C to select a w
 
 The capture routine at 800E5ED0 writes a TIM header at 80200000 and reads 320 by 480 pixels with StoreImage2. The file write requests 4B014 hex bytes, exactly 20 header bytes plus two bytes for each pixel. The encoded block length of 2580C hex instead counts 12 bytes plus one byte per pixel. Preserve both values for matching. Treat this as a debug path and avoid mapping its absolute output address or forwarding its file operations on a host.
 
+At 800ECD4C the memory-card builder and menu setup share a signed count followed by byte offsets. The helper reads the table through a pointer, divides each offset by four with truncation toward zero and resolves it relative to the count word. It returns the original count even for an empty list. The builder uses that return value at 800E3A08.
+
+The debug export at 800EC11C writes a 608-byte TIM. The file starts with the magic and flags (0x10, 9), then a 524-byte palette block and a 76-byte image block. Each block includes its 12-byte header. The palette holds 256 colors. The image spans four VRAM words by eight rows, or eight 8-bit pixels per row. The native pointers beginning at offset 204 of the source record stay out of the file. The output name uses four decimal digits and the extension at 800CCEB8. Only the bytes through the first NUL are part of the extension.
+
 ## Overlay 2 draw scripts
 
 The resident function `relocateOffsetList` at 80027338 reads a halfword count, skips the first word and visits that many 32-bit entries. It adds the list base to entries whose high bit is clear. Already relocated PS1 RAM addresses have the high bit set. It returns the address of the first entry.

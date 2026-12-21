@@ -428,3 +428,6 @@ statPanelLines = 0x8010EB3C;
 drawStatChart = 0x800F7EA4; // type:func
 initStatPanel = 0x800FABE8; // type:func
 StoreImage2 = 0x800AA9CC; // type:func absolute:True
+ClearOTagR = 0x800A8680; // type:func absolute:True
+strcat = 0x800ADD88; // type:func absolute:True
+ClearImage = 0x800A8318; // type:func absolute:True

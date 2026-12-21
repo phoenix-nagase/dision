@@ -3096,7 +3096,6 @@ void func_80108D90(void)
 }
 
 extern char D_8009B904[];
-extern void func_800A8680(u_long *, int); /* ClearOTagR */
 
 #define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
 #define PAD_HIT (*(int *)(D_800BCE60 + 0x12C))
@@ -3165,7 +3164,7 @@ void func_80108E88(void)
         LIST_LEFT = 1;
     }
     func_80108334();
-    func_800A8680(VIEW_OT, 0x40);
+    ClearOTagR(VIEW_OT, 0x40);
     setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
     setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
     func_801085F8(0);

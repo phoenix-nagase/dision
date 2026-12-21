@@ -175,8 +175,6 @@ void func_800CDD84(void)
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", D_800CC038);
 
-extern void func_800A8680(unsigned long *, int);
-extern void func_800F3DB4(int);
 extern void func_800FF100(int);
 extern int func_80101FEC(int);
 extern int func_800E2494(int);
@@ -208,12 +206,12 @@ int func_800CDF40(void)
     GSH->f40 = GSH->f38[OVL2_CX->f4];
     OVL2_GS->f274 = OVL2_GS->f278[OVL2_CX->f4];
     GSH->cur_ot = GSH->ot[OVL2_CX->f4];
-    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
-    func_800F3DB4(OVL2_GS->f8);
+    func_800F3DB4((u_long *)OVL2_GS->f8);
     func_800FF100(OVL2_GS->f8 + 0x3C);
     GSH->cur_sub = GSH->sub[OVL2_CX->f4];
-    func_800A8680((unsigned long *)GSH->cur_sub, 0x100);
+    ClearOTagR((unsigned long *)GSH->cur_sub, 0x100);
     setaddr(GSH->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, GSH->cur_sub + 0x3FC);
     D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
     D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
