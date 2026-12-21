@@ -341,12 +341,10 @@ typedef struct {
     int f34, f38, f3C, f40;
 } Ovl2Unk800BD044;
 
-/* A 12-byte entry of D_80111A54: two counts, then two lists of indices into D_800BCE60. */
 typedef struct {
-    unsigned char f0, f1, f2, f3;
-    unsigned char f4[4];
-    unsigned char f8[4];
-} Unk80111A54;
+    u8 countA, countB, defaultA, defaultB;
+    u8 listA[4], listB[4];
+} StageEntryOptions;
 /* What the entries of the pointer table D_800BCE5C point to (ace3's Unk800BCE4C, head only). */
 typedef struct {
     s32 f0;

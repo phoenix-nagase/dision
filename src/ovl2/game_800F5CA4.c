@@ -43,7 +43,7 @@ extern void func_8002C71C(int);
 extern Ovl2Unk80112E14 *D_80112E14;
 extern int func_8002B9EC(int *, void *);
 extern int func_800AD398(int);
-extern void func_8002BBE0(void *);
+extern int func_8002BBE0(void *);
 extern void func_800F9B10(void);
 extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
@@ -443,7 +443,6 @@ extern int func_800F5388(int);
 extern int func_800F4DF0(int);
 extern int func_800F4C04(int);
 extern void func_800ECEC8(int);
-extern void func_8002CC44(s32, s32, s32);
 extern u8 D_8010E674[][2];
 /* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
  * stays in the asm rodata included after the function. */
@@ -1450,7 +1449,7 @@ void func_800F9EC8(void)
 }
 
 extern int func_800FE8D8(int, unsigned int);
-extern int func_800FEAD4(int, int, int);
+extern int defaultStageOption(int, unsigned, int);
 extern int func_800FE9C0(int, unsigned int, int);
 extern short D_801127AC[][6];
 
@@ -1473,8 +1472,8 @@ void func_800FA4E4(void)
             OVL2_MN->f0 = 3;
             OVL2_MN->f10 &= ~2;
             OVL2_CX->f38E = func_800FE8D8(OVL2_CX->f38C, OVL2_GS->fC0);
-            PICK->shownA = PICK->wantA = func_800FEAD4(OVL2_CX->f38C, OVL2_CX->f38E, 0);
-            PICK->shownB = PICK->wantB = func_800FEAD4(OVL2_CX->f38C, OVL2_CX->f38E, 1);
+            PICK->shownA = PICK->wantA = defaultStageOption(OVL2_CX->f38C, OVL2_CX->f38E, 0);
+            PICK->shownB = PICK->wantB = defaultStageOption(OVL2_CX->f38C, OVL2_CX->f38E, 1);
             PICK->countA = func_800FE9C0(OVL2_CX->f38C, OVL2_CX->f38E, 0);
             PICK->countB = func_800FE9C0(OVL2_CX->f38C, OVL2_CX->f38E, 1);
         }

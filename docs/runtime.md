@@ -841,3 +841,15 @@ The separate delay pool has 32 slots of 12 bytes. tickDelayedEffects decrements 
 Overlay 2 uses 13 handlers at 0x8010B980. The dispatcher advances past the command and time halfwords before invoking each due handler. Opcode zero executes its handler and stops the loop. initPictureList allocates 0x18A0 bytes and positions its current entry after the count word and the selected number of entries.
 
 Opcode 12 at 0x800EDAD4 supplies five arguments at the call at 0x800EDBB4. The callee at 0x800EC6B4 reads a sixth word from the caller's stack at offset 0x14 and forwards it to 0x800EC4EC as a rectangle count. The other caller at 0x800EDDD0 supplies that word. The opcode handler does not initialize it. The command table alone does not establish whether a script uses opcode 12. Confirm reachability and the intended count before translating this path to a host renderer.
+
+### Stream cancellation and ring release
+
+At 0x8002C6A8 the priority request replaces every queued opcode with zero. It leaves both queue indices intact. The request at 0x8002C71C clears only opcodes 3 and 4, from the first index through the last inclusive, wrapping each index modulo 16.
+
+The ring release at 0x8002BBE0 reads the count from byte 2 of the first header and advances by the configured number of header words. Each header in state 2 becomes free immediately. If a later state is wrong, earlier releases stand. The error path logs the original and failing headers, pauses the drive, stops callbacks and returns 1. The PS1 diagnostics pass pointers as 32-bit hexadecimal arguments. Adapt that formatting for a wider host.
+
+### Voice pairs and stage defaults
+
+mixVoicePair uses a signed 16-bit offset. Both endpoints of the interval from -0x400 through 0x400 use the sine table. Beyond the interval one voice receives zero volume. The destination's previous channel signs influence which new channel is negated.
+
+Overlay 2 stores 37 records of 12 bytes at 0x80111A54. defaultStageOption maps out-of-range entry indices to record zero and searches all four slots for the first default ID. The counts limit flag updates separately. For list B, stage 13 selects index zero and stages 14, 28, 29, 43 and 44 select the count itself. The option reader maps that extra index to ID 7 before the list-mode adjustment.

@@ -8,6 +8,7 @@
 #include "ace3/packets.h"
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(StageEntryOptions) == 12, "entry options stride");
 _Static_assert(sizeof(GroundMarker) == 0x20, "map marker");
 _Static_assert(sizeof(Unk80112DAC_9C8) == 0x10, "view command");
 _Static_assert(__builtin_offsetof(Unk80112DAC, f9DC) == 0x9DC, "map markers");
@@ -17,7 +18,6 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 
 /* Used by this file alone; defined in another. */
 extern unsigned char *D_80112E1C;
-extern unsigned char D_80111A54[];
 extern unsigned char D_80112228[];
 extern char *D_80112DAC;
 extern int D_80112BF4;
@@ -274,11 +274,11 @@ int func_800FE9C0(int a0, unsigned int a1, int a2)
     if (a1 >= 0x25)
         a1 = 0;
     if (a2 == 0)
-        return D_80111A54[a1 * 12];
+        return stageEntryOptions[a1].countA;
     if (a0 == 13)
         return 1;
-    p = D_80111A54;
-    i = a1 * 12;
+    p = (unsigned char *)&stageEntryOptions;
+    i = a1 * sizeof(StageEntryOptions);
     v = p[i + 1];
     if (a0 == 0x2A)
         return v;
@@ -292,7 +292,31 @@ int func_800FE9C0(int a0, unsigned int a1, int a2)
     return v;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FEAD4);
+int defaultStageOption(int stage, unsigned idx, int list)
+{
+    StageEntryOptions *p;
+    int i, id;
+
+    if (idx >= 37)
+        idx = 0;
+    p = &stageEntryOptions[idx];
+    if (!list) {
+        id = p->defaultA;
+        for (i = 0; i < 4; i++)
+            if (p->listA[i] == id)
+                return i;
+    } else {
+        if (stage == 13)
+            return 0;
+        if (stage == 14 || stage == 28 || stage == 29 || stage == 43 || stage == 44)
+            return p->countB;
+        id = p->defaultB;
+        for (i = 0; i < 4; i++)
+            if (p->listB[i] == id)
+                return i;
+    }
+    return 0;
+}
 
 int func_800FEBB8(int a0, int a1, int a2, int a3)
 {
@@ -308,7 +332,7 @@ int func_800FEBB8(int a0, int a1, int a2, int a3)
     {
         if ((unsigned)a3 >= 4)
             a3 = 0;
-        return D_80111A54[a3 + a1 * 12 + 4];
+        return stageEntryOptions[a1].listA[a3];
     }
 
     if (a0 == 13)
@@ -317,8 +341,8 @@ int func_800FEBB8(int a0, int a1, int a2, int a3)
     }
     else
     {
-        p = D_80111A54;
-        i = a1 * 12;
+        p = (unsigned char *)&stageEntryOptions;
+        i = a1 * sizeof(StageEntryOptions);
         b = p[i + 1];
         if (a3 == b + 1)
         {
@@ -363,17 +387,15 @@ void func_800FEC84(unsigned int a)
     for (i = 0; i < n; i++) {
         k = stageEntryLists[a].entries[i];
         if ((unsigned)(k - 1) < 0x24) {
-            c = D_80111A54[k * 12];
-            for (j = 0; j < c; j++)
-                {
+            c = stageEntryOptions[k].countA;
+            for (j = 0; j < c; j++) {
                 char *b = D_800BCE60;
-                *(b + D_80111A54[j + k * 12 + 4] + 0x9B4) = 1;
+                *(b + stageEntryOptions[k].listA[j] + 0x9B4) = 1;
             }
-            c = ((Unk80111A54 *)(k * 12 + D_80111A54))->f1;
-            for (j = 0; j < c; j++)
-                {
+            c = stageEntryOptions[k].countB;
+            for (j = 0; j < c; j++) {
                 char *b = D_800BCE60;
-                b[D_80111A54[j + k * 12 + 8] + 0x9BA] = 1;
+                b[stageEntryOptions[k].listB[j] + 0x9BA] = 1;
             }
         }
     }
@@ -2495,7 +2517,6 @@ void func_80106780(void)
 extern unsigned char D_801127AC[];
 typedef struct { short f0, f2; } Pair;
 extern Pair D_80112AAC[];
-extern void func_8002CC44(int, int, int);
 extern void func_8002D6E0(int);
 extern void func_800ECEC8(int);
 

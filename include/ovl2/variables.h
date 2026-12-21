@@ -18,6 +18,7 @@ typedef struct {
 } StageEntryList;
 
 extern StageEntryList stageEntryLists[60];
+extern StageEntryOptions stageEntryOptions[37];
 extern u8 stageDiscMask[60];
 extern DiscCheck *discCheck;
 extern DiscCheck discCheckState;

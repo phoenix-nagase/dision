@@ -17,6 +17,9 @@ _Static_assert(sizeof(StreamCommand) == 20, "stream command stride");
 _Static_assert(__builtin_offsetof(Unk800BCBA8, tick) == 0x20, "disc tick source");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, priority) == 0x14C, "priority command");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, f160) == 0x160, "command end");
+_Static_assert(sizeof(Unk800B03AC) == 20, "input table stride");
+_Static_assert(__builtin_offsetof(Unk800B03AC, f10) == 0x10, "input source");
+_Static_assert(__builtin_offsetof(Unk800BCE88, f18) == 0x18, "input dimensions");
 _Static_assert(__builtin_offsetof(Unk800BCE88, input.slots.frames) == 0xA, "hold times");
 #endif
 extern SpuCommonAttr gameSpuCommon;
@@ -38,6 +41,7 @@ Unk800BCE94 D_800BCE94;
 extern Unk800B03AC D_800B03AC[];
 Unk800BCE88 *D_800BCE88;
 s32 D_800BCE90;
+u8 D_800BCE70;
 u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
@@ -65,12 +69,12 @@ const char *cdArchiveNames[4] = {
     cdGameIndex, cdStreamIndex, cdGameData, cdStreamData
 };
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_80010464);
+const char cdRingCursor[16] = "      %08x\n";
 
 #include "psyq/libcd.h"
 
 extern void func_8002B428(void);
-extern s32 func_8002B094(void *);
+extern s32 stepCdStop(void *);
 extern s32 func_8002B194(u_char *r);
 extern s32 func_8002AE0C(void);
 
@@ -103,7 +107,7 @@ void func_8002A2C0(void)
     case 1:
         break;
     case 2:
-        if (func_8002B094(D_800BCBA8->result) == 1) {
+        if (stepCdStop(D_800BCBA8->result) == 1) {
             D_800BCBA8->f0 = 3;
             D_800BCBA8->f4 = 0;
         }
@@ -506,7 +510,29 @@ void func_8002B034(s32 *tick)
         VSync(0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B094);
+s32 stepCdStop(void *result)
+{
+    u_char *p = result;
+    if (*p & 0x10)
+        return 1;
+    if (CdSync(1, p) != 2)
+        return 0;
+    switch (D_800BCBA8->f4) {
+    case 0:
+        D_800BCE70 = 0;
+        if (CdControlB(14, &D_800BCE70, p))
+            D_800BCBA8->f4 = 1;
+        break;
+    case 1:
+        if (CdControl(8, 0, p))
+            D_800BCBA8->f4 = 2;
+        break;
+    case 2:
+        CdControlB(1, 0, p);
+        break;
+    }
+    return 0;
+}
 
 u8 D_800BCE74[4];
 u8 D_800BCE71;
@@ -695,7 +721,24 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B760);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B9EC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002BBE0);
+int func_8002BBE0(Unk8002B9EC *arg)
+{
+    u8 *p = (u8 *)arg;
+    int i, n = p[2];
+
+    for (i = 0; i < n; i++) {
+        if (*p != 2) {
+            printf(cdFreeRingError, i, arg, p, p[0], p[1], p[2]);
+            printf(cdRingCursor, D_800BCBB4->f2C);
+            CdControlB(9, 0, (u_char *)D_800BCBA8->result);
+            StopCallback();
+            return 1;
+        }
+        *p = 0;
+        p += D_800BCBB4->headerWords * 4;
+    }
+    return 0;
+}
 
 int func_8002BCA4(void)
 {
@@ -1046,7 +1089,20 @@ int func_8002C63C(int *a0, int a1) {
     return sum;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C6A8);
+void func_8002C6A8(void *arg, void (*complete)(s32))
+{
+    Unk800BCBBC *p;
+    int i;
+
+    for (i = 0; i < 16; i++)
+        D_800BCBBC->commands[i].opcode = 0;
+    p = D_800BCBBC;
+    p->priorityActive = 1;
+    p->priority.opcode = 1;
+    D_800BCBBC->priority.data = arg;
+    D_800BCBBC->priority.complete = complete;
+    D_800BCBBC->priority.stage = 0;
+}
 
 void func_8002C6F4(s32 arg)
 {
@@ -1058,7 +1114,22 @@ void func_8002C6F4(s32 arg)
     D_800BCBBC->priority.stage = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C71C);
+void func_8002C71C(int unused)
+{
+    Unk800BCBBC *p = D_800BCBBC;
+    StreamCommand *cmd;
+    int i;
+
+    p->priorityActive = 1;
+    p->priority.opcode = 5;
+    D_800BCBBC->priority.complete = 0;
+    D_800BCBBC->priority.stage = 0;
+    for (i = D_800BCBBC->f0; i <= D_800BCBBC->f4; i++) {
+        cmd = &D_800BCBBC->commands[i & 15];
+        if (cmd->opcode == 3 || cmd->opcode == 4)
+            cmd->opcode = 0;
+    }
+}
 
 s32 *enqueueStreamRead(s32 id, void *dst, void (*callback)(s32))
 {
@@ -1236,7 +1307,36 @@ int func_8002CBCC(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CC44);
+int func_8002CC44(int id, int x, int y)
+{
+    int i;
+    Unk800B03AC *entry;
+
+    D_800BCE94.f2 = 0;
+    D_800BCE94.f1 = 0;
+    D_800BCE94.f0 = 0;
+    D_800BCE8F = 0;
+    D_800BCE8E = 0;
+    for (i = 0; i < 3; i++) {
+        D_800BCE88->input.slots.held[i] = 0;
+        D_800BCE88->input.slots.previous[i] = 0;
+        D_800BCE88->input.slots.frames[i] = 0;
+    }
+    if (id == 255) {
+        D_800BCE8C = 0;
+        return 0;
+    }
+    D_800BCE8C = 1;
+    entry = &D_800B03AC[id];
+    D_800BCE88->f0 = id;
+    D_800BCE88->f10 = x;
+    D_800BCE88->f14 = y;
+    D_800BCE88->f18 = entry->f2 * 4;
+    D_800BCE88->f1A = entry->f2 * 6;
+    D_800BCE88->f1C = ((entry->f10 & 0x3FF) >> 6) | 0x30;
+    D_800BCE90 = -1;
+    return 0;
+}
 
 s32 func_8002CD24(void)
 {
@@ -2019,7 +2119,58 @@ int func_8002EA24(int idx, int a1)
     return idx;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002EA74);
+s32 mixVoicePair(s32 src, s32 dst, Unk8002E8DC *source)
+{
+    GameVoice *from;
+    GameVoice *to;
+    u8 negative;
+    s32 co, si;
+    s16 offset;
+    int angle;
+
+    if (src == 0xFF) {
+        return src;
+    }
+    if (dst == 0xFF) {
+        return 0xFF;
+    }
+    from = &gameVoices[src];
+    from->flags |= 0x10;
+    to = &gameVoices[dst];
+    to->flags |= 0x10;
+    to->note = from->note;
+    if (to->volume.left < 0) {
+        negative = 1;
+    } else {
+        negative = ((u16)to->volume.right >> 14) & 2;
+    }
+    offset = source->fA;
+    if (offset > 0x400) {
+        to->volume.left = 0;
+        to->volume.right = 0;
+    } else if (offset < -0x400) {
+        to->volume.left = from->volume.left;
+        to->volume.right = from->volume.right;
+        from->volume.left = 0;
+        from->volume.right = 0;
+    } else {
+        angle = (offset + 0x400) * 2;
+        to->volume.left = (from->volume.left * (co = angleSinTable[(angle & 0x3FFF) + 0x1000])) >> 14;
+        to->volume.right = (from->volume.right * co) >> 14;
+        from->volume.left = (from->volume.left * (si = angleSinTable[angle & 0x3FFF])) >> 14;
+        from->volume.right = (from->volume.right * si) >> 14;
+    }
+    if (negative == 1) {
+        to->volume.left = -to->volume.left;
+    } else if (negative == 2) {
+        to->volume.right = -to->volume.right;
+    } else if (to->volume.left > to->volume.right) {
+        to->volume.right = -to->volume.right;
+    } else {
+        to->volume.left = -to->volume.left;
+    }
+    return src;
+}
 
 int func_8002EC48(int idx, int *arg) {
     char *s0;
@@ -2249,7 +2400,25 @@ void func_8002F460(s32 a0, void *a1, s32 a2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", initTrackedSlots);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F620);
+void resetTrackedSlots(void)
+{
+    int i;
+
+    slotChannels.count = 0;
+    for (i = 0; i < 4; i++) {
+        func_8002DDA8(slotChannels.ids[0][i]);
+        func_8002DDA8(slotChannels.ids[1][i]);
+        func_8002DDA8(slotChannels.ids[2][i]);
+        slotChannels.ids[0][i] = 0xFF;
+        slotChannels.ids[1][i] = 0xFF;
+        slotChannels.ids[2][i] = 0xFF;
+
+        trackedSlots[i].f0 = 0;
+        trackedSlots[i].objectIndex = -1;
+        func_8002E834(&trackedSlots[i].f24);
+        trackedSlots[i].f30 = 0;
+    }
+}
 
 void func_8002F6E4(int idx, int val)
 {
@@ -2421,7 +2590,7 @@ int func_80030464(void)
 int func_8003048C(void)
 {
     func_800301A8();
-    func_8002F620();
+    resetTrackedSlots();
     func_8002DDE0();
     func_8002F140();
     func_8002F254();
@@ -2430,7 +2599,7 @@ int func_8003048C(void)
 
 int func_800304CC(void)
 {
-    func_8002F620();
+    resetTrackedSlots();
     return 0;
 }
 
@@ -2455,7 +2624,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030528);
 int func_80030750(void)
 {
     func_8002DDE0();
-    func_8002F620();
+    resetTrackedSlots();
     return 0;
 }
 
