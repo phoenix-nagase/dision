@@ -1704,3 +1704,19 @@ rotation fields starting at +8.
   It accepts the same depth interval as shaded quads. Only accepted
   triangles advance the cursor by 10 words. The ordering table keeps
   the low 24 address bits, so a native renderer needs a packet mapping.
+
+### Coordinate effects and cell colours
+
+- The callback at 0x80087C18 passes all three coordinates to 0x800878B4.
+  Three vertically spaced particles precede eight randomized ones.
+  Each successful allocation consumes one random draw. An allocation
+  failure ends this stage, leaving the next two callback stages active.
+- The position selector at 0x8009423C uses the same array for choices
+  0 and 1. Choice 1 uses just the first five of seven positions.
+  The other choices use groups of five, twelve and ten positions.
+  Coordinates have twelve fractional bits. Each allocated callback
+  starts with a staggered counter of twice the position index plus
+  one random bit.
+- The cell renderer reads a repeating pattern of 16 rows with two
+  32-bit words per row. Each word contains eight four-bit colour indices
+  in low-to-high order. The row index wraps after subtracting six.

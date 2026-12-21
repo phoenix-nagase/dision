@@ -414,7 +414,7 @@ void func_80084F6C(s32, s32);
 void func_80087168(int, int, int, int);
 void func_8008721C(int, int, int);
 extern void func_800873E0(s32, s32, s32);
-extern void func_800878B4(void);
+extern void func_800878B4(s32, s32, s32);
 void func_80087584(s32, s32, s32);
 extern void func_8008762C(s32 x, s32 y, s32 z);
 extern void func_80087AD0(int, int, int);
