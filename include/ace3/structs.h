@@ -72,7 +72,19 @@ typedef struct {
     char pad48[8];
 } Unk800BCBAC;
 
-typedef struct { s16 f0, f2; u8 f4, f5, f6, f7; s32 f8; } Unk800BCBE0;
+typedef union {
+    struct { u8 u, v; u16 clut, w, h; } rect;
+    struct { u32 uv, wh; } packet;
+} PauseSprite;
+
+typedef struct {
+    s16 f0, f2;
+    u8 f4, f5, f6, f7;
+    s32 f8, fC, f10, f14, f18, f1C, f20, f24;
+    u8 f28, f29, f2A, pad2B, f2C, f2D, f2E, pad2F;
+    s16 f30, f32;
+    s32 f34, f38;
+} FadeState;
 
 typedef struct { s32 **f0; s32 f4; s32 f8; } Unk800BCD8C;
 

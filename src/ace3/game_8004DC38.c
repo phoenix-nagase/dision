@@ -498,7 +498,7 @@ void func_8004EE68(s32 arg0)
     if (p->f3E == 0) {
         p->f3E = 1;
     }
-    func_800451AC(&t->f8, &p->f44, &p->f68.f0);
+    transformLocalPoint((Unk80071770 *)&t->f8, &p->f44, &p->f68.f0);
     func_800505DC(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         D_800C6FD0[arg0] |= 0x20;
@@ -520,7 +520,7 @@ void func_8004EF80(s32 arg0)
     if (p->f3E == 0) {
         p->f3E = 1;
     }
-    func_800451AC(&o->f8, &p->f44, &p->f68.f0);
+    transformLocalPoint((Unk80071770 *)&o->f8, &p->f44, &p->f68.f0);
     func_800505DC(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         p->f63 = 7;
@@ -1091,7 +1091,7 @@ s32 func_800508D0(s32 arg0)
         k = p->f60;
         if (k == 0xFF) {
             if (p->f1C == 2) {
-                p->f60 = func_800463B8(arg0, p->f1F);
+                p->f60 = attachObjectLink(arg0, p->f1F);
             }
             j = p->f60;
             if (j == k) {
@@ -2927,7 +2927,7 @@ u8 *func_80054EBC(u8 *p)
             if (D_800C6D60.fE == a) {
                 D_800C6D60.fE = 0xFF;
                 func_800464B0(0);
-                func_800463B8(0, 0xFF);
+                attachObjectLink(0, 0xFF);
             }
             break;
         case 0x1E:

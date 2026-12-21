@@ -4,7 +4,11 @@
 #include "ace3/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
-Unk800BCBE0 *D_800BCBE0;
+FadeState *D_800BCBE0;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(FadeState) == 0x3C, "stage fade fields");
+_Static_assert(__builtin_offsetof(FadeState, f34) == 0x34, "fade scale");
+#endif
 extern Unk800BD080 *D_800BD080;
 int D_800BCF5C;
 u8 *D_800BCF58;
@@ -884,7 +888,7 @@ void func_80034000(void)
     updateSceneTransition();
 }
 
-extern u_long *func_80035578(u_long *, u_long *, int);
+extern u_long *drawTitleRule(u_long *, u_long *, int);
 extern u_long *drawExitPrompt(u_long *, u_long *);
 
 int func_80034040(void)
@@ -893,7 +897,7 @@ int func_80034040(void)
     func_800339E0(func_800330CC, D_800BCE54);
 
     if (D_800BCE60->f3A5 != 0) {
-        D_800BCE54->f14 = func_80035578(D_800BCE60->fC, D_800BCE54->f14, 0x1000);
+        D_800BCE54->f14 = drawTitleRule(D_800BCE60->fC, D_800BCE54->f14, 0x1000);
         if (D_800BCE54->f0 & 0x10000000) {
             func_8003048C();
             func_8002C6A8(0, 0);
@@ -976,11 +980,6 @@ void func_800342EC(void)
     D_800BCE54->f14 = func_80035184(*(int *)((char *)D_800BCE60 + 0xC), D_800BCE54->f14);
     updateSceneTransition();
 }
-
-typedef union {
-    struct { u8 u, v; u16 clut, w, h; } rect;
-    struct { u32 uv, wh; } packet;
-} PauseSprite;
 
 u_long *emitPauseSprite(s32 x, s32 y, u32 ot, u_long *prim, PauseSprite *uv, s32 shade)
 {
@@ -1332,7 +1331,7 @@ u_long *drawRetryPrompt(u_long *a0, u_long *a1)
     x = (short)x >> 2;
     if (x < 0) x = -x;
     y = (x >> 6) << 8;
-    return func_8003563C(a0, a1, 0x28, 0xD4, y, "PRESS START BUTTON TO RETRY");
+    return drawPromptText(a0, a1, 0x28, 0xD4, y, "PRESS START BUTTON TO RETRY");
 }
 
 extern PauseSprite exitSprites[];
@@ -1354,14 +1353,71 @@ u_long *drawExitPrompt(u_long *ot, u_long *prim)
         if (fade >= 65) {
             fade = 64;
         }
-        prim = func_8003563C(ot, prim, 0x30, 0xD4, fade << 8, "PRESS START BUTTON TO EXIT");
+        prim = drawPromptText(ot, prim, 0x30, 0xD4, fade << 8, "PRESS START BUTTON TO EXIT");
     }
     return prim;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035578);
+u_long *drawTitleRule(u_long *ot, u_long *prim, int fade)
+{
+    int scaled, color;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003563C);
+    if (fade >= 0x1001)
+        fade = 0x1000;
+    if (fade < 0)
+        fade = 0;
+
+    scaled = fade * 124;
+    color = (scaled / 4096) >> 1;
+
+    color <<= 8;
+    prim[1] = 0x62000000 | color;
+    ((short *)prim)[5] = 0xD8;
+    ((short *)prim)[6] = 0x140;
+    ((short *)prim)[4] = 0;
+    ((short *)prim)[7] = 2;
+
+    *prim = *ot | 0x3000000;
+    *ot = ((u32)prim << 8) >> 8;
+    prim += 4;
+
+    color = fade / 64;
+    color >>= 1;
+    color <<= 8;
+    return drawPromptText(ot, prim, 0xE0, 0xD0, color, "ACECOMBAT3");
+}
+
+u_long *drawPromptText(u_long *ot, u_long *p, int x, int y, int color, char *text)
+{
+    int c;
+    u_long *q;
+
+    c = (u8)*text++;
+    while (c != 0) {
+        c -= 0x20;
+        if (c != 0) {
+            q = p;
+            q[1] = color | 0x76000000;
+            q[3] = ((c & 0xF) * 8 + 0x80) | ((c >> 4) * 0x800 + 0x4700) | 0x7F980000;
+            ((short *)q)[4] = x;
+            ((short *)q)[5] = y;
+            *p = *ot | 0x3000000;
+            *ot = ((unsigned)p << 8) >> 8;
+            p += 4;
+            if (c == 0x2D)
+                x++;
+            else if (c == 0x37)
+                x++;
+            if (c == 0x3B || c == 0x3D)
+                x -= 4;
+            if ((unsigned)(c - 0x1A) < 2)
+                x -= 5;
+        }
+        x += 8;
+        c = (u8)*text++;
+    }
+    return (u_long *)func_800346C0((u32 *)ot, (u32 *)p, 0x36);
+}
 
 void func_80035740(s32 arg0)
 {
@@ -1388,7 +1444,7 @@ int func_800357C0(void)
 {
     int r;
     Unk800BCE60 *p;
-    Unk800BCBE0 *t;
+    FadeState *t;
     int z;
 
     r = func_8002CAD0();
@@ -1478,7 +1534,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800362A0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800363B0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036440);
+u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
+{
+    int height = 240;
+    D_800BCE48->f0 |= 4;
+    if (!D_800BCE60->f4)
+        return func_800363B0((int)ot, buf, 0, 0, 0, 256, 320, height);
+    return func_800363B0((int)ot, buf, 0, 256, 0, 0, 320, height);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800364C4);
 
@@ -1557,34 +1620,36 @@ u_long *func_800365FC(u_long *ot, u_long *prim, s32 n, u32 inner, u32 outer)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036824);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800369C8);
+void initStageFade(void)
+{
+    FadeState *p;
+    D_800BCE48->f0 |= 8;
+    D_800BCE48->f10 = 0;
+    D_800BCE48->f11 = 12;
+    D_800BCE48->f12 = 0;
+
+    p = D_800BCBE0;
+    p->f38 = 0;
+    p->fC = 0;
+    p->f10 = 0xF8000000;
+    p->f14 = 0xA00000;
+    p->f18 = 0;
+    p->f1C = 0xC7;
+    p->f20 = 4;
+    p->f24 = 0;
+    p->f28 = 0;
+    p->f34 = 0x2C3B2;
+    p->f32 = 0;
+    D_800BCBE0->f29 = 255;
+    D_800BCBE0->f2A = 0;
+    D_800BCBE0->f2C = 0;
+    D_800BCBE0->f2D = 131;
+    D_800BCBE0->f2E = 0;
+    D_800BCBE0->f30 = 0;
+}
 
 int func_80036A84(int arg0, int arg1)
 {
-    /* The fade state behind D_800BCBE0 as this routine uses it. */
-    typedef struct {
-        s16 f0;
-        s16 f2;
-        u8 f4;
-        u8 f5;
-        u8 f6;
-        u8 f7;
-        s32 f8;
-        s32 fC;
-        s32 f10;
-        s32 f14;
-        s32 f18;
-        s32 f1C;
-        s32 f20;
-        s32 f24;
-        u8 f28;
-        u8 f29;
-        char pad2A[3];
-        u8 f2D;
-        char pad2E[6];
-        s32 f34;
-        s32 f38;
-    } Fade;
     /* PROTO: still assembly in this unit, argument types not recovered */
     extern int func_80036824();
     extern int func_800847A8(); /* PROTO: defined in game_8007F9E8.c with pointer arguments */
@@ -1598,56 +1663,56 @@ int func_80036A84(int arg0, int arg1)
     s32 u;
     s32 k;
 
-    if (((Fade *)D_800BCBE0)->f6 == 1) {
-        s = ((Fade *)D_800BCBE0)->f2;
+    if (D_800BCBE0->f6 == 1) {
+        s = D_800BCBE0->f2;
     } else {
-        s = (((Fade *)D_800BCBE0)->f6 == 2) << 12;
+        s = (D_800BCBE0->f6 == 2) << 12;
     }
     arg1 = func_80036824(arg0, arg1);
     if (s > 0x1000) {
         s = 0x1000;
     }
     inv = 0x1000 - s;
-    ((Fade *)D_800BCBE0)->f29 = (s * 255) / 4096;
-    ((Fade *)D_800BCBE0)->f2D = (s * 131) / 4096;
-    if (((Fade *)D_800BCBE0)->f38 < 0xA00) {
-        ((Fade *)D_800BCBE0)->fC = 0;
+    D_800BCBE0->f29 = (s * 255) / 4096;
+    D_800BCBE0->f2D = (s * 131) / 4096;
+    if (D_800BCBE0->f38 < 0xA00) {
+        D_800BCBE0->fC = 0;
     }
     if (s > 0x400) {
-        ((Fade *)D_800BCBE0)->fC |= 0x80;
+        D_800BCBE0->fC |= 0x80;
     }
     if (s > 0x500) {
-        ((Fade *)D_800BCBE0)->f14 = inv * 0xA00;
-        ((Fade *)D_800BCBE0)->fC |= 1;
+        D_800BCBE0->f14 = inv * 0xA00;
+        D_800BCBE0->fC |= 1;
     }
     if (s > 0x600) {
         s32 d = -(inv << 15);
 
-        ((Fade *)D_800BCBE0)->f10 = d;
-        ((Fade *)D_800BCBE0)->fC |= 2;
+        D_800BCBE0->f10 = d;
+        D_800BCBE0->fC |= 2;
         if (d > 0) {
-            ((Fade *)D_800BCBE0)->f10 = 0;
+            D_800BCBE0->f10 = 0;
         }
     }
     if (s > 0x700) {
-        ((Fade *)D_800BCBE0)->fC |= 4;
-        ((Fade *)D_800BCBE0)->f34 = (inv * 0x2C3B2) / 4096;
+        D_800BCBE0->fC |= 4;
+        D_800BCBE0->f34 = (inv * 0x2C3B2) / 4096;
     }
     if (s > 0x800) {
-        ((Fade *)D_800BCBE0)->fC |= 0x40;
+        D_800BCBE0->fC |= 0x40;
     }
     if (s > 0x900) {
-        ((Fade *)D_800BCBE0)->f18 = s;
-        ((Fade *)D_800BCBE0)->fC |= 0x18;
-        ((Fade *)D_800BCBE0)->f1C = (inv * 199) / 4096;
-        ((Fade *)D_800BCBE0)->f20 = inv / 1024;
-        ((Fade *)D_800BCBE0)->f24 = s % 5;
-        if (((Fade *)D_800BCBE0)->f20 < ((Fade *)D_800BCBE0)->f24) {
-            ((Fade *)D_800BCBE0)->f24 = ((Fade *)D_800BCBE0)->f20;
+        D_800BCBE0->f18 = s;
+        D_800BCBE0->fC |= 0x18;
+        D_800BCBE0->f1C = (inv * 199) / 4096;
+        D_800BCBE0->f20 = inv / 1024;
+        D_800BCBE0->f24 = s % 5;
+        if (D_800BCBE0->f20 < D_800BCBE0->f24) {
+            D_800BCBE0->f24 = D_800BCBE0->f20;
         }
     }
     if (*(u8 *)((char *)D_800BCE60 + 0x39E) == 0) {
-        arg1 = (int)func_8005E40C(&((Fade *)D_800BCBE0)->fC, (void *)arg0, (void *)arg1);
+        arg1 = (int)func_8005E40C(&D_800BCBE0->fC, (void *)arg0, (void *)arg1);
     }
     t = (s << 12) / 768;
     if (t > 0x1000) {
@@ -1667,23 +1732,77 @@ int func_80036A84(int arg0, int arg1)
     rect.x = (0x140 - rect.w) >> 1;
     k = inv << 1;
     arg1 = func_800847A8(arg0, arg1, &rect, k);
-    u = ((Fade *)D_800BCBE0)->f0 << 6;
+    u = D_800BCBE0->f0 << 6;
     if (u > 0x1000) {
         u = 0x1000;
     }
     k = (u32)((0x1000 - u) * 131) >> 4;
     k &= 0xFF00;
     arg1 = (int)func_800365FC((u_long *)arg0, (u_long *)arg1, u, k, (k >> 1) & 0xFF00);
-    ((Fade *)D_800BCBE0)->f38++;
+    D_800BCBE0->f38++;
     return arg1;
 }
+
+/* Display strings in link order. Several stage IDs share a title. */
+static const char stageLabel55[] = "TUNNEL VISION";
+static const char stageLabel53[] = "SOLE SURVIVOR";
+static const char stageLabel51[] = "RADIO SILENCE";
+static const char stageLabel50[] = "RESISTANCE";
+static const char stageLabel49[] = "NO TITLE";
+static const char stageLabel48[] = "SELF AWARENESS";
+static const char stageLabel46[] = "COUNTERREVOLUTION";
+static const char stageLabel45[] = "REALITY DISTORTION";
+static const char stageLabel44[] = "UTOPIAN DREAMS";
+static const char stageLabel43[] = "THE PRIZE";
+static const char stageLabel42[] = "ZERO GRAVITY";
+static const char stageLabel41[] = "GUARDIAN ANGEL";
+static const char stageLabel40[] = "POWER FOR LIFE";
+static const char stageLabel39[] = "ELECTROSPHERE";
+static const char stageLabel38[] = "MEMORY ERROR";
+static const char stageLabel37[] = "ARCHNEMESIS";
+static const char stageLabel36[] = "LIQUIDATION";
+static const char stageLabel35[] = "THE ORIENTATION";
+static const char stageLabel34[] = "GEOPELIA";
+static const char stageLabel33[] = "CASUALTIES OF WAR";
+static const char stageLabel32[] = "GEOFRONT ATTACK";
+static const char stageLabel31[] = "HEART OF THE SERPENT";
+static const char stageLabel30[] = "BETRAYAL";
+static const char stageLabel28[] = "CLAUSTROPHOBIA";
+static const char stageLabel27[] = "TECHNOLOGY TRANSFER";
+static const char stageLabel26[] = "WELCOMING COMMITTEE";
+static const char stageLabel25[] = "STRATOSPHERE";
+static const char stageLabel24[] = "TAINTED PEACE";
+static const char stageLabel23[] = "PARTNERS";
+static const char stageLabel22[] = "TARGET ACQUISITION";
+static const char stageLabel21[] = "MEGAFLOAT";
+static const char stageLabel20[] = "SOLDIER OF FORTUNE";
+static const char stageLabel19[] = "GAME SHOW";
+static const char stageLabel18[] = "A CANOPY OF STARS";
+static const char stageLabel16[] = "BROKEN WINGS";
+static const char stageLabel15[] = "DAMAGE CONTROL";
+static const char stageLabel14[] = "PAWNS IN THE GAME";
+static const char stageLabel13[] = "BUG HUNT";
+static const char stageLabel12[] = "ONE-WAY TICKET";
+static const char stageLabel11[] = "REACHING FOR STARS";
+static const char stageLabel10[] = "FATES INTERTWINED";
+static const char stageLabel9[] = "SCYLLA AND CHARYBDIS";
+static const char stageLabel8[] = "FRAGILE CARGO";
+static const char stageLabel7[] = "NO CLEARANCE";
+static const char stageLabel6[] = "GHOSTS OF THE PAST";
+static const char stageLabel5[] = "BROKEN TRUCE";
+static const char stageLabel4[] = "PAPER TIGER";
+static const char stageLabel3[] = "ENTER DISION";
+static const char stageLabel1[] = "AWAKENING";
+static const char stageLabel0[] = "MISSION CODE";
+static const char levelLabel3[] = "LEVEL: VERY HARD";
+static const char levelLabel2[] = "LEVEL: HARD";
+static const char levelLabel1[] = "LEVEL: NORMAL";
+static const char levelLabel0[] = "LEVEL: EASY";
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800239A0);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036E84);
 
-extern void func_800369C8(void);
-extern u_long *func_80036440(u_long *, u_long *);
 
 void func_80037070(void)
 {
@@ -1693,14 +1812,14 @@ void func_80037070(void)
     c = D_800BCBE0->f4;
     switch (c) {
     case 0:
-        func_800369C8();
+        initStageFade();
         break;
     case 1:
-        func_800369C8();
+        initStageFade();
         break;
     case 2:
         D_800BCE60->f14 =
-            func_80036440(D_800BCE60->fC,
+            copyDisplayBuffer(D_800BCE60->fC,
                           D_800BCE60->f14);
         break;
     }
@@ -2024,7 +2143,7 @@ int func_80038078(int a0, int a1)
 void func_8003809C(void) {
     D_800C6EA0.f2C &= ~1;
     func_80046600();
-    func_80046854();
+    updateObjectSteps();
     func_800469EC();
     func_80046DFC();
     func_8004701C();
@@ -2518,28 +2637,31 @@ void *func_8003916C(void *p)
     return (int *)wp + 6;
 }
 
-PauseSprite pauseSprites[] = {
-    {{128, 64, 0x5D96, 67, 10}},
-    {{128, 77, 0x5D16, 36, 6}},
-    {{128, 84, 0x5D16, 29, 6}},
-    {{180, 84, 0x5D16, 30, 6}},
-    {{158, 84, 0x5D16, 20, 6}},
-    {{128, 91, 0x5D16, 50, 6}},
-    {{180, 91, 0x5D16, 63, 6}},
-    {{172, 98, 0x5D16, 39, 6}},
-    {{128, 98, 0x5D16, 41, 6}},
-    {{212, 84, 0x5D16, 19, 6}},
-    {{166, 77, 0x5D16, 50, 6}},
-    {{200, 64, 0x5D16, 31, 6}},
-    {{200, 70, 0x5D16, 32, 6}},
-    {{230, 98, 0x5D16, 20, 6}},
-    {{128, 105, 0x5D96, 70, 10}},
+/* Short titles are in small data. */
+extern const char D_800BCBE4[];
+extern const char D_800BCBEC[];
+extern const char D_800BCBF4[];
+extern const char D_800BCBFC[];
+extern const char D_800BCC04[];
+
+const char *stageTitles[] = {
+    stageLabel0, stageLabel1, D_800BCC04, stageLabel3,
+    stageLabel4, stageLabel5, stageLabel6, stageLabel7,
+    stageLabel8, stageLabel9, stageLabel10, stageLabel11,
+    stageLabel12, stageLabel13, stageLabel14, stageLabel15,
+    stageLabel16, D_800BCBFC, stageLabel18, stageLabel19,
+    stageLabel20, stageLabel21, stageLabel22, stageLabel23,
+    stageLabel24, stageLabel25, stageLabel26, stageLabel27,
+    stageLabel28, D_800BCBF4, stageLabel30, stageLabel31,
+    stageLabel32, stageLabel33, stageLabel34, stageLabel35,
+    stageLabel36, stageLabel37, stageLabel38, stageLabel39,
+    stageLabel40, stageLabel41, stageLabel42, stageLabel43,
+    stageLabel44, stageLabel45, stageLabel46, D_800BCBEC,
+    stageLabel48, stageLabel49, stageLabel50, stageLabel51,
+    D_800BCBE4, stageLabel53, stageLabel34, stageLabel55,
+    stageLabel42, stageLabel37, stageLabel39, stageLabel49,
 };
 
-PauseSprite exitSprites[] = {
-    {{128, 105, 0x5D96, 29, 10}},
-    {{198, 105, 0x5D96, 53, 10}},
+const char *levelTitles[] = {
+    levelLabel0, levelLabel1, levelLabel2, levelLabel3,
 };
-
-s32 pauseRows[] = {1, 12, 23, 34, 45};
-s32 confirmRows[] = {2, 13};

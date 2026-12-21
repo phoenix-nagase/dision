@@ -711,3 +711,13 @@ For input mode 9 the VRAM copy consumes six words only when the first input slot
 The resident frame update advances the blend counter even for an unrecognized blend mode when active and unblocked. Mode 1 scales remaining time by 1365 and mode 2 scales elapsed time by 4096 before integer division by duration. Callers must supply a nonzero duration for these modes.
 
 The pitch and yaw conversion uses the sum of the absolute horizontal components to select a length calculation. Above 0xB000 it shifts both components right by four and restores the scale after the length call. At 0xB0000 and above it substitutes 0x100000. Preserve signed shifts and the half-turn yaw adjustment when folding pitch.
+
+## Stage display and object links
+
+The stage display uses 60 title pointers for 55 distinct title strings, including five in small data. Four additional pointers select the difficulty labels. Repeated title pointers are intentional. The title rule clamps its fade to 0–4096 and uses separate green intensities for the rule and the text.
+
+Each non-space prompt glyph emits four 32-bit packet words. Spaces advance without writing a packet. The default advance is eight pixels, with nine for M and W, four for square brackets and three for colon and semicolon. A host renderer must preserve this spacing and use fixed-width packet words even on platforms where unsigned long is wider.
+
+An object link has a parent and two child slots. The sentinel 255 denotes an empty link. Child zero can displace the second child of a full parent and the displaced child's parent link is cleared. The step update visits slots 2 through 31 and resets four selection bytes only when the step advance succeeds.
+
+Local point transforms take a position immediately followed by the rotation angles. Build the matrix from those angles, rotate the local vector and add the position. The resident callers pass the position at byte 8 of the object record, with the angles at byte 24.

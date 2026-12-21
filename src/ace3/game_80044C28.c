@@ -215,7 +215,23 @@ int func_80045090(int *p) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045148);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800451AC);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "object position");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f18) == 24, "object angles");
+#endif
+s32 transformLocalPoint(Unk80071770 *pose, VECTOR *local, VECTOR *out)
+{
+    MATRIX m;
+
+    func_80030778(&pose->f10, &m);
+    ApplyMatrixLV(&m, local, out);
+
+    out->vx += pose->f0.vx;
+    out->vy += pose->f0.vy;
+    out->vz += pose->f0.vz;
+
+    return 0;
+}
 
 void func_80045240(void)
 {
@@ -324,7 +340,36 @@ void func_80046030(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046124);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800463B8);
+int attachObjectLink(s32 child, s32 parent)
+{
+    Unk800C6D80 *p;
+
+    if (parent != 0xFF) {
+        if (parent == 0 && objectLinks[0].b == child) {
+            return 0xFF;
+        }
+        {
+            Unk800C6D80 *base = objectLinks;
+            p = base + parent;
+        }
+        if (p->c == 0xFF) {
+            p->c = child;
+        } else if (p->d == 0xFF) {
+            if (D_800BCE60->f394 == 0 && parent == 0) {
+                return 0xFF;
+            }
+            objectLinks[parent].d = child;
+        } else {
+            if (child != 0) {
+                return 0xFF;
+            }
+            func_800464B0(p->d);
+            p->d = 0;
+        }
+        objectLinks[child].b = parent;
+    }
+    return parent;
+}
 
 u8 func_800464B0(s32 a0)
 {
@@ -385,6 +430,30 @@ void func_8004658C(void) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046600);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046854);
+int func_80046928(int);
+void func_8004BA0C(void);
+void func_8004BE34(void);
+
+void updateObjectSteps(void)
+{
+    int i;
+
+    for (i = 2; i < 32; i++) {
+        u32 v = D_800BCE5C[i]->f0;
+        Unk800BCEC0 *p = &D_800BCEC0[i];
+        if ((~v & 0xC000) == 0) {
+            u8 c = p->f1C;
+            if (c == 0xFF && func_80046928(i) == 0) {
+                p->f3D = c;
+                p->f3C = c;
+                p->f63 = c;
+                p->f62 = c;
+            }
+        }
+    }
+    if (D_800BCE54->f4 & 0xE)
+        func_8004BA0C();
+    func_8004BE34();
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046928);
