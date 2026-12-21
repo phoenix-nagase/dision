@@ -2463,7 +2463,7 @@ void func_8002F6E4(int idx, int val)
     trackedSlots[idx].f24 = val;
 }
 
-extern unsigned char D_800B0964[];
+extern u8 trackedVoiceByType[48];
 
 void func_8002F70C(int a0, int a1)
 {
@@ -2471,7 +2471,7 @@ void func_8002F70C(int a0, int a1)
 
     v = D_800BCE5C[a1]->f48;
     if (v < 0x30) {
-        trackedSlots[a0].f4 = D_800B0964[v & 0x3F];
+        trackedSlots[a0].f4 = trackedVoiceByType[v & 0x3F];
     }
 }
 

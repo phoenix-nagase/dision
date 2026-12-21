@@ -567,8 +567,6 @@ typedef struct {
     Unk8005DEFC f3DC;
 } Unk8005E178;
 
-typedef struct { s32 v[6]; } Unk80024718;
-
 /* Allocated by func_8006CCE0. The filter stores the first three
  * controls in a different order from the state and output. */
 typedef struct {
@@ -599,8 +597,6 @@ typedef struct {
     u8 f58[12];
     u8 f64[12];
 } Unk800BD094;
-
-typedef struct { s32 v[8]; } Unk800246F8;
 
 typedef struct {
     u8 data[24];
