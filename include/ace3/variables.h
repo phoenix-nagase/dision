@@ -21,6 +21,8 @@ extern s16 D_800B6DD4[];
 extern u16 anglePairs[];
 extern s16 anglePairCos[];
 
+/* GCC 2.8 uses GP-relative access to these commons. game_pad owns the pointer. */
+Unk800BCB84 *D_800BCB84;
 Unk800BCE4C **D_800BCE4C;
 Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE5C;

@@ -230,7 +230,7 @@ $(BUILD)/sdk_atan.inc: scripts/angle_tables.py
 # C goes through the period toolchain: cpp -> cc1 -> maspsx -> gas. maspsx
 # stands in for Sony's ASPSX (its delay-slot nops, load-delay nops and macro
 # expansions).
-$(BUILD)/%.c.o: %.c
+$(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc
 	@mkdir -p $(dir $@)
 	@$(if $(SYNTAX_CHECK),$(SYNTAX_CHECK) $<)
 	$(CPP) $(CPPFLAGS) $< $(BUILD)/$*.i

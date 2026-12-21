@@ -1317,9 +1317,12 @@ typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCB84_C8;
 
 typedef struct {
     u8 id;
-    u8 pad1[3];
+    u8 state;
+    u8 pad2[2];
     u8 *input;
-    u8 pad8[8];
+    u8 pad8[6];
+    u8 retry;
+    u8 padF;
 } GamePadSlot;
 
 typedef struct {
@@ -1331,8 +1334,6 @@ typedef struct {
 } Unk800BCB84;
 
 typedef struct { u8 f0; u8 f1[3]; } Unk800B01D4;
-
-typedef struct { char c[16]; } Unk80010124;
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800BCBA4;
 

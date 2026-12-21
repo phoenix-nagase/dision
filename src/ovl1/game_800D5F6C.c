@@ -1090,11 +1090,11 @@ void func_800D8D64(void *a0, short a1, short a2, short a3, short a4)
     {
         func_800AFD08(a0, x);
         a0 = (void *)x;
-        func_80027084(a0, a1, a2, a3, a4);
+        uploadTimAt(a0, a1, a2, a3, a4);
     }
     else
     {
-        func_80027084(a0, a1, a2, a3, a4);
+        uploadTimAt(a0, a1, a2, a3, a4);
     }
     func_800A8194(0);
     func_80027538(x);

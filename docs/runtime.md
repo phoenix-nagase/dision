@@ -645,3 +645,13 @@ The trail renderer at 80101AD4 wraps the geometry with two SetDrawMode packets. 
 The loader at 800FB6E8 indexes 60 signed halfword file IDs at 80111688. 800FB7F4 relocates the loaded bundle and installs entry 0 as the packed shade map and entry 2 as the view command stream. Retain 32-bit on-disc offsets until resolving them against the bundle base. 800F7994 passes two extra register arguments to 800ED0D4. The latter reads only the first argument, as also supplied by 80108334. Use one argument on a host.
 
 800FC970 submits the selected input to the MDEC and starts output into one of ten buffers. Submission resets the timeout to 300. On an unsuccessful poll, a positive timeout decrements. At zero, the next miss sets the stop flag and still returns zero. A call that sees the stop flag on entry returns one without polling.
+
+## Controller packets and resident text
+
+After PadChkVsync succeeds, pollGamePads visits four slots per port. A header of 0x8000 selects four packets after the two-byte header. A direct connection supplies the first packet and the game writes 0xFFFF to the other three packet headers before decoding them. Each 26-byte sample stores the active-low button word inverted at +0xE and newly pressed buttons at +0x10. Device 0x12 sign-extends both motion bytes before accumulating them. A changed mode sets status 4 and requests a retry.
+
+uploadTimAt copies each rectangle before overriding its origin. It sends the palette before the pixels. The unpositioned uploadTim sends pixels first. The positioned routine prints the first TIM word on an error, while uploadTim prints the address.
+
+queueTextAtf and queueTextf split a 512-byte formatted string at tabs and newlines. Tabs advance to the next four-character stop relative to the current segment. Newlines advance six pixels and reset x to the initial coordinate or 16 respectively. Only queueTextf updates the packed cursor at 800BCE68. The low halfword holds x. Port the o32 argument walk with a host variadic interface and enforce the buffer limit.
+
+formatInteger emits digits backwards below 800C1350 and returns a pointer and length. The following object starts at 800C1350. The reserved span is 68 bytes and a full binary value uses 64. Precision zero suppresses all digits. The separate queueHex helper starts eight bytes into its local buffer. The known callers request eight digits. Its retail guard permits nine, which would write before the buffer. Bound that path to eight on a host.

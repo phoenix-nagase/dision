@@ -444,3 +444,4 @@ DecDCTvlcSize2 = 0x800ACF28; // type:func absolute:True
 DecDCTvlc2 = 0x800ACF58; // type:func absolute:True
 groundBundleIds = 0x80111688; // size:0x78
 groundCueIds = 0x80111700; // size:0x10
+uploadTimAt = 0x80027084; // type:func absolute:True

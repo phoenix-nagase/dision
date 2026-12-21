@@ -198,3 +198,4 @@ func_800DA0E0 = 0x800DA0E0; // type:func
 func_800D181C = 0x800D181C; // type:func
 relocateOffsetList = 0x80027338; // type:func absolute:True
 uploadTim = 0x800271A0; // type:func absolute:True
+uploadTimAt = 0x80027084; // type:func absolute:True

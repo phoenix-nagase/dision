@@ -9,6 +9,12 @@
 #define INCLUDE_ASM_USE_MACRO_INC 1
 #include "include_asm.h"
 
+/* Only the GCC 2.8 game objects use the ASPSX branch convention.
+ * The split SDK assembly uses the standard gas encoding of b. */
+#if __GNUC__ == 2 && __GNUC_MINOR__ == 8 && !defined(M2CTX)
+__asm__(".include \"psx_branch.inc\"\n"); /* FAKE(asm): ASPSX branch encoding for compiler-generated shifts. */
+#endif
+
 /* REGION_JAPAN: the Japanese releases, the first (REGION_JPN) and Rev 1
    (REGION_JPN1, the reference). The Makefile defines REGION_<TAG> for the
    release it builds. */
