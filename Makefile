@@ -199,6 +199,10 @@ CDK_OBJS    := $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
 
+# Both GPU objects call LIBC2 for three fixed-size copies. GCC would inline
+# them with the shared memcpy prototype. Game units still need built-in abs.
+$(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-builtin
+
 # WAITRC2 owns two adjacent words. Keep its BSS at eight bytes in both programs.
 RC2_OBJS := $(BUILD)/src/libpad_waitrc2.c.o $(BUILD)/src/ace3/libpad_waitrc2.c.o
 $(RC2_OBJS): GAS_CFLAGS += -no-pad-sections

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -41,7 +42,6 @@ extern volatile unsigned int *D_80193030;   /* gpu_gp1_reg */
 extern volatile unsigned int *D_80193044;   /* gpu_otc_bcr_reg */
 extern volatile unsigned int *D_80193048;   /* gpu_otc_chcr_reg */
 extern volatile unsigned int *D_80193040;   /* gpu_otc_madr_reg */
-unsigned char *memcpy(unsigned char *d, unsigned char *s, int n);
 void func_801282D4(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ResetGraph);
@@ -145,21 +145,21 @@ DRAWENV *PutDrawEnv(DRAWENV *env)
     func_80126DE4(&env->dr_env, env);
     env->dr_env.tag |= 0xFFFFFF;
     D_80192F20->addque2(D_80192F20->cwc, &env->dr_env, 0x40, 0);
-    memcpy(D_80192F2A + 0xE, (unsigned char *)env, sizeof(DRAWENV));
+    memcpy(D_80192F2A + 0xE, env, sizeof(DRAWENV));
     return env;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", DrawOTagEnv);
 
 DRAWENV *GetDrawEnv(DRAWENV *arg) {
-    memcpy((unsigned char *)arg, (unsigned char *)&D_80192F28.drawenv, 0x5C);
+    memcpy(arg, &D_80192F28.drawenv, 0x5C);
     return arg;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", PutDispEnv);
 
 DISPENV *GetDispEnv(DISPENV *arg) {
-    memcpy((unsigned char *)arg, (unsigned char *)&D_80192F28.dispenv, 0x14);
+    memcpy(arg, (const void *)&D_80192F28.dispenv, 0x14);
     return arg;
 }
 

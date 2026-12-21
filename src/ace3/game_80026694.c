@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
@@ -745,7 +746,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027E80);
 extern u8 D_800BCA55[];
 extern char D_800BCB9C[];
 s32 func_80027E80(void *st, char *s, s32 flags, s32 sign, s32 width, s32 prec, s32 len);
-int strlen(char *);
 char *memchr(char *, int, int);
 
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])

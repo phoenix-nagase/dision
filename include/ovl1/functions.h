@@ -31,10 +31,8 @@ extern void func_800A2098(int);
 extern s32 func_800AA8E0(RECT *rect, u_long *p);
 /* The game program's SetDrawMode. */
 extern int func_800AD808(int);
-/* The game program's strcmp, strcpy, printf, sprintf, nextfile and firstfile. */
-extern s32 func_800ADE38(char *, char *);
+/* The game program's strcpy, printf, sprintf, nextfile and firstfile. */
 extern char *strcpy(char *, const char *);
-extern s32 func_800ADEF8(char *);
 extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);
 extern void func_800AF338(int);

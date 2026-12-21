@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -9,10 +10,11 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-unsigned char *memcpy(unsigned char *d, unsigned char *s, int n);
-
 /* memcpy-like: copies n bytes and returns dst (0 if dst is null). */
-unsigned char *memcpy(unsigned char *d, unsigned char *s, int n) {
+void *memcpy(void *dst, const void *src, unsigned int size) {
+    unsigned char *d = dst;
+    const unsigned char *s = src;
+    int n = (int)size;
     unsigned char *r;
     if (d == 0) {
         return 0;

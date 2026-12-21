@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
@@ -2124,7 +2125,7 @@ void func_800FC488(void)
     int buf[2];
     Ovl2Cam *p;
 
-    func_800ADD18(buf, 0, 8);
+    memset(buf, 0, 8);
     D_800BCE54->f28 = (Ovl2Cam_28 *)((char *)D_800BCE54 + 0xB8);
     func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, buf);
     func_800FC37C();

@@ -107,10 +107,17 @@ typedef struct {
 
 /* Record the pointers at Unk80112DF0 + 0x2EC point to (a halfword at 0x14 and a bit mask at 0x16). */
 typedef struct {
-    char pad0[0x14];
+    int checksum;
+    int saveId;
+    char name[12];
     short f14;
     u16 f16;
 } Ovl2McRec;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2McRec, name) == 8, "card record name");
+_Static_assert(__builtin_offsetof(Ovl2McRec, f14) == 0x14, "card record header");
+#endif
 
 typedef struct {
     char pad0[4];

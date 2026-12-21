@@ -1,9 +1,9 @@
 /* deepseek/deepseek-v4.1-flash-1214, round 1 of 4: 51 word(s) differ */
 #include "common.h"
+#include "psyq/string.h"
 
 extern void (*D_800CBF88)();
 extern char D_800CBF90[];
-extern int strcmp(const char *, const char *);
 
 void func_800AF794(int *a0, int a1, int a2)
 {

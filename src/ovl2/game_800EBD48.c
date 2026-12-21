@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "ovl2/structs.h"
 #include "ovl2/debrief.h"
 #include "ovl2/variables.h"
@@ -64,7 +65,7 @@ void func_800EBD48(void)
     func_800F34B0(func_800DEEA8(0xF));
     func_800F33D0(0x80, 0x80, 0x80);
     func_800F33A8(0x32, 0x49);
-    func_800F4AE0((int)(D_800BCE60 + 0x948));
+    func_800F4AE0((int)(((Unk800BCE60 *)D_800BCE60)->playerName));
     D_8010B30C[DF8->f0][DF8->f1]();
     if (DF8->f9 != 1)
         DF8->fC = (int)func_800E6DFC(0xE3, 0x157, (u_long *)OVL2_GS->f8, (*(int *)(D_800BCE60 + 0x20) % 64) << 6, (POLY_FT4 *)DF8->fC);
@@ -136,7 +137,6 @@ _Static_assert(__builtin_offsetof(TextureSet, pixels) == 0x204, "texture pointer
 #endif
 
 extern const char D_800CCEB8[];
-extern unsigned int strlen(const char *);
 extern char *strcat(char *, const char *);
 
 /* Write an 8-bit TIM. Only the length and rectangle of each block go to disk. */

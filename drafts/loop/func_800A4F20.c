@@ -1,5 +1,6 @@
 /* claude-sonnet-5-5, round 4 of 7: size differs: retail 708, built 704 (170 word(s) differ word by word) */
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -26,7 +27,6 @@ extern int D_800C8500[];
 extern int func_800A5524(int, int, char *);
 extern int printf(const char *, ...);
 extern int strncmp(const char *, const char *, int);
-extern void *memcpy(void *, const void *, int);
 
 struct U { char b[4]; };
 

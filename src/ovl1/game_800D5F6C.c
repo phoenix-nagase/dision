@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/libgpu.h"
 #include "psyq/libspu.h"
 #include "ovl1/structs.h"
@@ -1012,7 +1013,7 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     s32 q;
 
     strcpy(buf, arg0);
-    p = buf + func_800ADEF8(arg0);
+    p = buf + strlen(arg0);
     strcpy(p, arg1);
     ret = (s32)func_80027410(arg2);
     q = func_800AF3D8(buf, 1);

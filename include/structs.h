@@ -26,7 +26,7 @@ typedef struct {
     u8 f3;
     char pad4[4];
     s32 f8;
-    char padC[4];
+    s32 saveId;
     s32 f10;
     char pad14[1];
     u8 f15;
@@ -101,7 +101,8 @@ typedef struct {
     u8 f3AA;
     u8 f3AB;
     s16 f3AC;
-    char pad3AE[0x5A6];
+    char pad3AE[0x59A];
+    char playerName[12];
     s16 f954;
     char pad956;
     u8 f957;
@@ -116,6 +117,8 @@ _Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks
 _Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(__builtin_offsetof(Unk800BCE60, difficulty) == 0x394, "active difficulty");
+_Static_assert(__builtin_offsetof(Unk800BCE60, playerName) == 0x948, "player name");
+_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.saveId) == 0x968, "save identifier");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C) == 0x95C, "menu record block");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestFrames[3]) == 0x1D0, "fourth time row");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastFrames) == 0x248, "last times");

@@ -1,5 +1,6 @@
 /* claude-sonnet-5-5, round 3 of 6: size differs: retail 216, built 224 (13 word(s) differ word by word) */
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -15,7 +16,6 @@ extern void (*D_80192F24)();
 extern unsigned char D_80192F2A;
 extern char D_80122AB4[];
 extern void func_80126DE4(void *, void *);
-extern void *memcpy(void *, const void *, int);
 
 void DrawOTagEnv(u_long *p, DRAWENV *env)
 {

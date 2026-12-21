@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/string.h"
 #include "psyq/libetc.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
@@ -3075,7 +3076,7 @@ void func_801084D0(short a0, int a1)
     short v[4];
     int t;
 
-    func_800ADD18(v, 0, 8);
+    memset(v, 0, 8);
     if (*(int *)(D_800BCE60 + 0x128) & 0x200) {
         t = *(int *)((char *)D_80112DC4 + 0xFC);
         if (t > -0x200000)
