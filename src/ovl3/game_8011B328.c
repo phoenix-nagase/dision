@@ -45,25 +45,25 @@ void func_8011B328(St_8011B328 *s)
     int i;
 
     i = 0;
-    s->u04 = 0x10;
-    s->u06 = 0x18;
+    s->width = 0x10;
+    s->height = 0x18;
     s->c0C = 0x80;
     s->c0D = 0x80;
     s->c0E = 0x80;
-    s->u00 = 0;
-    s->u02 = 0;
+    s->x = 0;
+    s->y = 0;
     s->c0F = 0x60;
-    s->f10 = 0;
-    s->f2D0 = 0;
-    s->f2D4 = 0;
-    s->f2D8 = 0;
-    s->f2DC = 0;
+    s->leg = 0;
+    s->lastPoint = 0;
+    s->litPoints = 0;
+    s->fading = 0;
+    s->fadeStart = 0;
     s->f2E0 = 0;
     for (; i < 100; i++) {
-        s->h[i] = 0;
-        s->b[i] = 0;
+        s->halfWidth[i] = 0;
+        s->brightness[i] = 0;
     }
-    s->f2E4 = 0;
+    s->elapsed = 0;
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_80119FCC);
