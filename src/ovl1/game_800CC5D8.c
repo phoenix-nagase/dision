@@ -4,18 +4,22 @@
 #include "ovl1/variables.h"
 #include "ovl1/functions.h"
 
-/* Used by this file alone; defined in another. */
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800DD9D0) == 0xE4, "menu allocation");
+_Static_assert(__builtin_offsetof(Unk800DD9D0, ranks) == 0x94, "mission ranks");
+_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.f2C0) == 0xC1C, "rank table");
+#endif
 extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
 extern Unk800DD9DC *volatile D_800DD9DC;
 extern char D_800DCE68[];
 extern Unk800DDA18 *D_800DDA18;
-extern void (**D_800DCB10[])(void);
 extern char D_800DCB30[];
 extern char D_800DCCC8[];
-extern int D_800DDA20;
-extern int D_800DDA28;
-extern int D_800DDA2C;
+extern u32 menuArenaCursor;
+extern u32 menuArenaLast;
+extern u32 menuArenaBase;
+extern u32 menuArenaUsed;
 extern char *D_800DDA30;
 
 s32 func_800CC5D8(void)
@@ -74,8 +78,8 @@ s32 func_800CC764(void)
         func_800D5F6C();
     }
     func_800DCAA4();
-    if (D_800DCB10[D_800DD9D0->fC] != 0) {
-        D_800DCB10[D_800DD9D0->fC][D_800DD9D0->fE]();
+    if (menuGroups[D_800DD9D0->fC] != 0) {
+        menuGroups[D_800DD9D0->fC][D_800DD9D0->fE]();
     }
     if (D_800DD9D0->f78 > 600) {
         if (D_800DD9D0->f18 != 0) {
@@ -101,9 +105,83 @@ s32 func_800CC764(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CC938);
+u8 *sortMissionRanks(u8 *buf)
+{
+    /* Ranks are 1 through 5. Zero is an empty record. */
+    int counts[6];
+    int i, out, best, rank;
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCB38);
+    for (i = 5; i >= 0; i--)
+        counts[i] = 0;
+    for (i = 1; i < 0x38; i++) {
+        if (i == 0x13 || i == 0x31 || i == 0x36)
+            continue;
+        rank = D_800BCE60->f95C.f2C0[i];
+        best = 5;
+        if (rank)
+            best = rank;
+        rank = D_800BCE60->f95C.f2FC[i];
+        if (rank && rank < best)
+            best = rank;
+        rank = D_800BCE60->f95C.f338[i];
+        if (rank && rank < best)
+            best = rank;
+        counts[best]++;
+    }
+
+    out = 0;
+    for (i = 0; i < counts[1]; ) {
+        i++;
+        buf[out] = 1;
+        out++;
+    }
+    for (i = 0; i < counts[2]; ) {
+        i++;
+        buf[out] = 2;
+        out++;
+    }
+    for (i = 0; i < counts[3]; ) {
+        i++;
+        buf[out] = 3;
+        out++;
+    }
+    for (i = 0; i < counts[4]; ) {
+        i++;
+        buf[out] = 4;
+        out++;
+    }
+    for (i = 0; i < counts[5]; ) {
+        i++;
+        buf[out] = 5;
+        out++;
+    }
+    while (out < 0x34) {
+        buf[out] = 5;
+        out++;
+    }
+    return buf;
+}
+
+TILE *drawRankPulse(u_long *ot, TILE *p)
+{
+    s32 t;
+    s16 r, g, b;
+
+    setTile(p);
+    p->x0 = 0x6E;
+    p->y0 = 0xE5;
+    p->w = 8;
+    p->h = 16;
+    t = abs(D_800BCE60->f20 % 120 - 60);
+    r = t * -29 / 60 + 0xE5;
+    g = t * -132 / 60 + 0xE4;
+    b = t * -198 / 60 + 0xDE;
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    addPrim(ot, p);
+    return p + 1;
+}
 
 void func_800CCC90(void)
 {
@@ -112,23 +190,46 @@ void func_800CCC90(void)
 
     p = D_800DD9D0;
     p->f48 = 0;
-    *(s16 *)((char *)p + 0x10) = 0;
+    p->f10 = 0;
     p->fE = 1;
     func_800DA828(1);
     D_800BCE48->f0 |= 8;
     D_800BCE48->f10 = 0xE5;
     D_800BCE48->f11 = 0xE4;
     D_800BCE48->f12 = 0xDE;
-    func_800CC938((u8 *)D_800DD9D0 + 0x94);
+    sortMissionRanks(D_800DD9D0->ranks);
     i = 0;
     do {
         n = i + 1;
-        func_800DA9A8(n, ((u8 *)D_800DD9D0 + i)[0x94]);
+        func_800DA9A8(n, D_800DD9D0->ranks[i]);
         i = n;
     } while (i < 0x34);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CCD48);
+void updateRankDisplay(void)
+{
+    int i;
+
+    drawRankPulse(D_800BCE60->f8, D_800DD9D0->f8);
+    if (D_800BCE60->input.fC & 0x40) {
+        D_800DD9D0->fC = 2;
+        D_800DD9D0->fE = 0;
+        D_800DD9D0->f10 = 0;
+        D_800BCE48->f0 |= 8;
+        D_800BCE48->f10 = 0;
+        D_800BCE48->f11 = 0x70;
+        D_800BCE48->f12 = 0x78;
+        func_8002DB4C(0x58);
+        i = 1;
+        do {
+            func_800DA9A8(i, 0);
+            i++;
+        } while (i < 0x38);
+        D_800DD9D0->f78 = 0;
+    } else {
+        D_800DD9D0->f78 = D_800DD9D0->f78 + 1;
+    }
+}
 
 int func_800CCE38(int **pp, int **out) {
     int *a = *pp;
@@ -252,24 +353,37 @@ void func_800CD8C8(void) {
     *(DR_MODE **)&q->pad14 = b;
 }
 
-void func_800CD914(int a0)
+void resetMenuArena(u32 base)
 {
-    D_800DDA20 = a0;
-    D_800DDA28 = a0;
-    D_800DDA2C = 0;
+    menuArenaCursor = base;
+    menuArenaBase = base;
+    menuArenaUsed = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CD930);
+u32 allocMenuBytes(unsigned int size)
+{
+    unsigned int words;
+    u32 previous;
 
-int func_800CD968(void) {
-    return D_800DDA2C;
+    previous = menuArenaCursor;
+    menuArenaLast = previous;
+    words = size + 3;
+    words >>= 2;
+    menuArenaCursor += words * 4;
+    menuArenaUsed += words * 4;
+    return menuArenaLast;
 }
 
-void func_800CD978(unsigned a0)
+u32 menuBytesUsed(void)
 {
-    unsigned t = (a0 + 3) >> 2;
-    D_800DDA2C = D_800DDA2C - t * 4;
-    D_800DDA20 = D_800DDA20 - t * 4;
+    return menuArenaUsed;
+}
+
+void releaseMenuBytes(unsigned size)
+{
+    unsigned t = (size + 3) >> 2;
+    menuArenaUsed = menuArenaUsed - t * 4;
+    menuArenaCursor = menuArenaCursor - t * 4;
 }
 
 void func_800CD9A8(void)
@@ -434,8 +548,8 @@ void func_800CE518(void)
 {
     Unk800DD9D0 *p = D_800DD9D0;
 
-    *(u16 *)((char *)p + 0x4E) = *(u16 *)((char *)p + 0x4E) + 1;
-    *(u16 *)((char *)p + 0x10) = 0;
+    p->f4E++;
+    p->f10 = 0;
     p->f48 = 0;
     func_800DA77C(0xB);
     func_800DA77C(6);
@@ -621,7 +735,7 @@ void func_800CE5AC(void)
             D_800DD9D0->f5B = 0;
             D_800DD9D0->fC = 2;
             D_800DD9D0->fE = 0;
-            *(s16 *)D_800DD9D0->pad10 = 0;
+            D_800DD9D0->f10 = 0;
             func_800DA77C(7);
             func_800DA77C(9);
             func_800DA828(0xBE);
@@ -707,7 +821,57 @@ void func_800CEC70(void)
     func_800DA49C(0x10);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CECF8);
+void updateDifficultyMenu(void)
+{
+    int difficulty, direction, pressed, line, i;
+
+    difficulty = D_800BCE60->f394;
+    direction = D_800BCE60->input.f10;
+    pressed = D_800BCE60->input.fC;
+    if (difficulty < 0) {
+        difficulty = 0;
+    } else if (difficulty >= 3) {
+        difficulty = 2;
+    }
+    func_800D7D08(4);
+    func_800D7C60(0x80, 0x80, 0x80);
+    func_800D7C88(2);
+    func_800D7C40(0x6A, 0xA6);
+    func_800D8AA0("easy");
+    func_800D7C40(0x6A, 0xDA);
+    func_800D8AA0("normal");
+    func_800D7C40(0x6A, 0x10E);
+    func_800D8AA0("hard");
+    if (pressed & 0x20) {
+        D_800DD9D0->f4C = 0;
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x3B);
+    } else if (pressed & 0x10) {
+        D_800DD9D0->f4C = 3;
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x59);
+    } else if (direction & 3) {
+        if (direction & 2) {
+            difficulty = (difficulty + 1) % 3;
+        }
+        if (direction & 1) {
+            difficulty = (difficulty + 2) % 3;
+        }
+        D_800BCE60->f394 = difficulty;
+        func_8002DB4C(0x3D);
+    }
+    i = 0;
+    line = 6;
+    do {
+        if (i == difficulty)
+            func_800DA9A8(line, 0);
+        else
+            func_800DA9A8(line, 1);
+        line++;
+        i++;
+    } while (i < 3);
+    D_800DD9D0->f48 = D_800DD9D0->f48 + 1;
+}
 
 void func_800CEECC(void)
 {
@@ -758,7 +922,7 @@ void func_800CF004(void)
 extern void func_8002BD28(s32);
 extern void func_8002BD5C(void);
 extern s32 func_800DA340(void);
-extern s32 D_800DD4C0; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
+extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
 /* A flat box for func_800D9400. */
 typedef struct {
@@ -791,7 +955,7 @@ void func_800CF06C(void)
     gauge.b = 0xC8;
     D_800DD9D0->f8 = func_800D9400(&gauge, D_800DD9D0->f8, func_800DA6FC());
     if (!(D_800BCE60->f39A & 1)) {
-        if (D_800DD4C0 == 0) {
+        if (soundOptionLine == 0) {
             func_800DA9A8(6, 0);
         } else {
             func_800DA9A8(6, 1);
@@ -800,7 +964,7 @@ void func_800CF06C(void)
         func_800DA9A8(6, 2);
     }
     if (D_800BCE60->f39A & 1) {
-        if (D_800DD4C0 == 0) {
+        if (soundOptionLine == 0) {
             func_800DA9A8(7, 0);
         } else {
             func_800DA9A8(7, 1);
@@ -823,7 +987,7 @@ void func_800CF06C(void)
     D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
     bar.x = 0x46;
     bar.y = 0xE5;
-    if (D_800DD4C0 == 1) {
+    if (soundOptionLine == 1) {
         bar.r = 0xC8;
         bar.g = 0xC8;
         bar.b = 0xC8;
@@ -844,7 +1008,7 @@ void func_800CF06C(void)
     D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
     bar.x = 0x46;
     bar.y = 0x133;
-    if (D_800DD4C0 == 2) {
+    if (soundOptionLine == 2) {
         bar.r = 0xC8;
         bar.g = 0xC8;
         bar.b = 0xC8;
@@ -858,24 +1022,24 @@ void func_800CF06C(void)
     D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
 
     if (D_800BCE60->input.f10 & 2) {
-        if (D_800DD4C0 < 2) {
-            D_800DD4C0++;
+        if (soundOptionLine < 2) {
+            soundOptionLine++;
         } else {
-            D_800DD4C0 = 0;
+            soundOptionLine = 0;
         }
         func_8002DB4C(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
-        if (D_800DD4C0 > 0) {
-            D_800DD4C0--;
+        if (soundOptionLine > 0) {
+            soundOptionLine--;
         } else {
-            D_800DD4C0 = 2;
+            soundOptionLine = 2;
         }
         func_8002DB4C(0x3D);
     }
     keys = D_800BCE60->input.f10;
     if (keys & 0xC) {
-        switch (D_800DD4C0) {
+        switch (soundOptionLine) {
         case 0:
             if (keys & 8) {
                 if (D_800BCE60->f39A & 1) {
@@ -943,7 +1107,7 @@ void func_800CF06C(void)
     func_800DA9A8(8, 0);
     func_800DA9A8(9, 0);
     func_800DA9A8(10, 0);
-    func_800DA9A8(D_800DD4C0 + 8, 1);
+    func_800DA9A8(soundOptionLine + 8, 1);
     D_800DD9D0->f48++;
 }
 
@@ -1541,13 +1705,9 @@ void func_800D0A10(void)
     }
 }
 
-int func_800D0AEC(void)
+void func_800D0AEC(void)
 {
-    unsigned short *p = (unsigned short *)((char *)D_800DD9D0 + 0x4E);
-    int t = *p;
-    t = t + 1;
-    *(short *)p = t;
-    return t;
+    D_800DD9D0->f4E++;
 }
 
 void func_800D0B0C(void)
@@ -1785,7 +1945,27 @@ void func_800D1300(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800D13B8);
+void updateCardWrite(void)
+{
+    int r;
+
+    r = func_800D713C(D_800DD9D0->f5A, D_800DD9D0->f5D, 6, 1);
+    if (r == -1) {
+        D_800DD9D0->f4E = D_800DD9D0->f4E + 1;
+        func_800DA9A8(1, 0x28);
+        func_800DA828(0x20056);
+        func_800DA49C(0x23);
+        func_800DC028(0);
+    }
+    if (r == 1) {
+        D_800DD9D0->f88 = 0x78;
+        D_800DD9D0->f4E = D_800DD9D0->f4E + 2;
+        func_800DA1B8();
+        D_800BCE60->f954 = 2;
+        D_800DD9D0->f10 = 0;
+        func_800DA49C(0x24);
+    }
+}
 
 void func_800D1488(void) {
     s32 x = 2;
@@ -1807,8 +1987,8 @@ void func_800D1488(void) {
             func_800DA1B8();
             b = D_800BCE60;
             d = D_800DD9D0;
-            *(s16 *)((char *)b + 0x954) = x;
-            *(s16 *)((char *)d + 0x10) = 0;
+            b->f954 = x;
+            d->f10 = 0;
         } else if (f & 0x20) {
             D_800DD9D0->f4C = 0xB;
             D_800DD9D0->f4E = 0;
@@ -1823,7 +2003,7 @@ void func_800D1554(void)
 
     func_800DA9A8(1, 0x2A);
     v = D_800DD9D0;
-    t = *(s32 *)((char *)v + 0x88);
+    t = v->f88;
     if (t < 0) {
         v->f4C = 0x13;
         v->f4E = 0;
@@ -1831,7 +2011,7 @@ void func_800D1554(void)
         v->f4C = 0x13;
         v->f4E = 0;
     } else {
-        *(s32 *)((char *)v + 0x88) = t - 1;
+        v->f88 = t - 1;
     }
 }
 
@@ -1898,7 +2078,7 @@ void func_800D1738(void) {
 void func_800D1798(void)
 {
     (*D_800DD9D0).f48 = 0;
-    *(s16 *)(*D_800DD9D0).pad10 = 0;
+    D_800DD9D0->f10 = 0;
     (*D_800DD9D0).fE = 1;
     D_800DDA30 = (char *)func_80027410(4);
     D_800DDA30[0] = 0;
@@ -1910,3 +2090,37 @@ void func_800D1798(void)
     func_800D5290();
     func_800D5548();
 }
+
+/* f4C selects a page and f4E selects one of its steps. */
+void func_800CDB64(void);
+
+Ovl1Handler menuIntroSteps[] = {func_800CD9A8, func_800CDB64, func_800CE24C, func_800CE290};
+s32 soundOptionLine = 0;
+Ovl1Handler D_800DD4C4[] = {func_800CE518, func_800CE5AC};
+Ovl1Handler D_800DD4CC[] = {func_800CEB20, func_800CEB90};
+Ovl1Handler difficultySteps[] = {func_800CEC70, updateDifficultyMenu};
+Ovl1Handler D_800DD4DC[] = {func_800CEECC, func_800CEF44};
+Ovl1Handler D_800DD4E4[] = {func_800CF004, func_800CF06C};
+Ovl1Handler D_800DD4EC[] = {func_800CF750, func_800CF7B4};
+Ovl1Handler D_800DD4F4[] = {func_800CFA34, func_800CFA94};
+Ovl1Handler D_800DD4FC[] = {func_800CFB2C, func_800CFBD0};
+Ovl1Handler D_800DD504[] = {func_800CFC38, func_800CFC94};
+Ovl1Handler D_800DD50C[] = {func_800CFD28, func_800CFD60};
+Ovl1Handler D_800DD514[] = {func_800CFDCC, func_800CFEA4};
+Ovl1Handler D_800DD51C[] = {func_800CFF90, func_800D0074};
+Ovl1Handler D_800DD524[] = {func_800D02DC, func_800D0384};
+Ovl1Handler D_800DD52C[] = {func_800D0460, func_800D0548, func_800D061C};
+Ovl1Handler D_800DD538[] = {func_800D0668, func_800D06D4, func_800D076C, func_800D0848, func_800D08DC, func_800D0978, func_800D0A10};
+Ovl1Handler D_800DD554[] = {func_800D0AEC, func_800D0B0C, func_800D0BFC, func_800D0CEC};
+Ovl1Handler D_800DD564[] = {func_800D0DC8, func_800D0E54};
+Ovl1Handler D_800DD56C[] = {func_800D1080, func_800D1108};
+Ovl1Handler cardWriteSteps[] = {func_800D12A4, func_800D1300, updateCardWrite, func_800D1488, func_800D1554};
+Ovl1Handler D_800DD588[] = {func_800D15C4, func_800D1618, func_800D16D4, func_800D1738};
+Ovl1Handler *menuPages[20] = {
+    D_800DD4C4, D_800DD4CC, difficultySteps, D_800DD4DC,
+    D_800DD4E4, D_800DD4EC, D_800DD4F4, D_800DD4FC,
+    D_800DD504, D_800DD50C, D_800DD514, D_800DD51C,
+    D_800DD524, D_800DD52C, D_800DD538, D_800DD554,
+    D_800DD564, D_800DD56C, cardWriteSteps, D_800DD588,
+};
+Ovl1Handler menuPageSteps[] = {func_800D1798, func_800D181C};

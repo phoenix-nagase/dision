@@ -11,8 +11,6 @@ extern int D_800DD6A4[];
 extern char *D_800DD800[];
 extern char *strcpy(char *, const char *);
 
-typedef void (*Ovl1Handler)(void);
-extern Ovl1Handler *D_800DD598[];
 
 void func_800D181C(void)
 {
@@ -46,7 +44,7 @@ void func_800D181C(void)
     default:
         break;
     }
-    D_800DD598[D_800DD9D0->f4C][D_800DD9D0->f4E]();
+    menuPages[D_800DD9D0->f4C][D_800DD9D0->f4E]();
     func_800DBFE4();
     func_800DC098(1, *((u8 *)D_800DD9D0 + 0xD2));
     func_800DA9A8(0x11, D_800DD9D0->fD0);
@@ -730,7 +728,7 @@ void func_800D34FC(void)
     func_800DA9A8(4, 6);
 }
 
-extern short D_800DD5F0;
+extern short newFileDifficulty;
 /* "hard", followed by three bytes that are not zero: it stays in the asm
  * rodata included after the function. */
 extern char D_800CC088[];
@@ -753,21 +751,21 @@ void func_800D3584(void)
     func_800D7C40(0x6A, 0x10E);
     func_800D8AA0(D_800CC088);
     if (D_800BCE60->input.f10 & 2) {
-        if (D_800DD5F0 < 2)
-            D_800DD5F0++;
+        if (newFileDifficulty < 2)
+            newFileDifficulty++;
         else
-            D_800DD5F0 = 0;
+            newFileDifficulty = 0;
         func_8002DB4C(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
-        if (D_800DD5F0 > 0)
-            D_800DD5F0--;
+        if (newFileDifficulty > 0)
+            newFileDifficulty--;
         else
-            D_800DD5F0 = 2;
+            newFileDifficulty = 2;
         func_8002DB4C(0x3D);
     }
     if (D_800BCE60->input.fC & 0x10) {
-        D_800BCE60->f394 = D_800DD5F0;
+        D_800BCE60->f394 = newFileDifficulty;
         for (j = 0; j < 0x3C; j++) {
             D_800BCE60->f95C.f3B0[j] = 0;
             D_800BCE60->f95C.f248[j] = 0xD2F0;
@@ -785,7 +783,7 @@ void func_800D3584(void)
         func_8002DB4C(0x3B);
     }
     for (i = 0; i < 3; i++) {
-        if (i == D_800DD5F0) {
+        if (i == newFileDifficulty) {
             func_800DA9A8(i + 6, 0);
         } else {
             func_800DA9A8(i + 6, 1);
@@ -904,7 +902,7 @@ void func_800D3B3C(void)
     } else if (D_800DD9D0->fD3 == 0) {
         D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (D_800BCE60->f20 % 64) << 6, D_800DD9D0->f8);
     }
-    D_800DD66C[D_800DD9D0->f4C][D_800DD9D0->f4E]();
+    secondaryMenuPages[D_800DD9D0->f4C][D_800DD9D0->f4E]();
     func_800DBFE4();
     func_800DC098(0, 0);
     func_800DA9A8(0x11, D_800DD9D0->fD0);
@@ -1698,3 +1696,24 @@ s32 func_800D5EC4(s32 arg0)
     return 1;
 }
 
+/* Group 4 uses the same page and step fields as group 3. */
+void func_800D26F0(void);
+short newFileDifficulty = 0;
+Ovl1Handler D_800DD5F4[] = {func_800D1A5C, func_800D1ADC};
+Ovl1Handler D_800DD5FC[] = {func_800D1B2C, func_800D1C18};
+Ovl1Handler D_800DD604[] = {func_800D1CF0, func_800D1DCC};
+Ovl1Handler D_800DD60C[] = {func_800D202C, func_800D20BC};
+Ovl1Handler D_800DD614[] = {func_800D2154, func_800D21D0};
+Ovl1Handler D_800DD61C[] = {func_800D2268, func_800D22E4};
+Ovl1Handler D_800DD624[] = {func_800D237C, func_800D23CC, func_800D248C, func_800D255C};
+Ovl1Handler D_800DD634[] = {func_800D2600, func_800D26F0};
+Ovl1Handler D_800DD63C[] = {func_800D2954, func_800D2994, func_800D29FC, func_800D2AE8};
+Ovl1Handler D_800DD64C[] = {func_800D2E74, func_800D2FB8};
+Ovl1Handler newFileDifficultySteps[] = {func_800D34FC, func_800D3584};
+Ovl1Handler D_800DD65C[] = {func_800D37FC, func_800D3840, func_800D3A24, func_800D3A8C};
+Ovl1Handler *secondaryMenuPages[12] = {
+    D_800DD5F4, D_800DD5FC, D_800DD604, D_800DD60C,
+    D_800DD614, D_800DD61C, D_800DD624, D_800DD634,
+    D_800DD63C, D_800DD64C, newFileDifficultySteps, D_800DD65C,
+};
+Ovl1Handler secondaryMenuSteps[] = {func_800D3AE8, func_800D3B3C};

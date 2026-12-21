@@ -7,6 +7,8 @@
 #include "../structs.h"
 #include "psyq/libgpu.h"
 
+typedef void (*Ovl1Handler)(void);
+
 typedef struct { s32 f0; s32 f4; s32 f8; } Unk800DD910;
 
 typedef struct {
@@ -62,7 +64,7 @@ typedef struct {
     void *f8;
     s16 fC;
     s16 fE;
-    char pad10[2];
+    s16 f10;
     s16 f12;
     char pad14[4];
     s32 f18;
@@ -70,7 +72,7 @@ typedef struct {
     s32 f40;
     s32 f44;
     s32 f48;
-    s16 f4C; /* with f4E, the indices into D_800DD66C */
+    s16 f4C; /* page index for groups 3 and 4, with f4E as the step */
     s16 f4E;
     char pad50[8];
     u8 f58;
@@ -88,7 +90,10 @@ typedef struct {
     char pad6C[0xC];
     s32 f78;
     Unk800DD9D0_7C f7C;
-    char pad88[0x48];
+    s32 f88;
+    char pad8C[8];
+    u8 ranks[52];
+    char padC8[8];
     u8 fD0;
     u8 fD1;
     char padD2[1];
