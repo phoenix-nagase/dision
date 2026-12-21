@@ -53,21 +53,23 @@ typedef struct {
 typedef struct {
     s32 f0;
     s32 (*f4)(s32);
-    char pad8[4];
+    void (*f8)(s32);
     void (*fC)(int *);
     int f10;
-    char pad14[4];
+    s32 f14;
     u32 f18;
     u8 f1C;
     u8 f1D;
     char pad1E[2];
     s32 f20;
     s32 f24;
-    char pad28[8];
+    s32 f28, f2C;
     s32 f30;
     s32 f34;
-    char pad38[8];
-    s32 f40;
+    char pad38[4];
+    s32 f3C;
+    s32 f40, f44;
+    char pad48[8];
 } Unk800BCBAC;
 
 typedef struct { s16 f0, f2; u8 f4, f5, f6, f7; s32 f8; } Unk800BCBE0;
@@ -1335,7 +1337,7 @@ typedef struct {
 
 typedef struct { u8 f0; u8 f1[3]; } Unk800B01D4;
 
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800BCBA4;
+typedef struct { u8 frames, type, strength, reserved; } PadEffect;
 
 typedef struct {
     s32 f0;
@@ -1346,7 +1348,7 @@ typedef struct {
     s32 f18;
     s32 f1C;
     s32 *tick;
-    int f24, f28, f2C;
+    int f24, result[2];
 } Unk800BCBA8;
 
 typedef struct { u8 d[12]; } S12;

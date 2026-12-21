@@ -655,3 +655,17 @@ uploadTimAt copies each rectangle before overriding its origin. It sends the pal
 queueTextAtf and queueTextf split a 512-byte formatted string at tabs and newlines. Tabs advance to the next four-character stop relative to the current segment. Newlines advance six pixels and reset x to the initial coordinate or 16 respectively. Only queueTextf updates the packed cursor at 800BCE68. The low halfword holds x. Port the o32 argument walk with a host variadic interface and enforce the buffer limit.
 
 formatInteger emits digits backwards below 800C1350 and returns a pointer and length. The following object starts at 800C1350. The reserved span is 68 bytes and a full binary value uses 64. Precision zero suppresses all digits. The separate queueHex helper starts eight bytes into its local buffer. The known callers request eight digits. Its retail guard permits nine, which would write before the buffer. Bound that path to eight on a host.
+
+## Controller calibration and feedback
+
+Each of the four axes has a low limit, center, high limit and dead zone. scalePadAxes clamps before centering. The endpoints of a two-sided axis map to -4096 and 4095. Both dead-zone boundaries map to zero. Some presets have a zero center, so a host must take the same conditional paths before dividing.
+
+claimPadEffect scans six slots in order. It accepts the first expired slot or the first type no higher than the requested type. A later empty slot can go unused. mixPadEffects takes two independent maxima before applying decay, then decrements each active slot and clears its type on expiry. Type 161 contributes to both outputs.
+
+## Resident CD callbacks
+
+The drive stores two result words at offset 0x28. The active request uses separate poll, completion and step callbacks at offsets 4, 8 and 12. Preserve the SDK byte-buffer interface and copy the two little-endian words on a host that cannot assume alignment.
+
+The normal read path consumes a three-word sector header, then at most 512 payload words. Offset 0x14 counts remaining words and 0x18 advances in bytes. Even on an unexpected sector number the payload is consumed before the retry decision. The next start position becomes one past the observed sector. Error 3 denotes a first-sector mismatch and 4 a discontinuity.
+
+In the streaming path state 0x20 installs the ready callback and issues command 0x1B. With data outstanding in state 0x40, flag 0x40000000 first latches 0x02000000. The next such step issues 0x1B and moves directly to 0x30. This preserves the callback and current position. State 0x30 arms the 300-tick timeout and returns to 0x40.
