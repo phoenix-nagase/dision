@@ -137,7 +137,6 @@ void func_8002F9AC(void *arg0);
 /* Used by this file alone; defined in another. */
 
 extern Unk800BD080 *D_800BD080;
-extern Unk800C6D80 D_800C6D80[];
 s32 func_80047470(s32);
 s32 func_800475B0(s32);
 s32 func_800476F0(s32);
@@ -252,7 +251,7 @@ void func_800469EC(void)
             p->f60 = 0xFF;
             continue;
         }
-        if (D_800C6D80[i].b == 0xFF) {
+        if (objectLinks[i].b == 0xFF) {
             p->f60 = 0xFF;
             continue;
         }

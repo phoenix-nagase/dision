@@ -1558,6 +1558,11 @@ typedef struct {
 } Unk6570;
 
 typedef struct {
+    u8 id, pad;
+    s16 frames;
+} SoundTimer;
+
+typedef struct {
     u8 pad0[2];
     u8 b2;
     u8 pad3[13];

@@ -505,3 +505,21 @@ to append indices to an actuator combination.
 is zero. Otherwise it clears the phase, callbacks, mode and capability
 lists and sets all six mapping bytes to 255. The caller's data buffer
 pointer at 0x30 survives the reset.
+
+## Resident timers and object state
+
+ACE3 has eight four-byte sound timers at `800C6550`. Allocation takes
+the first entry whose signed count is -1. An update fires only on a
+transition to zero. Starting at zero instead decrements to -1 without
+playing the sound. A separate 32-entry queue starts at `800C6570`.
+Reset sets both index bytes to zero and fills each entry with two
+0xFF bytes and a signed -1. The reader and writer wrap with mask 31.
+The reverb object at `800C65F0` models only the first 12 bytes used by
+the game's mode and depth calls. Keep the later bytes separate.
+
+The link records at `800C6D80`, object pointers at `800C6ED0`, flags at
+`800C6FD0` and countdowns at `800C70D0` each have 64 entries. Link reset
+marks the first entry specially. The update at `800458D0` starts at
+index 2. When bit 2 is set it decrements a nonzero countdown, then
+clears bit 2 and the object's 0x4000 flag once the count is zero.
+Other operations visit only the first 32 slots.

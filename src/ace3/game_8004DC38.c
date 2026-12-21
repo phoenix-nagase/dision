@@ -37,7 +37,6 @@ Unk800BD034 *D_800BD034;
 s32 D_800BD024;
 Unk800BD030_0 *D_800BD02C;
 extern u8 D_800BCE8E;
-extern u8 D_800C70D0[];
 extern u8 D_800B2024[];
 extern s32 D_800B2048[];
 extern s32 D_800B2060[];
@@ -1624,7 +1623,7 @@ void func_80051F88(s32 arg0)
     o->f0 &= ~0x8000;
     o->f0 &= ~0x400;
     D_800C6FD0[i] = (D_800C6FD0[i] & 0xFF000000) | 4;
-    D_800C70D0[i] = 0x96;
+    objectCountdowns[i] = 0x96;
 }
 
 s32 func_80052000(s32 arg0)
