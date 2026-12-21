@@ -318,7 +318,7 @@ segments:
       - [0xA2C80, .data, game_80068454]
       - [0xA2D1C, data]
       - [0xA3B28, .data, weapon_handlers]
-      - [0xA3B94, data]
+      - [0xA3B94, .data, target_views]
       - [0xA40AC, .data, replay_modes]
       - [0xA4124, data]
       - [0xA4824, .data, spu_allocator]

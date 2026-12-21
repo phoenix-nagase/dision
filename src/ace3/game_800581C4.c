@@ -1127,7 +1127,6 @@ void resetSavedPose(void)
     savedPoseUses = 0;
 }
 
-extern Unk800B3B94 D_800B3B94[];
 extern Unk80071770 savedPose;
 void func_800428EC(void);
 void func_800849EC(void);
@@ -1261,7 +1260,7 @@ void func_8005B654(void)
     func_80030464();
     func_8002CC44(0, 0, 0);
     if (flags & 0x300) {
-        entry = &D_800B3B94[flags & 0xFF];
+        entry = &targetSites[flags & 0xFF];
         pose.f0.vx = entry->f0.vx;
         pose.f0.vy = entry->f0.vy - 0x1000000;
         pose.f0.vz = entry->f0.vz;

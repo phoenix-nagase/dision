@@ -1125,3 +1125,20 @@ In overlay 2, both view resets write -0x100000 at graphics state +0xFC
 and angles (0xC00, 0x2800, 0) at +0x100. Held buttons move depth by
 0x1000 and supply pitch and yaw steps of ±0x80. Opposing pitch or yaw
 inputs are processed in sequence, so the second assignment wins.
+
+### Target site selection
+
+The lowest set bit from 0x100 through 0x4000 selects modes 0 through 6
+in 80073928. Modes 0, 1, 5 and 6 use the low byte to select one of 13
+target sites. Modes 2 and 3 use it for one of four object offsets and
+take the aircraft offset index from the lead object's signed halfword at +0x48.
+There are 31 aircraft offsets. Mode 4 leaves the previous pointers alone.
+The selector assumes valid indices.
+
+Each 0x38-byte site holds a position, rotation and two X/Z rectangles.
+The check at 80076428 first requires the allowed rectangle at +0x28
+and Y no greater than the site's Y. It then checks the preferred rectangle
+at +0x18. Both use inclusive limits from origin through origin plus extent.
+Test both independently. Site 2 (zero-based) has preferred points outside
+the allowed rectangle. With valid angles, a point in both gives 1, allowed
+only gives 2 and outside allowed gives 0. A yaw error can change 1 to 2.

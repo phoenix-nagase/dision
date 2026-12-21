@@ -205,7 +205,13 @@ typedef struct {
     VECTOR f84;
 } Unk800BCE4C;
 
-typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
+typedef struct { s32 x, z, width, depth; } ViewBounds;
+
+typedef struct {
+    VECTOR f0;
+    SVECTOR f10;
+    ViewBounds preferred, allowed;
+} Unk800B3B94;
 
 typedef struct { s32 objectIndex; VECTOR offset; } Unk800B3E6C;
 

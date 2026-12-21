@@ -12,9 +12,6 @@ s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;
 Unk800B3EBC *D_800BCE20;
-extern Unk800B3B94 D_800B3B94[];
-extern Unk800B3E6C D_800B3E6C[];
-extern Unk800B3EBC D_800B3EBC[];
 extern Unk80024718 D_80024718;
 extern Unk800BD094 *D_800BD094;
 extern Unk800BD098 *D_800BD098;
@@ -46,26 +43,26 @@ void func_80073928(s32 arg0)
 
     if (arg0 & 0x100) {
         D_800BCE14 = 0;
-        D_800BCE18 = &D_800B3B94[idx];
+        D_800BCE18 = &targetSites[idx];
     } else if (arg0 & 0x200) {
         D_800BCE14 = 1;
-        D_800BCE18 = &D_800B3B94[idx];
+        D_800BCE18 = &targetSites[idx];
     } else if (arg0 & 0x400) {
         D_800BCE14 = 2;
-        D_800BCE1C = &D_800B3E6C[idx];
-        D_800BCE20 = &D_800B3EBC[kind];
+        D_800BCE1C = &targetObjectOffsets[idx];
+        D_800BCE20 = &targetAircraftOffsets[kind];
     } else if (arg0 & 0x800) {
         D_800BCE14 = 3;
-        D_800BCE1C = &D_800B3E6C[idx];
-        D_800BCE20 = &D_800B3EBC[kind];
+        D_800BCE1C = &targetObjectOffsets[idx];
+        D_800BCE20 = &targetAircraftOffsets[kind];
     } else if (arg0 & 0x1000) {
         D_800BCE14 = 4;
     } else if (arg0 & 0x2000) {
         D_800BCE14 = 5;
-        D_800BCE18 = &D_800B3B94[idx];
+        D_800BCE18 = &targetSites[idx];
     } else if (arg0 & 0x4000) {
         D_800BCE14 = 6;
-        D_800BCE18 = &D_800B3B94[idx];
+        D_800BCE18 = &targetSites[idx];
     }
 }
 
