@@ -24,7 +24,7 @@ extern const char fontCostFormat[];
 
 int func_800CD7C0(void)
 {
-    OVL2_GS->f274 = OVL2_GS->f278[OVL2_CX->f4];
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
     return 1;
 }
 
@@ -34,7 +34,7 @@ int func_800CD7F0(void)
     int i;
     int t;
 
-    t = OVL2_GS->f278[OVL2_CX->f4];
+    t = OVL2_GS->packetBuffers[OVL2_CX->f4];
     OVL2_GS->f4C = 0;
     OVL2_GS->f270 = 0;
     OVL2_GS->f274 = t;
@@ -182,32 +182,21 @@ extern void func_8002DAF4(void);
 extern void func_8002DDE0(void);
 extern int (**D_80109814[])(void);
 
-/* The head of the screen state: an ordering table and a primitive buffer for each frame. */
-typedef struct {
-    int ot[2];
-    int cur_ot;
-    int sub[2];
-    int cur_sub;
-    char pad18[0x20];
-    int f38[2];
-    int f40;
-} Ovl2GsHead;
-#define GSH ((Ovl2GsHead *)D_80112DC4)
 
 #define DC0_BYTE(off) (*(u8 *)((int)OVL2_DC0->f5C + (off)))
 
 int func_800CDF40(void)
 {
-    GSH->f40 = GSH->f38[OVL2_CX->f4];
-    OVL2_GS->f274 = OVL2_GS->f278[OVL2_CX->f4];
-    GSH->cur_ot = GSH->ot[OVL2_CX->f4];
+    OVL2_GS->f40 = OVL2_GS->f38[OVL2_CX->f4];
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
+    OVL2_GS->f8 = OVL2_GS->ot[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     func_800F3DB4((u_long *)OVL2_GS->f8);
     func_800FF100(OVL2_GS->f8 + 0x3C);
-    GSH->cur_sub = GSH->sub[OVL2_CX->f4];
-    ClearOTagR((unsigned long *)GSH->cur_sub, 0x100);
-    setaddr(GSH->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, GSH->cur_sub + 0x3FC);
+    OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
+    ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
+    setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, OVL2_GS->cur_sub + 0x3FC);
     D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
     D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
     gte_ctc2(0xC00, 13);

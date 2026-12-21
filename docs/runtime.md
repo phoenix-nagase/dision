@@ -1154,3 +1154,26 @@ count must be positive. Overlay 2 requests one file at a time here.
 
 When moving this code to a wider host, keep the slot four bytes wide and
 resolve the stored guest address before accessing its contents.
+
+### Overlay 2 frame buffers and statistics pages
+
+The graphics state at D_80112DC4 occupies 0x284 bytes. The frame index
+selects one of two 0x8000-byte packet buffers at +0x278 and +0x27C.
+The word at +0x274 is the moving packet cursor. Reset it from the
+selected buffer before drawing. The same frame index selects the
+ordering tables at +0 and +0xC.
+
+With flag 0x10 at context +0x96C, initStatPanel builds the list of
+page IDs at graphics state +0x1E0 from 64 unlock bytes at context +0x974.
+It normally skips ID 24, even when unlocked. Mission 0x2A instead uses
+only ID 24. The halfwords at +0x260 and +0x262 are the initial index
+and count, separate from the 64 slots. Navigation changes the current
+index at +0xC0. A page ID and its index can differ.
+
+The resident allocator returns a pointer, but this overlay also uses the
+result as an address word. Stream requests write that word back into the
+file list. Texture decompression passes a scratch address to the decoder
+and heap rewind. The frame buffers, ordering tables and scene allocations
+also store addresses at four-byte strides. Do not widen these fields in
+place. A host port needs an address translation step at each access and
+must preserve the arena overlap described above.

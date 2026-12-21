@@ -218,28 +218,7 @@ extern int func_800A8500(RECT *, int, int);
 extern char drawBundleA[];
 extern char D_8010E854[];
 extern u8 D_8010E638[];
-/* The 12-byte records behind the three lists at D_80112DC4 + 0x16C. */
-typedef struct { short f0, f2; char pad4[8]; } Ovl2Rec12;
 #define CXB(off) (*(u8 *)(D_800BCE60 + (off)))
-/* The pointer slots of the graphics state this function fills. */
-typedef struct {
-    int f0[2];
-    int f8;
-    int fC[2];
-    char pad14[0x38 - 0x14];
-    int f38[2];
-    char pad40[0x16C - 0x40];
-    Ovl2Rec12 *f16C[3];
-    char pad178[0x1AC - 0x178];
-    short *f1AC;
-    char pad1B0[0x1C6 - 0x1B0];
-    short f1C6;
-    char pad1C8[0x268 - 0x1C8];
-    int f268;
-    char pad26C[0x278 - 0x26C];
-    int f278[2];
-} Ovl2GsInit;
-#define GSI ((Ovl2GsInit *)D_80112DC4)
 /* The head of the block D_80112E04 points to, as this function clears it. */
 typedef struct {
     char f0, f1;
@@ -265,7 +244,7 @@ int func_800F60F0(void)
     func_8002CBCC();
     D_80112DC4 = (int *)func_80027410(0x284);
     for (i = 0; i < 2; i++)
-        GSI->f278[i] = func_80027410(0x8000);
+        OVL2_GS->packetBuffers[i] = func_80027410(0x8000);
     if (CXB(0x3BC) == 0x36)
         CXB(0x3BC) = 0x22;
     if (CXB(0x3BC) == 0x3A)
@@ -280,21 +259,21 @@ int func_800F60F0(void)
     }
     OVL2_GS->f80 = func_800FB2A0(OVL2_CX->f38C);
     for (k = 0; k < 3; k++) {
-        GSI->f16C[k] = (Ovl2Rec12 *)func_80027410(0x180);
+        OVL2_GS->records[k] = (Unk80112DC4_16C *)func_80027410(0x180);
         for (i = 0; i < 0x20; i++) {
-            GSI->f16C[k][i].f0 = 0;
-            GSI->f16C[k][i].f2 = 0;
+            OVL2_GS->records[k][i].f0 = 0;
+            OVL2_GS->records[k][i].f2 = 0;
             func_800DECA8(k, i);
         }
     }
-    GSI->f1AC = (short *)func_80027410(0x10);
-    GSI->f1AC[5] = -1;
+    OVL2_GS->f1AC = (short *)func_80027410(0x10);
+    OVL2_GS->f1AC[5] = -1;
     for (i = 0; i < 2; i++) {
-        GSI->f0[i] = func_80027410(0x40);
-        GSI->fC[i] = func_80027410(0x400);
+        OVL2_GS->ot[i] = func_80027410(0x40);
+        OVL2_GS->sub[i] = func_80027410(0x400);
     }
     for (i = 0; i < 2; i++)
-        GSI->f38[i] = func_80027410(0x129C);
+        OVL2_GS->f38[i] = func_80027410(0x129C);
     func_800DE924();
     setDrawScriptBank(relocateOffsetList((int)drawBundleA), 1, 2);
     func_800DEDF0(0, 0);
@@ -305,7 +284,7 @@ int func_800F60F0(void)
     func_800E37F8();
     func_800F74C8();
     func_800F7514(D_8010E854);
-    GSI->f1C6 = 0;
+    OVL2_GS->f1C6 = 0;
     func_8002DA94();
     if (OVL2_CX->f96C & 0x10) {
         OVL2_GS->fC4 = 0;
@@ -369,7 +348,7 @@ int func_800F60F0(void)
     BGH->f1 = 0;
     BGH->f0 = 0;
     BGH->f3D4 = 0;
-    GSI->f268 = 0;
+    OVL2_GS->f268 = 0;
     for (i = 0; i < 2; i++)
         BGH->f4[i] = func_80027410(0x1000);
     func_800F5AC4();
@@ -441,7 +420,7 @@ int func_800F6848(void)
     OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
-    OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
     if (OVL2_CX->f96C & 1)
         return 0x4000000;
     if (OVL2_CX->f96C & 8)
@@ -460,7 +439,7 @@ int func_800F6848(void)
         OVL2_GS->f1C6++;
         if (OVL2_GS->f1C6 == 7 && c != 0) {
             func_800F7524(1, D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0]);
-            GSI->f268 = 1;
+            OVL2_GS->f268 = 1;
             if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 0) {
                 func_800ECEC8((int *)OVL2_GS->groundBundle[4]);
             }
@@ -469,12 +448,12 @@ int func_800F6848(void)
             }
         }
     }
-    if (GSI->f268 == 1) {
+    if (OVL2_GS->f268 == 1) {
         if (func_8002B59C() != 0) {
             func_8002CC44(3, 0, 0);
-            GSI->f268 = 2;
+            OVL2_GS->f268 = 2;
         }
-    } else if (GSI->f268 == 2) {
+    } else if (OVL2_GS->f268 == 2) {
         OVL2_GS->f274 = func_8002D3F4(OVL2_GS->f8, OVL2_GS->f274);
     }
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
@@ -1280,7 +1259,7 @@ void drawStatPanelLines(void)
     setaddr(p, getaddr(OVL2_GS->f8));
     setaddr(OVL2_GS->f8, p);
     OVL2_GS->f274 = (int)(p + 1);
-    i = OVL2_GS->f1E0[OVL2_GS->fC0];
+    i = OVL2_GS->pageIds[OVL2_GS->fC0];
     if (i <= 0) i = 1;
     if (i >= 0x25) i = 0x24;
     selectOverlayFont(7);
@@ -1305,12 +1284,6 @@ void func_800F9E68(void)
         drawStatPanelLines();
 }
 
-/* The page list in the block D_80112DC4 points to. */
-typedef struct {
-    char pad0[0x1E0];
-    short ids[0x41];
-    short count;
-} Ovl2GsPages;
 #define GSW(off) (D_80112DC4[(off) / 4])
 #define SND_F9EC8() (func_8002DB4C(0x3D), func_800DEE08(2, 3, -1, -1), func_800DEE08(8, 3, -1, -1))
 
@@ -1339,13 +1312,13 @@ void func_800F9EC8(void)
                 func_800DEF94(3, 0);
         }
     } else {
-        if (GSW(0xC0) == 0)
+        if (OVL2_GS->fC0 == 0)
             func_800DEF94(2, 2);
         else if (OVL2_CX->f128 & 4)
             func_800DEF94(2, 1);
         else
             func_800DEF94(2, 0);
-        if (GSW(0xC0) == GSW(0xE4) - 1)
+        if (OVL2_GS->fC0 == GSW(0xE4) - 1)
             func_800DEF94(3, 2);
         else if (OVL2_CX->f128 & 8)
             func_800DEF94(3, 1);
@@ -1359,28 +1332,28 @@ void func_800F9EC8(void)
     if (OVL2_CX->f38C != 0x2A) {
         if (OVL2_CX->f130 & 8) {
             if (OVL2_CX->f96C & 0x10) {
-                func_800FE6E0(0, ((Ovl2GsPages *)D_80112DC4)->ids[GSW(0xC0)]);
-                if (GSW(0xC0) < ((Ovl2GsPages *)D_80112DC4)->count - 1)
-                    GSW(0xC0)++;
+                func_800FE6E0(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
+                if (OVL2_GS->fC0 < OVL2_GS->pageCount - 1)
+                    OVL2_GS->fC0++;
                 else
-                    GSW(0xC0) = 0;
+                    OVL2_GS->fC0 = 0;
                 GSW(0xC4) = 0;
                 SND_F9EC8();
-            } else if (GSW(0xC0) < GSW(0xE4) - 1) {
-                GSW(0xC0)++;
+            } else if (OVL2_GS->fC0 < GSW(0xE4) - 1) {
+                OVL2_GS->fC0++;
                 SND_F9EC8();
             }
         } else if (OVL2_CX->f130 & 4) {
             if (OVL2_CX->f96C & 0x10) {
-                func_800FE6E0(0, ((Ovl2GsPages *)D_80112DC4)->ids[GSW(0xC0)]);
-                if (GSW(0xC0) > 0)
-                    GSW(0xC0)--;
+                func_800FE6E0(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
+                if (OVL2_GS->fC0 > 0)
+                    OVL2_GS->fC0--;
                 else
-                    GSW(0xC0) = ((Ovl2GsPages *)D_80112DC4)->count - 1;
+                    OVL2_GS->fC0 = OVL2_GS->pageCount - 1;
                 GSW(0xC4) = 0;
                 SND_F9EC8();
-            } else if (GSW(0xC0) > 0) {
-                GSW(0xC0)--;
+            } else if (OVL2_GS->fC0 > 0) {
+                OVL2_GS->fC0--;
                 SND_F9EC8();
             }
         }
@@ -1584,22 +1557,6 @@ extern int func_800F78B0(void);
 extern void func_800F8AC4(void);
 extern char D_8010EB0C[];
 extern char D_8010EB00[];
-/* The page list in the block D_80112DC4 points to: ids, the current entry, the count and the unlock mask. */
-typedef struct {
-    char pad0[0x1E0];
-    short ids[0x40];
-    short cur;
-    short count;
-    char pad264[8];
-    int mask;
-} Ovl2GsList;
-/* The unlock bytes in the context D_800BCE60 points to. */
-typedef struct {
-    char pad0[0x974];
-    u8 open[0x40];
-} Ovl2Unlock;
-#define OVL2_UNL ((Ovl2Unlock *)D_800BCE60)
-#define OVL2_GL ((Ovl2GsList *)D_80112DC4)
 /* The object D_800BCE5C[2] points to, as this setup uses it. */
 typedef struct {
     int f0;
@@ -1618,7 +1575,7 @@ void initStatPanel(void)
     int n;
 
     mask = func_800F78B0();
-    OVL2_GL->mask = mask;
+    OVL2_GS->unlockMask = mask;
     func_8002C6A8(0, 0);
     D_80112E10 = (long *)func_80027410(0x13C);
     OVL2_MN->f4 = func_80027410(0x4000);
@@ -1628,40 +1585,40 @@ void initStatPanel(void)
     OVL2_GS->fC0 = 0;
     if (OVL2_CX->f96C & 0x10) {
         if (mask & 4)
-            CXB(0x98D) = 1;
+            OVL2_CX->pageOpen[25] = 1;
         if (mask & 2)
-            CXB(0x98F) = 1;
+            OVL2_CX->pageOpen[27] = 1;
         if (mask & 1) {
-            CXB(0x993) = 1;
-            CXB(0x994) = 1;
-            CXB(0x995) = 1;
-            CXB(0x996) = 1;
-            CXB(0x997) = 1;
-            CXB(0x998) = 1;
-            CXB(0x975) = 1;
-            CXB(0x976) = 1;
-            CXB(0x986) = 1;
-            CXB(0x987) = 1;
+            OVL2_CX->pageOpen[31] = 1;
+            OVL2_CX->pageOpen[32] = 1;
+            OVL2_CX->pageOpen[33] = 1;
+            OVL2_CX->pageOpen[34] = 1;
+            OVL2_CX->pageOpen[35] = 1;
+            OVL2_CX->pageOpen[36] = 1;
+            OVL2_CX->pageOpen[1] = 1;
+            OVL2_CX->pageOpen[2] = 1;
+            OVL2_CX->pageOpen[18] = 1;
+            OVL2_CX->pageOpen[19] = 1;
         }
-        OVL2_GL->count = 0;
-        OVL2_GL->cur = 0;
+        OVL2_GS->pageCount = 0;
+        OVL2_GS->initialPage = 0;
         if (OVL2_CX->f38C == 0x2A) {
-            OVL2_GL->ids[0] = 0x18;
-            OVL2_GL->count = 1;
+            OVL2_GS->pageIds[0] = 0x18;
+            OVL2_GS->pageCount = 1;
         } else {
             for (i = 0; i < 0x40; i++) {
-                if (OVL2_UNL->open[i] == 1 && i != 0x18) {
-                    OVL2_GL->ids[OVL2_GL->count] = i;
+                if (OVL2_CX->pageOpen[i] == 1 && i != 0x18) {
+                    OVL2_GS->pageIds[OVL2_GS->pageCount] = i;
                     if (OVL2_CX->f38E == i)
-                        OVL2_GL->cur = OVL2_GL->count;
-                    OVL2_GL->count++;
+                        OVL2_GS->initialPage = OVL2_GS->pageCount;
+                    OVL2_GS->pageCount++;
                 }
             }
         }
-        OVL2_GS->fC0 = OVL2_GL->cur;
-        if (OVL2_GL->ids[OVL2_GS->fC0] != OVL2_CX->f38E) {
+        OVL2_GS->fC0 = OVL2_GS->initialPage;
+        if (OVL2_GS->pageIds[OVL2_GS->fC0] != OVL2_CX->f38E) {
             OVL2_GS->fC0 = 0;
-            OVL2_GL->cur = 0;
+            OVL2_GS->initialPage = 0;
         }
         OVL2_GS->fC4 = 0;
     }
@@ -1931,7 +1888,7 @@ int func_800FBC48(void)
 
     ((char *)D_80112DC4)[0x7C] = 0;
     ((char *)D_80112DC4)[0x7D] = 0;
-    D_80112DC4[0x9D] = *(int *)((char *)D_80112DC4 + (*(int *)(D_800BCE60 + 4) << 2) + 0x278);
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
     setDrawScriptBank(relocateOffsetList((int)drawBundleB), 8, 2);
     func_800DEDF0(2, 0);
     func_800DEE08(1, 1, 0, 0x78);
@@ -1958,7 +1915,7 @@ int func_800FBD74(void)
     OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
-    OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
     func_800F3DB4((u_long *)OVL2_GS->f8);
     selectOverlayFont(7);
     setOverlayTextBlend(-1);
@@ -1992,7 +1949,7 @@ int func_800FBF70(void)
     int r;
     int f;
 
-    OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
     OVL2_CX->f957 = 0;
     f = OVL2_CX->f96C;
     OVL2_CX->f96C = f & ~1;
