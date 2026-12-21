@@ -44,7 +44,7 @@ union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 int D_800BCC10, D_800BCC14, D_800BCC18;
 u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3);
-u_long *func_800939D4(u_long *ot, u_long *prim, int a2);
+u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);
 
 #define STAGE (*(int *)((char *)D_800BCE60 + 0x1038))
@@ -136,7 +136,7 @@ void func_800399D4(void)
         flags = STAGE == 42;
     }
     D_800BCE54->f14 = func_80093BC4(D_800BCE60->fC, D_800BCE54->f14, flags, D_800BCC10);
-    D_800BCE54->f14 = func_800939D4(D_800BCE54->f10, D_800BCE54->f14, D_800BCC14 - 0x800);
+    D_800BCE54->f14 = drawLetterbox(D_800BCE54->f10, D_800BCE54->f14, D_800BCC14 - 0x800);
     flags = 0;
     switch (STAGE) {
     case 39:

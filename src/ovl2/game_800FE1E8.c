@@ -3105,7 +3105,7 @@ void func_80108B7C(void)
     D_80112E30[0x4001] = 1;
     D_80112E30[0x4002] = 0;
     D_80112E30[0x4003] = 0;
-    func_800FC148();
+    allocateOverlaySceneBuffers();
     func_800FC488();
     func_80108298();
     func_800ECE38(D_80112DC4[0x29], 0x10000);

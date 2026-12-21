@@ -1853,7 +1853,55 @@ void func_80093944(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800939D4);
+u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
+{
+    u_long *p1;
+    u_long *p2;
+    int h1;
+    int h2;
+    int y;
+    int pageY;
+    int b;
+    u_long *o;
+    u_long tag, link;
+
+    if (amount <= 0)
+        return prim;
+    if (amount >= 0x1000)
+        amount = 0x1000;
+    else
+        amount = ((const s16 (*)[2])anglePairs)[amount >> 2][0];
+    h1 = (amount << 5) >> 12;
+    h2 = (amount * 48) >> 12;
+    b = 0xF0 - h2;
+    pageY = (D_800BCE60->f4 != 0) << 8;
+    prim[0] = 0x02000000;
+    y = pageY + h1;
+    prim[1] = ((y & 0x3FF) << 10) | 0xE3000000;
+    prim[2] = (((y + (b - h1) - 1) & 0x3FF) << 10) | 0xE400013F;
+    p2 = prim + 6;
+    prim[0] = ot[0xFFF] | 0x02000000;
+    ot[0xFFF] = (u_long)prim << 8 >> 8;
+    p1 = prim + 3;
+    p1[0] = ((u_long)p2 << 8 >> 8) | 0x02000000;
+    p1[1] = (pageY << 10) | 0xE3000000;
+    p1[2] = ((pageY + 0xEF) << 10) | 0xE400013F;
+    p2[0] = 0x06000000;
+    p2[1] = 0x60000000;
+    p2[4] = 0x60000000;
+    ((s16 *)p2)[10] = 0;
+    ((s16 *)p2)[4] = 0;
+    ((s16 *)p2)[5] = 0;
+    ((s16 *)p2)[11] = b;
+    p2[3] = (h1 << 16) | 0x140;
+    p2[6] = (h2 << 16) | 0x140;
+    o = ot + 1;
+    getaddr_l(o, tag);
+    link = (u_long)p1 << 8;
+    setaddr_l(p2, tag);
+    linkOrderingEntry(o, link);
+    return prim + 13;
+}
 
 u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3)
 {
@@ -4312,11 +4360,6 @@ typedef struct {
 } Unk8009A944_f;
 
 typedef struct {
-    s16 v[4];
-    u32 f8;
-} Unk80099894_r;
-
-typedef struct {
     char pad0[4];
     s32 *f4;
     char pad8[4];
@@ -4574,7 +4617,7 @@ typedef struct {
         BEST_9A944((void *)a, w); \
     }
 
-#define REC_99894 ((Unk80099894_r *)buf)
+#define REC_99894 ((TerrainCastRecord *)buf)
 
 int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
 {
@@ -4635,9 +4678,9 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
     gte_SetRotMatrix(&m2);
     gte_SetTransMatrix(&m2);
     gte_mtc2(0, 14);
-    for (; ~REC_99894->f8 & 0x200000; buf = REC_99894 + 1)
+    for (; ~REC_99894->id & 0x200000; buf = REC_99894 + 1)
     {
-        model = (Unk8009A944_m *)a3[REC_99894->f8 & 0x1FF];
+        model = (Unk8009A944_m *)a3[REC_99894->id & 0x1FF];
         func_80099750(model->f4, (s16 *)buf, (SVECTOR *)a2);
         verts = (void *)a2;
         nb = *(void **)((char *)D_800BCE54 + 0x25C);
@@ -4664,9 +4707,111 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
 
 #undef REC_99894
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A484);
+int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int cell)
+{
+    TerrainCastRecord records[2];
+    VECTOR v;
+    int r;
+    int x;
+    int y;
+    int z;
+    TerrainCastRecord *p;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009A5D0);
+    if (cell != 0) {
+        p = records;
+        x = start->vx >> 12;
+        z = start->vz >> 12;
+        x &= 0x7FF;
+        z &= 0x7FF;
+        p->v[0] = -x + 0x400;
+        y = start->vy;
+        p->v[2] = -z + 0x400;
+        p->v[1] = -y >> 12;
+        p->id = cell;
+        p++;
+        p->id = 0x200000;
+        v.vx = (end->vx - start->vx) >> 12;
+        v.vy = (end->vy - start->vy) >> 12;
+        v.vz = (end->vz - start->vz) >> 12;
+        r = func_80099894(&v, out, scratch, D_800BCE54->f244.f8, records);
+        out->vx += start->vx;
+        out->vy += start->vy;
+        out->vz += start->vz;
+        return r;
+    }
+    out->vx = start->vx;
+    out->vy = start->vy;
+    out->vz = start->vz;
+    return 0x7FFFFFFF;
+}
+
+/* Select the first cell only. The outer eight cells repeat at each edge. */
+int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
+{
+    VECTOR va;
+    /* FAKE(dead): retail also stores both shifted endpoints on the stack. */
+    VECTOR vb;
+    VECTOR vc;
+    TerrainCastRecord records[2];
+    TerrainCastRecord *p;
+    Unk800BCE54_244 *q;
+    s16 *grid;
+    int r;
+    int x;
+    int z;
+    int y;
+    int cell;
+    s16 gx;
+    s16 gz;
+
+    q = &D_800BCE54->f244;
+    grid = (s16 *)q->f4;
+    va.vx = start[0] >> 12;
+    va.vy = start[1] >> 12;
+    va.vz = start[2] >> 12;
+    vb.vx = start[0] >> 12;
+    vb.vy = start[1] >> 12;
+    vb.vz = start[2] >> 12;
+    vc.vx = end[0] >> 12;
+    vc.vy = end[1] >> 12;
+    vc.vz = end[2] >> 12;
+    gx = (va.vx >> 11) + 0x80;
+    gz = (va.vz >> 11) + 0x80;
+    x = va.vx & 0x7FF;
+    z = va.vz & 0x7FF;
+    if (gx < 0)
+        gx &= 7;
+    if (gz < 0)
+        gz &= 7;
+    if (gx >= 0x100)
+        gx = (gx & 7) | 0xF8;
+    if (gz >= 0x100)
+        gz = (gz & 7) | 0xF8;
+    cell = (grid + gx)[gz * 256];
+    cell &= 0x1FF;
+    if (cell != 0) {
+        p = records;
+        p->v[0] = -x + 0x400;
+        y = start[1];
+        p->v[2] = -z + 0x400;
+        p->v[1] = -y >> 12;
+        p->id = cell;
+        p++;
+        p->id = 0x200000;
+        va.vx = (end[0] - start[0]) >> 12;
+        va.vy = (end[1] - start[1]) >> 12;
+        va.vz = (end[2] - start[2]) >> 12;
+        r = func_80099894(&va, (VECTOR *)result, scratch, q->f8, records);
+        result[0] += start[0];
+        result[1] += start[1];
+        result[2] += start[2];
+        return r;
+    }
+    result[0] = start[0];
+    result[1] = start[1];
+    result[2] = start[2];
+    return 0x7FFFFFFF;
+}
 
 int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
 {

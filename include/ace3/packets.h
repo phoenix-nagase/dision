@@ -7,6 +7,8 @@
    with one lwl or swl, the length byte left alone. */
 #define getaddr_l(p, t) __asm__ volatile("lwl %0, 2(%1)" : "=r"(t) : "r"(p))
 #define setaddr_l(p, t) __asm__ volatile("swl %0, 2(%1)" : : "r"(t), "r"(p) : "memory")
+/* SWL preserves the length byte of the existing ordering-table entry. */
+#define linkOrderingEntry(p, t) __asm__ volatile("swl %0, 2(%1)" : : "r"(t), "r"(p), "m"(*(p)) : "memory")
 #define addPrims_l(ot, p0, p1, t_) \
     { \
         u_long u_; \

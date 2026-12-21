@@ -933,7 +933,7 @@ void func_8006A11C(void)
             h2 = y >> 12;
             if (h1 < limit && h2 < limit)
                 continue;
-            side = func_8009A5D0(&slot->f1C, (s32 *)&work.result.point, (s32 *)&hit, 0x1F800000);
+            side = castTerrainAtStart(&slot->f1C, (s32 *)&work.result.point, (s32 *)&hit, 0x1F800000);
         } else {
             side = func_8009A800((VECTOR *)&slot->f1C, &work.result.point, &hit, 0x1F800000);
         }
@@ -1711,7 +1711,7 @@ void func_8006B504(void)
                     if (y0 < cell->f16 && y1 < cell->f16) {
                         continue;
                     }
-                    edge = func_8009A5D0((s32 *)&s->start, (s32 *)&at, (s32 *)&hit, 0x1F800000);
+                    edge = castTerrainAtStart((s32 *)&s->start, (s32 *)&at, (s32 *)&hit, 0x1F800000);
                 } else {
                     edge = func_8009A800(&s->start, &at, &hit, 0x1F800000);
                 }

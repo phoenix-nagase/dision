@@ -775,3 +775,13 @@ A position effect reserves three words. Each signed coordinate occupies the high
 The overhead replay reaches its maximum height adjustment after one quarter of its duration. The offset replay clamps its counter at the duration. With a nonpositive duration, these modes use 150 and 60 ticks respectively and do not report completion.
 
 Overlay 1 selects a 16-entry ordering table and its packet buffer using the same frame index. The drawing-area command consumes 20 bytes and emits a 12-byte packet. The save block at context offset 0x95C contains 80 two-bit values at block offset 0x3EC. Card I/O packs four values per byte. The menu record reset clears all 80, while the separate initialization loop at startup clears only 60.
+
+## Terrain casts and screen buffers
+
+`castTerrainAtStart` queries only the starting cell. Each horizontal axis indexes a 256-cell grid using the signed coordinate shifted right 23 bits plus 128. Out-of-range indices repeat the first or last eight cells using the low three bits. Only the low nine bits of the grid entry select the model. A zero index copies the three starting coordinates to the result and returns 0x7FFFFFFF.
+
+Both terrain wrappers pass a 12-byte translation and model record followed by a record with bit 21 set in its ID. The ray direction is the endpoint difference shifted right 12 bits. Negate the initial height before shifting as well. Rounding each input first changes results near cell boundaries. The intersection routine uses caller-provided scratch space and returns relative coordinates, which the wrappers translate back to world space.
+
+`drawLetterbox` emits 13 words for a positive amount. Ordering-table slot 0xFFF narrows the draw area. Slot 1 restores the full page and draws the two black bars. At full strength these occupy 32 lines at the top and 48 at the bottom. Preserve the length byte when updating a 24-bit link.
+
+Overlay 2 splits one 256-byte allocation into two arrays of 32 guest addresses. A separate table at context offset 0x250 requests only four bytes at 0x800FC31C. The loop at 0x800FC338 stores 64 addresses of consecutive 28-byte allocations there. With the word-aligned bump allocator, slots 1 through 63 overlap exactly the first nine blocks. Slot 8 is later overwritten with menu data. Model this alias within a bounded guest arena until its lifetime is understood. A host array of one pointer cannot safely reproduce these writes.
