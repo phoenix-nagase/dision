@@ -1043,7 +1043,7 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     player->f38.vx += acc.vx;
     player->f38.vy += acc.vy;
     player->f38.vz += acc.vz;
-    func_80031BB4(&player->f38, (SVECTOR *)((char *)st + 0x40));
+    vectorToPitchYaw(&player->f38, (SVECTOR *)((char *)st + 0x40));
     player->f30.vx = sv.vx;
     player->f30.vy = sv.vy;
     player->f30.vz = sv.vz;
@@ -1233,7 +1233,7 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
         body->velocity.vz = -0xB4000;
     }
     st->speed = speed;
-    func_80031BB4(&body->velocity, &st->f40);
+    vectorToPitchYaw(&body->velocity, &st->f40);
     func_8006EE38((Unk8007599C_A *)body, (Unk8007599C_B *)st);
     st->f4C = 0x1000;
 }

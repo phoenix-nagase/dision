@@ -41,10 +41,10 @@ typedef struct {
     s32 f15C;
     s32 f160;
     s32 f164;
-    s32 f168;
-    s32 f16C;
+    s32 readDone;
+    s32 readResult;
     s32 f170;
-    s32 f174;
+    s32 activeId;
     s32 f178;
     u32 f17C;
     u32 f180;

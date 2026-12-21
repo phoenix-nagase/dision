@@ -701,3 +701,13 @@ Each slot takes 20 halfwords starting at entry 11 from each of six pilot records
 The 0x280-byte card header contains the two-block count, title, one shared palette at 0x60, space for three 128-byte icon frames at 0x80 and a final 128-byte record at 0x200. Validate the icon count and source offsets before unpacking the icon list. Retail expects at least one and at most three icons.
 
 The save preview uses a mission byte to index 61 label pointers and a parallel unit lookup. Multiple entries share a label. Preserve those IDs and the original spellings. Validate mission, difficulty and control indices against their respective table lengths. The displayed time uses 30 steps per second and saturates at 999 hours, 59 minutes and 59 seconds.
+
+## Resident stream, input and frame behavior
+
+The stream ring selects a slot using the low four bits of the previous write index. Opcode 4 stores a callback token in the last word, which opcode 3 uses for an integer. A host needs a way to represent both without truncating a native pointer. The read state machine advances only on a start result of 1. Its completion callback records a result and sets a separate flag. Result -2 retries from stage zero. Other completions clear the active ID to -1.
+
+For input mode 9 the VRAM copy consumes six words only when the first input slot is nonzero. Its source is (576, 10 × (slot value − 1)), its size is 384 × 10, and its destination is (54, 214) or (54, 470). Keep the 24-bit ordering-table link separate from host addresses.
+
+The resident frame update advances the blend counter even for an unrecognized blend mode when active and unblocked. Mode 1 scales remaining time by 1365 and mode 2 scales elapsed time by 4096 before integer division by duration. Callers must supply a nonzero duration for these modes.
+
+The pitch and yaw conversion uses the sum of the absolute horizontal components to select a length calculation. Above 0xB000 it shifts both components right by four and restores the scale after the length call. At 0xB0000 and above it substitutes 0x100000. Preserve signed shifts and the half-turn yaw adjustment when folding pitch.

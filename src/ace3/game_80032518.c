@@ -711,7 +711,6 @@ void func_800339E0(setup)
         s16 f29A;
     } Stage;
     extern void func_8007B438(Unk800BCE54_28 *arg0);
-    extern void func_8003A2B8(); /* PROTO: still assembly, arguments not recovered */
     extern void func_80033814(); /* PROTO: still assembly, arguments not recovered */
     DRAWENV *env;
     u_long *p;
@@ -807,7 +806,7 @@ void func_800339E0(setup)
         s->f14 = q;
     }
     SetGeomOffset(0xA0, 0x78);
-    func_8003A2B8();
+    updateFrameBlend();
     func_800337BC();
     func_800337DC();
     if (~((Stage *)D_800BCE54)->f0 & 1) {
