@@ -10,6 +10,10 @@ Unk800BCBA8 *D_800BCBA8;
 Unk800BCBAC *D_800BCBAC;
 Unk800BCBB0 *D_800BCBB0;
 
+extern Unk800B3B94 targetSites[13];
+extern Unk800B3E6C targetObjectOffsets[4];
+extern Unk800B3EBC targetAircraftOffsets[31];
+
 extern ChannelMap slotChannels;
 extern TrackedSlot trackedSlots[4];
 extern Unk80071770 leadPoseHistory[64];
