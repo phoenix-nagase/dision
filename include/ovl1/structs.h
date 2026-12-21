@@ -310,6 +310,22 @@ typedef struct {
     s32 f58;
 } Unk800BCE60_15C;
 
+typedef struct {
+    char magic[2];
+    u8 iconMode;
+    u8 blocks;
+    char title[0x40];
+    s32 f44[3];
+    s16 f50;
+    char marker[5];
+    u8 f57;
+    s32 f58;
+    s32 f5C;
+    s32 palette[8];
+    s32 frames[3][32];
+    s32 extra[32];
+} CardHeader;
+
 /* One memory-card slot's record behind Unk800DDA48's f2EC and f2F8. */
 typedef struct {
     u16 f0[20];

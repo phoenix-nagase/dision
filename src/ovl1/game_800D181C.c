@@ -5,10 +5,9 @@
 #include "ovl1/functions.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
-extern char D_800DDA38[];
-extern char *D_800DD7F0[];
-extern int D_800DD6A4[];
-extern char *D_800DD800[];
+extern const char *saveDifficultyNames[];
+extern const char *saveMissionNames[];
+extern const char *saveControlNames[];
 extern char *strcpy(char *, const char *);
 
 
@@ -328,8 +327,8 @@ void func_800D237C(void)
 {
     D_800DD9D0->f4E = D_800DD9D0->f4E + 1;
     func_800DA9A8(1, 7);
-    func_800D51FC();
-    func_800D5290();
+    initializeCardIndex();
+    initializeCardSlots();
     func_800D5548();
 }
 
@@ -418,7 +417,70 @@ void func_800D2600(void)
     func_800DA49C(9);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D26F0);
+void updateAccountSelection(void)
+{
+    s32 r;
+    s32 m;
+    s32 f;
+
+    r = func_800D3D90(D_800DD9D0->f5A);
+    m = occupiedAccountMask();
+    if (r == 2 || r == 6) {
+        D_800DD9D0->f4C = 0;
+        D_800DD9D0->f4E = 0;
+        func_800DC028(0);
+        return;
+    }
+    if (D_800BCE60->input.f10 & 2) {
+        if (D_800DD9D0->f5D < 2) {
+            D_800DD9D0->f5D = D_800DD9D0->f5D + 1;
+        } else {
+            D_800DD9D0->f5D = 0;
+        }
+        func_8002DB4C(0x3D);
+    }
+    if (D_800BCE60->input.f10 & 1) {
+        if (D_800DD9D0->f5D == 0) {
+            D_800DD9D0->f5D = 2;
+        } else {
+            D_800DD9D0->f5D = D_800DD9D0->f5D - 1;
+        }
+        func_8002DB4C(0x3D);
+    }
+    if (D_800DD9D0->f5D == 0) {
+        func_800DA9A8(6, 0);
+    } else {
+        func_800DA9A8(6, 1);
+    }
+    if (D_800DD9D0->f5D == 1) {
+        func_800DA9A8(7, 0);
+    } else {
+        func_800DA9A8(7, 1);
+    }
+    if (D_800DD9D0->f5D == 2) {
+        func_800DA9A8(8, 0);
+    } else {
+        func_800DA9A8(8, 1);
+    }
+    f = D_800BCE60->input.fC;
+    if (f & 0x10) {
+        if ((m >> D_800DD9D0->f5D) & 1) {
+            D_800DD9D0->f4C = 8;
+            D_800DD9D0->f4E = 0;
+            func_8002DB4C(0x59);
+            func_800DA9A8(4, 5);
+        } else {
+            func_8002DB4C(0x30);
+        }
+    } else if (f & 0x20) {
+        D_800DD9D0->f4C = 2;
+        D_800DD9D0->f4E = 0;
+        func_800DA838(2, 1, 0, 0x14);
+        func_800DA838(1, 3, -1, -1);
+        func_800DC028(0);
+        func_8002DB4C(0x3B);
+    }
+}
 
 void func_800D2954(void)
 {
@@ -513,23 +575,23 @@ void func_800D2C84(u8 a0, u8 a1)
         func_800D8AA0("simulation");
     } else if (func_800D59C0(a0, a1)) {
         func_800D7C40(0x6A, 0x118);
-        func_800D8AA0((char *)func_800D5BF4(a1));
+        func_800D8AA0(saveMissionName(a1));
         func_800D7C40(0x6A, 0x140);
         func_800D8AA0("level");
         func_800D7C40(0x96, 0x140);
-        func_800D8AA0(func_800D5A70(a1));
+        func_800D8AA0(saveDifficultyName(a1));
         func_800D7C40(0x6A, 0x154);
         func_800D8AA0("time");
         func_800D7C40(0x96, 0x154);
-        func_800D8AA0(func_800D5AC8(a1));
+        func_800D8AA0(formatSaveTime(a1));
         func_800D7C40(0x6A, 0x168);
         func_800D8AA0("unit");
         func_800D7C40(0x96, 0x168);
-        func_800D8AA0(func_800D5C2C(a1));
+        func_800D8AA0(saveUnitName(a1));
         func_800D7C40(0x6A, 0x17C);
         func_800D8AA0("control");
         func_800D7C40(0x96, 0x17C);
-        func_800D8AA0(func_800D5CC0(a0));
+        func_800D8AA0(saveControlName(a0));
     } else {
         func_800D7C40(0x8C, 0x147);
         func_800D8AA0("no data");
@@ -798,6 +860,74 @@ void func_800D3584(void)
 
 INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC088);
 
+/* Save-screen labels in disc order. Some missions share a label. */
+static const char missionLabel59[] = "Mission Simulater";
+static const char missionLabel58[] = "electrosphere#1/end-b";
+static const char missionLabel57[] = "last enemy/m3#0";
+static const char missionLabel56[] = "outer space#0";
+static const char missionLabel55[] = "Tunnel Vision";
+static const char missionLabel54[] = "geopelia#1/end-a";
+static const char missionLabel53[] = "Sole Survivor";
+static const char missionLabel52[] = "Revenge";
+static const char missionLabel51[] = "Radio Silence";
+static const char missionLabel50[] = "Resistance";
+static const char missionLabel48[] = "Self Awareness";
+static const char missionLabel47[] = "Pursuit";
+static const char missionLabel46[] = "Counterrevolution";
+static const char missionLabel45[] = "Reality Distortion";
+static const char missionLabel44[] = "Utopian Dreams";
+static const char missionLabel43[] = "The Prize";
+static const char missionLabel42[] = "Zero Gravity";
+static const char missionLabel41[] = "Guardian Angel";
+static const char missionLabel40[] = "Power for Life";
+static const char missionLabel39[] = "Electrosphere";
+static const char missionLabel38[] = "Memory Error";
+static const char missionLabel37[] = "Archnemesis";
+static const char missionLabel36[] = "Liquidation";
+static const char missionLabel35[] = "The Orientation";
+static const char missionLabel34[] = "Geopelia";
+static const char missionLabel33[] = "Casualties of War";
+static const char missionLabel32[] = "Geofront Attack";
+static const char missionLabel31[] = "Heart of the Serpent";
+static const char missionLabel30[] = "Betrayal";
+static const char missionLabel29[] = "Dilemma";
+static const char missionLabel28[] = "Claustrophobia";
+static const char missionLabel27[] = "Technology Transfer";
+static const char missionLabel26[] = "Welcoming Committee";
+static const char missionLabel25[] = "Stratosphere";
+static const char missionLabel24[] = "Tainted Peace";
+static const char missionLabel23[] = "Partners";
+static const char missionLabel22[] = "Target Acquisition";
+static const char missionLabel21[] = "Megafloat";
+static const char missionLabel20[] = "Soldier of Fortune";
+static const char missionLabel19[] = "----";
+static const char missionLabel18[] = "A Canopy of Stars";
+static const char missionLabel17[] = "Sphyrna";
+static const char missionLabel16[] = "Broken Wings";
+static const char missionLabel15[] = "Damage Control";
+static const char missionLabel14[] = "Pawns in the Game";
+static const char missionLabel13[] = "Bug Hunt";
+static const char missionLabel12[] = "One-Way Ticket";
+static const char missionLabel11[] = "Reaching for Stars";
+static const char missionLabel10[] = "Fates Intertwined";
+static const char missionLabel9[] = "Scylla and Charybdis";
+static const char missionLabel8[] = "Fragile Cargo";
+static const char missionLabel7[] = "No Clearance";
+static const char missionLabel6[] = "Ghosts of the Past";
+static const char missionLabel5[] = "Broken Truce";
+static const char missionLabel4[] = "Paper Tiger";
+static const char missionLabel3[] = "Enter Dision";
+static const char missionLabel2[] = "Bravado";
+static const char missionLabel1[] = "Awakening";
+static const char missionLabel0[] = "test map";
+static const char unitLabel5[] = "none";
+static const char unitLabel4[] = "free";
+static const char unitLabel3[] = "ouroboros";
+static const char unitLabel2[] = "neucom";
+static const char unitLabel1[] = "General Resource";
+static const char unitLabel0[] = "UPEO";
+
+
 void func_800D37FC(void)
 {
     s16 t;
@@ -922,7 +1052,22 @@ void func_800D3B3C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3CE8);
+int resetCardPorts(void)
+{
+    D_800DDA48->f28 = 1;
+    D_800DDA48->f34C = 1;
+    D_800DDA48->f348[0] = 0;
+    D_800DDA48->f34A[0] = 0;
+    D_800DDA48->f30[0] = 0;
+    D_800DDA48->f350 = 0;
+    D_800DDA48->f34D = 1;
+    D_800DDA48->f348[1] = 0;
+    D_800DDA48->f34A[1] = 0;
+    D_800DDA48->f30[1] = 0;
+    D_800DDA48->f351 = 0;
+    D_800DDA48->f354 = 0;
+    return 1;
+}
 
 s32 func_800D3D60(void)
 {
@@ -1354,22 +1499,22 @@ void func_800D4DF4(u8 arg0)
     }
 }
 
-void func_800D4F0C(void)
+void allocateCardBuffers(void)
 {
     s32 i;
     McSaveRecord *p;
 
-    D_800DDA48 = (Unk800DDA48 *)func_80027410(0x360);
-    D_800DDA48->f2E8 = (s32 *)func_80027410(0x80);
+    D_800DDA48 = func_80027410(sizeof(Unk800DDA48));
+    D_800DDA48->f2E8 = func_80027410(0x80);
     for (i = 0; i < 4; i++) {
         if (i < 3) {
-            D_800DDA48->f2EC[i] = (char *)func_80027410(0x480);
+            D_800DDA48->f2EC[i] = func_80027410(sizeof(Unk800DDA48_Slot));
         } else {
-            D_800DDA48->f2F8 = (char *)func_80027410(0x480);
+            D_800DDA48->f2F8 = func_80027410(sizeof(Unk800DDA48_Slot));
         }
     }
     for (i = 0; i < 7; i++) {
-        p = (McSaveRecord *)func_80027410(0x180);
+        p = func_80027410(sizeof(McSaveRecord));
         if (i < 6) {
             D_800DDA48->f2FC[i] = p;
         } else {
@@ -1379,13 +1524,55 @@ void func_800D4F0C(void)
 }
 
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4FF0);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800DDA48) == 0x360, "card state extent");
+_Static_assert(sizeof(McSaveRecord) == 0x180, "preview extent");
+_Static_assert(sizeof(CardHeader) == 0x280, "card header extent");
+_Static_assert(__builtin_offsetof(CardHeader, palette) == 0x60, "icon palette");
+_Static_assert(__builtin_offsetof(CardHeader, frames) == 0x80, "icon frames");
+_Static_assert(__builtin_offsetof(CardHeader, extra) == 0x200, "trailing record");
+_Static_assert(sizeof(Unk800DDA48_Slot) == 0x480, "slot extent");
+_Static_assert(__builtin_offsetof(Unk800DDA48_Slot, f2C4) == 0x2C4, "pilot records");
+#endif
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC48C);
+void buildCardHeader(s32 **icons, s32 *extra)
+{
+    s32 *tab[4];
+    s32 n;
+    s32 i;
+    s32 j;
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC4B4);
+    cardHeader = func_80027410(sizeof(CardHeader));
+    strcpy((char *)cardHeader, "SC");
+    cardHeader->iconMode = 0x13;
+    cardHeader->blocks = 2;
+    strcpy(cardHeader->title, "\203G\201[\203X\203R\203\223\203o\203b\203g\202R\201@\203G\203\214\203N\203g\203\215\203X\203t\203B\203A");
+    for (j = 2; j >= 0; j--) {
+        cardHeader->f44[j] = 0;
+    }
+    cardHeader->f50 = 1;
+    strcpy(cardHeader->marker, "CRD0");
+    cardHeader->marker[4] = 0;
+    cardHeader->f57 = 0;
+    cardHeader->f58 = 0;
+    cardHeader->f5C = 0;
+    n = func_800CCE38(icons, tab);
+    cardHeader->iconMode = n + 0x10;
+    /* Copy the shared palette, then one 128-byte image per icon frame. */
+    for (j = 0; j < 8; j++) {
+        *(s32 *)((u8 *)cardHeader + (j * 4 + 0x60)) = tab[0][j + 5];
+    }
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < 0x20; j++) {
+            *(s32 *)((u8 *)cardHeader + i * 0x80 + (j * 4 + 0x80)) = tab[i][j + 0x10];
+        }
+    }
+    for (i = 0; i < 0x20; i++) {
+        cardHeader->extra[i] = extra[i];
+    }
+}
 
-int func_800D51FC(void)
+void initializeCardIndex(void)
 {
     s32 i;
 
@@ -1399,16 +1586,90 @@ int func_800D51FC(void)
 }
 
 
-int func_800D5270(void)
+void func_800D5270(void)
 {
-    func_800D51FC();
+    initializeCardIndex();
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5290);
+void initializeCardSlots(void)
+{
+    Unk800DDA48_Slot *p;
+    s32 k;
+    s32 i;
+    s32 j;
+
+    /* Three accounts and the working copy. */
+    for (k = 0; k < 4; k++) {
+        if (k < 3) {
+            p = (Unk800DDA48_Slot *)D_800DDA48->f2EC[k];
+        } else {
+            p = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
+        }
+        strcpy(p->f8, "Nemo");
+        p->f14 = 0;
+        p->f16 = 0;
+        /* Four overlapping 60-byte clears also reach the packed fields at 0x27A. */
+        for (i = 0; i < 0x3C; i++) {
+            p->f18A[i] = 0;
+            p->f112[i] = 0;
+            p->f9A[i] = 0;
+            p->f22[i] = 0;
+            ((u8 *)p + i)[0x202] = 0;
+            ((u8 *)p + i)[0x220] = 0;
+            ((u8 *)p + i)[0x23E] = 0;
+            ((u8 *)p + i)[0x25C] = 0;
+        }
+        p->f2C0 = 0;
+        p->f2C2 = 0;
+        for (i = 0; i < 6; i++) {
+            Unk800DDA48_Slot2C4 *dst = &p->f2C4[i];
+
+            for (j = 0; j < 20; j++) {
+                dst->f0[j] = CTX->f15C[i].f0[j + 11];
+            }
+            dst->f28 = CTX->f15C[i].f40;
+            dst->f40 = CTX->f15C[i].f58;
+        }
+        p->f45C = 0;
+        p->f45D = 0xCC;
+        p->f45E = 0xCC;
+        p->f462 = 0;
+        p->f460 = 0;
+        p->f16 = 0;
+        if (D_800BCE60->input.flags & 4) {
+            p->f464 = 0;
+        } else {
+            p->f464 = 1;
+        }
+        p->f468 = 0;
+        if (D_800BCE60->f39C & 1) {
+            p->f468 = 1;
+        }
+        if (D_800BCE60->input.flags & 1) {
+            p->f468 |= 2;
+        }
+        if (D_800BCE60->input.flags & 2) {
+            p->f468 |= 4;
+        }
+        if (D_800BCE60->f95A == 1) {
+            p->f468 |= 8;
+        }
+        {
+            unsigned long cursor;
+
+            i = 0x10;
+            cursor = (unsigned long)p + i;
+            for (; i >= 0; i--) {
+                *(u8 *)(cursor + 0x46C) = 0;
+                cursor--;
+            }
+        }
+    }
+}
 
 void func_800D5528(void)
 {
-    func_800D5290();
+    initializeCardSlots();
 }
 
 void func_800D5548(void) {
@@ -1422,10 +1683,10 @@ void func_800D5550(void)
     D_800DDA48->f358 = 0;
     D_800DDA48->f35A = 0;
     D_800DDA48->f35C = 0;
-    func_800D51FC();
-    func_800D5290();
+    initializeCardIndex();
+    initializeCardSlots();
     func_800D5548();
-    func_800D3CE8();
+    resetCardPorts();
     D_800DDA48->f320 = 0;
     D_800DDA48->f4C = 0;
     D_800DDA48->f4E = 0;
@@ -1471,7 +1732,7 @@ void func_800D5870(void)
 
 void func_800D5880(void)
 {
-    func_800D4F0C();
+    allocateCardBuffers();
     func_800D56E0();
     func_800D5550();
 }
@@ -1511,15 +1772,10 @@ char *func_800D5970(s32 arg0)
     return D_800DDA48->f2EC[arg0 - 1] + 8;
 }
 
-/* The strings of a table in the data (0x800DD7F0: easy, normal, hard, very
-   hard), last first: the table is defined here. */
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC508);
-
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC514);
-
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC51C);
-
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC524);
+static const char veryHardLabel[] = "very hard";
+static const char hardLabel[] = "hard";
+static const char normalLabel[] = "normal";
+static const char easyLabel[] = "easy";
 
 int func_800D59C0(int idx, int shift)
 {
@@ -1548,9 +1804,9 @@ int func_800D5A38(int a0)
     return (p[8] >> a0) & 1;
 }
 
-char *func_800D5A70(unsigned char idx)
+char *saveDifficultyName(unsigned char idx)
 {
-    return D_800DD7F0[D_800DDA48->f2FC[idx]->f112];
+    return (char *)saveDifficultyNames[D_800DDA48->f2FC[idx]->f112];
 }
 
 int func_800D5AA8(void)
@@ -1560,7 +1816,7 @@ int func_800D5AA8(void)
 
 /* PERFRAME(timer): frames is a count of steps, 30 to the second, written as
    hours, minutes and seconds and held below 1000 hours. */
-char *func_800D5AC8(u8 arg0)
+char *formatSaveTime(u8 arg0)
 {
     s32 t = D_800DDA48->f2FC[arg0]->frames;
     s32 i;
@@ -1571,30 +1827,37 @@ char *func_800D5AC8(u8 arg0)
     if (t < 0) {
         t = 0;
     }
-    func_800AE8F8(D_800DDA38, "%3d:%2d:%2d", t / (30 * 60 * 60), t / (30 * 60) % 60, t / 30 % 60);
+    func_800AE8F8(saveClock, "%3d:%2d:%2d", t / (30 * 60 * 60), t / (30 * 60) % 60, t / 30 % 60);
     for (i = 0; i < 12; i++) {
-        if (D_800DDA38[i] == ' ') {
-            D_800DDA38[i] = '0';
+        if (saveClock[i] == ' ') {
+            saveClock[i] = '0';
         }
     }
-    return D_800DDA38;
+    return saveClock;
 }
 
-int func_800D5BF4(unsigned char arg)
+char *saveMissionName(unsigned char arg)
 {
-    return D_800DD6A4[D_800DDA48->f2FC[arg]->f113];
+    return (char *)saveMissionNames[D_800DDA48->f2FC[arg]->f113];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D5C2C);
+extern u8 missionUnits[];
+extern const char *saveUnitNames[];
+
+char *saveUnitName(u8 a0)
+{
+    int i = D_800DDA48->f2FC[a0]->f113;
+    return (char *)saveUnitNames[missionUnits[i]];
+}
 
 char *func_800D5C74(void)
 {
     return "";
 }
 
-int func_800D5C80(void)
+int occupiedAccountMask(void)
 {
-    return *(unsigned char *)(*(int *)((char *)D_800DDA48 + 0x2E8) + 8);
+    return ((u8 *)D_800DDA48->f2E8)[8];
 }
 
 int func_800D5CA0(void) {
@@ -1604,9 +1867,9 @@ int func_800D5CA0(void) {
     return *(short *)((char *)p + 0x16);
 }
 
-char *func_800D5CC0(int arg0)
+char *saveControlName(int arg0)
 {
-    return D_800DD800[(u8)D_800DDA48->f2EC[arg0][0x464]];
+    return (char *)saveControlNames[(u8)D_800DDA48->f2EC[arg0][0x464]];
 }
 
 
@@ -1672,7 +1935,7 @@ int func_800D5E74(int a0) {
     int s;
     if (func_800D3D60() == 0) return 0;
     s = func_800AD808(a0 << 4);
-    func_800D3CE8();
+    resetCardPorts();
     if (s == 1) return 1;
     return -1;
 }
@@ -1688,16 +1951,15 @@ s32 func_800D5EC4(s32 arg0)
     D_800DDA48->f3C = fd;
     if (fd == -1) {
         func_800AF418(-1);
-        func_800D3CE8();
+        resetCardPorts();
         return -1;
     }
     func_800AF418(fd);
-    func_800D3CE8();
+    resetCardPorts();
     return 1;
 }
 
 /* Group 4 uses the same page and step fields as group 3. */
-void func_800D26F0(void);
 short newFileDifficulty = 0;
 Ovl1Handler D_800DD5F4[] = {func_800D1A5C, func_800D1ADC};
 Ovl1Handler D_800DD5FC[] = {func_800D1B2C, func_800D1C18};
@@ -1706,7 +1968,7 @@ Ovl1Handler D_800DD60C[] = {func_800D202C, func_800D20BC};
 Ovl1Handler D_800DD614[] = {func_800D2154, func_800D21D0};
 Ovl1Handler D_800DD61C[] = {func_800D2268, func_800D22E4};
 Ovl1Handler D_800DD624[] = {func_800D237C, func_800D23CC, func_800D248C, func_800D255C};
-Ovl1Handler D_800DD634[] = {func_800D2600, func_800D26F0};
+Ovl1Handler D_800DD634[] = {func_800D2600, updateAccountSelection};
 Ovl1Handler D_800DD63C[] = {func_800D2954, func_800D2994, func_800D29FC, func_800D2AE8};
 Ovl1Handler D_800DD64C[] = {func_800D2E74, func_800D2FB8};
 Ovl1Handler newFileDifficultySteps[] = {func_800D34FC, func_800D3584};
@@ -1717,3 +1979,36 @@ Ovl1Handler *secondaryMenuPages[12] = {
     D_800DD63C, D_800DD64C, newFileDifficultySteps, D_800DD65C,
 };
 Ovl1Handler secondaryMenuSteps[] = {func_800D3AE8, func_800D3B3C};
+
+const char *saveMissionNames[] = {
+    missionLabel0, missionLabel1, missionLabel2, missionLabel3,
+    missionLabel4, missionLabel5, missionLabel6, missionLabel7,
+    missionLabel8, missionLabel9, missionLabel10, missionLabel11,
+    missionLabel12, missionLabel13, missionLabel14, missionLabel15,
+    missionLabel16, missionLabel17, missionLabel18, missionLabel19,
+    missionLabel20, missionLabel21, missionLabel22, missionLabel23,
+    missionLabel24, missionLabel25, missionLabel26, missionLabel27,
+    missionLabel28, missionLabel29, missionLabel30, missionLabel31,
+    missionLabel32, missionLabel33, missionLabel34, missionLabel35,
+    missionLabel36, missionLabel37, missionLabel38, missionLabel39,
+    missionLabel40, missionLabel41, missionLabel42, missionLabel43,
+    missionLabel44, missionLabel45, missionLabel46, missionLabel47,
+    missionLabel48, missionLabel19, missionLabel50, missionLabel51,
+    missionLabel52, missionLabel53, missionLabel54, missionLabel55,
+    missionLabel56, missionLabel57, missionLabel58, missionLabel59,
+    missionLabel19,
+};
+
+const char *saveUnitNames[] = {
+    unitLabel0, unitLabel1, unitLabel2, unitLabel3, unitLabel4, unitLabel5,
+};
+
+u8 missionUnits[] = {
+    1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3,
+    3, 5, 2, 2, 2, 2, 1, 2, 2, 3, 3, 5, 5,
+};
+
+const char *saveDifficultyNames[] = {easyLabel, normalLabel, hardLabel, veryHardLabel};
+const char *saveControlNames[] = {easyLabel, normalLabel};
