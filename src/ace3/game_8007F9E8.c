@@ -141,7 +141,64 @@ void func_8007F9E8(u32 sel, s32 *s)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FB24);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(PackedEffect) == 16, "effect record");
+#endif
+
+void dispatchPackedEffect(u32 sel, PackedEffect *s)
+{
+    s32 p[3];
+    s32 q[3];
+    /* FAKE(var): x and y also hold the shifted header in cases 4 and 5. */
+    s32 x, y, z;
+
+    x = s->posX;
+    y = s->posY;
+    z = s->posZ;
+    p[0] = (u32)x << 12;
+    p[1] = (u32)y << 12;
+    p[2] = (u32)z << 12;
+    x = s->velX;
+    y = s->velY;
+    z = s->velZ;
+    q[0] = (u32)x << 12;
+    q[1] = (u32)y << 12;
+    q[2] = (u32)z << 12;
+    switch (sel) {
+    case 0:
+        func_80080534(p, q);
+        break;
+    case 1:
+        func_80080F70(p, q, ((u8 *)s)[2]);
+        break;
+    case 2:
+        dispatchVelocityEffect(p, q, ((u8 *)s)[2]);
+        break;
+    case 3:
+        func_80081D4C(p, q);
+        break;
+    case 4:
+        x = s->header >> 9;
+        func_80081FDC(p, q, x & 0x7F);
+        break;
+    case 5:
+        y = s->header >> 9;
+        func_800822A4(p, q, y & 0x7F, y);
+        break;
+    case 6:
+        func_800827E0(p, q, ((u8 *)s)[2]);
+        break;
+    case 7:
+        func_80082A3C(p, q);
+        break;
+    case 8:
+        func_80082C1C(p, q);
+        break;
+    case 9:
+        func_800833C8(p, q);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FCA0);
 
@@ -1279,7 +1336,7 @@ void func_800821EC(void *a0, void *a1, int a2)
     func_80081FDC(a0, a1, a2);
 }
 
-void func_800822A4(void *arg0, void *arg1, void *arg2, unsigned int arg3)
+void func_800822A4(void *arg0, void *arg1, int arg2, unsigned int arg3)
 {
     s32 *p = (s32 *)arg0;
     s32 *v = (s32 *)arg1;
@@ -1299,7 +1356,7 @@ void func_800822A4(void *arg0, void *arg1, void *arg2, unsigned int arg3)
     pz = p[2] + vz + (((rand() & 0x3F) - 0x20) << 12);
     vz >>= 9;
     r = rand();
-    if ((s32)arg2 == 1) {
+    if (arg2 == 1) {
         func_80082D80((VECTOR *)p, 0x200);
     } else {
         e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
@@ -1364,7 +1421,7 @@ void func_800822A4(void *arg0, void *arg1, void *arg2, unsigned int arg3)
     }
 }
 
-void func_80082504(void *a0, void *a1, int mode, void *a3)
+void func_80082504(void *a0, void *a1, int mode, int a3)
 {
     if (!(mode & 1)) {
         u32 *p = func_8007ED9C(5, a0, a1);
@@ -1493,16 +1550,16 @@ void func_800829BC(void *a0, void *a1, int a2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082A3C);
 
-void func_80082B54(int *a0, int a1, int a2)
+void func_80082B54(int *a0, int *a1, int a2)
 {
     char *p;
 
-    p = func_8007ED9C(7, a0, (void *)a1);
+    p = func_8007ED9C(7, a0, a1);
     p[2] = a2;
     func_80082A3C(a0, a1);
 }
 
-void func_80082BAC(int *a, int unused, int *b, int arg)
+void func_80082BAC(int *a, int *velocity, int *b, int arg)
 {
     int v[3];
     int x0, y0, x1, x2;
@@ -1515,7 +1572,7 @@ void func_80082BAC(int *a, int unused, int *b, int arg)
     v[1] = x1 + ((b[1] - x1) >> 2);
     v[2] = x2 + ((b[2] - x2) >> 2);
 
-    func_80082B54(v, unused, arg);
+    func_80082B54(v, velocity, arg);
 }
 
 void func_80082C1C(void *arg0, void *arg1)

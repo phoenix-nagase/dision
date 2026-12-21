@@ -507,6 +507,7 @@ func_8008130C = 0x8008130C; // type:func
 func_80082504 = 0x80082504; // type:func
 func_80082BAC = 0x80082BAC; // type:func
 func_80082D38 = 0x80082D38; // type:func
+dispatchPackedEffect = 0x8007FB24; // type:func
 dispatchPositionEffect = 0x80083C3C; // type:func
 func_80087520 = 0x80087520; // type:func
 func_80087C18 = 0x80087C18; // type:func

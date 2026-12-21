@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 772840,
+"matched_code": 773220,
 "total_data": 1230092,
-"matched_data": 431432,
+"matched_data": 431472,
 "total_functions": 3049,
-"matched_functions": 2532,
+"matched_functions": 2533,
 "complete_code": 57836,
 "complete_data": 105985,
 "total_units": 426,
 "complete_units": 202,
-"fuzzy_match_percent": 79.02895942408377,
-"matched_code_percent": 79.02895942408377,
-"matched_data_percent": 35.07314900023738,
-"matched_functions_percent": 83.04362085929813,
+"fuzzy_match_percent": 79.06781740837697,
+"matched_code_percent": 79.06781740837697,
+"matched_data_percent": 35.07640078953444,
+"matched_functions_percent": 83.07641849786815,
 "complete_code_percent": 5.914185209424084,
 "complete_data_percent": 8.616022216224478
 },
@@ -16868,16 +16868,16 @@
 {
 "name": "ace3/game_8007F9E8",
 "measures": {
-"fuzzy_match_percent": 89.92665325919792,
+"fuzzy_match_percent": 90.48858393469774,
 "total_code": 67624,
-"matched_code": 60812,
-"matched_code_percent": 89.92665325919792,
+"matched_code": 61192,
+"matched_code_percent": 90.48858393469774,
 "total_data": 380,
-"matched_data": 340,
-"matched_data_percent": 89.47368421052632,
+"matched_data": 380,
+"matched_data_percent": 100.0,
 "total_functions": 159,
-"matched_functions": 146,
-"matched_functions_percent": 91.82389937106919,
+"matched_functions": 147,
+"matched_functions_percent": 92.45283018867924,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -16893,13 +16893,8 @@
 },
 {
 "name": ".rodata",
-"size": 260,
+"size": 300,
 "fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 40,
-"fuzzy_match_percent": 0.0
 }
 ],
 "functions": [
@@ -16912,9 +16907,9 @@
 }
 },
 {
-"name": "func_8007FB24",
+"name": "dispatchPackedEffect",
 "size": 380,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148006692
 }
@@ -39809,19 +39804,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 446328,
+"matched_code": 446708,
 "total_data": 202193,
-"matched_data": 173217,
+"matched_data": 173257,
 "total_functions": 1726,
-"matched_functions": 1404,
+"matched_functions": 1405,
 "complete_code": 24128,
 "complete_data": 68916,
 "total_units": 211,
 "complete_units": 103,
-"fuzzy_match_percent": 78.72912389137015,
-"matched_code_percent": 78.72912389137015,
-"matched_data_percent": 85.66913790289476,
-"matched_functions_percent": 81.3441483198146,
+"fuzzy_match_percent": 78.79615322199409,
+"matched_code_percent": 78.79615322199409,
+"matched_data_percent": 85.68892098143853,
+"matched_functions_percent": 81.40208574739282,
 "complete_code_percent": 4.256009708669362,
 "complete_data_percent": 34.084266023057175
 }
