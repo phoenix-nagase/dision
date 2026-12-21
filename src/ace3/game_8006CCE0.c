@@ -2220,8 +2220,6 @@ extern Unk800B3E6C *D_800BCE1C;
 extern Unk800B3EBC *D_800BCE20;
 
 s32 func_80076AC0(VECTOR *, Unk800B3B94 *);
-void func_80074560(Unk800BCE4C *, Unk800BD094 *);
-s32 func_80076428(VECTOR *, Unk800B3B94 *);
 void func_80074878(Unk800BCE4C *, Unk800BD094 *, s32);
 s32 func_80074BA8(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
@@ -2400,7 +2398,7 @@ void func_800729DC(void)
             s32 r;
 
             func_80072938(player, rates);
-            r = func_80076428(&player->f8, D_800BCE18);
+            r = classifySitePose((CamPose *)&player->f8, D_800BCE18);
             if (D_800BD094->f10 & 9) {
                 if (r == 0) {
                     player->f4E = -1;
@@ -2440,7 +2438,7 @@ void func_800729DC(void)
             func_80074878(player, D_800BD094, 0);
             func_80072178(0x46);
             pos = &player->f8;
-            r = func_80076428(pos, D_800BCE18);
+            r = classifySitePose((CamPose *)pos, D_800BCE18);
             if ((D_800BD094->f10 & 9) && r == 0) {
                 D_800BD098->f24 |= 4;
                 if ((D_800BCE60->frameCounter & 7) == 0) {
@@ -2458,7 +2456,7 @@ void func_800729DC(void)
             s32 r;
 
             func_80074878(player, D_800BD094, 1);
-            r = func_80076428(&player->f8, D_800BCE18);
+            r = classifySitePose((CamPose *)&player->f8, D_800BCE18);
             if ((D_800BD094->f10 & 9) && r == 0) {
                 player->f4E = -1;
             }

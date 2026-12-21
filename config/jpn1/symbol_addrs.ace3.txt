@@ -1484,3 +1484,7 @@ stageFadeModes = 0x800B0C64;
 stageTitleMarker = 0x800BCC0C;
 drawStageTitle = 0x80036824; // type:func
 drawStageZoom = 0x80036E84; // type:func
+unpackStageBlock = 0x80035A38; // type:func
+stepReplaySweep = 0x8007A6CC; // type:func
+smoothReplayPose = 0x8007AE40; // type:func
+classifySitePose = 0x80076428; // type:func
