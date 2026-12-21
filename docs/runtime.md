@@ -268,6 +268,14 @@ per executable at `80194948` and `800B4834` respectively for boot and
 ACE3. Both transfer in chunks of up to 1,024 bytes. These buffers and
 the interrupt environments are zero-filled in the disc images.
 
+Both copies of `SpuClearReverbWorkArea` reject modes outside 0–9 and
+check the indexed start against allocated space before changing transfer
+state. Mode 0 checks 0xFFFE but clears from 0xFFF0, the last 128 bytes
+in eight-byte addressing mode. Other modes clear from the table entry
+to the end of sound RAM. Each chunk issues commands 2, 1 and 3, then
+waits for the DMA event. Preserve the final short transfer and restore
+the prior transfer mode and callback only after that wait.
+
 ## SPU allocation and address checks
 
 Boot passes 32 to `SpuInitMalloc` with storage at `801CECA0`. The
