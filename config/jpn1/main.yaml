@@ -55,7 +55,8 @@ segments:
       # `.rodata`: a piece runs from the first object the unit's functions use
       # to the next unit's (the SDK's pieces are in the order the linker put
       # them, not the order of their code).
-      - [0x0, .rodata, game_801233E8]
+      - [0x0, .rodata, boot_phases]
+      - [0xC, .rodata, game_801233E8]
       - [0x2940, .rodata, libgpu_sys]
       - [0x2B28, .rodata, libc2_prnt]
       - [0x2D48, .rodata, libcd_event]
