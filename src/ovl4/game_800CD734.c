@@ -59,7 +59,6 @@ extern void func_8002BD5C(void);
 extern int func_8002C580(int);
 extern void func_8002C6F4(s32);
 extern void func_8002C71C(int);
-extern void func_8002C8D8(void *, int, void (*)(s32));
 extern void func_8002D844(int);
 extern int queueTextf(char *, ...);
 

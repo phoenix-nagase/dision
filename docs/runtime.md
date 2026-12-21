@@ -1425,3 +1425,16 @@ queueDecimal uses the low byte for a field width of zero through nine. Higher di
 The sample player selects one of 34 three-word requests at 800CF2B0. Each label pointer at 800CF448 addresses an eight-byte slot in descending order from 800CC0F4 to 800CBFEC. Preserve the explicit order and skipped IDs. The displayed index follows selection while the label follows the last stream request. Elapsed time uses 60 ticks per second.
 
 An idle stream advances selection during playback. Holding either selection direction defers the switch. Explicit start, pause or stop takes priority that frame, with stop winning simultaneous pause and stop. The pause indicator reflects stream status bit 30. Keep the two volume controls separate, with limits of 32767 and 255.
+
+## Overlay 1 intro menu
+
+The second handler in menuIntroSteps draws 25 gradient triangles on each
+of the first 30 updates. Its triangle writer consumes the first three
+corners of the same gradient input used by the quad writer. The three
+callers reserve 48 bytes each. The purpose of the last 16 is unknown.
+
+During input phase 2, the selector wraps across three choices. The middle
+choice needs either card port to report 5. The last needs bit zero of
+the word at context offset 0x964. A card state change can invalidate the
+middle choice without a direction press. Cancel returns to group 1 and
+resets the card ports. The stream request remains live in the menu state.

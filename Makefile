@@ -26,9 +26,9 @@ ASSEMBLER   ?= maspsx
 TOOLCHAIN    = tools/toolchain/$(COMPILER)
 CPP          = $(TOOLCHAIN)/cpp
 CC1          = $(TOOLCHAIN)/cc1
-# The maspsx checkout tools/get_toolchain.sh pins. tools/trycc.py and the
-# tools built on it read the same variable from the environment.
-MASPSX_DIR  ?= tools/maspsx
+# Use the project load-delay fix around the pinned maspsx checkout.
+# Direct Stagecoach invocations read MASPSX_DIR from the environment.
+MASPSX_DIR  ?= scripts/assembler
 MASPSX      := $(PYTHON) $(MASPSX_DIR)/maspsx.py
 
 # The same options as [build] in stagecoach.toml: the tools compile a
@@ -235,7 +235,7 @@ $(BUILD)/sdk_atan.inc: scripts/angle_tables.py
 # C goes through the period toolchain: cpp -> cc1 -> maspsx -> gas. maspsx
 # stands in for Sony's ASPSX (its delay-slot nops, load-delay nops and macro
 # expansions).
-$(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc
+$(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx.py
 	@mkdir -p $(dir $@)
 	@$(if $(SYNTAX_CHECK),$(SYNTAX_CHECK) $<)
 	$(CPP) $(CPPFLAGS) $< $(BUILD)/$*.i

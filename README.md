@@ -1,18 +1,16 @@
 # Ace Combat 3: Electrosphere decompilation
 
 A matching decompilation of *Ace Combat 3: Electrosphere* (Namco, 1999)
-for the PlayStation. The C source compiles, with the compiler and assembler
-the game was built with, to executables byte-identical to the retail ones.
+for the PlayStation. The build combines reconstructed C with instructions
+extracted from your disc to reproduce the retail executables byte for byte.
 
-This repository contains no game code or assets. Building requires your own
+This repository excludes original binaries and assets. Building requires your own
 copy of the game.
 
 ## Progress
 
-The Japanese release (Rev 1) is the reference: it is the one the
-[Load Word Team](https://loadwordteam.com/categories/ace-combat-3/) English
-translation applies to. Functions not yet in C are assembled from the
-original instructions, so every commit builds a complete, identical game.
+The reference is the Japanese release (Rev 1). Progress measures how much
+code and data the project has reconstructed in C.
 
 | Release | Serial | `REGION` | Code | Data |
 |---|---|---|:-:|:-:|
@@ -41,6 +39,11 @@ make                # build and verify
 `make diff` shows where a build diverges and `make progress` prints
 detailed counts.
 
+For direct Stagecoach compiler probes, run
+`export MASPSX_DIR=scripts/assembler` in this checkout first. This selects
+the same driver as Make. It preserves load delays when the next load uses
+an explicit `%lo(symbol)` displacement with a freshly loaded base register.
+
 ## The programs
 
 | Program | From | Loads at |
@@ -55,14 +58,14 @@ detailed counts.
 src/            C source, one file per translation unit
 include/        headers
 config/         splat configuration and symbols, per release
-scripts/        the game's extract hook (the archive and its overlays)
+scripts/        disc extraction, table generation and assembler driver
 progress/       progress reports, for decmp.dev
 tools/          the toolkit (Stagecoach), as a submodule
 ```
 
-The method and the tools are documented in Stagecoach:
-[`tools/docs/new-game.md`](tools/docs/new-game.md) and
-[`tools/docs/workflow.md`](tools/docs/workflow.md).
+Stagecoach documents the method and tools in
+[`tools/docs/new-game.md`](https://github.com/phoenix-nagase/stagecoach/blob/a12871571e62f9cc79a54bc95d4eb6d44a74eeb1/docs/new-game.md) and
+[`tools/docs/workflow.md`](https://github.com/phoenix-nagase/stagecoach/blob/a12871571e62f9cc79a54bc95d4eb6d44a74eeb1/docs/workflow.md).
 
 ## Roadmap
 
@@ -89,4 +92,4 @@ the whole build reproduces the retail bytes.
 ## Licence
 
 *Ace Combat 3: Electrosphere* is © Namco. The tools in `tools/` are
-MIT-licensed ([`tools/LICENSE`](tools/LICENSE)).
+MIT-licensed ([`tools/LICENSE`](https://github.com/phoenix-nagase/stagecoach/blob/a12871571e62f9cc79a54bc95d4eb6d44a74eeb1/LICENSE)).

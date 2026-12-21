@@ -2021,39 +2021,39 @@ UnkDAE44 *func_800DB928(UnkDAE44 *q, u_long *ot, RECT *o)
 
 void func_800DBB30(void)
 {
-    struct { GQuad q; s32 pad[4]; } l; /* FAKE(pad): the frame is 0x10 bigger than the quad */
+    MenuGradient gradient;
 
-    l.q.semi = 0;
-    l.q.x0 = 0x5A; l.q.y0 = 0xD5;
-    l.q.x1 = 0x5F; l.q.y1 = 0xD5;
-    l.q.x2 = 0x5A; l.q.y2 = 0x17D;
-    l.q.x3 = 0x5F; l.q.y3 = 0x17D;
-    l.q.r0 = 0; l.q.g0 = 0; l.q.b0 = 0;
-    l.q.r1 = 0; l.q.g1 = 0; l.q.b1 = 0;
-    l.q.r2 = 0xFF; l.q.g2 = 0; l.q.b2 = 0;
-    l.q.r3 = 0xFF; l.q.g3 = 0; l.q.b3 = 0;
-    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
-    l.q.x0 = 0x66; l.q.y0 = 0xD5;
-    l.q.x1 = 0x6B; l.q.y1 = 0xD5;
-    l.q.x2 = 0x66; l.q.y2 = 0x17D;
-    l.q.x3 = 0x6B; l.q.y3 = 0x17D;
-    l.q.r2 = 0; l.q.g2 = 0xFF; l.q.b2 = 0;
-    l.q.r3 = 0; l.q.g3 = 0xFF; l.q.b3 = 0;
-    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
-    l.q.x0 = 0x71; l.q.y0 = 0xD5;
-    l.q.x1 = 0x76; l.q.y1 = 0xD5;
-    l.q.x2 = 0x71; l.q.y2 = 0x17D;
-    l.q.x3 = 0x76; l.q.y3 = 0x17D;
-    l.q.r2 = 0; l.q.g2 = 0; l.q.b2 = 0xFF;
-    l.q.r3 = 0; l.q.g3 = 0; l.q.b3 = 0xFF;
-    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
-    l.q.x0 = 0x81; l.q.y0 = 0xD5;
-    l.q.x1 = 0x86; l.q.y1 = 0xD5;
-    l.q.x2 = 0x81; l.q.y2 = 0x17D;
-    l.q.x3 = 0x86; l.q.y3 = 0x17D;
-    l.q.r2 = 0xFF; l.q.g2 = 0xFF; l.q.b2 = 0xFF;
-    l.q.r3 = 0xFF; l.q.g3 = 0xFF; l.q.b3 = 0xFF;
-    D_800DD9D0->f8 = func_800D94C4(&l.q, D_800DD9D0->f8, D_800DD9DC->f10);
+    gradient.quad.semi = 0;
+    gradient.quad.x0 = 0x5A; gradient.quad.y0 = 0xD5;
+    gradient.quad.x1 = 0x5F; gradient.quad.y1 = 0xD5;
+    gradient.quad.x2 = 0x5A; gradient.quad.y2 = 0x17D;
+    gradient.quad.x3 = 0x5F; gradient.quad.y3 = 0x17D;
+    gradient.quad.r0 = 0; gradient.quad.g0 = 0; gradient.quad.b0 = 0;
+    gradient.quad.r1 = 0; gradient.quad.g1 = 0; gradient.quad.b1 = 0;
+    gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0; gradient.quad.b2 = 0;
+    gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0; gradient.quad.b3 = 0;
+    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    gradient.quad.x0 = 0x66; gradient.quad.y0 = 0xD5;
+    gradient.quad.x1 = 0x6B; gradient.quad.y1 = 0xD5;
+    gradient.quad.x2 = 0x66; gradient.quad.y2 = 0x17D;
+    gradient.quad.x3 = 0x6B; gradient.quad.y3 = 0x17D;
+    gradient.quad.r2 = 0; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0;
+    gradient.quad.r3 = 0; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0;
+    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    gradient.quad.x0 = 0x71; gradient.quad.y0 = 0xD5;
+    gradient.quad.x1 = 0x76; gradient.quad.y1 = 0xD5;
+    gradient.quad.x2 = 0x71; gradient.quad.y2 = 0x17D;
+    gradient.quad.x3 = 0x76; gradient.quad.y3 = 0x17D;
+    gradient.quad.r2 = 0; gradient.quad.g2 = 0; gradient.quad.b2 = 0xFF;
+    gradient.quad.r3 = 0; gradient.quad.g3 = 0; gradient.quad.b3 = 0xFF;
+    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    gradient.quad.x0 = 0x81; gradient.quad.y0 = 0xD5;
+    gradient.quad.x1 = 0x86; gradient.quad.y1 = 0xD5;
+    gradient.quad.x2 = 0x81; gradient.quad.y2 = 0x17D;
+    gradient.quad.x3 = 0x86; gradient.quad.y3 = 0x17D;
+    gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0xFF;
+    gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0xFF;
+    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
 }
 
 void func_800DBD20(s16 x, s16 y, s32 arg2)

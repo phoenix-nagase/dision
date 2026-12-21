@@ -167,6 +167,16 @@ typedef struct {
     u8 r3, g3, b3, pad1F;
 } GQuad;
 
+/* All three gradient callers reserve 0x30 bytes. Only the first 0x20
+ * pass to the packet writers. The remaining stack space has no known use. */
+typedef struct {
+    GQuad quad;
+    u8 unknown[16]; /* FAKE(pad): shared frame extent at CD9A8, CDB64 and DBB30 */
+} MenuGradient;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuGradient) == 0x30, "gradient workspace");
+#endif
+
 /* The text drawing state, 0x4C bytes. */
 typedef struct {
     POLY_FT4 *f0[2]; /* 1000 packets each */
