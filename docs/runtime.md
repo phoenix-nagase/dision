@@ -612,3 +612,10 @@ Equal indices leave both animation counters running. The cue record
 at `800C7190` resets its voice and sound IDs to 255 and its countdown
 to -1. The four-byte gaps following the spatial audio, panel and cue
 records remain separate.
+
+### Resident stream and drawing state
+
+- At 8005860C the stream state takes 0xD8 bytes, followed by the payload rounded up to a multiple of four. The caller writes a 32-byte parameter block. The reader consumes the low byte of the mode word and three other words. Keep the eight trailing halfwords separate from the payload. In blocking mode 8005889C allows 121 unsuccessful polls, each with a frame wait. Timeout sets the byte at +0xA0 and returns the same value as success. Nonblocking mode polls once without a wait.
+- 8005E2C0 allocates two HUD packet buffers of 0x424 bytes each. The final two sprites and two lines occupy the last 0x48 bytes. 8005E40C also advances an external cursor by this full size. In 80067088 each draw record saves the starting cursor and two intermediate cursors. The third helper returns the start for the next record.
+- 800685C0 takes the first free bit in a 32-slot effect mask. Each slot spans 0xA4 bytes. The byte tables at +8, +0x48 and +0x88 track slot by owner, count by kind and count by owner. Owner -1 selects the slot's own position for both vector pointers. For other owners, bit 5 selects the second owner mask. The audio path reads the position of owner zero's slot. 80067144 appends active effects with nonzero display IDs and terminates the combined list with 0xFF. When both display bits are set the second overrides the first.
+- 80067144 reads the effect pool pointer by absolute address. The allocators starting at 80068454 use GP-relative loads. Splitting there with the normal table at 800245C8 reproduces both forms. This is a working boundary for jpn1. The physical addresses and 32-bit pointer sizes are target details.

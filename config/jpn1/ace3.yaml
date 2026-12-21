@@ -85,6 +85,7 @@ segments:
       - [0x14370, .rodata, game_80056AC8]
       - [0x143CC, pad]  # align the following object to eight bytes
       - [0x143D0, .rodata, game_800581C4]
+      - [0x145C8, .rodata, game_80068454]
       - [0x14630, .rodata, game_8006CCE0]
       - [0x146E0, .rodata, game_80073928]
       - [0x1479C, .rodata, game_8007F9E8]
@@ -129,6 +130,7 @@ segments:
       - [0x3DC38, c, game_8004DC38]
       - [0x46AC8, c, game_80056AC8]
       - [0x481C4, c, game_800581C4]
+      - [0x58454, c, game_80068454]
       - [0x5CCE0, c, game_8006CCE0]
       - [0x63928, c, game_80073928]
       - [0x6F9E8, c, game_8007F9E8]

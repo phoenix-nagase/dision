@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 666816,
-"total_data": 1230099,
-"matched_data": 410079,
+"matched_code": 669036,
+"total_data": 1230098,
+"matched_data": 410078,
 "total_functions": 3049,
-"matched_functions": 2253,
+"matched_functions": 2260,
 "complete_code": 19992,
 "complete_data": 87743,
-"total_units": 351,
+"total_units": 352,
 "complete_units": 149,
-"fuzzy_match_percent": 68.18717277486911,
-"matched_code_percent": 68.18717277486911,
-"matched_data_percent": 33.33707286974463,
-"matched_functions_percent": 73.89307969826173,
+"fuzzy_match_percent": 68.41418520942409,
+"matched_code_percent": 68.41418520942409,
+"matched_data_percent": 33.33701867656073,
+"matched_functions_percent": 74.12266316825189,
 "complete_code_percent": 2.044339005235602,
-"complete_data_percent": 7.133003116009362
+"complete_data_percent": 7.133008914736875
 },
 "units": [
 {
@@ -13562,16 +13562,16 @@
 {
 "name": "ace3/game_800581C4",
 "measures": {
-"fuzzy_match_percent": 77.30168467745742,
-"total_code": 84764,
-"matched_code": 65524,
-"matched_code_percent": 77.30168467745742,
-"total_data": 664,
-"matched_data": 584,
-"matched_data_percent": 87.95180722891567,
-"total_functions": 172,
-"matched_functions": 124,
-"matched_functions_percent": 72.09302325581395,
+"fuzzy_match_percent": 80.4205946337926,
+"total_code": 66192,
+"matched_code": 53232,
+"matched_code_percent": 80.4205946337926,
+"total_data": 559,
+"matched_data": 479,
+"matched_data_percent": 85.68872987477639,
+"total_functions": 118,
+"matched_functions": 90,
+"matched_functions_percent": 76.27118644067797,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -13587,7 +13587,7 @@
 },
 {
 "name": ".rodata",
-"size": 528,
+"size": 423,
 "fuzzy_match_percent": 100.0
 },
 {
@@ -13621,7 +13621,7 @@
 {
 "name": "func_8005860C",
 "size": 160,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147845644
 }
@@ -13669,7 +13669,7 @@
 {
 "name": "func_8005889C",
 "size": 156,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147846300
 }
@@ -13773,7 +13773,7 @@
 {
 "name": "func_8005B308",
 "size": 476,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147857160
 }
@@ -13965,7 +13965,7 @@
 {
 "name": "func_8005E2C0",
 "size": 92,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147869376
 }
@@ -14509,7 +14509,7 @@
 {
 "name": "func_80067088",
 "size": 188,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147905672
 }
@@ -14517,7 +14517,7 @@
 {
 "name": "func_80067144",
 "size": 572,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147905860
 }
@@ -14545,7 +14545,45 @@
 "metadata": {
 "virtual_address": 2147910452
 }
+}
+],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/game_800581C4.c"
+}
 },
+{
+"name": "ace3/game_80068454",
+"measures": {
+"fuzzy_match_percent": 78.13913418048675,
+"total_code": 18572,
+"matched_code": 14512,
+"matched_code_percent": 78.13913418048675,
+"total_data": 104,
+"matched_data": 104,
+"matched_data_percent": 100.0,
+"total_functions": 54,
+"matched_functions": 41,
+"matched_functions_percent": 75.92592592592592,
+"complete_code": 0,
+"complete_code_percent": 0.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 104,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [
 {
 "name": "func_80068454",
 "size": 128,
@@ -14565,7 +14603,7 @@
 {
 "name": "func_800685C0",
 "size": 576,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147911104
 }
@@ -14985,7 +15023,7 @@
 "progress_categories": [
 "ace3"
 ],
-"source_path": "src/ace3/game_800581C4.c"
+"source_path": "src/ace3/game_80068454.c"
 }
 },
 {
@@ -36951,21 +36989,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 377928,
-"total_data": 202194,
-"matched_data": 165086,
+"matched_code": 380148,
+"total_data": 202193,
+"matched_data": 165085,
 "total_functions": 1726,
-"matched_functions": 1207,
+"matched_functions": 1214,
 "complete_code": 12672,
 "complete_data": 61464,
-"total_units": 182,
+"total_units": 183,
 "complete_units": 84,
-"fuzzy_match_percent": 66.66384437906144,
-"matched_code_percent": 66.66384437906144,
-"matched_data_percent": 81.64732880303075,
-"matched_functions_percent": 69.93047508690614,
+"fuzzy_match_percent": 67.0554367842855,
+"matched_code_percent": 67.0554367842855,
+"matched_data_percent": 81.64723803494681,
+"matched_functions_percent": 70.33603707995366,
 "complete_code_percent": 2.2352517833329806,
-"complete_data_percent": 30.398528146235794
+"complete_data_percent": 30.398678490353277
 }
 },
 {

@@ -255,10 +255,11 @@ void func_800660F8(Unk80063E4C *arg0, s32 arg1);
 int func_800662B4(void);
 void func_80066590(Unk80063E4C *arg0);
 u_long *func_80066A9C(s32 arg0, s32 *arg1, s32 *arg2, u_long *arg3);
-void func_80066C18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+u_long *func_80066C18(s32 frac, s32 weight, s32 *base, s32 *a, s32 *b,
+                      u_long *out, u_long *scratch);
 void func_80066C80(Unk80066C80 *arg0, Unk1F800000 *arg1);
 void func_80066DCC(Unk80066DCC *arg0, Unk1F800000 *arg1);
-void func_80067088(void *arg0, Unk1F800000 *arg1);
+void func_80067088(DrawParts *arg0, Unk1F800000 *arg1);
 Unk80067380 *func_80067144(Unk80067380 *arg0);
 extern Unk80067380 *func_80067380(Unk80067380 *arg0);
 void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *arg4, void *arg5, s32 *arg6);
