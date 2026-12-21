@@ -219,6 +219,26 @@ per executable at `80194948` and `800B4834` respectively for boot and
 ACE3. Both transfer in chunks of up to 1,024 bytes. These buffers and
 the interrupt environments are zero-filled in the disc images.
 
+## SPU allocation and address checks
+
+Boot passes 32 to `SpuInitMalloc` with storage at `801CECA0`. The
+allocator searches indices 0 through 31. Splitting the final block
+writes its successor at index 32, so the buffer holds 33 eight-byte
+records. The initial tail starts at 0x1010 and extends to 0x80000
+with the normal shift of three. The table pointer is local to each
+program. ACE3 clears it during initialization.
+
+Both address queries skip free records and stop at the tail. They
+return true if any allocated block starts at or beyond the query
+or extends past it. An address in a gap before an allocated block
+therefore returns true. The variant with a trailing underscore shifts
+the query into byte units first. Preserve the exclusive upper bound
+when testing a reverb work area.
+
+At `801CEDA8`, boot clears ten halfwords. `SpuSetKey` uses the first
+four for pending key changes. The following 12 bytes before the PAD
+state have no established role.
+
 ## Overlay 4 indexed image
 
 The call at `800CEE4C` passes `800CF4D0` to the resident `uploadTim`

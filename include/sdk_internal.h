@@ -21,6 +21,20 @@ typedef struct {
     unsigned char b[4];
 } B4;
 
+/* LIBSPU keeps one extra entry for the unallocated tail. */
+typedef struct {
+    u32 address;
+    u32 size;
+} SpuBlock;
+
+#define SPU_BLOCK_FREE 0x80000000U
+#define SPU_BLOCK_TAIL 0x40000000U
+#define SPU_BLOCK_ADDRESS 0x0FFFFFFFU
+
+extern int spuBlockLimit;
+extern int spuLastBlock;
+extern SpuBlock *spuBlocks;
+
 /* LIBPAD port record. PadChkMtap indexes these with a 0xF0 stride. */
 typedef struct {
     u8 count;

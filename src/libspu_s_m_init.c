@@ -1,3 +1,17 @@
 #include "common.h"
+#include "sdk_internal.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_s_m_init", SpuInitMalloc);
+extern int D_80194900;
+
+int SpuInitMalloc(int count, SpuBlock *blocks)
+{
+    if (count > 0) {
+        spuBlocks = blocks;
+        blocks[0].address = SPU_BLOCK_TAIL | 0x1010;
+        spuLastBlock = 0;
+        spuBlockLimit = count;
+        blocks[0].size = (0x10000U << D_80194900) - 0x1010;
+        return count;
+    }
+    return 0;
+}

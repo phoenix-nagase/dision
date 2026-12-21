@@ -302,6 +302,8 @@ segments:
       - [0xA0130, data]
       - [0xA2C18, .data, game_800581C4]
       - [0xA2C48, data]
+      - [0xA4824, .data, spu_allocator]
+      - [0xA4830, data]
       - [0xA4834, .data, spu_zero]
       - [0xA4C34, data]
       - [0xA50AC, .data, interrupt_state]
