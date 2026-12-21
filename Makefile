@@ -195,7 +195,9 @@ CDK_SDK     := libcd_sys libpad_padcmd libpad_padmain libpad_waitrc2 libspu_s_sr
                libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts
 CDK_ACE3    := libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
 CDK_MAIN    := libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
-CDK_OBJS    := $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
+# The pitch converters use CDK with ASPSX division checks.
+PITCH_OBJS  := $(BUILD)/src/ace3/libspu_s_n2p.c.o $(BUILD)/src/libspu_s_n2p.c.o
+CDK_OBJS    := $(PITCH_OBJS) $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
                $(CDK_ACE3:%=$(BUILD)/src/ace3/%.c.o) $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as

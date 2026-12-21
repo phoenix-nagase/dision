@@ -209,7 +209,8 @@ segments:
       - [0x74938, .data, spu_allocator]
       - [0x74944, data]
       - [0x74948, .data, spu_zero]
-      - [0x74D48, data]
+      - [0x74D48, .data, libspu_s_n2p]
+      - [0x74E60, data]
       - {start: 0x74F40, type: .sdata, name: game_801233E8, linker_section_order: .data}
       - [0x74F48, data]
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
