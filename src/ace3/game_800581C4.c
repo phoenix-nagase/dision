@@ -3974,9 +3974,144 @@ void func_80062828(int *a0, short *a1)
     } while (n > 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800628BC);
+/* Flat textured quads from six-word records. The fourth UV shares a word with the third. */
+int *func_800628BC(int *list, int *xy, int *words, int *table, int shift)
+{
+    int *out;
+    int i;
+    int *rec;
+    int n;
+    short *z;
+    unsigned int indices;
+    int i0, i1, i2;
+    int xy0;
+    int op;
+    int depth;
+    int *ot;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062A38);
+    out = words;
+    i = 0;
+    n = *list++;
+    rec = list;
+    z = (short *)(xy + 165);
+    for (; i < n; i++, rec += 6) {
+        indices = rec[1];
+        i0 = indices & 0xFF;
+        indices >>= 8;
+        i1 = indices & 0xFF;
+        xy0 = xy[i0];
+        gte_lwc2o(&xy[i1], 13, 0);
+        indices >>= 8;
+        i2 = indices & 0xFF;
+        gte_lwc2o(&xy[i2], 14, 0);
+        indices >>= 8;
+        gte_mtc2(xy0, 12);
+        depth = xy[indices];
+        gte_nclip_b();
+        gte_mfc2(op, 24);
+        gte_mtc2(depth, 12);
+        if (op <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        depth = (z[i0] + z[i1] + z[i2] + z[indices]) >> 2;
+        depth >>= shift;
+        if ((unsigned int)(depth - 0x10) >= 0x77E8) {
+            continue;
+        }
+        ot = (int *)((depth >> 3) * 4 + (unsigned long)table);
+        out[0] = *ot | 0x09000000;
+        *ot = (u32)(unsigned long)out << 8 >> 8;
+        words[1] = rec[2];
+        words[2] = xy0;
+        words[3] = rec[3];
+        gte_swc2o(out, 13, 0x10);
+        words[5] = rec[4];
+        gte_swc2o(out, 14, 0x18);
+        xy0 = rec[5];
+        words[7] = xy0;
+        xy0 = (unsigned int)xy0 >> 16;
+        gte_swc2o(out, 12, 0x20);
+        words[9] = xy0;
+        words += 10;
+        out += 10;
+    }
+    return out;
+}
+
+/* Gouraud textured quads from nine-word records. Test both windings before rejection. */
+int *func_80062A38(int *list, int *xy, int *words, int *table, int shift)
+{
+    int *out;
+    int i;
+    int *rec;
+    int n;
+    short *z;
+    unsigned int indices;
+    int i0, i1, i2;
+    int xy0;
+    int op;
+    int depth;
+    int *ot;
+
+    out = words;
+    i = 0;
+    n = *list++;
+    rec = list;
+    z = (short *)(xy + 165);
+    for (; i < n; i++, rec += 9) {
+        indices = rec[1];
+        i0 = indices & 0xFF;
+        indices >>= 8;
+        i1 = indices & 0xFF;
+        xy0 = xy[i0];
+        gte_lwc2o(&xy[i1], 13, 0);
+        indices >>= 8;
+        i2 = indices & 0xFF;
+        gte_lwc2o(&xy[i2], 14, 0);
+        indices >>= 8;
+        gte_mtc2(xy0, 12);
+        depth = xy[indices];
+        gte_nclip_b();
+        gte_mfc2(op, 24);
+        gte_mtc2(depth, 12);
+        if (op <= 0) {
+            gte_nclip_b();
+            gte_mfc2_n(op, 24);
+            if (op >= 0) {
+                continue;
+            }
+        }
+        depth = (z[i0] + z[i1] + z[i2] + z[indices]) >> 2;
+        depth >>= shift;
+        if ((unsigned int)(depth - 0x1F) >= 0x77D9) {
+            continue;
+        }
+        ot = (int *)((depth >> 3) * 4 + (unsigned long)table);
+        out[0] = *ot | 0x0C000000;
+        *ot = (u32)(unsigned long)out << 8 >> 8;
+        words[1] = rec[2];
+        words[2] = xy0;
+        words[3] = rec[6];
+        words[4] = rec[3];
+        gte_swc2o(out, 13, 0x14);
+        words[6] = rec[7];
+        words[7] = rec[4];
+        gte_swc2o(out, 14, 0x20);
+        xy0 = rec[8];
+        words[9] = xy0;
+        xy0 = (unsigned int)xy0 >> 16;
+        words[10] = rec[5];
+        gte_swc2o(out, 12, 0x2C);
+        words[12] = xy0;
+        words += 13;
+        out += 13;
+    }
+    return out;
+}
 
 /* The projected vertices of one model part and the packet state, as the
    quad and triangle writers below take them: the scratchpad block again
@@ -4013,7 +4148,7 @@ typedef struct {
     void (*f34)(Unk1F800000 *);
 } PartRecord;
 
-void func_80062D68(Unk1F800000 *);
+void func_80062D68(PartDraw *);
 void func_80062EC8(PartDraw *);
 
 void func_80062BD4(void *arg0, Unk1F800000 *arg1)
@@ -4073,14 +4208,89 @@ void func_80062BD4(void *arg0, Unk1F800000 *arg1)
             gte_sho(t, h, 4);
         } while (n > 0);
         arg1->f8 = rec->f10->f14;
-        func_80062D68(arg1);
+        func_80062D68((PartDraw *)arg1);
         arg1->f8 = rec->f10->f18;
         func_80062EC8((PartDraw *)arg1);
     }
 }
 #undef rec
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80062D68);
+/* Gouraud textured triangles from eight-word records. Use the full MAC0 result for depth. */
+void func_80062D68(PartDraw *s)
+{
+    u_long *out;
+    s32 *words;
+    int i;
+    s32 *xy;
+    s32 *rec;
+    int n;
+    u_long *ot;
+    s16 *z;
+    u_int w;
+    int i0;
+    int i1;
+    int a;
+    int op, depth, slot;
+    u_long *link;
+
+    i = 0;
+    xy = s->sxy;
+    rec = s->list + 1;
+    out = s->prim;
+    n = s->list[0];
+    ot = s->ot;
+    z = s->sz;
+    words = (s32 *)out;
+    for (; i < n; i++, rec += 8) {
+        w = rec[1];
+        i0 = w & 0xFF;
+        w >>= 8;
+        i1 = w & 0xFF;
+        w >>= 8;
+        gte_lwc2o(&xy[i0], 12, 0);
+        gte_lwc2o(&xy[i1], 13, 0);
+        gte_lwc2o(&xy[w], 14, 0);
+        gte_nclip();
+        gte_mfc2_n(op, 24);
+        if (op <= 0) {
+            continue;
+        }
+        a = z[i0];
+        i0 = z[i1];
+        w = z[w];
+        gte_mtc2(a, 17);
+        gte_mtc2(i0, 18);
+        gte_mtc2(w, 19);
+        gte_avsz3();
+        gte_mfc2(depth, 24);
+        slot = depth >> (s->shift + 10);
+        if ((u_int)(slot - 0x1F) >= 0x77D9) {
+            continue;
+        }
+        slot = slot >> 3;
+        link = ot + slot;
+        out[0] = *link | 0x09000000;
+        *link = (u32)(unsigned long)out << 8 >> 8;
+        a = rec[2];
+        i0 = rec[5];
+        w = rec[3];
+        words[1] = a;
+        gte_swc2o(out, 12, 8);
+        words[3] = i0;
+        words[4] = w;
+        a = rec[6];
+        i0 = rec[4];
+        w = rec[7];
+        gte_swc2o(out, 13, 0x14);
+        words[6] = a;
+        words[7] = i0;
+        gte_swc2o(out, 14, 0x20);
+        words[9] = w;
+        words += 10;
+        out += 10;
+    }
+    s->prim = out;
+}
 
 /* Textured, shaded quads (POLY_GT4) from nine-word records: four vertex
    indices in one word, then the colour and texture words of the packet. A
