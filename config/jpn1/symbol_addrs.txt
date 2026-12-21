@@ -357,3 +357,4 @@ D_801229E4 = 0x801229E4; // force_not_migration:True
 sendPadActInfoQuery = 0x80135900; // type:func
 sendPadModeCommand = 0x80135E00; // type:func
 tryCdInit = 0x801294E8; // type:func
+consoleBuffer = 0x801CB650; // size:0x20

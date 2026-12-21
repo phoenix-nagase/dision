@@ -1,9 +1,10 @@
 #include "common.h"
+#include "psyq/stdio.h"
 
-extern int _putchar(int);
-extern int _putchar_flash(void); /* PROTO: puts passes through the final register, unused by callers. */
+extern void _putchar(signed char);
+extern void _putchar_flash(void);
 
-int puts(const char *s)
+void puts(const char *s)
 {
     signed char c;
 
@@ -13,5 +14,5 @@ int puts(const char *s)
     while ((c = *s++) != 0)
         _putchar(c);
 
-    return _putchar_flash();
+    _putchar_flash();
 }

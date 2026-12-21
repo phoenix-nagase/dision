@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/stdio.h"
 
 /* LIBETC VSYNC.OBJ. Its two strings are arrays placed in .rodata by name:
    cc1 writes a literal under `.rdata`, which today's gas aligns to 16 bytes
@@ -11,7 +12,6 @@ static const char D_80024AE4[] __attribute__((section(".rodata"))) = "VSync: tim
 static const char rcsid[] __attribute__((section(".rodata"))) =
     "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $";
 
-int puts(const char *s);
 void ChangeClearPAD(int a);
 void ChangeClearRCnt(int a, int b);
 extern volatile unsigned int *D_800B503C;   /* GPU status register */
