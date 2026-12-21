@@ -1084,7 +1084,7 @@ void func_8003C5B0(Unk80063E4C *arg0)
     func_8003DE5C();
     func_8003C690();
     if (D_800BCE60->f95A == 0 && (D_800BCE60->input.buttons & 0x8000)) {
-        func_8003E69C();
+        drawRadarMap();
         func_8003CB90();
     }
 }
@@ -1485,9 +1485,185 @@ s32 emitRadarBlip(RadarBlip *blip)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003E274);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003E69C);
+int projectRadarPoint(void *st, short *out, unsigned short *in);
 
-int func_8003EC0C(void *st, short *out, unsigned short *in)
+u8 radarMapU[8] = { 0, 8, 56, 0, 56, 0, 56, 0 };
+u8 radarMapV[8] = { 8, 0, 8, 0, 0, 56, 56, 0 };
+u8 radarMapWidth[8] = { 8, 48, 8, 8, 8, 8, 8, 0 };
+u8 radarMapHeight[8] = { 48, 64, 48, 8, 8, 8, 8, 0 };
+
+#define RADAR_SIN(a) ((s16)angleSinTable[(a) & 0x3FFF] >> 10)
+#define RADAR_COS(a) ((s16)angleSinTable[((a) & 0x3FFF) + 0x1000] >> 10)
+
+void drawRadarMap(void)
+{
+    s16 out[2];
+    s16 in[2];
+    Unk800BCE4C *o;
+    TILE *t;
+    s32 i;
+    s32 x, z;
+    s16 cx, cy;
+    POLY_FT4 *q;
+    POLY_F4 *f;
+    s32 ang;
+    s16 ox, oy;
+
+    o = D_800BCE5C[0];
+    x = (o->f8.vx >> 23) + 0x80;
+    z = (-o->f8.vz >> 23) + 0x80;
+    if (x >= 0x100) {
+        x = 0xFF;
+    }
+    if (x < 0) {
+        x = 0;
+    }
+    if (z >= 0x100) {
+        z = 0xFF;
+    }
+    if (z < 0) {
+        z = 0;
+    }
+    if (x < 0x40) {
+        in[0] = 0;
+    } else if (x > 0xC0) {
+        in[0] = 0x80;
+    } else {
+        in[0] = x - 0x40;
+    }
+    if (z < 0x40) {
+        in[1] = 0;
+    } else if (z > 0xC0) {
+        in[1] = 0x80;
+    } else {
+        in[1] = z - 0x40;
+    }
+    ox = in[0] / 2;
+    oy = in[1] / 2;
+    for (i = 0, q = PKT->fCD4; i < 7; i++, q++) {
+        q->u0 = radarMapU[i] + ox;
+        q->v0 = radarMapV[i] + oy;
+        q->u1 = radarMapU[i] + ox + radarMapWidth[i];
+        q->v1 = radarMapV[i] + oy;
+        q->u2 = radarMapU[i] + ox;
+        q->v2 = radarMapV[i] + oy + radarMapHeight[i];
+        q->u3 = radarMapU[i] + ox + radarMapWidth[i];
+        q->v3 = radarMapV[i] + oy + radarMapHeight[i];
+    }
+    {
+        SPRT *s = &PKT->fFFC;
+        s32 frame;
+
+        projectRadarPoint(&o->f8, out, (u16 *)in);
+        cx = out[0] + 0x60;
+        cy = out[1] + 0x38;
+        s->x0 = cx - 4;
+        s->y0 = cy - 4;
+        frame = (((u32)(0x4200 - (o->f18.vy & 0x3FFF)) >> 7) & 0x78) - 0x80;
+        s->u0 = frame;
+        s->v0 = 0x3B;
+        ang = (0x1AAC - o->f18.vy) & 0x3FFF;
+    }
+    for (i = 0, f = PKT->fFCC; i < 2; i++, f++) {
+        s32 s0, c0, s1, c1, s2, c2;
+
+        s0 = RADAR_SIN(ang);
+        c0 = RADAR_COS(ang);
+        ang = (ang + 0x2AA) & 0x3FFF;
+        s1 = RADAR_SIN(ang);
+        c1 = RADAR_COS(ang);
+        ang = (ang + 0x2AA) & 0x3FFF;
+        f->x0 = cx + s0;
+        f->y0 = cy + c0;
+        f->x1 = cx;
+        f->y1 = cy;
+        f->x2 = cx + s1;
+        f->y2 = cy + c1;
+        s2 = RADAR_SIN(ang);
+        c2 = RADAR_COS(ang);
+        f->x3 = cx + s2;
+        f->y3 = cy + c2;
+    }
+    /* Emit flagged targets before the translucent side markers. */
+    t = &PKT->f518[HUD->fC];
+    for (i = 2; i < 0x40; i++) {
+        o = D_800BCE5C[i];
+        if (~D_800C6FD0[i] & 0x100) {
+            continue;
+        }
+        if (~o->f0 & 0x4000) {
+            continue;
+        }
+        if (~D_800C6FD0[i] & 1) {
+            continue;
+        }
+        if (~D_800C6FD0[i] & 0x2000) {
+            continue;
+        }
+        if (projectRadarPoint(&o->f8, out, (u16 *)in) < 0) {
+            continue;
+        }
+        t->x0 = out[0] + 0x60;
+        t->y0 = out[1] + 0x38;
+        t->r0 = 0xFF;
+        t->g0 = 0x40;
+        t->b0 = 0x40;
+        t->w = 2;
+        t->h = 2;
+        t->code &= ~2;
+        t->x0--;
+        t->y0--;
+        HUD->fC++;
+        t++;
+    }
+    for (i = 2; i < 0x40; i++) {
+        o = D_800BCE5C[i];
+        if (D_800C6FD0[i] & 0x100) {
+            continue;
+        }
+        if (~o->f0 & 0x4000) {
+            continue;
+        }
+        if (~D_800C6FD0[i] & 1) {
+            continue;
+        }
+        if (~D_800C6FD0[i] & 0x2000) {
+            continue;
+        }
+        if (projectRadarPoint(&o->f8, out, (u16 *)in) < 0) {
+            continue;
+        }
+        t->x0 = out[0] + 0x60;
+        t->y0 = out[1] + 0x38;
+        if (o->f0 & 0x40) {
+            t->r0 = 0;
+            t->g0 = 0;
+            t->b0 = 0xFF;
+            t->w = 2;
+            t->h = 2;
+        } else if (o->f0 & 0x100) {
+            t->r0 = 0xFF;
+            t->g0 = 0xFF;
+            t->b0 = 0;
+            t->w = 2;
+            t->h = 2;
+        } else {
+            t->r0 = 0x40;
+            t->g0 = 0x40;
+            t->b0 = 0x40;
+            t->w = 2;
+            t->h = 2;
+        }
+        t->code |= 2;
+        HUD->fC++;
+        t++;
+    }
+}
+
+#undef RADAR_SIN
+#undef RADAR_COS
+
+int projectRadarPoint(void *st, short *out, unsigned short *in)
 {
     int r1, r2, s, d;
 
@@ -1580,7 +1756,7 @@ void func_8003EF40(void)
 void func_8003EFE0(Unk80063E4C *arg0)
 {
     func_8003F018();
-    func_8003F520();
+    drawTargetMarkers();
     func_80040E70();
     func_8003F054();
 }
@@ -1693,7 +1869,116 @@ void func_8003F2CC(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003F520);
+s32 drawHeadingArrow(s32 slot);
+void func_80040740(s32 kind, s32 x, s32 y);
+s32 func_8003FA80(s32 slot, u32 colour);
+void func_8003FD48(s32 slot, s32 colour);
+void func_800401AC(s32 slot, s32 colour);
+
+void func_8004084C(s32, s32, s32);
+void func_80040900(s32, s32, s32);
+
+void drawTargetMarkers(void)
+{
+    s32 i;
+    Unk800C67A0 *m;
+    Unk800C6ED0 *d;
+    s32 colour;
+    s16 x0, x1, y0, y1;
+    s32 dist;
+    s32 tens, hundreds;
+    SPRT *spr;
+
+    for (i = 0; i < 0x40; i++) {
+        if (!(D_800C6FD0[i] & 0x1000)) {
+            continue;
+        }
+        m = D_800C67A0[i];
+        if (m == 0) {
+            continue;
+        }
+        if (m->f0 == 0) {
+            continue;
+        }
+        if (m->f0 == 1) {
+            colour = 0xFF00;
+        } else if (m->f0 == 2) {
+            colour = 0;
+            if (D_800C6D60.f0 & 2) {
+                colour = 0x40FF40;
+            }
+        } else if (m->f0 == 3) {
+            colour = 0xFF;
+        }
+        if ((D_800C6FD0[i] & 0x40000) && m->f5 != 1) {
+            x0 = m->f8 - m->f6;
+            x1 = m->f8 + m->f6;
+            y0 = m->fA - 4;
+            y1 = m->fA - 4;
+        } else {
+            x0 = m->f8 - m->f6;
+            x1 = m->f8 + m->f6;
+            y0 = m->fA - m->f6 - 4;
+            y1 = m->fA + m->f6;
+        }
+        if (m->f0 != 1) {
+            d = D_800C6ED0[i];
+            if (d == 0) {
+                continue;
+            }
+            if (D_800C6FD0[i] & 0x400) {
+                drawHeadingArrow(i);
+            }
+            dist = d->f4 >> 2;
+            spr = &((Unk800BCFBC *)D_800BCFBC)->f1508[D_800BCFB8[5]];
+            func_8003B7B0(dist / 1000, x1 + 2, y1, 2, spr, 0);
+            D_800BCFB8[5]++;
+            spr++;
+            hundreds = dist / 100;
+            func_8003B7B0(hundreds % 10, x1 + 7, y1, 2, spr, 0);
+            D_800BCFB8[5]++;
+            spr++;
+            tens = dist / 10;
+            func_8003B7B0(tens % 10, x1 + 0xC, y1, 2, spr, 0);
+            D_800BCFB8[5]++;
+            spr++;
+            func_8003B7B0(dist % 10, x1 + 0x11, y1, 2, spr, 0);
+            D_800BCFB8[5]++;
+            func_8004084C(m->f3, x0, y0);
+        }
+        if (m->f4 != 0xFF) {
+            func_80040900(m->f4, x1, y0);
+        }
+        if (m->f5 == 1) {
+            func_80040740(m->f5, x0, y1);
+        } else if (m->f5 == 2) {
+            func_80040740(m->f5, x0, y1);
+        } else if (m->f5 == 3) {
+            colour = 0xFF4000;
+            func_8004084C(m->f3, x0, y0);
+            func_80040740(m->f5, x0, y1);
+        }
+        if ((D_800C6FD0[i] & 0x40000) && m->f0 == 1) {
+            func_8004084C(m->f3, x0, y0);
+            continue;
+        }
+        if (D_800BCEB4->f0 & 4) {
+            func_800401AC(i, colour);
+        } else {
+            switch (m->f2 & 0xF) {
+            case 1:
+                func_8003FA80(i, colour);
+                break;
+            case 2:
+                func_8003FD48(i, colour);
+                break;
+            case 3:
+                func_800401AC(i, colour);
+                break;
+            }
+        }
+    }
+}
 
 /* Queues the target marker for entity idx: two L shapes, or four corner
  * brackets, as three-point lines. Returns 1 when there is nothing to draw;

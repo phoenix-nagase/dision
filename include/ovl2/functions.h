@@ -67,7 +67,7 @@ extern void func_800CF564(int);
 extern void func_800CF640(int);
 extern void func_800D0830(int pg);
 extern void func_800D0970(int pg);
-extern void func_800DE79C(void);
+extern void initMenuGrid(void);
 extern void setDrawScriptBank(int, int, int);
 extern void func_800E11F4(int, int);
 extern void func_800E38DC(int, int);

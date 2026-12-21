@@ -51,7 +51,7 @@ void func_800DE924(void)
     for (j = 0; j < 0x40; j++) {
         ((char *)P[0x17])[j] = 0;
     }
-    func_800DE79C();
+    initMenuGrid();
     P[7] = 0;
 #undef P
 }

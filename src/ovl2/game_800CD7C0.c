@@ -601,7 +601,7 @@ void func_800CF364(void)
     OVL2_GS->f7D = 1;
     func_800DEE08(1, 1, 0, 0x28);
     func_800DEE08(2, 1, 0, 0x28);
-    func_800DE79C();
+    initMenuGrid();
     func_800E11F4(1, 0);
     func_800DECA8(0, 2);
     if (OVL2_GS->f7E == 4) {

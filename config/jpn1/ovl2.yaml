@@ -86,6 +86,7 @@ segments:
       - [0x3DDA8, data]
       - [0x3EC84, .data, menu_steps]
       - [0x3EC98, data]
+      - [0x3ED44, .data, menu_grid_masks]
       - [0x3EDC4, .data, menu_timer_bits]
       - [0x3EEC4, .data, segment_transforms]
       - [0x3EEDC, data]
