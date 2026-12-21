@@ -406,7 +406,7 @@ extern u_long *func_80083FE0(u_long *, u_long *);
 u_long *func_80084560(u_long *arg0, u_long *arg1, s32 arg2);
 extern u_long *func_800847A8(u_long *ot, u_long *buf, RECT *r, int dp);
 extern int func_8008488C(int, int, int);
-extern void func_800849EC(void);
+extern void resetEffectPools(void);
 void initEffectNoise(Unk800BCF90 *);
 void func_80084D04(void *, s32);
 void func_80084E6C(VECTOR *, VECTOR *);

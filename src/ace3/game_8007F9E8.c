@@ -14,10 +14,13 @@ _Static_assert(sizeof(Unk800BCF90_3968) == 0x1C, "effect line stride");
 _Static_assert(__builtin_offsetof(Unk800BCF90, packedNoise) == 0x420, "packed noise");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f5C8) == 0x5C8, "effect pool +0x5C8");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f600) == 0x600, "effect pool +0x600");
-_Static_assert(__builtin_offsetof(Unk800BCF90, f1098) == 0x1098, "effect pool +0x1098");
+_Static_assert(__builtin_offsetof(Unk800BCF90, particleMasks) == 0x1098, "effect pool +0x1098");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f33C0) == 0x33C0, "effect pool +0x33C0");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3948) == 0x3948, "effect pool +0x3948");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3964) == 0x3964, "effect pool +0x3964");
+_Static_assert(__builtin_offsetof(Unk800BCF90, particles) == 0x10C0, "particles");
+_Static_assert(__builtin_offsetof(Unk800BCF90, bursts) == 0x33C4, "bursts");
+_Static_assert(__builtin_offsetof(Unk800BCF90, callbacks) == 0x36C8, "callbacks");
 #endif
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
@@ -41,7 +44,9 @@ typedef struct {
     u16 value18, value16;
 } EffectPreset;
 
-const EffectPreset effectPresets[] = {
+typedef struct { EffectPreset items[11]; } EffectPresetSet;
+
+const EffectPresetSet effectPresets = {{
     {20, 0x0F, 30, 0x1403, 0x0183},
     {40, 0x1F, 60, 0x1303, 0x0185},
     {150, 0x7F, 72, 0x1400, 0x018C},
@@ -53,7 +58,31 @@ const EffectPreset effectPresets[] = {
     {500, 0xFF, 40, 0x1C04, 0x0083},
     {200, 0x3F, 30, 0x1A04, 0x0084},
     {30, 0x0F, 30, 0x1403, 0x0185},
+}};
+
+typedef struct {
+    u8 kind, threshold;
+    u16 clut;
+    s16 radius, scale;
+} FlareLayer;
+
+FlareLayer flareLayers[] = {
+    {0, 48, 0x4356, 46, -4500},
+    {1, 16, 0x42D6, 22, -3600},
+    {3, 48, 0x4256, 8, -2700},
+    {1, 32, 0x4296, 16, -2100},
+    {2, 52, 0x4296, 6, -1700},
+    {2, 40, 0x4296, 9, -1400},
+    {3, 48, 0x4256, 3, -900},
+    {3, 28, 0x4256, 2, 400},
+    {1, 56, 0x4296, 9, 2000},
+    {1, 0, 0x4316, 14, 2800},
 };
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(effectPresets) == 0x58, "preset copy");
+_Static_assert(sizeof(flareLayers) == 0x50, "flare layers");
+#endif
 
 void func_80083764(int *, int);
 void func_80083554(int *, int);
@@ -141,7 +170,105 @@ Unk800BCF90_33C0 *func_8007FDB4(s32 *p, int n, int stride)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FE28);
+void func_8007FE28(void *arg0, int type)
+{
+    Unk800BCF90_60C *e;
+    Unk800BCF90_1098 *q;
+    s32 x, y, z;
+    s32 r;
+    s32 n;
+    s32 v;
+
+    if ((u32)type > 5) {
+        return;
+    }
+    x = ((s32 *)arg0)[0];
+    y = ((s32 *)arg0)[1];
+    z = ((s32 *)arg0)[2];
+    e = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (e != 0) {
+        e->f0 = 0x8FFFF;
+        r = 0x32;
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        e->f16 = 0;
+        if (type == 2) {
+            r = 0x64;
+        }
+        e->f18 = 0x100;
+        e->f1A = r + (rand() & 0x1F);
+    }
+    n = 2;
+    if (type == 2) {
+        n = 5;
+    }
+    for (; n > 0; n--) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        if (q == 0) {
+            break;
+        }
+        q->f0 = 0;
+        q->f2 = n + 0x1D;
+        r = rand();
+        q->f4 = x + (((r & 0x7F) - 0x40) * 1024);
+        q->f8 = y + ((((r >> 3) & 0x7F) - 0x40) * 1024);
+        q->fC = z + ((((r >> 6) & 0x7F) - 0x40) * 1024);
+        r = (r >> 8) | (r << 7);
+        q->f10 = (r & 0x7F) - 0x40;
+        q->f12 = ((r >> 3) & 0x7F) - 0x50;
+        q->f14 = ((r >> 6) & 0x7F) - 0x40;
+        if (n == 1) {
+            v = 0x1604;
+            q->f18 = v;
+            v = (r & 0x3F) + 0x6E;
+            q->f1A = v;
+            q->f16 = 0;
+            v = 0x91;
+        } else {
+            s32 t = (r & 3) + 0xB;
+
+            v = n + t;
+            q->f1A = v;
+            v = 0x188;
+            q->f18 = 0;
+        }
+        q->f16 = v;
+    }
+    if ((u32)type < 3) {
+        return;
+    }
+    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    if (q == 0) {
+        return;
+    }
+    switch ((u32)type) {
+    case 3:
+        *(s32 *)&q->f0 = 0xE0001;
+        q->f18 = 0x801;
+        q->f1A = (rand() & 0x1F) + 0x90;
+        break;
+    case 4:
+        *(s32 *)&q->f0 = 0x120001;
+        q->f18 = 0xC00;
+        q->f1A = (rand() & 0x1F) + 0xB8;
+        break;
+    default:
+    case 5:
+        *(s32 *)&q->f0 = 0x120001;
+        q->f18 = 0xC03;
+        q->f1A = (rand() & 0x1F) + 0xB8;
+        break;
+    }
+    q->f4 = x;
+    q->f8 = y;
+    q->fC = z;
+    r = rand();
+    q->f10 = (r & 0x3F) - 0x20;
+    q->f12 = ((r >> 3) & 0x3F) - 0x84;
+    q->f14 = ((r >> 6) & 0x3F) - 0x20;
+    q->f16 = 0x90;
+}
 
 void func_800800E0(void *a0, int a1)
 {
@@ -167,7 +294,7 @@ void func_80080140(void *arg0, int kind, int type)
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
     if ((u32)type >= 3) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             return;
         }
@@ -213,7 +340,7 @@ void func_80080140(void *arg0, int kind, int type)
                 e->f18 = 0x100;
                 e->f1A = (rand() & 0x7F) + 0x78;
                 for (i = 0; i < 4; i++) {
-                    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+                    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
                     if (q == 0) {
                         break;
                     }
@@ -326,7 +453,7 @@ void func_80080534(s32 *a0, s32 *a1)
     bz = (a1[2] >> 9) - 0x80;
     i = 0;
     do {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (!e)
             break;
         e->f0 = 0;
@@ -404,7 +531,7 @@ void func_800807A4(void *arg0, void *arg1, int arg2)
         s32 r;
         s32 t;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -465,7 +592,7 @@ void func_80080A94(s32 x, s32 y, s32 z)
     i = 0;
     k = 0x320;
     while (i < 20) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         e->f0 = 0;
@@ -541,7 +668,7 @@ void func_80080C08(s32 x, s32 y, s32 z)
     }
     y -= 0x50000;
     for (i = 0; i < 10; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -648,7 +775,7 @@ void func_80080F70(void *arg0, void *arg1, int flag)
     dy = ((s32 *)arg1)[1] >> 9;
     dz = (((s32 *)arg1)[2] >> 9) - 0x80;
     for (i = 0; i < 16; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -744,7 +871,7 @@ void func_8008136C(s32 *p, s32 *q)
         }
     }
     if (r & 3) {
-        u = (Unk800BCF90_60C *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        u = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (u) {
             u->f4 = x;
             u->f8 = y;
@@ -791,7 +918,7 @@ void func_8008158C(s32 *a, s32 *b)
         p->f1A = (r & 0x3F) + 0x5A;
     }
     if (r & 1) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q != 0) {
             q->f0 = 0;
             q->f2 = (r & 7) + 0x10;
@@ -856,7 +983,7 @@ void func_80081760(s32 *pos, s32 *vel)
         q->f18 = 0x210;
         q->f1A = (r & 0x7F) + 0x78;
     }
-    q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
     if (q != 0) {
         r = rand();
         q->f0 = 0;
@@ -899,7 +1026,7 @@ void func_80081994(s32 *pos, s32 *vel)
     vz = -vz >> 7;
     r = rand();
     {
-        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        Unk800BCF90_1098 *q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
 
         if (q != 0) {
             q->f0 = 0;
@@ -1040,7 +1167,7 @@ void func_80081D4C(void *arg0, void *arg1)
         s32 r;
         s32 t;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -1111,7 +1238,7 @@ void func_80081FDC(s32 *a, s32 *b, int c)
         p->f1A = (r & 0x3F) + 0x44;
     }
     if (r & 3) {
-        Unk800BCF90_60C *t = (Unk800BCF90_60C *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        Unk800BCF90_60C *t = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (t) {
             t->f0 = 0x180000;
             t->f10 = (x >> 9) + ((r & 0x7F) - 0x40);
@@ -1208,7 +1335,7 @@ void func_800822A4(void *arg0, void *arg1, void *arg2, unsigned int arg3)
         }
     }
     if (r & 1) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q != 0) {
             *(s32 *)&q->f0 = 0x180000;
             q->f4 = px;
@@ -1287,7 +1414,7 @@ void func_80082594(s32 *a0, int a1)
         }
     }
     if ((a1 & 1) && (r & 1)) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q) {
             q->f0 = 10;
             q->f2 = (r & 0x1F) + 0x28;
@@ -1316,7 +1443,38 @@ void func_8008276C(void *arg0, int arg1)
     func_80082594(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800827E0);
+void func_800827E0(void *pos, void *velocity, int c)
+{
+    EffectPresetSet tab = effectPresets;
+    Unk800BCF90_1098 *p;
+    s32 *a = pos;
+    s32 *b = velocity;
+    int first, x, y, z;
+    int second;
+
+    if ((u32)c < 11) {
+        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        if (p != 0) {
+            first = b[0];
+            second = b[1];
+            z = b[2];
+            p->f4 = a[0] - first - (first >> 2);
+            p->f8 = a[1] - second - (second >> 2);
+            p->fC = a[2] - z - (z >> 2);
+            p->f10 = first >> 8;
+            p->f12 = second >> 8;
+            p->f14 = z >> 8;
+            first = ((int *)tab.items)[c * 2];
+            second = ((unsigned *)tab.items)[c * 2 + 1];
+            x = rand();
+            *(u32 *)p = (u32)(first >> 24) << 16;
+            p->f16 = (u32)second >> 16;
+            y = ((u32)first << 8) >> 24;
+            p->f18 = second;
+            p->f1A = first + (x & y);
+        }
+    }
+}
 
 void func_800829BC(void *a0, void *a1, int a2)
 {
@@ -1657,7 +1815,7 @@ void func_80083554(s32 *a0, int a1)
     int r, speed, life;
     int first;
 
-    p = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
     if (p) {
         first = rand();
         p->f0 = 10;
@@ -1718,7 +1876,7 @@ void func_80083764(int *a, int unused)
     int i = 0;
 
     while (i < 2) {
-        p = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (p == 0)
             break;
         r = rand();
@@ -1747,7 +1905,7 @@ void func_80083844(int *p, int flag)
     Unk800BCF90_1098 *e;
     int r;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
     if (e != 0) {
         r = rand();
         e->f0 = 10;
@@ -1791,7 +1949,7 @@ void func_80083A40(int *p, int flag)
     Unk800BCF90_1098 *e;
     int r;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
     if (e != 0) {
         r = rand();
         e->f0 = 10;
@@ -2278,7 +2436,25 @@ void func_80084978(int *base, int n)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800849EC);
+void resetEffectPools(void)
+{
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        D_800BCF90->f600.f0[i] = 0;
+        D_800BCF90->f600.fA8C[i] = 0;
+    }
+    for (i = 9; i >= 0; i--)
+        D_800BCF90->particleMasks[i] = 0;
+    D_800BCF90->f36C4 = 0;
+    for (i = 31; i >= 0; i--)
+        D_800BCF90->callbacks[i].f10 = 0;
+    D_800BCF90->f33C0 = 0;
+    D_800BCF90->f3948[0] = 0;
+    D_800BCF90->f3948[1] = 0;
+    D_800BCF90->f3964 = 0;
+    D_800BCF90->f3B28 = 0;
+}
 
 void func_80084A6C(void)
 {
@@ -2288,7 +2464,7 @@ void func_80084A6C(void)
     initEffectNoise(D_800BCF90 = func_80027410(0x3B54));
     func_8008B178((char *)D_800BCF90 + 0x5C8);
     copyEffectParams((char *)D_800BCF90 + 0x3948);
-    func_800849EC();
+    resetEffectPools();
 
     if ((*(u32 *)((char *)D_800BCE60 + 0x96C) & 0x10) == 0)
         return;
@@ -2344,7 +2520,73 @@ void initEffectNoise(Unk800BCF90 *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80084D04);
+void func_80084D04(void *p, s32 n)
+{
+    s32 *mask = p;
+    Unk800BCF90_1098 *base;
+    Unk800BCF90_1098 *e;
+    s32 *q;
+    u32 m;
+    s32 k;
+    s32 j;
+    s32 c;
+    s32 vx, vy, vz;
+    s32 f;
+    s32 s;
+
+    for (k = 0; k < n; mask++, k++) {
+        m = *mask;
+        base = (Unk800BCF90_1098 *)((s32 *)p + n);
+        e = base + k * 32;
+        j = 0;
+        if (m == 0)
+            continue;
+        q = mask;
+        for (; m != 0; j++, e++, m >>= 1) {
+            if (!(m & 1))
+                continue;
+            c = (u16)e->f0 + 1;
+            e->f0 = c;
+            f = (s16)c;
+            if (f >= e->f2) {
+                *q &= ~(1u << j);
+                continue;
+            }
+            f = (u16)e->f16;
+            if ((f & 0xFF) == 0)
+                continue;
+            vx = e->f10;
+            vy = e->f12;
+            vz = e->f14;
+            vx *= 256;
+            vy *= 256;
+            vz *= 256;
+            e->f4 += vx;
+            e->f8 += vy;
+            e->fC += vz;
+            if ((f & 0x1F) == 0)
+                continue;
+            s = f & 7;
+            if (s != 0) {
+                vx -= vx >> s;
+                vy -= vy >> s;
+                vz -= vz >> s;
+            }
+            s = f & 0x18;
+            if (s != 0) {
+                if (s == 8)
+                    vy += 0x8AA;
+                else if (s == 0x10)
+                    vy += 0x1A00;
+                else
+                    vy += 0x3400;
+            }
+            e->f10 = vx >> 8;
+            e->f12 = vy >> 8;
+            e->f14 = vz >> 8;
+        }
+    }
+}
 
 void func_80084E6C(VECTOR *a, VECTOR *b)
 {
@@ -2396,7 +2638,7 @@ void func_800850D8(void)
     }
     func_80089D70(&D_800BCF90->f36C4);
     func_80084D04(&D_800BCF90->f600, 3);
-    func_80084D04(&D_800BCF90->f1098, 10);
+    func_80084D04(D_800BCF90->particleMasks, 10);
     func_80089ED8(&D_800BCF90->f33C0);
     func_80090148(D_800BCF90->f3948);
     func_80091654((u16 *)&D_800BCF90->f3964);
@@ -2471,7 +2713,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
         }
     }
     func_800854B8((struct Unk800854B8 *)&D_800BCF90->f600);
-    func_8008700C((struct Unk8008700C *)&D_800BCF90->f1098);
+    func_8008700C((struct Unk8008700C *)D_800BCF90->particleMasks);
     func_8008B048((u32 *)&D_800BCF90->f33C0);
     func_8009044C((struct Unk8009044C *)&D_800BCF90->f3948);
     func_80092850((u16 *)&D_800BCF90->f3964);
@@ -3482,7 +3724,7 @@ void func_800873E0(s32 x, s32 y, s32 z)
     s32 c, d;
 
     for (i = 0; i < 16; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -3549,7 +3791,7 @@ void func_8008762C(s32 x, s32 y, s32 z)
     s32 c, d;
 
     for (i = 0; i < 8; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -3634,7 +3876,7 @@ void func_80087AD0(s32 x, s32 y, s32 z)
     s32 c, a, t, u, w;
 
     for (i = 0; i < 20; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -3761,7 +4003,7 @@ void func_80087EE0(s32 x, s32 y, s32 z)
 
     vy = -300;
     for (i = 0; i < 16; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -3785,7 +4027,7 @@ void func_80087EE0(s32 x, s32 y, s32 z)
         vy -= 100;
     }
     for (i = 0; i < 8; i++) {
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -3861,7 +4103,7 @@ void func_80088254(s32 x, s32 y, s32 z)
     }
     i = 0;
     do {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -3894,7 +4136,7 @@ void func_80088454(s32 c, Unk800BCF90_36C4 *r)
 
     if (c < 0x26 && (c & 3) == 0) {
         v = rand();
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e != 0) {
             e->f0 = 0;
             e->f2 = (v & 0x1F) + 0x1E;
@@ -3934,7 +4176,7 @@ void func_800885DC(s32 x, s32 y, s32 z)
     func_80087584(x + 0x1E000, y + 0x17C000, z);
     for (i = 0; i < 8;) {
         r = rand();
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         e->f2 = (r & 0xF) + 0x28;
@@ -4056,9 +4298,61 @@ void func_80088A84(int age, Unk800BCF90_36C4 *slot)
     }
 }
 
-void func_80088B48(s32, s32, s32);
+void func_80088B48(s32 a0, s32 a1, s32 a2)
+{
+    Unk800BCF90_1098 *p;
+    int i;
+    int velocityY;
+    int height;
+    int duration, r, life, nextY;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80088B48);
+    velocityY = -100;
+    i = 0;
+    height = a1;
+    for (; i < 2; i++) {
+        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p == 0)
+            return;
+        r = rand();
+        p->f12 = velocityY;
+        velocityY -= 0xDC;
+        p->f8 = height;
+        height -= 0x100000;
+        p->f0 = -1;
+        life = (r & 7) + 0x28;
+        p->f2 = ((unsigned)i << 1) + life;
+        p->f10 = (r & 0xFF) - 0x80;
+        p->f14 = ((r >> 7) & 0xFF) - 0x80;
+        p->f16 = 0x87;
+        p->f18 = 0x210;
+        p->f4 = a0;
+        p->fC = a2;
+        p->f1A = ((unsigned)i << 8) + ((r & 0xFF) + 0x1F4);
+    }
+    velocityY = -100;
+    for (i = 0; i < 5; i++) {
+        p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p == 0)
+            return;
+        r = rand();
+        p->f12 = velocityY;
+        p->f0 = -1;
+        duration = (r & 3) + 0x18;
+        p->f2 = i + duration;
+        p->f4 = a0 + (((r & 0xFF) - 0x80) * 4096);
+        p->f8 = a1 + ((((r >> 3) & 0xFF) - 0x80) * 4096);
+        p->fC = a2 + ((((r >> 6) & 0xFF) - 0x80) * 4096);
+        r = (r >> 8) | (r << 7);
+        nextY = velocityY - 0x6E;
+        velocityY = nextY - (r & 7);
+        a1 -= 0x5A000;
+        p->f10 = (r & 0xFF) - 0x80;
+        p->f14 = ((r >> 7) & 0xFF) - 0x80;
+        p->f16 = 0x85;
+        p->f18 = 0x100;
+        p->f1A = ((unsigned)i << 7) + (((r >> 4) & 0x7F) + 0xF0);
+    }
+}
 
 void func_80088D60(s32 x, s32 y, s32 z)
 {
@@ -4068,7 +4362,7 @@ void func_80088D60(s32 x, s32 y, s32 z)
     s32 c, a, t, u, w;
 
     for (i = 0; i < 18; i++) {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e == 0)
             break;
         r = rand();
@@ -4331,7 +4625,7 @@ void func_80089504(s32 x, s32 y, s32 z)
     for (i = 0; i < 24; i++) {
         s32 r;
 
-        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (q == 0) {
             break;
         }
@@ -5293,15 +5587,17 @@ typedef struct {
     s16 fA;
     s32 fC;
     s32 f10;
-    char pad14[0x1C];
+    char pad14[8];
+    s16 x, y;
+    s32 pad20;
+    u32 uv0, uv1;
+    u16 uv2, uv3;
     SVECTOR f30;
     SVECTOR f38;
     SVECTOR f40;
     MATRIX f48;
     MATRIX f68;
 } Unk8008BA8C_w;
-
-void func_8008B7AC(Unk8008BA8C_w *, void *);
 
 /* The scratchpad header as func_8008BA8C reads it. */
 typedef struct {
@@ -5312,6 +5608,8 @@ typedef struct {
     char pad10[0xA];
     u16 f1A;
 } Unk8008BA8C_sp;
+
+void func_8008B7AC(Unk8008BA8C_w *, Unk8008BA8C_sp *);
 
 void func_8008BA8C(Unk8008BA8C_e *e, s32 mode, s32 depth)
 {

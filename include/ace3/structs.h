@@ -683,25 +683,20 @@ typedef struct {
     s32 f18;
 } Unk800BCF90_3968;
 
+/* A slot of the pool at 0x1098 of Unk800BCF90 (func_8007FDB4 hands one out). */
 typedef struct {
-    s16 noise[0x210];
-    u32 packedNoise[0x6A];
-    s32 f5C8;
-    s32 f5CC;
-    char pad5D0[0x30];
-    Unk800BCF90_600 f600;
-    s32 f1098;
-    char pad109C[0x2324];
-    s32 f33C0;
-    char pad33C4[0x300];
-    s32 f36C4;
-    char pad36C8[0x280];
-    s32 f3948[2];
-    EffectParams params;
-    s32 f3964;
-    Unk800BCF90_3968 f3968[16];
-    s32 f3B28;
-} Unk800BCF90;
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s16 f10;
+    s16 f12;
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    s16 f1A;
+} Unk800BCF90_1098;
 
 /* A slot of the pool at 0x33C0 of Unk800BCF90 (func_8007FDB4 hands one out). */
 typedef struct {
@@ -713,6 +708,36 @@ typedef struct {
     s16 f14;
     s16 f16;
 } Unk800BCF90_33C0;
+
+/* A slot of the pool at 0x36C4 of Unk800BCF90 (func_8007FDB4 hands one out). */
+typedef struct EffectCallbackSlot {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    void (*f10)(int, struct EffectCallbackSlot *);
+} Unk800BCF90_36C4;
+
+typedef struct {
+    s16 noise[0x210];
+    u32 packedNoise[0x6A];
+    s32 f5C8;
+    s32 f5CC;
+    char pad5D0[0x30];
+    Unk800BCF90_600 f600;
+    s32 particleMasks[10];
+    Unk800BCF90_1098 particles[10][32];
+    s32 f33C0;
+    Unk800BCF90_33C0 bursts[32];
+    s32 f36C4;
+    Unk800BCF90_36C4 callbacks[32];
+    s32 f3948[2];
+    EffectParams params;
+    s32 f3964;
+    Unk800BCF90_3968 f3968[16];
+    s32 f3B28;
+} Unk800BCF90;
 
 /* What func_80093484 and func_8009351C fill a slot from. */
 typedef struct {
@@ -832,21 +857,6 @@ typedef struct {
 _Static_assert(sizeof(TerrainCastRecord) == 12, "terrain cast record stride");
 #endif
 
-/* A slot of the pool at 0x1098 of Unk800BCF90 (func_8007FDB4 hands one out). */
-typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-} Unk800BCF90_1098;
-
 /* What func_80093324 fills a slot from. */
 typedef struct {
     char pad0[2];
@@ -882,16 +892,6 @@ typedef struct {
     char f14[0xC];
     char f20[4];
 } Unk800928F4;
-
-/* A slot of the pool at 0x36C4 of Unk800BCF90 (func_8007FDB4 hands one out). */
-typedef struct EffectCallbackSlot {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    void (*f10)(int, struct EffectCallbackSlot *);
-} Unk800BCF90_36C4;
 
 /* An entry of the position tables func_8009423C spawns from. */
 typedef struct {

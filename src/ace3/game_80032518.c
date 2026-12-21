@@ -2253,7 +2253,7 @@ s32 func_800371C4(void)
                     func_800304CC();
                 } else {
                     func_8003048C();
-                    func_800849EC();
+                    resetEffectPools();
                     func_8004596C();
                 }
                 func_80042524();
@@ -2625,7 +2625,7 @@ void func_80038C78(void) {
     } while (i < 0x40);
 }
 
-extern void func_800849EC(void);
+extern void resetEffectPools(void);
 
 void func_80038D1C(int arg0)
 {
@@ -2661,7 +2661,7 @@ void func_80038D1C(int arg0)
     }
 
     func_80027538(D_800BCF5C);
-    func_800849EC();
+    resetEffectPools();
     {
         u32 *p60 = (u32 *)D_800BCE60;
         *p60 &= 0xEFFFFFFF;

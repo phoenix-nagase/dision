@@ -4068,7 +4068,7 @@ void func_8007F298(void)
     c = *(int *)((char *)D_800BD0B8 + 0x1828);
     *(int *)((char *)D_800BD0B8 + 0x1824) = b << 3;
     *(int *)((char *)D_800BD0B8 + 0x1828) = c << 3;
-    func_800849EC();
+    resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
     for (i = 0; i < 0x40; i++) {

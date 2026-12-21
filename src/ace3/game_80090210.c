@@ -1411,7 +1411,7 @@ void func_80092B80(void *arg)
     }
     if (((*(u32 *)p >> 13) & 1) && (rand() & 1))
     {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
         if (e != 0)
         {
             vx = (u16)p->f4 << 16;
@@ -1479,7 +1479,7 @@ void func_80092D90(Unk80093324 *a0)
         }
         if (((*(u32 *)a0 >> 13) & 1) && (rand() & 1))
         {
-            e2 = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+            e2 = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
             if (e2 != 0)
             {
                 vx = (u16)a0->f4 << 16;
@@ -1570,7 +1570,7 @@ void func_80093324(Unk80093324 *a0, int a1)
     int y;
     int z;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
     if (e != 0)
     {
         e->f0 = 0;
@@ -1782,7 +1782,7 @@ void func_800937D8(Unk80093324 *a0, int n)
         r = a0->fA;
         for (i = 0; i < n; i++)
         {
-            e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+            e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
             if (e == 0)
             {
                 break;
@@ -1998,7 +1998,7 @@ void func_80093D1C(int x, int y, int z, int flag)
             e->f1A = (rand() & 0xFF) + 0x640;
         }
     }
-    if ((rand() & 1) && (e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7)) != 0)
+    if ((rand() & 1) && (e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7)) != 0)
     {
         e->f0 = 0;
         e->f2 = (rand() & 0xF) + 0x3C;
@@ -2012,7 +2012,7 @@ void func_80093D1C(int x, int y, int z, int flag)
         e->f18 = 0;
         e->f1A = (rand() & 0xFF) + 0xF0;
     }
-    e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
     if (e != 0)
     {
         e->f0 = 0x1E;

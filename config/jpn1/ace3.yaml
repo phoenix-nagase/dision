@@ -322,6 +322,8 @@ segments:
       - [0xA3B94, .data, target_views]
       - [0xA40AC, .data, replay_modes]
       - [0xA4124, data]
+      - [0xA440C, .data, game_8007F9E8]
+      - [0xA445C, data]
       - [0xA4824, .data, spu_allocator]
       - [0xA4830, data]
       - [0xA4834, .data, spu_zero]

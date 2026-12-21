@@ -1129,7 +1129,7 @@ void resetSavedPose(void)
 
 extern Unk80071770 savedPose;
 void func_800428EC(void);
-void func_800849EC(void);
+void resetEffectPools(void);
 void func_80073928(s32);
 void func_8007961C(s32);
 void func_800762B0(void);
@@ -1241,7 +1241,7 @@ void func_8005B654(void)
         D_800BCEB4->f1C = 1;
         D_800BCEB4->f14 = 5400;
     }
-    func_800849EC();
+    resetEffectPools();
     func_8004CE9C();
     if (~flags & 0x8000)
         func_80073928(flags);
