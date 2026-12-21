@@ -1322,6 +1322,14 @@ typedef struct { u_long f0; u_long f4; LINE_F2 f8[0x40]; Unk800BCFBC_408 f408[0x
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
+/* jpn1 little-endian effect record. Each axis shares a word. */
+typedef struct {
+    u32 header;
+    s32 posX:20, velX:12;
+    s32 posY:20, velY:12;
+    s32 posZ:20, velZ:12;
+} PackedEffect;
+
 typedef struct { void (*f[4])(s32 *, s32 *); } Fns_80081BC8;
 
 typedef struct {

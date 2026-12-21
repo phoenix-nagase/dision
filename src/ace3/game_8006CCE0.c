@@ -2002,7 +2002,6 @@ s32 func_8003A624(void);
 s32 func_8003A62C(void);
 void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
 void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
-void func_80082BAC(int *, int, int *, int);
 
 void func_80072178(s32 flags)
 {
@@ -2080,7 +2079,7 @@ void func_80072178(s32 flags)
                 D_800BD098->f24 |= 4;
                 if (!(D_800BCE60->frameCounter & 7))
                     func_8002DBE0(0x27);
-                func_80082BAC((int *)&obj->f8, (int)&obj->f38, (int *)&D_800BD094->contact, 0);
+                func_80082BAC((int *)&obj->f8, (int *)&obj->f38, (int *)&D_800BD094->contact, 0);
             }
         }
     }
@@ -2444,7 +2443,7 @@ void func_800729DC(void)
                 if ((D_800BCE60->frameCounter & 7) == 0) {
                     func_8002DBE0(0x27);
                 }
-                func_80082BAC((int *)pos, (int)&player->f38, (int *)&CTL->contact, 0);
+                func_80082BAC((int *)pos, (int *)&player->f38, (int *)&CTL->contact, 0);
                 if (--CTL->f4E <= 0) {
                     player->f4E = -1;
                 }

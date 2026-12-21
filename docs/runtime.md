@@ -1100,6 +1100,21 @@ low bit of the parameter. The draw at 0x80085204 passes different views
 of the same work area to its helpers. Preserve their relative offsets
 when changing the layout for a host build.
 
+### Packed position and velocity effects
+
+The recorder at 0x8007ED9C and playback at 0x8007FB24 share a 16-byte
+record. For each little-endian axis word, sign extend bits 0–19 for
+position and bits 20–31 for velocity. Scale both by 4096. A host reader
+should decode these fields explicitly because C bitfield order depends
+on the compiler.
+
+The caller at 0x8007F048 takes the selector from header byte 3.
+Selectors 1, 2 and 6 pass byte 2. Selectors 4 and 5 take bits 9–15.
+Selector 5 also passes the full unsigned header shifted right by nine.
+Values above 9 dispatch nothing. The immediate selector 7 path through
+0x80082BAC interpolates position a quarter of the way toward contact
+and forwards the original velocity pointer.
+
 ## Resident calls from the overlays
 
 The resident heap rewind at 0x80027538 writes the requested address to
