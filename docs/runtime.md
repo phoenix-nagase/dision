@@ -188,6 +188,23 @@ Boot sound initialization also clears 32 rows of 16 words at `801CDBC8`.
 The clear loop establishes the extent and iteration order. The purpose
 of the individual words remains unknown.
 
+The boot voice manager uses 24 records of 54 bytes at `801CE3E0`.
+`_SsVmInit` indexes them by 54 and `_SsVmFlush` walks the same stride.
+The sequence selector at offset 16 is signed. `_SsVmSeqKeyOff` skips
+masked channels and stops only matching sequences. Key-off accumulates
+bits in two halfwords, with channel 16 at bit zero of the second half.
+Pending key-on bits are cleared for the entire accumulated key-off mask.
+
+A byte per voice at `801CE8F0` selects which pending changes to flush.
+The register cache starts separately at `801CE910`. The initializer
+clears 192 halfwords. Flush advances by eight halfwords and uses the
+first six for volumes, pitch, start address in eight-byte units and ADSR.
+The intervening eight bytes are outside both arrays.
+
+ACE3 uses a separate 40-byte `gameSpuCommon` at `800C5800`. Preserve
+its update mask when applying a partial change. For example, mask 3
+sets both master volumes and mask 0x200 changes only the CD mix switch.
+
 ## Interrupt and SPU storage in the loaded image
 
 The boot interrupt environment starts at `801935A0` and ACE3 uses

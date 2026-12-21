@@ -10,7 +10,7 @@
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCBBC *D_800BCBBC;
 Unk800BCBAC *D_800BCBAC;
-extern SpuCommonAttr D_800C5800[];
+extern SpuCommonAttr gameSpuCommon;
 extern char D_800C6620[];
 extern short audioPitchCurve[512];
 /* The target reaches these bytes with %gp_rel, so they must be small-data
@@ -802,30 +802,30 @@ void func_8002D79C(int arg)
 {
     int volume;
 
-    D_800C5800->mask = 0x3C3;
-    D_800C5800->mvol.left = 0x3FFF;
-    D_800C5800->mvol.right = 0x3FFF;
+    gameSpuCommon.mask = 0x3C3;
+    gameSpuCommon.mvol.left = 0x3FFF;
+    gameSpuCommon.mvol.right = 0x3FFF;
     if (arg != 0)
-        D_800C5800->cd.mix = 1;
+        gameSpuCommon.cd.mix = 1;
     else
-        D_800C5800->cd.mix = 0;
-    D_800C5800->cd.reverb = 0;
+        gameSpuCommon.cd.mix = 0;
+    gameSpuCommon.cd.reverb = 0;
     volume = D_800BCE60->f399 >> 1;
-    D_800C5800->cd.volume.right = volume;
-    D_800C5800->cd.volume.left = volume;
-    SpuSetCommonAttr(D_800C5800);
+    gameSpuCommon.cd.volume.right = volume;
+    gameSpuCommon.cd.volume.left = volume;
+    SpuSetCommonAttr(&gameSpuCommon);
 }
 
 void func_8002D80C(short arg)
 {
-    D_800C5800->mask = 3;
-    D_800C5800->mvol.left = arg;
-    D_800C5800->mvol.right = arg;
-    SpuSetCommonAttr(D_800C5800);
+    gameSpuCommon.mask = 3;
+    gameSpuCommon.mvol.left = arg;
+    gameSpuCommon.mvol.right = arg;
+    SpuSetCommonAttr(&gameSpuCommon);
 }
 
 void func_8002D844(int a) {
-    SpuCommonAttr *p = D_800C5800;
+    SpuCommonAttr *p = &gameSpuCommon;
 
     p->mask = 0xC0;
     a = a << 6;
@@ -836,26 +836,26 @@ void func_8002D844(int a) {
 
 void func_8002D880(int a0)
 {
-    D_800C5800->mask = 0x200;
+    gameSpuCommon.mask = 0x200;
     if (a0 != 0) {
-        D_800C5800->cd.mix = 1;
+        gameSpuCommon.cd.mix = 1;
     } else {
-        D_800C5800->cd.mix = 0;
+        gameSpuCommon.cd.mix = 0;
     }
-    SpuSetCommonAttr(D_800C5800);
+    SpuSetCommonAttr(&gameSpuCommon);
 }
 
 void func_8002D8C8(int a0)
 {
     SpuCommonAttr *p;
 
-    D_800C5800->mask = 0x100;
-    p = D_800C5800;
+    gameSpuCommon.mask = 0x100;
+    p = &gameSpuCommon;
     if (a0)
         p->cd.reverb = 1;
     else
         p->cd.reverb = 0;
-    SpuSetCommonAttr(D_800C5800);
+    SpuSetCommonAttr(&gameSpuCommon);
 }
 
 void func_8002D910(int addr, unsigned long *buf, unsigned long size)

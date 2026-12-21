@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 611920,
+"matched_code": 612424,
 "total_data": 1230103,
-"matched_data": 403367,
+"matched_data": 405111,
 "total_functions": 3049,
-"matched_functions": 2133,
-"complete_code": 18632,
-"complete_data": 81487,
-"total_units": 294,
-"complete_units": 108,
-"fuzzy_match_percent": 62.57362565445026,
-"matched_code_percent": 62.57362565445026,
-"matched_data_percent": 32.791319100920816,
-"matched_functions_percent": 69.95736306985897,
-"complete_code_percent": 1.9052683246073299,
-"complete_data_percent": 6.624404623027503
+"matched_functions": 2136,
+"complete_code": 18836,
+"complete_data": 83231,
+"total_units": 300,
+"complete_units": 112,
+"fuzzy_match_percent": 62.625163612565444,
+"matched_code_percent": 62.625163612565444,
+"matched_data_percent": 32.933095846445376,
+"matched_functions_percent": 70.05575598556904,
+"complete_code_percent": 1.9261289267015707,
+"complete_data_percent": 6.766181368552064
 },
 "units": [
 {
@@ -4105,16 +4105,16 @@
 {
 "name": "main/libsnd_ut_keyv",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 12.133891213389122,
 "total_code": 956,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 116,
+"matched_code_percent": 12.133891213389122,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 50.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -4135,7 +4135,7 @@
 {
 "name": "SsUtKeyOffV",
 "size": 116,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148725648
 }
@@ -4375,36 +4375,36 @@
 {
 "name": "main/libsnd_vm_nowof",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 204,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 204,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 204,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_SsVmKeyOffNow",
 "size": 204,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148730120
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4455,16 +4455,16 @@
 {
 "name": "main/libsnd_vm_seq",
 "measures": {
-"fuzzy_match_percent": 13.26086956521739,
+"fuzzy_match_percent": 23.26086956521739,
 "total_code": 1840,
-"matched_code": 244,
-"matched_code_percent": 13.26086956521739,
+"matched_code": 428,
+"matched_code_percent": 23.26086956521739,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 5,
-"matched_functions": 3,
-"matched_functions_percent": 60.0,
+"matched_functions": 4,
+"matched_functions_percent": 80.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -4509,7 +4509,7 @@
 {
 "name": "_SsVmSeqKeyOff",
 "size": 184,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733216
 }
@@ -6174,6 +6174,80 @@
 }
 },
 {
+"name": "main/voice_registers",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 384,
+"matched_data": 384,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 384,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 384,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/voice_registers.c"
+}
+},
+{
+"name": "main/voice_state",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 1320,
+"matched_data": 1320,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 1320,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 1320,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/voice_state.c"
+}
+},
+{
 "name": "main/asm",
 "measures": {
 "fuzzy_match_percent": 0.0,
@@ -6835,7 +6909,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 2096,
+"total_data": 24,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -6851,7 +6925,7 @@
 "sections": [
 {
 "name": ".bss",
-"size": 2096,
+"size": 24,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -6889,6 +6963,80 @@
 {
 "name": ".bss",
 "size": 352,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/after_voice_registers.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 360,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 360,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/after_voice_state.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -24063,6 +24211,43 @@
 }
 },
 {
+"name": "ace3/spu_common",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 40,
+"matched_data": 40,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 40,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 40,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/spu_common.c"
+}
+},
+{
 "name": "ace3/spu_zero",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -25348,7 +25533,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 1544,
+"total_data": 1016,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -25364,7 +25549,7 @@
 "sections": [
 {
 "name": ".bss",
-"size": 1544,
+"size": 1016,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -25624,6 +25809,43 @@
 {
 "name": ".bss",
 "size": 64,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/after_spu_common.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 488,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 488,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -34810,21 +35032,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 22428,
+"matched_code": 22932,
 "total_data": 637901,
-"matched_data": 239753,
+"matched_data": 241457,
 "total_functions": 367,
-"matched_functions": 212,
-"complete_code": 6228,
-"complete_data": 23383,
-"total_units": 118,
-"complete_units": 47,
-"fuzzy_match_percent": 28.838142261996605,
-"matched_code_percent": 28.838142261996605,
-"matched_data_percent": 37.58467222970336,
-"matched_functions_percent": 57.76566757493188,
-"complete_code_percent": 8.008023453170807,
-"complete_data_percent": 3.665615824399084
+"matched_functions": 215,
+"complete_code": 6432,
+"complete_data": 25087,
+"total_units": 122,
+"complete_units": 50,
+"fuzzy_match_percent": 29.486190402715632,
+"matched_code_percent": 29.486190402715632,
+"matched_data_percent": 37.85179831980197,
+"matched_functions_percent": 58.583106267029976,
+"complete_code_percent": 8.27032865298565,
+"complete_data_percent": 3.9327419144977043
 }
 },
 {
@@ -34834,19 +35056,19 @@
 "total_code": 566916,
 "matched_code": 346392,
 "total_data": 202198,
-"matched_data": 160966,
+"matched_data": 161006,
 "total_functions": 1726,
 "matched_functions": 1137,
 "complete_code": 12404,
-"complete_data": 57520,
-"total_units": 141,
-"complete_units": 55,
+"complete_data": 57560,
+"total_units": 143,
+"complete_units": 56,
 "fuzzy_match_percent": 61.10111550917596,
 "matched_code_percent": 61.10111550917596,
-"matched_data_percent": 79.6081069051128,
+"matched_data_percent": 79.62788949445593,
 "matched_functions_percent": 65.87485515643105,
 "complete_code_percent": 2.187978465945572,
-"complete_data_percent": 28.447363475405297
+"complete_data_percent": 28.467146064748416
 }
 },
 {

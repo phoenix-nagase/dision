@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vab.h"
 
 typedef struct {
     u8 pad0[0x58];
@@ -40,4 +41,16 @@ int _SsVmGetSeqRVol(int sequence)
     return tracks->right;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_vm_seq", _SsVmSeqKeyOff);
+extern unsigned int D_801946B8;
+
+void _SsVmSeqKeyOff(short sequence)
+{
+    u8 ch;
+
+    for (ch = 0; ch < D_801CEBD4; ch++) {
+        if (!(D_801946B8 & (1 << ch)) && soundVoices[ch].sequence == sequence) {
+            D_801CEBF0 = ch;
+            _SsVmKeyOffNow(0);
+        }
+    }
+}
