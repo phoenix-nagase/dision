@@ -637,3 +637,11 @@ The trail renderer at 80101AD4 wraps the geometry with two SetDrawMode packets. 
 8002CBA4 forwards the signed halfword supplied by overlay 2 to 8002995C in the same argument register. The lookup uses bits 0 through 10 for the entry and bit 11 for the index. Preserve the entry address as a pointer on wider hosts. The stream queue at offset 8 uses 16 commands of 20 bytes each. Opcode 3 resets the stage but leaves the word at +0xC intact when reusing a slot.
 
 8002E0D0 preserves signed levels in stereo. Mono takes both magnitudes before scaling their sum by the volume and shifting right nine bits. 8002E84C returns immediately for voice 255. For other voices it squares a clamped attenuation factor and copies the scaled first channel to both channels. Reproduce the R3000 variable shift with the low five count bits, 32-bit wrapping subtraction and arithmetic right shifts on a host.
+
+## Overlay 2 media and ground loading
+
+800F770C starts a mode-5 SPU capture and waits for transfer completion on every call. A zero capture result selects sample 100 of the requested CD channel. A nonzero result selects sample 0. Other channel numbers return the pointer sentinel 1. The meter at 800F77A4 takes separate captures for left and right, divides each sum of 100 absolute samples by 100 before averaging, and narrows to a signed halfword. Two channels filled with -32768 therefore give -32768.
+
+The loader at 800FB6E8 indexes 60 signed halfword file IDs at 80111688. 800FB7F4 relocates the loaded bundle and installs entry 0 as the packed shade map and entry 2 as the view command stream. Retain 32-bit on-disc offsets until resolving them against the bundle base. 800F7994 passes two extra register arguments to 800ED0D4. The latter reads only the first argument, as also supplied by 80108334. Use one argument on a host.
+
+800FC970 submits the selected input to the MDEC and starts output into one of ten buffers. Submission resets the timeout to 300. On an unsuccessful poll, a positive timeout decrements. At zero, the next miss sets the stop flag and still returns zero. A call that sees the stop flag on entry returns one without polling.

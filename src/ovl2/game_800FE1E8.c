@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libetc.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
@@ -222,7 +223,7 @@ int func_800FE764(int a0, int a1)
     return count;
 }
 
-int func_800FE864(unsigned int a0, unsigned int a1) {
+int func_800FE864(unsigned int a0, unsigned int a1, int unused) {
     if (*(int *)((char *)D_800BCE60 + 0x96C) & 0x10) {
         return 0;
     }
@@ -2044,7 +2045,6 @@ void func_80104218(ShadeQuad *q, POLY_G4 *o, short su, short sv)
     *(u_long *)&o->r3 = *(u_long *)&q->col[3];
 }
 
-extern int func_800A2098(int);
 
 /* The draw area set before the ground grid: x 84, y 0, 150 by 256. */
 const short D_800CD774[4] = { 0x54, 0, 0x96, 0x100 };
@@ -2074,7 +2074,7 @@ int *func_801048F0(int *prim)
     func_800A8F20(prim, (short *)D_800CD774);
     addPrim(OT + 0xFF, prim);
     prim += 3;
-    func_800A2098(1);
+    VSync(1);
     if (D_80112DAC[0x9D4] != 0 || TIME >= 0x53) {
         q = (ShadeQuad *)0x1F800000;
         gte_SetRotMatrix(&MAP_VIEW->m50);
@@ -2497,13 +2497,13 @@ int func_801067B0(void)
     func_800F7514(D_801127AC);
     if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 1) {
         func_8002CC44(2, 0, 0);
-        func_8002D6E0(*(int *)(*(char **)((char *)D_80112DC4 + 0x20) + 0x18));
+        func_8002D6E0(((Ovl2Gs *)D_80112DC4)->groundBundle[6]);
     }
     if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 0) {
         func_8002CC44(2, 0, 0);
     }
-    func_800ECEC8(*(int *)(*(char **)((char *)D_80112DC4 + 0x20) + 0xC));
-    MAP_VIEW->f9C8 = *(Unk80112DAC_9C8 **)((char *)D_80112DC4 + 0x1C0);
+    func_800ECEC8(((Ovl2Gs *)D_80112DC4)->groundBundle[3]);
+    MAP_VIEW->f9C8 = ((Ovl2Gs *)D_80112DC4)->viewCommands;
     while (MAP_VIEW->f9C8->frame == -1) {
         D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
         MAP_VIEW->f9C8++;
@@ -2998,6 +2998,8 @@ void func_80108298(void)
     func_8002C82C(D_800BCE50 + 0x60, *(int *)(D_800BCE60 + 0x44) = 1, buffer, D_8009B904);
     D_80112E30[0x4001] = 1;
 }
+
+extern void func_800ED0D4(int arg);
 
 int func_80108334(void)
 {

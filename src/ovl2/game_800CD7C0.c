@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/inline_c.h"
 #include "ovl2/variables.h"
@@ -18,7 +19,6 @@ extern short D_801127AC[][6];
 extern short D_80109840[];
 extern char D_8009B904[];
 extern char D_800CC038[];
-extern int func_800A2098(int);
 
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
@@ -158,7 +158,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDCD4);
 void func_800CDD84(void)
 {
     OVL2_GS->f1B6 = OVL2_GS->f1B4;
-    OVL2_GS->f1B4 = func_800A2098(1);
+    OVL2_GS->f1B4 = VSync(1);
     selectOverlayFont(1);
     setOverlayTextBlend(2);
     func_800F34C8(1, 1, 1);
@@ -170,7 +170,7 @@ void func_800CDD84(void)
     func_800F4AE0((int)"MEM  %8X\n     %8X\n     %8d\n", OVL2_CX->f18, OVL2_CX->f1C, OVL2_CX->f1C - OVL2_CX->f18);
     func_800F4AE0((int)"PTA  %3d%% %3d\n", OVL2_GS->f1B8 * 100 / 240, OVL2_GS->f1B8);
     func_800F4AE0((int)D_800CC038, OVL2_GS->f1B6);
-    OVL2_GS->f1B4 = func_800A2098(1) - OVL2_GS->f1B4;
+    OVL2_GS->f1B4 = VSync(1) - OVL2_GS->f1B4;
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", D_800CC038);
