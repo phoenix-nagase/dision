@@ -353,6 +353,10 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C7BE0, name: after_poses}
       - {start: 0xACE40, type: .bss, vram: 0x800C7BF8, name: pad_interrupt}
       - {start: 0xACE40, type: bss, vram: 0x800C7C10, name: after_pad_interrupt}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7C18, name: pad_cursor}
+      - {start: 0xACE40, type: bss, vram: 0x800C7C1C, name: after_pad_cursor}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7C28, name: pad_status}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7C70, name: pad_aux}
       - {start: 0xACE40, type: .bss, vram: 0x800C7CB8, name: direct_ports}
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}

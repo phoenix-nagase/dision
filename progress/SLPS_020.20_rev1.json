@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 613820,
-"total_data": 1230103,
-"matched_data": 407395,
+"matched_code": 613924,
+"total_data": 1230099,
+"matched_data": 407539,
 "total_functions": 3049,
-"matched_functions": 2146,
+"matched_functions": 2147,
 "complete_code": 18836,
-"complete_data": 85515,
-"total_units": 322,
-"complete_units": 126,
-"fuzzy_match_percent": 62.76791557591623,
-"matched_code_percent": 62.76791557591623,
-"matched_data_percent": 33.11877135491906,
-"matched_functions_percent": 70.38373237126928,
+"complete_data": 85659,
+"total_units": 326,
+"complete_units": 129,
+"fuzzy_match_percent": 62.778550392670155,
+"matched_code_percent": 62.778550392670155,
+"matched_data_percent": 33.13058542442519,
+"matched_functions_percent": 70.41653000983929,
 "complete_code_percent": 1.9261289267015707,
-"complete_data_percent": 6.951856877025745
+"complete_data_percent": 6.963585857723647
 },
 "units": [
 {
@@ -22494,16 +22494,16 @@
 {
 "name": "ace3/libpad_padportd",
 "measures": {
-"fuzzy_match_percent": 6.388206388206388,
+"fuzzy_match_percent": 12.776412776412776,
 "total_code": 1628,
-"matched_code": 104,
-"matched_code_percent": 6.388206388206388,
+"matched_code": 208,
+"matched_code_percent": 12.776412776412776,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 8,
-"matched_functions": 3,
-"matched_functions_percent": 37.5,
+"matched_functions": 4,
+"matched_functions_percent": 50.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -22522,9 +22522,9 @@
 }
 },
 {
-"name": "func_8009DF30",
+"name": "resetDirectPadPort",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148130608
 }
@@ -24285,6 +24285,80 @@
 }
 },
 {
+"name": "ace3/pad_aux",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 70,
+"matched_data": 70,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 70,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 70,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/pad_aux.c"
+}
+},
+{
+"name": "ace3/pad_cursor",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/pad_cursor.c"
+}
+},
+{
 "name": "ace3/pad_interrupt",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -24319,6 +24393,43 @@
 "ace3"
 ],
 "source_path": "src/ace3/pad_interrupt.c"
+}
+},
+{
+"name": "ace3/pad_status",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 70,
+"matched_data": 70,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 70,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 70,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/pad_status.c"
 }
 },
 {
@@ -26267,13 +26378,13 @@
 }
 },
 {
-"name": "ace3/data/after_pad_interrupt.bss",
+"name": "ace3/data/after_pad_cursor.bss",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 168,
+"total_data": 12,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -26289,7 +26400,44 @@
 "sections": [
 {
 "name": ".bss",
-"size": 168,
+"size": 12,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/after_pad_interrupt.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -35868,21 +36016,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 347260,
-"total_data": 202198,
-"matched_data": 163266,
+"matched_code": 347364,
+"total_data": 202194,
+"matched_data": 163410,
 "total_functions": 1726,
-"matched_functions": 1144,
+"matched_functions": 1145,
 "complete_code": 12404,
-"complete_data": 59820,
-"total_units": 163,
-"complete_units": 69,
-"fuzzy_match_percent": 61.254224611759064,
-"matched_code_percent": 61.254224611759064,
-"matched_data_percent": 80.74560579234216,
-"matched_functions_percent": 66.28041714947857,
+"complete_data": 59964,
+"total_units": 167,
+"complete_units": 72,
+"fuzzy_match_percent": 61.27256948119298,
+"matched_code_percent": 61.27256948119298,
+"matched_data_percent": 80.81842191162943,
+"matched_functions_percent": 66.33835457705678,
 "complete_code_percent": 2.187978465945572,
-"complete_data_percent": 29.584862362634645
+"complete_data_percent": 29.656666369921957
 }
 },
 {

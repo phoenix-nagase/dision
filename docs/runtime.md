@@ -494,3 +494,14 @@ the inverse of the first port's disable flag. Bit one represents the
 second port's enable flag. Requesting the current mask leaves both
 counters alone. On a change, each requested port gets a reset callback
 if it has waited at least 150 frames, then its counter is cleared.
+
+The ACE3 direct controller initializer assigns each port two internal
+buffer pointers at offsets 0x3C and 0x40. Each points into its own
+two-row array with a 35-byte stride. Two bytes of linker fill follow
+each array. The command parser uses a separate cursor at `800C7C18`
+to append indices to an actuator combination.
+
+`resetDirectPadPort` returns immediately when the state byte at 0x49
+is zero. Otherwise it clears the phase, callbacks, mode and capability
+lists and sets all six mapping bytes to 255. The caller's data buffer
+pointer at 0x30 survives the reset.
