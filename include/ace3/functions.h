@@ -486,7 +486,7 @@ extern int func_8009A800(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3);
 int func_8009A944(VECTOR *, VECTOR *, void *, Unk800BCE54_258 *, void *, SVECTOR *);
 extern void func_8009B6AC(s32 result);
 extern void SsUtReverbOff(void);
-extern void SpuWrite0(int data);
+extern u32 SpuWrite0(u32 size);
 extern void SpuStart(void);
 extern void SpuQuit(void);
 extern void SpuSetKey(int on_off, unsigned int voice_bit);

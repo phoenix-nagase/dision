@@ -5,7 +5,7 @@
 #include "boot.h"
 
 extern unsigned int SpuSetTransferStartAddr(unsigned int);
-extern void SpuWrite0(int);
+extern u32 SpuWrite0(u32 size);
 extern void clearBootTasks(void);
 extern int VSyncCallback(void(*a)(void));
 extern void SsVabClose(short);
