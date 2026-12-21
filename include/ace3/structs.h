@@ -1196,7 +1196,16 @@ typedef struct { s16 f0; u8 f2; u8 f3; } Unk800B149C;
 
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s32 f8[3]; s32 f14; } Unk800BCFE4;
 
-typedef struct { char pad0[0x20]; s32 f20; s32 f24; s32 f28; s32 f2C; } Unk800C6EA0;
+typedef struct {
+    MATRIX rotation;
+    s32 f20, f24, f28, f2C;
+} Unk800C6EA0;
+
+typedef struct {
+    u32 flags;
+    s16 f4, f6;
+    u8 f8, f9, fA;
+} PanelCue;
 
 typedef struct { char pad0[4]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; } Unk8003A23C;
 

@@ -44,9 +44,7 @@ extern Unk800BCE94 D_800BCE94;
 extern Unk8002E8DC sourceAudio;
 u8 D_800BCEF0;
 Unk800BCEB8 *D_800BCEB8;
-extern Unk800C6E90 *D_800C6E90[];
 extern char D_800B20A8[];
-extern Unk80050FA8 *D_800C7110[];
 extern unsigned char D_800B20C8[];
 extern unsigned char D_800B20CC[];
 
@@ -1222,7 +1220,7 @@ s32 func_80050BB4(s32 arg0)
 s32 func_80050DE8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk80050FA8 *tbl = D_800C7110[D_800BCEF8[arg0].f30->f2];
+    Unk80050FA8 *tbl = objectSteps[D_800BCEF8[arg0].f30->f2];
     Unk80050FA8 *e;
     Unk800BCE4C *o;
     Unk800BCE4C *pl;
@@ -1297,7 +1295,7 @@ s32 func_80051010(s32 arg0)
     if (D_800BCE60->f38C == 3) {
         o->f5 |= 8;
     }
-    tbl = D_800C6E90[D_800BCEF8[arg0].f30->f2];
+    tbl = objectPaths[D_800BCEF8[arg0].f30->f2];
     n = p->f38 / 8;
     f = p->f38 % 8;
     a = &tbl[n];
@@ -2105,7 +2103,6 @@ s32 func_80053214(s32 arg0, s32 arg1)
 }
 
 extern Unk800BD080 *D_800BD080;
-extern Unk800C6EA0 D_800C6EA0;
 extern char D_800B20B8[];
 
 s32 func_800535D4(s32 arg0, u32 arg1)

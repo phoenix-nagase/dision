@@ -662,7 +662,6 @@ s32 func_80047B00(s32 i)
     return 0;
 }
 
-extern Unk800C6EA0 D_800C6EA0;
 Unk800BD080_C8 *func_80068800(s32, void *, void *, s32, s32);
 Unk800BD080_C8 *func_800689E8(s32, void *, void *, s32);
 Unk800BD080_C8 *func_80068BA8(s32, void *, void *, s32);
@@ -947,12 +946,12 @@ s32 func_80048B48(void)
 
 void func_80048BDC(void)
 {
-    D_800C7190.f4 = 1;
-    D_800C7190.flags = 0;
-    D_800C7190.f9 = 0xFF;
-    D_800C7190.f6 = -1;
-    D_800C7190.f8 = 0xFF;
-    D_800C7190.fA = 0;
+    panelCue.f4 = 1;
+    panelCue.flags = 0;
+    panelCue.f9 = 0xFF;
+    panelCue.f6 = -1;
+    panelCue.f8 = 0xFF;
+    panelCue.fA = 0;
 }
 
 extern u8 D_800B1518[];
@@ -970,24 +969,24 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
 
     if (~D_800BCE54->f4 & 4)
         return 0;
-    if (D_800C7190.f4 != 1)
+    if (panelCue.f4 != 1)
         return 0;
     switch (event) {
     case 0:
         if (D_800BCE54->fC & 7)
             return 0;
-        if (~D_800C7190.flags & 0x10) {
+        if (~panelCue.flags & 0x10) {
             selector = D_800B1520[mission * 11 + 0];
             if (!selector)
                 return 0;
             cue = 0x68;
-            D_800C7190.flags |= 0x10;
-        } else if (~D_800C7190.flags & 0x20) {
+            panelCue.flags |= 0x10;
+        } else if (~panelCue.flags & 0x20) {
             selector = D_800B1520[mission * 11 + 1];
             if (!selector)
                 return 0;
             cue = 0x69;
-            D_800C7190.flags |= 0x20;
+            panelCue.flags |= 0x20;
         } else {
             return 0;
         }
@@ -995,18 +994,18 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     case 1:
         if (D_800BCE54->fC & 3)
             return 0;
-        if (~D_800C7190.flags & 0x40) {
+        if (~panelCue.flags & 0x40) {
             selector = D_800B1520[mission * 11 + 2];
             if (!selector)
                 return 0;
             cue = 0x6A;
-            D_800C7190.flags |= 0x40;
-        } else if (~D_800C7190.flags & 0x80) {
+            panelCue.flags |= 0x40;
+        } else if (~panelCue.flags & 0x80) {
             selector = D_800B1520[mission * 11 + 3];
             if (!selector)
                 return 0;
             cue = 0x6B;
-            D_800C7190.flags |= 0x80;
+            panelCue.flags |= 0x80;
         } else {
             return 0;
         }
@@ -1014,13 +1013,13 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     case 2:
         if (D_800BCE54->fC & 3)
             return 0;
-        if (D_800C7190.flags & 0x100)
+        if (panelCue.flags & 0x100)
             return 0;
         selector = D_800B1520[mission * 11 + 4];
         if (!selector)
             return 0;
         cue = 0x6C;
-        D_800C7190.flags |= 0x100;
+        panelCue.flags |= 0x100;
         break;
     case 3:
         if (D_800BCE54->fC & 3)
@@ -1033,29 +1032,29 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
         if (index == 0xFF)
             return 0;
         mask = 1U << index;
-        if (D_800C7190.flags & mask)
+        if (panelCue.flags & mask)
             return 0;
         cue = D_800B17C0[index];
-        D_800C7190.flags |= mask;
+        panelCue.flags |= mask;
         break;
     case 4:
         if (D_800BCE54->fC & 7)
             return 0;
-        if (D_800C7190.flags & 0x200)
+        if (panelCue.flags & 0x200)
             return 0;
         if (selector != D_800B1520[mission * 11 + 9])
             return 0;
-        D_800C7190.flags |= 0x200;
+        panelCue.flags |= 0x200;
         cue = 0x75;
         break;
     case 5:
         if (D_800BCE54->fC & 7)
             return 0;
-        if (D_800C7190.flags & 0x400)
+        if (panelCue.flags & 0x400)
             return 0;
         if (selector != D_800B1520[mission * 11 + 10])
             return 0;
-        D_800C7190.flags |= 0x400;
+        panelCue.flags |= 0x400;
         cue = 0x76;
         break;
     case 6:
@@ -1063,12 +1062,12 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (!func_8004925C(selector, mission, 6))
             return 0;
-        if (selector == 1 && (~D_800C7190.flags & 0x800)) {
+        if (selector == 1 && (~panelCue.flags & 0x800)) {
             cue = 0x78;
-            D_800C7190.flags |= 0x800;
-        } else if (selector == 4 && (~D_800C7190.flags & 0x1000)) {
+            panelCue.flags |= 0x800;
+        } else if (selector == 4 && (~panelCue.flags & 0x1000)) {
             cue = 0x79;
-            D_800C7190.flags |= 0x1000;
+            panelCue.flags |= 0x1000;
         } else {
             return 0;
         }
@@ -1078,12 +1077,12 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (!func_8004925C(selector, mission, 7))
             return 0;
-        if (selector == 1 && (~D_800C7190.flags & 0x2000)) {
+        if (selector == 1 && (~panelCue.flags & 0x2000)) {
             cue = 0x7A;
-            D_800C7190.flags |= 0x2000;
-        } else if (selector == 4 && (~D_800C7190.flags & 0x4000)) {
+            panelCue.flags |= 0x2000;
+        } else if (selector == 4 && (~panelCue.flags & 0x4000)) {
             cue = 0x7B;
-            D_800C7190.flags |= 0x4000;
+            panelCue.flags |= 0x4000;
         } else {
             return 0;
         }
@@ -1093,12 +1092,12 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (!func_8004925C(selector, mission, 8))
             return 0;
-        if (selector == 1 && (~D_800C7190.flags & 0x8000)) {
+        if (selector == 1 && (~panelCue.flags & 0x8000)) {
             cue = 0x7C;
-            D_800C7190.flags |= 0x8000;
-        } else if (selector == 4 && (~D_800C7190.flags & 0x10000)) {
+            panelCue.flags |= 0x8000;
+        } else if (selector == 4 && (~panelCue.flags & 0x10000)) {
             cue = 0x7D;
-            D_800C7190.flags |= 0x10000;
+            panelCue.flags |= 0x10000;
         } else {
             return 0;
         }
@@ -1108,20 +1107,20 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (!func_8004925C(selector, mission, 9))
             return 0;
-        if (selector == 1 && (~D_800C7190.flags & 0x20000)) {
+        if (selector == 1 && (~panelCue.flags & 0x20000)) {
             cue = 0x7E;
-            D_800C7190.flags |= 0x20000;
-        } else if (selector == 4 && (~D_800C7190.flags & 0x40000)) {
+            panelCue.flags |= 0x20000;
+        } else if (selector == 4 && (~panelCue.flags & 0x40000)) {
             cue = 0x7F;
-            D_800C7190.flags |= 0x40000;
+            panelCue.flags |= 0x40000;
         } else {
             return 0;
         }
         break;
     }
-    D_800C7190.f9 = cue;
-    D_800C7190.f6 = delay;
-    D_800C7190.fA = selector;
+    panelCue.f9 = cue;
+    panelCue.f6 = delay;
+    panelCue.fA = selector;
     return 1;
 }
 
@@ -1183,38 +1182,38 @@ s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
 
 s32 func_80049438(void)
 {
-    if (D_800C7190.f4 == 1 && D_800C7190.f6 >= 0) {
+    if (panelCue.f4 == 1 && panelCue.f6 >= 0) {
         if (func_8005650C() != 0 || (func_8006CB30() & 0x7000)) {
-            D_800C7190.f6 = -1;
+            panelCue.f6 = -1;
         }
     }
-    if (D_800C7190.f4 == 2) {
+    if (panelCue.f4 == 2) {
         if (func_8005650C() != 0) {
-            func_8002DDA8(D_800C7190.f8);
+            func_8002DDA8(panelCue.f8);
             func_8004197C(0);
-            D_800C7190.f4 = 1;
-            D_800C7190.f6 = -1;
-            D_800C7190.f8 = 0xFF;
-        } else if (func_8002DD7C(D_800C7190.f8) == 0 || D_800C7190.f8 == 0xFF) {
+            panelCue.f4 = 1;
+            panelCue.f6 = -1;
+            panelCue.f8 = 0xFF;
+        } else if (func_8002DD7C(panelCue.f8) == 0 || panelCue.f8 == 0xFF) {
             func_8004197C(1);
-            D_800C7190.f4 = 1;
-            D_800C7190.f6 = -1;
-            D_800C7190.f8 = 0xFF;
+            panelCue.f4 = 1;
+            panelCue.f6 = -1;
+            panelCue.f8 = 0xFF;
         }
     }
-    if (D_800C7190.f6 == 0 && (D_800BCE54->f4 & 4) && D_800C7190.f4 == 1) {
-        D_800C7190.f8 = func_8002DB4C(D_800C7190.f9);
-        func_80041920(D_800B17E8[D_800C7190.fA], 0x10C, 0x1E);
-        D_800C7190.f4 = 2;
-        D_800C7190.f6 = -1;
+    if (panelCue.f6 == 0 && (D_800BCE54->f4 & 4) && panelCue.f4 == 1) {
+        panelCue.f8 = func_8002DB4C(panelCue.f9);
+        func_80041920(D_800B17E8[panelCue.fA], 0x10C, 0x1E);
+        panelCue.f4 = 2;
+        panelCue.f6 = -1;
     }
-    if (D_800C7190.f6 == 0xC) {
-        if (D_800C7190.f4 == 1 && func_8005650C() == 0) {
+    if (panelCue.f6 == 0xC) {
+        if (panelCue.f4 == 1 && func_8005650C() == 0) {
             func_8002DB4C(0x35);
         }
     }
-    if (D_800C7190.f6 >= 0) {
-        D_800C7190.f6--;
+    if (panelCue.f6 >= 0) {
+        panelCue.f6--;
     }
 }
 

@@ -12,7 +12,6 @@ Unk800BCE50 *D_800BCE50;
 extern u8 *D_800BD098;
 extern unsigned char D_800B0DA0[];
 extern unsigned char D_800B0E94[];
-extern int D_800C6EA0[];
 char *D_800BCF50;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800234F8);
@@ -1352,7 +1351,7 @@ int func_80038078(int a0, int a1)
 }
 
 void func_8003809C(void) {
-    D_800C6EA0[11] &= ~1;
+    D_800C6EA0.f2C &= ~1;
     func_80046600();
     func_80046854();
     func_800469EC();

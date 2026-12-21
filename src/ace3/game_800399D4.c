@@ -18,14 +18,11 @@ int D_800BCFD0;
 short D_800BCFD6;
 int *D_800BCFC4;
 int D_800BCFC8;
-extern Unk800C7170 D_800C7170;
 int *D_800BCFB8;
 int D_800BCFBC;
 int *D_800BCFA8;
 int D_800BCFAC;
-extern Unk800C7180 D_800C7180;
 extern Unk800B149C D_800B149C[];
-extern Unk800C6EA0 D_800C6EA0;
 extern Unk800B10CC D_800B1234[];
 extern Unk800B10CC D_800B10DC[];
 extern s32 D_800C6ECC;
@@ -37,7 +34,6 @@ Unk800BCEB4 *D_800BCEB4;
 u8 D_800BCFA0[4];
 u8 D_800BCFA3;
 extern Unk800BD080 *D_800BD080;
-extern char D_800C7160[];
 extern Unk800B1074 D_800B1074[];
 extern Unk800B1074 D_800B107C[];
 extern Unk800B1074 D_800B1084[];
@@ -512,11 +508,11 @@ void func_8003ADB4(void)
         if (r->f0 & 1) {
             s2 = (void *)(r->f8 * 164 + (s32)r + 0xE4);
             e = (char *)D_800BCE5C[0];
-            func_8002E6DC(D_800C7160, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
-            func_8002ED2C(D_800C7160, D_800BCFA0);
+            func_8002E6DC(&objectAudio, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
+            func_8002ED2C(&objectAudio, D_800BCFA0);
             if (D_800BCFA3 != 0xFF) {
                 func_8002E67C(D_800BCFA3);
-                func_8002E8DC(D_800BCFA3, D_800C7160);
+                func_8002E8DC(D_800BCFA3, &objectAudio);
             }
             d = func_80083DFC(s2, e + 8);
             if (d < 0x2000) {
@@ -1659,10 +1655,10 @@ void func_80041794(s32 arg0)
 
 void func_80041900(void)
 {
-    D_800C7170.f3 = 0xFF;
-    D_800C7170.f4 = 0xFF;
-    D_800C7170.f2 = 0;
-    D_800C7170.f0 = 0;
+    panelState.f3 = 0xFF;
+    panelState.f4 = 0xFF;
+    panelState.f2 = 0;
+    panelState.f0 = 0;
 }
 
 s32 func_80041920(s32 arg0, s32 arg1, s32 arg2)
@@ -1672,11 +1668,11 @@ s32 func_80041920(s32 arg0, s32 arg1, s32 arg2)
     if (arg0 == 0) {
         func_8004197C(1);
     } else {
-        p = &D_800C7170;
+        p = &panelState;
         arg0--;
         if (p->f3 != arg0) {
             p->f2 = 1;
-            D_800C7170.f0 = 0;
+            panelState.f0 = 0;
             p->f8 = arg1;
             p->fA = arg2;
             p->f3 = arg0;
@@ -1686,16 +1682,16 @@ s32 func_80041920(s32 arg0, s32 arg1, s32 arg2)
 
 void func_8004197C(s32 arg0)
 {
-    Unk800C7170 *p = &D_800C7170;
+    Unk800C7170 *p = &panelState;
     s32 v = p->f2;
 
-    D_800C7170.f0 = 0;
+    panelState.f0 = 0;
     if (v != 0) {
         if (arg0 == 1)
             p->f2 = 3;
         else
             p->f2 = 0;
-        D_800C7170.f3 = 0xFF;
+        panelState.f3 = 0xFF;
     }
 }
 
@@ -1706,7 +1702,7 @@ s32 func_800419C0(void)
 
     if (D_800BCE60->f0 & 0x20000000)
         return 0;
-    p = &D_800C7170;
+    p = &panelState;
     switch (p->f2) {
     case 0:
         return 0;
@@ -1726,7 +1722,7 @@ s32 func_800419C0(void)
             p->f7 = 0x29;
             p->f2 = 2;
         }
-        D_800C7170.f0++;
+        panelState.f0++;
         break;
     case 2:
         break;
@@ -1754,7 +1750,7 @@ typedef struct {
 
 s32 func_80041ADC(void)
 {
-    Unk800C7170 *c = &D_800C7170;
+    Unk800C7170 *c = &panelState;
     Unk800BCFC8_1E8 *b;
     POLY_FT4 *p;
     TILE *t;
@@ -1950,24 +1946,24 @@ end:
 
 void func_80042524(void)
 {
-    D_800C7180.f0 = -1;
-    D_800C7180.f4 = 0;
-    D_800C7180.f8.f0 = 0;
-    D_800C7180.fC.f0 = 0;
+    panelSelection.f0 = -1;
+    panelSelection.f4 = 0;
+    panelSelection.f8.f0 = 0;
+    panelSelection.fC.f0 = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042544);
 
 void func_8004287C(s32 arg0)
 {
-    Unk800C7180 *p = &D_800C7180;
+    Unk800C7180 *p = &panelSelection;
     Unk800C7180_8 *q;
     Unk800B149C *t;
     s32 v, v2;
 
-    if (D_800C7180.f0 == -1 || arg0 < D_800C7180.f0) {
+    if (panelSelection.f0 == -1 || arg0 < panelSelection.f0) {
         t = &D_800B149C[arg0];
-        D_800C7180.f0 = arg0;
+        panelSelection.f0 = arg0;
         p->f4 = t->f0;
         p->f8.f0 = 1;
         v = t->f2;

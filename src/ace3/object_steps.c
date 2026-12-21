@@ -1,0 +1,12 @@
+#include "common.h"
+#include "ace3/structs.h"
+
+Unk80050FA8 *objectSteps[16];
+u8 displayNameUpper[16];
+Unk8002E8DC objectAudio;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(objectSteps) == 64, "step pointers");
+_Static_assert(sizeof(Unk80050FA8) == 32, "step stride");
+_Static_assert(sizeof(Unk8002E8DC) == 12, "spatial audio");
+#endif
