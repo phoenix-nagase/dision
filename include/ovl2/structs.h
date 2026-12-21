@@ -63,7 +63,10 @@ typedef struct {
     MATRIX m30;
     MATRIX m50;
     int f70;     /* orbit distance */
-    u8 pad74[0x9BC - 0x74];
+    int targetSpeed, targetTicks;
+    u8 pad7C[2];
+    s16 targetHeading;
+    u8 pad80[0x9BC - 0x80];
     SVECTOR timer;
     int seconds;
     Unk80112DAC_9C8 *f9C8;

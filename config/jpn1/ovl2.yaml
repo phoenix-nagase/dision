@@ -96,6 +96,8 @@ segments:
       - [0x42D30, data]
       - [0x456A0, .data, state_steps]
       - [0x45770, data]
+      - [0x4579C, .data, stage_entries]
+      - [0x45A6C, data]
       - [0x46768, .data, disc_steps]
       - [0x467B8, data]
       - [0x46E38, .data, disc_state]

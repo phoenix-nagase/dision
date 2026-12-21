@@ -11,6 +11,13 @@ extern char *D_800BCE60;
 extern char *D_80112DA8;
 extern volatile int *D_80112DC0;
 extern int *D_80112DC4;
+typedef struct {
+    s32 group;
+    u8 count;
+    u8 entries[7];
+} StageEntryList;
+
+extern StageEntryList stageEntryLists[60];
 extern u8 stageDiscMask[60];
 extern DiscCheck *discCheck;
 extern DiscCheck discCheckState;

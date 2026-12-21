@@ -542,7 +542,7 @@ void func_8003ADB4(void)
             func_8002E6DC(&objectAudio, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
             func_8002ED2C(&objectAudio, D_800BCFA0);
             if (D_800BCFA3 != 0xFF) {
-                func_8002E67C(D_800BCFA3);
+                restoreGameVoice(D_800BCFA3);
                 func_8002E8DC(D_800BCFA3, &objectAudio);
             }
             d = func_80083DFC(s2, e + 8);

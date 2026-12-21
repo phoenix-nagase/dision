@@ -601,10 +601,8 @@ typedef struct {
 
 typedef struct {
     u8 f0, flags, f2, state;
-    s16 x, y;
-    u8 pad8[4];
-    s16 note;
-    u8 padE[2];
+    struct { s16 left, right; } volume, initialVolume;
+    s16 note, initialNote;
     u8 f10, f11;
     s16 f12;
 } GameVoice;

@@ -1500,7 +1500,7 @@ void func_80051840(void)
             }
         }
         func_8002E6DC(&sourceAudio, &D_800BCE54->f28->f4, &D_800BCE5C[D_800BCFF1]->f8);
-        func_8002E67C(D_800BCFF0);
+        restoreGameVoice(D_800BCFF0);
         func_8002E84C(D_800BCFF0, &sourceAudio, 2);
         func_8002E8DC(D_800BCFF0, &sourceAudio);
         func_8002EC48(D_800BCFF0, (s32 *)&sourceAudio);
