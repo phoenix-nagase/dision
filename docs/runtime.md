@@ -704,7 +704,9 @@ The save preview uses a mission byte to index 61 label pointers and a parallel u
 
 ## Resident stream, input and frame behavior
 
-The stream ring selects a slot using the low four bits of the previous write index. Opcode 4 stores a callback token in the last word, which opcode 3 uses for an integer. A host needs a way to represent both without truncating a native pointer. The read state machine advances only on a start result of 1. Its completion callback records a result and sets a separate flag. Result -2 retries from stage zero. Other completions clear the active ID to -1.
+The stream ring selects a slot using the low four bits of the previous write index. Opcodes 2, 3 and 4 store a completion callback in the last word. For example, 80056A54 queues a music list with 80056A44 as its callback. The seven-way dispatcher calls the selected handler with the command, then checks the callback only if the handler returned nonzero. The callback receives the saved read result. Keep native pointers separate from the 20-byte console layout on a wider host.
+
+Opcode 2 records the destination and returns the end address after advancing by the number of whole words in the decoded length. A multi-file request passes this address to the next enqueue and attaches the callback only to the final command. The read state machine advances only on a start result of 1. Its completion callback records a result and sets a separate flag. Result -2 retries from stage zero. Other completions clear the active ID to -1.
 
 For input mode 9 the VRAM copy consumes six words only when the first input slot is nonzero. Its source is (576, 10 × (slot value − 1)), its size is 384 × 10, and its destination is (54, 214) or (54, 470). Keep the 24-bit ordering-table link separate from host addresses.
 
@@ -747,3 +749,11 @@ Gun and weapon indices start at one. Both dispatch tables have a null entry at z
 Replay mode selection combines global bit 0x10 with the active target flag. With the bit clear it picks from six ordinary or two targeted entries. With the bit set it picks from three alternate entries or uses a single fixed targeted entry. Automatic selection wraps after 32 picks. Kind 1 applies a second pose transform. The orbit step uses half the duration as an integer divisor. Nonpositive durations loop after 450 frames. A positive duration of one would give a zero divisor and needs a caller check before porting.
 
 The replay message ring counts words and consumes whole packets, so a read can exceed its requested budget. A header equal to 1 decrements the marker count. A reservation returns the previous write position even when the next one wraps to the start. The wrap check can consume packets without testing the marker count. Keep the signed address ordering and the space beyond the logical end when moving this to host memory. Restoration copies eight words per slot from 64 saved records at offset 0x1850.
+
+## Flight instruments and tracked sound
+
+The compass ring projects one initial point, then visits 32 angles in steps of 0x200. Each step advances the previous point, including when the projection flag is negative. A rejected point skips both the line and the label request. The initial height divides by four with truncation toward zero. The label routine uses a signed right shift instead. Keep the distinction for negative pitch. The three separate horizontal segments at Y 120 use half intensity.
+
+The flight HUD draws into the current one of two packet buffers. The first group links two translucent quads to the first of five sprites. Its altitude input sums the position Y, stage offset and 0x42000. The count, mark total and dim count occupy consecutive words at offsets 0x10 through 0x18 of the HUD input.
+
+The sound slot origin occupies 16 bytes at 800C6620. Initialization clears the three coordinates. The update at 80030528 copies all four words, including the vector padding. The tracked slots start at 800C6630.

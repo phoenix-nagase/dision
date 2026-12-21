@@ -17,7 +17,6 @@ extern int (*D_8010BA98[])(void);
 extern Ovl2Tab9E28 D_80109E28[];
 extern short D_801127AC[][6];
 extern short D_80109840[];
-extern char D_8009B904[];
 extern char D_800CC038[];
 
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)

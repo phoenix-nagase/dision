@@ -1470,7 +1470,6 @@ int func_800F07B0(void)
     return 1;
 }
 
-extern char D_8009B904[];
 
 int func_800F07F4(void)
 {

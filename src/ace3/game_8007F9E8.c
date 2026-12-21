@@ -6,13 +6,11 @@
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
 
-/* Used by this file alone; defined in another. */
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800BCF90, params) == 0x3950, "effect settings");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3968) == 0x3968, "effect pool");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3B28) == 0x3B28, "effect pool end");
 #endif
-Unk800BCEB0 *D_800BCEB0;
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
 extern char D_800B43AC[];

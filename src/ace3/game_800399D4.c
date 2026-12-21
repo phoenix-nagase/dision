@@ -248,7 +248,7 @@ void func_8003A0B4(Unk80063E4C *arg0)
     func_8003C5B0(arg0);
     func_8003EFE0(arg0);
     func_80063E4C(arg0);
-    func_8005E31C(arg0);
+    drawFlightHud(arg0);
     if (D_800BCE54->f4 & 0x800)
         func_80042B20(arg0);
 }

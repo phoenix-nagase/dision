@@ -7,23 +7,24 @@
 #include "psyq/libgte.h"
 #include "psyq/inline_c.h"
 
-/* Used by this file alone; defined in another (a common in commons.c). */
+/* These pointers use GP-relative addressing in this unit. */
 Unk800BCBBC *D_800BCBBC;
 Unk800BCEAC *D_800BCEAC;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(StreamCommand, complete) == 0x10, "stream completion");
 _Static_assert(sizeof(StreamCommand) == 20, "stream command stride");
 _Static_assert(__builtin_offsetof(Unk800BCBA8, tick) == 0x20, "disc tick source");
-_Static_assert(__builtin_offsetof(Unk800BCBBC, opcode) == 0x14C, "priority command");
+_Static_assert(__builtin_offsetof(Unk800BCBBC, priority) == 0x14C, "priority command");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, f160) == 0x160, "command end");
 _Static_assert(__builtin_offsetof(Unk800BCE88, input.slots.frames) == 0xA, "hold times");
 #endif
 extern SpuCommonAttr gameSpuCommon;
-extern s32 slotOrigin[3];
+extern VECTOR slotOrigin;
 extern short audioPitchCurve[512];
 /* The target reaches these bytes with %gp_rel, so they must be small-data
    objects known to this compilation unit, not mere extern declarations
-   (which gcc 2.7.2 addresses with lui/%lo). Tentative definitions put them
+   (which gcc 2.8.1 addresses with lui/%lo). Tentative definitions put them
    in .sbss and give the $gp-relative form without emitting text bytes. */
 u8 D_800BCEA1;
 u8 D_800BCEA2;
@@ -567,7 +568,14 @@ s32 func_8002B194(u_char *r)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B428);
+void func_8002B428(void)
+{
+    if (D_800BCBA8->f0 == 0) {
+        func_8002AC3C(1);
+        D_800BCBA8->f0 = 2;
+        D_800BCBA8->f4 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B46C);
 
@@ -714,15 +722,16 @@ void recordStreamReadResult(int arg0)
     D_800BCBBC->readResult = arg0;
 }
 
-s32 func_8002BDC4(void)
+s32 func_8002BDC4(StreamCommand *cmd)
 {
     return 1;
 }
 
-int func_8002BDCC(int *arg) {
+int func_8002BDCC(StreamCommand *cmd)
+{
     int r;
     D_800BCBBC->activeId = -1;
-    r = func_8002AC3C(arg[1]);
+    r = func_8002AC3C((int)cmd->data);
     if (r != 0) {
         D_800BCBBC->f178 = 0;
     }
@@ -761,18 +770,11 @@ typedef struct Track {
     s16 skip;
     struct Track *next;
 } Track;
-typedef struct {
-    u8 f0;
-    u8 state;
-    char pad2[2];
-    Track *track;
-    s32 f8;
-} Unk8002BEE4;
 
 /* Steps one background-music command: 0 starts the stream for the current
  * track entry, 1 fades it in, 2 waits for the end and moves to the next entry.
  * Returns 1 when the list is finished. */
-s32 func_8002BEE4(Unk8002BEE4 *cmd)
+s32 func_8002BEE4(StreamCommand *cmd)
 {
     /* A stream table entry: packed size and flags, then the start sector. */
     typedef struct {
@@ -794,8 +796,8 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
     if (D_800BCBBC->f178 != 0) {
         return 0;
     }
-    t = cmd->track;
-    switch (cmd->state) {
+    t = cmd->data;
+    switch (cmd->stage) {
     case 0:
         if (t->fade != 0) {
             D_800BCBBC->f164 = 0;
@@ -826,10 +828,10 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
             return 0;
         }
         if (t->fade != 0) {
-            cmd->state = r;
+            cmd->stage = r;
             D_800BCBBC->f170 = D_800BCE60->f20;
         } else {
-            cmd->state = 2;
+            cmd->stage = 2;
         }
         break;
     case 1:
@@ -845,7 +847,7 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
             }
             if (d >= 0x100) {
                 d = 0xFF;
-                cmd->state = 2;
+                cmd->stage = 2;
             }
             D_800BCBBC->f164 = d;
             func_800299D8(d, D_800BCBBC->f160);
@@ -853,19 +855,19 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
             D_800BCBBC->f170 = D_800BCE60->f20;
         }
         if (D_800BCBBC->readDone != 0) {
-            cmd->state = 2;
+            cmd->stage = 2;
         }
         break;
     case 2:
         if (D_800BCBBC->readDone != 0) {
             if (D_800BCBBC->readResult == -2) {
-                cmd->state = 0;
+                cmd->stage = 0;
             } else if (t->next == 0) {
                 D_800BCBBC->activeId = -1;
                 return 1;
             } else {
-                cmd->state = 0;
-                cmd->track = t->next;
+                cmd->stage = 0;
+                cmd->data = t->next;
             }
         }
         break;
@@ -875,7 +877,7 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C1D4);
 
-s32 func_8002C2E4(u8 *p)
+s32 func_8002C2E4(StreamCommand *cmd)
 {
     Unk800BCBBC *g = D_800BCBBC;
     s32 v, t, r;
@@ -883,10 +885,10 @@ s32 func_8002C2E4(u8 *p)
     if (g->f178 != 0) {
         return 0;
     }
-    switch (p[1]) {
+    switch (cmd->stage) {
     case 0:
         g->f170 = D_800BCE60->f20;
-        p[1] = 1;
+        cmd->stage = 1;
     case 1:
         t = 0x1000 - (((D_800BCE60->f20 - D_800BCBBC->f170) << 12) >> 6);
         if (t > 0x1000) {
@@ -897,7 +899,7 @@ s32 func_8002C2E4(u8 *p)
         }
         v = (D_800BCBBC->f164 * t) >> 12;
         if (v < 5) {
-            p[1] = 2;
+            cmd->stage = 2;
             v = 0;
             D_800BCBBC->f164 = 0;
         }
@@ -914,19 +916,37 @@ s32 func_8002C2E4(u8 *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C41C);
+int stepStreamMode(StreamCommand *cmd)
+{
+    func_8002ABE0((int)cmd->data);
+    D_800BCBBC->f178 = (int)cmd->data;
+    return 1;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C45C);
+extern s32 (*streamHandlers[7])(StreamCommand *);
+
+int dispatchStreamCommand(StreamCommand *cmd)
+{
+    int result = streamHandlers[cmd->opcode](cmd);
+    void (*done)(int);
+
+    if (result) {
+        done = cmd->complete;
+        if (done)
+            done(D_800BCBBC->readResult);
+    }
+    return result;
+}
 
 void func_8002C4DC(void)
 {
     func_8002A2C0();
     if (D_800BCBBC->priorityActive) {
-        if (func_8002C45C(&D_800BCBBC->opcode)) {
+        if (dispatchStreamCommand(&D_800BCBBC->priority)) {
             D_800BCBBC->priorityActive = 0;
         }
     } else if (D_800BCBBC->f0 < D_800BCBBC->f4) {
-        if (func_8002C45C(&D_800BCBBC->commands[D_800BCBBC->f0 & 15])) {
+        if (dispatchStreamCommand(&D_800BCBBC->commands[D_800BCBBC->f0 & 15])) {
             D_800BCBBC->f0 = D_800BCBBC->f0 + 1;
         }
     }
@@ -970,18 +990,37 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C6A8);
 void func_8002C6F4(s32 arg)
 {
     Unk800BCBBC *p = D_800BCBBC;
-    p->opcode = 6;
+    p->priority.opcode = 6;
     p->priorityActive = 1;
-    D_800BCBBC->argument = arg;
-    D_800BCBBC->f15C = 0;
-    D_800BCBBC->stage = 0;
+    D_800BCBBC->priority.data = (void *)(long)arg;
+    D_800BCBBC->priority.complete = 0;
+    D_800BCBBC->priority.stage = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C71C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C7AC);
+s32 *enqueueStreamRead(s32 id, void *dst, void (*callback)(s32))
+{
+    Unk800BCBBC *p = D_800BCBBC;
+    StreamCommand *cmd;
+    s32 *end = dst;
+    int idx;
 
-void func_8002C82C(int *p, int n, int carry, int arg)
+    p->f17C = (u32)dst;
+    idx = p->f4;
+    p->f4 = idx + 1;
+    cmd = &p->commands[idx & 15];
+    cmd->opcode = 2;
+    cmd->f2 = id;
+    cmd->data = dst;
+    cmd->complete = callback;
+    cmd->stage = 0;
+    end += func_8002C5E0(id) >> 2;
+    D_800BCBBC->f180 = (u32)end;
+    return end;
+}
+
+void func_8002C82C(int *p, int n, int carry, void (*done)(s32))
 {
     int i = 0;
     int cnt;
@@ -993,23 +1032,23 @@ void func_8002C82C(int *p, int n, int carry, int arg)
             int old = *p;
             *p = carry;
             p++;
-            carry = ((int (*)(int, int, int))func_8002C7AC)(old, carry, 0);
+            carry = (int)enqueueStreamRead(old, (void *)carry, 0);
             i++;
         } while (i < cnt);
     }
     {
         int old = *p;
         *p = carry;
-        ((int (*)(int, int, int))func_8002C7AC)(old, carry, arg);
+        enqueueStreamRead(old, (void *)carry, done);
     }
 }
 
-void func_8002C8B8(int a0, int a1, void (*fn)(void))
+void func_8002C8B8(int a0, int a1, void (*fn)(s32))
 {
-    func_8002C7AC(a0, (s32 **)a1, fn);
+    enqueueStreamRead(a0, (void *)a1, fn);
 }
 
-void func_8002C8D8(void *data, int arg1, int arg2)
+void func_8002C8D8(void *data, int arg1, void (*done)(s32))
 {
     Unk800BCBBC *p = D_800BCBBC;
     StreamCommand *cmd;
@@ -1022,11 +1061,11 @@ void func_8002C8D8(void *data, int arg1, int arg2)
     cmd->f2 = 0;
     cmd->data = data;
     cmd->f8 = arg1;
-    cmd->f10 = arg2;
+    cmd->complete = done;
     cmd->stage = 0;
 }
 
-void func_8002C928(int id, int data, int arg2, int flags, void *callback)
+void func_8002C928(int id, int data, int arg2, int flags, void (*callback)(s32))
 {
     Unk800BCBBC *p = D_800BCBBC;
     StreamCommand *cmd;
@@ -1041,7 +1080,7 @@ void func_8002C928(int id, int data, int arg2, int flags, void *callback)
     cmd->f8 = arg2;
     cmd->fC = flags;
     cmd->stage = 0;
-    cmd->f10 = (s32)callback;
+    cmd->complete = callback;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C980);
@@ -2293,12 +2332,12 @@ s32 func_800304EC(void)
 
 int func_800304F4(void)
 {
-    int *p = slotOrigin;
+    VECTOR *p = &slotOrigin;
 
     initTrackedSlots(2);
-    p[2] = 0;
-    p[1] = 0;
-    p[0] = 0;
+    p->vz = 0;
+    p->vy = 0;
+    p->vx = 0;
     return 0;
 }
 
@@ -3136,7 +3175,13 @@ void func_80031E64(s32 step)
 void func_80031E9C(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031EA4);
+void func_8005B654(void);
+
+void func_80031EA4(s32 index)
+{
+    func_80054EBC(D_800BCEAC->f1D8[index]);
+    func_80038C78();
+}
 
 void func_80031EDC(void)
 {
@@ -3150,12 +3195,20 @@ void func_80031EFC(s32 unused) {
 void func_80031F1C(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031F24);
+void func_80031F24(s32 index)
+{
+    func_80054EBC(D_800BCEAC->f238[index]);
+    func_8005B654();
+}
 
 void func_80031F5C(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031F64);
+void func_80031F64(s32 index)
+{
+    func_800798A8();
+    func_80054EBC(D_800BCEAC->f218[index]);
+}
 
 void func_80031FA0(void) {
 }
@@ -3188,10 +3241,6 @@ void func_80032070(void) {
 
 void func_80032078(void) {
 }
-
-void func_80031EA4(s32 arg0);
-void func_80031F24(s32 arg0);
-void func_80031F64(s32 arg0);
 
 /* The next state for each state that ends, in the order func_80032080 reads them. */
 extern s32 D_800B09D4[];

@@ -9,6 +9,9 @@
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BD054) == 0xD8, "stream state");
 _Static_assert(sizeof(Unk800586AC) == 0x20, "stream parameters");
+_Static_assert(sizeof(HudPackets) == 0x94, "HUD sprites and quads");
+_Static_assert(__builtin_offsetof(HudState, count) == 0x10, "HUD count");
+_Static_assert(__builtin_offsetof(Unk80063E4C, dim) == 0x28, "HUD dim count");
 _Static_assert(sizeof(Unk8005E178) == 0x424, "HUD packet buffer");
 _Static_assert(sizeof(DrawParts) == 0xA0, "draw parts stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect stride");
@@ -263,7 +266,10 @@ int func_80058864(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80058888);
+int func_80058888(void)
+{
+    return !D_800BD054->f9E;
+}
 
 s32 func_80058938(Unk800BD054 *p);
 
@@ -999,11 +1005,15 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B4E4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B5BC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B648);
+u8 savedPoseUses;
+
+void resetSavedPose(void)
+{
+    savedPoseUses = 0;
+}
 
 extern Unk800B3B94 D_800B3B94[];
 extern Unk80071770 savedPose;
-u8 D_800BD05C;
 void func_800428EC(void);
 void func_800849EC(void);
 void func_80073928(s32);
@@ -1175,7 +1185,7 @@ void func_8005B654(void)
         pose.f10.vy = 0;
         pose.f10.vz = 0;
     } else {
-        if (!D_800BD05C) {
+        if (!savedPoseUses) {
             pose.f0 = D_800BCE5C[0]->f8;
             pose.f0.vy = -0x2710000;
             pose.f10.vx = 0;
@@ -1185,7 +1195,7 @@ void func_8005B654(void)
         } else {
             pose = savedPose;
         }
-        D_800BD05C++;
+        savedPoseUses++;
     }
     if (!(flags & 0x6000))
         func_80072780(&pose);
@@ -1425,7 +1435,33 @@ void func_8005C270(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C5B0);
+void initHudPackets(HudPackets *p)
+{
+    POLY_F4 *quad = p->quads;
+    SPRT *sprite;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad++;
+    }
+    sprite = p->sprites;
+    for (i = 0; i < 5; i++) {
+        setSprt(sprite);
+        sprite->clut = 0x7F98;
+        setSemiTrans(sprite, 1);
+        sprite++;
+    }
+    p->sprites[0].u0 = 0;
+    p->sprites[0].v0 = 25;
+    p->sprites[0].w = 68;
+    p->sprites[0].h = 20;
+    p->sprites[0].x0 = 10;
+    p->sprites[0].y0 = 128;
+    setaddr(&p->quads[0], &p->quads[1]);
+    setaddr(&p->quads[1], &p->sprites[0]);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C680);
 
@@ -1758,16 +1794,6 @@ void func_8005D844(Unk8005D844 *p)
     }
 }
 
-/* The three words HudState has as padding at 0x10: a count shown as a
- * number, the number of marks, and how many of them are dimmed. */
-typedef struct {
-    char pad0[0x10];
-    s32 count;
-    s32 marks;
-    s32 dim;
-} HudCounts;
-#define COUNTS(h) ((HudCounts *)(h))
-
 /* The marks row and the count under it: the base sprite, one sprite per
  * mark (dimmed below dim or below marks - count), then up to three digits. */
 void func_8005D998(HudState *h, u_long *ot, void *arg2)
@@ -1782,9 +1808,9 @@ void func_8005D998(HudState *h, u_long *ot, void *arg2)
     sprite->b0 = h->b;
     addPrim(ot, sprite);
     sprite++;
-    used = COUNTS(h)->marks - COUNTS(h)->count;
-    for (i = 0; i < COUNTS(h)->marks; i++) {
-        if (i < COUNTS(h)->dim || i < used) {
+    used = h->marks - h->count;
+    for (i = 0; i < h->marks; i++) {
+        if (i < h->dim || i < used) {
             sprite->r0 = h->r >> 2;
             sprite->g0 = h->g >> 2;
             sprite->b0 = h->b >> 2;
@@ -1796,18 +1822,18 @@ void func_8005D998(HudState *h, u_long *ot, void *arg2)
         addPrim(ot, sprite);
         sprite++;
     }
-    if (COUNTS(h)->count >= 100) {
+    if (h->count >= 100) {
         sprite = base + 7;
         func_8003B7B0(1, 237, 200, 1, sprite, h->color);
         addPrim(ot, sprite);
     }
     sprite = base + 8;
-    if (COUNTS(h)->count >= 10) {
-        func_8003B7B0(COUNTS(h)->count / 10 % 10, 243, 200, 1, sprite, h->color);
+    if (h->count >= 10) {
+        func_8003B7B0(h->count / 10 % 10, 243, 200, 1, sprite, h->color);
         addPrim(ot, sprite);
     }
     sprite = base + 9;
-    func_8003B7B0(COUNTS(h)->count % 10, 251, 200, 1, sprite, h->color);
+    func_8003B7B0(h->count % 10, 251, 200, 1, sprite, h->color);
     addPrim(ot, sprite);
 }
 
@@ -1969,7 +1995,7 @@ void func_8005E018(HudState *arg0, u_long *arg1, void *arg2)
 void func_8005E10C(void *arg)
 {
     Unk8005E178 *p = arg;
-    func_8005C5B0(p->f8);
+    initHudPackets(&p->f8);
     func_8005C990(&p->altitude);
     func_8005CEDC(p->f1B8);
     func_8005D344(p->f30C);
@@ -1982,7 +2008,7 @@ void func_8005E10C(void *arg)
 void func_8005E178(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
 {
     if (arg0->flags & 1) {
-        func_8005C680(arg0, arg1, arg2->f8);
+        func_8005C680(arg0, arg1, &arg2->f8);
     }
     if (arg0->flags & 2) {
         func_8005CB48(arg0, arg1, &arg2->altitude);
@@ -2022,7 +2048,31 @@ void func_8005E2C0(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E31C);
+void drawFlightHud(Unk80063E4C *p)
+{
+    HudState h;
+    Unk8005E178 **slot;
+
+    h.flags = 0x7F;
+    h.altitude = p->position->vy + D_800BCEB0->f4 + 0x42000;
+    h.f8 = p->f14;
+    h.gauge = p->f18;
+    h.count = p->count;
+    h.marks = p->marks;
+    h.dim = p->dim;
+    h.mode = D_800C6D60.f4;
+    h.frames = D_800C6D60.f0;
+    h.color = D_800C6D60.f11;
+    h.lineR = D_800C6D60.f8;
+    h.lineG = D_800C6D60.f9;
+    h.lineB = D_800C6D60.fA;
+    h.r = D_800C6D60.fB;
+    h.g = D_800C6D60.fC;
+    h.b = D_800C6D60.fD;
+    slot = D_800BD060;
+    slot += D_800BCE60->f4;
+    func_8005E178(&h, D_800BCE54->f10, *slot);
+}
 
 void *func_8005E40C(void *a0, void *a1, void *a2)
 {
@@ -2126,9 +2176,8 @@ void func_8005EB20(unsigned short *dst, unsigned short *src, int count, int arg3
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_8002456C);
+const char storeImageError[] = "StoreImage is -1\n";
 
-extern char D_8002456C[];
 extern char D_800BCDCC[];
 extern int printf(const char *fmt, ...);
 
@@ -2143,7 +2192,7 @@ void func_8005EBB8(int arg0, short *p, int n)
     st = *(RECT *)D_800BCDCC;
     DrawSync(0);
     if (StoreImage(&st, (u_long *)a) == -1)
-        printf(D_8002456C);
+        printf(storeImageError);
     DrawSync(0);
     s2 = 0x140;
     s6 = 0x180;
@@ -2192,7 +2241,10 @@ void func_8005EBB8(int arg0, short *p, int n)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EDC8);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800581C4", D_80024580);
+/* Clear the texture cache, then copy a 16 by 24 strip within VRAM. */
+const DR_MOVE stripMovePacket = {
+    0x05000000, {0x01000000, 0x80000000, (280 << 16) | 320, (256 << 16) | 320, (24 << 16) | 16}
+};
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EFF0);
 
@@ -4381,12 +4433,12 @@ void func_80063E4C(Unk80063E4C *arg0)
     func_80063F80();
     if (arg0->f34->f50 & 0x401) {
         func_80064400(arg0, 0);
-        func_80064CB4(0);
+        drawHorizonLines(0);
         h = func_800A70E8();
         func_8006447C(arg0, 0);
         func_80064D98(arg0, 0);
         func_800A7138(0x78);
-        func_80065598(arg0, 0);
+        drawCompassRing(arg0, 0);
         func_800A7138(h);
         func_800660F8(arg0, 0);
     }
@@ -4678,7 +4730,39 @@ void func_8006477C(s32 x, s32 y)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80064CB4);
+void drawHorizonLines(s32 arg0)
+{
+    LINE_F2 *line = &D_800BD078->lines[D_800BD074->lines];
+    u8 r = D_800C6D60.f8 >> 1;
+    u8 g = D_800C6D60.f9 >> 1;
+    u8 b = D_800C6D60.fA >> 1;
+
+    line->r0 = r;
+    line->g0 = g;
+    line->b0 = b;
+    line->x0 = 0;
+    line->x1 = 60;
+    line->y0 = line->y1 = 120;
+    D_800BD074->lines++;
+    line++;
+
+    line->r0 = r;
+    line->g0 = g;
+    line->b0 = b;
+    line->x0 = 260;
+    line->x1 = 290;
+    line->y0 = line->y1 = 120;
+    D_800BD074->lines++;
+    line++;
+
+    line->r0 = r;
+    line->g0 = g;
+    line->b0 = b;
+    line->x0 = 314;
+    line->x1 = 320;
+    line->y0 = line->y1 = 120;
+    D_800BD074->lines++;
+}
 
 s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
 {
@@ -4814,7 +4898,46 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80065598);
+s32 func_800657B0(Unk80063E4C *, s32);
+
+s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
+{
+    MATRIX m;
+    long depth, flag;
+    int angle;
+    SVECTOR *v = (SVECTOR *)0x1F800000;
+    DVECTOR *next = (DVECTOR *)0x1F800018;
+    DVECTOR *prev = (DVECTOR *)0x1F800024;
+    LINE_F2 *line;
+
+    func_800308F0((SVECTOR *)&D_800BCE54->f28->f14, &m);
+    SetRotMatrix(&m);
+    m.t[0] = m.t[1] = m.t[2] = 0;
+    SetTransMatrix(&m);
+    v->vy = ((angleSinTable[-ctx->angles->vx & 0x3FFF] >> 2) * 3) / 4;
+    v->vx = 0;
+    v->vz = 0x800;
+    RotTransPers(v, (int *)prev, &depth, &flag);
+    for (angle = 0x200; angle <= 0x4000; angle += 0x200) {
+        v->vx = angleSinTable[angle & 0x3FFF] >> 3;
+        v->vz = angleSinTable[(angle & 0x3FFF) + 0x1000] >> 3;
+        RotTransPers(v, (int *)next, &depth, &flag);
+        if (flag < 0) {
+            *prev = *next;
+        } else {
+            line = &D_800BD078->lines[D_800BD074->lines];
+            line->r0 = D_800C6D60.f8;
+            line->g0 = D_800C6D60.f9;
+            line->b0 = D_800C6D60.fA;
+            *(s32 *)&line->x0 = *(s32 *)prev;
+            *(s32 *)&line->x1 = *(s32 *)next;
+            D_800BD074->lines++;
+            *prev = *next;
+            func_800657B0(ctx, angle);
+        }
+    }
+    return 0;
+}
 
 #define COMPASS_QUAD(a, b, c, d, letter) { \
     poly->tpage = 0x36; \
