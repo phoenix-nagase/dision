@@ -330,6 +330,10 @@ typedef struct {
     unsigned char flags;
 } DmaDicrBytes;
 
+unsigned short _spu_note2pitch(unsigned short center, unsigned short centerFine,
+                              unsigned short note, unsigned short fine);
+int _spu_pitch2note(unsigned short center, unsigned short centerFine, unsigned short pitch);
+
 /* One voice's registers in the SPU (16 bytes each from 0x1F801C00, libspu's
    _spu_RXX): volumes, pitch, start address, envelope settings, the
    envelope's current volume and the loop address. */

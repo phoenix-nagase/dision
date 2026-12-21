@@ -1757,3 +1757,19 @@ through 15 of ADSR2, including clearing bit 13. Preserve the order of
 the volatile accesses. The trailing delay has no result consumed by
 callers. A host audio backend needs the write ordering and device timing,
 not a duration inferred from the host speed of that loop.
+
+### SPU pitch conversions
+
+The boot and game programs each use 12 semitone ratios and 128 fine
+ratios. Entry i is the integer part of 32768 multiplied by 2 raised to
+i/12 or i/1536 respectively. Note conversion carries every 128 fine
+units into the note, corrects a negative remainder before indexing the
+semitone table, rounds the final shift and saturates at 0x3FFF. The
+voice setter supplies the high and low bytes of each packed note.
+
+The inverse clamps large pitches to 0x3FFF and normalizes a positive
+pitch until bit 15 is set. Both descending searches then have a lower
+bound of 0x8000 at index zero. The fine result is rounded to an even
+value, with carry into the next note. Zero pitch violates the first
+search's precondition and leaves the index unset. Handle a stopped
+voice separately before calling this routine on a host.

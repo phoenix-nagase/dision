@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk_internal.h"
 #include "psyq/libspu.h"
 
 /* _SpuInit resets these from voice 23 down to voice 0. */
@@ -11,7 +12,6 @@ unsigned short spuCenterNotes[24] = {
 
 extern volatile unsigned short *D_800B47C4;
 extern int _spu_FsetRXXa(int, unsigned int);
-extern unsigned short _spu_note2pitch(int, int, int, int);
 
 void SpuSetVoiceAttr(SpuVoiceAttr *arg)
 {
