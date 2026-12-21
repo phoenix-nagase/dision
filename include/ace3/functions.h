@@ -420,7 +420,7 @@ extern void func_8008762C(s32 x, s32 y, s32 z);
 extern void func_80087AD0(int, int, int);
 void func_80088254(s32, s32, s32);
 void func_80088454(s32, Unk800BCF90_36C4 *);
-extern void func_80088A84(void);
+extern void func_80088A84(int, Unk800BCF90_36C4 *);
 extern void dispatchCoordinateEffect(void *, int);
 extern void func_80089C40(int, Unk800BCF90_36C4 *);
 extern void func_80089D70(int *base);

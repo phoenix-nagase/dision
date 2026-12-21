@@ -1590,3 +1590,18 @@ rotation fields starting at +8.
   links as 24-bit addresses separate from native pointers.
 - In main, the sequence tick calls 0x8012E0B8 at 0x8012DC68. This wrapper
   sign-extends both 16-bit indices and forwards them to `_SsSeqPlay`.
+
+### Effect callbacks and movie input
+
+- The resident pool at effect-state offset 0x36C4 has one allocation
+  mask followed by five-word slots. A slot starts with two halfwords
+  packed into one word, then three coordinates and a callback. The
+  callback receives an integer and the slot pointer. A failed allocation
+  for the first effect does not cancel the second attempt under flag 2.
+  Preserve the conditional random draws for the particle pools at
+  0x600 and 0x1098. Allocation failures change the random sequence.
+- Overlay 2 passes 0x40 for kind 9 and 0x10 otherwise to 0x800FD408.
+  When the wrapper polls 0x800FD028, case 2 masks the input word at
+  game-state offset 0x12C with this argument. A hit sets the decoder
+  flag at offset 4. The wrapper handles states 0x4000 and 0x10000
+  without polling.
