@@ -10,6 +10,12 @@
 _Static_assert(__builtin_offsetof(Unk800BCF90, params) == 0x3950, "effect settings");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3968) == 0x3968, "effect pool");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3B28) == 0x3B28, "effect pool end");
+_Static_assert(__builtin_offsetof(Unk800BCF90, f5C8) == 0x5C8, "effect pool +0x5C8");
+_Static_assert(__builtin_offsetof(Unk800BCF90, f600) == 0x600, "effect pool +0x600");
+_Static_assert(__builtin_offsetof(Unk800BCF90, f1098) == 0x1098, "effect pool +0x1098");
+_Static_assert(__builtin_offsetof(Unk800BCF90, f33C0) == 0x33C0, "effect pool +0x33C0");
+_Static_assert(__builtin_offsetof(Unk800BCF90, f3948) == 0x3948, "effect pool +0x3948");
+_Static_assert(__builtin_offsetof(Unk800BCF90, f3964) == 0x3964, "effect pool +0x3964");
 #endif
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
@@ -68,21 +74,21 @@ void func_8007F9E8(u32 sel, s32 *s)
     x = s[0] >> 12;
     y = s[1] >> 12;
     z = s[2] >> 12;
-    v[0] = x << 12;
-    v[1] = y << 12;
-    v[2] = z << 12;
+    v[0] = (u32)x << 12;
+    v[1] = (u32)y << 12;
+    v[2] = (u32)z << 12;
     switch (sel) {
     case 0:
         x = (u32)s[2] >> 4;
-        ((void (*)(void *, int))func_8007FE28)(v, x & 0xFF); /* PROTO: declared with three arguments */
+        func_8007FE28(v, x & 0xFF);
         break;
     case 1:
         x = (u32)s[2] >> 4;
-        func_80080140((int)v, (u32)s[2] & 0xF, x & 0xFF);
+        func_80080140(v, (u32)s[2] & 0xF, x & 0xFF);
         break;
     case 2:
         x = (u32)s[1] >> 8;
-        func_80082594(v, (void *)(x & 0xF));
+        func_80082594(v, x & 0xF);
         break;
     case 3:
         x = (u32)s[2] >> 4;
@@ -140,10 +146,10 @@ void func_800800E0(void *a0, int a1)
     int *p = queuePositionEffect(0, a0);
     int v = (p[2] & 0xFFFFF00F) | ((a1 & 0xFF) << 4);
     p[2] = v;
-    func_8007FE28(a0, a1, v);
+    func_8007FE28(a0, a1);
 }
 
-void func_80080140(int arg0, int kind, int type)
+void func_80080140(void *arg0, int kind, int type)
 {
     Unk800BCF90_60C *e;
     Unk800BCF90_1098 *q;
@@ -270,12 +276,12 @@ void func_80080140(int arg0, int kind, int type)
     }
 }
 
-void func_800804B8(int x, int a1, int a2)
+void func_800804B8(VECTOR *x, int a1, int a2)
 {
     int *p;
 
     a1 &= 0xF;
-    p = queuePositionEffect(1, (void *)x);
+    p = queuePositionEffect(1, x);
     p[2] = (((p[2] & ~0xFF0) | ((a2 & 0xFF) << 4)) & ~0xF) | a1;
     func_80080140(x, a1, a2);
 }
@@ -449,19 +455,19 @@ void func_80080C08(s32 x, s32 y, s32 z)
 
 void func_80080EB4(int *arg, int sel)
 {
-    void (*tbl[2])() = { func_80080A94, func_80080C08 };
+    void (*tbl[2])(s32, s32, s32) = { func_80080A94, func_80080C08 };
     tbl[sel & 1](arg[0], arg[1], arg[2]);
 }
 
-void func_80080F10(int a0, int a1)
+void func_80080F10(void *a0, int a1)
 {
     int *p;
     int t;
 
-    p = queuePositionEffect(5, (void *)a0);
+    p = queuePositionEffect(5, a0);
     t = (p[2] & ~0xFF0) | ((a1 & 0xFF) << 4);
     p[2] = t;
-    ((void (*)(int, int, int))func_80080EB4)(a0, a1, t); /* PROTO: the definition takes two arguments */
+    func_80080EB4(a0, a1);
 }
 
 void func_80080F70(void *arg0, void *arg1, int flag)
@@ -981,7 +987,7 @@ void func_80082504(void *a0, void *a1, int mode, void *a3)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082594);
 
-void func_8008276C(void *arg0, void *arg1)
+void func_8008276C(void *arg0, int arg1)
 {
     int *p;
 
@@ -989,7 +995,7 @@ void func_8008276C(void *arg0, void *arg1)
         return;
 
     p = queuePositionEffect(2, arg0);
-    p[1] = (p[1] & ~0xF00) | (((int)arg1 & 0xF) << 8);
+    p[1] = (p[1] & ~0xF00) | ((arg1 & 0xF) << 8);
     func_80082594(arg0, arg1);
 }
 
@@ -1831,6 +1837,11 @@ void func_800850D8(void)
     func_800928F4((Unk800928F4 *)&D_800BCF90->f3B28);
 }
 
+struct Unk8008BA8C_e;
+struct Unk8008B310;
+struct Unk800854B8;
+struct Unk8008700C;
+
 u_long *func_80085204(u_long *arg0, u_long *arg1)
 {
     /* The scratchpad header the effect routines share: the ordering table,
@@ -1847,15 +1858,13 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
         s16 f1A;
     } Scratch;
     extern void (*D_800B4388[])(void);
-    /* PROTO: defined further down with argument types declared there */
-    extern void func_8008BA8C();
-    extern void func_8008B310(); /* PROTO: as above */
-    extern void func_8008D9F4(); /* PROTO: as above */
-    extern void func_800854B8(); /* PROTO: as above */
-    extern void func_8008700C(); /* PROTO: as above */
-    extern void func_8008B048(); /* PROTO: as above */
-    extern void func_8009044C(); /* PROTO: as above */
-    extern void func_80092850(); /* PROTO: as above */
+
+    extern void func_8008BA8C(struct Unk8008BA8C_e *, s32, s32);
+    extern void func_8008B310(struct Unk8008B310 *, s32);
+    extern void func_8008D9F4(void);
+    extern void func_800854B8(struct Unk800854B8 *);
+    extern void func_8008700C(struct Unk8008700C *);
+    extern void func_8008B048(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
     Unk800BCE54 *g = D_800BCE54;
     s32 v;
@@ -1869,21 +1878,20 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     sp->f16 = g->f28->f16;
     sp->f18 = g->f28->f18;
     sp->f1A = g->f28->f24;
-    if ((g->f28->f50 & 0x870) || (*(u32 *)D_800BCE60 & 0x20000000)) {
-        *(s32 *)((char *)D_800BCF90 + 0x5C8) |= 1;
+    if ((g->f28->f50 & 0x870) || (D_800BCE60->f0 & 0x20000000)) {
+        D_800BCF90->f5C8 |= 1;
     }
     v = *(s16 *)((char *)D_800BCE54->f244.f0 + 0x6C);
     if (v != 0) {
-        char *f = (char *)D_800BCF90;
-        char *e = f + 0x5C8;
+        s32 *e = &D_800BCF90->f5C8;
 
-        func_8008BA8C(e, v, -D_800BCEB0->f4);
+        func_8008BA8C((struct Unk8008BA8C_e *)e, v, -D_800BCEB0->f4);
         v = *(s32 *)((char *)D_800BCE54->f244.f0 + 0x70);
         if (v != 0) {
-            if (*(s16 *)((char *)D_800BCE60 + 0x38E) == 0x19 && D_800BCE54->f28->f50 == 2) {
-                *(s32 *)e |= 4;
+            if (D_800BCE60->f38E == 0x19 && D_800BCE54->f28->f50 == 2) {
+                *e |= 4;
             } else {
-                func_8008B310(e, v);
+                func_8008B310((struct Unk8008B310 *)e, v);
             }
         }
     }
@@ -1896,12 +1904,12 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
             D_800B4388[v - 1]();
         }
     }
-    func_800854B8((char *)D_800BCF90 + 0x600);
-    func_8008700C((char *)D_800BCF90 + 0x1098);
-    func_8008B048((char *)D_800BCF90 + 0x33C0);
-    func_8009044C((char *)D_800BCF90 + 0x3948);
-    func_80092850((char *)D_800BCF90 + 0x3964);
-    if (*(u8 *)((char *)D_800BCE60 + 0x3A5) != 0 || (D_800BCE54->f28->f50 & 0x200)) {
+    func_800854B8((struct Unk800854B8 *)&D_800BCF90->f600);
+    func_8008700C((struct Unk8008700C *)&D_800BCF90->f1098);
+    func_8008B048((u32 *)&D_800BCF90->f33C0);
+    func_8009044C((struct Unk8009044C *)&D_800BCF90->f3948);
+    func_80092850((u16 *)&D_800BCF90->f3964);
+    if (D_800BCE60->f3A5 != 0 || (D_800BCE54->f28->f50 & 0x200)) {
         func_8008FFAC((int *)sp);
     }
     return sp->f4;
@@ -1920,7 +1928,7 @@ typedef struct {
 } Unk800854B8_pt;
 
 /* func_800854B8's input: a mask of live points for each group. */
-typedef struct {
+typedef struct Unk800854B8 {
     u32 f0[3];
     Unk800854B8_pt fC[3][0x20];
 } Unk800854B8;
@@ -2737,7 +2745,7 @@ void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     __asm__ volatile("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "$29", "memory")
 
 /* Ten masks of the records in use, then the ten pools. */
-typedef struct {
+typedef struct Unk8008700C {
     u32 f0[10];
     Unk8008700C_e f28[10][32];
 } Unk8008700C;
@@ -4247,7 +4255,7 @@ typedef struct {
 } Unk8008B310_w;
 
 /* func_8008B310's argument: a position at +8. */
-typedef struct {
+typedef struct Unk8008B310 {
     char pad0[8];
     Unk8008B310_w f8;
 } Unk8008B310;
@@ -4419,7 +4427,7 @@ typedef union {
 } Unk8008BA8C_vec;
 
 /* The record func_8008BA8C draws: flags, a level, the centre and four corners. */
-typedef struct {
+typedef struct Unk8008BA8C_e {
     s32 f0;
     s32 f4;
     Unk8008BA8C_vec f8;

@@ -546,7 +546,6 @@ void func_800332E4(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
 }
 
 extern u_long *func_8007DB00(u_long *, u_long *);
-extern u_long *func_80085204(u_long *, u_long *);
 
 void func_80033324(void)
 {

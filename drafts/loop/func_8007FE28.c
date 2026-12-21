@@ -4,9 +4,8 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern char *D_800BCF90;
 
-void func_8007FE28(void *p, int t, int unused)
+void func_8007FE28(void *p, int t)
 {
     int *v = (int *)p;
     int x = v[0], y = v[1], z = v[2];
@@ -15,7 +14,7 @@ void func_8007FE28(void *p, int t, int unused)
     int n, rn, s1;
 
     if ((unsigned)t >= 6) return;
-    w = (int *)func_8007FDB4((s32 *)(D_800BCF90 + 0x600), 3, 7);
+    w = (int *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
     if (w) {
         int base = 0x32;
         w[0] = 0x8FFFF;
@@ -28,7 +27,7 @@ void func_8007FE28(void *p, int t, int unused)
     n = 2;
     if (t == 2) n = 5;
     for (; n > 0; n--) {
-        w = (int *)func_8007FDB4((s32 *)(D_800BCF90 + 0x1098), 10, 7);
+        w = (int *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
         if (!w) break;
         r = (s16 *)w;
         r[0] = 0;
@@ -53,7 +52,7 @@ void func_8007FE28(void *p, int t, int unused)
         }
     }
     if (t < 3) return;
-    w = (int *)func_8007FDB4((s32 *)(D_800BCF90 + 0x1098), 10, 7);
+    w = (int *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
     if (!w) return;
     r = (s16 *)w;
     if (t == 4) {

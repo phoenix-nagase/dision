@@ -31,7 +31,6 @@ typedef struct {
     s16 h1A;
 } LocalPrim2;
 
-extern s32 *D_800BCF90;
 
 void func_80082594(s32 *a0, int a1)
 {
@@ -44,7 +43,7 @@ void func_80082594(s32 *a0, int a1)
     z = a0[2] + ((rand() & 0x3F) - 0x20 << 12);
     r = rand();
     if (a1 & 1) {
-        p = (LocalPrim *)func_8007FDB4((s32 *)((char *)D_800BCF90 + 0x600), 3, 7);
+        p = (LocalPrim *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
         if (p) {
             p->f0 = 0x820000;
             p->h10 = r & 0x3F;
@@ -58,7 +57,7 @@ void func_80082594(s32 *a0, int a1)
             p->h1A = ((r >> 3) & 0x3F) + 0x4E;
         }
     } else {
-        p = (LocalPrim *)func_8007FDB4((s32 *)((char *)D_800BCF90 + 0x600), 3, 7);
+        p = (LocalPrim *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
         if (p) {
             p->f0 = 0xAFFFC;
             p->h18 = 0x100;
@@ -70,7 +69,7 @@ void func_80082594(s32 *a0, int a1)
         }
     }
     if ((a1 & 1) && (r & 1)) {
-        q = (LocalPrim2 *)func_8007FDB4((s32 *)((char *)D_800BCF90 + 0x1098), 10, 7);
+        q = (LocalPrim2 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
         if (q) {
             q->f0 = 10;
             q->f2 = (r & 0x1F) + 0x28;
