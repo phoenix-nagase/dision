@@ -721,3 +721,11 @@ Each non-space prompt glyph emits four 32-bit packet words. Spaces advance witho
 An object link has a parent and two child slots. The sentinel 255 denotes an empty link. Child zero can displace the second child of a full parent and the displaced child's parent link is cleared. The step update visits slots 2 through 31 and resets four selection bytes only when the step advance succeeds.
 
 Local point transforms take a position immediately followed by the rotation angles. Build the matrix from those angles, rotate the local vector and add the position. The resident callers pass the position at byte 8 of the object record, with the angles at byte 24.
+
+## Camera, messages and effect dispatch
+
+The player camera ignores mode changes while bit 0x800 is set. Otherwise a zero request selects mode 1 and a nonzero request selects mode 2. Both callers of `aimCameraAtTarget` reuse the position as the output pose. Compute the target minus position before writing the three rotation halfwords at byte 16. Preserve the fourth position word. The terrain correction subtracts 0x84000 and the current Y coordinate from the sampled height and caps the result at zero.
+
+Channel numbers must be below 32. A negative or inactive channel rejects the update. The previous message wraps from index 0 to 31 and retains its words at bytes 12 and 28. Object message dispatch selects a handler with bits 4 through 6 and reads the low nibble after the handler returns.
+
+Velocity and position dispatch each accept indices 0 through 3. Coordinate dispatch accepts 0 through 20, including repeated callbacks. The eleven eight-byte presets between the first two tables are separate from both. The parameter copy reads 20 bytes at offset 0x7C of the source block and stops immediately before the effect allocation mask. The allocator rejects a set sign bit, then takes the first slot whose two corresponding mask bits are not both set and sets both. Keep the two halfword flags in their original little-endian order when translating packed word writes to the callback pool.

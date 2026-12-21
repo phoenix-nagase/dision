@@ -34,6 +34,7 @@ Unk800BCE4C **D_800BCE5C;
 Unk800BCE60 *D_800BCE60;
 Unk800BCEC0 *D_800BCEC0;
 Unk800BCEF8 *D_800BCEF8;
+Unk800BCF90 *D_800BCF90;
 s32 D_800BCEA8;
 extern GameVoice gameVoices[24];
 extern SoundTimer soundTimers[8];

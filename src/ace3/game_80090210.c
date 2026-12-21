@@ -11,7 +11,6 @@
 int D_800BD0C8;
 u16 *D_800BD0C0;
 s32 D_800BD0C4;
-Unk800BCF90 *D_800BCF90;
 Unk800BCE48 *D_800BCE48;
 int D_800BCE30;
 int D_800BCE34;
@@ -1831,7 +1830,7 @@ void func_80093944(void *arg)
     int b;
     int c;
 
-    e = func_80082FF0();
+    e = allocateEffectSlot();
     if (e != 0)
     {
         x = a0->f2;
