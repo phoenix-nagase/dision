@@ -343,8 +343,14 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C68E0, name: object_tables}
       - {start: 0xACE40, type: .bss, vram: 0x800C6D60, name: object_links}
       - {start: 0xACE40, type: bss, vram: 0x800C6E80, name: after_links}
+      - {start: 0xACE40, type: .bss, vram: 0x800C6E90, name: object_view}
       - {start: 0xACE40, type: .bss, vram: 0x800C6ED0, name: object_state}
-      - {start: 0xACE40, type: bss, vram: 0x800C7110, name: after_objects}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7110, name: object_steps}
+      - {start: 0xACE40, type: bss, vram: 0x800C716C, name: after_object_audio}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7170, name: panel_state}
+      - {start: 0xACE40, type: bss, vram: 0x800C717C, name: after_panel}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7180, name: panel_selection}
+      - {start: 0xACE40, type: bss, vram: 0x800C719C, name: after_cue}
       - {start: 0xACE40, type: .bss, vram: 0x800C71A0, name: pose_history}
       - {start: 0xACE40, type: .bss, vram: 0x800C77E0, name: spatial_audio}
       - {start: 0xACE40, type: bss, vram: 0x800C77EC, name: after_spatial}

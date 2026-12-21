@@ -553,3 +553,23 @@ marks the first entry specially. The update at `800458D0` starts at
 index 2. When bit 2 is set it decrements a nonzero countdown, then
 clears bit 2 and the object's 0x4000 flag once the count is zero.
 Other operations visit only the first 32 slots.
+
+## Resident paths and panel state
+
+The loader at `8004D1AC` reads word offsets at 0x40 and 0x44.
+The first points to 16 indices. Each selects a 32-byte step after
+the 64-byte index list. The second points to four byte offsets
+relative to the start of that second list. Both loops turn -1 into
+a null pointer. A port must resolve the two lists separately.
+
+At `800C6EA0`, the object update at `80045278` passes the base to
+the rotation builder and reads three words at 0x20, 0x24 and 0x28.
+The word at 0x2C is also accessed through `800C6ECC`. The separate
+16-byte uppercase copy at `800C7150` does not append a terminator.
+
+The panel at `800C7170` keeps its position on reset. Selection at
+`800C7180` accepts a lower index or the first index after reset.
+Equal indices leave both animation counters running. The cue record
+at `800C7190` resets its voice and sound IDs to 255 and its countdown
+to -1. The four-byte gaps following the spatial audio, panel and cue
+records remain separate.
