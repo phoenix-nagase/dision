@@ -657,10 +657,10 @@ void func_800D75B4(char *arg) {
 
 void func_800D75E4(void)
 {
-    int *p = *(int * *)&D_800DD9D0;
-    p[0x48 / 4] = 0;
-    *(short *)((char *)p + 0x10) = 0;
-    *(short *)((char *)p + 0xE) = 1;
+    Unk800DD9D0 *p = D_800DD9D0;
+    p->f48 = 0;
+    p->f10 = 0;
+    p->fE = 1;
 }
 
 void func_800D7600(void)
@@ -2162,3 +2162,5 @@ void func_800DCAA4(void)
     func_800DC7AC();
     func_800DA8E0();
 }
+
+Ovl1Handler menuGroup6Steps[] = {func_800D75E4, func_800D7600};

@@ -669,3 +669,13 @@ The drive stores two result words at offset 0x28. The active request uses separa
 The normal read path consumes a three-word sector header, then at most 512 payload words. Offset 0x14 counts remaining words and 0x18 advances in bytes. Even on an unexpected sector number the payload is consumed before the retry decision. The next start position becomes one past the observed sector. Error 3 denotes a first-sector mismatch and 4 a discontinuity.
 
 In the streaming path state 0x20 installs the ready callback and issues command 0x1B. With data outstanding in state 0x40, flag 0x40000000 first latches 0x02000000. The next such step issues 0x1B and moves directly to 0x30. This preserves the callback and current position. State 0x30 arms the 300-tick timeout and returns to 0x40.
+
+## Overlay 1 menu dispatch
+
+The first index pair at offsets 0xC and 0xE selects a group and a step. Of eight group slots, 0, 5 and 7 are empty. Group 1 displays ranks. Group 3 uses a second pair at 0x4C and 0x4E to dispatch 20 pages. Group 4 uses the same pair with a separate 12-page table. Step counts vary by page. Resolve function addresses within overlay 1 before building host callback tables.
+
+The rank screen scans IDs 1 through 55 except 19, 49 and 54. For each it takes the smallest nonzero rank from three records and uses 5 if all are empty. It emits 52 ordered bytes at menu offset 0x94. The caller displays them in slots 1 through 52. The exit path clears slots 1 through 55. Validate imported rank nibbles before indexing the six counters on a host. The game expects 0 through 5.
+
+The highlight tile cycles every 120 ticks between RGB (200, 96, 24) and (229, 228, 222). Preserve signed division toward zero when interpolating. The group 3 difficulty page clamps the displayed choice locally and writes it back only on directional input. The new-file page in group 4 has its own tentative selection.
+
+The menu arena rounds allocation and release sizes up to four bytes. Its cursor and last allocation are 32-bit addresses. There is no capacity or underflow check. A host should validate the extent and translate addresses relative to the arena base.

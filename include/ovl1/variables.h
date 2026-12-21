@@ -6,6 +6,9 @@
 #include "structs.h"
 
 extern Unk800BCE60 *D_800BCE60;
+extern Ovl1Handler *menuGroups[8];
+extern Ovl1Handler *menuPages[20];
+extern Ovl1Handler *secondaryMenuPages[12];
 extern u8 D_800DD8D4[];
 extern Unk800DD9D0 *D_800DD9D0;
 extern Unk800DDA48 *D_800DDA48;

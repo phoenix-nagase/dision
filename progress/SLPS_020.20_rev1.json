@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 678220,
-"total_data": 1230098,
-"matched_data": 411110,
+"matched_code": 680048,
+"total_data": 1230095,
+"matched_data": 411695,
 "total_functions": 3049,
-"matched_functions": 2294,
+"matched_functions": 2300,
 "complete_code": 19992,
-"complete_data": 88047,
-"total_units": 357,
-"complete_units": 151,
-"fuzzy_match_percent": 69.35332133507853,
-"matched_code_percent": 69.35332133507853,
-"matched_data_percent": 33.42091443120792,
-"matched_functions_percent": 75.23778287963266,
+"complete_data": 88103,
+"total_units": 365,
+"complete_units": 154,
+"fuzzy_match_percent": 69.54024869109948,
+"matched_code_percent": 69.54024869109948,
+"matched_data_percent": 33.46855324182279,
+"matched_functions_percent": 75.4345687110528,
 "complete_code_percent": 2.044339005235602,
-"complete_data_percent": 7.15772239285
+"complete_data_percent": 7.1622923432742995
 },
 "units": [
 {
@@ -27950,16 +27950,16 @@
 {
 "name": "ovl1/game_800CC5D8",
 "measures": {
-"fuzzy_match_percent": 75.82146248812916,
+"fuzzy_match_percent": 84.5014245014245,
 "total_code": 21060,
-"matched_code": 15968,
-"matched_code_percent": 75.82146248812916,
-"total_data": 32,
-"matched_data": 8,
-"matched_data_percent": 25.0,
+"matched_code": 17796,
+"matched_code_percent": 84.5014245014245,
+"total_data": 349,
+"matched_data": 349,
+"matched_data_percent": 100.0,
 "total_functions": 76,
-"matched_functions": 68,
-"matched_functions_percent": 89.47368421052632,
+"matched_functions": 74,
+"matched_functions_percent": 97.36842105263158,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -27969,14 +27969,14 @@
 },
 "sections": [
 {
-"name": ".rodata",
-"size": 8,
+"name": ".data",
+"size": 320,
 "fuzzy_match_percent": 100.0
 },
 {
-"name": ".rodata (assembly)",
-"size": 24,
-"fuzzy_match_percent": 0.0
+"name": ".rodata",
+"size": 29,
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -27997,17 +27997,17 @@
 }
 },
 {
-"name": "func_800CC938",
+"name": "sortMissionRanks",
 "size": 512,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148321592
 }
 },
 {
-"name": "func_800CCB38",
+"name": "drawRankPulse",
 "size": 344,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148322104
 }
@@ -28021,9 +28021,9 @@
 }
 },
 {
-"name": "func_800CCD48",
+"name": "updateRankDisplay",
 "size": 240,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148322632
 }
@@ -28085,7 +28085,7 @@
 }
 },
 {
-"name": "func_800CD914",
+"name": "resetMenuArena",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28093,15 +28093,15 @@
 }
 },
 {
-"name": "func_800CD930",
+"name": "allocMenuBytes",
 "size": 56,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148325680
 }
 },
 {
-"name": "func_800CD968",
+"name": "menuBytesUsed",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28109,7 +28109,7 @@
 }
 },
 {
-"name": "func_800CD978",
+"name": "releaseMenuBytes",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28197,9 +28197,9 @@
 }
 },
 {
-"name": "func_800CECF8",
+"name": "updateDifficultyMenu",
 "size": 468,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148330744
 }
@@ -28525,9 +28525,9 @@
 }
 },
 {
-"name": "func_800D13B8",
+"name": "updateCardWrite",
 "size": 208,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148340664
 }
@@ -28605,9 +28605,9 @@
 "total_code": 18256,
 "matched_code": 16264,
 "matched_code_percent": 89.08851884312007,
-"total_data": 1324,
-"matched_data": 228,
-"matched_data_percent": 17.220543806646525,
+"total_data": 1504,
+"matched_data": 408,
+"matched_data_percent": 27.127659574468087,
 "total_functions": 89,
 "matched_functions": 84,
 "matched_functions_percent": 94.38202247191012,
@@ -28619,6 +28619,11 @@
 "complete_units": 0
 },
 "sections": [
+{
+"name": ".data",
+"size": 180,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 228,
@@ -29360,9 +29365,9 @@
 "total_code": 27540,
 "matched_code": 23188,
 "matched_code_percent": 84.19753086419753,
-"total_data": 160,
-"matched_data": 116,
-"matched_data_percent": 72.5,
+"total_data": 168,
+"matched_data": 124,
+"matched_data_percent": 73.80952380952381,
 "total_functions": 106,
 "matched_functions": 88,
 "matched_functions_percent": 83.01886792452831,
@@ -29374,6 +29379,11 @@
 "complete_units": 0
 },
 "sections": [
+{
+"name": ".data",
+"size": 8,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 116,
@@ -30245,6 +30255,117 @@
 }
 },
 {
+"name": "ovl1/menu_arena",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 16,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_arena.c"
+}
+},
+{
+"name": "ovl1/menu_groups",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 32,
+"matched_data": 32,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 32,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 32,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_groups.c"
+}
+},
+{
+"name": "ovl1/rank_steps",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 8,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 8,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 8,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/rank_steps.c"
+}
+},
+{
 "name": "ovl1/data/0.rodata",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -30288,7 +30409,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 3964,
+"total_data": 16,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -30304,7 +30425,192 @@
 "sections": [
 {
 "name": ".data",
-"size": 3964,
+"size": 16,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/10B48.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 816,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 816,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/10E80.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 1608,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 1608,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/116BC.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 356,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 356,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/11828.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 528,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 528,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/11A48.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 76,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 76,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -37201,21 +37507,21 @@
 "name": "Overlays",
 "measures": {
 "total_code": 66856,
-"matched_code": 55420,
-"total_data": 5484,
-"matched_data": 352,
+"matched_code": 57248,
+"total_data": 5481,
+"matched_data": 937,
 "total_functions": 271,
-"matched_functions": 240,
+"matched_functions": 246,
 "complete_code": 0,
-"complete_data": 0,
-"total_units": 5,
-"complete_units": 0,
-"fuzzy_match_percent": 82.89457939451957,
-"matched_code_percent": 82.89457939451957,
-"matched_data_percent": 6.418672501823487,
-"matched_functions_percent": 88.56088560885608,
+"complete_data": 56,
+"total_units": 13,
+"complete_units": 3,
+"fuzzy_match_percent": 85.62881416776355,
+"matched_code_percent": 85.62881416776355,
+"matched_data_percent": 17.095420543696406,
+"matched_functions_percent": 90.77490774907749,
 "complete_code_percent": 0.0,
-"complete_data_percent": 0.0
+"complete_data_percent": 1.0217113665389528
 }
 },
 {
