@@ -1527,20 +1527,84 @@ void func_800713B0(s32 arg0)
     func_8006B034(obj->f0, &rotatedPose, &obj->f38, arg0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_800714E0);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80071544);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_800715AC);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80071614);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8007167C);
-
 void func_800294C4(int);
 void func_80090110(s32);
 
-void func_80071708(void)
+void fireGun1(void)
+{
+    Unk800BD094 *p = D_800BD094;
+
+    if (p->f56 == 0) {
+        p->f10 |= 0x2000;
+        func_800713B0(0);
+        func_8002DB4C(0x11);
+        func_800294C4(1);
+        func_80090110(0x20000);
+        D_800BD094->f56 = 2;
+    }
+}
+
+void fireGun2(void)
+{
+    Unk800BD094 *p = D_800BD094;
+
+    if (p->f56 == 0) {
+        p->f10 |= 0x2000;
+        func_800713B0(1);
+        func_8002DB4C(0x12);
+        func_800294C4(2);
+        func_80090110(0x30001);
+        D_800BD094->f56 = 3;
+    }
+}
+
+void fireGun3(void)
+{
+    Unk800BD094 *p = D_800BD094;
+
+    if (p->f56 == 0) {
+        p->f10 |= 0x2000;
+        func_800713B0(2);
+        func_8002DB4C(0x13);
+        func_800294C4(3);
+        func_80090110(0x30002);
+        D_800BD094->f56 = 6;
+    }
+}
+
+void fireGun4(void)
+{
+    Unk800BD094 *p = D_800BD094;
+
+    if (p->f56 == 0) {
+        p->f10 |= 0x2000;
+        func_800713B0(3);
+        func_8002DB4C(0x14);
+        func_800294C4(4);
+        func_80090110(0x40003);
+        D_800BD094->f56 = 2;
+    }
+}
+
+void fireGun5(void)
+{
+    Unk800BD094 *p = D_800BD094;
+    int v = p->f56;
+
+    if (v) {
+        if (v >= 17 && (~v & 1))
+            func_800713B0(4);
+    } else {
+        p->f10 |= 0x2000;
+        func_80090110(0x100005);
+        func_800713B0(4);
+        D_800BD094->f56 = 32;
+        func_8002DB4C(0x15);
+        func_800294C4(5);
+    }
+}
+
+void fireGun6(void)
 {
     Unk800BD094 *p = D_800BD094;
 
@@ -1821,9 +1885,9 @@ void func_80072004(char *a0)
     }
 }
 
-void func_80072094(int index)
+void firePlayerGun(int index)
 {
-    int (*f)(void) = D_800B3B44[index];
+    void (*f)(void) = gunHandlers[index];
 
     if (f != 0)
     {
@@ -1831,12 +1895,11 @@ void func_80072094(int index)
     }
 }
 
-void func_800720D4(int idx, int arg)
+void firePlayerWeapon(int idx, char *timers)
 {
-    void (*fn)();
-    fn = D_800B3B60[idx];
+    void (*fn)(char *) = weaponHandlers[idx];
     if (fn != 0) {
-        fn(arg);
+        fn(timers);
     }
 }
 
@@ -1861,7 +1924,6 @@ s32 func_8003A62C(void);
 void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
 void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
 void func_80082BAC(int *, int, int *, int);
-extern s16 D_800B3B28[];
 
 void func_80072178(s32 flags)
 {
@@ -1987,8 +2049,8 @@ void func_80072178(s32 flags)
     selection = func_8003A62C();
     if (selection >= 0)
         weapon = selection;
-    if (capacity > D_800B3B28[weapon])
-        capacity = D_800B3B28[weapon];
+    if (capacity > weaponCapacities[weapon])
+        capacity = weaponCapacities[weapon];
     D_800BD098->f4 = capacity;
     func_800718E0();
     if (flags & 8) {
@@ -1996,10 +2058,10 @@ void func_80072178(s32 flags)
             D_800BD094->f56--;
         D_800BD094->f10 &= ~0x2000;
         if (D_800BCE60->input.buttons & 0x800)
-            func_80072094(gun);
+            firePlayerGun(gun);
         D_800BD094->f10 &= ~0x4000;
         if (D_800BCE60->input.fC & 0x1000)
-            func_800720D4(weapon, (int)timers);
+            firePlayerWeapon(weapon, (char *)timers);
     }
     D_800BD098->f20 = D_800BD098->f4 - func_800718A0((char *)timers, D_800BD098->f4, 0);
 }

@@ -2069,7 +2069,33 @@ void func_800796B8(T_796B8 *p, T2_796B8 *q)
     r->w8 = q->w8;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80079730);
+void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
+{
+    Unk800BCE54_28 *d;
+    D_796B8 *v;
+    T2_796B8 *r;
+
+    if (p && mode) {
+        d = D_800BCE54->f28;
+        d->f134 = p->w0;
+        v = (D_796B8 *)&d->f134;
+        v->w4 = p->w4;
+        v->w8 = p->w8;
+        v->h10 = p->h10;
+        v->h12 = p->h12;
+        v->h14 = p->h14;
+
+        d->f14C = q->w0;
+        r = (T2_796B8 *)&d->f14C;
+        r->w4 = q->w4;
+        r->w8 = q->w8;
+        if (!D_800BCE54->f28->f15C)
+            D_800BCE54->f28->f15E = 1;
+        D_800BCE54->f28->f15C = mode;
+    } else {
+        D_800BCE54->f28->f15C = 0;
+    }
+}
 
 void func_800797FC(s32 arg0)
 {
@@ -2437,11 +2463,49 @@ s32 func_8007A260(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007A3B4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007A52C);
+int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
+{
+    int r = 0;
+    int v;
+    s32 *p;
+
+    switch (state->f0) {
+    case 0:
+        state->f1C = 0;
+        state->f0 = 1;
+        if (n > 0) {
+            state->f20 = n;
+        } else {
+            state->f20 = 0x1C2;
+        }
+        state->f28 = func_80079AE8(a0);
+        if (state->f28 <= 0x29FFF) {
+            state->f28 = 0x2A000;
+        }
+        /* fall through */
+    case 1:
+        v = state->f20 >> 1;
+        p = &state->f4;
+        func_800799D4(a0, state->f28, -(((state->f1C - v) * 480) / v), p);
+        state->f4 = state->f4 - (a0->fC[0] << 6);
+        state->f8 = state->f8 - (a0->fC[1] << 6);
+        state->fC = state->fC - (a0->fC[2] << 6);
+        aimCameraAtTarget(a0, p, p);
+        state->f1C = state->f1C + 1;
+        if (state->f1C >= state->f20) {
+            if (n > 0) {
+                r = 1;
+            } else {
+                state->f0 = 0;
+            }
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007A6CC);
 
-int func_8007A8C4(Unk8007A260_A *a0, s32 *a1, s32 a2)
+int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
 {
     s32 *p;
     s32 t;
@@ -2449,50 +2513,50 @@ int func_8007A8C4(Unk8007A260_A *a0, s32 *a1, s32 a2)
     s32 v;
     int ret;
 
-    v = a1[0];
+    v = state->f0;
     ret = 0;
     if (v != 0) {
         if (v != 1)
             return ret;
     } else {
-        a1[7] = 0;
-        a1[0] = 1;
+        state->f1C = 0;
+        state->f0 = 1;
         if (a2 > 0) {
-            a1[8] = a2;
+            state->f20 = a2;
         } else {
-            a1[8] = 0xF0;
+            state->f20 = 0xF0;
         }
-        a1[10] = func_80079AE8(a0);
+        state->f28 = func_80079AE8(a0);
         t = *(s32 *)((char *)D_800BCE60 + 0x24);
-        a1[9] = t & 0xF;
+        state->f24 = t & 0xF;
         if (t & 1) {
-            if (a1[10] < 0x4000)
-                a1[10] = 0x4000;
+            if (state->f28 < 0x4000)
+                state->f28 = 0x4000;
         } else {
-            if (!(a1[10] > 0x30FFF))
-                a1[10] = 0x31000;
+            if (!(state->f28 > 0x30FFF))
+                state->f28 = 0x31000;
         }
     }
 
-    if (a1[9] & 1)
+    if (state->f24 & 1)
         x = -0x80;
     else
         x = 0x80;
-    p = a1 + 1;
-    func_800799D4(a0, a1[10], -x, p);
-    a1[1] = a1[1] - (a0->fC[0] << 6);
-    a1[2] = a1[2] - (a0->fC[1] << 6);
-    a1[3] = a1[3] - (a0->fC[2] << 6);
+    p = &state->f4;
+    func_800799D4(a0, state->f28, -x, p);
+    state->f4 = state->f4 - (a0->fC[0] << 6);
+    state->f8 = state->f8 - (a0->fC[1] << 6);
+    state->fC = state->fC - (a0->fC[2] << 6);
     aimCameraAtTarget(a0, p, p);
-    if (a1[9] & 8) {
-        if (a1[9] & 4)
-            *(s16 *)(a1 + 6) = a0->f0->f14;
+    if (state->f24 & 8) {
+        if (state->f24 & 4)
+            state->f18 = a0->f0->f14;
         else
-            *(s16 *)(a1 + 6) = -a0->f0->f14;
+            state->f18 = -a0->f0->f14;
     }
-    a1[7] = a1[7] + 1;
+    state->f1C = state->f1C + 1;
     if (a2 > 0) {
-        if (!(a1[7] < a1[8]))
+        if (!(state->f1C < state->f20))
             ret = 1;
     }
     return ret;
@@ -2504,14 +2568,6 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AC50);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AE40);
 
-/* A replay camera mode: its step function, its longest hold and whether it
- * writes the pose itself (kind 1) or leaves it for func_8007AE40. */
-typedef struct {
-    s32 (*step)();
-    s16 limit;
-    s16 kind;
-} CamMode;
-
 /* What the replay camera reads from the pad each frame. */
 typedef struct {
     s32 *p0, *p1, *p2, *p3;
@@ -2521,16 +2577,12 @@ typedef struct {
     s32 time;
 } CamInput;
 
-typedef struct {
-    s32 *a, *b, *c;
-    s16 *d;
-} CamArgs;
-
-extern u8 D_800B4104[];
-extern CamMode D_800B40AC[];
-extern CamMode D_800B40DC[];
-extern CamMode D_800B40EC[];
-CamMode D_800BCE28;
+extern u8 replayModeOrder[32];
+extern CamMode replayModes[6];
+extern CamMode replayTargetModes[2];
+extern CamMode replayAltModes[3];
+s32 func_8007AC50(Unk8007A260_A *, Unk8007A260 *, s32);
+CamMode pairedReplayMode = {func_8007AC50, 390, 1};
 CamMode *D_800BD0A8;
 void func_8007AE40(void *, void *);
 
@@ -2539,7 +2591,7 @@ static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 void func_8007AFFC(Unk800BCE54_28 *arg0)
 {
     CamInput input;
-    CamArgs args;
+    Unk8007A260_A args;
     CamInput *in;
     s32 done;
     s32 pressed;
@@ -2576,17 +2628,17 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
         input.swap = 0;
     if (arg0->f15C == 2)
         input.swap = 0;
-    args.d = &arg0->f2C;
+    args.fC = &arg0->f2C;
     switch (in->swap) {
     case 0:
-        args.a = in->p0;
-        args.c = in->p2;
-        args.b = in->p1;
+        args.f0 = (Unk8007A260_A0 *)in->p0;
+        args.f8 = in->p2;
+        args.f4 = in->p1;
         break;
     case 1:
-        args.a = in->p1;
-        args.c = in->p3;
-        args.b = in->p0;
+        args.f0 = (Unk8007A260_A0 *)in->p1;
+        args.f8 = in->p3;
+        args.f4 = in->p0;
         break;
     }
     switch (arg0->fCC) {
@@ -2606,24 +2658,24 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
         arg0->fF4.rot.vy = ry;
         arg0->fF4.rot.vz = rz;
         if (in->pick < 0)
-            arg0->fEC = D_800B4104[arg0->fF0++ & 0x1F];
+            arg0->fEC = replayModeOrder[arg0->fF0++ & 0x1F];
         else
             arg0->fEC = in->pick;
         if (~D_800BCE54->f0 & 0x10) {
             if (arg0->f15C == 0)
-                D_800BD0A8 = &D_800B40AC[arg0->fEC % 6];
+                D_800BD0A8 = &replayModes[arg0->fEC % 6];
             else
-                D_800BD0A8 = &D_800B40DC[arg0->fEC % 2];
+                D_800BD0A8 = &replayTargetModes[arg0->fEC % 2];
         } else {
             if (arg0->f15C == 0)
-                D_800BD0A8 = &D_800B40EC[arg0->fEC % 3];
+                D_800BD0A8 = &replayAltModes[arg0->fEC % 3];
             else
-                D_800BD0A8 = &D_800BCE28;
+                D_800BD0A8 = &pairedReplayMode;
         }
         arg0->fCC = 1;
     case 1:
         mode = D_800BD0A8;
-        done = mode->step(&args, &arg0->f160, lesser(mode->limit, in->time));
+        done = mode->step(&args, (Unk8007A260 *)&arg0->f160, lesser(mode->limit, in->time));
         if (D_800BD0A8->kind == 1) {
             func_8007AE40(&arg0->f164, &arg0->fF4);
             arg0->f34 = &arg0->fF4;
@@ -3024,9 +3076,42 @@ int dispatchObjectMessage(int *s)
     return *s & 15;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DE64);
+void consumeObjectMessages(int count)
+{
+    int *p = D_800BD0B8->f10;
+    int *end = D_800BD0B8->f8;
+    int total = 0;
+    int n;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DF28);
+    while (total < count) {
+        if (*p == 1)
+            D_800BD0B8->f0--;
+        n = dispatchObjectMessage(p);
+        p += n;
+        total += n;
+        if ((long)p >= (long)end)
+            p = D_800BD0B8->f4;
+    }
+    D_800BD0B8->f10 = p;
+}
+
+struct BF *reserveObjectMessage(int n)
+{
+    Unk800BD0B8 *p = D_800BD0B8;
+    int *old = p->fC;
+    int *next = old + n;
+    int *read = p->f10;
+
+    if ((long)next >= (long)p->f8) {
+        next = p->f4;
+        if ((long)read >= (long)old || (long)next >= (long)read)
+            consumeObjectMessages(n);
+    } else if ((long)read >= (long)old && (long)next >= (long)read && p->f0) {
+        consumeObjectMessages(n);
+    }
+    D_800BD0B8->fC = next;
+    return (struct BF *)old;
+}
 
 /* The object messages func_8007DC3C applies: a common head, then what each kind carries. */
 struct BF_8007DFC4 {
@@ -3066,7 +3151,7 @@ void func_8007DFC4(s32 a, s32 b, s32 c, s32 d)
     void *p;
     int one = 1;
 
-    p = func_8007DF28(one);
+    p = reserveObjectMessage(one);
     switch (a) {
     case 0:
         *(int *)p = 1;
@@ -3125,7 +3210,7 @@ void func_8007E530(int a0, int a1, int a2, int a3)
 {
     struct BF_8007E530 *p;
 
-    p = (struct BF_8007E530 *)func_8007DF28(2);
+    p = (struct BF_8007E530 *)reserveObjectMessage(2);
     p->b4 = a0;
     p->b5 = a1;
     p->f0 = 2;
@@ -3336,7 +3421,7 @@ void func_8007EFBC(int a0, int a1)
 {
     struct BF *p;
 
-    p = func_8007DF28(1);
+    p = reserveObjectMessage(1);
     p->a = 1;
     p->b = 3;
     p->c = 0;
@@ -3404,7 +3489,6 @@ int *func_8007F1D4(int *arg)
 }
 
 extern void *memset(unsigned char *, int, int);
-extern void func_80079730(void *, VECTOR *, int);
 
 
 void func_8007F298(void)
@@ -3445,7 +3529,7 @@ void func_8007F298(void)
         func_8002759C((int *)D_800BCE5C[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
     func_800796B8((T_796B8 *)((char *)*D_800BCE5C + 8), (T2_796B8 *)((char *)D_800BD0B8 + 0x1820));
-    func_80079730(0, 0, 0);
+    setReplayTarget(0, 0, 0);
 }
 
 void func_8007F448(void)
@@ -3485,7 +3569,24 @@ void func_8007F448(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F5B4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F808);
+void restoreReplayObjects(void)
+{
+    int i;
+
+    func_8002C71C(0);
+    func_8007F298();
+    func_8007EC54(1);
+    D_800BD0B8->f0 = 0;
+    D_800BD0B8->f1018 = 0;
+    D_800BCE60->f0 &= ~0x10000000;
+    for (i = 0; i < 64; i++)
+        func_8002759C((int *)D_800BCE5C[i], D_800BD0B8->saved[i], 8);
+    func_8006C530();
+    if (D_800BCE60->f3A5)
+        D_800BCE54->f0 |= 0x10000000;
+    else
+        func_80037E50();
+}
 
 void func_8007F8E4(void)
 {
@@ -3497,7 +3598,7 @@ void func_8007F8E4(void)
     if (t == 0x80) {
         func_8007F448();
     } else if (t == 0x200) {
-        func_8007F808();
+        restoreReplayObjects();
     } else {
         r = func_8007F5B4();
         p = (char *)D_800BCE60;
