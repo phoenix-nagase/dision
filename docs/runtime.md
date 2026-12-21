@@ -853,3 +853,17 @@ The ring release at 0x8002BBE0 reads the count from byte 2 of the first header a
 mixVoicePair uses a signed 16-bit offset. Both endpoints of the interval from -0x400 through 0x400 use the sine table. Beyond the interval one voice receives zero volume. The destination's previous channel signs influence which new channel is negated.
 
 Overlay 2 stores 37 records of 12 bytes at 0x80111A54. defaultStageOption maps out-of-range entry indices to record zero and searches all four slots for the first default ID. The counts limit flag updates separately. For list B, stage 13 selects index zero and stages 14, 28, 29, 43 and 44 select the count itself. The option reader maps that extra index to ID 7 before the list-mode adjustment.
+
+### Turn and approach
+
+Action 51 at 0x8004A0C0 turns by at most 0x40 per tick in a 14-bit circle. The turn phase advances only if the difference was already zero before the update. Movement adds the scaled sine and cosine before comparing the signed position differences shifted right by 12. Both absolute differences must be below five to snap to the target. The next tick marks completion.
+
+### Overlay 2 segment transforms and menu timing
+
+The six functions at 0x8010AEAC operate on a scratch cursor. Slot 4 applies the squared fraction of the span remaining. Before the start it rejects the draw, at the start it applies the whole offset, and from the end onward it accepts without moving the cursor. Status 0 rejects and status 2 accepts before testing the span. Preserve signed division toward zero and 32-bit product behavior.
+
+Menu record 5 uses the timer at 0x1A4 in the overlay state. The first sound test compares against 43, using the constant loaded in the branch delay slot. The later test compares against 33. On the transition to phase 1 the handler also sets record 7's velocity to -44.
+
+Page 18 uses three steps at 0x8010B300. A stage mask of 3 or a drive status of 3 accepts either disc, after the check for status zero. For a mismatch, the prompt uses the previous byte at offset 0x18 before the handler stores the halfword 31 at that offset and advances the step. The resident status query maps 5 to -1.
+
+The turn, menu record and disc handlers use integer signatures to reproduce branch scheduling. The callers discard the result. A host port should use void callbacks throughout those paths and avoid pointer truncation in the menu record and segment lookups.

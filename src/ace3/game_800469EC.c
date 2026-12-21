@@ -349,7 +349,7 @@ void func_8004B3C8(s32);
 void func_8004B4D8(s32);
 void func_8004B6E4(s32);
 s32 func_8004A018(s32);
-void func_8004A0C0(s32);
+s32 stepTurnAndApproach(s32);
 void func_8004B88C(s32);
 void func_80044A6C(s32);
 void func_80044C28(s32);
@@ -419,7 +419,7 @@ void func_8004701C(void)
         case 42: func_8004B4D8(i); break;
         case 43: func_8004B6E4(i); break;
         case 50: func_8004A018(i); break;
-        case 51: func_8004A0C0(i); break;
+        case 51: stepTurnAndApproach(i); break;
         case 52: func_8004B88C(i); break;
         }
         p->f66++;
@@ -1635,7 +1635,59 @@ s32 func_8004A018(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004A0C0);
+/* PROTO: the result register stays live for delay slots. Callers ignore it. */
+s32 stepTurnAndApproach(int a)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[a];
+    Unk800BCE4C *e = D_800BCE5C[a];
+    s32 dx, dz;
+    s16 d;
+
+    switch (p->f64) {
+    case 0:
+        p->f64 = 1;
+        e->f38.vx = 0;
+        e->f38.vy = 0;
+        e->f38.vz = 0;
+        e->f20.vx = 0;
+        e->f20.vy = 0;
+        e->f20.vz = 0;
+        p->f80.vx = 0;
+        p->f80.vy = 0;
+        p->f80.vz = 0;
+        break;
+    case 1:
+        d = (angleAtan2((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
+        if (d >= 0x2000)
+            d |= 0xC000;
+        if (d > 0x40)
+            e->f18.vy += 0x40;
+        else if (d < -0x40)
+            e->f18.vy -= 0x40;
+        else
+            e->f18.vy += d;
+        if (d == 0)
+            p->f64 = 2;
+        break;
+    case 2:
+        e->f8.vx += angleSinTable[e->f18.vy & 0x3FFF] * 5 >> 2;
+        e->f8.vz += angleSinTable[(e->f18.vy & 0x3FFF) + 0x1000] * 5 >> 2;
+        dx = (p->f68.f0.vx - e->f8.vx) >> 12;
+        dz = (p->f68.f0.vz - e->f8.vz) >> 12;
+        if (abs(dx) < 5 && abs(dz) < 5) {
+            e->f8.vx = p->f68.f0.vx;
+            e->f8.vz = p->f68.f0.vz;
+            p->f64 = 3;
+        }
+        break;
+    case 3:
+        p->f63 = 0xFF;
+        break;
+    default:
+        p->f64 = 0;
+        break;
+    }
+}
 
 s32 func_8004A2D8(s32 arg0)
 {

@@ -1429,3 +1429,4 @@ effectPhase2 = 0x800B2CA8;
 mixVoicePair = 0x8002EA74; // type:func
 resetTrackedSlots = 0x8002F620; // type:func
 stepCdStop = 0x8002B094; // type:func
+stepTurnAndApproach = 0x8004A0C0; // type:func

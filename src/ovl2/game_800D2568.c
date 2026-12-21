@@ -16,7 +16,7 @@ extern int *D_800BCE54;
 extern char D_800CCE10[];
 extern void *D_80112DEC;
 extern Ovl2Cur *D_80112DB4;
-extern int (*D_8010AEAC[])(void);
+extern int (*segmentTransforms[6])(void);
 extern void (*D_8010984C[])(int);
 extern char D_8010A784[], D_8010A794[], D_8010A7A0[], D_8010A7B0[];
 extern char D_8010A8F0[], D_8010A9E0[], D_8010AA80[], D_8010AB50[];
@@ -3723,7 +3723,42 @@ int func_800DF45C(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DF5D8);
+int offsetSegmentQuadratic(void)
+{
+    volatile int *p;
+    union { Ovl2Cur cur; Ovl2CurW words; } v;
+    Ovl2Seg *s, *t;
+    Ovl2Cur *pt;
+    int h, f, remaining, span;
+
+    p = D_80112DC0;
+    s = (Ovl2Seg *)p[0xF];
+    h = ((short *)p[0x14])[s->fC];
+    v.words.w0 = (unsigned short)s->f4 | ((u32)s->f6 << 16);
+    v.words.w4 = (unsigned short)((Ovl2Seg *)p[0xF])->f8;
+    t = (Ovl2Seg *)p[0xF];
+    pt = D_80112DB4;
+    f = ((short *)p[0x16])[t->fC];
+    if (f == 0) {
+        return 0;
+    }
+    if (f == 2) {
+        return 1;
+    }
+    if (h < v.cur.f0) {
+        return 0;
+    }
+    if (h < v.cur.f2) {
+        remaining = v.cur.f2 - h;
+        span = v.cur.f2 - v.cur.f0;
+        remaining *= remaining;
+        span *= span;
+        pt->f0 += t->f0 * remaining / span;
+        pt->f2 += ((Ovl2Seg *)p[0xF])->f2 * remaining / span;
+        return 1;
+    }
+    return 1;
+}
 
 Ovl2PrimSrcG *func_800DF760(Ovl2PrimSrcG *s, u_long *ot, short *off)
 {
@@ -3740,7 +3775,7 @@ Ovl2PrimSrcG *func_800DF760(Ovl2PrimSrcG *s, u_long *ot, short *off)
     D_80112DC0[1] = (int)(q + 1);
     ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
     ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | (r->y1 << 16);
-    if (D_8010AEAC[((short *)D_80112DC0[0xF])[5]]() == 0) {
+    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
         return s;
     }
     *(int *)&q->x0 = ((D_80112DB4->f0 + off[2]) & 0xFFFF) | ((D_80112DB4->f2 + off[3]) << 16);
@@ -3771,7 +3806,7 @@ Ovl2SprSrcG *func_800DF940(Ovl2SprSrcG *s, u_long *ot, short *off)
     D_80112DC0[1] = (int)(q + 1);
     ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
     ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->w | (r->h << 16);
-    if (D_8010AEAC[((short *)D_80112DC0[0xF])[5]]() == 0) {
+    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
         return s;
     }
     *(int *)&q->x0 = ((D_80112DB4->f0 + off[2]) & 0xFFFF) | ((D_80112DB4->f2 + off[3]) << 16);
@@ -3841,7 +3876,7 @@ Ovl2PrimSrcG *func_800E01C4(Ovl2PrimSrcG *s, u_long *ot, short *off)
     D_80112DC0[1] = (int)(q + 1);
     ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
     ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | (r->y1 << 16);
-    if (D_8010AEAC[((short *)D_80112DC0[0xF])[5]]() == 0) {
+    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
         return s;
     }
     q->x0 = D_80112DB4->f0 + off[2];
@@ -3902,7 +3937,52 @@ int func_800E03D4(int a)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E056C);
+/* PROTO: the result register stays live for delay slots. Callers ignore it. */
+int stepMenuRecord5(int a)
+{
+    Unk80112DC4_16C *r;
+    int t;
+    Ovl2Gs *base = OVL2_GS;
+
+    r = (Unk80112DC4_16C *)(a * sizeof(*r) + (unsigned long)base->records[0]);
+    switch (r->fA) {
+    case 0:
+        if (base->f1A4 == 0x2B)
+            func_8002DB4C(0x5C);
+        base = OVL2_GS;
+        t = base->f1A4;
+        if (t < 0x1F) {
+            base->records[0][a].f6 += base->records[0][a].f8;
+            if ((short)base->records[0][a].f8 > 0)
+                base->records[0][a].f8 -= 1;
+        } else if (t < 0x21) {
+            base->records[0][a].f6 += 8;
+        } else if (t < 0x23) {
+            base->records[0][a].f6 -= 4;
+        } else {
+            base->records[0][a].fA = 1;
+            *(short *)&base->records[0][7].f8 = -0x2C;
+        }
+        if (OVL2_GS->f1A4 == 0x21)
+            func_8002DB4C(0x5C);
+        OVL2_GS->f1A4++;
+        break;
+    case 1:
+        t = base->f1A4;
+        if (t < 0x190)
+            base->f1A4 = t + 1;
+        break;
+    case 2:
+        r->f6 += r->f8;
+        if ((short)base->records[0][a].f6 >= -0x1DF)
+            base->records[0][a].f8 -= 2;
+        else
+            base->records[0][a].fA = 3;
+        if (OVL2_GS->f1A4 > 0)
+            OVL2_GS->f1A4--;
+        break;
+    }
+}
 
 void func_800E0798(int a)
 {
@@ -3944,7 +4024,6 @@ void func_800E0798(int a)
     }
 }
 
-extern void func_800E056C(int);
 #define REC_E08D4(a, b) ((Unk80112DC4_16C *)((a) * 12 + (b)[0x16C / 4]))
 #define PAD_HELD_E08D4 (*(u32 *)(D_800BCE60 + 0x128))
 #define PAD_TRIG_E08D4 (*(u32 *)(D_800BCE60 + 0x12C))
@@ -3960,7 +4039,7 @@ int func_800E08D4(int a)
         func_800E03D4(a);
         break;
     case 5:
-        func_800E056C(a);
+        stepMenuRecord5(a);
         break;
     case 11: {
         Unk80112DC4_16C *r;
@@ -7620,7 +7699,53 @@ void func_800EB57C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB73C);
+/* PROTO: the result register stays live for delay slots. Callers ignore it. */
+int checkStageDisc(void)
+{
+    int disc;
+    int mask;
+
+    OVL2_CX->f95E = 0;
+    if (func_800E264C()) {
+        disc = func_8002B504();
+        if (disc == 0) {
+            ((u8 *)D_80112DC0[0x17])[1] = 0x49;
+        } else {
+            mask = stageDiscMask[OVL2_CX->f38C];
+            if (mask == 3 || disc == 3) {
+                D_80112DF8[2] = 1;
+            } else if (disc == 4 || disc == -1) {
+                if (mask == 1)
+                    ((u8 *)D_80112DC0[0x17])[1] = D_80112DF8[0x18] + 0x46;
+                mask = stageDiscMask[OVL2_CX->f38C];
+                if (mask == 2)
+                    ((u8 *)D_80112DC0[0x17])[1] = D_80112DF8[0x18] + 0x47;
+                func_8002B428();
+                *(short *)(D_80112DF8 + 0x18) = 0x1F;
+                D_80112DF8[1]++;
+            } else if (disc == 1 && mask == disc) {
+                D_80112DF8[2] = disc;
+            } else {
+                if (disc == 1) {
+                    ((u8 *)D_80112DC0[0x17])[1] = D_80112DF8[0x18] + 0x47;
+                    func_8002B428();
+                    *(short *)(D_80112DF8 + 0x18) = 0x1F;
+                    D_80112DF8[1]++;
+                }
+                if (disc == 2) {
+                    if (stageDiscMask[OVL2_CX->f38C] == disc) {
+                        D_80112DF8[2] = 1;
+                    } else {
+                        ((u8 *)D_80112DC0[0x17])[1] = D_80112DF8[0x18] + 0x46;
+                        func_8002B428();
+                        *(short *)(D_80112DF8 + 0x18) = 0x1F;
+                        D_80112DF8[1]++;
+                    }
+                }
+            }
+        }
+    }
+}
 
 int func_800EB944(void)
 {
