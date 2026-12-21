@@ -58,6 +58,7 @@ extern DmaHandler CdDataCallback(DmaHandler func);
 extern int CdDataSync(int mode);
 extern void CdFlush(void);
 extern int CdGetSector(void *madr, int size);
+extern int CdGetSector2(void *madr, int size);
 extern int CdInit(void);
 extern CdlLOC *CdIntToPos(int i, CdlLOC *p);
 extern char *CdIntstr(u_char intr);

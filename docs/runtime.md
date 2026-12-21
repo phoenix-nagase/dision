@@ -889,3 +889,27 @@ The three callbacks at 0x80109884 dispatch on the phase at +0x1C4. The secondary
 The next 66 pointers at 0x80109890 run in reverse storage order from SC000 to SC065. The resource and detail tables that follow have 62 entries each. The list builder scans 79 availability bytes starting at +0xD48. A host must validate selected IDs before indexing the shorter tables. The valid range of the availability flags still needs producer-side confirmation.
 
 Each detail record has a page count and two script values per page. The renderer draws the current page before input changes the page index. Both directions can fire in one tick. The second nonzero script value takes priority when both scripts start. Zero-page entries skip the draw and set the indicator to 3. The exit test still runs.
+
+### Stream sectors and controller pulses
+
+In ace3, `readStreamSector` consumes three header words before filtering for XA
+data. Even a rejected sector sets bit 24 and clears bit 4. Only bit 12 enables
+the byte channel. Otherwise the sentinel 256 cannot match the selected byte.
+Channel zero with bit 14 takes the 129-word read ahead of ordinary dispatch.
+The final data sector is handled before callback removal and pause. Preserve
+signed division in the deadline calculation when the stream overruns.
+
+The resident pad parser at 80028C24 indexes `padMotorPatterns` by the high
+nibble of the mixed small-motor level. It selects one bit using the low five
+tick bits. Keep the exact pulse spacing and the jump from 12 to 16 active
+ticks. A linear duty approximation changes the output.
+
+### Menu textured quads
+
+Overlay 1 dispatch slot 3 at table 800DD934 consumes a 32-byte record.
+`appendMenuTexturedQuad` skips packet allocation on a failed flag check.
+A rejected rectangle still consumes 40 bytes without linking the packet.
+Offsets use bytes 4 and 6 of the 12-byte placement entry. Signed dimensions
+affect sampling, and endpoints exactly at 256 contract by one texel.
+Preserve the packed little-endian writes and the 24-bit ordering-table link
+when adapting the renderer to host pointers.

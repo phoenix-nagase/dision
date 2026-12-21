@@ -218,7 +218,7 @@ s32 func_80057084(Unk800BD048 *arg0, s32 arg1)
 void func_80057170(void)
 {
     if (D_800BD048->f5 != 0 && D_800BCE80 > 0) {
-        func_80029BD8();
+        readStreamSector();
         D_800BCE80 = 0;
     }
     LoadImage((RECT *)D_800BD048->f28, (u_long *)D_800BD048->f10[D_800BD048->f1]);

@@ -1882,7 +1882,84 @@ UnkDB254 *func_800DB254(UnkDB254 *q, u_long *ot)
     return q;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB374);
+typedef struct {
+    s16 x, y;
+    u8 r, g, b, abr;
+    u16 cx;
+    s16 cy, u, v, w, h;
+    s16 width, height, flag, value;
+    u8 pad[2], depth, pad1F;
+} MenuQuad;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuQuad) == 32, "menu quad stride");
+_Static_assert(__builtin_offsetof(MenuQuad, depth) == 30, "menu quad depth");
+#endif
+
+MenuQuad *appendMenuTexturedQuad(MenuQuad *q, u_long *ot, Unk800DD9DC_20 *o)
+{
+    MenuQuad *r = q;
+    POLY_FT4 *p;
+    s16 abr;
+    s16 semi;
+    int scale;
+    s16 u, v, w, h;
+
+    q++;
+    if (r->flag != 0 && r->value != D_800DD9DC->f4C[r->flag])
+        return q;
+    p = (POLY_FT4 *)D_800DD9DC->f4;
+    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    /* Retail tests the opaque sentinel separately for both fields. */
+    abr = 0;
+    semi = 0;
+    if (r->abr != 0xFF)
+        semi = 1;
+    if (r->abr != 0xFF)
+        abr = r->abr;
+    ((RectWords *)D_800DD9D8)->xy = (u16)r->x | ((u32)r->y << 16);
+    ((RectWords *)D_800DD9D8)->wh = (u16)r->width | ((u32)r->height << 16);
+    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0)
+        return q;
+    scale = r->depth == 0 ? 4 : 2;
+    if (r->width < 0)
+        u = (s16)(r->u % 64) * scale - 1;
+    else
+        u = (s16)(r->u % 64) * scale;
+    if (r->height < 0)
+        v = r->v % 256 - 1;
+    else
+        v = r->v % 256;
+    if (r->width != r->w * scale)
+        w = r->w * scale - 1;
+    else
+        w = r->w * scale;
+    if (r->height == r->h)
+        h = r->h;
+    else
+        h = r->h - 1;
+    if (u + w == 256)
+        w--;
+    if (v + h == 256)
+        h--;
+    p->r0 = r->r;
+    p->g0 = r->g;
+    p->b0 = r->b;
+    setPolyFT4(p);
+    setSemiTrans(p, semi);
+    *(s32 *)&p->u0 = u | ((u32)v << 8) | ((u32)getClut(r->cx, r->cy) << 16);
+    *(s32 *)&p->u1 = (u + w) | ((u32)v << 8) | ((u32)getTPage(r->depth, abr, r->u, r->v) << 16);
+    *(s32 *)&p->u2 = u | ((u32)(v + h) << 8);
+    *(s32 *)&p->u3 = (u + w) | ((u32)(v + h) << 8);
+    *(s32 *)&p->x0 = ((u32)(D_800DD9D8->y + o->f6) << 16) | ((D_800DD9D8->x + o->f4) & 0xFFFF);
+    *(s32 *)&p->x1 = ((u32)(D_800DD9D8->y + o->f6) << 16) | ((D_800DD9D8->x + o->f4 + D_800DD9D8->w) & 0xFFFF);
+    *(s32 *)&p->x2 = ((u32)(D_800DD9D8->y + o->f6 + D_800DD9D8->h) << 16) | ((D_800DD9D8->x + o->f4) & 0xFFFF);
+    *(s32 *)&p->x3 = ((u32)(D_800DD9D8->y + o->f6 + D_800DD9D8->h) << 16) | ((D_800DD9D8->x + o->f4 + D_800DD9D8->w) & 0xFFFF);
+
+    p->tag = ot[D_800DD9DC->f2C->fE] | 0x09000000;
+    ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
+    return q;
+}
 
 typedef struct {
     RECT rect;

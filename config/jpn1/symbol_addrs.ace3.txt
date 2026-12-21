@@ -1431,3 +1431,5 @@ resetTrackedSlots = 0x8002F620; // type:func
 stepCdStop = 0x8002B094; // type:func
 stepTurnAndApproach = 0x8004A0C0; // type:func
 stepHeadingOscillation = 0x8004FF88; // type:func
+readStreamSector = 0x80029BD8; // type:func
+padMotorPatterns = 0x800B0340;

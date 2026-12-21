@@ -59,6 +59,14 @@ Unk800287E4 padAxesUnipolar = {{
     0, 0, 255, 1, 255, 255, 255, 255,
 }};
 
+/* The small motor uses one bit per tick, indexed by intensity >> 4. */
+s32 padMotorPatterns[16] = {
+    0x00000000, 0x00010001, 0x01010101, 0x08420842,
+    0x11111111, 0x24922492, 0x52525252, 0xAAAAAAAA,
+    0xB555AAAD, 0xADADADAD, 0xDB6DDB6D, 0xEEEEEEEE,
+    0xF7BDF7BD, 0xFEFEFEFE, 0xFFFEFFFE, 0xFFFFFFFF,
+};
+
 void func_80028848(int a0, void *a1)
 {
     u8 *p = a1;
@@ -534,7 +542,42 @@ void cdSectorReady(u_char com, u_char *response)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029BD8);
+void readStreamSector(void)
+{
+    union {
+        struct { CdlLOC pos; u8 sub[8]; } xa;
+        u32 words[3];
+    } header;
+    int channel = 0x100;
+    int pos, flags;
+
+    flags = D_800BCBAC->f0 | 0x1000000;
+    D_800BCBAC->f0 = flags;
+    if (flags & 0x10)
+        D_800BCBAC->f0 = flags & ~0x10;
+    CdGetSector(header.words, 3);
+    if (~header.xa.sub[2] & 8)
+        return;
+    pos = CdPosToInt(&header.xa.pos);
+    if (D_800BCBAC->f0 & 0x1000)
+        channel = header.xa.sub[1];
+    D_800BCBAC->f14 = D_800BCBAC->f2C - pos;
+    D_800BCBAC->f24 = pos;
+    D_800BCBAC->f44 = *D_800BCBA8->tick;
+    D_800BCBAC->f3C = D_800BCBAC->f44 + 2;
+    D_800BCBAC->f3C += (D_800BCBAC->f14 * 6) / 15;
+    if (channel == 0 && (D_800BCBAC->f0 & 0x4000)) {
+        CdGetSector2(D_800BCBB0, 0x81);
+    } else if ((~D_800BCBAC->f0 & 0x400) &&
+               ((~D_800BCBAC->f0 & 0x2000) || channel == D_800BCBAC->f1D)) {
+        func_8002B760(header.xa.sub);
+    }
+    if (D_800BCBAC->f14 <= 0) {
+        func_8002999C(1);
+        CdReadyCallback(0);
+        CdControlF(9, 0);
+    }
+}
 
 int D_800BCE80;
 
@@ -553,7 +596,7 @@ void func_80029D70(u_char a0, u_char *response)
                 return;
             }
         }
-        func_80029BD8();
+        readStreamSector();
     } else {
         D_800BCBAC->f34 = 5;
     }
