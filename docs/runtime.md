@@ -1509,3 +1509,27 @@ The script-driven transition at 80037E50 handles routes 0 through 5 and 9
 when no low priority bits are pending at offset 0x2A. Other values on
 that path reach the transition call with unspecified arguments. Validate
 the opcode 1 operand before dispatching in a host implementation.
+
+## Player transitions, replay offsets and the altitude display
+
+The input path calls `func_80073A30` on bit 0x40. It clears state +0x10
+and output +0x24 even when the mode has no handler. Mode 8 selects the
+first variant for site selection 0. Mode 0x100 selects the first variant
+for selection 2. The mode and selection are separate values.
+
+`func_8007601C` caps the ramp at 300 frames. It installs a temporary
+vertical velocity, calls the motion helper, measures the resulting
+vector and restores the saved vector. The signed counter at +0x4E
+advances only above zero on the Y axis. Mode 0x4000000 writes -1 to
+the player's +0x4E after 300 counts. Mode 0x8000000 sets state bit
+0x200 after 30 counts. Both comparisons are strict.
+
+`stepReplayBankOffset` samples the low four bits of the mode flags at
+entry. It uses the subject's roll and pitch for the camera offset, then
+optionally copies or negates the roll. A zero duration suppresses the
+completion signal while the frame counter continues to advance.
+
+`initAltitudePackets` initializes 13 sprites. It links 0 to 1 and 2
+through 6 as separate chains. The final six sprites get the same packet
+length, translucency and palette without links. Preserve the 20-byte
+sprite stride and the 24-bit link field on hosts with 64-bit longs.

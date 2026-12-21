@@ -2219,21 +2219,16 @@ extern Unk800B3B94 *D_800BCE18;
 extern Unk800B3E6C *D_800BCE1C;
 extern Unk800B3EBC *D_800BCE20;
 
-void func_8007601C(Unk800BCE4C *, Unk800BD094 *);
 s32 func_80076AC0(VECTOR *, Unk800B3B94 *);
-void func_80076360(int);
 void func_80074560(Unk800BCE4C *, Unk800BD094 *);
 s32 func_80076428(VECTOR *, Unk800B3B94 *);
-void func_80076B18(s32, s32);
 void func_80074878(Unk800BCE4C *, Unk800BD094 *, s32);
 s32 func_80074BA8(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
-void func_80076C54(s32, s32);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
 void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
 s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
 int func_80076A38(int *, int *);
 void func_80075E08(Unk800BCE4C *, char *, s16 *, s16 *, s32 *, s32);
-void func_80076DEC(s32, s32);
 void func_80079564(s32);
 
 /* The control block's fields this function reads that Unk800BD094 keeps as padding. */
