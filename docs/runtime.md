@@ -1050,3 +1050,17 @@ player name and a matching save identifier. The three enable bits are
 in byte 8 of the card index. The record starts with a checksum, then
 the identifier at +4 and the 12-byte name field at +8. The active
 name and identifier are at game state offsets 0x948 and 0x968.
+
+## Stage setup and packet cursors
+
+The stage setup callback at 0x800339E0 takes no arguments. Two callers
+also have the draw state in a1 at the call, but the callback needs only
+the shared state. The draw at 0x8009754C chains 0x80096A48 into
+0x800962B8 and returns the second packet cursor to the stage renderer.
+
+The fade dispatcher at 0x80037108 passes the ordering table at game
+state +8 and the current packet cursor at +0x14 to one of three draws.
+Each returns the next cursor. Mode zero skips 0x8005E40C when the flag
+at +0x39E is set, then passes the resulting cursor through the rectangle
+and border draws. Preserve full pointers when moving this code to a
+host with wider pointers. The offsets describe the target layout.

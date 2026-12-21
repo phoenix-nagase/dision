@@ -3391,11 +3391,11 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096A48);
 
-void func_8009754C(void *cells, u_long *ot, u_long *prim)
+u_long *func_8009754C(void *cells, u_long *ot, u_long *prim)
 {
     u_long *t;
     t = func_80096A48(cells, ot, prim);
-    func_800962B8(ot, t);
+    return func_800962B8(ot, t);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009757C);
@@ -4352,7 +4352,8 @@ typedef struct {
 } Unk8009A944_m;
 
 /* The ray casts' own GTE and divider statements (func_80099894 and
-   func_8009A944). FAKE(asm): gte_stlvnl_v0 lists $14 with $12 and $13 as the SDK's
+   func_8009A944). */
+/* FAKE(asm): gte_stlvnl_v0 lists $14 with $12 and $13 as the SDK's
    macros do although it does not write it: without it the loop counter
    moves from t7 to t6. The quotient of gte_div is read back with gte_mflo;
    GCC 2.8.1 refuses "hi"/"lo" in a clobber list. */
