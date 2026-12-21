@@ -9,7 +9,7 @@ extern Unk80112E18 *D_80112E18;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
 
-int func_800FD408(int unused)
+int func_800FD408(int mask)
 {
     int *p;
     int val;
@@ -24,7 +24,7 @@ int func_800FD408(int unused)
         func_800FCF80();
         return 1;
     }
-    if (func_800FD028()) {
+    if (func_800FD028(mask)) {
         p = D_80112DC4;
         *(int *)((char *)p + 0x114) = 0x10000;
     }
