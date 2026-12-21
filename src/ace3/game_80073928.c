@@ -2461,7 +2461,42 @@ s32 func_8007A260(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     return ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007A3B4);
+s32 stepReplayOverhead(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+{
+    s32 ret = 0;
+    s32 t, y;
+
+    switch (p->f0) {
+    case 0:
+        p->f1C = 0;
+        if (n > 0)
+            p->f20 = n;
+        else
+            p->f20 = 150;
+        p->f0 = 1;
+    case 1:
+        t = (p->f1C << 14) / p->f20;
+        if (t > 0x1000)
+            t = 0x1000;
+        t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
+        y = ((D_800BCE54->f28->f28 - 1000) >> 1) + (a0->f0->f0[1] >> 12);
+        if (y < 0)
+            y = 0;
+        if (y > 0x7FFF)
+            y = 0x7FFF;
+        t = ((y * t) >> 12) + 200;
+        p->f4 = a0->f0->f0[0];
+        p->f8 = a0->f0->f0[1] - (t << 12);
+        p->fC = a0->f0->f0[2];
+        p->f14 = -0x1000;
+        p->f16 = 0;
+        p->f18 = 0;
+        p->f1C++;
+        if (n > 0 && p->f1C >= p->f20)
+            ret = 1;
+    }
+    return ret;
+}
 
 int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
 {
@@ -2564,7 +2599,49 @@ int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AAB4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AC50);
+s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+{
+    s32 ret = 0;
+    s32 t, x, z;
+    s32 vec[3];
+
+    switch (p->f0) {
+    case 0:
+        p->f1C = 0;
+        p->f0 = 1;
+        p->f24 = D_800BCE60->f24 & 15;
+        if (n > 0)
+            p->f20 = n;
+        else
+            p->f20 = 60;
+    case 1:
+        t = 0x1000 - (p->f1C << 12) / p->f20;
+        z = -0x50000;
+        t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
+        x = 0;
+        if (p->f24 & 2) {
+            if (p->f24 & 1)
+                x = (t * 15 << 15) >> 12;
+            else
+                x = -(t * 15 << 15) >> 12;
+        }
+        vec[0] = x;
+        vec[1] = z >> 2;
+        vec[2] = z;
+        func_80079DAC(a0, vec, &p->f4);
+        if (p->f24 & 8) {
+            if (p->f24 & 4)
+                p->f18 = a0->f0->f14;
+            else
+                p->f18 = -a0->f0->f14;
+        }
+        if (p->f1C < p->f20)
+            p->f1C++;
+        if (n > 0 && p->f1C >= p->f20)
+            ret = 1;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AE40);
 
@@ -2581,8 +2658,7 @@ extern u8 replayModeOrder[32];
 extern CamMode replayModes[6];
 extern CamMode replayTargetModes[2];
 extern CamMode replayAltModes[3];
-s32 func_8007AC50(Unk8007A260_A *, Unk8007A260 *, s32);
-CamMode pairedReplayMode = {func_8007AC50, 390, 1};
+CamMode pairedReplayMode = {stepReplayOffset, 390, 1};
 CamMode *D_800BD0A8;
 void func_8007AE40(void *, void *);
 
@@ -2912,9 +2988,51 @@ int func_8007BC88(int ch, Unk800BD0B0_Msg2 *m)
     return ch;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007BE3C);
+int updateLastWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
+{
+    u32 mask = D_800BD0B0->f0;
+    Unk800BD0B0_Chan2 *c;
+    Unk800BD0B0_Msg2 *p;
+    if (ch < 0 || (~mask & (1U << ch)))
+        return -1;
+    c = &D_800BD0B0->f4[ch];
+    p = &c->f108[(c->f0 - 1) & 31];
+    p->f0 = m->f0;
+    p->f4 = m->f4;
+    p->f8 = m->f8;
+    p->f10 = m->f10;
+    p->f14 = m->f14;
+    p->f18 = m->f18;
+    p->f20 = m->f20;
+    p->f24 = m->f24;
+    p->f28 = m->f28;
+    p->f30 = m->f30;
+    p->f34 = m->f34;
+    p->f38 = m->f38;
+    return ch;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007BF30);
+void tickWideChannels(void)
+{
+    int i = 0;
+    u32 flags = D_800BD0B0->f0;
+    int j;
+    Unk800BD0B0_Chan2 *c = D_800BD0B0->f4;
+
+    for (; i < 32; i++, c++) {
+        if (flags & (1U << i)) {
+            for (j = c->f4; j < c->f0; j++) {
+                c->f8[j & 31]++;
+                c->f88[j & 31]--;
+            }
+            if (c->f88[c->f4 & 31] < 0)
+                c->f4++;
+            if (c->f4 >= c->f0)
+                flags &= ~(1U << i);
+        }
+    }
+    D_800BD0B0->f0 = flags;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007C00C);
 
@@ -2990,7 +3108,7 @@ void func_8007DA98(void)
 
 void func_8007DAC8(void) {
     func_8007C9E8();
-    func_8007BF30();
+    tickWideChannels();
     func_8007D7E0();
     func_8007CEB0();
 }
@@ -3411,7 +3529,28 @@ void func_8007EC54(s32 arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007ECE8);
+/* The selector occupies the low byte of the second word. Callers fill the remaining low bits. */
+typedef struct { unsigned lo : 12; int hi : 20; } PackedPositionWord;
+
+int *queuePositionEffect(int arg, void *pos)
+{
+    s32 *src = pos;
+    s32 x, y, z;
+    struct BF *p = reserveObjectMessage(3);
+    PackedPositionWord *q = (PackedPositionWord *)p;
+
+    p->a = 3;
+    p->b = 3;
+    p->c = 0;
+    ((u8 *)p)[4] = arg;
+    x = src[0];
+    y = src[1];
+    z = src[2];
+    q[0].hi = x >> 12;
+    q[1].hi = y >> 12;
+    q[2].hi = z >> 12;
+    return (int *)p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007ED9C);
 

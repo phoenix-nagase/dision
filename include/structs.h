@@ -43,8 +43,7 @@ typedef struct {
     u8 f338[0x3C];
     u8 f374[0x3C];
     u8 f3B0[0x3C];
-    u8 f3EC[0x3C];
-    char pad428[0x14];
+    u8 f3EC[0x50];
     u8 f43C[0xB4];
     s32 f4F0[0x3C];
     s32 f5E0[0x3C];
@@ -117,6 +116,12 @@ typedef struct {
     char pad95B;
     Unk800BCE60_95C f95C;
 } Unk800BCE60;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE60, f95C) == 0x95C, "menu record block");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, f3EC) == 0x3EC, "packed save entries");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes");
+#endif
 
 /* What the game program's 0x800BCE48 and 0x800BCE50 point to. */
 typedef struct {

@@ -6,3 +6,5 @@ LoadImage = 0x800A8440;
 ClearOTagR = 0x800A8680;
 SpuReadDecodedData = 0x800A0E88;
 SpuIsTransferCompleted = 0x800A1308;
+SetDrawArea = 0x800A8F20;
+SetDrawMode = 0x800AC7F8;

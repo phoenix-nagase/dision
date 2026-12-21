@@ -765,3 +765,13 @@ The particle queue at 800BD080 (pointer) holds eight requests. Both launch routi
 The camera adjustment at 8006CB44 uses frameCounter modulo eight when either low bit of the camera flags is set. Mode 1 adds the bonus pair before the nonzero pair. Mode 0 uses only the zero-mode table. Each pair updates both offsets at 0x28C and 0x290 and their second components. The upper clamp compares signed halfwords against six.
 
 Effect callbacks at 80089C40 and 80089CD8 run every eighth tick and alternate phase on bit 3. The distance check applies only on the path through 80083CA4. The direct position dispatcher skips it.
+
+## Replay messages and menu records
+
+The wide channels store 32 messages of 64 bytes each. Updating the last message wraps at index 31 and preserves the last word of each 16-byte group. A tick ages every pending entry, advances the tail by at most one when its countdown becomes negative and clears the channel bit once the tail catches the head.
+
+A position effect reserves three words. Each signed coordinate occupies the high 20 bits of a word. The first word has length 3 and class 3, and the second holds the selector in its low byte. Preserve the remaining low bits for the caller. A port should pack these words explicitly in little-endian order.
+
+The overhead replay reaches its maximum height adjustment after one quarter of its duration. The offset replay clamps its counter at the duration. With a nonpositive duration, these modes use 150 and 60 ticks respectively and do not report completion.
+
+Overlay 1 selects a 16-entry ordering table and its packet buffer using the same frame index. The drawing-area command consumes 20 bytes and emits a 12-byte packet. The save block at context offset 0x95C contains 80 two-bit values at block offset 0x3EC. Card I/O packs four values per byte. The menu record reset clears all 80, while the separate initialization loop at startup clears only 60.

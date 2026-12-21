@@ -30,7 +30,6 @@ extern void D_8009B904(s32 result);
 extern void func_800A2098(int);
 extern s32 func_800AA8E0(RECT *rect, u_long *p);
 /* The game program's SetDrawMode. */
-extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
 extern int func_800AD808(int);
 /* The game program's strcmp, strcpy, printf, sprintf, nextfile and firstfile. */
 extern s32 func_800ADE38(char *, char *);
@@ -116,7 +115,7 @@ extern void *func_800D9024(LineQ *q, void *p, u_long *ot);
 extern void *func_800D90E8(LineQ *q, void *p, u_long *ot);
 extern POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot);
 extern POLY_FT4 *func_800D9A08(s16, s16, s32, POLY_FT4 *);
-extern void func_800DA1B8(void);
+extern void resetMenuRecords(void);
 extern void initMenuAudio(void);
 extern short *menuChannelSamples(int);
 extern void func_800DA418(s32);
@@ -141,7 +140,7 @@ extern void func_800DC098(s32, s32);
 extern void func_800DC7AC(void);
 extern void func_800DC810(void);
 extern s32 (*D_800DD914[])(void);
-extern void func_800DC9EC(u_long *);
+extern void beginMenuOrderingTable(u_long *);
 extern void func_800DCAA4(void);
 extern int abs(int);
 

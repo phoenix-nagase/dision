@@ -1120,7 +1120,23 @@ void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
 void func_800D8F34(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8F3C);
+typedef struct {
+    u8 dfe, dtd, tp, abr;
+    u16 x, y;
+} DrawModeArgs;
+
+DR_MODE *appendMenuDrawMode(DrawModeArgs *src, DR_MODE *buf, u_long *ot)
+{
+    DR_MODE *p = buf++;
+
+    SetDrawMode(p, src->dfe, src->dtd,
+                  ((src->tp & 3) << 7) | ((src->abr & 3) << 5)
+                  | (s16)((s16)(src->y & 0x100) >> 4)
+                  | ((src->x & 0x3FF) >> 6)
+                  | ((s16)(src->y & 0x200) << 2), 0);
+    addPrim(ot, p);
+    return buf;
+}
 
 void *func_800D9024(LineQ *q, void *p, u_long *ot)
 {
@@ -1419,7 +1435,37 @@ void func_800DA0E0(void *a0)
     func_800AF418(handle);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA1B8);
+/* The card format packs all 80 entries at +0x3EC into 20 bytes. */
+void resetMenuRecords(void)
+{
+    u8 *base = (u8 *)D_800BCE60 + 0x95C;
+    int i;
+    u8 *p;
+
+    for (i = 179, p = base + i; i >= 0; i--, p--)
+        p[0x43C] = 0;
+    for (i = 79, p = base + i; i >= 0; i--, p--)
+        p[0x3EC] = 0;
+    for (i = 0; i < 60; i++) {
+        Unk800BCE60_95C *q = (Unk800BCE60_95C *)base;
+
+        q->f374[i] = 0;
+        q->f338[i] = 0;
+        q->f2FC[i] = 0;
+        q->f2C0[i] = 0;
+        q->f3B0[i] = 0;
+        q->f1D0[i] = 0xD2F0;
+        q->f158[i] = 0xD2F0;
+        q->fE0[i] = 0xD2F0;
+        q->f68[i] = 0xD2F0;
+        q->f248[i] = 0xD2F0;
+        q->f4F0[i] = 0;
+        q->f5E0[i] = 0;
+    }
+    ((Unk800BCE60_95C *)base)->f6D0 = 0;
+    ((Unk800BCE60_95C *)base)->f6D4 = 0;
+    ((Unk800BCE60_95C *)base)->f6D8 = 0;
+}
 
 typedef struct {
     int fields[6];
@@ -1831,14 +1877,34 @@ UnkDB254 *func_800DB254(UnkDB254 *q, u_long *ot)
     D_800DD9DC->f4 = p + 1;
     r = q;
     q++;
-    func_800AC7F8(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
+    SetDrawMode(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
     addPrim(&ot[D_800DD9DC->f2C->fE], p);
     return q;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB374);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DB834);
+typedef struct {
+    RECT rect;
+    int f8;
+    int depth;
+} AreaCommand;
+
+char *appendMenuDrawArea(char *cmd, u_long *ot)
+{
+    RECT r;
+    DR_AREA *p = (DR_AREA *)D_800DD9DC->f4;
+    AreaCommand *a = (AreaCommand *)(cmd + 4);
+    D_800DD9DC->f4++;
+    cmd += 4 + sizeof(AreaCommand);
+    r.x = a->rect.x;
+    r.y = a->rect.y;
+    r.w = a->rect.w;
+    r.h = a->rect.h;
+    SetDrawArea(p, &r);
+    addPrim(&ot[a->depth], p);
+    return cmd;
+}
 
 int func_800DB910(int a0)
 {
@@ -2257,7 +2323,13 @@ void func_800DC810(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC9EC);
+void beginMenuOrderingTable(u_long *ot)
+{
+    D_800DD9DC->f10 = D_800DD9DC->f14[D_800BCE60->f4];
+    D_800DD9DC->f4 = D_800DD9DC->f8[D_800BCE60->f4];
+    ClearOTagR(D_800DD9DC->f10, 16);
+    addPrims(ot, &D_800DD9DC->f10[15], D_800DD9DC->f10);
+}
 
 void func_800DCAA4(void)
 {

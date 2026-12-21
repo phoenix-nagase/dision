@@ -137,7 +137,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FE28);
 
 void func_800800E0(void *a0, int a1)
 {
-    int *p = func_8007ECE8(0, a0);
+    int *p = queuePositionEffect(0, a0);
     int v = (p[2] & 0xFFFFF00F) | ((a1 & 0xFF) << 4);
     p[2] = v;
     func_8007FE28(a0, a1, v);
@@ -275,7 +275,7 @@ void func_800804B8(int x, int a1, int a2)
     int *p;
 
     a1 &= 0xF;
-    p = func_8007ECE8(1, (void *)x);
+    p = queuePositionEffect(1, (void *)x);
     p[2] = (((p[2] & ~0xFF0) | ((a2 & 0xFF) << 4)) & ~0xF) | a1;
     func_80080140(x, a1, a2);
 }
@@ -458,7 +458,7 @@ void func_80080F10(int a0, int a1)
     int *p;
     int t;
 
-    p = func_8007ECE8(5, (void *)a0);
+    p = queuePositionEffect(5, (void *)a0);
     t = (p[2] & ~0xFF0) | ((a1 & 0xFF) << 4);
     p[2] = t;
     ((void (*)(int, int, int))func_80080EB4)(a0, a1, t); /* PROTO: the definition takes two arguments */
@@ -586,7 +586,7 @@ s32 func_8008130C(VECTOR *p, s32 b)
     int *v;
     unsigned int a2;
 
-    v = func_8007ECE8(4, p);
+    v = queuePositionEffect(4, p);
     a2 = v[2] & ~0xFF0;
     a2 |= (b & 0xFF) << 4;
     v[2] = a2;
@@ -988,7 +988,7 @@ void func_8008276C(void *arg0, void *arg1)
     if (D_800BCE54->f0 & 0x100)
         return;
 
-    p = func_8007ECE8(2, arg0);
+    p = queuePositionEffect(2, arg0);
     p[1] = (p[1] & ~0xF00) | (((int)arg1 & 0xF) << 8);
     func_80082594(arg0, arg1);
 }
@@ -1129,7 +1129,7 @@ void func_80082E80(VECTOR *a, VECTOR *b, s32 c)
         v.vx = a->vx - (b->vx << 1);
         v.vy = c;
         v.vz = a->vz - (b->vz << 1);
-        r = func_8007ECE8(3, &v);
+        r = queuePositionEffect(3, &v);
         w = (r[2] & 0xFFFFF00F) | ((h & 0xFF) << 4);
         r[2] = w;
         func_80082D80(&v, h);
