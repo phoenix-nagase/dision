@@ -9,7 +9,7 @@ extern Unk800BD080 *D_800BD080;
 int D_800BCF5C;
 u8 *D_800BCF58;
 Unk800BCE50 *D_800BCE50;
-extern u8 *D_800BD098;
+extern Unk800BD098 *D_800BD098;
 extern unsigned char D_800B0DA0[];
 extern unsigned char D_800B0E94[];
 char *D_800BCF50;
@@ -185,7 +185,7 @@ typedef struct {
     s32 fAC[3];
     char padB8[0x244 - 0xB8];
     Unk80032754_Stage f244;
-    void *f288;
+    s16 *f288;
     char pad28C[0x10];
     s16 f29C;
     s16 f29E;
@@ -295,7 +295,7 @@ void func_80032754(void)
     func_800A7138(*(s16 *)((char *)CAM->f28 + 0x24));
     func_8005E7EC(*(s16 *)((char *)CAM->f28 + 0x28), *(s16 *)((char *)CAM->f28 + 0x2A), *(s16 *)((char *)CAM->f28 + 0x24));
     CAM->f288 = func_80027410(0x24);
-    func_8005EAB8(CAM->f244.f0->fC, CAM->f244.f0->fE, (int)CAM->f288);
+    buildRangeThresholds(CAM->f244.f0->fC, CAM->f244.f0->fE, CAM->f288);
     {
         Unk80032754_54 *c = CAM;
         Unk80032754_Head *h;
@@ -412,15 +412,47 @@ void func_80032754(void)
 
 void func_80032F18(s32 arg0, s32 arg1)
 {
-    u8 *p = (u8 *)D_800BCE50;
+    Unk800BCE50 *p = D_800BCE50;
     Unk800BCE54 *q = D_800BCE54;
 
-    *(s32 *)(p + 0x70) = arg0;
-    *(s32 *)(p + 0x74) = arg1;
+    p->f70 = arg0;
+    p->f74 = arg1;
     q->f0 |= 0x20000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80032F3C);
+void func_8007E890(int);
+void func_8007F0F8(void);
+
+void func_80032F3C(void)
+{
+    Unk8003A23C buf;
+    Unk800BCE54_28 *p;
+
+    if ((~D_800BCE60->f0 & 0x20000000) == 0)
+        return;
+    p = D_800BCE54->f28;
+    func_800729DC();
+    func_80045898();
+    func_80038A3C();
+    func_800517F4();
+    func_8004658C();
+    func_8006C5B4();
+    func_8007DAC8();
+    func_800850D8();
+    buf.f0 = D_800BD098->f1C;
+    buf.f4 = D_800BD098->f8;
+    buf.f8 = D_800BD098->fC;
+    buf.fC = D_800BD098->f10;
+    func_8003A23C(&buf);
+    if (D_800BD098->f18 != buf.f14) {
+        if (D_800BCE54->f0 & 2)
+            func_8007E890(buf.f14);
+    }
+    p->fBC = buf.f10;
+    D_800BD098->f18 = buf.f14;
+    if (D_800BCE54->f0 & 2)
+        func_8007F0F8();
+}
 
 void func_8003307C(void)
 {
@@ -446,7 +478,7 @@ void func_80033104(void)
     int buf[6];
     Unk800BCE54_28 *s;
     int v;
-    u8 *p;
+    Unk800BD098 *p;
 
     func_8005C270();
     if ((~*(u32 *)D_800BCE60) & 0x20000000) {
@@ -460,12 +492,12 @@ void func_80033104(void)
             func_8006C5B4();
             func_8007DAC8();
             func_800850D8();
-            buf[0] = *(u32 *)(D_800BD098 + 0x1C);
+            buf[0] = D_800BD098->f1C;
             func_8003A23C((Unk8003A23C *)(&buf[0]));
             v = buf[4];
             p = D_800BD098;
             s->fBC = v;
-            *(u32 *)(p + 0x18) = buf[5];
+            p->f18 = buf[5];
         }
     }
 }
@@ -475,7 +507,7 @@ void func_800331E0(void)
     Unk800BCE54_28 *p;
     int buf[6];
 
-    if ((~*(s32 *)D_800BCE60 & 0x20000000) != 0) {
+    if ((~D_800BCE60->f0 & 0x20000000) != 0) {
         p = D_800BCE54->f28;
         func_800729DC();
         func_80045898();
@@ -485,10 +517,10 @@ void func_800331E0(void)
         func_8006C5B4();
         func_8007DAC8();
         func_800850D8();
-        buf[0] = *(s32 *)(D_800BD098 + 0x1C);
+        buf[0] = D_800BD098->f1C;
         func_8003A23C((Unk8003A23C *)buf);
         p->fBC = buf[4];
-        *(s32 *)(D_800BD098 + 0x18) = buf[5];
+        D_800BD098->f18 = buf[5];
     }
 }
 
@@ -783,7 +815,38 @@ void func_800339E0(setup)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033DC0);
+s32 func_800371C4(void);
+
+int updateSceneTransition(void)
+{
+    if (D_800BCE60->f3A5 == 0) {
+        func_800371C4();
+    }
+    if ((~D_800BCE60->f0) & 0x20000000) {
+        D_800BCE54->fC++;
+    }
+    if (D_800BCE54->f0 & 0x40000000) {
+        D_800BCE54->f0 = D_800BCE54->f0 & 0xBFFFFFFF;
+        func_80032F18(0x10000000, 0);
+    } else if (D_800BCE54->f0 < 0) {
+        D_800BCE60->f957 = 1;
+        D_800BCE54->f0 = D_800BCE54->f0 & 0x7FFFFFFF;
+        func_80032F18(0x800000, 0);
+    }
+    {
+        Unk800BCE54 *q = D_800BCE54;
+        if (q->f0 & 0x20000000) {
+            s32 previous = q->f4;
+            s32 argument = q->f8;
+            q->f0 = q->f0 & 0xDFFFFFFF;
+            q->f4 = D_800BCE50->f70;
+            q->f8 = D_800BCE50->f74;
+            q->fC = 0;
+            return func_80032080(previous, argument);
+        }
+    }
+    return 0;
+}
 
 void func_80033EF0(void)
 {
@@ -812,18 +875,18 @@ void func_80033EF0(void)
         }
     }
 
-    func_80033DC0();
+    updateSceneTransition();
 }
 
 void func_80034000(void)
 {
     D_800BCE54->f0 &= -3;
     func_800339E0(func_8003307C);
-    func_80033DC0();
+    updateSceneTransition();
 }
 
 extern u_long *func_80035578(u_long *, u_long *, int);
-extern u_long *func_8003545C(u_long *, u_long *);
+extern u_long *drawExitPrompt(u_long *, u_long *);
 
 int func_80034040(void)
 {
@@ -844,10 +907,10 @@ int func_80034040(void)
         }
     } else {
         if (D_800BCE60->f39E == 0) {
-            D_800BCE54->f14 = func_8003545C(D_800BCE60->fC, D_800BCE54->f14);
+            D_800BCE54->f14 = drawExitPrompt(D_800BCE60->fC, D_800BCE54->f14);
         }
     }
-    return func_80033DC0();
+    return updateSceneTransition();
 }
 
 void func_80034160(void)
@@ -861,7 +924,7 @@ void func_80034160(void)
     if (D_800BCE54->f4 & 0x1000)
     {
         func_8003514C();
-        tmp = func_800353E8(D_800BCE60->fC, D_800BCE54->f14);
+        tmp = drawRetryPrompt(D_800BCE60->fC, D_800BCE54->f14);
         p = D_800BCE54;
         p->f14 = tmp;
         D_800BCE60->f0 |= 0x2000000;
@@ -876,28 +939,28 @@ void func_80034160(void)
         }
     }
 
-    func_80033DC0();
+    updateSceneTransition();
 }
 
 void func_8003423C(void)
 {
     D_800BCE54->f0 &= -3;
     func_800332A4();
-    func_80033DC0();
+    updateSceneTransition();
 }
 
 void func_80034274(void)
 {
     D_800BCE54->f0 &= -3;
     func_800332C4();
-    func_80033DC0();
+    updateSceneTransition();
 }
 
 void func_800342AC(void)
 {
     D_800BCE54->f0 &= ~2;
     func_800339E0(func_800331E0);
-    func_80033DC0();
+    updateSceneTransition();
 }
 
 void func_800342EC(void)
@@ -912,10 +975,25 @@ void func_800342EC(void)
     func_80035044(p, q);
     func_800339E0(func_8003329C);
     D_800BCE54->f14 = func_80035184(*(int *)((char *)D_800BCE60 + 0xC), D_800BCE54->f14);
-    func_80033DC0();
+    updateSceneTransition();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80034360);
+typedef union {
+    struct { u8 u, v; u16 clut, w, h; } rect;
+    struct { u32 uv, wh; } packet;
+} PauseSprite;
+
+u_long *emitPauseSprite(s32 x, s32 y, u32 ot, u_long *prim, PauseSprite *uv, s32 shade)
+{
+    ((s16 *)prim)[4] = x;
+    ((s16 *)prim)[5] = y;
+    prim[1] = shade | (shade << 8) | (shade << 16) | 0x66000000;
+    prim[3] = uv->packet.uv;
+    prim[4] = uv->packet.wh;
+    prim[0] = *(u32 *)ot | 0x04000000;
+    *(u32 *)ot = ((u32)prim << 8) >> 8;
+    return prim + 5;
+}
 
 /* Links a three-word packet in front of an ordering table entry. */
 #define ADD_LEN3(ot, p) (*(u_long *)(p) = *(u_long *)(ot) | 0x03000000, *(u_long *)(ot) = (u_long)(p) << 8 >> 8)
@@ -1100,77 +1178,71 @@ void func_80034718(void) {
     }
 }
 
-/* One 8-byte entry of the pause menu's label table at D_800B0A58. */
-typedef struct {
-    u8 b[8];
-} Unk800B0A58;
-extern Unk800B0A58 D_800B0A58[];
-extern s32 D_800B0AE0[];
-/* The frame and the highlight bar: this function's two local initialisers, which cc1 keeps in
- * .sdata and reaches without $gp. Declared without a size until the unit defines that data. */
-extern RECT D_800BCBC0[];
-extern RECT D_800BCBC8[];
-u_long *func_80034360(s32 x, s32 y, u32 ot, u_long *prim, Unk800B0A58 *uv, s32 shade);
+extern PauseSprite pauseSprites[];
+extern s32 pauseRows[];
+/* Keep the frame and highlight references absolute. */
+extern RECT pauseFrame[];
+extern RECT pauseHighlight[];
 u_long *func_800343C8(u32 ot, u_long *prim, RECT *rect, s32 arg3);
 
 u_long *func_80034930(u32 a0, u_long *a1)
 {
-    RECT frame = D_800BCBC0[0];
-    RECT box = D_800BCBC8[0];
+    RECT frame = pauseFrame[0];
+    RECT box = pauseHighlight[0];
     s16 *sel = &CAM->f29C;
 
     if (*sel == 0) {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[0], a0, a1, &D_800B0A58[1], 0x60);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[0], a0, a1, &pauseSprites[1], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[0], a0, a1, &D_800B0A58[1], 0x40);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[0], a0, a1, &pauseSprites[1], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (*sel == 1) {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[1], a0, a1, &D_800B0A58[8], 0x60);
-        a1 = func_80034360(box.x + 0x33, box.y + 5 + D_800B0AE0[1], a0, a1, &D_800B0A58[7], 0x60);
-        a1 = func_80034360(box.x + 0x71, box.y + 5 + D_800B0AE0[1], a0, a1, &D_800B0A58[3 + D_800BCE60->f39D], 0x60);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[8], 0x60);
+        a1 = emitPauseSprite(box.x + 0x33, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[7], 0x60);
+        a1 = emitPauseSprite(box.x + 0x71, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[3 + D_800BCE60->f39D], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[1], a0, a1, &D_800B0A58[8], 0x40);
-        a1 = func_80034360(box.x + 0x33, box.y + 5 + D_800B0AE0[1], a0, a1, &D_800B0A58[7], 0x40);
-        a1 = func_80034360(box.x + 0x71, box.y + 5 + D_800B0AE0[1], a0, a1, &D_800B0A58[3 + D_800BCE60->f39D], 0x40);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[8], 0x40);
+        a1 = emitPauseSprite(box.x + 0x33, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[7], 0x40);
+        a1 = emitPauseSprite(box.x + 0x71, box.y + 5 + pauseRows[1], a0, a1, &pauseSprites[3 + D_800BCE60->f39D], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (*sel == 2) {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[2], a0, a1, &D_800B0A58[2], 0x60);
-        a1 = func_80034360(box.x + 0x72, box.y + 5 + D_800B0AE0[2], a0, a1, D_800BCE60->f39E == 0 ? &D_800B0A58[4] : &D_800B0A58[3], 0x60);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[2], a0, a1, &pauseSprites[2], 0x60);
+        a1 = emitPauseSprite(box.x + 0x72, box.y + 5 + pauseRows[2], a0, a1, D_800BCE60->f39E == 0 ? &pauseSprites[4] : &pauseSprites[3], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[2], a0, a1, &D_800B0A58[2], 0x40);
-        a1 = func_80034360(box.x + 0x72, box.y + 5 + D_800B0AE0[2], a0, a1, D_800BCE60->f39E == 0 ? &D_800B0A58[4] : &D_800B0A58[3], 0x40);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[2], a0, a1, &pauseSprites[2], 0x40);
+        a1 = emitPauseSprite(box.x + 0x72, box.y + 5 + pauseRows[2], a0, a1, D_800BCE60->f39E == 0 ? &pauseSprites[4] : &pauseSprites[3], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (*sel == 3) {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[3], a0, a1, &D_800B0A58[9], 0x60);
-        a1 = func_80034360(box.x + 0x19, box.y + 5 + D_800B0AE0[3], a0, a1, &D_800B0A58[10], 0x60);
-        a1 = func_80034360(box.x + 0x50, box.y + 5 + D_800B0AE0[3], a0, a1, &D_800B0A58[6], 0x60);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[3], a0, a1, &pauseSprites[9], 0x60);
+        a1 = emitPauseSprite(box.x + 0x19, box.y + 5 + pauseRows[3], a0, a1, &pauseSprites[10], 0x60);
+        a1 = emitPauseSprite(box.x + 0x50, box.y + 5 + pauseRows[3], a0, a1, &pauseSprites[6], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[3], a0, a1, &D_800B0A58[9], 0x40);
-        a1 = func_80034360(box.x + 0x19, box.y + 5 + D_800B0AE0[3], a0, a1, &D_800B0A58[10], 0x40);
-        a1 = func_80034360(box.x + 0x50, box.y + 5 + D_800B0AE0[3], a0, a1, &D_800B0A58[6], 0x40);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[3], a0, a1, &pauseSprites[9], 0x40);
+        a1 = emitPauseSprite(box.x + 0x19, box.y + 5 + pauseRows[3], a0, a1, &pauseSprites[10], 0x40);
+        a1 = emitPauseSprite(box.x + 0x50, box.y + 5 + pauseRows[3], a0, a1, &pauseSprites[6], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (*sel == 4) {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[4], a0, a1, &D_800B0A58[5], 0x60);
-        a1 = func_80034360(box.x + 0x50, box.y + 5 + D_800B0AE0[4], a0, a1, &D_800B0A58[6], 0x60);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[4], a0, a1, &pauseSprites[5], 0x60);
+        a1 = emitPauseSprite(box.x + 0x50, box.y + 5 + pauseRows[4], a0, a1, &pauseSprites[6], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 6, box.y + 5 + D_800B0AE0[4], a0, a1, &D_800B0A58[5], 0x40);
-        a1 = func_80034360(box.x + 0x50, box.y + 5 + D_800B0AE0[4], a0, a1, &D_800B0A58[6], 0x40);
+        a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[4], a0, a1, &pauseSprites[5], 0x40);
+        a1 = emitPauseSprite(box.x + 0x50, box.y + 5 + pauseRows[4], a0, a1, &pauseSprites[6], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
-    box.y += D_800B0AE0[*sel];
+    box.y += pauseRows[*sel];
     a1 = func_800343C8(a0, a1, &box, 1);
     a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     a1 = func_800343C8(a0, a1, &frame, 2);
-    a1 = func_80034360(0x7D, 0x4A, a0, a1, &D_800B0A58[0], 0xC0);
+    a1 = emitPauseSprite(0x7D, 0x4A, a0, a1, &pauseSprites[0], 0xC0);
     return (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x15);
 }
 
@@ -1219,44 +1291,40 @@ void func_8003514C(void)
 
 /* The frame and the highlight bar of the two-choice prompt: this function's two local
  * initialisers, declared without a size like the pair above. */
-extern RECT D_800BCBD0[];
-extern RECT D_800BCBD8[];
+extern RECT confirmFrame[];
+extern RECT confirmHighlight[];
 /* The two rows' vertical offsets; retail indexes them from their own address. */
-extern s32 D_800B0AF4[];
+extern s32 confirmRows[];
 
 u_long *func_80035184(int a0, u_long *a1)
 {
-    RECT frame = D_800BCBD0[0];
-    RECT box = D_800BCBD8[0];
+    RECT frame = confirmFrame[0];
+    RECT box = confirmHighlight[0];
     s16 *sel = &CAM->f29C;
 
     if (sel[1] == 0) {
-        a1 = func_80034360(box.x + 0x3A, box.y + 5 + D_800B0AF4[0], a0, a1, &D_800B0A58[12], 0x60);
+        a1 = emitPauseSprite(box.x + 0x3A, box.y + 5 + confirmRows[0], a0, a1, &pauseSprites[12], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 0x3A, box.y + 5 + D_800B0AF4[0], a0, a1, &D_800B0A58[12], 0x40);
+        a1 = emitPauseSprite(box.x + 0x3A, box.y + 5 + confirmRows[0], a0, a1, &pauseSprites[12], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
     if (sel[1] == 1) {
-        a1 = func_80034360(box.x + 0x40, box.y + 5 + D_800B0AF4[1], a0, a1, &D_800B0A58[13], 0x60);
+        a1 = emitPauseSprite(box.x + 0x40, box.y + 5 + confirmRows[1], a0, a1, &pauseSprites[13], 0x60);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x35);
     } else {
-        a1 = func_80034360(box.x + 0x40, box.y + 5 + D_800B0AF4[1], a0, a1, &D_800B0A58[13], 0x40);
+        a1 = emitPauseSprite(box.x + 0x40, box.y + 5 + confirmRows[1], a0, a1, &pauseSprites[13], 0x40);
         a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     }
-    box.y += D_800B0AF4[sel[1]];
+    box.y += confirmRows[sel[1]];
     a1 = func_800343C8(a0, a1, &box, 1);
     a1 = (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x55);
     a1 = func_800343C8(a0, a1, &frame, 2);
-    a1 = func_80034360(0x7D, 0x5A, a0, a1, &D_800B0A58[14], 0xC0);
+    a1 = emitPauseSprite(0x7D, 0x5A, a0, a1, &pauseSprites[14], 0xC0);
     return (u_long *)func_800346C0((u32 *)a0, (u32 *)a1, 0x15);
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800235F4);
-
-extern char D_800235F4[];
-
-u_long *func_800353E8(u_long *a0, u_long *a1)
+u_long *drawRetryPrompt(u_long *a0, u_long *a1)
 {
     int x;
     int y;
@@ -1265,10 +1333,32 @@ u_long *func_800353E8(u_long *a0, u_long *a1)
     x = (short)x >> 2;
     if (x < 0) x = -x;
     y = (x >> 6) << 8;
-    return func_8003563C(a0, a1, 0x28, 0xD4, y, D_800235F4);
+    return func_8003563C(a0, a1, 0x28, 0xD4, y, "PRESS START BUTTON TO RETRY");
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_8003545C);
+extern PauseSprite exitSprites[];
+
+u_long *drawExitPrompt(u_long *ot, u_long *prim)
+{
+    s16 shade;
+    s32 fade;
+
+    shade = angleSinTable[((u32)D_800BCE60->frameCounter << 9) & 0x3E00];
+    shade = (((shade >> 3) + 0x800) * 9) >> 8;
+    prim = (u_long *)func_800346C0((u32 *)ot, (u32 *)prim, 0x35);
+    prim = emitPauseSprite(0x10, 0x1C, (u32)ot, prim, &exitSprites[0], shade);
+    prim = emitPauseSprite(0x2D, 0x1C, (u32)ot, prim, &exitSprites[1], shade);
+    prim = (u_long *)func_800346C0((u32 *)ot, (u32 *)prim, 0x35);
+    fade = D_800BCE54->fC;
+    if (fade >= 91) {
+        fade = (fade - 90) << 2;
+        if (fade >= 65) {
+            fade = 64;
+        }
+        prim = func_8003563C(ot, prim, 0x30, 0xD4, fade << 8, "PRESS START BUTTON TO EXIT");
+    }
+    return prim;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035578);
 
@@ -1290,8 +1380,8 @@ void func_800357B4(void)
     D_800BCBE0->f8 = 0;
 }
 
-extern short D_800B0B08[];
-extern short D_800B0B84[];
+extern short firstStageFiles[];
+extern short secondStageFiles[];
 extern void func_80037070(void);
 extern u_long *func_800362A0(u_long *, u_long *, int);
 
@@ -1304,10 +1394,10 @@ int func_800357C0(void)
 
     r = func_8002CAD0();
     p = D_800BCE60;
-    if (r == D_800B0B08[p->f38C]) {
+    if (r == firstStageFiles[p->f38C]) {
         D_800BCBE0->f6 = 1;
         D_800BCBE0->f2 = func_8002CA2C(0);
-    } else if (r == D_800B0B84[p->f38E]) {
+    } else if (r == secondStageFiles[p->f38E]) {
         D_800BCBE0->f6 = 2;
         D_800BCBE0->f2 = func_8002CA2C(0);
     }
@@ -1332,21 +1422,41 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800358F8);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035A38);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035F18);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035F98);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036130);
-
-extern short D_800B0BD0[][2];
 extern int func_8002C63C(int *, int);
 extern void func_8002C82C(int *, int, int, int);
 
-int func_800361BC(void)
+int loadSecondStageFile(void)
 {
     void *t;
 
-    D_800BCE50->f60 = D_800B0BD0[D_800BCE60->f3A6][0];
+    D_800BCE50->f60 = secondStageFiles[D_800BCE60->f38E];
+    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    D_800BCBE0->f8 = 1;
+    func_8002C82C(&D_800BCE50->f60, 1, (int)t, (int)func_800357B4);
+    func_800357C0();
+    return 0x4000000;
+}
+
+INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035F98);
+
+extern StageEntry stageEntries[];
+
+void advanceStageEntry(void)
+{
+    int i;
+
+    D_800BCE60->f3A6++;
+    D_800BCE60->f3A6 %= 37U;
+    i = D_800BCE60->f3A6;
+    D_800BCE60->f38C = stageEntries[i].first;
+    D_800BCE60->f38E = stageEntries[i].second;
+}
+
+int loadStageEntry(void)
+{
+    void *t;
+
+    D_800BCE50->f60 = stageEntries[D_800BCE60->f3A6].file;
     t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, (int)t, (int)func_800357B4);
@@ -2211,8 +2321,7 @@ void func_80038D1C(int arg0)
 
     p = D_800BCE54->f28;
     func_8002759C((int *)p, (int *)D_800BCF58, 0x63);
-    func_800777B0(p, p->f28, p->f2A, p->f24,
-                  *(s32 *)((u8 *)D_800BCE54 + 0x288));
+    setCameraRange(p, p->f28, p->f2A, p->f24, D_800BCE54->f288);
 
     if (arg0 != 0) {
         i = 0;
@@ -2271,7 +2380,58 @@ void *func_80038E98(void *a0)
     return (char *)a0 + 0x18;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038F00);
+void *readCameraCommand(void *command)
+{
+    Unk800BCE54_28 *view;
+    Unk800BCE4C **slots;
+    Unk800BCE4C *target;
+    int value, scale, lower, upper, changed, flags, mode;
+    union {
+        u32 word;
+        struct { unsigned op:8, mode:2, slot:6, param:16; } bits;
+    } cmd;
+
+    view = D_800BCE54->f28;
+    value = *(s16 *)((char *)command + 2);
+    scale = view->f24;
+    lower = view->f28;
+    upper = view->f2A;
+    changed = 0;
+    if (value != 0 && scale != value) {
+        scale = value;
+        changed = 1;
+    }
+    value = *(s16 *)((char *)command + 4);
+    if (value != 0 && lower != value) {
+        lower = value;
+        changed = 2;
+    }
+    value = *(s16 *)((char *)command + 6);
+    if (value != 0 && upper != value) {
+        upper = value;
+        changed = 2;
+    }
+    if (changed == 1) {
+        setCameraScale(view, scale);
+    } else if (changed == 2) {
+        setCameraRange(view, lower, upper, scale, D_800BCE54->f288);
+    }
+    flags = 0x2000;
+    cmd.word = *(u32 *)command;
+    mode = cmd.bits.mode;
+    slots = D_800BCE5C;
+    target = slots[0];
+    if (mode != 0) {
+        target = slots[cmd.bits.slot];
+        if (mode == 1) {
+            flags = 1;
+        } else if (mode == 2) {
+            flags = 2;
+        }
+    }
+    func_800793C4(view, flags, target);
+    return (void *)((char *)command + 8);
+}
 
 typedef struct {
     u32 f0;
@@ -2318,7 +2478,21 @@ void *func_80039028(Src80039028 *a0)
     return a0 + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800390E4);
+void *readSlotPose(u32 *cmd)
+{
+    Unk800BCE4C *p;
+    s16 *angles = (s16 *)cmd;
+
+    p = D_800BCE5C[(cmd[0] >> 8) & 0x3F];
+    p->f0 |= 0x14000;
+    p->f18.vx = angles[2];
+    p->f18.vy = angles[3];
+    p->f18.vz = angles[4];
+    p->f8.vx = cmd[3] << 12;
+    p->f8.vy = cmd[4] << 12;
+    p->f8.vz = cmd[5] << 12;
+    return cmd + 6;
+}
 
 void *func_8003916C(void *p)
 {
@@ -2344,3 +2518,29 @@ void *func_8003916C(void *p)
     }
     return (int *)wp + 6;
 }
+
+PauseSprite pauseSprites[] = {
+    {{128, 64, 0x5D96, 67, 10}},
+    {{128, 77, 0x5D16, 36, 6}},
+    {{128, 84, 0x5D16, 29, 6}},
+    {{180, 84, 0x5D16, 30, 6}},
+    {{158, 84, 0x5D16, 20, 6}},
+    {{128, 91, 0x5D16, 50, 6}},
+    {{180, 91, 0x5D16, 63, 6}},
+    {{172, 98, 0x5D16, 39, 6}},
+    {{128, 98, 0x5D16, 41, 6}},
+    {{212, 84, 0x5D16, 19, 6}},
+    {{166, 77, 0x5D16, 50, 6}},
+    {{200, 64, 0x5D16, 31, 6}},
+    {{200, 70, 0x5D16, 32, 6}},
+    {{230, 98, 0x5D16, 20, 6}},
+    {{128, 105, 0x5D96, 70, 10}},
+};
+
+PauseSprite exitSprites[] = {
+    {{128, 105, 0x5D96, 29, 10}},
+    {{198, 105, 0x5D96, 53, 10}},
+};
+
+s32 pauseRows[] = {1, 12, 23, 34, 45};
+s32 confirmRows[] = {2, 13};

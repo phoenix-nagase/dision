@@ -679,3 +679,15 @@ The rank screen scans IDs 1 through 55 except 19, 49 and 54. For each it takes t
 The highlight tile cycles every 120 ticks between RGB (200, 96, 24) and (229, 228, 222). Preserve signed division toward zero when interpolating. The group 3 difficulty page clamps the displayed choice locally and writes it back only on directional input. The new-file page in group 4 has its own tentative selection.
 
 The menu arena rounds allocation and release sizes up to four bytes. Its cursor and last allocation are 32-bit addresses. There is no capacity or underflow check. A host should validate the extent and translate addresses relative to the arena base.
+
+## Resident transitions, pause display and camera commands
+
+The display's scene block holds the pending state and argument at offsets 0x70 and 0x74. `updateSceneTransition` honors bit 30 before bit 31, so two requests can span successive calls. Bit 29 on the scene controller commits a pending transition, resets the local tick and dispatches with the **previous** state and argument. Bit 29 on the global state instead freezes the tick and frame counter. Global bit 25 suppresses one counter increment and clears only on an unfrozen frame. Effects use the counter plus eight ticks per slot as an integer phase.
+
+The pause and confirmation highlights move by 11 pixels per row. Each sprite occupies five 32-bit words including its length-four link. Keep the 24-bit packet address separate from host pointers. The exit prompt begins after tick 90 and reaches full intensity at 106. The two sprites use the global frame counter for their pulse.
+
+`advanceStageEntry` increments a byte before taking the remainder modulo 37. Its record holds one file ID and two indices into separate file lists. Validate the indices independently before fetching files. Preserve the order of entries, including repeated index pairs.
+
+The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
+
+`func_80032F3C` supplies four inputs to `func_8003A23C` and forwards a changed second output to `func_8007E890` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.

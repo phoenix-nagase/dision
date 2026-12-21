@@ -161,7 +161,7 @@ void func_8009044C(Unk8009044C *arg0)
         return;
     }
     prim = sp->f4;
-    a = (s32)D_800BCE60->f28; /* the counter, declared as a pointer */
+    a = D_800BCE60->frameCounter;
     r->fC = ((s32 *)D_800BCF90)[a & 0xFF];
     r->f8 = a;
     if (r->f4 == 0 && r->f0 != 3)
@@ -3713,7 +3713,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     u_long tag;
 
     sp = (Unk1F800000_962B8 *)0x1F800000;
-    t = (s32)D_800BCE60->f28;
+    t = D_800BCE60->frameCounter;
     a = t * 0x1E00 / 450 % 0x1E00;
     if (a > 0x800)
     {

@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 680048,
+"matched_code": 681760,
 "total_data": 1230095,
-"matched_data": 411695,
+"matched_data": 412295,
 "total_functions": 3049,
-"matched_functions": 2300,
+"matched_functions": 2308,
 "complete_code": 19992,
-"complete_data": 88103,
-"total_units": 365,
-"complete_units": 154,
-"fuzzy_match_percent": 69.54024869109948,
-"matched_code_percent": 69.54024869109948,
-"matched_data_percent": 33.46855324182279,
-"matched_functions_percent": 75.4345687110528,
+"complete_data": 88483,
+"total_units": 370,
+"complete_units": 156,
+"fuzzy_match_percent": 69.71531413612566,
+"matched_code_percent": 69.71531413612566,
+"matched_data_percent": 33.517329962319984,
+"matched_functions_percent": 75.69694981961298,
 "complete_code_percent": 2.044339005235602,
-"complete_data_percent": 7.1622923432742995
+"complete_data_percent": 7.193184266255859
 },
 "units": [
 {
@@ -9894,16 +9894,16 @@
 {
 "name": "ace3/game_80032518",
 "measures": {
-"fuzzy_match_percent": 72.9733600687482,
+"fuzzy_match_percent": 79.10340876539674,
 "total_code": 27928,
-"matched_code": 20380,
-"matched_code_percent": 72.9733600687482,
-"total_data": 1260,
-"matched_data": 212,
-"matched_data_percent": 16.825396825396826,
+"matched_code": 22092,
+"matched_code_percent": 79.10340876539674,
+"total_data": 1424,
+"matched_data": 432,
+"matched_data_percent": 30.337078651685392,
 "total_functions": 86,
-"matched_functions": 63,
-"matched_functions_percent": 73.25581395348837,
+"matched_functions": 71,
+"matched_functions_percent": 82.55813953488372,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -9913,13 +9913,18 @@
 },
 "sections": [
 {
+"name": ".data",
+"size": 164,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata",
-"size": 212,
+"size": 268,
 "fuzzy_match_percent": 100.0
 },
 {
 "name": ".rodata (assembly)",
-"size": 1048,
+"size": 992,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -9951,7 +9956,7 @@
 {
 "name": "func_80032F3C",
 "size": 320,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147692348
 }
@@ -10085,9 +10090,9 @@
 }
 },
 {
-"name": "func_80033DC0",
+"name": "updateSceneTransition",
 "size": 304,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147696064
 }
@@ -10157,9 +10162,9 @@
 }
 },
 {
-"name": "func_80034360",
+"name": "emitPauseSprite",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147697504
 }
@@ -10221,7 +10226,7 @@
 }
 },
 {
-"name": "func_800353E8",
+"name": "drawRetryPrompt",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -10229,9 +10234,9 @@
 }
 },
 {
-"name": "func_8003545C",
+"name": "drawExitPrompt",
 "size": 284,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147701852
 }
@@ -10293,9 +10298,9 @@
 }
 },
 {
-"name": "func_80035F18",
+"name": "loadSecondStageFile",
 "size": 128,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147704600
 }
@@ -10309,15 +10314,15 @@
 }
 },
 {
-"name": "func_80036130",
+"name": "advanceStageEntry",
 "size": 140,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147705136
 }
 },
 {
-"name": "func_800361BC",
+"name": "loadStageEntry",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -10581,9 +10586,9 @@
 }
 },
 {
-"name": "func_80038F00",
+"name": "readCameraCommand",
 "size": 296,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147716864
 }
@@ -10597,9 +10602,9 @@
 }
 },
 {
-"name": "func_800390E4",
+"name": "readSlotPose",
 "size": 136,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147717348
 }
@@ -14019,7 +14024,7 @@
 }
 },
 {
-"name": "func_8005EAB8",
+"name": "buildRangeThresholds",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15778,7 +15783,7 @@
 }
 },
 {
-"name": "func_80077768",
+"name": "setCameraScale",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15786,7 +15791,7 @@
 }
 },
 {
-"name": "func_800777B0",
+"name": "setCameraRange",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -25041,6 +25046,43 @@
 }
 },
 {
+"name": "ace3/pause_rects",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 32,
+"matched_data": 32,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 32,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".sdata",
+"size": 32,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/pause_rects.c"
+}
+},
+{
 "name": "ace3/pose_history",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -25519,6 +25561,43 @@
 "ace3"
 ],
 "source_path": "src/ace3/spu_zero.c"
+}
+},
+{
+"name": "ace3/stage_files",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 348,
+"matched_data": 348,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 348,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 348,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/stage_files.c"
 }
 },
 {
@@ -26696,7 +26775,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 10376,
+"total_data": 1736,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -26712,7 +26791,81 @@
 "sections": [
 {
 "name": ".data",
-"size": 10376,
+"size": 1736,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/A0AFC.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 12,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 12,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/A0C64.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8116,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 8116,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -26992,7 +27145,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 544,
+"total_data": 12,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -27008,7 +27161,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 544,
+"size": 12,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/ACBE0.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 500,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 500,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -37485,21 +37675,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 385904,
+"matched_code": 387616,
 "total_data": 202193,
-"matched_data": 165981,
+"matched_data": 166581,
 "total_functions": 1726,
-"matched_functions": 1232,
+"matched_functions": 1240,
 "complete_code": 12672,
-"complete_data": 61632,
-"total_units": 188,
-"complete_units": 86,
-"fuzzy_match_percent": 68.07075475026282,
-"matched_code_percent": 68.07075475026282,
-"matched_data_percent": 82.0903789943272,
-"matched_functions_percent": 71.37891077636154,
+"complete_data": 62012,
+"total_units": 193,
+"complete_units": 88,
+"fuzzy_match_percent": 68.3727395240212,
+"matched_code_percent": 68.3727395240212,
+"matched_data_percent": 82.38712517248372,
+"matched_functions_percent": 71.84241019698726,
 "complete_code_percent": 2.2352517833329806,
-"complete_data_percent": 30.4817674202371
+"complete_data_percent": 30.66970666640289
 }
 },
 {

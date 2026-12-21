@@ -1937,7 +1937,7 @@ void func_80072178(s32 flags)
                     damage = 100;
                 obj->f4E -= damage;
                 D_800BD098->f24 |= 4;
-                if (!((s32)D_800BCE60->f28 & 7))
+                if (!(D_800BCE60->frameCounter & 7))
                     func_8002DBE0(0x27);
                 func_80082BAC((int *)&obj->f8, (int)&obj->f38, (int *)&D_800BD094->contact, 0);
             }
@@ -2319,7 +2319,7 @@ void func_800729DC(void)
             r = func_80076428(pos, D_800BCE18);
             if ((D_800BD094->f10 & 9) && r == 0) {
                 D_800BD098->f24 |= 4;
-                if (((s32)D_800BCE60->f28 & 7) == 0) {
+                if ((D_800BCE60->frameCounter & 7) == 0) {
                     func_8002DBE0(0x27);
                 }
                 func_80082BAC((int *)pos, (int)&player->f38, (int *)&CTL->contact, 0);

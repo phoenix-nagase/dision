@@ -53,9 +53,6 @@ typedef struct {
     s32 f6D8;
 } Unk800BCE60_95C;
 
-/* One of the 8-byte records f28 of Unk800BCE60 points to. */
-typedef struct { char pad[8]; } Unk800BCE60_28;
-
 typedef struct {
     s32 flags, f4, buttons;
     s32 fC, f10, f14;
@@ -75,7 +72,7 @@ typedef struct {
     s32 f1C;
     s32 f20;
     s32 f24;
-    Unk800BCE60_28 *f28;
+    s32 frameCounter;
     s32 sceneIndex;
     s32 sceneStep;
     s32 overlay;
@@ -113,7 +110,9 @@ typedef struct {
     s16 f3AC;
     char pad3AE[0x5A6];
     s16 f954;
-    char pad956[4];
+    char pad956;
+    u8 f957;
+    char pad958[2];
     u8 f95A;
     char pad95B;
     Unk800BCE60_95C f95C;
@@ -139,6 +138,8 @@ typedef struct {
     Unk800BCE50_C *fC;
     char pad10[0x50];
     s32 f60;
+    char pad64[0xC];
+    s32 f70, f74;
 } Unk800BCE50;
 
 typedef struct {
