@@ -431,3 +431,6 @@ StoreImage2 = 0x800AA9CC; // type:func absolute:True
 ClearOTagR = 0x800A8680; // type:func absolute:True
 strcat = 0x800ADD88; // type:func absolute:True
 ClearImage = 0x800A8318; // type:func absolute:True
+rsin = 0x800A60F8; // type:func absolute:True
+rcos = 0x800A61C8; // type:func absolute:True
+SetDrawMode = 0x800AC7F8; // type:func absolute:True

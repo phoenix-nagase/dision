@@ -629,7 +629,7 @@ void func_800CF6C0(void)
         addPrim(OVL2_GS->f8, p);
     }
     d = (DR_MODE *)(D_80112DD0->f200 + 0xF0);
-    func_800AC7F8(d, 0, 0, ((((D_80112DD0->f4 >> 1) << 6) + 0x280) & 0x3FF) >> 6 | 0x10, 0);
+    SetDrawMode(d, 0, 0, ((((D_80112DD0->f4 >> 1) << 6) + 0x280) & 0x3FF) >> 6 | 0x10, 0);
     addPrim(OVL2_GS->f8, d);
 }
 

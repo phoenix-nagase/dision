@@ -3126,8 +3126,8 @@ void func_800DD1D0(void)
         c = OVL2_MT->f23AC[e];
         w = OVL2_MT->f2398[e];
         h = OVL2_MT->f23A2[e];
-        q[-1] = func_800A61C8(OVL2_MT->f23B6 * c) * 0x4C / w / 4096 + 0x25;
-        q[0] = func_800A60F8(OVL2_MT->f23B6 * c) * 0x54 / h / 4096 + 0x12E;
+        q[-1] = rcos(OVL2_MT->f23B6 * c) * 0x4C / w / 4096 + 0x25;
+        q[0] = rsin(OVL2_MT->f23B6 * c) * 0x54 / h / 4096 + 0x12E;
         q += 10;
         addPrim(OT_DD1D0, m);
         m++;
@@ -3807,7 +3807,7 @@ int *func_800DFBA8(int *p, u_long *ot, Unk80112DC4_16C *record)
     bits |= (short)(((page & 0x100) << 16) >> 20);
     bits |= (x & 0x3FF) >> 6;
     page = bits | ((short)(page & 0x200) << 2);
-    func_800AC7F8(prim, 0, 0, page, 0);
+    SetDrawMode((DR_MODE *)prim, 0, 0, page, 0);
     ctx = D_80112DC0;
     addPrim(&ot[((short *)ctx[15])[7]], prim);
     return p;
@@ -4169,7 +4169,7 @@ void func_800E1118(int abr)
     p = (int *)base[1];
     base[1] = (int)(p + 3);
     z = 0;
-    func_800AC7F8(p, z, z, (abr & 3) << 5, 0);
+    SetDrawMode((DR_MODE *)p, z, z, (abr & 3) << 5, 0);
     q = (int *)D_80112DC0;
     addPrim(&tbl[((short *)q[15])[7]], p);
 }
@@ -4258,15 +4258,15 @@ void func_800E1B48(void)
         b = a - 0x80;
         cx = OVL2_DC4->f16C[8];
         cy = OVL2_DC4->f16C[9];
-        q->x0 = func_800A61C8(b) * 0x16 / 4096 + bx + cx;
-        q->y0 = func_800A60F8(b) * 0x28 / 4096 + by + cy;
+        q->x0 = rcos(b) * 0x16 / 4096 + bx + cx;
+        q->y0 = rsin(b) * 0x28 / 4096 + by + cy;
         a += 0x80;
-        q->x1 = func_800A61C8(a) * 0x16 / 4096 + bx + cx;
-        q->y1 = func_800A60F8(a) * 0x28 / 4096 + by + cy;
-        q->x2 = func_800A61C8(b) * 0x12 / 4096 + bx + cx;
-        q->y2 = func_800A60F8(b) * 0x1D / 4096 + by + cy;
-        q->x3 = func_800A61C8(a) * 0x12 / 4096 + bx + cx;
-        q->y3 = func_800A60F8(a) * 0x1D / 4096 + by + cy;
+        q->x1 = rcos(a) * 0x16 / 4096 + bx + cx;
+        q->y1 = rsin(a) * 0x28 / 4096 + by + cy;
+        q->x2 = rcos(b) * 0x12 / 4096 + bx + cx;
+        q->y2 = rsin(b) * 0x1D / 4096 + by + cy;
+        q->x3 = rcos(a) * 0x12 / 4096 + bx + cx;
+        q->y3 = rsin(a) * 0x1D / 4096 + by + cy;
         addPrim(&ot[((short *)D_80112DC0[0xF])[7]], q);
     }
 }
@@ -4430,12 +4430,12 @@ int func_800E2494(int cursor)
     D_80112DB4 = (Ovl2Cur *)0x1F800000;
     func_800A2098(1);
     *(int *)((char *)D_80112DC0 + 4) = (int)p + 0xC;
-    func_800AC7F8(p, 0, 0, 0, 0);
+    SetDrawMode((DR_MODE *)p, 0, 0, 0, 0);
     addPrim((int *)D_80112DC4[2], p);
     runActiveDrawScripts();
     q = *(int **)((char *)D_80112DC0 + 4);
     *(int *)((char *)D_80112DC0 + 4) = (int)q + 0xC;
-    func_800AC7F8(q, 0, 0, 0, 0);
+    SetDrawMode((DR_MODE *)q, 0, 0, 0, 0);
     addPrim((int *)D_80112DC4[2], q);
     func_800DEECC();
     return *(int *)((char *)D_80112DC0 + 4);
@@ -6216,14 +6216,14 @@ POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim)
     q->g0 = 0x80;
     q->b0 = 0x80;
     setUV4(q, 0x10, 0xF0, 0x17, 0xF0, 0x10, 0xFF, 0x17, 0xFF);
-    q->x0 = x + (func_800A61C8(a) * -8 / 4096 + func_800A60F8(a) * -8 / 4096) / 2;
-    q->y0 = y + (-func_800A60F8(a) * -8 / 4096 + func_800A61C8(a) * -8 / 4096);
-    q->x1 = x + (func_800A61C8(a) * 8 / 4096 + func_800A60F8(a) * -8 / 4096) / 2;
-    q->y1 = y + (-func_800A60F8(a) * 8 / 4096 + func_800A61C8(a) * -8 / 4096);
-    q->x2 = x + (func_800A61C8(a) * -8 / 4096 + func_800A60F8(a) * 8 / 4096) / 2;
-    q->y2 = y + (-func_800A60F8(a) * -8 / 4096 + func_800A61C8(a) * 8 / 4096);
-    q->x3 = x + (func_800A61C8(a) * 8 / 4096 + func_800A60F8(a) * 8 / 4096) / 2;
-    q->y3 = y + (-func_800A60F8(a) * 8 / 4096 + func_800A61C8(a) * 8 / 4096);
+    q->x0 = x + (rcos(a) * -8 / 4096 + rsin(a) * -8 / 4096) / 2;
+    q->y0 = y + (-rsin(a) * -8 / 4096 + rcos(a) * -8 / 4096);
+    q->x1 = x + (rcos(a) * 8 / 4096 + rsin(a) * -8 / 4096) / 2;
+    q->y1 = y + (-rsin(a) * 8 / 4096 + rcos(a) * -8 / 4096);
+    q->x2 = x + (rcos(a) * -8 / 4096 + rsin(a) * 8 / 4096) / 2;
+    q->y2 = y + (-rsin(a) * -8 / 4096 + rcos(a) * 8 / 4096);
+    q->x3 = x + (rcos(a) * 8 / 4096 + rsin(a) * 8 / 4096) / 2;
+    q->y3 = y + (-rsin(a) * 8 / 4096 + rcos(a) * 8 / 4096);
     addPrim(ot, q);
     q = prim;
     prim++;
@@ -6235,14 +6235,14 @@ POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim)
     q->g0 = 0x80;
     q->b0 = 0x80;
     setUV4(q, 0, 0xE4, 0xD, 0xE4, 0, 0xFF, 0xD, 0xFF);
-    q->x0 = x + (func_800A61C8(-a) * -0xF / 4096 + func_800A60F8(-a) * -0xF / 4096) / 2;
-    q->y0 = y + (-func_800A60F8(-a) * -0xF / 4096 + func_800A61C8(-a) * -0xF / 4096);
-    q->x1 = x + (func_800A61C8(-a) * 0xF / 4096 + func_800A60F8(-a) * -0xF / 4096) / 2;
-    q->y1 = y + (-func_800A60F8(-a) * 0xF / 4096 + func_800A61C8(-a) * -0xF / 4096);
-    q->x2 = x + (func_800A61C8(-a) * -0xF / 4096 + func_800A60F8(-a) * 0xF / 4096) / 2;
-    q->y2 = y + (-func_800A60F8(-a) * -0xF / 4096 + func_800A61C8(-a) * 0xF / 4096);
-    q->x3 = x + (func_800A61C8(-a) * 0xF / 4096 + func_800A60F8(-a) * 0xF / 4096) / 2;
-    q->y3 = y + (-func_800A60F8(-a) * 0xF / 4096 + func_800A61C8(-a) * 0xF / 4096);
+    q->x0 = x + (rcos(-a) * -0xF / 4096 + rsin(-a) * -0xF / 4096) / 2;
+    q->y0 = y + (-rsin(-a) * -0xF / 4096 + rcos(-a) * -0xF / 4096);
+    q->x1 = x + (rcos(-a) * 0xF / 4096 + rsin(-a) * -0xF / 4096) / 2;
+    q->y1 = y + (-rsin(-a) * 0xF / 4096 + rcos(-a) * -0xF / 4096);
+    q->x2 = x + (rcos(-a) * -0xF / 4096 + rsin(-a) * 0xF / 4096) / 2;
+    q->y2 = y + (-rsin(-a) * -0xF / 4096 + rcos(-a) * 0xF / 4096);
+    q->x3 = x + (rcos(-a) * 0xF / 4096 + rsin(-a) * 0xF / 4096) / 2;
+    q->y3 = y + (-rsin(-a) * 0xF / 4096 + rcos(-a) * 0xF / 4096);
     addPrim(ot, q);
     return prim;
 }

@@ -5,3 +5,6 @@ StoreImage2 = 0x800AA9CC;
 ClearOTagR = 0x800A8680;
 strcat = 0x800ADD88;
 ClearImage = 0x800A8318;
+rsin = 0x800A60F8;
+rcos = 0x800A61C8;
+SetDrawMode = 0x800AC7F8;

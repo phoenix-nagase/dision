@@ -6,6 +6,14 @@
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(GroundMarker) == 0x20, "map marker");
+_Static_assert(sizeof(Unk80112DAC_9C8) == 0x10, "view command");
+_Static_assert(__builtin_offsetof(Unk80112DAC, f9DC) == 0x9DC, "map markers");
+_Static_assert(__builtin_offsetof(Unk80112DAC, sel) == 0xA5C, "map selections");
+_Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
+#endif
+
 /* Used by this file alone; defined in another. */
 extern int (*D_80112790[])(void *);
 extern unsigned char *D_80112E1C;
@@ -442,7 +450,19 @@ int func_800FF0BC(void)
     return 4;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FF100);
+#define EFFECT_TABLES ((u_long **)D_80112DA8)
+
+void func_800FF100(u_long *dst)
+{
+    u_long **slot = EFFECT_TABLES + *(int *)(D_800BCE60 + 4);
+
+    EFFECT_TABLES[2] = *slot;
+    ClearOTagR(EFFECT_TABLES[2], 0x100);
+    setaddr(EFFECT_TABLES[2], getaddr(dst));
+    setaddr(dst, &EFFECT_TABLES[2][0xFF]);
+}
+
+#undef EFFECT_TABLES
 
 void func_800FF19C(int a0)
 {
@@ -531,7 +551,7 @@ extern void func_800A79A8(SVECTOR *, MATRIX *);
    f7C and the two optional counters move on, the 8-byte angle records (f80)
    and 16-byte positions (f84) shift up by that many places with the positions
    rebased on the old last one, and each freed place gets angles from
-   func_800A60F8 and a position: (0, 390, 0) turned by the next record's
+   rsin and a position: (0, 390, 0) turned by the next record's
    matrix and added to the next position. Afterwards the last segment scaled
    by f72 / 390 gives v90 (negated into the two translations), the same
    fraction between places 42 and 43 gives the point aimed at, and its two
@@ -592,7 +612,7 @@ void func_800FF4EC(Unk801016A4_0 *a, Unk801016A4_1 *w)
         gte_mtc2(0x186, 1);
         do {
             ang++;
-            va = func_800A60F8(ang * 16);
+            va = rsin(ang * 16);
             psv->vx = va >> 6;
             psv->vy = va >> 5;
             psv->vz = 0;
@@ -1254,7 +1274,12 @@ void func_80100FDC(int i, void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101514);
+void *func_80101514(int mode, void *ot, void *p)
+{
+    SetDrawMode(p, 0, 0, (mode & 3) << 5, 0);
+    addPrims_lu(ot, p, p);
+    return (DR_MODE *)p + 1;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101570);
 
@@ -1343,7 +1368,7 @@ int func_80101A0C(int *p)
     return result;
 }
 
-void func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
+void *func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
 {
     int i, j, k;
 
@@ -1382,10 +1407,26 @@ void func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
             }
         }
     }
-    func_80101514(1, a->f8 + 0x3FC, prim);
+    return func_80101514(1, a->f8 + 0x3FC, prim);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101E4C);
+void *func_80101E4C(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
+{
+    void *cursor = prim;
+    Unk801016A4_1 *w;
+
+    if (a->f1C == 1)
+        a->f1C = 2;
+    if (a->f1C == 3) {
+        if (a->f28 < 60)
+            a->f28++;
+        else
+            a->f1C = 0;
+    }
+    w = work;
+    func_801016A4(a, w);
+    return func_80101AD4(a, w, cursor);
+}
 
 void func_80101EE4(void)
 {
@@ -1402,11 +1443,11 @@ void func_80101EE4(void)
     *(int *)(p + 0x104) = func_80027410(0x80);
     for (i = 0; i < 0x10; i++) {
         a = i << 8;
-        r = func_800A61C8(a);
+        r = rcos(a);
         j = i * 8;
         e = (short *)(j + *(int *)(p + 0x104));
         *e = r / 2;
-        r = func_800A60F8(a);
+        r = rsin(a);
         *(short *)(&(*(char **)(p + 0x104))[j + 2]) = r / 2;
         *(short *)(&(*(char **)(p + 0x104))[j + 4]) = 0;
     }
@@ -1418,8 +1459,6 @@ void func_80101EE4(void)
     func_801009AC(p);
     func_80101570(p);
 }
-
-int func_80101E4C(char *a0, int a1, int a2);
 
 /* One frame of the effect: sets the screen offset (160, 240), the projection
    distance and the depth-cue coefficients, runs whichever of the three
@@ -1446,13 +1485,19 @@ int func_80101FEC(int prim)
         prim = (int)func_80100B94((Unk801016A4_0 *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
     }
     if (first == 0 && second == 0 && *(int *)(s + 0x1C) != 0) {
-        prim = func_80101E4C(s, 0x1F800000, prim);
+        prim = (int)func_80101E4C((Unk801016A4_0 *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
     }
     (*(int *)(s + 0xC))++;
     return prim;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801020C0);
+#define MAP_VIEW ((Unk80112DAC *)D_80112DAC)
+
+void func_801020C0(short mode)
+{
+    D_80112DAC = (char *)func_80027410(sizeof(Unk80112DAC));
+    MAP_VIEW->seconds = -1;
+}
 
 void func_801020F4(void)
 {
@@ -1488,56 +1533,56 @@ void func_80102184(void)
     int n, x, bx, by;
 
     func_800A7118(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
-    if (((Unk80112DAC *)D_80112DAC)->f9D4 == 0 && D_80112DC4[0x14] >= 0x52) {
+    if (MAP_VIEW->f9D4 == 0 && D_80112DC4[0x14] >= 0x52) {
         if (D_80112DC4[0x14] < 0x72) {
-            ((Unk80112DAC *)D_80112DAC)->v18.vx = 0x400 - (D_80112DC4[0x14] - 0x52) * 16;
-            ((Unk80112DAC *)D_80112DAC)->v18.vy = D_80112DC4[0x14] * 8 + 0x570;
-            ((Unk80112DAC *)D_80112DAC)->v18.vz = 0;
-            ((Unk80112DAC *)D_80112DAC)->f70 = 0x8000 - (D_80112DC4[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
-            x = ((Unk80112DAC *)D_80112DAC)->f20 / 256 * (n = 0x72 - D_80112DC4[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
+            MAP_VIEW->v18.vx = 0x400 - (D_80112DC4[0x14] - 0x52) * 16;
+            MAP_VIEW->v18.vy = D_80112DC4[0x14] * 8 + 0x570;
+            MAP_VIEW->v18.vz = 0;
+            MAP_VIEW->f70 = 0x8000 - (D_80112DC4[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
+            x = MAP_VIEW->f20 / 256 * (n = 0x72 - D_80112DC4[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
             by = *(short *)(D_80112DC4[0x5B] + 0x42);
             bx = *(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A;
             x += bx;
             by += 0x9A;
-            func_800A7118(x, by - (((Unk80112DAC *)D_80112DAC)->f28 / 256 * n / 32) * 2);
+            func_800A7118(x, by - (MAP_VIEW->f28 / 256 * n / 32) * 2);
         } else {
             goto far; /* FAKE(goto): two separate range tests share one else block */
         }
     } else {
     far:
-        ((Unk80112DAC *)D_80112DAC)->v18.vx = 0x200;
-        ((Unk80112DAC *)D_80112DAC)->v18.vy = 0x900;
-        ((Unk80112DAC *)D_80112DAC)->v18.vz = 0;
-        ((Unk80112DAC *)D_80112DAC)->f70 = 0x125C;
+        MAP_VIEW->v18.vx = 0x200;
+        MAP_VIEW->v18.vy = 0x900;
+        MAP_VIEW->v18.vz = 0;
+        MAP_VIEW->f70 = 0x125C;
         func_800A7118(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
     }
     sv.vx = 0;
     sv.vy = 0;
-    sv.vz = ((Unk80112DAC *)D_80112DAC)->f70;
-    func_800A7718(&((Unk80112DAC *)D_80112DAC)->v18, &m);
-    func_800A6ED8(&m, (VECTOR *)&((Unk80112DAC *)D_80112DAC)->f20);
+    sv.vz = MAP_VIEW->f70;
+    func_800A7718(&MAP_VIEW->v18, &m);
+    func_800A6ED8(&m, (VECTOR *)&MAP_VIEW->f20);
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
     gte_ldv0(&sv);
     gte_rtv0tr();
-    gte_stlvnl(&((Unk80112DAC *)D_80112DAC)->v8);
+    gte_stlvnl(&MAP_VIEW->v8);
     gte_stflg(&flag);
-    dx = ((Unk80112DAC *)D_80112DAC)->f20 - ((Unk80112DAC *)D_80112DAC)->v8.vx;
-    dz = ((Unk80112DAC *)D_80112DAC)->f28 - ((Unk80112DAC *)D_80112DAC)->v8.vz;
-    dy = ((Unk80112DAC *)D_80112DAC)->f24 - ((Unk80112DAC *)D_80112DAC)->v8.vy;
-    ((Unk80112DAC *)D_80112DAC)->v0.vx = -func_800A7BB8(dy, func_800A62F8(dx * dx + dz * dz));
-    ((Unk80112DAC *)D_80112DAC)->v0.vy = func_800A7BB8(dx, dz);
-    ((Unk80112DAC *)D_80112DAC)->v0.vz = 0;
-    func_800A7718(&((Unk80112DAC *)D_80112DAC)->v0, &((Unk80112DAC *)D_80112DAC)->m30);
-    neg.vx = -((Unk80112DAC *)D_80112DAC)->v8.vx;
-    neg.vy = -((Unk80112DAC *)D_80112DAC)->v8.vy;
-    neg.vz = -((Unk80112DAC *)D_80112DAC)->v8.vz;
-    func_800A6ED8(&((Unk80112DAC *)D_80112DAC)->m30, &neg);
-    ((Unk80112DAC *)D_80112DAC)->m50 = ((Unk80112DAC *)D_80112DAC)->m30;
-    func_800A7448(&((Unk80112DAC *)D_80112DAC)->m30, &((Unk80112DAC *)D_80112DAC)->m50);
-    func_80102120(&((Unk80112DAC *)D_80112DAC)->m50);
-    func_800A68A8(&((Unk80112DAC *)D_80112DAC)->m50, &neg, &out);
-    func_800A6ED8(&((Unk80112DAC *)D_80112DAC)->m50, &out);
+    dx = MAP_VIEW->f20 - MAP_VIEW->v8.vx;
+    dz = MAP_VIEW->f28 - MAP_VIEW->v8.vz;
+    dy = MAP_VIEW->f24 - MAP_VIEW->v8.vy;
+    MAP_VIEW->v0.vx = -func_800A7BB8(dy, func_800A62F8(dx * dx + dz * dz));
+    MAP_VIEW->v0.vy = func_800A7BB8(dx, dz);
+    MAP_VIEW->v0.vz = 0;
+    func_800A7718(&MAP_VIEW->v0, &MAP_VIEW->m30);
+    neg.vx = -MAP_VIEW->v8.vx;
+    neg.vy = -MAP_VIEW->v8.vy;
+    neg.vz = -MAP_VIEW->v8.vz;
+    func_800A6ED8(&MAP_VIEW->m30, &neg);
+    MAP_VIEW->m50 = MAP_VIEW->m30;
+    func_800A7448(&MAP_VIEW->m30, &MAP_VIEW->m50);
+    func_80102120(&MAP_VIEW->m50);
+    func_800A68A8(&MAP_VIEW->m50, &neg, &out);
+    func_800A6ED8(&MAP_VIEW->m50, &out);
 }
 
 void func_80102564(void)
@@ -1563,45 +1608,42 @@ void func_80102564(void)
 void func_80102650(void) {
 }
 
-#define S ((Unk80112DAC *)D_80112DAC)
-#define R (S->f9C8)
-
 void func_80102658(int arg)
 {
-    Ovl2Counter *e;
+    GroundMarker *e;
     unsigned char k;
     short t;
     int i;
     char *b;
     int o;
 
-    k = R->f3;
-    e = S->f9DC[k];
-    S->f9D0 |= 1 << k;
-    e->f2 = R->f2;
+    k = MAP_VIEW->f9C8->f3;
+    e = MAP_VIEW->f9DC[k];
+    MAP_VIEW->f9D0 |= 1U << k;
+    e->state = MAP_VIEW->f9C8->f2;
     t = arg + 0xF;
-    e->f4 = t;
-    e->f6 = t;
-    e->f0 = R->f4;
-    e->fC = ((int)R->f6 - 0x80) * 0x80;
-    e->fE = -R->f8 / 10;
-    e->f10 = ((int)R->fA - 0x80) * 0x80;
-    e->f14 = 0;
-    e->f16 = (R->fC << 12) / 360;
-    e->f18 = 0;
+    e->left = t;
+    e->life = t;
+    e->f0 = MAP_VIEW->f9C8->f4;
+    e->x = ((int)MAP_VIEW->f9C8->f6 - 0x80) * 0x80;
+    e->y = -MAP_VIEW->f9C8->f8 / 10;
+    e->z = ((int)MAP_VIEW->f9C8->fA - 0x80) * 0x80;
+    e->angles.vx = 0;
+    e->angles.vy = (MAP_VIEW->f9C8->fC * 4096) / 360;
+    e->angles.vz = 0;
 
     for (i = 0; i < 2; i++) {
         b = ((Unk80112DC4_84 *)D_80112DC4)->f38[i];
-        o = R->f3 * 0x28;
+        o = MAP_VIEW->f9C8->f3 * 0x28;
         *(short *)(b + o + 0xB9A) = 0x303F;
-        *(char *)(R->f3 * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
-        *(char *)(R->f3 * 0x28 + b + 0xB99) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
-        *(char *)(R->f3 * 0x28 + b + 0xBA0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
-        *(char *)(R->f3 * 0x28 + b + 0xBA1) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
-        *(char *)(R->f3 * 0x28 + b + 0xBA8) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
-        *(char *)(R->f3 * 0x28 + b + 0xBA9) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
-        *(char *)(R->f3 * 0x28 + b + 0xBB0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
-        *(char *)(R->f3 * 0x28 + b + 0xBB1) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xB99) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA1) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA8) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA9) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBB0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
+        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBB1) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
     }
 }
 
@@ -1611,18 +1653,19 @@ void func_80102BFC(void)
 {
     unsigned char *s;
 
-    *(unsigned short *)(D_80112DAC + 0x9CC) |= 1 << *(unsigned char *)(D_80112DAC + 0x9CE);
-    s = *(unsigned char **)((int)D_80112DAC + (*(unsigned char *)(D_80112DAC + 0x9CE) << 2) + 0xA5C);
-    s[0] = *(unsigned char *)(*(char **)(D_80112DAC + 0x9C8) + 4);
-    s[1] = *(unsigned char *)(*(char **)(D_80112DAC + 0x9C8) + 3);
-    *(unsigned char *)(D_80112DAC + 0x9CE) = *(unsigned char *)(D_80112DAC + 0x9CE) + 1;
+    MAP_VIEW->selectionMask |= 1 << MAP_VIEW->selectionCount;
+    s = MAP_VIEW->sel[MAP_VIEW->selectionCount];
+    s[0] = (u8)MAP_VIEW->f9C8->f4;
+    s[1] = MAP_VIEW->f9C8->f3;
+    MAP_VIEW->selectionCount++;
     func_800DEE08(2, 1, 0, 0x1E);
     func_800DEF94(5, s[0]);
-    if (*(unsigned char *)(D_80112DAC + 0x9CE) >= 2) {
+    /* Retail reads back through the preceding four-byte allocations. */
+    if (MAP_VIEW->selectionCount >= 2) {
         func_800DEE08(3, 1, 0, 0x1E);
         func_800DEF94(6, s[-4]);
     }
-    if (*(unsigned char *)(D_80112DAC + 0x9CE) >= 3) {
+    if (MAP_VIEW->selectionCount >= 3) {
         func_800DEE08(4, 1, 0, 0x1E);
         func_800DEF94(7, s[-8]);
     }
@@ -1660,38 +1703,41 @@ void func_80102F5C(void)
 
 void func_80102F9C(void)
 {
-    char *p = D_80112DAC;
-    short *t;
+    Unk80112DAC *p = MAP_VIEW;
+    Unk80112DAC_9C8 *t;
     int v;
 
-    v = *(short *)(*(int *)(p + 0x9C8) + 6);
-    *(short *)(p + 0x9BC) = (v - 0x80) << 7;
-    t = *(short **)(p + 0x9C8);
-    *(short *)(p + 0x9BE) = *(unsigned short *)(t + 4);
-    v = *(short *)(t + 5);
-    *(short *)(p + 0x9C0) = (v - 0x80) << 7;
-    *(int *)(p + 0x9C4) = *(short *)(t + 2);
+    v = p->f9C8->f6;
+    p->timer.vx = (v - 0x80) * 128;
+    t = p->f9C8;
+    p->timer.vy = t->f8;
+    v = t->fA;
+    p->timer.vz = (v - 0x80) * 128;
+    p->seconds = (s16)t->f4;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102FF0);
+void func_80102FF0(void)
+{
+    GroundMarker *m;
+    int i;
+    int dx, dz;
+
+    for (i = 0; i < 32; i++) {
+        m = MAP_VIEW->f9DC[i];
+        if (m->state == 2 && m->left > 0) {
+            dx = m->speed * rsin(m->angles.vy) / 4096;
+            dz = m->speed * rcos(m->angles.vy) / 4096;
+            m->x += dx;
+            m->z += dz;
+            m->left--;
+        }
+    }
+}
 
 void func_801030E0(void)
 {
     func_80102FF0();
 }
-
-/* A ground marker: a square that shrinks in over `life` frames. */
-typedef struct {
-    u16 f0;
-    s16 state;
-    s16 left;
-    s16 life;
-    char pad8[4];
-    s16 x, y, z;
-    char pad12[2];
-    SVECTOR angles;
-    s16 sx, sy;
-} GroundMarker;
 
 typedef struct {
     char pad0[0xB8C];
@@ -1722,7 +1768,7 @@ void func_80103100(void)
         if (!((g->f9D0 >> i) & 1)) {
             continue;
         }
-        m = (GroundMarker *)g->f9DC[i];
+        m = g->f9DC[i];
         m->sx = -1;
         m->sy = -1;
         if (abs(m->x - g->f20) > 0x400) {
@@ -1764,8 +1810,8 @@ void func_80103100(void)
         pos.vy = m->y;
         pos.vz = m->z;
         func_800A6ED8(&local, &pos);
-        gte_MulMatrix0(&((Unk80112DAC *)D_80112DAC)->m50, &local, &screen);
-        gte_SetTransMatrix(&((Unk80112DAC *)D_80112DAC)->m50);
+        gte_MulMatrix0(&MAP_VIEW->m50, &local, &screen);
+        gte_SetTransMatrix(&MAP_VIEW->m50);
         gte_ldlv0((char *)&local + 20);
         gte_rtv0tr();
         gte_stlvnl((char *)&screen + 20);
@@ -1795,13 +1841,8 @@ void func_80103834(void) {
 }
 
 extern u_short func_800AC708(int, int);
-/* The selection pointers in the map state. */
-typedef struct {
-    char pad0[0xA5C];
-    u8 *sel[4];
-} Ovl2DacSel;
-#define MAP_N (*(u8 *)(D_80112DAC + 0x9CE))
-#define MAP_HIDE (*(u8 *)(D_80112DAC + 0x9D6))
+#define MAP_N (MAP_VIEW->selectionCount)
+#define MAP_HIDE (MAP_VIEW->hide)
 #define MAP_FRAME (*(int *)(D_800BCE60 + 4))
 #define MAP_P1 (MAP_N > 1 || (MAP_N == 1 && a != 1))
 #define MAP_P2 (MAP_N > 2 || (MAP_N == 2 && b != 1))
@@ -1815,7 +1856,7 @@ void func_80103854(void)
     SPRT *sb;
     DR_MODE *m;
     u_long *ot;
-    Ovl2Counter *e;
+    GroundMarker *e;
 
     a = func_800DEE84(2);
     b = func_800DEE84(3);
@@ -1844,11 +1885,11 @@ void func_80103854(void)
             sb->clut = (((MAP_N - 1) / 4 + 0x33) << 6) | 0x19;
             sb->x0 = 0x11;
             sb->y0 = 0x93;
-            e = ((Unk80112DAC *)D_80112DAC)->f9DC[*((Ovl2DacSel *)D_80112DAC)->sel[MAP_N - 1]];
+            e = MAP_VIEW->f9DC[*MAP_VIEW->sel[MAP_N - 1]];
             box.x0 = 0x4D;
             box.y0 = 0x6D;
-            box.x1 = *(u_short *)((char *)e + 0x1C);
-            box.y1 = *(u_short *)((char *)e + 0x1E);
+            box.x1 = e->sx;
+            box.y1 = e->sy;
         } else {
             int dy;
 
@@ -1916,7 +1957,25 @@ void func_80103854(void)
     addPrim(ot, m);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_8010417C);
+extern unsigned char *D_80112DC8;
+
+int func_8010417C(int cx, int cy, short corner)
+{
+    short x = cx;
+    short y = cy;
+    short index;
+
+    if (corner == 1)
+        x = cx + 1;
+    if (corner == 2)
+        y = cy + 1;
+    if (corner == 3) {
+        x++;
+        y++;
+    }
+    index = (x + 0x80 + (y + 0x80) * 258) / 2;
+    return ((D_80112DC8[index] >> ((x & 1) << 2)) & 0xF) << 7;
+}
 
 /* A quad with its map cell, the two split fractions and per-corner shade levels. */
 typedef struct {
@@ -1985,7 +2044,6 @@ void func_80104218(ShadeQuad *q, POLY_G4 *o, short su, short sv)
     *(u_long *)&o->r3 = *(u_long *)&q->col[3];
 }
 
-extern unsigned char *D_80112DC8;
 extern int func_800A2098(int);
 
 /* The draw area set before the ground grid: x 84, y 0, 150 by 256. */
@@ -2019,8 +2077,8 @@ int *func_801048F0(int *prim)
     func_800A2098(1);
     if (D_80112DAC[0x9D4] != 0 || TIME >= 0x53) {
         q = (ShadeQuad *)0x1F800000;
-        gte_SetRotMatrix(D_80112DAC + 0x50);
-        gte_SetTransMatrix(D_80112DAC + 0x50);
+        gte_SetRotMatrix(&MAP_VIEW->m50);
+        gte_SetTransMatrix(&MAP_VIEW->m50);
         for (i = -8; i < 9; i++) {
             q->y = i + *(int *)(D_80112DAC + 0x28) / 128;
             q->tv = *(int *)(D_80112DAC + 0x28) % 128;
@@ -2226,10 +2284,10 @@ int func_80105C20(int a0)
     int sp18;
     short sp10[2];
 
-    if (*(int *)(D_80112DAC + 0x9C4) >= 0) {
-        gte_SetRotMatrix(D_80112DAC + 0x50);
-        gte_SetTransMatrix(D_80112DAC + 0x50);
-        gte_ldv0(D_80112DAC + 0x9BC);
+    if (MAP_VIEW->seconds >= 0) {
+        gte_SetRotMatrix(&MAP_VIEW->m50);
+        gte_SetTransMatrix(&MAP_VIEW->m50);
+        gte_ldv0(&MAP_VIEW->timer);
         gte_rtps();
         gte_stsxy(sp10);
         gte_stdp(&sp18);
@@ -2237,7 +2295,7 @@ int func_80105C20(int a0)
         gte_stszotz(&sp20);
         func_800F33A8(sp10[0] - 10, sp10[1]);
         func_800F33D0(0x80, 0x80, 0x80);
-        ((int (*)(char *, int, int))func_800F4AE0)("%2d:%2d", *(int *)(D_80112DAC + 0x9C4) / 60, *(int *)(D_80112DAC + 0x9C4) % 60);
+        func_800F4AE0((int)"%2d:%2d", MAP_VIEW->seconds / 60, MAP_VIEW->seconds % 60);
     }
     return a0;
 }
@@ -2247,38 +2305,44 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80105D54);
 void func_80105E18(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80105E20);
+extern void (*D_80112B9C[])(short);
+extern void func_80105D54(void);
+
+void func_80105E20(void)
+{
+    while (MAP_VIEW->f9C8->frame == D_80112DC4[0x14]) {
+        D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
+        MAP_VIEW->f9C8++;
+    }
+    func_80105D54();
+    func_801030E0();
+    D_80112DC4[0x14]++;
+}
 
 void func_80105F04(void)
 {
     int i;
-    int v;
-    int off;
+    GroundMarker *m;
 
-    i = 0;
-    v = -1;
-    do {
-        v = func_80027410(0x20);
-        off = i * 4;
-        *(int *)((int)D_80112DAC + off + 0x9DC) = v;
-        *(short *)(v + 4) = 0;
-        *(short *)(v + 6) = 0;
-        *(short *)(v + 2) = -1;
-        *(short *)(v + 0x1C) = -1;
-        *(short *)(v + 0x1E) = -1;
-        i++;
-    } while (i < 0x20);
+    for (i = 0; i < 32; i++) {
+        m = (GroundMarker *)func_80027410(sizeof(*m));
+        MAP_VIEW->f9DC[i] = m;
+        m->left = 0;
+        m->life = 0;
+        m->state = -1;
+        m->sx = -1;
+        m->sy = -1;
+    }
 }
 
-void func_80105F78(void) {
+void func_80105F78(void)
+{
     int i;
-    char *p;
 
-    *(short *)(D_80112DAC + 0x9CC) = 0;
+    MAP_VIEW->selectionMask = 0;
     for (i = 0; i < 8; i++) {
-        int v = func_80027410(4);
-        p = D_80112DAC + i * 4;
-        *(int *)(p + 0xA5C) = v;
+        u8 *v = (u8 *)func_80027410(4);
+        MAP_VIEW->sel[i] = v;
     }
 }
 
@@ -2381,7 +2445,7 @@ int func_801065C8(void)
         || ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && (*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(D_80112DAC + 0x9D4) = *(unsigned char *)(D_80112DAC + 0x9D4) + 1;
         *(unsigned char *)(D_80112DAC + 0x9D5) = 0;
-        *(unsigned char *)(D_80112DAC + 0x9D6) = 1;
+        MAP_VIEW->hide = 1;
         func_800DECD4(0, 5);
         func_800DECD4(0, 7);
         func_800DEE08(1, 3, -1, -1);
@@ -2412,16 +2476,10 @@ void func_80106780(void)
 extern unsigned char D_801127AC[];
 typedef struct { short f0, f2; } Pair;
 extern Pair D_80112AAC[];
-extern void (*D_80112B9C[])(short);
 extern void func_8002CC44(int, int, int);
 extern void func_8002D6E0(int);
 extern void func_800ECEC8(int);
-extern void func_801020C0(short);
 
-/* A 16-byte command record and the view block D_80112DAC points to, as far as this function uses it. */
-typedef struct { short f0; u8 f2; char pad3[0xD]; } Ovl2ViewCmd;
-typedef struct { char pad0[0x9C8]; Ovl2ViewCmd *f9C8; } Ovl2ViewBlk;
-#define VW ((Ovl2ViewBlk *)D_80112DAC)
 /* PROTO: early zero, final void call has no result. */
 int func_801067B0(void)
 {
@@ -2445,17 +2503,17 @@ int func_801067B0(void)
         func_8002CC44(2, 0, 0);
     }
     func_800ECEC8(*(int *)(*(char **)((char *)D_80112DC4 + 0x20) + 0xC));
-    VW->f9C8 = *(Ovl2ViewCmd **)((char *)D_80112DC4 + 0x1C0);
-    while (VW->f9C8->f0 == -1) {
-        D_80112B9C[VW->f9C8->f2](VW->f9C8->f0);
-        VW->f9C8++;
+    MAP_VIEW->f9C8 = *(Unk80112DAC_9C8 **)((char *)D_80112DC4 + 0x1C0);
+    while (MAP_VIEW->f9C8->frame == -1) {
+        D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
+        MAP_VIEW->f9C8++;
     }
-    D_80112DAC[0x9CE] = 0;
+    MAP_VIEW->selectionCount = 0;
     func_80102564();
     ((Unk80112DC4_84 *)D_80112DC4)->f86 += 1;
     D_80112DAC[0x9D4] = 0;
     D_80112DAC[0x9D5] = 0;
-    D_80112DAC[0x9D6] = 0;
+    MAP_VIEW->hide = 0;
     func_800DEE08(2, 0, 0, 0);
     func_800DEE08(3, 0, 0, 0);
     func_800DEE08(4, 0, 0, 0);
@@ -2927,7 +2985,19 @@ int func_8010817C(int a0, int a1, int a2, int *a3)
     return s[1];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108298);
+extern char D_8009B904[];
+
+void func_80108298(void)
+{
+    int buffer;
+
+    *(int *)(D_800BCE50 + 0x60) = D_80112C08[(u8)D_80112E30[0x4000]].f0;
+    buffer = func_8002C63C(D_800BCE50 + 0x60, 1);
+    buffer = func_80027410(buffer);
+    /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
+    func_8002C82C(D_800BCE50 + 0x60, *(int *)(D_800BCE60 + 0x44) = 1, buffer, D_8009B904);
+    D_80112E30[0x4001] = 1;
+}
 
 int func_80108334(void)
 {
@@ -3095,7 +3165,6 @@ void func_80108D90(void)
     func_800DEF94(4, 0);
 }
 
-extern char D_8009B904[];
 
 #define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
 #define PAD_HIT (*(int *)(D_800BCE60 + 0x12C))
@@ -3185,7 +3254,18 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801092BC);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801093E8);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80109588);
+void func_80109588(void)
+{
+    ClearOTagR(VIEW_OT, 0x40);
+    setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
+    setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
+    if ((PAD_HIT & 0x20) && !(PAD_HELD & 0x5F)) {
+        D_80112DDC[1] = 6;
+    } else {
+        func_801085F8(1);
+        func_80108874(0);
+    }
+}
 
 void func_80109660(void)
 {

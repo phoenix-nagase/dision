@@ -826,7 +826,7 @@ void func_800EE0D8(void)
             addPrim(ot, p);
             p++;
         }
-        func_800AC7F8(d, 0, 0, ((((short)((short)(VIEW_PAGE / 2) % 2) << 6) + 0x240) & 0x3FF) >> 6 | 0x10, 0);
+        SetDrawMode(d, 0, 0, ((((short)((short)(VIEW_PAGE / 2) % 2) << 6) + 0x240) & 0x3FF) >> 6 | 0x10, 0);
         addPrim(ot, d);
     }
     if (func_800DEE84(5) == 0) {
@@ -882,7 +882,7 @@ void func_800EE570(void)
         addPrim(ot, p);
         p++;
     }
-    func_800AC7F8(d, 0, 0, ((((short)((short)(VIEW_PAGE / 2) % 2) << 6) + 0x240) & 0x3FF) >> 6 | 0x10, 0);
+    SetDrawMode(d, 0, 0, ((((short)((short)(VIEW_PAGE / 2) % 2) << 6) + 0x240) & 0x3FF) >> 6 | 0x10, 0);
     addPrim(ot, d);
     if (func_800DEE84(5) == 0) {
         if (VIEW_PAGE < D_8010B388[VIEW_SET].pages - 1) {
@@ -1033,14 +1033,14 @@ int func_800EE9E4(void)
         yb = 0x123;
         for (i = 1; i <= n; i++) {
             ang = 0xC00 - i * 0x80;
-            dx = func_800A61C8(ang) * 54 / 4096;
-            dy = func_800A60F8(ang) * 108 / 4096;
+            dx = rcos(ang) * 54 / 4096;
+            dy = rsin(ang) * 108 / 4096;
             func_800E0F88(xa, ya, dx + 0x50, -dy + 0xB6);
             func_800E0F88(xb, ya, -dx + 0xF0, -dy + 0xB6);
             xa = dx + 0x50;
             xb = -dx + 0xF0;
             ya = -dy + 0xB6;
-            dy2 = func_800A60F8(ang) * 109 / 4096;
+            dy2 = rsin(ang) * 109 / 4096;
             func_800E0F88(xc, yb, dx + 0x50, -dy2 + 0xB6);
             func_800E0F88(xd, yb, -dx + 0xF0, -dy2 + 0xB6);
             xc = dx + 0x50;
@@ -2759,7 +2759,7 @@ void func_800F46E4(int a0, int a1, unsigned char *s)
     int n;
     unsigned char *q;
 
-    func_800AC7F8(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, 0, 0);
+    SetDrawMode(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, 0, 0);
     addPrim(*(u_long **)(D_80112E00 + 0x8000 + 0x28DC), *(u_long **)(D_80112E00 + 0x8000 + 0x28C8));
     *(char **)(D_80112E00 + 0x8000 + 0x28C8) += 0xC;
     for (i = 0; i < *(int *)(D_80112E00 + 0x8000 + 0x28D0); i++) {
@@ -2781,7 +2781,7 @@ void func_800F46E4(int a0, int a1, unsigned char *s)
             func_800F3F2C(*q);
         }
     }
-    func_800AC7F8(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, *(short *)(D_80112E00 + 0x8000 + 0x28EC), 0);
+    SetDrawMode(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, *(short *)(D_80112E00 + 0x8000 + 0x28EC), 0);
     addPrim(*(u_long **)(D_80112E00 + 0x8000 + 0x28DC), *(u_long **)(D_80112E00 + 0x8000 + 0x28C8));
     *(char **)(D_80112E00 + 0x8000 + 0x28C8) += 0xC;
 }
