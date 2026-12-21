@@ -340,6 +340,20 @@ at (0, 486). Each upload completes before the next transfer. The sprite
 stores the texture page at offset 0x14 and the CLUT ID at 0x16. The GPU
 packet puts the CLUT ID in the first UV word and the page in the second.
 
+## Overlay 2 status panel
+
+The menu dispatcher selects a callback bank with the halfword at offset
+`0x84` and a slot with the halfword at `0x86`. Bank 2 points to the
+initialization and frame handlers at `8010ED10`. The panel's own state
+indexes a separate six-entry table at `8010ECF8`. Its three text lines
+come from a 37-row table. The renderer clamps the index to 1 through 36.
+
+The chart has five spokes and a closed perimeter. Relative to its origin
+at (236, 308), the first five stat bytes map to spokes 1, 2, 4, 5 and 3.
+A value of 15 reaches the endpoint. Interpolation uses 25 ticks and
+divides the scaled coordinates by 375 with truncation toward zero.
+Keep the horizontal slide separate from the interpolation.
+
 ## Overlay 2 font selection and spacing
 
 The text state at the pointer stored in `80112E00` is 0xA914 bytes on PS1.

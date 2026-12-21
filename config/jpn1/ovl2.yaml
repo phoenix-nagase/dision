@@ -84,6 +84,10 @@ segments:
       - [0x3F084, data]
       - [0x3FA08, .data, menu_actions]
       - [0x3FA30, data]
+      - [0x42B3C, .data, stat_axes]
+      - [0x42B54, data]
+      - [0x42D10, .data, stat_steps]
+      - [0x42D30, data]
       - [0x45728, .data, state_steps]
       - [0x45770, data]
 

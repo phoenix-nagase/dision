@@ -159,7 +159,7 @@ int func_800F77A4(void);
 extern int func_800F4AE0(int fmt, ...);
 extern void func_800F7514(void *a0);
 extern int func_800F787C(void);
-void func_800F9CF0(void);
+void drawStatPanelLines(void);
 extern void func_800FC750(void);
 extern void func_800FCB44(void);
 extern int func_800FD7D0(int);
