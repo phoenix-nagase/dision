@@ -110,7 +110,6 @@ void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
 s32 func_8005650C(void);
 int func_8002DD7C(int a0);
-void func_8002F770(s32 *arg0, void *arg1);
 void func_8002F9AC(void *arg0);
 
 /* Used by this file alone; defined in another. */
@@ -244,7 +243,6 @@ void func_8004EE68(s32);
 void func_8004EF80(s32);
 void func_8004F034(s32);
 void func_8004F0C8(s32);
-void func_8004F570(s32);
 s32 func_8004FB28(s32);
 void func_8004FBA4(s32);
 void func_8004FC04(s32);
@@ -2918,7 +2916,7 @@ void func_8004D680(void)
     }
 }
 
-void func_8004D794(void)
+void func_8004D794(s32 unused)
 {
     Unk800BCF00 *p = D_800BCEF8->fC;
     Unk80071770 v;

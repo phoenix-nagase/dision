@@ -9,7 +9,6 @@ typedef struct { int x, y, z, w; short a, b, c; } V16;
 extern char D_800C6620[];
 extern int D_800C6610;
 extern char D_800C6630[];
-extern void func_8002F770(void *, void *);
 extern void func_8002F6E4(int, int);
 extern void func_8002F9AC(void *);
 

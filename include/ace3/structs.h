@@ -207,9 +207,9 @@ typedef struct {
 
 typedef struct { VECTOR f0; SVECTOR f10; char pad18[0x20]; } Unk800B3B94;
 
-typedef struct { char pad[0x14]; } Unk800B3E6C;
+typedef struct { s32 objectIndex; VECTOR offset; } Unk800B3E6C;
 
-typedef struct { char pad[0x10]; } Unk800B3EBC;
+typedef struct { VECTOR offset; } Unk800B3EBC;
 
 typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
 
@@ -419,15 +419,12 @@ typedef struct {
 typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
 
 typedef struct {
-    char pad0[0x24];
-    s32 f24;
-    s32 f28;
-    s32 f2C;
-    char pad30[4];
-    s16 f34;
-    s16 f36;
-    s16 f38;
-} Unk80076924;
+    VECTOR pos;
+    char pad10[0x10];
+    s32 f20;
+    CamPose delta; /* Relative position and rotation. */
+    char pad3C[4];
+} TargetView;
 
 typedef struct {
     SPRT f0;
@@ -577,7 +574,8 @@ typedef struct {
     s16 f30, f32, f34;
     char pad36[2];
     s16 f38, f3A, f3C;
-    char pad3E[0xA];
+    char pad3E[2];
+    SVECTOR f40;
     s32 f48;
     s16 f4C;
     char pad4E[4];

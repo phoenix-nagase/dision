@@ -581,7 +581,6 @@ void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
     *(s16 *)((char *)a1 + 0x3C) = 0;
 }
 
-void func_80030F64(void *, short *);
 void func_800293F0(int);
 s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
 
@@ -1047,13 +1046,11 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     player->f30.vx = sv.vx;
     player->f30.vy = sv.vy;
     player->f30.vz = sv.vz;
-    func_80030F64(&player->f18, (short *)&player->f30);
+    func_80030F64(&player->f18, &player->f30);
     func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     func_800293F0(0x1000 - ctl);
 }
 
-void func_80030F64(void *, short *);
-void func_800313A8(void *, void *, void *);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 
 /* The four blocks func_800702D8 works on, as far as it reads them: the body
@@ -1174,7 +1171,7 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
     body->turn.vx = sv.vx;
     body->turn.vy = sv.vy;
     body->turn.vz = sv.vz;
-    func_80030F64(&body->rot, (short *)&body->turn);
+    func_80030F64(&body->rot, &body->turn);
     speed = func_80083F40(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
     func_800308F0(rot, &m);
     gte_SetRotMatrix(&m);
@@ -1237,6 +1234,12 @@ void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightS
     st->f4C = 0x1000;
 }
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BD094, f40) == 0x40, "reference angles");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f30) == 0x30, "turn delta");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f54) == 0x54, "orientation requests");
+#endif
+
 /* Applies an object's pending orientation requests (the bits of the word at
    +0x54, cleared afterwards except the top byte) when both of bits 14 and 15
    of its first word are set: angle and vector updates from its own rotation
@@ -1248,38 +1251,38 @@ void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
     VECTOR out;
     SVECTOR v;
 
-    if ((~((int *)obj)[0] & 0xC000) != 0) {
+    if ((~obj->f0 & 0xC000) != 0) {
         return;
     }
-    if (((int *)obj)[0x54 / 4] & 0x400000) {
-        func_80030F64((int *)obj + 0x18 / 4, (short *)((int *)obj + 0x30 / 4));
+    if (obj->f54 & 0x400000) {
+        func_80030F64(&obj->f18, &obj->f30);
     }
-    if (((int *)obj)[0x54 / 4] & 0x100000) {
-        func_80030F64((int *)ref + 0x40 / 4, (short *)((int *)obj + 0x30 / 4));
-        if (((int *)obj)[0x54 / 4] & 0x100000) {
-            func_800313A8((int *)obj + 0x18 / 4, (int *)obj + 0x30 / 4, (int *)ref + 0x40 / 4);
+    if (obj->f54 & 0x100000) {
+        func_80030F64(&ref->f40, &obj->f30);
+        if (obj->f54 & 0x100000) {
+            func_800313A8(&obj->f18, &obj->f30, &ref->f40);
         }
     }
-    if (((int *)obj)[0x54 / 4] & 0x20000) {
-        func_80030EF8((VECTOR *)((int *)obj + 0x20 / 4), (SVECTOR *)((int *)obj + 0x18 / 4), (VECTOR *)((int *)obj + 0x38 / 4));
+    if (obj->f54 & 0x20000) {
+        func_80030EF8(&obj->f20, &obj->f18, &obj->f38);
     }
-    if (((int *)obj)[0x54 / 4] & 0x10000) {
-        func_80030EF8((VECTOR *)((int *)obj + 0x20 / 4), (SVECTOR *)((int *)ref + 0x40 / 4), (VECTOR *)((int *)obj + 0x38 / 4));
+    if (obj->f54 & 0x10000) {
+        func_80030EF8(&obj->f20, &ref->f40, &obj->f38);
     }
-    if (((int *)obj)[0x54 / 4] & 0xF80000) {
+    if (obj->f54 & 0xF80000) {
         v = D_800BCE0C[0];
-        func_800308F0((SVECTOR *)((int *)obj + 0x18 / 4), &m1);
-        func_80030778((SVECTOR *)((int *)ref + 0x40 / 4), &m2);
+        func_800308F0(&obj->f18, &m1);
+        func_80030778(&ref->f40, &m2);
         MulMatrix(&m1, &m2);
         gte_SetRotMatrix(&m1);
         gte_ldv0(&v);
         gte_rtv0();
         gte_stlvnl(&out);
-        *(short *)((char *)ref + 0x38) = angleAtan2(-out.vy, out.vz);
-        *(short *)((char *)ref + 0x3A) = angleAtan2(out.vx, out.vz);
-        *(short *)((char *)ref + 0x3C) = 0;
+        ref->f38 = angleAtan2(-out.vy, out.vz);
+        ref->f3A = angleAtan2(out.vx, out.vz);
+        ref->f3C = 0;
     }
-    ((int *)obj)[0x54 / 4] &= 0xFF000000;
+    obj->f54 &= 0xFF000000;
 }
 
 void func_80070A34(void *arg)
@@ -2147,10 +2150,8 @@ s32 func_80076428(VECTOR *, Unk800B3B94 *);
 void func_80076B18(s32, s32);
 void func_80074878(Unk800BCE4C *, Unk800BD094 *, s32);
 s32 func_80074BA8(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
-s32 func_80076924(char *, s32 *, s32, Unk80076924 *);
 void func_80076C54(s32, s32);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
-s32 func_80075084(Unk800BCE4C *, Unk800BD094 *, void *, VECTOR *);
 void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
 s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
 int func_80076A38(int *, int *);
@@ -2175,16 +2176,6 @@ typedef struct {
     s16 f4E;
     s16 f50;
 } PlayerControl;
-
-/* What func_80076924 fills and D_800BD0A0 points to share a layout. */
-typedef struct {
-    VECTOR pos;
-    char pad10[0x10];
-    s32 f20;
-    VECTOR f24;
-    SVECTOR f34;
-    char pad3C[4];
-} TargetView;
 
 typedef struct {
     VECTOR pos;
@@ -2420,7 +2411,7 @@ void func_800729DC(void)
 
             func_80072938(player, rates);
             func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-            r = func_80076924((char *)player, (s32 *)D_800BCE1C, (s32)D_800BCE20, (Unk80076924 *)&seen);
+            r = func_80076924(player, D_800BCE1C, D_800BCE20, &seen);
             func_80072178(-9);
             if (D_800BD094->f8 == 0) {
                 D_800BD094->f8 = 1;
@@ -2454,11 +2445,11 @@ void func_800729DC(void)
         break;
     case 0x400:
         {
-            Unk800BCE4C *target = D_800BCE5C[*(s32 *)D_800BCE1C];
+            Unk800BCE4C *target = D_800BCE5C[D_800BCE1C->objectIndex];
             s32 r;
 
-            func_80076924((char *)player, (s32 *)D_800BCE1C, (s32)D_800BCE20, (Unk80076924 *)&aim);
-            r = func_80075084(player, D_800BD094, &aim.f24, &target->f38);
+            func_80076924(player, D_800BCE1C, D_800BCE20, &aim);
+            r = func_80075084(player, D_800BD094, &aim.delta, &target->f38);
             func_80072178(4);
             if (r != 0) {
                 if (D_800BCE14 == 2) {
@@ -2565,11 +2556,11 @@ void func_800729DC(void)
         VIEW->f18 = func_80083DFC(D_800BCE18, pos);
     }
     if (D_800BD094->f4 & 0x1F00) {
-        Unk800BCE4C *target = D_800BCE5C[*(s32 *)D_800BCE1C];
+        Unk800BCE4C *target = D_800BCE5C[D_800BCE1C->objectIndex];
         SVECTOR *rot;
         s32 r;
 
-        r = func_80076924((char *)player, (s32 *)D_800BCE1C, (s32)D_800BCE20, (Unk80076924 *)&tv);
+        r = func_80076924(player, D_800BCE1C, D_800BCE20, &tv);
         rot = &target->f18;
         VIEW->rot.vx = rot->vx;
         VIEW->rot.vy = rot->vy;
@@ -2577,12 +2568,12 @@ void func_800729DC(void)
         VIEW->pos.vx = tv.pos.vx;
         VIEW->pos.vy = tv.pos.vy;
         VIEW->pos.vz = tv.pos.vz;
-        VIEW->f1C.vx = tv.f24.vx;
-        VIEW->f1C.vy = tv.f24.vy;
-        VIEW->f1C.vz = tv.f24.vz;
-        VIEW->f2C.vx = tv.f34.vx;
-        VIEW->f2C.vy = tv.f34.vy;
-        VIEW->f2C.vz = tv.f34.vz;
+        VIEW->f1C.vx = tv.delta.pos.vx;
+        VIEW->f1C.vy = tv.delta.pos.vy;
+        VIEW->f1C.vz = tv.delta.pos.vz;
+        VIEW->f2C.vx = tv.delta.rot.vx;
+        VIEW->f2C.vy = tv.delta.rot.vy;
+        VIEW->f2C.vz = tv.delta.rot.vz;
         VIEW->f18 = tv.f20;
         VIEW->f34 = r;
     }

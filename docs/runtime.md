@@ -1104,3 +1104,24 @@ In overlay 2, graphics state +0x20 points to the ground bundle. Entry 3
 supplies a texture list to 0x800ECEC8 during map setup. The debriefing
 step selects entry 4 or 5. Entry 6 goes to 0x8002D6E0 on one map path.
 That resident function ignores the word and returns zero in jpn1.
+
+## Target tracking and orientation
+
+The flight controller selects a 20-byte record by the low byte of the
+mode word. It contains an object index and a local offset. The player's
+aircraft kind selects a separate 16-byte offset. At 0x800765B0 the
+two rotations transform the offsets into world space. The 64-byte
+output holds the target point at +0, a distance at +0x20 and the
+relative position and rotation at +0x24 and +0x34. The last two fields
+form the pose consumed by 0x80075084.
+
+The alignment check at 0x80076924 accepts absolute angle errors through
+0x16C on each axis. The inclusive position limits are 0x32000 for X,
+0x50000 for Y and 0x96000 for Z. In the second steering phase each
+position correction is limited to ±0x1000. A frame advances the timer
+only when the sum of the three absolute corrections is below 0x3000.
+
+In overlay 2, both view resets write -0x100000 at graphics state +0xFC
+and angles (0xC00, 0x2800, 0) at +0x100. Held buttons move depth by
+0x1000 and supply pitch and yaw steps of ±0x80. Opposing pitch or yaw
+inputs are processed in sequence, so the second assignment wins.

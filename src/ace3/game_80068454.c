@@ -1069,7 +1069,6 @@ void func_8006ABB8(void)
 }
 
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
-void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_8007E930(int a0, void *a1, int a2);
 void func_8007E968(void *a0);

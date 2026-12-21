@@ -3053,10 +3053,10 @@ int func_80108334(void)
             func_80027380(p, p + 4, 6);
             r = (char *)D_80112DC4;
             q = D_80112E30;
-            *(int *)(r + 0xFC) = 0xFFF00000;
-            *(short *)(r + 0x100) = 0xC00;
-            *(short *)(r + 0x102) = 0x2800;
-            *(short *)(r + 0x104) = 0;
+            ((Ovl2Gs *)r)->fFC = -0x100000;
+            ((Ovl2Gs *)r)->f100.vx = 0xC00;
+            ((Ovl2Gs *)r)->f100.vy = 0x2800;
+            ((Ovl2Gs *)r)->f100.vz = 0;
             *(unsigned char *)(q + 0x4001) = 0;
             func_800DEE08(2, 1, 0, 0x19);
             func_800DEE08(8, 1, 0, 0x19);
@@ -3069,31 +3069,37 @@ int func_80108334(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108478);
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Gs, fFC) == 0xFC, "view depth");
+_Static_assert(__builtin_offsetof(Ovl2Gs, f100) == 0x100, "view angles");
+_Static_assert(__builtin_offsetof(Unk800BCE60, input.buttons) == 0x128, "held buttons");
+#endif
+
 void func_801084D0(short a0, int a1)
 {
-    short v[4];
+    SVECTOR v;
     int t;
 
-    memset(v, 0, 8);
-    if (*(int *)(D_800BCE60 + 0x128) & 0x200) {
-        t = *(int *)((char *)D_80112DC4 + 0xFC);
+    memset(&v, 0, sizeof(v));
+    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 0x200) {
+        t = ((Ovl2Gs *)D_80112DC4)->fFC;
         if (t > -0x200000)
-            *(int *)((char *)D_80112DC4 + 0xFC) = t - 0x1000;
+            ((Ovl2Gs *)D_80112DC4)->fFC = t - 0x1000;
     }
-    if (*(int *)(D_800BCE60 + 0x128) & 0x100) {
-        t = *(int *)((char *)D_80112DC4 + 0xFC);
+    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 0x100) {
+        t = ((Ovl2Gs *)D_80112DC4)->fFC;
         if (t < -0x80000)
-            *(int *)((char *)D_80112DC4 + 0xFC) = t + 0x1000;
+            ((Ovl2Gs *)D_80112DC4)->fFC = t + 0x1000;
     }
-    if (*(int *)(D_800BCE60 + 0x128) & 8)
-        v[1] = 0x80;
-    if (*(int *)(D_800BCE60 + 0x128) & 4)
-        v[1] = -0x80;
-    if (*(int *)(D_800BCE60 + 0x128) & 1)
-        v[0] = -0x80;
-    if (*(int *)(D_800BCE60 + 0x128) & 2)
-        v[0] = 0x80;
-    func_80030F64((char *)D_80112DC4 + 0x100, v);
+    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 8)
+        v.vy = 0x80;
+    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 4)
+        v.vy = -0x80;
+    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 1)
+        v.vx = -0x80;
+    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 2)
+        v.vx = 0x80;
+    func_80030F64(&((Ovl2Gs *)D_80112DC4)->f100, &v);
 }
 
 void func_801085F8(int mode)
@@ -3316,10 +3322,10 @@ void func_80109660(void)
         p = *(int **)(e + 8);
         *p |= 0x1C000;
         func_80027538(*(int *)(q + 0x4004));
-        *(int *)((char *)D_80112DC4 + 0xFC) = 0xFFF00000;
-        *(short *)((char *)D_80112DC4 + 0x100) = 0xC00;
-        *(short *)((char *)D_80112DC4 + 0x102) = 0x2800;
-        *(short *)((char *)D_80112DC4 + 0x104) = 0;
+        ((Ovl2Gs *)D_80112DC4)->fFC = -0x100000;
+        ((Ovl2Gs *)D_80112DC4)->f100.vx = 0xC00;
+        ((Ovl2Gs *)D_80112DC4)->f100.vy = 0x2800;
+        ((Ovl2Gs *)D_80112DC4)->f100.vz = 0;
         func_80108298();
         D_80112DDC[1] = 1;
     } else {

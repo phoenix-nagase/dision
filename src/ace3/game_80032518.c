@@ -119,7 +119,6 @@ void func_8007DA98(void);
 void func_80084A6C(void);
 void allocateParticlePools(void);
 void func_8006CE70(Unk800BCE4C *arg0);
-void func_8004D794(s32 arg0);
 void func_800324AC(u32 arg0);
 s32 func_80032080(s32 next, s32 arg);
 void func_80032518(int a0);
@@ -2175,7 +2174,6 @@ void func_80038320(int idx)
 
 s32 func_80047A54(void);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
-void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_80082D38(void *a0, void *a1);
