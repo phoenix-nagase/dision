@@ -66,6 +66,14 @@ typedef struct {
     s32 axis[4];
 } AxisInput;
 
+typedef struct { u8 pad[3], sensitivity; } PadValue;
+typedef struct {
+    PadValue values[4];
+    u16 flags;
+    u8 axis[6];
+} PadOptions;
+typedef struct { u16 buttons[32]; PadOptions options; int flags; } PadProfile;
+
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
     s32 f0;
@@ -90,7 +98,9 @@ typedef struct {
     u32 afterDrawSync;
     u8 padInput[8 * 26];
     AxisInput input;
-    char pad14C[0x240];
+    char pad14C[0x10];
+    PadProfile profiles[6];
+    char pad384[8];
     s16 f38C;
     s16 f38E;
     s16 f390;
@@ -130,6 +140,8 @@ typedef struct {
 _Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
+_Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
+_Static_assert(__builtin_offsetof(Unk800BCE60, profiles) == 0x15C, "controller profiles");
 _Static_assert(__builtin_offsetof(Unk800BCE60, difficulty) == 0x394, "active difficulty");
 _Static_assert(sizeof(ReplayEvent) == 8, "event stride");
 _Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");

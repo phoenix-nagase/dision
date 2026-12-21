@@ -6,12 +6,9 @@
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCFD8 D_800BCFD8;
-u8 D_800BCEC8;
+typedef struct { u8 state, slot; s16 size, x, y; } Reticle;
+Reticle reticle;
 Unk800BCFD4 D_800BCFD4;
-unsigned char D_800BCEC9;
-short D_800BCECA;
-short D_800BCECC;
-short D_800BCECE;
 int *D_800BCFE0;
 int D_800BCFE4;
 int D_800BCFD0;
@@ -475,7 +472,7 @@ s32 func_8003ABEC(void)
         return 0;
     }
     p = &D_800C6D60;
-    r = func_8003AFC0(p->fE, dir, 0);
+    r = cycleTarget(p->fE, dir, 0);
     if (r == 0xFF)
         return 0;
     if (r == p->fE)
@@ -501,7 +498,7 @@ s32 func_8003AC8C(void)
         }
         D_800BCF98++;
     }
-    v = func_8003AFC0(0xFF, 0, 1);
+    v = cycleTarget(0xFF, 0, 1);
     if (v == 0xFF)
         return 0;
     q = &D_800C6D60;
@@ -563,7 +560,89 @@ void func_8003ADB4(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003AFC0);
+s32 func_8003B2E4(s32);
+
+s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
+{
+    int scores[64];
+    int i;
+    u8 current = arg0;
+    int score;
+    u8 priority;
+    int lower, higher;
+    int high, low;
+    u8 prev, next, best, last;
+
+    score = 0;
+    lower = high = 0;
+    higher = low = 0x800000;
+    best = last = 0xFF;
+    prev = next = 0xFF;
+    priority = 0;
+    if (current != 0xFF) {
+        score = func_8003B2E4(current);
+        if (score >= 0x400000)
+            priority = 1;
+    }
+    for (i = 2; i < 64; i++) {
+        scores[i] = -1;
+        if (i == current)
+            continue;
+        if (~D_800BCE5C[i]->f0 & 0x4000)
+            continue;
+        if (~D_800C6FD0[i] & 1)
+            continue;
+        if (~D_800C6FD0[i] & 0x8000)
+            continue;
+        if (D_800BCE5C[i]->f0 & 0x40)
+            continue;
+        if ((D_800C6FD0[i] & 0x40000) && (~D_800C6FD0[i] & 0x100))
+            continue;
+        if (filter == 1 && (D_800BCE5C[i]->f0 & 0x100))
+            continue;
+        if (~D_800C6ED0[i]->f0 & 1)
+            continue;
+        scores[i] = func_8003B2E4(i);
+        if (!priority && scores[i] >= 0x400000) {
+            current = 0xFF;
+            priority = 1;
+        }
+    }
+    for (i = 2; i < 64; i++) {
+        if (scores[i] == -1)
+            continue;
+        if (priority == 1 && scores[i] < 0x400000)
+            continue;
+        if (high < scores[i]) {
+            high = scores[i];
+            best = i;
+        }
+        if (current == 0xFF)
+            continue;
+        if (scores[i] < low) {
+            low = scores[i];
+            last = i;
+        }
+        if (score < scores[i] && scores[i] < higher) {
+            higher = scores[i];
+            next = i;
+        } else if (lower < scores[i] && scores[i] < score) {
+            lower = scores[i];
+            prev = i;
+        }
+    }
+    if (current == 0xFF)
+        prev = best;
+    if (prev == 0xFF)
+        prev = best;
+    if (next == 0xFF)
+        next = last;
+    if (prev == 0xFF)
+        prev = current;
+    if (next == 0xFF)
+        next = current;
+    return dir ? next : prev;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003B2E4);
 
@@ -1079,7 +1158,7 @@ void func_8003C5B0(Unk80063E4C *arg0)
     func_8003D138();
     func_8003D280();
     func_8003D458();
-    func_8003D5C0(arg0);
+    mapRadarQuad(arg0);
     func_8003D9C8();
     func_8003DE5C();
     func_8003C690();
@@ -1302,7 +1381,53 @@ void func_8003D280(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D458);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003D5C0);
+void mapRadarQuad(Unk80063E4C *arg0)
+{
+    s32 range = D_800C6D60.f1C;
+    s32 left, right, top, bottom;
+    s32 x0, y0, x1, y1, x2, y2, x3, y3;
+    POLY_FT4 *p;
+
+    left = ((D_800BCFB0->f0 - range) >> 12) << 12;
+    right = (((D_800BCFB0->f0 + range) >> 12) << 12) + 0x1000;
+    top = (((D_800BCFB0->f4 + range) >> 12) << 12) + 0x1000;
+    bottom = ((D_800BCFB0->f4 - range) >> 12) << 12;
+    if (left > 0x3FFFF) left = 0x3FFFF;
+    if (left < -0x40000) left = -0x40000;
+    if (right > 0x3FFFF) right = 0x3FFFF;
+    if (right < -0x40000) right = -0x40000;
+    if (top > 0x40000) top = 0x40000;
+    if (top <= -0x40000) top = -0x3FFFF;
+    if (bottom > 0x40000) bottom = 0x40000;
+    if (bottom <= -0x40000) bottom = -0x3FFFF;
+
+    left -= D_800BCFB0->f0;
+    right -= D_800BCFB0->f0;
+    top = D_800BCFB0->f4 - top;
+    bottom = D_800BCFB0->f4 - bottom;
+    x0 = (((left * D_800BCFB0->fC + top * D_800BCFB0->f8) >> 12) << 5) / range;
+    y0 = (((-left * D_800BCFB0->f8 + top * D_800BCFB0->fC) >> 12) << 5) / range;
+    x1 = (((right * D_800BCFB0->fC + top * D_800BCFB0->f8) >> 12) << 5) / range;
+    y1 = (((-right * D_800BCFB0->f8 + top * D_800BCFB0->fC) >> 12) << 5) / range;
+    x2 = (((left * D_800BCFB0->fC + bottom * D_800BCFB0->f8) >> 12) << 5) / range;
+    y2 = (((-left * D_800BCFB0->f8 + bottom * D_800BCFB0->fC) >> 12) << 5) / range;
+    x3 = (((right * D_800BCFB0->fC + bottom * D_800BCFB0->f8) >> 12) << 5) / range;
+    y3 = (((-right * D_800BCFB0->f8 + bottom * D_800BCFB0->fC) >> 12) << 5) / range;
+
+    p = &PKT->fAA4;
+    p->x0 = x0 + 44;
+    p->y0 = y0 + 46;
+    p->x1 = x1 + 44;
+    p->y1 = y1 + 46;
+    p->x2 = x2 + 44;
+    p->y2 = y2 + 46;
+    p->x3 = x3 + 44;
+    p->y3 = y3 + 46;
+    p->u0 = p->u2 = ((left + D_800BCFB0->f0) >> 12) + 64;
+    p->u1 = p->u3 = ((right + D_800BCFB0->f0) >> 12) + 64;
+    p->v0 = p->v1 = ((top - D_800BCFB0->f4) >> 12) + 64;
+    p->v2 = p->v3 = ((bottom - D_800BCFB0->f4) >> 12) + 64;
+}
 
 void func_8003D9C8(void)
 {
@@ -1750,7 +1875,7 @@ void func_8003EF40(void)
         D_800C6D60.f10 = 0;
     }
     func_8003F2CC();
-    func_80040A24();
+    updateLockReticle();
 }
 
 void func_8003EFE0(Unk80063E4C *arg0)
@@ -1822,7 +1947,7 @@ void func_8003F2CC(void)
     c->f12 = 0xFF;
     i = 2;
     d = c;
-    u = &D_800BCEC9;
+    u = &reticle.slot;
     for (; i < 0x40; i++) {
         o = D_800C67A0[i];
         e = D_800C6ED0[i];
@@ -1854,7 +1979,7 @@ void func_8003F2CC(void)
                 continue;
             if (d->f10 != 0)
                 continue;
-            if (o->f1 == 0 || D_800BCEC9 != i) {
+            if (o->f1 == 0 || reticle.slot != i) {
                 o->f1 = func_800409D4(i);
             } else if (u[-1] == 2) {
                 o->f0 = 3;
@@ -1863,7 +1988,7 @@ void func_8003F2CC(void)
                 o->f1 = 0;
             }
         } else {
-            if (o->f1 != 0 && D_800BCEC9 == i)
+            if (o->f1 != 0 && reticle.slot == i)
                 o->f1 = func_80040A18(o->f1);
         }
     }
@@ -2339,21 +2464,21 @@ void func_80040900(s32 arg0, s32 arg1, s32 arg2)
 
 void func_800409AC(void)
 {
-    D_800BCECC = 0xA0;
-    D_800BCECE = 0x78;
-    D_800BCEC8 = 0;
-    D_800BCEC9 = 0;
-    D_800BCECA = 0x40;
+    reticle.x = 0xA0;
+    reticle.y = 0x78;
+    reticle.state = 0;
+    reticle.slot = 0;
+    reticle.size = 0x40;
 }
 
 s32 func_800409D4(s32 arg0)
 {
-    if (D_800BCEC8 == 0) {
-        D_800BCEC8 = 1;
-        D_800BCECC = 0xA0;
-        D_800BCECE = 0x78;
-        D_800BCEC9 = arg0;
-        D_800BCECA = 2;
+    if (reticle.state == 0) {
+        reticle.state = 1;
+        reticle.x = 0xA0;
+        reticle.y = 0x78;
+        reticle.slot = arg0;
+        reticle.size = 2;
         return 1;
     } else {
         return 0;
@@ -2362,13 +2487,93 @@ s32 func_800409D4(s32 arg0)
 
 s32 func_80040A18(s32 arg0)
 {
-    D_800BCEC8 = 0;
+    reticle.state = 0;
     return 0xFF;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040A24);
+/* PROTO: returns zero on early exits and on lock. The caller ignores the result during pursuit. */
+s32 updateLockReticle(void)
+{
+    Reticle *r = &reticle;
+    Unk800C67A0 *target = D_800C67A0[r->slot];
+    int dx, dy, ds;
 
-/* Queues the lock-on reticle around (D_800BCECC, D_800BCECE): a diamond of two
+    if (!target)
+        return 0;
+    if (!reticle.state)
+        return 0;
+    if (!target->f0) {
+        func_80040A18(0);
+        return 0;
+    }
+    if (D_800C6FD0[r->slot] & 1) {
+        if (!D_800C6ED0[r->slot])
+            return 0;
+        if (!(D_800C6ED0[r->slot]->f0 & 8)) {
+            reticle.state = 0;
+            return 0;
+        }
+    } else {
+        reticle.state = 0;
+        return 0;
+    }
+    if (reticle.state == 1 && !(D_800BCE54->fC & 7))
+        func_8002DBE0(0x2D);
+    if (r->state == 2 && !(D_800BCE54->fC & 7))
+        func_8002DBE0(0x32);
+    if (r->state == 2) {
+        r->x = target->f8;
+        r->y = target->fA;
+        r->size = target->f6;
+        return 0;
+    }
+    dx = target->f8 - r->x;
+    dy = target->fA - r->y;
+    ds = target->f6 - r->size;
+    if (dx == 0 && dy == 0 && ds == 0) {
+        if (r->state != 2 && (D_800BCE60->f38C == 4 || D_800BCE60->f38C == 8 ||
+                              D_800BCE60->f38C == 15 || D_800BCE60->f38C == 30) &&
+            (D_800BCE5C[r->slot]->f0 & 0x100))
+            selectDisplayMessage(14);
+        if (D_800C6FD0[r->slot] & 0x800000)
+            func_80048C0C(8, 0, D_800BCEF8[r->slot].f10->f3);
+        r->state = 2;
+        return 0;
+    }
+    if (dx > r->size)
+        r->x += r->size;
+    else if (dx < -r->size)
+        r->x -= r->size;
+    else
+        r->x += dx;
+    if (dy > r->size)
+        r->y += r->size;
+    else if (dy < -r->size)
+        r->y -= r->size;
+    else
+        r->y += dy;
+    if (ds > 4)
+        r->size += 4;
+    else if (ds < -4)
+        r->size -= 4;
+    else
+        r->size += ds;
+    dx = target->f8 - r->x;
+    dy = target->fA - r->y;
+    ds = target->f6 - r->size;
+    if (dx == 0 && dy == 0 && ds == 0) {
+        if (r->state != 2 && (D_800BCE60->f38C == 4 || D_800BCE60->f38C == 8 ||
+                              D_800BCE60->f38C == 15 || D_800BCE60->f38C == 30) &&
+            (D_800BCE5C[r->slot]->f0 & 0x100))
+            selectDisplayMessage(14);
+        if (D_800C6FD0[r->slot] & 0x800000)
+            func_80048C0C(8, 0, D_800BCEF8[r->slot].f10->f3);
+        r->state = 2;
+        return 0;
+    }
+}
+
+/* Queues the lock-on reticle around (reticle.x, reticle.y): a diamond of two
  * three-point lines while the kind is under 0x20, otherwise eight line
  * segments. Returns 0 when the reticle is off; retail sets no return value on
  * the drawing paths. */
@@ -2380,13 +2585,13 @@ s32 func_80040E70(void)
     s32 s;
     s32 kind;
 
-    if (D_800BCEC8 == 0) {
+    if (reticle.state == 0) {
         return 0;
     }
-    w = D_800BCECA;
-    x = D_800BCECC;
-    y = D_800BCECE;
-    kind = D_800BCEC9;
+    w = reticle.size;
+    x = reticle.x;
+    y = reticle.y;
+    kind = reticle.slot;
     s = w;
     if (kind < 0x20) {
         LINE_F3 *t;
