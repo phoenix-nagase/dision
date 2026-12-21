@@ -2,9 +2,38 @@
 #include "ace3/structs.h"
 #include "ace3/functions.h"
 
-/* Used by this file alone; defined in another. */
-extern int (*D_800B0F10[])(int);
-int D_800BCF78;
+/* Opcode zero terminates the list before dispatch. */
+void *(*movieCommandHandlers[9])(void *) = {
+    func_800393B0, func_80038E98, func_80039028,
+    readSlotPose, func_8003916C, func_80039230,
+    func_80039380, readCameraCommand, func_80039388,
+};
+
+s16 movieStreamIds[96] = {
+    0x1847, 0x1848, 0x1849, 0x1849, 0x184A, 0x184B, 0x184C, 0x184E,
+    0x184F, 0x1850, 0x1851, 0x1852, 0x1853, 0x1853, 0x1854, 0x1855,
+    0x1856, 0x1857, 0x1858, 0x1859, 0x185A, 0x185B, 0x185C, 0x185D,
+    0x185E, 0x185E, 0x185F, 0x1860, 0x1861, 0x1862, 0x1863, 0x1864,
+    0x1864, 0x1864, 0x1865, 0x1866, 0x1867, 0x1868, 0x1869, 0x186A,
+    0x186B, 0x186C, 0x186D, 0x186D, 0x186E, 0x186F, 0x1870, 0x1871,
+    0x1872, 0x1872, 0x1872, 0x1873, 0x1874, 0x1875, 0x1876, 0x1877,
+    0x1878, 0x1879, 0x187A, 0x187A, 0x187B, 0x187C, 0x187D, 0x187D,
+    0x187E, 0x187F, 0x1880, 0x1881, 0x1882, 0x1883, 0x1883, 0x1884,
+    0x1885, 0x1886, 0x1887, 0x1889, 0x188A, 0x188B, 0x188C, 0x188D,
+    0x188E, 0x188F, 0x188F, 0x188F, 0x1890, 0x1891, 0x1892, 0x1893,
+    0x1896, 0x1897, 0x1898, 0x1899, 0x1894, 0x1895, 0x184D, 0x1888,
+};
+
+u8 movieSlotIndices[96] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0,
+    1, 0, 1, 0, 0, 0, 1, 2, 3, 0, 0, 1, 2, 0, 0, 1,
+    0, 1, 0, 1, 2, 0, 1, 0, 1, 2, 0, 1, 0, 1, 0, 1,
+    2, 0, 0, 0, 1, 2, 0, 1, 2, 3, 0, 1, 0, 1, 0, 0,
+    0, 1, 0, 1, 0, 1, 2, 0, 0, 1, 2, 0, 0, 1, 2, 0,
+    1, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1, 0, 0, 1, 1, 3,
+};
+
+volatile int D_800BCF78;
 
 extern void func_8009351C(Unk8009351C *, int);
 extern void func_80093484(Unk8009351C *, int);
@@ -16,8 +45,9 @@ extern void func_8009319C(Unk80093324 *);
 extern void func_80093324(Unk80093324 *, int);
 extern void func_800937D8(Unk80093324 *, int);
 
-char *func_80039230(char *p)
+void *func_80039230(void *command)
 {
+    char *p = command;
     unsigned op;
 
     op = *(unsigned *)p >> 8;
@@ -69,9 +99,9 @@ char *func_80039230(char *p)
     return p + 0x18;
 }
 
-s32 func_80039380(s32 arg0)
+void *func_80039380(void *arg0)
 {
-    return arg0 + 4;
+    return (u8 *)arg0 + 4;
 }
 
 void *func_80039388(void *arg) {
@@ -79,20 +109,20 @@ void *func_80039388(void *arg) {
 
     s0 = arg;
     func_80093944(s0);
-    return s0 + 0x20;
+    return (u8 *)s0 + 0x20;
 }
 
-int *func_800393B0(int *p)
+void *func_800393B0(void *p)
 {
-    return p + 1;
+    return (u32 *)p + 1;
 }
 
-int func_800393B8(int a)
+void *func_800393B8(void *a)
 {
     int v;
 
     while ((v = *(int *)a & 0x7F) != 0) {
-        a = D_800B0F10[v](a);
+        a = movieCommandHandlers[v](a);
     }
     return a;
 }
@@ -104,8 +134,6 @@ void func_80039420(s32 result)
 
 Unk800BCE54 *D_800BCE54;
 Unk800BCE60 *D_800BCE60;
-extern u8 D_800B0FF4[];
-extern s16 D_800B0F34[];
 u32 D_800BCF60;
 int D_800BCF64, D_800BCF6C, D_800BCF70;
 union { int value; u16 low; } D_800BCF68;
@@ -124,7 +152,7 @@ void func_80039430(void) {
 
     D_800BCF60 = 0x80201000;
     tbl = (int **)D_800BCE54->f26C;
-    D_800BCF68.value = *tbl[D_800B0FF4[*(int *)((char *)D_800BCE60 + 0x1038)]] - 1;
+    D_800BCF68.value = *tbl[movieSlotIndices[*(int *)((char *)D_800BCE60 + 0x1038)]] - 1;
     D_800BCF74 = D_800BCF68.low;
     D_800BCF70 = 0;
     func_800798EC();
@@ -134,7 +162,7 @@ void func_80039430(void) {
     p = func_80027410(0x48C0);
     k = *(int *)((char *)D_800BCE60 + 0x1038);
     D_800BCF78 = 0;
-    func_8002C928(D_800B0F34[k],
+    func_8002C928(movieStreamIds[k],
                   (int)p, 0x48C0, 0x3000, func_80039420);
     func_800304F4();
     func_800849EC();
@@ -170,12 +198,12 @@ void func_800395D4(void)
     int flag;
 
     func_8002C6A8(0, 0);
-    idx = D_800B0FF4[*(s32 *)((u8 *)D_800BCE60 + 0x1038)];
+    idx = movieSlotIndices[*(s32 *)((u8 *)D_800BCE60 + 0x1038)];
     base = D_800BCE54->f26C;
     D_800BCF60 = base[idx] + 4;
     func_80038E48();
     func_80038E58();
-    func_800393B8(D_800BCF60);
+    func_800393B8((void *)D_800BCF60);
     func_8002CC44(0xFF, 0, 0);
     func_80030750();
     p = (u8 *)D_800BCE60;

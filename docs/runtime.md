@@ -1465,3 +1465,26 @@ stores the current packet cursor and table pointer at offsets 0x3C and 0x40.
 The 339 records at offset 0x354 use separate arrays for positions, dimensions,
 texture coordinates and pages. Their elapsed frame counter immediately
 precedes the sequence start frame at 0x1890.
+
+## Movie commands and menu stream tables
+
+The resident dispatcher at `801PLACE` takes the low seven bits of
+each command word. A zero ends the list without advancing. Entries 1 through
+8 in the nine-pointer table at 800B0F10 return the next command address.
+For example, 6 advances one word and 8 advances eight. The target has no
+bounds check for opcodes above 8. Keep the cursor pointer-width on a host.
+
+The two 96-entry movie tables use the same stage index. The first selects a
+stream ID, the second selects one of four slots in the scene table. The last two
+IDs break ascending order. They are 0x184D and 0x1888.
+
+Overlay 2 indexes a separate table with four variants per stage. Byte zero
+selects one of 36 three-word requests. Index zero suppresses playback in the
+debrief state transition. Byte one selects ground bundle 4 or 5. The last
+request uses 0x195D, skipping 0x195C. The pointers beginning at 8010EA04
+are outside the request table.
+
+The card renderer at 800F8FA8 scales the first three bytes of each four-byte
+record by 38/15 for the bars. It copies the fourth byte separately. Preserve
+the value 2 in row 6. The adjacent stat panel has its own request at
+8010EB00 and a zero-initialized 24-byte previous record at 8010EB0C.

@@ -542,3 +542,10 @@ applyControlMenu = 0x800D1F54; // type:func
 D_8010A568 = 0x8010A568;
 updateMenuPage3 = 0x800E7CDC; // type:func
 queueViewerQuads = 0x800ECBEC; // type:func
+
+menuStageRemap = 0x8010E638;
+menuStreamChoices = 0x8010E674;
+menuStreamRequests = 0x8010E854;
+cardPanelStats = 0x8010EAC0;
+statPanelRequest = 0x8010EB00;
+initialPanelStats = 0x8010EB0C;
