@@ -144,7 +144,7 @@ split: $(CONFIG)
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
-ACE3_G0 := pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
+ACE3_G0 := pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
            libspu_s_m_util libspu_s_srmp libspu_s_sra libspu_s_srd libspu_s_srv \
@@ -171,7 +171,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # Choose by object. For example, VSync matches GCC 2.7.2-psx, while
 # the LIBC2 comparison routines need the CDK build below.
 # These units own their tentative definitions in BSS.
-SDK_STORAGE := pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
+SDK_STORAGE := ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := spatial_audio stream_request profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=
