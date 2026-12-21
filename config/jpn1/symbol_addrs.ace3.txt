@@ -1397,3 +1397,5 @@ stepReplayOffset = 0x8007AC50; // type:func
 drawLetterbox = 0x800939D4; // type:func
 castTerrainCell = 0x8009A484; // type:func
 castTerrainAtStart = 0x8009A5D0; // type:func
+emitRadarBlip = 0x8003DFF8; // type:func
+drawHeadingArrow = 0x80040530; // type:func

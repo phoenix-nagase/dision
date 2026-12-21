@@ -453,3 +453,4 @@ discCheck = 0x8011278C;
 discCheckSteps = 0x80112790;
 discCheckState = 0x80112E20;
 allocateOverlaySceneBuffers = 0x800FC148; // type:func
+drawMenuTile = 0x800E1040; // type:func

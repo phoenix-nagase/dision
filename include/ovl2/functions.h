@@ -264,4 +264,6 @@ extern void func_800D18E4(void);
 extern void func_800D19A8(void);
 extern void func_800D1A3C(void);
 
+void drawMenuTile(int x, int y, int w, int h, u8 abe);
+
 #endif /* OVL2_FUNCTIONS_H */
