@@ -6,6 +6,14 @@
 #include "structs.h"
 #include "../psyq/libgpu.h"
 
+/* Menu banks 3 and 4, selected by the halfword at 0x84. */
+extern void func_800E6288(void);
+extern void func_800E6334(void);
+extern void func_800E63F4(void);
+extern void func_800E65A4(void);
+extern void func_800E65F8(void);
+extern void func_800E660C(void);
+
 extern void (*D_8010B9F0[])(void);
 extern void uploadTimAt(u_long *, short, short, short, short);
 extern void uploadTim(void *tim);

@@ -469,6 +469,8 @@ stepMenuRecord5 = 0x800E056C; // type:func
 checkStageDisc = 0x800EB73C; // type:func
 segmentTransforms = 0x8010AEAC;
 // Page directory at 0x8010B30C points across data units.
+menuBank3Steps = 0x8010B1D0;
+menuBank4Steps = 0x8010B1E0;
 menuPage0Steps = 0x8010B20C;
 menuPage1Steps = 0x8010B214;
 menuPage2Steps = 0x8010B21C;

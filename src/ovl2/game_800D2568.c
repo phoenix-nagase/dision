@@ -272,7 +272,7 @@ void func_800D2568(void)
     }
 }
 
-int func_800D2BCC(void)
+void func_800D2BCC(void)
 {
     if (func_800DEE84(1) != 0) {
         return;
@@ -6014,12 +6014,11 @@ void func_800E6334(void)
         func_800DEE08(1, 3, 0x1E, 0);
         func_800DEE08(0xF, 3, -1, -1);
         func_800DEE08(0xB, 3, -1, -1);
-        *(unsigned short *)((char *)D_80112DC4 + 0x86) =
-            *(unsigned short *)((char *)D_80112DC4 + 0x86) + 1;
+        OVL2_GS->f86++;
     }
 }
 
-int func_800E63F4(void)
+void func_800E63F4(void)
 {
     int s0;
     int v;
@@ -6066,11 +6065,9 @@ void func_800E65A4(void)
     }
 }
 
-int func_800E65F8(void)
+void func_800E65F8(void)
 {
-    int v = 1;
-    *(short *)((char *)D_80112DC4 + 0x86) = v;
-    return v;
+    OVL2_GS->f86 = 1;
 }
 
 void func_800E660C(void)
@@ -6081,8 +6078,8 @@ void func_800E660C(void)
     {
         if (!(*(int *)(p + 0x128) & 0x2F))
         {
-            *(short *)((char *)D_80112DC4 + 0x84) = 5;
-            *(short *)((char *)D_80112DC4 + 0x86) = 0;
+            OVL2_GS->f84 = 5;
+            OVL2_GS->f86 = 0;
         }
     }
 }
