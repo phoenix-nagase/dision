@@ -32,8 +32,8 @@ typedef struct {
 typedef struct {
     Spr sprite;
     s16 rows[100];
-    int fE0, fE4, fE8, fEC;
-    u8 fF0[12];
+    int drawHeight, heightPhase, curve, curvePhase;
+    int fF0, stripe23, stripe01;
 } BootItem;
 
 typedef struct {
@@ -301,9 +301,107 @@ void func_80124348(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80124464);
+extern int bootHeightTargets[], bootHeightSteps[], bootCurveTargets[], bootCurveSteps[];
+extern int bootStripeStart[], bootStripeDuration[], bootPaletteFrames[];
+
+void updateBootItem(BootItem *item, BootState *state)
+{
+    BootPalette *palette = &state->palette;
+    int frame = state->frame;
+    int count, i;
+
+    if (item->heightPhase == 0) {
+        if (item->drawHeight < bootHeightTargets[0])
+            item->drawHeight += bootHeightSteps[0];
+        else if (item->drawHeight < bootHeightTargets[1])
+            item->drawHeight += bootHeightSteps[1];
+        else if (item->drawHeight < bootHeightTargets[2])
+            item->drawHeight += bootHeightSteps[2];
+        if (item->drawHeight == bootHeightTargets[2])
+            item->heightPhase = 1;
+    }
+    if (item->heightPhase == 1) {
+        if (item->drawHeight > bootHeightTargets[3])
+            item->drawHeight += bootHeightSteps[3];
+        if (item->drawHeight > bootHeightTargets[4] && !(frame & 3))
+            item->drawHeight += bootHeightSteps[4];
+        if (item->drawHeight == bootHeightTargets[4])
+            item->heightPhase = 2;
+    }
+
+    if (frame < bootPaletteFrames[0])
+        item->sprite.clut = palette->ids[0];
+    else if (frame < bootPaletteFrames[1])
+        item->sprite.clut = palette->ids[1];
+    else if (frame < bootPaletteFrames[2])
+        item->sprite.clut = palette->ids[2];
+    else if (frame < bootPaletteFrames[3])
+        item->sprite.clut = palette->ids[3];
+    else if (frame < bootPaletteFrames[4])
+        item->sprite.clut = palette->ids[4];
+    else if (frame < bootPaletteFrames[5])
+        item->sprite.clut = palette->ids[5];
+    else if (frame < bootPaletteFrames[6])
+        item->sprite.clut = palette->ids[6];
+    else if (frame < bootPaletteFrames[7])
+        item->sprite.clut = palette->ids[7];
+    else if (frame < bootPaletteFrames[8])
+        item->sprite.clut = palette->ids[8];
+    else
+        item->sprite.clut = palette->ids[9];
+
+    if (item->curvePhase == 0) {
+        if (item->curve > bootCurveTargets[0])
+            item->curve += bootCurveSteps[0];
+        if (item->curve == bootCurveTargets[0])
+            item->curvePhase = 1;
+    }
+
+    if (item->curvePhase == 1) {
+        if (item->curve < bootCurveTargets[1])
+            item->curve += bootCurveSteps[1];
+        if (item->curve == bootCurveTargets[1])
+            item->curvePhase = 2;
+    }
+
+    if (item->curvePhase == 2) {
+        if (item->curve > bootCurveTargets[2])
+            item->curve += bootCurveSteps[2];
+        if (item->curve == bootCurveTargets[2])
+            item->curvePhase = 3;
+    }
+
+    if (item->curvePhase == 3) {
+        if (item->curve < bootCurveTargets[3])
+            item->curve += bootCurveSteps[3];
+        if (item->curve == bootCurveTargets[3])
+            item->curvePhase = 6;
+    }
+    if (item->sprite.h < item->drawHeight)
+        count = item->drawHeight;
+    else
+        count = item->sprite.h;
+    for (i = 0; i < count; i++) {
+        item->rows[i] = item->curve * i * i / ((item->sprite.h / 2) * (item->sprite.h / 2)) - item->curve;
+        if (frame >= bootStripeStart[0] && frame < bootStripeStart[0] + bootStripeDuration[0]) {
+            if (i % 4 == 0 || i % 4 == 1)
+                item->rows[i] += item->stripe01;
+            else
+                item->rows[i] += item->stripe23;
+        }
+    }
+
+    if (frame == bootPaletteFrames[0] + 1 || frame == bootPaletteFrames[0] + 2)
+        item->sprite.y = 350;
+    else if (frame == bootPaletteFrames[0] + 5 || frame == bootPaletteFrames[0] + 6)
+        item->sprite.y = 66;
+    else
+        item->sprite.y = 200;
+}
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootRowOrder);
+
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootItemImages);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", drawBootItem);
 
@@ -332,10 +430,10 @@ void initBootItem(BootItem *item, int index)
     item->sprite.v = bootItemY[index] - pageY;
     item->sprite.uw = bootItemPixelWidths[index];
     item->sprite.vh = bootItemPixelHeights[index];
-    item->fE0 = D_80194F50;
-    item->fE4 = 0;
-    item->fE8 = D_80194F58;
-    item->fEC = 0;
+    item->drawHeight = D_80194F50;
+    item->heightPhase = 0;
+    item->curve = D_80194F58;
+    item->curvePhase = 0;
     item->sprite.r = 128;
     item->sprite.g = 128;
     item->sprite.b = 128;
@@ -430,10 +528,10 @@ void initBootBanner(BootItem *item)
     item->sprite.v = bootBannerY - pageY;
     item->sprite.uw = bootBannerWidth;
     item->sprite.vh = bootBannerHeight;
-    item->fE0 = D_80194F50;
-    item->fE4 = 0;
-    item->fE8 = D_80194F58;
-    item->fEC = 0;
+    item->drawHeight = D_80194F50;
+    item->heightPhase = 0;
+    item->curve = D_80194F58;
+    item->curvePhase = 0;
     item->sprite.r = 0;
     item->sprite.g = 0;
     item->sprite.b = 0;

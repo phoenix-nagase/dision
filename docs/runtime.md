@@ -291,6 +291,16 @@ The 31 bytes copied to the stack by `drawBootItem` at `801249A4` come from
 `80120018`. They control row order and the draw routine marks consumed
 entries in its local copy.
 
+Each of the five items uses `updateBootItem` before drawing. Growth and
+contraction are independent checks. On reaching 70 rows the first
+contraction step runs immediately. The curve phases also advance within
+a single call. For the 48-row textures the horizontal displacement at
+row *i* is `curve * i * i / 576 - curve`, with division toward zero.
+Frames 45 through 64 add alternating offsets in pairs of rows. The nine
+palette thresholds select the next CLUT on the threshold frame. The
+sprite moves to y = 350 on frames 9 and 10, then y = 66 on frames 13
+and 14. Other frames use y = 200.
+
 `initBootPalette` transfers 256 colors to (0, 485) and records ten CLUT IDs
 at 16-color intervals. The separate 192 × 12 banner uses a 16-color palette
 at (0, 486). Each upload completes before the next transfer. The sprite
