@@ -1,3 +1,8 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/obj_8012E0B8", func_8012E0B8);
+extern void _SsSeqPlay(short, short);
+
+void tickSequenceTrack(short sequence, short track)
+{
+    _SsSeqPlay(sequence, track);
+}

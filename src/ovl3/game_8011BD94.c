@@ -542,7 +542,70 @@ u_long *func_8011D59C(struct S_800BD054 *s, u_long *cursor, u_long *ot)
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011D8F4);
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011E474);
+extern int D_8011EAC4;
+
+u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
+{
+    int i;
+    u_long *tail;
+    u8 step;
+    u_long *q;
+    short x, y, w, h;
+    u8 u, v;
+    u16 tpage, clut;
+
+    D_8011EAC4 = 0x202;
+    step = *(u8 *)&D_8011EAC4;
+    q = prim;
+    for (i = p->firstPicture; i < 0x152; i++) {
+        int period = 2; /* FAKE(var): a literal folds the signed remainder into a bit test */
+
+        if (p->elapsed % period == 0)
+            p->y[i] -= step;
+    }
+    for (i = p->firstPicture; i < 0x152; i++) {
+        if (p->y[i] >= 0x1F5)
+            break;
+        p->lastPicture = i;
+    }
+    for (i = 0; i < p->lastPicture; i++) {
+        if (p->y[i] >= -0x31)
+            break;
+        p->firstPicture = i + 1;
+    }
+    /* Even an empty range emits the final texture page command. */
+    i = p->firstPicture;
+    if (i > p->lastPicture) {
+        tail = q;
+    } else {
+        do {
+            x = p->x[i];
+            y = p->y[i];
+            w = p->w[i];
+            h = p->h[i];
+            tpage = p->tpage[i];
+            u = p->u[i];
+            v = p->v[i];
+            clut = p->clut;
+            q[1] = 0x66808080;
+            q[2] = ((u32)y << 16) | x;
+            q[3] = ((u32)clut << 16) | (v << 8) | u;
+            q[4] = ((u32)h << 16) | w;
+            *q = *ot | 0x04000000;
+            *ot = (u_long)q << 8 >> 8;
+            q += 5;
+            setlen(q, 1);
+            q[1] = (tpage & 0x9FF) | 0xE1000200;
+            addPrim(ot, q);
+            q += 2;
+        } while (++i <= p->lastPicture);
+        tail = q;
+    }
+    setlen(tail, 1);
+    tail[1] = 0xE1000220;
+    addPrim(ot, tail);
+    return tail + 2;
+}
 
 extern int func_8011E7FC(void);
 extern u_long *func_800A8680(u_long *, int);

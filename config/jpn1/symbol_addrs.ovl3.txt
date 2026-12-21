@@ -16,3 +16,4 @@ DrawSync = 0x800A8194; // type:func absolute:True
 ovl3PaletteX = 0x8011E8F4;
 ovl3PaletteY = 0x8011E8F8;
 ovl3UploadRects = 0x8011E99C;
+drawScrollingPictures = 0x8011E474; // type:func
