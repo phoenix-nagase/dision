@@ -1,3 +1,8 @@
 relocateOffsetList = 0x80027338;
 uploadTim = 0x800271A0;
 uploadTimAt = 0x80027084;
+DrawSync = 0x800A8194;
+LoadImage = 0x800A8440;
+ClearOTagR = 0x800A8680;
+SpuReadDecodedData = 0x800A0E88;
+SpuIsTransferCompleted = 0x800A1308;

@@ -16,12 +16,10 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 #endif
 
 /* Used by this file alone; defined in another. */
-extern int (*D_80112790[])(void *);
 extern unsigned char *D_80112E1C;
 extern unsigned char D_80111784[];
 extern unsigned char D_80111A54[];
 extern unsigned char D_80112228[];
-extern int *D_8011278C;
 extern char *D_80112DAC;
 extern int D_80112BF4;
 extern void *D_800BCE5C;
@@ -39,15 +37,15 @@ void func_800FE1E8(void)
     int s1, f, r;
 
     s1 = func_8002B504();
-    f = D_80112790[D_80112DC4[0x99]](D_80112790);
+    f = discCheckSteps[((Ovl2Gs *)D_80112DC4)->discStep](discCheckSteps);
     if (f & 1)
-        D_80112DC4[0x99]++;
+        ((Ovl2Gs *)D_80112DC4)->discStep++;
     if (f & 2) {
         D_80112E1C[1] = 1;
         return;
     }
     if (f & 4)
-        D_80112DC4[0x99] = 1;
+        ((Ovl2Gs *)D_80112DC4)->discStep = 1;
     r = func_800FEEE0();
     if (r != 0)
         func_800DEDF0(0, 0xA000003);
@@ -413,41 +411,41 @@ void func_800FEE68(int a0)
 }
 
 int func_800FEEE0(void) {
-    return *D_8011278C;
+    return discCheck->result;
 }
 
 void func_800FEEF8(int arg)
 {
-    D_8011278C[2] = arg;
+    discCheck->entry = arg;
 }
 
-int func_800FEF08(void)
+int func_800FEF08(void *steps)
 {
-    int *p = (int *)D_8011278C;
+    DiscCheck *p = discCheck;
 
-    p[1] = 0;
-    p[0] = 0;
+    p->retry = 0;
+    p->result = 0;
     return 1;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FEF24);
 
-int func_800FF098(void)
+int func_800FF098(void *steps)
 {
     return func_8002B528() == 3;
 }
 
-int func_800FF0BC(void)
+int func_800FF0BC(void *steps)
 {
     int a;
-    int *p;
+    DiscCheck *p;
 
     a = func_8002B528();
     if (a != 1)
         return 0;
-    p = D_8011278C;
-    p[0] = a;
-    p[1] = a;
+    p = discCheck;
+    p->result = a;
+    p->retry = a;
     return 4;
 }
 

@@ -729,3 +729,13 @@ The player camera ignores mode changes while bit 0x800 is set. Otherwise a zero 
 Channel numbers must be below 32. A negative or inactive channel rejects the update. The previous message wraps from index 0 to 31 and retains its words at bytes 12 and 28. Object message dispatch selects a handler with bits 4 through 6 and reads the low nibble after the handler returns.
 
 Velocity and position dispatch each accept indices 0 through 3. Coordinate dispatch accepts 0 through 20, including repeated callbacks. The eleven eight-byte presets between the first two tables are separate from both. The parameter copy reads 20 bytes at offset 0x7C of the source block and stops immediately before the effect allocation mask. The allocator rejects a set sign bit, then takes the first slot whose two corresponding mask bits are not both set and sets both. Keep the two halfword flags in their original little-endian order when translating packed word writes to the callback pool.
+
+## Name entry, menu audio and stage selection
+
+The two name-entry keyboard pages each contain 51 eight-byte records. Each record holds signed X and Y coordinates and a four-byte label. The renderer draws the first 50 records. Cursor positions 50 and 51 have separate input handling. Preserve the spaces at zero coordinates and use the selected page for both drawing and input.
+
+Menu audio reads decoded CD samples with flag 5 and waits for the transfer. The reader returns a window starting at sample 100 when the read result is zero, otherwise at sample 0. The level calculation averages the absolute values of 100 samples per channel. Only channels 0 and 1 return usable pointers.
+
+The menu TIM list uploader passes the count twice, once in the list and once as a separate argument ignored by the resident relocation routine. It reuses a 64 KiB scratch buffer for compressed entries and waits for drawing to finish after each upload. The palette path preserves eight words from the TIM at byte 20 and fills the replacement buffer with 0xCE73CE73 before uploading a 16 by 8 rectangle. Preserve the buffer lifetime through DrawSync.
+
+Overlay 2 uses four entries per page. The selection index is four times the page plus the row. Selection resets the disc check step and stores the selected entry before advancing the page state byte. The 60 stage masks accept disc 1, disc 2 or either disc (3). Four callbacks share the check state. The following 0xFFFF word is outside that table.

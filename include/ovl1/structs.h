@@ -29,7 +29,7 @@ typedef struct {
 } Unk800DD9DC_2C;
 
 /* An entry of an Unk800DD9DC's f20: 12 bytes. */
-typedef struct { s16 f0; s16 f2; char pad4[8]; } Unk800DD9DC_20;
+typedef struct { s16 f0, f2, f4, f6, f8, fA; } Unk800DD9DC_20;
 
 /* 0x58 bytes. */
 typedef struct {
@@ -58,6 +58,16 @@ typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
 
 typedef struct { s16 f0; s16 f2; s16 f4; s16 f6; s32 f8; } Unk800DD9D0_7C;
 
+typedef struct {
+    s16 x, y, w, h;
+    u8 r, g, b, semi;
+} MenuBox;
+
+typedef struct {
+    s16 x, y;
+    char label[4];
+} MenuKey;
+
 /* 0xE4 bytes. */
 typedef struct {
     void *f0[2]; /* 0x2000 bytes each */
@@ -85,8 +95,7 @@ typedef struct {
     u8 f5F;
     u8 f60;
     char pad61[3];
-    void *f64;
-    void *f68;
+    MenuKey *pages[2];
     char pad6C[0xC];
     s32 f78;
     Unk800DD9D0_7C f7C;
@@ -161,17 +170,18 @@ typedef struct {
 /* The text drawing state, 0x4C bytes. */
 typedef struct {
     POLY_FT4 *f0[2]; /* 1000 packets each */
-    POLY_FT4 *f8;    /* the next free packet */
-    char padC[4];
+    POLY_FT4 *f8; /* next free packet */
+    u8 red, green, blue;
+    u8 fF;
     s32 f10;
-    void *f14[2];
-    char pad1C[4];
+    u_long *f14[2];
+    u_long *f1C;
     u16 f20;
     u16 f22;
     u16 f24;
-    char pad26[2];
-    u16 f28; /* the texture page, f2A the palette */
-    u16 f2A;
+    u16 f26;
+    u16 f28; /* texture page */
+    u16 f2A; /* palette */
     s16 f2C;
     s16 f2E;
     s16 f30;
@@ -182,12 +192,15 @@ typedef struct {
     u8 f39;
     u8 f3A;
     u8 f3B;
-    void *f3C;
+    u8 *f3C;
     u8 f40;
     u8 f41;
     u8 f42;
     u8 f43;
-    char pad44[8];
+    s16 f44;
+    s16 f46;
+    s16 f48;
+    char pad4A[2];
 } Unk800DDA58;
 
 
@@ -258,14 +271,6 @@ typedef struct {
     char pad5B[0xD0 - 0x5B];
     unsigned char fD0;
 } S_800DD9D0;
-
-typedef struct {
-    char pad0[0x20];
-    s16 f20;
-    s16 f22;
-    s16 f24;
-    s16 f26;
-} Unk800D7C40;
 
 /* A line to draw: the two ends, then the colour. */
 typedef struct { s16 x0, y0, x1, y1; u8 r, g, b, semi; } LineQ;

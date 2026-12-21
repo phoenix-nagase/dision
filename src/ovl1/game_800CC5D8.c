@@ -14,8 +14,8 @@ extern Unk800BCE50 *D_800BCE50;
 extern Unk800DD9DC *volatile D_800DD9DC;
 extern char D_800DCE68[];
 extern Unk800DDA18 *D_800DDA18;
-extern char D_800DCB30[];
-extern char D_800DCCC8[];
+extern MenuKey lowerKeys[51];
+extern MenuKey upperKeys[51];
 extern u32 menuArenaCursor;
 extern u32 menuArenaLast;
 extern u32 menuArenaBase;
@@ -35,7 +35,7 @@ s32 func_800CC5D8(void)
     for (i = 0; i < 2; i++) {
         D_800DD9D0->f0[i] = (void *)func_80027410(0x2000);
     }
-    func_800DA25C();
+    initMenuAudio();
     D_800DD9D0->fC = 1;
     D_800DD9D0->fE = 0;
     D_800DD9D0->f44 = 0;
@@ -49,8 +49,8 @@ s32 func_800CC5D8(void)
     D_800DD9D0->f5F = 0;
     D_800DD9D0->f60 = 0;
     D_800DD9D0->f5E = 0;
-    D_800DD9D0->f64 = D_800DCB30;
-    D_800DD9D0->f68 = D_800DCCC8;
+    D_800DD9D0->pages[0] = lowerKeys;
+    D_800DD9D0->pages[1] = upperKeys;
     D_800DD9D0->f5C = 0;
     D_800DD9D0->f5B = 0;
     D_800DD9D0->fD0 = 0;
@@ -71,7 +71,7 @@ s32 func_800CC764(void)
     D_800DD9D0->f44++;
     D_800DD9D0->f8 = D_800DD9D0->f0[D_800BCE60->f4];
     func_800DC9EC(ot + 1);
-    func_800D81F0(func_800DA6FC() + 1);
+    beginMenuText(func_800DA6FC() + 1);
     func_800D7C40(0x32, 0x12C);
     func_800D7C60(0x40, 0x40, 0x40);
     if (D_800DD9D0->f18 != 0) {
@@ -254,7 +254,7 @@ s32 func_800CCE98(void)
     D_800BCE48->f12 = 0;
     func_8002C6A8(0, 0);
     func_800DC810();
-    D_800DD9DC->f24 = relocateOffsetList(D_800DCE68);
+    D_800DD9DC->f24 = (s32)relocateOffsetList(D_800DCE68);
     if (D_800BCE60->f95C.f10 & 2) {
         func_800DA828(1);
     } else {
@@ -277,7 +277,7 @@ int func_800CCFA4(void)
     func_8002D96C(*(char **)(s0 + 0x20));
     func_8002DA94();
     *(s32 *)D_800DD9DC = *(s32 *)*(s32 *)s0;
-    D_800DD9DC->f24 = relocateOffsetList(*(char **)s0);
+    D_800DD9DC->f24 = (s32)relocateOffsetList(*(char **)s0);
     buildCardHeader((s32 **)(s0 + 4), *(s32 **)(s0 + 8));
     func_800D8BA8(*(s32 *)(s0 + 0x10));
     func_800D8CEC(*(s32 *)(s0 + 0x18));
@@ -295,7 +295,7 @@ s32 func_800CD07C(void)
             return func_800CCFA4();
         }
     }
-    func_800D81F0(D_800BCE60->f8);
+    beginMenuText(D_800BCE60->f8);
     func_800D7D08(7);
     func_800D7C88(-1);
     func_800D7CE4(1, 1, 1);
@@ -561,22 +561,6 @@ void func_800CE518(void)
     func_800DA49C(0xE);
 }
 
-/* One key of the name-entry keyboard. */
-typedef struct {
-    char pad0[4];
-    u8 ch;
-    char pad5[3];
-} Key800CE5AC;
-
-/* The view of the menu state that shows f64 and f68 as the two keyboard pages. */
-typedef struct {
-    char pad0[0x64];
-    Key800CE5AC *pages[2];
-} Pages800CE5AC;
-
-/* The letter under the cursor on the current page. */
-#define KEY_CH (((Pages800CE5AC *)D_800DD9D0)->pages[D_800DD9D0->f5C][D_800DD9D0->f5B].ch)
-
 /* Name entry: the cursor f5B runs over rows 0-13, 14-26, 27-38, 39-49 and the two keys 50, 51. */
 void func_800CE5AC(void)
 {
@@ -744,10 +728,10 @@ void func_800CE5AC(void)
             break;
         default:
             if (len < 8) {
-                if (KEY_CH == ' ' && len == 0) {
+                if (D_800DD9D0->pages[D_800DD9D0->f5C][D_800DD9D0->f5B].label[0] == ' ' && len == 0) {
                     func_8002DB4C(0x30);
                 } else {
-                    name[len++] = KEY_CH;
+                    name[len++] = D_800DD9D0->pages[D_800DD9D0->f5C][D_800DD9D0->f5B].label[0];
                     name[len] = 0;
                     func_8002DB4C(0x2F);
                 }
@@ -924,19 +908,11 @@ extern void func_8002BD5C(void);
 extern s32 func_800DA340(void);
 extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
-/* A flat box for func_800D9400. */
-typedef struct {
-    s16 x, y, w, h;
-    u8 r, g, b, semi;
-} Box800CF06C;
-
-extern TILE *func_800D9400(Box800CF06C *q, TILE *p, u_long *ot);
-
 void func_800CF06C(void)
 {
-    Box800CF06C bar;
+    MenuBox bar;
     s32 pad1[2]; /* FAKE(pad): frame size */
-    Box800CF06C gauge;
+    MenuBox gauge;
     s32 pad2[2]; /* FAKE(pad): frame size */
     u_long *ot;
     s32 v;
@@ -953,7 +929,7 @@ void func_800CF06C(void)
     gauge.r = 0xC8;
     gauge.g = 0xC8;
     gauge.b = 0xC8;
-    D_800DD9D0->f8 = func_800D9400(&gauge, D_800DD9D0->f8, func_800DA6FC());
+    D_800DD9D0->f8 = drawMenuBox(&gauge, D_800DD9D0->f8, func_800DA6FC());
     if (!(D_800BCE60->f39A & 1)) {
         if (soundOptionLine == 0) {
             func_800DA9A8(6, 0);
@@ -984,7 +960,7 @@ void func_800CF06C(void)
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
     bar.h = 0x40;
-    D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
+    D_800DD9D0->f8 = drawMenuBox(&bar, D_800DD9D0->f8, ot + 1);
     bar.x = 0x46;
     bar.y = 0xE5;
     if (soundOptionLine == 1) {
@@ -998,14 +974,14 @@ void func_800CF06C(void)
     }
     bar.w = D_800BCE60->f398 * 221 / 255;
     bar.h = 0x40;
-    D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
+    D_800DD9D0->f8 = drawMenuBox(&bar, D_800DD9D0->f8, ot + 1);
 
     bar.x = D_800BCE60->f399 * 221 / 255 + 0x45;
     bar.y = 0x133;
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
     bar.h = 0x40;
-    D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
+    D_800DD9D0->f8 = drawMenuBox(&bar, D_800DD9D0->f8, ot + 1);
     bar.x = 0x46;
     bar.y = 0x133;
     if (soundOptionLine == 2) {
@@ -1019,7 +995,7 @@ void func_800CF06C(void)
     }
     bar.w = D_800BCE60->f399 * 221 / 255;
     bar.h = 0x40;
-    D_800DD9D0->f8 = func_800D9400(&bar, D_800DD9D0->f8, ot + 1);
+    D_800DD9D0->f8 = drawMenuBox(&bar, D_800DD9D0->f8, ot + 1);
 
     if (D_800BCE60->input.f10 & 2) {
         if (soundOptionLine < 2) {

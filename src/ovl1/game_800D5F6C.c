@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libgpu.h"
+#include "psyq/libspu.h"
 #include "ovl1/structs.h"
 #include "ovl1/variables.h"
 #include "ovl1/functions.h"
@@ -741,7 +742,7 @@ void func_800D7C18(void)
 
 void func_800D7C40(s32 x, s32 y)
 {
-    Unk800D7C40 *p = (Unk800D7C40 *)D_800DDA58;
+    Unk800DDA58 *p = D_800DDA58;
     p->f20 = x;
     p->f24 = x;
     p->f22 = y;
@@ -750,9 +751,9 @@ void func_800D7C40(s32 x, s32 y)
 
 void func_800D7C60(s32 a, s32 b, s32 c)
 {
-    *(u8 *)&D_800DDA58->padC[0] = a;
-    *(u8 *)&D_800DDA58->padC[1] = b;
-    *(u8 *)&D_800DDA58->padC[2] = c;
+    D_800DDA58->red = a;
+    D_800DDA58->green = b;
+    D_800DDA58->blue = c;
 }
 
 void func_800D7C88(arg)
@@ -769,14 +770,14 @@ void func_800D7C88(arg)
 
 void func_800D7CD4(s32 arg0)
 {
-    *(u16 *)((char *)D_800DDA58 + 0x48) = (u16)arg0;
+    D_800DDA58->f48 = (u16)arg0;
 }
 
 void func_800D7CE4(s32 a, s32 b, s32 c)
 {
     D_800DDA58->f43 = a;
-    *(s16 *)((char *)D_800DDA58 + 0x44) = b;
-    *(s16 *)((char *)D_800DDA58 + 0x46) = c;
+    D_800DDA58->f44 = b;
+    D_800DDA58->f46 = c;
 }
 
 s32 func_800D7D08(s32 arg0)
@@ -906,46 +907,13 @@ void func_800D80C0(void)
     func_800D7C60(0x80, 0x80, 0x80);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D81F0);
-
-/* The text state with the fields that the shared layout keeps as padding. */
-typedef struct {
-    POLY_FT4 *f0[2];
-    POLY_FT4 *f8;
-    u8 fC;
-    u8 fD;
-    u8 fE;
-    u8 fF;
-    s32 f10;
-    void *f14[2];
-    u_long *f1C;
-    u16 f20;
-    u16 f22;
-    u16 f24;
-    u16 f26;
-    u16 f28;
-    u16 f2A;
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
-    s16 f32;
-    s16 f34;
-    s16 f36;
-    u8 f38;
-    u8 f39;
-    u8 f3A;
-    u8 f3B;
-    u8 *f3C;
-    u8 f40;
-    u8 f41;
-    u8 f42;
-    u8 f43;
-    s16 f44;
-    s16 f46;
-    s16 f48;
-} Unk800D82A4;
-
-#define TEXT ((Unk800D82A4 *)D_800DDA58)
+void beginMenuText(u_long *ot)
+{
+    D_800DDA58->f8 = D_800DDA58->f0[D_800BCE60->f4];
+    D_800DDA58->f1C = D_800DDA58->f14[D_800BCE60->f4];
+    ClearOTagR(D_800DDA58->f1C, 1);
+    addPrim(ot, D_800DDA58->f1C);
+}
 
 s32 func_800D82A4(u8 ch)
 {
@@ -954,19 +922,19 @@ s32 func_800D82A4(u8 ch)
     s16 u;
     u8 v;
 
-    idx = ch - TEXT->f3A;
-    row = idx / TEXT->f2C;
-    col = idx % TEXT->f2C;
-    u = col * TEXT->f38 + TEXT->f30 % 64 * 4;
-    v = row * TEXT->f39;
-    v += TEXT->f32 % 256;
-    setUVWH(TEXT->f8, u, v, TEXT->f38 - 1, TEXT->f39 - 1);
-    setSemiTrans(TEXT->f8, TEXT->f40);
-    TEXT->f8->r0 = TEXT->fC;
-    TEXT->f8->g0 = TEXT->fD;
-    TEXT->f8->b0 = TEXT->fE;
+    idx = ch - D_800DDA58->f3A;
+    row = idx / D_800DDA58->f2C;
+    col = idx % D_800DDA58->f2C;
+    u = col * D_800DDA58->f38 + D_800DDA58->f30 % 64 * 4;
+    v = row * D_800DDA58->f39;
+    v += D_800DDA58->f32 % 256;
+    setUVWH(D_800DDA58->f8, u, v, D_800DDA58->f38 - 1, D_800DDA58->f39 - 1);
+    setSemiTrans(D_800DDA58->f8, D_800DDA58->f40);
+    D_800DDA58->f8->r0 = D_800DDA58->red;
+    D_800DDA58->f8->g0 = D_800DDA58->green;
+    D_800DDA58->f8->b0 = D_800DDA58->blue;
     {
-        Unk800D82A4 *t = TEXT;
+        Unk800DDA58 *t = D_800DDA58;
 
         t->f8->tpage = getTPage(0, t->f41, t->f30, t->f32);
         t->f8->clut = t->f2A;
@@ -987,7 +955,7 @@ s32 func_800D82A4(u8 ch)
         }
     }
     {
-        Unk800D82A4 *t = TEXT;
+        Unk800DDA58 *t = D_800DDA58;
 
         addPrim(t->f1C, t->f8);
         if (t->f3B) {
@@ -996,7 +964,7 @@ s32 func_800D82A4(u8 ch)
             t->f20 += t->f38;
         }
     }
-    TEXT->f8++;
+    D_800DDA58->f8++;
     /* no value on this path: retail sets v0 only for the clipped glyph, and the caller reads neither */
 }
 
@@ -1060,7 +1028,28 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8BA8);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8C30);
+void uploadMenuTimList(int *list)
+{
+    int n;
+    int scratch;
+    int **items;
+    int *e;
+    int i;
+
+    n = *list;
+    scratch = (int)func_80027410(0x10000);
+    items = relocateOffsetList(list, *list);
+    for (i = 0; i < n; i++) {
+        e = items[i];
+        if (*e == 0x1A7A6C55) {
+            func_800AFD08(e, scratch);
+            e = (int *)scratch;
+        }
+        uploadTim(e);
+        DrawSync(0);
+    }
+    func_80027538(scratch);
+}
 
 void func_800D8CEC(s32 arg)
 {
@@ -1076,7 +1065,7 @@ void func_800D8CEC(s32 arg)
     {
         uploadTim((void *)arg);
     }
-    func_800A8194(0);
+    DrawSync(0);
     func_80027538(r);
 }
 
@@ -1095,11 +1084,38 @@ void func_800D8D64(void *a0, short a1, short a2, short a3, short a4)
     {
         uploadTimAt(a0, a1, a2, a3, a4);
     }
-    func_800A8194(0);
+    DrawSync(0);
     func_80027538(x);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8E38);
+void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
+{
+    RECT rect;
+    s32 scratch;
+    s32 *tim;
+    int i;
+
+    rect.x = 0x1B0;
+    rect.y = 0x38;
+    rect.w = 0x10;
+    rect.h = 8;
+    scratch = (int)func_80027410(0x10000);
+    if (*src == 0x1A7A6C55) {
+        func_800AFD08(src, scratch);
+        tim = (s32 *)scratch;
+        uploadTim(tim);
+    } else {
+        uploadTim(src);
+        tim = src;
+    }
+    for (i = 0; i < 8; i++) {
+        saved[i] = tim[i + 5];
+        gray[i] = 0xCE73CE73;
+    }
+    LoadImage(&rect, (u_long *)gray);
+    DrawSync(0);
+    func_80027538(scratch);
+}
 
 void func_800D8F34(void) {
 }
@@ -1211,7 +1227,22 @@ LINE_F4 *func_800D939C(Quad *q, LINE_F4 *p, u_long *ot)
     return func_800D9294(q, next, ot);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D9400);
+TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot)
+{
+    TILE *tile = p;
+    p++;
+    setTile(tile);
+    setSemiTrans(tile, q->semi);
+    tile->r0 = q->r;
+    tile->g0 = q->g;
+    tile->b0 = q->b;
+    tile->x0 = q->x;
+    tile->y0 = q->y;
+    tile->w = q->w;
+    tile->h = q->h;
+    addPrim(ot, tile);
+    return p;
+}
 
 POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot)
 {
@@ -1390,9 +1421,52 @@ void func_800DA0E0(void *a0)
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA1B8);
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA25C);
+typedef struct {
+    int fields[6];
+    SpuDecodedData samples;
+    int tail;
+} MenuAudio;
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA2A8);
+extern MenuAudio *D_800DDA60;
+
+void initMenuAudio(void)
+{
+    MenuAudio *p;
+
+    D_800DDA60 = func_80027410(sizeof(MenuAudio));
+    p = D_800DDA60;
+    p->fields[3] = 0x3FFF;
+    p->fields[1] = 0;
+    p->fields[2] = 0;
+    p->fields[0] = 0;
+    p->fields[4] = 0xFF;
+    p->fields[5] = 0;
+}
+
+short *menuChannelSamples(int channel)
+{
+    int half;
+    short *left, *right;
+    short *result;
+
+    half = SpuReadDecodedData(&D_800DDA60->samples, 5);
+    SpuIsTransferCompleted(1);
+    if (half == 0) {
+        left = D_800DDA60->samples.cd_left + 100;
+        right = D_800DDA60->samples.cd_right + 100;
+    } else {
+        left = D_800DDA60->samples.cd_left;
+        right = D_800DDA60->samples.cd_right;
+    }
+
+    if (channel == 0)
+        result = left;
+    else if (channel == 1)
+        result = right;
+    else
+        return (short *)1;
+    return result;
+}
 
 int func_800DA340(void)
 {
@@ -1404,8 +1478,8 @@ int func_800DA340(void)
 
     sum0 = 0;
     sum1 = 0;
-    p0 = func_800DA2A8(0);
-    p1 = func_800DA2A8(1);
+    p0 = menuChannelSamples(0);
+    p1 = menuChannelSamples(1);
 
     for (i = 0; i < 100; i++)
     {
@@ -1422,7 +1496,7 @@ void func_800DA418(s32 arg0)
     int i;
 
     D_800DDA68 = (unsigned char *)func_80027410(0xC);
-    *(s32 *)(D_800DDA68 + 8) = relocateOffsetList((char *)arg0);
+    *(s32 *)(D_800DDA68 + 8) = (s32)relocateOffsetList((char *)arg0);
     for (i = 0; i < 8; i++)
         D_800DDA68[i] = 0;
     func_800DA484(i);
@@ -1545,19 +1619,36 @@ u_long *func_800DA6FC(void)
     return *(u_long **)((char *)D_800DD9DC + 0x10);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA714);
+void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
+{
+    Unk800DD9DC *p;
+    if ((unsigned)id < 32) {
+        p = D_800DD9DC;
+        p->f20[id].fA = a;
+        p->f20[id].f4 = x;
+        p->f20[id].f6 = y;
+        p->f20[id].f8 = z;
+    }
+}
 
 void func_800DA77C(int a0)
 {
-    func_800DA714(a0, 1, 0, 0, 0);
+    setMenuSlot(a0, 1, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA7A8);
+void reverseMenuSlot(int id)
+{
+    Unk800DD9DC *d = D_800DD9DC;
+    int off = id * sizeof(*d->f20);
+    Unk800DD9DC_20 *p = (void *)(off + (unsigned)d->f20);
+
+    setMenuSlot(id, 2, p->f4, p->f6, (short)-p->f8);
+}
 
 s16 func_800DA800(int idx)
 {
     Unk800DD9DC *d = D_800DD9DC;
-    return *(s16 *)((char *)d->f20 + idx * 12 + 0xA);
+    return d->f20[idx].fA;
 }
 
 void func_800DA828(s32 arg0) {
@@ -2066,7 +2157,21 @@ done:
 void func_800DC5E4(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC5EC);
+void drawKeyboardPage(void)
+{
+    MenuKey *key = D_800DD9D0->pages[D_800DD9D0->f5C];
+    int i;
+
+    func_800D7D08(3);
+    func_800D7C88(2);
+    func_800D7CE4(1, 0x1E, 0x28);
+    func_800D7CD4(func_800DA8BC(0xF));
+    func_800D7C60(0x80, 0x80, 0x80);
+    for (i = 0; i < 50; i++) {
+        func_800D7C40(key[i].x, key[i].y);
+        func_800D8AA0(key[i].label);
+    }
+}
 
 void func_800DC694(void) {
 }

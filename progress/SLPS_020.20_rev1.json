@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 688324,
+"matched_code": 690352,
 "total_data": 1230095,
-"matched_data": 415103,
+"matched_data": 416011,
 "total_functions": 3049,
-"matched_functions": 2340,
+"matched_functions": 2352,
 "complete_code": 19992,
-"complete_data": 88667,
-"total_units": 373,
-"complete_units": 158,
-"fuzzy_match_percent": 70.38653468586388,
-"matched_code_percent": 70.38653468586388,
-"matched_data_percent": 33.74560501424687,
-"matched_functions_percent": 76.74647425385372,
+"complete_data": 89575,
+"total_units": 377,
+"complete_units": 161,
+"fuzzy_match_percent": 70.59391361256544,
+"matched_code_percent": 70.59391361256544,
+"matched_data_percent": 33.81942045126596,
+"matched_functions_percent": 77.14004591669399,
 "complete_code_percent": 2.044339005235602,
-"complete_data_percent": 7.208142460541666
+"complete_data_percent": 7.2819578975607575
 },
 "units": [
 {
@@ -29662,16 +29662,16 @@
 {
 "name": "ovl1/game_800D5F6C",
 "measures": {
-"fuzzy_match_percent": 84.19753086419753,
+"fuzzy_match_percent": 89.2955700798838,
 "total_code": 27540,
-"matched_code": 23188,
-"matched_code_percent": 84.19753086419753,
+"matched_code": 24592,
+"matched_code_percent": 89.2955700798838,
 "total_data": 168,
 "matched_data": 124,
 "matched_data_percent": 73.80952380952381,
 "total_functions": 106,
-"matched_functions": 88,
-"matched_functions_percent": 83.01886792452831,
+"matched_functions": 97,
+"matched_functions_percent": 91.50943396226415,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -29898,9 +29898,9 @@
 }
 },
 {
-"name": "func_800D81F0",
+"name": "beginMenuText",
 "size": 180,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148368880
 }
@@ -29946,9 +29946,9 @@
 }
 },
 {
-"name": "func_800D8C30",
+"name": "uploadMenuTimList",
 "size": 188,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148371504
 }
@@ -29970,9 +29970,9 @@
 }
 },
 {
-"name": "func_800D8E38",
+"name": "uploadMenuTimPalette",
 "size": 252,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148372024
 }
@@ -30042,9 +30042,9 @@
 }
 },
 {
-"name": "func_800D9400",
+"name": "drawMenuBox",
 "size": 196,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148373504
 }
@@ -30098,17 +30098,17 @@
 }
 },
 {
-"name": "func_800DA25C",
+"name": "initMenuAudio",
 "size": 76,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148377180
 }
 },
 {
-"name": "func_800DA2A8",
+"name": "menuChannelSamples",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148377256
 }
@@ -30202,9 +30202,9 @@
 }
 },
 {
-"name": "func_800DA714",
+"name": "setMenuSlot",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148378388
 }
@@ -30218,9 +30218,9 @@
 }
 },
 {
-"name": "func_800DA7A8",
+"name": "reverseMenuSlot",
 "size": 88,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148378536
 }
@@ -30450,9 +30450,9 @@
 }
 },
 {
-"name": "func_800DC5EC",
+"name": "drawKeyboardPage",
 "size": 168,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148386284
 }
@@ -30553,6 +30553,43 @@
 "ovl1"
 ],
 "source_path": "src/ovl1/game_800D5F6C.c"
+}
+},
+{
+"name": "ovl1/keyboard",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 816,
+"matched_data": 816,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 816,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 816,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/keyboard.c"
 }
 },
 {
@@ -30741,43 +30778,6 @@
 }
 },
 {
-"name": "ovl1/data/10B48.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 816,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 816,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl1",
-"progress_categories": [
-"ovl1"
-],
-"auto_generated": true
-}
-},
-{
 "name": "ovl1/data/10E80.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -30923,6 +30923,80 @@
 "ovl1"
 ],
 "auto_generated": true
+}
+},
+{
+"name": "ovl2/disc_state",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 12,
+"matched_data": 12,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 12,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 12,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/disc_state.c"
+}
+},
+{
+"name": "ovl2/disc_steps",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 80,
+"matched_data": 80,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 80,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 80,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/disc_steps.c"
 }
 },
 {
@@ -35342,16 +35416,16 @@
 {
 "name": "ovl2/game_800FD028",
 "measures": {
-"fuzzy_match_percent": 58.01056338028169,
+"fuzzy_match_percent": 71.74295774647888,
 "total_code": 4544,
-"matched_code": 2636,
-"matched_code_percent": 58.01056338028169,
+"matched_code": 3260,
+"matched_code_percent": 71.74295774647888,
 "total_data": 20,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 15,
-"matched_functions": 10,
-"matched_functions_percent": 66.66666666666667,
+"matched_functions": 13,
+"matched_functions_percent": 86.66666666666667,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -35384,9 +35458,9 @@
 }
 },
 {
-"name": "func_800FD48C",
+"name": "drawPagedTexture",
 "size": 424,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148521100
 }
@@ -35408,9 +35482,9 @@
 }
 },
 {
-"name": "func_800FD770",
+"name": "uploadPageRow",
 "size": 96,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148521840
 }
@@ -35480,9 +35554,9 @@
 }
 },
 {
-"name": "func_800FE180",
+"name": "selectPageEntry",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148524416
 }
@@ -37016,7 +37090,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 5852,
+"total_data": 4088,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -37032,7 +37106,81 @@
 "sections": [
 {
 "name": ".data",
-"size": 5852,
+"size": 4088,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl2/data/467B8.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 1664,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 1664,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl2/data/46E44.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -37808,21 +37956,21 @@
 "name": "Overlays",
 "measures": {
 "total_code": 66856,
-"matched_code": 59240,
+"matched_code": 60644,
 "total_data": 5481,
-"matched_data": 2401,
+"matched_data": 3217,
 "total_functions": 271,
-"matched_functions": 251,
+"matched_functions": 260,
 "complete_code": 0,
-"complete_data": 76,
+"complete_data": 892,
 "total_units": 14,
-"complete_units": 4,
-"fuzzy_match_percent": 88.60835227952614,
-"matched_code_percent": 88.60835227952614,
-"matched_data_percent": 43.805874840357596,
-"matched_functions_percent": 92.619926199262,
+"complete_units": 5,
+"fuzzy_match_percent": 90.70838817757569,
+"matched_code_percent": 90.70838817757569,
+"matched_data_percent": 58.69366903849662,
+"matched_functions_percent": 95.9409594095941,
 "complete_code_percent": 0.0,
-"complete_data_percent": 1.3866082831600073
+"complete_data_percent": 16.274402481299035
 }
 },
 {
@@ -37830,21 +37978,21 @@
 "name": "Overlays",
 "measures": {
 "total_code": 245736,
-"matched_code": 201248,
+"matched_code": 201872,
 "total_data": 44644,
-"matched_data": 2316,
+"matched_data": 2408,
 "total_functions": 645,
-"matched_functions": 566,
+"matched_functions": 569,
 "complete_code": 0,
-"complete_data": 1000,
-"total_units": 25,
-"complete_units": 8,
-"fuzzy_match_percent": 81.89601849138913,
-"matched_code_percent": 81.89601849138913,
-"matched_data_percent": 5.1877071946958155,
-"matched_functions_percent": 87.75193798449612,
+"complete_data": 1092,
+"total_units": 29,
+"complete_units": 10,
+"fuzzy_match_percent": 82.14994953934304,
+"matched_code_percent": 82.14994953934304,
+"matched_data_percent": 5.393781919182869,
+"matched_functions_percent": 88.21705426356588,
 "complete_code_percent": 0.0,
-"complete_data_percent": 2.2399426574679686
+"complete_data_percent": 2.446017381955022
 }
 },
 {

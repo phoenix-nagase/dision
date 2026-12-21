@@ -11,7 +11,6 @@ struct S_8010B400 { short f0, f; u8 f4, f5, f6, f7; };
 extern struct S_8010B400 D_8010B400[];
 extern char *D_80112E00;
 extern unsigned char *D_80112E04;
-extern unsigned char D_80112750[];
 extern char *D_80112DB8;
 extern unsigned char D_8010B368[];
 struct S12 {
@@ -1831,7 +1830,6 @@ void func_800F1C8C(void *arg) {
 }
 
 extern RECT D_800CCF68;
-int func_800FD48C(int a0, int a1, char *a2, char *a3);
 int func_800EF4F4(void);
 
 #define F1D_GS ((Ovl2Gs *)D_80112DC4)
@@ -1863,8 +1861,9 @@ void func_800F1D04(void *arg)
             func_800FD408(0x10);
         if (F1D_GS->f128 == 0) {
             for (i = 0; i < *(int *)(F1D_VW + 0x1650); i++) {
-                F1D_GS->f274 = func_800FD48C(F1D_GS->f274, *(int *)((char *)F1D_GS + 8) + 8,
-                                             F1D_VW + 0x1654 + i * 8, F1D_VW + 0x1674 + i * 8);
+                F1D_GS->f274 = (int)drawPagedTexture(
+                    (POLY_FT4 *)F1D_GS->f274, (u_long *)(*(int *)((char *)F1D_GS + 8) + 8),
+                    (RECT *)(F1D_VW + 0x1654 + i * 8), (RECT *)(F1D_VW + 0x1674 + i * 8));
             }
         }
     }
@@ -2255,7 +2254,7 @@ void func_800F2EB0(void)
 
     r = func_8002B504();
     if (r == 1) {
-        t = D_80112750[*(short *)(D_800BCE60 + 0x38C)];
+        t = stageDiscMask[*(short *)(D_800BCE60 + 0x38C)];
         if (t == r || t == 3)
             goto A; /* FAKE(goto): the t == 1 and r == 2 tests share the call block A; the labels sit inside later blocks */
         func_8002B428();
@@ -2263,7 +2262,7 @@ void func_800F2EB0(void)
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = r;
         goto bump;
     } else if (r == 2) {
-        if ((unsigned)(D_80112750[*(short *)(D_800BCE60 + 0x38C)] - 2) < 2) {
+        if ((unsigned)(stageDiscMask[*(short *)(D_800BCE60 + 0x38C)] - 2) < 2) {
 A:
             func_800DEDF0(0, 3);
             ((Ovl2Gs *)D_80112DC4)->f7C = 0;
@@ -2317,7 +2316,7 @@ void func_800F30D4(void)
     one = 1;
     x = 2;
     if (r == one) {
-        v = D_80112750[*(short *)(D_800BCE60 + 0x38C)];
+        v = stageDiscMask[*(short *)(D_800BCE60 + 0x38C)];
         if (v == one)
             goto A; /* FAKE(goto): both arms share the call tail; the label sits inside the second test */
         x = 3;
@@ -2326,7 +2325,7 @@ void func_800F30D4(void)
         goto B;
     }
     if (r == 2) {
-        v = D_80112750[*(short *)(D_800BCE60 + 0x38C)];
+        v = stageDiscMask[*(short *)(D_800BCE60 + 0x38C)];
         if ((unsigned)(v - 2) < 2) {
 A:
             func_800DEDF0(0, 3);
