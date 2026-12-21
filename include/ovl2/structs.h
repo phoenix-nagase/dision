@@ -784,4 +784,12 @@ typedef struct {
     short s56;
 } LocalS_800FC764;
 
+/* The record D_80112DF8 points to: page and item bytes, state flags and the packet cursor. */
+typedef struct {
+    u8 f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, fA, padB;
+    int fC;
+    int packetBuffers[2];
+    short f18, f1A;
+} Ovl2Df8;
+
 #endif

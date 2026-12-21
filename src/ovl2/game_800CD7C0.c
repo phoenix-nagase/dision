@@ -481,9 +481,6 @@ void func_800CED38(void)
 }
 
 extern void func_800E18B8(void);
-extern void func_800E1334(void);
-extern void func_800E14D0(void);
-extern int func_800E1258(void);
 
 void stepMenuChoice(void)
 {

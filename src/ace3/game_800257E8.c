@@ -360,7 +360,7 @@ int func_800265F0(short *a0, short *a1)
     return *a0 - *a1;
 }
 
-int func_80026628(int a0)
+int func_80026628(short *modes)
 {
     unsigned i;
     int *p;
@@ -369,7 +369,7 @@ int func_80026628(int a0)
     p = D_800B01C4;
     for (;;)
     {
-        if (func_800265F0((short *)a0, (short *)p[1]) == 0)
+        if (func_800265F0(modes, (short *)p[1]) == 0)
             return p[0];
         i = i + 1;
         if (i < 2)

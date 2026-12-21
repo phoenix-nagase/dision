@@ -94,8 +94,6 @@ s32 func_800267F0(u8 *arg0)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_8002685C);
-
 typedef struct {
     u8 f0;
     u8 f1;
@@ -122,7 +120,109 @@ _Static_assert(sizeof(PadSample) == 26, "input stride");
 _Static_assert(__builtin_offsetof(GamePadSlot, retry) == 14, "pad retry flag");
 #endif
 
-int func_8002685C(GamePadSlot *slot);
+int func_8002685C(GamePadSlot *slot)
+{
+    int port;
+    int device;
+    int mainMode;
+    int result;
+    u8 alignCount;
+    u8 numActs;
+    int numModes;
+    int state;
+    int modeId;
+    int extendedId;
+    int i;
+    int j;
+    int count;
+    int value;
+    short modes[8];
+    u8 actuator[3];
+
+    port = slot->id;
+    result = 0;
+    state = PadGetState(port);
+    modeId = PadInfoMode(port, 1, 0);
+    extendedId = PadInfoMode(port, 2, 0);
+    slot->padState = state;
+    if (state == 0) {
+        ((PadSample *)slot->input)->f0 = 0;
+        ((PadSample *)slot->input)->f1 = 0;
+        ((PadSample *)slot->input)->mode = 0;
+        slot->state = 0;
+        return result;
+    }
+    switch (slot->state) {
+    case 0:
+        if (state == 2) {
+            ((PadSample *)slot->input)->f0 = func_80026694(modeId);
+            ((PadSample *)slot->input)->f1 = *(u8 *)&D_800BCB84->mode & 1;
+            PadSetAct(port, slot->input + 2, 2);
+            result = modeId;
+            ((PadSample *)slot->input)->mode = extendedId;
+            break;
+        }
+        if (state == 6) {
+            numModes = PadInfoMode(port, 4, -1);
+            for (i = 7; i >= 0; i--) {
+                modes[i] = 0;
+            }
+            for (i = 0; i < numModes && i < 7; i++) {
+                modes[i] = PadInfoMode(port, 4, i);
+            }
+            device = func_80026628(modes);
+            mainMode = func_80026700(device);
+            value = func_80026754(device);
+            ((PadSample *)slot->input)->f0 = device;
+            PadSetMainMode(port, mainMode, value);
+            ((PadSample *)slot->input)->f1 = 0;
+            slot->state = 1;
+        }
+        break;
+    case 1:
+        if (state == 6) {
+            alignCount = 0;
+            slot->actuatorMap[5] = 0xFF;
+            slot->actuatorMap[4] = 0xFF;
+            slot->actuatorMap[3] = 0xFF;
+            slot->actuatorMap[2] = 0xFF;
+            slot->actuatorMap[1] = 0xFF;
+            slot->actuatorMap[0] = 0xFF;
+            numActs = PadInfoAct(port, -1, 0);
+            for (i = 0; i < numActs && i < 6; i++) {
+                actuator[0] = PadInfoAct(port, i, 1);
+                actuator[1] = PadInfoAct(port, i, 2);
+                actuator[2] = PadInfoAct(port, i, 3);
+                value = func_800267F0(actuator);
+                if (value) {
+                    slot->actuatorMap[alignCount++] = i;
+                }
+                ((PadSample *)slot->input)->f1 |= value;
+            }
+            PadSetActAlign(port, slot->actuatorMap);
+            slot->state = 2;
+        }
+        break;
+    case 2:
+        if (state == 6) {
+            count = 0;
+            value = ((PadSample *)slot->input)->f1;
+            for (j = 0; j < 6; j++) {
+                if ((value >> j) & 1) {
+                    count++;
+                }
+            }
+            PadSetAct(port, slot->input + 2, count);
+            result = modeId;
+            ((PadSample *)slot->input)->mode = extendedId;
+        }
+        break;
+    default:
+        slot->state = 0;
+        return result;
+    }
+    return result;
+}
 
 void decodePadPacket(u16 *packet, GamePadSlot *slot)
 {
@@ -741,11 +841,60 @@ char *formatInteger(unsigned long long value, int flags, int precision, int base
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027E80);
+s32 func_80027E80(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 precision, s32 length)
+{
+    int contentWidth;
+    int fieldWidth;
+    int index;
+    int octalPrefix = ((u32)flags >> 9 & 1);
+    int hasSign = (sign != 0);
+
+    contentWidth = octalPrefix + (length + hasSign);
+    if (flags & 0x180)
+        contentWidth += 2;
+
+    fieldWidth = contentWidth;
+    if (fieldWidth < precision)
+        fieldWidth = precision;
+
+    if (!(flags & 0x60)) {
+        for (index = fieldWidth; index < width; index++)
+            func_80027C24(' ', out);
+    }
+
+    if (sign != 0) {
+        func_80027C24(sign, out);
+    } else if (flags & 0x380) {
+        func_80027C24('0', out);
+        if (flags & 0x80)
+            func_80027C24('x', out);
+        else if (flags & 0x100)
+            func_80027C24('X', out);
+        else if (flags & 0x400)
+            func_80027C24('b', out);
+    }
+
+    if ((flags & 0x60) == 0x40) {
+        for (index = fieldWidth; index < width; index++)
+            func_80027C24('0', out);
+    }
+
+    for (index = contentWidth; index < precision; index++)
+        func_80027C24('0', out);
+
+    for (index = length; index-- > 0;)
+        func_80027C24((u8)*digits++, out);
+
+    if (flags & 0x20) {
+        for (index = fieldWidth; index < width; index++)
+            func_80027C24(' ', out);
+    }
+
+    return fieldWidth >= width ? fieldWidth : width;
+}
 
 extern u8 D_800BCA55[];
 extern char D_800BCB9C[];
-s32 func_80027E80(void *st, char *s, s32 flags, s32 sign, s32 width, s32 prec, s32 len);
 char *memchr(char *, int, int);
 
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])

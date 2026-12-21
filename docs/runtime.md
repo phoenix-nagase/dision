@@ -1177,3 +1177,31 @@ and heap rewind. The frame buffers, ordering tables and scene allocations
 also store addresses at four-byte strides. Do not widen these fields in
 place. A host port needs an address translation step at each access and
 must preserve the arena overlap described above.
+
+## Resident field output and overlay menu drawing
+
+The resident formatter at 80028074 passes a byte span to 80027E80.
+Precision sets a minimum length including the sign and prefix. Zero padding
+follows the sign. Left alignment wins over zero padding. The helper counts
+the prefix bits even when a sign suppresses prefix output. Bit 0x400 alone
+does not enter the prefix branch. Preserve the returned width separately
+from the number of bytes actually written.
+
+Overlay 2 routine 800E2124 draws a 128 by 4 strip, advances the counter at
+D_80112DC0 + 0x60 by one and draws 20 small tiles. Each consumes two random
+values, horizontal first. Both vertical offsets use a 156-row range.
+
+The first callback in D_8010B358 (800EB9EC) allocates a 28-byte menu record
+and two 0x2000-byte packet buffers. The context word at offset 4 selects the initial
+cursor at record offset 0x0C. The two buffer addresses at 0x10 and 0x14
+remain separate from that mutable cursor. Byte 8 starts at one. The setup
+leaves byte 11 untouched.
+
+The resident packet decoder calls 8002685C for a new device or a retry.
+A disconnect clears the device mapping, actuator mask, extended ID and
+setup phase. Pad state 2 in phase zero binds two output bytes immediately.
+State 6 advances one phase per poll through mode selection, actuator
+alignment and binding. The mode list has room for seven entries and a zero
+terminator. Alignment records up to six recognized actuator indices in
+discovery order, with unused slots set to 0xFF. Binding counts distinct
+bits in the low six mask bits. A zero result keeps the decoder waiting.

@@ -99,6 +99,7 @@ typedef struct {
 extern Ovl2List *D_80112DBC;
 extern char D_800CCE40[];
 
+#define DF8 ((Ovl2Df8 *)D_80112DF8)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_DF0 D_80112DF0
@@ -4441,7 +4442,30 @@ void func_800E1F94(int a, int b)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E2124);
+void func_800E2124(void)
+{
+    int i;
+    int x;
+    int r;
+    Unk80112DC4_16C *rec;
+
+    func_800E1118(0);
+    drawMenuTile((short)((u16)OVL2_GS->records[0][1].f4 + 0xE),
+                  (short)(D_80112DC0[0x18] % 156 + (OVL2_GS->records[0][1].f6 + 0xFC)),
+                  0x80, 4, 1);
+    func_800E1118(3);
+    D_80112DC0[0x18] += 1;
+    for (i = 0; i < 0x14; i++) {
+        r = func_800ADD48();
+        rec = OVL2_GS->records[0];
+        x = (short)((u16)rec[1].f4 + (unsigned)(r % 128 + 14));
+        drawMenuTile(x, (short)(OVL2_GS->records[0][1].f6 + func_800ADD48() % 156 + 0xFC), 1, 2, 1);
+    }
+    func_800E1118(2);
+    func_800E1334();
+    func_800E14D0();
+    func_800E1258();
+}
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, scripts) == 0x160, "script banks");
@@ -7722,7 +7746,43 @@ int func_800EB98C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800EB9EC);
+void func_800EB9EC(void)
+{
+    int i, cursor;
+
+    OVL2_GS->f86 += 1;
+    D_80112DF8 = (unsigned char *)func_80027410(sizeof(Ovl2Df8));
+    for (i = 0; i < 2; i++) {
+        DF8->packetBuffers[i] = func_80027410(0x2000);
+    }
+    cursor = DF8->packetBuffers[OVL2_CX->f4];
+    DF8->fC = cursor;
+    DF8->f0 = 0;
+    DF8->f1 = 0;
+    DF8->f2 = 0;
+    DF8->f3 = 0;
+    DF8->f4 = 0;
+    DF8->f5 = 0;
+    DF8->f6 = 0;
+    DF8->f7 = 0;
+    DF8->f8 = 1;
+    DF8->f9 = 0;
+    DF8->fA = 0;
+    DF8->f18 = 0;
+    DF8->f1A = 0;
+    func_80100FAC();
+    setDrawScriptBank(D_80112DC4[0x158 / 4], 0xC, 1);
+    func_800DEDF0(0, 0);
+    func_800DEDF0(1, 0);
+    func_800DEDF0(2, 0);
+    func_800ECDA8(D_80112DC4[0xAC / 4]);
+    func_800ECDA8(*(int *)(D_80112DC4[0x18 / 4] + 0x18));
+    func_800E3E3C();
+    func_800E3FCC();
+    func_800E25D4();
+    func_800DEE08(0xF, 1, 0, 0x14);
+    func_800FF19C(*(int *)(D_80112DA8 + 0x14) != 0 ? 3 : 0);
+}
 
 int func_800EBBD0(void)
 {
