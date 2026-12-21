@@ -10,6 +10,8 @@
 _Static_assert(__builtin_offsetof(Unk800BCF90, params) == 0x3950, "effect settings");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3968) == 0x3968, "effect pool");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f3B28) == 0x3B28, "effect pool end");
+_Static_assert(sizeof(Unk800BCF90_3968) == 0x1C, "effect line stride");
+_Static_assert(__builtin_offsetof(Unk800BCF90, packedNoise) == 0x420, "packed noise");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f5C8) == 0x5C8, "effect pool +0x5C8");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f600) == 0x600, "effect pool +0x600");
 _Static_assert(__builtin_offsetof(Unk800BCF90, f1098) == 0x1098, "effect pool +0x1098");
@@ -286,7 +288,71 @@ void func_800804B8(VECTOR *x, int a1, int a2)
     func_80080140(x, a1, a2);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080534);
+void func_80080534(s32 *a0, s32 *a1)
+{
+    s32 x = a0[0];
+    s32 y = a0[1];
+    s32 z = a0[2];
+    Unk800BCF90_60C *p;
+    Unk800BCF90_33C0 *q;
+    int i;
+    int bx, by, bz;
+    int r, speed;
+    int r2, vertical;
+    Unk800BCF90_1098 *e;
+
+    p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (p) {
+        p->f0 = 0xEFFFF;
+        p->f4 = x;
+        p->f8 = y;
+        p->fC = z;
+        p->f16 = 0;
+        *(s32 *)&p->f18 = 0x1000100;
+    }
+    q = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (q) {
+        r2 = rand();
+        *(s16 *)q = 0;
+        *((s16 *)q + 1) = (r2 & 3) + 9;
+        q->f4 = x;
+        q->f8 = y;
+        q->fC = z;
+        q->f14 = 0;
+        q->f16 = (r2 & 0x3F) + 0x190;
+    }
+    bx = a1[0] >> 9;
+    by = a1[1] >> 9;
+    bz = (a1[2] >> 9) - 0x80;
+    i = 0;
+    do {
+        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (!e)
+            break;
+        e->f0 = 0;
+        e->f2 = i + 0x20;
+        r = rand();
+        e->f4 = x + (((r & 0xFF) - 0x80) * 256);
+        e->f8 = y + ((((r >> 3) & 0xFF) - 0x80) * 256);
+        e->fC = z + ((((r >> 6) & 0xFF) - 0x80) * 256);
+        r = (r >> 8) | (r << 7);
+        speed = bx - 0x80;
+        e->f10 = speed + (r & 0xFF);
+        vertical = ((r >> 3) & 0xFF) - 0x100;
+        e->f12 = by + vertical;
+        e->f14 = bz + ((r >> 6) & 0xFF);
+        if (i < 2) {
+            e->f16 = 0x93;
+            e->f18 = 0x1504;
+            e->f1A = (r & 0x1F) + 0xF0;
+        } else {
+            e->f16 = 0x188;
+            e->f18 = 0;
+            e->f1A = i + 0x14;
+        }
+        i++;
+    } while (i < 8);
+}
 
 void func_8008074C(void *a, void *b, int c)
 {
@@ -1575,7 +1641,70 @@ void func_8008350C(void *a0, void *a1)
     func_800833C8(a0, a1);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80083554);
+void func_80083554(s32 *a0, int a1)
+{
+    Unk800BCF90_1098 *p;
+    s32 x = a0[0];
+    s32 y = a0[1];
+    s32 z = a0[2];
+    s32 base = y - 0x41A000;
+    s32 height;
+    s32 i;
+    s32 velocity;
+    s32 size;
+    int nextVelocity;
+    int nextSize;
+    int r, speed, life;
+    int first;
+
+    p = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+    if (p) {
+        first = rand();
+        p->f0 = 10;
+        p->f2 = (first & 0xF) + 0x28;
+        p->f10 = first & 0x3F;
+        p->f12 = -0x160;
+        p->f14 = (first >> 6) & 0x3F;
+        p->f16 = 0x85;
+        p->f4 = x;
+        p->f8 = base;
+        p->fC = z;
+        p->f18 = 0x1804;
+        p->f1A = (first & 0x7F) + 0xC8;
+    }
+    height = base;
+    if (a1) {
+        velocity = -0x140;
+        size = 0xC8;
+        i = 0;
+        do {
+            p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+            if (!p)
+                break;
+            r = rand();
+            p->f0 = -1;
+            life = (r & 3) + 0x10;
+            p->f2 = i * 4 + life;
+            p->f4 = x + (((r & 0xFF) - 0x80) * 256);
+            p->f8 = height + ((((r >> 3) & 0xFF) - 0x80) * 256);
+            p->fC = z + ((((r >> 6) & 0xFF) - 0x80) * 256);
+            r = (r >> 8) | (r << 7);
+            p->f10 = (r & 0xFF) - 0x80;
+            speed = velocity - 0x80;
+            p->f12 = speed + ((r >> 3) & 0xFF);
+            p->f14 = ((r >> 6) & 0xFF) - 0x80;
+            p->f16 = 0x85;
+            p->f18 = 0x100;
+            p->f1A = size + (r & 0x3F);
+            height -= 0x50000;
+            nextVelocity = velocity - 0x60;
+            velocity = nextVelocity - (r & 0xF);
+            nextSize = size + 0x46;
+            size = nextSize + (r & 7);
+            i++;
+        } while (i < 5);
+    }
+}
 
 void func_80083764(int *a, int unused)
 {
@@ -2156,7 +2285,7 @@ void func_80084A6C(void)
     s16 a0;
     u16 a1;
 
-    func_80084B84(D_800BCF90 = func_80027410(0x3B54));
+    initEffectNoise(D_800BCF90 = func_80027410(0x3B54));
     func_8008B178((char *)D_800BCF90 + 0x5C8);
     copyEffectParams((char *)D_800BCF90 + 0x3948);
     func_800849EC();
@@ -2195,7 +2324,25 @@ void func_80084A6C(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80084B84);
+void initEffectNoise(Unk800BCF90 *p)
+{
+    s32 i;
+    s32 x, y, z;
+
+    for (i = 0; i < 0x210; i++) {
+        x = rand();
+        if (rand() & 1)
+            x = -x;
+        p->noise[i] = x;
+    }
+    for (i = 0; i < 0x6A; i++) {
+        x = ((rand() & 0x7FF) + (rand() & 0x7FF) + (rand() & 0x7FF) + (rand() & 0x7FF)) >> 2;
+        y = ((rand() & 0x7FF) + (rand() & 0x7FF) + (rand() & 0x7FF) + (rand() & 0x7FF)) >> 2;
+        z = ((rand() & 0x7FF) + (rand() & 0x7FF) + (rand() & 0x7FF) + (rand() & 0x7FF)) >> 2;
+        p->packedNoise[i] = ((x - 0x400) & 0x7FF) | (((y - 0x400) & 0x7FE) << 10)
+            | ((u32)(z - 0x400) << 21);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80084D04);
 
@@ -3282,7 +3429,50 @@ void func_80087168(int x, int y, int z, int arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008721C);
+void func_8008721C(s32 x, s32 y, s32 z)
+{
+    Unk800BCF90_1098 *e;
+    s32 r;
+    s32 i;
+    s32 k, life;
+
+    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (e != 0) {
+        r = rand();
+        *(s32 *)e = 0x28FFFF;
+        e->f16 = 0x86;
+        e->f10 = ((r >> 2) & 0x7F) - 0x40;
+        e->f12 = -0xF0;
+        e->f14 = ((r >> 5) & 0x7F) - 0x40;
+        e->f18 = 0x210;
+        e->f4 = x;
+        e->f8 = y;
+        e->fC = z;
+        e->f1A = (r & 0x7F) + 0x1B4;
+    }
+    k = -0x64;
+    for (i = 0; i < 5;) {
+        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (e == 0)
+            break;
+        r = rand();
+        e->f0 = -1;
+        life = (r & 1) + 0x12;
+        e->f2 = i + life;
+        e->f4 = x + (((r & 0xFF) - 0x80) * 2048);
+        e->f8 = y + ((((r >> 3) & 0xFF) - 0x80) * 2048);
+        e->fC = z + ((((r >> 6) & 0xFF) - 0x80) * 2048);
+        r = rand();
+        e->f12 = k;
+        k -= 0x50;
+        e->f10 = (r & 0xFF) - 0x80;
+        e->f14 = ((r >> 7) & 0xFF) - 0x80;
+        e->f16 = 0x85;
+        e->f18 = 0x100;
+        e->f1A = ((unsigned)i << 6) + (((r >> 4) & 0x7F) + 0x74);
+        i++;
+    }
+}
 
 void func_800873E0(s32 x, s32 y, s32 z)
 {
@@ -3646,7 +3836,54 @@ void func_800881BC(int a0, int a1, int a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80088254);
+void func_80088254(s32 x, s32 y, s32 z)
+{
+    Unk800BCF90_1098 *e;
+    s32 r;
+    s32 i;
+    s32 life, px, py, pz;
+
+    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (e != 0) {
+        r = rand();
+        e->f0 = ~(r & 3);
+        e->f2 = (r & 0x1F) + 0x20;
+        e->f4 = x + (((r & 0xFF) - 0x80) * 4096);
+        e->f8 = y + ((((r >> 3) & 0xFF) - 0x80) * 4096);
+        e->fC = z + ((((r >> 6) & 0xFF) - 0x80) * 4096);
+        r = rand();
+        e->f10 = (r & 0x7F) - 0x40;
+        e->f12 = ((r >> 3) & 0x7F) - 0x140;
+        e->f14 = ((r >> 6) & 0x7F) - 0x40;
+        e->f16 = 0x84;
+        e->f18 = 0x210;
+        e->f1A = (r & 0xFF) + 0x258;
+    }
+    i = 0;
+    do {
+        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (e == 0)
+            break;
+        r = rand();
+        i++;
+        life = (r & 0x1F) + 0x30;
+        px = x + (((r & 0xFF) - 0x80) * 4096);
+        py = y + ((((r >> 3) & 0xFF) - 0x80) * 4096);
+        pz = z + ((((r >> 6) & 0xFF) - 0x80) * 4096);
+        r = (r >> 8) | (r << 7);
+        e->f0 = 8;
+        e->f2 = life;
+        e->f4 = px;
+        e->f8 = py;
+        e->fC = pz;
+        e->f10 = (r & 0x7F) - 0x40;
+        e->f12 = ((r >> 3) & 0x7F) - 0x230;
+        e->f14 = ((r >> 6) & 0x7F) - 0x40;
+        e->f16 = 0x8D;
+        e->f18 = 0x1804;
+        e->f1A = (r & 0xFF) + 0x2BC;
+    } while (i < 3);
+}
 
 void func_80088454(s32 c, Unk800BCF90_36C4 *r)
 {
@@ -3726,9 +3963,58 @@ void func_800885DC(s32 x, s32 y, s32 z)
     }
 }
 
-void func_80088748(int, Unk800BCF90_36C4 *);
+void func_80088748(int age, Unk800BCF90_36C4 *p)
+{
+    int i, offset, x, y, z, r, py, px, pz, k;
+    Unk800BCF90_1098 *q;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80088748);
+    if (age == 0x50 && (D_800BCE54->f0 & 2)) {
+        func_8002F460(0x18, &p->f4, 1);
+    }
+    if ((unsigned)(age - 0x50) < 0x10) {
+        k = age - 0x50;
+        offset = k * 225 << 11;
+        z = p->fC;
+        x = p->f4 - offset;
+        y = p->f8 + 0x3E8000;
+        for (i = 0; i < 4; i++) {
+            q = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+            if (q == 0)
+                break;
+            r = rand();
+            q->f0 = -1;
+            q->f2 = (r & 0xF) + 0x14;
+            q->f4 = x + (((r & 0xFF) - 0x80) * 2048);
+            q->fC = z + ((((r >> 6) & 0xFF) - 0x80) * 2048);
+            q->f18 = 0x130;
+            q->f8 = y;
+            q->f16 = 0;
+            q->f1A = (r & 0xFF) + 0x140;
+            if (i == 1)
+                x += offset << i;
+            if (i & 1)
+                z += 0x5DC000;
+            else
+                z -= 0x5DC000;
+        }
+    }
+    if (age < 0x50) {
+        int seed = rand();
+        py = p->f8 + age * 3 * 0x4000;
+        px = p->f4;
+        pz = p->fC;
+        if (seed & 1)
+            pz -= 0x5DC000;
+        px += ((seed & 0xFFF) - 0x800) * 2048;
+        if (seed & 2) {
+            func_8008775C(px, py, pz);
+        } else if (age & 3) {
+            func_8008762C(px, py, pz);
+        } else {
+            func_800873E0(px, py + 0x50000, pz);
+        }
+    }
+}
 
 void func_80088968(int a0, int a1, int a2)
 {

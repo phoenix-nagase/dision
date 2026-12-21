@@ -1644,3 +1644,19 @@ rotation fields starting at +8.
 - Overlay 2 passes both the packet cursor and the ordering table to
   the map passes at `0x80106ABC` and `0x80106AE0`. The terrain pass
   reads the global table. The timer returns the input cursor unchanged.
+
+### Effect noise and line slots
+
+- `initEffectNoise` consumes 2,328 random draws. Each of the first 528
+  halfwords uses a magnitude and a separate sign draw. Each of the 106
+  words at 0x420 uses three groups of four draws. Average the low 11
+  bits within each group, then subtract 0x400. The middle field omits
+  its low bit. The next state field begins at 0x5C8.
+- At `0x80088748`, early callbacks pass all three coordinates, including
+  a possible negative Z offset. At age 80 sound 24 is conditional on
+  flag 2. Ages 80 through 95 request four particles per tick, stopping
+  early on allocation failure.
+- The line dispatcher reads the low 16 bits of the mask at 0x3964.
+  Bit zero selects the first 28-byte entry at 0x3968. Kind 3 packs
+  widths into the low bytes of the first X and Y coordinates. Preserve
+  the other 24 bits even for negative positions.

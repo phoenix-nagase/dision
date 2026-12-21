@@ -1252,12 +1252,12 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009236C);
 void func_80092850(u16 *a0)
 {
     u32 m;
-    char *p;
+    Unk800BCF90_3968 *p;
     void *q;
     void *sp;
 
     m = a0[0];
-    p = (char *)a0 + 4;
+    p = (Unk800BCF90_3968 *)(a0 + 2);
     if (m != 0)
     {
         q = (void *)0x1F80001C;
@@ -1270,7 +1270,7 @@ void func_80092850(u16 *a0)
                 func_8009236C(sp, q, p);
             }
             m >>= 1;
-            p += 0x1C;
+            p++;
         } while (m != 0);
     }
 }
@@ -1804,6 +1804,7 @@ void func_800937D8(Unk80093324 *a0, int n)
     }
 }
 
+/* Kind 3 stores the two widths in the low bytes of the first point. */
 void func_80093944(void *arg)
 {
     Unk80093944 *a0 = arg;
@@ -1825,8 +1826,8 @@ void func_80093944(void *arg)
         z = a0->f10;
         b = a0->f4;
         c = a0->f6;
-        e->f4 = ((x >> 8) << 8) | b;
-        e->f8 = ((y >> 8) << 8) | (c & 0xFF);
+        e->f4 = ((u32)(x >> 8) << 8) | b;
+        e->f8 = ((u32)(y >> 8) << 8) | (c & 0xFF);
         e->fC = z;
         x = a0->f14;
         y = a0->f18;
