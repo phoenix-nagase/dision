@@ -2387,7 +2387,7 @@ void func_80038B2C(void)
     func_80056198();
     func_8004CE9C();
     resetSavedPose();
-    func_8004856C();
+    initDebriefReplay();
     func_80038A6C();
     func_80038AD4();
     func_80045FF0();

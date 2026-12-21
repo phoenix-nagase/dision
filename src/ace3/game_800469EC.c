@@ -25,24 +25,6 @@ typedef struct { u16 f0; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
 typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
 typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
 
-/* The part at 0x3B8 of what 0x800BCE60 points to. */
-typedef struct { char pad0; u8 f1; char pad2[4]; u8 f6; char pad7; } Unk800BCE60_3B8_390;
-typedef struct { u8 f0; u8 f1; } Unk800BCE60_3B8_C;
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u16 f2;
-    u8 f4;
-    u8 f5;
-    char pad6[2];
-    s16 f8;
-    u8 fA;
-    u8 fB;
-    Unk800BCE60_3B8_C fC[450];
-    Unk800BCE60_3B8_390 f390[1];
-} Unk800BCE60_3B8;
-#define D_800BCE60_3B8 ((Unk800BCE60_3B8 *)((char *)D_800BCE60 + 0x3B8))
-
 typedef struct {
     u16 x, y;
     u8 *text;
@@ -72,7 +54,7 @@ Unk800BCF0C *D_800BCF0C;
 u8 *D_800BCF1C;
 Unk800BCEE0 *D_800BCEE0;
 Unk800BCEF8 *D_800BCEF8;
-struct { char pad0[0xC]; u16 fC; } *D_800BCEB4;
+Unk800BCEB4 *D_800BCEB4;
 Unk800BCEEC *D_800BCEEC;
 Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE5C;
@@ -107,7 +89,6 @@ extern struct { char pad[0xC]; } D_800B19B0[];
 s32 func_8004BA7C(s32 arg0);
 void func_80072780(Unk80071770 *arg0);
 s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
-s32 func_80054DBC(void);
 s32 func_80044034(s32 arg0);
 void func_8004CA28(void);
 void func_8004C86C(void);
@@ -830,21 +811,21 @@ void func_8004833C(void)
     func_8002F9AC(&D_800BCE54->f28->f4);
 }
 
-void func_8004856C(void)
+void initDebriefReplay(void)
 {
-    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+    ReplayData *p = &D_800BCE60->replay;
     VECTOR *pos;
     s32 x;
     s32 z;
 
     p->f0 = 0;
     p->f1 = 0;
-    p->f2 = 0;
-    p->f4 = D_800BCE60->f38C;
+    p->frames.ticks = 0;
+    p->mission = D_800BCE60->f38C;
     p->f5 = D_800BCE60->f38C;
-    p->fB = 4;
-    p->fA = 0;
-    p->f8 = 0;
+    p->rank = 4;
+    p->count = 0;
+    p->samples = 0;
     *((u8 *)D_800BCE60 + 0x956) = 0;
     pos = &D_800BCE5C[0]->f8;
     x = ((pos->vx >> 12) + 0x40000) >> 11;
@@ -854,7 +835,7 @@ void func_8004856C(void)
     if (x >= 0x100) {
         x = 0xFF;
     }
-    p->fC[p->f8].f0 = x;
+    p->path[p->samples][0] = x;
     z = ((pos->vz >> 12) + 0x40000) >> 11;
     if (z < 0) {
         z = 0;
@@ -862,16 +843,16 @@ void func_8004856C(void)
     if (z >= 0x100) {
         z = 0xFF;
     }
-    p->fC[p->f8].f1 = z;
+    p->path[p->samples][1] = z;
 }
 
-void func_80048658(void)
+void sampleDebriefPath(void)
 {
-    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+    ReplayData *p = &D_800BCE60->replay;
     VECTOR *pos = &D_800BCE5C[0]->f8;
     s32 v;
 
-    if (*(s32 *)&D_800BCE54->fC % 120 == 0 && p->f8 < 450) {
+    if (*(s32 *)&D_800BCE54->fC % 120 == 0 && p->samples < 450) {
         v = ((pos->vx >> 12) + 0x40000) >> 11;
         if (v < 0) {
             v = 0;
@@ -879,7 +860,7 @@ void func_80048658(void)
         if (v >= 0x100) {
             v = 0xFF;
         }
-        p->fC[p->f8].f0 = v;
+        p->path[p->samples][0] = v;
         v = ((pos->vz >> 12) + 0x40000) >> 11;
         if (v < 0) {
             v = 0;
@@ -887,32 +868,28 @@ void func_80048658(void)
         if (v >= 0x100) {
             v = 0xFF;
         }
-        p->fC[p->f8].f1 = v;
-        p->f8++;
+        p->path[p->samples][1] = v;
+        p->samples++;
     }
-    p->f2++;
+    p->frames.ticks++;
 }
 
-void func_80048758(s32 arg0)
+void recordDebriefEvent(s32 arg0)
 {
-    /* An f390 entry in full; the file's typedef names f1 and f6 alone. */
-    typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; char pad7; } EventEntry;
-    /* The byte counters of what D_800BCEB4 points to, which its declaration leaves out. */
-    typedef struct { char pad0[0xB]; u8 fB; char padC[0x21]; u8 f2D; u8 f2E; char pad2F[0xD]; u8 f3C; } EventCounters;
-    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+    ReplayData *p = &D_800BCE60->replay;
     Unk800BCE4C *obj = D_800BCE5C[arg0];
-    EventEntry *e = (EventEntry *)&D_800BCE60_3B8->f390[p->fA];
+    ReplayEvent *e = &D_800BCE60->replay.events[p->count];
     s32 v;
 
-    e->f0 = obj->f48;
+    e->id = obj->f48;
     if (~D_800C6FD0[arg0] & 0x800) {
         return;
     }
     if (obj->f48 == 0x2D) {
         s32 mission = D_800BCE60->f38C;
 
-        ((EventCounters *)D_800BCEB4)->f3C++;
-        if (((EventCounters *)D_800BCEB4)->f3C < 4) {
+        D_800BCEB4->f3C++;
+        if (D_800BCEB4->f3C < 4) {
             return;
         }
         if (mission != 0x11 && mission != 0x1F && mission != 0x26 && mission != 0x2E && mission != 0x34) {
@@ -920,44 +897,44 @@ void func_80048758(s32 arg0)
         }
     }
     if (~obj->f0 & 0x80) {
-        e->f0 = 0x74;
-    } else if (e->f0 == 0x30) {
-        e->f0 = 0x72;
-    } else if (e->f0 == 0x31) {
-        e->f0 = 0x73;
-    } else if (e->f0 >= 0x31) {
+        e->id = 0x74;
+    } else if (e->id == 0x30) {
+        e->id = 0x72;
+    } else if (e->id == 0x31) {
+        e->id = 0x73;
+    } else if (e->id >= 0x31) {
         if (D_800C6FD0[arg0] & 0x400) {
-            e->f0 = 0x70;
+            e->id = 0x70;
         } else {
-            e->f0 = 0x71;
+            e->id = 0x71;
         }
     }
     if (D_800BCE60->f38C == 0x21 && obj->f48 == 0x1B) {
-        e->f1 = 1;
-        ((EventCounters *)D_800BCEB4)->f2D++;
+        e->color = 1;
+        D_800BCEB4->f2D++;
     } else if (D_800C6FD0[arg0] & 0x100) {
         if (!(obj->f50 & 0x3F)) {
-            e->f1 = 4;
-            ((EventCounters *)D_800BCEB4)->f2E++;
+            e->color = 4;
+            D_800BCEB4->f2E++;
         } else {
-            e->f1 = 1;
-            ((EventCounters *)D_800BCEB4)->f2D++;
+            e->color = 1;
+            D_800BCEB4->f2D++;
         }
     } else if (obj->f0 & 0x100) {
-        e->f1 = 3;
+        e->color = 3;
         if (!(obj->f50 & 0x3F)) {
-            ((EventCounters *)D_800BCEB4)->fB++;
+            D_800BCEB4->fB++;
         }
     } else if (!(obj->f50 & 0x3F)) {
-        e->f1 = 0;
-        ((EventCounters *)D_800BCEB4)->f2E++;
+        e->color = 0;
+        D_800BCEB4->f2E++;
     } else if (obj->f0 & 0x40) {
-        e->f1 = 2;
+        e->color = 2;
     } else {
-        e->f1 = 1;
-        ((EventCounters *)D_800BCEB4)->f2D++;
+        e->color = 1;
+        D_800BCEB4->f2D++;
     }
-    e->f6 = arg0;
+    e->slot = arg0;
     v = ((obj->f8.vx >> 12) + 0x40000) >> 11;
     if (v < 0) {
         v = 0;
@@ -965,7 +942,7 @@ void func_80048758(s32 arg0)
     if (v > 0xFF) {
         v = 0xFF;
     }
-    e->f4 = v;
+    e->x = v;
     v = ((obj->f8.vz >> 12) + 0x40000) >> 11;
     if (v < 0) {
         v = 0;
@@ -973,28 +950,28 @@ void func_80048758(s32 arg0)
     if (v > 0xFF) {
         v = 0xFF;
     }
-    e->f5 = v;
-    e->f2 = p->f2 / 30;
-    p->fA++;
+    e->y = v;
+    e->time = p->frames.ticks / 30;
+    p->count++;
 }
 
-void func_80048A40(void)
+void finishDebriefReplay(void)
 {
-    Unk800BCE60_3B8 *p = D_800BCE60_3B8;
+    ReplayData *p = &D_800BCE60->replay;
 
-    p->fB = func_80054DBC();
-    p->f2 = D_800BCEB4->fC;
+    p->rank = calculateMissionRank();
+    p->frames.ticks = D_800BCEB4->frames.low;
 }
 
-s32 func_80048A80(void)
+s32 findLastColorZeroSlot(void)
 {
-    Unk800BCE60_3B8_390 *e;
+    ReplayEvent *e;
     s32 i;
 
-    for (i = D_800BCE60_3B8->fA - 1; i >= 0; i--) {
-        e = &D_800BCE60_3B8->f390[i];
-        if (e->f1 == 0) {
-            return e->f6;
+    for (i = D_800BCE60->replay.count - 1; i >= 0; i--) {
+        e = &D_800BCE60->replay.events[i];
+        if (e->color == 0) {
+            return e->slot;
         }
     }
     return -1;
