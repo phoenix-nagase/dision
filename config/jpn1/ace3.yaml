@@ -315,6 +315,10 @@ segments:
       - [0xA0DA0, data]
       - [0xA2C18, .data, game_800581C4]
       - [0xA2C48, data]
+      - [0xA3B28, .data, weapon_handlers]
+      - [0xA3B94, data]
+      - [0xA40AC, .data, replay_modes]
+      - [0xA4124, data]
       - [0xA4824, .data, spu_allocator]
       - [0xA4830, data]
       - [0xA4834, .data, spu_zero]
@@ -335,6 +339,8 @@ segments:
       - [0xACBE0, data]
       - {start: 0xACDD4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]
+      - {start: 0xACE28, type: .sdata, name: game_80073928, linker_section_order: .data}
+      - [0xACE30, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}

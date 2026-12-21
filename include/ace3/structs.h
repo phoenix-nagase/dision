@@ -294,6 +294,7 @@ typedef struct {
     s16 f15E;
     s32 f160;
     CamPose f164;
+    s32 f17C, f180, f184, f188;
 } Unk800BCE54_28;
 
 typedef struct {
@@ -1408,10 +1409,17 @@ typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f1
 
 /* The first argument of func_8007995C, aimCameraAtTarget and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
 typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
-typedef struct { Unk8007A260_A0 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
+typedef struct { Unk8007A260_A0 *f0; s32 *f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 
 /* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; } Unk8007A260;
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; s32 f28; } Unk8007A260;
+
+/* kind 1 sends the generated pose through func_8007AE40 before use. */
+typedef struct {
+    s32 (*step)(Unk8007A260_A *, Unk8007A260 *, s32);
+    s16 limit;
+    s16 kind;
+} CamMode;
 
 /* What func_8007599C sets up from a position (the first member is an object of three more positions, f8..f10 here). */
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
@@ -1421,7 +1429,18 @@ typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 
 typedef struct { u32 f0; u8 f4; u8 f5; s16 f6; s32 f8[6]; } Unk800BD0B8_818;
 
 /* What D_800BD0B8 points to. */
-typedef struct { int f0; int *f4, *f8; char padC[4]; int *f10; char pad14[0x818 - 0x14]; Unk800BD0B8_818 f818[64]; char pad1018[0x834]; s32 f184C; } Unk800BD0B8;
+typedef struct {
+    int f0;
+    int *f4, *f8, *fC, *f10;
+    int f14;
+    int records[64][8];
+    Unk800BD0B8_818 f818[64];
+    int f1018;
+    char pad101C[0x184C - 0x101C];
+    int f184C;
+    int saved[64][8];
+    u32 bytes;
+} Unk800BD0B8;
 
 /* What the game program's 0x800BD090 points to (func_80084F6C reads a halfword at 6). */
 typedef struct {

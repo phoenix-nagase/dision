@@ -739,3 +739,11 @@ Menu audio reads decoded CD samples with flag 5 and waits for the transfer. The 
 The menu TIM list uploader passes the count twice, once in the list and once as a separate argument ignored by the resident relocation routine. It reuses a 64 KiB scratch buffer for compressed entries and waits for drawing to finish after each upload. The palette path preserves eight words from the TIM at byte 20 and fills the replacement buffer with 0xCE73CE73 before uploading a 16 by 8 rectangle. Preserve the buffer lifetime through DrawSync.
 
 Overlay 2 uses four entries per page. The selection index is four times the page plus the row. Selection resets the disc check step and stores the selected entry before advancing the page state byte. The 60 stage masks accept disc 1, disc 2 or either disc (3). Four callbacks share the check state. The following 0xFFFF word is outside that table.
+
+## Weapon dispatch and replay state
+
+Gun and weapon indices start at one. Both dispatch tables have a null entry at zero, and weapon slots 1 and 12 share a handler. The weapon handler receives the timer pointer. Gun 5 starts a 32-tick cooldown and repeats its projectile call on even cooldown values from 32 through 18. Those repeats skip the initial sound and event calls.
+
+Replay mode selection combines global bit 0x10 with the active target flag. With the bit clear it picks from six ordinary or two targeted entries. With the bit set it picks from three alternate entries or uses a single fixed targeted entry. Automatic selection wraps after 32 picks. Kind 1 applies a second pose transform. The orbit step uses half the duration as an integer divisor. Nonpositive durations loop after 450 frames. A positive duration of one would give a zero divisor and needs a caller check before porting.
+
+The replay message ring counts words and consumes whole packets, so a read can exceed its requested budget. A header equal to 1 decrements the marker count. A reservation returns the previous write position even when the next one wraps to the start. The wrap check can consume packets without testing the marker count. Keep the signed address ordering and the space beyond the logical end when moving this to host memory. Restoration copies eight words per slot from 64 saved records at offset 0x1850.
