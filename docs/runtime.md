@@ -619,3 +619,13 @@ records remain separate.
 - 8005E2C0 allocates two HUD packet buffers of 0x424 bytes each. The final two sprites and two lines occupy the last 0x48 bytes. 8005E40C also advances an external cursor by this full size. In 80067088 each draw record saves the starting cursor and two intermediate cursors. The third helper returns the start for the next record.
 - 800685C0 takes the first free bit in a 32-slot effect mask. Each slot spans 0xA4 bytes. The byte tables at +8, +0x48 and +0x88 track slot by owner, count by kind and count by owner. Owner -1 selects the slot's own position for both vector pointers. For other owners, bit 5 selects the second owner mask. The audio path reads the position of owner zero's slot. 80067144 appends active effects with nonzero display IDs and terminates the combined list with 0xFF. When both display bits are set the second overrides the first.
 - 80067144 reads the effect pool pointer by absolute address. The allocators starting at 80068454 use GP-relative loads. Splitting there with the normal table at 800245C8 reproduces both forms. This is a working boundary for jpn1. The physical addresses and 32-bit pointer sizes are target details.
+
+### Overlay 2 ground view and trail packets
+
+The view at 80112DAC points to 0xA7C bytes on jpn1. The allocator at 801020C0 disables the projected timer with a signed value of -1. Each command is 16 bytes. Startup executes commands for frame -1. At 80105E20 the dispatcher consumes every command for the current frame, calls 80105D54, advances markers and then increments the frame. A callback can change the command cursor, so read it again before advancing.
+
+The view holds 32 marker pointers at +0x9DC. Each marker takes 32 bytes. 80102FF0 moves state-2 markers with positive time remaining. Both components divide signed products by 4096 with truncation toward zero. For the ground shading at 8010417C each row has 258 four-bit cells and the low nibble holds the even cell. The packed index narrows to a signed halfword. Check the coordinate range before mapping it to host memory.
+
+The eight selection pointers at +0xA5C come from successive four-byte allocations. 80102BFC uses offsets -4 and -8 from the current pointer for the previous two entries. The resident allocator at 80027410 advances by the request rounded up to four bytes. Preserve the order in one contiguous array on a host or explicitly index the previous entries.
+
+The trail renderer at 80101AD4 wraps the geometry with two SetDrawMode packets. Each call to 80101514 links a 12-byte packet and returns the next free address. 80101E4C forwards the ending cursor even on the frame that clears the trail state. Preserve the packet length byte when linking the 24-bit GPU addresses.

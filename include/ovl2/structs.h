@@ -26,7 +26,7 @@ typedef struct {
 } Unk80112DB0_14;
 
 typedef struct {
-    u8 pad0[2];
+    s16 frame;
     u8 f2;
     u8 f3;
     u16 f4;
@@ -34,17 +34,22 @@ typedef struct {
     s16 f8;
     s16 fA;
     s16 fC;
+    s16 fE;
 } Unk80112DAC_9C8;
 
-/* A counter entry (digits drawn from f0) of the table at Unk80112DAC.f9DC. */
+/* The view uses the same slots for shrinking and moving ground markers. */
 typedef struct {
     u16 f0;
-    s16 f2, f4, f6;
-    char pad8[4];
-    s16 fC, fE, f10;
+    s16 state;
+    s16 left;
+    s16 life;
+    s16 speed;
+    char padA[2];
+    s16 x, y, z;
     char pad12[2];
-    s16 f14, f16, f18;
-} Ovl2Counter;
+    SVECTOR angles;
+    s16 sx, sy;
+} GroundMarker;
 
 typedef struct {
     SVECTOR v0;  /* view angles */
@@ -57,16 +62,22 @@ typedef struct {
     MATRIX m30;
     MATRIX m50;
     int f70;     /* orbit distance */
-    u8 pad74[0x9C8 - 0x74];
+    u8 pad74[0x9BC - 0x74];
+    SVECTOR timer;
+    int seconds;
     Unk80112DAC_9C8 *f9C8;
-    char pad9CC[4];
+    u16 selectionMask;
+    u8 selectionCount;
+    u8 pad9CF;
     int f9D0;
     u8 f9D4;
     u8 f9D5;
-    char pad9D6[2];
+    u8 hide;
+    char pad9D7;
     u8 f9D8;
     char pad9D9[3];
-    Ovl2Counter *f9DC[3];
+    GroundMarker *f9DC[32];
+    u8 *sel[8];
 } Unk80112DAC;
 
 typedef struct {
@@ -154,10 +165,10 @@ typedef struct {
     char pad10[4];
     int f14;
     int f18;
-    char pad1C[4];
+    int f1C;
     int f20;
     int f24;
-    char pad28[0x2C - 0x28];
+    int f28;
     MATRIX m2C;
     MATRIX m4C;
     short f6C;
