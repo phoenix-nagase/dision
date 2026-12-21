@@ -465,6 +465,16 @@ on exhaustion. Offset 1 holds flags and offset 3 holds allocation state.
 Note adjustment reads a signed halfword at offset 12. The SPU attribute
 path uses the same bits as an unsigned note.
 
+The flight update at `80072114` passes a 16-byte record at `800C7BE8`
+to `800301F0`. It writes two words, throttle and two signed halfwords.
+Only the first 14 bytes carry inputs. The mixer skips each voice whose
+ID is 255. It uses throttle for one voice, applies opposite volume
+adjustments to another and adds the same adjustment to both channels
+of the third. The source records at `800C5A10` hold unsigned channel
+levels at offsets 4 and 6 and a signed note at offset 8. The setter at
+`8002DE24` rejects indices outside 0 through 23 and sets flag 0x10
+when it stores a note.
+
 ## Position history and profile sampling
 
 The ring at `800C79C8` is independent of the 64 delayed poses.

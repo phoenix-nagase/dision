@@ -56,6 +56,8 @@ extern int func_8002D96C(int);
 extern int func_8002DD38(void);
 extern s32 func_8002DB4C(s32);
 int func_8002DDA8(s32 arg0);
+extern int func_8002DE24(int idx, u16 val);
+extern void func_800301F0(FlightAudio *p);
 extern int func_8002DEC8(int idx, short x, short y);
 extern int func_8002E514(int, int);
 extern int func_8002E64C(int a0, int a1);

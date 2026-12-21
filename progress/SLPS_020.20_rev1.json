@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 613924,
 "total_data": 1230099,
-"matched_data": 408587,
+"matched_data": 408603,
 "total_functions": 3049,
 "matched_functions": 2147,
 "complete_code": 18836,
-"complete_data": 86707,
-"total_units": 331,
-"complete_units": 133,
+"complete_data": 86723,
+"total_units": 332,
+"complete_units": 134,
 "fuzzy_match_percent": 62.778550392670155,
 "matched_code_percent": 62.778550392670155,
-"matched_data_percent": 33.21578181918691,
+"matched_data_percent": 33.217082527503884,
 "matched_functions_percent": 70.41653000983929,
 "complete_code_percent": 1.9261289267015707,
-"complete_data_percent": 7.048782252485369
+"complete_data_percent": 7.050082960802342
 },
 "units": [
 {
@@ -7381,6 +7381,43 @@
 "ace3"
 ],
 "source_path": "src/ace3/direct_ports.c"
+}
+},
+{
+"name": "ace3/flight_audio",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 16,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/flight_audio.c"
 }
 },
 {
@@ -26717,7 +26754,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 24,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -26733,7 +26770,7 @@
 "sections": [
 {
 "name": ".bss",
-"size": 24,
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -36203,19 +36240,19 @@
 "total_code": 566916,
 "matched_code": 347364,
 "total_data": 202194,
-"matched_data": 164458,
+"matched_data": 164474,
 "total_functions": 1726,
 "matched_functions": 1145,
 "complete_code": 12404,
-"complete_data": 61012,
-"total_units": 172,
-"complete_units": 76,
+"complete_data": 61028,
+"total_units": 173,
+"complete_units": 77,
 "fuzzy_match_percent": 61.27256948119298,
 "matched_code_percent": 61.27256948119298,
-"matched_data_percent": 81.33673600601402,
+"matched_data_percent": 81.3446491982947,
 "matched_functions_percent": 66.33835457705678,
 "complete_code_percent": 2.187978465945572,
-"complete_data_percent": 30.174980464306557
+"complete_data_percent": 30.18289365658724
 }
 },
 {
