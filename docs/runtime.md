@@ -287,6 +287,8 @@ and a 4-bit image at (384, 0). The image width is 32 VRAM words, or
 6,208 bytes. The original disc supplies the image. The uploader submits
 pixels before the palette even though the palette appears first in the file.
 
+The screen transition uses five 64-pixel strips. `800CED74` stores the draw pages for VRAM x = 704, 768, 832, 896 and 960 in the upper halves of five words at `800D1530`. These pages are separate from the indexed image above. The renderer at `800CE9F4` can emit a 14-word border, five ten-word quads and a seven-word tail. Together they use the entire 0x11C-byte buffer allocated for each frame. Keep PS1 packet words 32 bits wide on a host.
+
 ## ACE3 tracked objects and pose history
 
 The initializer at `8002F500` stores a count and three rows of four byte
@@ -752,6 +754,8 @@ The menu TIM list uploader passes the count twice, once in the list and once as 
 Overlay 2 uses four entries per page. The selection index is four times the page plus the row. Selection resets the disc check step and stores the selected entry before advancing the page state byte. The 60 stage masks accept disc 1, disc 2 or either disc (3). Four callbacks share the check state. The following 0xFFFF word is outside that table.
 
 ## Weapon dispatch and replay state
+
+The initializer at `8006CE70` selects an aircraft record from the input object's ID at +0x48. It writes motion and weapon state for the first active object. The two twelve-byte timer banks start clear. The primary capacity is the smaller of the signed halfword at record +0x7C and the entry selected by context +0x3AA. The game assumes a valid index into the 14 entries. The word at record +0x84 also feeds a halfword on the player. Difficulty 2 and above overrides both copies with 30.
 
 Gun and weapon indices start at one. Both dispatch tables have a null entry at zero, and weapon slots 1 and 12 share a handler. The weapon handler receives the timer pointer. Gun 5 starts a 32-tick cooldown and repeats its projectile call on even cooldown values from 32 through 18. Those repeats skip the initial sound and event calls.
 

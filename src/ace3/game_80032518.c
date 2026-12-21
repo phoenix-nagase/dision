@@ -118,7 +118,7 @@ void func_8003A008(void);
 void func_8007DA98(void);
 void func_80084A6C(void);
 void allocateParticlePools(void);
-void func_8006CE70(Unk800BCE4C *arg0);
+void initPlayerAircraft(Unk800BCE4C *arg0);
 void func_800324AC(u32 arg0);
 s32 func_80032080(s32 next, s32 arg);
 void func_80032518(int a0);
@@ -355,7 +355,7 @@ void func_80032754(void)
     func_8007DA98();
     func_80084A6C();
     allocateParticlePools();
-    func_8006CE70(D_800BCE5C[0]);
+    initPlayerAircraft(D_800BCE5C[0]);
     func_8004D794(0);
     st = &CAM->f244;
     for (i = 2; i < 0x40; i++) {

@@ -94,7 +94,86 @@ char *func_8006CD6C(int a0)
     return D_800B3AC8[i];
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006CE70);
+void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+
+void initPlayerAircraft(Unk800BCE4C *p)
+{
+    Unk800BCE4C *player;
+    Unk800BD098_0 *spec;
+    int i;
+
+    func_8006CCE0();
+    player = *D_800BCE5C;
+    spec = (Unk800BD098_0 *)func_8006CD6C(p->f48);
+    player->f20.vx = 0;
+    player->f20.vy = 0;
+    player->f20.vz = 0x20000;
+    player->f30.vx = 0;
+    player->f30.vy = 0;
+    player->f30.vz = 0;
+    func_80030EF8(&player->f20, &player->f18, &player->f38);
+    i = 0;
+    player->f54 = 0x80000000;
+
+    D_800BD094->f0 = 0;
+    D_800BD094->f4 = 2;
+    D_800BD094->f8 = 0;
+    D_800BD094->fC = 0;
+    D_800BD094->f10 = 0;
+    D_800BD094->normal.vx = 0;
+    D_800BD094->normal.vy = 0;
+    D_800BD094->normal.vz = 0;
+    D_800BD094->contact.vx = 0;
+    D_800BD094->contact.vy = 0;
+    D_800BD094->contact.vz = 0;
+    D_800BD094->surface = 0;
+    D_800BD094->f30 = 0;
+    D_800BD094->f32 = 0;
+    D_800BD094->f34 = 0;
+    D_800BD094->f38 = 0;
+    D_800BD094->f3A = 0;
+    D_800BD094->f3C = 0;
+    D_800BD094->f40.vx = 0;
+    D_800BD094->f40.vy = 0;
+    D_800BD094->f40.vz = 0;
+    D_800BD094->f48 = player->f20.vz;
+    D_800BD094->f4C = 0x1000;
+    D_800BD094->f54 = 0;
+    D_800BD094->f56 = 0;
+    do {
+        D_800BD094->f58[i] = 0;
+        i++;
+    } while (i < 12);
+    i = 0;
+    do {
+        D_800BD094->f64[i] = 0;
+        i++;
+    } while (i < 12);
+
+    D_800BD098->f0 = spec;
+    player->f4E = D_800BD098->f14 = spec->f84;
+    if (D_800BCE60->difficulty >= 2) {
+        D_800BD098->f14 = 30;
+        player->f4E = 30;
+    }
+    D_800BD098->f8 = spec->f74;
+    D_800BD098->fC = spec->f80;
+    D_800BD098->f10 = spec->f82;
+    D_800BD098->f18 = -1;
+    D_800BD098->f1C = spec->f78;
+    D_800BD098->f4 = spec->f7C;
+    if (weaponCapacities[D_800BCE60->f3AA] < D_800BD098->f4)
+        D_800BD098->f4 = weaponCapacities[D_800BCE60->f3AA];
+    D_800BD098->f20 = 0;
+    D_800BD098->f24 = 0;
+    D_800BD098->f28 = 0;
+    D_800BD098->f2C = 0x7FFFFFFF;
+    D_800BD098->normal.vx = 0;
+    D_800BD098->normal.vy = 0;
+    D_800BD098->normal.vz = 0;
+    D_800BD098->f38 = 0;
+    func_80030178();
+}
 
 void func_8006D078(void)
 {
@@ -1050,8 +1129,6 @@ void func_8006EF30(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *s
     func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     func_800293F0(0x1000 - ctl);
 }
-
-void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 
 /* The four blocks func_800702D8 works on, as far as it reads them: the body
    it moves, the control input, the per-craft limits and the flight state. */
