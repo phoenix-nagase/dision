@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern int func_8002C6A8(int, int);
+extern void func_8002C6A8(void *, void (*)(s32));
 extern void func_8002C928(int, int, int, int, void *);
 extern void ovl3UploadImages(void);
 extern void func_8011C100(void *);

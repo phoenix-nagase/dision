@@ -230,7 +230,7 @@ typedef struct {
 } Chunk8011C39C;
 
 extern int func_8002B9EC(u_long **data, Chunk8011C39C **chunk);
-extern void func_8002BBE0(Chunk8011C39C *chunk);
+extern int func_8002BBE0(Chunk8011C39C *chunk);
 extern RECT D_8011EA4C[];
 extern u_long *D_8011EA9C[];
 

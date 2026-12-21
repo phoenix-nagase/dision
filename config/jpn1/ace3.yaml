@@ -63,9 +63,9 @@ segments:
       # writes each where its function is. A switch can be written in C
       # anywhere. A literal can, unless the table of an earlier function of
       # its unit follows it in the image. Named CD constants cover
-      # 0x38C-0x464 before the jump tables. The objects at 0x464-0x474,
-      # 0x134F8, 0x14420, 0x14630 and 0x1479C-0x14814, which are the
-      # INCLUDE_RODATA lines above an earlier function's stub. Those need
+      # 0x38C-0x474 before the jump tables. The objects at 0x134F8,
+      # 0x14420, 0x14630 and 0x1479C-0x14814 still use INCLUDE_RODATA
+      # above an earlier function's stub. Those need
       # the unit cut at its objects (a run of constants, then tables) and
       # the literals moved ahead of the tables in the compiler's output.
       - [0x0, .rodata, game_800257E8]

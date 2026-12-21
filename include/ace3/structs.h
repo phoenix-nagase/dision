@@ -1505,7 +1505,7 @@ typedef struct {
 
 /* An entry of the 20-byte table at 0x800B03AC. */
 typedef struct {
-    char pad0[3];
+    u8 pad0[2], f2;
     u8 f3;
     u8 f4;
     u8 f5;
@@ -1514,7 +1514,9 @@ typedef struct {
     u16 f8;
     char padA[4];
     u8 fE;
-    char padF[5];
+    u8 padF;
+    u16 f10;
+    u8 pad12[2];
 } Unk800B03AC;
 
 /* An entry of the table at 0x800B0488: a texture rectangle's u, v, width, height. */
@@ -1531,7 +1533,8 @@ typedef struct {
         } slots;
         u32 word;
     } input;
-    u8 pad10[12];
+    s32 f10, f14;
+    s16 f18, f1A;
     s16 f1C, f1E;
 } Unk800BCE88;
 

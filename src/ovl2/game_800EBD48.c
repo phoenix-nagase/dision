@@ -1273,7 +1273,6 @@ int func_800F0174(int arg0) {
     }
 }
 
-extern void func_8002CC44(s32, s32, s32);
 typedef struct {
     short x, y, w, h;
 } Ovl2Box;
@@ -1873,7 +1872,6 @@ void func_800F1A7C(void)
 }
 
 extern void func_800F0244(short kind);
-extern void func_8002CC44(s32, s32, s32);
 
 int func_800F1B8C(void *arg)
 {
