@@ -366,36 +366,37 @@ int func_8011C39C(struct S_800BD054 *s)
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011CB5C);
 
-int func_8011D474(Obj8011D474 *s)
+/* The caller also passes the sequence start frame. States outside 0..5
+ * leave the incoming packet cursor unchanged. */
+u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int start)
 {
-    int r;
-
-    if (s->x4 == s->ent[s->row][s->idx].c + s->ent[s->row][s->idx].e) {
-        s->state = 0;
-        s->count = 0;
-        s->idx = s->idx + 1;
+    if (s->f4 == s->sub[s->f9F][s->f10].c + s->sub[s->f9F][s->f10].d[3]) {
+        s->fA = 0;
+        s->fC = 0;
+        s->f10 = s->f10 + 1;
     }
-    if (s->x4 == s->ent[s->row][s->idx].b) {
-        s->state = s->ent[s->row][s->idx].a;
-        s->count = 0;
+    if (s->f4 == s->sub[s->f9F][s->f10].b) {
+        s->fA = s->sub[s->f9F][s->f10].a;
+        s->fC = 0;
     }
-    switch (s->state) {
+    switch (s->fA) {
     case 0:
-        r = func_8011D59C(s);
+        cursor = func_8011D59C(s, cursor, ot);
         break;
     case 1:
-        r = func_8011D59C(s);
-        s->count = s->count + 1;
+        /* Keep this case separate for the original switch layout. */
+        cursor = func_8011D59C(s, cursor, ot);
+        s->fC = s->fC + 1;
         break;
     case 2:
     case 3:
     case 4:
     case 5:
-        r = func_8011D59C(s);
-        s->count = s->count + 1;
+        cursor = func_8011D59C(s, cursor, ot);
+        s->fC = s->fC + 1;
         break;
     }
-    return r;
+    return cursor;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011D59C);
