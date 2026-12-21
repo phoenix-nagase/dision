@@ -171,7 +171,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # Choose by object. For example, VSync matches GCC 2.7.2-psx, while
 # the LIBC2 comparison routines need the CDK build below.
 # These units own their tentative definitions in BSS.
-SDK_STORAGE := console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
+SDK_STORAGE := boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=

@@ -281,6 +281,19 @@ The SDK trusts the built-in stream. When handling disc input on a host,
 bound reads to the stream, reject distances beyond the bytes already
 produced and require exactly 69,632 output bytes before the XOR pass.
 
+## Boot CD loader
+
+The boot program looks up `ACE3.BIN` in the root directory. The CD file
+record at `80194FD0` is 24 bytes. The pointer at `80194F44` initially
+selects a separate 2,048-byte header sector at `80194FF0`. The loader copies
+60 bytes starting at sector offset 16 into the execution record at
+`80194F90`. The gaps following the two records have no established owner.
+
+The body read uses the file size minus one sector, shifted right 11 bits.
+For jpn1 that gives 346 sectors at `80010000`. Display and sound startup
+run while that read is outstanding. Before `Exec`, the loader sets the
+stack address to `801FFFF0` and the stack size to zero.
+
 ## Boot startup and task scheduling
 
 Startup clears all 1024 × 512 VRAM pixels to white. Both buffer records

@@ -2,22 +2,133 @@
 "measures": {
 "total_code": 977920,
 "matched_code": 611920,
-"total_data": 1230104,
-"matched_data": 401128,
+"total_data": 1230103,
+"matched_data": 403311,
 "total_functions": 3049,
 "matched_functions": 2133,
 "complete_code": 18632,
-"complete_data": 79248,
-"total_units": 284,
-"complete_units": 103,
+"complete_data": 81431,
+"total_units": 290,
+"complete_units": 106,
 "fuzzy_match_percent": 62.57362565445026,
 "matched_code_percent": 62.57362565445026,
-"matched_data_percent": 32.609275313306846,
+"matched_data_percent": 32.786766636614985,
 "matched_functions_percent": 69.95736306985897,
 "complete_code_percent": 1.9052683246073299,
-"complete_data_percent": 6.442382107529119
+"complete_data_percent": 6.619852158721668
 },
 "units": [
+{
+"name": "main/boot_constants",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 55,
+"matched_data": 55,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 55,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 55,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/boot_constants.c"
+}
+},
+{
+"name": "main/boot_exec",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 60,
+"matched_data": 60,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 60,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 60,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/boot_exec.c"
+}
+},
+{
+"name": "main/boot_file",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 24,
+"matched_data": 24,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 24,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 24,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/boot_file.c"
+}
+},
 {
 "name": "main/boot_item_tables",
 "measures": {
@@ -56,29 +167,34 @@
 }
 },
 {
-"name": "main/boot_phases",
+"name": "main/boot_sector",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 12,
-"matched_data": 12,
+"total_data": 2056,
+"matched_data": 2056,
 "matched_data_percent": 100.0,
 "total_functions": 0,
 "matched_functions": 0,
 "matched_functions_percent": 100.0,
 "complete_code": 0,
 "complete_code_percent": 100.0,
-"complete_data": 12,
+"complete_data": 2056,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
 "sections": [
 {
-"name": ".rodata",
-"size": 12,
+"name": ".data",
+"size": 8,
+"fuzzy_match_percent": 100.0
+},
+{
+"name": ".bss",
+"size": 2048,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -89,7 +205,7 @@
 "progress_categories": [
 "main"
 ],
-"source_path": "src/boot_phases.c"
+"source_path": "src/boot_sector.c"
 }
 },
 {
@@ -136,9 +252,9 @@
 "total_code": 8636,
 "matched_code": 5744,
 "matched_code_percent": 66.512274201019,
-"total_data": 224836,
+"total_data": 224792,
 "matched_data": 214288,
-"matched_data_percent": 95.30858047643616,
+"matched_data_percent": 95.32723584469198,
 "total_functions": 23,
 "matched_functions": 21,
 "matched_functions_percent": 91.30434782608695,
@@ -157,7 +273,7 @@
 },
 {
 "name": ".rodata (assembly)",
-"size": 10548,
+"size": 10504,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -315,7 +431,7 @@
 }
 },
 {
-"name": "func_8012539C",
+"name": "initBootBar",
 "size": 60,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -339,7 +455,7 @@
 }
 },
 {
-"name": "func_80125578",
+"name": "initBootFade",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -6460,7 +6576,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 576,
+"total_data": 504,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -6476,7 +6592,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 576,
+"size": 504,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/74F48.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 64,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 64,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -6497,7 +6650,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 2152,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -6513,7 +6666,81 @@
 "sections": [
 {
 "name": ".bss",
-"size": 2152,
+"size": 8,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/after_boot_exec.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/after_boot_file.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 8,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -34436,20 +34663,20 @@
 "measures": {
 "total_code": 77772,
 "matched_code": 22428,
-"total_data": 637902,
-"matched_data": 237570,
+"total_data": 637901,
+"matched_data": 239753,
 "total_functions": 367,
 "matched_functions": 212,
 "complete_code": 6228,
-"complete_data": 21200,
-"total_units": 112,
-"complete_units": 44,
+"complete_data": 23383,
+"total_units": 118,
+"complete_units": 47,
 "fuzzy_match_percent": 28.838142261996605,
 "matched_code_percent": 28.838142261996605,
-"matched_data_percent": 37.24239773507529,
+"matched_data_percent": 37.58467222970336,
 "matched_functions_percent": 57.76566757493188,
 "complete_code_percent": 8.008023453170807,
-"complete_data_percent": 3.3233945026038483
+"complete_data_percent": 3.665615824399084
 }
 },
 {

@@ -507,8 +507,6 @@ void updateBootItem(BootItem *item, BootState *state)
         item->sprite.y = 200;
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootRowOrder);
-
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootItemImages);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", drawBootItem);
@@ -675,16 +673,16 @@ void drawBootBar(BootState *state)
     state->nextPacket = pr + 6;
 }
 
-void func_8012539C(short *a0)
+void initBootBar(BootRect *p)
 {
-    a0[0] = 0x46;
-    a0[1] = 0x96;
-    a0[2] = 0x1F4;
-    a0[3] = 2;
-    *(unsigned char *)&a0[4] = 0xFF;
-    ((unsigned char *)a0)[9] = 0xF0;
-    ((unsigned char *)a0)[10] = 0xF0;
-    *(int *)&a0[6] = 0;
+    p->x = 70;
+    p->y = 150;
+    p->w = 500;
+    p->h = 2;
+    p->r = 255;
+    p->g = 240;
+    p->b = 240;
+    p->fC = 0;
 }
 
 void updateBootFade(BootState *state)
@@ -725,14 +723,14 @@ void drawBootFade(BootState *state)
     state->nextPacket += 2;
 }
 
-void func_80125578(short *a0)
+void initBootFade(BootRect *p)
 {
-    a0[0] = 0;
-    a0[1] = 0;
-    a0[2] = 0x280;
-    a0[3] = 0x1E0;
-    *(unsigned char *)&a0[4] = 0;
-    *((unsigned char *)&a0[4] + 1) = 0;
-    *((unsigned char *)&a0[4] + 2) = 0;
-    *(int *)&a0[6] = 0;
+    p->x = 0;
+    p->y = 0;
+    p->w = 640;
+    p->h = 480;
+    p->r = 0;
+    p->g = 0;
+    p->b = 0;
+    p->fC = 0;
 }
