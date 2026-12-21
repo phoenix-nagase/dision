@@ -216,8 +216,8 @@ extern void func_800F5CA4(void);
 extern void func_800F74C8(void);
 extern int func_800A8500(RECT *, int, int);
 extern char drawBundleA[];
-extern char D_8010E854[];
-extern u8 D_8010E638[];
+extern u32 menuStreamRequests[36][3];
+extern u8 menuStageRemap[60];
 #define CXB(off) (*(u8 *)(D_800BCE60 + (off)))
 /* The head of the block D_80112E04 points to, as this function clears it. */
 typedef struct {
@@ -254,7 +254,7 @@ int func_800F60F0(void)
     if (CXB(0x3BD) == 0x39)
         CXB(0x3BD) = 0x25;
     if (OVL2_CX->f957 == 1) {
-        OVL2_CX->f38C = D_8010E638[OVL2_CX->f38C];
+        OVL2_CX->f38C = menuStageRemap[OVL2_CX->f38C];
         OVL2_CX->f954 = 0;
     }
     OVL2_GS->f80 = func_800FB2A0(OVL2_CX->f38C);
@@ -283,7 +283,7 @@ int func_800F60F0(void)
     D_800BCE54 = (Ovl2Cam *)func_80027410(0x2BC);
     func_800E37F8();
     func_800F74C8();
-    func_800F7514(D_8010E854);
+    func_800F7514(menuStreamRequests);
     OVL2_GS->f1C6 = 0;
     func_8002DA94();
     if (OVL2_CX->f96C & 0x10) {
@@ -405,7 +405,7 @@ extern int func_800F5A24(void);
 extern int func_800F5388(int);
 extern int func_800F4DF0(int);
 extern int func_800F4C04(int);
-extern u8 D_8010E674[][2];
+extern u8 menuStreamChoices[240][2];
 /* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
  * stays in the asm rodata included after the function. */
 extern char D_800CD230[];
@@ -434,16 +434,16 @@ int func_800F6848(void)
     func_800F33D0(5, 0x32, 0x35);
     func_800F3DB4((u_long *)OVL2_GS->f8);
     r = D_80111710[OVL2_GS->f1C6]();
-    c = D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0];
+    c = menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][0];
     if (r == 1 || r == 2) {
         OVL2_GS->f1C6++;
         if (OVL2_GS->f1C6 == 7 && c != 0) {
-            func_800F7524(1, D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0]);
+            func_800F7524(1, menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][0]);
             OVL2_GS->f268 = 1;
-            if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 0) {
+            if (menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 0) {
                 func_800ECEC8((int *)OVL2_GS->groundBundle[4]);
             }
-            if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 1) {
+            if (menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 1) {
                 func_800ECEC8((int *)OVL2_GS->groundBundle[5]);
             }
         }
@@ -1555,8 +1555,24 @@ void func_800FAA48(void)
 
 extern int func_800F78B0(void);
 extern void func_800F8AC4(void);
-extern char D_8010EB0C[];
-extern char D_8010EB00[];
+/* Three bar values scaled by 38/15 and a byte copied to the selection. */
+u8 cardPanelStats[16][4] = {
+    {5, 13, 6, 0}, {8, 12, 4, 0},
+    {14, 9, 6, 0}, {6, 13, 8, 1},
+    {15, 0, 15, 1}, {10, 12, 10, 1},
+    {0, 0, 0, 2}, {8, 8, 13, 0},
+    {8, 13, 4, 0}, {12, 8, 2, 0},
+    {2, 6, 6, 0}, {8, 8, 13, 1},
+    {15, 6, 15, 1}, {15, 6, 0, 0},
+    {15, 6, 0, 1}, {7, 8, 13, 0},
+};
+
+u32 statPanelRequest[3] = {0x83E, 0, 0};
+Ovl2Stat initialPanelStats = {0};
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Ovl2Stat) == 0x18, "stat panel record");
+#endif
 /* The object D_800BCE5C[2] points to, as this setup uses it. */
 typedef struct {
     int f0;
@@ -1624,11 +1640,11 @@ void initStatPanel(void)
     }
     allocateOverlaySceneBuffers();
     func_800FC488();
-    OVL2_MN->fC = (int)D_8010EB0C;
+    OVL2_MN->fC = (int)&initialPanelStats;
     OVL2_MN->f8 = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
     *((u8 *)D_80112E10 + 0x118) = 0;
     if (~OVL2_CX->f96C & 0x10)
-        func_800F7514(D_8010EB00);
+        func_800F7514(statPanelRequest);
     func_8002DDA8(OVL2_GS->f130);
     func_8002DDA8(OVL2_GS->f134);
     func_8002DDA8(OVL2_GS->f138);
@@ -1786,7 +1802,7 @@ int func_800FB7F4(void)
     D_80112DC8 = (u8 *)q[0];
     func_800ECDA8(OVL2_GS->groundBundle[7]);
     func_800ECDA8(OVL2_GS->groundBundle[8]);
-    t = D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1];
+    t = menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][1];
     if (t == 0) {
         func_800ECF88(*(int *)relocateOffsetList(OVL2_GS->groundBundle[4]));
     } else if (t == 1) {

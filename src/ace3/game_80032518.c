@@ -2560,8 +2560,9 @@ typedef struct {
     s16 f1E;
 } Dst80039028;
 
-void *func_80039028(Src80039028 *a0)
+void *func_80039028(void *command)
 {
+    Src80039028 *a0 = command;
     Dst80039028 *a1;
 
     a1 = (Dst80039028 *)D_800BCE5C[(a0->f0 >> 8) & 0x3F];
@@ -2579,8 +2580,9 @@ void *func_80039028(Src80039028 *a0)
     return a0 + 1;
 }
 
-void *readSlotPose(u32 *cmd)
+void *readSlotPose(void *command)
 {
+    u32 *cmd = command;
     Unk800BCE4C *p;
     s16 *angles = (s16 *)cmd;
 

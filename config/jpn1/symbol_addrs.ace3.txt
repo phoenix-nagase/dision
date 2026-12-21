@@ -1472,3 +1472,7 @@ radarLabelU = 0x800BCC64; // size:0x4
 radarWingAngles = 0x800BCC68; // size:0x4
 radarWingShifts = 0x800BCC6C; // size:0x4
 updateTargetRanges = 0x80045278; // type:func
+
+movieCommandHandlers = 0x800B0F10;
+movieStreamIds = 0x800B0F34;
+movieSlotIndices = 0x800B0FF4;

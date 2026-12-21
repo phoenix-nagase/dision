@@ -6,6 +6,17 @@
 #include "structs.h"
 #include "ace3/resident.h"
 
+/* Movie commands return the next record in the stream. */
+void *func_800393B0(void *);
+void *func_80038E98(void *);
+void *func_80039028(void *);
+void *readSlotPose(void *);
+void *func_8003916C(void *);
+void *func_80039230(void *);
+void *func_80039380(void *);
+void *readCameraCommand(void *);
+void *func_80039388(void *);
+
 extern void func_800257E8(void);
 extern void func_80025B00(void);
 extern void func_80025DDC(void);
