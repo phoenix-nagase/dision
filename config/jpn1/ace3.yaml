@@ -62,7 +62,8 @@ segments:
       # the function bodies, tables included), where the build's compiler
       # writes each where its function is. A switch can be written in C
       # anywhere. A literal can, unless the table of an earlier function of
-      # its unit follows it in the image: the objects at 0x38C-0x474,
+      # its unit follows it in the image. Named CD constants cover
+      # 0x38C-0x464 before the jump tables. The objects at 0x464-0x474,
       # 0x134F8, 0x14420, 0x14630 and 0x1479C-0x14814, which are the
       # INCLUDE_RODATA lines above an earlier function's stub. Those need
       # the unit cut at its objects (a run of constants, then tables) and
@@ -302,6 +303,8 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0xA0130, data]
+      - [0xA0380, .data, game_8002A2C0]
+      - [0xA0390, data]
       - [0xA2C18, .data, game_800581C4]
       - [0xA2C48, data]
       - [0xA4824, .data, spu_allocator]

@@ -12,6 +12,8 @@ Unk800BCBBC *D_800BCBBC;
 Unk800BCEAC *D_800BCEAC;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(StreamCommand) == 20, "stream command stride");
+_Static_assert(__builtin_offsetof(Unk800BCBA8, tick) == 0x20, "disc tick source");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, opcode) == 0x14C, "priority command");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, f160) == 0x160, "command end");
 _Static_assert(__builtin_offsetof(Unk800BCE88, input.slots.frames) == 0xA, "hold times");
@@ -49,15 +51,20 @@ unsigned char D_800BCEA4;
 unsigned char D_800BCEA5;
 unsigned char D_800BCEA6;
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_8001038C);
-
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800103D8);
-
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800103F8);
-
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_80010414);
-
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_80010430);
+/* The file labels precede the CD state jump tables. The directory search
+ * reads the four names in the reverse of their storage order. */
+const char cdMissingFile[] = "ERR : File Not Found.[%s]\n";
+const char cdStreamData[] = "\\ACE.SPB;1";
+const char cdGameData[] = "\\ACE.BPB;1";
+const char cdStreamIndex[] = "\\ACE.SPH;1";
+const char cdGameIndex[] = "\\ACE.BPH;1";
+const char cdBadMagic[] = "KCD : Error ID %08x != %08x\n";
+const char cdBadGameCode[] = "KCD : Error SBCODE != %08x\n";
+const char cdBadStreamCode[] = "KCD : Error SPCODE != %08x\n";
+const char cdFreeRingError[] = "ERR : KCdStFreeRing %d:(%08x:%08x) %02x %02x %02x\n";
+const char *cdArchiveNames[4] = {
+    cdGameIndex, cdStreamIndex, cdGameData, cdStreamData
+};
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_80010464);
 
@@ -421,14 +428,8 @@ typedef struct {
 char *D_800BCBB8;
 CdIndex *cdFirstRead;
 CdIndex *cdSecondRead;
-extern char D_800B0380[];
 extern char D_800C1368[];
 extern char D_800C1378[];
-/* The three messages below, still included as read-only data above. */
-extern char D_800103D8[];
-extern char D_800103F8[];
-extern char D_80010414[];
-
 /* Reads both copies of the disc index, checks their signature and version
  * and turns the entries' sectors into absolute ones. Returns 1 when done. */
 s32 func_8002AE0C(void)
@@ -443,7 +444,7 @@ s32 func_8002AE0C(void)
         CdIndexEntry *second;
     } Cds;
 #define CDS ((Cds *)D_800BCBA8)
-    s32 func_8002ACD4(char *, s32, char *, char *);
+    s32 func_8002ACD4(const char **, s32, char *, char *);
     char *loc;
     CdIndexEntry *e;
     s32 n;
@@ -456,7 +457,7 @@ s32 func_8002AE0C(void)
     CdDataCallback(0);
     CdReadyCallback(0);
     loc = D_800C1368;
-    base = func_8002ACD4(D_800B0380, 4, loc, D_800C1378);
+    base = func_8002ACD4(cdArchiveNames, 4, loc, D_800C1378);
     if (base <= 0) {
         CDS->status = 5;
         return base;
@@ -465,12 +466,12 @@ s32 func_8002AE0C(void)
     func_8002AD90(4, loc + 4, cdSecondRead);
     if (cdFirstRead->magic != 0x45334341) {
         CDS->status = 5;
-        printf(D_800103D8, cdFirstRead->magic, 0x45334341);
+        printf(cdBadMagic, cdFirstRead->magic, 0x45334341);
         return 1;
     }
     if (cdSecondRead->magic != cdFirstRead->magic) {
         CDS->status = 5;
-        printf(D_800103D8, cdSecondRead->magic, 0x45334341);
+        printf(cdBadMagic, cdSecondRead->magic, 0x45334341);
         return 1;
     }
     CDS->firstSector = CdPosToInt((CdlLOC *)(loc + 8));
@@ -497,74 +498,75 @@ s32 func_8002AE0C(void)
     }
     if (cdFirstRead->version != 0x427) {
         CDS->status = 5;
-        printf(D_800103F8, 0x427);
+        printf(cdBadGameCode, 0x427);
     }
     if (cdSecondRead->version != 0x19990427) {
         CDS->status = 5;
-        printf(D_80010414, 0x19990427);
+        printf(cdBadStreamCode, 0x19990427);
     }
     return 1;
 #undef CDS
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B034);
+void func_8002B034(s32 *tick)
+{
+    Unk800BCBA8 *drive = D_800BCBA8;
+
+    drive->tick = tick;
+    drive->f0 = 0;
+    drive->f4 = 0;
+    drive->fC = 0;
+    drive->retryStart = 0;
+    drive->f24 = 0;
+    func_800299D8(0xFF, 0);
+    while (!func_8002AE0C())
+        VSync(0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B094);
 
 u8 D_800BCE74[4];
 u8 D_800BCE71;
 
-/* The CD stream state with the retry step, the tick it started at and the tick counter it reads. */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    char pad10[0x10];
-    s32 *f20;
-} Unk8002B194;
-
-#define RETRY ((Unk8002B194 *)D_800BCBA8)
-
 s32 func_8002B194(u_char *r)
 {
     if ((r[0] & 1) && (r[1] & 0x40)) {
-        RETRY->fC = 5;
+        D_800BCBA8->fC = 5;
         return -1;
     }
     if ((r[0] & 4) && (r[1] & 4)) {
-        RETRY->fC = 5;
+        D_800BCBA8->fC = 5;
         return -1;
     }
     if (r[0] & 0x10) {
-        RETRY->f4 = 0;
-        RETRY->fC = 4;
+        D_800BCBA8->f4 = 0;
+        D_800BCBA8->fC = 4;
     }
     if (CdSync(1, r) != 2) {
         return 0;
     }
-    switch (RETRY->f4) {
+    switch (D_800BCBA8->f4) {
     case 0:
         if (~r[0] & 0x10) {
-            RETRY->f4 = 1;
-            RETRY->fC = 0;
-            RETRY->f8 = *RETRY->f20;
+            D_800BCBA8->f4 = 1;
+            D_800BCBA8->fC = 0;
+            D_800BCBA8->retryStart = *D_800BCBA8->tick;
         }
         goto ready; /* FAKE(goto): shares the ready query that state 1 ends with, which retail keeps in state 1 */
     case 1:
-        if (RETRY->f8 + 0xB4 < *RETRY->f20) {
-            RETRY->fC = 4;
+        if (D_800BCBA8->retryStart + 0xB4 < *D_800BCBA8->tick) {
+            D_800BCBA8->fC = 4;
             return -2;
         }
         if (r[0] & 2) {
-            RETRY->f4 = 2;
+            D_800BCBA8->f4 = 2;
         }
     ready:
         CdControlB(1, 0, r);
         return 0;
     case 2:
         if (CdControlB(0x13, 0, r)) {
-            RETRY->f4 = 3;
+            D_800BCBA8->f4 = 3;
         }
         break;
     case 3:
@@ -573,28 +575,28 @@ s32 func_8002B194(u_char *r)
         D_800BCE74[2] = 0;
         D_800BCE74[3] = 0;
         if (CdControl(2, D_800BCE74, r)) {
-            RETRY->f4 = 4;
+            D_800BCBA8->f4 = 4;
         }
         break;
     case 4:
         if (CdControl(0x15, 0, r)) {
-            RETRY->f4 = 5;
+            D_800BCBA8->f4 = 5;
         }
         break;
     case 5:
         if (CdControl(1, 0, r)) {
-            RETRY->f4 = 6;
+            D_800BCBA8->f4 = 6;
         }
         break;
     case 6:
         D_800BCE71 = 0x80;
         if (CdControl(0xE, &D_800BCE71, r)) {
-            RETRY->f4 = 7;
-            RETRY->f8 = *RETRY->f20;
+            D_800BCBA8->f4 = 7;
+            D_800BCBA8->retryStart = *D_800BCBA8->tick;
         }
         break;
     case 7:
-        if (RETRY->f8 + 3 < *RETRY->f20) {
+        if (D_800BCBA8->retryStart + 3 < *D_800BCBA8->tick) {
             return 1;
         }
         break;
@@ -686,7 +688,7 @@ int func_8002BCA4(void)
 
 void func_8002BCD8(void) {
     int *v;
-    func_8002B034((char *)D_800BCE60 + 0x20);
+    func_8002B034(&D_800BCE60->f20);
     v = (int *)D_800BCBBC;
     v[0x59] = 0xFF;
     v[0] = 0;
@@ -924,7 +926,7 @@ void func_8002C4DC(void)
             D_800BCBBC->priorityActive = 0;
         }
     } else if (D_800BCBBC->f0 < D_800BCBBC->f4) {
-        if (func_8002C45C((char *)D_800BCBBC + ((D_800BCBBC->f0 & 0xF) * 20 + 8))) {
+        if (func_8002C45C(&D_800BCBBC->commands[D_800BCBBC->f0 & 15])) {
             D_800BCBBC->f0 = D_800BCBBC->f0 + 1;
         }
     }
@@ -1007,7 +1009,22 @@ void func_8002C8B8(int a0, int a1, void (*fn)(void))
     func_8002C7AC(a0, (s32 **)a1, fn);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C8D8);
+void func_8002C8D8(void *data, int arg1, int arg2)
+{
+    Unk800BCBBC *p = D_800BCBBC;
+    StreamCommand *cmd;
+    int i;
+
+    i = p->f4;
+    p->f4 = i + 1;
+    cmd = &p->commands[i & 15];
+    cmd->opcode = 3;
+    cmd->f2 = 0;
+    cmd->data = data;
+    cmd->f8 = arg1;
+    cmd->f10 = arg2;
+    cmd->stage = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C928);
 
@@ -1061,9 +1078,9 @@ s32 func_8002CAE4(s32 id)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CB58);
 
-int func_8002CBA4(void)
+int func_8002CBA4(s32 id)
 {
-    return ((unsigned)*(int *)func_8002995C() >> 29) & 3;
+    return ((unsigned)*(int *)func_8002995C(id) >> 29) & 3;
 }
 
 extern Unk800BCE88 inputState;
@@ -1516,7 +1533,40 @@ void func_8002DF98(s32 idx)
     SpuSetVoiceAttr((SpuVoiceAttr *)&attr);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E0D0);
+void func_8002E0D0(s32 idx)
+{
+    SpuVoiceAttr attr;
+    GameVoice *voice = &gameVoices[idx];
+    Unk800BCE60 *g = D_800BCE60;
+    Unk800C5A10 *sample = &D_800C5A10[voice->f0];
+    int volume = g->f398;
+    int left, right, level;
+
+    attr.voice = 1U << idx;
+    attr.mask = 0x600E3;
+    if (g->f39A & 1) {
+        left = voice->x;
+        right = voice->y;
+        if (left < 0)
+            left = -left;
+        if (right < 0)
+            right = -right;
+        left += right;
+        level = (volume * left) >> 9;
+        attr.volume.left = level;
+        attr.volume.right = level;
+    } else {
+        left = volume;
+        attr.volume.left = (voice->x * left) >> 8;
+        attr.volume.right = (voice->y * left) >> 8;
+    }
+    attr.note = voice->note;
+    attr.sample_note = sample->sampleNote;
+    attr.addr = sample->address;
+    attr.adsr1 = sample->adsr1;
+    attr.adsr2 = sample->adsr2;
+    SpuSetVoiceAttr(&attr);
+}
 
 /* The per-frame voice update: sets the volumes for the current mode, keys on
  * the voices flagged 1, steps each level toward its target, reads the key
@@ -1525,7 +1575,6 @@ void func_8002E1F4(void)
 {
     void func_8002F1E0(void);
     void func_8002F2CC(void);
-    void func_8002E0D0(s32 idx);
     char status[24];
     s32 i;
     u32 keys;
@@ -1700,7 +1749,28 @@ void func_8002E834(void *a0)
     *(short *)(a0 + 0xA) = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E84C);
+s32 func_8002E84C(s32 idx, Unk8002E8DC *src, s32 shift)
+{
+    GameVoice *p;
+    s32 v, result;
+
+    if (idx == 0xFF)
+        return 0xFF;
+    p = &gameVoices[idx];
+    p->flags |= 0x10;
+    v = (u32)src->f0 << shift;
+    v = 0x3FFFU - (u32)v;
+    if (v < 0)
+        v = 0;
+    if (v > 0x4000)
+        v = 0x4000;
+    v = v * v;
+    v >>= 14;
+    result = p->x * v;
+    p->y = result >> 14;
+    p->x = p->y;
+    return idx;
+}
 
 #include "angle_tables.inc"
 
@@ -3027,7 +3097,10 @@ void func_80032010(s32 index)
     func_80054EBC(D_800BCEAC->f248[index]);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80032040);
+void func_80032040(s32 index)
+{
+    func_80054EBC(D_800BCEAC->f228[index]);
+}
 
 void func_80032070(void) {
 }
@@ -3038,7 +3111,6 @@ void func_80032078(void) {
 void func_80031EA4(s32 arg0);
 void func_80031F24(s32 arg0);
 void func_80031F64(s32 arg0);
-void func_80032040(s32 arg0);
 
 /* The next state for each state that ends, in the order func_80032080 reads them. */
 extern s32 D_800B09D4[];

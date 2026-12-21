@@ -22,9 +22,16 @@ typedef struct {
 typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
 
 typedef struct {
+    u8 opcode, stage;
+    s16 f2;
+    void *data;
+    s32 f8, fC, f10;
+} StreamCommand;
+
+typedef struct {
     s32 f0;
     s32 f4;
-    char pad8[0x140];
+    StreamCommand commands[16];
     s32 priorityActive;
     u8 opcode;
     u8 stage;
@@ -1271,7 +1278,8 @@ typedef struct {
     int f0;
     u16 left, right;
     short f8;
-    char fA[10];
+    u16 sampleNote, adsr1, adsr2;
+    u32 address;
 } Unk800C5A10;
 
 typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
@@ -1331,12 +1339,12 @@ typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800BCBA4;
 typedef struct {
     s32 f0;
     s32 f4;
-    char pad8[4];
+    s32 retryStart;
     s32 fC;
     char pad10[8];
     s32 f18;
     s32 f1C;
-    char pad20[4];
+    s32 *tick;
     int f24, f28, f2C;
 } Unk800BCBA8;
 
