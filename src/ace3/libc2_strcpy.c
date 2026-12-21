@@ -1,6 +1,6 @@
 #include "common.h"
 
-char *strcpy(char *dst, char *src)
+char *strcpy(char *dst, const char *src)
 {
     char *r;
 

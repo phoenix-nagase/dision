@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl2/structs.h"
+#include "ovl2/debrief.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "psyq/libgpu.h"
@@ -136,7 +137,6 @@ _Static_assert(__builtin_offsetof(TextureSet, pixels) == 0x204, "texture pointer
 
 extern const char D_800CCEB8[];
 extern unsigned int strlen(const char *);
-extern char *strcpy(char *, const char *);
 extern char *strcat(char *, const char *);
 
 /* Write an 8-bit TIM. Only the length and rectangle of each block go to disk. */
@@ -719,6 +719,13 @@ void (*pictureCommands[13])(void) = {
     func_800ED398, func_800ED468, func_800ED498, func_800ED6E8,
     func_800ED7D4, func_800ED880, func_800ED958, func_800EDA60,
     func_800EDAD4
+};
+
+u8 stagePictureModes[60] = {
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 0, 0, 1, 1, 0, 2, 0, 0, 1, 1, 1, 1, 1,
+    1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1,
 };
 
 void func_800EDBCC(void)
@@ -2717,7 +2724,56 @@ void selectOverlayFont(int a0)
     p->font.v = p->font.ty % 256;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCFCC);
+const DebriefLabelText debriefLabelText = {
+    "SAM",
+    "IRBM",
+    "UI;4053",
+    "UI;4052",
+    "R;701",
+    "R;808",
+    "R;531",
+    "R;501",
+    "R;505U",
+    "EC;17U",
+    "V;22B",
+    "AH;66B",
+    "B;1C",
+    "C;17B",
+    "KC777",
+    "UI;4054",
+    "X;49",
+    "XR;900",
+    "R;352",
+    "R;311",
+    "R;103",
+    "R;211",
+    "R;102",
+    "R;201",
+    "R;101",
+    "Su;43",
+    "Su;37",
+    "R;201U",
+    "R;101U",
+    "F;16XFU",
+    "F?A;18U",
+    "MiG;33",
+    "EF2000E",
+    "RF;12A2",
+    "XFA;36A",
+    "F?A;32C",
+    "F;22C",
+    "A?F;117X",
+    "F;15S?MT",
+    "F;16XA",
+    "F;16XF",
+    "F?A;18I",
+    "NON",
+    "NON TGT",
+    "MSSL",
+    "GUN",
+    "GROUND TGT",
+    "AIR TGT",
+};
 
 void func_800F3C14(void)
 {
@@ -2938,23 +2994,112 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4C04);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4DF0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5018);
-
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5388);
-
+typedef struct { u8 id, color; s16 time; u8 x, y, pad[2]; } ReplayEvent;
+typedef struct { u8 x, y, color, active; } ReplayMarker;
+typedef struct { char label[40]; u8 id, value; u8 pad[2]; } MenuEntry;
 typedef struct {
-    char label[41];
-    u8 value;
-    u8 pad[2];
-} MenuEntry;
-
-typedef struct {
-    u8 pad[0x110];
-    MenuEntry first[8];
-    MenuEntry second[8];
+    u8 mode, next;
+    s16 time;
+    u8 pad[12];
+    ReplayMarker markers[64];
+    MenuEntry first[8], second[8];
+    u8 countA, countB, finished, pad3D3;
+    u16 ticks;
 } MenuLists;
 
+typedef struct {
+    u8 pad[10];
+    u8 count, padB;
+    u8 path[450][2];
+    ReplayEvent events[64];
+} ReplayData;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(DebriefLabelText) == 0x180, "label pool");
+_Static_assert(sizeof(MenuEntry) == 44, "debrief row");
+_Static_assert(__builtin_offsetof(MenuLists, first) == 0x110, "first list");
+_Static_assert(__builtin_offsetof(MenuLists, ticks) == 0x3D4, "timer");
+_Static_assert(sizeof(ReplayEvent) == 8, "event stride");
+_Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
+#endif
+
 #define LISTS ((MenuLists *)D_80112E04)
+#define REPLAY ((ReplayData *)D_80112E08)
+
+int stepDebriefEvents(void)
+{
+    ReplayEvent *event;
+    ReplayMarker *marker;
+    int i, kind, found;
+    u8 id;
+
+    if (LISTS->next >= REPLAY->count)
+        return 0;
+    event = &REPLAY->events[LISTS->next];
+    marker = &LISTS->markers[LISTS->next];
+    id = event->id;
+    if (id < 48)
+        kind = 1;
+    else if ((unsigned)(id - 0x70) < 5)
+        kind = 2;
+    else
+        kind = 0;
+    while (event->time <= LISTS->time && LISTS->next < REPLAY->count) {
+        marker->active = 1;
+        marker->x = event->x;
+        marker->y = event->y;
+        marker->color = event->color;
+        LISTS->next++;
+        found = 0;
+        if (kind == 1) {
+            for (i = 0; i < LISTS->countA; i++) {
+                if (LISTS->first[i].id == event->id) {
+                    found = 1;
+                    LISTS->first[i].value++;
+                    break;
+                }
+            }
+            if (!found) {
+                LISTS->first[i].id = event->id;
+                strcpy(LISTS->first[i].label, debriefUnitLabels[event->id]);
+                LISTS->first[i].value = 1;
+                LISTS->countA++;
+            }
+            func_8002DB4C(0x2E);
+        } else if (kind == 2) {
+            for (i = 0; i < LISTS->countB; i++) {
+                if (LISTS->second[i].id == event->id) {
+                    found = 1;
+                    LISTS->second[i].value++;
+                    break;
+                }
+            }
+            if (!found) {
+                LISTS->second[i].id = event->id;
+                strcpy(LISTS->second[i].label, debriefTargetLabels[event->id - 0x70]);
+                LISTS->second[i].value = 1;
+                LISTS->countB++;
+            }
+            func_8002DB4C(0x2F);
+        }
+        if (LISTS->next == REPLAY->count)
+            break;
+        event = &REPLAY->events[LISTS->next];
+        marker = &LISTS->markers[LISTS->next];
+        id = event->id;
+        if (id < 48)
+            kind = 1;
+        else if ((unsigned)(id - 0x70) < 5)
+            kind = 2;
+        else
+            kind = 0;
+    }
+    return 1;
+}
+
+#undef REPLAY
+
+INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5388);
 
 void func_800F56D8(void)
 {
@@ -2999,30 +3144,20 @@ void drawMenuTimer(void)
     func_800F4B40("%2d:%2d@%2d", (short)((short)(seconds / 60) % 60), (short)(seconds % 60), fraction & 0xFF);
 }
 
-struct S_80112E04 {
-    unsigned char b0;
-    unsigned char pad[0x3D1];
-    unsigned char b3D2;
-    unsigned char pad2;
-    unsigned short h3D4;
-};
-
-extern short D_8010E634[];
-
 void func_800F59B4(void)
 {
-    struct S_80112E04 *s = (struct S_80112E04 *)D_80112E04;
+    MenuLists *s = (MenuLists *)D_80112E04;
     short h;
 
-    h = s->h3D4 + 1;
-    s->h3D4 = h;
-    if (h < D_8010E634[s->b0])
+    h = s->ticks + 1;
+    s->ticks = h;
+    if (h < debriefDurations[s->mode])
         return;
-    if (s->b0 == 0)
-        s->b0 = s->b0 + 1;
+    if (s->mode == 0)
+        s->mode = s->mode + 1;
     else
-        s->b3D2 = 1;
-    ((struct S_80112E04 *)D_80112E04)->h3D4 = 0;
+        s->finished = 1;
+    ((MenuLists *)D_80112E04)->ticks = 0;
 }
 
 int func_800F5A24(void)
@@ -3055,9 +3190,8 @@ void func_800F5AC4(void)
     i = 0;
     D_80112E08 = D_800BCE60 + 0x3B8;
     do {
-        unsigned char *p = D_80112E04 + i * 4;
+        ((MenuLists *)D_80112E04)->markers[i].active = 0;
         i++;
-        p[0x13] = 0;
     } while (i < 0x40);
 }
 

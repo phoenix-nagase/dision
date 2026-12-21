@@ -867,3 +867,13 @@ Menu record 5 uses the timer at 0x1A4 in the overlay state. The first sound test
 Page 18 uses three steps at 0x8010B300. A stage mask of 3 or a drive status of 3 accepts either disc, after the check for status zero. For a mismatch, the prompt uses the previous byte at offset 0x18 before the handler stores the halfword 31 at that offset and advances the step. The resident status query maps 5 to -1.
 
 The turn, menu record and disc handlers use integer signatures to reproduce branch scheduling. The callers discard the result. A host port should use void callbacks throughout those paths and avoid pointer truncation in the menu record and segment lookups.
+
+### Action 17 and heading oscillation
+
+On each active step the object copies its target position. Above 0x2000 it adds a signed displacement along its own heading. Both components use the same sine amplitude, with the clock shifted by seven and wrapped to a 14-bit angle. Below 0x200 it calls the resident helper on the first slot. Both thresholds are strict.
+
+### Overlay 2 debrief replay
+
+The replay starts at context offset 0x3B8. The range from +0x0C to +0x38F fits 450 coordinate pairs. The renderer at 0x800F5388 selects a pair by dividing replay time by four. The 64 eight-byte events at +0x390 end at context offset 0x948. Each due event activates the marker at the same index. Even an unknown ID advances the cursor. The caller draws the lists immediately after stepping events and ignores the return value, which reports whether events remained on entry.
+
+IDs 0 through 47 and 0x70 through 0x74 use separate eight-row lists and distinct sounds. Rows accumulate by ID, so two IDs sharing one of the 48 font strings can produce separate rows. Preserve the font punctuation and the five shared pointers. A host loader should check the event count, coordinate indices and distinct IDs per list before replay. The original assumes those bounds. The two mode thresholds are 15 and 3599 ticks.

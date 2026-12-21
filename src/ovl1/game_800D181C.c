@@ -8,7 +8,6 @@
 extern const char *saveDifficultyNames[];
 extern const char *saveMissionNames[];
 extern const char *saveControlNames[];
-extern char *strcpy(char *, const char *);
 
 
 void func_800D181C(void)
@@ -1193,12 +1192,12 @@ s32 func_800D4140(void)
 
 void func_800D4158(void)
 {
-    func_800ADEA8((char *)D_800BCE60 + 0x948, D_800DDA48->f2F8 + 8);
+    strcpy((char *)D_800BCE60 + 0x948, D_800DDA48->f2F8 + 8);
 }
 
 void func_800D4190(void)
 {
-    func_800ADEA8(D_800DDA48->f2F8 + 8, (char *)D_800BCE60 + 0x948);
+    strcpy(D_800DDA48->f2F8 + 8, (char *)D_800BCE60 + 0x948);
 }
 
 extern void func_8002BD28(s32);
@@ -1363,7 +1362,7 @@ void func_800D4808(u8 *arg0)
     s32 j;
 
     *arg0 = slot->f14;
-    func_800ADEA8((char *)D_800BCE60 + 0x948, D_800DDA48->f2F8 + 8);
+    strcpy((char *)D_800BCE60 + 0x948, D_800DDA48->f2F8 + 8);
     *(s32 *)((char *)D_800BCE60 + 0x968) = *(s32 *)(D_800DDA48->f2F8 + 4);
     for (i = 0; i < 0x3C; i++) {
         q->f68[i] = slot->f22[i];
@@ -1464,12 +1463,12 @@ void func_800D4D6C(int idx)
     if (idx == -1)
     {
         ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = 0;
-        func_800ADEA8(D_800DDA48->f2F8 + 8, (char *)D_800BCE60 + 0x948);
+        strcpy(D_800DDA48->f2F8 + 8, (char *)D_800BCE60 + 0x948);
     }
     else if (idx < 3)
     {
         ((Unk800DDA48_Slot *)D_800DDA48->f2EC[idx])->f16 = 0;
-        func_800ADEA8((char *)D_800DDA48->f2EC[idx] + 8, (char *)D_800BCE60 + 0x948);
+        strcpy((char *)D_800DDA48->f2EC[idx] + 8, (char *)D_800BCE60 + 0x948);
     }
 }
 

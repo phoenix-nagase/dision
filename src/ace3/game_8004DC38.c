@@ -834,7 +834,33 @@ s32 func_8004FD9C(s32 arg0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004FF88);
+void stepHeadingOscillation(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCE4C *o = D_800BCE5C[arg0];
+    Unk800BCE4C *t = D_800BCE5C[p->f3F];
+
+    if (p->f3E == 0) {
+        p->f3E = 1;
+        p->f63 = 4;
+        p->f61 = 0;
+    }
+    if (p->f3E == 1) {
+        p->f68.f0 = t->f8;
+        if (p->f88 > 0x2000) {
+            s32 s = angleSinTable[((u32)D_800BCE54->fC << 7) & 0x3FFF];
+            s32 x, z;
+
+            x = (angleSinTable[o->f18.vy & 0x3FFF] * s) >> 14;
+            o->f8.vx += x;
+            z = (angleSinTable[(o->f18.vy & 0x3FFF) + 0x1000] * s) >> 14;
+            o->f8.vz += z;
+        }
+        if (p->f88 < 0x200) {
+            func_80054EBC(D_800BCEAC->f148[0]);
+        }
+    }
+}
 
 void func_800500EC(s32 arg0)
 {

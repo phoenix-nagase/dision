@@ -271,7 +271,7 @@ void func_8004FC04(s32);
 void func_8004FCF0(s32);
 void func_8004FD38(s32);
 s32 func_8004FD9C(s32);
-void func_8004FF88(s32);
+void stepHeadingOscillation(s32);
 void func_800500EC(s32);
 void func_80050134(s32);
 void func_80050184(s32);
@@ -309,7 +309,7 @@ void func_80046DFC(void)
         case 14: func_8004FCF0(i); break;
         case 15: func_8004FD38(i); break;
         case 16: func_8004FD9C(i); break;
-        case 17: func_8004FF88(i); break;
+        case 17: stepHeadingOscillation(i); break;
         case 18: func_800500EC(i); break;
         case 19: func_80050134(i); break;
         case 20: func_80050184(i); break;

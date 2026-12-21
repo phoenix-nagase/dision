@@ -258,3 +258,4 @@ appendMenuDrawArea = 0x800DB834; // type:func
 resetMenuRecords = 0x800DA1B8; // type:func
 SetDrawArea = 0x800A8F20; // type:func absolute:True
 SetDrawMode = 0x800AC7F8; // type:func absolute:True
+strcpy = 0x800ADEA8; // type:func absolute:True
