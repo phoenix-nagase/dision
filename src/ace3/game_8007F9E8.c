@@ -379,7 +379,49 @@ void func_800809F0(void *a0, void *a1, void *a2, int a3)
     func_800807A4(a0, a1, r);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80080A94);
+void func_80080A94(s32 x, s32 y, s32 z)
+{
+    Unk800BCF90_33C0 *g;
+    Unk800BCF90_1098 *e;
+    s32 r;
+    s32 i;
+    s32 k;
+    s32 px, py, pz;
+
+    g = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    if (g != 0) {
+        g->f0 = 0x29000A;
+        g->f4 = x;
+        g->f8 = y;
+        g->fC = z;
+        *(s32 *)&g->f14 = 0x3200002;
+    }
+    i = 0;
+    k = 0x320;
+    while (i < 20) {
+        e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (e == 0)
+            break;
+        e->f0 = 0;
+        e->f2 = (i & 3) + 0x3C;
+        r = rand();
+        px = x + (((r & 0xFF) - 0x80) * 256);
+        py = y + ((((r >> 3) & 0xFF) - 0x80) * 256);
+        pz = z + ((((r >> 6) & 0xFF) - 0x80) * 256);
+        r = (r >> 8) | (r << 7);
+        e->f1A = k;
+        k += 2;
+        i++;
+        e->f4 = px;
+        e->f8 = py;
+        e->fC = pz;
+        e->f10 = ((r & 0xFF) - 0x80) * 2;
+        e->f12 = ((r >> 2) & 0x1FE) - 0x180;
+        e->f14 = (((r >> 6) & 0xFF) - 0x80) * 2;
+        e->f16 = 0x18E;
+        e->f18 = 0x1A02;
+    }
+}
 
 void func_80080C08(s32 x, s32 y, s32 z)
 {
@@ -599,7 +641,66 @@ s32 func_8008130C(VECTOR *p, s32 b)
     dispatchCoordinateEffect(p, b);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008136C);
+void func_8008136C(s32 *p, s32 *q)
+{
+    int a = q[0];
+    int b = q[1];
+    int c = q[2];
+    int x, y, z, r;
+    Unk800BCF90_60C *t;
+    Unk800BCF90_60C *u;
+
+    x = p[0] + ((rand() & 0x7F) << 11);
+    y = p[1] + ((rand() & 0x7F) << 11);
+    z = p[2] + ((rand() & 0x7F) << 11);
+    r = rand();
+
+    t = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (t) {
+        t->f0 = 0x280000;
+        t->f18 = 0x210;
+        t->f4 = x;
+        t->f8 = y;
+        t->fC = z;
+        t->f16 = 0;
+        t->f1A = (r & 0x3F) + 0x80;
+    }
+    if (r & 1) {
+        t = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (t) {
+            t->f0 = 0xCFFFF;
+            t->f4 = x - a;
+            t->f8 = y - b;
+            t->fC = z - c;
+            t->f18 = 0x100;
+            t->f16 = 0;
+            t->f1A = ((r >> 3) & 0x3F) + 0x58;
+        }
+    }
+    if (r & 3) {
+        u = (Unk800BCF90_60C *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (u) {
+            u->f4 = x;
+            u->f8 = y;
+            u->fC = z;
+            r = rand();
+            u->f10 = (a >> 8) + ((r & 0xFF) - 0x80);
+            u->f12 = (b >> 8) + (((r >> 3) & 0xFF) - 0x80);
+            u->f14 = (c >> 8) + (((r >> 6) & 0xFF) - 0x80);
+            if (r & 1) {
+                u->f0 = 0x120000;
+                u->f16 = 0x8B;
+                u->f18 = 0x1504;
+                u->f1A = (r & 0x1F) + 0x64;
+            } else {
+                u->f0 = 0x1E0000;
+                u->f16 = 0x18C;
+                u->f18 = 0;
+                u->f1A = (r & 7) + 0x14;
+            }
+        }
+    }
+}
 
 void func_8008158C(s32 *a, s32 *b)
 {
@@ -909,10 +1010,63 @@ void func_80081F94(void *a0, void *a1)
     func_80081D4C(s0, s1);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80081FDC);
+void func_80081FDC(s32 *a, s32 *b, int c)
+{
+    s32 x = b[0], y = b[1], z = b[2];
+    s32 px, py, pz;
+    s32 r;
+    Unk800BCF90_60C *p;
+
+    px = a[0] + x + ((rand() & 0x3F) << 11);
+    py = a[1] + y + ((rand() & 0x3F) << 11);
+    pz = a[2] + z + ((rand() & 0x3F) << 11);
+    r = rand();
+    r |= rand() << 15;
+    if ((c & 7) == 0) {
+        p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p) {
+            p->f0 = 0xE0000;
+            p->f18 = 0x100;
+            p->f4 = px;
+            p->f8 = py;
+            p->fC = pz;
+            p->f16 = 0;
+            p->f1A = (r & 0x3F) + 0x3A;
+        }
+    }
+    p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+    if (p) {
+        p->f0 = 0x100000;
+        p->f18 = 0x210;
+        p->f4 = px;
+        p->f8 = py;
+        p->fC = pz;
+        p->f16 = 0;
+        p->f1A = (r & 0x3F) + 0x44;
+    }
+    if (r & 3) {
+        Unk800BCF90_60C *t = (Unk800BCF90_60C *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (t) {
+            t->f0 = 0x180000;
+            t->f10 = (x >> 9) + ((r & 0x7F) - 0x40);
+            t->f12 = (y >> 9) - 0x60 + ((r >> 3) & 0x7F);
+            t->f4 = px;
+            t->f8 = py;
+            t->fC = pz;
+            t->f14 = (z >> 9) + (((r >> 6) & 0x7F) - 0x40);
+            if (r & 1) {
+                t->f16 = 0x188;
+                *(s32 *)&t->f18 = 0xE0000;
+            } else {
+                t->f16 = 0x8B;
+                t->f18 = 0x1704;
+                t->f1A = (r & 0x1F) + 0x3C;
+            }
+        }
+    }
+}
 
 extern void func_800829BC(void *, void *, int);
-extern void func_80081FDC(void *, void *, int);
 
 void func_800821EC(void *a0, void *a1, int a2)
 {
@@ -1030,7 +1184,59 @@ void func_80082504(void *a0, void *a1, int mode, void *a3)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082594);
+void func_80082594(s32 *a0, int a1)
+{
+    int x, y, z, r;
+    Unk800BCF90_60C *p;
+    Unk800BCF90_1098 *q;
+
+    x = a0[0] + (((rand() & 0x3F) - 0x20) * 4096);
+    y = a0[1] + (((rand() & 0x3F) - 0x20) * 4096);
+    z = a0[2] + (((rand() & 0x3F) - 0x20) * 4096);
+    r = rand();
+    if (a1 & 1) {
+        p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p) {
+            p->f0 = 0x820000;
+            p->f10 = r & 0x3F;
+            p->f12 = -0x70;
+            p->f14 = (r >> 6) & 0x3F;
+            p->f16 = 0x80;
+            p->f18 = 0x210;
+            p->f4 = x;
+            p->f8 = y;
+            p->fC = z;
+            p->f1A = ((r >> 3) & 0x3F) + 0x4E;
+        }
+    } else {
+        p = (Unk800BCF90_60C *)func_8007FDB4(D_800BCF90->f600.f0, 3, 7);
+        if (p) {
+            p->f0 = 0xAFFFC;
+            p->f18 = 0x100;
+            p->f4 = x;
+            p->f8 = y;
+            p->fC = z;
+            p->f16 = 0;
+            p->f1A = (r & 0x3F) + 0x30;
+        }
+    }
+    if ((a1 & 1) && (r & 1)) {
+        q = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f1098, 10, 7);
+        if (q) {
+            q->f0 = 10;
+            q->f2 = (r & 0x1F) + 0x28;
+            q->f10 = r & 0x3F;
+            q->f12 = -0x70;
+            q->f14 = (r >> 6) & 0x3F;
+            q->f16 = 0x80;
+            q->f18 = 0x1604;
+            q->f4 = x;
+            q->f8 = y;
+            q->fC = z;
+            q->f1A = ((r >> 3) & 0x3F) + 0x64;
+        }
+    }
+}
 
 void func_8008276C(void *arg0, int arg1)
 {
@@ -2386,7 +2592,59 @@ void func_8008591C(Unk80085C8C *a0, POLY_FT4 *a1)
     a1->y3 = y + q;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80085A94);
+void func_80085A94(Unk80085C8C *c, SVECTOR *a, int *frame)
+{
+    int v = *frame;
+    POLY_FT4 *p = c->f4;
+    int d = v >> 16;
+    int scale;
+    int left, right, top, bottom;
+
+    if (d == 0)
+        d = 1;
+    v = (short)v;
+    v = v * 10 / d + 6;
+    d = *(s32 *)a;
+    scale = a->pad;
+    *(s32 *)&c->f18 = 0;
+    *(s32 *)&c->f1C = d;
+    c->f16 = scale;
+    c->f14 = scale;
+    if (scale < 8)
+        c->f10 = 0;
+    func_8008591C(c, p);
+    scale = scale < 17;
+    /* Four columns of 64-pixel cells, halved for small quads. */
+    d = (v & 3) * 64;
+    left = d >> scale;
+    right = ((d + 64) >> scale) - 1;
+    d = (v >> 2) * 64;
+    top = d >> scale;
+    bottom = ((d + 64) >> scale) - 1;
+    p->u0 = p->u2 = left;
+    p->u1 = p->u3 = right;
+    p->v0 = p->v1 = top;
+    p->v2 = p->v3 = bottom;
+    v = c->f8;
+    *(u_long *)&p->r0 = 0x2E838383;
+    if (v) {
+        p->clut = 0x4016;
+        p->tpage = ((v & 3) << 5) | 0x17;
+    } else {
+        p->clut = 0x4056;
+        p->tpage = 0x17;
+    }
+    if (!(v & 1)) {
+        *(u_long *)(p + 1) = 0xE1000220;
+        *(unsigned *)p = c->f0[a->vz] | 0x0A000000;
+        c->f0[a->vz] = (u_long)p << 8 >> 8;
+        c->f4 = (POLY_FT4 *)((u_long *)p + 11);
+    } else {
+        *(unsigned *)p = c->f0[a->vz] | 0x09000000;
+        c->f0[a->vz] = (u_long)p << 8 >> 8;
+        c->f4 = p + 1;
+    }
+}
 
 void func_80085C8C(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
 {
@@ -3494,7 +3752,23 @@ void func_80088968(int a0, int a1, int a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80088A84);
+void func_80088A84(int age, Unk800BCF90_36C4 *slot)
+{
+    int i;
+    int x, y, z;
+
+    if (age == slot->f2 - 1) {
+        x = slot->f4 - 0x1F4000;
+        y = slot->f8;
+        z = slot->fC;
+        for (i = 0; i < 4; i++) {
+            func_80088254(x, y, z);
+            x += 0xFA000;
+        }
+        if (D_800BCE54->f0 & 2)
+            func_8002F460(0x18, &slot->f4, 1);
+    }
+}
 
 void func_80088B48(s32, s32, s32);
 
