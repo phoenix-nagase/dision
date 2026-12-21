@@ -67,7 +67,7 @@ void func_80025B00(void)
 {
     StartupBytes initial;
 
-    /* The original copies this block even though it never reads the local. */
+    /* FAKE(dead): The original copies this block even though it never reads the local. */
     initial = *(StartupBytes *)D_800BCB7C;
     ResetCallback();
     func_800A2D28(0);

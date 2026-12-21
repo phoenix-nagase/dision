@@ -80,6 +80,8 @@ segments:
       - [0x3D7C0, data]
       - [0x3D844, .data, game_800CD7C0]
       - [0x3D858, data]
+      - [0x3DD90, .data, menu_list_steps]
+      - [0x3DDA8, data]
       - [0x3EC84, .data, menu_steps]
       - [0x3EC98, data]
       - [0x3EEF8, .data, draw_completions]
