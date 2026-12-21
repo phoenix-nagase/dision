@@ -29,7 +29,6 @@ int func_800CD7C0(void)
 }
 
 extern Ovl2Cam *D_800BCE54;
-extern void func_800FEDEC(int);
 int func_800CD7F0(void)
 {
     int i;
@@ -44,7 +43,7 @@ int func_800CD7F0(void)
         D_800BCE54->f250[i] = func_80027410(0x1C);
     }
     OVL2_CX->f964 |= 1;
-    func_800FEDEC(OVL2_CX->f38C);
+    unlockDetailsForStage(OVL2_CX->f38C);
     OVL2_GS->f94 = 0;
     *(short *)(D_80112DA8 + 0x6E) = 0;
     func_800A7118(0xA0, 0xF0);
@@ -710,10 +709,10 @@ void func_800CF6C0(void)
 
 void func_800CF854(void)
 {
-    char *c;
+    u8 *c;
     int i;
 
-    c = (char *)OVL2_CX + 0xD48;
+    c = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
     D_80112DD0->f0 = 1;
     func_800CF564(D_80112DD0->f2);
     OVL2_DC0->f5C->f2 = 0;
@@ -738,7 +737,7 @@ void func_800CF9A8(void)
     int i;
     int flags;
     int r;
-    char *seen;
+    u8 *seen;
 
     if (D_80112DD4 == 0) {
         flags = 0;
@@ -819,7 +818,7 @@ void func_800CF9A8(void)
         D_80112DD0->f0 = 2;
         D_80112DD0->f1 = 1;
     }
-    seen = (char *)OVL2_CX + 0xD48;
+    seen = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
     OVL2_DC0->f5C->f34 = D_80112DD0->f3;
     for (i = 0; i < 4; i++) {
         if (i + (D_80112DD0->f2 << 2) < D_80112DD0->f254) {
@@ -854,7 +853,7 @@ void func_800D0034(void)
 {
     int *q;
     Ovl2Dd0 *p = D_80112DD0;
-    char *seen = D_800BCE60 + 0xD48;
+    u8 *seen = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
 
     seen[p->f204[p->f2 * 4 + p->f3]] = 2;
     func_800DEF94(0x31, 0);
@@ -939,11 +938,11 @@ void func_800D04F4(void)
 
 void func_800D0588(void)
 {
-    char *c;
+    u8 *c;
     Ovl2Dd0 *d; /* FAKE(var): the call result goes through d, which keeps the sw of f270 in the jal slot */
     int i;
 
-    c = (char *)OVL2_CX + 0xD48;
+    c = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
     OVL2_GS->f270++;
     if (OVL2_GS->f270 >= 2) {
         OVL2_GS->f270 = 0;
@@ -958,6 +957,7 @@ void func_800D0588(void)
         func_800DECA8(0, 3);
         func_800DEDF0(0, 0xB);
         D_80112DD0->f254 = 0;
+        /* Retail scans 79 slots even though only 62 have detail records. */
         for (i = 0; i < 0x4F; i++) {
             D_80112DD0->f204[i] = 0;
             if (c[i] != 0) {

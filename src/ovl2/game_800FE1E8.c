@@ -3,6 +3,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "ovl2/menu_list.h"
 #include "psyq/inline_c.h"
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
@@ -18,7 +19,6 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 
 /* Used by this file alone; defined in another. */
 extern unsigned char *D_80112E1C;
-extern unsigned char D_80112228[];
 extern char *D_80112DAC;
 extern int D_80112BF4;
 extern void *D_800BCE5C;
@@ -26,10 +26,6 @@ extern char *D_800BCE54;
 extern char *D_80112E30;
 extern Unk80112C08 D_80112C08[];
 extern RECT D_800CD76C;
-struct S2330 {
-    short a[8];
-};
-extern struct S2330 D_80112330[];
 
 void func_800FE1E8(void)
 {
@@ -401,7 +397,7 @@ void func_800FEC84(unsigned int a)
     }
 }
 
-int func_800FEDEC(int c)
+int unlockDetailsForStage(int stage)
 {
     int i, j;
 
@@ -409,11 +405,11 @@ int func_800FEDEC(int c)
     {
         for (j = 0; j < 4; j++)
         {
-            if (D_80112228[j + i * 4] == c)
+            if (detailStages[i][j] == stage)
             {
-                if (*(D_800BCE60 + i + 0xD48) == 0)
+                if (((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] == 0)
                 {
-                    *(D_800BCE60 + i + 0xD48) = 1;
+                    ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] = 1;
                 }
             }
         }
@@ -421,7 +417,7 @@ int func_800FEDEC(int c)
     return 1;
 }
 
-void func_800FEE68(int a0)
+void unlockDetailsForPicture(int picture)
 {
     int i;
     int j;
@@ -430,12 +426,11 @@ void func_800FEE68(int a0)
     {
         for (j = 0; j < 8; j++)
         {
-            if (D_80112330[i].a[j] == a0)
+            if (detailPictures[i][j] == picture)
             {
-                char *q = D_800BCE60 + i;
-                if (q[0xD48] == 0)
+                if (((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] == 0)
                 {
-                    q[0xD48] = 1;
+                    ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] = 1;
                 }
             }
         }

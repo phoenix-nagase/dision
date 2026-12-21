@@ -37,7 +37,7 @@ typedef struct {
     u16 lastFrames[60];
     u8 bestRank[4][60];
     u8 lastRank[60];
-    u8 f3EC[0x50];
+    u8 detailStatus[80]; /* Two bits per entry on the card. */
     u8 f43C[0xB4];
     s32 f4F0[0x3C];
     s32 f5E0[0x3C];
@@ -121,7 +121,8 @@ _Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestFrames[3]) == 0x1D0, "fou
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastFrames) == 0x248, "last times");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestRank) == 0x2C0, "best ranks");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastRank) == 0x3B0, "last ranks");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, f3EC) == 0x3EC, "packed save entries");
+_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.detailStatus) == 0xD48, "detail status in game state");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, detailStatus) == 0x3EC, "detail status");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes");
 #endif
 

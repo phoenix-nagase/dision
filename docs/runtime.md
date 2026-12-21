@@ -895,7 +895,13 @@ The two callers of 0x8002F500 request two slots and ignore the return register. 
 
 The three callbacks at 0x80109884 dispatch on the phase at +0x1C4. The secondary dispatch uses +0x1C6 immediately afterward. Bit 0x10 at context offset 0x96C restricts navigation to two choices instead of four. Confirmation runs before navigation. The handler checks the phase again after querying the script.
 
-The next 66 pointers at 0x80109890 run in reverse storage order from SC000 to SC065. The resource and detail tables that follow have 62 entries each. The list builder scans 79 availability bytes starting at +0xD48. A host must validate selected IDs before indexing the shorter tables. The valid range of the availability flags still needs producer-side confirmation.
+The next 66 pointers at 0x80109890 run in reverse storage order from SC000 to SC065. The resource and detail tables that follow have 62 entries each.
+
+The stage and picture searches compare four unsigned stage bytes or eight signed picture halfwords per detail. Both source tables contain 66 rows. The loops stop after row 61. A match changes status 0 to 1 without resetting a viewed entry. Opening a detail writes 2. The searches compare every field, including zero stage bytes and −1 picture entries.
+
+Both overlays save 80 two-bit statuses in 20 bytes at record offset 0x27A, low pair first. In memory each status occupies one byte starting at game state +0xD48. The reset at 800CE3F4 clears only the first 60. The separate resetMenuRecords and 800F60A4 routines clear all 80.
+
+The list builder at 800D0588 accepts nonzero slots 0 through 78. A restored nonzero slot from 62 through 78 can therefore enter the list even though neither search sets it. A host should preserve all 80 saved values and validate IDs before the first label upload and before indexing the resource or detail tables. No normal unlock path into those extra slots has been identified.
 
 Each detail record has a page count and two script values per page. The renderer draws the current page before input changes the page index. Both directions can fire in one tick. The second nonzero script value takes priority when both scripts start. Zero-page entries skip the draw and set the indicator to 3. The exit test still runs.
 

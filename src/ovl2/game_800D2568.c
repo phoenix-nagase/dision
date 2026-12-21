@@ -4657,7 +4657,7 @@ void func_800E2AB4(void)
     for (i = 0; i < 0x14; i++) {
         m->f27A[i] = 0;
         for (j = 0; j < 4; j++) {
-            m->f27A[i] |= (r->f3EC[i * 4 + j] & 3) << (j * 2);
+            m->f27A[i] |= (r->detailStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     for (i = 0; i < 0x2D; i++) {
@@ -4817,7 +4817,7 @@ void func_800E30F4(u8 *out)
     }
     for (i = 0; i < 0x14; i++) {
         for (j = 0; j < 4; j++) {
-            r->f3EC[i * 4 + j] = (m->f27A[i] >> (j * 2)) & 3;
+            r->detailStatus[i * 4 + j] = (m->f27A[i] >> (j * 2)) & 3;
         }
     }
     for (i = 0; i < 0x2D; i++) {

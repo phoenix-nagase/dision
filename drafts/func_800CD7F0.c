@@ -4,7 +4,6 @@
 #include "ovl2/functions.h"
 
 extern Ovl2Cam *D_800BCE54;
-extern void func_800FEDEC(int);
 extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
 extern void func_800F34B0(int);
@@ -26,7 +25,7 @@ int func_800CD7F0(void)
         D_800BCE54->f250[i] = func_80027410(0x1C);
     }
     OVL2_CX->f964 |= 1;
-    func_800FEDEC(OVL2_CX->f38C);
+    unlockDetailsForStage(OVL2_CX->f38C);
     OVL2_GS->f94 = 0;
     *(short *)(D_80112DA8 + 0x6E) = 0;
     func_800A7118(0xA0, 0xF0);
