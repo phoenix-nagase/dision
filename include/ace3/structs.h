@@ -684,7 +684,8 @@ typedef struct {
 } Unk800BCF90_3968;
 
 typedef struct {
-    char pad0[0x5C8];
+    s16 noise[0x210];
+    u32 packedNoise[0x6A];
     s32 f5C8;
     s32 f5CC;
     char pad5D0[0x30];
