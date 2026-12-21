@@ -303,6 +303,8 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0xA0130, data]
+      - [0xA01E0, .data, game_80028848]
+      - [0xA0340, data]
       - [0xA0380, .data, game_8002A2C0]
       - [0xA0390, data]
       - [0xA2C18, .data, game_800581C4]
@@ -321,13 +323,17 @@ segments:
       - [0xAB908, data]
       - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
       - [0xACB88, data]
+      - {start: 0xACBA4, type: .sdata, name: pad_cd_state, linker_section_order: .data}
+      - [0xACBB4, data]
       - {start: 0xACDD4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
       - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
-      - {start: 0xACE40, type: bss, vram: 0x800C1350, name: after_text}
+      - {start: 0xACE40, type: .bss, vram: 0x800C1350, name: pad_effects}
+      - {start: 0xACE40, type: bss, vram: 0x800C1368, name: after_text}
+      - {start: 0xACE40, type: .bss, vram: 0x800C1388, name: pad_cd_state}
       - {start: 0xACE40, type: .bss, vram: 0x800C1408, name: cd_buffers}
       - {start: 0xACE40, type: .bss, vram: 0x800C5408, name: stream_cursor}
       - {start: 0xACE40, type: bss, vram: 0x800C544C, name: after_stream_cursor}

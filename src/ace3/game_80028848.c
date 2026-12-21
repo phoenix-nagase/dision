@@ -6,18 +6,58 @@
 #include "psyq/libcd.h"
 #include "psyq/libpress.h"
 
-/* Used by this file alone; defined in another. */
-Unk800BCBA4 *D_800BCBA4;
-Unk800BCBA8 *D_800BCBA8;
-extern char D_80010380[];
-extern char D_800B01E0[];
-extern char D_800B0220[];
-extern char D_800B0260[];
-extern char D_800B02A0[];
-extern char D_800B02E0[];
-extern char D_800B02F8[];
-extern char D_800B0310[];
-extern char D_800B0328[];
+PadEffect *padEffectSlots;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE60, input.flags) == 0x120, "effect flags");
+#endif
+
+short padMapMode1[32] = {
+    16, 64, 128, 32, 8200, 16384, 8, 1,
+    1024, 2048, 0, 16384, 8192, 0, 1, -32768,
+    0, 0, 0, 0, 0, 4096, 0, 64,
+    16, 128, 32, 2048, 1024, 256, 512, 0,
+};
+short padMapModes2And4[32] = {
+    16, 64, 128, 32, 8200, 16384, 8, 1,
+    1024, 2048, 0, 16384, 8192, 0, 1, -32768,
+    16, 64, 128, 32, 4, 4096, 0, 0,
+    0, 0, 0, 2048, 1024, 256, 512, 0,
+};
+short padMapMode8[32] = {
+    16, 64, 128, 32, -24568, 16384, 8, 1,
+    1024, 2048, 0, -32768, 16384, 0, 1, 4096,
+    16, 64, 128, 32, 0, 8192, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+};
+short padMapMode16[32] = {
+    16, 64, 128, 32, 8200, 20480, 8, 0,
+    1024, 2048, 0, 2048, 8192, 0, 0, 4096,
+    0, 0, 0, 0, 0, 1024, 0, 64,
+    16, 0, 0, 16384, -32768, 128, 32, 0,
+};
+
+/* Four low, center, high and dead-zone tuples followed by eight mapping bytes. */
+Unk800287E4 padAxesNarrow = {{
+    0, 127, 255, 32, 0, 127, 255, 32,
+    0, 127, 255, 32, 0, 127, 255, 32,
+    0, 0, 2, 3, 255, 255, 0, 1,
+}};
+Unk800287E4 padAxesWide = {{
+    0, 127, 255, 76, 0, 127, 255, 76,
+    0, 127, 255, 76, 0, 127, 255, 76,
+    0, 0, 2, 3, 255, 255, 0, 1,
+}};
+Unk800287E4 padAxesAlternate = {{
+    0, 127, 255, 32, 0, 127, 255, 32,
+    0, 127, 255, 32, 0, 127, 255, 32,
+    8, 0, 0, 1, 3, 2, 255, 255,
+}};
+Unk800287E4 padAxesUnipolar = {{
+    0, 0, 255, 32, 0, 127, 255, 32,
+    0, 0, 255, 32, 0, 0, 255, 32,
+    0, 0, 255, 1, 255, 255, 255, 255,
+}};
 
 void func_80028848(int a0, void *a1)
 {
@@ -25,37 +65,70 @@ void func_80028848(int a0, void *a1)
     *(int *)(p + 0x58) = 0;
     switch (a0 - 1) {
     case 0:
-        func_800287BC((short *)p, (short *)D_800B01E0);
+        func_800287BC((short *)p, padMapMode1);
         *(short *)(p + 0x50) = 0;
         *(int *)(p + 0x58) |= 0x18;
         break;
     case 1:
-        func_800287BC((short *)p, (short *)D_800B0220);
-        func_800287E4((Unk800287E4 *)(p + 0x40), (Unk800287E4 *)D_800B02E0);
+        func_800287BC((short *)p, padMapModes2And4);
+        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesNarrow);
         *(int *)(p + 0x58) |= 0x18;
         break;
     case 3:
-        func_800287BC((short *)p, (short *)D_800B0220);
-        func_800287E4((Unk800287E4 *)(p + 0x40), (Unk800287E4 *)D_800B02F8);
+        func_800287BC((short *)p, padMapModes2And4);
+        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesWide);
         *(int *)(p + 0x58) |= 0x18;
         break;
     case 7:
-        func_800287BC((short *)p, (short *)D_800B0260);
-        func_800287E4((Unk800287E4 *)(p + 0x40), (Unk800287E4 *)D_800B0310);
+        func_800287BC((short *)p, padMapMode8);
+        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesAlternate);
         *(int *)(p + 0x58) |= 0x18;
         break;
     case 15:
-        func_800287BC((short *)p, (short *)D_800B02A0);
-        func_800287E4((Unk800287E4 *)(p + 0x40), (Unk800287E4 *)D_800B0328);
+        func_800287BC((short *)p, padMapMode16);
+        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesUnipolar);
         *(int *)(p + 0x58) |= 0x18;
         break;
     default:
-        func_800287BC((short *)p, (short *)D_800B01E0);
+        func_800287BC((short *)p, padMapMode1);
         break;
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002895C);
+void scalePadAxes(short *axis, unsigned char *calibration)
+{
+    int i;
+    short low, high;
+    int center, deadZone;
+    int delta;
+
+    for (i = 0; i < 4; i++, axis++) {
+        low = calibration[i * 4 + 0];
+        high = calibration[i * 4 + 2];
+
+        if (*axis < low) {
+            *axis = low;
+        }
+        if (high < *axis) {
+            *axis = high;
+        }
+
+        center = calibration[i * 4 + 1];
+        deadZone = calibration[i * 4 + 3];
+
+        delta = (short)(*axis - center);
+
+        if (deadZone < delta) {
+            delta = ((delta - deadZone) * 8192) / ((high - center - deadZone) * 2) - 1;
+        } else if (delta < -deadZone) {
+            delta = ((delta + deadZone) * 8192) / -((low - center + deadZone) * 2);
+        } else {
+            delta = 0;
+        }
+
+        *axis = delta;
+    }
+}
 
 int func_80028A7C(int a0)
 {
@@ -109,147 +182,251 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028C24);
 void func_8002937C(void)
 {
     s32 i;
-    Unk800BCBA4 *p = D_800BCBA4;
+    PadEffect *p = padEffectSlots;
 
     for (i = 5; i >= 0; i--, p++)
-        p->f0 = 0;
+        p->frames = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_8002939C);
+PadEffect *claimPadEffect(int arg)
+{
+    PadEffect *p = padEffectSlots;
+    int i;
+
+    for (i = 0; i < 6; i++)
+    {
+        if (p->frames == 0 || arg >= p->type)
+        {
+            p->type = arg;
+            return p;
+        }
+        p++;
+    }
+    return 0;
+}
 
 void func_800293F0(int arg)
 {
     if (arg < 0x20)
         return;
     {
-        char *p = func_8002939C(5);
+        PadEffect *p = claimPadEffect(5);
         if (p == 0)
             return;
-        p[0] = 1;
+        p->frames = 1;
         arg = arg >> 5;
         if (arg >= 0x6D)
             arg = 0x69;
-        p[2] = arg;
+        p->strength = arg;
     }
 }
 
 void func_80029448(int arg)
 {
-    char *p;
+    PadEffect *p;
 
-    if ((*(int *)((char *)D_800BCE60 + 0x120) & 3) == 3 && arg != 7 && arg != 0xB)
+    if ((D_800BCE60->input.flags & 3) == 3 && arg != 7 && arg != 0xB)
     {
-        p = func_8002939C(9);
+        p = claimPadEffect(9);
         if (p != 0)
         {
-            p[2] = 0xFF;
+            p->strength = 0xFF;
             if (arg == 6 || arg == 0xA)
-                p[0] = 2;
+                p->frames = 2;
             else
-                p[0] = 1;
+                p->frames = 1;
         }
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80028848", D_80010380);
+const S12 padEffectLevels = {{64, 3, 96, 3, 255, 2, 56, 3, 255, 2, 48, 3}};
 
 void func_800294C4(int arg)
 {
-    char *p;
+    PadEffect *p;
     S12 buf;
     u8 *t;
 
-    if ((*(int *)((char *)D_800BCE60 + 0x120) & 3) != 3)
+    if ((D_800BCE60->input.flags & 3) != 3)
         return;
-    p = func_8002939C(3);
+    p = claimPadEffect(3);
     if (p == 0)
         return;
-    buf = *(S12 *)D_80010380;
+    buf = padEffectLevels;
     arg = arg - 1;
     if ((unsigned)arg >= 6) {
-        *p = 0;
+        p->frames = 0;
         return;
     }
     t = &buf.d[arg * 2];
-    p[2] = t[0];
-    p[0] = t[1];
+    p->strength = t[0];
+    p->frames = t[1];
     if (arg == 2)
         return;
-    p[1] = 1;
+    p->type = 1;
 }
 
 void func_80029588(void)
 {
-    char *s;
+    PadEffect *s;
 
-    s = func_8002939C(0x10);
+    s = claimPadEffect(0x10);
     if (s != 0) {
-        s[0] = 10;
-        s[2] = (rand() & 0x3F) + 0xA8U;
+        s->frames = 10;
+        s->strength = (rand() & 0x3F) + 0xA8U;
     }
 }
 
 void func_800295CC(void)
 {
-    char *p;
+    PadEffect *p;
 
-    p = func_8002939C(0x14);
+    p = claimPadEffect(0x14);
     if (p != 0) {
-        p[0] = 3;
-        p[2] = 0xE6;
+        p->frames = 3;
+        p->strength = 0xE6;
     }
 }
 
 void func_80029604(void)
 {
-    char *p = (char *)func_8002939C(30);
+    PadEffect *p = claimPadEffect(30);
 
     if (p != 0) {
-        p[0] = 15;
-        p[2] = 0xFA;
+        p->frames = 15;
+        p->strength = 0xFA;
     }
 }
 
 void func_8002963C(void)
 {
-    char *p = func_8002939C(0xFA);
+    PadEffect *p = claimPadEffect(0xFA);
 
     if (p != 0)
     {
-        p[0] = 0x3C;
-        p[2] = 0xFF;
+        p->frames = 0x3C;
+        p->strength = 0xFF;
     }
 }
 
 void func_80029674(void) {
-    char *p = func_8002939C(0xA0);
+    PadEffect *p = claimPadEffect(0xA0);
     if (p) {
-        p[0] = 1;
-        p[2] = (rand() & 0x3F) + 0x41;
+        p->frames = 1;
+        p->strength = (rand() & 0x3F) + 0x41;
     }
 }
 
 void func_800296B8(void)
 {
-    unsigned char *p = func_8002939C(0xB4);
+    PadEffect *p = claimPadEffect(0xB4);
     if (p) {
-        p[0] = 9;
-        p[2] = 0xFF;
+        p->frames = 9;
+        p->strength = 0xFF;
     }
 }
 
 void func_800296F0(void)
 {
-    char *s;
+    PadEffect *s;
 
-    s = func_8002939C(0xA1);
+    s = claimPadEffect(0xA1);
     if (s != 0) {
-        s[0] = 1;
-        s[2] = (rand() & 0x3F) + 0x61;
+        s->frames = 1;
+        s->strength = (rand() & 0x3F) + 0x61;
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029734);
+void mixPadEffects(u8 *out)
+{
+    int max1 = 0;
+    int max2 = 0;
+    PadEffect *p = padEffectSlots;
+    int i;
+    int count;
+    int type;
+    int val;
+
+    for (i = 0; i < 6; i++, p++) {
+        count = p->frames;
+        if (count == 0)
+            continue;
+        type = p->type;
+        val = p->strength;
+        switch (type) {
+        case 1:
+        case 2:
+        case 3:
+        case 9:
+            if (p->type & 1) {
+                if (max1 < val)
+                    max1 = val;
+            }
+            if (p->type & 2) {
+                if (max2 < val)
+                    max2 = val;
+                p->strength = val - (val >> 2);
+            }
+            break;
+        case 16:
+            if (max2 < val)
+                max2 = val;
+            p->strength = val - (val >> 3);
+            break;
+        case 20:
+            if (max1 < val)
+                max1 = val;
+            if (max2 < (val >> 1))
+                max2 = val >> 1;
+            p->strength = val - (val >> 4);
+            break;
+        case 30:
+            if (max1 < (val >> 1))
+                max1 = val >> 1;
+            if (max2 < val)
+                max2 = val;
+            p->strength = val - (val >> 5);
+            break;
+        case 180:
+            if (max1 < val)
+                max1 = val;
+            if (max2 < val)
+                max2 = val;
+            if (count < 6)
+                p->strength = val - (val >> 4);
+            break;
+        case 161:
+            if (max1 < val)
+                max1 = val;
+            /* fall through */
+        case 5:
+        case 160:
+            if (max2 < val)
+                max2 = val;
+            break;
+        case 250:
+            if (max1 < val)
+                max1 = val;
+            if (max2 < val)
+                max2 = val;
+            if (count < 0x39)
+                p->strength = val - (val >> 5);
+            break;
+        default:
+            break;
+        }
+        count--;
+        p->frames = count;
+        if (count == 0)
+            p->type = 0;
+    }
+    if (max1 >= 0x100)
+        max1 = 0xFF;
+    if (max2 >= 0x100)
+        max2 = 0xFF;
+    out[0] = max1;
+    out[1] = max2;
+}
 
 int func_8002995C(s32 arg0)
 {
@@ -302,19 +479,72 @@ void func_800299D8(int vol, int flag)
     CdMix((CdlATV *)buf);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029A44);
+void cdSectorReady(u_char com, u_char *response)
+{
+    int *param = (int *)response;
+    Unk800BCBA8 *p1;
+    int status;
+    int size;
+    int pos;
+    int tmp;
+    union { CdlLOC pos; u32 words[3]; } header;
+
+    p1 = D_800BCBA8;
+    p1->result[0] = param[0];
+    p1->result[1] = param[1];
+    status = 0;
+    size = 0x200;
+    if (com == 1) {
+        tmp = D_800BCBAC->f0 | 0x1000000;
+        D_800BCBAC->f0 = tmp;
+        if (tmp & 0x10)
+            D_800BCBAC->f0 = tmp & ~0x10;
+        CdGetSector(header.words, 3);
+        pos = CdPosToInt(&header.pos);
+        if (D_800BCBAC->f24 == 0) {
+            if (pos != D_800BCBAC->f10)
+                status = 3;
+        } else {
+            if (pos != D_800BCBAC->f24 + 1)
+                status = 4;
+        }
+        D_800BCBAC->f24 = pos;
+        if (D_800BCBAC->f14 < size)
+            size = D_800BCBAC->f14;
+        CdGetSector((void *)(unsigned long)D_800BCBAC->f18, size);
+        D_800BCBAC->f18 += size * 4;
+        D_800BCBAC->f14 -= size;
+        if (D_800BCBAC->f14 <= 0) {
+            CdReadyCallback(0);
+            CdControlF(9, 0);
+        }
+    } else {
+        status = 2;
+    }
+    if (status != 0) {
+        D_800BCBAC->f20 = 0xFF;
+        D_800BCBAC->f34 = status;
+        D_800BCBAC->f0 = (D_800BCBAC->f0 | 0x20) & ~0x10;
+        if (D_800BCBAC->f24 != 0) {
+            D_800BCBAC->f10 = D_800BCBAC->f24 + 1;
+            D_800BCBAC->f24 = 0;
+        }
+        CdReadyCallback(0);
+        CdControlF(9, 0);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029BD8);
 
-Unk800BCBAC *D_800BCBAC;
 int D_800BCE80;
 
-void func_80029D70(int a0, int *a1)
+void func_80029D70(u_char a0, u_char *response)
 {
+    int *a1 = (int *)response;
     int v;
 
-    D_800BCBA8->f28 = a1[0];
-    D_800BCBA8->f2C = a1[1];
+    D_800BCBA8->result[0] = a1[0];
+    D_800BCBA8->result[1] = a1[1];
     v = a0 & 0xFF;
     if (v == 1) {
         if (D_800BCBA8->f24 != 0) {
@@ -329,19 +559,150 @@ void func_80029D70(int a0, int *a1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029DFC);
+void func_8002A200(u_char, u_char *);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029E74);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80029FE4);
-
-void func_8002A200(unsigned char a0, int *a1)
+void startCdRequest(void)
 {
+    CdlLOC loc;
+    Unk800BCBAC *p;
+    int *q;
+
+    p = D_800BCBAC;
+    D_800BCE80 = 0;
+    p->f20 = 0;
+    p->f0 = (p->f0 | 0x80000000) & 0xFCFFEFEF;
+    CdIntToPos(p->f10, &loc);
+    CdSyncCallback(func_8002A200);
+    q = D_800BCBA8->result;
+    *q++ = 0;
+    *q = 0;
+    D_800BCBB0->busy = 0;
+    CdControlF(2, (u_char *)&loc);
+}
+
+void advanceCdRead(int *result)
+{
+    Unk800BCBAC *s = D_800BCBAC;
+    u_char param[8];
+    int f;
+
+    switch (s->f20) {
+    case 0:
+        param[0] = 0xA0;
+        s->f20 = 1;
+        CdControlF(0xE, param);
+        break;
+    case 1:
+        s->f24 = 0;
+        CdReadyCallback(cdSectorReady);
+        D_800BCBAC->f20 = 2;
+        CdControlF(6, 0);
+        break;
+    case 2:
+        s->f30 = 0x12C;
+        s->f20 = 3;
+        s->f0 |= 0x10;
+        break;
+    case 3:
+        if (s->f14 > 0)
+            break;
+        s->f0 &= 0x7EFFFFFF;
+        CdSyncCallback(0);
+        if (D_800BCBAC->f8)
+            D_800BCBAC->f8(0);
+        break;
+    default:
+        f = D_800BCBAC->f0;
+        if (f & 0x20) {
+            D_800BCBAC->f0 = f & ~0x20;
+            startCdRequest();
+        } else {
+            D_800BCBAC->f0 = f | 0x80;
+            CdSyncCallback(0);
+            if (D_800BCBAC->f8)
+                D_800BCBAC->f8(-2);
+        }
+        break;
+    }
+}
+
+void advanceCdStream(int *result)
+{
+    Unk800BCBAC *s = D_800BCBAC;
+    u_char buf[8];
+
+    switch (s->f20) {
+    case 0:
+        s->f20 = 0x10;
+        CdControlF(0xD, &s->f1C);
+        break;
+    case 0x10:
+        buf[0] = 0xE8;
+        s->f20 = 0x20;
+        s->f0 = s->f0 | 0x1000;
+        CdControlF(0xE, buf);
+        break;
+    case 0x20:
+        s->f24 = 0;
+        CdReadyCallback(func_80029D70);
+        D_800BCBAC->f20 = 0x30;
+        CdControlF(0x1B, 0);
+        break;
+    case 0x30:
+        func_8002999C(0);
+        D_800BCBAC->f30 = 0x12C;
+        D_800BCBAC->f20 = 0x40;
+        D_800BCBAC->f0 = (D_800BCBAC->f0 & 0xBFFFFFFF) | 0x10;
+        break;
+    case 0x40:
+        if (s->f14 <= 0) {
+            s->f0 = s->f0 & 0x7EFFFFFF;
+            CdSyncCallback(0);
+            D_800BCBAC->f4 = 0;
+            D_800BCBB0->busy = 0;
+            if (D_800BCBAC->f8 != 0)
+                D_800BCBAC->f8(0);
+        } else {
+            unsigned f = s->f0;
+            if (f & 0x40000000) {
+                if (f & 0x2000000) {
+                    s->f0 = f & 0xFCFFFFFF;
+                    /* Resume after callback installation. */
+                    s->f20 = 0x30;
+                    CdControlF(0x1B, 0);
+                } else {
+                    s->f0 = f | 0x2000000;
+                }
+            }
+        }
+        break;
+    default: {
+        Unk800BCBAC *p = D_800BCBAC;
+        unsigned f = p->f0;
+        if (f & 0x20) {
+            p->f0 = f & ~0x20;
+            startCdRequest();
+        } else {
+            p->f0 = f | 0x80;
+            CdSyncCallback(0);
+            D_800BCBAC->f4 = 0;
+            D_800BCBB0->busy = 0;
+            if (D_800BCBAC->f8 != 0)
+                D_800BCBAC->f8(-2);
+        }
+        break;
+    }
+    }
+}
+
+void func_8002A200(unsigned char a0, u_char *response)
+{
+    int *a1 = (int *)response;
     Unk800BCBAC *p;
     void (*fn)(int *);
 
-    D_800BCBA8->f28 = a1[0];
-    D_800BCBA8->f2C = a1[1];
+    D_800BCBA8->result[0] = a1[0];
+    D_800BCBA8->result[1] = a1[1];
 
     if (a0 == 5)
     {

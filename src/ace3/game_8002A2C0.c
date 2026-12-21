@@ -18,7 +18,6 @@ _Static_assert(__builtin_offsetof(Unk800BCBBC, opcode) == 0x14C, "priority comma
 _Static_assert(__builtin_offsetof(Unk800BCBBC, f160) == 0x160, "command end");
 _Static_assert(__builtin_offsetof(Unk800BCE88, input.slots.frames) == 0xA, "hold times");
 #endif
-Unk800BCBAC *D_800BCBAC;
 extern SpuCommonAttr gameSpuCommon;
 extern s32 slotOrigin[3];
 extern short audioPitchCurve[512];
@@ -41,7 +40,6 @@ s32 D_800BCE90;
 u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
-Unk800BCBA8 *D_800BCBA8;
 Unk800BCBB4 *D_800BCBB4;
 extern Unk6570 queuedSounds[32];
 unsigned char D_800BCE98;
@@ -81,12 +79,12 @@ void func_8002A2C0(void)
 
     switch (D_800BCBA8->f0) {
     case 0:
-        if (*(u_char *)&D_800BCBA8->f28 & 0x10) {
+        if (*(u_char *)D_800BCBA8->result & 0x10) {
             D_800BCBA8->fC = 4;
             func_8002B428();
         } else {
             r = 0;
-            s = CdSync(1, (u_char *)&D_800BCBA8->f28);
+            s = CdSync(1, (u_char *)D_800BCBA8->result);
             if (D_800BCBAC->f4) {
                 r = D_800BCBAC->f4(s);
             }
@@ -104,13 +102,13 @@ void func_8002A2C0(void)
     case 1:
         break;
     case 2:
-        if (func_8002B094(&D_800BCBA8->f28) == 1) {
+        if (func_8002B094(D_800BCBA8->result) == 1) {
             D_800BCBA8->f0 = 3;
             D_800BCBA8->f4 = 0;
         }
         break;
     case 3:
-        q = func_8002B194((u_char *)&D_800BCBA8->f28);
+        q = func_8002B194((u_char *)D_800BCBA8->result);
         if (q < 0) {
             D_800BCBA8->f0 = 2;
             D_800BCBA8->f4 = 0;
@@ -120,7 +118,7 @@ void func_8002A2C0(void)
         }
         break;
     case 4:
-        if (*(u_char *)&D_800BCBA8->f28 & 0x10) {
+        if (*(u_char *)D_800BCBA8->result & 0x10) {
             func_8002B428();
         } else {
             q = func_8002AE0C();
@@ -136,43 +134,15 @@ void func_8002A2C0(void)
     }
 }
 
-/* Used below; its definition follows this function. */
-Unk800BCBB0 *D_800BCBB0;
-
 /* The stream request's poll routine: called with the drive status, it tracks
  * the read position against the tick counter, pauses the drive when the data
  * is in or the request was cancelled, and returns 1 once it has done so. */
 s32 func_8002A498(s32 status)
 {
-    /* The stream request behind D_800BCBAC and the drive state behind
-     * D_800BCBA8, as far as this function uses them. */
-    typedef struct {
-        s32 f0;
-        s32 (*f4)(s32);
-        void (*f8)(s32);
-        char padC[4];
-        s32 f10;
-        s32 f14;
-        char pad18[0xC];
-        s32 f24;
-        s32 f28;
-        char pad2C[4];
-        s32 f30;
-        char pad34[8];
-        s32 f3C;
-        s32 f40;
-        s32 f44;
-    } Req;
-    typedef struct {
-        char pad0[0x20];
-        s32 *tick;
-        s32 f24;
-        u8 result[8];
-    } Cds;
-#define REQ ((Req *)D_800BCBAC)
-#define CDS ((Cds *)D_800BCBA8)
+#define REQ D_800BCBAC
+#define CDS D_800BCBA8
     void func_8002999C(int a0);
-    Req *r;
+    Unk800BCBAC *r;
     s32 done;
 
     if (REQ->f0 & 0x1000000) {
@@ -214,13 +184,13 @@ s32 func_8002A498(s32 status)
             }
             if ((~REQ->f0 & 0x40000010) == 0x40000010) {
                 REQ->f30--;
-                if ((~CDS->result[0] & 2) || REQ->f30 <= 0) {
+                if ((~*(u8 *)CDS->result & 2) || REQ->f30 <= 0) {
                     done = 1;
                 }
             }
         }
         if (done) {
-            Req *q;
+            Unk800BCBAC *q;
 
             func_8002999C(1);
             REQ->f14 = 0;
@@ -233,7 +203,7 @@ s32 func_8002A498(s32 status)
             if (q->f8 != 0) {
                 q->f8(-1);
             }
-            if (CdControl(9, 0, CDS->result) == 0) {
+            if (CdControl(9, 0, (u_char *)CDS->result) == 0) {
                 CdReset(0);
             }
             return 1;
@@ -244,44 +214,13 @@ s32 func_8002A498(s32 status)
 #undef CDS
 }
 
-void func_80029E74(int *);
-void func_80029FE4(int *);
 s32 func_8002A498(s32);
-void func_80029DFC(void);
 void func_8002B610(s32 arg0, s32 arg1, s32 arg2);
 void func_8002B6D0(void);
 void func_8002999C(int a0);
 
-/* The stream request as func_8002A79C fills it. */
-typedef struct {
-    s32 f0;
-    s32 (*f4)(s32);
-    void (*f8)(s32);
-    void (*fC)(int *);
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    u8 f1C;
-    u8 f1D;
-    char pad1E[0xE];
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    char pad38[4];
-    s32 f3C;
-    s32 f40;
-} Unk8002A79C;
-
-typedef struct {
-    s32 f0;
-    char pad4[0x1C];
-    s32 *f20;
-    s32 f24;
-    s32 f28;
-} Unk8002A79C_A8;
-
-#define REQ ((Unk8002A79C *)D_800BCBAC)
-#define CDS ((Unk8002A79C_A8 *)D_800BCBA8)
+#define REQ D_800BCBAC
+#define CDS D_800BCBA8
 
 s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
 {
@@ -293,7 +232,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
     if (CDS->f0 != 0) {
         return -1;
     }
-    sync = CdSync(1, (u_char *)&CDS->f28);
+    sync = CdSync(1, (u_char *)CDS->result);
     if (sync != 2) {
         return 0;
     }
@@ -309,17 +248,17 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
     REQ->f34 = 0;
     REQ->f8 = done;
     kind = (entry[0] >> 27) & 3;
-    tick = *CDS->f20;
+    tick = *CDS->tick;
     switch (kind) {
     case 0:
-        REQ->fC = func_80029E74;
+        REQ->fC = advanceCdRead;
         REQ->f4 = 0;
         REQ->f18 = arg1;
         REQ->f14 = entry[0] & 0x7FFFF;
         REQ->f2C = REQ->f10 + (s32)((entry[0] & 0x7FFFF) - 1) / 512;
         break;
     case 1:
-        REQ->fC = func_80029FE4;
+        REQ->fC = advanceCdStream;
         REQ->f4 = func_8002A498;
         REQ->f18 = arg1;
         REQ->f0 |= 0x2000;
@@ -345,7 +284,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
         if (flags & 0x1000) {
             REQ->f0 |= 0x4000;
         }
-        REQ->fC = func_80029FE4;
+        REQ->fC = advanceCdStream;
         REQ->f4 = func_8002A498;
         REQ->f0 |= 0x400;
         REQ->f1C = 1;
@@ -365,7 +304,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
         if (flags & 0x800) {
             CDS->f24 = 1;
         }
-        REQ->fC = func_80029FE4;
+        REQ->fC = advanceCdStream;
         REQ->f4 = func_8002A498;
         REQ->f0 |= 0x2000;
         REQ->f18 = arg1;
@@ -386,7 +325,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
     default:
         return -1;
     }
-    func_80029DFC();
+    startCdRequest();
     return 1;
 }
 #undef REQ
@@ -402,7 +341,7 @@ s32 func_8002AD90(s32 sectors, char *location, void *dest)
 {
     u_char result[8];
 
-    while (!CdControlB(2, (u_char *)location, (u_char *)&D_800BCBA8->f28)) {
+    while (!CdControlB(2, (u_char *)location, (u_char *)D_800BCBA8->result)) {
     }
     while (!CdRead(sectors, (u_long *)dest, 0x80)) {
     }
