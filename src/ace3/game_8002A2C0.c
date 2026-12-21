@@ -11,7 +11,7 @@
 Unk800BCBBC *D_800BCBBC;
 Unk800BCBAC *D_800BCBAC;
 extern SpuCommonAttr gameSpuCommon;
-extern char D_800C6620[];
+extern s32 slotOrigin[3];
 extern short audioPitchCurve[512];
 /* The target reaches these bytes with %gp_rel, so they must be small-data
    objects known to this compilation unit, not mere extern declarations
@@ -20,7 +20,7 @@ extern short audioPitchCurve[512];
 u8 D_800BCEA1;
 u8 D_800BCEA2;
 u8 D_800BCEA3;
-extern Unk800C65F0 D_800C65F0;
+extern Unk800C65F0 gameReverb;
 static Unk800C5A10 D_800C5A10[144];
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(D_800C5A10) == 0xB40, "record table extent");
@@ -32,10 +32,9 @@ s32 D_800BCE90;
 u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
-extern int D_800C65F4[];
 Unk800BCBA8 *D_800BCBA8;
 Unk800BCBB4 *D_800BCBB4;
-extern Unk6570 D_800C6570[32];
+extern Unk6570 queuedSounds[32];
 unsigned char D_800BCE98;
 unsigned char D_800BCE99;
 unsigned char D_800BCEA0;
@@ -919,11 +918,11 @@ int func_8002D96C(int a)
 
 void func_8002DA20(void)
 {
-    D_800C65F0.f0 = 1;
-    D_800C65F0.f4 = 3;
-    D_800C65F0.f8 = 0x1999;
-    D_800C65F0.fA = 0x1999;
-    SpuSetReverbModeParam(&D_800C65F0);
+    gameReverb.f0 = 1;
+    gameReverb.f4 = 3;
+    gameReverb.f8 = 0x1999;
+    gameReverb.fA = 0x1999;
+    SpuSetReverbModeParam(&gameReverb);
 }
 
 void func_8002DA60(void)
@@ -938,9 +937,9 @@ void func_8002DA60(void)
 
 void func_8002DA94(void)
 {
-    SpuClearReverbWorkArea(D_800C65F0.f4);
-    D_800C65F0.f0 = 6;
-    SpuSetReverbDepth(&D_800C65F0);
+    SpuClearReverbWorkArea(gameReverb.f4);
+    gameReverb.f0 = 6;
+    SpuSetReverbDepth(&gameReverb);
     SpuSetReverb(1);
     SpuSetReverbVoice(1, 0xFFFFFF);
 }
@@ -962,7 +961,7 @@ void func_8002DAF4(void)
     SpuSetReverbDepth(&rev);
     SpuSetReverb(0);
     SpuSetReverbVoice(0, 0xFFFFFF);
-    SpuClearReverbWorkArea(D_800C65F4[0]);
+    SpuClearReverbWorkArea(gameReverb.f4);
 }
 
 int func_8002DB4C(int a0)
@@ -1454,8 +1453,8 @@ void func_8002F140(void)
 
 void func_8002F178(int i)
 {
-    D_800C6550[i].f0 = 0xFF;
-    D_800C6550[i].f2 = -1;
+    soundTimers[i].id = 0xFF;
+    soundTimers[i].frames = -1;
 }
 
 int func_8002F19C(unsigned char a0, short a1)
@@ -1463,9 +1462,9 @@ int func_8002F19C(unsigned char a0, short a1)
     int i;
 
     for (i = 0; i < 8; i++) {
-        if (D_800C6550[i].f2 == -1) {
-            D_800C6550[i].f0 = a0;
-            D_800C6550[i].f2 = a1;
+        if (soundTimers[i].frames == -1) {
+            soundTimers[i].id = a0;
+            soundTimers[i].frames = a1;
             return i;
         }
     }
@@ -1477,10 +1476,10 @@ void func_8002F1E0(void)
     int i;
 
     for (i = 0; i < 8; i++) {
-        int t = D_800C6550[i].f2;
-        unsigned short u = D_800C6550[i].f2;
-        if (t >= 0 && (D_800C6550[i].f2 = u - 1) == 0) {
-            func_8002DB4C(D_800C6550[i].f0);
+        int t = soundTimers[i].frames;
+        unsigned short u = soundTimers[i].frames;
+        if (t >= 0 && (soundTimers[i].frames = u - 1) == 0) {
+            func_8002DB4C(soundTimers[i].id);
             func_8002F178(i);
         }
     }
@@ -1493,9 +1492,9 @@ void func_8002F254(void)
     D_800BCE98 = 0;
     D_800BCE99 = 0;
     for (i = 0; i < 32; i++) {
-        D_800C6570[i].a = 0xFF;
-        D_800C6570[i].b = 0xFF;
-        D_800C6570[i].c = -1;
+        queuedSounds[i].a = 0xFF;
+        queuedSounds[i].b = 0xFF;
+        queuedSounds[i].c = -1;
     }
 }
 
@@ -1620,7 +1619,7 @@ s32 func_800304EC(void)
 
 int func_800304F4(void)
 {
-    int *p = (int *)D_800C6620;
+    int *p = slotOrigin;
 
     initTrackedSlots(2);
     p[2] = 0;

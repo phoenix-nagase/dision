@@ -8,7 +8,6 @@
 
 Unk800BD050 *D_800BD050;
 Unk800BCDA0 *D_800BCDA0;
-extern Unk800C6D60 D_800C6D60;
 extern AxisFilter *D_800BD090;
 /* The two display buffers allocated by func_80063AF0 each occupy 0x9D4 bytes. */
 typedef struct {

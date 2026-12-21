@@ -13,7 +13,6 @@ extern u8 *D_800BD098;
 extern unsigned char D_800B0DA0[];
 extern unsigned char D_800B0E94[];
 extern int D_800C6EA0[];
-extern char D_800C70D0[];
 char *D_800BCF50;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800234F8);
@@ -1395,7 +1394,7 @@ void func_80038320(int idx)
     *q &= 0xFF000000;
     p->f0 &= ~0x10000;
     *q |= 4;
-    D_800C70D0[idx] = 0x96;
+    objectCountdowns[idx] = 0x96;
 }
 
 s32 func_80047A54(void);

@@ -3,7 +3,6 @@
 #include "ace3/functions.h"
 
 /* Used by this file alone; defined in another. */
-extern unsigned char D_800C70D0[];
 
 void func_8006EC70(s32 y, s32 *out0, s32 *ground, s32 *out2);
 
@@ -251,7 +250,7 @@ void func_800458D0(void) {
         q = &D_800C6FD0[i];
         if ((~*q) & 4)
             continue;
-        c = &D_800C70D0[i];
+        c = &objectCountdowns[i];
         if (*c != 0) {
             *c = *c - 1;
             if (*c != 0)
@@ -274,7 +273,7 @@ void func_8004596C(void)
     for (i = 2; i < 0x40; i++) {
         p = (int *)(D_800BCE5C[i]);
         if (D_800C6FD0[i] & 4) {
-            D_800C70D0[i] = 0;
+            objectCountdowns[i] = 0;
             D_800C6FD0[i] &= ~4;
             *p &= ~0x4000;
         }
@@ -283,19 +282,18 @@ void func_8004596C(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045A40);
 
-extern Unk800C6D80 D_800C6D80[];
 
 void func_80045FF0(void)
 {
     int i;
 
     for (i = 0; i < 64; i++) {
-        D_800C6D80[i].a = 0;
-        D_800C6D80[i].d = 0xFF;
-        D_800C6D80[i].c = 0xFF;
-        D_800C6D80[i].b = 0xFF;
+        objectLinks[i].a = 0;
+        objectLinks[i].d = 0xFF;
+        objectLinks[i].c = 0xFF;
+        objectLinks[i].b = 0xFF;
     }
-    D_800C6D80[0].a = 0xFF;
+    objectLinks[0].a = 0xFF;
 }
 
 void func_80046030(void)
@@ -303,9 +301,9 @@ void func_80046030(void)
     s32 i;
 
     for (i = 2; i < 0x40; i++) {
-        if (D_800C6D80[i].a == 0) {
+        if (objectLinks[i].a == 0) {
             if (D_800C6FD0[i] & 1) {
-                D_800C6D80[i].a = 0xFF;
+                objectLinks[i].a = 0xFF;
             }
         } else {
             if (~D_800C6FD0[i] & 1) {
@@ -314,12 +312,12 @@ void func_80046030(void)
         }
     }
 
-    if (D_800C6D80[0].b != 0xFF) {
-        if (D_800C6D80[0].b == D_800C6D80[0].c) {
-            func_800464B0(D_800C6D80[0].c);
+    if (objectLinks[0].b != 0xFF) {
+        if (objectLinks[0].b == objectLinks[0].c) {
+            func_800464B0(objectLinks[0].c);
         }
-        if (D_800C6D80[0].b == D_800C6D80[0].d) {
-            func_800464B0(D_800C6D80[0].d);
+        if (objectLinks[0].b == objectLinks[0].d) {
+            func_800464B0(objectLinks[0].d);
         }
     }
 }
@@ -336,12 +334,12 @@ u8 func_800464B0(s32 a0)
     if (a0 == 0xFF) {
         return 0xFF;
     }
-    b = D_800C6D80[a0].b;
-    D_800C6D80[a0].b = 0xFF;
+    b = objectLinks[a0].b;
+    objectLinks[a0].b = 0xFF;
     if (b == 0xFF) {
         return 0xFF;
     }
-    q = &D_800C6D80[b];
+    q = &objectLinks[b];
     if (q->c == a0) {
         q->c = 0xFF;
     } else if (q->d == a0) {
@@ -352,7 +350,7 @@ u8 func_800464B0(s32 a0)
 
 int func_8004651C(int a0)
 {
-    Unk800C6D80 *base = D_800C6D80;
+    Unk800C6D80 *base = objectLinks;
     Unk800C6D80 *p = base + a0;
     int index;
 
