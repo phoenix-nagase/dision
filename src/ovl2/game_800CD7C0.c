@@ -1355,7 +1355,7 @@ void func_800D1A3C(void)
     D_80112DDC[0xB4] = 1;
 }
 
-int func_800D1B04(int a0)
+int firstPadProfile(int a0)
 {
     if (a0 & 1) return 0;
     if (a0 & 2) return 1;
@@ -1366,9 +1366,184 @@ int func_800D1B04(int a0)
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D1B6C);
+extern u8 controlToMenu[], profileToMenu[], menuToControl[];
+extern s16 controlMasks[], axisOrder[];
+#define PAD_CONTEXT ((Unk800BCE60 *)D_800BCE60)
+#define PROFILES (PAD_CONTEXT->profiles)
+typedef struct { char pad[0x15]; u8 mode[6]; } MenuPads;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D1F54);
+void loadControlMenu(void)
+{
+    int i, j, k, index;
+    u8 *keys, *reverse;
+    PadOptions *p;
+    int flags;
+    u8 *fill;
+
+    index = firstPadProfile(PAD_CONTEXT->input.f4);
+    for (i = 0; i < 5; i++) {
+        keys = D_80112DDC + 0x24 + profileToMenu[i] * 16;
+        for (fill = keys + 14, j = 14; j >= 0; j--, fill--)
+            *fill = 20;
+        for (j = 11; j < 31; j++) {
+            for (k = 0; k < 15; k++) {
+                if (controlMasks[k] & PROFILES[i].buttons[j])
+                    keys[k] = controlToMenu[j - 11];
+            }
+        }
+        p = &PROFILES[i].options;
+        keys = D_80112DDC + 0x84 + profileToMenu[i] * 4;
+        reverse = D_80112DDC + 0x9C + profileToMenu[i] * 4;
+        for (fill = keys + 3, j = 3; j >= 0; j--, fill--)
+            *fill = 12;
+        for (j = 0; j < 6; j++) {
+            for (k = 0; k < 4; k++) {
+                if (axisOrder[k] == p->axis[j]) {
+                    keys[k] = j * 2;
+                    switch (j * 2) {
+                    case 0:
+                        if (p->flags & 4) reverse[k] = 0;
+                        else reverse[k] = 1;
+                        break;
+                    case 6:
+                        if (p->flags & 8) reverse[k] = 0;
+                        else reverse[k] = 1;
+                        break;
+                    case 8:
+                        if (p->flags & 16) reverse[k] = 1;
+                        else reverse[k] = 0;
+                        break;
+                    }
+                }
+            }
+        }
+        if (p->flags & 2)
+            ((MenuPads *)D_80112DDC)->mode[profileToMenu[i]] = 0;
+        else if (p->flags & 1)
+            ((MenuPads *)D_80112DDC)->mode[profileToMenu[i]] = 2;
+        else
+            ((MenuPads *)D_80112DDC)->mode[profileToMenu[i]] = 1;
+    }
+    if (PAD_CONTEXT->input.flags & 4)
+        D_80112DDC[0x14] = 0;
+    else
+        D_80112DDC[0x14] = 1;
+    if (index >= 0) {
+        p = &PROFILES[index].options;
+        if (PAD_CONTEXT->input.f4 == 4)
+            D_80112DDC[0x1B] = p->values[0].sensitivity / 38U - 1;
+        else
+            D_80112DDC[0x1B] = p->values[0].sensitivity / 16 - 1;
+        flags = PROFILES[index].flags;
+        if (flags & 8) D_80112DDC[0xB4] = 1;
+        else D_80112DDC[0xB4] = 0;
+        if (flags & 16) D_80112DDC[0xB5] = 1;
+        else D_80112DDC[0xB5] = 0;
+    }
+}
+
+void applyControlMenu(void)
+{
+    u8 empty, level;
+    int i, j, index, action;
+    u8 *keys, *reverse;
+    PadOptions *p;
+    int *flags;
+    u8 *fill;
+    u8 *value;
+    PadProfile *profile;
+
+    index = firstPadProfile(PAD_CONTEXT->input.f4);
+    for (i = 0; i < 5; i++) {
+        keys = D_80112DDC + 0x24 + profileToMenu[i] * 16;
+        for (j = 11; j < 32; j++)
+            PROFILES[i].buttons[j] = 0;
+        for (j = 0; j < 15; j++) {
+            if (menuToControl[keys[j]] != 31)
+                PROFILES[i].buttons[menuToControl[keys[j]]] = controlMasks[j];
+        }
+        p = &PROFILES[i].options;
+        keys = D_80112DDC + 0x84 + profileToMenu[i] * 4;
+        reverse = D_80112DDC + 0x9C + profileToMenu[i] * 4;
+        /* Descend within the profile, writing options.axis[5..0]. */
+        empty = 0xFF;
+        for (j = 5, fill = (u8 *)&PROFILES[i] + 0x45; j >= 0; j--, fill--)
+            fill[0x12] = empty;
+        for (j = 0; j < 4; j++) {
+            action = keys[j] >> 1;
+            if (action < 6) {
+                p->axis[action] = axisOrder[j];
+                switch (keys[j]) {
+                case 0:
+                    if (reverse[j] == 0) p->flags |= 4;
+                    else p->flags &= ~4;
+                    break;
+                case 6:
+                    if (reverse[j] == 0) p->flags |= 8;
+                    else p->flags &= ~8;
+                    break;
+                case 8:
+                    if (reverse[j] == 1) p->flags |= 16;
+                    else p->flags &= ~16;
+                    break;
+                }
+            }
+        }
+        p->flags &= ~3;
+        switch (((MenuPads *)D_80112DDC)->mode[profileToMenu[i]]) {
+        case 0: p->flags |= 2; break;
+        case 1: break;
+        case 2: p->flags |= 1; break;
+        }
+    }
+    PAD_CONTEXT->input.flags &= ~4;
+    if (D_80112DDC[0x14] == 0)
+        PAD_CONTEXT->input.flags |= 4;
+    if (index >= 0) {
+        flags = &PROFILES[index].flags;
+        if (D_80112DDC[0xB4] == 1) *flags |= 8;
+        else *flags &= ~8;
+        if (D_80112DDC[0xB5] == 1) *flags |= 16;
+        else *flags &= ~16;
+        profile = &PROFILES[index];
+        /* Four sensitivity bytes at profile offsets 0x4F, 0x4B, 0x47, 0x43. */
+        switch (D_80112DDC[0x1B]) {
+        case 0:
+            if (PAD_CONTEXT->input.f4 == 4) {
+                level = 38;
+                for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
+                    value[3] = level;
+            } else {
+                level = 16;
+                for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
+                    value[3] = level;
+            }
+            break;
+        case 1:
+            if (PAD_CONTEXT->input.f4 == 4) {
+                level = 76;
+                for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
+                    value[3] = level;
+            } else {
+                level = 32;
+                for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
+                    value[3] = level;
+            }
+            break;
+        case 2:
+            if (PAD_CONTEXT->input.f4 == 4) {
+                level = 114;
+                for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
+                    value[3] = level;
+            } else {
+                level = 48;
+                for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
+                    value[3] = level;
+            }
+            break;
+        }
+    }
+}
 
 void func_800D240C(void)
 {

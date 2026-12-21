@@ -25,7 +25,6 @@ extern Ovl2TexRect D_8010A7C0[];
 extern Ovl2TexRect D_8010A880[];
 int func_800DEDA0(int a, int b, unsigned short *out);
 extern void func_800F3EF4(int);
-extern void func_800D1F54(void);
 void func_800DED68(int a0, int a1, short a2, short a3);
 extern unsigned char D_8010AC5C[];
 extern LINE_F3 *func_800F6FB0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot);
@@ -394,7 +393,7 @@ void func_800D3088(void)
     ((struct S_5C *)D_80112DC0)->f5C[0xB] = 4;
     ((struct S_5C *)D_80112DC0)->f5C[0xA] = 0;
     func_800DEF94(0x3E, 0);
-    func_800D1B6C();
+    loadControlMenu();
 }
 
 void func_800D31A8(void) {
@@ -883,7 +882,7 @@ int func_800D4F78(void)
         }
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0 && OVL2_DDT->fE == 4) {
-        func_800D1F54();
+        applyControlMenu();
         func_8002DB4C(0x3C);
         if (n == 0 || n == 2) {
             func_800DEBB8(0, 1);
@@ -1733,7 +1732,7 @@ int func_800D7DB0(void)
             }
         } else if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0 && OVL2_DDT->fE == 2) {
             func_8002DB4C(0x3C);
-            func_800D1F54();
+            applyControlMenu();
             if (n == 0 || n == 2) {
                 func_800DEBB8(0, 1);
                 D_80112DDC[0] = 0;
@@ -2052,7 +2051,7 @@ int func_800D8CA8(void)
         D_80112DDC[0x20] = 0;
         D_80112DDC[0x21] = 0;
         OVL2_DDT->fE = 0;
-        func_800D1B6C();
+        loadControlMenu();
         OVL2_F5C[0x3E] = 0;
         OVL2_F5C[0x3F] = 0;
         func_800DEE08(1, 3, -1, -1);

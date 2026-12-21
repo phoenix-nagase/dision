@@ -1453,3 +1453,7 @@ initPlayerAircraft = 0x8006CE70; // type:func
 drawDiagonalMarker = 0x800401AC; // type:func
 drawHexMarker = 0x8003FD48; // type:func
 updatePanelSelection = 0x80042544; // type:func
+mapRadarQuad = 0x8003D5C0; // type:func
+cycleTarget = 0x8003AFC0; // type:func
+updateLockReticle = 0x80040A24; // type:func
+reticle = 0x800BCEC8; // size:0x8

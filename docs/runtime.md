@@ -1322,3 +1322,41 @@ state from 800DEE84. States 1 and 3 animate the frame. State 2 draws
 all 18 tiles and 17 lines immediately. The caller ignores the result
 register. The primitive at 800E0F88 uses command 0x40, so the last
 two coordinates specify the second endpoint.
+
+### Target cycling, lock and radar bounds
+
+The resident selector at 8003AFC0 considers slots 2 through 63. A score
+of at least 0x400000 restricts cycling to that priority group. Direction
+zero steps down and wraps to the highest score. The other direction
+steps up and wraps to the lowest. Automatic selection starts with slot
+0xFF and excludes objects with bit 0x100.
+
+The eight bytes at 800BCEC8 hold the lock state, slot, size and screen
+coordinates. During pursuit the reticle moves by at most its old size
+on each axis and changes size by at most four per update. It can lock
+on the same update. Once locked it follows the marker directly. The
+caller ignores the result register, which has no defined result on the
+pursuit path. Sounds 0x2D and 0x32 use the low three frame counter bits.
+
+The radar quad at 8003D5C0 needs a nonzero range. Snap the world edges
+to a 4096-unit grid before rotation. Clamp X to [-262144, 262143] and
+the other axis to [-262143, 262144]. Preserve arithmetic right shifts,
+32-bit wrapping and division toward zero when converting to the screen
+coordinates around (44, 46).
+
+### Controller profile conversion
+
+The second overlay reads six 92-byte profiles at context offset 0x15C.
+Only profiles 0 through 4 participate in button and axis conversion.
+Their menu pages are 2, 0, 0, 3, 1. Profile 2 overwrites profile 1 on
+load and applying the page updates both. Menu action 20 is unbound.
+If two buttons select the same action, the later mask replaces the
+earlier one. Axis reversal uses opposite polarity for codes 0 and 6
+versus code 8.
+
+The lowest set bit among the six low bits at context offset 0x124
+selects the profile for sensitivity and flags 8 and 16. With no active
+profile these settings are skipped. Only mask 4 exactly uses steps of
+38 instead of 16. Load reads the first sensitivity byte, divides and
+subtracts one without clamping. Apply writes all four sensitivity bytes
+for menu values 0 through 2.
