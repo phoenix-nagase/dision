@@ -1467,7 +1467,39 @@ int func_800357C0(void)
     return z << 26;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800358F8);
+extern u8 stageFadeModes[60];
+void func_8002DAF4(void);
+void advanceStageEntry(void);
+
+int loadFirstStageFile(void)
+{
+    int stage;
+    void *t;
+
+    func_8002C6A8(0, 0);
+    func_8002DAF4();
+    if (D_800BCE60->f3A5)
+        advanceStageEntry();
+    D_800BCE60->f957 = 0;
+    stage = D_800BCE60->f38C;
+    D_800BCE60->f958 = 0;
+    D_800BCE60->f3AC = 0;
+    D_800BCE50->f60 = firstStageFiles[stage];
+    t = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    D_800BCBE0->f8 = 1;
+    func_8002C82C(&D_800BCE50->f60, 1, (int)t, func_800357B4);
+    D_800BCE48->f4 = 0;
+    D_800BCE48->f14 = 0;
+    D_800BCE48->f0 |= 1;
+    D_800BCBE0->f0 = 0;
+    D_800BCBE0->f4 = stageFadeModes[stage];
+    if (D_800BCE60->f3A5)
+        D_800BCBE0->f4 = 1;
+    D_800BCBE0->f6 = 0;
+    D_800BCBE0->f2 = 0;
+    func_800357C0();
+    return 0x4000000;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035A38);
 
@@ -1610,7 +1642,49 @@ u_long *func_800365FC(u_long *ot, u_long *prim, s32 n, u32 inner, u32 outer)
     return (u_long *)q;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036824);
+extern const char *levelTitles[];
+extern const char *stageTitles[];
+extern char stageTitleMarker[];
+
+u_long *drawStageTitle(u_long *ot, u_long *prim)
+{
+    int len;
+    int x;
+    u16 shade;
+    int color;
+    char *str;
+    char *p;
+    unsigned char phase;
+
+    if (D_800BCBE0->f0 < 40) {
+        int difficulty = D_800BCE60->difficulty & 3;
+        prim = drawPromptText(ot, prim, 0xBE, 0x12, 0x4000,
+                           (char *)levelTitles[difficulty]);
+    }
+    phase = D_800BCBE0->f6;
+    if ((phase == 1 && D_800BCBE0->f2 > 0) || phase == 2) {
+        str = (char *)stageTitles[D_800BCE60->f38C];
+        len = 0;
+        p = str + 1;
+        if (*str) {
+            do {
+                len++;
+            } while (*p++);
+        }
+        x = (0x140 - len * 8) >> 1;
+        if (D_800BCBE0->f6 == 1) {
+            shade = (D_800BCBE0->f2 / 32) & 255;
+        } else {
+            shade = ((0x1000 - D_800BCBE0->f2) / 32) & 255;
+        }
+        color = shade << 8;
+        prim = drawPromptText(ot, prim, x, 0x76, color, str);
+        if (D_800BCE60->f20 & 0x10) {
+            prim = drawPromptText(ot, prim, x - 12, 0x76, color, stageTitleMarker);
+        }
+    }
+    return prim;
+}
 
 void initStageFade(void)
 {
@@ -1657,7 +1731,7 @@ u_long *func_80036A84(u_long *ot, u_long *prim)
     } else {
         s = (D_800BCBE0->f6 == 2) << 12;
     }
-    prim = func_80036824(ot, prim);
+    prim = drawStageTitle(ot, prim);
     if (s > 0x1000) {
         s = 0x1000;
     }
@@ -1788,9 +1862,52 @@ static const char levelLabel2[] = "LEVEL: HARD";
 static const char levelLabel1[] = "LEVEL: NORMAL";
 static const char levelLabel0[] = "LEVEL: EASY";
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800239A0);
+typedef struct {
+    DVECTOR steps[17];
+} StageZoom;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80036E84);
+static const StageZoom stageZoom = {{
+    {0x2000, 0x0028}, {0x1DEB, 0x0028}, {0x1C00, 0x0051},
+    {0x19EB, 0x0051}, {0x1800, 0x007A}, {0x15EB, 0x007A},
+    {0x1400, 0x007A}, {0x11EB, 0x00A3}, {0x1000, 0x00A3},
+    {0x0E66, 0x0547}, {0x0CCC, 0x09EB}, {0x0B33, 0x0E8F},
+    {0x0999, 0x1333}, {0x0B33, 0x1266}, {0x0CCC, 0x1199},
+    {0x0E66, 0x10CC}, {0x1000, 0x1000}
+}};
+
+u_long *drawStageZoom(u_long *ot, u_long *prim)
+{
+    RECT rect;
+    StageZoom zoom;
+    int fade, remaining, idx;
+    int w, h;
+    DVECTOR *scale;
+
+    zoom = stageZoom;
+    if (D_800BCBE0->f6 == 1)
+        fade = D_800BCBE0->f2;
+    else
+        fade = (D_800BCBE0->f6 == 2) << 12;
+    if (fade > 0x1000)
+        fade = 0x1000;
+    remaining = 0x1000 - fade;
+    prim = drawStageTitle(ot, prim);
+    idx = D_800BCBE0->f38;
+    if (idx < 0)
+        idx = 0;
+    if (idx > 16)
+        idx = 16;
+    scale = &zoom.steps[idx];
+    w = scale->vx * 320 / 4096;
+    rect.w = w;
+    h = scale->vy * 240 / 4096;
+    rect.h = h;
+    rect.x = (320 - w) >> 1;
+    rect.y = (240 - h) >> 1;
+    prim = func_800847A8(ot, prim, &rect, remaining * 2);
+    D_800BCBE0->f38 = D_800BCBE0->f38 + 1;
+    return prim;
+}
 
 
 void func_80037070(void)
@@ -1821,7 +1938,7 @@ void func_80037108(void)
         D_800BCE60->f14 = func_80036A84(D_800BCE60->f8, D_800BCE60->f14);
         break;
     case 1:
-        D_800BCE60->f14 = func_80036E84(D_800BCE60->f8, D_800BCE60->f14);
+        D_800BCE60->f14 = drawStageZoom(D_800BCE60->f8, D_800BCE60->f14);
         break;
     case 2:
         D_800BCE60->f14 = func_800364C4(D_800BCE60->f8, D_800BCE60->f14);
@@ -1837,7 +1954,6 @@ u8 D_800BCEDC;
 u8 D_800BCEDD;
 void func_80072780(Unk80071770 *);
 void func_800540E0(void);
-void func_80037E50(void);
 void func_80076290(void);
 void func_800762B0(void);
 void func_800762F0(int arg);

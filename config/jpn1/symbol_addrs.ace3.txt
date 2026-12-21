@@ -1476,3 +1476,9 @@ updateTargetRanges = 0x80045278; // type:func
 movieCommandHandlers = 0x800B0F10;
 movieStreamIds = 0x800B0F34;
 movieSlotIndices = 0x800B0FF4;
+
+loadFirstStageFile = 0x800358F8; // type:func
+stageFadeModes = 0x800B0C64;
+stageTitleMarker = 0x800BCC0C;
+drawStageTitle = 0x80036824; // type:func
+drawStageZoom = 0x80036E84; // type:func

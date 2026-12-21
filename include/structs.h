@@ -130,7 +130,7 @@ typedef struct {
     s16 f954;
     char pad956;
     u8 f957;
-    char pad958[2];
+    u16 f958;
     u8 f95A;
     char pad95B;
     Unk800BCE60_95C f95C;
