@@ -70,5 +70,6 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0x32C0, data]
+      - [0x5548, .data, game_800CE0C0]
 
   - [0x5564]

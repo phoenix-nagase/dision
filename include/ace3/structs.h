@@ -464,16 +464,18 @@ typedef struct {
 } Unk80066DCC;
 
 typedef struct {
-    char pad0[0x7C];
+    char pad0[0x74];
+    s32 f74, f78;
     s16 f7C, f7E;
-    char pad80[8];
+    s16 f80, f82;
+    s32 f84;
     u16 f88, f8A;
 } Unk800BD098_0;
 
 typedef struct {
     Unk800BD098_0 *f0;
     s32 f4, f8, fC, f10;
-    char pad14[4];
+    s32 f14;
     s32 f18;
     s32 f1C;
     s32 f20;

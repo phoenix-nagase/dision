@@ -1449,3 +1449,4 @@ radarMapU = 0x800BCC70;
 radarMapV = 0x800BCC78;
 radarMapWidth = 0x800BCC80;
 radarMapHeight = 0x800BCC88;
+initPlayerAircraft = 0x8006CE70; // type:func

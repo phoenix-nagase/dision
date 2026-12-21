@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 726876,
+"matched_code": 727396,
 "total_data": 1230095,
-"matched_data": 425259,
+"matched_data": 425287,
 "total_functions": 3049,
-"matched_functions": 2454,
+"matched_functions": 2455,
 "complete_code": 19992,
 "complete_data": 97915,
 "total_units": 409,
 "complete_units": 182,
-"fuzzy_match_percent": 74.32877945026178,
-"matched_code_percent": 74.32877945026178,
-"matched_data_percent": 34.5712323031961,
-"matched_functions_percent": 80.48540505083633,
+"fuzzy_match_percent": 74.38195353403141,
+"matched_code_percent": 74.38195353403141,
+"matched_data_percent": 34.57350855015263,
+"matched_functions_percent": 80.51820268940637,
 "complete_code_percent": 2.044339005235602,
 "complete_data_percent": 7.959954312471801
 },
@@ -15168,16 +15168,16 @@
 {
 "name": "ace3/game_8006CCE0",
 "measures": {
-"fuzzy_match_percent": 92.45310245310246,
+"fuzzy_match_percent": 94.32900432900433,
 "total_code": 27720,
-"matched_code": 25628,
-"matched_code_percent": 92.45310245310246,
+"matched_code": 26148,
+"matched_code_percent": 94.32900432900433,
 "total_data": 176,
 "matched_data": 176,
 "matched_data_percent": 100.0,
 "total_functions": 48,
-"matched_functions": 44,
-"matched_functions_percent": 91.66666666666667,
+"matched_functions": 45,
+"matched_functions_percent": 93.75,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -15210,9 +15210,9 @@
 }
 },
 {
-"name": "func_8006CE70",
+"name": "initPlayerAircraft",
 "size": 520,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147929712
 }
@@ -38885,8 +38885,8 @@
 "total_code": 4584,
 "matched_code": 3688,
 "matched_code_percent": 80.45375218150087,
-"total_data": 216,
-"matched_data": 216,
+"total_data": 244,
+"matched_data": 244,
 "matched_data_percent": 100.0,
 "total_functions": 11,
 "matched_functions": 10,
@@ -38899,6 +38899,11 @@
 "complete_units": 0
 },
 "sections": [
+{
+"name": ".data",
+"size": 28,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 216,
@@ -39048,7 +39053,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 8868,
+"total_data": 8840,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -39064,7 +39069,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 8868,
+"size": 8840,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -39108,19 +39113,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 414024,
+"matched_code": 414544,
 "total_data": 202193,
 "matched_data": 169857,
 "total_functions": 1726,
-"matched_functions": 1342,
+"matched_functions": 1343,
 "complete_code": 12672,
 "complete_data": 63740,
 "total_units": 202,
 "complete_units": 94,
-"fuzzy_match_percent": 73.03092521643418,
-"matched_code_percent": 73.03092521643418,
+"fuzzy_match_percent": 73.12264956360377,
+"matched_code_percent": 73.12264956360377,
 "matched_data_percent": 84.00735930521829,
-"matched_functions_percent": 77.75202780996524,
+"matched_functions_percent": 77.80996523754345,
 "complete_code_percent": 2.2352517833329806,
 "complete_data_percent": 31.52433565949365
 }
@@ -39198,7 +39203,7 @@
 "total_code": 7028,
 "matched_code": 4216,
 "total_data": 14832,
-"matched_data": 216,
+"matched_data": 244,
 "total_functions": 20,
 "matched_functions": 18,
 "complete_code": 0,
@@ -39207,7 +39212,7 @@
 "complete_units": 0,
 "fuzzy_match_percent": 59.988616960728514,
 "matched_code_percent": 59.988616960728514,
-"matched_data_percent": 1.4563106796116505,
+"matched_data_percent": 1.645091693635383,
 "matched_functions_percent": 90.0,
 "complete_code_percent": 0.0,
 "complete_data_percent": 0.0

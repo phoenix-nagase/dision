@@ -290,7 +290,6 @@ typedef struct {
 } Ovl4Buffers;
 
 extern Unk800BCE48 *D_800BCE48;
-extern Ovl4Buffers *D_800D1548;
 extern int D_800D1524;
 extern int D_800D1528;
 extern u8 D_800D0D50[];
@@ -299,11 +298,12 @@ extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
 extern u_long *func_800CE9F4(u_long *, u_long *);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
 
-extern int D_800D1530[];
+u32 transitionPages[5] = {0};
+Ovl4Text *D_800D1544 = 0;
+Ovl4Buffers *D_800D1548 = 0;
 extern u_long overlayTim[];
 extern void *func_80027410(int);
 extern void uploadTim(u_long *);
-extern int func_800AC6C8(int, int, int, int);
 extern void func_800CDEFC(void);
 extern char *strcpy(char *, const char *);
 
@@ -334,7 +334,7 @@ int func_800CED74(void)
     D_800D1524 = 0;
     D_800D1528 = 0;
     for (i = 0; i < 5; i++)
-        D_800D1530[i] = func_800AC6C8(2, 1, 0x2C0 + i * 0x40, 0) << 16;
+        transitionPages[i] = (u32)GetTPage(2, 1, 0x2C0 + i * 0x40, 0) << 16;
     func_800CE9B4();
     return 0x4000000;
 }
