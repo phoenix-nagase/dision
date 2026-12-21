@@ -440,3 +440,27 @@ four-byte boundaries, adds four bytes and includes the combination storage
 size. Boot reads that size as a word at offset 0xEC. ACE3 reads a halfword
 at the same offset. Preserve these target sizes when decoding records on
 a host with wider pointers.
+
+## ACE3 stream and voice state
+
+The four pointers at `800BCBB0` select the channel table, stream cursor,
+CD buffers and request queue, in that order. The lookup at `8002B5B0`
+checks a byte against 32 before testing its bit in the busy mask. Channel
+records occupy 16 bytes each, immediately after the mask. The header
+clear at `8002B6D0` steps in words and clears only the first byte of
+each header. The queue reader uses the low four bits of its counter
+to select one of 16 entries of 20 bytes starting at offset 8.
+
+The stream cursor, channel table and queue end at `800C544C`,
+`800C5654` and `800C57DC`. Each leaves four bytes before the next
+object. The three-slot initializer at `8002CBCC` selects `800C57E0`,
+clears current and previous input bytes and their timers, then writes
+two halfwords at offsets 28 and 30. It does not clear the whole record.
+
+The game has 24 voice records at `800C5830`, distinct from the boot
+voice manager. Reset walks every 20-byte record, preserving the volume
+pair at offsets 4 and 6. The allocator at `8002DD38` searches only
+indices 12 through 23, marks a free slot with state 2 and returns 255
+on exhaustion. Offset 1 holds flags and offset 3 holds allocation state.
+Note adjustment reads a signed halfword at offset 12. The SPU attribute
+path uses the same bits as an unsigned note.

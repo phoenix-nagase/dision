@@ -43,7 +43,7 @@ extern void func_8002C928(int, int, int, int, void *);
 extern s32 func_8002C980(s32 *, s16 *);
 s32 func_8002CAD0(void);
 int func_8002CB58(int);
-extern void func_8002CBCC(void);
+extern int func_8002CBCC(void);
 void func_8002CC44(s32, s32, s32);
 extern s32 func_8002CA2C(u32 *arg0);
 extern s32 func_8002CD24(void);

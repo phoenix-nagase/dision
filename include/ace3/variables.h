@@ -27,7 +27,7 @@ Unk800BCE60 *D_800BCE60;
 Unk800BCEC0 *D_800BCEC0;
 Unk800BCEF8 *D_800BCEF8;
 s32 D_800BCEA8;
-extern struct { u8 f0, f1, f2, b; char pad2[16]; } D_800C5830[];
+extern GameVoice gameVoices[24];
 extern struct { unsigned char f0; unsigned char pad; short f2; } D_800C6550[];
 extern struct { u32 flags; short f4; short f6; unsigned char f8; unsigned char f9; unsigned char fA; } D_800C7190;
 extern Unk800C67A0 *D_800C67A0[64];
