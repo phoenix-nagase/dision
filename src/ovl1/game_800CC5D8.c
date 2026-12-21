@@ -480,8 +480,7 @@ void releaseMenuBytes(unsigned size)
 
 void func_800CD9A8(void)
 {
-    GQuad q;
-    s32 pad[4]; /* FAKE(pad): frame size */
+    MenuGradient gradient;
     u_long *ot;
     Unk800DD9D0_7C *p;
 
@@ -497,28 +496,28 @@ void func_800CD9A8(void)
     func_800DA838(3, 1, 0, 0x3C);
     func_800DA838(0xF, 1, 0, 0x3C);
     ot = func_800DA6FC();
-    q.x0 = 0x10A;
-    q.y0 = 0x1C;
-    q.x1 = 0x137;
-    q.y1 = 0x1C;
-    q.x2 = 0x10A;
-    q.y2 = 0x94;
-    q.x3 = 0x137;
-    q.y3 = 0x94;
-    q.semi = 0;
-    q.r0 = 0;
-    q.g0 = 0x70;
-    q.b0 = 0x78;
-    q.r1 = 0;
-    q.g1 = 0x70;
-    q.b1 = 0x78;
-    q.r2 = 0;
-    q.g2 = 0x70;
-    q.b2 = 0x78;
-    q.r3 = 0;
-    q.g3 = 0x70;
-    q.b3 = 0x78;
-    D_800DD9D0->f8 = func_800D94C4(&q, D_800DD9D0->f8, ot + 14);
+    gradient.quad.x0 = 0x10A;
+    gradient.quad.y0 = 0x1C;
+    gradient.quad.x1 = 0x137;
+    gradient.quad.y1 = 0x1C;
+    gradient.quad.x2 = 0x10A;
+    gradient.quad.y2 = 0x94;
+    gradient.quad.x3 = 0x137;
+    gradient.quad.y3 = 0x94;
+    gradient.quad.semi = 0;
+    gradient.quad.r0 = 0;
+    gradient.quad.g0 = 0x70;
+    gradient.quad.b0 = 0x78;
+    gradient.quad.r1 = 0;
+    gradient.quad.g1 = 0x70;
+    gradient.quad.b1 = 0x78;
+    gradient.quad.r2 = 0;
+    gradient.quad.g2 = 0x70;
+    gradient.quad.b2 = 0x78;
+    gradient.quad.r3 = 0;
+    gradient.quad.g3 = 0x70;
+    gradient.quad.b3 = 0x78;
+    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, ot + 14);
     if (D_800BCE60->input.f4 & 0x10) {
         func_800DA9A8(5, 1);
     } else {
@@ -537,7 +536,144 @@ void func_800CD9A8(void)
     func_800DA9A8(0x10, 2);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800CC5D8", func_800CDB64);
+void updateIntroMenu(void)
+{
+    MenuGradient gradient;
+    s32 card0, card1;
+    s32 thirdEnabled;
+    u_long *ot;
+    s32 i, j;
+    s32 t;
+    s32 phase;
+    s32 inputPhase;
+    s32 previous;
+
+    card0 = func_800D3D90(0);
+    card1 = func_800D3D90(1);
+    ot = func_800DA6FC();
+    thirdEnabled = D_800BCE60->f95C.f8 & 1;
+    gradient.quad.semi = 0;
+    gradient.quad.r0 = 0;
+    gradient.quad.g0 = 0x70;
+    gradient.quad.b0 = 0x78;
+    gradient.quad.r1 = 0;
+    gradient.quad.g1 = 0x70;
+    gradient.quad.b1 = 0x78;
+    gradient.quad.r2 = 0;
+    gradient.quad.g2 = 0x70;
+    gradient.quad.b2 = 0x78;
+    if (D_800DD9D0->f5E < 30) {
+        for (i = 0; i < 5; i++) {
+            for (j = 0; j < 5; j++) {
+                t = (j + i) * 2 - (D_800DD9D0->f5E - 30);
+                if (t >= 0) {
+                    gradient.quad.x0 = 0x113 + j * 9 - t;
+                    gradient.quad.y0 = 100 - i * 18;
+                    gradient.quad.x1 = 0x113 + j * 9;
+                    gradient.quad.y1 = 100 - i * 18;
+                    gradient.quad.x2 = 0x113 + j * 9;
+                    gradient.quad.y2 = 100 - i * 18 + t * 2;
+                    D_800DD9D0->f8 = func_800D9624(&gradient.quad, D_800DD9D0->f8, ot + 14);
+                }
+            }
+        }
+        D_800DD9D0->f5E++;
+    }
+    D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (D_800BCE60->f20 % 64) << 6, D_800DD9D0->f8);
+    phase = func_800DA898(1);
+    if ((D_800BCE60->input.fC & 0x10) || phase == 0) {
+        if (phase == 1 || phase == 2) {
+            func_800DA838(1, 3, -1, -1);
+            func_800DA838(3, 3, -1, -1);
+            func_800DA838(8, 3, -1, -1);
+            func_8002DB4C(0x59);
+        } else {
+            func_800DA838(1, 0, 0, 0);
+            func_800DA838(3, 0, 0, 0);
+            func_800DA838(8, 0, 0, 0);
+            if (D_800DD9D0->f59 != 2) {
+                D_800DD9D0->fC = D_800DD9D0->f59 + 3;
+                D_800DD9D0->fE = 0;
+                D_800DD9D0->f10 = 0;
+            } else {
+                D_800DD9D0->fE++;
+            }
+        }
+    } else if (D_800BCE60->input.fC & 0x20) {
+        D_800DD9D0->fC = 1;
+        D_800DD9D0->fE = 0;
+        D_800DD9D0->f78 = 0;
+        func_8002DB4C(0x3B);
+        func_8002C6A8(0, 0);
+        D_800DD9D0->f18 = 0;
+        func_800D58B0();
+        resetCardPorts();
+        return;
+    }
+    previous = D_800DD9D0->f59;
+    inputPhase = func_800DA898(1);
+    if ((D_800BCE60->input.fC & 2) && inputPhase == 2) {
+        if (D_800DD9D0->f59 < 2) {
+            D_800DD9D0->f59++;
+        } else {
+            D_800DD9D0->f59 = 0;
+        }
+        if (D_800DD9D0->f59 == 1 && card0 != 5 && card1 != 5 && inputPhase == 2) {
+            D_800DD9D0->f59 = 2;
+        }
+        if (D_800DD9D0->f59 == 2 && thirdEnabled == 0) {
+            D_800DD9D0->f59 = 0;
+        }
+    }
+    if ((D_800BCE60->input.fC & 1) && inputPhase == 2) {
+        if (D_800DD9D0->f59 != 0) {
+            D_800DD9D0->f59--;
+        } else {
+            D_800DD9D0->f59 = 2;
+        }
+        if (D_800DD9D0->f59 == 2 && thirdEnabled == 0) {
+            D_800DD9D0->f59--;
+        }
+        if (D_800DD9D0->f59 == 1 && card0 != 5 && card1 != 5 && inputPhase == 2) {
+            D_800DD9D0->f59 = 0;
+        }
+    }
+    if (D_800DD9D0->f59 != previous) {
+        func_8002DB4C(0x3D);
+    }
+    if (D_800DD9D0->f59 == 1 && card0 != 5 && card1 != 5 && func_800DA898(1) == 2) {
+        D_800DD9D0->f59 = 0;
+    }
+    if (D_800DD9D0->f59 == 0) {
+        func_800DA9A8(6, 0);
+    } else {
+        func_800DA9A8(6, 1);
+    }
+    if (card0 != 5 && card1 != 5) {
+        func_800DA9A8(7, 2);
+    } else if (D_800DD9D0->f59 == 1) {
+        func_800DA9A8(7, 0);
+    } else {
+        func_800DA9A8(7, 1);
+    }
+    if (thirdEnabled == 0) {
+        func_800DA9A8(8, 2);
+    } else if (D_800DD9D0->f59 == 2) {
+        func_800DA9A8(8, 0);
+    } else {
+        func_800DA9A8(8, 1);
+    }
+    func_800DA9A8(1, 1);
+    D_800DD9D0->f48++;
+    if (D_800BCE60->input.f4 & 0x10) {
+        func_800DA9A8(5, 1);
+    } else {
+        func_800DA9A8(5, 0);
+    }
+    if (func_8002CB58(D_800DD9D0->f7C.f0) == 1 && D_800DD9D0->fC == 2 && func_8002C580(1) == 0) {
+        func_8002C8D8(&D_800DD9D0->f7C, 1, 0);
+    }
+}
 
 void func_800CE24C(void)
 {
@@ -2161,9 +2297,8 @@ void func_800D1798(void)
 }
 
 /* f4C selects a page and f4E selects one of its steps. */
-void func_800CDB64(void);
 
-Ovl1Handler menuIntroSteps[] = {func_800CD9A8, func_800CDB64, func_800CE24C, func_800CE290};
+Ovl1Handler menuIntroSteps[] = {func_800CD9A8, updateIntroMenu, func_800CE24C, func_800CE290};
 s32 soundOptionLine = 0;
 Ovl1Handler D_800DD4C4[] = {func_800CE518, func_800CE5AC};
 Ovl1Handler D_800DD4CC[] = {func_800CEB20, func_800CEB90};

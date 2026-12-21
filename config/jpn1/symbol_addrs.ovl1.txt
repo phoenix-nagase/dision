@@ -265,3 +265,4 @@ appendMenuTexturedQuad = 0x800DB374; // type:func
 loadSampleBank = 0x8002D96C; // type:func absolute:True
 drawSmallMenuText = 0x800CD2F0; // type:func
 menuGlyphAdvances = 0x800DD288;
+updateIntroMenu = 0x800CDB64; // type:func
