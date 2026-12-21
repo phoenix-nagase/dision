@@ -1482,10 +1482,10 @@ void func_80077A30(Unk800BCE54_28 *arg0)
     dz = r.vz;
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= *(s32 *)((char *)D_800BCE60 + 0x14C);
+        dx -= D_800BCE60->cameraPitch;
     }
     if (f & 0x20) {
-        dy += *(s32 *)((char *)D_800BCE60 + 0x150);
+        dy += D_800BCE60->cameraYaw;
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
@@ -1589,10 +1589,10 @@ void func_80077DD0(Unk800BCE54_28 *arg0)
     dz = r.vz;
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= *(s32 *)((char *)D_800BCE60 + 0x14C);
+        dx -= D_800BCE60->cameraPitch;
     }
     if (f & 0x20) {
-        dy += *(s32 *)((char *)D_800BCE60 + 0x150);
+        dy += D_800BCE60->cameraYaw;
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
@@ -1702,10 +1702,10 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
     dz = r.vz;
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= *(s32 *)((char *)D_800BCE60 + 0x14C);
+        dx -= D_800BCE60->cameraPitch;
     }
     if (f & 0x20) {
-        dy += *(s32 *)((char *)D_800BCE60 + 0x150);
+        dy += D_800BCE60->cameraYaw;
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
@@ -1795,7 +1795,79 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
     arg0->f4C = dz;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007867C);
+void applyCameraInput(Unk800BCE54_28 *arg0)
+{
+    int dx = 0, dy = 0, dz = 0;
+    int f, b, sx, sy, sz;
+
+    f = D_800BCE60->input.analog;
+    if (f & 0x10) {
+        dx -= D_800BCE60->cameraPitch;
+    }
+    if (f & 0x20) {
+        dy += D_800BCE60->cameraYaw;
+    }
+    b = D_800BCE60->input.buttons;
+    if (b & 0x100000) {
+        dy += 0x2000;
+    }
+    if (b & 0x10000) {
+        dx += 0x1000;
+    }
+    if (b & 0x20000) {
+        dx -= 0x1000;
+    }
+    if (b & 0x40000) {
+        dy -= 0x1000;
+    }
+    if (b & 0x80000) {
+        dy += 0x1000;
+    }
+    if (arg0->fB6 - dy < -0x2000) {
+        arg0->fB6 += 0x4000;
+    }
+    if (arg0->fB6 - dy > 0x2000) {
+        arg0->fB6 -= 0x4000;
+    }
+    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+        arg0->fB4 = dx;
+        arg0->fB6 = dy;
+        arg0->fB8 = dz;
+        func_8007786C(arg0);
+    } else {
+        sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
+        sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
+        sz = (ADIFF(arg0->fB8, dz) + 2) >> 2;
+        if (arg0->fB4 < dx) {
+            arg0->fB4 += sx;
+        }
+        if (dx < arg0->fB4) {
+            arg0->fB4 -= sx;
+        }
+        if (arg0->fB6 < dy) {
+            arg0->fB6 += sy;
+        }
+        if (dy < arg0->fB6) {
+            arg0->fB6 -= sy;
+        }
+        if (arg0->fB8 < dz) {
+            arg0->fB8 += sz;
+        }
+        if (dz < arg0->fB8) {
+            arg0->fB8 -= sz;
+        }
+        if (ADIFF(arg0->fB4, dx) < sx) {
+            arg0->fB4 = dx;
+        }
+        if (ADIFF(arg0->fB6, dy) < sy) {
+            arg0->fB6 = dy;
+        }
+        if (ADIFF(arg0->fB8, dz) < sz) {
+            arg0->fB8 = dz;
+        }
+    }
+    func_800313A8((SVECTOR *)&arg0->f14, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->f14);
+}
 
 
 void func_8007895C(Unk800BCE54_28 *arg0)
@@ -3079,7 +3151,6 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
     *(CamPose *)&arg0->f4 = *(CamPose *)arg0->f34;
 }
 
-void func_8007867C(Unk800BCE54_28 *arg0);
 
 /* The pad word at 0x5E of the game state, still padding in Unk800BCE60. */
 #define PAD_WORD() (*(u16 *)((char *)D_800BCE60 + 0x5E))
@@ -3145,7 +3216,7 @@ void func_8007B438(Unk800BCE54_28 *arg0)
         break;
     case 0x200:
         func_8007AFFC(arg0);
-        func_8007867C(arg0);
+        applyCameraInput(arg0);
         if (D_800BCE60->f3A5 == 0)
             arg0->f0 |= 0x800;
         break;
@@ -3403,25 +3474,55 @@ int updateLastChannelMessage(int ch, Unk800BD0B0_Msg *m)
     return ch;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007CEB0);
+void tickNarrowChannels(void)
+{
+    int i;
+    u32 flags = D_800BD0B0->f12124;
+    int j;
+    Unk800BD0B0_Chan *c = D_800BD0B0->f12128;
+
+    for (i = 0; i < 32; i++, c++) {
+        if (flags & (1U << i)) {
+            for (j = c->f4; j < c->f0; j++) {
+                c->f8[j & 31]++;
+                c->f88[j & 31]--;
+            }
+            if (c->f88[c->f4 & 31] < 0)
+                c->f4++;
+            if (c->f4 >= c->f0)
+                flags &= ~(1U << i);
+        }
+    }
+    D_800BD0B0->f12124 = flags;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007CFA4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007D7E0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DA1C);
+void resetMessageChannels(void)
+{
+    int i;
+
+    D_800BD0B0->f0 = 0;
+    D_800BD0B0->f12124 = 0;
+    for (i = 0; i < 32; i++)
+        D_800BD0B0->wideSlots[i] = -1;
+    for (i = 0; i < 32; i++)
+        D_800BD0B0->narrowSlots[i] = -1;
+}
 
 void func_8007DA98(void)
 {
     D_800BD0B0 = func_80027410(0x1C248);
-    func_8007DA1C();
+    resetMessageChannels();
 }
 
 void func_8007DAC8(void) {
     func_8007C9E8();
     tickWideChannels();
     func_8007D7E0();
-    func_8007CEB0();
+    tickNarrowChannels();
 }
 
 u_long *func_8007DB00(u_long *ot, u_long *prim)
@@ -3465,7 +3566,7 @@ void func_8007DC3C(unsigned *a0, char *a1)
         if (v == 0) {
             v = -1;
         }
-        *(int *)((char *)D_800BD0B8 + 0x1840) = v;
+        D_800BD0B8->requestedTarget = v;
         *(int *)((char *)D_800BD0B8 + 0x1830) = 0;
         *(int *)((char *)D_800BD0B8 + 0x1834) = 0;
         *(int *)((char *)D_800BD0B8 + 0x1838) = 0;
@@ -3915,7 +4016,7 @@ extern void func_8007F048(int *, char *);
 /* Dispatches one queued message on its class and returns the next one (the low four bits are its length in words). */
 int *func_8007F1D4(int *arg)
 {
-    char *recs = (char *)D_800BD0B8 + 0x1020;
+    char *recs = (char *)D_800BD0B8->playback;
     struct BF *m = (struct BF *)arg;
 
     switch (m->b) {
@@ -3946,11 +4047,11 @@ void func_8007F298(void)
     MATRIX m;
     int a, b, c;
 
-    *(int *)((char *)D_800BD0B8 + 0x1018) = 0;
-    *(int *)((char *)D_800BD0B8 + 0x1840) = -1;
-    *(int *)((char *)D_800BD0B8 + 0x1844) = -1;
-    *(int *)((char *)D_800BD0B8 + 0x1848) = 0;
-    *(int *)((char *)D_800BD0B8 + 0x101C) = *(int *)((char *)D_800BD0B8 + 0x10);
+    D_800BD0B8->playbackFrame = 0;
+    D_800BD0B8->requestedTarget = -1;
+    D_800BD0B8->activeTarget = -1;
+    D_800BD0B8->targetDelay = 0;
+    D_800BD0B8->readCursor = D_800BD0B8->f10;
     memset(&sv, 0, sizeof(sv));
     sv.vz = 0x4800;
     func_80030778((SVECTOR *)((char *)D_800BD0B8 + 0x1038), &m);
@@ -3968,10 +4069,10 @@ void func_8007F298(void)
     *(int *)((char *)D_800BD0B8 + 0x1824) = b << 3;
     *(int *)((char *)D_800BD0B8 + 0x1828) = c << 3;
     func_800849EC();
-    func_8007DA1C();
+    resetMessageChannels();
     resetParticlePools();
     for (i = 0; i < 0x40; i++) {
-        func_8002759C((int *)((char *)D_800BD0B8 + 0x1020 + i * 0x20), (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+        func_8002759C((int *)&D_800BD0B8->playback[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
     for (i = 0; i < 0x40; i++) {
         func_8002759C((int *)D_800BCE5C[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
@@ -4015,7 +4116,82 @@ void func_8007F448(void)
     func_80032F18(0x100, D_800BCE54->f8);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F5B4);
+int advanceReplayFrame(void)
+{
+    int *cursor;
+    int previousTarget, i, k;
+    T_796B8 *target;
+
+    if (D_800BD0B8->playbackFrame >= D_800BD0B8->f0)
+        return 1;
+    previousTarget = D_800BD0B8->requestedTarget;
+    cursor = D_800BD0B8->readCursor;
+    D_800BD0B8->playbackFrame++;
+    D_800BD0B8->f14 = 0;
+    do {
+        if ((int)cursor >= (int)D_800BD0B8->f8)
+            cursor = D_800BD0B8->f4;
+        cursor = func_8007F1D4(cursor);
+    } while (D_800BD0B8->f14 == 0);
+    D_800BD0B8->readCursor = cursor;
+    if (previousTarget != D_800BD0B8->requestedTarget) {
+        D_800BD0B8->targetDelay = 0x96;
+        if (previousTarget == -1)
+            D_800BD0B8->activeTarget = D_800BD0B8->requestedTarget;
+    }
+    if (D_800BD0B8->targetDelay)
+        D_800BD0B8->targetDelay--;
+    else
+        D_800BD0B8->activeTarget = D_800BD0B8->requestedTarget;
+    {
+        Unk800BCE4C **e = D_800BCE5C;
+        Unk800BD0B8_818 *q = (Unk800BD0B8_818 *)e[0];
+        int x = q->f8[0], y = q->f8[1], z = q->f8[2];
+        Unk800BD0B8 *g = D_800BD0B8;
+        q = &g->playback[0];
+        x = q->f8[0] - x;
+        y = q->f8[1] - y;
+        z = q->f8[2] - z;
+        g->playerDelta[0] = x;
+        g->playerDelta[1] = y;
+        g->playerDelta[2] = z;
+
+        if (g->activeTarget >= 0) {
+            q = (Unk800BD0B8_818 *)e[g->activeTarget];
+            x = q->f8[0];
+            y = q->f8[1];
+            z = q->f8[2];
+            q = &g->playback[g->activeTarget];
+            x = q->f8[0] - x;
+            y = q->f8[1] - y;
+            z = q->f8[2] - z;
+            g->targetDelta[0] = x;
+            g->targetDelta[1] = y;
+            g->targetDelta[2] = z;
+        }
+    }
+    for (i = 0; i < 0x40; i++)
+        func_8002759C((int *)D_800BCE5C[i], (int *)&D_800BD0B8->playback[i], 8);
+    target = 0;
+    {
+        int mode = 0;
+
+        func_800796B8((T_796B8 *)&(*D_800BCE5C)->f8, (T2_796B8 *)D_800BD0B8->playerDelta);
+        k = D_800BD0B8->activeTarget;
+        if (k >= 0) {
+            Unk800BCE4C *q = D_800BCE5C[k];
+            target = (T_796B8 *)&q->f8;
+            if (k < 0x20 || q->f48 == 0x23 || q->f48 == 0x24 || q->f48 == 0x2B)
+                mode = 1;
+            else if (q->f48 == 0x3D)
+                mode = 1;
+            else
+                mode = 2;
+        }
+        setReplayTarget(target, (T2_796B8 *)D_800BD0B8->targetDelta, mode);
+    }
+    return 0;
+}
 
 void restoreReplayObjects(void)
 {
@@ -4025,7 +4201,7 @@ void restoreReplayObjects(void)
     func_8007F298();
     func_8007EC54(1);
     D_800BD0B8->f0 = 0;
-    D_800BD0B8->f1018 = 0;
+    D_800BD0B8->playbackFrame = 0;
     D_800BCE60->f0 &= ~0x10000000;
     for (i = 0; i < 64; i++)
         func_8002759C((int *)D_800BCE5C[i], D_800BD0B8->saved[i], 8);
@@ -4048,7 +4224,7 @@ void func_8007F8E4(void)
     } else if (t == 0x200) {
         restoreReplayObjects();
     } else {
-        r = func_8007F5B4();
+        r = advanceReplayFrame();
         p = (char *)D_800BCE60;
         if (*(u8 *)(p + 0x3A5) != 0) {
             if ((*(s32 *)(p + 0x12C) & 0x10) || r == 1) {

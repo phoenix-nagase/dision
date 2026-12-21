@@ -1464,8 +1464,12 @@ typedef struct {
     int f14;
     int records[64][8];
     Unk800BD0B8_818 f818[64];
-    int f1018;
-    char pad101C[0x184C - 0x101C];
+    int playbackFrame;
+    int *readCursor;
+    Unk800BD0B8_818 playback[64];
+    int playerDelta[3], pad182C;
+    int targetDelta[3], pad183C;
+    int requestedTarget, activeTarget, targetDelay;
     int f184C;
     int saved[64][8];
     u32 bytes;
@@ -1490,7 +1494,27 @@ typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 
 typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg2 f108[32]; } Unk800BD0B0_Chan2;
 
 /* What D_800BD0B0 points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
-typedef struct { u32 f0; Unk800BD0B0_Chan2 f4[32]; char pad12104[0x20]; u32 f12124; Unk800BD0B0_Chan f12128[32]; } Unk800BD0B0;
+typedef struct {
+    u32 f0;
+    Unk800BD0B0_Chan2 f4[32];
+    s8 wideSlots[32];
+    u32 f12124;
+    Unk800BD0B0_Chan f12128[32];
+    s8 narrowSlots[32];
+} Unk800BD0B0;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BD0B8, readCursor) == 0x101C, "replay readCursor");
+_Static_assert(__builtin_offsetof(Unk800BD0B8, playback) == 0x1020, "replay playback");
+_Static_assert(__builtin_offsetof(Unk800BD0B8, playerDelta) == 0x1820, "replay playerDelta");
+_Static_assert(__builtin_offsetof(Unk800BD0B8, targetDelta) == 0x1830, "replay targetDelta");
+_Static_assert(__builtin_offsetof(Unk800BD0B8, requestedTarget) == 0x1840, "replay requestedTarget");
+_Static_assert(__builtin_offsetof(Unk800BD0B8, activeTarget) == 0x1844, "replay activeTarget");
+_Static_assert(__builtin_offsetof(Unk800BD0B8, targetDelay) == 0x1848, "replay targetDelay");
+_Static_assert(__builtin_offsetof(Unk800BD0B0, wideSlots) == 0x12104, "wide channel slots");
+_Static_assert(__builtin_offsetof(Unk800BD0B0, narrowSlots) == 0x1C228, "narrow channel slots");
+_Static_assert(sizeof(Unk800BD0B0) == 0x1C248, "channel allocation");
+#endif
 
 /* The first argument of func_8006A978: a position at f1C, angles at f2C, the part func_80068E28 gets at f38, flag bits at f6C and f70, a divisor at fA0. */
 typedef struct {

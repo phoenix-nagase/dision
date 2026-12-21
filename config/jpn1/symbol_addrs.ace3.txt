@@ -1489,3 +1489,7 @@ stepReplaySweep = 0x8007A6CC; // type:func
 smoothReplayPose = 0x8007AE40; // type:func
 classifySitePose = 0x80076428; // type:func
 worldDistance = 0x80083DFC; // type:func
+applyCameraInput = 0x8007867C; // type:func
+resetMessageChannels = 0x8007DA1C; // type:func
+tickNarrowChannels = 0x8007CEB0; // type:func
+advanceReplayFrame = 0x8007F5B4; // type:func

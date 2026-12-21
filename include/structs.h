@@ -98,7 +98,8 @@ typedef struct {
     u32 afterDrawSync;
     u8 padInput[8 * 26];
     AxisInput input;
-    char pad14C[0x10];
+    s32 cameraPitch, cameraYaw;
+    char pad154[8];
     PadProfile profiles[6];
     char pad384[8];
     s16 f38C;
@@ -147,6 +148,8 @@ _Static_assert(sizeof(ReplayEvent) == 8, "event stride");
 _Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");
 _Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
 _Static_assert(sizeof(ReplayData) == 0x590, "mission replay");
+_Static_assert(__builtin_offsetof(Unk800BCE60, cameraPitch) == 0x14C, "camera pitch");
+_Static_assert(__builtin_offsetof(Unk800BCE60, cameraYaw) == 0x150, "camera yaw");
 _Static_assert(__builtin_offsetof(Unk800BCE60, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(Unk800BCE60, playerName) == 0x948, "player name");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C.saveId) == 0x968, "save identifier");

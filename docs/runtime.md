@@ -1605,3 +1605,25 @@ rotation fields starting at +8.
   game-state offset 0x12C with this argument. A hit sets the decoder
   flag at offset 4. The wrapper handles states 0x4000 and 0x10000
   without polling.
+
+### Replay timing and marker trail
+
+- `advanceReplayFrame` compares the old and requested targets after
+  decoding a frame. The first selection takes effect immediately.
+  Later changes start a 150-frame countdown. The update decrements it
+  on the same frame, and switches targets on entry with a zero count.
+  Compute position differences before copying the 64 playback records.
+  The original cursor wrap uses a signed comparison of 32-bit addresses.
+  Use offsets into the replay buffer for a native implementation.
+- `resetMessageChannels` clears both masks and sets two arrays of 32
+  signed slot numbers to -1. It leaves message payloads alone.
+  `tickNarrowChannels` ages every pending entry but removes at most
+  one expired head per tick, just like the wider queue.
+- Overlay 3 stores 100 trail X positions at marker offset 0x14, then
+  100 Y positions at 0xDC. Half widths and brightness start at 0x1A4
+  and 0x26C. The initializer clears widths and brightness only.
+  At the end tick the store at 0x8011DC1C advances the leg index.
+  The check at 0x8011DDDC reloads that index and uses an eight-byte
+  stride into the stack. Index one reaches the packed X endpoints and
+  a word at stack offset 0xC with no visible initialization here.
+  Check the end tick in a runtime trace before modeling another leg.

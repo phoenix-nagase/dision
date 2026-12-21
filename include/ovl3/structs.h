@@ -7,25 +7,26 @@
 #include "../structs.h"
 
 typedef struct {
-    short u00;          
-    short u02;          
-    short u04;          
-    short u06;          
-    char pad08[4];      
-    unsigned char c0C;  
-    unsigned char c0D;  
-    unsigned char c0E;  
-    unsigned char c0F;  
-    int f10;            
-    char pad14[0x190];  
-    short h[100];       
-    unsigned char b[100]; 
-    int f2D0;           
-    int f2D4;           
-    unsigned char f2D8; 
-    int f2DC;           
-    int f2E0;           
-    int f2E4;           
+    short x;
+    short y;
+    short width;
+    short height;
+    char pad08[4];
+    unsigned char c0C;
+    unsigned char c0D;
+    unsigned char c0E;
+    unsigned char c0F;
+    int leg;
+    short trailX[100];
+    short trailY[100];
+    short halfWidth[100];
+    unsigned char brightness[100];
+    int lastPoint;
+    int litPoints;
+    unsigned char fading;
+    int fadeStart;
+    int f2E0;
+    int elapsed;
 } St_8011B328;
 
 struct S_800BD054_sub {
@@ -91,6 +92,12 @@ typedef struct {
 } Ovl3State;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(St_8011B328, trailX) == 0x14, "trail x");
+_Static_assert(__builtin_offsetof(St_8011B328, trailY) == 0xDC, "trail y");
+_Static_assert(__builtin_offsetof(St_8011B328, halfWidth) == 0x1A4, "trail half width");
+_Static_assert(__builtin_offsetof(St_8011B328, brightness) == 0x26C, "trail brightness");
+_Static_assert(__builtin_offsetof(St_8011B328, elapsed) == 0x2E4, "marker time");
+_Static_assert(sizeof(St_8011B328) == 0x2E8, "marker extent");
 _Static_assert(__builtin_offsetof(Ovl3State, cursor) == 0x3C, "packet cursor");
 _Static_assert(__builtin_offsetof(Ovl3State, marker) == 0x6C, "marker");
 _Static_assert(__builtin_offsetof(Ovl3State, records) == 0x354, "picture records");

@@ -141,7 +141,6 @@ unsigned short D_800BCF74;
 extern void func_800798EC(void);
 extern int func_800304F4(void);
 extern void func_800849EC(void);
-extern void func_8007DA1C(void);
 
 void func_80039430(void) {
     int idx;
@@ -166,7 +165,7 @@ void func_80039430(void) {
                   (int)p, 0x48C0, 0x3000, func_80039420);
     func_800304F4();
     func_800849EC();
-    func_8007DA1C();
+    resetMessageChannels();
     resetParticlePools();
     func_8002CC44(1, 0, 0);
     h = *(short *)((char *)D_800BCE60 + 0x3AC);
