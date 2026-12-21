@@ -37,7 +37,41 @@ s32 D_800BD058;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BD080 *D_800BD080;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800581C4);
+Unk800BD044 *D_800BD044;
+Unk800BCD8C *D_800BCD8C;
+s32 func_80058134(void);
+
+/* One frame: take this frame's packet buffer and two-entry ordering table.
+ * When func_80057720 says so, close with func_80058134 and return the next
+ * state; otherwise draw the table. */
+int func_800581C4(void)
+{
+    int frame;
+
+    frame = D_800BCE60->f4;
+    D_800BD044->f20 = D_800BD044->fC[frame];
+    D_800BD044->f1C = D_800BD044->f4[frame];
+    ClearOTagR(D_800BD044->f20, 2);
+    if (func_80057720()) {
+        func_80058134();
+        if (~D_800BCE60->f95C.f10 & 0x10) {
+            switch (D_800BCE60->f3A8) {
+            case 9:
+            case 21:
+            case 23:
+            case 25:
+            case 28:
+                return 0x60000007;
+            }
+        }
+        return D_800BCE60->f3A0 | 0x60000000;
+    }
+    if (D_800BCD8C->f4 != 0) {
+        D_800BD044->f1C = func_8002D3F4(D_800BD044->f20, D_800BD044->f1C);
+    }
+    DrawOTag(&D_800BD044->f20[1]);
+    return 0;
+}
 
 typedef struct {
     u8 samples[4][38];
@@ -356,7 +390,62 @@ s32 func_80058938(Unk800BD054 *p)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005911C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800592E0);
+u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *func_800598BC(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *func_80059BD8(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *func_80059E1C(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *func_8005A034(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *func_8005A2C4(u32 *prim, u32 *ot);
+
+/* One pass of the f12 entry in use: when the time (f4) reaches the end of
+ * the entry go to the next, when it reaches an entry's f2 take that entry's
+ * kind; then draw by kind (fA), counting passes in fC, and the border. */
+void func_800592E0(Unk800BD054 *ctx, u32 *p, u32 *ot)
+{
+    u32 *r;
+
+    if (ctx->f4 == ctx->f12[ctx->f9F][ctx->f10].f4 + ctx->f12[ctx->f9F][ctx->f10].f6[3]) {
+        ctx->fA = 0;
+        ctx->fC = 0;
+        ctx->f10++;
+    }
+    if (ctx->f4 == ctx->f12[ctx->f9F][ctx->f10].f2) {
+        ctx->fA = ctx->f12[ctx->f9F][ctx->f10].f0;
+        ctx->fC = 0;
+    }
+    switch (ctx->fA) {
+    case 0:
+        p = func_80059488(ctx, p, ot);
+        break;
+    case 1:
+        r = func_80059488(ctx, p, ot);
+        p = func_800598BC(ctx, r, ot);
+        ctx->fC++;
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        r = func_80059488(ctx, p, ot);
+        p = func_80059BD8(ctx, r, ot);
+        ctx->fC++;
+        break;
+    case 6:
+        p = func_80059E1C(ctx, p, ot);
+        ctx->fC++;
+        break;
+    case 7:
+        p = func_8005A034(ctx, p, ot);
+        ctx->fC++;
+        break;
+    case 8:
+    case 9:
+        p = func_80059488(ctx, p, ot);
+        ctx->fC++;
+        break;
+    }
+    func_8005A2C4(p, ot);
+}
 
 u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot)
 {
@@ -453,7 +542,66 @@ u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800598BC);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80059BD8);
+/* Kinds 2 to 5: a shaded rectangle over the picture, fading in (2, 4) or
+ * out (3, 5) over the entry's span, then the blend mode for what follows. */
+u32 *func_80059BD8(Unk800BD054 *ctx, u32 *p, u32 *ot)
+{
+    s16 slope, base;
+    s16 start, end;
+    s16 shade, level;
+    s32 span;
+    s32 mode, kind;
+
+    base = slope = 0;
+    start = ctx->f12[ctx->f9F][ctx->f10].f2 + ctx->f12[ctx->f9F][ctx->f10].f6[0];
+    if (ctx->f12[ctx->f9F][ctx->f10].f6[1] != 0)
+        end = ctx->f12[ctx->f9F][ctx->f10].f6[1];
+    else
+        end = ctx->f12[ctx->f9F][ctx->f10].f4;
+    span = end - start;
+    switch (ctx->fA) {
+    case 2:
+    case 4:
+        slope = 255;
+        base = 0;
+        break;
+    case 3:
+    case 5:
+        slope = -255;
+        base = 255;
+        break;
+    }
+    if (ctx->f4 >= start)
+        shade = base + ctx->fC * slope / span;
+    else
+        shade = base;
+    level = 255;
+    if (shade < 256) {
+        level = shade;
+        if (shade < 0)
+            level = 0;
+    }
+    level &= 255;
+    p[1] = (level << 16) | (level << 8) | level | 0x62000000;
+    p[2] = 0x640020;
+    p[3] = 0x1180100;
+    p[0] = ot[1] | 0x03000000;
+    ot[1] = ((u32)p << 8) >> 8;
+    mode = 0;
+    kind = ctx->fA;
+    p += 4;
+    if (kind >= 2) {
+        if (kind < 4)
+            mode = 0x20;
+        else if (kind < 6)
+            mode = 0x40;
+    }
+    ((u8 *)p)[3] = 1;
+    p[1] = mode | 0xE1000200;
+    p[0] = (p[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
+    ot[1] = (ot[1] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    return p + 2;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80059E1C);
 
@@ -659,7 +807,75 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
 #undef BORDER_HORIZONTAL
 #undef LINK_BORDER
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005AE8C);
+/* Unk800BD050 with the word at 0x4C as the two halfwords this function sets. */
+typedef struct {
+    char pad0[0x4C];
+    s16 f4C;
+    s16 f4E;
+} Unk800BD050_Size;
+#define BD050_SIZE ((Unk800BD050_Size *)D_800BD050)
+extern Unk800BCD94 *D_800BCD94;
+/* One RECT. Declared without a size: retail reaches it with a split lui, which
+ * the compiler emits only for an object it does not take for small data. */
+extern RECT D_800BCDAC[];
+
+/* Set up the screen: flags, the context D_800BD050 with its two packet
+ * buffers, two saved screen areas, then clear the frame buffers and start
+ * the stream. */
+void func_8005AE8C(void)
+{
+    RECT rect;
+    RECT screen;
+
+    D_800BCE60->f0 |= 0x10000000;
+    D_800BCE48->f14 = 0;
+    func_80027538(D_800BCE54->f2B8);
+    D_800BCE48->f4 = 1;
+    D_800BCE48->f10 = 0;
+    D_800BCE48->f11 = 0;
+    D_800BCE48->f12 = 0;
+    D_800BCE48->f0 |= 9;
+    D_800BD050 = func_80027410(100);
+    D_800BD050->f4[0] = func_80027410(0x2000);
+    D_800BD050->f4[1] = func_80027410(0x2000);
+    BD050_SIZE->f4E = 0x1E0;
+    D_800BD050->f0 = 0;
+    BD050_SIZE->f4C = 0x140;
+    D_800BD050->f60 = 0x78;
+    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].f0;
+    D_800BD050->f54 = 0;
+    rect = D_800BCDAC[0];
+    D_800BD050->f58 = (s32)func_80027410(0x2800);
+    StoreImage(&rect, (u_long *)D_800BD050->f58);
+    rect.x = 0x300;
+    rect.y = 0;
+    rect.w = 0x100;
+    rect.h = 0x11C;
+    D_800BD050->f5C = (s32)func_80027410(0x23800);
+    StoreImage(&rect, (u_long *)D_800BD050->f5C);
+    screen.x = 0;
+    screen.y = 0;
+    screen.w = 0x140;
+    screen.h = 0x1F0;
+    ClearImage(&screen, 0, 0, 0);
+    DrawSync(0);
+    if (D_800BCE60->f39C & D_800BCE60->f3A7) {
+        D_800BCDA0->f4 = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
+    } else {
+        D_800BCDA0->f4 = 0;
+    }
+    if (D_800BCDA0->f4 != 0) {
+        func_8002CC44(10, 0, 0);
+    }
+    if (D_800BCE60->f3AC != 0 && (D_800BCE60->f3A8 == 0xC || D_800BCE60->f3A8 == 0x1B)) {
+        D_800BCE48->f14 = 2;
+        D_800BCE48->f4 = 0;
+        D_800BCE48->f0 |= 5;
+        func_80032F18(0x80000, D_800BCE54->f8);
+    } else {
+        func_80032F18(0x40000, D_800BCE54->f8);
+    }
+}
 
 void func_8005B124(void)
 {
@@ -1452,7 +1668,58 @@ void func_8005D844(Unk8005D844 *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005D998);
+/* The three words HudState has as padding at 0x10: a count shown as a
+ * number, the number of marks, and how many of them are dimmed. */
+typedef struct {
+    char pad0[0x10];
+    s32 count;
+    s32 marks;
+    s32 dim;
+} HudCounts;
+#define COUNTS(h) ((HudCounts *)(h))
+
+/* The marks row and the count under it: the base sprite, one sprite per
+ * mark (dimmed below dim or below marks - count), then up to three digits. */
+void func_8005D998(HudState *h, u_long *ot, void *arg2)
+{
+    SPRT *base = arg2;
+    SPRT *sprite = arg2;
+    s32 i;
+    s32 used;
+
+    sprite->r0 = h->r;
+    sprite->g0 = h->g;
+    sprite->b0 = h->b;
+    addPrim(ot, sprite);
+    sprite++;
+    used = COUNTS(h)->marks - COUNTS(h)->count;
+    for (i = 0; i < COUNTS(h)->marks; i++) {
+        if (i < COUNTS(h)->dim || i < used) {
+            sprite->r0 = h->r >> 2;
+            sprite->g0 = h->g >> 2;
+            sprite->b0 = h->b >> 2;
+        } else {
+            sprite->r0 = h->r;
+            sprite->g0 = h->g;
+            sprite->b0 = h->b;
+        }
+        addPrim(ot, sprite);
+        sprite++;
+    }
+    if (COUNTS(h)->count >= 100) {
+        sprite = base + 7;
+        func_8003B7B0(1, 237, 200, 1, sprite, h->color);
+        addPrim(ot, sprite);
+    }
+    sprite = base + 8;
+    if (COUNTS(h)->count >= 10) {
+        func_8003B7B0(COUNTS(h)->count / 10 % 10, 243, 200, 1, sprite, h->color);
+        addPrim(ot, sprite);
+    }
+    sprite = base + 9;
+    func_8003B7B0(COUNTS(h)->count % 10, 251, 200, 1, sprite, h->color);
+    addPrim(ot, sprite);
+}
 
 void func_8005DCA8(Unk8005DCA8 *arg0)
 {
@@ -4637,7 +4904,87 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800660F8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800662B4);
+/* The index of the newest of the 32 saved points, and of the one drawn. */
+u8 D_800BD070[2];
+extern VECTOR predictedPositions[32];
+extern s32 D_800C6EC8[];
+
+int func_800662B4(void)
+{
+    MATRIX m;
+    VECTOR ahead;
+    VECTOR out;
+    SVECTOR sv;
+    int sxy[2];
+    long p;
+    long flag;
+    Unk800BCE4C *obj;
+    Unk800C6ED0 *target;
+    VECTOR *pt;
+    VECTOR *points;
+    VECTOR *shown;
+    SPRT *icon;
+    s32 back;
+    s32 row;
+    s32 newest;
+
+    obj = D_800BCE5C[0];
+    func_80030778(&obj->f18, &m);
+    SetRotMatrix(&m);
+    ahead.vx = 0;
+    ahead.vy = 0;
+    ahead.vz = 0x1580000;
+    ApplyRotMatrixLV(&ahead, &out);
+    if (~D_800BCE60->f0 & 0x20000000) {
+        D_800BD070[0]++;
+    }
+    if (D_800BD070[0] >= 32) {
+        D_800BD070[0] = 0;
+    }
+    points = predictedPositions;
+    newest = D_800BD070[0];
+    pt = points + newest;
+    pt->vx = obj->f8.vx + out.vx + (obj->f38.vx << 5);
+    pt->vy = obj->f8.vy + out.vy + (obj->f38.vy << 5);
+    pt->vz = obj->f8.vz + out.vz + (obj->f38.vz << 5);
+    target = D_800C6ED0[D_800C6D60.fE];
+    if (target == 0) {
+        return 1;
+    }
+    back = (target->f4 << 5) / D_800C6EC8[0];
+    if (back >= 32) {
+        back = 31;
+    }
+    row = back >> 1;
+    row = (row & 3) + (row & 12) * 16;
+    {
+        Unk800BCE54_28 *view = D_800BCE54->f28;
+
+        D_800BD070[1] = (newest - back) & 31;
+        func_800308F0((SVECTOR *)((char *)view + 0x14), &m);
+    }
+    m.t[0] = m.t[1] = m.t[2] = 0;
+    shown = points + D_800BD070[1];
+    sv.vx = (shown->vx - D_800BCE54->f28->f4) >> 12;
+    sv.vy = (shown->vy - D_800BCE54->f28->f8) >> 12;
+    sv.vz = (shown->vz - D_800BCE54->f28->fC) >> 12;
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+    RotTransPers(&sv, sxy, &p, &flag);
+    if (flag < 0) {
+        return 0;
+    }
+    if (target->f0 & 0x20) {
+        icon = &D_800BD078->icon;
+        icon->r0 = D_800C6D60.fB;
+        icon->g0 = D_800C6D60.fC;
+        icon->b0 = D_800C6D60.fD;
+        icon->clut = row + 0x7E18;
+        icon->x0 = ((DVECTOR *)sxy)->vx - 10;
+        icon->y0 = ((DVECTOR *)sxy)->vy - 10;
+        D_800BD074->icon++;
+    }
+}
 
 s32 func_80066A74(s32, s32);
 
@@ -6368,7 +6715,98 @@ void func_8006ABB8(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006AC34);
+/* The two byte tables Unk800BD080 has as padding. */
+typedef struct {
+    char pad0[0x48];
+    u8 users[0x40];
+    u8 owners[0x40];
+} EffectCounts;
+#define EFFECT_COUNTS ((EffectCounts *)D_800BD080)
+void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+void func_80030F64(SVECTOR *rot, SVECTOR *delta);
+void func_800829BC(void *a0, void *a1, int a2);
+void func_8007E930(int a0, void *a1, int a2);
+void func_8007E968(void *a0);
+void func_8006A978(Unk8006A978 *arg0, s32 arg1);
+
+/* One pass over the 32 entries of fC8 whose bit is set in f1548: apply the
+ * pending flag bits, count f18 down, and when it runs out close the entry
+ * and release its two counts. */
+void func_8006AC34(void)
+{
+    Unk800BD080 *tbl = D_800BD080;
+    u32 active = tbl->f1548;
+    s32 i;
+    u32 bit;
+    u32 flags;
+    s32 owner;
+    Unk800BD080_C8 *e;
+
+    if (active == 0) {
+        return;
+    }
+    for (i = 0, e = tbl->fC8; i < 32; i++, e++) {
+        if (~active & (bit = 1 << i)) {
+            continue;
+        }
+        flags = e->f0;
+        if (flags & 0x2000) {
+            flags &= ~0x2000;
+            e->f30 += e->f5C;
+        }
+        if (flags & 0x1000) {
+            func_80030F64((SVECTOR *)&e->f2C, (SVECTOR *)&e->f58);
+            flags &= ~0x1000;
+        }
+        if (flags & 0x4000) {
+            func_80030EF8((VECTOR *)&e->f48, (SVECTOR *)&e->f2C, (VECTOR *)&e->f38);
+            flags &= ~0x4000;
+        }
+        if (flags & 0x40) {
+            func_800829BC(&e->f1C, &e->f38, 0);
+        }
+        if (flags & 0x80) {
+            func_800829BC(&e->f1C, &e->f38, 1);
+        }
+        e->f0 = flags;
+        if (--e->f18 >= 0) {
+            if (e->f6C & 0x2000) {
+                func_8007E930(i, (void *)(s32)*(s16 *)&e->f34, (s32)&e->f1C);
+            }
+            continue;
+        }
+        if (e->f0 & 0x10) {
+            func_8006A978((Unk8006A978 *)e, e->f9C);
+        }
+        if (e->f0 & 0x20) {
+            func_8006AAFC((char *)e);
+        }
+        if (e->f6C & 0x2000) {
+            func_8007E968((void *)i);
+        }
+        active &= ~bit;
+        EFFECT_COUNTS->users[e->f6C & 0x3F]--;
+        owner = e->f70;
+        if (owner != -1) {
+            if (--EFFECT_COUNTS->owners[owner & 0x3F] == 0) {
+                if (owner & 0x20) {
+                    D_800BD080->f4 &= ~(1 << (owner & 0x1F));
+                } else {
+                    D_800BD080->f0 &= ~(1 << (owner & 0x1F));
+                }
+                if (~e->f0 & 2) {
+                    Unk800BCE4C *obj = D_800BCE5C[owner & 0x3F];
+
+                    if ((obj->f54 & 0x7FC0) == 0) {
+                        obj->f54 |= 0x8000;
+                        obj->f50 = e->f6C;
+                    }
+                }
+            }
+        }
+    }
+    D_800BD080->f1548 = active;
+}
 
 void func_8006AF20(void)
 {

@@ -122,9 +122,114 @@ void func_8002A2C0(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002A498);
-
+/* Used below; its definition follows this function. */
 Unk800BCBB0 *D_800BCBB0;
+
+/* The stream request's poll routine: called with the drive status, it tracks
+ * the read position against the tick counter, pauses the drive when the data
+ * is in or the request was cancelled, and returns 1 once it has done so. */
+s32 func_8002A498(s32 status)
+{
+    /* The stream request behind D_800BCBAC and the drive state behind
+     * D_800BCBA8, as far as this function uses them. */
+    typedef struct {
+        s32 f0;
+        s32 (*f4)(s32);
+        void (*f8)(s32);
+        char padC[4];
+        s32 f10;
+        s32 f14;
+        char pad18[0xC];
+        s32 f24;
+        s32 f28;
+        char pad2C[4];
+        s32 f30;
+        char pad34[8];
+        s32 f3C;
+        s32 f40;
+        s32 f44;
+    } Req;
+    typedef struct {
+        char pad0[0x20];
+        s32 *tick;
+        s32 f24;
+        u8 result[8];
+    } Cds;
+#define REQ ((Req *)D_800BCBAC)
+#define CDS ((Cds *)D_800BCBA8)
+    void func_8002999C(int a0);
+    Req *r;
+    s32 done;
+
+    if (REQ->f0 & 0x1000000) {
+        if (~REQ->f0 & 0x40000000) {
+            REQ->f28 = REQ->f24 + (((*CDS->tick - REQ->f44) * 5) >> 1);
+        }
+        if (REQ->f0 & 0x10) {
+            REQ->f0 &= ~0x10;
+        }
+        if (REQ->f14 <= 0 || *CDS->tick >= REQ->f3C) {
+            if (status == 2 && (~REQ->f0 & 0x40000000)) {
+                func_8002999C(1);
+                REQ->f14 = 0;
+                CdReadyCallback(0);
+                CdControlF(9, 0);
+                return 1;
+            }
+        }
+        if ((REQ->f0 & 0x40) && status == 2) {
+            REQ->f0 &= ~0x40;
+            if (~REQ->f0 & 0x40000000) {
+                REQ->f0 |= 0x40000000;
+            }
+            CdControlF(9, 0);
+            return 1;
+        }
+        r = REQ;
+        if (~r->f0 & 0x40000000) {
+            s32 t = r->f24 - r->f10;
+
+            t = t * 6 / 15;
+            r->f40 = t + *CDS->tick - r->f44;
+        }
+    } else {
+        done = 0;
+        if (REQ->f0 < 0) {
+            if (~REQ->f0 & 0x40000000) {
+                done = *CDS->tick >= REQ->f3C;
+            }
+            if ((~REQ->f0 & 0x40000010) == 0x40000010) {
+                REQ->f30--;
+                if ((~CDS->result[0] & 2) || REQ->f30 <= 0) {
+                    done = 1;
+                }
+            }
+        }
+        if (done) {
+            Req *q;
+
+            func_8002999C(1);
+            REQ->f14 = 0;
+            CdReadyCallback(0);
+            REQ->f0 &= 0x7FFFFFFF;
+            CdSyncCallback(0);
+            q = REQ;
+            q->f4 = 0;
+            D_800BCBB0->busy = 0;
+            if (q->f8 != 0) {
+                q->f8(-1);
+            }
+            if (CdControl(9, 0, CDS->result) == 0) {
+                CdReset(0);
+            }
+            return 1;
+        }
+    }
+    return 0;
+#undef REQ
+#undef CDS
+}
+
 void func_80029E74(int *);
 void func_80029FE4(int *);
 s32 func_8002A498(s32);
@@ -279,7 +384,110 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ACD4);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002AD90);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002AE0C);
+#include "psyq/stdio.h"
+
+/* The two copies of the disc index, read into the buffer at D_800BCBB8. */
+typedef struct {
+    s32 f0;
+    s32 sector;
+} CdIndexEntry;
+typedef struct {
+    s32 magic;
+    s32 status;
+    s32 version;
+    char padC[4];
+    s32 count;
+    CdIndexEntry entries[1];
+} CdIndex;
+char *D_800BCBB8;
+CdIndex *cdFirstRead;
+CdIndex *cdSecondRead;
+extern char D_800B0380[];
+extern char D_800C1368[];
+extern char D_800C1378[];
+/* The three messages below, still included as read-only data above. */
+extern char D_800103D8[];
+extern char D_800103F8[];
+extern char D_80010414[];
+
+/* Reads both copies of the disc index, checks their signature and version
+ * and turns the entries' sectors into absolute ones. Returns 1 when done. */
+s32 func_8002AE0C(void)
+{
+    /* The drive state fields this function fills. */
+    typedef struct {
+        char pad0[0xC];
+        s32 status;
+        s32 firstSector;
+        s32 secondSector;
+        CdIndexEntry *first;
+        CdIndexEntry *second;
+    } Cds;
+#define CDS ((Cds *)D_800BCBA8)
+    s32 func_8002ACD4(char *, s32, char *, char *);
+    void func_8002AD90(s32, char *, CdIndex *);
+    char *loc;
+    CdIndexEntry *e;
+    s32 n;
+    s32 base;
+    s32 i;
+
+    cdFirstRead = (CdIndex *)D_800BCBB8;
+    cdSecondRead = (CdIndex *)(D_800BCBB8 + 0x2000);
+    CdSyncCallback(0);
+    CdDataCallback(0);
+    CdReadyCallback(0);
+    loc = D_800C1368;
+    base = func_8002ACD4(D_800B0380, 4, loc, D_800C1378);
+    if (base <= 0) {
+        CDS->status = 5;
+        return base;
+    }
+    func_8002AD90(4, loc, cdFirstRead);
+    func_8002AD90(4, loc + 4, cdSecondRead);
+    if (cdFirstRead->magic != 0x45334341) {
+        CDS->status = 5;
+        printf(D_800103D8, cdFirstRead->magic, 0x45334341);
+        return 1;
+    }
+    if (cdSecondRead->magic != cdFirstRead->magic) {
+        CDS->status = 5;
+        printf(D_800103D8, cdSecondRead->magic, 0x45334341);
+        return 1;
+    }
+    CDS->firstSector = CdPosToInt((CdlLOC *)(loc + 8));
+    CDS->secondSector = CdPosToInt((CdlLOC *)(loc + 0xC));
+    CDS->first = cdFirstRead->entries;
+    CDS->second = cdSecondRead->entries;
+    n = cdFirstRead->count;
+    base = CDS->firstSector;
+    e = CDS->first;
+    for (i = 0; i < n; i++) {
+        e->sector += base;
+        e++;
+    }
+    n = cdSecondRead->count;
+    base = CDS->secondSector;
+    e = CDS->second;
+    for (i = 0; i < n; i++) {
+        e->sector += base;
+        e++;
+    }
+    CDS->status = 0;
+    if (cdSecondRead->status != 0) {
+        CDS->status = cdSecondRead->status;
+    }
+    if (cdFirstRead->version != 0x427) {
+        CDS->status = 5;
+        printf(D_800103F8, 0x427);
+    }
+    if (cdSecondRead->version != 0x19990427) {
+        CDS->status = 5;
+        printf(D_80010414, 0x19990427);
+    }
+    return 1;
+#undef CDS
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B034);
 
@@ -522,7 +730,125 @@ int func_8002BDCC(int *arg) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002BE14);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002BEE4);
+/* One entry of a background-music list, and the command that walks it. */
+typedef struct Track {
+    s16 id;
+    s16 fade;
+    s16 time;
+    s16 skip;
+    struct Track *next;
+} Track;
+typedef struct {
+    u8 f0;
+    u8 state;
+    char pad2[2];
+    Track *track;
+    s32 f8;
+} Unk8002BEE4;
+
+/* Steps one background-music command: 0 starts the stream for the current
+ * track entry, 1 fades it in, 2 waits for the end and moves to the next entry.
+ * Returns 1 when the list is finished. */
+s32 func_8002BEE4(Unk8002BEE4 *cmd)
+{
+    /* A stream table entry: packed size and flags, then the start sector. */
+    typedef struct {
+        u32 size : 19;
+        u32 channel : 5;
+        u32 shift : 3;
+        u32 kind : 2;
+        u32 f29 : 3;
+        s32 sector;
+    } Entry;
+    Entry e;
+    Entry *src;
+    Track *t;
+    s32 id;
+    s32 r;
+    s32 d;
+    s32 flags;
+
+    if (D_800BCBBC->f178 != 0) {
+        return 0;
+    }
+    t = cmd->track;
+    switch (cmd->state) {
+    case 0:
+        if (t->fade != 0) {
+            D_800BCBBC->f164 = 0;
+        } else {
+            D_800BCBBC->f164 = 0xFF;
+        }
+        func_800299D8(D_800BCBBC->f164, D_800BCBBC->f160);
+        id = t->id;
+        if (cmd->f8 == 0) {
+            id &= ~0x1000;
+        }
+        D_800BCBBC->f174 = id;
+        src = (Entry *)func_8002995C(id);
+        e = *src;
+        e.sector += t->skip;
+        e.size -= t->skip >> src->shift;
+        if ((s32)e.size < 0) {
+            e.size = 0;
+        }
+        D_800BCBBC->f168 = 0;
+        if (id & 0x1000) {
+            flags = 0x1000;
+        } else {
+            flags = 0;
+        }
+        r = func_8002A79C((u32 *)&e, 0, 0, func_8002BDB0, flags);
+        if (r != 1) {
+            return 0;
+        }
+        if (t->fade != 0) {
+            cmd->state = r;
+            D_800BCBBC->f170 = D_800BCE60->f20;
+        } else {
+            cmd->state = 2;
+        }
+        break;
+    case 1:
+        if (func_8002B588() & 0x1000000) {
+            d = D_800BCE60->f20 - D_800BCBBC->f170;
+            if (t->time != 0) {
+                d = d * 255 / t->time;
+            } else {
+                d = (d * 255) >> 7;
+            }
+            if (d < 0) {
+                d = 0;
+            }
+            if (d >= 0x100) {
+                d = 0xFF;
+                cmd->state = 2;
+            }
+            D_800BCBBC->f164 = d;
+            func_800299D8(d, D_800BCBBC->f160);
+        } else {
+            D_800BCBBC->f170 = D_800BCE60->f20;
+        }
+        if (D_800BCBBC->f168 != 0) {
+            cmd->state = 2;
+        }
+        break;
+    case 2:
+        if (D_800BCBBC->f168 != 0) {
+            if (D_800BCBBC->f16C == -2) {
+                cmd->state = 0;
+            } else if (t->next == 0) {
+                D_800BCBBC->f174 = -1;
+                return 1;
+            } else {
+                cmd->state = 0;
+                cmd->track = t->next;
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C1D4);
 
@@ -1148,7 +1474,90 @@ void func_8002DF98(s32 idx)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E0D0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E1F4);
+/* The per-frame voice update: sets the volumes for the current mode, keys on
+ * the voices flagged 1, steps each level toward its target, reads the key
+ * status back to age or release voices, then keys off the ones flagged 2. */
+void func_8002E1F4(void)
+{
+    void func_8002F1E0(void);
+    void func_8002F2CC(void);
+    void func_8002E0D0(s32 idx);
+    char status[24];
+    s32 i;
+    u32 keys;
+    s32 mode;
+
+    mode = func_8002CAD0() & 0x7FF;
+    if (mode == 0x1E6 || (u32)(mode - 0x23) < 0x24) {
+        func_8002D844(D_800BCE60->f399);
+    } else {
+        func_8002D844(D_800BCE60->f398);
+    }
+    if (D_800BCE60->f0 & 0x20000000) {
+        func_8002D80C(0);
+    } else {
+        func_8002D80C(0x3FFF);
+    }
+    if (~D_800BCE60->f0 & 0x20000000) {
+        func_8002F1E0();
+    }
+    func_8002F2CC();
+    keys = 0;
+    for (i = 0; i < 24; i++) {
+        if (gameVoices[i].flags & 1) {
+            keys |= 1 << i;
+            gameVoices[i].flags &= 0xFE;
+            func_8002E0D0(i);
+            if (gameVoices[i].flags & 0x10) {
+                gameVoices[i].flags &= 0xEF;
+            }
+        }
+        if (gameVoices[i].f12 > 0) {
+            gameVoices[i].f11 += (gameVoices[i].f10 - gameVoices[i].f11) / gameVoices[i].f12;
+            if (gameVoices[i].f12 > 0) {
+                gameVoices[i].f12--;
+            }
+        } else {
+            gameVoices[i].f11 = gameVoices[i].f10;
+        }
+        if (gameVoices[i].f11 != 0x80) {
+            gameVoices[i].flags |= 0x10;
+        }
+        if (gameVoices[i].flags & 0x10) {
+            func_8002DF98(i);
+            gameVoices[i].flags &= 0xEF;
+        }
+    }
+    SpuSetKey(1, keys);
+    SpuGetAllKeysStatus(status);
+    for (i = 0; i < 24; i++) {
+        u8 *timer = &gameVoices[i].f2;
+
+        if (status[i] == 1) {
+            *timer = 8;
+        } else if (status[i] != 2) {
+            if (status[i] == 0) {
+                if (gameVoices[i].state != 0) {
+                    gameVoices[i].flags = 4;
+                }
+            } else if (*timer == 0 || --*timer == 0) {
+                func_8002DDA8(i);
+            }
+        }
+    }
+    for (i = 0; i < 24; i++) {
+        if (gameVoices[i].flags & 4) {
+            func_8002E5B4(i);
+        }
+    }
+    keys = 0;
+    for (i = 0; i < 24; i++) {
+        if (gameVoices[i].flags & 2) {
+            keys |= 1 << i;
+        }
+    }
+    SpuSetKey(0, keys);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002E514);
 
@@ -1542,7 +1951,51 @@ void func_8002F70C(int a0, int a1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F770);
+/* Assigns the wanted objects to the tracked slots: a slot already holding an
+ * object keeps it, the rest take the remaining objects in order (-1 frees the
+ * slot). out[j] receives the slot used for ids[j]. */
+void func_8002F770(s32 *ids, s32 *out)
+{
+    s32 i;
+    s32 j;
+    u8 slots;
+    u8 taken;
+
+    slots = 0;
+    taken = 0;
+    for (i = 0; i < slotChannels.count; i++) {
+        if (!((slots >> i) & 1)) {
+            for (j = 0; j < slotChannels.count; j++) {
+                if (!((taken >> j) & 1) && trackedSlots[i].objectIndex == ids[j]) {
+                    out[j] = i;
+                    slots |= 1 << i;
+                    taken |= 1 << j;
+                    break;
+                }
+            }
+        }
+    }
+    for (i = 0; i < slotChannels.count; i++) {
+        if (!((slots >> i) & 1)) {
+            for (j = 0; j < slotChannels.count; j++) {
+                if (!((taken >> j) & 1)) {
+                    trackedSlots[i].objectIndex = ids[j];
+                    if (ids[j] == -1) {
+                        trackedSlots[i].f0 |= 2;
+                        func_8002E834(&trackedSlots[i].f24);
+                    } else {
+                        trackedSlots[i].f0 |= 1;
+                        func_8002F70C(i, ids[j]);
+                    }
+                    out[j] = i;
+                    slots |= 1 << i;
+                    taken |= 1 << j;
+                    break;
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F9AC);
 
@@ -1587,7 +2040,59 @@ void func_800301A8(void)
     D_800BCEA1 = 0xFF;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_800301F0);
+/* PROTO: func_8002DE24 is defined with a short value; this caller passes it zero-extended */
+#define SET_PITCH(i, p) ((int (*)(int, u16))func_8002DE24)(i, p)
+
+/* Updates the three engine sounds from the flight state: starts them on the
+ * first call, then sets each one's pitch and stereo volume. Retail keeps v0
+ * live to the exit, so it is not a void function, though it sets no value. */
+s32 func_800301F0(FlightAudio *arg0)
+{
+    /* The fields of a D_800C5A10 record this function reads. */
+    typedef struct {
+        char pad0[4];
+        u16 left;
+        u16 right;
+        s16 pitch;
+        char padA[10];
+    } Sound;
+#define SOUNDS ((Sound *)D_800C5A10)
+    s32 t;
+    s32 v;
+    s32 u;
+
+    if (D_800BCEA0 == 0) {
+        D_800BCEA1 = func_8002DB4C(D_800BCEA4);
+        D_800BCEA2 = func_8002DB4C(D_800BCEA5);
+        D_800BCEA3 = func_8002DB4C(D_800BCEA6);
+        D_800BCEA0++;
+    }
+    if (D_800BCEA3 != 0xFF) {
+        SET_PITCH(D_800BCEA3, func_8002E64C(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
+        t = (s16)arg0->throttle >> 2;
+        func_8002DEC8(D_800BCEA3, SOUNDS[D_800BCEA6].left + t, SOUNDS[D_800BCEA6].right + t);
+    }
+    if (D_800BCEA2 != 0xFF) {
+        SET_PITCH(D_800BCEA2, func_8002E64C(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
+        t = arg0->fA << 2;
+        func_8002DEC8(D_800BCEA2, SOUNDS[D_800BCEA5].left - t, SOUNDS[D_800BCEA5].right + t);
+    }
+    if (D_800BCEA1 != 0xFF) {
+        SET_PITCH(D_800BCEA1, func_8002E64C(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
+        t = abs(arg0->fC) << 3;
+        v = arg0->f4 - 0x200000;
+        if (v < 0) {
+            v = 0;
+        }
+        if (v > 0x400000) {
+            v = 0x400000;
+        }
+        u = t + 0x1000;
+        t = u - (v >> 10);
+        func_8002DEC8(D_800BCEA1, SOUNDS[D_800BCEA4].left + t, SOUNDS[D_800BCEA4].right + t);
+    }
+#undef SOUNDS
+}
 
 int func_80030464(void)
 {

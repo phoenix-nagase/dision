@@ -2,7 +2,29 @@
 #include "ovl4/functions.h"
 #include "ovl4/variables.h"
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CD734);
+/* State of the sample music player. */
+typedef struct {
+    int f0;
+    int f4;
+    int f8;
+    int fC;
+    int f10;
+    int f14;
+} Ovl4Player;
+
+extern Ovl4Player *D_800D1518;
+extern void *func_80027410(int);
+
+void func_800CD734(void)
+{
+    D_800D1518 = func_80027410(sizeof(Ovl4Player));
+    D_800D1518->fC = 0x3FFF;
+    D_800D1518->f4 = 0;
+    D_800D1518->f8 = 0;
+    D_800D1518->f0 = 0;
+    D_800D1518->f10 = 0xFF;
+    D_800D1518->f14 = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CD734", func_800CD780);
 

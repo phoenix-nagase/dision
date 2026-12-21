@@ -181,7 +181,35 @@ int func_8011C2D8(void) {
     return *(unsigned char *)((char *)D_800BD054 + 0x9E) == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011C2F0);
+struct S_800BD054;
+extern int func_8011C39C(struct S_800BD054 *);
+extern void func_8002C4DC(void);
+extern int func_800A2098(int); /* VSync: the name is not in the overlay 3 symbols */
+
+/* Try the stream step once, or up to 121 frames; flag a timeout in fA0. */
+int func_8011C2F0(int once)
+{
+    volatile int tries;
+
+    if (once != 0) {
+        if (func_8011C39C(D_800BD054) == 0)
+            return 0;
+    } else {
+        tries = 0x78;
+        while (1) {
+            if (func_8011C39C(D_800BD054) != 0)
+                break;
+            func_8002C4DC();
+            func_800A2098(0);
+            tries--;
+            if (tries < 0) {
+                D_800BD054->fA0 = 1;
+                break;
+            }
+        }
+    }
+    return 1;
+}
 
 /* Header of one streamed picture chunk. */
 typedef struct {
@@ -399,13 +427,153 @@ u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int star
     return cursor;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011D59C);
+/* Queue the four 0x18-byte texture-page + sprite packets of the picture,
+ * faded by the sequence state, and return the advanced cursor. */
+u_long *func_8011D59C(struct S_800BD054 *s, u_long *cursor, u_long *ot)
+{
+    short level;
+    short x, y, w, h;
+    u8 u, v;
+    u16 tpage, clut;
+    int color;
+    int i;
+    int span;
+
+    if (s->fA == 4) {
+        span = s->sub[s->f9F][s->f10].c - s->sub[s->f9F][s->f10].b;
+        level = -(s->fC << 7) / span + 0x80;
+        if (level > 0x80)
+            level = 0x80;
+        if (level < 0)
+            level = 0;
+    } else if (s->fA == 5) {
+        span = s->sub[s->f9F][s->f10].c - s->sub[s->f9F][s->f10].b;
+        level = (s->fC << 7) / span;
+        if (level > 0x80)
+            level = 0x80;
+        if (level < 0)
+            level = 0;
+    } else {
+        level = 0x80;
+    }
+    color = (level << 16) | (level << 8) | level;
+    for (i = 0; i < 4; i++) {
+        switch (i) {
+        case 0:
+            w = 0x100;
+            h = 0x100;
+            x = 0;
+            y = 0;
+            u = 0;
+            v = 0;
+            if (s->f9F == 0) {
+                tpage = 0x85;
+                clut = 0x7F80;
+            } else {
+                tpage = 0x88;
+                clut = 0x7FC0;
+            }
+            break;
+        case 1:
+            w = 0x40;
+            h = 0x100;
+            x = 0x100;
+            y = 0;
+            u = 0;
+            v = 0;
+            if (s->f9F == 0) {
+                tpage = 0x87;
+                clut = 0x7F80;
+            } else {
+                tpage = 0x8A;
+                clut = 0x7FC0;
+            }
+            break;
+        case 2:
+            w = 0x100;
+            h = 0xE0;
+            x = 0;
+            y = 0x100;
+            u = 0;
+            v = 0;
+            if (s->f9F == 0) {
+                tpage = 0x95;
+                clut = 0x7F80;
+            } else {
+                tpage = 0x98;
+                clut = 0x7FC0;
+            }
+            break;
+        case 3:
+            w = 0x40;
+            h = 0xE0;
+            x = 0x100;
+            y = 0x100;
+            u = 0;
+            v = 0;
+            if (s->f9F == 0) {
+                tpage = 0x97;
+                clut = 0x7F80;
+            } else {
+                tpage = 0x9A;
+                clut = 0x7FC0;
+            }
+            break;
+        }
+        cursor[1] = tpage;
+        cursor[3] = (y << 16) | x;
+        cursor[4] = (clut << 16) | (v << 8) | u;
+        cursor[5] = (h << 16) | w;
+        cursor[2] = color;
+        ((u8 *)cursor)[11] = 0x64;
+        ((u8 *)cursor)[7] = 0xE1;
+        ((u8 *)cursor)[6] = 0;
+        if (s->f8 == 0x17) {
+            *cursor = ot[2] | 0x05000000;
+            ot[2] = (u_long)cursor << 8 >> 8;
+        } else {
+            *cursor = ot[4] | 0x05000000;
+            ot[4] = (u_long)cursor << 8 >> 8;
+        }
+        cursor += 6;
+    }
+    return cursor;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011D8F4);
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011E474);
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011E744);
+extern int func_8011E7FC(void);
+extern u_long *func_800A8680(u_long *, int);
+extern void func_800A8788(u_long *);
+
+/* The per-frame drawing fields at the start of the state block. */
+typedef struct {
+    int state;
+    u_long *packets[2];
+    u_long ot[2][6];
+    u_long *cursor;
+    u_long *curOt;
+} Ovl3Frame;
+
+#define FRAME ((Ovl3Frame *)D_800BD050)
+
+int func_8011E744(void)
+{
+    int frame = D_800BCE60->f4;
+
+    FRAME->curOt = FRAME->ot[frame];
+    FRAME->cursor = FRAME->packets[frame];
+    func_800A8680(FRAME->curOt, 6);
+    if (func_8011BD94() != 0) {
+        func_8011E7FC();
+        return D_800BCE60->f3A0 | 0x60000000;
+    } else {
+        func_800A8788(FRAME->curOt + 5);
+        return 0;
+    }
+}
 
 static RECT uploadLeft = {320, 0, 160, 512};
 static RECT uploadRight = {480, 256, 96, 256};

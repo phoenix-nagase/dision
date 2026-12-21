@@ -437,7 +437,90 @@ int *func_800F6774(int *p, int mode) {
     return q;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6848);
+extern void func_800F5018(void);
+extern void func_800F56D8(void);
+extern void func_800F5834(void);
+extern void func_800F59B4(void);
+extern int func_800F5A24(void);
+extern int func_800F5388(int);
+extern int func_800F4DF0(int);
+extern int func_800F4C04(int);
+extern void func_800ECEC8(int);
+extern void func_8002CC44(s32, s32, s32);
+extern u8 D_8010E674[][2];
+/* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
+ * stays in the asm rodata included after the function. */
+extern char D_800CD230[];
+
+/* Step of the debriefing screen: run the current phase, start the result
+ * stream at phase 7, draw the panels, and leave on a button. */
+int func_800F6848(void)
+{
+    int r;
+    int c;
+
+    OVL2_GS->f8 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2));
+    func_800A8680((unsigned long *)OVL2_GS->f8, 0x10);
+    setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
+    OVL2_GS->f274 = *(int *)((int)D_80112DC4 + (OVL2_CX->f4 << 2) + 0x278);
+    if (OVL2_CX->f96C & 1)
+        return 0x4000000;
+    if (OVL2_CX->f96C & 8)
+        return 0x4000000;
+    if (OVL2_CX->f95F == 1)
+        return 0x4000000;
+    if (OVL2_CX->f954 != 1 && OVL2_CX->f954 != 3)
+        return 0x4000000;
+    if (OVL2_CX->f957 == 1)
+        return 0x4000000;
+    func_800F33D0(5, 0x32, 0x35);
+    func_800F3DB4(OVL2_GS->f8);
+    r = D_80111710[OVL2_GS->f1C6]();
+    c = D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0];
+    if (r == 1 || r == 2) {
+        OVL2_GS->f1C6++;
+        if (OVL2_GS->f1C6 == 7 && c != 0) {
+            func_800F7524(1, D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0]);
+            GSI->f268 = 1;
+            if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 0) {
+                func_800ECEC8((*(int **)((int)D_80112DC4 + 0x20))[4]);
+            }
+            if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 1) {
+                func_800ECEC8((*(int **)((int)D_80112DC4 + 0x20))[5]);
+            }
+        }
+    }
+    if (GSI->f268 == 1) {
+        if (func_8002B59C() != 0) {
+            func_8002CC44(3, 0, 0);
+            GSI->f268 = 2;
+        }
+    } else if (GSI->f268 == 2) {
+        OVL2_GS->f274 = func_8002D3F4(OVL2_GS->f8, OVL2_GS->f274);
+    }
+    OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
+    func_800F5018();
+    func_800F56D8();
+    func_800F5834();
+    OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 0);
+    OVL2_GS->f274 = func_800F5388(OVL2_GS->f274);
+    OVL2_GS->f274 = func_800F4DF0(OVL2_GS->f274);
+    OVL2_GS->f274 = func_800F4C04(OVL2_GS->f274);
+    OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 1);
+    func_800F33A8(0x14, 0x29);
+    func_800F4AE0((int)"DEBRIEFING");
+    func_800F33A8(0x8B, 0x157);
+    func_800F4AE0((int)D_800CD230);
+    func_800F59B4();
+    if (OVL2_CX->f12C != 0 && (OVL2_CX->f128 & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
+        func_800DEDF0(2, 0);
+        func_800DEE08(1, 0, 0, 0);
+        func_8002C6A8(0, 0);
+        return 0x4000000;
+    }
+    func_800F5A24();
+    return 0;
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD230);
 
@@ -718,7 +801,46 @@ int func_800F7BE8(void)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7C24);
+extern void func_800AC788(DR_LOAD *, RECT *); /* SetDrawLoad: the name is not in the overlay 2 symbols */
+
+/* One 5-bit channel of a 15-bit colour, read as a signed halfword. */
+#define CH(c, n) (((short)(c) >> (n)) & 0x1F)
+
+/* Blend the palette rows at fD4 towards those at fD0 by t / 25 and queue
+ * one 16-colour upload per row. */
+void func_800F7C24(int t)
+{
+    u16 buf[0x100];
+    RECT rect;
+    int i;
+    int j;
+
+    for (j = 0; j < OVL2_GS->fDE << 4; j++) {
+        u16 from = ((u16 *)OVL2_GS->fD4)[j];
+        u16 to = ((u16 *)OVL2_GS->fD0)[j];
+        int r = from & 0x1F;
+        int g = CH(from, 5);
+        int b = CH(from, 10);
+
+        r += ((to & 0x1F) - r) * t / 25;
+        g += (CH(to, 5) - g) * t / 25;
+        b += (CH(to, 10) - b) * t / 25;
+        buf[j] = r | (g << 5) | (b << 10);
+    }
+    rect = *(RECT *)&OVL2_GS->fD8;
+    rect.h = 1;
+    for (i = 0; i < OVL2_GS->fDE; i++) {
+        DR_LOAD *load = (DR_LOAD *)D_800BCE54->f14;
+
+        D_800BCE54->f14 = (int)(load + 1);
+        rect.y = OVL2_GS->fDA + i;
+        func_800AC788(load, &rect);
+        for (j = 0; j < 8; j++) {
+            load->p[j] = *(u_long *)&buf[i * 16 + j * 2];
+        }
+        addPrim(D_800BCE54->f10, load);
+    }
+}
 
 extern void func_800F4B40(char *fmt, ...);
 extern DVECTOR statChartAxes[6];
@@ -881,7 +1003,103 @@ int drawStatChart(int p)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F8AC4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F8C0C);
+extern int func_800FEBB8(int, int, int, int);
+
+/* The two pick lists in the menu record's padding: for each, the shown and
+ * the wanted entry, and the entry count. */
+typedef struct {
+    short f0;
+    char pad2[0x12];
+    u8 shownA, shownB;
+    u8 wantA, wantB;
+    char pad18[0x100];
+    u8 side;
+    u8 f119;
+    u8 countA, countB;
+} Ovl2Pick;
+#define PICK ((Ovl2Pick *)D_80112E10)
+
+/* Step of the two pick lists: settle a finished scroll, switch sides, start
+ * a scroll up or down, then light the arrows. */
+void func_800F8C0C(void)
+{
+    int a;
+    int b;
+    int arrows;
+
+    a = func_800DEE84(9);
+    b = func_800DEE84(10);
+    if (a == 0 || a == 2) {
+        PICK->shownA = PICK->wantA;
+    }
+    if (b == 0 || b == 2) {
+        PICK->shownB = PICK->wantB;
+    }
+    if (a == 2) {
+        func_800DEE08(9, 0, 0, 0);
+    }
+    if (b == 2) {
+        func_800DEE08(10, 0, 0, 0);
+    }
+    if (a != 0) {
+        return;
+    }
+    if (b != 0) {
+        return;
+    }
+    if (OVL2_CX->f12C & 3) {
+        PICK->side = 1 - PICK->side;
+    }
+    func_800DEF94(9, 0);
+    func_800DEF94(8, 0);
+    func_800DEF94(0xB, 0);
+    func_800DEF94(0xA, 0);
+    if (PICK->f0 != 5) {
+        if (OVL2_CX->f130 & 8) {
+            if (PICK->side == 0 && PICK->shownA < PICK->countA - 1) {
+                PICK->wantA = PICK->shownA + 1;
+                func_800DEE08(9, 3, 10, 10);
+                func_800DEF94(9, 1);
+                func_8002DB4C(0x3D);
+            }
+            if (PICK->side == 1 && PICK->shownB < PICK->countB - 1) {
+                PICK->wantB = PICK->shownB + 1;
+                func_800DEE08(10, 3, 10, 10);
+                func_800DEF94(0xB, 1);
+                func_8002DB4C(0x3D);
+            }
+        } else if (OVL2_CX->f130 & 4) {
+            if (PICK->side == 0 && PICK->shownA != 0) {
+                PICK->wantA = PICK->shownA - 1;
+                func_800DEE08(9, 1, 0, 10);
+                func_800DEF94(8, 1);
+                func_8002DB4C(0x3D);
+            }
+            if (PICK->side == 1 && PICK->shownB != 0) {
+                PICK->wantB = PICK->shownB - 1;
+                func_800DEE08(10, 1, 0, 10);
+                func_800DEF94(0xA, 1);
+                func_8002DB4C(0x3D);
+            }
+        }
+    }
+    arrows = (PICK->shownA < PICK->countA - 1) << 1;
+    if (PICK->shownA != 0) {
+        arrows |= 1;
+    }
+    func_800DEF94(7, arrows);
+    arrows = (PICK->shownB < PICK->countB - 1) << 1;
+    if (PICK->shownB != 0) {
+        arrows |= 1;
+    }
+    func_800DEF94(0xE, arrows);
+    func_800DEF94(0xF, PICK->side);
+    if (PICK->side == 0) {
+        PICK->f119 = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->wantA);
+    } else if (PICK->side == 1) {
+        PICK->f119 = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->wantB);
+    }
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD398);
 
@@ -1129,7 +1347,72 @@ void func_800F9EC8(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FA4E4);
+extern int func_800FE8D8(int, unsigned int);
+extern int func_800FEAD4(int, int, int);
+extern int func_800FE9C0(int, unsigned int, int);
+extern short D_801127AC[][6];
+
+/* State step: when slot 6 is idle, f2 == 1 fills in the two pick lists and
+ * f2 == 2 tears the screen down; otherwise fade the palette. */
+void func_800FA4E4(void)
+{
+    func_800DEF94(1, 0);
+    if (OVL2_MN->f2 == 1) {
+        func_800DEF94(4, 1);
+    } else {
+        func_800DEF94(4, 0);
+    }
+    if (func_800DEE84(6) == 0) {
+        if (OVL2_MN->f2 == 1) {
+            func_800DEE08(8, 1, 0, 0x19);
+            func_800DECA8(0, 0xB);
+            func_800DEDF0(0, 0x7A01);
+            func_8002DB4C(0x5A);
+            OVL2_MN->f0 = 3;
+            OVL2_MN->f10 &= ~2;
+            OVL2_CX->f38E = func_800FE8D8(OVL2_CX->f38C, OVL2_GS->fC0);
+            PICK->shownA = PICK->wantA = func_800FEAD4(OVL2_CX->f38C, OVL2_CX->f38E, 0);
+            PICK->shownB = PICK->wantB = func_800FEAD4(OVL2_CX->f38C, OVL2_CX->f38E, 1);
+            PICK->countA = func_800FE9C0(OVL2_CX->f38C, OVL2_CX->f38E, 0);
+            PICK->countB = func_800FE9C0(OVL2_CX->f38C, OVL2_CX->f38E, 1);
+        }
+        if (OVL2_MN->f2 == 2) {
+            func_8002C6A8(0, 0);
+            if (D_801127AC[OVL2_CX->f38C][0] != -1 && !(OVL2_CX->f96C & 0x10)) {
+                func_800DEBB8(0, 5);
+                func_800DEBB8(0, 6);
+                func_800DEB5C(0, 7, 0, 0, 0x1F0, 0);
+                func_800DEDF0(0, 0xE1);
+                func_8002DB4C(0x5A);
+                OVL2_GS->f84 = 1;
+            } else {
+                OVL2_GS->f7C = 0;
+                OVL2_GS->f7D = 0;
+                OVL2_GS->f7E = 0;
+                func_800DEBB8(0, 1);
+                if (OVL2_CX->f96C & 0x10) {
+                    OVL2_CX->f38C = 0x3B;
+                }
+            }
+            OVL2_GS->f130 = func_8002DB4C(0x5D);
+            OVL2_GS->f134 = func_8002DB4C(0x5E);
+            OVL2_GS->f138 = func_8002DB4C(0x5F);
+            OVL2_GS->f13C = func_8002DB4C(0x60);
+            OVL2_GS->f140 = func_8002DB4C(0x61);
+            OVL2_GS->f86 = 0;
+            func_800DEE08(1, 1, 0, 0x28);
+            OVL2_MN->f10 = 0;
+            func_80027538((int)D_80112E10);
+            D_800BCE54->f20[1] = 0;
+            D_800BCE54->f20[0] = 0;
+        }
+    } else {
+        func_800F7C24(0x19 - func_800DEEA8(6));
+    }
+    if (OVL2_CX->f96C & 0x10) {
+        drawStatPanelLines();
+    }
+}
 
 void func_800FA860(void)
 {

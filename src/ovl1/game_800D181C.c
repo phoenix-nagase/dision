@@ -573,7 +573,145 @@ void func_800D2E74(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D2FB8);
+extern s32 func_800DA898(s32); /* PROTO: defined as returning s16; this caller uses the result without extending it */
+extern int func_800D5CA0(void);
+extern void func_800D4DF4(u8);
+
+/* Step of the file-select menu: move the cursor over six slots, "new file"
+ * and "simulation", then confirm or cancel. */
+void func_800D2FB8(void)
+{
+    s32 state;
+    s32 mask;
+    s32 r;
+    s32 i;
+
+    state = func_800DA898(1);
+    mask = func_800D5CA0();
+    r = func_800D3D90(D_800DD9D0->f5A);
+    if (r == 2 || r == 6) {
+        D_800DD9D0->f4C = 0;
+        D_800DD9D0->f4E = 0;
+        D_800DD9D0->fD3 = 0;
+        func_800DA828(0x13E);
+        return;
+    }
+    if ((D_800BCE60->input.f10 & 8) && state == 2) {
+        if (D_800BCE60->f95C.f10 & 0x10) {
+            i = D_800DD9D0->f5F;
+            if ((u32)i >= 8) {
+                D_800DD9D0->f5F = 0;
+            } else {
+                switch (i) {
+                case 6:
+                    D_800DD9D0->f5F = 0;
+                    break;
+                case 5:
+                    D_800DD9D0->f5F = 7;
+                    break;
+                case 7:
+                    D_800DD9D0->f5F = 6;
+                    break;
+                default:
+                    D_800DD9D0->f5F = i + 1;
+                    break;
+                }
+            }
+        } else if (D_800DD9D0->f5F < 6) {
+            D_800DD9D0->f5F++;
+        } else {
+            D_800DD9D0->f5F = 0;
+        }
+        func_8002DB4C(0x3D);
+    }
+    if ((D_800BCE60->input.f10 & 4) && state == 2) {
+        if (D_800BCE60->f95C.f10 & 0x10) {
+            i = D_800DD9D0->f5F;
+            if ((u32)i >= 8) {
+                D_800DD9D0->f5F = 0;
+            } else {
+                switch (i) {
+                case 0:
+                    D_800DD9D0->f5F = 7;
+                    break;
+                case 6:
+                    D_800DD9D0->f5F = 7;
+                    break;
+                case 7:
+                    D_800DD9D0->f5F = 5;
+                    break;
+                default:
+                    D_800DD9D0->f5F = i - 1;
+                    break;
+                }
+            }
+        } else if (D_800DD9D0->f5F == 0) {
+            D_800DD9D0->f5F = 6;
+        } else {
+            D_800DD9D0->f5F--;
+        }
+        func_8002DB4C(0x3D);
+    }
+    for (i = 0; i < 8; i++) {
+        if (D_800DD9D0->f5F == i) {
+            func_800DA9A8(i + 6, 1);
+        } else {
+            func_800DA9A8(i + 6, 0);
+        }
+    }
+    if (D_800BCE60->f95C.f10 & 0x10) {
+        if (D_800DD9D0->f5F != 6) {
+            func_800DA9A8(0xC, 2);
+        } else {
+            func_800DA9A8(0xD, 2);
+        }
+    } else {
+        func_800DA9A8(0xD, 2);
+    }
+    func_800D2C84(D_800DD9D0->f5D, D_800DD9D0->f5F);
+    if ((D_800BCE60->input.fC & 0x30) == 0x10 || state == 0) {
+        if ((D_800DD9D0->f5F >= 6 && D_800DD9D0->f5F < 8) || ((mask >> D_800DD9D0->f5F) & 1)) {
+            if (state != 0 && state != 3) {
+                func_800DA838(1, 3, -1, -1);
+                D_800DD9D0->f60 = 1;
+                func_8002DB4C(0x59);
+            } else if (D_800DD9D0->f60 == 1) {
+                if (D_800DD9D0->f5F < 6) {
+                    func_800DA838(1, 0, 0, 0);
+                    func_800D4DF4(D_800DD9D0->f5F);
+                    D_800DD9D0->f4C = 0xB;
+                    D_800DD9D0->f4E = 0;
+                    D_800BCE60->f954 = 2;
+                    D_800BCE60->f95C.f10 &= ~0x10;
+                }
+                if (D_800DD9D0->f5F == 6) {
+                    D_800DD9D0->f4C = 0xA;
+                    D_800DD9D0->f4E = 0;
+                    D_800BCE60->f95C.f10 &= ~0x10;
+                }
+                if (D_800DD9D0->f5F == 7) {
+                    D_800DD9D0->fC = 6;
+                    D_800DD9D0->fE = 0;
+                }
+                D_800BCE60->f95C.f1 = D_800DD9D0->f5F;
+            }
+        } else if (D_800BCE60->input.fC & 0x10) {
+            func_8002DB4C(0x30);
+        }
+    }
+    if ((D_800BCE60->input.fC & 0x20) || state == 0) {
+        if (state != 0 && state != 3) {
+            func_800DA838(1, 3, -1, -1);
+            D_800DD9D0->f60 = 2;
+            func_8002DB4C(0x3B);
+        } else if (D_800DD9D0->f60 == 2) {
+            func_800DA838(1, 0, 0, 0);
+            D_800DD9D0->f4C = 7;
+            D_800DD9D0->f4E = 0;
+            func_800DBF6C(0x40, 0x1E, 0, 0);
+        }
+    }
+}
 
 void func_800D34FC(void)
 {
@@ -592,7 +730,73 @@ void func_800D34FC(void)
     func_800DA9A8(4, 6);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D3584);
+extern short D_800DD5F0;
+/* "hard", followed by three bytes that are not zero: it stays in the asm
+ * rodata included after the function. */
+extern char D_800CC088[];
+
+/* Step of the difficulty menu: easy, normal or hard for a new file. */
+void func_800D3584(void)
+{
+    s32 r;
+    s32 i;
+    s32 j;
+
+    r = func_800D3D90(D_800DD9D0->f5A);
+    func_800D7D08(4);
+    func_800D7C60(0x80, 0x80, 0x80);
+    func_800D7C88(2);
+    func_800D7C40(0x6A, 0xA6);
+    func_800D8AA0("easy");
+    func_800D7C40(0x6A, 0xDA);
+    func_800D8AA0("normal");
+    func_800D7C40(0x6A, 0x10E);
+    func_800D8AA0(D_800CC088);
+    if (D_800BCE60->input.f10 & 2) {
+        if (D_800DD5F0 < 2)
+            D_800DD5F0++;
+        else
+            D_800DD5F0 = 0;
+        func_8002DB4C(0x3D);
+    }
+    if (D_800BCE60->input.f10 & 1) {
+        if (D_800DD5F0 > 0)
+            D_800DD5F0--;
+        else
+            D_800DD5F0 = 2;
+        func_8002DB4C(0x3D);
+    }
+    if (D_800BCE60->input.fC & 0x10) {
+        D_800BCE60->f394 = D_800DD5F0;
+        for (j = 0; j < 0x3C; j++) {
+            D_800BCE60->f95C.f3B0[j] = 0;
+            D_800BCE60->f95C.f248[j] = 0xD2F0;
+            D_800BCE60->f95C.f4F0[j] = 0;
+            D_800BCE60->f95C.f5E0[j] = 0;
+        }
+        D_800DD9D0->f4C = 0xB;
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x59);
+        D_800BCE60->f954 = 2;
+        D_800BCE60->f38C = 1;
+    } else if (D_800BCE60->input.fC & 0x20) {
+        D_800DD9D0->f4C = 9;
+        D_800DD9D0->f4E = 0;
+        func_8002DB4C(0x3B);
+    }
+    for (i = 0; i < 3; i++) {
+        if (i == D_800DD5F0) {
+            func_800DA9A8(i + 6, 0);
+        } else {
+            func_800DA9A8(i + 6, 1);
+        }
+    }
+    if (r == 2 || r == 6) {
+        D_800DD9D0->f4C = 2;
+        D_800DD9D0->f4E = 0;
+        func_800DBF6C(0x6F, 0x94, 0, 0);
+    }
+}
 
 INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC088);
 
@@ -854,7 +1058,124 @@ void func_800D4190(void)
     func_800ADEA8(D_800DDA48->f2F8 + 8, (char *)D_800BCE60 + 0x948);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D41C8);
+extern void func_8002BD28(s32);
+extern void func_8002BD5C(void);
+extern Unk800BCE48 *D_800BCE48;
+
+/* The game context's fields this file reads that Unk800BCE60 leaves unnamed. */
+typedef struct {
+    u16 f0[0x20]; /* Unk800BCE60_15C's f16 is entry 0xB onwards */
+    Str24 f40;
+    s32 f58;
+} Ovl1Pilot;
+
+typedef struct {
+    char pad0[0x15C];
+    Ovl1Pilot f15C[6];
+} Ovl1Context;
+
+/* The bit-packed runs of a slot record that Unk800DDA48_Slot leaves as padding. */
+typedef struct {
+    char pad0[0x18];
+    u8 f18[2];    /* one bit per entry of the context's f58 */
+    u8 f1A[8];    /* one bit per entry of f18 */
+    char pad22[0x258];
+    u8 f27A[0x14]; /* two bits per entry of f3EC */
+    u8 f28E[0x2D]; /* two bits per entry of f43C */
+} Ovl1SlotBits;
+
+#define BITS(slot) ((Ovl1SlotBits *)(slot))
+#define CTX ((Ovl1Context *)D_800BCE60)
+
+/* Pack the game context into the working memory-card slot. */
+void func_800D41C8(void)
+{
+    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
+    Unk800BCE60 *ctx = D_800BCE60;
+    Unk800BCE60_95C *q = &ctx->f95C;
+    s32 i;
+    s32 j;
+
+    *(s32 *)((char *)slot + 4) = *(s32 *)((char *)D_800BCE60 + 0x968);
+    for (j = 0; j < 6; j++) {
+        Unk800DDA48_Slot2C4 *dst = &slot->f2C4[j];
+
+        for (i = 0xB; i < 0x1F; i++) {
+            dst->f0[i - 0xB] = CTX->f15C[j].f0[i];
+        }
+        dst->f28 = CTX->f15C[j].f40;
+        dst->f40 = CTX->f15C[j].f58;
+        if (D_800BCE60->input.flags & 4) {
+            slot->f464 = 0;
+        } else {
+            slot->f464 = 1;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        BITS(slot)->f1A[i] = 0;
+        for (j = 0; j < 8; j++) {
+            BITS(slot)->f1A[i] |= (q->f18[i * 8 + j] & 1) << j;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        BITS(slot)->f18[i] = 0;
+        for (j = 0; j < 8; j++) {
+            BITS(slot)->f18[i] |= (q->f58[i * 8 + j] & 1) << j;
+        }
+    }
+    for (i = 0; i < 0x3C; i++) {
+        slot->f22[i] = q->f68[i];
+        slot->f9A[i] = q->fE0[i];
+        slot->f112[i] = q->f158[i];
+        slot->f18A[i] = q->f1D0[i];
+    }
+    for (i = 0; i < 0x1E; i++) {
+        slot->f202[i] = (q->f2C0[i * 2] & 0xF) | ((q->f2C0[i * 2 + 1] & 0xF) << 4);
+        slot->f220[i] = (q->f2FC[i * 2] & 0xF) | ((q->f2FC[i * 2 + 1] & 0xF) << 4);
+        slot->f23E[i] = (q->f338[i * 2] & 0xF) | ((q->f338[i * 2 + 1] & 0xF) << 4);
+        slot->f25C[i] = (q->f374[i * 2] & 0xF) | ((q->f374[i * 2 + 1] & 0xF) << 4);
+    }
+    for (i = 0; i < 0x14; i++) {
+        BITS(slot)->f27A[i] = 0;
+        for (j = 0; j < 4; j++) {
+            BITS(slot)->f27A[i] |= (q->f3EC[i * 4 + j] & 3) << (j * 2);
+        }
+    }
+    for (i = 0; i < 0x2D; i++) {
+        BITS(slot)->f28E[i] = 0;
+        for (j = 0; j < 4; j++) {
+            BITS(slot)->f28E[i] |= (q->f43C[i * 4 + j] & 3) << (j * 2);
+        }
+    }
+    slot->f460 = ((s32 *)D_800BCE48)[2];
+    slot->f462 = ((s32 *)D_800BCE48)[3];
+    slot->f45D = D_800BCE60->f398;
+    slot->f45E = D_800BCE60->f399;
+    slot->f45C = D_800BCE60->f39A;
+    slot->f2C0 = q->f6D4;
+    slot->f2C2 = q->f6D8;
+    slot->f14 = q->f1;
+    slot->f468 = 0;
+    if (D_800BCE60->f39C & 1) {
+        slot->f468 = 1;
+    }
+    if (D_800BCE60->input.flags & 1) {
+        slot->f468 |= 2;
+    }
+    if (D_800BCE60->input.flags & 2) {
+        slot->f468 |= 4;
+    }
+    if (D_800BCE60->f95A == 1) {
+        slot->f468 |= 8;
+    }
+    {
+        u8 *p; /* walks back from the slot's byte 0x10; f46C is at 0x46C of it */
+
+        for (j = 0x10, p = (u8 *)slot + j; j >= 0; j--, p--) {
+            p[0x46C] = 0;
+        }
+    }
+}
 
 void func_800D4658(void)
 {
@@ -889,7 +1210,102 @@ void func_800D47B8(int arg0)
 }
 
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D181C", func_800D4808);
+/* Unpack the loaded memory-card slot into the game context. */
+void func_800D4808(u8 *arg0)
+{
+    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->f2F8;
+    Unk800BCE60 *ctx = D_800BCE60;
+    Unk800BCE60_95C *q = &ctx->f95C;
+    s32 i;
+    s32 j;
+
+    *arg0 = slot->f14;
+    func_800ADEA8((char *)D_800BCE60 + 0x948, D_800DDA48->f2F8 + 8);
+    *(s32 *)((char *)D_800BCE60 + 0x968) = *(s32 *)(D_800DDA48->f2F8 + 4);
+    for (i = 0; i < 0x3C; i++) {
+        q->f68[i] = slot->f22[i];
+        q->fE0[i] = slot->f9A[i];
+        q->f158[i] = slot->f112[i];
+        q->f1D0[i] = slot->f18A[i];
+    }
+    for (i = 0; i < 0x1E; i++) {
+        for (j = 0; j < 2; j++) {
+            q->f2C0[i * 2 + j] = (slot->f202[i] >> (j * 4)) & 0xF;
+            q->f2FC[i * 2 + j] = (slot->f220[i] >> (j * 4)) & 0xF;
+            q->f338[i * 2 + j] = (slot->f23E[i] >> (j * 4)) & 0xF;
+            q->f374[i * 2 + j] = (slot->f25C[i] >> (j * 4)) & 0xF;
+        }
+    }
+    q->f6D4 = slot->f2C0;
+    q->f6D8 = slot->f2C2;
+    q->f1 = slot->f14;
+    for (j = 0; j < 6; j++) {
+        Unk800DDA48_Slot2C4 *src = &slot->f2C4[j];
+
+        for (i = 0xB; i < 0x1F; i++) {
+            CTX->f15C[j].f0[i] = src->f0[i - 0xB];
+        }
+        CTX->f15C[j].f40 = src->f28;
+        CTX->f15C[j].f58 = src->f40;
+    }
+    if (slot->f464 == 0) {
+        D_800BCE60->input.flags |= 4;
+    } else {
+        D_800BCE60->input.flags &= ~4;
+    }
+    ((s32 *)D_800BCE48)[2] = (s16)((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f460;
+    ((s32 *)D_800BCE48)[3] = (s16)((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f462;
+    D_800BCE60->f398 = slot->f45D;
+    D_800BCE60->f399 = slot->f45E;
+    D_800BCE60->f39A = slot->f45C;
+    if (D_800BCE60->f39A & 1) {
+        func_8002BD28(1);
+    } else {
+        func_8002BD28(0);
+    }
+    func_8002BD5C();
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            q->f18[i * 8 + j] = (BITS(slot)->f1A[i] >> j) & 1;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 8; j++) {
+            q->f58[i * 8 + j] = (BITS(slot)->f18[i] >> j) & 1;
+        }
+    }
+    for (i = 0; i < 0x14; i++) {
+        for (j = 0; j < 4; j++) {
+            q->f3EC[i * 4 + j] = (BITS(slot)->f27A[i] >> (j * 2)) & 3;
+        }
+    }
+    for (i = 0; i < 0x2D; i++) {
+        for (j = 0; j < 4; j++) {
+            q->f43C[i * 4 + j] = (BITS(slot)->f28E[i] >> (j * 2)) & 3;
+        }
+    }
+    if (slot->f468 & 1) {
+        D_800BCE60->f39C |= 1;
+    } else {
+        D_800BCE60->f39C &= ~1;
+    }
+    if (slot->f468 & 2) {
+        D_800BCE60->input.flags |= 1;
+    } else {
+        D_800BCE60->input.flags &= ~1;
+    }
+    if (slot->f468 & 4) {
+        D_800BCE60->input.flags |= 2;
+    } else {
+        D_800BCE60->input.flags &= ~2;
+    }
+    if (slot->f468 & 8) {
+        D_800BCE60->f95A = 1;
+    } else {
+        D_800BCE60->f95A = 0;
+    }
+    D_800BCE48->f0 |= 2;
+}
 
 char *func_800D4D54(void)
 {

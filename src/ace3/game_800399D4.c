@@ -1281,7 +1281,99 @@ void func_8003D9C8(void)
         func_8003DCF0();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DA08);
+void func_8003DA08(void)
+{
+    /* A radar record as this routine fills it. */
+    typedef struct {
+        u8 flags;
+        u8 f1;
+        u8 f2;
+        u8 lock;
+        u8 heading;
+        u8 level;
+        u8 x;
+        u8 y;
+        s32 dist;
+    } Blip;
+    s32 i;
+    s32 range = D_800C6D60.f1C;
+    Unk800BCE4C *self = D_800BCE5C[0];
+    s32 wide = range > 0x7FFF;
+
+    for (i = 2; i < 0x40; i++) {
+        Blip *p = (Blip *)&D_800C6A60[i];
+        Unk800BCE4C *e = D_800BCE5C[i];
+        s32 dx, dz;
+        s32 x, y;
+        s32 d;
+
+        p->flags &= 0xF0;
+        if (~e->f0 & 0x4000) {
+            continue;
+        }
+        if (~D_800C6FD0[i] & 1) {
+            continue;
+        }
+        if (!(D_800C6FD0[i] & 0x2000)) {
+            continue;
+        }
+        if (range < p->dist) {
+            continue;
+        }
+        dx = (e->f8.vx >> 12) - D_800BCFB0->f0;
+        dz = D_800BCFB0->f4 - (e->f8.vz >> 12);
+        x = (((dx * D_800BCFB0->fC + dz * D_800BCFB0->f8) >> 12) << 5) / range;
+        y = (((-dx * D_800BCFB0->f8 + dz * D_800BCFB0->fC) >> 12) << 5) / range;
+        if ((u32)(x + 0x1F) < 0x3F) {
+            if ((u32)(y + 0x1F) < 0x3F) {
+                u8 f;
+
+                /* FAKE(var): dx and dz are reused for the screen position */
+                dx = x + 0x2C;
+                dz = y + 0x2E;
+                p->x = dx;
+                p->y = dz;
+                f = p->flags;
+                p->flags = f | 1;
+                if (wide) {
+                    p->flags = f | 9;
+                }
+                if (D_800C6D60.fE == i) {
+                    p->flags |= 4;
+                }
+                d = (-e->f8.vy + self->f8.vy) >> 12; /* FAKE(expr): the other height is read first */
+                if (d > 0x1000) {
+                    p->level = 2;
+                } else if (d < -0x1000) {
+                    p->level = 0;
+                } else {
+                    p->level = 1;
+                }
+                p->heading = ((e->f18.vy - self->f18.vy + 0x200) & 0x3FFF) >> 10;
+                if (p->flags & 0x10) {
+                    Unk800C6ED0 *o = D_800C6ED0[i];
+
+                    if (o != 0) {
+                        s32 v;
+
+                        if (!(o->f0 & 2) && !(o->f20 & 0x20000)) {
+                            v = 0x83 - ((o->f4 - 0x8000) >> 6);
+                            if (v > 0x83) {
+                                v = 0x83;
+                            }
+                            if (v < 0x13) {
+                                v = 0x13;
+                            }
+                        } else {
+                            v = 0x83;
+                        }
+                        p->lock = v;
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DCF0);
 
@@ -1316,7 +1408,62 @@ int func_8003EC0C(void *st, short *out, unsigned short *in)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003ECBC);
+/* Allocates the two marker packet buffers and presets every packet: 0x40 red
+ * lines, 0x80 red three-point lines, 0x40 and 4 sprites, all semi-transparent. */
+void func_8003ECBC(void)
+{
+    /* The packet buffer behind D_800BCFBC, by its primitive types. */
+    typedef struct {
+        u_long tag;
+        u_long tpage;
+        Unk800BCFBC_8 f8[0x40];
+        Unk800BCFBC_408 f408[0x80];
+        SPRT f1008[0x40];
+        SPRT f1508[4];
+    } Queue;
+    /* What D_800BCFB8 points to: the two buffers, then a count per packet run. */
+    typedef struct { int buf[2]; int n[4]; } Lists;
+#define QUEUE ((Queue *)D_800BCFBC)
+    void func_8003F284(void);
+    void func_800409AC(void);
+    s32 i;
+    s32 j;
+
+    D_800BCFB8 = func_80027410(0x18);
+    for (i = 0; i < 2; i++) {
+        D_800BCFBC = (int)func_80027410(0x1558);
+        ((Lists *)D_800BCFB8)->buf[i] = D_800BCFBC;
+        for (j = 0; j < 0x40; j++) {
+            setLineF2((LINE_F2 *)&QUEUE->f8[j]);
+            ((LINE_F2 *)&QUEUE->f8[j])->r0 = 0;
+            ((LINE_F2 *)&QUEUE->f8[j])->g0 = 0xFF;
+            ((LINE_F2 *)&QUEUE->f8[j])->b0 = 0;
+            setSemiTrans(&QUEUE->f8[j], 1);
+        }
+        for (j = 0; j < 0x80; j++) {
+            setLineF3((LINE_F3 *)&QUEUE->f408[j]);
+            ((LINE_F3 *)&QUEUE->f408[j])->r0 = 0;
+            ((LINE_F3 *)&QUEUE->f408[j])->g0 = 0xFF;
+            ((LINE_F3 *)&QUEUE->f408[j])->b0 = 0;
+            setSemiTrans(&QUEUE->f408[j], 1);
+        }
+        for (j = 0; j < 0x40; j++) {
+            setSprt(&QUEUE->f1008[j]);
+            QUEUE->f1008[j].clut = 0x7F9B;
+            setSemiTrans(&QUEUE->f1008[j], 1);
+        }
+        for (j = 0; j < 4; j++) {
+            setSprt(&QUEUE->f1508[j]);
+            QUEUE->f1508[j].clut = 0x7F98;
+            setSemiTrans(&QUEUE->f1508[j], 1);
+        }
+        setlen(QUEUE, 1);
+        QUEUE->tpage = 0xE1000636;
+    }
+    func_8003F284();
+    func_800409AC();
+#undef QUEUE
+}
 
 void func_8003EF40(void)
 {
@@ -1448,7 +1595,73 @@ void func_8003F2CC(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003F520);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003FA80);
+/* Queues the target marker for entity idx: two L shapes, or four corner
+ * brackets, as three-point lines. Returns 1 when there is nothing to draw;
+ * retail sets no return value on the drawing paths. */
+s32 func_8003FA80(s32 idx, u32 colour)
+{
+    s32 v[4];
+    Unk800C67A0 *box;
+    Unk800C6ED0 *o;
+    LINE_F3 *p;
+    s32 d;
+
+    colour |= 0x4A000000;
+    box = D_800C67A0[idx];
+    if (box == 0 || (o = D_800C6ED0[idx]) == 0) {
+        return 1;
+    }
+    d = box->f6 >> 2;
+    v[0] = box->f8 - box->f6;
+    v[1] = box->f8 + box->f6;
+    v[2] = box->fA - box->f6;
+    v[3] = box->fA + box->f6;
+    if (o->f0 & 0x100) {
+        int *counts = D_800BCFB8;
+
+        p = (LINE_F3 *)&((Unk800BCFBC *)D_800BCFBC)->f408[counts[3]];
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = v[0];
+        p->x2 = v[1];
+        p->y0 = v[3];
+        p->y1 = p->y2 = v[2];
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = v[1];
+        p->x2 = v[0];
+        p->y0 = v[2];
+        p->y1 = p->y2 = v[3];
+        counts[3]++;
+    } else {
+        int *counts = D_800BCFB8;
+
+        p = (LINE_F3 *)&((Unk800BCFBC *)D_800BCFBC)->f408[counts[3]];
+        *(u_long *)&p->r0 = colour;
+        p->x0 = (p->x1 = p->x2 = v[0]) + d;
+        p->y0 = p->y1 = p->y2 = v[2];
+        p->y2 += d;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = (p->x1 = p->x2 = v[1]) - d;
+        p->y0 = p->y1 = p->y2 = v[2];
+        p->y2 += d;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = (p->x1 = p->x2 = v[0]) + d;
+        p->y0 = p->y1 = p->y2 = v[3];
+        p->y2 -= d;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = (p->x1 = p->x2 = v[1]) - d;
+        p->y0 = p->y1 = p->y2 = v[3];
+        p->y2 -= d;
+        counts[3]++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003FD48);
 
@@ -1529,7 +1742,122 @@ s32 func_80040A18(s32 arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040A24);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040E70);
+/* Queues the lock-on reticle around (D_800BCECC, D_800BCECE): a diamond of two
+ * three-point lines while the kind is under 0x20, otherwise eight line
+ * segments. Returns 0 when the reticle is off; retail sets no return value on
+ * the drawing paths. */
+s32 func_80040E70(void)
+{
+    s16 w;
+    s32 x;
+    s32 y;
+    s32 s;
+    s32 kind;
+
+    if (D_800BCEC8 == 0) {
+        return 0;
+    }
+    w = D_800BCECA;
+    x = D_800BCECC;
+    y = D_800BCECE;
+    kind = D_800BCEC9;
+    s = w;
+    if (kind < 0x20) {
+        LINE_F3 *t;
+
+        s += w >> 3;
+        t = (LINE_F3 *)&((Unk800BCFBC *)D_800BCFBC)->f408[D_800BCFB8[3]];
+        t->r0 = 0xFF;
+        t->g0 = 0;
+        t->b0 = 0;
+        t->x0 = x;
+        t->y0 = y - s;
+        t->x1 = x + s;
+        t->y1 = y;
+        t->x2 = x;
+        t->y2 = y + s;
+        D_800BCFB8[3]++;
+        t++;
+        t->r0 = 0xFF;
+        t->g0 = 0;
+        t->b0 = 0;
+        t->x0 = x;
+        t->y0 = y - s;
+        t->x1 = x - s;
+        t->y1 = y;
+        t->x2 = x;
+        t->y2 = y + s;
+        D_800BCFB8[3]++;
+    } else {
+        Unk800BCFBC_8 *p;
+        s32 q = w >> 2;
+
+        p = &((Unk800BCFBC *)D_800BCFBC)->f8[D_800BCFB8[2]];
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = p->fC = x;
+        p->fA = y - s;
+        p->fE = y - q;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = p->fC = x;
+        p->fA = y + s;
+        p->fE = y + q;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = x - s;
+        p->fC = x - q;
+        p->fA = p->fE = y;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = x + s;
+        p->fC = x + q;
+        p->fA = p->fE = y;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = x - q;
+        p->fC = x + q;
+        p->fA = p->fE = y - s;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = x - q;
+        p->fC = x + q;
+        p->fA = p->fE = y + s;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = p->fC = x - s;
+        p->fA = y - q;
+        p->fE = y + q;
+        D_800BCFB8[2]++;
+        p++;
+        p->f4 = 0xFF;
+        p->f5 = 0;
+        p->f6 = 0;
+        p->f8 = p->fC = x + s;
+        p->fA = y - q;
+        p->fE = y + q;
+        D_800BCFB8[2]++;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041120);
 
