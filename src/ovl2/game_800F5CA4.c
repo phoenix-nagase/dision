@@ -73,16 +73,6 @@ typedef struct {
     u8 kills;
     u8 rank;
 } Ovl2Result;
-/* The records at D_800BCE60 + 0x95C: best and last time and rank per mission, per difficulty. */
-typedef struct {
-    char pad0[0x68];
-    u16 best[4][60];
-    u16 last[60];
-    u8 bestRank[4][60];
-    u8 lastRank[60];
-    char pad3EC[0x6D0 - 0x3EC];
-    int total;
-} Ovl2Records;
 /* The per-mission tallies in the context D_800BCE60 points to. */
 typedef struct {
     char pad0[0x958];
@@ -98,30 +88,30 @@ typedef struct {
 
 void func_800F5CA4(void)
 {
-    Ovl2Records *s;
+    Unk800BCE60_95C *s;
     Ovl2Result *r;
     u8 m;
     int diff;
     u8 rank;
     short t;
 
-    s = (Ovl2Records *)(D_800BCE60 + 0x95C);
+    s = (Unk800BCE60_95C *)(D_800BCE60 + 0x95C);
     r = (Ovl2Result *)(D_800BCE60 + 0x3B8);
     m = *(u8 *)(D_800BCE60 + 0x3BC);
-    diff = *(int *)(D_800BCE60 + 0x394);
+    diff = ((Unk800BCE60 *)D_800BCE60)->difficulty;
     rank = *(u8 *)(D_800BCE60 + 0x3C3);
     t = *(short *)(D_800BCE60 + 0x3BA);
     if (t != 0) {
-        s->last[m] = t;
-        if (diff == 0 && s->best[0][m] > t)
-            s->best[0][m] = t;
-        if (diff == 1 && s->best[1][m] > t)
-            s->best[1][m] = t;
-        if (diff == 2 && s->best[2][m] > t)
-            s->best[2][m] = t;
-        if (diff == 3 && s->best[3][m] > t)
-            s->best[3][m] = t;
-        s->total += t;
+        s->lastFrames[m] = t;
+        if (diff == 0 && s->bestFrames[0][m] > t)
+            s->bestFrames[0][m] = t;
+        if (diff == 1 && s->bestFrames[1][m] > t)
+            s->bestFrames[1][m] = t;
+        if (diff == 2 && s->bestFrames[2][m] > t)
+            s->bestFrames[2][m] = t;
+        if (diff == 3 && s->bestFrames[3][m] > t)
+            s->bestFrames[3][m] = t;
+        s->f6D0 += t;
     }
     markStageEntries(OVL2_CX->f38C);
     func_800FEC84(OVL2_CX->f38C);

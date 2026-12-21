@@ -51,7 +51,7 @@ void func_800D181C(void)
     } else {
         func_800DA9A8(0x10, D_800DD9D0->f5A);
     }
-    func_800DA9A8(3, *(s32 *)((char *)D_800BCE60 + 0x394));
+    func_800DA9A8(3, D_800BCE60->difficulty);
     if (*(s32 *)((char *)D_800BCE60 + 0x124) & 0x10) {
         func_800DA9A8(5, 1);
     } else {
@@ -826,10 +826,10 @@ void func_800D3584(void)
         func_8002DB4C(0x3D);
     }
     if (D_800BCE60->input.fC & 0x10) {
-        D_800BCE60->f394 = newFileDifficulty;
+        D_800BCE60->difficulty = newFileDifficulty;
         for (j = 0; j < 0x3C; j++) {
-            D_800BCE60->f95C.f3B0[j] = 0;
-            D_800BCE60->f95C.f248[j] = 0xD2F0;
+            D_800BCE60->f95C.lastRank[j] = 0;
+            D_800BCE60->f95C.lastFrames[j] = 0xD2F0;
             D_800BCE60->f95C.f4F0[j] = 0;
             D_800BCE60->f95C.f5E0[j] = 0;
         }
@@ -1040,7 +1040,7 @@ void func_800D3B3C(void)
     } else {
         func_800DA9A8(0x10, D_800DD9D0->f5A);
     }
-    func_800DA9A8(3, D_800BCE60->f394);
+    func_800DA9A8(3, D_800BCE60->difficulty);
     if (D_800BCE60->input.f4 & 0x10) {
         func_800DA9A8(5, 1);
     } else {
@@ -1266,16 +1266,16 @@ void func_800D41C8(void)
         }
     }
     for (i = 0; i < 0x3C; i++) {
-        slot->f22[i] = q->f68[i];
-        slot->f9A[i] = q->fE0[i];
-        slot->f112[i] = q->f158[i];
-        slot->f18A[i] = q->f1D0[i];
+        slot->f22[i] = q->bestFrames[0][i];
+        slot->f9A[i] = q->bestFrames[1][i];
+        slot->f112[i] = q->bestFrames[2][i];
+        slot->f18A[i] = q->bestFrames[3][i];
     }
     for (i = 0; i < 0x1E; i++) {
-        slot->f202[i] = (q->f2C0[i * 2] & 0xF) | ((q->f2C0[i * 2 + 1] & 0xF) << 4);
-        slot->f220[i] = (q->f2FC[i * 2] & 0xF) | ((q->f2FC[i * 2 + 1] & 0xF) << 4);
-        slot->f23E[i] = (q->f338[i * 2] & 0xF) | ((q->f338[i * 2 + 1] & 0xF) << 4);
-        slot->f25C[i] = (q->f374[i * 2] & 0xF) | ((q->f374[i * 2 + 1] & 0xF) << 4);
+        slot->f202[i] = (q->bestRank[0][i * 2] & 0xF) | ((q->bestRank[0][i * 2 + 1] & 0xF) << 4);
+        slot->f220[i] = (q->bestRank[1][i * 2] & 0xF) | ((q->bestRank[1][i * 2 + 1] & 0xF) << 4);
+        slot->f23E[i] = (q->bestRank[2][i * 2] & 0xF) | ((q->bestRank[2][i * 2 + 1] & 0xF) << 4);
+        slot->f25C[i] = (q->bestRank[3][i * 2] & 0xF) | ((q->bestRank[3][i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 0x14; i++) {
         BITS(slot)->f27A[i] = 0;
@@ -1328,9 +1328,9 @@ void func_800D4658(void)
     func_800ADFB8("pMcrd->my_data : %8x\n", dst);
     dst->frames = q->f6D0;
     dst->f113 = D_800BCE60->f38C;
-    dst->f112 = D_800BCE60->f394;
+    dst->difficulty = D_800BCE60->difficulty;
     for (i = 0; i < 0x3C; i++) {
-        dst->f4[i] = q->f248[i];
+        dst->f4[i] = q->lastFrames[i];
         dst->f9A[i] = q->f4F0[i];
         dst->fD6[i] = q->f5E0[i];
         dst->f118 = D_800BCE60->f38E;
@@ -1339,7 +1339,7 @@ void func_800D4658(void)
         dst->f11B = D_800BCE60->f3AB;
     }
     for (i = 0; i < 0x1E; i++) {
-        dst->f7C[i] = (q->f3B0[i * 2] & 0xF) | ((q->f3B0[i * 2 + 1] & 0xF) << 4);
+        dst->f7C[i] = (q->lastRank[i * 2] & 0xF) | ((q->lastRank[i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 100; i++) {
         dst->f11C[i] = 0;
@@ -1365,17 +1365,17 @@ void func_800D4808(u8 *arg0)
     strcpy((char *)D_800BCE60 + 0x948, D_800DDA48->f2F8 + 8);
     *(s32 *)((char *)D_800BCE60 + 0x968) = *(s32 *)(D_800DDA48->f2F8 + 4);
     for (i = 0; i < 0x3C; i++) {
-        q->f68[i] = slot->f22[i];
-        q->fE0[i] = slot->f9A[i];
-        q->f158[i] = slot->f112[i];
-        q->f1D0[i] = slot->f18A[i];
+        q->bestFrames[0][i] = slot->f22[i];
+        q->bestFrames[1][i] = slot->f9A[i];
+        q->bestFrames[2][i] = slot->f112[i];
+        q->bestFrames[3][i] = slot->f18A[i];
     }
     for (i = 0; i < 0x1E; i++) {
         for (j = 0; j < 2; j++) {
-            q->f2C0[i * 2 + j] = (slot->f202[i] >> (j * 4)) & 0xF;
-            q->f2FC[i * 2 + j] = (slot->f220[i] >> (j * 4)) & 0xF;
-            q->f338[i * 2 + j] = (slot->f23E[i] >> (j * 4)) & 0xF;
-            q->f374[i * 2 + j] = (slot->f25C[i] >> (j * 4)) & 0xF;
+            q->bestRank[0][i * 2 + j] = (slot->f202[i] >> (j * 4)) & 0xF;
+            q->bestRank[1][i * 2 + j] = (slot->f220[i] >> (j * 4)) & 0xF;
+            q->bestRank[2][i * 2 + j] = (slot->f23E[i] >> (j * 4)) & 0xF;
+            q->bestRank[3][i * 2 + j] = (slot->f25C[i] >> (j * 4)) & 0xF;
         }
     }
     q->f6D4 = slot->f2C0;
@@ -1481,10 +1481,11 @@ void func_800D4DF4(u8 arg0)
     q->f1 = arg0;
     q->f6D0 = src->frames;
     D_800BCE60->f38C = src->f113;
-    D_800BCE60->f394 = src->f112;
+    D_800BCE60->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
-        q->f248[i] = src->f4[i];
-        q->f3B0[i] = src->f7C[i];
+        q->lastFrames[i] = src->f4[i];
+        /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
+        q->lastRank[i] = ((u8 *)src + i)[0x7C];
         q->f4F0[i] = src->f9A[i];
         q->f5E0[i] = src->fD6[i];
         D_800BCE60->f38E = src->f118;
@@ -1493,8 +1494,8 @@ void func_800D4DF4(u8 arg0)
         D_800BCE60->f3AB = src->f11B;
     }
     for (i = 0; i < 0x1E; i++) {
-        q->f3B0[i * 2] = src->f7C[i] & 0xF;
-        q->f3B0[i * 2 + 1] = src->f7C[i] >> 4;
+        q->lastRank[i * 2] = src->f7C[i] & 0xF;
+        q->lastRank[i * 2 + 1] = src->f7C[i] >> 4;
     }
 }
 
@@ -1805,12 +1806,12 @@ int func_800D5A38(int a0)
 
 char *saveDifficultyName(unsigned char idx)
 {
-    return (char *)saveDifficultyNames[D_800DDA48->f2FC[idx]->f112];
+    return (char *)saveDifficultyNames[D_800DDA48->f2FC[idx]->difficulty];
 }
 
 int func_800D5AA8(void)
 {
-    return D_800DDA48->f314->f112;
+    return D_800DDA48->f314->difficulty;
 }
 
 /* PERFRAME(timer): frames is a count of steps, 30 to the second, written as

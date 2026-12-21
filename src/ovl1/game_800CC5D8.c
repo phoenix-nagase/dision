@@ -7,7 +7,7 @@
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800DD9D0) == 0xE4, "menu allocation");
 _Static_assert(__builtin_offsetof(Unk800DD9D0, ranks) == 0x94, "mission ranks");
-_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.f2C0) == 0xC1C, "rank table");
+_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.bestRank) == 0xC1C, "rank table");
 #endif
 extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
@@ -116,14 +116,14 @@ u8 *sortMissionRanks(u8 *buf)
     for (i = 1; i < 0x38; i++) {
         if (i == 0x13 || i == 0x31 || i == 0x36)
             continue;
-        rank = D_800BCE60->f95C.f2C0[i];
+        rank = D_800BCE60->f95C.bestRank[0][i];
         best = 5;
         if (rank)
             best = rank;
-        rank = D_800BCE60->f95C.f2FC[i];
+        rank = D_800BCE60->f95C.bestRank[1][i];
         if (rank && rank < best)
             best = rank;
-        rank = D_800BCE60->f95C.f338[i];
+        rank = D_800BCE60->f95C.bestRank[2][i];
         if (rank && rank < best)
             best = rank;
         counts[best]++;
@@ -509,18 +509,18 @@ void func_800CE3F4(void)
     q->f1 = 6;
     q->f2 = 0;
     for (i = 0; i < 0x3C; i++) {
-        q->f68[i] = 0x8CA0;
-        q->fE0[i] = 0x8CA0;
-        q->f158[i] = 0x8CA0;
-        q->f1D0[i] = 0x8CA0;
-        q->f248[i] = 0x8CA0;
+        q->bestFrames[0][i] = 0x8CA0;
+        q->bestFrames[1][i] = 0x8CA0;
+        q->bestFrames[2][i] = 0x8CA0;
+        q->bestFrames[3][i] = 0x8CA0;
+        q->lastFrames[i] = 0x8CA0;
     }
     for (i = 0; i < 0x3C; i++) {
-        q->f2C0[i] = 0;
-        q->f2FC[i] = 0;
-        q->f338[i] = 0;
-        q->f374[i] = 0;
-        q->f3B0[i] = 0;
+        q->bestRank[0][i] = 0;
+        q->bestRank[1][i] = 0;
+        q->bestRank[2][i] = 0;
+        q->bestRank[3][i] = 0;
+        q->lastRank[i] = 0;
     }
     for (i = 0; i < 0x3C; i++) {
         q->f3EC[i] = 0;
@@ -809,7 +809,7 @@ void updateDifficultyMenu(void)
 {
     int difficulty, direction, pressed, line, i;
 
-    difficulty = D_800BCE60->f394;
+    difficulty = D_800BCE60->difficulty;
     direction = D_800BCE60->input.f10;
     pressed = D_800BCE60->input.fC;
     if (difficulty < 0) {
@@ -841,7 +841,7 @@ void updateDifficultyMenu(void)
         if (direction & 1) {
             difficulty = (difficulty + 2) % 3;
         }
-        D_800BCE60->f394 = difficulty;
+        D_800BCE60->difficulty = difficulty;
         func_8002DB4C(0x3D);
     }
     i = 0;

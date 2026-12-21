@@ -38,22 +38,6 @@ extern Ovl2GLine4 D_8010AC20[];
 extern int func_800A8EF0(void);
 extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
-/* The block at D_800BCE60 + 0x95C as func_800DC43C reads it: per-entry tables indexed by the list entry. */
-typedef struct {
-    u8 f0, f1;
-    char pad2[0x68 - 2];
-    u16 f68[0x3C];
-    u16 fE0[0x3C];
-    u16 f158[0x3C];
-    char pad1D0[0x248 - 0x1D0];
-    u16 f248[0x3C];
-    char pad2C0[0x3B0 - 0x2C0];
-    u8 f3B0[0x3C];
-    char pad3EC[0x4F0 - 0x3EC];
-    int f4F0[0x3C];
-    int f5E0[0x3C];
-    int f6D0, f6D4, f6D8;
-} Ovl2Cx95C;
 extern void func_800F4B40(char *fmt, ...);
 extern char D_800CC800[], D_800CC80C[], D_800CC810[], D_800CC818[], D_800CC828[];
 extern char *D_8010A3BC[];
@@ -111,21 +95,6 @@ typedef struct {
     int f468;
     u8 f46C[0x11];
 } Ovl2McFull;
-/* The block at D_800BCE60 + 0x95C as the save packer reads it (byte tables). */
-typedef struct {
-    u8 f0, f1;
-    char pad2[0x18 - 2];
-    u8 f18[0x40];
-    u8 f58[0x10];
-    char pad68[0x2C0 - 0x68];
-    u8 f2C0[0x3C];
-    u8 f2FC[0x3C];
-    u8 f338[0x3C];
-    u8 f374[0x3C];
-    char pad3B0[0x3EC - 0x3B0];
-    u8 f3EC[0x50];
-    u8 f43C[0xB4];
-} Ovl2CxPack;
 extern Ovl2List *D_80112DBC;
 extern char D_800CCE40[];
 
@@ -2868,13 +2837,13 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC828);
 
 void func_800DC43C(void)
 {
-    Ovl2Cx95C *r;
+    Unk800BCE60_95C *r;
     int code;
     int k;
     int m;
     int t;
 
-    r = (Ovl2Cx95C *)(D_800BCE60 + 0x95C);
+    r = (Unk800BCE60_95C *)(D_800BCE60 + 0x95C);
     code = func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
@@ -2884,12 +2853,12 @@ void func_800DC43C(void)
     setOverlayTextBlend(-1);
     selectOverlayFont(8);
     k = D_80112DBC->f0[D_80112DBC->f3F];
-    if (*(int *)(D_800BCE60 + 0x394) == 0) {
-        t = r->f68[k];
-    } else if (*(int *)(D_800BCE60 + 0x394) == 1) {
-        t = r->fE0[k];
-    } else if (*(int *)(D_800BCE60 + 0x394) == 2) {
-        t = r->f158[k];
+    if (((Unk800BCE60 *)D_800BCE60)->difficulty == 0) {
+        t = r->bestFrames[0][k];
+    } else if (((Unk800BCE60 *)D_800BCE60)->difficulty == 1) {
+        t = r->bestFrames[1][k];
+    } else if (((Unk800BCE60 *)D_800BCE60)->difficulty == 2) {
+        t = r->bestFrames[2][k];
     }
     if (t < 0) {
         t = 0;
@@ -2915,7 +2884,7 @@ void func_800DC43C(void)
     func_800F4AE0((int)D_8010A4B0[code]);
     setOverlayTextBlend(1);
     func_800F33A8(0xFD, 0xFB);
-    t = r->f248[D_80112DBC->f0[D_80112DBC->f3F]];
+    t = r->lastFrames[D_80112DBC->f0[D_80112DBC->f3F]];
     func_800F4B40(D_800CC818, t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     func_800F33A8(0xAF, 0x11A);
     func_800F4AE0((int)D_800CC80C, r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
@@ -2932,8 +2901,8 @@ void func_800DC43C(void)
         t = 107999999;
     }
     func_800F4B40(D_800CC828, t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
-    OVL2_F5C[0x32] = r->f3B0[D_80112DBC->f0[D_80112DBC->f3F]];
-    OVL2_F5C[0x33] = *(int *)(D_800BCE60 + 0x394);
+    OVL2_F5C[0x32] = r->lastRank[D_80112DBC->f0[D_80112DBC->f3F]];
+    OVL2_F5C[0x33] = ((Unk800BCE60 *)D_800BCE60)->difficulty;
     OVL2_F5C[0x35] = r->f1;
     m = (D_80112DBC->f3F < D_80112DBC->f3C - 1) << 1;
     if (D_80112DBC->f3F != 0) {
@@ -4637,7 +4606,7 @@ void func_800E2A7C(void)
 void func_800E2AB4(void)
 {
     Ovl2McFull *m;
-    u8 *r;
+    Unk800BCE60_95C *r;
     Ovl2RecSlot *d;
     int i;
     int j;
@@ -4645,7 +4614,7 @@ void func_800E2AB4(void)
     u8 *p;
 
     m = (Ovl2McFull *)OVL2_DF0->f2F8;
-    r = (u8 *)D_800BCE60 + 0x95C;
+    r = &((Unk800BCE60 *)D_800BCE60)->f95C;
     m->f4 = *(int *)(D_800BCE60 + 0x968);
     for (j = 0; j < 6; j++) {
         d = &m->f2C4[j];
@@ -4664,37 +4633,37 @@ void func_800E2AB4(void)
     for (i = 0; i < 8; i++) {
         m->f1A[i] = 0;
         for (j = 0; j < 8; j++) {
-            m->f1A[i] |= (((Ovl2CxPack *)r)->f18[i * 8 + j] & 1) << j;
+            m->f1A[i] |= (r->f18[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 2; i++) {
         m->f18[i] = 0;
         for (j = 0; j < 8; j++) {
-            m->f18[i] |= (((Ovl2CxPack *)r)->f58[i * 8 + j] & 1) << j;
+            m->f18[i] |= (r->f58[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 0x3C; i++) {
-        m->f22[i] = ((short *)(r + 0x68))[i];
-        m->f9A[i] = ((short *)(r + 0xE0))[i];
-        m->f112[i] = ((short *)(r + 0x158))[i];
-        m->f18A[i] = ((short *)(r + 0x1D0))[i];
+        m->f22[i] = r->bestFrames[0][i];
+        m->f9A[i] = r->bestFrames[1][i];
+        m->f112[i] = r->bestFrames[2][i];
+        m->f18A[i] = r->bestFrames[3][i];
     }
     for (i = 0; i < 0x1E; i++) {
-        m->f202[i] = (((Ovl2CxPack *)r)->f2C0[i * 2] & 0xF) | ((((Ovl2CxPack *)r)->f2C0[i * 2 + 1] & 0xF) << 4);
-        m->f220[i] = (((Ovl2CxPack *)r)->f2FC[i * 2] & 0xF) | ((((Ovl2CxPack *)r)->f2FC[i * 2 + 1] & 0xF) << 4);
-        m->f23E[i] = (((Ovl2CxPack *)r)->f338[i * 2] & 0xF) | ((((Ovl2CxPack *)r)->f338[i * 2 + 1] & 0xF) << 4);
-        m->f25C[i] = (((Ovl2CxPack *)r)->f374[i * 2] & 0xF) | ((((Ovl2CxPack *)r)->f374[i * 2 + 1] & 0xF) << 4);
+        m->f202[i] = (r->bestRank[0][i * 2] & 0xF) | ((r->bestRank[0][i * 2 + 1] & 0xF) << 4);
+        m->f220[i] = (r->bestRank[1][i * 2] & 0xF) | ((r->bestRank[1][i * 2 + 1] & 0xF) << 4);
+        m->f23E[i] = (r->bestRank[2][i * 2] & 0xF) | ((r->bestRank[2][i * 2 + 1] & 0xF) << 4);
+        m->f25C[i] = (r->bestRank[3][i * 2] & 0xF) | ((r->bestRank[3][i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 0x14; i++) {
         m->f27A[i] = 0;
         for (j = 0; j < 4; j++) {
-            m->f27A[i] |= (((Ovl2CxPack *)r)->f3EC[i * 4 + j] & 3) << (j * 2);
+            m->f27A[i] |= (r->f3EC[i * 4 + j] & 3) << (j * 2);
         }
     }
     for (i = 0; i < 0x2D; i++) {
         m->f28E[i] = 0;
         for (j = 0; j < 4; j++) {
-            m->f28E[i] |= (((Ovl2CxPack *)r)->f43C[i * 4 + j] & 3) << (j * 2);
+            m->f28E[i] |= (r->f43C[i * 4 + j] & 3) << (j * 2);
         }
     }
     m->f460 = D_800BCE48->screenX;
@@ -4702,9 +4671,9 @@ void func_800E2AB4(void)
     m->f45D = D_800BCE60[0x398];
     m->f45E = D_800BCE60[0x399];
     m->f45C = D_800BCE60[0x39A];
-    m->f2C0 = *(int *)(r + 0x6D4);
-    m->f2C2 = *(int *)(r + 0x6D8);
-    m->f14 = r[1];
+    m->f2C0 = r->f6D4;
+    m->f2C2 = r->f6D8;
+    m->f14 = r->f1;
     m->f468 = 0;
     if (D_800BCE60[0x39C] & 1) {
         m->f468 = 1;
@@ -4743,9 +4712,9 @@ void func_800E2F44(void)
     func_800ADFB8(D_800CCD1C, (u32)dst);
     dst->frames = src->f6D0;
     dst->f113 = (u8)D_800BCE60[0x38C];
-    dst->f112 = (u8)D_800BCE60[0x394];
+    dst->difficulty = (u8)D_800BCE60[0x394];
     for (i = 0; i < 0x3C; i++) {
-        dst->f4[i] = src->f248[i];
+        dst->f4[i] = src->lastFrames[i];
         dst->f9A[i] = *(u8 *)&src->f4F0[i];
         dst->fD6[i] = *(u8 *)&src->f5E0[i];
         dst->f118 = (u8)D_800BCE60[0x38E];
@@ -4754,8 +4723,8 @@ void func_800E2F44(void)
         dst->f11B = (u8)D_800BCE60[0x3AB];
     }
     for (i = 0, j = 1; i < 0x1E; j += 2, i++) {
-        u8 hi = src->f3B0[j];
-        u8 lo = src->f3B0[i * 2];
+        u8 hi = src->lastRank[j];
+        u8 lo = src->lastRank[i * 2];
         dst->f7C[i] = (lo & 0xF) | ((hi & 0xF) << 4);
     }
     i = 99;
@@ -4783,34 +4752,34 @@ void func_800E30A4(int a)
 void func_800E30F4(u8 *out)
 {
     Ovl2McFull *m;
-    u8 *r;
+    Unk800BCE60_95C *r;
     Ovl2RecSlot *d;
     int i;
     int j;
     int o;
 
     m = (Ovl2McFull *)OVL2_DF0->f2F8;
-    r = (u8 *)D_800BCE60 + 0x95C;
+    r = &((Unk800BCE60 *)D_800BCE60)->f95C;
     *out = m->f14;
     strcpy(D_800BCE60 + 0x948, (char *)OVL2_DF0->f2F8 + 8);
     *(int *)(D_800BCE60 + 0x968) = ((Ovl2McFull *)OVL2_DF0->f2F8)->f4;
     for (i = 0; i < 0x3C; i++) {
-        ((short *)(r + 0x68))[i] = m->f22[i];
-        ((short *)(r + 0xE0))[i] = m->f9A[i];
-        ((short *)(r + 0x158))[i] = m->f112[i];
-        ((short *)(r + 0x1D0))[i] = m->f18A[i];
+        r->bestFrames[0][i] = m->f22[i];
+        r->bestFrames[1][i] = m->f9A[i];
+        r->bestFrames[2][i] = m->f112[i];
+        r->bestFrames[3][i] = m->f18A[i];
     }
     for (i = 0; i < 0x1E; i++) {
         for (j = 0; j < 2; j++) {
-            ((Ovl2CxPack *)r)->f2C0[i * 2 + j] = (m->f202[i] >> (j * 4)) & 0xF;
-            ((Ovl2CxPack *)r)->f2FC[i * 2 + j] = (m->f220[i] >> (j * 4)) & 0xF;
-            ((Ovl2CxPack *)r)->f338[i * 2 + j] = (m->f23E[i] >> (j * 4)) & 0xF;
-            ((Ovl2CxPack *)r)->f374[i * 2 + j] = (m->f25C[i] >> (j * 4)) & 0xF;
+            r->bestRank[0][i * 2 + j] = (m->f202[i] >> (j * 4)) & 0xF;
+            r->bestRank[1][i * 2 + j] = (m->f220[i] >> (j * 4)) & 0xF;
+            r->bestRank[2][i * 2 + j] = (m->f23E[i] >> (j * 4)) & 0xF;
+            r->bestRank[3][i * 2 + j] = (m->f25C[i] >> (j * 4)) & 0xF;
         }
     }
-    *(int *)(r + 0x6D4) = m->f2C0;
-    *(int *)(r + 0x6D8) = m->f2C2;
-    r[1] = m->f14;
+    r->f6D4 = m->f2C0;
+    r->f6D8 = m->f2C2;
+    r->f1 = m->f14;
     for (j = 0; j < 6; j++) {
         d = &m->f2C4[j];
         for (i = 0xB; i < 0x1F; i++) {
@@ -4838,22 +4807,22 @@ void func_800E30F4(u8 *out)
     func_8002BD5C();
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
-            ((Ovl2CxPack *)r)->f18[i * 8 + j] = (m->f1A[i] >> j) & 1;
+            r->f18[i * 8 + j] = (m->f1A[i] >> j) & 1;
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
-            ((Ovl2CxPack *)r)->f58[i * 8 + j] = (m->f18[i] >> j) & 1;
+            r->f58[i * 8 + j] = (m->f18[i] >> j) & 1;
         }
     }
     for (i = 0; i < 0x14; i++) {
         for (j = 0; j < 4; j++) {
-            ((Ovl2CxPack *)r)->f3EC[i * 4 + j] = (m->f27A[i] >> (j * 2)) & 3;
+            r->f3EC[i * 4 + j] = (m->f27A[i] >> (j * 2)) & 3;
         }
     }
     for (i = 0; i < 0x2D; i++) {
         for (j = 0; j < 4; j++) {
-            ((Ovl2CxPack *)r)->f43C[i * 4 + j] = (m->f28E[i] >> (j * 2)) & 3;
+            r->f43C[i * 4 + j] = (m->f28E[i] >> (j * 2)) & 3;
         }
     }
     if (m->f468 & 1) {
@@ -4908,11 +4877,11 @@ void func_800E36E0(unsigned char a0)
     q->f1 = a0;
     q->f6D0 = src->frames;
     ((Unk800BCE60 *)D_800BCE60)->f38C = src->f113;
-    ((Unk800BCE60 *)D_800BCE60)->f394 = src->f112;
+    ((Unk800BCE60 *)D_800BCE60)->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
-        q->f248[i] = src->f4[i];
+        q->lastFrames[i] = src->f4[i];
         /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
-        q->f3B0[i] = ((u8 *)src + i)[0x7C];
+        q->lastRank[i] = ((u8 *)src + i)[0x7C];
         q->f4F0[i] = src->f9A[i];
         q->f5E0[i] = src->fD6[i];
         ((Unk800BCE60 *)D_800BCE60)->f38E = src->f118;
@@ -4921,8 +4890,8 @@ void func_800E36E0(unsigned char a0)
         ((Unk800BCE60 *)D_800BCE60)->f3AB = src->f11B;
     }
     for (i = 0, j = 1; i < 0x1E; i++) {
-        q->f3B0[i * 2] = src->f7C[i] & 0xF;
-        q->f3B0[j] = src->f7C[i] >> 4;
+        q->lastRank[i * 2] = src->f7C[i] & 0xF;
+        q->lastRank[j] = src->f7C[i] >> 4;
         j += 2;
     }
 }
@@ -5181,12 +5150,12 @@ extern int D_8010B1B8[];
 
 int func_800E435C(int a)
 {
-    return D_8010B1B8[OVL2_DF0->f2FC[a & 0xFF]->f112];
+    return D_8010B1B8[OVL2_DF0->f2FC[a & 0xFF]->difficulty];
 }
 
 int func_800E4394(void)
 {
-    return OVL2_DF0->f314->f112;
+    return OVL2_DF0->f314->difficulty;
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCDDC);
@@ -5281,7 +5250,7 @@ int func_800E4628(void) {
 
 void func_800E4640(char a0)
 {
-    OVL2_DF0->f314->f112 = a0;
+    OVL2_DF0->f314->difficulty = a0;
 }
 
 void func_800E4658(char value)

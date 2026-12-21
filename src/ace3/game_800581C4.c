@@ -1271,12 +1271,12 @@ void func_8005B654(void)
         radius = 0x6000;
         if (D_800BCE60->f38C == 33)
             radius = 0x9000;
-        if (D_800BCE60->f394 == 0) {
+        if (D_800BCE60->difficulty == 0) {
             angle = entry->f10.vy + 0x2000;
-        } else if (D_800BCE60->f394 == 1) {
+        } else if (D_800BCE60->difficulty == 1) {
             angle = (rand() & 0x3FF) + 0x1E00;
             angle = entry->f10.vy + angle;
-        } else if (D_800BCE60->f394 >= 2) {
+        } else if (D_800BCE60->difficulty >= 2) {
             offset = (rand() & 0xFFF) + 0x1800;
             angle = entry->f10.vy + offset;
             pose.f10.vy = angle - 0x2000;

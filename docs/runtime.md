@@ -961,3 +961,15 @@ width separately when representing the callbacks on a host.
 
 The resident card clear routine forwards the write result for block 63.
 OpenTMD saves and returns the same primitive count.
+
+### Difficulty and mission results
+
+The resident word at game state +0x394 starts at 1. The menu offers 0 through 2. Its highlight clamps an out-of-range value locally without necessarily writing it back. Both overlays can restore an unsigned byte from McSaveRecord +0x112. Keep the byte on disk distinct from the word in memory.
+
+The record block at +0x95C has 60 mission slots per row. The result handler at 800F5CA4 handles four difficulty rows, including index 3. A nonzero time replaces the last time and can lower the best time. Rank updates separately, with zero in a best slot indicating no previous rank. The full save loops at 800E2AB4 and 800E30F4 transfer all four rows of halfword times and four rows of packed ranks. Even slots occupy the low nibble. The last time and rank arrays are separate and travel with McSaveRecord. Retain row 3 even when presenting only three choices.
+
+### Inputs to check during a host port
+
+- 800DC43C selects a time only for 0 through 2. The angle selection in 8005B654 assumes a nonnegative difficulty. Check the mode and restored value before using either path. The existence of a fourth results row does not establish that the three-way display accepts it.
+- 8005BC64 and 8005BE0C rely on at least one bit in mask 0xFF00 of D_800BD058 for message selection and timing. A zero flag word is possible during setup. Trace mode entry before assuming those handlers always have a selection.
+- 800EF4F4 can leave the incoming s1 in the result register when the panel state is neither 1 nor 2. The call at 800F1E7C in 800F1D04 tests only outcomes 1 and 2. Its incoming s1 matches neither. Preserve the caller's no-action path for those states without treating the incidental register value as a new result code.

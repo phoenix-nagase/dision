@@ -12,7 +12,7 @@ typedef struct {
     u8 f7C[30]; /* Two four-bit values per byte. */
     u8 f9A[60];
     u8 fD6[60];
-    u8 f112, f113;
+    u8 difficulty, f113;
     int frames;
     u8 f118, f119, f11A, f11B;
     u8 f11C[100];
@@ -33,16 +33,10 @@ typedef struct {
     char pad16[2];
     u8 f18[0x40];
     u8 f58[0x10];
-    u16 f68[0x3C];
-    u16 fE0[0x3C];
-    u16 f158[0x3C];
-    u16 f1D0[0x3C];
-    u16 f248[0x3C];
-    u8 f2C0[0x3C];
-    u8 f2FC[0x3C];
-    u8 f338[0x3C];
-    u8 f374[0x3C];
-    u8 f3B0[0x3C];
+    u16 bestFrames[4][60];
+    u16 lastFrames[60];
+    u8 bestRank[4][60];
+    u8 lastRank[60];
     u8 f3EC[0x50];
     u8 f43C[0xB4];
     s32 f4F0[0x3C];
@@ -88,7 +82,7 @@ typedef struct {
     s16 f38E;
     s16 f390;
     s16 f392;
-    s32 f394;
+    s32 difficulty;
     u8 f398;
     u8 f399;
     u8 f39A;
@@ -118,7 +112,15 @@ typedef struct {
 } Unk800BCE60;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks");
+_Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
+_Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
+_Static_assert(__builtin_offsetof(Unk800BCE60, difficulty) == 0x394, "active difficulty");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C) == 0x95C, "menu record block");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestFrames[3]) == 0x1D0, "fourth time row");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastFrames) == 0x248, "last times");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestRank) == 0x2C0, "best ranks");
+_Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastRank) == 0x3B0, "last ranks");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, f3EC) == 0x3EC, "packed save entries");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes");
 #endif
