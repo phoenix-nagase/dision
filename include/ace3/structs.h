@@ -141,13 +141,23 @@ typedef struct {
     s32 flags;
     s32 life;
     VECTOR start, end, velocity;
-    char pad38[4];
+    s32 ownerFlags;
 } Unk800BD080_15D0;
 
 typedef struct {
     s16 f0, f2;
     s32 f4, f8;
 } Unk800BD080_33E4;
+
+typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
+
+typedef struct {
+    s16 slot;
+    s16 kind;
+    s32 ownerFlags;
+    Unk80071770 *owner;
+    VECTOR *velocity;
+} ParticleRequest;
 
 typedef struct {
     s32 f0;
@@ -157,14 +167,14 @@ typedef struct {
     u8 owners[64];
     Unk800BD080_C8 fC8[32];
     u32 f1548;
-    char pad154C[0x84];
+    s32 requestCount;
+    ParticleRequest requests[8];
     Unk800BD080_15D0 f15D0[128];
     u32 f33D0[4];
     u32 f33E0;
     Unk800BD080_33E4 f33E4[32];
 } Unk800BD080;
 
-typedef struct { VECTOR f0; SVECTOR f10; } Unk80071770;
 
 /* What the entries of the pointer tables at 0x800BCE4C and 0x800BCE5C point to. */
 typedef struct {
@@ -373,7 +383,7 @@ typedef struct {
     u32 *f26C;
     char pad270[0x18];
     s16 *f288;
-    char pad28C[4];
+    u16 f28C, f28E;
     u16 f290;
     u16 f292;
     char pad294[0xC];
@@ -859,13 +869,13 @@ typedef struct {
 } Unk800928F4;
 
 /* A slot of the pool at 0x36C4 of Unk800BCF90 (func_8007FDB4 hands one out). */
-typedef struct {
+typedef struct EffectCallbackSlot {
     s16 f0;
     s16 f2;
     s32 f4;
     s32 f8;
     s32 fC;
-    void (*f10)();
+    void (*f10)(int, struct EffectCallbackSlot *);
 } Unk800BCF90_36C4;
 
 /* An entry of the position tables func_8009423C spawns from. */
@@ -1568,6 +1578,12 @@ typedef struct {
 } TrackedSlot;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
+_Static_assert(__builtin_offsetof(Unk800BD080, requestCount) == 0x154C, "request count");
+_Static_assert(__builtin_offsetof(Unk800BD080, requests) == 0x1550, "launch queue");
+_Static_assert(__builtin_offsetof(Unk800BD080, f15D0) == 0x15D0, "particle pool");
+_Static_assert(sizeof(Unk800BD080) == 0x3564, "effects allocation");
+_Static_assert(sizeof(Unk800BCF90_36C4) == 20, "callback slot");
 _Static_assert(sizeof(ChannelMap) == 16, "channel map");
 _Static_assert(sizeof(TrackedSlot) == 0x5C, "tracked slot stride");
 _Static_assert(__builtin_offsetof(TrackedSlot, pose) == 0xC, "object pose");

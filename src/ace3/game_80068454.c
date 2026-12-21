@@ -10,6 +10,7 @@ extern u16 *D_800BD0C0;
 extern s32 D_800BD0C4;
 
 Unk800BD080 *D_800BD080;
+Unk800BD094 *D_800BD094;
 
 Unk800BD080_33E4 *func_80068454(int a0, int a1, unsigned short a2, int a3)
 {
@@ -1098,9 +1099,70 @@ void func_8006AF20(void)
     func_8006AC34();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006AF58);
+/* Reserve the first clear bit immediately. func_8006B110 drains the queue later. */
+s32 queueParticle(s32 flags, Unk80071770 *owner, void *velocity)
+{
+    u32 *word;
+    u32 mask;
+    int base, bit;
+    ParticleRequest *req;
+    int i;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006B034);
+    word = D_800BD080->f33D0;
+    if (D_800BD080->requestCount >= 8)
+        return 0;
+    base = 0;
+    while ((mask = *word) == 0xFFFFFFFF) {
+        word++;
+        base += 32;
+        if (base >= 128)
+            return 0;
+    }
+    bit = 0;
+    while (mask & (1U << bit))
+        bit++;
+    *word |= 1U << bit;
+    i = bit + base;
+    req = &D_800BD080->requests[D_800BD080->requestCount++];
+    req->slot = i;
+    req->kind = 0;
+    req->ownerFlags = flags;
+    req->owner = owner;
+    req->velocity = velocity;
+    return 1;
+}
+
+s32 queueParticleKind(s32 flags, Unk80071770 *owner, void *velocity, s32 kind)
+{
+    u32 *word;
+    u32 mask;
+    int base, bit;
+    ParticleRequest *req;
+    int i;
+
+    word = D_800BD080->f33D0;
+    if (D_800BD080->requestCount >= 8)
+        return 0;
+    base = 0;
+    while ((mask = *word) == 0xFFFFFFFF) {
+        word++;
+        base += 32;
+        if (base >= 128)
+            return 0;
+    }
+    bit = 0;
+    while (mask & (1U << bit))
+        bit++;
+    *word |= 1U << bit;
+    i = bit + base;
+    req = &D_800BD080->requests[D_800BD080->requestCount++];
+    req->slot = i;
+    req->kind = kind;
+    req->ownerFlags = flags;
+    req->owner = owner;
+    req->velocity = velocity;
+    return 1;
+}
 
 /* Three angles without SVECTOR's padding word, as func_8006B110 keeps them. */
 typedef struct {
@@ -1108,24 +1170,6 @@ typedef struct {
     s16 vy;
     s16 vz;
 } Angles3;
-
-/* One queued particle launch: the pool slot, the kind (as func_8006C760
-   takes it), a word kept in the particle, the object that fires and the
-   velocity to add. Eight of them follow the count at +0x154C of the block
-   D_800BD080 points to (padding in the shared struct). */
-typedef struct {
-    s16 slot;
-    s16 kind;
-    s32 f4;
-    Unk80071770 *owner;
-    VECTOR *velocity;
-} ParticleRequest;
-
-typedef struct {
-    char pad0[0x154C];
-    s32 count;
-    ParticleRequest requests[8];
-} ParticleQueue;
 
 void func_8007E8C4(void *a, int b, int c, int d);
 
@@ -1154,11 +1198,11 @@ void func_8006B110(void)
     s32 y;
     s32 z;
 
-    req = ((ParticleQueue *)D_800BD080)->requests;
-    for (i = 0; i < ((ParticleQueue *)D_800BD080)->count; i++, req++) {
+    req = D_800BD080->requests;
+    for (i = 0; i < D_800BD080->requestCount; i++, req++) {
         owner = req->owner;
         p = &D_800BD080->f15D0[req->slot];
-        *(s32 *)p->pad38 = req->f4;
+        p->ownerFlags = req->ownerFlags;
         x = owner->f10.vx;
         y = owner->f10.vy;
         z = owner->f10.vz;
@@ -1256,7 +1300,7 @@ void func_8006B110(void)
         p->end.vx = x + (out1.vx << 8);
         p->end.vy = y + (out1.vy << 8);
         p->end.vz = z + (out1.vz << 8);
-        if (*(s32 *)p->pad38 & 0x2000) {
+        if (p->ownerFlags & 0x2000) {
             pose.f0.vx = p->start.vx;
             pose.f0.vy = p->start.vy;
             pose.f0.vz = p->start.vz;
@@ -1266,7 +1310,7 @@ void func_8006B110(void)
             func_8007E8C4((void *)(s32)req->slot, (int)&pose, (int)&p->velocity, req->kind);
         }
     }
-    ((ParticleQueue *)D_800BD080)->count = 0;
+    D_800BD080->requestCount = 0;
 }
 
 void func_800800E0(void *a0, int a1);
@@ -1284,7 +1328,7 @@ void func_8007E900(void *a0);
       its step crosses.
    5: ages the shots, moves the survivors, applies gravity and drag, and frees
       the trail of each expired shot.
-   The word at 0x38 of a shot (pad38 in Unk800BD080_15D0) holds its owner's
+   The word at 0x38 of a shot holds its owner's
    flags; the side bits are 0x1C0 and 0x2000 marks a shot with a trail. */
 typedef struct {
     s32 x, y, z;
@@ -1301,7 +1345,6 @@ typedef struct {
     Unk800BCE4C *target;
 } ShotPair;
 
-#define SHOT_OWNER(s) (*(s32 *)(s)->pad38)
 #define TARGETS ((ShotTarget *)0x1F800000)
 
 void func_8006B504(void)
@@ -1379,7 +1422,7 @@ void func_8006B504(void)
             px = (s->start.vx + vx) >> 12;
             py = (s->start.vy + vy) >> 12;
             pz = (s->start.vz + vz) >> 12;
-            own = SHOT_OWNER(s) & 0x1C0;
+            own = s->ownerFlags & 0x1C0;
             reach2 = j * j / 9;
             tg = TARGETS;
             rg = range;
@@ -1422,7 +1465,7 @@ void func_8006B504(void)
                         t->f54 |= 0x20;
                     }
                     id = 0x1E;
-                    t->f50 = SHOT_OWNER(s);
+                    t->f50 = s->ownerFlags;
                     loud = 2;
                     s->start.vx = px << 12;
                     s->start.vy = py << 12;
@@ -1494,7 +1537,7 @@ void func_8006B504(void)
             t->f54 |= 4;
         }
         id = 0x1E;
-        t->f50 = SHOT_OWNER(s);
+        t->f50 = s->ownerFlags;
         loud = 2;
         s->life = 0;
         f = s->flags;
@@ -1769,14 +1812,14 @@ void func_8006B504(void)
     }
     for (i = 0; i < n; i++) {
         int k = dead[i];
+        Unk800BD080_15D0 *shot = &D_800BD080->f15D0[k];
 
-        if (SHOT_OWNER(&D_800BD080->f15D0[k]) & 0x2000) {
+        if (shot->ownerFlags & 0x2000) {
             func_8007E900((void *)k);
         }
     }
 }
 
-#undef SHOT_OWNER
 #undef TARGETS
 
 /* Projects every live particle of the pool into one of six line lists, picked
@@ -1904,9 +1947,30 @@ void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     f->fC = -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006C530);
+void resetParticlePools(void)
+{
+    Unk800BD080 *p = D_800BD080;
+    int i;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006C588);
+    p->f4 = 0;
+    p->f0 = 0;
+    for (i = 0; i < 64; i++) {
+        p->slots[i] = 0xFF;
+        p->users[i] = 0;
+        p->owners[i] = 0;
+    }
+    p->requestCount = 0;
+    for (i = 3; i >= 0; i--)
+        p->f33D0[i] = 0;
+    p->f1548 = 0;
+    p->f33E0 = 0;
+}
+
+void allocateParticlePools(void)
+{
+    D_800BD080 = func_80027410(sizeof(Unk800BD080));
+    resetParticlePools();
+}
 
 void func_8006C5B4(void)
 {
@@ -2114,6 +2178,21 @@ void func_8006CB10(void)
     func_8006C9B8();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006CB30);
+s32 func_8006CB30(void)
+{
+    return D_800BD094->f0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006CB44);
+
+u16 cameraBonusOffsets[8][2] = {
+    {0, 2}, {5, 6}, {6, 6}, {0, 2}, {5, 3}, {0, 2}, {6, 4}, {3, 1}
+};
+
+u16 cameraZeroOffsets[8][2] = {
+    {0, 0}, {1, 0}, {1, 2}, {2, 0}, {0, 1}, {1, 2}, {0, 1}, {1, 1}
+};
+
+u16 cameraNonzeroOffsets[8][2] = {
+    {0, 0}, {0, 1}, {0, 0}, {0, 1}, {0, 0}, {0, 1}, {0, 0}, {0, 1}
+};

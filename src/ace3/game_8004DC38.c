@@ -2087,7 +2087,7 @@ s32 func_80053214(s32 arg0, s32 arg1)
     }
     if (o->f5A == 0) {
         if (o->f64 % c->f10 == 0) {
-            func_8006B034(o->f0, &o->f6C, D_800B20A8, c->f0 - 1);
+            queueParticleKind(o->f0, &o->f6C, D_800B20A8, c->f0 - 1);
         }
         if (o->f64 >= c->f12) {
             o->f5A = 1;
