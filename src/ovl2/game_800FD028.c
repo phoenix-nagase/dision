@@ -1,9 +1,11 @@
 #include "common.h"
+#include "psyq/libgpu.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 
 /* Used by this file alone; defined in another. */
 extern unsigned char *D_80112E1C;
+extern Unk80112E18 *D_80112E18;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
 
@@ -29,7 +31,18 @@ int func_800FD408(int unused)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD48C);
+POLY_FT4 *drawPagedTexture(POLY_FT4 *p, u_long *ot, RECT *r, RECT *c)
+{
+    setPolyFT4(p);
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    setXYWH(p, r->x, r->y, r->w, r->h);
+    setUVWH(p, c->x, c->y + ((1 - D_80112E18->f2) << 7), c->w, c->h);
+    p->tpage = 0x11D;
+    addPrim(ot, p);
+    return p + 1;
+}
 
 int func_800FD634(void)
 {
@@ -74,7 +87,16 @@ int func_800FD698(void)
     return 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD770);
+void uploadPageRow(int page, int row)
+{
+    Ovl2Gs *q = (Ovl2Gs *)D_80112DC4;
+    u8 *p = D_80112E1C;
+    u8 *entry = p + (row + page * 4);
+    int index = entry[6];
+    int *table = q->f1D4;
+
+    func_800ED000(table[index], 0x3C0, 0x154, 0x180, 6);
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD7D0);
 
@@ -200,7 +222,7 @@ void func_800FDE78(void) {
     if (*(short *)(D_80112E1C + 2) == 1) {
         D_80112E1C[0] = 3;
         func_800DEDF0(0, 0x8000003);
-        func_800FD770(D_80112E1C[5], D_80112E1C[4]);
+        uploadPageRow(D_80112E1C[5], D_80112E1C[4]);
     }
     if (*(short *)(D_80112E1C + 2) == 2) {
         D_80112E1C[1] = 2;
@@ -272,4 +294,14 @@ void func_800FE0D4(void)
     *(u8 *)(*(int *)((int *)D_80112DC0 + 0x17) + 0x2F) = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FE180);
+void selectPageEntry(void)
+{
+    u8 *p;
+    int pos;
+
+    ((Ovl2Gs *)D_80112DC4)->discStep = 0;
+    p = D_80112E1C;
+    pos = p[4] + p[5] * 4;
+    func_800FEEF8((pos + p)[6]);
+    D_80112E1C[0]++;
+}

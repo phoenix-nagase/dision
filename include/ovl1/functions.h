@@ -6,9 +6,11 @@
 #include "structs.h"
 #include "psyq/kernel.h"
 
+extern TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot);
 extern void uploadTimAt(u_long *, short, short, short, short);
 extern void uploadTim(void *tim);
-extern s32 relocateOffsetList(char *);
+/* The list uploader passes the count again. The resident routine reads it from the list. */
+extern s32 **relocateOffsetList(void *, ...);
 extern void *func_80027410(s32);
 extern void func_80027538(s32);
 extern int func_8002877C(char *buf, char *fmt, void *ap);
@@ -26,7 +28,6 @@ extern void func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */
 extern void D_8009B904(void);
 extern void func_800A2098(int);
-extern void func_800A8194(int);
 extern s32 func_800AA8E0(RECT *rect, u_long *p);
 /* The game program's SetDrawMode. */
 extern void func_800AC7F8(DR_MODE *, int, int, int, RECT *);
@@ -105,7 +106,7 @@ extern void func_800D7CE4(s32, s32, s32);
 extern s32 func_800D7D08(s32);
 extern void func_800D8094(short *a0, short *a1);
 extern void func_800D80C0(void);
-extern void func_800D81F0(u_long *);
+extern void beginMenuText(u_long *);
 extern s32 func_800D82A4(u8);
 extern void func_800D8980(u8 *str);
 extern void func_800D8AA0(char *);
@@ -116,15 +117,15 @@ extern void *func_800D90E8(LineQ *q, void *p, u_long *ot);
 extern POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot);
 extern POLY_FT4 *func_800D9A08(s16, s16, s32, POLY_FT4 *);
 extern void func_800DA1B8(void);
-extern void func_800DA25C(void);
-extern short *func_800DA2A8(int);
+extern void initMenuAudio(void);
+extern short *menuChannelSamples(int);
 extern void func_800DA418(s32);
 extern void func_800DA484(int);
 extern void func_800DA49C(s32);
 extern s32 func_800DA4DC(void);
 extern void func_800DA4F4(s32 arg0);
 extern u_long *func_800DA6FC(void);
-extern void func_800DA714(int, int, int, int, int);
+extern void setMenuSlot(int, s16, s16, s16, s16);
 extern void func_800DA77C(s32);
 extern void func_800DA828(s32);
 extern void func_800DA838(s32, s32, s32, s32);

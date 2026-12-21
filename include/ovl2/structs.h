@@ -417,6 +417,12 @@ typedef struct {
     int f103C;
 } Ovl2Ctx;
 
+typedef struct {
+    int result;
+    int retry;
+    int entry;
+} DiscCheck;
+
 /* The block D_80112DC4 points to (graphics state: the ordering table, the frame counters). */
 typedef struct {
     char pad0[0x8 - 0x0];
@@ -509,7 +515,9 @@ typedef struct {
     int *f1D8;
     int *f1DC;
     short f1E0[1];
-    char pad1E2[0x270 - 0x1E2];
+    char pad1E2[0x264 - 0x1E2];
+    int discStep;
+    char pad268[8];
     int f270;
     int f274;
     int f278[1];
