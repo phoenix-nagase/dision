@@ -281,6 +281,26 @@ The SDK trusts the built-in stream. When handling disc input on a host,
 bound reads to the stream, reject distances beyond the bytes already
 produced and require exactly 69,632 output bytes before the XOR pass.
 
+## Boot startup and task scheduling
+
+Startup clears all 1024 × 512 VRAM pixels to white. Both buffer records
+use the same 640 × 480 interlaced display area at the origin. The second
+clear covers only that visible area in black. Display output is enabled
+after the GPU sync and before sound initialization.
+
+The sound setup requests a free VAB slot and compares the signed low
+halfword of the body transfer result with the saved slot. A mismatch
+returns immediately with the display active. Equality continues through
+the transfer wait, sequencer start and volume setup. There is no separate
+negative slot check in this caller.
+
+The task list has 1,000 slots. Registration takes the first empty pair
+of callbacks. Removal clears the first matching pair and argument triple.
+When the frame equals 3, the scheduler removes the bar task and adds
+five update/draw pairs, one per boot item. It adds a banner at frame 120
+and a fade at frame 304. These are equality checks, so a host that skips
+rendering frames should still advance each logical frame.
+
 ## Boot graphics
 
 The boot program uploads five 4-bit images from the contiguous range

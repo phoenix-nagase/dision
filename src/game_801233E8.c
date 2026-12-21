@@ -3,14 +3,14 @@
 
 extern unsigned int SpuSetTransferStartAddr(unsigned int);
 extern void SpuWrite0(int);
-extern void func_801240E8(void);
+extern void clearBootTasks(void);
 extern int VSyncCallback(void(*a)(void));
 extern void SsVabClose(short);
 extern void SpuQuit(void);
 extern void CdFlush(void);
 extern void PadStopCom(void);
 extern int StopCallback(void);
-extern char D_80120000[];
+extern const int bootPhaseFrames[];
 
 typedef struct {
     short x, y;
@@ -45,7 +45,8 @@ typedef struct {
 
 typedef struct {
     s16 masterVolume, vabId;
-    u8 f4[0x70];
+    s16 f4, f6, f8, fA;
+    u8 padC[0x68];
 } BootAudio;
 
 typedef struct {
@@ -107,13 +108,120 @@ static BootTask D_801C4EE0[1000];
 
 u16 D_80194F48;
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", D_80120000);
-
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", main);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", func_80123BEC);
+void addBootTask(BootCallback, BootCallback, int, int, int);
+void removeBootTask(BootCallback, BootCallback, int, int, int);
+void updateBootBar(BootState *);
+void drawBootBar(BootState *);
+void updateBootItem(BootItem *, BootState *);
+void drawBootItem(BootItem *, BootState *);
+void brightenBootBanner(char *);
+void drawBootBanner(Spr *, BootState *);
+void updateBootFade(BootState *);
+void drawBootFade(BootState *);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", initBootDisplayAndAudio);
+void scheduleBootPhases(BootState *state)
+{
+    if (state->frame == bootPhaseFrames[0]) {
+        state->phaseChanged = 1;
+        state->phase = 1;
+    }
+    if (state->frame == bootPhaseFrames[1]) {
+        state->phaseChanged = 1;
+        state->phase = 2;
+    }
+    if (state->frame == bootPhaseFrames[2]) {
+        state->phaseChanged = 1;
+        state->phase = 3;
+    }
+
+    if (state->phaseChanged == 1 && state->phase == 1) {
+        removeBootTask(updateBootBar, drawBootBar, (int)state, 0, 0);
+        addBootTask(updateBootItem, drawBootItem, (int)&state->items[0], (int)state, 0);
+        addBootTask(updateBootItem, drawBootItem, (int)&state->items[1], (int)state, 0);
+        addBootTask(updateBootItem, drawBootItem, (int)&state->items[2], (int)state, 0);
+        addBootTask(updateBootItem, drawBootItem, (int)&state->items[3], (int)state, 0);
+        addBootTask(updateBootItem, drawBootItem, (int)&state->items[4], (int)state, 0);
+        state->phaseChanged = 0;
+    }
+    if (state->phaseChanged == 1 && state->phase == 2) {
+        addBootTask(brightenBootBanner, drawBootBanner, (int)&state->f2F42C[0], (int)state, 0);
+        state->phaseChanged = 0;
+    }
+    if (state->phaseChanged == 1 && state->phase == 3) {
+        addBootTask(updateBootFade, drawBootFade, (int)state, 0, 0);
+        state->phaseChanged = 0;
+    }
+}
+
+extern u8 bootVabHeader[], bootVabSamples[];
+extern void SsInit(void);
+extern void SsSetTickMode(long);
+extern short SsVabOpenHead(u8 *, short);
+extern int SsVabTransBody(u8 *, short);
+extern short SsVabTransCompleted(short);
+extern void SsStart(void);
+extern void SsSetMVol(short, short);
+extern void SsSetSerialAttr(signed char, signed char, signed char);
+extern void SsSetSerialVol(signed char, short, short);
+
+void initBootDisplayAndAudio(BootBuffer *buffers, BootState *state)
+{
+    RECT rect;
+    BootAudio *audio;
+
+    ResetGraph(0);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 1024;
+    rect.h = 512;
+    ClearImage(&rect, 255, 255, 255);
+    SetDefDrawEnv(&buffers[0].draw, 0, 0, 640, 480);
+    SetDefDispEnv(&buffers[0].display, 0, 0, 640, 480);
+    SetDefDrawEnv(&buffers[1].draw, 0, 0, 640, 480);
+    SetDefDispEnv(&buffers[1].display, 0, 0, 640, 480);
+    buffers[0].draw.dfe = 0;
+    buffers[1].draw.dfe = 0;
+    buffers[0].display.isinter = 1;
+    buffers[1].display.isinter = 1;
+    buffers[0].display.screen.x = 0;
+    buffers[0].display.screen.y = 0;
+    buffers[1].display.screen.x = 0;
+    buffers[1].display.screen.y = 0;
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 640;
+    rect.h = 480;
+    ClearImage(&rect, 0, 0, 0);
+    DrawSync(0);
+    buffers[0].draw.isbg = 1;
+    buffers[0].draw.r0 = 0;
+    buffers[0].draw.g0 = 0;
+    buffers[0].draw.b0 = 0;
+    buffers[1].draw.isbg = 1;
+    buffers[1].draw.r0 = 0;
+    buffers[1].draw.g0 = 0;
+    buffers[1].draw.b0 = 0;
+    SetDispMask(1);
+
+    audio = &state->audio;
+    audio->masterVolume = 127;
+    SsInit();
+    SsSetTickMode(1);
+    audio->vabId = SsVabOpenHead(bootVabHeader, -1);
+    if ((short)SsVabTransBody(bootVabSamples, audio->vabId) != audio->vabId)
+        return;
+    SsVabTransCompleted(1);
+    SsStart();
+    SsSetMVol(audio->masterVolume, audio->masterVolume);
+    SsSetSerialAttr(0, 0, 1);
+    SsSetSerialVol(0, 127, 127);
+    audio->f4 = 0;
+    audio->f6 = 0;
+    audio->f8 = 64;
+    audio->fA = 64;
+}
 
 u16 func_80124030(void)
 {
@@ -131,7 +239,7 @@ void shutdownBootDevices(BootState *state)
 
     SpuSetTransferStartAddr(0x1010);
     SpuWrite0(0x7D000);
-    func_801240E8();
+    clearBootTasks();
     DrawSync(0);
     VSyncCallback(0);
     SsVabClose(audio->vabId);
@@ -142,7 +250,7 @@ void shutdownBootDevices(BootState *state)
     StopCallback();
 }
 
-void func_801240E8(void)
+void clearBootTasks(void)
 {
     int i;
 
@@ -155,7 +263,7 @@ void func_801240E8(void)
     }
 }
 
-void func_80124120(BootCallback update, BootCallback draw, int a0, int a1, int a2)
+void addBootTask(BootCallback update, BootCallback draw, int a0, int a1, int a2)
 {
     BootTask *p;
     int i;
@@ -175,7 +283,7 @@ void func_80124120(BootCallback update, BootCallback draw, int a0, int a1, int a
     }
 }
 
-void func_80124188(BootCallback update, BootCallback draw, int a0, int a1, int a2)
+void removeBootTask(BootCallback update, BootCallback draw, int a0, int a1, int a2)
 {
     BootTask *p;
     int i;
@@ -197,7 +305,7 @@ void func_80124188(BootCallback update, BootCallback draw, int a0, int a1, int a
     } while (i < 1000);
 }
 
-void func_80124220(void)
+void runBootUpdates(void)
 {
     BootTask *p = D_801C4EE0;
     int i;
@@ -249,7 +357,7 @@ void func_80124220(void)
     }
 }
 
-void func_80124348(void)
+void runBootDraws(void)
 {
     BootTask *p = D_801C4EE0;
     int i;
@@ -463,7 +571,7 @@ void initBootPalette(BootPalette *palette)
     }
 }
 
-void func_80124F40(char *p)
+void brightenBootBanner(char *p)
 {
     if (*(signed char *)(p + 8) >= 0)
     {
@@ -473,7 +581,7 @@ void func_80124F40(char *p)
     }
 }
 
-void func_80124F74(Spr *s, BootState *state)
+void drawBootBanner(Spr *s, BootState *state)
 {
     unsigned *p = state->nextPacket;
     unsigned *ot = state->ot;
@@ -539,11 +647,11 @@ void initBootBanner(BootItem *item)
         item->rows[i] = 0;
 }
 
-void func_80125258(BootState *state)
+void updateBootBar(BootState *state)
 {
     BootRect *p = &state->bar;
 
-    if (state->frame != *(int *)D_80120000 - 1)
+    if (state->frame != bootPhaseFrames[0] - 1)
         return;
 
     p->x -= 0x32;
@@ -551,7 +659,7 @@ void func_80125258(BootState *state)
     p->w += 0x64;
 }
 
-void func_801252B4(BootState *state)
+void drawBootBar(BootState *state)
 {
     BootRect *p = &state->bar;
     u32 *pr = state->nextPacket;
@@ -579,7 +687,7 @@ void func_8012539C(short *a0)
     *(int *)&a0[6] = 0;
 }
 
-void func_801253D8(BootState *state)
+void updateBootFade(BootState *state)
 {
     BootRect *p = &state->fade;
     unsigned char c = p->r;
@@ -599,7 +707,7 @@ void func_801253D8(BootState *state)
     }
 }
 
-void func_80125478(BootState *state)
+void drawBootFade(BootState *state)
 {
     BootRect *fade = &state->fade;
     u32 *pr = state->nextPacket;

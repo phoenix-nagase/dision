@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 610828,
+"matched_code": 611920,
 "total_data": 1230104,
-"matched_data": 401116,
+"matched_data": 401128,
 "total_functions": 3049,
-"matched_functions": 2131,
+"matched_functions": 2133,
 "complete_code": 18632,
-"complete_data": 79236,
-"total_units": 283,
-"complete_units": 102,
-"fuzzy_match_percent": 62.461960078534034,
-"matched_code_percent": 62.461960078534034,
-"matched_data_percent": 32.60829978603435,
-"matched_functions_percent": 69.89176779271892,
+"complete_data": 79248,
+"total_units": 284,
+"complete_units": 103,
+"fuzzy_match_percent": 62.57362565445026,
+"matched_code_percent": 62.57362565445026,
+"matched_data_percent": 32.609275313306846,
+"matched_functions_percent": 69.95736306985897,
 "complete_code_percent": 1.9052683246073299,
-"complete_data_percent": 6.441406580256628
+"complete_data_percent": 6.442382107529119
 },
 "units": [
 {
@@ -53,6 +53,43 @@
 "main"
 ],
 "source_path": "src/boot_item_tables.c"
+}
+},
+{
+"name": "main/boot_phases",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 12,
+"matched_data": 12,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 12,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".rodata",
+"size": 12,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/boot_phases.c"
 }
 },
 {
@@ -95,16 +132,16 @@
 {
 "name": "main/game_801233E8",
 "measures": {
-"fuzzy_match_percent": 53.867531264474295,
+"fuzzy_match_percent": 66.512274201019,
 "total_code": 8636,
-"matched_code": 4652,
-"matched_code_percent": 53.867531264474295,
-"total_data": 224848,
+"matched_code": 5744,
+"matched_code_percent": 66.512274201019,
+"total_data": 224836,
 "matched_data": 214288,
-"matched_data_percent": 95.30349391588985,
+"matched_data_percent": 95.30858047643616,
 "total_functions": 23,
-"matched_functions": 19,
-"matched_functions_percent": 82.6086956521739,
+"matched_functions": 21,
+"matched_functions_percent": 91.30434782608695,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -120,7 +157,7 @@
 },
 {
 "name": ".rodata (assembly)",
-"size": 10560,
+"size": 10548,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -134,9 +171,9 @@
 }
 },
 {
-"name": "func_80123BEC",
+"name": "scheduleBootPhases",
 "size": 552,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148678636
 }
@@ -144,7 +181,7 @@
 {
 "name": "initBootDisplayAndAudio",
 "size": 540,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148679188
 }
@@ -166,7 +203,7 @@
 }
 },
 {
-"name": "func_801240E8",
+"name": "clearBootTasks",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -174,7 +211,7 @@
 }
 },
 {
-"name": "func_80124120",
+"name": "addBootTask",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -182,7 +219,7 @@
 }
 },
 {
-"name": "func_80124188",
+"name": "removeBootTask",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -190,7 +227,7 @@
 }
 },
 {
-"name": "func_80124220",
+"name": "runBootUpdates",
 "size": 296,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -198,7 +235,7 @@
 }
 },
 {
-"name": "func_80124348",
+"name": "runBootDraws",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -238,7 +275,7 @@
 }
 },
 {
-"name": "func_80124F40",
+"name": "brightenBootBanner",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -246,7 +283,7 @@
 }
 },
 {
-"name": "func_80124F74",
+"name": "drawBootBanner",
 "size": 376,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -262,7 +299,7 @@
 }
 },
 {
-"name": "func_80125258",
+"name": "updateBootBar",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -270,7 +307,7 @@
 }
 },
 {
-"name": "func_801252B4",
+"name": "drawBootBar",
 "size": 232,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -286,7 +323,7 @@
 }
 },
 {
-"name": "func_801253D8",
+"name": "updateBootFade",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -294,7 +331,7 @@
 }
 },
 {
-"name": "func_80125478",
+"name": "drawBootFade",
 "size": 256,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -34398,21 +34435,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 21336,
+"matched_code": 22428,
 "total_data": 637902,
-"matched_data": 237558,
+"matched_data": 237570,
 "total_functions": 367,
-"matched_functions": 210,
+"matched_functions": 212,
 "complete_code": 6228,
-"complete_data": 21188,
-"total_units": 111,
-"complete_units": 43,
-"fuzzy_match_percent": 27.434037957105385,
-"matched_code_percent": 27.434037957105385,
-"matched_data_percent": 37.2405165683757,
-"matched_functions_percent": 57.22070844686648,
+"complete_data": 21200,
+"total_units": 112,
+"complete_units": 44,
+"fuzzy_match_percent": 28.838142261996605,
+"matched_code_percent": 28.838142261996605,
+"matched_data_percent": 37.24239773507529,
+"matched_functions_percent": 57.76566757493188,
 "complete_code_percent": 8.008023453170807,
-"complete_data_percent": 3.3215133359042612
+"complete_data_percent": 3.3233945026038483
 }
 },
 {
