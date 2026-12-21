@@ -142,7 +142,7 @@ s32 func_8003A444(void);
 s32 func_8003A4E8(void);
 extern s32 func_8003A598(void);
 extern s32 func_8003A5C0(void);
-void func_8003A68C(Unk80063E4C *arg0);
+void drawMissionScore(Unk80063E4C *arg0);
 void func_8003AA60(void);
 void func_8003ADB4(void);
 s32 cycleTarget(s32 arg0, s32 arg1, s32 arg2);

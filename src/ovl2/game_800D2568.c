@@ -6781,7 +6781,73 @@ void func_800E7B8C(void)
     ((struct S_5C *)D_80112DC0)->f5C[0x1E] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E7CDC);
+/* PROTO: the page dispatcher ignores the result register, live across the final input check. */
+int updateMenuPage3(void)
+{
+    int state = func_800DEE84(1);
+    int old = DF8->f4;
+    int first = func_800E267C(0);
+    int second = func_800E267C(1);
+
+    if (OVL2_CX->f130 & 3)
+        DF8->f4 ^= 1;
+    if (first == 2 || first == 6)
+        DF8->f4 = 1;
+    if (second == 2 || second == 6)
+        DF8->f4 = 0;
+    if ((first == 2 || first == 6) && (second == 2 || second == 6)) {
+        func_800DEE08(1, 0, 0, 0);
+        func_800DEDF0(1, 0xC01);
+        func_800DECA8(1, 0);
+        DF8->f0 = 1;
+        DF8->f1 = 0;
+        goto done; /* FAKE(goto): all page changes share the exit without setting a return value. */
+    }
+    if (first != 2 && first != 6) {
+        if (DF8->f4 == 0)
+            OVL2_F5C[2] = 0;
+        else
+            OVL2_F5C[2] = 1;
+    } else {
+        OVL2_F5C[2] = 2;
+    }
+    if (second != 2 && second != 6) {
+        if (DF8->f4 == 1)
+            OVL2_F5C[3] = 0;
+        else
+            OVL2_F5C[3] = 1;
+    } else {
+        OVL2_F5C[3] = 2;
+    }
+    if (((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F)) || state == 0) {
+        if (state != 0 && state != 3) {
+            func_800DEE08(1, 3, -1, -1);
+            DF8->f3 = 1;
+            func_8002DB4C(0x3C);
+        } else if (DF8->f3 == 1) {
+            func_800DEE08(1, 0, 0, 0);
+            DF8->f0 = 5;
+            DF8->f1 = 0;
+            goto done;
+        }
+    }
+    if (((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) || state == 0) {
+        if (state != 0 && state != 3) {
+            func_800DEE08(1, 3, -1, -1);
+            DF8->f3 = 2;
+            func_8002DB4C(0x3B);
+        } else if (DF8->f3 == 2) {
+            func_800DEE08(1, 0, 0, 0);
+            DF8->f0 = 0;
+            DF8->f1 = 0;
+            goto done;
+        }
+    }
+    if ((OVL2_CX->f130 & 3) && old != DF8->f4)
+        func_8002DB4C(0x3D);
+done:
+    ;
+}
 
 void func_800E80B8(void)
 {

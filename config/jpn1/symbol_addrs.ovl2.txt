@@ -540,3 +540,4 @@ axisOrder = 0x8010A560; // size:0x8
 loadControlMenu = 0x800D1B6C; // type:func
 applyControlMenu = 0x800D1F54; // type:func
 D_8010A568 = 0x8010A568;
+updateMenuPage3 = 0x800E7CDC; // type:func

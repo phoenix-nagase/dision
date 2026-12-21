@@ -240,7 +240,7 @@ void func_8003A07C(void)
 void func_8003A0B4(Unk80063E4C *arg0)
 {
     func_8003A12C(arg0);
-    func_8003A68C(arg0);
+    drawMissionScore(arg0);
     func_800413FC(arg0);
     func_8003C5B0(arg0);
     func_8003EFE0(arg0);
@@ -417,7 +417,54 @@ s32 func_8003A62C(void)
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003A68C);
+extern u8 displayNameUpper[16];
+extern char scoreOpponent[], scorePoint[];
+
+void drawMissionScore(Unk80063E4C *arg0)
+{
+    int color, i, value, x;
+    u8 c;
+    char digit[2];
+
+#define DRAW_SCORE(x, y, text) \
+    D_800BCE54->f14 = drawPromptText(D_800BCE54->f10, D_800BCE54->f14, x, y, color, text)
+    color = ((D_800C6D60.fD >> 1) << 16) | ((D_800C6D60.fC >> 1) << 8) | (D_800C6D60.fB >> 1);
+    /* The original copies four bytes beyond the twelve-byte name. */
+    if (D_800BCE60->f38C == 30 && !D_800BCE54->f8 && !D_800BCE54->fC) {
+        for (i = 0; i < 16; i++) {
+            c = ((u8 *)D_800BCE60 + i)[0x948];
+            if (c >= 'a' && c <= 'z')
+                c -= 32;
+            displayNameUpper[i] = c;
+        }
+    }
+    if (D_800BCE60->f38C == 30 && (!D_800BCEB4->f3D || (D_800BCE54->f4 & 2))) {
+        DRAW_SCORE(222, 80, (char *)displayNameUpper);
+        digit[0] = '0' + D_800BCEB4->f2E / 10U;
+        digit[1] = 0;
+        DRAW_SCORE(296, 80, digit);
+        digit[0] = '0' + D_800BCEB4->f2E % 10U;
+        DRAW_SCORE(304, 80, digit);
+        DRAW_SCORE(222, 88, scoreOpponent);
+        digit[0] = '0' + D_800BCEB4->f2D / 10U;
+        DRAW_SCORE(296, 88, digit);
+        digit[0] = '0' + D_800BCEB4->f2D % 10U;
+        DRAW_SCORE(304, 88, digit);
+    }
+    if (D_800BCE60->f38C == 3 && (!D_800BCEB4->f3D || D_800BCEB4->f3D == 3 || (D_800BCE54->f4 & 2))) {
+        digit[1] = 0;
+        DRAW_SCORE(272, 80, scorePoint);
+        value = D_800BCEB4->f4;
+        x = 304;
+        while (value) {
+            digit[0] = '0' + value % 10;
+            DRAW_SCORE(x, 88, digit);
+            x -= 8;
+            value /= 10;
+        }
+    }
+#undef DRAW_SCORE
+}
 
 void func_8003AA60(void)
 {
@@ -822,15 +869,17 @@ void func_8003B7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 arg5)
     }
 }
 
-u8 D_800BCC2C[8];
-u8 D_800BCC34[8];
-u8 D_800BCC3C[8];
-u8 D_800BCC44[8];
-u8 D_800BCC4C[4];
-u8 D_800BCC50[4];
-u16 D_800BCC54[4];
-u16 D_800BCC5C[4];
-u8 D_800BCC64[4];
+u8 radarMapX[8] = { 96, 112, 208, 96, 208, 96, 208, 0 };
+u8 radarMapY[8] = { 72, 56, 72, 56, 56, 168, 168, 0 };
+u8 radarMapW[8] = { 16, 96, 16, 16, 16, 16, 16, 0 };
+u8 radarMapH[8] = { 96, 128, 96, 16, 16, 16, 16, 0 };
+u8 radarCornerX[4] = { 96, 208, 96, 208 };
+u8 radarCornerY[4] = { 56, 56, 168, 168 };
+u16 radarLabelX[4] = { 154, 226, 82, 154 };
+u16 radarLabelY[4] = { 47, 116, 116, 186 };
+u8 radarLabelU[4] = { 124, 136, 148, 160 };
+u16 radarWingAngles[2] = { 0xfd00, 0x300 };
+u8 radarWingShifts[4] = { 10, 10, 0, 0 };
 
 /* The PKT packets D_800BCFAC points to: one 0x1080-byte set per draw buffer. */
 typedef struct {
@@ -942,7 +991,7 @@ void func_8003B924(void)
             setRGB0(p, 0x83, 0x83, 0x83);
             p->tpage = 5;
             p->clut = 0x5714;
-            setXYWH(p, D_800BCC2C[i], D_800BCC34[i], D_800BCC3C[i], D_800BCC44[i]);
+            setXYWH(p, radarMapX[i], radarMapY[i], radarMapW[i], radarMapH[i]);
             p++;
         }
         p = PKT->fDEC;
@@ -953,12 +1002,12 @@ void func_8003B924(void)
             setRGB0(p, 0x83, 0x83, 0x83);
             p->tpage = 0x36;
             p->clut = 0x7F99;
-            setXYWH(p, D_800BCC4C[i], D_800BCC50[i], 0x10, 0x10);
+            setXYWH(p, radarCornerX[i], radarCornerY[i], 0x10, 0x10);
             setTile(t);
             setSemiTrans(t, 1);
             setRGB0(t, 0, 0, 0);
-            t->x0 = D_800BCC4C[i];
-            t->y0 = D_800BCC50[i];
+            t->x0 = radarCornerX[i];
+            t->y0 = radarCornerY[i];
             t->w = 0x10;
             t->h = 0x10;
             p++;
@@ -1018,9 +1067,9 @@ void func_8003B924(void)
             setSemiTrans(s, 1);
             setRGB0(s, 0, 0x83, 0);
             s->clut = 0x7F98;
-            s->x0 = D_800BCC54[i];
-            s->y0 = D_800BCC5C[i];
-            s->u0 = D_800BCC64[i];
+            s->x0 = radarLabelX[i];
+            s->y0 = radarLabelY[i];
+            s->u0 = radarLabelU[i];
             s->v0 = 0x67;
             s->w = 0xC;
             s->h = 7;
