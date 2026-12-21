@@ -799,3 +799,15 @@ Overlay 2 uses a 16-byte gray tile in drawMenuTile. Its ordering-table slot is t
 ### Unresolved overlay renderer call
 
 At 0x800E68CC the overlay calls the resident renderer with the horizontal window center still in a3. The resident code copies a3 into s2 at 0x80068354 and stores zero through it at 0x80068374. The resident caller at func_8003342C passes a work array there. No direct call or literal pointer to 0x800E67AC was found in the resident and overlay 2 images. Reachability remains unresolved. Do not interpret that coordinate as a host pointer.
+
+### Stream display and menu timing
+
+The queue holds a completion callback. markStreamComplete sets the completion byte regardless of the status argument. A display transition of one toggles the buffer selector and increments a 16-bit counter. Other nonzero transitions clear both and select entry drawing. Both paths restart the display clock.
+
+The normal path draws a fade on ordering-table slot 3 from tick 30 through 210 inclusive. The shade drops from 4096 to zero in steps of 64, stays zero through tick 146 and returns to 4096 at tick 210. Preserve the packet cursor returned by each draw. The menu clears five slots and submits from slot 4 on unfinished frames. Full restoration uploads the 320 by 16 strip and a 256 by 284 texture. Menu restoration uploads only the strip.
+
+Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The queue retains its address. Keep that storage alive through consumption. The menu timer scales the remainder of a 30 Hz counter to hundredths with integer division. A disabled fraction prints zero. If the stored seconds trail the counter, the display substitutes a value from func_800ADD48 instead.
+
+### Sight projection
+
+The first projection of (0, 0, 256) supplies the center and signed depth for all four sight corners. A nonpositive depth suppresses the corners regardless of the radar range in the adjacent word. A nonzero pitch or yaw offset triggers a second projection with negated offsets. Its depth gates two short lines independently. Preserve the first center and depth across that second projection.

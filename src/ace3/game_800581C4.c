@@ -108,11 +108,12 @@ const BorderShape D_80024420 = {{
 
 Unk800BCE48 *D_800BCE48;
 int func_8005860C(int, int, int, int, int, int, int, int, int, int, int, int);
-void func_80058800(void);
+void queueStreamPlayback(void);
+void markStreamComplete(s32 status);
 int func_80058864(void);
 int func_80058888(void);
 int func_8005889C(int);
-int func_8005911C(int);
+int tickStreamDisplay(int);
 
 s32 func_800582F8(void)
 {
@@ -127,7 +128,7 @@ s32 func_800582F8(void)
         func_8005860C(D_800BD050->f50, D_800BD050->f54, v, 0x47C0,
                       D_800BD050->f3C[0], D_800BD050->f3C[1], D_800BD050->f3C[2], D_800BD050->f3C[3],
                       D_800BD050->f3C[4], D_800BD050->f3C[5], D_800BD050->f3C[6], D_800BD050->f3C[7]);
-        func_80058800();
+        queueStreamPlayback();
         D_800BD050->f0 = 1;
         break;
     case 1:
@@ -151,7 +152,7 @@ s32 func_800582F8(void)
     case 2:
         if (D_800BCE60->input.fC & 0x40)
             D_800BD054->fA0 = 1;
-        if (func_8005911C(0)) {
+        if (tickStreamDisplay(0)) {
             D_800BD050->f0 = 3;
             D_800BD054->f4 = 0;
         }
@@ -253,9 +254,13 @@ void func_800586AC(Unk800586AC *a)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80058800);
+void queueStreamPlayback(void)
+{
+    int flags = D_800BCDA0->f4 ? 0x3000 : 0x2000;
+    func_8002C928(D_800BD054->fCC, D_800BD054->fD4, D_800BD054->fD0, flags, markStreamComplete);
+}
 
-void func_80058854(void)
+void markStreamComplete(s32 status)
 {
     D_800BD054->fA0 = 1;
 }
@@ -450,19 +455,71 @@ s32 func_80058938(Unk800BD054 *p)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005911C);
+extern RECT streamFadeRect[];
+u32 *drawStreamEntry(Unk800BD054 *, u32 *, u32 *);
+u32 *func_8005A2C4(u32 *, u32 *);
+u_long *func_800846CC(u_long *, u_long *, RECT *, int);
+
+int tickStreamDisplay(int unused)
+{
+    RECT rect;
+    int v;
+    int shade;
+    Unk800BD054 *p;
+
+    if (D_800BD054->f0 != 0) {
+        if (D_800BD054->f0 == 1) {
+            D_800BD054->f9F ^= 1;
+            D_800BD054->f8++;
+        } else {
+            D_800BD054->f9F = 0;
+            D_800BD054->f8 = 0;
+            D_800BD054->f1 = 1;
+        }
+        D_800BD054->f0 = 0;
+        p = D_800BD054;
+        p->f10 = 0;
+        p->f4 = 0;
+        D_800BD054->fA = 0;
+    }
+    if (D_800BD054->f1 == 1) {
+        D_800BD050->f34 = (u_long *)drawStreamEntry(D_800BD054, (u32 *)D_800BD050->f34, (u32 *)D_800BD050->f38);
+    } else {
+        rect = streamFadeRect[0];
+        v = D_800BD054->f4 - 30;
+        if ((u32)v < 181) {
+            if ((u32)v < 64) {
+                shade = 4096 - (v << 6);
+            } else if ((u32)(D_800BD054->f4 - 94) < 52) {
+                shade = 0;
+            } else {
+                v = D_800BD054->f4 - 146;
+                shade = 4096;
+                if ((u32)v < 64)
+                    shade = v << 6;
+            }
+            if (shade < 0)
+                shade = 0;
+            D_800BD050->f34 = func_800846CC(D_800BD050->f38 + 3, D_800BD050->f34, &rect, shade);
+        }
+        D_800BD050->f34 = (u_long *)func_8005A2C4((u32 *)D_800BD050->f34, (u32 *)D_800BD050->f38);
+    }
+
+    func_80058938(D_800BD054);
+    D_800BD054->f4++;
+    return D_800BD054->fA0 == 1;
+}
 
 u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_800598BC(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_80059BD8(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_80059E1C(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_8005A034(Unk800BD054 *ctx, u32 *p, u32 *ot);
-u32 *func_8005A2C4(u32 *prim, u32 *ot);
 
 /* One pass of the f12 entry in use: when the time (f4) reaches the end of
  * the entry go to the next, when it reaches an entry's f2 take that entry's
  * kind; then draw by kind (fA), counting passes in fC, and the border. */
-void func_800592E0(Unk800BD054 *ctx, u32 *p, u32 *ot)
+u32 *drawStreamEntry(Unk800BD054 *ctx, u32 *p, u32 *ot)
 {
     u32 *r;
 
@@ -506,7 +563,7 @@ void func_800592E0(Unk800BD054 *ctx, u32 *p, u32 *ot)
         ctx->fC++;
         break;
     }
-    func_8005A2C4(p, ot);
+    return func_8005A2C4(p, ot);
 }
 
 u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot)
@@ -872,7 +929,7 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
 extern Unk800BCD94 *D_800BCD94;
 /* One RECT. Declared without a size: retail reaches it with a split lui, which
  * the compiler emits only for an object it does not take for small data. */
-extern RECT D_800BCDAC[];
+extern RECT streamCaptureRect[];
 
 /* Set up the screen: flags, the context D_800BD050 with its two packet
  * buffers, two saved screen areas, then clear the frame buffers and start
@@ -899,7 +956,7 @@ void func_8005AE8C(void)
     D_800BD050->f60 = 0x78;
     D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].f0;
     D_800BD050->f54 = 0;
-    rect = D_800BCDAC[0];
+    rect = streamCaptureRect[0];
     D_800BD050->f58 = (s32)func_80027410(0x2800);
     StoreImage(&rect, (u_long *)D_800BD050->f58);
     rect.x = 0x300;
@@ -937,7 +994,7 @@ void func_8005B124(void)
     if (D_800BCE54->f4 == 0x20000) {
         func_8005AE8C();
     } else if (D_800BCE54->f4 == 0x80000) {
-        func_8005B234();
+        restoreStreamScreen();
     } else {
         s32 i = D_800BCE60->f4;
         Unk800BD050 *p = D_800BD050;
@@ -956,7 +1013,32 @@ void func_8005B124(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B234);
+/* The two stream paths restore distinct copies of the strip rectangle. */
+RECT streamFadeRect[1] = {{32, 100, 256, 280}};
+RECT streamCaptureRect[1] = {{0, 240, 320, 16}};
+RECT streamRestoreRect = {0, 240, 320, 16};
+RECT streamTextureRect = {768, 0, 256, 284};
+RECT menuStreamRestoreRect = {0, 240, 320, 16};
+
+void restoreStreamScreen(void)
+{
+    RECT rect;
+
+    func_8002C6A8(0, 0);
+    func_80027538(D_800BCE54->f2B8);
+    func_800323F8(D_800BCE54->f2B8);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 0x140;
+    rect.h = 0x1E0;
+    ClearImage(&rect, 0, 0, 0);
+    LoadImage(&streamRestoreRect, (u_long *)D_800BD050->f58);
+    LoadImage(&streamTextureRect, (u_long *)D_800BD050->f5C);
+    if (D_800BCDA0->f4 != 0) {
+        func_8002CC44(0xFF, 0, 0);
+    }
+    func_80037E50();
+}
 
 int func_8005B308(void)
 {
@@ -981,7 +1063,7 @@ int func_8005B308(void)
     D_800BD050->f4E = 0x1E0;
     D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].f0;
     D_800BD050->f54 = 0;
-    rect = D_800BCDAC[0];
+    rect = streamCaptureRect[0];
     D_800BD050->f58 = (s32)func_80027410(0x2800);
     StoreImage(&rect, (u_long *)D_800BD050->f58);
     screen.x = 0;
@@ -1001,9 +1083,42 @@ int func_8005B308(void)
     return 0x4000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B4E4);
+int restoreMenuStreamStrip(void);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B5BC);
+int tickMenuStream(void)
+{
+    s32 i = D_800BCE60->f4;
+    Unk800BD050 *p = D_800BD050;
+
+    p->f38 = p->fC[i];
+    p->f34 = p->f4[i];
+    ClearOTagR(p->f38, 5);
+    if (func_800582F8() != 0) {
+        restoreMenuStreamStrip();
+        return D_800BCE60->f3A0 | 0x60000000;
+    }
+    if (D_800BCDA0->f4 != 0)
+        D_800BD050->f34 = func_8002D3F4(D_800BD050->f38, D_800BD050->f34);
+    DrawOTag(D_800BD050->f38 + 4);
+    return 0;
+}
+
+int restoreMenuStreamStrip(void)
+{
+    RECT rect;
+
+    func_8002C6A8(0, 0);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 0x140;
+    rect.h = 0x1E0;
+    ClearImage(&rect, 0, 0, 0);
+    LoadImage(&menuStreamRestoreRect, (u_long *)D_800BD050->f58);
+    if (D_800BCDA0->f4 != 0) {
+        func_8002CC44(0xFF, 0, 0);
+    }
+    return 1;
+}
 
 u8 savedPoseUses;
 
@@ -2178,7 +2293,7 @@ void func_8005EB20(unsigned short *dst, unsigned short *src, int count, int arg3
 
 const char storeImageError[] = "StoreImage is -1\n";
 
-extern char D_800BCDCC[];
+extern RECT stripSourceRect[];
 extern int printf(const char *fmt, ...);
 
 void func_8005EBB8(int arg0, short *p, int n)
@@ -2189,7 +2304,7 @@ void func_8005EBB8(int arg0, short *p, int n)
     RECT rect;
     int s1, s2, s6, s7, i, k;
 
-    st = *(RECT *)D_800BCDCC;
+    st = stripSourceRect[0];
     DrawSync(0);
     if (StoreImage(&st, (u_long *)a) == -1)
         printf(storeImageError);
@@ -4435,12 +4550,12 @@ void func_80063E4C(Unk80063E4C *arg0)
         func_80064400(arg0, 0);
         drawHorizonLines(0);
         h = func_800A70E8();
-        func_8006447C(arg0, 0);
+        projectSight(arg0, 0);
         func_80064D98(arg0, 0);
         func_800A7138(0x78);
         drawCompassRing(arg0, 0);
         func_800A7138(h);
-        func_800660F8(arg0, 0);
+        drawSightCorners(arg0, 0);
     }
     if (D_800BCE54->f4 & 4) {
         idx = D_800C6D60.fE;
@@ -4522,7 +4637,57 @@ void func_80064400(Unk80063E4C *arg0, s32 arg1)
     ((void (*)(void *, s32))func_8006466C)(arg0, 0); /* PROTO: the definition takes no arguments */
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8006447C);
+s32 projectSight(Unk80063E4C *ctx, int unused)
+{
+    MATRIX view;
+    MATRIX offset;
+    SVECTOR rot;
+    SVECTOR point;
+    DVECTOR screen;
+    long depth, flag;
+    LINE_F2 *line;
+    int z;
+
+    view.t[2] = 0;
+    view.t[1] = 0;
+    view.t[0] = 0;
+    SetTransMatrix(&view);
+    point.vx = 0;
+    point.vy = 0;
+    point.vz = 256;
+    func_800308F0(ctx->f10, &view);
+    SetRotMatrix(&view);
+    z = RotTransPers(&point, (int *)&screen, &depth, &flag);
+    D_800C6D60.sightCenter = screen;
+    D_800C6D60.sightDepth = z;
+    rot.vx = -ctx->sightOffset->vx;
+    rot.vy = -ctx->sightOffset->vy;
+    rot.vz = 0;
+    if (rot.vx == 0 && rot.vy == 0)
+        return 0;
+    func_800308F0(&rot, &offset);
+    MulMatrix2(&offset, &view);
+    SetRotMatrix(&view);
+    if (RotTransPers(&point, (int *)&screen, &depth, &flag) > 0) {
+        line = &D_800BD078->lines[D_800BD074->lines];
+        line->r0 = D_800C6D60.f8;
+        line->g0 = D_800C6D60.f9;
+        line->b0 = D_800C6D60.fA;
+        line->x0 = screen.vx - 2;
+        line->x1 = screen.vx + 2;
+        line->y0 = line->y1 = screen.vy;
+        D_800BD074->lines++;
+        line++;
+        line->r0 = D_800C6D60.f8;
+        line->g0 = D_800C6D60.f9;
+        line->b0 = D_800C6D60.fA;
+        line->x0 = line->x1 = screen.vx;
+        line->y0 = screen.vy - 3;
+        line->y1 = screen.vy;
+        D_800BD074->lines++;
+    }
+    return 0;
+}
 
 void func_8006466C(void)
 {
@@ -4564,6 +4729,8 @@ u8 D_800B2C38[8][2] = {
     {0, 0xFF}, {0, 1}, {1, 0xFF}, {2, 1},
     {2, 0xFF}, {2, 3}, {3, 0xFF}, {0, 3},
 };
+
+RECT stripSourceRect[1] = {{320, 256, 16, 64}};
 
 /* Texture U and width for each compass glyph. */
 u8 D_800BCDD4[4][2] = {
@@ -5131,7 +5298,56 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800660F8);
+void drawSightCorners(Unk80063E4C *ctx, s32 unused)
+{
+    AviPackets *base;
+    int angle, radius, offset, x, y;
+    POLY_FT3 *q;
+    Unk800C6D60 *p = &D_800C6D60;
+
+    if (p->sightDepth > 0) {
+        radius = func_800A70E8();
+        angle = ctx->f20 & 0x3FFF;
+        radius = (radius * angleSinTable[angle]) / angleSinTable[angle + 0x1000];
+        base = D_800BD078;
+        offset = (radius * 3) >> 2;
+        x = p->sightCenter.vx - offset;
+        y = p->sightCenter.vy - offset;
+        q = &base->arrows[0];
+        q->y0 = y;
+        q->y1 = y;
+        q->x0 = x + 0x13;
+        q->x1 = x;
+        q->x2 = x;
+        q->y2 = y + 0x14;
+        x = p->sightCenter.vx + offset;
+        q = &base->arrows[1];
+        q->y0 = y;
+        q->y1 = y;
+        q->y2 = y + 0x14;
+        q->x0 = x - 0x13;
+        q->x1 = x;
+        q->x2 = x;
+        x = p->sightCenter.vx - offset;
+        y = p->sightCenter.vy + offset;
+        q = &base->arrows[2];
+        q->x0 = x + 0x13;
+        q->y0 = y;
+        q->x1 = x;
+        q->y1 = y;
+        q->x2 = x;
+        q->y2 = y - 0x14;
+        x = p->sightCenter.vx + offset;
+        q = &base->arrows[3];
+        q->y0 = y;
+        q->y1 = y;
+        q->x0 = x - 0x13;
+        q->x1 = x;
+        q->x2 = x;
+        q->y2 = y - 0x14;
+        addPrims(D_800BCE54->f10, &base->arrows[0], &base->arrows[3]);
+    }
+}
 
 /* The index of the newest of the 32 saved points, and of the one drawn. */
 u8 D_800BD070[2];

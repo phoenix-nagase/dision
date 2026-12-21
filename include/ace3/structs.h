@@ -490,7 +490,7 @@ typedef struct {
     s32 f0;
     VECTOR *position;
     SVECTOR *angles;
-    char padC[4];
+    SVECTOR *sightOffset;
     SVECTOR *f10;
     s32 f14, f18, count, f20, marks, dim;
     s32 f2C;
@@ -514,7 +514,8 @@ typedef struct {
     u8 f11;
     u8 f12;
     u8 f13;
-    char pad14[8];
+    DVECTOR sightCenter;
+    s32 sightDepth;
     s32 f1C;
 } Unk800C6D60;
 
