@@ -598,10 +598,10 @@ GameFrame *gameFrames;
 
 void func_8003346C(void)
 {
-    extern u_long *func_8005E6DC(); /* PROTO: still assembly, arguments not recovered */
-    extern u_long *func_8005EFF0(); /* PROTO: still assembly, arguments not recovered */
-    extern u_long *func_8005EDC8(); /* PROTO: still assembly, arguments not recovered */
-    extern u_long *func_800943A8(); /* PROTO: still assembly, arguments not recovered */
+    extern u_long *func_8005E6DC(Unk800BCE54_244 *, TerrainGrid *, u_long *, u_long *);
+    extern u_long *func_8005EFF0(u_long *, u_long *);
+    extern u_long *func_8005EDC8(u_long *, u_long *, char *, int);
+    extern u_long *func_800943A8(u_long *, u_long *, DRAWENV *, char *);
     extern u_long *func_800957A4(u_long *ot, u_long *prim);
     extern u_long *func_80097EB4(u_long *ot, u_long *prim);
     extern u_long *func_80098044(u_long *ot, u_long *prim);
@@ -658,8 +658,7 @@ void func_8003346C(void)
             D_800BCE54->f14 = func_800957A4(ot, D_800BCE54->f14);
             break;
         case 2:
-            /* PROTO: declared void; this caller stores what it leaves in v0 */
-            D_800BCE54->f14 = ((u_long *(*)(void *, u_long *, u_long *))func_8009754C)(&grid, ot, D_800BCE54->f14);
+            D_800BCE54->f14 = func_8009754C(&grid, ot, D_800BCE54->f14);
             break;
         case 3:
             D_800BCE54->f14 = func_80097EB4(ot, D_800BCE54->f14);
@@ -688,10 +687,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033814);
 
 typedef void (*StageSetup)(void);
 
-/* PROTO: unprototyped on purpose; two callers pass the draw state as a second
- * argument, which is not used. */
-void func_800339E0(setup)
-    StageSetup setup;
+void func_800339E0(StageSetup setup)
 {
     /* The stage draw state behind D_800BCE54 as this routine uses it. */
     typedef struct {
@@ -715,7 +711,7 @@ void func_800339E0(setup)
         s16 f29A;
     } Stage;
     extern void func_8007B438(Unk800BCE54_28 *arg0);
-    extern void func_80033814(); /* PROTO: still assembly, arguments not recovered */
+    extern void func_80033814(void);
     DRAWENV *env;
     u_long *p;
     s32 ox, oy;
@@ -894,7 +890,7 @@ extern u_long *drawExitPrompt(u_long *, u_long *);
 int func_80034040(void)
 {
     D_800BCE54->f0 &= ~2;
-    func_800339E0(func_800330CC, D_800BCE54);
+    func_800339E0(func_800330CC);
 
     if (D_800BCE60->f3A5 != 0) {
         D_800BCE54->f14 = drawTitleRule(D_800BCE60->fC, D_800BCE54->f14, 0x1000);
@@ -922,7 +918,7 @@ void func_80034160(void)
     u_long *tmp;
 
     D_800BCE54->f0 &= ~2;
-    func_800339E0(func_80033104, D_800BCE54);
+    func_800339E0(func_80033104);
 
     if (D_800BCE54->f4 & 0x1000)
     {
@@ -1648,11 +1644,8 @@ void initStageFade(void)
     D_800BCBE0->f30 = 0;
 }
 
-int func_80036A84(int arg0, int arg1)
+u_long *func_80036A84(u_long *ot, u_long *prim)
 {
-    /* PROTO: still assembly in this unit, argument types not recovered */
-    extern int func_80036824();
-    extern int func_800847A8(); /* PROTO: defined in game_8007F9E8.c with pointer arguments */
     RECT rect;
     s32 s;
     s32 inv;
@@ -1668,7 +1661,7 @@ int func_80036A84(int arg0, int arg1)
     } else {
         s = (D_800BCBE0->f6 == 2) << 12;
     }
-    arg1 = func_80036824(arg0, arg1);
+    prim = func_80036824(ot, prim);
     if (s > 0x1000) {
         s = 0x1000;
     }
@@ -1711,8 +1704,8 @@ int func_80036A84(int arg0, int arg1)
             D_800BCBE0->f24 = D_800BCBE0->f20;
         }
     }
-    if (*(u8 *)((char *)D_800BCE60 + 0x39E) == 0) {
-        arg1 = (int)func_8005E40C(&D_800BCBE0->fC, (void *)arg0, (void *)arg1);
+    if (D_800BCE60->f39E == 0) {
+        prim = func_8005E40C(&D_800BCBE0->fC, ot, prim);
     }
     t = (s << 12) / 768;
     if (t > 0x1000) {
@@ -1731,16 +1724,16 @@ int func_80036A84(int arg0, int arg1)
     rect.y = (0xF0 - rect.h) >> 1;
     rect.x = (0x140 - rect.w) >> 1;
     k = inv << 1;
-    arg1 = func_800847A8(arg0, arg1, &rect, k);
+    prim = func_800847A8(ot, prim, &rect, k);
     u = D_800BCBE0->f0 << 6;
     if (u > 0x1000) {
         u = 0x1000;
     }
     k = (u32)((0x1000 - u) * 131) >> 4;
     k &= 0xFF00;
-    arg1 = (int)func_800365FC((u_long *)arg0, (u_long *)arg1, u, k, (k >> 1) & 0xFF00);
+    prim = func_800365FC(ot, prim, u, k, (k >> 1) & 0xFF00);
     D_800BCBE0->f38++;
-    return arg1;
+    return prim;
 }
 
 /* Display strings in link order. Several stage IDs share a title. */
@@ -1829,13 +1822,13 @@ void func_80037108(void)
 {
     switch (D_800BCBE0->f4) {
     case 0:
-        *(int *)((char *)D_800BCE60 + 0x14) = func_80036A84(*(int *)((char *)D_800BCE60 + 8), *(int *)((char *)D_800BCE60 + 0x14));
+        D_800BCE60->f14 = func_80036A84(D_800BCE60->f8, D_800BCE60->f14);
         break;
     case 1:
-        *(int *)((char *)D_800BCE60 + 0x14) = func_80036E84(*(int *)((char *)D_800BCE60 + 8), *(int *)((char *)D_800BCE60 + 0x14));
+        D_800BCE60->f14 = func_80036E84(D_800BCE60->f8, D_800BCE60->f14);
         break;
     case 2:
-        *(int *)((char *)D_800BCE60 + 0x14) = func_800364C4(*(int *)((char *)D_800BCE60 + 8), *(int *)((char *)D_800BCE60 + 0x14));
+        D_800BCE60->f14 = func_800364C4(D_800BCE60->f8, D_800BCE60->f14);
         break;
     }
 }
