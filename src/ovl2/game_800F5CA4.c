@@ -3,6 +3,14 @@
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "psyq/libgpu.h"
+#include "psyq/libpress.h"
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Ovl2Snd) == 0x101C, "sound capture allocation");
+_Static_assert(__builtin_offsetof(Ovl2Snd, capture) == 0x18, "capture offset");
+_Static_assert(sizeof(Unk80112E18) == 0x1106C, "movie decoder allocation");
+_Static_assert(__builtin_offsetof(Unk80112E18, timeout) == 0x11068, "decoder timeout");
+#endif
 
 /* Used by this file alone; defined in another. */
 extern void *D_80112E0C;
@@ -12,17 +20,16 @@ extern Ovl2Cam *D_800BCE54;
 extern Ovl2Unk800BD044 *D_800BD044;
 extern char drawBundleB[];
 extern int (*D_80111730[])(void);
-extern int D_80111700[];
+extern short groundBundleIds[60];
+extern int groundCueIds[4];
 extern int func_800FB330(int);
-extern int func_800F770C(int);
 extern LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
-extern int func_800A0E88(int, int);
-extern void func_800A1308(int);
+int func_800FCC7C(Unk80112E18 *p);
+int func_800FCA70(Unk80112E18 *a0, int a1);
 extern int func_8002C63C(int, int);
 extern void func_8002C82C(int, int, int, char *);
 extern char D_8009B904[];
 extern void (*D_8010984C[])(int);
-extern int func_800FE864(unsigned int, unsigned int, int);
 typedef struct {
     int w[6];
 } Ovl2Blk24;
@@ -38,9 +45,7 @@ extern void func_8002C6F4(int);
 extern void func_8002C71C(int);
 extern Ovl2Unk80112E14 *D_80112E14;
 extern int func_8002B9EC(int *, void *);
-extern int func_800ACF58(int, int, void *);
 extern int func_800AD398(int);
-extern void func_800ACF28(int);
 extern void func_8002BBE0(void *);
 extern void func_800F9B10(void);
 extern void func_800F7C24(int);
@@ -525,7 +530,32 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD230);
 void func_800F6CB4(void) {
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F6CBC);
+typedef struct { u8 dfe, dtd, tp, abr; u16 x, y; } DrawModeSrc;
+
+DR_MODE *func_800F6CBC(DrawModeSrc *src, DR_MODE *p, u_long *ot)
+{
+    DR_MODE *q;
+    int dfe, dtd, depth, blend;
+    int y;
+    unsigned int x;
+    int flags;
+
+    q = p;
+    dfe = src->dfe;
+    dtd = src->dtd;
+    depth = src->tp;
+    blend = src->abr;
+    y = src->y;
+    x = src->x;
+    p++;
+    flags = ((depth & 3) << 7) | ((blend & 3) << 5);
+    flags |= (short)(((y & 0x100) << 16) >> 20);
+    flags |= (x & 0x3FF) >> 6;
+    flags |= (short)(y & 0x200) << 2;
+    SetDrawMode(q, dfe, dtd, flags, 0);
+    addPrim(ot, q);
+    return p;
+}
 
 LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
 {
@@ -705,7 +735,7 @@ void func_800F74C8(void)
 
 void func_800F7514(void *a0)
 {
-    *(int *)((char *)D_80112E0C + 0x1018) = (int)a0;
+    OVL2_SN->f1018 = (int)a0;
 }
 
 void func_800F7524(int a, int b)
@@ -745,9 +775,52 @@ void func_800F7524(int a, int b)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F770C);
+short *func_800F770C(int channel)
+{
+    int r;
+    short *right;
+    short *result;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F77A4);
+    r = SpuReadDecodedData(&OVL2_SN->capture, 5);
+    SpuIsTransferCompleted(1);
+    if (r == 0) {
+        result = OVL2_SN->capture.cd_left + 100;
+        right = OVL2_SN->capture.cd_right + 100;
+    } else {
+        result = OVL2_SN->capture.cd_left;
+        right = OVL2_SN->capture.cd_right;
+    }
+
+    if (channel == 0)
+        return result;
+    else if (channel == 1)
+        result = right;
+    else
+        return (short *)1;
+    return result;
+}
+
+int func_800F77A4(void)
+{
+    int sum0;
+    int sum1;
+    int i;
+    short *p0;
+    short *p1;
+
+    sum0 = 0;
+    sum1 = 0;
+    p0 = func_800F770C(0);
+    p1 = func_800F770C(1);
+
+    for (i = 0; i < 100; i++) {
+        sum0 += abs(*p0++);
+        sum1 += abs(*p1++);
+    }
+    sum0 /= 100;
+    sum1 /= 100;
+    return (short)((sum0 + sum1) / 2);
+}
 
 int func_800F787C(void) {
     int *p = D_80112E0C;
@@ -788,7 +861,45 @@ int func_800F78B0(void)
     return mask;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F7994);
+extern void func_800ED0D4(int, int, int); /* PROTO: this caller supplies a1 and a2, but the callee reads only a0. */
+
+int func_800F7994(int a)
+{
+    int s;
+    int *e;
+
+    if (func_800DEE84(2) != 0) {
+        if (a == 1)
+            return 0;
+    }
+    if (OVL2_GS->f1C6 != 3) {
+        if (OVL2_GS->f1C6 == 0) {
+            *(Ovl2Blk24 *)OVL2_MN->f124 = *(Ovl2Blk24 *)OVL2_MN->f8;
+            OVL2_MN->f120 = 1;
+        }
+        OVL2_MN->f8 = (int)OVL2_MN + 0x124;
+        D_8010984C[OVL2_GS->f1C6](1);
+        return 0;
+    }
+
+    s = func_800FE864(OVL2_CX->f38C, OVL2_GS->fC0, OVL2_GS->f80);
+    e = (int *)relocateOffsetList(((int *)OVL2_GS->fF4)[s]);
+    func_800ED0D4(e[0], OVL2_GS->fD0, OVL2_GS->fD4);
+    func_800AFD08(e[1], OVL2_MN->f4);
+    D_800BCE54->f250[8] = OVL2_MN->f4;
+    func_80027380((void *)D_800BCE54->f250[8], (void *)(D_800BCE54->f250[8] + 4), 6);
+    D_800BCE5C[0]->f0 = 0;
+    D_800BCE5C[2]->f0 |= 0x1C000;
+    func_800DEE08(2, 1, 0, 0x19);
+    func_800DEE08(8, 1, 0, 0x19);
+    if (OVL2_MN->f120 != 0) {
+        OVL2_MN->f8 = OVL2_MN->fC = (int)OVL2_MN + 0x124;
+        OVL2_MN->f120 = 0;
+    } else
+        OVL2_MN->fC = OVL2_MN->f8;
+    OVL2_MN->f8 = OVL2_GS->fB8 + (s * 3 << 3);
+    return 1;
+}
 
 int func_800F7BE8(void)
 {
@@ -1218,7 +1329,6 @@ void func_800F9E68(void)
         drawStatPanelLines();
 }
 
-extern void func_800F7994(int);
 /* The page list in the block D_80112DC4 points to. */
 typedef struct {
     char pad0[0x1E0];
@@ -1617,7 +1727,7 @@ void initStatPanel(void)
     OVL2_OBJ2->f18 = 0;
     OVL2_OBJ2->f1A = 0x1000;
     OVL2_OBJ2->f1C = 0x1000;
-    func_800A8440((int)&OVL2_GS->fD8, OVL2_GS->fD4);
+    LoadImage((RECT *)&OVL2_GS->fD8, (u_long *)OVL2_GS->fD4);
     func_800A8194(0);
     OVL2_MN->f10 = 3;
     func_800F8AC4();
@@ -1691,11 +1801,24 @@ int func_800FB58C(void)
     func_80027538(p[1]);
     if (OVL2_GS->f1C6 == 0)
         func_800DEDF0(2, (1 << (OVL2_GS->f80 + 2)) | 2);
-    OVL2_GS->f130 = func_8002DB4C(D_80111700[OVL2_GS->f80]);
+    OVL2_GS->f130 = func_8002DB4C(groundCueIds[OVL2_GS->f80]);
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB6E8);
+int func_800FB6E8(void)
+{
+    int r, size;
+
+    *(int *)(D_800BCE50 + 0x60) = groundBundleIds[OVL2_CX->f38C];
+    size = func_8002C63C(D_800BCE50 + 0x60, 1);
+    OVL2_GS->f1C8 += size;
+    r = func_80027410(size);
+    OVL2_GS->f1D0 = r;
+    OVL2_GS->f1CC = 0;
+    OVL2_CX->f44 = 1;
+    func_8002C82C(D_800BCE50 + 0x60, 1, r, D_8009B904);
+    return 1;
+}
 
 int func_800FB7A4(void) {
     int local[2];
@@ -1715,7 +1838,31 @@ int func_800FB7A4(void) {
     return a1[0x11] == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB7F4);
+extern u8 *D_80112DC8;
+
+int func_800FB7F4(void)
+{
+    int *v;
+    int t;
+    int *q;
+
+    v = (int *)relocateOffsetList(*(int *)(D_800BCE50 + 0x60));
+    OVL2_GS->groundBundle = v;
+    OVL2_GS->viewCommands = (Unk80112DAC_9C8 *)v[2];
+    q = OVL2_GS->groundBundle;
+    D_80112DC8 = (u8 *)q[0];
+    func_800ECDA8(OVL2_GS->groundBundle[7]);
+    func_800ECDA8(OVL2_GS->groundBundle[8]);
+    t = D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1];
+    if (t == 0) {
+        func_800ECF88(*(int *)relocateOffsetList(OVL2_GS->groundBundle[4]));
+    } else if (t == 1) {
+        func_800ECF88(*(int *)relocateOffsetList(OVL2_GS->groundBundle[5]));
+    }
+    func_80027538(OVL2_GS->groundBundle[7]);
+    OVL2_GS->f120 = (int *)relocateOffsetList(OVL2_GS->groundBundle[1]);
+    return 1;
+}
 
 int func_800FB948(void)
 {
@@ -2005,7 +2152,7 @@ char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
     int i;
 
     D_80112E18 = (Unk80112E18 *)buf;
-    buf = buf + 0x1106C;
+    buf += sizeof(*D_80112E18);
     a3 = ((a3 + 3) >> 2) << 2;
     s.fC = buf;
     buf = buf + a3;
@@ -2034,15 +2181,29 @@ char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
 
 void func_800FC854(void)
 {
-    int base = (int)D_80112E18 + 0x10000;
-
-    func_8002C928(*(int *)(base + 0x1058), *(int *)(base + 0x1060),
-                  *(int *)(base + 0x105C), 0x1000, func_800FC750);
+    func_8002C928(D_80112E18->f11058, D_80112E18->f11060,
+                  D_80112E18->f1105C, 0x1000, func_800FC750);
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC89C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC970);
+int func_800FC970(int arg)
+{
+    if (D_80112E18->f4)
+        return 1;
+    if (func_800FCC7C(D_80112E18)) {
+        D_80112E18->f3 = 0;
+        DecDCTin(D_80112E18->input[D_80112E18->f0], D_80112E18->f5 | 2);
+        DecDCTout(D_80112E18->output[D_80112E18->f1], D_80112E18->f11056);
+        func_800FCA70(D_80112E18, arg);
+        D_80112E18->timeout = 300;
+    } else if (D_80112E18->timeout > 0) {
+        D_80112E18->timeout--;
+    } else {
+        D_80112E18->f4 = 1;
+    }
+    return 0;
+}
 
 int func_800FCA70(Unk80112E18 *a0, int a1)
 {
@@ -2070,7 +2231,7 @@ int func_800FCA70(Unk80112E18 *a0, int a1)
 
 void func_800FCB44(void)
 {
-    func_800A8440((int)&D_80112E18->f48, D_80112E18->f10[D_80112E18->f1]);
+    LoadImage((RECT *)&D_80112E18->f48, (u_long *)D_80112E18->output[D_80112E18->f1]);
     if (D_80112E18->f1 < 9)
         D_80112E18->f1 = D_80112E18->f1 + 1;
     else
@@ -2078,8 +2239,7 @@ void func_800FCB44(void)
     D_80112E18->f48 = D_80112E18->f48 + D_80112E18->f4C;
     if ((short)D_80112E18->f48 <
         D_80112E18->f38[D_80112E18->f2].a + D_80112E18->f38[D_80112E18->f2].c) {
-        func_800ACA6C(D_80112E18->f10[D_80112E18->f1],
-                      *(short *)((char *)D_80112E18 + 0x11056));
+        DecDCTout(D_80112E18->output[D_80112E18->f1], D_80112E18->f11056);
     } else {
         D_80112E18->f3 = 1;
         D_80112E18->f2 = D_80112E18->f2 ^ 1;
@@ -2118,8 +2278,8 @@ int func_800FCC7C(Unk80112E18 *p)
             p->f38[0].c = v;
         }
         p->f0 ^= 1;
-        func_800ACF28(func_800AD398(t) / 4 + 1);
-        if (func_800ACF58(t, p->f8[p->f0], p->f50) == 1)
+        DecDCTvlcSize2(func_800AD398(t) / 4 + 1);
+        if (DecDCTvlc2((u_int *)t, p->input[p->f0], p->vlcTable) == 1)
             return 0;
         OVL2_GS->f118 = 1;
         func_8002BBE0(D_80112E14);
@@ -2127,7 +2287,7 @@ int func_800FCC7C(Unk80112E18 *p)
     }
     if (OVL2_GS->f118 != 0)
         return 1;
-    if (func_800ACF58(0, 0, p->f50) != 1) {
+    if (DecDCTvlc2(0, 0, p->vlcTable) != 1) {
         OVL2_GS->f118 = 1;
         func_8002BBE0(D_80112E14);
         return 1;

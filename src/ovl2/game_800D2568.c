@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libetc.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
@@ -3040,7 +3041,6 @@ extern char *D_80112DD8;
 extern int *D_80112E0C;
 extern char *D_8010A568[];
 extern char D_800CC834[], D_800CC838[];
-extern int func_800F770C(int);
 extern int func_8002B588(void);
 extern int func_8002C580(int);
 
@@ -3090,8 +3090,8 @@ void func_800DD1D0(void)
     sel = 0;
     for (k = 17; k >= 0; k--)
         sums[k] = 0;
-    a = (short *)func_800F770C(0);
-    b = (short *)func_800F770C(1);
+    a = func_800F770C(0);
+    b = func_800F770C(1);
     left = OVL2_MT->left[OVL2_CX->f4];
     right = OVL2_MT->right[OVL2_CX->f4];
     n = 5;
@@ -4419,7 +4419,6 @@ void runActiveDrawScripts(void)
     }
 }
 
-int func_800A2098(int);
 void func_800DEECC(void);
 
 int func_800E2494(int cursor)
@@ -4428,7 +4427,7 @@ int func_800E2494(int cursor)
     int *p = (int *)cursor;
 
     D_80112DB4 = (Ovl2Cur *)0x1F800000;
-    func_800A2098(1);
+    VSync(1);
     *(int *)((char *)D_80112DC0 + 4) = (int)p + 0xC;
     SetDrawMode((DR_MODE *)p, 0, 0, 0, 0);
     addPrim((int *)D_80112DC4[2], p);

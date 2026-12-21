@@ -94,7 +94,7 @@ segments:
       - [0x42B54, data]
       - [0x42D10, .data, stat_steps]
       - [0x42D30, data]
-      - [0x45728, .data, state_steps]
+      - [0x456A0, .data, state_steps]
       - [0x45770, data]
 
   - [0x46E4C]

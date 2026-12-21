@@ -5,6 +5,7 @@
    shared ones are in include/structs.h. */
 
 #include "../structs.h"
+#include "../psyq/libspu.h"
 
 typedef struct { char pad[0xC]; short f; } Unk80112DDC;
 
@@ -300,7 +301,7 @@ typedef struct {
     short a, b, c, d;
 } Unk80112E18_38;
 
-/* The block D_80112E18 points to (a ten-step cycle over f10, two phases at f38). */
+/* The block D_80112E18 points to (two inputs, ten output buffers, two phases at f38). */
 typedef struct {
     u8 f0;
     u8 f1;
@@ -309,18 +310,23 @@ typedef struct {
     u8 f4;
     u8 f5;
     char pad6[2];
-    int f8[2];
-    int f10[10];
+    u_int *input[2];
+    u_int *output[10];
     Unk80112E18_38 f38[2];
     u16 f48;
     u16 f4A;
     s16 f4C;
     s16 f4E;
-    char f50[0x11050 - 0x50];
+    u_short vlcTable[(0x11050 - 0x50) / 2];
     s16 f11050;
     s16 f11052;
     u16 f11054;
     s16 f11056;
+    int f11058;
+    int f1105C;
+    int f11060;
+    int f11064;
+    int timeout;
 } Unk80112E18;
 
 typedef struct {
@@ -417,7 +423,7 @@ typedef struct {
     int f8;
     char padC[0x1C - 0xC];
     int *f1C;
-    char pad20[0x24 - 0x20];
+    int *groundBundle;
     int *f24;
     int f28;
     char pad2C[0x30 - 0x2C];
@@ -466,7 +472,7 @@ typedef struct {
     char pad10C[0x118 - 0x10C];
     int f118;
     int f11C;
-    char pad120[4];
+    int *f120;
     short f124;
     char pad126[2];
     int f128;
@@ -492,7 +498,8 @@ typedef struct {
     u16 f1B4;
     short f1B6;
     int f1B8;
-    char pad1BC[0x1C4 - 0x1BC];
+    char pad1BC[4];
+    Unk80112DAC_9C8 *viewCommands;
     short f1C4;
     short f1C6;
     int f1C8;
@@ -537,7 +544,7 @@ typedef struct {
     int fC;
     int f10;
     int f14;
-    char pad18[0x1018 - 0x18];
+    SpuDecodedData capture;
     int f1018;
 } Ovl2Snd;
 

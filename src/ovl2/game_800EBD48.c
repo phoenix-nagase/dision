@@ -382,7 +382,7 @@ void func_800ED0D4(int arg) {
         *(int *)(i * 4 + (*(int * volatile *)&D_80112DC4)[0x35]) = c;
     }
     p = *(int * volatile *)&D_80112DC4;
-    func_800A8440((int)p + 0xD8, p[0x35]);
+    LoadImage((RECT *)((char *)p + 0xD8), (u_long *)p[0x35]);
 }
 
 void func_800ED15C(void)
@@ -1901,7 +1901,7 @@ void func_800F1D04(void *arg)
         }
         rect = D_800CCF68;
         if (*(int *)(F1D_VW + 0x1694) != 0) {
-            func_800A8440((int)&rect, *(int *)(F1D_VW + 0x1694));
+            LoadImage((RECT *)&rect, *(u_long **)(F1D_VW + 0x1694));
             func_800A8194(0);
         }
         if (D_8010B400[*F1D_CUR].f0 == 0x153) {
