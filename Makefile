@@ -177,9 +177,9 @@ $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=
 
-MAIN_SDK    := libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
+MAIN_SDK    := libspu_s_w0 libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
                libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
-ACE3_SDK    := libspu_s_crwa libspu_s_m_util libpad_padportd libpad_padif libpress_build libpad_padmain libpad_padseqd libpad_waitrc2 libspu_s_sr libspu_s_srv libspu_s_stm libspu_s_stsa \
+ACE3_SDK    := libspu_s_w0 libspu_s_crwa libspu_s_m_util libpad_padportd libpad_padif libpress_build libpad_padmain libpad_padseqd libpad_waitrc2 libspu_s_sr libspu_s_srv libspu_s_stm libspu_s_stsa \
                libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3 libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry libapi_counter libspu_sr_gaks
 SDK_OBJS    := $(MAIN_SDK:%=$(BUILD)/src/%.c.o) $(ACE3_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(SDK_OBJS): COMPILER := gcc-2.7.2-psx
@@ -202,6 +202,7 @@ CDK_OBJS    := $(PITCH_OBJS) $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
 $(BUILD)/src/ace3/libspu_s_sk.c.o $(BUILD)/src/libspu_s_sk.c.o: ASSEMBLER := gas
+$(BUILD)/src/ace3/libspu_s_w0.c.o $(BUILD)/src/libspu_s_w0.c.o: CC1FLAGS += -mmips-as
 $(BUILD)/src/ace3/libspu_s_crwa.c.o $(BUILD)/src/libspu_s_crwa.c.o: CC1FLAGS += -mmips-as
 
 # Both voice setters use the game compiler with SDK address formation

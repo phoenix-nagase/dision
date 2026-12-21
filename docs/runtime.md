@@ -268,6 +268,13 @@ per executable at `80194948` and `800B4834` respectively for boot and
 ACE3. Both transfer in chunks of up to 1,024 bytes. These buffers and
 the interrupt environments are zero-filled in the disc images.
 
+`SpuWrite0` starts at the current transfer address and returns the
+number of bytes submitted. It rounds the last transfer up to 64 bytes.
+Boot requests 0x7D000 bytes. ACE3 requests 0x7EFF0 and transfers 0x7F000.
+Even a zero-byte request issues one command sequence with a zero count
+and waits for its event. This describes the SDK calls only. The effect
+of a zero count on DMA hardware needs separate verification.
+
 Both copies of `SpuClearReverbWorkArea` reject modes outside 0–9 and
 check the indexed start against allocated space before changing transfer
 state. Mode 0 checks 0xFFFE but clears from 0xFFF0, the last 128 bytes

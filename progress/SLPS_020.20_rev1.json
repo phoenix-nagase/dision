@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 774028,
+"matched_code": 774716,
 "total_data": 1230092,
 "matched_data": 431472,
 "total_functions": 3049,
-"matched_functions": 2535,
-"complete_code": 58644,
+"matched_functions": 2537,
+"complete_code": 59332,
 "complete_data": 105985,
 "total_units": 426,
-"complete_units": 204,
-"fuzzy_match_percent": 79.1504417539267,
-"matched_code_percent": 79.1504417539267,
+"complete_units": 206,
+"fuzzy_match_percent": 79.22079515706807,
+"matched_code_percent": 79.22079515706807,
 "matched_data_percent": 35.07640078953444,
-"matched_functions_percent": 83.1420137750082,
-"complete_code_percent": 5.996809554973822,
+"matched_functions_percent": 83.20760905214824,
+"complete_code_percent": 6.067162958115183,
 "complete_data_percent": 8.616022216224478
 },
 "units": [
@@ -5773,36 +5773,36 @@
 {
 "name": "main/libspu_s_w0",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 344,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 344,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 344,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuWrite0",
 "size": 344,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148742568
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -24532,36 +24532,36 @@
 {
 "name": "ace3/libspu_s_w0",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 344,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 344,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 344,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuWrite0",
 "size": 344,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148143384
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -39782,20 +39782,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 29708,
+"matched_code": 30052,
 "total_data": 637901,
 "matched_data": 242341,
 "total_functions": 367,
-"matched_functions": 231,
-"complete_code": 10072,
+"matched_functions": 232,
+"complete_code": 10416,
 "complete_data": 25831,
 "total_units": 136,
-"complete_units": 68,
-"fuzzy_match_percent": 38.198837627938076,
-"matched_code_percent": 38.198837627938076,
+"complete_units": 69,
+"fuzzy_match_percent": 38.64115620017487,
+"matched_code_percent": 38.64115620017487,
 "matched_data_percent": 37.990377817247506,
-"matched_functions_percent": 62.94277929155314,
-"complete_code_percent": 12.950676335956386,
+"matched_functions_percent": 63.21525885558583,
+"complete_code_percent": 13.392994908193181,
 "complete_data_percent": 4.049374432709778
 }
 },
@@ -39804,20 +39804,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 447112,
+"matched_code": 447456,
 "total_data": 202193,
 "matched_data": 173257,
 "total_functions": 1726,
-"matched_functions": 1406,
-"complete_code": 24532,
+"matched_functions": 1407,
+"complete_code": 24876,
 "complete_data": 68916,
 "total_units": 211,
-"complete_units": 104,
-"fuzzy_match_percent": 78.86741598402585,
-"matched_code_percent": 78.86741598402585,
+"complete_units": 105,
+"fuzzy_match_percent": 78.92809516753805,
+"matched_code_percent": 78.92809516753805,
 "matched_data_percent": 85.68892098143853,
-"matched_functions_percent": 81.46002317497103,
-"complete_code_percent": 4.327272470701127,
+"matched_functions_percent": 81.51796060254925,
+"complete_code_percent": 4.387951654213323,
 "complete_data_percent": 34.084266023057175
 }
 },
