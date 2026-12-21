@@ -1438,3 +1438,30 @@ choice needs either card port to report 5. The last needs bit zero of
 the word at context offset 0x964. A card state change can invalidate the
 middle choice without a direction press. Cancel returns to group 1 and
 resets the card ports. The stream request remains live in the menu state.
+
+## Boot executable transfer
+
+At `801233E8`, the boot program reads the first sector of `ACE3.BIN` into
+`bootHeaderSector` and copies the EXEC fields at offset 16. A negative
+header poll restarts the seek at the same position. The body uses the
+header's text address but takes its sector count from the directory entry,
+dropping the header and any partial sector.
+
+The animation runs during the body transfer. A negative poll sends the
+loader back through the sector increment on the next frame. This increments
+the raw sector byte **again** on retry, without a BCD or minute/second
+conversion. A host implementation using linear offsets should account
+for this distinction when reproducing error paths.
+
+Voice 0 starts on frame 1 and voices 1 and 2 on frame 115. The loop waits
+for both the completed read and the completed fade before releasing the
+three handles, shutting devices down and passing control to Exec.
+
+## Overlay 3 sequence state
+
+The allocation at `8011BB7C` covers 0x1894 bytes. Two packet buffers have
+separate six-word ordering tables. The frame routine selects a pair and
+stores the current packet cursor and table pointer at offsets 0x3C and 0x40.
+The 339 records at offset 0x354 use separate arrays for positions, dimensions,
+texture coordinates and pages. Their elapsed frame counter immediately
+precedes the sequence start frame at 0x1890.

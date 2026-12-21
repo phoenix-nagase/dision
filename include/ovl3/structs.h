@@ -59,12 +59,43 @@ struct S_800BD054 {
     int fD4;
 };
 
+/* What func_8011B39C fills in. */
+typedef struct {
+    s32 x[0x153];
+    s32 y[0x153];
+    u16 w[0x153];
+    u16 h[0x153];
+    u8 u[0x153];
+    u8 v[0x153];
+    s16 tpage[0x153];
+    u16 clut;
+    s16 f1532;
+    s16 f1534;
+    s32 elapsed;
+} Ovl3Records;
+
 typedef struct {
     int state;
-    char pad4[0x40];
+    u_long *packets[2];
+    u_long ot[2][6];
+    u_long *cursor;
+    u_long *curOt;
     short s[8];
-    int f54, f58, f5C;
+    short width, height;
+    int f58, f5C;
     u_long *f60, *f64;
+    int f68;
+    St_8011B328 marker;
+    Ovl3Records records;
+    int start;
 } Ovl3State;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl3State, cursor) == 0x3C, "packet cursor");
+_Static_assert(__builtin_offsetof(Ovl3State, marker) == 0x6C, "marker");
+_Static_assert(__builtin_offsetof(Ovl3State, records) == 0x354, "picture records");
+_Static_assert(__builtin_offsetof(Ovl3State, records.elapsed) == 0x188C, "elapsed frames");
+_Static_assert(sizeof(Ovl3State) == 0x1894, "overlay allocation");
+#endif
 
 #endif /* OVL3_STRUCTS_H */

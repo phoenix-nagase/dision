@@ -1,7 +1,8 @@
 #include "common.h"
+#include "boot.h"
 
 const int bootPhaseFrames[3] = {3, 120, 304};
-const char bootExecutablePath[] = "\\ACE3.BIN;1";
+const BootPath bootExecutablePath = {"\\ACE3.BIN;1"};
 
 /* The draw routine repeats rows in symmetric pairs, starting at the
    center, then filling in progressively smaller gaps. */

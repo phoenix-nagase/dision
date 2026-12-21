@@ -548,29 +548,18 @@ extern int func_8011E7FC(void);
 extern u_long *func_800A8680(u_long *, int);
 extern void func_800A8788(u_long *);
 
-/* The per-frame drawing fields at the start of the state block. */
-typedef struct {
-    int state;
-    u_long *packets[2];
-    u_long ot[2][6];
-    u_long *cursor;
-    u_long *curOt;
-} Ovl3Frame;
-
-#define FRAME ((Ovl3Frame *)D_800BD050)
-
 int func_8011E744(void)
 {
     int frame = D_800BCE60->f4;
 
-    FRAME->curOt = FRAME->ot[frame];
-    FRAME->cursor = FRAME->packets[frame];
-    func_800A8680(FRAME->curOt, 6);
+    D_800BD050->curOt = D_800BD050->ot[frame];
+    D_800BD050->cursor = D_800BD050->packets[frame];
+    func_800A8680(D_800BD050->curOt, 6);
     if (func_8011BD94() != 0) {
         func_8011E7FC();
         return D_800BCE60->f3A0 | 0x60000000;
     } else {
-        func_800A8788(FRAME->curOt + 5);
+        func_800A8788(D_800BD050->curOt + 5);
         return 0;
     }
 }
