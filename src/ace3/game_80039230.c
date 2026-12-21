@@ -139,7 +139,7 @@ void func_80039430(void) {
     func_800304F4();
     func_800849EC();
     func_8007DA1C();
-    func_8006C530();
+    resetParticlePools();
     func_8002CC44(1, 0, 0);
     h = *(short *)((char *)D_800BCE60 + 0x3AC);
     D_800BCF6C = 0;

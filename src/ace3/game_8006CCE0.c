@@ -1524,7 +1524,7 @@ void func_800713B0(s32 arg0)
     rotatedPose.f10.vx = obj->f18.vx;
     rotatedPose.f10.vy = obj->f18.vy;
     rotatedPose.f10.vz = obj->f18.vz;
-    func_8006B034(obj->f0, &rotatedPose, &obj->f38, arg0);
+    queueParticleKind(obj->f0, &rotatedPose, &obj->f38, arg0);
 }
 
 void func_800294C4(int);

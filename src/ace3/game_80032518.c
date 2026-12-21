@@ -117,7 +117,7 @@ void func_80038B2C(void);
 void func_8003A008(void);
 void func_8007DA98(void);
 void func_80084A6C(void);
-void func_8006C588(void);
+void allocateParticlePools(void);
 void func_8006CE70(Unk800BCE4C *arg0);
 void func_8004D794(s32 arg0);
 void func_800324AC(u32 arg0);
@@ -355,7 +355,7 @@ void func_80032754(void)
     func_8003A008();
     func_8007DA98();
     func_80084A6C();
-    func_8006C588();
+    allocateParticlePools();
     func_8006CE70(D_800BCE5C[0]);
     func_8004D794(0);
     st = &CAM->f244;
@@ -2412,7 +2412,7 @@ void func_80038C78(void) {
 
     off = 0x18C;
     *p = *p | 0x10000000;
-    func_8006C530();
+    resetParticlePools();
     D_800BCF5C = func_80027478(i);
     D_800BCF58 = func_80027410(0x98C);
     func_8002759C((int *)D_800BCF58, (int *)D_800BCE54->f28, 0x63);
@@ -2463,7 +2463,7 @@ void func_80038D1C(int arg0)
     {
         u32 *p60 = (u32 *)D_800BCE60;
         *p60 &= 0xEFFFFFFF;
-        func_8006C530();
+        resetParticlePools();
     }
     func_80037E50();
 }

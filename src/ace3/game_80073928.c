@@ -3521,7 +3521,7 @@ void func_8007F298(void)
     *(int *)((char *)D_800BD0B8 + 0x1828) = c << 3;
     func_800849EC();
     func_8007DA1C();
-    func_8006C530();
+    resetParticlePools();
     for (i = 0; i < 0x40; i++) {
         func_8002759C((int *)((char *)D_800BD0B8 + 0x1020 + i * 0x20), (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
@@ -3553,7 +3553,7 @@ void func_8007F448(void)
     } else {
         func_8002C8D8(D_800B4334, 0, 0);
     }
-    func_8006C530();
+    resetParticlePools();
     func_80079680();
     i = 0;
     off = 0x1850;
@@ -3581,7 +3581,7 @@ void restoreReplayObjects(void)
     D_800BCE60->f0 &= ~0x10000000;
     for (i = 0; i < 64; i++)
         func_8002759C((int *)D_800BCE5C[i], D_800BD0B8->saved[i], 8);
-    func_8006C530();
+    resetParticlePools();
     if (D_800BCE60->f3A5)
         D_800BCE54->f0 |= 0x10000000;
     else

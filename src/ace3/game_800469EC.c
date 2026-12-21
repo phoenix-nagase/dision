@@ -651,7 +651,7 @@ s32 func_80047B00(s32 i)
             break;
         }
         if (score == 2) {
-            func_8006B034(obj->f0, (Unk80071770 *)&obj->f8, &obj->f38, rule->f0 - 1);
+            queueParticleKind(obj->f0, (Unk80071770 *)&obj->f8, &obj->f38, rule->f0 - 1);
         }
     } else {
         p->f5C.parts.count = 0;

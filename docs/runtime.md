@@ -757,3 +757,11 @@ The compass ring projects one initial point, then visits 32 angles in steps of 0
 The flight HUD draws into the current one of two packet buffers. The first group links two translucent quads to the first of five sprites. Its altitude input sums the position Y, stage offset and 0x42000. The count, mark total and dim count occupy consecutive words at offsets 0x10 through 0x18 of the HUD input.
 
 The sound slot origin occupies 16 bytes at 800C6620. Initialization clears the three coordinates. The update at 80030528 copies all four words, including the vector padding. The tracked slots start at 800C6630.
+
+## Particle launches and camera offsets
+
+The particle queue at 800BD080 (pointer) holds eight requests. Both launch routines scan four 32-bit occupancy words in order and reserve the lowest clear bit before returning 1. A full queue or pool returns 0 without reserving anything. Kind zero is the default. The queue stores pointers to the pose and velocity, so keep them live until 8006B110 drains the requests. Draining clears the request count. Expiration releases slots separately. On a wider host, distinguish the two native pointers from the 16-byte console request layout.
+
+The camera adjustment at 8006CB44 uses frameCounter modulo eight when either low bit of the camera flags is set. Mode 1 adds the bonus pair before the nonzero pair. Mode 0 uses only the zero-mode table. Each pair updates both offsets at 0x28C and 0x290 and their second components. The upper clamp compares signed halfwords against six.
+
+Effect callbacks at 80089C40 and 80089CD8 run every eighth tick and alternate phase on bit 3. The distance check applies only on the path through 80083CA4. The direct position dispatcher skips it.
