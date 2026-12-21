@@ -1236,8 +1236,14 @@ typedef struct {
 } Unk800C65F0;
 
 typedef struct {
+    s32 f0, f4;
+    u16 throttle;
+    s16 fA, fC;
+} FlightAudio;
+
+typedef struct {
     int f0;
-    int f4;
+    u16 left, right;
     short f8;
     char fA[10];
 } Unk800C5A10;

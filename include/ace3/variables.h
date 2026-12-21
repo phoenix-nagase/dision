@@ -9,6 +9,7 @@ extern ChannelMap slotChannels;
 extern TrackedSlot trackedSlots[4];
 extern Unk80071770 leadPoseHistory[64];
 extern u8 leadPoseFlags[64];
+extern FlightAudio flightAudio;
 
 /* One full turn and one unit of amplitude both use 0x4000. */
 extern const s16 angleSinTable[];

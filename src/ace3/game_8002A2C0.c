@@ -1050,19 +1050,19 @@ void func_8002DDE0(void)
     SpuSetKey(0, 0xFFFFFF);
 }
 
-int func_8002DE24(int idx, short val)
+int func_8002DE24(int idx, u16 val)
 {
     char *base;
-    char *p;
-    unsigned char b;
+    GameVoice *voice;
+    u8 flags;
 
     if ((unsigned)idx >= 0x18)
         return 0xFF;
     base = (char *)gameVoices;
-    p = base + idx * 20;
-    b = p[1];
-    *(short *)(p + 0xC) = val;
-    p[1] = b | 0x10;
+    voice = (GameVoice *)(base + idx * sizeof(GameVoice));
+    flags = voice->flags;
+    voice->note = val;
+    voice->flags = flags | 0x10;
     return idx;
 }
 
@@ -1075,8 +1075,8 @@ int func_8002DE8C(int idx, unsigned short *a1, unsigned short *a2)
 {
     Unk800C5A10 *base = D_800C5A10;
     Unk800C5A10 *p = base + idx;
-    *a1 = ((unsigned short *)p)[2];
-    *a2 = ((unsigned short *)p)[3];
+    *a1 = p->left;
+    *a2 = p->right;
     return p->f8;
 }
 

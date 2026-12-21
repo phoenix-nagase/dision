@@ -1825,26 +1825,17 @@ void func_800720D4(int idx, int arg)
     }
 }
 
-typedef struct {
-    s32 f0, f4;
-    u16 throttle;
-    s16 fA, fC;
-} Unk800C7BE8;
-
-extern Unk800C7BE8 D_800C7BE8;
-void func_800301F0(Unk800C7BE8 *);
-
 void func_80072114(void)
 {
     Unk800BD094 *p = D_800BD094;
     AxisOutput *out = D_800BD08C;
 
-    D_800C7BE8.f4 = D_800BD098->f2C;
-    D_800C7BE8.f0 = p->f48;
-    D_800C7BE8.throttle = out->throttle;
-    D_800C7BE8.fC = p->f30;
-    D_800C7BE8.fA = p->f34;
-    func_800301F0(&D_800C7BE8);
+    flightAudio.f4 = D_800BD098->f2C;
+    flightAudio.f0 = p->f48;
+    flightAudio.throttle = out->throttle;
+    flightAudio.fC = p->f30;
+    flightAudio.fA = p->f34;
+    func_800301F0(&flightAudio);
 }
 
 void func_800293F0(int);
