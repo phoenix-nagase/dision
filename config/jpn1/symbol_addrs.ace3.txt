@@ -1441,3 +1441,5 @@ stepTurnAndApproach = 0x8004A0C0; // type:func
 stepHeadingOscillation = 0x8004FF88; // type:func
 readStreamSector = 0x80029BD8; // type:func
 padMotorPatterns = 0x800B0340;
+applyObjectHits = 0x80045A40; // type:func
+chooseObjectParent = 0x80046124; // type:func

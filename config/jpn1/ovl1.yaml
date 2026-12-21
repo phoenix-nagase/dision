@@ -76,6 +76,8 @@ segments:
       - [0x10B48, .data, keyboard]
       - [0x10E78, .data, rank_steps]
       - [0x10E80, data]
+      - [0x112A0, .data, menu_advances]
+      - [0x112FC, data]
       - [0x114C8, .data, game_800CC5D8]
       - [0x11608, .data, game_800D181C]
       - [0x11820, .data, game_800D5F6C]

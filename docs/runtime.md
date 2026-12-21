@@ -1205,3 +1205,29 @@ alignment and binding. The mode list has room for seven entries and a zero
 terminator. Alignment records up to six recognized actuator indices in
 discovery order, with unused slots set to 0xFF. Binding counts distinct
 bits in the low six mask bits. A zero result keeps the decoder waiting.
+
+## Object hit processing and parent selection
+
+applyObjectHits checks slots 2 through 63. Hit bits 0–5 and 6–14 select
+separate damage passes. Source zero uses fixed values doubled at difficulty
+zero. Other sources read an unsigned halfword at offset 2 in the selected
+weapon record. Slot 32 starts the second table. The two passes clear the
+low 15 hit bits and leave bit 15 intact. Mission 42 selects effect 88 in
+both passes. The usual effect depends on the target slot.
+
+chooseObjectParent only acts for the slot selected by the low six bits
+of the frame field at 0x0C. Slot zero has a single available child slot at
+difficulty zero. Other difficulties allow its second slot. The fallback
+search requires object flag 0x4000 and rejects occupied or cyclic links.
+The X and Z bounds use an arithmetic shift before absolute value.
+Equal distances retain the earlier slot.
+
+## Small menu text
+
+Overlay 1 drawSmallMenuText rewrites unsupported bytes to spaces in the
+caller's writable buffer. A newline resets the horizontal advance, adds one
+to Y and skips the character counter increment. The supported interval is
+0x21 through 0x7A. Flag 1 uses the first advance table and four pixels per
+space. Otherwise every character advances six pixels. Flags 2, 4 and 8 apply
+the pulse, bright sweep and dark sweep in that order. Each rendered glyph
+links one sprite. A final draw mode is linked even for an empty string.

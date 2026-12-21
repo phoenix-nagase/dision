@@ -207,9 +207,9 @@ typedef struct {
 
 typedef struct {
     SPRT *f0[2];    
-    char pad8[4];
+    SPRT *sprite;
     DR_MODE *fC[2]; 
-    char pad14[4];
+    DR_MODE *drawMode;
     s32 f18;
     s32 f1C;
     s32 f20;

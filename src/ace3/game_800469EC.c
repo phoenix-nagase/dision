@@ -68,7 +68,6 @@ Unk800BCF38 *D_800BCF38;
 Unk800BCF40 *D_800BCF40;
 Unk800BCF48 *D_800BCF48;
 extern s32 D_800B17C4[];
-Unk800BCEFC *D_800BCEFC;
 Unk800BCF04 *D_800BCF04;
 Unk800BCE4C **D_800BCE4C;
 Unk800BCF2C *D_800BCF2C;
@@ -643,7 +642,6 @@ Unk800BD080_C8 *func_800689E8(s32, void *, void *, s32);
 Unk800BD080_C8 *func_80068BA8(s32, void *, void *, s32);
 Unk800BD080_C8 *func_80068C0C(s32, void *, void *, s32);
 s32 func_80068C80(s32, void *, void *, s32);
-s32 func_80048C0C(s32 event, s32 delay, u8 selector);
 
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 func_80047D68(s32 i)

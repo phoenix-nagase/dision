@@ -1038,7 +1038,7 @@ typedef struct {
     u8 f23;
 } Unk800BCF04;
 typedef struct { s16 f0; char pad2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } Unk800BCF2C;
-typedef struct { u8 f0; u8 f1; char pad2[2]; u32 f4; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; s16 f14; char pad16[2]; } Unk800BCF28;
+typedef struct { u8 f0; u8 f1; u16 damage; u32 f4; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; s16 f14; char pad16[2]; } Unk800BCF28;
 typedef struct { u8 f0; char pad1[0x2F]; } Unk800BCF30;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; s16 f4[5]; u8 fE; u8 fF; } Unk800BCF20;
 /* One of the records D_800BCEFC points to, 0x28 bytes each. */
@@ -1155,8 +1155,8 @@ typedef struct {
     char pad20[8];
 } Unk800BCF24;
 typedef struct { u8 f0; u8 f1; char pad2[2]; s32 f4; s32 f8; char padC[8]; s16 f14; s16 f16; } Unk800BCF44;
-typedef struct { u16 f0; char pad2[2]; s32 f4; u32 f8; } Unk800BCF38;
-typedef struct { u16 f0; char pad2[2]; u32 f4; } Unk800BCF40;
+typedef struct { u16 f0; u16 damage; s32 f4; u32 f8; } Unk800BCF38;
+typedef struct { u16 f0; u16 damage; u32 f4; } Unk800BCF40;
 typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
 typedef struct {
