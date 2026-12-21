@@ -1660,3 +1660,19 @@ rotation fields starting at +8.
   Bit zero selects the first 28-byte entry at 0x3968. Kind 3 packs
   widths into the low bytes of the first X and Y coordinates. Preserve
   the other 24 bits even for negative positions.
+
+### Effect pool lifetime and flare layers
+
+- `resetEffectPools` clears the allocation masks and all 32 callback
+  pointers. Particle positions and callback arguments survive the reset.
+  Only inspect a slot when its allocation bit is set.
+- At offset 0x1098 ten masks precede ten groups of 32 particles. The
+  update at 0x80084D04 also accepts the three groups at 0x600. It ages
+  each live particle before moving it. Expiration clears the bit immediately.
+  A zero low flag byte freezes motion while age continues to advance.
+  Otherwise the position advances by velocity times 256 before drag and
+  vertical acceleration modify the next tick's velocity.
+- The renderer at 0x8008B7AC selects flare layers whose threshold is
+  strictly below the input level. Kinds 0 and 1 emit four quads each,
+  the others one. The caller checks for a positive level and the final
+  entry has threshold zero, so the chain always has a last packet.
