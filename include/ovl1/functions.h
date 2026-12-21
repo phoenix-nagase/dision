@@ -4,6 +4,7 @@
 /* Prototypes of the functions of overlay 1 (ACE.BPB entry 1). */
 
 #include "structs.h"
+#include "ace3/resident.h"
 #include "psyq/kernel.h"
 
 extern TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot);
@@ -12,7 +13,6 @@ extern void uploadTim(void *tim);
 /* The list uploader passes the count again. The resident routine reads it from the list. */
 extern s32 **relocateOffsetList(void *, ...);
 extern void *func_80027410(s32);
-extern void func_80027538(s32);
 extern int func_8002877C(char *buf, char *fmt, void *ap);
 extern void func_8002B428(void);
 extern s32 func_8002B504(void);
@@ -107,7 +107,8 @@ extern void beginMenuText(u_long *);
 extern s32 func_800D82A4(u8);
 extern void func_800D8980(u8 *str);
 extern void func_800D8AA0(char *);
-extern void func_800D8BA8(s32);
+extern int func_800D8BA8(int *list);
+extern s32 func_800DA898(int idx);
 extern void func_800D8CEC(s32);
 extern void *func_800D9024(LineQ *q, void *p, u_long *ot);
 extern void *func_800D90E8(LineQ *q, void *p, u_long *ot);

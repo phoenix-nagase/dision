@@ -1715,7 +1715,7 @@ void func_800DA838(s32 idx, s32 a1, s32 a2, s32 a3)
     }
 }
 
-s16 func_800DA898(int idx)
+s32 func_800DA898(int idx)
 {
     return D_800DD9DC->f48[idx];
 }

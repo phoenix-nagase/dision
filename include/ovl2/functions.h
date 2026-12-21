@@ -4,6 +4,7 @@
 /* Prototypes of the functions of overlay 2 (ACE.BPB entry 2). */
 
 #include "structs.h"
+#include "ace3/resident.h"
 #include "../psyq/libgpu.h"
 
 /* Menu banks 3 and 4, selected by the halfword at 0x84. */
@@ -17,12 +18,11 @@ extern void func_800E660C(void);
 extern void (*D_8010B9F0[])(void);
 extern void uploadTimAt(u_long *, short, short, short, short);
 extern void uploadTim(void *tim);
-extern int func_8002722C(int *, int);
 extern int relocateOffsetList(int);
+extern int func_800ECEC8(int *list);
 extern void func_80027380(void *, void *, int);
 extern int func_80027410(int);
 extern int func_8002CBCC(void);
-extern int func_80027538(int);
 extern int func_8002877C(char *, int, void *);
 extern void func_8002B428(void);
 extern int func_8002B504(void);

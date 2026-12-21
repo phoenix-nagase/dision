@@ -1085,3 +1085,22 @@ when stage flag 0x100 is set. The effect at 0x80082594 tests only the
 low bit of the parameter. The draw at 0x80085204 passes different views
 of the same work area to its helpers. Preserve their relative offsets
 when changing the layout for a host build.
+
+## Resident calls from the overlays
+
+The resident heap rewind at 0x80027538 writes the requested address to
+game state +0x1C before comparing it to the heap base at +0x18. Underflow
+prints a warning and returns zero, leaving the new cursor in place.
+Compare target addresses as unsigned words.
+
+The overlay 1 texture loader at 0x800D8BA8 reserves 0x30000 bytes even
+for uncompressed lists. The call at 0x800D8BF8 relocates the list in
+place. Its loop leaves the unsigned 16-bit count in a1 and returns the
+entries in v0. The next call passes v0 in a0 and consumes a1 directly.
+A host implementation must pass that count explicitly. The loader
+waits for the draw to finish before rewinding to the scratch allocation.
+
+In overlay 2, graphics state +0x20 points to the ground bundle. Entry 3
+supplies a texture list to 0x800ECEC8 during map setup. The debriefing
+step selects entry 4 or 5. Entry 6 goes to 0x8002D6E0 on one map path.
+That resident function ignores the word and returns zero in jpn1.

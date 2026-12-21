@@ -2588,7 +2588,7 @@ void func_800729DC(void)
     }
     if (player->f4E <= 0 && !(D_800BD094->f0 & 0x7000)) {
         (*(u16 *)((char *)D_800BCE60 + 0x958))++;
-        ((void (*)(int))func_800763CC)(0);
+        func_800763CC(0);
         if (~D_800BCE54->f0 & 0x10) {
             if (D_800BD094->f10 & 0x2F) {
                 func_80079564(1);

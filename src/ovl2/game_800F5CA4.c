@@ -60,6 +60,9 @@ extern UnkBig *D_80112E04;
 
 /* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle offset");
+#endif
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_MN ((Ovl2Menu *)D_80112E10)
 #define OVL2_SN ((Ovl2Snd *)D_80112E0C)
@@ -424,7 +427,6 @@ extern int func_800F5A24(void);
 extern int func_800F5388(int);
 extern int func_800F4DF0(int);
 extern int func_800F4C04(int);
-extern void func_800ECEC8(int);
 extern u8 D_8010E674[][2];
 /* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
  * stays in the asm rodata included after the function. */
@@ -461,10 +463,10 @@ int func_800F6848(void)
             func_800F7524(1, D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][0]);
             GSI->f268 = 1;
             if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 0) {
-                func_800ECEC8((*(int **)((int)D_80112DC4 + 0x20))[4]);
+                func_800ECEC8((int *)OVL2_GS->groundBundle[4]);
             }
             if (D_8010E674[OVL2_CX->f38C * 4 + OVL2_CX->f956][1] == 1) {
-                func_800ECEC8((*(int **)((int)D_80112DC4 + 0x20))[5]);
+                func_800ECEC8((int *)OVL2_GS->groundBundle[5]);
             }
         }
     }

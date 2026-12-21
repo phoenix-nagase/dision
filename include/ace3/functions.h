@@ -4,6 +4,7 @@
 /* Prototypes of the functions of the game program (ACE3.BIN in jpn1). */
 
 #include "structs.h"
+#include "ace3/resident.h"
 
 extern void func_800257E8(void);
 extern void func_80025B00(void);
@@ -23,7 +24,6 @@ extern void func_800287E4(Unk800287E4 *dst, Unk800287E4 *src);
 extern void func_80028848(int, void *);
 extern void func_80028BC0(void *arg0);
 extern void func_8002937C(void);
-void func_8002722C(void *, s32);
 s32 **relocateOffsetList(void *);
 void *func_80027410(s32);
 extern PadEffect *claimPadEffect(int arg);
@@ -63,6 +63,7 @@ extern int func_8002DE24(int idx, u16 val);
 extern s32 func_800301F0(FlightAudio *p);
 extern int func_8002DEC8(int idx, short x, short y);
 extern int initGameVoice(int, int);
+int func_8002F19C(u8 id, s16 frames);
 extern int func_8002E64C(int a0, int a1);
 extern int func_8002EA24(int idx, int a1);
 extern int func_8002F0D4(int id, int arg);
@@ -107,6 +108,7 @@ extern void func_8003A23C(Unk8003A23C *arg0);
 extern s32 func_8003ABEC(void);
 extern s32 func_8003AC8C(void);
 extern void func_8004463C(unsigned short *a0);
+s32 func_80044C28(s32 idx);
 s32 func_8004470C(s32 arg0, s32 arg1);
 s32 func_80044884(s32 arg0, s32 arg1);
 extern s32 func_800449DC(s32 arg0, s32 arg1);
@@ -168,6 +170,7 @@ void func_800414D8(void);
 void func_80041794(s32 arg0);
 s32 func_80041ADC(void);
 s32 func_80041F88(Unk800BCFD8 *arg0);
+s32 func_80041670(void);
 void func_8004167C(void);
 s32 func_80041920(s32, s32, s32);
 void func_8004197C(s32);
@@ -480,7 +483,6 @@ extern s16 weaponCapacities[14];
 extern void (*gunHandlers[7])(void);
 extern void (*weaponHandlers[13])(char *);
 void func_8002C4DC(void);
-u32 func_80027538(u32 arg0);
 void func_800323F8(s32);
 void func_80037E50(void);
 void func_800573E8(void);
@@ -579,7 +581,7 @@ extern void func_8006AC34(void);
 extern void func_800332A4(void);
 extern void func_80057BBC(void);
 extern void func_800301A8(void);
-extern void func_800763CC(void);
+extern void func_800763CC(int unused);
 extern void func_8002D75C(void);
 extern void func_8002D79C(int);
 extern void func_8002DA20(void);

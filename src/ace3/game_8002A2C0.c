@@ -1444,7 +1444,7 @@ s32 func_8002D544(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002D560);
 
-s32 func_8002D6E0(void)
+s32 func_8002D6E0(int unused)
 {
     return 0;
 }
@@ -2564,9 +2564,6 @@ void func_800301A8(void)
     D_800BCEA1 = 0xFF;
 }
 
-/* PROTO: func_8002DE24 is defined with a short value; this caller passes it zero-extended */
-#define SET_PITCH(i, p) ((int (*)(int, u16))func_8002DE24)(i, p)
-
 /* Updates the three engine sounds from the flight state: starts them on the
  * first call, then sets each one's pitch and stereo volume. Retail keeps v0
  * live to the exit, so it is not a void function, though it sets no value. */
@@ -2592,17 +2589,17 @@ s32 func_800301F0(FlightAudio *arg0)
         D_800BCEA0++;
     }
     if (D_800BCEA3 != 0xFF) {
-        SET_PITCH(D_800BCEA3, func_8002E64C(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
+        func_8002DE24(D_800BCEA3, func_8002E64C(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
         t = (s16)arg0->throttle >> 2;
         func_8002DEC8(D_800BCEA3, SOUNDS[D_800BCEA6].left + t, SOUNDS[D_800BCEA6].right + t);
     }
     if (D_800BCEA2 != 0xFF) {
-        SET_PITCH(D_800BCEA2, func_8002E64C(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
+        func_8002DE24(D_800BCEA2, func_8002E64C(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
         t = arg0->fA << 2;
         func_8002DEC8(D_800BCEA2, SOUNDS[D_800BCEA5].left - t, SOUNDS[D_800BCEA5].right + t);
     }
     if (D_800BCEA1 != 0xFF) {
-        SET_PITCH(D_800BCEA1, func_8002E64C(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
+        func_8002DE24(D_800BCEA1, func_8002E64C(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
         t = abs(arg0->fC) << 3;
         v = arg0->f4 - 0x200000;
         if (v < 0) {

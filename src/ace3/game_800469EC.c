@@ -105,7 +105,6 @@ void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
 s32 func_8004409C(s32 arg0);
 s32 func_80044360(s32 arg0, VECTOR *arg1);
 s32 func_80044474(s32 arg0, VECTOR *arg1);
-void func_8002F19C(s32 arg0, s32 arg1);
 void appendMessageLine(MessageLine *arg0);
 void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
@@ -333,7 +332,6 @@ s32 func_8004A018(s32);
 s32 stepTurnAndApproach(s32);
 void func_8004B88C(s32);
 void func_80044A6C(s32);
-void func_80044C28(s32);
 
 void func_8004701C(void)
 {

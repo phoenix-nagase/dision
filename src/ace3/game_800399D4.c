@@ -2073,7 +2073,7 @@ void func_80041654(void)
         D_800BCFD4.f0 = 1;
 }
 
-u8 func_80041670(void)
+s32 func_80041670(void)
 {
     return D_800BCFD4.f0;
 }
