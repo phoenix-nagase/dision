@@ -620,13 +620,13 @@ void func_80069D88(Unk800BD080_C8 *entry)
     if (entry->f0 & 4)
     {
         char *q = (char *)entry + 0x1C;
-        func_80080F10((int)q, 0);
+        func_80080F10(q, 0);
         func_8002F3C0(0x25, q, 0);
     }
     else
     {
         char *r = (char *)entry + 0x1C;
-        func_80080F10((int)r, 0);
+        func_80080F10(r, 0);
         if ((entry->f70 & 0x3F) < 2)
         {
             func_8002F3C0(0x1C, r, 0);
@@ -655,11 +655,11 @@ void func_80069EC0(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4) {
         int *arg = &entry->f1C;
-        func_80080F10((int)arg, 1);
+        func_80080F10(arg, 1);
         func_8002F3C0(0x1D, arg, 0);
     } else {
         int *q = &entry->f1C;
-        func_80080F10((int)q, 1);
+        func_80080F10(q, 1);
         if ((entry->f70 & 0x3F) < 2) {
             func_8002F3C0(0x1C, q, 0);
         }
@@ -1377,7 +1377,6 @@ void func_8006B110(void)
 }
 
 void func_800800E0(void *a0, int a1);
-void func_800804B8(int x, int a1, int a2);
 void func_8007E900(void *a0);
 
 /* Advances the 128 shots of the pool at 0x15D0 by one frame, in five passes.
@@ -1631,7 +1630,7 @@ void func_8006B504(void)
         } else if (f & 0x200) {
             kind = 5;
         }
-        func_800804B8((int)&at, D_800BD0C4, kind);
+        func_800804B8(&at, D_800BD0C4, kind);
     }
     box = &D_800BCE54->bounds;
     grid = &D_800BCE54->f244;
@@ -1722,7 +1721,7 @@ void func_8006B504(void)
                 } else if (f & 0x200) {
                     kind = 5;
                 }
-                func_800804B8((int)&hit, D_800BD0C4, kind);
+                func_800804B8(&hit, D_800BD0C4, kind);
             } else {
                 int cx0, cz0, cx1, cz1;
                 int cell0, cell1;
@@ -1812,7 +1811,7 @@ void func_8006B504(void)
                 } else if (f & 0x200) {
                     kind = 5;
                 }
-                func_800804B8((int)&hit, D_800BD0C4, kind);
+                func_800804B8(&hit, D_800BD0C4, kind);
             }
         }
     }

@@ -1064,3 +1064,24 @@ Each returns the next cursor. Mode zero skips 0x8005E40C when the flag
 at +0x39E is set, then passes the resulting cursor through the rectangle
 and border draws. Preserve full pointers when moving this code to a
 host with wider pointers. The offsets describe the target layout.
+
+## Position effect playback
+
+The dispatcher at 0x8007F9E8 clears the low 12 bits of each coordinate
+before calling the effect. A negative coordinate between -4096 and -1
+therefore plays back as -4096. Immediate calls use unquantized positions.
+Keep the selector separate from the position pointer.
+
+| Selector | Parameters in the recorded words (numbered from zero) |
+| --- | --- |
+| 0, 3, 4 | Word 2 bits 4–11 |
+| 1 | Word 2 bits 0–3 and 4–11 |
+| 2 | Word 1 bits 8–11 |
+| 5 | Word 2 bits 4–11, with bit 4 choosing between two XYZ callbacks |
+| 6 | Word 2 bits 4–11 and word 1 bits 8–11 |
+
+The selector 2 recorder at 0x8008276C skips both recording and drawing
+when stage flag 0x100 is set. The effect at 0x80082594 tests only the
+low bit of the parameter. The draw at 0x80085204 passes different views
+of the same work area to its helpers. Preserve their relative offsets
+when changing the layout for a host build.

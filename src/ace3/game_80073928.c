@@ -742,7 +742,7 @@ void func_800763CC(void)
     D_800BD094->f8 = 0;
     a0 |= 0x1000;
     D_800BD094->f0 = a0;
-    ((void (*)(int))func_800301A8)(a0); /* PROTO: the definition takes no argument */
+    func_800301A8();
 }
 
 void func_80076408(void)

@@ -4645,7 +4645,7 @@ void func_80064400(Unk80063E4C *arg0, s32 arg1)
         (unsigned short)(p[2] + 2) < 5)
         return;
 
-    ((void (*)(void *, s32))func_8006466C)(arg0, 0); /* PROTO: the definition takes no arguments */
+    func_8006466C(arg0, 0);
 }
 
 s32 projectSight(Unk80063E4C *ctx, int unused)
@@ -4700,7 +4700,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     return 0;
 }
 
-void func_8006466C(void)
+void func_8006466C(Unk80063E4C *ctx, s32 unused)
 {
     MATRIX m0;
     MATRIX m1;

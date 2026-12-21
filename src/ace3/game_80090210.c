@@ -90,7 +90,7 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
 #undef SET_LIGHT_IR
 
 /* The record func_8009044C draws. */
-typedef struct {
+typedef struct Unk8009044C {
     s32 f0;
     s16 f4;
     char pad6[2];
