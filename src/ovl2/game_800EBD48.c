@@ -359,9 +359,9 @@ void func_800ED000(int a0, int a1, int a2, int a3, short arg4)
     s1 = func_80027410(0x9000);
     if (*(int *)a0 == 0x1A7A6C55) {
         func_800AFD08(a0, s1);
-        func_80027084(s1, (short)a1, (short)a2, (short)a3, arg4);
+        uploadTimAt((u_long *)s1, (short)a1, (short)a2, (short)a3, arg4);
     } else {
-        func_80027084(a0, (short)a1, (short)a2, (short)a3, arg4);
+        uploadTimAt((u_long *)a0, (short)a1, (short)a2, (short)a3, arg4);
     }
     func_800A8194(0);
     func_80027538(s1);

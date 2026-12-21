@@ -54,7 +54,6 @@ typedef struct { u8 bytes[8]; } StartupBytes;
 extern u8 D_800BCB7C[];
 Unk800BCB84_C8 D_800BCB74[2];
 Unk800BCE48 *D_800BCE48;
-Unk800BCB84 *D_800BCB84;
 
 int func_800A2D28(int mode);
 void func_80025BC8(void);
@@ -225,7 +224,7 @@ void presentGameFrame(void)
     p->f24 = p->f24 + 1;
 }
 
-void func_80026E84(void);
+void pollGamePads(void);
 void func_80028C24(void *, void *, void *);
 void func_8002E1F4(void);
 int func_80026350(void);
@@ -243,7 +242,7 @@ int main(void)
     for (;;) {
         func_80025BC8();
         beginGameFrame();
-        func_80026E84();
+        pollGamePads();
         p = (char *)D_800BCE60;
         func_80028C24(D_800BCE60->padInput, &D_800BCE60->input, p + 0x15C);
         func_8002E1F4();

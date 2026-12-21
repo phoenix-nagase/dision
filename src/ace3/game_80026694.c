@@ -5,19 +5,20 @@
 #include "psyq/libapi.h"
 #include "psyq/libgpu.h"
 
-/* Used by this file alone; defined in another (a common in commons.c). */
-static TextQueue textQueueStorage;
+/* Contiguous BSS. Separate .lcomm objects would insert 12 bytes of padding.
+ * The formatter writes backwards from the next object's start at 800C1350. */
+static struct {
+    TextQueue queue;
+    char digits[0x44];
+} textQueueStorage;
 TextQueue *textQueue;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(textQueueStorage) == 0xE68, "text and digit storage");
 _Static_assert(sizeof(TextQueue) == 0xE24, "glyph queue extent");
 #endif
-Unk800BCB84 *D_800BCB84;
 extern Unk800B01D4 D_800B01D4[];
-extern char D_80010030[];
-extern char D_80010048[];
-s32 D_800BCE68;
-extern Unk80010124 D_80010124[];
+u32 textCursor;
 
 int printf(const char *fmt, ...);
 
@@ -94,29 +95,238 @@ s32 func_800267F0(u8 *arg0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_8002685C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026BA4);
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u8 f4;
+    u8 f5;
+    u8 f6;
+    u8 f7;
+    u16 f8;
+    u16 mode;
+    u8 device;
+    u8 status;
+    u16 held;
+    u16 pressed;
+    u16 f12;
+    u16 f14;
+    u16 f16;
+    u16 f18;
+} PadSample;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80026E84);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(PadSample) == 26, "input stride");
+_Static_assert(__builtin_offsetof(GamePadSlot, retry) == 14, "pad retry flag");
+#endif
+
+int func_8002685C(GamePadSlot *slot);
+
+void decodePadPacket(u16 *packet, GamePadSlot *slot)
+{
+    PadSample *sample;
+    u16 header;
+    u16 buttons;
+    u16 previous;
+    unsigned first;
+    u16 second;
+    u8 buf[2];
+
+    sample = (PadSample *)slot->input;
+    header = *packet;
+    packet++;
+    sample->status = 0;
+    if (sample->device == 0 && (~header & 0xFF) == 0xFF) {
+        if (!func_8002685C(slot)) {
+            header = 0;
+            sample->status = 2;
+        }
+    } else if (slot->retry != 0) {
+        if (!func_8002685C(slot))
+            sample->status = 2;
+        else
+            slot->retry = 0;
+    }
+    if ((~header & 0xFF) == 0xFF) {
+        header = header >> 8;
+        if (sample->device != 0) {
+            if (sample->mode != 0) {
+                PadGetState(slot->id);
+                if (PadInfoMode(slot->id, 2, 0) != sample->mode) {
+                    header = 0;
+                    sample->status = 4;
+                    slot->state = 1;
+                    slot->retry = 1;
+                }
+            }
+        }
+        sample->device = header;
+        buttons = *packet;
+        previous = sample->held;
+        buttons = ~buttons;
+        sample->held = buttons;
+        sample->pressed = buttons & ~previous;
+        packet++;
+        switch (header) {
+        case 0x23:
+        case 0x53:
+        case 0x73:
+            first = packet[0];
+            second = packet[1];
+            sample->f12 = first >> 8;
+            sample->f14 = first & 0xFF;
+            sample->f16 = (u16)second >> 8;
+            sample->f18 = second & 0xFF;
+            return;
+        case 0x12:
+            first = packet[0];
+            buf[0] = first >> 8;
+            buf[1] = first;
+            sample->f12 = (signed char)buf[0];
+            sample->f14 = (signed char)buf[1];
+            sample->f16 = sample->f16 + sample->f12;
+            sample->f18 = sample->f18 + sample->f14;
+            return;
+        case 0x63:
+            first = packet[0];
+            second = packet[1];
+            sample->f18 = 0;
+            sample->f16 = 0;
+            sample->f12 = first;
+            sample->f14 = second;
+            return;
+        case 0xE3:
+            first = packet[0];
+            second = packet[1];
+            sample->f18 = 0;
+            sample->f16 = first - sample->f12;
+            sample->f12 = first;
+            sample->f14 = second;
+            return;
+        case 0x41:
+        case 0x43:
+        default:
+            break;
+        }
+    } else {
+        sample->status = 1;
+        if (sample->device != 0)
+            sample->status = 8;
+        slot->state = 0;
+        sample->f0 = 0;
+        sample->f1 = 0;
+        sample->f7 = 0;
+        sample->f6 = 0;
+        sample->f5 = 0;
+        sample->f4 = 0;
+        sample->f3 = 0;
+        sample->f2 = 0;
+        sample->f8 = 0;
+        sample->mode = 0;
+        sample->device = 0;
+        sample->pressed = 0;
+        sample->held = 0;
+    }
+    sample->f18 = 0;
+    sample->f16 = 0;
+    sample->f14 = 0;
+    sample->f12 = 0;
+}
+
+/* A multitap sends a header and four eight-byte packets. On a direct
+ * connection invalidate the other three slots so old inputs are cleared. */
+void pollGamePads(void)
+{
+    int i;
+    u16 *packet;
+    u16 header;
+
+    if (!PadChkVsync())
+        return;
+    i = 0;
+
+    packet = (u16 *)D_800BCB84->raw[0];
+    header = *packet;
+    if ((~header & 0xFF) == 0xFF && (header >> 8) == 0x80) {
+        packet++;
+        while (i < 4) {
+            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            packet += 4;
+        }
+    } else {
+        decodePadPacket(packet, &D_800BCB84->slots[i++]);
+        packet += 4;
+        while (i < 4) {
+            *packet = 0xFFFF;
+            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            packet += 4;
+        }
+    }
+
+    packet = (u16 *)D_800BCB84->raw[1];
+    header = *packet;
+    if ((~header & 0xFF) == 0xFF && (header >> 8) == 0x80) {
+        packet++;
+        while (i < 8) {
+            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            packet += 4;
+        }
+    } else {
+        decodePadPacket(packet, &D_800BCB84->slots[i++]);
+        packet += 4;
+        while (i < 8) {
+            *packet = 0xFFFF;
+            decodePadPacket(packet, &D_800BCB84->slots[i++]);
+            packet += 4;
+        }
+    }
+}
 
 void func_80027064(void)
 {
     PadStopCom();
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010030);
+const char timOpenError[] = "Can't open TIM [%08x]\n";
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010048);
+const char timReadError[] = "Can't read TIM [%08x]\n";
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027084);
+void uploadTimAt(u_long *addr, short x, short y, short clutX, short clutY)
+{
+    TIM_IMAGE tim;
+    RECT rect;
+
+    if (OpenTIM(addr) != 0) {
+        printf(timOpenError, *addr);
+    }
+    if (ReadTIM(&tim) == 0) {
+        printf(timReadError, *addr);
+    }
+    if (tim.caddr != 0) {
+        rect = *tim.crect;
+        rect.x = clutX;
+        rect.y = clutY;
+        tim.crect = &rect;
+        LoadImage(tim.crect, tim.caddr);
+    }
+    if (tim.paddr != 0) {
+        rect = *tim.prect;
+        rect.x = x;
+        rect.y = y;
+        tim.prect = &rect;
+        LoadImage(tim.prect, tim.paddr);
+    }
+}
 
 void uploadTim(void *tim)
 {
     TIM_IMAGE ti;
 
     if (OpenTIM((u_long *)tim))
-        printf(D_80010030, tim);
+        printf(timOpenError, tim);
     if (!ReadTIM(&ti))
-        printf(D_80010048, tim);
+        printf(timReadError, tim);
     if (ti.paddr)
         LoadImage(ti.prect, ti.paddr);
     if (ti.caddr)
@@ -130,9 +340,9 @@ void func_8002722C(void *arg0, s32 n)
 
     for (i = 0; i < n; i++) {
         if (OpenTIM(*(u_long **)arg0))
-            printf(D_80010030, *(u_long **)arg0);
+            printf(timOpenError, *(u_long **)arg0);
         if (!ReadTIM(&ti))
-            printf(D_80010048, *(u_long **)arg0);
+            printf(timReadError, *(u_long **)arg0);
         if (ti.paddr)
             LoadImage(ti.prect, ti.paddr);
         if (ti.caddr)
@@ -286,7 +496,7 @@ void initTextQueue(void)
 {
     TextQueue *g = textQueue;
 
-    D_800BCE68 = 0x100010;
+    textCursor = 0x100010;
     g->palettes[0] = 0x56140000;
     g->palettes[1] = 0x56540000;
     g->count = 0;
@@ -334,11 +544,13 @@ int queueText(int x, int y, char *str)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", queueDecimal);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80026694", D_80010124);
+typedef struct { char c[16]; } HexDigits;
+
+const HexDigits queueHexDigits = {"0123456789ABCDEF"};
 
 s32 queueHex(int x, int y, int val, int digits)
 {
-    Unk80010124 hex = D_80010124[0];
+    HexDigits hex = queueHexDigits;
     char buf[12];
     char *p;
     s32 i;
@@ -375,14 +587,90 @@ u32 *emitTextSprites(u32 *ot, u32 *prim)
     setlen(prim, 1);
     prim[1] = 0xE1000015;
     addPrim(ot, prim);
-    D_800BCE68 = 0x100010;
+    textCursor = 0x100010;
     textQueue->count = 0;
     return prim + 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027990);
+s32 func_8002877C(char *buf, char *fmt, void *ap);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027AE0);
+/* Both formatters read the o32 argument area immediately after fmt. */
+int queueTextAtf(int x, int initialY, char *fmt, ...)
+{
+    char buf[512];
+    char *ap;
+    int i;
+    int y;
+    int count;
+    int initialX;
+    int start;
+    int r;
+
+    y = initialY;
+    initialX = x;
+    ap = (char *)&fmt + 4;
+    count = func_8002877C(buf, fmt, ap);
+    i = 0;
+    start = i;
+    for (; i < count; i++) {
+        unsigned char c = buf[i];
+        switch (c) {
+        case '\n':
+            buf[i] = 0;
+            queueText(x, y, buf + start);
+            start = i + 1;
+            y += 6;
+            x = (short)initialX;
+            break;
+        case '\t':
+            buf[i] = 0;
+            r = queueText(x, y, buf + start);
+            start = i + 1;
+            x += ((((short)((short)(r - x) / 6) + 4) >> 2) << 2) * 6;
+            break;
+        }
+    }
+    r = queueText(x, y, buf + start);
+    return (r & 0xFFFF) | ((u32)y << 16);
+}
+
+int queueTextf(char *fmt, ...)
+{
+    char buf[512];
+    char *ap;
+    int len;
+    int x, y;
+    int i, start;
+    unsigned short ret;
+    unsigned char c;
+
+    ap = (char *)&fmt + 4;
+    x = textCursor & 0xFFFF;
+    y = textCursor >> 16;
+    len = func_8002877C(buf, fmt, ap);
+    start = 0;
+    for (i = 0; i < len; i++) {
+        c = buf[i];
+        switch (c) {
+        case '\n':
+            buf[i] = 0;
+            queueText(x, y, buf + start);
+            start = i + 1;
+            y += 6;
+            x = 0x10;
+            break;
+        case '\t':
+            buf[i] = 0;
+            ret = (unsigned short)queueText(x, y, buf + start);
+            start = i + 1;
+            x += ((((ret - x) / 6 + 4) >> 2) << 2) * 6;
+            break;
+        }
+    }
+    ret = (unsigned short)queueText(x, y, buf + start);
+    textCursor = ret | ((u32)y << 16);
+    return textCursor;
+}
 
 s32 func_80027C24(s32 c, u8 **pp)
 {
@@ -390,13 +678,72 @@ s32 func_80027C24(s32 c, u8 **pp)
     return c;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027C3C);
+char *formatInteger(unsigned long long value, int flags, int precision, int base, int *outLen, char *digits)
+{
+    char *p = textQueueStorage.digits + sizeof(textQueueStorage.digits);
+    int bits;
+    int mask;
+
+    switch (base) {
+    case 2:
+        bits = 1;
+        mask = bits;
+        break;
+    case 8:
+        bits = 3;
+        mask = 7;
+        break;
+    case 16:
+        bits = 4;
+        mask = 15;
+        break;
+    default:
+        bits = 0;
+        mask = bits;
+        break;
+    }
+
+    if (precision) {
+        if (flags & 4) {
+            if (bits) {
+                do {
+                    *--p = digits[value & mask];
+                    value >>= bits;
+                } while (value);
+            } else {
+                do {
+                    unsigned long long q = value / base;
+                    unsigned int r = value - q * base;
+                    *--p = digits[r];
+                    value = q;
+                } while (value);
+            }
+        } else {
+            unsigned int v = (unsigned int)value;
+            if (bits) {
+                do {
+                    *--p = digits[v & mask];
+                    v >>= bits;
+                } while (v);
+            } else {
+                do {
+                    unsigned int q = v / base;
+                    unsigned int r = v - q * base;
+                    *--p = digits[r];
+                    v = q;
+                } while (v);
+            }
+        }
+    }
+
+    *outLen = textQueueStorage.digits + sizeof(textQueueStorage.digits) - p;
+    return p;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80026694", func_80027E80);
 
 extern u8 D_800BCA55[];
 extern char D_800BCB9C[];
-char *func_80027C3C(unsigned long long val, s32 flags, s32 prec, s32 base, s32 *len, char *digits);
 s32 func_80027E80(void *st, char *s, s32 flags, s32 sign, s32 width, s32 prec, s32 len);
 int strlen(char *);
 char *memchr(char *, int, int);
@@ -522,7 +869,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
                 uv = ARG(u32);
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x100;
-            str = func_80027C3C(uv, flags, prec, 16, &len, "0123456789ABCDEF");
+            str = formatInteger(uv, flags, prec, 16, &len, "0123456789ABCDEF");
             count += func_80027E80(st, str, flags, 0, width, prec, len);
             break;
         case 'p':
@@ -537,7 +884,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
                 uv = ARG(u32);
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x80;
-            str = func_80027C3C(uv, flags, prec, 16, &len, "0123456789abcdef");
+            str = formatInteger(uv, flags, prec, 16, &len, "0123456789abcdef");
             count += func_80027E80(st, str, flags, 0, width, prec, len);
             break;
         case 'o':
@@ -549,7 +896,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
                 uv = ARG(u32);
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x200;
-            str = func_80027C3C(uv, flags, prec, 8, &len, "0123456789abcdef");
+            str = formatInteger(uv, flags, prec, 8, &len, "0123456789abcdef");
             count += func_80027E80(st, str, flags, 0, width, prec, len);
             break;
         case 'b':
@@ -561,7 +908,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
                 uv = ARG(u32);
             if ((flags & 0x10) && uv != 0)
                 flags |= 0x400;
-            str = func_80027C3C(uv, flags, prec, 2, &len, "0123456789abcdef");
+            str = formatInteger(uv, flags, prec, 2, &len, "0123456789abcdef");
             count += func_80027E80(st, str, flags, 0, width, prec, len);
             break;
         case 'c':
@@ -578,7 +925,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
                 uv = (u16)ARG(s32);
             else
                 uv = ARG(u32);
-            str = func_80027C3C(uv, flags, prec, 10, &len, "0123456789abcdef");
+            str = formatInteger(uv, flags, prec, 10, &len, "0123456789abcdef");
             count += func_80027E80(st, str, flags, 0, width, prec, len);
             break;
         case 'D':
@@ -596,7 +943,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
                 sv = -sv;
                 sign = '-';
             }
-            str = func_80027C3C(sv, flags, prec, 10, &len, "0123456789abcdef");
+            str = formatInteger(sv, flags, prec, 10, &len, "0123456789abcdef");
             count += func_80027E80(st, str, flags, sign, width, prec, len);
             break;
         case 's':

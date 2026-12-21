@@ -7,7 +7,7 @@
 #include "../psyq/libgpu.h"
 
 extern void (*D_8010B9F0[])(void);
-extern void func_80027084(int, short, short, short, short);
+extern void uploadTimAt(u_long *, short, short, short, short);
 extern void uploadTim(void *tim);
 extern int func_8002722C(int *, int);
 extern int relocateOffsetList(int);

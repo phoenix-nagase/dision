@@ -327,7 +327,7 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
       - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
-      - {start: 0xACE40, type: bss, vram: 0x800C130C, name: after_text}
+      - {start: 0xACE40, type: bss, vram: 0x800C1350, name: after_text}
       - {start: 0xACE40, type: .bss, vram: 0x800C1408, name: cd_buffers}
       - {start: 0xACE40, type: .bss, vram: 0x800C5408, name: stream_cursor}
       - {start: 0xACE40, type: bss, vram: 0x800C544C, name: after_stream_cursor}

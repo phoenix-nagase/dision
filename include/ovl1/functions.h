@@ -6,7 +6,7 @@
 #include "structs.h"
 #include "psyq/kernel.h"
 
-extern void func_80027084(void *, short, short, short, short);
+extern void uploadTimAt(u_long *, short, short, short, short);
 extern void uploadTim(void *tim);
 extern s32 relocateOffsetList(char *);
 extern s32 func_80027410(s32);
