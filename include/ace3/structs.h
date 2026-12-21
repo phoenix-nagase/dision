@@ -614,7 +614,7 @@ typedef struct {
 typedef struct { char pad28[0x28]; Unk800BCE54_28 *f28; } Unk800797FC_54;
 
 typedef struct {
-    void (*f[4])(int, int);
+    void (*f[4])(int *, int);
 } Unk80083C3C;
 
 typedef struct {
@@ -645,6 +645,20 @@ typedef struct {
     s32 fA8C[3];
 } Unk800BCF90_600;
 
+typedef struct { u8 data[20]; } EffectParams;
+
+/* A slot of the pool at 0x3968 of Unk800BCF90 (allocateEffectSlot hands one out). */
+typedef struct {
+    s16 f0;
+    s16 f2;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+} Unk800BCF90_3968;
+
 typedef struct {
     char pad0[0x5C8];
     s32 f5C8;
@@ -658,9 +672,9 @@ typedef struct {
     s32 f36C4;
     char pad36C8[0x280];
     s32 f3948[2];
-    char pad3950[0x14];
+    EffectParams params;
     s32 f3964;
-    char pad3968[0x1C0];
+    Unk800BCF90_3968 f3968[16];
     s32 f3B28;
 } Unk800BCF90;
 
@@ -687,17 +701,6 @@ typedef struct {
     s32 f14;
 } Unk8009351C;
 
-/* A slot of the pool at 0x3968 of Unk800BCF90 (func_80082FF0 hands one out). */
-typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-} Unk800BCF90_3968;
 
 /* What func_80093944 fills a slot from. */
 typedef struct {
@@ -1280,7 +1283,7 @@ typedef struct { u_long f0; u_long f4; Unk800BCFBC_8 f8[0x40]; Unk800BCFBC_408 f
 
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
 
-typedef struct { void (*f[4])(); } Fns_80081BC8;
+typedef struct { void (*f[4])(s32 *, s32 *); } Fns_80081BC8;
 
 typedef struct {
     int f0;
@@ -1403,7 +1406,7 @@ typedef struct {
 /* The 0x14-byte records func_80066C80 walks, until one has no f10. */
 typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f10; } Unk80066C80;
 
-/* The first argument of func_8007995C, func_8007A060 and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
+/* The first argument of func_8007995C, aimCameraAtTarget and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
 typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
 typedef struct { Unk8007A260_A0 *f0; s32 f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 
@@ -1625,7 +1628,7 @@ typedef struct {
     s32 x, y, z;
 } V3_800711FC;
 
-typedef struct { int w[21]; } Tbl80089BB4;
+typedef struct { void (*w[21])(int, int, int); } Tbl80089BB4;
 
 typedef struct {
     unsigned char a;

@@ -1853,7 +1853,6 @@ void func_80037E50(void);
 void func_80076290(void);
 void func_800762B0(void);
 void func_800762F0(int arg);
-int func_8007953C(void);
 int func_800304CC(void);
 void func_80042524(void);
 void func_8004596C(void);
@@ -1885,7 +1884,7 @@ s32 func_800371C4(void)
             } else {
                 func_800762D0();
             }
-            func_8007953C();
+            restorePlayerCameraMode();
         }
         if (func_8006CB30() & 0x7000) {
             D_800BCEB4->f29 = 9;
@@ -1900,7 +1899,7 @@ s32 func_800371C4(void)
             } else {
                 func_80076274();
             }
-            func_800794D8(D_800BCE60->f39F);
+            setPlayerCameraMode(D_800BCE60->f39F);
             func_80032F18(4, D_800BCE54->f8);
             D_800BCE60->f0 &= ~0x10000000;
             selectDisplayMessage(((Unk800371C4 *)D_800BCEB0)->f48[D_800BCE54->f8]);
@@ -2101,7 +2100,7 @@ s32 func_800371C4(void)
                 func_80072780(&pose);
             }
             func_800762F0(0);
-            func_800794D8(D_800BCE60->f39F);
+            setPlayerCameraMode(D_800BCE60->f39F);
             func_80030464();
         }
         if (D_800BCE54->fC == 0x1E) {

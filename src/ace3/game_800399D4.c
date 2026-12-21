@@ -43,7 +43,6 @@ int D_800BCF64, D_800BCF70;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 int D_800BCC10, D_800BCC14, D_800BCC18;
-Unk800BCF90 *D_800BCF90;
 u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3);
 u_long *func_800939D4(u_long *ot, u_long *prim, int a2);
 u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);

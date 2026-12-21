@@ -1977,10 +1977,25 @@ void func_800793C4(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
     arg0->fE4 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_800794D8);
+void setPlayerCameraMode(int arg0)
+{
+    Unk800BCE54_28 *temp;
+    int flag;
 
-int func_8007953C(void) {
-    return func_800794D8(*(unsigned char *)((char *)D_800BCE60 + 0x39F));
+    temp = D_800BCE54->f28;
+    flag = temp->f50;
+    if (!(flag & 0x800)) {
+        int mode = 1;
+        if (arg0)
+            mode = 2;
+        func_800793C4(temp, mode, D_800BCE5C[0]);
+        func_80035740(1);
+    }
+}
+
+void restorePlayerCameraMode(void)
+{
+    setPlayerCameraMode(D_800BCE60->f39F);
 }
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80073928", D_8002474C);
@@ -2235,7 +2250,18 @@ s32 func_80079B1C(s32 *a0, s16 *a1, s32 *a2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80079CB0);
+s32 terrainHeightCorrection(s32 *pos)
+{
+    s16 normal[4];
+    s32 surface;
+    s32 t;
+    t = func_80079B1C(pos, normal, &surface);
+    t -= 0x84000;
+    t -= pos[1];
+    if (t < 0)
+        return t;
+    return 0;
+}
 
 void func_80079CFC(int *min, int *max, int *v)
 {
@@ -2308,7 +2334,28 @@ void func_80079DAC(Unk8007A260_A *a, s32 *b, s32 *c)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80079F2C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007A060);
+void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
+{
+    s32 delta[3];
+    s32 x, y, z;
+    s32 targetX, targetY, targetZ;
+    s32 *target;
+
+    target = camera->f0->f0;
+    targetX = target[0];
+    targetY = target[1];
+    x = position[0];
+    y = position[1];
+    z = position[2];
+    targetZ = target[2];
+    delta[0] = targetX - x;
+    delta[1] = targetY - y;
+    delta[2] = targetZ - z;
+    func_80031CD8(delta, (short *)(pose + 4));
+    pose[0] = position[0];
+    pose[1] = position[1];
+    pose[2] = position[2];
+}
 
 s32 func_8007A0F0(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 {
@@ -2375,7 +2422,7 @@ s32 func_8007A260(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         p->fC += a0->fC[2] << 5;
         p->f0 = 1;
     case 1:
-        func_8007A060(a0, &p->f4, &p->f4);
+        aimCameraAtTarget(a0, &p->f4, &p->f4);
         p->f1C++;
         if (p->f1C >= p->f20) {
             if (n > 0) {
@@ -2436,7 +2483,7 @@ int func_8007A8C4(Unk8007A260_A *a0, s32 *a1, s32 a2)
     a1[1] = a1[1] - (a0->fC[0] << 6);
     a1[2] = a1[2] - (a0->fC[1] << 6);
     a1[3] = a1[3] - (a0->fC[2] << 6);
-    func_8007A060(a0, p, p);
+    aimCameraAtTarget(a0, p, p);
     if (a1[9] & 8) {
         if (a1[9] & 4)
             *(s16 *)(a1 + 6) = a0->f0->f14;
@@ -2594,7 +2641,6 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
 }
 
 void func_8007867C(Unk800BCE54_28 *arg0);
-s32 func_80079CB0(s32 *pos);
 
 /* The pad word at 0x5E of the game state, still padding in Unk800BCE60. */
 #define PAD_WORD() (*(u16 *)((char *)D_800BCE60 + 0x5E))
@@ -2750,7 +2796,7 @@ void func_8007B438(Unk800BCE54_28 *arg0)
     if ((arg0->f0 & 0x800) && (~arg0->f0 & 0x1000)) {
         arg0->f0 &= ~0x800;
         if (~D_800BCE54->f0 & 0x10)
-            arg0->f8 += func_80079CB0(&arg0->f4);
+            arg0->f8 += terrainHeightCorrection(&arg0->f4);
         else
             func_80079CFC((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
     }
@@ -2858,7 +2904,23 @@ int func_8007CC6C(int ch, Unk800BD0B0_Msg *m)
     return ch;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007CDF8);
+int updateLastChannelMessage(int ch, Unk800BD0B0_Msg *m)
+{
+    u32 mask = D_800BD0B0->f12124;
+    Unk800BD0B0_Chan *c;
+    Unk800BD0B0_Msg *p;
+    if (ch < 0 || (~mask & (1U << ch)))
+        return -1;
+    c = &D_800BD0B0->f12128[ch];
+    p = &c->f108[(c->f0 - 1) & 31];
+    p->f0 = m->f0;
+    p->f4 = m->f4;
+    p->f8 = m->f8;
+    p->f10 = m->f10;
+    p->f14 = m->f14;
+    p->f18 = m->f18;
+    return ch;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007CEB0);
 
@@ -2948,7 +3010,19 @@ void func_8007DD58(int *a0, char *a1)
     *(short *)(a1 + 0x1C) = (a0[3] << 20) >> 18;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DDF4);
+int dispatchObjectMessage(int *s)
+{
+    char *recs = (char *)D_800BD0B8 + 0x18;
+    switch (((u32)*s >> 4) & 7) {
+    case 0:
+        func_8007DC3C((unsigned *)s, recs);
+        break;
+    case 1:
+        func_8007DD58(s, recs);
+        break;
+    }
+    return *s & 15;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DE64);
 
@@ -3442,4 +3516,11 @@ void func_8007F8E4(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F9CC);
+
+void func_8007F9CC(short a, short b)
+{
+    s32 *p = D_800BCF90->f3948;
+    p[0] = 1;
+    ((short *)p)[2] = a;
+    ((short *)p)[3] = b;
+}
