@@ -7,7 +7,6 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern void func_800313A8();
 
 void func_8007867C(Unk800BCE54_28 *arg0) {
     Unk800BCE54_28 *g;
@@ -76,5 +75,5 @@ void func_8007867C(Unk800BCE54_28 *arg0) {
             arg0->fB8 = z;
         }
     }
-    func_800313A8(&arg0->f14, &arg0->fB4, &arg0->f14);
+    func_800313A8((SVECTOR *)&arg0->f14, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->f14);
 }

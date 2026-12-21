@@ -42,7 +42,6 @@ extern int func_8002DDA8(int);
 extern int func_8002DE24(int, u16);
 extern short func_8002DE68(int);
 extern int func_8002DF40(unsigned, int, int);
-extern void func_80030F64(void *, short *);
 extern void func_800626E0(void *, void *);
 extern void func_80062BD4(void *, void *);
 extern void func_800637B0(void *, void *);

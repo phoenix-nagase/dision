@@ -276,15 +276,26 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     a0->f18.vz = ((SVECTOR *)(pos + 1))->vz;
 }
 
-s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, Unk800B3B94 *d, VECTOR *target)
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800B3E6C) == 0x14, "target record stride");
+_Static_assert(sizeof(Unk800B3EBC) == 0x10, "aircraft offset stride");
+_Static_assert(sizeof(TargetView) == 0x40, "target view");
+_Static_assert(sizeof(CamPose) == 0x18, "target delta");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "object position");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f18) == 0x18, "object rotation");
+_Static_assert(__builtin_offsetof(TargetView, delta) == 0x24, "relative position");
+_Static_assert(__builtin_offsetof(TargetView, delta.rot) == 0x34, "relative angles");
+#endif
+
+s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, CamPose *d, VECTOR *target)
 {
     s32 dx, dy, dz;
     s32 rx, ry, rz;
     s32 id;
 
-    dx = d->f0.vx >> 5;
-    dy = d->f0.vy >> 5;
-    dz = d->f0.vz >> 5;
+    dx = d->pos.vx >> 5;
+    dy = d->pos.vy >> 5;
+    dz = d->pos.vz >> 5;
     if (dx > 0x1000)
         dx = 0x1000;
     if (dx < -0x1000)
@@ -297,20 +308,20 @@ s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, Unk800B3B94 *d, VECTOR *
         dz = 0x1000;
     if (dz < -0x1000)
         dz = -0x1000;
-    rx = -d->f10.vx >> 6;
-    ry = -d->f10.vy >> 6;
-    rz = -d->f10.vz >> 6;
-    if (rx == 0 && d->f10.vx > 0)
+    rx = -d->rot.vx >> 6;
+    ry = -d->rot.vy >> 6;
+    rz = -d->rot.vz >> 6;
+    if (rx == 0 && d->rot.vx > 0)
         rx = -1;
-    if (rx == 0 && d->f10.vx < 0)
+    if (rx == 0 && d->rot.vx < 0)
         rx = 1;
-    if (ry == 0 && d->f10.vy > 0)
+    if (ry == 0 && d->rot.vy > 0)
         ry = -1;
-    if (ry == 0 && d->f10.vy < 0)
+    if (ry == 0 && d->rot.vy < 0)
         ry = 1;
-    if (rz == 0 && d->f10.vz > 0)
+    if (rz == 0 && d->rot.vz > 0)
         rz = -1;
-    if (rz == 0 && d->f10.vz < 0)
+    if (rz == 0 && d->rot.vz < 0)
         rz = 1;
     player->f18.vx += rx;
     player->f18.vy += ry;
@@ -754,8 +765,8 @@ void func_80076408(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80076428);
 
-/* Unk80076924 has no members yet for the position at 0, 4, 8 and the distance at 0x20, so those are written through a word view. */
-void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *out)
+/* Rotate both local offsets into world space and measure the difference. */
+void func_800765B0(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *offsetB, TargetView *out)
 {
     MATRIX m1;
     MATRIX m2;
@@ -763,43 +774,40 @@ void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *out
     SVECTOR sv2;
     VECTOR o1;
     VECTOR o2;
-    Unk800B3B94 *a = arg0;
-    Unk800B3B94 *b = arg2;
-    s32 *vb = (s32 *)arg3;
     s32 dx, dy, dz; /* FAKE(var): the second object's angles and the position deltas share these three; apart, the angles leave a1-a3 */
 
-    dx = b->f10.vx;
-    dy = b->f10.vy;
-    dz = b->f10.vz;
-    if (a->f10.vx - dx < 0x2000) {
+    dx = b->rot.vx;
+    dy = b->rot.vy;
+    dz = b->rot.vz;
+    if (a->rot.vx - dx < 0x2000) {
         dx -= 0x4000;
     }
-    if (a->f10.vx - dx > 0x2000) {
+    if (a->rot.vx - dx > 0x2000) {
         dx += 0x4000;
     }
-    if (a->f10.vy - dy < 0x2000) {
+    if (a->rot.vy - dy < 0x2000) {
         dy -= 0x4000;
     }
-    if (a->f10.vy - dy > 0x2000) {
+    if (a->rot.vy - dy > 0x2000) {
         dy += 0x4000;
     }
-    if (a->f10.vz - dz < 0x2000) {
+    if (a->rot.vz - dz < 0x2000) {
         dz -= 0x4000;
     }
-    if (a->f10.vz - dz > 0x2000) {
+    if (a->rot.vz - dz > 0x2000) {
         dz += 0x4000;
     }
-    out->f34 = dx - a->f10.vx;
-    out->f36 = dy - a->f10.vy;
-    out->f38 = dz - a->f10.vz;
-    func_80030778(&a->f10, &m1);
-    func_80030778(&b->f10, &m2);
-    sv1.vx = arg1[0] >> 6;
-    sv1.vy = arg1[1] >> 6;
-    sv1.vz = arg1[2] >> 6;
-    sv2.vx = vb[0] >> 6;
-    sv2.vy = vb[1] >> 6;
-    sv2.vz = vb[2] >> 6;
+    out->delta.rot.vx = dx - a->rot.vx;
+    out->delta.rot.vy = dy - a->rot.vy;
+    out->delta.rot.vz = dz - a->rot.vz;
+    func_80030778(&a->rot, &m1);
+    func_80030778(&b->rot, &m2);
+    sv1.vx = offsetA->vx >> 6;
+    sv1.vy = offsetA->vy >> 6;
+    sv1.vz = offsetA->vz >> 6;
+    sv2.vx = offsetB->vx >> 6;
+    sv2.vy = offsetB->vy >> 6;
+    sv2.vz = offsetB->vz >> 6;
     gte_SetRotMatrix(&m1);
     gte_ldv0(&sv1);
     gte_rtv0();
@@ -808,54 +816,56 @@ void func_800765B0(void *arg0, s32 *arg1, void *arg2, s32 arg3, Unk80076924 *out
     gte_ldv0(&sv2);
     gte_rtv0();
     gte_stlvnl(&o2);
-    dx = (b->f0.vx - a->f0.vx) >> 6;
-    dy = (b->f0.vy - a->f0.vy) >> 6;
-    dz = (b->f0.vz - a->f0.vz) >> 6;
+    dx = (b->pos.vx - a->pos.vx) >> 6;
+    dy = (b->pos.vy - a->pos.vy) >> 6;
+    dz = (b->pos.vz - a->pos.vz) >> 6;
     dx += o2.vx - o1.vx;
     dy += o2.vy - o1.vy;
     dz += o2.vz - o1.vz;
-    out->f24 = dx << 6;
-    out->f28 = dy << 6;
-    out->f2C = dz << 6;
+    out->delta.pos.vx = (u32)dx << 6;
+    out->delta.pos.vy = (u32)dy << 6;
+    out->delta.pos.vz = (u32)dz << 6;
     dx >>= 6;
     dy >>= 6;
     dz >>= 6;
-    ((s32 *)out)[0] = (o1.vx << 6) + a->f0.vx;
-    ((s32 *)out)[1] = (o1.vy << 6) + a->f0.vy;
-    ((s32 *)out)[2] = (o1.vz << 6) + a->f0.vz;
-    ((s32 *)out)[0] = (o1.vx << 6) + a->f0.vx;
-    ((s32 *)out)[1] = (o1.vy << 6) + a->f0.vy;
-    ((s32 *)out)[2] = (o1.vz << 6) + a->f0.vz;
+    out->pos.vx = ((u32)o1.vx << 6) + a->pos.vx;
+    out->pos.vy = ((u32)o1.vy << 6) + a->pos.vy;
+    out->pos.vz = ((u32)o1.vz << 6) + a->pos.vz;
+    /* Retail writes all three coordinates a second time at 0x8007688C. */
+    out->pos.vx = ((u32)o1.vx << 6) + a->pos.vx;
+    out->pos.vy = ((u32)o1.vy << 6) + a->pos.vy;
+    out->pos.vz = ((u32)o1.vz << 6) + a->pos.vz;
     if (abs(dx) + abs(dy) + abs(dz) > 0xB000) {
-        ((s32 *)out)[8] = 0x10000;
+        out->f20 = 0x10000;
     } else {
-        ((s32 *)out)[8] = func_80083F40(dx, dy, dz);
+        out->f20 = func_80083F40(dx, dy, dz);
     }
 }
 
-s32 func_80076924(char *arg0, s32 *arg1, s32 arg2, Unk80076924 *arg3)
+s32 func_80076924(Unk800BCE4C *player, Unk800B3E6C *target, Unk800B3EBC *local, TargetView *arg3)
 {
     s32 ret;
     s32 a;
     s32 b;
 
-    func_800765B0(&D_800BCE5C[arg1[0]]->f8, arg1 + 1, arg0 + 8, arg2, arg3);
-    a = abs(arg3->f34);
-    b = abs(arg3->f36);
+    func_800765B0((CamPose *)&D_800BCE5C[target->objectIndex]->f8, &target->offset,
+                  (CamPose *)&player->f8, &local->offset, arg3);
+    a = abs(arg3->delta.rot.vx);
+    b = abs(arg3->delta.rot.vy);
     ret = a < 0x16D;
     if (b >= 0x16D) {
         ret = 0;
     }
-    if (abs(arg3->f38) >= 0x16D) {
+    if (abs(arg3->delta.rot.vz) >= 0x16D) {
         ret = 0;
     }
-    if (abs(arg3->f24) > 0x32000) {
+    if (abs(arg3->delta.pos.vx) > 0x32000) {
         ret = 0;
     }
-    if (abs(arg3->f28) > 0x50000) {
+    if (abs(arg3->delta.pos.vy) > 0x50000) {
         ret = 0;
     }
-    if (abs(arg3->f2C) > 0x96000) {
+    if (abs(arg3->delta.pos.vz) > 0x96000) {
         ret = 0;
     }
     return ret;
@@ -987,7 +997,6 @@ void func_80076FA4(void) {
     }
 }
 
-void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 
 void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 buttons)
@@ -1269,7 +1278,6 @@ void func_800779C8(s32 *a0, s32 n, short *out)
     }
 }
 
-void func_800313A8(SVECTOR *a, SVECTOR *b, SVECTOR *c);
 
 /* The distance between two values, each side written out as the game has it (no abs). */
 #define ADIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))

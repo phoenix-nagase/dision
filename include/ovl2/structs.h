@@ -481,7 +481,9 @@ typedef struct {
     int fE4;
     char padE8[0xF4 - 0xE8];
     int fF4;
-    char padF8[0x108 - 0xF8];
+    char padF8[4];
+    s32 fFC;
+    SVECTOR f100;
     int f108;
     char pad10C[0x118 - 0x10C];
     int f118;
