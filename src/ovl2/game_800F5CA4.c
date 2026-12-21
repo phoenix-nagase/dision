@@ -38,7 +38,6 @@ extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
 extern char D_800CD688[];
 extern int func_8002C580(int);
-extern void func_8002C8D8(int, int, void (*)(s32));
 extern void func_8002C6F4(int);
 extern void func_8002C71C(int);
 extern Ovl2Unk80112E14 *D_80112E14;
@@ -440,7 +439,6 @@ int *func_800F6774(int *p, int mode) {
 
 extern void func_800F5018(void);
 extern void func_800F56D8(void);
-extern void func_800F5834(void);
 extern void func_800F59B4(void);
 extern int func_800F5A24(void);
 extern int func_800F5388(int);
@@ -502,7 +500,7 @@ int func_800F6848(void)
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
     func_800F5018();
     func_800F56D8();
-    func_800F5834();
+    drawMenuTimer();
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 0);
     OVL2_GS->f274 = func_800F5388(OVL2_GS->f274);
     OVL2_GS->f274 = func_800F4DF0(OVL2_GS->f274);
@@ -745,7 +743,7 @@ void func_800F7524(int a, int b)
     switch (a) {
     case 1:
         if (r == 0) {
-            func_8002C8D8(OVL2_SN->f1018 + (b * 3 << 2), 1, 0);
+            func_8002C8D8((u8 *)OVL2_SN->f1018 + (b * 3 << 2), 1, 0);
             OVL2_SN->f4 = OVL2_SN->f8;
             OVL2_SN->f0 |= 1;
         }
@@ -765,7 +763,7 @@ void func_800F7524(int a, int b)
     if (OVL2_SN->f4 != OVL2_SN->f8 || (r == 0 && (OVL2_SN->f0 & 1))) {
         if (r < 2 && !(OVL2_CX->f128 & 0xC) && a == 0) {
             func_8002C71C(0);
-            func_8002C8D8(OVL2_SN->f1018 + (OVL2_SN->f8 * 3 << 2), 1, 0);
+            func_8002C8D8((u8 *)OVL2_SN->f1018 + (OVL2_SN->f8 * 3 << 2), 1, 0);
             OVL2_SN->f4 = OVL2_SN->f8;
             OVL2_SN->f0 |= 1;
             OVL2_SN->f0 &= ~2;

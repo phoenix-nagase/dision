@@ -1270,6 +1270,12 @@ extern void func_8002CC44(s32, s32, s32);
 typedef struct {
     short x, y, w, h;
 } Ovl2Box;
+typedef struct {
+    u16 id;
+    u16 f2, f4, f6;
+    int f8;
+} PictureRequest;
+
 /* D_80112DB0 as the picture setup uses it: text flag, picture count, screen and texture boxes. */
 typedef struct {
     char pad0[0xF38];
@@ -1280,7 +1286,13 @@ typedef struct {
     Ovl2Box uvs[4];
     char pad1694[4];
     int f1698;
+    PictureRequest request;
 } Ovl2PictView;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2PictView, request) == 0x169C, "picture request");
+_Static_assert(sizeof(PictureRequest) == 12, "picture request size");
+#endif
 #define OVL2_PIC ((Ovl2PictView *)D_80112DB0)
 
 void func_800F0244(short kind)
@@ -1457,11 +1469,29 @@ void func_800F0244(short kind)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F072C);
+int queuePictureRequest(void)
+{
+    Ovl2PictView *p = OVL2_PIC;
+    PictureRequest *q;
+
+    if (p->f1698 == 0)
+        return 0;
+    q = &p->request;
+    if (OVL2_GS->f12C == 0)
+        q->id = 0x912;
+    else
+        q->id = OVL2_GS->f12C;
+    q->f2 = 0;
+    q->f4 = 0;
+    q->f6 = 0;
+    q->f8 = 0;
+    func_8002C8D8(q, 1, 0);
+    return 1;
+}
 
 int func_800F07B0(void)
 {
-    if (*(int *)((char *)D_80112DB0 + 0x1698) == 0)
+    if (OVL2_PIC->f1698 == 0)
     {
         return 0;
     }
@@ -1685,7 +1715,7 @@ int func_800F1430(void)
 void func_800F16C4(void *arg)
 {
     func_800EE9E4();
-    *(int *)((char *)D_80112DB0 + 0x1698) = 1;
+    OVL2_PIC->f1698 = 1;
     switch (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f0) {
     case 0x174:
     case 0x16A:
@@ -1700,15 +1730,15 @@ void func_800F16C4(void *arg)
         ((Ovl2Gs *)D_80112DC4)->f12C = 0x915;
         break;
     default:
-        *(int *)((char *)D_80112DB0 + 0x1698) = 0;
+        OVL2_PIC->f1698 = 0;
         break;
     }
-    if (func_800F072C() != 0) {
+    if (queuePictureRequest() != 0) {
         func_800DEDF0(0, *(int *)((char *)D_80112DB0 + 0xF30) | 0x800000);
         func_800DEE08(3, 1, 0, 0xA);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x32) = 0;
     }
-    if (*(int *)((char *)D_80112DB0 + 0x1698) != 0)
+    if (OVL2_PIC->f1698 != 0)
         func_8002DB4C(0x37);
     ((Ovl2Gs *)D_80112DC4)->f86 = 7;
     *(int *)((char *)D_80112DB0 + 0xF44) = 0xB4;
@@ -1725,14 +1755,14 @@ int func_800F1848(void)
 
     r = func_800DEE84(3);
     func_800EE9E4();
-    if (DB0_INT(0x1698) != 0) {
+    if (OVL2_PIC->f1698 != 0) {
         if (func_8002B59C() == 0) {
             if (DB0_INT(0xF44) > 0) {
                 DB0_INT(0xF44)--;
                 return 0;
             }
         }
-        if (DB0_INT(0x1698) != 0) {
+        if (OVL2_PIC->f1698 != 0) {
             if (func_8002CAE4(*(int *)((char *)D_80112DC4 + 0x12C)) == -1) {
                 func_800DEE08(3, 3, -1, -1);
             } else if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
@@ -1801,7 +1831,7 @@ int func_800F1B8C(void *arg)
     q->f12C = D_8010B400[**(short **)(p + 0x189C)].f;
     ((Unk80112DB0 *)p)->f10 = 0;
     func_8002CC44(D_8010B400[**(short **)(p + 0x189C)].f4, q->fB0, q->fB4);
-    if (func_800F072C()) {
+    if (queuePictureRequest()) {
         ((Ovl2Gs *)D_80112DC4)->f86 = 10;
         *(int *)((char *)D_80112DB0 + 0xF44) = 0xB4;
     } else {
@@ -1956,7 +1986,7 @@ int func_800F2240(void *arg)
         return 1;
     {
         func_800DEDF0(0, *(int *)((char *)D_80112DB0 + 0xF30));
-        *(int *)((char *)D_80112DB0 + 0x1698) = 1;
+        OVL2_PIC->f1698 = 1;
         switch (D_8010B400[*(short *)(*(int *)((char *)D_80112DB0 + 0x189C) - 4)].f0) {
         case 0x10E:
         case 0x14B:
@@ -1967,10 +1997,10 @@ int func_800F2240(void *arg)
             ((Ovl2Gs *)D_80112DC4)->f12C = 0x916;
             break;
         default:
-            *(int *)((char *)D_80112DB0 + 0x1698) = 0;
+            OVL2_PIC->f1698 = 0;
             break;
         }
-        if (func_800F072C() != 0) {
+        if (queuePictureRequest() != 0) {
             func_800DEDF0(0, 0x808000);
             func_800DEE08(3, 1, 0, 0xA);
             *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x32) = 1;
@@ -2895,7 +2925,25 @@ void func_800F56D8(void)
 }
 #undef LISTS
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5834);
+void drawMenuTimer(void)
+{
+    u8 fraction;
+    int ticks;
+    short seconds;
+    unsigned char *p;
+
+    ticks = *(unsigned short *)(D_800BCE60 + 0x3BA);
+    p = D_80112E04;
+    if (p[0] == 0)
+        fraction = 0;
+    else if (*(short *)(p + 2) < ticks / 30)
+        fraction = func_800ADD48() % 30 + 30;
+    else
+        fraction = (ticks % 30 * 100) / 30;
+    func_800F33A8(30, 0x153);
+    seconds = *(unsigned short *)(D_80112E04 + 2);
+    func_800F4B40("%2d:%2d@%2d", (short)((short)(seconds / 60) % 60), (short)(seconds % 60), fraction & 0xFF);
+}
 
 struct S_80112E04 {
     unsigned char b0;
