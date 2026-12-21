@@ -330,6 +330,8 @@ segments:
       - [0xA440C, .data, game_8007F9E8]
       - [0xA445C, .data, game_80090210]
       - [0xA4674, data]
+      - [0xA4780, .data, libspu_s_sva]
+      - [0xA47B0, data]
       - [0xA4824, .data, spu_allocator]
       - [0xA4830, data]
       - [0xA4834, .data, spu_zero]

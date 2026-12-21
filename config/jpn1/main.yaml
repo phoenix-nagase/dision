@@ -204,6 +204,8 @@ segments:
       - [0x74608, data]
       - [0x7467C, .data, libetc_intr_dma]
       - [0x7469C, data]
+      - [0x74894, .data, libspu_s_sva]
+      - [0x748C4, data]
       - [0x74938, .data, spu_allocator]
       - [0x74944, data]
       - [0x74948, .data, spu_zero]

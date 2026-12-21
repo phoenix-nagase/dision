@@ -200,6 +200,12 @@ CDK_OBJS    := $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
 
+# Both voice setters use the game compiler with SDK address formation
+# and gas delay slots. The object includes two volume sweep tables.
+VOICE_OBJS := $(BUILD)/src/ace3/libspu_s_sva.c.o $(BUILD)/src/libspu_s_sva.c.o
+$(VOICE_OBJS): CC1FLAGS += -mmips-as
+$(VOICE_OBJS): ASSEMBLER := gas
+
 # Both GPU objects call LIBC2 for three fixed-size copies. GCC would inline
 # them with the shared memcpy prototype. Game units still need built-in abs.
 $(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-builtin
