@@ -1773,3 +1773,25 @@ bound of 0x8000 at index zero. The fine result is rounded to an even
 value, with carry into the next note. Zero pitch violates the first
 search's precondition and leaves the index unset. Handle a stopped
 voice separately before calling this routine on a host.
+
+### SPU initialization and key changes
+
+Both executables reset callbacks and run the low-level SPU setup before
+starting the DMA event path. Only a cold start resets all 24 center notes.
+Both paths clear the reverb settings, select the first of ten reverb work
+area addresses (0xFFFE in register 0xD1), and reset the allocator, voice
+masks and environment. The reverb mode selector checks for a mode below
+ten before indexing the table.
+
+SpuSetKey accepts modes 0 and 1 and masks the voice bitmap to 24 bits.
+With environment bit zero set, the selected pair of buffered halfwords
+is replaced. Overlapping bits are cleared from the opposite pair and the
+pending voice mask accumulates the change. Otherwise the writes go to
+the SPU registers and update live key status.
+
+The ten buffered halfwords begin at 800C7EA0 in the game and 801CEDA8
+in the boot program. The indexed SDK access uses a base 0x188 bytes
+earlier so that register index 0xC4 selects halfword zero. On a host,
+subtract 0xC4 from the index before addressing the buffer. The biased
+address in the game lands inside the pad region but no controller data
+is accessed by those register indices.
