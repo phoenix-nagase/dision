@@ -184,13 +184,13 @@ void func_80044F94(void *a, void *b, VECTOR *c)
     ApplyMatrixLV(&m, &v, c);
 }
 
-void func_80045024(SVECTOR *a, MATRIX *m, SVECTOR *b, VECTOR *out)
+void rotatePositionDelta(VECTOR *a, MATRIX *m, VECTOR *b, VECTOR *out)
 {
     VECTOR v;
 
-    v.vx = (((int *)b)[0] - ((int *)a)[0]) >> 12;
-    v.vy = (((int *)b)[1] - ((int *)a)[1]) >> 12;
-    v.vz = (((int *)b)[2] - ((int *)a)[2]) >> 12;
+    v.vx = (b->vx - a->vx) >> 12;
+    v.vy = (b->vy - a->vy) >> 12;
+    v.vz = (b->vz - a->vz) >> 12;
     ApplyMatrixLV(m, &v, out);
 }
 
@@ -235,13 +235,70 @@ s32 transformLocalPoint(Unk80071770 *pose, VECTOR *local, VECTOR *out)
 
 void func_80045240(void)
 {
-    func_80045278();
+    updateTargetRanges();
     func_8004C5B8();
     func_800455B8();
     func_80045768();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045278);
+int updateTargetRanges(void)
+{
+    Unk800BCE4C *self = D_800BCE5C[0];
+    int i;
+
+    func_800308F0(&self->f18, &D_800C6EA0.rotation);
+    for (i = 2; i < 64; i++) {
+        Unk800BCE4C *obj = D_800BCE5C[i];
+        Unk800C6ED0 *target = D_800C6ED0[i];
+
+        obj->f0 &= ~0x2000;
+        if (~obj->f0 & 0x4000)
+            continue;
+        if (D_800C6FD0[i] & 0x400000)
+            continue;
+        target->f0 = 0;
+        /* Stagger full distance checks for sentinel and far targets. */
+        if (target->f4 == 0x100000) {
+            if (i != (D_800BCE54->fC & 63))
+                continue;
+        } else if (target->f4 > 0x84D0) {
+            if ((i & 15) != (D_800BCE54->fC & 15))
+                continue;
+        }
+        target->f4 = func_80083DFC(&obj->f8, &self->f8);
+        if (i < 32) {
+            if (target->f4 < 0x84D0)
+                target->f0 |= 0x80;
+        } else if (target->f4 < 0x3000) {
+            target->f0 |= 0x80;
+        }
+        if (target->f4 > 0x7FFF)
+            continue;
+        target->f0 |= 1;
+        obj->f0 |= 0x2000;
+        if (target->f4 > 0x7FFF)
+            continue;
+        target->f0 |= 0x1000000;
+        rotatePositionDelta(&self->f8, &D_800C6EA0.rotation, &obj->f8, (VECTOR *)&target->f8);
+        target->f18 = func_80045090(&target->f8);
+        if (target->f18 < 0x600)
+            target->f0 |= 2;
+        if (target->f4 < 0x3000 && target->f18 < 0x600)
+            target->f0 |= 0x40;
+        if (target->f4 < 0x2000 && target->f18 < 0x600)
+            target->f0 |= 4;
+        if (target->f4 < D_800C6EA0.f24) {
+            target->f0 |= 0x100;
+            if (target->f18 < D_800C6EA0.f20)
+                target->f0 |= 8;
+            if (target->f18 < 0x600)
+                target->f0 |= 0x10;
+        }
+        if (target->f4 < D_800C6EA0.f28 && (target->f0 & 2))
+            target->f0 |= 0x20;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800455B8);
 

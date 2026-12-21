@@ -578,7 +578,7 @@ extern void func_8007DAC8(void);
 extern void func_8007F8E4(void);
 extern void func_800850D8(void);
 extern void func_80045240(void);
-extern void func_80045278(void);
+extern int updateTargetRanges(void);
 extern void func_800455B8(void);
 extern void func_80045768(void);
 extern void func_8004C5B8(void);

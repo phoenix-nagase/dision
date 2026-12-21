@@ -1379,3 +1379,31 @@ the current page immediately. Otherwise the confirm and cancel paths
 use pending values 1 and 2 to reach pages 5 and 0. A forced selection
 only plays the cursor sound when there was a direction input and the
 selection changed. The callback result is unspecified and ignored.
+
+### Target range updates
+
+At 80045278, slots 2 through 63 first lose object bit 0x2000.
+Inactive and excluded slots keep their previous tracking flags. For
+the others the routine clears the flags even on frames that skip a
+distance test. A previous distance of 0x100000 schedules one check
+every 64 frames. Other distances above 0x84D0 schedule one every 16.
+
+Only distances below 0x8000 reach the rotation and angle tests.
+Object positions have 32-bit components. Subtract them before the
+12-bit shift. The routine compares the narrowed angle against 0x600
+and against the limit at 800C6EC0. Distance limits at 800C6EC4 and
+800C6EC8 gate the independent lock and tracking bits. Preserve the
+different thresholds for bit 0x80 on either side of slot 32.
+
+### Viewer upload buffers
+
+The viewer at 80112DFC is a pointer. The context draw index at +4
+selects one of two banks of four textured quads and one of two
+0x6600-byte upload buffers. Each glyph uses two 52-byte packets.
+Each packet transfers 32 bytes of pixels for a 4 by 4 VRAM word
+rectangle. Keep packet words 32 bits on wider hosts. The upload
+cursor follows both buffers at viewer offset 0xCDC0.
+
+The caller at 800ECC70 selects the buffers, runs the script and queues
+the quads. It reports the resulting step and advances both counters
+even on the update that returns completion.

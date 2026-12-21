@@ -107,13 +107,38 @@ typedef struct {
     u8 *pixels[0];
 } TextureSet;
 
+/* One 4 by 4 image upload and cache flush. Two uploads form a glyph. */
 typedef struct {
-    char pad0[0x14C];
+    u32 tag, command;
+    s16 x, y;
+    u32 size, pixels[8], flush;
+} GlyphLoad;
+
+typedef struct {
+    int count, frame;
+    s16 *pairs; /* Glyph index, then cell index. */
+} GlyphStep;
+
+typedef struct {
+    int page;
+    char pad4[4];
+    s16 divisor, step;
+    POLY_FT4 quads[2][4];
     POLY_FT4 *next;
-    char pad150[0x50];
+    RECT palette, area;
+    u8 uv[4][8];
+    RECT destinations[4];
     int count;
-    char pad1A4[8];
+    int *script;
+    GlyphStep *current;
     TextureSet *textures;
+    s16 columns, rows, f1B4, f1B6;
+    int ticks;
+    char pad1BC[4];
+    u8 uploads[2][0x6600];
+    GlyphLoad *cursor;
+    int *elapsed;
+    int updates;
 } TextureViewer;
 
 #define VIEWER ((TextureViewer *)D_80112DFC)
@@ -125,6 +150,12 @@ typedef struct {
 } TimBlock;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(GlyphLoad) == 52, "image upload packet");
+_Static_assert(sizeof(GlyphStep) == 12, "glyph script step");
+_Static_assert(__builtin_offsetof(TextureViewer, next) == 0x14C, "quad cursor");
+_Static_assert(__builtin_offsetof(TextureViewer, uploads) == 0x1C0, "glyph buffers");
+_Static_assert(__builtin_offsetof(TextureViewer, cursor) == 0xCDC0, "upload cursor");
+_Static_assert(__builtin_offsetof(TextureViewer, updates) == 0xCDC8, "update count");
 _Static_assert(__builtin_offsetof(TextureViewer, textures) == 0x1AC, "viewer textures");
 _Static_assert(__builtin_offsetof(TextureSet, pixels) == 0x204, "texture pointers");
 #endif
@@ -183,7 +214,7 @@ void func_800EC340(void)
 
     for (k = 0; k < 2; k++) {
         p = (POLY_FT4 *)(D_80112DFC + 0xC + k * 0xA0);
-        for (j = 0; j < *(int *)(D_80112DFC + 0x1A0); j++) {
+        for (j = 0; j < VIEWER->count; j++) {
             d = D_80112DFC;
             c = (unsigned char *)(d + 0x160 + j * 8);
             r = (unsigned short *)(d + 0x180 + j * 8);
@@ -202,20 +233,17 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC4EC);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC6B4);
 
-void func_800EC824(void)
+void selectViewerBuffers(void)
 {
-    char *base;
-    char *a1;
+    TextureViewer *base = VIEWER;
 
-    base = D_80112DFC;
-    *(char **)(base + 0x14C) = base + (*(int *)((char *)D_800BCE60 + 4) * 160 + 0xC);
-    a1 = base + 0x8000;
-    *(char **)(a1 + 0x4DC0) = base + (*(int *)((char *)D_800BCE60 + 4) * 26112 + 0x1C0);
+    base->next = base->quads[((Ovl2Ctx *)D_800BCE60)->f4];
+    base->cursor = (GlyphLoad *)base->uploads[((Ovl2Ctx *)D_800BCE60)->f4];
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC880);
 
-void func_800ECBEC(u_long *ot)
+void queueViewerQuads(u_long *ot)
 {
     int i;
 
@@ -225,19 +253,17 @@ void func_800ECBEC(u_long *ot)
     }
 }
 
-int func_800ECC70(int a0, int *a1)
+int stepViewerText(int a0, int *a1)
 {
     int r;
-    int idx;
 
-    idx = *(int *)(D_800BCE60 + 4) * 160 + 0xC;
-    *(char **)(D_80112DFC + 0x14C) = D_80112DFC + idx;
-    func_800EC824();
+    VIEWER->next = VIEWER->quads[((Ovl2Ctx *)D_800BCE60)->f4];
+    selectViewerBuffers();
     r = func_800EC880(a0);
-    func_800ECBEC((u_long *)a0);
-    *(int *)(D_80112DFC + 0x1B8) += 1;
-    *a1 = *(short *)(D_80112DFC + 0xA);
-    *(int *)(D_80112DFC + 0x8000 + 0x4DC8) += 1;
+    queueViewerQuads((u_long *)a0);
+    VIEWER->ticks++;
+    *a1 = VIEWER->step;
+    VIEWER->updates++;
     return r;
 }
 
@@ -1207,7 +1233,7 @@ int func_800EF4F4(void)
         }
     }
     if (OVL2_PV->fF38 == 1) {
-        ret = func_800ECC70((int)((u_long *)D_80112DC4[2] + 2), &OVL2_PV->fF40);
+        ret = stepViewerText((int)((u_long *)D_80112DC4[2] + 2), &OVL2_PV->fF40);
         if (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category == 0)
             func_800EDF84();
     } else if (OVL2_PV->fF38 == 2) {
