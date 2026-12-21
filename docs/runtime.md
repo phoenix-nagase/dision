@@ -1407,3 +1407,11 @@ cursor follows both buffers at viewer offset 0xCDC0.
 The caller at 800ECC70 selects the buffers, runs the script and queues
 the quads. It reports the resulting step and advances both counters
 even on the update that returns completion.
+
+## Decimal text and the overlay 4 sample player
+
+queueDecimal uses the low byte for a field width of zero through nine. Higher digits drop off the left. Bit 8 pads with zeroes, bit 9 prefixes a sign outside the field and bit 10 suppresses padding. A zero width emits only the optional sign. The position display passes 0x207. Retail reserves nine bytes before the terminator, so a full nine-column field plus a sign underflows the buffer. Allow room for both on a host and handle the most negative integer without signed overflow.
+
+The sample player selects one of 34 three-word requests at 800CF2B0. Each label pointer at 800CF448 addresses an eight-byte slot in descending order from 800CC0F4 to 800CBFEC. Preserve the explicit order and skipped IDs. The displayed index follows selection while the label follows the last stream request. Elapsed time uses 60 ticks per second.
+
+An idle stream advances selection during playback. Holding either selection direction defers the switch. Explicit start, pause or stop takes priority that frame, with stop winning simultaneous pause and stop. The pause indicator reflects stream status bit 30. Keep the two volume controls separate, with limits of 32767 and 255.
