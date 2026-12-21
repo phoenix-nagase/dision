@@ -629,3 +629,11 @@ The view holds 32 marker pointers at +0x9DC. Each marker takes 32 bytes. 80102FF
 The eight selection pointers at +0xA5C come from successive four-byte allocations. 80102BFC uses offsets -4 and -8 from the current pointer for the previous two entries. The resident allocator at 80027410 advances by the request rounded up to four bytes. Preserve the order in one contiguous array on a host or explicitly index the previous entries.
 
 The trail renderer at 80101AD4 wraps the geometry with two SetDrawMode packets. Each call to 80101514 links a 12-byte packet and returns the next free address. 80101E4C forwards the ending cursor even on the frame that clears the trail state. Preserve the packet length byte when linking the 24-bit GPU addresses.
+
+## Resident archive and voice state
+
+8002AE0C searches for BPH, SPH, BPB and SPB in that order through the four pointers at 800B0380. The strings themselves occur in reverse order. Preserve the pairing of each index with its data location two slots later. The drive reset at 8002B034 retains a pointer to the frame counter and waits one VSync for each zero result. A negative result also ends the wait.
+
+8002CBA4 forwards the signed halfword supplied by overlay 2 to 8002995C in the same argument register. The lookup uses bits 0 through 10 for the entry and bit 11 for the index. Preserve the entry address as a pointer on wider hosts. The stream queue at offset 8 uses 16 commands of 20 bytes each. Opcode 3 resets the stage but leaves the word at +0xC intact when reusing a slot.
+
+8002E0D0 preserves signed levels in stereo. Mono takes both magnitudes before scaling their sum by the volume and shifting right nine bits. 8002E84C returns immediately for voice 255. For other voices it squares a clamped attenuation factor and copies the scaled first channel to both channels. Reproduce the R3000 variable shift with the low five count bits, 32-bit wrapping subtraction and arithmetic right shifts on a host.
