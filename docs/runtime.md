@@ -913,3 +913,20 @@ Offsets use bytes 4 and 6 of the 12-byte placement entry. Signed dimensions
 affect sampling, and endpoints exactly at 256 contract by one texel.
 Preserve the packed little-endian writes and the 24-bit ordering-table link
 when adapting the renderer to host pointers.
+
+### Terrain projection and gradient storage
+
+The resident terrain loops at 800616B0, 80061768 and 800626E0 advance the
+output address by 48 bytes before storing three 16-byte points. In the
+scratchpad version the first store is at offset 32. The biased address is
+16 bytes below the scratchpad and must never be dereferenced. The two
+pipelined loops read the following five vertex words before testing the
+remaining count. Check for readable lookahead and room for whole triples
+when adapting a model buffer. The distant path in 80061768 projects a
+single corner into point 3 instead.
+
+The gradient in the scratchpad view starting at 1F80001C holds five packed
+colors. The renderer reads adjacent pairs for segment numbers 1 through 4.
+The signed byte at relative offset 10B is the high byte of the last color
+on the little-endian target. Setting bit 24 changes that same byte. A host
+implementation must preserve this overlap and the separate word at 10C.

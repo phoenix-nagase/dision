@@ -3073,22 +3073,33 @@ typedef struct {
     s16 clut;
 } TerrainDraw;
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(TerrainPoint) == 16, "projected point stride");
+_Static_assert(__builtin_offsetof(TerrainDraw, points) == 32, "projection buffer");
+_Static_assert(__builtin_offsetof(TerrainDraw, verts) == 0x230, "end of projection buffer");
+#endif
+
+/* The GTE loops pre-increment by one triple. Keep the initial bias in
+   address arithmetic since it can precede the scratchpad itself. */
+#define TERRAIN_TRIPLE_BYTES (3 * sizeof(TerrainPoint))
+
 u_long *func_8006258C(s32 *quad, TerrainDraw *draw);
 
 /* Sets the translation to the rotated origin and, unless that is beyond the
    far limit, projects the vertex list three at a time into 16-byte points.
-   Returns the last triple written, or 0. The second parameter's register
-   then holds the vertex count. */
-TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *out)
+   Returns the last triple written, or 0. */
+TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *points)
 {
     int x;
     int y;
     int z;
+    int n;
+    unsigned long out;
 
     gte_ldv0(origin);
     gte_rtv0tr();
-    origin = (SVECTOR *)list[0];
-    out -= 3;
+    n = list[0];
+    out = (unsigned long)points - TERRAIN_TRIPLE_BYTES;
     list++;
     gte_mfc2(x, 25);
     gte_mfc2(y, 26);
@@ -3114,8 +3125,8 @@ TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *out)
         gte_mtc2(u, 3);
         gte_rtpt();
         list += 5;
-        origin = (SVECTOR *)((int)origin - 3);
-        out += 3;
+        n -= 3;
+        out += TERRAIN_TRIPLE_BYTES;
         gte_swc2o(out, 12, 0);
         gte_swc2o(out, 17, 4);
         gte_swc2o(out, 8, 8);
@@ -3125,8 +3136,8 @@ TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *out)
         gte_swc2o(out, 14, 0x20);
         gte_swc2o(out, 19, 0x24);
         gte_swc2o(out, 8, 0x28);
-    } while ((int)origin > 0);
-    return out;
+    } while (n > 0);
+    return (TerrainPoint *)out;
 }
 
 typedef struct {
@@ -3150,7 +3161,7 @@ void func_80061768(TerrainEntry *cell, TerrainModel **models, TerrainDraw *s)
     u32 flags;
     u32 f;
     TerrainModel *m;
-    TerrainPoint *out;
+    unsigned long out;
     TerrainPoint *pts;
     int row;
     s32 *list;
@@ -3179,7 +3190,7 @@ void func_80061768(TerrainEntry *cell, TerrainModel **models, TerrainDraw *s)
             s->rowA = u;
         }
         gte_rtv0tr_b();
-        out = &s->points[-3];
+        out = (unsigned long)s->points - TERRAIN_TRIPLE_BYTES;
         pts = s->points;
         row = (flags >> 16) & 0x1F;
         list = m->verts;
@@ -3216,7 +3227,7 @@ void func_80061768(TerrainEntry *cell, TerrainModel **models, TerrainDraw *s)
             p += 5;
             gte_rtpt_b();
             n -= 3;
-            out += 3;
+            out += TERRAIN_TRIPLE_BYTES;
             x = p[0];
             y = p[1];
             z = p[2];
@@ -3824,28 +3835,27 @@ typedef struct {
 
 void func_800626E0(void *arg, Unk1F800000 *arg1)
 {
-#define arg0 ((TerrainRecord *)arg)
+#define record ((TerrainRecord *)arg)
+    TerrainDraw *draw = (TerrainDraw *)arg1;
     TerrainModel *node;
     int *v;
     int *q;
-    int *out;
+    unsigned long out;
     int n;
-    int far;
     int w0, w1, w2, w3, w4;
     unsigned int hi;
     int x, y, z;
 
-    far = 0x830;
     gte_ctc2(0x830, 21);
     gte_ctc2(0x830, 22);
     gte_ctc2(0x830, 23);
-    for (; (node = arg0->node) != 0; arg = arg0 + 1) {
-        x = arg0->x;
-        y = arg0->y;
-        z = arg0->z;
+    for (; (node = record->node) != 0; arg = record + 1) {
+        x = record->x;
+        y = record->y;
+        z = record->z;
         gte_ldtr(x, y, z);
         v = node->verts;
-        out = (int *)arg1 - 4;
+        out = (unsigned long)draw->points - TERRAIN_TRIPLE_BYTES;
         q = v + 1;
         n = v[0];
         w0 = v[1];
@@ -3864,7 +3874,7 @@ void func_800626E0(void *arg, Unk1F800000 *arg1)
             q += 5;
             gte_rtpt_b();
             n -= 3;
-            out += 12;
+            out += TERRAIN_TRIPLE_BYTES;
             w0 = q[0];
             w1 = q[1];
             w2 = q[2];
@@ -3873,14 +3883,15 @@ void func_800626E0(void *arg, Unk1F800000 *arg1)
             hi = (unsigned int)w3 >> 16;
             gte_stsxyzp3(out);
         } while (n > 0);
-        ((TerrainDraw *)arg1)->verts = node->verts + 1;
-        ((TerrainDraw *)arg1)->list = node->gt4;
-        func_80061C3C((TerrainDraw *)arg1);
-        ((TerrainDraw *)arg1)->list = node->ft4;
-        func_800619E0((TerrainDraw *)arg1);
+        draw->verts = node->verts + 1;
+        draw->list = node->gt4;
+        func_80061C3C(draw);
+        draw->list = node->ft4;
+        func_800619E0(draw);
     }
 }
-#undef arg0
+#undef record
+#undef TERRAIN_TRIPLE_BYTES
 
 void func_80062828(int *a0, short *a1)
 {

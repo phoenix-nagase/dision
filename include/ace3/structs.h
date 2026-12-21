@@ -760,9 +760,7 @@ typedef struct {
     s32 f7C[7];
     s32 f98[5][4];
     Unk1F80001C_E8 fE8[4];
-    s32 fF8[4];
-    char pad108[3];
-    s8 f10B;
+    s32 gradient[5]; /* The last color also carries a flag in its high byte. */
     s32 f10C;
     s32 f110;
     s32 f114[8];
@@ -773,6 +771,11 @@ typedef struct {
     s32 f16C;
     s32 f170;
 } Unk1F80001C;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk1F80001C, gradient[4]) == 0x108, "last gradient color");
+_Static_assert(__builtin_offsetof(Unk1F80001C, f10C) == 0x10C, "word after gradient");
+#endif
 
 /* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */
 typedef struct {
