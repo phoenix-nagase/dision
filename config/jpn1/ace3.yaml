@@ -339,7 +339,8 @@ segments:
       - [0xACBB4, data]
       - {start: 0xACBC0, type: .sdata, name: pause_rects, linker_section_order: .data}
       - [0xACBE0, data]
-      - {start: 0xACC70, type: .sdata, name: game_800399D4, linker_section_order: .data}
+      - {start: 0xACC1C, type: .sdata, name: score_labels, linker_section_order: .data}
+      - {start: 0xACC2C, type: .sdata, name: game_800399D4, linker_section_order: .data}
       - [0xACC90, data]
       - {start: 0xACDA4, type: .sdata, name: game_800581C4, linker_section_order: .data}
       - [0xACDDC, data]

@@ -1360,3 +1360,22 @@ profile these settings are skipped. Only mask 4 exactly uses steps of
 38 instead of 16. Load reads the first sensitivity byte, divides and
 subtracts one without clamping. Apply writes all four sensitivity bytes
 for menu values 0 through 2.
+
+### Score display and menu page 3
+
+At 8003A68C, mission 30 copies 16 bytes starting at context offset
+0x948 into the uppercase display buffer when both counters are zero.
+The name field occupies only 12 bytes. The copy also uppercases ASCII
+lowercase bytes in the following four positions. Native pointers can
+move this field, so use the original record layout when reproducing
+this behaviour on another host. Bound text reads separately. The player
+and opponent rows each show two digits, including a leading zero.
+Mission 3 prints the points label and emits digits from right to left.
+Zero emits no digits.
+
+The second callback of menuPage3Steps at 8010B228 updates two choices.
+Status 2 or 6 disables a choice. If both are disabled, page 1 replaces
+the current page immediately. Otherwise the confirm and cancel paths
+use pending values 1 and 2 to reach pages 5 and 0. A forced selection
+only plays the cursor sound when there was a direction input and the
+selection changed. The callback result is unspecified and ignored.
