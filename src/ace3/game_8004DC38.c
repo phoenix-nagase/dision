@@ -42,7 +42,7 @@ extern u8 D_800B2024[];
 extern s32 D_800B2048[];
 extern s32 D_800B2060[];
 extern Unk800BCE94 D_800BCE94;
-extern char D_800C77E0[];
+extern Unk8002E8DC sourceAudio;
 u8 D_800BCEF0;
 Unk800BCEB8 *D_800BCEB8;
 extern Unk800C6E90 *D_800C6E90[];
@@ -1502,11 +1502,11 @@ void func_80051840(void)
                 return;
             }
         }
-        func_8002E6DC(D_800C77E0, &D_800BCE54->f28->f4, &D_800BCE5C[D_800BCFF1]->f8);
+        func_8002E6DC(&sourceAudio, &D_800BCE54->f28->f4, &D_800BCE5C[D_800BCFF1]->f8);
         func_8002E67C(D_800BCFF0);
-        func_8002E84C(D_800BCFF0, D_800C77E0, 2);
-        func_8002E8DC(D_800BCFF0, D_800C77E0);
-        func_8002EC48(D_800BCFF0, (s32 *)D_800C77E0);
+        func_8002E84C(D_800BCFF0, &sourceAudio, 2);
+        func_8002E8DC(D_800BCFF0, &sourceAudio);
+        func_8002EC48(D_800BCFF0, (s32 *)&sourceAudio);
     }
 }
 

@@ -339,7 +339,18 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C68E0, name: object_tables}
       - {start: 0xACE40, type: bss, vram: 0x800C6D60, name: after_tables}
       - {start: 0xACE40, type: .bss, vram: 0x800C71A0, name: pose_history}
-      - {start: 0xACE40, type: bss, vram: 0x800C77E0, name: after_history}
+      - {start: 0xACE40, type: .bss, vram: 0x800C77E0, name: spatial_audio}
+      - {start: 0xACE40, type: bss, vram: 0x800C77EC, name: after_spatial}
+      - {start: 0xACE40, type: .bss, vram: 0x800C77F0, name: stream_request}
+      - {start: 0xACE40, type: bss, vram: 0x800C77FC, name: before_images}
+      - {start: 0xACE40, type: .bss, vram: 0x800C78F0, name: profile_jitter}
+      - {start: 0xACE40, type: bss, vram: 0x800C7988, name: after_jitter}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7990, name: profile_choices}
+      - {start: 0xACE40, type: bss, vram: 0x800C79A0, name: before_pose}
+      - {start: 0xACE40, type: .bss, vram: 0x800C79B0, name: saved_poses}
+      - {start: 0xACE40, type: .bss, vram: 0x800C79C8, name: position_history}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7BC8, name: rotated_pose}
+      - {start: 0xACE40, type: bss, vram: 0x800C7BE0, name: after_poses}
       - {start: 0xACE40, type: .bss, vram: 0x800C7CB8, name: direct_ports}
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: libpad_waitrc2}
       - {start: 0xACE40, type: bss, vram: 0x800C7EA0, name: sdk_bss}

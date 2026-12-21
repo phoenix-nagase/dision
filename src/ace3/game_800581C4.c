@@ -460,8 +460,8 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80059E1C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005A034);
 
-extern u8 D_800C78F0[4][38];
-extern s32 D_800C7990[4];
+extern u8 profileJitter[4][38];
+extern s32 profileChoices[4];
 
 #define LINK_BORDER() { \
     p[0] = *ot | 0x08000000; \
@@ -532,8 +532,8 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
         range = amplitude;
         for (side = 0; side < 4; side++) {
             for (i = 0; i < 38; i++) {
-                D_800C78F0[side][i] = range * rand() / 32767;
-                D_800C7990[side] = rand() * 4 / 32767;
+                profileJitter[side][i] = range * rand() / 32767;
+                profileChoices[side] = rand() * 4 / 32767;
             }
         }
     }
@@ -547,12 +547,12 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
     for (side = 0; side < 4; side++) {
         for (i = 0; i < 38; i++) {
             if (phase % phases < midpoint) {
-                jitter = D_800C78F0[side][i];
-                widths[side][i] = phase * (shape.samples[D_800C7990[side]][i] + jitter) / midpoint + 16;
+                jitter = profileJitter[side][i];
+                widths[side][i] = phase * (shape.samples[profileChoices[side]][i] + jitter) / midpoint + 16;
             } else {
-                jitter = D_800C78F0[side][i];
-                widths[side][i] = shape.samples[D_800C7990[side]][i] + jitter + 16
-                    - (phase - midpoint) * (shape.samples[D_800C7990[side]][i] + jitter) / midpoint;
+                jitter = profileJitter[side][i];
+                widths[side][i] = shape.samples[profileChoices[side]][i] + jitter + 16
+                    - (phase - midpoint) * (shape.samples[profileChoices[side]][i] + jitter) / midpoint;
             }
         }
     }
@@ -697,7 +697,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B5BC);
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005B648);
 
 extern Unk800B3B94 D_800B3B94[];
-extern Unk80071770 D_800C79B0;
+extern Unk80071770 savedPose;
 u8 D_800BD05C;
 void func_800428EC(void);
 void func_800849EC(void);
@@ -876,9 +876,9 @@ void func_8005B654(void)
             pose.f10.vx = 0;
             pose.f10.vy = D_800BCE5C[0]->f18.vy;
             pose.f10.vz = 0;
-            D_800C79B0 = pose;
+            savedPose = pose;
         } else {
-            pose = D_800C79B0;
+            pose = savedPose;
         }
         D_800BD05C++;
     }
