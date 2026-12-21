@@ -1524,8 +1524,8 @@ advances only above zero on the Y axis. Mode 0x4000000 writes -1 to
 the player's +0x4E after 300 counts. Mode 0x8000000 sets state bit
 0x200 after 30 counts. Both comparisons are strict.
 
-`stepReplayBankOffset` samples the low four bits of the mode flags at
-entry. It uses the subject's roll and pitch for the camera offset, then
+`stepReplayBankOffset` reads the low four bits at D_800BCE60 + 0x24
+on entry. It uses the subject's roll and pitch for the camera offset, then
 optionally copies or negates the roll. A zero duration suppresses the
 completion signal while the frame counter continues to advance.
 
@@ -1533,3 +1533,33 @@ completion signal while the frame counter continues to advance.
 through 6 as separate chains. The final six sprites get the same packet
 length, translucency and palette without links. Preserve the 20-byte
 sprite stride and the 24-bit link field on hosts with 64-bit longs.
+
+## Stage directory and replay sweep
+
+`unpackStageBlock` starts from the completed request in the resident
+stream slot at +0x60. It sends section 16 to the sample bank loader.
+Sections 15 down to 11 each expand into the following section's space
+and synchronize with the GPU before the next upload. The packed prefix
+ends at section 11. The loader copies it just below 0x801FB700 and
+adjusts the first eleven pointers by the displacement in words.
+
+The output cursor starts after 17 directory entries. Each unpack returns
+the next output address. The eleven destinations are published at
++0x18 of the stream state. Table 2 retains its count and uses one-based
+indices. Tables 3 through 5 start at the first item. Table 4's entries
+also populate table 3 from index 96. Treat all these addresses as guest
+words when inspecting the format on a wider host.
+
+`stepReplaySweep` uses the low byte at +0x24 in D_800BCE60. Bits 7 and 5
+enable the two sweep axes and bits 6 and 4 select their signs. A duration
+of zero repeats a 320-frame sweep. Positive durations need at least two
+frames because half the duration is the divisor. The mode table uses
+270 and 450 frames, subject to the caller's time limit.
+
+For kind 1 the camera copies position and eases rotation separately.
+Only Y and Z wrap by 0x4000. The final comparisons in `smoothReplayPose`
+store the step itself. The site check has different yaw arithmetic.
+`classifySitePose` compares against positive 0x2000 twice. It returns
+0 outside the allowed limits, 1 for the preferred region and heading,
+and 2 for other accepted poses. The player passes adjacent position and
+rotation fields starting at +8.

@@ -188,12 +188,15 @@ typedef struct {
 typedef struct {
     char pad0[0xC];
     Unk800BCE50_C *fC;
-    char pad10[0x50];
+    char pad10[8];
+    s32 *stageTables[11];
+    char pad44[0x1C];
     s32 f60;
     char pad64[0xC];
     s32 f70, f74;
 } Unk800BCE50;
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE50, stageTables) == 0x18, "stage tables");
 _Static_assert(__builtin_offsetof(Unk800BCE50, f60) == 0x60, "stream request slot");
 #endif
 

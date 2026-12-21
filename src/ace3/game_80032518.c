@@ -1501,7 +1501,105 @@ int loadFirstStageFile(void)
     return 0x4000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035A38);
+s32 unpackStageBlock(void)
+{
+    Unk800BCE50 *sys = D_800BCE50;
+    s32 **st;
+    s32 **h;
+    s32 **dst;
+    s32 *p;
+    s32 n;
+    s32 wordDelta;
+    s32 i;
+
+    h = relocateOffsetList((void *)sys->f60);
+    loadSampleBank(h[16]);
+    func_800272F0((s32)h[15], h[16]);
+    DrawSync(0);
+    func_800272F0((s32)h[14], h[15]);
+    DrawSync(0);
+    func_800272F0((s32)h[13], h[14]);
+    DrawSync(0);
+    func_800272F0((s32)h[12], h[13]);
+    DrawSync(0);
+    func_800272F0((s32)h[11], h[12]);
+    DrawSync(0);
+    /* Move the packed prefix out of the way before expanding it in place. */
+    n = (s32)((u32)h[11] - (u32)h) >> 2;
+    dst = (s32 **)((u32)0x801FB700 - ((u32)n << 2));
+    wordDelta = (s32)((u32)dst - (u32)h);
+    wordDelta >>= 2;
+    func_8002759C((int *)dst, (int *)h, n);
+    /* Only the eleven packed table pointers move with the prefix. */
+    dst[0] += wordDelta;
+    dst[1] += wordDelta;
+    dst[2] += wordDelta;
+    dst[3] += wordDelta;
+    dst[4] += wordDelta;
+    dst[5] += wordDelta;
+    dst[6] += wordDelta;
+    dst[7] += wordDelta;
+    dst[8] += wordDelta;
+    dst[9] += wordDelta;
+    dst[10] += wordDelta;
+    p = (s32 *)(h + 17);
+    h[0] = p;
+    p = (s32 *)func_800AFD08((s32)dst[0], p);
+    h[1] = p;
+    p = (s32 *)func_800AFD08((s32)dst[1], p);
+    h[2] = p;
+    p = (s32 *)func_800AFD08((s32)dst[2], p);
+    h[3] = p;
+    p = (s32 *)func_800AFD08((s32)dst[3], p);
+    h[4] = p;
+    p = (s32 *)func_800AFD08((s32)dst[4], p);
+    h[5] = p;
+    p = (s32 *)func_800AFD08((s32)dst[5], p);
+    h[6] = p;
+    p = (s32 *)func_800AFD08((s32)dst[6], p);
+    h[7] = p;
+    p = (s32 *)func_800AFD08((s32)dst[7], p);
+    h[8] = p;
+    p = (s32 *)func_800AFD08((s32)dst[8], p);
+    h[9] = p;
+    p = (s32 *)func_800AFD08((s32)dst[9], p);
+    h[10] = p;
+    h[11] = (s32 *)func_800AFD08((s32)dst[10], p);
+    sys->stageTables[0] = h[0];
+    STAGE_COUNT_A = *h[3];
+    STAGE_COUNT_B = *h[5];
+    st = sys->stageTables;
+    st[1] = h[1];
+    st[8] = h[8];
+    st[6] = h[6];
+    st[7] = h[7];
+    /* Table 2 keeps the count word and is indexed from one. */
+    st[2] = (s32 *)(relocateOffsetList(h[2]) - 1);
+    st[3] = (s32 *)relocateOffsetList(h[3]);
+    st[4] = (s32 *)relocateOffsetList(h[4]);
+    st[5] = (s32 *)relocateOffsetList(h[5]);
+    st[9] = (s32 *)relocateOffsetList(h[9]);
+    st[10] = (s32 *)relocateOffsetList(h[10]);
+    for (i = 1; i <= *h[2]; i++) {
+        func_80027380(st[2][i], (int *)(st[2][i] + 4), 4);
+    }
+    for (i = 0; i < *h[3]; i++) {
+        func_80027380(st[3][i], (int *)(st[3][i] + 4), 6);
+    }
+    for (i = 0; i < *h[4]; i++) {
+        func_80027380(st[4][i], (int *)(st[4][i] + 4), 6);
+    }
+    for (i = 0; i < *h[5]; i++) {
+        func_80027380(st[5][i], (int *)(st[5][i] + 4), 4);
+    }
+    for (i = 0; i < *h[4]; i++) {
+        st[3][i + 0x60] = st[4][i];
+    }
+    func_8005EBB8((s32)st[0] + 8, (short *)((s32)st[0] + 0x78), st[0][0x1D]);
+    func_80027538((u32)h[11]);
+    func_800357C0();
+    return 0x4000000;
+}
 
 
 int loadSecondStageFile(void)

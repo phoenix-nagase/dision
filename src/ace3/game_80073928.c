@@ -241,7 +241,73 @@ void func_8007407C(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilte
     out->throttle = p->throttle;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074560);
+void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
+{
+    s32 v;
+    s16 pitch;
+
+    switch (s->f8) {
+    case 0:
+        s->fC = 0;
+        if (D_800BCE60->f24 & 4)
+            s->f8 = 1;
+        else
+            s->f8 = 2;
+        if (s->f34 == 0)
+            s->f34 += (D_800BCE60->f24 & 0x7F) - 64;
+        else if (AXIS_ABS(s->f34) < 32)
+            s->f34 = (u32)s->f34 << 2;
+        func_80081F94(&o->f8, &o->f38);
+        func_800296B8();
+        func_8002DB4C(0x20);
+        break;
+    case 1:
+        if (!(s->f10 & 15))
+            o->f38.vy += (s->fC >> 5) * 669;
+        pitch = o->f18.vx;
+        v = -0x1000 - pitch;
+        v = v * 30 / 4096;
+        o->f18.vx = pitch + v;
+        v = s->f34;
+        v += v / 8;
+        if (v > 512)
+            v = 512;
+        if (v < -512)
+            v = -512;
+        s->f34 = v;
+        o->f18.vz += v;
+        break;
+    case 2:
+        if (!(s->f10 & 15))
+            o->f38.vy += (s->fC >> 5) * 669;
+        pitch = o->f18.vx;
+        v = -0x1000 - pitch;
+        v = v * 15 / 4096;
+        o->f18.vx = pitch + v;
+        o->f18.vz += angleSinTable[((u32)s->fC << 8) & 0x3FFF] >> 6;
+        break;
+    case 0x10:
+        func_8008276C(&o->f8, s->fC);
+        o->f0 &= ~0x10000;
+        break;
+    }
+
+    s->fC++;
+    if (s->f8 & 3) {
+        func_800821EC(&o->f8, &o->f38, s->fC);
+        func_80029674();
+        if (s->f10 & 15) {
+            s->fC = 0;
+            s->f8 = 0x10;
+            func_80081F94(&o->f8, &o->f38);
+            func_8002963C();
+            func_8002DB4C(0x22);
+            o->f38.vx = 0;
+            o->f38.vy = 0;
+            o->f38.vz = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074878);
 
@@ -835,7 +901,48 @@ void func_80076408(void)
     D_800BD094->f8 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80076428);
+s32 classifySitePose(CamPose *pose, Unk800B3B94 *site)
+{
+    s32 result, x, y, z;
+    s32 heading;
+
+    x = pose->rot.vx;
+    z = pose->rot.vz;
+    if (x > 682 || pose->rot.vx < -364 || AXIS_ABS(z) > 1365)
+        return 0;
+    x = pose->pos.vx;
+    y = pose->pos.vy;
+    z = pose->pos.vz;
+    result = 1;
+    if (x < site->allowed.x)
+        return 0;
+    if (x > site->allowed.x + site->allowed.width)
+        return 0;
+    if (z < site->allowed.z)
+        return 0;
+    if (z > site->allowed.z + site->allowed.depth)
+        return 0;
+    if (y > site->f0.vy)
+        return 0;
+    if (x < site->preferred.x)
+        result = 2;
+    if (x > site->preferred.x + site->preferred.width)
+        result = 2;
+    if (z < site->preferred.z)
+        result = 2;
+    if (z > site->preferred.z + site->preferred.depth)
+        result = 2;
+    y = pose->rot.vy;
+    heading = site->f10.vy;
+    /* Both thresholds are positive in the original. */
+    if (heading - y < 0x2000)
+        y -= 0x4000;
+    if (heading - y > 0x2000)
+        y += 0x4000;
+    if (AXIS_ABS(heading - y) > 682)
+        result = 2;
+    return result;
+}
 
 /* Rotate both local offsets into world space and measure the difference. */
 void func_800765B0(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *offsetB, TargetView *out)
@@ -2618,7 +2725,60 @@ int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007A6CC);
+void func_80079F2C(Unk8007A260_A *, s32, SVECTOR *, s32 *);
+
+s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+{
+    s32 ret = 0;
+    s32 t, scale, half, x, y;
+    SVECTOR rot;
+
+    switch (p->f0) {
+    case 0:
+        p->f1C = 0;
+        p->f0 = 1;
+        if (n > 0)
+            p->f20 = n;
+        else
+            p->f20 = 320;
+        p->f24 = D_800BCE60->f24 & 255;
+        /* fall through */
+    case 1:
+        half = p->f20 >> 1;
+        t = (p->f1C - half) * 4096 / half;
+        scale = 0x4000 - angleSinTable[(AXIS_ABS(t) + 0x1000) & 0x3FFF];
+        scale = scale * ((p->f24 & 3) + 1) + 0x1000;
+        y = x = 0;
+        if (p->f24 & 0x80) {
+            x = t;
+            if (!(p->f24 & 0x40))
+                x = -x;
+        }
+        if (p->f24 & 0x20) {
+            y = t;
+            if (!(p->f24 & 0x10))
+                y = -y;
+        }
+        rot.vx = x;
+        rot.vy = y;
+        rot.vz = 0;
+        func_80079F2C(a0, scale, &rot, &p->f4);
+        if (p->f24 & 8) {
+            if (p->f24 & 4)
+                p->f18 = a0->f0->f14;
+            else
+                p->f18 = -a0->f0->f14;
+        }
+        p->f1C++;
+        if (p->f1C >= p->f20) {
+            if (n > 0)
+                ret = 1;
+            else
+                p->f0 = 0;
+        }
+    }
+    return ret;
+}
 
 int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
 {
@@ -2758,7 +2918,44 @@ s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     return ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007AE40);
+void smoothReplayPose(CamPose *target, CamPose *out)
+{
+    int x1 = out->rot.vx;
+    int y1 = out->rot.vy;
+    int y0 = target->rot.vy;
+    int z1 = out->rot.vz;
+    int x0 = target->rot.vx;
+    int z0 = target->rot.vz;
+    int xStep, yStep, zStep;
+
+    if (y1 - y0 < -0x2000) y1 += 0x4000;
+    if (y1 - y0 > 0x2000) y1 -= 0x4000;
+    if (z1 - z0 < -0x2000) z1 += 0x4000;
+    if (z1 - z0 > 0x2000) z1 -= 0x4000;
+
+    xStep = (AXIS_ABS(x1 - x0) + 1) >> 4;
+    yStep = (AXIS_ABS(y1 - y0) + 1) >> 3;
+    zStep = (AXIS_ABS(z1 - z0) + 1) >> 4;
+
+    if (x1 < x0) x1 += xStep;
+    if (x0 < x1) x1 -= xStep;
+    if (y1 < y0) y1 += yStep;
+    if (y0 < y1) y1 -= yStep;
+    if (z1 < z0) z1 += zStep;
+    if (z0 < z1) z1 -= zStep;
+
+    /* The final comparisons assign the step itself. */
+    if (AXIS_ABS(x1 - x0) < xStep) x1 = xStep;
+    if (AXIS_ABS(y1 - y0) < yStep) y1 = yStep;
+    if (AXIS_ABS(z1 - z0) < zStep) z1 = zStep;
+
+    out->rot.vx = x1;
+    out->rot.vy = y1;
+    out->rot.vz = z1;
+    out->pos.vx = target->pos.vx;
+    out->pos.vy = target->pos.vy;
+    out->pos.vz = target->pos.vz;
+}
 
 /* What the replay camera reads from the pad each frame. */
 typedef struct {
@@ -2775,7 +2972,6 @@ extern CamMode replayTargetModes[2];
 extern CamMode replayAltModes[3];
 CamMode pairedReplayMode = {stepReplayOffset, 390, 1};
 CamMode *D_800BD0A8;
-void func_8007AE40(void *, void *);
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
@@ -2868,7 +3064,7 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
         mode = D_800BD0A8;
         done = mode->step(&args, (Unk8007A260 *)&arg0->f160, lesser(mode->limit, in->time));
         if (D_800BD0A8->kind == 1) {
-            func_8007AE40(&arg0->f164, &arg0->fF4);
+            smoothReplayPose(&arg0->f164, &arg0->fF4);
             arg0->f34 = &arg0->fF4;
         } else {
             arg0->f34 = &arg0->f164;

@@ -225,6 +225,12 @@ typedef struct {
     SVECTOR rot;
 } CamPose;
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "player pose origin");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, f18) - __builtin_offsetof(Unk800BCE4C, f8)
+               == __builtin_offsetof(CamPose, rot), "player pose rotation");
+#endif
+
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1437,7 +1443,7 @@ typedef struct { Unk8007A260_A0 *f0; s32 *f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 /* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; s16 f14; s16 f16; s16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; s32 f28; } Unk8007A260;
 
-/* kind 1 sends the generated pose through func_8007AE40 before use. */
+/* Kind 1 sends the generated pose through smoothReplayPose before use. */
 typedef struct {
     s32 (*step)(Unk8007A260_A *, Unk8007A260 *, s32);
     s16 limit;
