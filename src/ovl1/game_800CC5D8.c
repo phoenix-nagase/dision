@@ -70,7 +70,7 @@ s32 func_800CC764(void)
 
     D_800DD9D0->f44++;
     D_800DD9D0->f8 = D_800DD9D0->f0[D_800BCE60->f4];
-    func_800DC9EC(ot + 1);
+    beginMenuOrderingTable(ot + 1);
     beginMenuText(func_800DA6FC() + 1);
     func_800D7C40(0x32, 0x12C);
     func_800D7C60(0x40, 0x40, 0x40);
@@ -305,7 +305,7 @@ s32 func_800CD07C(void)
         func_800D7C40(0xE9, 0x91);
         func_800D8AA0("LOG OUT");
     }
-    func_800DC9EC(D_800BCE60->f8);
+    beginMenuOrderingTable(D_800BCE60->f8);
     func_800DCAA4();
     return 0;
 }
@@ -334,7 +334,7 @@ void func_800CD1A0(void)
         }
         m = D_800DDA18->fC[i];
         for (j = 0; j < 100; j++) {
-            func_800AC7F8(m, 0, 0, getTPage(0, 0, 704, 256), 0);
+            SetDrawMode(m, 0, 0, getTPage(0, 0, 704, 256), 0);
             m++;
         }
     }
@@ -1283,7 +1283,7 @@ void func_800CFC94(void) {
     if (flags & 0x10) {
         D_800DD9D0->f4C = 0x13;
         D_800DD9D0->f4E = 0;
-        func_800DA1B8();
+        resetMenuRecords();
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
         *(s32 *)((char *)D_800BCE60 + 0x968) = func_800D4140();
         func_800D4158();
@@ -1359,7 +1359,7 @@ void func_800CFEA4(void)
         if (t & 0x10) {
             D_800DD9D0->f4C = 0x13;
             D_800DD9D0->f4E = 0;
-            func_800DA1B8();
+            resetMenuRecords();
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
             *(int *)((char *)D_800BCE60 + 0x968) = func_800D4140();
             func_800D4158();
@@ -1487,7 +1487,7 @@ void func_800D0384(void)
         if (flags & 0x10) {
             D_800DD9D0->f4C = 0x13;
             D_800DD9D0->f4E = 0;
-            func_800DA1B8();
+            resetMenuRecords();
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
             r = func_800D4140();
             *(int *)((char *)D_800BCE60 + 0x968) = r;
@@ -1595,7 +1595,7 @@ void func_800D076C(void) {
     if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10) {
         *(s16 *)((char *)D_800DD9D0 + 0x4C) = 0x13;
         *(s16 *)((char *)D_800DD9D0 + 0x4E) = 0;
-        func_800DA1B8();
+        resetMenuRecords();
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
         *(s32 *)((char *)D_800BCE60 + 0x968) = func_800D4140();
         func_800D4158();
@@ -1668,7 +1668,7 @@ void func_800D0A10(void)
         if (((UnkBCE60F *)D_800BCE60)->f12C & 0x10) {
             D_800DD9D0->f4C = 0x13;
             D_800DD9D0->f4E = 0;
-            func_800DA1B8();
+            resetMenuRecords();
             ((UnkBCE60F *)D_800BCE60)->f954 = two;
             ((UnkBCE60F *)D_800BCE60)->f968 = func_800D4140();
             func_800D4158();
@@ -1749,7 +1749,7 @@ void func_800D0CEC(void) {
         if (flags & 0x10) {
             D_800DD9D0->f4C = 0x13;
             D_800DD9D0->f4E = 0;
-            func_800DA1B8();
+            resetMenuRecords();
             *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
             *(int *)((char *)D_800BCE60 + 0x968) = func_800D4140();
             func_800D4158();
@@ -1936,7 +1936,7 @@ void updateCardWrite(void)
     if (r == 1) {
         D_800DD9D0->f88 = 0x78;
         D_800DD9D0->f4E = D_800DD9D0->f4E + 2;
-        func_800DA1B8();
+        resetMenuRecords();
         D_800BCE60->f954 = 2;
         D_800DD9D0->f10 = 0;
         func_800DA49C(0x24);
@@ -1960,7 +1960,7 @@ void func_800D1488(void) {
             Unk800DD9D0 *d;
             D_800DD9D0->f4C = 0x13;
             D_800DD9D0->f4E = 0;
-            func_800DA1B8();
+            resetMenuRecords();
             b = D_800BCE60;
             d = D_800DD9D0;
             b->f954 = x;

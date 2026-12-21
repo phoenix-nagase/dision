@@ -1425,7 +1425,7 @@ typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A
 typedef struct { Unk8007A260_A0 *f0; s32 *f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 
 /* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; s32 f28; } Unk8007A260;
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; s16 f14; s16 f16; s16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; s32 f28; } Unk8007A260;
 
 /* kind 1 sends the generated pose through func_8007AE40 before use. */
 typedef struct {
