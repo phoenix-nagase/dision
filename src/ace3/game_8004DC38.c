@@ -2053,7 +2053,7 @@ s32 func_80053214(s32 arg0, s32 arg1)
     d.vx = (o->f84.vx - o->f8.vx) >> 12;
     d.vy = (o->f84.vy - o->f8.vy) >> 12;
     d.vz = (o->f84.vz - o->f8.vz) >> 12;
-    func_80031BB4(&d, &o->f6C.f10);
+    vectorToPitchYaw(&d, &o->f6C.f10);
     if (D_800BCE60->f394 == 0 && (o->f0 & 0x80)) {
         spread = 0x258;
     } else if (c->f1 == 0) {
@@ -2137,7 +2137,7 @@ s32 func_800535D4(s32 arg0, u32 arg1)
     d.vx = (o->f84.vx - o->f8.vx) >> 12;
     d.vy = (o->f84.vy - o->f8.vy) >> 12;
     d.vz = (o->f84.vz - o->f8.vz) >> 12;
-    func_80031BB4(&d, &o->f6C.f10);
+    vectorToPitchYaw(&d, &o->f6C.f10);
     a = o->f6C.f10.vx - o->f18.vx;
     if (a > 0x1000) {
         a = 0x2000 - a;

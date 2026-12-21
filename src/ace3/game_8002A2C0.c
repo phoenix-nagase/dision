@@ -331,7 +331,31 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
 #undef REQ
 #undef CDS
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ABE0);
+int func_8002ABE0(int requested)
+{
+    Unk800BCBAC *p;
+    int v;
+    int bit;
+
+    p = D_800BCBAC;
+    v = p->f0;
+    bit = (v & 0x40000000) != 0;
+
+    if (~v & 0x80000000)
+        return -1;
+
+    if (requested != 0) {
+        if (v & 0x40000000)
+            return bit;
+        p->f0 = v | 0x40;
+    } else {
+        if (~v & 0x40000000)
+            return bit;
+        p->f0 = v | 0x40;
+    }
+
+    return bit;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002AC3C);
 
@@ -555,7 +579,23 @@ int func_8002B504(void)
     return v;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B528);
+int func_8002B528(void)
+{
+    Unk800BCBA8 *p = D_800BCBA8;
+    int v = p->f0;
+
+    if (v == 2) {
+        if (p->f4 != v)
+            return 1;
+        return p->f0;
+    }
+    if (v == 3) {
+        if (p->f4 == 0)
+            return 3;
+        return 1;
+    }
+    return v == 4;
+}
 
 int func_8002B588(void)
 {
@@ -665,14 +705,13 @@ s32 func_8002BD88(void)
 }
 
 int func_8002BD9C(void) {
-    return *(int *)((char *)D_800BCBBC + 0x164);
+    return D_800BCBBC->f164;
 }
 
-void func_8002BDB0(int arg0)
+void recordStreamReadResult(int arg0)
 {
-    char *p = (char *)D_800BCBBC;
-    *(int *)(p + 0x168) = 1;
-    *(int *)(p + 0x16C) = arg0;
+    D_800BCBBC->readDone = 1;
+    D_800BCBBC->readResult = arg0;
 }
 
 s32 func_8002BDC4(void)
@@ -682,7 +721,7 @@ s32 func_8002BDC4(void)
 
 int func_8002BDCC(int *arg) {
     int r;
-    D_800BCBBC->f174 = -1;
+    D_800BCBBC->activeId = -1;
     r = func_8002AC3C(arg[1]);
     if (r != 0) {
         D_800BCBBC->f178 = 0;
@@ -690,7 +729,29 @@ int func_8002BDCC(int *arg) {
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002BE14);
+s32 stepStreamRead(StreamCommand *cmd)
+{
+    int r;
+    switch (cmd->stage) {
+    case 0:
+        D_800BCBBC->activeId = cmd->f2;
+        D_800BCBBC->readDone = 0;
+        r = func_8002A79C((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, 0, recordStreamReadResult, 0);
+        if (r == 1)
+            cmd->stage = r;
+        break;
+    case 1:
+        if (D_800BCBBC->readDone) {
+            if (D_800BCBBC->readResult != -2) {
+                D_800BCBBC->activeId = -1;
+                return 1;
+            }
+            cmd->stage = 0;
+        }
+        break;
+    }
+    return 0;
+}
 
 /* One entry of a background-music list, and the command that walks it. */
 typedef struct Track {
@@ -746,7 +807,7 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
         if (cmd->f8 == 0) {
             id &= ~0x1000;
         }
-        D_800BCBBC->f174 = id;
+        D_800BCBBC->activeId = id;
         src = (Entry *)func_8002995C(id);
         e = *src;
         e.sector += t->skip;
@@ -754,13 +815,13 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
         if ((s32)e.size < 0) {
             e.size = 0;
         }
-        D_800BCBBC->f168 = 0;
+        D_800BCBBC->readDone = 0;
         if (id & 0x1000) {
             flags = 0x1000;
         } else {
             flags = 0;
         }
-        r = func_8002A79C((u32 *)&e, 0, 0, func_8002BDB0, flags);
+        r = func_8002A79C((u32 *)&e, 0, 0, recordStreamReadResult, flags);
         if (r != 1) {
             return 0;
         }
@@ -791,16 +852,16 @@ s32 func_8002BEE4(Unk8002BEE4 *cmd)
         } else {
             D_800BCBBC->f170 = D_800BCE60->f20;
         }
-        if (D_800BCBBC->f168 != 0) {
+        if (D_800BCBBC->readDone != 0) {
             cmd->state = 2;
         }
         break;
     case 2:
-        if (D_800BCBBC->f168 != 0) {
-            if (D_800BCBBC->f16C == -2) {
+        if (D_800BCBBC->readDone != 0) {
+            if (D_800BCBBC->readResult == -2) {
                 cmd->state = 0;
             } else if (t->next == 0) {
-                D_800BCBBC->f174 = -1;
+                D_800BCBBC->activeId = -1;
                 return 1;
             } else {
                 cmd->state = 0;
@@ -965,7 +1026,23 @@ void func_8002C8D8(void *data, int arg1, int arg2)
     cmd->stage = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C928);
+void func_8002C928(int id, int data, int arg2, int flags, void *callback)
+{
+    Unk800BCBBC *p = D_800BCBBC;
+    StreamCommand *cmd;
+    int i;
+
+    i = p->f4;
+    p->f4 = i + 1;
+    cmd = &p->commands[i & 15];
+    cmd->opcode = 4;
+    cmd->f2 = id;
+    cmd->data = (void *)data;
+    cmd->f8 = arg2;
+    cmd->fC = flags;
+    cmd->stage = 0;
+    cmd->f10 = (s32)callback;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002C980);
 
@@ -1001,14 +1078,14 @@ s32 func_8002CA2C(u32 *arg0)
 
 s32 func_8002CAD0(void)
 {
-    return D_800BCBBC->f174;
+    return D_800BCBBC->activeId;
 }
 
 s32 func_8002CAE4(s32 id)
 {
     Unk800BCBBC *p = D_800BCBBC;
 
-    if (p->f174 == id && p->f0 < p->f4 && !p->priorityActive &&
+    if (p->activeId == id && p->f0 < p->f4 && !p->priorityActive &&
         (func_8002B588() & 0x81000000) == 0x81000000) {
         return func_8002B59C();
     }
@@ -1086,7 +1163,30 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CE70);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002D10C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002D330);
+extern s32 D_800BCD90;
+
+u_long *appendInputVramCopy(u_long *p, u_long *buf)
+{
+    Unk800BCE88 *state = D_800BCE88;
+    int dstY;
+
+    if (state->input.slots.held[0] == 0)
+        return buf;
+
+    dstY = D_800BCD90 == 1 ? 0x1D6 : 0xD6;
+
+    buf[0] = 0x05000000;
+    buf[1] = 0x01000000;
+    buf[2] = 0x80000000;
+    buf[3] = (((state->input.slots.held[0] - 1) * 5) << 17) | 0x240;
+    buf[4] = (dstY << 16) | 0x36;
+    buf[5] = 0xA0180;
+
+    buf[0] = (buf[0] & 0xFF000000) | (*p & 0xFFFFFF);
+    *p = (*p & 0xFF000000) | ((u_long)buf & 0xFFFFFF);
+
+    return buf + 6;
+}
 
 u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
 {
@@ -1114,7 +1214,7 @@ u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
         return arg1;
     }
     if (D_800BCE88->f0 == 9) {
-        return func_8002D330(arg0, arg1);
+        return appendInputVramCopy(arg0, arg1);
     } else if (D_800BCE88->f0 != 10) {
         return func_8002CE70(arg0, arg1);
     } else {
@@ -2934,7 +3034,49 @@ s32 func_800319C8(s32 *a0, s32 *a1, s16 *out)
     return len;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031BB4);
+void vectorToPitchYaw(VECTOR *v, SVECTOR *out)
+{
+    int x, y, z;
+    int s, horizontal, shift, pitch, yaw;
+    int lim;
+
+    lim = 0xAFFFF;
+    x = v->vx;
+    z = v->vz;
+    y = v->vy;
+
+    s = abs(x) + abs(z);
+    if (s <= lim) {
+        int px = x;
+        int pz = z;
+        shift = 0;
+        if (s > 0xB000) {
+            px = x >> 4;
+            pz = z >> 4;
+            shift = 4;
+        }
+        horizontal = func_80083F40(px, 0, pz) << shift;
+    } else {
+        horizontal = 0x100000;
+    }
+    pitch = angleAtan2(-y, horizontal);
+    yaw = angleAtan2(x, z);
+    if (pitch > 0x1000) {
+        pitch = 0x2000 - pitch;
+        yaw += 0x2000;
+    }
+    if (pitch < -0x1000) {
+        pitch = -0x2000 - pitch;
+        yaw += 0x2000;
+    }
+    if (yaw >= 0x2000)
+        yaw -= 0x4000;
+    if (yaw < -0x2000)
+        yaw += 0x4000;
+    out->vx = pitch;
+    out->vy = yaw;
+    out->vz = 0;
+}
 
 void func_80031CD8(int *v, short *out)
 {
