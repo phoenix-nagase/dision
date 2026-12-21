@@ -382,6 +382,8 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
     func_80029DFC();
     return 1;
 }
+#undef REQ
+#undef CDS
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ABE0);
 
@@ -389,7 +391,17 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002AC3C);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ACD4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002AD90);
+s32 func_8002AD90(s32 sectors, char *location, void *dest)
+{
+    u_char result[8];
+
+    while (!CdControlB(2, (u_char *)location, (u_char *)&D_800BCBA8->f28)) {
+    }
+    while (!CdRead(sectors, (u_long *)dest, 0x80)) {
+    }
+    CdReadSync(0, result);
+    return 1;
+}
 
 #include "psyq/stdio.h"
 
@@ -432,7 +444,6 @@ s32 func_8002AE0C(void)
     } Cds;
 #define CDS ((Cds *)D_800BCBA8)
     s32 func_8002ACD4(char *, s32, char *, char *);
-    void func_8002AD90(s32, char *, CdIndex *);
     char *loc;
     CdIndexEntry *e;
     s32 n;
@@ -1037,7 +1048,16 @@ s32 func_8002CAD0(void)
     return D_800BCBBC->f174;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CAE4);
+s32 func_8002CAE4(s32 id)
+{
+    Unk800BCBBC *p = D_800BCBBC;
+
+    if (p->f174 == id && p->f0 < p->f4 && !p->priorityActive &&
+        (func_8002B588() & 0x81000000) == 0x81000000) {
+        return func_8002B59C();
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CB58);
 
@@ -2954,7 +2974,13 @@ void func_80031CD8(int *v, short *out)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031E08);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031E64);
+void func_80038C28(void);
+
+void func_80031E64(s32 step)
+{
+    func_80054EBC(D_800BCEAC->f8[step]);
+    func_80038C28();
+}
 
 void func_80031E9C(void) {
 }
@@ -3009,7 +3035,6 @@ void func_80032070(void) {
 void func_80032078(void) {
 }
 
-void func_80031E64(s32 arg0);
 void func_80031EA4(s32 arg0);
 void func_80031F24(s32 arg0);
 void func_80031F64(s32 arg0);
