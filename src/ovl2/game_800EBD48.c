@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/picture_catalog.h"
 #include "psyq/string.h"
 #include "ovl2/structs.h"
 #include "ovl2/debrief.h"
@@ -9,12 +10,9 @@
 /* Used by this file alone; defined in another. */
 extern char *D_80112DFC;
 extern Unk80112DB0 *D_80112DB0;
-struct S_8010B400 { short f0, f; u8 f4, f5, f6, f7; };
-extern struct S_8010B400 D_8010B400[];
 extern char *D_80112E00;
 extern unsigned char *D_80112E04;
 extern char *D_80112DB8;
-extern unsigned char D_8010B368[];
 struct S12 {
     char pad[0x14];
     short *p;
@@ -806,10 +804,6 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDDF4);
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDF84);
 
-/* A page set of the briefing viewer: its page count, then for each page
- * whether the left and right arrows are shown. */
-struct S_8010B388 { int pages; u8 arrows[16]; };
-extern struct S_8010B388 D_8010B388[];
 
 #define VIEW ((char *)D_80112DB0)
 #define VIEW_SET (*(u8 *)(VIEW + 0x16B0))
@@ -833,7 +827,7 @@ void func_800EE0D8(void)
     ot = (u_long *)((Ovl2Gs *)D_80112DC4)->f8;
     addPrim(ot, d);
     d++;
-    if (D_8010B400[**(short **)(g + 0x189C)].f6 != 8) {
+    if (pictureRecords[**(short **)(g + 0x189C)].category != 8) {
         for (i = 0, view = g; i < 11; i++) {
             p->clut = ((*(short *)(view + 0x16B2) % 4 + 0x128) << 6) | 0x16;
             addPrim(ot, p);
@@ -843,7 +837,7 @@ void func_800EE0D8(void)
         addPrim(ot, d);
     }
     if (func_800DEE84(5) == 0) {
-        if (VIEW_PAGE < D_8010B388[VIEW_SET].pages - 2) {
+        if (VIEW_PAGE < briefingPages[VIEW_SET].pages - 2) {
             VIEW_ARROW = 0;
             VIEW_PAGE++;
             func_800DEE08(5, 1, 0, 0xA);
@@ -851,14 +845,14 @@ void func_800EE0D8(void)
             *(int *)((char *)D_80112DC4 + 0x128) = 1;
         }
     }
-    func_800DEF94(1, D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2]);
-    if (D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2] != 0 && func_800DEE84(3) == 0) {
+    func_800DEF94(1, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2]);
+    if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2] != 0 && func_800DEE84(3) == 0) {
         if (*(int *)((char *)D_80112DC4 + 0x128) == 0)
             func_800DEE08(3, 1, 0, 0xA);
         VIEW_ARROW = 1;
     }
-    func_800DEF94(2, D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2 + 1]);
-    if (D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2 + 1] != 0 && func_800DEE84(4) == 0) {
+    func_800DEF94(2, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1]);
+    if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1] != 0 && func_800DEE84(4) == 0) {
         if (*(int *)((char *)D_80112DC4 + 0x128) == 0)
             func_800DEE08(4, 1, 0, 0xA);
         VIEW_ARROW = 2;
@@ -898,7 +892,7 @@ void func_800EE570(void)
     SetDrawMode(d, 0, 0, ((((short)((short)(VIEW_PAGE / 2) % 2) << 6) + 0x240) & 0x3FF) >> 6 | 0x10, 0);
     addPrim(ot, d);
     if (func_800DEE84(5) == 0) {
-        if (VIEW_PAGE < D_8010B388[VIEW_SET].pages - 1) {
+        if (VIEW_PAGE < briefingPages[VIEW_SET].pages - 1) {
             VIEW_ARROW = 0;
             VIEW_PAGE++;
             func_800DEE08(5, 1, 0, 0xA);
@@ -906,14 +900,14 @@ void func_800EE570(void)
             *(int *)((char *)D_80112DC4 + 0x128) = 1;
         }
     }
-    func_800DEF94(1, D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2]);
-    if (D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2] != 0 && func_800DEE84(3) == 0) {
+    func_800DEF94(1, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2]);
+    if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2] != 0 && func_800DEE84(3) == 0) {
         if (*(int *)((char *)D_80112DC4 + 0x128) == 0)
             func_800DEE08(3, 1, 0, 0xA);
         VIEW_ARROW = 1;
     }
-    func_800DEF94(2, D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2 + 1]);
-    if (D_8010B388[VIEW_SET].arrows[VIEW_PAGE * 2 + 1] != 0 && func_800DEE84(4) == 0) {
+    func_800DEF94(2, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1]);
+    if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1] != 0 && func_800DEE84(4) == 0) {
         if (*(int *)((char *)D_80112DC4 + 0x128) == 0)
             func_800DEE08(4, 1, 0, 0xA);
         VIEW_ARROW = 2;
@@ -1219,7 +1213,7 @@ int func_800EF4F4(void)
     }
     if (OVL2_PV->fF38 == 1) {
         ret = func_800ECC70((int)((u_long *)D_80112DC4[2] + 2), &OVL2_PV->fF40);
-        if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6 == 0)
+        if (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category == 0)
             func_800EDF84();
     } else if (OVL2_PV->fF38 == 2) {
         ret = 2;
@@ -1387,11 +1381,11 @@ void func_800F0244(short kind)
         OVL2_PIC->uvs[1].y = 0;
         OVL2_PIC->uvs[1].w = 0x60;
         OVL2_PIC->uvs[1].h = 0x40;
-        if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 2) {
+        if (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 2) {
             OVL2_PIC->fF38 = 1;
             OVL2_PIC->f1698 = 1;
             func_800EDCC0(kind);
-        } else if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 1) {
+        } else if (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 1) {
             D_80112DC4[0x45] = 0x4000;
         }
         func_8002CC44(5, D_80112DC4[0x2C], D_80112DC4[0x2D]);
@@ -1406,7 +1400,7 @@ void func_800F0244(short kind)
         OVL2_PIC->uvs[0].y = 0;
         OVL2_PIC->uvs[0].w = 0x80;
         OVL2_PIC->uvs[0].h = 0x60;
-        if (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 2) {
+        if (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 2) {
             OVL2_PIC->fF38 = 1;
             OVL2_PIC->f1698 = 1;
             func_800EDCC0(kind);
@@ -1521,7 +1515,7 @@ int func_800F07F4(void)
     if (*(int *)(p + 0xC) == 0) {
         return 0;
     }
-    *(int *)(D_800BCE50 + 0x60) = D_8010B400[**(short **)(p + 0x189C)].f0;
+    *(int *)(D_800BCE50 + 0x60) = pictureRecords[**(short **)(p + 0x189C)].fileId;
     r = func_80027410(func_8002C63C(D_800BCE50 + 0x60, 1));
     one = 1;
     OVL2_CX->f44 = one;
@@ -1574,8 +1568,8 @@ void initPictureList(void)
         func_800DEDF0(0, 0x8000);
     }
     *(int *)(PICTURE_BASE + 0xF30) = 0x8000;
-    *(int *)(PICTURE_BASE + 0x28) = func_800F0144(D_8010B400[**(short **)(PICTURE_BASE + 0x189C)].f6);
-    *(int *)(PICTURE_BASE + 0x1C) = func_800F00A8(D_8010B400[**(short **)(PICTURE_BASE + 0x189C)].f6);
+    *(int *)(PICTURE_BASE + 0x28) = func_800F0144(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
+    *(int *)(PICTURE_BASE + 0x1C) = func_800F00A8(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
     func_8002DB4C(0x5A);
 }
 #undef PICTURE_BASE
@@ -1726,7 +1720,7 @@ int func_800F1430(void)
         volatile int *dc = D_80112DC0;
 
         *(int *)((char *)db + 0xF34) = file[0];
-        *(u8 *)(dc[0x17] + 0x33) = D_8010B400[**(short **)((char *)db + 0x189C)].f5;
+        *(u8 *)(dc[0x17] + 0x33) = pictureRecords[**(short **)((char *)db + 0x189C)].f5;
     }
     count = *(int *)file[1];
     {
@@ -1778,7 +1772,7 @@ void func_800F16C4(void *arg)
 {
     func_800EE9E4();
     OVL2_PIC->f1698 = 1;
-    switch (D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f0) {
+    switch (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].fileId) {
     case 0x174:
     case 0x16A:
     case 0x178:
@@ -1836,13 +1830,13 @@ int func_800F1848(void)
     if (r == 0) {
         func_800F07B0();
         func_800DEDF0(0, DB0_INT(0xF30) | (1 << DB0_INT(0x1C)));
-        DB0_INT(0x16AC) = func_800F0174(D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6);
+        DB0_INT(0x16AC) = func_800F0174(pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category);
         func_800DEE08(1, 1, 0, 15);
         if (DB0_INT(0x16AC) != 0) {
             func_800DEE08(DB0_INT(0x16AC), 1, 0, 15);
         }
         func_8002DB4C(100);
-        v = D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6;
+        v = pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category;
         if (v == 0) {
             *(char *)(D_80112DC0[0x17] + 0x32) = 0;
         } else if (v == 1) {
@@ -1886,12 +1880,12 @@ int func_800F1B8C(void *arg)
     Ovl2Gs *q;
 
     func_800EE9E4();
-    func_800F0244(D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].f6);
+    func_800F0244(pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category);
     p = (char *)D_80112DB0;
     q = (Ovl2Gs *)D_80112DC4;
-    q->f12C = D_8010B400[**(short **)(p + 0x189C)].f;
+    q->f12C = pictureRecords[**(short **)(p + 0x189C)].resourceId;
     ((Unk80112DB0 *)p)->f10 = 0;
-    func_8002CC44(D_8010B400[**(short **)(p + 0x189C)].f4, q->fB0, q->fB4);
+    func_8002CC44(pictureRecords[**(short **)(p + 0x189C)].f4, q->fB0, q->fB4);
     if (queuePictureRequest()) {
         ((Ovl2Gs *)D_80112DC4)->f86 = 10;
         *(int *)((char *)D_80112DB0 + 0xF44) = 0xB4;
@@ -1925,7 +1919,7 @@ int func_800EF4F4(void);
 #define F1D_CX ((Ovl2Ctx *)D_800BCE60)
 #define F1D_VW ((char *)D_80112DB0)
 #define F1D_CUR (*(short **)(F1D_VW + 0x189C))
-#define F1D_KIND (D_8010B400[*F1D_CUR].f6)
+#define F1D_KIND (pictureRecords[*F1D_CUR].category)
 
 typedef struct { short f0, f2; char pad4[0x189C - 4]; short *cur; } ViewHdr;
 
@@ -1978,7 +1972,7 @@ void func_800F1D04(void *arg)
 
         idx = **(short **)(v + 0x189C);
         gs->f86 = 0xC;
-        *(int *)(v + 0x24) = D_8010B400[**(short **)(v + 0x189C)].f6;
+        *(int *)(v + 0x24) = pictureRecords[**(short **)(v + 0x189C)].category;
         seen = (u8 *)F1D_CX + (idx + 0xD98);
         if (*seen == 0) {
             if (**(short **)(v + 0x189C) != 0x58 && **(short **)(v + 0x189C) != 0xA7 &&
@@ -1992,7 +1986,7 @@ void func_800F1D04(void *arg)
             LoadImage((RECT *)&rect, *(u_long **)(F1D_VW + 0x1694));
             func_800A8194(0);
         }
-        if (D_8010B400[*F1D_CUR].f0 == 0x153) {
+        if (pictureRecords[*F1D_CUR].fileId == 0x153) {
             Ovl2Ctx *x = F1D_CX;
             if (x->f96C & 0x20) {
                 F1D_GS->f94 = 0x60000005;
@@ -2048,7 +2042,7 @@ int func_800F2240(void *arg)
     {
         func_800DEDF0(0, *(int *)((char *)D_80112DB0 + 0xF30));
         OVL2_PIC->f1698 = 1;
-        switch (D_8010B400[*(short *)(*(int *)((char *)D_80112DB0 + 0x189C) - 4)].f0) {
+        switch (pictureRecords[(*(short **)((char *)D_80112DB0 + 0x189C))[-2]].fileId) {
         case 0x10E:
         case 0x14B:
         case 0x15D:
@@ -2074,7 +2068,7 @@ int func_800F2240(void *arg)
 }
 
 #define OVL2_VW23 ((char *)D_80112DB0)
-#define ENTRY_F23CC (D_8010B400[**(short **)(OVL2_VW23 + 0x189C)])
+#define ENTRY_F23CC (pictureRecords[**(short **)(OVL2_VW23 + 0x189C)])
 
 /* PROTO: integer result; only the early exits return 0, the rest falls off the end as retail does. */
 int func_800F23CC(void)
@@ -2100,13 +2094,13 @@ int func_800F23CC(void)
     if (r == 0) {
         func_800F07B0();
         func_800F07F4();
-        *(int *)(OVL2_VW23 + 0x1C) = func_800F00A8(ENTRY_F23CC.f6);
-        if (*(int *)(OVL2_VW23 + 0xC) == 0 || ENTRY_F23CC.f6 == 10) {
+        *(int *)(OVL2_VW23 + 0x1C) = func_800F00A8(ENTRY_F23CC.category);
+        if (*(int *)(OVL2_VW23 + 0xC) == 0 || ENTRY_F23CC.category == 10) {
             *(short *)((char *)D_80112DC4 + 0x86) = 14;
             D_80112DC4[0x69] = 30;
             return 0;
         }
-        switch (ENTRY_F23CC.f6) {
+        switch (ENTRY_F23CC.category) {
         case 3:
         case 4:
         case 5:
@@ -2138,12 +2132,10 @@ int func_800F23CC(void)
 
 void func_800F2618(void *arg)
 {
-    /* ALIAS: the table as 8-byte rows of bytes; the struct view folds the offset into the address */
-    extern char D_8010B400_b[][8] __asm__("D_8010B400");
     short *p;
     int x;
     int idx;
-    int *cnt;
+    Ovl2Gs *cnt;
 
     func_800EE9E4();
     p = (short *)D_80112DB0;
@@ -2154,17 +2146,17 @@ void func_800F2618(void *arg)
     }
     idx = 0;
     if (*(int *)((char *)p + 0xC) != 0) {
-        idx = *(short *)(*(int *)((char *)p + 0x189C));
+        idx = **(short **)((char *)p + 0x189C);
     }
-    if (*(int *)((char *)p + 0xC) == 0 || D_8010B400_b[idx][6] == 0xA) {
-        cnt = D_80112DC4;
-        x = *(unsigned short *)((char *)cnt + 0x86);
-        *(unsigned short *)((char *)cnt + 0x86) = x + 1;
+    if (*(int *)((char *)p + 0xC) == 0 || pictureRecords[idx].category == 0xA) {
+        cnt = (Ovl2Gs *)D_80112DC4;
+        x = (unsigned short)cnt->f86;
+        cnt->f86 = x + 1;
         func_800DECD4(0, 0xF);
         func_8002DB4C(0x5B);
     } else {
-        cnt = D_80112DC4;
-        *(unsigned short *)((char *)cnt + 0x86) = 4;
+        cnt = (Ovl2Gs *)D_80112DC4;
+        cnt->f86 = 4;
         *(int *)((char *)p + 0x28) = 1 - *(int *)((char *)p + 0x28);
         func_800DEBB8(0, *(int *)((char *)p + 0x1C));
     }
@@ -2174,8 +2166,6 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F26EC);
 
 int func_800F2820(void)
 {
-    /* ALIAS: the table as 8-byte rows of bytes, as in func_800F2618 */
-    extern char D_8010B400_b[][8] __asm__("D_8010B400");
     Ovl2Ctx *c;
     int idx;
     int s;
@@ -2190,13 +2180,13 @@ int func_800F2820(void)
         func_800DEE08(0xF, 1, 0, 0x19);
         func_8010097C();
         if (*(int *)((char *)D_80112DB0 + 0xC) != 0 &&
-            D_8010B400_b[**(short **)((char *)D_80112DB0 + 0x189C)][6] == 0xA) {
+            pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category == 0xA) {
             ((Ovl2Gs *)D_80112DC4)->f11C = 1;
             c = (Ovl2Ctx *)D_800BCE60;
             c->f95E++;
             c->f954 = 2;
             idx = **(short **)((char *)D_80112DB0 + 0x189C);
-            s = D_8010B368[idx - 8];
+            s = pictureSelectionIds[idx - 8];
             unlockDetailsForPicture(idx);
             ((Ovl2Ctx *)D_800BCE60)->f3A8 = s;
             return 0;
@@ -2225,7 +2215,7 @@ void func_800F29E8(void) {
     int *p4;
 
     if (func_8002CB58(
-            D_8010B400[*(short *)((int)*(int * volatile *)&D_80112DC4 + 0x124)].f) == 1) {
+            pictureRecords[*(short *)((int)*(int * volatile *)&D_80112DC4 + 0x124)].resourceId) == 1) {
         func_800DEDF0(0, 0);
         p1 = *(int * volatile *)&D_80112DC4;
         func_80027538(*(int *)((int)p1 + 0x28));
@@ -2245,7 +2235,7 @@ void func_800F2A8C(void)
 {
     int v;
 
-    v = func_8002CBA4(D_8010B400[((Ovl2Gs *)D_80112DC4)->f124].f);
+    v = func_8002CBA4(pictureRecords[((Ovl2Gs *)D_80112DC4)->f124].resourceId);
     if (v == 1 || v == 3) {
         func_8002B428();
         func_800DEDF0(0, 0x200000B);
@@ -2304,7 +2294,7 @@ void func_800F2C34(void) {
 
 void func_800F2D1C(void)
 {
-    if (func_8002CB58(D_8010B400[((Ovl2Gs *)D_80112DC4)->f124].f) == 1)
+    if (func_8002CB58(pictureRecords[((Ovl2Gs *)D_80112DC4)->f124].resourceId) == 1)
     {
         func_800DEDF0(0, 0);
         func_80027538(((Ovl2Gs *)D_80112DC4)->f28);
@@ -2322,7 +2312,7 @@ void func_800F2DC0(void) {
     int idx;
     int r;
     idx = *(short *)((char *)D_80112DC4 + 0x124);
-    r = func_8002CBA4(D_8010B400[idx].f);
+    r = func_8002CBA4(pictureRecords[idx].resourceId);
     if (r == 1 || r == 3) {
         func_8002B428();
         func_800DEDF0(0, 0x200000B);

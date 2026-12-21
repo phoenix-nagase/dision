@@ -817,6 +817,30 @@ The normal path draws a fade on ordering-table slot 3 from tick 30 through 210 i
 
 Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The queue retains its address. Keep that storage alive through consumption. The menu timer scales the remainder of a 30 Hz counter to hundredths with integer division. A disabled fraction prints zero. If the stored seconds trail the counter, the display substitutes a value from func_800ADD48 instead.
 
+### Picture catalog and briefing pages
+
+Overlay 2 reads 176 eight-byte records at 8010B400. The first two
+halfwords are the file and resource IDs. Byte 6 selects the category.
+Only records 8 through 25 use category 10. The viewer uses the record
+index to unlock details but subtracts eight before fetching the byte
+for context offset 0x3A8 from 8010B368. The two trailing zero bytes
+are outside that selection range. Validate both the record index and
+the category before a host lookup.
+
+The list cursor at viewer offset 0x189C points to a four-byte entry.
+The viewer reads its first signed halfword as the picture index.
+At 800F2820 the game rewinds the allocation cursor to the start of the
+viewer before reading the count and current entry. A host must keep
+those values available through selection, even with immediate memory
+reclamation.
+
+The briefing viewer searches six file IDs at 8010B37C. A failed lookup
+returns the same index as the first file. Each 20-byte row at 8010B388
+gives a page count and two arrow values per page. The first five files
+use two pages each. File 400 uses eight pages and belongs to record 68,
+the sole category 11 entry. Preserve zero resource IDs and the repeated
+resource ID 0x19CD when indexing by picture.
+
 ### Sight projection
 
 The first projection of (0, 0, 256) supplies the center and signed depth for all four sight corners. A nonpositive depth suppresses the corners regardless of the radar range in the adjacent word. A nonzero pitch or yaw offset triggers a second projection with negated offsets. Its depth gates two short lines independently. Preserve the first center and depth across that second projection.

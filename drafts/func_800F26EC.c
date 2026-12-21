@@ -1,11 +1,9 @@
 #include "common.h"
+#include "ovl2/picture_catalog.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
-extern short *D_80112DB0;
-struct S_8010B400 { short pad0; short f; short pad4; unsigned char b6, b7; };
-extern struct S_8010B400 D_8010B400[];
-extern char D_8010B368[];
+extern Unk80112DB0 *D_80112DB0;
 int func_800F26EC(void)
 {
     char *p = (char *)D_80112DC4;
@@ -15,12 +13,12 @@ int func_800F26EC(void)
     *(short *)(p + 0x84) = 6;
     *(short *)(p + 0x86) = 0;
     *(int *)(p + 0xE0) = 0;
-    if (*(int *)((char *)D_80112DB0 + 0xC) != 0 && D_8010B400[**(short **)((char *)D_80112DB0 + 0x189C)].b6 == 0xA) {
+    if (*(int *)((char *)D_80112DB0 + 0xC) != 0 && pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category == 0xA) {
         *(int *)((char *)D_80112DC4 + 0x11C) = 1;
         c = D_800BCE60;
         c[0x95E]++;
         *(short *)(c + 0x954) = 2;
-        D_800BCE60[0x3A8] = D_8010B368[**(short **)((char *)D_80112DB0 + 0x189C) - 8];
+        D_800BCE60[0x3A8] = pictureSelectionIds[**(short **)((char *)D_80112DB0 + 0x189C) - 8];
         unlockDetailsForPicture(**(short **)((char *)D_80112DB0 + 0x189C));
         return 0;
     }

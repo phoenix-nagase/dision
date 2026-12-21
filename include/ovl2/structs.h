@@ -531,6 +531,10 @@ typedef struct {
     int f278[1];
 } Ovl2Gs;
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Gs, f86) == 0x86, "overlay menu step");
+#endif
+
 /* The record D_80112E10 points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */
 typedef struct {
     short f0;
