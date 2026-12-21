@@ -1222,7 +1222,7 @@ typedef struct {
     u8 f18[2];    /* one bit per entry of the context's f58 */
     u8 f1A[8];    /* one bit per entry of f18 */
     char pad22[0x258];
-    u8 f27A[0x14]; /* two bits per entry of f3EC */
+    u8 f27A[0x14]; /* two bits per entry of detailStatus */
     u8 f28E[0x2D]; /* two bits per entry of f43C */
 } Ovl1SlotBits;
 
@@ -1280,7 +1280,7 @@ void func_800D41C8(void)
     for (i = 0; i < 0x14; i++) {
         BITS(slot)->f27A[i] = 0;
         for (j = 0; j < 4; j++) {
-            BITS(slot)->f27A[i] |= (q->f3EC[i * 4 + j] & 3) << (j * 2);
+            BITS(slot)->f27A[i] |= (q->detailStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     for (i = 0; i < 0x2D; i++) {
@@ -1418,7 +1418,7 @@ void func_800D4808(u8 *arg0)
     }
     for (i = 0; i < 0x14; i++) {
         for (j = 0; j < 4; j++) {
-            q->f3EC[i * 4 + j] = (BITS(slot)->f27A[i] >> (j * 2)) & 3;
+            q->detailStatus[i * 4 + j] = (BITS(slot)->f27A[i] >> (j * 2)) & 3;
         }
     }
     for (i = 0; i < 0x2D; i++) {

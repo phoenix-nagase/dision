@@ -6,7 +6,6 @@ extern short *D_80112DB0;
 struct S_8010B400 { short pad0; short f; short pad4; unsigned char b6, b7; };
 extern struct S_8010B400 D_8010B400[];
 extern char D_8010B368[];
-extern void func_800FEE68(int);
 int func_800F26EC(void)
 {
     char *p = (char *)D_80112DC4;
@@ -22,7 +21,7 @@ int func_800F26EC(void)
         c[0x95E]++;
         *(short *)(c + 0x954) = 2;
         D_800BCE60[0x3A8] = D_8010B368[**(short **)((char *)D_80112DB0 + 0x189C) - 8];
-        func_800FEE68(**(short **)((char *)D_80112DB0 + 0x189C));
+        unlockDetailsForPicture(**(short **)((char *)D_80112DB0 + 0x189C));
         return 0;
     }
     D_800BCE60[0x95E] = 0;

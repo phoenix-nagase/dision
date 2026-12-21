@@ -1314,7 +1314,7 @@ void func_800F0244(short kind)
     OVL2_PIC->fF38 = 0;
     D_80112DC4[0x45] = 0;
     OVL2_PIC->f1698 = 0;
-    func_800FEE68(**(short **)((char *)D_80112DB0 + 0x189C));
+    unlockDetailsForPicture(**(short **)((char *)D_80112DB0 + 0x189C));
     switch (kind) {
     case 0:
         OVL2_PIC->fF38 = 1;
@@ -2197,7 +2197,7 @@ int func_800F2820(void)
             c->f954 = 2;
             idx = **(short **)((char *)D_80112DB0 + 0x189C);
             s = D_8010B368[idx - 8];
-            func_800FEE68(idx);
+            unlockDetailsForPicture(idx);
             ((Ovl2Ctx *)D_800BCE60)->f3A8 = s;
             return 0;
         } else {

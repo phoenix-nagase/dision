@@ -522,8 +522,9 @@ void func_800CE3F4(void)
         q->bestRank[3][i] = 0;
         q->lastRank[i] = 0;
     }
+    /* This path clears only 60 of the 80 saved values. */
     for (i = 0; i < 0x3C; i++) {
-        q->f3EC[i] = 0;
+        q->detailStatus[i] = 0;
     }
     for (i = 0; i < 0xB4; i++) {
         q->f43C[i] = 0;
