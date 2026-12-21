@@ -1450,3 +1450,6 @@ radarMapV = 0x800BCC78;
 radarMapWidth = 0x800BCC80;
 radarMapHeight = 0x800BCC88;
 initPlayerAircraft = 0x8006CE70; // type:func
+drawDiagonalMarker = 0x800401AC; // type:func
+drawHexMarker = 0x8003FD48; // type:func
+updatePanelSelection = 0x80042544; // type:func

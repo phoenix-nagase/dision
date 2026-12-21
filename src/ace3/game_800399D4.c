@@ -25,7 +25,7 @@ int D_800BCFAC;
 extern Unk800B149C D_800B149C[];
 extern Unk800B10CC D_800B1234[];
 extern Unk800B10CC D_800B10DC[];
-extern s32 D_800C6ECC;
+u8 D_800BCFC0;
 int D_800BCF98;
 extern s8 D_800B14F8[][8];
 Unk800BCFB0 *D_800BCFB0;
@@ -259,7 +259,7 @@ void func_8003A12C(Unk80063E4C *arg0)
 
     if (arg0->f0 & 7)
         p->f6 = 0xF;
-    if (D_800C6ECC & 2) {
+    if (D_800C6EA0.f2C & 2) {
         p->fF = 1;
     } else if (p->f6 > 0) {
         p->fF = 2;
@@ -1872,8 +1872,8 @@ void func_8003F2CC(void)
 s32 drawHeadingArrow(s32 slot);
 void func_80040740(s32 kind, s32 x, s32 y);
 s32 func_8003FA80(s32 slot, u32 colour);
-void func_8003FD48(s32 slot, s32 colour);
-void func_800401AC(s32 slot, s32 colour);
+s32 drawHexMarker(s32 slot, u32 colour);
+s32 drawDiagonalMarker(s32 slot, u32 colour);
 
 void func_8004084C(s32, s32, s32);
 void func_80040900(s32, s32, s32);
@@ -1963,17 +1963,17 @@ void drawTargetMarkers(void)
             continue;
         }
         if (D_800BCEB4->f0 & 4) {
-            func_800401AC(i, colour);
+            drawDiagonalMarker(i, colour);
         } else {
             switch (m->f2 & 0xF) {
             case 1:
                 func_8003FA80(i, colour);
                 break;
             case 2:
-                func_8003FD48(i, colour);
+                drawHexMarker(i, colour);
                 break;
             case 3:
-                func_800401AC(i, colour);
+                drawDiagonalMarker(i, colour);
                 break;
             }
         }
@@ -2048,9 +2048,194 @@ s32 func_8003FA80(s32 idx, u32 colour)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003FD48);
+/* PROTO: returns 1 for a missing target. The drawing paths leave no result and the caller ignores it. */
+s32 drawHexMarker(s32 idx, u32 colour)
+{
+    s32 v[8];
+    Unk800C67A0 *box;
+    Unk800C6ED0 *o;
+    LINE_F3 *p;
+    s32 d;
+    int e, f;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_800401AC);
+    colour |= 0x4A000000;
+    box = D_800C67A0[idx];
+    if (box == 0 || (o = D_800C6ED0[idx]) == 0) {
+        return 1;
+    }
+    d = box->f6 >> 2;
+    e = box->f6 >> 3;
+    f = (e * 9) >> 2;
+    v[0] = box->f8 - box->f6;
+    v[1] = box->f8;
+    v[2] = box->f8 + box->f6;
+    v[4] = box->fA - box->f6;
+    v[5] = box->fA - (box->f6 >> 1);
+    v[6] = box->fA + (box->f6 >> 1);
+    v[7] = box->fA + box->f6;
+    if (o->f0 & 0x100) {
+        int *counts = D_800BCFB8;
+
+        p = (LINE_F3 *)&((Unk800BCFBC *)D_800BCFBC)->f408[counts[3]];
+        *(u_long *)&p->r0 = colour;
+        p->x0 = v[0];
+        p->x1 = v[1];
+        p->x2 = v[2];
+        p->y0 = v[5];
+        p->y1 = v[4];
+        p->y2 = v[5];
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = v[0];
+        p->x2 = v[1];
+        p->y0 = v[5];
+        p->y1 = v[6];
+        p->y2 = v[7];
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = v[2];
+        p->x2 = v[1];
+        p->y0 = v[5];
+        p->y1 = v[6];
+        p->y2 = v[7];
+        counts[3]++;
+    } else {
+        int *counts = D_800BCFB8;
+
+        p = (LINE_F3 *)&((Unk800BCFBC *)D_800BCFBC)->f408[counts[3]];
+        *(u_long *)&p->r0 = colour;
+        p->x0 = (p->x1 = p->x2 = v[1]) - d;
+        p->x2 += d;
+        p->y1 = v[4];
+        p->y0 = p->y2 = v[4] + e;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = p->x2 = v[0];
+        p->x2 += d;
+        p->y0 = (p->y1 = p->y2 = v[5]) + f;
+        p->y2 -= e;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = p->x2 = v[0];
+        p->x2 += d;
+        p->y0 = (p->y1 = p->y2 = v[6]) - f;
+        p->y2 += e;
+        counts[3]++;
+        p = (LINE_F3 *)&((Unk800BCFBC *)D_800BCFBC)->f408[counts[3]];
+        *(u_long *)&p->r0 = colour;
+        p->x0 = (p->x1 = p->x2 = v[1]) - d;
+        p->x2 += d;
+        p->y1 = v[7];
+        p->y0 = p->y2 = v[7] - e;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = p->x2 = v[2];
+        p->x2 -= d;
+        p->y0 = (p->y1 = p->y2 = v[5]) + f;
+        p->y2 -= e;
+        counts[3]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = p->x1 = p->x2 = v[2];
+        p->x2 -= d;
+        p->y0 = (p->y1 = p->y2 = v[6]) - f;
+        p->y2 += e;
+        counts[3]++;
+    }
+}
+
+/* PROTO: returns 1 for a missing target. The drawing paths leave no result and the caller ignores it. */
+s32 drawDiagonalMarker(s32 idx, u32 colour)
+{
+    s32 v[4];
+    Unk800C67A0 *box;
+    Unk800C6ED0 *o;
+    LINE_F2 *p;
+    s32 d;
+    int *counts;
+
+    colour |= 0x42000000;
+    box = D_800C67A0[idx];
+    if (box == 0 || (o = D_800C6ED0[idx]) == 0) {
+        return 1;
+    }
+    d = box->f6 >> 2;
+    v[0] = box->f8 - box->f6;
+    v[1] = box->f8 + box->f6;
+    v[2] = box->fA - box->f6;
+    v[3] = box->fA + box->f6;
+    counts = D_800BCFB8;
+    p = &((Unk800BCFBC *)D_800BCFBC)->f8[counts[2]];
+    *(u_long *)&p->r0 = colour;
+    p->x0 = v[0];
+    p->x1 = v[0] + d;
+    p->y0 = v[2];
+    p->y1 = v[2] + d;
+    counts[2]++;
+    p++;
+    *(u_long *)&p->r0 = colour;
+    p->x0 = v[1];
+    p->x1 = v[1] - d;
+    p->y0 = v[2];
+    p->y1 = v[2] + d;
+    counts[2]++;
+    p++;
+    *(u_long *)&p->r0 = colour;
+    p->x0 = v[0];
+    p->x1 = v[0] + d;
+    p->y0 = v[3];
+    p->y1 = v[3] - d;
+    counts[2]++;
+    p++;
+    *(u_long *)&p->r0 = colour;
+    p->x0 = v[1];
+    p->x1 = v[1] - d;
+    p->y0 = v[3];
+    p->y1 = v[3] - d;
+    counts[2]++;
+    p++;
+    if (o->f0 & 0x20) {
+        int crossSize = box->f6 >> 3;
+
+        *(u_long *)&p->r0 = colour;
+        p->x0 = v[0] - crossSize;
+        p->x1 = v[0] + crossSize;
+        p->y0 = v[2] + crossSize;
+        p->y1 = v[2] - crossSize;
+        counts[2]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = v[1] - crossSize;
+        p->x1 = v[1] + crossSize;
+        p->y0 = v[2] - crossSize;
+        p->y1 = v[2] + crossSize;
+        counts[2]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = v[0] - crossSize;
+        p->x1 = v[0] + crossSize;
+        p->y0 = v[3] - crossSize;
+        p->y1 = v[3] + crossSize;
+        counts[2]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        p->x0 = v[1] - crossSize;
+        p->x1 = v[1] + crossSize;
+        p->y0 = v[3] + crossSize;
+        p->y1 = v[3] - crossSize;
+        counts[2]++;
+        p++;
+        *(u_long *)&p->r0 = colour;
+        *(u_long *)&p->x0 = *(u_long *)&box->f8;
+        *(u_long *)&p->x1 = *(u_long *)&box->f8;
+        counts[2]++;
+    }
+}
 
 s32 drawHeadingArrow(s32 slot)
 {
@@ -2306,7 +2491,7 @@ void func_800413FC(Unk80063E4C *arg0)
 {
     func_800414A4();
     if ((D_800BCE54->f4 & 4) && (~D_800BCE60->f0 & 0x20000000))
-        func_80042544(arg0);
+        updatePanelSelection(arg0);
     if (D_800BCE54->f4 & 0x2C00)
         func_800428F8();
     func_80041794(D_800BCFD6);
@@ -2602,7 +2787,7 @@ typedef struct {
 extern Unk800B1254 D_800B1254[];
 extern u8 D_800B1424[][4];
 
-s32 func_80041F88(Unk800BCFD8 *arg0)
+s32 func_80041F88(PanelIndicator *arg0)
 {
     u_long *ot = D_800BCE54->f10;
     Unk800B1254 *r;
@@ -2721,12 +2906,69 @@ void func_80042524(void)
     panelSelection.fC.f0 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042544);
+void func_8004287C(s32);
+s32 func_800476F0(s32);
+
+void updatePanelSelection(Unk80063E4C *state)
+{
+    Unk800BCE4C *player = D_800BCE5C[0];
+    u8 active = 0;
+    int a, b;
+
+    if (D_800C6EA0.f2C & 2)
+        func_8004287C(1);
+    else if (D_800C6EA0.f2C & 1)
+        func_8004287C(2);
+    else if (state->f0 & 7) {
+        func_8004287C(0);
+        if (state->f0 & 2)
+            func_80048C0C(1, 60, 0);
+        if (state->f0 & 4)
+            func_80048C0C(2, 60, 0);
+    } else if (func_800476F0(0) == 1 && D_800BCE60->f38C != 32 &&
+               D_800BCE60->f38C != 47 && D_800BCE60->f38C != 53) {
+        func_8004287C(3);
+    } else if (player->f8.vy < D_800BCEB0->f8) {
+        func_8004287C(4);
+    } else if (state->f0 & 0x18) {
+        func_8004287C(5);
+    } else if (state->f30 < -D_800BCEB0->fC ||
+               ((D_800BCE60->f38C == 42 || D_800BCE60->f38C == 58) &&
+                player->f8.vy > D_800BCEB0->fC)) {
+        active = 1;
+        if (++D_800BCFC0 >= 30)
+            func_8004287C(6);
+    } else if (!state->count && (D_800BCE60->input.fC & 0x1000)) {
+        func_8004287C(7);
+    } else if (D_800BCEB4->f0 & 8) {
+        func_8004287C(8);
+    } else if (D_800BCE60->input.buttons & 0x80000000) {
+        if (D_800BCE60->input.fC & 0x80000000)
+            func_8002DB4C(0x37);
+        func_8004287C(9);
+    } else if ((D_800BCEB4->f0 & 0x10) && D_800BCE60->f38C == 3 && !D_800BCE54->f8) {
+        func_8004287C(10);
+    }
+    if (!active)
+        D_800BCFC0 = 0;
+    if (!state->count)
+        D_800BCEB4->f0 |= 0x20;
+    else
+        D_800BCEB4->f0 &= ~0x20;
+    if (panelSelection.f0 != -1) {
+        a = func_80041F88(&panelSelection.f8);
+        b = func_80041F88(&panelSelection.fC);
+        if (~D_800BCE60->f0 & 0x20000000)
+            panelSelection.f4--;
+        if (!a && !b && !panelSelection.f4)
+            panelSelection.f0 = -1;
+    }
+}
 
 void func_8004287C(s32 arg0)
 {
     Unk800C7180 *p = &panelSelection;
-    Unk800C7180_8 *q;
+    PanelIndicator *q;
     Unk800B149C *t;
     s32 v, v2;
 
@@ -2749,20 +2991,20 @@ void func_8004287C(s32 arg0)
 
 void func_800428EC(void)
 {
-    D_800BCFD8.f0 = 0;
+    D_800BCFD8.cue.f0 = 0;
 }
 
 void func_800428F8(void)
 {
-    func_80041F88(&D_800BCFD8);
+    func_80041F88(&D_800BCFD8.cue);
 }
 
 void func_8004291C(s32 arg0)
 {
-    Unk800BCFD8 *p;
+    PanelIndicator *p;
 
-    D_800BCFD8.f0 = 1;
-    p = &D_800BCFD8;
+    D_800BCFD8.cue.f0 = 1;
+    p = &D_800BCFD8.cue;
     p->f1 = arg0 + 12;
     p->f2 = 0;
 }

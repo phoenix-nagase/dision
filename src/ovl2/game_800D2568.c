@@ -3625,7 +3625,60 @@ void setDrawScriptBank(int v, int unused, int idx)
     OVL2_GS->scripts[idx & 0xFF] = (int **)v;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DE924);
+#define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
+
+void allocateMenuGrid(void)
+{
+    int i, j, k;
+    Ovl2Dc0 *q;
+    Ovl2Dc4 *g;
+
+    D_80112DC0 = (int *)func_80027410(sizeof(MenuTimer));
+    for (i = 0; i < 3; i++) {
+        OVL2_DC0->entries[i] = (MenuGridEntry *)func_80027410(0xD8);
+        OVL2_DC0->f2C[i] = (void *)func_80027410(0x48);
+        q = OVL2_DC0;
+        for (j = 0; j < 0x12; j++) {
+            q->entries[i][j].f0 = 0;
+            q->entries[i][j].f2 = 0;
+        }
+    }
+    for (k = 0; k < 2; k++) {
+        OVL2_DC0->f14[k] = (void *)func_80027410(0x40);
+    }
+    OVL2_DC0->f60 = 0;
+    g = OVL2_DC4;
+    g->f184[0].x = 0x30;
+    g->f184[0].y = 0x83;
+    g->f184[1].x = 0x56;
+    g->f184[1].y = 0x58;
+    g->f184[2].x = 0x7C;
+    g->f184[2].y = 0x83;
+    g->f184[3].x = 0xA2;
+    g->f184[3].y = 0x58;
+    for (j = 0; j < 4; j++) {
+        g->f194[j] = 0xE00;
+        g->f19C[j] = 0;
+    }
+    OVL2_DC0->segment = &OVL2_DC0->initial;
+    OVL2_DC0->segment->fE = 1;
+    OVL2_DC0->segment->fA = 0;
+    OVL2_DC0->f50[0] = (s16 *)func_80027410(0x20);
+    OVL2_DC0->f50[2] = (s16 *)func_80027410(0x20);
+    OVL2_DC0->f50[1] = (s16 *)func_80027410(0x20);
+    q = OVL2_DC0;
+    for (j = 0; j < 16; j++) {
+        q->f50[0][j] = 0;
+        q->f50[2][j] = 0;
+        q->f50[1][j] = 0;
+    }
+    OVL2_DC0->f5C = (Ovl2Dc0_Rec *)func_80027410(sizeof(Ovl2Dc0_Rec));
+    for (j = 0; j < (int)sizeof(Ovl2Dc0_Rec); j++)
+        ((u8 *)OVL2_DC0->f5C)[j] = 0;
+    initMenuGrid();
+    OVL2_DC0->f1C = 0;
+}
+#undef OVL2_DC0
 
 void func_800DEB5C(int a, int b, int c, short d, short e, short f)
 {

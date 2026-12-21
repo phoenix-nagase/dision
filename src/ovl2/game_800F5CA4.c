@@ -208,7 +208,7 @@ void func_800F60E8(void) {
 }
 
 extern void func_8002DA94(void);
-extern void func_800DE924(void);
+extern void allocateMenuGrid(void);
 extern void func_800F3C14(void);
 extern int func_800F5B04(int);
 extern void func_800F5AC4(void);
@@ -274,7 +274,7 @@ int func_800F60F0(void)
     }
     for (i = 0; i < 2; i++)
         OVL2_GS->f38[i] = func_80027410(0x129C);
-    func_800DE924();
+    allocateMenuGrid();
     setDrawScriptBank(relocateOffsetList((int)drawBundleA), 1, 2);
     func_800DEDF0(0, 0);
     func_800DEDF0(1, 0);

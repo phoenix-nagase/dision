@@ -19,7 +19,8 @@ typedef struct {
     s32 paletteIndex;
 } TextQueue;
 
-typedef struct { u8 f0; u8 f1; s16 f2; s32 f4; } Unk800BCFD8;
+typedef struct { u8 f0; u8 f1; s16 f2; } PanelIndicator;
+typedef struct { PanelIndicator cue; s32 f4; } Unk800BCFD8;
 
 typedef struct {
     u8 opcode, stage;
@@ -499,7 +500,7 @@ typedef struct {
     SVECTOR *f10;
     s32 f14, f18, count, f20, marks, dim;
     s32 f2C;
-    char pad30[4];
+    s32 f30;
     Unk800BCE54_28 *f34;
 } Unk80063E4C;
 
@@ -1107,7 +1108,7 @@ typedef struct {
 typedef struct {
     s32 f0;
     s32 f4;
-    char pad8[8];
+    s32 f8, fC;
     s32 f10;
     s32 f14;
     s32 f18;
@@ -1267,9 +1268,7 @@ typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s16 fE; s16 f10; char pad12[2];
 typedef struct { s16 f0; u8 f2; u8 f3; u8 f4; char pad5; u8 f6; u8 f7; s16 f8; s16 fA; } Unk800C7170;
 
 
-typedef struct { u8 f0; u8 f1; s16 f2; } Unk800C7180_8;
-
-typedef struct { s32 f0; s32 f4; Unk800C7180_8 f8; Unk800C7180_8 fC; } Unk800C7180;
+typedef struct { s32 f0; s32 f4; PanelIndicator f8; PanelIndicator fC; } Unk800C7180;
 
 typedef struct { s16 f0; u8 f2; u8 f3; } Unk800B149C;
 

@@ -616,12 +616,27 @@ typedef struct {
     u8 f32, f33, f34;
     u8 f35[4];
     u8 f39[4];
+    u8 pad3D[3];
 } Ovl2Dc0_Rec;
 
-/* Block D_80112DC0 points to. */
+/* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
+typedef struct { short f0, f2, f4, f6, f8, fA, fC, fE; } Ovl2Seg;
+
+typedef struct { s16 f0, f2; char pad4[8]; } MenuGridEntry;
+
+/* Prefix of the 0x5718-byte menu block at D_80112DC0. */
 typedef struct {
-    char pad0[0x5C];
+    char pad0[0x14];
+    void *f14[2];
+    int f1C;
+    MenuGridEntry *entries[3];
+    void *f2C[3];
+    char pad38[4];
+    Ovl2Seg *segment;
+    Ovl2Seg initial;
+    s16 *f50[3];
     Ovl2Dc0_Rec *f5C;
+    int f60;
 } Ovl2Dc0;
 
 /* Record D_80112DB8 points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
@@ -669,9 +684,6 @@ typedef struct {
     short fC, fE;
     int f10;
 } Ovl2PrimSrcG;
-
-/* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
-typedef struct { short f0, f2, f4, f6, f8, fA, fC; } Ovl2Seg;
 
 /* Source of a gated SPRT: position, colour and a semi-transparency byte at 7, a texture word at 8, offsets at 0xA..0xE, a size at 0x10/0x12, then the gate (index at 0x14, value at 0x16). 0x1C bytes. */
 typedef struct {

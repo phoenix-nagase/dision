@@ -531,3 +531,4 @@ audioMeterSteps = 0x8010ACF0;
 D_8010AC9C = 0x8010AC9C;
 D_8010ACA4 = 0x8010ACA4;
 D_8010ACB8 = 0x8010ACB8;
+allocateMenuGrid = 0x800DE924; // type:func
