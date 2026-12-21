@@ -421,7 +421,9 @@ typedef struct {
     int f964;
     char pad968[4];
     int f96C;
-    char pad970[0x103C - 0x970];
+    char pad970[4];
+    u8 pageOpen[64];
+    char pad9B4[0x103C - 0x9B4];
     int f103C;
 } Ovl2Ctx;
 
@@ -433,9 +435,11 @@ typedef struct {
 
 /* The block D_80112DC4 points to (graphics state: the ordering table, the frame counters). */
 typedef struct {
-    char pad0[0x8 - 0x0];
+    int ot[2];
     int f8;
-    char padC[0x1C - 0xC];
+    int sub[2];
+    int cur_sub;
+    char pad18[4];
     int *f1C;
     int *groundBundle;
     int *f24;
@@ -444,7 +448,10 @@ typedef struct {
     short f30;
     short f32;
     short f34;
-    char pad36[0x4C - 0x36];
+    char pad36[2];
+    int f38[2];
+    int f40;
+    char pad44[8];
     int f4C;
     int f50;
     char pad54[0x7C - 0x54];
@@ -506,7 +513,8 @@ typedef struct {
     u32 activeSlots[3];
     char pad184[0x1A4 - 0x184];
     int f1A4;
-    char pad1A8[8];
+    char pad1A8[4];
+    short *f1AC;
     u8 f1B0;
     u8 f1B1;
     u8 f1B2;
@@ -524,16 +532,28 @@ typedef struct {
     int *f1D4;
     int *f1D8;
     int *f1DC;
-    short f1E0[1];
-    char pad1E2[0x264 - 0x1E2];
+    short pageIds[64];
+    short initialPage;
+    short pageCount;
     int discStep;
-    char pad268[8];
+    int f268;
+    int unlockMask;
     int f270;
     int f274;
-    int f278[1];
+    int packetBuffers[2];
+    char pad280[4];
 } Ovl2Gs;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
+_Static_assert(__builtin_offsetof(Ovl2Ctx, pageOpen) == 0x974, "pageOpen");
+_Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "records");
+_Static_assert(__builtin_offsetof(Ovl2Gs, f1AC) == 0x1AC, "f1AC");
+_Static_assert(__builtin_offsetof(Ovl2Gs, pageIds) == 0x1E0, "pageIds");
+_Static_assert(__builtin_offsetof(Ovl2Gs, initialPage) == 0x260, "initialPage");
+_Static_assert(__builtin_offsetof(Ovl2Gs, pageCount) == 0x262, "pageCount");
+_Static_assert(__builtin_offsetof(Ovl2Gs, unlockMask) == 0x26C, "unlockMask");
+_Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x278, "packetBuffers");
 _Static_assert(__builtin_offsetof(Ovl2Gs, f86) == 0x86, "overlay menu step");
 #endif
 
