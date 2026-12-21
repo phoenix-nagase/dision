@@ -63,7 +63,6 @@ extern UnkBig *D_80112E04;
 #define OVL2_MN ((Ovl2Menu *)D_80112E10)
 #define OVL2_SN ((Ovl2Snd *)D_80112E0C)
 
-extern void func_800FE950(int);
 extern void func_800FEC84(unsigned int);
 /* The mission result at D_800BCE60 + 0x3B8. */
 typedef struct {
@@ -124,7 +123,7 @@ void func_800F5CA4(void)
             s->best[3][m] = t;
         s->total += t;
     }
-    func_800FE950(OVL2_CX->f38C);
+    markStageEntries(OVL2_CX->f38C);
     func_800FEC84(OVL2_CX->f38C);
     s->lastRank[m] = rank;
     if (diff == 0) {

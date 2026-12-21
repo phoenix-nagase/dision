@@ -17,7 +17,6 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 
 /* Used by this file alone; defined in another. */
 extern unsigned char *D_80112E1C;
-extern unsigned char D_80111784[];
 extern unsigned char D_80111A54[];
 extern unsigned char D_80112228[];
 extern char *D_80112DAC;
@@ -62,7 +61,7 @@ void func_800FE1E8(void)
     case 4:
         *(char *)(D_80112DC0[0x17] + 0x3D) = 2;
         if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
-            if (func_8002B46C() != 0)
+            if (tryCdStandby() != 0)
                 D_80112E1C[1] = 2;
             func_8002DB4C(0x3B);
         }
@@ -77,7 +76,7 @@ void func_800FE1E8(void)
     }
 chk:
     if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
-        if (func_8002B46C() != 0)
+        if (tryCdStandby() != 0)
             D_80112E1C[1] = 2;
         func_8002DB4C(0x3B);
     }
@@ -172,7 +171,7 @@ int func_800FE6E0(int a0, int a1)
         if ((unsigned)a0 >= 60) {
             a0 = 0;
         }
-        r = *(int *)(D_80111784 + a0 * 12);
+        r = stageEntryLists[a0].group;
     }
     return r;
 }
@@ -216,7 +215,7 @@ int func_800FE764(int a0, int a1)
             }
         }
     } else {
-        count = D_80111784[a0 * 12 + 4];
+        count = stageEntryLists[a0].count;
     }
     return count;
 }
@@ -231,7 +230,7 @@ int func_800FE864(unsigned int a0, unsigned int a1, int unused) {
     if (a1 >= 7) {
         a1 = 0;
     }
-    return func_800FE668(a0, D_80111784[a1 + a0 * 12 + 5]);
+    return func_800FE668(a0, stageEntryLists[a0].entries[a1]);
 }
 
 int func_800FE8D8(int a0, unsigned int a1)
@@ -249,11 +248,22 @@ int func_800FE8D8(int a0, unsigned int a1)
     {
         if (a1 >= 7)
             a1 = 0;
-        return D_80111784[a1 + a0 * 12 + 5];
+        return stageEntryLists[a0].entries[a1];
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE950);
+void markStageEntries(unsigned idx)
+{
+    int i, n;
+
+    if (idx >= 60)
+        idx = 0;
+    n = stageEntryLists[idx].count;
+    for (i = 0; i < n; i++) {
+        char *b = D_800BCE60;
+        *(b + stageEntryLists[idx].entries[i] + 0x974) = 1;
+    }
+}
 
 int func_800FE9C0(int a0, unsigned int a1, int a2)
 {
@@ -349,9 +359,9 @@ void func_800FEC84(unsigned int a)
         D_800BCE60[0x9C1] = 1;
         break;
     }
-    n = D_80111784[a * 12 + 4];
+    n = stageEntryLists[a].count;
     for (i = 0; i < n; i++) {
-        k = D_80111784[i + a * 12 + 5];
+        k = stageEntryLists[a].entries[i];
         if ((unsigned)(k - 1) < 0x24) {
             c = D_80111A54[k * 12];
             for (j = 0; j < c; j++)
@@ -1679,13 +1689,13 @@ void func_80102E78(void) {
     int s0;
     int t;
 
-    *(int *)(D_80112DAC + 0x78) = *(short *)(*(char **)(D_80112DAC + 0x9C8) + 4);
+    MAP_VIEW->targetTicks = *(short *)(*(char **)(D_80112DAC + 0x9C8) + 4);
     q = *(char **)(D_80112DAC + 0x9C8);
     s1 = (*(short *)(q + 6) - 0x80) * 128 - *(int *)(D_80112DAC + 0x20);
     s0 = (*(short *)(q + 0xA) - 0x80) * 128 - *(int *)(D_80112DAC + 0x28);
     t = s1 * s1;
-    *(int *)(D_80112DAC + 0x74) = func_800A62F8(t + s0 * s0) / *(int *)(D_80112DAC + 0x78);
-    *(short *)(D_80112DAC + 0x7E) = func_800A7BB8(s1, s0);
+    MAP_VIEW->targetSpeed = func_800A62F8(t + s0 * s0) / MAP_VIEW->targetTicks;
+    MAP_VIEW->targetHeading = func_800A7BB8(s1, s0);
 }
 
 void func_80102F5C(void)
@@ -2298,13 +2308,24 @@ int func_80105C20(int a0)
     return a0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80105D54);
+int stepMapTarget(void)
+{
+    int dx, dz;
+
+    if (MAP_VIEW->targetTicks <= 0)
+        return 0;
+    dx = MAP_VIEW->targetSpeed * rsin(MAP_VIEW->targetHeading) / 4096;
+    dz = MAP_VIEW->targetSpeed * rcos(MAP_VIEW->targetHeading) / 4096;
+    MAP_VIEW->f20 += dx;
+    MAP_VIEW->f28 += dz;
+    MAP_VIEW->targetTicks--;
+    return 1;
+}
 
 void func_80105E18(void) {
 }
 
 extern void (*D_80112B9C[])(short);
-extern void func_80105D54(void);
 
 void func_80105E20(void)
 {
@@ -2312,7 +2333,7 @@ void func_80105E20(void)
         D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
         MAP_VIEW->f9C8++;
     }
-    func_80105D54();
+    stepMapTarget();
     func_801030E0();
     D_80112DC4[0x14]++;
 }

@@ -2206,7 +2206,7 @@ void func_800F2B6C(void) {
     }
     if (*(int *)(D_800BCE60 + 0x12C) & 0x20) {
         if (a != 1) {
-            a = func_8002B46C();
+            a = tryCdStandby();
             if (a == 1) {
                 *((char *)D_80112DC4 + 0x7D) = a;
                 *(short *)((char *)D_80112DC4 + 0x86) = 0;
@@ -2230,7 +2230,7 @@ void func_800F2C34(void) {
         *(u8 *)((char *)D_80112DC0[0x17] + 0x3D) = 4;
     }
     if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && a != 1) {
-        a = func_8002B46C();
+        a = tryCdStandby();
         if (a == 1) {
             *(u8 *)((char *)D_80112DC4 + 0x7D) = a;
             *(unsigned short *)((char *)D_80112DC4 + 0x86) = 0;

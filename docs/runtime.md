@@ -811,3 +811,21 @@ Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The qu
 ### Sight projection
 
 The first projection of (0, 0, 256) supplies the center and signed depth for all four sight corners. A nonpositive depth suppresses the corners regardless of the radar range in the adjacent word. A nonzero pitch or yaw offset triggers a second projection with negated offsets. Its depth gates two short lines independently. Preserve the first center and depth across that second projection.
+
+### CD commands and stream playback
+
+resetCdCommand clears both callbacks, the request flags, its callback and status, and the channel busy mask. It issues a command only after CdSync reports 2. Modes zero and one choose commands 9 and 7 respectively. Other modes choose 8. tryCdStandby requires the status bit 0x10 clear, a phase of one or two and both state words equal to two. It clears those words only after command 7 succeeds.
+
+The slot query checks for pending work and excludes the priority command. When a channel has a valid slot, the two optional outputs are full words. The first receives the word at offset 4. The second receives the sign-extended halfword at offset 2.
+
+Stream opcode 4 clears flag 0x1000 unless the ID also has that bit. It waits for a successful submission before advancing. The callback result -2 restarts submission. Any other completion clears the active ID to -1 and finishes the command.
+
+### Voice defaults
+
+Each 20-byte game voice keeps a second stereo pair and note. Initialization copies the sample settings into both sets. Restoration copies the initial settings back and sets flag 0x10 without clearing other flags. Both operations return immediately on index 255. The caller must keep other indices within the 24 slots.
+
+### Overlay 2 stage lists and map target
+
+The 60 records at 0x80111784 each contain a group, a count and seven entry IDs. The flag writer falls back to record zero for an out-of-range stage. Record 55 stores ID 22 with count zero. Preserve the stored ID for indexed readers and ignore it when iterating by count.
+
+The map target advances in X and Z while ticks remain. Its signed sine and cosine products divide by 4096 with truncation toward zero. An arithmetic right shift alone would round negative fractions differently.
