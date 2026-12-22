@@ -1,4 +1,4 @@
-"""Project the full jpn1 report onto code and non-asset data for trackers."""
+"""Partition the full jpn1 report into native objdiff progress categories."""
 import csv
 import json
 from collections import defaultdict
@@ -28,13 +28,17 @@ def inventory(path=ASSETS):
 
 
 def project(report, spans):
-    """Remove only validated unmatched spans. Preserve the input report."""
+    """Split embedded payloads into distinct units under their original program."""
     pending = dict(spans)
-    groups = defaultdict(list)
+    categories = [{"id": c["id"], "name": "Overlay " + c["id"][3:] if
+                   c["id"].startswith("ovl") else c["name"]} for c in report["categories"]]
+    categories.extend([{"id": "nonasset", "name": "Code and non-asset data"},
+                       {"id": "assets", "name": "Embedded assets"}])
     units = []
     for unit in report["units"]:
         name = unit["name"]
         sections = unit["sections"]
+        prog = unit["metadata"]["module_name"]
         kept = []
         for part in sections:
             key = name, part["name"].split()[0]
@@ -47,6 +51,15 @@ def project(report, spans):
                     if (start, length) != (base, extent) or not last <= a < b <= base + extent:
                         raise ValueError(f"stale or overlapping asset ranges {key}")
                     size -= b - a
+                    units.append({
+                        "name": f"{prog}/assets/{a:08X}",
+                        "measures": measures([], [(key[1], b-a, False)]),
+                        "functions": [],
+                        "sections": [{"name": key[1], "size": b-a, "fuzzy_match_percent": 0.0}],
+                        "metadata": {"complete": False, "module_name": prog,
+                                     "auto_generated": True,
+                                     "progress_categories": [prog, "assets"]},
+                    })
                     last = b
                 if size < 0:
                     raise ValueError(f"assets exceed unmatched bytes {key}")
@@ -59,19 +72,24 @@ def project(report, spans):
                        f["fuzzy_match_percent"] == 100) for f in funcs],
                      [(p["name"], p["size"], p["fuzzy_match_percent"] == 100) for p in kept])
         meta = dict(unit["metadata"], complete=bool(m["complete_units"]))
-        groups[meta["module_name"]].append(m)
+        meta["progress_categories"] = [prog, "nonasset"]
         units.append(dict(unit, sections=kept, measures=m, metadata=meta))
     if pending:
         raise ValueError(f"missing unmatched sections {list(pending)}")
-    cats = [dict(c, measures=reduce(add, groups[c["id"]])) for c in report["categories"]]
-    total = reduce(add, (c["measures"] for c in cats))
+    # Each unit has a program and a kind. Count it only once in All.
+    groups = defaultdict(list)
+    for u in units:
+        for category in u["metadata"]["progress_categories"]:
+            groups[category].append(u["measures"])
+    for c in categories:
+        c["measures"] = reduce(add, groups[c["id"]])
+    total = reduce(add, (u["measures"] for u in units))
     before = report["measures"]
-    removed = sum(b-a for group in spans.values() for _, _, a, b in group)
-    if (before["total_data"] - total["total_data"] != removed or
-            any(total[k] != before[k] for k in ("matched_data", "total_code", "matched_code",
-                                                "total_functions", "matched_functions"))):
-        raise ValueError("tracker and raw report disagree")
-    return dict(report, units=units, categories=cats, measures=total)
+    for key in ("total_data", "matched_data", "total_code", "matched_code",
+                "total_functions", "matched_functions"):
+        if total[key] != before[key]:
+            raise ValueError(f"tracker and raw report disagree on {key}")
+    return dict(report, units=units, categories=categories, measures=total)
 
 
 if __name__ == "__main__":
@@ -80,8 +98,12 @@ if __name__ == "__main__":
     result = project(raw, inventory())
     m = result["measures"]
     print(f'Code {m["matched_code"]}/{m["total_code"]} ({m["matched_code_percent"]:.2f}%)')
-    print(f'Non-asset data {m["matched_data"]}/{m["total_data"]} ({m["matched_data_percent"]:.2f}%)')
-    print(f'Embedded assets {raw["measures"]["total_data"] - m["total_data"]} bytes excluded')
+    print(f'All data {m["matched_data"]}/{m["total_data"]} ({m["matched_data_percent"]:.2f}%)')
+    for c in result["categories"]:
+        if c["id"] in ("assets", "nonasset"):
+            data = c["measures"]
+            print(f'{c["name"]} (data) {data["matched_data"]}/{data["total_data"]} '
+                  f'({data["matched_data_percent"]:.2f}%)')
     if not live and len(sys.argv) == 2:
         dest = Path(sys.argv[1])
         if dest.resolve() == RAW.resolve():
