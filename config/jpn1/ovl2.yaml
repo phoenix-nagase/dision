@@ -87,7 +87,7 @@ segments:
       - [0x3E520, .data, control_maps]
       - [0x3E580, data]
       - [0x3E604, .data, meter_sounds]
-      - [0x3E79C, data]
+      - [0x3E79C, .data, panel_layouts]
       - [0x3EC84, .data, menu_steps]
       - [0x3EC98, data]
       - [0x3ECF0, .data, results_list_steps]

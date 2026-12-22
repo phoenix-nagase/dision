@@ -11,7 +11,7 @@ extern Unk80112DF0 *D_80112DF0;
 extern char D_800CCDB4[];
 extern unsigned char *D_80112DF8;
 struct S_5C { char pad[0x5C]; unsigned char *f5C; };
-extern char D_8010AC60[];
+extern u32 panelStreamRequest[3];
 extern unsigned char D_8010A3A8;
 extern int *D_800BCE54;
 extern char D_800CCE10[];
@@ -19,22 +19,19 @@ extern CardHeader *cardHeader;
 extern Ovl2Cur *D_80112DB4;
 extern int (*segmentTransforms[6])(void);
 extern void (*D_8010984C[])(int);
-extern char D_8010A784[], D_8010A794[], D_8010A7A0[], D_8010A7B0[];
-extern char D_8010A8F0[], D_8010A9E0[], D_8010AA80[], D_8010AB50[];
-extern Ovl2TexRect D_8010A7C0[];
-extern Ovl2TexRect D_8010A880[];
+extern u8 panelOrder0[], panelOrder1[], panelOrder2[], panelOrder3[];
+extern Ovl2GLine3 panelLines0[], panelLines1[], panelLines2[], panelLines3[];
+extern Ovl2TexRect panelLabelRects[];
+extern Ovl2TexRect panelOptionRects[];
 int func_800DEDA0(int a, int b, unsigned short *out);
 extern void func_800F3EF4(int);
 void func_800DED68(int a0, int a1, short a2, short a3);
-extern unsigned char D_8010AC5C[];
+extern unsigned char panelLineCounts[];
 extern LINE_F3 *func_800F6FB0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot);
 extern LINE_F4 *func_800F711C(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot);
-/* Gated line lists drawn by func_800D7DB0: a gate index, then the points as words; the drawn copy adds the colour bytes. */
-typedef struct { int gate; int p0, p1, p2; } Ovl2GLine3;
-typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
 typedef struct { int p0, p1, p2; u8 r, g, b, abe, f10; } Ovl2GLine3Src;
 typedef struct { int p0, p1, p2, p3; u8 r, g, b, abe, f14; } Ovl2GLine4Src;
-extern Ovl2GLine4 D_8010AC20[];
+extern Ovl2GLine4 panelExtraLines[];
 extern int func_800A8EF0(void);
 extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
@@ -119,7 +116,7 @@ typedef struct {
     u8 f9C[3][4];
     u8 fA8[3][4];
     char padB4[4];
-    void *fB8[4];
+    Ovl2GLine3 *fB8[4];
     u8 *fC8[4];
     char padD8[8];
     int fE0;
@@ -486,21 +483,21 @@ void func_800D3388(void)
         }
     }
     m |= 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x95, &D_8010A7C0[func_800D32FC(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xB7, &D_8010A7C0[func_800D32FC(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xD8, &D_8010A7C0[func_800D32FC(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xF9, &D_8010A7C0[func_800D32FC(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x11A, &D_8010A7C0[func_800D32FC(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x13B, &D_8010A7C0[func_800D32FC(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x15C, &D_8010A7C0[func_800D32FC(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x8A, &D_8010A7C0[func_800D32FC(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xA9, &D_8010A7C0[func_800D32FC(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xC7, &D_8010A7C0[func_800D32FC(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xE5, &D_8010A7C0[func_800D32FC(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x103, &D_8010A7C0[func_800D32FC(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x121, &D_8010A7C0[func_800D32FC(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x13F, &D_8010A7C0[func_800D32FC(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x15D, &D_8010A7C0[func_800D32FC(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x95, &panelLabelRects[func_800D32FC(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xB7, &panelLabelRects[func_800D32FC(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xD8, &panelLabelRects[func_800D32FC(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xF9, &panelLabelRects[func_800D32FC(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x11A, &panelLabelRects[func_800D32FC(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x13B, &panelLabelRects[func_800D32FC(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x15C, &panelLabelRects[func_800D32FC(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x8A, &panelLabelRects[func_800D32FC(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xA9, &panelLabelRects[func_800D32FC(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xC7, &panelLabelRects[func_800D32FC(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xE5, &panelLabelRects[func_800D32FC(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x103, &panelLabelRects[func_800D32FC(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x121, &panelLabelRects[func_800D32FC(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x13F, &panelLabelRects[func_800D32FC(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x15D, &panelLabelRects[func_800D32FC(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
 void func_800D38EC(void)
@@ -510,16 +507,16 @@ void func_800D38EC(void)
 
     p = D_80112DDC + 0x34;
     m = 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xB7, &D_8010A7C0[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xD8, &D_8010A7C0[func_800D32FC(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xF9, &D_8010A7C0[func_800D32FC(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x11A, &D_8010A7C0[func_800D32FC(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x13B, &D_8010A7C0[func_800D32FC(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB7, &D_8010A7C0[func_800D32FC(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xD8, &D_8010A7C0[func_800D32FC(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xF9, &D_8010A7C0[func_800D32FC(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x11A, &D_8010A7C0[func_800D32FC(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x13B, &D_8010A7C0[func_800D32FC(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xB7, &panelLabelRects[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xD8, &panelLabelRects[func_800D32FC(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xF9, &panelLabelRects[func_800D32FC(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x11A, &panelLabelRects[func_800D32FC(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x13B, &panelLabelRects[func_800D32FC(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB7, &panelLabelRects[func_800D32FC(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xD8, &panelLabelRects[func_800D32FC(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xF9, &panelLabelRects[func_800D32FC(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x11A, &panelLabelRects[func_800D32FC(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x13B, &panelLabelRects[func_800D32FC(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
 void func_800D3BE0(void)
@@ -529,19 +526,19 @@ void func_800D3BE0(void)
 
     p = D_80112DDC + 0x44;
     m = 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xA0, &D_8010A7C0[func_800D32FC(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xC1, &D_8010A7C0[func_800D32FC(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xE2, &D_8010A7C0[func_800D32FC(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x103, &D_8010A7C0[func_800D32FC(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x124, &D_8010A7C0[func_800D32FC(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x145, &D_8010A7C0[func_800D32FC(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x95, &D_8010A7C0[func_800D32FC(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB4, &D_8010A7C0[func_800D32FC(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xD3, &D_8010A7C0[func_800D32FC(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xF2, &D_8010A7C0[func_800D32FC(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x111, &D_8010A7C0[func_800D32FC(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x130, &D_8010A7C0[func_800D32FC(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x14F, &D_8010A7C0[func_800D32FC(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xA0, &panelLabelRects[func_800D32FC(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xC1, &panelLabelRects[func_800D32FC(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0xE2, &panelLabelRects[func_800D32FC(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x103, &panelLabelRects[func_800D32FC(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x124, &panelLabelRects[func_800D32FC(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x28, 0x145, &panelLabelRects[func_800D32FC(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x95, &panelLabelRects[func_800D32FC(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB4, &panelLabelRects[func_800D32FC(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xD3, &panelLabelRects[func_800D32FC(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xF2, &panelLabelRects[func_800D32FC(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x111, &panelLabelRects[func_800D32FC(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x130, &panelLabelRects[func_800D32FC(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x14F, &panelLabelRects[func_800D32FC(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
 void func_800D3FA0(void)
@@ -553,19 +550,19 @@ void func_800D3FA0(void)
     d = D_80112DDC;
     p = d + 0x54;
     m = 1 << d[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0x96, &D_8010A7C0[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0xB5, &D_8010A7C0[func_800D32FC(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0xEE, &D_8010A7C0[func_800D32FC(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0x10C, &D_8010A7C0[func_800D32FC(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0x154, &D_8010A7C0[func_800D32FC(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0x91, &D_8010A7C0[func_800D32FC(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0xB1, &D_8010A7C0[func_800D32FC(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0xD0, &D_8010A7C0[func_800D32FC(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0xF1, &D_8010A7C0[func_800D32FC(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x96, &D_8010A7C0[func_800D32FC(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB5, &D_8010A7C0[func_800D32FC(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xEE, &D_8010A7C0[func_800D32FC(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x10C, &D_8010A7C0[func_800D32FC(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0x96, &panelLabelRects[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0xB5, &panelLabelRects[func_800D32FC(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0xEE, &panelLabelRects[func_800D32FC(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0x10C, &panelLabelRects[func_800D32FC(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x29, 0x154, &panelLabelRects[func_800D32FC(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0x91, &panelLabelRects[func_800D32FC(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0xB1, &panelLabelRects[func_800D32FC(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0xD0, &panelLabelRects[func_800D32FC(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0x90, 0xF1, &panelLabelRects[func_800D32FC(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x96, &panelLabelRects[func_800D32FC(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xB5, &panelLabelRects[func_800D32FC(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xEE, &panelLabelRects[func_800D32FC(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x10C, &panelLabelRects[func_800D32FC(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
     if (func_800DEE84(6) == 2) {
         func_800F3EF4(D_80112DC4[2]);
     }
@@ -643,17 +640,48 @@ void func_800D4430(void)
     }
     m |= 1 << D_80112DDC[0x1E];
     func_800DEDA0(2, 9, pos);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x9B, &D_8010A880[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x130, &D_8010A880[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] - 1), 0xE7, &D_8010A880[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x52), 0xE7, &D_8010A880[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x9B, &D_8010A880[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x130, &D_8010A880[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xBC), 0xE7, &D_8010A880[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x10F), 0xE7, &D_8010A880[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D47DC);
+void func_800D47DC(void)
+{
+    unsigned char *options;
+    unsigned char *direction;
+    int mask;
+    int other;
+    int swap;
+    void *next;
+    int style;
+
+    options = D_80112DDC + 0x88;
+    direction = D_80112DDC + 0xA0;
+    mask = 0;
+    switch (options[3]) {
+    case 0:
+    case 6:
+    case 8:
+        swap = direction[0];
+        break;
+    default:
+        swap = 0;
+        break;
+    }
+    mask |= 1U << D_80112DDC[0x1E];
+    style = ((mask >> 4) & 1) + 1;
+    next = func_800D1588(0x28, 0x14F, panelOptionRects + (options[3] + swap), style, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = next;
+    other = options[3] + 1;
+    other -= swap;
+    next = func_800D1588(0x7A, 0x14F, panelOptionRects + other, style, next);
+    ((Ovl2Dd *)D_80112DDC)->f8 = next;
+}
 
 void func_800D48F8(void)
 {
@@ -708,14 +736,14 @@ void func_800D48F8(void)
     }
     m |= 1 << D_80112DDC[0x1E];
     func_800DEDA0(2, 0xB, pos);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x9B, &D_8010A880[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x130, &D_8010A880[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] - 1), 0xE7, &D_8010A880[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x52), 0xE7, &D_8010A880[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x9B, &D_8010A880[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x130, &D_8010A880[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xBC), 0xE7, &D_8010A880[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x10F), 0xE7, &D_8010A880[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
 void func_800D4CA4(void) {
@@ -1296,7 +1324,7 @@ void func_800D65BC(void)
         break;
     }
     if (OVL2_CX->f130 & 2) {
-        if (D_80112DDC[0x1F] < D_8010AC5C[((Ovl2Dd *)D_80112DDC)->fC]) {
+        if (D_80112DDC[0x1F] < panelLineCounts[((Ovl2Dd *)D_80112DDC)->fC]) {
             D_80112DDC[0x1F]++;
         } else {
             D_80112DDC[0x1F] = 0;
@@ -1405,7 +1433,7 @@ int func_800D6B3C(void)
             OVL2_F5C[j] = 1;
         }
     }
-    for (i = 0; i < D_8010AC5C[OVL2_DDT->fC]; i++) {
+    for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
         j = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][i]];
         if (j < 8) {
             j = ((unsigned int)j >> 1) + 0xA;
@@ -1457,7 +1485,7 @@ void func_800D7194(void)
                 q[i] = 0xC;
             }
         }
-        for (i = 0; i < D_8010AC5C[OVL2_DDT->fC]; i++) {
+        for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
             if (D_80112DDC[0x20] * 2 < 8) {
                 if (p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] == D_80112DDC[0x20] * 2) {
                     p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] = 0x14;
@@ -1504,7 +1532,7 @@ void func_800D7194(void)
             OVL2_F5C[j] = 1;
         }
     }
-    for (i = 0; i < D_8010AC5C[OVL2_DDT->fC]; i++) {
+    for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
         j = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][i]];
         if (j < 8) {
             j = ((unsigned int)j >> 1) + 0xA;
@@ -1708,7 +1736,7 @@ int func_800D7DB0(void)
                 if (D_80112DDC[0x1C] == 0) {
                     D_80112DDC[0x1E] = 4;
                 } else if (D_80112DDC[0x1C] == 1) {
-                    D_80112DDC[0x1F] = D_8010AC5C[OVL2_DDT->fC];
+                    D_80112DDC[0x1F] = panelLineCounts[OVL2_DDT->fC];
                     if (OVL2_DDT->fC == 3) {
                         func_800DEE08(5, 3, -1, -1);
                         func_800DEE08(7, 1, 0, 0xA);
@@ -1820,8 +1848,8 @@ int func_800D7DB0(void)
         l3.b = 0;
         l3.abe = 0;
         l3.f10 = 0;
-        for (i = 0; i < D_8010AC5C[OVL2_DDT->fC]; i++) {
-            e3 = &((Ovl2GLine3 *)OVL2_DDT->fB8[OVL2_DDT->fC])[i];
+        for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
+            e3 = &OVL2_DDT->fB8[OVL2_DDT->fC][i];
             if (e3->gate == 0 || func_800DEE84(e3->gate) == 2) {
                 prim = OVL2_DDT->f8;
                 l3.p0 = e3->p0;
@@ -1838,7 +1866,7 @@ int func_800D7DB0(void)
             l4.abe = 0;
             l4.f14 = 0;
             for (i = 0; i < 3; i++) {
-                e4 = &D_8010AC20[i];
+                e4 = &panelExtraLines[i];
                 if (e4->gate == 0 || func_800DEE84(e4->gate) == 2) {
                     prim = OVL2_DDT->f8;
                     l4.p0 = e4->p0;
@@ -2330,7 +2358,7 @@ void func_800DA4F4(void) {
     func_800DEF94(5, D_80112DDC[6]);
     func_800DEF94(6, 0);
     func_800DEE08(1, 1, 0, 0x1E);
-    func_800F7514(D_8010AC60);
+    func_800F7514(panelStreamRequest);
 }
 
 int func_800DA5EC(void)
@@ -3524,15 +3552,15 @@ int func_800DE188(void)
         D_80112DDC[0x22] = 0;
         D_80112DDC[0x23] = 0;
         func_80100994();
-        ((Ovl2Dd *)D_80112DDC)->fC8 = D_8010A784;
-        ((Ovl2Dd *)D_80112DDC)->fCC = D_8010A794;
-        ((Ovl2Dd *)D_80112DDC)->fD0 = D_8010A7A0;
-        ((Ovl2Dd *)D_80112DDC)->fD4 = D_8010A7B0;
-        ((Ovl2Dd *)D_80112DDC)->fB8 = D_8010A8F0;
-        ((Ovl2Dd *)D_80112DDC)->fBC = D_8010A9E0;
-        ((Ovl2Dd *)D_80112DDC)->fC0 = D_8010AA80;
+        ((Ovl2Dd *)D_80112DDC)->order[0] = panelOrder0;
+        ((Ovl2Dd *)D_80112DDC)->order[1] = panelOrder1;
+        ((Ovl2Dd *)D_80112DDC)->order[2] = panelOrder2;
+        ((Ovl2Dd *)D_80112DDC)->order[3] = panelOrder3;
+        ((Ovl2Dd *)D_80112DDC)->lines[0] = panelLines0;
+        ((Ovl2Dd *)D_80112DDC)->lines[1] = panelLines1;
+        ((Ovl2Dd *)D_80112DDC)->lines[2] = panelLines2;
         ((Ovl2Dd *)D_80112DDC)->fE4 = 0;
-        ((Ovl2Dd *)D_80112DDC)->fC4 = D_8010AB50;
+        ((Ovl2Dd *)D_80112DDC)->lines[3] = panelLines3;
         if (((Ovl2Dd *)D_80112DDC)->fC < 4) {
             func_800ECF88(((int *)D_80112DC4[0x1BC / 4])[((Ovl2Dd *)D_80112DDC)->fC]);
         }
@@ -3603,15 +3631,15 @@ void func_800DE540(void)
         D_80112DDC[0x22] = 0;
         D_80112DDC[0x23] = 0;
         func_80100994();
-        ((Ovl2Dd *)D_80112DDC)->fC8 = D_8010A784;
-        ((Ovl2Dd *)D_80112DDC)->fCC = D_8010A794;
-        ((Ovl2Dd *)D_80112DDC)->fD0 = D_8010A7A0;
-        ((Ovl2Dd *)D_80112DDC)->fD4 = D_8010A7B0;
-        ((Ovl2Dd *)D_80112DDC)->fB8 = D_8010A8F0;
-        ((Ovl2Dd *)D_80112DDC)->fBC = D_8010A9E0;
-        ((Ovl2Dd *)D_80112DDC)->fC0 = D_8010AA80;
+        ((Ovl2Dd *)D_80112DDC)->order[0] = panelOrder0;
+        ((Ovl2Dd *)D_80112DDC)->order[1] = panelOrder1;
+        ((Ovl2Dd *)D_80112DDC)->order[2] = panelOrder2;
+        ((Ovl2Dd *)D_80112DDC)->order[3] = panelOrder3;
+        ((Ovl2Dd *)D_80112DDC)->lines[0] = panelLines0;
+        ((Ovl2Dd *)D_80112DDC)->lines[1] = panelLines1;
+        ((Ovl2Dd *)D_80112DDC)->lines[2] = panelLines2;
         ((Ovl2Dd *)D_80112DDC)->fE4 = 0;
-        ((Ovl2Dd *)D_80112DDC)->fC4 = D_8010AB50;
+        ((Ovl2Dd *)D_80112DDC)->lines[3] = panelLines3;
         if (((Ovl2Dd *)D_80112DDC)->fC < 4) {
             func_800ECF88(((int *)D_80112DC4[0x1BC / 4])[((Ovl2Dd *)D_80112DDC)->fC]);
         }

@@ -3884,7 +3884,26 @@ s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
     return ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E6D8);
+void func_8007E6D8(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
+{
+    u32 first = src->f0;
+    u32 second;
+    s32 third;
+
+    if (~first & 0x4000) {
+        dst->f0 = first;
+        return;
+    }
+    second = src->state.word;
+    dst->f0 = first;
+    dst->state.word = second;
+    first = src->f8[0];
+    second = src->f8[1];
+    third = src->f8[2];
+    dst->f8[0] = first;
+    dst->f8[1] = second;
+    dst->f8[2] = third;
+}
 
 void func_8007E720(void)
 {
@@ -3897,7 +3916,7 @@ void func_8007E720(void)
     for (i = 0; i < 0x40; i++) {
         r = 0;
         s1 = (Unk800BD0B8_818 *)D_800BCE5C[i];
-        s4 = (Unk800BD0B8_818 *)((char *)D_800BD0B8 + 0x818 + i * 0x20);
+        s4 = &D_800BD0B8->f818[i];
         if (i == (D_800BD0B8->f184C & 0x3F)) {
             r = (u32)~D_800BD0B8->f184C >> 31;
         }
@@ -3911,10 +3930,10 @@ void func_8007E720(void)
                 func_8007DFC4(1, i, (fl & 0x14000) == 0x14000, 0);
             }
             if (r & 4) {
-                func_8007DFC4(2, i, s1->f4, s1->f5);
+                func_8007DFC4(2, i, s1->state.fields.f4, s1->state.fields.f5);
             }
             if (r & 8) {
-                func_8007DFC4(3, i, s1->f6, 0);
+                func_8007DFC4(3, i, s1->state.fields.f6, 0);
             }
             if (r & 0x10) {
                 func_8007E1CC(0, i, s1->f8);
@@ -4041,9 +4060,45 @@ int *queuePositionEffect(int arg, void *pos)
     return (int *)p;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007ED9C);
+typedef struct { unsigned position : 20; int velocity : 12; } PackedMotion;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007EEAC);
+static inline void *queueMotion(int words, int kind, void *pos, void *vel)
+{
+    s32 *src = pos;
+    s32 *speed = vel;
+    s32 x, y, z;
+    struct BF *p = reserveObjectMessage(words);
+    PackedMotion *q = (PackedMotion *)p;
+
+    p->a = words;
+    p->b = 3;
+    p->c = 0;
+    ((u8 *)p)[3] = kind;
+    x = src[0];
+    y = src[1];
+    z = src[2];
+    q[1].position = x >> 12;
+    q[2].position = y >> 12;
+    q[3].position = z >> 12;
+    x = speed[0];
+    y = speed[1];
+    z = speed[2];
+    q[1].velocity = x >> 12;
+    q[2].velocity = y >> 12;
+    q[3].velocity = z >> 12;
+    return p;
+}
+
+void *func_8007ED9C(int kind, void *pos, void *vel)
+{
+    return queueMotion(4, kind, pos, vel);
+}
+
+int *func_8007EEAC(int kind, void *pos, void *vel)
+{
+    return queueMotion(5, kind, pos, vel);
+}
+
 
 void func_8007EFBC(int a0, int a1)
 {

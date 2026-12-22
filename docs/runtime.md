@@ -2027,3 +2027,25 @@ Offsets 0x348 through 0x351 hold five pairs of bytes indexed by port.
 The status query at 800E267C follows the same nested switch as 800D3D90
 in overlay 1. With the first flag clear, only a primary status of 2
 returns 6. All other primary values return 0 on that path.
+
+### Replay records and motion messages
+
+The object copy at `8007E6D8` always replaces the first word. Bit 14 of that
+word enables copying the state word and three coordinates. The last three
+words of the 32-byte destination survive both paths.
+
+`8007ED9C` and `8007EEAC` reserve four and five words respectively. Both
+write class 3, clear bits 7–8, preserve bits 9–23 and put the kind in the top
+byte. Each following axis word contains position bits 12–31 below velocity
+bits 12–23. Interpret the high 12 bits as signed. The longer form leaves
+the fifth word to its caller. Portable readers should extract these fields
+from little-endian words explicitly because C bitfield layout depends on the ABI.
+
+### Overlay 2 panel options
+
+`800D47DC` draws the option pair at (40, 335) and (122, 335). The byte at
+context offset 0x8B selects the first rectangle. For indices 0, 6 and 8,
+a value of 1 at 0xA0 reverses the pair. Both calls use style 2 when row 4
+is selected and style 1 for the other rows. The second call continues at
+the stream pointer returned by the first. The four line sets have 15, 10,
+13 and 13 entries. Use those counts when reading their padded order arrays.
