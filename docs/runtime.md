@@ -838,6 +838,13 @@ Gun and weapon indices start at one. Both dispatch tables have a null entry at z
 
 Replay mode selection combines global bit 0x10 with the active target flag. With the bit clear it picks from six ordinary or two targeted entries. With the bit set it picks from three alternate entries or uses a single fixed targeted entry. Automatic selection wraps after 32 picks. Kind 1 applies a second pose transform. The orbit step uses half the duration as an integer divisor. Nonpositive durations loop after 450 frames. A positive duration of one would give a zero divisor and needs a caller check before porting.
 
+After object setup, `initReplayRing` allocates 0x2054 bytes of state.
+It reserves 0x8000 bytes from the remaining arena and allocates the rest
+for the ring. Both cursors start at the base. The end marker sits 16
+words before the whole-word limit. Only the first word of each of 64
+records is cleared. The original assumes enough space for both the
+reserve and that margin. Check capacity before pointer arithmetic on a host.
+
 The replay message ring counts words and consumes whole packets, so a read can exceed its requested budget. A header equal to 1 decrements the marker count. A reservation returns the previous write position even when the next one wraps to the start. The wrap check can consume packets without testing the marker count. Keep the signed address ordering and the space beyond the logical end when moving this to host memory. Restoration copies eight words per slot from 64 saved records at offset 0x1850.
 
 ## Flight instruments and tracked sound
@@ -927,6 +934,15 @@ gives a page count and two arrow values per page. The first five files
 use two pages each. File 400 uses eight pages and belongs to record 68,
 the sole category 11 entry. Preserve zero resource IDs and the repeated
 resource ID 0x19CD when indexing by picture.
+
+The single-picture entry at 800F0DC4 points both list cursors to
+the selected halfword at +0x124. Both category lookups write +0x1C,
+unlike the list viewer which writes the first result at +0x28.
+The first helper at 800F0144 returns one for categories 3 through 10
+and zero for the other unsigned byte values, including 11. Its three
+callers load unsigned bytes. Negative inputs leave the return register
+untouched and are outside this contract. The second lookup replaces
+the first result with action 17 for category 11.
 
 ### Sight projection
 

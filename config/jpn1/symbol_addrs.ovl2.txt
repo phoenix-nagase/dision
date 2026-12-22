@@ -203,6 +203,7 @@ func_800E965C = 0x800E965C; // type:func
 func_800E7B8C = 0x800E7B8C; // type:func
 func_800EA744 = 0x800EA744; // type:func
 func_800ED958 = 0x800ED958; // type:func
+initSinglePicture = 0x800F0DC4; // type:func
 func_800F0F5C = 0x800F0F5C; // type:func
 func_800F108C = 0x800F108C; // type:func
 func_800F30D4 = 0x800F30D4; // type:func

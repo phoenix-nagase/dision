@@ -423,6 +423,7 @@ func_80076274 = 0x80076274; // type:func
 func_80079AE8 = 0x80079AE8; // type:func
 func_8007DAC8 = 0x8007DAC8; // type:func
 func_8007DB00 = 0x8007DB00; // type:func
+initReplayRing = 0x8007DB30; // type:func
 func_8007E900 = 0x8007E900; // type:func
 func_8007EB30 = 0x8007EB30; // type:func
 func_8007EB50 = 0x8007EB50; // type:func
