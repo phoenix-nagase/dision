@@ -38,6 +38,11 @@ extern unsigned char D_801931CD;
 extern char cdEndResult[8];
 extern int cdAckHasStatus[32], cdWaitsForCompletion[32];
 extern char *cdCommandNames[32];
+extern char *cdInterruptNames[8];
+extern int cdTimeoutFrame, cdTimeoutPolls;
+extern const char *cdTimeoutCaller;
+extern const char cdTimeoutMessage[], cdTimeoutState[];
+void CD_flush(void);
 
 static inline void copyResult(char *dst, volatile unsigned char *src)
 {
@@ -130,6 +135,21 @@ int cdGetInterrupt(void)
     }
 }
 
+static inline int cdReportTimeout(const char **caller, char **commands,
+                                  volatile unsigned char *intr, char **interrupts)
+{
+    int sync, ready;
+    char *readyName;
+
+    puts(cdTimeoutMessage);
+    sync = intr[0];
+    ready = intr[1];
+    readyName = interrupts[ready];
+    printf(cdTimeoutState, *caller, commands[D_801931CD], interrupts[sync], readyName);
+    CD_flush();
+    return -1;
+}
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_sync);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_ready);
@@ -206,7 +226,38 @@ void CD_initintr(void) {
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_init);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_bios", CD_datasync);
+static inline int cdDataTimedOut(const char **caller, char **commands,
+                                 volatile unsigned char *intr, char **interrupts, int limit)
+{
+    if (VSync(-1) > cdTimeoutFrame || cdTimeoutPolls++ > limit)
+        return cdReportTimeout(caller, commands, intr, interrupts);
+    return 0;
+}
+
+/* The assigned name includes twelve trailing zero bytes. */
+static const char cdDataSyncName[24] = "CD_datasync";
+
+int CD_datasync(int mode)
+{
+    int wait = mode;
+    int limit;
+    char **commands;
+
+    cdTimeoutFrame = VSync(-1) + 0x3C0;
+    limit = 0x3C0000;
+    commands = cdCommandNames;
+    cdTimeoutPolls = 0;
+    cdTimeoutCaller = cdDataSyncName;
+
+    for (;;) {
+        if (cdDataTimedOut(&cdTimeoutCaller, commands, D_8019348C, cdInterruptNames, limit))
+            return -1;
+        if (!(*D_801934B8 & 0x1000000))
+            return 0;
+        if (wait != 0)
+            return 1;
+    }
+}
 
 int CD_getsector(int a0, int a1)
 {

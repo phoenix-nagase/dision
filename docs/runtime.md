@@ -175,6 +175,13 @@ address 0x100 into `voice1` at byte offset 0x800. Other modes read 64
 blocks from address 0 into the start of the buffer. The return value is
 bit 11 of the SPU status register sampled **after** transfer setup.
 
+Both programs use `_spu_Fr_` to start a DMA read. It writes the SPU
+transfer address, waits, sets control bits 4 and 5, and waits again.
+After setting the read delay it writes the destination and a block
+control word with the count in the high half and 16 words per block.
+It marks the transfer as a read before writing 0x01000200 to start DMA.
+The two programs have separate channel register pointers and flags.
+
 ACE3's `SpuRGetAllKeysStatus` writes at **absolute voice indices** in the
 output array. It intersects the inclusive range with voices 0 through 23
 and returns -3 without writes for an empty intersection. Status is 0 for
@@ -2836,6 +2843,12 @@ ready. A disk error sets both bits. The callback delivers ready first.
 A one-byte data-ready response bypasses the normal error mask.
 Data-end updates both the ready and end buffers.
 
+CD_datasync checks the timeout before reading DMA bit 24. A clear bit
+returns zero. A busy channel returns 1 in nonblocking mode and keeps
+polling in blocking mode. The deadline is strictly past 960 VSync ticks
+or a previous poll count above 0x3C0000. Either timeout reports the
+command and both interrupt states, flushes the controller and returns -1.
+
 The boot program logs disk errors above debug level zero. The main game
 logs them above level two. Each shares its own two timeout messages
 between the sync, ready and command paths. Those messages precede the
@@ -3075,6 +3088,16 @@ roll, then pitch on a later call. The roll limit is symmetric. Pitch
 uses separate signed lower and upper limits. The rate update at
 80044884 halves motion in the opposite direction and applies the
 per-slot frame check before accelerating.
+
+## GPU drawing area
+
+`SetDrawArea` emits the upper-left (E3) and inclusive lower-right (E4)
+coordinates. It computes the latter as origin plus size minus one,
+then narrows each sum to a signed halfword before clipping. Both
+commands clamp each coordinate to the corresponding GPU dimension
+minus one with a lower bound of zero. X occupies bits 0–9 and Y
+occupies bits 10–19. The signed comparisons and unsigned halfword
+loads read the same width and height fields at GPU offsets 4 and 6.
 
 ## GPU debug level
 
