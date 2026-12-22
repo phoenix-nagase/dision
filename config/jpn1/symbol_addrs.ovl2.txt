@@ -531,6 +531,7 @@ D_8010AC9C = 0x8010AC9C;
 D_8010ACA4 = 0x8010ACA4;
 D_8010ACB8 = 0x8010ACB8;
 allocateMenuGrid = 0x800DE924; // type:func
+menuIconEntries = 0x80109E28; // size:0x580
 controlToMenu = 0x8010A508; // size:0x18
 profileToMenu = 0x8010A520; // size:0x8
 menuToControl = 0x8010A528; // size:0x18

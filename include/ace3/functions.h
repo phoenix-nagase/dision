@@ -523,8 +523,6 @@ void func_80037E50(void);
 void func_800573E8(void);
 s32 func_80057720(void);
 void func_8004E900(s32 arg0);
-s32 func_8002B9EC(u_int **, Unk8002B9EC **);
-int func_8002BBE0(Unk8002B9EC *);
 s32 func_80051BA0(s32);
 void func_80052060(s32);
 s32 func_800520C8(s32);

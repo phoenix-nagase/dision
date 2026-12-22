@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ovl3/structs.h"
 #include "ovl3/functions.h"
+#include "ace3/resident.h"
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
@@ -211,33 +212,13 @@ int func_8011C2F0(int once)
     return 1;
 }
 
-/* Header of one streamed picture chunk. */
-typedef struct {
-    char pad0[6];
-    u16 f6;
-    char pad8[4];
-    u8 fC;
-    u8 fD;
-    u8 fE;
-    u8 fF;
-    u8 f10;
-    u8 f11;
-    u8 f12;
-    u8 f13;
-    u16 f14;
-    u16 f16;
-    u16 f18[4];
-} Chunk8011C39C;
-
-extern int func_8002B9EC(u_long **data, Chunk8011C39C **chunk);
-extern int func_8002BBE0(Chunk8011C39C *chunk);
 extern RECT D_8011EA4C[];
 extern u_long *D_8011EA9C[];
 
 int func_8011C39C(struct S_800BD054 *s)
 {
-    u_long *data;
-    Chunk8011C39C *chunk;
+    u_int *data;
+    Unk8002B9EC *chunk;
     u8 lo;
     u8 hi;
     s32 n;
@@ -378,8 +359,8 @@ int func_8011C39C(struct S_800BD054 *s)
                 D_8011EA4C[0].y = 0x1FF;
             }
         }
-        D_8011EA9C[page] = data + 5;
-        LoadImage(&D_8011EA4C[page], data + 5);
+        D_8011EA9C[page] = (u_long *)(data + 5);
+        LoadImage(&D_8011EA4C[page], (u_long *)(data + 5));
     }
     if (hi == 1) {
         if (mode != 1) {

@@ -747,7 +747,64 @@ int func_8002B718(unsigned char *p) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B760);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B9EC);
+s32 func_8002B9EC(u_int **data, Unk8002B9EC **header)
+{
+    Unk8002B9EC *e;
+    s32 state, channel, payloadWords, headerWords;
+    s32 n;
+    s32 *src;
+    s32 *dst;
+
+    if (D_800BCBAC->f20 != 0x40 || D_800BCBB4->f34 <= 0) {
+        s32 slot = D_800BCBAC->f1D;
+        if (D_800BCBAC->f0 & 0x8000) {
+            D_800BCBB0->busy &= ~(1u << slot);
+        }
+        return 1;
+    }
+    e = (Unk8002B9EC *)D_800BCBB4->f3C;
+    state = e->f0;
+    if (state == 4) {
+        e->f0 = 0;
+        D_800BCBB4->f3C = D_800BCBB4->headers;
+        D_800BCBB4->f38 = 0;
+        D_800BCBB4->f40 = D_800BCBB4->payloads;
+        e = (Unk8002B9EC *)D_800BCBB4->f3C;
+        state = e->f0;
+    }
+    if (state != 2) {
+        return 1;
+    }
+    if (D_800BCBAC->f0 & 0x8000) {
+        src = (s32 *)&e->f10;
+        n = 0;
+        channel = D_800BCBAC->f1D;
+        dst = D_800BCBB0->slots[channel];
+        D_800BCBB0->busy |= 1u << channel;
+        for (; n < sizeof(D_800BCBB0->slots[channel]) / sizeof(*dst); n++) {
+            *dst++ = *src++;
+        }
+    }
+    *header = (Unk8002B9EC *)D_800BCBB4->f3C;
+    *data = (u_int *)D_800BCBB4->f40;
+    headerWords = D_800BCBB4->headerWords;
+    payloadWords = D_800BCBB4->payloadWords;
+    D_800BCBB4->f38 += e->f2;
+    if (D_800BCBB4->f38 >= D_800BCBB4->count) {
+        D_800BCBB4->f38 = 0;
+        D_800BCBB4->f3C = D_800BCBB4->headers;
+        D_800BCBB4->f40 = D_800BCBB4->payloads;
+    } else if (e->f2 != 0) {
+        n = 0;
+        do {
+            D_800BCBB4->f3C += headerWords;
+            D_800BCBB4->f40 += payloadWords;
+            n++;
+        } while (n < e->f2);
+    }
+    D_800BCBB4->f34--;
+    return 0;
+}
 
 int func_8002BBE0(Unk8002B9EC *arg)
 {
