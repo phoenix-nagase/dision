@@ -4784,7 +4784,40 @@ void seedMenuGrid(int mode, int timer)
     c->bit = u1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1258);
+#define MENU_GRID ((MenuTimer *)D_80112DC0)
+
+/* PROTO: Idle states explicitly return zero. Active paths leave a flag or
+   buffer address in v0. Neither caller reads a result. */
+int updateMenuGridTimer(void)
+{
+    int t = MENU_GRID->mode;
+
+    if (t == 0 || t == 2) return 0;
+
+    if (t == 1) {
+        if (MENU_GRID->timer < 0x78)
+            MENU_GRID->timer = MENU_GRID->timer + 1;
+        else {
+            MENU_GRID->mode = 2;
+            func_8010097C();
+        }
+    }
+
+    if (MENU_GRID->mode == 3) {
+        if (MENU_GRID->timer > 0)
+            MENU_GRID->timer = MENU_GRID->timer - 1;
+        else
+            MENU_GRID->mode = 0;
+    }
+
+    {
+        MenuTimer *p = MENU_GRID;
+        if (p->timer >= 0x1F)
+            ((struct S_5C *)p)->f5C[2] = 1;
+        else
+            ((struct S_5C *)p)->f5C[2] = 0;
+    }
+}
 
 int expandMenuGrid(void)
 {
@@ -4856,7 +4889,51 @@ int expandMenuGrid(void)
     return more;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E14D0);
+extern unsigned int menuGridMasks[32];
+
+void drawMenuGrid(void)
+{
+    Ovl2Gs *gs;
+    POLY_FT4 *cursor, *cell;
+    u_long *ot;
+    unsigned int mask, active, bit;
+    int brightness, i, j, timer;
+
+    cursor = &MENU_GRID->cursor[OVL2_CX->f4];
+    /* FAKE(expr): both Y offsets use a short cast to keep the row calculation separate. */
+    setXYWH(cursor, (short)MENU_GRID->word * 5 + 150,
+        (short)MENU_GRID->bit * 10 + (short)(((short)MENU_GRID->word + 1) % 2 * 5 + 190), 12, 20);
+    brightness = abs(64 - *(int *)(D_800BCE60 + 0x20) % 128) * 2;
+    cursor->r0 = brightness;
+    cursor->g0 = brightness;
+    cursor->b0 = brightness;
+    gs = OVL2_GS;
+    addPrim(&((u_long *)gs->f8)[((Ovl2Dc0 *)D_80112DC0)->segment->fE], cursor);
+
+    timer = MENU_GRID->timer;
+    cell = MENU_GRID->cells[OVL2_CX->f4];
+    ot = (u_long *)gs->f8 + ((Ovl2Dc0 *)D_80112DC0)->segment->fE;
+    for (i = 0; i < 32; i++) {
+        mask = menuGridMasks[i];
+        active = MENU_GRID->active[i];
+        for (j = 0; j < 32; j++) {
+            bit = 1u << j;
+            if ((mask & bit) && (active & bit)) {
+                setXYWH(cell, i * 5 + 150, j * 10 + (short)((i + 1) % 2 * 5 + 190), 8, 12);
+                if (timer > 30) {
+                    brightness = 128 - ((timer - 30) * 128) / 90;
+                    cell->r0 = brightness;
+                    cell->g0 = brightness;
+                    cell->b0 = brightness;
+                }
+                addPrim(ot, cell);
+                cell++;
+            }
+        }
+    }
+}
+
+#undef MENU_GRID
 
 /* PROTO: keep the result register live for switch scheduling. The caller ignores it. */
 int drawMenuChoiceFrame(void)
@@ -5092,8 +5169,8 @@ void func_800E2124(void)
     }
     func_800E1118(2);
     expandMenuGrid();
-    func_800E14D0();
-    func_800E1258();
+    drawMenuGrid();
+    updateMenuGridTimer();
 }
 
 #if defined(__clang__) && defined(__mips__)
@@ -6674,7 +6751,48 @@ void func_800E5ED0(void)
     func_800AF418(id);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E5F88);
+typedef struct {
+    u32 tag;
+    u8 pad4[4];
+    short x, y;
+    u8 padC[4];
+} Ovl2TrailRec;
+
+typedef struct {
+    u8 pad0[0x250];
+    Ovl2TrailRec t[20];
+} Ovl2TrailBlk;
+
+void func_800E5F88(short px, short py)
+{
+    Ovl2TrailBlk *b = (Ovl2TrailBlk *)OVL2_GS->f40;
+    unsigned *ot = (unsigned *)OVL2_CX->f8;
+    short i, j;
+    Ovl2TrailRec *head;
+
+    for (i = 0; i < 2; i++) {
+        for (j = 9; j > 0; j--) {
+            /* FAKE(expr): integer addition keeps the record offset before the base address. */
+            Ovl2TrailRec *r = (Ovl2TrailRec *)(
+                (i * 10 + j) * sizeof(*r) + (u32)b + sizeof(b->pad0));
+            r->x = b->t[j - 1 + i * 10].x;
+            r->y = b->t[j - 1 + i * 10].y;
+            addPrim(ot, &b->t[i * 10 + j]);
+        }
+        if (i == 0) {
+            head = &b->t[0];
+            head->x = px + rsin(OVL2_GS->f50 << 6) / 600;
+            head->y = py + rsin(OVL2_GS->f50 << 6) / 300 + rcos(OVL2_GS->f50 << 6) / 600;
+        }
+        if (i == 1) {
+            head = &b->t[10];
+            head->x = px + rsin((OVL2_GS->f50 << 6) + 0x400) / 600;
+            head->y = py + (-rsin((OVL2_GS->f50 << 6) + 0x400) / 300)
+                + rcos((OVL2_GS->f50 << 6) + 0x400) / 600;
+        }
+        addPrim(ot, &b->t[i * 10]);
+    }
+}
 
 void func_800E6288(void)
 {

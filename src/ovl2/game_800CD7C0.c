@@ -554,8 +554,8 @@ void stepMenuChoice(void)
         }
     }
     expandMenuGrid();
-    func_800E14D0();
-    func_800E1258();
+    drawMenuGrid();
+    updateMenuGridTimer();
 }
 
 void func_800CF1DC(void)

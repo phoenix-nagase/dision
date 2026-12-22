@@ -165,7 +165,6 @@ _Static_assert(__builtin_offsetof(TextureSet, pixels) == 0x204, "texture pointer
 #endif
 
 extern const char D_800CCEB8[];
-extern char *strcat(char *, const char *);
 
 /* Write an 8-bit TIM. Only the length and rectangle of each block go to disk. */
 void func_800EC11C(int index)

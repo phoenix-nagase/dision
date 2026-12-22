@@ -3530,7 +3530,400 @@ void tickWideChannels(void)
     D_800BD0B0->f0 = flags;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007C00C);
+/* One kept point of a ribbon on the scratchpad: its message, colour, four
+   screen points, depth and the shift its coordinates took. */
+typedef struct {
+    Unk800BD0B0_Msg2 *message;
+    s32 color;
+    s32 center;
+    s32 edge1;
+    s32 edge2;
+    s32 edge3;
+    s16 depth;
+    s16 shift;
+} WideTrailRow;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(WideTrailRow) == 28, "wide trail row");
+#endif
+
+#define WIDE_ROWS ((WideTrailRow *)0x1F800000)
+#define WIDE_XY(x, y) (((x) & 0xFFFF) | ((u32)(y) << 16))
+
+/* Each quad joins the centre line to one edge of the trail. */
+#define WIDE_QUAD(i, edge, nextEdge) \
+    { \
+        prim[-27 + 9 * (i) + 1] = command; \
+        prim[-27 + 9 * (i) + 2] = xy0; \
+        prim[-27 + 9 * (i) + 3] = 0; \
+        prim[-27 + 9 * (i) + 4] = edge; \
+        prim[-27 + 9 * (i) + 5] = nrgb; \
+        prim[-27 + 9 * (i) + 6] = nxy0; \
+        prim[-27 + 9 * (i) + 7] = 0; \
+        prim[-27 + 9 * (i) + 8] = nextEdge; \
+        prim[-27 + 9 * (i)] = *link | 0x08000000; \
+    }
+
+u_long *func_8007C00C(u_long *ot, u_long *prim)
+{
+    s32 i;
+    u32 mask;
+    s32 halfWidth;
+    s32 halfHeight;
+    s32 scaleLimit;
+    s32 nearLimit;
+    s32 clip;
+    s32 last;
+    s32 hidden;
+    s32 depthOrEdge; /* FAKE(var): depth and the third edge share sp+0x28. */
+    s32 near;
+    Unk800BD0B0_Chan2 *c;
+    Unk800BCE54_28 *view;
+    VECTOR *cam;
+    s32 cx;
+    s32 cy;
+    s32 cz;
+    s32 z;
+    s32 n;
+    s32 visible;
+    s32 k;
+    WideTrailRow *row, *base;
+    Unk800BD0B0_Msg2 *e;
+    Unk800BD0B0_Msg2 *ne;
+    WideTrailRow *nb;
+    u8 *col;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 d; /* FAKE(var): distance, fade and GTE flags share a0. */
+    s32 sh;
+    s32 bit;
+    s32 a;
+    s32 fx;
+    s32 fy;
+    s32 fz; /* FAKE(var): ring index and neighbour Z share t4. */
+    s32 xy0;
+    s32 xy1;
+    s32 xy2;
+    s32 rgb;
+    s32 nxy0;
+    s32 nxy1;
+    s32 nxy2;
+    s32 nxy3;
+    s32 nz;
+    s32 nrgb;
+    s32 pair;
+    u_long *link;
+    s32 command;
+
+    mask = D_800BD0B0->f0;
+    c = D_800BD0B0->f4;
+    if (mask == 0) {
+        return prim;
+    }
+    view = D_800BCE54->f28;
+    /* FAKE(expr): load both dimensions unsigned before sign extension. */
+    halfWidth = (s16)*(u16 *)&view->f20 >> 1;
+    halfHeight = (s16)*(u16 *)&view->f22 >> 1;
+    halfWidth += 0x38;
+    halfHeight += 0x38;
+    cam = (VECTOR *)&view->f4;
+    cx = cam->vx;
+    cy = cam->vy;
+    cz = cam->vz;
+    gte_cfc2_n(scaleLimit, 26);
+    scaleLimit <<= 2;
+    nearLimit = scaleLimit << 2;
+    scaleLimit *= 3;
+    gte_mtc2(0, 6);
+    for (i = 0; i < 0x20; i++, c++) {
+        col = (u8 *)D_800BCE54->f268 + 4;
+        gte_ldfcdir(col[0x1C] << 4, col[0x1D] << 4, col[0x1E] << 4);
+        if ((mask & (1U << i)) == 0) {
+            continue;
+        }
+
+        /* Project the centres and record which rows need clipping. */
+        base = WIDE_ROWS;
+        row = base;
+        n = 0;
+        clip = 0;
+        near = 0;
+        last = 0;
+        visible = 0;
+        for (k = c->f4; k < c->f0; k++) {
+            fz = k & 31;
+            e = &c->f108[fz];
+            dx = (e->f0 - cx) >> 10;
+            dy = (e->f4 - cy) >> 10;
+            dz = (e->f8 - cz) >> 10;
+            d = (abs(dx) + abs(dy) + abs(dz)) >> 2;
+            if (d > 0xB000) {
+                continue;
+            }
+            if (scaleLimit < d) {
+                sh = 2;
+            } else {
+                sh = d > (scaleLimit >> 1) ? 1 : 0;
+            }
+            dx >>= sh;
+            dy >>= sh;
+            dz >>= sh;
+            gte_mtc2(WIDE_XY(dx, dy), 0);
+            gte_mtc2(dz, 1);
+            gte_rtps();
+            row->shift = sh;
+            row->message = e;
+            bit = 1U << n;
+            if (d < nearLimit) {
+                near |= bit;
+            }
+            if (k == c->f0 - 1) {
+                last = bit;
+            }
+            a = c->f8[fz];
+            d = c->f88[fz];
+            if (a * 16 < d) {
+                d = a * 4;
+            }
+            d = (u32)d << 5;
+            gte_mfc2(dz, 11);
+            gte_lddp(d);
+            gte_cfc2(d, 31);
+            gte_dpcs();
+            if (d & 0x20000) {
+                clip |= bit;
+                bit = 0;
+            }
+            gte_mfc2_n(dy, 14);
+            dx = (s16)dy;
+            dz >>= 2 - sh;
+            dy >>= 16;
+            if (abs(dx) > halfWidth || abs(dy) > halfHeight) {
+                bit = 0;
+            }
+            visible |= bit;
+            gte_stsxy(&row->center);
+            row->depth = dz;
+            gte_mfc2(row->color, 22);
+            n++;
+            row++;
+        }
+
+        /* Include neighbours only where the original centre was hidden. */
+        {
+            int invisible = ~visible;
+            int left;
+
+            {
+                int adjacent = near >> 1;
+                left = (u32)near << 1;
+                adjacent |= left;
+                adjacent &= invisible;
+                near |= adjacent;
+            }
+
+            {
+                int adjacent = visible >> 1;
+                left = (u32)visible << 1;
+                adjacent |= left;
+                adjacent &= invisible;
+                visible |= adjacent;
+            }
+        }
+
+        /* Project the three edges, clipping against the neighbouring row. */
+        for (k = 0, row = base; k < n; k++, row++) {
+            int dx, dy, dz, sh, t;
+            Unk800BD0B0_Msg2 *e;
+            int off = ~visible;
+            int sel = 1U << k;
+            int end;
+
+            depthOrEdge = row->depth;
+            if (off & sel) {
+                continue;
+            }
+            off = ~near;
+            if (off & sel) {
+                if (depthOrEdge < 0) {
+                    row->depth = 0;
+                }
+                continue;
+            }
+            e = row->message;
+            sh = row->shift + 10;
+            if (clip & sel) {
+                dz = depthOrEdge;
+                if (k < n - 1) {
+                    nb = row + 1;
+                } else {
+                    nb = row - 1;
+                }
+                gte_cfc2_n(t, 26);
+                t >>= 3;
+                t = dz - t;
+                fz = nb->depth;
+                t = (u32)t << 12;
+                t /= dz - fz;
+                gte_lddp(t);
+                ne = nb->message;
+                dx = (e->f0 - cx) >> sh;
+                dy = (e->f4 - cy) >> sh;
+                dz = (e->f8 - cz) >> sh;
+                fx = (ne->f0 - cx) >> sh;
+                fy = (ne->f4 - cy) >> sh;
+                fz = (ne->f8 - cz) >> sh;
+                gte_mtc2(dx, 9);
+                gte_mtc2(dy, 10);
+                gte_mtc2(dz, 11);
+                gte_ldfcdir(fx, fy, fz);
+                gte_intpl();
+                gte_mfc2(dx, 9);
+                gte_mfc2(dy, 10);
+                gte_mfc2(dz, 11);
+                gte_mtc2(WIDE_XY(dx, dy), 0);
+                gte_mtc2(dz, 1);
+                gte_rtps();
+                gte_stsxy(&row->center);
+                fx = (ne->f10 - cx) >> sh;
+                fy = (ne->f14 - cy) >> sh;
+                fz = (ne->f18 - cz) >> sh;
+                dx = (e->f10 - cx) >> sh;
+                dy = (e->f14 - cy) >> sh;
+                dz = (e->f18 - cz) >> sh;
+                gte_lddp(t);
+                gte_mtc2(dx, 9);
+                gte_mtc2(dy, 10);
+                gte_mtc2(dz, 11);
+                gte_ldfcdir(fx, fy, fz);
+                gte_intpl();
+                gte_mfc2(dx, 9);
+                gte_mfc2(dy, 10);
+                gte_mfc2(dz, 11);
+                gte_mtc2(WIDE_XY(dx, dy), 0);
+                gte_mtc2(dz, 1);
+                fx = (ne->f20 - cx) >> sh;
+                fy = (ne->f24 - cy) >> sh;
+                fz = (ne->f28 - cz) >> sh;
+                dx = (e->f20 - cx) >> sh;
+                dy = (e->f24 - cy) >> sh;
+                dz = (e->f28 - cz) >> sh;
+                gte_mtc2(dx, 9);
+                gte_mtc2(dy, 10);
+                gte_mtc2(dz, 11);
+                gte_ldfcdir(fx, fy, fz);
+                gte_intpl();
+                gte_mfc2(dx, 9);
+                gte_mfc2(dy, 10);
+                gte_mfc2(dz, 11);
+                gte_mtc2(WIDE_XY(dx, dy), 2);
+                gte_mtc2(dz, 3);
+                fx = (ne->f30 - cx) >> sh;
+                fy = (ne->f34 - cy) >> sh;
+                fz = (ne->f38 - cz) >> sh;
+                dx = (e->f30 - cx) >> sh;
+                dy = (e->f34 - cy) >> sh;
+                dz = (e->f38 - cz) >> sh;
+                gte_mtc2(dx, 9);
+                gte_mtc2(dy, 10);
+                gte_mtc2(dz, 11);
+                gte_ldfcdir(fx, fy, fz);
+                gte_intpl();
+                gte_mfc2(dx, 9);
+                gte_mfc2(dy, 10);
+                gte_mfc2(dz, 11);
+                row->color = 0;
+            } else {
+                dx = (e->f10 - cx) >> sh;
+                dy = (e->f14 - cy) >> sh;
+                dz = (e->f18 - cz) >> sh;
+                gte_mtc2(WIDE_XY(dx, dy), 0);
+                gte_mtc2(dz, 1);
+                dx = (e->f20 - cx) >> sh;
+                dy = (e->f24 - cy) >> sh;
+                dz = (e->f28 - cz) >> sh;
+                gte_mtc2(WIDE_XY(dx, dy), 2);
+                gte_mtc2(dz, 3);
+                dx = (e->f30 - cx) >> sh;
+                dy = (e->f34 - cy) >> sh;
+                dz = (e->f38 - cz) >> sh;
+            }
+            gte_mtc2(WIDE_XY(dx, dy), 4);
+            gte_mtc2(dz, 5);
+            gte_rtpt();
+            if (depthOrEdge < 0) {
+                row->depth = 0;
+            }
+            end = 1U << k;
+            if (last & end) {
+                int mac3;
+
+                row->edge3 = row->edge2 = row->edge1 = row->center;
+                /* Read MAC3 to wait for RTPT when discarding its points. */
+                gte_mfc2(mac3, 27);
+            } else {
+                gte_stsxy3c(&row->edge1);
+            }
+        }
+
+        /* Connect successive rows with one distant line or three quads. */
+        row = base;
+        xy0 = row->center;
+        xy1 = row->edge1;
+        xy2 = row->edge2;
+        depthOrEdge = row->edge3;
+        rgb = row->color;
+        /* FAKE(expr): the initial depth also loads unsigned. */
+        z = (s16)*(u16 *)&row->depth;
+        for (k = 1, row++; k < n; k++, row++) {
+            hidden = ~visible;
+            pair = 3U << (k - 1);
+            nxy0 = row->center;
+            nxy1 = row->edge1;
+            nxy2 = row->edge2;
+            nxy3 = row->edge3;
+            nz = row->depth;
+            nrgb = row->color;
+            if ((hidden & pair) == 0 && z < 0x5800) {
+                link = ot + (z >> 3);
+                if (~near & pair) {
+                    u_long *p = prim;
+
+                    prim += 5;
+                    prim[-4] = rgb | 0x52000000;
+                    prim[-3] = xy0;
+                    prim[-2] = nrgb;
+                    prim[-1] = nxy0;
+                    prim[-5] = *link | 0x04000000;
+                    *link = (u_long)p << 8 >> 8;
+                } else {
+                    u_long *p = prim;
+
+                    prim += 27;
+                    command = rgb | 0x3A000000;
+                    WIDE_QUAD(0, xy1, nxy1);
+                    *link = (u_long)p << 8 >> 8;
+                    WIDE_QUAD(1, xy2, nxy2);
+                    *link = (u_long)(p + 9) << 8 >> 8;
+                    WIDE_QUAD(2, depthOrEdge, nxy3);
+                    *link = (u_long)(prim - 9) << 8 >> 8;
+                }
+            }
+            xy0 = nxy0;
+            xy1 = nxy1;
+            xy2 = nxy2;
+            depthOrEdge = nxy3;
+            z = nz;
+            rgb = nrgb;
+        }
+    }
+    return prim;
+}
+
+#undef WIDE_QUAD
+#undef WIDE_XY
+#undef WIDE_ROWS
 
 /* Load just the packed x and y of each offset into GTE vector 0. */
 #define ROTATE_CHANNEL_OFFSET(offset, x, y, z) \
