@@ -224,6 +224,8 @@ $(VOICE_OBJS): ASSEMBLER := gas
 $(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-builtin
 # The queue and callback setters retain a single address for the GPU state.
 $(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-rerun-cse-after-loop
+# Boot CDREAD retains one state pointer across DMA completion callbacks.
+$(BUILD)/src/libcd_cdread.c.o: CC1FLAGS += -fno-rerun-cse-after-loop
 
 # The next string pool follows the 0x44 bytes in VSYNC.OBJ immediately.
 # Leave the native .rdata output unpadded in both links.

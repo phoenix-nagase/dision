@@ -482,6 +482,7 @@ cdResetsReady = 0x801932F4;
 cdAckHasStatus = 0x80193374;
 cdParameterCount = 0x801933F4;
 
+cdReadDmaComplete = 0x8012C1E0; // type:func
 cdReadCompletion = 0x80193118;
 cdReadModeFlags = 0x8019311C;
 cdReadState = 0x801934E8; // size:0x34

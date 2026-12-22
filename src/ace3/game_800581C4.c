@@ -2426,7 +2426,38 @@ u_long *func_8005E6DC(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u
     return (u_long *)s->prim;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E7EC);
+/* Set the GTE depth cue slope and offset for the near and far distances. */
+void func_8005E7EC(int nearZ, int farZ, int scale)
+{
+    long long offset, farTerm;
+    int slope;
+    int bias;
+
+    offset = (long long)(nearZ - farZ) * 0x1000000 / nearZ * scale / farZ;
+    slope = 0x100000000LL / offset;
+    if ((unsigned)slope + 0x8000 > 0xFFFF) {
+        if (slope > 0) {
+            slope = 0x7FFF;
+        } else {
+            slope = -0x8000;
+        }
+        offset = (long long)((unsigned long long)-slope << 16) * scale / nearZ;
+        farTerm = (long long)((unsigned long long)slope << 16) * scale / farZ;
+        /* With the slope clipped, shift the ramp so the far end still reaches full fog. */
+        offset += 0x1000000 - (offset + farTerm);
+    } else {
+        offset = (long long)((unsigned long long)-slope << 16) * scale / nearZ;
+    }
+    if (offset > 0x7FFFFFFFLL) {
+        bias = 0x7FFFFFFF;
+    } else if (offset < -0x7FFFFFFFLL) {
+        bias = -0x7FFFFFFF;
+    } else {
+        bias = offset;
+    }
+    gte_ctc2(slope, 27);
+    gte_ctc2(bias, 28);
+}
 
 void buildRangeThresholds(int a0, int a1, s16 *a2) {
     short *p;
@@ -2558,7 +2589,96 @@ void func_8005EBB8(int arg0, short *p, int n)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EDC8);
+typedef struct {
+    u16 index;
+    s16 shift;
+    s16 offset;
+    s16 rgb555;
+    u8 r, g, b;
+    u8 padB;
+} Unk8005EDC8;
+
+/* Interpolate each palette entry, then queue a one-pixel VRAM upload at each of 16 depths. */
+u_long *func_8005EDC8(u_long *ot, u_long *buf, char *rec, int n)
+{
+    u8 *c;
+    int c0;
+    int c1;
+    int c2;
+    int frame;
+    int k;
+    /* FAKE(var): reuse green and blue for the depth cue and packet index. */
+    int i;
+    int j;
+    u_long *p; /* FAKE(var): copying the packet cursor after k keeps n in s2 and ot in s3. */
+
+    k = 0;
+    p = buf;
+    c = (u8 *)D_800BCE54->f244.f0 + 8;
+    c0 = c[0] << 4;
+    c1 = c[1] << 4;
+    c2 = c[2] << 4;
+    frame = (int)D_800BCE60->frameCounter;
+    for (; k < n; k++, rec += sizeof(Unk8005EDC8)) {
+        Unk8005EDC8 *entry = (Unk8005EDC8 *)rec;
+        int a;
+        int y;
+        int v;
+        int x;
+        s16 *slot;
+        int mask;
+        int xy;
+
+        a = entry->rgb555;
+        gte_mtc2(a, 28);
+        a = entry->r << 4;
+        i = entry->g << 4;
+        j = entry->b << 4;
+        gte_ctc2(a, 21);
+        gte_ctc2(i, 22);
+        gte_ctc2(j, 23);
+        i = (u32)frame << entry->shift;
+        i += entry->offset;
+        i = (angleSinTable[i & 0x3FFF] >> 3) + 0x800;
+        gte_mtc2(i, 8);
+        gte_intpl();
+        slot = D_800BCE54->f288;
+        i = 0;
+        v = entry->index;
+        /* Retail tests the shifted red byte here, so the mask bit is always clear. */
+        mask = a & 0x8000;
+        x = (v & 0xF) + 0x140;
+        y = ((s16)v >> 4) + 0x100;
+        gte_mfc2(a, 22);
+        gte_ldfcdir(c0, c1, c2);
+        gte_mtc2(a, 6);
+        j = i;
+        xy = ((u32)y << 16) | x;
+        do {
+            u_long *bucket;
+            int col;
+
+            gte_mtc2(i, 8);
+            gte_dpcs();
+            bucket = ot + *slot;
+            gte_mfc2_n(col, 29);
+            col |= mask;
+            p[0] = 0x05000000;
+            p[4] = col;
+            col = 0x01000000;
+            p[1] = 0xA0000000;
+            p[2] = xy;
+            p[3] = 0x10001;
+            p[5] = col;
+            addPrim(bucket, p);
+            p += 6;
+            j++;
+            i += 0x100;
+            slot++;
+        } while (j < 16);
+    }
+    return p;
+}
 
 /* Clear the texture cache, then copy a 16 by 24 strip within VRAM. */
 const DR_MOVE stripMovePacket = {

@@ -6965,7 +6965,249 @@ void func_8008D678(void *work)
     p->v[6].y = w->f8.vy + i;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008D9F4);
+/* Scratchpad header shared with func_8008F1B8. */
+typedef struct {
+    u_long *f0;
+    POLY_FT4 *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+} Unk8008F1B8_sp;
+
+/* func_8008D9F4's work area on the scratchpad. */
+typedef struct {
+    SVECTOR v[4];
+    char pad20[8];
+    s32 color;
+    s32 baseColor;
+    s32 count[2];
+    s32 height[2];
+    s32 step[2];
+    char pad48[0x10];
+    POLY_FT4 nearUV;
+} Unk8008D9F4_1C;
+
+/* Draw two layers of depth-cued textured quads from the packed noise coordinates. */
+void func_8008D9F4(void)
+{
+    Unk8008D9F4_1C *work;
+    Unk8008D9F4_1C *wj;
+    Unk8008D9F4_1C *wk;
+    Unk8008F1B8_sp *sp;
+    POLY_FT4 *p;
+    s32 *src;
+
+    int a;
+    int b;
+    int i;
+    /* FAKE(var): reuse the shifted coordinates for the UV addresses to keep both base copies. */
+    int d;
+    int c;
+    int y;
+    int ny;
+    int code;
+    int tpage;
+    int j;
+    int bx;
+    int bz;
+    int m;
+    int flag;
+    int cz; /* FAKE(var): the table base and camera Z share a1. */
+
+    work = (Unk8008D9F4_1C *)0x1F80001C;
+    i = 0;
+    sp = (Unk8008F1B8_sp *)0x1F800000;
+    p = sp->f4;
+    y = sp->fC >> 12;
+    ny = -y;
+    cz = (s32)D_800BCE54->f268 + 8;
+    do {
+        s32 k;
+        Unk8008D9F4_1C *q;
+        s32 n; /* FAKE(var): finish extracting the count before loading the height. */
+
+        k = i << 2;
+        q = (Unk8008D9F4_1C *)(k + cz);
+        /* FAKE(expr): keep the word load and shifts instead of a separate byte load. */
+        a = *(volatile s32 *)q;
+        n = (u32)a << 8;
+        b = (u32)n >> 24;
+        n = *(s16 *)q;
+        q = (Unk8008D9F4_1C *)((char *)work + k);
+        k = i + 1;
+        q->height[0] = (ny + n) >> k;
+
+        if (b > 0x80)
+            b = 0x80;
+        i = k;
+        q->step[0] = -((u32)a >> 25);
+        q->count[0] = b;
+    } while (i < 2);
+    a = ((s32 *)cz)[3];
+    work->baseColor = ((u32)a << 8 >> 8) | 0x2E000000;
+    code = 0x39;
+    if (a >> 24)
+        code = 0x59;
+    gte_ldfc0();
+    j = 0;
+    tpage = code << 16;
+    wj = work;
+    for (; j < 2; j++, wj = (Unk8008D9F4_1C *)((char *)wj + 4)) {
+        {
+            s32 cx;
+
+            cx = sp->f8;
+            cz = sp->f10;
+            c = cx >> 13;
+            bx = c;
+            d = cz >> 13;
+            bz = d;
+            if (j == 0) {
+                bx = c + (cx >> 15);
+                bz = d + (cz >> 15);
+            }
+        }
+        y = wj->height[0];
+        b = work->baseColor;
+        a = y >> 2;
+        if (a >= 0x1000)
+            continue;
+        if (a > 0) {
+            gte_ldrgbdir(b);
+            gte_lddp(a);
+            gte_dpcs();
+            gte_mfc2_n(b, 22);
+        }
+        if (((u32)b << 8) == 0)
+            continue;
+        gte_ldrgbdir(b);
+        work->color = b;
+        i = wj->count[0];
+        src = (s32 *)D_800BCF90;
+        if (i <= 0)
+            continue;
+        wk = wj;
+        do {
+            a = *src;
+            work->v[0].vy = y;
+            b = a >> 16;
+            work->v[0].vx = ((a - bx) & 0x7FFF) - 0x4000;
+            work->v[0].vz = ((b - bz) & 0x7FFF) - 0x4000;
+            gte_ldv0(work);
+            a = ((i & 7) << 4) + 0x26A;
+            gte_rtps_b();
+            b = *(s32 *)&work->v[0].vz;
+            if (i & 1)
+                a = -a;
+            a += b;
+            m = ((i & 0xF) << 4) + 0x555;
+            *(s32 *)&work->v[3].vz = a;
+            *(s32 *)&work->v[2].vz = a;
+            a = *(s32 *)&work->v[0].vx;
+            *(s32 *)&work->v[1].vz = b;
+            b = a + m;
+            *(s32 *)&work->v[2].vx = a;
+            *(s32 *)&work->v[3].vx = b;
+            *(s32 *)&work->v[1].vx = b;
+            gte_cfc2_n(flag, 31);
+            if (flag < 0)
+                goto next_n; /* FAKE(goto): skip the packet and advance to the next point. */
+            gte_mfc2_n(a, 14);
+            if (abs((s16)a) >= 0xF1)
+                goto next_n;
+            if (abs(a >> 16) >= 0xC9)
+                goto next_n;
+            gte_lwc2o(work, 0, 8);
+            gte_lwc2o(work, 1, 0xC);
+            gte_lwc2o(work, 2, 0x10);
+            gte_lwc2o(work, 3, 0x14);
+            gte_lwc2o(work, 4, 0x18);
+            gte_lwc2o(work, 5, 0x1C);
+            *(s32 *)&p->x0 = a;
+            a = j << 6;
+            gte_rtpt_b();
+            a += 0x4DD6;
+            if (y > 0)
+                a += 0x80;
+            {
+                s32 u = i & 3;
+                s32 uv0, right, uv2, clut, uv3, nearUV0, nearRight;
+
+                b = u << 5;
+                uv0 = b | 0x2000;
+                right = b + 0x1F;
+                uv2 = b | 0x2F00;
+                b = u << 6;
+                clut = a << 16;
+                c = (s32)&p->u0;
+                d = (s32)&p->u1;
+                *(u_long *)c = clut | uv0;
+                {
+                    u32 uv1 = right | 0x2000;
+
+                    *(u_long *)d = tpage | uv1;
+                }
+                uv3 = right | 0x2F00;
+                nearUV0 = clut | b;
+                *(u16 *)&p->u2 = uv2;
+                *(u16 *)&p->u3 = uv3;
+                *(u_long *)&work->nearUV.u0 = nearUV0;
+                nearRight = b + 0x3F;
+                *(u_long *)&work->nearUV.u1 = tpage | nearRight;
+                *(u16 *)&work->nearUV.u2 = b | 0x1F00;
+                *(u16 *)&work->nearUV.u3 = nearRight | 0x1F00;
+            }
+            gte_cfc2_n(flag, 31);
+            if (flag < 0)
+                goto next_n;
+            gte_avsz4_b();
+            b = 0x09000000;
+            if (code == 0x59) {
+                b = 0x0A000000;
+                ((u_long *)p)[10] = 0xE1000220;
+            }
+            gte_mfc2_n(a, 7);
+            if (a >= 0x22D) {
+                *(u_long *)&p->r0 = work->color;
+                if (a >= 0xFFF)
+                    a = 0xFFE;
+            } else {
+                if (a < 0x12C)
+                    goto next_n;
+                gte_lddp((0x22C - a) << 4);
+                gte_dpcs();
+                gte_swc2o(p, 22, 4);
+            }
+            {
+                s32 o = a << 2;
+
+                *(u_long *)p = *(u_long *)(o + (s32)sp->f0) | b;
+                *(u_long *)(o + (s32)sp->f0) = (u_long)p << 8 >> 8;
+            }
+            if (a < 0x600) {
+                a = *(u_long *)&work->nearUV.u0;
+                b = *(u_long *)&work->nearUV.u1;
+                *(u_long *)&p->u0 = a;
+                *(u_long *)&p->u1 = b;
+                a = *(s32 *)&work->nearUV.u2;
+                b = *(s32 *)&work->nearUV.u3;
+                *(u32 *)&p->u2 = a;
+                *(u32 *)&p->u3 = b;
+            }
+            gte_swc2o(p, 12, 0x10);
+            gte_swc2o(p, 13, 0x18);
+            gte_swc2o(p, 14, 0x20);
+            p++;
+            if (code == 0x59)
+                p = (POLY_FT4 *)((u_long *)p + 1);
+        next_n:
+            i--;
+            src++;
+            y += wk->step[0];
+        } while (i > 0);
+    }
+    sp->f4 = p;
+}
 
 /* A segment for func_8008DE18: its direction, the two ends and the half width at each. */
 typedef struct {
@@ -7586,15 +7828,6 @@ void func_8008EB58(void)
     gte_ctc2z(6);
     gte_ctc2z(7);
 }
-
-/* The scratchpad as func_8008F1B8 uses it. */
-typedef struct {
-    u_long *f0;
-    POLY_FT4 *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-} Unk8008F1B8_sp;
 
 /* func_8008F1B8's work area on the scratchpad. */
 typedef struct {

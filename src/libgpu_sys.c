@@ -265,7 +265,14 @@ void SetDrawOffset(DR_OFFSET *p, u_short *at) {
     p->code[1] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", SetPriority);
+void SetPriority(DR_PRIO *p, int test, int set)
+{
+    u_long cmd;
+    setlen(p, 2);
+    cmd = test ? 0xE6000002 : 0xE6000000;
+    p->code[0] = cmd | (set ? 1 : 0);
+    p->code[1] = 0;
+}
 
 void SetDrawStp(DR_PRIO *p, int enabled)
 {
@@ -403,7 +410,36 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127DE8);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80128048);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80128198);
+extern void func_80127DE8(void);
+
+/* _sync */
+int func_80128198(int mode)
+{
+    int n;
+
+    if (mode == 0) {
+        func_801282D4();
+        while (gpuQueueIn != gpuQueueOut) {
+            func_80127DE8();
+            if (func_80128308()) {
+                return -1;
+            }
+        }
+        while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
+            if (func_80128308()) {
+                return -1;
+            }
+        }
+        return 0;
+    }
+    n = (gpuQueueIn - gpuQueueOut) & 0x3F;
+    if (n) {
+        func_80127DE8();
+    }
+    if (((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) && !n)
+        return 1;
+    return n;
+}
 
 /* set_alarm */
 void func_801282D4(void) {
@@ -492,8 +528,6 @@ int DrawOTag2(u_long *ot)
     D_80192F20->cwc(ot);
     return 0;
 }
-
-extern void func_80127DE8(void);
 
 void func_80128904(void)
 {
