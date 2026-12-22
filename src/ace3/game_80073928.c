@@ -3626,7 +3626,27 @@ void initReplayRing(void)
         p->records[remaining][0] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DBC4);
+void func_8007DBC4(int **arg)
+{
+    Unk800BD0B8 *p = (Unk800BD0B8 *)arg[0];
+    int *base = arg[1];
+    u_long start;
+    u_long off;
+
+    off = (u_long)p->f10;
+    p->f4 = base;
+    p->f8 = base + p->bytes / 4 - 16;
+    D_800BD0B8 = p;
+    p->playbackFrame = 0;
+    p->f184C = -1;
+    start = (u_long)p->f4;
+    if (~off & 0x80000000)
+        p->f10 = (int *)(start + off);
+
+    off = (u_long)D_800BD0B8->fC;
+    if (~off & 0x80000000)
+        D_800BD0B8->fC = (int *)(start + off);
+}
 
 /* Applies one object message: bits 7-9 pick the kind, bits 10-15 the 0x20-byte record. */
 void func_8007DC3C(unsigned *a0, char *a1)
