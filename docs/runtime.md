@@ -93,6 +93,10 @@ The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both
 
 The timer setup at 800E11F4 uses the halfword at shared offset 38C to select a word and bit pair from 8010ADAC. It sets the flag relative to offset F0 of the menu block and saves the original indices at 174 and 176. Entry 59 contains (48, 48). Its reachability is unknown. For any host implementation, mask the shift count to five bits as the R3000 does. Preserve the original index when recording it.
 
+expandMenuGrid at 800E1334 runs only when the halfword at menu offset 172 is 1. Each active bit spreads left and right. On even rows it also marks three cells below and one above. Odd rows reverse that pattern. The edges clip without wrapping. The 32 scratch words at offset 70 accumulate changes before a second pass combines them with the active words at F0 and clears scratch. This limits each call to one expansion step.
+
+The original loop reads and restores the word before scratch and the first active word as edge neighbours. Keep the full block available. Both callers ignore the result. The early exit clears v0 and the final loop leaves its false continuation test there.
+
 The capture routine at 800E5ED0 writes a TIM header at 80200000 and reads 320 by 480 pixels with StoreImage2. The file write requests 4B014 hex bytes, exactly 20 header bytes plus two bytes for each pixel. The encoded block length of 2580C hex instead counts 12 bytes plus one byte per pixel. Preserve both values for matching. Treat this as a debug path and avoid mapping its absolute output address or forwarding its file operations on a host.
 
 At 800ECD4C the memory-card builder and menu setup share a signed count followed by byte offsets. The helper reads the table through a pointer, divides each offset by four with truncation toward zero and resolves it relative to the count word. It returns the original count even for an empty list. The builder uses that return value at 800E3A08.

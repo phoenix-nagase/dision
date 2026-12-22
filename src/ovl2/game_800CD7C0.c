@@ -553,7 +553,7 @@ void stepMenuChoice(void)
             }
         }
     }
-    func_800E1334();
+    expandMenuGrid();
     func_800E14D0();
     func_800E1258();
 }

@@ -4623,7 +4623,75 @@ void func_800E11F4(int mode, int timer)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1258);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E1334);
+int expandMenuGrid(void)
+{
+    int adjacentRow, more, row, col;
+    unsigned current, above, below, source, bit;
+    volatile int *block = D_80112DC0;
+    volatile int *scratch, *active, *next;
+
+    if (*(short *)((char *)block + 0x172) != 1)
+        return 0;
+
+    scratch = block + 0x1C;
+    active = block + 0x3C;
+    row = 0;
+    adjacentRow = 0; /* FAKE(var): separate neighbour index advances before the scratch cursors */
+    next = block + 0x1D;
+    /* The two edge neighbours are read and written back unchanged. */
+    for (; row < 32; row++, adjacentRow++, scratch++, active++) {
+        source = *active;
+        above = next[adjacentRow - 2];
+        current = *scratch;
+        below = next[adjacentRow];
+        for (col = 0; col < 32; col++) {
+            bit = 1u << col;
+            if (source & bit) {
+                if (col > 0)
+                    current |= 1u << (col - 1);
+                if (col < 31)
+                    current |= 1u << (col + 1);
+                if (row & 1) {
+                    if (row < 31)
+                        below |= bit;
+                    if (row > 0) {
+                        if (col == 0)
+                            above |= 3;
+                        else if (col == 31)
+                            above |= 0xC0000000;
+                        else
+                            above |= (1u << (col - 1)) | bit | (1u << (col + 1));
+                    }
+                } else {
+                    if (row < 31) {
+                        if (col == 0)
+                            below |= 3;
+                        else if (col == 31)
+                            below |= 0xC0000000;
+                        else
+                            below |= (1u << (col - 1)) | bit | (1u << (col + 1));
+                    }
+                    if (row > 0)
+                        above |= 1u << col;
+                }
+            }
+        }
+        next[adjacentRow - 2] = above;
+        *scratch = current;
+        next[adjacentRow] = below;
+    }
+    scratch = D_80112DC0 + 0x1C;
+    active = D_80112DC0 + 0x3C;
+    row = 0;
+    do {
+        *active |= *scratch;
+        *scratch = 0;
+        row++;
+        scratch++;
+        active++;
+    } while ((more = row < 32));
+    return more;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E14D0);
 
@@ -4860,7 +4928,7 @@ void func_800E2124(void)
         drawMenuTile(x, (short)(OVL2_GS->records[0][1].f6 + func_800ADD48() % 156 + 0xFC), 1, 2, 1);
     }
     func_800E1118(2);
-    func_800E1334();
+    expandMenuGrid();
     func_800E14D0();
     func_800E1258();
 }
