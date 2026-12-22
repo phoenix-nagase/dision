@@ -9,7 +9,6 @@
 
 /* These pointers use GP-relative addressing in this unit. */
 Unk800BCBBC *D_800BCBBC;
-Unk800BCEAC *D_800BCEAC;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(StreamCommand, complete) == 0x10, "stream completion");

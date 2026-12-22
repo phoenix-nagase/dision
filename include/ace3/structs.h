@@ -1044,7 +1044,7 @@ typedef struct Unk800BCEC0 {
     s16 f9C;
     char pad9E[2];
     u32 fA0;
-    char padA4[0x10];
+    VECTOR fA4;
     s16 fB4;
     s16 fB6;
 } Unk800BCEC0;
@@ -1254,7 +1254,7 @@ typedef struct {
     s32 f24;
     u8 stepIds[8];
     Unk800BCF48 *f30;
-    s32 f34;
+    u8 *f34;
     s32 f38;
     s32 f3C;
 } Unk800BCEF8;

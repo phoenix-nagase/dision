@@ -2669,3 +2669,23 @@ holds 128 three-point lines, 128 two-point lines at +0xC00 and four
 triangles at +0x1400. At 80042BF4 the game clears
 three shared counts and selects a buffer by draw index. The mode 4
 writer appends markers without checking the available space.
+
+## Object targets and debrief events
+
+At 800455B8 slots 2 through 31 require both object bits 0xC000.
+Bit 0x20 of the separate slot flags requests a fresh distance and
+local vector to the stored position. Target index 255 copies those
+cached results and resets the halfword at +0xB6. A live target updates
+the second set of results and adds 16 to that halfword only at a
+signed distance below 8192. The routine returns zero.
+
+At 80046600 an active slot with a nonpositive +0x4E can follow two
+paths. Flag 0x80000 restores the halfword from the slot parameters
+and skips normal removal. Object type 0x1B in stages 0x21 and 0x3A
+also sets 0x800 and records an event on this path. Ordinary removal
+records the event before clearing the active bit and checking the
+optional resource pointer at slot offset +0x34. Preserve that order.
+
+In overlay 2 the pick menu at 80112E10 uses two sets of four sprites
+at offsets 0x18 and 0x68. The initializer at 800F8AC4 steps by 40
+bytes per pair and by 12 bytes per draw mode at offset 0xB8.
