@@ -1526,19 +1526,6 @@ typedef struct {
     char pad0[0x18]; s16 f18; u16 f1A; VECTOR f1C; u16 f2C[3]; char pad32[6]; char f38[0x30];
     s32 f68; s32 f6C; s32 f70; char pad74[0x24]; s32 f98; char pad9C[4]; s32 fA0;
 } Unk8006A978;
-/* Layout of libspu's SpuVoiceAttr, which func_8002DF98 fills on the stack and hands to SpuSetVoiceAttr
-   (psyq/libspu.h cannot be included next to functions.h's own Spu prototypes). */
-typedef struct {
-    u32 voice;
-    u32 mask;
-    s16 volL;
-    s16 volR;
-    char pad0C[8];
-    u16 pitch;
-    u16 note;
-    char pad18[0x28];
-} Unk8002DF98;
-
 /* The second argument of func_8002E8DC: a radius-like word and an angle in halfword units. */
 typedef struct {
     s32 f0;

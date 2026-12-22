@@ -33,6 +33,16 @@ typedef struct {
     short right;
 } SpuReverbDepth;
 
+/* A mode-only call can pass just the prefix. */
+typedef struct {
+    SpuReverbDepth depth;
+    s32 delay;
+    s32 feedback;
+} SpuReverbParam;
+
+extern long SpuSetReverbModeParam(SpuReverbDepth *attr);
+extern long SpuClearReverbWorkArea(long mode);
+
 extern int SpuSetReverb(int onoff);
 extern int SpuSetReverbDepth(SpuReverbDepth *attr);
 

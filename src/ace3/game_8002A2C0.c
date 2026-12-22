@@ -1599,11 +1599,11 @@ void func_8002DA20(void)
 
 void func_8002DA60(void)
 {
-    int attr[5];
+    SpuReverbParam attr;
 
-    attr[0] = 1;
-    attr[1] = 0;
-    SpuSetReverbModeParam(attr);
+    attr.depth.mask = 1;
+    attr.depth.mode = 0;
+    SpuSetReverbModeParam(&attr.depth);
     SpuSetReverb(0);
 }
 
@@ -1783,7 +1783,7 @@ int func_8002DF40(unsigned i, int x, int y)
 
 void func_8002DF98(s32 idx)
 {
-    Unk8002DF98 attr;
+    SpuVoiceAttr attr;
     GameVoice *p;
     s32 scale;
     s32 l;
@@ -1795,24 +1795,24 @@ void func_8002DF98(s32 idx)
     if (D_800BCE60->f39A & 1) {
         l = (abs(p->volume.left) + abs(p->volume.right)) * scale >> 9;
         l = (l * p->f11) >> 7;
-        attr.volL = l;
-        attr.volR = l;
+        attr.volume.left = l;
+        attr.volume.right = l;
     } else {
         l = (p->volume.left * scale) >> 8;
         if (p->f11 == 0x80) {
-            attr.volL = l;
+            attr.volume.left = l;
         } else {
-            attr.volL = (l * p->f11) >> 7;
+            attr.volume.left = (l * p->f11) >> 7;
         }
         l = (p->volume.right * scale) >> 8;
         if (p->f11 == 0x80) {
-            attr.volR = l;
+            attr.volume.right = l;
         } else {
-            attr.volR = (l * p->f11) >> 7;
+            attr.volume.right = (l * p->f11) >> 7;
         }
     }
     attr.note = (u16)p->note;
-    SpuSetVoiceAttr((SpuVoiceAttr *)&attr);
+    SpuSetVoiceAttr(&attr);
 }
 
 void func_8002E0D0(s32 idx)

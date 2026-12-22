@@ -334,6 +334,14 @@ unsigned short _spu_note2pitch(unsigned short center, unsigned short centerFine,
                               unsigned short note, unsigned short fine);
 int _spu_pitch2note(unsigned short center, unsigned short centerFine, unsigned short pitch);
 
+/* A zero mask writes the entire register bank. */
+typedef struct {
+    u32 mask;
+    u16 values[32];
+} SpuReverbRegisters;
+
+void _spu_setReverbAttr(SpuReverbRegisters *attr);
+
 struct SpuReverbState {
     int mode;
     short left;
