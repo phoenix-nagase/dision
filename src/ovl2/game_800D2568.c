@@ -3688,12 +3688,22 @@ void func_800DE73C(void)
 }
 
 typedef struct {
-    char pad0[0x170];
+    char pad0[0x70];
+    u32 scratch[32];
+    u32 active[32];
     s16 timer, mode;
     u16 word, bit;
     POLY_FT4 cells[2][273];
     POLY_FT4 cursor[2];
 } MenuTimer;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(MenuTimer, scratch) == 0x70, "grid scratch");
+_Static_assert(__builtin_offsetof(MenuTimer, active) == 0xF0, "grid flags");
+_Static_assert(__builtin_offsetof(MenuTimer, cells[0][1].y1) == 0x1B2, "seed 59");
+_Static_assert(__builtin_offsetof(MenuTimer, cursor) == 0x56C8, "cursor pair");
+_Static_assert(sizeof(MenuTimer) == 0x5718, "grid allocation");
+#endif
 
 void initMenuGrid(void)
 {
@@ -4600,12 +4610,12 @@ void drawScriptNoOp(void) {
 void func_800E11EC(void) {
 }
 
-extern short D_8010ADAC[][2];
+extern short menuGridSeeds[][2];
 
-void func_800E11F4(int mode, int timer)
+void seedMenuGrid(int mode, int timer)
 {
     short *t;
-    short (*list)[2] = D_8010ADAC;
+    short (*list)[2] = menuGridSeeds;
     MenuTimer *c = (MenuTimer *)D_80112DC0;
     Ovl2Ctx *x = (Ovl2Ctx *)D_800BCE60;
     unsigned short u0, u1;
@@ -4615,7 +4625,8 @@ void func_800E11F4(int mode, int timer)
     t = list[x->f38C];
     u0 = t[0];
     u1 = t[1];
-    /* R3000 variable shifts use the low five bits of the shift count. */
+    /* Seed 59 has word and bit 48. The R3000 masks the bit to 16.
+       Host builds must mask the shift count and retain the raw indices. */
     *(u32 *)((char *)c + (t[0] << 2) + 0xF0) |= 1u << t[1];
     c->word = u0;
     c->bit = u1;
@@ -4630,7 +4641,7 @@ int expandMenuGrid(void)
     volatile int *block = D_80112DC0;
     volatile int *scratch, *active, *next;
 
-    if (*(short *)((char *)block + 0x172) != 1)
+    if (((MenuTimer *)block)->mode != 1)
         return 0;
 
     scratch = block + 0x1C;

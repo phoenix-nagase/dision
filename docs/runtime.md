@@ -91,11 +91,15 @@ The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both
 
 ## Overlay 2 menu and capture
 
-The timer setup at 800E11F4 uses the halfword at shared offset 38C to select a word and bit pair from 8010ADAC. It sets the flag relative to offset F0 of the menu block and saves the original indices at 174 and 176. Entry 59 contains (48, 48). Its reachability is unknown. For any host implementation, mask the shift count to five bits as the R3000 does. Preserve the original index when recording it.
+The menu dispatcher selects a phase table with byte 7C and a callback with byte 7D. The first table at 801097CC pairs the choice screen setup and update. Tables 1, 2 and 5 also contain pairs of void callbacks. Tables 3 and 4 mix return types. The dispatcher ignores the result, but a host must call each function through a compatible type.
 
-expandMenuGrid at 800E1334 runs only when the halfword at menu offset 172 is 1. Each active bit spreads left and right. On even rows it also marks three cells below and one above. Odd rows reverse that pattern. The edges clip without wrapping. The 32 scratch words at offset 70 accumulate changes before a second pass combines them with the active words at F0 and clears scratch. This limits each call to one expansion step.
+seedMenuGrid at 800E11F4 selects a word and bit pair from menuGridSeeds using the halfword at shared offset 38C. Each word represents a screen column. The function sets a bit relative to offset F0 and records the original indices at 174 and 176. All offsets here are hexadecimal.
 
-The original loop reads and restores the word before scratch and the first active word as edge neighbours. Keep the full block available. Both callers ignore the result. The early exit clears v0 and the final loop leaves its false continuation test there.
+Entry 59 contains decimal (48, 48). Setup can assign stage 59, though a path from that assignment to this callback is unconfirmed. The R3000 uses the low five shift bits. Bit 16 of the word at offset 1B0 sets the low bit of y1 in the second packet of cell bank zero. A host must mask the shift count, preserve both indices and address the full block rather than indexing beyond the 32 active words.
+
+expandMenuGrid at 800E1334 runs when the halfword at offset 172 is 1. Each active cell spreads one bit in each direction within its column. Even columns mark three cells in the next column and one in the previous column. Odd columns reverse that pattern. The edges clip without wrapping. A second pass merges the 32 scratch words at 70 into the active words and clears scratch so a call advances the grid by one step.
+
+The original loop reads and restores the word before scratch and the first active word as edge neighbours. Both callers ignore the result. The early exit clears v0 and the final loop leaves its false continuation test there.
 
 The capture routine at 800E5ED0 writes a TIM header at 80200000 and reads 320 by 480 pixels with StoreImage2. The file write requests 4B014 hex bytes, exactly 20 header bytes plus two bytes for each pixel. The encoded block length of 2580C hex instead counts 12 bytes plus one byte per pixel. Preserve both values for matching. Treat this as a debug path and avoid mapping its absolute output address or forwarding its file operations on a host.
 

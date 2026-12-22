@@ -69,7 +69,7 @@ extern void func_800D0830(int pg);
 extern void func_800D0970(int pg);
 extern void initMenuGrid(void);
 extern void setDrawScriptBank(int, int, int);
-extern void func_800E11F4(int, int);
+extern void seedMenuGrid(int, int);
 extern void buildCardHeader(s32 **icons, s32 *extra);
 extern int func_800E456C(void);
 extern int func_800E4760(int a);

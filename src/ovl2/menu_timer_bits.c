@@ -1,5 +1,5 @@
 /* Word and bit indices selected by the shared state at offset 0x38C. */
-short D_8010ADAC[64][2] = {
+short menuGridSeeds[64][2] = {
     {5, 5}, {24, 11}, {18, 10}, {14, 13},
     {30, 12}, {18, 10}, {11, 9}, {24, 11},
     {9, 14}, {5, 5}, {14, 4}, {23, 20},
