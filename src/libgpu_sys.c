@@ -9,6 +9,7 @@
 #include "psyq/libspu.h"
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
+#include "gpu_ports.h"
 
 extern void (*D_80192F24)(char *, ...);
 extern char D_80122A88[];
@@ -27,20 +28,9 @@ unsigned int func_80127074(short x, short y);   /* get_cs */
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
 unsigned int func_801271A4(short x, short y);   /* get_ofs */
 unsigned int func_801271C0(RECT *tw);   /* get_tw */
-extern int D_80193068;   /* gpu_alarm_count */
-extern int D_80193064;   /* gpu_alarm_vsync */
 extern unsigned char D_801C9D48[0x100];   /* gpu_ctlbuf */
-extern volatile unsigned int *D_80193038;   /* gpu_dma_bcr_reg */
-extern volatile unsigned int *D_8019303C;   /* gpu_dma_chcr_reg */
-extern volatile unsigned int *D_8019304C;   /* gpu_dma_dpcr_reg */
-extern volatile unsigned int *D_80193034;   /* gpu_dma_madr_reg */
 extern GpuDriver *D_80192F20;   /* gpu_driver_ptr */
 extern GpuEnv D_80192F28;   /* gpu_env */
-extern volatile unsigned int *D_8019302C;   /* gpu_gp0_reg */
-extern volatile unsigned int *D_80193030;   /* gpu_gp1_reg */
-extern volatile unsigned int *D_80193044;   /* gpu_otc_bcr_reg */
-extern volatile unsigned int *D_80193048;   /* gpu_otc_chcr_reg */
-extern volatile unsigned int *D_80193040;   /* gpu_otc_madr_reg */
 void func_801282D4(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ResetGraph);
@@ -82,7 +72,18 @@ u_int DrawSyncCallback(void (*func)(void))
     return old;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", SetDispMask);
+INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229D0);
+extern char D_801229D0[];
+void func_8012892C(unsigned char *p, int c, unsigned int n);
+
+void SetDispMask(int mask)
+{
+    if (D_80192F28.debug >= 2)
+        D_80192F24(D_801229D0, mask);
+    if (!mask)
+        func_8012892C((unsigned char *)&D_80192F28.dispenv, -1, sizeof(DISPENV));
+    D_80192F20->ctl(mask ? 0x03000000 : 0x03000001);
+}
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229E4);
 extern char D_801229E4[];
@@ -312,21 +313,21 @@ unsigned int func_801271C0(RECT *tw)
 
 /* _status */
 int func_80127240(void) {
-    return *D_80193030;
+    return *gpuGp1;
 }
 
 /* _otc */
 /* Clears an ordering table of n entries by DMA channel 6, linking each entry to the one below it; returns n, or -1 on timeout. */
 int func_80127258(unsigned int *ot, int n) {
     unsigned int off;
-    *D_8019304C |= 0x08000000;
-    *D_80193048 = 0;
+    *gpuDmaPriority |= 0x08000000;
+    *gpuOtcControl = 0;
     off = n * 4 - 4;
-    *D_80193040 = (unsigned int)ot + off;
-    *D_80193044 = n;
-    *D_80193048 = 0x11000002;
+    *gpuOtcAddress = (unsigned int)ot + off;
+    *gpuOtcBlock = n;
+    *gpuOtcControl = 0x11000002;
     func_801282D4();
-    while (*D_80193048 & 0x01000000) {
+    while (*gpuOtcControl & 0x01000000) {
         if (func_80128308()) return -1;
     }
     return n;
@@ -340,7 +341,7 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_801277A4);
 
 /* _ctl */
 void func_80127A24(unsigned int value) {
-    *D_80193030 = value;
+    *gpuGp1 = value;
     D_801C9D48[value >> 24] = (signed char) value;
 }
 
@@ -354,11 +355,11 @@ int func_80127A5C(unsigned int *p, int n)
     int i;
 
     i = n - 1;
-    *D_80193030 = 0x04000000;
+    *gpuGp1 = 0x04000000;
     if (n != 0) {
         do {
             unsigned int word = *p++;
-            *D_8019302C = word;
+            *gpuGp0 = word;
         } while (--i != -1);
     }
     return 0;
@@ -367,16 +368,16 @@ int func_80127A5C(unsigned int *p, int n)
 /* _cwc */
 /* Writes a transfer request to the hardware registers. */
 void func_80127A9C(unsigned long *p) {
-    *D_80193030 = 0x04000002;
-    *D_80193034 = (unsigned int)p;
-    *D_80193038 = 0;
-    *D_8019303C = 0x01000401;
+    *gpuGp1 = 0x04000002;
+    *gpuDmaAddress = (unsigned int)p;
+    *gpuDmaBlock = 0;
+    *gpuDmaControl = 0x01000401;
 }
 
 /* _param */
 int func_80127AE4(int value) {
-    *D_80193030 = value | 0x10000000;
-    return *D_8019302C & 0xFFFFFF;
+    *gpuGp1 = value | 0x10000000;
+    return *gpuGp0 & 0xFFFFFF;
 }
 
 /* _addque */
@@ -394,23 +395,23 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80128198);
 
 /* set_alarm */
 void func_801282D4(void) {
-    D_80193064 = VSync(-1) + 0xF0;
-    D_80193068 = 0;
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80128308);
 
 int func_8012844C(int a0) {
-    *D_80193030 = 0x10000007;
-    if ((*D_8019302C & 0xFFFFFF) != 2) {
-        *D_8019302C = (*D_80193030 & 0x3FFF) | 0xE1001000;
-        (void)*D_8019302C;
+    *gpuGp1 = 0x10000007;
+    if ((*gpuGp0 & 0xFFFFFF) != 2) {
+        *gpuGp0 = (*gpuGp1 & 0x3FFF) | 0xE1001000;
+        (void)*gpuGp0;
         return 0;
     }
     if (!(a0 & 8)) {
         return 1;
     }
-    *D_80193030 = 0x09000001;
+    *gpuGp1 = 0x09000001;
     return 2;
 }
 
@@ -421,9 +422,9 @@ extern void func_80128904(void);
 int StoreImage2(RECT *rect, u_long *pixels)
 {
     func_80125D2C(D_80122A40, rect);
-    D_80193064 = VSync(-1) + 0xF0;
-    D_80193068 = 0;
-    while ((*D_8019303C & 0x01000000) || !(*D_80193030 & 0x04000000)) {
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
+    while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
         if (func_80128308())
             return -1;
     }
@@ -438,9 +439,9 @@ int DrawOTag2(u_long *ot)
 {
     if (D_80192F28.debug >= 2)
         D_80192F24(D_80122A88, ot);
-    D_80193064 = VSync(-1) + 0xF0;
-    D_80193068 = 0;
-    while ((*D_8019303C & 0x01000000) || !(*D_80193030 & 0x04000000)) {
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
+    while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
         if (func_80128308())
             return -1;
     }
