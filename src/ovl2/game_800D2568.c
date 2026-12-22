@@ -2089,14 +2089,16 @@ int func_800D8CA8(void)
     }
 }
 
+#define OVL2_DD ((Ovl2Dd *)D_80112DDC)
+
 void func_800D911C(void)
 {
     int t;
     int i;
 
     for (i = 0; i < 4; i++) {
-        (D_80112DDC + i)[0xEC] = 0x88;
-        (D_80112DDC + i)[0xF0] = 0x80;
+        OVL2_DD->axisHigh[i] = 0x88;
+        OVL2_DD->axisLow[i] = 0x80;
         (D_80112DDC + i)[0xF4] = 0x10;
         (D_80112DDC + i)[0xF8] = 0xF0;
     }
@@ -2108,19 +2110,15 @@ void func_800D911C(void)
     D_80112DDC[0x120] = 0;
     D_80112DDC[0x11D] = D_80112DDC[0x121] = 0;
     t = D_80112DDC[1];
-    *(int *)(D_80112DDC + 0xFC) = 0;
+    OVL2_DD->calibrationStep = 0;
     D_80112DDC[1] = t + 1;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D91FC);
 
 extern POLY_G3 *func_800F73A4(Ovl2PolySrcG3 *, POLY_G3 *, u_long *);
-#define OVL2_DD ((Ovl2Dd *)D_80112DDC)
-/* The stick calibration extremes kept in the mode record: highest values at 0xEC, lowest at 0xF0, per axis. */
-typedef struct { char pad0[0xEC]; u8 hi[4]; u8 lo[4]; } Ovl2DdCal;
 /* The saved calibration of one axis in the context record (four at 0x2B0). */
 typedef struct { u8 lo, mid, hi, pad; } Ovl2CalRec;
-#define OVL2_CAL ((Ovl2DdCal *)D_80112DDC)
 #define G3_D9994 ((Ovl2PolySrcG3 *)g)
 
 void func_800D9994(void)
@@ -2182,10 +2180,10 @@ void func_800D9994(void)
     }
     for (i = 0; i < 4; i++) {
         v = ((short *)D_800BCE60)[i + 0x31];
-        if (v < OVL2_CAL->lo[i])
-            OVL2_CAL->lo[i] = v;
-        if (OVL2_CAL->hi[i] < v)
-            OVL2_CAL->hi[i] = v;
+        if (v < OVL2_DD->axisLow[i])
+            OVL2_DD->axisLow[i] = v;
+        if (OVL2_DD->axisHigh[i] < v)
+            OVL2_DD->axisHigh[i] = v;
     }
     G3_D9994->r0 = 0xF0;
     G3_D9994->g0 = 0x6E;
@@ -2199,57 +2197,57 @@ void func_800D9994(void)
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
-    G3_D9994->y1 = D_80112DDC[0xF2] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xEF] * 0x46 / 256 + 0x46;
+    G3_D9994->y1 = OVL2_DD->axisLow[2] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisHigh[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
-    G3_D9994->y1 = D_80112DDC[0xEE] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xEF] * 0x46 / 256 + 0x46;
+    G3_D9994->y1 = OVL2_DD->axisHigh[2] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisHigh[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
-    G3_D9994->y1 = D_80112DDC[0xEE] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xF3] * 0x46 / 256 + 0x46;
+    G3_D9994->y1 = OVL2_DD->axisHigh[2] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisLow[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
-    G3_D9994->y1 = D_80112DDC[0xF2] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xF3] * 0x46 / 256 + 0x46;
+    G3_D9994->y1 = OVL2_DD->axisLow[2] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisLow[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
-    G3_D9994->y1 = D_80112DDC[0xF0] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xED] * 0x46 / 256 + 0xB4;
+    G3_D9994->y1 = OVL2_DD->axisLow[0] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisHigh[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
-    G3_D9994->y1 = D_80112DDC[0xEC] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xED] * 0x46 / 256 + 0xB4;
+    G3_D9994->y1 = OVL2_DD->axisHigh[0] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisHigh[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
-    G3_D9994->y1 = D_80112DDC[0xEC] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xF1] * 0x46 / 256 + 0xB4;
+    G3_D9994->y1 = OVL2_DD->axisHigh[0] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisLow[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
-    G3_D9994->y1 = D_80112DDC[0xF0] * 0x8C / 256 + 0x28;
-    G3_D9994->x2 = D_80112DDC[0xF1] * 0x46 / 256 + 0xB4;
+    G3_D9994->y1 = OVL2_DD->axisLow[0] * 0x8C / 256 + 0x28;
+    G3_D9994->x2 = OVL2_DD->axisLow[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
     OVL2_DD->f8 = func_800F73A4(G3_D9994, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
     l.s.r = 0x80;
@@ -2293,31 +2291,31 @@ void func_800D9994(void)
     l.s.x3 = 0xFA;
     l.s.y3 = 0x6E;
     OVL2_DD->f8 = func_800F711C(&l.s, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
-    switch (*(int *)(D_80112DDC + 0xFC)) {
+    switch (OVL2_DD->calibrationStep) {
     case 0:
-        if (D_80112DDC[0xF0] < 0x40 && D_80112DDC[0xF2] < 0x40)
-            *(int *)(D_80112DDC + 0xFC) = 1;
+        if (OVL2_DD->axisLow[0] < 0x40 && OVL2_DD->axisLow[2] < 0x40)
+            OVL2_DD->calibrationStep = 1;
         break;
     case 1:
-        if (D_80112DDC[0xEC] > 0xC0 && D_80112DDC[0xEE] > 0xC0)
-            *(int *)(D_80112DDC + 0xFC) = 2;
+        if (OVL2_DD->axisHigh[0] > 0xC0 && OVL2_DD->axisHigh[2] > 0xC0)
+            OVL2_DD->calibrationStep = 2;
         break;
     case 2:
-        if (D_80112DDC[0xF1] < 0x40 && D_80112DDC[0xF3] < 0x40)
-            *(int *)(D_80112DDC + 0xFC) = 3;
+        if (OVL2_DD->axisLow[1] < 0x40 && OVL2_DD->axisLow[3] < 0x40)
+            OVL2_DD->calibrationStep = 3;
         break;
     case 3:
-        if (D_80112DDC[0xED] > 0xC0 && D_80112DDC[0xEF] > 0xC0)
-            *(int *)(D_80112DDC + 0xFC) = 4;
+        if (OVL2_DD->axisHigh[1] > 0xC0 && OVL2_DD->axisHigh[3] > 0xC0)
+            OVL2_DD->calibrationStep = 4;
         break;
     case 4:
         if (OVL2_CX->f12C & 0x40) {
             func_8002DB4C(0x3C);
             r = (Ovl2CalRec *)(D_800BCE60 + 0x2B0);
             for (i = 0; i < 4; i++) {
-                r[i].lo = OVL2_CAL->lo[i];
+                r[i].lo = OVL2_DD->axisLow[i];
                 r[i].mid = D_800BCE60[i * 2 + 0x62];
-                r[i].hi = OVL2_CAL->hi[i];
+                r[i].hi = OVL2_DD->axisHigh[i];
             }
             D_80112DDC[0] = 0;
             D_80112DDC[1] = 0;

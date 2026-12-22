@@ -280,7 +280,7 @@ typedef struct {
 /* Source of a POLY_G3: three points, then a colour per vertex at 0x10/0x14/0x18. */
 typedef struct {
     short x0, y0, x1, y1, x2, y2;
-    int pad;
+    short pad[2];
     u8 r0, g0, b0, abe;
     u8 r1, g1, b1, p1;
     u8 r2, g2, b2, p2;
@@ -412,7 +412,9 @@ typedef struct {
     int f44;
     int f48;
     int f4C;
-    char pad50[0x124 - 0x50];
+    char pad50[0x62 - 0x50];
+    short rawAxes[4];
+    char pad6A[0x124 - 0x6A];
     int f124;
     int f128;
     int f12C;
@@ -680,7 +682,11 @@ typedef struct {
     u8 *order[4];
     char padD8[0xE4 - 0xD8];
     int fE4;
-    char padE8[0x10A - 0xE8];
+    char padE8[4];
+    u8 axisHigh[4], axisLow[4];
+    char padF4[8];
+    int calibrationStep;
+    char pad100[0xA];
     Ovl2PolySrcG4 gradient;
     char pad12A[0x13A - 0x12A];
     u8 options[6];
@@ -688,6 +694,14 @@ typedef struct {
 } Ovl2Dd;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Ctx, rawAxes) == 0x62, "axis samples");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axisHigh) == 0xEC, "high endpoints");
+_Static_assert(__builtin_offsetof(Ovl2Dd, axisLow) == 0xF0, "low endpoints");
+_Static_assert(__builtin_offsetof(Ovl2Dd, calibrationStep) == 0xFC, "calibration step");
+/* The triangle builder consumes the first three points of the same
+   halfword-aligned scratch record as the quad builder. */
+_Static_assert(__alignof__(Ovl2PolySrcG3) == 2, "triangle source alignment");
+_Static_assert(__builtin_offsetof(Ovl2PolySrcG3, r0) == 0x10, "triangle colours");
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient) == 0x10A, "ramp origin");
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient.abe) == 0x11D, "ramp blending");
 _Static_assert(__builtin_offsetof(Ovl2Dd, options) == 0x13A, "options input");

@@ -749,6 +749,10 @@ formatInteger emits digits backwards below 800C1350 and returns a pointer and le
 
 ## Controller calibration and feedback
 
+Overlay 2 starts calibration with four highs at 136 and four lows at 128. The four-axis screen tracks extrema across frames. It checks axes 0 and 2 for lows below 64, then highs above 192, and repeats that sequence for axes 1 and 3. Confirmation saves each low, current sample and high while leaving the fourth byte of each record alone.
+
+The drawing scratch area starts at mode offset 0x10A. Triangle and quad sources share the colour bytes at offset 0x10 within that area. Triangle coordinates need only halfword alignment. Avoid reading the unused fourth point as a word.
+
 Each of the four axes has a low limit, center, high limit and dead zone. scalePadAxes clamps before centering. The endpoints of a two-sided axis map to -4096 and 4095. Both dead-zone boundaries map to zero. Some presets have a zero center, so a host must take the same conditional paths before dividing.
 
 claimPadEffect scans six slots in order. It accepts the first expired slot or the first type no higher than the requested type. A later empty slot can go unused. mixPadEffects takes two independent maxima before applying decay, then decrements each active slot and clears its type on expiry. Type 161 contributes to both outputs.
