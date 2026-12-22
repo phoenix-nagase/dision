@@ -1,6 +1,7 @@
 #include "common.h"
 #include "sdk_internal.h"
 
+extern u8 *padCombinationCursor;
 extern int (*D_800B46A0)(PadPort *);
 void func_8009DAF4(PadPort *);
 int func_8009DB10(PadPort *);
@@ -144,7 +145,116 @@ void sendPadActInfoQuery(PadPort *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", func_8009D694);
+int func_8009D694(PadPort *arg)
+{
+    PadPort *p = arg;
+    u8 *data, *dataOut;
+    PadCombination *c;
+    int n;
+    u8 *reply;
+    u8 value, *out;
+    int flags;
+    u8 *act;
+
+    switch (p->phase) {
+    case 2:
+        if (p->status[2] || p->status[3])
+            return 0;
+        p->modes[p->index] = (p->status[4] << 8) + p->status[5];
+        if (p->combinationBytes.game.previous != p->modes[p->index]) {
+            p->combinationBytes.game.previous = p->modes[p->index];
+            return 0;
+        }
+        p->combinationBytes.game.previous = 0;
+        p->fieldEB = 0;
+        if (++p->index < p->modeCount)
+            return 0;
+        p->index = 0;
+        break;
+    case 3:
+        reply = p->status;
+        if (reply[2] || reply[3])
+            return 0;
+        act = p->actuators + p->index * 5;
+        /* FAKE(expr): read byte five twice and shift the second value as an int. */
+        if (act[0] == reply[4] && act[1] == (((volatile u8 *)reply)[5] & 0x7F) &&
+            act[2] == reply[6] && act[3] == reply[7] &&
+            act[4] == ((flags = reply[5]) >> 7))
+            p->combinationBytes.game.previous = 0;
+        else
+            p->combinationBytes.game.previous = 0xFFFF;
+        act[0] = p->status[4];
+        act[1] = p->status[5] & 0x7F;
+        act[2] = p->status[6];
+        act[3] = p->status[7];
+        flags = p->status[5];
+        act[4] = flags >> 7;
+        if (p->combinationBytes.game.previous)
+            return 0;
+        p->fieldEB = 0;
+        if (++p->index < p->actuatorCount)
+            return 0;
+        p->index = 0;
+        p->subIndex = 0;
+        break;
+    case 4:
+        reply = p->status;
+        if (reply[2]) {
+            p->subIndex = 0;
+            return 0;
+        }
+        c = &p->combinations[p->index];
+        if (!p->subIndex) {
+            c->count = p->subIndex = reply[4];
+            data = p->status + 5;
+            n = 3;
+            if (p->index == 0)
+                dataOut = (u8 *)(p->combinations + p->combinationCount);
+            else
+                dataOut = c[-1].indices + ((c[-1].count + 3) & 0x1FC);
+            c->indices = dataOut;
+            padCombinationCursor = dataOut;
+        } else {
+            n = 5;
+            data = reply + 3;
+        }
+
+        /* Compare each combination with the last reply before replacing it. */
+        while (n-- && p->subIndex) {
+            u8 **cursor;
+            if (padCombinationCursor >= p->actInfo + sizeof(p->actInfo)) {
+                p->index = 0;
+                p->subIndex = 0;
+                return 0;
+            }
+            if (*padCombinationCursor != *data)
+                p->combinationBytes.game.previous = 0xFFFF;
+            cursor = &padCombinationCursor;
+            value = *data++;
+            out = *cursor;
+            *out++ = value;
+            *cursor = out;
+            p->subIndex--;
+        }
+        if (p->subIndex)
+            return 0;
+        if (p->combinationBytes.game.previous) {
+            p->combinationBytes.game.previous = 0;
+            p->subIndex = 0;
+            return 0;
+        }
+        if (++p->index >= p->combinationCount) {
+            p->field49 = 6;
+            p->phase = 0xFE;
+            p->fieldEB = 0;
+            return 0;
+        }
+        p->subIndex = 0;
+        p->fieldEB = 0;
+        return 0;
+    }
+    return 1;
+}
 
 int _padSetActAlign(PadPort *p, u8 *align)
 {

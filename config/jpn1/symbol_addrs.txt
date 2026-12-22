@@ -288,6 +288,7 @@ func_80135F48 = 0x80135F48; // type:func
 D_80194718 = 0x80194718;
 D_8019471C = 0x8019471C;
 D_80194720 = 0x80194720;
+padCombinationCursor = 0x801CEDE8;
 padRC2Start = 0x801CEDF8;
 padRC2Timeout = 0x801CEDFC;
 allocateVabBody = 0x8013134C; // type:func
