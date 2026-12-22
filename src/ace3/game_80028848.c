@@ -446,22 +446,21 @@ int func_8002995C(s32 arg0)
         return D_800BCBA8->f18 + i * 8;
 }
 
-void func_8002999C(int a0)
+void func_8002999C(int mute)
 {
-    int s[8];
-    int pad[2]; /* FAKE(pad): frame size, 8 bytes no code touches */
+    SpuCommonAttr attr;
 
-    s[0] = 0x200;
-    if (a0)
-        s[6] = 0;
+    attr.mask = 0x200;
+    if (mute)
+        attr.cd.mix = 0;
     else
-        s[6] = 1;
-    SpuSetCommonAttr((SpuCommonAttr *)s);
+        attr.cd.mix = 1;
+    SpuSetCommonAttr(&attr);
 }
 
 void func_800299D8(int vol, int flag)
 {
-    char buf[4];
+    CdlATV mix;
 
     if (vol >= 0x97)
         vol = 0x96;
@@ -471,20 +470,20 @@ void func_800299D8(int vol, int flag)
     if (flag)
     {
         vol = vol >> 1;
-        buf[3] = vol;
-        buf[2] = vol;
-        buf[1] = vol;
-        buf[0] = vol;
+        mix.val3 = vol;
+        mix.val2 = vol;
+        mix.val1 = vol;
+        mix.val0 = vol;
     }
     else
     {
-        buf[2] = vol;
-        buf[0] = vol;
-        buf[3] = 0;
-        buf[1] = 0;
+        mix.val2 = vol;
+        mix.val0 = vol;
+        mix.val3 = 0;
+        mix.val1 = 0;
     }
 
-    CdMix((CdlATV *)buf);
+    CdMix(&mix);
 }
 
 void cdSectorReady(u_char com, u_char *response)

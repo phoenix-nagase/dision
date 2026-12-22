@@ -146,7 +146,6 @@ s32 func_8002A498(s32 status)
 {
 #define REQ D_800BCBAC
 #define CDS D_800BCBA8
-    void func_8002999C(int a0);
     Unk800BCBAC *r;
     s32 done;
 
@@ -222,7 +221,6 @@ s32 func_8002A498(s32 status)
 s32 func_8002A498(s32);
 void initStreamRing(s32 *base, s32 size, s32 mode);
 void func_8002B6D0(void);
-void func_8002999C(int a0);
 
 #define REQ D_800BCBAC
 #define CDS D_800BCBA8

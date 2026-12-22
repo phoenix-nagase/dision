@@ -1898,3 +1898,21 @@ A zero cell ID clears pitch. For other cells the quotient narrows to signed
 The separate player check at 0x80076AC0 reads rotation immediately after
 the position vector. It accepts nonnegative Y, pitch within 227 of 0x71C
 and absolute roll at most 455. Its caller uses the result in mode 0x10.
+
+## Common SPU mixer attributes
+
+Both copies of `SpuSetCommonAttr` use the same 40-byte record. A zero mask
+updates all channels. A master volume mode bit alone leaves the register
+untouched. If the volume bit is selected without the mode bit, the write uses
+the low 15 bits directly. Modes 1 through 7 clamp signed levels to 0 through
+127 and encode the sweep in the high nibble. Other modes use direct volume.
+
+The CD and external mix flags update bits 0 and 1 of register 0xD5.
+Their reverb flags update bits 2 and 3. Each selected flag reads the current
+register and preserves the other bits. Retain that order for device emulation.
+
+The game initializes the CD path at 0x80025E38 with mask 0x3C3.
+The mute toggle at 0x8002999C selects only CD mix (0x200). It leaves
+reverb and external input intact. The separate CD matrix at 0x800299D8
+clamps volume to 0 through 150 before optionally halving it across all
+four routes.
