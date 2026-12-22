@@ -1600,6 +1600,13 @@ Each packet transfers 32 bytes of pixels for a 4 by 4 VRAM word
 rectangle. Keep packet words 32 bits on wider hosts. The upload
 cursor follows both buffers at viewer offset 0xCDC0.
 
+Setup at 800EC4EC copies paired UV and destination rectangles without
+checking the count. Each array holds four entries. The quad builder
+uses only the low byte of each UV component. Setup clears the image
+area before loading the palette, skips the script count word and
+divides signed image dimensions by eight with truncation toward zero.
+Keep the opcode 12 count issue above in mind when validating scripts.
+
 The caller at 800ECC70 selects the buffers, runs the script and queues
 the quads. It reports the resulting step and advances both counters
 even on the update that returns completion.
@@ -2647,3 +2654,18 @@ Pause asynchronously. Its client can receive completion while Pause is
 pending. The Pause callback restores the saved sync handler and clears
 the pending word. Preserve that distinction when implementing drive
 events in a port. The boot path instead waits for the Pause command.
+
+## Mode 4 HUD markers
+
+At 80043BF8 the first aircraft supplies both angles. Roll markers
+appear at absolute values of 456 and above. The signed pitch error
+wraps at 16 bits after subtraction from 0x71C. At magnitude 228 the
+moving line turns red and a direction marker appears. Its displacement
+uses the signed sine of the negated error shifted right by eight.
+Three green lines stay at screen heights 120, 115 and 125.
+
+The initializer at 80042938 allocates two 0x1450-byte buffers. Each
+holds 128 three-point lines, 128 two-point lines at +0xC00 and four
+triangles at +0x1400. At 80042BF4 the game clears
+three shared counts and selects a buffer by draw index. The mode 4
+writer appends markers without checking the available space.

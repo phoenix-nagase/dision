@@ -1419,8 +1419,8 @@ typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 typedef struct { u8 f0; } Unk800BCFD4;
 
 /* What D_800BCFE4 holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
-typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[1]; } Unk800BCFE4_0C00;
-typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[1]; } Unk800BCFE4_1400s;
+typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[128]; } Unk800BCFE4_0C00;
+typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[4]; } Unk800BCFE4_1400s;
 
 typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
 

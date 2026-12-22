@@ -3728,7 +3728,75 @@ void func_80043BF0(Unk80063E4C *arg0)
 {
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80043BF8);
+/* Mode 4 compares roll and pitch against separate limits. */
+void func_80043BF8(Unk80063E4C *arg0)
+{
+    Unk800BCE4C *plane = *D_800BCE5C;
+    int angle = plane->f18.vz;
+    int pitchError;
+    short offset;
+    Unk800BCFE4_C00 *line;
+
+    if (angle >= 0x1C8) {
+        func_80043EFC(2, 0x50, 0x78);
+        func_80043EFC(3, 0xF0, 0x78);
+    }
+    if (angle < -0x1C7) {
+        func_80043EFC(3, 0x50, 0x78);
+        func_80043EFC(2, 0xF0, 0x78);
+    }
+    pitchError = 0x71C - (unsigned short)plane->f18.vx;
+    angle = (short)pitchError;
+    if (angle >= 0xE4) {
+        func_80043EFC(2, 0xA0, 0x3C);
+    }
+    if (angle < -0xE3) {
+        func_80043EFC(3, 0xA0, 0xB4);
+    }
+    offset = (short)angleSinTable[(-angle) & 0x3FFF] >> 8;
+    line = &((Unk800BCFE4_0C00 *)D_800BCFE4)->fC00[D_800BCFE0[3]];
+    if ((unsigned short)(pitchError + 0xE3) >= 0x1C7) {
+        line->f4 = 0x80;
+        line->f5 = 0;
+        line->f6 = 0;
+    } else {
+        line->f4 = 0;
+        line->f5 = 0x80;
+        line->f6 = 0;
+    }
+    line->f8 = 0x8C;
+    line->fA = offset + 0x78;
+    line->fC = 0xB4;
+    line->fE = offset + 0x78;
+    line++;
+    D_800BCFE0[3]++;
+    line->f4 = 0;
+    line->f5 = 0x40;
+    line->f6 = 0;
+    line->f8 = 0x8C;
+    line->fA = 0x78;
+    line->fC = 0xB4;
+    line->fE = 0x78;
+    D_800BCFE0[3]++;
+    line++;
+    line->f4 = 0;
+    line->f5 = 0x20;
+    line->f6 = 0;
+    line->f8 = 0x8C;
+    line->fA = 0x73;
+    line->fC = 0xB4;
+    line->fE = 0x73;
+    D_800BCFE0[3]++;
+    line++;
+    line->f4 = 0;
+    line->f5 = 0x20;
+    line->f6 = 0;
+    line->f8 = 0x8C;
+    line->fA = 0x7D;
+    line->fC = 0xB4;
+    line->fE = 0x7D;
+    D_800BCFE0[3]++;
+}
 
 void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
