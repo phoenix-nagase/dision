@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 776992,
+"matched_code": 778468,
 "total_data": 1230092,
 "matched_data": 431584,
 "total_functions": 3049,
-"matched_functions": 2546,
-"complete_code": 59576,
+"matched_functions": 2548,
+"complete_code": 61052,
 "complete_data": 106033,
 "total_units": 428,
-"complete_units": 210,
-"fuzzy_match_percent": 79.45353403141361,
-"matched_code_percent": 79.45353403141361,
+"complete_units": 212,
+"fuzzy_match_percent": 79.60446662303664,
+"matched_code_percent": 79.60446662303664,
 "matched_data_percent": 35.085505799566214,
-"matched_functions_percent": 83.50278779927845,
-"complete_code_percent": 6.09211387434555,
+"matched_functions_percent": 83.5683830764185,
+"complete_code_percent": 6.243046465968586,
 "complete_data_percent": 8.619924363380951
 },
 "units": [
@@ -5134,36 +5134,36 @@
 {
 "name": "main/libspu_s_m_int",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 768,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 768,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 768,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_spu_gcSPU",
 "size": 768,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148739544
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -5174,36 +5174,36 @@
 {
 "name": "main/libspu_s_m_m",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 708,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 708,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 708,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SpuMalloc",
 "size": 708,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148738824
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -39866,20 +39866,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 31096,
+"matched_code": 32572,
 "total_data": 637901,
 "matched_data": 242397,
 "total_functions": 367,
-"matched_functions": 236,
-"complete_code": 10540,
+"matched_functions": 238,
+"complete_code": 12016,
 "complete_data": 25855,
 "total_units": 137,
-"complete_units": 71,
-"fuzzy_match_percent": 39.98354163452142,
-"matched_code_percent": 39.98354163452142,
+"complete_units": 73,
+"fuzzy_match_percent": 41.881396903769996,
+"matched_code_percent": 41.881396903769996,
 "matched_data_percent": 37.999156608940886,
-"matched_functions_percent": 64.30517711171662,
-"complete_code_percent": 13.552435323766908,
+"matched_functions_percent": 64.85013623978202,
+"complete_code_percent": 15.450290593015481,
 "complete_data_percent": 4.053136772006941
 }
 },
