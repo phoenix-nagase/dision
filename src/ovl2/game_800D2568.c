@@ -5100,17 +5100,82 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC91C);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC924);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC92C);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC934);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText59);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText58);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText57);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText56);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText55);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText54);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText53);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText52);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText51);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText50);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText48);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText47);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText46);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText45);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText44);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText43);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText42);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText41);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText40);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText39);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText38);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText37);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText36);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText35);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText34);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText33);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText32);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText31);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText30);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText29);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText28);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText27);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText26);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText25);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText24);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText23);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText22);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText21);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText20);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText19);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText18);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText17);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText16);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText15);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText14);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText13);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText12);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText11);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText10);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText09);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText08);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText07);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText06);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText05);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText04);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText03);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText02);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText01);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText00);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText05);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText04);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText03);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText02);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText01);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText00);
 
 extern char D_800CC914[];
 extern char D_800CC91C[];
 extern char D_800CC924[];
 extern char D_800CC92C[];
 extern char D_800CC934[];
-extern int func_800E44E0(int);
-extern int func_800E435C(int);
+extern char *saveMissionLabel(int);
+extern char *saveDifficultyLabel(int);
 extern char *func_800E43B4(int);
-extern int func_800E4518(int);
-extern int func_800E45AC(int);
+extern char *saveFactionLabel(int);
+extern char *shortDifficultyLabel(int);
 
 void func_800E1F94(int a, int b)
 {
@@ -5125,11 +5190,11 @@ void func_800E1F94(int a, int b)
     s1 = b;
     if (func_800E42AC(a & 0xFF, s1)) {
         func_800F33A8(0x60, 0x11C);
-        func_800F4AE0(func_800E44E0(s1));
+        func_800F4AE0((int)saveMissionLabel(s1));
         func_800F33A8(0x60, 0x135);
         func_800F4AE0((int)D_800CC914);
         func_800F33A8(0x8E, 0x135);
-        func_800F4AE0(func_800E435C(s1));
+        func_800F4AE0((int)saveDifficultyLabel(s1));
         func_800F33A8(0x60, 0x145);
         func_800F4AE0((int)D_800CC91C);
         func_800F33A8(0x8E, 0x145);
@@ -5137,11 +5202,11 @@ void func_800E1F94(int a, int b)
         func_800F33A8(0x60, 0x155);
         func_800F4AE0((int)D_800CC924);
         func_800F33A8(0x8E, 0x155);
-        func_800F4AE0(func_800E4518(s1));
+        func_800F4AE0((int)saveFactionLabel(s1));
         func_800F33A8(0x60, 0x165);
         func_800F4AE0((int)D_800CC92C);
         func_800F33A8(0x8E, 0x165);
-        func_800F4AE0(func_800E45AC(s1));
+        func_800F4AE0((int)shortDifficultyLabel(s1));
     } else {
         func_800F33A8(0x8C, 0x141);
         func_800F4AE0((int)D_800CC934);
@@ -5897,6 +5962,10 @@ void func_800E4254(void) {
 }
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCDB4);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText03);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText02);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText01);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText00);
 
 int func_800E425C(int a)
 {
@@ -5938,11 +6007,11 @@ int func_800E4324(int a0)
     }
 }
 
-extern int D_8010B1B8[];
+extern char *saveDifficultyNames[];
 
-int func_800E435C(int a)
+char *saveDifficultyLabel(int a)
 {
-    return D_8010B1B8[OVL2_DF0->f2FC[a & 0xFF]->difficulty];
+    return saveDifficultyNames[OVL2_DF0->f2FC[a & 0xFF]->difficulty];
 }
 
 int func_800E4394(void)
@@ -5983,20 +6052,20 @@ char *func_800E43B4(int idx)
     return D_80112DE0;
 }
 
-extern int D_8010B06C[];
+extern char *saveMissionNames[];
 
-int func_800E44E0(int a)
+char *saveMissionLabel(int a)
 {
-    return D_8010B06C[OVL2_DF0->f2FC[a & 0xFF]->f113];
+    return saveMissionNames[OVL2_DF0->f2FC[a & 0xFF]->f113];
 }
 
-extern int D_8010B160[];
-extern unsigned char D_8010B178[];
+extern char *saveFactionNames[];
+extern unsigned char saveMissionFactions[];
 
-int func_800E4518(int a)
+char *saveFactionLabel(int a)
 {
     McSaveRecord *r = OVL2_DF0->f2FC[a & 0xFF];
-    return D_8010B160[D_8010B178[r->f113]];
+    return saveFactionNames[saveMissionFactions[r->f113]];
 }
 
 char *func_800E4560(void)
@@ -6016,11 +6085,11 @@ int func_800E458C(void) {
     return *(short *)((char *)p + 0x16);
 }
 
-extern int D_8010B1C8[];
+extern char *saveShortDifficultyNames[];
 
-int func_800E45AC(int a)
+char *shortDifficultyLabel(int a)
 {
-    return D_8010B1C8[((unsigned char *)OVL2_DF0->f2EC[a])[0x464]];
+    return saveShortDifficultyNames[((unsigned char *)OVL2_DF0->f2EC[a])[0x464]];
 }
 
 int func_800E45E0(void) {
@@ -7042,11 +7111,11 @@ void func_800E6C4C(u8 a, u8 b, int c)
     one = 1;
     if (c != one && (mask & (one << a))) {
         func_800F33A8(0x5E, 0x126);
-        func_800F4AE0(func_800E44E0(a));
+        func_800F4AE0((int)saveMissionLabel(a));
         func_800F33A8(0x5E, 0x13D);
         func_800F4AE0((int)D_800CCE50);
         func_800F33A8(0x8C, 0x13D);
-        func_800F4AE0(func_800E435C(a));
+        func_800F4AE0((int)saveDifficultyLabel(a));
         func_800F33A8(0x5E, 0x14E);
         func_800F4AE0((int)D_800CCE58);
         func_800F33A8(0x8C, 0x14E);
@@ -7054,11 +7123,11 @@ void func_800E6C4C(u8 a, u8 b, int c)
         func_800F33A8(0x5E, 0x160);
         func_800F4AE0((int)D_800CCE60);
         func_800F33A8(0x8C, 0x161);
-        func_800F4AE0(func_800E4518(a));
+        func_800F4AE0((int)saveFactionLabel(a));
         func_800F33A8(0x5E, 0x171);
         func_800F4AE0((int)D_800CCE68);
         func_800F33A8(0x8C, 0x171);
-        func_800F4AE0(func_800E45AC(b));
+        func_800F4AE0((int)shortDifficultyLabel(b));
     } else {
         func_800F33A8(0x8C, 0x14B);
         func_800F4AE0((int)D_800CCE48);

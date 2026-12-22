@@ -218,7 +218,19 @@ int func_80045090(int *p) {
     return abs(angleAtan2(r, p[2]));
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045148);
+static inline s32 greater(s32 a, s32 b)
+{
+    if (a > b)
+        return a;
+    return b;
+}
+
+s32 maxAxisAngle(VECTOR *v)
+{
+    s32 extent = greater(abs(v->vx), abs(v->vy));
+
+    return abs(angleAtan2(extent, v->vz));
+}
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "object position");

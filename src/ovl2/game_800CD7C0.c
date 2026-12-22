@@ -4,6 +4,7 @@
 #include "psyq/inline_c.h"
 #include "ovl2/variables.h"
 #include "ovl2/menu_list.h"
+#include "ovl2/picture_catalog.h"
 #include "ovl2/functions.h"
 
 /* Used by this file alone; defined in another. */
@@ -14,7 +15,7 @@ extern void (*D_8010BA08[])(void);
 extern void (*D_80109D78[])(void);
 extern void (*D_8010984C[])(int);
 extern int (*D_8010BA98[])(void);
-extern MenuIconEntry menuIconEntries[176];
+extern PictureRecord menuIconEntries[176];
 extern const char fontCostFormat[];
 
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)

@@ -2167,7 +2167,7 @@ int func_800F1430(void)
         volatile int *dc = D_80112DC0;
 
         *(int *)((char *)db + 0xF34) = file[0];
-        *(u8 *)(dc[0x17] + 0x33) = pictureRecords[**(short **)((char *)db + 0x189C)].f5;
+        *(u8 *)(dc[0x17] + 0x33) = pictureRecords[**(short **)((char *)db + 0x189C)].icon;
     }
     count = *(int *)file[1];
     {

@@ -657,11 +657,6 @@ typedef struct {
     int fB8;
 } Ovl2Db8;
 
-/* Both menu list and selection uploads use the same icon at +5. */
-typedef struct {
-    u8 f0, f1, f2, f3, f4, icon, f6, f7;
-} MenuIconEntry;
-
 /* Source rectangle of a textured quad: texture page position, then size. */
 typedef struct {
     short x, y;

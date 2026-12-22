@@ -1493,7 +1493,7 @@ void func_8005BE0C(void)
 
 void func_8005C270(void)
 {
-    Unk800B1FC4 *entry = &D_800B1FC4[D_800BCEA8];
+    MissionActorGroup *entry = &missionActorGroups[D_800BCEA8];
     s32 state;
     u8 mode;
 
@@ -1508,7 +1508,7 @@ void func_8005C270(void)
     if (D_800BCE54->f4 == 0x1000)
         return;
     state = func_8006CB30();
-    mode = entry->f0;
+    mode = entry->mode;
     if (mode != 7 && (~state & 0x200)) {
         if (mode == 2 || mode == 3 ||
             ((mode == 0 || mode == 1 || mode == 5 || mode == 6 || mode == 4) &&
@@ -1542,7 +1542,7 @@ void func_8005C270(void)
         func_80032F18(0x2000, 0x10);
     else if (state & 0x200)
         func_80032F18(0x2000, 0);
-    else if (entry->f0 == 7) {
+    else if (entry->mode == 7) {
         if (D_800BCEB4->f8 >= 390) {
             func_80032F18(0x2000, 2);
             D_800BCEB4->f2F = 1;
