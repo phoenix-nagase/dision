@@ -472,6 +472,7 @@ extern void SetDrawMove(DR_MOVE *p, RECT *rect, int x, int y);
 extern void SetDrawOffset(DR_OFFSET *p, u_short *ofs);
 extern void SetDrawTPage(DR_TPAGE *p, int dfe, int dtd, int tpage);
 extern int SetGraphDebug(int level);
+extern int SetGraphQueue(int enable);
 extern void SetLineF2(LINE_F2 *p);
 extern void SetLineF3(LINE_F3 *p);
 extern void SetLineF4(LINE_F4 *p);

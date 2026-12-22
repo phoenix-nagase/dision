@@ -200,6 +200,8 @@ segments:
       - [0x16618, data]
       - [0x72DD8, .data, boot_item_tables]
       - [0x72ED8, data]
+      - [0x72FD4, .data, gpu_order_packets]
+      - [0x72FFC, data]
       - [0x735A0, .data, interrupt_state]
       - [0x74608, data]
       - [0x7467C, .data, libetc_intr_dma]

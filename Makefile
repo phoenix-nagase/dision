@@ -215,6 +215,8 @@ $(VOICE_OBJS): ASSEMBLER := gas
 # Both GPU objects call LIBC2 for three fixed-size copies. GCC would inline
 # them with the shared memcpy prototype. Game units still need built-in abs.
 $(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-builtin
+# The queue and callback setters retain a single address for the GPU state.
+$(BUILD)/src/libgpu_sys.c.o: CC1FLAGS += -fno-rerun-cse-after-loop
 
 # The next string pool follows the 0x44 bytes in VSYNC.OBJ immediately.
 # Leave the native .rdata output unpadded in both links.

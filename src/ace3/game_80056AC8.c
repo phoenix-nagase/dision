@@ -9,7 +9,7 @@
 
 Unk800BCD8C *D_800BCD8C;
 Unk800BD048 *D_800BD048;
-Unk800BD044 *D_800BD044;
+MovieRequest *D_800BD044;
 extern RECT D_800BCD98[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
@@ -285,22 +285,22 @@ void func_800573E8(void)
     D_800BCE60->f0 |= 0x10000000;
     D_800BCE48->f14 = 0;
     func_80027538(D_800BCE54->f2B8);
-    D_800BD044 = func_80027410(0x44);
-    D_800BD044->f4[0] = func_80027410(0x400);
-    D_800BD044->f4[1] = func_80027410(0x400);
-    D_800BD044->f0 = 0;
-    D_800BD044->f24 = 0;
-    D_800BD044->f26 = 0;
-    D_800BD044->f28 = 0;
-    D_800BD044->f2A = 0x100;
-    D_800BD044->f2C = 0x140;
-    D_800BD044->f2E = 0xF0;
-    D_800BD044->f30 = 0;
-    D_800BD044->f32 = 0x20;
+    D_800BD044 = func_80027410(sizeof(MovieRequest));
+    D_800BD044->packets[0] = func_80027410(0x400);
+    D_800BD044->packets[1] = func_80027410(0x400);
+    D_800BD044->state = 0;
+    D_800BD044->pos[0].x = 0;
+    D_800BD044->pos[0].y = 0;
+    D_800BD044->pos[1].x = 0;
+    D_800BD044->pos[1].y = 0x100;
+    D_800BD044->width = 0x140;
+    D_800BD044->height = 0xF0;
+    D_800BD044->offsetX = 0;
+    D_800BD044->offsetY = 0x20;
     D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].f0;
-    D_800BD044->f38 = 0;
+    D_800BD044->rgb24 = 0;
     D_800BD044->f3C = 0;
-    D_800BD044->f40 = 0x78;
+    D_800BD044->timeout = 0x78;
     D_800BD038.x = 0;
     D_800BD038.y = 0;
     D_800BD038.w = 0x140;
@@ -345,25 +345,21 @@ void func_80057640(void)
     func_80037E50();
 }
 
-/* The two frame-buffer corners at +0x24 of D_800BD044, as a pair of points. */
-typedef struct { char pad0[0x24]; struct { s16 x, y; } f24[2]; } Unk800BD044_24;
-#define POS ((Unk800BD044_24 *)D_800BD044)
-
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
 #define MOVIE_FLIP() \
     n = func_80056B1C(); \
     D_800BCE48->f0 |= 0x30; \
     D_800BCD90 = n; \
-    SetDefDispEnv(&D_800BCE48->movieDisplay, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C, D_800BD044->f2E); \
+    SetDefDispEnv(&D_800BCE48->movieDisplay, D_800BD044->pos[n].x, D_800BD044->pos[n].y, D_800BD044->width, D_800BD044->height); \
     D_800BCE48->movieDisplay.isinter = 0; \
-    D_800BCE48->movieDisplay.isrgb24 = D_800BD044->f38; \
+    D_800BCE48->movieDisplay.isrgb24 = D_800BD044->rgb24; \
     D_800BCE48->movieDisplay.screen.x = D_800BCE48->screenX; \
     D_800BCE48->movieDisplay.screen.y = D_800BCE48->screenY; \
     n ^= 1; \
-    if (D_800BD044->f38 != 0) { \
-        SetDefDrawEnv(&D_800BCE48->movieDraw, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C * 3 >> 1, D_800BD044->f2E); \
+    if (D_800BD044->rgb24 != 0) { \
+        SetDefDrawEnv(&D_800BCE48->movieDraw, D_800BD044->pos[n].x, D_800BD044->pos[n].y, D_800BD044->width * 3 >> 1, D_800BD044->height); \
     } else { \
-        SetDefDrawEnv(&D_800BCE48->movieDraw, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C, D_800BD044->f2E); \
+        SetDefDrawEnv(&D_800BCE48->movieDraw, D_800BD044->pos[n].x, D_800BD044->pos[n].y, D_800BD044->width, D_800BD044->height); \
     } \
     D_800BCE48->movieDraw.isbg = 1; \
     D_800BCE48->movieDraw.r0 = 0; \
@@ -375,24 +371,24 @@ s32 func_80057720(void)
     s32 n;
     s32 k;
 
-    switch (D_800BD044->f0) {
+    switch (D_800BD044->state) {
     case 0:
-        func_80056CAC(D_800BD044->f34, D_800BD044->f38, (u8 *)func_80027478(0), 0x12300, 0x1B804,
-                      D_800BD044->f38 != 0 ? 0x2100 : 0x1600,
-                      D_800BD044->f24 + D_800BD044->f30, D_800BD044->f26 + D_800BD044->f32,
-                      D_800BD044->f28 + D_800BD044->f30, D_800BD044->f2A + D_800BD044->f32);
+        func_80056CAC(D_800BD044->f34, D_800BD044->rgb24, (u8 *)func_80027478(0), 0x12300, 0x1B804,
+                      D_800BD044->rgb24 != 0 ? 0x2100 : 0x1600,
+                      D_800BD044->pos[0].x + D_800BD044->offsetX, D_800BD044->pos[0].y + D_800BD044->offsetY,
+                      D_800BD044->pos[1].x + D_800BD044->offsetX, D_800BD044->pos[1].y + D_800BD044->offsetY);
         func_80056D7C();
-        D_800BD044->f0 = 1;
+        D_800BD044->state = 1;
         break;
     case 1:
         if (D_800BCE60->f4 != 0) {
             return 0;
         }
         if (func_80056DDC(1) != 0) {
-            D_800BD044->f0 = 2;
+            D_800BD044->state = 2;
             MOVIE_FLIP();
         } else {
-            if (--D_800BD044->f40 <= 0) {
+            if (--D_800BD044->timeout <= 0) {
                 printf("GMV : FirstSync timeout\n");
                 D_800BD048->f4 = 1;
             }
@@ -403,7 +399,7 @@ s32 func_80057720(void)
                 func_8002CC44(0xFF, 0, 0);
             }
             func_80056E8C();
-            D_800BD044->f0 = 3;
+            D_800BD044->state = 3;
         }
         break;
     case 2:
@@ -413,29 +409,29 @@ s32 func_80057720(void)
         if (func_80056EB8(0) != 0) {
             func_80056E8C();
             k = func_80056B1C();
-            D_800BD038.x = POS->f24[k].x;
-            D_800BD038.y = POS->f24[k].y;
-            D_800BD038.h = D_800BD044->f2E;
+            D_800BD038.x = D_800BD044->pos[k].x;
+            D_800BD038.y = D_800BD044->pos[k].y;
+            D_800BD038.h = D_800BD044->height;
             D_800BCD90 = k;
-            if (D_800BD044->f38 != 0) {
-                s32 t = D_800BD044->f2C;
+            if (D_800BD044->rgb24 != 0) {
+                s32 t = D_800BD044->width;
 
                 t = t * 3 >> 1;
                 D_800BD038.w = t;
             } else {
-                D_800BD038.w = D_800BD044->f2C;
+                D_800BD038.w = D_800BD044->width;
             }
             ClearImage(&D_800BD038, 1, 1, 1);
             if (D_800BCD8C->f4 != 0) {
                 func_8002CC44(0xFF, 0, 0);
             }
-            D_800BD044->f0 = 3;
+            D_800BD044->state = 3;
         } else {
             MOVIE_FLIP();
         }
         break;
     case 3:
-        D_800BD044->f0 = 4;
+        D_800BD044->state = 4;
         break;
     case 4:
         return 1;
@@ -444,7 +440,6 @@ s32 func_80057720(void)
 }
 
 #undef MOVIE_FLIP
-#undef POS
 #undef ENV
 
 void func_80057BBC(void)
@@ -455,16 +450,16 @@ void func_80057BBC(void)
         func_80057640();
     } else {
         s32 i = D_800BCE60->f4;
-        D_800BD044->f20 = D_800BD044->fC[i];
-        D_800BD044->f1C = D_800BD044->f4[i];
-        ClearOTagR(D_800BD044->f20, 2);
+        D_800BD044->activeOt = D_800BD044->ot[i];
+        D_800BD044->cursor = D_800BD044->packets[i];
+        ClearOTagR(D_800BD044->activeOt, 2);
         if (func_80057720() != 0) {
             func_80032F18(0x10000, D_800BCE54->f8);
         } else {
             if (D_800BCD8C->f4 != 0) {
-                D_800BD044->f1C = func_8002D3F4(D_800BD044->f20, D_800BD044->f1C);
+                D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);
             }
-            DrawOTag(D_800BD044->f20 + 1);
+            DrawOTag(D_800BD044->activeOt + 1);
         }
     }
 }
@@ -551,22 +546,22 @@ s32 func_80057EBC(void)
     if (D_800BCE60->f4 == 0) {
         return 0;
     }
-    D_800BD044 = func_80027410(0x44);
-    D_800BD044->f4[0] = func_80027410(0x400);
-    D_800BD044->f4[1] = func_80027410(0x400);
-    D_800BD044->f0 = 0;
-    D_800BD044->f24 = 0;
-    D_800BD044->f26 = 0;
-    D_800BD044->f28 = 0;
-    D_800BD044->f2A = 0x100;
-    D_800BD044->f2C = 0x140;
-    D_800BD044->f2E = 0xF0;
-    D_800BD044->f30 = 0;
-    D_800BD044->f32 = 0x20;
+    D_800BD044 = func_80027410(sizeof(MovieRequest));
+    D_800BD044->packets[0] = func_80027410(0x400);
+    D_800BD044->packets[1] = func_80027410(0x400);
+    D_800BD044->state = 0;
+    D_800BD044->pos[0].x = 0;
+    D_800BD044->pos[0].y = 0;
+    D_800BD044->pos[1].x = 0;
+    D_800BD044->pos[1].y = 0x100;
+    D_800BD044->width = 0x140;
+    D_800BD044->height = 0xF0;
+    D_800BD044->offsetX = 0;
+    D_800BD044->offsetY = 0x20;
     D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].f0;
     D_800BCE80 = 0;
-    D_800BD044->f38 = 1;
-    D_800BD044->f40 = 0x78;
+    D_800BD044->rgb24 = 1;
+    D_800BD044->timeout = 0x78;
     r = D_800BCD98[0];
     D_800BD044->f3C = func_80027410(0x26C00);
     StoreImage(&r, D_800BD044->f3C);

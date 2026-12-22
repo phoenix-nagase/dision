@@ -1958,3 +1958,24 @@ Only the active 128-byte frames are copied, followed by a separate
 128-byte preview at +0x200. The writers assume one to three frames and
 leave inactive frame bytes untouched. Validate external input before
 calling equivalent host code.
+
+### Boot GPU queue and movie buffers
+
+Changing the GPU queue setting resets the driver with argument 1 and
+clears DMA channel 2's callback. Setting the same value again skips both
+actions. The draw-sync callback has its own slot at GPU state offset 0x0C.
+Both setters return the previous value.
+
+The boot ordering table ends in two five-word packets at 80192FE8 and
+80192FD4. ClearOTagR first asks the driver to clear the table, then links
+its first entry to 80192FE8 and that packet to 80192FD4. The low 24 bits
+hold each address. A host implementation needs to translate those links
+before using them as pointers. DrawOTagEnv keeps the packet length when
+it inserts the caller's table address, queues 64 bytes and caches the
+resulting drawing environment.
+
+The resident and second-overlay movie players share a 0x44-byte request
+layout. The two points at offset 0x24 are frame origins in VRAM. Overlay 2
+starts with 192 by 128 rectangles at (832, 256) and (832, 384). It allocates
+two 0x400-byte command buffers. Those buffers are separate from the pair
+of two-word ordering tables inside the request.
