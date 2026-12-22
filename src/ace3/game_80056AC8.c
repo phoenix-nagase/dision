@@ -345,20 +345,6 @@ void func_80057640(void)
     func_80037E50();
 }
 
-/* The display state D_800BCE48 points to, with its two environments. */
-typedef struct {
-    s32 f0;
-    char pad4[4];
-    u16 f8;
-    char padA[2];
-    u16 fC;
-    char padE[0xA];
-    DISPENV disp;
-    DRAWENV draw;
-} Unk800BCE48_Env;
-
-#define ENV ((Unk800BCE48_Env *)D_800BCE48)
-
 /* The two frame-buffer corners at +0x24 of D_800BD044, as a pair of points. */
 typedef struct { char pad0[0x24]; struct { s16 x, y; } f24[2]; } Unk800BD044_24;
 #define POS ((Unk800BD044_24 *)D_800BD044)
@@ -366,23 +352,23 @@ typedef struct { char pad0[0x24]; struct { s16 x, y; } f24[2]; } Unk800BD044_24;
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
 #define MOVIE_FLIP() \
     n = func_80056B1C(); \
-    ENV->f0 |= 0x30; \
+    D_800BCE48->f0 |= 0x30; \
     D_800BCD90 = n; \
-    SetDefDispEnv(&ENV->disp, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C, D_800BD044->f2E); \
-    ENV->disp.isinter = 0; \
-    ENV->disp.isrgb24 = D_800BD044->f38; \
-    ENV->disp.screen.x = ENV->f8; \
-    ENV->disp.screen.y = ENV->fC; \
+    SetDefDispEnv(&D_800BCE48->movieDisplay, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C, D_800BD044->f2E); \
+    D_800BCE48->movieDisplay.isinter = 0; \
+    D_800BCE48->movieDisplay.isrgb24 = D_800BD044->f38; \
+    D_800BCE48->movieDisplay.screen.x = D_800BCE48->screenX; \
+    D_800BCE48->movieDisplay.screen.y = D_800BCE48->screenY; \
     n ^= 1; \
     if (D_800BD044->f38 != 0) { \
-        SetDefDrawEnv(&ENV->draw, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C * 3 >> 1, D_800BD044->f2E); \
+        SetDefDrawEnv(&D_800BCE48->movieDraw, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C * 3 >> 1, D_800BD044->f2E); \
     } else { \
-        SetDefDrawEnv(&ENV->draw, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C, D_800BD044->f2E); \
+        SetDefDrawEnv(&D_800BCE48->movieDraw, POS->f24[n].x, POS->f24[n].y, D_800BD044->f2C, D_800BD044->f2E); \
     } \
-    ENV->draw.isbg = 1; \
-    ENV->draw.r0 = 0; \
-    ENV->draw.g0 = 0; \
-    ENV->draw.b0 = 0
+    D_800BCE48->movieDraw.isbg = 1; \
+    D_800BCE48->movieDraw.r0 = 0; \
+    D_800BCE48->movieDraw.g0 = 0; \
+    D_800BCE48->movieDraw.b0 = 0
 
 s32 func_80057720(void)
 {

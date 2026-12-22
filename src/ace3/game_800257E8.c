@@ -23,7 +23,6 @@ typedef struct {
     DRAWENV draw[3];
     DISPENV display[3];
     Unk800BCE48 control;
-    u8 pad198[0x40];
     GameFrame frames[2];
     Unk800BCE60 state;
     u8 pad3238[0x94];
@@ -59,7 +58,6 @@ Unk800BCB84_C8 D_800BCB74[2];
 Unk800BCE48 *D_800BCE48;
 
 int func_800A2D28(int mode);
-void func_80025BC8(void);
 void func_8002654C(u8 *input, Unk800BCB84_C8 *map, int count, int mode);
 int PadInitDirect(u8 *, u8 *);
 void PadStartCom(void);
@@ -88,14 +86,88 @@ void func_80025B00(void)
     ExitCriticalSection();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_80025BC8);
+void applyDisplayRequests(void)
+{
+    Unk800BCE48 *p = D_800BCE48;
+    GameDisplay *d;
+    GameFrame *q;
+    u8 r, g, b;
+
+    if (!p->f0)
+        return;
+    d = &gameDisplay;
+    q = gameFrames;
+    if (p->f0 & 0x40) {
+        p->f0 &= ~0x40;
+        switch (p->f4) {
+        case 0:
+            q[0].display = &d->display[0];
+            q[1].display = &d->display[1];
+            break;
+        case 1:
+            q[1].display = q[0].display = &d->display[2];
+            break;
+        }
+    }
+    if (p->f0 & 1) {
+        p->f0 = (p->f0 & ~1) | 0x40;
+        switch (p->f4) {
+        case 0:
+            q[0].draw = &d->draw[0];
+            q[1].draw = &d->draw[1];
+            break;
+        case 1:
+            q[1].draw = q[0].draw = &d->draw[2];
+            break;
+        }
+    }
+    if (p->f0 & 0x10) {
+        p->f0 &= ~0x10;
+        q[1].display = q[0].display = &p->movieDisplay;
+        p->f0 |= 1;
+    }
+    if (p->f0 & 0x20) {
+        p->f0 &= ~0x20;
+        q[1].draw = q[0].draw = &p->movieDraw;
+        p->f0 |= 1;
+    }
+    if (p->f0 & 2) {
+        p->f0 &= ~2;
+        d->display[0].screen.x = p->screenX;
+        d->display[0].screen.y = p->screenY;
+        d->display[1].screen.x = p->screenX;
+        d->display[1].screen.y = p->screenY;
+        d->display[2].screen.x = p->screenX;
+        d->display[2].screen.y = p->screenY;
+    }
+    if (p->f0 & 4) {
+        p->f0 &= ~4;
+        d->draw[0].isbg = d->draw[1].isbg = d->draw[2].isbg = 0;
+    }
+    if (p->f0 & 8) {
+        p->f0 &= ~8;
+        r = p->f10;
+        g = p->f11;
+        b = p->f12;
+        d->draw[0].isbg = d->draw[1].isbg = d->draw[2].isbg = 1;
+        d->draw[0].r0 = r;
+        d->draw[0].g0 = g;
+        d->draw[0].b0 = b;
+        d->draw[1].r0 = r;
+        d->draw[1].g0 = g;
+        d->draw[1].b0 = b;
+        d->draw[2].r0 = r;
+        d->draw[2].g0 = g;
+        d->draw[2].b0 = b;
+    }
+}
 
 void func_80025DDC(void)
 {
     SetGeomOffset(0, 0);
     func_800A7138(0x115);
     D_800BCE48->f0 = 11;
-    func_80025BC8();
+    applyDisplayRequests();
     SetRCnt(0xF2000001, 0x1E00, 0x2000);
     StartRCnt(0xF2000001);
 }
@@ -228,7 +300,7 @@ int main(void)
     VSync(0);
     SetDispMask(1);
     for (;;) {
-        func_80025BC8();
+        applyDisplayRequests();
         beginGameFrame();
         pollGamePads();
         p = (char *)D_800BCE60;

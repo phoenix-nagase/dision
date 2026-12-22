@@ -50,7 +50,6 @@ extern void func_800F8C0C(void);
 extern int func_800F8FA8(int, int);
 extern int drawStatChart(int);
 extern void (*statPanelSteps[6])(void);
-extern POLY_G4 *func_800F7244(Ovl2PolySrcG4 *, POLY_G4 *, u_long *);
 extern void drawOverlayString(char *);
 extern char D_800CD66C[];
 extern char *statPanelLines[37][3];
@@ -233,7 +232,7 @@ int func_800F60F0(void)
 {
     int i, k;
 
-    D_800BCE48->f44 = 1;
+    D_800BCE48->movieDraw.isbg = 1;
     D_800BCE48->f4 = 1;
     D_800BCE48->f14 = 0;
     D_800BCE48->f0 |= 9;
@@ -1864,7 +1863,7 @@ int func_800FBA30(void)
     a = relocateOffsetList(*(int *)(D_80112DC4[6] + 8));
     D_80112DC4[0x57] = a;
     setDrawScriptBank(a, 0x1B, 0);
-    func_800E38DC(D_80112DC4[6], *(int *)(D_80112DC4[6] + 4));
+    buildCardHeader((s32 **)D_80112DC4[6], *(s32 **)(D_80112DC4[6] + 4));
     func_80101EE4();
     return 1;
 }

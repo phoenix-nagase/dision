@@ -15,7 +15,7 @@ extern char D_8010AC60[];
 extern unsigned char D_8010A3A8;
 extern int *D_800BCE54;
 extern char D_800CCE10[];
-extern void *D_80112DEC;
+extern CardHeader *cardHeader;
 extern Ovl2Cur *D_80112DB4;
 extern int (*segmentTransforms[6])(void);
 extern void (*D_8010984C[])(int);
@@ -2086,7 +2086,6 @@ void func_800D911C(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D91FC);
 
-extern POLY_G4 *func_800F7244(Ovl2PolySrcG4 *, POLY_G4 *, u_long *);
 extern POLY_G3 *func_800F73A4(Ovl2PolySrcG3 *, POLY_G3 *, u_long *);
 #define OVL2_DD ((Ovl2Dd *)D_80112DDC)
 /* The stick calibration extremes kept in the mode record: highest values at 0xEC, lowest at 0xF0, per axis. */
@@ -2645,7 +2644,86 @@ void func_800DAA6C(void)
     func_800F7524(ret, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DB3F8);
+/* Four opaque black-to-color ramps use the same top and bottom Y coordinates. */
+void drawColorRamps(void)
+{
+    if (OVL2_CX->f12C & 0x30) {
+        func_800DEE08(1, 1, 0, 0x1E);
+        D_80112DDC[1] = 1;
+        func_800DEDF0(2, 0x1000);
+        func_8002DB4C(0x3B);
+    }
+    OVL2_DD->gradient.abe = 0;
+    OVL2_DD->gradient.x0 = 0x3C;
+    OVL2_DD->gradient.y0 = 0x98;
+    OVL2_DD->gradient.x1 = 0x41;
+    OVL2_DD->gradient.y1 = 0x98;
+    OVL2_DD->gradient.x2 = 0x3C;
+    OVL2_DD->gradient.y2 = 0x140;
+    OVL2_DD->gradient.x3 = 0x41;
+    OVL2_DD->gradient.y3 = 0x140;
+    OVL2_DD->gradient.r0 = 0;
+    OVL2_DD->gradient.g0 = 0;
+    OVL2_DD->gradient.b0 = 0;
+    OVL2_DD->gradient.r1 = 0;
+    OVL2_DD->gradient.g1 = 0;
+    OVL2_DD->gradient.b1 = 0;
+    OVL2_DD->gradient.r2 = 0xFF;
+    OVL2_DD->gradient.g2 = 0;
+    OVL2_DD->gradient.b2 = 0;
+    OVL2_DD->gradient.r3 = 0xFF;
+    OVL2_DD->gradient.g3 = 0;
+    OVL2_DD->gradient.b3 = 0;
+    OVL2_DD->f8 = func_800F7244(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(D_80112DC4[2] + 4));
+
+    OVL2_DD->gradient.x0 = 0x48;
+    OVL2_DD->gradient.y0 = 0x98;
+    OVL2_DD->gradient.x1 = 0x4D;
+    OVL2_DD->gradient.y1 = 0x98;
+    OVL2_DD->gradient.x2 = 0x48;
+    OVL2_DD->gradient.y2 = 0x140;
+    OVL2_DD->gradient.x3 = 0x4D;
+    OVL2_DD->gradient.y3 = 0x140;
+    OVL2_DD->gradient.r2 = 0;
+    OVL2_DD->gradient.g2 = 0xFF;
+    OVL2_DD->gradient.b2 = 0;
+    OVL2_DD->gradient.r3 = 0;
+    OVL2_DD->gradient.g3 = 0xFF;
+    OVL2_DD->gradient.b3 = 0;
+    OVL2_DD->f8 = func_800F7244(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(D_80112DC4[2] + 4));
+
+    OVL2_DD->gradient.x0 = 0x53;
+    OVL2_DD->gradient.y0 = 0x98;
+    OVL2_DD->gradient.x1 = 0x58;
+    OVL2_DD->gradient.y1 = 0x98;
+    OVL2_DD->gradient.x2 = 0x53;
+    OVL2_DD->gradient.y2 = 0x140;
+    OVL2_DD->gradient.x3 = 0x58;
+    OVL2_DD->gradient.y3 = 0x140;
+    OVL2_DD->gradient.r2 = 0;
+    OVL2_DD->gradient.g2 = 0;
+    OVL2_DD->gradient.b2 = 0xFF;
+    OVL2_DD->gradient.r3 = 0;
+    OVL2_DD->gradient.g3 = 0;
+    OVL2_DD->gradient.b3 = 0xFF;
+    OVL2_DD->f8 = func_800F7244(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(D_80112DC4[2] + 4));
+
+    OVL2_DD->gradient.x0 = 0x63;
+    OVL2_DD->gradient.y0 = 0x98;
+    OVL2_DD->gradient.x1 = 0x68;
+    OVL2_DD->gradient.y1 = 0x98;
+    OVL2_DD->gradient.x2 = 0x63;
+    OVL2_DD->gradient.y2 = 0x140;
+    OVL2_DD->gradient.x3 = 0x68;
+    OVL2_DD->gradient.y3 = 0x140;
+    OVL2_DD->gradient.r2 = 0xFF;
+    OVL2_DD->gradient.g2 = 0xFF;
+    OVL2_DD->gradient.b2 = 0xFF;
+    OVL2_DD->gradient.r3 = 0xFF;
+    OVL2_DD->gradient.g3 = 0xFF;
+    OVL2_DD->gradient.b3 = 0xFF;
+    OVL2_DD->f8 = func_800F7244(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(D_80112DC4[2] + 4));
+}
 
 /* PROTO: integer result for retail branch scheduling. Callers must ignore fallthrough. */
 int func_800DB714(void)
@@ -5220,13 +5298,42 @@ void func_800E37F8(void)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD38);
+void buildCardHeader(s32 **icons, s32 *extra)
+{
+    s32 *tab[4];
+    s32 n;
+    s32 i;
+    s32 j;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E38DC);
-
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD3C);
-
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD64);
+    cardHeader = (CardHeader *)func_80027410(sizeof(CardHeader));
+    strcpy((char *)cardHeader, "SC");
+    cardHeader->iconMode = 0x13;
+    cardHeader->blocks = 2;
+    strcpy(cardHeader->title, "\203G\201[\203X\203R\203\223\203o\203b\203g\202R\201@\203G\203\214\203N\203g\203\215\203X\203t\203B\203A");
+    for (j = 2; j >= 0; j--) {
+        cardHeader->f44[j] = 0;
+    }
+    cardHeader->f50 = 1;
+    strcpy(cardHeader->marker, "CRD0");
+    cardHeader->marker[4] = 0;
+    cardHeader->f57 = 0;
+    cardHeader->f58 = 0;
+    cardHeader->f5C = 0;
+    n = func_800ECD4C(icons, tab);
+    cardHeader->iconMode = n + 0x10;
+    /* Copy the shared palette, then one 128-byte image per icon frame. */
+    for (j = 0; j < 8; j++) {
+        *(s32 *)((u8 *)cardHeader + (j * 4 + 0x60)) = tab[0][j + 5];
+    }
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < 0x20; j++) {
+            *(s32 *)((u8 *)cardHeader + i * 0x80 + (j * 4 + 0x80)) = tab[i][j + 0x10];
+        }
+    }
+    for (i = 0; i < 0x20; i++) {
+        cardHeader->extra[i] = extra[i];
+    }
+}
 
 int func_800E3AE8(void)
 {
@@ -6035,7 +6142,7 @@ int func_800E5664(int a, int b)
             OVL2_DF0->f35A = 0;
             return -1;
         }
-        func_800AF408(r, D_80112DEC, 0x280);
+        func_800AF408(r, cardHeader, sizeof(CardHeader));
         OVL2_DF0->f336 = 1;
     }
     s = func_800E2794(a, 0);
