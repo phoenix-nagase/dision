@@ -228,7 +228,6 @@ extern int func_8002BCA4(void);
 extern void func_80092AB8(void);
 extern void func_80093FC0(int t);
 extern void func_80094380(int a0);
-extern int func_80030528(void *);
 
 /* The movie stream being played: its data, its header, the frames in the
  * current chunk, the frame within the chunk, and a wait counter. */
@@ -312,7 +311,7 @@ void func_800396E8(void)
     func_800850D8();
     mode = D_800BCE60->stageIndex;
     if (mode != 0x4B && mode != 0x25) {
-        func_80030528((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));
+        applyMovieSlots((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));
     }
     D_800BCF8A++;
     if (D_800BCF8A >= D_800BCF88) {

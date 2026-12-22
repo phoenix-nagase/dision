@@ -451,6 +451,7 @@ extern int IsEndPrim(void *p);
 extern u_short LoadClut(u_long *clut, int x, int y);
 extern u_short LoadClut2(u_long *clut, int x, int y);
 extern int LoadImage(RECT *rect, u_long *p);
+extern int LoadImage2(RECT *rect, u_long *p);
 extern u_short LoadTPage(u_long *pix, int tp, int abr, int x, int y, int w, int h);
 extern int MargePrim(void *p0, void *p1);
 extern int MoveImage(RECT *rect, int x, int y);

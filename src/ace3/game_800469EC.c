@@ -88,7 +88,6 @@ void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
 s32 func_8005650C(void);
 int func_8002DD7C(int a0);
-void func_8002F9AC(void *arg0);
 
 /* Used by this file alone; defined in another. */
 

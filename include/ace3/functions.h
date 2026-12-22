@@ -125,6 +125,8 @@ extern void func_80038A6C(void);
 extern void func_80038AD4(void);
 extern void func_80038AF4(char *a0);
 extern void func_800396E8(void);
+int applyMovieSlots(void *data);
+void func_8002F9AC(void *arg0);
 extern void func_8003A23C(Unk8003A23C *arg0);
 extern s32 func_8003ABEC(void);
 extern s32 func_8003AC8C(void);
