@@ -597,7 +597,7 @@ void func_8003ADB4(void)
     }
 }
 
-s32 func_8003B2E4(s32);
+s32 targetCycleScore(s32);
 
 s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
 {
@@ -617,7 +617,7 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
     prev = next = 0xFF;
     priority = 0;
     if (current != 0xFF) {
-        score = func_8003B2E4(current);
+        score = targetCycleScore(current);
         if (score >= 0x400000)
             priority = 1;
     }
@@ -639,7 +639,7 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
             continue;
         if (~D_800C6ED0[i]->f0 & 1)
             continue;
-        scores[i] = func_8003B2E4(i);
+        scores[i] = targetCycleScore(i);
         if (!priority && scores[i] >= 0x400000) {
             current = 0xFF;
             priority = 1;
@@ -681,7 +681,21 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
     return dir ? next : prev;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003B2E4);
+s32 targetCycleScore(s32 index)
+{
+    Unk800C6ED0 *p = D_800C6ED0[index];
+
+    if (!p)
+        return index;
+    if (p->f0 & 1) {
+        if (p->f0 & 2)
+            index += 0x400000;
+        index += (0x8000u - p->f4) << 6;
+    } else {
+        return index;
+    }
+    return index;
+}
 
 s32 func_8003B758(s32 arg0);
 
@@ -3919,7 +3933,51 @@ s32 func_80044034(s32 arg0)
     return p->f80.vx != 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004409C);
+s32 func_8004409C(s32 idx)
+{
+    Unk800BCE4C *p;
+    Unk800BCF24 *params;
+    Unk800BCEC0 *q;
+    s32 step, angle;
+    s32 high, low;
+    s32 bits;
+
+    p = D_800BCE5C[idx];
+    q = D_800BCEC0 + idx;
+    params = D_800BCEF8[idx].f14;
+    q->f80.vz = 0;
+    q->f80.vy = 0;
+    q->f80.vx = 0;
+
+    angle = p->f18.vz;
+    bits = (u16)p->f18.vz;
+    if (angle != 0) {
+        step = -angle;
+        high = (s16)params->f18;
+        if (high < step)
+            step = high;
+        low = -high;
+        if (step < low)
+            step = low;
+        p->f18.vz = bits + step;
+        return 1;
+    }
+
+    angle = p->f18.vx;
+    bits = (u16)p->f18.vx;
+    if (angle != 0) {
+        step = -angle;
+        high = (s16)params->f1A;
+        if (high < step)
+            step = high;
+        low = (s16)params->f1C;
+        if (step < low)
+            step = low;
+        p->f18.vx = bits + step;
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
 {
@@ -4097,7 +4155,43 @@ s32 func_8004470C(s32 index, s32 distance)
     return p->f8;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044884);
+s32 func_80044884(s32 index, s32 distance)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[index];
+    Unk800BCF24 *q = D_800BCEF8[index].f14;
+
+    if (distance >= 0) {
+        u16 s = p->f4;
+        if ((s16)s < -1) {
+            p->f4 = (s16)s >> 1;
+        } else if ((s16)s * 2 >= distance) {
+            p->f4 = distance >> 1;
+        } else {
+            s32 step = distance;
+            if (distance >= (s16)q->f1A)
+                step = (s16)q->f1A;
+            if (D_800BCEF8[index].f18->f1 >= (D_800BCE54->fC & 3))
+                p->f4 = s + 1 + (step >> 4);
+        }
+        if (p->f4 > (s16)q->f1A)
+            p->f4 = q->f1A;
+    } else {
+        u16 s = p->f4;
+        if ((s16)s > 0) {
+            p->f4 = (s16)s >> 1;
+        } else if (distance >= (s16)s * 2) {
+            p->f4 = distance >> 1;
+        } else {
+            if (distance <= (s16)q->f1C)
+                distance = (s16)q->f1C;
+            if (D_800BCEF8[index].f18->f1 >= (D_800BCE54->fC & 3))
+                p->f4 = s + (distance >> 4);
+        }
+        if (p->f4 < (s16)q->f1C)
+            p->f4 = q->f1C;
+    }
+    return p->f4;
+}
 
 s32 func_800449DC(s32 arg0, s32 arg1)
 {

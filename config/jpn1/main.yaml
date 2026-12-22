@@ -219,8 +219,12 @@ segments:
       - [0x74608, data]
       - [0x7467C, .data, libetc_intr_dma]
       - [0x7469C, data]
+      - [0x746C4, .data, libsnd_ssinit]
+      - [0x746F4, data]
       - [0x746F8, .data, sound_tick]
       - [0x7470C, data]
+      - [0x74738, .data, sound_pitch]
+      - [0x74850, data]
       - [0x7487C, .data, spu_reverb_state]
       - [0x74894, .data, libspu_s_sva]
       - [0x748C4, data]
@@ -251,7 +255,7 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x801CB670, name: after_console}
       - {start: 0x74F88, type: .bss, vram: 0x801CB6A8, name: iso_cache}
       - {start: 0x74F88, type: bss, vram: 0x801CDAA8, name: after_iso_cache}
-      - {start: 0x74F88, type: .bss, vram: 0x801CDBC8, name: libsnd_ssinit}
+      - {start: 0x74F88, type: .bss, vram: 0x801CDBC8, name: sound_rows}
       - {start: 0x74F88, type: bss, vram: 0x801CE3C8, name: after_sound_clear}
       - {start: 0x74F88, type: .bss, vram: 0x801CE3E0, name: voice_state}
       - {start: 0x74F88, type: bss, vram: 0x801CE908, name: after_voice_state}
