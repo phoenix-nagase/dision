@@ -2821,3 +2821,16 @@ Other candidates that pass both distance checks use the moving object's
 current position and surface zero. Every accepted hit sets bit 0x20.
 Preserve scan order in rena because a later hit can overwrite contact
 and surface.
+
+### GPU image transfers
+
+The boot and resident libraries each own a five-word VRAM copy packet.
+The tag and command stay in place while the source coordinates,
+destination coordinates and extent are rewritten. MoveImage queues all
+20 bytes. MoveImage2 waits for DMA channel 2 and GPU readiness, installs
+the callback and only then rejects a zero width or height. LoadImage2
+uses the same wait and callback before dispatching the pixel buffer.
+
+For rena, preserve this ordering and the lifetime of queued packet data.
+The original word loads from RECT require alignment and little-endian
+packing. Pack pairs of 16-bit components explicitly on the host.
