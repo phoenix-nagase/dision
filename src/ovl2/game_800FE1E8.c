@@ -1129,7 +1129,45 @@ void func_80100994(void)
     *(int *)(p + 0x24) = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801009AC);
+#define TRAIL_A ((Unk801016A4_0 *)arg)
+/* FAKE(expr): the four position loads put the scaled index before the base. */
+#define trailPoint(i) ((VECTOR *)((i) * sizeof(VECTOR) + (u32)TRAIL_A->fE0))
+
+void func_801009AC(void *arg)
+{
+    int i;
+    int t;
+    VECTOR *e;
+
+    for (i = 0; i < 0x30; i++) {
+        TRAIL_A->fDC[i] = func_800ADD48() % 64;
+        t = rcos(func_800ADD48() & 0xFFF);
+        t = t * (func_800ADD48() % 1536);
+        e = trailPoint(i);
+        if (t < 0)
+            t += 0xFFF;
+        e->vx = t >> 12;
+        t = rsin(func_800ADD48() & 0xFFF);
+        t = t * (func_800ADD48() % 1536);
+        e = trailPoint(i);
+        if (t < 0)
+            t += 0xFFF;
+        e->vy = t >> 12;
+        TRAIL_A->fE0[i].vz = func_800ADD48() % 1562;
+        e = trailPoint(i);
+        if (e->vx < 0)
+            e->vx -= 0x180;
+        else
+            e->vx += 0x180;
+        e = trailPoint(i);
+        if (e->vy < 0)
+            e->vy -= 0x180;
+        else
+            e->vy += 0x180;
+    }
+}
+#undef trailPoint
+#undef TRAIL_A
 
 POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
 {
@@ -1674,7 +1712,26 @@ void func_80102658(int arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102AA8);
+void func_80102AA8(void)
+{
+    GroundMarker *e;
+    int x, z;
+    int tx, tz;
+    s16 dx, dz;
+
+    e = MAP_VIEW->f9DC[MAP_VIEW->f9C8->f3];
+    e->state = MAP_VIEW->f9C8->f2;
+    e->left = MAP_VIEW->f9C8->f4;
+    e->life = MAP_VIEW->f9C8->f4;
+    x = MAP_VIEW->f9C8->f6 - 0x80;
+    tx = x * 128;
+    z = MAP_VIEW->f9C8->fA - 0x80;
+    tz = z * 128;
+    dx = tx - e->x;
+    dz = tz - e->z;
+    e->angles.vy = func_800A7BB8((s16)tx - e->x, (s16)tz - e->z);
+    e->speed = func_800A62F8(dx * dx + dz * dz) / (s16)MAP_VIEW->f9C8->f4;
+}
 
 void func_80102BFC(void)
 {
@@ -3331,9 +3388,73 @@ void func_80108E88(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801092BC);
+void func_801092BC(void)
+{
+    unsigned char t;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801093E8);
+    if (func_800DEE84(2) == 0) {
+        t = LIST_LEFT;
+        if (t == 1) {
+            D_80112DDC[1] = 4;
+            func_800DEDF0(2, 0x200000);
+            return;
+        }
+        if (t == 2) {
+            func_800DEBB8(0, 1);
+            D_80112DDC[0] = 0;
+            D_80112DDC[1] = 0;
+            func_80027538((int)D_80112E30);
+        }
+    } else {
+        ClearOTagR(VIEW_OT, 0x40);
+        setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
+        setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
+        func_801085F8(0);
+        func_80108874(1);
+    }
+}
+
+void func_801093E8(void)
+{
+    Unk800BCE50 *state;
+    int *rec;
+    int *t;
+    SecondaryStageTables *tables;
+    s32 **list;
+    int i;
+    int a;
+    int **objects;
+
+    if (D_80112C08[LIST_SEL].f4 == 0) {
+        D_80112DDC[1] = 5;
+        func_80108478(0);
+        return;
+    }
+    if (*(int *)(D_800BCE60 + 0x44) == 0) {
+        a = D_800BCE50->f60;
+        *(int *)(D_80112E30 + 0x4004) = a;
+        rec = (int *)relocateOffsetList(a);
+        state = D_800BCE50;
+        i = 0;
+        func_80027538(rec[3]);
+        func_800ECE38(rec[2], 0x10000);
+        func_80027538(rec[2]);
+        t = (int *)func_80027410(0x10000);
+        func_800AFD08(rec[0], (int)t);
+        tables = &state->secondary;
+        tables->records = (s32 **)relocateOffsetList((int)t);
+        for (; i < *t; i++) {
+            list = tables->records;
+            func_80027380(list[i], list[i] + 1, 6);
+        }
+        objects = D_800BCE5C;
+        tables->effects = (Unk800BCE50_C *)rec[1];
+        ((Ovl2Cam *)D_800BCE54)->f250[3] = (int)D_800BCE50->secondary.records;
+        *objects[0] |= 0x1C000;
+        *objects[2] = 0;
+        D_80112DDC[1] = 5;
+    }
+}
 
 void func_80109588(void)
 {
