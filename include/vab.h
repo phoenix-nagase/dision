@@ -11,6 +11,23 @@ extern unsigned int vabBodySize[];
 extern unsigned short vabCount;
 extern unsigned int vabSpuAddress[];
 
+typedef struct {
+    u8 priority, mode, volume, pan, center, shift, pad[16];
+    s16 sample;
+    u8 rest[8];
+} VmTone;
+
+typedef struct {
+    s8 count, bank, note, fine, volume, pan, prog, index;
+    s8 f8, f9, progVol, progPan, tone, vol, tpan, priority;
+    s8 center, shift, mode, pad;
+    s16 sequence, sample;
+    u16 voice;
+} VmState;
+
+/* The selection view starts at bank. Key-off addresses voice directly. */
+extern VmState bootVoiceState;
+
 typedef int (*VabAllocator)(int size, int address, int bank);
 extern int _SsVabOpenHeadWithMode(unsigned char *, short, VabAllocator, int);
 extern void _spu_setInTransfer(int);

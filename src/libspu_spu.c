@@ -234,7 +234,27 @@ void _spu_FsetRXX(int i, unsigned int v, int shr) {
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_FsetRXXa);
+int _spu_FsetRXXa(int reg, unsigned int addr)
+{
+    int index = reg;
+    unsigned short value;
+
+    if (D_801948FC && addr % D_80194904) {
+        addr += D_80194904;
+        addr &= ~D_80194908;
+    }
+
+    value = addr >> D_80194900;
+    switch (index) {
+    case -1:
+        return value;
+    case -2:
+        return addr;
+    default:
+        D_801948D8[index] = value;
+        return addr;
+    }
+}
 
 /* Reads SPU register i; unless shift is -1 the value is shifted left by D_80194900. */
 unsigned int _spu_FgetRXXa(int i, int shift) {

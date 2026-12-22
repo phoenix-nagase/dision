@@ -45,6 +45,21 @@ def ratan():
         yield round(math.atan((i + 3/8) / 1024) * 4096 / math.tau)
 
 
+def quarter_sine():
+    # LIBGTE folds the full turn into a closed 0..1024 quadrant.
+    return [round(4096 * math.sin(math.tau * i / 4096)) for i in range(1025)]
+
+
+def sqrt_mantissas():
+    # Q12 square roots of n/64. Positive truncation is exact with isqrt.
+    return [math.isqrt(n << 18) for n in range(64, 256)]
+
+
+def inverse_sqrt_mantissas():
+    # floor(4096 / sqrt(n/64)), also without floating point.
+    return [math.isqrt((1 << 30) // n) for n in range(64, 256)]
+
+
 def emit(declaration, values):
     print(f"{declaration}[] = {{")
     for i in range(0, len(values), 12):
@@ -57,8 +72,16 @@ if __name__ == "__main__":
         emit("u16 anglePairs", list(pairs()))
     elif sys.argv[1:] == ["--ratan"]:
         emit("s16 sdkAtanTable", list(ratan()))
+    elif sys.argv[1:] == ["--quarter"]:
+        # Both LIBGTE consumers declare 1026 halfwords. The last halfword
+        # is zero alignment and is never indexed by the quadrant folds.
+        emit("s16 sdkQuarterSine", quarter_sine() + [0])
+    elif sys.argv[1:] == ["--sqrt"]:
+        emit("s16 sqrtMantissas", sqrt_mantissas())
+    elif sys.argv[1:] == ["--rsqrt"]:
+        emit("s16 inverseSqrtMantissas", inverse_sqrt_mantissas())
     elif not sys.argv[1:]:
         for name, values in tables():
             emit(f"const s16 {name}", values)
     else:
-        sys.exit("usage: angle_tables.py [--pairs | --ratan]")
+        sys.exit("usage: angle_tables.py [--pairs | --ratan | --quarter | --sqrt | --rsqrt]")

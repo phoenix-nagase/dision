@@ -9,7 +9,7 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-extern s16 D_800B65C4[1026];   /* rsin_tbl */
+extern s16 sdkQuarterSine[1026];
 
 int rcos(int a0)
 {
@@ -19,12 +19,12 @@ int rcos(int a0)
     a0 &= 0xFFF;
     if (a0 < 0x801) {
         if (a0 < 0x401) {
-            return D_800B65C4[0x400 - a0];
+            return sdkQuarterSine[0x400 - a0];
         }
-        return -D_800B65C4[a0 - 0x400];
+        return -sdkQuarterSine[a0 - 0x400];
     }
     if (a0 < 0xC01) {
-        return -D_800B65C4[0xC00 - a0];
+        return -sdkQuarterSine[0xC00 - a0];
     }
-    return D_800B65C4[a0 - 0xC00];
+    return sdkQuarterSine[a0 - 0xC00];
 }

@@ -1,25 +1,11 @@
 #include "common.h"
 #include "vab.h"
 
-typedef struct {
-    u8 priority, mode, volume, pan, center, shift, pad[16];
-    s16 sample;
-    u8 rest[8];
-} VmTone;
-typedef struct {
-    s8 count, bank, note, fine, volume, pan, prog, index;
-    s8 f8, f9, progVol, progPan, tone, vol, tpan, priority;
-    s8 center, shift, mode, pad;
-    s16 sequence, sample;
-    u16 voice;
-} VmState;
 extern int D_801CDB3C;
 void _SsVmDoAllocate(void);
 void vmNoiseOn(u8);
 u16 note2pitch2(u16, u16);
 void _SsVmKeyOnNow(int, u16);
-/* The selection view starts at bank. Key-off addresses voice directly. */
-extern VmState bootVoiceState;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(VmProgram) == 16, "program stride");
 _Static_assert(sizeof(VmTone) == 32, "tone stride");

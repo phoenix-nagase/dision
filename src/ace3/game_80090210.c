@@ -1301,7 +1301,7 @@ int func_80092014(VECTOR *a0, VECTOR *a1)
     {
         x <<= y - 0x18;
     }
-    x = D_800B6DD4[x - 0x40];
+    x = sqrtMantissas[x - 0x40];
     y = (0x1F - y) >> 1;
     x = (x << y) >> 12;
     return bx / x;

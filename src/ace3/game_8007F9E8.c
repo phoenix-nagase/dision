@@ -2163,7 +2163,7 @@ int func_80083D88(int a0)
         a0 >>= 0x18 - n;
     else
         a0 <<= n - 0x18;
-    a0 = D_800B6DD4[a0 - 0x40];
+    a0 = sqrtMantissas[a0 - 0x40];
     n = (0x1F - n) >> 1;
     return (a0 << n) >> 12;
 }
@@ -2220,7 +2220,7 @@ s32 worldDistance(void *arg0, void *arg1)
         x >>= 0x18 - y;
     else
         x <<= y - 0x18;
-    x = D_800B6DD4[x - 0x40];
+    x = sqrtMantissas[x - 0x40];
     y = (0x1F - y) >> 1;
     return ((x << y) >> 12) << shift;
 }
@@ -2247,7 +2247,7 @@ int func_80083F40(int a0, int a1, int a2)
         a0 >>= 0x18 - n;
     else
         a0 <<= n - 0x18;
-    a0 = D_800B6DD4[a0 - 0x40];
+    a0 = sqrtMantissas[a0 - 0x40];
     n = (0x1F - n) >> 1;
     return (a0 << n) >> 12;
 }

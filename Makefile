@@ -174,12 +174,12 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # the LIBC2 comparison routines need the CDK build below.
 # These units own their tentative definitions in BSS.
 SDK_STORAGE := sound_rows pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
-               spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer libsnd_vm_init libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
+               spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer vab_count libsnd_ssinit gpu_queue iso_cache ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=
 
-MAIN_SDK    := libsnd_ssinit libsnd_vm_n2p libsnd_sscall libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_sca libspu_s_m_m libspu_s_m_int libspu_s_m_f libspu_s_w0 libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
+MAIN_SDK    := libsnd_ssinit libsnd_vm_n2p libsnd_sscall libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_sca libspu_s_m_m libspu_s_m_int libspu_s_m_f libspu_s_w0 libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
                libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
 ACE3_SDK    := libspu_s_sra libspu_s_sca libspu_s_srd libspu_s_w0 libspu_s_crwa libspu_s_m_util libpad_padportd libpad_padif libpress_build libpad_padmain libpad_padseqd libpad_waitrc2 libspu_s_sr libspu_s_srv libspu_s_stm libspu_s_stsa \
                libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3 libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libetc_vsync libgpu_e03 libc2_memchr libc2_memset libc2_rand libcard_card libcd_bios libcd_cdread libcd_event libcd_s_002 libetc_intr libetc_intr_dma libetc_intr_vb libgpu_e04 libgpu_p01 libgpu_p08 libgpu_p35 libgte_geo_00 libgte_geo_01 libpress_libpress libsnd_ut_roff libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_800A2D28 obj_800AD398 libcd_sys libcd_iso9660 libc2_memcpy libgpu_tmd libgpu_sys libspu_s_ini libspu_spu libapi_pad libpad_padentry libapi_counter libspu_sr_gaks
@@ -196,13 +196,15 @@ $(SDK_OBJS): ASSEMBLER := gas
 CDK_SDK     := libspu_s_sca libspu_spu libspu_s_sk libspu_s_ini libcd_sys libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
                libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts
 CDK_ACE3    := libcd_cdread libspu_s_sra libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
-CDK_MAIN    := libsnd_ssinit libsnd_vm_n2p libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libspu_s_m_int libspu_s_m_f libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
+CDK_MAIN    := libsnd_ssinit libsnd_vm_n2p libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libspu_s_m_int libspu_s_m_f libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
 # The pitch converters use CDK with ASPSX division checks.
 PITCH_OBJS  := $(BUILD)/src/ace3/libspu_s_n2p.c.o $(BUILD)/src/libspu_s_n2p.c.o
 CDK_OBJS    := $(PITCH_OBJS) $(CDK_MAIN:%=$(BUILD)/src/%.c.o) \
                $(CDK_ACE3:%=$(BUILD)/src/ace3/%.c.o) $(CDK_SDK:%=$(BUILD)/src/%.c.o) $(CDK_SDK:%=$(BUILD)/src/ace3/%.c.o)
 $(CDK_OBJS): COMPILER := gcc-2.7.2-cdk
 $(CDK_OBJS): CC1FLAGS += -mmips-as
+# These integer loops need the SDK hard-float register allocation.
+$(BUILD)/src/libsnd_vm_init.c.o $(BUILD)/src/libsnd_vm_seq.c.o: CC1FLAGS += -mhard-float
 # MIDIREAD uses the SDK address form and reloads both loop pointers.
 $(BUILD)/src/libsnd_sscall.c.o $(BUILD)/src/libsnd_midiread.c.o: CC1FLAGS += -mmips-as
 # PAD command setters load the return and phase constants separately.
@@ -244,6 +246,13 @@ $(BUILD)/src/ace3/game_8002A2C0.c.o: $(BUILD)/angle_tables.inc
 $(BUILD)/angle_tables.inc: scripts/angle_tables.py
 	@mkdir -p $(dir $@)
 	$(PYTHON) $< > $@.tmp && mv $@.tmp $@
+
+$(BUILD)/src/ace3/gte_quarter.c.o: $(BUILD)/gte_quarter.inc
+$(BUILD)/src/ace3/gte_sqrt.c.o: $(BUILD)/gte_sqrt.inc
+$(BUILD)/src/ace3/gte_rsqrt.c.o: $(BUILD)/gte_rsqrt.inc
+$(BUILD)/gte_%.inc: scripts/angle_tables.py
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< --$* > $@.tmp && mv $@.tmp $@
 
 $(BUILD)/src/ace3/angle_pairs.c.o: $(BUILD)/angle_pairs.inc
 $(BUILD)/angle_pairs.inc: scripts/angle_tables.py
