@@ -86,6 +86,7 @@ segments:
       - [0x14370, .rodata, game_80056AC8]
       - [0x143CC, pad]  # align the following object to eight bytes
       - [0x143D0, .rodata, game_800581C4]
+      - [0x14598, .rodata, game_8005F124]
       - [0x145C8, .rodata, game_80068454]
       - [0x14630, .rodata, game_8006CCE0]
       - [0x146E0, .rodata, game_80073928]
@@ -131,6 +132,9 @@ segments:
       - [0x3DC38, c, game_8004DC38]
       - [0x46AC8, c, game_80056AC8]
       - [0x481C4, c, game_800581C4]
+      # Grid code owns the two small-data origins. Earlier submission
+      # code addresses both externally. The exact object edge is provisional.
+      - [0x4F124, c, game_8005F124]
       - [0x58454, c, game_80068454]
       - [0x5CCE0, c, game_8006CCE0]
       - [0x63928, c, game_80073928]
@@ -318,8 +322,8 @@ segments:
       - [0xA0F10, .data, game_80039230]
       - [0xA1054, data]
       - [0xA2124, .data, game_8004DC38]
-      - [0xA2418, data]
-      - [0xA2C18, .data, game_800581C4]
+      - [0xA2418, .data, mission_cues]
+      - [0xA2C18, .data, game_8005F124]
       - [0xA2C48, data]
       - [0xA2C80, .data, game_80068454]
       - [0xA2D1C, .data, aircraft_specs]
@@ -363,6 +367,7 @@ segments:
       - {start: 0xACC2C, type: .sdata, name: game_800399D4, linker_section_order: .data}
       - [0xACC90, data]
       - {start: 0xACDA4, type: .sdata, name: game_800581C4, linker_section_order: .data}
+      - {start: 0xACDCC, type: .sdata, name: game_8005F124, linker_section_order: .data}
       - [0xACDDC, data]
       - {start: 0xACE28, type: .sdata, name: game_80073928, linker_section_order: .data}
       - [0xACE30, data]

@@ -97,7 +97,7 @@ Unk800BD030 *D_800BD030;
 Unk800BD020 *D_800BD020;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BCEF8 *D_800BCEF8;
-extern Unk800B29F4 *D_800B29F4[];
+extern Track *missionCueLists[61];
 s32 D_800BCEA8;
 Unk800BD034 *D_800BD034;
 s32 D_800BD024;
@@ -631,8 +631,6 @@ void func_8004F4D8(s32 arg0)
 extern Unk800BD080 *D_800BD080;
 extern s32 D_800B2028[];
 extern s32 D_800B2038[];
-/* The two shorts at +0x10 of a D_800BCF44 record, which the shared struct leaves as padding. */
-typedef struct { char pad0[0x10]; s16 f10; s16 f12; } Unk800BCF44_10;
 
 /* The per-object slot numbers at +8 of D_800BD080, which the shared struct declares as one byte. */
 typedef struct { char pad0[8]; u8 f8[0x40]; } Unk800BD080_8;
@@ -652,7 +650,7 @@ s32 func_8004F570(s32 arg0)
             p->f3D = 0xFF;
         }
         p->f3E = 1;
-        p->f40 = ((Unk800BCF44_10 *)w)->f12 + (((Unk800BCF44_10 *)w)->f10 - (w->f1 - 0x16));
+        p->f40 = w->f12 + (w->f10 - (w->f1 - 0x16));
         if (~D_800C6FD0[arg0] & 0x800000) {
             s32 fl = D_800BD080->fC8[((Unk800BD080_8 *)D_800BD080)->f8[arg0]].f6C;
 
@@ -674,7 +672,7 @@ s32 func_8004F570(s32 arg0)
         p->f61 = 0;
         return 0;
     }
-    if (p->f40 > ((Unk800BCF44_10 *)w)->f12) {
+    if (p->f40 > w->f12) {
         return 0;
     }
     o->f5 |= 8;
@@ -713,7 +711,7 @@ s32 func_8004F570(s32 arg0)
         p->f3E = 3;
     }
     if (p->f3E == 1) {
-        if (p->f40 <= ((Unk800BCF44_10 *)w)->f12) {
+        if (p->f40 <= w->f12) {
             p->f3E = 2;
             lvl = D_800BCE60->difficulty & 3;
             ang = (rand() & 0x3FFF) - 0x2000;
@@ -3638,7 +3636,7 @@ s32 func_80056A54(s32 arg0, s32 arg1)
 {
     func_8002C71C(0);
     if (arg1 != 0xFF) {
-        Unk800B29F4 *p = D_800B29F4[arg0];
+        Track *p = missionCueLists[arg0];
         func_8002C8D8(&p[arg1], 1, func_80056A44);
         return arg1;
     }

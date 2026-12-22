@@ -264,6 +264,7 @@ void drawFlightHud(Unk80063E4C *arg0);
 extern int func_8005E460(int, int, int);
 extern void func_8005E7EC(int arg0, int arg1, int arg2);
 void buildRangeThresholds(int, int, s16 *);
+extern u_long *func_8005E6DC(Unk800BCE54_244 *, TerrainGrid *, u_long *, u_long *);
 extern void func_8005F90C(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid *grid);
 extern void func_80060CB8(TerrainGrid *grid);
 extern void func_80061534(TerrainGrid *grid);

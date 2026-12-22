@@ -2073,3 +2073,36 @@ rectangles both use inclusive end coordinates. The blend argument
 selects the texture page blend bits. The palette is 0x55A. The packet
 links into the second ordering-table entry. For a host renderer, keep
 that table address distinct from the 24-bit links stored in packets.
+
+### Terrain submission and grid ownership
+
+`8005E6DC` starts the cell list in the caller's packet buffer. The list
+builder terminates it with flag 0x200000 and returns the following address.
+That address becomes the first primitive cursor. The draw routine reads
+the list from its start, uses two temporary rows of 32 screen coordinates,
+and advances the cursor. A final two-word draw mode packet links into
+ordering-table slot 0xFFE. The caller stores the resulting cursor.
+
+The scratchpad at 0x1F800000 holds pointers into those temporary rows.
+Their lifetime ends on return. The three translation words at offset 0x14
+end immediately before the projected points, so a host implementation
+must avoid copying a padded four-word vector across that boundary.
+
+The grid routines use GP-relative accesses to both terrain origins,
+while submission uses full addresses. Splitting before the grid tests at
+8005F124 reproduces both forms and places the grid diagnostic string
+after the strip packet. The exact original object boundary remains open.
+
+### Mission cues and menu stream records
+
+`80056A54` stops playback, then uses the mission and cue indices to locate
+a 12-byte Track unless the cue is 0xFF. The 61 pointers at 800B29F4
+select among 125 records. All next pointers are null. The completion
+callback sets the flag at 800BD01C. The 0xFF path has no defined result
+in the current C reconstruction.
+
+A separate small-data pointer at 800BCD94 identifies 31 records starting
+at 800B2AE8. The menu stream paths index these by the byte at offset
+0x3A8 of the game state. The first short selects the stream, and the
+second is tested against 1. The two handler arrays immediately following
+these records are referenced separately from 800B0184 and 800B0194.
