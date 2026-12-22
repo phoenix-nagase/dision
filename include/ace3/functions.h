@@ -254,7 +254,7 @@ void restoreStreamScreen(void);
 extern void resetSavedPose(void);
 extern void func_8005C270(void);
 void func_8003B7B0(s32, s32, s32, s32, SPRT *, s32);
-void func_8005C680(HudState *arg0, u_long *arg1, void *arg2);
+void func_8005C680(HudState *arg0, u_long *arg1, HudPackets *arg2);
 void func_8005CB48(HudState *arg0, u_long *arg1, AltitudePackets *arg2);
 void func_8005D000(HudState *arg0, u_long *arg1, SPRT *arg2);
 void func_8005D468(HudState *arg0, u_long *arg1, SPRT *arg2);

@@ -700,7 +700,45 @@ u32 *func_80059BD8(Unk800BD054 *ctx, u32 *p, u32 *ot)
     return p + 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_80059E1C);
+u32 *func_80059E1C(Unk800BD054 *ctx, u32 *p, u32 *ot)
+{
+    int set = ctx->f9F;
+    int scale = ctx->f12[set][ctx->f10].f6[2];
+    short w = 256 / scale;
+    short h = 280 / scale;
+    int clut = 0;
+    int tpage = 0;
+    unsigned char u, v;
+    short top = 100;
+    short left = 0x20;
+    short width = 0x100;
+    short height = 0x118;
+
+    u = (u8)ctx->f12[set][ctx->f10].f6[0] - w / 2;
+    v = (u8)ctx->f12[set][ctx->f10].f6[1] - h / 2;
+    switch (set) {
+    case 0:
+        tpage = 0x8C;
+        clut = 0x4630;
+        break;
+    case 1:
+        tpage = 0x8E;
+        clut = 0x46B0;
+        break;
+    }
+    p[1] = 0x808080;
+    p[2] = (top << 16) | left;
+    p[3] = (clut << 16) | (v << 8) | u;
+    p[4] = (top << 16) | (left + width);
+    p[5] = (tpage << 16) | (v << 8) | (u + w - 1);
+    p[6] = ((height + top) << 16) | left;
+    p[7] = ((v + h - 1) << 8) | u;
+    p[8] = ((height + top) << 16) | (left + width);
+    p[9] = ((v + h - 1) << 8) | (u + w - 1);
+    setPolyFT4(p);
+    addPrim(&ot[3], p);
+    return p + 10;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005A034);
 
@@ -1554,7 +1592,62 @@ void initHudPackets(HudPackets *p)
     setaddr(&p->quads[1], &p->sprites[0]);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005C680);
+void func_8005C680(HudState *h, u_long *ot, HudPackets *p)
+{
+    SPRT *sprite;
+    POLY_F4 *a, *b;
+    s32 value;
+    s32 x;
+    s32 i;
+    s32 angle;
+    s32 y;
+
+    sprite = p->sprites + 1;
+    x = 64;
+    value = (h->f8 * 28) >> 12;
+    for (i = 0; i < 4; i++) {
+        func_8003B7B0(value % 10, x, 137, 1, sprite, h->color);
+        value /= 10;
+        addPrim(ot, sprite);
+        if (!value)
+            break;
+        x -= 10;
+        sprite++;
+    }
+    y = 137;
+    x = 20;
+    b = &p->quads[1];
+    p->sprites[0].r0 = h->r;
+    p->sprites[0].g0 = h->g;
+    p->sprites[0].b0 = h->b;
+    a = &p->quads[0];
+    angle = (h->f8 << 2) & 0x3FFF;
+    a->r0 = b->r0 = h->lineR;
+    a->g0 = b->g0 = h->lineG;
+    a->b0 = b->b0 = h->lineB;
+
+    value = (angleSinTable[(angle - 0x600) & 0x3FFF] * 37) >> 16;
+    a->x0 = value + x;
+    b->x0 = x - value;
+    value = -(angleSinTable[((angle - 0x600) & 0x3FFF) + 0x1000] * 37) >> 16;
+    a->y0 = value + y;
+    b->y0 = y - value;
+    value = (angleSinTable[angle] * 37) >> 16;
+    a->x1 = value + x;
+    b->x1 = x - value;
+    value = -(angleSinTable[angle + 0x1000] * 37) >> 16;
+    a->y1 = value + y;
+    b->y1 = y - value;
+    a->x2 = b->x2 = x;
+    a->y2 = b->y2 = y;
+    value = (angleSinTable[(angle + 0x600) & 0x3FFF] * 37) >> 16;
+    a->x3 = value + x;
+    b->x3 = x - value;
+    value = -(angleSinTable[((angle + 0x600) & 0x3FFF) + 0x1000] * 37) >> 16;
+    a->y3 = value + y;
+    b->y3 = y - value;
+    addPrims(ot, a, p->sprites);
+}
 
 void initAltitudePackets(AltitudePackets *packets)
 {
