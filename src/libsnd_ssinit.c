@@ -1,13 +1,11 @@
 #include "common.h"
+#include "midi_track.h"
 
 u16 bootVoiceDefaults[8] = {0, 0, 0x1000, 0x3000, 0xBF, 0, 0, 0};
 u16 bootSpuDefaults[16] = {0x3FFF, 0x3FFF};
 
 /* Clear each row from the last slot back to the first. */
 extern unsigned int soundInitRows[32][16];
-extern int D_801CDB44;
-extern u32 D_801CDB40;
-extern int D_801CDB3C;
 extern void _SsVmInit(int);
 
 void _SsInit(void)
@@ -36,7 +34,7 @@ void _SsInit(void)
         }
     }
 
-    D_801CDB44 = 0x3C;
-    D_801CDB40 = 0;
-    D_801CDB3C = 0;
+    soundTickRate = 0x3C;
+    activeSequenceMask = 0;
+    soundManagerBusy = 0;
 }

@@ -3,7 +3,7 @@
 
 void _SsSndReplay(short seq, short track)
 {
-    MidiTrack *p = (MidiTrack *)D_801CDB48[seq] + track;
+    MidiTrack *p = sequenceTracks[seq] + track;
     p->playing = 1;
-    ((MidiTrack *)D_801CDB48[seq])[track].flags &= ~8;
+    sequenceTracks[seq][track].flags &= ~8;
 }

@@ -6,12 +6,8 @@
 extern int SpuInitMalloc(int, SpuBlock *);
 extern SpuBlock bootSpuBlocks[];
 extern void _SsVmFlush(void);
-extern u16 D_801CEB78;
-extern u16 D_801CE3D0, D_801CE3D2, D_801CE3D4, D_801CE3D6;
-extern u16 D_801CE3D8, D_801CE3DA, D_801CEAD8;
 extern s8 D_801CEC08;
-extern s16 D_801CEBC0, D_801CEBC2;
-extern SpuReverbDepth D_801CEAE0;
+extern SpuReverbDepth bootReverbDepth;
 
 void _SsVmInit(int voices)
 {
@@ -20,7 +16,7 @@ void _SsVmInit(int voices)
     SpuVoiceAttr attr;
 
     _spu_setInTransfer(0);
-    D_801CEB78 = 0;
+    voiceReleaseOffset = 0;
     SpuInitMalloc(32, bootSpuBlocks);
     for (i = 0; i < SOUND_VOICES * 8; i++)
         ((u16 *)voiceRegisters)[i] = 0;
@@ -31,9 +27,9 @@ void _SsVmInit(int voices)
         vabState[i] = VAB_FREE;
     count = (s8)voices;
     if (count >= SOUND_VOICES || count < 0)
-        D_801CEBD4 = SOUND_VOICES;
+        voiceLimit = SOUND_VOICES;
     else
-        D_801CEBD4 = count;
+        voiceLimit = count;
 
     attr.mask = 0x60093;
     attr.volume.left = 0;
@@ -42,7 +38,7 @@ void _SsVmInit(int voices)
     attr.addr = 0x1000;
     attr.adsr1 = 0x80FF;
     attr.adsr2 = 0x4000;
-    for (i = 0; i < D_801CEBD4; i++) {
+    for (i = 0; i < voiceLimit; i++) {
         soundVoices[i].f2 = SOUND_VOICES;
         soundVoices[i].f0 = 255;
         soundVoices[i].f1D = 0;
@@ -70,19 +66,19 @@ void _SsVmInit(int voices)
         D_801CEBF0 = i;
         _SsVmKeyOffNow(1);
     }
-    D_801CEAE0.mask = 0;
-    D_801CEAE0.left = 0x3FFF;
-    D_801CEAE0.right = 0x3FFF;
-    D_801CEAE0.mode = 0;
-    D_801CE3D0 = 0;
-    D_801CE3D2 = 0;
-    D_801CEAD8 = 0;
-    D_801CE3D4 = 0;
-    D_801CE3D6 = 0;
-    D_801CE3D8 = 0;
-    D_801CE3DA = 0;
+    bootReverbDepth.mask = 0;
+    bootReverbDepth.left = 0x3FFF;
+    bootReverbDepth.right = 0x3FFF;
+    bootReverbDepth.mode = 0;
+    pendingKeyOnLow = 0;
+    pendingKeyOnHigh = 0;
+    pendingKeyOffLow = 0;
+    voiceReverbLow = 0;
+    voiceReverbHigh = 0;
+    pendingNoiseLow = 0;
+    pendingNoiseHigh = 0;
     D_801CEC08 = 0;
-    D_801CEBC0 = 0;
-    D_801CEBC2 = 128;
+    voiceMono = 0;
+    vabProgramLimit = 128;
     _SsVmFlush();
 }

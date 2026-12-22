@@ -1,7 +1,7 @@
 #include "common.h"
+#include "midi_track.h"
 #include "vab.h"
 
-extern int D_801CDB3C;
 void _SsVmDoAllocate(void);
 void vmNoiseOn(u8);
 u16 note2pitch2(u16, u16);
@@ -19,11 +19,11 @@ s16 SsUtKeyOnV(short ch, short bank, short prog, short tone, short note, short f
     s16 index, toneId;
     s16 toneIndex;
 
-    if (D_801CDB3C == 1)
+    if (soundManagerBusy == 1)
         return -1;
-    D_801CDB3C = 1;
+    soundManagerBusy = 1;
     if ((u16)ch >= SOUND_VOICES || _SsVmVSetUp(bank, prog)) {
-        D_801CDB3C = 0;
+        soundManagerBusy = 0;
         return -1;
     }
     bootVoiceState.sequence = 33;
@@ -40,11 +40,11 @@ s16 SsUtKeyOnV(short ch, short bank, short prog, short tone, short note, short f
         bootVoiceState.pan = 127 - left * 64 / right;
         bootVoiceState.volume = right;
     }
-    bootVoiceState.progVol = D_801CEBC4[prog].volume;
-    bootVoiceState.progPan = D_801CEBC4[prog].pan;
-    bootVoiceState.count = D_801CEBC4[prog].tones;
+    bootVoiceState.progVol = selectedPrograms[prog].volume;
+    bootVoiceState.progPan = selectedPrograms[prog].pan;
+    bootVoiceState.count = selectedPrograms[prog].tones;
     toneIndex = bootVoiceState.index * 16 + bootVoiceState.tone;
-    t = (VmTone *)(toneIndex * sizeof(VmTone) + (unsigned long)D_801CEBD0);
+    t = (VmTone *)(toneIndex * sizeof(VmTone) + (unsigned long)selectedTones);
     bootVoiceState.priority = t->priority;
     bootVoiceState.sample = t->sample;
     bootVoiceState.vol = t->volume;
@@ -53,7 +53,7 @@ s16 SsUtKeyOnV(short ch, short bank, short prog, short tone, short note, short f
     bootVoiceState.shift = t->shift;
     bootVoiceState.mode = t->mode;
     if (bootVoiceState.sample == 0) {
-        D_801CDB3C = 0;
+        soundManagerBusy = 0;
         return -1;
     }
     bootVoiceState.voice = ch;
@@ -73,7 +73,7 @@ s16 SsUtKeyOnV(short ch, short bank, short prog, short tone, short note, short f
         vmNoiseOn(ch);
     else
         _SsVmKeyOnNow(1, note2pitch2(note, fine));
-    D_801CDB3C = 0;
+    soundManagerBusy = 0;
     return ch;
 }
 
@@ -81,17 +81,17 @@ int SsUtKeyOffV(s16 ch)
 {
     int result;
 
-    if (D_801CDB3C == 1) {
+    if (soundManagerBusy == 1) {
         result = -1;
     } else {
-        D_801CDB3C = 1;
+        soundManagerBusy = 1;
         if ((u16)ch >= SOUND_VOICES) {
-            D_801CDB3C = 0;
+            soundManagerBusy = 0;
             result = -1;
         } else {
             D_801CEBF0 = ch;
             _SsVmKeyOffNow(0);
-            D_801CDB3C = 0;
+            soundManagerBusy = 0;
             result = 0;
         }
     }

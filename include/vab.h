@@ -36,8 +36,17 @@ extern void _spu_setInTransfer(int);
 typedef struct {
     u8 tones, volume, f2, f3, pan, pad5[3], index, pad9[7];
 } VmProgram;
-extern VmProgram *D_801CEBC4;
-extern u8 *D_801CEBD0;
+
+extern VmProgram *vabProgramTables[VAB_SLOTS];
+extern u8 *vabHeaders[VAB_SLOTS];
+extern u16 voiceReleaseOffset;
+extern u8 *vabToneTables[VAB_SLOTS];
+extern s16 voiceMono;
+extern s16 vabProgramLimit;
+extern VmProgram *selectedPrograms;
+extern u8 *selectedVabHeader;
+extern u8 *selectedTones;
+extern s8 voiceLimit;
 int _SsVmVSetUp(short, short);
 
 /* The boot voice manager advances by 54 bytes in both setup and flush. */
@@ -57,12 +66,26 @@ typedef struct {
 
 extern SoundVoice soundVoices[SOUND_VOICES];
 extern u16 D_801CEBF0;
-extern s8 D_801CEBD4;
 extern void _SsVmKeyOffNow(int);
+extern u16 pendingKeyOnLow;
+extern u16 pendingKeyOnHigh;
+extern u16 voiceReverbLow;
+extern u16 voiceReverbHigh;
+extern u16 pendingNoiseLow;
+extern u16 pendingNoiseHigh;
+extern u16 pendingKeyOffLow;
+extern u16 pendingKeyOffHigh;
 extern u8 voiceDirty[SOUND_VOICES];
 extern u16 voiceRegisters[SOUND_VOICES][8];
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(VmState) == 26, "selection extent");
+_Static_assert(__builtin_offsetof(VmState, bank) == 1, "selection bank");
+_Static_assert(__builtin_offsetof(VmState, note) == 2, "pitch view");
+_Static_assert(__builtin_offsetof(VmState, index) == 7, "program index");
+_Static_assert(__builtin_offsetof(VmState, sequence) == 20, "sequence selector");
+_Static_assert(__builtin_offsetof(VmState, sample) == 22, "sample identifier");
+_Static_assert(__builtin_offsetof(VmState, voice) == 24, "current voice");
 _Static_assert(sizeof(SoundVoice) == 54, "voice stride");
 _Static_assert(__builtin_offsetof(SoundVoice, sequence) == 16, "sequence selector");
 _Static_assert(__builtin_offsetof(SoundVoice, f34) == 52, "last halfword");

@@ -6,14 +6,14 @@ void resetVoiceReleaseOffset(void);
 
 void _SsSndStop(short seq, short track)
 {
-    MidiTrack *p = (MidiTrack *)D_801CDB48[seq] + track;
+    MidiTrack *p = sequenceTracks[seq] + track;
     int i;
 
     p->flags &= ~1;
-    ((MidiTrack *)D_801CDB48[seq])[track].flags &= ~2;
-    ((MidiTrack *)D_801CDB48[seq])[track].flags &= ~8;
-    ((MidiTrack *)D_801CDB48[seq])[track].flags &= ~0x400;
-    ((MidiTrack *)D_801CDB48[seq])[track].flags |= 4;
+    sequenceTracks[seq][track].flags &= ~2;
+    sequenceTracks[seq][track].flags &= ~8;
+    sequenceTracks[seq][track].flags &= ~0x400;
+    sequenceTracks[seq][track].flags |= 4;
     _SsVmSeqKeyOff((short)(seq | ((u16)track << 8)));
     resetVoiceReleaseOffset();
     p->playing = 0;

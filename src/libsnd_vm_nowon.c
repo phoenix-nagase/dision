@@ -2,11 +2,6 @@
 #include "vab.h"
 #include "midi_track.h"
 
-extern u8 *D_801CEBCC;
-extern s16 D_801CEBC0;
-extern u16 D_801CE3D0, D_801CE3D2, D_801CE3D4, D_801CE3D6;
-extern u16 D_801CE3D8, D_801CE3DA, D_801CEAD8, D_801CEADA;
-
 void _SsVmKeyOnNow(int unused, u16 pitch)
 {
     u32 pan, lvol, rvol, left, right;
@@ -15,10 +10,10 @@ void _SsVmKeyOnNow(int unused, u16 pitch)
     MidiTrack *track;
 
     offset = (s16)bootVoiceState.voice * 8;
-    master = D_801CEBCC[24] * 0x3FFF;
+    master = selectedVabHeader[24] * 0x3FFF;
     lvol = bootVoiceState.volume * master / (127 * 127);
     rvol = lvol * bootVoiceState.progVol * bootVoiceState.vol / (127 * 127);
-    track = (MidiTrack *)D_801CDB48[bootVoiceState.sequence & 255] + ((bootVoiceState.sequence & 0xFF00) >> 8);
+    track = sequenceTracks[bootVoiceState.sequence & 255] + ((bootVoiceState.sequence & 0xFF00) >> 8);
     lvol = rvol;
     if (bootVoiceState.sequence != 33) {
         lvol = rvol * (u16)track->left / 127;
@@ -42,7 +37,7 @@ void _SsVmKeyOnNow(int unused, u16 pitch)
         right = right * pan / 63;
     else
         left = left * (127 - pan) / 63;
-    if (D_801CEBC0 == 1) {
+    if (voiceMono == 1) {
         if (left < right)
             left = right;
         else
@@ -65,16 +60,16 @@ void _SsVmKeyOnNow(int unused, u16 pitch)
         high = 1 << ((s16)bootVoiceState.voice - 16);
     }
     if (bootVoiceState.mode & 4) {
-        D_801CE3D4 |= low;
-        D_801CE3D6 |= high;
+        voiceReverbLow |= low;
+        voiceReverbHigh |= high;
     } else {
-        D_801CE3D4 &= ~low;
-        D_801CE3D6 &= ~high;
+        voiceReverbLow &= ~low;
+        voiceReverbHigh &= ~high;
     }
-    D_801CE3D8 &= ~low;
-    D_801CE3DA &= ~high;
-    D_801CE3D0 |= low;
-    D_801CE3D2 |= high;
-    D_801CEAD8 &= ~D_801CE3D0;
-    D_801CEADA &= ~D_801CE3D2;
+    pendingNoiseLow &= ~low;
+    pendingNoiseHigh &= ~high;
+    pendingKeyOnLow |= low;
+    pendingKeyOnHigh |= high;
+    pendingKeyOffLow &= ~pendingKeyOnLow;
+    pendingKeyOffHigh &= ~pendingKeyOnHigh;
 }

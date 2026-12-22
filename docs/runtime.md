@@ -3140,6 +3140,25 @@ The driver checks the bank range and the program upper bound. It assumes
 a nonnegative program number, so validate that before indexing external
 bank data on a host.
 
+The boot sequence table at 801CDB48 has 32 pointers, one per bit
+of activeSequenceMask. Each row contains tracks with a 176-byte
+console stride. In _SsSndPause the playing byte belongs to the
+track selected before key-off. The flag update looks up the row
+again after the call. Keep this order if callbacks can change rows.
+
+The 16 VAB slots use separate program, header and tone pointer arrays.
+_SsVmVSetUp selects all three after checking the bank and program.
+The bank, pitch, sequence, sample and voice views share one 26-byte
+selection at 801CEBD8. The sample at +22 is a signed halfword.
+Keep interior pointers relative to this selection when adapting
+the code to a host.
+
+_SsVmFlush combines each low mask with the low byte of its high
+half for voices 16 through 23. It applies key-off before key-on,
+then reverb and noise. A flush clears the pending key and noise
+masks. Reverb persists. The reverb depth prefix initialized at
+801CEAE0 occupies 12 bytes. Its following bytes remain unassigned.
+
 SsSeqCalledTbyT shares the voice manager's busy flag with SsUtKeyOnV.
 It flushes once before scanning the active sequences. Track callbacks
 can change flags, so each subsequent decision reads the current flags.

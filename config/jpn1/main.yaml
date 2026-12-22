@@ -260,12 +260,27 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x801CB694, name: after_cd_timeout}
       - {start: 0x74F88, type: .bss, vram: 0x801CB6A8, name: iso_cache}
       - {start: 0x74F88, type: bss, vram: 0x801CDAA8, name: after_iso_cache}
-      - {start: 0x74F88, type: .bss, vram: 0x801CDBC8, name: sound_rows}
-      - {start: 0x74F88, type: bss, vram: 0x801CE3C8, name: after_sound_clear}
+      - {start: 0x74F88, type: .bss, vram: 0x801CDB3C, name: sequence_state}
+      - {start: 0x74F88, type: .bss, vram: 0x801CDB48, name: sound_rows}
+      - {start: 0x74F88, type: .bss, vram: 0x801CE3C8, name: sequence_limits}
+      - {start: 0x74F88, type: bss, vram: 0x801CE3CC, name: after_sound_clear}
+      - {start: 0x74F88, type: .bss, vram: 0x801CE3D0, name: voice_masks}
+      - {start: 0x74F88, type: bss, vram: 0x801CE3DC, name: after_voice_masks}
       - {start: 0x74F88, type: .bss, vram: 0x801CE3E0, name: voice_state}
       - {start: 0x74F88, type: bss, vram: 0x801CE908, name: after_voice_state}
       - {start: 0x74F88, type: .bss, vram: 0x801CE910, name: voice_registers}
       - {start: 0x74F88, type: bss, vram: 0x801CEA90, name: after_voice_registers}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEAD8, name: voice_key_off}
+      - {start: 0x74F88, type: bss, vram: 0x801CEADC, name: after_voice_key_off}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEAE0, name: boot_reverb}
+      - {start: 0x74F88, type: bss, vram: 0x801CEAEC, name: after_boot_reverb}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEAF8, name: vab_tables}
+      - {start: 0x74F88, type: bss, vram: 0x801CEB7C, name: after_release_offset}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEB80, name: vab_tones}
+      - {start: 0x74F88, type: bss, vram: 0x801CEBC8, name: after_vab_tables}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEBCC, name: vab_selection}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEBD8, name: voice_selection}
+      - {start: 0x74F88, type: bss, vram: 0x801CEBF4, name: after_voice_selection}
       - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: vab_state}
       - {start: 0x74F88, type: bss, vram: 0x801CEC08, name: before_vab_sizes}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: vab_sizes}

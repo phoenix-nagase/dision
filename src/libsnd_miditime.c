@@ -3,7 +3,7 @@
 
 int _SsReadDeltaValue(short seq, short track)
 {
-    MidiTrack *p = (MidiTrack *)D_801CDB48[seq] + track;
+    MidiTrack *p = sequenceTracks[seq] + track;
     unsigned int value;
     unsigned int byte;
     int delta;

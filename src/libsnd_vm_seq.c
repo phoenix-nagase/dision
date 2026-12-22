@@ -4,8 +4,6 @@
 
 extern unsigned int D_801946B8;
 extern short D_801CEBEC[];
-extern u8 *D_801CEBCC;
-extern s16 D_801CEBC0;
 
 int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
 {
@@ -17,7 +15,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
     u8 pan;
     u16 l, r;
 
-    track = (MidiTrack *)D_801CDB48[sequence & 255] + ((sequence & 0xFF00) >> 8);
+    track = sequenceTracks[sequence & 255] + ((sequence & 0xFF00) >> 8);
     track->left = left;
     track->right = right;
     if ((u16)track->left >= 127)
@@ -25,7 +23,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
     if ((u16)track->right >= 127)
         track->right = 127;
 
-    for (i = 0; i < D_801CEBD4; i++) {
+    for (i = 0; i < voiceLimit; i++) {
         if (D_801946B8 & (1 << i))
             continue;
         if (soundVoices[i].sequence != sequence)
@@ -34,10 +32,10 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
             continue;
         _SsVmVSetUp(soundVoices[i].f18, soundVoices[i].f12);
         volume = soundVoices[i].f8 * track->f60[soundVoices[i].fC] / 127;
-        lvol = D_801CEBCC[24] * 0x3FFF * volume / (127 * 127);
+        lvol = selectedVabHeader[24] * 0x3FFF * volume / (127 * 127);
         toneIndex = soundVoices[i].f12 * 16 + soundVoices[i].f16;
-        tone = (VmTone *)(toneIndex * sizeof(VmTone) + (unsigned long)D_801CEBD0);
-        rvol = lvol * D_801CEBC4[soundVoices[i].f14].volume * tone->volume / (127 * 127);
+        tone = (VmTone *)(toneIndex * sizeof(VmTone) + (unsigned long)selectedTones);
+        rvol = lvol * selectedPrograms[soundVoices[i].f14].volume * tone->volume / (127 * 127);
         lvol = rvol * (u16)track->left / 127;
         rvol = rvol * (u16)track->right / 127;
         pan = tone->pan;
@@ -48,7 +46,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
             l = lvol * (127 - pan) / 63;
             r = rvol;
         }
-        pan = D_801CEBC4[soundVoices[i].f14].pan;
+        pan = selectedPrograms[soundVoices[i].f14].pan;
         if (pan < 64)
             r = r * pan / 63;
         else
@@ -58,7 +56,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
             r = r * pan / 63;
         else
             l = l * (127 - pan) / 63;
-        if (D_801CEBC0 == 1) {
+        if (voiceMono == 1) {
             if (l < r)
                 l = r;
             else
@@ -75,7 +73,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
 
 int _SsVmGetSeqVol(int sequence, short *left, short *right)
 {
-    MidiTrack *tracks = (MidiTrack *)D_801CDB48[sequence & 0xFF];
+    MidiTrack *tracks = sequenceTracks[sequence & 0xFF];
 
     D_801CEBEC[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
@@ -86,7 +84,7 @@ int _SsVmGetSeqVol(int sequence, short *left, short *right)
 
 int _SsVmGetSeqLVol(int sequence)
 {
-    MidiTrack *tracks = (MidiTrack *)D_801CDB48[sequence & 0xFF];
+    MidiTrack *tracks = sequenceTracks[sequence & 0xFF];
 
     D_801CEBEC[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
@@ -95,7 +93,7 @@ int _SsVmGetSeqLVol(int sequence)
 
 int _SsVmGetSeqRVol(int sequence)
 {
-    MidiTrack *tracks = (MidiTrack *)D_801CDB48[sequence & 0xFF];
+    MidiTrack *tracks = sequenceTracks[sequence & 0xFF];
 
     D_801CEBEC[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
@@ -106,7 +104,7 @@ void _SsVmSeqKeyOff(short sequence)
 {
     u8 ch;
 
-    for (ch = 0; ch < D_801CEBD4; ch++) {
+    for (ch = 0; ch < voiceLimit; ch++) {
         if (!(D_801946B8 & (1 << ch)) && soundVoices[ch].sequence == sequence) {
             D_801CEBF0 = ch;
             _SsVmKeyOffNow(0);

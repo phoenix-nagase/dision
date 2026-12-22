@@ -45,6 +45,11 @@ _Static_assert(__builtin_offsetof(MidiTrack, tick) == 0x54, "tick interval");
 _Static_assert(__builtin_offsetof(MidiTrack, flags) == 0x98, "playback flags");
 #endif
 
-extern u8 *D_801CDB48[];
+extern int soundManagerBusy;
+extern u32 activeSequenceMask;
+extern int soundTickRate;
+extern MidiTrack *sequenceTracks[32];
+extern short sequenceCount;
+extern short tracksPerSequence;
 
 #endif
