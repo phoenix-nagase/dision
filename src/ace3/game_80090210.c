@@ -3457,7 +3457,520 @@ void func_80096630(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *ctx, int de
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80096A48);
+typedef union {
+    s32 w;
+    s16 h[2];
+} CellEdge;
+
+typedef struct {
+    u_long *f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    u32 mask;
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+    s32 f20;
+    u16 f24;
+    u16 f26;
+    u16 f28;
+    u16 f2A;
+    s16 f2C;
+    s16 f2E;
+    s16 f30;
+    s16 f32;
+    s16 f34;
+    s16 f36;
+    s16 f38;
+    s16 f3A;
+    s32 f3C[2][2];
+    s32 colours[16];
+    CellEdge f8C;
+    CellEdge f90;
+    s16 f94[4];
+    Unk80096518 *corners[24]; /* root and five subdivision levels */
+    Unk80096518 edge[4];
+    Unk80096518 subdivision[25];
+} CellScratch;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    char padC[0x2C];
+    s32 f38;
+    s32 f3C;
+    char pad40[8];
+    s32 f48;
+    s32 f4C;
+    char pad50[8];
+    s32 width;
+    s32 height;
+    u32 masks[0]; /* one occupancy mask per row */
+} CellGrid;
+
+#define XY_96A48(p) (*(s32 *)&(p))
+#define COL_96A48(row, t) \
+    col = ((t) & 7) << 2; \
+    col = ((u32)sp->f3C[row][((t) >> 3) & 1] >> col) & 0xF; \
+    col = sp->colours[col]
+#define CLIP_96A48() \
+    gte_mtc2(col, 6); \
+    if (a & 0x7E01E000) \
+    { \
+        v->f6 = -1; \
+        v->fC = col; \
+    } \
+    else \
+    { \
+        gte_dpcs_b(); \
+        v->f6 = func_800965D4((short *)&v->f8); \
+        gte_swc2o(v, 22, 12); \
+    }
+
+u_long *func_80096A48(void *cells, u_long *ot, u_long *prim)
+{
+#define grid ((CellGrid *)cells)
+    CellScratch *sp;
+    Unk80096518 *v;
+    Unk80096518 *q;
+    MATRIX *m;
+    s32 a;
+    s32 b;
+    s32 col;
+    u32 *e;
+    u32 (*tab)[2];
+    s32 k;
+    s32 hi;
+    s32 lo;
+    s32 row;
+    s32 cx;
+    u_long *last;
+    u_long word; /* FAKE(var): fourth screen position and packed texture word share a3 */
+    s32 c2, c3; /* FAKE(var): reuse the last two clip temporaries for the old OT link and first screen position */
+
+    sp = (CellScratch *)0x1F800000;
+    sp->f0 = prim;
+    sp->f28 = 0x4ED6;
+    sp->f2A = 0x39;
+    m = &D_800BCE54->f4C;
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+    a = grid->f48;
+    b = grid->f38;
+    col = grid->f4C;
+    a += b;
+    b = grid->f3C;
+    sp->f24 = a;
+    sp->f26 = col + b;
+    a = grid->width;
+    b = grid->height;
+    sp->f14 = a;
+    sp->f18 = b;
+    a = grid->f0;
+    b = grid->f4;
+    col = grid->f8;
+    sp->colours[15] = 0x3CA6C8C5;
+    sp->f4 = a;
+    sp->f8 = b;
+    sp->fC = col;
+    sp->f94[0] = -0xC00 - b;
+    sp->f94[1] = -0xB00 - b;
+    sp->f94[2] = -0x800 - b;
+    b = 0x3C729081;
+    gte_ctc2(0xC50, 21);
+    gte_ctc2(0xC80, 22);
+    gte_ctc2(0xA60, 23);
+    gte_mtc2(b, 6);
+    for (a = b = 0; b < 15; b++)
+    {
+        gte_mtc2(a, 8);
+        gte_dpcs();
+        a += 0x111;
+        gte_swc2o(&sp->colours[b], 22, 0);
+    }
+    gte_ctc2(0x1D0, 21);
+    gte_ctc2(0x390, 22);
+    gte_ctc2(0x210, 23);
+    row = (s16)sp->f26;
+    tab = cellColourRows;
+    for (sp->f1C = 0; sp->f1C < sp->f18; sp->f1C++, row++)
+    {
+        if (row < 0x57 || row > 0xA0)
+        {
+            if (row < 0x55 || row > 0xA2)
+            {
+                continue;
+            }
+            if (row == 0x55)
+            {
+                sp->f8C.w = 0x10002;
+            }
+            else if (row == 0x56)
+            {
+                sp->f8C.w = 1;
+            }
+            else if (row == 0xA1)
+            {
+                sp->f8C.w = 0x10000;
+            }
+            else
+            {
+                sp->f8C.w = 0x20001;
+            }
+        }
+        else
+        {
+            sp->f8C.w = 0;
+        }
+        sp->f30 = (row << 11) - sp->fC;
+        if (sp->f30 >= 0x7800)
+        {
+            continue;
+        }
+        sp->f38 = sp->f30 + 0x800;
+        sp->f2E = sp->f94[sp->f8C.h[0]];
+        sp->f36 = sp->f94[sp->f8C.h[1]];
+        for (col = 0; col < 2; col++)
+        {
+            if (sp->f8C.h[col] == 2)
+            {
+                b = -1;
+                a = b;
+            }
+            else
+            {
+                e = tab[(row + col - 6) & 0xF];
+                a = e[0];
+                b = e[1];
+            }
+            sp->f3C[col][0] = a;
+            sp->f3C[col][1] = b;
+        }
+        sp->mask = grid->masks[sp->f1C];
+        cx = (s16)sp->f24;
+        k = 0;
+        for (sp->f20 = 0; sp->mask != 0; cx++, sp->f20++, sp->mask >>= 1)
+        {
+            if (sp->f20 >= sp->f14)
+            {
+                break;
+            }
+            if ((sp->mask & 1) == 0)
+            {
+                k = 0;
+                continue;
+            }
+            if (cx < 0x3F || cx > 0x88)
+            {
+                if (cx < 0x3D || cx > 0x8A)
+                {
+                    k = 0;
+                    continue;
+                }
+                if (sp->f8C.w != 0)
+                {
+                    k = 0;
+                    continue;
+                }
+                if (cx == 0x3D)
+                {
+                    sp->f90.w = 0x10002;
+                }
+                else if (cx == 0x3E)
+                {
+                    sp->f90.w = 1;
+                }
+                else if (cx == 0x89)
+                {
+                    sp->f90.w = 0x10000;
+                }
+                else
+                {
+                    sp->f90.w = 0x20001;
+                }
+            }
+            else
+            {
+                sp->f90.w = 0;
+            }
+            sp->f2C = (cx << 11) - sp->f4;
+            if (sp->f2C >= 0x7800)
+            {
+                k = 0;
+                continue;
+            }
+            sp->f34 = sp->f2C;
+            /* Adjacent occupied cells share the projected edge. */
+            if (k == 0)
+            {
+                if (sp->f90.w != 0)
+                {
+                    sp->f2E = sp->f36 = sp->f94[sp->f90.h[0]];
+                }
+                else if (sp->f8C.w == 0)
+                {
+                    sp->f2E = sp->f36 = sp->f94[0];
+                }
+                a = XY_96A48(sp->f2C);
+                b = XY_96A48(sp->f30);
+                gte_mtc2(a, 0);
+                gte_mtc2(b, 1);
+                v = &sp->edge[0];
+                v->f4 = b;
+                gte_rtps_b();
+                XY_96A48(v->f0) = a;
+                if (sp->f90.h[0] == 2)
+                {
+                    col = sp->colours[15];
+                }
+                else
+                {
+                    COL_96A48(0, cx - 4);
+                }
+                b = XY_96A48(sp->f34);
+                XY_96A48(v[2].f0) = b;
+                gte_cfc2(a, 31);
+                gte_swc2o(v, 14, 8);
+                gte_mfc2(hi, 19);
+                CLIP_96A48();
+                v += 2;
+                a = XY_96A48(sp->f38);
+                gte_mtc2(b, 0);
+                gte_mtc2(a, 1);
+                lo = hi;
+                v->f4 = a;
+                gte_rtps_b();
+                v[-2].f10 = lo;
+                if (sp->f90.h[0] == 2)
+                {
+                    col = sp->colours[15];
+                }
+                else
+                {
+                    COL_96A48(1, cx - 4);
+                }
+                gte_cfc2(a, 31);
+                gte_mfc2(b, 19);
+                gte_swc2o(v, 14, 8);
+                v->f10 = b;
+                if (hi < b)
+                {
+                    hi = b;
+                }
+                else
+                {
+                    lo = b;
+                }
+                CLIP_96A48();
+            }
+            else
+            {
+                v = &sp->edge[k & 1];
+                a = v->f10;
+                b = v[2].f10;
+                if (a < b)
+                {
+                    hi = b;
+                    lo = a;
+                }
+                else
+                {
+                    hi = a;
+                    lo = b;
+                }
+            }
+            if (sp->f90.w != 0)
+            {
+                sp->f2E = sp->f36 = sp->f94[sp->f90.h[1]];
+            }
+            sp->f2C += 0x800;
+            b = XY_96A48(sp->f30);
+            a = XY_96A48(sp->f2C);
+            sp->f34 = sp->f2C;
+            gte_mtc2(a, 0);
+            gte_mtc2(b, 1);
+            v = &sp->edge[(k + 1) & 1];
+            gte_rtps_b();
+            XY_96A48(v->f0) = a;
+            v->f4 = b;
+            if (sp->f90.h[1] == 2)
+            {
+                col = sp->colours[15];
+            }
+            else
+            {
+                COL_96A48(0, cx - 3);
+            }
+            gte_cfc2(a, 31);
+            gte_mfc2(b, 19);
+            gte_swc2o(v, 14, 8);
+            v->f10 = b;
+            if (hi < b)
+            {
+                hi = b;
+            }
+            else if (b < lo)
+            {
+                lo = b;
+            }
+            CLIP_96A48();
+            a = XY_96A48(sp->f34);
+            b = XY_96A48(sp->f38);
+            gte_mtc2(a, 0);
+            gte_mtc2(b, 1);
+            v += 2;
+            XY_96A48(v->f0) = a;
+            gte_rtps_b();
+            v->f4 = b;
+            if (sp->f90.h[1] == 2)
+            {
+                col = sp->colours[15];
+            }
+            else
+            {
+                COL_96A48(1, cx - 3);
+            }
+            k++;
+            gte_cfc2(a, 31);
+            gte_mfc2(b, 19);
+            gte_swc2o(v, 14, 8);
+            v->f10 = b;
+            if (hi < b)
+            {
+                hi = b;
+            }
+            else if (b < lo)
+            {
+                lo = b;
+            }
+            CLIP_96A48();
+            if (hi < 0x79 || hi > 0x77F7)
+            {
+                continue;
+            }
+            {
+                a = (u16)sp->edge[0].f6;
+                col = (u16)sp->edge[1].f6;
+                c2 = (u16)sp->edge[2].f6;
+                c3 = (u16)sp->edge[3].f6;
+                if (c3 & (c2 & (a & col)))
+                {
+                    continue;
+                }
+                lo = (s16)(c3 | (c2 | (a | col)));
+            }
+            v -= 2;
+            if (lo >= 0)
+            {
+                gte_lwc2o(v, 15, 8);
+                q = &sp->edge[(k + 1) & 1];
+                v = q + 2;
+                gte_lwc2o(v, 15, 8);
+                v = q;
+                hi -= lo;
+                gte_nclip_b();
+                gte_mfc2_n(a, 24);
+                if (a >= 0)
+                {
+                    continue;
+                }
+                gte_lwc2o(v, 12, 8);
+                a = -a;
+                gte_nop();
+                gte_nclip_b();
+                gte_mfc2_n(b, 24);
+                if (b <= 0)
+                {
+                    continue;
+                }
+                a += b;
+                if (a > 0x400)
+                {
+                    hi = (a * hi) >> 16;
+                    if (hi > 0x200)
+                    {
+                        lo = -1;
+                    }
+                    else if (lo > 0)
+                    {
+                        c3 = sp->edge[0].f8;
+                        col = sp->edge[1].f8;
+                        a = sp->edge[2].f8;
+                        word = sp->edge[3].f8;
+                        if (func_800963F8(c3, col, a, word) != 0)
+                        {
+                            lo = -1;
+                        }
+                    }
+                }
+            }
+            if (lo < 0)
+            {
+                v = &sp->edge[(k + 1) & 1];
+                sp->corners[0] = v;
+                sp->corners[2] = v + 2;
+                v = &sp->edge[k & 1];
+                sp->corners[1] = v;
+                sp->corners[3] = v + 2;
+                sp->corners[0]->f12 = 0x8000;
+                sp->corners[1]->f12 = 0x803F;
+                sp->corners[2]->f12 = 0xBF00;
+                sp->corners[3]->f12 = 0xBF3F;
+                func_80096630(sp->corners, sp->subdivision, (Unk80096630_c *)sp, 4);
+                continue;
+            }
+            {
+                u_long *p;
+                u_long *n;
+
+                word = 0x4ED68000;
+                a = 0x39803F;
+                v = &sp->edge[(k + 1) & 1];
+                p = sp->f0;
+                n = p + 13;
+                p[0] = ((u_long)n << 8 >> 8) | 0x0C000000;
+                ((u16 *)p)[18] = 0xBF00;
+                p[3] = word;
+                p[6] = a;
+                ((u16 *)p)[24] = 0xBF3F;
+                a = v->fC;
+                b = v->f8;
+                v += 2;
+                p[1] = a;
+                p[2] = b;
+                a = v->fC;
+                b = v->f8;
+                v = &sp->edge[k & 1];
+                p[7] = a;
+                p[8] = b;
+                a = v->fC;
+                b = v->f8;
+                v += 2;
+                p[4] = a;
+                p[5] = b;
+                a = v->fC;
+                b = v->f8;
+                p[10] = a;
+                p[11] = b;
+                sp->f0 = n;
+            }
+        }
+    }
+    last = sp->f0;
+    if (prim != last)
+    {
+        last -= 13;
+        linkPacketChain_l(ot, prim, last, c2);
+        prim = sp->f0;
+    }
+    return prim;
+}
+#undef grid
+#undef XY_96A48
+#undef COL_96A48
+#undef CLIP_96A48
 
 u_long *func_8009754C(void *cells, u_long *ot, u_long *prim)
 {

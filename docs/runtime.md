@@ -1193,6 +1193,17 @@ also have the draw state in a1 at the call, but the callback needs only
 the shared state. The draw at 0x8009754C chains 0x80096A48 into
 0x800962B8 and returns the second packet cursor to the stage renderer.
 
+At 0x80096A48 each word from grid +0x60 selects occupied cells in one
+row, low bit first. An empty bit breaks edge reuse. The two projected
+edges alternate in four scratch vertices at +0xFC. Colour index 15
+selects the fixed boundary colour next to the 15 depth-cued entries.
+The direct path emits 13 words per textured quad. The subdivision path
+calls 0x80096630 with depth four. It decrements before testing for
+recursion, so depths four through zero each consume five vertices and
+four more corner pointers. The last level ends at scratch offset 0x340
+(exclusive). An empty draw leaves the ordering table alone. Otherwise
+two partial stores splice the chain without changing either length byte.
+
 The fade dispatcher at 0x80037108 passes the ordering table at game
 state +8 and the current packet cursor at +0x14 to one of three draws.
 Each returns the next cursor. Mode zero skips 0x8005E40C when the flag
