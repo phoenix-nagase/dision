@@ -143,7 +143,19 @@ int StoreImage(RECT *rect, u_long *p)
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251A8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", MoveImage);
+extern char D_800251A8[];
+extern u32 gpuMovePacket[5];
+
+int MoveImage(RECT *rect, int x, int y)
+{
+    func_800A81FC(D_800251A8, rect);
+    if (!rect->w || !rect->h)
+        return -1;
+    gpuMovePacket[2] = *(u32 *)rect;
+    gpuMovePacket[3] = ((u32)y << 16) | (x & 0xFFFF);
+    gpuMovePacket[4] = *((u32 *)rect + 1);
+    return D_800BB95C->addque2(D_800BB95C->cwc, gpuMovePacket, sizeof(gpuMovePacket), 0);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTag);
 
@@ -389,9 +401,23 @@ int func_800AA840(int a0)
     return 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", LoadImage2);
-
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025278);
+extern char D_80025278[];
 extern void _GPU_ResetCallback(void);
+
+int LoadImage2(RECT *rect, u_long *pixels)
+{
+    func_800A81FC(D_80025278, rect);
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
+    while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
+        if (func_800AA6FC())
+            return -1;
+    }
+    DMACallback(2, _GPU_ResetCallback);
+    D_800BB95C->dws(rect, pixels);
+    return 0;
+}
 
 int StoreImage2(RECT *rect, u_long *pixels)
 {
@@ -407,7 +433,24 @@ int StoreImage2(RECT *rect, u_long *pixels)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", MoveImage2);
+int MoveImage2(RECT *rect, int x, int y)
+{
+    func_800A81FC(D_800251A8, rect);
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
+    while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
+        if (func_800AA6FC())
+            return -1;
+    }
+    DMACallback(2, _GPU_ResetCallback);
+    if (!rect->w || !rect->h)
+        return -1;
+    gpuMovePacket[2] = *(u32 *)rect;
+    gpuMovePacket[3] = ((u32)y << 16) | (x & 0xFFFF);
+    gpuMovePacket[4] = *((u32 *)rect + 1);
+    D_800BB95C->cwc(gpuMovePacket);
+    return 0;
+}
 
 int DrawOTag2(u_long *ot)
 {
