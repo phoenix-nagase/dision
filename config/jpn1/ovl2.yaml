@@ -79,7 +79,8 @@ segments:
       - [0x32200, c, game_800FE1E8]
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
-      - [0x3D7C0, data]
+      - [0x3D7C0, .data, scene_handlers]
+      - [0x3D7E4, data]
       - [0x3D844, .data, game_800CD7C0]
       - [0x3D864, data]
       - [0x3D89C, .data, menu_list_steps]
