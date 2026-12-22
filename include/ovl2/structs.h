@@ -655,6 +655,10 @@ typedef struct {
     u16 w, h;
 } Ovl2TexRect;
 /* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
+/* Gated line lists drawn by func_800D7DB0: a gate index, then the points as words; the drawn copy adds the colour bytes. */
+typedef struct { int gate; int p0, p1, p2; } Ovl2GLine3;
+typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
+
 typedef struct {
     char pad0[8];
     void *f8;
@@ -662,7 +666,8 @@ typedef struct {
     char padE[2];
     int f10;
     char pad14[0xB8 - 0x14];
-    char *fB8, *fBC, *fC0, *fC4, *fC8, *fCC, *fD0, *fD4;
+    Ovl2GLine3 *lines[4];
+    u8 *order[4];
     char padD8[0xE4 - 0xD8];
     int fE4;
     char padE8[0x10A - 0xE8];
