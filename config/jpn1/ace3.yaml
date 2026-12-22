@@ -353,6 +353,10 @@ segments:
       - [0xA6114, data]
       - [0xA6188, .data, libetc_intr_dma]
       - [0xA61A8, data]
+      - [0xA61D4, .data, cd_setloc]
+      - [0xA6254, data]
+      - [0xA6280, .data, cd_command_tables]
+      - [0xA6520, data]
       # No code owner established for the packed trigonometric table.
       - [0xA7104, .data, angle_pairs]
       - [0xAB104, .data, libgte_ratan]

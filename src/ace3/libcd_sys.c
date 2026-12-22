@@ -72,9 +72,39 @@ int CdSetDebug(int value) {
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", D_80024BB4);
 
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName1B);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName16);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName15);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName14);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName13);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName11);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName10);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdUnusedName);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName0E);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName0D);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName0C);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName0B);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName0A);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName09);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName08);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName07);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName06);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName05);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName04);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName03);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName02);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName01);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdCommandName00);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdInterruptName5);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdInterruptName4);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdInterruptName3);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdInterruptName2);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdInterruptName1);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_sys", cdInterruptName0);
+
 extern char D_80024BB4[];
-extern char *D_800B6280[];
-extern char *D_800B6300[];
+extern char *cdCommandNames[32];
+extern char *cdInterruptNames[8];
 
 char *CdComstr(u_char id) {
     unsigned int index;
@@ -83,7 +113,7 @@ char *CdComstr(u_char id) {
     if (index >= 0x1C) {
         return D_80024BB4;
     }
-    return D_800B6280[index];
+    return cdCommandNames[index];
 }
 
 char *CdIntstr(u_char id) {
@@ -93,7 +123,7 @@ char *CdIntstr(u_char id) {
     if (index >= 7) {
         return D_80024BB4;
     }
-    return D_800B6300[index];
+    return cdInterruptNames[index];
 }
 
 /* Forwards both its arguments and the result: its callers pass two values
