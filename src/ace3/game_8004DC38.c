@@ -1528,7 +1528,7 @@ void func_8005157C(void)
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = D_800BCE4C[i];
             if ((~o->f0 & 0x4000) == 0 && (~D_800C6FD0[i + 0x20] & 1) == 0 && D_800C6ED0[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x41) {
-                func_80083CA4(&o->f8, D_800BCE60->frameCounter + i * 8, 0);
+                emitPositionEffect(&o->f8, D_800BCE60->frameCounter + i * 8, 0);
             }
         }
     }
@@ -1536,7 +1536,7 @@ void func_8005157C(void)
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = D_800BCE4C[i];
             if ((~o->f0 & 0x4000) == 0 && (~D_800C6FD0[i + 0x20] & 1) == 0 && D_800C6ED0[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x3E) {
-                func_80083CA4(&o->f8, D_800BCE60->frameCounter + i * 8, 1);
+                emitPositionEffect(&o->f8, D_800BCE60->frameCounter + i * 8, 1);
             }
         }
     }

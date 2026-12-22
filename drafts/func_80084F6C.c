@@ -3,11 +3,8 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-Unk800BCF90 *D_800BCF90;
-Unk800BCEB0 *D_800BCEB0;
-
-extern Unk800BD090 *D_800BD090;
-void func_800829BC(s32 *, s32 *, s32);
+extern AxisFilter *D_800BD090;
+void func_800829BC(void *, void *, int);
 
 void func_80084F6C(s32 a, s32 b)
 {
@@ -29,7 +26,7 @@ void func_80084F6C(s32 a, s32 b)
         k = 0x1E;
         mode = 5;
     }
-    if (D_800BD090->f6 < lim)
+    if (D_800BD090->throttle < lim)
         return;
     p = (s32 *)&(*D_800BCE5C)->f38;
     x = p[0];
