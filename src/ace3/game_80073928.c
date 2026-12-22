@@ -1559,10 +1559,10 @@ void func_80077A30(Unk800BCE54_28 *arg0)
     dz = r.vz;
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->cameraPitch;
+        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->cameraYaw;
+        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
@@ -1666,10 +1666,10 @@ void func_80077DD0(Unk800BCE54_28 *arg0)
     dz = r.vz;
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->cameraPitch;
+        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->cameraYaw;
+        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
@@ -1779,10 +1779,10 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
     dz = r.vz;
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->cameraPitch;
+        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->cameraYaw;
+        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
@@ -1879,10 +1879,10 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
 
     f = D_800BCE60->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->cameraPitch;
+        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->cameraYaw;
+        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
     }
     b = D_800BCE60->input.buttons;
     if (b & 0x100000) {
