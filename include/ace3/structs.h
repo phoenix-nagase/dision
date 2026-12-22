@@ -546,7 +546,13 @@ typedef struct {
     s32 f2C;
     s32 f30;
     Unk800BCE54_28 *f34;
+    Unk80071770 *viewPose;
 } Unk80063E4C;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk80063E4C, viewPose) == 0x38, "HUD view pose");
+_Static_assert(sizeof(Unk80063E4C) == 0x3C, "HUD argument");
+#endif
 
 typedef struct {
     s32 f0;

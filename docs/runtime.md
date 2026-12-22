@@ -91,6 +91,8 @@ The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both
 
 ## Overlay 2 menu and capture
 
+stepThreeWayChoice is the sixth callback in the table at 8010AC80. Bit 3 of the repeated input advances the selection through 1, 2 and 3. Bit 2 moves it back. The tests run in that order and see each other's writes. The draw request sees the selection before either exit. Confirm and cancel are independent tests with different input masks. Cancel clears the selection and the pressed bits. Confirming choice 3 also writes 3 to the menu state at offset 1C6.
+
 The menu dispatcher selects a phase table with byte 7C and a callback with byte 7D. The first table at 801097CC pairs the choice screen setup and update. Tables 1, 2 and 5 also contain pairs of void callbacks. Tables 3 and 4 mix return types. The dispatcher ignores the result, but a host must call each function through a compatible type.
 
 seedMenuGrid at 800E11F4 selects a word and bit pair from menuGridSeeds using the halfword at shared offset 38C. Each word represents a screen column. The function sets a bit relative to offset F0 and records the original indices at 174 and 176. All offsets here are hexadecimal.
@@ -2461,3 +2463,8 @@ handlers at 0x801097A8. Slot 7 dispatches the five callbacks at
 0x8010982C. Slot 8 uses a separate two-level table at 0x80109814
 and ignores the selected callback’s result. Those inner callback
 signatures still differ and need review before native dispatch.
+
+
+## Flight HUD input
+
+The frame path calls 80033814 when stage flag 1 is clear. It builds the argument to 8003A0B4 at stack offset 10. The store at 8003391C passes the view pose pointer from 800BD0A0 in the last word at offset 38. The zero sight offset used for the fallback sits separately at stack offset 50. The pointer at offset 34 identifies the camera block. Keep these pointers distinct when reading the HUD fields.
