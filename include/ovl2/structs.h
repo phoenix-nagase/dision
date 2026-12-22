@@ -669,7 +669,8 @@ typedef struct { int gate; int p0, p1, p2; } Ovl2GLine3;
 typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;
 
 typedef struct {
-    char pad0[8];
+    u8 f0, optionsDone;
+    char pad2[6];
     void *f8;
     short fC;
     char padE[2];
@@ -681,13 +682,15 @@ typedef struct {
     int fE4;
     char padE8[0x10A - 0xE8];
     Ovl2PolySrcG4 gradient;
-    char pad12A[0x140 - 0x12A];
+    char pad12A[0x13A - 0x12A];
+    u8 options[6];
     int f140;
 } Ovl2Dd;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient) == 0x10A, "ramp origin");
 _Static_assert(__builtin_offsetof(Ovl2Dd, gradient.abe) == 0x11D, "ramp blending");
+_Static_assert(__builtin_offsetof(Ovl2Dd, options) == 0x13A, "options input");
 _Static_assert(__builtin_offsetof(Ovl2Dd, f140) == 0x140, "mode tail");
 #endif
 
