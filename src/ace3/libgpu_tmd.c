@@ -11,15 +11,15 @@
 
 int func_800AB0A4(u_long *p, TIM_IMAGE *out);   /* get_tim_addr */
 int func_800AB1BC(int *a, int i, int *out_prim, int *out_vert, int *out_norm);   /* get_tmd_addr */
-extern u_long *D_800CBC58;   /* gpu_tim_addr */
-extern int D_800CBC60;   /* gpu_tmd_norm */
-extern int D_800CBC68;   /* gpu_tmd_nprim */
-extern int D_800CBC64;   /* gpu_tmd_prim */
-extern int D_800CBC5C;   /* gpu_tmd_vert */
+extern u_long *timCursor;   /* gpu_tim_addr */
+extern int tmdNormals;   /* gpu_tmd_norm */
+extern int tmdPrimitiveCount;   /* gpu_tmd_nprim */
+extern int tmdPrimitives;   /* gpu_tmd_prim */
+extern int tmdVertices;   /* gpu_tmd_vert */
 int func_800AB330(TmdPacket *s, TMD_PRIM *d);   /* unpack_packet */
 
 int OpenTIM(u_long *addr) {
-    D_800CBC58 = addr;
+    timCursor = addr;
     return 0;
 }
 
@@ -29,15 +29,15 @@ TIM_IMAGE *ReadTIM(TIM_IMAGE *timimg)
 {
     int size;
 
-    if ((size = func_800AB0A4(D_800CBC58, timimg)) == -1)
+    if ((size = func_800AB0A4(timCursor, timimg)) == -1)
         return 0;
-    D_800CBC58 += size;
+    timCursor += size;
     return timimg;
 }
 
 /* Passes its own two arguments straight through and adds three pointers. */
 int OpenTMD(u_long *a, int b) {
-    return D_800CBC68 = func_800AB1BC((int *)a, b, &D_800CBC64, &D_800CBC5C, &D_800CBC60);
+    return tmdPrimitiveCount = func_800AB1BC((int *)a, b, &tmdPrimitives, &tmdVertices, &tmdNormals);
 }
 
 /* Unpacks the next primitive of the open TMD object into *tmdprim, with its
@@ -49,14 +49,14 @@ TMD_PRIM *ReadTMD(TMD_PRIM *tmdprim)
     SVECTOR *n;
     SVECTOR *v;
 
-    r = func_800AB330((TmdPacket *)D_800CBC64, tmdprim);
+    r = func_800AB330((TmdPacket *)tmdPrimitives, tmdprim);
     if (r < 0)
         return 0;
 
-    /* D_800CBC5C / D_800CBC60 are declared int in scope; they hold pointers,
+    /* tmdVertices / tmdNormals are declared int in scope; they hold pointers,
        so they are fetched and re-used through local pointer variables. */
-    v = (SVECTOR *)D_800CBC5C;
-    n = (SVECTOR *)D_800CBC60;
+    v = (SVECTOR *)tmdVertices;
+    n = (SVECTOR *)tmdNormals;
 
     tmdprim->v_ofs = v;
     tmdprim->n_ofs = n;
@@ -71,7 +71,7 @@ TMD_PRIM *ReadTMD(TMD_PRIM *tmdprim)
     tmdprim->n2.vy = n[tmdprim->norm2].vy;
     tmdprim->n2.vz = n[tmdprim->norm2].vz;
 
-    D_800CBC64 = D_800CBC64 + r;
+    tmdPrimitives = tmdPrimitives + r;
 
     tmdprim->n3.vx = n[tmdprim->norm3].vx;
     tmdprim->n3.vy = n[tmdprim->norm3].vy;
@@ -93,8 +93,59 @@ TMD_PRIM *ReadTMD(TMD_PRIM *tmdprim)
     return tmdprim;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_tmd", func_800AB0A4);
+extern int printf(const char *, ...);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_tmd", func_800AB1BC);
+int func_800AB0A4(u_long *p, TIM_IMAGE *out)
+{
+    u_long clutSize, imageSize;
+
+    if (*p++ != 0x10)
+        return -1;
+    out->mode = *p++;
+    if (GetGraphDebug() == 2)
+        printf("id  =%08x\n", 0x10);
+    if (GetGraphDebug() == 2)
+        printf("mode=%08x\n", (unsigned)out->mode);
+    if (GetGraphDebug() == 2)
+        printf("timaddr=%08x\n", (unsigned)p);
+
+    if (out->mode & 8) {
+        clutSize = *p >> 2;
+        out->crect = (RECT *)(p + 1);
+        out->caddr = p + 3;
+        p += clutSize;
+    } else {
+        clutSize = 0;
+        out->crect = 0;
+        out->caddr = 0;
+    }
+    /* Include the two header words in the image size. */
+    imageSize = (*p >> 2) + 2;
+    out->prect = (RECT *)(p + 1);
+    out->paddr = p + 3;
+    return clutSize + imageSize;
+}
+
+/* FAKE(var): The fifth argument stays on the stack until the normal table is resolved. */
+int func_800AB1BC(int *tmd, int obj, int *prim, int *vert, int *volatile norm)
+{
+    TmdObject *base = (TmdObject *)(tmd + 3);
+
+    if (GetGraphDebug() == 2)
+        printf("analizing TMD...\n");
+    if (GetGraphDebug() == 2)
+        printf("\tid=%08X, flags=%d, nobj=%d, objid=%d\n", tmd[0], tmd[1], tmd[2], obj);
+    if (GetGraphDebug() == 2)
+        printf("\tvert=%08X, nvert=%d\n", base[obj].vert_top, base[obj].n_vert);
+    if (GetGraphDebug() == 2)
+        printf("\tnorm=%08X, nnorm=%d\n", base[obj].normal_top, base[obj].n_normal);
+    if (GetGraphDebug() == 2)
+        printf("\tprim=%08X, nprim=%d\n", base[obj].prim_top, base[obj].n_prim);
+
+    *vert = (int)base + base[obj].vert_top;
+    *norm = (int)base + base[obj].normal_top;
+    *prim = (int)base + base[obj].prim_top;
+    return base[obj].n_prim;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_tmd", func_800AB330);

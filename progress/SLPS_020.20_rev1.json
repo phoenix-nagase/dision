@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 865440,
+"matched_code": 867300,
 "total_data": 1230086,
-"matched_data": 455766,
+"matched_data": 456234,
 "total_functions": 3049,
-"matched_functions": 2735,
-"complete_code": 100908,
-"complete_data": 133345,
-"total_units": 512,
-"complete_units": 297,
-"fuzzy_match_percent": 88.49803664921465,
-"matched_code_percent": 88.49803664921465,
-"matched_data_percent": 37.051555744882876,
-"matched_functions_percent": 89.7015414890128,
-"complete_code_percent": 10.318635471204189,
-"complete_data_percent": 10.840298970966257
+"matched_functions": 2744,
+"complete_code": 101920,
+"complete_data": 133365,
+"total_units": 513,
+"complete_units": 302,
+"fuzzy_match_percent": 88.6882362565445,
+"matched_code_percent": 88.6882362565445,
+"matched_data_percent": 37.08960186523544,
+"matched_functions_percent": 89.99672023614299,
+"complete_code_percent": 10.422120418848168,
+"complete_data_percent": 10.841924873545427
 },
 "units": [
 {
@@ -20523,6 +20523,43 @@
 }
 },
 {
+"name": "ace3/gpu_cursors",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 20,
+"matched_data": 20,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 20,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 20,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/gpu_cursors.c"
+}
+},
+{
 "name": "ace3/gpu_display_ranges",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -21041,29 +21078,29 @@
 {
 "name": "ace3/libapi_first",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 668,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 668,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 668,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "firstfile",
 "size": 412,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148201976
 }
@@ -21071,14 +21108,14 @@
 {
 "name": "func_800AF794",
 "size": 256,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148202388
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -23407,36 +23444,36 @@
 {
 "name": "ace3/libgpu_p33",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 44,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 44,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 44,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SetDrawTPage",
 "size": 44,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148190040
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -23487,36 +23524,36 @@
 {
 "name": "ace3/libgpu_p41",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 148,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 148,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 148,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SetDrawMode",
 "size": 148,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148190200
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -24018,16 +24055,16 @@
 {
 "name": "ace3/libgpu_tmd",
 "measures": {
-"fuzzy_match_percent": 13.71173469387755,
+"fuzzy_match_percent": 24.107142857142858,
 "total_code": 6272,
-"matched_code": 860,
-"matched_code_percent": 13.71173469387755,
+"matched_code": 1512,
+"matched_code_percent": 24.107142857142858,
 "total_data": 320,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 172,
+"matched_data_percent": 53.75,
 "total_functions": 7,
-"matched_functions": 4,
-"matched_functions_percent": 57.142857142857146,
+"matched_functions": 6,
+"matched_functions_percent": 85.71428571428571,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -24037,8 +24074,13 @@
 },
 "sections": [
 {
+"name": ".rodata",
+"size": 172,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata (assembly)",
-"size": 320,
+"size": 148,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -24078,7 +24120,7 @@
 {
 "name": "func_800AB0A4",
 "size": 280,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148184228
 }
@@ -24086,7 +24128,7 @@
 {
 "name": "func_800AB1BC",
 "size": 372,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148184508
 }
@@ -25228,16 +25270,16 @@
 {
 "name": "ace3/libpress_libpress",
 "measures": {
-"fuzzy_match_percent": 88.27751196172248,
+"fuzzy_match_percent": 100.0,
 "total_code": 1672,
-"matched_code": 1476,
-"matched_code_percent": 88.27751196172248,
+"matched_code": 1672,
+"matched_code_percent": 100.0,
 "total_data": 80,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 20,
+"matched_data_percent": 25.0,
 "total_functions": 16,
-"matched_functions": 14,
-"matched_functions_percent": 87.5,
+"matched_functions": 16,
+"matched_functions_percent": 100.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -25247,8 +25289,13 @@
 },
 "sections": [
 {
+"name": ".rodata",
+"size": 20,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata (assembly)",
-"size": 80,
+"size": 60,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -25304,7 +25351,7 @@
 {
 "name": "DecDCToutSync",
 "size": 72,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148190920
 }
@@ -25376,7 +25423,7 @@
 {
 "name": "func_800ACEA4",
 "size": 124,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148191908
 }
@@ -25394,36 +25441,36 @@
 {
 "name": "ace3/libsn_divdi3",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 152,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 152,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 152,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "__divdi3",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148133296
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -25479,8 +25526,8 @@
 "matched_code": 0,
 "matched_code_percent": 0.0,
 "total_data": 256,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 256,
+"matched_data_percent": 100.0,
 "total_functions": 1,
 "matched_functions": 0,
 "matched_functions_percent": 0.0,
@@ -25493,9 +25540,9 @@
 },
 "sections": [
 {
-"name": ".rodata (assembly)",
+"name": ".rodata",
 "size": 256,
-"fuzzy_match_percent": 0.0
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -30981,7 +31028,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 64,
+"total_data": 44,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -30997,7 +31044,7 @@
 "sections": [
 {
 "name": ".bss",
-"size": 64,
+"size": 44,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -43016,21 +43063,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 493072,
+"matched_code": 494932,
 "total_data": 202190,
-"matched_data": 190110,
+"matched_data": 190578,
 "total_functions": 1726,
-"matched_functions": 1506,
-"complete_code": 43680,
-"complete_data": 86821,
-"total_units": 253,
-"complete_units": 143,
-"fuzzy_match_percent": 86.97443713001573,
-"matched_code_percent": 86.97443713001573,
-"matched_data_percent": 94.02542163311736,
-"matched_functions_percent": 87.25376593279259,
-"complete_code_percent": 7.704845162246259,
-"complete_data_percent": 42.94030367476136
+"matched_functions": 1515,
+"complete_code": 44692,
+"complete_data": 86841,
+"total_units": 254,
+"complete_units": 148,
+"fuzzy_match_percent": 87.30252806412237,
+"matched_code_percent": 87.30252806412237,
+"matched_data_percent": 94.25688708640388,
+"matched_functions_percent": 87.77520278099652,
+"complete_code_percent": 7.883354853276323,
+"complete_data_percent": 42.95019536079925
 }
 },
 {

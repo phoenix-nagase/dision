@@ -1819,3 +1819,10 @@ cardFormatFrame = 0x800CBED8; // size:0x80
 gameRandSeed = 0x800CBF58; // size:0x4
 
 mapPadInput = 0x80028C24; // type:func
+
+divByteWidths = 0x80024914; // size:0x100
+timCursor = 0x800CBC58; // size:0x4
+tmdVertices = 0x800CBC5C; // size:0x4
+tmdNormals = 0x800CBC60; // size:0x4
+tmdPrimitives = 0x800CBC64; // size:0x4
+tmdPrimitiveCount = 0x800CBC68; // size:0x4
