@@ -260,6 +260,8 @@
     "mtc2 $12, $9\n\tmtc2 $13, $10\n\tmtc2 $14, $11" \
     : : "r"(r0) : "$12", "$13", "$14")
 #define gte_rtir() __asm__ volatile("nop\n\tnop\n\tmvmva 1, 0, 3, 3, 0")
+/* For callers that already filled the GTE load delay. */
+#define gte_rtir_b() __asm__ volatile("mvmva 1, 0, 3, 3, 0")
 #define gte_stclmv(r0) __asm__ volatile( \
     "mfc2 $12, $9\n\tmfc2 $13, $10\n\tmfc2 $14, $11\n\t" \
     "sh $12, 0(%0)\n\tsh $13, 6(%0)\n\tsh $14, 12(%0)" \
