@@ -3434,7 +3434,7 @@ typedef struct {
 } Unk80086A0C_w;
 
 void func_800867E4(SVECTOR *r, int scale, MATRIX *m);
-void func_80086948(MATRIX *);
+void composeGteRotation(MATRIX *);
 
 /* The three 11-bit fields of a packed word (the middle one shares bit 10). */
 #define P_LO(a) (((a) << 21) >> 21)
@@ -3529,7 +3529,7 @@ void func_80086320(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         c <<= sh;
     }
     func_800867E4((SVECTOR *)&w->f40, w->f70, &w->f20);
-    func_80086948(&w->f20);
+    composeGteRotation(&w->f20);
     gte_ctc2(a, 5);
     gte_ctc2(b, 6);
     gte_ctc2(c, 7);
@@ -3595,7 +3595,64 @@ void func_80086320(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800867E4);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80086948);
+/* Rotate each column of m by the current GTE rotation, then load
+ * the product back into the five rotation control registers. */
+void composeGteRotation(MATRIX *m)
+{
+    int x, y, z, u, v, w;
+    u32 r00, r10, r20, r01, r11, r21, r02, r12, r22;
+
+    x = m->m[0][0];
+    y = m->m[1][0];
+    z = m->m[2][0];
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+
+    u = m->m[0][1];
+    v = m->m[1][1];
+    gte_rtir_b();
+    w = m->m[2][1];
+    gte_mfc2(r00, 9);
+    gte_mfc2(r10, 10);
+    gte_mfc2(r20, 11);
+    gte_mtc2_2(u, v, 9, 10);
+    gte_mtc2(w, 11);
+    r00 &= 0xFFFF;
+    r20 &= 0xFFFF;
+    gte_rtir_b();
+    r10 <<= 16;
+
+    x = m->m[0][2];
+    y = m->m[1][2];
+    z = m->m[2][2];
+    gte_mfc2(r01, 9);
+    gte_mfc2(r11, 10);
+    gte_mfc2(r21, 11);
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+
+    /* FAKE(var): reuse the second column's X and Z inputs for the
+     * high halves of the first and fourth rotation words. */
+    u = r01 << 16;
+    w = r21 << 16;
+    gte_rtir_b();
+    r11 &= 0xFFFF;
+    r00 |= u;
+    r20 |= w;
+    gte_mfc2(r02, 9);
+    gte_mfc2(r12, 10);
+    gte_mfc2(r22, 11);
+    r10 |= r02 & 0xFFFF;
+    r11 |= r12 << 16;
+
+    gte_ctc2(r00, 0);
+    gte_ctc2(r10, 1);
+    gte_ctc2(r11, 2);
+    gte_ctc2(r20, 3);
+    gte_ctc2(r22, 4);
+}
 
 void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
 {
@@ -3715,7 +3772,7 @@ void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     gte_swc2o(w, 21, 0x98);
     gte_swc2o(w, 22, 0x9C);
     func_800867E4((SVECTOR *)&w->f40, w->f70 << 2, &w->f20);
-    func_80086948(&w->f20);
+    composeGteRotation(&w->f20);
     a = w->f58;
     b = w->f5C;
     sh = w->f6C;
@@ -5961,7 +6018,7 @@ void func_8008BA8C(Unk8008BA8C_e *e, s32 mode, s32 depth)
             gte_ldv2((SVECTOR *)0x1F80005C);
             for (i = 0; i < 4; i++) {
                 if (i != 0)
-                    func_80086948(&w->f68);
+                    composeGteRotation(&w->f68);
                 q = p + 1;
                 q[7] = *(s32 *)&w->f8;
                 gte_rtpt_b();
@@ -6644,7 +6701,7 @@ int func_8008CD80(Unk8008D140_10 *p, s32 sh, int h)
             p->f30.m[0][1] = 0;
             gte_mfc2(a, 25);
             gte_mfc2(b, 26);
-            func_80086948(&p->f30);
+            composeGteRotation(&p->f30);
             gte_ldtr(a, b, c);
     return h;
 }

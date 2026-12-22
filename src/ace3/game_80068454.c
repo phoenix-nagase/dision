@@ -2219,7 +2219,7 @@ void func_8006C740(int index)
    out along the facing that follows pos, by a length that depends on the
    kind) and stores the velocity. An unknown kind leaves the offset vector
    unset, as retail does. */
-void func_8006C760(int slot, VECTOR *pos, VECTOR *velocity, int kind)
+void func_8006C760(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
 {
     MATRIX m;
     VECTOR out;
@@ -2230,7 +2230,7 @@ void func_8006C760(int slot, VECTOR *pos, VECTOR *velocity, int kind)
     mask = D_800BD080->f33D0;
     mask += slot >> 5;
     *mask |= 1 << (slot & 0x1F);
-    func_80030778((SVECTOR *)((char *)pos + 0x10), &m);
+    func_80030778(&pose->f10, &m);
     gte_SetRotMatrix(&m);
     e = &D_800BD080->f15D0[slot];
     switch (kind) {
@@ -2280,9 +2280,9 @@ void func_8006C760(int slot, VECTOR *pos, VECTOR *velocity, int kind)
     gte_ldv0(&sv);
     gte_rtv0();
     gte_stlvnl(&out);
-    e->start.vx = pos->vx;
-    e->start.vy = pos->vy;
-    e->start.vz = pos->vz;
+    e->start.vx = pose->f0.vx;
+    e->start.vy = pose->f0.vy;
+    e->start.vz = pose->f0.vz;
     e->end.vx = e->start.vx + (out.vx << 8);
     e->end.vy = e->start.vy + (out.vy << 8);
     e->end.vz = e->start.vz + (out.vz << 8);

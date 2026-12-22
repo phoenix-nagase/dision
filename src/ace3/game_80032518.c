@@ -15,8 +15,8 @@ int D_800BCF5C;
 u8 *D_800BCF58;
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
-extern unsigned char D_800B0DA0[];
-extern unsigned char D_800B0E94[];
+extern u8 stageMovieIndices[60][4];
+extern u8 stageStreamIndices[60][2];
 MissionBlock *D_800BCF50;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800234F8);
@@ -2386,14 +2386,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80037E50);
 
 void func_80038054(int idx, int off)
 {
-    D_800BCE60->stageIndex = D_800B0DA0[off + idx * 4];
+    D_800BCE60->stageIndex = stageMovieIndices[idx][off];
 }
 
 int func_80038078(int a0, int a1)
 {
-    unsigned char *p = (unsigned char *)D_800BCE60;
-    int v = D_800B0E94[a1 + a0 * 2];
-    p[0x3A8] = v;
+    Unk800BCE60 *ctx = D_800BCE60;
+    int v = stageStreamIndices[a0][a1];
+    ctx->f3A8 = v;
     return v;
 }
 

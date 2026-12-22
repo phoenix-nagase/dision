@@ -362,9 +362,182 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074878);
+void func_800795C8(s32 arg0);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80074BA8);
+void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
+{
+    s32 vx, vy, vz;
+    s32 k;
+    s32 damp, lift, pitch;
+
+    vx = player->f38.vx;
+    vy = player->f38.vy;
+    vz = player->f38.vz;
+    k = 0xFF4;
+    if (fast)
+        k = 0xF60;
+    vx = vx * k / 4096;
+    vz = vz * k / 4096;
+    if (st->f10 & 0xF) {
+        damp = 0xF00;
+        lift = 0x400;
+        if (vy <= 0x400)
+            lift = vy;
+        if (lift < 0)
+            lift = 0;
+        if (AXIS_ABS(player->f18.vz) < 0x600)
+            damp = (lift >> 3) + 0xEC0;
+        player->f18.vz = player->f18.vz * damp / 4096;
+        pitch = player->f18.vx;
+        if (st->f8 == 0) {
+            if (pitch < 0) {
+                st->f8 = 1;
+            } else if (pitch < 0xB6) {
+                st->f8 = 3;
+                st->fC = pitch * 1024 / 0xB6 + 0x1000;
+            } else {
+                st->f8 = 2;
+            }
+        }
+        switch (st->f8) {
+        case 1: {
+            s32 target = 0xB6;
+
+            k = target - pitch;
+            k /= 2;
+            if (k < 2)
+                k = 2;
+            player->f18.vx += k;
+            if (pitch >= 0xB6) {
+                player->f18.vx = target;
+                st->fC = 0x1400;
+                st->f8 = 3;
+            }
+            break;
+        }
+        case 2: {
+            s32 target = 0xB6;
+            s32 pitchError = target - pitch;
+
+            k = -pitchError * (lift << 1) / 4096;
+            if (k < 8)
+                k = 8;
+            player->f18.vx -= k;
+            if (pitch <= 0xB6) {
+                player->f18.vx = target;
+                st->fC = 0x1400;
+                st->f8 = 3;
+            }
+            break;
+        }
+        case 3:
+            k = 0x1000;
+            if (st->fC <= 0x1000) {
+                k = 0;
+                if (st->fC >= 0)
+                    k = st->fC;
+            }
+            pitch = rsin(st->fC) * 0xB6 / 4096;
+            pitch = pitch * k / 4096;
+            player->f18.vx = pitch;
+            if (fast)
+                st->fC -= 0x80;
+            else
+                st->fC -= 0x40;
+            if (st->fC < -0x200) {
+                func_800795C8(1);
+                st->f8 = 4;
+            }
+            break;
+        }
+    } else {
+        vy += 0x29D;
+    }
+    player->f38.vx = vx;
+    player->f38.vy = vy;
+    player->f38.vz = vz;
+    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+}
+
+s32 stepSiteLaunch(Unk800BCE4C *player, Unk800BD094 *st, AxisFilter *filter, Unk800B3B94 *site)
+{
+    s32 px, pz, distance;
+    s32 yaw;
+    s32 speed, launchSpeed;
+    s32 height, index, frame, phase, pitch, sine, blend, climbAngle;
+    s32 sinYaw, cosYaw;
+
+    filter->z = 0;
+    filter->x = 0;
+    filter->y = 0;
+    filter->throttle = 0x800;
+    filter->brake = 0;
+    filter->fA = 0;
+    filter->fC = 0;
+
+    switch (st->f8) {
+    case 0:
+        distance = -0x780000;
+        height = -0x2DA000;
+        if (D_800BCE14 == 0)
+            height = -0x33E000;
+        launchSpeed = 0x10000;
+        yaw = site->f10.vy;
+        index = yaw & 0x3FFF;
+        sinYaw = (short)angleSinTable[index] >> 2;
+        cosYaw = (short)angleSinTable[index + 0x1000] >> 2;
+        px = sinYaw * (distance >> 12);
+        pz = cosYaw * (distance >> 12);
+        px += site->f0.vx;
+        height += site->f0.vy;
+        pz += site->f0.vz;
+        player->f8.vx = px;
+        player->f8.vy = height;
+        player->f8.vz = pz;
+        px = sinYaw * (launchSpeed >> 12);
+        pz = cosYaw * (launchSpeed >> 12);
+        sine = rsin(-0x13E);
+        player->f38.vy = (-sine * launchSpeed) >> 12;
+        player->f18.vx = -0x111;
+        player->f38.vx = px;
+        player->f38.vz = pz;
+        player->f18.vy = yaw;
+        player->f18.vz = 0;
+        st->f48 = launchSpeed;
+        st->fC = 0;
+        st->f8 = 1;
+        break;
+    case 1:
+        st->fC++;
+        if (st->fC >= 0x1F) {
+            st->fC = 0;
+            st->f8 = 2;
+        }
+        break;
+    case 2:
+        speed = 0x10000;
+        frame = st->fC;
+        if (frame < 0x4C)
+            phase = (frame << 12) / 75;
+        else
+            phase = 0x1000;
+        blend = (rsin((phase >> 1) + 0x400) >> 1) + 0x800;
+        climbAngle = -(blend * 182) / 4096 - 0x88;
+        pitch = -(blend * 409) / 4096 + 0x88;
+        sine = rsin(climbAngle);
+        player->f18.vx = pitch;
+        player->f38.vy = (-sine * speed) >> 12;
+        if (st->fC >= 0x79)
+            return 1;
+        if (st->f10 & 9)
+            return 1;
+        st->fC++;
+        break;
+    }
+    vectorToPitchYaw(&player->f38, &st->f40);
+    func_8006EE38((Unk8007599C_A *)player, (Unk8007599C_B *)st);
+    return 0;
+}
 
 void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
 {
@@ -4836,7 +5009,73 @@ void func_8007E968(void *a0)
     func_8007E2B0(3, a0, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E998);
+/* A replay pose packs each signed angle and position into one word. */
+struct ReplayAxis {
+    signed int angle : 12;
+    signed int position : 20;
+};
+
+void func_8007E998(int *message, char *records)
+{
+    struct ReplayAxis *axis = (struct ReplayAxis *)message;
+    s16 *half = (s16 *)message;
+    Unk80071770 particlePose;
+    VECTOR velocity;
+    s16 rx, ry, rz;
+    s32 mx, my, mz;
+    Unk80071770 pose;
+
+    switch ((int)((u32)message[0] >> 7) & 3) {
+    case 0:
+        mx = half[1] * 64;
+        my = half[2] * 64;
+        mz = half[3] * 64;
+        velocity.vx = mx;
+        velocity.vy = my;
+        velocity.vz = mz;
+        mx = axis[2].position * 4096;
+        my = axis[3].position * 4096;
+        mz = axis[4].position * 4096;
+        rx = axis[2].angle * 4;
+        ry = axis[3].angle * 4;
+        rz = axis[4].angle * 4;
+        particlePose.f0.vx = mx;
+        particlePose.f0.vy = my;
+        particlePose.f0.vz = mz;
+        particlePose.f10.vx = rx;
+        particlePose.f10.vy = ry;
+        particlePose.f10.vz = rz;
+        func_8006C760(((u32)message[0] >> 9) & 0x7F, &particlePose, &velocity, message[5]);
+        break;
+    case 1:
+        func_8006C99C(((u32)message[0] >> 9) & 0x7F);
+        break;
+    case 2: {
+        s32 px, py, pz;
+
+        px = axis[1].position * 4096;
+        py = axis[2].position * 4096;
+        pz = axis[3].position * 4096;
+        mx = axis[1].angle;
+        my = axis[2].angle;
+        mz = axis[3].angle;
+        rx = mx * 4;
+        ry = my * 4;
+        rz = mz * 4;
+        pose.f0.vx = px;
+        pose.f0.vy = py;
+        pose.f0.vz = pz;
+        pose.f10.vx = rx;
+        pose.f10.vy = ry;
+        pose.f10.vz = rz;
+        func_8006C6B8(((u32)message[0] >> 9) & 0x7F, (u16)half[1], &pose);
+        break;
+    }
+    case 3:
+        func_8006C740(((u32)message[0] >> 9) & 0x7F);
+        break;
+    }
+}
 
 void func_8007EB30(int x, int y, int value, int previous)
 {
@@ -5009,7 +5248,6 @@ void func_8007F0F8(void)
     b[0] = b[0] + 1;
 }
 
-extern void func_8007E998(int *, char *);
 extern void func_8007F048(int *, char *);
 
 /* Dispatches one queued message on its class and returns the next one (the low four bits are its length in words). */

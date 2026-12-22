@@ -325,6 +325,8 @@ void func_8006C20C(Unk80090A74 *, Unk80090A74 *, Unk80090A74 *, Unk80090A74 *, U
 extern void func_8006C5B4(void);
 extern void func_8006C6B8(int, int, Unk80071770 *);
 extern void func_8006C740(int);
+extern void func_8006C760(int, Unk80071770 *, VECTOR *, int);
+extern void func_8006C99C(int);
 extern s32 func_8006CB30(void);
 extern void func_8006CB44(s32);
 extern AircraftSpec *aircraftSpecForId(int id);
