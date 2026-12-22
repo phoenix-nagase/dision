@@ -1289,13 +1289,21 @@ int func_800F00A8(short arg)
     if (arg == 0xA) return 0x12;
 }
 
-int func_800F0144(int a0)
+/* All three callers pass the unsigned category byte. Negative inputs
+ * bypass the return register in the original. */
+int func_800F0144(int category)
 {
-    switch (a0) {
-    case 3 ... 10:
-        return 1;
-    case 0 ... 2:
-        return 0;
+    int result;
+
+    if (category >= 0) {
+        if (category < 3) {
+            result = 0;
+        } else {
+            result = category < 11;
+            if (result) /* FAKE(expr): keep the separate return for categories 3 through 10 */
+                return 1;
+        }
+        return result;
     }
 }
 
@@ -1628,7 +1636,77 @@ void initPictureList(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F0A7C);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F0DC4);
+/* Single-picture entry uses the same allocation as the list viewer. */
+typedef struct {
+    s16 f0, f2;
+    char pad4[8];
+    int remaining, f10;
+    void *f14;
+    short *first;
+    int action;
+    char pad20[0xF2E - 0x20];
+    u8 fF2E, fF2F;
+    int fF30;
+    int fF34, fF38;
+    char padF3C[12];
+    u8 fF48, fF49;
+    char padF4A[0x189C - 0xF4A];
+    short *current;
+} PictureState;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(PictureState) == 0x18A0, "picture allocation");
+_Static_assert(__builtin_offsetof(PictureState, first) == 0x18, "picture list");
+_Static_assert(__builtin_offsetof(PictureState, action) == 0x1C, "picture action");
+_Static_assert(__builtin_offsetof(PictureState, fF38) == 0xF38, "picture text flag");
+_Static_assert(__builtin_offsetof(PictureState, current) == 0x189C, "picture cursor");
+#endif
+#define SINGLE_PIC ((PictureState *)D_80112DB0)
+
+void initSinglePicture(void)
+{
+    unsigned long p;
+    PictureState *q;
+    Ovl2Gs *n;
+    int i;
+
+    D_80112DB0 = (Unk80112DB0 *)func_80027410(0x18A0);
+    func_8002CBCC();
+    q = SINGLE_PIC;
+    q->f2 = 1;
+    q->f0 = 0;
+    q->f10 = 0;
+    n = (Ovl2Gs *)D_80112DC4;
+    q->remaining = 1;
+    q->first = &n->f124;
+    q->current = &n->f124;
+    func_800F07F4();
+    SINGLE_PIC->fF2E = 0;
+    SINGLE_PIC->fF38 = 0;
+    func_800DECA8(0, 0x15);
+    func_800DECA8(0, 0xE);
+    func_800DEE08(0xB, 1, 0, 0x19);
+    SINGLE_PIC->fF30 = 0x204001;
+    func_800DEDF0(0, 0x204001);
+    SINGLE_PIC->fF48 = 0;
+    SINGLE_PIC->fF49 = 0;
+    p = (unsigned long)D_80112DB0 + 0x960;
+    for (i = 15; i >= 0; i--) {
+        *(short *)(p + 0x52C) = 0;
+        p -= 0xA0;
+    }
+    p = (unsigned long)D_80112DB0 + 0x1E0;
+    for (i = 15; i >= 0; i--) {
+        *(short *)(p + 0x1450) = 0;
+        p -= 0x20;
+    }
+    /* Both lookups write the same field in this path. */
+    SINGLE_PIC->action = func_800F0144(pictureRecords[*SINGLE_PIC->current].category);
+    SINGLE_PIC->action = func_800F00A8(pictureRecords[*SINGLE_PIC->current].category);
+    ((Ovl2Gs *)D_80112DC4)->f86 = 4;
+    func_8002DB4C(0x5A);
+}
+#undef SINGLE_PIC
 
 void func_800F0F5C(void)
 {

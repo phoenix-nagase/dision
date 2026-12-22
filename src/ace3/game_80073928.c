@@ -3607,7 +3607,24 @@ u_long *func_8007DB00(u_long *ot, u_long *prim)
     return func_8007CFA4(ot, func_8007C00C(ot, prim));
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DB30);
+void initReplayRing(void)
+{
+    Unk800BD0B8 *p;
+    int remaining; /* FAKE(var): byte count and descending record index share a1 */
+
+    p = D_800BD0B8 = func_80027410(sizeof(Unk800BD0B8));
+    p->f0 = 0;
+    p->playbackFrame = 0;
+    p->f184C = -1;
+    remaining = func_80027584() - 0x8000;
+    D_800BD0B8->bytes = remaining;
+    D_800BD0B8->f4 = func_80027410(remaining);
+    p = D_800BD0B8;
+    p->f8 = p->f4 + p->bytes / 4 - 16;
+    p->fC = p->f10 = p->f4;
+    for (remaining = 63; remaining >= 0; remaining--)
+        p->records[remaining][0] = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007DBC4);
 

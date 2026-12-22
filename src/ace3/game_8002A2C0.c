@@ -3901,7 +3901,7 @@ void func_800323F8(s32 arg0)
         p++;
     } while (i < 0x40);
 
-    func_8007DB30();
+    initReplayRing();
 }
 
 void func_800324AC(u32 arg0)
