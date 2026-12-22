@@ -310,6 +310,21 @@ records. The initial tail starts at 0x1010 and extends to 0x80000
 with the normal shift of three. The table pointer is local to each
 program. ACE3 clears it during initialization.
 
+Boot `SpuMalloc` aligns the request to the configured unit only when
+bits outside the alignment mask are set. With the default eight-byte
+unit, positive sizes below eight become zero. The allocator tries the
+first sufficiently large free block before splitting the tail. The
+tail check accounts for a reserved reverb area. A full table prevents
+splitting a free block, but the selected block still takes the requested
+size.
+
+`SpuFree` invokes `_spu_gcSPU` even if no address matches. It merges
+adjacent free blocks, marks discarded and zero-size records with
+0x2FFFFFFF, sorts by the low 28 bits of the address and folds trailing
+free space into the tail. The scan assumes a valid terminal record.
+Preserve the order of these operations for callers that observe SPU
+addresses.
+
 Both address queries skip free records and stop at the tail. They
 return true if any allocated block starts at or beyond the query
 or extends past it. An address in a gap before an allocated block
