@@ -1262,6 +1262,7 @@ D_800C6D81 = 0x800C6D81;
 D_800C6ED8 = 0x800C6ED8;
 D_800C7050 = 0x800C7050;
 flightAudio = 0x800C7BE8;
+spuReverbState = 0x800B4768;
 spuPendingKeys = 0x800B4778;
 spuRequestMask = 0x800B477C;
 spuEnvironment = 0x800B47B0;

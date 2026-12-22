@@ -17,15 +17,7 @@ extern int D_800B47B4;   /* _spu_isCalled */
 extern void _spu_init(int);
 extern void _spu_FsetRXX(int, unsigned int, int);
 
-struct SpuReverbState {
-    int mode;
-    short left;
-    short right;
-    int f8;
-    int fC;
-};
-
-extern struct SpuReverbState D_800B4768;
+extern struct SpuReverbState spuReverbState;
 extern int D_800B4758;
 extern int D_800B475C;
 extern int D_800B4760;
@@ -54,11 +46,11 @@ void _SpuInit(int hot)
     SpuStart();
     D_800B4758 = 0;
     D_800B475C = 0;
-    D_800B4768.mode = 0;
-    D_800B4768.left = 0;
-    D_800B4768.right = 0;
-    D_800B4768.f8 = 0;
-    D_800B4768.fC = 0;
+    spuReverbState.mode = 0;
+    spuReverbState.left = 0;
+    spuReverbState.right = 0;
+    spuReverbState.f8 = 0;
+    spuReverbState.fC = 0;
     D_800B4760 = spuReverbStarts[0];
     _spu_FsetRXX(0xD1, spuReverbStarts[0], 0);
     spuBlockLimit = 0;

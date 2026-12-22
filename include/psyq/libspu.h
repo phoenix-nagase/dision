@@ -25,6 +25,16 @@ typedef struct {
     SpuExtAttr ext;
 } SpuCommonAttr;
 
+/* The 12-byte prefix read by SpuSetReverbDepth. */
+typedef struct {
+    u32 mask;
+    s32 mode;
+    short left;
+    short right;
+} SpuReverbDepth;
+
+extern int SpuSetReverbDepth(SpuReverbDepth *attr);
+
 /* A voice's attributes: which voices and which members are set, then the
    volume, pitch, waveform and envelope. */
 typedef struct {
@@ -74,8 +84,6 @@ extern void SpuSetKey(int on_off, unsigned int voice_bit);
 extern void SpuSetKeyOnWithAttr(SpuVoiceAttr *attr);
 extern SpuTransferCallbackProc SpuSetTransferCallback(SpuTransferCallbackProc func);
 extern unsigned int SpuSetTransferStartAddr(unsigned int addr);
-/* Returns a value in this release of the library, and the game uses it;
-   later SDK headers declare it void. */
 extern void SpuSetVoiceAttr(SpuVoiceAttr *arg);
 extern void SpuStart(void);
 extern unsigned int SpuWrite(unsigned char *addr, unsigned int size);

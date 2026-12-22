@@ -334,6 +334,14 @@ unsigned short _spu_note2pitch(unsigned short center, unsigned short centerFine,
                               unsigned short note, unsigned short fine);
 int _spu_pitch2note(unsigned short center, unsigned short centerFine, unsigned short pitch);
 
+struct SpuReverbState {
+    int mode;
+    short left;
+    short right;
+    int f8;
+    int fC;
+};
+
 /* One voice's registers in the SPU (16 bytes each from 0x1F801C00, libspu's
    _spu_RXX): volumes, pitch, start address, envelope settings, the
    envelope's current volume and the loop address. */
