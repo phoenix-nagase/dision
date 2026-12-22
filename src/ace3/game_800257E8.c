@@ -102,30 +102,23 @@ void func_80025DDC(void)
 
 void func_80025E38(void)
 {
-    struct {
-        u32 mask;
-        short a, b;
-        int pad1[2];
-        short c, d;
-        u32 e, f;
-        int pad2[3];
-    } attr;
-    unsigned char mix[4];
+    SpuCommonAttr attr;
+    CdlATV mix;
 
     attr.mask = 0x3C3;
-    attr.a = 0x3FFF;
-    attr.b = 0x3FFF;
-    attr.c = 0x7FFF;
-    attr.d = 0x7FFF;
-    attr.e = 1;
-    attr.f = 1;
-    SpuSetCommonAttr((SpuCommonAttr *)&attr);
+    attr.mvol.left = 0x3FFF;
+    attr.mvol.right = 0x3FFF;
+    attr.cd.volume.left = 0x7FFF;
+    attr.cd.volume.right = 0x7FFF;
+    attr.cd.reverb = 1;
+    attr.cd.mix = 1;
+    SpuSetCommonAttr(&attr);
 
-    mix[0] = 0xFF;
-    mix[1] = 0;
-    mix[2] = 0xFF;
-    mix[3] = 0;
-    CdMix((CdlATV *)mix);
+    mix.val0 = 0xFF;
+    mix.val1 = 0;
+    mix.val2 = 0xFF;
+    mix.val3 = 0;
+    CdMix(&mix);
 }
 
 void func_80025EA0(void)

@@ -590,6 +590,7 @@ s32 func_800319C8(s32 *pose, s32 *target, s16 *out);
 extern void func_80031EDC(void);
 extern void func_800798A8(void);
 int func_8002995C(s32 id);
+void func_8002999C(int mute);
 int func_8002CBA4(s32 id);
 extern void func_8006C9B8(void);
 extern void func_8006CB10(void);
