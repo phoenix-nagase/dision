@@ -18,6 +18,13 @@ typedef struct {
     s16 cueTick;
 } HudMessageLayout;
 
+/* The last six halfwords are copied too. The radar draw reads +0x12. */
+typedef struct {
+    s32 x, y, z;
+    u16 tail[6];
+} RadarPoint;
+
+extern const RadarPoint specialRadarPoint;
 extern u8 targetSlotByIndex[];
 extern Unk800B1074 digitStrip0[];
 extern Unk800B1074 digitStrip1[];

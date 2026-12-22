@@ -638,3 +638,5 @@ recordGroupText3 = 0x800CC60C; // force_not_migration:True
 recordGroupText2 = 0x800CC618; // force_not_migration:True
 recordGroupText1 = 0x800CC620; // force_not_migration:True
 recordGroupText0 = 0x800CC634; // force_not_migration:True
+uploadScenePalette = 0x80108478; // type:func
+initTrailGeometry = 0x80101570; // type:func

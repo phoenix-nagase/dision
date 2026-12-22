@@ -2397,3 +2397,25 @@ The LIBGPU reset paths in both executables clear the 256-byte control
 cache and the 64-entry drawing queue with a byte fill (8012892C in main,
 800AAD20 in ACE3). Its count is in bytes, zero leaves the buffer alone
 and only the low eight bits of the value are written.
+
+## Overlay 2 scene palettes and trails
+
+The 16 by 8 rectangle at graphics state +0xD8 starts at VRAM (1008, 248).
+The fade at 0x800F7C24 interpolates rows from the buffer at +0xD4 to
+the buffer at +0xD0 over 25 steps. The direct upload at 0x80108478
+uses selector zero for the target and one for the source. Both return
+the GPU queue result. Other selectors leave 1 in the return register
+without calling the GPU. The list transition ignores that result.
+
+The effect initializer at 0x80101570 allocates three histories of 15
+angles and positions each. Its five local vertices are a centre and
+four corners at quarter turns starting at -0x200. Divide signed sine
+and cosine by 32 with truncation toward zero before packing X and Y.
+The projection at 0x801017A8 consumes all five vertices.
+
+## Special radar position
+
+The draw at 0x8003DE5C copies a 24-byte record from 0x80023DEC when
+the mode is 0x12 or 0x25 and the state word at +8 equals one. The
+callee at 0x8003E274 shifts X and Z right by 12 before comparing them
+with the radar origin. It also reads the halfword at +0x12.
