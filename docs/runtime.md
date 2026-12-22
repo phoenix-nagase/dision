@@ -2130,3 +2130,21 @@ bit-4 counter. Its incremented value is compared against the signed
 halfword at offset 12 of the slot parameter record. Reaching the threshold
 sets 0x02000000. Clearing bit 4 resets this counter without clearing the
 latched flag here.
+
+### HUD labels and panel messages
+
+The icon writer at 80040740 uses the low byte of the kind. Zero skips
+allocation. Icons 1 through 3 are right-aligned two pixels before the
+supplied X and have separate color choices. Their rectangles precede the
+two label tables. At 800B1254 the 29 layouts select one or two rectangles
+from the 30 at 800B1424. A second index of 255 omits that sprite. The low
+style nibble controls blinking and the high nibble selects the extra strip.
+The cue tick is signed and is compared before the live counter advances.
+
+### Overlay 2 decoder workspace
+
+800FC764 reserves the decoder, the stream buffer, two inputs and ten outputs
+in order. Each buffer size rounds up to a word independently. The descriptor
+passed to 800FC600 is 72 bytes on target. The two phase origins begin at
+offset 64 after ten 32-bit pointers. Use the returned end pointer when
+chaining allocations. Host pointer widths change the native layout.

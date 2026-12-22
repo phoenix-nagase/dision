@@ -9,6 +9,9 @@
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Ovl2Snd) == 0x101C, "sound capture allocation");
 _Static_assert(__builtin_offsetof(Ovl2Snd, capture) == 0x18, "capture offset");
+_Static_assert(sizeof(MovieDecoderInit) == 0x48, "movie initializer");
+_Static_assert(__builtin_offsetof(MovieDecoderInit, output) == 0x18, "movie outputs");
+_Static_assert(__builtin_offsetof(MovieDecoderInit, phase) == 0x40, "movie phase origins");
 _Static_assert(sizeof(Unk80112E18) == 0x1106C, "movie decoder allocation");
 _Static_assert(__builtin_offsetof(Unk80112E18, timeout) == 0x11068, "decoder timeout");
 #endif
@@ -2131,31 +2134,31 @@ void func_800FC750(s32 result)
 char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
                     unsigned arg5, int arg6, int arg7, int arg8, int arg9)
 {
-    LocalS_800FC764 s;
+    MovieDecoderInit s;
     int i;
 
     D_80112E18 = (Unk80112E18 *)buf;
     buf += sizeof(*D_80112E18);
     a3 = ((a3 + 3) >> 2) << 2;
-    s.fC = buf;
+    s.buffer = buf;
     buf = buf + a3;
-    s.f4 = a0;
-    s.f8 = a3;
-    s.f10 = buf;
+    s.stream = a0;
+    s.size = a3;
+    s.input[0] = buf;
     arg4 = (arg4 + 3) >> 2;
     arg5 = (arg5 + 3) >> 2;
     buf = buf + arg4 * 4;
-    s.f14 = buf;
+    s.input[1] = buf;
     buf = buf + arg4 * 4;
     for (i = 0; i < 10; i++) {
-        s.f18[i] = buf;
+        s.output[i] = buf;
         buf = buf + arg5 * 4;
     }
-    s.s50 = arg6;
-    s.s52 = arg7;
-    s.s54 = arg8;
-    s.s56 = arg9;
-    s.f0 = a1;
+    s.phase[0].x = arg6;
+    s.phase[0].y = arg7;
+    s.phase[1].x = arg8;
+    s.phase[1].y = arg9;
+    s.mode = a1;
     func_800FC600(&s);
     func_800FC5A8();
     func_8002C6A8(0, 0);

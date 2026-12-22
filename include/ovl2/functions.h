@@ -88,7 +88,7 @@ extern void func_800F3F2C(int);
 extern int drawQuadGlyph(int);
 extern void func_800F4928(int a0, int a1, unsigned char *s);
 extern void func_800FC5A8(void);
-extern void func_800FC600(void *);
+extern void func_800FC600(MovieDecoderInit *);
 extern void func_800FEEF8(int);
 extern int func_800FEF08(void *);
 extern int func_800FEF24(void *);
