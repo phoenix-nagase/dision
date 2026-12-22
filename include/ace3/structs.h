@@ -1200,7 +1200,7 @@ typedef struct {
     u8 f0, f1;
     char pad2[2];
     s32 f4, f8;
-    char padC[2];
+    s16 fC;
     u16 fE;
     s16 f10, f12, f14, f16;
 } Unk800BCF44;

@@ -1024,6 +1024,20 @@ nibble of the mixed small-motor level. It selects one bit using the low five
 tick bits. Keep the exact pulse spacing and the jump from 12 to 16 active
 ticks. A linear duty approximation changes the output.
 
+### Overlay 1 menu streams
+
+Each of the 32 pages has an opcode stream and a callback. At 800DC6C4 the
+dispatcher reads a word, passes the payload, ordering table and page offsets
+to one of seven writers, and resumes at the returned address. Slot 5 stores
+the payload pointer at offset 0x2C and advances by 16 bytes. The terminator
+0xFFFFFFFF triggers the page callback. An unknown opcode would stall the
+original loop, so validate streams before exposing external data in rena.
+
+The 16 counters at 800DA8E0 use separate current, limit and state arrays.
+State 1 advances to the limit and state 3 retreats to zero. Each changes
+state on a subsequent tick that starts at the boundary. Text modes 3 and 4
+select separate 96-byte glyph advance tables.
+
 ### Menu textured quads
 
 Overlay 1 dispatch slot 3 at table 800DD934 consumes a 32-byte record.
@@ -2106,3 +2120,13 @@ at 800B2AE8. The menu stream paths index these by the byte at offset
 0x3A8 of the game state. The first short selects the stream, and the
 second is tested against 1. The two handler arrays immediately following
 these records are referenced separately from 800B0184 and 800B0194.
+
+### Object flag counters
+
+At 80045768 slots 2 through 63 require both 0xC000 bits and a counter
+record. Bits 0x40 and 8 gate separate signed halfwords that saturate at
+32767 and reset when their bit clears. Only slots below 32 update the
+bit-4 counter. Its incremented value is compared against the signed
+halfword at offset 12 of the slot parameter record. Reaching the threshold
+sets 0x02000000. Clearing bit 4 resets this counter without clearing the
+latched flag here.

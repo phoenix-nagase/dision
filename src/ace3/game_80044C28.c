@@ -302,7 +302,46 @@ int updateTargetRanges(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800455B8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80045768);
+s32 func_80045768(void)
+{
+    int i;
+    Unk800BCEF8 *q = &D_800BCEF8[2];
+    Unk800BCE4C **p = &D_800BCE5C[2];
+    Unk800C6ED0 *a;
+
+    for (i = 2; i < 0x40; q++, i++, p++) {
+        a = D_800C6ED0[i];
+        if ((~(*p)->f0 & 0xC000) != 0)
+            continue;
+        if (a == 0)
+            continue;
+        if (a->f0 & 0x40) {
+            s16 s = a->f1E;
+            if (s < 0x7FFF)
+                a->f1E = s + 1;
+        } else {
+            a->f1E = 0;
+        }
+        if (a->f0 & 0x8) {
+            s16 s = a->f1C;
+            if (s < 0x7FFF)
+                a->f1C = s + 1;
+        } else {
+            a->f1C = 0;
+        }
+        if (i < 0x20) {
+            if (a->f0 & 0x4) {
+                Unk800BCF44 *r = q->f18;
+                s16 t = ++a->f1A;
+                if (t >= r->fC)
+                    a->f0 |= 0x2000000;
+            } else {
+                a->f1A = 0;
+            }
+        }
+    }
+    return 0;
+}
 
 void func_80045898(void)
 {

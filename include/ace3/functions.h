@@ -608,7 +608,7 @@ extern void func_800850D8(void);
 extern void func_80045240(void);
 extern int updateTargetRanges(void);
 extern void func_800455B8(void);
-extern void func_80045768(void);
+extern s32 func_80045768(void);
 extern void func_8004C5B8(void);
 extern void dispatchEffectPhases(void);
 extern void func_8006A11C(void);
