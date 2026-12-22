@@ -2521,6 +2521,24 @@ four corners at quarter turns starting at -0x200. Divide signed sine
 and cosine by 32 with truncation toward zero before packing X and Y.
 The projection at 0x801017A8 consumes all five vertices.
 
+## HUD packet buffers and target turns
+
+At 80042938 the game allocates a 20-byte list with two buffer addresses
+and three counters. Each 0x1450-byte buffer holds 128 three-point lines,
+128 two-point lines and four triangles. The initializer sets green on the
+three-point lines and triangles and leaves the two-point colors to their
+emitters. All three groups use semitransparency. At 80042BF4 the game
+resets the counters and selects a buffer. At 80042C2C it links the active
+packets in group order.
+
+At 80044474 the turn toward a target wraps over 0x4000 units. An exact
+half turn becomes negative. An already aligned target returns zero so
+the caller can advance from state 1 to 2. A step that reaches the target
+still returns one on that call. The driver writes the difference between
+the limited turn and the current Z rotation before applying the minimum
+step and overshoot checks. Preserve the signed 16-bit narrowing of the
+step after the fixed-point multiply.
+
 ## Special radar position
 
 The draw at 0x8003DE5C copies a 24-byte record from 0x80023DEC when
