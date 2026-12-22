@@ -48,7 +48,7 @@ extern int func_800AD398(u_int *);
 extern void func_800F9B10(void);
 extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
-extern int func_800F8FA8(int, int);
+extern int drawPickCards(int, int);
 extern int drawStatChart(int);
 extern void (*statPanelSteps[6])(void);
 extern void drawOverlayString(char *);
@@ -1171,9 +1171,141 @@ void func_800F8C0C(void)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD398);
+extern u8 cardPanelStats[16][4];
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F8FA8);
+#define DRAW_PICK_CARD(dst, card, palette, slide, left, top, uOffset) \
+    { \
+        (dst) = (SPRT *)p; \
+        p += sizeof(SPRT); \
+        setSprt(dst); \
+        setSemiTrans(dst, 1); \
+        ((SPRT *)(dst))->r0 = 0x80; \
+        ((SPRT *)(dst))->g0 = 0x80; \
+        ((SPRT *)(dst))->b0 = 0x80; \
+        ((SPRT *)(dst))->w = 0x30; \
+        ((SPRT *)(dst))->h = 0x58; \
+        ((SPRT *)(dst))->clut = ((((palette) >> 3) + 0x18) << 6) | 0x1B; \
+        ((SPRT *)(dst))->x0 = (slide) * 0x30 / 10 + (short)(offset + (left)); \
+        ((SPRT *)(dst))->y0 = (top); \
+        ((SPRT *)(dst))->u0 = ((card) % 4) * 0x30 + (uOffset); \
+        ((SPRT *)(dst))->v0 = ((card) / 4 % 2) * 0x58 + 10; \
+        addPrim((u_long *)(ot + 4), dst); \
+    }
+
+int drawPickCards(int p, int ot)
+{
+    int slideA, slideB, stateB;
+    u8 shownA, shownB, wantA, wantB;
+    int stateA, slide, state;
+    int offset, barX;
+    void *d;
+    DR_MODE *m;
+    u8 *stats;
+    short x;
+
+    if (func_800DEE84(8) == 0)
+        return p;
+    shownA = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->shownA);
+    shownB = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->shownB);
+    wantA = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->wantA);
+    wantB = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->wantB);
+    slideA = func_800DEEA8(9);
+    slideB = func_800DEEA8(10);
+    stateA = func_800DEE84(9);
+    stateB = func_800DEE84(10);
+    slide = func_800DEEA8(8);
+    state = func_800DEE84(8);
+    {
+        RECT full = { 0, 0, 0x140, 0x1E0 };
+        RECT clip;
+        Ovl2PrimSrc2 bar;
+
+        d = (DR_AREA *)p;
+        p += sizeof(DR_AREA);
+        func_800A8F20((int *)d, (short *)&full);
+        addPrim((u_long *)(ot + 4), d);
+
+        if (state == 1)
+            offset = (25 - slide) * 325 * (25 - slide) / 625;
+        else if (state == 2)
+            offset = 0;
+        else if (state == 3)
+            offset = (25 - slide) * 325 * (25 - slide) / 625;
+        if (stateA != 3) {
+            DRAW_PICK_CARD(d, shownA, wantA, slideA, 0xEA, 0x44, 0);
+            DRAW_PICK_CARD(d, wantA, wantA, slideA, 0xBA, 0x44, 0);
+        } else {
+            DRAW_PICK_CARD(d, wantA, wantA, slideA, 0xEA, 0x44, 0);
+            DRAW_PICK_CARD(d, shownA, wantA, slideA, 0xBA, 0x44, 0);
+        }
+        d = (DR_AREA *)p;
+        p += sizeof(DR_AREA);
+        x = offset + 0xEA;
+        clip.x = x;
+        clip.y = 0x44;
+        clip.w = 0x30;
+        clip.h = 0x58;
+        if (x + clip.w >= 0x140)
+            clip.w = 0x140 - x;
+        if (x < 0x140) {
+            func_800A8F20((int *)d, (short *)&clip);
+            addPrim((u_long *)(ot + 4), d);
+        }
+        if (stateB != 3) {
+            SPRT *t;
+
+            DRAW_PICK_CARD(t, shownB, shownB, slideB, 0xEA, 0xB8, 0);
+            DRAW_PICK_CARD(t, wantB, wantB, slideB, 0xBA, 0xB8, 0);
+        } else {
+            SPRT *t;
+
+            DRAW_PICK_CARD(t, wantB, wantB, slideB, 0xEA, 0xB8, offset);
+            DRAW_PICK_CARD(t, shownB, shownB, slideB, 0xBA, 0xB8, offset);
+        }
+        d = (DR_AREA *)p;
+        p += sizeof(DR_AREA);
+        clip.x = offset + 0xEA;
+        clip.y = 0xB8;
+        clip.w = 0x30;
+        clip.h = 0x58;
+        if (clip.x + clip.w >= 0x140)
+            clip.w = 0x140 - clip.x;
+        if (clip.x < 0x140) {
+            func_800A8F20((int *)d, (short *)&clip);
+            addPrim((u_long *)(ot + 4), d);
+        }
+        m = (DR_MODE *)p;
+        p += sizeof(DR_MODE);
+        SetDrawMode(m, 0, 0, 0x4C, 0);
+        addPrim((u_long *)(ot + 4), m);
+        barX = offset + 0x10A;
+        stats = cardPanelStats[PICK->f119];
+        bar.r = 0xE5;
+        bar.g = 0xE5;
+        bar.b = 0xD5;
+        bar.abe = 0;
+        bar.x0 = barX;
+        bar.y0 = 0x13A;
+        bar.x1 = stats[0] * 0x26 / 0xF;
+        bar.y1 = 8;
+        D_800BCE54->f14 = (int)func_800F7180(&bar, (TILE *)D_800BCE54->f14, (u_long *)(ot + 4));
+        bar.x0 = barX;
+        bar.y0 = 0x14D;
+        bar.x1 = stats[1] * 0x26 / 0xF;
+        bar.y1 = 8;
+        D_800BCE54->f14 = (int)func_800F7180(&bar, (TILE *)D_800BCE54->f14, (u_long *)(ot + 4));
+        bar.x0 = barX;
+        bar.y0 = 0x160;
+        bar.x1 = stats[2] * 0x26 / 0xF;
+        bar.y1 = 8;
+        D_800BCE54->f14 = (int)func_800F7180(&bar, (TILE *)D_800BCE54->f14, (u_long *)(ot + 4));
+        ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0xC] = stats[3];
+        ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0xD] = PICK->f119;
+    }
+    return p;
+}
+
+#undef DRAW_PICK_CARD
 
 extern int func_800FEBB8(int, int, int, int);
 
@@ -1707,7 +1839,7 @@ void runStatPanel(void)
     }
     if ((unsigned)(*(unsigned short *)D_80112E10 - 3) < 3) {
         func_800F8C0C();
-        OVL2_GS->f274 = func_800F8FA8(OVL2_GS->f274, OVL2_GS->f8);
+        OVL2_GS->f274 = drawPickCards(OVL2_GS->f274, OVL2_GS->f8);
     }
     OVL2_GS->f274 = drawStatChart(OVL2_GS->f274);
     statPanelSteps[*(short *)D_80112E10]();

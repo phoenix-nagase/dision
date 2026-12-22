@@ -253,7 +253,8 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x801C9D00, name: sdk_bss}
       - {start: 0x74F88, type: .bss, vram: 0x801C9E50, name: gpu_queue}
       - {start: 0x74F88, type: .bss, vram: 0x801CB650, name: console_buffer}
-      - {start: 0x74F88, type: bss, vram: 0x801CB670, name: after_console}
+      - {start: 0x74F88, type: .bss, vram: 0x801CB670, name: cd_results}
+      - {start: 0x74F88, type: bss, vram: 0x801CB694, name: after_cd_timeout}
       - {start: 0x74F88, type: .bss, vram: 0x801CB6A8, name: iso_cache}
       - {start: 0x74F88, type: bss, vram: 0x801CDAA8, name: after_iso_cache}
       - {start: 0x74F88, type: .bss, vram: 0x801CDBC8, name: sound_rows}

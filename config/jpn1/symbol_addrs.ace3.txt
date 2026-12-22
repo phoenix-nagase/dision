@@ -1806,3 +1806,16 @@ gpuDeadline = 0x800BBAA0; // size:0x4
 gpuPollCount = 0x800BBAA4; // size:0x4
 D_8002512C = 0x8002512C; // force_not_migration:True
 padSerialSteps = 0x800B470C;
+
+cdSyncResult = 0x800C7EC0; // size:0x8
+cdReadyResult = 0x800C7EC8; // size:0x8
+cdEndResult = 0x800C7ED0; // size:0x8
+cdTimeoutFrame = 0x800C7ED8; // size:0x4
+cdTimeoutPolls = 0x800C7EDC; // size:0x4
+cdTimeoutCaller = 0x800C7EE0; // size:0x4
+cardFormatEntries = 0x800CBC98; // size:0x1E0
+cardReplacementSectors = 0x800CBE78; // size:0x50
+cardFormatFrame = 0x800CBED8; // size:0x80
+gameRandSeed = 0x800CBF58; // size:0x4
+
+mapPadInput = 0x80028C24; // type:func

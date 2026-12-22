@@ -285,7 +285,6 @@ void presentGameFrame(void)
 }
 
 void pollGamePads(void);
-void func_80028C24(PadSample *, AxisInput *, PadProfile *);
 void func_8002E1F4(void);
 int func_80026350(void);
 u32 *emitTextSprites(u32 *, u32 *);
@@ -302,7 +301,7 @@ int main(void)
         applyDisplayRequests();
         beginGameFrame();
         pollGamePads();
-        func_80028C24(D_800BCE60->padInput, &D_800BCE60->input, D_800BCE60->profiles);
+        mapPadInput(D_800BCE60->padInput, &D_800BCE60->input, D_800BCE60->profiles);
         func_8002E1F4();
         func_80026350();
         func_8002C4DC();

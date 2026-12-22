@@ -1,7 +1,6 @@
 #include "common.h"
 #include "ovl2/structs.h"
-
-typedef void (*MapStep)(void);
+#include "ovl2/map_steps.h"
 
 extern void func_80106000(void);
 extern void func_8010606C(void);
@@ -11,29 +10,20 @@ extern int func_801065C8(void);
 extern void func_8010673C(void);
 extern void func_80106780(void);
 extern int func_801067B0(void);
-extern void func_80106A34(void);
+extern void updateMapScreen(void);
 
 /* Preserve the two provisional integer returns. The dispatchers ignore them. */
-typedef struct {
-    MapStep first, second;
-    int (*third)(void);
-} MapMiddle;
-
 MapStep mapIntroSteps[2] = {func_80106000, func_8010606C};
 MapMiddle mapMiddleSteps = {func_801062B8, func_8010655C, func_801065C8};
 MapStep mapExitSteps[2] = {func_8010673C, func_80106780};
 
 /* The bytes at +0x9D4 and +0x9D5 select a phase and a step within it. */
-struct {
-    MapStep *intro;
-    MapMiddle *middle;
-    MapStep *exit;
-} mapPhaseSteps = {mapIntroSteps, &mapMiddleSteps, mapExitSteps};
+MapPhases mapPhaseSteps = {mapIntroSteps, &mapMiddleSteps, mapExitSteps};
 
 struct {
     int (*init)(void);
     MapStep frame;
-} mapScreenSteps = {func_801067B0, func_80106A34};
+} mapScreenSteps = {func_801067B0, updateMapScreen};
 
 extern void func_801071B8(void);
 extern void func_80107200(void);

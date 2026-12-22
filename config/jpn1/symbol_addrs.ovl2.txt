@@ -668,3 +668,8 @@ D_80112E2C = 0x80112E2C; // size:0x2
 // A halfword inside a word boundary, supplied by game_800FE1E8.c.
 D_80112E2E = 0x80112E2E; // size:0x2 defined:True
 D_80112E30 = 0x80112E30; // size:0x4
+
+uploadViewerGlyphs = 0x800EC880; // type:func
+initBriefingPage = 0x800EDDF4; // type:func
+drawPickCards = 0x800F8FA8; // type:func
+updateMapScreen = 0x80106A34; // type:func

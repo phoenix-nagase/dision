@@ -5,6 +5,7 @@
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "ovl2/menu_list.h"
+#include "ovl2/map_steps.h"
 #include "psyq/inline_c.h"
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
@@ -2886,11 +2887,179 @@ int func_801067B0(void)
     func_800F3218(0x100);
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", D_800CD784);
+#define MAP_CONTEXT ((Ovl2Ctx *)D_800BCE60)
+#define MAP_GS ((Ovl2Gs *)D_80112DC4)
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", D_800CD78C);
+void updateMapScreen(void)
+{
+    TILE *q;
+    TILE *t;
+    POLY_FT4 *g;
+    GroundMarker *e;
+    short cx, cz;
+    int i;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80106A34);
+    /* PROTO: The dispatcher ignores the integer result of func_801065C8 in the middle phase. */
+    MapStep **steps = (MapStep **)&mapPhaseSteps;
+
+    steps[MAP_VIEW->f9D4][MAP_VIEW->f9D5]();
+    if (MAP_VIEW->hide == 0)
+        MAP_GS->f274 = (int)func_801048F0((int *)MAP_GS->f274, (u_long *)MAP_GS->cur_sub);
+    MAP_GS->f274 = (int)func_80105C20((int *)MAP_GS->f274, (u_long *)MAP_GS->cur_sub);
+    {
+        RECT full = { 0, 0, 0x140, 0x1E0 };
+        int *d;
+        u_long *ot;
+
+        d = (int *)MAP_GS->f274;
+        ot = (u_long *)MAP_GS->cur_sub;
+        MAP_GS->f274 = (int)(d + 3);
+        func_800A8F20(d, (short *)&full);
+        addPrim(ot, d);
+    }
+    if (MAP_VIEW->f9D4 != 0 && MAP_VIEW->f9D5 != 0) {
+        u_long *ot;
+        int x0, x1;
+
+        q = (TILE *)MAP_GS->f274;
+        ot = (u_long *)MAP_GS->cur_sub;
+        cx = MAP_VIEW->f20 / 128 + 0x80;
+        cz = -MAP_VIEW->f28 / 128 + 0x80;
+        q++; /* The marker list starts one tile past the current cursor. */
+        for (i = 0; i < 0x20; i++) {
+            int visible = (MAP_VIEW->f9D0 >> i) & 1;
+            int ox = cx - 0x80;
+            u8 green = 0x60; /* FAKE(var): Keep the marker green separate from the tile command. */
+
+            if (visible) {
+                e = MAP_VIEW->f9DC[i];
+                if ((short)e->f0 != 9 && (short)e->f0 < 0xB) {
+                    int dx = (e->x / 128 - ox) / 2;
+                    int dy = -e->z / 128;
+                    int code; /* FAKE(var): Load the tile command after the length byte. */
+
+                    t = q++;
+                    setlen(t, 3);
+                    code = 0x60;
+                    setcode(t, code);
+                    t->x0 = dx + 0x113;
+                    t->y0 = dy - cz + 0x124;
+                    t->w = 3;
+                    t->h = 6;
+                    switch ((short)e->f0) {
+                    case 0:
+                    case 1:
+                    case 10:
+                        t->r0 = 0x38;
+                        t->g0 = green;
+                        t->b0 = 0xC8;
+                        break;
+                    case 2:
+                    case 3:
+                        t->r0 = 0xFF;
+                        t->g0 = 0xFF;
+                        t->b0 = 0xFF;
+                        break;
+                    case 4:
+                    case 5:
+                        t->r0 = 0xE8;
+                        t->g0 = 0xD0;
+                        t->b0 = 0x68;
+                        break;
+                    case 6:
+                    case 7:
+                        t->r0 = 0xF0;
+                        t->g0 = 0x50;
+                        t->b0 = 0x68;
+                        break;
+                    case 8:
+                        t->r0 = 0x90;
+                        t->g0 = 0xD0;
+                        t->b0 = 0xD0;
+                        break;
+                    }
+                    if (MAP_VIEW->hide == 0)
+                        addPrim(ot, t);
+                }
+            }
+        }
+        MAP_GS->f274 = (int)q;
+        g = (POLY_FT4 *)q;
+        q = (TILE *)(g + 1);
+        setPolyFT4(g);
+        x0 = 0x113 - cx / 2;
+        x1 = 0x193 - cx / 2;
+        g->r0 = 0x80;
+        g->g0 = 0x80;
+        g->b0 = 0x80;
+        setXY4(g, x0, 0xA4 - cz, x1, 0xA4 - cz, x0, 0x1A4 - cz, x1, 0x1A4 - cz);
+        g->tpage = 5;
+        setUV4(g, 0, 0, 0x80, 0, 0, 0x80, 0x80, 0x80);
+        g->clut = 0x5714;
+        if (MAP_VIEW->hide == 0)
+            addPrim(ot, g);
+        MAP_GS->f274 = (int)q;
+    }
+    {
+        RECT view = { 0xF3, 0x64, 0x40, 0x80 };
+        int *d;
+        u_long *ot;
+
+        d = (int *)MAP_GS->f274;
+        ot = (u_long *)MAP_GS->cur_sub;
+        MAP_GS->f274 = (int)(d + 3);
+        func_800A8F20(d, (short *)&view);
+        addPrim(ot, d);
+    }
+    if ((MAP_CONTEXT->f12C & 0x20) && !(MAP_CONTEXT->f128 & 0x5F)) {
+        func_8002CC44(0xFF, 0, 0);
+        if (MAP_GS->records[0][5].fA != 2) {
+            func_8010097C();
+            func_800DEE08(1, 3, -1, -1);
+            if (MAP_VIEW->f9D4 == 0) {
+                if (MAP_GS->records[0][5].fA == 0) {
+                    MAP_GS->f1A4 = 0;
+                } else if (MAP_GS->records[0][5].fA == 1) {
+                    MAP_GS->f1A4 = (MAP_GS->f1A4 - 0x102) * 0x1D / 64;
+                    if (MAP_GS->f1A4 < 0)
+                        MAP_GS->f1A4 = 0;
+                    if (MAP_GS->f1A4 > 0x1D)
+                        MAP_GS->f1A4 = 0x1D;
+                } else {
+                    MAP_GS->f1A4 = 0x1D;
+                }
+            } else {
+                MAP_GS->f1A4 = 0x1D;
+            }
+            func_800DECD4(0, 5);
+            func_800DECD4(0, 7);
+            func_8002DB4C(0x5B);
+            func_8002DB4C(0x3B);
+        } else {
+            MAP_GS->records[0][5].fA = 3;
+            func_800DEE08(1, 0, 0, 0);
+        }
+        MAP_VIEW->hide = 2;
+    }
+    if (MAP_GS->records[0][5].fA == 3) {
+        if (MAP_VIEW->hide == 1) {
+            func_800F7524(3, MAP_CONTEXT->f38C);
+            MAP_GS->f84 = 2;
+            MAP_GS->f86 = 0;
+        }
+        if (MAP_VIEW->hide == 2) {
+            MAP_GS->f7C = 0;
+            MAP_GS->f7D = 0;
+            MAP_GS->f7E = 0;
+            func_800DEBB8(0, 1);
+            func_800F7524(3, MAP_CONTEXT->f38C);
+        }
+        func_80105FD8();
+    }
+}
+
+#undef MAP_GS
+#undef MAP_CONTEXT
 
 void func_801071B8(void) {
     unsigned char *p = (unsigned char *)D_80112DDC;

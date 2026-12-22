@@ -27,15 +27,15 @@ extern volatile unsigned char *D_800B6520;   /* cd_reg0 */
 extern volatile unsigned char *D_800B6524;   /* cd_reg1 */
 extern volatile unsigned char *D_800B6528;   /* cd_reg2 */
 extern volatile unsigned char *D_800B652C;   /* cd_reg3 */
-extern char D_800C7EC8[8];   /* cd_result_ready */
-extern char D_800C7EC0[8];   /* cd_result_sync */
+extern char cdReadyResult[8];   /* cd_result_ready */
+extern char cdSyncResult[8];   /* cd_result_sync */
 extern volatile unsigned int *D_800B6554;   /* cd_rom_delay_reg */
 extern volatile unsigned short *D_800B6534;   /* cd_spu_regs */
 extern int cdParameterCount[32];
 extern int D_800B6264;
 extern int D_800B6270;
 extern unsigned char D_800B6279;
-extern char D_800C7ED0[8];
+extern char cdEndResult[8];
 extern int cdAckHasStatus[32], cdWaitsForCompletion[32];
 extern char *cdCommandNames[32];
 
@@ -90,38 +90,38 @@ int cdGetInterrupt(void)
     case 3:
         if (error) {
             D_800B6538[0] = 5;
-            copyResult(D_800C7EC0, data);
+            copyResult(cdSyncResult, data);
             return 2;
         }
         if (cdWaitsForCompletion[D_800B6279]) {
             D_800B6538[0] = 3;
-            copyResult(D_800C7EC0, data);
+            copyResult(cdSyncResult, data);
             return 1;
         }
         D_800B6538[0] = 2;
-        copyResult(D_800C7EC0, data);
+        copyResult(cdSyncResult, data);
         return 2;
     case 2:
         D_800B6538[0] = error ? 5 : 2;
-        copyResult(D_800C7EC0, data);
+        copyResult(cdSyncResult, data);
         return 2;
     case 1:
         if (error && count == 1)
             error = 0;
         D_800B6538[1] = error ? 5 : 1;
-        copyResult(D_800C7EC8, data);
+        copyResult(cdReadyResult, data);
         *D_800B6520 = 0;
         *D_800B652C = 0;
         return 4;
     case 4:
         D_800B6538[1] = D_800B6538[2] = 4;
-        copyResult(D_800C7ED0, data);
-        copyResult(D_800C7EC8, data);
+        copyResult(cdEndResult, data);
+        copyResult(cdReadyResult, data);
         return 4;
     case 5:
         D_800B6538[0] = D_800B6538[1] = 5;
-        copyResult(D_800C7EC0, data);
-        copyResult(D_800C7EC8, data);
+        copyResult(cdSyncResult, data);
+        copyResult(cdReadyResult, data);
         return 6;
     default:
         puts("CDROM: unknown intr");
@@ -273,7 +273,7 @@ void func_800A4B48(void)
         if (result & 4) {
             if (D_800B6260 != 0) {
                 ((void (*)(unsigned char, char *))D_800B6260)(
-                    *p, D_800C7EC8);
+                    *p, cdReadyResult);
             }
         }
 
@@ -285,7 +285,7 @@ void func_800A4B48(void)
         }
 
         ((void (*)(unsigned char, char *))D_800B625C)(
-            *prev, D_800C7EC0);
+            *prev, cdSyncResult);
     }
 
     *D_800B6520 = status;

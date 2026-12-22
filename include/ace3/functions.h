@@ -33,6 +33,7 @@ s32 func_80028074(char *, void *, void *);
 extern void func_800287BC(short *dst, short *src);
 extern void func_800287E4(Unk800287E4 *dst, Unk800287E4 *src);
 extern void initPadProfile(int, PadProfile *);
+extern void mapPadInput(PadSample *, AxisInput *, PadProfile *);
 extern void resetPadProfiles(PadProfile *profiles);
 extern void func_8002937C(void);
 s32 func_800272F0(s32 arg0, s32 *arg1);
