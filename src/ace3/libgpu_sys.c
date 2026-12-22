@@ -11,7 +11,6 @@
 #include "sdk_internal.h"
 
 /* Used by this file alone; defined in another. */
-extern unsigned char D_800BB966[];
 extern int (*D_800BB960)(char *, ...);
 extern char D_800251E4[];
 
@@ -46,13 +45,40 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ResetGraph);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetGraphDebug);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetGraphQueue);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800250FC);
+extern char D_800250FC[];
+
+int SetGraphQueue(int enable)
+{
+    int old = D_800BB964.que;
+
+    if (D_800BB964.debug >= 2)
+        D_800BB960(D_800250FC, enable);
+    if (enable != D_800BB964.que) {
+        D_800BB95C->reset(1);
+        D_800BB964.que = enable;
+        DMACallback(2, 0);
+    }
+    return old;
+}
 
 int GetGraphDebug(void) {
     return D_800BB964.debug;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawSyncCallback);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025110);
+extern char D_80025110[];
+
+u_int DrawSyncCallback(void (*func)(void))
+{
+    u_int old;
+
+    if (D_800BB964.debug >= 2)
+        D_800BB960(D_80025110, func);
+    old = D_800BB964.drawsync_cb;
+    D_800BB964.drawsync_cb = (u_int)func;
+    return old;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDispMask);
 
@@ -61,7 +87,7 @@ extern char D_80025140[];
 
 int DrawSync(int mode)
 {
-    if (D_800BB966[0] >= 2)
+    if (D_800BB964.debug >= 2)
         D_800BB960(D_80025140, mode);
     return D_800BB95C->sync(mode);
 }
@@ -80,7 +106,19 @@ int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
     return D_800BB95C->addque2(D_800BB95C->clr, rect, 8, (b << 16) | (g << 8) | r);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearImage2);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025184);
+extern char D_80025184[];
+
+int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
+{
+    u32 blue, green;
+
+    func_800A81FC(D_80025184, rect);
+    blue = b << 16;
+    green = (g << 8) | 0x80000000;
+    return D_800BB95C->addque2(D_800BB95C->clr, rect, 8,
+                                blue | green | r);
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025190);
 
@@ -108,7 +146,21 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", MoveImage);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTag);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTagR);
+extern u_long gpuOrderEnd[5];
+extern u_long gpuOrderLink[5];
+
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251CC);
+extern char D_800251CC[];
+
+u_long *ClearOTagR(u_long *ot, int n)
+{
+    if (D_800BB964.debug >= 2)
+        D_800BB960(D_800251CC, ot, n);
+    D_800BB95C->otc(ot, n);
+    gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
+    *ot = (u_long)gpuOrderLink & 0xFFFFFF;
+    return ot;
+}
 
 void DrawPrim(void *p) {
     int n = ((P_TAG *)p)->len;
@@ -120,7 +172,7 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251E4);
 
 void DrawOTag(u_long *p)
 {
-    if (D_800BB966[0] >= 2) {
+    if (D_800BB964.debug >= 2) {
         D_800BB960(D_800251E4, p);
     }
     D_800BB95C->addque2(D_800BB95C->cwc, p, 0, 0);
@@ -134,16 +186,27 @@ extern char D_800251F8[];
 
 DRAWENV *PutDrawEnv(DRAWENV *env)
 {
-    if (D_800BB966[0] >= 2)
+    if (D_800BB964.debug >= 2)
         D_800BB960(D_800251F8, (u_long *)env);
     func_800A91D8(&env->dr_env, env);
     env->dr_env.tag |= 0xFFFFFF;
     D_800BB95C->addque2(D_800BB95C->cwc, &env->dr_env, 0x40, 0);
-    memcpy(D_800BB966 + 0xE, env, sizeof(DRAWENV));
+    memcpy(&D_800BB964.drawenv, env, sizeof(DRAWENV));
     return env;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", DrawOTagEnv);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025210);
+extern char D_80025210[];
+
+void DrawOTagEnv(u_long *p, DRAWENV *env)
+{
+    if (D_800BB964.debug >= 2)
+        D_800BB960(D_80025210, p, env);
+    func_800A91D8(&env->dr_env, env);
+    env->dr_env.tag = (env->dr_env.tag & 0xFF000000) | ((u_long)p & 0xFFFFFF);
+    D_800BB95C->addque2(D_800BB95C->cwc, &env->dr_env, 0x40, 0);
+    memcpy(&D_800BB964.drawenv, env, sizeof(DRAWENV));
+}
 
 DRAWENV *GetDrawEnv(DRAWENV *arg) {
     memcpy(arg, &D_800BB964.drawenv, 0x5C);
@@ -180,7 +243,14 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDrawEnv);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A91D8);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9448);
+unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage)
+{
+    unsigned int page, mode;
+
+    mode = dtd ? 0xE1000200 : 0xE1000000;
+    page = tpage & 0x9FF;
+    return (mode | (dfe ? 0x400 : 0)) | page;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9468);
 
@@ -257,7 +327,8 @@ int func_800A9E50(unsigned int *p, int n)
         return 0;
 
     do {
-        *D_800BBA68 = *p++;
+        unsigned int word = *p++;
+        *D_800BBA68 = word;
         c--;
     } while (c != -1);
 
@@ -339,7 +410,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", MoveImage2);
 
 int DrawOTag2(u_long *ot)
 {
-    if (D_800BB966[0] >= 2)
+    if (D_800BB964.debug >= 2)
         D_800BB960(D_800251E4, ot);
     D_800BBAA0 = VSync(-1) + 0xF0;
     D_800BBAA4 = 0;

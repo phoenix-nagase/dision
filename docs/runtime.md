@@ -1959,7 +1959,17 @@ Only the active 128-byte frames are copied, followed by a separate
 leave inactive frame bytes untouched. Validate external input before
 calling equivalent host code.
 
-### Boot GPU queue and movie buffers
+### Mission block selection
+
+The resident loader at 80038B2C reads the mission data pointer at state
+offset 0x260. A leading word of 3 selects a container. The next three
+words are byte offsets from the container base, indexed by rand() % 3.
+Otherwise the input is already a mission block. The loader publishes the
+selected block before calling 8004D1AC. Keep the random draw conditional
+when replaying this sequence. The separate pointer at state offset 0x264
+addresses the object index table.
+
+### GPU queues and movie buffers
 
 Changing the GPU queue setting resets the driver with argument 1 and
 clears DMA channel 2's callback. Setting the same value again skips both
@@ -1973,6 +1983,11 @@ hold each address. A host implementation needs to translate those links
 before using them as pointers. DrawOTagEnv keeps the packet length when
 it inserts the caller's table address, queues 64 bytes and caches the
 resulting drawing environment.
+
+ACE3 uses the same packet contents at 800BBA24 and 800BBA10 respectively.
+Its draw-mode builder at 800A9448 keeps page bits 0–8 and 11. Dithering
+sets bit 9 and drawing into the display area sets bit 10. The command
+byte is E1.
 
 The resident and second-overlay movie players share a 0x44-byte request
 layout. The two points at offset 0x24 are frame origins in VRAM. Overlay 2

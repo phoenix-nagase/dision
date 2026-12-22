@@ -400,7 +400,9 @@ typedef struct {
     Unk800BCE54_244 f244;
     char pad250[8];
     Unk800BCE54_258 **f258;
-    char pad25C[0xC];
+    char pad25C[4];
+    char *missionData;
+    u8 *objectIndices;
     Unk800BCE54_268 *f268;
     u32 *f26C;
     char pad270[0x18];
@@ -1198,7 +1200,16 @@ typedef struct { char pad[0xC]; } Unk800B29F4;
 
 typedef struct { u8 f0; char pad1; u8 f2[2]; } Unk800B1FC4;
 
-typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 f14; } Unk800BCF50;
+/* Byte offsets from the selected mission block. */
+typedef struct {
+    s32 f0, objectOffset, f8;
+    s32 fC, f10, f14;
+} MissionBlock;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE54, missionData) == 0x260, "mission data");
+_Static_assert(__builtin_offsetof(Unk800BCE54, objectIndices) == 0x264, "object lookup");
+#endif
 
 /* What func_80056CAC fills and func_80056B88 copies into Unk800BD048. */
 typedef struct {

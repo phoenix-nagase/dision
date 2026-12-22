@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 786112,
+"matched_code": 786944,
 "total_data": 1230092,
-"matched_data": 432484,
+"matched_data": 432524,
 "total_functions": 3049,
-"matched_functions": 2564,
+"matched_functions": 2570,
 "complete_code": 64068,
-"complete_data": 106881,
-"total_units": 432,
-"complete_units": 217,
-"fuzzy_match_percent": 80.38612565445027,
-"matched_code_percent": 80.38612565445027,
-"matched_data_percent": 35.15867105875008,
-"matched_functions_percent": 84.09314529353887,
+"complete_data": 106921,
+"total_units": 434,
+"complete_units": 218,
+"fuzzy_match_percent": 80.47120418848168,
+"matched_code_percent": 80.47120418848168,
+"matched_data_percent": 35.16192284804714,
+"matched_functions_percent": 84.289931124959,
 "complete_code_percent": 6.55145615183246,
-"complete_data_percent": 8.688862296478638
+"complete_data_percent": 8.692114085775698
 },
 "units": [
 {
@@ -19075,6 +19075,43 @@
 }
 },
 {
+"name": "ace3/gpu_order_packets",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 40,
+"matched_data": 40,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 40,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 40,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/gpu_order_packets.c"
+}
+},
+{
 "name": "ace3/gpu_queue",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -21773,16 +21810,16 @@
 {
 "name": "ace3/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 21.66280225240146,
+"fuzzy_match_percent": 28.55250082808877,
 "total_code": 12076,
-"matched_code": 2616,
-"matched_code_percent": 21.66280225240146,
+"matched_code": 3448,
+"matched_code_percent": 28.55250082808877,
 "total_data": 488,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 56,
-"matched_functions": 28,
-"matched_functions_percent": 50.0,
+"matched_functions": 34,
+"matched_functions_percent": 60.714285714285715,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21817,7 +21854,7 @@
 {
 "name": "SetGraphQueue",
 "size": 164,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148171752
 }
@@ -21833,7 +21870,7 @@
 {
 "name": "DrawSyncCallback",
 "size": 96,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148171932
 }
@@ -21873,7 +21910,7 @@
 {
 "name": "ClearImage2",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148172712
 }
@@ -21913,7 +21950,7 @@
 {
 "name": "ClearOTagR",
 "size": 172,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148173440
 }
@@ -21945,7 +21982,7 @@
 {
 "name": "DrawOTagEnv",
 "size": 216,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148174008
 }
@@ -22015,9 +22052,9 @@
 }
 },
 {
-"name": "func_800A9448",
+"name": "gpuDrawModeWord",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148176968
 }
@@ -28228,7 +28265,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 4716,
+"total_data": 264,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -28244,7 +28281,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 4716,
+"size": 264,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/ABA38.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4412,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4412,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -40036,21 +40110,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 453028,
+"matched_code": 453860,
 "total_data": 202193,
-"matched_data": 174057,
+"matched_data": 174097,
 "total_functions": 1726,
-"matched_functions": 1419,
+"matched_functions": 1425,
 "complete_code": 27120,
-"complete_data": 69684,
-"total_units": 214,
-"complete_units": 110,
-"fuzzy_match_percent": 79.91095682605535,
-"matched_code_percent": 79.91095682605535,
-"matched_data_percent": 86.08458255231388,
-"matched_functions_percent": 82.21320973348783,
+"complete_data": 69724,
+"total_units": 216,
+"complete_units": 111,
+"fuzzy_match_percent": 80.05771578152671,
+"matched_code_percent": 80.05771578152671,
+"matched_data_percent": 86.10436563085764,
+"matched_functions_percent": 82.56083429895713,
 "complete_code_percent": 4.783777490845204,
-"complete_data_percent": 34.464101131097514
+"complete_data_percent": 34.48388420964128
 }
 },
 {
