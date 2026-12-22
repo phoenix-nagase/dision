@@ -1227,7 +1227,34 @@ void func_800D1558(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800D1588);
+void *func_800D1588(int x, int y, Ovl2TexRect *s, int abr, void *buf)
+{
+    POLY_FT4 *p = buf;
+    POLY_FT4 *q = p;
+    int xx = x - 1, yy = y - 1;
+
+    p++;
+    setlen(q, 9);
+    setcode(q, 0x2E);
+
+    q->x0 = x;
+    q->y0 = y;
+    q->x1 = s->w + xx;
+    q->y1 = y;
+    q->x2 = x;
+    q->y2 = s->h + yy;
+    q->x3 = s->w + xx;
+    q->y3 = s->h + yy;
+
+    setUVWH(q, (s->x % 64) * 4, s->y % 256, (s16)s->w - 1, (s16)s->h - 1);
+    q->r0 = 0x80;
+    q->g0 = 0x80;
+    q->b0 = 0x80;
+    q->tpage = getTPage(0, abr, s->x, s->y);
+    q->clut = 0x55A;
+    addPrim(OVL2_GS->f8 + 4, q);
+    return p;
+}
 
 void func_800D180C(void)
 {

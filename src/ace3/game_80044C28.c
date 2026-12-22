@@ -4,7 +4,7 @@
 
 /* Used by this file alone; defined in another. */
 
-void func_8006EC70(s32 y, s32 *out0, s32 *ground, s32 *out2);
+s32 func_8006EC70(s32 y, s32 *out0, s32 *ground, s32 *out2);
 
 /* The altitude limits of an aircraft type: cruise, ceiling, floor and the fastest climb. */
 typedef struct {

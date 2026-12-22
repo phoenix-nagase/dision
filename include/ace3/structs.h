@@ -482,16 +482,35 @@ typedef struct {
 } Unk80066DCC;
 
 typedef struct {
-    char pad0[0x74];
+    s32 pitchRate;
+    char pad4[4];
+    s32 yawRate;
+    s32 rollRate;
+    char pad10[0x2C];
+    s32 maxSpeed;
+    char pad40[8];
+    s32 thrust;
+} FlightLimits;
+
+typedef struct {
+    union {
+        s32 rates[29];
+        FlightLimits limits;
+    } flight;
     s32 f74, f78;
     s16 f7C, f7E;
     s16 f80, f82;
     s32 f84;
     u16 f88, f8A;
-} Unk800BD098_0;
+} AircraftSpec;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(AircraftSpec) == 0x8C, "aircraft specification stride");
+_Static_assert(__builtin_offsetof(AircraftSpec, f74) == 0x74, "flight parameters");
+#endif
 
 typedef struct {
-    Unk800BD098_0 *f0;
+    AircraftSpec *f0;
     s32 f4, f8, fC, f10;
     s32 f14;
     s32 f18;

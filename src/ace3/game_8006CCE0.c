@@ -60,9 +60,9 @@ void func_8006CCE0(void)
     D_800BD0A0 = func_80027410(0x38);
 }
 
-extern char *D_800B3AC8[];
+extern AircraftSpec *aircraftSpecs[24];
 
-char *func_8006CD6C(int a0)
+AircraftSpec *aircraftSpecForId(int a0)
 {
     int i;
     switch (a0) {
@@ -91,7 +91,7 @@ char *func_8006CD6C(int a0)
     case 27: i = 0x17; break;
     default: i = 0; break;
     }
-    return D_800B3AC8[i];
+    return aircraftSpecs[i];
 }
 
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
@@ -99,12 +99,12 @@ void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 void initPlayerAircraft(Unk800BCE4C *p)
 {
     Unk800BCE4C *player;
-    Unk800BD098_0 *spec;
+    AircraftSpec *spec;
     int i;
 
     func_8006CCE0();
     player = *D_800BCE5C;
-    spec = (Unk800BD098_0 *)func_8006CD6C(p->f48);
+    spec = aircraftSpecForId(p->f48);
     player->f20.vx = 0;
     player->f20.vy = 0;
     player->f20.vz = 0x20000;
@@ -178,11 +178,11 @@ void initPlayerAircraft(Unk800BCE4C *p)
 void func_8006D078(void)
 {
     Unk800BCE4C *s0 = *D_800BCE5C;
-    char *r;
+    AircraftSpec *r;
 
     s0->f0 |= 0x1C000;
-    r = func_8006CD6C(s0->f48);
-    s0->f4E = *(u16 *)(r + 0x84);
+    r = aircraftSpecForId(s0->f48);
+    s0->f4E = r->f84;
     if (D_800BCE60->difficulty >= 2)
         s0->f4E = 0x1E;
 }
@@ -1150,17 +1150,6 @@ typedef struct {
 } FlightInput;
 
 typedef struct {
-    s32 pitchRate;
-    char pad4[4];
-    s32 yawRate;
-    s32 rollRate;
-    char pad10[0x2C];
-    s32 maxSpeed;
-    char pad40[8];
-    s32 thrust;
-} FlightLimits;
-
-typedef struct {
     char pad0[0x30];
     s16 turn[3];
     char pad36[0xA];
@@ -2006,7 +1995,7 @@ void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
 void func_80072178(s32 flags)
 {
     Unk800BCE4C *obj = D_800BCE5C[0];
-    Unk800BD098_0 *spec = D_800BD098->f0;
+    AircraftSpec *spec = D_800BD098->f0;
     s32 damage, ground, capacity, selection;
     s32 gun, weapon, alt;
     u8 *timers;
@@ -2269,7 +2258,7 @@ void func_800729DC(void)
     VECTOR v;
     TargetView tv;
     Unk800BCE4C *player = D_800BCE5C[0];
-    s32 *rates = (s32 *)D_800BD098->f0;
+    s32 *rates = D_800BD098->f0->flight.rates;
 
     switch (D_800BD094->f4) {
     case 1:
