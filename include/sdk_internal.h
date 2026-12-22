@@ -113,7 +113,7 @@ struct PadStateInternal {
 typedef struct PadStateInternal PadPort;
 void _padSetAct(PadPort *, u8 *, int);
 int _padSetActAlign(PadPort *, u8 *);
-int _padSetMainMode(PadPort *, u8, u8);
+int _padSetMainMode(PadPort *, int, int);
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(PadPort, commandData) == 0x2C, "command pointer");

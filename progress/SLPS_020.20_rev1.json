@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 796576,
+"matched_code": 797488,
 "total_data": 1230092,
 "matched_data": 446796,
 "total_functions": 3049,
-"matched_functions": 2599,
+"matched_functions": 2605,
 "complete_code": 66024,
 "complete_data": 121993,
 "total_units": 447,
 "complete_units": 231,
-"fuzzy_match_percent": 81.45615183246073,
-"matched_code_percent": 81.45615183246073,
+"fuzzy_match_percent": 81.5494109947644,
+"matched_code_percent": 81.5494109947644,
 "matched_data_percent": 36.3221612692384,
-"matched_functions_percent": 85.24106264348967,
+"matched_functions_percent": 85.43784847490981,
 "complete_code_percent": 6.751472513089006,
 "complete_data_percent": 9.917388292908173
 },
@@ -2925,16 +2925,16 @@
 {
 "name": "main/libpad_padcmd",
 "measures": {
-"fuzzy_match_percent": 31.825795644891123,
+"fuzzy_match_percent": 50.9212730318258,
 "total_code": 2388,
-"matched_code": 760,
-"matched_code_percent": 31.825795644891123,
+"matched_code": 1216,
+"matched_code_percent": 50.9212730318258,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 20,
-"matched_functions": 14,
-"matched_functions_percent": 70.0,
+"matched_functions": 17,
+"matched_functions_percent": 85.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -3011,7 +3011,7 @@
 {
 "name": "_padSetActAlign",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148752412
 }
@@ -3027,7 +3027,7 @@
 {
 "name": "func_80135CA0",
 "size": 200,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148752544
 }
@@ -3035,7 +3035,7 @@
 {
 "name": "_padSetMainMode",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148752744
 }
@@ -23137,16 +23137,16 @@
 {
 "name": "ace3/libpad_padcmd",
 "measures": {
-"fuzzy_match_percent": 24.771838331160364,
+"fuzzy_match_percent": 39.63494132985658,
 "total_code": 3068,
-"matched_code": 760,
-"matched_code_percent": 24.771838331160364,
+"matched_code": 1216,
+"matched_code_percent": 39.63494132985658,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 20,
-"matched_functions": 14,
-"matched_functions_percent": 70.0,
+"matched_functions": 17,
+"matched_functions_percent": 85.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -23223,7 +23223,7 @@
 {
 "name": "_padSetActAlign",
 "size": 104,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148129420
 }
@@ -23239,7 +23239,7 @@
 {
 "name": "func_8009DB10",
 "size": 200,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148129552
 }
@@ -23247,7 +23247,7 @@
 {
 "name": "_padSetMainMode",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148129752
 }
@@ -40575,19 +40575,19 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 34296,
+"matched_code": 34752,
 "total_data": 637901,
 "matched_data": 243301,
 "total_functions": 367,
-"matched_functions": 245,
+"matched_functions": 248,
 "complete_code": 12908,
 "complete_data": 26759,
 "total_units": 143,
 "complete_units": 77,
-"fuzzy_match_percent": 44.09813300416602,
-"matched_code_percent": 44.09813300416602,
+"fuzzy_match_percent": 44.684462274340376,
+"matched_code_percent": 44.684462274340376,
 "matched_data_percent": 38.14087138913405,
-"matched_functions_percent": 66.7574931880109,
+"matched_functions_percent": 67.57493188010899,
 "complete_code_percent": 16.597232937303914,
 "complete_data_percent": 4.194851552200106
 }
@@ -40597,19 +40597,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 459664,
+"matched_code": 460120,
 "total_data": 202193,
 "matched_data": 185857,
 "total_functions": 1726,
-"matched_functions": 1443,
+"matched_functions": 1446,
 "complete_code": 29076,
 "complete_data": 82292,
 "total_units": 224,
 "complete_units": 120,
-"fuzzy_match_percent": 81.0815006103197,
-"matched_code_percent": 81.0815006103197,
+"fuzzy_match_percent": 81.16193580706842,
+"matched_code_percent": 81.16193580706842,
 "matched_data_percent": 91.92059072272532,
-"matched_functions_percent": 83.603707995365,
+"matched_functions_percent": 83.77752027809966,
 "complete_code_percent": 5.128802150583155,
 "complete_data_percent": 40.69972748809306
 }
