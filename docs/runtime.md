@@ -484,6 +484,14 @@ palette thresholds select the next CLUT on the threshold frame. The
 sprite moves to y = 350 on frames 9 and 10, then y = 66 on frames 13
 and 14. Other frames use y = 200.
 
+The draw at 0x801249A4 emits one ten-word packet per output row and
+prepends it to ordering slot 1. Short items use the centred slice of
+the displacement array but sample the texture from row zero. For a
+taller item the first (height minus 48) entries of the 31-byte order
+select source rows to repeat. Each draw consumes its own copy. Use
+16-bit U and shifted V values and preserve the palette and page in
+the high halves of the first two texture words.
+
 `initBootPalette` transfers 256 colors to (0, 485) and records ten CLUT IDs
 at 16-color intervals. The separate 192 × 12 banner uses a 16-color palette
 at (0, 486). Each upload completes before the next transfer. The sprite
@@ -2433,3 +2441,11 @@ suffix depends on the slot, with boundaries at 10, 83 and 104. The
 reader tests the *next* pointer for null after displaying each name.
 On the last pair the interpreter advances once inside the handler and
 again in the common step, taking the wait byte from command 82.
+
+## Overlay 2 scene entry
+
+The resident descriptor at 0x800B0164 pairs overlay 2 with the nine
+handlers at 0x801097A8. Slot 7 dispatches the five callbacks at
+0x8010982C. Slot 8 uses a separate two-level table at 0x80109814
+and ignores the selected callback’s result. Those inner callback
+signatures still differ and need review before native dispatch.

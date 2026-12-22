@@ -679,7 +679,74 @@ void updateBootItem(BootItem *item, BootState *state)
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/game_801233E8", bootItemImages);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/game_801233E8", drawBootItem);
+void drawBootItem(BootItem *item, BootState *state)
+{
+    int repeats = 0;
+    /* Mark consumed rows in a private copy for this draw only. */
+    BootRowOrder order = bootRowOrder;
+    u32 *p = state->nextPacket;
+    u32 *ot = state->ot;
+    int y = item->sprite.h / 2 - item->drawHeight / 2;
+    int offset = 0;
+    int i, j, row, height;
+    u32 high;
+
+    if (y < 0)
+        offset = -y;
+    row = 0;
+    height = item->drawHeight;
+    for (i = 0; i < height; i++) {
+        int dy = y + i;
+        int x;
+        u16 u, v;
+
+        if (height > item->sprite.h) {
+            int limit = height - item->sprite.h;
+            for (j = 0; j < limit; j++, limit = item->drawHeight - item->sprite.h) {
+                if (i - repeats == order.row[j] + 1) {
+                    row = order.row[j];
+                    order.row[j] = 0xFE;
+                    repeats++;
+                    break;
+                }
+            }
+        }
+
+        p[1] = ((item->sprite.b << 16) | (item->sprite.g << 8) | item->sprite.r) | 0x2C000000;
+        x = item->sprite.x + item->rows[dy + offset];
+        p[2] = ((u32)(item->sprite.y + dy) << 16) | x;
+        high = (u32)item->sprite.clut << 16;
+        v = (item->sprite.v + row) << 8;
+        u = item->sprite.u;
+        p[3] = high | v | u;
+
+        x = item->sprite.x + item->sprite.w + item->rows[dy + offset];
+        p[4] = ((u32)(item->sprite.y + dy) << 16) | x;
+        high = (u32)item->sprite.tpage << 16;
+        u = item->sprite.u + item->sprite.uw;
+        v = (item->sprite.v + row) << 8;
+        p[5] = high | v | u;
+
+        x = item->sprite.x + item->rows[dy + offset];
+        p[6] = ((u32)(item->sprite.y + dy + 1) << 16) | x;
+        u = item->sprite.u;
+        v = (item->sprite.v + row + 1) << 8;
+        p[7] = v | u;
+
+        x = item->sprite.x + item->sprite.w + item->rows[dy + offset];
+        p[8] = ((u32)(item->sprite.y + dy + 1) << 16) | x;
+        u = item->sprite.u + item->sprite.uw;
+        v = (item->sprite.v + row + 1) << 8;
+        p[9] = v | u;
+
+        p[0] = ot[1] | 0x09000000;
+        ot[1] = ((unsigned)p << 8) >> 8;
+        p += 10;
+        row++;
+        height = item->drawHeight;
+    }
+    state->nextPacket = p;
+}
 
 extern u_long *bootItemPixels[];
 extern int bootItemX[], bootItemY[], bootItemWordWidths[], bootItemHeights[];
