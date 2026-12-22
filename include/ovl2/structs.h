@@ -245,11 +245,11 @@ typedef struct {
 } Unk801016A4_1;
 
 typedef struct {
-    short f0;
-    short f2;
-    short f4;
+    short previewFile;
+    short objectIndex;
+    short selectionFile;
     short f6;
-} Unk80112C08;
+} PreviewEntry;
 
 typedef struct {
     u8 f0, f1;

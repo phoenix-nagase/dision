@@ -2606,3 +2606,24 @@ the three target volumes are reduced to 30 percent and the limit rises
 to 2048. The alternate voice takes a separate half-volume adjustment.
 Preserve the signed division and the order of limiting and saving the
 new values when implementing the mixer in a port.
+
+### Overlay 2 map and preview dispatch
+
+The first two entries at 0x8010B1E8 select the map introduction and
+the map screen. The first pair doubles as phase zero of the screen's
+own table at 0x80112BE0. Bytes +0x9D4 and +0x9D5 of the map view
+select a phase and a step. The three phases have two, three and two
+steps. The dispatcher discards callback results. Two callbacks still
+have provisional integer returns, so a port should use typed wrappers.
+
+The separate dispatcher at 0x8010AD00 uses entry 8 for the preview
+list and entry 10 for the fade. The 48 preview records use file IDs
+0x1A0 through 0x1CF with 0x1CA placed ahead of 0x1C6. A zero
+selection file skips the extra load.
+
+The input handler at 0x80108E88 increments a selection below 0x30
+and calls 0x80108298. From 47 this produces 48, exactly where the
+seven preview callbacks begin. The next word is a code address.
+Whether normal input can reach this path is unconfirmed. Check the
+index before reading the preview list in a port. Keep the following
+zero word at 0x80112DA4 separate until its role is known.
