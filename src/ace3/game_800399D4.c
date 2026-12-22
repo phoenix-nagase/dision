@@ -3271,7 +3271,51 @@ void func_8004291C(s32 arg0)
     p->f2 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80042938);
+typedef struct {
+    LINE_F3 path[128];
+    LINE_F2 line[128];
+    POLY_F3 triangle[4];
+} HudPrimitives;
+
+typedef struct { int buffers[2]; int count[3]; } HudLists;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(HudPrimitives) == 0x1450, "HUD packet allocation");
+_Static_assert(__builtin_offsetof(HudPrimitives, line) == 0xC00, "HUD lines");
+_Static_assert(__builtin_offsetof(HudPrimitives, triangle) == 0x1400, "HUD triangles");
+_Static_assert(sizeof(HudLists) == 0x14, "HUD buffer selection and counts");
+#endif
+
+#define HUD_PRIMS ((HudPrimitives *)D_800BCFE4)
+
+void func_80042938(void)
+{
+    s32 i, k;
+
+    D_800BCFE0 = func_80027410(sizeof(HudLists));
+    for (k = 0; k < 2; k++) {
+        D_800BCFE4 = (int)func_80027410(sizeof(HudPrimitives));
+        ((HudLists *)D_800BCFE0)->buffers[k] = D_800BCFE4;
+        for (i = 0; i < 128; i++) {
+            setLineF3(&HUD_PRIMS->path[i]);
+            (HUD_PRIMS->path + i)->r0 = 0;
+            (HUD_PRIMS->path + i)->g0 = 255;
+            (HUD_PRIMS->path + i)->b0 = 0;
+            setSemiTrans(&HUD_PRIMS->path[i], 1);
+        }
+        for (i = 0; i < 128; i++) {
+            setLineF2(&HUD_PRIMS->line[i]);
+            setSemiTrans(&HUD_PRIMS->line[i], 1);
+        }
+        for (i = 0; i < 4; i++) {
+            setPolyF3(&HUD_PRIMS->triangle[i]);
+            (HUD_PRIMS->triangle + i)->r0 = 0;
+            (HUD_PRIMS->triangle + i)->g0 = 255;
+            (HUD_PRIMS->triangle + i)->b0 = 0;
+            setSemiTrans(&HUD_PRIMS->triangle[i], 1);
+        }
+    }
+}
+#undef HUD_PRIMS
 
 void func_80042B20(Unk80063E4C *arg0)
 {
@@ -3943,7 +3987,47 @@ s32 func_80044360(s32 arg0, VECTOR *arg1)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044474);
+s32 func_80044474(s32 index, VECTOR *target)
+{
+    Unk800BCF24 *params = D_800BCEF8[index].f14;
+    Unk800BCE4C *entity = D_800BCE5C[index];
+    Unk800BCEC0 *state = &D_800BCEC0[index];
+    s16 limit = params->f14;
+    s16 delta;
+    s16 turn;
+    s16 step;
+    s32 signedStep;
+
+    if ((s16)params->f14 > 0x1000)
+        limit = 0x1000;
+    if (limit == 0)
+        limit = 0x1000;
+    turn = (angleAtan2((target->vx - entity->f8.vx) >> 12,
+                       (target->vz - entity->f8.vz) >> 12) - (u16)entity->f18.vy) & 0x3FFF;
+    delta = turn;
+    if (delta == 0)
+        return 0;
+    /* Sign-extend the wrapped 14-bit turn before clamping. */
+    if (turn >= 0x2000)
+        delta |= 0xC000;
+    if (delta < -limit)
+        delta = -limit;
+    else if (limit < delta)
+        delta = limit;
+    state->f80.vz = delta - entity->f18.vz;
+    step = ((s16)params->f1A * entity->f18.vz) >> 12;
+    signedStep = step;
+    if ((signedStep < 0 ? -signedStep : signedStep) < params->f1E) {
+        if (signedStep < 0)
+            step = -params->f1E;
+        else
+            step = params->f1E;
+    }
+    if (__builtin_abs(delta) < __builtin_abs(step))
+        step = delta;
+    entity->f18.vy += step;
+    return 1;
+}
 
 void func_8004463C(unsigned short *a0)
 {
