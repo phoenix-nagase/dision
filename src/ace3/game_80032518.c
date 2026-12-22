@@ -683,27 +683,6 @@ typedef void (*StageSetup)(void);
 
 void func_800339E0(StageSetup setup)
 {
-    /* The stage draw state behind D_800BCE54 as this routine uses it. */
-    typedef struct {
-        s32 f0;
-        char pad4[0xC];
-        u_long *f10;
-        u_long *f14;
-        u_long *f18[2];
-        u_long *f20[2];
-        Unk800BCE54_28 *f28;
-        MATRIX f2C;
-        MATRIX f4C;
-        char pad6C[0x220];
-        s16 f28C;
-        s16 f28E;
-        s16 f290;
-        s16 f292;
-        s16 f294;
-        s16 f296;
-        s16 f298;
-        s16 f29A;
-    } Stage;
     extern void func_8007B438(Unk800BCE54_28 *arg0);
     extern void func_80033814(void);
     DRAWENV *env;
@@ -714,45 +693,45 @@ void func_800339E0(StageSetup setup)
     {
         s32 i = D_800BCE60->f4;
 
-        ((Stage *)D_800BCE54)->f10 = ((Stage *)D_800BCE54)->f18[i];
-        ((Stage *)D_800BCE54)->f14 = ((Stage *)D_800BCE54)->f20[i];
+        D_800BCE54->f10 = D_800BCE54->orderingTables[i];
+        D_800BCE54->f14 = D_800BCE54->packetBuffers[i];
     }
-    ClearOTagR(((Stage *)D_800BCE54)->f10, 0x1000);
-    addPrims(D_800BCE60->f8, ((Stage *)D_800BCE54)->f10 + 0xFFF, ((Stage *)D_800BCE54)->f10);
-    ((Stage *)D_800BCE54)->f28C = 0;
-    ((Stage *)D_800BCE54)->f28E = 0;
-    ((Stage *)D_800BCE54)->f290 = 0;
-    ((Stage *)D_800BCE54)->f292 = 0;
+    ClearOTagR(D_800BCE54->f10, 0x1000);
+    addPrims(D_800BCE60->f8, D_800BCE54->f10 + 0xFFF, D_800BCE54->f10);
+    D_800BCE54->f28C = 0;
+    D_800BCE54->f28E = 0;
+    D_800BCE54->f290 = 0;
+    D_800BCE54->f292 = 0;
     setup();
-    func_8007B438(((Stage *)D_800BCE54)->f28);
-    func_800332E4((SVECTOR *)((Stage *)D_800BCE54)->f28, &((Stage *)D_800BCE54)->f2C, &((Stage *)D_800BCE54)->f4C);
+    func_8007B438(D_800BCE54->f28);
+    func_800332E4((SVECTOR *)D_800BCE54->f28, &D_800BCE54->f2C, &D_800BCE54->f4C);
     {
         GameFrame *f = &gameFrames[D_800BCE60->f4]; /* FAKE(var): the frame pointer is its own value */
 
         env = f->draw;
     }
-    p = ((Stage *)D_800BCE54)->f14;
+    p = D_800BCE54->f14;
     ox = env->ofs[0];
     oy = env->ofs[1];
     w = env->clip.w;
     h = env->clip.h;
-    ((Stage *)D_800BCE54)->f294 = ((Stage *)D_800BCE54)->f28C + ox;
-    ((Stage *)D_800BCE54)->f296 = ((Stage *)D_800BCE54)->f28E + oy;
-    ((Stage *)D_800BCE54)->f298 = ((Stage *)D_800BCE54)->f290 + (ox + (w >> 1));
-    ((Stage *)D_800BCE54)->f29A = ((Stage *)D_800BCE54)->f292 + (oy + (h >> 1));
-    if (((Stage *)D_800BCE54)->f290 != 0) {
+    D_800BCE54->f294 = D_800BCE54->f28C + ox;
+    D_800BCE54->f296 = D_800BCE54->f28E + oy;
+    D_800BCE54->f298 = D_800BCE54->f290 + (ox + (w >> 1));
+    D_800BCE54->f29A = D_800BCE54->f292 + (oy + (h >> 1));
+    if (D_800BCE54->f290 != 0) {
         setTile((TILE *)p);
         ((TILE *)p)->r0 = 0;
         ((TILE *)p)->g0 = 0;
         ((TILE *)p)->b0 = 0;
         ((TILE *)p)->x0 = 0;
         ((TILE *)p)->y0 = 0;
-        ((TILE *)p)->w = ((Stage *)D_800BCE54)->f290;
+        ((TILE *)p)->w = D_800BCE54->f290;
         ((TILE *)p)->h = 0xF0;
-        addPrim(((Stage *)D_800BCE54)->f10, p);
+        addPrim(D_800BCE54->f10, p);
         p += 4;
     }
-    if (((Stage *)D_800BCE54)->f292 != 0) {
+    if (D_800BCE54->f292 != 0) {
         setTile((TILE *)p);
         ((TILE *)p)->r0 = 0;
         ((TILE *)p)->g0 = 0;
@@ -760,12 +739,12 @@ void func_800339E0(StageSetup setup)
         ((TILE *)p)->x0 = 0;
         ((TILE *)p)->y0 = 0;
         ((TILE *)p)->w = w;
-        ((TILE *)p)->h = ((Stage *)D_800BCE54)->f292;
-        addPrim(((Stage *)D_800BCE54)->f10, p);
+        ((TILE *)p)->h = D_800BCE54->f292;
+        addPrim(D_800BCE54->f10, p);
         p += 4;
     }
     {
-        Stage *s = (Stage *)D_800BCE54;
+        Unk800BCE54 *s = D_800BCE54;
 
         s->f14 = p;
         p[1] = ((oy << 11) | ox) | 0xE5000000;
@@ -773,7 +752,7 @@ void func_800339E0(StageSetup setup)
         ADD_MODE(s->f10, p);
     }
     {
-        Stage *s = (Stage *)D_800BCE54;
+        Unk800BCE54 *s = D_800BCE54;
         u_long *q = p + 3;
         s32 x = s->f294;
         s32 y = s->f296;
@@ -790,7 +769,7 @@ void func_800339E0(StageSetup setup)
     func_8003342C();
     func_8003346C();
     {
-        Stage *s = (Stage *)D_800BCE54;
+        Unk800BCE54 *s = D_800BCE54;
         u_long *q = s->f14;
 
         q[1] = ((s->f29A << 11) | s->f298) | 0xE5000000;
@@ -803,7 +782,7 @@ void func_800339E0(StageSetup setup)
     updateFrameBlend();
     func_800337BC();
     func_800337DC();
-    if (~((Stage *)D_800BCE54)->f0 & 1) {
+    if (~D_800BCE54->f0 & 1) {
         func_80033814();
     }
 }

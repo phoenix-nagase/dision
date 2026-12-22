@@ -403,9 +403,10 @@ typedef struct {
     s32 fC;
     u_long *f10;
     u_long *f14;
-    char pad18[0x10];
+    u_long *orderingTables[2];
+    u_long *packetBuffers[2];
     Unk800BCE54_28 *f28;
-    char pad2C[0x20];
+    MATRIX f2C;
     MATRIX f4C;
     char pad6C[0xC];
     SVECTOR f78;
@@ -423,13 +424,22 @@ typedef struct {
     u32 *f26C;
     char pad270[0x18];
     s16 *f288;
-    u16 f28C, f28E;
-    u16 f290;
-    u16 f292;
-    char pad294[0xC];
+    s16 f28C, f28E;
+    s16 f290, f292;
+    s16 f294, f296;
+    s16 f298, f29A;
+    char pad29C[4];
     WorldBounds bounds;
     s32 f2B8;
 } Unk800BCE54;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE54, orderingTables) == 0x18, "stage ordering tables");
+_Static_assert(__builtin_offsetof(Unk800BCE54, packetBuffers) == 0x20, "stage packet buffers");
+_Static_assert(__builtin_offsetof(Unk800BCE54, f2C) == 0x2C, "stage rotation");
+_Static_assert(__builtin_offsetof(Unk800BCE54, f294) == 0x294, "stage draw offsets");
+_Static_assert(__builtin_offsetof(Unk800BCE54, bounds) == 0x2A0, "world bounds");
+#endif
 
 /* The scratchpad as the drawing functions of game_800581C4 lay it out. */
 typedef struct {

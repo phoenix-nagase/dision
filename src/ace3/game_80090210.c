@@ -3055,7 +3055,7 @@ void func_80095CB8(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
         a2 = 0x100;
     }
     ctx = D_800BCE54;
-    gte_SetRotMatrix((MATRIX *)ctx->pad2C);
+    gte_SetRotMatrix(&ctx->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     first = a0->f4;
