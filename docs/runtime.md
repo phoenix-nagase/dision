@@ -2926,3 +2926,33 @@ selects noise and other values use the pitch path. The pitch call passes
 the low 16 bits of note and fine adjustment. The callee sign-extends
 both. A host should validate the signed tone index before accessing
 a bank and use a single backing object for all views of the state.
+
+### Boot sound initialization and pitch
+
+_SsInit copies eight halfwords into each of 24 SPU voice register
+blocks and sixteen into the shared registers, then initializes the voice
+manager. It clears 32 rows of 16 words, selects 60 Hz and resets the
+active sequence mask and busy flag. A host needs a register interface
+in place of the two direct writes to SPU register ranges.
+
+LIBSND keeps its own copy of LIBSPU's Q15 semitone and fine-step ratios.
+SsPitchFromNote normalizes negative fine adjustments by borrowing one
+semitone. The pitch path rounds right shifts and caps at 0x3FFF.
+The voice manager can use either the center and shift cached next to
+the current note or the values at offsets 4 and 5 of a selected tone.
+On a host, validate the signed index before reading the tone and keep
+the pitch views backed by the same voice state. The original code
+expects musical note inputs with a shift count in range.
+
+### Target cycling and turn recovery
+
+The target cycle score uses the slot as a tie breaker in the low six
+bits. For an active record the distance term is (0x8000 - distance)
+times 64. Flag 2 adds a priority bias of 0x400000. An inactive or
+absent record returns just the slot.
+
+At 8004409C the controller clears the pending vector before correcting
+roll, then pitch on a later call. The roll limit is symmetric. Pitch
+uses separate signed lower and upper limits. The rate update at
+80044884 halves motion in the opposite direction and applies the
+per-slot frame check before accelerating.
