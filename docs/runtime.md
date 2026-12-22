@@ -169,6 +169,12 @@ All three getters store the low halfword of the selector at `801CEBEC`.
 The stereo getter returns that signed halfword and writes both volumes
 through its output pointers. The single-channel getters return the volume.
 
+ACE3's `SpuReadDecodedData` sets up one transfer. Mode 5 reads 32 blocks
+from address 0 into the start of the buffer. Mode 6 reads 32 blocks from
+address 0x100 into `voice1` at byte offset 0x800. Other modes read 64
+blocks from address 0 into the start of the buffer. The return value is
+bit 11 of the SPU status register sampled **after** transfer setup.
+
 ACE3's `SpuRGetAllKeysStatus` writes at **absolute voice indices** in the
 output array. It intersects the inclusive range with voices 0 through 23
 and returns -3 without writes for an empty intersection. Status is 0 for
