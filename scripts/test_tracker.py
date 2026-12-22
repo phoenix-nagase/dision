@@ -1,0 +1,46 @@
+import json
+import unittest
+
+from tracker import RAW, inventory, project
+
+
+class TrackerTest(unittest.TestCase):
+    def setUp(self):
+        self.raw = json.loads(RAW.read_text())
+        self.spans = inventory()
+
+    def test_totals(self):
+        view = project(self.raw, self.spans)
+        self.assertEqual(project(self.raw, {}), self.raw)
+        self.assertEqual(self.raw["measures"]["total_data"] - view["measures"]["total_data"], 739669)
+        for c in view["categories"]:
+            units = [u for u in view["units"] if u["metadata"]["module_name"] == c["id"]]
+            for k in ("total_code", "matched_code", "total_data", "matched_data", "complete_units"):
+                self.assertEqual(c["measures"][k], sum(u["measures"][k] for u in units))
+        self.assertFalse(any(u["name"] == "main/data/16618.data" for u in view["units"]))
+        ovl = next(u for u in view["units"] if u["name"] == "ovl3/game_8011B328")
+        original = next(u for u in self.raw["units"] if u["name"] == ovl["name"])
+        self.assertEqual(original["measures"]["total_data"] - ovl["measures"]["total_data"], 319424)
+        self.assertEqual(original["measures"]["matched_data"], ovl["measures"]["matched_data"])
+
+    def test_overlap(self):
+        group = next(iter(self.spans.values()))
+        group.append(group[0])
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            project(self.raw, self.spans)
+
+    def test_missing(self):
+        self.spans["missing", ".data"] = [(0, 1, 0, 1)]
+        with self.assertRaisesRegex(ValueError, "missing"):
+            project(self.raw, self.spans)
+
+    def test_stale(self):
+        group = next(iter(self.spans.values()))
+        base, n, a, b = group[0]
+        group[0] = base, n+1, a, b
+        with self.assertRaisesRegex(ValueError, "stale"):
+            project(self.raw, self.spans)
+
+
+if __name__ == "__main__":
+    unittest.main()

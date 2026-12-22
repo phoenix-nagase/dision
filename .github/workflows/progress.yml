@@ -1,7 +1,5 @@
-# Publishes the progress reports in progress/ on every push to main: uploads
-# them to decmp.dev, and keeps each as an artifact named <version>_report,
-# which ByteMatch (bytematch.dev) reads from successful push runs. The reports are written from a local build (tools/objdiff_report.py),
-# because building needs a disc image that CI does not have.
+# Publish the same non-asset view to decmp.dev and ByteMatch.
+# The complete local report remains in progress/ for reconciliation.
 name: progress
 on:
   push:
@@ -20,22 +18,30 @@ jobs:
         version: [SLPS_020.20_rev1]
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Prepare tracker report
+        run: |
+          python scripts/test_tracker.py
+          mkdir -p build
+          python scripts/tracker.py build/${{ matrix.version }}.json
 
       # decmp.dev's uploader as a plain script (the upload action's own
       # action.yml does not load): a fixed release, checked against its
       # SHA-256 from https://api.decmp.dev/action/manifest.json.
-      - if: hashFiles(format('progress/{0}.json', matrix.version)) != ''
-        name: Upload to decmp.dev
+      - name: Upload to decmp.dev
         run: |
           curl -fsSL https://api.decmp.dev/action/v1.1.0.mjs -o "$RUNNER_TEMP/decmp.mjs"
           echo "10fb0039a067b4ffe67510959356a691efa6efbb0aae16450c04f8c64da0a5f8  $RUNNER_TEMP/decmp.mjs" | sha256sum -c
           node "$RUNNER_TEMP/decmp.mjs"
         env:
-          DECMP_REPORT: progress/${{ matrix.version }}.json
+          DECMP_REPORT: build/${{ matrix.version }}.json
           DECMP_VERSION: ${{ matrix.version }}
 
-      - if: hashFiles(format('progress/{0}.json', matrix.version)) != ''
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.version }}_report
-          path: progress/${{ matrix.version }}.json
+          path: build/${{ matrix.version }}.json

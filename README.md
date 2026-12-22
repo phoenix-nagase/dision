@@ -12,12 +12,36 @@ copy of the game.
 The reference is the Japanese release (Rev 1). Progress measures how much
 code and data the project has reconstructed in C.
 
-| Release | Serial | `REGION` | Code | Data |
+| Release | Serial | `REGION` | Code | Non-asset data |
 |---|---|---|:-:|:-:|
-| Japan (Rev 1) | SLPS-02020 | `jpn1` | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?label=code&measure=matched_code_percent&version=SLPS_020.20_rev1)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1) | [![data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?label=data&measure=matched_data_percent&version=SLPS_020.20_rev1)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1) |
+| Japan (Rev 1) | SLPS-02020 | `jpn1` | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?label=code&measure=matched_code_percent&version=SLPS_020.20_rev1)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?label=non-asset%20data&measure=matched_data_percent&version=SLPS_020.20_rev1)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1) |
 
-**Code** is the share of compiled code matched by C; **data** the share of
-the game's data defined in C.
+**Code** tracks matched code bytes. **Non-asset data** tracks data defined
+in C, including zero-initialized storage. Both badges use the same report
+as ByteMatch. The [full report](progress/SLPS_020.20_rev1.json) includes
+embedded assets. Earlier tracker uploads used that larger denominator.
+
+### Embedded assets
+
+The [jpn1 inventory](config/jpn1/assets.tsv) identifies 739,669 embedded
+bytes. These ranges are excluded from data progress. They remain part of
+the byte-identical build. Identifying a range gives no extraction credit.
+
+| Payload | Bytes |
+| --- | ---: |
+| Boot sound bank | 378,816 |
+| Boot and overlay graphics uploads | 329,856 |
+| Drawing scripts | 21,192 |
+| Indexed TIM image | 6,208 |
+| Compressed VLC table | 3,597 |
+
+Asset completion requires documented formats and a verified byte-for-byte
+round trip from the user's disc. This inventory covers the six linked
+programs, not every file on the disc.
+
+Run `python3 scripts/tracker.py` with Python 3.12 and the tools submodule
+to inspect the committed totals without a disc. Pass an output path to
+write the tracker JSON. `make progress` uses the local build.
 
 ## Building
 
