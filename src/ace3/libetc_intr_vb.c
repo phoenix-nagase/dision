@@ -9,7 +9,6 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-void InterruptCallback(int a, int b);
 extern int D_800B6174;   /* Vcount */
 void func_800A2A58(int *p, int n);   /* intr_memclr */
 extern int D_800B6154[8];   /* intr_vsync_callbacks */
@@ -24,7 +23,7 @@ void *startIntrVSync(void) {
     *D_800B6178 = 0x100;
     D_800B6174 = 0;
     func_800A2A58(D_800B6154, 8);
-    InterruptCallback(0, (int) func_800A29C0);
+    InterruptCallback(0, func_800A29C0);
     return (void *) func_800A2A2C;
 }
 

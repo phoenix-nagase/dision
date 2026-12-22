@@ -15,7 +15,6 @@ void CD_set_test_parmnum(int value);
 extern WordByte D_800B6268;   /* CD_status */
 extern int D_800B626C;   /* CD_status1 */
 int CD_vol(unsigned char *a);
-void InterruptCallback(int a, int b);
 void func_800A4B48(void);   /* callback */
 extern volatile unsigned int *D_800B6530;   /* cd_com_delay_reg */
 extern volatile unsigned int *D_800B6560;   /* cd_dma3_bcr_reg */
@@ -111,7 +110,7 @@ void CD_initintr(void) {
     D_800B626C = 0;
     D_800B6268.word = 0;
     ResetCallback();
-    InterruptCallback(2, (int) &func_800A4B48);
+    InterruptCallback(2, func_800A4B48);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_init);
