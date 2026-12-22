@@ -4886,15 +4886,15 @@ int func_800E25D4(void)
 {
     OVL2_DF0->f28 = 1;
     OVL2_DF0->f34C[0] = 1;
-    OVL2_DF0->f348 = 0;
-    OVL2_DF0->f34A = 0;
+    OVL2_DF0->f348[0] = 0;
+    OVL2_DF0->f34A[0] = 0;
     OVL2_DF0->f30[0] = 0;
-    OVL2_DF0->f350 = 0;
+    OVL2_DF0->f350[0] = 0;
     OVL2_DF0->f34C[1] = 1;
-    OVL2_DF0->f349 = 0;
-    OVL2_DF0->f34B = 0;
+    OVL2_DF0->f348[1] = 0;
+    OVL2_DF0->f34A[1] = 0;
     OVL2_DF0->f30[1] = 0;
-    OVL2_DF0->f351 = 0;
+    OVL2_DF0->f350[1] = 0;
     OVL2_DF0->f354 = 0;
     return 1;
 }
@@ -4909,7 +4909,41 @@ int func_800E264C(void)
     return p[0x34D] == 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E267C);
+int func_800E267C(s32 i)
+{
+    if (D_80112DF0->f348[i] == 0) {
+        if (D_80112DF0->f2C[i] != 2) {
+            return 0;
+        }
+        return 6;
+    }
+    switch (D_80112DF0->f2C[i]) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 0:
+    case 3:
+        switch (D_80112DF0->f30[i]) {
+        case 0:
+            if (D_80112DF0->f34A[i] == 1) {
+                return 5;
+            }
+            if (D_80112DF0->f34A[i] == 0) {
+                return 4;
+            }
+            /* fallthrough */
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        }
+        break;
+    }
+    return -1;
+}
 
 int func_800E2794(int index, int value)
 {
@@ -5731,153 +5765,131 @@ int func_800E47B0(int a)
 extern void func_800AD3B8(int);
 extern void func_800AD3C8(int);
 extern void func_800AD3D8(int);
-/* The card record as the port state machine uses it: per-port arrays for the busy flag, the open flag, the state, the last event and the retry count. */
-typedef struct {
-    char pad0[0x28];
-    int f28;
-    s16 f2C[2];
-    s16 f30[2];
-    char pad34[8];
-    int f3C;
-    char pad40[0x2B4 - 0x40];
-    char f2B4[2][26];
-    char pad2E8[0x318 - 0x2E8];
-    int f318;
-    char pad31C[0x348 - 0x31C];
-    u8 f348[2];
-    u8 f34A[2];
-    u8 f34C[2];
-    u8 f34E[2];
-    u8 f350[2];
-    char pad352[2];
-    int f354;
-} Ovl2CardSt;
-#define OVL2_CS ((Ovl2CardSt *)D_80112DF0)
 
 void func_800E4858(void)
 {
     int port;
 
-    port = OVL2_CS->f354;
-    switch (OVL2_CS->f34C[port]) {
+    port = OVL2_DF0->f354;
+    switch (OVL2_DF0->f34C[port]) {
     case 0:
-        OVL2_CS->f354 = 1 - OVL2_CS->f354;
+        OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
         break;
     case 1:
         func_800E2874();
         func_800AD3B8(port << 4);
-        OVL2_CS->f34C[port] = 2;
-        OVL2_CS->f318 = 300;
+        OVL2_DF0->f34C[port] = 2;
+        OVL2_DF0->f318 = 300;
         break;
     case 2:
-        OVL2_CS->f34E[port] = func_800E2794(port, 3);
-        if (OVL2_CS->f318 < 0)
-            OVL2_CS->f34C[port] = 1;
+        OVL2_DF0->f34E[port] = func_800E2794(port, 3);
+        if (OVL2_DF0->f318 < 0)
+            OVL2_DF0->f34C[port] = 1;
         else
-            OVL2_CS->f318--;
+            OVL2_DF0->f318--;
         break;
     case 3:
-        switch (OVL2_CS->f2C[port] = OVL2_CS->f34E[port]) {
+        switch (OVL2_DF0->f2C[port] = OVL2_DF0->f34E[port]) {
         case 0:
-            if (OVL2_CS->f348[port] == 1) {
-                if (OVL2_CS->f28 != 0)
-                    OVL2_CS->f34C[port] = 1;
+            if (OVL2_DF0->f348[port] == 1) {
+                if (OVL2_DF0->f28 != 0)
+                    OVL2_DF0->f34C[port] = 1;
                 else
-                    OVL2_CS->f34C[port] = 0;
-                OVL2_CS->f354 = 1 - OVL2_CS->f354;
+                    OVL2_DF0->f34C[port] = 0;
+                OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
             } else {
                 func_800E28E0();
                 func_800AD3D8(port << 4);
-                OVL2_CS->f34C[port] = 4;
+                OVL2_DF0->f34C[port] = 4;
             }
             break;
         case 2:
-            if (OVL2_CS->f350[port] > 0x10) {
-                OVL2_CS->f348[port] = 1;
+            if (OVL2_DF0->f350[port] > 0x10) {
+                OVL2_DF0->f348[port] = 1;
             } else {
-                OVL2_CS->f348[port] = 0;
-                OVL2_CS->f350[port]++;
+                OVL2_DF0->f348[port] = 0;
+                OVL2_DF0->f350[port]++;
             }
-            if (OVL2_CS->f28 != 0)
-                OVL2_CS->f34C[port] = 1;
+            if (OVL2_DF0->f28 != 0)
+                OVL2_DF0->f34C[port] = 1;
             else
-                OVL2_CS->f34C[port] = 0;
-            OVL2_CS->f354 = 1 - OVL2_CS->f354;
-            OVL2_CS->f34A[port] = 0;
+                OVL2_DF0->f34C[port] = 0;
+            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+            OVL2_DF0->f34A[port] = 0;
             break;
         case 3:
-            OVL2_CS->f2C[port] = 0;
+            OVL2_DF0->f2C[port] = 0;
             func_800E28E0();
             func_800AD3D8(port << 4);
-            OVL2_CS->f34C[port] = 4;
-            OVL2_CS->f348[port] = 0;
-            OVL2_CS->f350[port] = 0;
+            OVL2_DF0->f34C[port] = 4;
+            OVL2_DF0->f348[port] = 0;
+            OVL2_DF0->f350[port] = 0;
             break;
         case 1:
-            if (OVL2_CS->f350[port] > 0x10) {
-                OVL2_CS->f348[port] = 1;
+            if (OVL2_DF0->f350[port] > 0x10) {
+                OVL2_DF0->f348[port] = 1;
             } else {
-                OVL2_CS->f348[port] = 0;
-                OVL2_CS->f350[port]++;
+                OVL2_DF0->f348[port] = 0;
+                OVL2_DF0->f350[port]++;
             }
-            if (OVL2_CS->f28 == 1)
-                OVL2_CS->f34C[port] = 1;
+            if (OVL2_DF0->f28 == 1)
+                OVL2_DF0->f34C[port] = 1;
             else
-                OVL2_CS->f34C[port] = 0;
-            OVL2_CS->f354 = 1 - OVL2_CS->f354;
+                OVL2_DF0->f34C[port] = 0;
+            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
             break;
         default:
-            OVL2_CS->f348[port] = 1;
-            OVL2_CS->f34C[port] = 1;
-            OVL2_CS->f354 = 1 - OVL2_CS->f354;
+            OVL2_DF0->f348[port] = 1;
+            OVL2_DF0->f34C[port] = 1;
+            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
             break;
         }
         break;
     case 4:
         do {
-            OVL2_CS->f34E[port] = func_800E294C(port, 5);
-        } while (OVL2_CS->f34E[port] == 0xFF);
+            OVL2_DF0->f34E[port] = func_800E294C(port, 5);
+        } while (OVL2_DF0->f34E[port] == 0xFF);
         break;
     case 5:
-        OVL2_CS->f2C[port] = OVL2_CS->f34E[port];
+        OVL2_DF0->f2C[port] = OVL2_DF0->f34E[port];
         func_800E2874();
         func_800AD3C8(port << 4);
-        OVL2_CS->f34C[port] = 6;
+        OVL2_DF0->f34C[port] = 6;
         break;
     case 6:
-        OVL2_CS->f34E[port] = func_800E2794(port, 7);
+        OVL2_DF0->f34E[port] = func_800E2794(port, 7);
         break;
     case 7:
-        OVL2_CS->f30[port] = OVL2_CS->f34E[port];
-        OVL2_CS->f348[port] = 1;
-        switch (OVL2_CS->f30[port]) {
+        OVL2_DF0->f30[port] = OVL2_DF0->f34E[port];
+        OVL2_DF0->f348[port] = 1;
+        switch (OVL2_DF0->f30[port]) {
         case 0:
-            OVL2_CS->f34C[port] = 8;
+            OVL2_DF0->f34C[port] = 8;
             break;
         case 1:
         case 2:
-            if (OVL2_CS->f350[port] > 0x10) {
-                OVL2_CS->f348[port] = 1;
+            if (OVL2_DF0->f350[port] > 0x10) {
+                OVL2_DF0->f348[port] = 1;
             } else {
-                OVL2_CS->f348[port] = 0;
-                OVL2_CS->f350[port]++;
+                OVL2_DF0->f348[port] = 0;
+                OVL2_DF0->f350[port]++;
             }
-            OVL2_CS->f34C[port] = 1;
+            OVL2_DF0->f34C[port] = 1;
             break;
         case 3:
-            OVL2_CS->f348[port] = 1;
-            OVL2_CS->f34C[port] = 1;
-            OVL2_CS->f354 = 1 - OVL2_CS->f354;
+            OVL2_DF0->f348[port] = 1;
+            OVL2_DF0->f34C[port] = 1;
+            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
             break;
         }
         break;
     case 8:
-        if ((OVL2_CS->f3C = func_800AF3D8(OVL2_CS->f2B4[port], 0x8001)) != -1)
-            OVL2_CS->f34A[port] = 1;
-        func_800AF418(OVL2_CS->f3C);
-        OVL2_CS->f34C[port] = 1;
-        OVL2_CS->f348[port] = 1;
-        OVL2_CS->f354 = 1 - OVL2_CS->f354;
+        if ((OVL2_DF0->f3C = func_800AF3D8(OVL2_DF0->f2B4[port], 0x8001)) != -1)
+            OVL2_DF0->f34A[port] = 1;
+        func_800AF418(OVL2_DF0->f3C);
+        OVL2_DF0->f34C[port] = 1;
+        OVL2_DF0->f348[port] = 1;
+        OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
         break;
     }
 }

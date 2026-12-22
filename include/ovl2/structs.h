@@ -139,7 +139,8 @@ typedef struct {
     Ovl2McRec *f2F8;
     McSaveRecord *f2FC[6];
     McSaveRecord *f314;
-    char pad318[8];
+    s32 f318;
+    char pad31C[4];
     s32 f320;
     char pad324[0x10];
     u8 f334;
@@ -148,16 +149,22 @@ typedef struct {
     char pad337;
     char f338[14];
     char pad346[2];
-    u8 f348, f349, f34A, f34B;
+    u8 f348[2], f34A[2];
     u8 f34C[2];
-    char pad34E[0x350 - 0x34E];
-    u8 f350, f351;
+    u8 f34E[2];
+    u8 f350[2];
     char pad352[0x354 - 0x352];
     int f354;
     s16 f358;
     s16 f35A;
     s16 f35C;
 } Unk80112DF0;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk80112DF0, f318) == 0x318, "card countdown");
+_Static_assert(__builtin_offsetof(Unk80112DF0, f348) == 0x348, "card port flags");
+_Static_assert(sizeof(Unk80112DF0) == 0x360, "card allocation");
+#endif
 /* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */
 typedef struct {
     s16 f0, f2;

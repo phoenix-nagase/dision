@@ -17,8 +17,8 @@ _Static_assert(sizeof(StreamCommand) == 20, "stream command stride");
 _Static_assert(__builtin_offsetof(Unk800BCBA8, tick) == 0x20, "disc tick source");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, priority) == 0x14C, "priority command");
 _Static_assert(__builtin_offsetof(Unk800BCBBC, f160) == 0x160, "command end");
-_Static_assert(sizeof(Unk800B03AC) == 20, "input table stride");
-_Static_assert(__builtin_offsetof(Unk800B03AC, f10) == 0x10, "input source");
+_Static_assert(sizeof(InputLayout) == 20, "input table stride");
+_Static_assert(__builtin_offsetof(InputLayout, source) == 0x10, "input source");
 _Static_assert(__builtin_offsetof(Unk800BCE88, f18) == 0x18, "input dimensions");
 _Static_assert(__builtin_offsetof(Unk800BCE88, input.slots.frames) == 0xA, "hold times");
 #endif
@@ -38,7 +38,7 @@ static Unk800C5A10 D_800C5A10[144];
 _Static_assert(sizeof(D_800C5A10) == 0xB40, "record table extent");
 #endif
 Unk800BCE94 D_800BCE94;
-extern Unk800B03AC D_800B03AC[];
+extern InputLayout D_800B03AC[];
 Unk800BCE88 *D_800BCE88;
 s32 D_800BCE90;
 u8 D_800BCE70;
@@ -1297,7 +1297,18 @@ s32 func_8002CAE4(s32 id)
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CB58);
+int func_8002CB58(int id)
+{
+    int r;
+
+    if ((unsigned)(func_8002B504() - 1) < 3) {
+        s32 flags = *(int *)func_8002995C(id);
+        r = (flags >> 31) != 0;
+    } else {
+        r = 0;
+    }
+    return r;
+}
 
 int func_8002CBA4(s32 id)
 {
@@ -1329,7 +1340,7 @@ int func_8002CBCC(void)
 int func_8002CC44(int id, int x, int y)
 {
     int i;
-    Unk800B03AC *entry;
+    InputLayout *entry;
 
     D_800BCE94.f2 = 0;
     D_800BCE94.f1 = 0;
@@ -1350,9 +1361,9 @@ int func_8002CC44(int id, int x, int y)
     D_800BCE88->f0 = id;
     D_800BCE88->f10 = x;
     D_800BCE88->f14 = y;
-    D_800BCE88->f18 = entry->f2 * 4;
-    D_800BCE88->f1A = entry->f2 * 6;
-    D_800BCE88->f1C = ((entry->f10 & 0x3FF) >> 6) | 0x30;
+    D_800BCE88->f18 = entry->rows * 4;
+    D_800BCE88->f1A = entry->rows * 6;
+    D_800BCE88->f1C = ((entry->source & 0x3FF) >> 6) | 0x30;
     D_800BCE90 = -1;
     return 0;
 }
@@ -1367,7 +1378,7 @@ s32 func_8002CD24(void)
     q = (u8 *)&D_800BCE94;
     for (i = 0; i < 3; i++) {
         if (q[i] == D_800BCE88->input.slots.previous[i]) {
-            if (D_800BCE88->input.slots.frames[i] < D_800B03AC[D_800BCE88->f0].fE * 30) {
+            if (D_800BCE88->input.slots.frames[i] < D_800B03AC[D_800BCE88->f0].duration * 30) {
                 if (~D_800BCE60->f0 & 0x20000000) {
                     D_800BCE88->input.slots.frames[i]++;
                 }
@@ -1395,7 +1406,40 @@ s32 func_8002CD24(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CE70);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002D10C);
+u_long *func_8002D10C(u_long *ot, u_long *prim)
+{
+    InputLayout *e = &D_800B03AC[D_800BCE88->f0];
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        if (D_800BCE88->input.slots.held[i]) {
+            POLY_FT4 *p;
+            int q, palette, page;
+            s16 v;
+            int frame = D_800BCE88->input.slots.held[i] - 1;
+
+            q = frame / e->rows;
+            v = frame % e->rows * e->height;
+            palette = (q & 7) << 6;
+            page = q >> 1;
+            p = (POLY_FT4 *)prim;
+            setPolyFT4(p);
+            setSemiTrans(p, e->semi);
+            p->r0 = e->r;
+            p->g0 = e->g;
+            p->b0 = e->b;
+            setXY4(p, e->x, e->y[i], e->x + e->width, e->y[i],
+                   e->x, e->y[i] + (e->height * 2 - 1),
+                   e->x + e->width, e->y[i] + (e->height * 2 - 1));
+            setUVWH(p, 0, v, e->width, e->height);
+            p->clut = palette + 0x4A16;
+            p->tpage = D_800BCE88->f1C + page;
+            addPrim(ot, p);
+            prim = (u_long *)(p + 1);
+        }
+    }
+    return prim;
+}
 
 extern s32 D_800BCD90;
 
@@ -3491,7 +3535,19 @@ void func_80031CD8(int *v, short *out)
     out[2] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80031E08);
+int func_80031E08(int value)
+{
+    int delta;
+
+    value = (s32)(0u - (u32)value) >> 12;
+    if (value < 0)
+        value = 0;
+    if (value > 55000)
+        value = 55000;
+    delta = 30873;
+    delta = value * delta / 55000;
+    return 232307 - delta;
+}
 
 void func_80038C28(void);
 
