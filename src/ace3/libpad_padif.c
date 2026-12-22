@@ -9,18 +9,20 @@ extern void (*D_800B46B0)(void);
 extern int _padSioRW(struct PadStateInternal *, int);
 extern int _padSioRW2(struct PadStateInternal *, int);
 
-void func_8009C6E0(struct PadStateInternal *p)
+int func_8009C6E0(struct PadStateInternal *p)
 {
     int result = D_800B469C(p);
     u8 *status = p->status;
 
     D_800B4704 = result;
     *status = 0;
-    _padSioRW(p, -2);
+    return _padSioRW(p, -2);
 }
 
-void func_8009C728(struct PadStateInternal *p)
+int func_8009C728(struct PadStateInternal *p)
 {
+    int result;
+
     if (D_800B46C4 == D_800B46D4 && D_800B46C0 != 0) {
         D_800B46B4();
         D_800B46B0();
@@ -30,9 +32,10 @@ void func_8009C728(struct PadStateInternal *p)
         D_800B469C(&p->slots[1]);
     }
     if (p->field34.game.command == 0)
-        _padSioRW2(p, 0x42);
+        result = _padSioRW2(p, 0x42);
     else
-        _padSioRW2(p, p->field34.game.command);
+        result = _padSioRW2(p, p->field34.game.command);
+    return result;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padif", func_8009C800);

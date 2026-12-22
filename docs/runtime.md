@@ -590,6 +590,28 @@ are zero and the second otherwise. `directPadPortCode` returns 0x10 for
 the first address, 0x20 for the second and 0xFF for an unknown address.
 A port should avoid treating the helpers as inverses.
 
+The VSync handler increments each disabled port's wait count up to 150.
+ACE3 first checks control bit 1 and clears the control register and
+returns early if set. The driver starts with the selected range 0 through
+1. Serial setup drains pending slots in descending index order, sets
+their counter to -1 and runs the two port callbacks. The normal gate
+rejects a nonzero byte at +0x50 paired with a nonzero command at +0x36
+in boot or +0x37 in ACE3.
+
+If status bit 0x200 persists after acknowledgement, the driver attempts
+the recovery sequence 01, 42, 01 and reports failure even after all
+three reads. The first byte gets an RC2 wait of 100 in boot and 2000
+in ACE3. The next two get 60 each, with a 430 wait for each intervening
+interrupt. Model data accesses as byte transfers and status and control
+as halfword accesses. The IRQ register uses word transfers.
+
+The five serial steps share one cursor. The dispatcher advances it
+before calling a step and passes negative results to the error callback.
+On a nonnegative result it checks the interrupt unless the callback
+reset the cursor to zero. ACE3 also skips this check when the new index
+is 3 and the status byte is 0x80. The first two steps propagate the
+signed transfer result.
+
 The send callback selects a command, length and pointer into the record.
 Mode setup sends two bytes at offset 0x51 during phase 2, then six mapping
 bytes at 0x5D during phase 3. The separate alignment command uses the

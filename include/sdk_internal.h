@@ -50,6 +50,14 @@ typedef struct {
 } PadVsync;
 extern PadVsync padVsync;
 
+/* SIO0 at 0x1F801040. Transfer data one byte at a time. */
+typedef struct {
+    u8 data, pad1[3];
+    u16 status, pad6;
+    u16 mode, control, padC, baud;
+} PadSerial;
+
+
 extern int padWaitFrames[2];
 extern unsigned int padRC2Start;
 extern unsigned int padRC2Timeout;
@@ -94,7 +102,7 @@ struct PadStateInternal {
     u8 field49;
     u8 field4A, pad4B;
     int field4C;
-    u8 pad50;
+    u8 field50;
     u8 mode[2];
     u8 sameMode;
     char pad54[9];
@@ -111,6 +119,7 @@ struct PadStateInternal {
 };
 
 typedef struct PadStateInternal PadPort;
+extern int (*padSerialSteps[5])(PadPort *);
 void _padSetAct(PadPort *, u8 *, int);
 int _padSetActAlign(PadPort *, u8 *);
 int _padSetMainMode(PadPort *, int, int);
@@ -120,6 +129,9 @@ _Static_assert(__builtin_offsetof(PadPort, commandData) == 0x2C, "command pointe
 _Static_assert(__builtin_offsetof(PadPort, field34.boot.command) == 0x36, "boot command");
 _Static_assert(__builtin_offsetof(PadPort, field34.game.command) == 0x37, "game command");
 _Static_assert(__builtin_offsetof(PadPort, phase) == 0x46, "command phase");
+_Static_assert(sizeof(PadPort) == 0xF0, "pad port stride");
+_Static_assert(__builtin_offsetof(PadPort, field50) == 0x50, "serial gate");
+_Static_assert(__builtin_offsetof(PadPort, id) == 0xE8, "port id");
 _Static_assert(__builtin_offsetof(PadPort, mode) == 0x51, "mode bytes");
 _Static_assert(__builtin_offsetof(PadPort, mapping) == 0x5D, "mapping bytes");
 _Static_assert(__builtin_offsetof(struct PadStateInternal, slots) == 0xC, "pad slots");
