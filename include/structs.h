@@ -181,7 +181,7 @@ typedef struct {
     Unk800BCE60_95C f95C;
     s32 stageIndex;
     s32 stageCountA;
-    char pad1040[4];
+    s32 secondaryRecordCount;
     s32 stageCountB;
     s32 f1048[12];
 } Unk800BCE60;
@@ -243,16 +243,24 @@ typedef struct {
     SVECTOR f98[2];
 } Unk800BCE50_C;
 typedef struct {
-    char pad0[0xC];
-    Unk800BCE50_C *fC;
+    s32 **records;
+    Unk800BCE50_C *effects;
+} SecondaryStageTables;
+typedef struct {
+    char pad0[8];
+    SecondaryStageTables secondary;
     char pad10[8];
     s32 *stageTables[11];
-    char pad44[0x1C];
+    char pad44[0x18];
+    u32 secondaryEnd;
     s32 f60;
     char pad64[0xC];
     s32 f70, f74;
 } Unk800BCE50;
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800BCE60, secondaryRecordCount) == 0x1040, "secondary count");
+_Static_assert(__builtin_offsetof(Unk800BCE50, secondary.records) == 8, "secondary records");
+_Static_assert(__builtin_offsetof(Unk800BCE50, secondaryEnd) == 0x5C, "secondary end");
 _Static_assert(__builtin_offsetof(Unk800BCE50, stageTables) == 0x18, "stage tables");
 _Static_assert(__builtin_offsetof(Unk800BCE50, f60) == 0x60, "stream request slot");
 #endif

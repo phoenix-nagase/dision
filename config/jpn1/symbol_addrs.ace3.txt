@@ -1756,3 +1756,7 @@ cdAckHasStatus = 0x800B6420;
 cdParameterCount = 0x800B64A0;
 
 applyMovieSlots = 0x80030528; // type:func
+
+unpackSecondaryStageBlock = 0x80035F98; // type:func
+queueFadeTile = 0x800362A0; // type:func
+queueVramCopy = 0x800363B0; // type:func

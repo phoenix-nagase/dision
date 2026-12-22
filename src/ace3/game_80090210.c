@@ -5052,11 +5052,11 @@ int func_8009B6B8(int a0, int a1)
         h = 0xF0;
         if (D_800BCE60->f4 != 0)
         {
-            D_800BCE60->f14 = func_800363B0(D_800BCE60->f10, D_800BCE60->f14, 0, 0x100, 0, 0, 0x140, h);
+            D_800BCE60->f14 = queueVramCopy((u_long *)D_800BCE60->f10, D_800BCE60->f14, 0, 0x100, 0, 0, 0x140, h);
         }
         else
         {
-            D_800BCE60->f14 = func_800363B0(D_800BCE60->f10, D_800BCE60->f14, 0, 0, 0, 0x100, 0x140, h);
+            D_800BCE60->f14 = queueVramCopy((u_long *)D_800BCE60->f10, D_800BCE60->f14, 0, 0, 0, 0x100, 0x140, h);
         }
         D_800BCE30 = 1;
     }

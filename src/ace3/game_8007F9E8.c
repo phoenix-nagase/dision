@@ -5991,7 +5991,7 @@ typedef struct {
 } Unk8008C0A0_ctx;
 
 /* The settings behind D_800BCE50, as this function reads them. */
-#define TRAIL_SET ((Unk8008C0A0_set *)D_800BCE50->fC)
+#define TRAIL_SET ((Unk8008C0A0_set *)D_800BCE50->secondary.effects)
 
 void func_8008C0A0(Unk8008C0A0_ctx *a0)
 {
@@ -7844,7 +7844,7 @@ void func_8008FFAC(int *arg)
 
 void copyEffectParams(void *dst)
 {
-    *(EffectParams *)((u8 *)dst + 8) = *(EffectParams *)((u8 *)D_800BCE50->fC + 0x7C);
+    *(EffectParams *)((u8 *)dst + 8) = *(EffectParams *)((u8 *)D_800BCE50->secondary.effects + 0x7C);
 }
 
 void func_8007EFBC(int, int);

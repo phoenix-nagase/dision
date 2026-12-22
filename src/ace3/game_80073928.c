@@ -2461,7 +2461,7 @@ void func_800798A8(void)
 {
     Unk800BCE54 *p = D_800BCE54;
     char *s = (char *)p->f244.f0;
-    SVECTOR *arg = (SVECTOR *)((char *)D_800BCE50->fC + 4);
+    SVECTOR *arg = (SVECTOR *)((char *)D_800BCE50->secondary.effects + 4);
 
     func_80077880(p->f28, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
 }

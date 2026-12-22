@@ -212,7 +212,7 @@ s32 func_8004357C(Unk80063E4C *arg0);
 extern void func_80043BF0(Unk80063E4C *arg0);
 void func_80043BF8(Unk80063E4C *arg0);
 s32 transformLocalPoint(Unk80071770 *, VECTOR *, VECTOR *);
-u_long *func_800363B0(int, u_long *, int, int, int, int, int, int);
+u_long *queueVramCopy(u_long *, u_long *, int, int, int, int, int, int);
 extern void func_8004C998(void);
 extern void func_8004CE9C(void);
 extern void func_8004D1AC(void);
