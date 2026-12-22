@@ -310,21 +310,19 @@ typedef struct {
     void *mesh;
     DrawModel *model;
     MATRIX m;
-    void *f34;
+    void (*setup)(void *);
 } DrawPlain;
 
 typedef struct {
     s32 lod;
-    void *f4[2];
-    void *fC, *f10, *f14;
-    DrawModel *f18[2];
-    DrawModel *f20, *f24, *f28;
+    void *vertices[5];
+    DrawModel *models[5];
     void *f2C[10];
     s32 depth;
     MATRIX m;
     MATRIX m2;
     AxisFilter *filter;
-    void *f9C;
+    void (*setup)(void *);
 } DrawParts;
 
 typedef struct {

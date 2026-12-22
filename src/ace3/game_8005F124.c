@@ -1695,7 +1695,14 @@ typedef struct {
     s16 f3F4;
     s16 bias;
     u_long *nearOt;
+    AxisFilter *filter;
 } PartDraw;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(PartDraw, filter) == 0x3FC, "part control filter");
+_Static_assert(__builtin_offsetof(DrawParts, models) == 0x18, "five part models");
+_Static_assert(__builtin_offsetof(DrawParts, setup) == 0x9C, "part setup callback");
+#endif
 
 
 typedef struct {
@@ -1711,7 +1718,7 @@ typedef struct {
     int *fC;
     PartNode *f10;
     MATRIX f14;
-    void (*f34)(Unk1F800000 *);
+    void (*setup)(void *);
 } PartRecord;
 
 void func_80062D68(PartDraw *);
@@ -1733,8 +1740,8 @@ void func_80062BD4(void *arg0, Unk1F800000 *arg1)
         arg1->fC = (void *)rec->f8;
         gte_SetRotMatrix(&rec->f14);
         gte_SetTransMatrix(&rec->f14);
-        if (rec->f34 != 0) {
-            rec->f34(arg1);
+        if (rec->setup != 0) {
+            rec->setup(arg1);
         }
         out = (int *)&arg1->f4;
         v = rec->fC;
@@ -2560,6 +2567,14 @@ SVECTOR D_800B2C18[4] = {
 u8 D_800B2C38[8][2] = {
     {0, 0xFF}, {0, 1}, {1, 0xFF}, {2, 1},
     {2, 0xFF}, {2, 3}, {3, 0xFF}, {0, 3},
+};
+
+void (*plainDrawSetup[6])(void *) = {
+    0, func_8008D4E8, func_8008D678, func_8008D140, func_8008D244, func_8008D348,
+};
+
+void (*partDrawSetup[3])(void *) = {
+    0, func_8008C0A0, func_8008C9D4,
 };
 
 RECT stripSourceRect[1] = {{320, 256, 16, 64}};
@@ -3636,13 +3651,13 @@ void func_80067088(DrawParts *part, Unk1F800000 *work)
 
     while (part->lod >= 0) {
         p = part->filter;
-        part->fC = work->f4;
+        part->vertices[2] = work->f4;
         cursor = func_80066EF8(p->z, p->x, part->f2C, work->f4, (u_long *)&work->f10);
         work->f4 = cursor;
-        part->f10 = cursor;
+        part->vertices[3] = cursor;
         cursor = func_8006701C(p->brake, &part->f2C[5], work->f4);
         work->f4 = cursor;
-        part->f14 = cursor;
+        part->vertices[4] = cursor;
         work->f4 = func_8006704C(p->y, &part->f2C[7], work->f4);
         part++;
     }
@@ -3765,9 +3780,6 @@ Unk80067380 *func_80067380(Unk80067380 *arg0)
     return arg0;
 }
 
-extern void *D_800B2C48[];
-extern void *D_800B2C60[];
-
 /* Sorts the frame's object list (16-byte entries ended by a 0xFF model) into
    four draw lists and a list of screen marks. An entry further than 0x22018
    taxicab units (in 1/1024ths) from the eye is dropped. One with no flag in
@@ -3861,7 +3873,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                 O1->lod = lod;
                 O1->model = model;
                 O1->mesh = mesh;
-                O1->f34 = D_800B2C48[arg1->f6];
+                O1->setup = plainDrawSetup[arg1->f6];
                 gte_stlvnl(O1->m.t);
             }
             if (arg1->f4 & 2) {
@@ -3869,7 +3881,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                 int k;
 
                 O2->filter = filter;
-                O2->f9C = D_800B2C60[arg1->f7];
+                O2->setup = partDrawSetup[arg1->f7];
                 parts = (DrawModel **)TB->near[3];
                 for (k = 0; k < 2; k++) {
                     DrawModel *p = parts[k];
@@ -3882,12 +3894,12 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                     } else {
                         v = p->mesh[2];
                     }
-                    O2->f4[k] = v;
-                    O2->f18[k] = p;
+                    O2->vertices[k] = v;
+                    O2->models[k] = p;
                 }
-                O2->f20 = parts[2];
-                O2->f24 = parts[7];
-                O2->f28 = parts[9];
+                O2->models[2] = parts[2];
+                O2->models[3] = parts[7];
+                O2->models[4] = parts[9];
                 for (k = 0; k < 10; k++) {
                     DrawModel *p = parts[k + 2];
                     void *v;
@@ -3901,13 +3913,13 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                     }
                     O2->f2C[k] = v;
                     if (k == 0) {
-                        O2->fC = v;
+                        O2->vertices[2] = v;
                     }
                     if (k == 5) {
-                        O2->f10 = v;
+                        O2->vertices[3] = v;
                     }
                     if (k == 7) {
-                        O2->f14 = v;
+                        O2->vertices[4] = v;
                     }
                 }
                 O2->lod = lod;
@@ -3919,7 +3931,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                 int k;
 
                 O3->filter = 0;
-                O3->f9C = 0;
+                O3->setup = 0;
                 parts = (DrawModel **)TB->near[3];
                 for (k = 0; k < 2; k++) {
                     DrawModel *p = parts[k];
@@ -3932,12 +3944,12 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                     } else {
                         v = p->mesh[2];
                     }
-                    O3->f4[k] = v;
-                    O3->f18[k] = p;
+                    O3->vertices[k] = v;
+                    O3->models[k] = p;
                 }
-                O3->f20 = parts[2];
-                O3->f24 = parts[7];
-                O3->f28 = parts[9];
+                O3->models[2] = parts[2];
+                O3->models[3] = parts[7];
+                O3->models[4] = parts[9];
                 a = parts[2];
                 b = parts[7];
                 c = parts[9];
@@ -3954,9 +3966,9 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                     vb = b->mesh[2];
                     vc = c->mesh[2];
                 }
-                O3->f14 = vc;
-                O3->fC = va;
-                O3->f10 = vb;
+                O3->vertices[4] = vc;
+                O3->vertices[2] = va;
+                O3->vertices[3] = vb;
                 O3->lod = lod;
                 gte_stlvnl(O3->m.t);
             }

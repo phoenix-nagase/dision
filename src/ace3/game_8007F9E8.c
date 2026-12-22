@@ -6140,7 +6140,7 @@ typedef struct {
 /* The settings behind D_800BCE50, as this function reads them. */
 #define TRAIL_SET ((Unk8008C0A0_set *)D_800BCE50->secondary.effects)
 
-void func_8008C0A0(Unk8008C0A0_ctx *a0)
+void func_8008C0A0(void *work)
 {
     Unk8008C0A0_10 *t;
     Unk8008C0A0_src *src;
@@ -6164,10 +6164,10 @@ void func_8008C0A0(Unk8008C0A0_ctx *a0)
         return;
     if (n >= 3)
         n = 2;
-    src = a0->f3FC;
-    a0->f10.f0 = n;
+    src = ((Unk8008C0A0_ctx *)work)->f3FC;
+    ((Unk8008C0A0_ctx *)work)->f10.f0 = n;
     dp = src->f6;
-    t = &a0->f10;
+    t = &((Unk8008C0A0_ctx *)work)->f10;
     if (dp <= 0)
         return;
     if (dp > 0x1000)
@@ -6193,7 +6193,7 @@ void func_8008C0A0(Unk8008C0A0_ctx *a0)
         col = (u32)(col << 8) >> 8;
     }
     t->f50 = D_800BCE60->f0 & 0x20000000;
-    v = a0->f3FC->fC;
+    v = ((Unk8008C0A0_ctx *)work)->f3FC->fC;
     t->fC = v;
     if (t->f50 == 0)
         t->fC = v << 2;
@@ -6245,7 +6245,7 @@ void func_8008C0A0(Unk8008C0A0_ctx *a0)
         gte_ldv0(&t->f2C[0].s);
         gte_ldv1(&t->f2C[1].s);
         gte_ldv2(&r[2]);
-        p = a0->f4;
+        p = ((Unk8008C0A0_ctx *)work)->f4;
         p[5] = col;
         gte_rtpt_b();
         p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
@@ -6274,8 +6274,8 @@ void func_8008C0A0(Unk8008C0A0_ctx *a0)
         p[7] = 0x30303;
         p[16] = 0x30303;
         gte_rtpt_b();
-        w >>= a0->fC + 10;
-        w = w + (4 - a0->f3F6);
+        w >>= ((Unk8008C0A0_ctx *)work)->fC + 10;
+        w = w + (4 - ((Unk8008C0A0_ctx *)work)->f3F6);
         if (w < -0x4B)
             w = -0x4B;
         else if (w > 0x4C)
@@ -6288,16 +6288,16 @@ void func_8008C0A0(Unk8008C0A0_ctx *a0)
         gte_swc2o(p, 13, 0x10);
         gte_swc2o(q, 13, 0x10);
         gte_swc2o(p, 14, 0x20);
-        ot = (u_long *)(w * 4 + (s32)a0->f3F8);
-        first = a0->f4;
+        ot = (u_long *)(w * 4 + (s32)((Unk8008C0A0_ctx *)work)->f3F8);
+        first = ((Unk8008C0A0_ctx *)work)->f4;
         addPrims_l(ot, first, q, tmp);
-        a0->f4 = p + 18;
+        ((Unk8008C0A0_ctx *)work)->f4 = p + 18;
         if (t->f10 != 0)
-            func_8008C644((Unk8008C644_ctx *)a0, (Unk8008C644 *)t);
+            func_8008C644((Unk8008C644_ctx *)work, (Unk8008C644 *)t);
         t->f4 += 0x20;
     }
     if (t->f50 == 0)
-        a0->f3FC->fC = t->fC;
+        ((Unk8008C0A0_ctx *)work)->f3FC->fC = t->fC;
 }
 
 void func_8008C644(Unk8008C644_ctx *a0, Unk8008C644 *a1)
@@ -6436,8 +6436,9 @@ typedef struct {
     u_long *f3F8;
 } Unk8008C9D4;
 
-void func_8008C9D4(Unk8008C9D4 *a0)
+void func_8008C9D4(void *work)
 {
+    Unk8008C9D4 *a0 = work;
     Unk8008C9D4_10 *w;
     SVECTOR *v;
     s16 *z;
@@ -6718,8 +6719,9 @@ void func_8008CEFC(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
     a0->f4 = (POLY_FT4 *)(q + 2);
 }
 
-void func_8008D140(Unk8008D140 *a0)
+void func_8008D140(void *work)
 {
+    Unk8008D140 *a0 = work;
     Unk8008D140_10 *m = &a0->f10;
     int c = D_800BCE60->frameCounter;
     int h;
@@ -6741,8 +6743,9 @@ void func_8008D140(Unk8008D140 *a0)
     }
 }
 
-void func_8008D244(Unk8008D140 *a0)
+void func_8008D244(void *work)
 {
+    Unk8008D140 *a0 = work;
     Unk8008D140_10 *m = &a0->f10;
     int c = D_800BCE60->frameCounter;
     int h;
@@ -6764,8 +6767,9 @@ void func_8008D244(Unk8008D140 *a0)
     }
 }
 
-void func_8008D348(Unk8008D140 *a0)
+void func_8008D348(void *work)
 {
+    Unk8008D140 *a0 = work;
     Unk8008D140_10 *m = &a0->f10;
     int c = D_800BCE60->frameCounter;
     int h;
@@ -6794,7 +6798,7 @@ void func_8008D348(Unk8008D140 *a0)
     }
 }
 
-void func_8008D4E8(Unk8008D140 *a0)
+void func_8008D4E8(void *work)
 {
     s16 *xy;
     POLY_FT4 *p;
@@ -6805,8 +6809,8 @@ void func_8008D4E8(Unk8008D140 *a0)
 
     gte_mtc2z(0);
     gte_mtc2(-0x1E, 1);
-    xy = (s16 *)&a0->f10;
-    p = a0->f4;
+    xy = (s16 *)&((Unk8008D140 *)work)->f10;
+    p = ((Unk8008D140 *)work)->f4;
     gte_rtps_b();
     *(u32 *)&p->r0 = 0x2E838383;
     *(u32 *)&p->u0 = 0x46562020;
@@ -6816,25 +6820,25 @@ void func_8008D4E8(Unk8008D140 *a0)
     gte_stsxy(xy);
     gte_mfc2(sz, 19);
     gte_cfc2(h, 26);
-    sz >>= a0->fC;
+    sz >>= ((Unk8008D140 *)work)->fC;
     if ((u32)(sz - 0x1F) < 0x77D9) {
         w = (h << 3) / sz;
         if (w < 3)
             w = 3;
         sz >>= 3;
-        p->tag = a0->f0[sz] | 0x09000000;
-        a0->f0[sz] = (u_long)p << 8 >> 8;
-        a0->f4 = p + 1;
+        p->tag = ((Unk8008D140 *)work)->f0[sz] | 0x09000000;
+        ((Unk8008D140 *)work)->f0[sz] = (u_long)p << 8 >> 8;
+        ((Unk8008D140 *)work)->f4 = p + 1;
         half = w >> 1;
-        *(s16 *)&a0->f10 -= half;
+        *(s16 *)&((Unk8008D140 *)work)->f10 -= half;
         xy[1] -= half;
-        p->x0 = *(s16 *)&a0->f10;
+        p->x0 = *(s16 *)&((Unk8008D140 *)work)->f10;
         p->y0 = xy[1];
-        p->x1 = *(s16 *)&a0->f10 + w;
+        p->x1 = *(s16 *)&((Unk8008D140 *)work)->f10 + w;
         p->y1 = xy[1];
-        p->x2 = *(s16 *)&a0->f10;
+        p->x2 = *(s16 *)&((Unk8008D140 *)work)->f10;
         p->y2 = xy[1] + w;
-        p->x3 = *(s16 *)&a0->f10 + w;
+        p->x3 = *(s16 *)&((Unk8008D140 *)work)->f10 + w;
         p->y3 = xy[1] + w;
     }
 }
@@ -6861,8 +6865,9 @@ typedef struct {
     s32 f20;
 } Unk8008D678_10;
 
-void func_8008D678(Unk8008D140 *a0)
+void func_8008D678(void *work)
 {
+    Unk8008D140 *a0 = work;
     Unk8008D678_10 *w;
     Unk8008D678_prim *p;
     Unk8008D678_prim *q;
