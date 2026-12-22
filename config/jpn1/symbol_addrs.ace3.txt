@@ -1795,3 +1795,4 @@ gpuResetMask = 0x800BBA9C; // size:0x4
 gpuDeadline = 0x800BBAA0; // size:0x4
 gpuPollCount = 0x800BBAA4; // size:0x4
 D_8002512C = 0x8002512C; // force_not_migration:True
+padSerialSteps = 0x800B470C;

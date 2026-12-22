@@ -226,6 +226,9 @@ segments:
       - [0x74E60, data]
       - [0x74E68, .data, spu_reverb]
       - [0x74E90, data]
+      - [0x74EF8, .data, pad_serial]
+      - [0x74F14, data]
+      - [0x74F2C, .data, pad_steps]
       - {start: 0x74F40, type: .sdata, name: game_801233E8, linker_section_order: .data}
       - [0x74F48, data]
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
