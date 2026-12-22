@@ -2148,3 +2148,23 @@ in order. Each buffer size rounds up to a word independently. The descriptor
 passed to 800FC600 is 72 bytes on target. The two phase origins begin at
 offset 64 after ten 32-bit pointers. Use the returned end pointer when
 chaining allocations. Host pointer widths change the native layout.
+
+### Mission display and formation data
+
+The mission cue selector uses a stride of 11 bytes. Event 3 at 80048C0C
+rejects selectors 7 and above. Slot zero maps to 255, and the game reads
+the mission byte before testing for 255. For a zero selector and a mission
+index of 38 or more that read would pass the end of the 672-byte table.
+The caller supplies the object type byte at offset 3. Reachability remains
+unverified. Check the sentinel before indexing in a native implementation.
+
+The group routines at 8004BD18 and 8004BD68 use separate index tables for
+position and roll. The row is group size minus two. At 8004D4D0 two word
+stores populate eight step IDs in target byte order. Each ID selects a
+32-byte parameter record. Keep the byte order explicit on other hosts.
+
+The 52 display records at 800B1A10 reference 81 active lines. The second
+line of a one-line record still has a pointer to the empty string. Space
+advances by ten without allocating a glyph. The 39 texture rectangles
+cover letters, punctuation and digits. Flag 1 sends a byte selector, while
+flag 2 selects one of eight 12-byte stream commands.

@@ -1206,7 +1206,12 @@ typedef struct {
 } Unk800BCF44;
 typedef struct { u16 f0; u16 damage; s32 f4; u32 f8; } Unk800BCF38;
 typedef struct { u16 f0; u16 damage; u32 f4; } Unk800BCF40;
-typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
+typedef struct {
+    u8 f0, f1, f2;
+    char pad3[5];
+    VECTOR f8;
+    s32 f18, f1C;
+} Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
 typedef struct {
     char pad0[4];
@@ -1219,8 +1224,7 @@ typedef struct {
     Unk800BCF38 *f1C;
     Unk800BCF40 *f20;
     s32 f24;
-    u8 f28[4];
-    u8 f2C[4];
+    u8 stepIds[8];
     Unk800BCF48 *f30;
     s32 f34;
     s32 f38;

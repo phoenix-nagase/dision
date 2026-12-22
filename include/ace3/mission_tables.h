@@ -1,0 +1,39 @@
+#ifndef ACE3_MISSION_TABLES_H
+#define ACE3_MISSION_TABLES_H
+
+#include "ace3/structs.h"
+
+typedef struct {
+    u16 x, y;
+    u8 *text;
+} MessageLine;
+
+typedef struct {
+    u8 flags, f1;
+    s16 f2;
+    s32 lineCount;
+    MessageLine lines[2];
+    s32 selector;
+} DisplayMessage;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MessageLine) == 8, "message line");
+_Static_assert(sizeof(DisplayMessage) == 28, "display message");
+_Static_assert(__builtin_offsetof(DisplayMessage, selector) == 24, "message selector");
+#endif
+
+extern u8 panelCueSlots[];
+extern u8 missionCueSelectors[];
+extern u8 panelCueIds[];
+extern s32 panelCueMasks[];
+extern u8 panelCueLabels[];
+extern VECTOR groupOffsets[];
+extern u8 groupOffsetIndices[][8];
+extern u16 groupRolls[];
+extern u8 groupRollIndices[][8];
+extern u8 messageGlyphRects[][4];
+extern u8 messageStreamCommands[][12];
+extern DisplayMessage displayMessages[52];
+extern u8 objectEventMasks[];
+
+#endif

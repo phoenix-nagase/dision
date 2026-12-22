@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "ace3/mission_tables.h"
 
 typedef struct { u8 f0; u8 f1; s16 f2; s16 f4; s16 f6; } Unk800BCFEC_8;
 /* The primitives of one frame: 0x800BCFEC has one for each draw buffer. */
@@ -25,29 +26,12 @@ typedef struct { u16 f0; u8 f2; u8 f3; VECTOR offset; } Unk800BCF0C;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BCF0C) == 0x14, "object link stride");
+_Static_assert(sizeof(Unk800BCF48) == 0x20, "object step parameters");
+_Static_assert(__builtin_offsetof(Unk800BCEF8, stepIds) == 0x28, "object step indices");
 _Static_assert(sizeof(GroupState) == 0xC, "group state stride");
 #endif
 typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
 typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
-
-typedef struct {
-    u16 x, y;
-    u8 *text;
-} MessageLine;
-
-typedef struct {
-    u8 flags, f1;
-    s16 f2;
-    s32 lineCount;
-    MessageLine lines[2];
-    s32 selector;
-} DisplayMessage;
-
-#if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(MessageLine) == 8, "message line");
-_Static_assert(sizeof(DisplayMessage) == 28, "display message");
-_Static_assert(__builtin_offsetof(DisplayMessage, selector) == 24, "message selector");
-#endif
 
 Unk800BCFEC *D_800BCFEC;
 Unk800BCFE8 *D_800BCFE8;
@@ -72,22 +56,12 @@ Unk800BCF44 *D_800BCF44;
 Unk800BCF38 *D_800BCF38;
 Unk800BCF40 *D_800BCF40;
 Unk800BCF48 *D_800BCF48;
-extern s32 D_800B17C4[];
 Unk800BCF04 *D_800BCF04;
 Unk800BCE4C **D_800BCE4C;
 Unk800BCF2C *D_800BCF2C;
 Unk800BCF28 *D_800BCF28;
 Unk800BCF30 *D_800BCF30;
 Unk800BCF20 *D_800BCF20;
-extern VECTOR D_800B17F0[];
-extern u8 D_800B1880[][8];
-extern u16 D_800B18C0[];
-extern u8 D_800B18D4[][8];
-extern struct { char pad0[2]; u8 f2; char pad3; } D_800B1914[];
-extern u8 D_800B1FC0[];
-extern u8 D_800B17E8[];
-extern DisplayMessage displayMessages[52];
-extern struct { char pad[0xC]; } D_800B19B0[];
 
 
 s32 func_8004BA7C(s32 arg0);
@@ -1012,9 +986,6 @@ void func_80048BDC(void)
     panelCue.fA = 0;
 }
 
-extern u8 D_800B1518[];
-extern u8 D_800B1520[];
-extern u8 D_800B17C0[];
 s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2);
 
 /* All callers supply events 0 through 9. */
@@ -1034,13 +1005,13 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
         if (D_800BCE54->fC & 7)
             return 0;
         if (~panelCue.flags & 0x10) {
-            selector = D_800B1520[mission * 11 + 0];
+            selector = missionCueSelectors[mission * 11 + 0];
             if (!selector)
                 return 0;
             cue = 0x68;
             panelCue.flags |= 0x10;
         } else if (~panelCue.flags & 0x20) {
-            selector = D_800B1520[mission * 11 + 1];
+            selector = missionCueSelectors[mission * 11 + 1];
             if (!selector)
                 return 0;
             cue = 0x69;
@@ -1053,13 +1024,13 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
         if (D_800BCE54->fC & 3)
             return 0;
         if (~panelCue.flags & 0x40) {
-            selector = D_800B1520[mission * 11 + 2];
+            selector = missionCueSelectors[mission * 11 + 2];
             if (!selector)
                 return 0;
             cue = 0x6A;
             panelCue.flags |= 0x40;
         } else if (~panelCue.flags & 0x80) {
-            selector = D_800B1520[mission * 11 + 3];
+            selector = missionCueSelectors[mission * 11 + 3];
             if (!selector)
                 return 0;
             cue = 0x6B;
@@ -1073,7 +1044,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (panelCue.flags & 0x100)
             return 0;
-        selector = D_800B1520[mission * 11 + 4];
+        selector = missionCueSelectors[mission * 11 + 4];
         if (!selector)
             return 0;
         cue = 0x6C;
@@ -1084,15 +1055,15 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (selector >= 7)
             return 0;
-        index = D_800B1518[selector];
-        if (selector != D_800B1520[index + mission * 11])
+        index = panelCueSlots[selector];
+        if (selector != missionCueSelectors[index + mission * 11])
             return 0;
         if (index == 0xFF)
             return 0;
         mask = 1U << index;
         if (panelCue.flags & mask)
             return 0;
-        cue = D_800B17C0[index];
+        cue = panelCueIds[index];
         panelCue.flags |= mask;
         break;
     case 4:
@@ -1100,7 +1071,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (panelCue.flags & 0x200)
             return 0;
-        if (selector != D_800B1520[mission * 11 + 9])
+        if (selector != missionCueSelectors[mission * 11 + 9])
             return 0;
         panelCue.flags |= 0x200;
         cue = 0x75;
@@ -1110,7 +1081,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
             return 0;
         if (panelCue.flags & 0x400)
             return 0;
-        if (selector != D_800B1520[mission * 11 + 10])
+        if (selector != missionCueSelectors[mission * 11 + 10])
             return 0;
         panelCue.flags |= 0x400;
         cue = 0x76;
@@ -1210,29 +1181,29 @@ s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
     }
     if (arg0 == 1) {
         if (arg2 == 6) {
-            return D_800B17C4[arg1] & 0x10000000;
+            return panelCueMasks[arg1] & 0x10000000;
         }
         if (arg2 == 7) {
-            return D_800B17C4[arg1] & 0x100000;
+            return panelCueMasks[arg1] & 0x100000;
         }
         if (arg2 == 8) {
-            return D_800B17C4[arg1] & 0x1000;
+            return panelCueMasks[arg1] & 0x1000;
         }
         if (arg2 == 9) {
-            return D_800B17C4[arg1] & 0x10;
+            return panelCueMasks[arg1] & 0x10;
         }
     } else if (arg0 == 4) {
         if (arg2 == 6) {
-            return D_800B17C4[arg1] & 0x1000000;
+            return panelCueMasks[arg1] & 0x1000000;
         }
         if (arg2 == 7) {
-            return D_800B17C4[arg1] & 0x10000;
+            return panelCueMasks[arg1] & 0x10000;
         }
         if (arg2 == 8) {
-            return D_800B17C4[arg1] & 0x100;
+            return panelCueMasks[arg1] & 0x100;
         }
         if (arg2 == 9) {
-            return D_800B17C4[arg1] & 1;
+            return panelCueMasks[arg1] & 1;
         }
     }
     return 0;
@@ -1261,7 +1232,7 @@ s32 func_80049438(void)
     }
     if (panelCue.f6 == 0 && (D_800BCE54->f4 & 4) && panelCue.f4 == 1) {
         panelCue.f8 = func_8002DB4C(panelCue.f9);
-        func_80041920(D_800B17E8[panelCue.fA], 0x10C, 0x1E);
+        func_80041920(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
         panelCue.f4 = 2;
         panelCue.f6 = -1;
     }
@@ -2453,14 +2424,14 @@ s32 func_8004BA7C(s32 arg0)
 
 void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2)
 {
-    *arg2 = D_800B17F0[D_800B1880[arg0 - 2][arg1]];
+    *arg2 = groupOffsets[groupOffsetIndices[arg0 - 2][arg1]];
 }
 
 void func_8004BD68(s32 arg0, s32 arg1, SVECTOR *arg2)
 {
     arg2->vx = 0;
     arg2->vy = 0;
-    arg2->vz = D_800B18C0[D_800B18D4[arg0 - 2][arg1]];
+    arg2->vz = groupRolls[groupRollIndices[arg0 - 2][arg1]];
 }
 
 void func_8004BDA8(s32 arg0)
@@ -2675,7 +2646,7 @@ void func_8004CA28(void)
 
     for (i = 0; i < D_800BCFEC->f110; i++) {
         e = &D_800BCFEC->f8[i];
-        g = (u8 *)&D_800B1914[e->f1];
+        g = messageGlyphRects[e->f1];
         if (e->f0 == 0) {
             continue;
         }
@@ -2785,7 +2756,7 @@ void selectDisplayMessage(s32 id)
         func_8002F19C((u8)r->selector, 0x1E);
     } else if (r->flags & 2) {
         func_8002C71C(0);
-        func_8002C8D8(&D_800B19B0[r->selector], 0, 0);
+        func_8002C8D8(&messageStreamCommands[r->selector], 0, 0);
     }
     for (i = 0; i < r->lineCount; i++) {
         appendMessageLine(&r->lines[i]);
@@ -2827,7 +2798,7 @@ void appendMessageLine(MessageLine *line)
         q->f2 = 0;
         q->f4 = x;
         q->f6 = y;
-        x = D_800B1914[g].f2 + x - 1;
+        x = messageGlyphRects[g][2] + x - 1;
     }
 }
 
@@ -2882,12 +2853,12 @@ void func_8004D4D0(void)
         D_800BCEF8[i].f24 = 0;
         /* Two words copied into bytes: the stores are through a cast, which
            is why every global is loaded again after them. */
-        *(s32 *)D_800BCEF8[i].f28 = D_800BCF00[i].f24;
-        *(s32 *)D_800BCEF8[i].f2C = D_800BCF00[i].f28;
+        *(s32 *)&D_800BCEF8[i].stepIds[0] = D_800BCF00[i].f24;
+        *(s32 *)&D_800BCEF8[i].stepIds[4] = D_800BCF00[i].f28;
         D_800BCEF8[i].f3C = 0;
         D_800BCEF8[i].f38 = 0;
         D_800BCEF8[i].f34 = 0;
-        D_800BCEF8[i].f30 = &D_800BCF48[D_800BCEF8[i].f28[0]];
+        D_800BCEF8[i].f30 = &D_800BCF48[D_800BCEF8[i].stepIds[0]];
     }
 }
 
@@ -2951,12 +2922,11 @@ void func_8004D84C(void)
        D_800BCF00 record, the start values in a D_800BCF48 record and the two
        words before f14 of a D_800BCEC0 record. */
     typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; VECTOR f4; SVECTOR f14; } Unk800BCF00_x;
-    typedef struct { u8 f0; u8 f1; char pad2[6]; VECTOR f8; s32 f18; s32 f1C; } Unk800BCF48_x;
     typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
     Unk800BCE4C *obj;
     Unk800BCF00_x *rec;
     Unk800BCF2C *kind;
-    Unk800BCF48_x *init;
+    Unk800BCF48 *init;
     Unk800BCEC0 *c;
     s32 i;
 
@@ -2969,7 +2939,7 @@ void func_8004D84C(void)
         obj = D_800BCE5C[i];
         rec = (Unk800BCF00_x *)D_800BCEF8[i].fC;
         kind = D_800BCEF8[i].f10;
-        init = (Unk800BCF48_x *)D_800BCEF8[i].f30;
+        init = D_800BCEF8[i].f30;
         obj->f0 |= 0x4000;
         D_800C67A0[i] = (Unk800C67A0 *)func_80027410(sizeof(Unk800C67A0));
         D_800C6ED0[i] = (Unk800C6ED0 *)func_80027410(sizeof(Unk800C6ED0));
@@ -3036,7 +3006,7 @@ void func_8004DB40(void)
     Unk800BCF00 *q;
     Unk800BCE4C *e;
     s32 i;
-    u8 b = D_800B1FC0[D_800BCE54->f8];
+    u8 b = objectEventMasks[D_800BCE54->f8];
 
     for (i = 2; i < 0x20; i++) {
         e = D_800BCE5C[i];
