@@ -16,7 +16,7 @@ Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
 extern unsigned char D_800B0DA0[];
 extern unsigned char D_800B0E94[];
-char *D_800BCF50;
+MissionBlock *D_800BCF50;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800234F8);
 
@@ -2573,10 +2573,11 @@ void func_80038B2C(void)
 {
     char *p;
 
-    p = *(char **)((char *)D_800BCE54 + 0x260);
-    D_800BCF50 = p;
+    p = D_800BCE54->missionData;
+    D_800BCF50 = (MissionBlock *)p;
     if (*(int *)p == 3) {
-        D_800BCF50 = D_800BCF50 + *(int *)(D_800BCF50 + (rand() % 3) * 4 + 4);
+        D_800BCF50 = (MissionBlock *)((char *)D_800BCF50 +
+            ((s32 *)D_800BCF50)[1 + rand() % 3]);
     }
     func_8004D1AC();
     func_80053E08();

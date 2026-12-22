@@ -20,8 +20,13 @@ typedef struct {
     s32 f11C;
 } Unk800BCFEC;
 
-typedef struct { s32 f0; char pad4[8]; } Unk800BCEF4;
-typedef struct { u16 f0; u8 f2; u8 f3; char pad4[0x10]; } Unk800BCF0C;
+typedef struct { s32 f0; u16 f4; u8 f6; u8 f7; s32 f8; } GroupState;
+typedef struct { u16 f0; u8 f2; u8 f3; VECTOR offset; } Unk800BCF0C;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800BCF0C) == 0x14, "object link stride");
+_Static_assert(sizeof(GroupState) == 0xC, "group state stride");
+#endif
 typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
 typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
 
@@ -48,7 +53,7 @@ Unk800BCFEC *D_800BCFEC;
 Unk800BCFE8 *D_800BCFE8;
 Unk800BCEC0 *D_800BCEC0;
 u8 D_800BCEDE;
-Unk800BCEF4 *D_800BCEF4;
+GroupState *D_800BCEF4;
 s32 *D_800BCF18;
 Unk800BCF0C *D_800BCF0C;
 u8 *D_800BCF1C;
@@ -2379,13 +2384,11 @@ void func_8004BA0C(void)
 
 s32 func_8004BA7C(s32 arg0)
 {
-    /* The members of a D_800BCEF4 record past f0, which the file's typedef leaves as padding. */
-    typedef struct { s32 f0; u16 f4; u8 f6; u8 f7; s32 f8; } GroupState;
     void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2);
     void func_8004BDA8(s32 arg0);
     u8 members[8];
     Unk800BCEEC *group = &D_800BCEEC[arg0];
-    GroupState *state = (GroupState *)&D_800BCEF4[arg0];
+    GroupState *state = &D_800BCEF4[arg0];
     Unk800C6ED0 *lead;
     Unk800BCEC0 *c;
     s32 count = 0;
@@ -2462,7 +2465,7 @@ void func_8004BD68(s32 arg0, s32 arg1, SVECTOR *arg2)
 
 void func_8004BDA8(s32 arg0)
 {
-    Unk800BCEF4 *q = &D_800BCEF4[arg0];
+    GroupState *q = &D_800BCEF4[arg0];
     Unk800BCEEC *p;
     s32 i;
 
