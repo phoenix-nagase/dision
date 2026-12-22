@@ -23,14 +23,16 @@ int func_80127258(unsigned int *, int);   /* _otc */
 int func_80127AE4(int value);   /* _param */
 int func_80127240(void);   /* _status */
 int func_80128308(void);   /* get_alarm */
-unsigned int func_8012710C(short x, short y);   /* get_ce */
-unsigned int func_80127074(short x, short y);   /* get_cs */
+unsigned int func_8012710C(int x, int y);   /* get_ce */
+unsigned int func_80127074(int x, int y);   /* get_cs */
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
 unsigned int func_801271A4(short x, short y);   /* get_ofs */
 unsigned int func_801271C0(RECT *tw);   /* get_tw */
 extern unsigned char D_801C9D48[0x100];   /* gpu_ctlbuf */
 extern GpuDriver *D_80192F20;   /* gpu_driver_ptr */
 extern GpuEnv D_80192F28;   /* gpu_env */
+/* ALIAS: Unsigned reads of the GPU width and height at offsets 4 and 6. */
+extern unsigned short D_80192F2C, D_80192F2E;
 void func_801282D4(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ResetGraph);
@@ -269,7 +271,7 @@ void SetTexWindow(DR_TWIN *p, RECT *tw) {
 void SetDrawArea(DR_AREA *p, RECT *r) {
     setlen(p, 2);
     p->code[0] = func_80127074(r->x, r->y);
-    p->code[1] = func_8012710C(r->x + r->w - 1, r->y + r->h - 1);
+    p->code[1] = func_8012710C((short)(r->x + r->w - 1), (short)(r->y + r->h - 1));
 }
 
 /* SetDrawOffset: packet that sets the drawing offset to at. */
@@ -318,9 +320,57 @@ unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage)
     return (mode | (dfe ? 0x400 : 0)) | page;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127074);
+unsigned int func_80127074(int x, int y)
+{
+    /* FAKE(var): Keep the unsigned clamp result separate for the signed copy before packing. */
+    unsigned short clipped;
+    short left;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_8012710C);
+    if ((short)x >= 0) {
+        int over = (short)x > D_80192F28.w - 1;
+        unsigned short width = D_80192F2C;
+        clipped = over ? width - 1 : x;
+    } else {
+        clipped = 0;
+    }
+    left = clipped;
+
+    if ((short)y >= 0) {
+        int over = (short)y > D_80192F28.h - 1;
+        unsigned short height = D_80192F2E;
+        y = over ? height - 1 : y;
+    } else {
+        y = 0;
+    }
+
+    return 0xE3000000 | ((y & 1023) << 10) | (left & 1023);
+}
+
+unsigned int func_8012710C(int x, int y)
+{
+    /* FAKE(var): Keep the unsigned clamp result separate for the signed copy before packing. */
+    unsigned short clipped;
+    short right;
+
+    if ((short)x >= 0) {
+        int over = (short)x > D_80192F28.w - 1;
+        unsigned short width = D_80192F2C;
+        clipped = over ? width - 1 : x;
+    } else {
+        clipped = 0;
+    }
+    right = clipped;
+
+    if ((short)y >= 0) {
+        int over = (short)y > D_80192F28.h - 1;
+        unsigned short height = D_80192F2E;
+        y = over ? height - 1 : y;
+    } else {
+        y = 0;
+    }
+
+    return 0xE4000000 | ((y & 1023) << 10) | (right & 1023);
+}
 
 unsigned int func_801271A4(short x, short y)
 {

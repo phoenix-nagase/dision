@@ -16,6 +16,9 @@ void func_80132520(void);   /* _spu_FsetDelayW */
 void _spu_FsetPCR(int flag);
 void _spu_FsetRXX(int i, unsigned int v, int shr);
 extern volatile unsigned short *D_801948D8;   /* _spu_RXX */
+extern volatile unsigned int *D_801948DC;
+extern volatile unsigned int *D_801948E0;
+extern volatile unsigned int *D_801948E4;
 extern volatile unsigned int *D_801948EC;   /* _spu_delay */
 extern int D_80194900;   /* _spu_mem_mode_plus */
 int _spu_Fr(int a, int b);   /* _spu_read */
@@ -202,7 +205,18 @@ void _spu_FiDMA(void)
         DeliverEvent(0xF0000009, 0x20);
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_Fr_);
+void _spu_Fr_(void *dest, int start, int blocks)
+{
+    D_801948D8[0xD3] = start;
+    _spu_Fw1ts();
+    D_801948D8[0xD5] |= 0x30;
+    _spu_Fw1ts();
+    func_80132548();
+    *D_801948DC = (u32)dest;
+    *D_801948E0 = ((u32)blocks << 16) | 0x10;
+    D_80194928 = 1;
+    *D_801948E4 = 0x01000200;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", _spu_t);
 

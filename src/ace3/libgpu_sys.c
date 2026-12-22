@@ -22,13 +22,15 @@ int func_800A964C(unsigned int *, int);   /* _otc */
 int func_800A9ED8(int value);   /* _param */
 int func_800A9634(void);   /* _status */
 int func_800AA6FC(void);   /* get_alarm */
-unsigned int func_800A9500(short x, short y);   /* get_ce */
-unsigned int func_800A9468(short x, short y);   /* get_cs */
+unsigned int func_800A9500(int x, int y);   /* get_ce */
+unsigned int func_800A9468(int x, int y);   /* get_cs */
 unsigned int func_800A9598(short x, short y);   /* get_ofs */
 unsigned int func_800A95B4(RECT *tw);   /* get_tw */
 extern unsigned char D_800CA350[0x100];   /* gpu_ctlbuf */
 extern GpuDriver *D_800BB95C;   /* gpu_driver_ptr */
 extern GpuEnv D_800BB964;   /* gpu_env */
+/* ALIAS: Unsigned reads of the GPU width and height at offsets 4 and 6. */
+extern unsigned short D_800BB968, D_800BB96A;
 void func_800AA6C8(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ResetGraph);
@@ -271,7 +273,7 @@ int GetODE(void) {
 void SetDrawArea(DR_AREA *p, RECT *r) {
     setlen(p, 2);
     p->code[0] = func_800A9468(r->x, r->y);
-    p->code[1] = func_800A9500(r->x + r->w - 1, r->y + r->h - 1);
+    p->code[1] = func_800A9500((short)(r->x + r->w - 1), (short)(r->y + r->h - 1));
 }
 
 /* SetDrawOffset: packet that sets the drawing offset to at. */
@@ -294,9 +296,57 @@ unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage)
     return (mode | (dfe ? 0x400 : 0)) | page;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9468);
+unsigned int func_800A9468(int x, int y)
+{
+    /* FAKE(var): Keep the unsigned clamp result separate for the signed copy before packing. */
+    unsigned short clipped;
+    short left;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9500);
+    if ((short)x >= 0) {
+        int over = (short)x > D_800BB964.w - 1;
+        unsigned short width = D_800BB968;
+        clipped = over ? width - 1 : x;
+    } else {
+        clipped = 0;
+    }
+    left = clipped;
+
+    if ((short)y >= 0) {
+        int over = (short)y > D_800BB964.h - 1;
+        unsigned short height = D_800BB96A;
+        y = over ? height - 1 : y;
+    } else {
+        y = 0;
+    }
+
+    return 0xE3000000 | ((y & 1023) << 10) | (left & 1023);
+}
+
+unsigned int func_800A9500(int x, int y)
+{
+    /* FAKE(var): Keep the unsigned clamp result separate for the signed copy before packing. */
+    unsigned short clipped;
+    short right;
+
+    if ((short)x >= 0) {
+        int over = (short)x > D_800BB964.w - 1;
+        unsigned short width = D_800BB968;
+        clipped = over ? width - 1 : x;
+    } else {
+        clipped = 0;
+    }
+    right = clipped;
+
+    if ((short)y >= 0) {
+        int over = (short)y > D_800BB964.h - 1;
+        unsigned short height = D_800BB96A;
+        y = over ? height - 1 : y;
+    } else {
+        y = 0;
+    }
+
+    return 0xE4000000 | ((y & 1023) << 10) | (right & 1023);
+}
 
 unsigned int func_800A9598(short x, short y)
 {
