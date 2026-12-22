@@ -117,7 +117,8 @@ typedef struct {
     u8 padInput[8 * 26];
     AxisInput input;
     s32 cameraPitch, cameraYaw;
-    char pad154[8];
+    char pad154[4];
+    u8 f158[4];
     PadProfile profiles[6];
     char pad384[8];
     s16 f38C;
@@ -143,7 +144,8 @@ typedef struct {
     u8 f3AA;
     u8 f3AB;
     s16 f3AC;
-    char pad3AE[10];
+    s16 f3AE;
+    s32 f3B0, f3B4;
     ReplayData replay;
     char playerName[12];
     s16 f954;
@@ -153,6 +155,11 @@ typedef struct {
     u8 f95A;
     char pad95B;
     Unk800BCE60_95C f95C;
+    s32 stageIndex;
+    s32 stageCountA;
+    char pad1040[4];
+    s32 stageCountB;
+    s32 f1048[12];
 } Unk800BCE60;
 
 #if defined(__clang__) && defined(__mips__)
@@ -160,6 +167,8 @@ _Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks
 _Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
+_Static_assert(__builtin_offsetof(Unk800BCE60, stageIndex) == 0x1038, "stage index");
+_Static_assert(__builtin_offsetof(Unk800BCE60, f1048) == 0x1048, "startup words");
 _Static_assert(__builtin_offsetof(Unk800BCE60, profiles) == 0x15C, "controller profiles");
 _Static_assert(__builtin_offsetof(Unk800BCE60, difficulty) == 0x394, "active difficulty");
 _Static_assert(sizeof(ReplayEvent) == 8, "event stride");

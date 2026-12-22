@@ -181,7 +181,7 @@ extern int func_800F787C(void);
 void drawStatPanelLines(void);
 extern void func_800FC750(s32 result);
 extern void func_800FCB44(void);
-extern int func_800FD7D0(int);
+extern void uploadPageRows(int page);
 extern void func_800FD8F4(int);
 extern int func_800FE668(int a0, int a1);
 extern int func_800FE6E0(int, int);

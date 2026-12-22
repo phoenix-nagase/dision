@@ -445,6 +445,7 @@ groundCueIds = 0x80111700; // size:0x10
 uploadTimAt = 0x80027084; // type:func absolute:True
 drawPagedTexture = 0x800FD48C; // type:func
 uploadPageRow = 0x800FD770; // type:func
+uploadPageRows = 0x800FD7D0; // type:func
 selectPageEntry = 0x800FE180; // type:func
 stageEntryLists = 0x80111784;
 stageEntryOptions = 0x80111A54;

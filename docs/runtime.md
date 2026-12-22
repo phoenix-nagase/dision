@@ -809,7 +809,12 @@ Menu audio reads decoded CD samples with flag 5 and waits for the transfer. The 
 
 The menu TIM list uploader passes the count twice, once in the list and once as a separate argument ignored by the resident relocation routine. It reuses a 64 KiB scratch buffer for compressed entries and waits for drawing to finish after each upload. The palette path preserves eight words from the TIM at byte 20 and fills the replacement buffer with 0xCE73CE73 before uploading a 16 by 8 rectangle. Preserve the buffer lifetime through DrawSync.
 
-Overlay 2 uses four entries per page. The selection index is four times the page plus the row. Selection resets the disc check step and stores the selected entry before advancing the page state byte. The 60 stage masks accept disc 1, disc 2 or either disc (3). Four callbacks share the check state. The following 0xFFFF word is outside that table.
+Overlay 2 uses four entries per page. The row uploader clears all four flags
+at offset 0x35 in the menu flag record, then sets each loaded row to 2.
+Rows start at VRAM (960, 340) with a vertical step of 18. For a partial
+last page only the remainder is uploaded. An exact multiple of four leaves
+no rows to upload at the next page index.
+The selection index is four times the page plus the row. Selection resets the disc check step and stores the selected entry before advancing the page state byte. The 60 stage masks accept disc 1, disc 2 or either disc (3). Four callbacks share the check state. The following 0xFFFF word is outside that table.
 
 ## Weapon dispatch and replay state
 
@@ -1537,9 +1542,14 @@ each command word. A zero ends the list without advancing. Entries 1 through
 For example, 6 advances one word and 8 advances eight. The target has no
 bounds check for opcodes above 8. Keep the cursor pointer-width on a host.
 
-The two 96-entry movie tables use the same stage index. The first selects a
-stream ID, the second selects one of four slots in the scene table. The last two
+The two 96-entry movie tables use the stage index at offset 0x1038 of the
+resident state. The first selects a stream ID and the second selects one
+of four slots in the scene table. The last two
 IDs break ascending order. They are 0x184D and 0x1888.
+
+The loader stores table counts from headers 3 and 5 at offsets 0x103C and
+0x1044. The first count bounds an index scaled by four, while the second
+bounds an unscaled index.
 
 Overlay 2 indexes a separate table with four variants per stage. Byte zero
 selects one of 36 three-word requests. Index zero suppresses playback in the

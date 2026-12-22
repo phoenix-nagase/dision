@@ -44,7 +44,6 @@ u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3);
 u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);
 
-#define STAGE (*(int *)((char *)D_800BCE60 + 0x1038))
 
 void func_800399D4(void)
 {
@@ -110,7 +109,7 @@ void func_800399D4(void)
         D_800BCC18 = 0;
     }
     if (D_800BCF64 >= 4 && D_800BCF64 <= 5) {
-        switch (STAGE) {
+        switch (D_800BCE60->stageIndex) {
         case 9:
         case 12:
         case 26:
@@ -130,12 +129,12 @@ void func_800399D4(void)
             break;
         }
     } else if (D_800BCF64 == 1 || D_800BCF64 == 3 || D_800BCF64 == 0) {
-        flags = STAGE == 42;
+        flags = D_800BCE60->stageIndex == 42;
     }
     D_800BCE54->f14 = func_80093BC4(D_800BCE60->fC, D_800BCE54->f14, flags, D_800BCC10);
     D_800BCE54->f14 = drawLetterbox(D_800BCE54->f10, D_800BCE54->f14, D_800BCC14 - 0x800);
     flags = 0;
-    switch (STAGE) {
+    switch (D_800BCE60->stageIndex) {
     case 39:
         if (t >= 0x97 && t <= D_800BCF68.value) {
             flags |= 1;

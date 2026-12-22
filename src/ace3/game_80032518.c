@@ -204,10 +204,6 @@ extern Unk800234F8 D_800234F8;
 
 #define CAM ((Unk80032754_54 *)D_800BCE54)
 #define SYS ((Unk80032754_50 *)D_800BCE50)
-#define STAGE_COUNT_A (*(s32 *)((char *)D_800BCE60 + 0x103C))
-#define STAGE_COUNT_B (*(s32 *)((char *)D_800BCE60 + 0x1044))
-#define SAVED_F3B0 (*(s32 *)((char *)D_800BCE60 + 0x3B0))
-#define SAVED_F3B4 (*(s32 *)((char *)D_800BCE60 + 0x3B4))
 
 void func_80032754(void)
 {
@@ -226,8 +222,8 @@ void func_80032754(void)
     D_800BCE48->f4 = 0;
     D_800BCE48->f14 = 2;
     D_800BCE60->f0 |= 0x10000000;
-    SYS->f70 = SAVED_F3B0;
-    SYS->f74 = SAVED_F3B4;
+    SYS->f70 = D_800BCE60->f3B0;
+    SYS->f74 = D_800BCE60->f3B4;
     DrawSync(0);
     func_80027538(SYS->f5C);
     D_800BCE54 = func_80027410(0x2BC);
@@ -367,12 +363,12 @@ void func_80032754(void)
         }
         n = o->f4;
         if ((o->f0 & 0x20) && (~o->f5 & 2)) {
-            if (n >= STAGE_COUNT_B) {
+            if (n >= D_800BCE60->stageCountB) {
                 continue;
             }
             n = st->f14[n][1];
         } else {
-            if (n * 4 >= STAGE_COUNT_A) {
+            if (n * 4 >= D_800BCE60->stageCountA) {
                 continue;
             }
             n = (s16)st->fC[n * 4][1] >> 2;
@@ -1566,8 +1562,8 @@ s32 unpackStageBlock(void)
     h[10] = p;
     h[11] = (s32 *)func_800AFD08((s32)dst[10], p);
     sys->stageTables[0] = h[0];
-    STAGE_COUNT_A = *h[3];
-    STAGE_COUNT_B = *h[5];
+    D_800BCE60->stageCountA = *h[3];
+    D_800BCE60->stageCountB = *h[5];
     st = sys->stageTables;
     st[1] = h[1];
     st[8] = h[8];
@@ -2327,7 +2323,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80037E50);
 
 void func_80038054(int idx, int off)
 {
-    *(int *)((char *)D_800BCE60 + 0x1038) = D_800B0DA0[off + idx * 4];
+    D_800BCE60->stageIndex = D_800B0DA0[off + idx * 4];
 }
 
 int func_80038078(int a0, int a1)

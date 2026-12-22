@@ -25,7 +25,7 @@ typedef struct {
     Unk800BCE48 control;
     GameFrame frames[2];
     Unk800BCE60 state;
-    u8 pad3238[0x94];
+    u8 pad3278[0x54];
     Unk800BCE50 scene;
     u8 pad3344[4];
 } GameDisplay;
