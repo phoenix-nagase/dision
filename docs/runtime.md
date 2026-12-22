@@ -2246,3 +2246,24 @@ additive blending. The packet takes the magnitude in all three channels.
   Each row spans 24 screen pixels and 12 texture pixels. The lower
   texture coordinate stops two pixels short of the next row boundary.
   Preserve the row origin at view offset 86 across this command.
+
+### Overlay 2 list transition and marker targets
+
+The list keeps drawing while channel 2 is active. At 801092BC the
+64-entry view ordering table is spliced into main entry 3. Once idle,
+exit code 1 starts the load transition and code 2 clears both state
+bytes and releases the list allocation.
+
+At 801093E8 a missing file uses the image upload shortcut. Otherwise
+wait for the shared loader flag to clear before relocating the four
+entries. The list retains the original allocation at offset 4004.
+The secondary records live in a new 64 KiB allocation, while the
+effects still reference entry 1 of the original. Preserve both
+lifetimes in a native implementation.
+
+At 80102AA8 the heading uses signed 16-bit target coordinates minus
+the current position. The distance instead narrows the differences
+before squaring. The command duration is a signed divisor and must be
+nonzero. At 801009AC each of 48 points consumes six random draws.
+Horizontal offsets use independent angles and radii, round toward
+zero, then move another 384 units away from the axis, positive at zero.
