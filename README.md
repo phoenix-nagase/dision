@@ -1,7 +1,7 @@
 # Ace Combat 3: Electrosphere decompilation
 
 A matching decompilation of *Ace Combat 3: Electrosphere* (Namco, 1999)
-for the PlayStation. The build combines reconstructed C with instructions
+for the PlayStation. The build combines reconstructed C with code and assets
 extracted from your disc to reproduce the retail executables byte for byte.
 
 This repository excludes original binaries and assets. Building requires your own
@@ -9,37 +9,27 @@ copy of the game.
 
 ## Progress
 
-The reference is the Japanese release (Rev 1). Progress measures how much
-code and data the project has reconstructed in C.
+| Release | Code | Non-asset data |
+|---|---|---|
+| Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) |
 
-| Release | Code | All data | Non-asset data | Embedded assets |
-|---|---|---|---|---|
-| Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![all data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_data_percent&label=all%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) | [![assets](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=assets&measure=matched_data_percent&label=assets)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=assets) |
-
-**All data** includes embedded assets and zero-initialized storage.
-The two data categories partition those bytes. Each unit also belongs to
-one program. decmp.dev and ByteMatch receive the same categorized report.
-The [build report](progress/SLPS_020.20_rev1.json) retains the original
-object boundaries. Splitting payloads changes unit counts only.
-The upload for commit `1d01f2e` omitted assets from the overall total.
+The badges track how much of the compiled code and program data we’ve
+reconstructed in C. Program data includes tables, variables and
+zero-initialized storage.
 
 ### Embedded assets
 
-The [jpn1 inventory](config/jpn1/assets.tsv) identifies 739,669 embedded
-bytes. Each payload has its own unit in the asset category. The badge
-measures matched bytes. Identifying or extracting a range earns no credit.
+The game stores some sound, graphics and other resources inside its
+executables and overlays. The build takes those bytes from your disc
+and puts them back at their original addresses. We reconstruct the code
+that uses them and give the assets meaningful names and C declarations.
+You don’t need to convert or repack them.
 
-| Payload | Bytes |
-| --- | ---: |
-| Boot sound bank | 378,816 |
-| Boot and overlay graphics uploads | 329,856 |
-| Drawing scripts | 21,192 |
-| Indexed TIM image | 6,208 |
-| Compressed VLC table | 3,597 |
-
-Asset completion requires documented formats and a verified byte-for-byte
-round trip from the user's disc. This inventory covers the six linked
-programs, not every file on the disc.
+The [asset inventory](config/jpn1/assets.tsv) covers 739,669 bytes.
+[All data](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all)
+includes those bytes. The [asset category](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=assets)
+can show 0% matched even when every asset is present and the build is
+byte-identical.
 
 Run `python3 scripts/tracker.py` with Python 3.12 and the tools submodule
 to inspect the committed totals without a disc. Pass an output path to
@@ -97,7 +87,7 @@ Stagecoach documents the method and tools in
 
 - [x] The Japanese (Rev 1) release rebuilds byte-identical
 - [ ] Every compiled function in C
-- [ ] Data in C, with types and names
+- [ ] Non-asset data in C, with types and names
 - [ ] The other releases (Japan, USA, Europe) from the same source
 
 ## Acknowledgements
