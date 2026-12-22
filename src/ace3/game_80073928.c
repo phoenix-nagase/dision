@@ -3685,7 +3685,332 @@ void tickNarrowChannels(void)
     D_800BD0B0->f12124 = flags;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007CFA4);
+/* One cross section of a trail on the scratchpad: its message, the two
+   screen points, depth, colour and the shift its coordinates took. */
+typedef struct {
+    Unk800BD0B0_Msg *message;
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    s32 depth;
+    s32 color;
+    s32 shift;
+} TrailRow;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(TrailRow) == 24, "projected trail row");
+_Static_assert(sizeof(LINE_G2) == 20 && sizeof(POLY_G4) == 36, "trail packet strides");
+#endif
+
+#define TRAIL_ROWS ((TrailRow *)0x1F800000)
+#define TRAIL_XY(x, y) (((x) & 0xFFFF) | ((u32)(y) << 16))
+/* The cursor advances before the fields of the new packets are filled. */
+#define TRAIL_LINE(i) (((LINE_G2 *)(prim - 10))[i])
+#define TRAIL_QUAD(i) (((POLY_G4 *)(prim - 36))[i])
+#define TRAIL_COLOR(p, n) (*(u_long *)&(p).r##n)
+
+/* One interpolated point between the loaded pair, stored as a packet's x and y. */
+#define TRAIL_EDGE(p, n, f, sx, sy) \
+    { \
+        int a, b; \
+        gte_lddp(f); \
+        gte_mtc2(sx, 9); \
+        gte_mtc2(sy, 10); \
+        gte_intpl(); \
+        gte_mfc2(a, 9); \
+        gte_mfc2(b, 10); \
+        (p).x##n = a; \
+        (p).y##n = b; \
+    }
+
+u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
+{
+    s32 i;
+    u32 mask;
+    s32 cx;
+    s32 cy;
+    s32 halfWidth;
+    s32 halfHeight;
+    s32 nearLimit;
+    s32 nz;
+    s32 col;
+    s32 nx1; /* FAKE(var): declared early to keep the second X at sp+0x30. */
+    Unk800BD0B0_Chan *c;
+    Unk800BCE54_28 *view;
+    VECTOR *cam;
+    s32 cz;
+    s32 scaleLimit;
+    s32 n;
+    s32 nearMask;
+    s32 visible;
+    s32 j;
+    TrailRow *row, *base;
+    Unk800BD0B0_Msg *e;
+    VECTOR *q;
+    /* FAKE(var): reuse the midpoint deltas for the projected coordinates. */
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 sh;
+    s32 level; /* FAKE(var): distance and shade share a0. */
+    s32 depth; /* FAKE(var): the ring index and previous depth share t3. */
+    s32 x0;
+    s32 y0;
+    s32 x1;
+    s32 y1;
+    s32 nx0;
+    s32 ny0;
+    s32 ny1;
+    s32 ncol;
+    s32 pair;
+    u_long *link;
+    u32 bit; /* FAKE(var): sharing the bit across passes keeps 1 in s7. */
+    int hidden;
+
+    c = D_800BD0B0->f12128;
+    mask = D_800BD0B0->f12124;
+    if (mask == 0) {
+        return prim;
+    }
+    bit = 1;
+    i = 0;
+    view = D_800BCE54->f28;
+    cam = (VECTOR *)&view->f4;
+    cx = cam->vx;
+    cy = cam->vy;
+    cz = cam->vz;
+    /* FAKE(expr): both dimensions load unsigned before sign extension. */
+    halfWidth = (s16)*(u16 *)&view->f20 >> 1;
+    halfHeight = (s16)*(u16 *)&view->f22 >> 1;
+    scaleLimit = view->f24 << 2;
+    nearLimit = view->f24 << 3;
+    scaleLimit += nearLimit;
+    for (; i < 0x20; i++, c++) {
+        if ((mask & (bit << i)) == 0) {
+            continue;
+        }
+        /* Keep the midpoints in range and mark the ones on screen. */
+        base = TRAIL_ROWS;
+        row = base;
+        n = 0;
+        nearMask = -1;
+        visible = -1;
+        for (j = c->f4; j < c->f0; j++) {
+            depth = j & 31;
+            e = &c->f108[depth];
+            q = (VECTOR *)&e->f10;
+            dx = (e->f0 + q->vx) >> 1;
+            dy = (e->f4 + q->vy) >> 1;
+            dz = (e->f8 + q->vz) >> 1;
+            dx = (dx - cx) >> 10;
+            dy = (dy - cy) >> 10;
+            dz = (dz - cz) >> 10;
+            level = (abs(dx) + abs(dy) + abs(dz)) >> 2;
+            if (level > 0xB000) {
+                continue;
+            }
+            if (scaleLimit < level) {
+                sh = 2;
+            } else {
+                sh = level > (scaleLimit >> 1) ? 1 : 0;
+            }
+            dx >>= sh;
+            dy >>= sh;
+            dz >>= sh;
+            gte_mtc2(TRAIL_XY(dx, dy), 0);
+            gte_mtc2(dz, 1);
+            gte_rtps();
+            row->shift = sh;
+            row->message = e;
+            if (nearLimit < level) {
+                nearMask &= ~(bit << n);
+                level = c->f88[depth] >> 1;
+            } else {
+                level = c->f88[depth];
+            }
+            if (level > 0x20) {
+                level = 0x20;
+            }
+            gte_mfc2(dz, 19);
+            gte_mfc2_n(dy, 14);
+            dx = (s16)dy;
+            dz >>= 2 - sh;
+            dy >>= 16;
+            if (dz < (scaleLimit >> 3)) {
+                level >>= 1;
+            }
+            if (dz < (scaleLimit >> 4)) {
+                level >>= 1;
+            }
+            if (dz < (scaleLimit >> 5)) {
+                level = 0;
+            }
+            level |= (level << 8) | (level << 16);
+            row->color = level;
+            if (abs(dx) > halfWidth) {
+                visible &= ~(bit << n);
+            }
+            if (abs(dy) > halfHeight) {
+                visible &= ~(bit << n);
+            }
+            if (abs(dz) <= 0) {
+                visible &= ~(bit << n);
+            }
+            row->depth = dz;
+            n++;
+            row++;
+        }
+
+        /* Keep both neighbours of each selected point for the connecting strip. */
+        nearMask |= (nearMask >> 1) | ((u32)nearMask << 1);
+        visible |= (visible >> 1) | ((u32)visible << 1);
+        for (j = 0, row = base; j < n; j++, row++) {
+            int vx, vy, vz;
+            Unk800BD0B0_Msg *msg;
+            int shift;
+
+            if (~visible & (bit << j)) {
+                continue;
+            }
+            msg = row->message;
+            shift = row->shift + 10;
+            vx = (msg->f0 - cx) >> shift;
+            vy = (msg->f4 - cy) >> shift;
+            vz = (msg->f8 - cz) >> shift;
+            gte_mtc2(TRAIL_XY(vx, vy), 0);
+            gte_mtc2(vz, 1);
+            vx = (msg->f10 - cx) >> shift;
+            vy = (msg->f14 - cy) >> shift;
+            vz = (msg->f18 - cz) >> shift;
+            gte_mtc2(TRAIL_XY(vx, vy), 2);
+            gte_mtc2(vz, 3);
+            gte_rtpt();
+            gte_swc2o(&row->x0, 12, 0);
+            gte_swc2o(&row->x0, 13, 4);
+        }
+
+        /* The first row is read even if the channel has no surviving pairs. */
+        row = base;
+        depth = row->depth;
+        col = row->color;
+        x0 = row->x0;
+        y0 = row->y0;
+        x1 = row->x1;
+        y1 = row->y1;
+        for (j = 1, row++; j < n; j++, row++) {
+            hidden = ~visible;
+            pair = 3U << (j - 1);
+            nx0 = row->x0;
+            ny0 = row->y0;
+            nx1 = row->x1;
+            ny1 = row->y1;
+            nz = row->depth;
+            ncol = row->color;
+            if ((hidden & pair) == 0 && depth < 0x5800) {
+                link = ot + (depth >> 3);
+                if (~nearMask & pair) {
+                    u_long *p = prim;
+                    int command;
+
+                    /* Two shaded lines for the distant strip. */
+                    prim += 10;
+                    TRAIL_LINE(0).x0 = x0;
+                    TRAIL_LINE(0).y0 = y0;
+                    TRAIL_LINE(0).x1 = nx0;
+                    TRAIL_LINE(0).y1 = ny0;
+                    TRAIL_LINE(1).x0 = x1;
+                    TRAIL_LINE(1).y0 = y1;
+                    TRAIL_LINE(1).x1 = nx1;
+                    TRAIL_LINE(1).y1 = ny1;
+                    command = col | 0x52000000;
+                    TRAIL_COLOR(TRAIL_LINE(0), 0) = command;
+                    TRAIL_COLOR(TRAIL_LINE(0), 1) = ncol;
+                    TRAIL_COLOR(TRAIL_LINE(1), 0) = command;
+                    TRAIL_COLOR(TRAIL_LINE(1), 1) = ncol;
+                    TRAIL_LINE(0).tag = *link | 0x04000000;
+                    *link = (u_long)p << 8 >> 8;
+                    TRAIL_LINE(1).tag = *link | 0x04000000;
+                    *link = (u_long)(p + 5) << 8 >> 8;
+                } else {
+                    u_long *p = prim;
+                    int command;
+
+                    /* Four shaded quads, with interpolated edges on each side. */
+                    prim += 36;
+                    gte_ctc2(x1, 21);
+                    gte_ctc2(y1, 22);
+                    TRAIL_EDGE(TRAIL_QUAD(0), 0, -0xC0, x0, y0);
+                    TRAIL_QUAD(0).x1 = x0;
+                    TRAIL_QUAD(0).y1 = y0;
+                    TRAIL_QUAD(1).x0 = x0;
+                    TRAIL_QUAD(1).y0 = y0;
+                    TRAIL_EDGE(TRAIL_QUAD(1), 1, 0xC0, x0, y0);
+                    TRAIL_EDGE(TRAIL_QUAD(2), 0, 0xF40, x0, y0);
+                    TRAIL_QUAD(2).x1 = x1;
+                    TRAIL_QUAD(2).y1 = y1;
+                    TRAIL_QUAD(3).x0 = x1;
+                    TRAIL_QUAD(3).y0 = y1;
+                    TRAIL_EDGE(TRAIL_QUAD(3), 1, 0x10C0, x0, y0);
+                    gte_ctc2(nx1, 21);
+                    gte_ctc2(ny1, 22);
+                    TRAIL_EDGE(TRAIL_QUAD(0), 2, -0xC0, nx0, ny0);
+                    TRAIL_QUAD(0).x3 = nx0;
+                    TRAIL_QUAD(0).y3 = ny0;
+                    TRAIL_QUAD(1).x2 = nx0;
+                    TRAIL_QUAD(1).y2 = ny0;
+                    TRAIL_EDGE(TRAIL_QUAD(1), 3, 0xC0, nx0, ny0);
+                    TRAIL_EDGE(TRAIL_QUAD(2), 2, 0xF40, nx0, ny0);
+                    TRAIL_QUAD(2).x3 = nx1;
+                    TRAIL_QUAD(2).y3 = ny1;
+                    TRAIL_QUAD(3).x2 = nx1;
+                    TRAIL_QUAD(3).y2 = ny1;
+                    TRAIL_EDGE(TRAIL_QUAD(3), 3, 0x10C0, nx0, ny0);
+                    TRAIL_COLOR(TRAIL_QUAD(0), 0) = 0x3A000000;
+                    TRAIL_COLOR(TRAIL_QUAD(0), 1) = col;
+                    TRAIL_COLOR(TRAIL_QUAD(0), 2) = 0;
+                    TRAIL_COLOR(TRAIL_QUAD(0), 3) = ncol;
+                    TRAIL_COLOR(TRAIL_QUAD(1), 1) = 0;
+                    TRAIL_COLOR(TRAIL_QUAD(1), 2) = ncol;
+                    TRAIL_COLOR(TRAIL_QUAD(1), 3) = 0;
+                    TRAIL_COLOR(TRAIL_QUAD(2), 0) = 0x3A000000;
+                    command = col | 0x3A000000;
+                    TRAIL_COLOR(TRAIL_QUAD(1), 0) = command;
+                    TRAIL_COLOR(TRAIL_QUAD(2), 1) = col;
+                    TRAIL_COLOR(TRAIL_QUAD(2), 2) = 0;
+                    TRAIL_COLOR(TRAIL_QUAD(2), 3) = ncol;
+                    TRAIL_COLOR(TRAIL_QUAD(3), 0) = command;
+                    TRAIL_COLOR(TRAIL_QUAD(3), 1) = 0;
+                    TRAIL_COLOR(TRAIL_QUAD(3), 2) = ncol;
+                    TRAIL_COLOR(TRAIL_QUAD(3), 3) = 0;
+                    TRAIL_QUAD(0).tag = *link | 0x08000000;
+                    *link = (u_long)p << 8 >> 8;
+                    TRAIL_QUAD(1).tag = *link | 0x08000000;
+                    *link = (u_long)(p + 9) << 8 >> 8;
+                    TRAIL_QUAD(2).tag = *link | 0x08000000;
+                    *link = (u_long)(p + 18) << 8 >> 8;
+                    TRAIL_QUAD(3).tag = *link | 0x08000000;
+                    *link = (u_long)(prim - 9) << 8 >> 8;
+                }
+            }
+            /* FAKE(var): copying X first leaves the second Y in s1. */
+            x1 = nx1;
+            x0 = nx0;
+            y0 = ny0;
+            depth = nz;
+            y1 = ny1;
+            col = ncol;
+        }
+    }
+    return prim;
+}
+
+#undef TRAIL_EDGE
+#undef TRAIL_COLOR
+#undef TRAIL_QUAD
+#undef TRAIL_LINE
+#undef TRAIL_XY
+#undef TRAIL_ROWS
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007D7E0);
 
@@ -3716,7 +4041,7 @@ void func_8007DAC8(void) {
 
 u_long *func_8007DB00(u_long *ot, u_long *prim)
 {
-    return func_8007CFA4(ot, func_8007C00C(ot, prim));
+    return drawNarrowChannelTrails(ot, func_8007C00C(ot, prim));
 }
 
 void initReplayRing(void)

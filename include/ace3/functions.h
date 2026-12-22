@@ -357,7 +357,7 @@ extern void tickWideChannels(void);
 extern u_long *func_8007C00C(u_long *, u_long *);
 extern void func_8007C9E8(void);
 extern void tickNarrowChannels(void);
-extern u_long *func_8007CFA4(u_long *, u_long *);
+extern u_long *drawNarrowChannelTrails(u_long *, u_long *);
 extern void func_8007D7E0(void);
 extern void resetMessageChannels(void);
 extern void initReplayRing(void);

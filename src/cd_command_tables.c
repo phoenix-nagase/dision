@@ -1,5 +1,9 @@
 #include "common.h"
 
+/* Shared diagnostics used by CD_sync, CD_ready and CD_cw. */
+const char cdTimeoutMessage[] = "CD timeout: ";
+const char cdTimeoutState[28] = "%s:(%s) Sync=%s, Ready=%s\n";
+
 extern char cdCommandName1B[];
 extern char cdCommandName16[];
 extern char cdCommandName15[];
