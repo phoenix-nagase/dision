@@ -21,11 +21,11 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 /* Used by this file alone; defined in another. */
 extern unsigned char *D_80112E1C;
 extern char *D_80112DAC;
-extern int D_80112BF4;
+extern int menuFadeFrames;
 extern void *D_800BCE5C;
 extern char *D_800BCE54;
 extern char *D_80112E30;
-extern Unk80112C08 D_80112C08[];
+extern PreviewEntry previewEntries[];
 extern RECT D_800CD76C;
 
 void func_800FE1E8(void)
@@ -2788,21 +2788,21 @@ void func_80107200(void)
         D_80112DDC[1] = D_80112DDC[1] + 1;
 
         if (D_800BCE48->f10 >= 0x8F)
-            D_80112BF4 = 0x20;
+            menuFadeFrames = 0x20;
         else
-            D_80112BF4 = 1;
+            menuFadeFrames = 1;
     }
 }
 
 void func_80107270(void)
 {
-    D_80112BF4 = D_80112BF4 - 1;
-    if (D_80112BF4 == 0) {
+    menuFadeFrames = menuFadeFrames - 1;
+    if (menuFadeFrames == 0) {
         D_80112DDC[1] = D_80112DDC[1] + 1;
     }
-    D_800BCE48->f10 = (D_80112BF4 * 143) / 32;
-    D_800BCE48->f11 = (D_80112BF4 * 135) / 32;
-    D_800BCE48->f12 = (D_80112BF4 * 83) / 32;
+    D_800BCE48->f10 = (menuFadeFrames * 143) / 32;
+    D_800BCE48->f11 = (menuFadeFrames * 135) / 32;
+    D_800BCE48->f12 = (menuFadeFrames * 83) / 32;
     D_800BCE48->f0 |= 8;
 }
 
@@ -3233,7 +3233,7 @@ void func_80108298(void)
 {
     int buffer;
 
-    D_800BCE50->f60 = D_80112C08[(u8)D_80112E30[0x4000]].f0;
+    D_800BCE50->f60 = previewEntries[(u8)D_80112E30[0x4000]].previewFile;
     buffer = func_8002C63C(&D_800BCE50->f60, 1);
     buffer = func_80027410(buffer);
     /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
@@ -3324,22 +3324,22 @@ void func_801084D0(short a0, int a1)
 
 void func_801085F8(int mode)
 {
-    Unk80112C08 *e;
+    PreviewEntry *e;
     int a, s, r;
 
     a = func_800DEEA8(2);
-    e = &D_80112C08[(unsigned char)D_80112E30[0x4000]];
-    s = (e->f4 == 0) * 2;
+    e = &previewEntries[(unsigned char)D_80112E30[0x4000]];
+    s = (e->selectionFile == 0) * 2;
     if (mode == 0) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; func_800A7118(r + 0x50, 0x84); }
-        ((Ovl2Obj **)D_800BCE5C)[D_80112C08[(unsigned char)D_80112E30[0x4000]].f2]->f18.vx = 0;
-        ((Ovl2Obj **)D_800BCE5C)[D_80112C08[(unsigned char)D_80112E30[0x4000]].f2]->f18.vy = 0x1000;
-        ((Ovl2Obj **)D_800BCE5C)[D_80112C08[(unsigned char)D_80112E30[0x4000]].f2]->f18.vz = 0;
+        ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
+        ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
+        ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
         ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
         ((Ovl2Cam *)D_800BCE54)->f28->f8 = 0xFFF00000;
         ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
     } else if (mode == 1) {
-        func_801084D0(e->f2, a);
+        func_801084D0(e->objectIndex, a);
         func_800A7118(0xA0, 0xF0);
         ((Ovl2Obj **)D_800BCE5C)[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
         ((Ovl2Obj **)D_800BCE5C)[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
@@ -3429,15 +3429,15 @@ void func_80108D90(void)
 
 #define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
 #define PAD_HIT (*(int *)(D_800BCE60 + 0x12C))
-/* The index into D_80112C08, and how the list was left (1 or 2). */
+/* The index into previewEntries, and how the list was left (1 or 2). */
 #define LIST_SEL (*(u8 *)(D_80112E30 + 0x4000))
 #define LIST_LEFT (*(u8 *)(D_80112E30 + 0x4003))
 /* The 0x40-entry ordering table at 0x10 of what D_800BCE54 points to. */
 #define VIEW_OT (*(u_long **)(D_800BCE54 + 0x10))
 #define MAIN_OT (*(u_long **)((char *)D_80112DC4 + 8))
 
-/* State step over the D_80112C08 entries: two pad bits move the selection
- * (0 to 0x30), 0x10 loads the entry's file if it has one and leaves with 1,
+/* State step over the preview list: two pad bits move the selection
+ * (the 0x30 limit is one past the table), 0x10 loads the entry's file if it has one and leaves with 1,
  * 0x20 leaves with 2; the view's ordering table is cleared and linked into
  * entry 3 of the main one each pass. */
 void func_80108E88(void)
@@ -3477,8 +3477,8 @@ void func_80108E88(void)
         func_800DEE08(8, 3, -1, -1);
     }
     if ((PAD_HIT & 0x10) && !(PAD_HELD & 0x2F)) {
-        if (D_80112C08[LIST_SEL].f4 != 0) {
-            D_800BCE50->f60 = D_80112C08[LIST_SEL].f4;
+        if (previewEntries[LIST_SEL].selectionFile != 0) {
+            D_800BCE50->f60 = previewEntries[LIST_SEL].selectionFile;
             r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
             /* FAKE(expr): the store of 1 to 0x44 is made while the arguments are
              * set up, sharing the constant with the second one */
@@ -3548,7 +3548,7 @@ void func_801093E8(void)
     int a;
     int **objects;
 
-    if (D_80112C08[LIST_SEL].f4 == 0) {
+    if (previewEntries[LIST_SEL].selectionFile == 0) {
         D_80112DDC[1] = 5;
         uploadScenePalette(0);
         return;
@@ -3600,7 +3600,7 @@ void func_80109660(void)
 
     func_800DEDF0(2, 0x100000);
     q = D_80112E30;
-    if (D_80112C08[*(unsigned char *)(q + 0x4000)].f4 != 0) {
+    if (previewEntries[*(unsigned char *)(q + 0x4000)].selectionFile != 0) {
         e = D_800BCE5C;
         **(int **)e = 0;
         p = *(int **)(e + 8);

@@ -654,3 +654,13 @@ menuGridSeeds = 0x8010ADAC;
 seedMenuGrid = 0x800E11F4; // type:func
 D_801097FC = 0x801097FC; // size:0x10
 stepThreeWayChoice = 0x800D2DF0; // type:func
+
+mapIntroSteps = 0x80112BC4;
+mapMiddleSteps = 0x80112BCC;
+mapExitSteps = 0x80112BD8;
+mapPhaseSteps = 0x80112BE0;
+mapScreenSteps = 0x80112BEC;
+menuFadeFrames = 0x80112BF4;
+menuFadeSteps = 0x80112BF8;
+previewEntries = 0x80112C08;
+previewSteps = 0x80112D88;
