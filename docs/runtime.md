@@ -636,6 +636,19 @@ size. Boot reads that size as a word at offset 0xEC. ACE3 reads a halfword
 at the same offset. Preserve these target sizes when decoding records on
 a host with wider pointers.
 
+The third controller step interprets the low nibble of the reply ID as a
+word count (zero means 32 bytes). Boot rejects a zero high nibble with
+-9. ACE3 accepts it. Both accept 0x5A or zero in the next step and
+propagate negative transfer errors. Other positive replies give -9 in
+boot and -4 in ACE3.
+
+For a type-8 reply with the multitap request enabled and no custom command,
+ACE3 defers port preparation until the last step. Boot always prepares
+the port there. Both drivers interleave pending callbacks for the opposite
+port with serial transfers, then drain the reply. Only ACE3 skips the
+interrupt check at baud divisor 0x22 during that drain. The final byte
+comes directly from SIO0 after receive-ready, before deselecting the port.
+
 ## ACE3 stream and voice state
 
 The four pointers at `800BCBB0` select the channel table, stream cursor,

@@ -47,12 +47,9 @@ extern void (*D_80194EA8)(int);
 int _padInitSioMode(PadPort *);
 void func_80135058(PadPort *);
 extern int chkRC2wait(void);
-extern void setRC2wait(unsigned int);
 extern int D_80194F00[2];
 extern void (*D_80194EC8)(PadPort *);
 extern void (*D_80194ECC)(PadPort *);
-int _padClrIntSio0(void);
-void _padWaitRXready(void);
 
 int func_80134A94(void);
 int func_80134A2C(void);

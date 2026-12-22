@@ -121,6 +121,9 @@ struct PadStateInternal {
 
 typedef struct PadStateInternal PadPort;
 extern int (*padSerialSteps[5])(PadPort *);
+void setRC2wait(unsigned int);
+int _padClrIntSio0(void);
+void _padWaitRXready(void);
 int _padSioRW(PadPort *, int);
 int _padSioRW2(PadPort *, int);
 void _padSetAct(PadPort *, u8 *, int);

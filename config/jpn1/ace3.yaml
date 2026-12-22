@@ -340,6 +340,7 @@ segments:
       - [0xA4674, data]
       - [0xA46D4, .data, pad_serial]
       - [0xA46F0, data]
+      - [0xA46FC, .data, pad_reply]
       - [0xA470C, .data, pad_steps]
       - [0xA4720, data]
       - [0xA4768, .data, spu_reverb_state]

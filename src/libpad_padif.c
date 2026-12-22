@@ -6,6 +6,14 @@ extern int (*D_80194EC0)(struct PadStateInternal *);
 extern int D_80194EE8, D_80194EF8, D_80194EE4;
 extern void (*D_80194ED8)(void);
 extern void (*D_80194ED4)(void);
+extern int (*D_80194EB0)(PadPort *, int);
+extern int D_80194F00[2];
+extern PadPort *D_80194EDC;
+extern void (*D_80194EC8)(PadPort *);
+extern void (*D_80194ECC)(PadPort *);
+extern void (*D_80194EB4)(PadPort *);
+extern void (*D_80194EA8)(int);
+extern volatile PadSerial *D_80194F24;
 
 int func_80135F68(struct PadStateInternal *p)
 {
@@ -37,7 +45,7 @@ int func_80135FB0(struct PadStateInternal *p)
 }
 
 extern int D_80194EF4;
-extern volatile int D_80194F20;
+extern int D_80194F20;
 
 int func_80136088(struct PadStateInternal *p)
 {
@@ -69,6 +77,93 @@ int func_80136088(struct PadStateInternal *p)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padif", func_80136148);
+int func_80136148(PadPort *p)
+{
+    int multi;
+    int r;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padif", func_801361D4);
+    multi = 0;
+    if ((p->status[0] >> 4) == 8)
+        multi = p->field34.boot.command == 0;
+
+    r = D_80194EB0(p, multi);
+    r = _padSioRW2(p, r & 0xFF);
+
+    if (r == 0x5A || r == 0 || r < 0)
+        return r;
+    return -9;
+}
+
+int func_801361D4(PadPort *arg)
+{
+    PadPort *p = arg;
+    int i, other, r;
+    int multi;
+    PadPort *slot;
+    int first;
+
+    D_80194EB4(p);
+    multi = 0;
+    if (D_80194EF4) {
+        first = p->status[0];
+        if ((first >> 4) == 8)
+            multi = p->field34.boot.command == 0;
+    }
+    if (multi) {
+        for (i = -1; i < 4; i++) {
+            if (--D_80194F20 <= 0)
+                break;
+            if (i >= 0)
+                D_80194EB4(&p->slots[i]);
+            r = _padSioRW2(p, D_80194EB0(p, 1) & 0xFF);
+            if (r < 0)
+                return r;
+            setRC2wait(60);
+            if (!_padClrIntSio0())
+                return -3;
+        }
+    }
+    other = !D_80194EE8;
+    while (D_80194F20 > 1 && D_80194F00[other] >= 0) {
+        if (D_80194F00[other] > 0) {
+            slot = D_80194EDC[other].slots + D_80194F00[other] - 1;
+            D_80194EC8(slot);
+        }
+        switch (D_80194F00[other]) {
+        case 4:
+            D_80194F00[other] = 3;
+            break;
+        case 3:
+            /* Process the adjacent slot in the same transfer interval. */
+            D_80194EC8(slot - 1);
+            D_80194F00[other] = 1;
+            break;
+        case 1:
+        case 0:
+            slot = &D_80194EDC[other];
+            D_80194EC8(slot);
+            D_80194ECC(slot);
+            D_80194F00[other] = -1;
+            break;
+        }
+        r = _padSioRW(p, D_80194EB0(p, multi) & 0xFF);
+        if (r < 0)
+            return r;
+        setRC2wait(60);
+        if (!_padClrIntSio0())
+            return -3;
+        D_80194F20--;
+    }
+    while (--D_80194F20 > 0) {
+        r = _padSioRW(p, D_80194EB0(p, multi) & 0xFF);
+        if (r < 0)
+            return r;
+        setRC2wait(60);
+        if (!_padClrIntSio0())
+            return -3;
+    }
+    _padWaitRXready();
+    p->status[p->rxIndex++] = D_80194F24->data;
+    D_80194EA8(0);
+    return 0;
+}
