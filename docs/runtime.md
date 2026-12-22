@@ -2483,3 +2483,23 @@ per pixel scale the horizontal screen offset and the four-pixel minimum
 span. For a zero screen width the default span is the difference between
 endpoints. Preserve the 384-pixel mode's 2688 clocks in both rows. The
 other four modes each span 2560 clocks before adjustment.
+
+### Lead guidance and delayed effects
+
+The first two lead guidance entries let flag 0x100 suppress target
+velocity. The fifth entry always uses velocity. All three start with
+a prediction scale of one if speed is zero, then apply the same turn
+limits and roll correction.
+
+When a slot expires, flag 0x10 scans all 64 objects. The first distance
+check subtracts each coordinate in 32 bits and shifts each signed
+difference right by 12 **before** taking its absolute value. The sum
+plus the signed halfword at object offset 0x4A must be at most three
+times the range. The exact distance check includes the boundary.
+Flag 0x20 instead selects one object by the low six bits at slot
+offset 0x70 and uses the slot range to compute the delay.
+
+Both paths require object bits 0x4200 and reject overlap with the
+source mask 0x1C0. A full 32-entry queue drops new requests. A delay
+of zero expires on the next tick because the countdown is decremented
+before testing for a negative value.

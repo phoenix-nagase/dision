@@ -1560,11 +1560,6 @@ _Static_assert(__builtin_offsetof(Unk800BD0B0, narrowSlots) == 0x1C228, "narrow 
 _Static_assert(sizeof(Unk800BD0B0) == 0x1C248, "channel allocation");
 #endif
 
-/* The first argument of func_8006A978: a position at f1C, angles at f2C, the part func_80068E28 gets at f38, flag bits at f6C and f70, a divisor at fA0. */
-typedef struct {
-    char pad0[0x18]; s16 f18; u16 f1A; VECTOR f1C; u16 f2C[3]; char pad32[6]; char f38[0x30];
-    s32 f68; s32 f6C; s32 f70; char pad74[0x24]; s32 f98; char pad9C[4]; s32 fA0;
-} Unk8006A978;
 /* The second argument of func_8002E8DC: a radius-like word and an angle in halfword units. */
 typedef struct {
     s32 f0;
@@ -1645,6 +1640,10 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
+_Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect slot stride");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, f1C) == 0x1C, "effect position");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, fA0) == 0xA0, "delay divisor");
+_Static_assert(__builtin_offsetof(Unk800BD080, f33E4) == 0x33E4, "delayed effects");
 _Static_assert(__builtin_offsetof(Unk800BD080, requestCount) == 0x154C, "request count");
 _Static_assert(__builtin_offsetof(Unk800BD080, requests) == 0x1550, "launch queue");
 _Static_assert(__builtin_offsetof(Unk800BD080, f15D0) == 0x15D0, "particle pool");

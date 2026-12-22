@@ -299,7 +299,7 @@ void func_80067088(DrawParts *arg0, Unk1F800000 *arg1);
 Unk80067380 *func_80067144(Unk80067380 *arg0);
 extern Unk80067380 *func_80067380(Unk80067380 *arg0);
 void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *arg4, void *arg5, s32 *arg6);
-extern Unk800BD080_33E4 *func_80068454(int, int, unsigned short, int);
+extern Unk800BD080_33E4 *queueDelayedEffect(int, int, unsigned short, int);
 extern void tickDelayedEffects(void);
 Unk800BD080_C8 *func_800685C0(s32 arg0, void *arg1, void *arg2, s32 arg3);
 extern Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags);

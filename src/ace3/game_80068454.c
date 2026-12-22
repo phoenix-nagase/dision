@@ -12,7 +12,7 @@ extern s32 D_800BD0C4;
 Unk800BD080 *D_800BD080;
 Unk800BD094 *D_800BD094;
 
-Unk800BD080_33E4 *func_80068454(int a0, int a1, unsigned short a2, int a3)
+Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effect, int delay)
 {
     u32 used = D_800BD080->f33E0;
     s32 i;
@@ -25,10 +25,10 @@ Unk800BD080_33E4 *func_80068454(int a0, int a1, unsigned short a2, int a3)
     used |= 1U << i;
     entry = &D_800BD080->f33E4[i];
     D_800BD080->f33E0 = used;
-    entry->f0 = a3;
-    entry->f2 = a2;
-    entry->f4 = a1;
-    entry->f8 = a0;
+    entry->f0 = delay;
+    entry->f2 = effect;
+    entry->f4 = target;
+    entry->f8 = source;
     return entry;
 }
 
@@ -536,8 +536,8 @@ void func_80069158(Unk800BD080_C8 *r)
     }
 }
 
-/* The first two guidance slots have separate entry points and identical behavior. */
-static inline void updateLeadGuidance(Unk800BD080_C8 *p)
+/* Slots 0 and 1 honor the direct-aim flag. Slot 4 always leads. */
+static inline void updateLeadGuidance(Unk800BD080_C8 *p, int allowDirect)
 {
     s32 scale = 1;
     s32 target[3];
@@ -548,7 +548,7 @@ static inline void updateLeadGuidance(Unk800BD080_C8 *p)
 
     if (p->f50)
         scale = (p->f68 << 12) / p->f50;
-    if (p->f0 & 0x100)
+    if (allowDirect && (p->f0 & 0x100))
         scale = 0;
     velocity = p->f78;
     dx = velocity->vx * scale;
@@ -587,12 +587,12 @@ static inline void updateLeadGuidance(Unk800BD080_C8 *p)
 
 void func_800692C4(Unk800BD080_C8 *p)
 {
-    updateLeadGuidance(p);
+    updateLeadGuidance(p, 1);
 }
 
 void func_800694CC(Unk800BD080_C8 *p)
 {
-    updateLeadGuidance(p);
+    updateLeadGuidance(p, 1);
 }
 
 void func_800696D4(Unk800BD080_C8 *p)
@@ -687,8 +687,10 @@ void func_80069900(Unk800BD080_C8 *entry)
     }
 }
 
-void func_80069A9C(Unk800BD080_C8 *entry);
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_80069A9C);
+void func_80069A9C(Unk800BD080_C8 *p)
+{
+    updateLeadGuidance(p, 0);
+}
 
 void func_80069C8C(Unk800BD080_C8 *entry)
 {
@@ -1130,31 +1132,56 @@ void func_8006A11C(void)
     }
 }
 
+void queueEffectsInRange(Unk800BD080_C8 *p, int range)
+{
+    int i;
+    int limit = range * 3;
+    s32 px = p->f1C;
+    s32 py = p->f20;
+    s32 pz = p->f24;
+    s32 mask = p->f6C & 0x1C0;
+    Unk800BCE4C *e;
+    s32 flags;
+    s32 dx, dy, dz, d;
+
+    for (i = 0; i < 64; i++) {
+        e = D_800BCE5C[i];
+        flags = e->f0;
+        if ((flags & 0x4200) != 0x4200 || (flags & mask))
+            continue;
+        dx = e->f8.vx - (u32)px;
+        dy = e->f8.vy - (u32)py;
+        dz = e->f8.vz - (u32)pz;
+        dx >>= 12;
+        dy >>= 12;
+        dz >>= 12;
+        if (SLOT_ABS(dx) + SLOT_ABS(dy) + SLOT_ABS(dz) + e->f4A > limit)
+            continue;
+        d = worldDistance(&e->f8, &p->f1C);
+        if (range < d)
+            continue;
+        queueDelayedEffect(p->f6C, flags, p->f1A, d / p->fA0);
+    }
+}
+
 #undef SLOT_ABS
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006A978);
-
-void func_8006AAFC(char *q)
+void queueTargetedEffect(Unk800BD080_C8 *p)
 {
-    char *p = q;
-    int a1;
-    int a0;
-    int m;
+    int target;
+    int source;
+    int mask;
 
-    if (*(int *)(p + 0x00) & 1)
+    if (p->f0 & 1)
         return;
-
-    a1 = D_800BCE5C[*(int *)(p + 0x70) & 0x3F]->f0;
-    if ((a1 & 0x4200) != 0x4200)
+    target = D_800BCE5C[p->f70 & 0x3F]->f0;
+    if ((target & 0x4200) != 0x4200)
         return;
-
-    a0 = *(int *)(p + 0x6C);
-    m = a0 & 0x1C0;
-    if (a1 & m)
+    source = p->f6C;
+    mask = source & 0x1C0;
+    if (target & mask)
         return;
-
-    func_80068454(a0, a1, *(unsigned short *)(p + 0x1A),
-                  *(int *)(p + 0x9C) / *(int *)(p + 0xA0));
+    queueDelayedEffect(source, target, (u16)p->f1A, p->f9C / p->fA0);
 }
 
 void func_8006ABB8(void)
@@ -1179,7 +1206,6 @@ void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_8007E930(int a0, void *a1, int a2);
 void func_8007E968(void *a0);
-void func_8006A978(Unk8006A978 *arg0, s32 arg1);
 
 /* One pass over the 32 entries of fC8 whose bit is set in f1548: apply the
  * pending flag bits, count f18 down, and when it runs out close the entry
@@ -1228,10 +1254,10 @@ void func_8006AC34(void)
             continue;
         }
         if (e->f0 & 0x10) {
-            func_8006A978((Unk8006A978 *)e, e->f9C);
+            queueEffectsInRange(e, e->f9C);
         }
         if (e->f0 & 0x20) {
-            func_8006AAFC((char *)e);
+            queueTargetedEffect(e);
         }
         if (e->f6C & 0x2000) {
             func_8007E968((void *)i);
