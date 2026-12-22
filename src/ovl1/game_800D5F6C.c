@@ -5,17 +5,13 @@
 #include "ovl1/structs.h"
 #include "ovl1/variables.h"
 #include "ovl1/functions.h"
+#include "ovl1/menu_draw.h"
 
-/* Used by this file alone; defined in another (a common in commons.c). */
-extern Unk800DD910 *D_800DD910;
 extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
 extern RECT *D_800DD9D8;
-extern s32 (*D_800DD924[])(void);
 extern Unk800DDA50 *D_800DDA50;
 extern unsigned char *D_800DDA68;
-extern u8 D_800DD870[];
-extern u8 D_800DD810[];
 
 extern void func_800D3F88(void);
 extern void func_800D3FF4(void);
@@ -832,7 +828,7 @@ s32 func_800D7D08(s32 arg0)
             q->f2A = getClut(q->f34, q->f36);
         }
         D_800DDA58->f3B = 1;
-        D_800DDA58->f3C = D_800DD870;
+        D_800DDA58->f3C = menuGlyphWidths3;
         D_800DDA58->f42 = 4;
         break;
     case 4:
@@ -851,7 +847,7 @@ s32 func_800D7D08(s32 arg0)
             q->f2A = getClut(q->f34, q->f36);
         }
         D_800DDA58->f3B = 1;
-        D_800DDA58->f3C = D_800DD810;
+        D_800DDA58->f3C = menuGlyphWidths4;
         D_800DDA58->f42 = 4;
         break;
     case 7:
@@ -1727,7 +1723,25 @@ int func_800DA8BC(int i)
     return base[i];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DA8E0);
+void func_800DA8E0(void)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        if (D_800DD9DC->f48[i] == 1) {
+            if (D_800DD9DC->f40[i] < D_800DD9DC->f44[i])
+                D_800DD9DC->f40[i]++;
+            else
+                D_800DD9DC->f48[i] = 2;
+        }
+        if (D_800DD9DC->f48[i] == 3) {
+            if (D_800DD9DC->f40[i] > 0)
+                D_800DD9DC->f40[i]--;
+            else
+                D_800DD9DC->f48[i] = 0;
+        }
+    }
+}
 
 void func_800DA9A8(s32 index, s32 value)
 {
@@ -1815,23 +1829,23 @@ s32 func_800DACD0(void)
     return 1;
 }
 
-UnkDAE44 *func_800DAE44(UnkDAE44 *q, u_long *ot, RECT *o)
+void *func_800DAE44(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    UnkDAE44 *r = q;
+    UnkDAE44 *r = command;
     TILE *p;
 
-    q++;
+    command = r + 1;
     if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
-        return q;
+        return command;
     }
     p = (TILE *)D_800DD9DC->f4;
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
     ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
     if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
-        return q;
+        return command;
     }
-    ((RectWords *)&p->x0)->xy = ((D_800DD9D8->x + o->w) & 0xFFFF) | ((D_800DD9D8->y + o->h) << 16);
+    ((RectWords *)&p->x0)->xy = ((D_800DD9D8->x + o->f4) & 0xFFFF) | ((D_800DD9D8->y + o->f6) << 16);
     ((RectWords *)&p->x0)->wh = (u16)D_800DD9D8->w | (D_800DD9D8->h << 16);
     p->r0 = r->r;
     p->g0 = r->g;
@@ -1840,24 +1854,24 @@ UnkDAE44 *func_800DAE44(UnkDAE44 *q, u_long *ot, RECT *o)
     setSemiTrans(p, r->semi);
     p->tag = ot[D_800DD9DC->f2C->fE] | 0x03000000;
     ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
-    return q;
+    return command;
 }
 
-UnkDB024 *func_800DB024(UnkDB024 *q, u_long *ot, RECT *o)
+void *func_800DB024(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    UnkDB024 *r = q;
+    UnkDB024 *r = command;
     SPRT *p;
 
-    q++;
+    command = r + 1;
     if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
-        return q;
+        return command;
     }
     p = (SPRT *)D_800DD9DC->f4;
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
     if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
-        return q;
+        return command;
     }
-    ((RectWords *)&p->x0)->xy = ((r->x + o->w) & 0xFFFF) | ((r->y + o->h) << 16);
+    ((RectWords *)&p->x0)->xy = ((r->x + o->f4) & 0xFFFF) | ((r->y + o->f6) << 16);
     *(s32 *)&p->w = ((r->w << 2) & 0xFFFF) | (r->h << 16);
     ((RectWords *)&p->x0)->wh = ((s16)(r->u % 64) << 2) | ((s16)(r->v % 256) << 8) | (getClut(r->cx, r->cy) << 16);
     p->r0 = r->r;
@@ -1867,20 +1881,20 @@ UnkDB024 *func_800DB024(UnkDB024 *q, u_long *ot, RECT *o)
     setSemiTrans(p, r->semi);
     p->tag = ot[D_800DD9DC->f2C->fE] | 0x04000000;
     ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
-    return q;
+    return command;
 }
 
-UnkDB254 *func_800DB254(UnkDB254 *q, u_long *ot)
+void *func_800DB254(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
     DR_MODE *p = D_800DD9DC->f4;
     UnkDB254 *r;
 
     D_800DD9DC->f4 = p + 1;
-    r = q;
-    q++;
+    r = command;
+    command = r + 1;
     SetDrawMode(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
     addPrim(&ot[D_800DD9DC->f2C->fE], p);
-    return q;
+    return command;
 }
 
 typedef struct {
@@ -1897,18 +1911,18 @@ _Static_assert(sizeof(MenuQuad) == 32, "menu quad stride");
 _Static_assert(__builtin_offsetof(MenuQuad, depth) == 30, "menu quad depth");
 #endif
 
-MenuQuad *appendMenuTexturedQuad(MenuQuad *q, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    MenuQuad *r = q;
+    MenuQuad *r = command;
     POLY_FT4 *p;
     s16 abr;
     s16 semi;
     int scale;
     s16 u, v, w, h;
 
-    q++;
+    command = r + 1;
     if (r->flag != 0 && r->value != D_800DD9DC->f4C[r->flag])
-        return q;
+        return command;
     p = (POLY_FT4 *)D_800DD9DC->f4;
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
     /* Retail tests the opaque sentinel separately for both fields. */
@@ -1921,7 +1935,7 @@ MenuQuad *appendMenuTexturedQuad(MenuQuad *q, u_long *ot, Unk800DD9DC_20 *o)
     ((RectWords *)D_800DD9D8)->xy = (u16)r->x | ((u32)r->y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->width | ((u32)r->height << 16);
     if (D_800DD924[D_800DD9DC->f2C->fA]() == 0)
-        return q;
+        return command;
     scale = r->depth == 0 ? 4 : 2;
     if (r->width < 0)
         u = (s16)(r->u % 64) * scale - 1;
@@ -1959,7 +1973,7 @@ MenuQuad *appendMenuTexturedQuad(MenuQuad *q, u_long *ot, Unk800DD9DC_20 *o)
 
     p->tag = ot[D_800DD9DC->f2C->fE] | 0x09000000;
     ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
-    return q;
+    return command;
 }
 
 typedef struct {
@@ -1968,55 +1982,55 @@ typedef struct {
     int depth;
 } AreaCommand;
 
-char *appendMenuDrawArea(char *cmd, u_long *ot)
+void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
     RECT r;
     DR_AREA *p = (DR_AREA *)D_800DD9DC->f4;
-    AreaCommand *a = (AreaCommand *)(cmd + 4);
+    AreaCommand *a = (AreaCommand *)((char *)command + 4);
     D_800DD9DC->f4++;
-    cmd += 4 + sizeof(AreaCommand);
+    command = a + 1;
     r.x = a->rect.x;
     r.y = a->rect.y;
     r.w = a->rect.w;
     r.h = a->rect.h;
     SetDrawArea(p, &r);
     addPrim(&ot[a->depth], p);
-    return cmd;
+    return command;
 }
 
-int func_800DB910(int a0)
+void *func_800DB910(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    *(int *)((char *)D_800DD9DC + 0x2C) = a0;
-    return a0 + 0x10;
+    D_800DD9DC->f2C = command;
+    return (char *)command + 0x10;
 }
 
-UnkDAE44 *func_800DB928(UnkDAE44 *q, u_long *ot, RECT *o)
+void *func_800DB928(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    UnkDAE44 *r = q;
+    UnkDAE44 *r = command;
     LINE_F2 *p;
 
-    q++;
+    command = r + 1;
     if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
-        return q;
+        return command;
     }
     p = (LINE_F2 *)D_800DD9DC->f4;
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
     ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
     if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
-        return q;
+        return command;
     }
-    p->x0 = D_800DD9D8->x + o->w;
-    p->y0 = D_800DD9D8->y + o->h;
-    p->x1 = D_800DD9D8->w + o->w;
-    p->y1 = D_800DD9D8->h + o->h;
+    p->x0 = D_800DD9D8->x + o->f4;
+    p->y0 = D_800DD9D8->y + o->f6;
+    p->x1 = D_800DD9D8->w + o->f4;
+    p->y1 = D_800DD9D8->h + o->f6;
     p->r0 = r->r;
     p->g0 = r->g;
     p->b0 = r->b;
     setLineF2(p);
     setSemiTrans(p, r->semi);
     addPrim(&ot[D_800DD9DC->f2C->fE], p);
-    return q;
+    return command;
 }
 
 void func_800DBB30(void)
@@ -2335,12 +2349,6 @@ void func_800DC6B4(void) {
 void func_800DC6BC(void) {
 }
 
-extern Unk800DD9DC *D_800DD9DC;
-typedef u32 *(*Fn800DD934)(u32 *, u_long *, Unk800DD9DC_20 *);
-extern Fn800DD934 D_800DD934[];
-typedef void (*Fn800DD950)(void);
-extern Fn800DD950 D_800DD950[];
-
 void func_800DC6C4(int idx)
 {
     u32 *p;
@@ -2350,10 +2358,10 @@ void func_800DC6C4(int idx)
     s2 = D_800DD9DC->f10;
     while (*p != -1) {
         if (*p < 7) {
-            p = D_800DD934[*p](p + 1, s2, &D_800DD9DC->f20[idx]);
+            p = menuCommandHandlers[*p](p + 1, s2, &D_800DD9DC->f20[idx]);
         }
     }
-    D_800DD950[idx]();
+    menuPageCallbacks[idx]();
 }
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC7AC);

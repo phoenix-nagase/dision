@@ -266,3 +266,7 @@ loadSampleBank = 0x8002D96C; // type:func absolute:True
 drawSmallMenuText = 0x800CD2F0; // type:func
 menuGlyphAdvances = 0x800DD288;
 updateIntroMenu = 0x800CDB64; // type:func
+menuGlyphWidths4 = 0x800DD810;
+menuGlyphWidths3 = 0x800DD870;
+menuCommandHandlers = 0x800DD934;
+menuPageCallbacks = 0x800DD950;
