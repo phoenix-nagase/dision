@@ -649,6 +649,13 @@ port with serial transfers, then drain the reply. Only ACE3 skips the
 interrupt check at baud divisor 0x22 during that drain. The final byte
 comes directly from SIO0 after receive-ready, before deselecting the port.
 
+Boot reads actuator metadata in phases 2 through 4. Each combination
+needs an eight-byte record and a list of indices rounded up to four
+bytes. The driver's size check accepts exactly 128 bytes. A larger
+request sets phase 0xFE and state byte 0x49 to 2 without starting the
+load. On success the driver passes the embedded buffer at offset 0x63
+and resumes at phase 2. The console record layout assumes 32-bit pointers.
+
 ## ACE3 stream and voice state
 
 The four pointers at `800BCBB0` select the channel table, stream cursor,
