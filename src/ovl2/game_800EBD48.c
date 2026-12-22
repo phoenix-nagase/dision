@@ -823,7 +823,71 @@ void func_800EDCC0(unsigned a0)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDDF4);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDF84);
+/* One frame of a panel's texture animation. */
+typedef struct {
+    s8 u, p1, v, p3, w, p5, h, p7;
+    s16 tpage;
+    s16 clut;
+    u8 r, g, b, pF;
+} Ovl2PanelFrame;
+/* A panel: kind, three key times, the start and end rectangles and the texture animation. */
+typedef struct {
+    s16 kind;
+    s16 t0, t1, t2;
+    s16 fx, fy, fw, fh;
+    s16 tx, ty, tw, th;
+    s16 nframes;
+    s16 delay;
+    s16 frame;
+    s16 tick;
+    Ovl2PanelFrame frames[8];
+} Ovl2Panel;
+/* D_80112DB0 as the panel pass uses it: the clock, two buffers of sixteen quads and the sixteen panels. */
+typedef struct {
+    char pad0[0x10];
+    int t;
+    char pad14[0x18];
+    POLY_FT4 polys[2][16];
+    Ovl2Panel panels[16];
+    char padF2C[0xC];
+    int fF38;
+    int fF3C;
+    int fF40;
+} Ovl2PanelView;
+#define OVL2_PV ((Ovl2PanelView *)D_80112DB0)
+
+void func_800EDF84(void)
+{
+    Ovl2PolySrcG4 p;
+    Ovl2PanelView *g;
+    int c;
+    Ovl2PolySrcG4 *quad = &p;
+    quad->abe = 0;
+    p.x0 = 0x6B;
+    quad->y0 = 0x97;
+    quad->x1 = 0x6D;
+    quad->y1 = 0x97;
+    quad->x2 = 0x6B;
+    g = OVL2_PV;
+    c = g->fF40;
+    quad->y2 = c * 106 / g->fF3C + 0x97;
+    quad->x3 = 0x6D;
+    quad->y3 = g->fF40 * 106 / g->fF3C + 0x97;
+    c = 0xD5;
+    quad->b0 = c;
+    quad->b1 = c;
+    quad->b2 = c;
+    quad->b3 = c;
+    quad->r0 = 0xE5;
+    quad->g0 = 0xE5;
+    quad->r1 = 0xE5;
+    quad->g1 = 0xE5;
+    quad->r2 = 0xE5;
+    quad->g2 = 0xE5;
+    quad->r3 = 0xE5;
+    quad->g3 = 0xE5;
+    OVL2_GS->f274 = (int)func_800F7244(quad, (POLY_G4 *)OVL2_GS->f274, (u_long *)OVL2_GS->f8);
+}
 
 
 #define VIEW ((char *)D_80112DB0)
@@ -1082,39 +1146,6 @@ int func_800EE9E4(void)
 #undef VIEW_T
 #undef VIEW_KIND
 
-extern void func_800EDF84(void);
-/* One frame of a panel's texture animation. */
-typedef struct {
-    s8 u, p1, v, p3, w, p5, h, p7;
-    s16 tpage;
-    s16 clut;
-    u8 r, g, b, pF;
-} Ovl2PanelFrame;
-/* A panel: kind, three key times, the start and end rectangles and the texture animation. */
-typedef struct {
-    s16 kind;
-    s16 t0, t1, t2;
-    s16 fx, fy, fw, fh;
-    s16 tx, ty, tw, th;
-    s16 nframes;
-    s16 delay;
-    s16 frame;
-    s16 tick;
-    Ovl2PanelFrame frames[8];
-} Ovl2Panel;
-/* D_80112DB0 as the panel pass uses it: the clock, two buffers of sixteen quads and the sixteen panels. */
-typedef struct {
-    char pad0[0x10];
-    int t;
-    char pad14[0x18];
-    POLY_FT4 polys[2][16];
-    Ovl2Panel panels[16];
-    char padF2C[0xC];
-    int fF38;
-    int fF3C;
-    int fF40;
-} Ovl2PanelView;
-#define OVL2_PV ((Ovl2PanelView *)D_80112DB0)
 #define PANEL (OVL2_PV->panels[i])
 
 int func_800EF4F4(void)
@@ -2505,7 +2536,9 @@ typedef struct {
 
 /* Several routines address the same fields relative to the 32 KiB boundary. */
 typedef struct {
-    char pad0[0x28CC];
+    char pad0[0xCA4];
+    SPRT *cur;
+    char padCA8[0x28CC - 0xCA8];
     OverlayFont font;
 } OverlayFontView;
 #define FONT_VIEW ((OverlayFontView *)(D_80112E00 + 0x8000))
@@ -2523,6 +2556,7 @@ typedef struct {
 #define TXT ((Ovl2Text *)D_80112E00)
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(OverlayFontView, cur) + 0x8000 == __builtin_offsetof(Ovl2Text, cur), "upper cursor view");
 _Static_assert(__builtin_offsetof(OverlayFontView, font) + 0x8000 == __builtin_offsetof(Ovl2Text, font), "upper font view");
 _Static_assert(sizeof(Ovl2Text) == 0xA914, "text state size");
 _Static_assert(__builtin_offsetof(Ovl2Text, cur) == 0x8CA4, "glyph cursor");
@@ -2846,7 +2880,37 @@ void func_800F3EF4(int a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F3F2C);
+void func_800F3F2C(int c)
+{
+    SPRT *p;
+    int t, q, r, n;
+    u16 u, v;
+
+    t = c - FONT.first;
+    q = (t & 0xFF) / FONT.cols;
+    r = (t & 0xFF) % FONT.cols;
+    u = (u16)FONT.u + r * FONT.w;
+    v = (u16)FONT.v + q * FONT.h;
+    p = FONT_VIEW->cur;
+    p->u0 = u;
+    p->v0 = v;
+    *(int *)&p->w = FONT.w | (FONT.h << 16);
+    *(int *)&p->x0 = (u16)FONT.x | (FONT.y << 16);
+    p->clut = FONT.clut;
+    p->r0 = FONT.r;
+    p->g0 = FONT.g;
+    p->b0 = FONT.b;
+    setSemiTrans(p, FONT.abe);
+    p->tag = *FONT.ot | 0x04000000;
+    *FONT.ot = (u_long)p << 8 >> 8;
+    if (FONT.prop)
+        FONT.x += FONT.widths[t & 0xFF];
+    else {
+        n = FONT.w + 1;
+        FONT.x += n;
+    }
+    FONT_VIEW->cur++;
+}
 
 #define OVL2_QCUR (*(POLY_FT4 **)(D_80112E00 + 0x5DC0))
 /* A textured quad as packed words: position pairs and texture pairs with CLUT and page. */
@@ -3000,9 +3064,6 @@ void func_800F4B40(char *fmt, ...)
                   *(short *)(D_80112E00 + 0x8000 + 0x28E6), buf);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4C04);
-
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4DF0);
 
 typedef struct { u8 x, y, color, active; } ReplayMarker;
 typedef struct { char label[40]; u8 id, value; u8 pad[2]; } MenuEntry;
@@ -3025,6 +3086,41 @@ _Static_assert(__builtin_offsetof(MenuLists, ticks) == 0x3D4, "timer");
 
 #define LISTS ((MenuLists *)D_80112E04)
 #define REPLAY ((ReplayData *)D_80112E08)
+
+POLY_FT4 *func_800F4C04(POLY_FT4 *p)
+{
+    POLY_FT4 *q;
+    int a, b, y;
+
+    a = REPLAY->path[LISTS->time / 4][0];
+    b = REPLAY->path[LISTS->time / 4][1];
+    y = (0xFF - b) * 2;
+    q = p;
+    p++;
+    setPolyFT4(q);
+    setUVWH(q, 0, 0, 0x80, 0x40);
+    q->r0 = 0x80;
+    q->g0 = 0x80;
+    q->b0 = 0x80;
+    q->tpage = 0x1F;
+    q->clut = 0x603C;
+    setXYWH(q, 0x54 - a, 0xBE - y, 0x100, 0x100);
+    addPrim(*(u_long **)((char *)D_80112DC4 + 8), q);
+    q = p;
+    p++;
+    setPolyFT4(q);
+    setUVWH(q, 0, 0x40, 0x80, 0x40);
+    q->r0 = 0x80;
+    q->g0 = 0x80;
+    q->b0 = 0x80;
+    q->tpage = 0x1F;
+    q->clut = 0x603C;
+    setXYWH(q, 0x54 - a, 0x1BE - y, 0x100, 0x100);
+    addPrim(*(u_long **)((char *)D_80112DC4 + 8), q);
+    return p;
+}
+
+INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4DF0);
 
 int stepDebriefEvents(void)
 {
