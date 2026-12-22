@@ -1074,12 +1074,22 @@ typedef struct {
     char pad2[0x12];
     u8 shownA, shownB;
     u8 wantA, wantB;
-    char pad18[0x100];
+    SPRT spritesA[2][2];
+    SPRT spritesB[2][2];
+    DR_MODE modes[2];
+    char padD0[0x48];
     u8 side;
     u8 f119;
     u8 countA, countB;
 } Ovl2Pick;
 #define PICK ((Ovl2Pick *)D_80112E10)
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Pick, spritesA) == 0x18, "first sprite bank");
+_Static_assert(__builtin_offsetof(Ovl2Pick, spritesB) == 0x68, "second sprite bank");
+_Static_assert(__builtin_offsetof(Ovl2Pick, modes) == 0xB8, "pick draw modes");
+_Static_assert(__builtin_offsetof(Ovl2Pick, side) == 0x118, "pick side");
+#endif
 
 /* Step of the two pick lists: settle a finished scroll, switch sides, start
  * a scroll up or down, then light the arrows. */

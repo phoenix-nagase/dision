@@ -2,7 +2,12 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-/* Used by this file alone; defined in another. */
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800BCEC0) == 0xB8, "target state stride");
+_Static_assert(__builtin_offsetof(Unk800BCEC0, fA4) == 0xA4, "target vector");
+_Static_assert(sizeof(Unk800BCEF8) == 0x40, "object slot stride");
+_Static_assert(__builtin_offsetof(Unk800BCEF8, f34) == 0x34, "object event pointer");
+#endif
 
 s32 func_8006EC70(s32 y, s32 *out0, s32 *ground, s32 *out2);
 
@@ -300,7 +305,42 @@ int updateTargetRanges(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_800455B8);
+s32 func_800455B8(void)
+{
+    int i;
+    Unk800BCE4C *plane;
+    Unk800BCEC0 *p;
+    VECTOR *target;
+
+    for (i = 2; i < 0x20; i++) {
+        plane = D_800BCE5C[i];
+        p = &D_800BCEC0[i];
+        if (~plane->f0 & 0xC000)
+            continue;
+        if (D_800C6FD0[i] & 0x20) {
+            target = &p->f68.f0;
+            p->f88 = worldDistance(&plane->f8, target);
+            func_80044F94(&plane->f8, target, &p->f8C);
+            p->f9C = func_80045090((int *)&p->f8C);
+            D_800C6FD0[i] &= ~0x20;
+        }
+
+        if (p->f60 != 0xFF) {
+            target = &D_800BCE5C[p->f60]->f8;
+            p->fA0 = worldDistance(&plane->f8, target);
+            func_80044F94(&plane->f8, target, &p->fA4);
+            p->fB4 = func_80045090((int *)&p->fA4);
+            if ((s32)p->fA0 < 0x2000)
+                p->fB6 += 0x10;
+        } else {
+            p->fA0 = p->f88;
+            p->fA4 = p->f8C;
+            p->fB4 = p->f9C;
+            p->fB6 = 0;
+        }
+    }
+    return 0;
+}
 
 s32 func_80045768(void)
 {
@@ -734,7 +774,45 @@ void func_8004658C(void) {
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046600);
+void func_80046600(void)
+{
+    int i;
+    Unk800BCE4C *o;
+
+    for (i = 2; i < 0x20; i++) {
+        o = D_800BCE5C[i];
+        if ((~D_800C6FD0[i] & 1) || o->f4E > 0)
+            continue;
+        if (D_800C6FD0[i] & 0x100)
+            D_800BCEB4->f20++;
+        if (D_800C6FD0[i] & 0x200)
+            D_800BCEB4->f21++;
+        if (D_800C6FD0[i] & 0x80000) {
+            func_80054EBC(D_800BCEAC->f148[3]);
+            o->f4E = D_800BCEF8[i].f10->f0;
+            D_800C6FD0[i] &= ~0x80000;
+            if (o->f48 == 0x1B && (D_800BCE60->f38C == 0x21 || D_800BCE60->f38C == 0x3A)) {
+                D_800C6FD0[i] |= 0x800;
+                recordDebriefEvent(i);
+            }
+            continue;
+        }
+        if ((D_800C6FD0[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40) && o->f48 != 0x2C) {
+            if (D_800BCE60->f39D & 1)
+                func_800797FC(o->f0);
+            if (o->f0 & 0x80) {
+                if (!(D_800BCE54->fC & 7))
+                    selectDisplayMessage(6);
+                else
+                    selectDisplayMessage(7);
+            }
+        }
+        recordDebriefEvent(i);
+        func_800382D4(i);
+        if (D_800BCEF8[i].f34)
+            func_80054EBC(D_800BCEF8[i].f34);
+    }
+}
 
 int func_80046928(int);
 void func_8004BA0C(void);

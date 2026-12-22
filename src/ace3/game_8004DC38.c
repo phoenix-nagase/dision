@@ -92,10 +92,8 @@ short D_800BCFFC[3];
 short D_800BD008;
 s32 D_800BD01C;
 Unk800BCEC0 *D_800BCEC0;
-Unk800BCEAC *D_800BCEAC;
 Unk800BD030 *D_800BD030;
 Unk800BD020 *D_800BD020;
-Unk800BCEB4 *D_800BCEB4;
 Unk800BCEF8 *D_800BCEF8;
 extern Track *missionCueLists[61];
 s32 D_800BCEA8;
@@ -2474,7 +2472,7 @@ void func_80053E08(void)
         ptr = (u8 *)b + e->f2;
         if (e->f1 == 1) {
             if (k < 0x20) {
-                D_800BCEF8[k].f34 = (s32)ptr;
+                D_800BCEF8[k].f34 = ptr;
             } else {
                 D_800BCEFC[k - 0x20].f1C = (s32)ptr;
             }

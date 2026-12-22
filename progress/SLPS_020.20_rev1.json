@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 815284,
+"matched_code": 816312,
 "total_data": 1230086,
 "matched_data": 450746,
 "total_functions": 3049,
-"matched_functions": 2640,
+"matched_functions": 2642,
 "complete_code": 66024,
 "complete_data": 125859,
 "total_units": 473,
 "complete_units": 246,
-"fuzzy_match_percent": 83.3691917539267,
-"matched_code_percent": 83.3691917539267,
+"fuzzy_match_percent": 83.47431282722513,
+"matched_code_percent": 83.47431282722513,
 "matched_data_percent": 36.643454197511396,
-"matched_functions_percent": 86.58576582486062,
+"matched_functions_percent": 86.65136110200065,
 "complete_code_percent": 6.751472513089006,
 "complete_data_percent": 10.231723635583203
 },
@@ -12550,16 +12550,16 @@
 {
 "name": "ace3/game_80044C28",
 "measures": {
-"fuzzy_match_percent": 82.6246719160105,
+"fuzzy_match_percent": 96.11548556430446,
 "total_code": 7620,
-"matched_code": 6296,
-"matched_code_percent": 82.6246719160105,
+"matched_code": 7324,
+"matched_code_percent": 96.11548556430446,
 "total_data": 44,
 "matched_data": 44,
 "matched_data_percent": 100.0,
 "total_functions": 24,
-"matched_functions": 20,
-"matched_functions_percent": 83.33333333333333,
+"matched_functions": 22,
+"matched_functions_percent": 91.66666666666667,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -12642,7 +12642,7 @@
 {
 "name": "func_800455B8",
 "size": 432,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147767736
 }
@@ -12746,7 +12746,7 @@
 {
 "name": "func_80046600",
 "size": 596,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147771904
 }
@@ -41559,19 +41559,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 470592,
+"matched_code": 471620,
 "total_data": 202190,
 "matched_data": 186050,
 "total_functions": 1726,
-"matched_functions": 1463,
+"matched_functions": 1465,
 "complete_code": 29076,
 "complete_data": 82401,
 "total_units": 230,
 "complete_units": 123,
-"fuzzy_match_percent": 83.00912304468388,
-"matched_code_percent": 83.00912304468388,
+"fuzzy_match_percent": 83.19045502331915,
+"matched_code_percent": 83.19045502331915,
 "matched_data_percent": 92.01740936742668,
-"matched_functions_percent": 84.76245654692931,
+"matched_functions_percent": 84.87833140208575,
 "complete_code_percent": 5.128802150583155,
 "complete_data_percent": 40.75424106038874
 }
