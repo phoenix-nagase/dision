@@ -126,7 +126,7 @@ typedef struct {
     POLY_FT4 quads[2][4];
     POLY_FT4 *next;
     RECT palette, area;
-    u8 uv[4][8];
+    RECT uv[4];
     RECT destinations[4];
     int count;
     int *script;
@@ -150,6 +150,9 @@ typedef struct {
 } TimBlock;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(TextureViewer, uv) == 0x160, "viewer UV rectangles");
+_Static_assert(__builtin_offsetof(TextureViewer, destinations) == 0x180, "viewer destinations");
+_Static_assert(__builtin_offsetof(TextureViewer, updates) == 0xCDC8, "viewer update count");
 _Static_assert(sizeof(GlyphLoad) == 52, "image upload packet");
 _Static_assert(sizeof(GlyphStep) == 12, "glyph script step");
 _Static_assert(__builtin_offsetof(TextureViewer, next) == 0x14C, "quad cursor");
@@ -229,7 +232,34 @@ void func_800EC340(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC4EC);
+void func_800EC4EC(RECT *area, RECT *uv, RECT *palette, RECT *destinations, int count)
+{
+    int i;
+
+    VIEWER->palette = *palette;
+    VIEWER->area = *area;
+    VIEWER->count = count;
+    for (i = 0; i < count; i++) {
+        VIEWER->uv[i] = uv[i];
+        VIEWER->destinations[i] = destinations[i];
+    }
+    VIEWER->page = ((Ovl2Ctx *)D_800BCE60)->f4;
+    VIEWER->current = (GlyphStep *)(VIEWER->script + 1);
+    ClearImage(area, 0, 0, 0);
+    for (i = 0xFF; i >= 0; i--) {
+    }
+    LoadImage(palette, (u_long *)VIEWER->textures->colors);
+    VIEWER->columns = area->w / 8;
+    VIEWER->rows = area->h / 8;
+    VIEWER->f1B4 = 4;
+    VIEWER->f1B6 = 4;
+    VIEWER->ticks = 0;
+    VIEWER->divisor = 4;
+    VIEWER->step = 0;
+    func_800EC340();
+    VIEWER->elapsed = 0;
+    VIEWER->updates = 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC6B4);
 
