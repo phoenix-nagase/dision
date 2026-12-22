@@ -670,9 +670,11 @@ typedef struct {
     short f12;
 } Unk800C5800;
 
+typedef struct { s16 left, right; } VoiceVolume;
+
 typedef struct {
     u8 f0, flags, f2, state;
-    struct { s16 left, right; } volume, initialVolume;
+    VoiceVolume volume, initialVolume;
     s16 note, initialNote;
     u8 f10, f11;
     s16 f12;
@@ -1647,15 +1649,36 @@ typedef struct {
     u8 ids[3][4];
 } ChannelMap;
 
+/* 8002F9AC initializes three channels and two effect states per slot.
+ * The last four parameters are read as bytes at even offsets. */
 typedef struct {
-    s32 f0, f4;
+    u8 samples[3];
+    u8 alternate[2];
+    u8 levelThreshold;
+    s16 distanceLimit;
+    u8 counts[4];
+    u8 parameters[8];
+} TrackedVoicePreset;
+
+typedef struct {
+    unsigned char flags;
+    unsigned char idx;
+    unsigned char n1;
+    unsigned char n2;
+    short a;
+    short b;
+    short c;
+    short d;
+} EffA;
+
+typedef struct {
+    s32 f0, preset;
     s32 objectIndex;
     Unk80071770 pose;
-    s32 f24, f28;
-    s16 f2C, f2E;
-    u8 f30;
-    u8 pad31[0x1F];
-    s16 tail[6];
+    Unk8002E8DC direction;
+    u8 alternate[8];
+    EffA firstEffect, thirdEffect;
+    VoiceVolume firstVolume, secondVolume, thirdVolume;
 } TrackedSlot;
 
 #if defined(__clang__) && defined(__mips__)
@@ -1672,8 +1695,8 @@ _Static_assert(sizeof(Unk800BCF90_36C4) == 20, "callback slot");
 _Static_assert(sizeof(ChannelMap) == 16, "channel map");
 _Static_assert(sizeof(TrackedSlot) == 0x5C, "tracked slot stride");
 _Static_assert(__builtin_offsetof(TrackedSlot, pose) == 0xC, "object pose");
-_Static_assert(__builtin_offsetof(TrackedSlot, f24) == 0x24, "initialization");
-_Static_assert(__builtin_offsetof(TrackedSlot, tail) == 0x50, "six halfwords");
+_Static_assert(__builtin_offsetof(TrackedSlot, direction) == 0x24, "initialization");
+_Static_assert(__builtin_offsetof(TrackedSlot, firstVolume) == 0x50, "volume history");
 _Static_assert(sizeof(Unk80071770) == 24, "pose stride");
 #endif
 
@@ -1702,17 +1725,6 @@ typedef struct {
     char pad[4];
     s16 h10, h12, h14;
 } D_796B8;
-
-typedef struct {
-    unsigned char flags;
-    unsigned char idx;
-    unsigned char n1;
-    unsigned char n2;
-    short a;
-    short b;
-    short c;
-    short d;
-} EffA;
 
 typedef struct {
     u32 f0;
