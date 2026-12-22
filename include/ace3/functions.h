@@ -495,7 +495,6 @@ extern unsigned long SpuRead(void *addr, unsigned long size);
 extern int SpuIsTransferCompleted(int flag);
 extern long SpuSetReverbModeParam(void *attr);
 extern long SpuClearReverbWorkArea(long mode);
-extern void SpuSetReverbDepth(void *attr);
 extern long SpuSetReverb(long on_off);
 extern unsigned long SpuSetReverbVoice(long on_off, unsigned long voice_bit);
 extern unsigned int SpuSetTransferStartAddr(unsigned int addr);

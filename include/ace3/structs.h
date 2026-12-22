@@ -1333,13 +1333,6 @@ typedef struct {
 typedef struct { void (*f[4])(s32 *, s32 *); } Fns_80081BC8;
 
 typedef struct {
-    int f0;
-    int f4;
-    short f8;
-    short fA;
-} Unk800C65F0;
-
-typedef struct {
     s32 f0, f4;
     u16 throttle;
     s16 fA, fC;

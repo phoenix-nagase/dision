@@ -1825,3 +1825,17 @@ earlier so that register index 0xC4 selects halfword zero. On a host,
 subtract 0xC4 from the index before addressing the buffer. The biased
 address in the game lands inside the pad region but no controller data
 is accessed by those register indices.
+
+### Reverb depth and cached state
+
+The resident game record at `800C65F0` occupies 12 bytes. Its first two
+words are the mask and mode, followed by signed left and right depths.
+The larger stack record used when disabling reverb passes this same
+prefix. Do not read the delay and feedback fields from the short record.
+
+`SpuSetReverbDepth` updates both channels for mask zero. Otherwise bits
+1 and 2 enable left and right independently. Each selected channel is
+written to its hardware register and then copied to the SDK cache.
+The cache at `800B4768` in ACE3 and `8019487C` in boot starts with the
+mode and has no mask. The pending keys and request mask immediately
+follow its 16 bytes.

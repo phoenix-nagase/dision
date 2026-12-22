@@ -32,7 +32,7 @@ extern short audioPitchCurve[512];
 u8 D_800BCEA1;
 u8 D_800BCEA2;
 u8 D_800BCEA3;
-extern Unk800C65F0 gameReverb;
+extern SpuReverbDepth gameReverb;
 static Unk800C5A10 D_800C5A10[144];
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(D_800C5A10) == 0xB40, "record table extent");
@@ -1562,10 +1562,10 @@ void loadSampleBank(void *bank)
 
 void func_8002DA20(void)
 {
-    gameReverb.f0 = 1;
-    gameReverb.f4 = 3;
-    gameReverb.f8 = 0x1999;
-    gameReverb.fA = 0x1999;
+    gameReverb.mask = 1;
+    gameReverb.mode = 3;
+    gameReverb.left = 0x1999;
+    gameReverb.right = 0x1999;
     SpuSetReverbModeParam(&gameReverb);
 }
 
@@ -1581,8 +1581,8 @@ void func_8002DA60(void)
 
 void func_8002DA94(void)
 {
-    SpuClearReverbWorkArea(gameReverb.f4);
-    gameReverb.f0 = 6;
+    SpuClearReverbWorkArea(gameReverb.mode);
+    gameReverb.mask = 6;
     SpuSetReverbDepth(&gameReverb);
     SpuSetReverb(1);
     SpuSetReverbVoice(1, 0xFFFFFF);
@@ -1591,21 +1591,18 @@ void func_8002DA94(void)
 void func_8002DAF4(void)
 {
     struct {
-        unsigned long mask;
-        long mode;
-        short left;
-        short right;
-        long delay;
-        long feedback;
+        SpuReverbDepth depth;
+        s32 delay;
+        s32 feedback;
     } rev;
 
-    rev.mask = 6;
-    rev.left = 0;
-    rev.right = 0;
-    SpuSetReverbDepth(&rev);
+    rev.depth.mask = 6;
+    rev.depth.left = 0;
+    rev.depth.right = 0;
+    SpuSetReverbDepth(&rev.depth);
     SpuSetReverb(0);
     SpuSetReverbVoice(0, 0xFFFFFF);
-    SpuClearReverbWorkArea(gameReverb.f4);
+    SpuClearReverbWorkArea(gameReverb.mode);
 }
 
 int func_8002DB4C(int a0)

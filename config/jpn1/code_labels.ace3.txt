@@ -38,3 +38,7 @@ D_800BCEC9 = reticle + 0x1;
 D_800BCECA = reticle + 0x2;
 D_800BCECC = reticle + 0x4;
 D_800BCECE = reticle + 0x6;
+D_800B476C = spuReverbState + 0x4;
+D_800B476E = spuReverbState + 0x6;
+D_800B4770 = spuReverbState + 0x8;
+D_800B4774 = spuReverbState + 0xC;
