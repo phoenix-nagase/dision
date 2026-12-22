@@ -2539,14 +2539,14 @@ int initTrackedSlots(int count)
         slotChannels.ids[2][i] = 3 * i + 8;
         trackedSlots[i].f0 = 0;
         trackedSlots[i].objectIndex = -1;
-        func_8002E834(&trackedSlots[i].f24);
-        trackedSlots[i].f30 = 0;
-        trackedSlots[i].tail[5] = 0;
-        trackedSlots[i].tail[4] = 0;
-        trackedSlots[i].tail[3] = 0;
-        trackedSlots[i].tail[2] = 0;
-        trackedSlots[i].tail[1] = 0;
-        trackedSlots[i].tail[0] = 0;
+        func_8002E834(&trackedSlots[i].direction);
+        trackedSlots[i].alternate[0] = 0;
+        trackedSlots[i].thirdVolume.right = 0;
+        trackedSlots[i].thirdVolume.left = 0;
+        trackedSlots[i].secondVolume.right = 0;
+        trackedSlots[i].secondVolume.left = 0;
+        trackedSlots[i].firstVolume.right = 0;
+        trackedSlots[i].firstVolume.left = 0;
     }
     for (; i < 4; i++) {
         slotChannels.ids[0][i] = 0xFF;
@@ -2570,14 +2570,14 @@ void resetTrackedSlots(void)
 
         trackedSlots[i].f0 = 0;
         trackedSlots[i].objectIndex = -1;
-        func_8002E834(&trackedSlots[i].f24);
-        trackedSlots[i].f30 = 0;
+        func_8002E834(&trackedSlots[i].direction);
+        trackedSlots[i].alternate[0] = 0;
     }
 }
 
 void func_8002F6E4(int idx, int val)
 {
-    trackedSlots[idx].f24 = val;
+    trackedSlots[idx].direction.f0 = val;
 }
 
 extern u8 trackedVoiceByType[48];
@@ -2588,7 +2588,7 @@ void func_8002F70C(int a0, int a1)
 
     v = D_800BCE5C[a1]->f48;
     if (v < 0x30) {
-        trackedSlots[a0].f4 = trackedVoiceByType[v & 0x3F];
+        trackedSlots[a0].preset = trackedVoiceByType[v & 0x3F];
     }
 }
 
@@ -2623,7 +2623,7 @@ void func_8002F770(s32 *ids, s32 *out)
                     trackedSlots[i].objectIndex = ids[j];
                     if (ids[j] == -1) {
                         trackedSlots[i].f0 |= 2;
-                        func_8002E834(&trackedSlots[i].f24);
+                        func_8002E834(&trackedSlots[i].direction);
                     } else {
                         trackedSlots[i].f0 |= 1;
                         func_8002F70C(i, ids[j]);
@@ -2638,25 +2638,125 @@ void func_8002F770(s32 *ids, s32 *out)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F9AC);
+extern TrackedVoicePreset trackedVoicePresets[5];
+void func_800300E0(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3);
 
-void func_800300E0(unsigned char a0, short *p1, short *p2, int a3)
+/* Each slot drives three channels. The first and third also run effect envelopes. */
+void func_8002F9AC(void *arg0)
+{
+    s32 i;
+    s32 step;
+    TrackedSlot *slot;
+    TrackedVoicePreset *pre;
+    VECTOR *pos;
+    u8 first, second, third;
+    Unk8002E8DC *dir;
+    u8 *alternate;
+    u8 *firstEffect;
+    u8 *thirdEffect;
+
+    for (i = 0; i < slotChannels.count; i++) {
+        slot = &trackedSlots[i];
+        pre = &trackedVoicePresets[slot->preset];
+        pos = &trackedSlots[i].pose.f0;
+        dir = &trackedSlots[i].direction;
+        alternate = trackedSlots[i].alternate;
+        firstEffect = (u8 *)&trackedSlots[i].firstEffect;
+        thirdEffect = (u8 *)&trackedSlots[i].thirdEffect;
+        first = slotChannels.ids[0][i];
+        second = slotChannels.ids[1][i];
+        third = slotChannels.ids[2][i];
+        if (first == 0xFF || second == 0xFF || third == 0xFF) {
+            continue;
+        }
+        if (slot->f0 & 1) {
+            slot->f0 &= ~1;
+            func_8002DC7C(pre->samples[0], first);
+            func_8002DC7C(pre->samples[1], second);
+            func_8002DC7C(pre->samples[2], third);
+            gameVoices[first].initialNote = func_8002E64C(gameVoices[first].initialNote, (s16)(first << 4));
+            gameVoices[second].initialNote = func_8002E64C(gameVoices[second].initialNote, (s16)(second << 4));
+            gameVoices[third].initialNote = func_8002E64C(gameVoices[third].initialNote, (s16)(third << 4));
+            func_8002ED08(alternate, pre->alternate[0], pre->alternate[1], pre->distanceLimit, pre->levelThreshold);
+            func_8002EE7C(firstEffect, first);
+            func_8002EE88(firstEffect, pre->counts[0], pre->parameters[0]);
+            func_8002EEA8(firstEffect, pre->counts[1], pre->parameters[2]);
+            func_8002EE7C(thirdEffect, third);
+            func_8002EE88(thirdEffect, pre->counts[2], pre->parameters[4]);
+            func_8002EEA8(thirdEffect, pre->counts[3], pre->parameters[6]);
+        } else if (slot->f0 & 2) {
+            slot->f0 &= ~2;
+            func_8002DEC8(first, 0, 0);
+            func_8002DEC8(second, 0, 0);
+            func_8002DEC8(third, 0, 0);
+            continue;
+        }
+        if (slot->objectIndex == -1) {
+            func_8002DEC8(first, 0, 0);
+            func_8002DEC8(second, 0, 0);
+            func_8002DEC8(third, 0, 0);
+            continue;
+        }
+        func_8002E6DC(dir, arg0, pos);
+        func_8002DEC8(third, 0x1000, 0x1000);
+        func_8002EEC8((EffA *)thirdEffect);
+        func_8002E84C(third, dir, 4);
+        func_8002E8DC(third, dir);
+        restoreGameVoice(first);
+        func_8002EEC8((EffA *)firstEffect);
+        func_8002E84C(first, dir, 2);
+        func_8002E8DC(first, dir);
+        func_8002EC48(first, (int *)dir);
+        mixVoicePair(first, second, dir);
+        if (pos->vy < (s32)0xFF400000) {
+            func_8002ED2C(dir, alternate);
+            if (alternate[0] == 1) {
+                restoreGameVoice(alternate[3]);
+                func_8002E8DC(alternate[3], dir);
+                func_8002EC48(alternate[3], (int *)dir);
+                if (D_800BCE54->f4 & 0x20) {
+                    gameVoices[alternate[3]].volume.left /= 2;
+                    gameVoices[alternate[3]].volume.right /= 2;
+                }
+            }
+        }
+        if (D_800BCE54->f4 & 0x20) {
+            gameVoices[first].volume.left = gameVoices[first].volume.left * 30 / 100;
+            gameVoices[first].volume.right = gameVoices[first].volume.right * 30 / 100;
+            gameVoices[second].volume.left = gameVoices[second].volume.left * 30 / 100;
+            gameVoices[second].volume.right = gameVoices[second].volume.right * 30 / 100;
+            gameVoices[third].volume.left = gameVoices[third].volume.left * 30 / 100;
+            gameVoices[third].volume.right = gameVoices[third].volume.right * 30 / 100;
+            step = 0x800;
+        } else {
+            step = 0x200;
+        }
+        func_800300E0(first, &gameVoices[first].volume, &trackedSlots[i].firstVolume, step);
+        func_800300E0(second, &gameVoices[second].volume, &trackedSlots[i].secondVolume, step);
+        func_800300E0(third, &gameVoices[third].volume, &trackedSlots[i].thirdVolume, step);
+        slot->firstVolume = gameVoices[first].volume;
+        slot->secondVolume = gameVoices[second].volume;
+        slot->thirdVolume = gameVoices[third].volume;
+    }
+}
+
+void func_800300E0(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3)
 {
     int dx, dy;
     int m = -a3;
 
-    dx = p1[0] - p2[0];
+    dx = p1->left - p2->left;
     if (dx < m)
         dx = m;
     if (a3 < dx)
         dx = a3;
-    dx += p2[0];
-    dy = p1[1] - p2[1];
+    dx += p2->left;
+    dy = p1->right - p2->right;
     if (dy < m)
         dy = m;
     if (a3 < dy)
         dy = a3;
-    dy += p2[1];
+    dy += p2->right;
     func_8002DEC8(a0, (short)dx, (short)dy);
 }
 

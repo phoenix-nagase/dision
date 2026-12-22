@@ -2591,3 +2591,18 @@ that region directly. The device and status bytes at +12 and +13
 precede held and newly pressed buttons and four 16-bit axis samples.
 The first sample feeds the frame input mapper. Its six mapped axes
 are separate from the four raw values.
+
+### Tracked voice updates
+
+Each tracked slot keeps three stereo volume pairs at offsets 0x50,
+0x54 and 0x58. A channel ID of 255 in any of the three positions
+skips the whole slot before consuming its pending flags. Initialization
+loads a preset and sets up separate envelopes for the first and third
+channels. A release or an unassigned object mutes all three channels.
+
+The update limits each stereo component to a change of 512 from its
+previous value. When bit 0x20 of the game state flags at +4 is set,
+the three target volumes are reduced to 30 percent and the limit rises
+to 2048. The alternate voice takes a separate half-volume adjustment.
+Preserve the signed division and the order of limiting and saving the
+new values when implementing the mixer in a port.

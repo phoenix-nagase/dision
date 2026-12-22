@@ -1,15 +1,6 @@
 #include "common.h"
 
-/* 8002F9AC initializes three channels and two effect states per slot.
- * The last four parameters are read as bytes at even offsets. */
-typedef struct {
-    u8 samples[3];
-    u8 alternate[2];
-    u8 levelThreshold;
-    s16 distanceLimit;
-    u8 counts[4];
-    u8 parameters[8];
-} TrackedVoicePreset;
+#include "ace3/structs.h"
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(TrackedVoicePreset) == 20, "tracked voice preset stride");
