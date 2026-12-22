@@ -645,3 +645,4 @@ func_800F60F0 = 0x800F60F0; // type:func
 func_800F6848 = 0x800F6848; // type:func
 func_800CDCD4 = 0x800CDCD4; // type:func
 func_800CDF40 = 0x800CDF40; // type:func
+expandMenuGrid = 0x800E1334; // type:func

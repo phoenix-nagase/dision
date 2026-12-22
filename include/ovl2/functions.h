@@ -7,7 +7,7 @@
 #include "ace3/resident.h"
 #include "../psyq/libgpu.h"
 
-extern void func_800E1334(void);
+extern int expandMenuGrid(void);
 extern void func_800E14D0(void);
 extern void func_800E1258(void);
 extern void func_80100FAC(void);

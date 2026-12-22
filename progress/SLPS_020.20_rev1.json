@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 805780,
+"matched_code": 806192,
 "total_data": 1230092,
 "matched_data": 449960,
 "total_functions": 3049,
-"matched_functions": 2621,
+"matched_functions": 2622,
 "complete_code": 66024,
 "complete_data": 125133,
 "total_units": 457,
 "complete_units": 237,
-"fuzzy_match_percent": 82.39733311518324,
-"matched_code_percent": 82.39733311518324,
+"fuzzy_match_percent": 82.43946335078535,
+"matched_code_percent": 82.43946335078535,
 "matched_data_percent": 36.5793778026359,
-"matched_functions_percent": 85.96261069203017,
+"matched_functions_percent": 85.9954083306002,
 "complete_code_percent": 6.751472513089006,
 "complete_data_percent": 10.172653752727438
 },
@@ -33500,16 +33500,16 @@
 {
 "name": "ovl2/game_800D2568",
 "measures": {
-"fuzzy_match_percent": 93.2309224639902,
+"fuzzy_match_percent": 93.62549800796813,
 "total_code": 104416,
-"matched_code": 97348,
-"matched_code_percent": 93.2309224639902,
+"matched_code": 97760,
+"matched_code_percent": 93.62549800796813,
 "total_data": 1692,
 "matched_data": 412,
 "matched_data_percent": 24.34988179669031,
 "total_functions": 278,
-"matched_functions": 268,
-"matched_functions_percent": 96.40287769784173,
+"matched_functions": 269,
+"matched_functions_percent": 96.76258992805755,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -34395,9 +34395,9 @@
 }
 },
 {
-"name": "func_800E1334",
+"name": "expandMenuGrid",
 "size": 412,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148406068
 }
@@ -41006,19 +41006,19 @@
 "name": "Overlays",
 "measures": {
 "total_code": 245736,
-"matched_code": 224116,
+"matched_code": 224528,
 "total_data": 44644,
 "matched_data": 13852,
 "total_functions": 645,
-"matched_functions": 613,
+"matched_functions": 614,
 "complete_code": 0,
 "complete_data": 11844,
 "total_units": 57,
 "complete_units": 28,
-"fuzzy_match_percent": 91.20194029364846,
-"matched_code_percent": 91.20194029364846,
+"fuzzy_match_percent": 91.36959989582316,
+"matched_code_percent": 91.36959989582316,
 "matched_data_percent": 31.027685691246305,
-"matched_functions_percent": 95.03875968992249,
+"matched_functions_percent": 95.1937984496124,
 "complete_code_percent": 0.0,
 "complete_data_percent": 26.529880835050623
 }
