@@ -263,6 +263,19 @@ at word 1004 of the 1024-word stack starting at offset `0x68`. A host
 must supply its own interrupt and context handling. The saved addresses
 are meaningful only in the PS1 address space.
 
+Both versions of `_spu_init` clear the ten request halfwords and enable
+the SPU even when the reset poll logs a timeout. Only cold startup
+uploads 16 bytes at transfer address 0x200 (in eight-byte units) and
+resets the first six registers of each of the 24 voices. Hot startup
+preserves the voice registers.
+
+`_spu_FiDMA` clears the transfer bits and polls for at most 0xF01 busy
+reads. It calls the transfer callback if present, otherwise it delivers
+event 0xF0000009 with specifier 0x20. Both paths still signal completion
+after a timeout. Preserve that ordering in a host implementation.
+The volatile loop in `_spu_Fw1ts` is a hardware delay and its duration
+depends on the target CPU.
+
 `SpuWrite0` and `SpuClearReverbWorkArea` share a 1,024-byte zero source
 per executable at `80194948` and `800B4834` respectively for boot and
 ACE3. Both transfer in chunks of up to 1,024 bytes. These buffers and

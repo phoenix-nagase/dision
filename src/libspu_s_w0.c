@@ -1,9 +1,10 @@
 #include "common.h"
+#include "psyq/libspu.h"
 
 extern int D_801948F4;
 extern unsigned short D_801948F0;
 extern int D_80194900;
-extern volatile int spuTransferCallback;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
 extern int D_80194860;
 extern int _spu_t(int, ...);
@@ -11,7 +12,7 @@ extern int WaitEvent(int);
 
 u32 SpuWrite0(u32 size)
 {
-    volatile int savedCallback;
+    SpuTransferCallbackProc volatile savedCallback;
     int saved;
     int restoreMode;
     int more;

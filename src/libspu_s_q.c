@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libspu.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -10,7 +11,7 @@ void _SpuDataCallback(DmaHandler);
 extern int D_80194860;   /* _spu_EVdma */
 extern volatile int D_80194914;   /* _spu_IRQCallback */
 extern int D_801948C8;   /* _spu_isCalled */
-extern volatile int spuTransferCallback;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 
 /* Undoes SpuStart: clears the hook and closes the event. */
 void SpuQuit(void) {

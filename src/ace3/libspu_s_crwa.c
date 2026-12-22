@@ -1,9 +1,10 @@
 #include "common.h"
+#include "psyq/libspu.h"
 
 extern int spuReverbStarts[];
 extern int D_800B47EC;
 extern int D_800B47E0;
-extern volatile int D_800B47FC;
+extern SpuTransferCallbackProc volatile D_800B47FC;
 extern u_long spuZeroBlock[];
 extern int D_800B474C;
 extern int _SpuIsInAllocateArea_(u32);
@@ -13,7 +14,7 @@ extern int WaitEvent(int);
 long SpuClearReverbWorkArea(long mode)
 {
     /* DMA callbacks stay disabled until the last event. */
-    volatile int savedCallback = 0;
+    SpuTransferCallbackProc volatile savedCallback = 0;
     int restoreMode = 0;
     int more, chunk;
     unsigned size, addr;

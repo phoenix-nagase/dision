@@ -7,6 +7,7 @@
 #include "psyq/libgte.h"
 #include "psyq/libspu.h"
 #include "psyq/libpress.h"
+#include "psyq/stdio.h"
 #include "sdk_internal.h"
 
 unsigned int _spu_FgetRXXa(int i, int shift);
@@ -25,13 +26,129 @@ extern unsigned short D_800B47DC;   /* _spu_tsa */
 int _spu_Fw(int a, int b);   /* _spu_write */
 int func_8009F458(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libspu_spu", D_80024A14);
+extern int D_800B47E4;
+extern int D_800B47E8;
+extern int D_800B47F0;
+extern int D_800B47F4;
+extern int D_800B47F8;
+extern SpuTransferCallbackProc volatile D_800B47FC;
+extern volatile int D_800B4800;
+extern unsigned short D_800B4804[];
+extern volatile unsigned short spuRequests[10];
+extern int D_800B4814;
+void _spu_Fw1ts(void);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_init);
+const char D_80024A14[] = "SPU:T/O [%s]\n";
+
+int _spu_init(int hot)
+{
+    int i;
+    unsigned int polls;
+
+    *D_800B47D4 |= 0xB0000;
+    D_800B47E0 = 0;
+    D_800B47E4 = 0;
+    D_800B47DC = 0;
+    D_800B47C4[0xC0] = 0;
+    D_800B47C4[0xC1] = 0;
+    D_800B47C4[0xD5] = 0;
+    _spu_Fw1ts();
+    D_800B47C4[0xC0] = 0;
+    D_800B47C4[0xC1] = 0;
+    polls = 0;
+    if ((D_800B47C4[0xD7] & 0x7FF) != 0) {
+        for (;;) {
+            polls++;
+            if (polls >= 0xF01) {
+                printf(D_80024A14, "wait (reset)");
+                break;
+            }
+            if ((D_800B47C4[0xD7] & 0x7FF) == 0)
+                break;
+        }
+    }
+    i = 0;
+    D_800B47E8 = 2;
+    D_800B47EC = 3;
+    D_800B47F0 = 8;
+    D_800B47F4 = 7;
+    D_800B47C4[0xD6] = 4;
+    D_800B47C4[0xC2] = 0;
+    D_800B47C4[0xC3] = 0;
+    D_800B47C4[0xC6] = 0xFFFF;
+    D_800B47C4[0xC7] = 0xFFFF;
+    D_800B47C4[0xCC] = 0;
+    D_800B47C4[0xCD] = 0;
+    for (; i < 10; i++)
+        spuRequests[i] = 0;
+
+    /* Cold start also uploads the initial block and resets all 24 voices. */
+    if (hot == 0) {
+        volatile unsigned short *q;
+        D_800B47DC = 0x200;
+        D_800B47C4[0xC8] = 0;
+        D_800B47C4[0xC9] = 0;
+        D_800B47C4[0xCA] = 0;
+        D_800B47C4[0xCB] = 0;
+        D_800B47C4[0xD8] = 0;
+        D_800B47C4[0xD9] = 0;
+        D_800B47C4[0xDA] = 0;
+        D_800B47C4[0xDB] = 0;
+        func_8009F458(D_800B4804, 0x10);
+        q = D_800B47C4;
+        for (i = 0; i < 0x18; i++) {
+            q[0] = 0;
+            q[1] = 0;
+            q[2] = 0x3FFF;
+            q[3] = 0x200;
+            q[4] = 0;
+            q[5] = 0;
+            q += 8;
+        }
+        D_800B47C4[0xC4] = 0xFFFF;
+        D_800B47C4[0xC5] = 0xFF;
+        _spu_Fw1ts();
+        _spu_Fw1ts();
+        _spu_Fw1ts();
+        _spu_Fw1ts();
+    D_800B47C4[0xC6] = 0xFFFF;
+    D_800B47C4[0xC7] = 0xFF;
+        _spu_Fw1ts();
+        _spu_Fw1ts();
+        _spu_Fw1ts();
+        _spu_Fw1ts();
+    }
+    D_800B47F8 = 1;
+    D_800B47C4[0xD5] = 0xC000;
+    D_800B47FC = 0;
+    D_800B4800 = 0;
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", func_8009F458);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_FiDMA);
+void _spu_FiDMA(void)
+{
+    unsigned int i;
+
+    if (D_800B4814 == 0)
+        _spu_Fw1ts();
+
+    D_800B47C4[0xD5] &= 0xFFCF;
+
+    i = 0;
+    while (D_800B47C4[0xD5] & 0x30) {
+        i++;
+        if (i >= 0xF01)
+            break;
+    }
+
+    /* Notify exactly once, even if the hardware poll timed out. */
+    if (D_800B47FC)
+        D_800B47FC();
+    else
+        DeliverEvent(0xF0000009, 0x20);
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_Fr_);
 
@@ -96,4 +213,13 @@ void func_8009FC88(void) {
     *D_800B47D8 = (*D_800B47D8 & 0xF0FFFFFF) | 0x22000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_Fw1ts);
+void _spu_Fw1ts(void)
+{
+    volatile int i;
+    volatile unsigned int a;
+
+    a = 0xD;
+    for (i = 0; i < 0x3C; i += 1) {
+        a = a * 13;
+    }
+}

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libspu.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -8,7 +9,7 @@
 
 unsigned int SpuRead(unsigned char *a, unsigned int size);   /* SpuWrite */
 extern int D_800B47F8;   /* _spu_inTransfer */
-extern volatile int D_800B47FC;   /* _spu_transferCallback */
+extern SpuTransferCallbackProc volatile D_800B47FC;   /* _spu_transferCallback */
 int _spu_Fw(int a, int b);
 
 /* Clamps size to 0x7EFF0 and passes it on; D_800B47F8 is cleared when D_800B47FC is 0. */
