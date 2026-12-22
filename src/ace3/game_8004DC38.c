@@ -101,16 +101,16 @@ Unk800BD034 *D_800BD034;
 s32 D_800BD024;
 Unk800BD030_0 *D_800BD02C;
 extern u8 D_800BCE8E;
-extern u8 D_800B2024[];
-extern s32 D_800B2048[];
-extern s32 D_800B2060[];
+extern u8 actorEventCodes[];
+extern s32 actorSpawnX[];
+extern s32 actorSpawnZ[];
 extern Unk800BCE94 D_800BCE94;
 extern Unk8002E8DC sourceAudio;
 u8 D_800BCEF0;
 Unk800BCEB8 *D_800BCEB8;
-extern char D_800B20A8[];
-extern unsigned char D_800B20C8[];
-extern unsigned char D_800B20CC[];
+extern VECTOR particleZeroVelocity;
+extern unsigned char actorPairStarts[];
+extern unsigned char actorTripleStarts[];
 
 Unk800BCF00 *D_800BCF00;
 void func_8004E0FC(s32 arg0);
@@ -120,14 +120,14 @@ typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_C;
 
 void func_8004DC38(void)
 {
-    Unk800B1FC4 *r = &D_800B1FC4[D_800BCEA8];
+    MissionActorGroup *r = &missionActorGroups[D_800BCEA8];
     Unk800BCE4C *o;
     Unk800BCEC0 *q;
     s32 i;
     s32 id;
     u8 m;
 
-    m = r->f0;
+    m = r->mode;
     if (m == 2 || m == 3 || m == 0 || m == 1 || (m == 7 && D_800BCE60->f38C != 7)) {
         for (i = 2; i < 0x20; i++) {
             o = D_800BCE5C[i];
@@ -139,7 +139,7 @@ void func_8004DC38(void)
         }
     }
     for (i = 0; i < 2; i++) {
-        id = r->f2[i];
+        id = r->slots[i];
         if (id == 0)
             continue;
         o = D_800BCE5C[id];
@@ -163,7 +163,7 @@ void func_8004DC38(void)
         q->f80.vx = 0;
         q->f80.vy = 0;
         q->f80.vz = 0;
-        switch (r->f0) {
+        switch (r->mode) {
         case 2:
         case 3: {
             Unk800BCE4C *a = D_800BCE5C[id];
@@ -212,9 +212,9 @@ void func_8004DC38(void)
 s32 func_8004E060(void)
 {
     s32 i;
-    Unk800B1FC4 *r = &D_800B1FC4[D_800BCEA8];
+    MissionActorGroup *r = &missionActorGroups[D_800BCEA8];
     for (i = 0; i < 2; i++) {
-        s32 n = r->f2[i];
+        s32 n = r->slots[i];
         if (n != 0) {
             Unk800BCEC0 *p = &D_800BCEC0[n];
             u8 c = D_800BCEF8[n].f30->f0;
@@ -362,7 +362,7 @@ void func_8004E3A8(void)
 void func_8004E620(void)
 {
     s32 i;
-    u8 v = D_800B2024[D_800BCE54->f8];
+    u8 v = actorEventCodes[D_800BCE54->f8];
     s32 m = v;
     s32 h = v & 0xF0;
     for (i = 0; i < 0x20; i++) {
@@ -395,9 +395,9 @@ void func_8004E620(void)
 s32 func_8004E80C(void)
 {
     s32 i;
-    Unk800B1FC4 *r = &D_800B1FC4[D_800BCEA8];
+    MissionActorGroup *r = &missionActorGroups[D_800BCEA8];
     s32 t = 0x10;
-    if (r->f0 != 5 && r->f0 != 6) {
+    if (r->mode != 5 && r->mode != 6) {
         return 0;
     }
     for (i = 0; i < 0x20; i++) {
@@ -627,8 +627,8 @@ void func_8004F4D8(s32 arg0)
 }
 
 extern Unk800BD080 *D_800BD080;
-extern s32 D_800B2028[];
-extern s32 D_800B2038[];
+extern s32 actorPitchBase[];
+extern s32 actorPitchShift[];
 
 /* The per-object slot numbers at +8 of D_800BD080, which the shared struct declares as one byte. */
 typedef struct { char pad0[8]; u8 f8[0x40]; } Unk800BD080_8;
@@ -768,7 +768,7 @@ s32 func_8004F570(s32 arg0)
                     ang = 0x1000 - o->f18.vz;
                 }
             }
-            p->f68.f10.vx = D_800B2028[lvl] + (w->f1 << D_800B2038[lvl]);
+            p->f68.f10.vx = actorPitchBase[lvl] + (w->f1 << actorPitchShift[lvl]);
             p->f68.f10.vy = 0;
             p->f68.f10.vz = ang;
             p->f63 = 0xC;
@@ -863,8 +863,8 @@ s32 func_8004FD9C(s32 arg0)
             k = 3;
         }
         k += rand() % 3;
-        o->f8.vx = D_800B2048[k];
-        o->f8.vz = D_800B2060[k];
+        o->f8.vx = actorSpawnX[k];
+        o->f8.vz = actorSpawnZ[k];
         o->f18.vx = 0x1000;
         o->f18.vy = 0x2000;
         o->f18.vz = 0;
@@ -1773,7 +1773,7 @@ s32 func_800520C8(s32 arg0)
 s32 D_800BCFF8;
 void func_80076FA4(void);
 s32 func_80052D70(VECTOR *, VECTOR *, VECTOR *);
-extern VECTOR D_800B2078[];
+extern VECTOR actorFormationCenters[];
 u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);
 
 /* What Unk800BCEFC.f14 points to, as func_800522B0 reads it: a movement kind and its parameters. */
@@ -1976,7 +1976,7 @@ s32 func_800522B0(s32 arg0)
         if (arg0 == 0) {
             best = 0x7FFFFFFF;
             for (i = 0; i < 3; i++) {
-                s32 d = worldDistance(&D_800B2078[i], &p->f8);
+                s32 d = worldDistance(&actorFormationCenters[i], &p->f8);
                 if (d < best) {
                     best = d;
                     D_800BD008 = i;
@@ -2016,9 +2016,9 @@ s32 func_800522B0(s32 arg0)
         o->f5 |= 4;
         o->f4 = D_800BCEFC[arg0].f8->f2 + (3 - (D_800BCFFC[D_800BD008] >> 12)) * 2;
         o->f6 = D_800BCFFC[D_800BD008] & 0xFFF;
-        o->f8.vx = D_800B2078[D_800BD008].vx + ((arg0 & 1) << 24) - 0x800000;
-        o->f8.vy = D_800B2078[D_800BD008].vy;
-        o->f8.vz = D_800B2078[D_800BD008].vz - ((arg0 >> 1) << 24) + 0x800000;
+        o->f8.vx = actorFormationCenters[D_800BD008].vx + ((arg0 & 1) << 24) - 0x800000;
+        o->f8.vy = actorFormationCenters[D_800BD008].vy;
+        o->f8.vz = actorFormationCenters[D_800BD008].vz - ((arg0 >> 1) << 24) + 0x800000;
         break;
     }
 }
@@ -2177,7 +2177,7 @@ s32 func_80053214(s32 arg0, s32 arg1)
     }
     if (o->f5A == 0) {
         if (o->f64 % c->f10 == 0) {
-            queueParticleKind(o->f0, &o->f6C, D_800B20A8, c->f0 - 1);
+            queueParticleKind(o->f0, &o->f6C, &particleZeroVelocity, c->f0 - 1);
         }
         if (o->f64 >= c->f12) {
             o->f5A = 1;
@@ -2192,7 +2192,7 @@ s32 func_80053214(s32 arg0, s32 arg1)
 }
 
 extern Unk800BD080 *D_800BD080;
-extern char D_800B20B8[];
+extern VECTOR effectZeroVelocity;
 
 s32 func_800535D4(s32 arg0, u32 arg1)
 {
@@ -2276,19 +2276,19 @@ s32 func_800535D4(s32 arg0, u32 arg1)
             switch (c->f0) {
             case 0x11:
             case 0x14:
-                func_80068800(o->f0, &o->f6C, D_800B20B8, t->f0, flags);
+                func_80068800(o->f0, &o->f6C, &effectZeroVelocity, t->f0, flags);
                 break;
             case 0x12:
-                func_80068C0C(o->f0, &o->f6C, D_800B20B8, t->f0);
+                func_80068C0C(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             case 0x13:
-                func_80068C80(o->f0, &o->f6C, D_800B20B8, t->f0);
+                func_80068C80(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             case 0x18:
-                func_80068BA8(o->f0, &o->f6C, D_800B20B8, t->f0);
+                func_80068BA8(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             case 0x19:
-                func_800689E8(o->f0, &o->f6C, D_800B20B8, t->f0);
+                func_800689E8(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             }
             o->f5A = 1;
@@ -2308,14 +2308,14 @@ void func_800539D0(void)
     int s0, s1, s2;
 
     for (i = 0; i < 4; i++) {
-        s0 = D_800B20C8[i];
+        s0 = actorPairStarts[i];
         s1 = s0 + 1;
         if (rand() & 1) {
             func_80053B24(s0, s1);
         }
     }
     for (i = 0; i < 6; i++) {
-        s0 = D_800B20CC[i];
+        s0 = actorTripleStarts[i];
         s1 = s0 + 1;
         s2 = s0 + 2;
         switch (rand() % 6) {
@@ -2788,8 +2788,8 @@ Unk800BCF00 *D_800BCF00;
 Unk800BCF24 *D_800BCF24;
 Unk800BCF30 *D_800BCF30;
 s16 D_800BD018;
-extern Unk800BCF24 D_800B20D4;
-extern Unk800BCF24 D_800B20FC;
+extern Unk800BCF24 scriptActorPreset1;
+extern Unk800BCF24 scriptActorPreset2;
 void func_8002F294(s32, s32);
 void func_8005F0E4(int);
 void func_80072780(Unk80071770 *);
@@ -3037,9 +3037,9 @@ u8 *func_80054EBC(u8 *p)
         case 0x21:
             a = *p++;
             if (*p == 1) {
-                D_800BCEF8[a].f14 = &D_800B20D4;
+                D_800BCEF8[a].f14 = &scriptActorPreset1;
             } else if (*p == 2) {
-                D_800BCEF8[a].f14 = &D_800B20FC;
+                D_800BCEF8[a].f14 = &scriptActorPreset2;
             } else {
                 D_800BCEF8[(u8)a].f14 = &D_800BCF24[D_800BCF00[(u8)a].f3];
             }

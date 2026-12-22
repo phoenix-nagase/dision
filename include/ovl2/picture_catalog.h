@@ -5,7 +5,7 @@
 
 typedef struct {
     short fileId, resourceId;
-    u8 f4, f5, category, f7;
+    u8 f4, icon, category, f7;
 } PictureRecord;
 
 typedef struct {
@@ -19,6 +19,7 @@ extern BriefingPages briefingPages[6];
 extern PictureRecord pictureRecords[176];
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(PictureRecord, icon) == 5, "menu icon index");
 _Static_assert(sizeof(PictureRecord) == 8, "picture record stride");
 _Static_assert(__builtin_offsetof(PictureRecord, category) == 6, "picture category");
 _Static_assert(sizeof(BriefingPages) == 20, "briefing page set stride");

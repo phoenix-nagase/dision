@@ -146,7 +146,7 @@ split: $(CONFIG)
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
-ACE3_G0 := gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma pad_dispatch pad_serial pad_reply pad_steps gpu_ports cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
+ACE3_G0 := mission_groups actor_motion actor_shuffle actor_presets gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma pad_dispatch pad_serial pad_reply pad_steps gpu_ports cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
            libspu_s_m_util libspu_s_srmp libspu_s_sra libspu_s_srd libspu_s_srv \
@@ -277,6 +277,8 @@ $(BUILD)/sdk_atan.inc: scripts/angle_tables.py
 # C goes through the period toolchain: cpp -> cc1 -> maspsx -> gas. maspsx
 # stands in for Sony's ASPSX (its delay-slot nops, load-delay nops and macro
 # expansions).
+$(BUILD)/src/ovl2/menu_icons.c.o $(BUILD)/src/ovl2/picture_catalog.c.o $(BUILD)/src/ovl2/picture_copy.c.o: src/ovl2/picture_catalog.inc
+
 $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx.py
 	@mkdir -p $(dir $@)
 	@$(if $(SYNTAX_CHECK),$(SYNTAX_CHECK) $<)

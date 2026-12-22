@@ -3333,12 +3333,12 @@ void func_80042938(void)
 
 void func_80042B20(Unk80063E4C *arg0)
 {
-    Unk800B1FC4 *r = &D_800B1FC4[D_800BCEA8];
+    MissionActorGroup *r = &missionActorGroups[D_800BCEA8];
     u8 m;
 
     func_80042BF4();
     if (!(func_8006CB30() & 0x240)) {
-        m = r->f0;
+        m = r->mode;
         if (m == 0 || m == 1) {
             func_80042D98(arg0);
         } else if (m == 2 || m == 3) {

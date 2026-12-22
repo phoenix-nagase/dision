@@ -64,6 +64,6 @@ extern Unk800C6D80 objectLinks[64];
 extern u8 objectCountdowns[64];
 extern s32 D_800C6FD0[64];
 extern Unk800C6ED0 *D_800C6ED0[64];
-extern Unk800B1FC4 D_800B1FC4[];
+extern MissionActorGroup missionActorGroups[24];
 
 #endif /* ACE3_VARIABLES_H */

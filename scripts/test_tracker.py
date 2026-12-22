@@ -23,7 +23,14 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(bss["main/vab_tables"], 130)
         self.assertEqual(bss["main/vab_selection"], 9)
         self.assertEqual(bss["main/voice_selection"], 26)
-        self.assertEqual(cats["nonasset"]["total_data"], 490417 - (2 + 3 + 2))
+        # The four pairs and six triples end at 800B20D2, two bytes
+        # before the first script preset. Exclude this alignment too.
+        data = {u["name"]: part["size"] for u in self.raw["units"]
+                for part in u["sections"] if part["name"] == ".data"}
+        self.assertEqual(data["ace3/actor_shuffle"], 10)
+        for unit in ("menu_icons", "picture_catalog", "picture_copy"):
+            self.assertEqual(data["ovl2/" + unit], 1560)
+        self.assertEqual(cats["nonasset"]["total_data"], 490417 - (2 + 3 + 2) - 2)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])

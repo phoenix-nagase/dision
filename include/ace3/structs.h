@@ -1204,7 +1204,7 @@ typedef struct {
 typedef struct {
     s32 f0;
     s32 f4;
-    char pad8[4];
+    s32 f8;
     s32 fC;
     s32 f10;
     u16 f14;
@@ -1254,7 +1254,7 @@ typedef struct {
 typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; Unk80071770 f8; } Unk80050FA8;
 
 
-typedef struct { u8 f0; char pad1; u8 f2[2]; } Unk800B1FC4;
+typedef struct { u8 mode, reserved, slots[2]; } MissionActorGroup;
 
 /* Byte offsets from the selected mission block. */
 typedef struct {

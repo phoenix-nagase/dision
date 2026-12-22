@@ -1103,6 +1103,19 @@ Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The qu
 
 ### Picture catalog and briefing pages
 
+The menu, viewer and a third block at 80111C10 have identical
+1560-byte catalogs. They retain separate storage. The menu reads
+the icon at byte 5 from the copy beginning at 80109D90. The viewer
+reads the same field in its own copy. No reader has been identified
+for the third copy. The tables describe resources and contain no
+image payloads.
+
+The save menu has its own pointers to mission text. Mission indices
+19, 49 and 60 share a label. They map to the same faction index, 5.
+The two-entry difficulty table reuses the first two pointers of the
+four-entry table. A host should resolve the pointers against the
+save menu string pool independently of the record viewer.
+
 Overlay 2 reads 176 eight-byte records at 8010B400. The first two
 halfwords are the file and resource IDs. Byte 6 selects the category.
 Only records 8 through 25 use category 10. The viewer uses the record
@@ -3304,3 +3317,22 @@ Only after the third product does the routine replace the five
 control words, packing consecutive signed halfwords in row order.
 Preserve that multiplication order and the intermediate GTE rounding
 when implementing the operation on a host.
+
+
+## Mission actors and formation positions
+
+The mission and variant choose one of 24 rows at 800B1FC4. Each
+row provides the mode and two object slots. A zero slot skips the
+object. Preserve the order of the slots. Some rows activate slot
+four before slot two. Difficulty selects both a pitch base and a
+shift. The last shift is 10, skipping 9.
+
+The position picker chooses one of two groups of three X/Z pairs,
+then draws one index for both axes. A separate formation routine
+finds the nearest of three centers with worldDistance and uses that
+center for all four corner offsets. Script command 0x21 selects
+one of two overrides or falls back to the object's normal parameters.
+
+At 80045148, maxAxisAngle uses the greater absolute X or Y value
+as the first argument to angleAtan2, keeps Z signed and returns
+the absolute result. The neighboring routine uses radial distance.
