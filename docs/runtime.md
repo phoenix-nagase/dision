@@ -2267,3 +2267,18 @@ before squaring. The command duration is a signed divisor and must be
 nonzero. At 801009AC each of 48 points consumes six random draws.
 Horizontal offsets use independent angles and radii, round toward
 zero, then move another 384 units away from the axis, positive at zero.
+
+### Controller command transactions
+
+Both boot and game reject a busy port before replacing the phase,
+callbacks or alignment pointer. The six-byte alignment remains owned
+by the caller through the receive callback. For each actuator the
+receiver counts matching slots and checks byte 2 of its five-byte
+descriptor, treating zero as a minimum of one. Insufficient slots
+become FF, and slots outside the actuator range keep their prior
+mapping. Completion sets phase FE even for an empty actuator list.
+
+The mode and lock inputs are stored as bytes. Compare the low mode
+byte to the port's current offset. Phase 2 sends those two bytes,
+while phase 3 sends all six mapping bytes. Boot and game use different
+command and length offsets in the port.
