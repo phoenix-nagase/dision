@@ -1699,7 +1699,44 @@ void func_80102BFC(void)
     func_8002DB4C(0x64);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80102D1C);
+typedef struct {
+    char pad0[0x126C];
+    POLY_FT4 quad;
+} MapQuadBuffer;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(MapQuadBuffer, quad) == 0x126C, "map quad");
+_Static_assert(__builtin_offsetof(Unk80112DAC, f84) == 0x84, "map rows");
+#endif
+
+void func_80102D1C(void)
+{
+    int i;
+    MapQuadBuffer *e;
+
+    MAP_VIEW->f8C = (s16)MAP_VIEW->f9C8->f4;
+    MAP_VIEW->f84 = MAP_VIEW->f9C8->fC;
+    MAP_VIEW->f88 = 0;
+    for (i = 0; i < 2; i++) {
+        e = (MapQuadBuffer *)((Ovl2Gs *)D_80112DC4)->f38[i];
+        e->quad.x0 = 0x20;
+        e->quad.y0 = 0x12C;
+        e->quad.x1 = 0x120;
+        e->quad.y1 = 0x12C;
+        e->quad.x2 = 0x20;
+        e->quad.y2 = MAP_VIEW->f84 * 0x18 + 0x12C;
+        e->quad.x3 = 0x120;
+        e->quad.y3 = MAP_VIEW->f84 * 0x18 + 0x12C;
+        e->quad.u0 = 0;
+        e->quad.v0 = MAP_VIEW->f86 * 0xC;
+        e->quad.u1 = 0xFF;
+        e->quad.v1 = MAP_VIEW->f86 * 0xC;
+        e->quad.u2 = 0;
+        e->quad.v2 = MAP_VIEW->f86 * 0xC + (MAP_VIEW->f84 * 0xC - 2);
+        e->quad.u3 = 0xFF;
+        e->quad.v3 = MAP_VIEW->f86 * 0xC + (MAP_VIEW->f84 * 0xC - 2);
+    }
+}
 
 void func_80102E78(void) {
     char *q;
