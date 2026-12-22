@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 787940,
+"matched_code": 787972,
 "total_data": 1230092,
 "matched_data": 433888,
 "total_functions": 3049,
-"matched_functions": 2574,
+"matched_functions": 2575,
 "complete_code": 64068,
 "complete_data": 108285,
 "total_units": 435,
 "complete_units": 220,
-"fuzzy_match_percent": 80.5730530104712,
-"matched_code_percent": 80.5730530104712,
+"fuzzy_match_percent": 80.5763252617801,
+"matched_code_percent": 80.5763252617801,
 "matched_data_percent": 35.27280886307691,
-"matched_functions_percent": 84.42112167923909,
+"matched_functions_percent": 84.45391931780912,
 "complete_code_percent": 6.55145615183246,
 "complete_data_percent": 8.803000100805468
 },
@@ -2333,16 +2333,16 @@
 {
 "name": "main/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 29.245283018867923,
+"fuzzy_match_percent": 29.505530253741053,
 "total_code": 12296,
-"matched_code": 3596,
-"matched_code_percent": 29.245283018867923,
+"matched_code": 3628,
+"matched_code_percent": 29.505530253741053,
 "total_data": 488,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 60,
-"matched_functions": 36,
-"matched_functions_percent": 60.0,
+"matched_functions": 37,
+"matched_functions_percent": 61.666666666666664,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2607,9 +2607,9 @@
 }
 },
 {
-"name": "func_80127054",
+"name": "gpuDrawModeWord",
 "size": 32,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148692052
 }
@@ -40125,19 +40125,19 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 34264,
+"matched_code": 34296,
 "total_data": 637901,
 "matched_data": 242501,
 "total_functions": 367,
-"matched_functions": 244,
+"matched_functions": 245,
 "complete_code": 12908,
 "complete_data": 25959,
 "total_units": 139,
 "complete_units": 75,
-"fuzzy_match_percent": 44.056987090469576,
-"matched_code_percent": 44.056987090469576,
+"fuzzy_match_percent": 44.09813300416602,
+"matched_code_percent": 44.09813300416602,
 "matched_data_percent": 38.015460079228596,
-"matched_functions_percent": 66.4850136239782,
+"matched_functions_percent": 66.7574931880109,
 "complete_code_percent": 16.597232937303914,
 "complete_data_percent": 4.069440242294651
 }

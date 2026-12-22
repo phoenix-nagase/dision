@@ -1985,7 +1985,8 @@ it inserts the caller's table address, queues 64 bytes and caches the
 resulting drawing environment.
 
 ACE3 uses the same packet contents at 800BBA24 and 800BBA10 respectively.
-Its draw-mode builder at 800A9448 keeps page bits 0–8 and 11. Dithering
+The draw-mode builders at 80127054 and 800A9448 keep page bits 0–8
+and 11. Dithering
 sets bit 9 and drawing into the display area sets bit 10. The command
 byte is E1.
 
@@ -2009,6 +2010,11 @@ advances the CLUT by 64 modulo eight columns and the page every other
 column. Screen height is twice the texture height minus one. Empty slots
 consume no packet space. Layout 9 uses the separate VRAM copy path.
 The following 30 four-byte rectangles at 800B0488 feed 8002D560.
+In the sprite path at 8002CE70, bit 4 at layout offset 0x0F enables an
+extra sprite after at least one slot has drawn. A nonzero selector at
+800BCE8E chooses the rectangle using a one-based index. No bounds check
+precedes the table access. A port should validate the selector before
+looking up the rectangle.
 
 The 512 signed pitch adjustments at 800B0500 run from -1113 through
 zero at index 256 to 2326. The caller clamps to the table before adding
