@@ -31,7 +31,7 @@ extern char D_800C7EC8[8];   /* cd_result_ready */
 extern char D_800C7EC0[8];   /* cd_result_sync */
 extern volatile unsigned int *D_800B6554;   /* cd_rom_delay_reg */
 extern volatile unsigned short *D_800B6534;   /* cd_spu_regs */
-extern int D_800B6504;   /* cd_test_parmnum */
+extern int cdParameterCount[32];
 int func_800A34B8(void);   /* getintr */
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_bios", D_80024D00);
@@ -139,7 +139,7 @@ int CD_getsector(int a0, int a1)
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_getsector2);
 
 void CD_set_test_parmnum(int value) {
-    D_800B6504 = value;
+    cdParameterCount[0x19] = value;
 }
 
 /* callback */

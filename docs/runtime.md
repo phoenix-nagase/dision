@@ -162,6 +162,20 @@ Both programs call `tryCdInit` up to five times in `CdInit`. Each attempt
 calls `CD_initvol` only if `CD_init` returned zero. Both calls must return
 zero for the helper to report success (1).
 
+## CD command handling
+
+Both copies of LIBCD try a command up to four times. When a position is
+supplied for command 3, 6, 21, 22 or 27, the wrapper sends Setloc first
+with the sync callback disabled. A failed Setloc skips the requested
+command on that attempt. The wrapper restores the callback before the
+requested command and again on exhaustion.
+
+The BIOS indexes the ready-reset table and reads the parameter count
+0x100 bytes beyond that entry. Use the separate `cdParameterCount` array
+on a host. Its entry for Test (0x19) is writable through
+`CD_set_test_parmnum`. Command IDs from 0x1C and interrupt IDs from 7
+use a fallback distinct from the shared placeholder in the name tables.
+
 ## Controller polling and DMA callbacks
 
 The boot routine at `80134A2C` and ACE3 routine at `8009BA54` check bit 0
