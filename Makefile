@@ -356,6 +356,9 @@ verify: $(EXE) $(PROGRAM_EXES)
 ## progress: report how much is real C rather than included assembly
 progress:
 	@$(PYTHON) tools/progress.py $(REGION)
+ifeq ($(REGION),jpn1)
+	@$(PYTHON) scripts/tracker.py --live
+endif
 
 ## diff: show where the rebuilt images diverge
 diff: $(IMAGE) $(PROGRAM_EXES)
