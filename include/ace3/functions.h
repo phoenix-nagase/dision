@@ -431,7 +431,6 @@ extern void func_80089D70(int *base);
 extern int func_80089E48(void *);
 extern void func_80089ED8(int *flags);
 extern void func_8008B178(void *);
-extern int func_8008F950(int, int, int);
 extern void copyEffectParams(void *);
 void func_80090148(s32 *);
 u_long *func_80090A74(Unk80090A74 *, u_long *, u_long *);

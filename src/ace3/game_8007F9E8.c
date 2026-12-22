@@ -7594,7 +7594,52 @@ void func_8008F1B8(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008F580);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008F950);
+u_long *func_8008F950(u_long *ot, u_long *buf, u_long *a2)
+{
+    int t;
+    u_long next;
+    u_long *p;
+    u_long *q;
+    int x;
+
+    t = (D_800BCE60->f4 == 0) << 8;
+    p = buf + 2;
+    buf[0] = ((u_long)p << 8 >> 8) | 0x01000000;
+    buf[1] = 0xE6000001;
+    if (a2 != 0) {
+        q = buf + 5;
+        x = (t + 0x100) & 0x100;
+        buf[2] = ((u_long)q << 8 >> 8) | 0x02000000;
+        p[1] = (x << 11) | 0xE5000000;
+        p[2] = 0;
+    } else {
+        q = p;
+    }
+    for (x = 0; x < 0x140; x += 0x100) {
+        next = (u_long)(q + 6);
+        q[0] = ((next << 8) >> 8) | 0x05000000;
+        q[1] = getTPage(2, 0, x, t) | 0xE1000200;
+        q[2] = 0x66838383;
+        q[3] = x;
+        *(u16 *)&q[4] = 0;
+        q[5] = 0xF00100;
+        q += 6;
+    }
+    p = q;
+    if (a2 != 0) {
+        t = *a2;
+        q[0] = 0x02000000;
+        q[2] = 0;
+        x = t & 0x7FF;
+        t = (u_long)t << 5 >> 21;
+        q[1] = x | (t << 11) | 0xE5000000;
+        q += 3;
+    } else {
+        p = q - 6;
+    }
+    addPrims_l(ot, buf, p, next);
+    return q;
+}
 
 u_long *func_8008FAA8(u_long *ot, u_long *buf, u_long *a2, int a3)
 {
@@ -7788,7 +7833,7 @@ void func_8008FFAC(int *arg)
         D_800BCE60->f3AE = f;
     }
     if (f & 1) {
-        p[1] = func_8008F950(p[0] - 4, p[1], 0);
+        p[1] = (int)func_8008F950((u_long *)p[0] - 1, (u_long *)p[1], 0);
     }
     if (f & 6) {
         ((int *)D_800BCF90)[0x172] |= 1;
