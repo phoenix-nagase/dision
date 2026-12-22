@@ -45,7 +45,7 @@ u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
 Unk800BCBB4 *D_800BCBB4;
-extern Unk6570 queuedSounds[32];
+extern QueuedSound queuedSounds[32];
 unsigned char D_800BCE98;
 unsigned char D_800BCE99;
 unsigned char D_800BCEA0;
@@ -71,6 +71,7 @@ const char *cdArchiveNames[4] = {
 const char cdRingCursor[16] = "      %08x\n";
 
 #include "psyq/libcd.h"
+#include "psyq/stdio.h"
 
 extern void func_8002B428(void);
 extern s32 stepCdStop(void *);
@@ -380,7 +381,24 @@ int resetCdCommand(int mode)
     return CdControl(cmd, 0, (u_char *)D_800BCBA8->result) != 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002ACD4);
+s32 func_8002ACD4(const char **names, s32 count, char *locations, char *lengths)
+{
+    CdlFILE file;
+    s32 i;
+
+    for (i = 0; i < count;) {
+        if (!CdSearchFile(&file, (char *)names[i])) {
+            printf(cdMissingFile, names[i]);
+            return -1;
+        }
+        i++;
+        *(CdlLOC *)locations = file.pos;
+        locations += sizeof(CdlLOC);
+        *(u_long *)lengths = file.size;
+        lengths += sizeof(u_long);
+    }
+    return 1;
+}
 
 s32 func_8002AD90(s32 sectors, char *location, void *dest)
 {
@@ -393,8 +411,6 @@ s32 func_8002AD90(s32 sectors, char *location, void *dest)
     CdReadSync(0, result);
     return 1;
 }
-
-#include "psyq/stdio.h"
 
 /* The two copies of the disc index, read into the buffer at D_800BCBB8. */
 typedef struct {
@@ -428,7 +444,6 @@ s32 func_8002AE0C(void)
         CdIndexEntry *second;
     } Cds;
 #define CDS ((Cds *)D_800BCBA8)
-    s32 func_8002ACD4(const char **, s32, char *, char *);
     char *loc;
     CdIndexEntry *e;
     s32 n;
@@ -744,7 +759,89 @@ int func_8002B718(unsigned char *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B760);
+void func_8002B760(u8 *subheader)
+{
+    Unk8002B9EC *sector;
+    s32 *slot;
+    s32 *src;
+    s32 *dst;
+    s32 *header;
+    s32 *payload;
+    s32 dataWords;
+    s32 headerWords;
+    s32 i, j;
+
+    sector = (Unk8002B9EC *)D_800BCBB4->f2C;
+    if (sector->f0 == 2 || sector->f0 == 4) {
+        return;
+    }
+    CdGetSector(sector, D_800BCBB4->headerWords);
+    if (sector->f0 != 1) {
+        sector->f0 = 0;
+        return;
+    }
+    if (D_800BCBB4->f24 != sector->f6) {
+        if (sector->sectorIndex != 0) {
+            return;
+        }
+        D_800BCBB4->f2C = D_800BCBB4->f1C;
+        D_800BCBB4->f30 = D_800BCBB4->f20;
+        slot = D_800BCBB4->f2C;
+        /* Keep the sectors of a frame contiguous in the ring. */
+        if (D_800BCBB4->f18 + sector->f2 > D_800BCBB4->count) {
+            sector->f0 = 4;
+            D_800BCBB4->f1C = D_800BCBB4->headers;
+            D_800BCBB4->f18 = 0;
+            D_800BCBB4->f20 = D_800BCBB4->payloads;
+            D_800BCBB4->f2C = D_800BCBB4->f1C;
+            D_800BCBB4->f30 = D_800BCBB4->f20;
+            slot = D_800BCBB4->f2C;
+            if (*(u8 *)slot == 2) {
+                return;
+            }
+        }
+        D_800BCBB4->f24 = sector->f6;
+        if ((s32 *)sector != slot) {
+            src = (s32 *)sector;
+            dst = slot;
+            sector = (Unk8002B9EC *)D_800BCBB4->f1C;
+            for (i = 0; i < D_800BCBB4->headerWords; i++) {
+                *dst++ = *src++;
+            }
+        }
+    } else if (D_800BCBB4->f28 + 1 != sector->sectorIndex) {
+        return;
+    }
+    dataWords = D_800BCBB4->payloadWords;
+    headerWords = D_800BCBB4->headerWords;
+    D_800BCBB4->f28 = sector->sectorIndex;
+    CdGetSector(D_800BCBB4->f30, dataWords);
+    if (D_800BCBB4->f28 + 1 == sector->f2) {
+        header = D_800BCBB4->f1C;
+        payload = D_800BCBB4->f20;
+        /* Mark the whole frame ready after its last sector arrives. */
+        for (j = 0; j < sector->f2; j++) {
+            *(u8 *)header = 2;
+            header += headerWords;
+            payload += dataWords;
+        }
+        D_800BCBB4->f34++;
+        D_800BCBB4->f18 += sector->f2;
+        if (D_800BCBB4->f18 >= D_800BCBB4->count) {
+            D_800BCBB4->f18 = 0;
+            D_800BCBB4->f1C = D_800BCBB4->headers;
+            D_800BCBB4->f20 = D_800BCBB4->payloads;
+        } else {
+            D_800BCBB4->f1C = header;
+            D_800BCBB4->f20 = payload;
+        }
+        D_800BCBB4->f2C = D_800BCBB4->f1C;
+        D_800BCBB4->f30 = D_800BCBB4->f20;
+    } else {
+        D_800BCBB4->f2C += headerWords;
+        D_800BCBB4->f30 += dataWords;
+    }
+}
 
 s32 func_8002B9EC(u_int **data, Unk8002B9EC **header)
 {
@@ -1460,7 +1557,61 @@ s32 func_8002CD24(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002CE70);
+u_long *func_8002CE70(u_long *ot, u_long *out)
+{
+    u_long *func_8002D560(u_long *, u_long *, s32);
+    InputLayout *e;
+    SPRT *sprite;
+    s32 drawn, i;
+    s32 frame, q, palette, page;
+    s16 v;
+
+    drawn = 0;
+    e = &D_800B03AC[D_800BCE88->f0];
+    if (D_800BCE88->f0 == 0 && D_800BCE60->sceneIndex == 2 && (D_800BCE54->f0 & 1)) {
+        return out;
+    }
+    for (i = 0; i < 3; i++) {
+        if (D_800BCE88->input.slots.held[i] != 0) {
+            frame = D_800BCE88->input.slots.held[i] - 1;
+            q = frame / e->rows;
+            v = frame % e->rows * e->height;
+            drawn++;
+            setSprt((SPRT *)out);
+            palette = (q & 7) << 6;
+            page = q >> 1;
+            sprite = (SPRT *)out;
+            setSemiTrans((SPRT *)out, e->semi);
+            sprite->r0 = e->r;
+            sprite->g0 = e->g;
+            sprite->b0 = e->b;
+            sprite->x0 = e->x;
+            sprite->y0 = e->y[i];
+            sprite->u0 = 0;
+            sprite->w = e->width;
+            sprite->h = e->height;
+            if (D_800BCE88->f0 == 6 && i == 1) {
+                sprite->h = 0x8A;
+            }
+            D_800BCE88->f1E = 0x4A16;
+            sprite->clut = palette + 0x4A16;
+            sprite->v0 = v;
+            addPrim(ot, sprite);
+            out = (u_long *)(sprite + 1);
+            setlen(out, 1);
+            ((DR_TPAGE *)out)->code[0] =
+                (((u16)D_800BCE88->f1C + page) & 0x9FF) | 0xE1000200;
+            addPrim(ot, out);
+            out = (u_long *)((DR_TPAGE *)out + 1);
+        }
+    }
+    if ((e->flags & 0x10) && drawn > 0) {
+        if (D_800BCE8E != 0) {
+            out = func_8002D560(ot, out, D_800BCE8E - 1);
+        }
+    }
+    return out;
+}
 
 u_long *func_8002D10C(u_long *ot, u_long *prim)
 {
@@ -2482,13 +2633,21 @@ void func_8002F254(void)
     D_800BCE98 = 0;
     D_800BCE99 = 0;
     for (i = 0; i < 32; i++) {
-        queuedSounds[i].a = 0xFF;
-        queuedSounds[i].b = 0xFF;
-        queuedSounds[i].c = -1;
+        queuedSounds[i].sound = 0xFF;
+        queuedSounds[i].voice = 0xFF;
+        queuedSounds[i].frames = -1;
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F294);
+void func_8002F294(s32 delay, s32 sound)
+{
+    QueuedSound *p = &queuedSounds[D_800BCE99];
+    s16 *frames = &p->frames;
+
+    *frames = delay;
+    p->sound = sound;
+    D_800BCE99 = (D_800BCE99 + 1) & 31;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F2CC);
 

@@ -11,6 +11,7 @@ extern volatile unsigned int *gpuOtcBlock;
 extern volatile unsigned int *gpuOtcControl;
 extern volatile unsigned int *gpuDmaPriority;
 
+extern unsigned char gpuControlBytes[256];
 extern volatile int gpuQueueIn;
 extern volatile int gpuQueueOut;
 

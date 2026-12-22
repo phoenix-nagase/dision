@@ -1061,8 +1061,6 @@ int drawStatChart(int p)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800F8AC4);
-
 extern int func_800FEBB8(int, int, int, int);
 
 /* The two pick lists in the menu record's padding: for each, the shown and
@@ -1088,6 +1086,39 @@ _Static_assert(__builtin_offsetof(Ovl2Pick, spritesB) == 0x68, "second sprite ba
 _Static_assert(__builtin_offsetof(Ovl2Pick, modes) == 0xB8, "pick draw modes");
 _Static_assert(__builtin_offsetof(Ovl2Pick, side) == 0x118, "pick side");
 #endif
+
+void func_800F8AC4(void)
+{
+    int i;
+    int j;
+    SPRT *p;
+
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            p = &PICK->spritesA[i][j];
+            setSprt(p);
+            setSemiTrans(p, 1);
+            p->r0 = 0x80;
+            p->g0 = 0x80;
+            p->b0 = 0x80;
+            p->w = 0x30;
+            p->h = 0x58;
+            p->clut = 0xA18;
+
+            p = &PICK->spritesB[i][j];
+            setSprt(p);
+            setSemiTrans(p, 1);
+            p->r0 = 0x80;
+            p->g0 = 0x80;
+            p->b0 = 0x80;
+            p->w = 0x30;
+            p->h = 0x58;
+            p->clut = 0xA58;
+
+            SetDrawMode(&PICK->modes[i], 0, 0, 0x4C, 0);
+        }
+    }
+}
 
 /* Step of the two pick lists: settle a finished scroll, switch sides, start
  * a scroll up or down, then light the arrows. */
@@ -1545,7 +1576,6 @@ void func_800F9EC8(void)
 extern int func_800FE8D8(int, unsigned int);
 extern int defaultStageOption(int, unsigned, int);
 extern int func_800FE9C0(int, unsigned int, int);
-extern short D_801127AC[][6];
 
 /* State step: when slot 6 is idle, f2 == 1 fills in the two pick lists and
  * f2 == 2 tears the screen down; otherwise fade the palette. */
@@ -1573,7 +1603,7 @@ void func_800FA4E4(void)
         }
         if (OVL2_MN->f2 == 2) {
             func_8002C6A8(0, 0);
-            if (D_801127AC[OVL2_CX->f38C][0] != -1 && !(OVL2_CX->f96C & 0x10)) {
+            if (mapTracks[OVL2_CX->f38C].id != -1 && !(OVL2_CX->f96C & 0x10)) {
                 func_800DEBB8(0, 5);
                 func_800DEBB8(0, 6);
                 func_800DEB5C(0, 7, 0, 0, 0x1F0, 0);
@@ -1692,7 +1722,6 @@ void func_800FAA48(void)
 }
 
 extern int func_800F78B0(void);
-extern void func_800F8AC4(void);
 /* Three bar values scaled by 38/15 and a byte copied to the selection. */
 u8 cardPanelStats[16][4] = {
     {5, 13, 6, 0}, {8, 12, 4, 0},

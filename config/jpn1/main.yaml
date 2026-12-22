@@ -201,6 +201,7 @@ segments:
       - [0x16618, data]
       - [0x72DD8, .data, boot_item_tables]
       - [0x72ED8, data]
+      - [0x72F28, .data, gpu_environment]
       - [0x72FC0, .data, gpu_order_packets]
       - [0x72FFC, .data, gpu_display_ranges]
       - [0x7302C, .data, gpu_ports]
@@ -251,6 +252,8 @@ segments:
       - {start: 0x74F88, type: .bss, vram: 0x80194FF0, name: boot_sector}
       - {start: 0x74F88, type: .bss, vram: 0x801957F0, name: game_801233E8}
       - {start: 0x74F88, type: bss, vram: 0x801C9D00, name: sdk_bss}
+      - {start: 0x74F88, type: .bss, vram: 0x801C9D48, name: gpu_control}
+      - {start: 0x74F88, type: bss, vram: 0x801C9E48, name: after_gpu_control}
       - {start: 0x74F88, type: .bss, vram: 0x801C9E50, name: gpu_queue}
       - {start: 0x74F88, type: .bss, vram: 0x801CB650, name: console_buffer}
       - {start: 0x74F88, type: .bss, vram: 0x801CB670, name: cd_results}

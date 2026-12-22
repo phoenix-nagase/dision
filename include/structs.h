@@ -6,10 +6,19 @@
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 
+/* One entry of a background-music list. */
+typedef struct Track {
+    s16 id;
+    s16 fade;
+    s16 time;
+    s16 skip;
+    struct Track *next;
+} Track;
+
 /* The header func_8002B9EC hands func_800572C8 with a frame's data. */
 typedef struct {
     u8 f0;
-    char pad1;
+    u8 sectorIndex;
     u8 f2;
     char pad3[3];
     u16 f6;

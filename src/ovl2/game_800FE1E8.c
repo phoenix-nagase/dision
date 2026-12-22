@@ -2839,17 +2839,13 @@ void func_80106780(void)
     func_80103854();
 }
 
-extern unsigned char D_801127AC[];
-typedef struct { short f0, f2; } Pair;
-extern Pair D_80112AAC[];
-
 /* PROTO: early zero, final void call has no result. */
 int func_801067B0(void)
 {
     short t;
 
     t = *(short *)(D_800BCE60 + 0x38C);
-    if (*(short *)(D_801127AC + t * 12) == -1) {
+    if (mapTracks[t].id == -1) {
         ((Unk80112DC4_84 *)D_80112DC4)->f84 += 1;
         return 0;
     }
@@ -2857,12 +2853,12 @@ int func_801067B0(void)
     func_80105F04();
     func_80105F78();
     func_801020F4();
-    func_800F7514(D_801127AC);
-    if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 1) {
+    func_800F7514(mapTracks);
+    if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 1) {
         func_8002CC44(2, 0, 0);
         func_8002D6E0(((Ovl2Gs *)D_80112DC4)->groundBundle[6]);
     }
-    if (D_80112AAC[*(short *)(D_800BCE60 + 0x38C)].f2 == 0) {
+    if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 0) {
         func_8002CC44(2, 0, 0);
     }
     func_800ECEC8((int *)((Ovl2Gs *)D_80112DC4)->groundBundle[3]);
