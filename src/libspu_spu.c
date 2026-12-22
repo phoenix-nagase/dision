@@ -24,7 +24,7 @@ int _spu_t(int mode, ...);
 extern int D_801948F4;   /* _spu_transMode */
 extern unsigned short D_801948F0;   /* _spu_tsa */
 int _spu_Fw(int a, int b);   /* _spu_write */
-int func_80131D18(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
+void func_80131D18(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
 
 extern int D_801948F8;
 extern int D_801948FC;
@@ -125,7 +125,59 @@ int _spu_init(int hot)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libspu_spu", func_80131D18);
+void func_80131D18(unsigned short *src, unsigned int size)
+{
+    unsigned short *cursor = src;
+    unsigned short saved, control;
+    int n, i;
+    unsigned int polls;
+
+    saved = D_801948D8[0xD7] & 0x7FF;
+    D_801948D8[0xD3] = D_801948F0;
+    _spu_Fw1ts();
+    if (size != 0) {
+        do {
+            n = 0x40;
+            if (size < 0x41)
+                n = size;
+            for (i = 0; i < n; i += 2) {
+                D_801948D8[0xD4] = *cursor++;
+            }
+            control = D_801948D8[0xD5];
+            D_801948D8[0xD5] = (control & 0xFFCF) | 0x10;
+            _spu_Fw1ts();
+            polls = 0;
+            if (D_801948D8[0xD7] & 0x400) {
+                for (;;) {
+                    polls++;
+                    if (polls >= 0xF01) {
+                        printf(D_801232F8, "wait (wrdy H -> L)");
+                        break;
+                    }
+                    if (!(D_801948D8[0xD7] & 0x400))
+                        break;
+                }
+            }
+            _spu_Fw1ts();
+            size -= n;
+            _spu_Fw1ts();
+        } while (size != 0);
+    }
+    control = D_801948D8[0xD5];
+    D_801948D8[0xD5] = control & 0xFFCF;
+    polls = 0;
+    if ((D_801948D8[0xD7] & 0x7FF) != saved) {
+        for (;;) {
+            polls++;
+            if (polls >= 0xF01) {
+                printf(D_801232F8, "wait (dmaf clear/W)");
+                break;
+            }
+            if ((D_801948D8[0xD7] & 0x7FF) == saved)
+                break;
+        }
+    }
+}
 
 void _spu_FiDMA(void)
 {

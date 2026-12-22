@@ -2969,7 +2969,26 @@ sets the flag at +4 once it goes negative. The blocking path has its
 own counter and waits at most 121 vertical blanks. It returns 1 even
 on timeout, so the flag matters.
 
-The resident GPU poll at 800AA58C samples the queue distance modulo
+The boot and resident GPU polls at 80128198 and 800AA58C sample the queue distance modulo
 64 before servicing the queue. A busy DMA engine or a GPU that cannot
 accept commands makes an empty queue report 1. Blocking mode drains
 the queue and waits for both devices, returning -1 on timeout.
+
+## CD and sound transfer callbacks
+
+The boot program's CD DMA handler at 8012C1E0 advances the buffer in
+words and decrements the sector count. On the last sector it restores
+the ready handler, optionally restores the data handler, then issues
+a blocking pause before restoring the sync handler and signaling
+completion. The resident handler at 800A5840 issues an asynchronous
+pause and tracks that state separately.
+
+The boot sound writer at 80131D18 takes a byte count, sends halfwords
+and triggers the transfer every 64 bytes or at the end of a shorter
+chunk. An odd byte count still reads a full last halfword. A port
+should ensure that the source has room for this read. A busy timeout
+prints a diagnostic and continues to cleanup.
+
+The resident address helper at 8009FB28 rounds up when the SPU memory
+mode requires alignment. Index -1 returns the shifted 16-bit value.
+Index -2 returns the adjusted byte address. Neither writes a register.

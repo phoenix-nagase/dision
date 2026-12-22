@@ -14,7 +14,22 @@ extern CdReadState cdReadState;
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", func_8012BF68);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", func_8012C1E0);
+/* DMA completion advances the buffer and restores callbacks after the last sector. */
+void cdReadDmaComplete(void)
+{
+    cdReadState.buf += cdReadState.sectsize;
+    cdReadState.remain = cdReadState.remain - 1;
+    cdReadState.pos = cdReadState.pos + 1;
+    if (cdReadState.remain == 0) {
+        CdReadyCallback(cdReadState.oldready);
+        if (cdReadModeFlags & 1)
+            CdDataCallback(cdReadState.olddata);
+        CdControlB(9, 0, 0);
+        CdSyncCallback(cdReadState.oldsync);
+        if (cdReadCompletion)
+            cdReadCompletion(2, cdReadState.result);
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", func_8012C2B4);
 

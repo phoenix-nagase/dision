@@ -631,7 +631,60 @@ s32 func_8006E908(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006EA88);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006EC70);
+/* Fixed-coefficient counterpart of func_8006EA88. */
+s32 func_8006EC70(s32 y, s32 *low, s32 *mid, s32 *high)
+{
+    s32 minY, lowAtMinY, highAtMinY, lowAtZero, highAtZero, maxAtZero, midAtZero;
+    s32 height, factor, highRange, lower, slope, curve, linear;
+    s32 upper, cap, quarter, offset;
+
+    minY = -50000;
+    lowAtMinY = 0x3B000;
+    highAtMinY = 0x52000;
+    lowAtZero = 0xD000;
+    highAtZero = 0x59000;
+    maxAtZero = 0x57000;
+    midAtZero = 0x1E000;
+
+    height = y >> 12;
+    if (height > 0) {
+        height = 0;
+    }
+    if (height < minY) {
+        height = minY;
+    }
+
+    factor = (-((height - minY) << 14)) / minY;
+    highRange = highAtZero - highAtMinY;
+    upper = highRange * factor;
+    lower = angleSinTable[((factor * 5) >> 3) & 0x3FFF] * (highRange >> 2);
+    lower >>= 13;
+    upper = ((upper >> 14) + highAtMinY) + lower;
+
+    factor = (height * 0x4000) / minY;
+    slope = (lowAtMinY - lowAtZero) >> 2;
+    curve = angleSinTable[(factor >> 1) & 0x3FFF] * slope;
+    linear = slope * factor;
+    lower = curve >> 14;
+    lower = (linear >> 12) + lowAtZero - lower;
+    cap = lower + (maxAtZero - lowAtZero);
+    if (cap < upper) {
+        upper = cap;
+    }
+
+    quarter = minY >> 2;
+    offset = ((height - (minY - quarter)) * 0x1000) / quarter;
+    *low = lower;
+    *high = upper;
+    *mid = (((((lowAtMinY + highAtMinY) >> 1) - midAtZero) >> 2) * factor >> 12) + midAtZero;
+
+    factor = 0x1000 - offset;
+    if (factor > 0x1000) {
+        factor = 0x1000;
+    }
+
+    return factor;
+}
 
 /* The constant direction func_8006EE38 rotates. Declared as an array so its
    address is formed the way retail forms it (as for a local initializer). */

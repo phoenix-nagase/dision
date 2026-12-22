@@ -20,8 +20,9 @@
 /* rtpt with one nop before it. */
 #define gte_rtpt_1() __asm__ volatile("nop\n\trtpt")
 
-/* avsz3 with no padding before it. */
+/* Callers fill the delay before averaging three or four depths. */
 #define gte_avsz3_b() __asm__ volatile("avsz3")
+#define gte_avsz4_b() __asm__ volatile("avsz4")
 
 #define gte_ldv0(r0) __asm__ volatile( \
     "lwc2 $0, 0(%0)\n\tlwc2 $1, 4(%0)" : : "r"(r0))
