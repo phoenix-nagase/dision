@@ -12,7 +12,7 @@ extern char D_800CCDB4[];
 extern unsigned char *D_80112DF8;
 struct S_5C { char pad[0x5C]; unsigned char *f5C; };
 extern u32 panelStreamRequest[3];
-extern unsigned char D_8010A3A8;
+extern u8 recordSelectionIds[20];
 extern int *D_800BCE54;
 extern char D_800CCE10[];
 extern CardHeader *cardHeader;
@@ -37,8 +37,8 @@ extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
 extern void func_800F4B40(char *fmt, ...);
 extern char D_800CC800[], D_800CC80C[], D_800CC810[], D_800CC818[], D_800CC828[];
-extern char *D_8010A3BC[];
-extern char *D_8010A4B0[];
+extern char *recordMissionNames[61];
+extern char *recordGroupNames[6];
 /* D_80112DC4 as func_800E1B48 reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
 typedef struct {
     char pad0[8];
@@ -2932,7 +2932,24 @@ int func_800DBFC4(unsigned char *a)
     return 2;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DC0A0);
+extern int (*optionMenuSteps[3])(u8 *);
+
+void stepOptionMenu(void)
+{
+    Ovl2Dd *p;
+    int r;
+
+    r = optionMenuSteps[OVL2_DD->f140](OVL2_DD->options);
+    if (r == 1)
+        OVL2_DD->f140++;
+    if (r == 2) {
+        p = OVL2_DD;
+        p->optionsDone = 1;
+        p->f140 = 0;
+        func_800DEE08(1, 1, 0, 30);
+        func_800DEDF0(2, 0x1000);
+    }
+}
 
 void initResultsList(void)
 {
@@ -3029,9 +3046,9 @@ void stepResultsList(void)
     func_800F33A8(0xB4, 0xA7);
     func_800F4AE0((int)D_800CC810, D_80112DBC->f3E, 0xD);
     func_800F33A8(0x91, 0xD7);
-    func_800F4AE0((int)D_8010A3BC[D_80112DBC->f0[D_80112DBC->f3F]]);
+    func_800F4AE0((int)recordMissionNames[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0x5E, 0xFD);
-    func_800F4AE0((int)D_8010A4B0[code]);
+    func_800F4AE0((int)recordGroupNames[code]);
     setOverlayTextBlend(1);
     func_800F33A8(0xFD, 0xFB);
     t = r->lastFrames[D_80112DBC->f0[D_80112DBC->f3F]];
@@ -3506,7 +3523,7 @@ void func_800DE078(void)
         if ((*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0) {
             *(int *)((char *)D_80112DC4 + 0x11C) = 1;
             D_800BCE60[0x95F] = 1;
-            D_800BCE60[0x3A8] = D_8010A3A8;
+            D_800BCE60[0x3A8] = recordSelectionIds[0];
         }
     }
     if (*(int *)(D_800BCE60 + 0x12C) & 0x20) {

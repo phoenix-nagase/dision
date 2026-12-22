@@ -1136,6 +1136,17 @@ OpenTMD saves and returns the same primitive count.
 
 The resident word at game state +0x394 starts at 1. The menu offers 0 through 2. Its highlight clamps an out-of-range value locally without necessarily writing it back. Both overlays can restore an unsigned byte from McSaveRecord +0x112. Keep the byte on disk distinct from the word in memory.
 
+The options dispatcher at 800DC0A0 passes the bytes starting at mode
+offset 0x13A to the handler indexed by the word at 0x140. Result 1
+advances the index. Only result 2 sets the completion byte at +1,
+resets the index and starts the transition. The handler can change
+the mode pointer, so writes use the current state after the call.
+
+The record screen indexes 61 mission labels and six group labels.
+Mission slots 19, 49 and 60 share a string. The group list ends at
+0x8010A4C8, where the first non-pointer word is 1. The 20 bytes before
+the mission pointers are a separate copy of the picture selection IDs.
+
 The record menu builds a list of mission indices in ascending order.
 `initRecordPage` includes an index once when any of the four best-rank
 rows has a nonzero byte there. It ignores times and last ranks. The
