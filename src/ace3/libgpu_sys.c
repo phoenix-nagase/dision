@@ -70,7 +70,18 @@ u_int DrawSyncCallback(void (*func)(void))
     return old;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDispMask);
+INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_8002512C);
+extern char D_8002512C[];
+void func_800AAD20(unsigned char *p, int c, unsigned int n);
+
+void SetDispMask(int mask)
+{
+    if (D_800BB964.debug >= 2)
+        D_800BB960(D_8002512C, mask);
+    if (!mask)
+        func_800AAD20((unsigned char *)&D_800BB964.dispenv, -1, sizeof(DISPENV));
+    D_800BB95C->ctl(mask ? 0x03000000 : 0x03000001);
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_80025140);
 extern char D_80025140[];

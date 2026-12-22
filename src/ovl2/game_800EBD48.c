@@ -3346,9 +3346,97 @@ int stepDebriefEvents(void)
     return 1;
 }
 
-#undef REPLAY
+/* recordDebriefEvent supplies colors 0 through 4. The byte shifts below
+ * intentionally wrap before the second diagonal. */
+void *func_800F5388(void *p)
+{
+    Ovl2PrimSrc2 line;
+    DrawModeSrc mode;
+    int i, x, y;
+    short px, py;
+    ReplayMarker *m;
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F5388);
+    px = REPLAY->path[LISTS->time / 4][0];
+    py = 255 - REPLAY->path[LISTS->time / 4][1];
+    for (i = 0; i < 64; i++) {
+        m = &LISTS->markers[i];
+        if (!m->active)
+            return p;
+        x = m->x - px;
+        y = ((255 - m->y) - py) * 2;
+        mode.dfe = 0;
+        mode.dtd = 0;
+        mode.tp = 0;
+        mode.abr = 0;
+        mode.x = 0;
+        mode.y = 0;
+        p = func_800F6CBC(&mode, p, (u_long *)D_80112DC4[2]);
+        if (m->color == 0) {
+            line.r = 255;
+            line.g = 255;
+            line.b = 255;
+        }
+        if (m->color == 1) {
+            line.r = 0;
+            line.g = 0;
+            line.b = 255;
+        }
+        if (m->color == 2) {
+            line.r = 0;
+            line.g = 0;
+            line.b = 0;
+        }
+        if (m->color == 3) {
+            line.r = 255;
+            line.g = 255;
+            line.b = 0;
+        }
+        if (m->color == 4) {
+            line.r = 255;
+            line.g = 0;
+            line.b = 0;
+        }
+        line.abe = 1;
+        line.x0 = x + 80;
+        line.y0 = y + 184;
+        line.x1 = x + 88;
+        line.y1 = y + 200;
+        p = func_800F6DA4(&line, p, (u_long *)D_80112DC4[2]);
+        line.x0 = x + 78;
+        line.x1 = x + 86;
+        p = func_800F6DA4(&line, p, (u_long *)D_80112DC4[2]);
+        line.r <<= 1;
+        line.g <<= 1;
+        line.b <<= 1;
+        line.x0 = x + 79;
+        line.x1 = x + 87;
+        p = func_800F6DA4(&line, p, (u_long *)D_80112DC4[2]);
+        line.abe = 1;
+        line.r >>= 1;
+        line.g >>= 1;
+        line.b >>= 1;
+        line.x0 = x + 80;
+        line.y0 = y + 200;
+        line.x1 = x + 88;
+        line.y1 = y + 184;
+        p = func_800F6DA4(&line, p, (u_long *)D_80112DC4[2]);
+        line.x0 = x + 78;
+        line.x1 = x + 86;
+        p = func_800F6DA4(&line, p, (u_long *)D_80112DC4[2]);
+        line.abe = 1;
+        line.r <<= 1;
+        line.g <<= 1;
+        line.b <<= 1;
+        line.x0 = x + 79;
+        line.x1 = x + 87;
+        p = func_800F6DA4(&line, p, (u_long *)D_80112DC4[2]);
+        mode.abr = 0;
+        p = func_800F6CBC(&mode, p, (u_long *)D_80112DC4[2]);
+    }
+    return p;
+}
+
+#undef REPLAY
 
 void func_800F56D8(void)
 {
