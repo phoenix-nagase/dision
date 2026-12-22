@@ -2231,3 +2231,18 @@ flush. The fade command links a mask change, texture page, full-screen
 tile and mask restore ahead of the previous ordering-table head. Negative
 intensity selects subtractive blending and positive intensity selects
 additive blending. The packet takes the magnitude in all three channels.
+
+### Particle and map quads
+
+- At 80082A3C a failed allocation consumes no random numbers. The first
+  draw sets lifetime and size. One more draw supplies three overlapping
+  eight-bit jitter windows at shifts 0, 3 and 6.
+- At 80085EAC the high half of the animation word is a signed divisor
+  with zero treated as one. The low half selects a 32-pixel tile. The
+  ordering link covers nine payload words for odd blend flags and ten
+  for even flags, including the trailing E1000220 draw command. Pass
+  the original quad to 8008591C after advancing the cursor.
+- Overlay 2 at 80102D1C updates both map buffers at offset 126C.
+  Each row spans 24 screen pixels and 12 texture pixels. The lower
+  texture coordinate stops two pixels short of the next row boundary.
+  Preserve the row origin at view offset 86 across this command.

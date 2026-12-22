@@ -1548,7 +1548,32 @@ void func_800829BC(void *a0, void *a1, int a2)
     func_800827E0(a0, a1, a2);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80082A3C);
+void func_80082A3C(s32 *a, s32 *b)
+{
+    Unk800BCF90_1098 *p;
+    int r;
+    int b0, b1, b2, c;
+
+    p = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    if (p != 0) {
+        r = rand();
+        *(s32 *)p = ((r & 3) + 9) << 16;
+        p->f18 = 0x1C04;
+        p->f1A = (r & 0x3F) + 0x32;
+        r = rand();
+        b0 = b[0];
+        b1 = b[1];
+        b2 = b[2];
+        p->f4 = a[0] + b0 + (((r & 0xFF) - 0x80) << 8);
+        p->f8 = a[1] + b1 + ((((r >> 3) & 0xFF) - 0x80) << 8);
+        c = a[2];
+        p->f10 = b0 >> 10;
+        p->f12 = (b1 >> 10) - 0x90;
+        p->f14 = b2 >> 10;
+        p->f16 = 0x8A;
+        p->fC = c + b2 + ((((r >> 6) & 0xFF) - 0x80) << 8);
+    }
+}
 
 void func_80082B54(int *a0, int *a1, int a2)
 {
@@ -2951,7 +2976,7 @@ void func_800854B8(Unk800854B8 *a0)
     gte_SetRotMatrix(&work->f38);
 }
 
-/* What func_80085C8C and func_800860A4 prepare for func_8008591C: a quad's size, offset and
+/* What func_80085C8C, func_80085EAC and func_800860A4 prepare for func_8008591C: a quad's size, offset and
    centre, and the angle its rotation was last loaded for. */
 typedef struct {
     u_long *f0;
@@ -3161,7 +3186,58 @@ void func_80085C8C(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     func_8008591C(a0, prim);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80085EAC);
+void func_80085EAC(Unk80085C8C *s, SVECTOR *t, int *a2)
+{
+    int v, mode, h;
+    int scaled;
+    POLY_FT4 *p;
+
+    v = *a2;
+    mode = s->fC;
+    p = s->f4;
+    h = v >> 16;
+    v = (s16)v;
+    if (h == 0)
+        h = 1;
+    p->clut = ((mode + 0x104) << 6) | 0x16;
+    scaled = mode != 3 ? v * 6 : v << 3;
+    v = (scaled / h) << 5;
+    h = 0;
+    if (mode >= 2) {
+        if (mode == 3)
+            h = 0x40;
+        else
+            h = 0x20;
+    }
+    *(u_short *)&p->u0 = (h << 8) | v;
+    *(u_short *)&p->u1 = (h << 8) | (v + 0x1F);
+    *(u_short *)&p->u2 = ((h + 0x1F) << 8) | v;
+    *(u_short *)&p->u3 = ((h + 0x1F) << 8) | (v + 0x1F);
+    mode = s->f8;
+    v = s->f60;
+    *(u_long *)&p->r0 = v;
+    if (!(mode & 1)) {
+        p->tpage = ((mode & 3) << 5) | 0x18;
+        *(u_long *)(p + 1) = 0xE1000220;
+        *(u_long *)p = s->f0[t->vz] | 0x0A000000;
+        s->f0[t->vz] = (u_long)p << 8 >> 8;
+        s->f4 = (POLY_FT4 *)((u_long *)p + 11);
+    } else {
+        p->tpage = 0x38;
+        *(u_long *)p = s->f0[t->vz] | 0x09000000;
+        s->f0[t->vz] = (u_long)p << 8 >> 8;
+        s->f4 = p + 1;
+    }
+    v = (s16)t->pad;
+    s->f14 = v;
+    if (h < 0x40)
+        v += (v >> 1);
+    s->f16 = v;
+    s->f18 = 0;
+    s->f1A = (((v >> 3) - v) >> 1);
+    *(int *)&s->f1C = *(int *)t;
+    func_8008591C(s, p);
+}
 
 void func_800860A4(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
 {
