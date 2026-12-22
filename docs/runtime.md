@@ -2627,3 +2627,23 @@ seven preview callbacks begin. The next word is a code address.
 Whether normal input can reach this path is unconfirmed. Check the
 index before reading the preview list in a port. Keep the following
 zero word at 0x80112DA4 separate until its role is known.
+
+### LIBCD sector delivery
+
+The boot read state occupies 52 bytes. The game adds a pending Pause
+word at +0x24 before the three saved callbacks and result pointer,
+bringing its state to 56 bytes. The completion callback and read flags
+are a separate pair of words in each program. Bit zero of the flags
+selects DMA delivery.
+
+For a 512-word sector the game reads three header words and checks the
+position first. In DMA mode it removes the data callback for this header
+transfer, waits and reinstalls it. Only the payload completion advances
+the buffer, remaining count and position. In synchronous mode the ready
+callback advances them directly.
+
+On completion the game restores the ready and data handlers and sends
+Pause asynchronously. Its client can receive completion while Pause is
+pending. The Pause callback restores the saved sync handler and clears
+the pending word. Preserve that distinction when implementing drive
+events in a port. The boot path instead waits for the Pause command.

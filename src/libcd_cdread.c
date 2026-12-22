@@ -6,11 +6,11 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-extern int D_8019311C;   /* CD_debug */
-int CdReadMode(int value);   /* CdSetDebug */
-extern int D_80193118;   /* cd_read_callback */
-int func_8012C2B4(int);   /* cd_read_retry */
-extern CdReadState D_801934E8;   /* cd_read_state */
+int func_8012C2B4(int);
+
+extern CdlCB cdReadCompletion;
+extern int cdReadModeFlags;
+extern CdReadState cdReadState;
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", func_8012BF68);
 
@@ -27,12 +27,12 @@ int CdReadSync(int a, u_char *b) {
     int r;
     do {
         r = -1;
-        if (VSync(-1) <= D_801934E8.start + 0x4B0) {
-            if (D_801934E8.remain < 0 || VSync(-1) > D_801934E8.ltime + 0x3C) {
+        if (VSync(-1) <= cdReadState.start + 0x4B0) {
+            if (cdReadState.remain < 0 || VSync(-1) > cdReadState.ltime + 0x3C) {
                 func_8012C2B4(1);
-                r = D_801934E8.nsector;
+                r = cdReadState.nsector;
             } else {
-                r = D_801934E8.remain;
+                r = cdReadState.remain;
             }
         }
     } while (a == 0 && r > 0);
@@ -41,15 +41,15 @@ int CdReadSync(int a, u_char *b) {
 }
 
 CdlCB CdReadCallback(CdlCB value) {
-    int previous = D_80193118;
+    CdlCB previous = cdReadCompletion;
 
-    D_80193118 = (int)value;
-    return (CdlCB)previous;
+    cdReadCompletion = value;
+    return previous;
 }
 
 int CdReadMode(int value) {
-    int previous = D_8019311C;
+    int previous = cdReadModeFlags;
 
-    D_8019311C = value;
+    cdReadModeFlags = value;
     return previous;
 }
