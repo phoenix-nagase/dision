@@ -891,6 +891,10 @@ The wide channels store 32 messages of 64 bytes each. Updating the last message 
 
 A position effect reserves three words. Each signed coordinate occupies the high 20 bits of a word. The first word has length 3 and class 3, and the second holds the selector in its low byte. Preserve the remaining low bits for the caller. A port should pack these words explicitly in little-endian order.
 
+For selector 6, `emitPositionEffect` records the type in word 1 bits 8–11 and the phase in word 2 bits 4–11. Live dispatch receives the full phase. Replay uses only its low byte. Type 0 emits every 16 ticks and consumes one random draw only every 128 ticks. Type 1 emits every four ticks.
+
+The five-word record extends the four-word position and velocity layout. The mode is byte 3. Mode 0 joins the two 12-bit fields of word 4 at bit positions 0 and 16. Mode 1 uses the low field as a shift before adding the position to the decoded velocity. The writer at `800830DC` uses 0 or 4. Preserve 32-bit wraparound and mask variable shifts to five bits when handling arbitrary records on a host. The high field and header byte 2 accompany the endpoints.
+
 The overhead replay reaches its maximum height adjustment after one quarter of its duration. The offset replay clamps its counter at the duration. With a nonpositive duration, these modes use 150 and 60 ticks respectively and do not report completion.
 
 Overlay 1 selects a 16-entry ordering table and its packet buffer using the same frame index. The drawing-area command consumes 20 bytes and emits a 12-byte packet. The save block at context offset 0x95C contains 80 two-bit values at block offset 0x3EC. Card I/O packs four values per byte. The menu record reset clears all 80, while the separate initialization loop at startup clears only 60.

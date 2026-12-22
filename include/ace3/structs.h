@@ -1351,6 +1351,11 @@ typedef struct {
     s32 posZ:20, velZ:12;
 } PackedEffect;
 
+typedef struct {
+    PackedEffect motion;
+    u32 lo : 12, hi : 12;
+} ExtendedEffect;
+
 typedef struct { void (*f[4])(s32 *, s32 *); } Fns_80081BC8;
 
 typedef struct {
@@ -1519,12 +1524,6 @@ typedef struct {
     int saved[64][8];
     u32 bytes;
 } Unk800BD0B8;
-
-/* What the game program's 0x800BD090 points to (func_80084F6C reads a halfword at 6). */
-typedef struct {
-    char pad0[6];
-    s16 f6;
-} Unk800BD090;
 
 /* A message queued on a Unk800BD0B0_Chan: the words func_8007CC6C copies (fC and f1C are left alone). */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } Unk800BD0B0_Msg;

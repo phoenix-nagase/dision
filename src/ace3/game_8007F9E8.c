@@ -200,7 +200,50 @@ void dispatchPackedEffect(u32 sel, PackedEffect *s)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8007FCA0);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(ExtendedEffect) == 20, "extended effect record");
+#endif
+
+void dispatchExtendedEffect(u32 mode, ExtendedEffect *s)
+{
+    s32 a[3], b[3];
+    /* FAKE(var): reuse axis temporaries for the header byte and final fields. */
+    s32 x, y, z;
+
+    x = s->motion.posX;
+    y = s->motion.posY;
+    z = s->motion.posZ;
+    a[0] = (u32)x << 12;
+    a[1] = (u32)y << 12;
+    a[2] = (u32)z << 12;
+    x = s->motion.velX;
+    y = s->motion.velY;
+    z = s->motion.velZ;
+    b[0] = (u32)x << 12;
+    b[1] = (u32)y << 12;
+    b[2] = (u32)z << 12;
+    switch (mode) {
+    case 0:
+        y = s->lo;
+        z = s->hi;
+        func_800807A4(a, b, y | (z << 16));
+        break;
+    case 1:
+        x = ((u8 *)s)[2];
+        y = s->lo;
+        z = s->hi;
+        if (y) {
+            b[0] = (u32)b[0] << y;
+            b[1] = (u32)b[1] << y;
+            b[2] = (u32)b[2] << y;
+        }
+        b[0] += (u32)a[0];
+        b[1] += (u32)a[1];
+        b[2] += (u32)a[2];
+        func_80083054(a, b, z, x);
+        break;
+    }
+}
 
 Unk800BCF90_33C0 *func_8007FDB4(s32 *p, int n, int stride)
 {
@@ -2077,7 +2120,35 @@ void dispatchPositionEffect(int *a0, int a1, unsigned int a2)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80083CA4);
+void emitPositionEffect(VECTOR *pos, s32 phase, s32 type)
+{
+    struct PositionPacket {
+        int headerAndX;
+        unsigned id : 8, type : 4;
+        int y : 20;
+        unsigned reserved : 4, phase : 8;
+        int z : 20;
+    } *p;
+
+    switch (type) {
+    case 0:
+        if (phase & 15)
+            return;
+        if (((phase >> 4) & 7) || !(rand() & 7))
+            phase = 0;
+        else
+            phase = 1;
+        break;
+    case 1:
+        if (phase & 3)
+            return;
+        break;
+    }
+    p = (struct PositionPacket *)queuePositionEffect(6, pos);
+    p->phase = phase;
+    p->type = type;
+    dispatchPositionEffect((int *)pos, phase, type);
+}
 
 int func_80083D88(int a0)
 {
@@ -4994,7 +5065,7 @@ void func_80089C40(int a0, Unk800BCF90_36C4 *a1)
         p = &a1->f4;
         if (worldDistance((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
             return;
-        func_80083CA4((VECTOR *)p, x, 3);
+        emitPositionEffect((VECTOR *)p, x, 3);
     } else {
         dispatchPositionEffect(&a1->f4, x, 3);
     }
@@ -5013,7 +5084,7 @@ void func_80089CD8(int a0, Unk800BCF90_36C4 *a1)
         p = &a1->f4;
         if (worldDistance((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
             return;
-        func_80083CA4((VECTOR *)p, x, 2);
+        emitPositionEffect((VECTOR *)p, x, 2);
     } else {
         dispatchPositionEffect(&a1->f4, x, 2);
     }
