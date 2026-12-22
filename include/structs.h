@@ -94,8 +94,13 @@ typedef struct {
     s32 flags, f4, buttons;
     s32 fC, f10, f14;
     u32 analog;
-    s32 axis[4];
+    s32 axis[6]; /* Flight axes, then camera pitch and yaw. */
+    u8 motors[2];
+    u16 status;
+    u8 repeat, holdA, holdB, f3B;
 } AxisInput;
+
+enum { PAD_CAMERA_PITCH = 4, PAD_CAMERA_YAW = 5 };
 
 typedef struct { u8 pad[3], sensitivity; } PadValue;
 typedef struct {
@@ -153,9 +158,6 @@ typedef struct {
     u32 afterDrawSync;
     u8 padInput[8 * 26];
     AxisInput input;
-    s32 cameraPitch, cameraYaw;
-    char pad154[4];
-    u8 f158[4];
     PadProfile profiles[6];
     char pad384[8];
     s16 f38C;
@@ -212,8 +214,11 @@ _Static_assert(sizeof(ReplayEvent) == 8, "event stride");
 _Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");
 _Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
 _Static_assert(sizeof(ReplayData) == 0x590, "mission replay");
-_Static_assert(__builtin_offsetof(Unk800BCE60, cameraPitch) == 0x14C, "camera pitch");
-_Static_assert(__builtin_offsetof(Unk800BCE60, cameraYaw) == 0x150, "camera yaw");
+_Static_assert(sizeof(AxisInput) == 0x3C, "controller state");
+_Static_assert(__builtin_offsetof(Unk800BCE60, input.motors) == 0x154, "effect output");
+_Static_assert(__builtin_offsetof(Unk800BCE60, input.repeat) == 0x158, "direction repeat");
+_Static_assert(__builtin_offsetof(Unk800BCE60, input.axis[4]) == 0x14C, "camera pitch");
+_Static_assert(__builtin_offsetof(Unk800BCE60, input.axis[5]) == 0x150, "camera yaw");
 _Static_assert(__builtin_offsetof(Unk800BCE60, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(Unk800BCE60, playerName) == 0x948, "player name");
 _Static_assert(__builtin_offsetof(Unk800BCE60, f95C.saveId) == 0x968, "save identifier");

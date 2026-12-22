@@ -1452,6 +1452,17 @@ coordinates around (44, 46).
 
 ### Controller profile conversion
 
+After polling, ACE3 passes the input buffer, the 60-byte state at
+context offset 0x120 and the profiles at 0x15C to 80028C24. The state
+contains six consecutive signed axis words starting at 0x13C. The
+camera subtracts slot 4 from pitch and adds slot 5 to yaw. The motor
+pair at 0x154 feeds the pad output, followed by status at 0x156 and
+repeat and hold counters at 0x158 through 0x15A.
+
+`resetPadProfiles` clears the effect timers even with a null profile
+pointer. With storage it initializes the first five profiles for masks
+1, 2, 4, 8 and 16, leaving the sixth alone.
+
 The second overlay reads six 92-byte profiles at context offset 0x15C.
 Only profiles 0 through 4 participate in button and axis conversion.
 Their menu pages are 2, 0, 0, 3, 1. Profile 2 overwrites profile 1 on

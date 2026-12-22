@@ -8820,7 +8820,7 @@
 ],
 "functions": [
 {
-"name": "func_80028848",
+"name": "initPadProfile",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -8852,7 +8852,7 @@
 }
 },
 {
-"name": "func_80028BC0",
+"name": "resetPadProfiles",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {

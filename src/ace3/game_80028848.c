@@ -67,38 +67,37 @@ s32 padMotorPatterns[16] = {
     0xF7BDF7BD, 0xFEFEFEFE, 0xFFFEFFFE, 0xFFFFFFFF,
 };
 
-void func_80028848(int a0, void *a1)
+void initPadProfile(int mode, PadProfile *profile)
 {
-    u8 *p = a1;
-    *(int *)(p + 0x58) = 0;
-    switch (a0 - 1) {
+    profile->flags = 0;
+    switch (mode - 1) {
     case 0:
-        func_800287BC((short *)p, padMapMode1);
-        *(short *)(p + 0x50) = 0;
-        *(int *)(p + 0x58) |= 0x18;
+        func_800287BC((short *)profile->buttons, padMapMode1);
+        profile->options.flags = 0;
+        profile->flags |= 0x18;
         break;
     case 1:
-        func_800287BC((short *)p, padMapModes2And4);
-        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesNarrow);
-        *(int *)(p + 0x58) |= 0x18;
+        func_800287BC((short *)profile->buttons, padMapModes2And4);
+        func_800287E4((Unk800287E4 *)&profile->options, &padAxesNarrow);
+        profile->flags |= 0x18;
         break;
     case 3:
-        func_800287BC((short *)p, padMapModes2And4);
-        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesWide);
-        *(int *)(p + 0x58) |= 0x18;
+        func_800287BC((short *)profile->buttons, padMapModes2And4);
+        func_800287E4((Unk800287E4 *)&profile->options, &padAxesWide);
+        profile->flags |= 0x18;
         break;
     case 7:
-        func_800287BC((short *)p, padMapMode8);
-        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesAlternate);
-        *(int *)(p + 0x58) |= 0x18;
+        func_800287BC((short *)profile->buttons, padMapMode8);
+        func_800287E4((Unk800287E4 *)&profile->options, &padAxesAlternate);
+        profile->flags |= 0x18;
         break;
     case 15:
-        func_800287BC((short *)p, padMapMode16);
-        func_800287E4((Unk800287E4 *)(p + 0x40), &padAxesUnipolar);
-        *(int *)(p + 0x58) |= 0x18;
+        func_800287BC((short *)profile->buttons, padMapMode16);
+        func_800287E4((Unk800287E4 *)&profile->options, &padAxesUnipolar);
+        profile->flags |= 0x18;
         break;
     default:
-        func_800287BC((short *)p, padMapMode1);
+        func_800287BC((short *)profile->buttons, padMapMode1);
         break;
     }
 }
@@ -169,19 +168,16 @@ int func_80028B1C(int x)
     return r;
 }
 
-void func_80028BC0(void *arg0)
+void resetPadProfiles(PadProfile *profiles)
 {
-    void *s0;
-
-    s0 = arg0;
     func_8002937C();
-    if (s0 != 0)
+    if (profiles != 0)
     {
-        func_80028848(1, s0);
-        func_80028848(2, s0 + 0x5C);
-        func_80028848(4, s0 + 0xB8);
-        func_80028848(8, s0 + 0x114);
-        func_80028848(0x10, s0 + 0x170);
+        initPadProfile(1, &profiles[0]);
+        initPadProfile(2, &profiles[1]);
+        initPadProfile(4, &profiles[2]);
+        initPadProfile(8, &profiles[3]);
+        initPadProfile(0x10, &profiles[4]);
     }
 }
 
