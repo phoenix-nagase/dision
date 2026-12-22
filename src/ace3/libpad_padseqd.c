@@ -15,11 +15,102 @@ void _padInitDirSeq(void)
     D_800B46A4 = func_8009E574;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padseqd", func_8009E464);
-
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padseqd", func_8009E574);
-
 extern void (*D_800B4688)(void *);
+void _padCmdParaMode(PadPort *, u8);
+void _padSendAtLoadInfo(PadPort *);
+int _padRecvAtLoadInfo(PadPort *);
+
+int func_8009E464(PadPort *p)
+{
+    if (*p->status == 0xF3) {
+        if (!p->id) {
+            _padCmdParaMode(p, 0);
+            return 0;
+        }
+        if (p->phase == 0xFF) {
+            _padCmdParaMode(p, 0);
+            return 0;
+        }
+        if (p->field49 == 2)
+            D_800B4688(p);
+    }
+    switch (p->phase) {
+    case 0:
+        break;
+    case 1:
+        _padCmdParaMode(p, 1);
+        break;
+    case 0xFE:
+        _padCmdParaMode(p, 0);
+        break;
+    case 0xFF:
+        break;
+    default:
+        if (p->send)
+            p->send(p);
+        else
+            _padSendAtLoadInfo(p);
+    }
+    return 0;
+}
+
+void func_8009E574(PadPort *p)
+{
+    unsigned char c;
+    unsigned char prev;
+    int i;
+
+    c = *p->status;
+    if ((c & 0xF0) == 0) {
+        p->field30[0] = 0xFF;
+        p->field30[1] = 0;
+        p->id = 0;
+        p->field34.game.field35 = 0;
+        D_800B4688(p);
+        return;
+    }
+    c >>= 4;
+    prev = p->id;
+    p->id = c;
+    if (c == 0xF) {
+        p->id = prev;
+    } else {
+        p->field30[0] = 0;
+        p->field30[1] = *p->status;
+        p->field34.game.field35 = p->rxIndex;
+        for (i = 2; i < p->rxIndex; i++)
+            p->field30[i] = p->status[i];
+    }
+    if ((!p->status[1] && (p->phase != 1 || p->send) && !p->field50) || p->id != prev)
+        D_800B4688(p);
+    p->field4A = 0;
+    if (p->phase == 0xFF)
+        return;
+    if (p->phase != 0 && p->field34.game.command == 0)
+        return;
+    if ((unsigned char)(p->phase - 2) < 0xFC && *p->status != 0xF3) {
+        D_800B4688(p);
+        return;
+    }
+    switch (p->phase) {
+    case 0:
+        p->field49 = 1;
+        p->phase++;
+        break;
+    case 1:
+        p->index = 0;
+        p->phase++;
+        break;
+    case 0xFE:
+        p->phase = 0xFF;
+        break;
+    default:
+        if (p->receive)
+            p->phase += p->receive(p);
+        else
+            p->phase += _padRecvAtLoadInfo(p);
+    }
+}
 
 void _dirFailAuto(PadPort *p)
 {
