@@ -1770,3 +1770,10 @@ unpackSecondaryStageBlock = 0x80035F98; // type:func
 queueFadeTile = 0x800362A0; // type:func
 queueVramCopy = 0x800363B0; // type:func
 specialRadarPoint = 0x80023DEC; // size:0x18
+
+cdReadCompletion = 0x800B61C4;
+cdReadModeFlags = 0x800B61C8;
+cdReadState = 0x800B6584; // size:0x38
+cdPauseComplete = 0x800A5598; // type:func
+cdReadReady = 0x800A55CC; // type:func
+cdReadDmaComplete = 0x800A5840; // type:func

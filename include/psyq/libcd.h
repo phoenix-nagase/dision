@@ -70,6 +70,7 @@ extern int CdPosToInt(CdlLOC *p);
 extern int CdRead(int sectors, u_long *buf, int mode);
 extern int CdRead2(int mode);
 extern void CdReadBreak(void);
+extern int CdReadMode(int value);
 extern CdlCB CdReadCallback(CdlCB func);
 extern int CdReadSync(int mode, u_char *result);
 extern int CdReady(int mode, u_char *result);

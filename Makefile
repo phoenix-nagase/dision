@@ -145,7 +145,7 @@ split: $(CONFIG)
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
-ACE3_G0 := gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
+ACE3_G0 := cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
            libspu_s_m_util libspu_s_srmp libspu_s_sra libspu_s_srd libspu_s_srv \
@@ -194,7 +194,7 @@ $(SDK_OBJS): ASSEMBLER := gas
 # The signed-byte comparisons in LIBC2 also match this compiler.
 CDK_SDK     := libspu_s_sca libspu_spu libspu_s_sk libspu_s_ini libcd_sys libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
                libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts
-CDK_ACE3    := libspu_s_sra libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
+CDK_ACE3    := libcd_cdread libspu_s_sra libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
 CDK_MAIN    := libspu_s_m_int libspu_s_m_f libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv
 # The pitch converters use CDK with ASPSX division checks.
 PITCH_OBJS  := $(BUILD)/src/ace3/libspu_s_n2p.c.o $(BUILD)/src/libspu_s_n2p.c.o

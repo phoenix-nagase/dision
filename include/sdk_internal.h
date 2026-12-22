@@ -448,22 +448,47 @@ typedef struct CdAlarm {
     char *name;
 } CdAlarm;
 
-/* libcd's CdRead state (CDREAD.OBJ): sectors requested, destination,
-   current address, mode, sector size in words, sectors left, last and
-   first VSync, current sector, and the callbacks CdRead replaced. */
+/* The boot library pauses synchronously. The game saves an additional
+   word before the callback slots while the Pause command is in flight. */
 typedef struct CdReadState {
     volatile int nsector;
-    volatile int addr;
-    volatile int buf;
+    u_long * volatile addr;
+    u_long * volatile buf;
     volatile int mode;
     volatile int sectsize;
     volatile int remain;
     volatile int ltime;
     int start;
     volatile int pos;
-    volatile int oldsync;
-    volatile int oldready;
+    CdlCB volatile oldsync;
+    CdlCB volatile oldready;
+    DmaHandler volatile olddata;
+    u_char * volatile result;
 } CdReadState;
+
+typedef struct CdReadState45 {
+    volatile int nsector;
+    u_long * volatile addr;
+    u_long * volatile buf;
+    volatile int mode;
+    volatile int sectsize;
+    volatile int remain;
+    volatile int ltime;
+    int start;
+    volatile int pos;
+    volatile int pausing;
+    CdlCB volatile oldsync;
+    CdlCB volatile oldready;
+    DmaHandler volatile olddata;
+    u_char * volatile result;
+} CdReadState45;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(CdReadState) == 0x34, "boot CD read state");
+_Static_assert(sizeof(CdReadState45) == 0x38, "game CD read state");
+_Static_assert(__builtin_offsetof(CdReadState, oldsync) == 0x24, "boot saved sync");
+_Static_assert(__builtin_offsetof(CdReadState45, oldsync) == 0x28, "game saved sync");
+#endif
 
 /* Root counter register block, with 16 bytes per channel. */
 typedef struct {
