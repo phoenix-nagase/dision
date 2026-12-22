@@ -2335,9 +2335,72 @@ int func_8005E460(int a0, int a1, int a2)
 }
 
 extern s32 D_800BD068, D_800BD06C;
-TerrainEntry *func_8005E4CC(u16 *data, TerrainGrid *grid, TerrainEntry *entries);
+TerrainEntry *func_8005E4CC(u16 *data, TerrainGrid *grid, TerrainEntry *entry)
+{
+    u32 previous = 0, current = 0;
+    int row = 0, col, first;
+    int originX = grid->offsetX, originZ = grid->offsetZ;
+    int z = grid->startZ;
+    int height = grid->position.vy;
+    int tileX = grid->tileX, tileZ = grid->tileZ;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005E4CC);
+    originX -= 1024;
+    originZ -= 1024;
+    while (row < grid->height) {
+        int x = grid->startX;
+        int depth = z * 2048;
+
+        depth -= originZ;
+        first = -1;
+        col = 0;
+        while (col < grid->width) {
+            u32 bit = 1u << col;
+            if (grid->masks[row] & bit) {
+                s16 rawX = tileX + x;
+                s16 mapX = rawX;
+                s16 rawZ = tileZ + z;
+                s16 mapZ = rawZ;
+                int flags;
+
+                if (rawX < 0)
+                    mapX = rawX & 7;
+                if (rawZ < 0)
+                    mapZ = rawZ & 7;
+                if (mapX >= 0x100)
+                    mapX = (mapX & 7) | 0xF8;
+                if (mapZ >= 0x100)
+                    mapZ = (mapZ & 7) | 0xF8;
+                flags = (s16)(data + mapX)[mapZ << 8];
+                if (flags & 0x1FF) {
+                    flags |= col << 16;
+                    current |= bit;
+                    if (first >= 0) {
+                        if (((previous >> (col - 1)) & 3) == 3)
+                            flags |= 0xE000000;
+                        else
+                            flags |= 0x8000000;
+                    } else {
+                        first = col;
+                        flags |= 0x400000;
+                    }
+                    entry->pos.vx = (x * 2048) - originX;
+                    entry->pos.vy = -height;
+                    entry->pos.vz = depth;
+                    entry->flags = flags;
+                    entry++;
+                }
+            }
+            x++;
+            col++;
+        }
+        previous = current;
+        current = 0;
+        z++;
+        row++;
+    }
+    entry->flags = 0x200000;
+    return entry + 1;
+}
 
 u_long *func_8005E6DC(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u_long *p)
 {

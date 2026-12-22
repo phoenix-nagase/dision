@@ -3835,7 +3835,6 @@ void allocateMenuGrid(void)
     initMenuGrid();
     OVL2_DC0->f1C = 0;
 }
-#undef OVL2_DC0
 
 void func_800DEB5C(int a, int b, int c, short d, short e, short f)
 {
@@ -3951,7 +3950,29 @@ int func_800DEEA8(int a)
     return ((short *)D_80112DC0[0x14])[a];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DEECC);
+void func_800DEECC(void)
+{
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        if (OVL2_DC0->f50[2][i] == 1) {
+            if (OVL2_DC0->f50[0][i] < OVL2_DC0->f50[1][i]) {
+                OVL2_DC0->f50[0][i]++;
+            } else {
+                OVL2_DC0->f50[2][i] = 2;
+            }
+        }
+
+        if (OVL2_DC0->f50[2][i] == 3) {
+            if (OVL2_DC0->f50[0][i] > 0) {
+                OVL2_DC0->f50[0][i]--;
+            } else {
+                OVL2_DC0->f50[2][i] = 0;
+            }
+        }
+    }
+}
+#undef OVL2_DC0
 
 void func_800DEF94(int a0, int a1)
 {
@@ -5009,8 +5030,6 @@ void runActiveDrawScripts(void)
         }
     }
 }
-
-void func_800DEECC(void);
 
 int func_800E2494(int cursor)
 {

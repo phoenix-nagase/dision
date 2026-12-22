@@ -2514,3 +2514,24 @@ even for a stage accepting both discs. Otherwise a mask or status of 3
 finishes with result zero. A matching disc finishes with result 6.
 A mismatch requests another read. The prompt depends on the required
 disc and whether a retry has already occurred.
+
+### Terrain row masks and cell list
+
+`func_8005E4CC` walks the 32-bit masks starting at TerrainGrid +0x60.
+It samples a 256 by 256 table of signed halfwords. Coordinates outside
+the map repeat within the nearest eight-cell edge strip. A zero low
+nine-bit index suppresses the entry even when the grid mask is set.
+The first emitted cell of a row sets bit 22. Later entries set bit 27
+and also bits 25 and 26 when both the current column and its left
+neighbor emitted cells in the preceding row. Preserve sign extension
+when combining the index and flags. Only the flags word is written for
+the bit-21 terminator. The next packet starts after that whole entry.
+
+### Overlay 2 menu ramps
+
+After drawing the active scripts, `func_800E2494` calls `func_800DEECC`
+once. The menu pointers at +0x50, +0x54 and +0x58 select 16 signed
+halfwords each for current value, limit and state. State 1 increments
+toward the limit and state 3 decrements toward zero. The transition
+to state 2 or 0 happens on the call that sees the endpoint already
+reached. A value beyond the endpoint stays unchanged.
