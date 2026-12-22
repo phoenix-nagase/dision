@@ -11,10 +11,20 @@ class TrackerTest(unittest.TestCase):
 
     def test_totals(self):
         view = project(self.raw, self.spans)
-        self.assertEqual(project(self.raw, {}), self.raw)
-        self.assertEqual(self.raw["measures"]["total_data"] - view["measures"]["total_data"], 739669)
+        cats = {c["id"]: c["measures"] for c in view["categories"]}
+        self.assertEqual(len(set(u["name"] for u in view["units"])), len(view["units"]))
+        self.assertEqual(cats["assets"]["total_data"], 739669)
+        self.assertEqual(cats["assets"]["matched_data"], 0)
+        self.assertEqual(cats["assets"]["total_units"], 32)
+        self.assertEqual(cats["nonasset"]["total_data"], 490417)
+        for k in ("total_code", "matched_code", "total_functions", "matched_functions",
+                  "total_data", "matched_data"):
+            self.assertEqual(self.raw["measures"][k], view["measures"][k])
+            self.assertEqual(cats["nonasset"][k] + cats["assets"][k], view["measures"][k])
+            for c in self.raw["categories"]:
+                self.assertEqual(c["measures"][k], cats[c["id"]][k])
         for c in view["categories"]:
-            units = [u for u in view["units"] if u["metadata"]["module_name"] == c["id"]]
+            units = [u for u in view["units"] if c["id"] in u["metadata"]["progress_categories"]]
             for k in ("total_code", "matched_code", "total_data", "matched_data", "complete_units"):
                 self.assertEqual(c["measures"][k], sum(u["measures"][k] for u in units))
         self.assertFalse(any(u["name"] == "main/data/16618.data" for u in view["units"]))

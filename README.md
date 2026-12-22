@@ -12,20 +12,22 @@ copy of the game.
 The reference is the Japanese release (Rev 1). Progress measures how much
 code and data the project has reconstructed in C.
 
-| Release | Serial | `REGION` | Code | Non-asset data |
-|---|---|---|:-:|:-:|
-| Japan (Rev 1) | SLPS-02020 | `jpn1` | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?label=code&measure=matched_code_percent&version=SLPS_020.20_rev1)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?label=non-asset%20data&measure=matched_data_percent&version=SLPS_020.20_rev1)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1) |
+| Release | Code | All data | Non-asset data | Embedded assets |
+|---|---|---|---|---|
+| Japan Rev 1 (SLPS-02020, `jpn1`) | [![code](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_code_percent&label=code)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![all data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=all&measure=matched_data_percent&label=all%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all) | [![non-asset data](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=nonasset&measure=matched_data_percent&label=non-asset%20data)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=nonasset) | [![assets](https://api.decmp.dev/badge/phoenix-nagase/dision.svg?version=SLPS_020.20_rev1&category=assets&measure=matched_data_percent&label=assets)](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=assets) |
 
-**Code** tracks matched code bytes. **Non-asset data** tracks data defined
-in C, including zero-initialized storage. Both badges use the same report
-as ByteMatch. The [full report](progress/SLPS_020.20_rev1.json) includes
-embedded assets. Earlier tracker uploads used that larger denominator.
+**All data** includes embedded assets and zero-initialized storage.
+The two data categories partition those bytes. Each unit also belongs to
+one program. decmp.dev and ByteMatch receive the same categorized report.
+The [build report](progress/SLPS_020.20_rev1.json) retains the original
+object boundaries. Splitting payloads changes unit counts only.
+The upload for commit `1d01f2e` omitted assets from the overall total.
 
 ### Embedded assets
 
 The [jpn1 inventory](config/jpn1/assets.tsv) identifies 739,669 embedded
-bytes. These ranges are excluded from data progress. They remain part of
-the byte-identical build. Identifying a range gives no extraction credit.
+bytes. Each payload has its own unit in the asset category. The badge
+measures matched bytes. Identifying or extracting a range earns no credit.
 
 | Payload | Bytes |
 | --- | ---: |

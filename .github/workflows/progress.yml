@@ -1,4 +1,4 @@
-# Publish the same non-asset view to decmp.dev and ByteMatch.
+# Publish the full categorized report to decmp.dev and ByteMatch.
 # The complete local report remains in progress/ for reconciliation.
 name: progress
 on:
