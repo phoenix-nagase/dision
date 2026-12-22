@@ -2877,3 +2877,11 @@ advances the selected track cursor, returns ten times the decoded value
 and adds that amount to the elapsed counter at +0x88. A zero byte consumes
 one byte without changing the counter. The reader assumes a terminating
 byte within the sequence buffer.
+
+The sequence tick dispatcher at 0x8012DD58 calls the replay handler
+when flag 0x08 is set. Replay sets playing and clears that request,
+leaving the cursor intact. Stop clears bits 0x40B, sets 0x04, keys off
+the sequence and resets the release offset before rewinding both cursors.
+It restores the initial delta and tick interval and resets three arrays
+of 16 channel values. The duplicate clear at track offset 0x1C is
+present in the original driver.
