@@ -2,20 +2,20 @@
 "measures": {
 "total_code": 977920,
 "matched_code": 806632,
-"total_data": 1230092,
-"matched_data": 449992,
+"total_data": 1230086,
+"matched_data": 450082,
 "total_functions": 3049,
 "matched_functions": 2623,
 "complete_code": 66024,
-"complete_data": 125165,
-"total_units": 460,
-"complete_units": 239,
+"complete_data": 125255,
+"total_units": 462,
+"complete_units": 241,
 "fuzzy_match_percent": 82.48445680628272,
 "matched_code_percent": 82.48445680628272,
-"matched_data_percent": 36.58197923407355,
+"matched_data_percent": 36.589474231882974,
 "matched_functions_percent": 86.02820596917022,
 "complete_code_percent": 6.751472513089006,
-"complete_data_percent": 10.175255184165087
+"complete_data_percent": 10.182621377692291
 },
 "units": [
 {
@@ -544,6 +544,43 @@
 "main"
 ],
 "source_path": "src/game_801233E8.c"
+}
+},
+{
+"name": "main/gpu_display_ranges",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 45,
+"matched_data": 45,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 45,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 45,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/gpu_display_ranges.c"
 }
 },
 {
@@ -7048,13 +7085,13 @@
 }
 },
 {
-"name": "main/data/72FFC.data",
+"name": "main/data/7302C.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 300,
+"total_data": 252,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -7070,7 +7107,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 300,
+"size": 252,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -19409,6 +19446,43 @@
 }
 },
 {
+"name": "ace3/gpu_display_ranges",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 45,
+"matched_data": 45,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 45,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 45,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/gpu_display_ranges.c"
+}
+},
+{
 "name": "ace3/gpu_order_packets",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -28741,13 +28815,13 @@
 }
 },
 {
-"name": "ace3/data/ABA38.data",
+"name": "ace3/data/ABA68.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 4412,
+"total_data": 4364,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -28763,7 +28837,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 4412,
+"size": 4364,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -41052,20 +41126,20 @@
 "measures": {
 "total_code": 77772,
 "matched_code": 35628,
-"total_data": 637901,
-"matched_data": 243301,
+"total_data": 637898,
+"matched_data": 243346,
 "total_functions": 367,
 "matched_functions": 250,
 "complete_code": 12908,
-"complete_data": 26759,
-"total_units": 143,
-"complete_units": 77,
+"complete_data": 26804,
+"total_units": 144,
+"complete_units": 78,
 "fuzzy_match_percent": 45.81083166178059,
 "matched_code_percent": 45.81083166178059,
-"matched_data_percent": 38.14087138913405,
+"matched_data_percent": 38.148105182960286,
 "matched_functions_percent": 68.11989100817439,
 "complete_code_percent": 16.597232937303914,
-"complete_data_percent": 4.194851552200106
+"complete_data_percent": 4.201925699720018
 }
 },
 {
@@ -41074,20 +41148,20 @@
 "measures": {
 "total_code": 566916,
 "matched_code": 464944,
-"total_data": 202193,
-"matched_data": 185881,
+"total_data": 202190,
+"matched_data": 185926,
 "total_functions": 1726,
 "matched_functions": 1452,
 "complete_code": 29076,
-"complete_data": 82292,
-"total_units": 224,
-"complete_units": 120,
+"complete_data": 82337,
+"total_units": 225,
+"complete_units": 121,
 "fuzzy_match_percent": 82.01285552004177,
 "matched_code_percent": 82.01285552004177,
-"matched_data_percent": 91.93246056985157,
+"matched_data_percent": 91.95608091399178,
 "matched_functions_percent": 84.12514484356895,
 "complete_code_percent": 5.128802150583155,
-"complete_data_percent": 40.69972748809306
+"complete_data_percent": 40.72258766506751
 }
 },
 {

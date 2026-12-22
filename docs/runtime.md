@@ -2468,3 +2468,14 @@ signatures still differ and need review before native dispatch.
 ## Flight HUD input
 
 The frame path calls 80033814 when stage flag 1 is clear. It builds the argument to 8003A0B4 at stack offset 10. The store at 8003391C passes the view pose pointer from 800BD0A0 in the last word at offset 38. The zero sight offset used for the fallback sits separately at stack offset 50. The pointer at offset 34 identifies the camera block. Keep these pointers distinct when reading the HUD fields.
+
+### LIBGPU horizontal display timing
+
+Both copies of `PutDispEnv` select a pair of horizontal endpoints for
+each video standard. The row stride is 20 bytes. The second halfword
+at offset 2 is the right endpoint of the same pair. Width thresholds
+281, 353, 401 and 561 select the five columns. The corresponding clocks
+per pixel scale the horizontal screen offset and the four-pixel minimum
+span. For a zero screen width the default span is the difference between
+endpoints. Preserve the 384-pixel mode's 2688 clocks in both rows. The
+other four modes each span 2560 clocks before adjustment.
