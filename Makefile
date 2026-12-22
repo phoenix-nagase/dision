@@ -191,7 +191,7 @@ $(SDK_OBJS): ASSEMBLER := gas
 # does in LIBETC INTR.OBJ's stopIntr and restartIntr (GCC 2.7.2 addresses
 # them by symbol). Every C function of the units named here matches with it.
 # The signed-byte comparisons in LIBC2 also match this compiler.
-CDK_SDK     := libspu_s_sk libspu_s_ini libcd_sys libpad_padcmd libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
+CDK_SDK     := libspu_spu libspu_s_sk libspu_s_ini libcd_sys libpad_padcmd libpad_padmain libpad_waitrc2 libspu_s_srv libspu_s_stm libspu_s_stsa \
                libetc_intr libetc_intr_dma libcd_bios libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts
 CDK_ACE3    := libspu_sr_gaks libpad_padportd libpad_padif libpress_build libpad_padseqd libspu_s_sr libc2_bzero libc2_strcpy libc_memmove libsn_udivdi3
 CDK_MAIN    := libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libpad_padif libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv

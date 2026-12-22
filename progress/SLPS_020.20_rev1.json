@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 774836,
+"matched_code": 776676,
 "total_data": 1230092,
-"matched_data": 431520,
+"matched_data": 431584,
 "total_functions": 3049,
-"matched_functions": 2538,
+"matched_functions": 2544,
 "complete_code": 59452,
 "complete_data": 106033,
 "total_units": 428,
 "complete_units": 209,
-"fuzzy_match_percent": 79.23306609947645,
-"matched_code_percent": 79.23306609947645,
-"matched_data_percent": 35.08030293669091,
-"matched_functions_percent": 83.24040669071827,
+"fuzzy_match_percent": 79.42122054973822,
+"matched_code_percent": 79.42122054973822,
+"matched_data_percent": 35.085505799566214,
+"matched_functions_percent": 83.4371925221384,
 "complete_code_percent": 6.0794339005235605,
 "complete_data_percent": 8.619924363380951
 },
@@ -5813,16 +5813,16 @@
 {
 "name": "main/libspu_spu",
 "measures": {
-"fuzzy_match_percent": 18.410041841004183,
+"fuzzy_match_percent": 50.4881450488145,
 "total_code": 2868,
-"matched_code": 528,
-"matched_code_percent": 18.410041841004183,
+"matched_code": 1448,
+"matched_code_percent": 50.4881450488145,
 "total_data": 80,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 32,
+"matched_data_percent": 40.0,
 "total_functions": 14,
-"matched_functions": 7,
-"matched_functions_percent": 50.0,
+"matched_functions": 10,
+"matched_functions_percent": 71.42857142857143,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -5832,8 +5832,13 @@
 },
 "sections": [
 {
+"name": ".rodata",
+"size": 32,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata (assembly)",
-"size": 80,
+"size": 48,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -5841,7 +5846,7 @@
 {
 "name": "_spu_init",
 "size": 640,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148735640
 }
@@ -5857,7 +5862,7 @@
 {
 "name": "_spu_FiDMA",
 "size": 188,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148736728
 }
@@ -5945,7 +5950,7 @@
 {
 "name": "_spu_Fw1ts",
 "size": 92,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148738416
 }
@@ -24609,16 +24614,16 @@
 {
 "name": "ace3/libspu_spu",
 "measures": {
-"fuzzy_match_percent": 18.410041841004183,
+"fuzzy_match_percent": 50.4881450488145,
 "total_code": 2868,
-"matched_code": 528,
-"matched_code_percent": 18.410041841004183,
+"matched_code": 1448,
+"matched_code_percent": 50.4881450488145,
 "total_data": 80,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 32,
+"matched_data_percent": 40.0,
 "total_functions": 14,
-"matched_functions": 7,
-"matched_functions_percent": 50.0,
+"matched_functions": 10,
+"matched_functions_percent": 71.42857142857143,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -24628,8 +24633,13 @@
 },
 "sections": [
 {
+"name": ".rodata",
+"size": 32,
+"fuzzy_match_percent": 100.0
+},
+{
 "name": ".rodata (assembly)",
-"size": 80,
+"size": 48,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -24637,7 +24647,7 @@
 {
 "name": "_spu_init",
 "size": 640,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148135384
 }
@@ -24653,7 +24663,7 @@
 {
 "name": "_spu_FiDMA",
 "size": 188,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148136472
 }
@@ -24741,7 +24751,7 @@
 {
 "name": "_spu_Fw1ts",
 "size": 92,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148138160
 }
@@ -39856,19 +39866,19 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 30052,
+"matched_code": 30972,
 "total_data": 637901,
-"matched_data": 242365,
+"matched_data": 242397,
 "total_functions": 367,
-"matched_functions": 232,
+"matched_functions": 235,
 "complete_code": 10416,
 "complete_data": 25855,
 "total_units": 137,
 "complete_units": 70,
-"fuzzy_match_percent": 38.64115620017487,
-"matched_code_percent": 38.64115620017487,
-"matched_data_percent": 37.99414015654467,
-"matched_functions_percent": 63.21525885558583,
+"fuzzy_match_percent": 39.824101218947696,
+"matched_code_percent": 39.824101218947696,
+"matched_data_percent": 37.999156608940886,
+"matched_functions_percent": 64.03269754768392,
 "complete_code_percent": 13.392994908193181,
 "complete_data_percent": 4.053136772006941
 }
@@ -39878,19 +39888,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 447576,
+"matched_code": 448496,
 "total_data": 202193,
-"matched_data": 173281,
+"matched_data": 173313,
 "total_functions": 1726,
-"matched_functions": 1408,
+"matched_functions": 1411,
 "complete_code": 24996,
 "complete_data": 68940,
 "total_units": 212,
 "complete_units": 107,
-"fuzzy_match_percent": 78.94926232457719,
-"matched_code_percent": 78.94926232457719,
-"matched_data_percent": 85.70079082856479,
-"matched_functions_percent": 81.57589803012746,
+"fuzzy_match_percent": 79.11154386187725,
+"matched_code_percent": 79.11154386187725,
+"matched_data_percent": 85.7166172913998,
+"matched_functions_percent": 81.7497103128621,
 "complete_code_percent": 4.409118811252461,
 "complete_data_percent": 34.09613587018344
 }

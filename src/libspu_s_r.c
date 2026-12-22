@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libspu.h"
 #include "psyq/kernel.h"
 #include "psyq/libapi.h"
 #include "psyq/libetc.h"
@@ -8,7 +9,7 @@
 
 unsigned int SpuWrite(unsigned char *a, unsigned int size);
 extern int spuTransferComplete;
-extern volatile int spuTransferCallback;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 int _spu_Fw(int a, int b);
 
 /* Clamps size to 0x7EFF0 and passes it on; spuTransferComplete is cleared when spuTransferCallback is 0. */

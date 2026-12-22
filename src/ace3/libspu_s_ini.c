@@ -14,7 +14,7 @@ extern int D_800B474C;   /* _spu_EVdma */
 void _spu_FiDMA(void);
 extern int D_800B47B4;   /* _spu_isCalled */
 
-extern void _spu_init(int);
+extern int _spu_init(int);
 extern void _spu_FsetRXX(int, unsigned int, int);
 
 extern struct SpuReverbState spuReverbState;
