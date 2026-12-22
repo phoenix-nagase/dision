@@ -484,7 +484,66 @@ int func_800FEF08(void *steps)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FEF24);
+int func_800FEF24(void *steps)
+{
+    int status;
+    int result;
+    DiscCheck *s;
+    unsigned char mask;
+
+    status = func_8002B504();
+    if (status == 0) {
+        discCheck->result = 1;
+        return 0;
+    }
+    s = discCheck;
+    mask = stageDiscMask[s->entry];
+    if (mask == 3 || status == 3) {
+        s->result = 0;
+        return 2;
+    }
+    if (status == 4 || status == -1) {
+        if (mask == 1) {
+            result = 4;
+            if (s->retry == 0)
+                result = 2;
+            s->result = result;
+        }
+        if (stageDiscMask[discCheck->entry] == 2) {
+            result = 5;
+            if (discCheck->retry == 0)
+                result = 3;
+            discCheck->result = result;
+        }
+        func_8002B428();
+        return 1;
+    }
+    if (status == 1) {
+        if (mask == 1) {
+            s->result = 6;
+            return 2;
+        }
+        if (s->retry == 0)
+            s->result = 3;
+        else
+            s->result = 5;
+        func_8002B428();
+        return 1;
+    }
+    if (status == 2) {
+        if (mask == status) {
+            s->result = 6;
+            return 2;
+        }
+        if (s->retry == 0)
+            s->result = status;
+        else
+            s->result = 4;
+        func_8002B428();
+        return 1;
+    }
+    return 0;
+}
 
 int func_800FF098(void *steps)
 {
