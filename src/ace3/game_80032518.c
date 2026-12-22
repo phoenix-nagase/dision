@@ -2,6 +2,7 @@
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
+#include "ace3/packets.h"
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 FadeState *D_800BCBE0;
@@ -1427,7 +1428,7 @@ void func_800357B4(s32 result)
 extern short firstStageFiles[];
 extern short secondStageFiles[];
 extern void func_80037070(void);
-extern u_long *func_800362A0(u_long *, u_long *, int);
+extern u_long *queueFadeTile(u_long *, u_long *, int);
 
 int func_800357C0(void)
 {
@@ -1450,7 +1451,7 @@ int func_800357C0(void)
     }
     if ((unsigned short)(D_800BCBE0->f0 - 1) < 2) {
         D_800BCE60->f14 =
-            func_800362A0(D_800BCE60->fC,
+            queueFadeTile(D_800BCE60->fC,
                           D_800BCE60->f14, 0);
     }
     if (D_800BCBE0->f0 >= 3) {
@@ -1609,7 +1610,50 @@ int loadSecondStageFile(void)
     return 0x4000000;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80035F98);
+int unpackSecondaryStageBlock(void)
+{
+    Unk800BCE50 *state = D_800BCE50;
+    s32 **block;
+    s32 **copy;
+    s32 *end;
+    int delta;
+    int words;
+    int i;
+    SecondaryStageTables *tables;
+    s32 **list;
+
+    block = relocateOffsetList((void *)state->f60);
+    loadSampleBank(block[3]);
+    func_800272F0((int)block[2], block[3]);
+    DrawSync(0);
+    words = (s32)((u32)block[2] - (u32)block) >> 2;
+    copy = (s32 **)((u32)0x801FB700 - ((u32)words << 2));
+    delta = (s32)((u32)copy - (u32)block);
+    delta >>= 2;
+    func_8002759C((s32 *)copy, (s32 *)block, words);
+    copy[0] += delta;
+    copy[1] += delta;
+    end = (s32 *)(block + 4);
+    block[0] = end;
+    end = (s32 *)func_800AFD08((int)copy[0], end);
+    block[1] = end;
+    block[2] = (s32 *)func_800AFD08((int)copy[1], end);
+    tables = &state->secondary;
+    tables->records = relocateOffsetList(block[0]);
+    for (i = 0; i < *block[0]; i++) {
+        list = tables->records;
+        func_80027380((int)list[i], list[i] + 1, 6);
+    }
+    D_800BCE60->secondaryRecordCount = *block[0];
+    tables->effects = (Unk800BCE50_C *)block[1];
+    func_80027538((u32)block[2]);
+    D_800BCE50->secondaryEnd = func_80027478(0);
+    func_800357C0();
+    D_800BCE48->f4 = 0;
+    D_800BCE48->f14 = 0;
+    D_800BCE48->f0 |= 5;
+    return 0x4000000;
+}
 
 extern StageEntry stageEntries[];
 
@@ -1647,17 +1691,59 @@ void func_8003623C(void)
     func_80032080(0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800362A0);
+u_long *queueFadeTile(u_long *ot, u_long *buf, int v)
+{
+    DR_TPAGE *page = (DR_TPAGE *)(buf + 3);
+    TILE *tile = (TILE *)(buf + 5);
+    u_long *restore;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800363B0);
+    buf[0] = ((u32)page << 8 >> 8) | 0x02000000;
+    buf[1] = 0xE6000001;
+    buf[2] = 0;
+    if (v < 0) {
+        v = -(u32)v;
+        page->tag = ((u32)tile << 8 >> 8) | 0x01000000;
+        page->code[0] = 0xE1000240;
+    } else {
+        page->tag = ((u32)tile << 8 >> 8) | 0x01000000;
+        page->code[0] = 0xE1000220;
+    }
+    tile->tag = 0x03000000;
+    ((u_long *)tile)[1] = (v | ((u32)v << 8) | ((u32)v << 16)) | 0x62000000;
+    tile->w = 0x140;
+    tile->h = 0xF0;
+    restore = (u_long *)(tile + 1);
+    restore[0] = 0x02000000;
+    tile->x0 = 0;
+    tile->y0 = 0;
+    restore[1] = 0xE6000000;
+    restore[2] = 0;
+    addPrim(ot, restore);
+    addPrims_lu(ot, buf, tile);
+    return restore + 3;
+}
+
+u_long *queueVramCopy(u_long *ot, u_long *buf, int sx, int sy, int dx, int dy, int width, int height)
+{
+    DR_MOVE *p = (DR_MOVE *)buf;
+    p->tag = 0x05000000;
+    p->code[0] = 0x01000000;
+    p->code[1] = 0x80000000;
+    p->code[2] = (sx & 0xFFFF) | ((u32)sy << 16);
+    p->code[3] = (dx & 0xFFFF) | ((u32)dy << 16);
+    p->code[4] = (width & 0xFFFF) | ((u32)height << 16);
+    p->tag = (p->tag & 0xFF000000) | (ot[0] & 0xFFFFFF);
+    ot[0] = (ot[0] & 0xFF000000) | ((u_long)buf & 0xFFFFFF);
+    return buf + 6;
+}
 
 u_long *copyDisplayBuffer(u_long *ot, u_long *buf)
 {
     int height = 240;
     D_800BCE48->f0 |= 4;
     if (!D_800BCE60->f4)
-        return func_800363B0((int)ot, buf, 0, 0, 0, 256, 320, height);
-    return func_800363B0((int)ot, buf, 0, 256, 0, 0, 320, height);
+        return queueVramCopy(ot, buf, 0, 0, 0, 256, 320, height);
+    return queueVramCopy(ot, buf, 0, 256, 0, 0, 320, height);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_800364C4);

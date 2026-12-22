@@ -1576,7 +1576,7 @@ void func_800713B0(s32 arg0)
 {
     MATRIX m;
     Unk800BCE4C *obj = D_800BCE5C[0];
-    SVECTOR *v = &D_800BCE50->fC->f90;
+    SVECTOR *v = &D_800BCE50->secondary.effects->f90;
 
     func_80030778(&obj->f18, &m);
     gte_SetRotMatrix(&m);
@@ -1689,7 +1689,7 @@ void fireGun6(void)
 void func_80071770(Unk800BCE4C *arg0, Unk80071770 *arg1)
 {
     MATRIX m;
-    SVECTOR *v = &D_800BCE50->fC->f98[D_800BD098->f1C & 1];
+    SVECTOR *v = &D_800BCE50->secondary.effects->f98[D_800BD098->f1C & 1];
 
     func_80030778(&arg0->f18, &m);
     gte_SetRotMatrix(&m);

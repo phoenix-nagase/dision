@@ -2215,3 +2215,19 @@ Overlay 1 uploads one 4 by 16 VRAM rectangle per two-byte character via
 most significant bit first within each byte. The first bit goes in the
 low nibble. The sixteenth row stays blank. A missing glyph uploads a
 blank tile and advances normally. The seventeenth tile starts at (832,272).
+
+### Secondary stage data and display lists
+
+At 80035F98 the four-word header precedes two packed tables. The loader
+moves the prefix ending at header entry 2 below 801FB700, fixes two
+pointers by the word displacement, then expands both tables consecutively
+after the header. It relocates six offsets per record in the first table.
+The secondary record count at +0x1040 sits between the primary counts.
+Keep the copy separate during expansion and translate PS1 addresses
+before applying the displacement on a host.
+
+The display copy queues a six-word DR_MOVE including a texture cache
+flush. The fade command links a mask change, texture page, full-screen
+tile and mask restore ahead of the previous ordering-table head. Negative
+intensity selects subtractive blending and positive intensity selects
+additive blending. The packet takes the magnitude in all three channels.

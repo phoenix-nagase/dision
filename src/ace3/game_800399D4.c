@@ -3903,7 +3903,47 @@ void func_8004463C(unsigned short *a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8004470C);
+s32 func_8004470C(s32 index, s32 distance)
+{
+    Unk800BCEF8 *h = D_800BCEF8;
+    Unk800BCEC0 *p = &D_800BCEC0[index];
+    Unk800BCF24 *q = h[index].f14;
+    s32 scale = h[index].f18->f1 + 1;
+    s32 speed = (s16)q->f18;
+    s16 limit = (speed * 3 + ((speed * scale) >> 3)) >> 2;
+
+    int negativeStep;
+    int positiveStep;
+
+    if (distance >= 0) {
+        u16 v = p->f8;
+        if ((s16)v < -1) {
+            p->f8 = (s16)v >> 1;
+        } else if ((s16)v * 2 >= distance) {
+            p->f8 = distance >> 1;
+        } else {
+            positiveStep = distance;
+            if (distance >= limit)
+                positiveStep = limit;
+            p->f8 = v + 1 + ((positiveStep * scale) >> 8);
+        }
+        if (limit < p->f8)
+            p->f8 = limit;
+    } else {
+        u16 v = p->f8;
+        if ((s16)v > 0) {
+            p->f8 = (s16)v >> 1;
+        } else if (distance >= (s16)v * 2) {
+            p->f8 = distance >> 1;
+        } else {
+            negativeStep = -limit < distance ? distance : -limit;
+            p->f8 = v + ((negativeStep * scale) >> 8);
+        }
+        if (-limit > p->f8)
+            p->f8 = -limit;
+    }
+    return p->f8;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80044884);
 
