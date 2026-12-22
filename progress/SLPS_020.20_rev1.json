@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 832884,
+"matched_code": 834868,
 "total_data": 1230086,
-"matched_data": 451282,
+"matched_data": 451326,
 "total_functions": 3049,
-"matched_functions": 2684,
-"complete_code": 78412,
-"complete_data": 126387,
+"matched_functions": 2688,
+"complete_code": 80512,
+"complete_data": 126431,
 "total_units": 493,
-"complete_units": 270,
-"fuzzy_match_percent": 85.16892997382199,
-"matched_code_percent": 85.16892997382199,
-"matched_data_percent": 36.68702838663313,
-"matched_functions_percent": 88.02886192194163,
-"complete_code_percent": 8.018242801047121,
-"complete_data_percent": 10.274647463673272
+"complete_units": 274,
+"fuzzy_match_percent": 85.37180955497382,
+"matched_code_percent": 85.37180955497382,
+"matched_data_percent": 36.6906053723073,
+"matched_functions_percent": 88.16005247622171,
+"complete_code_percent": 8.232984293193716,
+"complete_data_percent": 10.278224449347444
 },
 "units": [
 {
@@ -3977,36 +3977,36 @@
 {
 "name": "main/libsnd_sscall",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 624,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 624,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 624,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsSeqCalledTbyT",
 "size": 624,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148719512
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4351,42 +4351,42 @@
 {
 "name": "main/libsnd_sstick",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 328,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 328,
+"matched_code_percent": 100.0,
 "total_data": 32,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 32,
+"matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 328,
+"complete_code_percent": 100.0,
+"complete_data": 32,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
-"name": ".rodata (assembly)",
+"name": ".rodata",
 "size": 32,
-"fuzzy_match_percent": 0.0
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
 {
 "name": "SsSetTickMode",
 "size": 328,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148723928
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4437,29 +4437,29 @@
 {
 "name": "main/libsnd_ut_keyv",
 "measures": {
-"fuzzy_match_percent": 12.133891213389122,
+"fuzzy_match_percent": 100.0,
 "total_code": 956,
-"matched_code": 116,
-"matched_code_percent": 12.133891213389122,
+"matched_code": 956,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 2,
-"matched_functions": 1,
-"matched_functions_percent": 50.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 2,
+"matched_functions_percent": 100.0,
+"complete_code": 956,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "SsUtKeyOnV",
 "size": 840,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148724808
 }
@@ -4474,7 +4474,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4859,36 +4859,36 @@
 {
 "name": "main/libsnd_vm_vsu",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 192,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 192,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 192,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_SsVmVSetUp",
 "size": 192,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148733400
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -6695,15 +6695,15 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 8,
-"matched_data": 8,
+"total_data": 20,
+"matched_data": 20,
 "matched_data_percent": 100.0,
 "total_functions": 0,
 "matched_functions": 0,
 "matched_functions_percent": 100.0,
 "complete_code": 0,
 "complete_code_percent": 100.0,
-"complete_data": 8,
+"complete_data": 20,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
@@ -6711,7 +6711,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 8,
+"size": 20,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -7720,7 +7720,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 100,
+"total_data": 92,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -7736,7 +7736,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 100,
+"size": 92,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -7751,13 +7751,13 @@
 }
 },
 {
-"name": "main/data/74708.data",
+"name": "main/data/7470C.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 372,
+"total_data": 368,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -7773,7 +7773,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 372,
+"size": 368,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -42282,21 +42282,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 42440,
+"matched_code": 44424,
 "total_data": 637898,
-"matched_data": 243662,
+"matched_data": 243706,
 "total_functions": 367,
-"matched_functions": 270,
-"complete_code": 18996,
-"complete_data": 27120,
+"matched_functions": 274,
+"complete_code": 21096,
+"complete_data": 27164,
 "total_units": 159,
-"complete_units": 94,
-"fuzzy_match_percent": 54.56976803991154,
-"matched_code_percent": 54.56976803991154,
-"matched_data_percent": 38.19764288334498,
-"matched_functions_percent": 73.56948228882834,
-"complete_code_percent": 24.425243018052768,
-"complete_data_percent": 4.251463400104719
+"complete_units": 98,
+"fuzzy_match_percent": 57.12081468909119,
+"matched_code_percent": 57.12081468909119,
+"matched_data_percent": 38.20454053782893,
+"matched_functions_percent": 74.65940054495913,
+"complete_code_percent": 27.12544360438204,
+"complete_data_percent": 4.258361054588665
 }
 },
 {

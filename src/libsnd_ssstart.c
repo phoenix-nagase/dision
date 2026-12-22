@@ -1,5 +1,5 @@
 #include "common.h"
-#include "psyq/libetc.h"
+#include "sound_tick.h"
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_ssstart", func_8012D718);
 
@@ -15,7 +15,6 @@ void SsStart2(void)
     func_8012D718(0);
 }
 
-extern InterruptHandler soundTickCallbacks[2];
 extern int D_8019470C;
 
 void func_8012D988(void)
