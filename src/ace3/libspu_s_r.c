@@ -7,13 +7,12 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-unsigned int SpuRead(unsigned char *a, unsigned int size);   /* SpuWrite */
-extern int D_800B47F8;   /* _spu_inTransfer */
+extern int D_800B47F8;   /* transfer complete */
 extern SpuTransferCallbackProc volatile D_800B47FC;   /* _spu_transferCallback */
 int _spu_Fw(int a, int b);
 
 /* Clamps size to 0x7EFF0 and passes it on; D_800B47F8 is cleared when D_800B47FC is 0. */
-unsigned int SpuRead(unsigned char *a, unsigned int size) {
+unsigned int SpuWrite(unsigned char *a, unsigned int size) {
     if (size > 0x7EFF0) {
         size = 0x7EFF0;
     }

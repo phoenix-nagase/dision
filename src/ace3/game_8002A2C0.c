@@ -220,7 +220,7 @@ s32 func_8002A498(s32 status)
 }
 
 s32 func_8002A498(s32);
-void func_8002B610(s32 arg0, s32 arg1, s32 arg2);
+void initStreamRing(s32 *base, s32 size, s32 mode);
 void func_8002B6D0(void);
 void func_8002999C(int a0);
 
@@ -279,7 +279,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
         if (flags & 0x800) {
             CDS->f24 = 1;
         }
-        func_8002B610(arg1, arg2, wait);
+        initStreamRing((s32 *)arg1, arg2, wait);
         func_8002B6D0();
         REQ->f3C = tick + 2;
         REQ->f3C += REQ->f14 * 6 / 15;
@@ -322,7 +322,7 @@ s32 func_8002A79C(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 flags)
             wait = 0;
         }
         REQ->f2C = REQ->f10 + REQ->f14 - 1;
-        func_8002B610(arg1, arg2, wait);
+        initStreamRing((s32 *)arg1, arg2, wait);
         func_8002B6D0();
         REQ->f3C = tick + 2;
         REQ->f3C += REQ->f14 * 6 / 15;
@@ -687,7 +687,37 @@ u32 func_8002B5FC(void)
     return D_800BCBAC->f18;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002B610);
+void initStreamRing(s32 *base, s32 size, s32 mode)
+{
+    s32 bytes;
+    s32 count;
+    Unk800BCBB4 *s;
+
+    if (!mode)
+        bytes = 0x800;
+    else
+        bytes = 0x918;
+    count = size / bytes;
+    s = D_800BCBB4;
+
+    s->headerWords = 8;
+    s->headers = base;
+    s->mode = mode;
+    s->f18 = 0;
+    s->f28 = 0;
+    s->f34 = 0;
+    s->f38 = 0;
+    s->count = count;
+    s->payloads = base + s->headerWords * count;
+    s->f1C = s->headers;
+    s->payloadWords = (bytes - 0x20) >> 2;
+    s->f20 = s->payloads;
+    s->f24 = -1;
+    s->f2C = s->f1C;
+    s->f30 = s->f20;
+    s->f3C = s->f2C;
+    s->f40 = s->f30;
+}
 
 void func_8002B6D0(void)
 {
@@ -1529,7 +1559,7 @@ void func_8002D910(int addr, unsigned long *buf, unsigned long size)
 {
     SpuSetTransferMode(1);
     SpuSetTransferStartAddr(addr);
-    SpuRead(buf, size);
+    SpuWrite((unsigned char *)buf, size);
     SpuIsTransferCompleted(1);
 }
 
