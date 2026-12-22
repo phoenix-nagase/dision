@@ -2885,3 +2885,15 @@ the sequence and resets the release offset before rewinding both cursors.
 It restores the initial delta and tick interval and resets three arrays
 of 16 channel values. The duplicate clear at track offset 0x1C is
 present in the original driver.
+
+The boot volume ramp at 0x8012DE08 advances the tick before testing the
+duration. It computes the cumulative change with signed truncating division
+and applies only the difference from the previous change. A zero difference
+skips the write. Both channel values are clamped to 0 through 127. The driver
+clears flag 0x10 on expiry or when both values reach the same endpoint.
+Even without a write, it reads current volume (+0x58 and +0x5A) into the
+track snapshot at +0x5C and +0x5E.
+
+The gas rule uses the register division checks seen in GNU as 2.8.1.
+The divide precedes the zero check, with a nop in the branch delay slot.
+The signed form then checks for division of the minimum integer by -1.

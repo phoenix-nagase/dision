@@ -13,15 +13,18 @@ typedef struct {
     s8 limit, loops, nextSeq, nextTrack;
     u8 pad24[3];
     u8 f27[16], f37[16];
-    u8 pad47[0x52 - 0x47];
+    u8 pad47;
+    short volumeChange, appliedChange;
+    u8 pad4C[6];
     short countdown, tick;
     short initialTick;
-    u8 pad58[4];
+    short left, right;
     short f5C, f5E, f60[16];
     u8 pad80[4];
     int initialDelta;
     int elapsed, f8C, delta, f94, flags;
-    u8 pad9C[0xB0 - 0x9C];
+    int changeDuration, changeTick;
+    u8 padA4[12];
 } MidiTrack;
 
 #if defined(__clang__) && defined(__mips__)
@@ -31,6 +34,9 @@ _Static_assert(__builtin_offsetof(MidiTrack, f27) == 0x27, "first channel array"
 _Static_assert(__builtin_offsetof(MidiTrack, f37) == 0x37, "second channel array");
 _Static_assert(__builtin_offsetof(MidiTrack, f60) == 0x60, "channel halfwords");
 _Static_assert(__builtin_offsetof(MidiTrack, initialDelta) == 0x84, "initial delta");
+_Static_assert(__builtin_offsetof(MidiTrack, volumeChange) == 0x48, "volume slope");
+_Static_assert(__builtin_offsetof(MidiTrack, left) == 0x58, "left volume");
+_Static_assert(__builtin_offsetof(MidiTrack, changeTick) == 0xA0, "volume step");
 _Static_assert(sizeof(MidiTrack) == 0xB0, "sequence track stride");
 _Static_assert(__builtin_offsetof(MidiTrack, limit) == 0x20, "loop limit");
 _Static_assert(__builtin_offsetof(MidiTrack, tick) == 0x54, "tick interval");

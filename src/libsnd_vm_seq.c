@@ -1,20 +1,14 @@
 #include "common.h"
 #include "vab.h"
+#include "midi_track.h"
 
-typedef struct {
-    u8 pad0[0x58];
-    short left, right;
-    u8 pad5C[0xB0 - 0x5C];
-} SeqTrack;
-
-extern u8 *D_801CDB48[];
 extern short D_801CEBEC[];
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_vm_seq", _SsVmSetSeqVol);
 
 int _SsVmGetSeqVol(int sequence, short *left, short *right)
 {
-    SeqTrack *tracks = (SeqTrack *)D_801CDB48[sequence & 0xFF];
+    MidiTrack *tracks = (MidiTrack *)D_801CDB48[sequence & 0xFF];
 
     D_801CEBEC[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
@@ -25,7 +19,7 @@ int _SsVmGetSeqVol(int sequence, short *left, short *right)
 
 int _SsVmGetSeqLVol(int sequence)
 {
-    SeqTrack *tracks = (SeqTrack *)D_801CDB48[sequence & 0xFF];
+    MidiTrack *tracks = (MidiTrack *)D_801CDB48[sequence & 0xFF];
 
     D_801CEBEC[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
@@ -34,7 +28,7 @@ int _SsVmGetSeqLVol(int sequence)
 
 int _SsVmGetSeqRVol(int sequence)
 {
-    SeqTrack *tracks = (SeqTrack *)D_801CDB48[sequence & 0xFF];
+    MidiTrack *tracks = (MidiTrack *)D_801CDB48[sequence & 0xFF];
 
     D_801CEBEC[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;

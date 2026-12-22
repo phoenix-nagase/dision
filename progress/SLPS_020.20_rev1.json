@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 832364,
+"matched_code": 832884,
 "total_data": 1230086,
 "matched_data": 451282,
 "total_functions": 3049,
-"matched_functions": 2683,
-"complete_code": 77892,
+"matched_functions": 2684,
+"complete_code": 78412,
 "complete_data": 126387,
 "total_units": 493,
-"complete_units": 269,
-"fuzzy_match_percent": 85.11575589005236,
-"matched_code_percent": 85.11575589005236,
+"complete_units": 270,
+"fuzzy_match_percent": 85.16892997382199,
+"matched_code_percent": 85.16892997382199,
 "matched_data_percent": 36.68702838663313,
-"matched_functions_percent": 87.9960642833716,
-"complete_code_percent": 7.965068717277487,
+"matched_functions_percent": 88.02886192194163,
+"complete_code_percent": 8.018242801047121,
 "complete_data_percent": 10.274647463673272
 },
 "units": [
@@ -3721,36 +3721,36 @@
 {
 "name": "main/libsnd_cres",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 520,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 520,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 520,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_SsSndCrescendo",
 "size": 520,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148720136
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -42282,20 +42282,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 41920,
+"matched_code": 42440,
 "total_data": 637898,
 "matched_data": 243662,
 "total_functions": 367,
-"matched_functions": 269,
-"complete_code": 18476,
+"matched_functions": 270,
+"complete_code": 18996,
 "complete_data": 27120,
 "total_units": 159,
-"complete_units": 93,
-"fuzzy_match_percent": 53.90114694234429,
-"matched_code_percent": 53.90114694234429,
+"complete_units": 94,
+"fuzzy_match_percent": 54.56976803991154,
+"matched_code_percent": 54.56976803991154,
 "matched_data_percent": 38.19764288334498,
-"matched_functions_percent": 73.29700272479565,
-"complete_code_percent": 23.75662192048552,
+"matched_functions_percent": 73.56948228882834,
+"complete_code_percent": 24.425243018052768,
 "complete_data_percent": 4.251463400104719
 }
 },
