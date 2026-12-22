@@ -7768,14 +7768,14 @@ void func_8008FFAC(int *arg)
     unsigned short m;
     int t;
 
-    f = *(short *)((char *)D_800BCE60 + 0x3AE);
+    f = D_800BCE60->f3AE;
     m = *(unsigned short *)((char *)D_800BCE60 + 0x60);
     if (f & 4) {
         int *q = (int *)D_800BCF90;
         t = q[0x172];
         f &= -5;
         q[0x172] = t | 1;
-        *(short *)((char *)D_800BCE60 + 0x3AE) = f;
+        D_800BCE60->f3AE = f;
     }
     if (m & 0x300) {
         if (m & 0x200)
@@ -7785,7 +7785,7 @@ void func_8008FFAC(int *arg)
                 f |= 4;
             f ^= 2;
         }
-        *(short *)((char *)D_800BCE60 + 0x3AE) = f;
+        D_800BCE60->f3AE = f;
     }
     if (f & 1) {
         p[1] = func_8008F950(p[0] - 4, p[1], 0);

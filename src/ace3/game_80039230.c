@@ -151,15 +151,15 @@ void func_80039430(void) {
 
     D_800BCF60 = 0x80201000;
     tbl = (int **)D_800BCE54->f26C;
-    D_800BCF68.value = *tbl[movieSlotIndices[*(int *)((char *)D_800BCE60 + 0x1038)]] - 1;
+    D_800BCF68.value = *tbl[movieSlotIndices[D_800BCE60->stageIndex]] - 1;
     D_800BCF74 = D_800BCF68.low;
     D_800BCF70 = 0;
     func_800798EC();
     D_800BCE54->f0 |= 1;
-    *(int *)D_800BCE60 |= 0x10000000;
+    D_800BCE60->f0 |= 0x10000000;
     func_8002C6A8(0, 0);
     p = func_80027410(0x48C0);
-    k = *(int *)((char *)D_800BCE60 + 0x1038);
+    k = D_800BCE60->stageIndex;
     D_800BCF78 = 0;
     func_8002C928(movieStreamIds[k],
                   (int)p, 0x48C0, 0x3000, func_80039420);
@@ -168,10 +168,10 @@ void func_80039430(void) {
     resetMessageChannels();
     resetParticlePools();
     func_8002CC44(1, 0, 0);
-    h = *(short *)((char *)D_800BCE60 + 0x3AC);
+    h = D_800BCE60->f3AC;
     D_800BCF6C = 0;
     if (h != 0) {
-        idx = *(int *)((char *)D_800BCE60 + 0x1038);
+        idx = D_800BCE60->stageIndex;
         switch (idx) {
         case 5: case 15: case 19: case 21: case 37: case 39: case 40:
         case 46: case 54: case 60: case 72: case 75: case 76: case 84:
@@ -193,11 +193,11 @@ void func_800395D4(void)
 {
     u8 idx;
     u32 *base;
-    u8 *p;
+    Unk800BCE60 *p;
     int flag;
 
     func_8002C6A8(0, 0);
-    idx = movieSlotIndices[*(s32 *)((u8 *)D_800BCE60 + 0x1038)];
+    idx = movieSlotIndices[D_800BCE60->stageIndex];
     base = D_800BCE54->f26C;
     D_800BCF60 = base[idx] + 4;
     func_80038E48();
@@ -205,9 +205,9 @@ void func_800395D4(void)
     func_800393B8((void *)D_800BCF60);
     func_8002CC44(0xFF, 0, 0);
     func_80030750();
-    p = (u8 *)D_800BCE60;
-    *(u32 *)p &= 0xEFFFFFFF;
-    switch (*(s32 *)(p + 0x1038)) {
+    p = D_800BCE60;
+    p->f0 &= ~0x10000000;
+    switch (p->stageIndex) {
     case 2:
     case 4:
     case 0x14:

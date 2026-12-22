@@ -98,7 +98,29 @@ void uploadPageRow(int page, int row)
     func_800ED000(table[index], 0x3C0, 0x154, 0x180, 6);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD7D0);
+void uploadPageRows(int page)
+{
+    int i;
+    int n;
+    int total;
+
+    for (i = 0; i < 4; i++)
+        ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0x35 + i] = 0;
+    total = *(s16 *)(D_80112E1C + 0x42);
+    if (page < total / 4)
+        n = 4;
+    else
+        n = (s16)(total % 4);
+    for (i = 0; i < n; i++) {
+        Ovl2Gs *q = (Ovl2Gs *)D_80112DC4;
+        u8 *p = D_80112E1C;
+        u8 *entry = p + (i + page * 4);
+        int index = entry[6];
+        int *table = q->f1D4;
+        func_800ED000(table[index], 0x3C0, 0x154 + i * 0x12, 0x180, 6);
+        ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0x35 + i] = 2;
+    }
+}
 
 void func_800FD8F4(int arg)
 {
@@ -117,7 +139,7 @@ void func_800FD958(void)
     unsigned char one = 1;
 
     *D_80112E1C = one;
-    func_800FD7D0(D_80112E1C[5]);
+    uploadPageRows(D_80112E1C[5]);
     func_800FD8F4(D_80112E1C[4]);
     *(unsigned char *)(D_80112DC0[0x17] + 0x2F) = one;
 }
@@ -158,7 +180,7 @@ void func_800FD9CC(void)
         } else if (PG_PAGE < PG_LAST) {
             PG_ROW = 0;
             PG_PAGE++;
-            func_800FD7D0(PG_PAGE);
+            uploadPageRows(PG_PAGE);
             PG_ARROWS = 2;
             D_80112DD4 = 0xC;
             func_8002DB4C(0x3D);
@@ -170,7 +192,7 @@ void func_800FD9CC(void)
             if (PG_PAGE != 0) {
                 PG_ROW = 3;
                 PG_PAGE--;
-                func_800FD7D0(PG_PAGE);
+                uploadPageRows(PG_PAGE);
                 PG_ARROWS = 1;
                 D_80112DD4 = 0xC;
                 func_8002DB4C(0x3D);
@@ -190,7 +212,7 @@ void func_800FD9CC(void)
             PG_ARROWS = 2;
             D_80112DD4 = 0xC;
         }
-        func_800FD7D0(PG_PAGE);
+        uploadPageRows(PG_PAGE);
         func_800FD8F4(PG_ROW);
     }
     if (PAD_REPEAT & 0x100) {
@@ -200,7 +222,7 @@ void func_800FD9CC(void)
             PG_ARROWS = 1;
             D_80112DD4 = 0xC;
         }
-        func_800FD7D0(PG_PAGE);
+        uploadPageRows(PG_PAGE);
         func_800FD8F4(PG_ROW);
     }
     if ((PAD_NEW & 0x10) && (PAD_HELD & 0x2F) == 0) {
@@ -284,7 +306,7 @@ void func_800FE0D4(void)
         *(u8 *)p = *(u8 *)p + 1;
         break;
     case 2:
-        func_800FD7D0(*(u8 *)(p + 5));
+        uploadPageRows(*(u8 *)(p + 5));
         func_800FD8F4(*(u8 *)(D_80112E1C + 4));
         func_800DEDF0(0, 0x4000003);
         *(u8 *)D_80112E1C = 0;
