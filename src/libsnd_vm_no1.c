@@ -2,11 +2,6 @@
 #include "vab.h"
 #include "midi_track.h"
 
-extern u8 *D_801CEBCC;
-extern s16 D_801CEBC0;
-extern u16 D_801CE3D0, D_801CE3D2, D_801CE3D4, D_801CE3D6;
-extern u16 D_801CE3D8, D_801CE3DA, D_801CEAD8, D_801CEADA;
-
 extern int SpuSetNoiseClock(int);
 extern unsigned int D_801946B8;
 
@@ -18,8 +13,8 @@ void vmNoiseOn(u8 ch)
     u32 voice;
     MidiTrack *track;
 
-    track = (MidiTrack *)D_801CDB48[bootVoiceState.sequence & 255] + ((bootVoiceState.sequence & 0xFF00) >> 8);
-    master = D_801CEBCC[24] * 0x3FFF;
+    track = sequenceTracks[bootVoiceState.sequence & 255] + ((bootVoiceState.sequence & 0xFF00) >> 8);
+    master = selectedVabHeader[24] * 0x3FFF;
     lvol = bootVoiceState.volume * master / (127 * 127);
     rvol = lvol * bootVoiceState.progVol * bootVoiceState.vol / (127 * 127);
     lvol = rvol;
@@ -45,7 +40,7 @@ void vmNoiseOn(u8 ch)
         right = pan * right / 63;
     else
         left = left * (127 - pan) / 63;
-    if (D_801CEBC0 == 1) {
+    if (voiceMono == 1) {
         if (left < right)
             left = right;
         else
@@ -68,22 +63,22 @@ void vmNoiseOn(u8 ch)
         high = 1 << (voice - 16);
     }
     soundVoices[ch].f4 = 10;
-    for (i = 0; i < D_801CEBD4; i++) {
+    for (i = 0; i < voiceLimit; i++) {
         if (!(D_801946B8 & (1 << i)))
             soundVoices[i].f1D &= 1;
     }
     soundVoices[ch].f1D = 2;
-    D_801CE3D0 |= low;
-    D_801CE3D2 |= high;
-    D_801CEAD8 &= ~D_801CE3D0;
-    D_801CEADA &= ~D_801CE3D2;
+    pendingKeyOnLow |= low;
+    pendingKeyOnHigh |= high;
+    pendingKeyOffLow &= ~pendingKeyOnLow;
+    pendingKeyOffHigh &= ~pendingKeyOnHigh;
     if (bootVoiceState.mode & 4) {
-        D_801CE3D4 |= low;
-        D_801CE3D6 |= high;
+        voiceReverbLow |= low;
+        voiceReverbHigh |= high;
     } else {
-        D_801CE3D4 &= ~low;
-        D_801CE3D6 &= ~high;
+        voiceReverbLow &= ~low;
+        voiceReverbHigh &= ~high;
     }
-    D_801CE3D8 = low;
-    D_801CE3DA = high;
+    pendingNoiseLow = low;
+    pendingNoiseHigh = high;
 }

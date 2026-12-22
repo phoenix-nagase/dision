@@ -1,8 +1,7 @@
 #include "common.h"
-
-extern u16 D_801CEB78;
+#include "vab.h"
 
 void resetVoiceReleaseOffset(void)
 {
-    D_801CEB78 = 0;
+    voiceReleaseOffset = 0;
 }

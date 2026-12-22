@@ -3,14 +3,14 @@
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libsnd_midiread", _SsSeqPlay);
 
-#define TRACK_FLAGS(seq, track) (((MidiTrack *)D_801CDB48[seq])[track].flags)
+#define TRACK_FLAGS(seq, track) (sequenceTracks[seq][track].flags)
 
 void _SsVmSeqKeyOff(short);
 void _SsSndNextSep(short, short);
 
 void _SsSeqGetEof(short seq, short track, u8 event)
 {
-    MidiTrack *p = (MidiTrack *)D_801CDB48[seq] + track;
+    MidiTrack *p = sequenceTracks[seq] + track;
 
     (void)event;
     p->loops++;

@@ -16,7 +16,14 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(cats["assets"]["total_data"], 739669)
         self.assertEqual(cats["assets"]["matched_data"], 0)
         self.assertEqual(cats["assets"]["total_units"], 32)
-        self.assertEqual(cats["nonasset"]["total_data"], 490417)
+        # Three boot BSS units end before the next four-byte boundary.
+        # Linker fill at 801CEB7A, 801CEBD5 and 801CEBF2 belongs to no object.
+        bss = {u["name"]: part["size"] for u in self.raw["units"]
+               for part in u["sections"] if part["name"] == ".bss"}
+        self.assertEqual(bss["main/vab_tables"], 130)
+        self.assertEqual(bss["main/vab_selection"], 9)
+        self.assertEqual(bss["main/voice_selection"], 26)
+        self.assertEqual(cats["nonasset"]["total_data"], 490417 - (2 + 3 + 2))
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])

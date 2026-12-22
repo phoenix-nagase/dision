@@ -1,8 +1,8 @@
 #include "common.h"
+#include "midi_track.h"
 #include "sound_tick.h"
 
 int func_8012D4BC(void);
-extern int D_801CDB44;
 
 void SsSetTickMode(long setting)
 {
@@ -18,40 +18,40 @@ void SsSetTickMode(long setting)
     if (soundTickMode.mode < 6) {
         switch (soundTickMode.mode) {
         case 4:
-            D_801CDB44 = 50;
+            soundTickRate = 50;
             if (video == 1)
                 soundTickMode.mode = 5;
             else
                 soundTickMode.mode = 50;
             break;
         case 1:
-            D_801CDB44 = 60;
+            soundTickRate = 60;
             if (video == 0)
                 soundTickMode.mode = 5;
             else
                 soundTickMode.mode = 60;
             break;
         case 3:
-            D_801CDB44 = 120;
+            soundTickRate = 120;
             break;
         case 2:
-            D_801CDB44 = 240;
+            soundTickRate = 240;
             break;
         case 5:
-            if (video == 0) D_801CDB44 = 60;
-            else if (video == 1) D_801CDB44 = 50;
-            else D_801CDB44 = 60;
+            if (video == 0) soundTickRate = 60;
+            else if (video == 1) soundTickRate = 50;
+            else soundTickRate = 60;
             break;
         case 0:
-            if (video == 0) D_801CDB44 = 60;
-            else if (video == 1) D_801CDB44 = 50;
-            else D_801CDB44 = 60;
+            if (video == 0) soundTickRate = 60;
+            else if (video == 1) soundTickRate = 50;
+            else soundTickRate = 60;
             break;
         default:
-            D_801CDB44 = 60;
+            soundTickRate = 60;
             break;
         }
     } else {
-        D_801CDB44 = soundTickMode.mode;
+        soundTickRate = soundTickMode.mode;
     }
 }

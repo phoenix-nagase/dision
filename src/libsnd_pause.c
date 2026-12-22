@@ -1,14 +1,14 @@
 #include "common.h"
+#include "midi_track.h"
 
-extern u8 *D_801CDB48[];
 extern void _SsVmSeqKeyOff(short);
 
 void _SsSndPause(short a0, short a1)
 {
-    u8 *p;
+    MidiTrack *p;
 
-    p = D_801CDB48[a0] + a1 * 0xB0;
+    p = &sequenceTracks[a0][a1];
     _SsVmSeqKeyOff((short)(a0 | (a1 << 8)));
-    p[0x14] = 0;
-    *(u32 *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) &= ~2;
+    p->playing = 0;
+    sequenceTracks[a0][a1].flags &= ~2;
 }

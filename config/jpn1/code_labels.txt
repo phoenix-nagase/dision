@@ -53,3 +53,13 @@ D_801CE914 = voiceRegisters + 0x4;
 D_801CE916 = voiceRegisters + 0x6;
 D_801CE918 = voiceRegisters + 0x8;
 D_801CEDDC = padWaitFrames + 4;
+/* Interior views of the boot voice selection. */
+D_801CEBD9 = bootVoiceState + 0x1;
+bootPitch = bootVoiceState + 0x2;
+D_801CEBDD = bootVoiceState + 0x5;
+D_801CEBDF = bootVoiceState + 0x7;
+D_801CEBE2 = bootVoiceState + 0xA;
+D_801CEBE3 = bootVoiceState + 0xB;
+D_801CEBEA = bootVoiceState + 0x12;
+D_801CEBEC = bootVoiceState + 0x14;
+D_801CEBF0 = bootVoiceState + 0x18;

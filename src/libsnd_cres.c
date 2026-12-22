@@ -4,11 +4,11 @@
 int _SsVmGetSeqVol(int, short *, short *);
 int _SsVmSetSeqVol(short, u16, u16, int);
 
-#define TRACK_FLAGS(seq, track) (((MidiTrack *)D_801CDB48[seq])[track].flags)
+#define TRACK_FLAGS(seq, track) (sequenceTracks[seq][track].flags)
 
 void _SsSndCrescendo(short seq, short track)
 {
-    MidiTrack *p = (MidiTrack *)D_801CDB48[seq] + track;
+    MidiTrack *p = sequenceTracks[seq] + track;
     short l, r;
     int delta, left, right;
 

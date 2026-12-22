@@ -1,23 +1,22 @@
 #include "common.h"
-
-extern u8 *D_801CDB48[];
+#include "midi_track.h"
 
 void _SsSndNextSep(short a0, short a1)
 {
-    u8 *p;
+    MidiTrack *p;
 
-    p = D_801CDB48[a0] + a1 * 0xB0;
-    p[0x20] = 1;
-    p[0x21] = 0;
+    p = &sequenceTracks[a0][a1];
+    p->limit = 1;
+    p->loops = 0;
 
-    *(int *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) &= ~0x100;
-    *(int *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) &= ~0x8;
-    *(int *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) &= ~0x2;
-    *(int *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) &= ~0x4;
-    *(int *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) &= ~0x200;
+    sequenceTracks[a0][a1].flags &= ~0x100;
+    sequenceTracks[a0][a1].flags &= ~0x8;
+    sequenceTracks[a0][a1].flags &= ~0x2;
+    sequenceTracks[a0][a1].flags &= ~0x4;
+    sequenceTracks[a0][a1].flags &= ~0x200;
 
-    p[0x14] = 1;
-    *(int *)p = *(int *)(p + 4);
+    p->playing = 1;
+    p->cursor = p->start;
 
-    *(int *)(D_801CDB48[a0] + a1 * 0xB0 + 0x98) |= 1;
+    sequenceTracks[a0][a1].flags |= 1;
 }

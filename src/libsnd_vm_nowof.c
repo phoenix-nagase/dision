@@ -1,9 +1,6 @@
 #include "common.h"
 #include "vab.h"
 
-extern u16 D_801CEAD8, D_801CEADA;
-extern u16 D_801CE3D0, D_801CE3D2;
-
 void _SsVmKeyOffNow(int unused)
 {
     int low, high;
@@ -19,8 +16,8 @@ void _SsVmKeyOffNow(int unused)
     soundVoices[ch].f1D = 0;
     soundVoices[ch].f4 = 0;
     soundVoices[ch].f0 = 0;
-    D_801CEAD8 |= low;
-    D_801CEADA |= high;
-    D_801CE3D0 &= ~D_801CEAD8;
-    D_801CE3D2 &= ~D_801CEADA;
+    pendingKeyOffLow |= low;
+    pendingKeyOffHigh |= high;
+    pendingKeyOnLow &= ~pendingKeyOffLow;
+    pendingKeyOnHigh &= ~pendingKeyOffHigh;
 }

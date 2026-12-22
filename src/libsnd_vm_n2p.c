@@ -23,7 +23,7 @@ u16 note2pitch(void)
 u16 note2pitch2(u16 note, u16 fine)
 {
     short index = D_801CEBDF.programIndex * 16 + (s8)D_801CEBDF.tone;
-    u8 *tone = (u8 *)(index * 32 + (unsigned long)D_801CEBD0);
+    u8 *tone = (u8 *)(index * 32 + (unsigned long)selectedTones);
     return SsPitchFromNote(note, fine, tone[4], tone[5]);
 }
 
