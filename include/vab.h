@@ -15,6 +15,14 @@ typedef int (*VabAllocator)(int size, int address, int bank);
 extern int _SsVabOpenHeadWithMode(unsigned char *, short, VabAllocator, int);
 extern void _spu_setInTransfer(int);
 
+/* One VAB program record. Index selects a group of 16 tones. */
+typedef struct {
+    u8 tones, volume, f2, f3, pan, pad5[3], index, pad9[7];
+} VmProgram;
+extern VmProgram *D_801CEBC4;
+extern u8 *D_801CEBD0;
+int _SsVmVSetUp(short, short);
+
 /* The boot voice manager advances by 54 bytes in both setup and flush. */
 enum { SOUND_VOICES = 24 };
 typedef struct {

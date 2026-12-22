@@ -2897,3 +2897,32 @@ track snapshot at +0x5C and +0x5E.
 The gas rule uses the register division checks seen in GNU as 2.8.1.
 The divide precedes the zero check, with a nop in the branch delay slot.
 The signed form then checks for division of the minimum integer by -1.
+
+### Boot tick selection and sound banks
+
+The boot code calls SsSetTickMode(1) before SsStart. Mode 1 selects
+60 Hz and uses the vertical sync path (mode 5) when the video mode
+is zero. Otherwise it writes 60 as the timer rate. Mode 4 does the
+same for 50 Hz on video mode 1. Modes 2 and 3 use 240 and 120 Hz.
+Modes 0 and 5 follow the display rate. Bit 0x1000 selects the low
+12 bits as the setting and sets a separate flag checked on startup.
+
+_SsVmVSetUp selects the header, program and tone tables for a ready
+bank. The selected program's byte at +8 identifies the block of tones.
+The driver checks the bank range and the program upper bound. It assumes
+a nonnegative program number, so validate that before indexing external
+bank data on a host.
+
+SsSeqCalledTbyT shares the voice manager's busy flag with SsUtKeyOnV.
+It flushes once before scanning the active sequences. Track callbacks
+can change flags, so each subsequent decision reads the current flags.
+Both volume bits can trigger separate calls, as can both tempo bits.
+Pause, replay and stop follow in that order. Stop clears the flags.
+
+Boot voice state begins at 0x801CEBD8. The setup view starts one byte
+later and the key-off voice selector is at +0x18. Key-on selects a tone
+from groups of 16 records of 32 bytes each. Sample zero fails, 255
+selects noise and other values use the pitch path. The pitch call passes
+the low 16 bits of note and fine adjustment. The callee sign-extends
+both. A host should validate the signed tone index before accessing
+a bank and use a single backing object for all views of the state.
