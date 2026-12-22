@@ -1,6 +1,7 @@
 #include "common.h"
 #include "sdk_internal.h"
 
+extern u8 *padCombinationCursor;
 extern int (*D_80194EC4)(PadPort *);
 void func_80135C84(PadPort *);
 int func_80135CA0(PadPort *);
@@ -109,7 +110,78 @@ void sendPadActInfoQuery(PadPort *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", func_801359A8);
+int func_801359A8(PadPort *arg)
+{
+    PadPort *p = arg;
+    u8 *data, *dataOut;
+    PadCombination *c;
+    int n;
+    u8 value, *out;
+    int flags;
+    u8 *act;
+
+    switch (p->phase) {
+    case 2:
+        p->modes[p->index] = (p->status[4] << 8) + p->status[5];
+        if (++p->index < p->modeCount)
+            return 0;
+        p->index = 0;
+        break;
+    case 3:
+        act = p->actuators + p->index * 5;
+        act[0] = p->status[4];
+        act[1] = p->status[5] & 0x7F;
+        act[2] = p->status[6];
+        act[3] = p->status[7];
+        flags = p->status[5];
+        act[4] = flags >> 7;
+        if (++p->index < p->actuatorCount)
+            return 0;
+        p->index = 0;
+        p->subIndex = 0;
+        break;
+    case 4:
+        c = &p->combinations[p->index];
+        if (!p->subIndex) {
+            c->count = p->subIndex = p->status[4];
+            data = p->status + 5;
+            n = 3;
+            if (p->index == 0)
+                dataOut = (u8 *)(p->combinations + p->combinationCount);
+            else
+                dataOut = c[-1].indices + ((c[-1].count + 3) & 0x1FC);
+            c->indices = dataOut;
+            padCombinationCursor = dataOut;
+        } else {
+            n = 6;
+            data = p->status + 2;
+        }
+
+        /* The first reply supplies up to three indices and later replies up to six. */
+        while (n--) {
+            u8 **cursor = &padCombinationCursor;
+            if (!p->subIndex)
+                break;
+            value = *data++;
+            out = *cursor;
+            *out++ = value;
+            *cursor = out;
+            p->subIndex--;
+        }
+        if (p->subIndex) {
+        moreCombinations:
+            return 0;
+        }
+        if (++p->index >= p->combinationCount) {
+            p->field49 = 6;
+            p->phase = 0xFE;
+            return 0;
+        }
+        p->subIndex = 0;
+        goto moreCombinations; /* FAKE(goto): share the earlier zero return for partial replies */
+    }
+    return 1;
+}
 
 int _padSetActAlign(PadPort *p, u8 *align)
 {

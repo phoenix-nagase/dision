@@ -33,7 +33,21 @@ void func_800AA6C8(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ResetGraph);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetGraphDebug);
+/* FAKE(section): Keep the format string in the word-aligned SYS pool. */
+static const char D_800250D0[] __attribute__((section(".rodata"))) =
+    "SetGraphDebug:level:%d,type:%d reverse:%d\n";
+
+int SetGraphDebug(int level)
+{
+    unsigned char *debug = &D_800BB964.debug;
+    int old = *debug;
+
+    /* FAKE(expr): The volatile store keeps the debug byte reload for logging. */
+    *(volatile unsigned char *)debug = level;
+    if ((unsigned char)level)
+        D_800BB960((char *)D_800250D0, *debug, D_800BB964.type, D_800BB964.reverse);
+    return old;
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800250FC);
 extern char D_800250FC[];

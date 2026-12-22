@@ -275,6 +275,8 @@ segments:
       - {start: 0x74F88, type: bss, vram: 0x801CEDBC, name: after_spu_requests}
       - {start: 0x74F88, type: .bss, vram: 0x801CEDC8, name: pad_interrupt}
       - {start: 0x74F88, type: bss, vram: 0x801CEDE0, name: after_pad_interrupt}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEDE8, name: pad_cursor}
+      - {start: 0x74F88, type: bss, vram: 0x801CEDEC, name: after_pad_cursor}
       - {start: 0x74F88, type: .bss, vram: 0x801CEDF8, name: pad_timer}
 
   - [0x75000]

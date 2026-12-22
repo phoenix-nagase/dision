@@ -762,8 +762,17 @@ if it has waited at least 150 frames, then its counter is cleared.
 The ACE3 direct controller initializer assigns each port two internal
 buffer pointers at offsets 0x3C and 0x40. Each points into its own
 two-row array with a 35-byte stride. Two bytes of linker fill follow
-each array. The command parser uses a separate cursor at `800C7C18`
-to append indices to an actuator combination.
+each array. The boot command parser keeps its combination cursor
+at `801CEDE8` and ACE3 keeps its own at `800C7C18`. Each pointer advances
+as the parser appends actuator indices. The remaining 12 bytes before
+the next known object in each program are still unassigned.
+
+Both parsers accept three indices from the first combination reply. Boot
+takes six more per continuation, starting at byte 2. ACE3 checks byte 2
+for errors and takes five from byte 3. ACE3 also checks the cursor against
+the end of the 128-byte information buffer before each write. When an
+index changes, it stores the new value and requests another pass over
+that combination. Boot advances without the comparison.
 
 `resetDirectPadPort` returns immediately when the state byte at 0x49
 is zero. Otherwise it clears the phase, callbacks, mode and capability
@@ -3066,6 +3075,13 @@ roll, then pitch on a later call. The roll limit is symmetric. Pitch
 uses separate signed lower and upper limits. The rate update at
 80044884 halves motion in the opposite direction and applies the
 per-slot frame check before accelerating.
+
+## GPU debug level
+
+In both programs `SetGraphDebug` returns the old unsigned byte. It stores
+only the low byte of the new level and tests that byte before calling the
+diagnostic printer. For example, 256 disables logging. The diagnostic reads
+back the stored byte and reports it with the GPU type and reverse flag.
 
 ## Polling the movie decoder and GPU
 
