@@ -2049,3 +2049,27 @@ a value of 1 at 0xA0 reverses the pair. Both calls use style 2 when row 4
 is selected and style 1 for the other rows. The second call continues at
 the stream pointer returned by the first. The four line sets have 15, 10,
 13 and 13 entries. Use those counts when reading their padded order arrays.
+
+### Aircraft tuning and selection
+
+`aircraftSpecForId` selects one of 24 pointers at 800B3AC8. IDs 1 and 12,
+2 and 13, 8 and 28, 14 and 18, 15 and 19, 17 and 29, and 22 and 30
+share records. The default selects slot 0 at 800B2DA8. The preceding
+140-byte record at 800B2D1C is outside this table.
+
+Each record starts with 29 signed flight parameters. The two flight paths
+read the same pitch, yaw and roll rates at offsets 0, 8 and 12, speed cap
+at 0x3C and thrust at 0x48. Player initialization caps the count at 0x7C
+against the selected weapon capacity. The value at 0x84 is 100 in every
+record. Difficulty 2 or higher overrides it with 30 during initialization
+and on the reset path at 8006D078.
+
+### Textured panel packets
+
+The option and label calls to `800D1588` append one 40-byte textured
+quad. The source x coordinate is in VRAM words, so the 4-bit texture
+starts at four times its remainder modulo 64. The source and screen
+rectangles both use inclusive end coordinates. The blend argument
+selects the texture page blend bits. The palette is 0x55A. The packet
+links into the second ordering-table entry. For a host renderer, keep
+that table address distinct from the 24-bit links stored in packets.
