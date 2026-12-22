@@ -7120,7 +7120,7 @@ void func_8008E038(void)
         gte_mfc2_n(col, 22);
         gte_ldrgbdir(col);
     }
-    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_SetRotMatrix(&D_800BCE54->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
     p = sp->f4;
@@ -7262,7 +7262,7 @@ void func_8008E4F8(void)
     work = (Unk8008E4F8_1C *)0x1F80001C;
     sp = (Unk8008E4F8_sp *)0x1F800000;
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_SetRotMatrix(&D_800BCE54->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     x = -sp->f8 >> 10;
@@ -7474,7 +7474,7 @@ void func_8008EB58(void)
         gte_ldrgbdir(x);
     }
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_SetRotMatrix(&D_800BCE54->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     work->f74 = n;
@@ -7660,7 +7660,7 @@ void func_8008F1B8(void)
     gte_ldgfc(0x100);
     gte_ldbfc(0x100);
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix((MATRIX *)D_800BCE54->pad2C);
+    gte_SetRotMatrix(&D_800BCE54->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x3800, 1);
     gte_rtv0();

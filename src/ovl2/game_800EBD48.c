@@ -416,7 +416,53 @@ void func_800ED16C(void)
     *(int *)(p + 0xA) = v + 4;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800ED190);
+typedef struct {
+    s16 slot, blend;
+    u8 red, green, blue, pad;
+    u16 values[4];
+} PictureQuadCommand;
+
+#if defined(__clang__)
+_Static_assert(sizeof(PictureQuadCommand) == 0x10, "picture quad command");
+#endif
+
+void func_800ED190(void)
+{
+    Unk80112DB0 *g = D_80112DB0;
+    PictureQuadCommand *r = g->f14;
+    u16 *d;
+    POLY_FT4 *p;
+    int i, semi, mode;
+
+    g->f14 = r + 1;
+    d = (u16 *)((char *)g + (r->slot * 0x20 + 0x1450));
+    d[12] = r->values[0];
+    d[13] = r->values[1];
+    d[14] = r->values[2];
+    d[15] = r->values[3];
+
+    if (r->blend == -1) {
+        semi = 0;
+        mode = semi;
+    } else {
+        semi = 1;
+        mode = 0;
+        if ((u16)r->blend < 4)
+            mode = r->blend;
+    }
+
+    i = 0;
+    do {
+        p = (POLY_FT4 *)((char *)D_80112DB0 + (0xF4C + i * 0x280)) + r->slot;
+        setPolyFT4(p);
+        setSemiTrans(p, semi);
+        p->r0 = r->red;
+        p->g0 = r->green;
+        p->b0 = r->blue;
+        p->tpage = ((mode & 3) << 5) | 0x11D;
+        p->clut = 0;
+    } while (++i < 2);
+}
 
 void func_800ED2B4(void) {
     char *base;
@@ -731,7 +777,6 @@ void func_800EDAD4(void)
     func_800EC6B4(a, b, c, d, s->v);
 }
 
-void func_800ED190(void);
 
 void (*pictureCommands[13])(void) = {
     func_800ED15C, func_800ED16C, func_800ED190, func_800ED2B4,

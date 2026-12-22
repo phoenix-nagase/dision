@@ -2535,3 +2535,20 @@ halfwords each for current value, limit and state. State 1 increments
 toward the limit and state 3 decrements toward zero. The transition
 to state 2 or 0 happens on the call that sees the endpoint already
 reached. A value beyond the endpoint stays unchanged.
+
+### Overlay 2 picture quad command
+
+`func_800ED190` consumes 16 bytes at the picture command cursor.
+It copies the last four halfwords to the selected 32-byte slot at +0x1450
+and initializes the corresponding textured quad in both packet banks
+(+0xF4C and +0x11CC). Each bank fits 16 quads. Blend -1 disables
+semitransparency. Values 0 through 3 select the texture page blend
+mode. Other values still enable semitransparency with mode zero.
+
+### Stage draw buffers
+
+`func_800339E0` selects the ordering table and packet buffer from the
+two pairs at +0x18 and +0x20 before stage setup. Setup can change the
+four signed offsets at +0x28C. The draw routine then derives the
+origin and center offsets at +0x294 from the active draw environment.
+The rotation matrix at +0x2C is also loaded by the effect renderers.
