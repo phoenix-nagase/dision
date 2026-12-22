@@ -223,4 +223,100 @@ void func_800395D4(void)
     func_80038D1C(flag);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80039230", func_800396E8);
+extern void func_800399D4(void);
+extern int func_8002BCA4(void);
+extern void func_80092AB8(void);
+extern void func_80093FC0(int t);
+extern void func_80094380(int a0);
+extern int func_80030528(void *);
+
+/* The movie stream being played: its data, its header, the frames in the
+ * current chunk, the frame within the chunk, and a wait counter. */
+u_int *D_800BCF80;
+Unk8002B9EC *D_800BCF84;
+s16 D_800BCF88;
+s16 D_800BCF8A;
+s32 D_800BCF8C;
+
+void func_800396E8(void)
+{
+    s32 mode;
+    s32 ready;
+    s32 size;
+
+    mode = D_800BCE54->f4;
+    if (mode == 0x10) {
+        func_80039430();
+        func_800399D4();
+        D_800BCF8A = 0;
+        D_800BCF8C = 0;
+        return;
+    }
+    if (mode == 0x40) {
+        func_800399D4();
+        func_800395D4();
+        D_800BCF64 = 0;
+        return;
+    }
+    if (D_800BCF74 < 0x17) {
+        func_8002CC44(0xFF, 0, 0);
+    }
+    func_800399D4();
+    ready = func_8002BCA4();
+    if (D_800BCF6C != 0) {
+        if (ready < 2 && D_800BCF78 != 1) {
+            D_800BCF6C = 0;
+            return;
+        }
+        if (D_800BCF8A == 0) {
+            if (func_8002B9EC(&D_800BCF80, &D_800BCF84)) {
+                D_800BCF6C = 0;
+                if (D_800BCF78 == 0) {
+                    return;
+                }
+                D_800BCF64 = 5;
+                func_80032F18(0x40, D_800BCE54->f8);
+                return;
+            }
+            D_800BCF88 = (u8)D_800BCF84->f8;
+        }
+        D_800BCF60 = (u32)D_800BCF80 + D_800BCF8A * 0x23C;
+        D_800BCF74 = D_800BCF84->f6 - D_800BCF8A;
+        if (D_800BCE60->stageIndex == 0x26) {
+            func_80093FC0(D_800BCF68.value - D_800BCF74 + 2);
+        } else if (D_800BCE60->stageIndex == 0x48) {
+            func_80094380(D_800BCF68.value - D_800BCF74 + 2);
+        }
+    } else {
+        if (ready >= 4 || D_800BCF78 == 1) {
+            D_800BCF6C = 1;
+            D_800BCF8A = 0;
+            D_800BCF8C = 0;
+            if (D_800BCF64 == 0) {
+                D_800BCF64 = 1;
+            }
+            return;
+        }
+        if (++D_800BCF8C < 0x96) {
+            return;
+        }
+        D_800BCF64 = 5;
+        func_80032F18(0x40, D_800BCE54->f8);
+        return;
+    }
+    func_80038E48();
+    func_80038E58();
+    size = *(s32 *)D_800BCF60;
+    func_80092AB8();
+    func_800393B8((void *)(D_800BCF60 + 4));
+    func_800850D8();
+    mode = D_800BCE60->stageIndex;
+    if (mode != 0x4B && mode != 0x25) {
+        func_80030528((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));
+    }
+    D_800BCF8A++;
+    if (D_800BCF8A >= D_800BCF88) {
+        func_8002BBE0(D_800BCF84);
+        D_800BCF8A = 0;
+    }
+}

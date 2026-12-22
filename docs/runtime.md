@@ -1564,7 +1564,7 @@ precedes the sequence start frame at 0x1890.
 
 ## Movie commands and menu stream tables
 
-The resident dispatcher at `801PLACE` takes the low seven bits of
+The resident dispatcher at `800393B8` takes the low seven bits of
 each command word. A zero ends the list without advancing. Entries 1 through
 8 in the nine-pointer table at 800B0F10 return the next command address.
 For example, 6 advances one word and 8 advances eight. The target has no
@@ -2182,3 +2182,21 @@ line of a one-line record still has a pointer to the empty string. Space
 advances by ten without allocating a glyph. The 39 texture rectangles
 cover letters, punctuation and digits. Flag 1 sends a byte selector, while
 flag 2 selects one of eight 12-byte stream commands.
+
+### Movie frame dispatch and screen strips
+
+At `800396E8`, mode 0x10 starts a stream and mode 0x40 finishes it.
+The waiting path switches to frame processing when at least four buffers
+are ready or the callback has fired. A wait of 150 polls requests mode
+0x40. Playback normally needs two buffers, but the callback allows the
+last chunk to drain. The header byte at +8 gives the frame count. Frames
+are 0x23C bytes apart. The first word gives a byte offset, rounded down
+to a whole word for the secondary payload. Commands begin at byte four.
+Stages 0x25 and 0x4B skip that secondary payload.
+
+At `8008F950`, the GPU chain starts with a mask command followed by two
+six-word packets at x = 0 and 256. Each draws a 256 by 240 strip. When
+given an offset, the routine brackets the pair with draw-offset commands.
+The cursor advances 14 words without offsets and 20 with them. The UV
+write clears only the low halfword. Preserve the upper half and the
+length bytes when splicing the chain into an ordering table.
