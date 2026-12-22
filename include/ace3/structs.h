@@ -368,9 +368,17 @@ typedef struct {
     DVECTOR points[7];
     s32 tileX, tileZ;
     s32 offsetX, offsetZ;
-    u8 pad48[0x98];
+    s32 startX, startZ;
+    u8 pad50[8];
+    s32 width, height;
+    u32 masks[32]; /* one occupancy mask per row */
     SVECTOR vertices[7];
 } TerrainGrid;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(TerrainGrid, masks) == 0x60, "terrain row masks");
+_Static_assert(__builtin_offsetof(TerrainGrid, vertices) == 0xE0, "terrain vertices");
+#endif
 
 typedef struct {
     Unk800BCE54_244_0 *f0;
