@@ -2714,7 +2714,69 @@ int func_800304F4(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_80030528);
+typedef struct {
+    s16 id;
+    u16 rx, ry, rz;
+    s32 x, y, z, value;
+} SlotSource;
+
+typedef struct {
+    s32 f0;
+    u16 rx, ry, rz;
+    s32 x, y, z;
+    SlotSource entries[5];
+} SlotInput;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(SlotSource) == 24, "movie slot stride");
+_Static_assert(__builtin_offsetof(SlotInput, entries) == 24, "movie slot header");
+#endif
+
+int applyMovieSlots(void *data)
+{
+    SlotInput *p = data;
+    Unk80071770 pose;
+    VECTOR pos;
+    s32 ids[4], order[4];
+    int i;
+    SlotSource *base = p->entries;
+    TrackedSlot *slot;
+    int index;
+
+    pose.f0.vx = (u32)p->x << 12;
+    pose.f0.vy = (u32)p->y << 12;
+    pose.f0.vz = (u32)p->z << 12;
+    pose.f10.vx = p->rx;
+    pose.f10.vy = p->ry;
+    pose.f10.vz = p->rz;
+    worldDistance(&pose, &slotOrigin);
+    slotOrigin = pose.f0;
+    for (i = 0; i < slotChannels.count; i++) {
+        ids[i] = base[i].id;
+    }
+    func_8002F770(ids, order);
+    for (i = 0; i < slotChannels.count; i++) {
+        index = order[i];
+        slot = &trackedSlots[index];
+        slot->pose.f0.vx = (u32)base[i].x << 12;
+        slot->pose.f0.vy = (u32)base[i].y << 12;
+        slot->pose.f0.vz = (u32)base[i].z << 12;
+        func_8002F6E4(index, base[i].value);
+        slot->pose.f10.vx = base[i].rx;
+        slot->pose.f10.vy = base[i].ry;
+        slot->pose.f10.vz = base[i].rz;
+    }
+    func_8002F9AC(&pose);
+    /* The stream checks entry four again after each call, without advancing. */
+    i = 4;
+    while (base[i].id != -1) {
+        pos.vx = (u32)base[i].x << 12;
+        pos.vy = (u32)base[i].y << 12;
+        pos.vz = (u32)base[i].z << 12;
+        func_8002F3C0(base[i].id, &pos, 4);
+    }
+    return 0;
+}
 
 int func_80030750(void)
 {

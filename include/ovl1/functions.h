@@ -27,7 +27,6 @@ extern s32 func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */
 extern void D_8009B904(s32 result);
 extern void func_800A2098(int);
-extern s32 func_800AA8E0(RECT *rect, u_long *p);
 /* The game program's SetDrawMode. */
 extern int func_800AD808(int);
 /* The game program's strcpy, printf, sprintf, nextfile and firstfile. */

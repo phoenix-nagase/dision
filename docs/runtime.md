@@ -2200,3 +2200,18 @@ given an offset, the routine brackets the pair with draw-offset commands.
 The cursor advances 14 words without offsets and 20 with them. The UV
 write clears only the low halfword. Preserve the upper half and the
 length bytes when splicing the chain into an ordering table.
+
+### Movie slots and menu glyphs
+
+The secondary payload passed to `applyMovieSlots` has a 24-byte pose
+header and 24-byte entries. The first four slots use the channel mapping.
+After applying the pose, the code checks slot four (zero-based) against
+-1. The branch at 80030724 returns to the same entry without incrementing
+the index. Check whether a non-sentinel ID can occur in a live stream
+before implementing that loop on a host.
+
+Overlay 1 uploads one 4 by 16 VRAM rectangle per two-byte character via
+`LoadImage2` at 800AA8E0. It reads the low byte of each glyph row first,
+most significant bit first within each byte. The first bit goes in the
+low nibble. The sixteenth row stays blank. A missing glyph uploads a
+blank tile and advances normally. The seventeenth tile starts at (832,272).

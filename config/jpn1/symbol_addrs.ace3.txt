@@ -1754,3 +1754,5 @@ cdWaitsForCompletion = 0x800B6320;
 cdResetsReady = 0x800B63A0;
 cdAckHasStatus = 0x800B6420;
 cdParameterCount = 0x800B64A0;
+
+applyMovieSlots = 0x80030528; // type:func

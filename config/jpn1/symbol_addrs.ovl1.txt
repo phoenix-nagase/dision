@@ -270,3 +270,6 @@ menuGlyphWidths4 = 0x800DD810;
 menuGlyphWidths3 = 0x800DD870;
 menuCommandHandlers = 0x800DD934;
 menuPageCallbacks = 0x800DD950;
+
+LoadImage2 = 0x800AA8E0; // type:func absolute:True
+uploadMenuGlyphs = 0x800D7868; // type:func

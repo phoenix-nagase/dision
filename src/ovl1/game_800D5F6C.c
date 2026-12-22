@@ -701,7 +701,7 @@ void func_800D7644(s32 x, s32 y)
     for (j = 2; j < 16; j++) {
         pal[j] = -0x8000;
     }
-    func_800AA8E0(&rect, (u_long *)pal);
+    LoadImage2(&rect, (u_long *)pal);
 }
 
 int func_800D783C(unsigned char *a)
@@ -709,9 +709,53 @@ int func_800D783C(unsigned char *a)
     return func_800AF438(a[1] | (a[0] << 8));
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC568);
+void uploadMenuGlyphs(u8 *str)
+{
+    u8 buf[0x80];
+    RECT rect = { 0x340, 0x100, 4, 0x10 };
+    u16 *g;
+    u8 *out;
+    s32 row;
+    s32 b;
 
-INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D7868);
+    while (*str != 0) {
+        g = (u16 *)func_800D783C(str);
+        if ((s32)g != -1) {
+            out = buf;
+            for (row = 0; row < 15; row++, g++) {
+                for (b = 7; b >= 0; b--) {
+                    if (b % 2 == 1) {
+                        *out = (*g >> b) & 1;
+                    } else {
+                        *out++ |= ((*g >> b) & 1) ? 0x10 : 0;
+                    }
+                }
+                for (b = 15; b >= 8; b--) {
+                    if (b % 2 == 1) {
+                        *out = (*g >> b) & 1;
+                    } else {
+                        *out++ |= ((*g >> b) & 1) ? 0x10 : 0;
+                    }
+                }
+            }
+            for (row = 0x78; row < 0x80; row++) {
+                buf[row] = 0;
+            }
+        } else {
+            out = buf;
+            for (row = 0x7F; row >= 0; row--) {
+                *out++ = 0;
+            }
+        }
+        LoadImage2(&rect, (u_long *)buf);
+        rect.x += 4;
+        str += 2;
+        if ((rect.x % 64) == 0) {
+            rect.x -= 0x40;
+            rect.y += 0x10;
+        }
+    }
+}
 
 void func_800D7A58(s16 x, s16 y, s16 start, s16 count, u_long *ot)
 {
