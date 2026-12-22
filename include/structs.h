@@ -4,6 +4,24 @@
 /* Structures several programs share. */
 
 #include "psyq/libgte.h"
+#include "psyq/libgpu.h"
+
+/* Two-block save header, up to three icon frames and the game preview. */
+typedef struct {
+    char magic[2];
+    u8 iconMode;
+    u8 blocks;
+    char title[0x40];
+    s32 f44[3];
+    s16 f50;
+    char marker[5];
+    u8 f57;
+    s32 f58;
+    s32 f5C;
+    s32 palette[8];
+    s32 frames[3][32];
+    s32 extra[32];
+} CardHeader;
 
 typedef struct { u8 id, color; s16 time; u8 x, y, slot, pad; } ReplayEvent;
 
@@ -173,15 +191,18 @@ typedef struct {
     u8 f11;
     u8 f12;
     s32 f14;
-    u8 pad18[0x2C];
-    u8 f44;
+    DISPENV movieDisplay;
+    DRAWENV movieDraw;
 } Unk800BCE48;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800BCE48, screenX) == 8, "screen X offset");
 _Static_assert(__builtin_offsetof(Unk800BCE48, screenY) == 12, "screen Y offset");
 _Static_assert(__builtin_offsetof(Unk800BCE48, f10) == 0x10, "fade color");
-_Static_assert(__builtin_offsetof(Unk800BCE48, f44) == 0x44, "display byte");
+_Static_assert(__builtin_offsetof(Unk800BCE48, movieDisplay) == 0x18, "movie display");
+_Static_assert(__builtin_offsetof(Unk800BCE48, movieDraw) == 0x2C, "movie draw");
+_Static_assert(__builtin_offsetof(Unk800BCE48, movieDraw.isbg) == 0x44, "movie clear enable");
+_Static_assert(sizeof(Unk800BCE48) == 0x88, "display control extent");
 #endif
 typedef struct {
     char pad0[0x90];

@@ -668,10 +668,16 @@ typedef struct {
     char padD8[0xE4 - 0xD8];
     int fE4;
     char padE8[0x10A - 0xE8];
-    short f10A, f10C, f10E, f110, f112, f114, f116, f118;
-    char pad11A[0x140 - 0x11A];
+    Ovl2PolySrcG4 gradient;
+    char pad12A[0x140 - 0x12A];
     int f140;
 } Ovl2Dd;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Dd, gradient) == 0x10A, "ramp origin");
+_Static_assert(__builtin_offsetof(Ovl2Dd, gradient.abe) == 0x11D, "ramp blending");
+_Static_assert(__builtin_offsetof(Ovl2Dd, f140) == 0x140, "mode tail");
+#endif
 
 /* The scratch record D_80112DB4 points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
 typedef struct { short f0, f2, f4, f6; } Ovl2Cur;

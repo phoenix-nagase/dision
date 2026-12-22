@@ -1916,3 +1916,27 @@ The mute toggle at 0x8002999C selects only CD mix (0x200). It leaves
 reverb and external input intact. The separate CD matrix at 0x800299D8
 clamps volume to 0 through 150 before optionally halving it across all
 four routes.
+
+## Display requests and calibration
+
+At 0x80025BC8, `applyDisplayRequests` processes bit 0x40 before bit 1.
+Bit 1 restores drawing and requests display restoration for the next call.
+Mode 0 uses a pair of environments and mode 1 shares the third environment.
+Movie playback sets 0x30 to override both frame pointers using DISPENV at
+control +0x18 and DRAWENV at +0x2C. Their combined extent ends exactly at
+the first frame. The overlay write at +0x44 enables background clearing in
+the movie draw environment. When bits 4 and 8 coincide, the color clear wins.
+
+Overlay 2 dispatches `drawColorRamps` from the table at 0x8010ACB8.
+It emits four opaque quadrilaterals with black upper edges and red, green,
+blue and white lower edges. The shared source at mode offset 0x10A begins
+on a halfword boundary.
+
+## Card header writers
+
+Both overlays build the same 0x280-byte header. The icon directory uses
+byte offsets from its count word. The first image supplies the palette.
+Only the active 128-byte frames are copied, followed by a separate
+128-byte preview at +0x200. The writers assume one to three frames and
+leave inactive frame bytes untouched. Validate external input before
+calling equivalent host code.

@@ -1522,3 +1522,4 @@ missionTrackIndices = 0x800B23D8; // size:0x40
 wideChannelOffsets = 0x800B4124; // size:0x20
 narrowChannelOffsets = 0x800B4144; // size:0x1F0
 replayTracks = 0x800B4334; // size:0x54
+applyDisplayRequests = 0x80025BC8; // type:func
