@@ -612,6 +612,19 @@ reset the cursor to zero. ACE3 also skips this check when the new index
 is 3 and the status byte is 0x80. The first two steps propagate the
 signed transfer result.
 
+A negative argument to _padSioRW starts a transfer. The driver writes
+its complement to the transmit buffer at +0x40 and the data register.
+The receive index at +0x44 starts at 255. The next _padSioRW2 skips
+the store and wraps the index to zero. The transmit count at +0x45
+starts at one. Both counters wrap as bytes.
+
+For later bytes _padSioRW waits 430 RC2 units for the interrupt and
+returns -20 on timeout. _padSioRW2 checks a 400-unit timeout inline
+and returns -2. Counter wrap uses the target register or 65536 when
+the target is zero. Preserve the intermediate byte reads and the
+clock divider. ACE3 acknowledges a transfer at baud value 0x22 in
+the first routine, and the 0x80 reply in step three in the second.
+
 The send callback selects a command, length and pointer into the record.
 Mode setup sends two bytes at offset 0x51 during phase 2, then six mapping
 bytes at 0x5D during phase 3. The separate alignment command uses the

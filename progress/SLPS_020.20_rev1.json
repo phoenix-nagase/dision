@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 820984,
+"matched_code": 823184,
 "total_data": 1230086,
 "matched_data": 450978,
 "total_functions": 3049,
-"matched_functions": 2652,
-"complete_code": 66024,
+"matched_functions": 2656,
+"complete_code": 72876,
 "complete_data": 126083,
 "total_units": 481,
-"complete_units": 252,
-"fuzzy_match_percent": 83.95206151832461,
-"matched_code_percent": 83.95206151832461,
+"complete_units": 254,
+"fuzzy_match_percent": 84.17702879581152,
+"matched_code_percent": 84.17702879581152,
 "matched_data_percent": 36.662314667429754,
-"matched_functions_percent": 86.97933748770089,
-"complete_code_percent": 6.751472513089006,
+"matched_functions_percent": 87.11052804198098,
+"complete_code_percent": 7.45214332460733,
 "complete_data_percent": 10.2499337444699
 },
 "units": [
@@ -3463,22 +3463,22 @@
 {
 "name": "main/libpad_padmain",
 "measures": {
-"fuzzy_match_percent": 68.75,
+"fuzzy_match_percent": 100.0,
 "total_code": 3328,
-"matched_code": 2288,
-"matched_code_percent": 68.75,
+"matched_code": 3328,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 13,
-"matched_functions": 11,
-"matched_functions_percent": 84.61538461538461,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 13,
+"matched_functions_percent": 100.0,
+"complete_code": 3328,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
@@ -3557,7 +3557,7 @@
 {
 "name": "_padSioRW",
 "size": 472,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148749600
 }
@@ -3565,7 +3565,7 @@
 {
 "name": "_padSioRW2",
 "size": 568,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148750072
 }
@@ -3588,7 +3588,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -24008,22 +24008,22 @@
 {
 "name": "ace3/libpad_padmain",
 "measures": {
-"fuzzy_match_percent": 67.08286038592509,
+"fuzzy_match_percent": 100.0,
 "total_code": 3524,
-"matched_code": 2364,
-"matched_code_percent": 67.08286038592509,
+"matched_code": 3524,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 13,
-"matched_functions": 11,
-"matched_functions_percent": 84.61538461538461,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 13,
+"matched_functions_percent": 100.0,
+"complete_code": 3524,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
@@ -24102,7 +24102,7 @@
 {
 "name": "_padSioRW",
 "size": 528,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148123028
 }
@@ -24110,7 +24110,7 @@
 {
 "name": "_padSioRW2",
 "size": 632,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148123556
 }
@@ -24133,7 +24133,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -41838,20 +41838,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 37164,
+"matched_code": 38204,
 "total_data": 637898,
 "matched_data": 243518,
 "total_functions": 367,
-"matched_functions": 254,
-"complete_code": 12908,
+"matched_functions": 256,
+"complete_code": 16236,
 "complete_data": 26976,
 "total_units": 152,
-"complete_units": 83,
-"fuzzy_match_percent": 47.785835519209996,
-"matched_code_percent": 47.785835519209996,
+"complete_units": 84,
+"fuzzy_match_percent": 49.1230777143445,
+"matched_code_percent": 49.1230777143445,
 "matched_data_percent": 38.175068741397524,
-"matched_functions_percent": 69.20980926430518,
-"complete_code_percent": 16.597232937303914,
+"matched_functions_percent": 69.75476839237058,
+"complete_code_percent": 20.8764079617343,
 "complete_data_percent": 4.228889258157261
 }
 },
@@ -41860,20 +41860,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 473232,
+"matched_code": 474392,
 "total_data": 202190,
 "matched_data": 186162,
 "total_functions": 1726,
-"matched_functions": 1469,
-"complete_code": 29076,
+"matched_functions": 1471,
+"complete_code": 32600,
 "complete_data": 82513,
 "total_units": 235,
-"complete_units": 126,
-"fuzzy_match_percent": 83.47480049954491,
-"matched_code_percent": 83.47480049954491,
+"complete_units": 127,
+"fuzzy_match_percent": 83.67941635092325,
+"matched_code_percent": 83.67941635092325,
 "matched_data_percent": 92.07280280923884,
-"matched_functions_percent": 85.1100811123986,
-"complete_code_percent": 5.128802150583155,
+"matched_functions_percent": 85.22595596755504,
+"complete_code_percent": 5.75041099563251,
 "complete_data_percent": 40.8096345022009
 }
 },

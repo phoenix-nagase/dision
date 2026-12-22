@@ -97,7 +97,8 @@ struct PadStateInternal {
     u8 field39;
     char pad3A[2];
     u8 *status;
-    char pad40[6];
+    u8 *txBuffer;
+    u8 rxIndex, txCount;
     u8 phase, index, subIndex;
     u8 field49;
     u8 field4A, pad4B;
@@ -120,6 +121,8 @@ struct PadStateInternal {
 
 typedef struct PadStateInternal PadPort;
 extern int (*padSerialSteps[5])(PadPort *);
+int _padSioRW(PadPort *, int);
+int _padSioRW2(PadPort *, int);
 void _padSetAct(PadPort *, u8 *, int);
 int _padSetActAlign(PadPort *, u8 *);
 int _padSetMainMode(PadPort *, int, int);
@@ -129,6 +132,9 @@ _Static_assert(__builtin_offsetof(PadPort, commandData) == 0x2C, "command pointe
 _Static_assert(__builtin_offsetof(PadPort, field34.boot.command) == 0x36, "boot command");
 _Static_assert(__builtin_offsetof(PadPort, field34.game.command) == 0x37, "game command");
 _Static_assert(__builtin_offsetof(PadPort, phase) == 0x46, "command phase");
+_Static_assert(__builtin_offsetof(PadPort, txBuffer) == 0x40, "pad transmit buffer");
+_Static_assert(__builtin_offsetof(PadPort, rxIndex) == 0x44, "pad receive index");
+_Static_assert(__builtin_offsetof(PadPort, txCount) == 0x45, "pad transmit count");
 _Static_assert(sizeof(PadPort) == 0xF0, "pad port stride");
 _Static_assert(__builtin_offsetof(PadPort, field50) == 0x50, "serial gate");
 _Static_assert(__builtin_offsetof(PadPort, id) == 0xE8, "port id");

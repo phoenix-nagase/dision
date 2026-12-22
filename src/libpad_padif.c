@@ -6,8 +6,6 @@ extern int (*D_80194EC0)(struct PadStateInternal *);
 extern int D_80194EE8, D_80194EF8, D_80194EE4;
 extern void (*D_80194ED8)(void);
 extern void (*D_80194ED4)(void);
-extern int _padSioRW(struct PadStateInternal *, int);
-extern int _padSioRW2(struct PadStateInternal *, int);
 
 int func_80135F68(struct PadStateInternal *p)
 {

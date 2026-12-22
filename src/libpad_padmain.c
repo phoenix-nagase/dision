@@ -212,9 +212,97 @@ void func_80135058(PadPort *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padSioRW);
+int _padSioRW(PadPort *p, int out)
+{
+    int first;
+    int baud;
+    int received;
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padmain", _padSioRW2);
+    if (out < 0) {
+        received = D_80194F0C->data;
+        p->rxIndex = 0xFF;
+        p->txCount = 1;
+        *p->txBuffer = ~out;
+        while (!(D_80194F0C->status & 1)) {
+        }
+        while (chkRC2wait() == 0) {
+        }
+        D_80194F0C->data = ~out;
+    } else {
+        baud = 0x88;
+        first = p->status[0];
+        if ((first >> 4) == 8 && p->rxIndex >= 9)
+            baud = 0x22;
+        padRC2Start = *(volatile unsigned short *)0x1F801120;
+        padRC2Timeout = 0x1AE;
+        while (!(D_80194F0C->status & 2)) {
+        }
+        received = D_80194F0C->data;
+        D_80194F0C->baud = baud;
+        while (!(*D_80194F08 & 0x80)) {
+            if (chkRC2wait())
+                return -20;
+        }
+        D_80194F0C->data = out;
+        p->txCount++;
+        p->status[p->rxIndex] = received;
+        p->rxIndex++;
+    }
+    return received;
+}
+
+int _padSioRW2(PadPort *p, int out)
+{
+    int baud;
+    int received;
+    int first;
+    u8 pos;
+    unsigned int count;
+
+    first = p->status[0];
+    if ((first >> 4) == 8 && p->rxIndex >= 9)
+        baud = 0x22;
+    else
+        baud = 0x88;
+    while (!(D_80194F0C->status & 2)) {
+    }
+    setRC2wait(0x190);
+    received = D_80194F0C->data;
+    if (p->rxIndex != 0 || (received >> 4) != 8)
+        D_80194F0C->baud = baud;
+    else
+        D_80194F0C->baud = 0x22;
+
+    while (!(*D_80194F08 & 0x80)) {
+        count = *(volatile unsigned short *)0x1F801120;
+        if (count < padRC2Start) {
+            if (*(volatile unsigned short *)0x1F801128)
+                count = *(volatile unsigned short *)0x1F801128 + count;
+            else
+                count += 0x10000;
+        }
+        if (*(volatile unsigned short *)0x1F801124 & 0x200) {
+            if (count - padRC2Start >= padRC2Timeout)
+                return -2;
+        } else {
+            if (((count - padRC2Start) >> 3) >= padRC2Timeout)
+                return -2;
+        }
+    }
+    if (p->id != 8 && D_80194EEC == 2) {
+        setRC2wait(0x3C);
+        while (!chkRC2wait()) {
+        }
+    }
+    D_80194F0C->data = out;
+    /* Skip the first reply and let the byte index wrap to zero. */
+    pos = p->rxIndex;
+    p->txCount++;
+    if (pos != 0xFF)
+        p->status[p->rxIndex] = received;
+    p->rxIndex++;
+    return received;
+}
 
 int _padClrIntSio0(void)
 {
