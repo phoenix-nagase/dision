@@ -2975,7 +2975,7 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
                 O1->lod = lod;
                 O1->model = model;
                 O1->mesh = mesh;
-                O1->f34 = 0;
+                O1->setup = 0;
                 gte_stlvnl(O1->m.t);
             } else if (EN->f4 & 2) {
                 DrawModel **parts;
@@ -2994,12 +2994,12 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
                     } else {
                         v = p->mesh[2];
                     }
-                    O2->f4[k] = v;
-                    O2->f18[k] = p;
+                    O2->vertices[k] = v;
+                    O2->models[k] = p;
                 }
-                O2->f20 = parts[2];
-                O2->f24 = parts[7];
-                O2->f28 = parts[9];
+                O2->models[2] = parts[2];
+                O2->models[3] = parts[7];
+                O2->models[4] = parts[9];
                 for (k = 0; k < 10; k++) {
                     DrawModel *p = parts[k + 2];
                     void *v;
@@ -3013,13 +3013,13 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
                     }
                     O2->f2C[k] = v;
                     if (k == 0) {
-                        O2->fC = v;
+                        O2->vertices[2] = v;
                     }
                     if (k == 5) {
-                        O2->f10 = v;
+                        O2->vertices[3] = v;
                     }
                     if (k == 7) {
-                        O2->f14 = v;
+                        O2->vertices[4] = v;
                     }
                 }
                 O2->lod = lod;
@@ -3043,12 +3043,12 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
                     } else {
                         v = p->mesh[2];
                     }
-                    O3->f4[k] = v;
-                    O3->f18[k] = p;
+                    O3->vertices[k] = v;
+                    O3->models[k] = p;
                 }
-                O3->f20 = parts[2];
-                O3->f24 = parts[7];
-                O3->f28 = parts[9];
+                O3->models[2] = parts[2];
+                O3->models[3] = parts[7];
+                O3->models[4] = parts[9];
                 a = parts[2];
                 b = parts[7];
                 c = parts[9];
@@ -3065,9 +3065,9 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
                     vb = b->mesh[2];
                     vc = c->mesh[2];
                 }
-                O3->f14 = vc;
-                O3->fC = va;
-                O3->f10 = vb;
+                O3->vertices[4] = vc;
+                O3->vertices[2] = va;
+                O3->vertices[3] = vb;
                 O3->lod = lod;
                 gte_stlvnl(O3->m.t);
             }

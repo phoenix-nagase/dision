@@ -2552,3 +2552,21 @@ two pairs at +0x18 and +0x20 before stage setup. Setup can change the
 four signed offsets at +0x28C. The draw routine then derives the
 origin and center offsets at +0x294 from the active draw environment.
 The rotation matrix at +0x2C is also loaded by the effect renderers.
+
+### Model setup callbacks
+
+The game selects six plain-model setup slots at 0x800B2C48 and three
+part-model slots at 0x800B2C60. Index zero skips setup in each table.
+The part record has five vertex pointers and five model pointers.
+Animation replaces vertex streams 2 through 4. The part renderer stores
+the axis filter at scratchpad +0x3FC before calling the setup function,
+which can use its own view of the scratchpad. The following 20 bytes
+after the three part slots are zero and their ownership is unresolved.
+
+### Overlay 2 loading bar
+
+The bar uses the ratio at +0x1CC over +0x1C8, scaled by 115 and
+clamped to a width of 0 through 114. After drawing the quad the loop
+updates six script slots numbered 1 through 6. Each iteration reads
+the ratio again and scales by seven. Preserve the divisor initialization
+to one in the startup path.

@@ -26,7 +26,6 @@ extern char drawBundleB[];
 extern int (*D_80111730[])(void);
 extern short groundBundleIds[60];
 extern int groundCueIds[4];
-extern int func_800FB330(int);
 extern LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
@@ -1709,7 +1708,52 @@ void runStatPanel(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB2A0);
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB330);
+int func_800FB330(int arg)
+{
+    Ovl2PolySrcG4 s;
+    Ovl2PolySrcG4 *p;
+    s32 w;
+    int i;
+
+    p = &s;
+    p->r0 = 0xE5;
+    p->g0 = 0xE5;
+    p->abe = 0;
+    p->b0 = 0xD5;
+    p->r1 = 0xE5;
+    p->g1 = 0xE5;
+    p->b1 = 0xD5;
+    p->r2 = 0xE5;
+    p->g2 = 0xE5;
+    p->b2 = 0xD5;
+    p->r3 = 0xE5;
+    p->g3 = 0xE5;
+    p->b3 = 0xD5;
+
+    w = OVL2_GS->f1CC * 115 / OVL2_GS->f1C8;
+    if (w >= 0x73)
+        w = 0x72;
+    else if (w < 0)
+        w = 0;
+
+    p->x0 = 0xC0;
+    p->y0 = 0x1A4;
+    p->x1 = w + 0xC0;
+    p->y1 = 0x1A4;
+    p->x2 = 0xC0;
+    p->y2 = 0x1AA;
+    p->x3 = w + 0xC0;
+    p->y3 = 0x1AA;
+    arg = (int)func_800F7244(p, (POLY_G4 *)arg, (u_long *)OVL2_GS->f8);
+
+    for (i = 0; i < 6; i++) {
+        if (i < OVL2_GS->f1CC * 7 / OVL2_GS->f1C8)
+            func_800DEF94(i + 1, 1);
+        else
+            func_800DEF94(i + 1, 0);
+    }
+    return arg;
+}
 
 int func_800FB4F0(void)
 {

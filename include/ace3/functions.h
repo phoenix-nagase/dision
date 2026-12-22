@@ -451,6 +451,15 @@ s32 worldDistance(void *arg0, void *arg1);
 extern int func_80083F40(int, int, int);
 u_long *func_80084474(u_long *, u_long *, int);
 void func_80089CD8(int, Unk800BCF90_36C4 *);
+/* Each setup callback uses its own view of scratchpad RAM. */
+void func_8008D4E8(void *work);
+void func_8008D678(void *work);
+void func_8008D140(void *work);
+void func_8008D244(void *work);
+void func_8008D348(void *work);
+void func_8008C0A0(void *work);
+void func_8008C9D4(void *work);
+
 void func_8008DE18(POLY_FT4 *, s32 *);
 extern void func_80091654(u16 *a0);
 extern u_long *func_800916A8(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2);

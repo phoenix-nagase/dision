@@ -326,7 +326,7 @@ segments:
       - [0xA2124, .data, game_8004DC38]
       - [0xA2418, .data, mission_cues]
       - [0xA2C18, .data, game_8005F124]
-      - [0xA2C48, data]
+      - [0xA2C6C, data]
       - [0xA2C80, .data, game_80068454]
       - [0xA2D1C, .data, aircraft_specs]
       - [0xA3B28, .data, weapon_handlers]
