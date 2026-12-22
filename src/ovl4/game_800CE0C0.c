@@ -75,7 +75,7 @@ void func_800CE218(u8 *s)
 }
 
 
-extern char *D_800D0FC4[];
+extern char *purgeNames[];
 extern char *func_800ADD88(char *, char *);
 
 int func_800CE2E4(int arg)
@@ -86,7 +86,7 @@ int func_800CE2E4(int arg)
     u8 column;
 
     s = (u8 *)buf;
-    func_800ADD88((char *)s, D_800D0FC4[arg]);
+    func_800ADD88((char *)s, purgeNames[arg]);
     if (arg >= 0 && arg < 10)
         func_800ADD88((char *)s, ":especial data");
     if (arg >= 10 && arg < 0x53)
@@ -112,7 +112,8 @@ int func_800CE2E4(int arg)
             c = *s++;
         } while (c != 0);
     }
-    return D_800D0FC4[arg + 1] == 0;
+    /* The trailing null ends the two-name purge loop. */
+    return purgeNames[arg + 1] == 0;
 }
 
 #define CONTEXT D_800BCE60
@@ -281,7 +282,7 @@ extern Unk800BCE48 *D_800BCE48;
 extern int D_800D1524;
 extern int D_800D1528;
 extern u8 D_800D0D50[];
-extern u8 *D_800D0D10[];
+extern u8 *consoleLines[];
 extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
 extern u_long *func_800CE9F4(u_long *, u_long *);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
@@ -376,7 +377,7 @@ int func_800CEEFC(void)
         D_800D1544->f0 = 5;
         break;
     case 5:
-        func_800CE808(D_800D0D50, D_800D0D10);
+        func_800CE808(D_800D0D50, consoleLines);
         D_800D1524 = -0x1000;
         D_800D1544->f0 = 6;
         D_800D1544->f452 = 1;
@@ -390,7 +391,7 @@ int func_800CEEFC(void)
         }
         break;
     case 7:
-        if (func_800CE808(D_800D0D50, D_800D0D10))
+        if (func_800CE808(D_800D0D50, consoleLines))
             D_800D1544->f0 = 8;
         D_800D1524 = 0;
         break;

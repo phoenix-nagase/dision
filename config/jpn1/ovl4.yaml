@@ -69,10 +69,14 @@ segments:
       - [0x174C, c, game_800CD734]
       - [0x20D8, c, game_800CE0C0]
 
-      # Writable data, raw until tools/datac.py moves a unit's into its C.
+      # Keep the TIM, the script and the string payloads in the input.
       - [0x32C0, data]
       - [0x32C8, .data, game_800CD734]
       - [0x34E8, data]
+      - [0x4D28, .data, console_lines]
+      - [0x4D68, data]
+      - [0x4FDC, .data, purge_names]
+      - [0x5510, data]
       - [0x5548, .data, game_800CE0C0]
 
   - [0x5564]

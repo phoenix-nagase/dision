@@ -2419,3 +2419,17 @@ The draw at 0x8003DE5C copies a 24-byte record from 0x80023DEC when
 the mode is 0x12 or 0x25 and the state word at +8 equals one. The
 callee at 0x8003E274 shifts X and Z right by 12 before comparing them
 with the radar origin. It also reads the halfword at +0x12.
+
+## Overlay 4 console text
+
+The script at 0x800D0D50 uses four-byte commands. Opcode 2 selects
+one of 16 lines by the fourth byte. The pointer table at 0x800D0D10
+and the purge list at 0x800D0FC4 refer to separate, adjacent parts of
+the overlay string pool. The pool stays in the disc input.
+
+Opcode 4 at command 80 advances through 332 names in pairs. There are
+320 distinct names by address. Keep the repeats in place because the
+suffix depends on the slot, with boundaries at 10, 83 and 104. The
+reader tests the *next* pointer for null after displaying each name.
+On the last pair the interpreter advances once inside the handler and
+again in the common step, taking the wait byte from command 82.
