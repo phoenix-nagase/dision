@@ -349,9 +349,17 @@ typedef struct {
 } WorldBounds;
 
 typedef struct {
-    char pad0[0x14];
+    s32 f0;
+    s32 *verts;
+    s32 f8;
+    s32 *ft4;
+    s32 *gt4;
     s16 f14, f16;
 } TerrainCell;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(TerrainCell, f14) == 0x14, "terrain bounds after faces");
+#endif
 
 typedef struct {
     VECTOR position;
@@ -1188,7 +1196,14 @@ typedef struct {
     s16 f1E;
     char pad20[8];
 } Unk800BCF24;
-typedef struct { u8 f0; u8 f1; char pad2[2]; s32 f4; s32 f8; char padC[8]; s16 f14; s16 f16; } Unk800BCF44;
+typedef struct {
+    u8 f0, f1;
+    char pad2[2];
+    s32 f4, f8;
+    char padC[2];
+    u16 fE;
+    s16 f10, f12, f14, f16;
+} Unk800BCF44;
 typedef struct { u16 f0; u16 damage; s32 f4; u32 f8; } Unk800BCF38;
 typedef struct { u16 f0; u16 damage; u32 f4; } Unk800BCF40;
 typedef struct { u8 f0; char pad1; u8 f2; char pad3[0x1D]; } Unk800BCF48;
@@ -1215,7 +1230,6 @@ typedef struct {
 /* One of the 0x20-byte steps the tables at 0x800C7110 hold. */
 typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; Unk80071770 f8; } Unk80050FA8;
 
-typedef struct { char pad[0xC]; } Unk800B29F4;
 
 typedef struct { u8 f0; char pad1; u8 f2[2]; } Unk800B1FC4;
 

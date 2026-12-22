@@ -592,7 +592,6 @@ GameFrame *gameFrames;
 
 void func_8003346C(void)
 {
-    extern u_long *func_8005E6DC(Unk800BCE54_244 *, TerrainGrid *, u_long *, u_long *);
     extern u_long *func_8005EFF0(u_long *, u_long *);
     extern u_long *func_8005EDC8(u_long *, u_long *, char *, int);
     extern u_long *func_800943A8(u_long *, u_long *, DRAWENV *, char *);
