@@ -1880,3 +1880,21 @@ or 2328 otherwise. Only whole sectors contribute. Each header takes
 eight 32-bit words. All headers precede the payloads, leaving 504 or
 574 words of payload per sector. All three cursor pairs start at the
 same two bases. A host buffer must preserve this split layout.
+
+## Lead guidance and terrain correction
+
+The slots at 0x800692C4 and 0x800694CC predict a target from its position
+and velocity. A zero speed uses one step. Flag 0x100 suppresses prediction.
+The pose passed to 0x800319C8 starts at +0x1C, with rotation at +0x2C.
+Preserve the three contiguous output halfwords at +0x58. Guidance replaces
+the third with roll correction and clears flag 8 once the full correction fits.
+
+0x800696D4 keeps the initial pitch when the returned distance is at most
+0x1000 or the absolute roll is at least 227. Otherwise it projects twenty
+steps ahead, clamps to world bounds and indexes the 256 by 256 terrain grid.
+A zero cell ID clears pitch. For other cells the quotient narrows to signed
+16 bits before the final limits apply.
+
+The separate player check at 0x80076AC0 reads rotation immediately after
+the position vector. It accepts nonnegative Y, pitch within 227 of 0x71C
+and absolute roll at most 455. Its caller uses the result in mode 0x10.

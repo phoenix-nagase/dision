@@ -536,13 +536,120 @@ void func_80069158(Unk800BD080_C8 *r)
     }
 }
 
-void func_800692C4(Unk800BD080_C8 *entry);
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800692C4);
+/* The first two guidance slots have separate entry points and identical behavior. */
+static inline void updateLeadGuidance(Unk800BD080_C8 *p)
+{
+    s32 scale = 1;
+    s32 target[3];
+    int rollBits;
+    s16 delta, deltaY;
+    VECTOR *velocity;
+    int dx, dy, zOrRoll;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800694CC);
+    if (p->f50)
+        scale = (p->f68 << 12) / p->f50;
+    if (p->f0 & 0x100)
+        scale = 0;
+    velocity = p->f78;
+    dx = velocity->vx * scale;
+    dy = velocity->vy * scale;
+    zOrRoll = velocity->vz * scale;
+    target[0] = p->f74->vx + dx;
+    target[1] = p->f74->vy + dy;
+    target[2] = p->f74->vz + zOrRoll;
+    p->f68 = func_800319C8(&p->f1C, target, &p->f58);
 
-void func_800696D4(Unk800BD080_C8 *entry);
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_800696D4);
+    scale = p->f7C;
+    p->f5C = 0;
+    delta = p->f58 < -scale ? -scale : scale < p->f58 ? scale : (u16)p->f58;
+    p->f58 = delta;
+    deltaY = p->f5A < -scale ? -scale : scale < p->f5A ? scale : (u16)p->f5A;
+    p->f5A = deltaY;
+    if (p->f50 < p->f80)
+        p->f60 += p->f88;
+    p->f50 = p->f60 + p->f64;
+    p->f0 |= 0x5000;
+    if (p->f0 & 8) {
+        scale = p->f7C << 2;
+        zOrRoll = p->f30;
+        rollBits = (u16)p->f30;
+        if (scale < (zOrRoll >= 0 ? zOrRoll : -zOrRoll)) {
+            p->f5C = scale;
+            if (zOrRoll >= 0)
+                p->f5C = -scale;
+        } else {
+            p->f5C = -rollBits;
+            p->f0 &= ~8;
+        }
+        p->f0 |= 0x2000;
+    }
+}
+
+void func_800692C4(Unk800BD080_C8 *p)
+{
+    updateLeadGuidance(p);
+}
+
+void func_800694CC(Unk800BD080_C8 *p)
+{
+    updateLeadGuidance(p);
+}
+
+void func_800696D4(Unk800BD080_C8 *p)
+{
+    Unk800BCE54 *g;
+    Unk800BCE54_244 *t;
+    int x, y, z, tileX, tileZ, limit, v, gain, scaled, clearance;
+    WorldBounds *lim;
+    u16 *tab;
+    TerrainCell *cell;
+
+    func_800694CC(p);
+    if (p->f68 <= 0x1000)
+        return;
+    v = p->f30;
+    if (v < 0)
+        v = -v;
+    if (v >= 0xE3)
+        return;
+
+    /* Sample terrain twenty steps ahead. Empty cells leave pitch at zero. */
+    x = p->f38 * 20 + p->f1C;
+    y = p->f3C * 20 + p->f20;
+    g = D_800BCE54;
+    t = &g->f244;
+    tab = t->f4;
+    z = p->f40 * 20 + p->f24;
+    p->f58 = 0;
+    lim = &g->bounds;
+    if (x < lim->minX) x = lim->minX;
+    if (lim->maxX < x) x = lim->maxX;
+    if (y < lim->minY) y = lim->minY;
+    if (lim->maxY < y) y = lim->maxY;
+    if (z < lim->minZ) z = lim->minZ;
+    if (lim->maxZ < z) z = lim->maxZ;
+    tileX = (x >> 23) + 0x80;
+    tileZ = (z >> 23) + 0x80;
+    if (tileX < 0) tileX &= 7;
+    if (tileZ < 0) tileZ &= 7;
+    if (tileX >= 0x100) tileX = (tileX & 7) + 0xF8;
+    if (tileZ >= 0x100) tileZ = (tileZ & 7) + 0xF8;
+    v = tab[tileX + (tileZ << 8)] & 0x1FF;
+    if (v == 0)
+        return;
+    cell = t->f8[v];
+    limit = p->f7C;
+    clearance = (y >> 12) + 0x190;
+    gain = limit * 4;
+    clearance -= cell->f16;
+    scaled = clearance * gain;
+    v = scaled / 200;
+    p->f58 = v;
+    if ((s16)v < -gain * 4)
+        p->f58 = -gain * 4;
+    if (limit * 16 < p->f58)
+        p->f58 = limit * 16;
+}
 
 void func_80069900(Unk800BD080_C8 *entry)
 {
