@@ -1366,8 +1366,15 @@ typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
 
-/* What D_800BCFB0 points to: a position on the ground plane in whole units. */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; } Unk800BCFB0;
+/* Radar view in scratchpad at 0x1F800100. */
+typedef struct {
+    s32 f0, f4; /* World X and Z in whole units. */
+    s32 f8, fC; /* Sine and cosine with 12 fractional bits. */
+    s32 heading;
+} Unk800BCFB0;
+#if defined(__clang__)
+_Static_assert(__builtin_offsetof(Unk800BCFB0, heading) == 0x10, "radar heading");
+#endif
 
 /* The 0x14-byte records D_800BCFAC holds from +0xC0C (and D_800BCFC8 from +0): three bytes, two shorts and one more. */
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk800BCFAC_C0C;

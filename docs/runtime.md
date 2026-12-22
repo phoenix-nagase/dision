@@ -878,6 +878,12 @@ Overlay 2 splits one 256-byte allocation into two arrays of 32 guest addresses. 
 
 ## Radar markers and overlay drawing
 
+At 8003D08C the radar writes five words at scratchpad address 0x1F800100.
+The first two are world X and Z in whole units. The next two are sine and
+cosine scaled by 4096. The final word holds the sign-extended yaw. The
+wing lines at 8003E274 read its low halfword and wrap their angle to 14
+bits. A host implementation needs storage for all five words.
+
 Both radar lists use 12-byte records. The 64 object slots include a distance at offset 8. The 32 secondary slots share the sprite fields in the first eight bytes. Bit 0 enables emission, bit 3 selects the small marker and bit 4 supplies brightness from the lock byte. Bit 2 dims the marker to one eighth when bit 1 of the frame word at context offset 0xC is set.
 
 The radar packet buffer has 64 initialized sprites starting at offset 0x18. Each visible contact consumes one sprite, centered by subtracting half its width and height. The emitter has no capacity check. The input array sizes alone do not establish how many markers can be visible together. Check the live count before sizing host buffers.
@@ -1113,6 +1119,13 @@ OpenTMD saves and returns the same primitive count.
 ### Difficulty and mission results
 
 The resident word at game state +0x394 starts at 1. The menu offers 0 through 2. Its highlight clamps an out-of-range value locally without necessarily writing it back. Both overlays can restore an unsigned byte from McSaveRecord +0x112. Keep the byte on disk distinct from the word in memory.
+
+The record menu builds a list of mission indices in ascending order.
+`initRecordPage` includes an index once when any of the four best-rank
+rows has a nonzero byte there. It ignores times and last ranks. The
+68-byte allocation holds up to 60 entries. Only the first `count`
+entries are valid. On confirmation, 800FE584 reads entry
+`page * 4 + row` into the selected mission at game state +0x38C.
 
 The record block at +0x95C has 60 mission slots per row. The result handler at 800F5CA4 handles four difficulty rows, including index 3. A nonzero time replaces the last time and can lower the best time. Rank updates separately, with zero in a best slot indicating no previous rank. The full save loops at 800E2AB4 and 800E30F4 transfer all four rows of halfword times and four rows of packed ranks. Even slots occupy the low nibble. The last time and rank arrays are separate and travel with McSaveRecord. Retain row 3 even when presenting only three choices.
 

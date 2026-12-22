@@ -1314,26 +1314,26 @@ void func_8003CB90(void)
 
 void func_8003D08C(Unk80063E4C *arg0)
 {
-    s32 *out;
+    Unk800BCFB0 *out;
     s32 *p;
     u16 *q;
 
     p = *(s32 **)((char *)arg0 + 4);
-    out = (s32 *)0x1F800100;
-    out[0] = p[0] >> 12;
+    out = (Unk800BCFB0 *)0x1F800100;
+    out->f0 = p[0] >> 12;
 
     p = *(s32 **)((char *)arg0 + 4);
-    out[1] = p[2] >> 12;
+    out->f4 = p[2] >> 12;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out[2] = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
+    out->f8 = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out[3] = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
+    out->fC = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
 
     q = *(u16 **)((char *)arg0 + 8);
-    out[4] = *(s16 *)(q + 1);
-    D_800BCFB0 = (Unk800BCFB0 *)((s32)out);
+    out->heading = *(s16 *)(q + 1);
+    D_800BCFB0 = out;
 }
 
 void func_8003D138(void)

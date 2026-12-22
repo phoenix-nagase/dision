@@ -7,6 +7,20 @@
 #include "../structs.h"
 #include "../psyq/libspu.h"
 
+typedef struct {
+    u8 step, result;
+    s16 action;
+    u8 row, page;
+    u8 entries[60];
+    s16 count;
+} RecordPage;
+
+#if defined(__clang__)
+_Static_assert(sizeof(RecordPage) == 0x44, "record page allocation");
+_Static_assert(__builtin_offsetof(RecordPage, entries) == 6, "record indices");
+_Static_assert(__builtin_offsetof(RecordPage, count) == 0x42, "record count");
+#endif
+
 typedef struct { char pad[0xC]; short f; } Unk80112DDC;
 
 typedef struct {

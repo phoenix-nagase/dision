@@ -87,6 +87,7 @@ func_800FBC0C = 0x800FBC0C; // type:func
 func_800FC5A8 = 0x800FC5A8; // type:func
 func_800FC750 = 0x800FC750; // type:func
 func_800FD698 = 0x800FD698; // type:func
+initRecordPage = 0x800FE444; // type:func
 func_800FE564 = 0x800FE564; // type:func
 func_800FE668 = 0x800FE668; // type:func
 func_800FE864 = 0x800FE864; // type:func

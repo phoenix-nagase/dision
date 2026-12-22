@@ -82,7 +82,33 @@ c6:
     *(char *)(D_80112DC0[0x17] + 0x3D) = 5;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_800FE444);
+#define RECORD_PAGE ((RecordPage *)D_80112E1C)
+
+void initRecordPage(void)
+{
+    Unk800BCE60_95C *p;
+    u8 *r;
+    int i;
+
+    p = &((Unk800BCE60 *)D_800BCE60)->f95C;
+    r = (u8 *)func_80027410(sizeof(RecordPage));
+    D_80112E1C = r;
+    RECORD_PAGE->step = 0;
+    RECORD_PAGE->result = 0;
+    RECORD_PAGE->action = 0;
+    RECORD_PAGE->row = 0;
+    RECORD_PAGE->page = 0;
+    RECORD_PAGE->count = 0;
+    for (i = 0; i < 60; i++) {
+        if (p->bestRank[0][i] != 0 || p->bestRank[1][i] != 0 ||
+            p->bestRank[2][i] != 0 || p->bestRank[3][i] != 0) {
+            RECORD_PAGE->entries[RECORD_PAGE->count] = i;
+            RECORD_PAGE->count++;
+        }
+    }
+    func_800DEDF0(0, 0x04000003);
+    ((Ovl2Gs *)D_80112DC4)->f86++;
+}
 
 int func_800FE564(void)
 {
@@ -97,21 +123,21 @@ extern void (*D_80111758[])(void);
 
 void func_800FE584(void)
 {
-    u8 *p;
+    RecordPage *p;
     Ovl2Gs *q;
     Unk800BCE60 *r;
 
-    D_80111758[D_80112E1C[0]]();
+    D_80111758[RECORD_PAGE->step]();
 
-    p = D_80112E1C;
+    p = RECORD_PAGE;
 
-    switch (p[1]) {
+    switch (p->result) {
     case 1:
         r = (Unk800BCE60 *)D_800BCE60;
         q = (Ovl2Gs *)D_80112DC4;
         q->f84 = 2;
         q->f86 = 0;
-        r->f38C = *(p + (p[4] + (p[5] << 2)) + 6);
+        r->f38C = p->entries[p->row + (p->page << 2)];
         func_80027538(q->f28);
         break;
     case 2:
@@ -121,6 +147,8 @@ void func_800FE584(void)
         break;
     }
 }
+
+#undef RECORD_PAGE
 
 int func_800FE668(int a0, int a1)
 {
