@@ -1525,24 +1525,16 @@ typedef struct {
     s16 fA;
 } Unk8002E8DC;
 
-/* An entry of the 20-byte table at 0x800B03AC. */
 typedef struct {
-    u8 pad0[2], f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    u16 f8;
-    char padA[4];
-    u8 fE;
-    u8 padF;
-    u16 f10;
-    u8 pad12[2];
-} Unk800B03AC;
+    u8 width, height, rows;
+    u8 r, g, b;
+    u8 semi, x;
+    u16 y[3];
+    u8 duration, fF;
+    u16 source, pad12;
+} InputLayout;
 
-/* An entry of the table at 0x800B0488: a texture rectangle's u, v, width, height. */
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B0488;
+typedef struct { u8 u, v, width, height; } InputRect;
 
 /* Three input slots. The little-endian word also includes previous[0]. */
 typedef struct {

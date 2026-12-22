@@ -1994,3 +1994,30 @@ layout. The two points at offset 0x24 are frame origins in VRAM. Overlay 2
 starts with 192 by 128 rectangles at (832, 256) and (832, 384). It allocates
 two 0x400-byte command buffers. Those buffers are separate from the pair
 of two-word ordering tables inside the request.
+
+### Resident resource flags and streamed quads
+
+At 8002CB58 only stream modes 1 through 3 consult the resource index.
+The result is bit 31 of its first word. The adjacent helper at 8002CBA4
+reads bits 29 and 30 separately.
+
+The 11 layouts at 800B03AC have 20-byte entries. Layout 10 uses the
+textured quad path at 8002D10C. Each nonzero slot selects a one-based
+frame. Divide the zero-based frame by the row count to get the column
+and use the remainder for the vertical texture coordinate. The column
+advances the CLUT by 64 modulo eight columns and the page every other
+column. Screen height is twice the texture height minus one. Empty slots
+consume no packet space. Layout 9 uses the separate VRAM copy path.
+The following 30 four-byte rectangles at 800B0488 feed 8002D560.
+
+The 512 signed pitch adjustments at 800B0500 run from -1113 through
+zero at index 256 to 2326. The caller clamps to the table before adding
+the adjustment to the packed note through 8002E64C.
+
+### Memory card status in overlay 2
+
+The state machine and its reset path use one 0x360-byte allocation.
+Offsets 0x348 through 0x351 hold five pairs of bytes indexed by port.
+The status query at 800E267C follows the same nested switch as 800D3D90
+in overlay 1. With the first flag clear, only a primary status of 2
+returns 6. All other primary values return 0 on that path.
