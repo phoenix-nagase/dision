@@ -33,6 +33,7 @@ typedef struct {
     short right;
 } SpuReverbDepth;
 
+extern int SpuSetReverb(int onoff);
 extern int SpuSetReverbDepth(SpuReverbDepth *attr);
 
 /* A voice's attributes: which voices and which members are set, then the

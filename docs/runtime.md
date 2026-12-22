@@ -263,6 +263,11 @@ at word 1004 of the 1024-word stack starting at offset `0x68`. A host
 must supply its own interrupt and context handling. The saved addresses
 are meaningful only in the PS1 address space.
 
+The resident sound bank loader calls `SpuWrite` at 800A10B8. Its
+mode 1 selects programmed I/O, sending samples from the bank payload
+to the SPU. `SpuIsTransferCompleted(1)` returns immediately in this
+mode. DMA transfers use a separate completion path.
+
 Both versions of `_spu_init` clear the ten request halfwords and enable
 the SPU even when the reset poll logs a timeout. Only cold startup
 uploads 16 bytes at transfer address 0x200 (in eight-byte units) and
@@ -1852,3 +1857,11 @@ written to its hardware register and then copied to the SDK cache.
 The cache at `800B4768` in ACE3 and `8019487C` in boot starts with the
 mode and has no mask. The pending keys and request mask immediately
 follow its 16 bytes.
+
+## CD stream ring
+
+`initStreamRing` divides the supplied byte count by 2048 in mode zero
+or 2328 otherwise. Only whole sectors contribute. Each header takes
+eight 32-bit words. All headers precede the payloads, leaving 504 or
+574 words of payload per sector. All three cursor pairs start at the
+same two bases. A host buffer must preserve this split layout.
