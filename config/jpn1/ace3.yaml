@@ -102,7 +102,8 @@ segments:
       - [0x14B64, .rodata, libetc_intr_dma]
       - [0x14B94, .rodata, libcd_event]
       - [0x14BB4, .rodata, libcd_sys]
-      - [0x14D00, .rodata, libcd_bios]
+      - [0x14D00, .rodata, cd_command_tables]
+      - [0x14D2C, .rodata, libcd_bios]
       - [0x14E24, .rodata, libcd_iso9660]
       - [0x15014, .rodata, libcd_cdread]
       - [0x15064, rodata]                  # Separate sys.c revision stamp

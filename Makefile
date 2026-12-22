@@ -229,6 +229,13 @@ $(BUILD)/src/libgpu_sys.c.o $(BUILD)/src/ace3/libgpu_sys.c.o: CC1FLAGS += -fno-r
 # Boot CDREAD retains one state pointer across DMA completion callbacks.
 $(BUILD)/src/libcd_cdread.c.o: CC1FLAGS += -fno-rerun-cse-after-loop
 
+# BIOS aligns the interrupt switch within its own literal pool. The
+# shared timeout strings precede that pool, and the next object follows
+# the final four-byte word without gas rounding up the whole section.
+$(BUILD)/src/libcd_bios.c.o $(BUILD)/src/ace3/libcd_bios.c.o: GAS_CFLAGS += -no-pad-sections
+# Preserve the SDK's normal text alignment even with section padding off.
+$(BUILD)/src/libcd_bios.c.o $(BUILD)/src/ace3/libcd_bios.c.o: GAS_TEXT_ALIGN := 16
+
 # The next string pool follows the 0x44 bytes in VSYNC.OBJ immediately.
 # Leave the native .rdata output unpadded in both links.
 $(BUILD)/src/libetc_vsync.c.o $(BUILD)/src/ace3/libetc_vsync.c.o: GAS_CFLAGS += -no-pad-sections
@@ -286,6 +293,7 @@ $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx
 	@# in place: see the note above the read-only data in ace3.yaml.
 	$(if $(filter gas,$(ASSEMBLER)),\
 	    $(PYTHON) tools/gasprep.py $(GASPREPFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.gas.s && \
+	    $(if $(GAS_TEXT_ALIGN),printf '%s\n' '.text' '.balign $(GAS_TEXT_ALIGN)' >> $(BUILD)/$*.gas.s &&) \
 	    $(AS) $(GAS_CFLAGS) -o $@ $(BUILD)/$*.gas.s,\
 	    $(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm && \
 	    $(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm)

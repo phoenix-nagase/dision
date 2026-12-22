@@ -968,6 +968,16 @@ Effect callbacks at 80089C40 and 80089CD8 run every eighth tick and alternate ph
 
 The wide channels store 32 messages of 64 bytes each. Updating the last message wraps at index 31 and preserves the last word of each 16-byte group. A tick ages every pending entry, advances the tail by at most one when its countdown becomes negative and clears the channel bit once the tail catches the head.
 
+The narrow channels store 32 pairs of endpoints. The producer at
+0x8007CC6C refuses to append when the ring is full. At 0x8007CFA4,
+drawNarrowChannelTrails filters the midpoints and uses 24 scratchpad
+bytes per retained pair, up to 768 bytes. It expands the visibility and
+near masks by one neighbour before connecting adjacent pairs. A distant
+segment takes two shaded lines (10 packet words). A near segment takes
+four shaded quads (36 words). The first row supplies the ordering depth.
+A port can skip the scratchpad reads for an empty strip. With fewer than
+two retained pairs the loop emits no packets.
+
 A position effect reserves three words. Each signed coordinate occupies the high 20 bits of a word. The first word has length 3 and class 3, and the second holds the selector in its low byte. Preserve the remaining low bits for the caller. A port should pack these words explicitly in little-endian order.
 
 For selector 6, `emitPositionEffect` records the type in word 1 bits 8–11 and the phase in word 2 bits 4–11. Live dispatch receives the full phase. Replay uses only its low byte. Type 0 emits every 16 ticks and consumes one random draw only every 128 ticks. Type 1 emits every four ticks.
@@ -2749,6 +2759,23 @@ seven preview callbacks begin. The next word is a code address.
 Whether normal input can reach this path is unconfirmed. Check the
 index before reading the preview list in a port. Keep the following
 zero word at 0x80112DA4 separate until its role is known.
+
+### LIBCD interrupt routing
+
+The callback drains interrupts until cdGetInterrupt returns zero.
+Each event consumes at most eight response bytes and zeroes the rest
+before acknowledging the controller. Acknowledge can leave the drive
+status unchanged, according to cdAckHasStatus. With no error, an
+acknowledge for a command awaiting completion returns 1 to keep draining
+without calling a client. Bit 1 dispatches sync and bit 2 dispatches
+ready. A disk error sets both bits. The callback delivers ready first.
+A one-byte data-ready response bypasses the normal error mask.
+Data-end updates both the ready and end buffers.
+
+The boot program logs disk errors above debug level zero. The main game
+logs them above level two. Each shares its own two timeout messages
+between the sync, ready and command paths. Those messages precede the
+interrupt handler's literal pool and its five-entry switch.
 
 ### LIBCD sector delivery
 

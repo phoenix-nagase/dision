@@ -4,6 +4,7 @@
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
 #include "psyq/libgpu.h"
+#include "psyq/stdio.h"
 #include "sdk_internal.h"
 
 extern int D_800B6260;   /* CD_cbready */
@@ -31,13 +32,103 @@ extern char D_800C7EC0[8];   /* cd_result_sync */
 extern volatile unsigned int *D_800B6554;   /* cd_rom_delay_reg */
 extern volatile unsigned short *D_800B6534;   /* cd_spu_regs */
 extern int cdParameterCount[32];
-int func_800A34B8(void);   /* getintr */
+extern int D_800B6264;
+extern int D_800B6270;
+extern unsigned char D_800B6279;
+extern char D_800C7ED0[8];
+extern int cdAckHasStatus[32], cdWaitsForCompletion[32];
+extern char *cdCommandNames[32];
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_bios", D_80024D00);
+static inline void copyResult(char *dst, volatile unsigned char *src)
+{
+    int count = 8;
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libcd_bios", D_80024D10);
+    if (dst)
+        while (count--)
+            *dst++ = *src++;
+}
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", func_800A34B8);
+/* getintr: acknowledge a stable interrupt and dispatch its result. */
+int cdGetInterrupt(void)
+{
+    volatile unsigned char intr;
+    volatile unsigned char data[8];
+    int count, i;
+    int error = 0;
+
+    *D_800B6520 = 1;
+    intr = *D_800B652C & 7;
+    if (!intr)
+        return 0;
+    while (intr != (*D_800B652C & 7))
+        intr = *D_800B652C & 7;
+    for (count = 0; count < 8; count++) {
+        if (!(*D_800B6520 & 0x20))
+            break;
+        data[count] = *D_800B6524;
+    }
+    for (i = count; i < 8; i++)
+        data[i] = 0;
+    *D_800B6520 = 1;
+    *D_800B652C = 7;
+    *D_800B6528 = 7;
+
+    if (intr != 3 || cdAckHasStatus[D_800B6279]) {
+        if (!(D_800B6268.word & 0x10) && (data[0] & 0x10))
+            D_800B6270++;
+        D_800B6268.word = data[0];
+        D_800B626C = data[1];
+        error = D_800B6268.word & 0x1d;
+    }
+    if (intr == 5) {
+        if (D_800B6264 > 2)
+            printf("DiskError: ");
+        if (D_800B6264 > 2)
+            printf("com=%s,code=(%02x:%02x)\n", cdCommandNames[D_800B6279], D_800B6268.word, D_800B626C);
+    }
+    switch (intr) {
+    case 3:
+        if (error) {
+            D_800B6538[0] = 5;
+            copyResult(D_800C7EC0, data);
+            return 2;
+        }
+        if (cdWaitsForCompletion[D_800B6279]) {
+            D_800B6538[0] = 3;
+            copyResult(D_800C7EC0, data);
+            return 1;
+        }
+        D_800B6538[0] = 2;
+        copyResult(D_800C7EC0, data);
+        return 2;
+    case 2:
+        D_800B6538[0] = error ? 5 : 2;
+        copyResult(D_800C7EC0, data);
+        return 2;
+    case 1:
+        if (error && count == 1)
+            error = 0;
+        D_800B6538[1] = error ? 5 : 1;
+        copyResult(D_800C7EC8, data);
+        *D_800B6520 = 0;
+        *D_800B652C = 0;
+        return 4;
+    case 4:
+        D_800B6538[1] = D_800B6538[2] = 4;
+        copyResult(D_800C7ED0, data);
+        copyResult(D_800C7EC8, data);
+        return 4;
+    case 5:
+        D_800B6538[0] = D_800B6538[1] = 5;
+        copyResult(D_800C7EC0, data);
+        copyResult(D_800C7EC8, data);
+        return 6;
+    default:
+        puts("CDROM: unknown intr");
+        printf("(%d)\n", intr);
+        return 0;
+    }
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_sync);
 
@@ -174,7 +265,7 @@ void func_800A4B48(void)
     status = *D_800B6520 & 3;
 
     for (;;) {
-        result = func_800A34B8();
+        result = cdGetInterrupt();
         if (result == 0) {
             break;
         }
