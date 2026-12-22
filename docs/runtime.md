@@ -251,6 +251,15 @@ A newline emits CR then LF and resets the column. Both `putchar` and
 and prints `<NULL>` for a null pointer. Neither routine supplies a reliable
 return value. Keep the buffer and column state separate for each program.
 
+Both copies of `prnt` (801289E8 and 800ADFF8) ignore the descriptor and
+use this console. The output helper takes an integer and retains its low
+byte. Ordinary characters bypass the count returned by the formatter.
+Conversions include their padding, and `%%` contributes one. For example,
+`%%x%n` emits `%x` and stores 1. A null format returns zero without flushing.
+Arguments advance in four-byte slots on the target. A native port should
+read native variadic arguments by type and keep format strings trusted
+because `%n` writes through a supplied pointer.
+
 GPU submission at `80127B38` and `800A9F2C` wraps the next index with
 `& 63` and multiplies by 96 to address a queue entry. The first three
 words are the function, parameter and callback data. The remaining 21

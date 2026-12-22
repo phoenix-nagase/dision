@@ -1,12 +1,14 @@
 #include "common.h"
 #include "psyq/libapi.h"
+#include "psyq/stdio.h"
 
 extern int D_80193108, D_8019310C;
 extern unsigned char D_80193079[];
 extern char consoleBuffer[32];
 
-inline void _putchar(signed char c)
+inline void _putchar(int value)
 {
+    signed char c = value;
     switch (c) {
     case '\n':
         _putchar('\r');
@@ -37,7 +39,7 @@ inline void _putchar_flash(void)
     }
 }
 
-void putchar(signed char c)
+void putchar(int c)
 {
     _putchar(c);
     _putchar_flash();
