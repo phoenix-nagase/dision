@@ -320,7 +320,11 @@ segments:
       - [0xA0AFC, data]
       - [0xA0B08, .data, stage_files]
       - [0xA0CA0, .data, game_80032518]
-      - [0xA0DA0, data]
+      # Sixty stage rows. Keep the four trailing bytes of each range separate.
+      - [0xA0DA0, .data, stage_movies]
+      - [0xA0E90, data]
+      - [0xA0E94, .data, stage_streams]
+      - [0xA0F0C, data]
       - [0xA0F10, .data, game_80039230]
       - [0xA1054, .data, hud_tables]
       - [0xA1518, .data, mission_tables]
@@ -470,6 +474,8 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800CA458, name: gpu_queue}
       - {start: 0xACE40, type: .bss, vram: 0x800CBC58, name: gpu_cursors}
       - {start: 0xACE40, type: bss, vram: 0x800CBC6C, name: after_gpu_queue}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBC88, name: card_return}
+      - {start: 0xACE40, type: bss, vram: 0x800CBC8C, name: after_card_return}
       - {start: 0xACE40, type: .bss, vram: 0x800CBC98, name: card_format_state}
       - {start: 0xACE40, type: bss, vram: 0x800CBEC8, name: after_card_slots}
       - {start: 0xACE40, type: .bss, vram: 0x800CBED8, name: card_frame}

@@ -17,6 +17,13 @@ A port can test the boundary with a timeout of two. In full-rate mode, 15 elapse
 
 ## Overlay 3 image transfers
 
+The 19 upload rectangles occupy 152 bytes. The next eight bytes
+have no confirmed owner. The two following rectangles belong to
+successive 320 by 240 clears. Streamed pages have their own ten
+rectangles and ten source pointers. Page zero is the 256-color palette.
+Image pages occupy 40 by 240 words. The page byte comes directly from
+the frame header, so check it against both array lengths on a host.
+
 At 8011B690, `ovl3UploadImages` builds rectangles in the array at 8011E99C. The stored width, height, x and y values are individual 32-bit words. The GPU rectangle uses only the low 16 bits of each. `LoadImage` and `DrawSync` resolve to the resident ACE3 functions at 800A8440 and 800A8194.
 
 | Uploads, numbered from 1 | Source bytes | Completion |
@@ -324,6 +331,25 @@ The intervening eight bytes are outside both arrays.
 ACE3 uses a separate 40-byte `gameSpuCommon` at `800C5800`. Preserve
 its update mask when applying a partial change. For example, mask 3
 sets both master volumes and mask 0x200 changes only the CD mix switch.
+
+## SDK context transfers
+
+The boot pair at 8012D068 and 8012D0A4 and the resident pair at
+800AF248 and 800AF284 access the same 12 words. In address order the
+slots hold ra, sp, fp, s0 through s7 and gp. The interrupt installer
+replaces word 1 before handing the buffer to HookEntryInt. Restoring
+it changes both the stack and return address. The second argument
+becomes the result unchanged, even for zero. A host longjmp would
+change zero to one. Keep the guest context separate from host control
+flow.
+
+The resident card shutdown routine at 800AD788 saves ra to a single
+global word at 800CBC88. In a critical section it invokes BIOS B0
+service 56 (hex), reads the pointer at result +0x18 and copies three
+zero words from 800AD7F8 to offset +0x70 of that target. The label
+800AD804 is the exclusive end. It flushes the cache and leaves the
+critical section before restoring ra. Keep those three words distinct
+from the final alignment word. This describes console behavior only.
 
 ## Interrupt and SPU storage in the loaded image
 
@@ -1853,6 +1879,15 @@ The first-stage loader at 800358F8 clears the two halfwords at offsets
 0x958 and 0x3AC and submits one file. Set the busy flag before submitting
 the read. The callback clears it even when completion is immediate.
 
+The selector at 80037E50 reads the stage at context +0x38C. Its
+movie choice indexes four bytes per stage at 800B0DA0 and updates
+stageIndex at +0x1038 for the 96-entry movie table. Its stream
+choice indexes two bytes per stage at 800B0E94 and writes +0x3A8
+for the 31-entry stream table. Each lookup covers the 60 stage IDs
+used by the menu. The four trailing bytes in each range are zero,
+with no confirmed entry beyond stage 59. Validate both selectors
+before indexing on a host.
+
 The loader indexes 60 fade modes at 800B0C64. The file array has 61 entries,
 so a host must validate the fade index separately. The stage cycle advances
 before the lookup and overrides the selected mode with 1. Mode 1 draws a
@@ -1869,6 +1904,17 @@ that path reach the transition call with unspecified arguments. Validate
 the opcode 1 operand before dispatching in a host implementation.
 
 ## Player transitions, replay offsets and the altitude display
+
+Mode 0x10 calls stepSiteLaunch. It overrides the input axes, starts
+at a fixed offset behind the site, and waits 31 updates before the
+climb phase. The pitch blend reaches its endpoint on frame 75.
+Completion at frame 121 or on flags masked by 9 returns before the
+usual velocity conversion and player update.
+
+Modes 0x20 and 0x40 share stepSiteDeceleration. They scale horizontal
+velocity by 4084/4096 and 3936/4096 respectively, rounding toward zero.
+The fast mode advances the pitch phase twice as quickly. The transition
+out of phase three requires the counter to fall strictly below -512.
 
 The input path calls `func_80073A30` on bit 0x40. It clears state +0x10
 and output +0x24 even when the mode has no handler. Mode 8 selects the
@@ -2344,6 +2390,14 @@ in overlay 1. With the first flag clear, only a primary status of 2
 returns 6. All other primary values return 0 on that path.
 
 ### Replay records and motion messages
+
+The particle message at 8007E998 selects one of four commands with
+bits 7 and 8, and a slot with bits 9 through 15. Commands zero and
+two carry signed angles in the low 12 bits of each axis word and
+signed positions in the upper 20. Multiply them by 4 and 4096
+respectively. Command zero also scales three velocity halfwords by
+64. Its callee reads the rotation 16 bytes after the position, so
+pass a complete pose to it. Commands one and three use only the slot.
 
 The object copy at `8007E6D8` always replaces the first word. Bit 14 of that
 word enables copying the state word and three coordinates. The last three
@@ -3222,3 +3276,12 @@ storage and avoid consuming unused edge coordinates on the line path.
 The overlay routine at 800E5F88 instead shifts two runs of ten 16-byte
 packets back to front. Their heads orbit the supplied position with opposite
 phases. The ordering-table links are rebuilt for all twenty packets.
+
+## Effect rotation composition
+
+At 80086948, composeGteRotation multiplies each input column by
+the current GTE rotation. All three columns use the same rotation.
+Only after the third product does the routine replace the five
+control words, packing consecutive signed halfwords in row order.
+Preserve that multiplication order and the intermediate GTE rounding
+when implementing the operation on a host.

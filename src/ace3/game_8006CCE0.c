@@ -2309,8 +2309,8 @@ extern Unk800B3E6C *D_800BCE1C;
 extern Unk800B3EBC *D_800BCE20;
 
 s32 func_80076AC0(VECTOR *, Unk800B3B94 *);
-void func_80074878(Unk800BCE4C *, Unk800BD094 *, s32);
-s32 func_80074BA8(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
+void stepSiteDeceleration(Unk800BCE4C *, Unk800BD094 *, s32);
+s32 stepSiteLaunch(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
 void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
 s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
@@ -2524,7 +2524,7 @@ void func_800729DC(void)
             VECTOR *pos;
             s32 r;
 
-            func_80074878(player, D_800BD094, 0);
+            stepSiteDeceleration(player, D_800BD094, 0);
             func_80072178(0x46);
             pos = &player->f8;
             r = classifySitePose((CamPose *)pos, D_800BCE18);
@@ -2544,7 +2544,7 @@ void func_800729DC(void)
         {
             s32 r;
 
-            func_80074878(player, D_800BD094, 1);
+            stepSiteDeceleration(player, D_800BD094, 1);
             r = classifySitePose((CamPose *)&player->f8, D_800BCE18);
             if ((D_800BD094->f10 & 9) && r == 0) {
                 player->f4E = -1;
@@ -2553,7 +2553,7 @@ void func_800729DC(void)
         }
         break;
     case 0x10:
-        if (func_80074BA8(player, D_800BD094, D_800BD090, D_800BCE18)) {
+        if (stepSiteLaunch(player, D_800BD094, D_800BD090, D_800BCE18)) {
             if (D_800BCE14 == 0) {
                 func_80076B18(0, 2);
             } else {

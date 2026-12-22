@@ -179,7 +179,7 @@ static int image15W = 32, image15H = 32, image15X = 906, image15Y = 320;
 static int image16W = 16, image16H = 32, image16X = 938, image16Y = 320;
 static int image17W = 40, image17H = 32, image17X = 906, image17Y = 256;
 
-extern RECT ovl3UploadRects[];
+extern RECT ovl3UploadRects[19];
 extern u_long D_800CBFEC[];
 extern u_long D_800CFBEC[];
 extern u_long D_800D37EC[];

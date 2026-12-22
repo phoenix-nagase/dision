@@ -10,8 +10,8 @@ extern Ovl3State *D_800BD050;
 
 extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
-extern RECT D_8011EA3C;
-extern RECT D_8011EA44;
+extern RECT ovl3FirstClear;
+extern RECT ovl3SecondClear;
 extern int func_80027478(int);
 extern int func_8011C05C(int, int, int, unsigned int, short, short, short, short, short, short, short, short);
 extern void func_8011C260(void);
@@ -54,22 +54,22 @@ int func_8011BD94(void)
     case 3:
         func_8011C2B4();
         func_8011C2D8();
-        D_8011EA3C.x = 0;
-        D_8011EA3C.w = 0x140;
-        D_8011EA3C.y = 0;
-        D_8011EA3C.h = 0xF0;
-        func_800A8318(&D_8011EA3C, 0, 0, 0);
+        ovl3FirstClear.x = 0;
+        ovl3FirstClear.w = 0x140;
+        ovl3FirstClear.y = 0;
+        ovl3FirstClear.h = 0xF0;
+        func_800A8318(&ovl3FirstClear, 0, 0, 0);
         if (D_800BCE60->f4 != 0)
             return 0;
         D_800BD050->state = 4;
         break;
     case 4:
         func_8011C2D8();
-        D_8011EA44.x = 0;
-        D_8011EA44.w = 0x140;
-        D_8011EA44.y = 0;
-        D_8011EA44.h = 0xF0;
-        func_800A8318(&D_8011EA44, 0, 0, 0);
+        ovl3SecondClear.x = 0;
+        ovl3SecondClear.w = 0x140;
+        ovl3SecondClear.y = 0;
+        ovl3SecondClear.h = 0xF0;
+        func_800A8318(&ovl3SecondClear, 0, 0, 0);
         D_800BD050->state = 5;
         break;
     case 5:
@@ -212,8 +212,8 @@ int func_8011C2F0(int once)
     return 1;
 }
 
-extern RECT D_8011EA4C[];
-extern u_long *D_8011EA9C[];
+extern RECT ovl3PageRects[10];
+extern u_long *ovl3PageSources[10];
 
 int func_8011C39C(struct S_800BD054 *s)
 {
@@ -345,22 +345,22 @@ int func_8011C39C(struct S_800BD054 *s)
                 y = 0;
             }
             col = page - 1;
-            D_8011EA4C[page].x = x - (col % 4 - 3) * 40;
-            D_8011EA4C[page].y = y - (col / 4 - 1) * 240;
-            D_8011EA4C[page].w = 40;
-            D_8011EA4C[page].h = 240;
+            ovl3PageRects[page].x = x - (col % 4 - 3) * 40;
+            ovl3PageRects[page].y = y - (col / 4 - 1) * 240;
+            ovl3PageRects[page].w = 40;
+            ovl3PageRects[page].h = 240;
         } else {
-            D_8011EA4C[0].x = 0;
-            D_8011EA4C[0].w = 0x100;
-            D_8011EA4C[0].h = 1;
+            ovl3PageRects[0].x = 0;
+            ovl3PageRects[0].w = 0x100;
+            ovl3PageRects[0].h = 1;
             if (s->f9E == 0) {
-                D_8011EA4C[0].y = 0x1FE;
+                ovl3PageRects[0].y = 0x1FE;
             } else {
-                D_8011EA4C[0].y = 0x1FF;
+                ovl3PageRects[0].y = 0x1FF;
             }
         }
-        D_8011EA9C[page] = (u_long *)(data + 5);
-        LoadImage(&D_8011EA4C[page], (u_long *)(data + 5));
+        ovl3PageSources[page] = (u_long *)(data + 5);
+        LoadImage(&ovl3PageRects[page], (u_long *)(data + 5));
     }
     if (hi == 1) {
         if (mode != 1) {
@@ -523,7 +523,7 @@ u_long *func_8011D59C(struct S_800BD054 *s, u_long *cursor, u_long *ot)
 
 INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011D8F4);
 
-extern int D_8011EAC4;
+extern int ovl3ScrollStep;
 
 u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
 {
@@ -535,8 +535,8 @@ u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
     u8 u, v;
     u16 tpage, clut;
 
-    D_8011EAC4 = 0x202;
-    step = *(u8 *)&D_8011EAC4;
+    ovl3ScrollStep = 0x202;
+    step = *(u8 *)&ovl3ScrollStep;
     q = prim;
     for (i = p->firstPicture; i < 0x152; i++) {
         int period = 2; /* FAKE(var): a literal folds the signed remainder into a bit test */

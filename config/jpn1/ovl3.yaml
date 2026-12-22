@@ -74,6 +74,9 @@ segments:
       - [0x5286C, data]
       - [0x52874, .data, game_8011B328]
       - [0x529A4, .data, game_8011BD94]
-      - [0x529B4, data]
+      - [0x529B4, .data, upload_rects]
+      # Nineteen upload rectangles are written. The following eight bytes have no reader.
+      - [0x52A4C, data]
+      - [0x52A54, .data, page_uploads]
 
   - [0x52AE0]
