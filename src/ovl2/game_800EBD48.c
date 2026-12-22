@@ -261,7 +261,46 @@ void func_800EC4EC(RECT *area, RECT *uv, RECT *palette, RECT *destinations, int 
     VIEWER->updates = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC6B4);
+int func_800EC6B4(short *area, short *uv, short *palette, short *destinations, int resource, ...)
+{
+    typedef struct {
+        int count;
+        GlyphStep steps[0];
+    } GlyphScript;
+    int *parts;
+    int i, count;
+    u32 offset;
+
+    D_80112DFC = (char *)func_80027410(sizeof(TextureViewer));
+    parts = (int *)relocateOffsetList(resource);
+    VIEWER->script = (int *)parts[0];
+    VIEWER->textures = (TextureSet *)parts[2];
+    for (i = 0; i < *VIEWER->script; i++) {
+        offset = (u32)((GlyphScript *)VIEWER->script)->steps[i].pairs;
+        offset += parts[1];
+        ((GlyphScript *)VIEWER->script)->steps[i].pairs = (s16 *)offset;
+    }
+    for (i = 0; i < VIEWER->textures->tag; i++) {
+        offset = (u32)VIEWER->textures->pixels[i];
+        offset += parts[3];
+        VIEWER->textures->pixels[i] = (u8 *)offset;
+    }
+
+    /* Retail always reads the rectangle count, even for picture opcode 12,
+       whose handler leaves this argument unset. See docs/runtime.md. */
+#if __GNUC__ == 2 && !defined(__clang__)
+    count = *(int *)__builtin_next_arg(resource);
+#else
+    {
+        __builtin_va_list args;
+        __builtin_va_start(args, resource);
+        count = __builtin_va_arg(args, int);
+        __builtin_va_end(args);
+    }
+#endif
+    func_800EC4EC((RECT *)area, (RECT *)uv, (RECT *)palette, (RECT *)destinations, count);
+    return *VIEWER->script;
+}
 
 void selectViewerBuffers(void)
 {

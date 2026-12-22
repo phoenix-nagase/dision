@@ -252,6 +252,7 @@ flag to clear after exactly `0x100000` busy reads.
 | Storage | Boot | ACE3 | Bytes per program |
 | --- | --- | --- | ---: |
 | Console output | 801CB650 | 800CBF68 | 32 |
+| GPU control bytes | 801C9D48 | 800CA350 | 256 |
 | GPU draw queue | 801C9E50 | 800CA458 | 6,144 |
 | Cached file records | 801CB6A8 | 800C7EF8 | 1,536 |
 | Cached directories | 801CBCA8 | 800C84F8 | 5,632 |
@@ -794,6 +795,10 @@ transition to zero. Starting at zero instead decrements to -1 without
 playing the sound. A separate 32-entry queue starts at `800C6570`.
 Reset sets both index bytes to zero and fills each entry with two
 0xFF bytes and a signed -1. The reader and writer wrap with mask 31.
+Enqueue writes the low eight bits of the sound ID and the signed
+16-bit delay. It preserves the voice byte even when wrapping over
+an occupied entry.
+
 The reverb object at `800C65F0` models only the first 12 bytes used by
 the game's mode and depth calls. Keep the later bytes separate.
 
@@ -1134,6 +1139,12 @@ The separate delay pool has 32 slots of 12 bytes. tickDelayedEffects decrements 
 ### Picture script dispatch and rectangle count
 
 Overlay 2 uses 13 handlers at 0x8010B980. The dispatcher advances past the command and time halfwords before invoking each due handler. Opcode zero executes its handler and stops the loop. initPictureList allocates 0x18A0 bytes and positions its current entry after the count word and the selected number of entries.
+
+The viewer relocates four parts. Entries zero and two are the
+script and texture headers. Entry one is the base for each glyph
+step's pair list. Entry three is the base for each texture's pixels.
+These target pointers are 32 bits. Preserve the distinction between
+the two bases on the host.
 
 Opcode 12 at 0x800EDAD4 supplies five arguments at the call at 0x800EDBB4. The callee at 0x800EC6B4 reads a sixth word from the caller's stack at offset 0x14 and forwards it to 0x800EC4EC as a rectangle count. The other caller at 0x800EDDD0 supplies that word. The opcode handler does not initialize it. The command table alone does not establish whether a script uses opcode 12. Confirm reachability and the intended count before translating this path to a host renderer.
 
@@ -2173,6 +2184,14 @@ eight 32-bit words. All headers precede the payloads, leaving 504 or
 574 words of payload per sector. All three cursor pairs start at the
 same two bases. A host buffer must preserve this split layout.
 
+The producer at 8002B760 rejects occupied slots (2) and wrap markers
+(4) before reading a header. Byte 1 is the sector index within the
+frame. A different frame starts only at index zero. A continuation
+must advance by exactly one. Only the final sector publishes the
+frame, marking all its slots ready and incrementing the frame count.
+If the frame would span the end, the producer marks the tail with 4
+and restarts at slot zero unless the head is still occupied.
+
 ## Lead guidance and terrain correction
 
 The slots at 0x800692C4 and 0x800694CC predict a target from its position
@@ -2255,6 +2274,17 @@ when replaying this sequence. The separate pointer at state offset 0x264
 addresses the object index table.
 
 ### GPU queues and movie buffers
+
+The control writer sends the entire word to GP1, then saves its low
+byte at the index selected by the high byte. The getter reads this
+unsigned byte from RAM. Direct GP1 writes bypass the array. Reset
+clears 256 bytes, leaving an eight-byte gap before the draw queue.
+
+Each program has a zero-initialized 128-byte GPU environment,
+followed by separate width and height tables indexed by GPU type.
+ResetGraph reads the low halfword at a four-byte stride. Types 0
+and 1 use 1024 by 512, and type 2 uses 1024 by 1024. These bounds
+apply to the drawing area independently of the display resolution.
 
 Changing the GPU queue setting resets the driver with argument 1 and
 clears DMA channel 2's callback. Setting the same value again skips both
@@ -2801,6 +2831,17 @@ select a phase and a step. The three phases have two, three and two
 steps. The dispatcher discards callback results. Two callbacks still
 have provisional integer returns, so a port should use typed wrappers.
 
+The map reads the stage index at context +0x38C. The 64 tracks at
+0x801127AC use the resident audio queue's 12-byte Track layout.
+A signed ID of -1 skips map setup. The first track duplicates stage
+one, while the separate 60-row table at 0x80112AAC has ID -1 at
+index zero. The other 59 IDs agree. Keep those two lengths distinct.
+
+Only stages 2, 14 and 31 set the second halfword of the shorter
+table. Both flag values select input layout 2. A set flag also
+passes ground bundle slot 6 to func_8002D6E0, which simply returns
+zero in jpn1. No extra loading behavior is implied by this call.
+
 updateMapScreen reserves one tile before emitting the marker list.
 Hiding the map suppresses the ordering-table links for the markers
 and map quad. Preserve cursor advancement even when links are hidden.
@@ -2832,6 +2873,14 @@ index before reading the preview list in a port. Keep the following
 zero word at 0x80112DA4 separate until its role is known.
 
 ### LIBCD interrupt routing
+
+The boot CdReadBreak waits for DMA in mode bit 0, clears the
+remaining sector count, restores ready and optional DMA callbacks,
+issues Pause (9), then restores the sync callback. In the resident
+library CdReadSync also checks the pending pause after CdReady. A
+zero sector count can therefore still return 1. The overall timeout
+is strictly past 1200 ticks. A negative count or more than 60 ticks
+without progress triggers a retry within that window.
 
 The callback drains interrupts until cdGetInterrupt returns zero.
 Each event consumes at most eight response bytes and zeroes the rest

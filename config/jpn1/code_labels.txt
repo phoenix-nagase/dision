@@ -2,6 +2,14 @@
  * The buffered noise and reverb registers use indices 0xCA through 0xCD. */
 spuBufferedRegisterBase = vabBodySize + 0x10;
 /* Field addresses used by the remaining SDK assembly. */
+D_80192F2A = gpuEnv + 0x2;
+D_80192F2B = gpuEnv + 0x3;
+D_80192F2C = gpuEnv + 0x4;
+D_80192F2E = gpuEnv + 0x6;
+D_80192F30 = gpuEnv + 0x8;
+D_80192F34 = gpuEnv + 0xC;
+D_80192F94 = gpuEnv + 0x6C;
+D_80192F9C = gpuEnv + 0x74;
 gpuQueueParam = gpuDrawQueue + 0x4;
 gpuQueueData = gpuDrawQueue + 0x8;
 gpuQueuePacket = gpuDrawQueue + 0xC;

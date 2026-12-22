@@ -20,6 +20,11 @@ typedef struct {
 extern StageEntryList stageEntryLists[60];
 extern StageEntryOptions stageEntryOptions[37];
 extern u8 stageDiscMask[60];
+extern Track mapTracks[64];
+typedef struct {
+    s16 id, passBundle6;
+} MapStageAudio;
+extern MapStageAudio mapStageAudio[60];
 extern DiscCheck *discCheck;
 extern DiscCheck discCheckState;
 extern int (*discCheckSteps[4])(void *);

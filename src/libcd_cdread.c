@@ -33,7 +33,23 @@ void cdReadDmaComplete(void)
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", func_8012C2B4);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", CdReadBreak);
+/* Finish DMA before cancelling the read and restoring the saved callbacks. */
+void CdReadBreak(void)
+{
+    CdReadState *state;
+    volatile int *remaining;
+
+    if (cdReadModeFlags & 1)
+        CdDataSync(0);
+    state = &cdReadState;
+    remaining = &state->remain;
+    *remaining = 0;
+    CdReadyCallback(cdReadState.oldready);
+    if (cdReadModeFlags & 1)
+        CdDataCallback(cdReadState.olddata);
+    CdControlB(9, 0, 0);
+    CdSyncCallback(cdReadState.oldsync);
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", CdRead);
 

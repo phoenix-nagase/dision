@@ -10,6 +10,7 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 #include "gpu_ports.h"
+#include "gpu_environment.h"
 
 extern void (*D_80192F24)(char *, ...);
 extern char D_80122A88[];
@@ -28,9 +29,7 @@ unsigned int func_80127074(int x, int y);   /* get_cs */
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
 unsigned int func_801271A4(short x, short y);   /* get_ofs */
 unsigned int func_801271C0(RECT *tw);   /* get_tw */
-extern unsigned char D_801C9D48[0x100];   /* gpu_ctlbuf */
 extern GpuDriver *D_80192F20;   /* gpu_driver_ptr */
-extern GpuEnv D_80192F28;   /* gpu_env */
 /* ALIAS: Unsigned reads of the GPU width and height at offsets 4 and 6. */
 extern unsigned short D_80192F2C, D_80192F2E;
 void func_801282D4(void);   /* set_alarm */
@@ -43,13 +42,13 @@ static const char D_80122974[] __attribute__((section(".rodata"))) =
 
 int SetGraphDebug(int level)
 {
-    unsigned char *debug = &D_80192F28.debug;
+    unsigned char *debug = &gpuEnv.debug;
     int old = *debug;
 
     /* FAKE(expr): The volatile store keeps the debug byte reload for logging. */
     *(volatile unsigned char *)debug = level;
     if ((unsigned char)level)
-        D_80192F24((char *)D_80122974, *debug, D_80192F28.type, D_80192F28.reverse);
+        D_80192F24((char *)D_80122974, *debug, gpuEnv.type, gpuEnv.reverse);
     return old;
 }
 
@@ -58,20 +57,20 @@ extern char D_801229A0[];
 
 int SetGraphQueue(int enable)
 {
-    int old = D_80192F28.que;
+    int old = gpuEnv.que;
 
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_801229A0, enable);
-    if (enable != D_80192F28.que) {
+    if (enable != gpuEnv.que) {
         D_80192F20->reset(1);
-        D_80192F28.que = enable;
+        gpuEnv.que = enable;
         DMACallback(2, 0);
     }
     return old;
 }
 
 int GetGraphDebug(void) {
-    return D_80192F28.debug;
+    return gpuEnv.debug;
 }
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229B4);
@@ -81,10 +80,10 @@ u_int DrawSyncCallback(void (*func)(void))
 {
     u_int old;
 
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_801229B4, func);
-    old = D_80192F28.drawsync_cb;
-    D_80192F28.drawsync_cb = (u_int)func;
+    old = gpuEnv.drawsync_cb;
+    gpuEnv.drawsync_cb = (u_int)func;
     return old;
 }
 
@@ -94,10 +93,10 @@ void func_8012892C(unsigned char *p, int c, unsigned int n);
 
 void SetDispMask(int mask)
 {
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_801229D0, mask);
     if (!mask)
-        func_8012892C((unsigned char *)&D_80192F28.dispenv, -1, sizeof(DISPENV));
+        func_8012892C((unsigned char *)&gpuEnv.dispenv, -1, sizeof(DISPENV));
     D_80192F20->ctl(mask ? 0x03000000 : 0x03000001);
 }
 
@@ -106,7 +105,7 @@ extern char D_801229E4[];
 
 int DrawSync(int mode)
 {
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_801229E4, mode);
     return D_80192F20->sync(mode);
 }
@@ -181,7 +180,7 @@ extern char D_80122A70[];
 
 u_long *ClearOTagR(u_long *ot, int n)
 {
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_80122A70, ot, n);
     D_80192F20->otc(ot, n);
     gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
@@ -203,7 +202,7 @@ void DrawOTag(u_long *p)
     void *arg;
     void (*func)();
 
-    if (D_80192F28.debug >= 2) {
+    if (gpuEnv.debug >= 2) {
         D_80192F24(D_80122A88, p);
     }
 
@@ -221,12 +220,12 @@ extern char D_80122A9C[];
 
 DRAWENV *PutDrawEnv(DRAWENV *env)
 {
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_80122A9C, (u_long *)env);
     func_80126DE4(&env->dr_env, env);
     env->dr_env.tag |= 0xFFFFFF;
     D_80192F20->addque2(D_80192F20->cwc, &env->dr_env, 0x40, 0);
-    memcpy(&D_80192F28.drawenv, env, sizeof(DRAWENV));
+    memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
     return env;
 }
 
@@ -235,23 +234,23 @@ extern char D_80122AB4[];
 
 void DrawOTagEnv(u_long *p, DRAWENV *env)
 {
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_80122AB4, p, env);
     func_80126DE4(&env->dr_env, env);
     env->dr_env.tag = (env->dr_env.tag & 0xFF000000) | ((u_long)p & 0xFFFFFF);
     D_80192F20->addque2(D_80192F20->cwc, &env->dr_env, 0x40, 0);
-    memcpy(&D_80192F28.drawenv, env, sizeof(DRAWENV));
+    memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
 }
 
 DRAWENV *GetDrawEnv(DRAWENV *arg) {
-    memcpy(arg, &D_80192F28.drawenv, 0x5C);
+    memcpy(arg, &gpuEnv.drawenv, 0x5C);
     return arg;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", PutDispEnv);
 
 DISPENV *GetDispEnv(DISPENV *arg) {
-    memcpy(arg, (const void *)&D_80192F28.dispenv, 0x14);
+    memcpy(arg, (const void *)&gpuEnv.dispenv, 0x14);
     return arg;
 }
 
@@ -327,7 +326,7 @@ unsigned int func_80127074(int x, int y)
     short left;
 
     if ((short)x >= 0) {
-        int over = (short)x > D_80192F28.w - 1;
+        int over = (short)x > gpuEnv.w - 1;
         unsigned short width = D_80192F2C;
         clipped = over ? width - 1 : x;
     } else {
@@ -336,7 +335,7 @@ unsigned int func_80127074(int x, int y)
     left = clipped;
 
     if ((short)y >= 0) {
-        int over = (short)y > D_80192F28.h - 1;
+        int over = (short)y > gpuEnv.h - 1;
         unsigned short height = D_80192F2E;
         y = over ? height - 1 : y;
     } else {
@@ -353,7 +352,7 @@ unsigned int func_8012710C(int x, int y)
     short right;
 
     if ((short)x >= 0) {
-        int over = (short)x > D_80192F28.w - 1;
+        int over = (short)x > gpuEnv.w - 1;
         unsigned short width = D_80192F2C;
         clipped = over ? width - 1 : x;
     } else {
@@ -362,7 +361,7 @@ unsigned int func_8012710C(int x, int y)
     right = clipped;
 
     if ((short)y >= 0) {
-        int over = (short)y > D_80192F28.h - 1;
+        int over = (short)y > gpuEnv.h - 1;
         unsigned short height = D_80192F2E;
         y = over ? height - 1 : y;
     } else {
@@ -425,12 +424,12 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_801277A4);
 /* _ctl */
 void func_80127A24(unsigned int value) {
     *gpuGp1 = value;
-    D_801C9D48[value >> 24] = (signed char) value;
+    gpuControlBytes[value >> 24] = (signed char) value;
 }
 
 int func_80127A48(int index)
 {
-    return D_801C9D48[index];
+    return gpuControlBytes[index];
 }
 
 int func_80127A5C(unsigned int *p, int n)
@@ -580,7 +579,7 @@ int MoveImage2(RECT *rect, int x, int y)
 
 int DrawOTag2(u_long *ot)
 {
-    if (D_80192F28.debug >= 2)
+    if (gpuEnv.debug >= 2)
         D_80192F24(D_80122A88, ot);
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;

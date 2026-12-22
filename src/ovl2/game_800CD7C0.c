@@ -15,7 +15,6 @@ extern void (*D_80109D78[])(void);
 extern void (*D_8010984C[])(int);
 extern int (*D_8010BA98[])(void);
 extern MenuIconEntry menuIconEntries[176];
-extern short D_801127AC[][6];
 extern const char fontCostFormat[];
 
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
@@ -564,7 +563,7 @@ void func_800CF1DC(void)
         switch (OVL2_GS->f7E) {
         case 0:
             OVL2_GS->f7C = 1;
-            if (D_801127AC[OVL2_CX->f38C][0] == -1) {
+            if (mapTracks[OVL2_CX->f38C].id == -1) {
                 break;
             }
             func_800DEBB8(0, 5);

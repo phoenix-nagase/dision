@@ -96,7 +96,31 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_cdread", CdReadBreak);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_cdread", CdRead);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_cdread", CdReadSync);
+/* The read stays busy until the pause callback runs after the last sector. */
+int CdReadSync(int mode, u_char *result)
+{
+    int remaining;
+    volatile int *pausing;
+
+    do {
+        int expired = VSync(-1) > cdReadState.start + 0x4B0;
+        pausing = &cdReadState.pausing;
+        if (!expired) {
+            if (cdReadState.remain < 0 || VSync(-1) > cdReadState.ltime + 0x3C) {
+                func_800A5910(1);
+                remaining = cdReadState.nsector;
+            } else {
+                remaining = cdReadState.remain;
+            }
+        } else {
+            remaining = -1;
+        }
+    } while (mode == 0 && ((*pausing && remaining == 0) || remaining > 0));
+    CdReady(1, result);
+    if (*pausing && remaining == 0)
+        remaining = 1;
+    return remaining;
+}
 
 CdlCB CdReadCallback(CdlCB value) {
     CdlCB previous = cdReadCompletion;

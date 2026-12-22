@@ -132,6 +132,8 @@ segments:
       - [0x46240, .data, detail_sources]
       - [0x46768, .data, disc_steps]
       - [0x467B8, data]
+      - [0x467C4, .data, map_tracks]
+      - [0x46BB4, data]
       - [0x46BDC, .data, map_steps]
       - [0x46DBC, data]
       - [0x46E38, .data, disc_state]
