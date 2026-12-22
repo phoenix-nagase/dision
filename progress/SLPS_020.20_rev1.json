@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 827248,
+"matched_code": 827876,
 "total_data": 1230086,
 "matched_data": 451234,
 "total_functions": 3049,
-"matched_functions": 2666,
+"matched_functions": 2667,
 "complete_code": 75960,
 "complete_data": 126339,
 "total_units": 491,
 "complete_units": 264,
-"fuzzy_match_percent": 84.59260471204189,
-"matched_code_percent": 84.59260471204189,
+"fuzzy_match_percent": 84.65682264397905,
+"matched_code_percent": 84.65682264397905,
 "matched_data_percent": 36.68312622044312,
-"matched_functions_percent": 87.43850442768121,
+"matched_functions_percent": 87.47130206625123,
 "complete_code_percent": 7.767506544502618,
 "complete_data_percent": 10.270745297483266
 },
@@ -16421,16 +16421,16 @@
 {
 "name": "ace3/game_8006CCE0",
 "measures": {
-"fuzzy_match_percent": 94.32900432900433,
+"fuzzy_match_percent": 96.59451659451659,
 "total_code": 27720,
-"matched_code": 26148,
-"matched_code_percent": 94.32900432900433,
+"matched_code": 26776,
+"matched_code_percent": 96.59451659451659,
 "total_data": 176,
 "matched_data": 176,
 "matched_data_percent": 100.0,
 "total_functions": 48,
-"matched_functions": 45,
-"matched_functions_percent": 93.75,
+"matched_functions": 46,
+"matched_functions_percent": 95.83333333333333,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -16585,7 +16585,7 @@
 {
 "name": "func_80070A80",
 "size": 628,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147945088
 }
@@ -42230,19 +42230,19 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 476856,
+"matched_code": 477484,
 "total_data": 202190,
 "matched_data": 186302,
 "total_functions": 1726,
-"matched_functions": 1477,
+"matched_functions": 1478,
 "complete_code": 34172,
 "complete_data": 82653,
 "total_units": 240,
 "complete_units": 132,
-"fuzzy_match_percent": 84.11404864212687,
-"matched_code_percent": 84.11404864212687,
+"fuzzy_match_percent": 84.2248234306317,
+"matched_code_percent": 84.2248234306317,
 "matched_data_percent": 92.14204461150403,
-"matched_functions_percent": 85.57358053302433,
+"matched_functions_percent": 85.63151796060255,
 "complete_code_percent": 6.0277007528452184,
 "complete_data_percent": 40.8788763044661
 }

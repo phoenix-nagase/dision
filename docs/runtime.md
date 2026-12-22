@@ -2804,3 +2804,20 @@ reads and writes in place of dereferencing the device addresses.
 Both versions of SetDispMask invalidate the cached 20-byte display environment
 with 0xFF before sending GP1 word 0x03000001 on a zero argument.
 Every nonzero argument sends 0x03000000 without that fill.
+
+### Object contact scan
+
+At 0x80070A80 the resident program scans all 64 object pointers in slot
+order. The caller clears bit 0x20 before the scan. A candidate needs both
+bits in 0x4400. The scan predicts the moving object's next position before
+shifting to whole units. It uses the sum of absolute velocity components
+in whole units as the motion allowance. The first distance limit is three
+times the candidate radius plus this allowance. The squared distance limit
+is radius squared plus the squared allowance divided by nine.
+
+With both bits in 0x1020 and byte 5 bit 1 clear, the detailed test uses
+scratchpad address 0x1F800000. A return of 0x7FFFFFFF skips the hit.
+Other candidates that pass both distance checks use the moving object's
+current position and surface zero. Every accepted hit sets bit 0x20.
+Preserve scan order in rena because a later hit can overwrite contact
+and surface.

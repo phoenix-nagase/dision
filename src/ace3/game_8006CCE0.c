@@ -1363,7 +1363,56 @@ void func_80070A34(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_80070A80);
+int func_8009B4EC(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
+
+void func_80070A80(Unk800BCE4C *obj, Unk800BD094 *state)
+{
+    s32 dx, dy, dz;
+    s32 span, absX;
+    s32 motion, motionSq, cx, cy, cz;
+    s32 i;
+    Unk800BCE4C *other;
+    s32 offX, offY, offZ, radius;
+
+    dx = obj->f38.vx;
+    dy = obj->f38.vy;
+    dz = obj->f38.vz;
+    i = (__builtin_abs(dx) + __builtin_abs(dy) + __builtin_abs(dz)) >> 12;
+    motionSq = (i * i) / 9;
+    motion = i;
+    cx = (obj->f8.vx + dx) >> 12;
+    cy = (obj->f8.vy + dy) >> 12;
+    cz = (obj->f8.vz + dz) >> 12;
+
+    for (i = 0; i < 0x40; i++) {
+        other = D_800BCE5C[i];
+        if ((other->f0 & 0x4400) != 0x4400)
+            continue;
+        radius = other->f4C;
+        span = radius * 3;
+        offX = (other->f8.vx >> 12) - cx;
+        offY = (other->f8.vy >> 12) - cy;
+        offZ = (other->f8.vz >> 12) - cz;
+        absX = __builtin_abs(offX);
+        if (span + motion < absX + __builtin_abs(offY) + __builtin_abs(offZ))
+            continue;
+        if (offX * offX + offY * offY + offZ * offZ > radius * radius + motionSq)
+            continue;
+        if ((other->f0 & 0x1020) == 0x1020 && (~other->f5 & 2)) {
+            if (func_8009B4EC(&obj->f8, &obj->f38, (Unk8009B4EC *)other,
+                              &state->contact, (u_long *)0x1F800000) > 0x7FFFFFFE)
+                continue;
+            state->surface = D_800BD0C4;
+            state->f10 |= 0x20;
+        } else {
+            state->f10 |= 0x20;
+            state->contact.vx = obj->f8.vx;
+            state->contact.vy = obj->f8.vy;
+            state->contact.vz = obj->f8.vz;
+            state->surface = 0;
+        }
+    }
+}
 
 void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
 {
@@ -1990,7 +2039,6 @@ void func_80029604(void);
 s32 func_8003A624(void);
 s32 func_8003A62C(void);
 void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
-void func_80070A80(Unk800BCE4C *, Unk800BD094 *);
 
 void func_80072178(s32 flags)
 {
