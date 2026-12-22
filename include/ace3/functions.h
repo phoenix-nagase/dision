@@ -586,6 +586,7 @@ s32 func_80040A18(s32 arg0);
 extern void func_8002D73C(void);
 extern void func_8002D71C(void);
 extern void func_80027064(void);
+s32 func_800319C8(s32 *pose, s32 *target, s16 *out);
 extern void func_80031EDC(void);
 extern void func_800798A8(void);
 int func_8002995C(s32 id);

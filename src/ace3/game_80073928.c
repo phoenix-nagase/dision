@@ -1117,7 +1117,19 @@ int func_80076A38(int *p, int *q) {
     return r;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80076AC0);
+/* The player rotation follows the position vector. */
+s32 func_80076AC0(VECTOR *pos, Unk800B3B94 *camera)
+{
+    int x, y;
+
+    if (pos->vy < 0)
+        return 0;
+    x = ((SVECTOR *)(pos + 1))->vx - 0x71C;
+    y = ((SVECTOR *)(pos + 1))->vz;
+    if (abs(x) >= 0xE4)
+        return 0;
+    return abs(y) < 0x1C8;
+}
 
 void func_80076B18(s32 arg0, s32 arg1)
 {
