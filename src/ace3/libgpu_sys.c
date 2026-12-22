@@ -430,4 +430,13 @@ void _GPU_ResetCallback(void)
     DMACallback(2, func_800AA1DC);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AAD20);
+void func_800AAD20(unsigned char *p, int c, unsigned int n)
+{
+    unsigned int remaining = n - 1;
+
+    if (n != 0) {
+        do {
+            *p++ = c;
+        } while (remaining-- != 0);
+    }
+}

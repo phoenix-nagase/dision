@@ -456,4 +456,13 @@ void func_80128904(void)
     DMACallback(2, func_80127DE8);
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_8012892C);
+void func_8012892C(unsigned char *p, int c, unsigned int n)
+{
+    unsigned int remaining = n - 1;
+
+    if (n != 0) {
+        do {
+            *p++ = c;
+        } while (remaining-- != 0);
+    }
+}

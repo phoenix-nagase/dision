@@ -2328,3 +2328,10 @@ Overlay 2's page uploader at 800D0830 and selection uploader at 800D0970
 read the icon byte at offset 5 in the same eight-byte record. Both use
 the absolute entry index. Only the page's separate label array subtracts
 26. Keep the prefix when mapping entries to host resources.
+
+### LIBGPU byte fill
+
+The LIBGPU reset paths in both executables clear the 256-byte control
+cache and the 64-entry drawing queue with a byte fill (8012892C in main,
+800AAD20 in ACE3). Its count is in bytes, zero leaves the buffer alone
+and only the low eight bits of the value are written.
