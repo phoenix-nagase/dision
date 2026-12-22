@@ -2861,3 +2861,19 @@ InterruptCallback forwards the previous handler from setter slot 2.
 The boot sound library saves that handler in the second callback slot.
 The chained path invokes it before the sequence tick. The half-rate path
 alternates between setting the flag and clearing it to run one tick.
+
+### Replay offsets and MIDI timing
+
+The replay initializer at 0x8007DBC4 takes a state pointer and a separate
+word buffer. It sets the end marker 16 words before the end of that buffer,
+resets the playback frame and writes -1 at +0x184C. The values at +0x10
+and +0x0C are byte offsets when bit 31 is clear. A set bit identifies an
+already relocated PS1 address. A host loader will need to distinguish
+these serialized values before converting them to native pointers.
+
+The boot sound driver reads sequence deltas in groups of seven bits,
+most significant group first. Bit 7 requests another byte. The reader
+advances the selected track cursor, returns ten times the decoded value
+and adds that amount to the elapsed counter at +0x88. A zero byte consumes
+one byte without changing the counter. The reader assumes a terminating
+byte within the sequence buffer.
