@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 785312,
+"matched_code": 786112,
 "total_data": 1230092,
-"matched_data": 432444,
+"matched_data": 432484,
 "total_functions": 3049,
-"matched_functions": 2559,
+"matched_functions": 2564,
 "complete_code": 64068,
-"complete_data": 106841,
-"total_units": 430,
-"complete_units": 216,
-"fuzzy_match_percent": 80.30431937172774,
-"matched_code_percent": 80.30431937172774,
-"matched_data_percent": 35.15541926945301,
-"matched_functions_percent": 83.92915710068876,
+"complete_data": 106881,
+"total_units": 432,
+"complete_units": 217,
+"fuzzy_match_percent": 80.38612565445027,
+"matched_code_percent": 80.38612565445027,
+"matched_data_percent": 35.15867105875008,
+"matched_functions_percent": 84.09314529353887,
 "complete_code_percent": 6.55145615183246,
-"complete_data_percent": 8.685610507181577
+"complete_data_percent": 8.688862296478638
 },
 "units": [
 {
@@ -470,6 +470,43 @@
 "main"
 ],
 "source_path": "src/game_801233E8.c"
+}
+},
+{
+"name": "main/gpu_order_packets",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 40,
+"matched_data": 40,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 40,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 40,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/gpu_order_packets.c"
 }
 },
 {
@@ -2296,16 +2333,16 @@
 {
 "name": "main/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 22.739102147039688,
+"fuzzy_match_percent": 29.245283018867923,
 "total_code": 12296,
-"matched_code": 2796,
-"matched_code_percent": 22.739102147039688,
+"matched_code": 3596,
+"matched_code_percent": 29.245283018867923,
 "total_data": 488,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 60,
-"matched_functions": 31,
-"matched_functions_percent": 51.666666666666664,
+"matched_functions": 36,
+"matched_functions_percent": 60.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2340,7 +2377,7 @@
 {
 "name": "SetGraphQueue",
 "size": 164,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148686616
 }
@@ -2356,7 +2393,7 @@
 {
 "name": "DrawSyncCallback",
 "size": 96,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148686796
 }
@@ -2396,7 +2433,7 @@
 {
 "name": "ClearImage2",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148687576
 }
@@ -2436,7 +2473,7 @@
 {
 "name": "ClearOTagR",
 "size": 172,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148688304
 }
@@ -2468,7 +2505,7 @@
 {
 "name": "DrawOTagEnv",
 "size": 216,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148688872
 }
@@ -6906,7 +6943,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 1736,
+"total_data": 252,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -6922,7 +6959,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 1736,
+"size": 252,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/72FFC.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 1444,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 1444,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -39940,21 +40014,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 33464,
+"matched_code": 34264,
 "total_data": 637901,
-"matched_data": 242461,
+"matched_data": 242501,
 "total_functions": 367,
-"matched_functions": 239,
+"matched_functions": 244,
 "complete_code": 12908,
-"complete_data": 25919,
-"total_units": 137,
-"complete_units": 74,
-"fuzzy_match_percent": 43.02833924805843,
-"matched_code_percent": 43.02833924805843,
-"matched_data_percent": 38.009189513733325,
-"matched_functions_percent": 65.12261580381471,
+"complete_data": 25959,
+"total_units": 139,
+"complete_units": 75,
+"fuzzy_match_percent": 44.056987090469576,
+"matched_code_percent": 44.056987090469576,
+"matched_data_percent": 38.015460079228596,
+"matched_functions_percent": 66.4850136239782,
 "complete_code_percent": 16.597232937303914,
-"complete_data_percent": 4.063169676799378
+"complete_data_percent": 4.069440242294651
 }
 },
 {

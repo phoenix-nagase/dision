@@ -92,6 +92,30 @@ typedef struct {
 } PadOptions;
 typedef struct { u16 buttons[32]; PadOptions options; int flags; } PadProfile;
 
+/* Frame positions and command buffers shared by the two movie players. */
+typedef struct {
+    s32 state;
+    u_long *packets[2];
+    u_long ot[2][2];
+    u_long *cursor;
+    u_long *activeOt;
+    struct { s16 x, y; } pos[2];
+    s16 width;
+    s16 height;
+    s16 offsetX;
+    s16 offsetY;
+    s32 f34;
+    s32 rgb24;
+    u_long *f3C;
+    s32 timeout;
+} MovieRequest;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MovieRequest) == 0x44, "movie allocation");
+_Static_assert(__builtin_offsetof(MovieRequest, pos) == 0x24, "movie buffers");
+_Static_assert(__builtin_offsetof(MovieRequest, rgb24) == 0x38, "movie format");
+#endif
+
 /* What the game program's 0x800BCE60 points to; the overlays read it too. */
 typedef struct {
     s32 f0;

@@ -47,7 +47,7 @@ s32 D_800BD058;
 Unk800BCEB4 *D_800BCEB4;
 extern Unk800BD080 *D_800BD080;
 
-Unk800BD044 *D_800BD044;
+MovieRequest *D_800BD044;
 Unk800BCD8C *D_800BCD8C;
 s32 func_80058134(void);
 
@@ -59,9 +59,9 @@ int func_800581C4(void)
     int frame;
 
     frame = D_800BCE60->f4;
-    D_800BD044->f20 = D_800BD044->fC[frame];
-    D_800BD044->f1C = D_800BD044->f4[frame];
-    ClearOTagR(D_800BD044->f20, 2);
+    D_800BD044->activeOt = D_800BD044->ot[frame];
+    D_800BD044->cursor = D_800BD044->packets[frame];
+    ClearOTagR(D_800BD044->activeOt, 2);
     if (func_80057720()) {
         func_80058134();
         if (~D_800BCE60->f95C.f10 & 0x10) {
@@ -77,9 +77,9 @@ int func_800581C4(void)
         return D_800BCE60->f3A0 | 0x60000000;
     }
     if (D_800BCD8C->f4 != 0) {
-        D_800BD044->f1C = func_8002D3F4(D_800BD044->f20, D_800BD044->f1C);
+        D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);
     }
-    DrawOTag(&D_800BD044->f20[1]);
+    DrawOTag(&D_800BD044->activeOt[1]);
     return 0;
 }
 

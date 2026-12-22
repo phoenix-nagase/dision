@@ -340,15 +340,6 @@ typedef struct {
 } Unk80112E18;
 
 typedef struct {
-    int f0;
-    int *f4;
-    int *f8;
-    char pad0C[0x18];
-    short f24, f26, f28, f2A, f2C, f2E, f30, f32;
-    int f34, f38, f3C, f40;
-} Ovl2Unk800BD044;
-
-typedef struct {
     u8 countA, countB, defaultA, defaultB;
     u8 listA[4], listB[4];
 } StageEntryOptions;
