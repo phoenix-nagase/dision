@@ -5,6 +5,7 @@
 #include "ovl2/functions.h"
 #include "psyq/libgpu.h"
 #include "psyq/libpress.h"
+#include "psyq/libetc.h"
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Ovl2Snd) == 0x101C, "sound capture allocation");
@@ -26,6 +27,7 @@ extern char drawBundleB[];
 extern int (*D_80111730[])(void);
 extern short groundBundleIds[60];
 extern int groundCueIds[4];
+void func_8002C4DC(void);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
 extern void (*D_8010984C[])(int);
@@ -2171,7 +2173,54 @@ void func_800FC5A8(void) {
     D_80112E18->f3 = 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC600);
+void func_800FC600(MovieDecoderInit *a)
+{
+    Unk80112E18 *p, *q;
+    int i;
+    char *dst;
+    u16 t;
+
+    p = D_80112E18;
+    p->f11058 = a->stream;
+    p->f1105C = a->size;
+    p->f11060 = (int)a->buffer;
+    p->input[0] = (u_int *)a->input[0];
+    p->input[1] = (u_int *)a->input[1];
+    /* FAKE(expr): advance the decoder base and keep output at offset 0x10. */
+    dst = (char *)p;
+    for (i = 0; i < 10; i++) {
+        *(u_int **)(dst + 0x10) = (u_int *)a->output[i];
+        dst += sizeof(p->output[0]);
+    }
+    D_80112E18->f5 = a->mode;
+    D_80112E18->f38[0].a = a->phase[0].x;
+    D_80112E18->f38[0].b = a->phase[0].y;
+    D_80112E18->f38[1].a = a->phase[1].x;
+    t = a->phase[1].y;
+    D_80112E18->f38[0].c = 0;
+    D_80112E18->f38[0].d = 0;
+    D_80112E18->f38[1].c = 0;
+    D_80112E18->f38[1].d = 0;
+    D_80112E18->f38[1].b = t;
+    D_80112E18->f48 = a->phase[0].x;
+    D_80112E18->f4A = a->phase[0].y;
+    if (a->mode == 0)
+        D_80112E18->f4C = 0x10;
+    else
+        D_80112E18->f4C = 0x18;
+    q = D_80112E18; /* FAKE(var): separate reset pointer keeps the reload before the f4E store. */
+    q->f1 = 0;
+    q->f0 = 0;
+    q->f4E = 0;
+    D_80112E18->f11052 = 0;
+    D_80112E18->f11050 = 0;
+    D_80112E18->f11056 = 0;
+    D_80112E18->f2 = 0;
+    D_80112E18->f3 = 0;
+    D_80112E18->f4 = 0;
+    D_80112E18->f11064 = 0;
+    D_80112E18->timeout = 0x12C;
+}
 
 void func_800FC750(s32 result)
 {
@@ -2218,7 +2267,28 @@ void func_800FC854(void)
                   D_80112E18->f1105C, 0x1000, func_800FC750);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FC89C);
+int func_800FC89C(int nonblocking)
+{
+    volatile int cnt;
+
+    if (nonblocking != 0) {
+        if (func_800FCC7C(D_80112E18))
+            return 1;
+        if (--D_80112E18->timeout < 0)
+            D_80112E18->f4 = 1;
+        return 0;
+    }
+    cnt = 120;
+    while (!func_800FCC7C(D_80112E18)) {
+        func_8002C4DC();
+        VSync(0);
+        if (--cnt < 0) {
+            D_80112E18->f4 = 1;
+            break;
+        }
+    }
+    return 1;
+}
 
 int func_800FC970(int arg)
 {

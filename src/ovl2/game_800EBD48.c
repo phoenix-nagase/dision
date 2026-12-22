@@ -1707,9 +1707,6 @@ void initPictureList(void)
     *(int *)(PICTURE_BASE + 0x1C) = func_800F00A8(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
     func_8002DB4C(0x5A);
 }
-#undef PICTURE_BASE
-
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F0A7C);
 
 /* Single-picture entry uses the same allocation as the list viewer. */
 typedef struct {
@@ -1737,6 +1734,75 @@ _Static_assert(__builtin_offsetof(PictureState, fF38) == 0xF38, "picture text fl
 _Static_assert(__builtin_offsetof(PictureState, current) == 0x189C, "picture cursor");
 #endif
 #define SINGLE_PIC ((PictureState *)D_80112DB0)
+
+void func_800F0A7C(void)
+{
+    unsigned long p;
+    int *e;
+    int i;
+
+    OVL2_CX->f96C = (OVL2_CX->f96C | 0x80) & ~0x40;
+    switch (stagePictureModes[OVL2_CX->f38C]) {
+    case 0:
+        OVL2_GS->f94 = 0x60000002;
+        OVL2_CX->f954 = 1;
+        break;
+    case 1:
+        break;
+    case 2:
+        if (OVL2_CX->f38C == 16)
+            OVL2_CX->f3A8 = 8;
+        if (OVL2_CX->f38C == 37) {
+            OVL2_CX->f3A8 = 26;
+            OVL2_CX->f38C = 57;
+        }
+        OVL2_CX->f3A0 = 2;
+        OVL2_CX->f954 = 1;
+        OVL2_GS->f94 = 0x60000005;
+        break;
+    }
+    D_80112DB0 = (Unk80112DB0 *)func_80027410(0x18A0);
+    func_8002CBCC();
+    SINGLE_PIC->f0 = 0;
+    SINGLE_PIC->f2 = 1;
+    SINGLE_PIC->f10 = 0;
+    e = (*(int ***)((char *)D_80112DC4 + 0x120))[0];
+    *(int **)(PICTURE_BASE + 8) = e;
+    SINGLE_PIC->remaining = *e;
+    SINGLE_PIC->first = (short *)(*(int **)(PICTURE_BASE + 8) + 1);
+    SINGLE_PIC->current = (short *)(*(int **)(PICTURE_BASE + 8) + (OVL2_CX->f95E + 1));
+    SINGLE_PIC->remaining -= OVL2_CX->f95E;
+    func_800F07F4();
+    SINGLE_PIC->fF2E = 0;
+    SINGLE_PIC->fF38 = 0;
+    func_800DEDF0(1, 0);
+    SINGLE_PIC->fF30 = 0x8000;
+    setDrawScriptBank(D_80112DC4[0x57], 0x1B, 0);
+    SINGLE_PIC->fF48 = 0;
+    SINGLE_PIC->fF49 = 0;
+    p = (unsigned long)D_80112DB0 + 0x960;
+    for (i = 15; i >= 0; i--) {
+        *(short *)(p + 0x52C) = 0;
+        p -= 0xA0;
+    }
+    p = (unsigned long)D_80112DB0 + 0x1E0;
+    for (i = 15; i >= 0; i--) {
+        *(short *)(p + 0x1450) = 0;
+        p -= 0x20;
+    }
+    OVL2_GS->f86 = 1;
+    *(int *)(PICTURE_BASE + 0x28) = func_800F0144(pictureRecords[*SINGLE_PIC->current].category);
+    SINGLE_PIC->action = func_800F00A8(pictureRecords[*SINGLE_PIC->current].category);
+    if (pictureRecords[*SINGLE_PIC->current].category == 10 && SINGLE_PIC->remaining) {
+        OVL2_GS->f94 = 0x60000005;
+        OVL2_CX->f3A0 = 3;
+        OVL2_CX->f95E++;
+        OVL2_CX->f954 = 2;
+        OVL2_CX->f3A8 = pictureSelectionIds[*SINGLE_PIC->current - 8];
+        unlockDetailsForPicture(*SINGLE_PIC->current);
+    }
+}
+#undef PICTURE_BASE
 
 void initSinglePicture(void)
 {

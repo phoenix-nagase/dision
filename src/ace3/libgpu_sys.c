@@ -157,10 +157,25 @@ int MoveImage(RECT *rect, int x, int y)
     return D_800BB95C->addque2(D_800BB95C->cwc, gpuMovePacket, sizeof(gpuMovePacket), 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ClearOTag);
-
 extern u_long gpuOrderEnd[5];
 extern u_long gpuOrderLink[5];
+
+/* FAKE(section): gas pads the SDK string pool by eight bytes with .rdata. */
+static const char D_800251B4[] __attribute__((section(".rodata"))) = "ClearOTag(%08x,%d)...\n";
+
+u_long *ClearOTag(u_long *ot, int n)
+{
+    if (D_800BB964.debug >= 2)
+        D_800BB960((char *)D_800251B4, ot, n);
+    while (--n) {
+        setlen(ot, 0);
+        setaddr(ot, ot + 1);
+        ot++;
+    }
+    gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
+    *ot = (u_long)gpuOrderLink & 0xFFFFFF;
+    return ot;
+}
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libgpu_sys", D_800251CC);
 extern char D_800251CC[];
@@ -374,7 +389,36 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA1DC);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA43C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA58C);
+extern void func_800AA1DC(void);
+
+/* _sync: wait for the queue and GPU, or report the outstanding work. */
+int func_800AA58C(int mode)
+{
+    int n;
+
+    if (mode == 0) {
+        func_800AA6C8();
+        while (gpuQueueIn != gpuQueueOut) {
+            func_800AA1DC();
+            if (func_800AA6FC()) {
+                return -1;
+            }
+        }
+        while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
+            if (func_800AA6FC()) {
+                return -1;
+            }
+        }
+        return 0;
+    }
+    n = (gpuQueueIn - gpuQueueOut) & 0x3F;
+    if (n) {
+        func_800AA1DC();
+    }
+    if (((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) && !n)
+        return 1;
+    return n;
+}
 
 /* set_alarm */
 void func_800AA6C8(void) {
@@ -466,8 +510,6 @@ int DrawOTag2(u_long *ot)
     D_800BB95C->cwc(ot);
     return 0;
 }
-
-extern void func_800AA1DC(void);
 
 void _GPU_ResetCallback(void)
 {

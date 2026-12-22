@@ -170,7 +170,11 @@ even when its key bit is clear.
 
 Both programs call `tryCdInit` up to five times in `CdInit`. Each attempt
 calls `CD_initvol` only if `CD_init` returned zero. Both calls must return
-zero for the helper to report success (1).
+zero for the helper to report success (1). Only then does `CdInit`
+install the three default handlers and clear the read mode flags.
+The sync handler signals event 0xF0000003 with mask 0x20. Data ready
+and read completion both use mask 0x40. A port needs callable references
+for these slots even where the PS1 stores them in 32-bit integers.
 
 ## CD sector transfers
 
@@ -2956,3 +2960,16 @@ roll, then pitch on a later call. The roll limit is symmetric. Pitch
 uses separate signed lower and upper limits. The rate update at
 80044884 halves motion in the opposite direction and applies the
 per-slot frame check before accelerating.
+
+## Polling the movie decoder and GPU
+
+Overlay 2 initializes the decoder timeout to 300 at 800FC600. On an
+unsuccessful nonblocking poll, 800FC89C decrements the counter and
+sets the flag at +4 once it goes negative. The blocking path has its
+own counter and waits at most 121 vertical blanks. It returns 1 even
+on timeout, so the flag matters.
+
+The resident GPU poll at 800AA58C samples the queue distance modulo
+64 before servicing the queue. A busy DMA engine or a GPU that cannot
+accept commands makes an empty queue report 1. Blocking mode drains
+the queue and waits for both devices, returning -1 on timeout.

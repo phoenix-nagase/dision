@@ -12,6 +12,7 @@ s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;
 Unk800B3EBC *D_800BCE20;
+extern Unk800BD080 *D_800BD080;
 extern Unk800BD094 *D_800BD094;
 extern Unk800BD098 *D_800BD098;
 Unk80071770 *D_800BD0A0;
@@ -2694,7 +2695,45 @@ void func_80079DAC(Unk8007A260_A *a, s32 *b, s32 *c)
     c[2] = tz + z;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_80079F2C);
+void func_80079F2C(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *pose)
+{
+    MATRIX m;
+    SVECTOR sv;
+    VECTOR out;
+    s32 len;
+    s32 x, y, z;
+    s32 bx, by, bz;
+    s32 *base;
+
+    len = (camera->fC[2] * scale) >> 18;
+    if (len > 0x7FFF) {
+        len = 0x7FFF;
+    }
+    if (len < -0x8000) {
+        len = -0x8000;
+    }
+    sv.vx = 0;
+    sv.vy = 0;
+    sv.vz = len;
+    func_80030778(rot, &m);
+    gte_SetRotMatrix(&m);
+    gte_ldv0(&sv);
+    gte_rtv0();
+    gte_stlvnl(&out);
+    base = camera->f0->f0;
+    bx = base[0];
+    x = bx + (out.vx << 12);
+    by = base[1];
+    y = by + (out.vy << 12);
+    bz = base[2];
+    z = bz + (out.vz << 12);
+    ((SVECTOR *)(pose + 4))->vx = rot->vx;
+    ((SVECTOR *)(pose + 4))->vy = rot->vy;
+    ((SVECTOR *)(pose + 4))->vz = rot->vz;
+    pose[0] = x;
+    pose[1] = y;
+    pose[2] = z;
+}
 
 void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
 {
@@ -2873,8 +2912,6 @@ int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
     }
     return r;
 }
-
-void func_80079F2C(Unk8007A260_A *, s32, SVECTOR *, s32 *);
 
 s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 {
@@ -3495,7 +3532,82 @@ void tickWideChannels(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007C00C);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007C9E8);
+/* Load just the packed x and y of each offset into GTE vector 0. */
+#define ROTATE_CHANNEL_OFFSET(offset, x, y, z) \
+    gte_lwc2o(tbl, 0, offset); \
+    gte_rtv0(); \
+    gte_mfc2(x, 25); \
+    gte_mfc2(y, 26); \
+    gte_mfc2(z, 27); \
+    x <<= 3; \
+    y <<= 3; \
+    z <<= 3
+
+void func_8007C9E8(void)
+{
+    s32 i;
+    Unk800BD080_C8 *rec;
+    u32 mask;
+    MATRIX *m;
+    SVECTOR *tbl;
+    s32 x, y, z;
+    s32 tx, ty, tz;
+
+    rec = D_800BD080->fC8;
+    mask = D_800BD080->f1548;
+    for (i = 0; i < 0x20; i++, rec++) {
+        if (~mask & (1u << i)) {
+            D_800BD0B0->wideSlots[i] = -1;
+            continue;
+        }
+        if (rec->f35 & 8) {
+            m = (MATRIX *)0x1F800000;
+            func_80030778((SVECTOR *)&rec->f2C, (MATRIX *)0x1F800000);
+            gte_SetRotMatrix(m);
+            tbl = wideChannelOffsets;
+            tx = rec->f1C;
+            ty = rec->f20;
+            tz = rec->f24;
+            ROTATE_CHANNEL_OFFSET(0, x, y, z);
+            ((s32 *)m)[8] = x + tx;
+            ((s32 *)m)[9] = y + ty;
+            ((s32 *)m)[10] = z + tz;
+            ROTATE_CHANNEL_OFFSET(8, x, y, z);
+            ((s32 *)m)[12] = x + tx;
+            ((s32 *)m)[13] = y + ty;
+            ((s32 *)m)[14] = z + tz;
+            ROTATE_CHANNEL_OFFSET(16, x, y, z);
+            ((s32 *)m)[16] = x + tx;
+            ((s32 *)m)[17] = y + ty;
+            ((s32 *)m)[18] = z + tz;
+            {
+                s32 dx, dy, dz;
+                s32 bx, by, bz;
+
+                ROTATE_CHANNEL_OFFSET(24, dx, dy, dz);
+                /* FAKE(var): copies keep the offsets first in the final three adds. */
+                bx = tx;
+                tx = dx + bx;
+                by = ty;
+                ty = dy + by;
+                bz = tz;
+                tz = dz + bz;
+                ((s32 *)m)[20] = tx;
+                ((s32 *)m)[21] = ty;
+                ((s32 *)m)[22] = tz;
+            }
+            if ((D_800BCE54->fC & 3) != (i & 3) && D_800BD0B0->wideSlots[i] >= 0) {
+                updateLastWideChannelMessage(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
+            } else {
+                D_800BD0B0->wideSlots[i] = func_8007BC88(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
+            }
+        } else {
+            D_800BD0B0->wideSlots[i] = -1;
+        }
+    }
+}
+
+#undef ROTATE_CHANNEL_OFFSET
 
 int func_8007CC6C(int ch, Unk800BD0B0_Msg *m)
 {

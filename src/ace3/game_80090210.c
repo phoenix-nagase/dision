@@ -702,7 +702,82 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     return (u_long *)prim;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800911B0);
+u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, u_long *a2)
+{
+    POLY_FT4 *prim;
+    int s;
+    int lim;
+    int k;
+    int z;
+    int x;
+    int y;
+    int h;
+    u_long *o;
+
+    s = a0->fC;
+    if (s < 0)
+    {
+        return a2;
+    }
+    prim = (POLY_FT4 *)a2;
+    lim = (s16)D_800BCE54->f28->f24;
+    k = lim * 20;
+    lim >>= 1;
+    gte_ldrgbdir(0x2E838383);
+    gte_ctc2z(21);
+    gte_ctc2z(22);
+    gte_ctc2z(23);
+    do
+    {
+        if (s != 0)
+        {
+            z = a0->fA;
+            x = a0->f4;
+            if (lim < z)
+            {
+                y = x >> 16;
+                x = (s16)x;
+                if (abs(x) < 0xAB && abs(y) < 0x83)
+                {
+                    if (s < 0x1C)
+                    {
+                        s = (0x1C - s) << 7;
+                    }
+                    else
+                    {
+                        s = 0;
+                    }
+                    gte_lddp(s);
+                    o = (u_long *)((z >> 3) * 4 + (s32)ot); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+                    prim->tag = *o | 0x09000000;
+                    *o = (u_long)prim << 8 >> 8;
+                    gte_dpcs_b();
+                    z = k / z;
+                    if (z < 2)
+                    {
+                        z = 2;
+                    }
+                    h = z >> 1;
+                    x -= h;
+                    y -= h;
+                    prim->x0 = prim->x2 = x;
+                    prim->x1 = prim->x3 = x + z;
+                    prim->y0 = prim->y1 = y;
+                    prim->y2 = prim->y3 = y + z;
+                    *(s16 *)&prim->u2 = 0x7FE0;
+                    *(s32 *)&prim->u0 = 0x451660E0;
+                    *(s32 *)&prim->u1 = 0x003860FF;
+                    *(s16 *)&prim->u3 = 0x7FFF;
+                    gte_strgbo(prim, 4);
+                    prim++;
+                }
+            }
+        }
+        a0++;
+        s = a0->fC;
+    } while (s >= 0);
+    return (u_long *)prim;
+}
 
 u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
 {
@@ -1314,7 +1389,201 @@ int func_80092168(VECTOR *a0, VECTOR *a1, int near, VECTOR *work)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009236C);
+/* The scratchpad from 0x1F80001C as func_8009236C lays it out. */
+typedef struct {
+    u_long *f0;
+    VECTOR f4;
+    VECTOR f14;
+    VECTOR f24;
+    char pad34[0x40];
+    Unk80091CE8 f74;
+    Unk80091CE8 f94;
+    Unk80091A70 fB4;
+    MATRIX fFC;
+    s32 f11C[5];
+} Unk8009236C_w;
+
+#define EFFECT_VIEW ((Unk1F800000_962B8 *)view)
+#define EFFECT_WORK ((Unk8009236C_w *)work)
+#define EFFECT_SLOT ((Unk800BCF90_3968 *)slot)
+
+void func_8009236C(void *view, void *work, void *slot)
+{
+    s32 kind;
+    s32 ang;
+    s32 sh;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 n;
+    s32 m;
+
+    kind = EFFECT_SLOT->f2;
+    ang = EFFECT_SLOT->f0;
+    sh = 0xC;
+    if (kind == 2)
+    {
+        sh = 0xF;
+    }
+    x = (EFFECT_SLOT->f4 - EFFECT_VIEW->f8) >> sh;
+    if ((u32)(x + 0x8000) > 0xFFFF)
+    {
+        return;
+    }
+    y = (EFFECT_SLOT->f8 - EFFECT_VIEW->fC) >> sh;
+    if ((u32)(y + 0x8000) > 0xFFFF)
+    {
+        return;
+    }
+    z = (EFFECT_SLOT->fC - EFFECT_VIEW->f10) >> sh;
+    if ((u32)(z + 0x8000) > 0xFFFF)
+    {
+        return;
+    }
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+    x = (EFFECT_SLOT->f10 - EFFECT_VIEW->f8) >> sh;
+    gte_rtir_b();
+    if ((u32)(x + 0x8000) > 0xFFFF)
+    {
+        return;
+    }
+    y = (EFFECT_SLOT->f14 - EFFECT_VIEW->fC) >> sh;
+    if ((u32)(y + 0x8000) > 0xFFFF)
+    {
+        return;
+    }
+    z = (EFFECT_SLOT->f18 - EFFECT_VIEW->f10) >> sh;
+    if ((u32)(z + 0x8000) > 0xFFFF)
+    {
+        return;
+    }
+    gte_swc2o(work, 25, 4);
+    gte_swc2o(work, 26, 8);
+    gte_swc2o(work, 27, 12);
+    gte_mtc2(x, 9);
+    gte_mtc2(y, 10);
+    gte_mtc2(z, 11);
+    n = EFFECT_VIEW->f1A >> 2;
+    gte_rtir_b();
+    if (n <= 0)
+    {
+        n = 1;
+    }
+    gte_swc2o(work, 25, 20);
+    gte_swc2o(work, 26, 24);
+    gte_swc2o(work, 27, 28);
+    if (func_80092168(&EFFECT_WORK->f4, &EFFECT_WORK->f14, n, &EFFECT_WORK->f24) == 0)
+    {
+        return;
+    }
+
+    /* Project both clipped points with an identity rotation. */
+    EFFECT_WORK->f11C[0] = 0x1000;
+    EFFECT_WORK->f11C[2] = 0x1000;
+    EFFECT_WORK->f11C[4] = 0x1000;
+    EFFECT_WORK->f11C[1] = 0;
+    EFFECT_WORK->f11C[3] = 0;
+    gte_SetRotMatrix(EFFECT_WORK->f11C);
+    y = EFFECT_WORK->f4.vy;
+    z = EFFECT_WORK->f4.vz;
+    gte_mtc2((u16)EFFECT_WORK->f4.vx | ((u32)y << 16), 0);
+    gte_mtc2(z, 1);
+    y = EFFECT_WORK->f14.vy;
+    n = EFFECT_WORK->f14.vz;
+    gte_mtc2((u16)EFFECT_WORK->f14.vx | ((u32)y << 16), 2);
+    gte_mtc2(n, 3);
+    m = n;
+    if (z < n)
+    {
+        m = z;
+    }
+    gte_rtpt_b();
+    m >>= 0xF - sh;
+    if (m >= 0xFFF)
+    {
+        m = 0xFFE;
+    }
+    else if (m < 0)
+    {
+        m = 0;
+    }
+    EFFECT_WORK->f0 = EFFECT_VIEW->f0 + m;
+    if (kind == 3)
+    {
+        m = ang;
+    }
+    else
+    {
+        /* FAKE(expr): index before the table base puts the mask in the branch delay slot. */
+        m = *(s16 *)((ang & 0xFFF) * 4 + (int)anglePairs);
+        if (m == 0)
+        {
+            m = -0x1000;
+        }
+    }
+    gte_swc2o(work, 12, 0x80);
+    gte_swc2o(work, 13, 0xA0);
+    gte_SetRotMatrix(&EFFECT_WORK->fFC);
+    gte_ctc2(0x30, 21);
+    gte_ctc2(0x30, 22);
+    gte_ctc2(0x30, 23);
+    gte_lddp(m);
+    gte_mtc2z(6);
+    gte_mtc2(0x279327, 20);
+    gte_mtc2(0x838383, 21);
+    if (z == 0)
+    {
+        z = 1;
+    }
+    if (n == 0)
+    {
+        n = 1;
+    }
+    gte_dpct_b();
+    if (kind == 3)
+    {
+        /* Kind 3 also uses the low bytes of the first point as widths. */
+        z = (((u8 *)slot)[4] * EFFECT_VIEW->f1A) / z;
+        n = (((u8 *)slot)[8] * EFFECT_VIEW->f1A) / n;
+    }
+    else
+    {
+        sh = 8;
+        if (kind == 2)
+        {
+            sh = 0xC;
+        }
+        sh *= EFFECT_VIEW->f1A;
+        z = sh / z;
+        n = sh / n;
+    }
+    if (z < 2)
+    {
+        z = 2;
+    }
+    if (n < 2)
+    {
+        n = 2;
+    }
+
+    /* Draw the full width first, then the half-width strip. */
+    EFFECT_WORK->f74.f0 = z;
+    EFFECT_WORK->f94.f0 = n;
+    gte_mfc2(m, 20);
+    gte_mfc2(y, 21);
+    EFFECT_WORK->f74.f4 = EFFECT_WORK->f94.f4 = m;
+    func_80091CE8(EFFECT_WORK->f0, &EFFECT_WORK->f74, &EFFECT_WORK->f94, &EFFECT_WORK->fB4);
+    EFFECT_WORK->f74.f4 = EFFECT_WORK->f94.f4 = y;
+    EFFECT_WORK->f74.f0 = z >> 1;
+    EFFECT_WORK->f94.f0 = n >> 1;
+    func_80091CE8(EFFECT_WORK->f0, &EFFECT_WORK->f74, &EFFECT_WORK->f94, &EFFECT_WORK->fB4);
+}
+
+#undef EFFECT_SLOT
+#undef EFFECT_WORK
+#undef EFFECT_VIEW
 
 void func_80092850(u16 *a0)
 {
@@ -4056,9 +4325,69 @@ u_long *func_8009754C(void *cells, u_long *ot, u_long *prim)
     return func_800962B8(ot, t);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_8009757C);
+void func_8009757C(Unk8009757C *out, s16 *src, int scale)
+{
+    int c;
+    int neg;
+    int i;
+    int x;
+    int y; /* FAKE(var): reusing the angle for the second coordinate keeps its load and negate in a0. */
+    int flag;
+    int packed;
+    int low;
+    int high;
+    int product;
+    int v;
+    int u;
 
-void func_8009757C(Unk8009757C *out, s16 *src, int a2);
+    if (scale < 9)
+    {
+        y = scale * 100;
+        c = rcos(y);
+        scale = scale * 508;
+    }
+    else
+    {
+        c = rcos(0x35E);
+        scale = 0x1000;
+    }
+    neg = -c;
+    c -= c >> 2;
+    for (i = 0; i < 24; i++, out++)
+    {
+        y = src[1];
+        y = -y;
+        product = scale * y;
+        y = product; /* FAKE(var): the product copy preserves the multiply operand order. */
+        x = scale * -src[0];
+        low = y >> 12;
+        low &= 0xFFFF;
+        packed = x >> 12;
+        packed <<= 16;
+        high = packed; /* FAKE(var): copy the upper half to keep the low half first in the or. */
+        packed = low | high;
+        gte_mtc2(packed, 0);
+        gte_mtc2(c, 1);
+        v = y >> 16;
+        u = packed >> 20;
+        gte_rtps_b();
+        src += 2;
+        out->f8 = v;
+        out->fA = u;
+        gte_cfc2_n(flag, 31);
+        if (flag < 0)
+        {
+            out->f0 = -1;
+            continue;
+        }
+        gte_swc2o(out, 14, 4);
+        gte_mtc2(neg, 1);
+        gte_nccs();
+        out->f0 = func_800965D4((short *)&out->f4);
+        gte_swc2o(out, 22, 12);
+    }
+    *out = out[-24];
+}
 
 /* The scratchpad work area of func_800976F8: the centre point, a ring of table words and two rows of projected points. */
 typedef struct {

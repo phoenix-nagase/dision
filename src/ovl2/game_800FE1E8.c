@@ -1512,7 +1512,45 @@ void func_801017A8(void *a, void *b, int n)
     } while (i < n);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_801018D8);
+/* Join each corner to the centre in the current and previous trail sections. */
+void *func_801018D8(void *trail, void *vertices, int n, void *prim)
+{
+    unsigned int *ot;
+    int count, corner; /* FAKE(var): separate corner index keeps the count increment at loop entry. */
+    DVECTOR *v = vertices;
+    POLY_G4 *p = prim;
+    short c0, c1;
+    unsigned int w;
+
+    ot = (unsigned int *)((Unk801016A4_0 *)trail)->f8;
+    count = corner = 1;
+
+    c0 = 0x40 - (n << 6) / 15;
+    c1 = 0x40 - ((n + 1) << 6) / 15;
+    do {
+        count++;
+        w = c0 | (c0 << 8);
+        w |= (c0 << 16);
+        *(unsigned int *)&p->r0 = w;
+        *(unsigned int *)&p->r1 = w;
+        w = c1 | (c1 << 8);
+        w |= (c1 << 16);
+        *(unsigned int *)&p->r2 = w;
+        *(unsigned int *)&p->r3 = w;
+        *(unsigned int *)&p->x0 = ((unsigned int)v->vy << 16) | (unsigned short)v->vx;
+        *(unsigned int *)&p->x1 = ((unsigned int)v[corner].vy << 16) | (unsigned short)v[corner].vx;
+        *(unsigned int *)&p->x2 = ((unsigned int)v[5].vy << 16) | (unsigned short)v[5].vx;
+        *(unsigned int *)&p->x3 = ((unsigned int)v[corner + 5].vy << 16) | (unsigned short)v[corner + 5].vx;
+
+        p->code = 0x3A;
+        *(unsigned int *)p = *ot | 0x08000000;
+        *ot = ((unsigned int)p << 8) >> 8;
+
+        p++;
+        corner++;
+    } while (count < 5);
+    return p;
+}
 
 int func_80101A0C(int *p)
 {
