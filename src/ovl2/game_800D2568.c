@@ -328,7 +328,34 @@ void func_800D2D74(void)
     func_800DEF94(5, *(unsigned char *)(*(int *)&D_80112DDC + 5));
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D2DF0);
+void stepThreeWayChoice(void)
+{
+    if (OVL2_CX->f130 & 8) {
+        unsigned value = D_80112DDC[5];
+        D_80112DDC[5] = value < 3U ? value + 1 : 1;
+    }
+    if (OVL2_CX->f130 & 4) {
+        unsigned value = D_80112DDC[5];
+        D_80112DDC[5] = value < 2U ? 3 : value - 1;
+    }
+    func_800DEF94(5, D_80112DDC[5]);
+    if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
+        unsigned selected = D_80112DDC[5];
+        if (selected == 3) {
+            OVL2_GS->f1C6 = selected;
+        }
+        D_80112DDC[1] = 6;
+        func_800DEE08(1, 3, -1, -1);
+        func_800DEE08(2, 3, -1, -1);
+        func_800DECD4(0, 1);
+    }
+    if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
+        D_80112DDC[5] = 0;
+        D_80112DDC[1] = 6;
+        func_800DEE08(1, 3, -1, -1);
+        OVL2_CX->f12C = 0;
+    }
+}
 
 int func_800D2FA8(void)
 {
