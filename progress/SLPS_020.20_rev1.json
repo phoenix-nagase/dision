@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 872080,
+"matched_code": 875448,
 "total_data": 1230086,
-"matched_data": 456234,
+"matched_data": 457322,
 "total_functions": 3049,
-"matched_functions": 2751,
-"complete_code": 102188,
-"complete_data": 133365,
+"matched_functions": 2753,
+"complete_code": 105556,
+"complete_data": 134453,
 "total_units": 513,
-"complete_units": 305,
-"fuzzy_match_percent": 89.17702879581152,
-"matched_code_percent": 89.17702879581152,
-"matched_data_percent": 37.08960186523544,
-"matched_functions_percent": 90.22630370613315,
-"complete_code_percent": 10.44952552356021,
-"complete_data_percent": 10.841924873545427
+"complete_units": 307,
+"fuzzy_match_percent": 89.5214332460733,
+"matched_code_percent": 89.5214332460733,
+"matched_data_percent": 37.17805096554225,
+"matched_functions_percent": 90.2918989832732,
+"complete_code_percent": 10.793929973821989,
+"complete_data_percent": 10.930373973852234
 },
 "units": [
 {
@@ -1201,42 +1201,42 @@
 {
 "name": "main/libc2_prnt",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 1684,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 1684,
+"matched_code_percent": 100.0,
 "total_data": 544,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 544,
+"matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 1684,
+"complete_code_percent": 100.0,
+"complete_data": 544,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
-"name": ".rodata (assembly)",
+"name": ".rodata",
 "size": 544,
-"fuzzy_match_percent": 0.0
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
 {
 "name": "prnt",
 "size": 1684,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148698600
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -21486,42 +21486,42 @@
 {
 "name": "ace3/libc2_prnt",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 1684,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 1684,
+"matched_code_percent": 100.0,
 "total_data": 544,
-"matched_data": 0,
-"matched_data_percent": 0.0,
+"matched_data": 544,
+"matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 1684,
+"complete_code_percent": 100.0,
+"complete_data": 544,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
-"name": ".rodata (assembly)",
+"name": ".rodata",
 "size": 544,
-"fuzzy_match_percent": 0.0
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
 {
 "name": "prnt",
 "size": 1684,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148196344
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -43041,21 +43041,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 52812,
+"matched_code": 54496,
 "total_data": 637898,
-"matched_data": 244286,
+"matched_data": 244830,
 "total_functions": 367,
-"matched_functions": 291,
-"complete_code": 28656,
-"complete_data": 29686,
+"matched_functions": 292,
+"complete_code": 30340,
+"complete_data": 30230,
 "total_units": 165,
-"complete_units": 111,
-"fuzzy_match_percent": 67.9061873167721,
-"matched_code_percent": 67.9061873167721,
-"matched_data_percent": 38.29546416511731,
-"matched_functions_percent": 79.29155313351498,
-"complete_code_percent": 36.84616571516741,
-"complete_data_percent": 4.653722068418462
+"complete_units": 112,
+"fuzzy_match_percent": 70.07149102504758,
+"matched_code_percent": 70.07149102504758,
+"matched_data_percent": 38.38074425691882,
+"matched_functions_percent": 79.56403269754769,
+"complete_code_percent": 39.01146942344288,
+"complete_data_percent": 4.739002160219973
 }
 },
 {
@@ -43063,21 +43063,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 497672,
+"matched_code": 499356,
 "total_data": 202190,
-"matched_data": 190578,
+"matched_data": 191122,
 "total_functions": 1726,
-"matched_functions": 1518,
-"complete_code": 44908,
-"complete_data": 86841,
+"matched_functions": 1519,
+"complete_code": 46592,
+"complete_data": 87385,
 "total_units": 254,
-"complete_units": 150,
-"fuzzy_match_percent": 87.78584481651603,
-"matched_code_percent": 87.78584481651603,
-"matched_data_percent": 94.25688708640388,
-"matched_functions_percent": 87.94901506373117,
-"complete_code_percent": 7.921455735946772,
-"complete_data_percent": 42.95019536079925
+"complete_units": 151,
+"fuzzy_match_percent": 88.08289058696526,
+"matched_code_percent": 88.08289058696526,
+"matched_data_percent": 94.52594094663435,
+"matched_functions_percent": 88.00695249130939,
+"complete_code_percent": 8.21850150639601,
+"complete_data_percent": 43.21924922102973
 }
 },
 {

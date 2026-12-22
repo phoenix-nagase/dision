@@ -7,6 +7,9 @@
 #ifndef PRINTF_OLD_STYLE
 extern int printf(const char *fmt, ...);
 #endif
+/* Console helpers narrow the promoted argument to a signed byte. */
+extern void _putchar(int value);
+extern void _putchar_flash(void);
 /* The linked puts flushes without establishing a return value. */
 extern void puts(const char *s);
 

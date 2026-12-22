@@ -1,9 +1,6 @@
 #include "common.h"
 #include "psyq/stdio.h"
 
-extern void _putchar(signed char);
-extern void _putchar_flash(void);
-
 void puts(const char *s)
 {
     signed char c;
