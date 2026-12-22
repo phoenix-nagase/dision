@@ -1863,8 +1863,16 @@ is accessed by those register indices.
 
 The resident game record at `800C65F0` occupies 12 bytes. Its first two
 words are the mask and mode, followed by signed left and right depths.
-The larger stack record used when disabling reverb passes this same
+The 20-byte stack record used when disabling reverb passes this same
 prefix. Do not read the delay and feedback fields from the short record.
+
+ACE3 selects one of ten 68-byte presets at `800B4D84` by mode. Each starts
+with a zero mask followed by 32 halfwords in register order. A zero mask
+writes the whole bank at `1F801DC0` through `1F801DFE`. Otherwise bit 0
+selects the first halfword and bit 31 the last. In modes 7 and 8 a delay
+update without a mode change selects bits 10–12, 16, 26 and 27. Feedback
+selects bit 7. These updates can be combined without rewriting the other
+registers. The caller's parameter mask and this register mask are distinct.
 
 `SpuSetReverbDepth` updates both channels for mask zero. Otherwise bits
 1 and 2 enable left and right independently. Each selected channel is
