@@ -8,8 +8,8 @@
 #include "../psyq/libgpu.h"
 
 extern int expandMenuGrid(void);
-extern void func_800E14D0(void);
-extern void func_800E1258(void);
+extern void drawMenuGrid(void);
+extern int updateMenuGridTimer(void);
 extern void func_80100FAC(void);
 
 /* Menu banks 3 and 4, selected by the halfword at 0x84. */

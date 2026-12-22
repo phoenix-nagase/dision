@@ -673,3 +673,5 @@ uploadViewerGlyphs = 0x800EC880; // type:func
 initBriefingPage = 0x800EDDF4; // type:func
 drawPickCards = 0x800F8FA8; // type:func
 updateMapScreen = 0x80106A34; // type:func
+updateMenuGridTimer = 0x800E1258; // type:func
+drawMenuGrid = 0x800E14D0; // type:func

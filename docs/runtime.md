@@ -1314,7 +1314,10 @@ in overlay 4.
 
 Both `strcmp` implementations compare signed bytes and treat a null
 pointer as less than a non-null pointer. Two null pointers compare equal.
-The length routines at 801293B8 and 800ADEF8 return zero for null.
+Both copies of `strlen` return zero for null. Resident `strcat` refuses
+a null argument or two strings with the same terminator address, including
+a suffix of the destination. On success it returns the original destination.
+This check does not establish the available storage or rule out all overlap.
 Preserve these cases with separate functions on a host where the
 standard library or compiler assumes other behavior.
 
@@ -1576,10 +1579,15 @@ separate 0xD8-byte arrays holds 18 records. Setup clears only the first
 two halfwords of each record.
 
 At 800DE79C both packet banks receive 273 translucent cells and a
-separate opaque cursor each. At 800E14D0 the intersection of the 32
+separate opaque cursor each. In `drawMenuGrid` the intersection of the 32
 column masks at 8010AD2C and the live words at offset 0xF0 selects
 cells. The masks contain 273 set bits in total, bounding the packet
-count even when every live bit is set.
+count even when every live bit is set. The cursor is submitted first.
+The cells fade from frame 30 through 120. Both callers draw before
+`updateMenuGridTimer` and ignore its result. The timer pauses in states
+0 and 2. State 1 advances to 120 and signals completion on the following
+update. State 3 counts down, then clears the mode. The active paths set
+byte 2 of the flag buffer when the updated timer is at least 31.
 
 Page 14 dispatches its third step through 8010B2DC. Results 2 and 6
 switch to page 3, step 0 and bypass both input checks. Result 0 keeps
@@ -3095,3 +3103,19 @@ The signed division wrapper takes unsigned magnitudes, calls the unsigned
 quotient routine without a remainder and applies the sign using a two-word
 borrow. The word order is little-endian. divByteWidths supplies the bit length
 of the high nonzero byte during normalization in the unsigned routine.
+
+
+### Trail drawing
+
+The resident wide trail renderer at 8007C00C uses 28-byte scratchpad rows
+starting at 1F800000. Each of 32 channels uses a mask over retained points.
+Visibility expands to neighbours before clipping. A connected pair emits a
+five-word line when either point is distant, or three nine-word quads when
+both are near. The latter reverse their submission order through the same
+ordering-table slot. Keep the GTE completion read even when the last point
+collapses all three edges to its centre. On a host, initialize scratch
+storage and avoid consuming unused edge coordinates on the line path.
+
+The overlay routine at 800E5F88 instead shifts two runs of ten 16-byte
+packets back to front. Their heads orbit the supplied position with opposite
+phases. The ordering-table links are rebuilt for all twenty packets.
