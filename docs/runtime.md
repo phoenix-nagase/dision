@@ -846,6 +846,19 @@ Each of the four axes has a low limit, center, high limit and dead zone. scalePa
 
 claimPadEffect scans six slots in order. It accepts the first expired slot or the first type no higher than the requested type. A later empty slot can go unused. mixPadEffects takes two independent maxima before applying decay, then decrements each active slot and clears its type on expiry. Type 161 contributes to both outputs.
 
+mapPadInput runs after polling. It selects one of five profiles for
+digital, analog and specialty devices. Each mapped axis uses a source
+index from 0 through 3 or 0xFF for no input. Validate profile data before
+indexing the four calibrated axes on a host. Button combinations can
+defer an action until release or replace it with a hold action after
+seven or ten samples. A direction repeats every four samples starting
+at repeat count 24. Run these counters at the input tick rate.
+
+Motor output uses a 32-tick bit pattern for the small motor. A missing
+motor changes the other channel's intensity through averaging. The
+disable path clears all six bytes. PadChkMtap checks the physical port
+selected by the high nibble for ID 8 when the driver is active.
+
 ## Resident CD callbacks
 
 The drive stores two result words at offset 0x28. The active request uses separate poll, completion and step callbacks at offsets 4, 8 and 12. Preserve the SDK byte-buffer interface and copy the two little-endian words on a host that cannot assume alignment.
@@ -2172,6 +2185,17 @@ It emits four opaque quadrilaterals with black upper edges and red, green,
 blue and white lower edges. The shared source at mode offset 0x10A begins
 on a halfword boundary.
 
+## Card format workspace
+
+The formatter at 0x800AD808 clears a 128-byte staging frame. It visits
+15 directory entries of 32 bytes starting at 0x800CBC98. Each starts
+with status 0xA0, size zero and next link 0xFFFF. The second loop
+initializes 20 replacement sector numbers at 0x800CBE78 to -1. The
+following 16 bytes have no proven role. The frame at 0x800CBED8 holds
+the write payload and the XOR of bytes 0 through 126 at byte 127.
+The routine writes the header after the directory and replacement
+records, then reads the header back and asks the BIOS to load the card.
+
 ## Card header writers
 
 Both overlays build the same 0x280-byte header. The icon directory uses
@@ -2738,6 +2762,14 @@ select a phase and a step. The three phases have two, three and two
 steps. The dispatcher discards callback results. Two callbacks still
 have provisional integer returns, so a port should use typed wrappers.
 
+updateMapScreen reserves one tile before emitting the marker list.
+Hiding the map suppresses the ordering-table links for the markers
+and map quad. Preserve cursor advancement even when links are hidden.
+The card panel uses slot 8 as its visibility and slide state. Its caller
+must supply state 0 (hidden), 1, 2 or 3. The picture step at 0x800F26EC
+returns zero only on its selection path. The menu dispatcher consumes
+no result.
+
 The middle phase starts at 0x801062B8. It clears the halfwords at
 0x80112E2C and 0x80112E2E and initializes 32 textured quads in each
 buffer at +0xB8C. Each frame bank in the map view gets two 60 by 69
@@ -2776,6 +2808,12 @@ The boot program logs disk errors above debug level zero. The main game
 logs them above level two. Each shares its own two timeout messages
 between the sync, ready and command paths. Those messages precede the
 interrupt handler's literal pool and its five-entry switch.
+
+In each program the eight-byte sync, ready and end replies are followed
+by the timeout deadline, poll counter and diagnostic caller pointer.
+CD_sync sets its deadline 960 VSync ticks ahead. It also checks the
+previous poll count against 0x3C0000 before continuing. The timeout
+state is shared with CD_ready, CD_cw and CD_datasync.
 
 ### LIBCD sector delivery
 

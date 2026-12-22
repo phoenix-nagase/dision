@@ -508,3 +508,10 @@ gpuDeadline = 0x80193064; // size:0x4
 gpuPollCount = 0x80193068; // size:0x4
 D_801229D0 = 0x801229D0; // force_not_migration:True
 padSerialSteps = 0x80194F2C;
+
+cdSyncResult = 0x801CB670; // size:0x8
+cdReadyResult = 0x801CB678; // size:0x8
+cdEndResult = 0x801CB680; // size:0x8
+cdTimeoutFrame = 0x801CB688; // size:0x4
+cdTimeoutPolls = 0x801CB68C; // size:0x4
+cdTimeoutCaller = 0x801CB690; // size:0x4

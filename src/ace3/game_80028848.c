@@ -181,7 +181,219 @@ void resetPadProfiles(PadProfile *profiles)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80028848", func_80028C24);
+void mixPadEffects(u8 *out);
+
+/* FAKE(block): the reset macro keeps st in s2 and mapped in s3. */
+#define CLEAR_PAD_INPUT(input) do { \
+    (input)->buttons = (input)->fC = (input)->f10 = 0; \
+    (input)->analog = 0; \
+    (input)->axis[0] = (input)->axis[1] = (input)->axis[2] = 0; \
+    (input)->axis[3] = (input)->axis[4] = (input)->axis[5] = 0; \
+    (input)->repeat = 0; \
+    (input)->holdA = (input)->holdB = (input)->f3B = 0; \
+} while (0)
+
+#define MAP_PAD_AXES(pad, cfg, st, scratch, i, index) { \
+    scratch[0] = pad->axes[0]; \
+    scratch[1] = pad->axes[1]; \
+    scratch[2] = pad->axes[2]; \
+    scratch[3] = pad->axes[3]; \
+    scalePadAxes(scratch, (u8 *)cfg->options.values); \
+    for (i = 0; i < 6; i++) { \
+        index = cfg->options.axis[i]; \
+        if (index != 0xFF) { \
+            s32 value; \
+            u32 bits = st->analog; \
+            value = scratch[index]; \
+            st->analog = bits | (1U << i); \
+            if (cfg->options.flags & 1) \
+                st->axis[i] = (s16)func_80028A7C(value); \
+            else if (cfg->options.flags & 2) \
+                st->axis[i] = (s16)func_80028B1C(value); \
+            else \
+                st->axis[i] = value; \
+        } else { \
+            st->axis[i] = 0; \
+        } \
+    } \
+}
+
+void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
+{
+    s16 axes[4];
+    u32 buttons; /* FAKE(var): raw buttons and the previous mapped state share a register. */
+    u32 mapped;
+    s32 i; /* FAKE(var): the positive axis limit reuses the loop counter. */
+    s32 index;
+    s32 kind;
+    u32 dir;
+    u32 prevDir;
+    s16 *mask;
+    s32 small;
+    s32 large;
+    s32 motorBits;
+    u8 *output;
+
+    buttons = pad->held;
+    mapped = 0;
+    st->analog = 0;
+    st->status = 0;
+    switch (pad->device) {
+    case 0x41:
+    case 0x43:
+        st->f4 = 1;
+        break;
+    case 0x53:
+    case 0x73:
+        if (pad->device == 0x73) {
+            if (pad->mode == 7) {
+                cfg += 2;
+                kind = 4;
+            } else {
+                cfg += 1;
+                kind = 2;
+            }
+        } else {
+            cfg += 3;
+            kind = 8;
+        }
+        st->f4 = kind;
+        MAP_PAD_AXES(pad, cfg, st, axes, i, index);
+        if (pad->device == 0x53) {
+            i = 0x600;
+            if (axes[0] < -0x600)
+                mapped |= 1;
+            if (axes[0] > i)
+                mapped |= 2;
+            if (axes[1] < -0x600)
+                mapped |= 4;
+            if (axes[1] > i)
+                mapped |= 8;
+        } else {
+            i = 0xEAA;
+            if (axes[2] < -0xEAA)
+                mapped |= 1;
+            if (axes[2] > i)
+                mapped |= 2;
+            if (axes[3] < -0xEAA)
+                mapped |= 4;
+            if (axes[3] > i)
+                mapped |= 8;
+        }
+        break;
+    case 0x23:
+        st->f4 = 0x10;
+        cfg += 4;
+        MAP_PAD_AXES(pad, cfg, st, axes, i, index);
+        if (axes[0] > 0x600)
+            buttons |= 0x4000;
+        if (axes[3] > 0x600)
+            buttons |= 0x8000;
+        if (axes[2] > 0x600)
+            buttons |= 0x400;
+        if (buttons & 0x400)
+            buttons |= 0x100;
+        if (buttons & 0x800)
+            buttons |= 0x200;
+        break;
+    case 0:
+        buttons = 0;
+        st->f4 = 0;
+        CLEAR_PAD_INPUT(st);
+        break;
+    default:
+        buttons = 0;
+        st->f4 = 0x20;
+        CLEAR_PAD_INPUT(st);
+        break;
+    }
+    if (pad->status & 1)
+        st->status |= 2;
+    else if (pad->status & 2)
+        st->status |= 8;
+    else if (pad->status & 8)
+        st->status |= 1;
+    mask = (s16 *)cfg->buttons;
+    for (i = 0; i < 0x20; i++, mask++) {
+        if (*mask != 0 && (buttons & *mask))
+            mapped |= 1U << i;
+    }
+    /* PERFRAME(timer): distinguish taps from holds at 7 and 10 samples. */
+    if (cfg->flags & 0x10) {
+        if (mapped & 0x200000) {
+            mapped &= ~0x200000;
+            if (st->holdA >= 7 || ++st->holdA >= 7)
+                mapped |= 0x2000;
+        } else {
+            if (st->holdA != 0 && st->holdA < 7)
+                mapped |= 0x200000;
+            st->holdA = 0;
+        }
+    }
+    if (cfg->flags & 8) {
+        if (mapped & 0x4000) {
+            mapped &= ~0x4000;
+            if (st->holdB >= 10 || ++st->holdB >= 10)
+                mapped |= 0x80000000;
+        } else {
+            if (st->holdB != 0 && st->holdB < 10)
+                mapped |= 0x4000;
+            st->holdB = 0;
+        }
+    }
+    buttons = st->buttons;
+    st->buttons = mapped;
+    st->f10 = st->fC = ~buttons & mapped;
+    st->f14 = buttons & ~mapped;
+    dir = mapped & 0xF;
+    prevDir = buttons & 0xF;
+    /* PERFRAME(every): repeat a held direction every fourth count starting at 24. */
+    if (dir != 0 && dir == prevDir)
+        st->repeat++;
+    else
+        st->repeat = 0;
+    if (st->repeat >= 0x17 && !(st->repeat & 3))
+        st->f10 |= dir;
+    if (cfg->options.flags & 4)
+        st->axis[0] = -st->axis[0];
+    if (cfg->options.flags & 8)
+        st->axis[3] = -st->axis[3];
+    if (cfg->options.flags & 0x10)
+        st->axis[4] = -st->axis[4];
+    mixPadEffects(st->motors);
+    if ((st->flags & 1) && (~D_800BCE60->f0 & 0x20000000)) {
+        small = st->motors[0];
+        large = st->motors[1];
+        motorBits = ~pad->motors;
+        if (motorBits & 1)
+            large = (large + small) >> 1;
+        if (motorBits & 2)
+            small = (small + large) >> 1;
+        output = pad->output;
+        small = padMotorPatterns[(small >> 4) & 0xF];
+        /* PERFRAME(every): select one of 32 small motor pattern bits by frame. */
+        motorBits = small >> (D_800BCE60->f24 & 0x1F);
+        small = motorBits & 1;
+        if (pad->mode == 0 && pad->device != 0) {
+            pad->output[0] = 0x40;
+            output = pad->output + 1;
+        }
+        if (pad->motors & 1)
+            *output++ = small;
+        if (pad->motors & 2)
+            *output = large;
+    } else {
+        pad->output[0] = 0;
+        pad->output[1] = 0;
+        pad->output[2] = 0;
+        pad->output[3] = 0;
+        pad->output[4] = 0;
+        pad->output[5] = 0;
+    }
+}
+
+#undef MAP_PAD_AXES
+#undef CLEAR_PAD_INPUT
 
 void func_8002937C(void)
 {

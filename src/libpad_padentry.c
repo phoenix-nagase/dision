@@ -28,7 +28,15 @@ void PadStopCom(void) {
     _padStopCom();
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padentry", PadChkMtap);
+extern int D_80194EF4;
+extern PadPort *D_80194EDC;
+
+int PadChkMtap(int port)
+{
+    if (D_80194EF4)
+        return D_80194EDC[port >> 4].id == 8;
+    return 0;
+}
 
 int PadGetState(int port)
 {

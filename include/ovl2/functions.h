@@ -75,7 +75,7 @@ extern int func_800E456C(void);
 extern int func_800E4760(int a);
 extern int func_800EC6B4(short *, short *, short *, short *, int, ...);
 extern void selectViewerBuffers(void);
-extern int func_800EC880(int);
+extern int uploadViewerGlyphs(int);
 extern void queueViewerQuads(u_long *);
 extern int func_800ECD4C(int **, int **);
 extern void func_800F3DB4(u_long *);

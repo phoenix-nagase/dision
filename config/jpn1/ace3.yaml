@@ -460,10 +460,17 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C7E98, name: pad_timer}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EA0, name: spu_requests}
       - {start: 0xACE40, type: bss, vram: 0x800C7EB4, name: sdk_bss}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7EC0, name: cd_results}
+      - {start: 0xACE40, type: bss, vram: 0x800C7EE4, name: after_cd_timeout}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}
       - {start: 0xACE40, type: bss, vram: 0x800CA2F8, name: after_iso_cache}
       - {start: 0xACE40, type: .bss, vram: 0x800CA458, name: gpu_queue}
       - {start: 0xACE40, type: bss, vram: 0x800CBC58, name: after_gpu_queue}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBC98, name: card_format_state}
+      - {start: 0xACE40, type: bss, vram: 0x800CBEC8, name: after_card_slots}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBED8, name: card_frame}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBF58, name: game_rand}
+      - {start: 0xACE40, type: bss, vram: 0x800CBF5C, name: after_rand}
       - {start: 0xACE40, type: .bss, vram: 0x800CBF68, name: console_buffer}
       - {start: 0xACE40, type: bss, vram: 0x800CBF88, name: after_console}
 

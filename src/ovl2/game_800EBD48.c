@@ -6,6 +6,7 @@
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "psyq/libgpu.h"
+#include "ace3/packets.h"
 
 /* Used by this file alone; defined in another. */
 extern char *D_80112DFC;
@@ -271,7 +272,94 @@ void selectViewerBuffers(void)
     base->cursor = (GlyphLoad *)base->uploads[((Ovl2Ctx *)D_800BCE60)->f4];
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EC880);
+/* Both partial stores keep the high length byte of the existing tag. */
+static inline void linkGlyphs(TextureViewer *viewer, int ot, GlyphLoad *end)
+{
+    GlyphLoad *first = viewer->cursor;
+
+    if (end != first) {
+        GlyphLoad *last = end - 1;
+        u_long old;
+
+        linkPacketChainBlock_l(ot, first, last, old);
+        viewer->cursor = end;
+    }
+}
+
+/* Each half uploads eight words after the four-word image header. */
+#define WRITE_GLYPH_HALF(p, src, k) \
+    { \
+        u32 *dst; \
+        (p)->tag = ((u32)((p) + 1) << 8) >> 8 | 0x0C000000; \
+        (p)->command = 0xA0000000; \
+        (p)->size = 0x00040004; \
+        (p)->flush = 0x01000000; \
+        k = 0; \
+        dst = (u32 *)(p); \
+        do { \
+            k++; \
+            dst[4] = *(src)++; \
+            dst++; \
+        } while (k < 8); \
+        (p)++; \
+    }
+
+int uploadViewerGlyphs(int ot)
+{
+    TextureViewer *b;
+    GlyphLoad *p;
+    int frame;
+    int i, k; /* FAKE(var): Both half-glyph copies use the same counter. */
+    int n;
+    short *q;
+    u32 *src;
+    int x0, y0;
+    int cell; /* FAKE(var): Reuse the cell index for the row coordinate. */
+    int x;
+
+    b = VIEWER;
+    if (*b->script == 0 && *b->elapsed >= 0x1F)
+        return 1;
+    if (b->step >= *b->script)
+        return 1;
+
+    frame = b->ticks / b->divisor;
+    b->current = (GlyphStep *)(b->script + 1) + b->step;
+    p = b->cursor;
+
+    while (frame >= b->current->frame) {
+        x0 = b->area.x;
+        y0 = b->area.y;
+        n = b->current->count;
+        q = b->current->pairs;
+        for (i = 0; i < n; i++) {
+            cell = q[1];
+            x = x0 + (cell % b->columns) * 4;
+            p[1].x = x;
+            p[0].x = x;
+            cell = y0 + (cell / b->columns) * 8;
+            p[0].y = cell;
+            p[1].y = cell + 4;
+            src = (u32 *)VIEWER->textures->pixels[q[0]];
+            WRITE_GLYPH_HALF(p, src, k);
+            WRITE_GLYPH_HALF(p, src, k);
+            q += 2;
+        }
+
+        b->step++;
+        b->current = (GlyphStep *)(b->script + 1) + b->step;
+        b->page = 1 - b->page;
+        if (b->step >= *b->script) {
+            linkGlyphs(b, ot, p);
+            return 1;
+        }
+    }
+
+    linkGlyphs(b, ot, p);
+    return 0;
+}
+
+#undef WRITE_GLYPH_HALF
 
 void queueViewerQuads(u_long *ot)
 {
@@ -289,7 +377,7 @@ int stepViewerText(int a0, int *a1)
 
     VIEWER->next = VIEWER->quads[((Ovl2Ctx *)D_800BCE60)->f4];
     selectViewerBuffers();
-    r = func_800EC880(a0);
+    r = uploadViewerGlyphs(a0);
     queueViewerQuads((u_long *)a0);
     VIEWER->ticks++;
     *a1 = VIEWER->step;
@@ -896,7 +984,59 @@ void func_800EDCC0(unsigned a0)
                       *(int *)(d + 0xF34), *(int *)(d + 0x1650));
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800EDDF4);
+typedef struct {
+    char pad[0x16B0];
+    u8 set, arrow;
+    short page;
+    SPRT rows[2][11];
+    DR_MODE modes[2][2];
+    short *current;
+} BriefingPageView;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(BriefingPageView, modes) == 0x186C, "briefing draw modes");
+_Static_assert(__builtin_offsetof(BriefingPageView, current) == 0x189C, "picture cursor");
+#endif
+
+#define BRIEFING ((BriefingPageView *)D_80112DB0)
+
+void initBriefingPage(void)
+{
+    int k, i;
+    SPRT *s;
+    DR_MODE *d;
+
+    BRIEFING->page = -1;
+    BRIEFING->arrow = 0;
+    func_800DEF94(1, 0);
+    func_800DEF94(2, 0);
+    func_800DEE08(3, 0, 0, 0);
+    func_800DEE08(4, 0, 0, 0);
+    BRIEFING->set = func_800EDC80(briefingFileIds, pictureRecords[*BRIEFING->current].fileId, 6);
+
+    for (k = 0; k < 2; k++) {
+        s = BRIEFING->rows[k];
+        d = BRIEFING->modes[k];
+        SetDrawMode(d, 0, 0, 0, 0);
+        for (i = 0; i < 11; i++) {
+            setSprt(s);
+            setSemiTrans(s, 0); /* FAKE(expr): Explicit opaque mode keeps the RGB value inside the buffer loop. */
+            s->r0 = 0x80;
+            s->g0 = 0x80;
+            s->b0 = 0x80;
+            s->x0 = 0x70;
+            s->y0 = 0x58 + i * 0x18;
+            s->w = 0x87;
+            s->h = 0x12;
+            s->u0 = 0;
+            s->v0 = i * 0x12;
+            s++;
+        }
+    }
+    func_8002DB4C(0x3E);
+}
+
+#undef BRIEFING
 
 /* One frame of a panel's texture animation. */
 typedef struct {
@@ -1960,7 +2100,6 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF60);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF68);
 
 extern int func_800A8500(RECT *, int, int);
-extern void func_800EDDF4(void);
 extern RECT D_800CCF60;
 extern RECT D_800CCF68;
 
@@ -2027,7 +2166,7 @@ int func_800F1430(void)
             }
             if (*(int *)file[2] != 0) {
                 func_800ECE38(file[2], 0x4000);
-                func_800EDDF4();
+                initBriefingPage();
             }
             func_80027538(pics[0]);
             *(int *)((char *)D_80112DB0 + 0x1694) = func_80027410(0x8100);
@@ -2432,7 +2571,38 @@ void func_800F2618(void *arg)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F26EC);
+#define SINGLE_PIC ((PictureState *)D_80112DB0)
+
+/* PROTO: Menu step [5][15] ignores the result. Only the picture-selection path returns zero. */
+int func_800F26EC(void)
+{
+    Ovl2Gs *p = OVL2_GS;
+
+    p->records[0][15].fA = 1;
+    p->f7E = 0;
+    p->f84 = 6;
+    p->f86 = 0;
+    p->fE0 = 0;
+
+    if (SINGLE_PIC->remaining != 0 && pictureRecords[*SINGLE_PIC->current].category == 0xA) {
+        Ovl2Ctx *c;
+
+        OVL2_GS->f11C = 1;
+        c = OVL2_CX;
+        c->f95E++;
+        c->f954 = 2;
+        OVL2_CX->f3A8 = pictureSelectionIds[*SINGLE_PIC->current - 8];
+        unlockDetailsForPicture(*SINGLE_PIC->current);
+        return 0;
+    }
+
+    OVL2_CX->f95E = 0;
+    OVL2_CX->f96C &= ~0x40;
+    func_80027538((int)D_80112DB0);
+    func_800DEDF0(0, 0x8000);
+}
+
+#undef SINGLE_PIC
 
 int func_800F2820(void)
 {

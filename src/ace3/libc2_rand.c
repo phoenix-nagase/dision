@@ -7,15 +7,15 @@
 #include "sdk_internal.h"
 
 int rand(void);
-extern int D_800CBF58;   /* rand_seed */
+extern unsigned int gameRandSeed;
 void srand(unsigned int value);
 
 int rand(void)
 {
-    D_800CBF58 = D_800CBF58 * 0x41C64E6D + 0x3039;
-    return ((unsigned int)D_800CBF58 >> 16) & 0x7FFF;
+    gameRandSeed = gameRandSeed * 0x41C64E6D + 0x3039;
+    return (gameRandSeed >> 16) & 0x7FFF;
 }
 
 void srand(unsigned int value) {
-    D_800CBF58 = value;
+    gameRandSeed = value;
 }
