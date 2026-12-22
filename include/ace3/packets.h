@@ -29,4 +29,15 @@
         do { setaddr_l(ot, u_); } while (0); /* FAKE(block): a block of its own around the second swl gives retail's scheduling */ \
     }
 
+/* Splice the chain with consecutive partial stores. Both links keep
+   their high length bytes, including the OT entry's original length. */
+#define linkPacketChain_l(ot, first, last, old) \
+    do { \
+        u_long next_; \
+        getaddr_l(ot, old); \
+        next_ = (u_long)(first) << 8; \
+        __asm__ volatile("swl %1, 2(%0)\n\tswl %3, 2(%2)" \
+                         : : "r"(last), "r"(old), "r"(ot), "r"(next_) : "memory"); \
+    } while (0)
+
 #endif
