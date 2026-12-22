@@ -571,14 +571,6 @@ typedef struct {
     int f124[6];
 } Ovl2Menu;
 
-/* Record D_80112E14 points to (read as three halfwords at 6, 8 and 0xA). */
-typedef struct {
-    char pad0[6];
-    u16 f6;
-    s16 f8;
-    s16 fA;
-} Ovl2Unk80112E14;
-
 /* The record D_80112E0C points to (sound/BGM request state: flags, current and requested index, table at 0x1018). */
 typedef struct {
     int f0;
@@ -647,10 +639,10 @@ typedef struct {
     int fB8;
 } Ovl2Db8;
 
-/* Entry of the 8-byte table D_80109E28 (the icon index is at 5). */
+/* Both menu list and selection uploads use the same icon at +5. */
 typedef struct {
-    u8 f0, f1, f2, f3, f4, f5, f6, f7;
-} Ovl2Tab9E28;
+    u8 f0, f1, f2, f3, f4, icon, f6, f7;
+} MenuIconEntry;
 
 /* Source rectangle of a textured quad: texture page position, then size. */
 typedef struct {

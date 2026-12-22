@@ -6,6 +6,19 @@
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 
+/* The header func_8002B9EC hands func_800572C8 with a frame's data. */
+typedef struct {
+    u8 f0;
+    char pad1;
+    u8 f2;
+    char pad3[3];
+    u16 f6;
+    s16 f8, fA;
+    u8 fC, fD, fE, fF;
+    u8 f10, f11, f12, f13;
+    u16 f14, f16, f18[4];
+} Unk8002B9EC;
+
 /* Two-block save header, up to three icon frames and the game preview. */
 typedef struct {
     char magic[2];

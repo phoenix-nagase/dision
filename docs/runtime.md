@@ -2313,3 +2313,18 @@ right to left, with a single digit for zero. The two quads share a
 center at (20, 137) and use opposite offsets from that center. Preserve
 the arithmetic right shift after negating the cosine product. The
 prelinked quads and base sprite precede the digit sprites in the list.
+
+### Stream frame ownership and menu indices
+
+At 8002B9EC a successful read returns zero and hands out the current
+header and payload before advancing either cursor. State 4 clears the
+marker and restarts from the first pair. State 2 carries the sector count
+at byte 2. The two strides are measured in words and need not agree.
+When channel tracking is enabled the reader copies the last 16 header
+bytes into the selected slot. Consumers still release the frame via
+8002BBE0. The movie decoder can hold it across multiple calls.
+
+Overlay 2's page uploader at 800D0830 and selection uploader at 800D0970
+read the icon byte at offset 5 in the same eight-byte record. Both use
+the absolute entry index. Only the page's separate label array subtracts
+26. Keep the prefix when mapping entries to host resources.

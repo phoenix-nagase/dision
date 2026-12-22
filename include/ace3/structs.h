@@ -1278,19 +1278,6 @@ typedef struct {
 /* What the pointers at 0x800C67A0 point to. */
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
 
-/* The header func_8002B9EC hands func_800572C8 with a frame's data. */
-typedef struct {
-    u8 f0;
-    char pad1;
-    u8 f2;
-    char pad3[3];
-    u16 f6;
-    s16 f8, fA;
-    u8 fC, fD, fE, fF;
-    u8 f10, f11, f12, f13;
-    u16 f14, f16, f18[4];
-} Unk8002B9EC;
-
 /* One of the 8-byte records D_800BCD94 points to. */
 typedef struct { s16 f0; s16 f2; s16 f4; char pad6[2]; } Unk800BCD94;
 
