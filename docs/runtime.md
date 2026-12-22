@@ -1121,11 +1121,13 @@ remaining count. Check for readable lookahead and room for whole triples
 when adapting a model buffer. The distant path in 80061768 projects a
 single corner into point 3 instead.
 
-The gradient in the scratchpad view starting at 1F80001C holds five packed
-colors. The renderer reads adjacent pairs for segment numbers 1 through 4.
-The signed byte at relative offset 10B is the high byte of the last color
-on the little-endian target. Setting bit 24 changes that same byte. A host
-implementation must preserve this overlap and the separate word at 10C.
+The scratchpad view starting at 1F80001C contains six consecutive color
+words. The interpolated segments use colors 0 through 4. Color 4 holds
+a flag in the high byte at offset 10B. The flat band writer also receives
+index 5, reading the separate outer color at 10C. Its four corner tests
+combine two adjacent clip codes. Emit quads from the end of the clipped
+list, keeping vertex zero fixed, then a triangle for three remaining
+points. Retain only the low 24 address bits in each packet link.
 
 ### Shared display control
 
@@ -2503,3 +2505,12 @@ Both paths require object bits 0x4200 and reject overlap with the
 source mask 0x1C0. A full 32-entry queue drops new requests. A delay
 of zero expires on the next tick because the countdown is decremented
 before testing for a negative value.
+
+
+### Stage disc check
+
+The second callback in `discCheckSteps` treats status zero as pending,
+even for a stage accepting both discs. Otherwise a mask or status of 3
+finishes with result zero. A matching disc finishes with result 6.
+A mismatch requests another read. The prompt depends on the required
+disc and whether a retry has already occurred.

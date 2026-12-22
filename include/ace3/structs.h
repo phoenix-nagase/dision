@@ -839,8 +839,7 @@ typedef struct {
     s32 f7C[7];
     s32 f98[5][4];
     Unk1F80001C_E8 fE8[4];
-    s32 gradient[5]; /* The last color also carries a flag in its high byte. */
-    s32 f10C;
+    s32 gradient[6]; /* Color 4 includes a flag. Color 5 is the optional outer band. */
     s32 f110;
     s32 f114[8];
     s32 f134[9];
@@ -852,8 +851,11 @@ typedef struct {
 } Unk1F80001C;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk1F80001C, gradient[4]) == 0x108, "last gradient color");
-_Static_assert(__builtin_offsetof(Unk1F80001C, f10C) == 0x10C, "word after gradient");
+_Static_assert(__builtin_offsetof(Unk1F80001C, gradient[4]) == 0x108, "flagged gradient color");
+_Static_assert(__builtin_offsetof(Unk1F80001C, gradient[5]) == 0x10C, "outer color");
+_Static_assert(__builtin_offsetof(Unk1F80001C, f2C[4]) == 0x4C, "last source pair");
+_Static_assert(__builtin_offsetof(Unk1F80001C, f54) == 0x54, "projected pairs");
+_Static_assert(__builtin_offsetof(Unk1F80001C, f114) == 0x114, "clipped vertices");
 #endif
 
 /* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */

@@ -2458,7 +2458,7 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         }
     }
     a1->gradient[3] = a1->gradient[4] = D_800BCE54->f244.f0->f8;
-    a1->f10C = D_800BCE54->f244.f0->f4;
+    a1->gradient[5] = D_800BCE54->f244.f0->f4;
     if ((a1->f168 & 2) && (k = D_800BCF90->f5CC) != 0)
     {
         gte_mtc2z(6);
@@ -2563,7 +2563,7 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         m = (s16)a1->f28;
         if (m & 1)
         {
-            func_80095298(a0, a1, 0);
+            drawFlatBand(a0, a1, 0);
         }
         if (m & 3)
         {
@@ -2585,17 +2585,17 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         {
             if (a1->f170 != 0)
             {
-                a1->gradient[4] = a1->f10C;
+                a1->gradient[4] = a1->gradient[5];
                 func_8009546C(a0, a1, 4);
             }
             else
             {
-                func_80095298(a0, a1, 4);
+                drawFlatBand(a0, a1, 4);
             }
         }
         if ((m & 0x10) && a1->f16C != 0)
         {
-            func_80095298(a0, a1, 5);
+            drawFlatBand(a0, a1, 5);
         }
     }
     else
@@ -2617,7 +2617,7 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
                 col = -1;
                 if (a1->f16C != 0)
                 {
-                    col = a1->f10C;
+                    col = a1->gradient[5];
                 }
             }
         }
@@ -2637,7 +2637,84 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80095298);
+void drawFlatBand(Unk1F800000_962B8 *draw, Unk1F80001C *view, int band)
+{
+    int n;
+    int i;
+    int c0;
+    int c1;
+    int triangle;
+    int code;
+    int nextCode;
+    int quad;
+    u_long *p;
+    u8 *tail;
+
+    n = 0;
+    c0 = view->f7C[band];
+    c1 = view->f7C[band + 1];
+    for (i = 0; i < 4; i++, c0 >>= 2, c1 >>= 2)
+    {
+        code = c0 & 0xF;
+        if (((c0 | c1) & 3) == 3)
+        {
+            view->f114[n++] = view->fE8[i].w;
+        }
+        nextCode = c1 & 0xF;
+        /* The paired rows start at 0x54. Band zero uses the preceding pair. */
+        if (code == 9)
+        {
+            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x50);
+        }
+        if (nextCode == 9)
+        {
+            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x58);
+        }
+        if (nextCode == 6)
+        {
+            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x54);
+        }
+        if (code == 6)
+        {
+            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x4C);
+        }
+    }
+    if (n >= 3)
+    {
+        /* FAKE(var): reusing the first edge code for color preserves register allocation. */
+        code = view->gradient[band];
+        quad = code | 0x28000000;
+        triangle = code | 0x20000000;
+        do
+        {
+            if (n >= 4)
+            {
+                p = draw->f4;
+                draw->f4 = p + 6;
+                p[0] = ((u32)(u_long)(p + 6) << 8 >> 8) | 0x05000000;
+                p[1] = quad;
+                p[2] = view->f114[0];
+                /* The fan consumes the last three vertices in order -3, -1, -2. */
+                tail = (u8 *)view + n * 4;
+                p[3] = *(s32 *)(tail + (0x114 - 12));
+                p[4] = *(s32 *)(tail + (0x114 - 4));
+                p[5] = *(s32 *)(tail + (0x114 - 8));
+                n -= 2;
+            }
+            if (n == 3)
+            {
+                p = draw->f4;
+                draw->f4 = p + 5;
+                p[0] = ((u32)(u_long)(p + 5) << 8 >> 8) | 0x04000000;
+                p[1] = triangle;
+                p[2] = view->f114[0];
+                p[3] = view->f114[1];
+                p[4] = view->f114[2];
+                break;
+            }
+        } while (n >= 3);
+    }
+}
 
 void func_8009546C(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int n)
 {
@@ -3130,11 +3207,11 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         {
             if (m & 1)
             {
-                func_80095298(a0, a1, 0);
+                drawFlatBand(a0, a1, 0);
             }
             if (m & 8)
             {
-                func_80095298(a0, a1, 4);
+                drawFlatBand(a0, a1, 4);
             }
             if (m & 1)
             {
@@ -3147,7 +3224,7 @@ void func_80096184(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
         }
         if (m & 6)
         {
-            func_80095298(a0, a1, 2);
+            drawFlatBand(a0, a1, 2);
         }
     }
     else if (((s8 *)&a1->gradient[4])[3] != 0)
