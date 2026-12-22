@@ -135,6 +135,6 @@ segments:
       - [0x46BDC, .data, map_steps]
       - [0x46DBC, data]
       - [0x46E38, .data, disc_state]
-      - [0x46E44, data]
+      - [0x46E44, .data, game_800FE1E8]
 
   - [0x46E4C]

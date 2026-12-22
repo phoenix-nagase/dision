@@ -2631,6 +2631,16 @@ select a phase and a step. The three phases have two, three and two
 steps. The dispatcher discards callback results. Two callbacks still
 have provisional integer returns, so a port should use typed wrappers.
 
+The middle phase starts at 0x801062B8. It clears the halfwords at
+0x80112E2C and 0x80112E2E and initializes 32 textured quads in each
+buffer at +0xB8C. Each frame bank in the map view gets two 60 by 69
+semitransparent sprites, three draw modes and two 56 by 12 sprites.
+The three arrays begin at +0x8D4, +0x924 and +0x96C. Keep their strides
+of 40, 36 and 40 bytes when switching frames.
+
+The last word of the overlay at 0x80112E30 starts null. It holds the
+preview allocation of 0x4008 bytes after preview setup.
+
 The separate dispatcher at 0x8010AD00 uses entry 8 for the preview
 list and entry 10 for the fade. The 48 preview records use file IDs
 0x1A0 through 0x1CF with 0x1CA placed ahead of 0x1C6. A zero
