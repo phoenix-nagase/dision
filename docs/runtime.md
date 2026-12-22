@@ -2298,3 +2298,18 @@ At 800F4C04 the replay draws two stacked textured quads per sample.
 The signed time divided by four indexes the path. Each sample moves
 both halves together. The quads use adjacent 64-row texture regions
 and one ordering-table entry. Keep the second packet at the head.
+
+### Stream zoom and HUD packet geometry
+
+Stream kind 6 (80059E1C) draws one 256 by 280 quad at (32, 100)
+on ordering-table slot 3. The entry's first two parameters give the
+texture center in their low bytes. Its third parameter divides both
+dimensions and must be nonzero. The origin wraps to eight bits before
+packing. The right and bottom endpoints use the scaled span minus one.
+The active set selects the texture page and palette together.
+
+The HUD renderer at 8005C680 emits the low four decimal digits at most,
+right to left, with a single digit for zero. The two quads share a
+center at (20, 137) and use opposite offsets from that center. Preserve
+the arithmetic right shift after negating the cosine product. The
+prelinked quads and base sprite precede the digit sprites in the list.
