@@ -172,6 +172,16 @@ Both programs call `tryCdInit` up to five times in `CdInit`. Each attempt
 calls `CD_initvol` only if `CD_init` returned zero. Both calls must return
 zero for the helper to report success (1).
 
+## CD sector transfers
+
+Both programs distinguish a blocking transfer from a DMA launch.
+After the CD controller signals data ready, `CD_getsector` writes
+0x11000000 to DMA channel 3, polls bit 24 until clear, then restores
+the communication delay register. `CD_getsector2` instead sets the delay
+before launch, writes 0x11400100, reads the control register once
+and returns zero. Its caller can report success with DMA still active.
+A port must preserve this distinction when exposing completion to callers.
+
 ## CD command handling
 
 Both copies of LIBCD try a command up to four times. When a position is

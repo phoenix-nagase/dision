@@ -136,7 +136,27 @@ int CD_getsector(int a0, int a1)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_getsector2);
+int CD_getsector2(int madr, int bcr)
+{
+    volatile u32 readback __attribute__((unused));
+
+    *D_800B6520 = 0;
+    *D_800B652C = 0x80;
+    *D_800B6554 = 0x21020843;
+    *D_800B6530 = 0x1325;
+    *D_800B6558 |= 0x8000;
+    *D_800B655C = madr;
+    *D_800B6560 = bcr | 0x10000;
+
+    while (!(*D_800B6520 & 0x40))
+        ;
+
+    *D_800B6564 = 0x11400100;
+    /* The SDK reads CHCR back once without waiting for completion. */
+    readback = *D_800B6564;
+
+    return 0;
+}
 
 void CD_set_test_parmnum(int value) {
     cdParameterCount[0x19] = value;

@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 825832,
+"matched_code": 826304,
 "total_data": 1230086,
-"matched_data": 451146,
+"matched_data": 451234,
 "total_functions": 3049,
-"matched_functions": 2662,
+"matched_functions": 2664,
 "complete_code": 75960,
-"complete_data": 126251,
-"total_units": 485,
-"complete_units": 260,
-"fuzzy_match_percent": 84.44780759162303,
-"matched_code_percent": 84.44780759162303,
-"matched_data_percent": 36.67597224909478,
-"matched_functions_percent": 87.30731387340111,
+"complete_data": 126339,
+"total_units": 491,
+"complete_units": 264,
+"fuzzy_match_percent": 84.49607329842932,
+"matched_code_percent": 84.49607329842932,
+"matched_data_percent": 36.68312622044312,
+"matched_functions_percent": 87.37290915054116,
 "complete_code_percent": 7.767506544502618,
-"complete_data_percent": 10.26359132613492
+"complete_data_percent": 10.270745297483266
 },
 "units": [
 {
@@ -238,6 +238,80 @@
 "main"
 ],
 "source_path": "src/cd_command_tables.c"
+}
+},
+{
+"name": "main/cd_dma",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 20,
+"matched_data": 20,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 20,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 20,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/cd_dma.c"
+}
+},
+{
+"name": "main/cd_ports",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 24,
+"matched_data": 24,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 24,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 24,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/cd_ports.c"
 }
 },
 {
@@ -1401,16 +1475,16 @@
 {
 "name": "main/libcd_bios",
 "measures": {
-"fuzzy_match_percent": 19.184491978609625,
+"fuzzy_match_percent": 23.128342245989305,
 "total_code": 5984,
-"matched_code": 1148,
-"matched_code_percent": 19.184491978609625,
+"matched_code": 1384,
+"matched_code_percent": 23.128342245989305,
 "total_data": 292,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 14,
-"matched_functions": 7,
-"matched_functions_percent": 50.0,
+"matched_functions": 8,
+"matched_functions_percent": 57.142857142857146,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -1517,7 +1591,7 @@
 {
 "name": "CD_getsector2",
 "size": 236,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148709080
 }
@@ -7455,13 +7529,13 @@
 }
 },
 {
-"name": "main/data/73474.data",
+"name": "main/data/7348C.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 116,
+"total_data": 28,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -7477,7 +7551,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 116,
+"size": 28,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/734BC.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 44,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 44,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -8525,6 +8636,80 @@
 "ace3"
 ],
 "source_path": "src/ace3/cd_command_tables.c"
+}
+},
+{
+"name": "ace3/cd_dma",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 20,
+"matched_data": 20,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 20,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 20,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/cd_dma.c"
+}
+},
+{
+"name": "ace3/cd_ports",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 24,
+"matched_data": 24,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 24,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 24,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/cd_ports.c"
 }
 },
 {
@@ -21411,16 +21596,16 @@
 {
 "name": "ace3/libcd_bios",
 "measures": {
-"fuzzy_match_percent": 19.1588785046729,
+"fuzzy_match_percent": 23.097463284379174,
 "total_code": 5992,
-"matched_code": 1148,
-"matched_code_percent": 19.1588785046729,
+"matched_code": 1384,
+"matched_code_percent": 23.097463284379174,
 "total_data": 292,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 14,
-"matched_functions": 7,
-"matched_functions_percent": 50.0,
+"matched_functions": 8,
+"matched_functions_percent": 57.142857142857146,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -21527,7 +21712,7 @@
 {
 "name": "CD_getsector2",
 "size": 236,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148158032
 }
@@ -29523,13 +29708,13 @@
 }
 },
 {
-"name": "ace3/data/A6520.data",
+"name": "ace3/data/A6538.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 100,
+"total_data": 28,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -29545,7 +29730,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 100,
+"size": 28,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/A6568.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 28,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 28,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -41986,21 +42208,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 39568,
+"matched_code": 39804,
 "total_data": 637898,
-"matched_data": 243590,
+"matched_data": 243634,
 "total_functions": 367,
-"matched_functions": 259,
+"matched_functions": 260,
 "complete_code": 17748,
-"complete_data": 27048,
-"total_units": 154,
-"complete_units": 87,
-"fuzzy_match_percent": 50.8769222856555,
-"matched_code_percent": 50.8769222856555,
-"matched_data_percent": 38.186355812371254,
-"matched_functions_percent": 70.57220708446866,
+"complete_data": 27092,
+"total_units": 157,
+"complete_units": 89,
+"fuzzy_match_percent": 51.1803733991668,
+"matched_code_percent": 51.1803733991668,
+"matched_data_percent": 38.193253466855204,
+"matched_functions_percent": 70.84468664850137,
 "complete_code_percent": 22.820552383891375,
-"complete_data_percent": 4.24017632913099
+"complete_data_percent": 4.247073983614936
 }
 },
 {
@@ -42008,21 +42230,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 475676,
+"matched_code": 475912,
 "total_data": 202190,
-"matched_data": 186258,
+"matched_data": 186302,
 "total_functions": 1726,
-"matched_functions": 1474,
+"matched_functions": 1475,
 "complete_code": 34172,
-"complete_data": 82609,
-"total_units": 237,
-"complete_units": 130,
-"fuzzy_match_percent": 83.90590493124202,
-"matched_code_percent": 83.90590493124202,
-"matched_data_percent": 92.12028290222068,
-"matched_functions_percent": 85.39976825028968,
+"complete_data": 82653,
+"total_units": 240,
+"complete_units": 132,
+"fuzzy_match_percent": 83.94753367341899,
+"matched_code_percent": 83.94753367341899,
+"matched_data_percent": 92.14204461150403,
+"matched_functions_percent": 85.4577056778679,
 "complete_code_percent": 6.0277007528452184,
-"complete_data_percent": 40.85711459518275
+"complete_data_percent": 40.8788763044661
 }
 },
 {
