@@ -2834,3 +2834,16 @@ uses the same wait and callback before dispatching the pixel buffer.
 For rena, preserve this ordering and the lifetime of queued packet data.
 The original word loads from RECT require alignment and little-endian
 packing. Pack pairs of 16-bit components explicitly on the host.
+
+### Direct pad and sequence callbacks
+
+The resident pad receiver at 0x8009E574 retains the previous controller
+ID for replies with high nibble 0xF. For ordinary replies it copies bytes
+2 through the receive count minus one. The send and receive callbacks
+can override the load-information handlers. Preserve the order of the
+reset callback and the later phase checks.
+
+The boot MIDI end handler distinguishes unlimited repeats from counted
+loops. Only the counted repeat also updates the saved cursor. At the
+limit, a next-sequence ID other than -1 starts that sequence and issues
+a key-off before the common key-off. Keep both calls when chaining.
