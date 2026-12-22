@@ -26,7 +26,6 @@ extern char drawBundleB[];
 extern int (*D_80111730[])(void);
 extern short groundBundleIds[60];
 extern int groundCueIds[4];
-extern LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *, LINE_F2 *, u_long *);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
 extern void (*D_8010984C[])(int);
@@ -401,7 +400,6 @@ extern int stepDebriefEvents(void);
 extern void func_800F56D8(void);
 extern void func_800F59B4(void);
 extern int func_800F5A24(void);
-extern int func_800F5388(int);
 extern int func_800F4DF0(int);
 extern u8 menuStreamChoices[240][2];
 /* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
@@ -459,7 +457,7 @@ int func_800F6848(void)
     func_800F56D8();
     drawMenuTimer();
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 0);
-    OVL2_GS->f274 = func_800F5388(OVL2_GS->f274);
+    OVL2_GS->f274 = (int)func_800F5388((void *)OVL2_GS->f274);
     OVL2_GS->f274 = func_800F4DF0(OVL2_GS->f274);
     OVL2_GS->f274 = (int)func_800F4C04((POLY_FT4 *)OVL2_GS->f274);
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 1);
@@ -482,8 +480,6 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD230);
 
 void func_800F6CB4(void) {
 }
-
-typedef struct { u8 dfe, dtd, tp, abr; u16 x, y; } DrawModeSrc;
 
 DR_MODE *func_800F6CBC(DrawModeSrc *src, DR_MODE *p, u_long *ot)
 {

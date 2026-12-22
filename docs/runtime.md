@@ -1038,6 +1038,14 @@ On each active step the object copies its target position. Above 0x2000 it adds 
 
 The replay starts at context offset 0x3B8. The range from +0x0C to +0x38F fits 450 coordinate pairs. The renderer at 0x800F5388 selects a pair by dividing replay time by four. The 64 eight-byte events at +0x390 end at context offset 0x948. Each due event activates the marker at the same index. Even an unknown ID advances the cursor. The caller draws the lists immediately after stepping events and ignores the return value, which reports whether events remained on entry.
 
+The marker pass stops at the first inactive slot or after 64 markers.
+Each marker queues a draw mode, six semitransparent lines forming an X
+and a second draw mode. The center follows the current path sample at
+(83, 192), with the vertical difference inverted and doubled. Colors
+0 through 4 select white, blue, black, yellow and red. Preserve the byte
+truncation between strokes. A full channel takes the values 255, 255,
+254, 127, 127 and 254 in submission order.
+
 The mission recorder seeds the first coordinate pair without advancing
 the sample count. It then samples every 120 ticks while fewer than 450
 pairs have been written. Coordinates saturate at 0 and 255. Each
@@ -2700,6 +2708,6 @@ each save an interrupt mask of their own. Keep these distinct from
 the VSync deadline and poll counter. A host needs emulated register
 reads and writes in place of dereferencing the device addresses.
 
-The boot SetDispMask invalidates the cached 20-byte display environment
+Both versions of SetDispMask invalidate the cached 20-byte display environment
 with 0xFF before sending GP1 word 0x03000001 on a zero argument.
 Every nonzero argument sends 0x03000000 without that fill.
