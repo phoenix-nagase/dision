@@ -791,19 +791,16 @@ typedef struct {
     char f3D1;
 } UnkBig;
 
+/* Stack descriptor passed by 800FC764 to the movie decoder initializer. */
 typedef struct {
-    int f0;
-    int f4;
-    unsigned f8;
-    char *fC;
-    char *f10;
-    char *f14;
-    char *f18[10];
-    short s50;
-    short s52;
-    short s54;
-    short s56;
-} LocalS_800FC764;
+    int mode;
+    int stream;
+    unsigned size;
+    char *buffer;
+    char *input[2];
+    char *output[10];
+    struct { short x, y; } phase[2];
+} MovieDecoderInit;
 
 /* The record D_80112DF8 points to: page and item bytes, state flags and the packet cursor. */
 typedef struct {

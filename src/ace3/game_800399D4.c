@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/hud_tables.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "psyq/libgpu.h"
@@ -19,21 +20,13 @@ int *D_800BCFB8;
 int D_800BCFBC;
 int *D_800BCFA8;
 int D_800BCFAC;
-extern Unk800B149C D_800B149C[];
-extern Unk800B10CC D_800B1234[];
-extern Unk800B10CC D_800B10DC[];
 u8 D_800BCFC0;
 int D_800BCF98;
-extern s8 D_800B14F8[][8];
 Unk800BCFB0 *D_800BCFB0;
-extern u8 D_800B1054[];
 Unk800BCEB4 *D_800BCEB4;
 u8 D_800BCFA0[4];
 u8 D_800BCFA3;
 extern Unk800BD080 *D_800BD080;
-extern Unk800B1074 D_800B1074[];
-extern Unk800B1074 D_800B107C[];
-extern Unk800B1074 D_800B1084[];
 
 /* Shared with other units, which define them the same way. */
 int D_800BCF64, D_800BCF70;
@@ -43,7 +36,6 @@ int D_800BCC10, D_800BCC14, D_800BCC18;
 u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3);
 u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);
-
 
 void func_800399D4(void)
 {
@@ -490,7 +482,7 @@ void func_8003AA60(void)
             func_8003AC8C();
         }
     } else if (D_800BCE54->f4 & 0x800) {
-        k = D_800B1054[D_800BCEA8];
+        k = targetSlotByIndex[D_800BCEA8];
         if (k != D_800C6D60.fE) {
             D_800C6D60.fE = k;
             func_800464B0(0);
@@ -813,11 +805,11 @@ void func_8003B7B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, SPRT *arg4, s32 arg5)
     s32 ten;
 
     if (arg3 == 0) {
-        t = D_800B1074;
+        t = digitStrip0;
     } else if (arg3 == 1) {
-        t = D_800B107C;
+        t = digitStrip1;
     } else {
-        t = D_800B1084;
+        t = digitStrip2;
     }
     if (arg5 == 0) {
         arg4->r0 = 0;
@@ -1092,10 +1084,6 @@ void func_8003B924(void)
     func_8003C250();
 }
 
-extern s32 D_800B108C[][2];
-extern u8 D_800B10AC[][4];
-extern u8 D_800B10BC[][4];
-
 void func_8003C250(void)
 {
     s32 j;
@@ -1128,22 +1116,22 @@ void func_8003C250(void)
             p->g0 = 0x80;
             p->b0 = 0x80;
             p->clut = 0x7F99;
-            p->x0 = D_800B108C[k][0];
-            p->y0 = D_800B108C[k][1];
-            p->x1 = D_800B108C[k][0] + 0x20;
-            p->y1 = D_800B108C[k][1];
-            p->x2 = D_800B108C[k][0];
-            p->y2 = D_800B108C[k][1] + 0x20;
-            p->x3 = D_800B108C[k][0] + 0x20;
-            p->y3 = D_800B108C[k][1] + 0x20;
-            p->u0 = D_800B10AC[k][0];
-            p->v0 = D_800B10BC[k][0];
-            p->u1 = D_800B10AC[k][1];
-            p->v1 = D_800B10BC[k][1];
-            p->u2 = D_800B10AC[k][2];
-            p->v2 = D_800B10BC[k][2];
-            p->u3 = D_800B10AC[k][3];
-            p->v3 = D_800B10BC[k][3];
+            p->x0 = hudQuadOrigins[k][0];
+            p->y0 = hudQuadOrigins[k][1];
+            p->x1 = hudQuadOrigins[k][0] + 0x20;
+            p->y1 = hudQuadOrigins[k][1];
+            p->x2 = hudQuadOrigins[k][0];
+            p->y2 = hudQuadOrigins[k][1] + 0x20;
+            p->x3 = hudQuadOrigins[k][0] + 0x20;
+            p->y3 = hudQuadOrigins[k][1] + 0x20;
+            p->u0 = hudQuadU[k][0];
+            p->v0 = hudQuadV[k][0];
+            p->u1 = hudQuadU[k][1];
+            p->v1 = hudQuadV[k][1];
+            p->u2 = hudQuadU[k][2];
+            p->v2 = hudQuadV[k][2];
+            p->u3 = hudQuadU[k][3];
+            p->v3 = hudQuadV[k][3];
         }
         b = PKT;
         for (i = 0; i < 3; i++) {
@@ -1181,8 +1169,8 @@ void func_8003C250(void)
             t->r0 = 0;
             t->g0 = 0;
             t->b0 = 0;
-            t->x0 = D_800B108C[0][0];
-            t->y0 = D_800B108C[0][1];
+            t->x0 = hudQuadOrigins[0][0];
+            t->y0 = hudQuadOrigins[0][1];
             t->w = 0x40;
             t->h = 0x40;
         }
@@ -2468,11 +2456,49 @@ s32 drawHeadingArrow(s32 slot)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80040740);
+void func_80040740(s32 kind, s32 x, s32 y)
+{
+    Unk800B10CC *t;
+    Unk800BCFBC_1008 *p;
+    Unk800BCFBC *b;
+    int *counts;
+    u8 icon = kind;
+
+    if (icon != 0) {
+        t = &hudIconRects[icon];
+        counts = D_800BCFB8;
+        b = (Unk800BCFBC *)D_800BCFBC;
+        p = &b->f1008[counts[4]];
+        p->f8 = x - t->f2 - 2;
+        p->fA = y;
+        p->fC = t->f0;
+        p->fD = t->f1;
+        p->f10 = t->f2;
+        p->f12 = t->f3;
+        switch (icon) {
+        case 1:
+            p->f4 = 0x83;
+            p->f5 = 0;
+            p->f6 = 0;
+            break;
+        case 2:
+            p->f4 = 0x83;
+            p->f5 = 0x83;
+            p->f6 = 0;
+            break;
+        case 3:
+            p->f4 = 0;
+            p->f5 = 0x23;
+            p->f6 = 0x83;
+            break;
+        }
+        D_800BCFB8[4]++;
+    }
+}
 
 void func_8004084C(s32 arg0, s32 arg1, s32 arg2)
 {
-    Unk800B10CC *t = &D_800B10DC[arg0];
+    Unk800B10CC *t = &hudLabelRects[arg0];
     Unk800BCFBC_1008 *p;
 
     if (t->f2 != 0) {
@@ -2492,7 +2518,7 @@ void func_8004084C(s32 arg0, s32 arg1, s32 arg2)
 
 void func_80040900(s32 arg0, s32 arg1, s32 arg2)
 {
-    Unk800B10CC *t = &D_800B1234[arg0];
+    Unk800B10CC *t = &hudSmallLabelRects[arg0];
     Unk800BCFBC_1008 *p;
 
     if (t->f2 != 0) {
@@ -3022,28 +3048,11 @@ s32 func_80041ADC(void)
 }
 
 s32 func_8004C858(void);
-/* One of the 0x10-byte message layouts at 0x800B1254. */
-typedef struct {
-    u8 f0;
-    u8 f1;
-    s16 f2;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 fB;
-    s16 fC;
-    s16 fE;
-} Unk800B1254;
-
-extern Unk800B1254 D_800B1254[];
-extern u8 D_800B1424[][4];
 
 s32 func_80041F88(PanelIndicator *arg0)
 {
     u_long *ot = D_800BCE54->f10;
-    Unk800B1254 *r;
+    HudMessageLayout *r;
     SPRT *p;
     DR_TPAGE *dm;
     s32 kind;
@@ -3054,39 +3063,39 @@ s32 func_80041F88(PanelIndicator *arg0)
         return 0;
     if (arg0->f1 == 0xFF)
         return 0;
-    r = &D_800B1254[arg0->f1];
+    r = &hudMessageLayouts[arg0->f1];
     if (~D_800BCE60->f0 & 0x20000000) {
-        if (arg0->f2 == r->fE) {
+        if (arg0->f2 == r->cueTick) {
             if (func_8004C858() == 0xFF)
-                func_8002DB4C(r->fC);
+                func_8002DB4C(r->cue);
         }
         arg0->f2++;
-        if (arg0->f2 >= r->f2)
+        if (arg0->f2 >= r->duration)
             arg0->f0 = 0;
     }
-    kind = r->f0 & 0xF0;
-    low = r->f0 & 0xF;
+    kind = r->style & 0xF0;
+    low = r->style & 0xF;
     if (!(low == 1 ? arg0->f2 & 6 : low == 2 ? arg0->f2 & 2 : 1))
         goto end; /* FAKE(goto): the blink phase skips the drawing but still returns the live flag; an early return duplicates the load */
     p = (SPRT *)(D_800BCFC8 + 0x68 + D_800BCFC4[2] * 20);
-    t = D_800B1424[r->f8];
+    t = hudMessageRects[r->first];
     setRGB0(p, 0x50, 0x50, 0x50);
     p->clut = 0x7F9B;
-    p->x0 = r->f4 + r->f9;
-    p->y0 = r->f6 + 2;
+    p->x0 = r->x + r->firstX;
+    p->y0 = r->y + 2;
     p->u0 = t[0];
     p->v0 = t[1];
     p->w = t[2];
     p->h = t[3];
     addPrim(ot, p);
     D_800BCFC4[2]++;
-    if (r->fA != 0xFF) {
+    if (r->second != 0xFF) {
         p++;
-        t = D_800B1424[r->fA];
-            setRGB0(p, 0x50, 0x50, 0x50);
+        t = hudMessageRects[r->second];
+        setRGB0(p, 0x50, 0x50, 0x50);
         p->clut = 0x7F9B;
-        p->x0 = r->f4 + r->fB;
-        p->y0 = r->f6 + 2;
+        p->x0 = r->x + r->secondX;
+        p->y0 = r->y + 2;
         p->u0 = t[0];
         p->v0 = t[1];
         p->w = t[2];
@@ -3096,21 +3105,21 @@ s32 func_80041F88(PanelIndicator *arg0)
     }
     if (kind != 0) {
         p++;
-        if (r->f1 == 0) {
+        if (r->palette == 0) {
             setRGB0(p, 0x80, 0, 0);
-        } else if (r->f1 == 1) {
+        } else if (r->palette == 1) {
             setRGB0(p, 0x80, 0x40, 0);
-        } else if (r->f1 == 2) {
+        } else if (r->palette == 2) {
             setRGB0(p, 0, 0, 0x80);
         } else {
             setRGB0(p, 0xFF, 0xFF, 0xFF);
         }
         p->clut = 0x7F9B;
-        p->x0 = r->f4 + 0x1C;
+        p->x0 = r->x + 0x1C;
         if (kind == 0x10)
-            p->y0 = r->f6 - 0xA;
+            p->y0 = r->y - 0xA;
         else
-            p->y0 = r->f6 + 0xA;
+            p->y0 = r->y + 0xA;
         p->u0 = 0x1C;
         p->v0 = 0;
         p->w = 0x4A;
@@ -3124,18 +3133,18 @@ s32 func_80041F88(PanelIndicator *arg0)
     addPrim(ot, dm);
     D_800BCFC4[3]++;
     p++;
-    if (r->f1 == 0) {
+    if (r->palette == 0) {
         setRGB0(p, 0x80, 0, 0);
-    } else if (r->f1 == 1) {
+    } else if (r->palette == 1) {
         setRGB0(p, 0x80, 0x40, 0);
-    } else if (r->f1 == 2) {
+    } else if (r->palette == 2) {
         setRGB0(p, 0, 0, 0x80);
     } else {
         setRGB0(p, 0xFF, 0xFF, 0xFF);
     }
     p->clut = 0x7F9B;
-    p->x0 = r->f4;
-    p->y0 = r->f6;
+    p->x0 = r->x;
+    p->y0 = r->y;
     p->u0 = 0;
     p->v0 = 0xA;
     p->w = 0x84;
@@ -3226,7 +3235,7 @@ void func_8004287C(s32 arg0)
     s32 v, v2;
 
     if (panelSelection.f0 == -1 || arg0 < panelSelection.f0) {
-        t = &D_800B149C[arg0];
+        t = &panelChoices[arg0];
         panelSelection.f0 = arg0;
         p->f4 = t->f0;
         p->f8.f0 = 1;
@@ -3317,13 +3326,6 @@ void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80043EFC(s32 arg0, s16 arg1, s16 arg2);
 
-extern s16 D_800B14C8[];
-extern s16 D_800B14D0[];
-extern s16 D_800B14D8[];
-extern s16 D_800B14E0[];
-extern s16 D_800B14E8[];
-extern s16 D_800B14F0[];
-
 /* What the argument's +0x38 points to: the aircraft's pose and speed. */
 typedef struct {
     VECTOR f0;
@@ -3387,9 +3389,9 @@ void func_80042D98(Unk80063E4C *arg0)
     SetTransMatrix(&m);
     for (i = 0; i < 0x10; i++) {
         for (j = 0; j < 3; j++) {
-            sv.vx = D_800B14C8[j];
-            sv.vy = D_800B14D8[j] - i * i * 8;
-            sv.vz = -i * 0x400 + D_800B14E0[j];
+            sv.vx = hudLeftX[j];
+            sv.vy = hudCornerY[j] - i * i * 8;
+            sv.vz = -i * 0x400 + hudCornerZ[j];
             RotTransPers(&sv, &sxy[j], &p, &flag);
             if (flag < 0)
                 goto next0; /* FAKE(goto): a failed projection skips the call after the inner loop; a flag would be tested again */
@@ -3399,9 +3401,9 @@ void func_80042D98(Unk80063E4C *arg0)
     }
     for (i = 0; i < 0x10; i++) {
         for (j = 0; j < 3; j++) {
-            sv.vx = D_800B14D0[j];
-            sv.vy = D_800B14D8[j] - i * i * 8;
-            sv.vz = -i * 0x400 + D_800B14E0[j];
+            sv.vx = hudRightX[j];
+            sv.vy = hudCornerY[j] - i * i * 8;
+            sv.vz = -i * 0x400 + hudCornerZ[j];
             RotTransPers(&sv, &sxy[j], &p, &flag);
             if (flag < 0)
                 goto next1;
@@ -3410,8 +3412,8 @@ void func_80042D98(Unk80063E4C *arg0)
     next1:;
     }
     for (i = 0; i < 0x10; i++) {
-        for (j = 0, py = D_800B14F0; j < 4; py++, j++) {
-            sv.vx = D_800B14E8[j];
+        for (j = 0, py = hudEndY; j < 4; py++, j++) {
+            sv.vx = hudEndX[j];
             sv.vy = *py - i * i * 8;
             sv.vz = -i * 0x400;
             RotTransPers(&sv, &sxy[j], &p, &flag);
@@ -3771,7 +3773,7 @@ void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 
 void func_80043EFC(s32 arg0, s16 arg1, s16 arg2)
 {
-    s8 *t = D_800B14F8[arg0];
+    s8 *t = hudMarkerOffsets[arg0];
     Unk800BCFE4_1400 *p = (Unk800BCFE4_1400 *)(D_800BCFE4 + 0x1400 + D_800BCFE0[4] * 20);
     Unk800BCFE4_C00 *q;
 
