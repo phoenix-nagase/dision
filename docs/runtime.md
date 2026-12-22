@@ -3075,3 +3075,23 @@ prints a diagnostic and continues to cleanup.
 The resident address helper at 8009FB28 rounds up when the SPU memory
 mode requires alignment. Index -1 returns the shifted 16-bit value.
 Index -2 returns the adjusted byte address. Neither writes a register.
+
+### Resident SDK cursors and division
+
+OpenTIM stores its input in timCursor. ReadTIM advances by the two header words
+and the image and optional palette block lengths, which include their own
+headers. A failed magic check leaves the cursor unchanged. The image and palette
+pointers borrow the input storage. OpenTMD resolves offsets relative to the
+object list following the three-word header. Its four shared words track
+vertices, normals, the primitive stream and the remaining primitive count.
+A host loader should validate block boundaries before exposing this data.
+
+The firstfile wrapper temporarily replaces the matching BIOS device handler.
+The callback restores the saved handler before forwarding the request. The
+device table and its size come from low memory. A host filesystem adapter
+should preserve the lookup semantics without touching those addresses.
+
+The signed division wrapper takes unsigned magnitudes, calls the unsigned
+quotient routine without a remainder and applies the sign using a two-word
+borrow. The word order is little-endian. divByteWidths supplies the bit length
+of the high nonzero byte during normalization in the unsigned routine.

@@ -9,7 +9,7 @@
 u32 *DecDCTGetEnv(u32 *arg0);
 u32 *DecDCTPutEnv(u32 *a0);
 void func_800ACC48(u32 *p, u32 x);   /* MDEC_in */
-void func_800ACEA4(char *);
+int func_800ACEA4(char *);
 int func_800ACD64(void);   /* MDEC_in_sync */
 void func_800ACCD8(int pad, u32 val);   /* MDEC_out */
 int func_800ACDF8(void);   /* MDEC_out_sync */
@@ -125,7 +125,12 @@ int DecDCTinSync(int a0)
     return func_800ACD64();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", DecDCToutSync);
+int DecDCToutSync(int a0)
+{
+    if (a0 != 0)
+        return (*D_800BBBD8 >> 24) & 1;
+    return func_800ACDF8();
+}
 
 DmaHandler DecDCTinCallback(DmaHandler handler) {
     return DMACallback(0, handler);
@@ -222,4 +227,16 @@ int func_800ACE8C(void) {
     return *D_800BBBF8;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpress_libpress", func_800ACEA4);
+/* FAKE(section): Keep the final format and its padding in the unit's 20-byte tail. */
+static const char D_80025400[20] __attribute__((section(".rodata"))) = "%s timeout:\n";
+
+int func_800ACEA4(char *s)
+{
+    printf(D_80025400, s);
+    *D_800BBBF8 = 0x80000000;
+    *D_800BBBCC = 0;
+    *D_800BBBD8 = 0;
+    (void)*D_800BBBD8;
+    *D_800BBBF8 = 0x60000000;
+    return 0;
+}
