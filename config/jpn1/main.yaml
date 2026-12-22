@@ -226,6 +226,7 @@ segments:
       - [0x74E60, data]
       - [0x74E68, .data, spu_reverb]
       - [0x74E90, data]
+      - [0x74EBC, .data, pad_dispatch]
       - [0x74EF8, .data, pad_serial]
       - [0x74F14, data]
       - [0x74F20, .data, pad_reply]

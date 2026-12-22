@@ -42,7 +42,44 @@ void _padSendAtLoadInfo(PadPort *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libpad_padcmd", _padRecvAtLoadInfo);
+int _padGetActSize(PadPort *);
+int _padLoadActInfo(PadPort *, u8 *);
+
+int _padRecvAtLoadInfo(PadPort *p)
+{
+    u8 *buf;
+
+    switch (p->phase) {
+    case 2:
+        p->modeCount = p->status[3];
+        p->modeOffset = p->status[4];
+        p->modeId = 0;
+        p->actuatorCount = p->status[5];
+        p->combinationCount = p->status[6];
+        p->combinationBytes.boot = 0;
+        break;
+    case 3:
+        buf = p->status;
+        p->modeId = (buf[4] << 8) + buf[5];
+        p->index = 0;
+        break;
+    case 4:
+        p->combinationBytes.boot += 8 + ((p->status[4] + 3) & 0x1FC);
+        p->index++;
+        if (p->index < p->combinationCount)
+            return 0;
+        if (_padGetActSize(p) > 0x80) {
+            p->phase = 0xFE;
+            p->field49 = 2;
+        } else {
+            p->phase = 0xFF;
+            _padLoadActInfo(p, p->actInfo);
+            p->phase = 2;
+        }
+        return 0;
+    }
+    return 1;
+}
 
 int _padGetActSize(PadPort *p)
 {
