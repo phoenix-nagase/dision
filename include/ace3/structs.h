@@ -1530,7 +1530,7 @@ typedef struct {
     u8 r, g, b;
     u8 semi, x;
     u16 y[3];
-    u8 duration, fF;
+    u8 duration, flags;
     u16 source, pad12;
 } InputLayout;
 

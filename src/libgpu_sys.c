@@ -24,7 +24,7 @@ int func_80127240(void);   /* _status */
 int func_80128308(void);   /* get_alarm */
 unsigned int func_8012710C(short x, short y);   /* get_ce */
 unsigned int func_80127074(short x, short y);   /* get_cs */
-unsigned int func_80127054(int dfe, int dtd, unsigned int tpage);   /* get_mode */
+unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
 unsigned int func_801271A4(short x, short y);   /* get_ofs */
 unsigned int func_801271C0(RECT *tw);   /* get_tw */
 extern int D_80193068;   /* gpu_alarm_count */
@@ -267,7 +267,7 @@ void SetDrawStp(DR_PRIO *p, int enabled)
 /* SetDrawMode: packet that sets the drawing mode and texture window. */
 void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw) {
     setlen(p, 2);
-    p->code[0] = func_80127054(dfe, dtd, tpage & 0xFFFF);
+    p->code[0] = gpuDrawModeWord(dfe, dtd, tpage & 0xFFFF);
     p->code[1] = func_801271C0(tw);
 }
 
@@ -275,7 +275,14 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", SetDrawEnv);
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80126DE4);
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127054);
+unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage)
+{
+    unsigned int page, mode;
+
+    mode = dtd ? 0xE1000200 : 0xE1000000;
+    page = tpage & 0x9FF;
+    return (mode | (dfe ? 0x400 : 0)) | page;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127074);
 
