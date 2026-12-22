@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 831884,
+"matched_code": 832364,
 "total_data": 1230086,
 "matched_data": 451282,
 "total_functions": 3049,
-"matched_functions": 2681,
-"complete_code": 77328,
+"matched_functions": 2683,
+"complete_code": 77892,
 "complete_data": 126387,
 "total_units": 493,
-"complete_units": 267,
-"fuzzy_match_percent": 85.06667212041884,
-"matched_code_percent": 85.06667212041884,
+"complete_units": 269,
+"fuzzy_match_percent": 85.11575589005236,
+"matched_code_percent": 85.11575589005236,
 "matched_data_percent": 36.68702838663313,
-"matched_functions_percent": 87.93046900623155,
-"complete_code_percent": 7.907395287958115,
+"matched_functions_percent": 87.9960642833716,
+"complete_code_percent": 7.965068717277487,
 "complete_data_percent": 10.274647463673272
 },
 "units": [
@@ -3937,36 +3937,36 @@
 {
 "name": "main/libsnd_replay",
 "measures": {
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "total_code": 96,
-"matched_code": 0,
-"matched_code_percent": 0.0,
+"matched_code": 96,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 1,
-"matched_functions": 0,
-"matched_functions_percent": 0.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 96,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_SsSndReplay",
 "size": 96,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148723080
 }
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -4255,29 +4255,29 @@
 {
 "name": "main/libsnd_ssstop",
 "measures": {
-"fuzzy_match_percent": 17.94871794871795,
+"fuzzy_match_percent": 100.0,
 "total_code": 468,
-"matched_code": 84,
-"matched_code_percent": 17.94871794871795,
+"matched_code": 468,
+"matched_code_percent": 100.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
 "total_functions": 3,
-"matched_functions": 2,
-"matched_functions_percent": 66.66666666666667,
-"complete_code": 0,
-"complete_code_percent": 0.0,
+"matched_functions": 3,
+"matched_functions_percent": 100.0,
+"complete_code": 468,
+"complete_code_percent": 100.0,
 "complete_data": 0,
 "complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [],
 "functions": [
 {
 "name": "_SsSndStop",
 "size": 384,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148723176
 }
@@ -4300,7 +4300,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "main",
 "progress_categories": [
 "main"
@@ -42282,20 +42282,20 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 41440,
+"matched_code": 41920,
 "total_data": 637898,
 "matched_data": 243662,
 "total_functions": 367,
-"matched_functions": 267,
-"complete_code": 17912,
+"matched_functions": 269,
+"complete_code": 18476,
 "complete_data": 27120,
 "total_units": 159,
-"complete_units": 91,
-"fuzzy_match_percent": 53.2839582368976,
-"matched_code_percent": 53.2839582368976,
+"complete_units": 93,
+"fuzzy_match_percent": 53.90114694234429,
+"matched_code_percent": 53.90114694234429,
 "matched_data_percent": 38.19764288334498,
-"matched_functions_percent": 72.75204359673025,
-"complete_code_percent": 23.03142519158566,
+"matched_functions_percent": 73.29700272479565,
+"complete_code_percent": 23.75662192048552,
 "complete_data_percent": 4.251463400104719
 }
 },
