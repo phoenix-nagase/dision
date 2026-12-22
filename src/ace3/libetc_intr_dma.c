@@ -6,7 +6,6 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-void InterruptCallback(int a, int b);
 int printf(char *fmt, ...);
 extern volatile int *D_800B61A8;   /* intr_dma_madr_reg: the DMA channels' registers */
 extern volatile unsigned int *D_800B6184;   /* intr_dicr_reg */
@@ -21,7 +20,7 @@ void func_800A2AD4(void);   /* trapIntrDMA */
 DmaSetter startIntrDMA(void) {
     func_800A2D00(dmaHandlers, 8);
     *D_800B6184 = 0;
-    InterruptCallback(3, (int) func_800A2AD4);
+    InterruptCallback(3, func_800A2AD4);
     return func_800A2C54;
 }
 

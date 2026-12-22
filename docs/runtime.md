@@ -2847,3 +2847,17 @@ The boot MIDI end handler distinguishes unlimited repeats from counted
 loops. Only the counted repeat also updates the saved cursor. At the
 limit, a next-sequence ID other than -1 starts that sequence and issues
 a key-off before the common key-off. Keep both calls when chaining.
+
+### Controller confirmation and sound interrupt chaining
+
+The resident load-information receiver reuses the halfword at offset
+0xEE to compare consecutive replies. Phase 2 compares counts and mode
+offset, phase 3 compares mode IDs and phase 4 compares the total aligned
+combination size. A return of zero retries without incrementing the phase.
+The library accepts a 128-byte layout and calls the failure handler above
+that limit. The boot library uses a single word at 0xEC instead.
+
+InterruptCallback forwards the previous handler from setter slot 2.
+The boot sound library saves that handler in the second callback slot.
+The chained path invokes it before the sequence tick. The half-rate path
+alternates between setting the flag and clearing it to run one tick.

@@ -219,6 +219,8 @@ segments:
       - [0x74608, data]
       - [0x7467C, .data, libetc_intr_dma]
       - [0x7469C, data]
+      - [0x74700, .data, sound_tick]
+      - [0x74708, data]
       - [0x7487C, .data, spu_reverb_state]
       - [0x74894, .data, libspu_s_sva]
       - [0x748C4, data]

@@ -113,10 +113,10 @@ struct PadStateInternal {
     u8 modeCount, modeOffset, padE5;
     u16 modeId;
     u8 id, actuatorCount, combinationCount;
-    u8 padEB;
+    u8 fieldEB;
     union {
         u32 boot;
-        u16 game;
+        struct { u16 bytes, previous; } game;
     } combinationBytes;
 };
 
@@ -144,6 +144,7 @@ _Static_assert(__builtin_offsetof(PadPort, actInfo) == 0x63, "actuator informati
 _Static_assert(sizeof(PadPort) == 0xF0, "pad port stride");
 _Static_assert(__builtin_offsetof(PadPort, field50) == 0x50, "serial gate");
 _Static_assert(__builtin_offsetof(PadPort, id) == 0xE8, "port id");
+_Static_assert(__builtin_offsetof(PadPort, combinationBytes.game.previous) == 0xEE, "reply comparison");
 _Static_assert(__builtin_offsetof(PadPort, mode) == 0x51, "mode bytes");
 _Static_assert(__builtin_offsetof(PadPort, mapping) == 0x5D, "mapping bytes");
 _Static_assert(__builtin_offsetof(struct PadStateInternal, slots) == 0xC, "pad slots");

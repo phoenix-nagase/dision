@@ -42,14 +42,86 @@ void _padSendAtLoadInfo(PadPort *p)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padRecvAtLoadInfo);
+int _padGetActSize(PadPort *);
+int _padLoadActInfo(PadPort *, u8 *);
+
+int _padRecvAtLoadInfo(PadPort *p)
+{
+    u8 *buf;
+    int mode;
+    int bytes;
+
+    switch (p->phase) {
+    case 2:
+        if (p->status[7])
+            return 0;
+        if (p->modeCount == p->status[3] && p->modeOffset == p->status[4] &&
+            p->actuatorCount == p->status[5] && p->combinationCount == p->status[6])
+            p->combinationBytes.game.previous = 0;
+        else
+            p->combinationBytes.game.previous = 0xFFFF;
+        p->modeCount = p->status[3];
+        p->modeOffset = p->status[4];
+        p->modeId = 0;
+        p->actuatorCount = p->status[5];
+        p->combinationCount = p->status[6];
+        p->combinationBytes.game.bytes = 0;
+        if (p->combinationBytes.game.previous)
+            return 0;
+        p->fieldEB = 0;
+        break;
+    case 3:
+        buf = p->status;
+        if (buf[2] || buf[3])
+            return 0;
+        mode = buf[5] + (buf[4] << 8);
+        p->modeId = mode;
+        if (p->combinationBytes.game.previous != (u16)mode) {
+            p->combinationBytes.game.previous = mode;
+            return 0;
+        }
+        p->combinationBytes.game.previous = 0xFFFF;
+        p->fieldEB = 0;
+        p->index = 0;
+        break;
+    case 4:
+        buf = p->status;
+        if (buf[2] || buf[3])
+            return 0;
+        bytes = p->combinationBytes.game.bytes;
+        bytes += 8;
+        bytes += ((buf[4] + 3) & 0x1FC);
+        p->combinationBytes.game.bytes = bytes;
+        p->index++;
+        if (p->index < p->combinationCount)
+            return 0;
+        if (_padGetActSize(p) > 0x80) {
+            D_800B4688(p);
+            p->phase = 0xFE;
+            p->field49 = 2;
+        } else if (p->combinationBytes.game.previous != p->combinationBytes.game.bytes) {
+            p->combinationBytes.game.previous = p->combinationBytes.game.bytes;
+            p->index = 0;
+            p->combinationBytes.game.bytes = 0;
+            return 0;
+        } else {
+            p->combinationBytes.game.previous = 0;
+            p->fieldEB = 0;
+            p->phase = 0xFF;
+            _padLoadActInfo(p, p->actInfo);
+            p->phase = 2;
+        }
+        return 0;
+    }
+    return 1;
+}
 
 int _padGetActSize(PadPort *p)
 {
     int modeBytes = ((p->modeCount + 1) >> 1) << 2;
     int actuatorBytes = ((p->actuatorCount * 5 + 3) & 0xFFC) + 4;
 
-    return modeBytes + actuatorBytes + p->combinationBytes.game;
+    return modeBytes + actuatorBytes + p->combinationBytes.game.bytes;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padcmd", _padLoadActInfo);

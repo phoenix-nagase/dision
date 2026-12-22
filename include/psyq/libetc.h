@@ -3,6 +3,10 @@
 
 #include "types.h"
 
+typedef void (*InterruptHandler)(void);
+typedef InterruptHandler (*InterruptSetter)(int, InterruptHandler);
+extern InterruptHandler InterruptCallback(int channel, InterruptHandler handler);
+
 typedef void (*DmaHandler)(void);
 typedef DmaHandler (*DmaSetter)(int, DmaHandler);
 extern DmaHandler DMACallback(int channel, DmaHandler handler);

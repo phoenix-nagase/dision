@@ -9,7 +9,6 @@
 unsigned short GetIntrMask(void);
 void HookEntryInt(int *);
 void ResetEntryInt(void);
-void InterruptCallback(int a, int b);
 unsigned short SetIntrMask(unsigned short value);
 void VSyncCallbacks(void);
 extern IntrEnv intrEnv;
@@ -28,9 +27,9 @@ int ResetCallback(void) {
     return (int)((IntrEnv *(*)(void))D_800B6134[3])();
 }
 
-/* Its call sites set two argument registers, so they are forwarded. */
-void InterruptCallback(int a, int b) {
-    ((void (*)(int, int)) D_800B6134[2])(a, b);
+/* Slot 2 returns the previous handler, used for interrupt chaining. */
+InterruptHandler InterruptCallback(int channel, InterruptHandler handler) {
+    return ((InterruptSetter)D_800B6134[2])(channel, handler);
 }
 
 /* Its five call sites all set two argument registers, so the arguments are
