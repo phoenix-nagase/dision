@@ -38,11 +38,21 @@ The game uses two angle scales. Keep the table index and amplitude scale togethe
 | angleSinTable | 800104AC | 16384 steps per turn, plus a quarter turn | Signed sine scaled by 16384 |
 | angleAtanTable | 8001A4B0 | Ratio from 0 through 2048, divided by 2048 | First octant in 16384 steps per turn |
 | angleAsinTable | 8001B4B4 | Magnitude from 0 through 16384, divided by 16384 | First quadrant in 16384 steps per turn |
+| sdkQuarterSine | 800B65C4 | 0 through 1024 inclusive | First quadrant, signed sine scaled by 4096 |
+| sqrtMantissas | 800B6DD4 | Normalized integer 64 through 255 | Square root of n/64 scaled by 4096 |
+| inverseSqrtMantissas | 800B6F78 | Normalized integer 64 through 255 | Reciprocal square root of n/64 scaled by 4096 |
 | anglePairs | 800B7104 | 4096 steps per turn | Signed sine and cosine scaled by 4096 |
 
 The [generator](../scripts/angle_tables.py) computes the tables without reading a disc. For the first three, the last halfword repeats the endpoint. The positive peak of the large sine table reaches 16384 only within three samples of a quarter turn. Ordinary rounding would produce 51 additional full-scale entries across the table. The negative peak uses ordinary rounding. This reproduces the observed values. The original table generation method is unknown.
 
 At 80030D54, `angleAtan2(y, x)` folds the input into an octant, uses integer division for the ratio, then restores the quadrant. It returns zero at the origin and wraps the negative x axis to -8192. At 80030EB8, `angleAsin` clamps the magnitude to 16384 and restores the sign.
+
+`rsin` and `rcos` fold each quadrant onto the 1,025 rounded sine samples.
+The 1,026th halfword at 800B6DC6 is zero padding. The root tables truncate
+to integers. World distance and the resident effects code index the
+square roots by subtracting 64 from the normalized magnitude. The
+reciprocal table matches the formula throughout, but its consumer has
+not been identified.
 
 For the packed table, the low halfword is sine and the high halfword is cosine. The symbol `anglePairCos` at 800B7106 points into the first pair. A host implementation should preserve the signed interpretation of each halfword and the low/high order of packed reads. At index 0 the packed value is 0x10000000 and at index 1024 it is 0x00001000.
 
@@ -2930,6 +2940,14 @@ selects noise and other values use the pitch path. The pitch call passes
 the low 16 bits of note and fine adjustment. The callee sign-extends
 both. A host should validate the signed tone index before accessing
 a bank and use a single backing object for all views of the state.
+
+Sequence volume uses the low byte of the sequence ID for the track
+array and the high byte for the track within it. The setter caps each
+side at 127, skips reserved voices and checks both the sequence and
+the signed bank byte at track offset 0x26. Mono takes the larger side
+before the quadratic volume conversion. Both channel registers become
+dirty. The key-on paths bypass the track volume for sequence 33.
+A host should check that sentinel before looking up the track array.
 
 ### Boot sound initialization and pitch
 

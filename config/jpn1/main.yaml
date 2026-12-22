@@ -264,7 +264,7 @@ segments:
       - {start: 0x74F88, type: .bss, vram: 0x801CEBF8, name: vab_state}
       - {start: 0x74F88, type: bss, vram: 0x801CEC08, name: before_vab_sizes}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC10, name: vab_sizes}
-      - {start: 0x74F88, type: .bss, vram: 0x801CEC50, name: libsnd_vm_init}
+      - {start: 0x74F88, type: .bss, vram: 0x801CEC50, name: vab_count}
       - {start: 0x74F88, type: bss, vram: 0x801CEC54, name: before_vab_addresses}
       - {start: 0x74F88, type: .bss, vram: 0x801CEC58, name: vab_addresses}
       - {start: 0x74F88, type: bss, vram: 0x801CEC98, name: after_vab_addresses}

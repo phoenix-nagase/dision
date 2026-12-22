@@ -371,6 +371,12 @@ segments:
       - [0xA6568, data]
       - [0xA6584, .data, cd_read_state]
       - [0xA65BC, data]
+      - [0xA65C4, .data, gte_quarter]
+      - [0xA6DC8, data]
+      - [0xA6DD4, .data, gte_sqrt]
+      - [0xA6F54, data]
+      - [0xA6F78, .data, gte_rsqrt]
+      - [0xA70F8, data]
       # No code owner established for the packed trigonometric table.
       - [0xA7104, .data, angle_pairs]
       - [0xAB104, .data, libgte_ratan]

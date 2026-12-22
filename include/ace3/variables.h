@@ -28,7 +28,7 @@ extern const s16 angleSinTable[];
 extern const s16 angleAtanTable[];
 extern const s16 angleAsinTable[];
 
-extern s16 D_800B6DD4[];
+extern s16 sqrtMantissas[192];
 /* Packed trigonometric table. The second label starts at the high halfword. */
 extern u16 anglePairs[];
 extern s16 anglePairCos[];

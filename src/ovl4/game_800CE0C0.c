@@ -2,6 +2,7 @@
 #include "ovl4/functions.h"
 #include "ovl4/variables.h"
 #include "psyq/libgpu.h"
+#include "psyq/libgte.h"
 
 /* Used by this file alone; defined in another. */
 extern char D_800D1504[];
@@ -271,7 +272,94 @@ int func_800CE9B4(void)
     return func_800A8500((int)D_800D1504 + (v << 3), 0x2C0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl4/nonmatchings/game_800CE0C0", func_800CE9F4);
+extern int D_800D1528;
+extern u32 transitionPages[];
+
+u_long *func_800CE9F4(u_long *ot, u_long *prim)
+{
+    int w = 0x20;
+    int h;
+    int color;
+    int i;
+    int x;
+    u_long top;
+    u_long *next;
+    int base;
+    int word;
+    u_long *line;
+
+    x = D_800D1528;
+    if (x < 11) {
+        h = 0xF0 - rsin((x << 10) / 10) * 0xF0 / 4096;
+        color = 0x808080 + (D_800D1528 << 19) + (D_800D1528 << 11) + (D_800D1528 << 3);
+    } else {
+        h = 1;
+        w -= (x - 10) << h;
+        if (w < 2) {
+            w = 1;
+            D_800D1544->f0 = 2;
+        }
+        color = 0xD8D8D8;
+    }
+    next = prim;
+    if (h >= 2) {
+        prim[1] = 0x4EA0A0A0;
+        prim[2] = (0xA0 - w * 5) | ((0xF0 - h) << 16);
+        prim[3] = (w * 5 + 0x9F) | ((0xF0 - h) << 16);
+        prim[4] = (w * 5 + 0x9F) | ((h + 0xEF) << 16);
+        prim[5] = (0xA0 - w * 5) | ((h + 0xEF) << 16);
+        prim[6] = 0x55555555;
+        *prim = *ot | 0x06000000;
+        *ot = (u_long)prim << 8 >> 8;
+        line = prim + 7;
+        line[3] = (0xA0 - w * 5) | ((h + 0xEF) << 16);
+        line[1] = 0x42A0A0A0;
+        line[2] = (0xA0 - w * 5) | ((0xF0 - h) << 16);
+        *line = *ot | 0x03000000;
+        *ot = (u_long)line << 8 >> 8;
+        next = prim + 11;
+        SetDrawMode((DR_MODE *)next, 0, 1, 0x120, 0);
+        addPrim(ot, next);
+        next = prim + 14;
+    }
+    prim = next;
+    for (i = 0; i < 5; i++) {
+        prim[1] = color | 0x2C000000;
+        prim[3] = 0;
+        word = transitionPages[i];
+        word |= 0x40;
+        prim[5] = word;
+        prim[7] = 0xF000;
+        prim[9] = 0xF040;
+        if (w < 2)
+            w = i == 2;
+        base = w * 5 - 0xA0;
+        x = i * w * 2;
+        x -= base;
+        top = x | ((0xF0 - h) << 16);
+        prim[2] = top;
+        word = x + w;
+        word += w;
+        top = word | ((0xF0 - h) << 16);
+        prim[4] = top;
+        x |= ((h + 0xEF) << 16);
+        prim[6] = x;
+        word |= ((h + 0xEF) << 16);
+        prim[8] = word;
+        *prim = *ot | 0x09000000;
+        *ot = (u_long)prim << 8 >> 8;
+        prim += 10;
+    }
+    prim[1] = 0x62000000;
+    prim[2] = 0;
+    prim[3] = 0x01E00140;
+    *prim = *ot | 0x03000000;
+    *ot = (u_long)prim << 8 >> 8;
+    next = prim + 4;
+    SetDrawMode((DR_MODE *)next, 0, 1, 0x100, 0);
+    addPrim(ot, next);
+    return prim + 7;
+}
 
 typedef struct {
     u_long *bufs[2];
@@ -280,11 +368,9 @@ typedef struct {
 
 extern Unk800BCE48 *D_800BCE48;
 extern int D_800D1524;
-extern int D_800D1528;
 extern u8 D_800D0D50[];
 extern u8 *consoleLines[];
 extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
-extern u_long *func_800CE9F4(u_long *, u_long *);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
 
 u32 transitionPages[5] = {0};
