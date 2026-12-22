@@ -1431,7 +1431,7 @@ typedef struct {
     u8 state;
     u8 padState;
     u8 pad3;
-    u8 *input;
+    PadSample *input;
     u8 actuatorMap[6];
     u8 retry;
     u8 padF;

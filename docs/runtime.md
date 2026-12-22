@@ -2570,3 +2570,24 @@ clamped to a width of 0 through 114. After drawing the quad the loop
 updates six script slots numbered 1 through 6. Each iteration reads
 the ratio again and scales by seven. Preserve the divisor initialization
 to one in the startup path.
+
+### Overlay 2 scaled textured quads
+
+Draw opcode 3 consumes a 32-byte operand. A slot mismatch skips the
+command before it reserves a packet. A failed segment transform leaves
+the reserved packet unlinked but still advances the packet cursor.
+Texture modes 0 and 1 scale the horizontal source extent by four and
+two respectively. Both embedded script banks use mode 0 for this
+opcode. The original leaves the scale undefined for other modes, so
+validate the mode before processing external scripts in a port.
+Blend 255 disables semitransparency. A texture endpoint of exactly
+256 is reduced by one before the coordinates are packed.
+
+### Controller samples
+
+Each of the eight 26-byte records starting at game state +0x50 owns
+six actuator output bytes starting at +2. The controller driver binds
+that region directly. The device and status bytes at +12 and +13
+precede held and newly pressed buttons and four 16-bit axis samples.
+The first sample feeds the frame input mapper. Its six mapped axes
+are separate from the four raw values.

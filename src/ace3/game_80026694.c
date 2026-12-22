@@ -94,29 +94,7 @@ s32 func_800267F0(u8 *arg0)
     return 0;
 }
 
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    u16 f8;
-    u16 mode;
-    u8 device;
-    u8 status;
-    u16 held;
-    u16 pressed;
-    u16 f12;
-    u16 f14;
-    u16 f16;
-    u16 f18;
-} PadSample;
-
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(PadSample) == 26, "input stride");
 _Static_assert(__builtin_offsetof(GamePadSlot, retry) == 14, "pad retry flag");
 #endif
 
@@ -146,20 +124,20 @@ int func_8002685C(GamePadSlot *slot)
     extendedId = PadInfoMode(port, 2, 0);
     slot->padState = state;
     if (state == 0) {
-        ((PadSample *)slot->input)->f0 = 0;
-        ((PadSample *)slot->input)->f1 = 0;
-        ((PadSample *)slot->input)->mode = 0;
+        slot->input->f0 = 0;
+        slot->input->motors = 0;
+        slot->input->mode = 0;
         slot->state = 0;
         return result;
     }
     switch (slot->state) {
     case 0:
         if (state == 2) {
-            ((PadSample *)slot->input)->f0 = func_80026694(modeId);
-            ((PadSample *)slot->input)->f1 = *(u8 *)&D_800BCB84->mode & 1;
-            PadSetAct(port, slot->input + 2, 2);
+            slot->input->f0 = func_80026694(modeId);
+            slot->input->motors = *(u8 *)&D_800BCB84->mode & 1;
+            PadSetAct(port, slot->input->output, 2);
             result = modeId;
-            ((PadSample *)slot->input)->mode = extendedId;
+            slot->input->mode = extendedId;
             break;
         }
         if (state == 6) {
@@ -173,9 +151,9 @@ int func_8002685C(GamePadSlot *slot)
             device = func_80026628(modes);
             mainMode = func_80026700(device);
             value = func_80026754(device);
-            ((PadSample *)slot->input)->f0 = device;
+            slot->input->f0 = device;
             PadSetMainMode(port, mainMode, value);
-            ((PadSample *)slot->input)->f1 = 0;
+            slot->input->motors = 0;
             slot->state = 1;
         }
         break;
@@ -197,7 +175,7 @@ int func_8002685C(GamePadSlot *slot)
                 if (value) {
                     slot->actuatorMap[alignCount++] = i;
                 }
-                ((PadSample *)slot->input)->f1 |= value;
+                slot->input->motors |= value;
             }
             PadSetActAlign(port, slot->actuatorMap);
             slot->state = 2;
@@ -206,15 +184,15 @@ int func_8002685C(GamePadSlot *slot)
     case 2:
         if (state == 6) {
             count = 0;
-            value = ((PadSample *)slot->input)->f1;
+            value = slot->input->motors;
             for (j = 0; j < 6; j++) {
                 if ((value >> j) & 1) {
                     count++;
                 }
             }
-            PadSetAct(port, slot->input + 2, count);
+            PadSetAct(port, slot->input->output, count);
             result = modeId;
-            ((PadSample *)slot->input)->mode = extendedId;
+            slot->input->mode = extendedId;
         }
         break;
     default:
@@ -234,7 +212,7 @@ void decodePadPacket(u16 *packet, GamePadSlot *slot)
     u16 second;
     u8 buf[2];
 
-    sample = (PadSample *)slot->input;
+    sample = slot->input;
     header = *packet;
     packet++;
     sample->status = 0;
@@ -275,35 +253,35 @@ void decodePadPacket(u16 *packet, GamePadSlot *slot)
         case 0x73:
             first = packet[0];
             second = packet[1];
-            sample->f12 = first >> 8;
-            sample->f14 = first & 0xFF;
-            sample->f16 = (u16)second >> 8;
-            sample->f18 = second & 0xFF;
+            sample->axes[0] = first >> 8;
+            sample->axes[1] = first & 0xFF;
+            sample->axes[2] = (u16)second >> 8;
+            sample->axes[3] = second & 0xFF;
             return;
         case 0x12:
             first = packet[0];
             buf[0] = first >> 8;
             buf[1] = first;
-            sample->f12 = (signed char)buf[0];
-            sample->f14 = (signed char)buf[1];
-            sample->f16 = sample->f16 + sample->f12;
-            sample->f18 = sample->f18 + sample->f14;
+            sample->axes[0] = (signed char)buf[0];
+            sample->axes[1] = (signed char)buf[1];
+            sample->axes[2] = sample->axes[2] + sample->axes[0];
+            sample->axes[3] = sample->axes[3] + sample->axes[1];
             return;
         case 0x63:
             first = packet[0];
             second = packet[1];
-            sample->f18 = 0;
-            sample->f16 = 0;
-            sample->f12 = first;
-            sample->f14 = second;
+            sample->axes[3] = 0;
+            sample->axes[2] = 0;
+            sample->axes[0] = first;
+            sample->axes[1] = second;
             return;
         case 0xE3:
             first = packet[0];
             second = packet[1];
-            sample->f18 = 0;
-            sample->f16 = first - sample->f12;
-            sample->f12 = first;
-            sample->f14 = second;
+            sample->axes[3] = 0;
+            sample->axes[2] = first - sample->axes[0];
+            sample->axes[0] = first;
+            sample->axes[1] = second;
             return;
         case 0x41:
         case 0x43:
@@ -316,23 +294,23 @@ void decodePadPacket(u16 *packet, GamePadSlot *slot)
             sample->status = 8;
         slot->state = 0;
         sample->f0 = 0;
-        sample->f1 = 0;
-        sample->f7 = 0;
-        sample->f6 = 0;
-        sample->f5 = 0;
-        sample->f4 = 0;
-        sample->f3 = 0;
-        sample->f2 = 0;
+        sample->motors = 0;
+        sample->output[5] = 0;
+        sample->output[4] = 0;
+        sample->output[3] = 0;
+        sample->output[2] = 0;
+        sample->output[1] = 0;
+        sample->output[0] = 0;
         sample->f8 = 0;
         sample->mode = 0;
         sample->device = 0;
         sample->pressed = 0;
         sample->held = 0;
     }
-    sample->f18 = 0;
-    sample->f16 = 0;
-    sample->f14 = 0;
-    sample->f12 = 0;
+    sample->axes[3] = 0;
+    sample->axes[2] = 0;
+    sample->axes[1] = 0;
+    sample->axes[0] = 0;
 }
 
 /* A multitap sends a header and four eight-byte packets. On a direct
