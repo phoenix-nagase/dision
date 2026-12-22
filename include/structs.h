@@ -90,6 +90,21 @@ typedef struct {
     s32 f6D8;
 } Unk800BCE60_95C;
 
+/* One decoded controller slot, including the actuator bytes bound to the SDK. */
+typedef struct {
+    u8 f0, motors, output[6];
+    u16 f8, mode;
+    u8 device, status;
+    u16 held, pressed;
+    s16 axes[4];
+} PadSample;
+
+#if defined(__clang__)
+_Static_assert(sizeof(PadSample) == 26, "input stride");
+_Static_assert(__builtin_offsetof(PadSample, output) == 2, "actuator output");
+_Static_assert(__builtin_offsetof(PadSample, axes) == 0x12, "input axes");
+#endif
+
 typedef struct {
     s32 flags, f4, buttons;
     s32 fC, f10, f14;
@@ -156,7 +171,7 @@ typedef struct {
     s32 f44;
     u32 beforeDrawSync;
     u32 afterDrawSync;
-    u8 padInput[8 * 26];
+    PadSample padInput[8];
     AxisInput input;
     PadProfile profiles[6];
     char pad384[8];

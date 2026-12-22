@@ -58,7 +58,7 @@ Unk800BCB84_C8 D_800BCB74[2];
 Unk800BCE48 *D_800BCE48;
 
 int func_800A2D28(int mode);
-void func_8002654C(u8 *input, Unk800BCB84_C8 *map, int count, int mode);
+void func_8002654C(PadSample *input, Unk800BCB84_C8 *map, int count, int mode);
 int PadInitDirect(u8 *, u8 *);
 void PadStartCom(void);
 int PadEnableCom(int);
@@ -285,7 +285,7 @@ void presentGameFrame(void)
 }
 
 void pollGamePads(void);
-void func_80028C24(void *, AxisInput *, PadProfile *);
+void func_80028C24(PadSample *, AxisInput *, PadProfile *);
 void func_8002E1F4(void);
 int func_80026350(void);
 u32 *emitTextSprites(u32 *, u32 *);
@@ -388,7 +388,7 @@ int func_80026350(void)
     return 0;
 }
 
-void func_8002654C(u8 *input, Unk800BCB84_C8 *map, int count, int mode)
+void func_8002654C(PadSample *input, Unk800BCB84_C8 *map, int count, int mode)
 {
     int i;
     u8 *bytes = (u8 *)D_800BCB84;
@@ -404,7 +404,7 @@ void func_8002654C(u8 *input, Unk800BCB84_C8 *map, int count, int mode)
         id += i;
         p->id = id;
         p->input = input;
-        input += 26;
+        input++;
     }
     PadInitDirect(D_800BCB84->raw[0], D_800BCB84->raw[1]);
     PadStartCom();

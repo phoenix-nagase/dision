@@ -4230,7 +4230,111 @@ int *func_800DFBA8(int *p, u_long *ot, Unk80112DC4_16C *record)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DFCC8);
+/* Source record for the scaled textured quad built by func_800DFCC8 (0x20 bytes). */
+typedef struct {
+    short x0, y0;
+    u8 r, g, b, abe;
+    u16 clutX;
+    short clutY, texX, texY;
+    short w, h;
+    short drawWidth, drawHeight;
+    short slot, selection;
+    char pad1C[2];
+    u8 textureMode;
+    u8 f1F;
+} Ovl2SprSrcF;
+
+#if defined(__clang__)
+_Static_assert(sizeof(Ovl2SprSrcF) == 0x20, "scaled quad operand");
+_Static_assert(__builtin_offsetof(Ovl2SprSrcF, textureMode) == 0x1E, "texture mode");
+#endif
+
+int *func_800DFCC8(int *cmd, u_long *ot, Unk80112DC4_16C *record)
+{
+    POLY_FT4 *q;
+    Ovl2SprSrcF *r = (Ovl2SprSrcF *)cmd;
+    short abe, opaque;
+    int dx, span;
+    short semi;
+    int scale;
+    int t;
+    short u;
+    short v;
+    short w;
+    short h;
+    volatile int *p;
+
+    cmd += 8;
+    if (r->slot != 0 && r->selection != ((u8 *)D_80112DC0[0x17])[r->slot]) {
+        return cmd;
+    }
+
+    q = (POLY_FT4 *)D_80112DC0[1];
+    D_80112DC0[1] = (int)(q + 1);
+    opaque = 255;
+    abe = 0;
+    semi = r->abe != opaque;
+    if (r->abe != opaque)
+        abe = r->abe;
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->drawWidth | ((u32)r->drawHeight << 16);
+    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
+        return cmd;
+    }
+
+    /* Command 3 requires texture mode 0 or 1. */
+    if (r->textureMode == 0) {
+        scale = 4;
+    } else if (r->textureMode == 1) {
+        scale = 2;
+    }
+    if (r->drawWidth < 0) {
+        u = (short)(r->texX % 64) * scale - 1;
+    } else {
+        u = (short)(r->texX % 64) * scale;
+    }
+    if (r->drawHeight < 0) {
+        v = r->texY % 256 - 1;
+    } else {
+        v = r->texY % 256;
+    }
+    span = r->w * scale;
+    dx = r->drawWidth;
+    w = (dx == span) ? dx : span - 1;
+    if (r->drawHeight == r->h) {
+        h = r->h;
+    } else {
+        h = r->h - 1;
+    }
+    if (u + w == 0x100) {
+        w--;
+    }
+    if (v + h == 0x100) {
+        h--;
+    }
+
+    t = r->r | (r->g << 8) | (r->b << 16);
+    setlen(q, 9);
+    *(int *)&q->r0 = t;
+    setcode(q, 0x2C);
+    setSemiTrans(q, semi);
+    *(int *)&q->u0 = u | ((u32)v << 8) | (((u32)r->clutY << 6 | ((r->clutX >> 4) & 0x3F)) << 16);
+    *(int *)&q->u1 = (u + w) | ((u32)v << 8)
+        | (((r->textureMode & 3) << 7 | (abe & 3) << 5
+            | (short)(r->texY & 0x100) >> 4 | (r->texX & 0x3FF) >> 6
+            | (short)(r->texY & 0x200) << 2) << 16);
+    *(int *)&q->u2 = u | ((u32)(v + h) << 8);
+    *(int *)&q->u3 = (u + w) | ((u32)(v + h) << 8);
+
+    *(int *)&q->x0 = ((u32)(D_80112DB4->f2 + (s16)record->f6) << 16) | ((D_80112DB4->f0 + record->f4) & 0xFFFF);
+    *(int *)&q->x1 = ((u32)(D_80112DB4->f2 + (s16)record->f6) << 16) | ((D_80112DB4->f0 + record->f4 + D_80112DB4->f4) & 0xFFFF);
+    *(int *)&q->x2 = ((u32)(D_80112DB4->f2 + (s16)record->f6 + D_80112DB4->f6) << 16) | ((D_80112DB4->f0 + record->f4) & 0xFFFF);
+    *(int *)&q->x3 = ((u32)(D_80112DB4->f2 + (s16)record->f6 + D_80112DB4->f6) << 16) | ((D_80112DB4->f0 + record->f4 + D_80112DB4->f4) & 0xFFFF);
+    p = D_80112DC0;
+    *(u_long *)q = ot[((short *)p[0xF])[7]] | 0x09000000;
+    ot[((short *)p[0xF])[7]] = (u_long)q << 8 >> 8;
+    return cmd;
+}
 
 int func_800E019C(int arg)
 {
