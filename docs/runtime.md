@@ -2689,3 +2689,17 @@ optional resource pointer at slot offset +0x34. Preserve that order.
 In overlay 2 the pick menu at 80112E10 uses two sets of four sprites
 at offsets 0x18 and 0x68. The initializer at 800F8AC4 steps by 40
 bytes per pair and by 12 bytes per draw mode at offset 0xB8.
+
+## LIBGPU registers and display masking
+
+Both SYS objects store the same nine hardware addresses. GP0 and GP1
+are followed by the GPU and ordering table DMA register sets, then
+the DMA priority register. The queue producer and consumer use
+separate indices. Queue insertion, execution and timeout recovery
+each save an interrupt mask of their own. Keep these distinct from
+the VSync deadline and poll counter. A host needs emulated register
+reads and writes in place of dereferencing the device addresses.
+
+The boot SetDispMask invalidates the cached 20-byte display environment
+with 0xFF before sending GP1 word 0x03000001 on a zero argument.
+Every nonzero argument sends 0x03000000 without that fill.

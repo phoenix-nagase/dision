@@ -137,7 +137,7 @@ typedef struct {
     int (*addque)();
     int (*addque2)();
     int (*clr)();
-    int (*ctl)();
+    void (*ctl)(unsigned int);
     int (*cwb)();
     int (*cwc)();
     int (*drs)();

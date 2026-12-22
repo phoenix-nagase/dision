@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 816312,
+"matched_code": 816464,
 "total_data": 1230086,
-"matched_data": 450746,
+"matched_data": 450874,
 "total_functions": 3049,
-"matched_functions": 2642,
+"matched_functions": 2643,
 "complete_code": 66024,
-"complete_data": 125859,
-"total_units": 473,
-"complete_units": 246,
-"fuzzy_match_percent": 83.47431282722513,
-"matched_code_percent": 83.47431282722513,
-"matched_data_percent": 36.643454197511396,
-"matched_functions_percent": 86.65136110200065,
+"complete_data": 125987,
+"total_units": 475,
+"complete_units": 248,
+"fuzzy_match_percent": 83.48985602094241,
+"matched_code_percent": 83.48985602094241,
+"matched_data_percent": 36.653859974018076,
+"matched_functions_percent": 86.68415874057068,
 "complete_code_percent": 6.751472513089006,
-"complete_data_percent": 10.231723635583203
+"complete_data_percent": 10.242129412089886
 },
 "units": [
 {
@@ -692,6 +692,43 @@
 "main"
 ],
 "source_path": "src/gpu_order_packets.c"
+}
+},
+{
+"name": "main/gpu_ports",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 64,
+"matched_data": 64,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 64,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 64,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/gpu_ports.c"
 }
 },
 {
@@ -2518,16 +2555,16 @@
 {
 "name": "main/libgpu_sys",
 "measures": {
-"fuzzy_match_percent": 29.798308392973325,
+"fuzzy_match_percent": 31.03448275862069,
 "total_code": 12296,
-"matched_code": 3664,
-"matched_code_percent": 29.798308392973325,
+"matched_code": 3816,
+"matched_code_percent": 31.03448275862069,
 "total_data": 488,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 60,
-"matched_functions": 38,
-"matched_functions_percent": 63.333333333333336,
+"matched_functions": 39,
+"matched_functions_percent": 65.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -2586,7 +2623,7 @@
 {
 "name": "SetDispMask",
 "size": 152,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148686892
 }
@@ -7159,13 +7196,13 @@
 }
 },
 {
-"name": "main/data/7302C.data",
+"name": "main/data/7306C.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 236,
+"total_data": 172,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -7181,7 +7218,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 236,
+"size": 172,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -19742,6 +19779,43 @@
 }
 },
 {
+"name": "ace3/gpu_ports",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 64,
+"matched_data": 64,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 64,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 64,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/gpu_ports.c"
+}
+},
+{
 "name": "ace3/gpu_queue",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -29153,13 +29227,13 @@
 }
 },
 {
-"name": "ace3/data/ABA68.data",
+"name": "ace3/data/ABAA8.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 4364,
+"total_data": 4300,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -29175,7 +29249,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 4364,
+"size": 4300,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -41537,21 +41611,21 @@
 "name": "Boot program",
 "measures": {
 "total_code": 77772,
-"matched_code": 35628,
+"matched_code": 35780,
 "total_data": 637898,
-"matched_data": 243406,
+"matched_data": 243470,
 "total_functions": 367,
-"matched_functions": 250,
+"matched_functions": 251,
 "complete_code": 12908,
-"complete_data": 26864,
-"total_units": 148,
-"complete_units": 80,
-"fuzzy_match_percent": 45.81083166178059,
-"matched_code_percent": 45.81083166178059,
-"matched_data_percent": 38.15751107543839,
-"matched_functions_percent": 68.11989100817439,
+"complete_data": 26928,
+"total_units": 149,
+"complete_units": 81,
+"fuzzy_match_percent": 46.00627475183871,
+"matched_code_percent": 46.00627475183871,
+"matched_data_percent": 38.16754402741504,
+"matched_functions_percent": 68.39237057220708,
 "complete_code_percent": 16.597232937303914,
-"complete_data_percent": 4.211331592198126
+"complete_data_percent": 4.221364544174774
 }
 },
 {
@@ -41561,19 +41635,19 @@
 "total_code": 566916,
 "matched_code": 471620,
 "total_data": 202190,
-"matched_data": 186050,
+"matched_data": 186114,
 "total_functions": 1726,
 "matched_functions": 1465,
 "complete_code": 29076,
-"complete_data": 82401,
-"total_units": 230,
-"complete_units": 123,
+"complete_data": 82465,
+"total_units": 231,
+"complete_units": 124,
 "fuzzy_match_percent": 83.19045502331915,
 "matched_code_percent": 83.19045502331915,
-"matched_data_percent": 92.01740936742668,
+"matched_data_percent": 92.04906276274791,
 "matched_functions_percent": 84.87833140208575,
 "complete_code_percent": 5.128802150583155,
-"complete_data_percent": 40.75424106038874
+"complete_data_percent": 40.78589445570998
 }
 },
 {

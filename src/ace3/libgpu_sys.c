@@ -9,6 +9,7 @@
 #include "psyq/libspu.h"
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
+#include "gpu_ports.h"
 
 /* Used by this file alone; defined in another. */
 extern int (*D_800BB960)(char *, ...);
@@ -25,20 +26,9 @@ unsigned int func_800A9500(short x, short y);   /* get_ce */
 unsigned int func_800A9468(short x, short y);   /* get_cs */
 unsigned int func_800A9598(short x, short y);   /* get_ofs */
 unsigned int func_800A95B4(RECT *tw);   /* get_tw */
-extern int D_800BBAA4;   /* gpu_alarm_count */
-extern int D_800BBAA0;   /* gpu_alarm_vsync */
 extern unsigned char D_800CA350[0x100];   /* gpu_ctlbuf */
-extern volatile unsigned int *D_800BBA74;   /* gpu_dma_bcr_reg */
-extern volatile unsigned int *D_800BBA78;   /* gpu_dma_chcr_reg */
-extern volatile unsigned int *D_800BBA88;   /* gpu_dma_dpcr_reg */
-extern volatile unsigned int *D_800BBA70;   /* gpu_dma_madr_reg */
 extern GpuDriver *D_800BB95C;   /* gpu_driver_ptr */
 extern GpuEnv D_800BB964;   /* gpu_env */
-extern volatile unsigned int *D_800BBA68;   /* gpu_gp0_reg */
-extern volatile unsigned int *D_800BBA6C;   /* gpu_gp1_reg */
-extern volatile unsigned int *D_800BBA80;   /* gpu_otc_bcr_reg */
-extern volatile unsigned int *D_800BBA84;   /* gpu_otc_chcr_reg */
-extern volatile unsigned int *D_800BBA7C;   /* gpu_otc_madr_reg */
 void func_800AA6C8(void);   /* set_alarm */
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", ResetGraph);
@@ -280,21 +270,21 @@ unsigned int func_800A95B4(RECT *tw)
 
 /* _status */
 int func_800A9634(void) {
-    return *D_800BBA6C;
+    return *gpuGp1;
 }
 
 /* _otc */
 /* Clears an ordering table of n entries by DMA channel 6, linking each entry to the one below it; returns n, or -1 on timeout. */
 int func_800A964C(unsigned int *ot, int n) {
     unsigned int off;
-    *D_800BBA88 |= 0x08000000;
-    *D_800BBA84 = 0;
+    *gpuDmaPriority |= 0x08000000;
+    *gpuOtcControl = 0;
     off = n * 4 - 4;
-    *D_800BBA7C = (unsigned int)ot + off;
-    *D_800BBA80 = n;
-    *D_800BBA84 = 0x11000002;
+    *gpuOtcAddress = (unsigned int)ot + off;
+    *gpuOtcBlock = n;
+    *gpuOtcControl = 0x11000002;
     func_800AA6C8();
-    while (*D_800BBA84 & 0x01000000) {
+    while (*gpuOtcControl & 0x01000000) {
         if (func_800AA6FC()) return -1;
     }
     return n;
@@ -308,7 +298,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A9B98);
 
 /* _ctl */
 void func_800A9E18(unsigned int value) {
-    *D_800BBA6C = value;
+    *gpuGp1 = value;
     D_800CA350[value >> 24] = (signed char) value;
 }
 
@@ -322,13 +312,13 @@ int func_800A9E50(unsigned int *p, int n)
     int c;
 
     c = n - 1;
-    *D_800BBA6C = 0x04000000;
+    *gpuGp1 = 0x04000000;
     if (n == 0)
         return 0;
 
     do {
         unsigned int word = *p++;
-        *D_800BBA68 = word;
+        *gpuGp0 = word;
         c--;
     } while (c != -1);
 
@@ -338,16 +328,16 @@ int func_800A9E50(unsigned int *p, int n)
 /* _cwc */
 /* Writes a transfer request to the hardware registers. */
 void func_800A9E90(unsigned long *p) {
-    *D_800BBA6C = 0x04000002;
-    *D_800BBA70 = (unsigned int)p;
-    *D_800BBA74 = 0;
-    *D_800BBA78 = 0x01000401;
+    *gpuGp1 = 0x04000002;
+    *gpuDmaAddress = (unsigned int)p;
+    *gpuDmaBlock = 0;
+    *gpuDmaControl = 0x01000401;
 }
 
 /* _param */
 int func_800A9ED8(int value) {
-    *D_800BBA6C = value | 0x10000000;
-    return *D_800BBA68 & 0xFFFFFF;
+    *gpuGp1 = value | 0x10000000;
+    return *gpuGp0 & 0xFFFFFF;
 }
 
 /* _addque */
@@ -365,26 +355,26 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA58C);
 
 /* set_alarm */
 void func_800AA6C8(void) {
-    D_800BBAA0 = VSync(-1) + 0xF0;
-    D_800BBAA4 = 0;
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800AA6FC);
 
 int func_800AA840(int a0)
 {
-    *D_800BBA6C = 0x10000007;
+    *gpuGp1 = 0x10000007;
 
-    if ((*D_800BBA68 & 0xFFFFFF) != 2) {
-        *D_800BBA68 = (*D_800BBA6C & 0x3FFF) | 0xE1001000;
-        (void)*D_800BBA68;
+    if ((*gpuGp0 & 0xFFFFFF) != 2) {
+        *gpuGp0 = (*gpuGp1 & 0x3FFF) | 0xE1001000;
+        (void)*gpuGp0;
         return 0;
     }
 
     if (!(a0 & 8))
         return 1;
 
-    *D_800BBA6C = 0x09000001;
+    *gpuGp1 = 0x09000001;
     return 2;
 }
 
@@ -395,9 +385,9 @@ extern void _GPU_ResetCallback(void);
 int StoreImage2(RECT *rect, u_long *pixels)
 {
     func_800A81FC(D_8002519C, rect);
-    D_800BBAA0 = VSync(-1) + 0xF0;
-    D_800BBAA4 = 0;
-    while ((*D_800BBA78 & 0x01000000) || !(*D_800BBA6C & 0x04000000)) {
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
+    while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
         if (func_800AA6FC())
             return -1;
     }
@@ -412,9 +402,9 @@ int DrawOTag2(u_long *ot)
 {
     if (D_800BB964.debug >= 2)
         D_800BB960(D_800251E4, ot);
-    D_800BBAA0 = VSync(-1) + 0xF0;
-    D_800BBAA4 = 0;
-    while ((*D_800BBA78 & 0x01000000) || !(*D_800BBA6C & 0x04000000)) {
+    gpuDeadline = VSync(-1) + 0xF0;
+    gpuPollCount = 0;
+    while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
         if (func_800AA6FC())
             return -1;
     }
