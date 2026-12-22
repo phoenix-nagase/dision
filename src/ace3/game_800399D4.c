@@ -1556,7 +1556,8 @@ void func_8003DA08(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DCF0);
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800399D4", D_80023DEC);
+/* Modes 0x12 and 0x25 copy this position into a private stack record. */
+const RadarPoint specialRadarPoint = { -0x4C00000, -0x600000, -0x5B00000, {0} };
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DE5C);
 

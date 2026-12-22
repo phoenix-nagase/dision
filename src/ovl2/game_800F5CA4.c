@@ -838,7 +838,7 @@ int func_800F7994(int a)
 
     s = func_800FE864(OVL2_CX->f38C, OVL2_GS->fC0, OVL2_GS->f80);
     e = (int *)relocateOffsetList(((int *)OVL2_GS->fF4)[s]);
-    func_800ED0D4(e[0], OVL2_GS->fD0, OVL2_GS->fD4);
+    func_800ED0D4(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
     func_800AFD08(e[1], OVL2_MN->f4);
     D_800BCE54->f250[8] = OVL2_MN->f4;
     func_80027380((void *)D_800BCE54->f250[8], (void *)(D_800BCE54->f250[8] + 4), 6);
@@ -869,7 +869,7 @@ extern void func_800AC788(DR_LOAD *, RECT *); /* SetDrawLoad: the name is not in
 /* One 5-bit channel of a 15-bit colour, read as a signed halfword. */
 #define CH(c, n) (((short)(c) >> (n)) & 0x1F)
 
-/* Blend the palette rows at fD4 towards those at fD0 by t / 25 and queue
+/* Blend the source palette towards the target by t / 25 and queue
  * one 16-colour upload per row. */
 void func_800F7C24(int t)
 {
@@ -878,9 +878,9 @@ void func_800F7C24(int t)
     int i;
     int j;
 
-    for (j = 0; j < OVL2_GS->fDE << 4; j++) {
-        u16 from = ((u16 *)OVL2_GS->fD4)[j];
-        u16 to = ((u16 *)OVL2_GS->fD0)[j];
+    for (j = 0; j < OVL2_GS->paletteRect.h << 4; j++) {
+        u16 from = ((u16 *)OVL2_GS->paletteFrom)[j];
+        u16 to = ((u16 *)OVL2_GS->paletteTo)[j];
         int r = from & 0x1F;
         int g = CH(from, 5);
         int b = CH(from, 10);
@@ -890,13 +890,13 @@ void func_800F7C24(int t)
         b += (CH(to, 10) - b) * t / 25;
         buf[j] = r | (g << 5) | (b << 10);
     }
-    rect = *(RECT *)&OVL2_GS->fD8;
+    rect = OVL2_GS->paletteRect;
     rect.h = 1;
-    for (i = 0; i < OVL2_GS->fDE; i++) {
+    for (i = 0; i < OVL2_GS->paletteRect.h; i++) {
         DR_LOAD *load = (DR_LOAD *)D_800BCE54->f14;
 
         D_800BCE54->f14 = (int)(load + 1);
-        rect.y = OVL2_GS->fDA + i;
+        rect.y = OVL2_GS->paletteRect.y + i;
         func_800AC788(load, &rect);
         for (j = 0; j < 8; j++) {
             load->p[j] = *(u_long *)&buf[i * 16 + j * 2];
@@ -1675,7 +1675,7 @@ void initStatPanel(void)
     OVL2_OBJ2->f18 = 0;
     OVL2_OBJ2->f1A = 0x1000;
     OVL2_OBJ2->f1C = 0x1000;
-    LoadImage((RECT *)&OVL2_GS->fD8, (u_long *)OVL2_GS->fD4);
+    LoadImage(&OVL2_GS->paletteRect, (u_long *)OVL2_GS->paletteFrom);
     func_800A8194(0);
     OVL2_MN->f10 = 3;
     func_800F8AC4();
@@ -2001,12 +2001,12 @@ void allocateOverlaySceneBuffers(void)
 {
     int i;
 
-    OVL2_GS->fD8 = 0x3F0;
-    OVL2_GS->fDA = 0xF8;
-    OVL2_GS->fDC = 0x10;
-    OVL2_GS->fDE = 8;
-    OVL2_GS->fD0 = func_80027410(0x100);
-    OVL2_GS->fD4 = func_80027410(OVL2_GS->fDE << 5);
+    OVL2_GS->paletteRect.x = 0x3F0;
+    OVL2_GS->paletteRect.y = 0xF8;
+    OVL2_GS->paletteRect.w = 0x10;
+    OVL2_GS->paletteRect.h = 8;
+    OVL2_GS->paletteTo = func_80027410(0x100);
+    OVL2_GS->paletteFrom = func_80027410(OVL2_GS->paletteRect.h << 5);
     for (i = 0; i < 2; i++) {
         D_800BCE54->f18[i] = func_80027410(0x100);
         D_800BCE54->f20[i] = func_80027410(0x4800);

@@ -224,7 +224,7 @@ typedef struct {
     char padE4[0xF0 - 0xE4];
     SVECTOR **fF0; /* three trails of 15 angles */
     VECTOR **fF4;  /* three trails of 15 positions */
-    void *fF8;
+    SVECTOR *trailVertices; /* centre followed by four corners */
     SVECTOR vFC;
 } Unk801016A4_0;
 
@@ -493,12 +493,9 @@ typedef struct {
     int fC0;
     int fC4;
     char padC8[0xD0 - 0xC8];
-    int fD0;
-    int fD4;
-    short fD8;
-    short fDA;
-    short fDC;
-    short fDE;
+    int paletteTo;
+    int paletteFrom;
+    RECT paletteRect;
     int fE0;
     int fE4;
     char padE8[0xF4 - 0xE8];
@@ -560,6 +557,9 @@ typedef struct {
 } Ovl2Gs;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Gs, paletteTo) == 0xD0, "target palette");
+_Static_assert(__builtin_offsetof(Ovl2Gs, paletteFrom) == 0xD4, "source palette");
+_Static_assert(__builtin_offsetof(Ovl2Gs, paletteRect) == 0xD8, "palette upload");
 _Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, pageOpen) == 0x974, "pageOpen");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "records");

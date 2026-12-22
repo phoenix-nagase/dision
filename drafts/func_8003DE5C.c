@@ -3,14 +3,14 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-extern Unk80024718 D_80023DEC;
+#include "ace3/hud_tables.h"
 s32 emitRadarBlip(RadarBlip *blip);
-void func_8003E274(Unk80024718 *arg0);
+void func_8003E274(RadarPoint *arg0);
 
 void func_8003DE5C(void)
 {
     s32 i;
-    Unk80024718 tbl;
+    RadarPoint tbl;
 
     for (i = 2; i < 0x40; i++) {
         if (!(~D_800C6FD0[i] & 0x2000) && D_800C6A60[i].color == 0)
@@ -25,7 +25,7 @@ void func_8003DE5C(void)
             emitRadarBlip(&D_800C68E0[i]);
     }
     if ((D_800BCE60->f38C == 0x12 || D_800BCE60->f38C == 0x25) && D_800BCE54->f8 == 1) {
-        tbl = D_80023DEC;
+        tbl = specialRadarPoint;
         func_8003E274(&tbl);
     }
 }

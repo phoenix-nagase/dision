@@ -1374,7 +1374,32 @@ void *func_80101514(int mode, void *ot, void *p)
     return (DR_MODE *)p + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80101570);
+void initTrailGeometry(Unk801016A4_0 *arg)
+{
+    int i, a, cosine, sine;
+
+    arg->fF0 = (SVECTOR **)func_80027410(0xC);
+    arg->fF4 = (VECTOR **)func_80027410(0xC);
+    arg->trailVertices = (SVECTOR *)func_80027410(0x28);
+    for (i = 0; i < 3; i++) {
+        arg->fF0[i] = (SVECTOR *)func_80027410(0x78);
+        arg->fF4[i] = (VECTOR *)func_80027410(0xF0);
+        func_80100FDC(i, arg);
+    }
+    i = 1;
+    a = -0x200;
+    ((int *)arg->trailVertices)[0] = 0;
+    ((int *)arg->trailVertices)[1] = 0;
+    for (; i < 5; i++) {
+        cosine = rcos(a);
+        sine = rsin(a);
+        *(int *)&arg->trailVertices[i].vx = ((cosine / 32) & 0xFFFF) | ((u32)(sine / 32) << 16);
+        *(int *)&arg->trailVertices[i].vz = 0;
+        a += 0x400;
+    }
+    *(int *)&arg->vFC.vx = 0;
+    *(int *)&arg->vFC.vz = 0x200;
+}
 
 void func_801016A4(Unk801016A4_0 *a, Unk801016A4_1 *b)
 {
@@ -1492,7 +1517,7 @@ void *func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
                 func_800A7488(&a->fF0[i][j], &w->m0);
                 func_800A6ED8(&w->m0, &a->fF4[i][j]);
                 func_800A6748(&a->m2C, &w->m0, &w->m40);
-                func_801017A8(a->fF8, w, 5);
+                func_801017A8(a->trailVertices, w, 5);
                 if (j != 0)
                     prim = func_801018D8(a, w->f60, j - 1, prim);
                 for (k = 0; k < 5; k++)
@@ -1550,7 +1575,7 @@ void func_80101EE4(void)
     *(int *)(p + 0x1C) = 0;
     func_800FF390(p);
     func_801009AC(p);
-    func_80101570(p);
+    initTrailGeometry((Unk801016A4_0 *)p);
 }
 
 /* One frame of the effect: sets the screen offset (160, 240), the projection
@@ -3192,7 +3217,18 @@ int func_80108334(void)
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108478);
+int uploadScenePalette(int index)
+{
+    Ovl2Gs *p;
+    if (index == 0) {
+        p = (Ovl2Gs *)D_80112DC4;
+        return LoadImage(&p->paletteRect, (u_long *)p->paletteTo);
+    } else if (index == 1) {
+        p = (Ovl2Gs *)D_80112DC4;
+        return LoadImage(&p->paletteRect, (u_long *)p->paletteFrom);
+    }
+    return 1;
+}
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, fFC) == 0xFC, "view depth");
@@ -3455,7 +3491,7 @@ void func_801093E8(void)
 
     if (D_80112C08[LIST_SEL].f4 == 0) {
         D_80112DDC[1] = 5;
-        func_80108478(0);
+        uploadScenePalette(0);
         return;
     }
     if (*(int *)(D_800BCE60 + 0x44) == 0) {
