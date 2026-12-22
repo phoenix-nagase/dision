@@ -406,7 +406,6 @@ extern void func_800F59B4(void);
 extern int func_800F5A24(void);
 extern int func_800F5388(int);
 extern int func_800F4DF0(int);
-extern int func_800F4C04(int);
 extern u8 menuStreamChoices[240][2];
 /* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
  * stays in the asm rodata included after the function. */
@@ -465,7 +464,7 @@ int func_800F6848(void)
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 0);
     OVL2_GS->f274 = func_800F5388(OVL2_GS->f274);
     OVL2_GS->f274 = func_800F4DF0(OVL2_GS->f274);
-    OVL2_GS->f274 = func_800F4C04(OVL2_GS->f274);
+    OVL2_GS->f274 = (int)func_800F4C04((POLY_FT4 *)OVL2_GS->f274);
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 1);
     func_800F33A8(0x14, 0x29);
     func_800F4AE0((int)"DEBRIEFING");

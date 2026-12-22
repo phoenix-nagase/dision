@@ -2282,3 +2282,19 @@ The mode and lock inputs are stored as bytes. Compare the low mode
 byte to the port's current offset. Phase 2 sends those two bytes,
 while phase 3 sends all six mapping bytes. Boot and game use different
 command and length offsets in the port.
+
+### Overlay 2 progress and glyph packets
+
+The picture viewer at 800EDF84 draws a two-pixel-wide bar starting at
+(107, 151). Its lower edge advances up to 106 pixels for a full ratio.
+The denominator at F3C must be nonzero.
+
+The sprite glyph writer at 800F3F2C indexes the font with an eight-bit
+difference from the first character. It links a four-word payload,
+advances by the width table or cell width plus one, and consumes one
+sprite. Both the upper view and full state address the same cursor.
+
+At 800F4C04 the replay draws two stacked textured quads per sample.
+The signed time divided by four indexes the path. Each sample moves
+both halves together. The quads use adjacent 64-row texture regions
+and one ordering-table entry. Keep the second packet at the head.

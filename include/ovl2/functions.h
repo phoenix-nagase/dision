@@ -85,6 +85,7 @@ extern void drawMenuTimer(void);
 extern void func_8002C8D8(void *, int, void (*)(s32));
 extern void func_800F3218(int);
 extern void func_800F3F2C(int);
+extern POLY_FT4 *func_800F4C04(POLY_FT4 *);
 extern int drawQuadGlyph(int);
 extern void func_800F4928(int a0, int a1, unsigned char *s);
 extern void func_800FC5A8(void);
