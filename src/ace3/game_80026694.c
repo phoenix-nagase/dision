@@ -7,6 +7,8 @@
 #include "psyq/libapi.h"
 #include "psyq/libgpu.h"
 
+Unk800BCB84 *D_800BCB84;
+
 /* Contiguous BSS. Separate .lcomm objects would insert 12 bytes of padding.
  * The formatter writes backwards from the next object's start at 800C1350. */
 static struct {

@@ -8,6 +8,9 @@
 #include "psyq/inline_c.h"
 
 /* These pointers use GP-relative addressing in this unit. */
+Unk800BCBA8 *D_800BCBA8;
+Unk800BCBAC *D_800BCBAC;
+Unk800BCBB0 *D_800BCBB0;
 Unk800BCBBC *D_800BCBBC;
 
 #if defined(__clang__) && defined(__mips__)

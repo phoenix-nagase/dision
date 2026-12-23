@@ -2,6 +2,9 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
+Unk800BCEF8 *D_800BCEF8;
+Unk800BCEFC *D_800BCEFC;
+
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BCEC0) == 0xB8, "target state stride");
 _Static_assert(__builtin_offsetof(Unk800BCEC0, fA4) == 0xA4, "target vector");

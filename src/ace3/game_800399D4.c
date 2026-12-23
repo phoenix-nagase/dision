@@ -23,11 +23,16 @@ int D_800BCFAC;
 u8 D_800BCFC0;
 int D_800BCF98;
 Unk800BCFB0 *D_800BCFB0;
-u8 D_800BCFA0[4];
-u8 D_800BCFA3;
+Unk800BCFA0 D_800BCFA0;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800BCFA0) == 8, "voice slot extent");
+_Static_assert(__builtin_offsetof(Unk800BCFA0, f3) == 3, "voice index");
+#endif
 extern Unk800BD080 *D_800BD080;
 
 /* Shared with other units, which define them the same way. */
+Unk800BCEF8 *D_800BCEF8;
+Unk800BCEFC *D_800BCEFC;
 int D_800BCF64, D_800BCF70;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
@@ -568,16 +573,16 @@ void func_8003ADB4(void)
     q->f2C &= ~2;
     if (!(~D_800BCE54->f4 & 4)) {
         if (*(s32 *)&D_800BCE54->fC == 0)
-            func_8002ED08(D_800BCFA0, 3, 3, 0x400, 0x10);
+            func_8002ED08((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
         r = D_800BD080;
         if (r->f0 & 1) {
             s2 = (void *)&r->fC8[r->slots[0]].f1C;
             e = (char *)D_800BCE5C[0];
             func_8002E6DC(&objectAudio, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
-            func_8002ED2C(&objectAudio, D_800BCFA0);
-            if (D_800BCFA3 != 0xFF) {
-                restoreGameVoice(D_800BCFA3);
-                func_8002E8DC(D_800BCFA3, &objectAudio);
+            func_8002ED2C(&objectAudio, &D_800BCFA0);
+            if (D_800BCFA0.f3 != 0xFF) {
+                restoreGameVoice(D_800BCFA0.f3);
+                func_8002E8DC(D_800BCFA0.f3, &objectAudio);
             }
             d = worldDistance(s2, e + 8);
             if (d < 0x2000) {

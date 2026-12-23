@@ -2779,7 +2779,11 @@ with the radar origin. It also reads the halfword at +0x12.
 
 ## Overlay 4 console text
 
-The script at 0x800D0D50 uses four-byte commands. Opcode 2 selects
+The console script at 0x800D0D50 has 157 four-byte commands including
+the stop record. The second byte gives the delay before the command
+runs. Opcode 1 emits the third byte. Opcode 3 uses the fourth byte to
+select a player name character at context offset 0x948. Both passes
+read indices 0 through 7. The script stays on disc. Opcode 2 selects
 one of 16 lines by the fourth byte. The pointer table at 0x800D0D10
 and the purge list at 0x800D0FC4 refer to separate, adjacent parts of
 the overlay string pool. The pool stays in the disc input.
@@ -3433,3 +3437,10 @@ four-word command packet and returns that last tag. With one entry it
 writes only the terminal link in the caller's table. All links contain
 24-bit GPU addresses. At debug level two or higher the routine calls the
 printf slot before advancing the table pointer.
+
+## Resident voice slot
+
+At 800BCFA0 the effect path uses the same eight-byte voice record as
+the sound routines. The index at offset 3 belongs to that record. The
+value 0xFF skips both the restore and the object audio update. Preserve
+this alias when translating guest state.

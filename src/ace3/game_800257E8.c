@@ -9,6 +9,8 @@
 #include "psyq/libapi.h"
 #include "psyq/stdio.h"
 
+Unk800BCB84 *D_800BCB84;
+
 /* Used by this file alone; defined in another. */
 extern char D_80010000[];
 extern int D_800B01C4[];

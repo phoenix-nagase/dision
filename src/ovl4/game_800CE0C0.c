@@ -120,7 +120,19 @@ int func_800CE2E4(int arg)
 
 #define CONTEXT D_800BCE60
 
-void func_800CE498(u8 *script)
+/* The wait belongs to the command about to run. Opcodes 2 and 3
+ * index consoleLines and the player name, respectively. */
+typedef struct {
+    u8 opcode;
+    u8 wait;
+    u8 character;
+    u8 index;
+} ConsoleCommand;
+#if defined(__clang__)
+_Static_assert(sizeof(ConsoleCommand) == 4, "console command stride");
+#endif
+
+void func_800CE498(ConsoleCommand *script)
 {
     u8 column;
     Ovl4Text *p;
@@ -129,7 +141,7 @@ void func_800CE498(u8 *script)
     u8 *ctx;
 
     ctx = (u8 *)CONTEXT;
-    c = *(ctx + script[3] + 0x948);
+    c = *(ctx + script->index + 0x948);
     if (c == 0)
         return;
     if (c >= 0x20) {
@@ -227,18 +239,18 @@ extern char D_800D14F8[];
 extern void func_800CE218(u8 *s);
 extern void func_8002C6A8(void *, void (*)(s32));
 
-int func_800CE808(u8 *script, u8 **strings)
+int func_800CE808(ConsoleCommand *script, u8 **strings)
 {
     if (STATE->wait == 0 || --STATE->wait == 0) {
-        script += STATE->pc * 4;
-        switch (script[0]) {
+        script += STATE->pc;
+        switch (script->opcode) {
         case 0:
             return 1;
         case 1:
-            func_800CE154(script[2]);
+            func_800CE154(script->character);
             break;
         case 2:
-            func_800CE218(strings[script[3]]);
+            func_800CE218(strings[script->index]);
             break;
         case 3:
             func_800CE498(script);
@@ -246,7 +258,7 @@ int func_800CE808(u8 *script, u8 **strings)
         case 4:
             if (func_800CE2E4(D_800D1520) != 0 || func_800CE2E4(++D_800D1520) != 0) {
                 STATE->pc++;
-                script += 4;
+                script++;
             } else {
                 D_800D1520++;
             }
@@ -256,11 +268,11 @@ int func_800CE808(u8 *script, u8 **strings)
             func_8002C8D8(D_800D14F8, 0, 0);
             break;
         }
-        if (script[0] != 4) {
+        if (script->opcode != 4) {
             STATE->pc++;
-            script += 4;
+            script++;
         }
-        STATE->wait = script[1];
+        STATE->wait = script->wait;
     }
     return 0;
 }
@@ -369,7 +381,7 @@ typedef struct {
 
 extern Unk800BCE48 *D_800BCE48;
 extern int D_800D1524;
-extern u8 D_800D0D50[];
+extern ConsoleCommand consoleScript[157];
 extern u8 *consoleLines[];
 extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
@@ -463,7 +475,7 @@ int func_800CEEFC(void)
         D_800D1544->f0 = 5;
         break;
     case 5:
-        func_800CE808(D_800D0D50, consoleLines);
+        func_800CE808(consoleScript, consoleLines);
         D_800D1524 = -0x1000;
         D_800D1544->f0 = 6;
         D_800D1544->f452 = 1;
@@ -477,7 +489,7 @@ int func_800CEEFC(void)
         }
         break;
     case 7:
-        if (func_800CE808(D_800D0D50, consoleLines))
+        if (func_800CE808(consoleScript, consoleLines))
             D_800D1544->f0 = 8;
         D_800D1524 = 0;
         break;
