@@ -62,7 +62,6 @@ extern UnkBig *D_80112E04;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle offset");
 #endif
-#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_MN ((Ovl2Menu *)D_80112E10)
 #define OVL2_SN ((Ovl2Snd *)D_80112E0C)
 
@@ -452,7 +451,7 @@ int func_800F6848(void)
             OVL2_GS->f268 = 2;
         }
     } else if (OVL2_GS->f268 == 2) {
-        OVL2_GS->f274 = func_8002D3F4(OVL2_GS->f8, OVL2_GS->f274);
+        OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     }
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
     stepDebriefEvents();
@@ -464,9 +463,9 @@ int func_800F6848(void)
     OVL2_GS->f274 = (int)func_800F4C04((POLY_FT4 *)OVL2_GS->f274);
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 1);
     func_800F33A8(0x14, 0x29);
-    func_800F4AE0((int)"DEBRIEFING");
+    func_800F4AE0("DEBRIEFING");
     func_800F33A8(0x8B, 0x157);
-    func_800F4AE0((int)D_800CD230);
+    func_800F4AE0(D_800CD230);
     func_800F59B4();
     if (OVL2_CX->f12C != 0 && (OVL2_CX->f128 & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
         func_800DEDF0(2, 0);
@@ -838,7 +837,7 @@ int func_800F7994(int a)
     func_800ED0D4(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
     func_800AFD08(e[1], OVL2_MN->f4);
     D_800BCE54->f250[8] = OVL2_MN->f4;
-    func_80027380((void *)D_800BCE54->f250[8], (void *)(D_800BCE54->f250[8] + 4), 6);
+    func_80027380(D_800BCE54->f250[8], (int *)(D_800BCE54->f250[8] + 4), 6);
     D_800BCE5C[0]->f0 = 0;
     D_800BCE5C[2]->f0 |= 0x1C000;
     func_800DEE08(2, 1, 0, 0x19);
@@ -1038,21 +1037,21 @@ int drawStatChart(int p)
         else if (func_800DEE60(1) == 0)
             func_800F33D0(0xE5, 0xE5, 0xD5);
         func_800F33A8(off + 0x46, 0x102);
-        func_800F4AE0((int)"%2d@", h8 / 100);
+        func_800F4AE0("%2d@", h8 / 100);
         func_800F33A8(off + 0x5B, 0x102);
         func_800F4B40("%2d", h8 % 100);
         func_800F33A8(off + 0x46, 0x10D);
-        func_800F4AE0((int)"%2d@", h6 / 100);
+        func_800F4AE0("%2d@", h6 / 100);
         func_800F33A8(off + 0x5B, 0x10D);
         func_800F4B40("%2d", h6 % 100);
         func_800F33A8(off + 0x46, 0x118);
-        func_800F4AE0((int)"%2d@", hA / 100);
+        func_800F4AE0("%2d@", hA / 100);
         func_800F33A8(off + 0x5B, 0x118);
         func_800F4B40("%2d", hA % 100);
         func_800F33A8(off + 0x46, 0x123);
-        func_800F4AE0((int)"%5d\n", wC);
+        func_800F4AE0("%5d\n", wC);
         func_800F33A8(off + 0x3C, 0x12E);
-        func_800F4AE0((int)"%5d\n", h10);
+        func_800F4AE0("%5d\n", h10);
     }
     r = func_800DEE60(1);
     func_800DEF94(6, a->f13);
@@ -2044,21 +2043,19 @@ int func_800FB6E8(void)
 }
 
 int func_800FB7A4(void) {
-    int local[2];
-    int *a0;
-    int *a1;
-    int v1;
+    u32 local;
+    Ovl2Gs *gs;
+    int cur;
     int old;
 
     func_8002CA2C(&local);
-    a0 = (int *)D_80112DC4;
-    v1 = local[0];
-    old = a0[0x74];
-    a0[0x74] = v1;
-    v1 = v1 - old;
-    a0[0x73] = a0[0x73] + v1;
-    a1 = (int *)D_800BCE60;
-    return a1[0x11] == 0;
+    gs = OVL2_GS;
+    cur = local;
+    old = gs->f1D0;
+    gs->f1D0 = cur;
+    cur = cur - old;
+    gs->f1CC = gs->f1CC + cur;
+    return OVL2_CX->f44 == 0;
 }
 
 extern u8 *D_80112DC8;
@@ -2102,18 +2099,18 @@ int func_800FB948(void)
 
 int func_800FB9C4(void)
 {
-    int t;
+    u32 t;
     int old;
-    int *p;
+    Ovl2Gs *p;
 
     func_8002CA2C(&t);
-    p = D_80112DC4;
-    old = p[0x74];
-    p[0x74] = t;
-    p[0x73] += t - old;
-    if (*(int *)(D_800BCE60 + 0x44) == 0)
+    p = OVL2_GS;
+    old = p->f1D0;
+    p->f1D0 = t;
+    p->f1CC += (int)t - old;
+    if (OVL2_CX->f44 == 0)
     {
-        func_8002DDA8(p[0x4C]);
+        func_8002DDA8(p->f130);
         return 1;
     }
     return 0;
@@ -2214,11 +2211,11 @@ int func_800FBD74(void)
     func_800F33D0(0x18, 0xB8, 0xD0);
     if (OVL2_CX->f957 == 1) {
         func_800F33A8(0xCA, 0x9B);
-        func_800F4AE0((int)"CONNECTION LOST");
+        func_800F4AE0("CONNECTION LOST");
     }
     if (OVL2_CX->f96C & 1) {
         func_800F33A8(0xE9, 0x91);
-        func_800F4AE0((int)D_800CD688);
+        func_800F4AE0(D_800CD688);
     }
     if (OVL2_CX->f12C & 0x10) {
         if ((OVL2_CX->f128 & 0x2F) == 0)
@@ -2361,27 +2358,27 @@ void func_800FC37C(void)
 
 void func_800FC488(void)
 {
-    int buf[2];
+    SVECTOR buf;
     Ovl2Cam *p;
 
-    memset(buf, 0, 8);
-    D_800BCE54->f28 = (Ovl2Cam_28 *)((char *)D_800BCE54 + 0xB8);
-    func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, buf);
+    memset(&buf, 0, sizeof(buf));
+    D_800BCE54->f28 = (Unk800BCE54_28 *)((char *)D_800BCE54 + 0xB8);
+    func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, &buf);
     func_800FC37C();
     p = D_800BCE54;
     p->f28->f4 = 0;
     p->f28->f8 = 0xFFE00000;
     p->f28->fC = 0;
-    p->f28->f14.vx = -0x1000;
-    p->f28->f14.vy = 0;
-    p->f28->f14.vz = 0;
+    p->f28->f14 = -0x1000;
+    p->f28->f16 = 0;
+    p->f28->f18 = 0;
     p->f2C.t[2] = 0;
     p->f2C.t[1] = 0;
     p->f2C.t[0] = 0;
     p->f4C.t[2] = 0;
     p->f4C.t[1] = 0;
     p->f4C.t[0] = 0;
-    func_80030778(&p->f28->f14, &p->f2C);
+    func_80030778((SVECTOR *)&p->f28->f14, &p->f2C);
     func_800A7448(&D_800BCE54->f2C, &D_800BCE54->f4C);
     func_80102120(&D_800BCE54->f4C);
     func_800A7118(0, 0);

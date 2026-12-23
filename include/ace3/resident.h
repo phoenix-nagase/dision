@@ -16,4 +16,17 @@ int func_8002BBE0(Unk8002B9EC *header);
 int func_8002C63C(int *ids, int count);
 void func_8002C82C(int *ids, int count, int address, void (*done)(s32));
 
+int func_80027380(int add, int *arr, int n);
+s32 func_8002877C(char *buf, char *fmt, void *ap);
+s32 func_8002CA2C(u32 *position);
+u_long *func_8002D3F4(u_long *ot, u_long *cursor);
+void func_800626E0(void *arg0, Unk1F800000 *arg1);
+void func_80062BD4(void *arg0, Unk1F800000 *arg1);
+void func_800637B0(void *arg0, Unk1F800000 *arg1);
+void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1);
+void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1);
+void func_80067088(DrawParts *arg0, Unk1F800000 *arg1);
+void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
+void func_8002C928(int, int, int, int, void (*)(s32));
+void uploadTim(void *tim);
 #endif

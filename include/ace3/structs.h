@@ -220,10 +220,6 @@ typedef struct { VECTOR offset; } Unk800B3EBC;
 
 typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
 
-typedef struct {
-    VECTOR pos;
-    SVECTOR rot;
-} CamPose;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "player pose origin");
@@ -231,90 +227,6 @@ _Static_assert(__builtin_offsetof(Unk800BCE4C, f18) - __builtin_offsetof(Unk800B
                == __builtin_offsetof(CamPose, rot), "player pose rotation");
 #endif
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    char pad10[4];
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    char pad1A[2];
-    s16 f1C;
-    s16 f1E;
-    s16 f20;
-    s16 f22;
-    s16 f24;
-    char pad26[2];
-    s16 f28;
-    s16 f2A;
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
-    char pad32[2];
-    void *f34;
-    s32 f38;
-    s32 f3C;
-    s32 f40;
-    char pad44[4];
-    s16 f48;
-    s16 f4A;
-    s16 f4C;
-    char pad4E[2];
-    s32 f50;
-    char pad54[0x60];
-    s16 fB4;
-    s16 fB6;
-    s16 fB8;
-    char padBA[2];
-    s32 fBC;
-    s32 fC0;
-    s32 fC4;
-    s32 fC8;
-    s32 fCC;
-    s32 fD0;
-    s16 fD4;
-    s16 fD6;
-    s16 fD8;
-    char padDA[2];
-    s32 fDC;
-    s32 fE0;
-    s32 fE4;
-    char padE8[4];
-    s32 fEC;
-    s32 fF0;
-    CamPose fF4;
-    s32 f10C;
-    s32 f110;
-    s32 f114;
-    char pad118[4];
-    s16 f11C;
-    s16 f11E;
-    s16 f120;
-    char pad122[2];
-    s32 f124;
-    s32 f128;
-    s32 f12C;
-    char pad130[4];
-    s32 f134;
-    s32 f138;
-    s32 f13C;
-    char pad140[4];
-    s16 f144;
-    s16 f146;
-    s16 f148;
-    char pad14A[2];
-    s32 f14C;
-    s32 f150;
-    s32 f154;
-    char pad158[4];
-    s16 f15C;
-    s16 f15E;
-    s32 f160;
-    CamPose f164;
-    s32 f17C, f180, f184, f188;
-} Unk800BCE54_28;
 
 typedef struct {
     char pad0[2];
@@ -432,17 +344,6 @@ _Static_assert(__builtin_offsetof(Unk800BCE54, f294) == 0x294, "stage draw offse
 _Static_assert(__builtin_offsetof(Unk800BCE54, bounds) == 0x2A0, "world bounds");
 #endif
 
-/* The scratchpad as the drawing functions of game_800581C4 lay it out. */
-typedef struct {
-    u_long *f0;
-    u_long *f4;
-    s32 f8;
-    void *fC;
-    void *f10;
-    VECTOR f14;
-    char pad24[0x3D0];
-    s16 f3F4;
-} Unk1F800000;
 
 /* Two ordering tables of five entries, and the one in use. */
 typedef struct {
@@ -486,17 +387,6 @@ typedef struct {
     LINE_F2 f48;
 } Unk8005DCA8;
 
-typedef struct { s32 *f0; char pad4[0xC]; } Unk80066DCC_4;
-
-typedef struct {
-    u8 f0;
-    u16 f2;
-    Unk80066DCC_4 *f4;
-    s32 f8;
-    u_long *fC;
-    s32 *f10;
-    char pad14[0x24];
-} Unk80066DCC;
 
 typedef struct {
     s32 pitchRate;
@@ -1484,8 +1374,6 @@ typedef struct {
     s16 f10[8];
 } Unk800586AC;
 
-/* The 0x14-byte records func_80066C80 walks, until one has no f10. */
-typedef struct { u8 f0; char pad1; u16 f2; s32 **f4; s32 f8; u_long *fC; s32 *f10; } Unk80066C80;
 
 /* The first argument of func_8007995C, aimCameraAtTarget and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
 typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;

@@ -6,6 +6,12 @@
 
 /* Used by this file alone; defined in another. */
 extern struct S_800BD054 *D_800BD054;
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(struct S_800BD054, fA0) == 0xA0, "movie stop flag");
+_Static_assert(__builtin_offsetof(struct S_800BD054, fCC) == 0xCC &&
+               __builtin_offsetof(struct S_800BD054, fD0) == 0xD0 &&
+               __builtin_offsetof(struct S_800BD054, fD4) == 0xD4, "movie request");
+#endif
 extern Ovl3State *D_800BD050;
 
 extern Unk800BCE60 *D_800BCE60;
@@ -154,22 +160,19 @@ void func_8011C100(void *arg)
 }
 
 void func_8011C260(void) {
-    void *s = D_800BD054;
+    struct S_800BD054 *s = D_800BD054;
 
     func_8002C928(
-        *(int *)((char *)s + 0xCC),
-        *(int *)((char *)s + 0xD4),
-        *(int *)((char *)s + 0xD0),
+        s->fCC,
+        s->fD4,
+        s->fD0,
         0x2000,
         func_8011C2A0);
 }
 
-int func_8011C2A0(void)
+void func_8011C2A0(s32 unused)
 {
-    char *p = *(char **)&D_800BD054;
-    int r = 1;
-    p[0xA0] = r;
-    return r;
+    D_800BD054->fA0 = 1;
 }
 
 int func_8011C2B4(void)

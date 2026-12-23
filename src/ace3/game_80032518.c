@@ -112,7 +112,6 @@ void func_80032518(int a0)
 
 Unk800BCE48 *D_800BCE48;
 int func_800357C0(void);
-void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
 void func_8004C6EC(void);
 void func_80038B2C(void);
 void func_8003A008(void);
@@ -2445,7 +2444,6 @@ void func_80038320(int idx)
 
 s32 func_80047A54(void);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
-void func_80081C30(VECTOR *arg0, void *arg1, s32 arg2, s32 arg3);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_80082D38(void *a0, void *a1);
 

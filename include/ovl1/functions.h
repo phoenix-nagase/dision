@@ -9,11 +9,9 @@
 
 extern TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot);
 extern void uploadTimAt(u_long *, short, short, short, short);
-extern void uploadTim(void *tim);
 /* The list uploader passes the count again. The resident routine reads it from the list. */
 extern s32 **relocateOffsetList(void *, ...);
 extern void *func_80027410(s32);
-extern int func_8002877C(char *buf, char *fmt, void *ap);
 extern void func_8002B428(void);
 extern s32 func_8002B504(void);
 extern int func_8002B528(void);

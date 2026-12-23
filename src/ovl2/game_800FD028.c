@@ -321,7 +321,7 @@ void selectPageEntry(void)
     u8 *p;
     int pos;
 
-    ((Ovl2Gs *)D_80112DC4)->discStep = 0;
+    OVL2_GS->discStep = 0;
     p = D_80112E1C;
     pos = p[4] + p[5] * 4;
     func_800FEEF8((pos + p)[6]);

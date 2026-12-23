@@ -3502,7 +3502,7 @@ u_long *func_80066C18(s32 frac, s32 weight, s32 *base, s32 *a, s32 *b,
     return func_80066A9C(weight, base, (s32 *)scratch, out);
 }
 
-void func_80066C80(Unk80066C80 *arg0, Unk1F800000 *arg1)
+void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1)
 {
     s32 lod;
     s32 frac;
@@ -3511,7 +3511,7 @@ void func_80066C80(Unk80066C80 *arg0, Unk1F800000 *arg1)
     s32 *m1;
     s32 *dst;
 
-    for (; arg0->f10 != 0; arg0++) {
+    for (; arg0->model != 0; arg0++) {
         if (~arg0->f0 & 4) {
             continue;
         }
@@ -3528,29 +3528,31 @@ void func_80066C80(Unk80066C80 *arg0, Unk1F800000 *arg1)
             if (lod < 4) {
                 next = lod + 1;
             }
-            m0 = arg0->f4[lod];
-            m1 = arg0->f4[next];
+            m0 = (s32 *)arg0->slot[lod];
+            m1 = (s32 *)arg0->slot[next];
             dst = (s32 *)arg1->f4;
             arg1->f4 = (u_long *)(dst + 9);
             func_8002759C(dst, m0, 9);
             dst[1] = (s32)arg1->f4;
             arg1->f4 = func_80066A9C(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->f4);
-            arg0->f10 = dst;
+            arg0->model = (DrawModel *)dst;
         } else {
-            arg0->f10 = arg0->f4[lod];
+            arg0->model = arg0->slot[lod];
         }
     }
 }
 
-void func_80066DCC(Unk80066DCC *arg0, Unk1F800000 *arg1)
+void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1)
 {
     s32 lod;
     s32 frac;
     s32 next;
-    s32 *m0;
-    s32 *m1;
+    DrawModel *m0;
+    DrawModel *m1;
+    s32 *v0;
+    s32 *v1;
 
-    for (; arg0->f8 >= 0; arg0++) {
+    for (; arg0->lod >= 0; arg0++) {
         if (~arg0->f0 & 4) {
             continue;
         }
@@ -3562,8 +3564,8 @@ void func_80066DCC(Unk80066DCC *arg0, Unk1F800000 *arg1)
         if (lod > 4) {
             lod = 4;
         }
-        m0 = arg0->f4[lod].f0;
-        arg0->f10 = m0;
+        m0 = arg0->slot[lod * 4];
+        arg0->model = m0;
         if (frac == 0) {
             continue;
         }
@@ -3571,19 +3573,19 @@ void func_80066DCC(Unk80066DCC *arg0, Unk1F800000 *arg1)
         if (lod < 4) {
             next = lod + 1;
         }
-        m1 = arg0->f4[next].f0;
-        if (arg0->f8 == 0) {
-            m0 = (s32 *)m0[1];
-            m1 = (s32 *)m1[1];
-        } else if (arg0->f8 == 1) {
-            m0 = (s32 *)m0[2];
-            m1 = (s32 *)m1[2];
+        m1 = arg0->slot[next * 4];
+        if (arg0->lod == 0) {
+            v0 = m0->mesh[0];
+            v1 = m1->mesh[0];
+        } else if (arg0->lod == 1) {
+            v0 = m0->mesh[1];
+            v1 = m1->mesh[1];
         } else {
-            m0 = (s32 *)m0[3];
-            m1 = (s32 *)m1[3];
+            v0 = m0->mesh[2];
+            v1 = m1->mesh[2];
         }
-        arg0->fC = arg1->f4;
-        arg1->f4 = func_80066A9C(frac, m0, m1, arg1->f4);
+        arg0->mesh = arg1->f4;
+        arg1->f4 = func_80066A9C(frac, v0, v1, arg1->f4);
     }
 }
 
@@ -4147,10 +4149,10 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
 {
     Unk1F800000 *sp = (Unk1F800000 *)0x1F800000;
     Unk80067380 buf0[0x60];
-    Unk80066DCC buf1[0x41];
+    DrawPlain buf1[0x41];
     DrawParts buf2[3];
     DrawParts buf3[3];
-    char buf4[0x298];
+    DrawFar buf4[33];
     Unk80067380 *list = buf0;
 
     *arg3 = 0;
@@ -4158,7 +4160,7 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     func_80067494(arg0, list, buf1, buf2, buf3, buf4, arg3);
     sp->f0 = arg1;
     sp->f4 = arg2;
-    func_80066C80((Unk80066C80 *)buf4, sp);
+    func_80066C80(buf4, sp);
     func_80066DCC(buf1, sp);
     func_80067088(buf2, sp);
     SetRotMatrix(&D_800BCE54->f4C);

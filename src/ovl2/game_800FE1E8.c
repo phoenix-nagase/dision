@@ -37,15 +37,15 @@ void func_800FE1E8(void)
     int s1, f, r;
 
     s1 = func_8002B504();
-    f = discCheckSteps[((Ovl2Gs *)D_80112DC4)->discStep](discCheckSteps);
+    f = discCheckSteps[OVL2_GS->discStep](discCheckSteps);
     if (f & 1)
-        ((Ovl2Gs *)D_80112DC4)->discStep++;
+        OVL2_GS->discStep++;
     if (f & 2) {
         D_80112E1C[1] = 1;
         return;
     }
     if (f & 4)
-        ((Ovl2Gs *)D_80112DC4)->discStep = 1;
+        OVL2_GS->discStep = 1;
     r = func_800FEEE0();
     if (r != 0)
         func_800DEDF0(0, 0xA000003);
@@ -111,7 +111,7 @@ void initRecordPage(void)
         }
     }
     func_800DEDF0(0, 0x04000003);
-    ((Ovl2Gs *)D_80112DC4)->f86++;
+    OVL2_GS->f86++;
 }
 
 int func_800FE564(void)
@@ -145,9 +145,9 @@ void func_800FE584(void)
         func_80027538(q->f28);
         break;
     case 2:
-        ((Ovl2Gs *)D_80112DC4)->f7C = 0;
-        ((Ovl2Gs *)D_80112DC4)->f7D = 0;
-        func_80027538(((Ovl2Gs *)D_80112DC4)->f28);
+        OVL2_GS->f7C = 0;
+        OVL2_GS->f7D = 0;
+        func_80027538(OVL2_GS->f28);
         break;
     }
 }
@@ -1929,7 +1929,7 @@ void func_80102D1C(void)
     MAP_VIEW->f84 = MAP_VIEW->f9C8->fC;
     MAP_VIEW->f88 = 0;
     for (i = 0; i < 2; i++) {
-        e = (MapQuadBuffer *)((Ovl2Gs *)D_80112DC4)->f38[i];
+        e = (MapQuadBuffer *)OVL2_GS->f38[i];
         e->quad.x0 = 0x20;
         e->quad.y0 = 0x12C;
         e->quad.x1 = 0x120;
@@ -2572,7 +2572,7 @@ int *func_80105C20(int *prim, u_long *ot)
         gte_stszotz(&sp20);
         func_800F33A8(sp10[0] - 10, sp10[1]);
         func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0((int)"%2d:%2d", MAP_VIEW->seconds / 60, MAP_VIEW->seconds % 60);
+        func_800F4AE0("%2d:%2d", MAP_VIEW->seconds / 60, MAP_VIEW->seconds % 60);
     }
     return prim;
 }
@@ -2806,7 +2806,7 @@ int func_801065C8(void)
             return 0;
         }
     }
-    *(int *)((char *)D_80112DC4 + 0x274) = func_8002D3F4(*(int *)((char *)D_80112DC4 + 8), *(int *)((char *)D_80112DC4 + 0x274));
+    OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     if (func_8002CAE4(func_800F787C()) == -1
         || ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && (*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(D_80112DAC + 0x9D4) = *(unsigned char *)(D_80112DAC + 0x9D4) + 1;
@@ -2856,13 +2856,13 @@ int func_801067B0(void)
     func_800F7514(mapTracks);
     if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 1) {
         func_8002CC44(2, 0, 0);
-        func_8002D6E0(((Ovl2Gs *)D_80112DC4)->groundBundle[6]);
+        func_8002D6E0(OVL2_GS->groundBundle[6]);
     }
     if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 0) {
         func_8002CC44(2, 0, 0);
     }
-    func_800ECEC8((int *)((Ovl2Gs *)D_80112DC4)->groundBundle[3]);
-    MAP_VIEW->f9C8 = ((Ovl2Gs *)D_80112DC4)->viewCommands;
+    func_800ECEC8((int *)OVL2_GS->groundBundle[3]);
+    MAP_VIEW->f9C8 = OVL2_GS->viewCommands;
     while (MAP_VIEW->f9C8->frame == -1) {
         D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
         MAP_VIEW->f9C8++;
@@ -2884,7 +2884,6 @@ int func_801067B0(void)
 }
 
 #define MAP_CONTEXT ((Ovl2Ctx *)D_800BCE60)
-#define MAP_GS ((Ovl2Gs *)D_80112DC4)
 
 void updateMapScreen(void)
 {
@@ -2900,16 +2899,16 @@ void updateMapScreen(void)
 
     steps[MAP_VIEW->f9D4][MAP_VIEW->f9D5]();
     if (MAP_VIEW->hide == 0)
-        MAP_GS->f274 = (int)func_801048F0((int *)MAP_GS->f274, (u_long *)MAP_GS->cur_sub);
-    MAP_GS->f274 = (int)func_80105C20((int *)MAP_GS->f274, (u_long *)MAP_GS->cur_sub);
+        OVL2_GS->f274 = (int)func_801048F0((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
+    OVL2_GS->f274 = (int)func_80105C20((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
     {
         RECT full = { 0, 0, 0x140, 0x1E0 };
         int *d;
         u_long *ot;
 
-        d = (int *)MAP_GS->f274;
-        ot = (u_long *)MAP_GS->cur_sub;
-        MAP_GS->f274 = (int)(d + 3);
+        d = (int *)OVL2_GS->f274;
+        ot = (u_long *)OVL2_GS->cur_sub;
+        OVL2_GS->f274 = (int)(d + 3);
         func_800A8F20(d, (short *)&full);
         addPrim(ot, d);
     }
@@ -2917,8 +2916,8 @@ void updateMapScreen(void)
         u_long *ot;
         int x0, x1;
 
-        q = (TILE *)MAP_GS->f274;
-        ot = (u_long *)MAP_GS->cur_sub;
+        q = (TILE *)OVL2_GS->f274;
+        ot = (u_long *)OVL2_GS->cur_sub;
         cx = MAP_VIEW->f20 / 128 + 0x80;
         cz = -MAP_VIEW->f28 / 128 + 0x80;
         q++; /* The marker list starts one tile past the current cursor. */
@@ -2979,7 +2978,7 @@ void updateMapScreen(void)
                 }
             }
         }
-        MAP_GS->f274 = (int)q;
+        OVL2_GS->f274 = (int)q;
         g = (POLY_FT4 *)q;
         q = (TILE *)(g + 1);
         setPolyFT4(g);
@@ -2994,59 +2993,59 @@ void updateMapScreen(void)
         g->clut = 0x5714;
         if (MAP_VIEW->hide == 0)
             addPrim(ot, g);
-        MAP_GS->f274 = (int)q;
+        OVL2_GS->f274 = (int)q;
     }
     {
         RECT view = { 0xF3, 0x64, 0x40, 0x80 };
         int *d;
         u_long *ot;
 
-        d = (int *)MAP_GS->f274;
-        ot = (u_long *)MAP_GS->cur_sub;
-        MAP_GS->f274 = (int)(d + 3);
+        d = (int *)OVL2_GS->f274;
+        ot = (u_long *)OVL2_GS->cur_sub;
+        OVL2_GS->f274 = (int)(d + 3);
         func_800A8F20(d, (short *)&view);
         addPrim(ot, d);
     }
     if ((MAP_CONTEXT->f12C & 0x20) && !(MAP_CONTEXT->f128 & 0x5F)) {
         func_8002CC44(0xFF, 0, 0);
-        if (MAP_GS->records[0][5].fA != 2) {
+        if (OVL2_GS->records[0][5].fA != 2) {
             func_8010097C();
             func_800DEE08(1, 3, -1, -1);
             if (MAP_VIEW->f9D4 == 0) {
-                if (MAP_GS->records[0][5].fA == 0) {
-                    MAP_GS->f1A4 = 0;
-                } else if (MAP_GS->records[0][5].fA == 1) {
-                    MAP_GS->f1A4 = (MAP_GS->f1A4 - 0x102) * 0x1D / 64;
-                    if (MAP_GS->f1A4 < 0)
-                        MAP_GS->f1A4 = 0;
-                    if (MAP_GS->f1A4 > 0x1D)
-                        MAP_GS->f1A4 = 0x1D;
+                if (OVL2_GS->records[0][5].fA == 0) {
+                    OVL2_GS->f1A4 = 0;
+                } else if (OVL2_GS->records[0][5].fA == 1) {
+                    OVL2_GS->f1A4 = (OVL2_GS->f1A4 - 0x102) * 0x1D / 64;
+                    if (OVL2_GS->f1A4 < 0)
+                        OVL2_GS->f1A4 = 0;
+                    if (OVL2_GS->f1A4 > 0x1D)
+                        OVL2_GS->f1A4 = 0x1D;
                 } else {
-                    MAP_GS->f1A4 = 0x1D;
+                    OVL2_GS->f1A4 = 0x1D;
                 }
             } else {
-                MAP_GS->f1A4 = 0x1D;
+                OVL2_GS->f1A4 = 0x1D;
             }
             func_800DECD4(0, 5);
             func_800DECD4(0, 7);
             func_8002DB4C(0x5B);
             func_8002DB4C(0x3B);
         } else {
-            MAP_GS->records[0][5].fA = 3;
+            OVL2_GS->records[0][5].fA = 3;
             func_800DEE08(1, 0, 0, 0);
         }
         MAP_VIEW->hide = 2;
     }
-    if (MAP_GS->records[0][5].fA == 3) {
+    if (OVL2_GS->records[0][5].fA == 3) {
         if (MAP_VIEW->hide == 1) {
             func_800F7524(3, MAP_CONTEXT->f38C);
-            MAP_GS->f84 = 2;
-            MAP_GS->f86 = 0;
+            OVL2_GS->f84 = 2;
+            OVL2_GS->f86 = 0;
         }
         if (MAP_VIEW->hide == 2) {
-            MAP_GS->f7C = 0;
-            MAP_GS->f7D = 0;
-            MAP_GS->f7E = 0;
+            OVL2_GS->f7C = 0;
+            OVL2_GS->f7D = 0;
+            OVL2_GS->f7E = 0;
             func_800DEBB8(0, 1);
             func_800F7524(3, MAP_CONTEXT->f38C);
         }
@@ -3054,7 +3053,6 @@ void updateMapScreen(void)
     }
 }
 
-#undef MAP_GS
 #undef MAP_CONTEXT
 
 void func_801071B8(void) {
@@ -3486,30 +3484,30 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
 int func_8010817C(int a0, int a1, int a2, int *a3)
 {
     char b20[0x400];
-    char b420[0xE00];
-    char b1220[0x140];
-    char b1360[0x140];
-    char b14A0[0x280];
+    DrawPlain b420[64];
+    DrawParts b1220[2];
+    DrawParts b1360[2];
+    DrawFar b14A0[32];
 
-    int *s = (int *)0x1F800000;
+    Unk1F800000 *s = (Unk1F800000 *)0x1F800000;
     char *q;
 
     *a3 = 0;
     q = b20;
     func_801073B0(q);
     func_80107518(a0, q, b420, b1220, b1360, b14A0, a3);
-    s[0] = a1;
-    s[1] = a2;
+    s->f0 = (u_long *)a1;
+    s->f4 = (u_long *)a2;
     func_80066C80(b14A0, s);
     func_80066DCC(b420, s);
     func_80067088(b1220, s);
     func_800A7048(D_800BCE54 + 0x4C);
     func_800626E0(b14A0, s);
     func_80062BD4(b420, s);
-    ((short *)s)[0x1FA] = *(unsigned short *)(D_800BCE54 + 0xC);
+    s->f3F4 = *(unsigned short *)(D_800BCE54 + 0xC);
     func_800637B0(b1220, s);
     func_800637B0(b1360, s);
-    return s[1];
+    return (int)s->f4;
 }
 
 
@@ -3543,7 +3541,7 @@ int func_80108334(void)
             func_800AFD08(t[1], (int)D_80112E30);
             *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20) = D_80112E30;
             p = *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20);
-            func_80027380(p, p + 4, 6);
+            func_80027380((int)p, (int *)(p + 4), 6);
             r = (char *)D_80112DC4;
             q = D_80112E30;
             ((Ovl2Gs *)r)->fFC = -0x100000;
@@ -3586,14 +3584,14 @@ void func_801084D0(short a0, int a1)
 
     memset(&v, 0, sizeof(v));
     if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 0x200) {
-        t = ((Ovl2Gs *)D_80112DC4)->fFC;
+        t = OVL2_GS->fFC;
         if (t > -0x200000)
-            ((Ovl2Gs *)D_80112DC4)->fFC = t - 0x1000;
+            OVL2_GS->fFC = t - 0x1000;
     }
     if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 0x100) {
-        t = ((Ovl2Gs *)D_80112DC4)->fFC;
+        t = OVL2_GS->fFC;
         if (t < -0x80000)
-            ((Ovl2Gs *)D_80112DC4)->fFC = t + 0x1000;
+            OVL2_GS->fFC = t + 0x1000;
     }
     if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 8)
         v.vy = 0x80;
@@ -3603,7 +3601,7 @@ void func_801084D0(short a0, int a1)
         v.vx = -0x80;
     if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 2)
         v.vx = 0x80;
-    func_80030F64(&((Ovl2Gs *)D_80112DC4)->f100, &v);
+    func_80030F64(&OVL2_GS->f100, &v);
 }
 
 void func_801085F8(int mode)
@@ -3852,7 +3850,7 @@ void func_801093E8(void)
         tables->records = (s32 **)relocateOffsetList((int)t);
         for (; i < *t; i++) {
             list = tables->records;
-            func_80027380(list[i], list[i] + 1, 6);
+            func_80027380((int)list[i], list[i] + 1, 6);
         }
         objects = D_800BCE5C;
         tables->effects = (Unk800BCE50_C *)rec[1];
@@ -3890,10 +3888,10 @@ void func_80109660(void)
         p = *(int **)(e + 8);
         *p |= 0x1C000;
         func_80027538(*(int *)(q + 0x4004));
-        ((Ovl2Gs *)D_80112DC4)->fFC = -0x100000;
-        ((Ovl2Gs *)D_80112DC4)->f100.vx = 0xC00;
-        ((Ovl2Gs *)D_80112DC4)->f100.vy = 0x2800;
-        ((Ovl2Gs *)D_80112DC4)->f100.vz = 0;
+        OVL2_GS->fFC = -0x100000;
+        OVL2_GS->f100.vx = 0xC00;
+        OVL2_GS->f100.vy = 0x2800;
+        OVL2_GS->f100.vz = 0;
         func_80108298();
         D_80112DDC[1] = 1;
     } else {

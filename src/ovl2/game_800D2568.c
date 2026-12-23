@@ -97,7 +97,6 @@ extern char D_800CCE40[];
 
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
-#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_DF0 D_80112DF0
 
 /* D_80112DDC's record seen as its per-mode tables: state bytes at 0x14..0x23, 16-byte rows at 0x24, 4-byte rows at 0x84..0xB3, line lists at 0xB8, row order lists at 0xC8. */
@@ -3041,7 +3040,7 @@ void stepResultsList(void)
     setOverlayTextBlend(2);
     func_800F33D0(0x80, 0x80, 0x80);
     func_800F33A8(0x1D, 0x41);
-    func_800F4AE0((int)(((Unk800BCE60 *)D_800BCE60)->playerName));
+    func_800F4AE0((((Unk800BCE60 *)D_800BCE60)->playerName));
     setOverlayTextBlend(-1);
     selectOverlayFont(8);
     k = D_80112DBC->f0[D_80112DBC->f3F];
@@ -3063,25 +3062,25 @@ void stepResultsList(void)
     selectOverlayFont(3);
     setOverlayTextBlend(2);
     func_800F33A8(0xB4, 0x6E);
-    func_800F4AE0((int)D_800CC80C, r->f6D4);
+    func_800F4AE0(D_800CC80C, r->f6D4);
     func_800F33A8(0xB4, 0x80);
-    func_800F4AE0((int)D_800CC80C, r->f6D8);
+    func_800F4AE0(D_800CC80C, r->f6D8);
     func_800F33A8(0xB4, 0x93);
-    func_800F4AE0((int)D_800CC810, D_80112DBC->f3D, 0x14);
+    func_800F4AE0(D_800CC810, D_80112DBC->f3D, 0x14);
     func_800F33A8(0xB4, 0xA7);
-    func_800F4AE0((int)D_800CC810, D_80112DBC->f3E, 0xD);
+    func_800F4AE0(D_800CC810, D_80112DBC->f3E, 0xD);
     func_800F33A8(0x91, 0xD7);
-    func_800F4AE0((int)recordMissionNames[D_80112DBC->f0[D_80112DBC->f3F]]);
+    func_800F4AE0(recordMissionNames[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0x5E, 0xFD);
-    func_800F4AE0((int)recordGroupNames[code]);
+    func_800F4AE0(recordGroupNames[code]);
     setOverlayTextBlend(1);
     func_800F33A8(0xFD, 0xFB);
     t = r->lastFrames[D_80112DBC->f0[D_80112DBC->f3F]];
     func_800F4B40(D_800CC818, t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     func_800F33A8(0xAF, 0x11A);
-    func_800F4AE0((int)D_800CC80C, r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
+    func_800F4AE0(D_800CC80C, r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0xAF, 0x12F);
-    func_800F4AE0((int)D_800CC80C, r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
+    func_800F4AE0(D_800CC80C, r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
     selectOverlayFont(8);
     setOverlayTextBlend(2);
     func_800F33A8(0x91, 0x167);
@@ -3495,7 +3494,7 @@ void stepAudioMeter(void)
     func_800F33A8(0x66, 0x90);
     func_800F4B40(D_800CC834, OVL2_SND->f8);
     func_800F33A8(0x7C, 0x90);
-    func_800F4AE0((int)D_8010A568[OVL2_SND->f8]);
+    func_800F4AE0(D_8010A568[OVL2_SND->f8]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
     func_800F33A8(200, 0x18A);
@@ -5190,26 +5189,26 @@ void func_800E1F94(int a, int b)
     s1 = b;
     if (func_800E42AC(a & 0xFF, s1)) {
         func_800F33A8(0x60, 0x11C);
-        func_800F4AE0((int)saveMissionLabel(s1));
+        func_800F4AE0(saveMissionLabel(s1));
         func_800F33A8(0x60, 0x135);
-        func_800F4AE0((int)D_800CC914);
+        func_800F4AE0(D_800CC914);
         func_800F33A8(0x8E, 0x135);
-        func_800F4AE0((int)saveDifficultyLabel(s1));
+        func_800F4AE0(saveDifficultyLabel(s1));
         func_800F33A8(0x60, 0x145);
-        func_800F4AE0((int)D_800CC91C);
+        func_800F4AE0(D_800CC91C);
         func_800F33A8(0x8E, 0x145);
-        func_800F4AE0((int)func_800E43B4(s1));
+        func_800F4AE0(func_800E43B4(s1));
         func_800F33A8(0x60, 0x155);
-        func_800F4AE0((int)D_800CC924);
+        func_800F4AE0(D_800CC924);
         func_800F33A8(0x8E, 0x155);
-        func_800F4AE0((int)saveFactionLabel(s1));
+        func_800F4AE0(saveFactionLabel(s1));
         func_800F33A8(0x60, 0x165);
-        func_800F4AE0((int)D_800CC92C);
+        func_800F4AE0(D_800CC92C);
         func_800F33A8(0x8E, 0x165);
-        func_800F4AE0((int)shortDifficultyLabel(s1));
+        func_800F4AE0(shortDifficultyLabel(s1));
     } else {
         func_800F33A8(0x8C, 0x141);
-        func_800F4AE0((int)D_800CC934);
+        func_800F4AE0(D_800CC934);
     }
 }
 
@@ -5967,15 +5966,15 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText02)
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText01);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText00);
 
-int func_800E425C(int a)
+char *func_800E425C(int a)
 {
     if (a == 0) {
-        return (int)OVL2_DF0->f2F8 + 8;
+        return OVL2_DF0->f2F8->name;
     }
     if (a >= 4) {
-        return (int)D_800CCDB4;
+        return D_800CCDB4;
     }
-    return (int)OVL2_DF0->f2EC[a - 1] + 8;
+    return OVL2_DF0->f2EC[a - 1]->name;
 }
 
 int func_800E42AC(int idx, int sh)
@@ -7056,7 +7055,7 @@ void func_800E6A6C(int a, int b)
         func_800F4AE0(func_800E425C(1));
     } else {
         func_800F33D0(0x40, 0x40, 0x40);
-        func_800F4AE0((int)D_800CCE40);
+        func_800F4AE0(D_800CCE40);
     }
     if (b == 0) {
         func_800F33A8(0x51, 0x10B);
@@ -7068,7 +7067,7 @@ void func_800E6A6C(int a, int b)
         func_800F4AE0(func_800E425C(2));
     } else {
         func_800F33D0(0x40, 0x40, 0x40);
-        func_800F4AE0((int)D_800CCE40);
+        func_800F4AE0(D_800CCE40);
     }
     if (b == 0) {
         func_800F33A8(0x51, 0x140);
@@ -7080,7 +7079,7 @@ void func_800E6A6C(int a, int b)
         func_800F4AE0(func_800E425C(3));
     } else {
         func_800F33D0(0x40, 0x40, 0x40);
-        func_800F4AE0((int)D_800CCE40);
+        func_800F4AE0(D_800CCE40);
     }
 }
 
@@ -7111,26 +7110,26 @@ void func_800E6C4C(u8 a, u8 b, int c)
     one = 1;
     if (c != one && (mask & (one << a))) {
         func_800F33A8(0x5E, 0x126);
-        func_800F4AE0((int)saveMissionLabel(a));
+        func_800F4AE0(saveMissionLabel(a));
         func_800F33A8(0x5E, 0x13D);
-        func_800F4AE0((int)D_800CCE50);
+        func_800F4AE0(D_800CCE50);
         func_800F33A8(0x8C, 0x13D);
-        func_800F4AE0((int)saveDifficultyLabel(a));
+        func_800F4AE0(saveDifficultyLabel(a));
         func_800F33A8(0x5E, 0x14E);
-        func_800F4AE0((int)D_800CCE58);
+        func_800F4AE0(D_800CCE58);
         func_800F33A8(0x8C, 0x14E);
-        func_800F4AE0((int)func_800E43B4(a));
+        func_800F4AE0(func_800E43B4(a));
         func_800F33A8(0x5E, 0x160);
-        func_800F4AE0((int)D_800CCE60);
+        func_800F4AE0(D_800CCE60);
         func_800F33A8(0x8C, 0x161);
-        func_800F4AE0((int)saveFactionLabel(a));
+        func_800F4AE0(saveFactionLabel(a));
         func_800F33A8(0x5E, 0x171);
-        func_800F4AE0((int)D_800CCE68);
+        func_800F4AE0(D_800CCE68);
         func_800F33A8(0x8C, 0x171);
-        func_800F4AE0((int)shortDifficultyLabel(b));
+        func_800F4AE0(shortDifficultyLabel(b));
     } else {
         func_800F33A8(0x8C, 0x14B);
-        func_800F4AE0((int)D_800CCE48);
+        func_800F4AE0(D_800CCE48);
     }
 }
 

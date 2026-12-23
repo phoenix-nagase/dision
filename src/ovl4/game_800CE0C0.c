@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/resident.h"
 #include "ovl4/functions.h"
 #include "ovl4/variables.h"
 #include "psyq/libgpu.h"
@@ -378,7 +379,6 @@ Ovl4Text *D_800D1544 = 0;
 Ovl4Buffers *D_800D1548 = 0;
 extern u_long overlayTim[];
 extern void *func_80027410(int);
-extern void uploadTim(u_long *);
 extern void func_800CDEFC(void);
 extern char *strcpy(char *, const char *);
 

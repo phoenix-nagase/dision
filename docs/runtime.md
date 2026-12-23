@@ -3381,3 +3381,23 @@ The clear routines at 80127338 and 800A972C build packets at 801C9D00
 and 800CA308 respectively. Each reserves a tag and up to eight command
 words. A separate four-word packet at offset 0x28 restores the drawing
 area and offset. The intervening word has no established owner.
+
+## Resident calls from overlays
+
+The movie request at 8011C260 passes the fields at CC, D4 and D0 in
+that order, then the flag 0x2000 and a completion callback. The callback
+ignores the status argument and sets the byte at A0. It has no result.
+
+The position query at 8002CA2C has two outputs. A non-null argument
+receives the current position even for a zero-length range. The return
+value is the fraction of the range traversed, clamped to 0 through 4096.
+Overlay 2 uses the position to accumulate signed deltas at graphics state
+offset 1CC and keeps the previous sample at 1D0.
+
+The resident and overlay 2 draw paths share three record strides. Plain
+records use 0x38 bytes and stop at a negative level of detail. Multipart
+records use 0xA0 bytes. Far records use 0x14 bytes and stop at a null
+model. The scratchpad starts with the ordering table and packet cursor.
+In overlay 2 the call to 8002D3F4 reads graphics state offsets 8 and 274,
+then reloads the state pointer to store the returned cursor. These fields
+are 32-bit guest addresses. Host code must translate them before use.
