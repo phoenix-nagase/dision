@@ -152,8 +152,8 @@ void func_8004DC38(void)
         q->f1D = 0;
         q->f1E = 0;
         q->f38 = 0;
-        q->f3E = 0;
-        q->f64 = 0;
+        q->actionPhase = 0;
+        q->steeringPhase = 0;
         D_800C6FD0[id] &= ~0x100000;
         q->f4 = 0;
         q->f6 = 0;
@@ -183,13 +183,13 @@ void func_8004DC38(void)
             a->f18 = pl->f18;
             a->f38 = pl->f38;
             a->f20.vz = pl->f38.vz;
-            q->f3D = 0x13;
+            q->requestedActionId = 0x13;
             break;
         }
         case 5:
         case 6:
             *(Unk80071770 *)&o->f8 = *(Unk80071770 *)&D_800BCF00[id].f4;
-            q->f3D = 0x14;
+            q->requestedActionId = 0x14;
             break;
         case 7: {
             Unk800BCE4C *a = D_800BCE5C[id];
@@ -200,9 +200,9 @@ void func_8004DC38(void)
             a->f8.vz += pl->f38.vz * 150;
             a->f18 = pl->f18;
             if (i == 0) {
-                q->f3D = 0x15;
+                q->requestedActionId = 0x15;
             } else {
-                q->f3D = 0x16;
+                q->requestedActionId = 0x16;
             }
             break;
         }
@@ -222,8 +222,8 @@ s32 func_8004E060(void)
             p->f1D = 0;
             p->f1E = 0;
             p->f38 = 0;
-            p->f3D = 0xFF;
-            p->f3C = 0xFF;
+            p->requestedActionId = 0xFF;
+            p->currentActionId = 0xFF;
             p->f0 |= 0x200000;
             p->f1C = c;
         }
@@ -544,15 +544,15 @@ void func_8004ED9C(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[p->f3F];
-    if (p->f3E == 0) {
-        p->f3E = 1;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
     }
     p->f68.f0.vx = o->f8.vx + o->f38.vx;
     p->f68.f0.vy = o->f8.vy + o->f38.vy;
     p->f68.f0.vz = o->f8.vz + o->f38.vz;
     p->f68.f10 = o->f18;
     func_800505DC(arg0, &p->f68.f0);
-    p->f63 = 4;
+    p->requestedSteeringId = 4;
     p->f61 = 4;
 }
 
@@ -561,16 +561,16 @@ void func_8004EE68(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
     Unk800BCE4C *t = D_800BCE5C[p->f3F];
-    if (p->f3E == 0) {
-        p->f3E = 1;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
     }
     transformLocalPoint((Unk80071770 *)&t->f8, &p->f44, &p->f68.f0);
     func_800505DC(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         D_800C6FD0[arg0] |= 0x20;
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
     } else {
-        p->f63 = 4;
+        p->requestedSteeringId = 4;
     }
     if ((~o->f0 & 0x40) && p->f3F == 0) {
         p->f61 = 4;
@@ -583,15 +583,15 @@ void func_8004EF80(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[p->f3F];
-    if (p->f3E == 0) {
-        p->f3E = 1;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
     }
     transformLocalPoint((Unk80071770 *)&o->f8, &p->f44, &p->f68.f0);
     func_800505DC(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
-        p->f63 = 7;
+        p->requestedSteeringId = 7;
     } else {
-        p->f63 = 4;
+        p->requestedSteeringId = 4;
     }
     p->f61 = 5;
 }
@@ -600,12 +600,12 @@ void func_8004F034(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[p->f3F];
-    if (p->f3E == 0) {
-        p->f3E = 1;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
     }
     p->f68.f0 = o->f8;
     func_800505DC(arg0, &p->f68.f0);
-    p->f63 = 4;
+    p->requestedSteeringId = 4;
     p->f61 = 6;
 }
 
@@ -620,14 +620,14 @@ s32 func_8004F0C8(s32 arg0)
     s32 clock;
     s32 a;
 
-    if (p->f3E == 0) {
-        p->f3E = 1;
-        p->f40 = k->fE;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
+        p->actionCounter = k->fE;
         if (D_800BCE60->difficulty >= 2) {
-            p->f40 >>= 1;
+            p->actionCounter >>= 1;
         }
         p->f68.f0.vy = lead->f8.vy;
-    } else if (p->f3E == 1) {
+    } else if (p->actionPhase == 1) {
         p->f3F = 0;
         clock = (u8)D_800BCE54->fC;
         a = clock << 6;
@@ -640,13 +640,13 @@ s32 func_8004F0C8(s32 arg0)
             p->f68.f0.vz += (u32)(cosine * k->f1) << 12;
         }
         func_800505DC(arg0, &p->f68.f0);
-        p->f63 = 4;
+        p->requestedSteeringId = 4;
         p->f61 = 3;
-        if (--p->f40 == 0) {
-            p->f3E = 2;
+        if (--p->actionCounter == 0) {
+            p->actionPhase = 2;
         }
-    } else if (p->f3E == 2) {
-        p->f3E = 3;
+    } else if (p->actionPhase == 2) {
+        p->actionPhase = 3;
         if (r->f0 != 3) {
             if (r->f0 == 1) {
                 s16 v = r->f14;
@@ -659,7 +659,7 @@ s32 func_8004F0C8(s32 arg0)
                 p->f68.f10.vx = 0x800;
                 p->f68.f10.vy = 0;
                 p->f68.f10.vz = v;
-                p->f63 = 0xC;
+                p->requestedSteeringId = 0xC;
             } else if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
                 p->f68.f10.vx = 0x2000;
                 p->f68.f10.vy = 0;
@@ -668,7 +668,7 @@ s32 func_8004F0C8(s32 arg0)
                 } else {
                     p->f68.f10.vz = 0x1000 - o->f18.vz;
                 }
-                p->f63 = 0xC;
+                p->requestedSteeringId = 0xC;
             } else if (k->f0 >= 2 && !(D_800BCE54->fC & 7)) {
                 switch (o->f8.vx & 3) {
                 case 0:
@@ -692,33 +692,33 @@ s32 func_8004F0C8(s32 arg0)
                     p->f68.f10.vz = o->f8.vz & 0x1FFF;
                     break;
                 }
-                p->f63 = 0xF;
+                p->requestedSteeringId = 0xF;
             } else if (k->f0 != 0 && (D_800BCE54->fC & 7) == 1) {
                 switch (o->f8.vx & 3) {
                 case 0:
-                    p->f63 = 0xA;
+                    p->requestedSteeringId = 0xA;
                     break;
                 case 1:
-                    p->f63 = 0xB;
+                    p->requestedSteeringId = 0xB;
                     break;
                 case 2:
-                    p->f63 = 0xD;
+                    p->requestedSteeringId = 0xD;
                     break;
                 case 3:
-                    p->f63 = 0xE;
+                    p->requestedSteeringId = 0xE;
                     break;
                 }
             } else {
                 p->f68.f10.vx = 0x2000;
                 p->f68.f10.vy = 0;
                 p->f68.f10.vz = (rand() & 0x3FFF) - 0x2000;
-                p->f63 = 0xC;
+                p->requestedSteeringId = 0xC;
             }
             p->f61 = 0;
         }
-    } else if (p->f3E == 3) {
+    } else if (p->actionPhase == 3) {
         if (p->f0 & 0x400000) {
-            p->f3D = 0xFF;
+            p->requestedActionId = 0xFF;
         }
     }
 }
@@ -726,16 +726,16 @@ s32 func_8004F0C8(s32 arg0)
 void func_8004F4D8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    if (p->f3E == 0) {
-        p->f3E = 1;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
         p->f68.f0 = p->f44;
         func_800505DC(arg0, &p->f68.f0);
         p->f61 = 0;
     }
     if (p->f0 & 0x2000000) {
-        p->f63 = 5;
+        p->requestedSteeringId = 5;
     } else {
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
     }
 }
 
@@ -756,74 +756,74 @@ s32 func_8004F570(s32 arg0)
     s32 lvl;
     s16 ang;
 
-    if (p->f3E == 0) {
+    if (p->actionPhase == 0) {
         if (k->f0 != 0 && k->f0 != 5 && k->f0 != 2 && k->f0 != 1) {
-            p->f3D = 0xFF;
+            p->requestedActionId = 0xFF;
         }
-        p->f3E = 1;
-        p->f40 = w->f12 + (w->f10 - (w->f1 - 0x16));
+        p->actionPhase = 1;
+        p->actionCounter = w->f12 + (w->f10 - (w->f1 - 0x16));
         if (~D_800C6FD0[arg0] & 0x800000) {
             s32 fl = D_800BD080->fC8[((Unk800BD080_8 *)D_800BD080)->f8[arg0]].f6C;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
-                p->f3E = 0x10;
+                p->actionPhase = 0x10;
             }
         }
         if (p->f1C == 0xA && (D_800BCE54->fC & 3)) {
-            p->f3E = 7;
+            p->actionPhase = 7;
         }
     }
-    p->f40--;
-    if (p->f40 <= 0) {
-        p->f3D = 0xFF;
+    p->actionCounter--;
+    if (p->actionCounter <= 0) {
+        p->requestedActionId = 0xFF;
     }
-    if (p->f3E == 0x10) {
+    if (p->actionPhase == 0x10) {
         o->f5 |= 8;
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
         p->f61 = 0;
         return 0;
     }
-    if (p->f40 > w->f12) {
+    if (p->actionCounter > w->f12) {
         return 0;
     }
     o->f5 |= 8;
-    if (p->f3E == 7) {
+    if (p->actionPhase == 7) {
         p->f68 = *(Unk80071770 *)&D_800BCE5C[0]->f8;
-        p->f63 = 4;
+        p->requestedSteeringId = 4;
         p->f61 = 6;
         return 0;
     }
-    if (p->f3E == 3) {
+    if (p->actionPhase == 3) {
         s32 d = D_800BCE60->difficulty;
 
         if (d == 3) {
-            p->f3E = 1;
+            p->actionPhase = 1;
         } else if (d == 2) {
-            p->f63 = 0;
-            if (p->f66 == 0x3C) {
-                p->f3E = 1;
+            p->requestedSteeringId = 0;
+            if (p->steeringTicks == 0x3C) {
+                p->actionPhase = 1;
             }
         } else if (d == 1) {
-            p->f63 = 0;
-            if (p->f66 == 0x5A) {
-                p->f3E = 1;
+            p->requestedSteeringId = 0;
+            if (p->steeringTicks == 0x5A) {
+                p->actionPhase = 1;
             }
         } else if (d == 0) {
-            p->f63 = 0;
+            p->requestedSteeringId = 0;
         }
     }
-    if (p->f3E == 2 && p->f63 == 0xFF) {
-        p->f63 = 0x32;
+    if (p->actionPhase == 2 && p->requestedSteeringId == 0xFF) {
+        p->requestedSteeringId = 0x32;
         if (p->f1C == 0xA) {
             p->f61 = 1;
         } else {
             p->f61 = 0;
         }
-        p->f3E = 3;
+        p->actionPhase = 3;
     }
-    if (p->f3E == 1) {
-        if (p->f40 <= w->f12) {
-            p->f3E = 2;
+    if (p->actionPhase == 1) {
+        if (p->actionCounter <= w->f12) {
+            p->actionPhase = 2;
             lvl = D_800BCE60->difficulty & 3;
             ang = (rand() & 0x3FFF) - 0x2000;
             if (k->f0 == 1) {
@@ -838,7 +838,7 @@ s32 func_8004F570(s32 arg0)
                 p->f68.f10.vx = 0x800;
                 p->f68.f10.vy = 0;
                 p->f68.f10.vz = v;
-                p->f63 = 0xC;
+                p->requestedSteeringId = 0xC;
                 if (p->f1C == 0xA) {
                     p->f61 = 1;
                 } else {
@@ -867,7 +867,7 @@ s32 func_8004F570(s32 arg0)
                     p->f68.f10.vx = 0;
                     p->f68.f10.vy = 0;
                     p->f68.f10.vz = -o->f18.vz;
-                    p->f63 = 0xC;
+                    p->requestedSteeringId = 0xC;
                     if (p->f1C == 0xA) {
                         p->f61 = 1;
                     } else {
@@ -884,7 +884,7 @@ s32 func_8004F570(s32 arg0)
             p->f68.f10.vx = actorPitchBase[lvl] + (w->f1 << actorPitchShift[lvl]);
             p->f68.f10.vy = 0;
             p->f68.f10.vz = ang;
-            p->f63 = 0xC;
+            p->requestedSteeringId = 0xC;
             if (p->f1C == 0xA) {
                 p->f61 = 1;
             } else {
@@ -897,13 +897,13 @@ s32 func_8004F570(s32 arg0)
 s32 func_8004FB28(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    if (p->f3E == 0) {
-        p->f3E = 1;
-        p->f63 = 0x1E;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
+        p->requestedSteeringId = 0x1E;
     } else if (p->f0 & 0x400000) {
-        p->f3D = 0xFF;
+        p->requestedActionId = 0xFF;
     }
-    if (p->f64 == 0) {
+    if (p->steeringPhase == 0) {
         p->f61 = 2;
     } else {
         p->f61 = 0;
@@ -913,13 +913,13 @@ s32 func_8004FB28(s32 arg0)
 void func_8004FBA4(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    if (p->f3E == 0) {
-        p->f3E = 1;
-        p->f63 = 0x1F;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
+        p->requestedSteeringId = 0x1F;
         return;
     }
     if (p->f0 & 0x400000) {
-        p->f3D = 0xFF;
+        p->requestedActionId = 0xFF;
     }
 }
 
@@ -927,18 +927,18 @@ void func_8004FC04(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
-    if (p->f3E == 0) {
+    if (p->actionPhase == 0) {
         s32 k = D_800BCEF8[arg0].f14->f0;
         if (k == 1 || k == 3) {
-            p->f63 = 0x2B;
+            p->requestedSteeringId = 0x2B;
         } else if (o->f48 == 0x1A) {
-            p->f63 = 0x2A;
+            p->requestedSteeringId = 0x2A;
         } else if (o->f48 == 0x2C) {
-            p->f63 = 0x28;
+            p->requestedSteeringId = 0x28;
         } else {
-            p->f63 = rand() % 3 + 0x28;
+            p->requestedSteeringId = rand() % 3 + 0x28;
         }
-        p->f3E = 1;
+        p->actionPhase = 1;
     }
     p->f61 = 9;
 }
@@ -946,9 +946,9 @@ void func_8004FC04(s32 arg0)
 void func_8004FCF0(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    if (p->f3E == 0) {
-        p->f3E = 1;
-        p->f63 = 0x19;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
+        p->requestedSteeringId = 0x19;
     }
     p->f61 = 9;
 }
@@ -957,10 +957,10 @@ void func_8004FD38(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
-    if (p->f3E == 0) {
-        p->f3E = 1;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
         o->f8.vy -= 0x1000000;
-        p->f63 = 0x1A;
+        p->requestedSteeringId = 0x1A;
     }
     p->f61 = 9;
 }
@@ -969,7 +969,7 @@ s32 func_8004FD9C(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
-    if (p->f3E == 0) {
+    if (p->actionPhase == 0) {
         s32 k = 0;
         s32 n = findLastColorZeroSlot();
         if (n != -1 && D_800BCE5C[n]->f8.vx < 0) {
@@ -981,30 +981,30 @@ s32 func_8004FD9C(s32 arg0)
         o->f18.vx = 0x1000;
         o->f18.vy = 0x2000;
         o->f18.vz = 0;
-        p->f3E = 1;
+        p->actionPhase = 1;
     }
-    if (p->f3E == 1) {
+    if (p->actionPhase == 1) {
         p->f61 = 9;
-        p->f63 = 0x1A;
+        p->requestedSteeringId = 0x1A;
         if (o->f8.vy < -0x1400000) {
-            p->f3E = 2;
+            p->actionPhase = 2;
         }
     }
-    if (p->f3E == 2) {
+    if (p->actionPhase == 2) {
         p->f61 = 0;
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
         if (o->f8.vz < -0x20000000) {
-            p->f3E = 3;
+            p->actionPhase = 3;
             p->f68.f0.vx = o->f8.vx;
             p->f68.f0.vy = -0x19000000;
             p->f68.f0.vz = -0x39000000;
         }
     }
-    if (p->f3E == 3) {
+    if (p->actionPhase == 3) {
         p->f61 = 0;
-        p->f63 = 5;
+        p->requestedSteeringId = 5;
         if (o->f8.vy < -0x19000000) {
-            p->f3E = 4;
+            p->actionPhase = 4;
             func_80054EBC(D_800BCEAC->f148[0]);
         }
     }
@@ -1016,12 +1016,12 @@ void stepHeadingOscillation(s32 arg0)
     Unk800BCE4C *o = D_800BCE5C[arg0];
     Unk800BCE4C *t = D_800BCE5C[p->f3F];
 
-    if (p->f3E == 0) {
-        p->f3E = 1;
-        p->f63 = 4;
+    if (p->actionPhase == 0) {
+        p->actionPhase = 1;
+        p->requestedSteeringId = 4;
         p->f61 = 0;
     }
-    if (p->f3E == 1) {
+    if (p->actionPhase == 1) {
         p->f68.f0 = t->f8;
         if (p->f88 > 0x2000) {
             s32 s = angleSinTable[((u32)D_800BCE54->fC << 7) & 0x3FFF];
@@ -1041,55 +1041,55 @@ void stepHeadingOscillation(s32 arg0)
 void func_800500EC(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    if (p->f3E == 0) {
-        p->f63 = 0x1B;
+    if (p->actionPhase == 0) {
+        p->requestedSteeringId = 0x1B;
         p->f61 = 9;
-        p->f3E = 1;
+        p->actionPhase = 1;
     }
 }
 
 void func_80050134(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    if (p->f3E == 0) {
+    if (p->actionPhase == 0) {
         p->f80.vx = 0;
         p->f80.vy = 0;
         p->f80.vz = 0;
-        p->f3E = 1;
+        p->actionPhase = 1;
     }
     p->f61 = 8;
-    p->f63 = 0;
+    p->requestedSteeringId = 0;
 }
 
 void func_80050184(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    s32 v = p->f3E;
+    s32 v = p->actionPhase;
     if (v == 0) {
         s32 m = D_800BCE60->f38C;
-        p->f63 = 0x32;
+        p->requestedSteeringId = 0x32;
         if (m == 7) {
-            p->f40 = 0x96;
+            p->actionCounter = 0x96;
         } else if (m == 0x1F) {
-            p->f40 = 0x168;
+            p->actionCounter = 0x168;
         } else if (m == 0x29) {
             if (arg0 == 2) {
-                p->f40 = 0xF0;
+                p->actionCounter = 0xF0;
             } else {
-                p->f40 = 0x1A4;
+                p->actionCounter = 0x1A4;
             }
         } else if (m == 0x32) {
-            p->f40 = 0xD2;
+            p->actionCounter = 0xD2;
         } else {
-            p->f40 = 0x28;
+            p->actionCounter = 0x28;
         }
-        p->f3E = 1;
+        p->actionPhase = 1;
     } else if (v == 1) {
-        if (p->f40 == 0) {
-            p->f3E = 2;
+        if (p->actionCounter == 0) {
+            p->actionPhase = 2;
         }
     } else if (v == 2) {
-        p->f63 = 0x34;
+        p->requestedSteeringId = 0x34;
         p->f68.f0.vy = 0;
         p->f68.f0.vx = 0;
         if (D_800BCE60->f38C == 0x1F) {
@@ -1097,41 +1097,41 @@ void func_80050184(s32 arg0)
         } else {
             p->f68.f0.vz = 0x800000;
         }
-        p->f3E = 3;
+        p->actionPhase = 3;
     } else if (p->f0 & 0x400000) {
-        p->f3D = 0xFF;
+        p->requestedActionId = 0xFF;
         D_800BCEF8[arg0].stepIndex = -1;
     }
     p->f61 = 9;
-    if (p->f40 > 0) {
-        p->f40--;
+    if (p->actionCounter > 0) {
+        p->actionCounter--;
     }
 }
 
 void func_800502D4(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    s32 v = p->f3E;
+    s32 v = p->actionPhase;
     if (v == 0) {
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
         if (D_800BCE54->f4 & 0x800) {
-            p->f40++;
+            p->actionCounter++;
         }
-        if (p->f40 > 0x96) {
-            p->f3E = 1;
+        if (p->actionCounter > 0x96) {
+            p->actionPhase = 1;
         }
     } else if (v == 1) {
-        p->f63 = 0xC;
+        p->requestedSteeringId = 0xC;
         p->f68.f10.vz = 0x800;
         p->f68.f10.vx = 0x400;
         p->f68.f10.vy = 0;
-        p->f3E = 2;
+        p->actionPhase = 2;
     } else if (v == 2) {
         if (p->f0 & 0x400000) {
-            p->f3E = 3;
+            p->actionPhase = 3;
         }
     } else if (v == 3) {
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
     }
     if (D_800BCE54->f4 & 0x800) {
         Unk800BCF24 *e = (Unk800BCF24 *)D_800C6ED0[arg0];
@@ -1167,22 +1167,22 @@ void func_800502D4(s32 arg0)
 void func_80050534(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    s32 v = p->f3E;
+    s32 v = p->actionPhase;
     if (v == 0) {
-        p->f63 = 0;
-        p->f3E = 1;
+        p->requestedSteeringId = 0;
+        p->actionPhase = 1;
     } else if (v == 1) {
-        p->f63 = 0xC;
+        p->requestedSteeringId = 0xC;
         p->f68.f10.vz = -0x800;
         p->f68.f10.vx = 0x800;
         p->f68.f10.vy = 0;
-        p->f3E = 2;
+        p->actionPhase = 2;
     } else if (v == 2) {
         if (p->f0 & 0x400000) {
-            p->f3E = 3;
+            p->actionPhase = 3;
         }
     } else if (v == 3) {
-        p->f63 = 0;
+        p->requestedSteeringId = 0;
     }
     p->f61 = 8;
 }
@@ -1225,8 +1225,8 @@ void func_80050690(s32 arg0, VECTOR *arg1)
 void func_800506F8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    p->f3D = 0;
-    p->f63 = 0;
+    p->requestedActionId = 0;
+    p->requestedSteeringId = 0;
 }
 
 s32 func_80050720(s32 arg0)
@@ -1234,7 +1234,7 @@ s32 func_80050720(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 k = p->f60;
     if (k == 0xFF) {
-        p->f3D = 0;
+        p->requestedActionId = 0;
         p->f3F = k;
         p->f44 = p->f20;
         if (p->f0 & 0x2000000) {
@@ -1244,33 +1244,33 @@ s32 func_80050720(s32 arg0)
         if (p->f60 == k) {
             return 1;
         }
-        p->f3D = 1;
+        p->requestedActionId = 1;
         p->f44.vz = 0;
         p->f44.vy = 0;
         p->f44.vx = 0;
         p->f3F = p->f60;
         return 1;
     }
-    if (p->f3C == 0) {
+    if (p->currentActionId == 0) {
         return 1;
     }
-    if (p->f3C == 1) {
+    if (p->currentActionId == 1) {
         if (!(p->f0 & 0x1000000)) {
             if (p->fA0 < D_800BCEF8[arg0].f1C->f8) {
-                p->f3D = 4;
+                p->requestedActionId = 4;
             }
             return 1;
         }
-    } else if (p->f3C == 4) {
+    } else if (p->currentActionId == 4) {
         if (!(p->f0 & 0x1000000)) {
             if (D_800BCEF8[arg0].f1C->f8 < p->fA0) {
-                p->f3D = 1;
+                p->requestedActionId = 1;
             }
             return 1;
         }
     }
     p->f60 = func_800464B0(arg0);
-    p->f3D = 0;
+    p->requestedActionId = 0;
     p->f3F = 0xFF;
     p->f44 = p->f20;
     return 1;
@@ -1286,7 +1286,7 @@ s32 func_800508D0(s32 arg0)
         p->f1C = 0xFF;
         return 0;
     }
-    if (p->f1C == 4 && p->f3C == 2 && (p->f0 & 0x2000000) && p->f3F == t) {
+    if (p->f1C == 4 && p->currentActionId == 2 && (p->f0 & 0x2000000) && p->f3F == t) {
         return 1;
     }
     if (!(p->f0 & 0x1000000)) {
@@ -1303,26 +1303,26 @@ s32 func_800508D0(s32 arg0)
                     return 1;
                 }
             }
-            p->f3D = 1;
+            p->requestedActionId = 1;
             p->f44.vx = 0;
             p->f44.vy = 0;
             p->f44.vz = 0;
             p->f3F = p->f60;
             return 1;
         }
-        if (p->f3C == 1) {
+        if (p->currentActionId == 1) {
             if (p->fA0 < D_800BCEF8[arg0].f1C->f8) {
-                p->f3D = 4;
+                p->requestedActionId = 4;
             }
             return 1;
         }
-        if (p->f3C == 4) {
+        if (p->currentActionId == 4) {
             if (D_800BCEF8[arg0].f1C->f8 < p->fA0) {
-                p->f3D = 1;
+                p->requestedActionId = 1;
             }
             return 1;
         }
-        if (p->f3C == 2) {
+        if (p->currentActionId == 2) {
             return 1;
         }
     }
@@ -1335,9 +1335,9 @@ void func_80050AC0(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     p->f3F = p->f1F;
-    if (p->f3D != 2) {
+    if (p->requestedActionId != 2) {
         s32 k = p->f1C;
-        p->f3D = 2;
+        p->requestedActionId = 2;
         if (k == 2) {
             p->f44.vx = 0;
             p->f44.vy = ((rand() & 0x1FF) - 0x100) << 7;
@@ -1367,7 +1367,7 @@ s32 func_80050BB4(s32 arg0)
     D_800C6FD0[arg0] |= 0x10000;
     n = p->f38;
     if (n == 0) {
-        p->f3D = 1;
+        p->requestedActionId = 1;
         p->f44.vx = 0;
         p->f44.vy = 0;
         p->f3F = p->f1F;
@@ -1382,29 +1382,29 @@ s32 func_80050BB4(s32 arg0)
         return 1;
     }
     if (n == D_800BCEF8[arg0].f18->f14) {
-        p->f3D = 0;
+        p->requestedActionId = 0;
         p->f44 = D_800BCE5C[0]->f8;
         p->f38++;
         return 1;
     }
-    if (p->f3C == 1) {
+    if (p->currentActionId == 1) {
         if (p->fA0 < D_800BCEF8[arg0].f1C->f8) {
-            p->f3D = 4;
+            p->requestedActionId = 4;
         }
         p->f38++;
         return 1;
     }
-    if (p->f3C == 4) {
+    if (p->currentActionId == 4) {
         if (D_800BCEF8[arg0].f1C->f8 < p->fA0) {
-            p->f3D = 1;
+            p->requestedActionId = 1;
         }
         p->f38++;
         return 1;
     }
-    if (p->f3C == 0) {
+    if (p->currentActionId == 0) {
         return 1;
     }
-    p->f3D = 1;
+    p->requestedActionId = 1;
     p->f44.vx = 0;
     p->f44.vy = 0;
     p->f3F = p->f1F;
@@ -1435,7 +1435,7 @@ s32 func_80050DE8(s32 arg0)
     o = D_800BCE5C[arg0];
     pl = D_800BCE5C[0];
     if (o->f48 == 0x2C && pl->f4E < 0) {
-        p->f63 = 0x32;
+        p->requestedSteeringId = 0x32;
         p->f61 = 9;
         return 0;
     }
@@ -1449,7 +1449,7 @@ s32 func_80050DE8(s32 arg0)
             }
             break;
         case 2:
-            if (p->f66 >= e->f4) {
+            if (p->steeringTicks >= e->f4) {
                 p->f0 = arg0 | 0x400000;
             }
             break;
@@ -1460,21 +1460,21 @@ s32 func_80050DE8(s32 arg0)
     }
     p->f38++;
     func_80050FA8(p, &tbl[p->f38]);
-    if (p->f63 == 0xFF) {
-        p->f1C = p->f63;
+    if (p->requestedSteeringId == 0xFF) {
+        p->f1C = p->requestedSteeringId;
         return 0;
     }
     p->f0 &= ~0x400000;
 end:
-    p->f3D = 0xD;
+    p->requestedActionId = 0xD;
     return 1;
 }
 
 s32 func_80050FA8(Unk800BCEC0 *arg0, Unk80050FA8 *arg1)
 {
-    arg0->f63 = arg1->f1;
+    arg0->requestedSteeringId = arg1->f1;
     arg0->f68 = arg1->f8;
-    if (arg0->f63 == 0x32 || arg0->f63 == 0x33) {
+    if (arg0->requestedSteeringId == 0x32 || arg0->requestedSteeringId == 0x33) {
         arg0->f61 = 9;
     } else {
         arg0->f61 = 0;
@@ -1543,8 +1543,8 @@ s32 func_80051010(s32 arg0)
     o->f18.vx = a->fC + dx * f / 8;
     o->f18.vy = a->fE + dy * f / 8;
     o->f18.vz = a->f10 + dz * f / 8;
-    p->f3D = 0xD;
-    p->f63 = 8;
+    p->requestedActionId = 0xD;
+    p->requestedSteeringId = 8;
     p->f61 = 9;
     p->f38++;
     return 1;
@@ -1555,19 +1555,19 @@ s32 func_80051304(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 k = D_800BCEF8[arg0].f14->f0;
     if (k == 7) {
-        p->f3D = 0xE;
+        p->requestedActionId = 0xE;
     } else if (k == 8) {
-        p->f3D = 0xF;
+        p->requestedActionId = 0xF;
     } else if (k == 6) {
         if (D_800BCE60->f38C == 0x1C) {
-            p->f3D = 0x10;
+            p->requestedActionId = 0x10;
             p->f3F = p->f1F;
         } else if (D_800BCE60->f38C == 0x24) {
-            p->f3D = 0x11;
+            p->requestedActionId = 0x11;
             p->f3F = p->f1F;
         }
     } else if (D_800BCE60->f38C == 6 || D_800BCE60->f38C == 0x37) {
-        p->f3D = 0x12;
+        p->requestedActionId = 0x12;
         p->f3F = p->f1F;
     }
 }
@@ -1575,7 +1575,7 @@ s32 func_80051304(s32 arg0)
 s32 func_800513D8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    s32 v = p->f3D;
+    s32 v = p->requestedActionId;
     if (v == 0xFF) {
         p->f1C = v;
         return 0;
