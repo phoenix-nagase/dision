@@ -4839,9 +4839,168 @@ void func_8007DFC4(s32 a, s32 b, s32 c, s32 d)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E1CC);
+/* A replay pose packs each signed angle and position into one word. */
+struct ReplayAxis {
+    signed int angle : 12;
+    signed int position : 20;
+};
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007E2B0);
+struct ObjectPoseMessage {
+    unsigned size : 4;
+    unsigned group : 3;
+    unsigned op : 2;
+    unsigned slot : 6;
+    struct ReplayAxis x, y, z;
+};
+
+void func_8007E1CC(s32 op, s32 slot, s32 *pose)
+{
+    Unk80071770 *src = (Unk80071770 *)pose;
+    struct ObjectPoseMessage *h = (struct ObjectPoseMessage *)reserveObjectMessage(4);
+    s32 ax, ay, az;
+    s32 px, py, pz;
+
+    if (op != 0)
+        return;
+    h->size = 4;
+    h->group = 1;
+    h->op = 0;
+    h->slot = slot;
+
+    ax = src->f10.vx >> 2;
+    ay = src->f10.vy >> 2;
+    az = src->f10.vz >> 2;
+    px = src->f0.vx >> 12;
+    py = src->f0.vy >> 12;
+    pz = src->f0.vz >> 12;
+
+    h->x.angle = ax;
+    h->x.position = px;
+    h->y.angle = ay;
+    h->y.position = py;
+    h->z.angle = az;
+    h->z.position = pz;
+}
+
+typedef struct {
+    unsigned size : 4;
+    unsigned group : 3;
+    unsigned opcode : 2;
+    unsigned slot : 7;
+    u16 param;
+} ParticleHeader;
+
+typedef struct {
+    unsigned size : 4;
+    unsigned group : 3;
+    unsigned opcode : 2;
+    unsigned slot : 7;
+    u16 param;
+    struct ReplayAxis x, y, z;
+} ParticleUpdate;
+
+typedef struct {
+    unsigned size : 4;
+    unsigned group : 3;
+    unsigned opcode : 2;
+    unsigned slot : 7;
+    s16 vx, vy, vz;
+    struct ReplayAxis x, y, z;
+    s32 kind;
+} ParticleLaunch;
+
+void func_8007E2B0(int op, void *slot, int first, int second, int kind)
+{
+    switch (op) {
+    case 0: {
+        ParticleLaunch *h;
+        Unk80071770 *src;
+        s32 ax, ay, az;
+        VECTOR *vel;
+        s32 x, y, z;
+
+        h = (ParticleLaunch *)reserveObjectMessage(6);
+        h->kind = kind;
+        h->size = 6;
+        h->group = 2;
+        h->opcode = 0;
+        h->slot = (u32)slot;
+
+        vel = (VECTOR *)second;
+        x = vel->vx >> 6;
+        y = vel->vy >> 6;
+        z = vel->vz >> 6;
+        h->vx = x;
+        h->vy = y;
+        h->vz = z;
+
+        src = (Unk80071770 *)first;
+        x = src->f0.vx >> 12;
+        y = src->f0.vy >> 12;
+        z = src->f0.vz >> 12;
+        ax = src->f10.vx >> 2;
+        ay = src->f10.vy >> 2;
+        az = src->f10.vz >> 2;
+
+        h->x.angle = ax;
+        h->x.position = x;
+        h->y.angle = ay;
+        h->y.position = y;
+        h->z.angle = az;
+        h->z.position = z;
+        break;
+    }
+    case 1: {
+        ParticleHeader *h;
+
+        h = (ParticleHeader *)reserveObjectMessage(1);
+        h->size = 1;
+        h->group = 2;
+        h->opcode = 1;
+        h->slot = (u32)slot;
+        break;
+    }
+    case 2: {
+        ParticleUpdate *h;
+        Unk80071770 *src;
+        s32 ax, ay, az;
+        s32 px, py, pz;
+
+        h = (ParticleUpdate *)reserveObjectMessage(4);
+        h->size = 4;
+        h->group = 2;
+        h->opcode = 2;
+        h->slot = (u32)slot;
+        h->param = first;
+
+        src = (Unk80071770 *)second;
+        ax = src->f10.vx >> 2;
+        ay = src->f10.vy >> 2;
+        az = src->f10.vz >> 2;
+        px = src->f0.vx >> 12;
+        py = src->f0.vy >> 12;
+        pz = src->f0.vz >> 12;
+
+        h->x.angle = ax;
+        h->x.position = px;
+        h->y.angle = ay;
+        h->y.position = py;
+        h->z.angle = az;
+        h->z.position = pz;
+        break;
+    }
+    case 3: {
+        ParticleHeader *h;
+
+        h = (ParticleHeader *)reserveObjectMessage(1);
+        h->size = 1;
+        h->group = 2;
+        h->opcode = 3;
+        h->slot = (u32)slot;
+        break;
+    }
+    }
+}
 
 struct BF_8007E530 {
     unsigned int f0 : 4;
@@ -5008,12 +5167,6 @@ void func_8007E968(void *a0)
 {
     func_8007E2B0(3, a0, 0, 0, 0);
 }
-
-/* A replay pose packs each signed angle and position into one word. */
-struct ReplayAxis {
-    signed int angle : 12;
-    signed int position : 20;
-};
 
 void func_8007E998(int *message, char *records)
 {

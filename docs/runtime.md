@@ -2574,13 +2574,25 @@ returns 6. All other primary values return 0 on that path.
 
 ### Replay records and motion messages
 
-The particle message at 8007E998 selects one of four commands with
-bits 7 and 8, and a slot with bits 9 through 15. Commands zero and
-two carry signed angles in the low 12 bits of each axis word and
-signed positions in the upper 20. Multiply them by 4 and 4096
-respectively. Command zero also scales three velocity halfwords by
-64. Its callee reads the rotation 16 bytes after the position, so
-pass a complete pose to it. Commands one and three use only the slot.
+The group 1 writer at `8007E1CC` reserves four words before checking the operation. Operation zero
+writes a six-bit slot starting at bit 9, followed by X, Y and Z. Each
+axis stores an arithmetic right shift of the angle by two in the low 12
+bits and of the position by twelve in the high 20. Sign-extend each field
+independently on playback. The unused header bits may retain old values.
+
+The group 2 writer at `8007E2B0` uses a seven-bit slot. A launch
+occupies six words. Velocity X,
+Y and Z occupy signed halfwords at offsets 2, 4 and 6, in units of 64.
+The pose begins at offset 8 and the final word holds the kind. Operation
+2 uses four words, with a parameter at offset 2 and the pose at offset 4.
+Operations 1 and 3 use just the header word. Only the low seven bits of
+the slot argument are consumed. Two other argument words carry addresses
+or scalar values depending on the operation. Preserve that distinction
+when moving to wider host pointers.
+
+The particle reader at `8007E998` selects the command with bits 7
+and 8. It rescales angles by 4 and positions by 4096. Its callee
+reads rotation 16 bytes after position, so pass a complete pose.
 
 The object copy at `8007E6D8` always replaces the first word. Bit 14 of that
 word enables copying the state word and three coordinates. The last three
