@@ -4,7 +4,7 @@
 extern int spuReverbStarts[];
 extern int D_800B47EC;
 extern int D_800B47E0;
-extern SpuTransferCallbackProc volatile D_800B47FC;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
 extern int D_800B474C;
 extern int _SpuIsInAllocateArea_(u32);
@@ -37,9 +37,9 @@ long SpuClearReverbWorkArea(long mode)
         restoreMode = 1;
     }
     more = 1;
-    if (D_800B47FC) {
-        savedCallback = D_800B47FC;
-        D_800B47FC = 0;
+    if (spuTransferCallback) {
+        savedCallback = spuTransferCallback;
+        spuTransferCallback = 0;
     }
     do {
         chunk = 0x400;
@@ -57,7 +57,7 @@ long SpuClearReverbWorkArea(long mode)
     if (restoreMode)
         D_800B47E0 = old;
     if (savedCallback) {
-        D_800B47FC = savedCallback;
+        spuTransferCallback = savedCallback;
     }
     return 0;
 }

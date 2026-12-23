@@ -2139,7 +2139,7 @@
 }
 },
 {
-"name": "func_8012B3D0",
+"name": "cdDispatchInterrupts",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -25130,7 +25130,7 @@
 }
 },
 {
-"name": "func_800A4B48",
+"name": "cdDispatchInterrupts",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {

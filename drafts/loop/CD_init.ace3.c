@@ -11,11 +11,11 @@ extern int D_800B6260;
 extern int D_800B625C;
 extern int D_800B6268;
 extern int D_800B626C;
-extern volatile unsigned int *D_800B6530;
-extern volatile unsigned char D_800B6538[3];
-extern volatile unsigned char *D_800B6520;
-extern volatile unsigned char *D_800B6528;
-extern volatile unsigned char *D_800B652C;
+extern volatile unsigned int *cdCommonDelay;
+extern volatile unsigned char cdInterruptStatus[3];
+extern volatile unsigned char *cdReg0;
+extern volatile unsigned char *cdReg2;
+extern volatile unsigned char *cdReg3;
 extern char D_80024DF4[];
 extern char D_80024E00[];
 extern char D_800B653C[];
@@ -25,7 +25,7 @@ extern int puts(const char *);
 extern int printf(const char *, ...);
 extern int CD_cw(int, int, int, int);
 extern int CD_sync(int, int);
-extern void func_800A4B48(void);
+extern void cdDispatchInterrupts(void);
 extern int InterruptCallback(int, void *);
 
 int CD_init(void)
@@ -39,19 +39,19 @@ int CD_init(void)
     D_800B626C = 0;
     D_800B6268 = 0;
     ResetCallback();
-    InterruptCallback(2, func_800A4B48);
-    *D_800B6520 = 1;
-    while ((*D_800B652C & 7) != 0) {
-        *D_800B6520 = 1;
-        *D_800B652C = 7;
-        *D_800B6528 = 7;
+    InterruptCallback(2, cdDispatchInterrupts);
+    *cdReg0 = 1;
+    while ((*cdReg3 & 7) != 0) {
+        *cdReg0 = 1;
+        *cdReg3 = 7;
+        *cdReg2 = 7;
     }
-    D_800B6538[2] = 0;
-    D_800B6538[1] = D_800B6538[2];
-    D_800B6538[0] = 2;
-    *D_800B6520 = 0;
-    *D_800B652C = 0;
-    *D_800B6530 = 0x1325;
+    cdInterruptStatus[2] = 0;
+    cdInterruptStatus[1] = cdInterruptStatus[2];
+    cdInterruptStatus[0] = 2;
+    *cdReg0 = 0;
+    *cdReg3 = 0;
+    *cdCommonDelay = 0x1325;
     CD_cw(1, 0, 0, 0);
     if (D_800B6268 & 0x10) {
         CD_cw(1, 0, 0, 0);

@@ -9,8 +9,8 @@
 
 extern int D_800B6260;
 extern int D_800B625C;
-extern volatile unsigned char D_800B6538[3];
-extern volatile unsigned char *D_800B6520;
+extern volatile unsigned char cdInterruptStatus[3];
+extern volatile unsigned char *cdReg0;
 extern char D_800C7EC8[8];
 extern char D_800C7EC0[8];
 extern char D_800C7ED0[8];
@@ -40,29 +40,29 @@ int CD_ready(int mode, char *result)
         r = 0;
         if (D_800C7ED8 < VSync(-1) || D_800C7EDC++ > 0x3C0000) {
             puts(D_80024D00);
-            printf(D_80024D10, D_800B6300[D_800B6538[0]], D_800B6280[D_800B6279], D_800C7EE0, D_800B6300[D_800B6538[1]]);
+            printf(D_80024D10, D_800B6300[cdInterruptStatus[0]], D_800B6280[D_800B6279], D_800C7EE0, D_800B6300[cdInterruptStatus[1]]);
             CD_flush();
             r = -1;
         }
         if (r)
             return r;
         if (CheckCallback()) {
-            st = *D_800B6520 & 3;
+            st = *cdReg0 & 3;
             while ((fl = func_800A34B8()) != 0) {
                 if (fl & 4) {
                     if (D_800B6260)
-                        ((void (*)(int, char *))D_800B6260)(D_800B6538[1], D_800C7EC8);
+                        ((void (*)(int, char *))D_800B6260)(cdInterruptStatus[1], D_800C7EC8);
                 }
                 if (fl & 2) {
                     if (D_800B625C)
-                        ((void (*)(int, char *))D_800B625C)(D_800B6538[0], D_800C7EC0);
+                        ((void (*)(int, char *))D_800B625C)(cdInterruptStatus[0], D_800C7EC0);
                 }
             }
-            *D_800B6520 = st;
+            *cdReg0 = st;
         }
-        r = D_800B6538[2];
+        r = cdInterruptStatus[2];
         if (r) {
-            D_800B6538[2] = 0;
+            cdInterruptStatus[2] = 0;
             if (result) {
                 s = D_800C7ED0;
                 d = result;
@@ -71,9 +71,9 @@ int CD_ready(int mode, char *result)
             }
             return r;
         }
-        r = D_800B6538[1];
+        r = cdInterruptStatus[1];
         if (r) {
-            D_800B6538[1] = 0;
+            cdInterruptStatus[1] = 0;
             if (result) {
                 s = D_800C7EC8;
                 d = result;

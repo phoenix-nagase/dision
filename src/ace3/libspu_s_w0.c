@@ -4,7 +4,7 @@
 extern int D_800B47E0;
 extern unsigned short D_800B47DC;
 extern int D_800B47EC;
-extern SpuTransferCallbackProc volatile D_800B47FC;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
 extern int D_800B474C;
 extern int _spu_t(int, ...);
@@ -29,9 +29,9 @@ u32 SpuWrite0(u32 size)
     }
     more = 1;
     addr = D_800B47DC << D_800B47EC;
-    if (D_800B47FC) {
-        savedCallback = D_800B47FC;
-        D_800B47FC = 0;
+    if (spuTransferCallback) {
+        savedCallback = spuTransferCallback;
+        spuTransferCallback = 0;
     }
     total = 0;
     do {
@@ -55,6 +55,6 @@ u32 SpuWrite0(u32 size)
     if (restoreMode)
         D_800B47E0 = saved;
     if (savedCallback)
-        D_800B47FC = savedCallback;
+        spuTransferCallback = savedCallback;
     return total;
 }

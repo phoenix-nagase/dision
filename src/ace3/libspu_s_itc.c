@@ -10,7 +10,7 @@
 #include "sdk_internal.h"
 
 extern int D_800B474C;   /* _spu_EVdma */
-extern int D_800B47F8;   /* _spu_inTransfer */
+extern int spuTransferComplete;
 extern int D_800B4754;   /* _spu_trans_mode */
 
 /* Waiting normalizes completion to 1. Polling forwards the event result. */
@@ -18,7 +18,7 @@ int SpuIsTransferCompleted(int arg)
 {
     int result;
 
-    if (D_800B4754 == 1 || D_800B47F8 == 1)
+    if (D_800B4754 == 1 || spuTransferComplete == 1)
         return 1;
 
     result = TestEvent(D_800B474C);
@@ -26,9 +26,9 @@ int SpuIsTransferCompleted(int arg)
         while (result == 0)
             result = TestEvent(D_800B474C);
         result = 1;
-        D_800B47F8 = result;
+        spuTransferComplete = result;
     } else if (result == 1) {
-        D_800B47F8 = result;
+        spuTransferComplete = result;
     }
     return result;
 }

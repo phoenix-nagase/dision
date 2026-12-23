@@ -33,8 +33,8 @@ extern int D_800B47E4;
 extern int D_800B47E8;
 extern int D_800B47F0;
 extern int D_800B47F4;
-extern int D_800B47F8;
-extern SpuTransferCallbackProc volatile D_800B47FC;
+extern int spuTransferComplete;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern volatile int D_800B4800;
 extern unsigned short D_800B4804[];
 extern volatile unsigned short spuRequests[10];
@@ -121,9 +121,9 @@ int _spu_init(int hot)
         _spu_Fw1ts();
         _spu_Fw1ts();
     }
-    D_800B47F8 = 1;
+    spuTransferComplete = 1;
     D_800B47C4[0xD5] = 0xC000;
-    D_800B47FC = 0;
+    spuTransferCallback = 0;
     D_800B4800 = 0;
     return 0;
 }
@@ -199,8 +199,8 @@ void _spu_FiDMA(void)
     }
 
     /* Notify exactly once, even if the hardware poll timed out. */
-    if (D_800B47FC)
-        D_800B47FC();
+    if (spuTransferCallback)
+        spuTransferCallback();
     else
         DeliverEvent(0xF0000009, 0x20);
 }
