@@ -2634,7 +2634,7 @@ void func_80038B2C(void)
         D_800BCF50 = (MissionBlock *)((char *)D_800BCF50 +
             ((s32 *)D_800BCF50)[1 + rand() % 3]);
     }
-    func_8004D1AC();
+    initMissionObjects();
     func_80053E08();
     func_80053BAC();
     func_8002CBCC();
