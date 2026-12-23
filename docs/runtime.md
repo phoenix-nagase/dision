@@ -4414,10 +4414,10 @@ state at `800BCE60` instead points into `gameDisplay` at offset
 `0x2200`. Each overlay imports this slot and uses its own view of the
 fields it needs.
 
-## Object step 5
+## Object action 5
 
 The dispatcher at `80046DFC` passes slot indices 2 through 31 to
-`func_8004F0C8`. Step 5 records the lead object's altitude, follows
+`stepPlayerFollowAction` at `8004F0C8`. Action 5 records the player's Y coordinate, follows
 a point ahead of it for a countdown, chooses a turn and then waits for
 the completion flag. At difficulty 2 and above the initial countdown is
 halved and the aim point moves with the low byte of the stage clock.

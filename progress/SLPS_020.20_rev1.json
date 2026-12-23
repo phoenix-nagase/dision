@@ -17022,7 +17022,7 @@
 }
 },
 {
-"name": "func_8004ED9C",
+"name": "stepPredictedTargetAction",
 "size": 204,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17030,7 +17030,7 @@
 }
 },
 {
-"name": "func_8004EE68",
+"name": "stepTargetOffsetAction",
 "size": 280,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17038,7 +17038,7 @@
 }
 },
 {
-"name": "func_8004EF80",
+"name": "stepFormationOffsetAction",
 "size": 180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17046,7 +17046,7 @@
 }
 },
 {
-"name": "func_8004F034",
+"name": "stepDirectTargetAction",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17054,7 +17054,7 @@
 }
 },
 {
-"name": "func_8004F0C8",
+"name": "stepPlayerFollowAction",
 "size": 1040,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17062,7 +17062,7 @@
 }
 },
 {
-"name": "func_8004F4D8",
+"name": "stepPointAction",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17070,7 +17070,7 @@
 }
 },
 {
-"name": "func_8004F570",
+"name": "stepThreatResponseAction",
 "size": 1464,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17078,7 +17078,7 @@
 }
 },
 {
-"name": "func_8004FB28",
+"name": "stepVerticalLimitAction",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17086,7 +17086,7 @@
 }
 },
 {
-"name": "func_8004FBA4",
+"name": "stepMissionBoundaryAction",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17094,7 +17094,7 @@
 }
 },
 {
-"name": "func_8004FC04",
+"name": "stepDyingObjectAction",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17174,7 +17174,7 @@
 }
 },
 {
-"name": "func_800505DC",
+"name": "clampObjectGoal",
 "size": 180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17182,7 +17182,7 @@
 }
 },
 {
-"name": "func_80050690",
+"name": "clampObjectGoalY",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17198,7 +17198,7 @@
 }
 },
 {
-"name": "func_80050720",
+"name": "updateDefaultPursuitTask",
 "size": 432,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17206,7 +17206,7 @@
 }
 },
 {
-"name": "func_800508D0",
+"name": "updateSlotPursuitTask",
 "size": 496,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17214,7 +17214,7 @@
 }
 },
 {
-"name": "func_80050AC0",
+"name": "requestTargetOffsetAction",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17222,7 +17222,7 @@
 }
 },
 {
-"name": "func_80050BB4",
+"name": "updateFixedTargetPursuitTask",
 "size": 564,
 "fuzzy_match_percent": 100.0,
 "metadata": {

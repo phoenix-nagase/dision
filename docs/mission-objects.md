@@ -109,6 +109,38 @@ the ID, the entry reset applies. If a handler writes it during dispatch,
 the dispatcher sets the current ID to `0xFF` and marks completion without
 resetting that phase. Steering also clears the turn vector on completion.
 
+## Pursuit and action priority
+
+For the ordinary task path, `dispatchObjectTasks` checks mission bounds
+(action 11), vertical limits (10), a threat bit for the slot (7) and a
+player range flag (5), in that order. At each check, an action already
+running keeps its place ahead of lower priorities. Action 10 requests
+steering 30 on entry and checks steering completion only on later calls.
+
+Action 5 samples player Y on entry. It then updates X and Z from player
+position and velocity and clamps the goal. Phase 1 advances when the
+decremented counter equals zero. For example, halving an initial 1 at
+difficulty 2 gives 0, then the first decrement gives −1 and the phase
+continues. Action 7 tests for a nonpositive counter instead. It can still
+write a steering request on the call that ends the action.
+
+Pursuit uses three separate controller bytes.
+The step supplies +0x1F and the action uses +0x3F. After movement,
+`800455B8` samples distance at +0xA0 to the slot at +0x60 if set.
+
+- The default task path can leave a fixed point to pursue a chosen
+  parent. Task 2 first tries to link to the step slot. Tasks 2 and 4
+  can fall back to action 2, which transforms an offset from that slot.
+  Repeating the request updates +0x3F without drawing a new offset.
+- Tasks 9 and 10 copy a live step target to both +0x3F and +0x60 without
+  attaching a link. When the nonzero counter at +0x38 equals the signed
+  limit at rule +0x14, they request action 0 with the player's position.
+
+The task requests action 4 from action 1 below the threshold at weapon
+record +8. It requests 1 from 4 above that threshold. Equality leaves
+the pending request untouched. Before clamping, action 1 adds target
+velocity to target position and action 4 uses position alone.
+
 ## Step parameters
 
 `8004D84C` and `advanceObjectStep` copy these fields from the 32-byte
