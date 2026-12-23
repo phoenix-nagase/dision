@@ -247,6 +247,13 @@ All three getters store the low halfword of the selector at `801CEBEC`.
 The stereo getter returns that signed halfword and writes both volumes
 through its output pointers. The single-channel getters return the volume.
 
+The boot sound driver rotates a 16-word zero-envelope history at
+801CEA98. Allocation clears a voice's bit in all sixteen words.
+The flush loop intersects only the first fifteen when deciding
+whether to release it. Preserve those different bounds. The two
+callback slots at 801CE908 and 801CEA90 receive a voice index.
+The calls do not establish its signedness or a return type.
+
 ACE3's `SpuReadDecodedData` sets up one transfer. Mode 5 reads 32 blocks
 from address 0 into the start of the buffer. Mode 6 reads 32 blocks from
 address 0x100 into `voice1` at byte offset 0x800. Other modes read 64
@@ -3739,6 +3746,12 @@ pointers borrow the input storage. OpenTMD resolves offsets relative to the
 object list following the three-word header. Its four shared words track
 vertices, normals, the primitive stream and the remaining primitive count.
 A host loader should validate block boundaries before exposing this data.
+
+In the resident image, the BIOS pad patch interrupt record begins at
+800CBFB8. Startup uses that same address as the initial heap boundary.
+The patch record and its hooks therefore cannot be treated as permanent
+allocations independent of the heap. Normal startup uses the separate
+LIBPAD interrupt record.
 
 The firstfile wrapper temporarily replaces the matching BIOS device handler.
 The callback restores the saved handler before forwarding the request. The

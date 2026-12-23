@@ -427,6 +427,8 @@ segments:
       - [0xACB04, data]
       - [0xACB14, .data, counter_ports]
       - [0xACB2C, data]
+      - [0xACB34, .data, pad_patch]
+      - [0xACB40, data]
       - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
       - {start: 0xACB88, type: .sdata, name: game_80026694, linker_section_order: .data}
       - [0xACB9C, data]
@@ -620,6 +622,11 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800CBF58, name: game_rand}
       - {start: 0xACE40, type: bss, vram: 0x800CBF5C, name: after_rand}
       - {start: 0xACE40, type: .bss, vram: 0x800CBF68, name: console_buffer}
-      - {start: 0xACE40, type: bss, vram: 0x800CBF88, name: after_console}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBF88, name: first_handler}
+      - {start: 0xACE40, type: bss, vram: 0x800CBF8C, name: after_first_handler}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBFB8, name: pad_patch}
+      - {start: 0xACE40, type: bss, vram: 0x800CBFCC, name: after_pad_patch}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBFD0, name: pad_hooks}
+      - {start: 0xACE40, type: bss, vram: 0x800CBFDC, name: after_pad_hooks}
 
   - [0xAD000]

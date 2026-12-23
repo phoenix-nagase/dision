@@ -50,7 +50,7 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 
 /* Resident scene load address. Only the address of the linker symbol is used. */
 extern char ace3_VRAM;
-extern int D_800CBFB8;
+extern void *D_800CBFB8; /* The initial heap starts at the pad patch record. */
 Unk800BCE48 *D_800BCE48;
 Unk800BCE50 *D_800BCE50;
 void func_800273FC(s32 address);

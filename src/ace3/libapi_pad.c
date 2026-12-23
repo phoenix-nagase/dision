@@ -19,7 +19,7 @@ int func_800AFAFC(void);   /* _Pad1 */
 extern volatile unsigned int *D_800BCB3C;   /* isvsync_intr_regs */
 extern volatile unsigned short *D_800BCB38;   /* pad1_port_regs */
 extern int D_800BCB34;   /* pad_init_flag */
-extern int D_800CBFB8;   /* pad_patch_chain */
+extern void *D_800CBFB8;   /* link at the head of the pad patch interrupt record */
 
 void SetInitPadFlag(int value) {
     D_800BCB34 = value;
