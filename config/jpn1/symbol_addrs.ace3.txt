@@ -2010,3 +2010,8 @@ inputSpriteRects = 0x800B0488; // size:0x78
 queueRangeCopies = 0x800943A8; // type:func
 advanceObjectStep = 0x80046928; // type:func
 cameraPresetModes = 0x8002474C; // size:0xC
+
+// Mission radio queue and playback gates
+radioStreamPhase = 0x800BD01C; // size:0x4
+radioCueQueue = 0x800BD020; // size:0x4
+radioCueState = 0x800BD028; // size:0x4

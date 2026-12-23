@@ -848,6 +848,38 @@ request sets phase 0xFE and state byte 0x49 to 2 without starting the
 load. On success the driver passes the embedded buffer at offset 0x63
 and resumes at phase 2. The console record layout assumes 32-bit pointers.
 
+## Mission radio timing
+
+The mission update at 800540E0 calls 8005628C when the scene mode has
+any bit in 0x102C0E. The entry gate at 800371C4 reads `radioCueState`
+through 8005650C alongside its own clock and mission checks.
+
+80056234 takes the first free slot in the four-entry queue and drops
+the request if all slots are occupied. An empty slot or idle active
+cue uses 0xFF. On an unfrozen update the queue compares each occupied
+slot's signed elapsed count with its delay **before** incrementing.
+A cue at its deadline waits for the active cue to clear.
+
+| State | Effect on release |
+| --- | --- |
+| 0, idle | No radio hold. A delayed cue may still be queued. |
+| 1, stream | 80056634 stays busy at stream phase 2. Callback 80056A44 sets phase 1, allowing cleanup on the next update. |
+| 2, script | 80056778 stays busy through the tick that consumes the last event. With no current event it returns zero, even if the last voice is still playing. |
+| 3, waiting for panel | If display +0x39C equals 1, the slot stays queued until 80041670 returns 2. From zero, 80041698 needs 13 unfrozen steps of 16 to reach 200. |
+
+The two playback checks run even while display bit 0x20000000 freezes
+the queue. The script clock can still advance. To release the cue both
+checks must return zero, state 3 must be inactive and 8002D544 must see
+three clear display slots. These bytes hold timed sprites supplied by
+stream metadata or script events. Stream cleanup calls 8002CC44 and
+clears all three. A script's sprites may outlast its last event. A
+waiting cue can start on the following update. Panel closing proceeds
+independently.
+
+During normal mode 2 entry, 800371C4 tests for idle radio and scene
+clock greater than 60 after radio processing, before incrementing the
+scene clock. A fixed number of entry ticks cannot capture all cues.
+
 ## ACE3 stream and voice state
 
 The four pointers at `800BCBB0` select the channel table, stream cursor,
