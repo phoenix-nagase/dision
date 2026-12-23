@@ -4084,3 +4084,13 @@ exit branches and from handlers 10 and 16. No return value is defined.
 The only identified call at `80046EF4` rejoins the dispatcher at
 `80046FCC` and overwrites the return register before using it. Keep the
 call as a statement. A host implementation can use a void handler.
+
+## Scrolling stream picture
+
+Stream entry kind 7 uses the draw count before incrementing it. On each
+pass the texture origin advances by three columns and four rows. The
+first quad starts at screen position (32, 100). While the picture crosses
+the bottom of the texture page, a second quad draws the remaining rows
+from the next page. Count 6 still emits the second packet with zero height.
+Count 7 emits just one. Both texture banks use ordering table slot 3, with
+the second packet prepended to the first when present.

@@ -497,7 +497,7 @@ u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_800598BC(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_80059BD8(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_80059E1C(Unk800BD054 *ctx, u32 *p, u32 *ot);
-u32 *func_8005A034(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *drawScrollingStreamPicture(Unk800BD054 *ctx, u32 *p, u32 *ot);
 
 /* One pass of the f12 entry in use: when the time (f4) reaches the end of
  * the entry go to the next, when it reaches an entry's f2 take that entry's
@@ -537,7 +537,7 @@ u32 *drawStreamEntry(Unk800BD054 *ctx, u32 *p, u32 *ot)
         ctx->fC++;
         break;
     case 7:
-        p = func_8005A034(ctx, p, ot);
+        p = drawScrollingStreamPicture(ctx, p, ot);
         ctx->fC++;
         break;
     case 8:
@@ -745,7 +745,82 @@ u32 *func_80059E1C(Unk800BD054 *ctx, u32 *p, u32 *ot)
     return p + 10;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005A034);
+/* Kind 7: the picture scrolling by fC, as one textured quad, or two when
+ * it wraps past the texture page. */
+u32 *drawScrollingStreamPicture(Unk800BD054 *ctx, u32 *buf, u32 *ot)
+{
+    s32 page, clut;
+    s16 left, width;
+    s32 top;
+    s32 rate;
+    u16 step;
+    u32 rgb;
+    s32 i, count;
+    u8 u, uSpan, v;
+    s16 height, vSpan;
+    s32 y;
+    u32 *p;
+    s32 scaled, frame, dy, doubleU;
+    s16 remaining;
+
+    rate = 3;
+    left = 32;
+    width = 256;
+    step = 4;
+    frame = ctx->fC;
+    doubleU = (frame << 1) * rate;
+    page = clut = 0;
+    p = buf;
+    top = 100;
+    uSpan = ~doubleU;
+    u = frame * rate;
+    dy = frame << 2;
+    v = dy;
+    scaled = dy * 2;
+    remaining = 280 - scaled;
+    if (v + remaining < 256) {
+        count = 1;
+        height = 280;
+        vSpan = 24 - scaled;
+    } else {
+        count = 2;
+        height = dy + 256;
+        vSpan = ~dy;
+    }
+
+    for (i = 0; i < count; i++) {
+        if (i == 1) {
+            v = 0;
+            top = step * ctx->fC + 356;
+            vSpan = height = 24 - step * ctx->fC;
+        }
+        switch (ctx->f9F) {
+        case 0:
+            page = i == 0 ? 0x8C : 0x9C;
+            clut = 0x4630;
+            break;
+        case 1:
+            page = i == 0 ? 0x8E : 0x9E;
+            clut = 0x46B0;
+            break;
+        }
+        rgb = 0x808080;
+        y = (s16)top;
+        p[1] = rgb;
+        p[2] = ((u32)y << 16) | left;
+        p[3] = (clut << 16) | (v << 8) | u;
+        p[4] = ((u32)y << 16) | (left + width);
+        p[5] = (page << 16) | (v << 8) | (u + uSpan);
+        p[6] = ((u32)(y + height) << 16) | left;
+        p[7] = ((v + (vSpan & 255)) << 8) | u;
+        p[8] = ((u32)(y + height) << 16) | (left + width);
+        p[9] = ((v + (vSpan & 255)) << 8) | (u + uSpan);
+        setPolyFT4(p);
+        addPrim(ot + 3, p);
+        p += 10;
+    }
+    return p;
+}
 
 extern u8 profileJitter[4][38];
 extern s32 profileChoices[4];
