@@ -3541,7 +3541,56 @@ POLY_FT4 *func_800F4C04(POLY_FT4 *p)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800EBD48", func_800F4DF0);
+#define TRAIL_INDEX(age) (LISTS->time / 4 - (age))
+
+/* Draw the last 40 replay segments, fading toward the oldest sample. */
+int drawDebriefTrail(int cursor)
+{
+    LINE_G2 *line;
+    DR_MODE *mode;
+    int i;
+    short bx, by;
+    short x0, y0, x1, y1;
+    short c0, c1;
+
+    bx = REPLAY->path[LISTS->time / 4][0];
+    by = 255 - REPLAY->path[LISTS->time / 4][1];
+
+    for (i = 0; i < 40; i++) {
+        if (TRAIL_INDEX(i) > 0 && TRAIL_INDEX(i) < REPLAY->samples) {
+            x0 = REPLAY->path[TRAIL_INDEX(i)][0] - bx + 0x53;
+            y0 = ((255 - REPLAY->path[TRAIL_INDEX(i)][1]) - by) * 2 + 0xC0;
+            x1 = REPLAY->path[TRAIL_INDEX(i) - 1][0] - bx + 0x53;
+            y1 = ((255 - REPLAY->path[TRAIL_INDEX(i) - 1][1]) - by) * 2 + 0xC0;
+
+            line = (LINE_G2 *)cursor;
+            cursor += sizeof(LINE_G2);
+            c0 = 128 - i * 2;
+            c1 = 128 - (i + 1) * 2;
+            setLineG2(line);
+            setSemiTrans(line, 1);
+            line->r0 = c0;
+            line->g0 = c0;
+            line->b0 = c0;
+            line->r1 = c1;
+            line->g1 = c1;
+            line->b1 = c1;
+            line->x0 = x0;
+            line->y0 = y0;
+            line->x1 = x1;
+            line->y1 = y1;
+            addPrim(OVL2_GS->f8, line);
+        }
+    }
+
+    mode = (DR_MODE *)cursor;
+    cursor += sizeof(DR_MODE);
+    SetDrawMode(mode, 0, 0, 0x20, 0);
+    addPrim(OVL2_GS->f8, mode);
+    return cursor;
+}
+
+#undef TRAIL_INDEX
 
 int stepDebriefEvents(void)
 {

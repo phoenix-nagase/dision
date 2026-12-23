@@ -1297,6 +1297,14 @@ On each active step the object copies its target position. Above 0x2000 it adds 
 
 ### Overlay 2 debrief replay
 
+The trail pass uses sample `time / 4` as its center. The caller must
+supply a valid center index in the 450-entry path before drawing. The
+segment loop checks the recorded sample count only after reading that
+center. It connects up to 40 samples to their predecessors. Brightness
+starts at 128 and drops by two per segment. A draw-mode packet follows
+the lines in memory even when the loop draws nothing. Prepending it to
+the ordering table makes it execute before the lines.
+
 The replay starts at context offset 0x3B8. The range from +0x0C to +0x38F fits 450 coordinate pairs. The renderer at 0x800F5388 selects a pair by dividing replay time by four. The 64 eight-byte events at +0x390 end at context offset 0x948. Each due event activates the marker at the same index. Even an unknown ID advances the cursor. The caller draws the lists immediately after stepping events and ignores the return value, which reports whether events remained on entry.
 
 The marker pass stops at the first inactive slot or after 64 markers.

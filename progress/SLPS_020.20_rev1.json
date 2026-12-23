@@ -1,19 +1,19 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 892608,
+"matched_code": 893160,
 "total_data": 1230073,
 "matched_data": 474325,
 "total_functions": 3049,
-"matched_functions": 2796,
+"matched_functions": 2797,
 "complete_code": 107980,
 "complete_data": 143484,
 "total_units": 685,
 "complete_units": 420,
-"fuzzy_match_percent": 91.2761780104712,
-"matched_code_percent": 91.2761780104712,
+"fuzzy_match_percent": 91.33262434554973,
+"matched_code_percent": 91.33262434554973,
 "matched_data_percent": 38.560719567050086,
-"matched_functions_percent": 91.7021974417842,
+"matched_functions_percent": 91.73499508035421,
 "complete_code_percent": 11.041803010471204,
 "complete_data_percent": 11.664673560024486
 },
@@ -43739,16 +43739,16 @@
 {
 "name": "ovl2/game_800EBD48",
 "measures": {
-"fuzzy_match_percent": 98.64692616923227,
+"fuzzy_match_percent": 100.0,
 "total_code": 40796,
-"matched_code": 40244,
-"matched_code_percent": 98.64692616923227,
+"matched_code": 40796,
+"matched_code_percent": 100.0,
 "total_data": 876,
 "matched_data": 860,
 "matched_data_percent": 98.17351598173516,
 "total_functions": 107,
-"matched_functions": 106,
-"matched_functions_percent": 99.06542056074767,
+"matched_functions": 107,
+"matched_functions_percent": 100.0,
 "complete_code": 0,
 "complete_code_percent": 0.0,
 "complete_data": 0,
@@ -44551,9 +44551,9 @@
 }
 },
 {
-"name": "func_800F4DF0",
+"name": "drawDebriefTrail",
 "size": 552,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148486640
 }
@@ -49538,19 +49538,19 @@
 "name": "Overlays",
 "measures": {
 "total_code": 245736,
-"matched_code": 241080,
+"matched_code": 241632,
 "total_data": 44644,
 "matched_data": 18812,
 "total_functions": 645,
-"matched_functions": 638,
+"matched_functions": 639,
 "complete_code": 0,
 "complete_data": 16724,
 "total_units": 72,
 "complete_units": 43,
-"fuzzy_match_percent": 98.10528371911319,
-"matched_code_percent": 98.10528371911319,
+"fuzzy_match_percent": 98.32991503076472,
+"matched_code_percent": 98.32991503076472,
 "matched_data_percent": 42.137801272287426,
-"matched_functions_percent": 98.91472868217055,
+"matched_functions_percent": 99.06976744186046,
 "complete_code_percent": 0.0,
 "complete_data_percent": 37.46080100349431
 }
