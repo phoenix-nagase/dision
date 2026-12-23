@@ -1377,6 +1377,14 @@ ticks. A linear duty approximation changes the output.
 
 ### Overlay 1 menu streams
 
+The word at 800DD9DC starts null. Setup at 800DC810 installs a pointer
+to a 0x58-byte menu context. Its field at +0x24 first receives space
+for 32 page pointers, then the relocated initial script. When the
+external list arrives, 800CCFA4 copies the first word of item 0 into
+the context before relocating the item and replacing the page list.
+A host implementation must keep the backing script storage alive
+while the dispatcher holds these pointers.
+
 The initial script at 800DCE68 has one entry with offset 8.
 The first menu setup relocates it before requesting the larger
 external list. The embedded stream contains 23 tiles and 20 lines.
