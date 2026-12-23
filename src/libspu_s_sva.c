@@ -10,7 +10,7 @@ unsigned short spuCenterNotes[24] = {
     0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000,
 };
 
-extern volatile unsigned short *D_801948D8;
+extern volatile unsigned short *spuRegs;
 extern int _spu_FsetRXXa(int, unsigned int);
 
 void SpuSetVoiceAttr(SpuVoiceAttr *arg)
@@ -31,13 +31,13 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
         }
         ofs = voice << 3;
         if (all || (mask & 0x10)) {
-            D_801948D8[ofs + 2] = attr->pitch;
+            spuRegs[ofs + 2] = attr->pitch;
         }
         if (all || (mask & 0x40)) {
             spuCenterNotes[voice] = attr->sample_note;
         }
         if (all || (mask & 0x20)) {
-            D_801948D8[ofs + 2] = _spu_note2pitch(spuCenterNotes[voice] >> 8, spuCenterNotes[voice] & 255,
+            spuRegs[ofs + 2] = _spu_note2pitch(spuCenterNotes[voice] >> 8, spuCenterNotes[voice] & 255,
                                                 attr->note >> 8, attr->note & 255);
         }
         if (all || (mask & 1)) {
@@ -61,7 +61,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
                     value = 0;
                 }
             }
-            D_801948D8[ofs] = value | sweep;
+            spuRegs[ofs] = value | sweep;
         }
         if (all || (mask & 2)) {
             value = attr->volume.right & 0x7FFF;
@@ -84,7 +84,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
                     value = 0;
                 }
             }
-            D_801948D8[ofs + 1] = value | sweep;
+            spuRegs[ofs + 1] = value | sweep;
         }
         if (all || (mask & 0x80)) {
             _spu_FsetRXXa(ofs | 3, attr->addr);
@@ -93,10 +93,10 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
             _spu_FsetRXXa(ofs | 7, attr->loop_addr);
         }
         if (all || (mask & 0x20000)) {
-            D_801948D8[ofs + 4] = attr->adsr1;
+            spuRegs[ofs + 4] = attr->adsr1;
         }
         if (all || (mask & 0x40000)) {
-            D_801948D8[ofs + 5] = attr->adsr2;
+            spuRegs[ofs + 5] = attr->adsr2;
         }
         if (all || (mask & 0x800)) {
             value = attr->ar;
@@ -105,14 +105,14 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
             if (all || (mask & 0x100)) {
                 if (attr->a_mode == 5) mode = 0x80;
             }
-            reg = D_801948D8[ofs + 4];
-            D_801948D8[ofs + 4] = (reg & 0xFF) | ((value | mode) << 8);
+            reg = spuRegs[ofs + 4];
+            spuRegs[ofs + 4] = (reg & 0xFF) | ((value | mode) << 8);
         }
         if (all || (mask & 0x1000)) {
             value = attr->dr;
             if (value > 15) value = 15;
-            reg = D_801948D8[ofs + 4];
-            D_801948D8[ofs + 4] = (reg & 0xFF0F) | (value << 4);
+            reg = spuRegs[ofs + 4];
+            spuRegs[ofs + 4] = (reg & 0xFF0F) | (value << 4);
         }
         if (all || (mask & 0x2000)) {
             value = attr->sr;
@@ -125,8 +125,8 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
                 case 7: mode = 0x300; break;
                 }
             }
-            reg = D_801948D8[ofs + 5];
-            D_801948D8[ofs + 5] = (reg & 0x3F) | ((value | mode) << 6);
+            reg = spuRegs[ofs + 5];
+            spuRegs[ofs + 5] = (reg & 0x3F) | ((value | mode) << 6);
         }
         if (all || (mask & 0x4000)) {
             value = attr->rr;
@@ -138,16 +138,16 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
                 case 7: mode = 0x20; break;
                 }
             }
-            reg = D_801948D8[ofs + 5];
-            D_801948D8[ofs + 5] = (reg & 0xFFC0) | (value | mode);
+            reg = spuRegs[ofs + 5];
+            spuRegs[ofs + 5] = (reg & 0xFFC0) | (value | mode);
         }
         if (all || (mask & 0x8000)) {
             value = attr->sl;
             if (value > 15) value = 15;
-            reg = D_801948D8[ofs + 4];
+            reg = spuRegs[ofs + 4];
             reg &= 0xFFF0;
             reg |= value;
-            D_801948D8[ofs + 4] = reg;
+            spuRegs[ofs + 4] = reg;
         }
     }
     /* Short delay after programming the voices. */

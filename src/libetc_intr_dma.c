@@ -8,18 +8,18 @@
 
 int printf(char *fmt, ...);
 extern volatile int *intrMadr;
-extern volatile unsigned int *D_80194678;   /* intr_dicr_reg */
+extern volatile unsigned int *dicrReg;   /* intr_dicr_reg */
 DmaHandler dmaHandlers[8] = {0};
 void func_8012D480(DmaHandler *p, int n);   /* intr_dma_memclr */
 DmaHandler func_8012D3D4(int index, DmaHandler func);   /* setIntrDMA */
 DmaSetter startIntrDMA(void);
 void func_8012D254(void);   /* trapIntrDMA */
 
-/* Clears the table at dmaHandlers and the DMA word D_80194678 points at, registers
+/* Clears the table at dmaHandlers and the DMA word dicrReg points at, registers
    func_8012D254 for slot 3, and returns func_8012D3D4. */
 DmaSetter startIntrDMA(void) {
     func_8012D480(dmaHandlers, 8);
-    *D_80194678 = 0;
+    *dicrReg = 0;
     InterruptCallback(3, func_8012D254);
     return func_8012D3D4;
 }
@@ -30,17 +30,17 @@ void func_8012D254(void) {
     unsigned int mask;
     int i;
 
-    while ((mask = (*D_80194678 >> 24) & 0x7F) != 0) {
+    while ((mask = (*dicrReg >> 24) & 0x7F) != 0) {
         for (i = 0; mask && i < 7; i++, mask >>= 1) {
             if (mask & 1) {
-                *D_80194678 &= (1 << (i + 24)) | 0xFFFFFF;
+                *dicrReg &= (1 << (i + 24)) | 0xFFFFFF;
                 if (dmaHandlers[i])
                     dmaHandlers[i]();
             }
         }
     }
-    if ((*D_80194678 & 0xFF000000) == 0x80000000 || (*D_80194678 & 0x8000)) {
-        printf("DMA bus error: code=%08x\n", *D_80194678);
+    if ((*dicrReg & 0xFF000000) == 0x80000000 || (*dicrReg & 0x8000)) {
+        printf("DMA bus error: code=%08x\n", *dicrReg);
         for (i = 0; i < 7; i++)
             printf("MADR[%d]=%08x\n", i, intrMadr[i * 4]);
     }
@@ -55,10 +55,10 @@ DmaHandler func_8012D3D4(int index, DmaHandler func) {
     if (func != prev) {
         if (func) {
             dmaHandlers[index] = func;
-            *D_80194678 = (*D_80194678 & 0xFFFFFF) | 0x800000 | (1 << (index + 16));
+            *dicrReg = (*dicrReg & 0xFFFFFF) | 0x800000 | (1 << (index + 16));
         } else {
             dmaHandlers[index] = 0;
-            *D_80194678 = ((*D_80194678 & 0xFFFFFF) | 0x800000) & ~(1 << (index + 16));
+            *dicrReg = ((*dicrReg & 0xFFFFFF) | 0x800000) & ~(1 << (index + 16));
         }
     }
     return prev;

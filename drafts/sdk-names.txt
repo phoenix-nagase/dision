@@ -1,11 +1,6 @@
 # Remaining SDK name candidates from Bellissima (program old new).
 # Check callers before using tools/rename.py. Library statics may have
 # descriptive names rather than documented Psy-Q names.
-main D_80194648 intr_vsync_callbacks
-main D_80194678 intr_dicr_reg
-main D_801948D8 _spu_RXX
-main D_801948E8 _spu_sys_pcr
-main D_801948EC _spu_delay
 main D_80194914 _spu_IRQCallback
 main func_80127B14 _addque
 main func_80127B38 _addque2
@@ -14,15 +9,7 @@ main func_8012CBB4 trapIntr
 main func_8012D254 trapIntrDMA
 main func_801318F8 SpuInit
 main func_80132548 _spu_FsetDelayR
-ace3 D_800B47C4 _spu_RXX
-ace3 D_800B47D4 _spu_sys_pcr
-ace3 D_800B47D8 _spu_delay
 ace3 D_800B4800 _spu_IRQCallback
-ace3 D_800B6154 intr_vsync_callbacks
-ace3 D_800B6184 intr_dicr_reg
-ace3 D_800BCB34 pad_init_flag
-ace3 D_800BCB38 pad1_port_regs
-ace3 D_800BCB3C isvsync_intr_regs
 ace3 D_800CBFB8 pad_patch_chain
 ace3 func_8009FC88 _spu_FsetDelayR
 ace3 func_800A243C startIntr

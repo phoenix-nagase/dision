@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern volatile unsigned short *D_801948D8;
+extern volatile unsigned short *spuRegs;
 
 void SpuGetVoiceEnvelope(int voice, short *out)
 {
-    *out = D_801948D8[voice * 8 + 6];
+    *out = spuRegs[voice * 8 + 6];
 }
