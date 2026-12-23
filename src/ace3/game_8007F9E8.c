@@ -7559,9 +7559,9 @@ void func_8008E038(void)
 
     work = (Unk8008E038_1C *)0x1F80001C;
     sp = (Unk8008E038_sp *)0x1F800000;
-    x = *(s32 *)((char *)D_800BCE54->f28 + 0x9C);
-    y = *(s32 *)((char *)D_800BCE54->f28 + 0xA0);
-    z = *(s32 *)((char *)D_800BCE54->f28 + 0xA4);
+    x = D_800BCE54->f28->delta.pos.vx;
+    y = D_800BCE54->f28->delta.pos.vy;
+    z = D_800BCE54->f28->delta.pos.vz;
     x >>= 7;
     y >>= 7;
     z >>= 7;
@@ -7802,15 +7802,15 @@ void func_8008E4F8(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - *(u16 *)((char *)D_800BCE54->f28 + 0xAC);
-    work->f20.vy = sp->f16 - *(u16 *)((char *)D_800BCE54->f28 + 0xAE);
-    work->f20.vz = sp->f18 - *(u16 *)((char *)D_800BCE54->f28 + 0xB0);
+    work->f20.vx = sp->f14 - (u16)D_800BCE54->f28->delta.rot.vx;
+    work->f20.vy = sp->f16 - (u16)D_800BCE54->f28->delta.rot.vy;
+    work->f20.vz = sp->f18 - (u16)D_800BCE54->f28->delta.rot.vz;
     m = &work->f40;
     func_800308F0(&work->f20, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = *(s32 *)((char *)D_800BCE54->f28 + 0x9C) >> 9;
-    work->f20.vy = *(s32 *)((char *)D_800BCE54->f28 + 0xA0) >> 9;
-    work->f20.vz = *(s32 *)((char *)D_800BCE54->f28 + 0xA4) >> 9;
+    work->f20.vx = D_800BCE54->f28->delta.pos.vx >> 9;
+    work->f20.vy = D_800BCE54->f28->delta.pos.vy >> 9;
+    work->f20.vz = D_800BCE54->f28->delta.pos.vz >> 9;
     gte_lwc2o(work, 0, 0x20);
     gte_lwc2o(work, 1, 0x24);
     gte_rtv0();
@@ -7980,15 +7980,15 @@ void func_8008EB58(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - *(u16 *)((char *)D_800BCE54->f28 + 0xAC);
-    work->f20.vy = sp->f16 - *(u16 *)((char *)D_800BCE54->f28 + 0xAE);
-    work->f20.vz = sp->f18 - *(u16 *)((char *)D_800BCE54->f28 + 0xB0);
+    work->f20.vx = sp->f14 - (u16)D_800BCE54->f28->delta.rot.vx;
+    work->f20.vy = sp->f16 - (u16)D_800BCE54->f28->delta.rot.vy;
+    work->f20.vz = sp->f18 - (u16)D_800BCE54->f28->delta.rot.vz;
     m = &work->f40;
     func_800308F0(&work->f20, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = *(s32 *)((char *)D_800BCE54->f28 + 0x9C) >> 8;
-    work->f20.vy = *(s32 *)((char *)D_800BCE54->f28 + 0xA0) >> 8;
-    u = *(s32 *)((char *)D_800BCE54->f28 + 0xA4); /* read here: a load between the two vy stores keeps the first one */
+    work->f20.vx = D_800BCE54->f28->delta.pos.vx >> 8;
+    work->f20.vy = D_800BCE54->f28->delta.pos.vy >> 8;
+    u = D_800BCE54->f28->delta.pos.vz; /* read here: a load between the two vy stores keeps the first one */
     work->f20.vy -= 0x80;
     work->f20.vz = u >> 8;
     gte_lwc2o(work, 0, 0x20);

@@ -1172,6 +1172,17 @@ For absolute angle error `d`, mode 1 steps by `(d >> 2) + 2` and mode 2 by `(d +
 
 `updateCameraPose` tests the previous look for flag 0x200 before running the handler. A 0x4000 press then switches modes, keeping the updated look but clearing both offsets. The switch frame therefore uses the subject pose and records zero differences. The new handler runs on the next update.
 
+The camera stores the final pose minus the entry pose in `delta` at
++0x9C. Position uses signed words. Rotation uses the low 16 bits of each
+difference. A reset clears all six components and preserves the padding
+in both vectors. On a host with wider pointers, access the field by name.
+
+Stage effect 1 uses the position change to decide whether to draw.
+Effects 2 and 4 subtract the rotation changes from the current angles
+to reconstruct the previous orientation. They also shift the position
+changes right by 8 and 9 bits respectively. Effect 2 subtracts a further
+0x80 from Y.
+
 Both callers of `aimCameraAtTarget` reuse the position as the output pose. Compute the target minus position before writing the three rotation halfwords at byte 16. Preserve the fourth position word. The terrain correction subtracts 0x84000 and the current Y coordinate from the sampled height and caps the result at zero.
 
 Channel numbers must be below 32. A negative or inactive channel rejects the update. The previous message wraps from index 0 to 31 and retains its words at bytes 12 and 28. Object message dispatch selects a handler with bits 4 through 6 and reads the low nibble after the handler returns.

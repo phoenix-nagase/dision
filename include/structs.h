@@ -43,7 +43,8 @@ typedef struct {
     s16 f4C;
     char pad4E[2];
     s32 f50;
-    char pad54[0x60];
+    char pad54[0x48];
+    CamPose delta;
     s16 fB4;
     s16 fB6;
     s16 fB8;
@@ -111,6 +112,9 @@ typedef struct {
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800BCE54_28, f14) == 0x14 &&
                __builtin_offsetof(Unk800BCE54_28, f24) == 0x24 &&
+               __builtin_offsetof(Unk800BCE54_28, delta) == 0x9C &&
+               __builtin_offsetof(Unk800BCE54_28, delta.rot) == 0xAC &&
+               __builtin_offsetof(Unk800BCE54_28, fB4) == 0xB4 &&
                __builtin_offsetof(Unk800BCE54_28, fC4) == 0xC4, "camera fields");
 _Static_assert(sizeof(Unk800BCE54_28) == 0x18C, "camera");
 _Static_assert(sizeof(SVECTOR) == 8, "rotation");
