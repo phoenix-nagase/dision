@@ -47,7 +47,7 @@ Unk800BCEC0 *D_800BCEC0;
 Unk800BCF90 *D_800BCF90;
 s32 D_800BCEA8;
 
-/* ACE40 supplies storage. Keep tentative definitions only in units
+/* object_records.c supplies storage. Keep tentative definitions only in units
  * that need GP-relative access through maspsx. */
 extern Unk800BCEF8 *D_800BCEF8;
 extern Unk800BCEFC *D_800BCEFC;

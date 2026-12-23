@@ -9,7 +9,7 @@
 
 /* Used by this file alone; defined in another. */
 int D_800BD0C8;
-u16 *D_800BD0C0;
+u16 *hitNormal;
 s32 D_800BD0C4;
 Unk800BCE48 *D_800BCE48;
 int D_800BCE30;
@@ -5645,7 +5645,7 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
     {
         out->vx = dir.vx * best;
         out->vy = dir.vy * best;
-        D_800BD0C0 = bn;
+        hitNormal = bn;
         D_800BD0C4 = bf;
         out->vz = dir.vz * best;
     }
@@ -5654,7 +5654,7 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
         out->vz = 0;
         out->vy = 0;
         out->vx = 0;
-        D_800BD0C0 = 0;
+        hitNormal = 0;
     }
     return best;
 }
@@ -5862,13 +5862,13 @@ int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, voi
     {
         out->vx = dir.vx * best;
         out->vy = dir.vy * best;
-        D_800BD0C0 = bn;
+        hitNormal = bn;
         D_800BD0C4 = bf;
         out->vz = dir.vz * best;
     }
     else
     {
-        D_800BD0C0 = 0;
+        hitNormal = 0;
         out->vz = 0;
         out->vy = 0;
         out->vx = 0;

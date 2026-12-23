@@ -951,7 +951,7 @@ typedef struct {
 
 typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
 
-/* What D_800BCEB8 points to: offsets from its own start, laid out as Unk800BCEAC is. */
+/* What missionOffsets points to: offsets from its own start, laid out as Unk800BCEAC is. */
 typedef struct {
     char pad0[4];
     s16 f4;

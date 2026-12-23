@@ -441,8 +441,18 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800BCE6C, name: after_text_cursor}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCE70, name: game_8002A2C0, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCE80, name: after_cd_index_reads}
+      - {start: 0xACE40, type: .bss, vram: 0x800BCEA8, name: mission_state}
+      - {start: 0xACE40, type: bss, vram: 0x800BCEBC, name: after_mission_state}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCED0, name: game_80032518, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCEDC, name: after_frame_thresholds}
+      - {start: 0xACE40, type: .bss, vram: 0x800BCEF8, name: object_records}
+      - {start: 0xACE40, type: bss, vram: 0x800BCF08, name: after_object_records}
+      - {start: 0xACE40, type: .bss, vram: 0x800BCF18, name: object_parameters}
+      - {start: 0xACE40, type: bss, vram: 0x800BCF34, name: after_object_parameters}
+      - {start: 0xACE40, type: .bss, vram: 0x800BCF40, name: object_step_tables}
+      - {start: 0xACE40, type: bss, vram: 0x800BCF4C, name: after_object_step_tables}
+      - {start: 0xACE40, type: .bss, vram: 0x800BCF60, name: movie_playback}
+      - {start: 0xACE40, type: bss, vram: 0x800BCF7C, name: after_movie_playback}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCF88, name: game_80039230, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCF90, name: after_movie_wait}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCFE0, name: game_800399D4, linker_section_order: .bss}
@@ -451,15 +461,20 @@ segments:
       - {start: 0xACE40, type: .sbss, vram: 0x800BD010, name: game_8004DC38, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD018, name: after_scene_counters}
       - {start: 0xACE40, type: .sbss, vram: 0x800BD040, name: game_80056AC8, linker_section_order: .bss}
-      - {start: 0xACE40, type: bss, vram: 0x800BD044, name: after_delay_counter}
+      - {start: 0xACE40, type: .bss, vram: 0x800BD044, name: movie_decoder}
+      - {start: 0xACE40, type: bss, vram: 0x800BD04C, name: after_movie_decoder}
       - {start: 0xACE40, type: .sbss, vram: 0x800BD058, name: game_800581C4, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD064, name: after_flight_hud_slots}
+      - {start: 0xACE40, type: .bss, vram: 0x800BD068, name: grid_origin}
       - {start: 0xACE40, type: .sbss, vram: 0x800BD070, name: game_8005F124, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD07C, name: after_avi_packets}
       - {start: 0xACE40, type: .sbss, vram: 0x800BD088, name: game_8006CCE0, linker_section_order: .bss}
-      - {start: 0xACE40, type: bss, vram: 0x800BD090, name: after_axis_output}
+      - {start: 0xACE40, type: .bss, vram: 0x800BD090, name: flight_controls}
+      - {start: 0xACE40, type: bss, vram: 0x800BD09C, name: after_flight_controls}
       - {start: 0xACE40, type: .sbss, vram: 0x800BD0A8, name: game_80073928, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BD0AC, name: after_replay_mode}
+      - {start: 0xACE40, type: .bss, vram: 0x800BD0C0, name: collision_result}
+      - {start: 0xACE40, type: bss, vram: 0x800BD0C8, name: after_collision_result}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
       - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}

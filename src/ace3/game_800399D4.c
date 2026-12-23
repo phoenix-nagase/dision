@@ -34,7 +34,7 @@ extern Unk800BD080 *D_800BD080;
 /* Shared with other units, which define them the same way. */
 Unk800BCEF8 *D_800BCEF8;
 Unk800BCEFC *D_800BCEFC;
-int D_800BCF64, D_800BCF70;
+int D_800BCF64, movieSkipRequested;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 int D_800BCC10, D_800BCC14, D_800BCC18;
@@ -49,7 +49,7 @@ void func_800399D4(void)
     s32 t = D_800BCF68.value - D_800BCF74 + 2;
 
     if (D_800BCE60->input.fC & 0x40) {
-        D_800BCF70 = 1;
+        movieSkipRequested = 1;
         switch (D_800BCF64) {
         case 1:
             D_800BCF64 = 3;
@@ -96,7 +96,7 @@ void func_800399D4(void)
             D_800BCF64 = 5;
             func_80032F18(0x40, D_800BCE54->f8);
         }
-        if (D_800BCF70 == 0 && D_800BCF74 < 0x19)
+        if (movieSkipRequested == 0 && D_800BCF74 < 0x19)
             D_800BCC14 -= 0x100;
         if (D_800BCC14 <= 0)
             D_800BCC14 = 0;
