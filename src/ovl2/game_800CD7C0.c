@@ -149,7 +149,23 @@ int (*D_8010982C[])(void) = {
 
 short menuResourceIds[6] = {0x75, 0x74, 0x76, 0x77, 0x78, 0};
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800CD7C0", func_800CDCD4);
+/* The five callbacks above return only 0, 1 and 2. The last one
+ * cannot advance the index. The original switch has no default. */
+int func_800CDCD4(void)
+{
+    int result = D_8010982C[OVL2_GS->f8A]();
+
+    switch (result) {
+    case 1:
+        OVL2_GS->f8A++;
+        /* fall through */
+    case 0:
+        return 0;
+    case 2:
+        OVL2_GS->f1C6 = 0;
+        return 0x4000000;
+    }
+}
 
 void func_800CDD84(void)
 {

@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 907184,
+"matched_code": 907360,
 "total_data": 1230073,
 "matched_data": 475145,
 "total_functions": 3049,
-"matched_functions": 2817,
-"complete_code": 286504,
-"complete_data": 147108,
+"matched_functions": 2818,
+"complete_code": 306384,
+"complete_data": 147292,
 "total_units": 715,
-"complete_units": 456,
-"fuzzy_match_percent": 92.76668848167539,
-"matched_code_percent": 92.76668848167539,
+"complete_units": 457,
+"fuzzy_match_percent": 92.78468586387434,
+"matched_code_percent": 92.78468586387434,
 "matched_data_percent": 38.627382277311995,
-"matched_functions_percent": 92.39094785175467,
-"complete_code_percent": 29.297284031413614,
-"complete_data_percent": 11.959290220986885
+"matched_functions_percent": 92.42374549032469,
+"complete_code_percent": 31.330170157068064,
+"complete_data_percent": 11.974248682801752
 },
 "units": [
 {
@@ -41807,22 +41807,22 @@
 {
 "name": "ovl2/game_800CD7C0",
 "measures": {
-"fuzzy_match_percent": 99.11468812877264,
+"fuzzy_match_percent": 100.0,
 "total_code": 19880,
-"matched_code": 19704,
-"matched_code_percent": 99.11468812877264,
+"matched_code": 19880,
+"matched_code_percent": 100.0,
 "total_data": 184,
 "matched_data": 184,
 "matched_data_percent": 100.0,
 "total_functions": 65,
-"matched_functions": 64,
-"matched_functions_percent": 98.46153846153847,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 65,
+"matched_functions_percent": 100.0,
+"complete_code": 19880,
+"complete_code_percent": 100.0,
+"complete_data": 184,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -41880,7 +41880,7 @@
 {
 "name": "func_800CDCD4",
 "size": 176,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2148326612
 }
@@ -42359,7 +42359,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ovl2",
 "progress_categories": [
 "ovl2"
@@ -50653,21 +50653,21 @@
 "name": "Overlays",
 "measures": {
 "total_code": 245736,
-"matched_code": 241776,
+"matched_code": 241952,
 "total_data": 44644,
 "matched_data": 19064,
 "total_functions": 645,
-"matched_functions": 640,
-"complete_code": 87324,
-"complete_data": 17940,
+"matched_functions": 641,
+"complete_code": 107204,
+"complete_data": 18124,
 "total_units": 73,
-"complete_units": 48,
-"fuzzy_match_percent": 98.38851450336946,
-"matched_code_percent": 98.38851450336946,
+"complete_units": 49,
+"fuzzy_match_percent": 98.46013608099749,
+"matched_code_percent": 98.46013608099749,
 "matched_data_percent": 42.70226682196936,
-"matched_functions_percent": 99.2248062015504,
-"complete_code_percent": 35.53569684539506,
-"complete_data_percent": 40.18457127497536
+"matched_functions_percent": 99.37984496124031,
+"complete_code_percent": 43.6256795911059,
+"complete_data_percent": 40.59672072394947
 }
 },
 {

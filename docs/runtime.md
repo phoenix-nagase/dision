@@ -143,6 +143,15 @@ The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both
 
 ## Overlay 2 menu and capture
 
+At 800CDCD4 the signed halfword at graphics state +0x8A selects one of
+five callbacks at 8010982C. The menu transition at 800FBF70 resets this
+index to zero. In order, the callbacks can return 1, 1 or 2, 0 or 1,
+1, and 0 or 2. Result 0 waits. Result 1 advances one step. Both return
+zero to the caller. Result 2 clears +0x1C6 and returns 0x04000000.
+The final callback cannot advance. For a host, validate the index and
+reject unexpected callback results. The original switch has no default
+and its delay slots leave different values for negative and high inputs.
+
 stepThreeWayChoice is the sixth callback in the table at 8010AC80. Bit 3 of the repeated input advances the selection through 1, 2 and 3. Bit 2 moves it back. The tests run in that order and see each other's writes. The draw request sees the selection before either exit. Confirm and cancel are independent tests with different input masks. Cancel clears the selection and the pressed bits. Confirming choice 3 also writes 3 to the menu state at offset 1C6.
 
 Confirming the three-way choice reverses record 1 in draw bank 0.
