@@ -27,3 +27,4 @@ ClearImage = 0x800A8318; // type:func absolute:True
 StoreImage = 0x800A84A0; // type:func absolute:True
 ClearOTagR = 0x800A8680; // type:func absolute:True
 DrawOTag = 0x800A8788; // type:func absolute:True
+drawMovieFrame = 0x8011CB5C; // type:func

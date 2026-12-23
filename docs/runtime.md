@@ -4094,3 +4094,21 @@ the bottom of the texture page, a second quad draws the remaining rows
 from the next page. Count 6 still emits the second packet with zero height.
 Count 7 emits just one. Both texture banks use ordering table slot 3, with
 the second packet prepended to the first when present.
+
+## Movie sprite and caption timing in overlay 3
+
+State 2 calls `drawMovieFrame` at 8011CB5C. A stream event of 1 swaps
+banks and advances the sequence index. Other nonzero events restart the
+sequence and capture the current frame. Both paths reset the local timer.
+The marker and scrolling pictures use elapsed time since the restart.
+
+At y >= 190 for picture 336, the scrolling renderer takes over. Below
+that line the display draws 336 and 337 at full intensity until sequence
+index 23. It then fades both for 128 ticks and switches to picture 338
+at y = 400. The latter brightens on ticks 200–263, holds at 128 through
+975 and fades on 976–1039. A separate 256 by 20 caption at (32, 200)
+brightens from tick 180 before playback and fades during index zero.
+
+Each sprite consumes seven packet words. The two-word page command goes
+on the ordering table last so it executes first. The frame driver polls
+the stream before incrementing the local timer and checking the stop flag.
