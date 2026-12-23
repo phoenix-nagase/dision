@@ -2452,7 +2452,82 @@ s32 func_800371C4(void)
     return ret;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80037E50);
+extern void func_80079924(void);
+extern void func_80038054(int, int);
+extern int func_80038078(int, int);
+
+/* jpn1 mission scripts supply routes 0..5. Initialization and resident
+ * overrides also supply 0 and 9. When no low flag is set, this function
+ * requires one of those routes. The original has no fallback. */
+void func_80037E50(void)
+{
+    s32 next;
+    s32 argument;
+    s32 route;
+    Unk800BCEB4 *p;
+    u8 flags;
+
+    D_800BCEB4->f3F++;
+    p = D_800BCEB4;
+    flags = p->f2A;
+    if (flags & 1) {
+        next = 0x80;
+        argument = 0;
+        p->f2A = flags & 0xFE;
+    } else if (flags & 2) {
+        next = 0x100000;
+        argument = 0;
+        p->f2A = flags & 0xFD;
+    } else if (flags & 4) {
+        next = 0x200000;
+        argument = 0;
+        p->f2A = flags & 0xFB;
+        func_80079924();
+    } else {
+        route = p->f29;
+        if (route == 0) {
+            next = 2;
+            argument = p->f23;
+            p->f3D = argument;
+        } else if (route == 1) {
+            next = 0x10;
+            argument = p->f24;
+            func_80038054(D_800BCE60->f38C, argument);
+        } else if (route == 2) {
+            next = 0x4000;
+            argument = p->f26;
+            func_80038078(D_800BCE60->f38C, argument);
+        } else if (route == 3) {
+            argument = p->f25;
+            next = 0x400;
+        } else if (route == 4) {
+            D_800BCE60->f3A0 = 3;
+            next = 0x1000000;
+            func_80038078(D_800BCE60->f38C, p->f26);
+            argument = 0;
+            finishDebriefReplay();
+            func_8003048C();
+        } else if (route == 5) {
+            next = 0x2000000;
+            finishDebriefReplay();
+            D_800BCE60->f38C = D_800BCE60->replay.f5;
+            func_8003048C();
+            argument = 0;
+            if (D_800BCEB4->f29 == route && D_800BCE60->f38C == 0x36) {
+                D_800BCE60->f38E = 0x19;
+                D_800BCE60->f3A9 = route;
+                D_800BCE60->f3AA = 1;
+                D_800BCE60->f3AB = 1;
+            }
+        } else if (route == 9) {
+            next = 0x800000;
+            argument = 0;
+            finishDebriefReplay();
+            func_8003048C();
+        }
+    }
+    func_80032F18(next, argument);
+}
 
 void func_80038054(int idx, int off)
 {
