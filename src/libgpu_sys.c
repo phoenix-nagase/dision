@@ -564,7 +564,76 @@ int func_80127338(RECT *r, u_long color)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80127568);
+int func_80127568(RECT *rect, u_long *pixels)
+{
+    /* This path selects the A0 upload command. The B0 case remains in SYS. */
+    int mode = 0;
+    int words, blocks;
+    int remaining, count;
+    u_short clipped, rawWidth, rawHeight;
+    int w, h;
+
+    func_801282D4();
+
+    /* Compare signed dimensions and retain the original packet halfwords. */
+    w = (short)((u32 *)rect)[1];
+    rawWidth = rect->w;
+    if (w >= 0) {
+        u_short limit = D_80192F2C;
+        clipped = rawWidth;
+        if (w > gpuEnv.w)
+            clipped = limit;
+    } else {
+        clipped = 0;
+    }
+    rect->w = clipped;
+    h = (int)((u32 *)rect)[1] >> 16;
+    rawHeight = rect->h;
+    if (h >= 0) {
+        u_short limit = D_80192F2E;
+        clipped = rawHeight;
+        if (h > gpuEnv.h)
+            clipped = limit;
+    } else {
+        clipped = 0;
+    }
+    rect->h = clipped;
+
+    /* Round an odd pixel count up to a word. Apply the sign correction
+     * before shifting to preserve signed division toward zero. */
+    count = rect->w * rect->h + 1;
+    count += (u_int)count >> 31;
+    words = count >> 1;
+    remaining = words >> 4;
+    if (words <= 0)
+        return -1;
+    count = remaining;
+    remaining = words - count * 16;
+    blocks = count;
+
+    while (!(*gpuGp1 & 0x04000000)) {
+        if (func_80128308())
+            return -1;
+    }
+    *gpuGp1 = 0x04000000;
+    *gpuGp0 = 0x01000000;
+    *gpuGp0 = mode ? 0xB0000000 : 0xA0000000;
+    *gpuGp0 = ((u32 *)rect)[0];
+    *gpuGp0 = ((u32 *)rect)[1];
+
+    /* Transfer the partial block through GP0 before starting DMA. */
+    while (remaining--) {
+        u_long word = *pixels++;
+        *gpuGp0 = word;
+    }
+    if (blocks) {
+        *gpuGp1 = 0x04000002;
+        *gpuDmaAddress = (u_int)pixels;
+        *gpuDmaBlock = (blocks << 16) | 0x10;
+        *gpuDmaControl = 0x01000201;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_801277A4);
 

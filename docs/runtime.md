@@ -3857,3 +3857,16 @@ Indices 0 through 2 control timer bits 4 through 6. Index 3 controls
 the vertical blank bit. StartRCnt sets that bit even though it returns
 zero for index 3. StopRCnt returns one after clearing any of the four
 bits. Neither checks the index before looking up its mask.
+
+## GPU image uploads
+
+The helpers at 80127568 and 800A995C clamp the supplied rectangle in place
+to the full GPU dimensions. The clear path has a different upper bound.
+An empty area or a timeout waiting for GP1 bit 26 returns −1 before any
+packet is written.
+
+Command A0 transfers two pixels per 32-bit word. An odd area consumes
+the entire final word. The CPU writes the remainder of the word count
+modulo 16 through GP0 first. DMA starts at the next source word and sends
+the remaining full blocks. For a host implementation preserve this order
+and translate the DMA address from guest memory.
