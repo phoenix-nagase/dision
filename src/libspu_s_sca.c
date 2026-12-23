@@ -1,7 +1,7 @@
 #include "common.h"
 #include "psyq/libspu.h"
 
-extern volatile unsigned short *D_801948D8;
+extern volatile unsigned short *spuRegs;
 
 void SpuSetCommonAttr(SpuCommonAttr *attr)
 {
@@ -63,7 +63,7 @@ void SpuSetCommonAttr(SpuCommonAttr *attr)
                 volL = attr->mvol.left;
             }
         }
-        D_801948D8[0xC0] = (volL & 0x7FFF) | mode;
+        spuRegs[0xC0] = (volL & 0x7FFF) | mode;
     }
     if (all || (mask & 2)) {
         if (all || (mask & 8)) {
@@ -106,62 +106,62 @@ void SpuSetCommonAttr(SpuCommonAttr *attr)
             rightBits = (u16)attr->mvol.right;
             volR = attr->mvol.right > 127 ? 127 : attr->mvol.right < 0 ? 0 : rightBits;
         }
-        D_801948D8[0xC1] = (volR & 0x7FFF) | mode;
+        spuRegs[0xC1] = (volR & 0x7FFF) | mode;
     }
     if (all || (mask & 0x40)) {
-        D_801948D8[0xD8] = attr->cd.volume.left;
+        spuRegs[0xD8] = attr->cd.volume.left;
     }
     if (all || (mask & 0x80)) {
-        D_801948D8[0xD9] = attr->cd.volume.right;
+        spuRegs[0xD9] = attr->cd.volume.right;
     }
     if (all || (mask & 0x400)) {
-        D_801948D8[0xDA] = attr->ext.volume.left;
+        spuRegs[0xDA] = attr->ext.volume.left;
     }
     if (all || (mask & 0x800)) {
-        D_801948D8[0xDB] = attr->ext.volume.right;
+        spuRegs[0xDB] = attr->ext.volume.right;
     }
     if (all || (mask & 0x100)) {
         if (attr->cd.reverb == 0) {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt &= ~4;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         } else {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt |= 4;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         }
     }
     if (all || (mask & 0x200)) {
         if (attr->cd.mix == 0) {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt &= ~1;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         } else {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt |= 1;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         }
     }
     if (all || (mask & 0x1000)) {
         if (attr->ext.reverb == 0) {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt &= ~8;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         } else {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt |= 8;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         }
     }
     if (all || (mask & 0x2000)) {
         if (attr->ext.mix == 0) {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt &= ~2;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         } else {
-            cnt = D_801948D8[0xD5];
+            cnt = spuRegs[0xD5];
             cnt |= 2;
-            D_801948D8[0xD5] = cnt;
+            spuRegs[0xD5] = cnt;
         }
     }
 }

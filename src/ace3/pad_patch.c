@@ -1,8 +1,8 @@
 #include "common.h"
 
-int D_800BCB34 = 0;
-volatile unsigned short *D_800BCB38 = (volatile unsigned short *)0x1F801040;
-volatile unsigned int *D_800BCB3C = (volatile unsigned int *)0x1F801070;
+int padInitFlag = 0;
+volatile unsigned short *padPatchSerialRegs = (volatile unsigned short *)0x1F801040;
+volatile unsigned int *padPatchIrqRegs = (volatile unsigned int *)0x1F801070;
 
 /* The priority 1 interrupt record has the same layout as LIBPAD's PadVsync.
  * Startup takes the address of the link word as its initial heap boundary. */

@@ -16,17 +16,17 @@ void SetInitPadFlag(int value);
 void SysDeqIntRP(int arg, void *p);
 int func_800AFB64(void);   /* _IsVSync */
 int func_800AFAFC(void);   /* _Pad1 */
-extern volatile unsigned int *D_800BCB3C;   /* isvsync_intr_regs */
-extern volatile unsigned short *D_800BCB38;   /* pad1_port_regs */
-extern int D_800BCB34;   /* pad_init_flag */
+extern volatile unsigned int *padPatchIrqRegs;   /* isvsync_intr_regs */
+extern volatile unsigned short *padPatchSerialRegs;   /* pad1_port_regs */
+extern int padInitFlag;   /* pad_init_flag */
 extern void *D_800CBFB8;   /* link at the head of the pad patch interrupt record */
 
 void SetInitPadFlag(int value) {
-    D_800BCB34 = value;
+    padInitFlag = value;
 }
 
 int ReadInitPadFlag(void) {
-    return D_800BCB34;
+    return padInitFlag;
 }
 
 void PAD_init(int a, int b, int c, int d)
@@ -38,7 +38,7 @@ void PAD_init(int a, int b, int c, int d)
     ChangeClearPAD(0);
     func_800AFA4C();
     PAD_init2(a, b, c, d);
-    D_800BCB34 = 1;
+    padInitFlag = 1;
 }
 
 int InitPAD(char *a, int b, char *c, int d)
@@ -50,7 +50,7 @@ int InitPAD(char *a, int b, char *c, int d)
     ChangeClearPAD(0);
     func_800AFA4C();
     InitPAD2(a, b, c, d);
-    D_800BCB34 = 1;
+    padInitFlag = 1;
     return 1;
 }
 
@@ -70,7 +70,7 @@ void StopPAD(void)
     DisablePAD();
     StopPAD2();
     func_800AFAC4();
-    D_800BCB34 = 0;
+    padInitFlag = 0;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", func_800AFA4C);
@@ -87,7 +87,7 @@ int func_800AFAC4(void) {
 /* Clears a halfword of the port block, then spins ten iterations. */
 int func_800AFAFC(void) {
     volatile int i;
-    int pad[2];     D_800BCB38[5] = 0;
+    int pad[2];     padPatchSerialRegs[5] = 0;
     i = 10;
     while (--i != -1) {
     }
@@ -97,7 +97,7 @@ int func_800AFAFC(void) {
 /* _IsVSync */
 /* Returns 1 when the vertical-blank interrupt is both enabled and pending. */
 int func_800AFB64(void) {
-    if ((D_800BCB3C[1] & 1) == 0 || (D_800BCB3C[0] & 1) == 0)
+    if ((padPatchIrqRegs[1] & 1) == 0 || (padPatchIrqRegs[0] & 1) == 0)
         return 0;
     return 1;
 }

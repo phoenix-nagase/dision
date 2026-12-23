@@ -2,12 +2,12 @@
 #include "psyq/libspu.h"
 
 /* SPU register bank, DMA channel 4, DMA priority and SPU bus timing. */
-volatile unsigned short *D_800B47C4 = (volatile unsigned short *)0x1F801C00;
+volatile unsigned short *spuRegs = (volatile unsigned short *)0x1F801C00;
 volatile unsigned int *D_800B47C8 = (volatile unsigned int *)0x1F8010C0;
 volatile unsigned int *D_800B47CC = (volatile unsigned int *)0x1F8010C4;
 volatile unsigned int *D_800B47D0 = (volatile unsigned int *)0x1F8010C8;
-volatile unsigned int *D_800B47D4 = (volatile unsigned int *)0x1F8010F0;
-volatile unsigned int *D_800B47D8 = (volatile unsigned int *)0x1F801014;
+volatile unsigned int *spuDmaPriority = (volatile unsigned int *)0x1F8010F0;
+volatile unsigned int *spuBusDelay = (volatile unsigned int *)0x1F801014;
 
 unsigned short spuTransferStartUnits = 0;   /* Transfer start in SPU address units. */
 int spuTransferMode = 0;   /* Transfer mode after normalization. */

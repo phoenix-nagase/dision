@@ -5,7 +5,7 @@ extern int spuEnvironment;
 extern volatile int spuRequestMask;
 extern volatile unsigned int spuPendingKeys;
 extern unsigned int D_800B4750;
-extern volatile unsigned short *D_800B47C4;
+extern volatile unsigned short *spuRegs;
 extern volatile unsigned short spuRequests[10];
 
 /* Buffered writes cancel overlapping bits in the opposite request. */
@@ -29,8 +29,8 @@ void SpuSetKey(int on_off, unsigned int voice_bit)
             if (spuRequests[3] & v_hi)
                 spuRequests[3] &= ~v_hi;
         } else {
-            D_800B47C4[0xC4] = v_lo;
-            D_800B47C4[0xC5] = v_hi;
+            spuRegs[0xC4] = v_lo;
+            spuRegs[0xC5] = v_hi;
             D_800B4750 |= voice_bit;
         }
         break;
@@ -45,8 +45,8 @@ void SpuSetKey(int on_off, unsigned int voice_bit)
             if (spuRequests[1] & v_hi)
                 spuRequests[1] &= ~v_hi;
         } else {
-            D_800B47C4[0xC6] = v_lo;
-            D_800B47C4[0xC7] = v_hi;
+            spuRegs[0xC6] = v_lo;
+            spuRegs[0xC7] = v_hi;
             D_800B4750 &= ~voice_bit;
         }
         break;

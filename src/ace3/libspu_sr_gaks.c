@@ -2,7 +2,7 @@
 #include "psyq/libspu.h"
 #include "sdk_internal.h"
 
-extern volatile unsigned short *D_800B47C4;
+extern volatile unsigned short *spuRegs;
 extern unsigned int D_800B4750;
 
 int SpuRGetAllKeysStatus(int start, int end, char *status)
@@ -22,7 +22,7 @@ int SpuRGetAllKeysStatus(int start, int end, char *status)
     end++;
     for (i = start; i < end; i++) {
         /* FAKE(expr): non-volatile envx view matches the retail load order. */
-        envelope = ((SpuVoiceRegs *)D_800B47C4)[i].envx;
+        envelope = ((SpuVoiceRegs *)spuRegs)[i].envx;
         if (D_800B4750 & (1 << i)) {
             if (envelope != 0)
                 status[i] = 1;
@@ -51,7 +51,7 @@ void SpuGetAllKeysStatus(char *out)
 
     for (; i < n; i++, p++) {
         /* FAKE(expr): same non-volatile voice view as the range query. */
-        h = ((SpuVoiceRegs *)D_800B47C4)[i].envx;
+        h = ((SpuVoiceRegs *)spuRegs)[i].envx;
         test = D_800B4750 & (one << i);
 
         if (test) {

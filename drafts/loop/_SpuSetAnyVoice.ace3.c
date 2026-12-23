@@ -3,7 +3,7 @@
 
 extern int D_800B47B0;
 extern unsigned short D_800C7D18[];
-extern unsigned short *D_800B47C4;
+extern unsigned short *spuRegs;
 extern int D_800B477C;
 
 unsigned long _SpuSetAnyVoice(int on, unsigned long bits, int reg_lo, int reg_hi)
@@ -15,7 +15,7 @@ unsigned long _SpuSetAnyVoice(int on, unsigned long bits, int reg_lo, int reg_hi
     if (D_800B47B0 & 1)
         base = D_800C7D18;
     else
-        base = D_800B47C4;
+        base = spuRegs;
     r = base[reg_lo] | ((base[reg_hi] & 0xFF) << 16);
 
     switch (on) {
@@ -25,8 +25,8 @@ unsigned long _SpuSetAnyVoice(int on, unsigned long bits, int reg_lo, int reg_hi
             D_800C7D18[reg_hi] |= (bits >> 16) & 0xFF;
             D_800B477C |= 1 << ((reg_lo - 0xC6) >> 1);
         } else {
-            D_800B47C4[reg_lo] |= bits;
-            D_800B47C4[reg_hi] |= (bits >> 16) & 0xFF;
+            spuRegs[reg_lo] |= bits;
+            spuRegs[reg_hi] |= (bits >> 16) & 0xFF;
         }
         r |= bits & 0xFFFFFF;
         break;
@@ -36,8 +36,8 @@ unsigned long _SpuSetAnyVoice(int on, unsigned long bits, int reg_lo, int reg_hi
             D_800C7D18[reg_hi] &= ~((bits >> 16) & 0xFF);
             D_800B477C |= 1 << ((reg_lo - 0xC6) >> 1);
         } else {
-            D_800B47C4[reg_lo] &= ~bits;
-            D_800B47C4[reg_hi] &= ~((bits >> 16) & 0xFF);
+            spuRegs[reg_lo] &= ~bits;
+            spuRegs[reg_hi] &= ~((bits >> 16) & 0xFF);
         }
         r &= ~(bits & 0xFFFFFF);
         break;
@@ -47,8 +47,8 @@ unsigned long _SpuSetAnyVoice(int on, unsigned long bits, int reg_lo, int reg_hi
             D_800C7D18[reg_hi] = (bits >> 16) & 0xFF;
             D_800B477C |= 1 << ((reg_lo - 0xC6) >> 1);
         } else {
-            D_800B47C4[reg_lo] = bits;
-            D_800B47C4[reg_hi] = (bits >> 16) & 0xFF;
+            spuRegs[reg_lo] = bits;
+            spuRegs[reg_hi] = (bits >> 16) & 0xFF;
         }
         r = bits & 0xFFFFFF;
         break;

@@ -2,7 +2,7 @@
 #include "psyq/libspu.h"
 
 extern void _spu_Fr_(void *, int, int);
-extern volatile unsigned short *D_800B47C4;
+extern volatile unsigned short *spuRegs;
 
 int SpuReadDecodedData(SpuDecodedData *data, int mode)
 {
@@ -27,6 +27,6 @@ int SpuReadDecodedData(SpuDecodedData *data, int mode)
         break;
     }
     _spu_Fr_(dest, start, blocks);
-    status = D_800B47C4[0xD7] & 0x800;
+    status = spuRegs[0xD7] & 0x800;
     return status != 0;
 }
