@@ -609,7 +609,119 @@ void func_8004F034(s32 arg0)
     p->f61 = 6;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8004DC38", func_8004F0C8);
+/* As with func_8004FB28, the caller must ignore the result. */
+s32 func_8004F0C8(s32 arg0)
+{
+    Unk800BCEC0 *p = &D_800BCEC0[arg0];
+    Unk800BCE4C *o = D_800BCE5C[arg0];
+    Unk800BCE4C *lead = D_800BCE5C[0];
+    Unk800BCF44 *k = D_800BCEF8[arg0].f18;
+    Unk800BCF24 *r = D_800BCEF8[arg0].f14;
+    s32 clock;
+    s32 a;
+
+    if (p->f3E == 0) {
+        p->f3E = 1;
+        p->f40 = k->fE;
+        if (D_800BCE60->difficulty >= 2) {
+            p->f40 >>= 1;
+        }
+        p->f68.f0.vy = lead->f8.vy;
+    } else if (p->f3E == 1) {
+        p->f3F = 0;
+        clock = (u8)D_800BCE54->fC;
+        a = clock << 6;
+        p->f68.f0.vx = (u32)lead->f8.vx + ((u32)lead->f38.vx << 12);
+        p->f68.f0.vz = (u32)lead->f8.vz + ((u32)lead->f38.vz << 12);
+        if (D_800BCE60->difficulty >= 2) {
+            s32 sine = angleSinTable[a & 0x3FFF];
+            s32 cosine = angleSinTable[(a & 0x3FFF) + 0x1000];
+            p->f68.f0.vx += (u32)(sine * k->f1) << 12;
+            p->f68.f0.vz += (u32)(cosine * k->f1) << 12;
+        }
+        func_800505DC(arg0, &p->f68.f0);
+        p->f63 = 4;
+        p->f61 = 3;
+        if (--p->f40 == 0) {
+            p->f3E = 2;
+        }
+    } else if (p->f3E == 2) {
+        p->f3E = 3;
+        if (r->f0 != 3) {
+            if (r->f0 == 1) {
+                s16 v = r->f14;
+                if (v == 0) {
+                    v = 0x1000;
+                }
+                if (!(D_800BCE54->fC & 1)) {
+                    v = -v;
+                }
+                p->f68.f10.vx = 0x800;
+                p->f68.f10.vy = 0;
+                p->f68.f10.vz = v;
+                p->f63 = 0xC;
+            } else if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
+                p->f68.f10.vx = 0x2000;
+                p->f68.f10.vy = 0;
+                if (D_800BCE54->fC & 1) {
+                    p->f68.f10.vz = -0x1000 - o->f18.vz;
+                } else {
+                    p->f68.f10.vz = 0x1000 - o->f18.vz;
+                }
+                p->f63 = 0xC;
+            } else if (k->f0 >= 2 && !(D_800BCE54->fC & 7)) {
+                switch (o->f8.vx & 3) {
+                case 0:
+                    p->f68.f10.vx = 0x1000;
+                    p->f68.f10.vy = 0;
+                    p->f68.f10.vz = 0;
+                    break;
+                case 1:
+                    p->f68.f10.vx = 0x2000;
+                    p->f68.f10.vy = 0;
+                    p->f68.f10.vz = 0;
+                    break;
+                case 2:
+                    p->f68.f10.vx = 0x1000;
+                    p->f68.f10.vy = 0;
+                    p->f68.f10.vz = 0x1000;
+                    break;
+                case 3:
+                    p->f68.f10.vx = (o->f8.vy & 0x1FFF) + 0x2000;
+                    p->f68.f10.vy = 0;
+                    p->f68.f10.vz = o->f8.vz & 0x1FFF;
+                    break;
+                }
+                p->f63 = 0xF;
+            } else if (k->f0 != 0 && (D_800BCE54->fC & 7) == 1) {
+                switch (o->f8.vx & 3) {
+                case 0:
+                    p->f63 = 0xA;
+                    break;
+                case 1:
+                    p->f63 = 0xB;
+                    break;
+                case 2:
+                    p->f63 = 0xD;
+                    break;
+                case 3:
+                    p->f63 = 0xE;
+                    break;
+                }
+            } else {
+                p->f68.f10.vx = 0x2000;
+                p->f68.f10.vy = 0;
+                p->f68.f10.vz = (rand() & 0x3FFF) - 0x2000;
+                p->f63 = 0xC;
+            }
+            p->f61 = 0;
+        }
+    } else if (p->f3E == 3) {
+        if (p->f0 & 0x400000) {
+            p->f3D = 0xFF;
+        }
+    }
+}
 
 void func_8004F4D8(s32 arg0)
 {
