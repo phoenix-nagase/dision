@@ -43,7 +43,6 @@ Unk800BCE94 D_800BCE94;
 extern InputLayout D_800B03AC[];
 Unk800BCE88 *D_800BCE88;
 s32 D_800BCE90;
-u8 D_800BCE70;
 u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
@@ -384,7 +383,7 @@ int resetCdCommand(int mode)
     return CdControl(cmd, 0, (u_char *)D_800BCBA8->result) != 0;
 }
 
-s32 func_8002ACD4(const char **names, s32 count, char *locations, char *lengths)
+s32 func_8002ACD4(const char **names, s32 count, CdlLOC *locations, u_long *sizes)
 {
     CdlFILE file;
     s32 i;
@@ -395,15 +394,13 @@ s32 func_8002ACD4(const char **names, s32 count, char *locations, char *lengths)
             return -1;
         }
         i++;
-        *(CdlLOC *)locations = file.pos;
-        locations += sizeof(CdlLOC);
-        *(u_long *)lengths = file.size;
-        lengths += sizeof(u_long);
+        *locations++ = file.pos;
+        *sizes++ = file.size;
     }
     return 1;
 }
 
-s32 func_8002AD90(s32 sectors, char *location, void *dest)
+s32 func_8002AD90(s32 sectors, CdlLOC *location, void *dest)
 {
     u_char result[8];
 
@@ -415,7 +412,7 @@ s32 func_8002AD90(s32 sectors, char *location, void *dest)
     return 1;
 }
 
-/* The two copies of the disc index, read into the buffer at D_800BCBB8. */
+/* The game and stream indices, read into the buffer at D_800BCBB8. */
 typedef struct {
     s32 f0;
     s32 sector;
@@ -429,11 +426,15 @@ typedef struct {
     CdIndexEntry entries[1];
 } CdIndex;
 char *D_800BCBB8;
+static u8 cdStopMode;
+static u8 cdRetryMode;
+static CdlLOC cdRetryLocation;
 static CdIndex *cdFirstRead;
 static CdIndex *cdSecondRead;
-extern char D_800C1368[];
-extern char D_800C1378[];
-/* Reads both copies of the disc index, checks their signature and version
+extern CdlLOC cdArchiveLocations[4];
+extern u_long cdArchiveSizes[4];
+
+/* Reads the game and stream indices, checks their signature and version
  * and turns the entries' sectors into absolute ones. Returns 1 when done. */
 s32 func_8002AE0C(void)
 {
@@ -447,7 +448,7 @@ s32 func_8002AE0C(void)
         CdIndexEntry *second;
     } Cds;
 #define CDS ((Cds *)D_800BCBA8)
-    char *loc;
+    CdlLOC *loc;
     CdIndexEntry *e;
     s32 n;
     s32 base;
@@ -458,14 +459,14 @@ s32 func_8002AE0C(void)
     CdSyncCallback(0);
     CdDataCallback(0);
     CdReadyCallback(0);
-    loc = D_800C1368;
-    base = func_8002ACD4(cdArchiveNames, 4, loc, D_800C1378);
+    loc = cdArchiveLocations;
+    base = func_8002ACD4(cdArchiveNames, 4, loc, cdArchiveSizes);
     if (base <= 0) {
         CDS->status = 5;
         return base;
     }
-    func_8002AD90(4, loc, cdFirstRead);
-    func_8002AD90(4, loc + 4, cdSecondRead);
+    func_8002AD90(4, &loc[0], cdFirstRead);
+    func_8002AD90(4, &loc[1], cdSecondRead);
     if (cdFirstRead->magic != 0x45334341) {
         CDS->status = 5;
         printf(cdBadMagic, cdFirstRead->magic, 0x45334341);
@@ -476,8 +477,8 @@ s32 func_8002AE0C(void)
         printf(cdBadMagic, cdSecondRead->magic, 0x45334341);
         return 1;
     }
-    CDS->firstSector = CdPosToInt((CdlLOC *)(loc + 8));
-    CDS->secondSector = CdPosToInt((CdlLOC *)(loc + 0xC));
+    CDS->firstSector = CdPosToInt(&loc[2]);
+    CDS->secondSector = CdPosToInt(&loc[3]);
     CDS->first = cdFirstRead->entries;
     CDS->second = cdSecondRead->entries;
     n = cdFirstRead->count;
@@ -534,8 +535,8 @@ s32 stepCdStop(void *result)
         return 0;
     switch (D_800BCBA8->f4) {
     case 0:
-        D_800BCE70 = 0;
-        if (CdControlB(14, &D_800BCE70, p))
+        cdStopMode = 0;
+        if (CdControlB(14, &cdStopMode, p))
             D_800BCBA8->f4 = 1;
         break;
     case 1:
@@ -548,9 +549,6 @@ s32 stepCdStop(void *result)
     }
     return 0;
 }
-
-u8 D_800BCE74[4];
-u8 D_800BCE71;
 
 s32 func_8002B194(u_char *r)
 {
@@ -594,11 +592,11 @@ s32 func_8002B194(u_char *r)
         }
         break;
     case 3:
-        D_800BCE74[0] = 0;
-        D_800BCE74[1] = 2;
-        D_800BCE74[2] = 0;
-        D_800BCE74[3] = 0;
-        if (CdControl(2, D_800BCE74, r)) {
+        cdRetryLocation.minute = 0;
+        cdRetryLocation.second = 2;
+        cdRetryLocation.sector = 0;
+        cdRetryLocation.track = 0;
+        if (CdControl(2, (u_char *)&cdRetryLocation, r)) {
             D_800BCBA8->f4 = 4;
         }
         break;
@@ -613,8 +611,8 @@ s32 func_8002B194(u_char *r)
         }
         break;
     case 6:
-        D_800BCE71 = 0x80;
-        if (CdControl(0xE, &D_800BCE71, r)) {
+        cdRetryMode = 0x80;
+        if (CdControl(0xE, &cdRetryMode, r)) {
             D_800BCBA8->f4 = 7;
             D_800BCBA8->retryStart = *D_800BCBA8->tick;
         }

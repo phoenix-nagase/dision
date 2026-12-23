@@ -439,7 +439,7 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCE68, name: game_80026694, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCE6C, name: after_text_cursor}
-      - {start: 0xACE40, type: .sbss, vram: 0x800BCE78, name: game_8002A2C0, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCE70, name: game_8002A2C0, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCE80, name: after_cd_index_reads}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCED0, name: game_80032518, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCEDC, name: after_frame_thresholds}
@@ -464,8 +464,7 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
       - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
       - {start: 0xACE40, type: .bss, vram: 0x800C1350, name: pad_effects}
-      - {start: 0xACE40, type: bss, vram: 0x800C1368, name: after_text}
-      - {start: 0xACE40, type: .bss, vram: 0x800C1388, name: pad_cd_state}
+      - {start: 0xACE40, type: .bss, vram: 0x800C1368, name: pad_cd_state}
       - {start: 0xACE40, type: .bss, vram: 0x800C1408, name: cd_buffers}
       - {start: 0xACE40, type: .bss, vram: 0x800C5408, name: stream_cursor}
       - {start: 0xACE40, type: bss, vram: 0x800C544C, name: after_stream_cursor}

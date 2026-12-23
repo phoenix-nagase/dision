@@ -950,7 +950,9 @@ The trail renderer at 80101AD4 wraps the geometry with two SetDrawMode packets. 
 
 ## Resident archive and voice state
 
-8002AE0C searches for BPH, SPH, BPB and SPB in that order through the four pointers at 800B0380. The strings themselves occur in reverse order. Preserve the pairing of each index with its data location two slots later. The drive reset at 8002B034 retains a pointer to the frame counter and waits one VSync for each zero result. A negative result also ends the wait.
+8002AE0C searches for BPH, SPH, BPB and SPB in that order through the four pointers at 800B0380. The strings themselves occur in reverse order. The four positions at 800C1368 and four byte sizes at 800C1378 use lookup order. The loader reads four sectors from each of the first two positions regardless of the recorded sizes. It converts the last two positions to base sectors for the game and stream entries. Preserve the pairing of each index with its data location two slots later. The stop command uses the zero mode byte at 800BCE70. Retry sets the location at 800BCE74 to minute zero, second two, sector zero, then supplies mode 0x80 from 800BCE71.
+
+The drive reset at 8002B034 retains a pointer to the VSync sample at game state offset 0x20 and waits one VSync for each zero result. A negative result also ends the wait.
 
 8002CBA4 forwards the signed halfword supplied by overlay 2 to 8002995C in the same argument register. The lookup uses bits 0 through 10 for the entry and bit 11 for the index. Preserve the entry address as a pointer on wider hosts. The stream queue at offset 8 uses 16 commands of 20 bytes each. Opcode 3 resets the stage but leaves the word at +0xC intact when reusing a slot.
 
