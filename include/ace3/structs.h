@@ -1074,7 +1074,19 @@ typedef struct {
     u8 f48[4];
 } Unk800BCEB0;
 
-typedef struct { s32 f0; s16 f4[4]; s16 fC[4]; u8 f14[4]; } Unk800BD020;
+typedef struct {
+    s32 activeCue;
+    s16 elapsed[4];
+    s16 delay[4];
+    u8 queuedCue[4];
+} RadioCueQueue;
+
+enum {
+    RADIO_IDLE = 0,
+    RADIO_STREAM = 1,
+    RADIO_SCRIPT = 2,
+    RADIO_WAIT_PANEL = 3
+};
 
 /* A step of the list Unk800BD030 walks: the frame it is due at (-1 ends the list), what to do and with what. */
 typedef struct { s16 f0; u8 f2; u8 f3; } Unk800BD030_0;

@@ -81,7 +81,7 @@ u8 missionTrackIndices[64] = {
 
 /* Used by this file alone; defined in another (a common in commons.c). */
 s32 D_800BD004;
-s32 D_800BD028;
+s32 radioCueState;
 unsigned char D_800BCFF0;
 unsigned char D_800BCFF1;
 int D_800BCFF4;
@@ -90,10 +90,10 @@ int D_800BCFF4;
    `extern` declaration is not placed in small data by this compiler). */
 short D_800BCFFC[3];
 short D_800BD008;
-s32 D_800BD01C;
+s32 radioStreamPhase;
 Unk800BCEC0 *D_800BCEC0;
 Unk800BD030 *D_800BD030;
-Unk800BD020 *D_800BD020;
+RadioCueQueue *radioCueQueue;
 Unk800BCEF8 *D_800BCEF8;
 Unk800BCEFC *D_800BCEFC;
 extern Track *missionCueLists[61];
@@ -3510,25 +3510,25 @@ void func_80056198(void)
     D_800BD024 = *q;
     D_800BD034 = (Unk800BD034 *)(q + 1);
     D_800BD02C = (Unk800BD030_0 *)(D_800BD034 + D_800BD024);
-    D_800BD020 = func_80027410(0x18);
-    D_800BD020->f0 = 0xFF;
+    radioCueQueue = func_80027410(0x18);
+    radioCueQueue->activeCue = 0xFF;
     for (i = 0; i < 4; i++) {
-        D_800BD020->f14[i] = 0xFF;
-        D_800BD020->fC[i] = 0;
-        D_800BD020->f4[i] = 0;
+        radioCueQueue->queuedCue[i] = 0xFF;
+        radioCueQueue->delay[i] = 0;
+        radioCueQueue->elapsed[i] = 0;
     }
     func_800566F0();
-    D_800BD028 = 0;
+    radioCueState = RADIO_IDLE;
 }
 
 void func_80056234(s32 arg0, s32 arg1)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (D_800BD020->f14[i] == 0xFF) {
-            D_800BD020->f14[i] = arg0;
-            D_800BD020->fC[i] = arg1;
-            D_800BD020->f4[i] = 0;
+        if (radioCueQueue->queuedCue[i] == 0xFF) {
+            radioCueQueue->queuedCue[i] = arg0;
+            radioCueQueue->delay[i] = arg1;
+            radioCueQueue->elapsed[i] = 0;
             return;
         }
     }
@@ -3542,14 +3542,14 @@ void func_8005628C(void)
     s32 b;
     if (~D_800BCE60->f0 & 0x20000000) {
         for (i = 0; i < 4; i++) {
-            k = D_800BD020->f14[i];
+            k = radioCueQueue->queuedCue[i];
             if (k != 0xFF) {
-                if (D_800BD020->f4[i] == D_800BD020->fC[i]) {
-                    if (D_800BD020->f0 == 0xFF) {
+                if (radioCueQueue->elapsed[i] == radioCueQueue->delay[i]) {
+                    if (radioCueQueue->activeCue == 0xFF) {
                         if (D_800BCE60->f39C == 1) {
                             func_80041654();
                             if (func_80041670() != 2) {
-                                D_800BD028 = 3;
+                                radioCueState = RADIO_WAIT_PANEL;
                                 continue;
                             }
                         }
@@ -3559,30 +3559,30 @@ void func_8005628C(void)
                             func_8005671C((s32)&D_800BD02C[D_800BD034[k].f2]);
                         }
                         D_800BCE60->f0 |= 0x10000000;
-                        D_800BD020->f0 = k;
-                        D_800BD020->f14[i] = 0xFF;
+                        radioCueQueue->activeCue = k;
+                        radioCueQueue->queuedCue[i] = 0xFF;
                     }
                 } else if (~D_800BCE60->f0 & 0x20000000) {
-                    D_800BD020->f4[i]++;
+                    radioCueQueue->elapsed[i]++;
                 }
             }
         }
     }
     a = func_80056634();
     b = func_80056778();
-    if (a == 0 && b == 0 && func_8002D544() == 0 && D_800BD028 != 3) {
-        if (D_800BD028 != 0 && (D_800BCE54->f4 & 4)) {
+    if (a == 0 && b == 0 && func_8002D544() == 0 && radioCueState != RADIO_WAIT_PANEL) {
+        if (radioCueState != RADIO_IDLE && (D_800BCE54->f4 & 4)) {
             D_800BCE60->f0 &= ~0x10000000;
         }
-        D_800BD028 = 0;
-        D_800BD020->f0 = 0xFF;
+        radioCueState = RADIO_IDLE;
+        radioCueQueue->activeCue = 0xFF;
     }
-    if (D_800BD020->f0 == 0xFF && D_800BCE8E != 0) {
+    if (radioCueQueue->activeCue == 0xFF && D_800BCE8E != 0) {
         D_800BCE8E = 0;
         func_8004197C(1);
     }
     if (D_800BCE60->f39C == 1) {
-        if (D_800BD020->f0 != 0xFF) {
+        if (radioCueQueue->activeCue != 0xFF) {
             func_80041654();
         } else {
             func_8004167C();
@@ -3592,44 +3592,44 @@ void func_8005628C(void)
 
 s32 func_8005650C(void)
 {
-    return D_800BD028;
+    return radioCueState;
 }
 
 s32 func_80056518(void)
 {
     s32 i;
-    if (D_800BD028 == 1) {
+    if (radioCueState == RADIO_STREAM) {
         func_8002C71C(0);
-    } else if (D_800BD028 == 2) {
+    } else if (radioCueState == RADIO_SCRIPT) {
         if (D_800BD030->f7 != 0xFF) {
             func_8002DDA8(D_800BD030->f7);
         }
         func_8005671C(0);
-    } else if (D_800BD028 == 3) {
-        D_800BD028 = 0;
+    } else if (radioCueState == RADIO_WAIT_PANEL) {
+        radioCueState = RADIO_IDLE;
         func_8004167C();
     }
     func_8004197C(0);
-    D_800BD020->f0 = 0xFF;
+    radioCueQueue->activeCue = 0xFF;
     for (i = 0; i < 4; i++) {
-        D_800BD020->f14[i] = 0xFF;
-        D_800BD020->fC[i] = 0;
-        D_800BD020->f4[i] = 0;
+        radioCueQueue->queuedCue[i] = 0xFF;
+        radioCueQueue->delay[i] = 0;
+        radioCueQueue->elapsed[i] = 0;
     }
     return 0;
 }
 
 void func_800565E8(s32 arg0)
 {
-    D_800BD028 = 1;
-    D_800BD01C = 2;
+    radioCueState = RADIO_STREAM;
+    radioStreamPhase = 2;
     func_80056A54(D_800BCE60->f38C, arg0);
     func_8002CC44(0, 0, 0);
 }
 
 s32 func_80056634(void)
 {
-    if (D_800BD01C == 2) {
+    if (radioStreamPhase == 2) {
         if (D_800BCE60->f39C == 1) {
             func_80041920(D_800BCE8E, 0x52, 0x1E);
         } else {
@@ -3637,8 +3637,8 @@ s32 func_80056634(void)
         }
         return 1;
     }
-    if (D_800BD01C == 1) {
-        D_800BD01C = 0;
+    if (radioStreamPhase == 1) {
+        radioStreamPhase = 0;
         func_8002CC44(0xFF, 0, 0);
         if (D_800BCE54->f4 == 4) {
             func_8005697C(D_800BCEB4->f2C);
@@ -3660,7 +3660,7 @@ void func_8005671C(s32 arg0)
     D_800BD030->f4 = 0;
     D_800BD030->f6 = D_800BD030->f7 = 0xFF;
     D_800BD030->f8 = D_800BD030->f9 = 0;
-    D_800BD028 = 2;
+    radioCueState = RADIO_SCRIPT;
     D_800BD030->fC = 0;
     func_8002CC44(0, 0, 0);
 }
@@ -3740,7 +3740,7 @@ void func_80056A10(void)
 
 void func_80056A44(s32 result)
 {
-    D_800BD01C = 1;
+    radioStreamPhase = 1;
 }
 
 s32 func_80056A54(s32 arg0, s32 arg1)
