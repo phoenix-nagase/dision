@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 899060,
 "total_data": 1230073,
-"matched_data": 474773,
+"matched_data": 474817,
 "total_functions": 3049,
 "matched_functions": 2804,
 "complete_code": 144476,
-"complete_data": 144952,
-"total_units": 701,
-"complete_units": 438,
+"complete_data": 144996,
+"total_units": 711,
+"complete_units": 445,
 "fuzzy_match_percent": 91.93594568062828,
 "matched_code_percent": 91.93594568062828,
-"matched_data_percent": 38.59714016972976,
+"matched_data_percent": 38.60071719320723,
 "matched_functions_percent": 91.96457855034437,
 "complete_code_percent": 14.773805628272251,
-"complete_data_percent": 11.784016070590932
+"complete_data_percent": 11.7875930940684
 },
 "units": [
 {
@@ -40340,6 +40340,80 @@
 }
 },
 {
+"name": "ovl1/menu_audio_ptr",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_audio_ptr.c"
+}
+},
+{
+"name": "ovl1/menu_disc_state",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 12,
+"matched_data": 12,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 12,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 12,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_disc_state.c"
+}
+},
+{
 "name": "ovl1/menu_draw_rect",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -40451,6 +40525,80 @@
 }
 },
 {
+"name": "ovl1/menu_history_ptr",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_history_ptr.c"
+}
+},
+{
+"name": "ovl1/menu_ports",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_ports.c"
+}
+},
+{
 "name": "ovl1/menu_state_ptr",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -40522,6 +40670,80 @@
 "ovl1"
 ],
 "source_path": "src/ovl1/menu_tables.c"
+}
+},
+{
+"name": "ovl1/menu_text_ptr",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_text_ptr.c"
+}
+},
+{
+"name": "ovl1/menu_tiles_ptr",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"source_path": "src/ovl1/menu_tiles_ptr.c"
 }
 },
 {
@@ -40821,13 +41043,13 @@
 }
 },
 {
-"name": "ovl1/data/11A48.data",
+"name": "ovl1/data/11A4C.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 8,
+"total_data": 4,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -40843,7 +41065,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 8,
+"size": 4,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -40864,7 +41086,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 48,
+"total_data": 4,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -40880,7 +41102,155 @@
 "sections": [
 {
 "name": ".data",
-"size": 48,
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/11A6C.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/11A74.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/11A7C.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ovl1",
+"progress_categories": [
+"ovl1"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ovl1/data/11A84.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -49392,6 +49762,43 @@
 }
 },
 {
+"name": "ovl4/console_track",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 12,
+"matched_data": 12,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 12,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 12,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl4",
+"progress_categories": [
+"ovl4"
+],
+"source_path": "src/ovl4/console_track.c"
+}
+},
+{
 "name": "ovl4/frame_rects",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -49934,43 +50341,6 @@
 }
 },
 {
-"name": "ovl4/data/5510.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 12,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 12,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl4",
-"progress_categories": [
-"ovl4"
-],
-"auto_generated": true
-}
-},
-{
 "name": "ovl4/data/552C.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -50135,19 +50505,19 @@
 "total_code": 66856,
 "matched_code": 66620,
 "total_data": 5481,
-"matched_data": 3777,
+"matched_data": 3809,
 "total_functions": 271,
 "matched_functions": 269,
 "complete_code": 21060,
-"complete_data": 1793,
-"total_units": 22,
-"complete_units": 11,
+"complete_data": 1825,
+"total_units": 32,
+"complete_units": 17,
 "fuzzy_match_percent": 99.64700251286347,
 "matched_code_percent": 99.64700251286347,
-"matched_data_percent": 68.91078270388616,
+"matched_data_percent": 69.49461777047983,
 "matched_functions_percent": 99.2619926199262,
 "complete_code_percent": 31.50053847074309,
-"complete_data_percent": 32.71300857507754
+"complete_data_percent": 33.29684364167123
 }
 },
 {
@@ -50201,19 +50571,19 @@
 "total_code": 7028,
 "matched_code": 7028,
 "total_data": 14829,
-"matched_data": 2725,
+"matched_data": 2737,
 "total_functions": 20,
 "matched_functions": 20,
 "complete_code": 7028,
-"complete_data": 2725,
+"complete_data": 2737,
 "total_units": 16,
-"complete_units": 7,
+"complete_units": 8,
 "fuzzy_match_percent": 100.0,
 "matched_code_percent": 100.0,
-"matched_data_percent": 18.3761548317486,
+"matched_data_percent": 18.45707734843887,
 "matched_functions_percent": 100.0,
 "complete_code_percent": 100.0,
-"complete_data_percent": 18.3761548317486
+"complete_data_percent": 18.45707734843887
 }
 }
 ]
