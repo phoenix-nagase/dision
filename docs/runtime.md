@@ -178,6 +178,14 @@ At 800E23FC, `runActiveDrawScripts` visits three banks, scanning slots 0 through
 | 4, 5 | 20 |
 | 6 | 24 |
 
+The seven handlers at 8010AEC4 take the payload just after the opcode,
+the ordering table and the current slot record. They return the address
+of the next opcode. The slot offsets are halfwords at +4 and +6.
+Command 5 keeps a pointer to its 16-byte payload as the current segment.
+Its halfwords at +0xA and +0xE select a transform and an ordering table
+bucket. Keep that payload alive while drawing. Command 4 skips 16 bytes
+without interpreting the fields. Command 3 assumes texture mode 0 or 1.
+
 For each embedded list the script lengths in commands are 215, 27, 6, 18, 12, 61, 43 and 43. The eighth terminator ends 10596 bytes from the list base. The next 12 bytes are zero. Their ownership is uncertain. Check the final terminator and each offset before decoding a list from an external disc.
 
 ## Boot sound banks

@@ -4141,92 +4141,93 @@ int offsetSegmentQuadratic(void)
     return 1;
 }
 
-Ovl2PrimSrcG *func_800DF760(Ovl2PrimSrcG *s, u_long *ot, short *off)
+void *func_800DF760(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     TILE *q;
-    Ovl2PrimSrcG *r = s;
+    Ovl2PrimSrcG *r = command;
     int t;
     volatile int *p;
 
-    s++;
+    command = r + 1;
     if (r->fC != 0 && r->fE != ((u8 *)D_80112DC0[0x17])[r->fC]) {
-        return s;
+        return command;
     }
     q = (TILE *)D_80112DC0[1];
     D_80112DC0[1] = (int)(q + 1);
-    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
-    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | (r->y1 << 16);
-    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
-        return s;
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | ((u32)r->y1 << 16);
+    if (segmentTransforms[((Ovl2Seg *)D_80112DC0[0xF])->fA]() == 0) {
+        return command;
     }
-    *(int *)&q->x0 = ((D_80112DB4->f0 + off[2]) & 0xFFFF) | ((D_80112DB4->f2 + off[3]) << 16);
-    *(int *)&q->w = (unsigned short)D_80112DB4->f4 | (D_80112DB4->f6 << 16);
+    *(int *)&q->x0 = ((D_80112DB4->f0 + record->f4) & 0xFFFF) | ((u32)(D_80112DB4->f2 + (s16)record->f6) << 16);
+    *(int *)&q->w = (unsigned short)D_80112DB4->f4 | ((u32)D_80112DB4->f6 << 16);
     t = r->r | (r->g << 8) | (r->b << 16);
     setlen(q, 3);
     *(int *)&q->r0 = t;
     setcode(q, 0x60);
     setSemiTrans(q, r->abe);
     p = D_80112DC0;
-    *(u_long *)q = ot[((short *)p[0xF])[7]] | 0x03000000;
-    ot[((short *)p[0xF])[7]] = (u_long)q << 8 >> 8;
-    return s;
+    *(u_long *)q = ot[((Ovl2Seg *)p[0xF])->fE] | 0x03000000;
+    ot[((Ovl2Seg *)p[0xF])->fE] = (u_long)q << 8 >> 8;
+    return command;
 }
 
-Ovl2SprSrcG *func_800DF940(Ovl2SprSrcG *s, u_long *ot, short *off)
+void *func_800DF940(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     SPRT *q;
-    Ovl2SprSrcG *r = s;
+    Ovl2SprSrcG *r = command;
     int t;
     volatile int *p;
 
-    s++;
+    command = r + 1;
     if (r->f14 != 0 && r->f16 != ((u8 *)D_80112DC0[0x17])[r->f14]) {
-        return s;
+        return command;
     }
     q = (SPRT *)D_80112DC0[1];
     D_80112DC0[1] = (int)(q + 1);
-    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
-    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->w | (r->h << 16);
-    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
-        return s;
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->w | ((u32)r->h << 16);
+    if (segmentTransforms[((Ovl2Seg *)D_80112DC0[0xF])->fA]() == 0) {
+        return command;
     }
-    *(int *)&q->x0 = ((D_80112DB4->f0 + off[2]) & 0xFFFF) | ((D_80112DB4->f2 + off[3]) << 16);
-    *(int *)&q->w = ((r->w << 2) & 0xFFFF) | (r->h << 16);
-    *(int *)&q->u0 = ((short)(r->fC % 64) << 2) | ((short)(r->fE % 256) << 8) | ((r->fA << 6 | ((r->f8 >> 4) & 0x3F)) << 16);
+    *(int *)&q->x0 = ((D_80112DB4->f0 + record->f4) & 0xFFFF) | ((u32)(D_80112DB4->f2 + (s16)record->f6) << 16);
+    *(int *)&q->w = (((u32)r->w << 2) & 0xFFFF) | ((u32)r->h << 16);
+    *(int *)&q->u0 = ((u32)(r->fC % 64) << 2) | ((u32)(r->fE % 256) << 8)
+        | (((u32)r->fA << 6 | ((r->f8 >> 4) & 0x3F)) << 16);
     t = r->r | (r->g << 8) | (r->b << 16);
     setlen(q, 4);
     *(int *)&q->r0 = t;
     setcode(q, 0x64);
     setSemiTrans(q, r->abe);
     p = D_80112DC0;
-    *(u_long *)q = ot[((short *)p[0xF])[7]] | 0x04000000;
-    ot[((short *)p[0xF])[7]] = (u_long)q << 8 >> 8;
-    return s;
+    *(u_long *)q = ot[((Ovl2Seg *)p[0xF])->fE] | 0x04000000;
+    ot[((Ovl2Seg *)p[0xF])->fE] = (u_long)q << 8 >> 8;
+    return command;
 }
 
-int *func_800DFBA8(int *p, u_long *ot, Unk80112DC4_16C *record)
+void *func_800DFBA8(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
-    int *prim;
+    DR_MODE *prim;
     int page;
     unsigned x;
     int bits;
     unsigned short *q;
     volatile int *ctx;
 
-    prim = *(int **)((char *)D_80112DC0 + 4);
-    *(int *)((char *)D_80112DC0 + 4) = (int)prim + 0xC;
-    q = (unsigned short *)p;
-    p += 3;
+    prim = (DR_MODE *)D_80112DC0[1];
+    D_80112DC0[1] = (int)(prim + 1);
+    q = command;
+    command = (char *)command + 12;
     bits = (((unsigned char *)q)[7] & 3) << 5;
     page = q[1];
     x = q[0];
     bits |= (short)(((page & 0x100) << 16) >> 20);
     bits |= (x & 0x3FF) >> 6;
     page = bits | ((short)(page & 0x200) << 2);
-    SetDrawMode((DR_MODE *)prim, 0, 0, page, 0);
+    SetDrawMode(prim, 0, 0, page, 0);
     ctx = D_80112DC0;
-    addPrim(&ot[((short *)ctx[15])[7]], prim);
-    return p;
+    addPrim(&ot[((Ovl2Seg *)ctx[15])->fE], prim);
+    return command;
 }
 
 /* Source record for the scaled textured quad built by func_800DFCC8 (0x20 bytes). */
@@ -4248,10 +4249,10 @@ _Static_assert(sizeof(Ovl2SprSrcF) == 0x20, "scaled quad operand");
 _Static_assert(__builtin_offsetof(Ovl2SprSrcF, textureMode) == 0x1E, "texture mode");
 #endif
 
-int *func_800DFCC8(int *cmd, u_long *ot, Unk80112DC4_16C *record)
+void *func_800DFCC8(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     POLY_FT4 *q;
-    Ovl2SprSrcF *r = (Ovl2SprSrcF *)cmd;
+    Ovl2SprSrcF *r = command;
     short abe, opaque;
     int dx, span;
     short semi;
@@ -4263,9 +4264,9 @@ int *func_800DFCC8(int *cmd, u_long *ot, Unk80112DC4_16C *record)
     short h;
     volatile int *p;
 
-    cmd += 8;
+    command = r + 1;
     if (r->slot != 0 && r->selection != ((u8 *)D_80112DC0[0x17])[r->slot]) {
-        return cmd;
+        return command;
     }
 
     q = (POLY_FT4 *)D_80112DC0[1];
@@ -4277,8 +4278,8 @@ int *func_800DFCC8(int *cmd, u_long *ot, Unk80112DC4_16C *record)
         abe = r->abe;
     ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
     ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->drawWidth | ((u32)r->drawHeight << 16);
-    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
-        return cmd;
+    if (segmentTransforms[((Ovl2Seg *)D_80112DC0[0xF])->fA]() == 0) {
+        return command;
     }
 
     /* Command 3 requires texture mode 0 or 1. */
@@ -4330,51 +4331,54 @@ int *func_800DFCC8(int *cmd, u_long *ot, Unk80112DC4_16C *record)
     *(int *)&q->x2 = ((u32)(D_80112DB4->f2 + (s16)record->f6 + D_80112DB4->f6) << 16) | ((D_80112DB4->f0 + record->f4) & 0xFFFF);
     *(int *)&q->x3 = ((u32)(D_80112DB4->f2 + (s16)record->f6 + D_80112DB4->f6) << 16) | ((D_80112DB4->f0 + record->f4 + D_80112DB4->f4) & 0xFFFF);
     p = D_80112DC0;
-    *(u_long *)q = ot[((short *)p[0xF])[7]] | 0x09000000;
-    ot[((short *)p[0xF])[7]] = (u_long)q << 8 >> 8;
-    return cmd;
+    *(u_long *)q = ot[((Ovl2Seg *)p[0xF])->fE] | 0x09000000;
+    ot[((Ovl2Seg *)p[0xF])->fE] = (u_long)q << 8 >> 8;
+    return command;
 }
 
-int func_800E019C(int arg)
+void *func_800E019C(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     int pad[6]; /* FAKE(pad): frame size; no instruction touches it */
     (void)pad; /* FAKE(expr): the cast uses the local so it is kept */
-    return arg + 16;
+    return (char *)command + 16;
 }
 
-int func_800E01AC(int arg) {
-    *(int *)((char *)D_80112DC0 + 0x3C) = arg;
-    return arg + 0x10;
+void *func_800E01AC(void *command, u_long *ot, Unk80112DC4_16C *record)
+{
+    Ovl2Seg *segment = command;
+
+    ((Ovl2Dc0 *)D_80112DC0)->segment = segment;
+    return segment + 1;
 }
 
-Ovl2PrimSrcG *func_800E01C4(Ovl2PrimSrcG *s, u_long *ot, short *off)
+void *func_800E01C4(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     LINE_F2 *q;
-    Ovl2PrimSrcG *r = s;
+    Ovl2PrimSrcG *r = command;
     int t;
 
-    s++;
+    command = r + 1;
     if (r->fC != 0 && r->fE != ((u8 *)D_80112DC0[0x17])[r->fC]) {
-        return s;
+        return command;
     }
     q = (LINE_F2 *)D_80112DC0[1];
     D_80112DC0[1] = (int)(q + 1);
-    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | (r->y0 << 16);
-    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | (r->y1 << 16);
-    if (segmentTransforms[((short *)D_80112DC0[0xF])[5]]() == 0) {
-        return s;
+    ((Ovl2CurW *)D_80112DB4)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
+    ((Ovl2CurW *)D_80112DB4)->w4 = (unsigned short)r->x1 | ((u32)r->y1 << 16);
+    if (segmentTransforms[((Ovl2Seg *)D_80112DC0[0xF])->fA]() == 0) {
+        return command;
     }
-    q->x0 = D_80112DB4->f0 + off[2];
-    q->y0 = D_80112DB4->f2 + off[3];
-    q->x1 = D_80112DB4->f4 + off[2];
-    q->y1 = D_80112DB4->f6 + off[3];
+    q->x0 = D_80112DB4->f0 + record->f4;
+    q->y0 = D_80112DB4->f2 + (s16)record->f6;
+    q->x1 = D_80112DB4->f4 + record->f4;
+    q->y1 = D_80112DB4->f6 + (s16)record->f6;
     t = r->r | (r->g << 8) | (r->b << 16);
     setlen(q, 3);
     *(int *)&q->r0 = t;
     setcode(q, 0x40);
     setSemiTrans(q, r->abe);
-    addPrim(&ot[((short *)D_80112DC0[0xF])[7]], q);
-    return s;
+    addPrim(&ot[((Ovl2Seg *)D_80112DC0[0xF])->fE], q);
+    return command;
 }
 
 void func_800E03CC(int unused) {
@@ -5242,10 +5246,21 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, scripts) == 0x160, "script banks");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "slot records");
 _Static_assert(__builtin_offsetof(Ovl2Gs, activeSlots) == 0x178, "active masks");
 _Static_assert(sizeof(Unk80112DC4_16C) == 12, "slot stride");
+_Static_assert(__builtin_offsetof(Unk80112DC4_16C, f4) == 4, "slot x");
+_Static_assert(__builtin_offsetof(Unk80112DC4_16C, f6) == 6, "slot y");
+_Static_assert(__builtin_offsetof(Ovl2Dc0, segment) == 0x3C, "current segment");
+_Static_assert(sizeof(Ovl2Seg) == 16, "segment operand");
+_Static_assert(sizeof(Ovl2PrimSrcG) == 20, "tile and line operand");
+_Static_assert(sizeof(Ovl2SprSrcG) == 28, "sprite operand");
 #endif
 
 /* Command handlers advance past their own variable-length operands. */
-extern int *(*ovl2Commands[])(int *, u_long *, Unk80112DC4_16C *);
+typedef void *(*Ovl2CommandHandler)(void *, u_long *, Unk80112DC4_16C *);
+Ovl2CommandHandler ovl2Commands[7] = {
+    func_800DF760, func_800DF940, func_800DFBA8, func_800DFCC8,
+    func_800E019C, func_800E01AC, func_800E01C4
+};
+
 extern void (**ovl2Completions[])(void);
 
 void runDrawScript(int slot, int bank)
