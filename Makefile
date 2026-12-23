@@ -145,6 +145,8 @@ split: $(CONFIG)
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
+# Include the two bytes of SUBALIGN(4) after the stripe seed in the input section.
+$(BUILD)/src/game_801233E8.c.o: SDATA_ALIGN := 4
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
 # Shared GP variables need global .bss labels from maspsx. Build only
 # their storage with -G0 and keep the calling units at -G8.
@@ -336,6 +338,7 @@ $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx
 	    $(AS) $(GAS_CFLAGS) -o $@ $(BUILD)/$*.gas.s,\
 	    $(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm && \
 	    $(if $(BSS_ALIGN),printf '%s\n' '.section .bss' '.balign $(BSS_ALIGN)' >> $(BUILD)/$*.masm &&) \
+	    $(if $(SDATA_ALIGN),printf '%s\n' '.sdata' '.balign $(SDATA_ALIGN)' >> $(BUILD)/$*.masm &&) \
 	    $(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm)
 
 $(UNDEF_LD): config/$(REGION)/undefined_funcs_auto.txt config/$(REGION)/undefined_syms_auto.txt \

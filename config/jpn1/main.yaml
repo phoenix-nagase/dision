@@ -261,7 +261,11 @@ segments:
       - [0x74F20, .data, pad_reply]
       - [0x74F2C, .data, pad_steps]
       - {start: 0x74F40, type: .sdata, name: game_801233E8, linker_section_order: .data}
-      - [0x74F48, data]
+      - [0x74F4C, data]
+      - [0x74F50, .data, boot_draw_height]
+      - [0x74F54, data]
+      - [0x74F58, .data, boot_display]
+      - [0x74F84, data]
       - {start: 0x74F88, type: bss, vram: 0x80194F88}
       - {start: 0x74F88, type: .bss, vram: 0x80194F90, name: boot_exec}
       - {start: 0x74F88, type: bss, vram: 0x80194FCC, name: after_boot_exec}
