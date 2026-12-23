@@ -3734,3 +3734,22 @@ at 1F80001C. The mask at effect pool offset 0x33C0 selects up to 32
 records. The dispatch uses an unsigned comparison against 3, so negative
 kinds are skipped. The callbacks update memory. The enclosing renderer
 returns the packet cursor.
+
+## Overlay 2 menu directories
+
+The dispatcher at 800EBD48 uses the page and step bytes to select a
+callback. Pages 0 through 15 contain 57 slots for 54 different routines.
+Pages 7 and 10 share three steps. The dispatcher ignores results, but
+22 slots point to functions that return an integer. Use the actual
+signature for each slot when making native calls. The nine bank
+pointers before these pages form a separate directory.
+
+The sound selector wraps through indices 0 to 32 inclusive. The random
+path uses modulo 32, so only manual selection reaches the last title.
+All 33 names are passed as format strings. A host that accepts edited
+labels should render them as plain text.
+
+The 40 background name pointers at 8010EA20 run backwards through
+six-character names at eight-byte intervals. They are separate from
+the callback at 8010EA1C, which receives a state pointer at dispatch
+even though its empty target currently declares no parameters.

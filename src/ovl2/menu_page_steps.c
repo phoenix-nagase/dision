@@ -1,0 +1,155 @@
+#include "common.h"
+
+extern void func_800E7498(void);
+extern void func_800E7554(void);
+extern void func_800E7758(void);
+extern void func_800E77EC(void);
+extern void func_800E78A0(void);
+extern void func_800E7948(void);
+extern void func_800E7B8C(void);
+extern int updateMenuPage3(void);
+extern void func_800E80B8(void);
+extern void func_800E8174(void);
+extern void func_800E83AC(void);
+extern void func_800E8404(void);
+extern void func_800E8454(void);
+extern int func_800E84E8(void);
+extern void func_800E8600(void);
+extern void func_800E868C(void);
+extern int func_800E8708(void);
+extern int func_800E8910(void);
+extern void func_800E94E0(void);
+extern int func_800E955C(void);
+extern void func_800E95DC(void);
+extern int func_800E89F8(void);
+extern void func_800E8B2C(void);
+extern void func_800E8B98(void);
+extern void func_800E8C50(void);
+extern void func_800E8D08(void);
+extern void func_800E8D78(void);
+extern void func_800E8E28(void);
+extern int func_800E8EF0(void);
+extern void func_800E8FC4(void);
+extern int func_800E9068(void);
+extern void func_800E927C(void);
+extern int func_800E9310(void);
+extern int func_800E93B8(void);
+extern int func_800E965C(void);
+extern void func_800E97A4(void);
+extern int func_800E9824(void);
+extern void func_800E9AB4(void);
+extern int func_800E9C40(void);
+extern void func_800E9E20(void);
+extern int func_800E9EC4(void);
+extern int func_800E9F64(void);
+extern void func_800EA004(void);
+extern int func_800EA0C8(void);
+extern int func_800EA1C4(void);
+extern void func_800EA2E8(void);
+extern int func_800EA3F4(void);
+extern void func_800EA744(void);
+extern int func_800EA8AC(void);
+extern int updateMenuPage14(void);
+extern void func_800EAF44(void);
+extern void func_800EB064(void);
+extern void func_800EB174(void);
+extern int func_800EB280(void);
+
+/* D_8010B30C selects the page, then DF8->f1 selects a step.
+ * The dispatcher ignores results. Keep each callback's declared type. */
+typedef void (*MenuStep)(void);
+typedef int (*MenuResultStep)(void);
+
+typedef struct {
+    MenuStep step0;
+    MenuResultStep step1;
+} MenuStepPair;
+
+MenuStep menuPage0Steps[2] = {func_800E7498, func_800E7554};
+
+MenuStep menuPage1Steps[2] = {func_800E7758, func_800E77EC};
+
+MenuStep menuPage2Steps[2] = {func_800E78A0, func_800E7948};
+
+MenuStepPair menuPage3Steps = {func_800E7B8C, updateMenuPage3};
+
+MenuStep menuPage4Steps[2] = {func_800E80B8, func_800E8174};
+
+MenuStep menuPage5Steps[2] = {func_800E83AC, func_800E8404};
+
+MenuStepPair menuPage6Steps = {func_800E8454, func_800E84E8};
+
+struct {
+    MenuStep step0;
+    MenuStep step1;
+    MenuResultStep step2;
+    MenuResultStep step3;
+    MenuStep step4;
+    MenuResultStep step5;
+    MenuStep step6;
+    MenuResultStep step7;
+} menuPage7Steps = {
+    func_800E8600, func_800E868C, func_800E8708, func_800E8910,
+    func_800E94E0, func_800E955C, func_800E95DC, func_800E89F8
+};
+
+struct {
+    MenuStep step0;
+    MenuStep step1;
+    MenuStep step2;
+    MenuStep step3;
+    MenuStep step4;
+    MenuStep step5;
+    MenuResultStep step6;
+} menuPage8Steps = {
+    func_800E8B2C, func_800E8B98, func_800E8C50, func_800E8D08,
+    func_800E8D78, func_800E8E28, func_800E8EF0
+};
+
+MenuStepPair menuPage9Steps = {func_800E8FC4, func_800E9068};
+
+struct {
+    MenuStep step0;
+    MenuResultStep step1;
+    MenuResultStep step2;
+    MenuStep step3;
+    MenuResultStep step4;
+    MenuStep step5;
+    MenuResultStep step6;
+} menuPage10Steps = {
+    func_800E927C, func_800E9310, func_800E93B8, func_800E94E0,
+    func_800E955C, func_800E95DC, func_800E965C
+};
+
+MenuStepPair menuPage11Steps = {func_800E97A4, func_800E9824};
+
+struct {
+    MenuStep step0;
+    MenuResultStep step1;
+    MenuStep step2;
+    MenuResultStep step3;
+    MenuResultStep step4;
+    MenuStep step5;
+    MenuResultStep step6;
+    MenuResultStep step7;
+} menuPage12Steps = {
+    func_800E9AB4, func_800E9C40, func_800E9E20, func_800E9EC4,
+    func_800E9F64, func_800EA004, func_800EA0C8, func_800EA1C4
+};
+
+MenuStepPair menuPage13Steps = {func_800EA2E8, func_800EA3F4};
+
+struct {
+    MenuStep step0;
+    MenuResultStep step1;
+    MenuResultStep step2;
+} menuPage14Steps = {func_800EA744, func_800EA8AC, updateMenuPage14};
+
+struct {
+    MenuStep step0;
+    MenuStep step1;
+    MenuStep step2;
+    MenuResultStep step3;
+} menuPage15Steps = {
+    func_800EAF44, func_800EB064, func_800EB174, func_800EB280
+};
