@@ -1,6 +1,6 @@
 /* Needs (not in structs.h while parked): Ovl2Cam gains char f244[0xC] at 0x244 (pad6C split), short f294, f296, f298, f29A at 0x294;
    typedef struct { char pad0[4]; u16 f4, f6; short f8, fA; } Ovl2Win;  typedef struct { Ovl2Win *f0; char pad4[0x1010]; } Ovl2WinRow;
-   extern int *D_800BCE58; extern void func_8007B438(Ovl2Cam_28 *); The three-argument call below leaves center X in a3. The resident renderer writes through a3. Do not run on host. */
+   extern int *D_800BCE58; extern void updateCameraPose(Ovl2Cam_28 *); The three-argument call below leaves center X in a3. The resident renderer writes through a3. Do not run on host. */
 void func_800E67AC(void)
 {
     Ovl2Cam *c;
@@ -10,7 +10,7 @@ void func_800E67AC(void)
     int x, y;
     u16 a, b;
 
-    func_8007B438(((Ovl2Cam *)D_800BCE54)->f28);
+    updateCameraPose(((Ovl2Cam *)D_800BCE54)->f28);
     func_800A7448(&((Ovl2Cam *)D_800BCE54)->f2C, &((Ovl2Cam *)D_800BCE54)->f4C);
     w = *(Ovl2Win **)((int)D_800BCE58 + ((OVL2_CX->f4 * 1029) << 2));
     x = w->f8;

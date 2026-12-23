@@ -2378,7 +2378,7 @@ void func_800FC488(void)
 
     memset(&buf, 0, sizeof(buf));
     D_800BCE54->f28 = &D_800BCE54->camera;
-    func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, &buf);
+    initCamera(D_800BCE54->f28, 200, 8000, 0x6D60, &buf);
     func_800FC37C();
     p = D_800BCE54;
     p->f28->f4 = 0;

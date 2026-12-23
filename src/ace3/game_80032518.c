@@ -296,7 +296,7 @@ int func_80032754(void)
     }
     D_800BCE5C[0]->f5 |= 1;
     CAM->f28 = &CAM->camera;
-    func_80077880(CAM->f28, 0x128, CAM->f244.f0->fC, CAM->f244.f0->fE, (SVECTOR *)(SYS->fC + 4));
+    initCamera(CAM->f28, 0x128, CAM->f244.f0->fC, CAM->f244.f0->fE, (SVECTOR *)(SYS->fC + 4));
     CAM->f40 = CAM->f44 = CAM->f48 = 0;
     CAM->f60 = CAM->f64 = CAM->f68 = 0;
     SetGeomOffset(0, 0);
@@ -754,7 +754,7 @@ typedef void (*StageSetup)(void);
 
 void func_800339E0(StageSetup setup)
 {
-    extern void func_8007B438(Unk800BCE54_28 *arg0);
+    extern void updateCameraPose(Unk800BCE54_28 *arg0);
     DRAWENV *env;
     u_long *p;
     s32 ox, oy;
@@ -773,7 +773,7 @@ void func_800339E0(StageSetup setup)
     D_800BCE54->f290 = 0;
     D_800BCE54->f292 = 0;
     setup();
-    func_8007B438(D_800BCE54->f28);
+    updateCameraPose(D_800BCE54->f28);
     func_800332E4((SVECTOR *)D_800BCE54->f28, &D_800BCE54->f2C, &D_800BCE54->f4C);
     {
         GameFrame *f = &gameFrames[D_800BCE60->f4]; /* FAKE(var): the frame pointer is its own value */
@@ -2992,7 +2992,7 @@ void *readCameraCommand(void *command)
             flags = 2;
         }
     }
-    func_800793C4(view, flags, target);
+    setCameraMode(view, flags, target);
     return (void *)((char *)command + 8);
 }
 
