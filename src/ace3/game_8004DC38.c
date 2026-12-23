@@ -218,7 +218,7 @@ s32 func_8004E060(void)
         s32 n = r->slots[i];
         if (n != 0) {
             Unk800BCEC0 *p = &D_800BCEC0[n];
-            u8 c = D_800BCEF8[n].f30->f0;
+            u8 c = D_800BCEF8[n].activeStep->f0;
             p->f1D = 0;
             p->f1E = 0;
             p->f38 = 0;
@@ -1100,7 +1100,7 @@ void func_80050184(s32 arg0)
         p->f3E = 3;
     } else if (p->f0 & 0x400000) {
         p->f3D = 0xFF;
-        D_800BCEF8[arg0].f24 = -1;
+        D_800BCEF8[arg0].stepIndex = -1;
     }
     p->f61 = 9;
     if (p->f40 > 0) {
@@ -1422,7 +1422,7 @@ s32 func_80050BB4(s32 arg0)
 s32 func_80050DE8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk80050FA8 *tbl = objectSteps[D_800BCEF8[arg0].f30->f2];
+    Unk80050FA8 *tbl = objectSteps[D_800BCEF8[arg0].activeStep->f2];
     Unk80050FA8 *e;
     Unk800BCE4C *o;
     Unk800BCE4C *pl;
@@ -1497,7 +1497,7 @@ s32 func_80051010(s32 arg0)
     if (D_800BCE60->f38C == 3) {
         o->f5 |= 8;
     }
-    tbl = objectPaths[D_800BCEF8[arg0].f30->f2];
+    tbl = objectPaths[D_800BCEF8[arg0].activeStep->f2];
     n = p->f38 / 8;
     f = p->f38 % 8;
     a = &tbl[n];
@@ -3138,7 +3138,7 @@ u8 *func_80054EBC(u8 *p)
         case 0x1F:
             a = *p++;
             D_800BCEC0[(u8)a].f1C = 0xFF;
-            D_800BCEF8[(u8)a].f24 = *p++ - 1;
+            D_800BCEF8[(u8)a].stepIndex = *p++ - 1;
             break;
         case 0x20:
             {

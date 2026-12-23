@@ -25,6 +25,8 @@ typedef struct {
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BCF0C) == 0x14, "object link stride");
 _Static_assert(sizeof(Unk800BCF48) == 0x20, "object step parameters");
+_Static_assert(__builtin_offsetof(Unk800BCEF8, stepIndex) == 0x24, "object step cursor");
+_Static_assert(__builtin_offsetof(Unk800BCEF8, activeStep) == 0x30, "current step record");
 _Static_assert(__builtin_offsetof(Unk800BCEF8, stepIds) == 0x28, "object step indices");
 _Static_assert(sizeof(Unk800BCEEC) == 0xC, "group record stride");
 _Static_assert(sizeof(GroupState) == 0xC, "group state stride");
@@ -2928,7 +2930,7 @@ void func_8004D4D0(void)
         } else {
             D_800BCEF8[i].f20 = &D_800BCF40[D_800BCF00[i].f23];
         }
-        D_800BCEF8[i].f24 = 0;
+        D_800BCEF8[i].stepIndex = 0;
         /* Two words copied into bytes: the stores are through a cast, which
            is why every global is loaded again after them. */
         *(s32 *)&D_800BCEF8[i].stepIds[0] = D_800BCF00[i].f24;
@@ -2936,7 +2938,7 @@ void func_8004D4D0(void)
         D_800BCEF8[i].f3C = 0;
         D_800BCEF8[i].f38 = 0;
         D_800BCEF8[i].f34 = 0;
-        D_800BCEF8[i].f30 = &D_800BCF48[D_800BCEF8[i].stepIds[0]];
+        D_800BCEF8[i].activeStep = &D_800BCF48[D_800BCEF8[i].stepIds[0]];
     }
 }
 
@@ -3017,7 +3019,7 @@ void func_8004D84C(void)
         obj = D_800BCE5C[i];
         rec = (Unk800BCF00_x *)D_800BCEF8[i].fC;
         kind = D_800BCEF8[i].f10;
-        init = D_800BCEF8[i].f30;
+        init = D_800BCEF8[i].activeStep;
         obj->f0 |= 0x4000;
         D_800C67A0[i] = (Unk800C67A0 *)func_80027410(sizeof(Unk800C67A0));
         D_800C6ED0[i] = (Unk800C6ED0 *)func_80027410(sizeof(Unk800C6ED0));

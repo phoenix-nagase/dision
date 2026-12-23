@@ -2816,6 +2816,15 @@ position and roll. The row is group size minus two. At 8004D4D0 two word
 stores populate eight step IDs in target byte order. Each ID selects a
 32-byte parameter record. Keep the byte order explicit on other hosts.
 
+At 80046928, `advanceObjectStep` increments the signed index at slot
+offset 0x24. Starting at -1 selects the first ID. Script command 0x1F
+stores the requested index minus one and marks the actor ready for the
+next update. An index already at seven or higher, or a next ID of 0xFF,
+returns one without changing the slot or actor. On success the function
+stores the new index and record pointer, copies the step fields to the
+actor and returns zero. Only then does `updateObjectSteps` reset the
+four actor bytes at 0x3C, 0x3D, 0x62 and 0x63 to 0xFF.
+
 The 52 display records at 800B1A10 reference 81 active lines. The second
 line of a one-line record still has a pointer to the empty string. Space
 advances by ten without allocating a glyph. The 39 texture rectangles

@@ -4,6 +4,7 @@
 
 Unk800BCEF8 *D_800BCEF8;
 Unk800BCEFC *D_800BCEFC;
+Unk800BCF48 *D_800BCF48;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BCEC0) == 0xB8, "target state stride");
@@ -829,7 +830,7 @@ void func_80046600(void)
     }
 }
 
-int func_80046928(int);
+int advanceObjectStep(int);
 void func_8004BA0C(void);
 void func_8004BE34(void);
 
@@ -842,7 +843,7 @@ void updateObjectSteps(void)
         Unk800BCEC0 *p = &D_800BCEC0[i];
         if ((~v & 0xC000) == 0) {
             u8 c = p->f1C;
-            if (c == 0xFF && func_80046928(i) == 0) {
+            if (c == 0xFF && advanceObjectStep(i) == 0) {
                 p->f3D = c;
                 p->f3C = c;
                 p->f63 = c;
@@ -855,4 +856,32 @@ void updateObjectSteps(void)
     func_8004BE34();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80044C28", func_80046928);
+int advanceObjectStep(int i)
+{
+    Unk800BCEC0 *state = &D_800BCEC0[i];
+    Unk800BCEF8 *slot = &D_800BCEF8[i];
+    int current = slot->stepIndex;
+    int next;
+    int stepId;
+    Unk800BCF48 *step;
+
+    if (current >= 7)
+        return 1;
+
+    next = current + 1;
+    stepId = slot->stepIds[next];
+    if (stepId == 0xFF)
+        return 1;
+
+    step = &D_800BCF48[stepId];
+    slot->stepIndex = next;
+    slot->activeStep = step;
+    state->f1C = step->f0;
+    state->f1D = 0;
+    state->f1E = 0;
+    state->f1F = step->f1;
+    state->f20 = step->f8;
+    state->f30 = step->f18;
+    state->f34 = step->f1C;
+    return 0;
+}
