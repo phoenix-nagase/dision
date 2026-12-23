@@ -63,42 +63,47 @@ int CdSetDebug(int value) {
     return previous;
 }
 
+/* The 16-byte fallback region contains "none" and an unknown tail. */
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", D_80122D68);
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName1B);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName16);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName15);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName14);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName13);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName11);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName10);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdUnusedName);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName0E);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName0D);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName0C);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName0B);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName0A);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName09);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName08);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName07);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName06);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName05);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName04);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName03);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName02);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName01);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdCommandName00);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdInterruptName5);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdInterruptName4);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdInterruptName3);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdInterruptName2);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdInterruptName1);
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libcd_sys", cdInterruptName0);
-
 extern char D_80122D68[];
-extern char *cdCommandNames[32];
-extern char *cdInterruptNames[8];
 
+/* FAKE(section): The word-aligned SYS pool follows the fallback in .rodata. */
+#define CD_SYS_STRING __attribute__((section(".rodata"), aligned(4)))
+const char cdCommandName1B[] CD_SYS_STRING = "CdlReadS";
+const char cdCommandName16[] CD_SYS_STRING = "CdlSeekP";
+const char cdCommandName15[] CD_SYS_STRING = "CdlSeekL";
+const char cdCommandName14[] CD_SYS_STRING = "CdlGetTD";
+const char cdCommandName13[] CD_SYS_STRING = "CdlGetTN";
+const char cdCommandName11[] CD_SYS_STRING = "CdlGetlocP";
+const char cdCommandName10[] CD_SYS_STRING = "CdlGetlocL";
+const char cdUnusedName[] CD_SYS_STRING = "?";
+const char cdCommandName0E[] CD_SYS_STRING = "CdlSetmode";
+const char cdCommandName0D[] CD_SYS_STRING = "CdlSetfilter";
+const char cdCommandName0C[] CD_SYS_STRING = "CdlDemute";
+const char cdCommandName0B[] CD_SYS_STRING = "CdlMute";
+const char cdCommandName0A[] CD_SYS_STRING = "CdlReset";
+const char cdCommandName09[] CD_SYS_STRING = "CdlPause";
+const char cdCommandName08[] CD_SYS_STRING = "CdlStop";
+const char cdCommandName07[] CD_SYS_STRING = "CdlStandby";
+const char cdCommandName06[] CD_SYS_STRING = "CdlReadN";
+const char cdCommandName05[] CD_SYS_STRING = "CdlBackward";
+const char cdCommandName04[] CD_SYS_STRING = "CdlForward";
+const char cdCommandName03[] CD_SYS_STRING = "CdlPlay";
+const char cdCommandName02[] CD_SYS_STRING = "CdlSetloc";
+const char cdCommandName01[] CD_SYS_STRING = "CdlNop";
+const char cdCommandName00[] CD_SYS_STRING = "CdlSync";
+const char cdInterruptName5[] CD_SYS_STRING = "DiskError";
+const char cdInterruptName4[] CD_SYS_STRING = "DataEnd";
+const char cdInterruptName3[] CD_SYS_STRING = "Acknowledge";
+const char cdInterruptName2[] CD_SYS_STRING = "Complete";
+const char cdInterruptName1[] CD_SYS_STRING = "DataReady";
+const char cdInterruptName0[] CD_SYS_STRING = "NoIntr";
+#undef CD_SYS_STRING
+
+extern const char *cdCommandNames[32];
+extern const char *cdInterruptNames[8];
+
+/* The SDK returns char * even for read-only diagnostic names. */
 char *CdComstr(u_char id) {
     unsigned int index;
 
@@ -106,7 +111,7 @@ char *CdComstr(u_char id) {
     if (index >= 0x1C) {
         return D_80122D68;
     }
-    return cdCommandNames[index];
+    return (char *)cdCommandNames[index];
 }
 
 char *CdIntstr(u_char id) {
@@ -116,7 +121,7 @@ char *CdIntstr(u_char id) {
     if (index >= 7) {
         return D_80122D68;
     }
-    return cdInterruptNames[index];
+    return (char *)cdInterruptNames[index];
 }
 
 /* Forwards both its arguments and the result: its callers pass two values

@@ -4,37 +4,37 @@
 const char cdTimeoutMessage[] = "CD timeout: ";
 const char cdTimeoutState[28] = "%s:(%s) Sync=%s, Ready=%s\n";
 
-extern char cdCommandName1B[];
-extern char cdCommandName16[];
-extern char cdCommandName15[];
-extern char cdCommandName14[];
-extern char cdCommandName13[];
-extern char cdCommandName11[];
-extern char cdCommandName10[];
-extern char cdUnusedName[];
-extern char cdCommandName0E[];
-extern char cdCommandName0D[];
-extern char cdCommandName0C[];
-extern char cdCommandName0B[];
-extern char cdCommandName0A[];
-extern char cdCommandName09[];
-extern char cdCommandName08[];
-extern char cdCommandName07[];
-extern char cdCommandName06[];
-extern char cdCommandName05[];
-extern char cdCommandName04[];
-extern char cdCommandName03[];
-extern char cdCommandName02[];
-extern char cdCommandName01[];
-extern char cdCommandName00[];
-extern char cdInterruptName5[];
-extern char cdInterruptName4[];
-extern char cdInterruptName3[];
-extern char cdInterruptName2[];
-extern char cdInterruptName1[];
-extern char cdInterruptName0[];
+extern const char cdCommandName1B[];
+extern const char cdCommandName16[];
+extern const char cdCommandName15[];
+extern const char cdCommandName14[];
+extern const char cdCommandName13[];
+extern const char cdCommandName11[];
+extern const char cdCommandName10[];
+extern const char cdUnusedName[];
+extern const char cdCommandName0E[];
+extern const char cdCommandName0D[];
+extern const char cdCommandName0C[];
+extern const char cdCommandName0B[];
+extern const char cdCommandName0A[];
+extern const char cdCommandName09[];
+extern const char cdCommandName08[];
+extern const char cdCommandName07[];
+extern const char cdCommandName06[];
+extern const char cdCommandName05[];
+extern const char cdCommandName04[];
+extern const char cdCommandName03[];
+extern const char cdCommandName02[];
+extern const char cdCommandName01[];
+extern const char cdCommandName00[];
+extern const char cdInterruptName5[];
+extern const char cdInterruptName4[];
+extern const char cdInterruptName3[];
+extern const char cdInterruptName2[];
+extern const char cdInterruptName1[];
+extern const char cdInterruptName0[];
 
-char *cdCommandNames[32] = {
+const char *cdCommandNames[32] = {
     cdCommandName00, cdCommandName01, cdCommandName02, cdCommandName03,
     cdCommandName04, cdCommandName05, cdCommandName06, cdCommandName07,
     cdCommandName08, cdCommandName09, cdCommandName0A, cdCommandName0B,
@@ -45,7 +45,7 @@ char *cdCommandNames[32] = {
     cdUnusedName, cdUnusedName, cdUnusedName, cdUnusedName,
 };
 
-char *cdInterruptNames[8] = {
+const char *cdInterruptNames[8] = {
     cdInterruptName0, cdInterruptName1, cdInterruptName2, cdInterruptName3,
     cdInterruptName4, cdInterruptName5, cdUnusedName, cdUnusedName,
 };

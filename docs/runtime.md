@@ -3629,3 +3629,17 @@ capacity beyond those entries is unknown.
 One disc 1 header for image 13 reports height 58. The upload code still
 uses 70. Preserve the transfer rectangle and check available payload
 space independently of the reported height.
+
+## CD names and TMD packet diagnostics
+
+The command table has 32 pointers and the interrupt table has eight.
+Both share a question mark for reserved slots. The public lookups
+stop earlier than the tables. `CdComstr` returns the fallback for IDs
+0x1C and above. `CdIntstr` does so for 7 and above, so 6 still returns
+the question mark. Treat returned names as read-only even though
+the SDK API returns `char *`.
+
+At 800AB330 the packet decoder selects among 16 debug labels. At
+graphics debug level 2 each supported case prints its label. Preserve
+the trailing spaces. An unsupported type has its own format at
+800253A0. The diagnostic strings do not form a packet dispatch table.
