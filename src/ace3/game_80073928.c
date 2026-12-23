@@ -79,7 +79,6 @@ Track replayTracks[7] = {
 _Static_assert(sizeof(Track) == 12, "stream track stride");
 _Static_assert(sizeof(narrowChannelOffsets[0]) == 16, "paired channel offsets");
 #endif
-extern char D_8002474C[];
 
 struct BF {
     unsigned a : 4;
@@ -2509,14 +2508,13 @@ void restorePlayerCameraMode(void)
     setPlayerCameraMode(D_800BCE60->f39F);
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80073928", D_8002474C);
+const CameraModeTable cameraPresetModes = {{16, 32, 64}};
 
 void func_80079564(s32 arg0)
 {
-    Tbl80079564 local;
+    CameraModeTable local = cameraPresetModes;
 
-    local = *(Tbl80079564 *)D_8002474C;
-    func_800793C4(D_800BCE54->f28, local.a[arg0], *D_800BCE5C);
+    func_800793C4(D_800BCE54->f28, local.modes[arg0], *D_800BCE5C);
     func_80035740(0);
 }
 

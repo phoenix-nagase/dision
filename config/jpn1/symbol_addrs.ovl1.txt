@@ -300,3 +300,5 @@ GetODE = 0x800A8EF0; // type:func absolute:True
 printf = 0x800ADFB8; // type:func absolute:True
 Krom2RawAdd = 0x800AF438; // type:func absolute:True
 sprintf = 0x800AE8F8; // type:func absolute:True
+menuCaptureRect = 0x800CC58C; // size:0x8
+StoreImage2 = 0x800AA9CC; // type:func absolute:True

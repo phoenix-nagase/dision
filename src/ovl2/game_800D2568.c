@@ -6785,13 +6785,11 @@ void func_800E5EA0(const char *arg)
     strcpy(p + 8, arg);
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE1C);
+const RECT viewerCaptureRect = {0, 0, 320, 480};
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE24);
 
-extern char D_800CCE1C[];
 extern char D_800CCE24[];
-int StoreImage2(RECT *, u_long *);
 
 typedef struct {
     u32 magic, mode, blockSize, origin, dimensions;
@@ -6803,7 +6801,7 @@ void func_800E5ED0(void)
     RECT s;
     int id;
 
-    s = *(RECT *)D_800CCE1C;
+    s = viewerCaptureRect;
     header->magic = 0x10;
     header->mode = 2;
     header->blockSize = 0x2580C;
