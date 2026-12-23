@@ -6,11 +6,11 @@
 #include "structs.h"
 
 extern void func_8002C8D8(void *, int, void (*)(s32));
-extern void func_800CDFEC(void);
-extern void func_800CE154(int);
-extern void func_800CDF88(void);
-extern void func_800CDFDC(void);
-extern void func_800CE040(void);
-extern void func_800CE0C0(int arg);
+extern void moveConsoleCursorBack(void);
+extern void writeConsoleChar(int);
+extern void advanceConsoleLine(void);
+extern void consoleCarriageReturn(void);
+extern void consoleBackspace(void);
+extern void handleConsoleControl(int arg);
 
 #endif /* OVL4_FUNCTIONS_H */

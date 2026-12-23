@@ -157,7 +157,7 @@ void updateSamplePlayer(void)
 
 #undef PLAYER
 
-void func_800CDEFC(void)
+void clearConsoleText(void)
 {
     unsigned i;
     int *p;
@@ -172,7 +172,7 @@ void func_800CDEFC(void)
     }
 }
 
-void func_800CDF38(void)
+void scrollConsoleUp(void)
 {
     Ovl4Text *base;
     int *src;
@@ -195,7 +195,7 @@ void func_800CDF38(void)
     }
 }
 
-void func_800CDF88(void)
+void advanceConsoleLine(void)
 {
     Ovl4Text *p;
     u8 row;
@@ -204,18 +204,18 @@ void func_800CDF88(void)
     p = D_800D1544;
     row = p->row;
     if (row >= 24) {
-        func_800CDF38();
+        scrollConsoleUp();
     } else {
         p->row = row + 1;
     }
 }
 
-void func_800CDFDC(void)
+void consoleCarriageReturn(void)
 {
     D_800D1544->column = 0;
 }
 
-void func_800CDFEC(void)
+void moveConsoleCursorBack(void)
 {
     Ovl4Text *p = D_800D1544;
     unsigned char v;
@@ -237,15 +237,15 @@ void func_800CDFEC(void)
     p->column = v - 1;
 }
 
-void func_800CE040(void)
+void consoleBackspace(void)
 {
 
-    func_800CDFEC();
-    func_800CE154(0x20);
-    func_800CDFEC();
+    moveConsoleCursorBack();
+    writeConsoleChar(0x20);
+    moveConsoleCursorBack();
 }
 
-void func_800CE070(int a0, int a1)
+void setConsoleCursor(int a0, int a1)
 {
     if (a0 < 0)
         a0 = 0;
