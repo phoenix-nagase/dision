@@ -1,0 +1,33 @@
+#include "common.h"
+#include "psyq/libspu.h"
+
+/* SPU register bank, DMA channel 4, DMA priority and SPU bus timing. */
+volatile unsigned short *D_800B47C4 = (volatile unsigned short *)0x1F801C00;
+volatile unsigned int *D_800B47C8 = (volatile unsigned int *)0x1F8010C0;
+volatile unsigned int *D_800B47CC = (volatile unsigned int *)0x1F8010C4;
+volatile unsigned int *D_800B47D0 = (volatile unsigned int *)0x1F8010C8;
+volatile unsigned int *D_800B47D4 = (volatile unsigned int *)0x1F8010F0;
+volatile unsigned int *D_800B47D8 = (volatile unsigned int *)0x1F801014;
+
+unsigned short D_800B47DC = 0;   /* Transfer start in SPU address units. */
+int D_800B47E0 = 0;   /* Transfer mode after normalization. */
+int D_800B47E4 = 0;   /* Cleared by _spu_init. */
+
+/* Address mode, shift, unit size and alignment mask for _spu_FsetRXXa. */
+int D_800B47E8 = 2;
+int D_800B47EC = 3;
+int D_800B47F0 = 8;
+int D_800B47F4 = 7;
+
+int D_800B47F8 = 1;   /* Transfer complete. */
+SpuTransferCallbackProc volatile D_800B47FC = 0;
+volatile int D_800B4800 = 0;   /* Cleared on initialization and quit. */
+
+/* Cold initialization uploads one block before setting the voice addresses. */
+unsigned short D_800B4804[8] = {
+    0x0707, 0x0707, 0x0707, 0x0707, 0x0707, 0x0707, 0x0707, 0x0707,
+};
+
+int D_800B4814 = 0;   /* DMA direction, 1 for read. */
+unsigned int D_800B4818 = 0;   /* RAM address written to MADR. */
+unsigned int D_800B481C = 0;   /* Number of 64-byte blocks. */

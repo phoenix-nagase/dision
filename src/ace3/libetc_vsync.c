@@ -7,10 +7,10 @@ const char intrRevision[] =
 
 void ChangeClearPAD(int a);
 void ChangeClearRCnt(int a, int b);
-extern volatile unsigned int *D_800B503C;   /* GPU status register */
-extern volatile unsigned int *D_800B5040;   /* root counter 1 (hblank) */
-extern volatile int D_800B5044;   /* hcount at the last VSync */
-extern volatile int D_800B5048;   /* Vcount at the last VSync */
+volatile unsigned int *vsyncGpuStatus = (volatile unsigned int *)0x1F801814;
+volatile unsigned int *vsyncHBlankCounter = (volatile unsigned int *)0x1F801110;
+volatile int vsyncLastHCount = 0;
+volatile int vsyncLastVCount = 0;
 extern volatile int D_800B6174;   /* Vcount */
 static void func_800A2210(int count, int timeout);
 
@@ -22,25 +22,25 @@ int VSync(int mode) {
     int count;
     volatile int t;
 
-    status = *D_800B503C;
+    status = *vsyncGpuStatus;
     do {
-        t = *D_800B5040;
-    } while (t != *D_800B5040);
-    count = (t - D_800B5044) & 0xFFFF;
+        t = *vsyncHBlankCounter;
+    } while (t != *vsyncHBlankCounter);
+    count = (t - vsyncLastHCount) & 0xFFFF;
     if (mode < 0)
         return D_800B6174;
     if (mode == 1)
         return count;
-    func_800A2210(mode > 0 ? D_800B5048 + (mode - 1) : D_800B5048, mode > 0 ? mode - 1 : 0);
-    status = *D_800B503C;
+    func_800A2210(mode > 0 ? vsyncLastVCount + (mode - 1) : vsyncLastVCount, mode > 0 ? mode - 1 : 0);
+    status = *vsyncGpuStatus;
     func_800A2210(D_800B6174 + 1, 1);
-    if ((status & 0x400000) && (int)(status ^ *D_800B503C) >= 0) {
-        do ; while (!((status ^ *D_800B503C) & 0x80000000));
+    if ((status & 0x400000) && (int)(status ^ *vsyncGpuStatus) >= 0) {
+        do ; while (!((status ^ *vsyncGpuStatus) & 0x80000000));
     }
-    D_800B5048 = D_800B6174;
+    vsyncLastVCount = D_800B6174;
     do {
-        D_800B5044 = *D_800B5040;
-    } while (D_800B5044 != *D_800B5040);
+        vsyncLastHCount = *vsyncHBlankCounter;
+    } while (vsyncLastHCount != *vsyncHBlankCounter);
     return count;
 }
 
