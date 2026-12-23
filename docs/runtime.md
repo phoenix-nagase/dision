@@ -4145,3 +4145,22 @@ In overlay 4, console script opcode 5 queues `consoleTrack` at 800D14F8
 through resident stream opcode 3. The stream handler reads the ID
 0x9E5, three zero halfwords for fade, time and skip, and a null link.
 There is no next track. The two frame rectangles start at 800D1504.
+
+## Five-part model drawing
+
+Both the resident scene and overlay 2 send lists of `DrawParts` to
+`drawModelParts` at 800637B0. A negative level of detail ends the list.
+Each entry reserves 39 ordering-table words. The middle word anchors
+the part lists. The renderer links the table at depth divided by eight
+only for depths 31 through 0x77F7, but projects vertices in either case.
+
+Each of the five streams begins with a count. A projection step consumes
+five packed words for three vertices, so the last group needs a complete
+triple. Screen coordinates start at scratch offset 0x10 and depths at
+0x2A4. The screen table fits 55 triples. These offsets assume a 32-bit
+target and must follow the fields if host pointers widen.
+
+After the 16-byte model header, offsets 0x10, 0x14 and 0x18 hold the
+normal base and the triangle and quad lists. Part zero uses a separate
+pair of writers and sets the depth cue from the filter when present,
+or 0xE00 otherwise. The other four parts supply their own normal bases.
