@@ -149,6 +149,7 @@ $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 # Shared GP variables need global .bss labels from maspsx. Build only
 # their storage with -G0 and keep the calling units at -G8.
 ACE3_G0 := display_control display_scene frame_pointer deferred_sector \
+           object_tail stage_pointer object_table display_state \
            input_pointer input_codes sound_queue_indices engine_voices \
            object_slots lock_reticle mission_events object_groups \
            object_link_table object_damage_table mission_block actor_snapshot \
@@ -190,6 +191,7 @@ SDK_STORAGE := gpu_clear ace3/gpu_clear gpu_restore ace3/gpu_restore ace3/card_r
                spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux pad_cursor ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer vab_count libsnd_ssinit gpu_control gpu_queue iso_cache ace3/gpu_control ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := display_control display_scene frame_pointer deferred_sector \
+                object_tail stage_pointer object_table display_state \
                 input_pointer input_codes sound_queue_indices engine_voices \
                 object_slots lock_reticle mission_events object_groups \
                 object_link_table object_damage_table mission_block actor_snapshot \

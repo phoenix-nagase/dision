@@ -178,7 +178,8 @@ typedef struct {
 } Unk800BD080;
 
 
-/* What the entries of the pointer tables at 0x800BCE4C and 0x800BCE5C point to. */
+/* D_800BCE5C points to 64 pointers. Only entries 32..63 (D_800BCE4C)
+ * have the full layout. Entries 0..1 end before f58 and 2..31 before f5C. */
 typedef struct {
     s32 f0;
     u8 f4;
@@ -317,7 +318,7 @@ typedef struct {
     char pad80[0xC];
     MATRIX f8C;
     s32 fAC, fB0, fB4;
-    char padB8[0x244 - 0xB8];
+    Unk800BCE54_28 camera;
     Unk800BCE54_244 f244;
     char pad250[8];
     Unk800BCE54_258 **f258;
@@ -338,6 +339,8 @@ typedef struct {
 } Unk800BCE54;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800BCE54) == 0x2BC, "stage allocation");
+_Static_assert(__builtin_offsetof(Unk800BCE54, camera) == 0xB8, "stage camera");
 _Static_assert(__builtin_offsetof(Unk800BCE54, orderingTables) == 0x18, "stage ordering tables");
 _Static_assert(__builtin_offsetof(Unk800BCE54, packetBuffers) == 0x20, "stage packet buffers");
 _Static_assert(__builtin_offsetof(Unk800BCE54, f2C) == 0x2C, "stage rotation");

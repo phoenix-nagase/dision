@@ -4036,3 +4036,25 @@ Resetting the leading pose does not clear the rest of the view.
 The stage fade pointer at `800BCBE0` refers to the 60-byte state at
 `800C68A0`. The last word counts frames. The next word at `800C68DC`
 has no established role in the fade.
+
+## Shared object table and scene camera
+
+The game and overlay 2 both allocate 64 object pointers at `800BCE5C`.
+The pointer at `800BCE4C` starts at entry 32 of that same table.
+Reconstruct the alias by entry number on hosts with wider pointers.
+
+| Entries | Allocated bytes per target object |
+| --- | ---: |
+| 0–1 | 88 |
+| 2–31 | 92 |
+| 32–63 | 148 |
+
+Only the last 32 objects have the full record layout. Copying a full
+record from either earlier group would read beyond the allocation.
+
+Both setup paths allocate a scene of `0x2BC` bytes through `800BCE54`.
+The pointer at offset `0x28` initially targets the scene's own camera
+at offset `0xB8`. Rebind it when moving a scene. The resident display
+state at `800BCE60` instead points into `gameDisplay` at offset
+`0x2200`. Each overlay imports this slot and uses its own view of the
+fields it needs.

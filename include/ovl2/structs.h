@@ -258,9 +258,15 @@ typedef struct {
     u16 f2;
     u8 f4, f5;
     s16 f6;
-    int f8;
+    VECTOR *f8;
     int fC;
 } Unk801073B0_R;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk801073B0_R) == 0x10, "draw list stride");
+_Static_assert(__builtin_offsetof(Unk801073B0_R, f8) == 8, "draw list position");
+#endif
+
 /* Source of a LINE_F4 vertex set: four points, a colour and the abe flag. */
 typedef struct {
     short x0, y0, x1, y1, x2, y2, x3, y3;
@@ -316,7 +322,9 @@ typedef struct {
     Unk800BCE54_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
-    char pad6C[0x250 - 0x6C];
+    char pad6C[0xB8 - 0x6C];
+    Unk800BCE54_28 camera;
+    char pad244[0x250 - 0x244];
     int *f250;
 } Ovl2Cam;
 
@@ -365,7 +373,19 @@ typedef struct {
     u16 f6;
     VECTOR f8;
     SVECTOR f18;
+    VECTOR f20;
+    SVECTOR f30;
+    VECTOR f38;
+    s16 f48;
 } Ovl2Obj;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Ovl2Obj, f18) == 0x18, "preview rotation");
+_Static_assert(__builtin_offsetof(Ovl2Obj, f48) == 0x48, "draw list selector");
+_Static_assert(__builtin_offsetof(Ovl2Cam, f28) == 0x28, "camera pointer");
+_Static_assert(__builtin_offsetof(Ovl2Cam, camera) == 0xB8, "embedded camera");
+_Static_assert(__builtin_offsetof(Ovl2Cam, f250) == 0x250, "preview table");
+#endif
 
 /* The first word after a primitive's tag word: colour and GPU command. */
 typedef struct {
@@ -593,14 +613,6 @@ typedef struct {
     SpuDecodedData capture;
     int f1018;
 } Ovl2Snd;
-
-/* Entry of the table D_800BCE5C points to (flag byte at 5, halfword at 6). */
-typedef struct {
-    int f0;
-    char pad4;
-    u8 f5;
-    u16 f6;
-} Ovl2Ent;
 
 /* Record D_80112DD0 points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
 typedef struct {

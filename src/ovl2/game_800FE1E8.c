@@ -23,7 +23,6 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 extern unsigned char *D_80112E1C;
 extern char *D_80112DAC;
 extern int menuFadeFrames;
-extern void *D_800BCE5C;
 extern char *D_800BCE54;
 extern PreviewEntry previewEntries[];
 extern RECT D_800CD76C;
@@ -3096,24 +3095,26 @@ void func_80107358(void) {
     *(int *)(D_800BCE60 + 0x96C) |= 2;
 }
 
+#define PREVIEW_CAM ((Ovl2Cam *)D_800BCE54)
+
 void *func_801073B0(void *arg)
 {
     Unk801073B0_R *r = arg;
     int i;
-    char *e;
-    char *c;
+    Ovl2Obj *e;
+    Unk800BCE54_28 *c;
     int cur, sel;
 
-    c = *(char **)(D_800BCE54 + 0x28);
-    cur = *(int *)(c + 0xC4);
-    sel = *(int *)(c + 0xC8);
+    c = PREVIEW_CAM->f28;
+    cur = c->fC4;
+    sel = c->fC8;
     for (i = 0; i < 0x20; i++) {
-        e = *(char **)((char *)D_800BCE5C + i * 4);
-        if ((*(int *)e & 0x14000) != 0x14000 || cur == i)
+        e = D_800BCE5C[i];
+        if ((e->f0 & 0x14000) != 0x14000 || cur == i)
             continue;
-        if (*(unsigned char *)(e + 5) & 1) {
+        if (e->f5 & 1) {
             if (sel == i) {
-                if (*(int *)(*(char **)(D_800BCE54 + 0x28) + 0x50) & 6) {
+                if (PREVIEW_CAM->f28->f50 & 6) {
                     r->f4 = 2;
                 } else {
                     goto four; /* FAKE(goto): shares the single r->f4 = 4 store of both paths */
@@ -3125,16 +3126,16 @@ four:
         } else {
             r->f4 = 1;
         }
-        r->f0 = *(unsigned char *)(e + 4);
-        r->f1 = *(unsigned char *)(e + 5);
-        r->f2 = *(unsigned short *)(e + 6);
-        r->f8 = (int)(e + 8);
-        r->fC = *(int *)e;
-        if (*(short *)(e + 0x48) == 0x2B)
+        r->f0 = e->f4;
+        r->f1 = e->f5;
+        r->f2 = e->f6;
+        r->f8 = &e->f8;
+        r->fC = e->f0;
+        if (e->f48 == 0x2B)
             r->f6 = 3;
-        else if (*(short *)(e + 0x48) == 0x23)
+        else if (e->f48 == 0x23)
             r->f6 = 4;
-        else if (*(short *)(e + 0x48) == 0x24)
+        else if (e->f48 == 0x24)
             r->f6 = 5;
         else
             r->f6 = 0;
@@ -3613,33 +3614,32 @@ void func_801085F8(int mode)
     s = (e->selectionFile == 0) * 2;
     if (mode == 0) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
-        ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
-        ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
-        ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
-        ((Ovl2Cam *)D_800BCE54)->f28->f8 = 0xFFF00000;
-        ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
+        D_800BCE5C[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
+        D_800BCE5C[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
+        D_800BCE5C[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
+        PREVIEW_CAM->f28->f4 = 0;
+        PREVIEW_CAM->f28->f8 = 0xFFF00000;
+        PREVIEW_CAM->f28->fC = 0;
     } else if (mode == 1) {
         func_801084D0(e->objectIndex, a);
         SetGeomOffset(0xA0, 0xF0);
-        ((Ovl2Obj **)D_800BCE5C)[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
-        ((Ovl2Obj **)D_800BCE5C)[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
-        ((Ovl2Obj **)D_800BCE5C)[s]->f18.vz = ((unsigned short *)D_80112DC4)[0x82];
-        ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
-        ((Ovl2Cam *)D_800BCE54)->f28->f8 = D_80112DC4[0x3F];
-        ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
+        D_800BCE5C[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
+        D_800BCE5C[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
+        D_800BCE5C[s]->f18.vz = ((unsigned short *)D_80112DC4)[0x82];
+        PREVIEW_CAM->f28->f4 = 0;
+        PREVIEW_CAM->f28->f8 = D_80112DC4[0x3F];
+        PREVIEW_CAM->f28->fC = 0;
     } else if (mode == 2) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        ((Ovl2Obj **)D_800BCE5C)[2]->f18.vx = 0;
-        ((Ovl2Obj **)D_800BCE5C)[2]->f18.vy = 0x1000;
-        ((Ovl2Obj **)D_800BCE5C)[2]->f18.vz = 0;
-        ((Ovl2Cam *)D_800BCE54)->f28->f4 = 0;
-        ((Ovl2Cam *)D_800BCE54)->f28->f8 = 0xFFF00000;
-        ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
+        D_800BCE5C[2]->f18.vx = 0;
+        D_800BCE5C[2]->f18.vy = 0x1000;
+        D_800BCE5C[2]->f18.vz = 0;
+        PREVIEW_CAM->f28->f4 = 0;
+        PREVIEW_CAM->f28->f8 = 0xFFF00000;
+        PREVIEW_CAM->f28->fC = 0;
     }
 }
 
-#define PREVIEW_CAM ((Ovl2Cam *)D_800BCE54)
 
 /* Mode 1 brackets the preview with clipping and full-screen draw areas. */
 void func_80108874(int mode)
@@ -3730,30 +3730,29 @@ void func_80108B7C(void)
     D_80112DDC[1] = 1;
     func_800DEE08(2, 0, 0, 0);
     func_800DEF94(1, 0);
-    ((Ovl2Obj **)D_800BCE5C)[0]->f0 = 0;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f0 = 0;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f4 = 2;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f4 = 2;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f5 |= 1;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f8.vx = 0;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f8.vy = 0;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f8.vz = 0;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f18.vx = 0;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f18.vy = 0x1000;
-    ((Ovl2Obj **)D_800BCE5C)[0]->f18.vz = 0x1000;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f8.vx = 0;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f8.vy = 0;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f8.vz = 0;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f18.vx = 0;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f18.vy = 0x1000;
-    ((Ovl2Obj **)D_800BCE5C)[2]->f18.vz = 0x1000;
+    D_800BCE5C[0]->f0 = 0;
+    D_800BCE5C[2]->f0 = 0;
+    D_800BCE5C[0]->f4 = 2;
+    D_800BCE5C[2]->f4 = 2;
+    D_800BCE5C[0]->f5 |= 1;
+    D_800BCE5C[0]->f8.vx = 0;
+    D_800BCE5C[0]->f8.vy = 0;
+    D_800BCE5C[0]->f8.vz = 0;
+    D_800BCE5C[0]->f18.vx = 0;
+    D_800BCE5C[0]->f18.vy = 0x1000;
+    D_800BCE5C[0]->f18.vz = 0x1000;
+    D_800BCE5C[2]->f8.vx = 0;
+    D_800BCE5C[2]->f8.vy = 0;
+    D_800BCE5C[2]->f8.vz = 0;
+    D_800BCE5C[2]->f18.vx = 0;
+    D_800BCE5C[2]->f18.vy = 0x1000;
+    D_800BCE5C[2]->f18.vz = 0x1000;
     ((Ovl2Cam *)D_800BCE54)->f28->fC4 = 1;
 }
 
 void func_80108D90(void)
 {
-    int *p;
-    int *q;
+    Ovl2Obj **objects;
 
     if (func_80108334() == 1) {
         ((unsigned char *)D_80112DDC)[1] = 2;
@@ -3764,10 +3763,9 @@ void func_80108D90(void)
         func_800DEE08(8, 1, 0, 0x19);
     }
 
-    p = (int *)D_800BCE5C;
-    q = *(int **)(p + 2);
-    *q |= 0x1C000;
-    **(int ** *)p = 0;
+    objects = D_800BCE5C;
+    objects[2]->f0 |= 0x1C000;
+    objects[0]->f0 = 0;
     func_800DEF94(1, 0);
     func_800DEF94(3, 0);
     func_800DEF94(2, 0);
@@ -3894,7 +3892,7 @@ void func_801093E8(void)
     s32 **list;
     int i;
     int a;
-    int **objects;
+    Ovl2Obj **objects;
 
     if (previewEntries[LIST_SEL].selectionFile == 0) {
         D_80112DDC[1] = 5;
@@ -3921,8 +3919,8 @@ void func_801093E8(void)
         objects = D_800BCE5C;
         tables->effects = (Unk800BCE50_C *)rec[1];
         ((Ovl2Cam *)D_800BCE54)->f250[3] = (int)D_800BCE50->secondary.records;
-        *objects[0] |= 0x1C000;
-        *objects[2] = 0;
+        objects[0]->f0 |= 0x1C000;
+        objects[2]->f0 = 0;
         D_80112DDC[1] = 5;
     }
 }
@@ -3942,17 +3940,15 @@ void func_80109588(void)
 
 void func_80109660(void)
 {
-    int *p;
     char *q;
-    char *e;
+    Ovl2Obj **objects;
 
     func_800DEDF0(2, 0x100000);
     q = D_80112E30;
     if (previewEntries[*(unsigned char *)(q + 0x4000)].selectionFile != 0) {
-        e = D_800BCE5C;
-        **(int **)e = 0;
-        p = *(int **)(e + 8);
-        *p |= 0x1C000;
+        objects = D_800BCE5C;
+        objects[0]->f0 = 0;
+        objects[2]->f0 |= 0x1C000;
         func_80027538(*(int *)(q + 0x4004));
         OVL2_GS->fFC = -0x100000;
         OVL2_GS->f100.vx = 0xC00;

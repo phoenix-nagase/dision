@@ -186,7 +186,7 @@ typedef struct {
     s16 f8C[3][3];
     char pad9E[0xE];
     s32 fAC[3];
-    char padB8[0x244 - 0xB8];
+    Unk800BCE54_28 camera;
     Unk80032754_Stage f244;
     s16 *f288;
     char pad28C[0x10];
@@ -286,13 +286,13 @@ int func_80032754(void)
         o->f54 = 0;
     }
     D_800BCE5C[0]->f5 |= 1;
-    CAM->f28 = (Unk800BCE54_28 *)((char *)D_800BCE54 + 0xB8);
+    CAM->f28 = &CAM->camera;
     func_80077880(CAM->f28, 0x128, CAM->f244.f0->fC, CAM->f244.f0->fE, (SVECTOR *)(SYS->fC + 4));
     CAM->f40 = CAM->f44 = CAM->f48 = 0;
     CAM->f60 = CAM->f64 = CAM->f68 = 0;
     SetGeomOffset(0, 0);
-    func_800A7138(*(s16 *)((char *)CAM->f28 + 0x24));
-    func_8005E7EC(*(s16 *)((char *)CAM->f28 + 0x28), *(s16 *)((char *)CAM->f28 + 0x2A), *(s16 *)((char *)CAM->f28 + 0x24));
+    func_800A7138(CAM->f28->f24);
+    func_8005E7EC(CAM->f28->f28, CAM->f28->f2A, CAM->f28->f24);
     CAM->f288 = func_80027410(0x24);
     buildRangeThresholds(CAM->f244.f0->fC, CAM->f244.f0->fE, CAM->f288);
     {
