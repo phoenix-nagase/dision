@@ -4,6 +4,8 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "ace3/packets.h"
+#include "ace3/chase_view.h"
+#include "psyq/string.h"
 
 FadeState *D_800BCBE0;
 #if defined(__clang__) && defined(__mips__)
@@ -15,6 +17,9 @@ int D_800BCF5C;
 u8 *D_800BCF58;
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
+extern Unk800BD094 *D_800BD094;
+extern ChaseView *D_800BD0A0;
+extern void func_8003A0B4(Unk80063E4C *);
 extern u8 stageMovieIndices[60][4];
 extern u8 stageStreamIndices[60][2];
 MissionBlock *D_800BCF50;
@@ -667,7 +672,78 @@ void func_800337DC(void)
     D_800BCE54->f14 = func_8002D3F4(D_800BCE54->f10, D_800BCE54->f14);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80033814);
+void submitStageHud(void)
+{
+    Unk80063E4C hud;
+    Unk80063E4C *args;
+    SVECTOR zero;
+    SVECTOR *offset;
+    Unk800BD098 *state;
+    Unk800BCE4C **objects;
+    Unk800BCE54_28 *camera;
+    s32 ratio;
+    s32 marks;
+    s32 dim;
+    s32 mode;
+
+    args = &hud;
+    offset = &zero;
+    memset(offset, 0, sizeof(zero));
+    objects = D_800BCE5C;
+    state = D_800BD098;
+    ratio = (objects[0]->f4E * 0x1000) / state->f14;
+    camera = D_800BCE54->f28;
+    args->f18 = ratio;
+    if (ratio > 0x1000)
+        args->f18 = 0x1000;
+    if (args->f18 < 0)
+        args->f18 = 0;
+    hud.f0 = state->f24;
+    marks = state->f4;
+    args->marks = marks;
+    dim = state->f20;
+    args->dim = dim;
+    if (marks > 6)
+        args->marks = 6;
+    if (dim > 6)
+        args->dim = 6;
+    args->count = state->f1C;
+    args->f20 = state->f8;
+    args->f34 = camera;
+    args->f10 = (SVECTOR *)&camera->fB4;
+    args->viewPose = &D_800BD0A0->pose;
+    args->f2C = state->f28;
+    args->f30 = state->f2C;
+
+    mode = camera->f0;
+    if (mode & 0x100) {
+        Unk800BCE4C *object;
+        int idx;
+
+        idx = mode & 0x3F;
+        object = objects[idx];
+        args->position = &object->f8;
+        args->angles = &object->f18;
+        if (idx < 2) {
+            Unk800BD094 *control = D_800BD094;
+            int pitch = control->f48;
+
+            args->sightOffset = (SVECTOR *)&control->f38;
+            args->f14 = pitch;
+        } else {
+            int pitch = objects[idx]->f20.vz;
+
+            args->sightOffset = offset;
+            args->f14 = pitch;
+        }
+    } else {
+        args->position = (VECTOR *)&camera->f4;
+        args->angles = (SVECTOR *)&camera->f14;
+        args->sightOffset = offset;
+        args->f14 = 0;
+    }
+    func_8003A0B4(args);
+}
 
 /* Links a two-word mode packet in front of an ordering table entry. */
 #define ADD_MODE(ot, p) (*(u_long *)(p) = *(ot) | 0x02000000, *(ot) = (u_long)(p) << 8 >> 8)
@@ -677,7 +753,6 @@ typedef void (*StageSetup)(void);
 void func_800339E0(StageSetup setup)
 {
     extern void func_8007B438(Unk800BCE54_28 *arg0);
-    extern void func_80033814(void);
     DRAWENV *env;
     u_long *p;
     s32 ox, oy;
@@ -776,7 +851,7 @@ void func_800339E0(StageSetup setup)
     func_800337BC();
     func_800337DC();
     if (~D_800BCE54->f0 & 1) {
-        func_80033814();
+        submitStageHud();
     }
 }
 
@@ -2401,7 +2476,51 @@ void func_8003809C(void) {
     func_80049438();
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80032518", func_80038100);
+void updateLinkedObjectFlags(void)
+{
+    int i;
+    Unk800BCEC0 *steps = D_800BCEC0;
+    Unk800BCE4C **objects = D_800BCE5C;
+
+    for (i = 2; i < 32; i++) {
+        Unk800BCE4C *object = objects[i];
+        u32 flags;
+        u32 cleared;
+
+        object->f0 &= 0xFFFF7FFF;
+        if ((~object->f0 & 0x4000) == 0) {
+            cleared = D_800C6FD0[i] & 0xFFFBFFFF;
+            D_800C6FD0[i] = cleared;
+            if (object->f4E >= 10000 && (cleared & 0x800000) && (object->f0 & 0x80)) {
+                D_800C6FD0[i] = cleared | 0x40000;
+            }
+            flags = D_800C6FD0[i];
+            if ((flags & 0x400000) == 0) {
+                if (flags & 1) {
+                    int child;
+
+                    if (flags & 0x10)
+                        object->f0 |= 0x8000;
+                    else if (D_800C6ED0[i]->f0 & 0x80)
+                        object->f0 |= 0x8000;
+                    else if (objects[i]->f4E <= 0)
+                        object->f0 |= 0x8000;
+                    else if (steps[i].f60 == 0)
+                        object->f0 |= 0x8000;
+
+                    child = objectLinks[i].c;
+                    if (child != 0xFF && (objects[child]->f0 & 0x40))
+                        object->f0 |= 0x8000;
+                    child = objectLinks[i].d;
+                    if (child != 0xFF && (objects[child]->f0 & 0x40))
+                        object->f0 |= 0x8000;
+                } else if (flags & 2) {
+                    object->f0 |= 0x8000;
+                }
+            }
+        }
+    }
+}
 
 int func_800382D4(int index)
 {
@@ -2578,7 +2697,7 @@ void func_800383AC(void)
 
 void func_80038A3C(void)
 {
-    func_80038100();
+    updateLinkedObjectFlags();
     func_8003809C();
     func_800383AC();
 }

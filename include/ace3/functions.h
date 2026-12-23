@@ -599,7 +599,7 @@ int func_8002CBA4(s32 id);
 extern void func_8006C9B8(void);
 extern void func_8006CB10(void);
 extern void func_8003809C(void);
-extern void func_80038100(void);
+extern void updateLinkedObjectFlags(void);
 extern void func_800383AC(void);
 extern void func_80038A3C(void);
 extern void func_8002DDE0(void);
