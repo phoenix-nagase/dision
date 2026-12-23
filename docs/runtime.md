@@ -2735,6 +2735,20 @@ passes the ordering table starting at slot 1. The final 0xFFE sentinel
 does not get a packet. Equal thresholds prepend multiple moves at
 the same depth. The packet cursor advances by 96 words in either case.
 
+When camera flag 0x200 is clear, `queueRangeCopies` at 800943A8
+uses the same depths. Even entries copy a 16 × 64 strip. Odd entries
+chain two packets of two 16 × 16 copies into the same destination
+at (320, 256) through (335, 319). Each packet disables mask writes
+before copying and restores the mode selected by bit 2 at offset 0x5C8 of the state pointed to by 800BCF90.
+The single-copy link assumes an ordering-table entry with length zero.
+
+The 17th depth (0xFFE) receives a drawing area, masked fill and restore
+chain. The low 24 bits of the color come from the terrain state.
+For the restore, the PSX reads aligned little-endian pairs from the draw
+environment and offsets 0x298 and 0x29A. A host renderer should pack the
+signed fields explicitly and use indices for links. The complete
+sequence occupies 288 words, including all tags.
+
 ### Mission cues and menu stream records
 
 `80056A54` stops playback, then uses the mission and cue indices to locate

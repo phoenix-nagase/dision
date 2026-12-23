@@ -596,7 +596,6 @@ GameFrame *gameFrames;
 void func_8003346C(void)
 {
     extern u_long *func_8005EDC8(u_long *, u_long *, char *, int);
-    extern u_long *func_800943A8(u_long *, u_long *, DRAWENV *, char *);
     extern u_long *func_800957A4(u_long *ot, u_long *prim);
     extern u_long *func_80097EB4(u_long *ot, u_long *prim);
     extern u_long *func_80098044(u_long *ot, u_long *prim);
@@ -643,7 +642,7 @@ void func_8003346C(void)
     if (~D_800BCE54->f0 & 0x200) {
         GameFrame *f = &gameFrames[D_800BCE60->f4];
 
-        D_800BCE54->f14 = func_800943A8(D_800BCE54->f10 + 1, D_800BCE54->f14, f->draw, (char *)D_800BCE54 + 0x298);
+        D_800BCE54->f14 = queueRangeCopies(D_800BCE54->f10 + 1, D_800BCE54->f14, f->draw, &D_800BCE54->f298);
     }
     {
         u_long *ot = D_800BCE54->f10 + 0xFFF;
