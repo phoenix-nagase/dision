@@ -3,7 +3,7 @@
 "total_code": 977920,
 "matched_code": 907360,
 "total_data": 1230073,
-"matched_data": 475145,
+"matched_data": 475273,
 "total_functions": 3049,
 "matched_functions": 2818,
 "complete_code": 306384,
@@ -12,7 +12,7 @@
 "complete_units": 457,
 "fuzzy_match_percent": 92.78468586387434,
 "matched_code_percent": 92.78468586387434,
-"matched_data_percent": 38.627382277311995,
+"matched_data_percent": 38.6377881637919,
 "matched_functions_percent": 92.42374549032469,
 "complete_code_percent": 31.330170157068064,
 "complete_data_percent": 11.974248682801752
@@ -3177,8 +3177,8 @@
 "total_code": 12296,
 "matched_code": 7772,
 "matched_code_percent": 63.20754716981132,
-"total_data": 544,
-"matched_data": 544,
+"total_data": 608,
+"matched_data": 608,
 "matched_data_percent": 100.0,
 "total_functions": 60,
 "matched_functions": 52,
@@ -3191,6 +3191,11 @@
 "complete_units": 0
 },
 "sections": [
+{
+"name": ".data",
+"size": 64,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 544,
@@ -8512,7 +8517,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 72,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -8528,7 +8533,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 72,
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -26376,8 +26381,8 @@
 "total_code": 12076,
 "matched_code": 7552,
 "matched_code_percent": 62.53726399470023,
-"total_data": 544,
-"matched_data": 544,
+"total_data": 608,
+"matched_data": 608,
 "matched_data_percent": 100.0,
 "total_functions": 56,
 "matched_functions": 48,
@@ -26390,6 +26395,11 @@
 "complete_units": 0
 },
 "sections": [
+{
+"name": ".data",
+"size": 64,
+"fuzzy_match_percent": 100.0
+},
 {
 "name": ".rodata",
 "size": 544,
@@ -35323,7 +35333,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 84,
+"total_data": 20,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -35339,7 +35349,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 84,
+"size": 20,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -50589,7 +50599,7 @@
 "total_code": 77772,
 "matched_code": 58648,
 "total_data": 637889,
-"matched_data": 247633,
+"matched_data": 247697,
 "total_functions": 367,
 "matched_functions": 304,
 "complete_code": 30340,
@@ -50598,7 +50608,7 @@
 "complete_units": 137,
 "fuzzy_match_percent": 75.41017332716144,
 "matched_code_percent": 75.41017332716144,
-"matched_data_percent": 38.82070391557152,
+"matched_data_percent": 38.830737009103466,
 "matched_functions_percent": 82.83378746594005,
 "complete_code_percent": 39.01146942344288,
 "complete_data_percent": 4.950234288410679
@@ -50611,7 +50621,7 @@
 "total_code": 566916,
 "matched_code": 522444,
 "total_data": 202186,
-"matched_data": 196294,
+"matched_data": 196358,
 "total_functions": 1726,
 "matched_functions": 1565,
 "complete_code": 140216,
@@ -50620,7 +50630,7 @@
 "complete_units": 239,
 "fuzzy_match_percent": 92.15545160129543,
 "matched_code_percent": 92.15545160129543,
-"matched_data_percent": 97.08585164155777,
+"matched_data_percent": 97.11750566310229,
 "matched_functions_percent": 90.6720741599073,
 "complete_code_percent": 24.733117428331536,
 "complete_data_percent": 45.84540967228196

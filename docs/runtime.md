@@ -3920,6 +3920,13 @@ and `transitionStep` at 800D1520–800D1528. Keep the words at 800D1514,
 
 ## GPU diagnostics
 
+Each 64-byte `gpuDriverTable` has a revision pointer and fifteen
+entry points. The following word, `gpuActiveDriver`, selects this
+table at startup. The queue executor at +0x24 also serves as the
+channel 2 DMA callback. The assembly leaves a value in v0, but the
+four direct calls in each SYS copy discard it. Callers should use
+the DMA handler contract and read queue state separately.
+
 The first word of each GPU driver table (80192EE0 and 800BB91C) points
 to the same revision of SYS, 1.140, at 80122908 and 80025064 respectively.
 Each string occupies 56 bytes including padding. The boot copy follows

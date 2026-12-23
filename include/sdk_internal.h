@@ -188,20 +188,22 @@ _Static_assert(__builtin_offsetof(struct PadStateInternal, id) == 0xE8, "pad id"
 typedef struct {
     const char *version;
     void (*addque)(int (*)(), unsigned long *, int);
-    int (*addque2)();
-    int (*clr)();
+    int (*addque2)(); /* Queues both int-returning transfers and void cwc. */
+    int (*clr)(RECT *, u_long);
     void (*ctl)(unsigned int);
-    int (*cwb)();
+    int (*cwb)(unsigned int *, int);
     void (*cwc)(void *);
-    int (*drs)();
-    int (*dws)();
-    int (*exeque)();
-    int (*getctl)();
-    int (*otc)();
-    int (*param)();
+    int (*drs)(RECT *, u_long *);
+    int (*dws)(RECT *, u_long *);
+    /* SYS registers this as the channel 2 handler. The assembly also
+       leaves 1 or the queue depth in v0, unused by the direct callers. */
+    DmaHandler exeque;
+    int (*getctl)(int);
+    int (*otc)(); /* ClearOTagR passes u_long *, the target takes unsigned int *. */
+    int (*param)(int);
     int (*reset)(int);
-    int (*status)();
-    int (*sync)();
+    int (*status)(void);
+    int (*sync)(int);
 } GpuDriver;
 
 /* libetc's interrupt state (INTR.OBJ). */
