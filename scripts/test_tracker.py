@@ -29,6 +29,8 @@ class TrackerTest(unittest.TestCase):
         data = {u["name"]: part["size"] for u in self.raw["units"]
                 for part in u["sections"] if part["name"] == ".data"}
         self.assertEqual(data["ace3/actor_shuffle"], 10)
+        self.assertEqual(data["ace3/mdec_tables"], 264)
+        self.assertEqual(data["ace3/mdec_ports"], 60)
         for unit in ("menu_icons", "picture_catalog", "picture_copy"):
             self.assertEqual(data["ovl2/" + unit], 1560)
         # The two CD state units end in adjacent mode and command bytes.

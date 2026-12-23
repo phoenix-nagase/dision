@@ -57,9 +57,30 @@ At 80030D54, `angleAtan2(y, x)` folds the input into an octant, uses integer div
 `rsin` and `rcos` fold each quadrant onto the 1,025 rounded sine samples.
 The 1,026th halfword at 800B6DC6 is zero padding. The root tables truncate
 to integers. World distance and the resident effects code index the
-square roots by subtracting 64 from the normalized magnitude. The
-reciprocal table matches the formula throughout, but its consumer has
-not been identified.
+square roots by subtracting 64 from the normalized magnitude.
+
+In jpn1, `InvSquareRoot` reads `inverseSqrtMantissas` at 800A63F4.
+The shared helper at 800A6488 reads it at 800A6504 for `VectorNormal`,
+`VectorNormalS`, `VectorNormalSS` and `MatrixNormal`. For a positive signed
+32-bit magnitude `d`, let `e = floor(log2(d) / 2)` and
+`m = floor(64 * d / 4^e)` in mathematical integers. The factor is
+`f = inverseSqrtMantissas[m - 64]`. All 192 entries are reachable even
+with vector components from 0 through 21. At e = 15 only m = 64 through
+127 fit in the signed input domain. On success `InvSquareRoot` stores
+e through its third argument, then f through its second, and returns 1.
+Zero returns -1 without stores.
+
+The vector helper returns the sum of squares of the three signed low
+halfwords. The signed additions can trap above 0x7FFFFFFF. The largest
+representable sum is 0x7FFFFFFE, attained by (32765, 31090, 10361).
+Three squares cannot sum to 7 modulo 8. For a positive sum d, each
+component x becomes `(x * f) >> e` with an arithmetic shift.
+The [component bounds](../scripts/test_rsqrt.py) are -4128 through 4127.
+For example, an axis input of 8255 gives 4127 and -8255 gives -4128.
+For the zero vector the helper still loads 7419 at 800B6EF8 inside
+`sqrtMantissas` and produces zero. This access lies outside the reciprocal
+array. The array occupies 800B6F78 through 800B70F7. The word at 800B6F54
+holds the return address while `InitGeom` calls `_patch_gte`.
 
 For the packed table, the low halfword is sine and the high halfword is cosine. The symbol `anglePairCos` at 800B7106 points into the first pair. A host implementation should preserve the signed interpretation of each halfword and the low/high order of packed reads. At index 0 the packed value is 0x10000000 and at index 1024 it is 0x00001000.
 
@@ -1905,6 +1926,13 @@ The 339 records at offset 0x354 use separate arrays for positions, dimensions,
 texture coordinates and pages. Their elapsed frame counter immediately
 precedes the sequence start frame at 0x1890.
 
+The source table at 80119FCC stores the same 339 pictures as 14-byte
+records. The last ends at 8011B256, followed by two alignment bytes.
+The initializer at 8011B39C copies 26 bytes each from 8011B258 and
+8011B274 onto the stack. The switch selects page origins directly.
+Those copies have no subsequent reads. Keep the layout records separate
+from the 18 image uploads when preparing a host renderer.
+
 ## Movie commands and menu stream tables
 
 The resident dispatcher at `800393B8` takes the low seven bits of
@@ -3499,3 +3527,18 @@ observed polling order and keep the extra read separate from registration.
 
 Both overlays also use the resident directory API. Each directory
 record is 40 bytes with a name at the start and byte count at 0x18.
+
+## Resident index reads and video decoder state
+
+The disc index reader owns two independent pointer slots at 800BCE78
+and 800BCE7C. These are zero-initialized addresses of buffers for the two
+reads. The buffers themselves live elsewhere.
+
+The MDEC input path writes a command word and points DMA at the next
+word. Both setup packets have 32 payload words. In the first packet
+at 800BBAB4 the two 64-byte quantization matrices start equal.
+`DecDCTPutEnv` overwrites each from a different half of its input.
+It submits both packets without changing the second packet's 64 signed
+scale coefficients at 800BBB3C. Keep the matrices independent across
+calls. The 15 words starting at 800BBBC4 hold hardware addresses.
+A host implementation needs register accessors for those targets.
