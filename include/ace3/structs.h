@@ -1299,8 +1299,12 @@ typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u
 /* What D_800BCFAC holds: 0x10-byte records from +0x918. */
 typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 
-/* One byte at 0x800BCFD4 (what the prim buffer is linked with); a struct so its loads stay below the prim stores. */
-typedef struct { u8 f0; } Unk800BCFD4;
+/* The word is cleared on reset and when the panel finishes opening. */
+typedef struct {
+    int word;
+    u8 state;
+    short timer;
+} PanelTransition;
 
 /* What D_800BCFE4 holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
 typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[128]; } Unk800BCFE4_0C00;

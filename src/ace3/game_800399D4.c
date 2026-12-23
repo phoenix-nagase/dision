@@ -11,9 +11,7 @@ static int D_800BCFE4;
 /* GP-relative declarations for the HUD and targeting state. */
 Unk800BCFD8 D_800BCFD8;
 Reticle reticle;
-Unk800BCFD4 D_800BCFD4;
-int D_800BCFD0;
-short D_800BCFD6;
+PanelTransition D_800BCFD0;
 int *D_800BCFC4;
 int D_800BCFC8;
 int *D_800BCFB8;
@@ -2908,7 +2906,7 @@ void func_800413FC(Unk80063E4C *arg0)
         updatePanelSelection(arg0);
     if (D_800BCE54->f4 & 0x2C00)
         func_800428F8();
-    func_80041794(D_800BCFD6);
+    func_80041794(D_800BCFD0.timer);
     func_80041ADC();
     func_800414D8();
 }
@@ -2933,7 +2931,7 @@ void func_800414D8(void)
     char *p = (char *)D_800BCFC8;
 
     addPrim(ot, p);
-    if (D_800BCFD4.f0) {
+    if (D_800BCFD0.state) {
         addPrim(ot, p + 0x14);
         addPrim(ot, p + 0x28);
         addPrim(ot, p + 0x48);
@@ -2945,29 +2943,59 @@ void func_800414D8(void)
 
 void func_80041640(void)
 {
-    D_800BCFD4.f0 = 0;
-    D_800BCFD0 = 0;
-    D_800BCFD6 = 0;
+    D_800BCFD0.state = 0;
+    D_800BCFD0.word = 0;
+    D_800BCFD0.timer = 0;
 }
 
 void func_80041654(void)
 {
-    if (D_800BCFD4.f0 != 2)
-        D_800BCFD4.f0 = 1;
+    if (D_800BCFD0.state != 2)
+        D_800BCFD0.state = 1;
 }
 
 s32 func_80041670(void)
 {
-    return D_800BCFD4.f0;
+    return D_800BCFD0.state;
 }
 
 void func_8004167C(void)
 {
-    if (D_800BCFD4.f0 == 2)
-        D_800BCFD4.f0 = 3;
+    if (D_800BCFD0.state == 2)
+        D_800BCFD0.state = 3;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041698);
+int func_80041698(void)
+{
+    if (D_800BCE60->f0 & 0x20000000)
+        return 0;
+    switch (D_800BCFD0.state) {
+    case 0:
+        break;
+    case 1:
+        if (D_800BCFD0.timer == 0)
+            func_8002DB4C(0x3E);
+        D_800BCFD0.timer += 16;
+        if (D_800BCFD0.timer >= 200) {
+            D_800BCFD0.state = 2;
+            D_800BCFD0.timer = 200;
+            D_800BCFD0.word = 0;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        if (D_800BCFD0.timer == 200)
+            func_8002DB4C(0x36);
+        D_800BCFD0.timer -= 32;
+        if (D_800BCFD0.timer <= 0) {
+            D_800BCFD0.timer = 0;
+            D_800BCFD0.state = 0;
+        }
+        break;
+    }
+    return 0;
+}
 
 void func_80041794(s32 arg0)
 {
