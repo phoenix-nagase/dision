@@ -1990,3 +1990,4 @@ queueExtraInputSprite = 0x8002D560; // type:func
 inputLayouts = 0x800B03AC; // size:0xDC
 inputSpriteRects = 0x800B0488; // size:0x78
 queueRangeCopies = 0x800943A8; // type:func
+advanceObjectStep = 0x80046928; // type:func

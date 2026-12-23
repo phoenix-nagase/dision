@@ -1138,9 +1138,9 @@ typedef struct {
     Unk800BCF44 *f18;
     Unk800BCF38 *f1C;
     Unk800BCF40 *f20;
-    s32 f24;
+    s32 stepIndex;
     u8 stepIds[8];
-    Unk800BCF48 *f30;
+    Unk800BCF48 *activeStep;
     u8 *f34;
     s32 f38;
     s32 f3C;
