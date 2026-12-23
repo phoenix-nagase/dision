@@ -37,7 +37,7 @@ int func_800CD7F0(void)
     OVL2_GS->f274 = t;
     D_800BCE54->f250 = (int *)func_80027410(0x100);
     for (i = 0; i < 0x40; i++) {
-        D_800BCE54->f250[i] = func_80027410(0x1C);
+        D_800BCE54->f250[i] = (int)func_80027410(0x1C);
     }
     OVL2_CX->f964 |= 1;
     unlockDetailsForStage(OVL2_CX->f38C);
@@ -293,7 +293,7 @@ void func_800CE4D0(void)
 
     func_80027538(*OVL2_GS->f24);
     D_800BCE50->f60 = 0x73;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
 }
@@ -310,7 +310,7 @@ void func_800CE554(int mode)
     }
     if (mode == 0) {
         D_800BCE50->f60 = menuResourceIds[idx];
-        r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+        r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
         OVL2_GS->f108 = r;
         }
     if (mode == 1) {
@@ -349,7 +349,7 @@ void func_800CE75C(int mode)
     int r;
 
     D_800BCE50->f60 = 0x79;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_GS->f108 = r;
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
@@ -378,7 +378,7 @@ void func_800CE894(int mode)
     int r;
 
     D_800BCE50->f60 = 0x7A;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_GS->f108 = r;
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
@@ -408,7 +408,7 @@ void func_800CE9E4(int mode)
     int r;
 
     D_800BCE50->f60 = 0x7B;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     OVL2_GS->f1C6++;
@@ -435,7 +435,7 @@ void func_800CEAFC(int mode)
 
     D_80112DDC = (unsigned char *)func_80027410(0x144);
     D_800BCE50->f60 = 0x73;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     OVL2_GS->f1C6++;
@@ -467,7 +467,7 @@ void func_800CEC70(int mode)
 
     D_80112DDC = (unsigned char *)func_80027410(0x144);
     D_800BCE50->f60 = 0x7D;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     OVL2_GS->f1C6++;
@@ -816,7 +816,7 @@ void func_800CF9A8(void)
         D_80112DD0->f0 = 2;
         D_80112DD0->f1 = 0;
         D_800BCE50->f60 = detailResourceIds[D_80112DD0->f204[D_80112DD0->f3 + (D_80112DD0->f2 << 2)]];
-        r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+        r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
         OVL2_CX->f44 = 1;
         func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     }
@@ -1215,7 +1215,7 @@ void func_800D1418(void)
     int r;
 
     D_800BCE50->f60 = 0x7C;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     OVL2_GS->f1C6++;
@@ -1234,7 +1234,7 @@ void func_800D14D0(void)
     int r;
 
     D_800BCE50->f60 = 0x7D;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
     OVL2_GS->f1C6++;

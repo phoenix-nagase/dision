@@ -464,7 +464,7 @@ int func_800ECE38(int arg, int a1)
     int r;
     int p;
 
-    r = func_80027410(a1);
+    r = (int)func_80027410(a1);
     if (*(int *)arg == 0x1A7A6C55)
     {
         func_800AFD08(arg, r);
@@ -491,7 +491,7 @@ int func_800ECEC8(int *p)
     int a;
 
     n = *p;
-    s = func_80027410(0x9000);
+    s = (int)func_80027410(0x9000);
     list = (int *)((int (*)(int *, int))relocateOffsetList)(p, *p);
     for (i = 0; i < n; i++) {
         a = list[i];
@@ -510,7 +510,7 @@ void func_800ECF88(int arg)
 {
     int s0;
 
-    s0 = func_80027410(0x9000);
+    s0 = (int)func_80027410(0x9000);
     if (*(int *)arg == 0x1A7A6C55)
     {
         func_800AFD08(arg, s0);
@@ -528,7 +528,7 @@ void func_800ED000(int a0, int a1, int a2, int a3, short arg4)
 {
     int s1;
 
-    s1 = func_80027410(0x9000);
+    s1 = (int)func_80027410(0x9000);
     if (*(int *)a0 == 0x1A7A6C55) {
         func_800AFD08(a0, s1);
         uploadTimAt((u_long *)s1, (short)a1, (short)a2, (short)a3, arg4);
@@ -1825,7 +1825,7 @@ int func_800F07F4(void)
         return 0;
     }
     D_800BCE50->f60 = pictureRecords[**(short **)(p + 0x189C)].fileId;
-    r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+    r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
     one = 1;
     OVL2_CX->f44 = one;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
@@ -2198,7 +2198,7 @@ int func_800F1430(void)
                 initBriefingPage();
             }
             func_80027538(pics[0]);
-            *(int *)((char *)D_80112DB0 + 0x1694) = func_80027410(0x8100);
+            *(int *)((char *)D_80112DB0 + 0x1694) = (int)func_80027410(0x8100);
             StoreImage(&store, *(u_long **)((char *)D_80112DB0 + 0x1694));
             DrawSync(0);
             *(short *)((char *)D_80112DC4 + 0x86) = 6;
@@ -3241,7 +3241,7 @@ void func_800F3C14(void)
 
     D_80112E00 = (char *)func_80027410(0xA914);
     for (k = 0; k < 2; k++) {
-        TXT->font.f28D4[k] = func_80027410(4);
+        TXT->font.f28D4[k] = (int)func_80027410(4);
         TXT->cur = TXT->sprt[k];
         TXT->font.abe = 0;
         TXT->font.abr = 0;

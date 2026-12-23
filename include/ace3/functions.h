@@ -43,7 +43,6 @@ void func_800821EC(void *, void *, int);
 void func_80029674(void);
 void func_8002963C(void);
 s32 **relocateOffsetList(void *);
-void *func_80027410(s32);
 int func_80027584(void);
 extern PadEffect *claimPadEffect(int arg);
 void advanceCdRead(int *result);

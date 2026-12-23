@@ -241,7 +241,7 @@ int func_800F60F0(void)
     func_8002CBCC();
     D_80112DC4 = (int *)func_80027410(0x284);
     for (i = 0; i < 2; i++)
-        OVL2_GS->packetBuffers[i] = func_80027410(0x8000);
+        OVL2_GS->packetBuffers[i] = (int)func_80027410(0x8000);
     if (CXB(0x3BC) == 0x36)
         CXB(0x3BC) = 0x22;
     if (CXB(0x3BC) == 0x3A)
@@ -266,11 +266,11 @@ int func_800F60F0(void)
     OVL2_GS->f1AC = (short *)func_80027410(0x10);
     OVL2_GS->f1AC[5] = -1;
     for (i = 0; i < 2; i++) {
-        OVL2_GS->ot[i] = func_80027410(0x40);
-        OVL2_GS->sub[i] = func_80027410(0x400);
+        OVL2_GS->ot[i] = (int)func_80027410(0x40);
+        OVL2_GS->sub[i] = (int)func_80027410(0x400);
     }
     for (i = 0; i < 2; i++)
-        OVL2_GS->f38[i] = func_80027410(0x129C);
+        OVL2_GS->f38[i] = (int)func_80027410(0x129C);
     allocateMenuGrid();
     setDrawScriptBank(relocateOffsetList((int)drawBundleA), 1, 2);
     func_800DEDF0(0, 0);
@@ -347,7 +347,7 @@ int func_800F60F0(void)
     BGH->f3D4 = 0;
     OVL2_GS->f268 = 0;
     for (i = 0; i < 2; i++)
-        BGH->f4[i] = func_80027410(0x1000);
+        BGH->f4[i] = (int)func_80027410(0x1000);
     func_800F5AC4();
     func_800F5FF8();
     selectOverlayFont(7);
@@ -1807,7 +1807,7 @@ void initStatPanel(void)
     OVL2_GS->unlockMask = mask;
     func_8002C6A8(0, 0);
     D_80112E10 = (long *)func_80027410(0x13C);
-    OVL2_MN->f4 = func_80027410(0x4000);
+    OVL2_MN->f4 = (int)func_80027410(0x4000);
     OVL2_MN->f0 = 0;
     OVL2_MN->f2 = 0;
     OVL2_MN->f120 = 0;
@@ -2008,7 +2008,7 @@ int func_800FB4F0(void)
 
     D_800BCE50->f60 = 0x71;
     r = func_8002C63C(&D_800BCE50->f60, 1);
-    r = func_80027410(r);
+    r = (int)func_80027410(r);
     one = 1;
     OVL2_CX->f44 = one;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
@@ -2050,7 +2050,7 @@ int func_800FB6E8(void)
     D_800BCE50->f60 = groundBundleIds[OVL2_CX->f38C];
     size = func_8002C63C(&D_800BCE50->f60, 1);
     OVL2_GS->f1C8 += size;
-    r = func_80027410(size);
+    r = (int)func_80027410(size);
     OVL2_GS->f1D0 = r;
     OVL2_GS->f1CC = 0;
     OVL2_CX->f44 = 1;
@@ -2106,7 +2106,7 @@ int func_800FB948(void)
 
     D_800BCE50->f60 = 0x72;
     r = func_8002C63C(&D_800BCE50->f60, 1);
-    r = func_80027410(r);
+    r = (int)func_80027410(r);
     OVL2_GS->f1D0 = r;
     OVL2_CX->f44 = 1;
     func_8002C82C(&D_800BCE50->f60, 1, r, D_8009B904);
@@ -2143,8 +2143,8 @@ int func_800FBA30(void)
     func_800ECDA8(*(int *)(D_80112DC4[6] + 0x1C));
     func_80027538(*(int *)(D_80112DC4[6] + 0x1C));
     D_80112DC4[0x2B] = *(int *)(D_80112DC4[6] + 0x14);
-    D_80112DC4[0x55] = func_80027410(0x80);
-    a = func_80027410(0x10);
+    D_80112DC4[0x55] = (int)func_80027410(0x80);
+    a = (int)func_80027410(0x10);
     D_80112DC4[0x6F] = a;
     func_800ECD4C((int **)(D_80112DC4[6] + 0x10), (int **)a);
     D_80112DC4[0x56] = relocateOffsetList(*(int *)(D_80112DC4[6] + 0xC));
@@ -2293,11 +2293,11 @@ void allocateOverlaySceneBuffers(void)
     OVL2_GS->paletteRect.y = 0xF8;
     OVL2_GS->paletteRect.w = 0x10;
     OVL2_GS->paletteRect.h = 8;
-    OVL2_GS->paletteTo = func_80027410(0x100);
-    OVL2_GS->paletteFrom = func_80027410(OVL2_GS->paletteRect.h << 5);
+    OVL2_GS->paletteTo = (int)func_80027410(0x100);
+    OVL2_GS->paletteFrom = (int)func_80027410(OVL2_GS->paletteRect.h << 5);
     for (i = 0; i < 2; i++) {
-        D_800BCE54->f18[i] = func_80027410(0x100);
-        D_800BCE54->f20[i] = func_80027410(0x4800);
+        D_800BCE54->f18[i] = (int)func_80027410(0x100);
+        D_800BCE54->f20[i] = (int)func_80027410(0x4800);
     }
     D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
     D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
@@ -2319,7 +2319,7 @@ void allocateOverlaySceneBuffers(void)
     /* Retail requests one word. The other 63 entries overlap the next nine allocations. */
     D_800BCE54->f250 = (int *)func_80027410(4);
     for (i = 0; i < 0x40; i++)
-        D_800BCE54->f250[i] = func_80027410(0x1C);
+        D_800BCE54->f250[i] = (int)func_80027410(0x1C);
 }
 
 void func_800FC37C(void)

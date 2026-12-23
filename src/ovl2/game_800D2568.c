@@ -5737,7 +5737,7 @@ void func_800E37F8(void)
             OVL2_DF0->f2F8 = (Ovl2McRec *)func_80027410(0x480);
     }
     for (i = 0; i < 7; i++) {
-        t = func_80027410(0x180);
+        t = (int)func_80027410(0x180);
         if (i < 6)
             OVL2_DF0->f2FC[i] = (McSaveRecord *)t;
         else
@@ -8722,7 +8722,7 @@ void func_800EB9EC(void)
     OVL2_GS->f86 += 1;
     D_80112DF8 = (unsigned char *)func_80027410(sizeof(Ovl2Df8));
     for (i = 0; i < 2; i++) {
-        DF8->packetBuffers[i] = func_80027410(0x2000);
+        DF8->packetBuffers[i] = (int)func_80027410(0x2000);
     }
     cursor = DF8->packetBuffers[OVL2_CX->f4];
     DF8->fC = cursor;

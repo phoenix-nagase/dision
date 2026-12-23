@@ -25,7 +25,6 @@ extern void (*D_8010B9F0[])(void);
 extern void uploadTimAt(u_long *, short, short, short, short);
 extern int relocateOffsetList(int);
 extern int func_800ECEC8(int *list);
-extern int func_80027410(int);
 extern int func_8002CBCC(void);
 extern void func_8002B428(void);
 extern int func_8002B504(void);
