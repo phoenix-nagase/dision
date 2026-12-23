@@ -1986,3 +1986,6 @@ fadeStreamTiles = 0x800598BC; // type:func
 initPanelPackets = 0x80041120; // type:func
 drawBurstFan = 0x8008ABF0; // type:func
 queueStripMoves = 0x8005EFF0; // type:func
+queueExtraInputSprite = 0x8002D560; // type:func
+inputLayouts = 0x800B03AC; // size:0xDC
+inputSpriteRects = 0x800B0488; // size:0x78

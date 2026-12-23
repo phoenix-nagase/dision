@@ -40,7 +40,8 @@ static Unk800C5A10 D_800C5A10[144];
 _Static_assert(sizeof(D_800C5A10) == 0xB40, "record table extent");
 #endif
 Unk800BCE94 D_800BCE94;
-extern InputLayout D_800B03AC[];
+extern InputLayout inputLayouts[11];
+extern InputRect inputSpriteRects[30];
 Unk800BCE88 *D_800BCE88;
 s32 D_800BCE90;
 u8 D_800BCE8C;
@@ -1511,7 +1512,7 @@ int func_8002CC44(int id, int x, int y)
         return 0;
     }
     D_800BCE8C = 1;
-    entry = &D_800B03AC[id];
+    entry = &inputLayouts[id];
     D_800BCE88->f0 = id;
     D_800BCE88->f10 = x;
     D_800BCE88->f14 = y;
@@ -1532,7 +1533,7 @@ s32 func_8002CD24(void)
     q = (u8 *)&D_800BCE94;
     for (i = 0; i < 3; i++) {
         if (q[i] == D_800BCE88->input.slots.previous[i]) {
-            if (D_800BCE88->input.slots.frames[i] < D_800B03AC[D_800BCE88->f0].duration * 30) {
+            if (D_800BCE88->input.slots.frames[i] < inputLayouts[D_800BCE88->f0].duration * 30) {
                 if (~D_800BCE60->f0 & 0x20000000) {
                     D_800BCE88->input.slots.frames[i]++;
                 }
@@ -1558,9 +1559,10 @@ s32 func_8002CD24(void)
     return 0;
 }
 
+u_long *queueExtraInputSprite(u_long *, u_long *, s32);
+
 u_long *func_8002CE70(u_long *ot, u_long *out)
 {
-    u_long *func_8002D560(u_long *, u_long *, s32);
     InputLayout *e;
     SPRT *sprite;
     s32 drawn, i;
@@ -1568,7 +1570,7 @@ u_long *func_8002CE70(u_long *ot, u_long *out)
     s16 v;
 
     drawn = 0;
-    e = &D_800B03AC[D_800BCE88->f0];
+    e = &inputLayouts[D_800BCE88->f0];
     if (D_800BCE88->f0 == 0 && D_800BCE60->sceneIndex == 2 && (D_800BCE54->f0 & 1)) {
         return out;
     }
@@ -1608,7 +1610,7 @@ u_long *func_8002CE70(u_long *ot, u_long *out)
     }
     if ((e->flags & 0x10) && drawn > 0) {
         if (D_800BCE8E != 0) {
-            out = func_8002D560(ot, out, D_800BCE8E - 1);
+            out = queueExtraInputSprite(ot, out, D_800BCE8E - 1);
         }
     }
     return out;
@@ -1616,7 +1618,7 @@ u_long *func_8002CE70(u_long *ot, u_long *out)
 
 u_long *func_8002D10C(u_long *ot, u_long *prim)
 {
-    InputLayout *e = &D_800B03AC[D_800BCE88->f0];
+    InputLayout *e = &inputLayouts[D_800BCE88->f0];
     int i;
 
     for (i = 0; i < 3; i++) {
@@ -1713,7 +1715,45 @@ s32 func_8002D544(void)
     return (D_800BCE88->input.word & 0xFFFFFF) != 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002D560);
+u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
+{
+    InputLayout *e;
+    InputRect *rect;
+    InputRect *base;
+    SPRT *sprite;
+    s32 index = D_800BCE88->f0;
+
+    setSprt(out);
+    e = &inputLayouts[index];
+    sprite = (SPRT *)out;
+    setSemiTrans(sprite, e->semi);
+    sprite->r0 = e->r;
+    sprite->g0 = e->g;
+    sprite->b0 = e->b;
+    if (D_800BCE88->f0 == 0) {
+        sprite->x0 = 0x84;
+        sprite->y0 = 0x38;
+    } else {
+        sprite->x0 = e->x - 4;
+        sprite->y0 = e->y[0] - 6;
+    }
+
+    base = inputSpriteRects;
+    rect = base + rectIndex;
+    sprite->u0 = rect->u;
+    sprite->v0 = rect->v;
+    sprite->w = rect->width;
+    sprite->h = rect->height;
+    sprite->clut = 0x7FD8;
+    addPrim(ot, sprite);
+
+    out = (u_long *)(sprite + 1);
+    setlen(out, 1);
+    ((DR_TPAGE *)out)->code[0] = 0xE1000236;
+    addPrim(ot, out);
+    out = (u_long *)((DR_TPAGE *)out + 1);
+    return out;
+}
 
 s32 func_8002D6E0(int unused)
 {
