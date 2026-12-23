@@ -106,8 +106,7 @@ segments:
       - [0x14D2C, .rodata, libcd_bios]
       - [0x14E24, .rodata, libcd_iso9660]
       - [0x15014, .rodata, libcd_cdread]
-      - [0x15064, rodata]                  # Separate sys.c revision stamp
-      - [0x1509C, .rodata, libgpu_sys]
+      - [0x15064, .rodata, libgpu_sys]
       - [0x15284, .rodata, libgpu_tmd]
       - [0x153C4, .rodata, libpress_libpress]
       - [0x15414, .rodata, libc2_prnt]

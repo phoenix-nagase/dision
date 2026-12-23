@@ -57,7 +57,7 @@ segments:
       # them, not the order of their code).
       - [0x0, .rodata, boot_constants]
       - [0x38, .rodata, game_801233E8]
-      - [0x2940, .rodata, libgpu_sys]
+      - [0x2908, .rodata, libgpu_sys]
       - [0x2B28, .rodata, libc2_prnt]
       - [0x2D48, .rodata, libcd_event]
       - [0x2D68, .rodata, libcd_sys]

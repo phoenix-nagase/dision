@@ -3649,6 +3649,11 @@ one for `MoveImage` to (704, 0).
 
 ## GPU diagnostics
 
+The first word of each GPU driver table (80192EE0 and 800BB91C) points
+to the same revision of SYS, 1.140, at 80122908 and 80025064 respectively.
+Each string occupies 56 bytes including padding. The boot copy follows
+the banner pixels, which occupy 48 × 12 halfwords starting at 80122488.
+
 Each GPU driver has a 488-byte pool of 23 word-aligned diagnostic
 strings. The boot pool starts at 80122940 and the resident pool at
 8002509C. StoreImage, MoveImage and DrawOTag each share a string with a
