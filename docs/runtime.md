@@ -3697,3 +3697,19 @@ disagrees with the requested one. With the lid bit set, the retry
 path reports the open lid when the low six bits of the vertical
 blank counter are zero. With the bit clear, a nonzero retry argument
 selects the retry message.
+
+## Vertical sync and audio transfer storage
+
+Both drivers read the GPU status at 1F801814 and the horizontal blank
+counter at 1F801110. `VSync` samples the counter until two reads agree.
+Negative modes return the vertical count. Mode 1 returns the low 16
+bits of elapsed horizontal blanks. Neither updates the saved counters.
+A wait returns the elapsed count sampled **before** the wait, then
+leaves the next interval measured from the post-wait sample.
+
+The six audio register pointers begin at 801948D8 and 800B47C4.
+They select the SPU halfword bank, three DMA channel 4 registers,
+DMA priority and bus timing. The transfer start uses eight-byte SPU
+units. The last three words of each 92-byte region hold the DMA
+direction, RAM address and count of 64-byte blocks. Keep these units
+distinct when replacing hardware transfers on a host.
