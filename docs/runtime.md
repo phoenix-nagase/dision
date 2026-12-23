@@ -4337,3 +4337,15 @@ The shade rises from 0 to 128 using the pass counter divided by the
 entry end minus its start minus one. The caller increments the counter
 after drawing. A one-tick interval would give a zero divisor. Validate
 durations before rendering external streams on a host.
+
+## Resident panel transition
+
+The eight bytes at 0x800BCFD0 contain a word, a state byte at +4 and a
+signed timer at +6. The reset at 0x80041640 clears all three. The step
+at 0x80041698 skips updates while bit 29 of the frame flags is set.
+
+State 1 adds 16 per update. At 200 the timer saturates, the state becomes
+2 and the word clears. State 3 subtracts 32 per update until the timer
+and state reach zero. Starting at either endpoint takes 13 updates to
+open or 7 to close. Sound requests 0x3E and 0x36 occur on the first
+update from the respective endpoint. The caller ignores the zero result.
