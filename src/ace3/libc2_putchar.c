@@ -1,9 +1,10 @@
 #include "common.h"
+#include "psyq/ctype.h"
 #include "psyq/libapi.h"
 #include "psyq/stdio.h"
 
-extern int D_800BCAE4, D_800BCAE8;
-extern unsigned char D_800BCA55[];
+int consoleColumn = 0;
+int consolePending = 0;
 extern char consoleBuffer[32];
 
 inline void _putchar(int value)
@@ -12,30 +13,30 @@ inline void _putchar(int value)
     switch (c) {
     case '\n':
         _putchar('\r');
-        D_800BCAE4 = 0;
+        consoleColumn = 0;
         break;
     case '\t':
         do {
             _putchar(' ');
-        } while (D_800BCAE4 & 7);
+        } while (consoleColumn & 7);
         return;
     default:
-        if (((signed char *)D_800BCA55)[(unsigned char)c] & 0x97)
-            D_800BCAE4++;
+        if (((signed char *)asciiFlags)[(unsigned char)c] & 0x97)
+            consoleColumn++;
         break;
     }
-    if (D_800BCAE8 >= 32) {
-        write(1, consoleBuffer, D_800BCAE8);
-        D_800BCAE8 = 0;
+    if (consolePending >= 32) {
+        write(1, consoleBuffer, consolePending);
+        consolePending = 0;
     }
-    consoleBuffer[D_800BCAE8++] = c;
+    consoleBuffer[consolePending++] = c;
 }
 
 inline void _putchar_flash(void)
 {
-    if (D_800BCAE8 > 0) {
-        write(1, consoleBuffer, D_800BCAE8);
-        D_800BCAE8 = 0;
+    if (consolePending > 0) {
+        write(1, consoleBuffer, consolePending);
+        consolePending = 0;
     }
 }
 

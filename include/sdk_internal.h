@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "psyq/libcd.h"
+#include "psyq/libetc.h"
 #include <psyq/libgte.h>
 #include <psyq/libgpu.h>
 
@@ -202,6 +203,18 @@ typedef struct {
     int stack[1024];
 } IntrEnv;
 
+/* LIBETC INTR.OBJ installs the DMA and VSync entries during start. */
+typedef struct {
+    const char *revision;
+    DmaSetter setDma;
+    InterruptSetter setIntr;
+    IntrEnv *(*start)(void);
+    IntrEnv *(*stop)(void);
+    void *vsync; /* VSyncCallback and VSyncCallbacks use different call forms. */
+    IntrEnv *(*restart)(void);
+    IntrEnv *env;
+} IntrDispatch;
+
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(IntrEnv, inInterrupt) == 2, "interrupt flag");
 _Static_assert(__builtin_offsetof(IntrEnv, handlers) == 4, "interrupt handlers");
@@ -209,6 +222,16 @@ _Static_assert(__builtin_offsetof(IntrEnv, enMask) == 0x30, "interrupt mask");
 _Static_assert(__builtin_offsetof(IntrEnv, jmpbuf) == 0x38, "saved context");
 _Static_assert(__builtin_offsetof(IntrEnv, stack) == 0x68, "interrupt stack");
 _Static_assert(sizeof(IntrEnv) == 0x1068, "interrupt environment");
+
+_Static_assert(__builtin_offsetof(IntrDispatch, revision) == 0x00, "dispatch revision");
+_Static_assert(__builtin_offsetof(IntrDispatch, setDma) == 0x04, "dispatch setDma");
+_Static_assert(__builtin_offsetof(IntrDispatch, setIntr) == 0x08, "dispatch setIntr");
+_Static_assert(__builtin_offsetof(IntrDispatch, start) == 0x0C, "dispatch start");
+_Static_assert(__builtin_offsetof(IntrDispatch, stop) == 0x10, "dispatch stop");
+_Static_assert(__builtin_offsetof(IntrDispatch, vsync) == 0x14, "dispatch vsync");
+_Static_assert(__builtin_offsetof(IntrDispatch, restart) == 0x18, "dispatch restart");
+_Static_assert(__builtin_offsetof(IntrDispatch, env) == 0x1C, "dispatch env");
+_Static_assert(sizeof(IntrDispatch) == 0x20, "interrupt dispatch");
 #endif
 
 /* A polyline is terminated by this word rather than by its length alone. */

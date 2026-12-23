@@ -12,7 +12,7 @@
 #include "gpu_ports.h"
 #include "gpu_environment.h"
 
-extern void (*D_80192F24)(char *, ...);
+extern int (*D_80192F24)(const char *, ...);
 extern char D_80122A88[];
 extern char D_80122A40[];
 extern void func_80125D2C(char *name, RECT *r);
@@ -48,7 +48,7 @@ int SetGraphDebug(int level)
     /* FAKE(expr): The volatile store keeps the debug byte reload for logging. */
     *(volatile unsigned char *)debug = level;
     if ((unsigned char)level)
-        D_80192F24((char *)D_80122974, *debug, gpuEnv.type, gpuEnv.reverse);
+        D_80192F24(D_80122974, *debug, gpuEnv.type, gpuEnv.reverse);
     return old;
 }
 
@@ -170,10 +170,25 @@ int MoveImage(RECT *rect, int x, int y)
     return D_80192F20->addque2(D_80192F20->cwc, gpuMovePacket, sizeof(gpuMovePacket), 0);
 }
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ClearOTag);
-
 extern u_long gpuOrderEnd[5];
 extern u_long gpuOrderLink[5];
+
+/* FAKE(section): gas pads the SDK string pool by eight bytes with .rdata. */
+static const char D_80122A58[24] __attribute__((section(".rodata"), aligned(4))) = "ClearOTag(%08x,%d)...\n";
+
+u_long *ClearOTag(u_long *ot, int n)
+{
+    if (gpuEnv.debug >= 2)
+        D_80192F24(D_80122A58, ot, n);
+    while (--n) {
+        setlen(ot, 0);
+        setaddr(ot, ot + 1);
+        ot++;
+    }
+    gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
+    *ot = (u_long)gpuOrderLink & 0xFFFFFF;
+    return ot;
+}
 
 INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A70);
 extern char D_80122A70[];

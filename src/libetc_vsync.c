@@ -2,7 +2,7 @@
 #include "psyq/stdio.h"
 
 static const char D_80123228[] = "VSync: timeout\n";
-static const char rcsid[] =
+const char intrRevision[] =
     "$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $";
 
 void ChangeClearPAD(int a);

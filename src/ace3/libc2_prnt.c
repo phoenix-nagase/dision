@@ -1,11 +1,11 @@
 #include "common.h"
+#include "psyq/ctype.h"
 #include "psyq/string.h"
 #include "psyq/stdio.h"
 
 extern unsigned char *memchr(unsigned char *, int, int);
-extern unsigned char D_800BCA55[];
 
-#define DIGIT(c) ((c) < 128 && (D_800BCA55[c] & 4))
+#define DIGIT(c) ((c) < 128 && (asciiFlags[c] & ASCII_DIGIT))
 #define NEXT(type) (*(type *)((args += 4) - 4))
 #define NUMBER() ((flags & LONG) ? NEXT(unsigned int) : (flags & SHORT) ? (unsigned int)(short)NEXT(int) : NEXT(unsigned int))
 enum { LONG=1, LONG_DOUBLE=2, SHORT=4, ALT=8, LEFT=16, ZERO=32, PREFIX=64 };

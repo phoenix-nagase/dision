@@ -13,7 +13,7 @@
 #include "gpu_environment.h"
 
 /* Used by this file alone; defined in another. */
-extern int (*D_800BB960)(char *, ...);
+extern int (*D_800BB960)(const char *, ...);
 extern char D_800251E4[];
 
 extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
@@ -46,7 +46,7 @@ int SetGraphDebug(int level)
     /* FAKE(expr): The volatile store keeps the debug byte reload for logging. */
     *(volatile unsigned char *)debug = level;
     if ((unsigned char)level)
-        D_800BB960((char *)D_800250D0, *debug, gpuEnv.type, gpuEnv.reverse);
+        D_800BB960(D_800250D0, *debug, gpuEnv.type, gpuEnv.reverse);
     return old;
 }
 
@@ -181,7 +181,7 @@ static const char D_800251B4[] __attribute__((section(".rodata"))) = "ClearOTag(
 u_long *ClearOTag(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
-        D_800BB960((char *)D_800251B4, ot, n);
+        D_800BB960(D_800251B4, ot, n);
     while (--n) {
         setlen(ot, 0);
         setaddr(ot, ot + 1);
