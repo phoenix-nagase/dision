@@ -20,6 +20,7 @@ class TrackerTest(unittest.TestCase):
         # Linker fill at 801CEB7A, 801CEBD5 and 801CEBF2 belongs to no object.
         bss = {u["name"]: part["size"] for u in self.raw["units"]
                for part in u["sections"] if part["name"] == ".bss"}
+        self.assertEqual(bss["ace3/direct_ports"], 0x1E0)
         self.assertEqual(bss["main/vab_tables"], 130)
         self.assertEqual(bss["main/vab_selection"], 9)
         self.assertEqual(bss["main/voice_selection"], 26)

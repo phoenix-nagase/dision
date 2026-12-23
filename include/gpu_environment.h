@@ -11,6 +11,7 @@ extern unsigned int gpuTypeHeights[3];
 _Static_assert(sizeof(GpuEnv) == 0x80, "GPU environment");
 _Static_assert(__builtin_offsetof(GpuEnv, w) == 4, "GPU width");
 _Static_assert(__builtin_offsetof(GpuEnv, h) == 6, "GPU height");
+_Static_assert(__builtin_offsetof(GpuEnv, drawsync_cb) == 0xC, "draw-sync callback");
 _Static_assert(__builtin_offsetof(GpuEnv, drawenv) == 0x10, "current draw environment");
 _Static_assert(__builtin_offsetof(GpuEnv, dispenv) == 0x6C, "current display environment");
 #endif

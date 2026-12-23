@@ -18,7 +18,7 @@ extern char D_800251E4[];
 
 extern int func_800A9F2C(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_800A9E18(unsigned int);   /* _ctl */
-void func_800A9E90(unsigned long *p);   /* _cwc */
+void func_800A9E90(void *p);   /* _cwc */
 int func_800A964C(unsigned int *, int);   /* _otc */
 int func_800A9ED8(int value);   /* _param */
 int func_800A9634(void);   /* _status */
@@ -80,8 +80,8 @@ u_int DrawSyncCallback(void (*func)(void))
 
     if (gpuEnv.debug >= 2)
         D_800BB960(D_80025110, func);
-    old = gpuEnv.drawsync_cb;
-    gpuEnv.drawsync_cb = (u_int)func;
+    old = (u_int)gpuEnv.drawsync_cb;
+    gpuEnv.drawsync_cb = func;
     return old;
 }
 
@@ -428,7 +428,7 @@ int func_800A9E50(unsigned int *p, int n)
 
 /* _cwc */
 /* Writes a transfer request to the hardware registers. */
-void func_800A9E90(unsigned long *p) {
+void func_800A9E90(void *p) {
     *gpuGp1 = 0x04000002;
     *gpuDmaAddress = (unsigned int)p;
     *gpuDmaBlock = 0;

@@ -19,7 +19,7 @@ extern void func_80125D2C(char *name, RECT *r);
 
 extern int func_80127B38(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_80127A24(unsigned int);   /* _ctl */
-void func_80127A9C(unsigned long *p);   /* _cwc */
+void func_80127A9C(void *p);   /* _cwc */
 int func_80127258(unsigned int *, int);   /* _otc */
 int func_80127AE4(int value);   /* _param */
 int func_80127240(void);   /* _status */
@@ -82,8 +82,8 @@ u_int DrawSyncCallback(void (*func)(void))
 
     if (gpuEnv.debug >= 2)
         D_80192F24(D_801229B4, func);
-    old = gpuEnv.drawsync_cb;
-    gpuEnv.drawsync_cb = (u_int)func;
+    old = (u_int)gpuEnv.drawsync_cb;
+    gpuEnv.drawsync_cb = func;
     return old;
 }
 
@@ -213,18 +213,10 @@ INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A88);
 
 void DrawOTag(u_long *p)
 {
-    char *drv;
-    void *arg;
-    void (*func)();
-
     if (gpuEnv.debug >= 2) {
         D_80192F24(D_80122A88, p);
     }
-
-    drv = (char *)D_80192F20;
-    arg = *(void **)(drv + 0x18);
-    func = *(void (**)())(drv + 0x8);
-    func(arg, p, 0, 0);
+    D_80192F20->addque2(D_80192F20->cwc, p, 0, 0);
 }
 
 extern void func_80126DE4(DR_ENV *, DRAWENV *);
@@ -464,7 +456,7 @@ int func_80127A5C(unsigned int *p, int n)
 
 /* _cwc */
 /* Writes a transfer request to the hardware registers. */
-void func_80127A9C(unsigned long *p) {
+void func_80127A9C(void *p) {
     *gpuGp1 = 0x04000002;
     *gpuDmaAddress = (unsigned int)p;
     *gpuDmaBlock = 0;
