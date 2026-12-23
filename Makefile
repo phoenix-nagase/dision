@@ -414,6 +414,9 @@ build: $(EXE) $(PROGRAM_EXES)
 ## verify: confirm the rebuilt images are byte-identical to the retail ones
 verify: $(EXE) $(PROGRAM_EXES)
 	@$(PYTHON) tools/verify.py $(REGION)
+ifeq ($(REGION),jpn1)
+	@$(PYTHON) scripts/check_ascii_flags.py
+endif
 
 ## progress: report how much is real C rather than included assembly
 progress:
