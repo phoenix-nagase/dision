@@ -1199,6 +1199,12 @@ The heading arrow rotates three points by the difference between object and view
 
 Overlay 2 uses a 16-byte gray tile in drawMenuTile. Its ordering-table slot is the signed layer plus nine words from the base. The final argument controls semitransparency.
 
+### Unresolved calibration line transparency
+
+In overlay 2, mode 1 of the calibration handler calls `800D91FC` at `800DA46C`. It emits twenty gray `LINE_F2` packets, four shaded quads and two triangular pointers, advancing the packet cursor by 520 bytes. Each call to `emitMenuLinePair` at 800F6E68 draws the same RGB (128, 128, 128) twice, adding one to both Y coordinates for the second line.
+
+The caller writes RGB at frame offsets `0x18` through `0x1A` and leaves `0x1B` unwritten. For each line, `emitMenuLinePacket` reads that field at 800F6DC0 to select command `0x40` for zero or `0x42` otherwise. The zero at mode offset `0x11D` controls only the polygons. Check the line commands in a target capture before choosing a host transparency value.
+
 ### Unresolved overlay renderer call
 
 At 0x800E68CC the overlay calls the resident renderer with the horizontal window center still in a3. The resident code copies a3 into s2 at 0x80068354 and stores zero through it at 0x80068374. The resident caller at func_8003342C passes a work array there. No direct call or literal pointer to 0x800E67AC was found in the resident and overlay 2 images. Reachability remains unresolved. Do not interpret that coordinate as a host pointer.
@@ -1766,6 +1772,14 @@ and two 0x2000-byte packet buffers. The context word at offset 4 selects the ini
 cursor at record offset 0x0C. The two buffer addresses at 0x10 and 0x14
 remain separate from that mutable cursor. Byte 8 starts at one. The setup
 leaves byte 11 untouched.
+
+Both 800DCBE0 and bank 6 of 800E6954 dispatch this table. Step 1
+at 800EBBD0 waits for the request word at +0x14 to clear. It sets
+byte 7 to 32 when the current red channel is 143 or to 1 otherwise.
+Step 2 decrements that byte and scales the channels from (143, 135, 83)
+to black. Both callers ignore step 1's result. Its C body has no
+return statement, so a host must discard the result and use compatible
+callback signatures.
 
 The resident packet decoder calls 8002685C for a new device or a retry.
 A disconnect clears the device mapping, actuator mask, extended ID and

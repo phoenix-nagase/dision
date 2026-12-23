@@ -45659,7 +45659,7 @@
 }
 },
 {
-"name": "func_800F6DA4",
+"name": "emitMenuLinePacket",
 "size": 196,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45667,7 +45667,7 @@
 }
 },
 {
-"name": "func_800F6E68",
+"name": "emitMenuLinePair",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {

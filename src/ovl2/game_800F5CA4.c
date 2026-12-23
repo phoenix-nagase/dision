@@ -505,7 +505,7 @@ DR_MODE *func_800F6CBC(DrawModeSrc *src, DR_MODE *p, u_long *ot)
     return p;
 }
 
-LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
+LINE_F2 *emitMenuLinePacket(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
 {
     LINE_F2 *q = p;
     p++;
@@ -523,12 +523,12 @@ LINE_F2 *func_800F6DA4(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
     return p;
 }
 
-LINE_F2 *func_800F6E68(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
+LINE_F2 *emitMenuLinePair(Ovl2PrimSrc2 *s, LINE_F2 *p, u_long *ot)
 {
-    p = func_800F6DA4(s, p, ot);
+    p = emitMenuLinePacket(s, p, ot);
     s->y0++;
     s->y1++;
-    return func_800F6DA4(s, p, ot);
+    return emitMenuLinePacket(s, p, ot);
 }
 
 LINE_F3 *func_800F6EC0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot)
@@ -994,14 +994,14 @@ int drawStatChart(int p)
         l->y0 = statChartAxes[0].vy + 0x134;
         l->x1 = statChartAxes[i].vx + (short)(off + 0xEC);
         l->y1 = statChartAxes[i].vy + 0x134;
-        p = (int)func_800F6E68(l, (LINE_F2 *)p, OT_F7EA4);
+        p = (int)emitMenuLinePair(l, (LINE_F2 *)p, OT_F7EA4);
     }
     for (i = 0; i < 5; i++) {
         l->x0 = statChartAxes[i + 1].vx + (short)(off + 0xEC);
         l->y0 = statChartAxes[i + 1].vy + 0x134;
         l->x1 = statChartAxes[(i + 1) % 5 + 1].vx + (short)(off + 0xEC);
         l->y1 = statChartAxes[(i + 1) % 5 + 1].vy + 0x134;
-        p = (int)func_800F6E68(l, (LINE_F2 *)p, OT_F7EA4);
+        p = (int)emitMenuLinePair(l, (LINE_F2 *)p, OT_F7EA4);
     }
     if (OVL2_MN->f10 & 2) {
         g = &tri;
