@@ -3840,22 +3840,6 @@ typedef struct {
     Unk80096518 subdivision[25];
 } CellScratch;
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    char padC[0x2C];
-    s32 f38;
-    s32 f3C;
-    char pad40[8];
-    s32 f48;
-    s32 f4C;
-    char pad50[8];
-    s32 width;
-    s32 height;
-    u32 masks[0]; /* one occupancy mask per row */
-} CellGrid;
-
 #define XY_96A48(p) (*(s32 *)&(p))
 #define COL_96A48(row, t) \
     col = ((t) & 7) << 2; \
@@ -3875,9 +3859,8 @@ typedef struct {
         gte_swc2o(v, 22, 12); \
     }
 
-u_long *func_80096A48(void *cells, u_long *ot, u_long *prim)
+u_long *func_80096A48(TerrainGrid *grid, u_long *ot, u_long *prim)
 {
-#define grid ((CellGrid *)cells)
     CellScratch *sp;
     Unk80096518 *v;
     Unk80096518 *q;
@@ -3903,20 +3886,20 @@ u_long *func_80096A48(void *cells, u_long *ot, u_long *prim)
     m = &D_800BCE54->f4C;
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
-    a = grid->f48;
-    b = grid->f38;
-    col = grid->f4C;
+    a = grid->startX;
+    b = grid->tileX;
+    col = grid->startZ;
     a += b;
-    b = grid->f3C;
+    b = grid->tileZ;
     sp->f24 = a;
     sp->f26 = col + b;
     a = grid->width;
     b = grid->height;
     sp->f14 = a;
     sp->f18 = b;
-    a = grid->f0;
-    b = grid->f4;
-    col = grid->f8;
+    a = grid->position.vx;
+    b = grid->position.vy;
+    col = grid->position.vz;
     sp->colours[15] = 0x3CA6C8C5;
     sp->f4 = a;
     sp->f8 = b;
@@ -4313,15 +4296,14 @@ u_long *func_80096A48(void *cells, u_long *ot, u_long *prim)
     }
     return prim;
 }
-#undef grid
 #undef XY_96A48
 #undef COL_96A48
 #undef CLIP_96A48
 
-u_long *func_8009754C(void *cells, u_long *ot, u_long *prim)
+u_long *func_8009754C(TerrainGrid *grid, u_long *ot, u_long *prim)
 {
     u_long *t;
-    t = func_80096A48(cells, ot, prim);
+    t = func_80096A48(grid, ot, prim);
     return func_800962B8(ot, t);
 }
 
