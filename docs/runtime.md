@@ -3713,3 +3713,24 @@ DMA priority and bus timing. The transfer start uses eight-byte SPU
 units. The last three words of each 92-byte region hold the DMA
 direction, RAM address and count of 64-byte blocks. Keep these units
 distinct when replacing hardware transfers on a host.
+
+## Controller identification and stage effects
+
+The controller mode records at 800B01C4 point to zero-terminated
+lists of signed halfwords. The pair 4, 7 selects device 8. The pair
+4, 0x300 selects device 9. Additional nonzero entries invalidate a
+match. An unknown list returns −2. The three actuator records at
+800B01D4 instead compare exactly three bytes. They return bits 1, 2
+or 4, with zero for no match.
+
+The stage rendering pass uses three different callback signatures.
+Five handlers at 800B4388 take no arguments. Four at 800B439C receive
+the point work area, projected coordinates and frame data. The seven
+three-word color entries at 800B43AC separate that array from the
+three burst handlers at 800B4400.
+
+Each burst handler receives one 24-byte record and a scratchpad view
+at 1F80001C. The mask at effect pool offset 0x33C0 selects up to 32
+records. The dispatch uses an unsigned comparison against 3, so negative
+kinds are skipped. The callbacks update memory. The enclosing renderer
+returns the packet cursor.

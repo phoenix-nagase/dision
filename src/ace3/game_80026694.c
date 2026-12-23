@@ -21,7 +21,7 @@ TextQueue *textQueue;
 _Static_assert(sizeof(textQueueStorage) == 0xE68, "text and digit storage");
 _Static_assert(sizeof(TextQueue) == 0xE24, "glyph queue extent");
 #endif
-extern Unk800B01D4 D_800B01D4[];
+extern PadMotorRecord padMotorRecords[3];
 static u32 textCursor;
 
 int printf(const char *fmt, ...);
@@ -88,11 +88,11 @@ int func_800267A8(unsigned char *a0, unsigned char *a1)
 s32 func_800267F0(u8 *arg0)
 {
     u32 i;
-    Unk800B01D4 *p;
+    PadMotorRecord *p;
 
-    for (i = 0, p = D_800B01D4; i < 3; i++, p++) {
-        if (func_800267A8(arg0, p->f1) == 0)
-            return p->f0;
+    for (i = 0, p = padMotorRecords; i < 3; i++, p++) {
+        if (func_800267A8(arg0, p->actuator) == 0)
+            return p->motorBit;
     }
     return 0;
 }
