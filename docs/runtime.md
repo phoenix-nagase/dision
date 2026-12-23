@@ -2141,7 +2141,20 @@ The first-stage loader at 800358F8 clears the two halfwords at offsets
 0x958 and 0x3AC and submits one file. Set the busy flag before submitting
 the read. The callback clears it even when completion is immediate.
 
-The selector at 80037E50 reads the stage at context +0x38C. Its
+The mission dispatcher at 80037E50 increments the byte at mission +0x3F,
+then consumes at most one flag from +0x2A, in priority order 1, 2, 4.
+Only when all three bits are clear does it require a route from +0x29.
+In initialized jpn1 missions, script opcode 1 supplies routes 0 through 5.
+Initialization clears the route and resident overrides can set it to 9.
+There is no default transition. For any other unflagged route the original
+passes two inherited register values to 80032F18. Reject malformed mission
+state before dispatch on a host.
+
+Routes 4 and 9 finish replay and audio cleanup. Route 5 restores the
+stage from replay between those calls, then reads the route and stage
+again before applying the special case for stage 0x36.
+
+The dispatcher reads the stage at context +0x38C. Its
 movie choice indexes four bytes per stage at 800B0DA0 and updates
 stageIndex at +0x1038 for the 96-entry movie table. Its stream
 choice indexes two bytes per stage at 800B0E94 and writes +0x3A8
