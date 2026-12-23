@@ -143,6 +143,13 @@ static inline int cdReportTimeout(const char **caller, const char **commands,
     return -1;
 }
 
+/* Keep the diagnostics together before the assembly switches to text. */
+const char D_80024D88[] = "CD_sync";
+const char D_80024D90[] = "CD_ready";
+const char D_80024D9C[] = "%s...\n";
+const char D_80024DA4[] = "%s: no param\n";
+const char D_80024DB4[] = "CD_cw";
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_sync);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_ready);
@@ -226,6 +233,9 @@ static inline int cdDataTimedOut(const char **caller, const char **commands,
         return cdReportTimeout(caller, commands, intr, interrupts);
     return 0;
 }
+
+const char D_80024DF4[] = "CD_init:";
+const char D_80024E00[] = "addr=%08x\n";
 
 /* The assigned name includes twelve trailing zero bytes. */
 static const char cdDataSyncName[24] = "CD_datasync";

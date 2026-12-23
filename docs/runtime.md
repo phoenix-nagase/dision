@@ -3753,3 +3753,18 @@ The 40 background name pointers at 8010EA20 run backwards through
 six-character names at eight-byte intervals. They are separate from
 the callback at 8010EA1C, which receives a state pointer at dispatch
 even though its empty target currently declares no parameters.
+
+## Interrupt counters in both executables
+
+The interrupt trap keeps a retry count at 80194638 in the boot program
+and 800B6144 in the resident program. It compares the old count with
+0x801 before the increment takes effect. This count is independent of
+the frame clock.
+
+On vertical blank startup the SDK writes 0x100 through the timer 1 mode
+pointer, clears the live count and eight callback words, then installs
+the handler on interrupt 0. Each trap increments the count before it
+walks the slots in ascending order. The live counts at 80194668 and
+800B6174 are distinct from the previous samples kept by VSync.
+The DMA handler uses a separate register pointer to 1F8010F4. A host
+implementation needs native callback storage in place of 32-bit slots.
