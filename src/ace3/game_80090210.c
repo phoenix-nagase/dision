@@ -2489,7 +2489,121 @@ void func_80094380(int a0)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_800943A8);
+u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
+{
+    s16 *depth = D_800BCE54->f288;
+    u_long mask = D_800BCF90->f5C8 & 4 ? 0xE6000001 : 0xE6000000;
+    int i, x, y;
+    int word;
+    u32 hi;
+    typedef struct { u_long tag, areaStart, areaEnd, drawOffset, pad; } Area;
+    typedef struct { u_long tag, maskOn, color, pos, size, maskOff; } Fill;
+    typedef struct { u_long tag, code[12]; } DoubleMove;
+    typedef struct { u_long tag, code[7]; } SingleMove;
+    Area *area, *restore;
+    Fill *fill;
+
+    /* Alternate one tall VRAM copy with two packets of two square copies each. */
+    for (i = 0; i < 16; i++) {
+        x = *depth;
+        if (i & 1) {
+            DoubleMove *first, *last;
+            u_long tag, old;
+            u_long *slot;
+
+            first = (DoubleMove *)p;
+            last = first + 1;
+            tag = ((u_long)last << 8 >> 8) | 0x0C000000;
+            /* FAKE(expr): byte arithmetic keeps the depth first in both additions. */
+            slot = (u_long *)(x * sizeof(*ot) + (u_long)ot);
+            first->tag = tag;
+            last->tag = 0x0C000000;
+            linkPacketChainBlock_l(slot, first, last, old);
+            p = (u_long *)(last + 1);
+
+            x = (i & 6) << 5;
+            y = (((i & 8) << 5) + 240) << 16;
+            first->code[0] = last->code[0] = 0xE6000000;
+            first->code[11] = last->code[11] = mask;
+            first->code[1] = first->code[6] = last->code[1] = last->code[6] = 0x01000000;
+            first->code[2] = first->code[7] = last->code[2] = last->code[7] = 0x80000000;
+            first->code[3] = x | y;
+            first->code[8] = (x + 16) | y;
+            last->code[3] = (x + 32) | y;
+            last->code[8] = (x + 48) | y;
+            first->code[4] = 0x01000140;
+            first->code[9] = 0x01100140;
+            last->code[4] = 0x01200140;
+            last->code[9] = 0x01300140;
+            first->code[5] = first->code[10] = last->code[5] = last->code[10] = 0x100010;
+        } else {
+            int sourceY;
+            u_long *slot = (u_long *)(x * sizeof(*ot) + (u_long)ot);
+            SingleMove *move = (SingleMove *)p;
+
+            move->tag = *slot | 0x07000000;
+            *slot = (u_long)move << 8 >> 8;
+            p = (u_long *)(move + 1);
+
+            x = (i & 6) << 3;
+            sourceY = (i & 8) << 3;
+            move->code[0] = 0xE6000000;
+            move->code[6] = mask;
+            move->code[1] = 0x01000000;
+            move->code[2] = 0x80000000;
+            move->code[3] = (x + 320) | ((sourceY + 384) << 16);
+            move->code[4] = 0x01000140;
+            move->code[5] = 0x400010;
+        }
+        depth++;
+    }
+
+    /* Set the drawing area for the fill, then restore the caller's clip and offset. */
+    area = (Area *)p;
+    fill = (Fill *)(p + 5);
+    restore = (Area *)(p + 11);
+    area->tag = ((u_long)fill << 8 >> 8) | 0x04000000;
+    area->areaStart = 0xE3040140;
+    area->areaEnd = 0xE404FD4F;
+    area->drawOffset = 0xE5080140;
+    area->pad = 0;
+
+    /* FAKE(var): x holds the fill color in a3 before the clip coordinates. */
+    x = D_800BCE54->f244.f0->f8;
+    fill->tag = ((u_long)restore << 8 >> 8) | 0x05000000;
+    fill->maskOn = 0xE6000001;
+    fill->color = ((u32)x << 8 >> 8) | 0x60000000;
+    fill->pos = 0;
+    fill->size = 0x400010;
+    fill->maskOff = mask;
+
+    /* FAKE(var): the loop counter and the three packed coordinate pairs share t1. */
+    i = *(s32 *)&env->clip.x;
+    restore->tag = 0x04000000;
+    x = ((s32)((u32)i << 16) >> 16);
+    y = i >> 16;
+    i = *(s32 *)&env->clip.w;
+    word = x & 0x3FF;
+    hi = ((y & 0x3FF) << 10) | 0xE3000000;
+    word |= hi;
+    restore->areaStart = word;
+    x = x + ((s32)((u32)i << 16) >> 16) - 1;
+    y = y + (i >> 16) - 1;
+    word = x & 0x3FF;
+    hi = ((y & 0x3FF) << 10) | 0xE4000000;
+    word |= hi;
+    i = *(s32 *)offset;
+    restore->areaEnd = word;
+    word = i & 0x7FF;
+    hi = ((i >> 5) & 0x3FF800) | 0xE5000000;
+    word |= hi;
+    x = *depth;
+    restore->drawOffset = word;
+    restore->pad = 0;
+    addPrims(ot + x, area, restore);
+    p = (u_long *)(restore + 1);
+    return p;
+}
 
 void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
