@@ -114,8 +114,8 @@ typedef struct {
 
 typedef struct {
     char pad0[4];
-    s32 f4[7]; /* event descriptors: four of 0xF4000001, three of 0xF0000011 */
-    char pad20[8];
+    s32 events[8]; /* Seven descriptors are opened, but both groups of four are polled. */
+    char pad24[4];
     s32 f28;
     s16 f2C[2];
     s16 f30[2];
@@ -157,6 +157,11 @@ typedef struct {
     s16 f35A;
     s16 f35C;
 } Unk800DDA48;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800DDA48, events[7]) == 0x20, "last card event polled");
+_Static_assert(__builtin_offsetof(Unk800DDA48, f28) == 0x28, "card state after events");
+#endif
 
 /* A Quad with a colour per corner; a triangle uses the first three. */
 typedef struct {

@@ -3486,3 +3486,16 @@ and the status word. It leaves the vector padding alone. These routines
 use the existing GTE operations and preserve the coprocessor load delay.
 The matching C describes their behavior without establishing the original
 SDK source language.
+
+## Memory card event handles
+
+Overlays 1 and 2 open four events of class F4000001 and three of
+class F0000011. Each enables and closes only those seven handles.
+Polling reads two groups of four words. The last read uses the word
+at offset 0x20, which neither setup routine writes. The allocator at
+80027410 advances a cursor without clearing the returned block. The
+value in that eighth slot depends on earlier writes. Preserve the
+observed polling order and keep the extra read separate from registration.
+
+Both overlays also use the resident directory API. Each directory
+record is 40 bytes with a name at the start and byte count at 0x18.

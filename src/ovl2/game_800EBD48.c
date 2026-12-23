@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl2/picture_catalog.h"
+#include "psyq/libapi.h"
 #include "psyq/string.h"
 #include "ovl2/structs.h"
 #include "ovl2/debrief.h"
@@ -194,13 +195,13 @@ void func_800EC11C(int index)
     path[n + 3] = index % 10 + '0';
     path[n + 4] = 0;
     strcat(path, D_800CCEB8);
-    fd = func_800AF3D8(path, 0x202);
-    func_800AF408(fd, header, 8);
-    func_800AF408(fd, &palette, 0xC);
-    func_800AF408(fd, VIEWER->textures->colors, 0x200);
-    func_800AF408(fd, &image, 0xC);
-    func_800AF408(fd, VIEWER->textures->pixels[index], 0x40);
-    func_800AF418(fd);
+    fd = open(path, 0x202);
+    write(fd, header, 8);
+    write(fd, &palette, 0xC);
+    write(fd, VIEWER->textures->colors, 0x200);
+    write(fd, &image, 0xC);
+    write(fd, VIEWER->textures->pixels[index], 0x40);
+    close(fd);
 }
 
 /* The three bytes after the extension's terminator are present on disc. */

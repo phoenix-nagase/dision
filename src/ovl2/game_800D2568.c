@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libapi.h"
 #include "psyq/string.h"
 #include "psyq/libetc.h"
 #include "ovl2/structs.h"
@@ -5360,19 +5361,19 @@ int func_800E267C(s32 i)
 
 int func_800E2794(int index, int value)
 {
-    if (func_800AF358(OVL2_DF0->events[0]) == 1) {
+    if (TestEvent(OVL2_DF0->events[0]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 0;
     }
-    if (func_800AF358(OVL2_DF0->events[1]) == 1) {
+    if (TestEvent(OVL2_DF0->events[1]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 1;
     }
-    if (func_800AF358(OVL2_DF0->events[2]) == 1) {
+    if (TestEvent(OVL2_DF0->events[2]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 2;
     }
-    if (func_800AF358(OVL2_DF0->events[3]) == 1) {
+    if (TestEvent(OVL2_DF0->events[3]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 3;
     }
@@ -5381,35 +5382,35 @@ int func_800E2794(int index, int value)
 
 void func_800E2874(void)
 {
-    func_800AF358(OVL2_DF0->events[0]);
-    func_800AF358(OVL2_DF0->events[1]);
-    func_800AF358(OVL2_DF0->events[2]);
-    func_800AF358(OVL2_DF0->events[3]);
+    TestEvent(OVL2_DF0->events[0]);
+    TestEvent(OVL2_DF0->events[1]);
+    TestEvent(OVL2_DF0->events[2]);
+    TestEvent(OVL2_DF0->events[3]);
 }
 
 void func_800E28E0(void)
 {
-    func_800AF358(OVL2_DF0->events[4]);
-    func_800AF358(OVL2_DF0->events[5]);
-    func_800AF358(OVL2_DF0->events[6]);
-    func_800AF358(OVL2_DF0->events[7]);
+    TestEvent(OVL2_DF0->events[4]);
+    TestEvent(OVL2_DF0->events[5]);
+    TestEvent(OVL2_DF0->events[6]);
+    TestEvent(OVL2_DF0->events[7]);
 }
 
 int func_800E294C(int index, int value)
 {
-    if (func_800AF358(OVL2_DF0->events[4]) == 1) {
+    if (TestEvent(OVL2_DF0->events[4]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 0;
     }
-    if (func_800AF358(OVL2_DF0->events[5]) == 1) {
+    if (TestEvent(OVL2_DF0->events[5]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 1;
     }
-    if (func_800AF358(OVL2_DF0->events[6]) == 1) {
+    if (TestEvent(OVL2_DF0->events[6]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 2;
     }
-    if (func_800AF358(OVL2_DF0->events[7]) == 1) {
+    if (TestEvent(OVL2_DF0->events[7]) == 1) {
         OVL2_DF0->f34C[index] = value;
         return 3;
     }
@@ -5914,22 +5915,22 @@ void func_800E3E3C(void)
 
 void func_800E3FCC(void)
 {
-    func_800AF3B8();
-    OVL2_DF0->events[0] = func_800AF328(0xF4000001, 4, 0x2000, 0);
-    OVL2_DF0->events[1] = func_800AF328(0xF4000001, 0x8000, 0x2000, 0);
-    OVL2_DF0->events[2] = func_800AF328(0xF4000001, 0x100, 0x2000, 0);
-    OVL2_DF0->events[3] = func_800AF328(0xF4000001, 0x2000, 0x2000, 0);
-    OVL2_DF0->events[4] = func_800AF328(0xF0000011, 4, 0x2000, 0);
-    OVL2_DF0->events[5] = func_800AF328(0xF0000011, 0x8000, 0x2000, 0);
-    OVL2_DF0->events[6] = func_800AF328(0xF0000011, 0x100, 0x2000, 0);
-    func_800AF368(OVL2_DF0->events[0]);
-    func_800AF368(OVL2_DF0->events[1]);
-    func_800AF368(OVL2_DF0->events[2]);
-    func_800AF368(OVL2_DF0->events[3]);
-    func_800AF368(OVL2_DF0->events[4]);
-    func_800AF368(OVL2_DF0->events[5]);
-    func_800AF368(OVL2_DF0->events[6]);
-    func_800AF3C8();
+    EnterCriticalSection();
+    OVL2_DF0->events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
+    OVL2_DF0->events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
+    OVL2_DF0->events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
+    OVL2_DF0->events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
+    OVL2_DF0->events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
+    OVL2_DF0->events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
+    OVL2_DF0->events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
+    EnableEvent(OVL2_DF0->events[0]);
+    EnableEvent(OVL2_DF0->events[1]);
+    EnableEvent(OVL2_DF0->events[2]);
+    EnableEvent(OVL2_DF0->events[3]);
+    EnableEvent(OVL2_DF0->events[4]);
+    EnableEvent(OVL2_DF0->events[5]);
+    EnableEvent(OVL2_DF0->events[6]);
+    ExitCriticalSection();
 }
 
 void func_800E415C(void)
@@ -5946,15 +5947,15 @@ void func_800E416C(void)
 
 void func_800E419C(void)
 {
-    func_800AF3B8();
-    func_800AF338(OVL2_DF0->events[0]);
-    func_800AF338(OVL2_DF0->events[1]);
-    func_800AF338(OVL2_DF0->events[2]);
-    func_800AF338(OVL2_DF0->events[3]);
-    func_800AF338(OVL2_DF0->events[4]);
-    func_800AF338(OVL2_DF0->events[5]);
-    func_800AF338(OVL2_DF0->events[6]);
-    func_800AF3C8();
+    EnterCriticalSection();
+    CloseEvent(OVL2_DF0->events[0]);
+    CloseEvent(OVL2_DF0->events[1]);
+    CloseEvent(OVL2_DF0->events[2]);
+    CloseEvent(OVL2_DF0->events[3]);
+    CloseEvent(OVL2_DF0->events[4]);
+    CloseEvent(OVL2_DF0->events[5]);
+    CloseEvent(OVL2_DF0->events[6]);
+    ExitCriticalSection();
 }
 
 void func_800E4254(void) {
@@ -6167,21 +6168,17 @@ int func_800E47B0(int a)
     if (func_800E264C() == 0) {
         return 0;
     }
-    fd = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x20200);
+    fd = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x20200);
     OVL2_DF0->f3C = fd;
     if (fd == -1) {
-        func_800AF418(-1);
+        close(-1);
         func_800E25D4();
         return -1;
     }
-    func_800AF418(fd);
+    close(fd);
     func_800E25D4();
     return 1;
 }
-
-extern void func_800AD3B8(int);
-extern void func_800AD3C8(int);
-extern void func_800AD3D8(int);
 
 void func_800E4858(void)
 {
@@ -6194,7 +6191,7 @@ void func_800E4858(void)
         break;
     case 1:
         func_800E2874();
-        func_800AD3B8(port << 4);
+        _card_info(port << 4);
         OVL2_DF0->f34C[port] = 2;
         OVL2_DF0->f318 = 300;
         break;
@@ -6216,7 +6213,7 @@ void func_800E4858(void)
                 OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
             } else {
                 func_800E28E0();
-                func_800AD3D8(port << 4);
+                _card_clear(port << 4);
                 OVL2_DF0->f34C[port] = 4;
             }
             break;
@@ -6237,7 +6234,7 @@ void func_800E4858(void)
         case 3:
             OVL2_DF0->f2C[port] = 0;
             func_800E28E0();
-            func_800AD3D8(port << 4);
+            _card_clear(port << 4);
             OVL2_DF0->f34C[port] = 4;
             OVL2_DF0->f348[port] = 0;
             OVL2_DF0->f350[port] = 0;
@@ -6270,7 +6267,7 @@ void func_800E4858(void)
     case 5:
         OVL2_DF0->f2C[port] = OVL2_DF0->f34E[port];
         func_800E2874();
-        func_800AD3C8(port << 4);
+        _card_load(port << 4);
         OVL2_DF0->f34C[port] = 6;
         break;
     case 6:
@@ -6301,9 +6298,9 @@ void func_800E4858(void)
         }
         break;
     case 8:
-        if ((OVL2_DF0->f3C = func_800AF3D8(OVL2_DF0->f2B4[port], 0x8001)) != -1)
+        if ((OVL2_DF0->f3C = open(OVL2_DF0->f2B4[port], 0x8001)) != -1)
             OVL2_DF0->f34A[port] = 1;
-        func_800AF418(OVL2_DF0->f3C);
+        close(OVL2_DF0->f3C);
         OVL2_DF0->f34C[port] = 1;
         OVL2_DF0->f348[port] = 1;
         OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
@@ -6316,19 +6313,19 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE10);
 int func_800E4DB0(int idx)
 {
     char name[16];
-    char ent[0x28];
+    struct DIRENTRY ent;
     int n;
 
     if (func_800E264C() == 0)
         return -1;
     n = 0;
     func_800AE8F8(name, D_800CCE10, (OVL2_DF0->f54[idx] = 0xF, idx));
-    if (func_800AF5F8(name, ent)) {
+    if (firstfile(name, &ent)) {
         do {
-            strcpy(OVL2_DF0->f5C[idx][n], (char *)ent);
-            OVL2_DF0->f54[idx] -= (*(int *)(ent + 0x18) + 0x1FFF) / 0x2000;
+            strcpy(OVL2_DF0->f5C[idx][n], ent.name);
+            OVL2_DF0->f54[idx] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
-        } while (func_800AF428(ent));
+        } while (nextfile(&ent));
     }
     OVL2_DF0->f58[idx] = n;
     func_800E25D4();
@@ -6348,7 +6345,7 @@ int func_800E4EF0(int a, int b)
         OVL2_DF0->f358 = 0;
     }
     if (OVL2_DF0->f336 == 0) {
-        r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
+        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
         OVL2_DF0->f3C = r;
         if (r == -1) {
             if (OVL2_DF0->f358 < 3) {
@@ -6360,14 +6357,14 @@ int func_800E4EF0(int a, int b)
             return -1;
         }
         func_800AF3E8(r, 0x280, 0);
-        func_800AF3F8(OVL2_DF0->f3C, OVL2_DF0->f2E8, 0x80);
+        read(OVL2_DF0->f3C, OVL2_DF0->f2E8, 0x80);
         OVL2_DF0->f336 = 1;
     }
     s = func_800E2794(a, 0);
     if (s == -1) {
         return 0;
     }
-    func_800AF418(OVL2_DF0->f3C);
+    close(OVL2_DF0->f3C);
     OVL2_DF0->f336 = 0;
     seed = 0x41434533;
     q = OVL2_DF0->f2E8;
@@ -6414,7 +6411,7 @@ int func_800E5100(int a, int b)
             OVL2_DF0->f358 = 0;
         }
         if (OVL2_DF0->f336 == 0) {
-            r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
+            r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
             OVL2_DF0->f3C = r;
             if (r == -1) {
                 if (OVL2_DF0->f358 < 3) {
@@ -6427,14 +6424,14 @@ int func_800E5100(int a, int b)
                 return -1;
             }
             func_800AF3E8(r, OVL2_DF0->f50 * 0x480 + 0x300, 0);
-            func_800AF3F8(OVL2_DF0->f3C, (int *)OVL2_DF0->f2EC[OVL2_DF0->f50], 0x480);
+            read(OVL2_DF0->f3C, OVL2_DF0->f2EC[OVL2_DF0->f50], 0x480);
             OVL2_DF0->f336 = 1;
         }
         s = func_800E2794(a, 0);
         if (s == -1) {
             return 0;
         }
-        func_800AF418(OVL2_DF0->f3C);
+        close(OVL2_DF0->f3C);
         OVL2_DF0->f336 = 0;
         if (s != 0) {
             if (OVL2_DF0->f358 < 3) {
@@ -6488,7 +6485,7 @@ int func_800E53A0(int a, int b, int c)
             OVL2_DF0->f358 = 0;
         }
         if (OVL2_DF0->f336 == 0) {
-            r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
+            r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8001);
             OVL2_DF0->f3C = r;
             if (r == -1) {
                 if (OVL2_DF0->f358 < 3) {
@@ -6503,14 +6500,14 @@ int func_800E53A0(int a, int b, int c)
             u = OVL2_DF0->f50 * 0x180;
             t = b * 0x900 + 0x1080;
             func_800AF3E8(r, u + t, 0);
-            func_800AF3F8(OVL2_DF0->f3C, (int *)OVL2_DF0->f2FC[OVL2_DF0->f50], 0x180);
+            read(OVL2_DF0->f3C, OVL2_DF0->f2FC[OVL2_DF0->f50], 0x180);
             OVL2_DF0->f336 = 1;
         }
         s = func_800E2794(a, 0);
         if (s == -1) {
             return 0;
         }
-        func_800AF418(OVL2_DF0->f3C);
+        close(OVL2_DF0->f3C);
         OVL2_DF0->f336 = 0;
         if (s != 0) {
             if (OVL2_DF0->f358 < 3) {
@@ -6560,7 +6557,7 @@ int func_800E5664(int a, int b)
         OVL2_DF0->f358 = 0;
     }
     if (OVL2_DF0->f336 == 0) {
-        r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8002);
+        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), 0x8002);
         OVL2_DF0->f3C = r;
         if (r == -1) {
             if (OVL2_DF0->f358 < 3) {
@@ -6571,14 +6568,14 @@ int func_800E5664(int a, int b)
             OVL2_DF0->f35A = 0;
             return -1;
         }
-        func_800AF408(r, cardHeader, sizeof(CardHeader));
+        write(r, cardHeader, sizeof(CardHeader));
         OVL2_DF0->f336 = 1;
     }
     s = func_800E2794(a, 0);
     if (s == -1) {
         return 0;
     }
-    func_800AF418(OVL2_DF0->f3C);
+    close(OVL2_DF0->f3C);
     OVL2_DF0->f336 = 0;
     if (s != 0) {
         if (OVL2_DF0->f358 < 3) {
@@ -6622,7 +6619,7 @@ int func_800E57F0(int a, int b, int c)
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((*OVL2_DF0->f2E8 = seed), 0x8002));
+        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((*OVL2_DF0->f2E8 = seed), 0x8002));
         OVL2_DF0->f3C = r;
         if (r == -1) {
             if (OVL2_DF0->f358 < 3) {
@@ -6634,14 +6631,14 @@ int func_800E57F0(int a, int b, int c)
             return -1;
         }
         func_800AF3E8(r, 0x280, 0);
-        func_800AF408(OVL2_DF0->f3C, OVL2_DF0->f2E8, 0x80);
+        write(OVL2_DF0->f3C, OVL2_DF0->f2E8, 0x80);
         OVL2_DF0->f336 = 1;
     }
     s = func_800E2794(a, 0);
     if (s == -1) {
         return 0;
     }
-    func_800AF418(OVL2_DF0->f3C);
+    close(OVL2_DF0->f3C);
     OVL2_DF0->f336 = 0;
     if (s != 0) {
         if (OVL2_DF0->f358 < 3) {
@@ -6686,7 +6683,7 @@ int func_800E5A28(int a, int b, int c, int d)
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((*(int *)OVL2_DF0->f2F8 = seed), 0x8002));
+        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((*(int *)OVL2_DF0->f2F8 = seed), 0x8002));
         OVL2_DF0->f3C = r;
         if (r == -1) {
             if (OVL2_DF0->f358 < 3) {
@@ -6698,14 +6695,14 @@ int func_800E5A28(int a, int b, int c, int d)
             return -1;
         }
         func_800AF3E8(r, b * 0x480 + 0x300, 0);
-        func_800AF408(OVL2_DF0->f3C, OVL2_DF0->f2F8, 0x480);
+        write(OVL2_DF0->f3C, OVL2_DF0->f2F8, 0x480);
         OVL2_DF0->f336 = 1;
     }
     s = func_800E2794(a, 0);
     if (s == -1) {
         return 0;
     }
-    func_800AF418(OVL2_DF0->f3C);
+    close(OVL2_DF0->f3C);
     OVL2_DF0->f336 = 0;
     if (s != 0) {
         if (OVL2_DF0->f358 < 3) {
@@ -6742,7 +6739,7 @@ int func_800E5CA4(int a, int b, int c, int d)
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        r = func_800AF3D8((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((OVL2_DF0->f314->checksum = seed), 0x8002));
+        r = open((char *)OVL2_DF0 + (a * 26 + 0x2B4), ((OVL2_DF0->f314->checksum = seed), 0x8002));
         OVL2_DF0->f3C = r;
         if (r == -1) {
             if (OVL2_DF0->f358 < 3) {
@@ -6756,14 +6753,14 @@ int func_800E5CA4(int a, int b, int c, int d)
         u = c * 0x180;
         t = b * 0x900 + 0x1080;
         func_800AF3E8(r, u + t, 0);
-        func_800AF408(OVL2_DF0->f3C, OVL2_DF0->f314, 0x180);
+        write(OVL2_DF0->f3C, OVL2_DF0->f314, 0x180);
         OVL2_DF0->f336 = 1;
     }
     s = func_800E2794(a, 0);
     if (s == -1) {
         return 0;
     }
-    func_800AF418(OVL2_DF0->f3C);
+    close(OVL2_DF0->f3C);
     OVL2_DF0->f336 = 0;
     if (s != 0) {
         if (OVL2_DF0->f358 < 3) {
@@ -6814,9 +6811,9 @@ void func_800E5ED0(void)
     header->dimensions = 0x1E00140;
     s.y = 0;
     StoreImage2(&s, (u_long *)0x80200014);
-    id = func_800AF3D8(D_800CCE24, 0x202);
-    func_800AF408(id, header, 0x4B014);
-    func_800AF418(id);
+    id = open(D_800CCE24, 0x202);
+    write(id, header, 0x4B014);
+    close(id);
 }
 
 typedef struct {
