@@ -234,7 +234,7 @@ typedef struct {
 } Ovl4State;
 #define STATE ((Ovl4State *)D_800D1544)
 
-extern char D_800D14F8[];
+extern Track consoleTrack;
 extern void func_800CE218(u8 *s);
 extern void func_8002C6A8(void *, void (*)(s32));
 
@@ -264,7 +264,7 @@ int func_800CE808(ConsoleCommand *script, u8 **strings)
             break;
         case 5:
             func_8002C6A8(0, 0);
-            func_8002C8D8(D_800D14F8, 0, 0);
+            func_8002C8D8(&consoleTrack, 0, 0);
             break;
         }
         if (script->opcode != 4) {

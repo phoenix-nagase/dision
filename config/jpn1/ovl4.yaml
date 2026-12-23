@@ -76,7 +76,7 @@ segments:
       - [0x4D28, .data, console_lines]
       - [0x4D68, data]
       - [0x4FDC, .data, purge_names]
-      - [0x5510, data]
+      - [0x5510, .data, console_track]
       - [0x551C, .data, frame_rects]
       # The words between these objects and after the console state are unknown.
       - [0x552C, data]

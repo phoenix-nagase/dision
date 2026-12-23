@@ -4131,3 +4131,17 @@ return value for every stage. Other callers use the result directly.
 | 1 | 0, 20–34, 54 |
 | 2 | 40–44, 49–53, 55–56 |
 | 3 | 35–39, 45–48, 57–58 |
+
+## Menu allocations and console music
+
+Overlay 1 holds the port buffer at 800DDA30. Four more pointer slots
+at 800DDA50, 800DDA58, 800DDA60 and 800DDA68 refer to the small packet
+pool, text renderer, audio state and history buffer. The eight-byte
+spacing doesn't establish that each object occupies two words. Only
+the pointer words have known owners. The three words at 800DDA70 form
+a separate state object reached through the pointer at 800DD910.
+
+In overlay 4, console script opcode 5 queues `consoleTrack` at 800D14F8
+through resident stream opcode 3. The stream handler reads the ID
+0x9E5, three zero halfwords for fade, time and skip, and a null link.
+There is no next track. The two frame rectangles start at 800D1504.

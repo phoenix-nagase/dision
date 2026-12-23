@@ -18,6 +18,7 @@ GetTPage = 0x800AC6C8; // type:func absolute:True
 SetDrawMode = 0x800AC7F8; // type:func absolute:True
 rsin = 0x800A60F8; // type:func absolute:True
 strcat = 0x800ADD88; // type:func absolute:True
+consoleTrack = 0x800D14F8; // size:0xC
 consoleFrameRects = 0x800D1504; // size:0x10
 samplePlayer = 0x800D1518;
 purgeIndex = 0x800D1520;

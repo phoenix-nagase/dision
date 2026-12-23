@@ -3,7 +3,7 @@
 #include "psyq/string.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
-#include "psyq/libspu.h"
+#include "ovl1/menu_audio.h"
 #include "ovl1/structs.h"
 #include "ovl1/variables.h"
 #include "ovl1/functions.h"
@@ -1503,14 +1503,6 @@ void resetMenuRecords(void)
     ((Unk800BCE60_95C *)base)->f6D4 = 0;
     ((Unk800BCE60_95C *)base)->f6D8 = 0;
 }
-
-typedef struct {
-    int fields[6];
-    SpuDecodedData samples;
-    int tail;
-} MenuAudio;
-
-extern MenuAudio *D_800DDA60;
 
 void initMenuAudio(void)
 {
