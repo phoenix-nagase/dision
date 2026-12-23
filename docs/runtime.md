@@ -2610,19 +2610,26 @@ At 8002CB58 only stream modes 1 through 3 consult the resource index.
 The result is bit 31 of its first word. The adjacent helper at 8002CBA4
 reads bits 29 and 30 separately.
 
-The 11 layouts at 800B03AC have 20-byte entries. Layout 10 uses the
+The 11 inputLayouts at 800B03AC have 20-byte entries. Layout 10 uses the
 textured quad path at 8002D10C. Each nonzero slot selects a one-based
 frame. Divide the zero-based frame by the row count to get the column
 and use the remainder for the vertical texture coordinate. The column
 advances the CLUT by 64 modulo eight columns and the page every other
 column. Screen height is twice the texture height minus one. Empty slots
 consume no packet space. Layout 9 uses the separate VRAM copy path.
-The following 30 four-byte rectangles at 800B0488 feed 8002D560.
+The 30 four-byte entries in inputSpriteRects at 800B0488 feed
+queueExtraInputSprite at 8002D560.
 In the sprite path at 8002CE70, bit 4 at layout offset 0x0F enables an
 extra sprite after at least one slot has drawn. A nonzero selector at
 800BCE8E chooses the rectangle using a one-based index. No bounds check
 precedes the table access. A port should validate the selector before
 looking up the rectangle.
+
+The extra sprite uses the layout color and transparency. Layout 0 places
+it at (132, 56). Other layouts subtract (4, 6) from the first position.
+The selected rectangle supplies UV and dimensions, with CLUT 0x7FD8.
+The sprite and texture page consume seven words. The page command
+0xE1000236 links last, so the GPU sees it before the sprite.
 
 The 512 signed pitch adjustments at 800B0500 run from -1113 through
 zero at index 256 to 2326. The caller clamps to the table before adding
