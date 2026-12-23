@@ -2713,6 +2713,17 @@ latched flag here.
 
 ### HUD labels and panel messages
 
+At 80041120, `initPanelPackets` allocates a 16-byte directory and two
+0x278-byte GPU packet buffers. The first two directory words hold the
+buffer addresses. The separate sprite run at +0x68 has 16 entries.
+
+The three sprite writes starting at +0 overlap the tile run. The last
+sprite starts at +0x28, where the first tile later replaces its packet
+length and command. The green channel and the halfword at +0x36 survive
+that second initialization. Preserve the write order when translating
+this shared storage to a host layout. The two portrait quads at +0x1E8
+and +0x210 use texture pages 0x25 and 0x36, respectively.
+
 The icon writer at 80040740 uses the low byte of the kind. Zero skips
 allocation. Icons 1 through 3 are right-aligned two pixels before the
 supplied X and have separate color choices. Their rectangles precede the

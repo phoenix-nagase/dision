@@ -214,7 +214,7 @@ void func_8003A008(void)
     func_8005E2C0();
     func_8003B924();
     func_8003ECBC();
-    func_80041120();
+    initPanelPackets();
     func_80042938();
 }
 
@@ -306,7 +306,10 @@ s32 func_8003B34C(void);
 void func_8003EF40(void);
 int func_80041698(void);
 s32 func_800419C0(void);
+void func_80041640(void);
+void func_80041900(void);
 void func_80042524(void);
+void func_800428EC(void);
 
 void updateFrameBlend(void)
 {
@@ -2783,7 +2786,120 @@ s32 func_80040E70(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_80041120);
+void initPanelPackets(void)
+{
+    /* D_800BCFC4 holds both buffer addresses followed by two counters. */
+    typedef struct {
+        SPRT f0[2];
+        TILE f28[3];
+        DR_TPAGE f58[2];
+        SPRT f68[16];
+        DR_TPAGE f1A8[8];
+        POLY_FT4 f1E8[2];
+        TILE f238[3];
+        DR_TPAGE f268[2];
+    } Buf;
+#if defined(__clang__) && defined(__mips__)
+    _Static_assert(sizeof(Buf) == 0x278, "panel packet buffer");
+    _Static_assert(__builtin_offsetof(Buf, f1E8[0].code) == 0x1EF, "quad code");
+    _Static_assert(__builtin_offsetof(Buf, f238[0].code) == 0x23F, "tile code");
+#endif
+    typedef struct { int buffers[2]; int counts[2]; } HudLists;
+    SPRT *s;
+    u8 *pft;
+    u8 *ptl;
+    s32 i;
+    s32 j;
+
+    D_800BCFC4 = (int *)func_80027410(0x10);
+    for (i = 0; i < 2; i++) {
+        D_800BCFC8 = (int)func_80027410(sizeof(Buf));
+        ((HudLists *)D_800BCFC4)->buffers[i] = D_800BCFC8;
+        for (j = 0; j < 16; j++) {
+            setSprt(&((Buf *)D_800BCFC8)->f68[j]);
+            setSemiTrans(&((Buf *)D_800BCFC8)->f68[j], 1);
+        }
+        /* The third sprite starts at +0x28, where the first tile is
+         * initialized below. Address all three from the allocation. */
+        for (j = 0; j < 3; j++) {
+            s = (SPRT *)((u8 *)D_800BCFC8 + j * sizeof(SPRT));
+
+            setSprt(s);
+            setRGB0(s, 0, 0x83, 0);
+            s->clut = 0x7F98;
+            setSemiTrans(s, 1);
+        }
+
+        s = &((Buf *)D_800BCFC8)->f0[0];
+        s->u0 = 0xAA;
+        s->v0 = 0;
+        s->w = 0x31;
+        s->h = 0xF;
+        s = &((Buf *)D_800BCFC8)->f0[1];
+        s->u0 = 0xCC;
+        s->v0 = 0x10;
+        s->w = 0xE;
+        s->h = 0x28;
+
+        for (j = 0; j < 3; j++) {
+            TILE *p = &((Buf *)D_800BCFC8)->f28[j];
+
+            setTile(p);
+            setSemiTrans(p, 1);
+        }
+        setlen(&((Buf *)D_800BCFC8)->f58[0], 1);
+        ((Buf *)D_800BCFC8)->f58[0].code[0] = 0xE1000636;
+        setlen(&((Buf *)D_800BCFC8)->f58[1], 1);
+        ((Buf *)D_800BCFC8)->f58[1].code[0] = 0xE1000616;
+        /* Walk the FT4 and final tile arrays from their command bytes.
+         * Length is four bytes earlier and RGB immediately precedes code. */
+        pft = (u8 *)D_800BCFC8 + 0x1EF;
+        for (j = 0; j < 2; j++) {
+            u8 *code = pft + j * sizeof(POLY_FT4);
+            code[-4] = 9;
+            code[0] = 0x2C;
+            code[-3] = 0x83;
+            code[-2] = 0x83;
+            code[-1] = 0x83;
+            code[0] |= 2;
+        }
+        {
+            POLY_FT4 *p = &((Buf *)D_800BCFC8)->f1E8[0];
+
+            p->tpage = 0x25;
+            p++;
+
+            p->tpage = 0x36;
+            p->u0 = 0x50;
+            p->v0 = 0x57;
+            p->u1 = 0x7B;
+            p->v1 = 0x57;
+            p->u2 = 0x50;
+            p->v2 = 0x80;
+            p->u3 = 0x7B;
+            p->v3 = 0x80;
+            p->clut = 0x7F98;
+        }
+        ptl = (u8 *)D_800BCFC8 + 0x23F;
+        for (j = 0; j < 3; j++) {
+            u8 *code = ptl + j * sizeof(TILE);
+            code[-4] = 3;
+            code[0] = 0x60;
+            code[-3] = 0;
+            code[-2] = 0;
+            code[-1] = 0;
+            code[0] |= 2;
+        }
+        setlen(&((Buf *)D_800BCFC8)->f268[0], 1);
+        ((Buf *)D_800BCFC8)->f268[0].code[0] = 0xE1000616;
+        setlen(&((Buf *)D_800BCFC8)->f268[1], 1);
+        ((Buf *)D_800BCFC8)->f268[1].code[0] = 0xE1000616;
+    }
+    func_80041640();
+    func_80041900();
+    func_80042524();
+    func_800428EC();
+}
 
 void func_800413FC(Unk80063E4C *arg0)
 {

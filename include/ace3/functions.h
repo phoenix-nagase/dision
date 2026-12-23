@@ -188,7 +188,7 @@ void func_8003F2CC(void);
 void drawTargetMarkers(void);
 s32 updateLockReticle(void);
 s32 func_80040E70(void);
-void func_80041120(void);
+void initPanelPackets(void);
 void func_800413FC(Unk80063E4C *arg0);
 extern void func_800414A4(void);
 void func_800414D8(void);
