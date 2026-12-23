@@ -1981,3 +1981,4 @@ initMissionObjects = 0x8004D1AC; // type:func
 submitStageHud = 0x80033814; // type:func
 updateLinkedObjectFlags = 0x80038100; // type:func
 drawScrollingStreamPicture = 0x8005A034; // type:func
+drawModelParts = 0x800637B0; // type:func

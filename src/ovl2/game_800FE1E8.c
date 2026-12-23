@@ -3505,8 +3505,8 @@ int func_8010817C(int a0, int a1, int a2, int *a3)
     func_800626E0(b14A0, s);
     func_80062BD4(b420, s);
     s->f3F4 = *(unsigned short *)(D_800BCE54 + 0xC);
-    func_800637B0(b1220, s);
-    func_800637B0(b1360, s);
+    drawModelParts(b1220, s);
+    drawModelParts(b1360, s);
     return (int)s->f4;
 }
 

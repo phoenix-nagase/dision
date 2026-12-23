@@ -22,7 +22,7 @@ s32 func_8002CA2C(u32 *position);
 u_long *func_8002D3F4(u_long *ot, u_long *cursor);
 void func_800626E0(void *arg0, Unk1F800000 *arg1);
 void func_80062BD4(void *arg0, Unk1F800000 *arg1);
-void func_800637B0(void *arg0, Unk1F800000 *arg1);
+void drawModelParts(DrawParts *entry, Unk1F800000 *work);
 void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1);
 void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1);
 void func_80067088(DrawParts *arg0, Unk1F800000 *arg1);

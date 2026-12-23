@@ -2303,7 +2303,135 @@ void func_8006358C(PartDraw *s)
     s->prim = out;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8005F124", func_800637B0);
+/* The five-part renderer uses the lists following the model header. */
+typedef struct {
+    DrawModel model;
+    s32 normals;
+    s32 *triangles;
+    s32 *quads;
+} PartPrims;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(PartPrims, normals) == 0x10 &&
+               __builtin_offsetof(PartPrims, triangles) == 0x14 &&
+               __builtin_offsetof(PartPrims, quads) == 0x18, "part lists");
+_Static_assert(__builtin_offsetof(PartDraw, sxy) == 0x10 &&
+               __builtin_offsetof(PartDraw, sz) == 0x2A4, "projection buffers");
+#endif
+
+void drawModelParts(DrawParts *entry, Unk1F800000 *work)
+{
+#define draw ((PartDraw *)work)
+    u_long *ot;
+    u_long *link;
+    s32 depth;
+    s32 i;
+    PartPrims *prims;
+    s32 *src;
+    s32 n;
+    char *sxy;
+    char *sz;
+    s32 z;
+    s32 t;
+    s32 *v;
+    s32 u;
+    s32 packedZ;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 dp;
+
+    for (; entry->lod >= 0; entry++) {
+        ot = draw->prim;
+        draw->prim = ot + 0x27;
+        ClearOTagR(ot, 0x27);
+        depth = entry->depth;
+        draw->bias = depth;
+        if (depth >= 0x1F && depth < 0x77F8) {
+            depth >>= 3;
+            link = &draw->ot[depth];
+            addPrims(link, &ot[0x26], ot);
+        }
+        draw->shift = entry->lod;
+        draw->nearOt = ot + 0x13;
+        gte_SetRotMatrix(&entry->m);
+        gte_SetTransMatrix(&entry->m);
+        gte_SetLightMatrix(&entry->m2);
+        if ((draw->filter = entry->filter) != 0 && entry->setup != 0) {
+            entry->setup(draw);
+        }
+        for (i = 0; i < 5; i++) {
+            /* The first triple advances both cursors to the start of the tables. */
+            sxy = (char *)draw + 4;
+            sz = (char *)draw + 0x29E;
+            v = entry->vertices[i];
+            prims = (PartPrims *)entry->models[i];
+            src = v + 1;
+            n = v[0];
+            do {
+                gte_lwc2o(src, 0, 0);
+                gte_lwc2o(src, 2, 4);
+                gte_lwc2o(src, 4, 8);
+                packedZ = src[3];
+                t = packedZ;
+                gte_lwc2o(src, 5, 16);
+                gte_mtc2(t, 1);
+                t = packedZ >> 16;
+                gte_mtc2(t, 3);
+                gte_rtpt();
+                src += 5;
+                n -= 3;
+                sxy += 12;
+                sz += 6;
+                gte_stsxy3c(sxy);
+                gte_mfc2_n(z, 17);
+                gte_sho(z, sz, 0);
+                gte_mfc2_n(z, 18);
+                gte_sho(z, sz, 2);
+                gte_mfc2_n(z, 19);
+                gte_sho(z, sz, 4);
+            } while (n > 0);
+            if (i != 0) {
+                draw->f3F0 = prims->normals;
+                draw->list = prims->triangles;
+                func_800633D8(draw);
+                draw->list = prims->quads;
+                func_8006358C(draw);
+            } else {
+                gte_cfc2(r, 13);
+                gte_cfc2(g, 14);
+                gte_cfc2(b, 15);
+                r >>= 2;
+                g >>= 2;
+                b >>= 2;
+                gte_ctc2(r, 21);
+                gte_ctc2(g, 22);
+                gte_ctc2(b, 23);
+                if (draw->filter != 0) {
+                    dp = draw->filter->throttle;
+                    if (dp < 0x800) {
+                        dp = 0x1000 - (dp >> 2);
+                    } else {
+                        dp -= 0x800;
+                        dp = 0xE00 - ((dp << 1) - (dp >> 2));
+                    }
+                    if (draw->f3F4 & 1) {
+                        u = dp + 8;
+                        dp = u + (dp >> 5);
+                    }
+                } else {
+                    dp = 0xE00;
+                }
+                gte_lddp(dp);
+                draw->list = prims->triangles;
+                func_8006305C(draw);
+                draw->list = prims->quads;
+                func_800631F8(draw);
+            }
+        }
+    }
+#undef draw
+}
 
 void func_80063AF0(void)
 {
@@ -4168,7 +4296,7 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     func_800626E0(buf4, sp);
     func_80062BD4(buf1, sp);
     sp->f3F4 = D_800BCE54->fC;
-    func_800637B0(buf2, sp);
-    func_800637B0(buf3, sp);
+    drawModelParts(buf2, sp);
+    drawModelParts(buf3, sp);
     return sp->f4;
 }
