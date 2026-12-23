@@ -4,7 +4,8 @@
 #include "ovl3/functions.h"
 #include "psyq/libgpu.h"
 
-extern Ovl3State *D_800BD050;
+extern void *D_800BD050;
+#define ovl3Display ((Ovl3State *)D_800BD050)
 extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
 extern MenuStreamRecord *D_800BCD94;
@@ -25,25 +26,25 @@ int func_8011BB7C(void)
     D_800BCE48->f0 |= 9;
     D_800BCE60->f0 |= 0x10000000;
     D_800BD050 = func_80027410(sizeof(Ovl3State));
-    D_800BD050->packets[0] = func_80027410(0x2000);
-    D_800BD050->packets[1] = func_80027410(0x2000);
-    D_800BD050->width = 0x140;
-    D_800BD050->state = 0;
-    D_800BD050->height = 0xF0;
-    D_800BD050->f58 = D_800BCD94[30].streamId;
-    D_800BD050->f5C = 0;
+    ovl3Display->packets[0] = func_80027410(0x2000);
+    ovl3Display->packets[1] = func_80027410(0x2000);
+    ovl3Display->width = 0x140;
+    ovl3Display->state = 0;
+    ovl3Display->height = 0xF0;
+    ovl3Display->f58 = D_800BCD94[30].streamId;
+    ovl3Display->f5C = 0;
     {
         RECT rect = { 0x140, 0, 0xA0, 0x200 };
         RECT clear;
 
-        D_800BD050->f60 = func_80027410(0x28000);
-        StoreImage(&rect, D_800BD050->f60);
+        ovl3Display->f60 = func_80027410(0x28000);
+        StoreImage(&rect, ovl3Display->f60);
         rect.x = 0x1E0;
         rect.y = 0x100;
         rect.w = 0x60;
         rect.h = 0x100;
-        D_800BD050->f64 = func_80027410(0xC000);
-        StoreImage(&rect, D_800BD050->f64);
+        ovl3Display->f64 = func_80027410(0xC000);
+        StoreImage(&rect, ovl3Display->f64);
         clear.x = 0;
         clear.y = 0;
         clear.w = 0x1E0;
@@ -55,9 +56,9 @@ int func_8011BB7C(void)
     }
     DrawSync(0);
     ovl3UploadImages();
-    D_800BD050->start = D_800BCE60->f24;
-    D_800BD050->f68 = 1;
-    func_8011B328(&D_800BD050->marker);
-    func_8011B39C(&D_800BD050->records);
+    ovl3Display->start = D_800BCE60->f24;
+    ovl3Display->f68 = 1;
+    func_8011B328(&ovl3Display->marker);
+    func_8011B39C(&ovl3Display->records);
     return 0x04000000;
 }

@@ -8,7 +8,11 @@
 #include "ace3/terrain_draw.h"
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BD054) == 0xD8, "stream state");
+_Static_assert(sizeof(StreamDisplay) == 0x64, "resident stream display");
+_Static_assert(__builtin_offsetof(StreamDisplay, cursor) == 0x34, "packet cursor");
+_Static_assert(__builtin_offsetof(StreamDisplay, strip) == 0x58, "strip backup");
+_Static_assert(__builtin_offsetof(StreamDisplay, texture) == 0x5C, "texture backup");
+_Static_assert(__builtin_offsetof(Unk800BCDA0, showInput) == 4, "movie input flag");
 _Static_assert(sizeof(Unk800586AC) == 0x20, "stream parameters");
 _Static_assert(sizeof(HudPackets) == 0x94, "HUD sprites and quads");
 _Static_assert(__builtin_offsetof(HudState, count) == 0x10, "HUD count");
@@ -19,10 +23,12 @@ _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect stride");
 _Static_assert(__builtin_offsetof(Unk800BD080, f1548) == 0x1548, "active effects");
 #endif
 
-Unk800BD050 *D_800BD050;
+void *D_800BD050;
 Unk800BCDA0 *D_800BCDA0;
 Unk800BD054 *D_800BD054;
 static s32 D_800BD058;
+
+#define streamDisplay ((StreamDisplay *)D_800BD050)
 
 MovieRequest *D_800BD044;
 Unk800BCD8C *D_800BCD8C;
@@ -99,28 +105,28 @@ s32 func_800582F8(void)
     int v;
     Unk800BCE48 *p;
     unsigned t;
-    switch (D_800BD050->f0) {
+    switch (streamDisplay->state) {
     case 0:
         v = func_80027478(0);
-        func_8005860C(D_800BD050->f50, D_800BD050->f54, v, 0x47C0,
-                      D_800BD050->f3C[0], D_800BD050->f3C[1], D_800BD050->f3C[2], D_800BD050->f3C[3],
-                      D_800BD050->f3C[4], D_800BD050->f3C[5], D_800BD050->f3C[6], D_800BD050->f3C[7]);
+        func_8005860C(streamDisplay->streamId, streamDisplay->mode, v, 0x47C0,
+                      streamDisplay->params[0], streamDisplay->params[1], streamDisplay->params[2], streamDisplay->params[3],
+                      streamDisplay->params[4], streamDisplay->params[5], streamDisplay->params[6], streamDisplay->params[7]);
         queueStreamPlayback();
-        D_800BD050->f0 = 1;
+        streamDisplay->state = 1;
         break;
     case 1:
         if (D_800BCE60->f4 == 0) {
             D_800BCE60->f4 = 0;
             if (func_8005889C(1)) {
-                D_800BD050->f0 = 2;
+                streamDisplay->state = 2;
             } else {
-                D_800BD050->f60--;
-                if (D_800BD050->f60 <= 0)
+                streamDisplay->countdown--;
+                if (streamDisplay->countdown <= 0)
                     D_800BD054->fA0 = 1;
                 if (D_800BD054->fA0) {
-                    if (D_800BCDA0->f4)
+                    if (D_800BCDA0->showInput)
                         func_8002CC44(0xFF, 0, 0);
-                    D_800BD050->f0 = 3;
+                    streamDisplay->state = 3;
                 }
             }
         }
@@ -130,7 +136,7 @@ s32 func_800582F8(void)
         if (D_800BCE60->input.fC & 0x40)
             D_800BD054->fA0 = 1;
         if (tickStreamDisplay(0)) {
-            D_800BD050->f0 = 3;
+            streamDisplay->state = 3;
             D_800BD054->f4 = 0;
         }
         break;
@@ -140,16 +146,16 @@ s32 func_800582F8(void)
         r.x = 0; r.y = 0; r.w = 0x140; r.h = 0x1E0;
         ClearImage(&r, 0, 0, 0);
         if (D_800BCE60->f4 == 0) {
-            D_800BD050->f0 = 4;
+            streamDisplay->state = 4;
         }
         return 0;
     case 4:
         r2.x = 0; r2.y = 0; r2.w = 0x140; r2.h = 0x1E0;
         ClearImage(&r2, 0, 0, 0);
-        D_800BD050->f0 = 5;
+        streamDisplay->state = 5;
         break;
     case 5:
-        D_800BD050->f0 = 6;
+        streamDisplay->state = 6;
         break;
     case 6:
         t = D_800BCE60->f0;
@@ -158,13 +164,13 @@ s32 func_800582F8(void)
         p->f4 = 0;
         p->f14 = 2;
         p->f0 |= 5;
-        D_800BD050->f0 = 7;
+        streamDisplay->state = 7;
         break;
     case 7:
-        D_800BD050->f0 = 8;
+        streamDisplay->state = 8;
         break;
     case 8:
-        D_800BD050->f0 = 9;
+        streamDisplay->state = 9;
         break;
     case 9:
         return 1;
@@ -233,7 +239,7 @@ void func_800586AC(Unk800586AC *a)
 
 void queueStreamPlayback(void)
 {
-    int flags = D_800BCDA0->f4 ? 0x3000 : 0x2000;
+    int flags = D_800BCDA0->showInput ? 0x3000 : 0x2000;
     func_8002C928(D_800BD054->fCC, D_800BD054->fD4, D_800BD054->fD0, flags, markStreamComplete);
 }
 
@@ -460,7 +466,7 @@ int tickStreamDisplay(int unused)
         D_800BD054->fA = 0;
     }
     if (D_800BD054->f1 == 1) {
-        D_800BD050->f34 = (u_long *)drawStreamEntry(D_800BD054, (u32 *)D_800BD050->f34, (u32 *)D_800BD050->f38);
+        streamDisplay->cursor = (u_long *)drawStreamEntry(D_800BD054, (u32 *)streamDisplay->cursor, (u32 *)streamDisplay->curOt);
     } else {
         rect = streamFadeRect[0];
         v = D_800BD054->f4 - 30;
@@ -477,9 +483,9 @@ int tickStreamDisplay(int unused)
             }
             if (shade < 0)
                 shade = 0;
-            D_800BD050->f34 = func_800846CC(D_800BD050->f38 + 3, D_800BD050->f34, &rect, shade);
+            streamDisplay->cursor = func_800846CC(streamDisplay->curOt + 3, streamDisplay->cursor, &rect, shade);
         }
-        D_800BD050->f34 = (u_long *)func_8005A2C4((u32 *)D_800BD050->f34, (u32 *)D_800BD050->f38);
+        streamDisplay->cursor = (u_long *)func_8005A2C4((u32 *)streamDisplay->cursor, (u32 *)streamDisplay->curOt);
     }
 
     func_80058938(D_800BD054);
@@ -962,24 +968,24 @@ void func_8005AE8C(void)
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 9;
-    D_800BD050 = func_80027410(100);
-    D_800BD050->f4[0] = func_80027410(0x2000);
-    D_800BD050->f4[1] = func_80027410(0x2000);
-    D_800BD050->f4E = 0x1E0;
-    D_800BD050->f0 = 0;
-    D_800BD050->f4C = 0x140;
-    D_800BD050->f60 = 0x78;
-    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].streamId;
-    D_800BD050->f54 = 0;
+    D_800BD050 = func_80027410(sizeof(StreamDisplay));
+    streamDisplay->packets[0] = func_80027410(0x2000);
+    streamDisplay->packets[1] = func_80027410(0x2000);
+    streamDisplay->height = 0x1E0;
+    streamDisplay->state = 0;
+    streamDisplay->width = 0x140;
+    streamDisplay->countdown = 0x78;
+    streamDisplay->streamId = D_800BCD94[D_800BCE60->f3A8].streamId;
+    streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
-    D_800BD050->f58 = (s32)func_80027410(0x2800);
-    StoreImage(&rect, (u_long *)D_800BD050->f58);
+    streamDisplay->strip = func_80027410(0x2800);
+    StoreImage(&rect, streamDisplay->strip);
     rect.x = 0x300;
     rect.y = 0;
     rect.w = 0x100;
     rect.h = 0x11C;
-    D_800BD050->f5C = (s32)func_80027410(0x23800);
-    StoreImage(&rect, (u_long *)D_800BD050->f5C);
+    streamDisplay->texture = func_80027410(0x23800);
+    StoreImage(&rect, streamDisplay->texture);
     screen.x = 0;
     screen.y = 0;
     screen.w = 0x140;
@@ -987,11 +993,11 @@ void func_8005AE8C(void)
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     if (D_800BCE60->f39C & D_800BCE60->f3A7) {
-        D_800BCDA0->f4 = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
+        D_800BCDA0->showInput = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
     } else {
-        D_800BCDA0->f4 = 0;
+        D_800BCDA0->showInput = 0;
     }
-    if (D_800BCDA0->f4 != 0) {
+    if (D_800BCDA0->showInput != 0) {
         func_8002CC44(10, 0, 0);
     }
     if (D_800BCE60->f3AC != 0 && (D_800BCE60->f3A8 == 0xC || D_800BCE60->f3A8 == 0x1B)) {
@@ -1012,18 +1018,18 @@ void func_8005B124(void)
         restoreStreamScreen();
     } else {
         s32 i = D_800BCE60->f4;
-        Unk800BD050 *p = D_800BD050;
+        StreamDisplay *p = D_800BD050;
 
-        p->f38 = p->fC[i];
-        p->f34 = p->f4[i];
-        ClearOTagR(p->f38, 5);
+        p->curOt = p->ot[i];
+        p->cursor = p->packets[i];
+        ClearOTagR(p->curOt, 5);
         if (func_800582F8() != 0) {
             func_80032F18(0x80000, D_800BCE54->f8);
         } else {
-            if (D_800BCDA0->f4 != 0) {
-                D_800BD050->f34 = func_8002D3F4(D_800BD050->f38, D_800BD050->f34);
+            if (D_800BCDA0->showInput != 0) {
+                streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
             }
-            DrawOTag(D_800BD050->f38 + 4);
+            DrawOTag(streamDisplay->curOt + 4);
         }
     }
 }
@@ -1047,9 +1053,9 @@ void restoreStreamScreen(void)
     rect.w = 0x140;
     rect.h = 0x1E0;
     ClearImage(&rect, 0, 0, 0);
-    LoadImage(&streamRestoreRect, (u_long *)D_800BD050->f58);
-    LoadImage(&streamTextureRect, (u_long *)D_800BD050->f5C);
-    if (D_800BCDA0->f4 != 0) {
+    LoadImage(&streamRestoreRect, streamDisplay->strip);
+    LoadImage(&streamTextureRect, streamDisplay->texture);
+    if (D_800BCDA0->showInput != 0) {
         func_8002CC44(0xFF, 0, 0);
     }
     func_80037E50();
@@ -1070,17 +1076,17 @@ int func_8005B308(void)
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 9;
-    D_800BD050 = func_80027410(100);
-    D_800BD050->f4[0] = func_80027410(0x2000);
-    D_800BD050->f4[1] = func_80027410(0x2000);
-    D_800BD050->f0 = 0;
-    D_800BD050->f4C = 0x140;
-    D_800BD050->f4E = 0x1E0;
-    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].streamId;
-    D_800BD050->f54 = 0;
+    D_800BD050 = func_80027410(sizeof(StreamDisplay));
+    streamDisplay->packets[0] = func_80027410(0x2000);
+    streamDisplay->packets[1] = func_80027410(0x2000);
+    streamDisplay->state = 0;
+    streamDisplay->width = 0x140;
+    streamDisplay->height = 0x1E0;
+    streamDisplay->streamId = D_800BCD94[D_800BCE60->f3A8].streamId;
+    streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
-    D_800BD050->f58 = (s32)func_80027410(0x2800);
-    StoreImage(&rect, (u_long *)D_800BD050->f58);
+    streamDisplay->strip = func_80027410(0x2800);
+    StoreImage(&rect, streamDisplay->strip);
     screen.x = 0;
     screen.y = 0;
     screen.w = 0x140;
@@ -1088,11 +1094,11 @@ int func_8005B308(void)
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     if (D_800BCE60->f39C & D_800BCE60->f3A7) {
-        D_800BCDA0->f4 = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
+        D_800BCDA0->showInput = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
     } else {
-        D_800BCDA0->f4 = 0;
+        D_800BCDA0->showInput = 0;
     }
-    if (D_800BCDA0->f4 != 0) {
+    if (D_800BCDA0->showInput != 0) {
         func_8002CC44(10, 0, 0);
     }
     return 0x4000000;
@@ -1103,18 +1109,18 @@ int restoreMenuStreamStrip(void);
 int tickMenuStream(void)
 {
     s32 i = D_800BCE60->f4;
-    Unk800BD050 *p = D_800BD050;
+    StreamDisplay *p = D_800BD050;
 
-    p->f38 = p->fC[i];
-    p->f34 = p->f4[i];
-    ClearOTagR(p->f38, 5);
+    p->curOt = p->ot[i];
+    p->cursor = p->packets[i];
+    ClearOTagR(p->curOt, 5);
     if (func_800582F8() != 0) {
         restoreMenuStreamStrip();
         return D_800BCE60->f3A0 | 0x60000000;
     }
-    if (D_800BCDA0->f4 != 0)
-        D_800BD050->f34 = func_8002D3F4(D_800BD050->f38, D_800BD050->f34);
-    DrawOTag(D_800BD050->f38 + 4);
+    if (D_800BCDA0->showInput != 0)
+        streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
+    DrawOTag(streamDisplay->curOt + 4);
     return 0;
 }
 
@@ -1128,8 +1134,8 @@ int restoreMenuStreamStrip(void)
     rect.w = 0x140;
     rect.h = 0x1E0;
     ClearImage(&rect, 0, 0, 0);
-    LoadImage(&menuStreamRestoreRect, (u_long *)D_800BD050->f58);
-    if (D_800BCDA0->f4 != 0) {
+    LoadImage(&menuStreamRestoreRect, streamDisplay->strip);
+    if (D_800BCDA0->showInput != 0) {
         func_8002CC44(0xFF, 0, 0);
     }
     return 1;

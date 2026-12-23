@@ -2,6 +2,7 @@
 #include "psyq/string.h"
 #include "ace3/structs.h"
 #include "ace3/axes.h"
+#include "ace3/chase_view.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "psyq/inline_c.h"
@@ -15,7 +16,7 @@ Unk800B3EBC *D_800BCE20;
 extern Unk800BD080 *D_800BD080;
 extern Unk800BD094 *D_800BD094;
 extern Unk800BD098 *D_800BD098;
-Unk80071770 *D_800BD0A0;
+ChaseView *D_800BD0A0;
 extern char D_800BCE24[];
 extern u16 *hitNormal;
 extern s32 D_800BD0C4;
@@ -1319,12 +1320,12 @@ void func_80076B18(s32 arg0, s32 arg1)
         D_800BD094->f0 |= 0x200;
         D_800BD094->f0 &= ~0x40;
     }
-    D_800BD0A0->f0.vx = D_800BCE18->f0.vx;
-    D_800BD0A0->f0.vy = D_800BCE18->f0.vy;
-    D_800BD0A0->f0.vz = D_800BCE18->f0.vz;
-    D_800BD0A0->f10.vx = D_800BCE18->f10.vx;
-    D_800BD0A0->f10.vy = D_800BCE18->f10.vy;
-    D_800BD0A0->f10.vz = D_800BCE18->f10.vz;
+    D_800BD0A0->pose.f0.vx = D_800BCE18->f0.vx;
+    D_800BD0A0->pose.f0.vy = D_800BCE18->f0.vy;
+    D_800BD0A0->pose.f0.vz = D_800BCE18->f0.vz;
+    D_800BD0A0->pose.f10.vx = D_800BCE18->f10.vx;
+    D_800BD0A0->pose.f10.vy = D_800BCE18->f10.vy;
+    D_800BD0A0->pose.f10.vz = D_800BCE18->f10.vz;
     D_800BD094->f4 = modes[i];
     D_800BD094->f8 = 0;
 }
@@ -1345,12 +1346,12 @@ void func_80076C54(s32 arg0, s32 arg1)
     if (modes[i] == 0x800 || modes[i] == 0x1000) {
         D_800BD094->f0 |= 0x200;
     }
-    D_800BD0A0->f0.vx = 0;
-    D_800BD0A0->f0.vy = 0;
-    D_800BD0A0->f0.vz = 0;
-    D_800BD0A0->f10.vx = 0;
-    D_800BD0A0->f10.vy = 0;
-    D_800BD0A0->f10.vz = 0;
+    D_800BD0A0->pose.f0.vx = 0;
+    D_800BD0A0->pose.f0.vy = 0;
+    D_800BD0A0->pose.f0.vz = 0;
+    D_800BD0A0->pose.f10.vx = 0;
+    D_800BD0A0->pose.f10.vy = 0;
+    D_800BD0A0->pose.f10.vz = 0;
     D_800BD094->f4 = modes[i];
     D_800BD094->f8 = 0;
 }

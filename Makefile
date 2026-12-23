@@ -154,8 +154,8 @@ ACE3_G0 := display_control display_scene frame_pointer deferred_sector \
            object_link_table object_damage_table mission_block actor_snapshot \
            movie_chunk effect_pool target_delay object_voice radar_buffers \
            panel_buffers panel_indicator source_effects formation_effects \
-           scene_cues movie_rect particle_pools message_channels \
-           replay_ring overlay_pending \
+           scene_cues movie_rect movie_pointers particle_pools chase_view message_channels \
+           replay_ring overlay_pending fade_state \
            mission_state object_records object_parameters object_step_tables \
            movie_playback movie_decoder grid_origin flight_controls collision_result \
            game_scenes gpu_clear gpu_restore cd_state mission_groups actor_motion actor_shuffle actor_presets gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma iso_state pad_dispatch pad_serial pad_reply pad_steps gpu_ports gpu_environment mdec_ports mdec_tables vlc_state cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
@@ -195,8 +195,8 @@ ACE3_STORAGE := display_control display_scene frame_pointer deferred_sector \
                 object_link_table object_damage_table mission_block actor_snapshot \
                 movie_chunk effect_pool target_delay object_voice radar_buffers \
                 panel_buffers panel_indicator source_effects formation_effects \
-                scene_cues movie_rect particle_pools message_channels \
-                replay_ring overlay_pending \
+                scene_cues movie_rect movie_pointers particle_pools chase_view message_channels \
+                replay_ring overlay_pending fade_state \
                 mission_state object_records object_parameters object_step_tables \
                 movie_playback movie_decoder grid_origin flight_controls collision_result \
                 game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request stream_image_rects stream_image_sources profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports

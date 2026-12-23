@@ -4019,3 +4019,20 @@ advances its cursor without clearing storage, so reuse can matter here.
 
 The two object lookup pointers at `800BCF1C` and `800BCEE0` refer to
 the same backing buffer. The latter starts 32 bytes after the former.
+
+## Movie display ownership, chase view and fade state
+
+The resident movie player and overlay 3 replace the display pointer
+at `800BD050` with separate allocations. The resident display has two
+tables of five entries each. Overlay 3 uses six per table. Select the
+display type according to the active player. Both use the same 216-byte
+stream state through `800BD054`. Its stop flag is at offset `0xA0` and
+its three request words start at `0xCC`.
+
+The chase view at `800BD0A0` points to a 56-byte allocation. Its first
+24 bytes hold a pose, followed by the distance, relative pose and result.
+Resetting the leading pose does not clear the rest of the view.
+
+The stage fade pointer at `800BCBE0` refers to the 60-byte state at
+`800C68A0`. The last word counts frames. The next word at `800C68DC`
+has no established role in the fade.

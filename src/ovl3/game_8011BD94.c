@@ -5,15 +5,9 @@
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 
-/* Used by this file alone; defined in another. */
 extern struct S_800BD054 *D_800BD054;
-#if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(struct S_800BD054, fA0) == 0xA0, "movie stop flag");
-_Static_assert(__builtin_offsetof(struct S_800BD054, fCC) == 0xCC &&
-               __builtin_offsetof(struct S_800BD054, fD0) == 0xD0 &&
-               __builtin_offsetof(struct S_800BD054, fD4) == 0xD4, "movie request");
-#endif
-extern Ovl3State *D_800BD050;
+extern void *D_800BD050;
+#define ovl3Display ((Ovl3State *)D_800BD050)
 
 extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
@@ -30,23 +24,23 @@ extern int func_8011C2D8(void);
 int func_8011BD94(void)
 {
     int v;
-    switch (D_800BD050->state) {
+    switch (ovl3Display->state) {
     case 0:
         v = func_80027478(0);
-        func_8011C05C(D_800BD050->f58, D_800BD050->f5C, v, 0xD740,
-                      D_800BD050->s[0], D_800BD050->s[1], D_800BD050->s[2],
-                      D_800BD050->s[3], D_800BD050->s[4], D_800BD050->s[5],
-                      D_800BD050->s[6], D_800BD050->s[7]);
+        func_8011C05C(ovl3Display->f58, ovl3Display->f5C, v, 0xD740,
+                      ovl3Display->s[0], ovl3Display->s[1], ovl3Display->s[2],
+                      ovl3Display->s[3], ovl3Display->s[4], ovl3Display->s[5],
+                      ovl3Display->s[6], ovl3Display->s[7]);
         func_8011C260();
-        D_800BD050->state = 1;
+        ovl3Display->state = 1;
         break;
     case 1:
         if (D_800BCE60->f4 == 0) {
             D_800BCE60->f4 = 0;
             if (func_8011C2F0(1)) {
-                D_800BD050->state = 2;
+                ovl3Display->state = 2;
             } else if (D_800BD054->fA0 == 1) {
-                D_800BD050->state = 3;
+                ovl3Display->state = 3;
             }
         }
         D_800BD054->f4 = D_800BD054->f4 + 1;
@@ -55,7 +49,7 @@ int func_8011BD94(void)
         if (D_800BCE60->input.fC & 0x40)
             D_800BD054->fA0 = 1;
         if (func_8011CB5C(0))
-            D_800BD050->state = 3;
+            ovl3Display->state = 3;
         break;
     case 3:
         func_8011C2B4();
@@ -67,7 +61,7 @@ int func_8011BD94(void)
         ClearImage(&ovl3FirstClear, 0, 0, 0);
         if (D_800BCE60->f4 != 0)
             return 0;
-        D_800BD050->state = 4;
+        ovl3Display->state = 4;
         break;
     case 4:
         func_8011C2D8();
@@ -76,7 +70,7 @@ int func_8011BD94(void)
         ovl3SecondClear.y = 0;
         ovl3SecondClear.h = 0xF0;
         ClearImage(&ovl3SecondClear, 0, 0, 0);
-        D_800BD050->state = 5;
+        ovl3Display->state = 5;
         break;
     case 5:
         D_800BCE60->f0 &= 0xEFFFFFFF;
@@ -100,7 +94,7 @@ int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, s
     int n;
 
     D_800BD054 = (void *)a2;
-    a2 += 0xD8;
+    a2 += sizeof(*D_800BD054);
     n = (a3 + 3) / 4 * 4;
     l.fc = a2;
     a2 += n;
@@ -144,17 +138,17 @@ void func_8011C100(void *arg)
     D_800BD054->f10 = 0;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            D_800BD054->sub[i][j].a = 0;
-            D_800BD054->sub[i][j].b = 0;
-            D_800BD054->sub[i][j].c = 0;
+            D_800BD054->f12[i][j].f0 = 0;
+            D_800BD054->f12[i][j].f2 = 0;
+            D_800BD054->f12[i][j].f4 = 0;
             for (k = 0; k < 4; k++) {
-                D_800BD054->sub[i][j].d[k] = -1;
+                D_800BD054->f12[i][j].f6[k] = -1;
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 20; j++) {
-            D_800BD054->arr[i][j] = 0;
+            D_800BD054->fA2[i][j] = 0;
         }
     }
 }
@@ -182,10 +176,9 @@ int func_8011C2B4(void)
 }
 
 int func_8011C2D8(void) {
-    return *(unsigned char *)((char *)D_800BD054 + 0x9E) == 0;
+    return D_800BD054->f9E == 0;
 }
 
-struct S_800BD054;
 extern int func_8011C39C(struct S_800BD054 *);
 extern void func_8002C4DC(void);
 
@@ -263,76 +256,76 @@ int func_8011C39C(struct S_800BD054 *s)
             s->f9E = 0;
         }
         for (k = 0; k < 5; k++) {
-            s->sub[s->f9E][k].a = 0;
-            s->sub[s->f9E][k].b = -1;
-            s->sub[s->f9E][k].c = -1;
+            s->f12[s->f9E][k].f0 = 0;
+            s->f12[s->f9E][k].f2 = -1;
+            s->f12[s->f9E][k].f4 = -1;
             for (j = 0; j < 4; j++) {
-                s->sub[s->f9E][k].d[j] = 0;
+                s->f12[s->f9E][k].f6[j] = 0;
             }
         }
     }
     switch (page) {
     case 17:
-        s->arr[s->f9E][0] = chunk->f13 >> 4;
+        s->fA2[s->f9E][0] = chunk->f13 >> 4;
         break;
     case 16:
-        s->arr[s->f9E][1] = chunk->f13 >> 4;
+        s->fA2[s->f9E][1] = chunk->f13 >> 4;
         break;
     case 15:
-        s->arr[s->f9E][2] = chunk->f13 >> 4;
+        s->fA2[s->f9E][2] = chunk->f13 >> 4;
         break;
     case 14:
-        s->arr[s->f9E][3] = chunk->f13 >> 4;
+        s->fA2[s->f9E][3] = chunk->f13 >> 4;
         break;
     case 13:
-        s->arr[s->f9E][4] = chunk->f13 >> 4;
+        s->fA2[s->f9E][4] = chunk->f13 >> 4;
         break;
     case 12:
-        s->arr[s->f9E][5] = chunk->f13 >> 4;
+        s->fA2[s->f9E][5] = chunk->f13 >> 4;
         break;
     case 11:
-        s->arr[s->f9E][6] = chunk->f13 >> 4;
+        s->fA2[s->f9E][6] = chunk->f13 >> 4;
         break;
     case 10:
-        s->arr[s->f9E][7] = chunk->f13 >> 4;
+        s->fA2[s->f9E][7] = chunk->f13 >> 4;
         break;
     case 9:
-        s->arr[s->f9E][8] = chunk->f13 >> 4;
+        s->fA2[s->f9E][8] = chunk->f13 >> 4;
         break;
     case 8:
-        s->arr[s->f9E][9] = chunk->f13 >> 4;
+        s->fA2[s->f9E][9] = chunk->f13 >> 4;
         break;
     case 7:
-        s->arr[s->f9E][10] = chunk->f13 >> 4;
+        s->fA2[s->f9E][10] = chunk->f13 >> 4;
         break;
     case 6:
-        s->arr[s->f9E][11] = chunk->f13 >> 4;
+        s->fA2[s->f9E][11] = chunk->f13 >> 4;
         break;
     case 5:
-        s->arr[s->f9E][12] = chunk->f13 >> 4;
-        s->arr[s->f9E][16] = chunk->f13 >> 4;
+        s->fA2[s->f9E][12] = chunk->f13 >> 4;
+        s->fA2[s->f9E][16] = chunk->f13 >> 4;
         break;
     case 4:
-        s->arr[s->f9E][13] = chunk->f13 >> 4;
-        s->arr[s->f9E][17] = chunk->f13 >> 4;
+        s->fA2[s->f9E][13] = chunk->f13 >> 4;
+        s->fA2[s->f9E][17] = chunk->f13 >> 4;
         break;
     case 3:
-        s->arr[s->f9E][14] = chunk->f13 >> 4;
-        s->arr[s->f9E][18] = chunk->f13 >> 4;
+        s->fA2[s->f9E][14] = chunk->f13 >> 4;
+        s->fA2[s->f9E][18] = chunk->f13 >> 4;
         break;
     case 2:
-        s->arr[s->f9E][15] = chunk->f13 >> 4;
-        s->arr[s->f9E][19] = chunk->f13 >> 4;
+        s->fA2[s->f9E][15] = chunk->f13 >> 4;
+        s->fA2[s->f9E][19] = chunk->f13 >> 4;
         break;
     }
     if ((chunk->f10 & 0xF) == 1) {
         s32 slot = chunk->f10 >> 4;
 
-        s->sub[s->f9E][slot].a = chunk->f11 & 0xF;
-        s->sub[s->f9E][slot].b = chunk->f14;
-        s->sub[s->f9E][slot].c = chunk->f16;
+        s->f12[s->f9E][slot].f0 = chunk->f11 & 0xF;
+        s->f12[s->f9E][slot].f2 = chunk->f14;
+        s->f12[s->f9E][slot].f4 = chunk->f16;
         for (k = 0; k < 4; k++) {
-            s->sub[s->f9E][slot].d[k] = chunk->f18[k];
+            s->f12[s->f9E][slot].f6[k] = chunk->f18[k];
         }
     }
     if (lo == 0) {
@@ -381,13 +374,13 @@ INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011CB5C);
  * leave the incoming packet cursor unchanged. */
 u_long *func_8011D474(struct S_800BD054 *s, u_long *cursor, u_long *ot, int start)
 {
-    if (s->f4 == s->sub[s->f9F][s->f10].c + s->sub[s->f9F][s->f10].d[3]) {
+    if (s->f4 == s->f12[s->f9F][s->f10].f4 + s->f12[s->f9F][s->f10].f6[3]) {
         s->fA = 0;
         s->fC = 0;
         s->f10 = s->f10 + 1;
     }
-    if (s->f4 == s->sub[s->f9F][s->f10].b) {
-        s->fA = s->sub[s->f9F][s->f10].a;
+    if (s->f4 == s->f12[s->f9F][s->f10].f2) {
+        s->fA = s->f12[s->f9F][s->f10].f0;
         s->fC = 0;
     }
     switch (s->fA) {
@@ -423,14 +416,14 @@ u_long *func_8011D59C(struct S_800BD054 *s, u_long *cursor, u_long *ot)
     int span;
 
     if (s->fA == 4) {
-        span = s->sub[s->f9F][s->f10].c - s->sub[s->f9F][s->f10].b;
+        span = s->f12[s->f9F][s->f10].f4 - s->f12[s->f9F][s->f10].f2;
         level = -(s->fC << 7) / span + 0x80;
         if (level > 0x80)
             level = 0x80;
         if (level < 0)
             level = 0;
     } else if (s->fA == 5) {
-        span = s->sub[s->f9F][s->f10].c - s->sub[s->f9F][s->f10].b;
+        span = s->f12[s->f9F][s->f10].f4 - s->f12[s->f9F][s->f10].f2;
         level = (s->fC << 7) / span;
         if (level > 0x80)
             level = 0x80;
@@ -596,14 +589,14 @@ int func_8011E744(void)
 {
     int frame = D_800BCE60->f4;
 
-    D_800BD050->curOt = D_800BD050->ot[frame];
-    D_800BD050->cursor = D_800BD050->packets[frame];
-    ClearOTagR(D_800BD050->curOt, 6);
+    ovl3Display->curOt = ovl3Display->ot[frame];
+    ovl3Display->cursor = ovl3Display->packets[frame];
+    ClearOTagR(ovl3Display->curOt, 6);
     if (func_8011BD94() != 0) {
         func_8011E7FC();
         return D_800BCE60->f3A0 | 0x60000000;
     } else {
-        DrawOTag(D_800BD050->curOt + 5);
+        DrawOTag(ovl3Display->curOt + 5);
         return 0;
     }
 }
@@ -614,7 +607,7 @@ static RECT uploadRight = {480, 256, 96, 256};
 int func_8011E7FC(void)
 {
     func_8002C6A8(0, 0);
-    LoadImage(&uploadLeft, D_800BD050->f60);
-    LoadImage(&uploadRight, D_800BD050->f64);
+    LoadImage(&uploadLeft, ovl3Display->f60);
+    LoadImage(&uploadRight, ovl3Display->f64);
     return 1;
 }
