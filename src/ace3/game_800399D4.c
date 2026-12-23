@@ -5,13 +5,14 @@
 #include "ace3/functions.h"
 #include "psyq/libgpu.h"
 
+static int *D_800BCFE0;
+static int D_800BCFE4;
+
 /* Used by this file alone; defined in another (a common in commons.c). */
 Unk800BCFD8 D_800BCFD8;
 typedef struct { u8 state, slot; s16 size, x, y; } Reticle;
 Reticle reticle;
 Unk800BCFD4 D_800BCFD4;
-int *D_800BCFE0;
-int D_800BCFE4;
 int D_800BCFD0;
 short D_800BCFD6;
 int *D_800BCFC4;

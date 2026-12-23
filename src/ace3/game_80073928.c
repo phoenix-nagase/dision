@@ -3330,7 +3330,7 @@ extern CamMode replayModes[6];
 extern CamMode replayTargetModes[2];
 extern CamMode replayAltModes[3];
 CamMode pairedReplayMode = {stepReplayOffset, 390, 1};
-CamMode *D_800BD0A8;
+static CamMode *selectedReplayMode;
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
@@ -3409,20 +3409,20 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
             arg0->fEC = in->pick;
         if (~D_800BCE54->f0 & 0x10) {
             if (arg0->f15C == 0)
-                D_800BD0A8 = &replayModes[arg0->fEC % 6];
+                selectedReplayMode = &replayModes[arg0->fEC % 6];
             else
-                D_800BD0A8 = &replayTargetModes[arg0->fEC % 2];
+                selectedReplayMode = &replayTargetModes[arg0->fEC % 2];
         } else {
             if (arg0->f15C == 0)
-                D_800BD0A8 = &replayAltModes[arg0->fEC % 3];
+                selectedReplayMode = &replayAltModes[arg0->fEC % 3];
             else
-                D_800BD0A8 = &pairedReplayMode;
+                selectedReplayMode = &pairedReplayMode;
         }
         arg0->fCC = 1;
     case 1:
-        mode = D_800BD0A8;
+        mode = selectedReplayMode;
         done = mode->step(&args, (Unk8007A260 *)&arg0->f160, lesser(mode->limit, in->time));
-        if (D_800BD0A8->kind == 1) {
+        if (selectedReplayMode->kind == 1) {
             smoothReplayPose(&arg0->f164, &arg0->fF4);
             arg0->f34 = &arg0->fF4;
         } else {

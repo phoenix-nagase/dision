@@ -233,9 +233,9 @@ extern void func_80094380(int a0);
  * current chunk, the frame within the chunk, and a wait counter. */
 u_int *D_800BCF80;
 Unk8002B9EC *D_800BCF84;
-s16 D_800BCF88;
-s16 D_800BCF8A;
-s32 D_800BCF8C;
+static s16 movieChunkFrames;
+static s16 movieChunkIndex;
+static s32 movieWaitTicks;
 
 void func_800396E8(void)
 {
@@ -247,8 +247,8 @@ void func_800396E8(void)
     if (mode == 0x10) {
         func_80039430();
         func_800399D4();
-        D_800BCF8A = 0;
-        D_800BCF8C = 0;
+        movieChunkIndex = 0;
+        movieWaitTicks = 0;
         return;
     }
     if (mode == 0x40) {
@@ -267,7 +267,7 @@ void func_800396E8(void)
             D_800BCF6C = 0;
             return;
         }
-        if (D_800BCF8A == 0) {
+        if (movieChunkIndex == 0) {
             if (func_8002B9EC(&D_800BCF80, &D_800BCF84)) {
                 D_800BCF6C = 0;
                 if (D_800BCF78 == 0) {
@@ -277,10 +277,10 @@ void func_800396E8(void)
                 func_80032F18(0x40, D_800BCE54->f8);
                 return;
             }
-            D_800BCF88 = (u8)D_800BCF84->f8;
+            movieChunkFrames = (u8)D_800BCF84->f8;
         }
-        D_800BCF60 = (u32)D_800BCF80 + D_800BCF8A * 0x23C;
-        D_800BCF74 = D_800BCF84->f6 - D_800BCF8A;
+        D_800BCF60 = (u32)D_800BCF80 + movieChunkIndex * 0x23C;
+        D_800BCF74 = D_800BCF84->f6 - movieChunkIndex;
         if (D_800BCE60->stageIndex == 0x26) {
             func_80093FC0(D_800BCF68.value - D_800BCF74 + 2);
         } else if (D_800BCE60->stageIndex == 0x48) {
@@ -289,14 +289,14 @@ void func_800396E8(void)
     } else {
         if (ready >= 4 || D_800BCF78 == 1) {
             D_800BCF6C = 1;
-            D_800BCF8A = 0;
-            D_800BCF8C = 0;
+            movieChunkIndex = 0;
+            movieWaitTicks = 0;
             if (D_800BCF64 == 0) {
                 D_800BCF64 = 1;
             }
             return;
         }
-        if (++D_800BCF8C < 0x96) {
+        if (++movieWaitTicks < 0x96) {
             return;
         }
         D_800BCF64 = 5;
@@ -313,9 +313,9 @@ void func_800396E8(void)
     if (mode != 0x4B && mode != 0x25) {
         applyMovieSlots((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));
     }
-    D_800BCF8A++;
-    if (D_800BCF8A >= D_800BCF88) {
+    movieChunkIndex++;
+    if (movieChunkIndex >= movieChunkFrames) {
         func_8002BBE0(D_800BCF84);
-        D_800BCF8A = 0;
+        movieChunkIndex = 0;
     }
 }

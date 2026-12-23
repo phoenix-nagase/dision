@@ -7,6 +7,9 @@
 #include "ace3/variables.h"
 #include "ace3/terrain_draw.h"
 
+/* The index of the newest of the 32 saved points, and of the one drawn. */
+static u8 savedPointIndices[2];
+
 /* The two display buffers allocated by func_80063AF0 each occupy 0x9D4 bytes. */
 typedef struct {
     DR_TPAGE page;
@@ -26,8 +29,8 @@ typedef struct {
     s32 quads, triangles, textured, lines, gradients, path, sprites, icon;
 } AviDisplay;
 
-AviDisplay *D_800BD074;
-AviPackets *D_800BD078;
+static AviDisplay *aviDisplay;
+static AviPackets *aviPackets;
 extern AxisFilter *D_800BD090;
 extern Unk800BD080 *D_800BD080;
 
@@ -2311,42 +2314,42 @@ void func_80063AF0(void)
     SPRT *sprites;
     POLY_FT3 *arrow;
 
-    D_800BD074 = func_80027410(sizeof(AviDisplay));
+    aviDisplay = func_80027410(sizeof(AviDisplay));
     for (buffer = 0; buffer < 2; buffer++) {
-        D_800BD078 = func_80027410(sizeof(AviPackets));
-        D_800BD074->buffers[buffer] = D_800BD078;
-        quads = D_800BD078->quads;
+        aviPackets = func_80027410(sizeof(AviPackets));
+        aviDisplay->buffers[buffer] = aviPackets;
+        quads = aviPackets->quads;
         for (i = 0; i < 16; i++) {
             setPolyF4(quads);
             setSemiTrans(quads, 1);
             quads++;
         }
-        triangles = D_800BD078->triangles;
+        triangles = aviPackets->triangles;
         for (i = 0; i < 4; i++) {
             setPolyG3(triangles);
             setSemiTrans(triangles, 1);
             triangles++;
         }
-        textured = D_800BD078->textured;
+        textured = aviPackets->textured;
         for (i = 0; i < 12; i++) {
             setPolyFT4(textured);
             setSemiTrans(textured, 1);
             textured++;
         }
         for (i = 0; i < 64; i++) {
-            setLineF2(&D_800BD078->lines[i]);
-            setSemiTrans(&D_800BD078->lines[i], 1);
+            setLineF2(&aviPackets->lines[i]);
+            setSemiTrans(&aviPackets->lines[i], 1);
         }
         for (i = 0; i < 8; i++) {
-            setLineG2(&D_800BD078->gradients[i]);
-            setSemiTrans(&D_800BD078->gradients[i], 1);
+            setLineG2(&aviPackets->gradients[i]);
+            setSemiTrans(&aviPackets->gradients[i], 1);
         }
         for (i = 0; i < 1; i++) {
-            setLineG4(&D_800BD078->path[i]);
-            setSemiTrans(&D_800BD078->path[i], 1);
+            setLineG4(&aviPackets->path[i]);
+            setSemiTrans(&aviPackets->path[i], 1);
         }
         for (i = 0; i < 4; i++) {
-            arrow = &D_800BD078->arrows[i];
+            arrow = &aviPackets->arrows[i];
             setPolyFT3(arrow);
             arrow->r0 = 0x43;
             arrow->g0 = 0x13;
@@ -2363,19 +2366,19 @@ void func_80063AF0(void)
             if (i != 3)
                 CatPrim(arrow, arrow + 1);
         }
-        sprites = D_800BD078->sprites;
+        sprites = aviPackets->sprites;
         for (i = 0; i < 8; i++) {
             setSprt(sprites);
             setSemiTrans(sprites, 1);
             sprites->clut = 0x7F98;
             sprites++;
         }
-        setSprt(&D_800BD078->icon);
-        D_800BD078->icon.u0 = 0xEC;
-        D_800BD078->icon.v0 = 0x8C;
-        D_800BD078->icon.w = D_800BD078->icon.h = 20;
-        setSemiTrans(&D_800BD078->icon, 1);
-        SetDrawTPage(&D_800BD078->page, 0, 1, 0x36);
+        setSprt(&aviPackets->icon);
+        aviPackets->icon.u0 = 0xEC;
+        aviPackets->icon.v0 = 0x8C;
+        aviPackets->icon.w = aviPackets->icon.h = 20;
+        setSemiTrans(&aviPackets->icon, 1);
+        SetDrawTPage(&aviPackets->page, 0, 1, 0x36);
     }
 }
 
@@ -2413,7 +2416,7 @@ void func_80063E4C(Unk80063E4C *arg0)
 
 void func_80063F80(void)
 {
-    AviDisplay *p = D_800BD074;
+    AviDisplay *p = aviDisplay;
 
     p->icon = 0;
     p->sprites = 0;
@@ -2423,7 +2426,7 @@ void func_80063F80(void)
     p->textured = 0;
     p->triangles = 0;
     p->quads = 0;
-    D_800BD078 = p->buffers[D_800BCE60->f4];
+    aviPackets = p->buffers[D_800BCE60->f4];
 }
 
 int printf(const char *fmt, ...);
@@ -2433,35 +2436,35 @@ void func_80063FCC(void)
     u_long *ot = D_800BCE54->f10;
     s32 i;
 
-    if ((u32)D_800BD074->quads >= 16) {
-        printf("AVIPKT %d\n", D_800BD074->quads);
+    if ((u32)aviDisplay->quads >= 16) {
+        printf("AVIPKT %d\n", aviDisplay->quads);
     } else {
-        for (i = 0; i < D_800BD074->quads; i++) {
-            addPrim(ot, &D_800BD078->quads[i]);
+        for (i = 0; i < aviDisplay->quads; i++) {
+            addPrim(ot, &aviPackets->quads[i]);
         }
     }
-    for (i = 0; i < D_800BD074->triangles; i++) {
-        addPrim(ot, &D_800BD078->triangles[i]);
+    for (i = 0; i < aviDisplay->triangles; i++) {
+        addPrim(ot, &aviPackets->triangles[i]);
     }
-    for (i = 0; i < D_800BD074->textured; i++) {
-        addPrim(ot, &D_800BD078->textured[i]);
+    for (i = 0; i < aviDisplay->textured; i++) {
+        addPrim(ot, &aviPackets->textured[i]);
     }
-    for (i = 0; i < D_800BD074->lines; i++) {
-        addPrim(ot, &D_800BD078->lines[i]);
+    for (i = 0; i < aviDisplay->lines; i++) {
+        addPrim(ot, &aviPackets->lines[i]);
     }
-    for (i = 0; i < D_800BD074->gradients; i++) {
-        addPrim(ot, &D_800BD078->gradients[i]);
+    for (i = 0; i < aviDisplay->gradients; i++) {
+        addPrim(ot, &aviPackets->gradients[i]);
     }
-    for (i = 0; i < D_800BD074->path; i++) {
-        addPrim(ot, &D_800BD078->path[i]);
+    for (i = 0; i < aviDisplay->path; i++) {
+        addPrim(ot, &aviPackets->path[i]);
     }
-    for (i = 0; i < D_800BD074->sprites; i++) {
-        addPrim(ot, &D_800BD078->sprites[i]);
+    for (i = 0; i < aviDisplay->sprites; i++) {
+        addPrim(ot, &aviPackets->sprites[i]);
     }
-    if (D_800BD074->icon == 1) {
-        addPrim(ot, &D_800BD078->icon);
+    if (aviDisplay->icon == 1) {
+        addPrim(ot, &aviPackets->icon);
     }
-    addPrim(ot, &D_800BD078->page);
+    addPrim(ot, &aviPackets->page);
 }
 
 void func_80064400(Unk80063E4C *arg0, s32 arg1)
@@ -2508,14 +2511,14 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     MulMatrix2(&offset, &view);
     SetRotMatrix(&view);
     if (RotTransPers(&point, (int *)&screen, &depth, &flag) > 0) {
-        line = &D_800BD078->lines[D_800BD074->lines];
+        line = &aviPackets->lines[aviDisplay->lines];
         line->r0 = D_800C6D60.f8;
         line->g0 = D_800C6D60.f9;
         line->b0 = D_800C6D60.fA;
         line->x0 = screen.vx - 2;
         line->x1 = screen.vx + 2;
         line->y0 = line->y1 = screen.vy;
-        D_800BD074->lines++;
+        aviDisplay->lines++;
         line++;
         line->r0 = D_800C6D60.f8;
         line->g0 = D_800C6D60.f9;
@@ -2523,7 +2526,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
         line->x0 = line->x1 = screen.vx;
         line->y0 = screen.vy - 3;
         line->y1 = screen.vy;
-        D_800BD074->lines++;
+        aviDisplay->lines++;
     }
     return 0;
 }
@@ -2605,7 +2608,7 @@ void func_8006477C(s32 x, s32 y)
     face[3] = NormalClip(xy[1], xy[2], xy[3]);
     dim = 0x10;
     bright = 0x40;
-    tri = &D_800BD078->triangles[D_800BD074->triangles];
+    tri = &aviPackets->triangles[aviDisplay->triangles];
     if (face[0] > 0) {
         tri->r0 = 0;
         tri->g0 = dim;
@@ -2620,7 +2623,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&tri->x1 = xy[2];
         *(s32 *)&tri->x2 = xy[1];
         tri++;
-        D_800BD074->triangles++;
+        aviDisplay->triangles++;
     }
     if (face[1] > 0) {
         tri->r0 = 0;
@@ -2636,7 +2639,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&tri->x1 = xy[1];
         *(s32 *)&tri->x2 = xy[3];
         tri++;
-        D_800BD074->triangles++;
+        aviDisplay->triangles++;
     }
     if (face[2] > 0) {
         tri->r0 = 0;
@@ -2652,7 +2655,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&tri->x1 = xy[3];
         *(s32 *)&tri->x2 = xy[2];
         tri++;
-        D_800BD074->triangles++;
+        aviDisplay->triangles++;
     }
     if (face[3] > 0) {
         tri->r0 = 0;
@@ -2667,10 +2670,10 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&tri->x0 = xy[1];
         *(s32 *)&tri->x1 = xy[2];
         *(s32 *)&tri->x2 = xy[3];
-        D_800BD074->triangles++;
+        aviDisplay->triangles++;
     }
     dim = 0x18;
-    edge = &D_800BD078->gradients[D_800BD074->gradients];
+    edge = &aviPackets->gradients[aviDisplay->gradients];
     if ((face[0] >= 0) || (face[1] >= 0)) {
         edge->r0 = 0;
         edge->g0 = dim;
@@ -2681,7 +2684,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&edge->x0 = xy[0];
         *(s32 *)&edge->x1 = xy[1];
         edge++;
-        D_800BD074->gradients++;
+        aviDisplay->gradients++;
     }
     if ((face[0] >= 0) || (face[2] >= 0)) {
         edge->r0 = 0;
@@ -2693,7 +2696,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&edge->x0 = xy[0];
         *(s32 *)&edge->x1 = xy[2];
         edge++;
-        D_800BD074->gradients++;
+        aviDisplay->gradients++;
     }
     if ((face[1] >= 0) || (face[2] >= 0)) {
         edge->r0 = 0;
@@ -2705,7 +2708,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&edge->x0 = xy[0];
         *(s32 *)&edge->x1 = xy[3];
         edge++;
-        D_800BD074->gradients++;
+        aviDisplay->gradients++;
     }
     if ((face[0] >= 0) || (face[3] >= 0)) {
         edge->r0 = 0;
@@ -2717,7 +2720,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&edge->x0 = xy[1];
         *(s32 *)&edge->x1 = xy[2];
         edge++;
-        D_800BD074->gradients++;
+        aviDisplay->gradients++;
     }
     if ((face[1] >= 0) || (face[3] >= 0)) {
         edge->r0 = 0;
@@ -2729,7 +2732,7 @@ void func_8006477C(s32 x, s32 y)
         *(s32 *)&edge->x0 = xy[1];
         *(s32 *)&edge->x1 = xy[3];
         edge++;
-        D_800BD074->gradients++;
+        aviDisplay->gradients++;
     }
     if ((face[2] >= 0) || (face[3] >= 0)) {
         edge->r0 = 0;
@@ -2740,13 +2743,13 @@ void func_8006477C(s32 x, s32 y)
         edge->b1 = 0;
         *(s32 *)&edge->x0 = xy[2];
         *(s32 *)&edge->x1 = xy[3];
-        D_800BD074->gradients++;
+        aviDisplay->gradients++;
     }
 }
 
 void drawHorizonLines(s32 arg0)
 {
-    LINE_F2 *line = &D_800BD078->lines[D_800BD074->lines];
+    LINE_F2 *line = &aviPackets->lines[aviDisplay->lines];
     u8 r = D_800C6D60.f8 >> 1;
     u8 g = D_800C6D60.f9 >> 1;
     u8 b = D_800C6D60.fA >> 1;
@@ -2757,7 +2760,7 @@ void drawHorizonLines(s32 arg0)
     line->x0 = 0;
     line->x1 = 60;
     line->y0 = line->y1 = 120;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
 
     line->r0 = r;
@@ -2766,7 +2769,7 @@ void drawHorizonLines(s32 arg0)
     line->x0 = 260;
     line->x1 = 290;
     line->y0 = line->y1 = 120;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
 
     line->r0 = r;
@@ -2775,7 +2778,7 @@ void drawHorizonLines(s32 arg0)
     line->x0 = 314;
     line->x1 = 320;
     line->y0 = line->y1 = 120;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
 }
 
 s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
@@ -2803,7 +2806,7 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     SetRotMatrix(&rotation);
     rotation.t[0] = rotation.t[1] = rotation.t[2] = 0;
     SetTransMatrix(&rotation);
-    line = &D_800BD078->lines[D_800BD074->lines];
+    line = &aviPackets->lines[aviDisplay->lines];
     i = -4;
     angles->vx = (pitch / 227 + i) * 227;
     for (; i < 5; i++) {
@@ -2840,7 +2843,7 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
             line->g0 = g;
             line->b0 = b;
             line++;
-            D_800BD074->lines++;
+            aviDisplay->lines++;
         }
         v[0].vx = -v[0].vx;
         v[1].vx = -v[1].vx;
@@ -2851,7 +2854,7 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
             line->g0 = g;
             line->b0 = b;
             line++;
-            D_800BD074->lines++;
+            aviDisplay->lines++;
         }
         angles->vx += 227;
     }
@@ -2872,7 +2875,7 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
         line->g0 = D_800C6D60.f9;
         line->b0 = D_800C6D60.fA;
         line++;
-        D_800BD074->lines++;
+        aviDisplay->lines++;
     }
     first = flag;
     left = *label;
@@ -2884,30 +2887,30 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
         line->r0 = D_800C6D60.f8;
         line->g0 = D_800C6D60.f9;
         line->b0 = D_800C6D60.fA;
-        D_800BD074->lines++;
+        aviDisplay->lines++;
     }
     first |= flag;
     right = *label;
     if (!(first & 0x80000000)) {
-        digit = &D_800BD078->sprites[D_800BD074->sprites];
+        digit = &aviPackets->sprites[aviDisplay->sprites];
         degrees = pitch * 360 / 16384;
         if (degrees < 0) {
             func_8003B7B0(-1, left.vx - 9, left.vy - 3, 3, digit++, D_800C6D60.f11);
-            D_800BD074->sprites++;
+            aviDisplay->sprites++;
             func_8003B7B0(-1, right.vx - 9, right.vy - 3, 3, digit++, D_800C6D60.f11);
-            D_800BD074->sprites++;
+            aviDisplay->sprites++;
             degrees = -degrees;
         }
         value = (degrees / 10) % 10;
         func_8003B7B0(value, left.vx - 4, left.vy - 3, 3, digit++, D_800C6D60.f11);
-        D_800BD074->sprites++;
+        aviDisplay->sprites++;
         func_8003B7B0(value, right.vx - 4, right.vy - 3, 3, digit++, D_800C6D60.f11);
-        D_800BD074->sprites++;
+        aviDisplay->sprites++;
         value = degrees % 10;
         func_8003B7B0(value, left.vx + 1, left.vy - 3, 3, digit++, D_800C6D60.f11);
-        D_800BD074->sprites++;
+        aviDisplay->sprites++;
         func_8003B7B0(value, right.vx + 1, right.vy - 3, 3, digit, D_800C6D60.f11);
-        D_800BD074->sprites++;
+        aviDisplay->sprites++;
     }
     return 0;
 }
@@ -2939,13 +2942,13 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
         if (flag < 0) {
             *prev = *next;
         } else {
-            line = &D_800BD078->lines[D_800BD074->lines];
+            line = &aviPackets->lines[aviDisplay->lines];
             line->r0 = D_800C6D60.f8;
             line->g0 = D_800C6D60.f9;
             line->b0 = D_800C6D60.fA;
             *(s32 *)&line->x0 = *(s32 *)prev;
             *(s32 *)&line->x1 = *(s32 *)next;
-            D_800BD074->lines++;
+            aviDisplay->lines++;
             *prev = *next;
             func_800657B0(ctx, angle);
         }
@@ -3022,10 +3025,10 @@ s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
         RotTransPers3(v, v + 1, v + 2, xy, xy + 1, xy + 2, &depth, &flag);
         RotTransPers3(v + 3, v + 4, v + 5, xy + 3, xy + 4, xy + 5, &depth, &flag);
 
-        poly = &D_800BD078->textured[D_800BD074->textured];
+        poly = &aviPackets->textured[aviDisplay->textured];
         COMPASS_QUAD(0, 1, 3, 4, 0);
         poly++;
-        D_800BD074->textured++;
+        aviDisplay->textured++;
         COMPASS_QUAD(1, 2, 4, 5, 1);
     } else {
         x0 = angleSinTable[(angle - 128) & 0x3FFF] >> 3;
@@ -3050,10 +3053,10 @@ s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
         RotTransPers3(v, v + 1, v + 2, xy, xy + 1, xy + 2, &depth, &flag);
         RotTransPers(v + 3, xy + 3, &depth, &flag);
 
-        poly = &D_800BD078->textured[D_800BD074->textured];
+        poly = &aviPackets->textured[aviDisplay->textured];
         COMPASS_QUAD(0, 1, 2, 3, 0);
     }
-    return ++D_800BD074->textured;
+    return ++aviDisplay->textured;
 }
 
 #undef COMPASS_QUAD
@@ -3124,7 +3127,7 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
     r = D_800C6D60.f8 >> 2;
     g = D_800C6D60.f9 >> 2;
     b = D_800C6D60.fA >> 2;
-    line = &D_800BD078->path[D_800BD074->path];
+    line = &aviPackets->path[aviDisplay->path];
     line->r0 = r;
     line->g0 = g;
     line->b0 = b;
@@ -3141,7 +3144,7 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
     *(s32 *)&line->x1 = *(s32 *)&scratch.xy[0];
     *(s32 *)&line->x2 = *(s32 *)&scratch.xy[2];
     *(s32 *)&line->x3 = *(s32 *)&scratch.xy[1];
-    D_800BD074->path++;
+    aviDisplay->path++;
     return 0;
 }
 
@@ -3156,7 +3159,7 @@ void drawSightCorners(Unk80063E4C *ctx, s32 unused)
         radius = func_800A70E8();
         angle = ctx->f20 & 0x3FFF;
         radius = (radius * angleSinTable[angle]) / angleSinTable[angle + 0x1000];
-        base = D_800BD078;
+        base = aviPackets;
         offset = (radius * 3) >> 2;
         x = p->sightCenter.vx - offset;
         y = p->sightCenter.vy - offset;
@@ -3196,8 +3199,6 @@ void drawSightCorners(Unk80063E4C *ctx, s32 unused)
     }
 }
 
-/* The index of the newest of the 32 saved points, and of the one drawn. */
-u8 D_800BD070[2];
 extern VECTOR predictedPositions[32];
 extern s32 D_800C6EC8[];
 
@@ -3228,13 +3229,13 @@ int func_800662B4(void)
     ahead.vz = 0x1580000;
     ApplyRotMatrixLV(&ahead, &out);
     if (~D_800BCE60->f0 & 0x20000000) {
-        D_800BD070[0]++;
+        savedPointIndices[0]++;
     }
-    if (D_800BD070[0] >= 32) {
-        D_800BD070[0] = 0;
+    if (savedPointIndices[0] >= 32) {
+        savedPointIndices[0] = 0;
     }
     points = predictedPositions;
-    newest = D_800BD070[0];
+    newest = savedPointIndices[0];
     pt = points + newest;
     pt->vx = obj->f8.vx + out.vx + (obj->f38.vx << 5);
     pt->vy = obj->f8.vy + out.vy + (obj->f38.vy << 5);
@@ -3252,11 +3253,11 @@ int func_800662B4(void)
     {
         Unk800BCE54_28 *view = D_800BCE54->f28;
 
-        D_800BD070[1] = (newest - back) & 31;
+        savedPointIndices[1] = (newest - back) & 31;
         func_800308F0((SVECTOR *)((char *)view + 0x14), &m);
     }
     m.t[0] = m.t[1] = m.t[2] = 0;
-    shown = points + D_800BD070[1];
+    shown = points + savedPointIndices[1];
     sv.vx = (shown->vx - D_800BCE54->f28->f4) >> 12;
     sv.vy = (shown->vy - D_800BCE54->f28->f8) >> 12;
     sv.vz = (shown->vz - D_800BCE54->f28->fC) >> 12;
@@ -3267,14 +3268,14 @@ int func_800662B4(void)
         return 0;
     }
     if (target->f0 & 0x20) {
-        icon = &D_800BD078->icon;
+        icon = &aviPackets->icon;
         icon->r0 = D_800C6D60.fB;
         icon->g0 = D_800C6D60.fC;
         icon->b0 = D_800C6D60.fD;
         icon->clut = row + 0x7E18;
         icon->x0 = ((DVECTOR *)sxy)->vx - 10;
         icon->y0 = ((DVECTOR *)sxy)->vy - 10;
-        D_800BD074->icon++;
+        aviDisplay->icon++;
     }
 }
 
@@ -3320,7 +3321,7 @@ void func_80066590(Unk80063E4C *ctx)
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTransPers(&point, (s32 *)&screen, &depth, &flag);
-    line = &D_800BD078->lines[D_800BD074->lines];
+    line = &aviPackets->lines[aviDisplay->lines];
     line->r0 = D_800C6D60.f8;
     line->g0 = D_800C6D60.f9;
     line->b0 = D_800C6D60.fA;
@@ -3328,7 +3329,7 @@ void func_80066590(Unk80063E4C *ctx)
     line->y0 = screen.vy - 10;
     line->x1 = screen.vx + 10;
     line->y1 = screen.vy + 10;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
     line->r0 = D_800C6D60.f8;
     line->g0 = D_800C6D60.f9;
@@ -3337,7 +3338,7 @@ void func_80066590(Unk80063E4C *ctx)
     line->y0 = screen.vy + 10;
     line->x1 = screen.vx + 10;
     line->y1 = screen.vy - 10;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
     line->r0 = D_800C6D60.f8;
     line->g0 = D_800C6D60.f9;
@@ -3346,7 +3347,7 @@ void func_80066590(Unk80063E4C *ctx)
     line->y0 = screen.vy - 6;
     line->x1 = screen.vx + 6;
     line->y1 = screen.vy;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
     line->r0 = D_800C6D60.f8;
     line->g0 = D_800C6D60.f9;
@@ -3355,7 +3356,7 @@ void func_80066590(Unk80063E4C *ctx)
     line->y0 = screen.vy;
     line->x1 = screen.vx;
     line->y1 = screen.vy + 6;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
     line->r0 = D_800C6D60.f8;
     line->g0 = D_800C6D60.f9;
@@ -3364,7 +3365,7 @@ void func_80066590(Unk80063E4C *ctx)
     line->y0 = screen.vy + 6;
     line->x1 = screen.vx - 6;
     line->y1 = screen.vy;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
     line++;
     line->r0 = D_800C6D60.f8;
     line->g0 = D_800C6D60.f9;
@@ -3373,7 +3374,7 @@ void func_80066590(Unk80063E4C *ctx)
     line->y0 = screen.vy;
     line->x1 = screen.vx;
     line->y1 = screen.vy - 6;
-    D_800BD074->lines++;
+    aviDisplay->lines++;
 }
 
 int func_80066A74(int a0, int a1)

@@ -22,7 +22,7 @@ _Static_assert(__builtin_offsetof(Unk800BD080, f1548) == 0x1548, "active effects
 Unk800BD050 *D_800BD050;
 Unk800BCDA0 *D_800BCDA0;
 Unk800BD054 *D_800BD054;
-s32 D_800BD058;
+static s32 D_800BD058;
 
 MovieRequest *D_800BD044;
 Unk800BCD8C *D_800BCD8C;
@@ -1135,7 +1135,7 @@ int restoreMenuStreamStrip(void)
     return 1;
 }
 
-u8 savedPoseUses;
+static u8 savedPoseUses;
 
 void resetSavedPose(void)
 {
@@ -2261,7 +2261,7 @@ void func_8005E178(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
     addPrim(arg1, &arg2->page);
 }
 
-Unk8005E178 **D_800BD060;
+static Unk8005E178 **flightHudSlots;
 
 void func_8005E2C0(void)
 {
@@ -2269,10 +2269,10 @@ void func_8005E2C0(void)
     Unk8005E178 *packets;
     Unk8005E178 **slot;
 
-    D_800BD060 = func_80027410(2 * sizeof(*D_800BD060));
+    flightHudSlots = func_80027410(2 * sizeof(*flightHudSlots));
     for (i = 0; i < 2; i++) {
         packets = func_80027410(sizeof(*packets));
-        slot = D_800BD060 + i;
+        slot = flightHudSlots + i;
         *slot = packets;
         func_8005E10C(packets);
     }
@@ -2299,7 +2299,7 @@ void drawFlightHud(Unk80063E4C *p)
     h.r = D_800C6D60.fB;
     h.g = D_800C6D60.fC;
     h.b = D_800C6D60.fD;
-    slot = D_800BD060;
+    slot = flightHudSlots;
     slot += D_800BCE60->f4;
     func_8005E178(&h, D_800BCE54->f10, *slot);
 }

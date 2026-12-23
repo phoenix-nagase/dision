@@ -2623,6 +2623,11 @@ are 0x23C bytes apart. The first word gives a byte offset, rounded down
 to a whole word for the secondary payload. Commands begin at byte four.
 Stages 0x25 and 0x4B skip that secondary payload.
 
+The frame count and current index at 800BCF88 and 800BCF8A are signed
+halfwords. The poll count at 800BCF8C is a separate word. Switching to
+frame processing resets the index and poll count. The next chunk supplies
+its own frame count.
+
 At `8008F950`, the GPU chain starts with a mask command followed by two
 six-word packets at x = 0 and 256. Each draws a 256 by 240 strip. When
 given an offset, the routine brackets the pair with draw-offset commands.
@@ -3542,3 +3547,16 @@ It submits both packets without changing the second packet's 64 signed
 scale coefficients at 800BBB3C. Keep the matrices independent across
 calls. The 15 words starting at 800BBBC4 hold hardware addresses.
 A host implementation needs register accessors for those targets.
+
+
+## Resident display state
+
+The two bytes at 800BD070 select the newest saved point and the one
+to draw in a 32-entry ring. The draw index wraps with a mask of 31.
+The display pointer at 800BD074 owns two packet buffers. The pointer at
+800BD078 selects one of them. Preserve these as distinct variables
+when replacing the console's 32-bit addresses with native pointers.
+
+The flight HUD separately allocates a two-pointer table at runtime.
+800BD060 holds the address of that table. The byte at 800BD05C counts
+saved pose uses. The three intervening bytes have no established use.

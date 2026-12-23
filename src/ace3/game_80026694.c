@@ -22,7 +22,7 @@ _Static_assert(sizeof(textQueueStorage) == 0xE68, "text and digit storage");
 _Static_assert(sizeof(TextQueue) == 0xE24, "glyph queue extent");
 #endif
 extern Unk800B01D4 D_800B01D4[];
-u32 textCursor;
+static u32 textCursor;
 
 int printf(const char *fmt, ...);
 
