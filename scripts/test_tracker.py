@@ -33,6 +33,8 @@ class TrackerTest(unittest.TestCase):
         # The two CD state units end in adjacent mode and command bytes.
         # Their trailing two bytes per image are linker alignment.
         for program in ("main", "ace3"):
+            self.assertEqual(data[program + "/libc2_putchar"], 8)
+            self.assertEqual(data[program + "/libetc_intr"], 48)
             self.assertEqual(data[program + "/cd_state"], 30)
             self.assertEqual(bss[program + "/gpu_clear"], 36)
             self.assertEqual(bss[program + "/gpu_restore"], 16)

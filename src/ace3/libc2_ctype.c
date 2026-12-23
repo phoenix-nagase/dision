@@ -1,11 +1,10 @@
 #include "common.h"
-
-extern unsigned char D_800BCA55[];
+#include "psyq/ctype.h"
 
 int toupper(int c)
 {
     signed char x = c;
-    if (D_800BCA55[(unsigned char)x] & 2)
+    if (asciiFlags[(unsigned char)x] & ASCII_LOWER)
         x = c - 0x20;
     return x;
 }
@@ -13,7 +12,7 @@ int toupper(int c)
 int tolower(int c)
 {
     signed char x = c;
-    if (D_800BCA55[(unsigned char)x] & 1)
+    if (asciiFlags[(unsigned char)x] & ASCII_UPPER)
         x = c + 0x20;
     return x;
 }

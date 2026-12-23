@@ -8,7 +8,7 @@ main/game_801233E8	.rodata	80120038	10504	80122258	80122458	boot upload
 main/game_801233E8	.rodata	80120038	10504	80122468	80122488	boot upload
 main/game_801233E8	.rodata	80120038	10504	80122488	80122908	boot upload
 main/data/16618.data	.data	80136618	378816	80136618	80192DD8	boot VAB
-ace3/data/ABAA8.data	.data	800BBAA8	4172	800BBC34	800BCA41	LIBPRESS compressed VLC table
+ace3/data/ABAA8.data	.data	800BBAA8	4156	800BBC34	800BCA41	LIBPRESS compressed VLC table
 ovl1/data/10E80.data	.data	800DCE68	1056	800DCE68	800DD27C	draw scripts
 ovl2/data/3FBC8.data	.data	8010BBB0	10672	8010BBF0	8010E554	draw scripts
 ovl2/data/42D30.data	.data	8010ED18	10608	8010ED18	8011167C	draw scripts

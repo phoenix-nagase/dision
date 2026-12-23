@@ -12,10 +12,10 @@ void ResetEntryInt(void);
 unsigned short SetIntrMask(unsigned short value);
 void VSyncCallbacks(void);
 extern IntrEnv intrEnv;
-extern void (**D_80194628)(void);   /* intr_callbacks_ptr */
-extern volatile unsigned int *D_80194634;   /* intr_dpcr_reg */
-extern volatile unsigned short *D_80194630;   /* intr_i_mask_reg */
-extern volatile unsigned short *D_8019462C;   /* intr_i_stat_reg */
+extern const char intrRevision[];
+InterruptHandler func_8012CD84(int channel, InterruptHandler handler);   /* setIntr */
+IntrEnv *func_8012CECC(void);   /* stopIntr */
+IntrEnv *func_8012CF6C(void);   /* restartIntr */
 void func_8012CFE4(int *p, int n);   /* intr_memclr */
 int setjmp(int *);
 IntrEnv *func_8012CADC(void);   /* startIntr */
@@ -23,37 +23,42 @@ DmaSetter startIntrDMA(void);
 void *startIntrVSync(void);
 void func_8012CBB4(void);   /* trapIntr */
 
+IntrDispatch intrDispatch = {
+    intrRevision, 0, func_8012CD84, func_8012CADC,
+    func_8012CECC, 0, func_8012CF6C, &intrEnv
+};
+IntrDispatch *intrDispatchPtr = &intrDispatch;
+volatile unsigned short *intrIStat = (volatile unsigned short *)0x1F801070;
+volatile unsigned short *intrIMask = (volatile unsigned short *)0x1F801074;
+volatile unsigned int *intrDpcr = (volatile unsigned int *)0x1F8010F0;
+
 int ResetCallback(void) {
-    return (int)((IntrEnv *(*)(void))D_80194628[3])();
+    return (int)intrDispatchPtr->start();
 }
 
 /* Slot 2 returns the previous handler, used for interrupt chaining. */
 InterruptHandler InterruptCallback(int channel, InterruptHandler handler) {
-    return ((InterruptSetter)D_80194628[2])(channel, handler);
+    return intrDispatchPtr->setIntr(channel, handler);
 }
 
-/* Its five call sites all set two argument registers, so the arguments are
-   forwarded explicitly here. The other entries in this family are left taking
-   none: their call sites disagree about arity, which is what a thunk relying on
-   register pass-through looks like. */
 DmaHandler DMACallback(int channel, DmaHandler handler) {
-    return ((DmaSetter)D_80194628[1])(channel, handler);
+    return intrDispatchPtr->setDma(channel, handler);
 }
 
 int VSyncCallback(void(*a)(void)) {
-    return ((int (*)(int, unsigned int))D_80194628[5])(4, (unsigned int)a);
+    return ((int (*)(int, unsigned int))intrDispatchPtr->vsync)(4, (unsigned int)a);
 }
 
 void VSyncCallbacks(void) {
-    D_80194628[5]();
+    ((void (*)(void))intrDispatchPtr->vsync)();
 }
 
 int StopCallback(void) {
-    return (int)((IntrEnv *(*)(void))D_80194628[4])();
+    return (int)intrDispatchPtr->stop();
 }
 
 int RestartCallback(void) {
-    return (int)((IntrEnv *(*)(void))D_80194628[6])();
+    return (int)intrDispatchPtr->restart();
 }
 
 int CheckCallback(void) {
@@ -61,14 +66,14 @@ int CheckCallback(void) {
 }
 
 unsigned short GetIntrMask(void) {
-    return *D_80194630;
+    return *intrIMask;
 }
 
 unsigned short SetIntrMask(unsigned short value) {
     unsigned short previous;
 
-    previous = *D_80194630;
-    *D_80194630 = value;
+    previous = *intrIMask;
+    *intrIMask = value;
     return previous;
 }
 
@@ -78,8 +83,8 @@ IntrEnv *func_8012CADC(void)
     if (intrEnv.started)
         return 0;
 
-    *D_8019462C = *D_80194630 = 0;
-    *D_80194634 = 0x33333333;
+    *intrIStat = *intrIMask = 0;
+    *intrDpcr = 0x33333333;
 
     func_8012CFE4((int *)&intrEnv, sizeof(intrEnv) / sizeof(int));
     if (setjmp(intrEnv.jmpbuf))
@@ -89,9 +94,9 @@ IntrEnv *func_8012CADC(void)
     HookEntryInt(intrEnv.jmpbuf);
 
     intrEnv.started = 1;
-    D_80194628[5] = (void (*)(void))startIntrVSync();
-    D_80194628[1] = (void (*)(void))startIntrDMA();
-        ((void (*)())_96_remove)((void *)D_80194628);
+    intrDispatchPtr->vsync = startIntrVSync();
+    intrDispatchPtr->setDma = startIntrDMA();
+    ((void (*)())_96_remove)((void *)intrDispatchPtr);
     ExitCriticalSection();
 
     return &intrEnv;
@@ -108,10 +113,10 @@ IntrEnv *func_8012CECC(void) {
         return 0;
 
     EnterCriticalSection();
-    intrEnv.saveMask = *D_80194630;
-    intrEnv.savePcr = *D_80194634;
-    *D_8019462C = *D_80194630 = 0;
-    *D_80194634 &= 0x77777777;
+    intrEnv.saveMask = *intrIMask;
+    intrEnv.savePcr = *intrDpcr;
+    *intrIStat = *intrIMask = 0;
+    *intrDpcr &= 0x77777777;
     ResetEntryInt();
     intrEnv.started = 0;
     return &intrEnv;
@@ -125,8 +130,8 @@ IntrEnv *func_8012CF6C(void) {
 
     HookEntryInt(intrEnv.jmpbuf);
     intrEnv.started = 1;
-    *D_80194630 = intrEnv.saveMask;
-    *D_80194634 = intrEnv.savePcr;
+    *intrIMask = intrEnv.saveMask;
+    *intrDpcr = intrEnv.savePcr;
     ExitCriticalSection();
     return &intrEnv;
 }

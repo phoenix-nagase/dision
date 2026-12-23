@@ -265,6 +265,23 @@ flag to clear after exactly `0x100000` busy reads.
 | Cached directories | 801CBCA8 | 800C84F8 | 5,632 |
 | Shared ISO scratch sector | 801CD2A8 | 800C9AF8 | 2,048 |
 
+The console column and pending byte count are separate zero-initialized
+32-bit words at 80193108 and 8019310C in boot, 800BCAE4 and 800BCAE8 in
+ACE3. Flushing clears only the pending count.
+
+The 128 ASCII flags start at 80193079 and 800BCA55. Uppercase letters
+use 0x01 and lowercase letters use 0x02. A through F and a through f
+also set 0x40. Decimal digits use 0x04. Bytes 9 through 13 use 0x08,
+space uses 0x18 and punctuation uses 0x10. Other controls and DEL use
+0x20. The console mask 0x97 advances the column for ASCII 32 through 126.
+
+Both SDK `prnt` copies check for ASCII before testing digit flags. The
+game formatter at 80028074 indexes directly while reading width and
+precision. Like the case converters and console output, it can read
+past the table. For example, index 0x8F reads the low byte of the live
+column. On a host, bound ASCII lookups or emulate these reads through
+guest memory. A fixed 256-byte classification table loses that behavior.
+
 The console flushes to file descriptor 1 before appending byte 33.
 A tab emits at least one space and advances to the next multiple of eight.
 A newline emits CR then LF and resets the column. Both `putchar` and
@@ -3401,3 +3418,18 @@ model. The scratchpad starts with the ordering table and packet cursor.
 In overlay 2 the call to 8002D3F4 reads graphics state offsets 8 and 274,
 then reloads the state pointer to store the returned cursor. These fields
 are 32-bit guest addresses. Host code must translate them before use.
+
+## Interrupt dispatch and forward ordering tables
+
+The interrupt dispatch records at 80194608 and 800B6114 each contain
+eight words. The active record pointer follows, then pointers to I_STAT,
+I_MASK and DPCR. Startup fills in the DMA and vertical sync entries.
+The latter is used both with a selector and handler and as a no-argument
+call. Keep those two call sites distinct when adapting the SDK to a host.
+
+ClearOTag expects a positive length. It clears the length byte and links
+each tag forward to the next one, then links the last tag to a shared
+four-word command packet and returns that last tag. With one entry it
+writes only the terminal link in the caller's table. All links contain
+24-bit GPU addresses. At debug level two or higher the routine calls the
+printf slot before advancing the table pointer.

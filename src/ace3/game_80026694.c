@@ -1,3 +1,4 @@
+#include "psyq/ctype.h"
 #include "common.h"
 #include "psyq/string.h"
 #include "ace3/structs.h"
@@ -910,12 +911,11 @@ s32 func_80027E80(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 p
     return fieldWidth >= width ? fieldWidth : width;
 }
 
-extern u8 D_800BCA55[];
 extern char D_800BCB9C[];
 unsigned char *memchr(unsigned char *, int, int);
 
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])
-#define ISDIGIT(c) (D_800BCA55[c] & 4)
+#define ISDIGIT(c) (asciiFlags[c] & ASCII_DIGIT)
 
 s32 func_80028074(char *fmt0, void *ap, void *st)
 {
