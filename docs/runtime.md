@@ -3499,6 +3499,24 @@ and 800CA308 respectively. Each reserves a tag and up to eight command
 words. A separate four-word packet at offset 0x28 restores the drawing
 area and offset. The intervening word has no established owner.
 
+For clears, clamp width and height in the supplied RECT to the range
+from zero through the corresponding GPU dimension minus one. If both
+x and the clamped width are multiples of 64, GP0 command 02 fills VRAM
+directly. Otherwise command 60 draws a rectangle with temporary drawing
+bounds and a zero offset. The linked packet restores the saved settings.
+
+`SetDrawEnv` builds six command words, plus three for an enabled
+background. It always draws the background with command 60 and subtracts
+the drawing offset from the upper left corner. The internal builders at
+80126DE4 and 800A91D8 use the same alignment test as the clear routines
+and keep the original coordinates for command 02. Both builders clip
+a copy of the dimensions when building a background.
+
+For a host implementation, pack each coordinate pair and dimension pair
+as two little-endian halfwords. Compare signed dimensions before packing.
+Keep the low 24 bits of the packet link when updating the word count.
+Use a guest address for the link to the restore packet.
+
 ## Resident calls from overlays
 
 The movie request at 8011C260 passes the fields at CC, D4 and D0 in
