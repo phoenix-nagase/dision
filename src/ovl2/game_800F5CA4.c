@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/string.h"
+#include "ovl2/debrief.h"
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
@@ -402,9 +403,6 @@ extern void func_800F59B4(void);
 extern int func_800F5A24(void);
 extern int drawDebriefTrail(int);
 extern u8 menuStreamChoices[240][2];
-/* "PERFORMANCE RATING", then a byte that is not zero and other strings: it
- * stays in the asm rodata included after the function. */
-extern char D_800CD230[];
 
 /* Step of the debriefing screen: run the current phase, start the result
  * stream at phase 7, draw the panels, and leave on a button. */
@@ -464,7 +462,7 @@ int func_800F6848(void)
     func_800F33A8(0x14, 0x29);
     func_800F4AE0("DEBRIEFING");
     func_800F33A8(0x8B, 0x157);
-    func_800F4AE0(D_800CD230);
+    func_800F4AE0(D_800CD230.rating);
     func_800F59B4();
     if (OVL2_CX->f12C != 0 && (OVL2_CX->f128 & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
         func_800DEDF0(2, 0);
