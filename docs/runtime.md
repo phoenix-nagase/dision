@@ -3643,3 +3643,32 @@ At 800AB330 the packet decoder selects among 16 debug labels. At
 graphics debug level 2 each supported case prints its label. Preserve
 the trailing spaces. An unsupported type has its own format at
 800253A0. The diagnostic strings do not form a packet dispatch table.
+
+## Pausing and resuming video decoding
+
+`DecDCTvlcSize2` stores the limit in halfwords at 800BBC04. Values above
+one specify a word count, so the stored limit is twice that argument.
+Smaller values select 0xFFFFFF. The per-call budget and the output end
+derived from the frame header are independent.
+
+A return of 1 from `DecDCTvlc2` means the decoder paused after a DC
+coefficient. At 800BBC08 it saves the next input and output addresses,
+the bit window and offset, the shifted quantization bits, block phase
+and three DC predictors. The output end at 800BBC2C survives the pause.
+With null input the next call restores that state and continues at the
+first AC lookup. Preserve the buffers across calls. The lookup table
+must still be supplied. This single shared save area cannot hold two
+suspended streams.
+
+## Boot MIDI callback slots
+
+The sequence reader at 8012E428 uses the first five words of
+`SsFCALL` at 801CDAA8. The first two arguments are signed 16-bit
+sequence and track numbers. Note-on adds two bytes, program change
+adds one, and pitch bend adds none. The meta and control callbacks
+each take one extra byte. Use a matching function type at each call.
+
+The 0x94-byte SDK layout has four leading callbacks, 13 control slots
+and 20 data entry slots. Only the first control slot is observed here.
+The other 32 slots are represented as guest addresses. Their target
+functions and runtime use remain unknown.

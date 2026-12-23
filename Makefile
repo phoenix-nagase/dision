@@ -146,7 +146,7 @@ split: $(CONFIG)
 # guess until one of its units matches.
 $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
-ACE3_G0 := gpu_clear gpu_restore cd_state mission_groups actor_motion actor_shuffle actor_presets gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma iso_state pad_dispatch pad_serial pad_reply pad_steps gpu_ports mdec_ports mdec_tables cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
+ACE3_G0 := gpu_clear gpu_restore cd_state mission_groups actor_motion actor_shuffle actor_presets gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma iso_state pad_dispatch pad_serial pad_reply pad_steps gpu_ports mdec_ports mdec_tables vlc_state cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libgte_reg10 libgte_reg12 libgte_smp_02 libgte_smp_04 \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
            libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
@@ -174,7 +174,7 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 # Choose by object. For example, VSync matches GCC 2.7.2-psx, while
 # the LIBC2 comparison routines need the CDK build below.
 # These units own their tentative definitions in BSS.
-SDK_STORAGE := gpu_clear ace3/gpu_clear gpu_restore ace3/gpu_restore ace3/card_return ace3/gpu_cursors cd_results ace3/cd_results ace3/card_format_state ace3/card_frame ace3/game_rand voice_selection vab_tables vab_tones vab_selection voice_masks voice_key_off boot_reverb sequence_state sequence_limits sound_rows pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
+SDK_STORAGE := gpu_clear ace3/gpu_clear gpu_restore ace3/gpu_restore ace3/card_return ace3/gpu_cursors cd_results ace3/cd_results ace3/card_format_state ace3/card_frame ace3/game_rand voice_selection vab_tables vab_tones vab_selection voice_masks voice_key_off boot_reverb midi_callbacks sequence_state sequence_limits sound_rows pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
                spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux pad_cursor ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer vab_count libsnd_ssinit gpu_control gpu_queue iso_cache ace3/gpu_control ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
 ACE3_STORAGE := game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request stream_image_rects stream_image_sources profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports

@@ -402,6 +402,8 @@ segments:
       - [0xABBBC, data]
       - [0xABBC4, .data, mdec_ports]
       - [0xABC00, data]
+      - [0xABC04, .data, vlc_state]
+      - [0xABC30, data]
       - [0xACAE4, .data, libc2_putchar]
       - [0xACAEC, data]
       - [0xACAF4, .data, libc2_sprintf]
