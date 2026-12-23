@@ -17,7 +17,7 @@ extern int func_80027478(int);
 extern int func_8011C05C(int, int, int, unsigned int, short, short, short, short, short, short, short, short);
 extern void func_8011C260(void);
 extern int func_8011C2F0(int);
-extern int func_8011CB5C(int);
+extern int drawMovieFrame(int);
 extern int func_8011C2B4(void);
 extern int func_8011C2D8(void);
 
@@ -48,7 +48,7 @@ int func_8011BD94(void)
     case 2:
         if (D_800BCE60->input.fC & 0x40)
             D_800BD054->fA0 = 1;
-        if (func_8011CB5C(0))
+        if (drawMovieFrame(0))
             ovl3Display->state = 3;
         break;
     case 3:
@@ -368,7 +368,168 @@ int func_8011C39C(struct S_800BD054 *s)
     return 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011CB5C);
+extern u_long *func_8011D8F4(St_8011B328 *, u_long *, u_long *);
+extern u_long *drawScrollingPictures(Ovl3Records *, u_long *, u_long *);
+
+#define MOVIE_GREY(g) (0x66000000 | ((g) << 16) | ((g) << 8) | (g))
+
+/* Insert the sprite first so the page command runs before it. Leave p
+ * on the two-word page command. Each pair of shorts packs into one word. */
+#define LINK_MOVIE_SPRITE(p, sprite, x, y, width, h, u, v, clut, mode) \
+    *(u_long *)&(sprite)->x0 = ((u32)(y) << 16) | (x); \
+    *(u_long *)&(sprite)->u0 = ((u32)(clut) << 16) | ((v) << 8) | (u); \
+    *(u_long *)&(sprite)->w = ((u32)(h) << 16) | (width); \
+    (sprite)->tag = *ovl3Display->curOt | 0x04000000; \
+    *ovl3Display->curOt = (u_long)(sprite) << 8 >> 8; \
+    (p) += 5; \
+    setlen(p, 1); \
+    (p)[1] = (mode); \
+    addPrim(ovl3Display->curOt, p)
+
+/* Pictures 336 and 337 share a palette and fade together. */
+#define DRAW_MOVIE_PICTURE(index, color) \
+    sprite = (SPRT *)p; \
+    x = ovl3Display->records.x[index]; \
+    y = ovl3Display->records.y[index]; \
+    w = ovl3Display->records.w[index]; \
+    h = ovl3Display->records.h[index]; \
+    clut = getClut(320, 480); \
+    u = ovl3Display->records.u[index]; \
+    v = ovl3Display->records.v[index]; \
+    tpage = ovl3Display->records.tpage[index]; \
+    p[1] = (color); \
+    LINK_MOVIE_SPRITE(p, sprite, x, y, w, h, u, v, clut, 0xE1000200 | (tpage & 0x9FF)); \
+    p += 2
+
+int drawMovieFrame(int unused)
+{
+    u_long *base;
+    Unk800BD054 *stream;
+
+    if (D_800BD054->f0 != 0) {
+        if (D_800BD054->f0 == 1) {
+            D_800BD054->f9F ^= 1;
+            D_800BD054->f8++;
+        } else {
+            D_800BD054->f9F = 0;
+            D_800BD054->f8 = 0;
+            D_800BD054->f1 = 1;
+            ovl3Display->start = D_800BCE60->f24;
+        }
+        stream = D_800BD054;
+        stream->f0 = 0;
+        stream->f4 = 0;
+        D_800BD054->f10 = 0;
+        D_800BD054->fA = 0;
+    }
+    if (D_800BD054->f1 == 1) {
+        int start, now;
+
+        ovl3Display->marker.elapsed = D_800BCE60->f24 - ovl3Display->start;
+        now = D_800BCE60->f24;
+        start = ovl3Display->start;
+        ovl3Display->records.elapsed = now - start;
+        ovl3Display->cursor = func_8011D474(D_800BD054, ovl3Display->cursor, ovl3Display->curOt, start);
+        base = func_8011D8F4(&ovl3Display->marker, ovl3Display->curOt, ovl3Display->cursor);
+        ovl3Display->cursor = base;
+        if (ovl3Display->records.y[336] >= 0xBE) {
+            ovl3Display->cursor = drawScrollingPictures(&ovl3Display->records, ovl3Display->curOt, base);
+        } else if (D_800BD054->f8 < 0x17) {
+            u_long *p;
+            short x, y, w, h;
+            u8 u, v;
+            u16 clut, tpage;
+            SPRT *sprite;
+
+            p = base;
+            DRAW_MOVIE_PICTURE(336, 0x66808080);
+            DRAW_MOVIE_PICTURE(337, 0x66808080);
+            ovl3Display->cursor = p;
+        } else if (D_800BD054->f4 < 0x80) {
+            u_long *p;
+            u8 g;
+            short x, y, w, h;
+            u8 u, v;
+            u16 clut, tpage;
+            SPRT *sprite;
+
+            g = 0x80 - D_800BD054->f4;
+            p = base;
+            DRAW_MOVIE_PICTURE(336, MOVIE_GREY(g));
+            DRAW_MOVIE_PICTURE(337, MOVIE_GREY(g));
+            ovl3Display->cursor = p;
+        } else {
+            u_long *p;
+            u8 g;
+            short x, y, w, h;
+            u8 u, v;
+            u16 clut, tpage;
+            SPRT *sprite;
+
+            clut = getClut(320, 480);
+            p = base;
+            if ((u32)(D_800BD054->f4 - 200) < 0x40) {
+                g = (D_800BD054->f4 - 200) * 2;
+            } else if ((u32)(D_800BD054->f4 - 0x108) < 0x2C8) {
+                g = 0x80;
+            } else if ((u32)(D_800BD054->f4 - 0x3D0) < 0x40) {
+                g = 0x80 - (D_800BD054->f4 - 0x3D0) * 2;
+            } else {
+                g = 0;
+            }
+            sprite = (SPRT *)p;
+            x = ovl3Display->records.x[338];
+            y = 400;
+            w = ovl3Display->records.w[338];
+            h = ovl3Display->records.h[338];
+            u = ovl3Display->records.u[338];
+            v = ovl3Display->records.v[338];
+            tpage = ovl3Display->records.tpage[338];
+            p[1] = MOVIE_GREY(g);
+            LINK_MOVIE_SPRITE(p, sprite, x, y, w, h, u, v, clut, 0xE1000200 | (tpage & 0x9FF));
+            p += 2;
+            ovl3Display->cursor = p;
+        }
+        if (D_800BD054->f8 == 0) {
+            u_long *p = ovl3Display->cursor;
+
+            if (D_800BD054->f4 < 0x80) {
+                u8 g = 0x80 - D_800BD054->f4;
+                SPRT *sprite = (SPRT *)p;
+
+                p[1] = MOVIE_GREY(g);
+                LINK_MOVIE_SPRITE(p, sprite, 32, 200, 256, 20, 0, 20, getClut(320, 480), 0xE100002F);
+                ovl3Display->cursor = p + 2;
+            }
+        }
+    } else {
+        u_long *p;
+        u8 g;
+        u16 clut;
+        SPRT *sprite;
+
+        clut = getClut(320, 480);
+        p = ovl3Display->cursor;
+        if ((u32)(D_800BD054->f4 - 0xB4) < 0x80) {
+            g = D_800BD054->f4 - 0xB4;
+            p[1] = MOVIE_GREY(g);
+        } else if (D_800BD054->f4 >= 0x134) {
+            p[1] = 0x66808080;
+        } else {
+            p[1] = 0x66000000;
+        }
+        sprite = (SPRT *)p;
+        LINK_MOVIE_SPRITE(p, sprite, 32, 200, 256, 20, 0, 20, clut, 0xE100002F);
+        ovl3Display->cursor = p + 2;
+    }
+    func_8011C39C(D_800BD054);
+    D_800BD054->f4++;
+    return D_800BD054->fA0 == 1;
+}
+
+#undef DRAW_MOVIE_PICTURE
+#undef LINK_MOVIE_SPRITE
+#undef MOVIE_GREY
 
 /* The caller also passes the sequence start frame. States outside 0..5
  * leave the incoming packet cursor unchanged. */
