@@ -3599,3 +3599,33 @@ strings. The boot pool starts at 80122940 and the resident pool at
 second caller. The rectangle check uses the operation name and prints
 x, y, width and height as signed values. The second field in the
 DrawOTagEnv format is a literal `&08x`. It consumes no argument.
+
+## CD interrupt state and stream uploads
+
+The three CD interrupt bytes start at 8019348C in the boot program
+and 800B6538 in the resident program. One alignment byte separates
+them from six diagnostic pointers. In order these point to the interrupt
+bytes, sync result, last command, drive status, last position and BIOS
+revision string. The pointers refer to live state. They are not a
+snapshot of one interrupt.
+
+The resident menu stream handler at 80058938 takes an unsigned byte
+at header offset 0x0F as the source index. For upload blocks it stores
+a pointer 20 bytes into the payload and submits the same address to
+`LoadImage`. Each group on the two jpn1 discs has 18 uploads, in
+descending index order.
+
+| Slots | Rectangle | Use |
+| --- | --- | --- |
+| 17 through 2 | 32 × 70 | Image tiles |
+| 1 and 0 | 256 × 1 | Palettes |
+
+The 20 tile flags are separate. Four image indices each set two flags.
+The arrays at 800C7800 and 800C78A0 describe only the 18 observed
+entries. The code has no upper-bound check on that byte. A host reader
+should check the index before addressing either array. Original storage
+capacity beyond those entries is unknown.
+
+One disc 1 header for image 13 reports height 58. The upload code still
+uses 70. Preserve the transfer rectangle and check available payload
+space independently of the reported height.

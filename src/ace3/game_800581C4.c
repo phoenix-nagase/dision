@@ -279,8 +279,8 @@ int func_8005889C(int nonblocking)
     return 1;
 }
 
-extern RECT D_800C7800[];
-extern u_long *D_800C78A0[];
+extern RECT streamImageRects[];
+extern u_long *streamImageSources[];
 
 s32 func_80058938(Unk800BD054 *p)
 {
@@ -395,32 +395,32 @@ s32 func_80058938(Unk800BD054 *p)
                 baseX = 0x380;
                 baseY = 0;
             }
-            D_800C7800[index].x = baseX - (((index - 2) % 4) - 3) * 32;
-            D_800C7800[index].y = baseY - ((index - 2) / 4 - 3) * 70;
-            D_800C7800[index].w = 32;
-            D_800C7800[index].h = 70;
+            streamImageRects[index].x = baseX - (((index - 2) % 4) - 3) * 32;
+            streamImageRects[index].y = baseY - ((index - 2) / 4 - 3) * 70;
+            streamImageRects[index].w = 32;
+            streamImageRects[index].h = 70;
         } else {
-            D_800C7800[index].x = 0x300;
-            D_800C7800[index].w = 256;
-            D_800C7800[index].h = 1;
+            streamImageRects[index].x = 0x300;
+            streamImageRects[index].w = 256;
+            streamImageRects[index].h = 1;
             if (!p->f9E) {
                 if (index != 0) {
                     if (index == 1)
-                        D_800C7800[1].y = 0x118;
+                        streamImageRects[1].y = 0x118;
                 } else {
-                    D_800C7800[0].y = 0x119;
+                    streamImageRects[0].y = 0x119;
                 }
             } else {
                 if (index != 0) {
                     if (index == 1)
-                        D_800C7800[1].y = 0x11A;
+                        streamImageRects[1].y = 0x11A;
                 } else {
-                    D_800C7800[0].y = 0x11B;
+                    streamImageRects[0].y = 0x11B;
                 }
             }
         }
-        D_800C78A0[index] = (u_long *)(data + 5);
-        LoadImage(&D_800C7800[index], (u_long *)(data + 5));
+        streamImageSources[index] = (u_long *)(data + 5);
+        LoadImage(&streamImageRects[index], (u_long *)(data + 5));
     }
     if (state == 1) {
         if (frame != 1)

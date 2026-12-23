@@ -216,7 +216,6 @@ segments:
       - [0x731D0, data]
       - [0x731D4, .data, cd_command_tables]
       - [0x73474, .data, cd_ports]
-      - [0x7348C, data]
       - [0x734A8, .data, cd_dma]
       - [0x734BC, data]
       - [0x734D8, .data, iso_state]

@@ -377,7 +377,6 @@ segments:
       - [0xA627C, data]
       - [0xA6280, .data, cd_command_tables]
       - [0xA6520, .data, cd_ports]
-      - [0xA6538, data]
       - [0xA6554, .data, cd_dma]
       - [0xA6568, data]
       - [0xA6574, .data, iso_state]
@@ -485,6 +484,10 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C77EC, name: after_spatial}
       - {start: 0xACE40, type: .bss, vram: 0x800C77F0, name: stream_request}
       - {start: 0xACE40, type: bss, vram: 0x800C77FC, name: before_images}
+      - {start: 0xACE40, type: .bss, vram: 0x800C7800, name: stream_image_rects}
+      - {start: 0xACE40, type: bss, vram: 0x800C7890, name: after_stream_image_rects}
+      - {start: 0xACE40, type: .bss, vram: 0x800C78A0, name: stream_image_sources}
+      - {start: 0xACE40, type: bss, vram: 0x800C78E8, name: after_stream_image_sources}
       - {start: 0xACE40, type: .bss, vram: 0x800C78F0, name: profile_jitter}
       - {start: 0xACE40, type: bss, vram: 0x800C7988, name: after_jitter}
       - {start: 0xACE40, type: .bss, vram: 0x800C7990, name: profile_choices}

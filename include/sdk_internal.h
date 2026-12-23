@@ -29,7 +29,18 @@ extern CdlLOC cdLastPosition;
 extern u8 cdLastMode;
 extern u8 cdLastCommand;
 
+/* CD_init prints the address of this BIOS diagnostic table. */
+typedef struct CdBiosDebug {
+    volatile unsigned char *interrupts;
+    char *syncResult;
+    u8 *lastCommand;
+    WordByte *driveStatus;
+    CdlLOC *lastPosition;
+    const char *revision;
+} CdBiosDebug;
+
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(CdBiosDebug) == 0x18, "CD BIOS diagnostic pointers");
 _Static_assert(sizeof(CdlLOC) == 4, "CD location transfer");
 #endif
 
