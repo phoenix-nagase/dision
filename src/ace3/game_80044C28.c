@@ -790,7 +790,7 @@ void func_8004658C(void)
     }
 }
 
-void func_80046600(void)
+void handlePrimaryObjectHpDepletion(void)
 {
     int i;
     Unk800BCE4C *o;
@@ -824,7 +824,7 @@ void func_80046600(void)
             }
         }
         recordDebriefEvent(i);
-        func_800382D4(i);
+        markObjectDying(i);
         if (D_800BCEF8[i].f34)
             func_80054EBC(D_800BCEF8[i].f34);
     }

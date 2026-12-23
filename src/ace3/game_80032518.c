@@ -441,7 +441,7 @@ void func_80032F3C(void)
     p = D_800BCE54->f28;
     func_800729DC();
     func_80045898();
-    func_80038A3C();
+    updatePrimaryObjects();
     func_800517F4();
     func_8004658C();
     func_8006C5B4();
@@ -494,7 +494,7 @@ void func_80033104(void)
             s = D_800BCE54->f28;
             func_800729DC();
             func_80045898();
-            func_80038A3C();
+            updatePrimaryObjects();
             func_800517F4();
             func_8004658C();
             func_8006C5B4();
@@ -519,7 +519,7 @@ void func_800331E0(void)
         p = D_800BCE54->f28;
         func_800729DC();
         func_80045898();
-        func_80038A3C();
+        updatePrimaryObjects();
         func_800517F4();
         func_8004658C();
         func_8006C5B4();
@@ -2542,13 +2542,13 @@ int func_80038078(int a0, int a1)
     return v;
 }
 
-void func_8003809C(void) {
+void updatePrimaryObjectBehavior(void) {
     D_800C6EA0.f2C &= ~1;
-    func_80046600();
+    handlePrimaryObjectHpDepletion();
     updateObjectSteps();
-    func_800469EC();
-    func_80046DFC();
-    func_8004701C();
+    dispatchObjectTasks();
+    dispatchObjectActions();
+    updateObjectSteering();
     func_8004833C();
     func_80049438();
 }
@@ -2599,7 +2599,7 @@ void updateLinkedObjectFlags(void)
     }
 }
 
-int func_800382D4(int index)
+int markObjectDying(int index)
 {
     int mask;
     int v;
@@ -2637,7 +2637,7 @@ void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_80082D38(void *a0, void *a1);
 
-void func_800383AC(void)
+void applyPrimaryObjectMotion(void)
 {
     Unk800BCE4C *o;
     s32 i;
@@ -2772,11 +2772,11 @@ void func_800383AC(void)
     }
 }
 
-void func_80038A3C(void)
+void updatePrimaryObjects(void)
 {
     updateLinkedObjectFlags();
-    func_8003809C();
-    func_800383AC();
+    updatePrimaryObjectBehavior();
+    applyPrimaryObjectMotion();
 }
 
 void func_80038A6C(void)

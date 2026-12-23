@@ -101,7 +101,7 @@ s32 func_80051010(s32);
 s32 func_80051304(s32);
 s32 func_800513D8(s32);
 
-void func_800469EC(void)
+void dispatchObjectTasks(void)
 {
     s32 i;
     u32 one;
@@ -230,7 +230,7 @@ void func_80050184(s32);
 void func_800502D4(s32);
 void func_80050534(s32);
 
-void func_80046DFC(void)
+void dispatchObjectActions(void)
 {
     int i;
     Unk800BCEC0 *p;
@@ -305,7 +305,7 @@ s32 stepTurnAndApproach(s32);
 void func_8004B88C(s32);
 void func_80044A6C(s32);
 
-void func_8004701C(void)
+void updateObjectSteering(void)
 {
     s32 i;
     Unk800BCE4C *obj;

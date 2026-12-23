@@ -35,7 +35,8 @@ object bit `0x8000`.
 `80033EF0` runs `800339E0` with callback `80032F3C` before
 `updateSceneTransition`. Entry events at the end of this frame can first
 affect the next primary pass. When display bit `0x20000000` is clear,
-the callback runs hit and link processing at `80045898` before `80038A3C`.
+the callback runs hit and link processing at `80045898` before
+`updatePrimaryObjects` (`80038A3C`). The primary pass has three stages.
 
 1. `updateLinkedObjectFlags` (`80038100`) clears object bit `0x8000` for
    slots 2–31. To regain it a slot must be present with status `0x400000`
@@ -46,16 +47,35 @@ the callback runs hit and link processing at `80045898` before `80038A3C`.
      to an object with bit `0x40`
 
    If inactive, status `0x2` enables the update instead.
-2. `8003809C` runs `80046600` (death handling), `updateObjectSteps`,
-   `800469EC` (task), `80046DFC` (action), `8004701C` (steering, then
-   separate turn and speed loops), `8004833C` and `80049438`. Step
-   advancement, task, action and steering require both object bits in
-   `0xC000`. Group and link processing after step advancement has its
-   own tests. Task 6 bypasses action and steering.
-3. `800383AC` checks `0xC000` again. For eligible slots, object +0x54
-   bit `0x200000` requests rotation of local motion by the object angles
-   into velocity at +0x38. Bit `0x80000000` adds velocity to position at
-   +8. The low 24 bits of +0x54 are then cleared.
+2. `updatePrimaryObjectBehavior` (`8003809C`) clears bit 0 of
+   `D_800C6EA0.f2C` and calls `handlePrimaryObjectHpDepletion` (`80046600`).
+   This checks active slots with nonpositive HP even when object bit
+   `0x8000` is clear. Status `0x80000` restores HP. Otherwise
+   `markObjectDying` (`800382D4`) clears active and sets status `0x2`
+   after the debrief event.
+
+   Next come `updateObjectSteps`, `dispatchObjectTasks` (`800469EC`),
+   `dispatchObjectActions` (`80046DFC`) and `updateObjectSteering`
+   (`8004701C`), then `8004833C` and `80049438`. Step advancement and
+   each dispatch require both object bits in `0xC000`. Group and link
+   processing after advancement has separate tests. An enabled link
+   sets destination status `0x400000` at `8004BE34` without clearing
+   object bit `0x8000`. This can block the next pass while the current
+   one continues.
+
+   Action, steering, turn and speed each skip slots whose task is still
+   6 at that point. Status `0x2` takes priority in task dispatch and
+   changes task 6 to 0 before action 12 runs. A path terminator at
+   `80051010` changes task 6 to `0xFF`. The turn and speed loops run
+   separately after steering and recheck both object bits.
+3. `applyPrimaryObjectMotion` (`800383AC`) rechecks `0xC000` regardless
+   of task. Steering can clear eligibility through `80038320`. For an
+   eligible slot, bit `0x800000` at object +0x54 applies the turn at
+   +0x30 to the angles at +0x18. Bits `0x400000` and `0x200000` rotate
+   local motion (+0x20) into velocity (+0x38) using +0x30 and +0x18
+   respectively. If both are set, the second write wins. Bit `0x80000000`
+   adds velocity to position at +8, including velocity supplied by a
+   live task 6 path. The low 24 bits of +0x54 are then cleared.
 
 After the secondary pass, `8004658C` calls `8004BED4` then `80045240`.
 The latter starts with `updateTargetRanges`. For present primaries without
@@ -84,12 +104,12 @@ is the target position and the second test also requires a Y difference
 within ±`0x800000`.
 
 In archive entry 8, stage 3 slots 12–14 select step ID 5. That step
-has task 5 and table index 0. For eligible
-slots, `800469EC` checks the death branch (status `0x2`) first. Task 5
-then clears status `0x100000` and calls `80050DE8`. On first dispatch
-it loads row zero through `80050FA8` and returns before assigning
-action 13. For these slots the row selects steering 0 (`80049E28`,
-level roll then pitch) and speed mode 0 (cruise).
+has task 5 and table index 0. The sampled slots stayed stationary.
+The following path is predicted from the code for an eligible slot with
+status `0x2` clear. Task 5 clears status `0x100000` and calls `80050DE8`.
+On first dispatch it loads row zero through `80050FA8` and returns
+before assigning action 13. For these slots the row selects steering 0
+(`80049E28`, level roll then pitch) and speed mode 0 (cruise).
 The row has no distance or timer condition. Later dispatches require
 controller flag `0x400000` to advance to the terminator. This flag is
 independent of the same bit in the slot status word.
