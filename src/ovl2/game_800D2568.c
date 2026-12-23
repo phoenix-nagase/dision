@@ -3311,7 +3311,7 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC834);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC838);
 
 extern int *D_80112E0C;
-extern char *D_8010A568[];
+extern char *soundTrackNames[33];
 extern char D_800CC834[], D_800CC838[];
 extern int func_8002B588(void);
 extern int func_8002C580(int);
@@ -3495,7 +3495,7 @@ void stepAudioMeter(void)
     func_800F33A8(0x66, 0x90);
     func_800F4B40(D_800CC834, OVL2_SND->f8);
     func_800F33A8(0x7C, 0x90);
-    func_800F4AE0(D_8010A568[OVL2_SND->f8]);
+    func_800F4AE0(soundTrackNames[OVL2_SND->f8]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
     func_800F33A8(200, 0x18A);
