@@ -9,13 +9,13 @@ volatile unsigned int *D_801948E4 = (volatile unsigned int *)0x1F8010C8;
 volatile unsigned int *D_801948E8 = (volatile unsigned int *)0x1F8010F0;
 volatile unsigned int *D_801948EC = (volatile unsigned int *)0x1F801014;
 
-unsigned short D_801948F0 = 0;   /* Transfer start in SPU address units. */
-int D_801948F4 = 0;   /* Transfer mode after normalization. */
+unsigned short spuTransferStartUnits = 0;   /* Transfer start in SPU address units. */
+int spuTransferMode = 0;   /* Transfer mode after normalization. */
 int D_801948F8 = 0;   /* Cleared by _spu_init. */
 
 /* Address mode, shift, unit size and alignment mask for _spu_FsetRXXa. */
 int D_801948FC = 2;
-int D_80194900 = 3;
+int spuAddressShift = 3;
 int D_80194904 = 8;
 int D_80194908 = 7;
 

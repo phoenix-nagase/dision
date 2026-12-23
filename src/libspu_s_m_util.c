@@ -1,7 +1,7 @@
 #include "common.h"
 #include "sdk_internal.h"
 
-extern int D_80194900;
+extern int spuAddressShift;
 
 int _SpuIsInAllocateArea(u32 addr)
 {
@@ -32,7 +32,7 @@ int _SpuIsInAllocateArea_(u32 addr)
     SpuBlock *p;
     u32 start;
 
-    addr <<= D_80194900;
+    addr <<= spuAddressShift;
     if (!spuBlocks)
         return 0;
     p = spuBlocks;

@@ -2,11 +2,11 @@
 #include "psyq/libspu.h"
 
 extern int spuReverbStarts[];
-extern int D_800B47EC;
-extern int D_800B47E0;
+extern int spuAddressShift;
+extern int spuTransferMode;
 extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
-extern int D_800B474C;
+extern int spuDmaEvent;
 extern int _SpuIsInAllocateArea_(u32);
 extern int _spu_t(int, ...);
 extern int WaitEvent(int);
@@ -24,16 +24,16 @@ long SpuClearReverbWorkArea(long mode)
         return -1;
 
     if (mode == 0) {
-        size = 0x10 << D_800B47EC;
-        addr = 0xFFF0 << D_800B47EC;
+        size = 0x10 << spuAddressShift;
+        addr = 0xFFF0 << spuAddressShift;
     } else {
         u32 a = spuReverbStarts[mode];
-        size = (0x10000 - a) << D_800B47EC;
-        addr = a << D_800B47EC;
+        size = (0x10000 - a) << spuAddressShift;
+        addr = a << spuAddressShift;
     }
-    old = D_800B47E0;
+    old = spuTransferMode;
     if (old == 1) {
-        D_800B47E0 = 0;
+        spuTransferMode = 0;
         restoreMode = 1;
     }
     more = 1;
@@ -50,12 +50,12 @@ long SpuClearReverbWorkArea(long mode)
         _spu_t(2, addr);
         _spu_t(1);
         _spu_t(3, spuZeroBlock, chunk);
-        WaitEvent(D_800B474C);
+        WaitEvent(spuDmaEvent);
         size -= 0x400;
         addr += 0x400;
     } while (more);
     if (restoreMode)
-        D_800B47E0 = old;
+        spuTransferMode = old;
     if (savedCallback) {
         spuTransferCallback = savedCallback;
     }

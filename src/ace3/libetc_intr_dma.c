@@ -7,7 +7,7 @@
 #include "sdk_internal.h"
 
 int printf(char *fmt, ...);
-extern volatile int *D_800B61A8;   /* intr_dma_madr_reg: the DMA channels' registers */
+extern volatile int *intrMadr;
 extern volatile unsigned int *D_800B6184;   /* intr_dicr_reg */
 DmaHandler dmaHandlers[8] = {0};
 void func_800A2D00(DmaHandler *p, int n);   /* intr_dma_memclr */
@@ -42,7 +42,7 @@ void func_800A2AD4(void) {
     if ((*D_800B6184 & 0xFF000000) == 0x80000000 || (*D_800B6184 & 0x8000)) {
         printf("DMA bus error: code=%08x\n", *D_800B6184);
         for (i = 0; i < 7; i++)
-            printf("MADR[%d]=%08x\n", i, D_800B61A8[i * 4]);
+            printf("MADR[%d]=%08x\n", i, intrMadr[i * 4]);
     }
 }
 

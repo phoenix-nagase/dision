@@ -1,12 +1,12 @@
 #include "common.h"
 #include "psyq/libspu.h"
 
-extern int D_800B47E0;
-extern unsigned short D_800B47DC;
-extern int D_800B47EC;
+extern int spuTransferMode;
+extern unsigned short spuTransferStartUnits;
+extern int spuAddressShift;
 extern SpuTransferCallbackProc volatile spuTransferCallback;
 extern u_long spuZeroBlock[];
-extern int D_800B474C;
+extern int spuDmaEvent;
 extern int _spu_t(int, ...);
 extern int WaitEvent(int);
 
@@ -20,15 +20,15 @@ u32 SpuWrite0(u32 size)
     unsigned int addr;
     int n;
 
-    saved = D_800B47E0;
+    saved = spuTransferMode;
     savedCallback = 0;
     restoreMode = 0;
     if (saved == 1) {
-        D_800B47E0 = 0;
+        spuTransferMode = 0;
         restoreMode = 1;
     }
     more = 1;
-    addr = D_800B47DC << D_800B47EC;
+    addr = spuTransferStartUnits << spuAddressShift;
     if (spuTransferCallback) {
         savedCallback = spuTransferCallback;
         spuTransferCallback = 0;
@@ -47,13 +47,13 @@ u32 SpuWrite0(u32 size)
         _spu_t(2, addr);
         _spu_t(1);
         _spu_t(3, spuZeroBlock, n);
-        WaitEvent(D_800B474C);
+        WaitEvent(spuDmaEvent);
         size -= 0x400;
         addr += 0x400;
         total += n;
     } while (more);
     if (restoreMode)
-        D_800B47E0 = saved;
+        spuTransferMode = saved;
     if (savedCallback)
         spuTransferCallback = savedCallback;
     return total;

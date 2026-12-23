@@ -9,22 +9,22 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-extern int D_80194860;   /* _spu_EVdma */
+extern int spuDmaEvent;
 extern int spuTransferComplete;
-extern int D_80194868;   /* _spu_trans_mode */
+extern int spuRequestedTransferMode;
 
 /* Waiting normalizes completion to 1. Polling forwards the event result. */
 int SpuIsTransferCompleted(int arg)
 {
     int result;
 
-    if (D_80194868 == 1 || spuTransferComplete == 1)
+    if (spuRequestedTransferMode == 1 || spuTransferComplete == 1)
         return 1;
 
-    result = TestEvent(D_80194860);
+    result = TestEvent(spuDmaEvent);
     if (arg == 1) {
         while (result == 0)
-            result = TestEvent(D_80194860);
+            result = TestEvent(spuDmaEvent);
         result = 1;
         spuTransferComplete = result;
     } else if (result == 1) {

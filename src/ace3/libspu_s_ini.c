@@ -10,7 +10,7 @@
 #include "sdk_internal.h"
 
 void _SpuDataCallback(DmaHandler);
-extern int D_800B474C;   /* _spu_EVdma */
+extern int spuDmaEvent;
 void _spu_FiDMA(void);
 extern int spuStarted;   /* _spu_isCalled */
 
@@ -22,8 +22,8 @@ extern int D_800B4758;
 extern int D_800B475C;
 extern int D_800B4760;
 extern int spuReverbStarts[10];
-extern int D_800B4754;
-extern int D_800B47E0;
+extern int spuRequestedTransferMode;
+extern int spuTransferMode;
 extern unsigned int D_800B4750;
 extern volatile int spuRequestMask;
 extern volatile unsigned int spuPendingKeys;
@@ -56,22 +56,22 @@ void _SpuInit(int hot)
     spuBlockLimit = 0;
     spuLastBlock = 0;
     spuBlocks = 0;
-    D_800B4754 = 0;
-    D_800B47E0 = 0;
+    spuRequestedTransferMode = 0;
+    spuTransferMode = 0;
     D_800B4750 = 0;
     spuRequestMask = 0;
     spuPendingKeys = 0;
     spuEnvironment = 0;
 }
 
-/* One-shot setup: hooks _spu_FiDMA and opens an event stored in D_800B474C. */
+/* One-shot setup: hooks _spu_FiDMA and opens an event stored in spuDmaEvent. */
 void SpuStart(void) {
     if (spuStarted == 0) {
         spuStarted = 1;
         EnterCriticalSection();
         _SpuDataCallback(_spu_FiDMA);
-        D_800B474C = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
-        EnableEvent(D_800B474C);
+        spuDmaEvent = OpenEvent(0xF0000009, 0x20, 0x2000, 0);
+        EnableEvent(spuDmaEvent);
         ExitCriticalSection();
     }
 }

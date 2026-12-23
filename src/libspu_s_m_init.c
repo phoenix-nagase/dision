@@ -1,7 +1,7 @@
 #include "common.h"
 #include "sdk_internal.h"
 
-extern int D_80194900;
+extern int spuAddressShift;
 
 int SpuInitMalloc(int count, SpuBlock *blocks)
 {
@@ -10,7 +10,7 @@ int SpuInitMalloc(int count, SpuBlock *blocks)
         blocks[0].address = SPU_BLOCK_TAIL | 0x1010;
         spuLastBlock = 0;
         spuBlockLimit = count;
-        blocks[0].size = (0x10000U << D_80194900) - 0x1010;
+        blocks[0].size = (0x10000U << spuAddressShift) - 0x1010;
         return count;
     }
     return 0;
