@@ -1121,11 +1121,12 @@ typedef struct {
 } Unk800BCF44;
 typedef struct { u16 f0; u16 damage; s32 f4; u32 f8; } Unk800BCF38;
 typedef struct { u16 f0; u16 damage; u32 f4; } Unk800BCF40;
+/* Primary object step. Task 5 indexes objectSteps, task 6 indexes objectPaths. */
 typedef struct {
-    u8 f0, f1, f2;
+    u8 task, targetSlot, tableIndex;
     char pad3[5];
-    VECTOR f8;
-    s32 f18, f1C;
+    VECTOR targetPoint;
+    s32 outerHalfWidth, innerHalfWidth; /* X and Z tests in func_8004781C */
 } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
 typedef struct {
