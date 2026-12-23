@@ -135,7 +135,7 @@ void func_80039420(s32 result)
 Unk800BCE54 *D_800BCE54;
 Unk800BCE60 *D_800BCE60;
 u32 D_800BCF60;
-int D_800BCF64, D_800BCF6C, D_800BCF70;
+int D_800BCF64, D_800BCF6C, movieSkipRequested;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 extern void func_800798EC(void);
@@ -153,7 +153,7 @@ void func_80039430(void) {
     tbl = (int **)D_800BCE54->f26C;
     D_800BCF68.value = *tbl[movieSlotIndices[D_800BCE60->stageIndex]] - 1;
     D_800BCF74 = D_800BCF68.low;
-    D_800BCF70 = 0;
+    movieSkipRequested = 0;
     func_800798EC();
     D_800BCE54->f0 |= 1;
     D_800BCE60->f0 |= 0x10000000;

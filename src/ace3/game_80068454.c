@@ -6,7 +6,7 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern u16 *D_800BD0C0;
+extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 
 Unk800BD080 *D_800BD080;
@@ -1121,9 +1121,9 @@ void func_8006A11C(void)
             slot->f38 = 0;
             slot->f3C = 0;
             slot->f40 = 0;
-            slot->normal.vx = D_800BD0C0[0];
-            slot->normal.vy = D_800BD0C0[1];
-            slot->normal.vz = D_800BD0C0[2];
+            slot->normal.vx = hitNormal[0];
+            slot->normal.vy = hitNormal[1];
+            slot->normal.vz = hitNormal[2];
             slot->surface = D_800BD0C4;
             slot->f4 = 2;
             slot->f8 = 0;

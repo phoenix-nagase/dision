@@ -17,7 +17,7 @@ extern Unk800BD094 *D_800BD094;
 extern Unk800BD098 *D_800BD098;
 Unk80071770 *D_800BD0A0;
 extern char D_800BCE24[];
-extern u16 *D_800BD0C0;
+extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 Unk800BD0B8 *D_800BD0B8;
 Unk800BD0B0 *D_800BD0B0;
@@ -789,7 +789,7 @@ void func_8007599C(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
     w[1] = a2[1] + 0x64000;
     w[2] = a2[2];
     if (castTerrainAtStart(v, w, &a1->f1C, 0x1F800000) <= 0x7FFFFFFE) {
-        t = D_800BD0C0;
+        t = hitNormal;
         a1->f14 = t[0];
         a1->f16 = t[1];
         a1->f18 = t[2];
@@ -2765,7 +2765,7 @@ s32 func_80079B1C(s32 *a0, s16 *a1, s32 *a2) {
     r = castTerrainAtStart(v0, v1, out, 0x1F800000);
     if (r <= 0x7FFFFFFE) {
         if (a1 != 0) {
-            p = D_800BD0C0;
+            p = hitNormal;
             a1[0] = p[0];
             a1[1] = p[1];
             a1[2] = p[2];

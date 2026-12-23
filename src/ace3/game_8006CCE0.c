@@ -16,7 +16,7 @@ static AxisOutput *D_800BD08C;
 AxisFilter *D_800BD090;
 Unk800BD094 *D_800BD094;
 extern Unk80071770 *D_800BD0A0;
-extern u16 *D_800BD0C0;
+extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 
 
@@ -1570,9 +1570,9 @@ void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
     else
         hit = func_8009A800(&obj->f8, &next, &p->contact, 0x1F800000);
     if (hit <= 0x7FFFFFFE) {
-        p->normal.vx = D_800BD0C0[0];
-        p->normal.vy = D_800BD0C0[1];
-        p->normal.vz = D_800BD0C0[2];
+        p->normal.vx = hitNormal[0];
+        p->normal.vy = hitNormal[1];
+        p->normal.vz = hitNormal[2];
         p->surface = D_800BD0C4;
         p->f10 |= 1;
     }
@@ -1590,9 +1590,9 @@ void func_80070CF4(Unk800BCE4C *obj, Unk800BD094 *p)
         else
             hit = castTerrainAtStart((s32 *)&next, (s32 *)&other, (s32 *)&p->contact, 0x1F800000);
         if (hit <= 0x7FFFFFFE) {
-            p->normal.vx = D_800BD0C0[0];
-            p->normal.vy = D_800BD0C0[1];
-            p->normal.vz = D_800BD0C0[2];
+            p->normal.vx = hitNormal[0];
+            p->normal.vy = hitNormal[1];
+            p->normal.vz = hitNormal[2];
             p->surface = D_800BD0C4;
             p->f10 |= 2;
             if (obj->f38.vy > 0)
@@ -1653,7 +1653,7 @@ s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
     r = castTerrainAtStart(buf0, buf1, buf2, 0x1F800000);
     if (r <= 0x7FFFFFFE) {
         if (a1) {
-            p = D_800BD0C0;
+            p = hitNormal;
             a1[0] = p[0];
             a1[1] = p[1];
             a1[2] = p[2];

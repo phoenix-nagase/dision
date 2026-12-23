@@ -108,7 +108,7 @@ extern s32 actorSpawnZ[];
 extern Unk800BCE94 D_800BCE94;
 extern Unk8002E8DC sourceAudio;
 u8 D_800BCEF0;
-Unk800BCEB8 *D_800BCEB8;
+Unk800BCEB8 *missionOffsets;
 extern VECTOR particleZeroVelocity;
 extern unsigned char actorPairStarts[];
 extern unsigned char actorTripleStarts[];
@@ -2437,37 +2437,37 @@ void func_80053E08(void)
     s32 j;
     u8 k;
     u8 *ptr;
-    D_800BCEB8 = (Unk800BCEB8 *)((char *)D_800BCF50 + D_800BCF50->fC);
+    missionOffsets = (Unk800BCEB8 *)((char *)D_800BCF50 + D_800BCF50->fC);
     p = func_80027410(0x258);
-    b = D_800BCEB8;
+    b = missionOffsets;
     D_800BCEAC = p;
-    p->f0 = (u8 *)b + D_800BCEB8->f4;
-    p->f4 = (u8 *)b + D_800BCEB8->f6;
+    p->f0 = (u8 *)b + missionOffsets->f4;
+    p->f4 = (u8 *)b + missionOffsets->f6;
     for (i = 0; i < 4; i++) {
-        p->f8[i] = (u8 *)b + D_800BCEB8->f8[i];
-        p->f18[i] = (u8 *)b + D_800BCEB8->f10[i];
-        p->f28[i] = (u8 *)b + D_800BCEB8->f18[i];
-        p->f38[i] = (u8 *)b + D_800BCEB8->f20[i];
-        p->f148[i] = (u8 *)b + D_800BCEB8->fA8[i];
+        p->f8[i] = (u8 *)b + missionOffsets->f8[i];
+        p->f18[i] = (u8 *)b + missionOffsets->f10[i];
+        p->f28[i] = (u8 *)b + missionOffsets->f18[i];
+        p->f38[i] = (u8 *)b + missionOffsets->f20[i];
+        p->f148[i] = (u8 *)b + missionOffsets->fA8[i];
         for (j = 0; j < 16; j++) {
-            p->f48[i][j] = (u8 *)b + D_800BCEB8->f28[i][j];
-            p->f158[i][j] = D_800BCEB8->fB0[i][j];
+            p->f48[i][j] = (u8 *)b + missionOffsets->f28[i][j];
+            p->f158[i][j] = missionOffsets->fB0[i][j];
         }
     }
     for (i = 0; i < 8; i++) {
-        D_800BCEAC->f1D8[i] = (u8 *)b + D_800BCEB8->f130[i];
-        D_800BCEAC->f1F8[i] = (u8 *)b + D_800BCEB8->f140[i];
+        D_800BCEAC->f1D8[i] = (u8 *)b + missionOffsets->f130[i];
+        D_800BCEAC->f1F8[i] = (u8 *)b + missionOffsets->f140[i];
     }
     for (i = 0; i < 4; i++) {
-        D_800BCEAC->f218[i] = (u8 *)b + D_800BCEB8->f150[i];
-        D_800BCEAC->f228[i] = (u8 *)b + D_800BCEB8->f158[i];
+        D_800BCEAC->f218[i] = (u8 *)b + missionOffsets->f150[i];
+        D_800BCEAC->f228[i] = (u8 *)b + missionOffsets->f158[i];
     }
     for (i = 0; i < 4; i++) {
-        D_800BCEAC->f238[i] = (u8 *)b + D_800BCEB8->f160[i];
-        D_800BCEAC->f248[i] = (u8 *)b + D_800BCEB8->f168[i];
+        D_800BCEAC->f238[i] = (u8 *)b + missionOffsets->f160[i];
+        D_800BCEAC->f248[i] = (u8 *)b + missionOffsets->f168[i];
     }
-    tbl = D_800BCEB8->f174;
-    for (i = 0; i < D_800BCEB8->f170; i++) {
+    tbl = missionOffsets->f174;
+    for (i = 0; i < missionOffsets->f170; i++) {
         e = &tbl[i];
         k = e->f0;
         ptr = (u8 *)b + e->f2;

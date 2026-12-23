@@ -3909,3 +3909,18 @@ the entire final word. The CPU writes the remainder of the word count
 modulo 16 through GP0 first. DMA starts at the next source word and sends
 the remaining full blocks. For a host implementation preserve this order
 and translate the DMA address from guest memory.
+
+## Shared resident game state
+
+The game accesses the same storage through both GP-relative instructions
+and full addresses. Dedicated storage units use `-G0` and strong BSS
+definitions. Some callers retain tentative definitions so maspsx emits
+GP-relative accesses under `-G8`. Keep one instance of each object when
+changing toolchains. These groupings describe storage ownership and do
+not establish the original source file boundaries.
+
+For example, movie setup clears `movieSkipRequested` at `0x800BCF70`.
+`func_800399D4` sets it when input field `fC` has bit `0x40` set.
+Once latched, the request bypasses the wait for `D_800BCF74` to reach
+25. A separate copy in the setup unit would leave the request set
+across movies.
