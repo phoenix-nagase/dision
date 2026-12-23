@@ -153,7 +153,7 @@ expandMenuGrid at 800E1334 runs when the halfword at offset 172 is 1. Each activ
 
 The original loop reads and restores the word before scratch and the first active word as edge neighbours. Both callers ignore the result. The early exit clears v0 and the final loop leaves its false continuation test there.
 
-The capture routine at 800E5ED0 writes a TIM header at 80200000 and reads 320 by 480 pixels with StoreImage2. The file write requests 4B014 hex bytes, exactly 20 header bytes plus two bytes for each pixel. The encoded block length of 2580C hex instead counts 12 bytes plus one byte per pixel. Preserve both values for matching. Treat this as a debug path and avoid mapping its absolute output address or forwarding its file operations on a host.
+The capture routines at 800DA0E0 in overlay 1 and 800E5ED0 in overlay 2 each write a TIM header at 80200000 and read 320 by 480 pixels with the resident StoreImage2 at 800AA9CC. Each overlay owns a separate rectangle at the origin. The file write requests 4B014 hex bytes, exactly 20 header bytes plus two bytes for each pixel. The encoded block length of 2580C hex instead counts 12 bytes plus one byte per pixel. Preserve both values for matching. Treat this as a debug path and avoid mapping its absolute output address or forwarding its file operations on a host.
 
 At 800ECD4C the memory-card builder and menu setup share a signed count followed by byte offsets. The helper reads the table through a pointer, divides each offset by four with truncation toward zero and resolves it relative to the count word. It returns the original count even for an empty list. The builder uses that return value at 800E3A08.
 
@@ -2748,6 +2748,15 @@ For the restore, the PSX reads aligned little-endian pairs from the draw
 environment and offsets 0x298 and 0x29A. A host renderer should pack the
 signed fields explicitly and use indices for links. The complete
 sequence occupies 288 words, including all tags.
+
+Overlay 2 copies a 64 × 256 strip from (704, 256) to (832, 256).
+The picture viewer stores the backup from the destination and reloads
+it into the source rectangle on return. The 16 × 1 sample at (1008,
+209) is a separate read into the palette buffer at offset 0xBC.
+
+At 80079564 the three camera preset indices select mode bits 0x10,
+0x20 and 0x40 from 8002474C. All three use the first object slot.
+The caller in game_8006CCE0 supplies only indices 0 through 2.
 
 ### Mission cues and menu stream records
 

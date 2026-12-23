@@ -25,7 +25,6 @@ extern char *D_80112DAC;
 extern int menuFadeFrames;
 extern char *D_800BCE54;
 extern PreviewEntry previewEntries[];
-extern RECT D_800CD76C;
 
 short D_80112E2C = 0;
 short D_80112E2E = 0;
@@ -623,7 +622,7 @@ void func_800FF2F0(void)
     func_8002DDA8(D_80112DC4[0x50]);
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", D_800CD76C);
+const RECT paletteSampleRect = {0x3F0, 0xD1, 16, 1};
 
 void func_800FF390(void *arg)
 {
@@ -640,7 +639,7 @@ void func_800FF390(void *arg)
     *(short *)(a + 0x72) = 0;
     *(short *)(a + 0x10A) = 0;
     *(int *)(a + 0xC) = 0;
-    r = D_800CD76C;
+    r = paletteSampleRect;
     q = (short *)(a + 0xB0);
     q[0] = 0xF;
     q[1] = 0x347F;

@@ -1587,7 +1587,7 @@ typedef struct {
     int f8;
 } AvgS;
 
-typedef struct { s32 a[3]; } Tbl80079564;
+typedef struct { s32 modes[3]; } CameraModeTable;
 
 typedef struct {
     s32 w0, w4, w8;

@@ -499,6 +499,7 @@ extern void SetTile1(TILE_1 *p);
 extern void SetTile16(TILE_16 *p);
 extern void SetTile8(TILE_8 *p);
 extern int StoreImage(RECT *rect, u_long *p);
+extern int StoreImage2(RECT *rect, u_long *pixels);
 extern void TermPrim(void *p);
 
 #endif /* PSYQ_LIBGPU_H */

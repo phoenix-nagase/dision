@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 904236,
 "total_data": 1230073,
-"matched_data": 475089,
+"matched_data": 475141,
 "total_functions": 3049,
 "matched_functions": 2812,
-"complete_code": 180608,
-"complete_data": 145632,
+"complete_code": 267932,
+"complete_data": 146800,
 "total_units": 715,
-"complete_units": 453,
+"complete_units": 455,
 "fuzzy_match_percent": 92.46523232984293,
 "matched_code_percent": 92.46523232984293,
-"matched_data_percent": 38.62282970197704,
+"matched_data_percent": 38.6270570933595,
 "matched_functions_percent": 92.22695965890456,
-"complete_code_percent": 18.468586387434556,
-"complete_data_percent": 11.839297342515444
+"complete_code_percent": 27.398151178010473,
+"complete_data_percent": 11.934251056644605
 },
 "units": [
 {
@@ -19597,8 +19597,8 @@
 "matched_code": 48596,
 "matched_code_percent": 98.48411154345007,
 "total_data": 812,
-"matched_data": 800,
-"matched_data_percent": 98.52216748768473,
+"matched_data": 812,
+"matched_data_percent": 100.0,
 "total_functions": 136,
 "matched_functions": 134,
 "matched_functions_percent": 98.52941176470588,
@@ -19617,13 +19617,8 @@
 },
 {
 "name": ".rodata",
-"size": 176,
+"size": 188,
 "fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 12,
-"fuzzy_match_percent": 0.0
 },
 {
 "name": ".sdata",
@@ -39478,8 +39473,8 @@
 "matched_code": 27304,
 "matched_code_percent": 99.1430646332607,
 "total_data": 168,
-"matched_data": 132,
-"matched_data_percent": 78.57142857142857,
+"matched_data": 140,
+"matched_data_percent": 83.33333333333333,
 "total_functions": 106,
 "matched_functions": 104,
 "matched_functions_percent": 98.11320754716981,
@@ -39498,12 +39493,12 @@
 },
 {
 "name": ".rodata",
-"size": 124,
+"size": 132,
 "fuzzy_match_percent": 100.0
 },
 {
 "name": ".rodata (assembly)",
-"size": 36,
+"size": 28,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -42380,8 +42375,8 @@
 "matched_code": 101624,
 "matched_code_percent": 97.32608029420778,
 "total_data": 1720,
-"matched_data": 524,
-"matched_data_percent": 30.46511627906977,
+"matched_data": 532,
+"matched_data_percent": 30.930232558139537,
 "total_functions": 278,
 "matched_functions": 275,
 "matched_functions_percent": 98.92086330935251,
@@ -42400,12 +42395,12 @@
 },
 {
 "name": ".rodata",
-"size": 496,
+"size": 504,
 "fuzzy_match_percent": 100.0
 },
 {
 "name": ".rodata (assembly)",
-"size": 1196,
+"size": 1188,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -44652,17 +44647,17 @@
 "matched_code": 40796,
 "matched_code_percent": 100.0,
 "total_data": 876,
-"matched_data": 860,
-"matched_data_percent": 98.17351598173516,
+"matched_data": 876,
+"matched_data_percent": 100.0,
 "total_functions": 107,
 "matched_functions": 107,
 "matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"complete_code": 40796,
+"complete_code_percent": 100.0,
+"complete_data": 876,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -44672,13 +44667,8 @@
 },
 {
 "name": ".rodata",
-"size": 748,
+"size": 764,
 "fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 16,
-"fuzzy_match_percent": 0.0
 }
 ],
 "functions": [
@@ -45540,7 +45530,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ovl2",
 "progress_categories": [
 "ovl2"
@@ -46362,17 +46352,17 @@
 "matched_code": 46528,
 "matched_code_percent": 100.0,
 "total_data": 292,
-"matched_data": 284,
-"matched_data_percent": 97.26027397260275,
+"matched_data": 292,
+"matched_data_percent": 100.0,
 "total_functions": 105,
 "matched_functions": 105,
 "matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"complete_code": 46528,
+"complete_code_percent": 100.0,
+"complete_data": 292,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -46382,13 +46372,8 @@
 },
 {
 "name": ".rodata",
-"size": 276,
+"size": 284,
 "fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 8,
-"fuzzy_match_percent": 0.0
 }
 ],
 "functions": [
@@ -47234,7 +47219,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ovl2",
 "progress_categories": [
 "ovl2"
@@ -50626,7 +50611,7 @@
 "total_code": 566916,
 "matched_code": 519496,
 "total_data": 202186,
-"matched_data": 196282,
+"matched_data": 196294,
 "total_functions": 1726,
 "matched_functions": 1560,
 "complete_code": 121644,
@@ -50635,7 +50620,7 @@
 "complete_units": 238,
 "fuzzy_match_percent": 91.63544511003394,
 "matched_code_percent": 91.63544511003394,
-"matched_data_percent": 97.07991651251818,
+"matched_data_percent": 97.08585164155777,
 "matched_functions_percent": 90.38238702201622,
 "complete_code_percent": 21.457147090574264,
 "complete_data_percent": 45.693074693598966
@@ -50648,7 +50633,7 @@
 "total_code": 66856,
 "matched_code": 66620,
 "total_data": 5481,
-"matched_data": 3829,
+"matched_data": 3837,
 "total_functions": 271,
 "matched_functions": 269,
 "complete_code": 21060,
@@ -50657,7 +50642,7 @@
 "complete_units": 19,
 "fuzzy_match_percent": 99.64700251286347,
 "matched_code_percent": 99.64700251286347,
-"matched_data_percent": 69.8595146871009,
+"matched_data_percent": 70.00547345374932,
 "matched_functions_percent": 99.2619926199262,
 "complete_code_percent": 31.50053847074309,
 "complete_data_percent": 33.66174055829228
@@ -50670,19 +50655,19 @@
 "total_code": 245736,
 "matched_code": 241776,
 "total_data": 44644,
-"matched_data": 19028,
+"matched_data": 19060,
 "total_functions": 645,
 "matched_functions": 640,
-"complete_code": 0,
-"complete_data": 16772,
+"complete_code": 87324,
+"complete_data": 17940,
 "total_units": 73,
-"complete_units": 46,
+"complete_units": 48,
 "fuzzy_match_percent": 98.38851450336946,
 "matched_code_percent": 98.38851450336946,
-"matched_data_percent": 42.62162888630051,
+"matched_data_percent": 42.69330705133949,
 "matched_functions_percent": 99.2248062015504,
-"complete_code_percent": 0.0,
-"complete_data_percent": 37.56831825105277
+"complete_code_percent": 35.53569684539506,
+"complete_data_percent": 40.18457127497536
 }
 },
 {

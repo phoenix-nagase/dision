@@ -2129,12 +2129,8 @@ void func_800F13DC(void)
     func_800EE9E4();
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF60);
-
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF68);
-
-extern RECT D_800CCF60;
-extern RECT D_800CCF68;
+const RECT pictureBackupRect = {0x340, 0x100, 0x40, 0x100};
+const RECT pictureStripRect = {0x2C0, 0x100, 0x40, 0x100};
 
 /* State step: relocate the loaded file's offset lists, hand its parts to
  * func_8002D6E0, func_800ECF88 (one to four) and func_800ECE38, then keep a
@@ -2166,13 +2162,13 @@ int func_800F1430(void)
     }
     count = *(int *)file[1];
     {
-        RECT store = D_800CCF60;
+        RECT store = pictureBackupRect;
 
         *(int *)((char *)D_80112DC4 + 0xB0) = 0;
         *(int *)((char *)D_80112DC4 + 0xB4) = 0;
         pics = (int *)relocateOffsetList(file[1]);
         {
-            RECT strip = D_800CCF68;
+            RECT strip = pictureStripRect;
 
             MoveImage(&strip, 0x340, 0x100);
             DrawSync(0);
@@ -2354,7 +2350,6 @@ void func_800F1C8C(void *arg) {
     }
 }
 
-extern RECT D_800CCF68;
 int func_800EF4F4(void);
 
 #define F1D_CX ((Ovl2Ctx *)D_800BCE60)
@@ -2422,7 +2417,7 @@ void func_800F1D04(void *arg)
         } else if (*seen == 1) {
             *seen = 2;
         }
-        rect = D_800CCF68;
+        rect = pictureStripRect;
         if (*(int *)(F1D_VW + 0x1694) != 0) {
             LoadImage((RECT *)&rect, *(u_long **)(F1D_VW + 0x1694));
             DrawSync(0);

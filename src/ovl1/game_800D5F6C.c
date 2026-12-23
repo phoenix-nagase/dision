@@ -1442,13 +1442,11 @@ POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
     return func_800D9748((UnkD9748 *)&q, p, ot);
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC58C);
+const RECT menuCaptureRect = {0, 0, 320, 480};
 
 INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC594);
 
-extern RECT D_800CC58C;
 extern char D_800CC594[];
-extern int func_800AA9CC(RECT *, int *);
 
 void func_800DA0E0(void *a0)
 {
@@ -1457,14 +1455,14 @@ void func_800DA0E0(void *a0)
     int *p = (int *)0x80200000;
     int handle;
 
-    buf = D_800CC58C;
+    buf = menuCaptureRect;
     p[0] = 0x10;
     p[1] = 2;
     p[2] = 0x2580C;
     p[3] = 0;
     p[4] = 0x1E00140;
     buf.y = 0;
-    func_800AA9CC(&buf, (int *)0x80200014);
+    StoreImage2(&buf, (u_long *)0x80200014);
     func_8002877C(buf2, D_800CC594, a0);
     handle = open(buf2, 0x202);
     write(handle, (int *)0x80200000, 0x4B014);
