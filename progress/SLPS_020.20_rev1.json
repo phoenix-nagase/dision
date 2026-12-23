@@ -3,7 +3,7 @@
 "total_code": 977920,
 "matched_code": 899892,
 "total_data": 1230073,
-"matched_data": 474817,
+"matched_data": 474889,
 "total_functions": 3049,
 "matched_functions": 2805,
 "complete_code": 144476,
@@ -12,7 +12,7 @@
 "complete_units": 445,
 "fuzzy_match_percent": 92.02102421465969,
 "matched_code_percent": 92.02102421465969,
-"matched_data_percent": 38.60071719320723,
+"matched_data_percent": 38.60657050435218,
 "matched_functions_percent": 91.9973761889144,
 "complete_code_percent": 14.773805628272251,
 "complete_data_percent": 11.7875930940684
@@ -12286,8 +12286,8 @@
 "matched_code": 32584,
 "matched_code_percent": 97.65044353871973,
 "total_data": 81100,
-"matched_data": 81068,
-"matched_data_percent": 99.96054254007399,
+"matched_data": 81100,
+"matched_data_percent": 100.0,
 "total_functions": 180,
 "matched_functions": 177,
 "matched_functions_percent": 98.33333333333333,
@@ -12311,13 +12311,8 @@
 },
 {
 "name": ".rodata",
-"size": 78156,
+"size": 78188,
 "fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 32,
-"fuzzy_match_percent": 0.0
 },
 {
 "name": ".sbss",
@@ -13784,8 +13779,8 @@
 "matched_code": 27100,
 "matched_code_percent": 97.03523345746204,
 "total_data": 1532,
-"matched_data": 1492,
-"matched_data_percent": 97.38903394255874,
+"matched_data": 1532,
+"matched_data_percent": 100.0,
 "total_functions": 86,
 "matched_functions": 84,
 "matched_functions_percent": 97.67441860465117,
@@ -13804,13 +13799,8 @@
 },
 {
 "name": ".rodata",
-"size": 1220,
+"size": 1260,
 "fuzzy_match_percent": 100.0
-},
-{
-"name": ".rodata (assembly)",
-"size": 40,
-"fuzzy_match_percent": 0.0
 },
 {
 "name": ".sdata",
@@ -50483,7 +50473,7 @@
 "total_code": 566916,
 "matched_code": 515152,
 "total_data": 202186,
-"matched_data": 196210,
+"matched_data": 196282,
 "total_functions": 1726,
 "matched_functions": 1553,
 "complete_code": 85512,
@@ -50492,7 +50482,7 @@
 "complete_units": 236,
 "fuzzy_match_percent": 90.86919402521714,
 "matched_code_percent": 90.86919402521714,
-"matched_data_percent": 97.0443057382806,
+"matched_data_percent": 97.07991651251818,
 "matched_functions_percent": 89.97682502896872,
 "complete_code_percent": 15.083716106089792,
 "complete_data_percent": 45.42005875777749

@@ -3521,17 +3521,8 @@ void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v)
     v->vz = v->vz >> 2;
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800234D8);
-
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_8002A2C0", D_800234E8);
-
-
-/* func_80030F64's two local initializers (the unit vectors it carries through
-   the rotations), still assembly data: declared as arrays so their addresses
-   are formed as for a local initializer. */
-extern VECTOR D_800234D8[];
-extern VECTOR D_800234E8[];
-void func_80030BDC(SVECTOR *, MATRIX *);
+static const VECTOR orientationForward = {0, 0, 0x4000, 0};
+static const VECTOR orientationUp = {0, -0x4000, 0, 0};
 
 #define ABS(v) ((v) >= 0 ? (v) : -(v))
 
@@ -3539,16 +3530,16 @@ void func_80030BDC(SVECTOR *, MATRIX *);
    resulting angles back. Two reference vectors go through delta's matrix and
    then rot's; the new pitch and yaw come from the first, the roll from the
    second after undoing pitch and yaw, and all three are folded back into
-   range. Near the poles (|pitch| close to 0x1000) small yaw and roll steps
+   range. Near the poles (|pitch| close to 0x1000) small pitch and yaw steps
    are doubled, up to three times. */
 void func_80030F64(SVECTOR *rot, SVECTOR *delta)
 {
     MATRIX m;
     SVECTOR sv;
-    VECTOR a = D_800234D8[0];
-    VECTOR b = D_800234E8[0];
-    VECTOR va;
-    VECTOR vb;
+    VECTOR forward = orientationForward;
+    VECTOR up = orientationUp;
+    VECTOR turnedForward;
+    VECTOR turnedUp;
     s32 x;
     s32 y;
     s32 z;
@@ -3577,28 +3568,28 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta)
     }
     func_80030A68(&sv, &m);
     gte_SetRotMatrix(&m);
-    ApplyRotMatrixLV(&a, &va);
-    ApplyRotMatrixLV(&b, &vb);
+    ApplyRotMatrixLV(&forward, &turnedForward);
+    ApplyRotMatrixLV(&up, &turnedUp);
     func_80030A68(rot, &m);
     gte_SetRotMatrix(&m);
-    ApplyRotMatrixLV(&va, &va);
-    ApplyRotMatrixLV(&vb, &vb);
-    vb.vx >>= 4;
-    vb.vy >>= 4;
-    vb.vz >>= 4;
-    x = angleAsin(-va.vy >> 4);
-    r = angleAtan2(-va.vx, va.vz);
+    ApplyRotMatrixLV(&turnedForward, &turnedForward);
+    ApplyRotMatrixLV(&turnedUp, &turnedUp);
+    turnedUp.vx >>= 4;
+    turnedUp.vy >>= 4;
+    turnedUp.vz >>= 4;
+    x = angleAsin(-turnedForward.vy >> 4);
+    r = angleAtan2(-turnedForward.vx, turnedForward.vz);
     y = -r;
     sv.vx = -x;
     sv.vy = r;
     sv.vz = 0;
     func_80030BDC(&sv, &m);
     gte_SetRotMatrix(&m);
-    ApplyRotMatrixLV(&vb, &vb);
-    vb.vx >>= 2;
-    vb.vy >>= 2;
-    vb.vz >>= 2;
-    z = angleAtan2(vb.vx, -vb.vy);
+    ApplyRotMatrixLV(&turnedUp, &turnedUp);
+    turnedUp.vx >>= 2;
+    turnedUp.vy >>= 2;
+    turnedUp.vz >>= 2;
+    z = angleAtan2(turnedUp.vx, -turnedUp.vy);
     if (x > 0x1000) {
         x = 0x2000 - x;
         y += 0x2000;
@@ -3631,10 +3622,10 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
 {
     MATRIX m;
     SVECTOR sv;
-    VECTOR a = D_800234D8[0];
-    VECTOR b = D_800234E8[0];
-    VECTOR va;
-    VECTOR vb;
+    VECTOR forward = orientationForward;
+    VECTOR up = orientationUp;
+    VECTOR turnedForward;
+    VECTOR turnedUp;
     s32 x;
     s32 y;
     s32 z;
@@ -3663,28 +3654,28 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
     }
     func_80030A68(&sv, &m);
     gte_SetRotMatrix(&m);
-    ApplyRotMatrixLV(&a, &va);
-    ApplyRotMatrixLV(&b, &vb);
+    ApplyRotMatrixLV(&forward, &turnedForward);
+    ApplyRotMatrixLV(&up, &turnedUp);
     func_80030A68(rot, &m);
     gte_SetRotMatrix(&m);
-    ApplyRotMatrixLV(&va, &va);
-    ApplyRotMatrixLV(&vb, &vb);
-    vb.vx >>= 4;
-    vb.vy >>= 4;
-    vb.vz >>= 4;
-    x = angleAsin(-va.vy >> 4);
-    r = angleAtan2(-va.vx, va.vz);
+    ApplyRotMatrixLV(&turnedForward, &turnedForward);
+    ApplyRotMatrixLV(&turnedUp, &turnedUp);
+    turnedUp.vx >>= 4;
+    turnedUp.vy >>= 4;
+    turnedUp.vz >>= 4;
+    x = angleAsin(-turnedForward.vy >> 4);
+    r = angleAtan2(-turnedForward.vx, turnedForward.vz);
     y = -r;
     sv.vx = -x;
     sv.vy = r;
     sv.vz = 0;
     func_80030BDC(&sv, &m);
     gte_SetRotMatrix(&m);
-    ApplyRotMatrixLV(&vb, &vb);
-    vb.vx >>= 2;
-    vb.vy >>= 2;
-    vb.vz >>= 2;
-    z = angleAtan2(vb.vx, -vb.vy);
+    ApplyRotMatrixLV(&turnedUp, &turnedUp);
+    turnedUp.vx >>= 2;
+    turnedUp.vy >>= 2;
+    turnedUp.vz >>= 2;
+    z = angleAtan2(turnedUp.vx, -turnedUp.vy);
     if (x > 0x1000) {
         x = 0x2000 - x;
         y += 0x2000;
