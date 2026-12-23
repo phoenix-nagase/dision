@@ -429,8 +429,8 @@ typedef struct {
     CdIndexEntry entries[1];
 } CdIndex;
 char *D_800BCBB8;
-CdIndex *cdFirstRead;
-CdIndex *cdSecondRead;
+static CdIndex *cdFirstRead;
+static CdIndex *cdSecondRead;
 extern char D_800C1368[];
 extern char D_800C1378[];
 /* Reads both copies of the disc index, checks their signature and version

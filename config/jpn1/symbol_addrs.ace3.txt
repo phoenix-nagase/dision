@@ -1842,6 +1842,24 @@ gpuExecMask = 0x800BBA98; // size:0x4
 gpuResetMask = 0x800BBA9C; // size:0x4
 gpuDeadline = 0x800BBAA0; // size:0x4
 gpuPollCount = 0x800BBAA4; // size:0x4
+
+mdecQuant = 0x800BBAB4; // size:0x84
+mdecScale = 0x800BBB38; // size:0x84
+mdecInputAddress = 0x800BBBC4; // size:0x4
+mdecInputBlock = 0x800BBBC8; // size:0x4
+mdecInputControl = 0x800BBBCC; // size:0x4
+mdecOutputAddress = 0x800BBBD0; // size:0x4
+mdecOutputBlock = 0x800BBBD4; // size:0x4
+mdecOutputControl = 0x800BBBD8; // size:0x4
+mdecGpuAddress = 0x800BBBDC; // size:0x4
+mdecGpuBlock = 0x800BBBE0; // size:0x4
+mdecGpuControl = 0x800BBBE4; // size:0x4
+mdecCdAddress = 0x800BBBE8; // size:0x4
+mdecCdBlock = 0x800BBBEC; // size:0x4
+mdecCdControl = 0x800BBBF0; // size:0x4
+mdecCommand = 0x800BBBF4; // size:0x4
+mdecStatus = 0x800BBBF8; // size:0x4
+mdecDmaPriority = 0x800BBBFC; // size:0x4
 D_8002512C = 0x8002512C; // force_not_migration:True
 padSerialSteps = 0x800B470C;
 
