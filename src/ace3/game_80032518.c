@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/game_frame.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
@@ -581,13 +582,7 @@ void func_8003342C(void)
 
 #include "psyq/inline_c.h"
 
-/* One of the two display frames; game_800257E8.c owns the array. */
-typedef struct {
-    DRAWENV *draw;
-    DISPENV *display;
-    u_long ot[3];
-    u_long packets[1024];
-} GameFrame;
+/* gameDisplay in game_800257E8.c owns both frames. */
 GameFrame *gameFrames;
 
 void func_8003346C(void)

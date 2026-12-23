@@ -8,9 +8,8 @@
 static int *D_800BCFE0;
 static int D_800BCFE4;
 
-/* Used by this file alone; defined in another (a common in commons.c). */
+/* GP-relative declarations for the HUD and targeting state. */
 Unk800BCFD8 D_800BCFD8;
-typedef struct { u8 state, slot; s16 size, x, y; } Reticle;
 Reticle reticle;
 Unk800BCFD4 D_800BCFD4;
 int D_800BCFD0;

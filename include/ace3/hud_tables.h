@@ -3,6 +3,8 @@
 
 #include "ace3/structs.h"
 
+typedef struct { u8 state, slot; s16 size, x, y; } Reticle;
+
 /* One of the 0x10-byte message layouts at 0x800B1254. */
 typedef struct {
     u8 style;
