@@ -13,9 +13,9 @@ class TrackerTest(unittest.TestCase):
         view = project(self.raw, self.spans)
         cats = {c["id"]: c["measures"] for c in view["categories"]}
         self.assertEqual(len(set(u["name"] for u in view["units"])), len(view["units"]))
-        self.assertEqual(cats["assets"]["total_data"], 740713)
+        self.assertEqual(cats["assets"]["total_data"], 741341)
         self.assertEqual(cats["assets"]["matched_data"], 0)
-        self.assertEqual(cats["assets"]["total_units"], 33)
+        self.assertEqual(cats["assets"]["total_units"], 34)
         # Three boot BSS units end before the next four-byte boundary.
         # Linker fill at 801CEB7A, 801CEBD5 and 801CEBF2 belongs to no object.
         bss = {u["name"]: part["size"] for u in self.raw["units"]
@@ -38,7 +38,7 @@ class TrackerTest(unittest.TestCase):
             self.assertEqual(data[program + "/cd_state"], 30)
             self.assertEqual(bss[program + "/gpu_clear"], 36)
             self.assertEqual(bss[program + "/gpu_restore"], 16)
-        self.assertEqual(cats["nonasset"]["total_data"], 489360)
+        self.assertEqual(cats["nonasset"]["total_data"], 488732)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])
@@ -61,6 +61,15 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(script["measures"]["total_data"], 1044)
         self.assertEqual(script["measures"]["matched_data"], 0)
         self.assertEqual(units["ovl1/data/10E80.data"]["measures"]["total_data"], 12)
+
+    def test_console_script(self):
+        units = {u["name"]: u for u in project(self.raw, self.spans)["units"]}
+        script = units["ovl4/assets/800D0D50"]["measures"]
+        self.assertEqual(script["total_data"], 157 * 4)
+        self.assertEqual(script["matched_data"], 0)
+        self.assertNotIn("ovl4/data/4D68.data", units)
+        self.assertIn("ovl4/console_lines", units)
+        self.assertIn("ovl4/purge_names", units)
 
     def test_overlap(self):
         group = next(iter(self.spans.values()))

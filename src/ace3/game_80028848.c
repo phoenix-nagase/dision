@@ -6,6 +6,10 @@
 #include "psyq/libcd.h"
 #include "psyq/libpress.h"
 
+Unk800BCBA8 *D_800BCBA8;
+Unk800BCBAC *D_800BCBAC;
+Unk800BCBB0 *D_800BCBB0;
+
 PadEffect *padEffectSlots;
 
 #if defined(__clang__) && defined(__mips__)

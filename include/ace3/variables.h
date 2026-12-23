@@ -8,10 +8,12 @@
 extern Track *missionTrackLists[41];
 extern MissionBlock *D_800BCF50;
 
-/* Drive state, current request and stream channels. */
-Unk800BCBA8 *D_800BCBA8;
-Unk800BCBAC *D_800BCBAC;
-Unk800BCBB0 *D_800BCBB0;
+/* game_pad and pad_cd_state own these initialized pointers. Only the
+ * GP-relative users need tentative definitions for maspsx. */
+extern Unk800BCB84 *D_800BCB84;
+extern Unk800BCBA8 *D_800BCBA8;
+extern Unk800BCBAC *D_800BCBAC;
+extern Unk800BCBB0 *D_800BCBB0;
 
 extern Unk800B3B94 targetSites[13];
 extern Unk800B3E6C targetObjectOffsets[4];
@@ -33,8 +35,7 @@ extern s16 sqrtMantissas[192];
 extern u16 anglePairs[];
 extern s16 anglePairCos[];
 
-/* GCC 2.8 uses GP-relative access to these commons. game_pad owns the pointer. */
-Unk800BCB84 *D_800BCB84;
+/* GCC 2.8 uses GP-relative access to these commons. */
 Unk800BCE4C **D_800BCE4C;
 Unk800BCE54 *D_800BCE54;
 Unk800BCE4C **D_800BCE5C;
@@ -43,10 +44,14 @@ Unk800BCEAC *D_800BCEAC;
 Unk800BCEB0 *D_800BCEB0;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BCEC0 *D_800BCEC0;
-Unk800BCEF8 *D_800BCEF8;
-Unk800BCEFC *D_800BCEFC;
 Unk800BCF90 *D_800BCF90;
 s32 D_800BCEA8;
+
+/* ACE40 supplies storage. Keep tentative definitions only in units
+ * that need GP-relative access through maspsx. */
+extern Unk800BCEF8 *D_800BCEF8;
+extern Unk800BCEFC *D_800BCEFC;
+
 extern GameVoice gameVoices[24];
 extern SoundTimer soundTimers[8];
 extern Unk800C6EA0 D_800C6EA0;

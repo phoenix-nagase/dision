@@ -39,6 +39,7 @@ consoleLine002 = 0x800CC2C4; // force_not_migration:True
 consoleLine001 = 0x800CC2CC; // force_not_migration:True
 consoleLine000 = 0x800CC2D8; // force_not_migration:True
 consoleLines = 0x800D0D10; // size:0x40
+consoleScript = 0x800D0D50; // size:0x274
 purgeName331 = 0x800CC2E0; // force_not_migration:True
 purgeName330 = 0x800CC2F4; // force_not_migration:True
 purgeName329 = 0x800CC304; // force_not_migration:True
