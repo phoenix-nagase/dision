@@ -3684,3 +3684,16 @@ The 0x94-byte SDK layout has four leading callbacks, 13 control slots
 and 20 data entry slots. Only the first control slot is observed here.
 The other 32 slots are represented as guest addresses. Their target
 functions and runtime use remain unknown.
+
+## ISO and CD read messages
+
+The path table reader uses the five bytes of `CD001` to check the
+volume descriptor. This string participates in the comparison even
+with diagnostics disabled. It follows the search messages in both
+programs, at 801230A0 and 80024EDC.
+
+The read callback reports a sector error if the sector position
+disagrees with the requested one. With the lid bit set, the retry
+path reports the open lid when the low six bits of the vertical
+blank counter are zero. With the bit clear, a nonzero retry argument
+selects the retry message.

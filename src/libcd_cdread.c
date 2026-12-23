@@ -12,6 +12,10 @@ extern CdlCB cdReadCompletion;
 extern int cdReadModeFlags;
 extern CdReadState cdReadState;
 
+const char D_801231D8[] = "CdRead: sector error\n";
+const char D_801231F0[] = "CdRead: Shell open...\n";
+const char D_80123208[] = "CdRead: retry...\n";
+
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_cdread", func_8012BF68);
 
 /* DMA completion advances the buffer and restores callbacks after the last sector. */
