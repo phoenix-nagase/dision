@@ -37,7 +37,6 @@ extern Ovl2GLine4 panelExtraLines[];
 extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
 extern void func_800F4B40(char *fmt, ...);
-extern char D_800CC800[], D_800CC80C[], D_800CC810[], D_800CC818[], D_800CC828[];
 extern const char *recordMissionNames[61];
 extern const char *recordGroupNames[6];
 /* D_80112DC4 as func_800E1B48 reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
@@ -3021,12 +3020,6 @@ void initResultsList(void)
     ((Ovl2Dc0_Rec *)D_80112DC0[0x17])->f35[0] = ((Unk800BCE60 *)D_800BCE60)->f95C.f1;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC800);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC80C);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC810);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC818);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC828);
-
 void stepResultsList(void)
 {
     Unk800BCE60_95C *r;
@@ -3059,17 +3052,17 @@ void stepResultsList(void)
         t = 107999999;
     }
     func_800F33A8(0xEA, 0x98);
-    func_800F4B40(D_800CC800, t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
+    func_800F4B40("%2d:%2d;%2d", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     selectOverlayFont(3);
     setOverlayTextBlend(2);
     func_800F33A8(0xB4, 0x6E);
-    func_800F4AE0(D_800CC80C, r->f6D4);
+    func_800F4AE0("%d\n", r->f6D4);
     func_800F33A8(0xB4, 0x80);
-    func_800F4AE0(D_800CC80C, r->f6D8);
+    func_800F4AE0("%d\n", r->f6D8);
     func_800F33A8(0xB4, 0x93);
-    func_800F4AE0(D_800CC810, D_80112DBC->f3D, 0x14);
+    func_800F4AE0("%d/%d\n", D_80112DBC->f3D, 0x14);
     func_800F33A8(0xB4, 0xA7);
-    func_800F4AE0(D_800CC810, D_80112DBC->f3E, 0xD);
+    func_800F4AE0("%d/%d\n", D_80112DBC->f3E, 0xD);
     func_800F33A8(0x91, 0xD7);
     func_800F4AE0(recordMissionNames[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0x5E, 0xFD);
@@ -3077,11 +3070,11 @@ void stepResultsList(void)
     setOverlayTextBlend(1);
     func_800F33A8(0xFD, 0xFB);
     t = r->lastFrames[D_80112DBC->f0[D_80112DBC->f3F]];
-    func_800F4B40(D_800CC818, t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
+    func_800F4B40("%2d:%2d.%2d\n", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     func_800F33A8(0xAF, 0x11A);
-    func_800F4AE0(D_800CC80C, r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
+    func_800F4AE0("%d\n", r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
     func_800F33A8(0xAF, 0x12F);
-    func_800F4AE0(D_800CC80C, r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
+    func_800F4AE0("%d\n", r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
     selectOverlayFont(8);
     setOverlayTextBlend(2);
     func_800F33A8(0x91, 0x167);
@@ -3092,7 +3085,7 @@ void stepResultsList(void)
     if (t > 107999999) {
         t = 107999999;
     }
-    func_800F4B40(D_800CC828, t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
+    func_800F4B40("%3d:%2d:%2d", t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
     OVL2_F5C[0x32] = r->lastRank[D_80112DBC->f0[D_80112DBC->f3F]];
     OVL2_F5C[0x33] = ((Unk800BCE60 *)D_800BCE60)->difficulty;
     OVL2_F5C[0x35] = r->f1;
@@ -3306,12 +3299,7 @@ void initAudioMeter(void)
     D_80112DDC[1]++;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC834);
-
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC838);
-
 extern const char *soundTrackNames[33];
-extern char D_800CC834[], D_800CC838[];
 extern int func_8002B588(void);
 extern int func_8002C580(int);
 
@@ -3492,7 +3480,7 @@ void stepAudioMeter(void)
     setOverlayTextBlend(2);
     func_800F33D0(0x80, 0x80, 0x80);
     func_800F33A8(0x66, 0x90);
-    func_800F4B40(D_800CC834, OVL2_SND->f8);
+    func_800F4B40("%2d", OVL2_SND->f8);
     func_800F33A8(0x7C, 0x90);
     func_800F4AE0(soundTrackNames[OVL2_SND->f8]);
     selectOverlayFont(4);
@@ -3500,9 +3488,9 @@ void stepAudioMeter(void)
     func_800F33A8(200, 0x18A);
     if (func_8002B588() & 0x40000000) {
         if (CX20_DD1D0 % 60 / 30)
-            func_800F4B40(D_800CC838, t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
+            func_800F4B40("%2d:%2d.%2d", t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
     } else {
-        func_800F4B40(D_800CC838, t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
+        func_800F4B40("%2d:%2d.%2d", t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
     }
     if (!(func_8002B588() & 0x2000000) || (func_8002B588() & 0x40000000))
         OVL2_MT->frame++;
@@ -6032,10 +6020,9 @@ int func_800E4394(void)
     return OVL2_DF0->f314->difficulty;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCDDC);
+static const char saveTimeFormat[] = "%3d:%2d:%2d";
 
 extern char D_80112DE0[];
-extern char D_800CCDDC[];
 
 char *func_800E43B4(int idx)
 {
@@ -6044,7 +6031,7 @@ char *func_800E43B4(int idx)
     int hours;
     int minutes;
     char *buffer;
-    char *fmt;
+    const char *fmt;
 
     frames = OVL2_DF0->f2FC[idx & 0xFF]->frames;
     /* PERFRAME(timer): At 30 frames per second the display stops at 999:59:59. */
@@ -6053,10 +6040,10 @@ char *func_800E43B4(int idx)
     if (frames < 0)
         frames = 0;
     buffer = D_80112DE0;
-    fmt = D_800CCDDC;
+    fmt = saveTimeFormat;
     hours = frames / 108000;
     minutes = frames / 1800;
-    func_800AE8F8(buffer, fmt, hours, minutes - hours * 60,
+    sprintf(buffer, fmt, hours, minutes - hours * 60,
                   frames / 30 - minutes * 60);
     for (i = 0; i < 12; i++) {
         if (D_80112DE0[i] == ' ')
@@ -6332,7 +6319,7 @@ int func_800E4DB0(int idx)
     if (func_800E264C() == 0)
         return -1;
     n = 0;
-    func_800AE8F8(name, D_800CCE10, (OVL2_DF0->f54[idx] = 0xF, idx));
+    sprintf(name, D_800CCE10, (OVL2_DF0->f54[idx] = 0xF, idx));
     if (firstfile(name, &ent)) {
         do {
             strcpy(OVL2_DF0->f5C[idx][n], ent.name);

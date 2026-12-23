@@ -41,13 +41,13 @@ static inline void start_args(char **ap, char *first)
 
 #define ADVANCE() (c = advance(&fmt))
 
-static inline int advance(char **p)
+static inline int advance(const char **p)
 {
     return *(const signed char *)++*p;
 }
 
 /* As in LIBC2, numeric conversions must fit the 512-byte scratch buffer. */
-int sprintf(char *dst, char *fmt, ...)
+int sprintf(char *dst, const char *fmt, ...)
 {
     int n, len, c;
     char *s;

@@ -34,3 +34,4 @@ rcos = 0x800A61C8;
 GetODE = 0x800A8EF0;
 printf = 0x800ADFB8;
 Krom2RawAdd = 0x800AF438;
+sprintf = 0x800AE8F8;

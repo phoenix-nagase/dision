@@ -95,7 +95,6 @@ extern void func_80102120(MATRIX *);
 extern void func_800A7138(int);
 extern void func_800FC37C(void);
 extern char *strcpy(char *, const char *);
-extern int func_800AE8F8(char *, char *, ...);
 extern void func_800AFD08(int, int);
 extern void loadControlMenu(void);
 extern void applyControlMenu(void);
