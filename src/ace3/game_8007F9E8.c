@@ -96,7 +96,7 @@ typedef struct {
     MATRIX f88;
 } BurstSetup;
 
-/* func_80089F44's work area. */
+/* Shared projection workspace for burst kinds 0 and 2. */
 typedef struct {
     s32 f0;
     s16 f4;
@@ -104,8 +104,10 @@ typedef struct {
     char pad8[4];
     u_long *fC;
     SVECTOR f10;
-    s16 f18;
-    s16 f1A;
+    union {
+        s32 packed;
+        struct { s16 x, y; } xy;
+    } center;
     char pad1C[8];
     s16 f24[0x2A];
     s32 f78;
@@ -158,7 +160,7 @@ void func_80085EAC(Unk80085C8C *, SVECTOR *, s32 *);
 void func_800860A4(Unk80085C8C *, SVECTOR *, s32 *);
 void func_80089F44(BurstDrawRecord *, BurstDrawWork *);
 void func_8008A61C(BurstDrawRecord *, BurstDrawWork *);
-void func_8008ABF0(BurstDrawRecord *, BurstDrawWork *);
+void drawBurstFan(BurstDrawRecord *, BurstDrawWork *);
 
 void (*stageEffectDrawers[5])(void) = {
     func_8008E038, func_8008EB58, func_8008F1B8, func_8008E4F8, func_8008F580,
@@ -180,7 +182,7 @@ u32 particleColorTriples[7][3] = {
 };
 
 void (*burstDrawers[3])(BurstDrawRecord *, BurstDrawWork *) = {
-    func_80089F44, func_8008A61C, func_8008ABF0,
+    func_80089F44, func_8008A61C, drawBurstFan,
 };
 
 FlareLayer flareLayers[] = {
@@ -201,6 +203,9 @@ _Static_assert(sizeof(effectPresets) == 0x58, "preset copy");
 _Static_assert(sizeof(stageEffectDrawers) == 0x14, "stage effect drawers");
 _Static_assert(sizeof(pointEffectDrawers) == 0x10, "point effect drawers");
 _Static_assert(sizeof(particleColorTriples) == 0x54, "particle colors");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, center) == 0x18, "projected position");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, f24) == 0x24, "fan ring");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, f78) == 0x78, "mask restore");
 _Static_assert(sizeof(BurstDrawRecord) == 0x18, "burst stride");
 _Static_assert(__builtin_offsetof(BurstSetup, f24) == 0x24, "burst angle samples");
 _Static_assert(__builtin_offsetof(Unk80089F44_w, f78) == 0x78, "first burst mask");
@@ -5390,9 +5395,9 @@ void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
         sz = 1;
     n = e->f16 * (s16)sp->f1A / sz;
     n = rsin((m << 10) / d) * n / 4096;
-    if (abs(w->f18) > n + 0xA0)
+    if (abs(w->center.xy.x) > n + 0xA0)
         return;
-    if (abs(w->f1A) > n + 0x78)
+    if (abs(w->center.xy.y) > n + 0x78)
         return;
     w->f4 = n;
     n = (sz >> 3) - 0xC;
@@ -5414,7 +5419,7 @@ void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
         r[0] = t;
         *w->fC = (u_long)r << 8 >> 8;
         r[1] = w->f0 | 0x6A000000;
-        r[2] = *(s32 *)&w->f18;
+        r[2] = w->center.packed;
         r += 3;
         sp->f4 = r;
         return;
@@ -5437,17 +5442,17 @@ void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
         u_long *last;
 
         last = (u_long *)(d * 0x1C + (s32)p - 0x1C);
-        PKT_H(p, 8) = PKT_H(last, 12) = w->f18;
-        PKT_H(p, 9) = PKT_H(last, 13) = w->f1A + w->f4;
+        PKT_H(p, 8) = PKT_H(last, 12) = w->center.xy.x;
+        PKT_H(p, 9) = PKT_H(last, 13) = w->center.xy.y + w->f4;
         for (i = 1; i < d; i++) {
             next = p + 7;
             p[0] = ((u_long)next << 8 >> 8) | 0x06000000;
             p[1] = 0x32000000;
             p[3] = p[5] = w->f0;
-            p[2] = *(s32 *)&w->f18;
+            p[2] = w->center.packed;
             k = i << m;
-            PKT_H(p, 12) = PKT_H(next, 8) = w->f18 + w->f24[k] * w->f4 / 4096;
-            PKT_H(p, 13) = PKT_H(next, 9) = w->f1A + w->f24[k + 8] * w->f4 / 4096;
+            PKT_H(p, 12) = PKT_H(next, 8) = w->center.xy.x + w->f24[k] * w->f4 / 4096;
+            PKT_H(p, 13) = PKT_H(next, 9) = w->center.xy.y + w->f24[k + 8] * w->f4 / 4096;
             p = next;
         }
         q = p + 7;
@@ -5455,15 +5460,15 @@ void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
         p[1] = 0x32000000;
         p[3] = p[5] = w->f0;
         next = q;
-        p[2] = *(s32 *)&w->f18;
+        p[2] = w->center.packed;
     } else {
         u_long *last;
 
         w->f6 = u - 0x18;
         last = (u_long *)(d * 0x24 + (s32)p - 0x24);
-        PKT_H(p, 4) = PKT_H(p, 8) = PKT_H(last, 12) = PKT_H(last, 16) = w->f18;
-        PKT_H(p, 5) = PKT_H(last, 13) = w->f1A + w->f6;
-        PKT_H(p, 9) = PKT_H(last, 17) = w->f1A + w->f4;
+        PKT_H(p, 4) = PKT_H(p, 8) = PKT_H(last, 12) = PKT_H(last, 16) = w->center.xy.x;
+        PKT_H(p, 5) = PKT_H(last, 13) = w->center.xy.y + w->f6;
+        PKT_H(p, 9) = PKT_H(last, 17) = w->center.xy.y + w->f4;
         for (i = 1; i < d; i++) {
             next = p + 9;
             p[0] = ((u_long)next << 8 >> 8) | 0x08000000;
@@ -5471,10 +5476,10 @@ void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
             p[5] = 0;
             k = i << m;
             p[3] = p[7] = w->f0;
-            PKT_H(p, 12) = PKT_H(next, 4) = w->f18 + w->f24[k] * w->f6 / 4096;
-            PKT_H(p, 13) = PKT_H(next, 5) = w->f1A + w->f24[k + 8] * w->f6 / 4096;
-            PKT_H(p, 16) = PKT_H(next, 8) = w->f18 + w->f24[k] * w->f4 / 4096;
-            PKT_H(p, 17) = PKT_H(next, 9) = w->f1A + w->f24[k + 8] * w->f4 / 4096;
+            PKT_H(p, 12) = PKT_H(next, 4) = w->center.xy.x + w->f24[k] * w->f6 / 4096;
+            PKT_H(p, 13) = PKT_H(next, 5) = w->center.xy.y + w->f24[k + 8] * w->f6 / 4096;
+            PKT_H(p, 16) = PKT_H(next, 8) = w->center.xy.x + w->f24[k] * w->f4 / 4096;
+            PKT_H(p, 17) = PKT_H(next, 9) = w->center.xy.y + w->f24[k + 8] * w->f4 / 4096;
             p = next;
         }
         q = p + 9;
@@ -5640,7 +5645,136 @@ void func_8008A61C(BurstDrawRecord *e, BurstDrawWork *work)
     sp->f4 = p;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008ABF0);
+void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
+{
+    Unk80089F44_sp *sp;
+    u_long *p;
+    DR_TPAGE *cmd;
+    u_long mask, mode;
+    u_long *g;
+    u_long *next;
+    u_long *last;
+    u_long *ot;
+    u_long *first;
+    int x;
+    int y;
+    int q;
+    int sz;
+    int flag;
+    u_long color;
+    int i;
+    int k;
+    u_long tmp;
+
+    sp = (Unk80089F44_sp *)0x1F800000;
+    x = (s32)((u32)e->f4 - sp->f8) >> 12;
+    if ((u32)(x + 0x8000) > 0xFFFF)
+        return;
+    y = (s32)((u32)e->f8 - sp->fC) >> 12;
+    if ((u32)(y + 0x8000) > 0xFFFF)
+        return;
+    q = (s32)((u32)e->fC - sp->f10) >> 12;
+    if ((u32)(q + 0x8000) > 0xFFFF)
+        return;
+    gte_mtc2((u16)x | ((u32)y << 16), 0);
+    gte_mtc2(q, 1);
+    x = e->f0;
+    y = e->f2;
+    gte_rtps_b();
+    gte_nop();
+    if (y <= 0)
+        y = 1;
+    q = (x * 4096) / y;
+    y = e->f16 * (s16)sp->f1A;
+    y = (s32)((u32)y * rsin(q / 4)) / 4096;
+    gte_cfc2_n(flag, 31);
+    if (flag < 0)
+        return;
+    gte_mfc2(sz, 19);
+    gte_mfc2(x, 14);
+    if (sz == 0)
+        sz = 1;
+    y = y / sz;
+    if (y <= 0)
+        return;
+    if (y >= 0xB5)
+        y = 0xB4;
+    if (abs(x >> 16) - y >= 0x79)
+        return;
+    if (abs((s16)x) - y >= 0xA1)
+        return;
+    gte_ldrfc(0x30);
+    gte_ldgfc(0x30);
+    gte_ldbfc(0x30);
+    gte_ldrgbdir(0x326F2FAF);
+    sz = (sz >> 3) - 0xC;
+    gte_dpcs_b();
+    sz = (sz >> 3) - 0xC;
+    if (sz >= 0xFFF)
+        sz = 0xFFE;
+    else if (sz < 0)
+        sz = 0;
+    work->first.fC = &sp->f0[sz];
+    gte_mfc2(sz, 22);
+    gte_lddp(q);
+    gte_ldrgbdir(sz);
+    work->first.center.packed = x;
+    work->first.f4 = y;
+    gte_dpcs_b();
+    if (y < 5)
+        y = 3;
+    else if (y < 0xA)
+        y = 2;
+    else
+        y = y < 0x2C;
+    sz = 0x20 >> y;
+    gte_mfc2(q, 22);
+
+    /* Enable mask writes and select the fan draw mode. */
+    mask = 0xE6000001;
+    mode = 0xE1000240;
+    p = sp->f4;
+    g = p + 4;
+    cmd = (DR_TPAGE *)(p + 2);
+    p[0] = ((u_long)cmd << 8 >> 8) | 0x01000000;
+    p[1] = mask;
+    cmd->tag = ((u_long)g << 8 >> 8) | 0x01000000;
+    last = (u_long *)(sz * 0x1C + (u_long)g - 0x1C);
+    cmd->code[0] = mode;
+    PKT_H(g, 8) = PKT_H(last, 12) = work->first.center.xy.x;
+    PKT_H(g, 9) = PKT_H(last, 13) = work->first.center.xy.y + (u16)work->first.f4;
+
+    for (i = 1; i < sz; i++) {
+        next = g + 7;
+        g[0] = ((u_long)next << 8 >> 8) | 0x06000000;
+        k = i << y;
+        g[1] = q;
+        g[5] = 0x30303;
+        g[3] = 0x30303;
+        g[2] = x;
+        PKT_H(g, 12) = PKT_H(next, 8) = work->first.center.xy.x + (work->first.f24[k] * work->first.f4) / 4096;
+        PKT_H(g, 13) = PKT_H(next, 9) = work->first.center.xy.y + (work->first.f24[k + 8] * work->first.f4) / 4096;
+        g = next;
+    }
+
+    /* Link the last triangle to the draw mode and mask restores. */
+    color = 0x30303;
+    p = g + 9;
+    g[0] = ((u_long)(g + 7) << 8 >> 8) | 0x06000000;
+    g[1] = q;
+    g[5] = color;
+    g[3] = color;
+    g[2] = x;
+    cmd = (DR_TPAGE *)(g + 7);
+    cmd->tag = ((u_long)p << 8 >> 8) | 0x01000000;
+    cmd->code[0] = 0xE1000220;
+    p[0] = 0x01000000;
+    p[1] = work->first.f78;
+    ot = work->first.fC;
+    first = sp->f4;
+    addPrims_l(ot, first, p, tmp);
+    sp->f4 = p + 2;
+}
 
 void func_8008B048(u32 *a0)
 {
