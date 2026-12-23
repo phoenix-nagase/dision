@@ -207,13 +207,13 @@ segments:
       - [0x970A8, asm, libgte_mtx_12]         # LIBGTE MTX_12.OBJ
       - [0x970C8, asm, libgte_reg08]          # LIBGTE REG08.OBJ
       - [0x970E8, asm, obj_800A70E8]          # no signature matched
-      - [0x970F8, asm, libgte_reg10]          # LIBGTE REG10.OBJ
-      - [0x97118, asm, libgte_reg12]          # LIBGTE REG12.OBJ
+      - [0x970F8, c, libgte_reg10]            # LIBGTE REG10.OBJ
+      - [0x97118, c, libgte_reg12]            # LIBGTE REG12.OBJ
       - [0x97138, asm, obj_800A7138]          # no signature matched
       - [0x97148, asm, libgte_smp_00]         # LIBGTE SMP_00.OBJ
-      - [0x97358, asm, libgte_smp_02]         # LIBGTE SMP_02.OBJ
+      - [0x97358, c, libgte_smp_02]           # LIBGTE SMP_02.OBJ
       - [0x97388, asm, libgte_smp_03]         # LIBGTE SMP_03.OBJ
-      - [0x973E8, asm, libgte_smp_04]         # LIBGTE SMP_04.OBJ
+      - [0x973E8, c, libgte_smp_04]           # LIBGTE SMP_04.OBJ
       - [0x97418, asm, libgte_smp_05]         # LIBGTE SMP_05.OBJ
       - [0x97448, c, libgte_fgo_00]           # LIBGTE FGO_00.OBJ
       - [0x97488, c, libgte_fgo_01]           # LIBGTE FGO_01.OBJ

@@ -3471,3 +3471,18 @@ Mode 1 also brackets this sequence with draw areas. Entry 63 selects
 a 155 by 147 window starting at y = 58. Its x position slides to 23.
 A final packet restores the full 320 by 480 area at entry 0. Preserve
 the previous top byte of each table entry when inserting a 24-bit link.
+
+## Resident geometry controls and transform outputs
+
+SetBackColor writes the three background components shifted left four
+bits. SetGeomOffset converts screen coordinates to 16.16 fixed point.
+Both setters shift unsigned words so negative inputs preserve the
+target bit patterns.
+
+RotTransPers returns SZ3 divided by four. Its output pointers receive
+packed screen coordinates, depth cue and the GTE status word. RotTrans
+writes the three MAC results, which can exceed the saturated IR range,
+and the status word. It leaves the vector padding alone. These routines
+use the existing GTE operations and preserve the coprocessor load delay.
+The matching C describes their behavior without establishing the original
+SDK source language.

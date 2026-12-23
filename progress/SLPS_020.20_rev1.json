@@ -1,20 +1,20 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 887080,
+"matched_code": 887220,
 "total_data": 1230073,
 "matched_data": 463969,
 "total_functions": 3049,
-"matched_functions": 2782,
-"complete_code": 107840,
+"matched_functions": 2786,
+"complete_code": 107980,
 "complete_data": 140844,
-"total_units": 564,
-"complete_units": 344,
-"fuzzy_match_percent": 90.71089659685863,
-"matched_code_percent": 90.71089659685863,
+"total_units": 568,
+"complete_units": 348,
+"fuzzy_match_percent": 90.72521269633508,
+"matched_code_percent": 90.72521269633508,
 "matched_data_percent": 37.71881831403502,
-"matched_functions_percent": 91.24303050180387,
-"complete_code_percent": 11.027486910994764,
+"matched_functions_percent": 91.37422105608397,
+"complete_code_percent": 11.041803010471204,
 "complete_data_percent": 11.450052151376381
 },
 "units": [
@@ -25813,6 +25813,166 @@
 }
 },
 {
+"name": "ace3/libgte_reg10",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 32,
+"matched_code": 32,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 1,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 32,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "SetBackColor",
+"size": 32,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148167928
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/libgte_reg10.c"
+}
+},
+{
+"name": "ace3/libgte_reg12",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 24,
+"matched_code": 24,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 1,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 24,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "SetGeomOffset",
+"size": 24,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148167960
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/libgte_reg12.c"
+}
+},
+{
+"name": "ace3/libgte_smp_02",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 44,
+"matched_code": 44,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 1,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 44,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "RotTransPers",
+"size": 44,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148168536
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/libgte_smp_02.c"
+}
+},
+{
+"name": "ace3/libgte_smp_04",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 40,
+"matched_code": 40,
+"matched_code_percent": 100.0,
+"total_data": 0,
+"matched_data": 0,
+"matched_data_percent": 100.0,
+"total_functions": 1,
+"matched_functions": 1,
+"matched_functions_percent": 100.0,
+"complete_code": 40,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [],
+"functions": [
+{
+"name": "RotTrans",
+"size": 40,
+"fuzzy_match_percent": 100.0,
+"metadata": {
+"virtual_address": 2148168680
+}
+}
+],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/libgte_smp_04.c"
+}
+},
+{
 "name": "ace3/libpad_padcmd",
 "measures": {
 "fuzzy_match_percent": 93.08996088657105,
@@ -30111,13 +30271,13 @@
 "name": "ace3/asm",
 "measures": {
 "fuzzy_match_percent": 0.0,
-"total_code": 8316,
+"total_code": 8176,
 "matched_code": 0,
 "matched_code_percent": 0.0,
 "total_data": 0,
 "matched_data": 0,
 "matched_data_percent": 100.0,
-"total_functions": 105,
+"total_functions": 101,
 "matched_functions": 0,
 "matched_functions_percent": 0.0,
 "complete_code": 0,
@@ -30338,22 +30498,6 @@
 }
 },
 {
-"name": "SetBackColor",
-"size": 32,
-"fuzzy_match_percent": 0.0,
-"metadata": {
-"virtual_address": 2148167928
-}
-},
-{
-"name": "SetGeomOffset",
-"size": 24,
-"fuzzy_match_percent": 0.0,
-"metadata": {
-"virtual_address": 2148167960
-}
-},
-{
 "name": "func_800A7138",
 "size": 12,
 "fuzzy_match_percent": 0.0,
@@ -30450,27 +30594,11 @@
 }
 },
 {
-"name": "RotTransPers",
-"size": 44,
-"fuzzy_match_percent": 0.0,
-"metadata": {
-"virtual_address": 2148168536
-}
-},
-{
 "name": "RotTransPers3",
 "size": 84,
 "fuzzy_match_percent": 0.0,
 "metadata": {
 "virtual_address": 2148168584
-}
-},
-{
-"name": "RotTrans",
-"size": 40,
-"fuzzy_match_percent": 0.0,
-"metadata": {
-"virtual_address": 2148168680
 }
 },
 {
@@ -44982,20 +45110,20 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 507624,
+"matched_code": 507764,
 "total_data": 202186,
 "matched_data": 192690,
 "total_functions": 1726,
-"matched_functions": 1537,
-"complete_code": 48876,
+"matched_functions": 1541,
+"complete_code": 49016,
 "complete_data": 88837,
-"total_units": 273,
-"complete_units": 165,
-"fuzzy_match_percent": 89.54130770696187,
-"matched_code_percent": 89.54130770696187,
+"total_units": 277,
+"complete_units": 169,
+"fuzzy_match_percent": 89.56600272350754,
+"matched_code_percent": 89.56600272350754,
 "matched_data_percent": 95.30333455333208,
-"matched_functions_percent": 89.04982618771727,
-"complete_code_percent": 8.621383062040938,
+"matched_functions_percent": 89.28157589803013,
+"complete_code_percent": 8.646078078586598,
 "complete_data_percent": 43.938254874224725
 }
 },
