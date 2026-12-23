@@ -540,7 +540,7 @@ s32 func_8004ECC4(s32 arg0, Unk800BCF2C *arg1)
     }
 }
 
-void func_8004ED9C(s32 arg0)
+void stepPredictedTargetAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[p->f3F];
@@ -551,12 +551,12 @@ void func_8004ED9C(s32 arg0)
     p->f68.f0.vy = o->f8.vy + o->f38.vy;
     p->f68.f0.vz = o->f8.vz + o->f38.vz;
     p->f68.f10 = o->f18;
-    func_800505DC(arg0, &p->f68.f0);
+    clampObjectGoal(arg0, &p->f68.f0);
     p->requestedSteeringId = 4;
     p->f61 = 4;
 }
 
-void func_8004EE68(s32 arg0)
+void stepTargetOffsetAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
@@ -565,7 +565,7 @@ void func_8004EE68(s32 arg0)
         p->actionPhase = 1;
     }
     transformLocalPoint((Unk80071770 *)&t->f8, &p->f44, &p->f68.f0);
-    func_800505DC(arg0, &p->f68.f0);
+    clampObjectGoal(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         D_800C6FD0[arg0] |= 0x20;
         p->requestedSteeringId = 0;
@@ -579,7 +579,7 @@ void func_8004EE68(s32 arg0)
     }
 }
 
-void func_8004EF80(s32 arg0)
+void stepFormationOffsetAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[p->f3F];
@@ -587,7 +587,7 @@ void func_8004EF80(s32 arg0)
         p->actionPhase = 1;
     }
     transformLocalPoint((Unk80071770 *)&o->f8, &p->f44, &p->f68.f0);
-    func_800505DC(arg0, &p->f68.f0);
+    clampObjectGoal(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
         p->requestedSteeringId = 7;
     } else {
@@ -596,7 +596,7 @@ void func_8004EF80(s32 arg0)
     p->f61 = 5;
 }
 
-void func_8004F034(s32 arg0)
+void stepDirectTargetAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[p->f3F];
@@ -604,13 +604,13 @@ void func_8004F034(s32 arg0)
         p->actionPhase = 1;
     }
     p->f68.f0 = o->f8;
-    func_800505DC(arg0, &p->f68.f0);
+    clampObjectGoal(arg0, &p->f68.f0);
     p->requestedSteeringId = 4;
     p->f61 = 6;
 }
 
-/* As with func_8004FB28, the caller must ignore the result. */
-s32 func_8004F0C8(s32 arg0)
+/* As with stepVerticalLimitAction, the caller must ignore the result. */
+s32 stepPlayerFollowAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
@@ -639,7 +639,7 @@ s32 func_8004F0C8(s32 arg0)
             p->f68.f0.vx += (u32)(sine * k->f1) << 12;
             p->f68.f0.vz += (u32)(cosine * k->f1) << 12;
         }
-        func_800505DC(arg0, &p->f68.f0);
+        clampObjectGoal(arg0, &p->f68.f0);
         p->requestedSteeringId = 4;
         p->f61 = 3;
         if (--p->actionCounter == 0) {
@@ -723,13 +723,13 @@ s32 func_8004F0C8(s32 arg0)
     }
 }
 
-void func_8004F4D8(s32 arg0)
+void stepPointAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
         p->f68.f0 = p->f44;
-        func_800505DC(arg0, &p->f68.f0);
+        clampObjectGoal(arg0, &p->f68.f0);
         p->f61 = 0;
     }
     if (p->f0 & 0x2000000) {
@@ -743,10 +743,10 @@ extern Unk800BD080 *D_800BD080;
 extern s32 actorPitchBase[];
 extern s32 actorPitchShift[];
 
-/* The per-object slot numbers at +8 of D_800BD080, which the shared struct declares as one byte. */
+/* The per-object indices at +8 correspond to Unk800BD080.slots[64]. */
 typedef struct { char pad0[8]; u8 f8[0x40]; } Unk800BD080_8;
 
-s32 func_8004F570(s32 arg0)
+s32 stepThreatResponseAction(s32 arg0)
 {
     Unk800BCF44 *w = D_800BCEF8[arg0].f18;
     Unk800BCF24 *k = D_800BCEF8[arg0].f14;
@@ -894,7 +894,7 @@ s32 func_8004F570(s32 arg0)
     }
 }
 
-s32 func_8004FB28(s32 arg0)
+s32 stepVerticalLimitAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->actionPhase == 0) {
@@ -910,7 +910,7 @@ s32 func_8004FB28(s32 arg0)
     }
 }
 
-void func_8004FBA4(s32 arg0)
+void stepMissionBoundaryAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->actionPhase == 0) {
@@ -923,7 +923,7 @@ void func_8004FBA4(s32 arg0)
     }
 }
 
-void func_8004FC04(s32 arg0)
+void stepDyingObjectAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = D_800BCE5C[arg0];
@@ -1187,10 +1187,10 @@ void func_80050534(s32 arg0)
     p->f61 = 8;
 }
 
-void func_800505DC(s32 arg0, VECTOR *arg1)
+void clampObjectGoal(s32 arg0, VECTOR *arg1)
 {
     s32 v;
-    func_80050690(arg0, arg1);
+    clampObjectGoalY(arg0, arg1);
     v = D_800BCEB0->f10 + 0x4000000;
     if (arg1->vx < v) {
         arg1->vx = v;
@@ -1209,7 +1209,7 @@ void func_800505DC(s32 arg0, VECTOR *arg1)
     }
 }
 
-void func_80050690(s32 arg0, VECTOR *arg1)
+void clampObjectGoalY(s32 arg0, VECTOR *arg1)
 {
     s32 v;
     v = D_800BCEF8[arg0].f18->f8;
@@ -1229,7 +1229,7 @@ void func_800506F8(s32 arg0)
     p->requestedSteeringId = 0;
 }
 
-s32 func_80050720(s32 arg0)
+s32 updateDefaultPursuitTask(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 k = p->f60;
@@ -1276,7 +1276,7 @@ s32 func_80050720(s32 arg0)
     return 1;
 }
 
-s32 func_800508D0(s32 arg0)
+s32 updateSlotPursuitTask(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 t = p->f1F;
@@ -1299,7 +1299,7 @@ s32 func_800508D0(s32 arg0)
             if (j == k) {
                 p->f60 = chooseObjectParent(arg0);
                 if (p->f60 == j) {
-                    func_80050AC0(arg0);
+                    requestTargetOffsetAction(arg0);
                     return 1;
                 }
             }
@@ -1327,11 +1327,11 @@ s32 func_800508D0(s32 arg0)
         }
     }
     p->f60 = func_800464B0(arg0);
-    func_80050AC0(arg0);
+    requestTargetOffsetAction(arg0);
     return 1;
 }
 
-void func_80050AC0(s32 arg0)
+void requestTargetOffsetAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     p->f3F = p->f1F;
@@ -1353,7 +1353,7 @@ void func_80050AC0(s32 arg0)
     }
 }
 
-s32 func_80050BB4(s32 arg0)
+s32 updateFixedTargetPursuitTask(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 t = p->f1F;

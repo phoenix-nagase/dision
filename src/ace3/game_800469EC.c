@@ -93,9 +93,9 @@ s32 func_80047470(s32);
 s32 func_800475B0(s32);
 s32 func_800476F0(s32);
 s32 func_8004781C(s32);
-s32 func_80050720(s32);
-s32 func_800508D0(s32);
-s32 func_80050BB4(s32);
+s32 updateDefaultPursuitTask(s32);
+s32 updateSlotPursuitTask(s32);
+s32 updateFixedTargetPursuitTask(s32);
 s32 func_80050DE8(s32);
 s32 func_80051010(s32);
 s32 func_80051304(s32);
@@ -177,11 +177,11 @@ void dispatchObjectTasks(void)
         switch (p->f1C) {
         case 2:
         case 4:
-            func_800508D0(i);
+            updateSlotPursuitTask(i);
             break;
         case 9:
         case 10:
-            func_80050BB4(i);
+            updateFixedTargetPursuitTask(i);
             break;
         case 1:
         case 3:
@@ -190,7 +190,7 @@ void dispatchObjectTasks(void)
         case 7:
         case 8:
         default:
-            func_80050720(i);
+            updateDefaultPursuitTask(i);
             break;
         }
         if (p->f60 == 0xFF || (u32)(p->f1C - 9) < 2)
@@ -211,15 +211,15 @@ void dispatchObjectTasks(void)
     }
 }
 
-void func_8004F4D8(s32);
-void func_8004ED9C(s32);
-void func_8004EE68(s32);
-void func_8004EF80(s32);
-void func_8004F034(s32);
-s32 func_8004F0C8(s32);
-s32 func_8004FB28(s32);
-void func_8004FBA4(s32);
-void func_8004FC04(s32);
+void stepPointAction(s32);
+void stepPredictedTargetAction(s32);
+void stepTargetOffsetAction(s32);
+void stepFormationOffsetAction(s32);
+void stepDirectTargetAction(s32);
+s32 stepPlayerFollowAction(s32);
+s32 stepVerticalLimitAction(s32);
+void stepMissionBoundaryAction(s32);
+void stepDyingObjectAction(s32);
 void func_8004FCF0(s32);
 void func_8004FD38(s32);
 s32 func_8004FD9C(s32);
@@ -248,16 +248,16 @@ void dispatchObjectActions(void)
             p->actionPhase = 0;
         }
         switch (p->currentActionId) {
-        case 0: func_8004F4D8(i); break;
-        case 1: func_8004ED9C(i); break;
-        case 2: func_8004EE68(i); break;
-        case 3: func_8004EF80(i); break;
-        case 4: func_8004F034(i); break;
-        case 5: func_8004F0C8(i); break;
-        case 7: func_8004F570(i); break;
-        case 10: func_8004FB28(i); break;
-        case 11: func_8004FBA4(i); break;
-        case 12: func_8004FC04(i); break;
+        case 0: stepPointAction(i); break;
+        case 1: stepPredictedTargetAction(i); break;
+        case 2: stepTargetOffsetAction(i); break;
+        case 3: stepFormationOffsetAction(i); break;
+        case 4: stepDirectTargetAction(i); break;
+        case 5: stepPlayerFollowAction(i); break;
+        case 7: stepThreatResponseAction(i); break;
+        case 10: stepVerticalLimitAction(i); break;
+        case 11: stepMissionBoundaryAction(i); break;
+        case 12: stepDyingObjectAction(i); break;
         case 14: func_8004FCF0(i); break;
         case 15: func_8004FD38(i); break;
         case 16: func_8004FD9C(i); break;
