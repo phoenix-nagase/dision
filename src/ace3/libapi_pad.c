@@ -14,7 +14,7 @@ int ReadInitPadFlag(void);
 int func_800AFAC4(void);   /* RemovePatchPad */
 void SetInitPadFlag(int value);
 void SysDeqIntRP(int arg, void *p);
-int func_800AFB64(void);   /* _IsVSync */
+int isPadVBlankPending(void);   /* _IsVSync */
 int func_800AFAFC(void);   /* _Pad1 */
 extern volatile unsigned int *padPatchIrqRegs;   /* isvsync_intr_regs */
 extern volatile unsigned short *padPatchSerialRegs;   /* pad1_port_regs */
@@ -94,9 +94,8 @@ int func_800AFAFC(void) {
     return 0;
 }
 
-/* _IsVSync */
 /* Returns 1 when the vertical-blank interrupt is both enabled and pending. */
-int func_800AFB64(void) {
+int isPadVBlankPending(void) {
     if ((padPatchIrqRegs[1] & 1) == 0 || (padPatchIrqRegs[0] & 1) == 0)
         return 0;
     return 1;

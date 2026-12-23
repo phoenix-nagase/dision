@@ -543,6 +543,7 @@ spuRequests = 0x801CEDA8;
 resetVoiceReleaseOffset = 0x8012F5D8; // type:func
 tickSequenceTrack = 0x8012E0B8; // type:func
 gpuDrawModeWord = 0x80127054; // type:func
+gpuSubmitNoCopy = 0x80127B14; // type:func
 
 cdCommandName1B = 0x80122D78;
 cdCommandName16 = 0x80122D84;
@@ -655,3 +656,9 @@ dicrReg = 0x80194678; // size:0x4
 spuRegs = 0x801948D8; // size:0x4
 spuDmaPriority = 0x801948E8; // size:0x4
 spuBusDelay = 0x801948EC; // size:0x4
+
+// Names given with tools/rename.py, in address order.
+startIntr = 0x8012CADC; // type:func
+dispatchDmaInterrupts = 0x8012D254; // type:func
+SpuInit = 0x801318F8; // type:func
+setSpuReadDelay = 0x80132548; // type:func

@@ -10,7 +10,7 @@
 
 u32 *DecDCTGetEnv(u32 *arg0);
 u32 *DecDCTPutEnv(u32 *a0);
-void func_800ACC48(u32 *p, u32 x);   /* MDEC_in */
+void startMdecInputDma(u32 *p, u32 x);   /* MDEC_in */
 int func_800ACEA4(char *);
 int func_800ACD64(void);   /* MDEC_in_sync */
 void func_800ACCD8(int pad, u32 val);   /* MDEC_out */
@@ -76,8 +76,8 @@ u32 *DecDCTPutEnv(u32 *a0)
         dst++;
     } while (--i != -1);
 
-    func_800ACC48(&mdecQuant.command, 0x20);
-    func_800ACC48(&mdecScale.command, 0x20);
+    startMdecInputDma(&mdecQuant.command, 0x20);
+    startMdecInputDma(&mdecScale.command, 0x20);
     return s0;
 }
 
@@ -95,7 +95,7 @@ void DecDCTin(u_int *p, int flags)
         *p = *p & 0xFDFFFFFF;
     }
 
-    func_800ACC48(p, *(u16 *)p);
+    startMdecInputDma(p, *(u16 *)p);
 }
 
 /* A wrapper that adds nothing but a frame. The compiler of this era does not
@@ -141,8 +141,8 @@ void func_800ACB58(int option)
         *mdecInputControl = 0;
         *mdecOutputControl = 0;
         *mdecStatus = 0x60000000;
-        func_800ACC48(&mdecQuant.command, 0x20);
-        func_800ACC48(&mdecScale.command, 0x20);
+        startMdecInputDma(&mdecQuant.command, 0x20);
+        startMdecInputDma(&mdecScale.command, 0x20);
         break;
     case 1:
         *mdecStatus = 0x80000000;
@@ -158,7 +158,7 @@ void func_800ACB58(int option)
 }
 
 /* MDEC_in */
-void func_800ACC48(u32 *p, u32 x) {
+void startMdecInputDma(u32 *p, u32 x) {
     func_800ACD64();
     *mdecDmaPriority |= 0x88;
     *mdecInputAddress = (u32)p + 4;

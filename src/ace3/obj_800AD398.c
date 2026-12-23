@@ -4,11 +4,9 @@
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
 #include "psyq/libgpu.h"
+#include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-int func_800AD398(u_int *p);   /* DecDCTBufSize */
-
-/* DecDCTBufSize */
-int func_800AD398(u_int *p) {
+int DecDCTBufSize(u_int *p) {
     return *p & 0xFFFF;
 }

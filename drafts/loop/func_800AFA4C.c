@@ -15,7 +15,7 @@ extern int D_800CBFB8[];   /* pad_patch_chain: [0]=next, [1]=func1, [2]=func2, [
 extern int D_800CBFBC[];
 extern int D_800CBFC4;
 extern int func_800AFAFC();
-extern int func_800AFB64();
+extern int isPadVBlankPending();
 extern int SysDeqIntRP(int, int *);
 extern int SysEnqIntRP(int, int *);
 
@@ -27,7 +27,7 @@ void func_800AFA4C(void)
     EnterCriticalSection();
     p = D_800CBFBC;
     p[0] = (int)func_800AFAFC;
-    p[1] = (int)func_800AFB64;
+    p[1] = (int)isPadVBlankPending;
     D_800CBFB8[0] = 0;
     D_800CBFC4 = 0;
     SysDeqIntRP(1, p - 1);

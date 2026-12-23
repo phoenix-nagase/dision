@@ -19,7 +19,7 @@ extern int D_800B481C;
 extern volatile unsigned int *D_800B47C8;
 extern volatile unsigned int *D_800B47CC;
 extern volatile unsigned int *D_800B47D0;
-extern void func_8009FC88();
+extern void setSpuReadDelay();
 extern void func_8009FC60();
 
 int _spu_t(int a, ...)
@@ -65,7 +65,7 @@ int _spu_t(int a, ...)
                 return -2;
         }
         if (D_800B4814 == 1)
-            func_8009FC88();
+            setSpuReadDelay();
         else
             func_8009FC60();
         ap++;

@@ -1678,6 +1678,10 @@ narrowChannelOffsets = 0x800B4144; // size:0x1F0
 replayTracks = 0x800B4334; // size:0x54
 applyDisplayRequests = 0x80025BC8; // type:func
 gpuDrawModeWord = 0x800A9448; // type:func
+gpuSubmitNoCopy = 0x800A9F08; // type:func
+parseTimImage = 0x800AB0A4; // type:func
+startMdecInputDma = 0x800ACC48; // type:func
+DecDCTBufSize = 0x800AD398; // type:func
 aircraftSpecLeading = 0x800B2D1C;
 aircraftSpec00 = 0x800B2DA8;
 aircraftSpec01 = 0x800B2E34;
@@ -2037,3 +2041,9 @@ padPatchSerialRegs = 0x800BCB38; // size:0x4
 padPatchIrqRegs = 0x800BCB3C; // size:0x4
 spuDmaPriority = 0x800B47D4; // size:0x4
 spuBusDelay = 0x800B47D8; // size:0x4
+
+// Names given with tools/rename.py, in address order.
+setSpuReadDelay = 0x8009FC88; // type:func
+startIntr = 0x800A243C; // type:func
+dispatchDmaInterrupts = 0x800A2AD4; // type:func
+isPadVBlankPending = 0x800AFB64; // type:func

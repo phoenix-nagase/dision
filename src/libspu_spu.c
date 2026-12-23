@@ -11,7 +11,7 @@
 #include "sdk_internal.h"
 
 unsigned int _spu_FgetRXXa(int i, int shift);
-void func_80132548(void);   /* _spu_FsetDelayR */
+void setSpuReadDelay(void);   /* _spu_FsetDelayR */
 void func_80132520(void);   /* _spu_FsetDelayW */
 void _spu_FsetPCR(int flag);
 void _spu_FsetRXX(int i, unsigned int v, int shr);
@@ -211,7 +211,7 @@ void _spu_Fr_(void *dest, int start, int blocks)
     _spu_Fw1ts();
     spuRegs[0xD5] |= 0x30;
     _spu_Fw1ts();
-    func_80132548();
+    setSpuReadDelay();
     *D_801948DC = (u32)dest;
     *D_801948E0 = ((u32)blocks << 16) | 0x10;
     D_80194928 = 1;
@@ -294,8 +294,7 @@ void func_80132520(void) {
     *spuBusDelay = (*spuBusDelay & 0xF0FFFFFF) | 0x20000000;
 }
 
-/* _spu_FsetDelayR */
-void func_80132548(void) {
+void setSpuReadDelay(void) {
     *spuBusDelay = (*spuBusDelay & 0xF0FFFFFF) | 0x22000000;
 }
 
