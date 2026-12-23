@@ -1,6 +1,6 @@
 # Checks the tracked files of this repository and of the tools submodule with
 # tools/audit.py: no disassembly, no game data or other binary files, no keys
-# and no private names. Needs only Python; nothing is built.
+# and no private names. The runtime checks compile C snippets with Clang.
 name: audit
 on:
   push:
@@ -22,5 +22,7 @@ jobs:
       - run: python tools/audit.py . tools
       - run: python scripts/test_tracker.py
       - run: python scripts/test_ascii_flags.py
+      - run: python scripts/test_tracker_split.py
       - run: python scripts/test_imports.py
       - run: python scripts/test_rsqrt.py
+      - run: python scripts/test_runtime.py

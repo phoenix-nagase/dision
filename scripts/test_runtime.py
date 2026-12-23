@@ -1,0 +1,165 @@
+"""Run matched camera and mission code on the host with Clang and synthetic state."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def definition(source, signature):
+    # These functions and tables close with a brace at the start of a line.
+    start = source.index(signature)
+    end = source.index("\n}", start) + 2
+    return source[start:end] + (";" if source.startswith(";", end) else "")
+
+
+def run_c(*parts, flags=()):
+    headers = """
+#include <assert.h>
+#include "types.h"
+#include "ace3/structs.h"
+static Unk800BCE60 context, *D_800BCE60 = &context;
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = Path(tmp) / "check"
+        subprocess.run(
+            ["clang", "-std=c99", "-O2", "-Wall", "-Werror", *flags,
+             "-fsanitize=undefined", "-fno-sanitize-recover=undefined",
+             "-I", ROOT / "include", "-x", "c", "-", "-o", exe],
+            input="\n".join((headers, *parts)), text=True, check=True,
+        )
+        subprocess.run([exe], cwd=tmp, check=True, timeout=10)
+
+
+class RuntimeTests(unittest.TestCase):
+    def test_camera_offsets(self):
+        source = (ROOT / "src/ace3/game_80068454.c").read_text()
+        globals_c = """
+static Unk800BCE54 stage, *D_800BCE54 = &stage;
+static Unk800BCE54_28 camera;
+"""
+        run_c(
+            globals_c,
+            definition(source, "u16 cameraBonusOffsets[8][2] ="),
+            definition(source, "u16 cameraZeroOffsets[8][2] ="),
+            definition(source, "u16 cameraNonzeroOffsets[8][2] ="),
+            definition(source, "static inline void addCameraOffset("),
+            definition(source, "void func_8006CB44("), """
+static int expected(int value, int axis, int frame, int mode, int enabled) {
+    static const int zero[2][8] = {{0,1,1,2,0,1,0,1}, {0,0,2,0,1,2,1,1}};
+    static const int combined[2][8] = {{0,5,6,0,5,0,6,3}, {2,7,6,3,3,3,4,2}};
+    if (!enabled) return value;
+    if (mode == 0) value += zero[axis][frame % 8];
+    else if (mode == 1) value += combined[axis][frame % 8];
+    else if (axis == 1) value += frame % 2;
+    // Signed halfword storage wraps before the upper clamp.
+    if (value > 32767) value -= 65536;
+    return value > 6 ? 6 : value;
+}
+
+int main(void) {
+    const int values[] = {-32768, -17, -1, 0, 4, 5, 6, 7, 32765, 32767};
+    stage.f28 = &camera;
+    for (int flags = 0; flags < 8; ++flags)
+    for (int mode = -1; mode <= 3; ++mode)
+    for (int tick = 0; tick < 16; ++tick)
+    for (int k = 0; k < 10; ++k) {
+        int a = values[k], b = values[(k+3)%10];
+        int c = values[(k+6)%10], d = values[(k+8)%10];
+        camera.f50 = flags;
+        context.frameCounter = tick;
+        stage.f28C = a;
+        stage.f28E = b;
+        stage.f290 = c;
+        stage.f292 = d;
+        func_8006CB44(mode);
+        assert(stage.f28C == expected(a, 0, tick, mode, flags & 3));
+        assert(stage.f28E == expected(b, 1, tick, mode, flags & 3));
+        assert(stage.f290 == expected(c, 0, tick, mode, flags & 3));
+        assert(stage.f292 == expected(d, 1, tick, mode, flags & 3));
+        assert(camera.f50 == flags && context.frameCounter == tick);
+    }
+}
+""")
+
+    def test_mission_dispatch(self):
+        source = (ROOT / "src/ace3/game_80032518.c").read_text()
+        # Without a priority flag, only the listed routes initialize both outputs.
+        callbacks = """
+static Unk800BCEB4 mission, *D_800BCEB4 = &mission;
+static int state, arg, change_route;
+static const char *events;
+
+static void event(char id) { assert(*events == id); ++events; }
+void func_80032F18(s32 a, s32 b) { event('S'); state = a; arg = b; }
+void func_80079924(void) { event('P'); }
+void func_80038054(int a, int b) { event('A'); assert(a == 9 && b == 3); }
+int func_80038078(int a, int b) { event('B'); assert(a == 9 && b == 1); return 0; }
+void finishDebriefReplay(void) { event('F'); }
+int func_8003048C(void) {
+    event('R');
+    if (change_route) mission.route = 0;
+    return 0;
+}
+"""
+        run_c(callbacks, definition(source, "void func_80037E50("), """
+typedef struct { int state, arg; const char *events; } Transition;
+static const Transition routes[] = {
+    [0] = {2, 2, "S"},          [1] = {0x10, 3, "AS"},
+    [2] = {0x4000, 1, "BS"},    [3] = {0x400, 4, "S"},
+    [4] = {0x1000000, 0, "BFRS"},
+    [5] = {0x2000000, 0, "FRS"},
+    [9] = {0x800000, 0, "FRS"},
+};
+
+static void check(int flags, int route, int replay) {
+    int bit = flags & 1 ? 1 : flags & 2 ? 2 : flags & 4;
+    Transition want;
+    if (bit == 1) want = (Transition){0x80, 0, "S"};
+    else if (bit == 2) want = (Transition){0x100000, 0, "S"};
+    else if (bit == 4) want = (Transition){0x200000, 0, "PS"};
+    else if (route <= 9 && routes[route].events) want = routes[route];
+    else return;
+
+    events = want.events;
+    mission.nextPhase = 2;
+    mission.f24 = 3;
+    mission.f25 = 4;
+    mission.f26 = 1;
+    mission.currentPhase = 99;
+    mission.dispatchCount = flags;
+    mission.route = route;
+    mission.pendingFlags = flags;
+    context.f38C = 9;
+    context.replay.f5 = replay;
+    context.f38E = context.f3A0 = 0;
+    context.f3A9 = context.f3AA = context.f3AB = 0;
+    func_80037E50();
+
+    int restore = !bit && route == 5;
+    int special = restore && replay == 54 && !change_route;
+    assert(!*events && state == want.state && arg == want.arg);
+    assert(mission.dispatchCount == (flags + 1) % 256 && mission.pendingFlags == (flags ^ bit));
+    assert(mission.route == (change_route ? 0 : route));
+    assert(mission.currentPhase == (!bit && route == 0 ? 2 : 99));
+    assert(context.f3A0 == (!bit && route == 4 ? 3 : 0));
+    assert(context.f38C == (restore ? replay : 9));
+    assert(context.f38E == (special ? 25 : 0));
+    assert(context.f3A9 == (special ? 5 : 0));
+    assert(context.f3AA == special && context.f3AB == special);
+}
+
+int main(void) {
+    for (int flags = 0; flags < 256; ++flags)
+        for (int route = 0; route < 256; ++route)
+            check(flags, route, 54);
+    check(0, 5, 12);
+    change_route = 1;
+    check(0, 5, 54);
+}
+""", flags=("-Wno-sometimes-uninitialized",))
+
+
+if __name__ == "__main__":
+    unittest.main()
