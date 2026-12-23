@@ -649,7 +649,7 @@ void func_800FF390(void *arg)
     q[2] = 0;
     q[4] = 0x1F;
     q[5] = 0x1F;
-    func_800A84A0((int)&r, (int)(a + 0xBC));
+    StoreImage(&r, (u_long *)(a + 0xBC));
     for (i = 0; i < 2; i++)
         *(int *)(a + i * 4) = func_80027410(0x400);
     for (i = 0; i < 0x40; i++) {
@@ -787,11 +787,11 @@ void func_800FF4EC(Unk801016A4_0 *a, Unk801016A4_1 *w)
         dz = ez - z;
         dy = ey - y;
     }
-    ((SVECTOR *)&a->f88)->vx = w->v194.vx = func_800A7BB8(dy, dz);
-    ((SVECTOR *)&a->f88)->vy = w->v194.vy = func_800A7BB8(dx, dz);
-    func_800A7488(&w->v194, &a->m4C);
-    func_800A7448(&a->m4C, &a->m2C);
-    func_800A68A8(&a->m2C, &w->v1AC, &w->v1AC);
+    ((SVECTOR *)&a->f88)->vx = w->v194.vx = ratan2(dy, dz);
+    ((SVECTOR *)&a->f88)->vy = w->v194.vy = ratan2(dx, dz);
+    RotMatrix(&w->v194, &a->m4C);
+    TransposeMatrix(&a->m4C, &a->m2C);
+    ApplyMatrixLV(&a->m2C, &w->v1AC, &w->v1AC);
     {
         vc = w->v1AC.vx;
         va = w->v1AC.vy;
@@ -1291,10 +1291,10 @@ POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
             continue;
         if (a->f18 == 3 && a->fDC[i] < a->f24)
             continue;
-        func_800A7488((SVECTOR *)&((Unk801016A4_0 *)D_80112DA8)->f88, &w->m44);
+        RotMatrix((SVECTOR *)&((Unk801016A4_0 *)D_80112DA8)->f88, &w->m44);
         func_800A6ED8(&w->m44, &((Unk801016A4_0 *)D_80112DA8)->fE0[i]);
         z = a->fDC[i];
-        func_800A7488(&a->f80[z], &w->m64);
+        RotMatrix(&a->f80[z], &w->m64);
         func_800A6ED8(&w->m64, &a->f84[z]);
         func_800A6748(&w->m64, &w->m44, &w->m4);
         func_800A6748(&a->m2C, &w->m4, &w->m24);
@@ -1467,14 +1467,14 @@ void initTrailGeometry(Unk801016A4_0 *arg)
 void func_801016A4(Unk801016A4_0 *a, Unk801016A4_1 *b)
 {
     a->f88 = 0; a->f8C = 0; a->v90.vx = 0; a->v90.vy = 0; a->v90.vz = 0;
-    func_800A7488((SVECTOR *)&a->f88, &a->m4C);
+    RotMatrix((SVECTOR *)&a->f88, &a->m4C);
     b->vD8.vx = -a->v90.vx;
     b->vD8.vy = -a->v90.vy;
     b->vD8.vz = -a->v90.vz;
     func_800A6ED8(&a->m4C, &b->vD8);
     a->m2C = a->m4C;
-    func_800A7448(&a->m4C, &a->m2C);
-    func_800A68A8(&a->m2C, &b->vD8, &a->vA0);
+    TransposeMatrix(&a->m4C, &a->m2C);
+    ApplyMatrixLV(&a->m2C, &b->vD8, &a->vA0);
     func_800A6ED8(&a->m2C, &a->vA0);
 }
 
@@ -1604,7 +1604,7 @@ void *func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
         a->fF0[i]->vx += func_800ADD48() & 0x1F;
         a->fF0[i]->vy += func_800ADD48() & 0x1F;
         a->fF0[i]->vz += func_800ADD48() & 0x1F;
-        func_800A7488(a->fF0[i], &w->m0);
+        RotMatrix(a->fF0[i], &w->m0);
         func_800A6ED8(&w->m0, &a->fF4[i][1]);
         gte_SetRotMatrix(w);
         gte_SetTransMatrix(w);
@@ -1615,7 +1615,7 @@ void *func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
             func_80100FDC(i, a);
         } else {
             for (j = 0; j < 15; j++) {
-                func_800A7488(&a->fF0[i][j], &w->m0);
+                RotMatrix(&a->fF0[i][j], &w->m0);
                 func_800A6ED8(&w->m0, &a->fF4[i][j]);
                 func_800A6748(&a->m2C, &w->m0, &w->m40);
                 func_801017A8(a->trailVertices, w, 5);
@@ -1751,7 +1751,7 @@ void func_80102184(void)
     int dx, dy, dz;
     int n, x, bx, by;
 
-    func_800A7118(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
+    SetGeomOffset(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
     if (MAP_VIEW->f9D4 == 0 && D_80112DC4[0x14] >= 0x52) {
         if (D_80112DC4[0x14] < 0x72) {
             MAP_VIEW->v18.vx = 0x400 - (D_80112DC4[0x14] - 0x52) * 16;
@@ -1763,7 +1763,7 @@ void func_80102184(void)
             bx = *(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A;
             x += bx;
             by += 0x9A;
-            func_800A7118(x, by - (MAP_VIEW->f28 / 256 * n / 32) * 2);
+            SetGeomOffset(x, by - (MAP_VIEW->f28 / 256 * n / 32) * 2);
         } else {
             goto far; /* FAKE(goto): two separate range tests share one else block */
         }
@@ -1773,12 +1773,12 @@ void func_80102184(void)
         MAP_VIEW->v18.vy = 0x900;
         MAP_VIEW->v18.vz = 0;
         MAP_VIEW->f70 = 0x125C;
-        func_800A7118(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
+        SetGeomOffset(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
     }
     sv.vx = 0;
     sv.vy = 0;
     sv.vz = MAP_VIEW->f70;
-    func_800A7718(&MAP_VIEW->v18, &m);
+    RotMatrixYXZ(&MAP_VIEW->v18, &m);
     func_800A6ED8(&m, (VECTOR *)&MAP_VIEW->f20);
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
@@ -1789,18 +1789,18 @@ void func_80102184(void)
     dx = MAP_VIEW->f20 - MAP_VIEW->v8.vx;
     dz = MAP_VIEW->f28 - MAP_VIEW->v8.vz;
     dy = MAP_VIEW->f24 - MAP_VIEW->v8.vy;
-    MAP_VIEW->v0.vx = -func_800A7BB8(dy, func_800A62F8(dx * dx + dz * dz));
-    MAP_VIEW->v0.vy = func_800A7BB8(dx, dz);
+    MAP_VIEW->v0.vx = -ratan2(dy, SquareRoot0(dx * dx + dz * dz));
+    MAP_VIEW->v0.vy = ratan2(dx, dz);
     MAP_VIEW->v0.vz = 0;
-    func_800A7718(&MAP_VIEW->v0, &MAP_VIEW->m30);
+    RotMatrixYXZ(&MAP_VIEW->v0, &MAP_VIEW->m30);
     neg.vx = -MAP_VIEW->v8.vx;
     neg.vy = -MAP_VIEW->v8.vy;
     neg.vz = -MAP_VIEW->v8.vz;
     func_800A6ED8(&MAP_VIEW->m30, &neg);
     MAP_VIEW->m50 = MAP_VIEW->m30;
-    func_800A7448(&MAP_VIEW->m30, &MAP_VIEW->m50);
+    TransposeMatrix(&MAP_VIEW->m30, &MAP_VIEW->m50);
     func_80102120(&MAP_VIEW->m50);
-    func_800A68A8(&MAP_VIEW->m50, &neg, &out);
+    ApplyMatrixLV(&MAP_VIEW->m50, &neg, &out);
     func_800A6ED8(&MAP_VIEW->m50, &out);
 }
 
@@ -1883,8 +1883,8 @@ void func_80102AA8(void)
     tz = z * 128;
     dx = tx - e->x;
     dz = tz - e->z;
-    e->angles.vy = func_800A7BB8((s16)tx - e->x, (s16)tz - e->z);
-    e->speed = func_800A62F8(dx * dx + dz * dz) / (s16)MAP_VIEW->f9C8->f4;
+    e->angles.vy = ratan2((s16)tx - e->x, (s16)tz - e->z);
+    e->speed = SquareRoot0(dx * dx + dz * dz) / (s16)MAP_VIEW->f9C8->f4;
 }
 
 void func_80102BFC(void)
@@ -1960,8 +1960,8 @@ void func_80102E78(void) {
     s1 = (*(short *)(q + 6) - 0x80) * 128 - *(int *)(D_80112DAC + 0x20);
     s0 = (*(short *)(q + 0xA) - 0x80) * 128 - *(int *)(D_80112DAC + 0x28);
     t = s1 * s1;
-    MAP_VIEW->targetSpeed = func_800A62F8(t + s0 * s0) / MAP_VIEW->targetTicks;
-    MAP_VIEW->targetHeading = func_800A7BB8(s1, s0);
+    MAP_VIEW->targetSpeed = SquareRoot0(t + s0 * s0) / MAP_VIEW->targetTicks;
+    MAP_VIEW->targetHeading = ratan2(s1, s0);
 }
 
 void func_80102F5C(void)
@@ -2115,7 +2115,6 @@ void func_80103834(void) {
     func_80103100();
 }
 
-extern u_short func_800AC708(int, int);
 #define MAP_N (MAP_VIEW->selectionCount)
 #define MAP_HIDE (MAP_VIEW->hide)
 #define MAP_FRAME (*(int *)(D_800BCE60 + 4))
@@ -2176,7 +2175,7 @@ void func_80103854(void)
             sa->y0 = dy + 0x49;
             sb->u0 = (MAP_N - 2) % 4 * 0x38 + 0x20;
             sb->v0 = 0xB4;
-            sb->clut = func_800AC708(0x190, (MAP_N - 2) / 4 + 0x33);
+            sb->clut = GetClut(0x190, (MAP_N - 2) / 4 + 0x33);
             sb->x0 = 0x11;
             sb->y0 = dy + 0x93;
         }
@@ -3613,7 +3612,7 @@ void func_801085F8(int mode)
     e = &previewEntries[(unsigned char)D_80112E30[0x4000]];
     s = (e->selectionFile == 0) * 2;
     if (mode == 0) {
-        { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; func_800A7118(r + 0x50, 0x84); }
+        { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
         ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
         ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
         ((Ovl2Obj **)D_800BCE5C)[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
@@ -3622,7 +3621,7 @@ void func_801085F8(int mode)
         ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
     } else if (mode == 1) {
         func_801084D0(e->objectIndex, a);
-        func_800A7118(0xA0, 0xF0);
+        SetGeomOffset(0xA0, 0xF0);
         ((Ovl2Obj **)D_800BCE5C)[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
         ((Ovl2Obj **)D_800BCE5C)[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
         ((Ovl2Obj **)D_800BCE5C)[s]->f18.vz = ((unsigned short *)D_80112DC4)[0x82];
@@ -3630,7 +3629,7 @@ void func_801085F8(int mode)
         ((Ovl2Cam *)D_800BCE54)->f28->f8 = D_80112DC4[0x3F];
         ((Ovl2Cam *)D_800BCE54)->f28->fC = 0;
     } else if (mode == 2) {
-        { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; func_800A7118(r + 0x50, 0x84); }
+        { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
         ((Ovl2Obj **)D_800BCE5C)[2]->f18.vx = 0;
         ((Ovl2Obj **)D_800BCE5C)[2]->f18.vy = 0x1000;
         ((Ovl2Obj **)D_800BCE5C)[2]->f18.vz = 0;

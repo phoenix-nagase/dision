@@ -1,2 +1,7 @@
 LoadImage = 0x800A8440;
 DrawSync = 0x800A8194;
+VSync = 0x800A2098;
+ClearImage = 0x800A8318;
+StoreImage = 0x800A84A0;
+ClearOTagR = 0x800A8680;
+DrawOTag = 0x800A8788;

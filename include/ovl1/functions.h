@@ -23,13 +23,10 @@ extern void func_8002DA94(void);
 extern s32 func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */
 extern void D_8009B904(s32 result);
-extern void func_800A2098(int);
 extern int func_800AD808(int);
 extern char *strcpy(char *, const char *);
-extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);
 extern s32 func_800AF3E8(s32, s32, s32);
-extern int func_800AF438(int);
 extern void func_800AFD08(void *, int);
 extern u8 *sortMissionRanks(u8 *);
 void func_800D181C(void);

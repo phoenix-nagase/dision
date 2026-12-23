@@ -45,7 +45,7 @@ int func_800CD7F0(void)
     unlockDetailsForStage(OVL2_CX->f38C);
     OVL2_GS->f94 = 0;
     *(short *)(D_80112DA8 + 0x6E) = 0;
-    func_800A7118(0xA0, 0xF0);
+    SetGeomOffset(0xA0, 0xF0);
     func_800A7138(0xFA);
     OVL2_GS->f30 = 0;
     OVL2_GS->f32 = 0;

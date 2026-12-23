@@ -213,7 +213,6 @@ extern int func_800F5B04(int);
 extern void func_800F5AC4(void);
 extern void func_800F5CA4(void);
 extern void func_800F74C8(void);
-extern int func_800A8500(RECT *, int, int);
 extern char drawBundleA[];
 extern u32 menuStreamRequests[36][3];
 extern u8 menuStageRemap[60];
@@ -360,10 +359,10 @@ int func_800F60F0(void)
         RECT r1 = { 0x140, 0, 0x20, 0x80 };
         RECT r2 = { 0x140, 0x15C, 0x10, 1 };
 
-        func_800A8500(&r1, 0x3C0, 0x100);
-        func_800A8194(0);
-        func_800A8500(&r2, 0x3C0, 0x180);
-        func_800A8194(0);
+        MoveImage(&r1, 0x3C0, 0x100);
+        DrawSync(0);
+        MoveImage(&r2, 0x3C0, 0x180);
+        DrawSync(0);
     }
     return 0x4000000;
 }
@@ -860,8 +859,6 @@ int func_800F7BE8(void)
     return 1;
 }
 
-extern void func_800AC788(DR_LOAD *, RECT *); /* SetDrawLoad: the name is not in the overlay 2 symbols */
-
 /* One 5-bit channel of a 15-bit colour, read as a signed halfword. */
 #define CH(c, n) (((short)(c) >> (n)) & 0x1F)
 
@@ -893,7 +890,7 @@ void func_800F7C24(int t)
 
         D_800BCE54->f14 = (int)(load + 1);
         rect.y = OVL2_GS->paletteRect.y + i;
-        func_800AC788(load, &rect);
+        SetDrawLoad(load, &rect);
         for (j = 0; j < 8; j++) {
             load->p[j] = *(u_long *)&buf[i * 16 + j * 2];
         }
@@ -1905,7 +1902,7 @@ void initStatPanel(void)
     OVL2_OBJ2->f1A = 0x1000;
     OVL2_OBJ2->f1C = 0x1000;
     LoadImage(&OVL2_GS->paletteRect, (u_long *)OVL2_GS->paletteFrom);
-    func_800A8194(0);
+    DrawSync(0);
     OVL2_MN->f10 = 3;
     func_800F8AC4();
     func_800F7994(0);
@@ -2347,13 +2344,13 @@ void func_800FC37C(void)
     r.vx = 0;
     r.vy = 0;
     r.vz = 0;
-    func_800A7718(&r, &m);
-    func_800A6E78(&m, &v, (SVECTOR *)b);
+    RotMatrixYXZ(&r, &m);
+    ApplyMatrixSV(&m, &v, (SVECTOR *)b);
     r.vx = 0;
     r.vy = 0;
     r.vz = 0;
-    func_800A7718(&r, &m);
-    func_800A6E78(&m, &v, (SVECTOR *)(p + 0x72));
+    RotMatrixYXZ(&r, &m);
+    ApplyMatrixSV(&m, &v, (SVECTOR *)(p + 0x72));
 }
 
 void func_800FC488(void)
@@ -2379,16 +2376,16 @@ void func_800FC488(void)
     p->f4C.t[1] = 0;
     p->f4C.t[0] = 0;
     func_80030778((SVECTOR *)&p->f28->f14, &p->f2C);
-    func_800A7448(&D_800BCE54->f2C, &D_800BCE54->f4C);
+    TransposeMatrix(&D_800BCE54->f2C, &D_800BCE54->f4C);
     func_80102120(&D_800BCE54->f4C);
-    func_800A7118(0, 0);
+    SetGeomOffset(0, 0);
     func_800A7138(D_800BCE54->f28->f24);
 }
 
 void func_800FC5A8(void) {
-    func_800AC898(0);
-    func_800ACB34(func_800FCB44);
-    func_800AD2A8((int)D_80112E18 + 0x50);
+    DecDCTReset(0);
+    DecDCToutCallback(func_800FCB44);
+    DecDCTvlcBuild(D_80112E18->vlcTable);
     D_80112E18->f4 = 0;
     D_80112E18->f3 = 1;
 }

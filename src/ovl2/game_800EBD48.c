@@ -456,7 +456,7 @@ int func_800ECDA8(int arg)
         val = *(int *)arg;
         func_8002722C(q, val);
     }
-    func_800A8194(0);
+    DrawSync(0);
     func_80027538((int)p);
     return 1;
 }
@@ -479,7 +479,7 @@ int func_800ECE38(int arg, int a1)
         a1 = *(int *)arg;
     }
     func_8002722C((int *)p, a1);
-    func_800A8194(0);
+    DrawSync(0);
     func_80027538(r);
     return 1;
 }
@@ -502,7 +502,7 @@ int func_800ECEC8(int *p)
             a = s;
         }
         uploadTim((void *)a);
-        func_800A8194(0);
+        DrawSync(0);
     }
     func_80027538(s);
     return 1;
@@ -522,7 +522,7 @@ void func_800ECF88(int arg)
     {
         uploadTim((void *)arg);
     }
-    func_800A8194(0);
+    DrawSync(0);
     func_80027538(s0);
 }
 
@@ -537,26 +537,26 @@ void func_800ED000(int a0, int a1, int a2, int a3, short arg4)
     } else {
         uploadTimAt((u_long *)a0, (short)a1, (short)a2, (short)a3, arg4);
     }
-    func_800A8194(0);
+    DrawSync(0);
     func_80027538(s1);
 }
 
 void func_800ED0D4(int arg) {
-    int *p;
+    Ovl2Gs *p;
     int i;
     int c;
 
     func_800ECE38(arg, 0x10000);
-    p = *(int * volatile *)&D_80112DC4;
-    func_800A84A0((int)p + 0xD8, p[0x34]);
-    func_800A8194(0);
+    p = (Ovl2Gs *)*(int * volatile *)&D_80112DC4;
+    StoreImage(&p->paletteRect, (u_long *)p->paletteTo);
+    DrawSync(0);
     i = 0;
     c = 0xCE73CE73;
     for (; i < 0x40; i++) {
         *(int *)(i * 4 + (*(int * volatile *)&D_80112DC4)[0x35]) = c;
     }
-    p = *(int * volatile *)&D_80112DC4;
-    LoadImage((RECT *)((char *)p + 0xD8), (u_long *)p[0x35]);
+    p = (Ovl2Gs *)*(int * volatile *)&D_80112DC4;
+    LoadImage(&p->paletteRect, (u_long *)p->paletteFrom);
 }
 
 void func_800ED15C(void)
@@ -2135,7 +2135,6 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF60);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800EBD48", D_800CCF68);
 
-extern int func_800A8500(RECT *, int, int);
 extern RECT D_800CCF60;
 extern RECT D_800CCF68;
 
@@ -2177,8 +2176,8 @@ int func_800F1430(void)
         {
             RECT strip = D_800CCF68;
 
-            func_800A8500(&strip, 0x340, 0x100);
-            func_800A8194(0);
+            MoveImage(&strip, 0x340, 0x100);
+            DrawSync(0);
             *(int *)((char *)D_80112DB0 + 0x1694) = 0;
             switch (count) {
             case 1:
@@ -2206,8 +2205,8 @@ int func_800F1430(void)
             }
             func_80027538(pics[0]);
             *(int *)((char *)D_80112DB0 + 0x1694) = func_80027410(0x8100);
-            func_800A84A0((int)&store, *(int *)((char *)D_80112DB0 + 0x1694));
-            func_800A8194(0);
+            StoreImage(&store, *(u_long **)((char *)D_80112DB0 + 0x1694));
+            DrawSync(0);
             *(short *)((char *)D_80112DC4 + 0x86) = 6;
         }
     }
@@ -2428,7 +2427,7 @@ void func_800F1D04(void *arg)
         rect = D_800CCF68;
         if (*(int *)(F1D_VW + 0x1694) != 0) {
             LoadImage((RECT *)&rect, *(u_long **)(F1D_VW + 0x1694));
-            func_800A8194(0);
+            DrawSync(0);
         }
         if (pictureRecords[*F1D_CUR].fileId == 0x153) {
             Ovl2Ctx *x = F1D_CX;

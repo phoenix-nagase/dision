@@ -31,6 +31,13 @@ class OverlayImports(unittest.TestCase):
                 labels = bindings(CONFIG / f"code_labels.{overlay}.txt", "")
                 self.assertTrue(imports)
                 self.assertEqual(imports, labels)
+                self.assertEqual(len(set(imports.values())), len(imports))
+                # An address-based declaration can bypass the shared SDK header.
+                for folder, pattern in (("src", "*.c"), ("include", "*.h")):
+                    for path in (ROOT / folder / overlay).glob(pattern):
+                        aliases = {int(x, 16) for x in re.findall(
+                            r"\bfunc_([0-9A-Fa-f]{8})\b", path.read_text())}
+                        self.assertFalse(aliases.intersection(imports.values()), path.name)
                 for name, address in imports.items():
                     self.assertEqual(resident.get(name), address, name)
 

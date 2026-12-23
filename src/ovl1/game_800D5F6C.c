@@ -1,6 +1,7 @@
 #include "common.h"
 #include "psyq/libapi.h"
 #include "psyq/string.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 #include "psyq/libspu.h"
 #include "ovl1/structs.h"
@@ -704,7 +705,7 @@ void func_800D7644(s32 x, s32 y)
 
 int func_800D783C(unsigned char *a)
 {
-    return func_800AF438(a[1] | (a[0] << 8));
+    return Krom2RawAdd(a[1] | (a[0] << 8));
 }
 
 void uploadMenuGlyphs(u8 *str)
@@ -1385,9 +1386,6 @@ POLY_FT4 *func_800D9748(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
     return p;
 }
 
-extern s32 func_800A60F8(s32); /* rsin */
-extern s32 func_800A61C8(s32); /* rcos */
-
 /* The textured quad of func_800D9748 as this function fills it: the size as two halfwords. */
 typedef struct {
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
@@ -1401,8 +1399,8 @@ typedef struct {
 } Quad800D9A08;
 
 /* A point (px, py) turned by the angle a; x is halved for the screen's pixel shape. */
-#define TURN_X(a, px, py) ((func_800A61C8(a) * (px) / 4096 + func_800A60F8(a) * (py) / 4096) / 2)
-#define TURN_Y(a, px, py) (-func_800A60F8(a) * (px) / 4096 + func_800A61C8(a) * (py) / 4096)
+#define TURN_X(a, px, py) ((rcos(a) * (px) / 4096 + rsin(a) * (py) / 4096) / 2)
+#define TURN_Y(a, px, py) (-rsin(a) * (px) / 4096 + rcos(a) * (py) / 4096)
 
 POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
 {
@@ -2461,7 +2459,7 @@ void beginMenuOrderingTable(u_long *ot)
 
 void func_800DCAA4(void)
 {
-    func_800A2098((D_800DD9D8 = (RECT *)0x1F800000, 1));
+    VSync((D_800DD9D8 = (RECT *)0x1F800000, 1));
     D_800DD9DC->f4 = D_800DD9DC->f8[D_800BCE60->f4];
     func_800DC7AC();
     func_800DA8E0();

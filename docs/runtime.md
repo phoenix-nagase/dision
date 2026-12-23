@@ -3560,3 +3560,25 @@ when replacing the console's 32-bit addresses with native pointers.
 The flight HUD separately allocates a two-pointer table at runtime.
 800BD060 holds the address of that table. The byte at 800BD05C counts
 saved pose uses. The three intervening bytes have no established use.
+
+## Overlay readback buffers
+
+Overlay 2 reads three different rectangles through the resident
+`StoreImage` at 800A84A0. The rectangle uses 16-bit VRAM coordinates.
+Each row below counts two bytes per pixel.
+
+| Call | Source (x, y) | Width × height | Bytes | Destination |
+| --- | --- | --- | --- | --- |
+| 800ED0F8 | 1008, 248 | 16 × 8 | 256 | Graphics state `paletteTo` at +0xD0 |
+| 800F1688 | 832, 256 | 64 × 256 | 32768 | Pointer at page state +0x1694 |
+| 800FF42C | 1008, 209 | 16 × 1 | 32 | Inline at +0xBC |
+
+The palette path waits for the read before uploading `paletteFrom`.
+Page setup allocates 0x8100 bytes for the second transfer. The later
+`LoadImage` reads that same buffer and restores at x = 704. The last
+transfer stores 16 colors directly in the object. Keep that inline
+array distinct from the two pointer slots.
+
+In overlay 4, the two rectangles at 800D1504 select 320 × 240 frames
+starting at y = 256 and y = 0, respectively. The frame selector chooses
+one for `MoveImage` to (704, 0).

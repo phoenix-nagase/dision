@@ -4,3 +4,5 @@ queueTextf = 0x80027AE0;
 GetTPage = 0x800AC6C8;
 SetDrawMode = 0x800AC7F8;
 rsin = 0x800A60F8;
+MoveImage = 0x800A8500;
+strcat = 0x800ADD88;
