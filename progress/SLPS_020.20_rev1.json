@@ -19694,7 +19694,7 @@
 }
 },
 {
-"name": "func_800713B0",
+"name": "queuePlayerGunParticle",
 "size": 304,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19750,7 +19750,7 @@
 }
 },
 {
-"name": "func_80071770",
+"name": "buildPlayerWeaponLaunchPose",
 "size": 304,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19758,7 +19758,7 @@
 }
 },
 {
-"name": "func_800718A0",
+"name": "countFreeAndArmFirstWeaponSlot",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19766,7 +19766,7 @@
 }
 },
 {
-"name": "func_800718E0",
+"name": "tickPlayerWeaponTimers",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19774,7 +19774,7 @@
 }
 },
 {
-"name": "func_80071950",
+"name": "fireStandardPlayerMissile",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19886,7 +19886,7 @@
 }
 },
 {
-"name": "func_80072178",
+"name": "updatePlayerDamageContactAndWeapons",
 "size": 1544,
 "fuzzy_match_percent": 100.0,
 "metadata": {

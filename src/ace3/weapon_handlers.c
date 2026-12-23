@@ -7,7 +7,7 @@ void fireGun4(void);
 void fireGun5(void);
 void fireGun6(void);
 
-void func_80071950(char *);
+void fireStandardPlayerMissile(char *);
 void func_80071AB0(char *);
 void func_80071B54(char *);
 void func_80071BF8(char *);
@@ -26,7 +26,7 @@ void (*gunHandlers[7])(void) = {
 };
 
 void (*weaponHandlers[13])(char *) = {
-    0, func_80071950, func_80071AB0, func_80071B54, func_80071BF8,
+    0, fireStandardPlayerMissile, func_80071AB0, func_80071B54, func_80071BF8,
     func_80071C9C, func_80071D40, func_80071DE4, func_80071EBC,
-    func_80071F60, func_80071A00, func_80072004, func_80071950
+    func_80071F60, func_80071A00, func_80072004, fireStandardPlayerMissile
 };

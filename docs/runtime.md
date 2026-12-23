@@ -1210,6 +1210,19 @@ The initializer at `8006CE70` selects an aircraft record from the input object's
 
 Gun and weapon indices start at one. Both dispatch tables have a null entry at zero, and weapon slots 1 and 12 share a handler. The weapon handler receives the timer pointer. Gun 5 starts a 32-tick cooldown and repeats its projectile call on even cooldown values from 32 through 18. Those repeats skip the initial sound and event calls.
 
+In `updatePlayerDamageContactAndWeapons`, both banks tick before the firing
+check. Only flag 0x08 enables the gun countdown and input dispatch. A weapon
+timer of one can therefore expire and be reused in the same call.
+`countFreeAndArmFirstWeaponSlot` returns the number of free slots **before**
+reservation. With two free slots and a nonzero delay it returns two and
+arms one. A zero delay leaves the bytes unchanged, so the final scan gives
+the free count that the caller subtracts from capacity to get occupancy.
+
+Slots 1 and 12 call `fireStandardPlayerMissile`. It reserves a timer with
+0x96 and spends one round before `buildPlayerWeaponLaunchPose` selects
+one of two offsets using the remaining count's low bit. A failed allocation
+leaves both the timer and the reduced count in place.
+
 Replay mode selection combines global bit 0x10 with the active target flag. With the bit clear it picks from six ordinary or two targeted entries. With the bit set it picks from three alternate entries or uses a single fixed targeted entry. Automatic selection wraps after 32 picks. Kind 1 applies a second pose transform. The orbit step uses half the duration as an integer divisor. Nonpositive durations loop after 450 frames. A positive duration of one would give a zero divisor and needs a caller check before porting.
 
 After object setup, `initReplayRing` allocates 0x2054 bytes of state.

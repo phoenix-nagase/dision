@@ -1675,7 +1675,7 @@ s32 func_800711FC(V3_800711FC *a0, s16 *a1, s32 *a2) {
     return 0;
 }
 
-void func_800713B0(s32 arg0)
+void queuePlayerGunParticle(s32 arg0)
 {
     MATRIX m;
     Unk800BCE4C *obj = D_800BCE5C[0];
@@ -1707,7 +1707,7 @@ void fireGun1(void)
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
-        func_800713B0(0);
+        queuePlayerGunParticle(0);
         func_8002DB4C(0x11);
         func_800294C4(1);
         func_80090110(0x20000);
@@ -1721,7 +1721,7 @@ void fireGun2(void)
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
-        func_800713B0(1);
+        queuePlayerGunParticle(1);
         func_8002DB4C(0x12);
         func_800294C4(2);
         func_80090110(0x30001);
@@ -1735,7 +1735,7 @@ void fireGun3(void)
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
-        func_800713B0(2);
+        queuePlayerGunParticle(2);
         func_8002DB4C(0x13);
         func_800294C4(3);
         func_80090110(0x30002);
@@ -1749,7 +1749,7 @@ void fireGun4(void)
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
-        func_800713B0(3);
+        queuePlayerGunParticle(3);
         func_8002DB4C(0x14);
         func_800294C4(4);
         func_80090110(0x40003);
@@ -1764,11 +1764,11 @@ void fireGun5(void)
 
     if (v) {
         if (v >= 17 && (~v & 1))
-            func_800713B0(4);
+            queuePlayerGunParticle(4);
     } else {
         p->f10 |= 0x2000;
         func_80090110(0x100005);
-        func_800713B0(4);
+        queuePlayerGunParticle(4);
         D_800BD094->f56 = 32;
         func_8002DB4C(0x15);
         func_800294C4(5);
@@ -1781,7 +1781,7 @@ void fireGun6(void)
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
-        func_800713B0(5);
+        queuePlayerGunParticle(5);
         func_8002DB4C(0x15);
         func_800294C4(6);
         func_80090110(0x40004);
@@ -1789,7 +1789,7 @@ void fireGun6(void)
     }
 }
 
-void func_80071770(Unk800BCE4C *arg0, Unk80071770 *arg1)
+void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, Unk80071770 *arg1)
 {
     MATRIX m;
     SVECTOR *v = &D_800BCE50->secondary.effects->f98[D_800BD098->f1C & 1];
@@ -1810,7 +1810,7 @@ void func_80071770(Unk800BCE4C *arg0, Unk80071770 *arg1)
     arg1->f10.vz = arg0->f18.vz;
 }
 
-int func_800718A0(char *p, int n, char c)
+int countFreeAndArmFirstWeaponSlot(char *p, int n, char c)
 {
     int i;
     int count;
@@ -1828,7 +1828,7 @@ int func_800718A0(char *p, int n, char c)
     return count;
 }
 
-void func_800718E0(void)
+void tickPlayerWeaponTimers(void)
 {
     int i;
 
@@ -1846,14 +1846,14 @@ void func_800718E0(void)
 
 extern void func_80029448(int);
 
-void func_80071950(char *a0)
+void fireStandardPlayerMissile(char *a0)
 {
     Unk800BCE4C *r;
     Unk80071770 buf;
 
     if (D_800BD098->f1C == 0)
         return;
-    if (func_800718A0(a0, D_800BD098->f4, 0x96) == 0)
+    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x96) == 0)
         return;
 
     D_800BD094->f10 |= 0x4000;
@@ -1862,7 +1862,7 @@ void func_80071950(char *a0)
     r = *D_800BCE5C;
     func_8002DB4C(0xE);
     func_80029448(1);
-    func_80071770(r, &buf);
+    buildPlayerWeaponLaunchPose(r, &buf);
     func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x10102);
 }
 
@@ -1873,7 +1873,7 @@ void func_80071A00(char *a0)
 
     if (D_800BD098->f1C == 0)
         return;
-    if (func_800718A0(a0, D_800BD098->f4, 0x96) == 0)
+    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x96) == 0)
         return;
 
     D_800BD094->f10 |= 0x4000;
@@ -1882,7 +1882,7 @@ void func_80071A00(char *a0)
     r = *D_800BCE5C;
     func_8002DB4C(0x1A);
     func_80029448(10);
-    func_80071770(r, &buf);
+    buildPlayerWeaponLaunchPose(r, &buf);
     func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x7010102);
 }
 
@@ -1892,13 +1892,13 @@ void func_80071AB0(char *a0)
     Unk800BCE4C *q;
 
     if (D_800BD098->f1C != 0) {
-        if (func_800718A0(a0, D_800BD098->f4, 0x4B) != 0) {
+        if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x4B) != 0) {
             D_800BD094->f10 |= 0x4000;
             D_800BD098->f1C--;
             q = *D_800BCE5C;
             func_8002DB4C(0xE);
             func_80029448(2);
-            func_80071770(q, &buf);
+            buildPlayerWeaponLaunchPose(q, &buf);
             func_80068C0C(q->f0, &buf, &q->f38, D_800BD098->f18);
         }
     }
@@ -1911,14 +1911,14 @@ void func_80071B54(char *a0)
 
     if (D_800BD098->f1C == 0)
         return;
-    if (func_800718A0(a0, D_800BD098->f4, 0x96) == 0)
+    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x96) == 0)
         return;
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s0 = *D_800BCE5C;
     func_8002DB4C(0x10);
     func_80029448(3);
-    func_80071770(s0, &buf);
+    buildPlayerWeaponLaunchPose(s0, &buf);
     func_80068C80(s0->f0, &buf, &s0->f38, D_800BD098->f18);
 }
 
@@ -1928,13 +1928,13 @@ void func_80071BF8(char *arg)
     Unk800BCE4C *s0;
 
     if (D_800BD098->f1C != 0) {
-        if (func_800718A0(arg, D_800BD098->f4, 0xFA) != 0) {
+        if (countFreeAndArmFirstWeaponSlot(arg, D_800BD098->f4, 0xFA) != 0) {
             D_800BD094->f10 |= 0x4000;
             D_800BD098->f1C--;
             s0 = *D_800BCE5C;
             func_8002DB4C(0xE);
             func_80029448(4);
-            func_80071770(s0, &buf);
+            buildPlayerWeaponLaunchPose(s0, &buf);
             func_80068D0C(s0->f0, &buf, &s0->f38, D_800BD098->f18);
         }
     }
@@ -1948,7 +1948,7 @@ void func_80071C9C(char *a0)
     if (D_800BD098->f1C == 0) {
         return;
     }
-    if (func_800718A0(a0, D_800BD098->f4, 0xB4) == 0) {
+    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0xB4) == 0) {
         return;
     }
     D_800BD094->f10 |= 0x4000;
@@ -1956,7 +1956,7 @@ void func_80071C9C(char *a0)
     s = *D_800BCE5C;
     func_8002DB4C(0x10);
     func_80029448(5);
-    func_80071770(s, &buf);
+    buildPlayerWeaponLaunchPose(s, &buf);
     func_80068A58(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
@@ -1968,7 +1968,7 @@ void func_80071D40(char *a0)
     if (D_800BD098->f1C == 0) {
         return;
     }
-    if (func_800718A0(a0, D_800BD098->f4, 0xB4) == 0) {
+    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0xB4) == 0) {
         return;
     }
     D_800BD094->f10 |= 0x4000;
@@ -1976,7 +1976,7 @@ void func_80071D40(char *a0)
     s = *D_800BCE5C;
     func_8002DB4C(0xF);
     func_80029448(6);
-    func_80071770(s, &buf);
+    buildPlayerWeaponLaunchPose(s, &buf);
     func_80068AFC(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
@@ -1990,7 +1990,7 @@ void func_80071DE4(char *a0)
 
     a1 = D_800BD098;
     if (a1->f1C != 0 && a1->f18 != -1) {
-        if (func_800718A0(a0, a1->f4, 0xB4) != 0) {
+        if (countFreeAndArmFirstWeaponSlot(a0, a1->f4, 0xB4) != 0) {
             D_800BD094->f10 |= 0x4000;
             a1 = D_800BD098;
             a1->f1C--;
@@ -2012,7 +2012,7 @@ void func_80071EBC(char *a0)
     if (D_800BD098->f1C == 0) {
         return;
     }
-    if (func_800718A0(a0, D_800BD098->f4, 0x5A) == 0) {
+    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x5A) == 0) {
         return;
     }
     D_800BD094->f10 |= 0x4000;
@@ -2020,7 +2020,7 @@ void func_80071EBC(char *a0)
     s = *D_800BCE5C;
     func_8002DB4C(0xE);
     func_80029448(8);
-    func_80071770(s, &buf);
+    buildPlayerWeaponLaunchPose(s, &buf);
     func_80068BA8(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
@@ -2031,14 +2031,14 @@ void func_80071F60(char *arg0)
 
     if (D_800BD098->f1C == 0)
         return;
-    if (func_800718A0(arg0, D_800BD098->f4, 0xB4) == 0)
+    if (countFreeAndArmFirstWeaponSlot(arg0, D_800BD098->f4, 0xB4) == 0)
         return;
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s0 = *D_800BCE5C;
     func_8002DB4C(0x10);
     func_80029448(9);
-    func_80071770(s0, &buf);
+    buildPlayerWeaponLaunchPose(s0, &buf);
     func_800689E8(s0->f0, &buf, &s0->f38, D_800BD098->f18);
 }
 
@@ -2046,7 +2046,7 @@ void func_80072004(char *a0)
 {
     Unk800BCE4C *s0;
     if (D_800BD098->f1C) {
-        if (func_800718A0(a0, D_800BD098->f4, 0xB4)) {
+        if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0xB4)) {
             D_800BD094->f10 |= 0x4000;
             D_800BD098->f1C--;
             s0 = *D_800BCE5C;
@@ -2094,7 +2094,7 @@ s32 func_8003A624(void);
 s32 func_8003A62C(void);
 void func_8007084C(Unk800BCE4C *, Unk800BD094 *);
 
-void func_80072178(s32 flags)
+void updatePlayerDamageContactAndWeapons(s32 flags)
 {
     Unk800BCE4C *obj = D_800BCE5C[0];
     AircraftSpec *spec = D_800BD098->f0;
@@ -2221,7 +2221,7 @@ void func_80072178(s32 flags)
     if (capacity > weaponCapacities[weapon])
         capacity = weaponCapacities[weapon];
     D_800BD098->f4 = capacity;
-    func_800718E0();
+    tickPlayerWeaponTimers();
     if (flags & 8) {
         if (D_800BD094->f56)
             D_800BD094->f56--;
@@ -2232,7 +2232,7 @@ void func_80072178(s32 flags)
         if (D_800BCE60->input.fC & 0x1000)
             firePlayerWeapon(weapon, (char *)timers);
     }
-    D_800BD098->f20 = D_800BD098->f4 - func_800718A0((char *)timers, D_800BD098->f4, 0);
+    D_800BD098->f20 = D_800BD098->f4 - countFreeAndArmFirstWeaponSlot((char *)timers, D_800BD098->f4, 0);
 }
 
 void func_80072780(Unk80071770 *pose)
@@ -2365,26 +2365,26 @@ void func_800729DC(void)
             }
         }
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-        func_80072178(-1);
+        updatePlayerDamageContactAndWeapons(-1);
         break;
     case 0x1000000:
         func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
         func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        func_80072178(-0x53);
+        updatePlayerDamageContactAndWeapons(-0x53);
         break;
     case 0x2000000:
         func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
         func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        func_80072178(-0x5B);
+        updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x4000000:
         func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
         func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         func_8007601C(player, D_800BD094);
-        func_80072178(-0x5B);
+        updatePlayerDamageContactAndWeapons(-0x5B);
         {
             s32 r = func_80076AC0(&player->f8, D_800BCE18);
 
@@ -2422,7 +2422,7 @@ void func_800729DC(void)
         func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         func_8007601C(player, D_800BD094);
-        func_80072178(-0x5B);
+        updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x10000000:
         D_800BD08C->z = 0;
@@ -2433,7 +2433,7 @@ void func_800729DC(void)
         D_800BD08C->fA = 0;
         func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         func_8007601C(player, D_800BD094);
-        func_80072178(-0x5B);
+        updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 2:
         D_800BD08C->z = 0;
@@ -2443,7 +2443,7 @@ void func_800729DC(void)
         D_800BD08C->fC = 0;
         D_800BD08C->fA = 0;
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-        func_80072178(0x47);
+        updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 4:
         func_80072938(player, rates);
@@ -2457,21 +2457,21 @@ void func_800729DC(void)
             }
         }
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-        func_80072178(-9);
+        updatePlayerDamageContactAndWeapons(-9);
         break;
     case 0x200000:
         func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 1);
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-        func_80072178(0x47);
+        updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 0x400000:
         func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-        func_80072178(0x47);
+        updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 0x100000:
         func_80074560(player, D_800BD094);
-        func_80072178(6);
+        updatePlayerDamageContactAndWeapons(6);
         break;
     case 8:
         {
@@ -2505,7 +2505,7 @@ void func_800729DC(void)
                 if (r != 0) {
                     flags = -0x19;
                 }
-                func_80072178(flags);
+                updatePlayerDamageContactAndWeapons(flags);
             }
             D_800BD0A0->result = r;
         }
@@ -2516,7 +2516,7 @@ void func_800729DC(void)
             s32 r;
 
             stepSiteDeceleration(player, D_800BD094, 0);
-            func_80072178(0x46);
+            updatePlayerDamageContactAndWeapons(0x46);
             pos = &player->f8;
             r = classifySitePose((CamPose *)pos, D_800BCE18);
             if ((D_800BD094->f10 & 9) && r == 0) {
@@ -2540,7 +2540,7 @@ void func_800729DC(void)
             if ((D_800BD094->f10 & 9) && r == 0) {
                 player->f4E = -1;
             }
-            func_80072178(6);
+            updatePlayerDamageContactAndWeapons(6);
         }
         break;
     case 0x10:
@@ -2551,7 +2551,7 @@ void func_800729DC(void)
                 func_80076B18(1, 2);
             }
         }
-        func_80072178(6);
+        updatePlayerDamageContactAndWeapons(6);
         D_800BD0A0->result = 1;
         break;
     case 0x100:
@@ -2562,7 +2562,7 @@ void func_800729DC(void)
             func_80072938(player, rates);
             func_8006EF30(player, D_800BD08C, rates, D_800BD094);
             r = func_80076924(player, D_800BCE1C, D_800BCE20, &seen);
-            func_80072178(-9);
+            updatePlayerDamageContactAndWeapons(-9);
             if (D_800BD094->f8 == 0) {
                 D_800BD094->f8 = 1;
                 CTL->fC = 0;
@@ -2586,7 +2586,7 @@ void func_800729DC(void)
         break;
     case 0x200:
         func_80074E64(player, (s32 *)D_800BD094, (s16 *)D_800BD090, (s32 *)D_800BCE1C);
-        func_80072178(4);
+        updatePlayerDamageContactAndWeapons(4);
         if (D_800BCE14 == 2) {
             func_80076C54(0, 2);
         } else {
@@ -2600,7 +2600,7 @@ void func_800729DC(void)
 
             func_80076924(player, D_800BCE1C, D_800BCE20, &aim);
             r = func_80075084(player, D_800BD094, &aim.delta, &target->f38);
-            func_80072178(4);
+            updatePlayerDamageContactAndWeapons(4);
             if (r != 0) {
                 if (D_800BCE14 == 2) {
                     func_80076C54(0, 3);
@@ -2613,11 +2613,11 @@ void func_800729DC(void)
     case 0x800:
         func_8007542C(player, D_800BD094, D_800BD088, D_800BD08C, D_800BD090);
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-        func_80072178(4);
+        updatePlayerDamageContactAndWeapons(4);
         D_800BD0A0->result = 0;
         break;
     case 0x1000:
-        func_80072178(4);
+        updatePlayerDamageContactAndWeapons(4);
         break;
     case 0x2000:
         func_8007599C((Unk8007599C_A *)player, (Unk8007599C_B *)D_800BD094, (s32 *)D_800BCE18);
@@ -2639,7 +2639,7 @@ void func_800729DC(void)
                 func_8006E7E0(D_800BD094->f48, (short *)D_800BD08C);
                 func_8006E874(D_800BD094->f48, (s16 *)D_800BD090);
                 func_8006EF30(player, D_800BD08C, rates, D_800BD094);
-                func_80072178(-0x29);
+                updatePlayerDamageContactAndWeapons(-0x29);
                 if (func_80076A38((int *)&player->f8, (int *)D_800BCE18)) {
                     func_80076DEC(late, 2);
                 }
