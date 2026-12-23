@@ -117,6 +117,8 @@ Scene selection reloads the descriptor. Independently, bit 40000000 resets the a
 
 The display setup at 800257E8 uses the storage at 800BD0D0. Its three draw environments start at offsets 0, 5C and B8. The display environments start at 114, 128 and 13C. The final environment ends at 150. The region between control state and the frame pair includes fields whose meanings are still open.
 
+At startup the two 320×240 environments alternate drawing and displaying at Y 0 and 256. The third uses a 320×480 interlaced display. The initial screen offset is (-2, 0). Both overlay IDs start at -1. The resident load address comes from the linker at 80010000 and the initial heap argument is 800CBFB8. Scene loading can replace both addresses. A host should keep these guest addresses separate from native pointers.
+
 The pointer at 800BCE58 selects the frame pair at offset 1D8. Each frame spans 1014 hex bytes. It has two environment pointers, three ordering table words and 1024 packet words. The second frame ends at offset 2200 where the shared game state begins. The scene pointer is set to offset 32CC.
 
 - At 80026050, `beginGameFrame` toggles the frame index, resets three links with ClearOTagR and points the packet cursor just past them.

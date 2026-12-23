@@ -48,12 +48,128 @@ GameFrame *gameFrames;
 
 INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800257E8", func_800257E8);
+/* Resident scene load address. Only the address of the linker symbol is used. */
+extern char ace3_VRAM;
+extern int D_800CBFB8;
+Unk800BCE48 *D_800BCE48;
+Unk800BCE50 *D_800BCE50;
+void func_800273FC(s32 address);
+
+void func_800257E8(void)
+{
+    GameDisplay *d = &gameDisplay;
+    Unk800BCE48 *control;
+    Unk800BCE60 *state;
+
+    D_800BCE48 = &d->control;
+    D_800BCE60 = &d->state;
+    D_800BCE50 = &d->scene;
+    SetDefDrawEnv(&d->draw[0], 0, 0, 320, 240);
+    SetDefDispEnv(&d->display[0], 0, 256, 320, 240);
+    SetDefDrawEnv(&d->draw[1], 0, 256, 320, 240);
+    SetDefDispEnv(&d->display[1], 0, 0, 320, 240);
+    SetDefDrawEnv(&d->draw[2], 0, 0, 320, 480);
+    SetDefDispEnv(&d->display[2], 0, 0, 320, 480);
+    d->display[2].isinter = 1;
+    d->draw[0].r0 = 4;
+    d->draw[0].g0 = 56;
+    d->draw[0].b0 = 72;
+    d->draw[1].r0 = 4;
+    d->draw[1].g0 = 56;
+    d->draw[1].b0 = 72;
+    d->draw[2].r0 = 4;
+    d->draw[2].g0 = 56;
+    d->draw[2].b0 = 72;
+    d->draw[0].isbg = 0;
+    d->draw[1].isbg = 0;
+    d->draw[2].isbg = 0;
+    d->display[0].screen.x = -2;
+    d->display[0].screen.y = 0;
+
+    control = D_800BCE48;
+    control->f0 = 0;
+    control->f4 = 0;
+    control->screenX = d->display[0].screen.x;
+    control->screenY = d->display[0].screen.y;
+    gameFrames = d->frames;
+    control->f10 = 0;
+    control->f14 = 0;
+    D_800BCE48->f11 = 0;
+    D_800BCE48->f12 = 0;
+
+    D_800BCE60->f0 = 0;
+    D_800BCE60->f44 = 0;
+    D_800BCE60->f4 = 0;
+    D_800BCE60->f20 = 0;
+    D_800BCE60->overlay = -1;
+    D_800BCE60->loadedOverlay = -1;
+    D_800BCE60->loadAddress = (s32)&ace3_VRAM;
+    D_800BCE60->heapStart = (s32)&D_800CBFB8;
+    D_800BCE60->f24 = 0;
+    D_800BCE60->frameCounter = 0;
+    D_800BCE60->sceneIndex = 0;
+    D_800BCE60->sceneStep = 0;
+    D_800BCE60->f38C = 1;
+    D_800BCE60->f38E = 1;
+    D_800BCE60->f390 = 1;
+    D_800BCE60->f392 = 1;
+    D_800BCE60->difficulty = 1;
+
+    D_800BCE60->f398 = 0xD0;
+    D_800BCE60->f399 = 0xD0;
+    D_800BCE60->f39A = 0;
+    D_800BCE60->f39C = 1;
+    D_800BCE60->f39D = 0;
+    D_800BCE60->f39E = 0;
+    D_800BCE60->f39F = 0;
+    D_800BCE60->f3A0 = 0;
+    D_800BCE60->f3A4 = 0;
+    D_800BCE60->f3A5 = 0;
+    D_800BCE60->f3A6 = 0;
+    D_800BCE60->f3AE = 0;
+    D_800BCE60->f3A7 = 1;
+    D_800BCE60->f3A8 = 0;
+    D_800BCE60->f3A9 = 1;
+    D_800BCE60->f3AA = 1;
+    D_800BCE60->f3AB = 1;
+
+    D_800BCE60->f3AC = 0;
+    D_800BCE60->f3B0 = 0;
+    D_800BCE60->f3B4 = 0;
+    D_800BCE60->f954 = 0;
+    D_800BCE60->f95C.f2 = 0;
+
+    D_800BCE60->f95C.f10 = 0;
+    D_800BCE60->stageIndex = 0;
+    D_800BCE60->input.flags = 0;
+    D_800BCE60->input.repeat = 0;
+
+    state = D_800BCE60;
+    state->input.f3B = 0;
+    state->input.holdB = 0;
+    state->input.holdA = 0;
+    D_800BCE60->f1048[0] = 0;
+    D_800BCE60->f1048[9] = 0;
+    D_800BCE60->afterDrawSync = 0;
+    D_800BCE60->beforeDrawSync = 0;
+    D_800BCE60->f1048[8] = 0;
+    D_800BCE60->f1048[7] = 0;
+    D_800BCE60->f1048[6] = 0;
+    D_800BCE60->f1048[5] = 0;
+    D_800BCE60->f1048[4] = 0;
+    D_800BCE60->f1048[3] = 0;
+    D_800BCE60->f1048[2] = 0;
+    D_800BCE60->f1048[1] = 0;
+    D_800BCE60->f1048[11] = 0;
+    D_800BCE60->f1048[10] = 0;
+    D_800BCE50->f70 = 1;
+    D_800BCE50->f74 = 0;
+    func_800273FC(D_800BCE60->heapStart);
+}
 
 typedef struct { u8 bytes[8]; } StartupBytes;
 extern u8 D_800BCB7C[];
 Unk800BCB84_C8 D_800BCB74[2];
-Unk800BCE48 *D_800BCE48;
 
 int func_800A2D28(int mode);
 void func_8002654C(PadSample *input, Unk800BCB84_C8 *map, int count, int mode);
@@ -334,7 +450,6 @@ int main(void)
 }
 
 extern int (*overlayLoadSteps[])(int, int);
-void func_800273FC(s32 address);
 
 int func_80026350(void)
 {
