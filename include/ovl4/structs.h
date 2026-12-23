@@ -15,6 +15,16 @@ typedef struct {
     u8 column, row, f452, f453;
 } Ovl4Text;
 
+/* State of the sample music player. */
+typedef struct {
+    int flags;
+    int playing;
+    int selected;
+    int volume;
+    int attenuation;
+    int mono;
+} Ovl4Player;
+
 /* The game context as overlay 4 reads it; the player name is the bytes at 0x948. */
 typedef struct {
     int f0;

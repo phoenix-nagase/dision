@@ -2,29 +2,17 @@
 #include "ovl4/functions.h"
 #include "ovl4/variables.h"
 
-/* State of the sample music player. */
-typedef struct {
-    int flags;
-    int playing;
-    int selected;
-    int volume;
-    int attenuation;
-    int mono;
-} Ovl4Player;
-
-extern Ovl4Player *D_800D1518;
-
 extern void *func_80027410(int);
 
 void initSamplePlayer(void)
 {
-    D_800D1518 = func_80027410(sizeof(Ovl4Player));
-    D_800D1518->volume = 0x3FFF;
-    D_800D1518->playing = 0;
-    D_800D1518->selected = 0;
-    D_800D1518->flags = 0;
-    D_800D1518->attenuation = 0xFF;
-    D_800D1518->mono = 0;
+    samplePlayer = func_80027410(sizeof(Ovl4Player));
+    samplePlayer->volume = 0x3FFF;
+    samplePlayer->playing = 0;
+    samplePlayer->selected = 0;
+    samplePlayer->flags = 0;
+    samplePlayer->attenuation = 0xFF;
+    samplePlayer->mono = 0;
 }
 
 /* One three-word stream request per track. */
@@ -70,7 +58,7 @@ typedef struct {
     u8 fA[6];
 } Transfer;
 
-#define PLAYER D_800D1518
+#define PLAYER samplePlayer
 
 void updateSamplePlayer(void)
 {
