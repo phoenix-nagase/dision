@@ -200,6 +200,7 @@ updateRankDisplay = 0x800CCD48; // type:func
 allocMenuBytes = 0x800CD930; // type:func
 updateDifficultyMenu = 0x800CECF8; // type:func
 updateCardWrite = 0x800D13B8; // type:func
+overlay1SceneHandlers = 0x800DCB00; // size:0x10
 menuGroups = 0x800DCB10;
 initialMenuScript = 0x800DCE68;
 rankSteps = 0x800DCE60;

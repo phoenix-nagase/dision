@@ -14,6 +14,7 @@ D_8011B290 = 0x8011B290;
 ovl3UploadImages = 0x8011B690; // type:func
 LoadImage = 0x800A8440; // type:func absolute:True
 DrawSync = 0x800A8194; // type:func absolute:True
+overlay3SceneHandlers = 0x8011E854; // size:0x8
 ovl3PaletteX = 0x8011E8F4;
 ovl3PaletteY = 0x8011E8F8;
 ovl3UploadRects = 0x8011E99C;

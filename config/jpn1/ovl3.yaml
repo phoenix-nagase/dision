@@ -71,7 +71,7 @@ segments:
       - [0x4FDAC, c, game_8011BD94]
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
-      - [0x5286C, data]
+      - [0x5286C, .data, scene_handlers]
       - [0x52874, .data, game_8011B328]
       - [0x529A4, .data, game_8011BD94]
       - [0x529B4, .data, upload_rects]

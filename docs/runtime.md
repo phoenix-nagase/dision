@@ -2976,7 +2976,20 @@ reader tests the *next* pointer for null after displaying each name.
 On the last pair the interpreter advances once inside the handler and
 again in the common step, taking the wait byte from command 82.
 
-## Overlay 2 scene entry
+## Overlay scene entry
+
+The dispatcher at 80026350 runs the loading steps until the requested
+overlay is resident. It then selects a callback from that overlay's
+table using the current scene step. All four overlays share the load
+address 800CBFE8. A host implementation must resolve the table against
+the loaded overlay before calling any entry.
+
+| Overlay | Resident descriptor | Step table | Entries |
+| --- | --- | --- | ---: |
+| 1 | 800B0174 | 800DCB00 | 4 |
+| 2 | 800B0164 | 801097A8 | 9 |
+| 3 | 800B01A4 | 8011E854 | 2 |
+| 4 | 800B01B4 | 800CF2A8 | 2 |
 
 The resident descriptor at 0x800B0164 pairs overlay 2 with the nine
 handlers at 0x801097A8. Slot 7 dispatches the five callbacks at

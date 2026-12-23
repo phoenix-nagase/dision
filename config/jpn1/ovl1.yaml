@@ -71,7 +71,7 @@ segments:
       - [0x9F84, c, game_800D5F6C]
 
       # Dispatch tables and arena words are part of the loaded overlay.
-      - [0x10B18, data]
+      - [0x10B18, .data, scene_handlers]
       - [0x10B28, .data, menu_groups]
       - [0x10B48, .data, keyboard]
       - [0x10E78, .data, rank_steps]
