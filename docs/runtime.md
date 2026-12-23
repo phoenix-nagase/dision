@@ -1499,6 +1499,19 @@ also have the draw state in a1 at the call, but the callback needs only
 the shared state. The draw at 0x8009754C chains 0x80096A48 into
 0x800962B8 and returns the second packet cursor to the stage renderer.
 
+The stage draw passes the same TerrainGrid to the terrain list builder
+and, in mode 2, through 0x8009754C to the cell renderer. The first
+pass uses the camera position. When flag 8 requests a second pass,
+the shifted position and its grid replace the first result.
+
+Projection at 0x8005F90C can return with zero points when the origin
+is below Y = -3000 and no corner ray intersects either plane. In that
+case 0x80060CB8 clears the grid dimensions but still copies one
+unwritten stack word to the first mask. Both 0x8005E4CC and 0x80096A48
+check the row count before reading a mask. A host can skip this copy
+for an empty grid. A zero count and a skipped grid setup are separate
+cases. Check the stage flags before relying on the grid in mode 2.
+
 At 0x80096A48 each word from grid +0x60 selects occupied cells in one
 row, low bit first. An empty bit breaks edge reuse. The two projected
 edges alternate in four scratch vertices at +0xFC. Colour index 15
