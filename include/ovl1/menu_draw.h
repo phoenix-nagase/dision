@@ -13,12 +13,12 @@ typedef void *(*MenuCommandHandler)(void *, u_long *, Unk800DD9DC_20 *);
 extern MenuCommandHandler menuCommandHandlers[7];
 extern Ovl1Handler menuPageCallbacks[32];
 
-void *func_800DAE44(void *command, u_long *ot, Unk800DD9DC_20 *o);
+void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *func_800DB024(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *func_800DB254(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o);
 void *func_800DB910(void *command, u_long *ot, Unk800DD9DC_20 *o);
-void *func_800DB928(void *command, u_long *ot, Unk800DD9DC_20 *o);
+void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o);
 
 #endif

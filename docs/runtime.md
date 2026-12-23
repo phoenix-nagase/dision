@@ -272,6 +272,19 @@ A newline emits CR then LF and resets the column. Both `putchar` and
 and prints `<NULL>` for a null pointer. Neither routine supplies a reliable
 return value. Keep the buffer and column state separate for each program.
 
+The resident sprintf at 800AE8F8 consumes promoted arguments from
+32-bit slots. The overlay save clock and card filename formatters
+both call it. Each conversion copies 12 bytes of defaults from
+800BCAF4. The extra word in that data section is object alignment.
+The numeric scratch buffer holds 512 bytes. Restrict width and
+precision and check destination capacity before using it on a host.
+
+The SDK uses eight uppercase hex digits for a pointer. An alternate
+string conversion reads a length byte before the characters. An
+unsupported conversion ends formatting with a terminator. A host
+implementation needs native variadic access and explicit guest
+pointer values. Never treat a host stack address as an argument list.
+
 Both copies of `prnt` (801289E8 and 800ADFF8) ignore the descriptor and
 use this console. The output helper takes an integer and retains its low
 byte. Ordinary characters bypass the count returned by the formatter.
@@ -618,6 +631,15 @@ reading the print position. The sprite path consumes that many bytes.
 | 5, 6 | 0x21 | Shared table at 8010BBB0 |
 | 7 | 0x30 | Cell width plus one |
 | 8, 9 | 0x30 | Separate byte tables at 8010BB98 and 8010BBA4 |
+
+The 96-byte tables for fonts 3 and 4 are separate. Each numeric
+table holds ten advances of eight followed by two advances of four.
+The two numeric fonts select distinct addresses even though the
+values match. Keep the 5/6 table separate until its tail is understood.
+
+The statistics panel clamps the page to 1 through 36 and reads
+three pointers from the selected row. Its 37 rows reference 63
+distinct strings. The first row exists but this path skips it.
 
 Spaces use a separate advance in proportional mode. Tab restores the initial
 x position. Line feed also moves down by cell height times vertical scale.
@@ -1278,6 +1300,14 @@ tick bits. Keep the exact pulse spacing and the jump from 12 to 16 active
 ticks. A linear duty approximation changes the output.
 
 ### Overlay 1 menu streams
+
+The initial script at 800DCE68 has one entry with offset 8.
+The first menu setup relocates it before requesting the larger
+external list. The embedded stream contains 23 tiles and 20 lines.
+Opcodes 0 and 6 both advance by one opcode word and a 20-byte
+payload, even when a condition suppresses drawing. The terminator
+ends at 800DD27C exclusive. The following 12 zero bytes are outside
+the stream.
 
 Each of the 32 pages has an opcode stream and a callback. At 800DC6C4 the
 dispatcher reads a word, passes the payload, ordering table and page offsets

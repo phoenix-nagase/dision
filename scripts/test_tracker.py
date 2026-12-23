@@ -13,9 +13,9 @@ class TrackerTest(unittest.TestCase):
         view = project(self.raw, self.spans)
         cats = {c["id"]: c["measures"] for c in view["categories"]}
         self.assertEqual(len(set(u["name"] for u in view["units"])), len(view["units"]))
-        self.assertEqual(cats["assets"]["total_data"], 739669)
+        self.assertEqual(cats["assets"]["total_data"], 740713)
         self.assertEqual(cats["assets"]["matched_data"], 0)
-        self.assertEqual(cats["assets"]["total_units"], 32)
+        self.assertEqual(cats["assets"]["total_units"], 33)
         # Three boot BSS units end before the next four-byte boundary.
         # Linker fill at 801CEB7A, 801CEBD5 and 801CEBF2 belongs to no object.
         bss = {u["name"]: part["size"] for u in self.raw["units"]
@@ -30,7 +30,7 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(data["ace3/actor_shuffle"], 10)
         for unit in ("menu_icons", "picture_catalog", "picture_copy"):
             self.assertEqual(data["ovl2/" + unit], 1560)
-        self.assertEqual(cats["nonasset"]["total_data"], 490417 - (2 + 3 + 2) - 2)
+        self.assertEqual(cats["nonasset"]["total_data"], 489364)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])
@@ -46,6 +46,13 @@ class TrackerTest(unittest.TestCase):
         original = next(u for u in self.raw["units"] if u["name"] == ovl["name"])
         self.assertEqual(original["measures"]["total_data"] - ovl["measures"]["total_data"], 319424)
         self.assertEqual(original["measures"]["matched_data"], ovl["measures"]["matched_data"])
+
+    def test_initial_menu_boundaries(self):
+        units = {u["name"]: u for u in project(self.raw, self.spans)["units"]}
+        script = units["ovl1/assets/800DCE68"]
+        self.assertEqual(script["measures"]["total_data"], 1044)
+        self.assertEqual(script["measures"]["matched_data"], 0)
+        self.assertEqual(units["ovl1/data/10E80.data"]["measures"]["total_data"], 12)
 
     def test_overlap(self):
         group = next(iter(self.spans.values()))

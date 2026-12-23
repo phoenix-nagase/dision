@@ -394,6 +394,8 @@ segments:
       - [0xABA38, .data, gpu_display_ranges]
       - [0xABA68, .data, gpu_ports]
       - [0xABAA8, data]
+      - [0xACAF4, .data, libc2_sprintf]
+      - [0xACB04, data]
       - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
       - [0xACB88, data]
       - {start: 0xACBA4, type: .sdata, name: pad_cd_state, linker_section_order: .data}
