@@ -621,3 +621,6 @@ cdLidOpenCount = 0x801931C4;
 cdLastPosition = 0x801931C8;
 cdLastMode = 0x801931CC;
 cdLastCommand = 0x801931CD;
+bootStripeState = 0x80194F48;
+bootInitialDrawHeight = 0x80194F50;
+bootInitialCurve = 0x80194F58;

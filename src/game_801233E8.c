@@ -111,12 +111,12 @@ _Static_assert(sizeof(BootTask) == 0x14, "callback stride");
 static BootState D_801957F0;
 static BootTask D_801C4EE0[1000];
 
-u16 D_80194F48;
-
 extern CdlFILE bootFile;
 extern struct EXEC bootExec;
 unsigned int bootReadState = 0;
 u_long *bootHeaderBuffer = bootHeaderSector;
+u16 bootStripeState = 0x7FFF;
+
 void initBootDisplayAndAudio(BootBuffer *, BootState *);
 void initBootItem(BootItem *, int);
 void initBootBanner(BootItem *);
@@ -395,12 +395,12 @@ void initBootDisplayAndAudio(BootBuffer *buffers, BootState *state)
 
 u16 func_80124030(void)
 {
-    u16 v = D_80194F48;
+    u16 v = bootStripeState;
     u16 bit = v & 1;
 
-    D_80194F48 = ((s16)v >> 1) | (bit << 14);
-    D_80194F48 ^= bit << 3;
-    return D_80194F48;
+    bootStripeState = ((s16)v >> 1) | (bit << 14);
+    bootStripeState ^= bit << 3;
+    return bootStripeState;
 }
 
 void shutdownBootDevices(BootState *state)
@@ -751,7 +751,7 @@ void drawBootItem(BootItem *item, BootState *state)
 extern u_long *bootItemPixels[];
 extern int bootItemX[], bootItemY[], bootItemWordWidths[], bootItemHeights[];
 extern int bootItemPixelWidths[], bootItemPixelHeights[];
-int D_80194F50, D_80194F58;
+int bootInitialDrawHeight, bootInitialCurve;
 
 void initBootItem(BootItem *item, int index)
 {
@@ -773,9 +773,9 @@ void initBootItem(BootItem *item, int index)
     item->sprite.v = bootItemY[index] - pageY;
     item->sprite.uw = bootItemPixelWidths[index];
     item->sprite.vh = bootItemPixelHeights[index];
-    item->drawHeight = D_80194F50;
+    item->drawHeight = bootInitialDrawHeight;
     item->heightPhase = 0;
-    item->curve = D_80194F58;
+    item->curve = bootInitialCurve;
     item->curvePhase = 0;
     item->sprite.r = 128;
     item->sprite.g = 128;
@@ -871,9 +871,9 @@ void initBootBanner(BootItem *item)
     item->sprite.v = bootBannerY - pageY;
     item->sprite.uw = bootBannerWidth;
     item->sprite.vh = bootBannerHeight;
-    item->drawHeight = D_80194F50;
+    item->drawHeight = bootInitialDrawHeight;
     item->heightPhase = 0;
-    item->curve = D_80194F58;
+    item->curve = bootInitialCurve;
     item->curvePhase = 0;
     item->sprite.r = 0;
     item->sprite.g = 0;

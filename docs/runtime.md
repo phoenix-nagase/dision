@@ -642,6 +642,11 @@ select source rows to repeat. Each draw consumes its own copy. Use
 16-bit U and shifted V values and preserve the palette and page in
 the high halves of the first two texture words.
 
+The stripe generator starts from 0x7FFF in the halfword at 80194F48.
+Both the regular items and the banner start with draw height 0 at
+80194F50 and curve 132 at 80194F58. The separate words at 80194F4C,
+80194F54 and 80194F84 have no verified consumers.
+
 `initBootPalette` transfers 256 colors to (0, 485) and records ten CLUT IDs
 at 16-color intervals. The separate 192 × 12 banner uses a 16-color palette
 at (0, 486). Each upload completes before the next transfer. The sprite
