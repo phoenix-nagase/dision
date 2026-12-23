@@ -3942,6 +3942,18 @@ records. The dispatch uses an unsigned comparison against 3, so negative
 kinds are skipped. The callbacks update memory. The enclosing renderer
 returns the packet cursor.
 
+Burst kind 2 uses `drawBurstFan` at 8008ABF0. The projected radius
+must be positive and is capped at 180. Radii 1–4, 5–9, 10–43 and 44–180
+select 4, 8, 16 and 32 triangles. The angle step skips 8, 4, 2 or 1
+samples respectively. The setup copies the start of the ring after
+sample 31 so the second component can read eight samples ahead.
+
+The chain has two commands before and two after the triangles. It sets
+the mask and draw mode, links seven words per triangle, then writes
+draw mode E1000220 and restores the saved mask. The last triangle
+shares its outer endpoint with the first. A host needs space for up to
+232 packet words per visible kind-2 record.
+
 ## Overlay 2 menu directories
 
 The dispatcher at 800EBD48 uses the page and step bytes to select a
