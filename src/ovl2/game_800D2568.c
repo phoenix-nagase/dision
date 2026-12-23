@@ -3824,12 +3824,12 @@ void allocateMenuGrid(void)
 
 void func_800DEB5C(int a, int b, int c, short d, short e, short f)
 {
-    int *p = D_80112DC4 + a;
+    Ovl2Gs *gs = OVL2_GS;
 
-    ((Unk80112DC4_16C *)p[0x5B])[b].fA = c;
-    ((Unk80112DC4_16C *)p[0x5B])[b].f4 = d;
-    ((Unk80112DC4_16C *)p[0x5B])[b].f6 = e;
-    ((Unk80112DC4_16C *)p[0x5B])[b].f8 = f;
+    gs->records[a][b].fA = c;
+    gs->records[a][b].f4 = d;
+    gs->records[a][b].f6 = e;
+    gs->records[a][b].f8 = f;
 }
 
 void func_800DEBB8(int a, unsigned int b)
@@ -3870,8 +3870,7 @@ void func_800DECA8(int a0, int a1)
 
 void func_800DECD4(int a, int b)
 {
-    int *p = D_80112DC4 + a;
-    Unk80112DC4_16C *base = (Unk80112DC4_16C *)p[0x5B];
+    Unk80112DC4_16C *base = OVL2_GS->records[a];
     short e = base[b].f6;
     short f = -base[b].f8;
 
@@ -3880,8 +3879,7 @@ void func_800DECD4(int a, int b)
 
 int func_800DED38(int a, int b)
 {
-    int *p = D_80112DC4 + a;
-    return ((Unk80112DC4_16C *)p[0x5B])[b].fA;
+    return OVL2_GS->records[a][b].fA;
 }
 
 void func_800DED68(int a0, int a1, short a2, short a3)
@@ -3891,9 +3889,10 @@ void func_800DED68(int a0, int a1, short a2, short a3)
 
 int func_800DEDA0(int a, int b, unsigned short *out)
 {
-    int *p = D_80112DC4 + a;
-    out[0] = ((unsigned short *)(p[0x5B] + b * 12))[2];
-    out[1] = ((unsigned short *)(p[0x5B] + b * 12))[3];
+    Ovl2Gs *gs = OVL2_GS;
+
+    out[0] = gs->records[a][b].f4;
+    out[1] = gs->records[a][b].f6;
     return 1;
 }
 

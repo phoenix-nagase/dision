@@ -143,6 +143,13 @@ The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both
 
 stepThreeWayChoice is the sixth callback in the table at 8010AC80. Bit 3 of the repeated input advances the selection through 1, 2 and 3. Bit 2 moves it back. The tests run in that order and see each other's writes. The draw request sees the selection before either exit. Confirm and cancel are independent tests with different input masks. Cancel clears the selection and the pressed bits. Confirming choice 3 also writes 3 to the menu state at offset 1C6.
 
+Confirming the three-way choice reverses record 1 in draw bank 0.
+The three bank pointers start at offset 0x16C in overlay 2 graphics
+state. Each record spans 12 bytes. At 0x800DECD4 the first two values
+at offsets 4 and 6 survive, the halfword at offset 8 is negated and
+the state at offset 0xA becomes 2. Use the typed bank pointers on
+hosts where a pointer is wider than a PS1 word.
+
 The menu dispatcher selects a phase table with byte 7C and a callback with byte 7D. The first table at 801097CC pairs the choice screen setup and update. Tables 1, 2 and 5 also contain pairs of void callbacks. Tables 3 and 4 mix return types. The dispatcher ignores the result, but a host must call each function through a compatible type.
 
 seedMenuGrid at 800E11F4 selects a word and bit pair from menuGridSeeds using the halfword at shared offset 38C. Each word represents a screen column. The function sets a bit relative to offset F0 and records the original indices at 174 and 176. All offsets here are hexadecimal.
