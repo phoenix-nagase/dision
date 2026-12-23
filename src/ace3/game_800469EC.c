@@ -214,7 +214,7 @@ void func_8004ED9C(s32);
 void func_8004EE68(s32);
 void func_8004EF80(s32);
 void func_8004F034(s32);
-void func_8004F0C8(s32);
+s32 func_8004F0C8(s32);
 s32 func_8004FB28(s32);
 void func_8004FBA4(s32);
 void func_8004FC04(s32);
