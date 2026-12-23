@@ -2,6 +2,7 @@
 #include "ovl3/structs.h"
 #include "ovl3/functions.h"
 #include "ace3/resident.h"
+#include "psyq/libetc.h"
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
@@ -25,7 +26,6 @@ extern int func_8011C2F0(int);
 extern int func_8011CB5C(int);
 extern int func_8011C2B4(void);
 extern int func_8011C2D8(void);
-extern int func_800A8318(RECT *, u_char, u_char, u_char);
 
 int func_8011BD94(void)
 {
@@ -64,7 +64,7 @@ int func_8011BD94(void)
         ovl3FirstClear.w = 0x140;
         ovl3FirstClear.y = 0;
         ovl3FirstClear.h = 0xF0;
-        func_800A8318(&ovl3FirstClear, 0, 0, 0);
+        ClearImage(&ovl3FirstClear, 0, 0, 0);
         if (D_800BCE60->f4 != 0)
             return 0;
         D_800BD050->state = 4;
@@ -75,7 +75,7 @@ int func_8011BD94(void)
         ovl3SecondClear.w = 0x140;
         ovl3SecondClear.y = 0;
         ovl3SecondClear.h = 0xF0;
-        func_800A8318(&ovl3SecondClear, 0, 0, 0);
+        ClearImage(&ovl3SecondClear, 0, 0, 0);
         D_800BD050->state = 5;
         break;
     case 5:
@@ -188,7 +188,6 @@ int func_8011C2D8(void) {
 struct S_800BD054;
 extern int func_8011C39C(struct S_800BD054 *);
 extern void func_8002C4DC(void);
-extern int func_800A2098(int); /* VSync: the name is not in the overlay 3 symbols */
 
 /* Try the stream step once, or up to 121 frames; flag a timeout in fA0. */
 int func_8011C2F0(int once)
@@ -204,7 +203,7 @@ int func_8011C2F0(int once)
             if (func_8011C39C(D_800BD054) != 0)
                 break;
             func_8002C4DC();
-            func_800A2098(0);
+            VSync(0);
             tries--;
             if (tries < 0) {
                 D_800BD054->fA0 = 1;
@@ -592,8 +591,6 @@ u_long *drawScrollingPictures(Ovl3Records *p, u_long *ot, u_long *prim)
 }
 
 extern int func_8011E7FC(void);
-extern u_long *func_800A8680(u_long *, int);
-extern void func_800A8788(u_long *);
 
 int func_8011E744(void)
 {
@@ -601,12 +598,12 @@ int func_8011E744(void)
 
     D_800BD050->curOt = D_800BD050->ot[frame];
     D_800BD050->cursor = D_800BD050->packets[frame];
-    func_800A8680(D_800BD050->curOt, 6);
+    ClearOTagR(D_800BD050->curOt, 6);
     if (func_8011BD94() != 0) {
         func_8011E7FC();
         return D_800BCE60->f3A0 | 0x60000000;
     } else {
-        func_800A8788(D_800BD050->curOt + 5);
+        DrawOTag(D_800BD050->curOt + 5);
         return 0;
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libapi.h"
+#include "psyq/stdio.h"
 #include "psyq/string.h"
 #include "psyq/libetc.h"
 #include "ovl2/structs.h"
@@ -33,7 +34,6 @@ extern LINE_F4 *func_800F711C(Ovl2LineSrc4 *s, LINE_F4 *p, u_long *ot);
 typedef struct { int p0, p1, p2; u8 r, g, b, abe, f10; } Ovl2GLine3Src;
 typedef struct { int p0, p1, p2, p3; u8 r, g, b, abe, f14; } Ovl2GLine4Src;
 extern Ovl2GLine4 panelExtraLines[];
-extern int func_800A8EF0(void);
 extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
 extern void func_800F4B40(char *fmt, ...);
@@ -2822,7 +2822,7 @@ int func_800DB714(void)
     } else {
         func_800DEF94(6, 0);
     }
-    if (func_800A8EF0() != 0) {
+    if (GetODE() != 0) {
         D_800BCE48->f0 |= 2;
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
@@ -5526,7 +5526,6 @@ void func_800E2AB4(void)
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD1C);
 
 extern char D_800CCD1C[];
-extern s32 func_800ADFB8(char *, ...);
 
 void func_800E2F44(void)
 {
@@ -5537,7 +5536,7 @@ void func_800E2F44(void)
 
     dst = OVL2_DF0->f314;
     src = &((Unk800BCE60 *)D_800BCE60)->f95C;
-    func_800ADFB8(D_800CCD1C, (u32)dst);
+    printf(D_800CCD1C, (u32)dst);
     dst->frames = src->f6D0;
     dst->f113 = (u8)D_800BCE60[0x38C];
     dst->difficulty = (u8)D_800BCE60[0x394];

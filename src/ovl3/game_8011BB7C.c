@@ -9,8 +9,6 @@ extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
 extern short *D_800BCD94;
 extern void *func_80027410(int);
-extern int func_800A84A0(RECT *, u_long *);
-extern int func_800A8318(RECT *, u_char, u_char, u_char);
 
 int func_8011BB7C(void)
 {
@@ -39,21 +37,21 @@ int func_8011BB7C(void)
         RECT clear;
 
         D_800BD050->f60 = func_80027410(0x28000);
-        func_800A84A0(&rect, D_800BD050->f60);
+        StoreImage(&rect, D_800BD050->f60);
         rect.x = 0x1E0;
         rect.y = 0x100;
         rect.w = 0x60;
         rect.h = 0x100;
         D_800BD050->f64 = func_80027410(0xC000);
-        func_800A84A0(&rect, D_800BD050->f64);
+        StoreImage(&rect, D_800BD050->f64);
         clear.x = 0;
         clear.y = 0;
         clear.w = 0x1E0;
         clear.h = 0xF0;
-        func_800A8318(&clear, 0, 0, 0);
+        ClearImage(&clear, 0, 0, 0);
         clear.x = 0;
         clear.y = 0x100;
-        func_800A8318(&clear, 0, 0, 0);
+        ClearImage(&clear, 0, 0, 0);
     }
     DrawSync(0);
     ovl3UploadImages();

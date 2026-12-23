@@ -4,9 +4,10 @@
 #include "ovl4/variables.h"
 #include "psyq/libgpu.h"
 #include "psyq/libgte.h"
+#include "psyq/string.h"
 
 /* Used by this file alone; defined in another. */
-extern char D_800D1504[];
+extern RECT D_800D1504[];
 
 void func_800CE0C0(int arg)
 {
@@ -78,7 +79,6 @@ void func_800CE218(u8 *s)
 
 
 extern char *purgeNames[];
-extern char *func_800ADD88(char *, char *);
 
 int func_800CE2E4(int arg)
 {
@@ -88,16 +88,16 @@ int func_800CE2E4(int arg)
     u8 column;
 
     s = (u8 *)buf;
-    func_800ADD88((char *)s, purgeNames[arg]);
+    strcat((char *)s, purgeNames[arg]);
     if (arg >= 0 && arg < 10)
-        func_800ADD88((char *)s, ":especial data");
+        strcat((char *)s, ":especial data");
     if (arg >= 10 && arg < 0x53)
-        func_800ADD88((char *)s, ":special data");
+        strcat((char *)s, ":special data");
     if (arg >= 0x53 && arg < 0x68)
-        func_800ADD88((char *)s, ":parameter");
+        strcat((char *)s, ":parameter");
     if (arg >= 0x68)
-        func_800ADD88((char *)s, ":subsystem");
-    func_800ADD88((char *)s, " purged");
+        strcat((char *)s, ":subsystem");
+    strcat((char *)s, " purged");
     s = (u8 *)buf;
     c = *s++;
     if (c != 0) {
@@ -282,7 +282,7 @@ int func_800CE9B4(void)
     int v;
 
     v = CONTEXT->frame;
-    return func_800A8500((int)D_800D1504 + (v << 3), 0x2C0, 0);
+    return MoveImage(&D_800D1504[v], 0x2C0, 0);
 }
 
 extern int D_800D1528;

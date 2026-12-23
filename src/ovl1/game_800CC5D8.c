@@ -1328,9 +1328,6 @@ void func_800CF750(void)
     func_800DA49C(0x13);
 }
 
-extern int func_800A8EF0(void);
-
-
 /* Menu step: the pad moves the offset pair at 8 and 0xC of D_800BCE48
  * within limits, a button resets it, then confirm or cancel. */
 void func_800CF7B4(void)
@@ -1400,7 +1397,7 @@ void func_800CF7B4(void)
         D_800BCE48->screenY = 0;
         func_8002DB4C(0x30);
     }
-    if (func_800A8EF0() == 1) {
+    if (GetODE() == 1) {
         D_800BCE48->f0 |= 2;
     }
     pad = D_800BCE60->input.fC;

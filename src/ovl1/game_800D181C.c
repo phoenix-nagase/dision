@@ -1,5 +1,6 @@
 #include "common.h"
 #include "psyq/libapi.h"
+#include "psyq/stdio.h"
 #include "psyq/string.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
@@ -1326,7 +1327,7 @@ void func_800D4658(void)
     McSaveRecord *dst = D_800DDA48->f314;
     Unk800BCE60_95C *q = &D_800BCE60->f95C;
 
-    func_800ADFB8("pMcrd->my_data : %8x\n", dst);
+    printf("pMcrd->my_data : %8x\n", (u32)dst);
     dst->frames = q->f6D0;
     dst->f113 = D_800BCE60->f38C;
     dst->difficulty = D_800BCE60->difficulty;
