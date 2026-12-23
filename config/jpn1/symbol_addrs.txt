@@ -333,6 +333,7 @@ dmaHandlers = 0x8019467C; // size:0x20
 gpuClearPacket = 0x801C9D00;
 gpuRestorePacket = 0x801C9D28;
 gpuControlBytes = 0x801C9D48;
+gpuSysRevision = 0x80122908;
 gpuEnv = 0x80192F28;
 gpuTypeWidths = 0x80192FA8;
 gpuTypeHeights = 0x80192FB4;

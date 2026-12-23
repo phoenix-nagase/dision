@@ -35,6 +35,8 @@ void func_800AA6C8(void);   /* set_alarm */
  * pads .rdata to 16 bytes. Keep the pool before the assembly includes
  * so that a switch to .text cannot split it. */
 #define GPU_SYS_STRING __attribute__((section(".rodata"), aligned(4)))
+const char gpuSysRevision[] GPU_SYS_STRING =
+    "$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $";
 const char D_8002509C[] GPU_SYS_STRING = "ResetGraph:jtb=%08x,env=%08x\n";
 const char D_800250BC[] GPU_SYS_STRING = "ResetGraph(%d)...\n";
 static const char D_800250D0[] GPU_SYS_STRING = "SetGraphDebug:level:%d,type:%d reverse:%d\n";
