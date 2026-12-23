@@ -28,7 +28,7 @@ void drawModelParts(DrawParts *entry, Unk1F800000 *work);
 void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1);
 void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1);
 void func_80067088(DrawParts *arg0, Unk1F800000 *arg1);
-void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
+void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
 void func_8002C928(int, int, int, int, void (*)(s32));
 void uploadTim(void *tim);
 #endif

@@ -20283,7 +20283,7 @@
 }
 },
 {
-"name": "func_8007786C",
+"name": "requestCameraDeltaReset",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20291,7 +20291,7 @@
 }
 },
 {
-"name": "func_80077880",
+"name": "initCamera",
 "size": 328,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20299,7 +20299,7 @@
 }
 },
 {
-"name": "func_800779C8",
+"name": "getCameraTargetAngles",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20307,7 +20307,7 @@
 }
 },
 {
-"name": "func_80077A30",
+"name": "updateCameraLookRotation",
 "size": 928,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20315,7 +20315,7 @@
 }
 },
 {
-"name": "func_80077DD0",
+"name": "updateCameraBoomAndRotation",
 "size": 1124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20379,7 +20379,7 @@
 }
 },
 {
-"name": "func_800793C4",
+"name": "setCameraMode",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20635,7 +20635,7 @@
 }
 },
 {
-"name": "func_8007B438",
+"name": "updateCameraPose",
 "size": 2128,
 "fuzzy_match_percent": 100.0,
 "metadata": {

@@ -1166,7 +1166,13 @@ Local point transforms take a position immediately followed by the rotation angl
 
 ## Camera, messages and effect dispatch
 
-The player camera ignores mode changes while bit 0x800 is set. Otherwise a zero request selects mode 1 and a nonzero request selects mode 2. Both callers of `aimCameraAtTarget` reuse the position as the output pose. Compute the target minus position before writing the three rotation halfwords at byte 16. Preserve the fourth position word. The terrain correction subtracts 0x84000 and the current Y coordinate from the sampled height and caps the result at zero.
+`setPlayerCameraMode` ignores requests while mode bit 0x800 is set. Otherwise zero selects mode 1 and a nonzero request selects mode 2. Both views follow a subject. Holding 0x2000 starts the look angles from the selected target if its slot index is positive and its flags include 0x4000. Otherwise they start at zero. Analog pitch subtracts and yaw adds before the digital offsets. Pressing or releasing 0x100000 snaps the look and requests zero pose differences for this update.
+
+For absolute angle error `d`, mode 1 steps by `(d >> 2) + 2` and mode 2 by `(d + 2) >> 2`. A one-unit error can persist in mode 2. Both handlers store rotation differences relative to the subject. Mode 2 also rotates the local camera offset using the subject and look rotations and shifts each result left six bits.
+
+`updateCameraPose` tests the previous look for flag 0x200 before running the handler. A 0x4000 press then switches modes, keeping the updated look but clearing both offsets. The switch frame therefore uses the subject pose and records zero differences. The new handler runs on the next update.
+
+Both callers of `aimCameraAtTarget` reuse the position as the output pose. Compute the target minus position before writing the three rotation halfwords at byte 16. Preserve the fourth position word. The terrain correction subtracts 0x84000 and the current Y coordinate from the sampled height and caps the result at zero.
 
 Channel numbers must be below 32. A negative or inactive channel rejects the update. The previous message wraps from index 0 to 31 and retains its words at bytes 12 and 28. Object message dispatch selects a handler with bits 4 through 6 and reads the low nibble after the handler returns.
 

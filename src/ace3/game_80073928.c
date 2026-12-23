@@ -1633,12 +1633,12 @@ int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *t
     return 1;
 }
 
-void func_8007786C(Unk800BCE54_28 *arg0)
+void requestCameraDeltaReset(Unk800BCE54_28 *arg0)
 {
     arg0->f0 |= 0x400;
 }
 
-void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
+void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
 {
     arg0->f0 = 0;
     arg0->f24 = arg1;
@@ -1691,10 +1691,10 @@ void func_80077880(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *
     } else {
         arg0->f50 = 1;
     }
-    func_800793C4(arg0, arg0->f50, D_800BCE5C[arg0->fC8]);
+    setCameraMode(arg0, arg0->f50, D_800BCE5C[arg0->fC8]);
 }
 
-void func_800779C8(s32 *a0, s32 n, short *out)
+void getCameraTargetAngles(s32 *a0, s32 n, short *out)
 {
     Unk800BCE4C *p;
 
@@ -1712,7 +1712,7 @@ void func_800779C8(s32 *a0, s32 n, short *out)
 /* The distance between two values, each side written out as the game has it (no abs). */
 #define ADIFF(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 
-void func_80077A30(Unk800BCE54_28 *arg0)
+void updateCameraLookRotation(Unk800BCE54_28 *arg0)
 {
     SVECTOR r;
     SVECTOR *rot;
@@ -1727,7 +1727,7 @@ void func_80077A30(Unk800BCE54_28 *arg0)
     } else {
         n = -1;
     }
-    func_800779C8((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
+    getCameraTargetAngles((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -1764,7 +1764,7 @@ void func_80077A30(Unk800BCE54_28 *arg0)
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
-        func_8007786C(arg0);
+        requestCameraDeltaReset(arg0);
     } else {
         sx = (ADIFF(arg0->fB4, dx) >> 2) + 2;
         sy = (ADIFF(arg0->fB6, dy) >> 2) + 2;
@@ -1814,7 +1814,7 @@ void func_80077A30(Unk800BCE54_28 *arg0)
     arg0->f4C = dz;
 }
 
-void func_80077DD0(Unk800BCE54_28 *arg0)
+void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
 {
     SVECTOR r;
     VECTOR out;
@@ -1834,7 +1834,7 @@ void func_80077DD0(Unk800BCE54_28 *arg0)
     } else {
         n = -1;
     }
-    func_800779C8((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
+    getCameraTargetAngles((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -1871,7 +1871,7 @@ void func_80077DD0(Unk800BCE54_28 *arg0)
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
-        func_8007786C(arg0);
+        requestCameraDeltaReset(arg0);
     } else {
         sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
         sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
@@ -1947,7 +1947,7 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
     s32 f;
     s32 b;
 
-    func_800779C8((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, arg1, (short *)&r);
+    getCameraTargetAngles((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, arg1, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -1984,7 +1984,7 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
-        func_8007786C(arg0);
+        requestCameraDeltaReset(arg0);
     } else {
         sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
         sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
@@ -2084,7 +2084,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
-        func_8007786C(arg0);
+        requestCameraDeltaReset(arg0);
     } else {
         sx = (ADIFF(arg0->fB4, dx) + 2) >> 2;
         sy = (ADIFF(arg0->fB6, dy) + 2) >> 2;
@@ -2449,12 +2449,12 @@ void func_800791E8(Unk800BCE54_28 *p)
     p->f4C = dz;
 }
 
-void func_800793C4(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
+void setCameraMode(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
 {
     s32 sel = -1;
     s32 idx = -1;
 
-    func_8007786C(arg0);
+    requestCameraDeltaReset(arg0);
     if (arg1 & 0x401) {
         sel = arg2->f0 & 0x3F;
     }
@@ -2498,7 +2498,7 @@ void setPlayerCameraMode(int arg0)
         int mode = 1;
         if (arg0)
             mode = 2;
-        func_800793C4(temp, mode, D_800BCE5C[0]);
+        setCameraMode(temp, mode, D_800BCE5C[0]);
         func_80035740(1);
     }
 }
@@ -2514,7 +2514,7 @@ void func_80079564(s32 arg0)
 {
     CameraModeTable local = cameraPresetModes;
 
-    func_800793C4(D_800BCE54->f28, local.modes[arg0], *D_800BCE5C);
+    setCameraMode(D_800BCE54->f28, local.modes[arg0], *D_800BCE5C);
     func_80035740(0);
 }
 
@@ -2531,7 +2531,7 @@ void func_800795C8(s32 arg0)
         a = 1;
     }
     func_80035740(a);
-    func_800793C4(D_800BCE54->f28, n, *D_800BCE5C);
+    setCameraMode(D_800BCE54->f28, n, *D_800BCE5C);
 }
 
 void func_8007961C(s32 arg0)
@@ -2549,12 +2549,12 @@ void func_8007961C(s32 arg0)
         }
     }
 
-    func_800793C4(D_800BCE54->f28, arg1, D_800BCE5C[0]);
+    setCameraMode(D_800BCE54->f28, arg1, D_800BCE5C[0]);
     func_80035740(1);
 }
 
 void func_80079680(void) {
-    func_800793C4(D_800BCE54->f28, 0x200, *D_800BCE5C);
+    setCameraMode(D_800BCE54->f28, 0x200, *D_800BCE5C);
     func_80035740(0);
 }
 
@@ -2624,7 +2624,7 @@ void func_800797FC(s32 arg0)
         return;
     p = D_800BCE54->f28;
     p->fC0 = idx;
-    func_800793C4(p, 0x800, tbl[0]);
+    setCameraMode(p, 0x800, tbl[0]);
     func_80035740(0);
 }
 
@@ -2636,16 +2636,16 @@ void func_800798A8(void)
     char *s = (char *)p->f244.f0;
     SVECTOR *arg = (SVECTOR *)((char *)D_800BCE50->secondary.effects + 4);
 
-    func_80077880(p->f28, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
+    initCamera(p->f28, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
 }
 
 void func_800798EC(void) {
-    func_800793C4(D_800BCE54->f28, 0x1000, *D_800BCE5C);
+    setCameraMode(D_800BCE54->f28, 0x1000, *D_800BCE5C);
     func_80035740(0);
 }
 
 void func_80079924(void) {
-    func_800793C4(D_800BCE54->f28, 0x2000, *D_800BCE5C);
+    setCameraMode(D_800BCE54->f28, 0x2000, *D_800BCE5C);
     func_80035740(0);
 }
 
@@ -3388,7 +3388,7 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
     }
     switch (arg0->fCC) {
     case 0:
-        func_8007786C(arg0);
+        requestCameraDeltaReset(arg0);
         x = arg0->f4;
         y = arg0->f8;
         z = arg0->fC;
@@ -3441,7 +3441,7 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
 /* The pad word at 0x5E of the game state, still padding in Unk800BCE60. */
 #define PAD_WORD() (*(u16 *)((char *)D_800BCE60 + 0x5E))
 
-void func_8007B438(Unk800BCE54_28 *arg0)
+void updateCameraPose(Unk800BCE54_28 *arg0)
 {
     CamPose old;
     s32 mode;
@@ -3470,21 +3470,21 @@ void func_8007B438(Unk800BCE54_28 *arg0)
     mode = arg0->f50;
     switch (mode) {
     case 1:
-        func_80077A30(arg0);
+        updateCameraLookRotation(arg0);
         if (D_800BCE60->input.fC & 0x4000) {
-            func_800793C4(arg0, 2, D_800BCE5C[arg0->f0 & 0x3F]);
+            setCameraMode(arg0, 2, D_800BCE5C[arg0->f0 & 0x3F]);
             D_800BCE60->f39F = mode;
         }
         break;
     case 2:
-        func_80077DD0(arg0);
+        updateCameraBoomAndRotation(arg0);
         if (D_800BCE60->input.fC & 0x4000) {
-            func_800793C4(arg0, 1, D_800BCE5C[0]);
+            setCameraMode(arg0, 1, D_800BCE5C[0]);
             D_800BCE60->f39F = 0;
         }
         break;
     case 0x400:
-        func_80077A30(arg0);
+        updateCameraLookRotation(arg0);
         break;
     case 0x800:
         func_80078234(arg0, arg0->fC0);
@@ -3495,7 +3495,7 @@ void func_8007B438(Unk800BCE54_28 *arg0)
                 n = 1;
                 if (D_800BCE60->f39F != 0)
                     n = 2;
-                func_800793C4(arg0, n, D_800BCE5C[0]);
+                setCameraMode(arg0, n, D_800BCE5C[0]);
                 func_80035740(1);
             }
         }
@@ -3530,7 +3530,7 @@ void func_8007B438(Unk800BCE54_28 *arg0)
         if (D_800BCE60->input.fC & 0x4000) {
             for (i = (arg0->f0 & 0x3F) + 1; i < 0x40; i++) {
                 if (!(~D_800BCE5C[i]->f0 & 0x4000)) {
-                    func_800793C4(arg0, 0x20000000, D_800BCE5C[i]);
+                    setCameraMode(arg0, 0x20000000, D_800BCE5C[i]);
                     break;
                 }
             }
@@ -3540,16 +3540,16 @@ void func_8007B438(Unk800BCE54_28 *arg0)
         if (PAD_WORD() & 0x8000)
             func_8007754C(arg0, PAD_WORD());
         else
-            func_80077DD0(arg0);
+            updateCameraBoomAndRotation(arg0);
         if (D_800BCE60->input.fC & 0x4000) {
             for (mode = (arg0->f0 & 0x3F) + 1; mode < 0x40; mode++) {
                 if (!(~D_800BCE5C[mode]->f0 & 0x4000)) {
-                    func_800793C4(arg0, arg0->f50, D_800BCE5C[mode]);
+                    setCameraMode(arg0, arg0->f50, D_800BCE5C[mode]);
                     break;
                 }
             }
             if (mode == 0x40) {
-                func_800793C4(arg0, 1, D_800BCE5C[0]);
+                setCameraMode(arg0, 1, D_800BCE5C[0]);
                 func_80035740(1);
             }
         }
