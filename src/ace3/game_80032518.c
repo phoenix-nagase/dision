@@ -2201,7 +2201,7 @@ s32 func_800371C4(void)
     mode = D_800BCE54->f4;
     if (mode & 2) {
         D_800BCE60->f0 |= 0x10000000;
-        if (D_800BCEB4->f3F == 1 && D_800BCE54->f8 == 0 && D_800BCE54->fC < 0x10) {
+        if (D_800BCEB4->dispatchCount == 1 && D_800BCE54->f8 == 0 && D_800BCE54->fC < 0x10) {
             D_800BCE54->f14 = func_80084560(D_800BCE54->f10 + 1, D_800BCE54->f14, 0x1000 - (D_800BCE54->fC << 8));
         }
         if (D_800BCE54->fC == 0) {
@@ -2215,8 +2215,8 @@ s32 func_800371C4(void)
             restorePlayerCameraMode();
         }
         if (func_8006CB30() & 0x7000) {
-            D_800BCEB4->f29 = 9;
-            D_800BCEB4->f2A = 5;
+            D_800BCEB4->route = 9;
+            D_800BCEB4->pendingFlags = 5;
             func_80032F18(8, 1);
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
@@ -2234,15 +2234,15 @@ s32 func_800371C4(void)
         }
     } else if (mode & 4) {
         if (func_8006CB30() & 0x7000) {
-            D_800BCEB4->f2A = 5;
-            D_800BCEB4->f29 = 9;
+            D_800BCEB4->pendingFlags = 5;
+            D_800BCEB4->route = 9;
             func_80032F18(8, 1);
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
             func_8002C71C(0);
-        } else if (D_800BCEB4->f10 == D_800BCEB0->f24[D_800BCE54->f8]) {
-            D_800BCEB4->f2A = 5;
-            D_800BCEB4->f29 = 9;
+        } else if (D_800BCEB4->phaseFrame == D_800BCEB0->f24[D_800BCE54->f8]) {
+            D_800BCEB4->pendingFlags = 5;
+            D_800BCEB4->route = 9;
             func_80032F18(8, 4);
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
@@ -2251,22 +2251,22 @@ s32 func_800371C4(void)
                    || (D_800BCE60->f38C == 0x3A && o->f8.vy > -0x300000)
                    || (D_800BCE60->f38C == 0x2A && (o->f8.vy < -0xEA60000 || o->f8.vy > 0x3A98000))) {
             if (D_800BCE60->f38C != 0x20 && D_800BCE60->f38C != 0x2F && D_800BCE60->f38C != 0x35) {
-                D_800BCEB4->f2A = 5;
-                D_800BCEB4->f29 = 9;
+                D_800BCEB4->pendingFlags = 5;
+                D_800BCEB4->route = 9;
                 func_80032F18(8, 8);
                 D_800BCE60->f0 |= 0x10000000;
                 func_80056518();
                 func_8002C71C(0);
             }
-        } else if (D_800BCEB4->f29 == 9) {
-            func_80032F18(8, D_800BCEB4->f27);
+        } else if (D_800BCEB4->route == 9) {
+            func_80032F18(8, D_800BCEB4->interludeArg);
             D_800BCE60->f0 |= 0x10000000;
             if (D_800BCE60->f38C == 6) {
                 func_80056518();
             }
             func_8002C71C(0);
         }
-        n = D_800BCEB0->f24[D_800BCE54->f8] - D_800BCEB4->f10;
+        n = D_800BCEB0->f24[D_800BCE54->f8] - D_800BCEB4->phaseFrame;
         if (n == 0x708) {
             selectDisplayMessage(0xA);
             D_800BCEB4->f1C = 1;
@@ -2291,12 +2291,12 @@ s32 func_800371C4(void)
         D_800BCE60->f0 |= 0x10000000;
         if ((D_800BCE54->f8 & 0x62) || D_800BCE54->f8 == 0) {
             if (func_8006CB30() & 0x7000) {
-                D_800BCEB4->f29 = 9;
+                D_800BCEB4->route = 9;
                 func_80032F18(8, 1);
                 D_800BCE60->f0 |= 0x10000000;
                 D_800BCEB4->f30 = 0;
                 func_80056518();
-                D_800BCEB4->f2A = 5;
+                D_800BCEB4->pendingFlags = 5;
                 return 0;
             }
         }
@@ -2342,7 +2342,7 @@ s32 func_800371C4(void)
                 D_800BCEB4->f1A = 0;
             }
             if (D_800BCE54->fC >= D_800BCED0 && D_800BCEDC == 1 && func_8005650C() == 0 && D_800BCEB4->f30 == 0) {
-                if (D_800BCEB4->f29 == 0) {
+                if (D_800BCEB4->route == 0) {
                     func_800304CC();
                 } else {
                     func_8003048C();
@@ -2353,10 +2353,10 @@ s32 func_800371C4(void)
             }
         } else {
             if (D_800BCE54->fC == 0) {
-                if (D_800BCEB4->f29 != 0) {
+                if (D_800BCEB4->route != 0) {
                     n = D_800BCE60->f38C;
                     func_800762D0();
-                    if (n == 6 && (D_800BCEB4->f2A & 2)) {
+                    if (n == 6 && (D_800BCEB4->pendingFlags & 2)) {
                         D_800BCED4 = 0;
                         D_800BCED0 = 0x1E;
                     } else if (n == 0x17) {
@@ -2378,7 +2378,7 @@ s32 func_800371C4(void)
                 D_800BCEB4->f1A = 0;
             }
             if (D_800BCE54->fC >= D_800BCED0 && func_8005650C() == 0 && D_800BCEB4->f30 == 0) {
-                if (D_800BCEB4->f29 == 0) {
+                if (D_800BCEB4->route == 0) {
                     func_800304CC();
                 } else {
                     func_8003048C();
@@ -2467,28 +2467,28 @@ void func_80037E50(void)
     Unk800BCEB4 *p;
     u8 flags;
 
-    D_800BCEB4->f3F++;
+    D_800BCEB4->dispatchCount++;
     p = D_800BCEB4;
-    flags = p->f2A;
+    flags = p->pendingFlags;
     if (flags & 1) {
         next = 0x80;
         argument = 0;
-        p->f2A = flags & 0xFE;
+        p->pendingFlags = flags & 0xFE;
     } else if (flags & 2) {
         next = 0x100000;
         argument = 0;
-        p->f2A = flags & 0xFD;
+        p->pendingFlags = flags & 0xFD;
     } else if (flags & 4) {
         next = 0x200000;
         argument = 0;
-        p->f2A = flags & 0xFB;
+        p->pendingFlags = flags & 0xFB;
         func_80079924();
     } else {
-        route = p->f29;
+        route = p->route;
         if (route == 0) {
             next = 2;
-            argument = p->f23;
-            p->f3D = argument;
+            argument = p->nextPhase;
+            p->currentPhase = argument;
         } else if (route == 1) {
             next = 0x10;
             argument = p->f24;
@@ -2513,7 +2513,7 @@ void func_80037E50(void)
             D_800BCE60->f38C = D_800BCE60->replay.f5;
             func_8003048C();
             argument = 0;
-            if (D_800BCEB4->f29 == route && D_800BCE60->f38C == 0x36) {
+            if (D_800BCEB4->route == route && D_800BCE60->f38C == 0x36) {
                 D_800BCE60->f38E = 0x19;
                 D_800BCE60->f3A9 = route;
                 D_800BCE60->f3AA = 1;

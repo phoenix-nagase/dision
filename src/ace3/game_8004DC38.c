@@ -2490,7 +2490,7 @@ void func_80053BAC(void)
     D_800BCEB4->fA = 0;
     D_800BCEB4->fB = 0;
     D_800BCEB4->frames.word = 0;
-    D_800BCEB4->f10 = 0;
+    D_800BCEB4->phaseFrame = 0;
     D_800BCEB4->f14 = 0;
     D_800BCEB4->f1C = 0;
     D_800BCEB4->f18 = 0;
@@ -2501,15 +2501,15 @@ void func_80053BAC(void)
     D_800BCEB4->f20 = 0;
     D_800BCEB4->f21 = 0;
     D_800BCEB4->f22 = 0;
-    D_800BCEB4->f23 = 0;
-    D_800BCEB4->f3D = 0;
+    D_800BCEB4->nextPhase = 0;
+    D_800BCEB4->currentPhase = 0;
     D_800BCEB4->f24 = 0;
     D_800BCEB4->f25 = 0;
     D_800BCEB4->f26 = 0;
-    D_800BCEB4->f27 = 0;
+    D_800BCEB4->interludeArg = 0;
     D_800BCEB4->f28 = 0;
-    D_800BCEB4->f29 = 0;
-    D_800BCEB4->f2A = 0;
+    D_800BCEB4->route = 0;
+    D_800BCEB4->pendingFlags = 0;
     D_800BCEB4->f2B = 0xFF;
     D_800BCEB4->f2C = missionTrackIndex(D_800BCE60->f38C);
     D_800BCEB4->f2D = 0;
@@ -2526,13 +2526,13 @@ void func_80053BAC(void)
     D_800BCEB4->f3A = 0;
     D_800BCEB4->f3C = 0;
     D_800BCEB4->f3E = 0;
-    D_800BCEB4->f3F = 0;
+    D_800BCEB4->dispatchCount = 0;
     func_80054EBC(D_800BCEAC->f0);
 }
 
 void func_80053DA0(void)
 {
-    D_800BCEB4->f10 = 0;
+    D_800BCEB4->phaseFrame = 0;
     D_800BCEB4->f1C = D_800BCEB0->f34[D_800BCE54->f8];
     if (D_800BCEB0->f34[D_800BCE54->f8] == 1) {
         D_800BCEB4->f14 = D_800BCEB0->f38[D_800BCE54->f8];
@@ -2556,14 +2556,14 @@ void func_80053E08(void)
     p->f0 = (u8 *)b + missionOffsets->f4;
     p->f4 = (u8 *)b + missionOffsets->f6;
     for (i = 0; i < 4; i++) {
-        p->f8[i] = (u8 *)b + missionOffsets->f8[i];
-        p->f18[i] = (u8 *)b + missionOffsets->f10[i];
+        p->phaseEntryScripts[i] = (u8 *)b + missionOffsets->phaseEntryOffsets[i];
+        p->phaseExitScripts[i] = (u8 *)b + missionOffsets->phaseExitOffsets[i];
         p->f28[i] = (u8 *)b + missionOffsets->f18[i];
         p->f38[i] = (u8 *)b + missionOffsets->f20[i];
         p->f148[i] = (u8 *)b + missionOffsets->fA8[i];
         for (j = 0; j < 16; j++) {
-            p->f48[i][j] = (u8 *)b + missionOffsets->f28[i][j];
-            p->f158[i][j] = missionOffsets->fB0[i][j];
+            p->timedScripts[i][j] = (u8 *)b + missionOffsets->timedScriptOffsets[i][j];
+            p->timedFrames[i][j] = missionOffsets->timedFrames[i][j];
         }
     }
     for (i = 0; i < 8; i++) {
@@ -2639,8 +2639,8 @@ void func_800540E0(void)
     if (mode == 4) {
         if (~D_800BCE60->f0 & 0x20000000) {
             for (i = 0; i < 16; i++) {
-                if (D_800BCEB4->f10 == (u16)D_800BCEAC->f158[k][i]) {
-                    func_80054EBC(D_800BCEAC->f48[k][i]);
+                if (D_800BCEB4->phaseFrame == (u16)D_800BCEAC->timedFrames[k][i]) {
+                    func_80054EBC(D_800BCEAC->timedScripts[k][i]);
                 }
             }
             if (D_800BCEB4->f1E != 0 && D_800BCEB4->f1E == D_800BCEB4->f20) {
@@ -2652,7 +2652,7 @@ void func_800540E0(void)
             if (D_800BCE60->f38C != 9 || D_800BCE54->f8 == 0) {
                 D_800BCEB4->frames.word++;
             }
-            D_800BCEB4->f10++;
+            D_800BCEB4->phaseFrame++;
             if (D_800BCEB4->f1C == 0) {
                 D_800BCEB4->f14 = D_800BCEB4->frames.word;
             } else if (D_800BCEB4->f1C == 1) {
@@ -2943,11 +2943,11 @@ u8 *func_80054EBC(u8 *p)
         case 0x00:
             return p;
         case 0x01:
-            D_800BCEB4->f29 = *p++;
+            D_800BCEB4->route = *p++;
             if (D_800BCE54->f4 == 4) {
-                func_80032F18(8, D_800BCEB4->f27);
+                func_80032F18(8, D_800BCEB4->interludeArg);
                 D_800BCE60->f0 |= 0x10000000;
-                if (D_800BCEB4->f29 != 0) {
+                if (D_800BCEB4->route != 0) {
                     func_8002C71C(0);
                 }
             } else if (D_800BCE54->f4 == 0) {
@@ -2959,7 +2959,7 @@ u8 *func_80054EBC(u8 *p)
             D_800BCEB4->f24 = *p++;
             break;
         case 0x03:
-            D_800BCEB4->f23 = *p++;
+            D_800BCEB4->nextPhase = *p++;
             break;
         case 0x04:
             D_800BCEB4->f25 = *p++;
@@ -2969,40 +2969,40 @@ u8 *func_80054EBC(u8 *p)
             break;
         case 0x06:
             if (*p == 0) {
-                D_800BCEB4->f27 = 0;
+                D_800BCEB4->interludeArg = 0;
             } else if (*p == 1) {
-                D_800BCEB4->f27 = 1;
+                D_800BCEB4->interludeArg = 1;
             } else if (*p == 2) {
-                D_800BCEB4->f27 = 2;
+                D_800BCEB4->interludeArg = 2;
             } else if (*p == 3) {
-                D_800BCEB4->f27 = 8;
+                D_800BCEB4->interludeArg = 8;
             } else if (*p == 4) {
-                D_800BCEB4->f27 = 4;
+                D_800BCEB4->interludeArg = 4;
             } else if (*p == 5) {
-                D_800BCEB4->f27 = 0x10;
+                D_800BCEB4->interludeArg = 0x10;
             } else if (*p == 6) {
-                D_800BCEB4->f27 = 0x20;
+                D_800BCEB4->interludeArg = 0x20;
             } else if (*p == 7) {
-                D_800BCEB4->f27 = 0x40;
+                D_800BCEB4->interludeArg = 0x40;
             }
             p++;
             break;
         case 0x07:
-            D_800BCEB4->f2A |= 4;
-            D_800BCEB4->f29 = 9;
+            D_800BCEB4->pendingFlags |= 4;
+            D_800BCEB4->route = 9;
             break;
         case 0x08:
-            D_800BCEB4->f29 = 9;
+            D_800BCEB4->route = 9;
             ((Unk80054EBC *)D_800BCE60)->f3BD = *p++;
             break;
         case 0x09:
-            D_800BCEB4->f2A |= 1;
+            D_800BCEB4->pendingFlags |= 1;
             break;
         case 0x0A:
             ((Unk80054EBC *)D_800BCE60)->f956 = *p++;
             break;
         case 0x0B:
-            p = func_80055C4C(p, D_800BCEB4->f10);
+            p = func_80055C4C(p, D_800BCEB4->phaseFrame);
             break;
         case 0x0C:
             p = func_80055CBC(p);
@@ -3289,12 +3289,12 @@ u8 *func_80054EBC(u8 *p)
             p = func_800560E4(p);
             break;
         case 0x46:
-            D_800BCEB4->f2A |= 2;
+            D_800BCEB4->pendingFlags |= 2;
             D_800BCEB4->f3E = *p++;
             break;
         case 0x47:
             p++;
-            D_800BCEB4->f2A |= 4;
+            D_800BCEB4->pendingFlags |= 4;
             break;
         case 0x48:
             D_800BCEB4->f31 = *p++;

@@ -434,7 +434,7 @@ void drawMissionScore(Unk80063E4C *arg0)
             displayNameUpper[i] = c;
         }
     }
-    if (D_800BCE60->f38C == 30 && (!D_800BCEB4->f3D || (D_800BCE54->f4 & 2))) {
+    if (D_800BCE60->f38C == 30 && (!D_800BCEB4->currentPhase || (D_800BCE54->f4 & 2))) {
         DRAW_SCORE(222, 80, (char *)displayNameUpper);
         digit[0] = '0' + D_800BCEB4->f2E / 10U;
         digit[1] = 0;
@@ -447,7 +447,7 @@ void drawMissionScore(Unk80063E4C *arg0)
         digit[0] = '0' + D_800BCEB4->f2D % 10U;
         DRAW_SCORE(304, 88, digit);
     }
-    if (D_800BCE60->f38C == 3 && (!D_800BCEB4->f3D || D_800BCEB4->f3D == 3 || (D_800BCE54->f4 & 2))) {
+    if (D_800BCE60->f38C == 3 && (!D_800BCEB4->currentPhase || D_800BCEB4->currentPhase == 3 || (D_800BCE54->f4 & 2))) {
         digit[1] = 0;
         DRAW_SCORE(272, 80, scorePoint);
         value = D_800BCEB4->f4;

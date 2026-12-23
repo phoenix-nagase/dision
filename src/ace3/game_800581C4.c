@@ -1508,7 +1508,7 @@ void func_8005BC64(void)
 {
     s32 pad = D_800BD058;
     s32 id;
-    if (D_800BCEB4->f3F == 1 && (pad & 0x6000)) {
+    if (D_800BCEB4->dispatchCount == 1 && (pad & 0x6000)) {
         if (*(s32 *)&D_800BCE54->fC < 0x10) {
             D_800BCE54->f14 = func_80084560((u_long *)((char *)D_800BCE54->f10 + 8), D_800BCE54->f14, 0x1000 - (*(s32 *)&D_800BCE54->fC << 8));
         }
@@ -1601,7 +1601,7 @@ void func_8005BE0C(void)
         }
         if ((state & 0x200) && D_800BCE54->fC > end && !func_8005650C() && !D_800BCEB4->f30) {
             func_8004E060();
-            if (!D_800BCEB4->f29)
+            if (!D_800BCEB4->route)
                 func_800304EC();
             else
                 func_8003048C();
@@ -1623,7 +1623,7 @@ void func_8005BE0C(void)
         }
         if (D_800BCE54->fC >= 120 && !func_8005650C() && !D_800BCEB4->f30) {
             func_8004E060();
-            if (!D_800BCEB4->f29)
+            if (!D_800BCEB4->route)
                 func_800304EC();
             else
                 func_8003048C();
@@ -1651,7 +1651,7 @@ void func_8005BE0C(void)
         }
     } else if (D_800BCE54->fC >= 150 && !func_8005650C()) {
         func_8004E060();
-        if (!D_800BCEB4->f29)
+        if (!D_800BCEB4->route)
             func_800304EC();
         else
             func_8003048C();

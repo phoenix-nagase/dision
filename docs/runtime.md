@@ -2166,9 +2166,39 @@ The first-stage loader at 800358F8 clears the two halfwords at offsets
 0x958 and 0x3AC and submits one file. Set the busy flag before submitting
 the read. The callback clears it even when completion is immediate.
 
-The mission dispatcher at 80037E50 increments the byte at mission +0x3F,
-then consumes at most one flag from +0x2A, in priority order 1, 2, 4.
-Only when all three bits are clear does it require a route from +0x29.
+### Mission scripts and phase transitions
+
+80053E08 adds the signed word at +0x0C of the selected block
+(`D_800BCF50`) to the block base to get `missionOffsets`. It builds
+a separate runtime table at `D_800BCEAC`. For four phases and sixteen
+timed slots per phase, let `j = 16 * phase + slot`.
+
+| Value | Relative to `missionOffsets` | Relative to `D_800BCEAC` |
+| --- | --- | --- |
+| Script | +0x28 + 2j, signed halfword displacement from this base | +0x48 + 4j, resolved pointer |
+| Frame | +0xB0 + 2j, halfword | +0x158 + 2j, copied halfword |
+
+In mode 4 with display bit 0x20000000 clear, 800540E0 scans all slots
+in order before both goal checks and clock increments. It zero-extends
+each frame to compare with the full signed 32-bit `phaseFrame` at
+mission state (`D_800BCEB4`) +0x10. Thus -1 compares as 65535.
+Two slots can fire on the same tick. The cumulative clock at state
++0x0C skips the increment on stage 9 with a nonzero scene argument.
+
+Opcode 03 writes `nextPhase` (+0x23). Opcode 01 writes `route` (+0x29).
+In mode 4 this queues mode 8 with `interludeArg` (+0x27) and leaves
+the rest of the tick to run. Mode 8 uses the previous scene argument
+to select the exit script. The scene request bit set by 80032F18 is
+separate from the display pause bit. In mode 0, opcode 01 calls the
+dispatcher directly.
+
+The mission dispatcher at 80037E50 increments `dispatchCount` (+0x3F),
+then consumes at most one bit from `pendingFlags` (+0x2A), in priority
+order 1, 2, 4. When these bits are clear, route 0 copies `nextPhase`
+to `currentPhase` (+0x3D) and selects mode 2 with that phase as its
+argument. Phase entry runs the script before resetting `phaseFrame`
+and applying object activation masks.
+
 In initialized jpn1 missions, script opcode 1 supplies routes 0 through 5.
 Initialization clears the route and resident overrides can set it to 9.
 There is no default transition. For any other unflagged route the original
@@ -2178,6 +2208,8 @@ state before dispatch on a host.
 Routes 4 and 9 finish replay and audio cleanup. Route 5 restores the
 stage from replay between those calls, then reads the route and stage
 again before applying the special case for stage 0x36.
+
+### Stage movies, streams and fade modes
 
 The dispatcher reads the stage at context +0x38C. Its
 movie choice indexes four bytes per stage at 800B0DA0 and updates
@@ -2197,11 +2229,6 @@ zoom with 17 pairs of signed scale factors. The index clamps to 0 through
 The difficulty label appears for the first 40 ticks. The stage name uses
 eight pixels per byte for centering. Flag 0x10 at offset 0x20 adds an
 underscore twelve pixels to its left without changing the center.
-
-The script-driven transition at 80037E50 handles routes 0 through 5 and 9
-when no low priority bits are pending at offset 0x2A. Other values on
-that path reach the transition call with unspecified arguments. Validate
-the opcode 1 operand before dispatching in a host implementation.
 
 ## Player transitions, replay offsets and the altitude display
 
