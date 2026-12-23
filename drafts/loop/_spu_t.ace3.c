@@ -11,8 +11,8 @@
 #include "sdk_internal.h"
 
 extern volatile unsigned short *D_800B47C4;
-extern int D_800B47EC;
-extern unsigned short D_800B47DC;
+extern int spuAddressShift;
+extern unsigned short spuTransferStartUnits;
 extern int D_800B4814;
 extern int D_800B4818;
 extern int D_800B481C;
@@ -34,7 +34,7 @@ int _spu_t(int a, ...)
     switch (a) {
     case 1:
         p = D_800B47C4;
-        t = D_800B47DC;
+        t = spuTransferStartUnits;
         D_800B4814 = 0;
         for (i = 0; p[0xD3] != t; i++) {
             if (i > 0xF00)
@@ -44,7 +44,7 @@ int _spu_t(int a, ...)
         return 0;
     case 0:
         p = D_800B47C4;
-        t = D_800B47DC;
+        t = spuTransferStartUnits;
         D_800B4814 = 1;
         for (i = 0; p[0xD3] != t; i++) {
             if (i > 0xF00)
@@ -53,8 +53,8 @@ int _spu_t(int a, ...)
         D_800B47C4[0xD5] |= 0x30;
         return 0;
     case 2:
-        v = ap[0] >> D_800B47EC;
-        D_800B47DC = v;
+        v = ap[0] >> spuAddressShift;
+        spuTransferStartUnits = v;
         D_800B47C4[0xD3] = v;
         return 0;
     case 3:

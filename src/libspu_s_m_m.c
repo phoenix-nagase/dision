@@ -3,7 +3,7 @@
 
 extern int D_80194870;
 extern int D_80194874;
-extern int D_80194900;
+extern int spuAddressShift;
 extern int D_80194908;
 extern void _spu_gcSPU(void);
 
@@ -16,11 +16,11 @@ int SpuMalloc(int size)
     if (D_80194870 == 0)
         reserved = 0;
     else
-        reserved = (0x10000 - D_80194874) << D_80194900;
+        reserved = (0x10000 - D_80194874) << spuAddressShift;
     if (size & ~D_80194908)
         size += D_80194908;
-    size >>= D_80194900;
-    size <<= D_80194900;
+    size >>= spuAddressShift;
+    size <<= spuAddressShift;
 
     if (spuBlocks[0].address & SPU_BLOCK_TAIL) {
         slot = 0;

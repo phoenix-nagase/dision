@@ -20,12 +20,12 @@ extern volatile unsigned int *D_800B47C8;
 extern volatile unsigned int *D_800B47CC;
 extern volatile unsigned int *D_800B47D0;
 extern volatile unsigned int *D_800B47D8;   /* _spu_delay */
-extern int D_800B47EC;   /* _spu_mem_mode_plus */
+extern int spuAddressShift;
 int _spu_Fr(int a, int b);   /* _spu_read */
 extern volatile unsigned int *D_800B47D4;   /* _spu_sys_pcr */
 int _spu_t(int mode, ...);
-extern int D_800B47E0;   /* _spu_transMode */
-extern unsigned short D_800B47DC;   /* _spu_tsa */
+extern int spuTransferMode;
+extern unsigned short spuTransferStartUnits;
 int _spu_Fw(int a, int b);   /* _spu_write */
 void func_8009F458(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
 
@@ -49,9 +49,9 @@ int _spu_init(int hot)
     unsigned int polls;
 
     *D_800B47D4 |= 0xB0000;
-    D_800B47E0 = 0;
+    spuTransferMode = 0;
     D_800B47E4 = 0;
-    D_800B47DC = 0;
+    spuTransferStartUnits = 0;
     D_800B47C4[0xC0] = 0;
     D_800B47C4[0xC1] = 0;
     D_800B47C4[0xD5] = 0;
@@ -72,7 +72,7 @@ int _spu_init(int hot)
     }
     i = 0;
     D_800B47E8 = 2;
-    D_800B47EC = 3;
+    spuAddressShift = 3;
     D_800B47F0 = 8;
     D_800B47F4 = 7;
     D_800B47C4[0xD6] = 4;
@@ -88,7 +88,7 @@ int _spu_init(int hot)
     /* Cold start also uploads the initial block and resets all 24 voices. */
     if (hot == 0) {
         volatile unsigned short *q;
-        D_800B47DC = 0x200;
+        spuTransferStartUnits = 0x200;
         D_800B47C4[0xC8] = 0;
         D_800B47C4[0xC9] = 0;
         D_800B47C4[0xCA] = 0;
@@ -136,7 +136,7 @@ void func_8009F458(unsigned short *src, unsigned int size)
     unsigned int polls;
 
     saved = D_800B47C4[0xD7] & 0x7FF;
-    D_800B47C4[0xD3] = D_800B47DC;
+    D_800B47C4[0xD3] = spuTransferStartUnits;
     _spu_Fw1ts();
     if (size != 0) {
         do {
@@ -220,10 +220,10 @@ void _spu_Fr_(void *dest, int start, int blocks)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_t);
 
-/* Passes (a, b) to _spu_t in mode 3 after setting the transfer address, or to func_8009F458 when D_800B47E0 is set; returns b. */
+/* Passes (a, b) to _spu_t in mode 3 after setting the transfer address, or to func_8009F458 when spuTransferMode is set; returns b. */
 int _spu_Fw(int a, int b) {
-    if (D_800B47E0 == 0) {
-        _spu_t(2, D_800B47DC << D_800B47EC);
+    if (spuTransferMode == 0) {
+        _spu_t(2, spuTransferStartUnits << spuAddressShift);
         _spu_t(1);
         _spu_t(3, a, b);
     } else {
@@ -233,18 +233,18 @@ int _spu_Fw(int a, int b) {
 }
 
 int _spu_Fr(int a, int b) {
-    _spu_t(2, D_800B47DC << D_800B47EC);
+    _spu_t(2, spuTransferStartUnits << spuAddressShift);
     _spu_t(0);
     _spu_t(3, a, b);
     return b;
 }
 
-/* Writes v to SPU register i; with shr set it is first shifted right by D_800B47EC. */
+/* Writes v to SPU register i; with shr set it is first shifted right by spuAddressShift. */
 void _spu_FsetRXX(int i, unsigned int v, int shr) {
     if (shr == 0) {
         D_800B47C4[i] = v;
     } else {
-        D_800B47C4[i] = v >> D_800B47EC;
+        D_800B47C4[i] = v >> spuAddressShift;
     }
 }
 
@@ -258,7 +258,7 @@ int _spu_FsetRXXa(int reg, unsigned int addr)
         addr &= ~D_800B47F4;
     }
 
-    value = addr >> D_800B47EC;
+    value = addr >> spuAddressShift;
     switch (index) {
     case -1:
         return value;
@@ -270,13 +270,13 @@ int _spu_FsetRXXa(int reg, unsigned int addr)
     }
 }
 
-/* Reads SPU register i; unless shift is -1 the value is shifted left by D_800B47EC. */
+/* Reads SPU register i; unless shift is -1 the value is shifted left by spuAddressShift. */
 unsigned int _spu_FgetRXXa(int i, int shift) {
     unsigned short v = D_800B47C4[i];
     if (shift == -1) {
         return v;
     }
-    return v << D_800B47EC;
+    return v << spuAddressShift;
 }
 
 /* Selects the transfer mode bits (0x30000 or 0x50000) in the DMA control word. */

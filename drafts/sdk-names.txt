@@ -1,40 +1,25 @@
 # Remaining SDK name candidates from Bellissima (program old new).
 # Check callers before using tools/rename.py. Library statics may have
 # descriptive names rather than documented Psy-Q names.
-main D_80192F20 gpu_driver_ptr
 main D_80194648 intr_vsync_callbacks
 main D_80194678 intr_dicr_reg
-main D_80194860 _spu_EVdma
-main D_80194868 _spu_trans_mode
 main D_801948D8 _spu_RXX
 main D_801948E8 _spu_sys_pcr
 main D_801948EC _spu_delay
-main D_801948F0 _spu_tsa
-main D_801948F4 _spu_transMode
-main D_80194900 _spu_mem_mode_plus
 main D_80194914 _spu_IRQCallback
-main func_801277A4 _ctl
-main func_80127A5C _cwc
 main func_80127B14 _addque
 main func_80127B38 _addque2
 main func_8012CADC startIntr
 main func_8012CBB4 trapIntr
-main func_8012D140 setIntrVSync
 main func_8012D254 trapIntrDMA
 main func_801318F8 SpuInit
 main func_80132548 _spu_FsetDelayR
-ace3 D_800B474C _spu_EVdma
-ace3 D_800B4754 _spu_trans_mode
 ace3 D_800B47C4 _spu_RXX
 ace3 D_800B47D4 _spu_sys_pcr
 ace3 D_800B47D8 _spu_delay
-ace3 D_800B47DC _spu_tsa
-ace3 D_800B47E0 _spu_transMode
-ace3 D_800B47EC _spu_mem_mode_plus
 ace3 D_800B4800 _spu_IRQCallback
 ace3 D_800B6154 intr_vsync_callbacks
 ace3 D_800B6184 intr_dicr_reg
-ace3 D_800BB95C gpu_driver_ptr
 ace3 D_800BCB34 pad_init_flag
 ace3 D_800BCB38 pad1_port_regs
 ace3 D_800BCB3C isvsync_intr_regs
@@ -42,10 +27,7 @@ ace3 D_800CBFB8 pad_patch_chain
 ace3 func_8009FC88 _spu_FsetDelayR
 ace3 func_800A243C startIntr
 ace3 func_800A2514 trapIntr
-ace3 func_800A29C0 setIntrVSync
 ace3 func_800A2AD4 trapIntrDMA
-ace3 func_800A9B98 _ctl
-ace3 func_800A9E50 _cwc
 ace3 func_800A9F08 _addque
 ace3 func_800A9F2C _addque2
 ace3 func_800AB0A4 get_tim_addr

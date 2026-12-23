@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern int D_800B4754;
-extern int D_800B47E0;
+extern int spuRequestedTransferMode;
+extern int spuTransferMode;
 
 int SpuSetTransferMode(int mode)
 {
@@ -19,7 +19,7 @@ int SpuSetTransferMode(int mode)
         break;
     }
 
-    D_800B4754 = mode;
-    D_800B47E0 = ret;
+    spuRequestedTransferMode = mode;
+    spuTransferMode = ret;
     return ret;
 }

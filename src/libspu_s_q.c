@@ -8,7 +8,7 @@
 #include "sdk_internal.h"
 
 void _SpuDataCallback(DmaHandler);
-extern int D_80194860;   /* _spu_EVdma */
+extern int spuDmaEvent;
 extern volatile int D_80194914;   /* _spu_IRQCallback */
 extern int spuStarted;   /* _spu_isCalled */
 extern SpuTransferCallbackProc volatile spuTransferCallback;
@@ -21,8 +21,8 @@ void SpuQuit(void) {
         spuTransferCallback = 0;
         D_80194914 = 0;
         _SpuDataCallback(0);
-        CloseEvent(D_80194860);
-        DisableEvent(D_80194860);
+        CloseEvent(spuDmaEvent);
+        DisableEvent(spuDmaEvent);
         ExitCriticalSection();
     }
 }

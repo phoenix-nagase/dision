@@ -164,7 +164,7 @@ ACE3_G0 := display_control display_scene frame_pointer deferred_sector \
            game_scenes gpu_clear gpu_restore cd_state mission_groups actor_motion actor_shuffle actor_presets gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma iso_state pad_dispatch pad_serial pad_reply pad_steps gpu_ports gpu_environment mdec_ports mdec_tables vlc_state cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libgte_reg10 libgte_reg12 libgte_smp_02 libgte_smp_04 \
            libpad_padseqd libpad_waitrc2 libsn_divdi3 libsn_udivdi3 libsn_udivmod \
-           intr_counter intr_vblank intr_vblank_mode intr_dicr counter_ports pad_direct_serial spu_driver_state spu_init_state spu_ports libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
+           intr_counter intr_vblank intr_vblank_mode intr_dicr intr_madr counter_ports pad_direct_serial spu_driver_state spu_init_state spu_ports libspu_s_ini libspu_spu libspu_s_dcb libsnd_ut_roff libspu_s_q libspu_s_sr \
            libspu_s_m_util libspu_s_srmp libspu_s_sra libspu_s_srd libspu_s_srv \
            libspu_s_sav libspu_s_crwa libspu_s_rdd libspu_s_sk libspu_s_r libspu_s_w0 \
            libspu_s_stsa libspu_s_stm libspu_s_itc libspu_s_sca libspu_sr_gaks \
