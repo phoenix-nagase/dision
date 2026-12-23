@@ -35,6 +35,18 @@ Run `python3 scripts/tracker.py` with Python 3.12 and the tools submodule
 to inspect the committed totals without a disc. Pass an output path to
 write the tracker JSON. `make progress` uses the local build.
 
+### Running checks without a disc
+
+With the tools submodule, Python 3.12 and Clang with UndefinedBehaviorSanitizer,
+run the same regression scripts as the [audit workflow](.github/workflows/audit.yml).
+
+```sh
+(for test in scripts/test_*.py; do python3 "$test" || exit 1; done)
+```
+
+The runtime tests compile selected camera and mission functions with
+synthetic state. Full image verification still requires your own disc.
+
 ## Building
 
 Requirements: Python 3.12+, `clang`, `git`, and GNU binutils for
@@ -68,6 +80,10 @@ an explicit `%lo(symbol)` displacement with a freshly loaded base register.
 | `ace3` | `ACE3.BIN`, the game | `0x80010000` |
 | `ovl1`–`ovl4` | entries 1–4 of the `ACE.BPB` archive, overlays sharing one slot after the game's data | `0x800CBFE8` |
 
+Use the [runtime notes](docs/runtime.md) to look up program behavior by
+topic. The [assembly inventory](docs/assembly.md) explains which entries
+still come from the assembly split and where their roles remain uncertain.
+
 ## Layout
 
 ```
@@ -80,8 +96,8 @@ tools/          the toolkit (Stagecoach), as a submodule
 ```
 
 Stagecoach documents the method and tools in
-[`tools/docs/new-game.md`](https://github.com/phoenix-nagase/stagecoach/blob/a12871571e62f9cc79a54bc95d4eb6d44a74eeb1/docs/new-game.md) and
-[`tools/docs/workflow.md`](https://github.com/phoenix-nagase/stagecoach/blob/a12871571e62f9cc79a54bc95d4eb6d44a74eeb1/docs/workflow.md).
+[`tools/docs/new-game.md`](https://github.com/phoenix-nagase/stagecoach/blob/40a8ab8fe63ba10537902f61381c0b2029a2c27e/docs/new-game.md) and
+[`tools/docs/workflow.md`](https://github.com/phoenix-nagase/stagecoach/blob/40a8ab8fe63ba10537902f61381c0b2029a2c27e/docs/workflow.md).
 
 ## Roadmap
 
@@ -101,11 +117,11 @@ Built on the decompilation community's tools:
 [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) and
 [objdiff](https://github.com/encounter/objdiff)'s report format.
 
-The decompiled code, tools and documentation are written with Anthropic's
-Claude models under human direction. A function counts as matched only when
-the whole build reproduces the retail bytes.
+Contributors use Claude and Codex to help reconstruct, test and document
+the code. A function counts as matched only when the whole build
+reproduces the retail bytes.
 
 ## Licence
 
 *Ace Combat 3: Electrosphere* is © Namco. The tools in `tools/` are
-MIT-licensed ([`tools/LICENSE`](https://github.com/phoenix-nagase/stagecoach/blob/a12871571e62f9cc79a54bc95d4eb6d44a74eeb1/LICENSE)).
+MIT-licensed ([`tools/LICENSE`](https://github.com/phoenix-nagase/stagecoach/blob/40a8ab8fe63ba10537902f61381c0b2029a2c27e/LICENSE)).
