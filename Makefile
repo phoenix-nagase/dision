@@ -148,7 +148,15 @@ $(BUILD)/src/game_801233E8.c.o: SDATA_G := 8
 # The two menu stream handlers at 800B2BF0 belong in .data, outside small data.
 # Shared GP variables need global .bss labels from maspsx. Build only
 # their storage with -G0 and keep the calling units at -G8.
-ACE3_G0 := mission_state object_records object_parameters object_step_tables \
+ACE3_G0 := display_control display_scene frame_pointer deferred_sector \
+           input_pointer input_codes sound_queue_indices engine_voices \
+           object_slots lock_reticle mission_events object_groups \
+           object_link_table object_damage_table mission_block actor_snapshot \
+           movie_chunk effect_pool target_delay object_voice radar_buffers \
+           panel_buffers panel_indicator source_effects formation_effects \
+           scene_cues movie_rect particle_pools message_channels \
+           replay_ring overlay_pending \
+           mission_state object_records object_parameters object_step_tables \
            movie_playback movie_decoder grid_origin flight_controls collision_result \
            game_scenes gpu_clear gpu_restore cd_state mission_groups actor_motion actor_shuffle actor_presets gpu_cursors cd_results card_return card_format_state card_frame game_rand cd_ports cd_dma iso_state pad_dispatch pad_serial pad_reply pad_steps gpu_ports gpu_environment mdec_ports mdec_tables vlc_state cd_read_callbacks cd_read_state gpu_display_ranges cd_command_tables cd_setloc mission_tables hud_tables mission_cues spu_reverb_state pad_timer spu_allocator pad_cursor pad_status pad_aux pad_interrupt libpad_padmain libpad_padif libpad_padentry libpad_padcmd libpad_padportd \
            libgte_reg10 libgte_reg12 libgte_smp_02 libgte_smp_04 \
@@ -181,10 +189,22 @@ $(patsubst %.c,$(BUILD)/%.c.o,$(filter-out $(ACE3_G0:%=src/ace3/%.c),$(wildcard 
 SDK_STORAGE := gpu_clear ace3/gpu_clear gpu_restore ace3/gpu_restore ace3/card_return ace3/gpu_cursors cd_results ace3/cd_results ace3/card_format_state ace3/card_frame ace3/game_rand voice_selection vab_tables vab_tones vab_selection voice_masks voice_key_off boot_reverb midi_callbacks sequence_state sequence_limits sound_rows pad_timer ace3/pad_timer vab_state vab_sizes vab_addresses \
                spu_blocks spu_requests ace3/spu_requests ace3/pad_status ace3/pad_aux pad_cursor ace3/pad_cursor pad_interrupt ace3/pad_interrupt voice_state voice_registers ace3/spu_common boot_exec boot_file boot_sector console_buffer ace3/console_buffer vab_count libsnd_ssinit gpu_control gpu_queue iso_cache ace3/gpu_control ace3/gpu_queue ace3/iso_cache
 $(SDK_STORAGE:%=$(BUILD)/src/%.c.o): COMMON_FLAG :=
-ACE3_STORAGE := mission_state object_records object_parameters object_step_tables \
+ACE3_STORAGE := display_control display_scene frame_pointer deferred_sector \
+                input_pointer input_codes sound_queue_indices engine_voices \
+                object_slots lock_reticle mission_events object_groups \
+                object_link_table object_damage_table mission_block actor_snapshot \
+                movie_chunk effect_pool target_delay object_voice radar_buffers \
+                panel_buffers panel_indicator source_effects formation_effects \
+                scene_cues movie_rect particle_pools message_channels \
+                replay_ring overlay_pending \
+                mission_state object_records object_parameters object_step_tables \
                 movie_playback movie_decoder grid_origin flight_controls collision_result \
                 game_pad pad_effects pad_cd_state object_view object_steps panel_state panel_selection flight_audio sound_timers slot_origin object_links object_state spatial_audio stream_request stream_image_rects stream_image_sources profile_jitter profile_choices saved_poses position_history rotated_pose game_voices stream_cursor stream_channels stream_queue input_state slot_channels tracked_slots object_tables pose_history direct_ports
 $(ACE3_STORAGE:%=$(BUILD)/src/ace3/%.c.o): COMMON_FLAG :=
+# Account for the resident linker's SUBALIGN(4) in the owning BSS
+# sections. Otherwise inter-object fill disappears from the data report.
+ACE3_BSS := $(filter $(ACE3_G0),$(ACE3_STORAGE))
+$(ACE3_BSS:%=$(BUILD)/src/ace3/%.c.o): BSS_ALIGN := 4
 
 MAIN_SDK    := libc2_prnt libc2_strlen libsnd_ssinit libsnd_vm_n2p libsnd_sscall libsnd_vm_vsu libsnd_sstick libsnd_cres libsnd_replay libsnd_miditime libsnd_midiread libspu_s_sca libspu_s_m_m libspu_s_m_int libspu_s_m_f libspu_s_w0 libspu_s_crwa libspu_s_m_init libspu_s_m_util libsnd_ut_keyv obj_8012F5D8 obj_8012E0B8 libsnd_vm_nowof libsnd_vm_seq libsnd_vm_init libsnd_vm_no1 libsnd_vm_nowon libspu_s_it libpad_padif libpad_padmain libpad_waitrc2 libsnd_ssinit_c libsnd_sssattr libsnd_sssmv libsnd_ssstart libsnd_ssstop libsnd_sssv libsnd_vs_vab libsnd_vs_vh libsnd_vs_vh2 libsnd_vs_vtb libsnd_vs_vtc libspu_s_snv libspu_s_srv libspu_s_stm libspu_s_stsa \
                libc2_ctype libc2_strcmp libc2_strncmp libc2_putchar libc2_puts libgpu_p00 libpad_padcmd libspu_s_gvex libsnd_next libsnd_pause libetc_vsync libetc_intr libc2_memchr libcd_bios libcd_event libetc_intr_dma libetc_intr_vb libgpu_ext libgpu_p01 libspu_s_dcb libspu_s_itc libspu_s_q libspu_s_r obj_8012D4A8 obj_801318F8 libcd_cdread libcd_sys libcd_iso9660 libc2_memcpy libgpu_sys libspu_s_ini libspu_spu libpad_padentry libapi_counter
@@ -313,6 +333,7 @@ $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx
 	    $(if $(GAS_TEXT_ALIGN),printf '%s\n' '.text' '.balign $(GAS_TEXT_ALIGN)' >> $(BUILD)/$*.gas.s &&) \
 	    $(AS) $(GAS_CFLAGS) -o $@ $(BUILD)/$*.gas.s,\
 	    $(MASPSX) $(MASPSXFLAGS) < $(BUILD)/$*.s > $(BUILD)/$*.masm && \
+	    $(if $(BSS_ALIGN),printf '%s\n' '.section .bss' '.balign $(BSS_ALIGN)' >> $(BUILD)/$*.masm &&) \
 	    $(AS) $(ASFLAGS) -o $@ $(BUILD)/$*.masm)
 
 $(UNDEF_LD): config/$(REGION)/undefined_funcs_auto.txt config/$(REGION)/undefined_syms_auto.txt \

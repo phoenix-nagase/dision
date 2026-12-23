@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/object_groups.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 #include "ace3/mission_tables.h"
@@ -21,17 +22,13 @@ typedef struct {
     s32 f11C;
 } Unk800BCFEC;
 
-typedef struct { s32 f0; u16 f4; u8 f6; u8 f7; s32 f8; } GroupState;
-typedef struct { u16 f0; u8 f2; u8 f3; VECTOR offset; } Unk800BCF0C;
-
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BCF0C) == 0x14, "object link stride");
 _Static_assert(sizeof(Unk800BCF48) == 0x20, "object step parameters");
 _Static_assert(__builtin_offsetof(Unk800BCEF8, stepIds) == 0x28, "object step indices");
+_Static_assert(sizeof(Unk800BCEEC) == 0xC, "group record stride");
 _Static_assert(sizeof(GroupState) == 0xC, "group state stride");
 #endif
-typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
-typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
 
 static Unk800BCFE8 *D_800BCFE8;
 static Unk800BCFEC *D_800BCFEC;

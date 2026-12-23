@@ -3936,3 +3936,20 @@ For example, movie setup clears `movieSkipRequested` at `0x800BCF70`.
 Once latched, the request bypasses the wait for `D_800BCF74` to reach
 25. A separate copy in the setup unit would leave the request set
 across movies.
+
+## Resident pointers and subfields
+
+`gameFrames` points at both frames in `gameDisplay`. The display setup
+and draw code use the same `GameFrame` layout, with three ordering table
+words followed by 1024 packet words. Preserve the frame stride of
+`0x1014` when reading guest memory.
+
+Several addresses inside resident storage also appear as individual
+accesses. Treat them as views into the same object.
+
+| Base | Layout |
+| --- | --- |
+| `800BCE94` | Three one-byte codes decoded from the packed input word |
+| `800BCFA0` | Object sound state with a voice handle at byte 3 |
+| `800BCFFC` | Three signed halfword formation counters initialized to `0x4000` |
+| `800BD038` | One rectangle with four halfword fields used when clearing buffers |

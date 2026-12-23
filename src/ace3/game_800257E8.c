@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/game_frame.h"
 #include "ace3/scenes.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
@@ -15,12 +16,6 @@ Unk800BCB84 *D_800BCB84;
 /* Used by this file alone; defined in another. */
 extern char D_80010000[];
 extern PadModeRecord padModeRecords[2];
-typedef struct {
-    DRAWENV *draw;
-    DISPENV *display;
-    u_long ot[3];
-    u_long packets[1024];
-} GameFrame;
 
 typedef struct {
     DRAWENV draw[3];
