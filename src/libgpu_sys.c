@@ -15,6 +15,8 @@
 extern int (*D_80192F24)(const char *, ...);
 extern void func_80125D2C(const char *name, RECT *r);
 
+extern int func_801277A4(RECT *rect, u_long *pixels);   /* _drs */
+extern int func_80128048(int mode);   /* _reset */
 extern int func_80127B38(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_80127A24(unsigned int);   /* _ctl */
 void func_80127A9C(void *p);   /* _cwc */
@@ -27,7 +29,6 @@ unsigned int func_80127074(int x, int y);   /* get_cs */
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
 unsigned int func_801271A4(short x, short y);   /* get_ofs */
 unsigned int func_801271C0(RECT *tw);   /* get_tw */
-extern GpuDriver *D_80192F20;   /* gpu_driver_ptr */
 /* ALIAS: Unsigned reads of the GPU width and height at offsets 4 and 6. */
 extern unsigned short D_80192F2C, D_80192F2E;
 void func_801282D4(void);   /* set_alarm */
@@ -84,7 +85,7 @@ int SetGraphQueue(int enable)
     if (gpuEnv.debug >= 2)
         D_80192F24(D_801229A0, enable);
     if (enable != gpuEnv.que) {
-        D_80192F20->reset(1);
+        gpuActiveDriver->reset(1);
         gpuEnv.que = enable;
         DMACallback(2, 0);
     }
@@ -114,14 +115,14 @@ void SetDispMask(int mask)
         D_80192F24(D_801229D0, mask);
     if (!mask)
         func_8012892C((unsigned char *)&gpuEnv.dispenv, -1, sizeof(DISPENV));
-    D_80192F20->ctl(mask ? 0x03000000 : 0x03000001);
+    gpuActiveDriver->ctl(mask ? 0x03000000 : 0x03000001);
 }
 
 int DrawSync(int mode)
 {
     if (gpuEnv.debug >= 2)
         D_80192F24(D_801229E4, mode);
-    return D_80192F20->sync(mode);
+    return gpuActiveDriver->sync(mode);
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80125D2C);
@@ -129,7 +130,7 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80125D2C);
 int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
 {
     func_80125D2C(D_80122A1C, rect);
-    return D_80192F20->addque2(D_80192F20->clr, rect, 8, (b << 16) | (g << 8) | r);
+    return gpuActiveDriver->addque2(gpuActiveDriver->clr, rect, 8, (b << 16) | (g << 8) | r);
 }
 
 int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
@@ -139,20 +140,20 @@ int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
     func_80125D2C(D_80122A28, rect);
     blue = b << 16;
     green = (g << 8) | 0x80000000;
-    return D_80192F20->addque2(D_80192F20->clr, rect, 8,
+    return gpuActiveDriver->addque2(gpuActiveDriver->clr, rect, 8,
                                 blue | green | r);
 }
 
 int LoadImage(RECT *rect, u_long *p)
 {
     func_80125D2C(D_80122A34, rect);
-    return D_80192F20->addque2(D_80192F20->dws, rect, 8, p);
+    return gpuActiveDriver->addque2(gpuActiveDriver->dws, rect, 8, p);
 }
 
 int StoreImage(RECT *rect, u_long *p)
 {
     func_80125D2C(D_80122A40, rect);
-    return D_80192F20->addque2(D_80192F20->drs, rect, 8, p);
+    return gpuActiveDriver->addque2(gpuActiveDriver->drs, rect, 8, p);
 }
 
 extern u32 gpuMovePacket[5];
@@ -165,7 +166,7 @@ int MoveImage(RECT *rect, int x, int y)
     gpuMovePacket[2] = *(u32 *)rect;
     gpuMovePacket[3] = ((u32)y << 16) | (x & 0xFFFF);
     gpuMovePacket[4] = *((u32 *)rect + 1);
-    return D_80192F20->addque2(D_80192F20->cwc, gpuMovePacket, sizeof(gpuMovePacket), 0);
+    return gpuActiveDriver->addque2(gpuActiveDriver->cwc, gpuMovePacket, sizeof(gpuMovePacket), 0);
 }
 
 extern u_long gpuOrderEnd[5];
@@ -189,7 +190,7 @@ u_long *ClearOTagR(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
         D_80192F24(D_80122A70, ot, n);
-    D_80192F20->otc(ot, n);
+    gpuActiveDriver->otc(ot, n);
     gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
     *ot = (u_long)gpuOrderLink & 0xFFFFFF;
     return ot;
@@ -197,8 +198,8 @@ u_long *ClearOTagR(u_long *ot, int n)
 
 void DrawPrim(void *p) {
     int n = ((P_TAG *)p)->len;
-    D_80192F20->sync(0);
-    D_80192F20->cwb((u32 *)p + 1, n);
+    gpuActiveDriver->sync(0);
+    gpuActiveDriver->cwb((u32 *)p + 1, n);
 }
 
 void DrawOTag(u_long *p)
@@ -206,7 +207,7 @@ void DrawOTag(u_long *p)
     if (gpuEnv.debug >= 2) {
         D_80192F24(D_80122A88, p);
     }
-    D_80192F20->addque2(D_80192F20->cwc, p, 0, 0);
+    gpuActiveDriver->addque2(gpuActiveDriver->cwc, p, 0, 0);
 }
 
 extern void func_80126DE4(DR_ENV *, DRAWENV *);
@@ -217,7 +218,7 @@ DRAWENV *PutDrawEnv(DRAWENV *env)
         D_80192F24(D_80122A9C, (u_long *)env);
     func_80126DE4(&env->dr_env, env);
     env->dr_env.tag |= 0xFFFFFF;
-    D_80192F20->addque2(D_80192F20->cwc, &env->dr_env, 0x40, 0);
+    gpuActiveDriver->addque2(gpuActiveDriver->cwc, &env->dr_env, 0x40, 0);
     memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
     return env;
 }
@@ -228,7 +229,7 @@ void DrawOTagEnv(u_long *p, DRAWENV *env)
         D_80192F24(D_80122AB4, p, env);
     func_80126DE4(&env->dr_env, env);
     env->dr_env.tag = (env->dr_env.tag & 0xFF000000) | ((u_long)p & 0xFFFFFF);
-    D_80192F20->addque2(D_80192F20->cwc, &env->dr_env, 0x40, 0);
+    gpuActiveDriver->addque2(gpuActiveDriver->cwc, &env->dr_env, 0x40, 0);
     memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
 }
 
@@ -246,7 +247,7 @@ DISPENV *GetDispEnv(DISPENV *arg) {
 
 /* Calls entry 13 of the driver table and returns the top bit of its result. */
 int GetODE(void) {
-    return (unsigned int)D_80192F20->status() >> 31;
+    return (unsigned int)gpuActiveDriver->status() >> 31;
 }
 
 /* SetTexWindow: packet that sets the texture window. */
@@ -754,7 +755,7 @@ int LoadImage2(RECT *rect, u_long *pixels)
             return -1;
     }
     DMACallback(2, func_80128904);
-    D_80192F20->dws(rect, pixels);
+    gpuActiveDriver->dws(rect, pixels);
     return 0;
 }
 
@@ -768,7 +769,7 @@ int StoreImage2(RECT *rect, u_long *pixels)
             return -1;
     }
     DMACallback(2, func_80128904);
-    D_80192F20->drs(rect, pixels);
+    gpuActiveDriver->drs(rect, pixels);
     return 0;
 }
 
@@ -787,7 +788,7 @@ int MoveImage2(RECT *rect, int x, int y)
     gpuMovePacket[2] = *(u32 *)rect;
     gpuMovePacket[3] = ((u32)y << 16) | (x & 0xFFFF);
     gpuMovePacket[4] = *((u32 *)rect + 1);
-    D_80192F20->cwc(gpuMovePacket);
+    gpuActiveDriver->cwc(gpuMovePacket);
     return 0;
 }
 
@@ -802,7 +803,7 @@ int DrawOTag2(u_long *ot)
             return -1;
     }
     DMACallback(2, func_80128904);
-    D_80192F20->cwc(ot);
+    gpuActiveDriver->cwc(ot);
     return 0;
 }
 
@@ -821,3 +822,22 @@ void func_8012892C(unsigned char *p, int c, unsigned int n)
         } while (remaining-- != 0);
     }
 }
+
+GpuDriver gpuDriverTable = {
+    gpuSysRevision,
+    func_80127B14,   /* addque */
+    func_80127B38,   /* addque2 */
+    func_80127338,   /* clr */
+    func_80127A24,   /* ctl */
+    func_80127A5C,   /* cwb */
+    func_80127A9C,   /* cwc */
+    func_801277A4,   /* drs */
+    func_80127568,   /* dws */
+    func_80127DE8,   /* exeque */
+    func_80127A48,   /* getctl */
+    func_80127258,   /* otc */
+    func_80127AE4,   /* param */
+    func_80128048,   /* reset */
+    func_80127240,   /* status */
+    func_80128198    /* sync */
+};
