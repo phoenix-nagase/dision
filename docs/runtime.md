@@ -1572,6 +1572,46 @@ supplies a texture list to 0x800ECEC8 during map setup. The debriefing
 step selects entry 4 or 5. Entry 6 goes to 0x8002D6E0 on one map path.
 That resident function ignores the word and returns zero in jpn1.
 
+## Resident ULZ decompression
+
+`func_800AFD08(source, destination)` returns the address immediately after
+the expanded bytes, without rounding. `unpackStageBlock` chains eleven
+expansions and `unpackSecondaryStageBlock` chains two. Overlay callers can
+ignore the result and read scratch directly. The decoder does not validate
+the file signature. The dispatcher indexes three handlers by byte 7 without
+checking the range.
+
+At +4 the high byte selects the mode and the low 24 bits give the output
+size. At +8 the high byte holds the width and the low 24 bits give the
+literal offset. Read both words as little-endian. The low 24 bits at +12
+give the match offset. Both offsets are relative to source. Flag words start
+at +16 and run high bit first. A set bit emits a literal. A clear bit reads
+a little-endian match halfword. Split the halfword into low k bits d and
+remaining high bits n. Copy forward from the indicated distance behind the
+output cursor so overlapping matches can reuse newly written bytes.
+
+| Mode | k | Literal bytes | Distance in bytes | Length in bytes | Stop condition |
+| --- | --- | ---: | --- | --- | --- |
+| 0 | width | 1 | d + 1 | n + 3 | Zero flag word |
+| 1 | width − 1 | 2 | 2(d + 1) | 2(n + 2) | Zero flag word |
+| 2 | width | 1 | d + 1 | n + 3 | Output size reached or exceeded |
+
+Modes 0 and 1 discard the lowest set bit of each nonzero word as a marker
+and ignore size. Mode 2 uses all 32 bits, prefetches flags even for empty
+output and reads literals in aligned words, low byte first. A host reader
+should bound each read and account for word padding. Matches always finish
+in full. Validate distances and available output space before copying.
+
+Nearby entries at `800AFF74` and `800AFFF0` initialize and step a single
+48-byte context at `D_800BCB44`. No external caller is established. They use
+mode 2 rules regardless of selector and read literals individually. With a
+positive byte budget, a step decides completion **at entry** by comparing
+budget with signed bytes remaining. A partial step saves input progress,
+subtracts actual output and returns zero, even if a match exhausted the
+stream. A final step advances the output pointer and returns it without
+refreshing input cursors or remaining size. Stop on that first nonzero
+return.
+
 ## Target tracking and orientation
 
 The flight controller selects a 20-byte record by the low byte of the
@@ -3785,3 +3825,12 @@ eight-row lists start at offset 0x110. The sound menu uses a separate
 0x101C-byte allocation through 80112E0C. Keep these pointer slots
 distinct from the pointed-to storage. The zero words at 80112DA4,
 80112DCC and 80112DF4 have no confirmed owners.
+
+## Root counter interrupt masks
+
+StartRCnt and StopRCnt use the low 16 bits of the counter ID. They
+update I_MASK one word past I_STAT, leaving the status word alone.
+Indices 0 through 2 control timer bits 4 through 6. Index 3 controls
+the vertical blank bit. StartRCnt sets that bit even though it returns
+zero for index 3. StopRCnt returns one after clearing any of the four
+bits. Neither checks the index before looking up its mask.

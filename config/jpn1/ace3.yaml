@@ -353,6 +353,10 @@ segments:
       - [0xA46FC, .data, pad_reply]
       - [0xA470C, .data, pad_steps]
       - [0xA4720, data]
+      - [0xA472C, .data, pad_direct_serial]
+      - [0xA4730, data]
+      - [0xA474C, .data, spu_driver_state]
+      - [0xA4764, data]
       - [0xA4768, .data, spu_reverb_state]
       - [0xA4780, .data, libspu_s_sva]
       - [0xA47B0, data]
@@ -417,6 +421,8 @@ segments:
       - [0xACAEC, data]
       - [0xACAF4, .data, libc2_sprintf]
       - [0xACB04, data]
+      - [0xACB14, .data, counter_ports]
+      - [0xACB2C, data]
       - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
       - [0xACB88, data]
       - {start: 0xACBA4, type: .sdata, name: pad_cd_state, linker_section_order: .data}
