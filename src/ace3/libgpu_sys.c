@@ -24,6 +24,7 @@ int func_800A9634(void);   /* _status */
 int func_800AA6FC(void);   /* get_alarm */
 unsigned int func_800A9500(int x, int y);   /* get_ce */
 unsigned int func_800A9468(int x, int y);   /* get_cs */
+unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage);   /* get_mode */
 unsigned int func_800A9598(short x, short y);   /* get_ofs */
 unsigned int func_800A95B4(RECT *tw);   /* get_tw */
 extern GpuDriver *D_800BB95C;   /* gpu_driver_ptr */
@@ -264,9 +265,111 @@ void SetDrawOffset(DR_OFFSET *p, u_short *at) {
     p->code[1] = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", SetDrawEnv);
+void SetDrawEnv(DR_ENV *out, DRAWENV *src)
+{
+    DRAWENV *env = src;
+    DR_ENV *packet = out;
+    union { RECT rect; u32 words[2]; } bg;
+    int n, height;
+    unsigned short clipped, rawHeight;
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A91D8);
+    packet->code[0] = func_800A9468(env->clip.x, env->clip.y);
+    packet->code[1] = func_800A9500((short)(env->clip.w + env->clip.x - 1),
+                                    (short)(env->clip.y + env->clip.h - 1));
+    packet->code[2] = func_800A9598(env->ofs[0], env->ofs[1]);
+    packet->code[3] = gpuDrawModeWord(env->dfe, env->dtd, env->tpage);
+    packet->code[4] = func_800A95B4(&env->tw);
+    packet->code[5] = 0xE6000000;
+    n = 7;   /* Packet word zero is the link and length. */
+    if (env->isbg) {
+        bg.rect.x = env->clip.x;
+        bg.rect.y = env->clip.y;
+        bg.rect.w = env->clip.w;
+        bg.rect.h = env->clip.h;
+        if (bg.rect.w >= 0) {
+            int over = bg.rect.w > gpuEnv.w - 1;
+            unsigned short limit = D_800BB968;
+            clipped = over ? limit - 1 : bg.rect.w;
+        } else {
+            clipped = 0;
+        }
+        bg.rect.w = clipped;
+        /* The high half of the GPU size word is the signed height.
+         * Keep the original halfword for the in-range packet value. */
+        height = (int)bg.words[1] >> 16;
+        rawHeight = bg.rect.h;
+        if (height >= 0) {
+            int over = height > gpuEnv.h - 1;
+            unsigned short limit = D_800BB96A;
+            clipped = over ? limit - 1 : rawHeight;
+        } else {
+            clipped = 0;
+        }
+        bg.rect.h = clipped;
+        bg.rect.x = bg.rect.x - env->ofs[0];
+        bg.rect.y = bg.rect.y - env->ofs[1];
+        ((u_long *)packet)[n++] = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+        ((u_long *)packet)[n++] = bg.words[0];
+        ((u_long *)packet)[n++] = bg.words[1];
+    }
+    setlen(packet, n - 1);
+}
+
+void func_800A91D8(DR_ENV *out, DRAWENV *src)
+{
+    DRAWENV *env = src;
+    DR_ENV *packet = out;
+    union { RECT rect; u32 words[2]; } bg;
+    int n, height;
+    unsigned short clipped, rawHeight;
+
+    packet->code[0] = func_800A9468(env->clip.x, env->clip.y);
+    packet->code[1] = func_800A9500((short)(env->clip.w + env->clip.x - 1),
+                                    (short)(env->clip.y + env->clip.h - 1));
+    packet->code[2] = func_800A9598(env->ofs[0], env->ofs[1]);
+    packet->code[3] = gpuDrawModeWord(env->dfe, env->dtd, env->tpage);
+    packet->code[4] = func_800A95B4(&env->tw);
+    packet->code[5] = 0xE6000000;
+    n = 7;   /* Packet word zero is the link and length. */
+    if (env->isbg) {
+        bg.rect.x = env->clip.x;
+        bg.rect.y = env->clip.y;
+        bg.rect.w = env->clip.w;
+        bg.rect.h = env->clip.h;
+        if (bg.rect.w >= 0) {
+            int over = bg.rect.w > gpuEnv.w - 1;
+            unsigned short limit = D_800BB968;
+            clipped = over ? limit - 1 : bg.rect.w;
+        } else {
+            clipped = 0;
+        }
+        bg.rect.w = clipped;
+        /* The high half of the GPU size word is the signed height.
+         * Keep the original halfword for the in-range packet value. */
+        height = (int)bg.words[1] >> 16;
+        rawHeight = bg.rect.h;
+        if (height >= 0) {
+            int over = height > gpuEnv.h - 1;
+            unsigned short limit = D_800BB96A;
+            clipped = over ? limit - 1 : rawHeight;
+        } else {
+            clipped = 0;
+        }
+        bg.rect.h = clipped;
+        if ((bg.rect.x & 0x3F) || (bg.rect.w & 0x3F)) {
+            bg.rect.x = bg.rect.x - env->ofs[0];
+            bg.rect.y = bg.rect.y - env->ofs[1];
+            ((u_long *)packet)[n++] = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            ((u_long *)packet)[n++] = bg.words[0];
+            ((u_long *)packet)[n++] = bg.words[1];
+        } else {
+            ((u_long *)packet)[n++] = 0x02000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            ((u_long *)packet)[n++] = bg.words[0];
+            ((u_long *)packet)[n++] = bg.words[1];
+        }
+    }
+    setlen(packet, n - 1);
+}
 
 unsigned int gpuDrawModeWord(int dfe, int dtd, unsigned int tpage)
 {
@@ -373,7 +476,62 @@ int func_800A964C(unsigned int *ot, int n) {
     return n;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A972C);
+extern u32 gpuClearPacket[9];
+extern u32 gpuRestorePacket[4];
+
+int func_800A972C(RECT *r, u_long color)
+{
+    u_short width, height, rawWidth, rawHeight;
+    int w, h;
+
+    /* Compare the signed dimensions in the packed size word and
+     * preserve each in-range halfword when writing back the RECT. */
+    w = (short)((u32 *)r)[1];
+    rawWidth = r->w;
+    if (w >= 0) {
+        int over = w > gpuEnv.w - 1;
+        unsigned short limit = D_800BB968;
+        width = over ? limit - 1 : rawWidth;
+    } else {
+        width = 0;
+    }
+    r->w = width;
+    h = (int)((u32 *)r)[1] >> 16;
+    rawHeight = r->h;
+    if (h >= 0) {
+        int over = h > gpuEnv.h - 1;
+        unsigned short limit = D_800BB96A;
+        height = over ? limit - 1 : rawHeight;
+    } else {
+        height = 0;
+    }
+    r->h = height;
+
+    if ((r->x & 0x3F) || (r->w & 0x3F)) {
+        gpuClearPacket[0] = ((unsigned int)gpuRestorePacket & 0xFFFFFF) | 0x8000000;
+        gpuClearPacket[1] = 0xE3000000;
+        gpuClearPacket[2] = 0xE4FFFFFF;
+        gpuClearPacket[3] = 0xE5000000;
+        gpuClearPacket[4] = 0xE6000000;
+        gpuClearPacket[5] = (0xE1000000 | (*gpuGp1 & 0x7FF)) | ((color >> 31) << 10);
+        gpuClearPacket[6] = ((unsigned)color & 0xFFFFFF) | 0x60000000;
+        gpuClearPacket[7] = ((u32 *)r)[0];
+        gpuClearPacket[8] = ((u32 *)r)[1];
+        gpuRestorePacket[0] = 0x3FFFFFF;
+        gpuRestorePacket[1] = func_800A9ED8(3) | 0xE3000000;
+        gpuRestorePacket[2] = func_800A9ED8(4) | 0xE4000000;
+        gpuRestorePacket[3] = func_800A9ED8(5) | 0xE5000000;
+    } else {
+        gpuClearPacket[0] = 0x5FFFFFF;
+        gpuClearPacket[1] = 0xE6000000;
+        gpuClearPacket[2] = (0xE1000000 | (*gpuGp1 & 0x7FF)) | ((color >> 31) << 10);
+        gpuClearPacket[3] = ((unsigned)color & 0xFFFFFF) | 0x2000000;
+        gpuClearPacket[4] = ((u32 *)r)[0];
+        gpuClearPacket[5] = ((u32 *)r)[1];
+    }
+    func_800A9E90(gpuClearPacket);
+    return 0;
+}
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_sys", func_800A995C);
 
