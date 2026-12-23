@@ -90,6 +90,18 @@ The controller state at 800C0418 spans D0 hex bytes. The first 68 decimal bytes 
 
 The loop at 800261A8 records counter samples on either side of DrawSync, waits for VSync and presents the frame. A scene can request an extra DrawSync after presentation by setting bit 3 of the shared flags. Keep the two waits distinct when tracing frame timing.
 
+Scenes 0 and 1 share a single entry step that selects scene 4. Scene 2
+has 18 slots at 800B0A10. Slots 1, 4 and 16 share a handler. Slots 6
+and 17 forward the command returned by 80032080. Slots 7, 8 and 10
+through 14 forward the result of `updateSceneTransition`. In all nine
+cases the caller consumes the return register.
+
+Scenes 3, 4, 7 and 8 use overlays 2, 1, 3 and 4 respectively. Their
+step arrays begin at each overlay's writable data start. The heap cursor
+is four bytes past the linked BSS end in overlays 1 and 4, and at the
+end in 2 and 3. Keep the explicit cursors when mapping these scenes.
+A host must resolve overlay references only after loading the image.
+
 The dispatcher at 80026350 uses the nine 16-byte descriptors at 800B0134. Each holds a step table, an overlay number, a load address and the initial allocation cursor. A negative overlay number means resident code. The two callbacks at 800B4674 handle a pending overlay change. Completion bit 02000000 resets the step and records the loaded overlay. The step result uses the following masks in priority order.
 
 | Mask (hex) | Action |

@@ -205,7 +205,7 @@ extern Unk800234F8 D_800234F8;
 #define CAM ((Unk80032754_54 *)D_800BCE54)
 #define SYS ((Unk80032754_50 *)D_800BCE50)
 
-void func_80032754(void)
+int func_80032754(void)
 {
     SVECTOR v;
     SVECTOR ang;
@@ -406,7 +406,7 @@ void func_80032754(void)
     }
     CAM->f4 = SYS->f70;
     CAM->f8 = SYS->f74;
-    func_80032080(0, 0);
+    return func_80032080(0, 0);
 }
 
 void func_80032F18(s32 arg0, s32 arg1)
@@ -556,13 +556,13 @@ void func_80033324(void)
     D_800BCE54->f14 = func_80085204(D_800BCE54->f10 + 1, D_800BCE54->f14);
 }
 
-extern char D_800B09B4[];
+extern MATRIX stageIdentityMatrix;
 extern u_long *func_8006C5EC(u_long *, u_long *);
 
 void func_800333D8(void)
 {
     SetRotMatrix(&D_800BCE54->f4C);
-    SetTransMatrix((MATRIX *)D_800B09B4);
+    SetTransMatrix(&stageIdentityMatrix);
     D_800BCE54->f14 = func_8006C5EC(D_800BCE54->f10 + 1, D_800BCE54->f14);
 }
 
@@ -819,7 +819,7 @@ int updateSceneTransition(void)
     return 0;
 }
 
-void func_80033EF0(void)
+int func_80033EF0(void)
 {
     D_800BCE54->f0 |= 2;
     func_800339E0(func_80032F3C);
@@ -846,14 +846,14 @@ void func_80033EF0(void)
         }
     }
 
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
-void func_80034000(void)
+int func_80034000(void)
 {
     D_800BCE54->f0 &= -3;
     func_800339E0(func_8003307C);
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
 extern u_long *drawTitleRule(u_long *, u_long *, int);
@@ -884,7 +884,7 @@ int func_80034040(void)
     return updateSceneTransition();
 }
 
-void func_80034160(void)
+int func_80034160(void)
 {
     Unk800BCE54 *p;
     u_long *tmp;
@@ -910,31 +910,31 @@ void func_80034160(void)
         }
     }
 
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
-void func_8003423C(void)
+int func_8003423C(void)
 {
     D_800BCE54->f0 &= -3;
     func_800332A4();
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
-void func_80034274(void)
+int func_80034274(void)
 {
     D_800BCE54->f0 &= -3;
     func_800332C4();
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
-void func_800342AC(void)
+int func_800342AC(void)
 {
     D_800BCE54->f0 &= ~2;
     func_800339E0(func_800331E0);
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
-void func_800342EC(void)
+int func_800342EC(void)
 {
     Unk800BCE60 *p;
     Unk800BCE54 *q;
@@ -946,7 +946,7 @@ void func_800342EC(void)
     func_80035044(p, q);
     func_800339E0(func_8003329C);
     D_800BCE54->f14 = func_80035184(*(int *)((char *)D_800BCE60 + 0xC), D_800BCE54->f14);
-    updateSceneTransition();
+    return updateSceneTransition();
 }
 
 u_long *emitPauseSprite(s32 x, s32 y, u32 ot, u_long *prim, PauseSprite *uv, s32 shade)
@@ -1660,13 +1660,13 @@ int loadStageEntry(void)
 
 void func_8007DBC4(s32 **);
 
-void func_8003623C(void)
+int func_8003623C(void)
 {
     func_800357C0();
     func_8007DBC4(relocateOffsetList(*relocateOffsetList((void *)D_800BCE50->f60)));
     D_800BCE54->f4 = 0x80;
     D_800BCE54->f8 = 0;
-    func_80032080(0, 0);
+    return func_80032080(0, 0);
 }
 
 u_long *queueFadeTile(u_long *ot, u_long *buf, int v)
