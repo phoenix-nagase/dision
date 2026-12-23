@@ -12,7 +12,6 @@ extern Ovl2Dd0 *D_80112DD0;
 extern int D_80112DD4;
 extern void (*D_8010BA08[])(void);
 extern void (*D_80109D78[])(void);
-extern void (*D_8010984C[])(int);
 extern int (*D_8010BA98[])(void);
 extern PictureRecord menuIconEntries[176];
 extern const char fontCostFormat[];
@@ -308,14 +307,14 @@ void func_800CE554(int mode)
     OVL2_GS->f1C6++;
 }
 
-void func_800CE6B0(void)
+void func_800CE6B0(int mode)
 {
     if (*(int *)(D_800BCE60 + 0x44) == 0) {
         *(unsigned short *)((char *)D_80112DC4 + 0x1C6) += 1;
     }
 }
 
-void func_800CE6EC(void)
+void func_800CE6EC(int mode)
 {
     int t;
 
@@ -326,10 +325,10 @@ void func_800CE6EC(void)
     OVL2_GS->f1C6 = 3;
 }
 
-void func_800CE754(void) {
+void func_800CE754(int mode) {
 }
 
-void func_800CE75C(void)
+void func_800CE75C(int mode)
 {
     int r;
 
@@ -341,7 +340,7 @@ void func_800CE75C(void)
     OVL2_GS->f1C6++;
 }
 
-void func_800CE7EC(void)
+void func_800CE7EC(int mode)
 {
     int *p;
     int t;
@@ -358,7 +357,7 @@ void func_800CE7EC(void)
     }
 }
 
-void func_800CE894(void)
+void func_800CE894(int mode)
 {
     int r;
 
@@ -370,7 +369,7 @@ void func_800CE894(void)
     OVL2_GS->f1C6++;
 }
 
-void func_800CE924(void)
+void func_800CE924(int mode)
 {
     int *p;
     int t;
@@ -388,7 +387,7 @@ void func_800CE924(void)
     }
 }
 
-void func_800CE9E4(void)
+void func_800CE9E4(int mode)
 {
     int r;
 
@@ -399,7 +398,7 @@ void func_800CE9E4(void)
     OVL2_GS->f1C6++;
 }
 
-void func_800CEA6C(void)
+void func_800CEA6C(int mode)
 {
     int *p;
     int t;
@@ -414,7 +413,7 @@ void func_800CEA6C(void)
     }
 }
 
-void func_800CEAFC(void)
+void func_800CEAFC(int mode)
 {
     int r;
 
@@ -426,7 +425,7 @@ void func_800CEAFC(void)
     OVL2_GS->f1C6++;
 }
 
-void func_800CEB94(void)
+void func_800CEB94(int mode)
 {
     int *p;
 
@@ -446,7 +445,7 @@ void func_800CEB94(void)
     }
 }
 
-void func_800CEC70(void)
+void func_800CEC70(int mode)
 {
     int r;
 
@@ -458,12 +457,21 @@ void func_800CEC70(void)
     OVL2_GS->f1C6++;
 }
 
-void func_800CED08(void)
+void func_800CED08(int mode)
 {
     if (OVL2_CX->f44 != 1) {
         OVL2_GS->f1C6 = 3;
     }
 }
+
+/* All four dispatch sites pass the load mode. Only the first step uses
+ * it to choose between allocating a buffer and reusing the current one. */
+void (*menuLoadSteps[14])(int) = {
+    func_800CE554, func_800CE6B0, func_800CE6EC, func_800CE754,
+    func_800CE75C, func_800CE7EC, func_800CE894, func_800CE924,
+    func_800CE9E4, func_800CEA6C, func_800CEAFC, func_800CEB94,
+    func_800CEC70, func_800CED08
+};
 
 void func_800CED38(void)
 {
@@ -622,7 +630,7 @@ void func_800CF494(void) {
     menuChoiceSteps[*((short *)p + 0xE2)]();
 
     p = D_80112DC4;
-    D_8010984C[*((short *)p + 0xE3)](0);
+    menuLoadSteps[*((short *)p + 0xE3)](0);
 }
 
 void func_800CF504(int a, int b)
@@ -1180,7 +1188,7 @@ void func_800D12E0(void)
         OVL2_CX->f95E = 0;
         func_800DEF94(1, OVL2_GS->f7E + 1);
     }
-    D_8010984C[OVL2_GS->f1C6](0);
+    menuLoadSteps[OVL2_GS->f1C6](0);
 }
 
 void func_800D1410(void) {

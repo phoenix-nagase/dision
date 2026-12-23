@@ -122,7 +122,7 @@ int func_800FE564(void)
     return v;
 }
 
-extern void (*D_80111758[])(void);
+extern void (*recordPageSteps[8])(void);
 
 
 void func_800FE584(void)
@@ -131,7 +131,7 @@ void func_800FE584(void)
     Ovl2Gs *q;
     Unk800BCE60 *r;
 
-    D_80111758[RECORD_PAGE->step]();
+    recordPageSteps[RECORD_PAGE->step]();
 
     p = RECORD_PAGE;
 

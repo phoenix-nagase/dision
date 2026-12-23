@@ -29,7 +29,7 @@ extern int groundCueIds[4];
 void func_8002C4DC(void);
 int func_800FCC7C(Unk80112E18 *p);
 int func_800FCA70(Unk80112E18 *a0, int a1);
-extern void (*D_8010984C[])(int);
+extern void (*menuLoadSteps[14])(int);
 typedef struct {
     int w[6];
 } Ovl2Blk24;
@@ -828,7 +828,7 @@ int func_800F7994(int a)
             OVL2_MN->f120 = 1;
         }
         OVL2_MN->f8 = (int)OVL2_MN + 0x124;
-        D_8010984C[OVL2_GS->f1C6](1);
+        menuLoadSteps[OVL2_GS->f1C6](1);
         return 0;
     }
 

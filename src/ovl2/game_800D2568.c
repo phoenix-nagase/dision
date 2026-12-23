@@ -20,7 +20,7 @@ extern char D_800CCE10[];
 extern CardHeader *cardHeader;
 extern Ovl2Cur *D_80112DB4;
 extern int (*segmentTransforms[6])(void);
-extern void (*D_8010984C[])(int);
+extern void (*menuLoadSteps[14])(int);
 extern u8 panelOrder0[], panelOrder1[], panelOrder2[], panelOrder3[];
 extern Ovl2GLine3 panelLines0[], panelLines1[], panelLines2[], panelLines3[];
 extern Ovl2TexRect panelLabelRects[];
@@ -2118,7 +2118,7 @@ int func_800D8CA8(void)
 
 #define OVL2_DD ((Ovl2Dd *)D_80112DDC)
 
-void func_800D911C(void)
+void func_800D911C(unsigned char *context)
 {
     int t;
     int i;
@@ -2354,7 +2354,7 @@ void func_800D9994(void)
     OVL2_F5C[0x14] = D_80112DDC[0xFC] + 0x45;
 }
 
-void func_800DA444(void)
+void func_800DA444(unsigned char *context)
 {
     if (*(short *)(D_80112DDC + 0xC) == 1) {
         func_800D91FC();
@@ -3518,7 +3518,7 @@ void stepAudioMeter(void)
     }
 }
 
-void func_800DDFA4(void)
+void func_800DDFA4(unsigned char *context)
 {
     int *s0;
     int t;
@@ -3541,7 +3541,7 @@ void func_800DDFA4(void)
     D_80112DDC[1]++;
 }
 
-void func_800DE078(void)
+void func_800DE078(unsigned char *context)
 {
     if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
         if ((*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0) {
@@ -3653,7 +3653,7 @@ void func_800DE4BC(void)
 
 void func_800DE540(void)
 {
-    D_8010984C[OVL2_GS->f1C6](0);
+    menuLoadSteps[OVL2_GS->f1C6](0);
     if (OVL2_GS->f1C6 == 3) {
         D_80112DDC[0] = 9;
         D_80112DDC[1] = 0;

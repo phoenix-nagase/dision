@@ -545,7 +545,10 @@ resultsListSteps = 0x8010ACD8;
 audioMeterSteps = 0x8010ACF0;
 // Earlier step lists referenced across the results and audio data splits.
 D_8010AC9C = 0x8010AC9C;
-D_8010ACA4 = 0x8010ACA4;
+calibrationSteps = 0x8010ACA4;
+recordConfirmSteps = 0x8010ACF8;
+menuLoadSteps = 0x8010984C;
+recordPageSteps = 0x80111758;
 D_8010ACB8 = 0x8010ACB8;
 allocateMenuGrid = 0x800DE924; // type:func
 menuSelectionIds = 0x80109D90;

@@ -3978,3 +3978,23 @@ Bits 8–15 index lifetime. Bits 16–23 index both turn limit and launch delay.
 Each table holds three nonzero values and a zero fourth element. The game
 does not mask these selectors to two bits. Preserve the separate indexes
 and check their range before using externally supplied parameters.
+
+## Overlay 2 callback contracts
+
+`menuLoadSteps` has 14 entries. Four call sites supply an integer mode.
+Only the first step needs the mode to choose whether to allocate a buffer
+or reuse one. Keep passing it when the halfword at offset `0x1C6`
+selects a later step.
+
+The bank dispatcher at `800DE3E4` uses two bytes of the current menu
+context to select a bank and a step. It passes that same context in
+the first argument register. Bank 2 selects the calibration pair and
+bank 9 selects the record confirmation pair. Those handlers read the
+global context directly. Their unused parameters reflect the caller's
+contract. The separate eight-entry `recordPageSteps` list takes no
+arguments. Its dispatcher reads the result from state after the call.
+
+The first 16 pointers at `8010B30C` select 57 callbacks. The next three
+point to the page 16, page 17 and disc step lists. Preserve the actual
+handler return types when adapting this directory. For example, the page
+3 callbacks differ in return type and the dispatch site ignores the result.
