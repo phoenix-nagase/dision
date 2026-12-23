@@ -425,23 +425,26 @@ static const Ovl3PictureTable ovl3Pictures = {{
     { 32, 13222, 256, 20, 10,   0, 0,   0, 0},
 }};
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B258);
-
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B274);
-
 /* The two stack copies match the VRAM page origins in switch order.
  * The switch supplies the actual page codes independently. */
 typedef struct { s16 v[13]; } Ovl3PageOrigins;
 
-extern Ovl3PageOrigins D_8011B258;
-extern Ovl3PageOrigins D_8011B274;
+static const Ovl3PageOrigins ovl3PageX __attribute__((aligned(4))) = {{
+    448, 640, 704, 768, 704, 448, 640, 832, 896, 768, 960, 832, 896
+}};
+static const Ovl3PageOrigins ovl3PageY __attribute__((aligned(4))) = {{
+    0, 0, 0, 0, 256, 256, 256, 0, 0, 256, 0, 256, 256
+}};
+
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B290);
+
 extern int ovl3PaletteX, ovl3PaletteY;
 
 void func_8011B39C(Ovl3Records *p)
 {
     Ovl3PictureTable table = ovl3Pictures;
-    Ovl3PageOrigins pageX = D_8011B258; /* FAKE(pad): retail copies this 13-entry table to the stack and never reads it */
-    Ovl3PageOrigins pageY = D_8011B274; /* FAKE(pad): copied to the stack and never read, like pageX */
+    Ovl3PageOrigins pageX = ovl3PageX; /* FAKE(pad): retail copies this 13-entry table to the stack and never reads it */
+    Ovl3PageOrigins pageY = ovl3PageY; /* FAKE(pad): copied to the stack and never read, like pageX */
     s32 i;
 
     p->firstPicture = 0;

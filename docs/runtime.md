@@ -2031,8 +2031,10 @@ the leg index within the marker call itself.
 
 The source table at 80119FCC stores the same 339 pictures as 14-byte
 records. The last ends at 8011B256, followed by two alignment bytes.
-The initializer at 8011B39C copies 26 bytes each from 8011B258 and
-8011B274 onto the stack. The switch selects page origins directly.
+The initializer at 8011B39C copies 13 halfwords each from `ovl3PageX`
+at 8011B258 and `ovl3PageY` at 8011B274 onto the stack. Both tables
+start on word boundaries. The word at 8011B290 remains unidentified.
+The switch selects page origins directly.
 Those copies have no subsequent reads. Keep the layout records separate
 from the 18 image uploads when preparing a host renderer.
 
@@ -3731,9 +3733,12 @@ Page setup allocates 0x8100 bytes for the second transfer. The later
 transfer stores 16 colors directly in the object. Keep that inline
 array distinct from the two pointer slots.
 
-In overlay 4, the two rectangles at 800D1504 select 320 × 240 frames
+In overlay 4, `consoleFrameRects` at 800D1504 selects 320 × 240 frames
 starting at y = 256 and y = 0, respectively. The frame selector chooses
-one for `MoveImage` to (704, 0).
+one for `MoveImage` to (704, 0). The pointer at 800D1518 holds the
+allocated sample player. The console resets `purgeIndex`, `consoleFade`
+and `transitionStep` at 800D1520–800D1528. Keep the words at 800D1514,
+800D151C and 800D152C separate until their ownership is established.
 
 
 ## GPU diagnostics

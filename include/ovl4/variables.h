@@ -6,6 +6,10 @@
 #include "structs.h"
 
 extern Ovl4Context *D_800BCE60;
+extern Ovl4Player *samplePlayer;
+extern int purgeIndex;
+extern int consoleFade;
+extern int transitionStep;
 extern Ovl4Text *D_800D1544;
 
 #endif /* OVL4_VARIABLES_H */

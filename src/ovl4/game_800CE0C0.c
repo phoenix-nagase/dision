@@ -7,7 +7,7 @@
 #include "psyq/string.h"
 
 /* Used by this file alone; defined in another. */
-extern RECT D_800D1504[];
+extern RECT consoleFrameRects[2];
 
 void func_800CE0C0(int arg)
 {
@@ -234,7 +234,6 @@ typedef struct {
 } Ovl4State;
 #define STATE ((Ovl4State *)D_800D1544)
 
-extern int D_800D1520;
 extern char D_800D14F8[];
 extern void func_800CE218(u8 *s);
 extern void func_8002C6A8(void *, void (*)(s32));
@@ -256,11 +255,11 @@ int func_800CE808(ConsoleCommand *script, u8 **strings)
             func_800CE498(script);
             break;
         case 4:
-            if (func_800CE2E4(D_800D1520) != 0 || func_800CE2E4(++D_800D1520) != 0) {
+            if (func_800CE2E4(purgeIndex) != 0 || func_800CE2E4(++purgeIndex) != 0) {
                 STATE->pc++;
                 script++;
             } else {
-                D_800D1520++;
+                purgeIndex++;
             }
             break;
         case 5:
@@ -282,10 +281,9 @@ int func_800CE9B4(void)
     int v;
 
     v = CONTEXT->frame;
-    return MoveImage(&D_800D1504[v], 0x2C0, 0);
+    return MoveImage(&consoleFrameRects[v], 0x2C0, 0);
 }
 
-extern int D_800D1528;
 extern u32 transitionPages[];
 
 u_long *func_800CE9F4(u_long *ot, u_long *prim)
@@ -301,10 +299,10 @@ u_long *func_800CE9F4(u_long *ot, u_long *prim)
     int word;
     u_long *line;
 
-    x = D_800D1528;
+    x = transitionStep;
     if (x < 11) {
         h = 0xF0 - rsin((x << 10) / 10) * 0xF0 / 4096;
-        color = 0x808080 + (D_800D1528 << 19) + (D_800D1528 << 11) + (D_800D1528 << 3);
+        color = 0x808080 + (transitionStep << 19) + (transitionStep << 11) + (transitionStep << 3);
     } else {
         h = 1;
         w -= (x - 10) << h;
@@ -380,7 +378,6 @@ typedef struct {
 } Ovl4Buffers;
 
 extern Unk800BCE48 *D_800BCE48;
-extern int D_800D1524;
 extern ConsoleCommand consoleScript[157];
 extern u8 *consoleLines[];
 extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
@@ -417,9 +414,9 @@ int func_800CED74(void)
     uploadTim(overlayTim);
     if (*((u8 *)CONTEXT + 0x948) == 0)
         strcpy((char *)CONTEXT + 0x948, "Nemo");
-    D_800D1520 = 0;
-    D_800D1524 = 0;
-    D_800D1528 = 0;
+    purgeIndex = 0;
+    consoleFade = 0;
+    transitionStep = 0;
     for (i = 0; i < 5; i++)
         transitionPages[i] = (u32)GetTPage(2, 1, 0x2C0 + i * 0x40, 0) << 16;
     func_800CE9B4();
@@ -448,18 +445,18 @@ int func_800CEEFC(void)
     STATE->prim = func_800CE554(ctx->f8, st->prim, 4, 0x28, 0x808080);
     switch (D_800D1544->f0) {
     case 0:
-        D_800D1524 = 0;
-        D_800D1528 = 0;
+        consoleFade = 0;
+        transitionStep = 0;
         D_800D1544->f0 = 1;
         break;
     case 1:
         D_800D1548->cur = func_800CE9F4(CONTEXT->f8, D_800D1548->cur);
-        D_800D1524 = 0;
-        D_800D1528++;
+        consoleFade = 0;
+        transitionStep++;
         break;
     case 2:
-        D_800D1524 -= 0x88;
-        if (D_800D1524 < -0x1000)
+        consoleFade -= 0x88;
+        if (consoleFade < -0x1000)
             D_800D1544->f0 = 3;
         break;
     case 3:
@@ -467,42 +464,42 @@ int func_800CEEFC(void)
         D_800BCE48->f11 = 0;
         D_800BCE48->f12 = 0;
         D_800BCE48->f0 |= 8;
-        D_800D1524 = -0x1000;
+        consoleFade = -0x1000;
         D_800D1544->f0 = 4;
         break;
     case 4:
-        D_800D1524 = -0x1000;
+        consoleFade = -0x1000;
         D_800D1544->f0 = 5;
         break;
     case 5:
         func_800CE808(consoleScript, consoleLines);
-        D_800D1524 = -0x1000;
+        consoleFade = -0x1000;
         D_800D1544->f0 = 6;
         D_800D1544->f452 = 1;
         break;
     case 6:
         D_800D1544->f452 = 1;
-        D_800D1524 += 0x2A;
-        if (D_800D1524 >= 0) {
-            D_800D1524 = 0;
+        consoleFade += 0x2A;
+        if (consoleFade >= 0) {
+            consoleFade = 0;
             D_800D1544->f0 = 7;
         }
         break;
     case 7:
         if (func_800CE808(consoleScript, consoleLines))
             D_800D1544->f0 = 8;
-        D_800D1524 = 0;
+        consoleFade = 0;
         break;
     case 8:
         D_800D1544->f452 = 1;
-        D_800D1524 -= 0x2A;
-        if (D_800D1524 < -0xFFF) {
-            D_800D1524 = -0x1000;
+        consoleFade -= 0x2A;
+        if (consoleFade < -0xFFF) {
+            consoleFade = -0x1000;
             D_800D1544->f0 = 9;
         }
         break;
     case 9:
-        D_800D1524 = -0x1000;
+        consoleFade = -0x1000;
         D_800D1544->f0 = 10;
         break;
     case 10:
@@ -514,12 +511,12 @@ int func_800CEEFC(void)
         D_800BCE48->f11 = 0;
         D_800BCE48->f12 = 0;
         D_800BCE48->f0 |= 9;
-        D_800D1524 = -0x1000;
+        consoleFade = -0x1000;
         D_800D1544->f0 = 11;
         break;
     case 11:
         return CONTEXT->f3A0 | 0x60000000;
     }
-    STATE->prim = func_80093B2C(CONTEXT->ot, STATE->prim, (u_long *)rect, D_800D1524);
+    STATE->prim = func_80093B2C(CONTEXT->ot, STATE->prim, (u_long *)rect, consoleFade);
     return 0;
 }
