@@ -3010,7 +3010,7 @@ void initResultsList(void)
         }
     }
     D_80112DBC->f3F = D_80112DBC->f3C - 1;
-    func_800ED000(*(int *)(D_80112DC4[0x77] + func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
+    func_800ED000(*(int *)(D_80112DC4[0x77] + selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
     D_80112DDC[1] += 1;
     func_800DECA8(2, 0x11);
     func_800DECA8(2, 0x12);
@@ -3036,7 +3036,7 @@ void stepResultsList(void)
     int t;
 
     r = (Unk800BCE60_95C *)(D_800BCE60 + 0x95C);
-    code = func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]);
+    code = selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
     func_800F33D0(0x80, 0x80, 0x80);
@@ -3107,7 +3107,7 @@ void stepResultsList(void)
             D_80112DBC->f3F++;
             func_8002DB4C(0x3D);
             OVL2_F5C[0x34] = 1;
-            code = func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]);
+            code = selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]);
             func_800ED000(((int *)D_80112DC4[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
     } else if (OVL2_CX->f130 & 4) {
@@ -3115,7 +3115,7 @@ void stepResultsList(void)
             D_80112DBC->f3F--;
             func_8002DB4C(0x3D);
             OVL2_F5C[0x34] = 2;
-            code = func_800FB2A0(D_80112DBC->f0[D_80112DBC->f3F]);
+            code = selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]);
             func_800ED000(((int *)D_80112DC4[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
     } else if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {

@@ -4117,3 +4117,17 @@ brightens from tick 180 before playback and fades during index zero.
 Each sprite consumes seven packet words. The two-word page command goes
 on the ordering table last so it executes first. The frame driver polls
 the stream before incrementing the local timer and checking the stop flag.
+
+## Overlay 2 stage groups
+
+`selectMenuStageGroup` at 800FB2A0 maps stage IDs to a four-way index
+used by results and the ground cue table. Stage zero also writes 1 to
+the word at offset 0x80 of the menu state. The setup caller stores the
+return value for every stage. Other callers use the result directly.
+
+| Group | Stage IDs (decimal) |
+|---|---|
+| 0 | 1–19 and values outside 0–58 |
+| 1 | 0, 20–34, 54 |
+| 2 | 40–44, 49–53, 55–56 |
+| 3 | 35–39, 45–48, 57–58 |
