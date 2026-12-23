@@ -90,6 +90,9 @@ void cdReadDmaComplete(void)
     }
 }
 
+const char D_8002502C[] = "CdRead: Shell open...\n";
+const char D_80025044[] = "CdRead: retry...\n";
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_cdread", func_800A5910);
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_cdread", CdReadBreak);
