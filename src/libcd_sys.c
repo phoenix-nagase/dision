@@ -9,35 +9,28 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-extern int D_801931B4;   /* CD_cbready */
-extern int D_801931B0;   /* CD_cbsync */
-extern unsigned char D_801931CD;   /* CD_com */
 int CD_datasync(int mode);
-extern int D_801931B8;   /* CD_debug */
 void CD_flush(void);
 int CD_getsector(int a0, int a1);
 int CD_getsector2(int a0, int a1);   /* CD_getsector */
-extern unsigned char D_801931CC;   /* CD_mode */
-extern unsigned char D_801931C8;   /* CD_pos */
 int CD_ready(int mode, unsigned char *result);
-extern WordByte D_801931BC;   /* CD_status */
 int CD_sync(int mode, unsigned char *result);
 int CD_vol(unsigned char *a);
 
 int CdStatus(void) {
-    return D_801931BC.byte;
+    return cdDriveStatus.byte;
 }
 
 int CdMode(void) {
-    return D_801931CC;
+    return cdLastMode;
 }
 
 int CdLastCom(void) {
-    return D_801931CD;
+    return cdLastCommand;
 }
 
 CdlLOC *CdLastPos(void) {
-    return (CdlLOC *)&D_801931C8;
+    return &cdLastPosition;
 }
 
 void CD_initintr(void);
@@ -64,9 +57,9 @@ void CdFlush(void) {
 }
 
 int CdSetDebug(int value) {
-    int previous = D_801931B8;
+    int previous = cdDebugLevel;
 
-    D_801931B8 = value;
+    cdDebugLevel = value;
     return previous;
 }
 
@@ -137,17 +130,17 @@ int CdReady(int mode, u_char *result) {
 }
 
 CdlCB CdSyncCallback(CdlCB value) {
-    int previous = D_801931B0;
+    CdlCB previous = cdSyncHandler;
 
-    D_801931B0 = (int)value;
-    return (CdlCB)previous;
+    cdSyncHandler = value;
+    return previous;
 }
 
 CdlCB CdReadyCallback(CdlCB value) {
-    int previous = D_801931B4;
+    CdlCB previous = cdReadyHandler;
 
-    D_801931B4 = (int)value;
-    return (CdlCB)previous;
+    cdReadyHandler = value;
+    return previous;
 }
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_sys", CdControl);

@@ -10,7 +10,6 @@
 extern int CD_init(void);
 extern int CD_initvol(void);
 
-extern int D_801931B0, D_801931B4;
 extern CdlCB cdReadCompletion;
 extern int cdReadModeFlags;
 int tryCdInit(void);
@@ -29,8 +28,8 @@ int CdInit(void)
             return 0;
         }
     }
-    D_801931B0 = (int)func_80129524;
-    D_801931B4 = (int)func_8012954C;
+    cdSyncHandler = func_80129524;
+    cdReadyHandler = func_8012954C;
     cdReadCompletion = func_80129574;
     cdReadModeFlags = 0;
     return 1;

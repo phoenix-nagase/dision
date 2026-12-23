@@ -30,7 +30,13 @@ class TrackerTest(unittest.TestCase):
         self.assertEqual(data["ace3/actor_shuffle"], 10)
         for unit in ("menu_icons", "picture_catalog", "picture_copy"):
             self.assertEqual(data["ovl2/" + unit], 1560)
-        self.assertEqual(cats["nonasset"]["total_data"], 489364)
+        # The two CD state units end in adjacent mode and command bytes.
+        # Their trailing two bytes per image are linker alignment.
+        for program in ("main", "ace3"):
+            self.assertEqual(data[program + "/cd_state"], 30)
+            self.assertEqual(bss[program + "/gpu_clear"], 36)
+            self.assertEqual(bss[program + "/gpu_restore"], 16)
+        self.assertEqual(cats["nonasset"]["total_data"], 489360)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])

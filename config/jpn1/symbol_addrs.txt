@@ -330,6 +330,8 @@ soundTickMode = 0x801946F8; // size:0x8
 soundTickCallbacks = 0x80194700; // size:0x8
 soundTickFlags = 0x80194708; // size:0x4
 dmaHandlers = 0x8019467C; // size:0x20
+gpuClearPacket = 0x801C9D00;
+gpuRestorePacket = 0x801C9D28;
 gpuControlBytes = 0x801C9D48;
 gpuEnv = 0x80192F28;
 gpuTypeWidths = 0x80192FA8;
@@ -553,3 +555,14 @@ cdEndResult = 0x801CB680; // size:0x8
 cdTimeoutFrame = 0x801CB688; // size:0x4
 cdTimeoutPolls = 0x801CB68C; // size:0x4
 cdTimeoutCaller = 0x801CB690; // size:0x4
+
+// Drive status and callback slots
+cdSyncHandler = 0x801931B0;
+cdReadyHandler = 0x801931B4;
+cdDebugLevel = 0x801931B8;
+cdDriveStatus = 0x801931BC;
+cdStatusExtra = 0x801931C0;
+cdLidOpenCount = 0x801931C4;
+cdLastPosition = 0x801931C8;
+cdLastMode = 0x801931CC;
+cdLastCommand = 0x801931CD;

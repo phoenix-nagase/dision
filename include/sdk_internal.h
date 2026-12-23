@@ -16,6 +16,20 @@ typedef union {
     unsigned char byte;
 } WordByte;
 
+extern CdlCB cdSyncHandler;
+extern CdlCB cdReadyHandler;
+extern int cdDebugLevel;
+extern WordByte cdDriveStatus;
+extern int cdStatusExtra;
+extern int cdLidOpenCount;
+extern CdlLOC cdLastPosition;
+extern u8 cdLastMode;
+extern u8 cdLastCommand;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(CdlLOC) == 4, "CD location transfer");
+#endif
+
 /* Four bytes read one at a time (an unaligned little-endian word). */
 typedef struct {
     unsigned char b[4];

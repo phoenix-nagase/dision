@@ -10,7 +10,6 @@
 extern int CD_init(void);
 extern int CD_initvol(void);
 
-extern int D_800B625C, D_800B6260;
 extern CdlCB cdReadCompletion;
 extern int cdReadModeFlags;
 int tryCdInit(void);
@@ -29,8 +28,8 @@ int CdInit(void)
             return 0;
         }
     }
-    D_800B625C = (int)func_800A2E24;
-    D_800B6260 = (int)func_800A2E4C;
+    cdSyncHandler = func_800A2E24;
+    cdReadyHandler = func_800A2E4C;
     cdReadCompletion = func_800A2E74;
     cdReadModeFlags = 0;
     return 1;

@@ -2,20 +2,20 @@
 "measures": {
 "total_code": 977920,
 "matched_code": 886104,
-"total_data": 1230077,
-"matched_data": 463669,
+"total_data": 1230073,
+"matched_data": 463833,
 "total_functions": 3049,
 "matched_functions": 2780,
 "complete_code": 107840,
-"complete_data": 140664,
-"total_units": 551,
-"complete_units": 338,
+"complete_data": 140828,
+"total_units": 562,
+"complete_units": 344,
 "fuzzy_match_percent": 90.61109293193718,
 "matched_code_percent": 90.61109293193718,
-"matched_data_percent": 37.69430694176056,
+"matched_data_percent": 37.707762059650115,
 "matched_functions_percent": 91.17743522466382,
 "complete_code_percent": 11.027486910994764,
-"complete_data_percent": 11.435381687487856
+"complete_data_percent": 11.448751415566393
 },
 "units": [
 {
@@ -505,6 +505,43 @@
 }
 },
 {
+"name": "main/cd_state",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 30,
+"matched_data": 30,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 30,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 30,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/cd_state.c"
+}
+},
+{
 "name": "main/console_buffer",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -774,6 +811,43 @@
 }
 },
 {
+"name": "main/gpu_clear",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 36,
+"matched_data": 36,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 36,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 36,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/gpu_clear.c"
+}
+},
+{
 "name": "main/gpu_control",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -993,6 +1067,43 @@
 "main"
 ],
 "source_path": "src/gpu_queue.c"
+}
+},
+{
+"name": "main/gpu_restore",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 16,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"source_path": "src/gpu_restore.c"
 }
 },
 {
@@ -8131,7 +8242,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 44,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -8147,7 +8258,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 44,
+"size": 8,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/731D0.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -8865,6 +9013,43 @@
 }
 },
 {
+"name": "main/data/after_gpu_clear.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
 "name": "main/data/after_gpu_control.bss",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -8888,6 +9073,43 @@
 {
 "name": ".bss",
 "size": 8,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "main",
+"progress_categories": [
+"main"
+],
+"auto_generated": true
+}
+},
+{
+"name": "main/data/after_gpu_restore.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 16,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -9443,43 +9665,6 @@
 {
 "name": ".bss",
 "size": 8,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "main",
-"progress_categories": [
-"main"
-],
-"auto_generated": true
-}
-},
-{
-"name": "main/data/sdk_bss.bss",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 72,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".bss",
-"size": 72,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -10125,6 +10310,43 @@
 "ace3"
 ],
 "source_path": "src/ace3/cd_setloc.c"
+}
+},
+{
+"name": "ace3/cd_state",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 30,
+"matched_data": 30,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 30,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 30,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/cd_state.c"
 }
 },
 {
@@ -21416,6 +21638,43 @@
 }
 },
 {
+"name": "ace3/gpu_clear",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 36,
+"matched_data": 36,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 36,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 36,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/gpu_clear.c"
+}
+},
+{
 "name": "ace3/gpu_control",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -21672,6 +21931,43 @@
 "ace3"
 ],
 "source_path": "src/ace3/gpu_queue.c"
+}
+},
+{
+"name": "ace3/gpu_restore",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 16,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".bss",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"source_path": "src/ace3/gpu_restore.c"
 }
 },
 {
@@ -31371,7 +31667,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 44,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -31387,7 +31683,44 @@
 "sections": [
 {
 "name": ".data",
-"size": 44,
+"size": 8,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/A627C.data",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -32179,6 +32512,43 @@
 }
 },
 {
+"name": "ace3/data/after_gpu_clear.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 4,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
 "name": "ace3/data/after_gpu_control.bss",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -32253,13 +32623,13 @@
 }
 },
 {
-"name": "ace3/data/after_iso_cache.bss",
+"name": "ace3/data/after_gpu_restore.bss",
 "measures": {
 "fuzzy_match_percent": 100.0,
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 88,
+"total_data": 16,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -32275,7 +32645,44 @@
 "sections": [
 {
 "name": ".bss",
-"size": 88,
+"size": 16,
+"fuzzy_match_percent": 0.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": false,
+"module_name": "ace3",
+"progress_categories": [
+"ace3"
+],
+"auto_generated": true
+}
+},
+{
+"name": "ace3/data/after_iso_cache.bss",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 0,
+"matched_data_percent": 0.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 0,
+"complete_data_percent": 0.0,
+"total_units": 1,
+"complete_units": 0
+},
+"sections": [
+{
+"name": ".bss",
+"size": 16,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -44458,20 +44865,20 @@
 "measures": {
 "total_code": 77772,
 "matched_code": 56188,
-"total_data": 637891,
-"matched_data": 245719,
+"total_data": 637889,
+"matched_data": 245801,
 "total_functions": 367,
 "matched_functions": 299,
 "complete_code": 30340,
-"complete_data": 31051,
-"total_units": 185,
-"complete_units": 124,
+"complete_data": 31133,
+"total_units": 190,
+"complete_units": 127,
 "fuzzy_match_percent": 72.24708121174716,
 "matched_code_percent": 72.24708121174716,
-"matched_data_percent": 38.52053093710367,
+"matched_data_percent": 38.533506613219544,
 "matched_functions_percent": 81.47138964577657,
 "complete_code_percent": 39.01146942344288,
-"complete_data_percent": 4.867759538855385
+"complete_data_percent": 4.880629702032799
 }
 },
 {
@@ -44480,20 +44887,20 @@
 "measures": {
 "total_code": 566916,
 "matched_code": 507624,
-"total_data": 202188,
-"matched_data": 192552,
+"total_data": 202186,
+"matched_data": 192634,
 "total_functions": 1726,
 "matched_functions": 1537,
 "complete_code": 48876,
-"complete_data": 88747,
-"total_units": 266,
-"complete_units": 162,
+"complete_data": 88829,
+"total_units": 272,
+"complete_units": 165,
 "fuzzy_match_percent": 89.54130770696187,
 "matched_code_percent": 89.54130770696187,
-"matched_data_percent": 95.23413852454152,
+"matched_data_percent": 95.27563728448062,
 "matched_functions_percent": 89.04982618771727,
 "complete_code_percent": 8.621383062040938,
-"complete_data_percent": 43.89330721902388
+"complete_data_percent": 43.93429812153166
 }
 },
 {

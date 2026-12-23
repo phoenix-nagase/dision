@@ -372,6 +372,8 @@ segments:
       - [0xA61CC, data]
       - [0xA61D4, .data, cd_setloc]
       - [0xA6254, data]
+      - [0xA625C, .data, cd_state]
+      - [0xA627C, data]
       - [0xA6280, .data, cd_command_tables]
       - [0xA6520, .data, cd_ports]
       - [0xA6538, data]
@@ -474,6 +476,10 @@ segments:
       - {start: 0xACE40, type: bss, vram: 0x800C7EE4, name: after_cd_timeout}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}
       - {start: 0xACE40, type: bss, vram: 0x800CA2F8, name: after_iso_cache}
+      - {start: 0xACE40, type: .bss, vram: 0x800CA308, name: gpu_clear}
+      - {start: 0xACE40, type: bss, vram: 0x800CA32C, name: after_gpu_clear}
+      - {start: 0xACE40, type: .bss, vram: 0x800CA330, name: gpu_restore}
+      - {start: 0xACE40, type: bss, vram: 0x800CA340, name: after_gpu_restore}
       - {start: 0xACE40, type: .bss, vram: 0x800CA350, name: gpu_control}
       - {start: 0xACE40, type: bss, vram: 0x800CA450, name: after_gpu_control}
       - {start: 0xACE40, type: .bss, vram: 0x800CA458, name: gpu_queue}
