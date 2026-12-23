@@ -268,7 +268,7 @@ segments:
       - {start: 0x74F88, type: .bss, vram: 0x801CB670, name: cd_results}
       - {start: 0x74F88, type: bss, vram: 0x801CB694, name: after_cd_timeout}
       - {start: 0x74F88, type: .bss, vram: 0x801CB6A8, name: iso_cache}
-      - {start: 0x74F88, type: bss, vram: 0x801CDAA8, name: after_iso_cache}
+      - {start: 0x74F88, type: .bss, vram: 0x801CDAA8, name: midi_callbacks}
       - {start: 0x74F88, type: .bss, vram: 0x801CDB3C, name: sequence_state}
       - {start: 0x74F88, type: .bss, vram: 0x801CDB48, name: sound_rows}
       - {start: 0x74F88, type: .bss, vram: 0x801CE3C8, name: sequence_limits}
