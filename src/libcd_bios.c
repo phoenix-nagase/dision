@@ -7,14 +7,10 @@
 #include "psyq/stdio.h"
 #include "sdk_internal.h"
 
-extern int D_801931B4;   /* CD_cbready */
-extern int D_801931B0;   /* CD_cbsync */
 int CD_getsector(int a0, int a1);
 void CD_initintr(void);
 int CD_initvol(void);
 void CD_set_test_parmnum(int value);
-extern WordByte D_801931BC;   /* CD_status */
-extern int D_801931C0;   /* CD_status1 */
 int CD_vol(unsigned char *a);
 void func_8012B3D0(void);   /* callback */
 extern volatile unsigned int *D_80193484;   /* cd_com_delay_reg */
@@ -32,9 +28,6 @@ extern char cdSyncResult[8];   /* cd_result_sync */
 extern volatile unsigned int *D_801934A8;   /* cd_rom_delay_reg */
 extern volatile unsigned short *D_80193488;   /* cd_spu_regs */
 extern int cdParameterCount[32];
-extern int D_801931B8;
-extern int D_801931C4;
-extern unsigned char D_801931CD;
 extern char cdEndResult[8];
 extern int cdAckHasStatus[32], cdWaitsForCompletion[32];
 extern char *cdCommandNames[32];
@@ -78,18 +71,18 @@ int cdGetInterrupt(void)
     *D_80193480 = 7;
     *D_8019347C = 7;
 
-    if (intr != 3 || cdAckHasStatus[D_801931CD]) {
-        if (!(D_801931BC.word & 0x10) && (data[0] & 0x10))
-            D_801931C4++;
-        D_801931BC.word = data[0];
-        D_801931C0 = data[1];
-        error = D_801931BC.word & 0x1d;
+    if (intr != 3 || cdAckHasStatus[cdLastCommand]) {
+        if (!(cdDriveStatus.word & 0x10) && (data[0] & 0x10))
+            cdLidOpenCount++;
+        cdDriveStatus.word = data[0];
+        cdStatusExtra = data[1];
+        error = cdDriveStatus.word & 0x1d;
     }
     if (intr == 5) {
-        if (D_801931B8 > 0)
+        if (cdDebugLevel > 0)
             printf("DiskError: ");
-        if (D_801931B8 > 0)
-            printf("com=%s,code=(%02x:%02x)\n", cdCommandNames[D_801931CD], D_801931BC.word, D_801931C0);
+        if (cdDebugLevel > 0)
+            printf("com=%s,code=(%02x:%02x)\n", cdCommandNames[cdLastCommand], cdDriveStatus.word, cdStatusExtra);
     }
     switch (intr) {
     case 3:
@@ -98,7 +91,7 @@ int cdGetInterrupt(void)
             copyResult(cdSyncResult, data);
             return 2;
         }
-        if (cdWaitsForCompletion[D_801931CD]) {
+        if (cdWaitsForCompletion[cdLastCommand]) {
             D_8019348C[0] = 3;
             copyResult(cdSyncResult, data);
             return 1;
@@ -145,7 +138,7 @@ static inline int cdReportTimeout(const char **caller, char **commands,
     sync = intr[0];
     ready = intr[1];
     readyName = interrupts[ready];
-    printf(cdTimeoutState, *caller, commands[D_801931CD], interrupts[sync], readyName);
+    printf(cdTimeoutState, *caller, commands[cdLastCommand], interrupts[sync], readyName);
     CD_flush();
     return -1;
 }
@@ -216,10 +209,10 @@ int CD_initvol(void)
 }
 
 void CD_initintr(void) {
-    D_801931B4 = 0;
-    D_801931B0 = 0;
-    D_801931C0 = 0;
-    D_801931BC.word = 0;
+    cdReadyHandler = 0;
+    cdSyncHandler = 0;
+    cdStatusExtra = 0;
+    cdDriveStatus.word = 0;
     ResetCallback();
     InterruptCallback(2, func_8012B3D0);
 }
@@ -322,21 +315,21 @@ void func_8012B3D0(void)
         }
 
         if (result & 4) {
-            if (D_801931B4 != 0) {
-                ((void (*)(unsigned char, char *))D_801931B4)(
-                    *p, cdReadyResult);
+            if (cdReadyHandler != 0) {
+                cdReadyHandler(
+                    *p, (u_char *)cdReadyResult);
             }
         }
 
         if (!(result & 2)) {
             continue;
         }
-        if (D_801931B0 == 0) {
+        if (cdSyncHandler == 0) {
             continue;
         }
 
-        ((void (*)(unsigned char, char *))D_801931B0)(
-            *prev, cdSyncResult);
+        cdSyncHandler(
+            *prev, (u_char *)cdSyncResult);
     }
 
     *D_80193474 = status;

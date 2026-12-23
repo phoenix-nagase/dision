@@ -3366,3 +3366,18 @@ one of two overrides or falls back to the object's normal parameters.
 At 80045148, maxAxisAngle uses the greater absolute X or Y value
 as the first argument to angleAtan2, keeps Z signed and returns
 the absolute result. The neighboring routine uses radial distance.
+
+## CD drive state and GPU clear packets
+
+The CD state starts at 801931B0 in the boot program and 800B625C in
+the resident program. The sync and ready slots hold independent callbacks.
+Each setter returns the previous handler. Preserve native function pointers
+when adapting these slots for a host. The interrupt path counts a lid opening
+when status bit 0x10 rises. Repeated samples with the bit set do not increment
+the counter. CdLastPos returns a pointer into this state, initially pointing
+at the four bytes 02 00 00 00. Mode and command follow as separate bytes.
+
+The clear routines at 80127338 and 800A972C build packets at 801C9D00
+and 800CA308 respectively. Each reserves a tag and up to eight command
+words. A separate four-word packet at offset 0x28 restores the drawing
+area and offset. The intervening word has no established owner.

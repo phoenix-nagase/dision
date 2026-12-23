@@ -1179,6 +1179,8 @@ queueDecimal = 0x800276C8; // type:func
 D_800253E0 = 0x800253E0; // force_not_migration:True
 D_800253F0 = 0x800253F0; // force_not_migration:True
 dmaHandlers = 0x800B6188; // size:0x20
+gpuClearPacket = 0x800CA308;
+gpuRestorePacket = 0x800CA330;
 gpuControlBytes = 0x800CA350;
 gpuEnv = 0x800BB964;
 gpuTypeWidths = 0x800BB9E4;
@@ -1851,3 +1853,14 @@ tmdNormals = 0x800CBC60; // size:0x4
 tmdPrimitives = 0x800CBC64; // size:0x4
 tmdPrimitiveCount = 0x800CBC68; // size:0x4
 maxAxisAngle = 0x80045148; // type:func
+
+// Drive status and callback slots
+cdSyncHandler = 0x800B625C;
+cdReadyHandler = 0x800B6260;
+cdDebugLevel = 0x800B6264;
+cdDriveStatus = 0x800B6268;
+cdStatusExtra = 0x800B626C;
+cdLidOpenCount = 0x800B6270;
+cdLastPosition = 0x800B6274;
+cdLastMode = 0x800B6278;
+cdLastCommand = 0x800B6279;

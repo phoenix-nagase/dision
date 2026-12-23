@@ -18,7 +18,6 @@ extern CdIsoCache cdIsoCache;
 extern CdIsoDir isoDirId[128];
 extern u_long isoSector[512];
 extern int D_801934D8; /* cached directory number */
-extern int D_801931B8;
 int isoReadSectors(int sectors, int start, u_long *dest);   /* cd_read */
 int strncmp(signed char *a, signed char *b, int n);
 
@@ -56,11 +55,11 @@ int isoLoadDirectory(int dir)
     if (dir == D_801934D8)
         return 1;
     if (isoReadSectors(1, (isoDirId + dir - 1)->extent, isoSector) != 1) {
-        if (D_801931B8 > 0)
+        if (cdDebugLevel > 0)
             printf("CD_cachefile: dir not found\n");
         return -1;
     }
-    if (D_801931B8 > 1)
+    if (cdDebugLevel > 1)
         printf("CD_cachefile: searching...\n");
     p = (u8 *)isoSector;
     i = 0;
@@ -83,7 +82,7 @@ int isoLoadDirectory(int dir)
             cdIsoCache.files[i].name[((IsoDirRec *)p)->name_len] = 0;
             break;
         }
-        if (D_801931B8 > 1)
+        if (cdDebugLevel > 1)
             printf("\t(%02x:%02x:%02x) %8d %s\n", cdIsoCache.files[i].pos.minute, cdIsoCache.files[i].pos.second,
                    cdIsoCache.files[i].pos.sector, cdIsoCache.files[i].size, cdIsoCache.files[i].name);
         p += *p;
@@ -94,7 +93,7 @@ int isoLoadDirectory(int dir)
     D_801934D8 = dir;
     if (i < 64)
         cdIsoCache.files[i].name[0] = 0;
-    if (D_801931B8 > 1)
+    if (cdDebugLevel > 1)
         printf("CD_cachefile: %d files found\n", i);
     return 1;
 }
