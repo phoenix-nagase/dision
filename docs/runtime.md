@@ -188,6 +188,18 @@ without interpreting the fields. Command 3 assumes texture mode 0 or 1.
 
 For each embedded list the script lengths in commands are 215, 27, 6, 18, 12, 61, 43 and 43. The eighth terminator ends 10596 bytes from the list base. The next 12 bytes are zero. Their ownership is uncertain. Check the final terminator and each offset before decoding a list from an external disc.
 
+## Overlay 2 numeric fields
+
+The results list derives hundredths from a 30 Hz counter. The audio
+display uses 60 Hz. Both truncate the fractional part. The save clock
+instead clamps the frame count to 0 through 107999999 and displays
+whole seconds up to 999 hours. It uses a separate format at 800CCDDC
+even though the results list uses the same hour pattern at 800CC828.
+
+Overlays 1 and 2 call the resident `sprintf` at 800AE8F8 for the card
+device pattern and save clock. The device format in overlay 2 is
+followed by a nonzero byte at 800CCE1B whose purpose is unknown.
+
 ## Boot sound banks
 
 The boot program tracks 16 VAB slots. The byte states at `0x801CEBF8` are

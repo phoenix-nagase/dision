@@ -25,7 +25,6 @@ extern s32 func_8002DB4C(s32);
 extern void D_8009B904(s32 result);
 extern int func_800AD808(int);
 extern char *strcpy(char *, const char *);
-extern s32 func_800AE8F8(char *, char *, ...);
 extern s32 func_800AF3E8(s32, s32, s32);
 extern void func_800AFD08(void *, int);
 extern u8 *sortMissionRanks(u8 *);

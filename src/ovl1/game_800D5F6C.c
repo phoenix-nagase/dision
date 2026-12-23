@@ -179,7 +179,7 @@ s32 func_800D64C4(s32 arg0)
     }
     n = 0;
     D_800DDA48->f54[arg0] = 15;
-    func_800AE8F8(name, "bu%1d0:*.*", arg0);
+    sprintf(name, "bu%1d0:*.*", arg0);
     if (firstfile(name, &ent) != 0) {
         do {
             strcpy(D_800DDA48->f5C[arg0][n], ent.name);

@@ -907,3 +907,4 @@ DecDCToutCallback = 0x800ACB34; // type:func absolute:True
 DecDCTvlcBuild = 0x800AD2A8; // type:func absolute:True
 printf = 0x800ADFB8; // type:func absolute:True
 selectMenuStageGroup = 0x800FB2A0; // type:func
+sprintf = 0x800AE8F8; // type:func absolute:True

@@ -1829,7 +1829,7 @@ char *formatSaveTime(u8 arg0)
     if (t < 0) {
         t = 0;
     }
-    func_800AE8F8(saveClock, "%3d:%2d:%2d", t / (30 * 60 * 60), t / (30 * 60) % 60, t / 30 % 60);
+    sprintf(saveClock, "%3d:%2d:%2d", t / (30 * 60 * 60), t / (30 * 60) % 60, t / 30 % 60);
     for (i = 0; i < 12; i++) {
         if (saveClock[i] == ' ') {
             saveClock[i] = '0';
