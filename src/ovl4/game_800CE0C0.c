@@ -9,17 +9,17 @@
 /* Used by this file alone; defined in another. */
 extern RECT consoleFrameRects[2];
 
-void func_800CE0C0(int arg)
+void handleConsoleControl(int arg)
 {
     switch (arg) {
     case 13:
-        func_800CDFDC();
+        consoleCarriageReturn();
         break;
     case 10:
-        func_800CDF88();
+        advanceConsoleLine();
         break;
     case 8:
-        func_800CE040();
+        consoleBackspace();
         break;
     case 1:
         D_800D1544->f452 = 1;
@@ -32,14 +32,14 @@ void func_800CE0C0(int arg)
 
 extern s32 func_8002DBE0(s32);
 
-void func_800CE154(int arg)
+void writeConsoleChar(int arg)
 {
     u8 column;
     Ovl4Text *p;
     int row;
 
     if (arg < 0x20) {
-        func_800CE0C0(arg);
+        handleConsoleControl(arg);
         if (arg != 0)
             func_8002DBE0(0x3F);
     } else {
@@ -49,13 +49,13 @@ void func_800CE154(int arg)
         column = D_800D1544->column + 1;
         D_800D1544->column = column;
         if (column >= 44)
-            func_800CDF88();
+            advanceConsoleLine();
         D_800D1544->f453 = 0;
         func_8002DBE0(0x3F);
     }
 }
 
-void func_800CE218(u8 *s)
+void writeConsoleString(u8 *s)
 {
     int c;
     u8 column;
@@ -64,13 +64,13 @@ void func_800CE218(u8 *s)
     if (c != 0) {
         do {
             if (c < 0x20) {
-                func_800CE0C0(c);
+                handleConsoleControl(c);
             } else {
                 D_800D1544->text.cells[D_800D1544->row * 44 + D_800D1544->column] = c;
                 column = D_800D1544->column + 1;
                 D_800D1544->column = column;
                 if (column >= 44)
-                    func_800CDF88();
+                    advanceConsoleLine();
             }
             c = *s++;
         } while (c != 0);
@@ -80,7 +80,7 @@ void func_800CE218(u8 *s)
 
 extern char *purgeNames[];
 
-int func_800CE2E4(int arg)
+int writeConsolePurgeLine(int arg)
 {
     char buf[256] = "\n";
     u8 *s;
@@ -103,13 +103,13 @@ int func_800CE2E4(int arg)
     if (c != 0) {
         do {
             if (c < 0x20) {
-                func_800CE0C0(c);
+                handleConsoleControl(c);
             } else {
                 D_800D1544->text.cells[D_800D1544->row * 44 + D_800D1544->column] = c;
                 column = D_800D1544->column + 1;
                 D_800D1544->column = column;
                 if (column >= 44)
-                    func_800CDF88();
+                    advanceConsoleLine();
             }
             c = *s++;
         } while (c != 0);
@@ -132,7 +132,7 @@ typedef struct {
 _Static_assert(sizeof(ConsoleCommand) == 4, "console command stride");
 #endif
 
-void func_800CE498(ConsoleCommand *script)
+void writeConsolePlayerNameChar(ConsoleCommand *script)
 {
     u8 column;
     Ovl4Text *p;
@@ -151,7 +151,7 @@ void func_800CE498(ConsoleCommand *script)
         column = D_800D1544->column + 1;
         D_800D1544->column = column;
         if (column >= 44)
-            func_800CDF88();
+            advanceConsoleLine();
         D_800D1544->f453 = 0;
         func_8002DBE0(0x3F);
     }
@@ -161,7 +161,7 @@ void func_800CE498(ConsoleCommand *script)
 #define ADD_TPAGE(ot, tp, prim) \
     ((tp) = (DR_TPAGE *)(prim), setlen(tp, 1), (tp)->code[0] = 0xE1000006, addPrim(ot, tp))
 
-u_long *func_800CE554(u_long *ot, u_long *prim, int x, int y, int color)
+u_long *drawConsoleText(u_long *ot, u_long *prim, int x, int y, int color)
 {
     u8 *text;
     int px, py;
@@ -235,10 +235,10 @@ typedef struct {
 #define STATE ((Ovl4State *)D_800D1544)
 
 extern Track consoleTrack;
-extern void func_800CE218(u8 *s);
+extern void writeConsoleString(u8 *s);
 extern void func_8002C6A8(void *, void (*)(s32));
 
-int func_800CE808(ConsoleCommand *script, u8 **strings)
+int stepConsoleScript(ConsoleCommand *script, u8 **strings)
 {
     if (STATE->wait == 0 || --STATE->wait == 0) {
         script += STATE->pc;
@@ -246,16 +246,16 @@ int func_800CE808(ConsoleCommand *script, u8 **strings)
         case 0:
             return 1;
         case 1:
-            func_800CE154(script->character);
+            writeConsoleChar(script->character);
             break;
         case 2:
-            func_800CE218(strings[script->index]);
+            writeConsoleString(strings[script->index]);
             break;
         case 3:
-            func_800CE498(script);
+            writeConsolePlayerNameChar(script);
             break;
         case 4:
-            if (func_800CE2E4(purgeIndex) != 0 || func_800CE2E4(++purgeIndex) != 0) {
+            if (writeConsolePurgeLine(purgeIndex) != 0 || writeConsolePurgeLine(++purgeIndex) != 0) {
                 STATE->pc++;
                 script++;
             } else {
@@ -276,7 +276,7 @@ int func_800CE808(ConsoleCommand *script, u8 **strings)
     return 0;
 }
 
-int func_800CE9B4(void)
+int captureConsoleFrame(void)
 {
     int v;
 
@@ -286,7 +286,7 @@ int func_800CE9B4(void)
 
 extern u32 transitionPages[];
 
-u_long *func_800CE9F4(u_long *ot, u_long *prim)
+u_long *drawConsoleTransition(u_long *ot, u_long *prim)
 {
     int w = 0x20;
     int h;
@@ -380,7 +380,7 @@ typedef struct {
 extern Unk800BCE48 *D_800BCE48;
 extern ConsoleCommand consoleScript[157];
 extern u8 *consoleLines[];
-extern u_long *func_800CE554(u_long *, u_long *, int, int, int);
+extern u_long *drawConsoleText(u_long *, u_long *, int, int, int);
 extern u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3);
 
 u32 transitionPages[5] = {0};
@@ -388,10 +388,10 @@ Ovl4Text *D_800D1544 = 0;
 Ovl4Buffers *D_800D1548 = 0;
 extern u_long overlayTim[];
 extern void *func_80027410(int);
-extern void func_800CDEFC(void);
+extern void clearConsoleText(void);
 extern char *strcpy(char *, const char *);
 
-int func_800CED74(void)
+int initConsoleScene(void)
 {
     int i;
 
@@ -405,7 +405,7 @@ int func_800CED74(void)
     STATE->prims[1] = func_80027410(0x65F0);
     D_800D1548->bufs[0] = func_80027410(0x11C);
     D_800D1548->bufs[1] = func_80027410(0x11C);
-    func_800CDEFC();
+    clearConsoleText();
     D_800D1544->f0 = 0;
     D_800D1544->f452 = 0;
     D_800D1544->f453 = 0;
@@ -419,11 +419,11 @@ int func_800CED74(void)
     transitionStep = 0;
     for (i = 0; i < 5; i++)
         transitionPages[i] = (u32)GetTPage(2, 1, 0x2C0 + i * 0x40, 0) << 16;
-    func_800CE9B4();
+    captureConsoleFrame();
     return 0x4000000;
 }
 
-int func_800CEEFC(void)
+int updateConsoleScene(void)
 {
     RECT *rect = (RECT *)0x1F800000;
     Ovl4Context *ctx;
@@ -442,7 +442,7 @@ int func_800CEEFC(void)
     frame = ctx->frame;
     st->prim = st->prims[frame];
     bufs->cur = bufs->bufs[frame];
-    STATE->prim = func_800CE554(ctx->f8, st->prim, 4, 0x28, 0x808080);
+    STATE->prim = drawConsoleText(ctx->f8, st->prim, 4, 0x28, 0x808080);
     switch (D_800D1544->f0) {
     case 0:
         consoleFade = 0;
@@ -450,7 +450,7 @@ int func_800CEEFC(void)
         D_800D1544->f0 = 1;
         break;
     case 1:
-        D_800D1548->cur = func_800CE9F4(CONTEXT->f8, D_800D1548->cur);
+        D_800D1548->cur = drawConsoleTransition(CONTEXT->f8, D_800D1548->cur);
         consoleFade = 0;
         transitionStep++;
         break;
@@ -472,7 +472,7 @@ int func_800CEEFC(void)
         D_800D1544->f0 = 5;
         break;
     case 5:
-        func_800CE808(consoleScript, consoleLines);
+        stepConsoleScript(consoleScript, consoleLines);
         consoleFade = -0x1000;
         D_800D1544->f0 = 6;
         D_800D1544->f452 = 1;
@@ -486,7 +486,7 @@ int func_800CEEFC(void)
         }
         break;
     case 7:
-        if (func_800CE808(consoleScript, consoleLines))
+        if (stepConsoleScript(consoleScript, consoleLines))
             D_800D1544->f0 = 8;
         consoleFade = 0;
         break;
