@@ -3962,7 +3962,7 @@ void func_80038C28(void);
 
 void func_80031E64(s32 step)
 {
-    func_80054EBC(D_800BCEAC->f8[step]);
+    func_80054EBC(D_800BCEAC->phaseEntryScripts[step]);
     func_80038C28();
 }
 
@@ -4009,7 +4009,7 @@ void func_80031FA0(void) {
 
 void func_80031FA8(s32 index)
 {
-    func_80054EBC(D_800BCEAC->f18[index]);
+    func_80054EBC(D_800BCEAC->phaseExitScripts[index]);
 }
 
 void func_80031FD8(s32 index)

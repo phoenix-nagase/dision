@@ -940,13 +940,13 @@ typedef struct Unk800BCEC0 {
 typedef struct {
     u8 *f0;
     u8 *f4;
-    u8 *f8[4];
-    u8 *f18[4];
+    u8 *phaseEntryScripts[4];
+    u8 *phaseExitScripts[4];
     u8 *f28[4];
     u8 *f38[4];
-    u8 *f48[4][16];
+    u8 *timedScripts[4][16];
     u8 *f148[4];
-    s16 f158[4][16];
+    s16 timedFrames[4][16];
     u8 *f1D8[8];
     u8 *f1F8[8];
     u8 *f218[4];
@@ -957,18 +957,18 @@ typedef struct {
 
 typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
 
-/* What missionOffsets points to: offsets from its own start, laid out as Unk800BCEAC is. */
+/* Script offsets are relative to missionOffsets. func_80053E08 copies timedFrames directly. */
 typedef struct {
     char pad0[4];
     s16 f4;
     s16 f6;
-    s16 f8[4];
-    s16 f10[4];
+    s16 phaseEntryOffsets[4];
+    s16 phaseExitOffsets[4];
     s16 f18[4];
     s16 f20[4];
-    s16 f28[4][16];
+    s16 timedScriptOffsets[4][16];
     s16 fA8[4];
-    s16 fB0[4][16];
+    s16 timedFrames[4][16];
     s16 f130[8];
     s16 f140[8];
     s16 f150[4];
@@ -1020,7 +1020,7 @@ typedef struct {
     u8 fA;
     u8 fB;
     union { s32 word; u16 low; } frames;
-    s32 f10;
+    s32 phaseFrame;
     s32 f14;
     s16 f18;
     s16 f1A;
@@ -1031,14 +1031,14 @@ typedef struct {
     u8 f20;
     u8 f21;
     u8 f22;
-    u8 f23;
+    u8 nextPhase;
     u8 f24;
     u8 f25;
     u8 f26;
-    u8 f27;
+    u8 interludeArg;
     u8 f28;
-    u8 f29;
-    u8 f2A;
+    u8 route;
+    u8 pendingFlags;
     u8 f2B;
     u8 f2C;
     u8 f2D;
@@ -1054,9 +1054,9 @@ typedef struct {
     u16 f38;
     u16 f3A;
     u8 f3C;
-    u8 f3D;
+    u8 currentPhase; /* Last phase selected by route 0. */
     u8 f3E;
-    u8 f3F;
+    u8 dispatchCount;
 } Unk800BCEB4;
 
 typedef struct {
