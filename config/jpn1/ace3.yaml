@@ -309,7 +309,7 @@ segments:
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
       - [0xA0130, .data, game_scenes]
-      - [0xA01C4, data]
+      - [0xA01C4, .data, game_pad]
       - [0xA01E0, .data, game_80028848]
       - [0xA0380, .data, game_8002A2C0]
       - [0xA0390, .data, stream_handlers]
@@ -344,8 +344,7 @@ segments:
       - [0xA3B94, .data, target_views]
       - [0xA40AC, .data, replay_modes]
       - [0xA4124, .data, game_80073928]
-      - [0xA4388, data]
-      - [0xA440C, .data, game_8007F9E8]
+      - [0xA4388, .data, game_8007F9E8]
       - [0xA445C, .data, game_80090210]
       - [0xA4674, data]
       - [0xA4684, .data, pad_dispatch]

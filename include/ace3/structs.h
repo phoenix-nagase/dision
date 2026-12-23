@@ -1328,7 +1328,15 @@ typedef struct {
     s32 mode;
 } Unk800BCB84;
 
-typedef struct { u8 f0; u8 f1[3]; } Unk800B01D4;
+typedef struct {
+    int device;
+    short *modes;
+} PadModeRecord;
+
+typedef struct {
+    u8 motorBit;
+    u8 actuator[3];
+} PadMotorRecord;
 
 typedef struct { u8 frames, type, strength, reserved; } PadEffect;
 

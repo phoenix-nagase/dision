@@ -24,7 +24,6 @@ _Static_assert(__builtin_offsetof(Unk800BCF90, callbacks) == 0x36C8, "callbacks"
 #endif
 Unk800BCE50 *D_800BCE50;
 extern Unk800BD098 *D_800BD098;
-extern char D_800B43AC[];
 
 void func_8008136C(s32 *, s32 *);
 void func_8008158C(s32 *, s32 *);
@@ -66,6 +65,124 @@ typedef struct {
     s16 radius, scale;
 } FlareLayer;
 
+/* What func_80085C8C, func_80085EAC and func_800860A4 prepare for func_8008591C: a quad's size, offset and
+   centre, and the angle its rotation was last loaded for. */
+typedef struct {
+    u_long *f0;
+    POLY_FT4 *f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    u16 f14;
+    u16 f16;
+    s16 f18;
+    s16 f1A;
+    s16 f1C;
+    s16 f1E;
+    s16 f20;
+    s16 f22;
+    char pad24[0x34];
+    s32 f58;
+    char pad5C[4];
+    s32 f60;
+} Unk80085C8C;
+
+/* Shared scratchpad fields prepared before the burst draw pass. */
+typedef struct {
+    char pad0[0x24];
+    u16 f24[0x2A];
+    u32 f78;
+    char pad7C[0xC];
+    MATRIX f88;
+} BurstSetup;
+
+/* func_80089F44's work area. */
+typedef struct {
+    s32 f0;
+    s16 f4;
+    s16 f6;
+    char pad8[4];
+    u_long *fC;
+    SVECTOR f10;
+    s16 f18;
+    s16 f1A;
+    char pad1C[8];
+    s16 f24[0x2A];
+    s32 f78;
+} Unk80089F44_w;
+
+/* func_8008A61C's work area. */
+typedef struct {
+    s32 f0;
+    char pad4[4];
+    s32 f8;
+    u_long *fC;
+    SVECTOR f10;
+    char pad18[4];
+    s32 f1C;
+    s32 f20;
+    s16 f24[16][2];
+    char pad64[0x14];
+    s32 f78;
+    s32 f7C;
+    s32 f80;
+    s32 f84;
+    MATRIX f88;
+    MATRIX fA8;
+    SVECTOR fC8;
+    VECTOR fD0;
+} Unk8008A61C_w;
+
+typedef union {
+    BurstSetup setup;
+    Unk80089F44_w first;
+    Unk8008A61C_w second;
+} BurstDrawWork;
+
+/* The mask at +0x33C0 precedes 32 six-word slots. Kind 1 uses both angles. */
+typedef struct {
+    s16 f0, f2;
+    s32 f4, f8, fC;
+    u16 f10, f12;
+    s16 f14, f16;
+} BurstDrawRecord;
+
+void func_8008E038(void);
+void func_8008EB58(void);
+void func_8008F1B8(void);
+void func_8008E4F8(void);
+void func_8008F580(void);
+void func_80085A94(Unk80085C8C *, SVECTOR *, s32 *);
+void func_80085C8C(Unk80085C8C *, SVECTOR *, s32 *);
+void func_80085EAC(Unk80085C8C *, SVECTOR *, s32 *);
+void func_800860A4(Unk80085C8C *, SVECTOR *, s32 *);
+void func_80089F44(BurstDrawRecord *, BurstDrawWork *);
+void func_8008A61C(BurstDrawRecord *, BurstDrawWork *);
+void func_8008ABF0(BurstDrawRecord *, BurstDrawWork *);
+
+void (*stageEffectDrawers[5])(void) = {
+    func_8008E038, func_8008EB58, func_8008F1B8, func_8008E4F8, func_8008F580,
+};
+
+void (*pointEffectDrawers[4])(Unk80085C8C *, SVECTOR *, s32 *) = {
+    func_80085A94, func_80085C8C, func_80085EAC, func_800860A4,
+};
+
+/* Packed RGB0, RGB1 and RGB2 inputs to DPCT. */
+u32 particleColorTriples[7][3] = {
+    {0x00209060, 0x00708070, 0x0040A010},
+    {0x00A05080, 0x00808080, 0x009020A0},
+    {0x00707070, 0x00805010, 0x00901040},
+    {0x00908080, 0x00905020, 0x00A04010},
+    {0x00051360, 0x00030290, 0x00038090},
+    {0x00904030, 0x00A08090, 0x00B02060},
+    {0x00194850, 0x00182870, 0x002010C0},
+};
+
+void (*burstDrawers[3])(BurstDrawRecord *, BurstDrawWork *) = {
+    func_80089F44, func_8008A61C, func_8008ABF0,
+};
+
 FlareLayer flareLayers[] = {
     {0, 48, 0x4356, 46, -4500},
     {1, 16, 0x42D6, 22, -3600},
@@ -81,6 +198,15 @@ FlareLayer flareLayers[] = {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(effectPresets) == 0x58, "preset copy");
+_Static_assert(sizeof(stageEffectDrawers) == 0x14, "stage effect drawers");
+_Static_assert(sizeof(pointEffectDrawers) == 0x10, "point effect drawers");
+_Static_assert(sizeof(particleColorTriples) == 0x54, "particle colors");
+_Static_assert(sizeof(BurstDrawRecord) == 0x18, "burst stride");
+_Static_assert(__builtin_offsetof(BurstSetup, f24) == 0x24, "burst angle samples");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, f78) == 0x78, "first burst mask");
+_Static_assert(__builtin_offsetof(Unk8008A61C_w, f78) == 0x78, "second burst mask");
+_Static_assert(__builtin_offsetof(Unk8008A61C_w, f88) == 0x88, "burst rotation");
+_Static_assert(sizeof(burstDrawers) == 0xC, "burst drawers");
 _Static_assert(sizeof(flareLayers) == 0x50, "flare layers");
 #endif
 
@@ -2818,7 +2944,6 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
         s16 f18;
         s16 f1A;
     } Scratch;
-    extern void (*D_800B4388[])(void);
 
     extern void func_8008BA8C(struct Unk8008BA8C_e *, s32, s32);
     extern void func_8008B310(struct Unk8008B310 *, s32);
@@ -2862,7 +2987,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     v = *(u8 *)((char *)D_800BCE54->f244.f0 + 0x6F);
     if (v > 0) {
         if (v < 6) {
-            D_800B4388[v - 1]();
+            stageEffectDrawers[v - 1]();
         }
     }
     func_800854B8((struct Unk800854B8 *)&D_800BCF90->f600);
@@ -2928,8 +3053,6 @@ typedef struct {
     u16 f18;
     u16 f1A;
 } Unk800854B8_sp;
-
-extern void (*D_800B439C[])(Unk800854B8_1C *, Unk800854B8_out *, Unk800854B8_pt *);
 
 void func_800854B8(Unk800854B8 *a0)
 {
@@ -3040,34 +3163,13 @@ void func_800854B8(Unk800854B8 *a0)
             n++;
             work->f8 = (a >> 8) & 3;
             work->fC = a & 0xF;
-            D_800B439C[b](work, out, pt);
+            /* The quad writers see xy, otz and size as an SVECTOR and read the packed age and lifetime. */
+            pointEffectDrawers[b]((Unk80085C8C *)work, (SVECTOR *)out, (s32 *)pt);
         }
     }
     sp->f4 = work->f4;
     gte_SetRotMatrix(&work->f38);
 }
-
-/* What func_80085C8C, func_80085EAC and func_800860A4 prepare for func_8008591C: a quad's size, offset and
-   centre, and the angle its rotation was last loaded for. */
-typedef struct {
-    u_long *f0;
-    POLY_FT4 *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u16 f14;
-    u16 f16;
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-    s16 f20;
-    s16 f22;
-    char pad24[0x34];
-    s32 f58;
-    char pad5C[4];
-    s32 f60;
-} Unk80085C8C;
 
 void func_8008591C(Unk80085C8C *a0, POLY_FT4 *a1)
 {
@@ -3674,7 +3776,7 @@ void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     s32 k;
     s32 cnt;
     s32 sh;
-    char *col;
+    u32 *col;
 
     a = (e->f4 - sp->f8) >> 12;
     if ((u32)(a + 0x8000) > 0xFFFF)
@@ -3742,7 +3844,7 @@ void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     k = t << 16;
     if (c >= 7)
         c = 6;
-    col = (char *)D_800B43AC + c * 12;
+    col = particleColorTriples[c];
     gte_lwc2o(col, 20, 0);
     gte_lwc2o(col, 21, 4);
     gte_lwc2o(col, 22, 8);
@@ -5223,33 +5325,6 @@ void func_80089ED8(int *flags) {
     } while (m != 0);
 }
 
-/* The record func_80089F44 draws: a spin count and period, a position and a
-   size. */
-typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    char pad10[6];
-    s16 f16;
-} Unk80089F44_e;
-
-/* func_80089F44's work area. */
-typedef struct {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-    char pad8[4];
-    u_long *fC;
-    SVECTOR f10;
-    s16 f18;
-    s16 f1A;
-    char pad1C[8];
-    s16 f24[0x2A];
-    s32 f78;
-} Unk80089F44_w;
-
 /* The scratchpad header as func_80089F44 reads it. */
 typedef struct {
     u_long *f0;
@@ -5264,8 +5339,9 @@ typedef struct {
 /* A halfword of a packet. */
 #define PKT_H(p, n) (((s16 *)(p))[n])
 
-void func_80089F44(Unk80089F44_e *e, Unk80089F44_w *w)
+void func_80089F44(BurstDrawRecord *e, BurstDrawWork *work)
 {
+    Unk80089F44_w *w = &work->first;
     Unk80089F44_sp *sp;
     u_long *p;
     u_long *q;
@@ -5416,42 +5492,6 @@ void func_80089F44(Unk80089F44_e *e, Unk80089F44_w *w)
     sp->f4 = next + 2;
 }
 
-/* The record func_8008A61C draws: a spin count and period, a position, two
-   angles and a size. */
-typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    u16 f10;
-    u16 f12;
-    char pad14[2];
-    s16 f16;
-} Unk8008A61C_e;
-
-/* func_8008A61C's work area. */
-typedef struct {
-    s32 f0;
-    char pad4[4];
-    s32 f8;
-    u_long *fC;
-    SVECTOR f10;
-    char pad18[4];
-    s32 f1C;
-    s32 f20;
-    s16 f24[16][2];
-    char pad64[0x14];
-    s32 f78;
-    s32 f7C;
-    s32 f80;
-    s32 f84;
-    MATRIX f88;
-    MATRIX fA8;
-    SVECTOR fC8;
-    VECTOR fD0;
-} Unk8008A61C_w;
-
 /* The scratchpad header as func_8008A61C reads it. */
 typedef struct {
     u_long *f0;
@@ -5471,8 +5511,9 @@ typedef struct {
         n = 0; \
     w->fC = sp->f0 + n
 
-void func_8008A61C(Unk8008A61C_e *e, Unk8008A61C_w *w)
+void func_8008A61C(BurstDrawRecord *e, BurstDrawWork *work)
 {
+    Unk8008A61C_w *w = &work->second;
     Unk8008A61C_sp *sp;
     u_long *p;
     MATRIX *m;
@@ -5601,29 +5642,11 @@ void func_8008A61C(Unk8008A61C_e *e, Unk8008A61C_w *w)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008ABF0);
 
-extern void (*D_800B4400[])(void *, void *);
-
-/* The scratchpad block func_8008B048 fills for the routines of D_800B4400. */
-typedef struct {
-    char pad0[0x24];
-    u16 f24[0x2A];
-    u32 f78;
-    char pad7C[0xC];
-    MATRIX f88;
-} Unk8008B048_sp;
-
-/* One of the up to 32 records after the mask word. */
-typedef struct {
-    char pad0[0x14];
-    s16 f14;
-    char pad16[2];
-} Unk8008B048_e;
-
 void func_8008B048(u32 *a0)
 {
     u32 m;
-    Unk8008B048_sp *sp;
-    Unk8008B048_e *e;
+    BurstDrawWork *sp;
+    BurstDrawRecord *e;
     int i;
     u16 v;
     u32 idx;
@@ -5631,22 +5654,22 @@ void func_8008B048(u32 *a0)
     m = a0[0];
     if (m == 0)
         return;
-    sp = (Unk8008B048_sp *)0x1F80001C;
+    sp = (BurstDrawWork *)0x1F80001C;
     for (i = 0; i < 32; i++) {
-        sp->f24[i] = v = anglePairs[i * 0x100];
+        sp->setup.f24[i] = v = anglePairs[i * 0x100];
         if (i < 9)
-            sp->f24[i + 0x20] = v;
+            sp->setup.f24[i + 0x20] = v;
     }
     if (D_800BCF90->f5C8 & 4)
-        sp->f78 = 0xE6000001;
+        sp->setup.f78 = 0xE6000001;
     else
-        sp->f78 = 0xE6000000;
-    gte_ReadRotMatrix(&sp->f88);
-    for (e = (Unk8008B048_e *)(a0 + 1); m != 0; m >>= 1, e++) {
+        sp->setup.f78 = 0xE6000000;
+    gte_ReadRotMatrix(&sp->setup.f88);
+    for (e = (BurstDrawRecord *)(a0 + 1); m != 0; m >>= 1, e++) {
         if (m & 1) {
             idx = e->f14;
             if (idx < 3)
-                D_800B4400[idx](e, sp);
+                burstDrawers[idx](e, sp);
         }
     }
 }

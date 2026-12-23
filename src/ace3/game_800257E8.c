@@ -14,7 +14,7 @@ Unk800BCB84 *D_800BCB84;
 
 /* Used by this file alone; defined in another. */
 extern char D_80010000[];
-extern int D_800B01C4[];
+extern PadModeRecord padModeRecords[2];
 typedef struct {
     DRAWENV *draw;
     DISPENV *display;
@@ -420,18 +420,18 @@ int func_800265F0(short *a0, short *a1)
 int func_80026628(short *modes)
 {
     unsigned i;
-    int *p;
+    PadModeRecord *p;
 
     i = 0;
-    p = D_800B01C4;
+    p = padModeRecords;
     for (;;)
     {
-        if (func_800265F0(modes, (short *)p[1]) == 0)
-            return p[0];
+        if (func_800265F0(modes, p->modes) == 0)
+            return p->device;
         i = i + 1;
         if (i < 2)
         {
-            p += 2;
+            p++;
             continue;
         }
         return -2;
