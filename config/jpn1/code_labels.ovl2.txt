@@ -60,5 +60,6 @@ SetDrawLoad = 0x800AC788;
 DecDCTReset = 0x800AC898;
 DecDCToutCallback = 0x800ACB34;
 DecDCTvlcBuild = 0x800AD2A8;
+DecDCTBufSize = 0x800AD398;
 printf = 0x800ADFB8;
 sprintf = 0x800AE8F8;

@@ -9,7 +9,7 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-int func_800AB0A4(u_long *p, TIM_IMAGE *out);   /* get_tim_addr */
+int parseTimImage(u_long *p, TIM_IMAGE *out);   /* get_tim_addr */
 int func_800AB1BC(int *a, int i, int *out_prim, int *out_vert, int *out_norm);   /* get_tmd_addr */
 extern u_long *timCursor;   /* gpu_tim_addr */
 extern int tmdNormals;   /* gpu_tmd_norm */
@@ -29,7 +29,7 @@ TIM_IMAGE *ReadTIM(TIM_IMAGE *timimg)
 {
     int size;
 
-    if ((size = func_800AB0A4(timCursor, timimg)) == -1)
+    if ((size = parseTimImage(timCursor, timimg)) == -1)
         return 0;
     timCursor += size;
     return timimg;
@@ -95,7 +95,7 @@ TMD_PRIM *ReadTMD(TMD_PRIM *tmdprim)
 
 extern int printf(const char *, ...);
 
-int func_800AB0A4(u_long *p, TIM_IMAGE *out)
+int parseTimImage(u_long *p, TIM_IMAGE *out)
 {
     u_long clutSize, imageSize;
 

@@ -2874,7 +2874,7 @@
 }
 },
 {
-"name": "func_8012CADC",
+"name": "startIntr",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2973,7 +2973,7 @@
 }
 },
 {
-"name": "func_8012D254",
+"name": "dispatchDmaInterrupts",
 "size": 384,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3683,7 +3683,7 @@
 }
 },
 {
-"name": "func_80127B14",
+"name": "gpuSubmitNoCopy",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -6922,7 +6922,7 @@
 }
 },
 {
-"name": "func_80132548",
+"name": "setSpuReadDelay",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -7135,7 +7135,7 @@
 "sections": [],
 "functions": [
 {
-"name": "func_801318F8",
+"name": "SpuInit",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -24422,7 +24422,7 @@
 }
 },
 {
-"name": "func_800AFB64",
+"name": "isPadVBlankPending",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26206,7 +26206,7 @@
 }
 },
 {
-"name": "func_800A243C",
+"name": "startIntr",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26305,7 +26305,7 @@
 }
 },
 {
-"name": "func_800A2AD4",
+"name": "dispatchDmaInterrupts",
 "size": 384,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27151,7 +27151,7 @@
 }
 },
 {
-"name": "func_800A9F08",
+"name": "gpuSubmitNoCopy",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27333,7 +27333,7 @@
 }
 },
 {
-"name": "func_800AB0A4",
+"name": "parseTimImage",
 "size": 280,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28756,7 +28756,7 @@
 }
 },
 {
-"name": "func_800ACC48",
+"name": "startMdecInputDma",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -29991,7 +29991,7 @@
 }
 },
 {
-"name": "func_8009FC88",
+"name": "setSpuReadDelay",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -30764,7 +30764,7 @@
 "sections": [],
 "functions": [
 {
-"name": "func_800AD398",
+"name": "DecDCTBufSize",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {

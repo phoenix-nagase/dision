@@ -680,7 +680,7 @@ int func_80127AE4(int value) {
 }
 
 /* _addque */
-void func_80127B14(int (*func)(), unsigned long *param, int cbdata) {
+void gpuSubmitNoCopy(int (*func)(), unsigned long *param, int cbdata) {
     func_80127B38(func, param, 0, cbdata);
 }
 
@@ -825,7 +825,7 @@ void func_8012892C(unsigned char *p, int c, unsigned int n)
 
 GpuDriver gpuDriverTable = {
     gpuSysRevision,
-    func_80127B14,   /* addque */
+    gpuSubmitNoCopy,   /* addque */
     func_80127B38,   /* addque2 */
     func_80127338,   /* clr */
     func_80127A24,   /* ctl */

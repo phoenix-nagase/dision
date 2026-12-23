@@ -43,7 +43,6 @@ extern int func_8002C580(int);
 extern void func_8002C6F4(int);
 extern void func_8002C71C(int);
 extern Unk8002B9EC *D_80112E14;
-extern int func_800AD398(u_int *);
 extern void func_800F9B10(void);
 extern void func_800F7C24(int);
 extern void func_800F8C0C(void);
@@ -2617,7 +2616,7 @@ int func_800FCC7C(Unk80112E18 *p)
             p->f38[0].c = v;
         }
         p->f0 ^= 1;
-        DecDCTvlcSize2(func_800AD398(t) / 4 + 1);
+        DecDCTvlcSize2(DecDCTBufSize(t) / 4 + 1);
         if (DecDCTvlc2(t, p->input[p->f0], p->vlcTable) == 1)
             return 0;
         OVL2_GS->f118 = 1;

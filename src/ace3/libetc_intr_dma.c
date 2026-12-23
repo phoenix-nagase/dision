@@ -13,20 +13,20 @@ DmaHandler dmaHandlers[8] = {0};
 void func_800A2D00(DmaHandler *p, int n);   /* intr_dma_memclr */
 DmaHandler func_800A2C54(int index, DmaHandler func);   /* setIntrDMA */
 DmaSetter startIntrDMA(void);
-void func_800A2AD4(void);   /* trapIntrDMA */
+void dispatchDmaInterrupts(void);   /* trapIntrDMA */
 
 /* Clears the table at dmaHandlers and the DMA word dicrReg points at, registers
-   func_800A2AD4 for slot 3, and returns func_800A2C54. */
+   dispatchDmaInterrupts for slot 3, and returns func_800A2C54. */
 DmaSetter startIntrDMA(void) {
     func_800A2D00(dmaHandlers, 8);
     *dicrReg = 0;
-    InterruptCallback(3, func_800A2AD4);
+    InterruptCallback(3, dispatchDmaInterrupts);
     return func_800A2C54;
 }
 
-/* trapIntrDMA: while DMA interrupts are flagged, acknowledges each and calls
-   its callback; reports a bus error with each channel's address register. */
-void func_800A2AD4(void) {
+/* Acknowledge each pending DMA interrupt and call its channel handler.
+   On a bus error, report the address register for every channel. */
+void dispatchDmaInterrupts(void) {
     unsigned int mask;
     int i;
 

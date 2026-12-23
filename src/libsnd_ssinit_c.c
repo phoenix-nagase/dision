@@ -1,14 +1,14 @@
 #include "common.h"
 
 #include "psyq/libetc.h"
-extern void func_801318F8(void);
-extern long SpuClearReverbWorkArea(long);
+#include "psyq/libspu.h"
+
 extern void _SsInit(void);
 
 void SsInit(void)
 {
     ResetCallback();
-    func_801318F8();
+    SpuInit();
     SpuClearReverbWorkArea(7);
     _SsInit();
 }

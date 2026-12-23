@@ -4,12 +4,11 @@
 #include "psyq/libetc.h"
 #include "psyq/libcd.h"
 #include "psyq/libgpu.h"
+#include "psyq/libspu.h"
 #include "sdk_internal.h"
 
-void func_801318F8(void);   /* SpuInit */
 void _SpuInit(int arg);
 
-/* SpuInit */
-void func_801318F8(void) {
+void SpuInit(void) {
     _SpuInit(0);
 }

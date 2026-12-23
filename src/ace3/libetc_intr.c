@@ -18,13 +18,13 @@ IntrEnv *func_800A282C(void);   /* stopIntr */
 IntrEnv *func_800A28CC(void);   /* restartIntr */
 void func_800A2944(int *p, int n);   /* intr_memclr */
 int setjmp(int *);
-IntrEnv *func_800A243C(void);   /* startIntr */
+IntrEnv *startIntr(void);
 DmaSetter startIntrDMA(void);
 void *startIntrVSync(void);
 void func_800A2514(void);   /* trapIntr */
 
 IntrDispatch intrDispatch = {
-    intrRevision, 0, func_800A26E4, func_800A243C,
+    intrRevision, 0, func_800A26E4, startIntr,
     func_800A282C, 0, func_800A28CC, &intrEnv
 };
 IntrDispatch *intrDispatchPtr = &intrDispatch;
@@ -77,8 +77,7 @@ unsigned short SetIntrMask(unsigned short value) {
     return previous;
 }
 
-/* startIntr */
-IntrEnv *func_800A243C(void)
+IntrEnv *startIntr(void)
 {
     if (intrEnv.started)
         return 0;
