@@ -7,18 +7,18 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-extern int D_800B47F8;   /* transfer complete */
-extern SpuTransferCallbackProc volatile D_800B47FC;   /* _spu_transferCallback */
+extern int spuTransferComplete;
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 int _spu_Fw(int a, int b);
 
-/* Clamps size to 0x7EFF0 and passes it on; D_800B47F8 is cleared when D_800B47FC is 0. */
+/* Clamps size to 0x7EFF0 and passes it on; spuTransferComplete is cleared when spuTransferCallback is 0. */
 unsigned int SpuWrite(unsigned char *a, unsigned int size) {
     if (size > 0x7EFF0) {
         size = 0x7EFF0;
     }
     _spu_Fw((int)a, size);
-    if (D_800B47FC == 0) {
-        D_800B47F8 = 0;
+    if (spuTransferCallback == 0) {
+        spuTransferComplete = 0;
     }
     return size;
 }

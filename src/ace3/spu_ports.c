@@ -19,8 +19,8 @@ int D_800B47EC = 3;
 int D_800B47F0 = 8;
 int D_800B47F4 = 7;
 
-int D_800B47F8 = 1;   /* Transfer complete. */
-SpuTransferCallbackProc volatile D_800B47FC = 0;
+int spuTransferComplete = 1;   /* Transfer complete. */
+SpuTransferCallbackProc volatile spuTransferCallback = 0;
 volatile int D_800B4800 = 0;   /* Cleared on initialization and quit. */
 
 /* Cold initialization uploads one block before setting the voice addresses. */

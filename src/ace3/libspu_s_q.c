@@ -11,14 +11,14 @@ void _SpuDataCallback(DmaHandler);
 extern int D_800B474C;   /* _spu_EVdma */
 extern volatile int D_800B4800;   /* _spu_IRQCallback */
 extern int D_800B47B4;   /* _spu_isCalled */
-extern SpuTransferCallbackProc volatile D_800B47FC;   /* _spu_transferCallback */
+extern SpuTransferCallbackProc volatile spuTransferCallback;
 
 /* Undoes SpuStart: clears the hook and closes the event. */
 void SpuQuit(void) {
     if (D_800B47B4 == 1) {
         D_800B47B4 = 0;
         EnterCriticalSection();
-        D_800B47FC = 0;
+        spuTransferCallback = 0;
         D_800B4800 = 0;
         _SpuDataCallback(0);
         CloseEvent(D_800B474C);
