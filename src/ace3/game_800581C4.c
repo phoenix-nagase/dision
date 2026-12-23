@@ -494,7 +494,7 @@ int tickStreamDisplay(int unused)
 }
 
 u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot);
-u32 *func_800598BC(Unk800BD054 *ctx, u32 *p, u32 *ot);
+u32 *fadeStreamTiles(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_80059BD8(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *func_80059E1C(Unk800BD054 *ctx, u32 *p, u32 *ot);
 u32 *drawScrollingStreamPicture(Unk800BD054 *ctx, u32 *p, u32 *ot);
@@ -521,7 +521,7 @@ u32 *drawStreamEntry(Unk800BD054 *ctx, u32 *p, u32 *ot)
         break;
     case 1:
         r = func_80059488(ctx, p, ot);
-        p = func_800598BC(ctx, r, ot);
+        p = fadeStreamTiles(ctx, r, ot);
         ctx->fC++;
         break;
     case 2:
@@ -642,7 +642,97 @@ u32 *func_80059488(Unk800BD054 *ctx, u32 *p, u32 *ot)
     return p;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_800598BC);
+/* Kind 1: the other tile set (f9F ^ 1) faded in over this one, 20
+ * semitransparent sprites. Link the page last so it runs first. */
+u32 *fadeStreamTiles(Unk800BD054 *ctx, u32 *p, u32 *ot)
+{
+    u16 page, clut;
+    s16 shade;
+    s32 frames;
+    s16 width;
+    s32 i, height;
+    u8 u, v;
+    SPRT *sprite;
+    s32 left, top;
+    s16 x, y;
+    u32 color, cmd, blue, green, xy, uv, hi, lo;
+    s32 set;
+
+    frames = ctx->f12[D_800BD054->f9F][D_800BD054->f10].f4
+           - ctx->f12[D_800BD054->f9F][D_800BD054->f10].f2 - 1;
+    shade = (ctx->fC << 7) / frames;
+    page = clut = 0;
+    left = 32;
+    top = 100;
+    set = ctx->f9F ^ 1;
+    if (shade > 128)
+        shade = 128;
+    if (shade < 0)
+        shade = 0;
+
+    for (i = 0; i < 20; i++) {
+        /* The fourth row ends at the page boundary. */
+        width = 64;
+        if (i / 4 == 3)
+            height = 46;
+        else if (i / 4 == 4)
+            height = 24;
+        else
+            height = 70;
+        switch (set) {
+        case 0:
+            page = i < 16 ? 0xAC : 0xBC;
+            clut = !ctx->fA2[0][i] ? 0x4630 : 0x4670;
+            break;
+        case 1:
+            page = i < 16 ? 0xAE : 0xBE;
+            clut = !ctx->fA2[set][i] ? 0x46B0 : 0x46F0;
+            break;
+        }
+        x = left | ((i % 4) * width);
+        u = (i % 4) * width;
+        switch (i / 4) {
+        case 3:
+            y = top + 210;
+            v = 210;
+            break;
+        case 4:
+            y = top | 256;
+            v = 0;
+            break;
+        default:
+            y = top + height * (i / 4);
+            v = height * (i / 4);
+            break;
+        }
+
+        blue = shade << 16;
+        green = shade << 8;
+        xy = ((u32)y << 16) | x;
+        color = blue | green | shade;
+        cmd = 0x66000000;
+        uv = ((u32)clut << 16) | (v << 8) | u;
+
+        sprite = (SPRT *)p;
+        *(u32 *)&sprite->x0 = xy;
+        p[1] = color | cmd;
+        *(u32 *)&sprite->u0 = uv;
+        *(u32 *)&sprite->w = (height << 16) | width;
+        setSemiTrans(sprite, 1);
+        sprite->tag = ot[2] | 0x04000000;
+        ot[2] = ((u32)p << 8) >> 8;
+        p += 5;
+
+        lo = 0xFFFFFF;
+        hi = 0xFF000000;
+        setlen(p, 1);
+        p[1] = page | 0xE1000200;
+        p[0] = (p[0] & hi) | (ot[2] & lo);
+        ot[2] = (ot[2] & hi) | ((u32)p & lo);
+        p += 2;
+    }
+    return p;
+}
 
 /* Kinds 2 to 5: a shaded rectangle over the picture, fading in (2, 4) or
  * out (3, 5) over the entry's span, then the blend mode for what follows. */
