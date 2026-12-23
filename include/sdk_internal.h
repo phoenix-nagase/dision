@@ -23,6 +23,8 @@ extern int cdDebugLevel;
 extern WordByte cdDriveStatus;
 extern int cdStatusExtra;
 extern int cdLidOpenCount;
+extern int isoCachedDirectory;
+extern int isoCachedLidCount;
 extern CdlLOC cdLastPosition;
 extern u8 cdLastMode;
 extern u8 cdLastCommand;

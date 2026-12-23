@@ -380,6 +380,8 @@ segments:
       - [0xA6538, data]
       - [0xA6554, .data, cd_dma]
       - [0xA6568, data]
+      - [0xA6574, .data, iso_state]
+      - [0xA657C, data]
       - [0xA6584, .data, cd_read_state]
       - [0xA65BC, data]
       - [0xA65C4, .data, gte_quarter]

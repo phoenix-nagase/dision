@@ -13,9 +13,7 @@
 #include "gpu_environment.h"
 
 extern int (*D_80192F24)(const char *, ...);
-extern char D_80122A88[];
-extern char D_80122A40[];
-extern void func_80125D2C(char *name, RECT *r);
+extern void func_80125D2C(const char *name, RECT *r);
 
 extern int func_80127B38(int (*func)(), unsigned long *param, int size, int cbdata);   /* _addque2 */
 void func_80127A24(unsigned int);   /* _ctl */
@@ -34,11 +32,36 @@ extern GpuDriver *D_80192F20;   /* gpu_driver_ptr */
 extern unsigned short D_80192F2C, D_80192F2E;
 void func_801282D4(void);   /* set_alarm */
 
-INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ResetGraph);
+/* FAKE(section): SYS needs word alignment in .rodata. The assembler
+ * pads .rdata to 16 bytes. Keep the pool before the assembly includes
+ * so that a switch to .text cannot split it. */
+#define GPU_SYS_STRING __attribute__((section(".rodata"), aligned(4)))
+const char D_80122940[] GPU_SYS_STRING = "ResetGraph:jtb=%08x,env=%08x\n";
+const char D_80122960[] GPU_SYS_STRING = "ResetGraph(%d)...\n";
+static const char D_80122974[] GPU_SYS_STRING = "SetGraphDebug:level:%d,type:%d reverse:%d\n";
+static const char D_801229A0[] GPU_SYS_STRING = "SetGrapQue(%d)...\n";
+static const char D_801229B4[] GPU_SYS_STRING = "DrawSyncCallback(%08x)...\n";
+static const char D_801229D0[] GPU_SYS_STRING = "SetDispMask(%d)...\n";
+static const char D_801229E4[] GPU_SYS_STRING = "DrawSync(%d)...\n";
+const char D_801229F8[] GPU_SYS_STRING = "%s:bad RECT";
+const char D_80122A04[] GPU_SYS_STRING = "(%d,%d)-(%d,%d)\n";
+const char D_80122A18[] GPU_SYS_STRING = "%s:";
+static const char D_80122A1C[] GPU_SYS_STRING = "ClearImage";
+static const char D_80122A28[] GPU_SYS_STRING = "ClearImage2";
+static const char D_80122A34[] GPU_SYS_STRING = "LoadImage";
+static const char D_80122A40[] GPU_SYS_STRING = "StoreImage";
+static const char D_80122A4C[] GPU_SYS_STRING = "MoveImage";
+static const char D_80122A58[] GPU_SYS_STRING = "ClearOTag(%08x,%d)...\n";
+static const char D_80122A70[] GPU_SYS_STRING = "ClearOTagR(%08x,%d)...\n";
+static const char D_80122A88[] GPU_SYS_STRING = "DrawOTag(%08x)...\n";
+static const char D_80122A9C[] GPU_SYS_STRING = "PutDrawEnv(%08x)...\n";
+static const char D_80122AB4[] GPU_SYS_STRING = "DrawOTagEnv(%08x,&08x)...\n";
+const char D_80122AD0[] GPU_SYS_STRING = "PutDispEnv(%08x)...\n";
+const char D_80122AE8[] GPU_SYS_STRING = "GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n";
+static const char D_80122B1C[] GPU_SYS_STRING = "LoadImage2";
+#undef GPU_SYS_STRING
 
-/* FAKE(section): Keep the format string in the word-aligned SYS pool. */
-static const char D_80122974[] __attribute__((section(".rodata"))) =
-    "SetGraphDebug:level:%d,type:%d reverse:%d\n";
+INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ResetGraph);
 
 int SetGraphDebug(int level)
 {
@@ -51,9 +74,6 @@ int SetGraphDebug(int level)
         D_80192F24(D_80122974, *debug, gpuEnv.type, gpuEnv.reverse);
     return old;
 }
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229A0);
-extern char D_801229A0[];
 
 int SetGraphQueue(int enable)
 {
@@ -73,9 +93,6 @@ int GetGraphDebug(void) {
     return gpuEnv.debug;
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229B4);
-extern char D_801229B4[];
-
 u_int DrawSyncCallback(void (*func)(void))
 {
     u_int old;
@@ -87,8 +104,6 @@ u_int DrawSyncCallback(void (*func)(void))
     return old;
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229D0);
-extern char D_801229D0[];
 void func_8012892C(unsigned char *p, int c, unsigned int n);
 
 void SetDispMask(int mask)
@@ -100,9 +115,6 @@ void SetDispMask(int mask)
     D_80192F20->ctl(mask ? 0x03000000 : 0x03000001);
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_801229E4);
-extern char D_801229E4[];
-
 int DrawSync(int mode)
 {
     if (gpuEnv.debug >= 2)
@@ -112,18 +124,11 @@ int DrawSync(int mode)
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80125D2C);
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A1C);
-
-extern char D_80122A1C[];
-
 int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
 {
     func_80125D2C(D_80122A1C, rect);
     return D_80192F20->addque2(D_80192F20->clr, rect, 8, (b << 16) | (g << 8) | r);
 }
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A28);
-extern char D_80122A28[];
 
 int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
 {
@@ -136,17 +141,11 @@ int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
                                 blue | green | r);
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A34);
-
-extern char D_80122A34[];
-
 int LoadImage(RECT *rect, u_long *p)
 {
     func_80125D2C(D_80122A34, rect);
     return D_80192F20->addque2(D_80192F20->dws, rect, 8, p);
 }
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A40);
 
 int StoreImage(RECT *rect, u_long *p)
 {
@@ -154,9 +153,6 @@ int StoreImage(RECT *rect, u_long *p)
     return D_80192F20->addque2(D_80192F20->drs, rect, 8, p);
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A4C);
-
-extern char D_80122A4C[];
 extern u32 gpuMovePacket[5];
 
 int MoveImage(RECT *rect, int x, int y)
@@ -173,9 +169,6 @@ int MoveImage(RECT *rect, int x, int y)
 extern u_long gpuOrderEnd[5];
 extern u_long gpuOrderLink[5];
 
-/* FAKE(section): gas pads the SDK string pool by eight bytes with .rdata. */
-static const char D_80122A58[24] __attribute__((section(".rodata"), aligned(4))) = "ClearOTag(%08x,%d)...\n";
-
 u_long *ClearOTag(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
@@ -189,9 +182,6 @@ u_long *ClearOTag(u_long *ot, int n)
     *ot = (u_long)gpuOrderLink & 0xFFFFFF;
     return ot;
 }
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A70);
-extern char D_80122A70[];
 
 u_long *ClearOTagR(u_long *ot, int n)
 {
@@ -209,8 +199,6 @@ void DrawPrim(void *p) {
     D_80192F20->cwb((u32 *)p + 1, n);
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A88);
-
 void DrawOTag(u_long *p)
 {
     if (gpuEnv.debug >= 2) {
@@ -220,10 +208,6 @@ void DrawOTag(u_long *p)
 }
 
 extern void func_80126DE4(DR_ENV *, DRAWENV *);
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122A9C);
-
-extern char D_80122A9C[];
 
 DRAWENV *PutDrawEnv(DRAWENV *env)
 {
@@ -235,9 +219,6 @@ DRAWENV *PutDrawEnv(DRAWENV *env)
     memcpy(&gpuEnv.drawenv, env, sizeof(DRAWENV));
     return env;
 }
-
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122AB4);
-extern char D_80122AB4[];
 
 void DrawOTagEnv(u_long *p, DRAWENV *env)
 {
@@ -533,8 +514,6 @@ int func_8012844C(int a0) {
     return 2;
 }
 
-INCLUDE_RODATA("asm/jpn1/main/nonmatchings/libgpu_sys", D_80122B1C);
-extern char D_80122B1C[];
 extern void func_80128904(void);
 
 int LoadImage2(RECT *rect, u_long *pixels)

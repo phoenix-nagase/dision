@@ -219,6 +219,8 @@ segments:
       - [0x7348C, data]
       - [0x734A8, .data, cd_dma]
       - [0x734BC, data]
+      - [0x734D8, .data, iso_state]
+      - [0x734E0, data]
       - [0x734E8, .data, cd_read_state]
       - [0x7351C, data]
       - [0x735A0, .data, interrupt_state]
