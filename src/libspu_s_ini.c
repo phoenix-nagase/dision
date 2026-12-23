@@ -12,7 +12,7 @@
 void _SpuDataCallback(DmaHandler);
 extern int D_80194860;   /* _spu_EVdma */
 void _spu_FiDMA(void);
-extern int D_801948C8;   /* _spu_isCalled */
+extern int spuStarted;   /* _spu_isCalled */
 
 extern int _spu_init(int);
 extern void _spu_FsetRXX(int, unsigned int, int);
@@ -66,8 +66,8 @@ void _SpuInit(int hot)
 
 /* One-shot setup: hooks _spu_FiDMA and opens an event stored in D_80194860. */
 void SpuStart(void) {
-    if (D_801948C8 == 0) {
-        D_801948C8 = 1;
+    if (spuStarted == 0) {
+        spuStarted = 1;
         EnterCriticalSection();
         _SpuDataCallback(_spu_FiDMA);
         D_80194860 = OpenEvent(0xF0000009, 0x20, 0x2000, 0);

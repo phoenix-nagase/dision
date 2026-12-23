@@ -12,7 +12,7 @@
 extern int D_800B6174;   /* Vcount */
 void func_800A2A58(int *p, int n);   /* intr_memclr */
 extern int D_800B6154[8];   /* intr_vsync_callbacks */
-extern volatile unsigned int *D_800B6178;   /* intr_vsync_rcnt_mode_reg */
+extern volatile unsigned int *timer1ModeReg;   /* intr_vsync_rcnt_mode_reg */
 int func_800A2A2C(int i, unsigned int v);   /* setIntrVSync */
 void *startIntrVSync(void);
 void func_800A29C0(void);   /* trapIntrVSync */
@@ -20,7 +20,7 @@ void func_800A29C0(void);   /* trapIntrVSync */
 /* Sets the timer-1 mode word, clears the D_800B6154 table, registers func_800A29C0 for
    slot 0, and returns func_800A2A2C. */
 void *startIntrVSync(void) {
-    *D_800B6178 = 0x100;
+    *timer1ModeReg = 0x100;
     D_800B6174 = 0;
     func_800A2A58(D_800B6154, 8);
     InterruptCallback(0, func_800A29C0);
