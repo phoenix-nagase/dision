@@ -15,7 +15,7 @@ Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
 extern s32 D_800BCE80;
 static s32 D_800BD040;
-Unk800BCD94 *D_800BCD94;
+MenuStreamRecord *D_800BCD94;
 s32 D_800BCD90;
 
 s32 func_80056AC8(RECT *arg0)
@@ -297,7 +297,7 @@ void func_800573E8(void)
     D_800BD044->height = 0xF0;
     D_800BD044->offsetX = 0;
     D_800BD044->offsetY = 0x20;
-    D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].f0;
+    D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].streamId;
     D_800BD044->rgb24 = 0;
     D_800BD044->f3C = 0;
     D_800BD044->timeout = 0x78;
@@ -558,7 +558,7 @@ s32 func_80057EBC(void)
     D_800BD044->height = 0xF0;
     D_800BD044->offsetX = 0;
     D_800BD044->offsetY = 0x20;
-    D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].f0;
+    D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].streamId;
     D_800BCE80 = 0;
     D_800BD044->rgb24 = 1;
     D_800BD044->timeout = 0x78;

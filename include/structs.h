@@ -125,6 +125,13 @@ typedef struct Track {
     struct Track *next;
 } Track;
 
+/* Resident menu streams. Overlay 3 always selects record 30. */
+typedef struct {
+    s16 streamId;
+    s16 f2, f4;
+    char pad6[2];
+} MenuStreamRecord;
+
 /* The header func_8002B9EC hands func_800572C8 with a frame's data. */
 typedef struct {
     u8 f0;

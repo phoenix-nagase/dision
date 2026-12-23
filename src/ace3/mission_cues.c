@@ -138,8 +138,12 @@ Track *missionCueLists[61] = {
     missionCues60,
 };
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuStreamRecord) == 8, "menu stream stride");
+#endif
+
 /* Selected through the small-data pointer at 800BCD94. */
-Unk800BCD94 menuStreamRecords[31] = {
+MenuStreamRecord menuStreamRecords[31] = {
     {0x9E6, 0, 0, {0, 0}},
     {0x9E6, 0, 0, {0, 0}},
     {0x800, 2, 103, {0, 0}},
