@@ -5,6 +5,7 @@
    shared ones are in include/structs.h. */
 
 #include "../structs.h"
+#include "../movie_stream.h"
 
 typedef struct {
     short x;
@@ -28,37 +29,6 @@ typedef struct {
     int f2E0;
     int elapsed;
 } St_8011B328;
-
-struct S_800BD054_sub {
-    unsigned char a;
-    unsigned char pad;
-    short b;
-    short c;
-    short d[4];
-};
-
-struct S_800BD054 {
-    unsigned char f0;
-    unsigned char f1;
-    unsigned char pad2[2];
-    int f4;
-    short f8;
-    unsigned char fA;
-    unsigned char padB;
-    int fC;
-    unsigned char f10;
-    unsigned char pad11;
-    struct S_800BD054_sub sub[2][5];
-    unsigned char f9E;
-    unsigned char f9F;
-    unsigned char fA0;
-    unsigned char fA1;
-    unsigned char arr[2][20];
-    unsigned char padCA[2];
-    int fCC;
-    int fD0;
-    int fD4;
-};
 
 /* What func_8011B39C fills in. */
 typedef struct {

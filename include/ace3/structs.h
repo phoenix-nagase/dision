@@ -6,6 +6,7 @@
 
 #include "../psyq/libgpu.h"
 #include "../structs.h"
+#include "../movie_stream.h"
 
 typedef struct {
     s32 xy;
@@ -345,20 +346,22 @@ _Static_assert(__builtin_offsetof(Unk800BCE54, bounds) == 0x2A0, "world bounds")
 #endif
 
 
-/* Two ordering tables of five entries, and the one in use. */
+/* The resident display uses five entries per table. */
 typedef struct {
-    s32 f0;
-    u_long *f4[2];
-    u_long fC[2][5];
-    u_long *f34;
-    u_long *f38;
-    s16 f3C[8];
-    s16 f4C, f4E;
-    s32 f50, f54, f58, f5C, f60;
-} Unk800BD050;
+    s32 state;
+    u_long *packets[2];
+    u_long ot[2][5];
+    u_long *cursor;
+    u_long *curOt;
+    s16 params[8];
+    s16 width, height;
+    s32 streamId, mode;
+    u_long *strip, *texture;
+    s32 countdown;
+} StreamDisplay;
 
-
-typedef struct { char pad0[4]; s32 f4; } Unk800BCDA0;
+/* Only the input display flag at +4 is known. */
+typedef struct { char pad0[4]; s32 showInput; } Unk800BCDA0;
 
 typedef struct {
     VECTOR pos;
@@ -1357,17 +1360,6 @@ typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34
 /* One end of what func_80091CE8 draws: three packed screen points, each after its clip code (func_800965D4). */
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
 typedef struct { s32 f0; s32 f4; Unk80091CE8_8 f8[3]; } Unk80091CE8;
-
-/* One of the 2 x 5 entries of Unk800BD054.f12: a flag byte, two shorts and four more. */
-typedef struct { u8 f0; u8 pad1; s16 f2; s16 f4; s16 f6[4]; } Unk800BD054_12;
-
-/* What D_800BD054 points to. */
-typedef struct {
-    u8 f0; u8 f1; char pad2[2]; s32 f4; s16 f8; u8 fA; char padB; s32 fC; u8 f10; char pad11;
-    Unk800BD054_12 f12[2][5];
-    u8 f9E; u8 f9F; u8 fA0; u8 fA1; u8 fA2[2][20];
-    char padCA[2]; s32 fCC; s32 fD0; s32 fD4;
-} Unk800BD054;
 
 /* The argument of func_800586AC. */
 typedef struct {

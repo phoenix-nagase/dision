@@ -2,6 +2,7 @@
 #include "psyq/string.h"
 #include "ace3/structs.h"
 #include "ace3/axes.h"
+#include "ace3/chase_view.h"
 #include "psyq/libgte.h"
 #include "psyq/libgpu.h"
 #include "psyq/inline_c.h"
@@ -15,7 +16,7 @@ static AxisState *D_800BD088;
 static AxisOutput *D_800BD08C;
 AxisFilter *D_800BD090;
 Unk800BD094 *D_800BD094;
-extern Unk80071770 *D_800BD0A0;
+extern ChaseView *D_800BD0A0;
 extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 
@@ -57,7 +58,7 @@ void func_8006CCE0(void)
     D_800BD08C = func_80027410(sizeof(AxisOutput));
     D_800BD094 = func_80027410(0x70);
     D_800BD098 = func_80027410(0x3C);
-    D_800BD0A0 = func_80027410(0x38);
+    D_800BD0A0 = func_80027410(sizeof(ChaseView));
 }
 
 extern AircraftSpec *aircraftSpecs[24];
@@ -2336,17 +2337,7 @@ typedef struct {
     s16 f50;
 } PlayerControl;
 
-typedef struct {
-    VECTOR pos;
-    SVECTOR rot;
-    s32 f18;
-    VECTOR f1C;
-    SVECTOR f2C;
-    s32 f34;
-} ChaseView;
-
 #define CTL ((PlayerControl *)D_800BD094)
-#define VIEW ((ChaseView *)D_800BD0A0)
 
 /* Runs one frame of the player's flight control for the current control
  * mode, then fills the chase view and counts the frame. */
@@ -2516,7 +2507,7 @@ void func_800729DC(void)
                 }
                 func_80072178(flags);
             }
-            VIEW->f34 = r;
+            D_800BD0A0->result = r;
         }
         break;
     case 0x20:
@@ -2561,7 +2552,7 @@ void func_800729DC(void)
             }
         }
         func_80072178(6);
-        VIEW->f34 = 1;
+        D_800BD0A0->result = 1;
         break;
     case 0x100:
         {
@@ -2590,7 +2581,7 @@ void func_800729DC(void)
                     func_80076C54(1, 2);
                 }
             }
-            VIEW->f34 = r;
+            D_800BD0A0->result = r;
         }
         break;
     case 0x200:
@@ -2623,7 +2614,7 @@ void func_800729DC(void)
         func_8007542C(player, D_800BD094, D_800BD088, D_800BD08C, D_800BD090);
         func_8006EF30(player, D_800BD08C, rates, D_800BD094);
         func_80072178(4);
-        VIEW->f34 = 0;
+        D_800BD0A0->result = 0;
         break;
     case 0x1000:
         func_80072178(4);
@@ -2681,9 +2672,9 @@ void func_800729DC(void)
         gte_ldv0(&d);
         gte_rtv0();
         gte_stlvnl(&v);
-        VIEW->f1C.vx = v.vx << 12;
-        VIEW->f1C.vy = v.vy << 12;
-        VIEW->f1C.vz = v.vz << 12;
+        D_800BD0A0->delta.pos.vx = v.vx << 12;
+        D_800BD0A0->delta.pos.vy = v.vy << 12;
+        D_800BD0A0->delta.pos.vz = v.vz << 12;
         a = CTL->f40;
         b = CTL->f42;
         c = CTL->f44;
@@ -2709,10 +2700,10 @@ void func_800729DC(void)
         if (tc - c > 0x2000) {
             c += 0x4000;
         }
-        VIEW->f2C.vx = a - ua;
-        VIEW->f2C.vy = b - t->f10.vy;
-        VIEW->f2C.vz = c - t->f10.vz;
-        VIEW->f18 = worldDistance(D_800BCE18, pos);
+        D_800BD0A0->delta.rot.vx = a - ua;
+        D_800BD0A0->delta.rot.vy = b - t->f10.vy;
+        D_800BD0A0->delta.rot.vz = c - t->f10.vz;
+        D_800BD0A0->distance = worldDistance(D_800BCE18, pos);
     }
     if (D_800BD094->f4 & 0x1F00) {
         Unk800BCE4C *target = D_800BCE5C[D_800BCE1C->objectIndex];
@@ -2721,20 +2712,20 @@ void func_800729DC(void)
 
         r = func_80076924(player, D_800BCE1C, D_800BCE20, &tv);
         rot = &target->f18;
-        VIEW->rot.vx = rot->vx;
-        VIEW->rot.vy = rot->vy;
-        VIEW->rot.vz = rot->vz;
-        VIEW->pos.vx = tv.pos.vx;
-        VIEW->pos.vy = tv.pos.vy;
-        VIEW->pos.vz = tv.pos.vz;
-        VIEW->f1C.vx = tv.delta.pos.vx;
-        VIEW->f1C.vy = tv.delta.pos.vy;
-        VIEW->f1C.vz = tv.delta.pos.vz;
-        VIEW->f2C.vx = tv.delta.rot.vx;
-        VIEW->f2C.vy = tv.delta.rot.vy;
-        VIEW->f2C.vz = tv.delta.rot.vz;
-        VIEW->f18 = tv.f20;
-        VIEW->f34 = r;
+        D_800BD0A0->pose.f10.vx = rot->vx;
+        D_800BD0A0->pose.f10.vy = rot->vy;
+        D_800BD0A0->pose.f10.vz = rot->vz;
+        D_800BD0A0->pose.f0.vx = tv.pos.vx;
+        D_800BD0A0->pose.f0.vy = tv.pos.vy;
+        D_800BD0A0->pose.f0.vz = tv.pos.vz;
+        D_800BD0A0->delta.pos.vx = tv.delta.pos.vx;
+        D_800BD0A0->delta.pos.vy = tv.delta.pos.vy;
+        D_800BD0A0->delta.pos.vz = tv.delta.pos.vz;
+        D_800BD0A0->delta.rot.vx = tv.delta.rot.vx;
+        D_800BD0A0->delta.rot.vy = tv.delta.rot.vy;
+        D_800BD0A0->delta.rot.vz = tv.delta.rot.vz;
+        D_800BD0A0->distance = tv.f20;
+        D_800BD0A0->result = r;
     }
     if (player->f4E <= 0 && !(D_800BD094->f0 & 0x7000)) {
         D_800BCE60->f958++;
@@ -2752,4 +2743,3 @@ void func_800729DC(void)
 }
 
 #undef CTL
-#undef VIEW
