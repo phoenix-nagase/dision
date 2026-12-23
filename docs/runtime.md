@@ -2,6 +2,20 @@
 
 Addresses are scoped to a program. Overlays reuse the same RAM, so include the overlay number when looking up a symbol.
 
+| Topic | Selected sections |
+| --- | --- |
+| Boot and loading | [Startup and tasks](#boot-startup-and-task-scheduling) · [CD loader](#boot-cd-loader) · [Executable transfer](#boot-executable-transfer) · [Overlay loading](#loading-overlays-and-selecting-guidance-presets) |
+| Resident game | [Scene changes](#resident-startup-and-scene-changes) · [Shared state](#shared-resident-game-state) · [Overlay calls](#resident-calls-from-the-overlays) · [ULZ decompression](#resident-ulz-decompression) |
+| Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Tracking](#target-tracking-and-orientation) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
+| Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) |
+| Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
+| Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [2. Menu and capture](#overlay-2-menu-and-capture) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
+| Controllers and cards | [Polling](#controller-polling-and-dma-callbacks) · [Calibration](#controller-calibration-and-feedback) · [Card setup](#overlay-1-memory-card-setup) · [Header writers](#card-header-writers) |
+| Graphics and effects | [GPU transfers](#gpu-image-transfers) · [Models](#five-part-model-drawing) · [Particles](#particle-bursts-and-animated-quads) · [HUD buffers](#hud-packet-buffers-and-target-turns) |
+| CD and movies | [Interrupt routing](#libcd-interrupt-routing) · [Sector delivery](#libcd-sector-delivery) · [Stream ring](#cd-stream-ring) · [Movie frames](#movie-frame-dispatch-and-screen-strips) |
+| Sound | [Sound banks](#boot-sound-banks) · [Sequence volume](#sequence-volume-and-voice-status) · [SPU voices](#spu-voice-attributes) · [Reverb](#reverb-depth-and-cached-state) |
+| SDK and host behavior | [Interrupts](#interrupt-dispatch-and-forward-ordering-tables) · [Context transfers](#sdk-context-transfers) · [Memory and strings](#libc2-memory-and-string-calls) · [Host checks](#inputs-to-check-during-a-host-port) |
+
 ## Controller timeout
 
 LIBPAD stores a counter sample and a timeout in two words. The serial I/O routines also write these words directly. Keep each program's pair independent. Each pair occupies exactly eight bytes of cleared memory. The boot pair ends at the BSS boundary, while the resident pair ends at 800C7EA0.
