@@ -3431,6 +3431,13 @@ when status bit 0x10 rises. Repeated samples with the bit set do not increment
 the counter. CdLastPos returns a pointer into this state, initially pointing
 at the four bytes 02 00 00 00. Mode and command follow as separate bytes.
 
+`CdSearchFile` compares that lid count with a cached copy, initially
+−1, at 801934DC or 800B6578. On a mismatch it refreshes the ISO path
+table before recording the new count. The word immediately before the
+cached count holds the directory number. Path table loading clears it.
+A successful directory read updates it, allowing the next request for
+that directory to reuse the sector. Keep the two cache keys independent.
+
 The clear routines at 80127338 and 800A972C build packets at 801C9D00
 and 800CA308 respectively. Each reserves a tag and up to eight command
 words. A separate four-word packet at offset 0x28 restores the drawing
@@ -3582,3 +3589,13 @@ array distinct from the two pointer slots.
 In overlay 4, the two rectangles at 800D1504 select 320 × 240 frames
 starting at y = 256 and y = 0, respectively. The frame selector chooses
 one for `MoveImage` to (704, 0).
+
+
+## GPU diagnostics
+
+Each GPU driver has a 488-byte pool of 23 word-aligned diagnostic
+strings. The boot pool starts at 80122940 and the resident pool at
+8002509C. StoreImage, MoveImage and DrawOTag each share a string with a
+second caller. The rectangle check uses the operation name and prints
+x, y, width and height as signed values. The second field in the
+DrawOTagEnv format is a literal `&08x`. It consumes no argument.

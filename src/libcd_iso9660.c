@@ -17,7 +17,6 @@ extern CdIsoCache cdIsoCache;
 /* Linker aliases for the directory and sector members of cdIsoCache. */
 extern CdIsoDir isoDirId[128];
 extern u_long isoSector[512];
-extern int D_801934D8; /* cached directory number */
 int isoReadSectors(int sectors, int start, u_long *dest);   /* cd_read */
 int strncmp(signed char *a, signed char *b, int n);
 
@@ -52,7 +51,7 @@ int isoLoadDirectory(int dir)
     int i;
     union { B4 bytes; int value; } lba;
 
-    if (dir == D_801934D8)
+    if (dir == isoCachedDirectory)
         return 1;
     if (isoReadSectors(1, (isoDirId + dir - 1)->extent, isoSector) != 1) {
         if (cdDebugLevel > 0)
@@ -90,7 +89,7 @@ int isoLoadDirectory(int dir)
         if (i >= 64)
             break;
     }
-    D_801934D8 = dir;
+    isoCachedDirectory = dir;
     if (i < 64)
         cdIsoCache.files[i].name[0] = 0;
     if (cdDebugLevel > 1)
