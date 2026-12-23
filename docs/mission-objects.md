@@ -85,6 +85,30 @@ that threshold requires the slot and scene clock to agree modulo 16,
 or modulo 64 for the sentinel `0x100000`. Equality gets a full check.
 This result feeds the next update. Object bit `0x80` is a separate team bit.
 
+## Action and steering transitions
+
+The request fields in `Unk800BCEC0` retain their values between updates.
+Several writers can replace a request before the slot runs. Action dispatch
+comes first, so it can select steering for the same update.
+
+| State | Action | Steering |
+| --- | --- | --- |
+| Current ID | +0x3C `currentActionId` | +0x62 `currentSteeringId` |
+| Request | +0x3D `requestedActionId` | +0x63 `requestedSteeringId` |
+| Handler phase | +0x3E `actionPhase` | +0x64 `steeringPhase` |
+| Signed counter | +0x40 `actionCounter` | +0x66 `steeringTicks` |
+
+On a change of ID, both dispatchers copy the request and clear the
+corresponding phase. Action handlers manage their own counter and can
+count up or down. Steering clears its counter, controller bit `0x400000`
+and the object's turn vector before running the new handler. It then
+increments the counter once per eligible dispatch, even for `0xFF`.
+
+The timing of `0xFF` matters. If it arrives before dispatch and changes
+the ID, the entry reset applies. If a handler writes it during dispatch,
+the dispatcher sets the current ID to `0xFF` and marks completion without
+resetting that phase. Steering also clears the turn vector on completion.
+
 ## Step parameters
 
 `8004D84C` and `advanceObjectStep` copy these fields from the 32-byte

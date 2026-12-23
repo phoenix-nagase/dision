@@ -115,7 +115,7 @@ void dispatchObjectTasks(void)
             continue;
         if (D_800C6FD0[i] & 2) {
             D_800C6FD0[i] &= ~0x100000;
-            p->f3D = 12;
+            p->requestedActionId = 12;
             if (p->f1C == 6)
                 p->f1C = 0;
             continue;
@@ -141,36 +141,36 @@ void dispatchObjectTasks(void)
         if (D_800C6FD0[i] & 0x100000)
             continue;
         func_8004781C(i);
-        if (p->f3C == 11)
+        if (p->currentActionId == 11)
             continue;
         if (func_800476F0(i)) {
-            p->f3D = 11;
+            p->requestedActionId = 11;
             p->f60 = func_800464B0(i);
             p->f3F = p->f1F;
             p->f44 = p->f20;
             continue;
         }
-        if (p->f3C == 10)
+        if (p->currentActionId == 10)
             continue;
         if (func_800475B0(i) || func_80047470(i)) {
-            p->f3D = 10;
+            p->requestedActionId = 10;
             p->f60 = func_800464B0(i);
             p->f3F = p->f1F;
             continue;
         }
-        if (p->f3C == 7)
+        if (p->currentActionId == 7)
             continue;
         one = 1;
         if (D_800BD080->f0 & (one << i)) {
-            p->f3D = 7;
+            p->requestedActionId = 7;
             p->f60 = func_800464B0(i);
             continue;
         }
-        if (p->f3C == 5)
+        if (p->currentActionId == 5)
             continue;
         if ((obj->f0 & 0x1C0) != 0x40 && (D_800C6ED0[i]->f0 & 0x2000000) &&
             D_800BCE60->difficulty != 3) {
-            p->f3D = 5;
+            p->requestedActionId = 5;
             p->f60 = func_800464B0(i);
             continue;
         }
@@ -243,11 +243,11 @@ void dispatchObjectActions(void)
             continue;
         if (p->f1C == 6)
             continue;
-        if (p->f3C != p->f3D) {
-            p->f3C = p->f3D;
-            p->f3E = 0;
+        if (p->currentActionId != p->requestedActionId) {
+            p->currentActionId = p->requestedActionId;
+            p->actionPhase = 0;
         }
-        switch (p->f3C) {
+        switch (p->currentActionId) {
         case 0: func_8004F4D8(i); break;
         case 1: func_8004ED9C(i); break;
         case 2: func_8004EE68(i); break;
@@ -269,8 +269,8 @@ void dispatchObjectActions(void)
         case 22: func_80050534(i); break;
         default: break;
         }
-        if (p->f3D == 0xFF) {
-            p->f3C = p->f3D;
+        if (p->requestedActionId == 0xFF) {
+            p->currentActionId = p->requestedActionId;
             p->f0 |= 0x200000;
         }
     }
@@ -318,20 +318,20 @@ void updateObjectSteering(void)
             continue;
         if (p->f1C == 6)
             continue;
-        if (p->f62 != p->f63) {
+        if (p->currentSteeringId != p->requestedSteeringId) {
             p->f0 &= ~0x400000;
-            p->f62 = p->f63;
-            p->f64 = 0;
-            p->f66 = 0;
+            p->currentSteeringId = p->requestedSteeringId;
+            p->steeringPhase = 0;
+            p->steeringTicks = 0;
             obj->f30.vx = 0;
             obj->f30.vy = 0;
             obj->f30.vz = 0;
         }
-        switch (p->f62) {
+        switch (p->currentSteeringId) {
         case 4:
             if (D_800BCEF8[i].f14->f0 == 1) {
                 func_80049AF8(i);
-            } else if ((p->f3C != 3 && D_800BCEF8[i].f18->f0 == 0) ||
+            } else if ((p->currentActionId != 3 && D_800BCEF8[i].f18->f0 == 0) ||
                        D_800BCE60->f38C == 32 || D_800BCE60->f38C == 47 ||
                        D_800BCE60->f38C == 53) {
                 func_8004966C(i);
@@ -373,10 +373,10 @@ void updateObjectSteering(void)
         case 51: stepTurnAndApproach(i); break;
         case 52: func_8004B88C(i); break;
         }
-        p->f66++;
-        if (p->f63 == 0xFF) {
+        p->steeringTicks++;
+        if (p->requestedSteeringId == 0xFF) {
             p->f0 |= 0x400000;
-            p->f62 = p->f63;
+            p->currentSteeringId = p->requestedSteeringId;
             obj->f30.vx = 0;
             obj->f30.vy = 0;
             obj->f30.vz = 0;
@@ -1263,7 +1263,7 @@ s32 func_8004966C(s32 i)
 
     D_800C6FD0[i] |= 0x20;
     p = &D_800BCEC0[i];
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         target.vx = p->f68.f0.vx >> 12;
         target.vz = p->f68.f0.vz >> 12;
@@ -1271,9 +1271,9 @@ s32 func_8004966C(s32 i)
         if (d < 0)
             d = -d;
         if (d > 0x400)
-            p->f64 = 1;
+            p->steeringPhase = 1;
         else
-            p->f64 = 2;
+            p->steeringPhase = 2;
         break;
     case 1:
         target.vx = p->f68.f0.vx;
@@ -1290,25 +1290,25 @@ s32 func_8004966C(s32 i)
             if (d < 0)
                 d = -d;
             if (d < 16)
-                p->f64 = 2;
+                p->steeringPhase = 2;
         }
         break;
     case 2:
         if (func_80044034(i) == 0)
-            p->f64 = 3;
+            p->steeringPhase = 3;
         break;
     case 3:
         func_80044360(i, &p->f68.f0);
         limit = 0x7FFFF;
         d = obj->f8.vy - p->f68.f0.vy;
         if (abs(d) <= limit)
-            p->f64 = 4;
+            p->steeringPhase = 4;
         break;
     case 4:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1321,9 +1321,9 @@ void func_8004986C(s32 arg0)
     s32 d;
 
     D_800C6FD0[arg0] |= 0x20;
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         d = (t->f18.vx - e->f18.vx) & 0x3FFF;
@@ -1346,10 +1346,10 @@ void func_8004986C(s32 arg0)
         e->f8.vz += (p->f68.f0.vz - e->f8.vz) >> 8;
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1361,23 +1361,23 @@ s32 func_80049A1C(s32 arg0)
 
     D_800C6FD0[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         func_80044188(arg0, &p->f8C, p->f9C, &sp10);
         break;
     case 2:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 3;
+            p->steeringPhase = 3;
         }
         break;
     case 3:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1392,32 +1392,32 @@ s32 func_80049AF8(s32 i)
 
     D_800C6FD0[i] |= 0x20;
     p = &D_800BCEC0[i];
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (func_80044034(i) == 0)
-            p->f64 = 1;
+            p->steeringPhase = 1;
         break;
     case 1:
         if (func_80044474(i, &p->f68.f0) == 0)
-            p->f64 = 2;
+            p->steeringPhase = 2;
         break;
     case 2:
         if (func_80044034(i) == 0)
-            p->f64 = 3;
+            p->steeringPhase = 3;
         break;
     case 3:
         func_80044360(i, &p->f68.f0);
         limit = 0x3FFFF;
         d = obj->f8.vy - p->f68.f0.vy;
         if (abs(d) <= limit)
-            p->f64 = 0;
+            p->steeringPhase = 0;
         break;
     case 4:
         if (func_80044034(i) == 0)
-            p->f63 = 0xFF;
+            p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1432,7 +1432,7 @@ void func_80049C4C(s32 arg0)
 
     D_800C6FD0[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         e->f30.vz = 0;
         e->f30.vy = 0;
@@ -1440,7 +1440,7 @@ void func_80049C4C(s32 arg0)
         p->f80.vz = 0;
         p->f80.vy = 0;
         p->f80.vx = 0;
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         d = (angleAtan2((p->f68.f0.vx - e->f8.vx) >> 12, (p->f68.f0.vz - e->f8.vz) >> 12) - e->f18.vy) & 0x3FFF;
@@ -1465,17 +1465,17 @@ void func_80049C4C(s32 arg0)
         break;
     case 2:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 0;
+            p->steeringPhase = 0;
         }
         break;
     case 3:
         if (func_80044034(arg0) == 0) {
-            p->f63 = 0xFF;
+            p->requestedSteeringId = 0xFF;
         }
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1484,19 +1484,19 @@ s32 func_80049E28(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 1;
+            p->steeringPhase = 1;
         }
         break;
     case 1:
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1505,17 +1505,17 @@ s32 func_80049EC4(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1528,23 +1528,23 @@ s32 func_80049F38(s32 arg0)
     D_800C6FD0[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
     p->f61 = 1;
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         func_80044188(arg0, &p->f8C, p->f9C, &sp10);
         break;
     case 2:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 3;
+            p->steeringPhase = 3;
         }
         break;
     case 3:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1554,9 +1554,9 @@ s32 func_8004A018(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *e = D_800BCE5C[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         e->f38.vx = 0;
         e->f38.vy = 0;
         e->f38.vz = 0;
@@ -1570,10 +1570,10 @@ s32 func_8004A018(s32 arg0)
     case 1:
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1586,9 +1586,9 @@ s32 stepTurnAndApproach(int a)
     s32 dx, dz;
     s16 d;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         e->f38.vx = 0;
         e->f38.vy = 0;
         e->f38.vz = 0;
@@ -1610,7 +1610,7 @@ s32 stepTurnAndApproach(int a)
         else
             e->f18.vy += d;
         if (d == 0)
-            p->f64 = 2;
+            p->steeringPhase = 2;
         break;
     case 2:
         e->f8.vx += angleSinTable[e->f18.vy & 0x3FFF] * 5 >> 2;
@@ -1620,14 +1620,14 @@ s32 stepTurnAndApproach(int a)
         if (abs(dx) < 5 && abs(dz) < 5) {
             e->f8.vx = p->f68.f0.vx;
             e->f8.vz = p->f68.f0.vz;
-            p->f64 = 3;
+            p->steeringPhase = 3;
         }
         break;
     case 3:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1636,23 +1636,23 @@ s32 func_8004A2D8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 1;
+            p->steeringPhase = 1;
             p->f80.vx = 0x4000;
         }
         break;
     case 1:
         if (p->f80.vx == 0) {
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1661,28 +1661,28 @@ s32 func_8004A394(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 1;
+            p->steeringPhase = 1;
             p->f80.vx = 0x2000;
         }
         break;
     case 1:
         if (p->f80.vx == 0) {
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
         if (func_80044034(arg0) == 0) {
-            p->f64 = 3;
+            p->steeringPhase = 3;
         }
         break;
     case 3:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1692,7 +1692,7 @@ s32 func_8004A474(s32 arg0)
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (e->f8.vz > 0) {
             p->f80.vz = -0x4000 - e->f18.vz;
@@ -1705,17 +1705,17 @@ s32 func_8004A474(s32 arg0)
                 p->f80.vz = 0x4000;
             }
         }
-        p->f64 = 1;
+        p->steeringPhase = 1;
     case 1:
         if (p->f80.vz == 0) {
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1725,7 +1725,7 @@ s32 func_8004A56C(s32 arg0)
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (e->f8.vz > 0) {
             p->f80.vz = -0x4000 - e->f18.vz;
@@ -1736,20 +1736,20 @@ s32 func_8004A56C(s32 arg0)
         } else {
             p->f80.vz = 0x4000;
         }
-        p->f64 = 1;
+        p->steeringPhase = 1;
     case 1:
         e->f20.vy = -0x15000;
         e->f54 |= 0x200000;
         if (p->f80.vz == 0) {
             e->f20.vy = 0;
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1759,45 +1759,45 @@ s32 func_8004A678(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
     if (D_800BCEF8[arg0].f18->f0 < 2 || D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
-        switch (p->f64) {
+        switch (p->steeringPhase) {
         case 0:
             p->f80.vz = p->f68.f10.vz;
             p->f80.vy = 0;
             p->f80.vx = 0;
-            p->f64 = 2;
+            p->steeringPhase = 2;
         case 2:
             if (p->f80.vz == 0) {
-                p->f64 = 3;
+                p->steeringPhase = 3;
                 p->f80.vx = p->f68.f10.vx;
             }
             break;
         case 3:
             if (p->f80.vx == 0) {
-                p->f64 = 4;
+                p->steeringPhase = 4;
             }
             break;
         case 4:
-            p->f63 = 0xFF;
+            p->requestedSteeringId = 0xFF;
             break;
         default:
-            p->f64 = 0;
+            p->steeringPhase = 0;
             break;
         }
     } else {
-        switch (p->f64) {
+        switch (p->steeringPhase) {
         case 0:
             p->f80 = p->f68.f10;
-            p->f64 = 1;
+            p->steeringPhase = 1;
         case 1:
             if (p->f80.vx == 0 && p->f80.vz == 0) {
-                p->f64 = 4;
+                p->steeringPhase = 4;
             }
             break;
         case 4:
-            p->f63 = 0xFF;
+            p->requestedSteeringId = 0xFF;
             break;
         default:
-            p->f64 = 0;
+            p->steeringPhase = 0;
             break;
         }
     }
@@ -1813,7 +1813,7 @@ s32 func_8004A7E8(s32 a)
     s32 v;
     s32 c;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         p->f61 = 0;
         if (func_80044034(a) == 0) {
@@ -1822,12 +1822,12 @@ s32 func_8004A7E8(s32 a)
             obj->f20.vy = 0;
             obj->f20.vx = 0;
             p->f80.vz = p->f68.f10.vz;
-            p->f64 = 1;
+            p->steeringPhase = 1;
         }
         break;
     case 1:
         if (p->f80.vz == 0)
-            p->f64 = 2;
+            p->steeringPhase = 2;
         break;
     case 2:
         v = obj->f38.vx;
@@ -1843,7 +1843,7 @@ s32 func_8004A7E8(s32 a)
         obj->f18.vx += c;
         p->f68.f10.vx -= c;
         if (p->f68.f10.vx == 0)
-            p->f64 = 3;
+            p->steeringPhase = 3;
         break;
     case 3:
         p->f61 = 10;
@@ -1858,14 +1858,14 @@ s32 func_8004A7E8(s32 a)
                 if (func_80044034(a) != 0)
                     break;
             }
-            p->f64 = 4;
+            p->steeringPhase = 4;
         }
         break;
     case 4:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1886,7 +1886,7 @@ void func_8004AA3C(s32 arg0)
         step = 0x4000;
     }
     c->f61 = 9;
-    switch (c->f64) {
+    switch (c->steeringPhase) {
     case 0:
         obj->f8.vx = 0xFDBE0000;
         obj->f8.vy = 0xFF59A000 - step * duration;
@@ -1900,26 +1900,26 @@ void func_8004AA3C(s32 arg0)
         obj->f20.vx = 0;
         obj->f20.vy = 0;
         obj->f20.vz = 0;
-        c->f64 = 1;
+        c->steeringPhase = 1;
         break;
     case 1:
-        t = ((c->f66 << 15) / duration) & 0x3FFF;
+        t = ((c->steeringTicks << 15) / duration) & 0x3FFF;
         obj->f8.vx = 0xFDBE0000 - (angleSinTable[t] << 11);
         obj->f8.vz = 0xF35CC000 - (angleSinTable[t + 0x1000] << 11);
-        if (c->f66 == duration) {
+        if (c->steeringTicks == duration) {
             obj->f8.vy = 0xFF59A000;
-            c->f64 = 2;
+            c->steeringPhase = 2;
         } else {
-            obj->f8.vy = 0xFF59A000 - step * (duration - c->f66);
+            obj->f8.vy = 0xFF59A000 - step * (duration - c->steeringTicks);
         }
         obj->f18.vy = t - 0x1000;
-        t = duration - c->f66;
+        t = duration - c->steeringTicks;
         if (t < obj->f18.vz) {
             obj->f18.vz = t;
         }
         break;
     case 2:
-        t = 0x130 - (c->f66 - duration);
+        t = 0x130 - (c->steeringTicks - duration);
         obj->f8.vx -= t << 9;
         if (obj->f8.vy > (s32)0xFFB9A000) {
             obj->f8.vy = 0xFFB9A000;
@@ -1928,13 +1928,13 @@ void func_8004AA3C(s32 arg0)
         }
         obj->f8.vz = 0xF15CC000;
         if (t == 0) {
-            c->f64 = 3;
+            c->steeringPhase = 3;
         }
         break;
     case 3:
         break;
     default:
-        c->f64 = 0;
+        c->steeringPhase = 0;
         break;
     }
 }
@@ -1946,7 +1946,7 @@ s32 func_8004AC90(s32 arg0)
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
 
     p->f61 = 9;
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         e->f38.vx = 0;
         e->f38.vy = 0;
@@ -1954,24 +1954,24 @@ s32 func_8004AC90(s32 arg0)
         e->f20.vx = 0;
         e->f20.vy = 0;
         e->f20.vz = 0;
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         if (-q->f4 < e->f38.vy) {
             e->f38.vy -= q->f10;
         }
         if (e->f8.vy < (s32)0xE7000000) {
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
         e->f38.vy = 0;
         break;
     case 3:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -1987,7 +1987,7 @@ void updateDelayedPose(s32 arg0)
     Unk80071770 *tbl; /* FAKE(var): the table's address is formed before the index */
 
     p->f61 = 9;
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         for (i = 0; i < 0x40; i++) {
             leadPoseHistory[i].f0.vx = lead->f8.vx - lead->f38.vx * (0x40 - i);
@@ -1996,7 +1996,7 @@ void updateDelayedPose(s32 arg0)
             leadPoseHistory[i].f10 = lead->f18;
             leadPoseFlags[i] = 1;
         }
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         tbl = leadPoseHistory;
@@ -2016,10 +2016,10 @@ void updateDelayedPose(s32 arg0)
         e->f38 = lead->f38;
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2033,15 +2033,15 @@ void func_8004AFAC(s32 arg0)
     s32 lo = h->f4;
     VECTOR v;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (func_8004409C(arg0) == 0) {
             if (e->f8.vy > hi) {
-                p->f64 = 1;
+                p->steeringPhase = 1;
             } else if (e->f8.vy < lo) {
-                p->f64 = 1;
+                p->steeringPhase = 1;
             } else {
-                p->f64 = 2;
+                p->steeringPhase = 2;
             }
         }
         break;
@@ -2057,14 +2057,14 @@ void func_8004AFAC(s32 arg0)
             v.vy = hi;
             func_80044360(arg0, &v);
         } else {
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2076,7 +2076,7 @@ void func_8004B108(s32 arg0)
     VECTOR v;
     s16 d;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
             v.vx = (e->f8.vx >> 12) + 0xE000;
@@ -2103,12 +2103,12 @@ void func_8004B108(s32 arg0)
         if (p->f80.vz >= 0x2000) {
             p->f80.vz -= 0x4000;
         }
-        p->f64 = 1;
+        p->steeringPhase = 1;
         p->f61 = 2;
         break;
     case 1:
         if (p->f80.vz == 0) {
-            p->f64 = 2;
+            p->steeringPhase = 2;
             p->f80.vx = p->f68.f10.vx;
         }
         p->f61 = 2;
@@ -2116,16 +2116,16 @@ void func_8004B108(s32 arg0)
     case 2:
         p->f61 = 2;
         if (p->f80.vx == 0) {
-            p->f64 = 3;
+            p->steeringPhase = 3;
             p->f61 = 0;
         }
         break;
     case 3:
         p->f61 = 0;
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2136,22 +2136,22 @@ void func_8004B308(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 flag = 0;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         if (e->f48 == 0x2C) {
             flag = 1;
         }
         func_80081298(&e->f8, &e->f38, flag);
         break;
     case 1:
-        p->f64 = 2;
+        p->steeringPhase = 2;
         break;
     case 2:
         func_80038320(arg0);
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2163,25 +2163,25 @@ void func_8004B3C8(s32 arg0)
     VECTOR *pos;
     void *vel;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         pos = &e->f8;
         vel = &e->f38;
-        func_80081C30(pos, vel, p->f66, 1);
-        if (p->f66 >= (e->f8.vx & 0x1F) + 0x10) {
+        func_80081C30(pos, vel, p->steeringTicks, 1);
+        if (p->steeringTicks >= (e->f8.vx & 0x1F) + 0x10) {
             func_80081298(pos, vel, 0);
             func_8002F3C0(0x1B, pos, 0);
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
         func_80038320(arg0);
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2193,7 +2193,7 @@ void func_8004B4D8(s32 arg0)
     s32 lim;
     s32 r;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         p->f80.vz = 0;
         p->f80.vy = 0;
@@ -2223,12 +2223,12 @@ void func_8004B4D8(s32 arg0)
             e->f30.vx = -0x10;
             break;
         }
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         e->f54 |= 0x800000;
         e->f38.vy += 0x400;
-        func_80081C30(&e->f8, &e->f38, p->f66, 0);
+        func_80081C30(&e->f8, &e->f38, p->steeringTicks, 0);
         if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
             lim = 0;
         } else {
@@ -2237,14 +2237,14 @@ void func_8004B4D8(s32 arg0)
         if (e->f8.vy > lim) {
             func_80081298(&e->f8, &e->f38, 0);
             func_8002F3C0(0x1B, &e->f8, 0);
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
         func_80038320(arg0);
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2256,7 +2256,7 @@ void func_8004B6E4(s32 arg0)
     VECTOR *pos;
     void *vel;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         p->f80.vz = 0;
         p->f80.vy = 0;
@@ -2267,7 +2267,7 @@ void func_8004B6E4(s32 arg0)
         e->f20.vz = 0;
         e->f20.vy = 0;
         e->f20.vx = 0;
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         if (e->f18.vz < 0 && e->f18.vz > -0x400) {
@@ -2283,18 +2283,18 @@ void func_8004B6E4(s32 arg0)
         vel = &e->f38;
         e->f54 |= 0x800000;
         e->f38.vy += 0x29D;
-        func_80081C30(pos, vel, p->f66, 0);
+        func_80081C30(pos, vel, p->steeringTicks, 0);
         if (e->f8.vy > (s32)0xFF800000) {
             func_80081298(pos, vel, 0);
             func_8002F3C0(0x1B, pos, 0);
-            p->f64 = 2;
+            p->steeringPhase = 2;
         }
         break;
     case 2:
         func_80038320(arg0);
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
 }
@@ -2305,7 +2305,7 @@ void func_8004B88C(s32 arg0)
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
 
-    switch (p->f64) {
+    switch (p->steeringPhase) {
     case 0:
         e->f38.vz = 0;
         e->f38.vy = 0;
@@ -2314,25 +2314,25 @@ void func_8004B88C(s32 arg0)
         e->f20.vy = 0;
         e->f20.vx = 0;
         p->f14 = q->fC / ((p->f68.f0.vz * 2) / q->fC);
-        p->f64 = 1;
+        p->steeringPhase = 1;
         break;
     case 1:
         e->f20.vz += p->f14;
         if (e->f20.vz >= q->fC) {
-            p->f64 = 2;
+            p->steeringPhase = 2;
             p->f80.vx = 0x400;
         }
         break;
     case 2:
         if (e->f8.vy < D_800BCEF8[arg0].f18->f8) {
-            p->f64 = 3;
+            p->steeringPhase = 3;
         }
         break;
     case 3:
-        p->f63 = 0xFF;
+        p->requestedSteeringId = 0xFF;
         break;
     default:
-        p->f64 = 0;
+        p->steeringPhase = 0;
         break;
     }
     e->f54 |= 0x200000;
@@ -2397,8 +2397,8 @@ s32 func_8004BA7C(s32 arg0)
         c = &D_800BCEC0[members[i]];
         if (state->f7 == 1) {
             if (state->f8 == 0) {
-                c->f63 = 0xC;
-                c->f3D = 0x17;
+                c->requestedSteeringId = 0xC;
+                c->requestedActionId = 0x17;
                 c->f61 = 0;
                 c->f68.f10.vx = 0x1000;
                 c->f68.f10.vy = 0;
@@ -2406,11 +2406,11 @@ s32 func_8004BA7C(s32 arg0)
             }
             if (c->f0 & 0x400000) {
                 func_8004BDA8(arg0);
-                c->f3D = 0xFF;
-                c->f63 = 0xFF;
+                c->requestedActionId = 0xFF;
+                c->requestedSteeringId = 0xFF;
             }
         } else {
-            c->f3D = 3;
+            c->requestedActionId = 3;
             c->f3F = state->f6;
             func_8004BD18(state->f4, i, &c->f44);
         }
@@ -3056,17 +3056,17 @@ void func_8004D84C(void)
         c->f20 = init->targetPoint;
         c->f30 = init->outerHalfWidth;
         c->f34 = init->innerHalfWidth;
-        c->f3C = 0xFF;
-        c->f3D = 0xFF;
-        c->f3E = 0;
-        c->f40 = 0;
-        c->f62 = 0xFF;
-        c->f63 = 0xFF;
-        c->f64 = 0;
+        c->currentActionId = 0xFF;
+        c->requestedActionId = 0xFF;
+        c->actionPhase = 0;
+        c->actionCounter = 0;
+        c->currentSteeringId = 0xFF;
+        c->requestedSteeringId = 0xFF;
+        c->steeringPhase = 0;
         c->f3F = 0xFF;
         c->f60 = 0xFF;
         c->f61 = 0;
-        c->f66 = 0;
+        c->steeringTicks = 0;
         c->fB6 = 0;
         c->f4 = 0;
         c->f6 = 0;

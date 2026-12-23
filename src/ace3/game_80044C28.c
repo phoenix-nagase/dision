@@ -844,10 +844,10 @@ void updateObjectSteps(void)
         if ((~v & 0xC000) == 0) {
             u8 c = p->f1C;
             if (c == 0xFF && advanceObjectStep(i) == 0) {
-                p->f3D = c;
-                p->f3C = c;
-                p->f63 = c;
-                p->f62 = c;
+                p->requestedActionId = c;
+                p->currentActionId = c;
+                p->requestedSteeringId = c;
+                p->currentSteeringId = c;
             }
         }
     }
