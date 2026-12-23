@@ -213,7 +213,7 @@ s32 transformLocalPoint(Unk80071770 *, VECTOR *, VECTOR *);
 u_long *queueVramCopy(u_long *, u_long *, int, int, int, int, int, int);
 extern void func_8004C998(void);
 extern void func_8004CE9C(void);
-extern void func_8004D1AC(void);
+extern void initMissionObjects(void);
 extern void func_8004D84C(void);
 extern void func_8004DB40(void);
 extern void func_8004E3A8(void);

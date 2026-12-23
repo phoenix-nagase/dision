@@ -1977,3 +1977,4 @@ cdLidOpenCount = 0x800B6270;
 cdLastPosition = 0x800B6274;
 cdLastMode = 0x800B6278;
 cdLastCommand = 0x800B6279;
+initMissionObjects = 0x8004D1AC; // type:func

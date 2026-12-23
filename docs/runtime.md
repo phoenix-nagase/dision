@@ -3998,3 +3998,24 @@ The first 16 pointers at `8010B30C` select 57 callbacks. The next three
 point to the page 16, page 17 and disc step lists. Preserve the actual
 handler return types when adapting this directory. For example, the page
 3 callbacks differ in return type and the dispatch site ignores the result.
+
+## Mission object section
+
+`initMissionObjects` starts from the selected mission block. Its
+`objectOffset` and offset at byte 8 count bytes from the block base.
+The object section starts with four counts followed by fourteen offsets
+in 32-bit words from the section base. The final two locate these lists.
+
+| List | Entries | Nonnegative values |
+| --- | --- | --- |
+| Steps | 16 | Record indices starting after the 16-word directory |
+| Paths | 4 | Byte offsets from the start of the four-word directory |
+
+Both lists use `-1` for a missing entry. The group and link counts are
+narrowed to bytes before allocation. Group records have a 12-byte stride.
+For links of type 4 the game clears the entire state word. For other
+types it sets bit zero and preserves the other bits. The arena allocator
+advances its cursor without clearing storage, so reuse can matter here.
+
+The two object lookup pointers at `800BCF1C` and `800BCEE0` refer to
+the same backing buffer. The latter starts 32 bytes after the former.

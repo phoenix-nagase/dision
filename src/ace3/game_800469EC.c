@@ -2819,7 +2819,91 @@ s32 messageGlyphIndex(u8 c)
     return -1;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004D1AC);
+typedef struct {
+    s32 groupCount, linkCount, primaryCount, secondaryCount;
+    /* Remaining offsets are in words from the start of this section. */
+    s32 groups, links, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C;
+    s32 stepTable, pathTable;
+} ObjectSectionHeader;
+
+void func_8004D4D0(void);
+void func_8004D680(void);
+
+void initMissionObjects(void)
+{
+    MissionBlock *base = D_800BCF50;
+    s32 *p = (s32 *)((u8 *)base + base->objectOffset);
+    ObjectSectionHeader *hdr = (ObjectSectionHeader *)p;
+    s32 *q;
+    Unk80050FA8 *steps;
+    s32 i;
+
+    D_800BCEDE = hdr->groupCount;
+    D_800BCEF1 = hdr->linkCount;
+    D_800BCEE8 = hdr->primaryCount;
+    D_800BCEF0 = hdr->secondaryCount;
+    D_800BCEEC = (Unk800BCEEC *)(p + hdr->groups);
+    D_800BCF0C = (Unk800BCF0C *)(p + hdr->links);
+    D_800BCF00 = (Unk800BCF00 *)(p + hdr->f18);
+    D_800BCF2C = (Unk800BCF2C *)(p + hdr->f1C);
+    D_800BCF48 = (Unk800BCF48 *)(p + hdr->f20);
+    D_800BCF44 = (Unk800BCF44 *)(p + hdr->f24);
+    D_800BCF38 = (Unk800BCF38 *)(p + hdr->f28);
+    D_800BCF40 = (Unk800BCF40 *)(p + hdr->f2C);
+    D_800BCF04 = (Unk800BCF04 *)(p + hdr->f30);
+    D_800BCF28 = (Unk800BCF28 *)(p + hdr->f34);
+    D_800BCF30 = (Unk800BCF30 *)(p + hdr->f38);
+    D_800BCF20 = (Unk800BCF20 *)(p + hdr->f3C);
+
+    q = p + hdr->stepTable;
+    steps = (Unk80050FA8 *)(q + 0x10);
+    for (i = 0; i < 0x10; i++) {
+        if (q[i] != -1) {
+            objectSteps[i] = &steps[q[i]];
+        } else {
+            objectSteps[i] = 0;
+        }
+    }
+
+    p += hdr->pathTable;
+    for (i = 0; i < 4; i++) {
+        if (p[i] != -1) {
+            objectPaths[i] = (Unk800C6E90 *)((u8 *)p + p[i]);
+        } else {
+            objectPaths[i] = 0;
+        }
+    }
+
+    D_800BCEF4 = (GroupState *)func_80027410(D_800BCEDE * sizeof(GroupState));
+    for (i = 0; i < D_800BCEDE; i++) {
+        D_800BCEF4[i].f0 = 1;
+        D_800BCEF4[i].f4 = D_800BCEEC[i].f2;
+        D_800BCEF4[i].f6 = D_800BCEEC[i].f4[0];
+        D_800BCEF4[i].f7 = 0;
+        D_800BCEF4[i].f8 = 0;
+    }
+
+    D_800BCF18 = (s32 *)func_80027410(D_800BCEF1 * sizeof(s32));
+    for (i = 0; i < D_800BCEF1; i++) {
+        if (D_800BCF0C[i].f0 == 4) {
+            D_800BCF18[i] = 0;
+        } else {
+            D_800BCF18[i] |= 1;
+        }
+    }
+
+    D_800BCF24 = (Unk800BCF24 *)((u8 *)base + base->f8);
+    func_8004D4D0();
+    func_8004D680();
+    for (i = 0; i < 0x40; i++) {
+        D_800C67A0[i] = 0;
+        D_800C6ED0[i] = 0;
+    }
+
+    D_800BCF1C = D_800BCE54->objectIndices;
+    D_800BCEE0 = (Unk800BCEE0 *)(D_800BCE54->objectIndices + 0x20);
+    func_80048B48();
+}
 
 void func_8004D4D0(void)
 {
