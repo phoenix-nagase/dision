@@ -24,7 +24,17 @@ extern u8 stageMovieIndices[60][4];
 extern u8 stageStreamIndices[60][2];
 MissionBlock *D_800BCF50;
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_80032518", D_800234F8);
+typedef struct {
+    u8 id[38];
+} PlayerAircraftIds;
+
+/* Map the second stage file index (f38E) to the player's aircraft ID. */
+static const PlayerAircraftIds playerAircraftIds = {{
+     0,  1,  2,  3,  4,  5,  6,  7,  8,  9,
+    10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+    20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+    30,  4,  6, 16, 20, 22, 23,  0
+}};
 
 void func_80032518(int a0)
 {
@@ -201,12 +211,6 @@ typedef struct {
     s32 f2B8;
 } Unk80032754_54;
 
-/* The table of 0x26 bytes D_800234F8, which the function copies to its frame whole. */
-typedef struct {
-    u8 b[0x26];
-} Unk800234F8;
-extern Unk800234F8 D_800234F8;
-
 #define CAM ((Unk80032754_54 *)D_800BCE54)
 #define SYS ((Unk80032754_50 *)D_800BCE50)
 
@@ -215,7 +219,7 @@ int func_80032754(void)
     SVECTOR v;
     SVECTOR ang;
     MATRIX m;
-    Unk800234F8 tbl;
+    PlayerAircraftIds aircraftIds;
     Unk800BCE4C *pl;
     Unk80032754_Stage *st;
     s32 i;
@@ -348,10 +352,10 @@ int func_80032754(void)
     }
     func_8004C6EC();
     func_80038B2C();
-    tbl = D_800234F8;
+    aircraftIds = playerAircraftIds;
     pl = D_800BCE5C[0];
     pl->f4 = 0;
-    pl->f48 = tbl.b[D_800BCE60->f38E];
+    pl->f48 = aircraftIds.id[D_800BCE60->f38E];
     func_8003A008();
     func_8007DA98();
     func_80084A6C();

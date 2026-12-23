@@ -1025,6 +1025,13 @@ The pause and confirmation highlights move by 11 pixels per row. Each sprite occ
 
 `advanceStageEntry` increments a byte before taking the remainder modulo 37. Its record holds one file ID and two indices into separate file lists. Validate the indices independently before fetching files. Preserve the order of entries, including repeated index pairs.
 
+Player initialization at 80032754 uses the second file selector at
+context offset 0x38E. It copies 38 bytes from `playerAircraftIds` at
+800234F8 before indexing the copy. Indices 0–30 map directly to aircraft
+IDs. Indices 31–37 map to 4, 6, 16, 20, 22, 23 and 0 respectively.
+The full copy includes index 37. Its use in gameplay is unconfirmed.
+The result goes into the halfword at player offset 0x48.
+
 The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
 
 `func_80032F3C` supplies four inputs to `func_8003A23C` and forwards a changed second output to `func_8007E890` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
@@ -4164,3 +4171,12 @@ After the 16-byte model header, offsets 0x10, 0x14 and 0x18 hold the
 normal base and the triangle and quad lists. Part zero uses a separate
 pair of writers and sets the depth cue from the filter when present,
 or 0xE00 otherwise. The other four parts supply their own normal bases.
+
+## Rotation reference vectors
+
+The rotation helpers at 80030F64 and 800313A8 share two 16-byte vectors.
+Forward at 800234D8 points along positive Z. Up at 800234E8 points along
+negative Y. Both have magnitude 0x4000. The helpers apply the change in
+orientation and then the current rotation. Forward yields pitch and yaw.
+Removing those two rotations from up yields roll. The second helper can
+write back into its input, so preserve the original angles while computing.
