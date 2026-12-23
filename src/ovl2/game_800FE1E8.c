@@ -4,6 +4,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "ace3/offset_list.h"
 #include "ovl2/menu_list.h"
 #include "ovl2/map_steps.h"
 #include "psyq/inline_c.h"
@@ -3535,7 +3536,7 @@ int func_80108334(void)
             return 0;
         if (func_800DEE84(2) == 0) {
             s1 = D_800BCE50->f60;
-            t = (int *)relocateOffsetList(*(int *)relocateOffsetList(s1));
+            t = (int *)relocateOffsetList(*relocateOffsetList((void *)s1));
             func_800ED0D4(t[0]);
             func_800AFD08(t[1], (int)D_80112E30);
             *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20) = D_80112E30;
@@ -3901,7 +3902,7 @@ void func_801093E8(void)
     if (*(int *)(D_800BCE60 + 0x44) == 0) {
         a = D_800BCE50->f60;
         *(int *)(D_80112E30 + 0x4004) = a;
-        rec = (int *)relocateOffsetList(a);
+        rec = (int *)relocateOffsetList((void *)a);
         state = D_800BCE50;
         i = 0;
         func_80027538(rec[3]);
@@ -3910,7 +3911,7 @@ void func_801093E8(void)
         t = (int *)func_80027410(0x10000);
         func_800AFD08(rec[0], (int)t);
         tables = &state->secondary;
-        tables->records = (s32 **)relocateOffsetList((int)t);
+        tables->records = relocateOffsetList(t);
         for (; i < *t; i++) {
             list = tables->records;
             func_80027380((int)list[i], list[i] + 1, 6);

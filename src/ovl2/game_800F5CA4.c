@@ -3,6 +3,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "ace3/offset_list.h"
 #include "psyq/libgpu.h"
 #include "psyq/libpress.h"
 #include "psyq/libetc.h"
@@ -272,7 +273,7 @@ int func_800F60F0(void)
     for (i = 0; i < 2; i++)
         OVL2_GS->f38[i] = (int)func_80027410(0x129C);
     allocateMenuGrid();
-    setDrawScriptBank(relocateOffsetList((int)drawBundleA), 1, 2);
+    setDrawScriptBank(relocateOffsetList(drawBundleA), 1, 2);
     func_800DEDF0(0, 0);
     func_800DEDF0(1, 0);
     func_800DEDF0(2, 1);
@@ -831,7 +832,7 @@ int func_800F7994(int a)
     }
 
     s = func_800FE864(OVL2_CX->f38C, OVL2_GS->fC0, OVL2_GS->f80);
-    e = (int *)relocateOffsetList(((int *)OVL2_GS->fF4)[s]);
+    e = (int *)relocateOffsetList(((s32 **)OVL2_GS->fF4)[s]);
     func_800ED0D4(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
     func_800AFD08(e[1], OVL2_MN->f4);
     D_800BCE54->f250[8] = OVL2_MN->f4;
@@ -2025,7 +2026,7 @@ int func_800FB58C(void)
 {
     int *p;
 
-    p = (int *)relocateOffsetList(D_800BCE50->f60);
+    p = (int *)relocateOffsetList((void *)D_800BCE50->f60);
     func_800ECDA8(p[0]);
     if (OVL2_GS->f80 == 0)
         func_800ECDA8(p[2]);
@@ -2082,7 +2083,7 @@ int func_800FB7F4(void)
     int t;
     int *q;
 
-    v = (int *)relocateOffsetList(D_800BCE50->f60);
+    v = (int *)relocateOffsetList((void *)D_800BCE50->f60);
     OVL2_GS->groundBundle = v;
     OVL2_GS->viewCommands = (Unk80112DAC_9C8 *)v[2];
     q = OVL2_GS->groundBundle;
@@ -2091,12 +2092,12 @@ int func_800FB7F4(void)
     func_800ECDA8(OVL2_GS->groundBundle[8]);
     t = menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][1];
     if (t == 0) {
-        func_800ECF88(*(int *)relocateOffsetList(OVL2_GS->groundBundle[4]));
+        func_800ECF88(*(int *)relocateOffsetList((void *)OVL2_GS->groundBundle[4]));
     } else if (t == 1) {
-        func_800ECF88(*(int *)relocateOffsetList(OVL2_GS->groundBundle[5]));
+        func_800ECF88(*(int *)relocateOffsetList((void *)OVL2_GS->groundBundle[5]));
     }
     func_80027538(OVL2_GS->groundBundle[7]);
-    OVL2_GS->f120 = (int *)relocateOffsetList(OVL2_GS->groundBundle[1]);
+    OVL2_GS->f120 = (int *)relocateOffsetList((void *)OVL2_GS->groundBundle[1]);
     return 1;
 }
 
@@ -2134,12 +2135,13 @@ int func_800FB9C4(void)
 
 int func_800FBA30(void)
 {
-    int v;
+    s32 **v;
     int a;
+    s32 **scripts;
 
-    v = relocateOffsetList(D_800BCE50->f60);
-    D_80112DC4[6] = v;
-    loadSampleBank((void *)*(int *)(v + 0x20));
+    v = relocateOffsetList((void *)D_800BCE50->f60);
+    D_80112DC4[6] = (int)v;
+    loadSampleBank(v[8]);
     func_800ECDA8(*(int *)(D_80112DC4[6] + 0x1C));
     func_80027538(*(int *)(D_80112DC4[6] + 0x1C));
     D_80112DC4[0x2B] = *(int *)(D_80112DC4[6] + 0x14);
@@ -2147,10 +2149,10 @@ int func_800FBA30(void)
     a = (int)func_80027410(0x10);
     D_80112DC4[0x6F] = a;
     func_800ECD4C((int **)(D_80112DC4[6] + 0x10), (int **)a);
-    D_80112DC4[0x56] = relocateOffsetList(*(int *)(D_80112DC4[6] + 0xC));
-    a = relocateOffsetList(*(int *)(D_80112DC4[6] + 8));
-    D_80112DC4[0x57] = a;
-    setDrawScriptBank(a, 0x1B, 0);
+    D_80112DC4[0x56] = (int)relocateOffsetList(((s32 **)D_80112DC4[6])[3]);
+    scripts = relocateOffsetList(((s32 **)D_80112DC4[6])[2]);
+    D_80112DC4[0x57] = (int)scripts;
+    setDrawScriptBank(scripts, 0x1B, 0);
     buildCardHeader((s32 **)D_80112DC4[6], *(s32 **)(D_80112DC4[6] + 4));
     func_80101EE4();
     return 1;
@@ -2192,7 +2194,7 @@ int func_800FBC48(void)
     ((char *)D_80112DC4)[0x7C] = 0;
     ((char *)D_80112DC4)[0x7D] = 0;
     OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
-    setDrawScriptBank(relocateOffsetList((int)drawBundleB), 8, 2);
+    setDrawScriptBank(relocateOffsetList(drawBundleB), 8, 2);
     func_800DEDF0(2, 0);
     func_800DEE08(1, 1, 0, 0x78);
     if (*(u8 *)(D_800BCE60 + 0x957) == 1) {

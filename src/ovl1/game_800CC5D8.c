@@ -4,6 +4,7 @@
 #include "ovl1/structs.h"
 #include "ovl1/variables.h"
 #include "ovl1/functions.h"
+#include "ace3/offset_list.h"
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800DDA18) == 0x24, "small font state");

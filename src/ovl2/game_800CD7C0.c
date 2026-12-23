@@ -6,6 +6,7 @@
 #include "ovl2/menu_list.h"
 #include "ovl2/picture_catalog.h"
 #include "ovl2/functions.h"
+#include "ace3/offset_list.h"
 
 /* Used by this file alone; defined in another. */
 extern Ovl2Dd0 *D_80112DD0;
@@ -332,12 +333,12 @@ void func_800CE6B0(int mode)
 
 void func_800CE6EC(int mode)
 {
-    int t;
+    int *t;
 
-    t = relocateOffsetList(D_800BCE50->f60);
-    OVL2_GS->f24 = (int *)t;
-    OVL2_GS->fB8 = *(int *)t;
-    OVL2_GS->fF4 = relocateOffsetList(OVL2_GS->f24[1]);
+    t = (int *)relocateOffsetList((void *)D_800BCE50->f60);
+    OVL2_GS->f24 = t;
+    OVL2_GS->fB8 = *t;
+    OVL2_GS->fF4 = (int)relocateOffsetList((void *)OVL2_GS->f24[1]);
     OVL2_GS->f1C6 = 3;
 }
 
@@ -364,11 +365,11 @@ void func_800CE7EC(int mode)
     if (*(int *)(D_800BCE60 + 0x44) != 1) {
         t = D_800BCE50->f60;
         D_80112DC4[0xA] = t;
-        p = (int *)relocateOffsetList(t);
+        p = (int *)relocateOffsetList((void *)t);
         func_800ECDA8(p[2]);
         func_80027538(p[2]);
-        D_80112DC4[0x75] = relocateOffsetList(p[0]);
-        D_80112DC4[0x77] = relocateOffsetList(p[1]);
+        D_80112DC4[0x75] = (int)relocateOffsetList((void *)p[0]);
+        D_80112DC4[0x77] = (int)relocateOffsetList((void *)p[1]);
         *(short *)((char *)D_80112DC4 + 0x1C6) = 3;
     }
 }
@@ -393,12 +394,12 @@ void func_800CE924(int mode)
     if (OVL2_CX->f44 != 1) {
         t = D_800BCE50->f60;
         OVL2_GS->f28 = t;
-        p = (int *)relocateOffsetList(t);
+        p = (int *)relocateOffsetList((void *)t);
         func_800ECDA8(p[3]);
         func_80027538(p[3]);
-        OVL2_GS->f1D4 = (int *)relocateOffsetList(p[0]);
-        OVL2_GS->f1D8 = (int *)relocateOffsetList(p[1]);
-        OVL2_GS->f1DC = (int *)relocateOffsetList(p[2]);
+        OVL2_GS->f1D4 = (int *)relocateOffsetList((void *)p[0]);
+        OVL2_GS->f1D8 = (int *)relocateOffsetList((void *)p[1]);
+        OVL2_GS->f1DC = (int *)relocateOffsetList((void *)p[2]);
         OVL2_GS->f1C6 = 3;
     }
 }
@@ -422,9 +423,9 @@ void func_800CEA6C(int mode)
     if (OVL2_CX->f44 != 1) {
         t = D_800BCE50->f60;
         OVL2_GS->f28 = t;
-        p = (int *)relocateOffsetList(t);
-        OVL2_GS->f1D4 = (int *)relocateOffsetList(p[0]);
-        OVL2_GS->f1DC = (int *)relocateOffsetList(p[1]);
+        p = (int *)relocateOffsetList((void *)t);
+        OVL2_GS->f1D4 = (int *)relocateOffsetList((void *)p[0]);
+        OVL2_GS->f1DC = (int *)relocateOffsetList((void *)p[1]);
         OVL2_GS->f1C6 = 3;
     }
 }
@@ -449,9 +450,9 @@ void func_800CEB94(int mode)
         if (OVL2_CX->f95F == 0) {
             OVL2_GS->f1C6 = 3;
         } else {
-            p = (int *)relocateOffsetList(D_800BCE50->f60);
+            p = (int *)relocateOffsetList((void *)D_800BCE50->f60);
             OVL2_GS->f1C = p;
-            setDrawScriptBank(relocateOffsetList(p[1]), 0x16, 2);
+            setDrawScriptBank(relocateOffsetList((void *)p[1]), 0x16, 2);
             OVL2_GS->f98 = OVL2_GS->f1C[2];
             OVL2_GS->fA0 = OVL2_GS->f1C[4];
             OVL2_GS->fA4 = OVL2_GS->f1C[5];
@@ -866,7 +867,7 @@ void func_800D0034(void)
     func_800DEF94(0x31, 0);
     D_80112DD0->f25C = 0;
     if (OVL2_CX->f44 == 0) {
-        q = (int *)relocateOffsetList(D_800BCE50->f60);
+        q = (int *)relocateOffsetList((void *)D_800BCE50->f60);
         func_800ECDA8(q[0]);
         func_80027538(q[0]);
         D_80112DD0->f258 = 0;

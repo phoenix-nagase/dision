@@ -1661,6 +1661,14 @@ game state +0x1C before comparing it to the heap base at +0x18. Underflow
 prints a warning and returns zero, leaving the new cursor in place.
 Compare target addresses as unsigned words.
 
+The resident routine `relocateOffsetList` at 0x80027338 takes one
+pointer, reads the count from the low halfword of its header and
+returns a pointer to the first relocated slot. The two upload units
+containing `uploadMenuTimList` and 0x800ECEC8 also load the header
+into a1 at the call. Their local declarations preserve this extra
+register write. The resident code overwrites a1, so a host caller
+must derive the count from the header.
+
 The overlay 1 texture loader at 0x800D8BA8 reserves 0x30000 bytes even
 for uncompressed lists. The call at 0x800D8BF8 relocates the list in
 place. Its loop leaves the unsigned 16-bit count in a1 and returns the

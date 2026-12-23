@@ -9,6 +9,10 @@
 #include "ovl1/functions.h"
 #include "ovl1/menu_draw.h"
 
+/* PROTO: uploadMenuTimList reloads the header into a1. The resident
+ * routine reads the count from the list and overwrites a1. */
+extern s32 **relocateOffsetList(void *list, ...);
+
 extern Unk800DDA58 *D_800DDA58;
 extern RECT *D_800DD9D8;
 extern Unk800DDA50 *D_800DDA50;

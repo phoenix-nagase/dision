@@ -23,7 +23,6 @@ extern void func_800E660C(void);
 
 extern void (*D_8010B9F0[])(void);
 extern void uploadTimAt(u_long *, short, short, short, short);
-extern int relocateOffsetList(int);
 extern int func_800ECEC8(int *list);
 extern int func_8002CBCC(void);
 extern void func_8002B428(void);
@@ -48,7 +47,7 @@ extern void func_800CF640(int);
 extern void func_800D0830(int pg);
 extern void func_800D0970(int pg);
 extern void initMenuGrid(void);
-extern void setDrawScriptBank(int, int, int);
+extern void setDrawScriptBank(s32 **scripts, int unused, int idx);
 extern void seedMenuGrid(int, int);
 extern void buildCardHeader(s32 **icons, s32 *extra);
 extern int func_800E456C(void);
