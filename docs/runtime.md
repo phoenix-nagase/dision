@@ -3444,3 +3444,30 @@ At 800BCFA0 the effect path uses the same eight-byte voice record as
 the sound routines. The index at offset 3 belongs to that record. The
 value 0xFF skips both the restore and the object audio update. Preserve
 this alias when translating guest state.
+
+## GPU queue and SPU addresses
+
+The GPU driver entry at offset 0x18 starts a linked-list DMA transfer.
+It writes the caller's address to the DMA address register without
+reading through it. DrawOTag queues that operation with zero copy
+length and zero callback data. The driver entry at offset 8 returns a
+queue result, distinct from the transfer itself. The draw-sync callback
+is a function pointer inside the environment. DrawSyncCallback returns
+the previous address through a 32-bit SDK interface.
+
+In the resident program, the two direct pad ports occupy 0x1E0 bytes
+at 800C7CB8. The SPU code also forms the address 800C7D18. This is a
+biased base for halfword indices 0xC4 through 0xCD. The first access
+lands at 800C7EA0 in the SPU request buffer, beyond both pad ports.
+
+## Overlay 2 preview draw
+
+At 80108874 the preview sets a 320 by 480 camera with projection
+distance 250. Both paths place a draw-mode packet at ordering table
+entry 1, draw the model, then place a second mode packet at entry 0.
+They reserve 12 bytes per mode packet in addition to the model data.
+
+Mode 1 also brackets this sequence with draw areas. Entry 63 selects
+a 155 by 147 window starting at y = 58. Its x position slides to 23.
+A final packet restores the full 320 by 480 area at entry 0. Preserve
+the previous top byte of each table entry when inserting a 24-bit link.

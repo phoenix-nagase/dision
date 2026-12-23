@@ -2347,7 +2347,7 @@ int *func_801048F0(int *prim, u_long *ot)
     POLY_G4 *o;
     short i, j;
 
-    func_800A8F20(prim, (short *)D_800CD774);
+    SetDrawArea((DR_AREA *)prim, (RECT *)D_800CD774);
     addPrim(OT + 0xFF, prim);
     prim += 3;
     VSync(1);
@@ -2909,7 +2909,7 @@ void updateMapScreen(void)
         d = (int *)OVL2_GS->f274;
         ot = (u_long *)OVL2_GS->cur_sub;
         OVL2_GS->f274 = (int)(d + 3);
-        func_800A8F20(d, (short *)&full);
+        SetDrawArea((DR_AREA *)d, (RECT *)&full);
         addPrim(ot, d);
     }
     if (MAP_VIEW->f9D4 != 0 && MAP_VIEW->f9D5 != 0) {
@@ -3003,7 +3003,7 @@ void updateMapScreen(void)
         d = (int *)OVL2_GS->f274;
         ot = (u_long *)OVL2_GS->cur_sub;
         OVL2_GS->f274 = (int)(d + 3);
-        func_800A8F20(d, (short *)&view);
+        SetDrawArea((DR_AREA *)d, (RECT *)&view);
         addPrim(ot, d);
     }
     if ((MAP_CONTEXT->f12C & 0x20) && !(MAP_CONTEXT->f128 & 0x5F)) {
@@ -3501,7 +3501,7 @@ int func_8010817C(int a0, int a1, int a2, int *a3)
     func_80066C80(b14A0, s);
     func_80066DCC(b420, s);
     func_80067088(b1220, s);
-    func_800A7048(D_800BCE54 + 0x4C);
+    SetRotMatrix((MATRIX *)(D_800BCE54 + 0x4C));
     func_800626E0(b14A0, s);
     func_80062BD4(b420, s);
     s->f3F4 = *(unsigned short *)(D_800BCE54 + 0xC);
@@ -3640,7 +3640,74 @@ void func_801085F8(int mode)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FE1E8", func_80108874);
+#define PREVIEW_CAM ((Ovl2Cam *)D_800BCE54)
+
+/* Mode 1 brackets the preview with clipping and full-screen draw areas. */
+void func_80108874(int mode)
+{
+    typedef struct { unsigned tag; } PreviewOTEntry;
+    int buf[0x82];
+    RECT clip;
+    RECT full;
+    DR_AREA *area;
+    PreviewOTEntry *entry;
+    int *firstMode;
+    int *secondMode;
+    int offset;
+
+    SetRotMatrix((MATRIX *)(D_800BCE54 + 0x4C));
+    SetTransMatrix((MATRIX *)(D_800BCE54 + 0x4C));
+    SetBackColor(*(int *)(D_800BCE54 + 0xAC), *(int *)(D_800BCE54 + 0xB0), *(int *)(D_800BCE54 + 0xB4));
+    SetColorMatrix((MATRIX *)(D_800BCE54 + 0x8C));
+    SetRotMatrix((MATRIX *)(D_800BCE54 + 0x4C));
+    SetTransMatrix((MATRIX *)(D_800BCE54 + 0x4C));
+    PREVIEW_CAM->f28->f20 = 0x140;
+    PREVIEW_CAM->f28->f22 = 0x1E0;
+    PREVIEW_CAM->f28->f24 = 0xFA;
+
+    if (mode == 1) {
+        offset = 0x19 - func_800DEEA8(1);
+        offset = offset * -(offset * 0x145);
+        area = (DR_AREA *)PREVIEW_CAM->f14;
+        PREVIEW_CAM->f14 = (int)(area + 1);
+        clip.y = 0x3A;
+        clip.w = 0x9B;
+        clip.h = 0x93;
+        clip.x = offset / 625 + 0x17;
+        SetDrawArea(area, &clip);
+        setaddr(area, getaddr((unsigned *)PREVIEW_CAM->f10 + 0x3F));
+        entry = (PreviewOTEntry *)((unsigned *)PREVIEW_CAM->f10 + 0x3F);
+        area = (DR_AREA *)((unsigned)area & 0xFFFFFF);
+        entry->tag = (entry->tag & 0xFF000000) | (unsigned)area;
+    }
+
+    firstMode = (int *)PREVIEW_CAM->f14;
+    PREVIEW_CAM->f14 = (int)firstMode + 0xC;
+    SetDrawMode((DR_MODE *)firstMode, 0, 0, 0, 0);
+    addPrim((int *)PREVIEW_CAM->f10 + 1, firstMode);
+
+    secondMode = (int *)func_8010817C((int)(D_800BCE54 + 0x244),
+                                       (int)((int *)PREVIEW_CAM->f10 + 1), PREVIEW_CAM->f14, buf);
+    PREVIEW_CAM->f14 = (int)secondMode + 0xC;
+    SetDrawMode((DR_MODE *)secondMode, 0, 1, 0, 0);
+    addPrim((int *)PREVIEW_CAM->f10, secondMode);
+
+    if (mode == 1) {
+        area = (DR_AREA *)PREVIEW_CAM->f14;
+        PREVIEW_CAM->f14 = (int)(area + 1);
+        full.x = 0;
+        full.y = 0;
+        full.w = 0x140;
+        full.h = 0x1E0;
+        SetDrawArea(area, &full);
+        setaddr(area, getaddr((unsigned *)PREVIEW_CAM->f10));
+        entry = (PreviewOTEntry *)PREVIEW_CAM->f10;
+        area = (DR_AREA *)((unsigned)area & 0xFFFFFF);
+        entry->tag = (entry->tag & 0xFF000000) | (unsigned)area;
+    }
+}
+
+#undef PREVIEW_CAM
 
 void func_80108B7C(void)
 {

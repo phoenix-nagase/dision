@@ -388,7 +388,7 @@ int *func_800F6774(int *p, int mode) {
         arr[3] = 0xF0;
     }
 
-    func_800A8F20(base, arr);
+    SetDrawArea((DR_AREA *)base, (RECT *)arr);
 
     t = D_80112DC4;
     *(unsigned *)base = (*(unsigned *)base & 0xFF000000) | (*(unsigned *)t[2] & 0xFFFFFF);
@@ -1252,7 +1252,7 @@ int drawPickCards(int p, int ot)
 
         d = (DR_AREA *)p;
         p += sizeof(DR_AREA);
-        func_800A8F20((int *)d, (short *)&full);
+        SetDrawArea((DR_AREA *)d, (RECT *)&full);
         addPrim((u_long *)(ot + 4), d);
 
         if (state == 1)
@@ -1278,7 +1278,7 @@ int drawPickCards(int p, int ot)
         if (x + clip.w >= 0x140)
             clip.w = 0x140 - x;
         if (x < 0x140) {
-            func_800A8F20((int *)d, (short *)&clip);
+            SetDrawArea((DR_AREA *)d, (RECT *)&clip);
             addPrim((u_long *)(ot + 4), d);
         }
         if (stateB != 3) {
@@ -1301,7 +1301,7 @@ int drawPickCards(int p, int ot)
         if (clip.x + clip.w >= 0x140)
             clip.w = 0x140 - clip.x;
         if (clip.x < 0x140) {
-            func_800A8F20((int *)d, (short *)&clip);
+            SetDrawArea((DR_AREA *)d, (RECT *)&clip);
             addPrim((u_long *)(ot + 4), d);
         }
         m = (DR_MODE *)p;

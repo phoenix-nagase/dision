@@ -1246,7 +1246,9 @@ D_80025210 = 0x80025210; // force_not_migration:True
 D_80025140 = 0x80025140; // force_not_migration:True
 spuBufferedRegisterBase = 0x800C7D18;
 spuRequests = 0x800C7EA0; // size:0x14
-directPadPorts = 0x800C7CB8; // size:0x1E0
+// The C array owns 0x1E0 bytes. spuBufferedRegisterBase is an interior
+// address used for indexed SPU accesses, not a second storage allocation.
+directPadPorts = 0x800C7CB8;
 directPadPortCode = 0x8009E3D4; // type:func
 lookupDirectPadPort = 0x8009E40C; // type:func
 directPadBusy = 0x8009E8B8; // type:func

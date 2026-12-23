@@ -174,19 +174,19 @@ _Static_assert(__builtin_offsetof(struct PadStateInternal, id) == 0xE8, "pad id"
    library queues most work as addque2(routine, param, size, arg). */
 typedef struct {
     const char *version;
-    int (*addque)();
+    void (*addque)(int (*)(), unsigned long *, int);
     int (*addque2)();
     int (*clr)();
     void (*ctl)(unsigned int);
     int (*cwb)();
-    int (*cwc)();
+    void (*cwc)(void *);
     int (*drs)();
     int (*dws)();
     int (*exeque)();
     int (*getctl)();
     int (*otc)();
     int (*param)();
-    int (*reset)();
+    int (*reset)(int);
     int (*status)();
     int (*sync)();
 } GpuDriver;
@@ -471,7 +471,7 @@ typedef struct {
     short w;
     short h;
     volatile int drawsync_pending;
-    int drawsync_cb;
+    void (*drawsync_cb)(void);
     DRAWENV drawenv;
     volatile DISPENV dispenv;
 } GpuEnv;
