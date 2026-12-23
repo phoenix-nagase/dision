@@ -33,8 +33,8 @@ _Static_assert(sizeof(GroupState) == 0xC, "group state stride");
 typedef struct { s16 f0; u8 f2; u8 f3; s16 f4; s16 f6; } Unk800BCEE0;
 typedef struct { char pad0[2]; u16 f2; u8 f4[8]; } Unk800BCEEC;
 
-Unk800BCFEC *D_800BCFEC;
-Unk800BCFE8 *D_800BCFE8;
+static Unk800BCFE8 *D_800BCFE8;
+static Unk800BCFEC *D_800BCFEC;
 Unk800BCEC0 *D_800BCEC0;
 u8 D_800BCEDE;
 GroupState *D_800BCEF4;

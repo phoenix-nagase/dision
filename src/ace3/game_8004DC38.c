@@ -2493,8 +2493,8 @@ void func_80053E08(void)
     }
 }
 
-s32 D_800BD010;
-s32 D_800BD014;
+static s32 D_800BD010;
+static s32 D_800BD014;
 void func_8004287C(s32 arg0);
 void func_8005628C(void);
 void func_80056A10(void);

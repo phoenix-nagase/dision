@@ -11,8 +11,8 @@
 Unk800BD098 *D_800BD098;
 Unk800BCE50 *D_800BCE50;
 extern Unk80071770 rotatedPose;
-AxisState *D_800BD088;
-AxisOutput *D_800BD08C;
+static AxisState *D_800BD088;
+static AxisOutput *D_800BD08C;
 AxisFilter *D_800BD090;
 Unk800BD094 *D_800BD094;
 extern Unk80071770 *D_800BD0A0;

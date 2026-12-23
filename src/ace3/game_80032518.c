@@ -2103,9 +2103,9 @@ void func_80037108(void)
     }
 }
 
-s32 D_800BCED0;
-s32 D_800BCED4;
-s32 D_800BCED8;
+static s32 D_800BCED0;
+static s32 D_800BCED4;
+static s32 displayMessageFrame;
 u8 D_800BCEDC;
 u8 D_800BCEDD;
 void func_80072780(Unk80071770 *);
@@ -2253,14 +2253,14 @@ s32 func_800371C4(void)
             }
             if (D_800BCE60->f38C == 6) {
                 D_800BCED4 = 0x3C;
-                D_800BCED8 = 0;
+                displayMessageFrame = 0;
                 D_800BCED0 = 0x5A;
             } else {
-                D_800BCED8 = 0x3C;
+                displayMessageFrame = 0x3C;
                 D_800BCED4 = 0xB4;
                 D_800BCED0 = 0xD2;
             }
-            if (D_800BCE54->fC == D_800BCED8) {
+            if (D_800BCE54->fC == displayMessageFrame) {
                 selectDisplayMessage(n);
             }
             if (D_800BCE54->fC >= D_800BCED4 && D_800BCEDC == 0 && func_8005650C() == 0) {

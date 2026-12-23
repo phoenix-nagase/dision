@@ -420,8 +420,29 @@ segments:
       - {start: 0xACE28, type: .sdata, name: game_80073928, linker_section_order: .data}
       - [0xACE30, data]
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCE68, name: game_80026694, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BCE6C, name: after_text_cursor}
       - {start: 0xACE40, type: .sbss, vram: 0x800BCE78, name: game_8002A2C0, linker_section_order: .bss}
       - {start: 0xACE40, type: bss, vram: 0x800BCE80, name: after_cd_index_reads}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCED0, name: game_80032518, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BCEDC, name: after_frame_thresholds}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCF88, name: game_80039230, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BCF90, name: after_movie_wait}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE0, name: game_800399D4, linker_section_order: .bss}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BCFE8, name: game_800469EC, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BCFF0, name: after_frame_primitives}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD010, name: game_8004DC38, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BD018, name: after_scene_counters}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD040, name: game_80056AC8, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BD044, name: after_delay_counter}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD058, name: game_800581C4, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BD064, name: after_flight_hud_slots}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD070, name: game_8005F124, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BD07C, name: after_avi_packets}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD088, name: game_8006CCE0, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BD090, name: after_axis_output}
+      - {start: 0xACE40, type: .sbss, vram: 0x800BD0A8, name: game_80073928, linker_section_order: .bss}
+      - {start: 0xACE40, type: bss, vram: 0x800BD0AC, name: after_replay_mode}
       - {start: 0xACE40, type: .bss, vram: 0x800BD0D0, name: game_800257E8}
       - {start: 0xACE40, type: .bss, vram: 0x800C0418, name: game_pad}
       - {start: 0xACE40, type: .bss, vram: 0x800C04E8, name: game_80026694}
