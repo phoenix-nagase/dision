@@ -217,7 +217,7 @@ extern int func_800FD408(int mask);
 extern void func_800FF2F0(void);
 extern int func_800E57F0(int, int, int);
 extern void func_800E95DC(void);
-extern int func_800FB2A0(int);
+extern int selectMenuStageGroup(int);
 extern int abs(int);
 extern void *func_800D1588(int, int, Ovl2TexRect *, int, void *);
 extern void func_800E419C(void);

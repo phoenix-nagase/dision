@@ -254,7 +254,7 @@ int func_800F60F0(void)
         OVL2_CX->f38C = menuStageRemap[OVL2_CX->f38C];
         OVL2_CX->f954 = 0;
     }
-    OVL2_GS->f80 = func_800FB2A0(OVL2_CX->f38C);
+    OVL2_GS->f80 = selectMenuStageGroup(OVL2_CX->f38C);
     for (k = 0; k < 3; k++) {
         OVL2_GS->records[k] = (Unk80112DC4_16C *)func_80027410(0x180);
         for (i = 0; i < 0x20; i++) {
@@ -1921,7 +1921,38 @@ void runStatPanel(void)
     func_800F7524(0, 0);
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", func_800FB2A0);
+/* Only stage zero also writes the selected group. */
+int selectMenuStageGroup(int stage)
+{
+    int result;
+
+    if (stage == 0) {
+        OVL2_GS->f80 = 1;
+        goto returnOne; /* FAKE(goto): share the return with stages 20 to 34 and 54 so the store uses the result register */
+    }
+    if (stage < 0x14)
+        return 0;
+    if (stage < 0x23)
+        goto returnOne;
+    if (stage < 0x28)
+        return 3;
+    if (stage < 0x2D)
+        return 2;
+    if (stage < 0x31)
+        return 3;
+    if (stage < 0x36)
+        return 2;
+    if (stage == 0x36) {
+returnOne:
+        return 1;
+    }
+    if (stage < 0x39)
+        return 2;
+    result = stage < 0x3B;
+    if (result)
+        result = 3;
+    return result;
+}
 
 int func_800FB330(int arg)
 {
