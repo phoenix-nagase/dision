@@ -2856,7 +2856,36 @@ const DR_MOVE stripMovePacket = {
     0x05000000, {0x01000000, 0x80000000, (280 << 16) | 320, (256 << 16) | 320, (24 << 16) | 16}
 };
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800581C4", func_8005EFF0);
+/* Queue the same VRAM copy at each of the 16 strip depths. */
+u_long *queueStripMoves(u_long *ot, u_long *cursor)
+{
+    DR_MOVE packet = stripMovePacket;
+    s16 *idx = D_800BCE54->f288;
+    u_long command, source, destination, size;
+    u_long *head = cursor;
+    int i;
+
+    for (i = 0; i < 16; i++, head = cursor + 1) {
+        u_long *entry = ot + *idx++;
+
+        head[0] = packet.tag;
+        head[1] = packet.code[0];
+
+        command = packet.code[1];
+        source = packet.code[2];
+        destination = packet.code[3];
+        size = packet.code[4];
+        head[3] = source;
+        head[4] = destination;
+        head[5] = size;
+        head[2] = command;
+        addPrim(entry, head);
+
+        /* The next packet starts one word past the copy size. */
+        cursor = &head[5];
+    }
+    return head;
+}
 
 void func_8005F0E4(int a0) {
     if (a0 != 0) {

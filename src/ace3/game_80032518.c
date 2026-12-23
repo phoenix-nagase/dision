@@ -595,7 +595,6 @@ GameFrame *gameFrames;
 
 void func_8003346C(void)
 {
-    extern u_long *func_8005EFF0(u_long *, u_long *);
     extern u_long *func_8005EDC8(u_long *, u_long *, char *, int);
     extern u_long *func_800943A8(u_long *, u_long *, DRAWENV *, char *);
     extern u_long *func_800957A4(u_long *ot, u_long *prim);
@@ -631,7 +630,7 @@ void func_8003346C(void)
         D_800BCE54->f14 = func_8005E6DC(&D_800BCE54->f244, &grid, D_800BCE54->f10 + 1, D_800BCE54->f14);
     }
     if (D_800BCE54->f0 & 4) {
-        D_800BCE54->f14 = func_8005EFF0(D_800BCE54->f10 + 1, D_800BCE54->f14);
+        D_800BCE54->f14 = queueStripMoves(D_800BCE54->f10 + 1, D_800BCE54->f14);
     }
     {
         char *h = (char *)D_800BCE54->f244.f0;
