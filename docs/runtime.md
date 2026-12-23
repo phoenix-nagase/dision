@@ -4013,6 +4013,21 @@ the point work area, projected coordinates and frame data. The seven
 three-word color entries at 800B43AC separate that array from the
 three burst handlers at 800B4400.
 
+Stage effect 5 calls 8008F580. The count byte at stage table +0x1C
+has a minimum of one. A seed word supplies width and height from bytes
+0 and 2, each biased by 800. Bits 9 and 10 select texture orientation.
+The first projection uses the current origin. The other three corners
+combine its X and Z with the two extents. The same iteration prepares
+the next origin by wrapping each axis to 14 bits and subtracting 8192.
+Even a rejected quad consumes its seed and advances that origin.
+
+The first point must lie within ±250 horizontally and ±160 vertically.
+Both projection depths must be positive. The first depth supplies the
+ordering table index, shifted right two and capped at 4094. Only an
+accepted packet advances the output cursor. A native implementation
+must preserve the old corner values across the next-origin update and
+map the low 24-bit packet links separately from host pointers.
+
 Each burst handler receives one 24-byte record and a scratchpad view
 at 1F80001C. The mask at effect pool offset 0x33C0 selects up to 32
 records. The dispatch uses an unsigned comparison against 3, so negative

@@ -7179,7 +7179,7 @@ void func_8008D678(void *work)
     p->v[6].y = w->f8.vy + i;
 }
 
-/* Scratchpad header shared with func_8008F1B8. */
+/* Scratchpad header shared by the stage effect drawers. */
 typedef struct {
     u_long *f0;
     POLY_FT4 *f4;
@@ -8191,7 +8191,168 @@ void func_8008F1B8(void)
     gte_ctc2z(7);
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008F580);
+/* func_8008F580's work area on the scratchpad. */
+typedef struct {
+    MATRIX rotation;
+    SVECTOR corner[3];
+    char pad38[0x38];
+    DVECTOR screen;
+} StageQuadWork;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(StageQuadWork, corner) == 0x20, "stage quad vertices");
+_Static_assert(__builtin_offsetof(StageQuadWork, screen) == 0x70, "stage quad projection");
+#endif
+
+void func_8008F580(void)
+{
+    StageQuadWork *work;
+    Unk8008F1B8_sp *sp;
+    POLY_FT4 *p;
+    s32 *src;
+    int n;
+    int x;
+    int y;
+    int z;
+    int t;
+    int seed;
+    int dp;
+    s16 farX, farZ;
+    int nextX, nextZ;
+    int width;
+    s16 height;
+
+    int yOrDepth;
+    int tx;
+    int tz;
+    int lastDepth;
+
+    work = (StageQuadWork *)0x1F80001C;
+    sp = (Unk8008F1B8_sp *)0x1F800000;
+    gte_ldrgbdir(0x2E838383);
+    gte_ldrfc(0x30);
+    gte_ldgfc(0x30);
+    gte_ldbfc(0x30);
+    gte_ReadRotMatrix(work);
+    gte_SetRotMatrix(&D_800BCE54->f2C);
+    gte_mtc2z(0);
+    gte_mtc2(0x2400, 1);
+    src = (s32 *)D_800BCF90;
+    p = sp->f4;
+    gte_rtv0_b();
+    x = (s32)(0u - sp->f8) >> 12;
+    z = (s32)(0u - sp->f10) >> 12;
+    y = (s32)(0u - sp->fC) >> 12;
+    n = D_800BCE54->f268->f1C;
+    if (n <= 0)
+        n = 1;
+    gte_mfc2_n(tx, 25);
+    x -= tx;
+    gte_mfc2(yOrDepth, 26);
+    gte_mfc2_n(tz, 27);
+    z -= tz;
+    gte_SetRotMatrix(work);
+    gte_ctc2(0x2400, 7);
+    t = (x & 0x3FFF) - 0x2000;
+    work->corner[0].vx = t;
+    t = y - yOrDepth;
+    work->corner[0].vy = work->corner[1].vy = work->corner[2].vy = t;
+    t = (z & 0x3FFF) - 0x2000;
+    work->corner[0].vz = t;
+    for (; n > 0; n--) {
+        gte_lwc2o(work, 0, 0x20);
+        gte_lwc2o(work, 1, 0x24);
+        seed = *src++;
+        gte_rtps_b();
+        /* Complete the current quad while preparing the next origin. */
+        width = seed & 0xFF;
+        nextX = ((u32)x + seed) & 0x3FFF;
+        nextX -= 0x2000;
+        height = seed >> 16;
+        height &= 0xFF;
+        height += 0x320;
+        work->corner[1].vx = work->corner[0].vx;
+        work->corner[1].vz = work->corner[0].vz;
+        farX = work->corner[0].vx;
+        work->corner[0].vx = nextX;
+        seed >>= 9;
+        width += 0x320;
+        farX += width;
+        work->corner[2].vx = farX;
+        farZ = work->corner[0].vz;
+        farZ += height;
+        work->corner[2].vz = farZ;
+        nextZ = ((z + seed) & 0x3FFF) - 0x2000;
+        work->corner[0].vz = nextZ;
+        gte_mfc2(yOrDepth, 19);
+        gte_swc2o(work, 14, 0x70);
+        if (yOrDepth <= 0)
+            continue;
+        if (abs(work->screen.vy) >= 0xA1)
+            continue;
+        if (abs(work->screen.vx) >= 0xFB)
+            continue;
+        if (yOrDepth < 0x890)
+            dp = (0x890 - yOrDepth) << 1;
+        else
+            dp = (yOrDepth - 0x113F) >> 2;
+        if (dp >= 0x1001)
+            continue;
+        gte_lwc2o(work, 1, 0x34);
+        gte_lwc2o(work, 2, 0x30);
+        gte_lwc2o(work, 3, 0x2C);
+        gte_lwc2o(work, 4, 0x30);
+        gte_lwc2o(work, 5, 0x34);
+        *(s32 *)&p->x0 = *(s32 *)&work->screen;
+        gte_rtpt_b();
+        if (dp <= 0)
+            *(u_long *)&p->r0 = 0x2E838383;
+        if (seed & 1) {
+            p->u2 = 0;
+            p->u0 = 0;
+            p->u3 = 0x3F;
+            p->u1 = 0x3F;
+        } else {
+            p->u2 = 0x3F;
+            p->u0 = 0x3F;
+            p->u3 = 0;
+            p->u1 = 0;
+        }
+        if (seed & 2) {
+            p->v1 = 0x80;
+            p->v0 = 0x80;
+            p->v3 = 0xBF;
+            p->v2 = 0xBF;
+        } else {
+            p->v1 = 0xBF;
+            p->v0 = 0xBF;
+            p->v3 = 0x80;
+            p->v2 = 0x80;
+        }
+        yOrDepth >>= 2;
+        p->clut = 0x4ED6;
+        p->tpage = 0x39;
+        if (yOrDepth >= 0xFFF)
+            yOrDepth = 0xFFE;
+        gte_mfc2_n(lastDepth, 19);
+        if (lastDepth > 0) {
+            *(u_long *)p = sp->f0[yOrDepth] | 0x09000000;
+            sp->f0[yOrDepth] = (u_long)p << 8 >> 8;
+            gte_swc2o(p, 12, 0x18);
+            gte_swc2o(p, 13, 0x10);
+            gte_swc2o(p, 14, 0x20);
+            if (dp > 0) {
+                gte_lddp(dp);
+                gte_dpcs();
+                gte_swc2o(p, 22, 4);
+            }
+            p++;
+        }
+    }
+    sp->f4 = p;
+    gte_SetRotMatrix(work);
+    gte_ctc2z(7);
+}
 
 u_long *func_8008F950(u_long *ot, u_long *buf, u_long *a2)
 {
