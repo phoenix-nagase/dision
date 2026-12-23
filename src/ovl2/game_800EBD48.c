@@ -9,6 +9,10 @@
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
 
+/* PROTO: func_800ECEC8 reloads the header into a1. The resident
+ * routine reads the count from the list and overwrites a1. */
+extern s32 **relocateOffsetList(void *list, ...);
+
 /* Used by this file alone; defined in another. */
 extern char *D_80112DFC;
 extern Unk80112DB0 *D_80112DB0;
@@ -74,7 +78,7 @@ void func_800EBD48(void)
     }
     if (DF8->f2 == 1) {
         func_800E419C();
-        setDrawScriptBank(D_80112DC4[0x57], 0x1B, 0);
+        setDrawScriptBank((s32 **)D_80112DC4[0x57], 0x1B, 0);
         OVL2_GS->f84 = 7;
         OVL2_GS->f86 = 0;
         func_80027538((int)D_80112DF8);
@@ -270,7 +274,7 @@ int func_800EC6B4(short *area, short *uv, short *palette, short *destinations, i
     u32 offset;
 
     D_80112DFC = (char *)func_80027410(sizeof(TextureViewer));
-    parts = (int *)relocateOffsetList(resource);
+    parts = (int *)relocateOffsetList((void *)resource);
     VIEWER->script = (int *)parts[0];
     VIEWER->textures = (TextureSet *)parts[2];
     for (i = 0; i < *VIEWER->script; i++) {
@@ -441,16 +445,16 @@ int func_800ECDA8(int arg)
 {
     int *p;
     int val;
-    int *q;
+    s32 **q;
 
     p = (int *)func_80027410(0x30000);
     if (*(int *)arg == 0x1A7A6C55) {
         func_800AFD08(arg, (int)p);
-        q = (int *)relocateOffsetList((int)p);
+        q = relocateOffsetList(p);
         val = *p;
         func_8002722C(q, val);
     } else {
-        q = (int *)relocateOffsetList(arg);
+        q = relocateOffsetList((void *)arg);
         val = *(int *)arg;
         func_8002722C(q, val);
     }
@@ -462,21 +466,21 @@ int func_800ECDA8(int arg)
 int func_800ECE38(int arg, int a1)
 {
     int r;
-    int p;
+    s32 **images;
 
     r = (int)func_80027410(a1);
     if (*(int *)arg == 0x1A7A6C55)
     {
         func_800AFD08(arg, r);
-        p = (int)relocateOffsetList(r);
+        images = relocateOffsetList((void *)r);
         a1 = *(int *)r;
     }
     else
     {
-        p = (int)relocateOffsetList(arg);
+        images = relocateOffsetList((void *)arg);
         a1 = *(int *)arg;
     }
-    func_8002722C((int *)p, a1);
+    func_8002722C(images, a1);
     DrawSync(0);
     func_80027538(r);
     return 1;
@@ -492,7 +496,7 @@ int func_800ECEC8(int *p)
 
     n = *p;
     s = (int)func_80027410(0x9000);
-    list = (int *)((int (*)(int *, int))relocateOffsetList)(p, *p);
+    list = (int *)relocateOffsetList(p, *p);
     for (i = 0; i < n; i++) {
         a = list[i];
         if (*(int *)a == 0x1A7A6C55) {
@@ -1951,7 +1955,7 @@ void func_800F0A7C(void)
     SINGLE_PIC->fF38 = 0;
     func_800DEDF0(1, 0);
     SINGLE_PIC->fF30 = 0x8000;
-    setDrawScriptBank(D_80112DC4[0x57], 0x1B, 0);
+    setDrawScriptBank((s32 **)D_80112DC4[0x57], 0x1B, 0);
     SINGLE_PIC->fF48 = 0;
     SINGLE_PIC->fF49 = 0;
     p = (unsigned long)D_80112DB0 + 0x960;
@@ -2148,7 +2152,7 @@ int func_800F1430(void)
     }
     /* From here retail leaves the result unset: there is no other return. */
     size = D_800BCE50->f60;
-    file = (int *)relocateOffsetList(size);
+    file = (int *)relocateOffsetList((void *)size);
     *(int *)((char *)D_80112DC4 + 0x28) = size;
     if (*(int *)file[3] != 0) {
         func_8002D6E0(file[3]);
@@ -2166,7 +2170,7 @@ int func_800F1430(void)
 
         *(int *)((char *)D_80112DC4 + 0xB0) = 0;
         *(int *)((char *)D_80112DC4 + 0xB4) = 0;
-        pics = (int *)relocateOffsetList(file[1]);
+        pics = (int *)relocateOffsetList((void *)file[1]);
         {
             RECT strip = pictureStripRect;
 

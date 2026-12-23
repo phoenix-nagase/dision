@@ -5,6 +5,7 @@
 
 #include "structs.h"
 #include "ace3/resident.h"
+#include "ace3/offset_list.h"
 
 /* Movie commands return the next record in the stream. */
 void *func_800393B0(void *);
@@ -42,7 +43,6 @@ void func_800296B8(void);
 void func_800821EC(void *, void *, int);
 void func_80029674(void);
 void func_8002963C(void);
-s32 **relocateOffsetList(void *);
 int func_80027584(void);
 extern PadEffect *claimPadEffect(int arg);
 void advanceCdRead(int *result);

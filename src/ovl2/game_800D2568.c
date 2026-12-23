@@ -6,6 +6,7 @@
 #include "ovl2/structs.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
+#include "ace3/offset_list.h"
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
@@ -2980,11 +2981,11 @@ void initResultsList(void)
     int *r;
     Unk800BCE60_95C *records = &((Unk800BCE60 *)D_800BCE60)->f95C;
 
-    r = (int *)relocateOffsetList(D_80112DC4[10] = D_800BCE50->f60);
+    r = (int *)relocateOffsetList((void *)(D_80112DC4[10] = D_800BCE50->f60));
     func_800ECDA8(r[1]);
     func_800ECDA8(*(int *)(D_80112DC4[6] + 0x18));
     func_80027538(r[1]);
-    D_80112DC4[0x77] = relocateOffsetList(r[0]);
+    D_80112DC4[0x77] = (int)relocateOffsetList((void *)r[0]);
     D_80112DBC = (Ovl2List *)func_80027410(sizeof(Ovl2List));
     D_80112DBC->f3C = 0;
     for (i = 0; i < 0x3B; i++) {
@@ -3518,12 +3519,12 @@ void func_800DDFA4(unsigned char *context)
         return;
     t = D_800BCE50->f60;
     (*pp)[10] = t;
-    s0 = (int *)relocateOffsetList(t);
+    s0 = (int *)relocateOffsetList((void *)t);
     func_800ECDA8(s0[2]);
     func_80027538(s0[2]);
-    t = relocateOffsetList(s0[0]);
+    t = (int)relocateOffsetList((void *)s0[0]);
     (*pp)[0x75] = t;
-    t = relocateOffsetList(s0[1]);
+    t = (int)relocateOffsetList((void *)s0[1]);
     (*pp)[0x77] = t;
     D_80112DDC[1]++;
 }
@@ -3599,9 +3600,9 @@ int func_800DE188(void)
         OVL2_GS->f50 = 0;
         OVL2_GS->f7D = 1;
         OVL2_GS->f1C6 = 0;
-        p = (int *)relocateOffsetList(D_800BCE50->f60);
+        p = (int *)relocateOffsetList((void *)D_800BCE50->f60);
         OVL2_GS->f1C = p;
-        setDrawScriptBank(relocateOffsetList(p[1]), 0x16, 2);
+        setDrawScriptBank(relocateOffsetList((void *)p[1]), 0x16, 2);
         OVL2_GS->f98 = OVL2_GS->f1C[2];
         OVL2_GS->fA0 = OVL2_GS->f1C[4];
         OVL2_GS->fA4 = OVL2_GS->f1C[5];
@@ -3763,9 +3764,9 @@ int func_800DE8F0(void) {
     return D_80112DC4[2];
 }
 
-void setDrawScriptBank(int v, int unused, int idx)
+void setDrawScriptBank(s32 **scripts, int unused, int idx)
 {
-    OVL2_GS->scripts[idx & 0xFF] = (int **)v;
+    OVL2_GS->scripts[idx & 0xFF] = scripts;
 }
 
 #define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
@@ -8740,7 +8741,7 @@ void func_800EB9EC(void)
     DF8->f18 = 0;
     DF8->f1A = 0;
     func_80100FAC();
-    setDrawScriptBank(D_80112DC4[0x158 / 4], 0xC, 1);
+    setDrawScriptBank((s32 **)D_80112DC4[0x158 / 4], 0xC, 1);
     func_800DEDF0(0, 0);
     func_800DEDF0(1, 0);
     func_800DEDF0(2, 0);
