@@ -3597,20 +3597,20 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
             func_80079CFC((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
     }
     if (~arg0->f0 & 0x400) {
-        *(s32 *)((char *)arg0 + 0x9C) = arg0->f4 - old.pos.vx;
-        *(s32 *)((char *)arg0 + 0xA0) = arg0->f8 - old.pos.vy;
-        *(s32 *)((char *)arg0 + 0xA4) = arg0->fC - old.pos.vz;
-        *(s16 *)((char *)arg0 + 0xAC) = arg0->f14 - old.rot.vx;
-        *(s16 *)((char *)arg0 + 0xAE) = arg0->f16 - old.rot.vy;
-        *(s16 *)((char *)arg0 + 0xB0) = arg0->f18 - old.rot.vz;
+        arg0->delta.pos.vx = arg0->f4 - old.pos.vx;
+        arg0->delta.pos.vy = arg0->f8 - old.pos.vy;
+        arg0->delta.pos.vz = arg0->fC - old.pos.vz;
+        arg0->delta.rot.vx = arg0->f14 - old.rot.vx;
+        arg0->delta.rot.vy = arg0->f16 - old.rot.vy;
+        arg0->delta.rot.vz = arg0->f18 - old.rot.vz;
     } else {
         arg0->f0 &= ~0x400;
-        *(s32 *)((char *)arg0 + 0x9C) = 0;
-        *(s32 *)((char *)arg0 + 0xA0) = 0;
-        *(s32 *)((char *)arg0 + 0xA4) = 0;
-        *(s16 *)((char *)arg0 + 0xAC) = 0;
-        *(s16 *)((char *)arg0 + 0xAE) = 0;
-        *(s16 *)((char *)arg0 + 0xB0) = 0;
+        arg0->delta.pos.vx = 0;
+        arg0->delta.pos.vy = 0;
+        arg0->delta.pos.vz = 0;
+        arg0->delta.rot.vx = 0;
+        arg0->delta.rot.vy = 0;
+        arg0->delta.rot.vz = 0;
     }
     if (D_800BCE60->f0 & 1)
         func_80077460((char *)arg0);
