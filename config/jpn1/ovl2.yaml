@@ -139,7 +139,13 @@ segments:
       - [0x467C4, .data, map_tracks]
       - [0x46BB4, data]
       - [0x46BDC, .data, map_steps]
+      # Three words without known users remain raw between the state blocks.
       - [0x46DBC, data]
+      - [0x46DC0, .data, menu_scene_state]
+      - [0x46DE4, data]
+      - [0x46DE8, .data, menu_panel_state]
+      - [0x46E0C, data]
+      - [0x46E10, .data, menu_media_state]
       - [0x46E38, .data, disc_state]
       - [0x46E44, .data, game_800FE1E8]
 

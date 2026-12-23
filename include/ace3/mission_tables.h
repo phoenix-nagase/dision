@@ -5,7 +5,7 @@
 
 typedef struct {
     u16 x, y;
-    u8 *text;
+    const u8 *text;
 } MessageLine;
 
 typedef struct {

@@ -919,9 +919,9 @@ unsigned char *memchr(unsigned char *, int, int);
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])
 #define ISDIGIT(c) (asciiFlags[c] & ASCII_DIGIT)
 
-s32 func_80028074(char *fmt0, void *ap, void *st)
+s32 func_80028074(const char *fmt0, void *ap, void *st)
 {
-    u8 *fmt = (u8 *)fmt0;
+    const u8 *fmt = (const u8 *)fmt0;
     s32 len;
     char buf;
     s32 count = 0;
@@ -1138,7 +1138,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
     }
 }
 
-s32 func_8002877C(char *buf, char *fmt, void *ap)
+s32 func_8002877C(char *buf, const char *fmt, void *ap)
 {
     char *st[2];
     s32 n;

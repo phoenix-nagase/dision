@@ -201,7 +201,7 @@ segments:
       - [0x16618, data]
       - [0x72DD8, .data, boot_item_tables]
       - [0x72ED8, data]
-      - [0x72F28, .data, gpu_environment]
+      - [0x72F20, .data, gpu_environment]
       - [0x72FC0, .data, gpu_order_packets]
       - [0x72FFC, .data, gpu_display_ranges]
       - [0x7302C, .data, gpu_ports]

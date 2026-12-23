@@ -18,7 +18,6 @@ _Static_assert(__builtin_offsetof(Unk80112E18, timeout) == 0x11068, "decoder tim
 #endif
 
 /* Used by this file alone; defined in another. */
-extern void *D_80112E0C;
 extern long *D_80112E10;
 extern Unk80112E18 *D_80112E18;
 extern Ovl2Cam *D_800BCE54;
@@ -55,7 +54,6 @@ extern void drawOverlayString(char *);
 extern char D_800CD66C[];
 extern char *statPanelLines[37][3];
 extern int func_800E2494(int);
-extern UnkBig *D_80112E04;
 
 /* Typed views of the two context globals; stores through members keep later loads of the globals liftable. */
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
@@ -63,7 +61,7 @@ extern UnkBig *D_80112E04;
 _Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle offset");
 #endif
 #define OVL2_MN ((Ovl2Menu *)D_80112E10)
-#define OVL2_SN ((Ovl2Snd *)D_80112E0C)
+#define OVL2_SN D_80112E0C
 
 extern void func_800FEC84(unsigned int);
 /* The per-mission tallies in the context D_800BCE60 points to. */
@@ -160,22 +158,25 @@ void func_800F5CA4(void)
     OVL2_TALLY->allScore += OVL2_TALLY->gain;
 }
 
+/* The two eight-row lists start at +0x110 in the debrief allocation. */
+#define DEBRIEF_ROWS ((UnkBig *)D_80112E04)
+
 void func_800F5FF8(void)
 {
     int i;
 
     for (i = 0; i < 8; i++) {
-        D_80112E04->a[i].f29 = 0;
-        D_80112E04->a[i].f28 = 0;
-        D_80112E04->a[i].f0 = 0;
+        DEBRIEF_ROWS->a[i].f29 = 0;
+        DEBRIEF_ROWS->a[i].f28 = 0;
+        DEBRIEF_ROWS->a[i].f0 = 0;
     }
     for (i = 0; i < 8; i++) {
-        D_80112E04->b[i].f29 = 0;
-        D_80112E04->b[i].f28 = 0;
-        D_80112E04->b[i].f0 = 0;
+        DEBRIEF_ROWS->b[i].f29 = 0;
+        DEBRIEF_ROWS->b[i].f28 = 0;
+        DEBRIEF_ROWS->b[i].f0 = 0;
     }
-    D_80112E04->f3D0 = 0;
-    D_80112E04->f3D1 = 0;
+    DEBRIEF_ROWS->f3D0 = 0;
+    DEBRIEF_ROWS->f3D1 = 0;
 }
 
 void func_800F60A4(void)
@@ -340,7 +341,7 @@ int func_800F60F0(void)
         break;
     }
     func_800F5CA4();
-    D_80112E04 = (UnkBig *)func_80027410(0x3D8);
+    D_80112E04 = (u8 *)func_80027410(0x3D8);
     BGH->f0 = 0;
     BGH->f2 = 0;
     BGH->f1 = 0;
@@ -772,7 +773,7 @@ int func_800F77A4(void)
 }
 
 int func_800F787C(void) {
-    int *p = D_80112E0C;
+    int *p = (int *)D_80112E0C;
     short *tbl = *(short **)((char *)p + 0x1018);
     return tbl[p[1] * 6];
 }

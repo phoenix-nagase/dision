@@ -13,8 +13,6 @@
 extern char *D_80112DFC;
 extern Unk80112DB0 *D_80112DB0;
 extern char *D_80112E00;
-extern unsigned char *D_80112E04;
-extern char *D_80112DB8;
 struct S12 {
     char pad[0x14];
     short *p;
@@ -3456,7 +3454,7 @@ void drawOverlayString(char *s)
     func_800F46E4(FONT.x, FONT.y, (unsigned char *)s);
 }
 
-void func_800F4AE0(char *fmt, ...)
+void func_800F4AE0(const char *fmt, ...)
 {
     char buf[0x200];
     int t;

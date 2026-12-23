@@ -17,7 +17,7 @@ int func_8002C63C(int *ids, int count);
 void func_8002C82C(int *ids, int count, int address, void (*done)(s32));
 
 int func_80027380(int add, int *arr, int n);
-s32 func_8002877C(char *buf, char *fmt, void *ap);
+s32 func_8002877C(char *buf, const char *fmt, void *ap);
 s32 func_8002CA2C(u32 *position);
 u_long *func_8002D3F4(u_long *ot, u_long *cursor);
 void func_800626E0(void *arg0, Unk1F800000 *arg1);
