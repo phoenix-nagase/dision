@@ -21,3 +21,4 @@ jobs:
           python-version: "3.12"
       - run: python tools/audit.py . tools
       - run: python scripts/test_tracker.py
+      - run: python scripts/test_imports.py

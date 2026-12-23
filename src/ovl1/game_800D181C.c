@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libapi.h"
 #include "psyq/string.h"
 #include "psyq/libgpu.h"
 #include "ovl1/structs.h"
@@ -1117,19 +1118,19 @@ s32 func_800D3D90(s32 i)
 
 s32 func_800D3EA8(s32 arg0, s32 arg1)
 {
-    if (func_800AF358((void *)D_800DDA48->f4[0]) == 1) {
+    if (TestEvent(D_800DDA48->events[0]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 0;
     }
-    if (func_800AF358((void *)D_800DDA48->f4[1]) == 1) {
+    if (TestEvent(D_800DDA48->events[1]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 1;
     }
-    if (func_800AF358((void *)D_800DDA48->f4[2]) == 1) {
+    if (TestEvent(D_800DDA48->events[2]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 2;
     }
-    if (func_800AF358((void *)D_800DDA48->f4[3]) == 1) {
+    if (TestEvent(D_800DDA48->events[3]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 3;
     }
@@ -1138,46 +1139,46 @@ s32 func_800D3EA8(s32 arg0, s32 arg1)
 
 
 void func_800D3F88(void) {
-    void *p;
+    Unk800DDA48 *p;
 
     p = D_800DDA48;
-    func_800AF358(*(void **)((char *)p + 4));
+    TestEvent(p->events[0]);
     p = D_800DDA48;
-    func_800AF358(*(void **)((char *)p + 8));
+    TestEvent(p->events[1]);
     p = D_800DDA48;
-    func_800AF358(*(void **)((char *)p + 0xC));
+    TestEvent(p->events[2]);
     p = D_800DDA48;
-    func_800AF358(*(void **)((char *)p + 0x10));
+    TestEvent(p->events[3]);
 }
 
 void func_800D3FF4(void)
 {
     Unk800DDA48 *p = D_800DDA48;
 
-    func_800AF358((void *)p->f4[4]);
+    TestEvent(p->events[4]);
     p = D_800DDA48;
-    func_800AF358((void *)p->f4[5]);
+    TestEvent(p->events[5]);
     p = D_800DDA48;
-    func_800AF358((void *)p->f4[6]);
+    TestEvent(p->events[6]);
     p = D_800DDA48;
-    func_800AF358((void *)p->f4[7]);
+    TestEvent(p->events[7]);
 }
 
 s32 func_800D4060(s32 arg0, s32 arg1)
 {
-    if (func_800AF358((void *)D_800DDA48->f4[4]) == 1) {
+    if (TestEvent(D_800DDA48->events[4]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 0;
     }
-    if (func_800AF358((void *)D_800DDA48->f4[5]) == 1) {
+    if (TestEvent(D_800DDA48->events[5]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 1;
     }
-    if (func_800AF358((void *)D_800DDA48->f4[6]) == 1) {
+    if (TestEvent(D_800DDA48->events[6]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 2;
     }
-    if (func_800AF358((void *)D_800DDA48->f4[7]) == 1) {
+    if (TestEvent(D_800DDA48->events[7]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
         return 3;
     }
@@ -1707,22 +1708,22 @@ void func_800D5550(void)
 
 void func_800D56E0(void)
 {
-    func_800AF3B8();
-    D_800DDA48->f4[0] = func_800AF328(0xF4000001, 4, 0x2000, 0);
-    D_800DDA48->f4[1] = func_800AF328(0xF4000001, 0x8000, 0x2000, 0);
-    D_800DDA48->f4[2] = func_800AF328(0xF4000001, 0x100, 0x2000, 0);
-    D_800DDA48->f4[3] = func_800AF328(0xF4000001, 0x2000, 0x2000, 0);
-    D_800DDA48->f4[4] = func_800AF328(0xF0000011, 4, 0x2000, 0);
-    D_800DDA48->f4[5] = func_800AF328(0xF0000011, 0x8000, 0x2000, 0);
-    D_800DDA48->f4[6] = func_800AF328(0xF0000011, 0x100, 0x2000, 0);
-    func_800AF368(D_800DDA48->f4[0]);
-    func_800AF368(D_800DDA48->f4[1]);
-    func_800AF368(D_800DDA48->f4[2]);
-    func_800AF368(D_800DDA48->f4[3]);
-    func_800AF368(D_800DDA48->f4[4]);
-    func_800AF368(D_800DDA48->f4[5]);
-    func_800AF368(D_800DDA48->f4[6]);
-    func_800AF3C8();
+    EnterCriticalSection();
+    D_800DDA48->events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
+    D_800DDA48->events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
+    D_800DDA48->events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
+    D_800DDA48->events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
+    D_800DDA48->events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
+    D_800DDA48->events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
+    D_800DDA48->events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
+    EnableEvent(D_800DDA48->events[0]);
+    EnableEvent(D_800DDA48->events[1]);
+    EnableEvent(D_800DDA48->events[2]);
+    EnableEvent(D_800DDA48->events[3]);
+    EnableEvent(D_800DDA48->events[4]);
+    EnableEvent(D_800DDA48->events[5]);
+    EnableEvent(D_800DDA48->events[6]);
+    ExitCriticalSection();
 }
 
 void func_800D5870(void)
@@ -1740,22 +1741,22 @@ void func_800D5880(void)
 void func_800D58B0(void) {
     Unk800DDA48 *v;
 
-    func_800AF3B8();
+    EnterCriticalSection();
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x04));
+    CloseEvent(v->events[0]);
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x08));
+    CloseEvent(v->events[1]);
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x0C));
+    CloseEvent(v->events[2]);
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x10));
+    CloseEvent(v->events[3]);
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x14));
+    CloseEvent(v->events[4]);
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x18));
+    CloseEvent(v->events[5]);
     v = D_800DDA48;
-    func_800AF338(*(int *)((char *)v + 0x1C));
-    func_800AF3C8();
+    CloseEvent(v->events[6]);
+    ExitCriticalSection();
 }
 
 void func_800D5968(void) {
@@ -1947,14 +1948,14 @@ s32 func_800D5EC4(s32 arg0)
     if (func_800D3D60() == 0) {
         return 0;
     }
-    fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x20200);
+    fd = open(D_800DDA48->f2B4[arg0], 0x20200);
     D_800DDA48->f3C = fd;
     if (fd == -1) {
-        func_800AF418(-1);
+        close(-1);
         resetCardPorts();
         return -1;
     }
-    func_800AF418(fd);
+    close(fd);
     resetCardPorts();
     return 1;
 }

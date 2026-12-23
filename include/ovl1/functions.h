@@ -5,7 +5,6 @@
 
 #include "structs.h"
 #include "ace3/resident.h"
-#include "psyq/kernel.h"
 
 extern TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot);
 extern void uploadTimAt(u_long *, short, short, short, short);
@@ -25,29 +24,12 @@ extern s32 func_8002DB4C(s32);
 /* The game program's func_8009B904; the overlay's split has it as data. */
 extern void D_8009B904(s32 result);
 extern void func_800A2098(int);
-/* The game program's SetDrawMode. */
 extern int func_800AD808(int);
-/* The game program's strcpy, printf, sprintf, nextfile and firstfile. */
 extern char *strcpy(char *, const char *);
 extern s32 func_800ADFB8(char *, ...);
 extern s32 func_800AE8F8(char *, char *, ...);
-extern void func_800AF338(int);
-extern s32 func_800AF358(void *);
 extern s32 func_800AF3E8(s32, s32, s32);
-extern s32 func_800AF3F8(s32, s32, s32);
-extern struct DIRENTRY *func_800AF428(struct DIRENTRY *);
 extern int func_800AF438(int);
-extern struct DIRENTRY *func_800AF5F8(char *, struct DIRENTRY *);
-/* The game program's OpenEvent, EnableEvent, EnterCriticalSection and
-   ExitCriticalSection. */
-extern s32 func_800AF328(u32, s32, s32, void *);
-extern s32 func_800AF368(s32);
-extern void func_800AF3B8(void);
-extern void func_800AF3C8(void);
-/* The game program's open, write and close. */
-extern s32 func_800AF3D8(char *, s32);
-extern s32 func_800AF408(s32, void *, s32);
-extern s32 func_800AF418(s32);
 extern void func_800AFD08(void *, int);
 extern u8 *sortMissionRanks(u8 *);
 void func_800D181C(void);

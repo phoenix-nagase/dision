@@ -178,6 +178,8 @@ typedef struct {
 } Unk80112DF0;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk80112DF0, events[7]) == 0x20, "last card event polled");
+_Static_assert(__builtin_offsetof(Unk80112DF0, f28) == 0x28, "card state after events");
 _Static_assert(__builtin_offsetof(Unk80112DF0, f318) == 0x318, "card countdown");
 _Static_assert(__builtin_offsetof(Unk80112DF0, f348) == 0x348, "card port flags");
 _Static_assert(sizeof(Unk80112DF0) == 0x360, "card allocation");

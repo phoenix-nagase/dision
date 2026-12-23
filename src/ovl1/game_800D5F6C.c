@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psyq/libapi.h"
 #include "psyq/string.h"
 #include "psyq/libgpu.h"
 #include "psyq/libspu.h"
@@ -16,9 +17,6 @@ extern unsigned char *D_800DDA68;
 extern void func_800D3F88(void);
 extern void func_800D3FF4(void);
 extern s32 func_800D4060(s32, s32);
-extern s32 func_800AD3B8(s32);
-extern s32 func_800AD3C8(s32);
-extern s32 func_800AD3D8(s32);
 
 /* The card state with the per-slot bytes that the shared layout keeps as single fields or padding. */
 typedef struct {
@@ -46,7 +44,7 @@ void func_800D5F6C(void)
         break;
     case 1:
         func_800D3F88();
-        func_800AD3B8(n << 4);
+        _card_info(n << 4);
         CARD_STEP(n) = 2;
         CARD_TIMER = 300;
         break;
@@ -71,7 +69,7 @@ void func_800D5F6C(void)
                 D_800DDA48->f354 = 1 - D_800DDA48->f354;
             } else {
                 func_800D3FF4();
-                func_800AD3D8(n << 4);
+                _card_clear(n << 4);
                 CARD_STEP(n) = 4;
             }
             break;
@@ -93,7 +91,7 @@ void func_800D5F6C(void)
         case 3:
             D_800DDA48->f2C[n] = 0;
             func_800D3FF4();
-            func_800AD3D8(n << 4);
+            _card_clear(n << 4);
             CARD_STEP(n) = 4;
             D_800DDA48->f348[n] = 0;
             CARD_TRIES(n) = 0;
@@ -127,7 +125,7 @@ void func_800D5F6C(void)
     case 5:
         D_800DDA48->f2C[n] = CARD_EVENT(n);
         func_800D3F88();
-        func_800AD3C8(n << 4);
+        _card_load(n << 4);
         CARD_STEP(n) = 6;
         break;
     case 6:
@@ -158,11 +156,11 @@ void func_800D5F6C(void)
         }
         break;
     case 8:
-        D_800DDA48->f3C = func_800AF3D8(D_800DDA48->f2B4[n], 0x8001);
+        D_800DDA48->f3C = open(D_800DDA48->f2B4[n], 0x8001);
         if (D_800DDA48->f3C != -1) {
             D_800DDA48->f34A[n] = 1;
         }
-        func_800AF418(D_800DDA48->f3C);
+        close(D_800DDA48->f3C);
         CARD_STEP(n) = 1;
         D_800DDA48->f348[n] = 1;
         D_800DDA48->f354 = 1 - D_800DDA48->f354;
@@ -182,12 +180,12 @@ s32 func_800D64C4(s32 arg0)
     n = 0;
     D_800DDA48->f54[arg0] = 15;
     func_800AE8F8(name, "bu%1d0:*.*", arg0);
-    if (func_800AF5F8(name, &ent) != 0) {
+    if (firstfile(name, &ent) != 0) {
         do {
             strcpy(D_800DDA48->f5C[arg0][n], ent.name);
             D_800DDA48->f54[arg0] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
-        } while (func_800AF428(&ent) != 0);
+        } while (nextfile(&ent) != 0);
     }
     D_800DDA48->f58[arg0] = n;
     resetCardPorts();
@@ -210,7 +208,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
         D_800DDA48->f358 = 0;
     }
     if (D_800DDA48->f336 == 0) {
-        fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x8001);
+        fd = open(D_800DDA48->f2B4[arg0], 0x8001);
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -222,14 +220,14 @@ s32 func_800D6604(s32 arg0, s32 arg1)
             return -1;
         }
         func_800AF3E8(fd, 0x280, 0);
-        func_800AF3F8(D_800DDA48->f3C, (s32)D_800DDA48->f2E8, 0x80);
+        read(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
         D_800DDA48->f336 = 1;
     }
     r = func_800D3EA8(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    func_800AF418(D_800DDA48->f3C);
+    close(D_800DDA48->f3C);
     D_800DDA48->f336 = 0;
     sum = 0x41434533;
     p = D_800DDA48->f2E8;
@@ -278,7 +276,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
             D_800DDA48->f358 = 0;
         }
         if (D_800DDA48->f336 == 0) {
-            fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x8001);
+            fd = open(D_800DDA48->f2B4[arg0], 0x8001);
             D_800DDA48->f3C = fd;
             if (fd == -1) {
                 if (D_800DDA48->f358 < 3) {
@@ -291,14 +289,14 @@ s32 func_800D6814(s32 arg0, s32 arg1)
                 return -1;
             }
             func_800AF3E8(fd, D_800DDA48->f50 * 0x480 + 0x300, 0);
-            func_800AF3F8(D_800DDA48->f3C, (s32)D_800DDA48->f2EC[D_800DDA48->f50], 0x480);
+            read(D_800DDA48->f3C, D_800DDA48->f2EC[D_800DDA48->f50], 0x480);
             D_800DDA48->f336 = 1;
         }
         r = func_800D3EA8(arg0, 0);
         if (r == -1) {
             return 0;
         }
-        func_800AF418(D_800DDA48->f3C);
+        close(D_800DDA48->f3C);
         D_800DDA48->f336 = 0;
         if (r != 0) {
             if (D_800DDA48->f358 < 3) {
@@ -354,7 +352,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
             D_800DDA48->f358 = 0;
         }
         if (D_800DDA48->f336 == 0) {
-            fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x8001);
+            fd = open(D_800DDA48->f2B4[arg0], 0x8001);
             D_800DDA48->f3C = fd;
             if (fd == -1) {
                 if (D_800DDA48->f358 < 3) {
@@ -367,14 +365,14 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
                 return -1;
             }
             func_800AF3E8(fd, D_800DDA48->f50 * 0x180 + 0x1080 + arg1 * 0x900, 0);
-            func_800AF3F8(D_800DDA48->f3C, (s32)D_800DDA48->f2FC[D_800DDA48->f50], 0x180);
+            read(D_800DDA48->f3C, D_800DDA48->f2FC[D_800DDA48->f50], 0x180);
             D_800DDA48->f336 = 1;
         }
         r = func_800D3EA8(arg0, 0);
         if (r == -1) {
             return 0;
         }
-        func_800AF418(D_800DDA48->f3C);
+        close(D_800DDA48->f3C);
         D_800DDA48->f336 = 0;
         if (r != 0) {
             if (D_800DDA48->f358 < 3) {
@@ -424,7 +422,7 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
         D_800DDA48->f358 = 0;
     }
     if (D_800DDA48->f336 == 0) {
-        fd = func_800AF3D8(D_800DDA48->f2B4[arg0], 0x8002);
+        fd = open(D_800DDA48->f2B4[arg0], 0x8002);
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -435,14 +433,14 @@ s32 func_800D6D78(s32 arg0, s32 arg1)
             D_800DDA48->f35A = 0;
             return -1;
         }
-        func_800AF408(fd, cardHeader, 0x280);
+        write(fd, cardHeader, 0x280);
         D_800DDA48->f336 = 1;
     }
     r = func_800D3EA8(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    func_800AF418(D_800DDA48->f3C);
+    close(D_800DDA48->f3C);
     D_800DDA48->f336 = 0;
     if (r != 0) {
         if (D_800DDA48->f358 < 3) {
@@ -488,7 +486,7 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
         for (i = 0x1E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = func_800AF3D8(D_800DDA48->f2B4[arg0], (D_800DDA48->f2E8[0] = sum, 0x8002));
+        fd = open(D_800DDA48->f2B4[arg0], (D_800DDA48->f2E8[0] = sum, 0x8002));
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -500,14 +498,14 @@ s32 func_800D6F04(s32 arg0, s32 arg1, s32 arg2)
             return -1;
         }
         func_800AF3E8(fd, 0x280, 0);
-        func_800AF408(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
+        write(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
         D_800DDA48->f336 = 1;
     }
     r = func_800D3EA8(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    func_800AF418(D_800DDA48->f3C);
+    close(D_800DDA48->f3C);
     D_800DDA48->f336 = 0;
     if (r != 0) {
         if (D_800DDA48->f358 < 3) {
@@ -554,7 +552,7 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         for (i = 0x11E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = func_800AF3D8(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->f2F8 = sum, 0x8002));
+        fd = open(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->f2F8 = sum, 0x8002));
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -566,14 +564,14 @@ s32 func_800D713C(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
             return -1;
         }
         func_800AF3E8(fd, arg1 * 0x480 + 0x300, 0);
-        func_800AF408(D_800DDA48->f3C, D_800DDA48->f2F8, 0x480);
+        write(D_800DDA48->f3C, D_800DDA48->f2F8, 0x480);
         D_800DDA48->f336 = 1;
     }
     r = func_800D3EA8(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    func_800AF418(D_800DDA48->f3C);
+    close(D_800DDA48->f3C);
     D_800DDA48->f336 = 0;
     if (r != 0) {
         if (D_800DDA48->f358 < 3) {
@@ -612,7 +610,7 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
         for (i = 0x5E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = func_800AF3D8(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->f314 = sum, 0x8002));
+        fd = open(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->f314 = sum, 0x8002));
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -624,14 +622,14 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             return -1;
         }
         func_800AF3E8(fd, arg2 * 0x180 + 0x1080 + arg1 * 0x900, 0);
-        func_800AF408(D_800DDA48->f3C, D_800DDA48->f314, 0x180);
+        write(D_800DDA48->f3C, D_800DDA48->f314, 0x180);
         D_800DDA48->f336 = 1;
     }
     r = func_800D3EA8(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    func_800AF418(D_800DDA48->f3C);
+    close(D_800DDA48->f3C);
     D_800DDA48->f336 = 0;
     if (r != 0) {
         if (D_800DDA48->f358 < 3) {
@@ -1049,22 +1047,22 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
 {
     char buf[0x50];
     char *p;
-    s32 ret;
+    void *ret;
     s32 q;
 
     strcpy(buf, arg0);
     p = buf + strlen(arg0);
     strcpy(p, arg1);
-    ret = (s32)func_80027410(arg2);
-    q = func_800AF3D8(buf, 1);
+    ret = func_80027410(arg2);
+    q = open(buf, 1);
     if (q != -1) {
-        *arg3 = func_800AF3F8(q, ret, arg2);
+        *arg3 = read(q, ret, arg2);
     } else {
         *arg3 = q;
         ret = 0;
     }
-    func_800AF418(q);
-    return ret;
+    close(q);
+    return (s32)ret;
 }
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800D8BA8);
@@ -1471,9 +1469,9 @@ void func_800DA0E0(void *a0)
     buf.y = 0;
     func_800AA9CC(&buf, (int *)0x80200014);
     func_8002877C(buf2, D_800CC594, a0);
-    handle = func_800AF3D8(buf2, 0x202);
-    func_800AF408(handle, (int *)0x80200000, 0x4B014);
-    func_800AF418(handle);
+    handle = open(buf2, 0x202);
+    write(handle, (int *)0x80200000, 0x4B014);
+    close(handle);
 }
 
 /* The card format packs all 80 entries at +0x3EC into 20 bytes. */

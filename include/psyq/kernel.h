@@ -42,4 +42,9 @@ struct DIRENTRY {
     char system[4];
 };
 
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(struct DIRENTRY) == 40, "directory stride");
+_Static_assert(__builtin_offsetof(struct DIRENTRY, size) == 0x18, "directory byte count");
+#endif
+
 #endif /* PSYQ_KERNEL_H */
