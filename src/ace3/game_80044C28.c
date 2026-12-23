@@ -776,15 +776,15 @@ int func_8004651C(int a0)
     return 0xFF;
 }
 
-void func_8004658C(void) {
-    void *a0;
+void func_8004658C(void)
+{
+    Unk800BCE54 *scene;
 
     func_8004BED4();
     func_80045240();
-    a0 = D_800BCE54;
-    if (*(int *)((char *)a0 + 4) & 4) {
-        if (*(short *)((char *)D_800BCE60 + 0x38C) != 9 ||
-            *(int *)((char *)a0 + 8) <= 0) {
+    scene = D_800BCE54;
+    if (scene->f4 & 4) {
+        if (D_800BCE60->f38C != 9 || scene->f8 <= 0) {
             sampleDebriefPath();
         }
     }
@@ -876,12 +876,12 @@ int advanceObjectStep(int i)
     step = &D_800BCF48[stepId];
     slot->stepIndex = next;
     slot->activeStep = step;
-    state->f1C = step->f0;
+    state->f1C = step->task;
     state->f1D = 0;
     state->f1E = 0;
-    state->f1F = step->f1;
-    state->f20 = step->f8;
-    state->f30 = step->f18;
-    state->f34 = step->f1C;
+    state->f1F = step->targetSlot;
+    state->f20 = step->targetPoint;
+    state->f30 = step->outerHalfWidth;
+    state->f34 = step->innerHalfWidth;
     return 0;
 }

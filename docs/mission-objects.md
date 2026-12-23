@@ -1,0 +1,117 @@
+# Primary mission objects in jpn1
+
+Stage 3 slots 12–14 can enter the draw list and remain stationary. The
+primary update loop decides whether to move them each frame. The secondary
+pass at `800517F4` handles slots 32–63.
+
+## Entry events
+
+During stage setup, `80038B2C` calls `initMissionObjects`. For each primary
+slot, `8004D4D0` binds the eight step IDs from record +0x24 and selects
+the first. Through `80038A6C`, `8004D84C` initializes slots 2 through
+`primaryCount - 1` with object bit `0x4000` (present), pose, HP, forward
+speed and controller state. World velocity starts at zero.
+
+On entry to mode 2, `80032080` calls `80031E64` with the new scene argument.
+It runs the entry script before `80038C28` calls `80053DA0`, `8004DB40`
+(primary events), `8004E620` (secondary events) and `80030464` in order.
+For each present primary slot 2–31 with positive HP, `8004DB40` compares
+two bytes independently. Each can equal `b = objectEventMasks[argument]`
+or `b & 0xF0`.
+
+1. A match at +0x1D calls `8004E0FC` to set object bit `0x10000`. The
+   primary draw list at `80067144` requires both bits in `0x14000`.
+2. A match at +0x1E calls `8004E124` to set bit 0 (active) in the separate
+   status word `D_800C6FD0[i]` and apply record and kind flags. This includes
+   status `0x10` when kind byte +0xA is zero.
+
+Stage 3 argument 3 selects `0x31`. Both event bytes for slots 12–14 are
+`0x30`. Their kind leaves status `0x10` clear. It sets object bit `0x200`
+because the signed halfword at kind +0xC is not −1. Neither call sets
+object bit `0x8000`.
+
+## Frame order and movement
+
+`80033EF0` runs `800339E0` with callback `80032F3C` before
+`updateSceneTransition`. Entry events at the end of this frame can first
+affect the next primary pass. When display bit `0x20000000` is clear,
+the callback runs hit and link processing at `80045898` before `80038A3C`.
+
+1. `updateLinkedObjectFlags` (`80038100`) clears object bit `0x8000` for
+   slots 2–31. To regain it a slot must be present with status `0x400000`
+   clear. If active, it needs at least one of the following.
+   - Status `0x10` or range flag `D_800C6ED0[i]->f0 & 0x80`
+   - HP at or below zero or controller byte +0x60 equal to zero
+   - A nonempty child link (`objectLinks[i].c` or `.d` other than `0xFF`)
+     to an object with bit `0x40`
+
+   If inactive, status `0x2` enables the update instead.
+2. `8003809C` runs `80046600` (death handling), `updateObjectSteps`,
+   `800469EC` (task), `80046DFC` (action), `8004701C` (steering, then
+   separate turn and speed loops), `8004833C` and `80049438`. Step
+   advancement, task, action and steering require both object bits in
+   `0xC000`. Group and link processing after step advancement has its
+   own tests. Task 6 bypasses action and steering.
+3. `800383AC` checks `0xC000` again. For eligible slots, object +0x54
+   bit `0x200000` requests rotation of local motion by the object angles
+   into velocity at +0x38. Bit `0x80000000` adds velocity to position at
+   +8. The low 24 bits of +0x54 are then cleared.
+
+After the secondary pass, `8004658C` calls `8004BED4` then `80045240`.
+The latter starts with `updateTargetRanges`. For present primaries without
+status `0x400000`, it clears the range flags and sets range bit `0x80`
+only on a refreshed distance **below** `0x84D0`. A previous distance above
+that threshold requires the slot and scene clock to agree modulo 16,
+or modulo 64 for the sentinel `0x100000`. Equality gets a full check.
+This result feeds the next update. Object bit `0x80` is a separate team bit.
+
+## Step parameters
+
+`8004D84C` and `advanceObjectStep` copy these fields from the 32-byte
+`Unk800BCF48` step into `Unk800BCEC0`. The table index stays in the step.
+
+| Offset | Field | Controller offset and use |
+| --- | --- | --- |
+| +0 | `task` | +0x1C selects the task. `0xFF` requests advancement. |
+| +1 | `targetSlot` | +0x1F selects a target object for tasks 2, 4, 9 and 10. |
+| +2 | `tableIndex` | Task 5 indexes `objectSteps`, task 6 indexes `objectPaths`. |
+| +8 | `targetPoint` | +0x20 supplies the fixed center for point tests. |
+| +0x18 | `outerHalfWidth` | +0x30 bounds the first X/Z test in `8004781C`. |
+| +0x1C | `innerHalfWidth` | +0x34 bounds the second X/Z test. |
+
+Both tests include the boundary. For the four slot-based tasks the center
+is the target position and the second test also requires a Y difference
+within ±`0x800000`.
+
+In archive entry 8, stage 3 slots 12–14 select step ID 5. That step
+has task 5 and table index 0. For eligible
+slots, `800469EC` checks the death branch (status `0x2`) first. Task 5
+then clears status `0x100000` and calls `80050DE8`. On first dispatch
+it loads row zero through `80050FA8` and returns before assigning
+action 13. For these slots the row selects steering 0 (`80049E28`,
+level roll then pitch) and speed mode 0 (cruise).
+The row has no distance or timer condition. Later dispatches require
+controller flag `0x400000` to advance to the terminator. This flag is
+independent of the same bit in the slot status word.
+
+
+## Object links after movement
+
+The assembly routine at `8004BED4` runs before the range refresh. It
+examines the byte count at `800BCEF1` and bit zero of each word in
+the link state array at `800BCF18`. Each enabled link uses a 20-byte
+record from the array at `800BCF0C`. The first halfword selects the
+operation. The next two bytes index the source and destination through
+the object pointer table at `800BCE5C`. A local offset follows.
+
+| Kind | Writes to the destination |
+| --- | --- |
+| 3 | Copy X and Z, set Y to `-0x42000 - source Y`, negate pitch, copy yaw and set roll to `0x2000 - source roll`. Clear bit 0x10000 if clear on the source. Source index zero also clears byte +4 and sets bit zero at +5. |
+| 4 | Transform the local offset. Copy pitch, yaw and the vector at +0x38, add 0x1FFF to the source roll and clear bit 31 at +0x54. |
+| 5 | Position relative to the source angles, copy orientation and mirror bit 3 at +5. The yaw difference modulo 0x4000 toggles link state bit 0x10 when it falls in 0x1C01 through 0x23FF inclusive. |
+| 6 | Transform the offset, copy orientation and replace roll with `(scene tick & 63) << 8`. |
+| Other | Transform the offset and copy orientation. |
+
+Kind 5 can additionally call `80068800` when bit 0x4000 at
+`D_800BD094` +0x10 is set. Check the enabled link records before
+attributing a position change to this pass.

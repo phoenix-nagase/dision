@@ -218,7 +218,7 @@ s32 func_8004E060(void)
         s32 n = r->slots[i];
         if (n != 0) {
             Unk800BCEC0 *p = &D_800BCEC0[n];
-            u8 c = D_800BCEF8[n].activeStep->f0;
+            u8 c = D_800BCEF8[n].activeStep->task;
             p->f1D = 0;
             p->f1E = 0;
             p->f38 = 0;
@@ -1422,7 +1422,7 @@ s32 func_80050BB4(s32 arg0)
 s32 func_80050DE8(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk80050FA8 *tbl = objectSteps[D_800BCEF8[arg0].activeStep->f2];
+    Unk80050FA8 *tbl = objectSteps[D_800BCEF8[arg0].activeStep->tableIndex];
     Unk80050FA8 *e;
     Unk800BCE4C *o;
     Unk800BCE4C *pl;
@@ -1497,7 +1497,7 @@ s32 func_80051010(s32 arg0)
     if (D_800BCE60->f38C == 3) {
         o->f5 |= 8;
     }
-    tbl = objectPaths[D_800BCEF8[arg0].activeStep->f2];
+    tbl = objectPaths[D_800BCEF8[arg0].activeStep->tableIndex];
     n = p->f38 / 8;
     f = p->f38 % 8;
     a = &tbl[n];

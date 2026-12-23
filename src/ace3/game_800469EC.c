@@ -2999,8 +2999,7 @@ s32 func_8004D800(s32 arg0)
 void func_8004D84C(void)
 {
     /* Members the shared structs leave as padding: the first three bytes of a
-       D_800BCF00 record, the start values in a D_800BCF48 record and the two
-       words before f14 of a D_800BCEC0 record. */
+       D_800BCF00 record and the two words before f14 of a D_800BCEC0 record. */
     typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; VECTOR f4; SVECTOR f14; } Unk800BCF00_x;
     typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
     Unk800BCE4C *obj;
@@ -3049,14 +3048,14 @@ void func_8004D84C(void)
         obj->f54 = 0x80200000;
         c = &D_800BCEC0[i];
         c->f0 = 0;
-        c->f1C = init->f0;
+        c->f1C = init->task;
         c->f1D = 0;
         c->f1E = 0;
         c->f38 = 0;
-        c->f1F = init->f1;
-        c->f20 = init->f8;
-        c->f30 = init->f18;
-        c->f34 = init->f1C;
+        c->f1F = init->targetSlot;
+        c->f20 = init->targetPoint;
+        c->f30 = init->outerHalfWidth;
+        c->f34 = init->innerHalfWidth;
         c->f3C = 0xFF;
         c->f3D = 0xFF;
         c->f3E = 0;

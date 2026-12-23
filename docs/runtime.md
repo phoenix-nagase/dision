@@ -4264,6 +4264,9 @@ handler return types when adapting this directory. For example, the page
 
 ## Mission object section
 
+See [primary mission objects](mission-objects.md) for phase masks,
+movement eligibility, steering, range refresh and the object link pass.
+
 `initMissionObjects` starts from the selected mission block. Its
 `objectOffset` and offset at byte 8 count bytes from the block base.
 The object section starts with four counts followed by fourteen offsets
