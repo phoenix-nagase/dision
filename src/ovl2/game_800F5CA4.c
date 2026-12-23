@@ -33,8 +33,6 @@ extern void (*menuLoadSteps[14])(int);
 typedef struct {
     int w[6];
 } Ovl2Blk24;
-extern Ovl2Ent **D_800BCE5C;
-extern int **D_800BCE4C;
 extern void func_800F34B0(int);
 extern void setOverlayTextBlend(short);
 extern void func_800F34C8(int, int, int);
@@ -1799,17 +1797,6 @@ Ovl2Stat initialPanelStats = {0};
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Ovl2Stat) == 0x18, "stat panel record");
 #endif
-/* The object D_800BCE5C[2] points to, as this setup uses it. */
-typedef struct {
-    int f0;
-    u8 f4;
-    char pad5[3];
-    int f8, fC, f10;
-    char pad14[4];
-    short f18, f1A, f1C;
-} Ovl2Obj2;
-#define OVL2_OBJ2 ((Ovl2Obj2 *)D_800BCE5C[2])
-
 void initStatPanel(void)
 {
     int mask;
@@ -1894,14 +1881,14 @@ void initStatPanel(void)
     func_800DEE08(n, 1, 0, 0x19);
     func_800DEE08(7, 1, 0, 0x19);
     func_800DEDF0(0, 0x7701);
-    OVL2_OBJ2->f0 |= 0x1C000;
-    OVL2_OBJ2->f4 = 2;
-    OVL2_OBJ2->f8 = 0;
-    OVL2_OBJ2->fC = 0;
-    OVL2_OBJ2->f10 = 0;
-    OVL2_OBJ2->f18 = 0;
-    OVL2_OBJ2->f1A = 0x1000;
-    OVL2_OBJ2->f1C = 0x1000;
+    D_800BCE5C[2]->f0 |= 0x1C000;
+    D_800BCE5C[2]->f4 = 2;
+    D_800BCE5C[2]->f8.vx = 0;
+    D_800BCE5C[2]->f8.vy = 0;
+    D_800BCE5C[2]->f8.vz = 0;
+    D_800BCE5C[2]->f18.vx = 0;
+    D_800BCE5C[2]->f18.vy = 0x1000;
+    D_800BCE5C[2]->f18.vz = 0x1000;
     LoadImage(&OVL2_GS->paletteRect, (u_long *)OVL2_GS->paletteFrom);
     DrawSync(0);
     OVL2_MN->f10 = 3;
@@ -2283,20 +2270,20 @@ void allocateOverlaySceneBuffers(void)
     }
     D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
     D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
-    D_800BCE5C = (Ovl2Ent **)func_80027410(0x100);
-    D_800BCE4C = (int **)(D_800BCE5C + 32);
+    D_800BCE5C = (Ovl2Obj **)func_80027410(0x100);
+    D_800BCE4C = D_800BCE5C + 32;
     for (i = 0; i < 2; i++) {
-        (D_800BCE5C[i] = (Ovl2Ent *)func_80027410(0x58))->f0 = 0;
+        (D_800BCE5C[i] = (Ovl2Obj *)func_80027410(0x58))->f0 = 0;
     }
     for (i = 2; i < 0x20; i++) {
-        (D_800BCE5C[i] = (Ovl2Ent *)func_80027410(0x5C))->f0 = 0;
+        (D_800BCE5C[i] = (Ovl2Obj *)func_80027410(0x5C))->f0 = 0;
     }
     for (i = 0; i < 0x20; i++) {
         D_800BCE5C[i]->f5 = 0;
         D_800BCE5C[i]->f6 = 0;
     }
     for (i = 0; i < 0x20; i++) {
-        *(D_800BCE4C[i] = (int *)func_80027410(0x94)) = 0;
+        (D_800BCE4C[i] = (Ovl2Obj *)func_80027410(0x94))->f0 = 0;
     }
     /* Retail requests one word. The other 63 entries overlap the next nine allocations. */
     D_800BCE54->f250 = (int *)func_80027410(4);
@@ -2360,7 +2347,7 @@ void func_800FC488(void)
     Ovl2Cam *p;
 
     memset(&buf, 0, sizeof(buf));
-    D_800BCE54->f28 = (Unk800BCE54_28 *)((char *)D_800BCE54 + 0xB8);
+    D_800BCE54->f28 = &D_800BCE54->camera;
     func_80077880(D_800BCE54->f28, 200, 8000, 0x6D60, &buf);
     func_800FC37C();
     p = D_800BCE54;

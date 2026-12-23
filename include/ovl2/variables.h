@@ -6,7 +6,9 @@
 #include "structs.h"
 
 extern Unk800BCE48 *D_800BCE48;
+extern Ovl2Obj **D_800BCE4C;
 extern Unk800BCE50 *D_800BCE50;
+extern Ovl2Obj **D_800BCE5C;
 extern char *D_800BCE60;
 extern char *D_80112DA8;
 extern Ovl2Db8 *D_80112DB8;
