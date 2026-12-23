@@ -2637,6 +2637,14 @@ the adjustment to the packed note through 8002E64C.
 
 ### Memory card status in overlay 2
 
+`saveSlotName` at 800E425C reads the active record at index zero and
+the three card records at indices one through three. The name starts
+eight bytes into each record. Indices four and above return the same
+empty string at 800CCDB4 as `emptyMenuText` at 800E4560. Both return
+read-only views. The observed callers use only indices zero through
+three. A host menu should check the index before lookup and display
+the 12-byte name field as bounded text.
+
 The state machine and its reset path use one 0x360-byte allocation.
 Offsets 0x348 through 0x351 hold five pairs of bytes indexed by port.
 The status query at 800E267C follows the same nested switch as 800D3D90
