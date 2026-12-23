@@ -2721,6 +2721,13 @@ while submission uses full addresses. Splitting before the grid tests at
 8005F124 reproduces both forms and places the grid diagnostic string
 after the strip packet. The exact original object boundary remains open.
 
+Camera flag 0x04 queues sixteen copies of the same 16 × 24 VRAM strip
+from (320, 280) to (320, 256). At 8005EFF0, `queueStripMoves` consumes
+the first sixteen entries produced by `buildRangeThresholds`. The caller
+passes the ordering table starting at slot 1. The final 0xFFE sentinel
+does not get a packet. Equal thresholds prepend multiple moves at
+the same depth. The packet cursor advances by 96 words in either case.
+
 ### Mission cues and menu stream records
 
 `80056A54` stops playback, then uses the mission and cue indices to locate

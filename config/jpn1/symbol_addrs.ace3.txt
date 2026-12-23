@@ -1985,3 +1985,4 @@ drawModelParts = 0x800637B0; // type:func
 fadeStreamTiles = 0x800598BC; // type:func
 initPanelPackets = 0x80041120; // type:func
 drawBurstFan = 0x8008ABF0; // type:func
+queueStripMoves = 0x8005EFF0; // type:func
