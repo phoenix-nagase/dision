@@ -1648,6 +1648,14 @@ and forwards the original velocity pointer.
 
 ## Resident calls from the overlays
 
+The resident allocator at 0x80027410 rounds the byte count up to a
+four-byte boundary and advances the cursor at game state +0x1C. It
+returns the old cursor as a pointer. If the new cursor exceeds
+0x801FB700 it reports overflow and returns null, leaving the advanced
+cursor in place. Overlay 2 also stores results in 32-bit address fields.
+Keep those fields in the guest address space on a host with wider
+pointers. Truncating a native pointer loses its upper bits.
+
 The resident heap rewind at 0x80027538 writes the requested address to
 game state +0x1C before comparing it to the heap base at +0x18. Underflow
 prints a warning and returns zero, leaving the new cursor in place.

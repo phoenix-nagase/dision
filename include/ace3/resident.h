@@ -7,6 +7,7 @@
 /* Entry points in ACE3.BIN also called from the overlay slot. */
 int sprintf(char *dst, const char *fmt, ...);
 void func_8002722C(void *images, s32 count);
+void *func_80027410(s32 bytes);
 u32 func_80027538(u32 address);
 s32 func_8002D6E0(int unused);
 void func_80030F64(SVECTOR *rot, SVECTOR *delta);

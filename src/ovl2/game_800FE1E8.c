@@ -649,7 +649,7 @@ void func_800FF390(void *arg)
     q[5] = 0x1F;
     StoreImage(&r, (u_long *)(a + 0xBC));
     for (i = 0; i < 2; i++)
-        *(int *)(a + i * 4) = func_80027410(0x400);
+        *(int *)(a + i * 4) = (int)func_80027410(0x400);
     for (i = 0; i < 0x40; i++) {
         *(int *)(i * 8 + *(char **)(a + 0x80)) = 0;
         *(int *)(i * 8 + *(char **)(a + 0x80) + 4) = 0;
@@ -1653,11 +1653,11 @@ void func_80101EE4(void)
     short *e;
 
     D_80112DA8 = p = (char *)func_80027410(0x110);
-    *(int *)(p + 0x80) = func_80027410(0x200);
-    *(int *)(p + 0x84) = func_80027410(0x400);
-    *(int *)(p + 0xDC) = func_80027410(0x60);
-    *(int *)(p + 0xE0) = func_80027410(0x300);
-    *(int *)(p + 0x104) = func_80027410(0x80);
+    *(int *)(p + 0x80) = (int)func_80027410(0x200);
+    *(int *)(p + 0x84) = (int)func_80027410(0x400);
+    *(int *)(p + 0xDC) = (int)func_80027410(0x60);
+    *(int *)(p + 0xE0) = (int)func_80027410(0x300);
+    *(int *)(p + 0x104) = (int)func_80027410(0x80);
     for (i = 0; i < 0x10; i++) {
         a = i << 8;
         r = rcos(a);
@@ -3516,7 +3516,7 @@ void func_80108298(void)
 
     D_800BCE50->f60 = previewEntries[(u8)D_80112E30[0x4000]].previewFile;
     buffer = func_8002C63C(&D_800BCE50->f60, 1);
-    buffer = func_80027410(buffer);
+    buffer = (int)func_80027410(buffer);
     /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
     func_8002C82C(&D_800BCE50->f60, *(int *)(D_800BCE60 + 0x44) = 1, buffer, D_8009B904);
     D_80112E30[0x4001] = 1;
@@ -3824,7 +3824,7 @@ void func_80108E88(void)
     if ((PAD_HIT & 0x10) && !(PAD_HELD & 0x2F)) {
         if (previewEntries[LIST_SEL].selectionFile != 0) {
             D_800BCE50->f60 = previewEntries[LIST_SEL].selectionFile;
-            r = func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+            r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
             /* FAKE(expr): the store of 1 to 0x44 is made while the arguments are
              * set up, sharing the constant with the second one */
             func_8002C82C(&D_800BCE50->f60, *(int *)(D_800BCE60 + 0x44) = 1, r, D_8009B904);
