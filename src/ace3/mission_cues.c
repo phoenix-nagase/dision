@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/scenes.h"
 #include "ace3/structs.h"
 #include "psyq/libgte.h"
 

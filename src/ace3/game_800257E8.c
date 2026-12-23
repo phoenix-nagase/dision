@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ace3/scenes.h"
 #include "ace3/structs.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
@@ -337,14 +338,6 @@ int main(void)
     }
 }
 
-typedef struct {
-    int (**steps)(void);
-    int overlay;
-    int loadAddress;
-    int heapStart;
-} GameScene;
-
-extern GameScene D_800B0134[9];
 extern int (*D_800B4674[])(int, int);
 void func_800273FC(s32 address);
 
@@ -353,7 +346,7 @@ int func_80026350(void)
     int result;
 
     if (D_800BCE60->overlay == D_800BCE60->loadedOverlay) {
-        result = D_800B0134[D_800BCE60->sceneIndex].steps[D_800BCE60->sceneStep]();
+        result = gameScenes[D_800BCE60->sceneIndex].steps[D_800BCE60->sceneStep]();
     } else {
         result = D_800B4674[D_800BCE60->sceneStep](D_800BCE60->overlay, D_800BCE60->loadAddress);
         if (result & 0x02000000) {
@@ -374,9 +367,9 @@ int func_80026350(void)
             D_800BCE60->sceneStep++;
         }
         if (result & 0x28000000) {
-            D_800BCE60->overlay = D_800B0134[D_800BCE60->sceneIndex].overlay;
-            D_800BCE60->loadAddress = D_800B0134[D_800BCE60->sceneIndex].loadAddress;
-            D_800BCE60->heapStart = D_800B0134[D_800BCE60->sceneIndex].heapStart;
+            D_800BCE60->overlay = gameScenes[D_800BCE60->sceneIndex].overlay;
+            D_800BCE60->loadAddress = gameScenes[D_800BCE60->sceneIndex].loadAddress;
+            D_800BCE60->heapStart = gameScenes[D_800BCE60->sceneIndex].heapStart;
             if (D_800BCE60->overlay < 0) {
                 D_800BCE60->loadedOverlay = -1;
             }

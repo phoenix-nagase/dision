@@ -308,7 +308,8 @@ segments:
       - [0x9FCF8, asm, obj_800AFCF8]          # no signature matched
 
       # Writable data, raw until tools/datac.py moves a unit's into its C.
-      - [0xA0130, data]
+      - [0xA0130, .data, game_scenes]
+      - [0xA01C4, data]
       - [0xA01E0, .data, game_80028848]
       - [0xA0380, .data, game_8002A2C0]
       - [0xA0390, .data, stream_handlers]
@@ -316,6 +317,7 @@ segments:
       - [0xA0500, .data, audio_pitch_curve]
       - [0xA0900, .data, tracked_voices]
       - [0xA0994, data]
+      - [0xA09B4, .data, stage_scene]
       - [0xA0A58, .data, pause_sprites]
       - [0xA0AFC, data]
       - [0xA0B08, .data, stage_files]

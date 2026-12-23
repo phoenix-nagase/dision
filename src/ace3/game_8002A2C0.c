@@ -4007,8 +4007,8 @@ void func_80032070(void) {
 void func_80032078(void) {
 }
 
-/* The next state for each state that ends, in the order func_80032080 reads them. */
-extern s32 D_800B09D4[];
+/* Scene command returned when each state ends. */
+extern s32 stateSceneResults[15];
 
 s32 func_80032080(s32 next, s32 arg)
 {
@@ -4071,63 +4071,63 @@ s32 func_80032080(s32 next, s32 arg)
         func_80032078();
     }
     if (state == 1) {
-        ret = D_800B09D4[0];
+        ret = stateSceneResults[0];
         func_8002C6A8(0, 0);
     }
     if (state == 2) {
-        ret = D_800B09D4[1];
+        ret = stateSceneResults[1];
     }
     if (state == 0x10) {
-        ret = D_800B09D4[2];
+        ret = stateSceneResults[2];
     }
     if (state == 0x80) {
-        ret = D_800B09D4[3];
+        ret = stateSceneResults[3];
     }
     if (state == 0x400) {
-        ret = D_800B09D4[4];
+        ret = stateSceneResults[4];
     }
     if (state == 0x4000) {
-        ret = D_800B09D4[5];
+        ret = stateSceneResults[5];
     }
     if (state == 0x20000) {
-        ret = D_800B09D4[6];
+        ret = stateSceneResults[6];
     }
     if (state == 0x100000) {
-        ret = D_800B09D4[7];
+        ret = stateSceneResults[7];
     }
     if (state == 0x200000) {
-        ret = D_800B09D4[8];
+        ret = stateSceneResults[8];
     }
     if (state == 0x4000000) {
-        ret = D_800B09D4[14];
+        ret = stateSceneResults[14];
     }
     if (state == 0x10000000) {
-        ret = D_800B09D4[11];
+        ret = stateSceneResults[11];
         D_800BCE60->f3AC++;
         func_8003048C();
         func_8002C6A8(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x400000) {
-        ret = D_800B09D4[9];
+        ret = stateSceneResults[9];
         func_8003048C();
         func_8002C6A8(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x800000) {
-        ret = D_800B09D4[10];
+        ret = stateSceneResults[10];
         func_8003048C();
         func_8002C6A8(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x1000000) {
-        ret = D_800B09D4[12];
+        ret = stateSceneResults[12];
         func_8003048C();
         func_8002C6A8(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x2000000) {
-        ret = D_800B09D4[13];
+        ret = stateSceneResults[13];
         func_8003048C();
         func_8002C6A8(0, 0);
         DecDCToutCallback(0);
