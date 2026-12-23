@@ -1154,7 +1154,13 @@ The sound slot origin occupies 16 bytes at 800C6620. Initialization clears the t
 
 The particle queue at 800BD080 (pointer) holds eight requests. Both launch routines scan four 32-bit occupancy words in order and reserve the lowest clear bit before returning 1. A full queue or pool returns 0 without reserving anything. Kind zero is the default. The queue stores pointers to the pose and velocity, so keep them live until 8006B110 drains the requests. Draining clears the request count. Expiration releases slots separately. On a wider host, distinguish the two native pointers from the 16-byte console request layout.
 
-The camera adjustment at 8006CB44 uses frameCounter modulo eight when either low bit of the camera flags is set. Mode 1 adds the bonus pair before the nonzero pair. Mode 0 uses only the zero-mode table. Each pair updates both offsets at 0x28C and 0x290 and their second components. The upper clamp compares signed halfwords against six.
+The camera adjustment at 8006CB44 runs when either low camera flag is set.
+The low three bits of frameCounter select a row in each table. Mode 0
+uses cameraZeroOffsets. Mode 1 adds cameraBonusOffsets first, then uses
+cameraNonzeroOffsets like every other nonzero mode. Each addition updates
+both signed XY pairs, the draw origin at 0x28C and the center at 0x290.
+Keep the low 16 bits of each sum. Only after all additions, clamp each
+signed component to a maximum of six. Negative values remain negative.
 
 Effect callbacks at 80089C40 and 80089CD8 run every eighth tick and alternate phase on bit 3. The distance check applies only on the path through 80083CA4. The direct position dispatcher skips it.
 

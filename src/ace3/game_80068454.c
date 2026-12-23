@@ -2382,7 +2382,43 @@ s32 func_8006CB30(void)
     return D_800BD094->f0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80068454", func_8006CB44);
+extern u16 cameraBonusOffsets[8][2];
+extern u16 cameraZeroOffsets[8][2];
+extern u16 cameraNonzeroOffsets[8][2];
+
+static inline void addCameraOffset(u16 offsets[][2], int frame)
+{
+    D_800BCE54->f28C += offsets[frame][0];
+    D_800BCE54->f28E += offsets[frame][1];
+    D_800BCE54->f290 += offsets[frame][0];
+    D_800BCE54->f292 += offsets[frame][1];
+}
+
+void func_8006CB44(s32 mode)
+{
+    int frame;
+
+    if (D_800BCE54->f28->f50 & 3) {
+        frame = D_800BCE60->frameCounter & 7;
+        if (mode == 1) {
+            addCameraOffset(cameraBonusOffsets, frame);
+        }
+        if (mode == 0) {
+            addCameraOffset(cameraZeroOffsets, frame);
+        } else {
+            addCameraOffset(cameraNonzeroOffsets, frame);
+        }
+
+        if (D_800BCE54->f28C >= 7)
+            D_800BCE54->f28C = 6;
+        if (D_800BCE54->f28E >= 7)
+            D_800BCE54->f28E = 6;
+        if (D_800BCE54->f290 >= 7)
+            D_800BCE54->f290 = 6;
+        if (D_800BCE54->f292 >= 7)
+            D_800BCE54->f292 = 6;
+    }
+}
 
 EffectHandler effectPhase0[5] = {
     func_8006903C, func_80069158, func_80069D18, func_80069F48, func_80069D6C
