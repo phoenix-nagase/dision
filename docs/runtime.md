@@ -4180,3 +4180,16 @@ negative Y. Both have magnitude 0x4000. The helpers apply the change in
 orientation and then the current rotation. Forward yields pitch and yaw.
 Removing those two rotations from up yields roll. The second helper can
 write back into its input, so preserve the original angles while computing.
+
+## Stream tile crossfade
+
+For kind 1, `drawStreamEntry` draws the current bank first. Then
+`fadeStreamTiles` at 800598BC overlays the opposite bank. Each of
+the four columns spans 64 pixels. The five rows have heights 70, 70,
+70, 46 and 24, so the last row starts on a new texture page at V = 0.
+The overlay adds 140 packet words to ordering-table bucket 2.
+
+The shade rises from 0 to 128 using the pass counter divided by the
+entry end minus its start minus one. The caller increments the counter
+after drawing. A one-tick interval would give a zero divisor. Validate
+durations before rendering external streams on a host.
