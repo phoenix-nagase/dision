@@ -28,7 +28,7 @@ extern void initTextQueue(void);
 extern int queueText(int, int, char *);
 extern int queueDecimal(int, int, int, int);
 extern s32 queueHex(int, int, int, int);
-s32 func_80028074(char *, void *, void *);
+s32 func_80028074(const char *, void *, void *);
 extern void func_800287BC(short *dst, short *src);
 extern void func_800287E4(Unk800287E4 *dst, Unk800287E4 *src);
 extern void initPadProfile(int, PadProfile *);

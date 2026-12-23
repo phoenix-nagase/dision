@@ -38,8 +38,8 @@ extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
 extern void func_800F4B40(char *fmt, ...);
 extern char D_800CC800[], D_800CC80C[], D_800CC810[], D_800CC818[], D_800CC828[];
-extern char *recordMissionNames[61];
-extern char *recordGroupNames[6];
+extern const char *recordMissionNames[61];
+extern const char *recordGroupNames[6];
 /* D_80112DC4 as func_800E1B48 reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
 typedef struct {
     char pad0[8];
@@ -3310,13 +3310,12 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC834);
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC838);
 
-extern int *D_80112E0C;
-extern char *soundTrackNames[33];
+extern const char *soundTrackNames[33];
 extern char D_800CC834[], D_800CC838[];
 extern int func_8002B588(void);
 extern int func_8002C580(int);
 
-#define OVL2_SND ((Ovl2Snd *)D_80112E0C)
+#define OVL2_SND D_80112E0C
 #define OT_DD1D0 ((u_long *)(OVL2_GS->f8 + 4))
 #define CX20_DD1D0 (*(int *)(D_800BCE60 + 0x20))
 

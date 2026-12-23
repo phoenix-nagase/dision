@@ -9,6 +9,7 @@ extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
 extern char *D_800BCE60;
 extern char *D_80112DA8;
+extern Ovl2Db8 *D_80112DB8;
 extern volatile int *D_80112DC0;
 extern int *D_80112DC4;
 #define OVL2_GS ((Ovl2Gs *)D_80112DC4)
@@ -30,5 +31,7 @@ extern DiscCheck *discCheck;
 extern DiscCheck discCheckState;
 extern int (*discCheckSteps[4])(void *);
 extern unsigned char *D_80112DDC;
+extern u8 *D_80112E04;
+extern Ovl2Snd *D_80112E0C;
 
 #endif /* OVL2_VARIABLES_H */

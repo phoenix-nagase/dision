@@ -10,7 +10,6 @@
 /* Used by this file alone; defined in another. */
 extern Ovl2Dd0 *D_80112DD0;
 extern int D_80112DD4;
-extern Ovl2Db8 *D_80112DB8;
 extern void (*D_8010BA08[])(void);
 extern void (*D_80109D78[])(void);
 extern void (*D_8010984C[])(int);

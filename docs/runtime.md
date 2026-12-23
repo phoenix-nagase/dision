@@ -538,7 +538,11 @@ holds up to two lines with unsigned coordinates and a 32-bit pointer to
 zero-terminated text. In this image 23 records use one line and 29 use
 both. Follow the count even when the unused line has a non-null pointer.
 A host reader should resolve the original pointers against the loaded
-resident image and check the bounds of each string.
+resident image and check the bounds of each string. The 104 pointers
+share 63 distinct strings. The 31 long strings occupy 8002403C through
+800241BB. The 32 short strings, including the shared empty string at
+800BCD60, occupy 800BCC90 through 800BCD8B. Both pools run in reverse
+order of first use within their size class.
 
 `selectDisplayMessage` ignores ID 255 and the current ID. Validate other
 IDs before indexing on a host. `appendMessageLine` advances ten pixels
@@ -3768,3 +3772,16 @@ walks the slots in ascending order. The live counts at 80194668 and
 800B6174 are distinct from the previous samples kept by VSync.
 The DMA handler uses a separate register pointer to 1F8010F4. A host
 implementation needs native callback storage in place of 32-bit slots.
+
+### Menu state and record labels
+
+The 61 mission slots and six group slots refer to 65 strings before
+the track titles. Mission slots 19, 49 and 60 share one label. The
+record renderer also passes the labels to the formatter, so use a
+plain-text path for externally supplied names.
+
+The debrief allocation at 80112E04 is a pointer to 0x3D8 bytes. Two
+eight-row lists start at offset 0x110. The sound menu uses a separate
+0x101C-byte allocation through 80112E0C. Keep these pointer slots
+distinct from the pointed-to storage. The zero words at 80112DA4,
+80112DCC and 80112DF4 have no confirmed owners.

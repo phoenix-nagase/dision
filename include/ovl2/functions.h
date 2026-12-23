@@ -146,7 +146,7 @@ extern void selectOverlayFont(int);
 int func_800DEE60(int);
 short *func_800F770C(int channel);
 int func_800F77A4(void);
-extern void func_800F4AE0(char *fmt, ...);
+extern void func_800F4AE0(const char *fmt, ...);
 extern void func_800F7514(void *a0);
 extern int func_800F787C(void);
 void drawStatPanelLines(void);
