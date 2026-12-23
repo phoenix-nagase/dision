@@ -297,21 +297,7 @@ typedef struct {
     u8 r3, g3, b3, p3;
 } Ovl2PolySrcG4;
 
-/* The camera block D_800BCE54 points to (ace3 has the same type in more detail). */
-typedef struct {
-    char pad0[4];
-    int f4;
-    int f8;
-    int fC;
-    char pad10[4];
-    SVECTOR f14;
-    char pad1C[4];
-    short f20;
-    short f22;
-    short f24;
-    char pad26[0xC4 - 0x26];
-    int fC4;
-} Ovl2Cam_28;
+
 
 /* A 12-byte GPU packet (DR_MODE-sized): the ordering-table link word, then two words. */
 typedef struct {
@@ -325,7 +311,7 @@ typedef struct {
     int f14;
     int f18[2];
     int f20[2];
-    Ovl2Cam_28 *f28;
+    Unk800BCE54_28 *f28;
     MATRIX f2C;
     MATRIX f4C;
     char pad6C[0x250 - 0x6C];
@@ -564,6 +550,11 @@ typedef struct {
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteTo) == 0xD0, "target palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteFrom) == 0xD4, "source palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteRect) == 0xD8, "palette upload");
+_Static_assert(__builtin_offsetof(Ovl2Gs, f8) == 8 &&
+               __builtin_offsetof(Ovl2Gs, f274) == 0x274, "packet state");
+_Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
+               __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0 &&
+               __builtin_offsetof(Ovl2Gs, f130) == 0x130, "stream counters");
 _Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, pageOpen) == 0x974, "pageOpen");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "records");

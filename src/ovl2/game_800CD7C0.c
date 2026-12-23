@@ -18,7 +18,6 @@ extern int (*D_8010BA98[])(void);
 extern PictureRecord menuIconEntries[176];
 extern const char fontCostFormat[];
 
-#define OVL2_GS ((Ovl2Gs *)D_80112DC4)
 #define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
 
@@ -164,18 +163,17 @@ void func_800CDD84(void)
     func_800F34B0(1);
     func_800F33A8(10, 10);
     func_800F33D0(0x80, 0x80, 0x80);
-    func_800F4AE0((int)"CPU  %3d%% %3d\n", OVL2_CX->f48 * 100 / 240, OVL2_CX->f48);
-    func_800F4AE0((int)"GPU  %3d%% %3d\n", OVL2_CX->f4C * 100 / 240, OVL2_CX->f4C);
-    func_800F4AE0((int)"MEM  %8X\n     %8X\n     %8d\n", OVL2_CX->f18, OVL2_CX->f1C, OVL2_CX->f1C - OVL2_CX->f18);
-    func_800F4AE0((int)"PTA  %3d%% %3d\n", OVL2_GS->f1B8 * 100 / 240, OVL2_GS->f1B8);
-    func_800F4AE0((int)fontCostFormat, OVL2_GS->f1B6);
+    func_800F4AE0("CPU  %3d%% %3d\n", OVL2_CX->f48 * 100 / 240, OVL2_CX->f48);
+    func_800F4AE0("GPU  %3d%% %3d\n", OVL2_CX->f4C * 100 / 240, OVL2_CX->f4C);
+    func_800F4AE0("MEM  %8X\n     %8X\n     %8d\n", OVL2_CX->f18, OVL2_CX->f1C, OVL2_CX->f1C - OVL2_CX->f18);
+    func_800F4AE0("PTA  %3d%% %3d\n", OVL2_GS->f1B8 * 100 / 240, OVL2_GS->f1B8);
+    func_800F4AE0((char *)fontCostFormat, OVL2_GS->f1B6);
     OVL2_GS->f1B4 = VSync(1) - OVL2_GS->f1B4;
 }
 
 /* Three nonzero alignment bytes follow the format terminator. */
 const char fontCostFormat[20] = "FONT COST : %3d\n\0;.4";
 
-extern void func_800FF100(int);
 extern int func_80101FEC(int);
 extern int func_800E2494(int);
 extern void func_8002DAF4(void);
@@ -193,7 +191,7 @@ int func_800CDF40(void)
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     func_800F3DB4((u_long *)OVL2_GS->f8);
-    func_800FF100(OVL2_GS->f8 + 0x3C);
+    func_800FF100((u_long *)OVL2_GS->f8 + 15);
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
     setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, OVL2_GS->cur_sub + 0x3FC);

@@ -712,8 +712,6 @@ u32 *emitTextSprites(u32 *ot, u32 *prim)
     return prim + 2;
 }
 
-s32 func_8002877C(char *buf, char *fmt, void *ap);
-
 /* Both formatters read the o32 argument area immediately after fmt. */
 int queueTextAtf(int x, int initialY, char *fmt, ...)
 {
@@ -914,7 +912,7 @@ s32 func_80027E80(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 p
 
 extern u8 D_800BCA55[];
 extern char D_800BCB9C[];
-char *memchr(char *, int, int);
+unsigned char *memchr(unsigned char *, int, int);
 
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])
 #define ISDIGIT(c) (D_800BCA55[c] & 4)
@@ -1121,7 +1119,7 @@ s32 func_80028074(char *fmt0, void *ap, void *st)
             if (prec < 0) {
                 len = strlen(str);
             } else {
-                q = memchr(str, 0, prec);
+                q = (char *)memchr((unsigned char *)str, 0, prec);
                 m = prec;
                 if (q != 0)
                     m = q - str;
