@@ -10,7 +10,7 @@
 Unk800BCD8C *D_800BCD8C;
 Unk800BD048 *D_800BD048;
 MovieRequest *D_800BD044;
-extern RECT D_800BCD98[];
+extern RECT movieBackupRect[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
 extern s32 D_800BCE80;
@@ -562,7 +562,7 @@ s32 func_80057EBC(void)
     D_800BCE80 = 0;
     D_800BD044->rgb24 = 1;
     D_800BD044->timeout = 0x78;
-    r = D_800BCD98[0];
+    r = movieBackupRect[0];
     D_800BD044->f3C = func_80027410(0x26C00);
     StoreImage(&r, D_800BD044->f3C);
     DrawSync(0);
@@ -586,7 +586,7 @@ s32 func_80058134(void)
     RECT r;
     func_8002C6A8(0, 0);
     DecDCToutCallback(0);
-    r = D_800BCD98[0];
+    r = movieBackupRect[0];
     VSync(0);
     LoadImage(&r, D_800BD044->f3C);
     DrawSync(0);

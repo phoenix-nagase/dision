@@ -128,9 +128,14 @@ Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
     return r;
 }
 
-/* The initialized tables in .data supply these small commons at link time. */
-u16 D_800BCDDC[4], D_800BCDE4[4], D_800BCDEC[4];
-u16 D_800BCDF4[4], D_800BCDFC[4], D_800BCE04[4];
+/* Bits 16..23 pair a turn limit with a phase-zero delay.
+ * Bits 8..15 select lifetime independently. */
+u16 nearTurnLimits[4] = {26, 29, 32};
+u16 nearLaunchDelays[4] = {8, 7, 6};
+u16 nearLifetimes[4] = {120, 135, 150};
+u16 farTurnLimits[4] = {22, 30, 38};
+u16 farLaunchDelays[4] = {16, 13, 10};
+u16 farLifetimes[4] = {180, 240, 300};
 
 Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
 {
@@ -167,18 +172,18 @@ Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 fl
     switch (a) {
     case 0:
         p->f5 = 0;
-        p->f18 = D_800BCDEC[b];
-        p->f7C = D_800BCDDC[c];
-        p->f7E = D_800BCDE4[c];
+        p->f18 = nearLifetimes[b];
+        p->f7C = nearTurnLimits[c];
+        p->f7E = nearLaunchDelays[c];
         p->f80 = 0x50000;
         p->f84 = 0x1E00;
         p->f88 = 0xE00;
         break;
     case 1:
         p->f5 = a;
-        p->f18 = D_800BCE04[b];
-        p->f7C = D_800BCDF4[c];
-        p->f7E = D_800BCDFC[c];
+        p->f18 = farLifetimes[b];
+        p->f7C = farTurnLimits[c];
+        p->f7E = farLaunchDelays[c];
         p->f80 = 0x78000;
         p->f84 = 0x1400;
         p->f88 = 0x1400;

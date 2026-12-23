@@ -12,10 +12,11 @@ int D_800BD0C8;
 u16 *hitNormal;
 s32 D_800BD0C4;
 Unk800BCE48 *D_800BCE48;
-int D_800BCE30;
-int D_800BCE34;
-RECT D_800BCE38;
 Unk800BCE54 *D_800BCE54;
+
+int overlayCopyMode = 0;
+int requestedOverlay = 0;
+RECT overlayClearRect = {0, 240, 320, 16};
 
 /* Whole world coordinates stored with 12 fractional bits. */
 #define EFFECT_POS(x, y, z) { (x) * 4096, (y) * 4096, (z) * 4096 }
@@ -5959,17 +5960,17 @@ int func_8009B6B8(int a0, int a1)
         {
             D_800BCE60->f14 = queueVramCopy((u_long *)D_800BCE60->f10, D_800BCE60->f14, 0, 0, 0, 0x100, 0x140, h);
         }
-        D_800BCE30 = 1;
+        overlayCopyMode = 1;
     }
     else if (D_800BCE48->f4 == 1)
     {
-        D_800BCE30 = 2;
+        overlayCopyMode = 2;
     }
     else
     {
-        D_800BCE30 = 0;
+        overlayCopyMode = 0;
     }
-    D_800BCE34 = a0;
+    requestedOverlay = a0;
     D_800BD0C8 = 1;
     func_8002C8B8(a0, a1, func_8009B6AC);
     return 0x4000000;
@@ -5980,11 +5981,11 @@ int func_8009B7CC(int overlay, int loadAddress)
     int t;
     RECT *r;
 
-    if (func_8002CAD0() == D_800BCE34)
+    if (func_8002CAD0() == requestedOverlay)
     {
         r = (RECT *)0x1F800000;
         t = func_8002CA2C(0);
-        switch (D_800BCE30)
+        switch (overlayCopyMode)
         {
         case 1:
             r->x = 0;
@@ -6009,7 +6010,7 @@ int func_8009B7CC(int overlay, int loadAddress)
     if (D_800BCE48->f4 == 0)
     {
         VSync(0);
-        ClearImage(&D_800BCE38, 0, 0, 0);
+        ClearImage(&overlayClearRect, 0, 0, 0);
         DrawSync(0);
     }
     D_800BCE48->f10 = 0;

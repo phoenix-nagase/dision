@@ -3961,3 +3961,20 @@ accesses. Treat them as views into the same object.
 | `800BCFA0` | Object sound state with a voice handle at byte 3 |
 | `800BCFFC` | Three signed halfword formation counters initialized to `0x4000` |
 | `800BD038` | One rectangle with four halfword fields used when clearing buffers |
+
+## Loading overlays and selecting guidance presets
+
+When the requested overlay differs from the loaded one, the scene
+dispatcher uses `overlayLoadSteps`. The first step starts the read and
+returns `0x04000000` to advance to the second. While the read is pending,
+the second returns zero and the dispatcher stays on that step. Completion
+returns `0x02000000` and the dispatcher resets the step index. The two
+entries end at `0x800B467C`. The following words have no observed use
+as callbacks.
+
+The guidance setup at `80068800` uses the low byte of its flags to select
+near or far presets. Mode 2 selects far at a distance of 5000 or greater.
+Bits 8–15 index lifetime. Bits 16–23 index both turn limit and launch delay.
+Each table holds three nonzero values and a zero fourth element. The game
+does not mask these selectors to two bits. Preserve the separate indexes
+and check their range before using externally supplied parameters.
