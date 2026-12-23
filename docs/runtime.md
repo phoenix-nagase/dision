@@ -2954,7 +2954,19 @@ signatures still differ and need review before native dispatch.
 
 ## Flight HUD input
 
-The frame path calls 80033814 when stage flag 1 is clear. It builds the argument to 8003A0B4 at stack offset 10. The store at 8003391C passes the view pose pointer from 800BD0A0 in the last word at offset 38. The zero sight offset used for the fallback sits separately at stack offset 50. The pointer at offset 34 identifies the camera block. Keep these pointers distinct when reading the HUD fields.
+The frame path calls `submitStageHud` at 80033814 when stage flag 1 is clear. It builds the argument to 8003A0B4 at stack offset 10. The store at 8003391C passes the view pose pointer from 800BD0A0 in the last word at offset 38. The zero sight offset used for the fallback sits separately at stack offset 50. The pointer at offset 34 identifies the camera block. Keep these pointers distinct when reading the HUD fields.
+
+With camera mode bit `0x100` set, the low six bits select an object.
+Slots 0 and 1 use the control sight offset and pitch. Later slots take
+pitch from the selected object and use a zero sight offset. Camera-only
+mode uses the camera pose with zero pitch. The temporary zero vector
+belongs to the caller and remains valid only through the HUD call.
+
+`updateLinkedObjectFlags` scans slots 2–31. It clears object bit
+`0x8000` before testing eligibility. For an active entry, either child
+link can set this bit if the linked object carries bit `0x40`. The
+sentinel `0xFF` means the link is absent. Child slots can be outside
+the scanned range, so keep access to the full 64-entry table.
 
 ### LIBGPU horizontal display timing
 
