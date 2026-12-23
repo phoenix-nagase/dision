@@ -5,7 +5,6 @@
 #include "ace3/functions.h"
 #include "ace3/packets.h"
 
-/* Used by this file alone; defined in another (a common in commons.c). */
 FadeState *D_800BCBE0;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(FadeState) == 0x3C, "stage fade fields");
@@ -2917,3 +2916,6 @@ const char *stageTitles[] = {
 const char *levelTitles[] = {
     levelLabel0, levelLabel1, levelLabel2, levelLabel3,
 };
+
+extern FadeState D_800C68A0;
+FadeState *D_800BCBE0 = &D_800C68A0;

@@ -333,7 +333,7 @@ int main(void)
     }
 }
 
-extern int (*D_800B4674[])(int, int);
+extern int (*overlayLoadSteps[])(int, int);
 void func_800273FC(s32 address);
 
 int func_80026350(void)
@@ -343,7 +343,7 @@ int func_80026350(void)
     if (D_800BCE60->overlay == D_800BCE60->loadedOverlay) {
         result = gameScenes[D_800BCE60->sceneIndex].steps[D_800BCE60->sceneStep]();
     } else {
-        result = D_800B4674[D_800BCE60->sceneStep](D_800BCE60->overlay, D_800BCE60->loadAddress);
+        result = overlayLoadSteps[D_800BCE60->sceneStep](D_800BCE60->overlay, D_800BCE60->loadAddress);
         if (result & 0x02000000) {
             D_800BCE60->sceneStep = 0;
             D_800BCE60->loadedOverlay = D_800BCE60->overlay;

@@ -1404,6 +1404,7 @@ timReadError = 0x80010048; // size:0x18
 queueHexDigits = 0x80010124; // size:0x10
 padEffectLevels = 0x80010380;
 entrySteps = 0x800B0130; // size:0x4
+overlayLoadSteps = 0x800B4674; // size:0x8
 gameScenes = 0x800B0134; // size:0x90
 padModeRecords = 0x800B01C4; // size:0x10
 padMotorRecords = 0x800B01D4; // size:0xC

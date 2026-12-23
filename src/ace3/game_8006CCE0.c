@@ -688,7 +688,7 @@ s32 func_8006EC70(s32 y, s32 *low, s32 *mid, s32 *high)
 
 /* The constant direction func_8006EE38 rotates. Declared as an array so its
    address is formed the way retail forms it (as for a local initializer). */
-extern SVECTOR D_800BCE0C[];
+extern SVECTOR targetForward[];
 
 /* Aims a1 at where a0 faces: a0's rotation (transposed) times a1's own gives
    the matrix that turns the constant direction into a1's frame; the two
@@ -700,7 +700,7 @@ void func_8006EE38(Unk8007599C_A *a0, Unk8007599C_B *a1)
     VECTOR out;
     SVECTOR v;
 
-    v = D_800BCE0C[0];
+    v = targetForward[0];
     func_800308F0((SVECTOR *)&a0->f18, &m1);
     func_80030778((SVECTOR *)&a1->f40, &m2);
     MulMatrix(&m1, &m2);
@@ -1389,7 +1389,7 @@ void func_8007084C(Unk800BCE4C *obj, Unk800BD094 *ref)
         func_80030EF8(&obj->f20, &ref->f40, &obj->f38);
     }
     if (obj->f54 & 0xF80000) {
-        v = D_800BCE0C[0];
+        v = targetForward[0];
         func_800308F0(&obj->f18, &m1);
         func_80030778(&ref->f40, &m2);
         MulMatrix(&m1, &m2);

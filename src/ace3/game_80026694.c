@@ -15,7 +15,12 @@ static struct {
     TextQueue queue;
     char digits[0x44];
 } textQueueStorage;
-TextQueue *textQueue;
+
+/* func_800265F0 compares the entire mode list including the terminator. */
+short D_800BCB88[3] = {4, 7, 0};
+short D_800BCB90[3] = {4, 0x300, 0};
+
+TextQueue *textQueue = &textQueueStorage.queue;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(textQueueStorage) == 0xE68, "text and digit storage");
