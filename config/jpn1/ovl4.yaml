@@ -70,7 +70,7 @@ segments:
       - [0x20D8, c, game_800CE0C0]
 
       # Keep the TIM, the script and the string payloads in the input.
-      - [0x32C0, data]
+      - [0x32C0, .data, scene_handlers]
       - [0x32C8, .data, game_800CD734]
       - [0x34E8, data]
       - [0x4D28, .data, console_lines]

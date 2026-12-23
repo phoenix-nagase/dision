@@ -27,6 +27,7 @@ transitionStep = 0x800D1528;
 transitionPages = 0x800D1530; // size:0x14
 initSamplePlayer = 0x800CD734; // type:func
 updateSamplePlayer = 0x800CD780; // type:func
+overlay4SceneHandlers = 0x800CF2A8; // size:0x8
 sampleRequests = 0x800CF2B0; // size:0x198
 sampleLabels = 0x800CF448; // size:0x88
 consoleLine015 = 0x800CC1EC; // force_not_migration:True
