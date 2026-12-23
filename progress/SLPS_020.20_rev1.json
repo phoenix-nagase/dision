@@ -14829,7 +14829,7 @@
 }
 },
 {
-"name": "func_8003809C",
+"name": "updatePrimaryObjectBehavior",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14845,7 +14845,7 @@
 }
 },
 {
-"name": "func_800382D4",
+"name": "markObjectDying",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14861,7 +14861,7 @@
 }
 },
 {
-"name": "func_800383AC",
+"name": "applyPrimaryObjectMotion",
 "size": 1680,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14869,7 +14869,7 @@
 }
 },
 {
-"name": "func_80038A3C",
+"name": "updatePrimaryObjects",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16203,7 +16203,7 @@
 }
 },
 {
-"name": "func_80046600",
+"name": "handlePrimaryObjectHpDepletion",
 "size": 596,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16270,7 +16270,7 @@
 ],
 "functions": [
 {
-"name": "func_800469EC",
+"name": "dispatchObjectTasks",
 "size": 1040,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16278,7 +16278,7 @@
 }
 },
 {
-"name": "func_80046DFC",
+"name": "dispatchObjectActions",
 "size": 544,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16286,7 +16286,7 @@
 }
 },
 {
-"name": "func_8004701C",
+"name": "updateObjectSteering",
 "size": 1108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
