@@ -15,7 +15,6 @@ _Static_assert(__builtin_offsetof(Unk800BCE60, f95C.bestRank) == 0xC1C, "rank ta
 #endif
 extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
-extern Unk800DD9DC *volatile D_800DD9DC;
 extern char initialMenuScript[];
 extern Unk800DDA18 *D_800DDA18;
 extern MenuKey lowerKeys[51];
@@ -258,7 +257,7 @@ s32 func_800CCE98(void)
     D_800BCE48->f12 = 0;
     func_8002C6A8(0, 0);
     func_800DC810();
-    D_800DD9DC->f24 = (s32)relocateOffsetList(initialMenuScript);
+    D_800DD9DC->f24 = relocateOffsetList(initialMenuScript);
     if (D_800BCE60->f95C.f10 & 2) {
         func_800DA828(1);
     } else {
@@ -275,19 +274,19 @@ s32 func_800CCE98(void)
 
 int func_800CCFA4(void)
 {
-    char *s0;
+    s32 **items;
 
-    s0 = (char *)relocateOffsetList((char *)D_800BCE50->f60);
-    loadSampleBank(*(char **)(s0 + 0x20));
+    items = relocateOffsetList((char *)D_800BCE50->f60);
+    loadSampleBank(items[8]);
     func_8002DA94();
-    *(s32 *)D_800DD9DC = *(s32 *)*(s32 *)s0;
-    D_800DD9DC->f24 = (s32)relocateOffsetList(*(char **)s0);
-    buildCardHeader((s32 **)(s0 + 4), *(s32 **)(s0 + 8));
-    func_800D8BA8(*(int **)(s0 + 0x10));
-    func_800D8CEC(*(s32 *)(s0 + 0x18));
-    func_80027538(*(s32 *)(s0 + 0x10));
-    func_800DA418(*(s32 *)(s0 + 0xC));
-    *(s32 *)((char *)D_800BCE60 + 0x96C) &= ~2;
+    D_800DD9DC->f0 = *items[0];
+    D_800DD9DC->f24 = relocateOffsetList(items[0]);
+    buildCardHeader(&items[1], items[2]);
+    func_800D8BA8(items[4]);
+    func_800D8CEC((s32)items[6]);
+    func_80027538((u32)items[4]);
+    func_800DA418((s32)items[3]);
+    D_800BCE60->f95C.f10 &= ~2;
     return 0x04000000;
 }
 

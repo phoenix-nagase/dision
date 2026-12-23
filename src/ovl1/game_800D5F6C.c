@@ -9,7 +9,6 @@
 #include "ovl1/functions.h"
 #include "ovl1/menu_draw.h"
 
-extern Unk800DD9DC *D_800DD9DC;
 extern Unk800DDA58 *D_800DDA58;
 extern RECT *D_800DD9D8;
 extern Unk800DDA50 *D_800DDA50;
@@ -1691,7 +1690,7 @@ int func_800DA6B8(void)
 
 u_long *func_800DA6FC(void)
 {
-    return *(u_long **)((char *)D_800DD9DC + 0x10);
+    return D_800DD9DC->f10;
 }
 
 void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
@@ -1750,9 +1749,7 @@ s32 func_800DA898(int idx)
 
 int func_800DA8BC(int i)
 {
-    int *p = *(int **)&D_800DD9DC;
-    short *base = (short *)p[0x10];
-    return base[i];
+    return D_800DD9DC->f40[i];
 }
 
 void func_800DA8E0(void)
@@ -1826,10 +1823,7 @@ s32 func_800DA9DC(void)
 
 int func_800DAC98(void)
 {
-    char *a = (char *)D_800DD9DC;
-    short x = *(short *)(*(int *)(a + 0x2C) + 0xC);
-    short *t = (short *)(*(int *)(a + 0x48));
-    return !((short)t[x] ^ 2);
+    return D_800DD9DC->f48[D_800DD9DC->f2C->fC] == 2;
 }
 
 s32 func_800DACD0(void)
@@ -2383,13 +2377,13 @@ void func_800DC6BC(void) {
 
 void drawMenuPage(int idx)
 {
-    u32 *p;
+    s32 *p;
     u_long *s2;
 
-    p = ((u32 **)D_800DD9DC->f24)[idx];
+    p = D_800DD9DC->f24[idx];
     s2 = D_800DD9DC->f10;
     while (*p != -1) {
-        if (*p < 7) {
+        if ((u32)*p < 7) {
             p = menuCommandHandlers[*p](p + 1, s2, &D_800DD9DC->f20[idx]);
         }
     }
@@ -2404,7 +2398,7 @@ void func_800DC810(void)
 
     D_800DD9DC = (Unk800DD9DC *)func_80027410(sizeof(Unk800DD9DC));
     D_800DD9DC->f20 = (Unk800DD9DC_20 *)func_80027410(0x20 * sizeof(Unk800DD9DC_20));
-    D_800DD9DC->f24 = (s32)func_80027410(0x80);
+    D_800DD9DC->f24 = func_80027410(0x80);
     for (i = 0; i < 0x20; i++) {
         D_800DD9DC->f20[i].f0 = 0;
         D_800DD9DC->f20[i].f2 = 0;

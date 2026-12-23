@@ -33,14 +33,14 @@ typedef struct { s16 f0, f2, f4, f6, f8, fA; } Unk800DD9DC_20;
 
 /* 0x58 bytes. */
 typedef struct {
-    char pad0[4];
+    s32 f0; /* first word of the loaded menu script */
     DR_MODE *f4; /* the next free packet, of any kind */
     void *f8[2]; /* 0x8000 bytes each */
     u_long *f10;
     void *f14[2]; /* 0x40 bytes each */
     s32 f1C;
     Unk800DD9DC_20 *f20; /* 0x20 entries */
-    s32 f24;
+    s32 **f24; /* relocated menu page scripts */
     char pad28[4];
     Unk800DD9DC_2C *f2C; /* f30 */
     Unk800DD9DC_2C f30;
