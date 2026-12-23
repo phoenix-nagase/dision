@@ -30,8 +30,8 @@ extern volatile unsigned short *D_800B6534;   /* cd_spu_regs */
 extern int cdParameterCount[32];
 extern char cdEndResult[8];
 extern int cdAckHasStatus[32], cdWaitsForCompletion[32];
-extern char *cdCommandNames[32];
-extern char *cdInterruptNames[8];
+extern const char *cdCommandNames[32];
+extern const char *cdInterruptNames[8];
 extern int cdTimeoutFrame, cdTimeoutPolls;
 extern const char *cdTimeoutCaller;
 extern const char cdTimeoutMessage[], cdTimeoutState[];
@@ -128,11 +128,11 @@ int cdGetInterrupt(void)
     }
 }
 
-static inline int cdReportTimeout(const char **caller, char **commands,
-                                  volatile unsigned char *intr, char **interrupts)
+static inline int cdReportTimeout(const char **caller, const char **commands,
+                                  volatile unsigned char *intr, const char **interrupts)
 {
     int sync, ready;
-    char *readyName;
+    const char *readyName;
 
     puts(cdTimeoutMessage);
     sync = intr[0];
@@ -219,8 +219,8 @@ void CD_initintr(void) {
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libcd_bios", CD_init);
 
-static inline int cdDataTimedOut(const char **caller, char **commands,
-                                 volatile unsigned char *intr, char **interrupts, int limit)
+static inline int cdDataTimedOut(const char **caller, const char **commands,
+                                 volatile unsigned char *intr, const char **interrupts, int limit)
 {
     if (VSync(-1) > cdTimeoutFrame || cdTimeoutPolls++ > limit)
         return cdReportTimeout(caller, commands, intr, interrupts);
@@ -234,7 +234,7 @@ int CD_datasync(int mode)
 {
     int wait = mode;
     int limit;
-    char **commands;
+    const char **commands;
 
     cdTimeoutFrame = VSync(-1) + 0x3C0;
     limit = 0x3C0000;

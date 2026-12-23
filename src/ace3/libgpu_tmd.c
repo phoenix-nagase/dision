@@ -148,4 +148,22 @@ int func_800AB1BC(int *tmd, int obj, int *prim, int *vert, int *volatile norm)
     return base[obj].n_prim;
 }
 
+const char D_80025330[] = "F3L ";
+const char D_80025338[] = "G3L ";
+const char D_80025340[] = "FT3L ";
+const char D_80025348[] = "GT3L ";
+const char D_80025350[] = "F3 ";
+const char D_80025354[] = "G3 ";
+const char D_80025358[] = "FT3 ";
+const char D_80025360[] = "GT3 ";
+const char D_80025368[] = "F4L ";
+const char D_80025370[] = "G4L ";
+const char D_80025378[] = "FT4L ";
+const char D_80025380[] = "GT4L ";
+const char D_80025388[] = "F4 ";
+const char D_8002538C[] = "G4 ";
+const char D_80025390[] = "FT4 ";
+const char D_80025398[] = "GT4 ";
+const char D_800253A0[] = "unsupported type (%08x)\n";
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libgpu_tmd", func_800AB330);
