@@ -121,7 +121,7 @@ extern void runDrawScript(int, int);
 extern void func_800E2F44(void);
 extern int func_800E3B5C(void);
 extern void func_800E3E14(void);
-extern char *func_800E425C(int);
+extern const char *saveSlotName(int);
 extern int func_800E42AC(int idx, int sh);
 extern int func_800E458C(void);
 extern int func_800E46A0(void);

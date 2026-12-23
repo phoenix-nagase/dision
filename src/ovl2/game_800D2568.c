@@ -10,7 +10,6 @@
 
 /* Used by this file alone; defined in another. */
 extern Unk80112DF0 *D_80112DF0;
-extern char D_800CCDB4[];
 extern unsigned char *D_80112DF8;
 struct S_5C { char pad[0x5C]; unsigned char *f5C; };
 extern u32 panelStreamRequest[3];
@@ -5962,22 +5961,21 @@ void func_800E419C(void)
 void func_800E4254(void) {
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCDB4);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText03);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText02);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText01);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText00);
-
-char *func_800E425C(int a)
+const char *saveSlotName(int a)
 {
     if (a == 0) {
         return OVL2_DF0->f2F8->name;
     }
     if (a >= 4) {
-        return D_800CCDB4;
+        return "";
     }
     return OVL2_DF0->f2EC[a - 1]->name;
 }
+
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText03);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText02);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText01);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText00);
 
 int func_800E42AC(int idx, int sh)
 {
@@ -6068,9 +6066,9 @@ char *saveFactionLabel(int a)
     return saveFactionNames[saveMissionFactions[r->f113]];
 }
 
-char *func_800E4560(void)
+const char *emptyMenuText(void)
 {
-    return D_800CCDB4;
+    return "";
 }
 
 int func_800E456C(void)
@@ -7047,7 +7045,7 @@ void func_800E6A6C(int a, int b)
     }
     if (mask & 1) {
         func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0(func_800E425C(1));
+        func_800F4AE0(saveSlotName(1));
     } else {
         func_800F33D0(0x40, 0x40, 0x40);
         func_800F4AE0(D_800CCE40);
@@ -7059,7 +7057,7 @@ void func_800E6A6C(int a, int b)
     }
     if ((mask >> 1) & 1) {
         func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0(func_800E425C(2));
+        func_800F4AE0(saveSlotName(2));
     } else {
         func_800F33D0(0x40, 0x40, 0x40);
         func_800F4AE0(D_800CCE40);
@@ -7071,7 +7069,7 @@ void func_800E6A6C(int a, int b)
     }
     if ((mask >> 2) & 1) {
         func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0(func_800E425C(3));
+        func_800F4AE0(saveSlotName(3));
     } else {
         func_800F33D0(0x40, 0x40, 0x40);
         func_800F4AE0(D_800CCE40);
@@ -8599,7 +8597,7 @@ void func_800EB388(void)
 void func_800EB42C(void)
 {
     func_800F33A8(0x4A, 0xD6);
-    func_800F4AE0(func_800E425C(0));
+    func_800F4AE0(saveSlotName(0));
 
     if (((unsigned char *)D_80112DF8)[7] >= 0x79 ||
         *(int *)((char *)D_800BCE60 + 0x12C) != 0) {
