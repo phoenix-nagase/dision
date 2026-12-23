@@ -7,7 +7,7 @@
 extern Ovl3State *D_800BD050;
 extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
-extern short *D_800BCD94;
+extern MenuStreamRecord *D_800BCD94;
 extern void *func_80027410(int);
 
 int func_8011BB7C(void)
@@ -30,7 +30,7 @@ int func_8011BB7C(void)
     D_800BD050->width = 0x140;
     D_800BD050->state = 0;
     D_800BD050->height = 0xF0;
-    D_800BD050->f58 = D_800BCD94[0x78];
+    D_800BD050->f58 = D_800BCD94[30].streamId;
     D_800BD050->f5C = 0;
     {
         RECT rect = { 0x140, 0, 0xA0, 0x200 };

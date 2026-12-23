@@ -1187,9 +1187,6 @@ typedef struct {
 /* What the pointers at 0x800C67A0 point to. */
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
 
-/* One of the 8-byte records D_800BCD94 points to. */
-typedef struct { s16 f0; s16 f2; s16 f4; char pad6[2]; } Unk800BCD94;
-
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
 typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCE94;
 

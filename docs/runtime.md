@@ -1982,6 +1982,30 @@ The 339 records at offset 0x354 use separate arrays for positions, dimensions,
 texture coordinates and pages. Their elapsed frame counter immediately
 precedes the sequence start frame at 0x1890.
 
+Overlay 3 takes the stream ID from record 30 of menuStreamRecords.
+The resident pointer at 800BCD94 selects the same eight-byte records
+as the menu code. ID 0x823 selects entry 35 of ACE.SPH. On jpn1 disc 1
+the request spans 39,088 sectors of ACE.SPB. Channel 4 carries 907
+complete chunks numbered from 906 down to zero. Use the XA data bit
+before decoding the chunk header.
+
+The update at 8011CB5C applies the previous chunk's page command before
+drawing. It calls the marker at 8011CC80 and consumes the next chunk
+at 8011D42C. The mode 1 start command arrives at relative sector 1,688.
+Chunk zero at sector 39,080 sets the stop flag during consumption.
+A skip or completion callback can also set that flag.
+
+The marker and the picture list measure elapsed presentations using
+the counter at game state offset 0x24. It advances even when the
+counter at 0x28 pauses. The drive uses the VSync sample at 0x20.
+At the drive estimate of 6 ticks per 15 sectors, the gap between
+commands is about 14,957 ticks. That leaves about 83 ticks before
+the marker's 15,040 transition assuming one presentation per tick.
+Each data sector updates the drive deadline. Delays and buffering
+can change the gap, so the estimate cannot exclude the transition.
+For a host trace, log both clocks at command consumption and check
+the leg index within the marker call itself.
+
 The source table at 80119FCC stores the same 339 pictures as 14-byte
 records. The last ends at 8011B256, followed by two alignment bytes.
 The initializer at 8011B39C copies 26 bytes each from 8011B258 and

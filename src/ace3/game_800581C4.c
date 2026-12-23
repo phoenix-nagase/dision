@@ -941,7 +941,7 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
 #undef BORDER_HORIZONTAL
 #undef LINK_BORDER
 
-extern Unk800BCD94 *D_800BCD94;
+extern MenuStreamRecord *D_800BCD94;
 /* One RECT. Declared without a size: retail reaches it with a split lui, which
  * the compiler emits only for an object it does not take for small data. */
 extern RECT streamCaptureRect[];
@@ -969,7 +969,7 @@ void func_8005AE8C(void)
     D_800BD050->f0 = 0;
     D_800BD050->f4C = 0x140;
     D_800BD050->f60 = 0x78;
-    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].f0;
+    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].streamId;
     D_800BD050->f54 = 0;
     rect = streamCaptureRect[0];
     D_800BD050->f58 = (s32)func_80027410(0x2800);
@@ -1076,7 +1076,7 @@ int func_8005B308(void)
     D_800BD050->f0 = 0;
     D_800BD050->f4C = 0x140;
     D_800BD050->f4E = 0x1E0;
-    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].f0;
+    D_800BD050->f50 = D_800BCD94[D_800BCE60->f3A8].streamId;
     D_800BD050->f54 = 0;
     rect = streamCaptureRect[0];
     D_800BD050->f58 = (s32)func_80027410(0x2800);
