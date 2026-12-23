@@ -277,6 +277,7 @@ prnt = 0x800ADFF8; // type:func
 _putchar = 0x800AE698; // type:func
 _putchar_flash = 0x800AE794; // type:func
 putchar = 0x800AE7D0; // type:func
+sprintfDefaults = 0x800BCAF4;
 sprintf = 0x800AE8F8; // type:func
 memmove = 0x800AF178; // type:func
 puts = 0x800AF1E8; // type:func

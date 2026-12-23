@@ -233,7 +233,11 @@ typedef struct {
     s16 fC; 
     s16 fE;
     char pad10[4];
-} UnkDAE44;
+} MenuRectCommand;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(MenuRectCommand) == 20, "tile and line payload stride");
+#endif
 
 /* A RECT as two words. */
 typedef struct { s32 xy; s32 wh; } RectWords;
@@ -285,7 +289,7 @@ typedef struct {
 /* A line to draw: the two ends, then the colour. */
 typedef struct { s16 x0, y0, x1, y1; u8 r, g, b, semi; } LineQ;
 
-/* An entry of a sprite list, 0x1C bytes; fC and fE as in UnkDAE44. */
+/* An entry of a sprite list, 0x1C bytes; fC and fE as in MenuRectCommand. */
 typedef struct {
     s16 x, y;
     u8 r, g, b, semi;

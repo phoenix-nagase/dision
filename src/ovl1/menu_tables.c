@@ -52,8 +52,8 @@ s32 (*D_800DD924[4])(void) = {
 };
 
 MenuCommandHandler menuCommandHandlers[7] = {
-    func_800DAE44, func_800DB024, func_800DB254, appendMenuTexturedQuad,
-    appendMenuDrawArea, func_800DB910, func_800DB928,
+    appendMenuTile, func_800DB024, func_800DB254, appendMenuTexturedQuad,
+    appendMenuDrawArea, func_800DB910, appendMenuLine,
 };
 
 void func_800DC42C(void);

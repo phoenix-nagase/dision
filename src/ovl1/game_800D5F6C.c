@@ -1873,9 +1873,9 @@ s32 func_800DACD0(void)
     return 1;
 }
 
-void *func_800DAE44(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    UnkDAE44 *r = command;
+    MenuRectCommand *r = command;
     TILE *p;
 
     command = r + 1;
@@ -2048,9 +2048,9 @@ void *func_800DB910(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return (char *)command + 0x10;
 }
 
-void *func_800DB928(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    UnkDAE44 *r = command;
+    MenuRectCommand *r = command;
     LINE_F2 *p;
 
     command = r + 1;
@@ -2393,7 +2393,7 @@ void func_800DC6B4(void) {
 void func_800DC6BC(void) {
 }
 
-void func_800DC6C4(int idx)
+void drawMenuPage(int idx)
 {
     u32 *p;
     u_long *s2;

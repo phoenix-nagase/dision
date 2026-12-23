@@ -16,7 +16,7 @@ _Static_assert(__builtin_offsetof(Unk800BCE60, f95C.bestRank) == 0xC1C, "rank ta
 extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
 extern Unk800DD9DC *volatile D_800DD9DC;
-extern char D_800DCE68[];
+extern char initialMenuScript[];
 extern Unk800DDA18 *D_800DDA18;
 extern MenuKey lowerKeys[51];
 extern MenuKey upperKeys[51];
@@ -258,7 +258,7 @@ s32 func_800CCE98(void)
     D_800BCE48->f12 = 0;
     func_8002C6A8(0, 0);
     func_800DC810();
-    D_800DD9DC->f24 = (s32)relocateOffsetList(D_800DCE68);
+    D_800DD9DC->f24 = (s32)relocateOffsetList(initialMenuScript);
     if (D_800BCE60->f95C.f10 & 2) {
         func_800DA828(1);
     } else {

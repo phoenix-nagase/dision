@@ -25,7 +25,7 @@ and puts them back at their original addresses. We reconstruct the code
 that uses them and give the assets meaningful names and C declarations.
 You don’t need to convert or repack them.
 
-The [asset inventory](config/jpn1/assets.tsv) covers 739,669 bytes.
+The [asset inventory](config/jpn1/assets.tsv) covers 740,713 bytes.
 [All data](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=all)
 includes those bytes. The [asset category](https://decmp.dev/phoenix-nagase/dision?version=SLPS_020.20_rev1&category=assets)
 can show 0% matched even when every asset is present and the build is
