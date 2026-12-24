@@ -714,7 +714,7 @@ void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
     *(s16 *)((char *)a1 + 0x3C) = 0;
 }
 
-void func_800293F0(int);
+void playFlightPadEffect(int);
 s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
 
 /* One step of winged flight for the player. The airspeed along the nose is
@@ -1181,7 +1181,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
     player->f30.vz = sv.vz;
     applyOrientationDelta(&player->rotation, &player->f30);
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
-    func_800293F0(0x1000 - ctl);
+    playFlightPadEffect(0x1000 - ctl);
 }
 
 /* The four blocks stepZeroGravityFlight works on, as far as it reads them: the body
@@ -1698,7 +1698,7 @@ void queuePlayerGunParticle(s32 arg0)
     queueParticleKind(obj->flags, &rotatedPose, &obj->velocity, arg0);
 }
 
-void func_800294C4(int);
+void playGunFirePadEffect(int);
 void recordAndStartGunEffect(s32);
 
 void fireGun1(void)
@@ -1709,7 +1709,7 @@ void fireGun1(void)
         p->f10 |= 0x2000;
         queuePlayerGunParticle(0);
         playGameSample(0x11);
-        func_800294C4(1);
+        playGunFirePadEffect(1);
         recordAndStartGunEffect(0x20000);
         playerFlightState->f56 = 2;
     }
@@ -1723,7 +1723,7 @@ void fireGun2(void)
         p->f10 |= 0x2000;
         queuePlayerGunParticle(1);
         playGameSample(0x12);
-        func_800294C4(2);
+        playGunFirePadEffect(2);
         recordAndStartGunEffect(0x30001);
         playerFlightState->f56 = 3;
     }
@@ -1737,7 +1737,7 @@ void fireGun3(void)
         p->f10 |= 0x2000;
         queuePlayerGunParticle(2);
         playGameSample(0x13);
-        func_800294C4(3);
+        playGunFirePadEffect(3);
         recordAndStartGunEffect(0x30002);
         playerFlightState->f56 = 6;
     }
@@ -1751,7 +1751,7 @@ void fireGun4(void)
         p->f10 |= 0x2000;
         queuePlayerGunParticle(3);
         playGameSample(0x14);
-        func_800294C4(4);
+        playGunFirePadEffect(4);
         recordAndStartGunEffect(0x40003);
         playerFlightState->f56 = 2;
     }
@@ -1771,7 +1771,7 @@ void fireGun5(void)
         queuePlayerGunParticle(4);
         playerFlightState->f56 = 32;
         playGameSample(0x15);
-        func_800294C4(5);
+        playGunFirePadEffect(5);
     }
 }
 
@@ -1783,7 +1783,7 @@ void fireGun6(void)
         p->f10 |= 0x2000;
         queuePlayerGunParticle(5);
         playGameSample(0x15);
-        func_800294C4(6);
+        playGunFirePadEffect(6);
         recordAndStartGunEffect(0x40004);
         playerFlightState->f56 = 3;
     }
@@ -1844,7 +1844,7 @@ void tickPlayerWeaponTimers(void)
     }
 }
 
-extern void func_80029448(int);
+extern void playWeaponLaunchPadEffect(int);
 
 void fireStandardPlayerMissile(char *a0)
 {
@@ -1861,7 +1861,7 @@ void fireStandardPlayerMissile(char *a0)
 
     r = *sceneObjectSlots;
     playGameSample(0xE);
-    func_80029448(1);
+    playWeaponLaunchPadEffect(1);
     buildPlayerWeaponLaunchPose(r, &buf);
     spawnPresetMissile(r->flags, &buf, &r->velocity, playerFlightOutput->f18, 0x10102);
 }
@@ -1881,7 +1881,7 @@ void firePlayerMissileWithParticleTrail(char *a0)
 
     r = *sceneObjectSlots;
     playGameSample(0x1A);
-    func_80029448(10);
+    playWeaponLaunchPadEffect(10);
     buildPlayerWeaponLaunchPose(r, &buf);
     spawnPresetMissile(r->flags, &buf, &r->velocity, playerFlightOutput->f18, 0x7010102);
 }
@@ -1897,7 +1897,7 @@ void firePlayerQuickLaunchMissile(char *a0)
             playerFlightOutput->f1C--;
             q = *sceneObjectSlots;
             playGameSample(0xE);
-            func_80029448(2);
+            playWeaponLaunchPadEffect(2);
             buildPlayerWeaponLaunchPose(q, &buf);
             func_80068C0C(q->flags, &buf, &q->velocity, playerFlightOutput->f18);
         }
@@ -1917,7 +1917,7 @@ void firePlayerTerrainGuidedMissile(char *a0)
     playerFlightOutput->f1C--;
     s0 = *sceneObjectSlots;
     playGameSample(0x10);
-    func_80029448(3);
+    playWeaponLaunchPadEffect(3);
     buildPlayerWeaponLaunchPose(s0, &buf);
     spawnTerrainGuidedMissile(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
 }
@@ -1933,7 +1933,7 @@ void firePlayerSplittingMissile(char *arg)
             playerFlightOutput->f1C--;
             s0 = *sceneObjectSlots;
             playGameSample(0xE);
-            func_80029448(4);
+            playWeaponLaunchPadEffect(4);
             buildPlayerWeaponLaunchPose(s0, &buf);
             func_80068D0C(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
         }
@@ -1955,7 +1955,7 @@ void firePlayerBoostedAreaProjectile(char *a0)
     playerFlightOutput->f1C--;
     s = *sceneObjectSlots;
     playGameSample(0x10);
-    func_80029448(5);
+    playWeaponLaunchPadEffect(5);
     buildPlayerWeaponLaunchPose(s, &buf);
     func_80068A58(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
@@ -1975,7 +1975,7 @@ void firePlayerWideAreaProjectileWithTrail(char *a0)
     playerFlightOutput->f1C--;
     s = *sceneObjectSlots;
     playGameSample(0xF);
-    func_80029448(6);
+    playWeaponLaunchPadEffect(6);
     buildPlayerWeaponLaunchPose(s, &buf);
     func_80068AFC(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
@@ -1996,7 +1996,7 @@ void firePlayerDelayedTargetStrike(char *a0)
             a1->f1C--;
             s0 = *sceneObjectSlots;
             playGameSample(0x19);
-            func_80029448(7);
+            playWeaponLaunchPadEffect(7);
             func_80068F34(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
             p = sceneObjectSlots[playerFlightOutput->f18 & 0x3F];
             recordAndStartTerrainStrikeEffect(&p->position, &p->velocity);
@@ -2019,7 +2019,7 @@ void firePlayerUnguidedProjectile(char *a0)
     playerFlightOutput->f1C--;
     s = *sceneObjectSlots;
     playGameSample(0xE);
-    func_80029448(8);
+    playWeaponLaunchPadEffect(8);
     buildPlayerWeaponLaunchPose(s, &buf);
     func_80068BA8(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
@@ -2037,7 +2037,7 @@ void firePlayerBallisticAreaProjectile(char *arg0)
     playerFlightOutput->f1C--;
     s0 = *sceneObjectSlots;
     playGameSample(0x10);
-    func_80029448(9);
+    playWeaponLaunchPadEffect(9);
     buildPlayerWeaponLaunchPose(s0, &buf);
     spawnBallisticAreaProjectile(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
 }
@@ -2087,9 +2087,9 @@ void updatePlayerFlightAudio(void)
     updateEngineVoices(&flightAudio);
 }
 
-void func_800293F0(int);
-void func_800295CC(void);
-void func_80029604(void);
+void playFlightPadEffect(int);
+void playGunHitPadEffect(void);
+void playWeaponHitPadEffect(void);
 s32 getPlayerGunOverride(void);
 s32 getPlayerWeaponOverride(void);
 void applyPlayerOrientationRequests(Unk800BCE4C *, PlayerFlightState *);
@@ -2177,28 +2177,28 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
 
     if (!(playerFlightState->f0 & 0x7000)) {
         if (playerFlightOutput->f24 & 1) {
-            func_800295CC();
+            playGunHitPadEffect();
             playerFlightState->f54 = 1;
         }
         if (playerFlightOutput->f24 & 2) {
-            func_80029604();
+            playWeaponHitPadEffect();
             playerFlightState->f54 = 12;
         }
         if (playerFlightOutput->f24 & 4) {
-            func_80029588();
+            playEnvironmentalDamagePadEffect();
             playerFlightState->f54 = 1;
         }
         if (playerFlightState->f4C < 0x400)
-            func_8006CB44(0);
+            addCameraShake(0);
         updatePlayerFlightAudio();
     }
     if (playerFlightState->f54) {
         playerFlightState->f54--;
-        func_8006CB44(1);
+        addCameraShake(1);
     }
     if (playerFlightState->f48 > 0x8C000) {
-        func_8006CB44(2);
-        func_800293F0(0x800);
+        addCameraShake(2);
+        playFlightPadEffect(0x800);
     }
 
     alt = shouldUseAlternateWeapon();
@@ -2730,7 +2730,7 @@ void updatePlayerFlight(void)
     if (player->f4E <= 0 && !(playerFlightState->f0 & 0x7000)) {
         gameDisplayState->f958++;
         beginPlayerCrash(0);
-        if (~stageScene->f0 & 0x10) {
+        if (~stageScene->flags & 0x10) {
             if (playerFlightState->f10 & 0x2F) {
                 setCrashCameraPreset(1);
             } else {

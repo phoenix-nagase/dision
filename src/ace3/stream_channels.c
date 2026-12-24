@@ -1,8 +1,8 @@
 #include "common.h"
 #include "ace3/structs.h"
 
-Unk800BCBB0 streamChannels;
+StreamChannels streamChannels;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BCBB0) == 0x204, "streamChannels extent");
+_Static_assert(sizeof(StreamChannels) == 0x204, "streamChannels extent");
 #endif

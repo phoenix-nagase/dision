@@ -5900,3 +5900,123 @@ Flight initialization allocates the axis state, filter, output, player state,
 flight output and chase view separately. The preview renderer reads the
 resident flight filter through the slot at 0x800BD090. Keep the player chase
 view distinct from the active camera selected by the scene.
+
+## Explosion callbacks, burst rings and stage flares
+
+Coordinate effects 9 and 10 share a ground explosion that schedules a
+row of four flash and spark clusters at age 90. Effect 11 schedules
+the row at age 88. Both rows start at age −1. Each update increments
+the age before checking expiration, so the row fires one update before
+the slot is released.
+
+Effects 4 through 7 and 9 through 11 can also schedule recurring sparks.
+Every eighth age, the callback alternates between a spark with a flash
+and a spark alone. In live play it records and emits the effect only
+when the distance to the first scene object is at most 32767.
+
+Burst kind 0 projects the center once. A radius below 2 pixels gives
+a single dot, 2 through 24 gives a triangle fan, and 25 or more gives
+a ring 24 pixels wide. Kind 1 rotates the ring using two stored angles
+and a spin derived from age. It projects both edges in 16 segments.
+
+The stage flare mode has two independent bytes. The high byte enables
+a textured quad and four extra quads near the screen center. The low
+byte enables flare layers. Near the center, a value of 1 adds a
+full-screen flash and larger values set the background gradient strength.
+
+## Secondary object destruction and mission events
+
+When an active secondary object runs out of HP, slot flags `0x100` and
+`0x200` independently increment the same two byte counters used by primary
+objects. Both can advance together. The game calls `recordDebriefEvent`
+before replacing the low 24 slot bits with `2`. It then applies the
+destruction record and runs the slot's optional mission script.
+
+Destruction stops the current frame sequence and disables velocity integration
+even when the record is absent. A replacement value of `0xFE` starts a
+150-tick removal countdown. The game still processes terrain changes,
+a possible new sequence and the position effect in that order. Stage
+`0x37`, phase 0 shuffles these sequence records within four pairs and six
+triples. Movement records and mission scripts stay with their slots.
+
+Movement kinds 4 through 6 get zero direction and distance when each
+absolute coordinate difference is below `0x1000`. Kinds 4 and 5 advance
+when distance is strictly less than speed. On stage `0x2B`, kind 4 tracks
+the two arrival scripts with separate bits. Kind 6 tracks its arrival
+in mission state, so clearing the stage's waypoint flags leaves that
+event latched.
+
+## Mission projectiles and playback
+
+`updateMissionProjectiles` launches queued gun shots, updates active shots in
+a pool of 128, processes up to 32 weapon projectiles, then ticks delayed
+effects. A gun shot starts one velocity step behind its firing pose. Its
+first unobstructed step brings it to that pose.
+
+Weapon projectiles check collisions before moving. Their phase handlers
+run after movement and can change the velocity for the next frame.
+`finishWeaponProjectileFrame` emits trails before decrementing life. At
+zero, recording still saves the pose. A negative count releases the slot.
+Effects queued on expiry get their first countdown tick in the same frame.
+
+Replay and movie frames step gun shots without repeating collision tests.
+Commands supply weapon projectile poses directly. A projectile end clears
+its active bit immediately. A gun shot end sets life to zero, leaving the
+bit set until the next step. Guns 1 through 6 use shot kinds 0 through 5.
+Guns 5 and 6 use flash kinds 5 and 4 respectively. The shot renderer
+projects all six lists and draws guns 1, 2, 3, 4 and 6 in order.
+
+`addCameraShake` adds the same displacement to the stage draw origin and
+center when either low camera flag is set. Mode 1 adds the bonus pattern
+before the nonzero pattern. Each component has an upper limit of six.
+
+## Resident pad response and CD callbacks
+
+After calibration, `mapPadInput` applies one of two sine curves to each mapped axis. Option bit 0 boosts the response and takes precedence over bit 1, which softens it. Both curves clamp the result to −4096 through 4095.
+
+Gunfire selects one of six strength and duration pairs. Only gun 3 drives both motor channels. An out-of-range gun number cancels the slot it just claimed. Weapon launches skip effect numbers 7 and 11 and give 6 and 10 a second frame. A crash starts with a nine-frame pulse, adds a random large-motor pulse each descent step and requests a sixty-frame effect on impact.
+
+Both CD callbacks save two response words before checking the event. When decoder output is busy and deferral is enabled, `cdStreamSectorReady` leaves the sector for `uploadMovieSlice`. On a retryable error, `handleCdRequestSync` advances the restart position past the last recorded sector if one exists, then calls the request’s next step.
+
+## Stage scene and display requests
+
+The resident stage record occupies 0x2BC bytes. Each of the first six fields occupies one word.
+
+| Offset | StageScene member | Role |
+| --- | --- | --- |
+| 0x00 | `flags` | HUD suppression, replay recording, drawing options and transition requests |
+| 0x04 | `sceneState` | Active mission state, tested by value and by mask |
+| 0x08 | `sceneArgument` | State-dependent value, including a phase index or exit flags |
+| 0x0C | `sceneTicks` | Unpaused transition updates since initialization or the last committed request |
+| 0x10 | `activeOrderingTable` | Base of the selected stage ordering table |
+| 0x14 | `packetCursor` | Address where the next stage packet can be written |
+
+`DisplayScene.pendingState` at 0x70 and `pendingArgument` at 0x74 hold the requested pair. A request sets bit 0x20000000 in the stage flags. On consumption, the transition handler clears the bit, installs the pair, resets `sceneTicks` and passes the previous pair to the scene change handler. The display words retain their values. The same bit in `GameDisplayState` controls the pause gate on the tick increment. The display frame counter and mission phase timer advance independently.
+
+At the start of a rendered stage frame the display buffer index selects entries from `orderingTables` and `packetBuffers`. Drawing links packets into table entries and advances the cursor. Overlay 2 selects its own table and cursor at the same offsets in `Ovl2Cam`. The resident view uses word pointers and the overlay view stores addresses as integers.
+
+## Archive sector bases
+
+The index loader reads two four-sector headers into separate halves
+of the same buffer. The base sectors at +0x10 and +0x14 of the drive
+state come from the third and fourth file locations. The loader adds
+each base to the entries from the corresponding index. Keep those
+absolute sector numbers separate from the current read position.
+
+When decoder output is busy, the ready callback leaves a sector
+pending. The slice uploader services that request. Starting a new
+read clears the flag.
+
+## Shared effect flags and flare geometry
+
+The flare initializer receives the address of the flag word at +0x5C8
+in `StageEffects`. It clears that word and leaves the gradient strength
+at +0x5CC alone. The next 48 bytes hold six short vectors. The first
+and last use lengths 0x4000 and 0x1000 along the same rotated axis.
+The four corners use ±442 in each transverse direction before rotation.
+The point masks at +0x600 are separate. Keep the original two-word
+copies of the endpoint vectors, including their fourth halfwords.
+
+The flare can set bit 1 and supply a gradient strength. Other passes
+also write the flags. Bit 2 selects the GPU mask setting for several
+draws, including the burst pass. Keep the flags live across passes.

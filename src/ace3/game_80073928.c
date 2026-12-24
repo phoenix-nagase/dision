@@ -311,7 +311,7 @@ void stepPlayerCrash(Unk800BCE4C *o, PlayerFlightState *s)
         else if (AXIS_ABS(s->f34) < 32)
             s->f34 = (u32)s->f34 << 2;
         recordAndEmitPlayerCrashExplosion(&o->position, &o->velocity);
-        func_800296B8();
+        playCrashStartPadEffect();
         playGameSample(0x20);
         break;
     case 1:
@@ -348,12 +348,12 @@ void stepPlayerCrash(Unk800BCE4C *o, PlayerFlightState *s)
     s->fC++;
     if (s->f8 & 3) {
         recordAndEmitPlayerCrashTrail(&o->position, &o->velocity, s->fC);
-        func_80029674();
+        playCrashDescentPadEffect();
         if (s->f10 & 15) {
             s->fC = 0;
             s->f8 = 0x10;
             recordAndEmitPlayerCrashExplosion(&o->position, &o->velocity);
-            func_8002963C();
+            playCrashImpactPadEffect();
             playGameSample(0x22);
             o->velocity.vx = 0;
             o->velocity.vy = 0;
@@ -1422,8 +1422,8 @@ void applyPlayerHazardDamage(void) {
     if ((playerFlightState->f0 & 0x7000) == 0) {
         Unk800BCE4C *q = *sceneObjectSlots;
         q->f4E = q->f4E - 1;
-        func_80029588();
-        func_8006CB44(2);
+        playEnvironmentalDamagePadEffect();
+        addCameraShake(2);
     }
 }
 
@@ -2135,7 +2135,7 @@ void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
     s32 dx, dy, dz;
     s32 sx, sy, sz;
 
-    x = stageScene->fC << 6;
+    x = stageScene->sceneTicks << 6;
     arg0->fB8 = 0;
     x = ((u16 *)angleSinTable)[x & 0xFC0];
     dy = 0x1000 - ((s16)x >> 2);
@@ -3406,7 +3406,7 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
             arg0->fEC = replayModeOrder[arg0->fF0++ & 0x1F];
         else
             arg0->fEC = in->pick;
-        if (~stageScene->f0 & 0x10) {
+        if (~stageScene->flags & 0x10) {
             if (arg0->f15C == 0)
                 selectedReplayMode = &replayModes[arg0->fEC % 6];
             else
@@ -3461,8 +3461,8 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         arg0->f0 |= 0x200;
     else
         arg0->f0 &= ~0x200;
-    if (stageScene->f0 & 0x40) {
-        stageScene->f0 &= ~0x40;
+    if (stageScene->flags & 0x40) {
+        stageScene->flags &= ~0x40;
         gameDisplayState->input.held &= 0xFFF0FFFF;
         gameDisplayState->input.pressed &= 0xFFF0FFFF;
         gameDisplayState->input.pressedOrRepeat &= 0xFFF0FFFF;
@@ -3591,7 +3591,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     }
     if ((arg0->f0 & 0x800) && (~arg0->f0 & 0x1000)) {
         arg0->f0 &= ~0x800;
-        if (~stageScene->f0 & 0x10)
+        if (~stageScene->flags & 0x10)
             arg0->f8 += terrainHeightCorrection(&arg0->f4);
         else
             clampCameraPosition((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
@@ -4161,7 +4161,7 @@ void updateWideEffectTrails(void)
                 ((s32 *)m)[21] = ty;
                 ((s32 *)m)[22] = tz;
             }
-            if ((stageScene->fC & 3) != (i & 3) && messageChannels->wideSlots[i] >= 0) {
+            if ((stageScene->sceneTicks & 3) != (i & 3) && messageChannels->wideSlots[i] >= 0) {
                 updateLastWideChannelMessage(messageChannels->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
             } else {
                 messageChannels->wideSlots[i] = appendWideChannelMessage(messageChannels->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
@@ -5197,10 +5197,10 @@ void applyReplayParticleMessage(int *message, char *records)
         particlePose.f10.vx = rx;
         particlePose.f10.vy = ry;
         particlePose.f10.vz = rz;
-        func_8006C760(((u32)message[0] >> 9) & 0x7F, &particlePose, &velocity, message[5]);
+        launchReplayGunShot(((u32)message[0] >> 9) & 0x7F, &particlePose, &velocity, message[5]);
         break;
     case 1:
-        func_8006C99C(((u32)message[0] >> 9) & 0x7F);
+        markReplayGunShotForExpiry(((u32)message[0] >> 9) & 0x7F);
         break;
     case 2: {
         s32 px, py, pz;
@@ -5220,11 +5220,11 @@ void applyReplayParticleMessage(int *message, char *records)
         pose.f10.vx = rx;
         pose.f10.vy = ry;
         pose.f10.vz = rz;
-        func_8006C6B8(((u32)message[0] >> 9) & 0x7F, (u16)half[1], &pose);
+        setPlaybackProjectilePose(((u32)message[0] >> 9) & 0x7F, (u16)half[1], &pose);
         break;
     }
     case 3:
-        func_8006C740(((u32)message[0] >> 9) & 0x7F);
+        clearPlaybackProjectile(((u32)message[0] >> 9) & 0x7F);
         break;
     }
 }
@@ -5477,7 +5477,7 @@ void beginReplayScene(void)
     s32 off;
     s32 k;
 
-    func_8002937C();
+    clearPadEffects();
     gameDisplayState->f0 |= 0x10000000;
     if (gameDisplayState->f3A5 != 0) {
         i = missionTrackIndex(gameDisplayState->f38C);
@@ -5501,8 +5501,8 @@ void beginReplayScene(void)
     }
     resetReplayPlayback();
     scanReplayTerrainChanges(0);
-    stageScene->f0 &= ~0x10000000;
-    requestSceneChange(0x100, stageScene->f8);
+    stageScene->flags &= ~0x10000000;
+    requestSceneChange(0x100, stageScene->sceneArgument);
 }
 
 int advanceReplayFrame(void)
@@ -5596,7 +5596,7 @@ void restoreReplayObjects(void)
         copyWordsForward((int *)sceneObjectSlots[i], replayRing->saved[i], 8);
     resetParticlePools();
     if (gameDisplayState->f3A5)
-        stageScene->f0 |= 0x10000000;
+        stageScene->flags |= 0x10000000;
     else
         dispatchNextMissionScene();
 }
@@ -5607,7 +5607,7 @@ void updateReplayScene(void)
     s32 t;
     char *p;
 
-    t = stageScene->f4;
+    t = stageScene->sceneState;
     if (t == 0x80) {
         beginReplayScene();
     } else if (t == 0x200) {
@@ -5621,7 +5621,7 @@ void updateReplayScene(void)
             }
         } else if (*(s32 *)(p + 0x12C) & 0x40) {
         call:
-            requestSceneChange(0x200, stageScene->f8);
+            requestSceneChange(0x200, stageScene->sceneArgument);
         } else if (r == 1) {
             setReplayCameraMode();
             resetReplayPlayback();

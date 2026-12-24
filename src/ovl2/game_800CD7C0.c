@@ -208,8 +208,8 @@ int runMenuSceneFrame(void)
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
     setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, OVL2_GS->cur_sub + 0x3FC);
-    stageScene->f10 = stageScene->f18[OVL2_CX->f4];
-    stageScene->f14 = stageScene->f20[OVL2_CX->f4];
+    stageScene->activeOrderingTable = stageScene->f18[OVL2_CX->f4];
+    stageScene->packetCursor = stageScene->f20[OVL2_CX->f4];
     gte_ctc2(0xC00, 13);
     gte_ctc2(0xC00, 14);
     gte_ctc2(0xC00, 15);

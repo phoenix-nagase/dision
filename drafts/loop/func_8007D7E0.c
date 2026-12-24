@@ -50,7 +50,7 @@ void func_8007D7E0(void)
         b[12] = b[16] * 8 + x;
         b[14] = b[18] * 8 + z;
         b[13] = b[17] * 8 + y;
-        if ((stageScene->fC & 1) != (i & 1)) {
+        if ((stageScene->sceneTicks & 1) != (i & 1)) {
             if ((messageChannels + i + 0x18000)[0x4228] >= 0) {
                 func_8007CDF8((messageChannels + i + 0x18000)[0x4228], (void *)0x1F800020);
             }

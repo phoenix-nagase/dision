@@ -24,7 +24,7 @@ void func_8003DE5C(void)
         for (i = 0; i < 0x20; i++)
             emitRadarBlip(&D_800C68E0[i]);
     }
-    if ((gameDisplayState->f38C == 0x12 || gameDisplayState->f38C == 0x25) && stageScene->f8 == 1) {
+    if ((gameDisplayState->f38C == 0x12 || gameDisplayState->f38C == 0x25) && stageScene->sceneArgument == 1) {
         tbl = specialRadarPoint;
         func_8003E274(&tbl);
     }

@@ -3666,40 +3666,40 @@ void func_80108874(int mode)
     if (mode == 1) {
         offset = 0x19 - getMenuRampValue(1);
         offset = offset * -(offset * 0x145);
-        area = (DR_AREA *)PREVIEW_CAM->f14;
-        PREVIEW_CAM->f14 = (int)(area + 1);
+        area = (DR_AREA *)PREVIEW_CAM->packetCursor;
+        PREVIEW_CAM->packetCursor = (int)(area + 1);
         clip.y = 0x3A;
         clip.w = 0x9B;
         clip.h = 0x93;
         clip.x = offset / 625 + 0x17;
         SetDrawArea(area, &clip);
-        setaddr(area, getaddr((unsigned *)PREVIEW_CAM->f10 + 0x3F));
-        entry = (PreviewOTEntry *)((unsigned *)PREVIEW_CAM->f10 + 0x3F);
+        setaddr(area, getaddr((unsigned *)PREVIEW_CAM->activeOrderingTable + 0x3F));
+        entry = (PreviewOTEntry *)((unsigned *)PREVIEW_CAM->activeOrderingTable + 0x3F);
         area = (DR_AREA *)((unsigned)area & 0xFFFFFF);
         entry->tag = (entry->tag & 0xFF000000) | (unsigned)area;
     }
 
-    firstMode = (int *)PREVIEW_CAM->f14;
-    PREVIEW_CAM->f14 = (int)firstMode + 0xC;
+    firstMode = (int *)PREVIEW_CAM->packetCursor;
+    PREVIEW_CAM->packetCursor = (int)firstMode + 0xC;
     SetDrawMode((DR_MODE *)firstMode, 0, 0, 0, 0);
-    addPrim((int *)PREVIEW_CAM->f10 + 1, firstMode);
+    addPrim((int *)PREVIEW_CAM->activeOrderingTable + 1, firstMode);
 
     secondMode = (int *)drawPreviewObjects((int)(stageScene + 0x244),
-                                       (int)((int *)PREVIEW_CAM->f10 + 1), PREVIEW_CAM->f14, buf);
-    PREVIEW_CAM->f14 = (int)secondMode + 0xC;
+                                       (int)((int *)PREVIEW_CAM->activeOrderingTable + 1), PREVIEW_CAM->packetCursor, buf);
+    PREVIEW_CAM->packetCursor = (int)secondMode + 0xC;
     SetDrawMode((DR_MODE *)secondMode, 0, 1, 0, 0);
-    addPrim((int *)PREVIEW_CAM->f10, secondMode);
+    addPrim((int *)PREVIEW_CAM->activeOrderingTable, secondMode);
 
     if (mode == 1) {
-        area = (DR_AREA *)PREVIEW_CAM->f14;
-        PREVIEW_CAM->f14 = (int)(area + 1);
+        area = (DR_AREA *)PREVIEW_CAM->packetCursor;
+        PREVIEW_CAM->packetCursor = (int)(area + 1);
         full.x = 0;
         full.y = 0;
         full.w = 0x140;
         full.h = 0x1E0;
         SetDrawArea(area, &full);
-        setaddr(area, getaddr((unsigned *)PREVIEW_CAM->f10));
-        entry = (PreviewOTEntry *)PREVIEW_CAM->f10;
+        setaddr(area, getaddr((unsigned *)PREVIEW_CAM->activeOrderingTable));
+        entry = (PreviewOTEntry *)PREVIEW_CAM->activeOrderingTable;
         area = (DR_AREA *)((unsigned)area & 0xFFFFFF);
         entry->tag = (entry->tag & 0xFF000000) | (unsigned)area;
     }

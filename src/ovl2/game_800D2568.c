@@ -7206,8 +7206,8 @@ void drawOverlayScene(void)
     h = env->clip.h;
 
     c = stageScene;
-    p = (u_long *)c->f14;
-    c->f14 += 12;
+    p = (u_long *)c->packetCursor;
+    c->packetCursor += 12;
     c->drawX = x;
     c->drawY = y;
     centerX = x + (w >> 1);
@@ -7217,19 +7217,19 @@ void drawOverlayScene(void)
     drawY = c->drawY;
     p[2] = 0;
     p[1] = ((u32)drawY << 11) | drawX | 0xE5000000;
-    addPrim((u_long *)c->f10 + 1, p);
+    addPrim((u_long *)c->activeOrderingTable + 1, p);
 
     /* Retail leaves the full center X in a3. The resident renderer
        treats it as a work pointer. See docs/runtime.md. */
-    q = func_80068334((s32)c->f244, (u_long *)c->f10 + 1, (u_long *)c->f14, (s32 *)centerX);
+    q = func_80068334((s32)c->f244, (u_long *)c->activeOrderingTable + 1, (u_long *)c->packetCursor, (s32 *)centerX);
 
     after = stageScene;
     restoreX = after->centerX;
     restoreY = after->centerY;
-    after->f14 = (int)(q + 3);
+    after->packetCursor = (int)(q + 3);
     q[2] = 0;
     q[1] = ((u32)restoreY << 11) | restoreX | 0xE5000000;
-    addPrim((u_long *)after->f10 + 0xFFF, q);
+    addPrim((u_long *)after->activeOrderingTable + 0xFFF, q);
 }
 
 

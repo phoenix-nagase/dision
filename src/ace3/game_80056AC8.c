@@ -13,7 +13,7 @@ MovieRequest *D_800BD044;
 extern RECT movieBackupRect[];
 Unk800BCE48 *D_800BCE48;
 RECT D_800BD038;
-extern s32 D_800BCE80;
+extern s32 streamSectorPending;
 static s32 D_800BD040;
 MenuStreamRecord *D_800BCD94;
 s32 D_800BCD90;
@@ -217,9 +217,9 @@ s32 syncMovieFrameOutput(Unk800BD048 *arg0, s32 arg1)
 
 void uploadMovieSlice(void)
 {
-    if (D_800BD048->f5 != 0 && D_800BCE80 > 0) {
+    if (D_800BD048->f5 != 0 && streamSectorPending > 0) {
         readStreamSector();
-        D_800BCE80 = 0;
+        streamSectorPending = 0;
     }
     LoadImage((RECT *)D_800BD048->f28, (u_long *)D_800BD048->f10[D_800BD048->f1]);
     D_800BD048->f1 ^= 1;
@@ -274,7 +274,7 @@ void beginStageMovie(void)
 {
     DrawSync(0);
     if (gameDisplayState->f3A8 == 7 || gameDisplayState->f3A8 == 0x10 || gameDisplayState->f3A8 == 0xC) {
-        requestSceneChange(0x20000, stageScene->f8);
+        requestSceneChange(0x20000, stageScene->sceneArgument);
         return;
     }
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
@@ -314,14 +314,14 @@ void beginStageMovie(void)
     }
     if (gameDisplayState->f3AC != 0) {
         if (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B) {
-            requestSceneChange(0x10000, stageScene->f8);
+            requestSceneChange(0x10000, stageScene->sceneArgument);
         } else {
-            requestSceneChange(0x8000, stageScene->f8);
+            requestSceneChange(0x8000, stageScene->sceneArgument);
         }
     } else if (gameDisplayState->f3A8 == 0x1D || gameDisplayState->f3A8 == 0x1E) {
-        requestSceneChange(0x10000, stageScene->f8);
+        requestSceneChange(0x10000, stageScene->sceneArgument);
     } else {
-        requestSceneChange(0x8000, stageScene->f8);
+        requestSceneChange(0x8000, stageScene->sceneArgument);
     }
 }
 
@@ -444,9 +444,9 @@ s32 stepMoviePlayback(void)
 
 void stepStageMovieScene(void)
 {
-    if (stageScene->f4 == 0x4000) {
+    if (stageScene->sceneState == 0x4000) {
         beginStageMovie();
-    } else if (stageScene->f4 == 0x10000) {
+    } else if (stageScene->sceneState == 0x10000) {
         finishStageMovie();
     } else {
         s32 i = gameDisplayState->f4;
@@ -454,7 +454,7 @@ void stepStageMovieScene(void)
         D_800BD044->cursor = D_800BD044->packets[i];
         ClearOTagR(D_800BD044->activeOt, 2);
         if (stepMoviePlayback() != 0) {
-            requestSceneChange(0x10000, stageScene->f8);
+            requestSceneChange(0x10000, stageScene->sceneArgument);
         } else {
             if (D_800BCD8C->f4 != 0) {
                 D_800BD044->cursor = updateAndDrawInputSprites(D_800BD044->activeOt, D_800BD044->cursor);
@@ -559,7 +559,7 @@ s32 prepareRgb24Movie(void)
     D_800BD044->offsetX = 0;
     D_800BD044->offsetY = 0x20;
     D_800BD044->f34 = D_800BCD94[gameDisplayState->f3A8].streamId;
-    D_800BCE80 = 0;
+    streamSectorPending = 0;
     D_800BD044->rgb24 = 1;
     D_800BD044->timeout = 0x78;
     r = movieBackupRect[0];

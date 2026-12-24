@@ -1169,17 +1169,17 @@ void func_8005AE8C(void)
         D_800BCE48->f14 = 2;
         D_800BCE48->f4 = 0;
         D_800BCE48->f0 |= 5;
-        requestSceneChange(0x80000, stageScene->f8);
+        requestSceneChange(0x80000, stageScene->sceneArgument);
     } else {
-        requestSceneChange(0x40000, stageScene->f8);
+        requestSceneChange(0x40000, stageScene->sceneArgument);
     }
 }
 
 void func_8005B124(void)
 {
-    if (stageScene->f4 == 0x20000) {
+    if (stageScene->sceneState == 0x20000) {
         func_8005AE8C();
-    } else if (stageScene->f4 == 0x80000) {
+    } else if (stageScene->sceneState == 0x80000) {
         restoreStreamScreen();
     } else {
         s32 i = gameDisplayState->f4;
@@ -1189,7 +1189,7 @@ void func_8005B124(void)
         p->cursor = p->packets[i];
         ClearOTagR(p->curOt, 5);
         if (func_800582F8() != 0) {
-            requestSceneChange(0x80000, stageScene->f8);
+            requestSceneChange(0x80000, stageScene->sceneArgument);
         } else {
             if (D_800BCDA0->showInput != 0) {
                 streamDisplay->cursor = updateAndDrawInputSprites(streamDisplay->curOt, streamDisplay->cursor);
@@ -1328,7 +1328,7 @@ void func_8005B654(void)
 {
     Unk80071770 pose;
     s32 mission = gameDisplayState->f38C;
-    s32 variant = stageScene->f8;
+    s32 variant = stageScene->sceneArgument;
     s32 flags = 0;
     s32 special = 0;
     Unk800B3B94 *entry;
@@ -1509,11 +1509,11 @@ void func_8005BC64(void)
     s32 pad = D_800BD058;
     s32 id;
     if (missionPhaseState->dispatchCount == 1 && (pad & 0x6000)) {
-        if (*(s32 *)&stageScene->fC < 0x10) {
-            stageScene->f14 = drawScreenNoiseFade((u_long *)((char *)stageScene->f10 + 8), stageScene->f14, 0x1000 - (*(s32 *)&stageScene->fC << 8));
+        if (*(s32 *)&stageScene->sceneTicks < 0x10) {
+            stageScene->packetCursor = drawScreenNoiseFade((u_long *)((char *)stageScene->activeOrderingTable + 8), stageScene->packetCursor, 0x1000 - (*(s32 *)&stageScene->sceneTicks << 8));
         }
     }
-    if (*(s32 *)&stageScene->fC > 0x3C) {
+    if (*(s32 *)&stageScene->sceneTicks > 0x3C) {
         if (getRadioCueState() == 0) {
             if (pad & 0x8000)
                 enterWeaponInhibitedFlight();
@@ -1534,7 +1534,7 @@ void func_8005BC64(void)
             else if (pad & 0x8000)
                 id = 0x2D;
             selectDisplayMessage(id);
-            requestSceneChange(0x800, stageScene->f8);
+            requestSceneChange(0x800, stageScene->sceneArgument);
         }
     }
     if (getPlayerControlFlags() & 0x7000) {
@@ -1558,11 +1558,11 @@ void func_8005BE0C(void)
     s32 trigger;
     s32 flags;
 
-    if (stageScene->f8 & 2) {
+    if (stageScene->sceneArgument & 2) {
         if (state & 0x7000) {
             cancelRadioCues();
             missionPhaseState->f25 = missionPhaseState->f28;
-            stageScene->f8 = missionPhaseState->f28;
+            stageScene->sceneArgument = missionPhaseState->f28;
             requestSceneChange(0x2000, 1);
             gameDisplayState->f0 |= 0x10000000;
             return;
@@ -1571,7 +1571,7 @@ void func_8005BE0C(void)
         if (flags & 0x300) {
             id = 0xC;
             trigger = end = 270;
-            if (stageScene->fC == 0) {
+            if (stageScene->sceneTicks == 0) {
                 setGameVoiceLevelTarget(0, 0, 150);
                 setGameVoiceLevelTarget(1, 30, 150);
                 setGameVoiceLevelTarget(2, 20, 150);
@@ -1593,13 +1593,13 @@ void func_8005BE0C(void)
             trigger = end = 90;
             state = 0x200;
         }
-        if (stageScene->fC == trigger) {
+        if (stageScene->sceneTicks == trigger) {
             missionPhaseState->f31 = 2;
             missionPhaseState->f30 = 1;
             missionPhaseState->f32 = 30;
             missionPhaseState->f1A = 0;
         }
-        if ((state & 0x200) && stageScene->fC > end && !getRadioCueState() && !missionPhaseState->f30) {
+        if ((state & 0x200) && stageScene->sceneTicks > end && !getRadioCueState() && !missionPhaseState->f30) {
             func_8004E060();
             if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
@@ -1607,21 +1607,21 @@ void func_8005BE0C(void)
                 resetFlightSounds();
             dispatchNextMissionScene();
         }
-    } else if (stageScene->f8 & 0x20) {
+    } else if (stageScene->sceneArgument & 0x20) {
         if (state & 0x7000) {
             cancelRadioCues();
             missionPhaseState->f25 = missionPhaseState->f28;
-            stageScene->f8 = missionPhaseState->f28;
+            stageScene->sceneArgument = missionPhaseState->f28;
             requestSceneChange(0x2000, 1);
             gameDisplayState->f0 |= 0x10000000;
         }
-        if (stageScene->fC == 120) {
+        if (stageScene->sceneTicks == 120) {
             missionPhaseState->f31 = 2;
             missionPhaseState->f30 = 1;
             missionPhaseState->f32 = 30;
             missionPhaseState->f1A = 0;
         }
-        if (stageScene->fC >= 120 && !getRadioCueState() && !missionPhaseState->f30) {
+        if (stageScene->sceneTicks >= 120 && !getRadioCueState() && !missionPhaseState->f30) {
             func_8004E060();
             if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
@@ -1629,7 +1629,7 @@ void func_8005BE0C(void)
                 resetFlightSounds();
             dispatchNextMissionScene();
         }
-    } else if (stageScene->f8) {
+    } else if (stageScene->sceneArgument) {
         flags = D_800BD058;
         if (flags & 0x300)
             id = 0x29;
@@ -1639,9 +1639,9 @@ void func_8005BE0C(void)
             id = 0x2C;
         else if (flags & 0x1000)
             id = 0x30;
-        if (!stageScene->fC)
+        if (!stageScene->sceneTicks)
             cancelRadioCues();
-        if (stageScene->fC >= 120) {
+        if (stageScene->sceneTicks >= 120) {
             func_8004E060();
             resetFlightSounds();
             cancelRadioCues();
@@ -1649,7 +1649,7 @@ void func_8005BE0C(void)
             requestSceneChange(0x1000, missionPhaseState->f28);
             setMissionTransitionCameraMode();
         }
-    } else if (stageScene->fC >= 150 && !getRadioCueState()) {
+    } else if (stageScene->sceneTicks >= 150 && !getRadioCueState()) {
         func_8004E060();
         if (!missionPhaseState->route)
             missionSoundTransitionNoOp();
@@ -1657,7 +1657,7 @@ void func_8005BE0C(void)
             resetFlightSounds();
         dispatchNextMissionScene();
     }
-    if (!stageScene->fC && id != 0xFF)
+    if (!stageScene->sceneTicks && id != 0xFF)
         selectDisplayMessage(id);
 }
 
@@ -1668,44 +1668,44 @@ void func_8005C270(void)
     s32 state;
     u8 mode;
 
-    if (stageScene->f4 == 0x400) {
+    if (stageScene->sceneState == 0x400) {
         func_8005BC64();
         return;
     }
-    if (stageScene->f4 == 0x2000) {
+    if (stageScene->sceneState == 0x2000) {
         func_8005BE0C();
         return;
     }
-    if (stageScene->f4 == 0x1000)
+    if (stageScene->sceneState == 0x1000)
         return;
     state = getPlayerControlFlags();
     mode = entry->mode;
     if (mode != 7 && (~state & 0x200)) {
         if (mode == 2 || mode == 3 ||
             ((mode == 0 || mode == 1 || mode == 5 || mode == 6 || mode == 4) &&
-             stageScene->fC < 300)) {
+             stageScene->sceneTicks < 300)) {
             if (~state & 0x40) {
                 if (gameDisplayState->input.pressed & 0x40) {
                     engageFlightAutopilot();
                     startHudCueMessage(9);
-                    func_8002937C();
+                    clearPadEffects();
                     missionPhaseState->f14 = 0;
                     missionPhaseState->f1C = 0xFF;
                 }
-                if (stageScene->fC & 0x10) {
-                    stageScene->f14 = drawPromptText(stageScene->f10, stageScene->f14,
+                if (stageScene->sceneTicks & 0x10) {
+                    stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
                                                     0x50, 0xD0, 0x8300, "PRESS START BUTTON");
-                    stageScene->f14 = drawPromptText(stageScene->f10, stageScene->f14,
+                    stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor,
                                                     0x60, 0xD8, 0x8300, "FOR AUTO PILOT");
                 }
             }
         }
     }
-    if (stageScene->fC == 3600)
+    if (stageScene->sceneTicks == 3600)
         selectDisplayMessage(10);
     if (state & 0x7000)
         requestSceneChange(0x2000, 1);
-    else if (stageScene->fC >= 5400)
+    else if (stageScene->sceneTicks >= 5400)
         requestSceneChange(0x2000, 4);
     else if (state & 0x80)
         requestSceneChange(0x2000, 2);
@@ -1722,7 +1722,7 @@ void func_8005C270(void)
             requestSceneChange(0x2000, 0x20);
             missionPhaseState->f2F = 0;
         }
-        if (stageScene->fC == 900) {
+        if (stageScene->sceneTicks == 900) {
             if (missionPhaseState->fA == 1) {
                 requestSceneChange(0x2000, 2);
                 missionPhaseState->f2F = 1;
@@ -2472,7 +2472,7 @@ void drawFlightHud(Unk80063E4C *p)
     h.b = sharedHudState.fD;
     slot = flightHudSlots;
     slot += gameDisplayState->f4;
-    func_8005E178(&h, stageScene->f10, *slot);
+    func_8005E178(&h, stageScene->activeOrderingTable, *slot);
 }
 
 void *func_8005E40C(void *a0, void *a1, void *a2)
@@ -2497,7 +2497,7 @@ int func_8005E460(int a0, int a1, int a2)
     s0 = *p;
     if (a2) {
         *p = a2 | (s0 & 0xFE00);
-        if (g->f0 & 2) {
+        if (g->flags & 2) {
             recordReplayTerrainCellChange(a0, a1, a2, s0 & 0x1FF);
         }
     }
@@ -2889,8 +2889,8 @@ u_long *queueStripMoves(u_long *ot, u_long *cursor)
 
 void func_8005F0E4(int a0) {
     if (a0 != 0) {
-        stageScene->f0 |= 4;
+        stageScene->flags |= 4;
     } else {
-        stageScene->f0 &= ~4;
+        stageScene->flags &= ~4;
     }
 }
