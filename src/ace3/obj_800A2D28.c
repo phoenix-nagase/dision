@@ -7,11 +7,11 @@
 #include "sdk_internal.h"
 
 extern int D_800B61B4;   /* the video mode */
-int func_800A2D28(int value);   /* SetVideoMode (LIBETC VMODE.OBJ): sets the video mode, returns the previous one. */
-int func_800A2D3C(void);
+int exchangeVideoMode(int value);   /* SetVideoMode (LIBETC VMODE.OBJ): sets the video mode, returns the previous one. */
+int readVideoMode(void);
 
 /* SetVideoMode (LIBETC VMODE.OBJ): sets the video mode, returns the previous one. */
-int func_800A2D28(int value) {
+int exchangeVideoMode(int value) {
     int previous = D_800B61B4;
 
     D_800B61B4 = value;
@@ -19,6 +19,6 @@ int func_800A2D28(int value) {
 }
 
 /* GetVideoMode */
-int func_800A2D3C(void) {
+int readVideoMode(void) {
     return D_800B61B4;
 }

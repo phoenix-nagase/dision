@@ -15,7 +15,7 @@ extern void *startIntrVSync(void);
 extern void *startIntrDMA(void);
 
 void func_8012CBB4(void);
-void func_8012CFE4(int *p, int n);
+void clearIntrEnvWords(int *p, int n);
 
 /* intrEnv; the table's pointer (six wrappers call an entry through it), the
    interrupt status and mask registers, the DMA control register and the

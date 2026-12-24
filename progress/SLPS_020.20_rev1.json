@@ -2420,7 +2420,7 @@
 }
 },
 {
-"name": "func_80129524",
+"name": "deliverCdSyncEvent",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2428,7 +2428,7 @@
 }
 },
 {
-"name": "func_8012954C",
+"name": "deliverCdReadyEvent",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2436,7 +2436,7 @@
 }
 },
 {
-"name": "func_80129574",
+"name": "deliverCdReadCompletionEvent",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2904,7 +2904,7 @@
 }
 },
 {
-"name": "func_8012CECC",
+"name": "stopIntr",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2912,7 +2912,7 @@
 }
 },
 {
-"name": "func_8012CF6C",
+"name": "restartIntr",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2920,7 +2920,7 @@
 }
 },
 {
-"name": "func_8012CFE4",
+"name": "clearIntrEnvWords",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2987,7 +2987,7 @@
 }
 },
 {
-"name": "func_8012D3D4",
+"name": "setDmaChannelHandler",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2995,7 +2995,7 @@
 }
 },
 {
-"name": "func_8012D480",
+"name": "clearDmaHandlers",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3043,7 +3043,7 @@
 }
 },
 {
-"name": "func_8012D140",
+"name": "dispatchVBlankCallbacks",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3051,7 +3051,7 @@
 }
 },
 {
-"name": "func_8012D1AC",
+"name": "setVSyncCallbackSlot",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3059,7 +3059,7 @@
 }
 },
 {
-"name": "func_8012D1D8",
+"name": "clearVSyncCallbackSlots",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3118,7 +3118,7 @@
 }
 },
 {
-"name": "func_8012C890",
+"name": "waitForVBlankCount",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -6840,7 +6840,7 @@
 }
 },
 {
-"name": "func_80131D18",
+"name": "writeSpuFifo",
 "size": 448,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -6920,7 +6920,7 @@
 }
 },
 {
-"name": "func_80132520",
+"name": "setSpuWriteDelay",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -7013,7 +7013,7 @@
 "sections": [],
 "functions": [
 {
-"name": "func_8012D4A8",
+"name": "exchangeVideoMode",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -7021,7 +7021,7 @@
 }
 },
 {
-"name": "func_8012D4BC",
+"name": "readVideoMode",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -25869,7 +25869,7 @@
 }
 },
 {
-"name": "func_800A2E24",
+"name": "deliverCdSyncEvent",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -25877,7 +25877,7 @@
 }
 },
 {
-"name": "func_800A2E4C",
+"name": "deliverCdReadyEvent",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -25885,7 +25885,7 @@
 }
 },
 {
-"name": "func_800A2E74",
+"name": "deliverCdReadCompletionEvent",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26385,7 +26385,7 @@
 }
 },
 {
-"name": "func_800A282C",
+"name": "stopIntr",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26393,7 +26393,7 @@
 }
 },
 {
-"name": "func_800A28CC",
+"name": "restartIntr",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26401,7 +26401,7 @@
 }
 },
 {
-"name": "func_800A2944",
+"name": "clearIntrEnvWords",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26468,7 +26468,7 @@
 }
 },
 {
-"name": "func_800A2C54",
+"name": "setDmaChannelHandler",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26476,7 +26476,7 @@
 }
 },
 {
-"name": "func_800A2D00",
+"name": "clearDmaHandlers",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26524,7 +26524,7 @@
 }
 },
 {
-"name": "func_800A29C0",
+"name": "dispatchVBlankCallbacks",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26532,7 +26532,7 @@
 }
 },
 {
-"name": "func_800A2A2C",
+"name": "setVSyncCallbackSlot",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26540,7 +26540,7 @@
 }
 },
 {
-"name": "func_800A2A58",
+"name": "clearVSyncCallbackSlots",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26599,7 +26599,7 @@
 }
 },
 {
-"name": "func_800A2210",
+"name": "waitForVBlankCount",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27496,7 +27496,7 @@
 }
 },
 {
-"name": "func_800AB1BC",
+"name": "resolveTmdObjectTables",
 "size": 372,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28898,7 +28898,7 @@
 }
 },
 {
-"name": "func_800ACB58",
+"name": "resetMdec",
 "size": 240,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28914,7 +28914,7 @@
 }
 },
 {
-"name": "func_800ACCD8",
+"name": "startMdecOutputDma",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28922,7 +28922,7 @@
 }
 },
 {
-"name": "func_800ACD64",
+"name": "waitForMdecInput",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28930,7 +28930,7 @@
 }
 },
 {
-"name": "func_800ACDF8",
+"name": "waitForMdecOutput",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28938,7 +28938,7 @@
 }
 },
 {
-"name": "func_800ACE8C",
+"name": "readMdecStatus",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28946,7 +28946,7 @@
 }
 },
 {
-"name": "func_800ACEA4",
+"name": "resetMdecOnTimeout",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -30053,7 +30053,7 @@
 }
 },
 {
-"name": "func_8009F458",
+"name": "writeSpuFifo",
 "size": 448,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -30133,7 +30133,7 @@
 }
 },
 {
-"name": "func_8009FC60",
+"name": "setSpuWriteDelay",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -30866,7 +30866,7 @@
 "sections": [],
 "functions": [
 {
-"name": "func_800A2D28",
+"name": "exchangeVideoMode",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -30874,7 +30874,7 @@
 }
 },
 {
-"name": "func_800A2D3C",
+"name": "readVideoMode",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {

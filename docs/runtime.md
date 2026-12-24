@@ -6710,3 +6710,102 @@ reverse bytes are at offsets 1 through 3. Width and height are read as
 unsigned limits at +4 and +6. Keep those reads separate from the signed
 halfword view when checking draw coordinates. The display environment at
 +0x6C starts with the display rectangle and then the screen rectangle.
+
+## Interrupt dispatch in main and ace3
+
+Both programs use the same eight-word dispatch table. The indices below count from zero.
+
+| Word | Role |
+| --- | --- |
+| 0 | Revision pointer |
+| 1 | DMA channel setter, filled at startup |
+| 2 | Interrupt handler setter |
+| 3 | Start |
+| 4 | Stop |
+| 5 | VSync slot setter, filled at startup |
+| 6 | Restart |
+| 7 | Interrupt environment pointer |
+
+A fresh start clears the environment, installs the exception hook and registers handlers for VBlank (IRQ 0) and DMA (IRQ 3). Stop saves I_MASK and DPCR, zeros I_MASK and I_STAT, clears the DMA enable bits and removes the hook. Restart hooks the saved context and restores I_MASK and DPCR before leaving the critical section. Each transition returns the environment pointer, or zero if already in the requested state.
+
+## Interrupt use differs between programs
+
+The interrupt helpers behave identically in main and ace3. Both shutdown paths clear the VSync callback before calling `StopCallback`. The resident program also stops interrupts when `releaseStreamChunk` finds an unexpected sector state. In main, the sound startup code can pass a callback to `VSyncCallback`. Only ace3 provides decoder callback wrappers for DMA channels 0 and 1. Movie playback registers its slice uploader on channel 1.
+
+## VBlank callback order
+
+`dispatchVBlankCallbacks` increments the counter read by `VSync(-1)` before it scans slots 0 through 7. Empty slots do nothing. Each slot is read when the scan reaches it, so an earlier callback can remove or install a later callback for the same VBlank.
+
+## VSync registration
+
+`startIntrVSync` sets timer 1 mode to `0x100`, resets the count and clears all eight callback words. It registers the dispatcher on IRQ 0 and returns the slot setter. `VSyncCallback` calls that setter through dispatch word 5 with index 4. It returns the previous word, and passing zero clears only slot 4.
+
+## DMA callback routing
+
+`startIntrDMA` clears eight handler entries and writes zero to DICR before installing the DMA dispatcher on IRQ 3. The dispatcher checks seven pending bits for channels 0 through 6. It acknowledges each pending channel before calling its handler, if present. The eighth cleared entry has no corresponding bit in that scan.
+
+## DMA channel updates
+
+`DMACallback` returns the previous handler. An unchanged handler leaves DICR untouched. On a change, `setDmaChannelHandler` writes the low 24 bits with bit 23 set and bit `16 + channel` set for installation or cleared for removal. The write supplies zeros in the high byte. Removing the last handler still leaves bit 23 set.
+
+## VSync wait limits
+
+In both images, `waitForVBlankCount` returns as soon as the live count reaches the target. A budget of one allows 32,768 missed polls. The next miss prints a timeout and calls `ChangeClearPAD(0)` followed by `ChangeClearRCnt(3, 0)`. A zero budget takes that path on the first miss.
+
+## Boot and resident VSync targets
+
+Boot calls `VSync(3)` on both sides of the drive mode command. Resident startup calls it before resetting the GPU. Both first wait for the saved vertical count plus two, then sample GPU status and wait for one tick beyond the **live** count. Even if the first wait times out, the second uses a fresh target. The interlaced field loop has no such timeout.
+
+## Default CD event callbacks
+
+Both images keep separate callbacks for data ready and read completion. Replacing one leaves the other installed, even though both signal the same event. All three default handlers ignore the reason and result buffer. A read completion event alone therefore cannot distinguish success from a timeout.
+
+## Pause ordering on the final CD sector
+
+On the last DMA sector, boot calls `CdControlB` to pause the drive and restores the saved sync callback before reporting read completion. The resident driver issues `CdControlF` and marks the pause pending before reporting completion. Its pause callback restores the saved sync handler and clears the pending flag.
+
+## MDEC waits and recovery
+
+The resident decoder checks status bit 29 for input and DMA control bit 24 for output. After 1,048,576 consecutive busy samples, one more triggers recovery and the blocking wait returns `-1`. Recovery reports the stalled side, clears both DMA controls and resets the decoder without reloading the tables. The DMA starters ignore the wait result and continue programming the transfer. Output uses whole blocks of 32 words and drops any remainder.
+
+## TMD object selection
+
+`resolveTmdObjectTables` uses the object index to select a seven-word record. Even for a later object, all three byte offsets start at the first record. The helper uses the file ID, flags and object count only for debug output. `ReadTMD` advances the primitive address by the unpacked packet size and leaves the count saved by `OpenTMD` unchanged.
+
+## SPU write paths
+
+Both programs use `writeSpuFifo` for cold initialization and for
+programmed I/O. It saves the low eleven status bits before setting
+the transfer address. A busy timeout reports the stalled burst and
+allows the next burst to proceed. Even a zero-byte request sets the
+address, clears the transfer mode bits and waits for the saved status.
+
+DMA writes use `setSpuWriteDelay` before programming channel 4. It
+clears bits 24–27 of the bus delay register and sets bit 29. The read
+path also sets bit 25.
+
+## Sound bank transfer modes at boot and in ACE3
+
+Boot selects mode 0 in `SsVabTransBody`. After the transfer address
+check succeeds, `SpuWrite` reaches the DMA path, which rounds the byte
+count up to whole 64-byte blocks. ACE3 selects mode 1 in
+`writeGameSpuRam` and feeds the FIFO directly. Its final burst reads
+only the requested halfwords, rounding an odd byte count up by one byte.
+
+## Video mode storage and drawing limits
+
+Boot and ACE3 each keep a zero-initialized video mode word.
+`exchangeVideoMode` stores the full integer and returns its previous
+value. `readVideoMode` returns it unchanged. Neither accesses the GPU.
+
+`SetDefDrawEnv` allows drawing to the displayed area through height
+256 for mode zero and 288 for any nonzero mode. `PutDispEnv` uses
+only the low byte and sets the PAL bit when that byte equals one.
+
+## Video mode at startup and during sound setup
+
+ACE3 explicitly selects mode zero after resetting callbacks. Boot
+also reads the video mode when `SsSetTickMode` configures the sequence
+clock. For tick modes 0 and 5, only a full mode word of 1 selects
+50 Hz. A value such as 0x101 would select 60 Hz even though its low
+byte would select PAL in the display command.

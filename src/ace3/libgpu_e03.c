@@ -6,13 +6,13 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-int func_800A2D3C(void);   /* GetVideoMode */
+int readVideoMode(void);   /* GetVideoMode */
 
 /* SetDefDrawEnv: drawing area and offset from the arguments, no texture
    window, dithering on, drawing to the displayed area allowed below 257
    lines (289 in PAL mode), texture page 10 and no clearing. */
 DRAWENV *SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h) {
-    int mode = func_800A2D3C();
+    int mode = readVideoMode();
 
     env->clip.x = x;
     env->clip.y = y;

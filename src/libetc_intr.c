@@ -14,9 +14,9 @@ void VSyncCallbacks(void);
 extern IntrEnv intrEnv;
 extern const char intrRevision[];
 InterruptHandler func_8012CD84(int channel, InterruptHandler handler);   /* setIntr */
-IntrEnv *func_8012CECC(void);   /* stopIntr */
-IntrEnv *func_8012CF6C(void);   /* restartIntr */
-void func_8012CFE4(int *p, int n);   /* intr_memclr */
+IntrEnv *stopIntr(void);   /* stopIntr */
+IntrEnv *restartIntr(void);   /* restartIntr */
+void clearIntrEnvWords(int *p, int n);   /* intr_memclr */
 int setjmp(int *);
 IntrEnv *startIntr(void);
 DmaSetter startIntrDMA(void);
@@ -25,7 +25,7 @@ void func_8012CBB4(void);   /* trapIntr */
 
 IntrDispatch intrDispatch = {
     intrRevision, 0, func_8012CD84, startIntr,
-    func_8012CECC, 0, func_8012CF6C, &intrEnv
+    stopIntr, 0, restartIntr, &intrEnv
 };
 IntrDispatch *intrDispatchPtr = &intrDispatch;
 volatile unsigned short *intrIStat = (volatile unsigned short *)0x1F801070;
@@ -85,7 +85,7 @@ IntrEnv *startIntr(void)
     *intrIStat = *intrIMask = 0;
     *intrDpcr = 0x33333333;
 
-    func_8012CFE4((int *)&intrEnv, sizeof(intrEnv) / sizeof(int));
+    clearIntrEnvWords((int *)&intrEnv, sizeof(intrEnv) / sizeof(int));
     if (setjmp(intrEnv.jmpbuf))
         func_8012CBB4();
 
@@ -112,7 +112,7 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libetc_intr", func_8012CD84);
 
 /* stopIntr: unhooks the handler and masks every interrupt, saving the
    masks for restartIntr. */
-IntrEnv *func_8012CECC(void) {
+IntrEnv *stopIntr(void) {
     if (intrEnv.started == 0)
         return 0;
 
@@ -128,7 +128,7 @@ IntrEnv *func_8012CECC(void) {
 
 /* restartIntr: hooks the handler again and restores the masks stopIntr
    saved. */
-IntrEnv *func_8012CF6C(void) {
+IntrEnv *restartIntr(void) {
     if (intrEnv.started)
         return 0;
 
@@ -143,7 +143,7 @@ IntrEnv *func_8012CF6C(void) {
 /* memclr (the object's static): clears n words from p. The count is
    taken down to -1 in a copy, inside a test for zero: `while (n--)` gives
    the same loop but GCC 2.7.2 then keeps an 8-byte frame retail lacks. */
-void func_8012CFE4(int *p, int n) {
+void clearIntrEnvWords(int *p, int n) {
     int i;
 
     i = n - 1;

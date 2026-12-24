@@ -10,26 +10,26 @@
 #include "sdk_internal.h"
 
 extern int D_800B6174;   /* Vcount */
-void func_800A2A58(int *p, int n);   /* intr_memclr */
+void clearVSyncCallbackSlots(int *p, int n);   /* intr_memclr */
 extern int vsyncCallbackSlots[8];   /* intr_vsync_callbacks */
 extern volatile unsigned int *timer1ModeReg;   /* intr_vsync_rcnt_mode_reg */
-int func_800A2A2C(int i, unsigned int v);   /* setIntrVSync */
+int setVSyncCallbackSlot(int i, unsigned int v);   /* setIntrVSync */
 void *startIntrVSync(void);
-void func_800A29C0(void);   /* trapIntrVSync */
+void dispatchVBlankCallbacks(void);   /* trapIntrVSync */
 
-/* Sets the timer-1 mode word, clears the vsyncCallbackSlots table, registers func_800A29C0 for
-   slot 0, and returns func_800A2A2C. */
+/* Sets the timer-1 mode word, clears the vsyncCallbackSlots table, registers dispatchVBlankCallbacks for
+   slot 0, and returns setVSyncCallbackSlot. */
 void *startIntrVSync(void) {
     *timer1ModeReg = 0x100;
     D_800B6174 = 0;
-    func_800A2A58(vsyncCallbackSlots, 8);
-    InterruptCallback(0, func_800A29C0);
-    return (void *) func_800A2A2C;
+    clearVSyncCallbackSlots(vsyncCallbackSlots, 8);
+    InterruptCallback(0, dispatchVBlankCallbacks);
+    return (void *) setVSyncCallbackSlot;
 }
 
 /* trapIntrVSync */
 /* Bumps the tick counter and calls every non-null callback in the vsyncCallbackSlots table. */
-void func_800A29C0(void) {
+void dispatchVBlankCallbacks(void) {
     int i;
     int *p;
     D_800B6174++;
@@ -39,7 +39,7 @@ void func_800A29C0(void) {
 }
 
 /* setIntrVSync */
-int func_800A2A2C(int i, unsigned int v) {
+int setVSyncCallbackSlot(int i, unsigned int v) {
     int previous = vsyncCallbackSlots[i];
     if (v != previous) {
         vsyncCallbackSlots[i] = v;
@@ -50,7 +50,7 @@ int func_800A2A2C(int i, unsigned int v) {
 /* memclr (the object's static): clears n words from p. The count is
    taken down to -1 in a copy, inside a test for zero: `while (n--)` gives
    the same loop but GCC 2.7.2 then keeps an 8-byte frame retail lacks. */
-void func_800A2A58(int *p, int n) {
+void clearVSyncCallbackSlots(int *p, int n) {
     int i;
 
     i = n - 1;

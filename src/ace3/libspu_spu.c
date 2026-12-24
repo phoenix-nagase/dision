@@ -12,7 +12,7 @@
 
 unsigned int _spu_FgetRXXa(int i, int shift);
 void setSpuReadDelay(void);   /* _spu_FsetDelayR */
-void func_8009FC60(void);   /* _spu_FsetDelayW */
+void setSpuWriteDelay(void);   /* _spu_FsetDelayW */
 void _spu_FsetPCR(int flag);
 void _spu_FsetRXX(int i, unsigned int v, int shr);
 extern volatile unsigned short *spuRegs;   /* _spu_RXX */
@@ -27,7 +27,7 @@ int _spu_t(int mode, ...);
 extern int spuTransferMode;
 extern unsigned short spuTransferStartUnits;
 int _spu_Fw(int a, int b);   /* _spu_write */
-void func_8009F458(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
+void writeSpuFifo(unsigned short *src, unsigned int size);   /* _spu_writeByIO */
 
 extern int D_800B47E4;
 extern int D_800B47E8;
@@ -97,7 +97,7 @@ int _spu_init(int hot)
         spuRegs[0xD9] = 0;
         spuRegs[0xDA] = 0;
         spuRegs[0xDB] = 0;
-        func_8009F458(D_800B4804, 0x10);
+        writeSpuFifo(D_800B4804, 0x10);
         q = spuRegs;
         for (i = 0; i < 0x18; i++) {
             q[0] = 0;
@@ -128,7 +128,7 @@ int _spu_init(int hot)
     return 0;
 }
 
-void func_8009F458(unsigned short *src, unsigned int size)
+void writeSpuFifo(unsigned short *src, unsigned int size)
 {
     unsigned short *cursor = src;
     unsigned short saved, control;
@@ -220,14 +220,14 @@ void _spu_Fr_(void *dest, int start, int blocks)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libspu_spu", _spu_t);
 
-/* Passes (a, b) to _spu_t in mode 3 after setting the transfer address, or to func_8009F458 when spuTransferMode is set; returns b. */
+/* Passes (a, b) to _spu_t in mode 3 after setting the transfer address, or to writeSpuFifo when spuTransferMode is set; returns b. */
 int _spu_Fw(int a, int b) {
     if (spuTransferMode == 0) {
         _spu_t(2, spuTransferStartUnits << spuAddressShift);
         _spu_t(1);
         _spu_t(3, a, b);
     } else {
-        func_8009F458((unsigned short *)a, b);
+        writeSpuFifo((unsigned short *)a, b);
     }
     return b;
 }
@@ -290,7 +290,7 @@ void _spu_FsetPCR(int flag) {
 }
 
 /* _spu_FsetDelayW */
-void func_8009FC60(void) {
+void setSpuWriteDelay(void) {
     *spuBusDelay = (*spuBusDelay & 0xF0FFFFFF) | 0x20000000;
 }
 
