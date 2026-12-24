@@ -936,7 +936,7 @@ typedef struct Unk800BCEC0 {
     s16 fB6;
 } Unk800BCEC0;
 
-/* What D_800BCEAC points to, 0x258 bytes: the addresses func_80053E08 makes of the offsets in Unk800BCEB8. */
+/* What D_800BCEAC points to, 0x258 bytes: the addresses resolveMissionScripts makes of the offsets in Unk800BCEB8. */
 typedef struct {
     u8 *f0;
     u8 *f4;
@@ -957,7 +957,7 @@ typedef struct {
 
 typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
 
-/* Script offsets are relative to missionOffsets. func_80053E08 copies timedFrames directly. */
+/* Script offsets are relative to missionOffsets. resolveMissionScripts copies timedFrames directly. */
 typedef struct {
     char pad0[4];
     s16 f4;

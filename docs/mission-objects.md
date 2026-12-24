@@ -191,3 +191,89 @@ the object pointer table at `800BCE5C`. A local offset follows.
 Kind 5 can additionally call `80068800` when bit 0x4000 at
 `D_800BD094` +0x10 is set. Check the enabled link records before
 attributing a position change to this pass.
+
+## Steering from sampled and live goals
+
+`updateObjectSteering` (`8004701C`) selects a handler each tick. A new
+action can change the handler while steering stays at 4. Only a change
+of steering ID triggers the dispatcher's entry reset.
+The object turn at +0x30 is cleared on entry and completion, but the
+remaining turn at controller +0x80 can carry over. The later turn pass
+at `80044A6C` can therefore supply a new turn in the same frame.
+
+Actions 2 and 3 transform an offset into a fresh goal but select steering
+using the previously sampled distance at +0x88. At `0x2000` both request
+4. Below it, action 2 requests 0 and sets status `0x20` itself. Mode 0
+runs `stepLevelAndHold` (`80049E28`), which requests roll correction before
+pitch correction and then holds. Action 3 instead requests 7. After an
+entry tick, `stepFormationAlignment` (`8004986C`) reads the target's live
+angles and moves toward the goal position. It divides wrapped angle
+differences by four, treating an exact half turn as positive. Position
+differences use an arithmetic right shift by eight. A difference of −1
+therefore moves position by −1 but leaves an angle unchanged.
+
+Modes 4 through 7 set status `0x20`. After movement, `800455B8` consumes
+that bit to refresh goal distance, local displacement and angular error
+at +0x88, +0x8C and +0x9C. Mode 4 normally uses `steerToSampledGoal`
+(`8004960C`) for action 3 or a nonzero rule byte at +0. It passes the
+existing displacement and angle to `80044188` immediately. Mode 5 uses
+`stepPointSteering` (`80049A1C`) for profile kinds other than 1 and 3.
+It waits one tick before repeatedly using that sample.
+
+Mode 4 selects `stepAimThenAdjustHeight` (`8004966C`) when the action
+differs from 3 and the rule byte is zero. Missions `0x20`, `0x2F` and
+`0x35` bypass that action and rule test. The handler compares the object’s Y position (+0x0C)
+with the bearing of the goal X and Z shifted right by 12. An
+absolute difference above `0x400` selects a horizontal aim at the
+object's current Y. Both pitch and yaw magnitudes must be below 16
+to advance. A signed angular error below `0x80` leaves the rotation
+output unwritten, so this test can depend on earlier scratch values.
+After leveling, a Y gap of at most `0x7FFFF` selects phase 4, which
+requests `0xFF` on the next tick.
+
+Profile kind 1 takes precedence over those choices in modes 4 and 5.
+It uses `stepBankedGoalTracking` (`80049AF8`), as does mode 6. The cycle
+levels, turns toward the goal in X/Z, levels again and adjusts pitch.
+A Y gap of at most `0x3FFFF` restarts the cycle. Phase 4 can finish after
+leveling, but the cycle never selects it. Likewise, modes 0 and 7 and
+the ordinary mode 5 handler stay in phase 1 on their own.
+
+## Maneuver requests and completion
+
+Modes 10 through 17 request `0xFF` one tick after the last required
+test passes. Modes 10 and 11 level first. `stepFullPitchTurn` (`8004A2D8`) requests
+`0x4000` of pitch and `stepHalfPitchTurn` (`8004A394`) requests `0x2000`.
+Both wait for the remaining pitch to reach zero. Only mode 11 requires
+another leveling pass. Mode 12, `stepRollAndPitch` (`8004A678`), runs
+roll before pitch when the rule byte is below 2 or on missions `0x20`,
+`0x2F` and `0x35`. Otherwise it copies all three requested angles at
+once. Only roll and pitch must reach zero.
+
+Modes 13 and 14 use `stepPositionBasedRoll` (`8004A474`) and
+`stepRollWithLocalYSpeed` (`8004A56C`). Positive Z selects `-0x4000`
+minus current roll and negative Z selects `0x4000` minus current roll.
+At Z zero, odd X selects `-0x4000` and even X selects `0x4000` without
+subtracting roll. Mode 14 sets local Y speed to `-0x15000` while rolling
+and clears it on the zero test. Both modes test the roll remainder
+on the entry tick.
+
+Modes 15 through 17 share `stepPitchAndSpeedRecovery` (`8004A7E8`).
+Once level, it zeros local motion and selects speed mode 9, leaving
+world velocity intact. After the roll, each pitch step halves only the
+world X and Z components whose magnitudes exceed `0xA000`. Recovery
+selects speed mode 10 and checks forward speed against profile +0xC.
+A zero goal Y angle also requires level roll and pitch after that tick's
+pitch adjustment. Mode 50, `stepMotionReset` (`8004A018`), clears both
+motion vectors and the remaining turn once, then holds in phase 1.
+
+Mode 30, `stepVerticalLimitRecovery` (`8004AFAC`), levels roll and pitch
+directly before checking Y against the inclusive rule bounds at +4 and
++8. Outside the interval it aims toward the opposite bound. Reaching
+either boundary suffices. Mode 31, `stepMissionBoundaryTurn`
+(`8004B108`), uses position X and Z shifted right by 12. Missions
+`0x20`, `0x2F` and `0x35` add `0xE000` to X and `0x2000` to Z before
+computing the bearing. Subtract yaw and half a turn, then wrap to
+−`0x2000` through `0x1FFF`. The signed turn selects the bank, then becomes
+the pitch request once roll reaches zero. Speed mode returns from 2 to
+0 when the pitch remainder clears. Both handlers request `0xFF` on the
+tick after reaching their final phase.

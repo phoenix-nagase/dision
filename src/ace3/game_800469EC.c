@@ -276,31 +276,31 @@ void dispatchObjectActions(void)
     }
 }
 
-s32 func_80049AF8(s32);
-s32 func_8004966C(s32);
-void func_8004960C(s32);
+s32 stepBankedGoalTracking(s32);
+s32 stepAimThenAdjustHeight(s32);
+void steerToSampledGoal(s32);
 void func_80049C4C(s32);
-s32 func_80049A1C(s32);
-void func_8004986C(s32);
-s32 func_80049E28(s32);
+s32 stepPointSteering(s32);
+void stepFormationAlignment(s32);
+s32 stepLevelAndHold(s32);
 s32 func_80049EC4(s32);
 s32 func_80049F38(s32);
-s32 func_8004A2D8(s32);
-s32 func_8004A394(s32);
-s32 func_8004A474(s32);
-s32 func_8004A56C(s32);
-s32 func_8004A678(s32);
-s32 func_8004A7E8(s32);
+s32 stepFullPitchTurn(s32);
+s32 stepHalfPitchTurn(s32);
+s32 stepPositionBasedRoll(s32);
+s32 stepRollWithLocalYSpeed(s32);
+s32 stepRollAndPitch(s32);
+s32 stepPitchAndSpeedRecovery(s32);
 void func_8004AA3C(s32);
 s32 func_8004AC90(s32);
 void updateDelayedPose(s32);
-void func_8004AFAC(s32);
-void func_8004B108(s32);
+void stepVerticalLimitRecovery(s32);
+void stepMissionBoundaryTurn(s32);
 void func_8004B308(s32);
 void func_8004B3C8(s32);
 void func_8004B4D8(s32);
 void func_8004B6E4(s32);
-s32 func_8004A018(s32);
+s32 stepMotionReset(s32);
 s32 stepTurnAndApproach(s32);
 void func_8004B88C(s32);
 void func_80044A6C(s32);
@@ -330,46 +330,46 @@ void updateObjectSteering(void)
         switch (p->currentSteeringId) {
         case 4:
             if (D_800BCEF8[i].f14->f0 == 1) {
-                func_80049AF8(i);
+                stepBankedGoalTracking(i);
             } else if ((p->currentActionId != 3 && D_800BCEF8[i].f18->f0 == 0) ||
                        D_800BCE60->f38C == 32 || D_800BCE60->f38C == 47 ||
                        D_800BCE60->f38C == 53) {
-                func_8004966C(i);
+                stepAimThenAdjustHeight(i);
             } else {
-                func_8004960C(i);
+                steerToSampledGoal(i);
             }
             break;
         case 5:
             if (D_800BCEF8[i].f14->f0 == 1)
-                func_80049AF8(i);
+                stepBankedGoalTracking(i);
             else if (D_800BCEF8[i].f14->f0 == 3)
                 func_80049C4C(i);
             else
-                func_80049A1C(i);
+                stepPointSteering(i);
             break;
-        case 6: func_80049AF8(i); break;
-        case 7: func_8004986C(i); break;
-        case 0: func_80049E28(i); break;
+        case 6: stepBankedGoalTracking(i); break;
+        case 7: stepFormationAlignment(i); break;
+        case 0: stepLevelAndHold(i); break;
         case 8: func_80049EC4(i); break;
         case 9: func_80049F38(i); break;
-        case 10: func_8004A2D8(i); break;
-        case 11: func_8004A394(i); break;
-        case 13: func_8004A474(i); break;
-        case 14: func_8004A56C(i); break;
-        case 12: func_8004A678(i); break;
+        case 10: stepFullPitchTurn(i); break;
+        case 11: stepHalfPitchTurn(i); break;
+        case 13: stepPositionBasedRoll(i); break;
+        case 14: stepRollWithLocalYSpeed(i); break;
+        case 12: stepRollAndPitch(i); break;
         case 15:
         case 16:
-        case 17: func_8004A7E8(i); break;
+        case 17: stepPitchAndSpeedRecovery(i); break;
         case 25: func_8004AA3C(i); break;
         case 26: func_8004AC90(i); break;
         case 27: updateDelayedPose(i); break;
-        case 30: func_8004AFAC(i); break;
-        case 31: func_8004B108(i); break;
+        case 30: stepVerticalLimitRecovery(i); break;
+        case 31: stepMissionBoundaryTurn(i); break;
         case 40: func_8004B308(i); break;
         case 41: func_8004B3C8(i); break;
         case 42: func_8004B4D8(i); break;
         case 43: func_8004B6E4(i); break;
-        case 50: func_8004A018(i); break;
+        case 50: stepMotionReset(i); break;
         case 51: stepTurnAndApproach(i); break;
         case 52: func_8004B88C(i); break;
         }
@@ -1242,7 +1242,7 @@ s32 func_80049438(void)
     }
 }
 
-void func_8004960C(s32 arg0)
+void steerToSampledGoal(s32 arg0)
 {
     SVECTOR sp10;
 
@@ -1251,7 +1251,7 @@ void func_8004960C(s32 arg0)
 }
 
 /* The caller ignores v0. Some paths leave it unspecified. */
-s32 func_8004966C(s32 i)
+s32 stepAimThenAdjustHeight(s32 i)
 {
     Unk800BCE4C *obj = D_800BCE5C[i];
     Unk800BCEC0 *p;
@@ -1313,7 +1313,7 @@ s32 func_8004966C(s32 i)
     }
 }
 
-void func_8004986C(s32 arg0)
+void stepFormationAlignment(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *e = D_800BCE5C[arg0];
@@ -1354,7 +1354,7 @@ void func_8004986C(s32 arg0)
     }
 }
 
-s32 func_80049A1C(s32 arg0)
+s32 stepPointSteering(s32 arg0)
 {
     Unk800BCEC0 *p;
     SVECTOR sp10;
@@ -1383,7 +1383,7 @@ s32 func_80049A1C(s32 arg0)
 }
 
 /* The caller ignores v0. Some paths leave it unspecified. */
-s32 func_80049AF8(s32 i)
+s32 stepBankedGoalTracking(s32 i)
 {
     Unk800BCE4C *obj = D_800BCE5C[i];
     Unk800BCEC0 *p;
@@ -1480,7 +1480,7 @@ void func_80049C4C(s32 arg0)
     }
 }
 
-s32 func_80049E28(s32 arg0)
+s32 stepLevelAndHold(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
@@ -1549,7 +1549,7 @@ s32 func_80049F38(s32 arg0)
     }
 }
 
-s32 func_8004A018(s32 arg0)
+s32 stepMotionReset(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *e = D_800BCE5C[arg0];
@@ -1632,7 +1632,7 @@ s32 stepTurnAndApproach(int a)
     }
 }
 
-s32 func_8004A2D8(s32 arg0)
+s32 stepFullPitchTurn(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
@@ -1657,7 +1657,7 @@ s32 func_8004A2D8(s32 arg0)
     }
 }
 
-s32 func_8004A394(s32 arg0)
+s32 stepHalfPitchTurn(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
@@ -1687,7 +1687,7 @@ s32 func_8004A394(s32 arg0)
     }
 }
 
-s32 func_8004A474(s32 arg0)
+s32 stepPositionBasedRoll(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -1720,7 +1720,7 @@ s32 func_8004A474(s32 arg0)
     }
 }
 
-s32 func_8004A56C(s32 arg0)
+s32 stepRollWithLocalYSpeed(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -1754,7 +1754,7 @@ s32 func_8004A56C(s32 arg0)
     }
 }
 
-s32 func_8004A678(s32 arg0)
+s32 stepRollAndPitch(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
@@ -1804,7 +1804,7 @@ s32 func_8004A678(s32 arg0)
 }
 
 /* The caller ignores v0. Some paths leave it unspecified. */
-s32 func_8004A7E8(s32 a)
+s32 stepPitchAndSpeedRecovery(s32 a)
 {
     Unk800BCE4C *obj = D_800BCE5C[a];
     Unk800BCEC0 *p = &D_800BCEC0[a];
@@ -2024,7 +2024,7 @@ void updateDelayedPose(s32 arg0)
     }
 }
 
-void func_8004AFAC(s32 arg0)
+void stepVerticalLimitRecovery(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2069,7 +2069,7 @@ void func_8004AFAC(s32 arg0)
     }
 }
 
-void func_8004B108(s32 arg0)
+void stepMissionBoundaryTurn(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];

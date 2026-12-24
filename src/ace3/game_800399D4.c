@@ -91,7 +91,7 @@ void func_800399D4(void)
         if (D_800BCC10 <= 0) {
             D_800BCC10 = 0;
             D_800BCF64 = 5;
-            func_80032F18(0x40, D_800BCE54->f8);
+            requestSceneChange(0x40, D_800BCE54->f8);
         }
         if (movieSkipRequested == 0 && D_800BCF74 < 0x19)
             D_800BCC14 -= 0x100;
@@ -288,7 +288,7 @@ void func_8003A23C(Unk8003A23C *arg0)
 {
     Unk800C6EA0 *q;
 
-    func_8003AA60();
+    updatePlayerTargetSelection();
     func_8003ADB4();
     arg0->f10 = func_8003A444();
     arg0->f14 = func_8003A598();
@@ -302,7 +302,7 @@ void func_8003A23C(Unk8003A23C *arg0)
 
 s32 func_8003B34C(void);
 void func_8003EF40(void);
-int func_80041698(void);
+int updatePanelTransition(void);
 s32 func_800419C0(void);
 void func_80041640(void);
 void func_80041900(void);
@@ -316,7 +316,7 @@ void updateFrameBlend(void)
 
     func_8003B34C();
     func_8003EF40();
-    func_80041698();
+    updatePanelTransition();
     func_800419C0();
     if (D_800BCE54->f0 & 1)
         func_80042524();
@@ -462,7 +462,7 @@ void drawMissionScore(Unk80063E4C *arg0)
 #undef DRAW_SCORE
 }
 
-void func_8003AA60(void)
+void updatePlayerTargetSelection(void)
 {
     s32 v;
     s32 fl;
@@ -779,7 +779,7 @@ s32 func_8003B34C(void)
                     script = (u8 *)D_800BCEFC[k].f20;
                 }
                 if (script != 0)
-                    func_80054EBC(script);
+                    runMissionScript(script);
             }
             if (D_800BCE54->f8 > 0) {
                 if ((~D_800C6FD0[i] & 0x2000000) && q2->f24 >= lim) {
@@ -792,7 +792,7 @@ s32 func_8003B34C(void)
                         script = (u8 *)D_800BCEFC[k].f24;
                     }
                     if (script != 0)
-                        func_80054EBC(script);
+                        runMissionScript(script);
                 }
             }
         } else {
@@ -2965,7 +2965,7 @@ void func_8004167C(void)
         D_800BCFD0.state = 3;
 }
 
-int func_80041698(void)
+int updatePanelTransition(void)
 {
     if (D_800BCE60->f0 & 0x20000000)
         return 0;
