@@ -2784,7 +2784,7 @@ void func_80038A6C(void)
     Unk800BCE4C *p;
     Unk800BCE4C **q;
 
-    func_8004D84C();
+    initPrimaryObjectSlots();
     p = *D_800BCE5C;
     p->f4 = 0;
     q = D_800BCE5C;

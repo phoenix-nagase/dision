@@ -13,9 +13,9 @@ _Static_assert(sizeof(Unk800BCEF8) == 0x40, "object slot stride");
 _Static_assert(__builtin_offsetof(Unk800BCEF8, f34) == 0x34, "object event pointer");
 #endif
 
-s32 func_8006EC70(s32 y, s32 *out0, s32 *ground, s32 *out2);
+s32 func_8006EC70(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
 
-/* The altitude limits of an aircraft type: cruise, ceiling, floor and the fastest climb. */
+/* Forward speed profile. Cruise at +4, maximum at +8, minimum at +0xC, acceleration limit at +0x10. */
 typedef struct {
     char pad0[4];
     s32 f4;
@@ -24,11 +24,11 @@ typedef struct {
     s32 f10;
 } Unk80044C28;
 
-s32 func_80044C28(s32 idx)
+s32 updateObjectForwardSpeed(s32 idx)
 {
-    s32 sp10;
-    s32 ground;
-    s32 sp18;
+    s32 lowSpeed;
+    s32 midSpeed;
+    s32 highSpeed;
     Unk800BCE4C *o = D_800BCE5C[idx];
     Unk800BCEC0 *a = &D_800BCEC0[idx];
     Unk80044C28 *lim = (Unk80044C28 *)D_800BCEF8[idx].f14;
@@ -45,7 +45,7 @@ s32 func_80044C28(s32 idx)
     }
     rate = lim->f10;
     step = D_800BCEF8[idx].f18->f1 + 1;
-    func_8006EC70(o->f8.vy, &sp10, &ground, &sp18);
+    func_8006EC70(o->f8.vy, &lowSpeed, &midSpeed, &highSpeed);
     lo = lim->fC;
     tgt = lim->f4;
     hi = lim->f8;
@@ -60,7 +60,7 @@ s32 func_80044C28(s32 idx)
         tgt = lim->fC;
         break;
     case 3:
-        tgt = ground;
+        tgt = midSpeed;
         break;
     case 4: {
         Unk800BCE4C *t;
@@ -69,9 +69,9 @@ s32 func_80044C28(s32 idx)
         t = D_800BCE5C[n];
         if (n == 0 || a->f60 == 0) {
             if (a->f8C.vz >= 0) {
-                tgt = ground + a->f88 * 8;
+                tgt = midSpeed + a->f88 * 8;
             } else {
-                tgt = ground;
+                tgt = midSpeed;
             }
         } else if (o->f0 & 0x40) {
             if (a->f8C.vz >= 0) {
@@ -92,7 +92,7 @@ s32 func_80044C28(s32 idx)
         n = a->f3F;
         t = D_800BCE5C[n];
         if (n == 0) {
-            tgt = ground;
+            tgt = midSpeed;
         } else {
             tgt = t->f20.vz;
         }
@@ -126,7 +126,7 @@ s32 func_80044C28(s32 idx)
         n = a->f3F;
         t = D_800BCE5C[n];
         if (n == 0) {
-            tgt = ground;
+            tgt = midSpeed;
         } else {
             tgt = t->f20.vz;
         }
@@ -144,7 +144,7 @@ s32 func_80044C28(s32 idx)
     case 8:
         rate = 0x100;
         step = 8;
-        tgt = ground - (ground >> 3);
+        tgt = midSpeed - (midSpeed >> 3);
         break;
     case 9:
         return 0;
@@ -181,7 +181,7 @@ s32 func_80044C28(s32 idx)
     return 0;
 }
 
-void func_80044F94(void *a, void *b, VECTOR *c)
+void getLocalPositionDelta(void *a, void *b, VECTOR *c)
 {
     MATRIX m;
     VECTOR v;
@@ -336,7 +336,7 @@ s32 func_800455B8(void)
         if (D_800C6FD0[i] & 0x20) {
             target = &p->f68.f0;
             p->f88 = worldDistance(&plane->f8, target);
-            func_80044F94(&plane->f8, target, &p->f8C);
+            getLocalPositionDelta(&plane->f8, target, &p->f8C);
             p->f9C = func_80045090((int *)&p->f8C);
             D_800C6FD0[i] &= ~0x20;
         }
@@ -344,7 +344,7 @@ s32 func_800455B8(void)
         if (p->f60 != 0xFF) {
             target = &D_800BCE5C[p->f60]->f8;
             p->fA0 = worldDistance(&plane->f8, target);
-            func_80044F94(&plane->f8, target, &p->fA4);
+            getLocalPositionDelta(&plane->f8, target, &p->fA4);
             p->fB4 = func_80045090((int *)&p->fA4);
             if ((s32)p->fA0 < 0x2000)
                 p->fB6 += 0x10;

@@ -3224,7 +3224,7 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
         if (SquareRoot0(dx * dx + dy * dy) < 64)
             return 0;
     }
-    func_80044F94(&D_800BCE54->f28->f4, &D_800BCE5C[D_800C6D60.fE]->f8, &scratch.view.local);
+    getLocalPositionDelta(&D_800BCE54->f28->f4, &D_800BCE5C[D_800C6D60.fE]->f8, &scratch.view.local);
     angle = angleAtan2(scratch.view.local.vx, scratch.view.local.vy);
     elevation = angleAtan2(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
                                         scratch.view.local.vy * scratch.view.local.vy),

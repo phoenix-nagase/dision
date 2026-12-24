@@ -15917,7 +15917,7 @@
 }
 },
 {
-"name": "func_80044034",
+"name": "requestObjectLeveling",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15925,7 +15925,7 @@
 }
 },
 {
-"name": "func_8004409C",
+"name": "stepDirectLeveling",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15933,7 +15933,7 @@
 }
 },
 {
-"name": "func_80044188",
+"name": "requestLocalGoalTurn",
 "size": 472,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15941,7 +15941,7 @@
 }
 },
 {
-"name": "func_80044360",
+"name": "requestPitchForHeight",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15949,7 +15949,7 @@
 }
 },
 {
-"name": "func_80044474",
+"name": "stepBankedHeading",
 "size": 456,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15957,7 +15957,7 @@
 }
 },
 {
-"name": "func_8004463C",
+"name": "foldObjectAngles",
 "size": 208,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15965,7 +15965,7 @@
 }
 },
 {
-"name": "func_8004470C",
+"name": "updateObjectRollRate",
 "size": 376,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15973,7 +15973,7 @@
 }
 },
 {
-"name": "func_80044884",
+"name": "updateObjectPitchRate",
 "size": 344,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15981,7 +15981,7 @@
 }
 },
 {
-"name": "func_800449DC",
+"name": "updateObjectYawRate",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15989,7 +15989,7 @@
 }
 },
 {
-"name": "func_80044A6C",
+"name": "applyPendingObjectTurn",
 "size": 444,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16035,7 +16035,7 @@
 ],
 "functions": [
 {
-"name": "func_80044C28",
+"name": "updateObjectForwardSpeed",
 "size": 876,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16043,7 +16043,7 @@
 }
 },
 {
-"name": "func_80044F94",
+"name": "getLocalPositionDelta",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16870,7 +16870,7 @@
 }
 },
 {
-"name": "func_8004D84C",
+"name": "initPrimaryObjectSlots",
 "size": 756,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44247,7 +44247,7 @@
 }
 },
 {
-"name": "func_800E2AB4",
+"name": "packAccountRecord",
 "size": 1168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44255,7 +44255,7 @@
 }
 },
 {
-"name": "func_800E2F44",
+"name": "packSaveRecord",
 "size": 352,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44271,7 +44271,7 @@
 }
 },
 {
-"name": "func_800E30F4",
+"name": "unpackAccountRecord",
 "size": 1356,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44295,7 +44295,7 @@
 }
 },
 {
-"name": "func_800E36E0",
+"name": "unpackSaveRecord",
 "size": 280,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -44655,7 +44655,7 @@
 }
 },
 {
-"name": "func_800E5A28",
+"name": "stepAccountWrite",
 "size": 636,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45474,7 +45474,7 @@
 }
 },
 {
-"name": "func_800ED000",
+"name": "uploadMenuTimAt",
 "size": 212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46258,7 +46258,7 @@
 ],
 "functions": [
 {
-"name": "func_800F5CA4",
+"name": "tallyMissionResults",
 "size": 852,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47163,7 +47163,7 @@
 }
 },
 {
-"name": "func_800FEC84",
+"name": "markStageOptions",
 "size": 360,
 "fuzzy_match_percent": 100.0,
 "metadata": {

@@ -95,7 +95,7 @@ void uploadPageRow(int page, int row)
     int index = entry[6];
     int *table = q->f1D4;
 
-    func_800ED000(table[index], 0x3C0, 0x154, 0x180, 6);
+    uploadMenuTimAt(table[index], 0x3C0, 0x154, 0x180, 6);
 }
 
 void uploadPageRows(int page)
@@ -117,7 +117,7 @@ void uploadPageRows(int page)
         u8 *entry = p + (i + page * 4);
         int index = entry[6];
         int *table = q->f1D4;
-        func_800ED000(table[index], 0x3C0, 0x154 + i * 0x12, 0x180, 6);
+        uploadMenuTimAt(table[index], 0x3C0, 0x154 + i * 0x12, 0x180, 6);
         ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0x35 + i] = 2;
     }
 }
@@ -131,7 +131,7 @@ void func_800FD8F4(int arg)
     int *table = q->f1DC;
     int mode = 1;
 
-    func_800ED000(table[index], 0x3C0, 0x100, 0x300, mode);
+    uploadMenuTimAt(table[index], 0x3C0, 0x100, 0x300, mode);
 }
 
 void func_800FD958(void)

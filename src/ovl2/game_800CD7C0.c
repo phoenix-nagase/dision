@@ -652,7 +652,7 @@ void func_800CF494(void) {
 
 void func_800CF504(int a, int b)
 {
-    func_800ED000(OVL2_GS->f1D4[D_80112DD0->f204[b + (a << 2)]], 0x3C0, 0x154, 0x180, 6);
+    uploadMenuTimAt(OVL2_GS->f1D4[D_80112DD0->f204[b + (a << 2)]], 0x3C0, 0x154, 0x180, 6);
 }
 
 void func_800CF564(int pg)
@@ -667,7 +667,7 @@ void func_800CF564(int pg)
 
     for (i = 0; i < n; i++) {
         if (i + pg * 4 < D_80112DD0->f254) {
-            func_800ED000(OVL2_GS->f1D4[D_80112DD0->f204[i + pg * 4]], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
+            uploadMenuTimAt(OVL2_GS->f1D4[D_80112DD0->f204[i + pg * 4]], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
         }
     }
 }
@@ -680,7 +680,7 @@ void func_800CF640(int a)
     i = a + (D_80112DD0->f2 << 2);
     if (i < D_80112DD0->f254) {
         c = D_80112DD0->f204[i];
-        func_800ED000(OVL2_GS->f1DC[c], 0x3C0, 0x100, 0x300, 1);
+        uploadMenuTimAt(OVL2_GS->f1DC[c], 0x3C0, 0x100, 0x300, 1);
     }
 }
 
@@ -1010,14 +1010,14 @@ void func_800D0830(int pg)
     }
 
     for (i = 0; i < n; i++) {
-        func_800ED000(OVL2_GS->f1D4[D_80112DB8->f4[i + pg * 4] - 26], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
-        func_800ED000(OVL2_GS->f1D8[menuIconEntries[D_80112DB8->f4[i + pg * 4]].icon], 0x3E0, i * 0x12 + 0x154, 0x180, 6);
+        uploadMenuTimAt(OVL2_GS->f1D4[D_80112DB8->f4[i + pg * 4] - 26], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
+        uploadMenuTimAt(OVL2_GS->f1D8[menuIconEntries[D_80112DB8->f4[i + pg * 4]].icon], 0x3E0, i * 0x12 + 0x154, 0x180, 6);
     }
 }
 
 void func_800D0970(int pg)
 {
-    func_800ED000(OVL2_GS->f1DC[menuIconEntries[D_80112DB8->f4[pg + D_80112DB8->f2 * 4]].icon], 0x3C0, 0x100, 0x300, 1);
+    uploadMenuTimAt(OVL2_GS->f1DC[menuIconEntries[D_80112DB8->f4[pg + D_80112DB8->f2 * 4]].icon], 0x3C0, 0x100, 0x300, 1);
 }
 
 int func_800D09E8(void)

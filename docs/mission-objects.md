@@ -277,3 +277,66 @@ computing the bearing. Subtract yaw and half a turn, then wrap to
 the pitch request once roll reaches zero. Speed mode returns from 2 to
 0 when the pitch remainder clears. Both handlers request `0xFF` on the
 tick after reaching their final phase.
+
+## Initial range and steering samples
+
+On the setup path through `80032754`, `initPrimaryObjectSlots` (`8004D84C`)
+measures each configured primary object from slot 2 onward against the
+still zeroed position of slot 0. The caller assigns slot 0 a position
+after this loop. A far object can retain this initial range until its
+scheduled check in `updateTargetRanges`. Presence, draw membership and
+controller activation have separate gates.
+
+The initial step point goes to controller +0x20. Setup clears the
+remaining turn at +0x80 but leaves the steering goal at +0x68 and its
+distance, local displacement and angle at +0x88, +0x8C and +0x9C
+untouched. When a refresh runs, `getLocalPositionDelta` (`80044F94`)
+subtracts the origin from the target **before** shifting each difference
+right by 12. It rotates the result into the origin's frame using the
+angles stored 16 bytes after the origin.
+
+`requestLocalGoalTurn` (`80044188`) leaves both the output and pending
+turn alone for signed angular errors below `0x80`. Through `0x2FF` it
+requests the opposite of the current roll. From `0x300` through
+`0x1FFE` it derives roll from local X and negated Y. At `0x1FFF`
+and above it requests zero roll. Each accepted sample writes all three
+output angles. The pending turn always receives roll. Pitch follows
+when the roll magnitude is below 128, and yaw follows when the pitch
+magnitude is also below 128. Skipped components keep their previous values.
+
+## Turn requests and forward speed
+
+`requestObjectLeveling` (`80044034`) leaves pending pitch alone while
+roll is nonzero. `stepDirectLeveling` (`8004409C`) clears all three
+requests and adjusts the orientation itself. `requestPitchForHeight`
+(`80044360`) first requests level roll. Once level, it limits the goal
+pitch, raises a nonzero magnitude below eight to eight, then subtracts
+current pitch. `stepBankedHeading` (`80044474`) changes yaw immediately.
+Its minimum step takes the sign of the step derived from current roll.
+A zero step takes the positive minimum even for a negative bearing error.
+Only a strictly larger step magnitude causes replacement by the limited
+error.
+
+`applyPendingObjectTurn` (`80044A6C`) subtracts each nonzero step from
+the remaining turn. It writes the results of `updateObjectPitchRate`
+(`80044884`) and `updateObjectYawRate` (`800449DC`) to the corresponding
+turn components at object +0x30 only for nonzero steps. Either write
+sets motion bit `0x800000`, so an older value on the other axis can
+still be applied. `updateObjectRollRate` (`8004470C`) supplies a step
+added directly to roll. `foldObjectAngles` (`8004463C`) then reflects
+pitch beyond ±`0x1000` and adds a half turn to yaw and roll on reflection.
+It corrects each of yaw and roll by at most one full turn.
+
+`updateObjectForwardSpeed` (`80044C28`) uses the speed mode at
+controller +0x61. Modes 5 and 7 use the target's current forward speed,
+or the middle speed from `8006EC70` at the object's Y for target slot
+zero. They add the sampled goal distance for nonnegative local Z and
+subtract it otherwise. The adjustment scales by eight only above
+`0x4000`. Mode 6 uses the target's speed even for slot zero when local
+Z is nonnegative and returns to cruise for negative Z.
+
+The controller moves its signed acceleration toward the speed error in
+fixed steps. It clamps acceleration and then the resulting forward
+speed, so it can pass the requested speed. Mode 9 preserves both values
+and skips setting motion bit `0x200000`. Mode 10 targets the profile
+minimum while allowing speed as low as zero.

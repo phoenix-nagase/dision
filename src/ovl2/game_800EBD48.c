@@ -528,7 +528,7 @@ void func_800ECF88(int arg)
     func_80027538(s0);
 }
 
-void func_800ED000(int a0, int a1, int a2, int a3, short arg4)
+void uploadMenuTimAt(int a0, int a1, int a2, int a3, short arg4)
 {
     int s1;
 
