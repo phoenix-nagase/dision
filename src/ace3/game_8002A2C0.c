@@ -1780,9 +1780,9 @@ void func_8002D73C(void)
 void func_8002D75C(void) {
     func_8002E604();
     func_8002D79C(0);
-    func_8002F140();
+    resetSoundTimers();
     initGameReverb();
-    func_8002F254();
+    resetSoundQueue();
 }
 
 void func_8002D79C(int arg)
@@ -2147,7 +2147,7 @@ void func_8002E0D0(s32 idx)
  * status back to age or release voices, then keys off the ones flagged 2. */
 void updateGameVoices(void)
 {
-    void func_8002F1E0(void);
+    void tickSoundTimers(void);
     void func_8002F2CC(void);
     char status[24];
     s32 i;
@@ -2166,7 +2166,7 @@ void updateGameVoices(void)
         func_8002D80C(0x3FFF);
     }
     if (~D_800BCE60->f0 & 0x20000000) {
-        func_8002F1E0();
+        tickSoundTimers();
     }
     func_8002F2CC();
     keys = 0;
@@ -2308,7 +2308,7 @@ int restoreGameVoice(int idx)
 }
 
 /* PROTO: Callers discard v0. A void signature shortens the final clamp. */
-s32 func_8002E6DC(void *a0, s32 *a1, VECTOR *a2)
+s32 updateSoundDirection(void *a0, s32 *a1, VECTOR *a2)
 {
     MATRIX m;
     VECTOR v;
@@ -2348,7 +2348,7 @@ s32 func_8002E6DC(void *a0, s32 *a1, VECTOR *a2)
     }
 }
 
-void func_8002E834(void *a0)
+void resetSoundDirection(void *a0)
 {
     *(int *)(a0 + 4) = 0;
     *(int *)(a0 + 0) = 0x100000;
@@ -2356,7 +2356,7 @@ void func_8002E834(void *a0)
     *(short *)(a0 + 0xA) = 0;
 }
 
-s32 func_8002E84C(s32 idx, Unk8002E8DC *src, s32 shift)
+s32 attenuateGameVoiceByDistance(s32 idx, Unk8002E8DC *src, s32 shift)
 {
     GameVoice *p;
     s32 v, result;
@@ -2381,7 +2381,7 @@ s32 func_8002E84C(s32 idx, Unk8002E8DC *src, s32 shift)
 
 #include "angle_tables.inc"
 
-s32 func_8002E8DC(s32 idx, void *arg)
+s32 panGameVoiceByDirection(s32 idx, void *arg)
 {
     GameVoice *p;
     s32 x, a, lim, px, py;
@@ -2423,7 +2423,7 @@ s32 func_8002E8DC(s32 idx, void *arg)
     return idx;
 }
 
-int func_8002EA24(int idx, int a1)
+int invertLeftVolumeForNegativeOffset(int idx, int a1)
 {
     char *p;
     unsigned short h;
@@ -2492,7 +2492,7 @@ s32 mixVoicePair(s32 src, s32 dst, Unk8002E8DC *source)
     return src;
 }
 
-int func_8002EC48(int idx, int *arg) {
+int adjustVoiceNoteForDistanceChange(int idx, int *arg) {
     char *s0;
     int v1;
 
@@ -2506,7 +2506,7 @@ int func_8002EC48(int idx, int *arg) {
     return idx;
 }
 
-void func_8002ED08(u8 *p, u8 a, u8 b, s16 c, u8 d)
+void initApproachSound(u8 *p, u8 a, u8 b, s16 c, u8 d)
 {
     int t;
 
@@ -2519,7 +2519,7 @@ void func_8002ED08(u8 *p, u8 a, u8 b, s16 c, u8 d)
     p[6] = d;
 }
 
-u8 func_8002ED2C(void *a_, void *b_)
+u8 updateApproachSound(void *a_, void *b_)
 {
     Unk8002E8DC *a = a_;
     Unk800BCFA0 *b = b_;
@@ -2538,7 +2538,7 @@ u8 func_8002ED2C(void *a_, void *b_)
             b->f0 = 1;
             b->f3 = playGameSample(rand() % 3 + 10);
         }
-        func_8002F0D4(b->f3, -(rand() & 0x3FF));
+        offsetGameVoiceNote(b->f3, -(rand() & 0x3FF));
     }
     if (b->f0 == 1) {
         if (b->f3 != 0xFF) {
@@ -2551,13 +2551,13 @@ u8 func_8002ED2C(void *a_, void *b_)
     return b->f3;
 }
 
-void func_8002EE7C(u8 *arg0, u8 arg1)
+void initVoiceModulation(u8 *arg0, u8 arg1)
 {
     arg0[0] = 0;
     arg0[1] = arg1;
 }
 
-void func_8002EE88(unsigned char *a0, unsigned char a1, unsigned char a2)
+void setVoiceVolumeModulation(unsigned char *a0, unsigned char a1, unsigned char a2)
 {
     unsigned char v = a0[0];
     a0[2] = a1;
@@ -2566,7 +2566,7 @@ void func_8002EE88(unsigned char *a0, unsigned char a1, unsigned char a2)
     a0[0] = v | 1;
 }
 
-void func_8002EEA8(u8 *a0, u8 a1, unsigned short a2)
+void setVoiceNoteModulation(u8 *a0, u8 a1, unsigned short a2)
 {
     unsigned char v = a0[0];
     a0[3] = a1;
@@ -2575,7 +2575,7 @@ void func_8002EEA8(u8 *a0, u8 a1, unsigned short a2)
     a0[0] = v | 2;
 }
 
-int func_8002EEC8(EffA *p)
+int stepVoiceModulation(EffA *p)
 {
     GameVoice *q;
 
@@ -2610,7 +2610,7 @@ int func_8002EEC8(EffA *p)
     return p->idx;
 }
 
-int func_8002F0D4(int id, int arg)
+int offsetGameVoiceNote(int id, int arg)
 {
     short a1 = arg;
     GameVoice *p;
@@ -2625,21 +2625,21 @@ int func_8002F0D4(int id, int arg)
     return id;
 }
 
-void func_8002F140(void)
+void resetSoundTimers(void)
 {
     int i;
 
     for (i = 0; i < 8; i++)
-        func_8002F178(i);
+        clearSoundTimer(i);
 }
 
-void func_8002F178(int i)
+void clearSoundTimer(int i)
 {
     soundTimers[i].id = 0xFF;
     soundTimers[i].frames = -1;
 }
 
-int func_8002F19C(unsigned char a0, short a1)
+int scheduleGameSample(unsigned char a0, short a1)
 {
     int i;
 
@@ -2653,7 +2653,7 @@ int func_8002F19C(unsigned char a0, short a1)
     return -1;
 }
 
-void func_8002F1E0(void)
+void tickSoundTimers(void)
 {
     int i;
 
@@ -2662,12 +2662,12 @@ void func_8002F1E0(void)
         unsigned short u = soundTimers[i].frames;
         if (t >= 0 && (soundTimers[i].frames = u - 1) == 0) {
             playGameSample(soundTimers[i].id);
-            func_8002F178(i);
+            clearSoundTimer(i);
         }
     }
 }
 
-void func_8002F254(void)
+void resetSoundQueue(void)
 {
     int i;
 
@@ -2680,7 +2680,7 @@ void func_8002F254(void)
     }
 }
 
-void func_8002F294(s32 delay, s32 sound)
+void queueDelayedSound(s32 delay, s32 sound)
 {
     QueuedSound *p = &queuedSounds[D_800BCE99];
     s16 *frames = &p->frames;
@@ -2692,7 +2692,7 @@ void func_8002F294(s32 delay, s32 sound)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F2CC);
 
-void func_8002F3C0(s32 a0, void *a1, s32 a2)
+void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 {
     Unk8002E8DC v;
     int h;
@@ -2701,11 +2701,11 @@ void func_8002F3C0(s32 a0, void *a1, s32 a2)
 
     h = playGameSample(a0);
     if (h != 0xFF) {
-        func_8002E6DC(&v, &D_800BCE54->f28->f4, p);
-        func_8002E84C(h, &v, t);
-        func_8002E8DC(h, &v);
-        func_8002EA24(h, v.fA);
-        func_8002F0D4(h, (rand() & 0x3FF) - 0x200);
+        updateSoundDirection(&v, &D_800BCE54->f28->f4, p);
+        attenuateGameVoiceByDistance(h, &v, t);
+        panGameVoiceByDirection(h, &v);
+        invertLeftVolumeForNegativeOffset(h, v.fA);
+        offsetGameVoiceNote(h, (rand() & 0x3FF) - 0x200);
     }
 }
 
@@ -2718,11 +2718,11 @@ void func_8002F460(s32 a0, void *a1, s32 a2)
 
     h = func_8002DBE0(a0);
     if (h != 0xFF) {
-        func_8002E6DC(&v, &D_800BCE54->f28->f4, p);
-        func_8002E84C(h, &v, t);
-        func_8002E8DC(h, &v);
-        func_8002EA24(h, v.fA);
-        func_8002F0D4(h, (rand() & 0x3FF) - 0x200);
+        updateSoundDirection(&v, &D_800BCE54->f28->f4, p);
+        attenuateGameVoiceByDistance(h, &v, t);
+        panGameVoiceByDirection(h, &v);
+        invertLeftVolumeForNegativeOffset(h, v.fA);
+        offsetGameVoiceNote(h, (rand() & 0x3FF) - 0x200);
     }
 }
 
@@ -2738,7 +2738,7 @@ int initTrackedSlots(int count)
         slotChannels.ids[2][i] = 3 * i + 8;
         trackedSlots[i].f0 = 0;
         trackedSlots[i].objectIndex = -1;
-        func_8002E834(&trackedSlots[i].direction);
+        resetSoundDirection(&trackedSlots[i].direction);
         trackedSlots[i].alternate[0] = 0;
         trackedSlots[i].thirdVolume.right = 0;
         trackedSlots[i].thirdVolume.left = 0;
@@ -2769,7 +2769,7 @@ void resetTrackedSlots(void)
 
         trackedSlots[i].f0 = 0;
         trackedSlots[i].objectIndex = -1;
-        func_8002E834(&trackedSlots[i].direction);
+        resetSoundDirection(&trackedSlots[i].direction);
         trackedSlots[i].alternate[0] = 0;
     }
 }
@@ -2822,7 +2822,7 @@ void func_8002F770(s32 *ids, s32 *out)
                     trackedSlots[i].objectIndex = ids[j];
                     if (ids[j] == -1) {
                         trackedSlots[i].f0 |= 2;
-                        func_8002E834(&trackedSlots[i].direction);
+                        resetSoundDirection(&trackedSlots[i].direction);
                     } else {
                         trackedSlots[i].f0 |= 1;
                         func_8002F70C(i, ids[j]);
@@ -2876,13 +2876,13 @@ void func_8002F9AC(void *arg0)
             gameVoices[first].initialNote = func_8002E64C(gameVoices[first].initialNote, (s16)(first << 4));
             gameVoices[second].initialNote = func_8002E64C(gameVoices[second].initialNote, (s16)(second << 4));
             gameVoices[third].initialNote = func_8002E64C(gameVoices[third].initialNote, (s16)(third << 4));
-            func_8002ED08(alternate, pre->alternate[0], pre->alternate[1], pre->distanceLimit, pre->levelThreshold);
-            func_8002EE7C(firstEffect, first);
-            func_8002EE88(firstEffect, pre->counts[0], pre->parameters[0]);
-            func_8002EEA8(firstEffect, pre->counts[1], pre->parameters[2]);
-            func_8002EE7C(thirdEffect, third);
-            func_8002EE88(thirdEffect, pre->counts[2], pre->parameters[4]);
-            func_8002EEA8(thirdEffect, pre->counts[3], pre->parameters[6]);
+            initApproachSound(alternate, pre->alternate[0], pre->alternate[1], pre->distanceLimit, pre->levelThreshold);
+            initVoiceModulation(firstEffect, first);
+            setVoiceVolumeModulation(firstEffect, pre->counts[0], pre->parameters[0]);
+            setVoiceNoteModulation(firstEffect, pre->counts[1], pre->parameters[2]);
+            initVoiceModulation(thirdEffect, third);
+            setVoiceVolumeModulation(thirdEffect, pre->counts[2], pre->parameters[4]);
+            setVoiceNoteModulation(thirdEffect, pre->counts[3], pre->parameters[6]);
         } else if (slot->f0 & 2) {
             slot->f0 &= ~2;
             setGameVoiceVolume(first, 0, 0);
@@ -2896,23 +2896,23 @@ void func_8002F9AC(void *arg0)
             setGameVoiceVolume(third, 0, 0);
             continue;
         }
-        func_8002E6DC(dir, arg0, pos);
+        updateSoundDirection(dir, arg0, pos);
         setGameVoiceVolume(third, 0x1000, 0x1000);
-        func_8002EEC8((EffA *)thirdEffect);
-        func_8002E84C(third, dir, 4);
-        func_8002E8DC(third, dir);
+        stepVoiceModulation((EffA *)thirdEffect);
+        attenuateGameVoiceByDistance(third, dir, 4);
+        panGameVoiceByDirection(third, dir);
         restoreGameVoice(first);
-        func_8002EEC8((EffA *)firstEffect);
-        func_8002E84C(first, dir, 2);
-        func_8002E8DC(first, dir);
-        func_8002EC48(first, (int *)dir);
+        stepVoiceModulation((EffA *)firstEffect);
+        attenuateGameVoiceByDistance(first, dir, 2);
+        panGameVoiceByDirection(first, dir);
+        adjustVoiceNoteForDistanceChange(first, (int *)dir);
         mixVoicePair(first, second, dir);
         if (pos->vy < (s32)0xFF400000) {
-            func_8002ED2C(dir, alternate);
+            updateApproachSound(dir, alternate);
             if (alternate[0] == 1) {
                 restoreGameVoice(alternate[3]);
-                func_8002E8DC(alternate[3], dir);
-                func_8002EC48(alternate[3], (int *)dir);
+                panGameVoiceByDirection(alternate[3], dir);
+                adjustVoiceNoteForDistanceChange(alternate[3], (int *)dir);
                 if (D_800BCE54->f4 & 0x20) {
                     gameVoices[alternate[3]].volume.left /= 2;
                     gameVoices[alternate[3]].volume.right /= 2;
@@ -3043,8 +3043,8 @@ int func_8003048C(void)
     func_800301A8();
     resetTrackedSlots();
     stopAllGameVoices();
-    func_8002F140();
-    func_8002F254();
+    resetSoundTimers();
+    resetSoundQueue();
     return 0;
 }
 
@@ -3129,7 +3129,7 @@ int applyMovieSlots(void *data)
         pos.vx = (u32)base[i].x << 12;
         pos.vy = (u32)base[i].y << 12;
         pos.vz = (u32)base[i].z << 12;
-        func_8002F3C0(base[i].id, &pos, 4);
+        playGameSampleAtPosition(base[i].id, &pos, 4);
     }
     return 0;
 }

@@ -529,7 +529,7 @@ void updateSelectedAccountSaveReads(void)
 }
 
 
-void func_800D2AE8(void) {
+void waitForSaveReadErrorExit(void) {
     int r;
 
     r = getCardPortStatus(D_800DD9D0->cardPort);
@@ -549,7 +549,7 @@ void func_800D2AE8(void) {
     }
 }
 
-int func_800D2BA0(void) {
+int hasSimulationRanks(void) {
     unsigned char *p = (unsigned char *)D_800BCE60 + 0x95C;
 
     if (!(p[0x2E2] | p[0x31E] | p[0x35A] | p[0x396])) return 0;
@@ -559,7 +559,7 @@ int func_800D2BA0(void) {
     return (p[0x2F0] | p[0x32C] | p[0x368] | p[0x3A4]) != 0;
 }
 
-void func_800D2C84(u8 a0, u8 a1)
+void drawFileSelectionDetails(u8 a0, u8 a1)
 {
     selectMenuFont(4);
     setMenuTextBlendMode(2);
@@ -601,7 +601,7 @@ void func_800D2C84(u8 a0, u8 a1)
 }
 
 
-void func_800D2E74(void)
+void initFileSelection(void)
 {
     s32 i;
 
@@ -621,7 +621,7 @@ void func_800D2E74(void)
     }
     /* FAKE(var): the loop counter takes the call's result; with a variable of
        its own the counter and the stepped i + 6 swap registers. */
-    i = func_800D2BA0();
+    i = hasSimulationRanks();
     if (i) {
         D_800BCE60->f95C.f10 |= 0x10;
         if (D_800DD9D0->f5F != 6) {
@@ -640,7 +640,7 @@ extern void func_800D4DF4(u8);
 
 /* Step of the file-select menu: move the cursor over six slots, "new file"
  * and "simulation", then confirm or cancel. */
-void func_800D2FB8(void)
+void updateFileSelection(void)
 {
     s32 state;
     s32 mask;
@@ -729,7 +729,7 @@ void func_800D2FB8(void)
     } else {
         setMenuScriptCondition(0xD, 2);
     }
-    func_800D2C84(D_800DD9D0->accountSlot, D_800DD9D0->f5F);
+    drawFileSelectionDetails(D_800DD9D0->accountSlot, D_800DD9D0->f5F);
     if ((D_800BCE60->input.fC & 0x30) == 0x10 || state == 0) {
         if ((D_800DD9D0->f5F >= 6 && D_800DD9D0->f5F < 8) || ((mask >> D_800DD9D0->f5F) & 1)) {
             if (state != 0 && state != 3) {
@@ -774,7 +774,7 @@ void func_800D2FB8(void)
     }
 }
 
-void func_800D34FC(void)
+void initNewFileDifficulty(void)
 {
     unsigned short v;
 
@@ -797,7 +797,7 @@ extern short newFileDifficulty;
 extern char D_800CC088[];
 
 /* Step of the difficulty menu: easy, normal or hard for a new file. */
-void func_800D3584(void)
+void updateNewFileDifficulty(void)
 {
     s32 r;
     s32 i;
@@ -929,7 +929,7 @@ static const char unitLabel1[] = "General Resource";
 static const char unitLabel0[] = "UPEO";
 
 
-void func_800D37FC(void)
+void initFileDiscCheck(void)
 {
     s16 t;
 
@@ -939,7 +939,7 @@ void func_800D37FC(void)
     func_800DBF6C(0x6F, 0x96, 0, 0);
 }
 
-void func_800D3840(void)
+void checkFileStageDisc(void)
 {
     s32 r = getDiscStatus();
     s32 c;
@@ -990,7 +990,7 @@ void func_800D3840(void)
     }
 }
 
-void func_800D3A24(void)
+void waitForFileDiscLidOpen(void)
 {
     setMenuPageMask(0x400036);
     setMenuScriptCondition(4, 4);
@@ -1001,7 +1001,7 @@ void func_800D3A24(void)
 }
 
 
-void func_800D3A8C(void) {
+void retryFileDiscCheck(void) {
     if (getCdRecoveryPhase() == 1) {
         setMenuScriptCondition(1, 0x49);
         pushMenuHistoryCode(0x26);
@@ -1014,7 +1014,7 @@ void func_800D3A8C(void) {
     }
 }
 
-void func_800D3AE8(void) {
+void initSecondaryMenu(void) {
     char *p = (char *)D_800DD9D0;
 
     *(int *)(p + 0x48) = 0;
@@ -1026,7 +1026,7 @@ void func_800D3AE8(void) {
     pushMenuHistoryCode(3);
 }
 
-void func_800D3B3C(void)
+void dispatchSecondaryMenuPage(void)
 {
     if (D_800DD9D0->fD3 == 1) {
         D_800DD9D0->f8 = func_800D9A08(0x33, 0x18D, (D_800BCE60->f20 % 64) << 6, D_800DD9D0->f8);
@@ -1139,7 +1139,7 @@ s32 pollCardEvent(s32 arg0, s32 arg1)
 }
 
 
-void func_800D3F88(void) {
+void drainCardEvents(void) {
     Unk800DDA48 *p;
 
     p = D_800DDA48;
@@ -1152,7 +1152,7 @@ void func_800D3F88(void) {
     TestEvent(p->events[3]);
 }
 
-void func_800D3FF4(void)
+void drainCardClearEvents(void)
 {
     Unk800DDA48 *p = D_800DDA48;
 
@@ -1165,7 +1165,7 @@ void func_800D3FF4(void)
     TestEvent(p->events[7]);
 }
 
-s32 func_800D4060(s32 arg0, s32 arg1)
+s32 pollCardClearEvent(s32 arg0, s32 arg1)
 {
     if (TestEvent(D_800DDA48->events[4]) == 1) {
         ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
@@ -1187,17 +1187,17 @@ s32 func_800D4060(s32 arg0, s32 arg1)
 }
 
 
-s32 func_800D4140(void)
+s32 getSaveIdFromVSync(void)
 {
     return D_800BCE60->f20;
 }
 
-void func_800D4158(void)
+void copyWorkingAccountNameToPlayer(void)
 {
     strcpy(D_800BCE60->playerName, D_800DDA48->workingAccount + 8);
 }
 
-void func_800D4190(void)
+void copyPlayerNameToWorkingAccount(void)
 {
     strcpy(D_800DDA48->workingAccount + 8, D_800BCE60->playerName);
 }
@@ -1321,7 +1321,7 @@ void packWorkingAccount(void)
     }
 }
 
-void func_800D4658(void)
+void packWorkingSaveRecord(void)
 {
     s32 i;
     McSaveRecord *dst = D_800DDA48->f314;
@@ -1971,16 +1971,16 @@ Ovl1Handler D_800DD614[] = {checkLoadCardFormat, updateUnformattedCardPrompt};
 Ovl1Handler D_800DD61C[] = {checkForMissingSaveFile, updateMissingSaveFilePrompt};
 Ovl1Handler D_800DD624[] = {beginAccountListRead, updateAccountListIndexRead, updateAccountListRead, updateAccountListReadError};
 Ovl1Handler D_800DD634[] = {beginAccountSelection, updateAccountSelection};
-Ovl1Handler D_800DD63C[] = {beginSelectedAccountLoad, applySelectedAccount, updateSelectedAccountSaveReads, func_800D2AE8};
-Ovl1Handler D_800DD64C[] = {func_800D2E74, func_800D2FB8};
-Ovl1Handler newFileDifficultySteps[] = {func_800D34FC, func_800D3584};
-Ovl1Handler D_800DD65C[] = {func_800D37FC, func_800D3840, func_800D3A24, func_800D3A8C};
+Ovl1Handler D_800DD63C[] = {beginSelectedAccountLoad, applySelectedAccount, updateSelectedAccountSaveReads, waitForSaveReadErrorExit};
+Ovl1Handler D_800DD64C[] = {initFileSelection, updateFileSelection};
+Ovl1Handler newFileDifficultySteps[] = {initNewFileDifficulty, updateNewFileDifficulty};
+Ovl1Handler D_800DD65C[] = {initFileDiscCheck, checkFileStageDisc, waitForFileDiscLidOpen, retryFileDiscCheck};
 Ovl1Handler *secondaryMenuPages[12] = {
     D_800DD5F4, D_800DD5FC, D_800DD604, D_800DD60C,
     D_800DD614, D_800DD61C, D_800DD624, D_800DD634,
     D_800DD63C, D_800DD64C, newFileDifficultySteps, D_800DD65C,
 };
-Ovl1Handler secondaryMenuSteps[] = {func_800D3AE8, func_800D3B3C};
+Ovl1Handler secondaryMenuSteps[] = {initSecondaryMenu, dispatchSecondaryMenuPage};
 
 const char *saveMissionNames[] = {
     missionLabel0, missionLabel1, missionLabel2, missionLabel3,

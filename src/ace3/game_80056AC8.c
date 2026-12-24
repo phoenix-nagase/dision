@@ -18,7 +18,7 @@ static s32 D_800BD040;
 MenuStreamRecord *D_800BCD94;
 s32 D_800BCD90;
 
-s32 func_80056AC8(RECT *arg0)
+s32 getMovieDisplayRect(RECT *arg0)
 {
     Unk800BD048 *p = D_800BD048;
     s32 i = p->f2 == 0;
@@ -29,22 +29,22 @@ s32 func_80056AC8(RECT *arg0)
     return 1;
 }
 
-s32 func_80056B1C(void)
+s32 getMovieDisplayPage(void)
 {
     return D_800BD048->f2 == 0;
 }
 
-void func_80056B30(void)
+void resetMovieDecoder(void)
 {
     DecDCTReset(0);
     DecDCTvlcSize2(0);
-    DecDCToutCallback(func_80057170);
+    DecDCToutCallback(uploadMovieSlice);
     DecDCTvlcBuild(D_800BD048->f30);
     D_800BD048->f4 = 0;
     D_800BD048->f3 = 1;
 }
 
-void func_80056B88(Unk80056B88 *arg0)
+void configureMovieBuffers(Unk80056B88 *arg0)
 {
     D_800BD048->f11038 = arg0->f4;
     D_800BD048->f1103C = arg0->f8;
@@ -78,12 +78,12 @@ void func_80056B88(Unk80056B88 *arg0)
     D_800BD048->f3 = 0;
 }
 
-void func_80056C9C(s32 result)
+void markMovieStreamEnded(s32 result)
 {
     D_800BD048->f4 = 1;
 }
 
-u8 *func_80056CAC(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9)
+u8 *initMovieDecoderArena(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9)
 {
     Unk80056B88 a;
     D_800BD048 = (Unk800BD048 *)arg2;
@@ -108,31 +108,31 @@ u8 *func_80056CAC(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s3
     a.f22 = arg7;
     a.f24 = arg8;
     a.f26 = arg9;
-    func_80056B88(&a);
-    func_80056B30();
+    configureMovieBuffers(&a);
+    resetMovieDecoder();
     requestStreamReset(0, 0);
     return arg2;
 }
 
-void func_80056D7C(void)
+void queueMoviePlayback(void)
 {
     s32 flags = (D_800BCD8C->f4 != 0) << 14;
     if (D_800BD048->f5 != 0) {
         flags |= 0x800;
     }
-    enqueueStreamPlayback(D_800BD048->f11038, D_800BD048->f11040, D_800BD048->f1103C, flags, func_80056C9C);
+    enqueueStreamPlayback(D_800BD048->f11038, D_800BD048->f11040, D_800BD048->f1103C, flags, markMovieStreamEnded);
 }
 
-s32 func_80056DDC(s32 arg0)
+s32 primeMovieFrame(s32 arg0)
 {
     volatile s32 n;
     if (arg0 != 0) {
-        if (func_800572C8(D_800BD048) == 0) {
+        if (expandMovieFrameVlc(D_800BD048) == 0) {
             return 0;
         }
     } else {
         n = 0x78;
-        while (func_800572C8(D_800BD048) == 0) {
+        while (expandMovieFrameVlc(D_800BD048) == 0) {
             pumpStreamQueue();
             VSync(0);
             n--;
@@ -146,14 +146,14 @@ s32 func_80056DDC(s32 arg0)
     return 1;
 }
 
-s32 func_80056E8C(void)
+s32 stopMovieDecoder(void)
 {
     requestStreamReset(0, 0);
     DecDCToutCallback(0);
     return 1;
 }
 
-s32 func_80056EB8(s32 arg0)
+s32 decodeMovieFrameAndPrefetch(s32 arg0)
 {
     volatile s32 n;
     if (D_800BD048->f4 != 0) {
@@ -163,7 +163,7 @@ s32 func_80056EB8(s32 arg0)
     DecDCTin(D_800BD048->f8[D_800BD048->f0], D_800BD048->f5 | 2);
     DecDCTout(D_800BD048->f10[D_800BD048->f1], D_800BD048->f11036);
     n = 0x40000;
-    while (func_800572C8(D_800BD048) == 0) {
+    while (expandMovieFrameVlc(D_800BD048) == 0) {
         if (D_800BD048->f4 == 1 || --n <= 0) {
             if (n <= 0) {
                 printf("GMV : timeout VLC\n");
@@ -172,26 +172,26 @@ s32 func_80056EB8(s32 arg0)
             break;
         }
     }
-    func_80057084(D_800BD048, arg0);
+    syncMovieFrameOutput(D_800BD048, arg0);
     return 0;
 }
 
-s32 func_80056FD8(s32 arg0)
+s32 decodeAvailableMovieFrame(s32 arg0)
 {
     if (D_800BD048->f4 != 0) {
         return 1;
     }
-    if (func_800572C8(D_800BD048) == 0) {
+    if (expandMovieFrameVlc(D_800BD048) == 0) {
         return 0;
     }
     D_800BD048->f3 = 0;
     DecDCTin(D_800BD048->f8[D_800BD048->f0], D_800BD048->f5 | 2);
     DecDCTout(D_800BD048->f10[D_800BD048->f1], D_800BD048->f11036);
-    func_80057084(D_800BD048, arg0);
+    syncMovieFrameOutput(D_800BD048, arg0);
     return 0;
 }
 
-s32 func_80057084(Unk800BD048 *arg0, s32 arg1)
+s32 syncMovieFrameOutput(Unk800BD048 *arg0, s32 arg1)
 {
     volatile s32 n;
     volatile s32 done;
@@ -215,7 +215,7 @@ s32 func_80057084(Unk800BD048 *arg0, s32 arg1)
     return 1;
 }
 
-void func_80057170(void)
+void uploadMovieSlice(void)
 {
     if (D_800BD048->f5 != 0 && D_800BCE80 > 0) {
         readStreamSector();
@@ -234,7 +234,7 @@ void func_80057170(void)
     }
 }
 
-s32 func_800572C8(Unk800BD048 *arg0)
+s32 expandMovieFrameVlc(Unk800BD048 *arg0)
 {
     u_int *data;
     Unk8002B9EC *h;
@@ -270,7 +270,7 @@ s32 func_800572C8(Unk800BD048 *arg0)
     return 1;
 }
 
-void func_800573E8(void)
+void beginStageMovie(void)
 {
     DrawSync(0);
     if (D_800BCE60->f3A8 == 7 || D_800BCE60->f3A8 == 0x10 || D_800BCE60->f3A8 == 0xC) {
@@ -325,7 +325,7 @@ void func_800573E8(void)
     }
 }
 
-void func_80057640(void)
+void finishStageMovie(void)
 {
     D_800BCE60->f0 &= ~0x10000000;
     D_800BCE48->f14 = 2;
@@ -347,7 +347,7 @@ void func_80057640(void)
 
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
 #define MOVIE_FLIP() \
-    n = func_80056B1C(); \
+    n = getMovieDisplayPage(); \
     D_800BCE48->f0 |= 0x30; \
     D_800BCD90 = n; \
     SetDefDispEnv(&D_800BCE48->movieDisplay, D_800BD044->pos[n].x, D_800BD044->pos[n].y, D_800BD044->width, D_800BD044->height); \
@@ -366,25 +366,25 @@ void func_80057640(void)
     D_800BCE48->movieDraw.g0 = 0; \
     D_800BCE48->movieDraw.b0 = 0
 
-s32 func_80057720(void)
+s32 stepMoviePlayback(void)
 {
     s32 n;
     s32 k;
 
     switch (D_800BD044->state) {
     case 0:
-        func_80056CAC(D_800BD044->f34, D_800BD044->rgb24, (u8 *)peekResidentArena(0), 0x12300, 0x1B804,
+        initMovieDecoderArena(D_800BD044->f34, D_800BD044->rgb24, (u8 *)peekResidentArena(0), 0x12300, 0x1B804,
                       D_800BD044->rgb24 != 0 ? 0x2100 : 0x1600,
                       D_800BD044->pos[0].x + D_800BD044->offsetX, D_800BD044->pos[0].y + D_800BD044->offsetY,
                       D_800BD044->pos[1].x + D_800BD044->offsetX, D_800BD044->pos[1].y + D_800BD044->offsetY);
-        func_80056D7C();
+        queueMoviePlayback();
         D_800BD044->state = 1;
         break;
     case 1:
         if (D_800BCE60->f4 != 0) {
             return 0;
         }
-        if (func_80056DDC(1) != 0) {
+        if (primeMovieFrame(1) != 0) {
             D_800BD044->state = 2;
             MOVIE_FLIP();
         } else {
@@ -398,7 +398,7 @@ s32 func_80057720(void)
             if (D_800BCD8C->f4 != 0) {
                 func_8002CC44(0xFF, 0, 0);
             }
-            func_80056E8C();
+            stopMovieDecoder();
             D_800BD044->state = 3;
         }
         break;
@@ -406,9 +406,9 @@ s32 func_80057720(void)
         if (D_800BCE60->input.fC & 0x40) {
             D_800BD048->f4 = 1;
         }
-        if (func_80056EB8(0) != 0) {
-            func_80056E8C();
-            k = func_80056B1C();
+        if (decodeMovieFrameAndPrefetch(0) != 0) {
+            stopMovieDecoder();
+            k = getMovieDisplayPage();
             D_800BD038.x = D_800BD044->pos[k].x;
             D_800BD038.y = D_800BD044->pos[k].y;
             D_800BD038.h = D_800BD044->height;
@@ -442,18 +442,18 @@ s32 func_80057720(void)
 #undef MOVIE_FLIP
 #undef ENV
 
-void func_80057BBC(void)
+void stepStageMovieScene(void)
 {
     if (D_800BCE54->f4 == 0x4000) {
-        func_800573E8();
+        beginStageMovie();
     } else if (D_800BCE54->f4 == 0x10000) {
-        func_80057640();
+        finishStageMovie();
     } else {
         s32 i = D_800BCE60->f4;
         D_800BD044->activeOt = D_800BD044->ot[i];
         D_800BD044->cursor = D_800BD044->packets[i];
         ClearOTagR(D_800BD044->activeOt, 2);
-        if (func_80057720() != 0) {
+        if (stepMoviePlayback() != 0) {
             requestSceneChange(0x10000, D_800BCE54->f8);
         } else {
             if (D_800BCD8C->f4 != 0) {
@@ -464,12 +464,12 @@ void func_80057BBC(void)
     }
 }
 
-void func_80057CC4(s32 result)
+void markMovieInputReadComplete(s32 result)
 {
     D_800BCD8C->f8 = 0;
 }
 
-s32 func_80057CD0(void)
+s32 beginMovieInputRead(void)
 {
     s32 n;
     D_800BD040 = 0;
@@ -494,7 +494,7 @@ s32 func_80057CD0(void)
     if (D_800BCD8C->f4 != 0 && n != 0) {
         D_800BCD8C->f0 = allocResidentBytes(streamReadSize(n));
         D_800BCD8C->f8 = 1;
-        enqueueStreamRead(n, D_800BCD8C->f0, func_80057CC4);
+        enqueueStreamRead(n, D_800BCD8C->f0, markMovieInputReadComplete);
     } else {
         D_800BCD8C->f0 = 0;
         D_800BCD8C->f4 = 0;
@@ -502,7 +502,7 @@ s32 func_80057CD0(void)
     return 0x4000000;
 }
 
-s32 func_80057E34(void)
+s32 pollMovieInputUpload(void)
 {
     Unk800BCD8C *p = D_800BCD8C;
     s32 **s;
@@ -518,7 +518,7 @@ s32 func_80057E34(void)
     return 0;
 }
 
-s32 func_80057EBC(void)
+s32 prepareRgb24Movie(void)
 {
     RECT r;
     if (D_800BCE60->f3A8 == 7 || D_800BCE60->f3A8 == 0x10 || D_800BCE60->f3A8 == 0xC) {
@@ -581,7 +581,7 @@ s32 func_80057EBC(void)
     return 0x4000000;
 }
 
-s32 func_80058134(void)
+s32 restoreRgb24MovieVram(void)
 {
     RECT r;
     requestStreamReset(0, 0);

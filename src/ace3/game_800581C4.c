@@ -32,10 +32,10 @@ static s32 D_800BD058;
 
 MovieRequest *D_800BD044;
 Unk800BCD8C *D_800BCD8C;
-s32 func_80058134(void);
+s32 restoreRgb24MovieVram(void);
 
 /* One frame: take this frame's packet buffer and two-entry ordering table.
- * When func_80057720 says so, close with func_80058134 and return the next
+ * When stepMoviePlayback says so, close with restoreRgb24MovieVram and return the next
  * state; otherwise draw the table. */
 int func_800581C4(void)
 {
@@ -45,8 +45,8 @@ int func_800581C4(void)
     D_800BD044->activeOt = D_800BD044->ot[frame];
     D_800BD044->cursor = D_800BD044->packets[frame];
     ClearOTagR(D_800BD044->activeOt, 2);
-    if (func_80057720()) {
-        func_80058134();
+    if (stepMoviePlayback()) {
+        restoreRgb24MovieVram();
         if (~D_800BCE60->f95C.f10 & 0x10) {
             switch (D_800BCE60->f3A8) {
             case 9:

@@ -595,7 +595,7 @@ s32 func_80047B00(s32 i)
                     score++;
                 func_800831D0(pos, &obj->f18, (count & 0xF) << 6, 0);
                 if ((p->f5C.parts.count & 0xF) == 0)
-                    func_8002F3C0(0xD, pos, 0);
+                    playGameSampleAtPosition(0xD, pos, 0);
             }
             break;
         default:
@@ -2173,7 +2173,7 @@ void stepDelayedDestruction(s32 arg0)
         emitTimedVelocityEffect(pos, vel, p->steeringTicks, 1);
         if (p->steeringTicks >= (e->f8.vx & 0x1F) + 0x10) {
             recordAndEmitAircraftExplosion(pos, vel, 0);
-            func_8002F3C0(0x1B, pos, 0);
+            playGameSampleAtPosition(0x1B, pos, 0);
             p->steeringPhase = 2;
         }
         break;
@@ -2236,7 +2236,7 @@ void stepSpinningDestruction(s32 arg0)
         }
         if (e->f8.vy > lim) {
             recordAndEmitAircraftExplosion(&e->f8, &e->f38, 0);
-            func_8002F3C0(0x1B, &e->f8, 0);
+            playGameSampleAtPosition(0x1B, &e->f8, 0);
             p->steeringPhase = 2;
         }
         break;
@@ -2286,7 +2286,7 @@ void stepBankingDestruction(s32 arg0)
         emitTimedVelocityEffect(pos, vel, p->steeringTicks, 0);
         if (e->f8.vy > (s32)0xFF800000) {
             recordAndEmitAircraftExplosion(pos, vel, 0);
-            func_8002F3C0(0x1B, pos, 0);
+            playGameSampleAtPosition(0x1B, pos, 0);
             p->steeringPhase = 2;
         }
         break;
@@ -2749,7 +2749,7 @@ void selectDisplayMessage(s32 id)
     D_800BCFEC->f118 = r->f2;
     D_800BCFEC->f110 = 0;
     if (r->flags & 1) {
-        func_8002F19C((u8)r->selector, 0x1E);
+        scheduleGameSample((u8)r->selector, 0x1E);
     } else if (r->flags & 2) {
         requestStreamFadeOut(0);
         enqueueStreamTrackList(&messageStreamCommands[r->selector], 0, 0);

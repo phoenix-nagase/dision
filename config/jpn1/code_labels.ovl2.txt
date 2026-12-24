@@ -102,3 +102,5 @@ getCdRecoveryPhase = 0x8002B528;
 getCdRequestFlags = 0x8002B588;
 getCdStreamTicks = 0x8002B59C;
 acquireStreamChunk = 0x8002B9EC;
+getMovieDisplayPage = 0x80056B1C;
+stopMovieDecoder = 0x80056E8C;

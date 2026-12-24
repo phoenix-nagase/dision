@@ -12,10 +12,10 @@ typedef struct {
     int rest[6];
 } Device;
 
-extern FirstHandler D_800CBF88;
-extern char D_800CBF90[];
+extern FirstHandler savedFirstHandler;
+extern char firstDeviceName[];
 extern struct DIRENTRY *firstfile2(char *, struct DIRENTRY *);
-int func_800AF794(int *, char *, struct DIRENTRY *);
+int firstFileDeviceHook(int *, char *, struct DIRENTRY *);
 
 static __inline__ int saveFirst(void)
 {
@@ -24,8 +24,8 @@ static __inline__ int saveFirst(void)
     unsigned count = *(unsigned *)0x154 / sizeof(Device);
 
     for (; dev < base + count; dev++) {
-        if (dev->name && strcmp(dev->name, D_800CBF90) == 0) {
-            D_800CBF88 = dev->first;
+        if (dev->name && strcmp(dev->name, firstDeviceName) == 0) {
+            savedFirstHandler = dev->first;
             return 1;
         }
     }
@@ -35,7 +35,7 @@ static __inline__ int saveFirst(void)
 struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir)
 {
     char *s = name;
-    char *d = D_800CBF90;
+    char *d = firstDeviceName;
 
     while ((signed char)*s > ':')
         *d++ = *s++;
@@ -51,8 +51,8 @@ struct DIRENTRY *firstfile(char *name, struct DIRENTRY *dir)
         unsigned count = *(unsigned *)0x154 / sizeof(Device);
 
         for (; dev < base + count; dev++) {
-            if (dev->name && strcmp(dev->name, D_800CBF90) == 0) {
-                dev->first = func_800AF794;
+            if (dev->name && strcmp(dev->name, firstDeviceName) == 0) {
+                dev->first = firstFileDeviceHook;
                 break;
             }
         }
@@ -67,7 +67,7 @@ static __inline__ int restoreFirst(FirstHandler handler)
     unsigned count = *(unsigned *)0x154 / sizeof(Device);
 
     for (; dev < base + count; dev++) {
-        if (dev->name && strcmp(dev->name, D_800CBF90) == 0) {
+        if (dev->name && strcmp(dev->name, firstDeviceName) == 0) {
             dev->first = handler;
             return 1;
         }
@@ -75,10 +75,10 @@ static __inline__ int restoreFirst(FirstHandler handler)
     return 0;
 }
 
-int func_800AF794(int *file, char *name, struct DIRENTRY *dir)
+int firstFileDeviceHook(int *file, char *name, struct DIRENTRY *dir)
 {
     if (!*file)
         *file = 1;
-    restoreFirst(D_800CBF88);
-    return D_800CBF88(file, name, dir);
+    restoreFirst(savedFirstHandler);
+    return savedFirstHandler(file, name, dir);
 }

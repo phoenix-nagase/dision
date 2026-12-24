@@ -513,11 +513,11 @@ void applyObjectHits(void)
         dead:
             if (o->f4E <= 0) {
                 if (D_800BCE60->f38C == 0x2A) {
-                    func_8002F3C0(0x58, &o->f8, 0);
+                    playGameSampleAtPosition(0x58, &o->f8, 0);
                 } else if (i < 0x20) {
-                    func_8002F3C0(0x1B, &o->f8, 0);
+                    playGameSampleAtPosition(0x1B, &o->f8, 0);
                 } else {
-                    func_8002F3C0(0x1D, &o->f8, 0);
+                    playGameSampleAtPosition(0x1D, &o->f8, 0);
                 }
             }
         }
@@ -567,11 +567,11 @@ void applyObjectHits(void)
         hit:
             if (!(o->f54 & 0x4000)) {
                 if (D_800BCE60->f38C == 0x2A) {
-                    func_8002F3C0(0x58, &o->f8, 0);
+                    playGameSampleAtPosition(0x58, &o->f8, 0);
                 } else if (i < 0x20) {
-                    func_8002F3C0(0x1B, &o->f8, 0);
+                    playGameSampleAtPosition(0x1B, &o->f8, 0);
                 } else {
-                    func_8002F3C0(0x1D, &o->f8, 0);
+                    playGameSampleAtPosition(0x1D, &o->f8, 0);
                 }
             }
         }

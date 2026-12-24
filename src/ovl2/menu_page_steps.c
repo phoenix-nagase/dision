@@ -5,30 +5,30 @@ extern void beginSaveMenuPrompt(void);
 extern void updateSaveMenuPrompt(void);
 extern void beginSaveCardScanWait(void);
 extern void waitForSaveCardStatuses(void);
-extern void func_800E78A0(void);
-extern void func_800E7948(void);
-extern void func_800E7B8C(void);
+extern void beginSaveNoCardPrompt(void);
+extern void updateSaveNoCardPrompt(void);
+extern void beginSavePortSelection(void);
 extern int updateMenuPage3(void);
-extern void func_800E80B8(void);
-extern void func_800E8174(void);
-extern void func_800E83AC(void);
-extern void func_800E8404(void);
-extern void func_800E8454(void);
-extern int func_800E84E8(void);
-extern void func_800E8600(void);
-extern void func_800E868C(void);
-extern int func_800E8708(void);
-extern int func_800E8910(void);
+extern void checkSelectedCardAvailability(void);
+extern void updateSelectedCardUnavailablePrompt(void);
+extern void beginSelectedCardWait(void);
+extern void waitForSelectedCardStatus(void);
+extern void checkSelectedCardError(void);
+extern int handleSelectedCardErrorInput(void);
+extern void checkCardFormatRequired(void);
+extern void transitionToCardFormatPrompt(void);
+extern int updateCardFormatPrompt(void);
+extern int formatSelectedCard(void);
 extern void createSaveFileBeforeAccountSelection(void);
 extern int writeSaveHeaderBeforeAccountSelection(void);
 extern void writeEmptyAccountIndex(void);
-extern int func_800E89F8(void);
-extern void func_800E8B2C(void);
-extern void func_800E8B98(void);
-extern void func_800E8C50(void);
-extern void func_800E8D08(void);
-extern void func_800E8D78(void);
-extern void func_800E8E28(void);
+extern int handleCardFormatSetupErrorInput(void);
+extern void checkSaveFileBeforeAccountRead(void);
+extern void readMenuAccountIndex(void);
+extern void readOccupiedMenuAccounts(void);
+extern void selectMatchingMenuAccount(void);
+extern void prepareMatchingMenuAccount(void);
+extern void readMenuAccountSaveSlots(void);
 extern int handleSaveReadErrorInput(void);
 extern void showNewAccountPrompt(void);
 extern int updateNewAccountPrompt(void);
@@ -70,15 +70,15 @@ MenuStep menuPage0Steps[2] = {beginSaveMenuPrompt, updateSaveMenuPrompt};
 
 MenuStep menuPage1Steps[2] = {beginSaveCardScanWait, waitForSaveCardStatuses};
 
-MenuStep menuPage2Steps[2] = {func_800E78A0, func_800E7948};
+MenuStep menuPage2Steps[2] = {beginSaveNoCardPrompt, updateSaveNoCardPrompt};
 
-MenuStepPair menuPage3Steps = {func_800E7B8C, updateMenuPage3};
+MenuStepPair menuPage3Steps = {beginSavePortSelection, updateMenuPage3};
 
-MenuStep menuPage4Steps[2] = {func_800E80B8, func_800E8174};
+MenuStep menuPage4Steps[2] = {checkSelectedCardAvailability, updateSelectedCardUnavailablePrompt};
 
-MenuStep menuPage5Steps[2] = {func_800E83AC, func_800E8404};
+MenuStep menuPage5Steps[2] = {beginSelectedCardWait, waitForSelectedCardStatus};
 
-MenuStepPair menuPage6Steps = {func_800E8454, func_800E84E8};
+MenuStepPair menuPage6Steps = {checkSelectedCardError, handleSelectedCardErrorInput};
 
 struct {
     MenuStep step0;
@@ -90,8 +90,8 @@ struct {
     MenuStep step6;
     MenuResultStep step7;
 } menuPage7Steps = {
-    func_800E8600, func_800E868C, func_800E8708, func_800E8910,
-    createSaveFileBeforeAccountSelection, writeSaveHeaderBeforeAccountSelection, writeEmptyAccountIndex, func_800E89F8
+    checkCardFormatRequired, transitionToCardFormatPrompt, updateCardFormatPrompt, formatSelectedCard,
+    createSaveFileBeforeAccountSelection, writeSaveHeaderBeforeAccountSelection, writeEmptyAccountIndex, handleCardFormatSetupErrorInput
 };
 
 struct {
@@ -103,8 +103,8 @@ struct {
     MenuStep step5;
     MenuResultStep step6;
 } menuPage8Steps = {
-    func_800E8B2C, func_800E8B98, func_800E8C50, func_800E8D08,
-    func_800E8D78, func_800E8E28, handleSaveReadErrorInput
+    checkSaveFileBeforeAccountRead, readMenuAccountIndex, readOccupiedMenuAccounts, selectMatchingMenuAccount,
+    prepareMatchingMenuAccount, readMenuAccountSaveSlots, handleSaveReadErrorInput
 };
 
 MenuStepPair menuPage9Steps = {showNewAccountPrompt, updateNewAccountPrompt};

@@ -4984,3 +4984,92 @@ Scene step 7 selects the current packet buffer and initializes the menu. Entry s
 Step 8 links the ordering tables, calls one menu phase and draws the effects before checking for an exit. A nonzero scene command takes priority over the two requests for scenes 4 and 5, in that order. Only the explicit command path individually keys off the five menu voices and disables reverb. All three exit paths stop the voices and request a stream reset.
 
 The stage group read waits for the pending flag to reach zero before relocation. The detail, picture and record page loaders wait only while it equals one. All four paths finish at load step 3, which does nothing and can be called repeatedly.
+
+## Chase guidance inputs
+
+`submitStageHud` passes the current `ChaseView` to the HUD. A mode
+change can set or clear its pose while leaving the distance, relative
+pose and result intact. The HUD also receives signed ground clearance
+from the last player terrain update.
+
+Modes 0 and 1 project the path from the chase pose. The moving cross
+uses the transformed difference between the player's position and that
+pose. Direction cues use the stored relative position and yaw. A result
+of 1 skips the vertical cue and can replace a horizontal message.
+
+Modes 2 and 3 use the relative X and Y offsets for the two bars and Z
+for the moving diamond. The direction cues require a distance above
+`0x2000`. The bars and diamonds remain visible at closer distances when
+guidance is enabled.
+
+## Overlay 2 memory card operations
+
+The menu polls both card ports. Before starting a file operation it asks
+polling to stop and waits for both ports to go idle. On page 10,
+`scanMenuCardDirectory` starts with 15 blocks and rounds each file size up
+to a whole 8 KiB block. The save file needs two free blocks.
+
+Page 8 reads the account index, then reads only occupied accounts.
+`findCurrentPlayerAccount` takes the first account matching both the
+player name and save ID. If none matches, the menu opens the new account
+prompt. The save reader skips empty slots. With a normal six-slot mask,
+it finishes on the call after slot five.
+
+Pages 7 and 10 can initialize an empty index. Page 12 marks the selected
+account occupied and writes the index before writing the account.
+`stepAccountIndexWrite` increments the counter before each attempt to
+open the file for a selected account. A retry can increment it again.
+Polling a write already in progress leaves the counter unchanged.
+
+## File selection and disc checks
+
+The secondary menu reads the selected account’s saves before showing six file slots and a new-file option. Simulation becomes available when missions 18, 34, 39, 48 and 53 each have a nonzero best rank. The four difficulty rows can contribute different missions. With simulation enabled, moving forward from slot 5 visits simulation, new file and slot 0 in order. Moving back from slot 0 goes straight to simulation.
+
+Confirming an occupied slot restores its record. A new file starts at mission 1 after difficulty selection and resets the last results for all 60 missions. Both paths check the stage’s disc requirement. A mismatch starts a CD stop and prompts for a change. The menu retries the check after the lid opens and recovery begins.
+
+Card information and load requests share one event group. Clear requests use a second group. Each group has four positions in the polling loop even though setup opens only seven events in total.
+
+## Overlay 2 card prompts and save reads
+
+Page 2 shows the no-card prompt when both ports report 2 or 6. Otherwise page 3 opens port selection. Page 4 checks the selected port alone on entry, but its prompt starts returning to page 5 if either port reports zero. Page 5 waits for a nonzero result from the selected port. Page 6 handles status 1 as an error.
+
+On page 7, status 3 offers formatting. Input 0x40 closes the prompt and formatting waits for ramp 3 to reach state 2. A zero result keeps the menu waiting. Success advances to file creation. A result of −1 advances two steps, skipping creation and entering the header writer even though the display switches to the error message.
+
+Page 8 reads the account index before the occupied accounts. Once it finds a match, it copies the account into the working record. Modes 2 through 4 repack it and enter page 12 at the account write. Other modes read the account’s occupied save slots before opening page 13.
+
+## Tracked voices and delayed sounds
+
+Each tracked slot drives three voices. The first and third have independent sine cycles for volume and note. The mixer attenuates these voices by distance and pans them using the listener-relative angle. On the first voice it then replaces the modulated note with the initial note adjusted by the change in distance. The first two voices crossfade as the source moves between the two sides of the listener’s local Z plane.
+
+The approach sound uses the previous distance minus the current distance. The update discards changes larger than 300 in either direction. Within range, closing faster than the preset threshold selects one of two samples by the sign of the crossfade offset. Closing faster than half the threshold but no faster than the full threshold selects a random sample from 10 through 12.
+
+Eight independent timers play a sample when decrementing its delay reaches zero. A zero starting delay expires silently. Script commands 0x2A and 0x2B instead append one or more sounds to a 32-entry queue. Only the head counts down. It plays when the delay is already zero and waits for its voice to finish before advancing.
+
+## Resident movie decoding and display pages
+
+The stage movie scene and the RGB24 stream scene share `stepMoviePlayback`.
+After queuing playback, the player waits for frame slot zero before trying
+to expand the first frame. Only a failed attempt consumes one of the 120
+initial polls. During playback the decoder starts MDEC on the current
+buffer, then expands the next frame into the other buffer. A zero frame ID
+sets the stop flag but still goes through expansion and chunk release.
+
+The output callback uploads one 16-pixel slice at a time. Each slice spans
+16 VRAM words in 16-bit mode or 24 in RGB24. The callback alternates slice
+buffers after every upload and changes the destination page only at the
+right edge. The display selects the page opposite the destination. In
+RGB24 mode the display stays 320 pixels wide while the drawing area spans
+480 words. The stream scene saves the extra 160 words across both pages
+before clearing them and restores the strip after playback.
+
+## First directory lookup
+
+The resident firstfile wrapper copies the leading device name while the
+signed input byte is greater than ':' and terminates the prefix. It
+installs a temporary handler on the matching BIOS device. On the first
+lookup the handler changes a zero file word to one, restores the original
+handler and then calls it. A nonzero word passes through unchanged.
+
+The prefix buffer starts at 0x800CBF90. The copy loop provides no length
+check, and the distance to the next known symbol does not establish the
+buffer capacity.

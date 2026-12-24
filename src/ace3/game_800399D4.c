@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ace3/structs.h"
+#include "ace3/chase_view.h"
 #include "ace3/hud_tables.h"
 #include "ace3/variables.h"
 #include "ace3/functions.h"
@@ -574,16 +575,16 @@ void func_8003ADB4(void)
     q->f2C &= ~2;
     if (!(~D_800BCE54->f4 & 4)) {
         if (*(s32 *)&D_800BCE54->fC == 0)
-            func_8002ED08((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
+            initApproachSound((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
         r = D_800BD080;
         if (r->f0 & 1) {
             s2 = (void *)&r->fC8[r->slots[0]].f1C;
             e = (char *)D_800BCE5C[0];
-            func_8002E6DC(&objectAudio, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
-            func_8002ED2C(&objectAudio, &D_800BCFA0);
+            updateSoundDirection(&objectAudio, (s32 *)D_800BCE54->f28 + 1, (VECTOR *)s2);
+            updateApproachSound(&objectAudio, &D_800BCFA0);
             if (D_800BCFA0.f3 != 0xFF) {
                 restoreGameVoice(D_800BCFA0.f3);
-                func_8002E8DC(D_800BCFA0.f3, &objectAudio);
+                panGameVoiceByDirection(D_800BCFA0.f3, &objectAudio);
             }
             d = worldDistance(s2, e + 8);
             if (d < 0x2000) {
@@ -3357,7 +3358,7 @@ void updatePanelSelection(Unk80063E4C *state)
         selectPanelMessagePair(4);
     } else if (state->f0 & 0x18) {
         selectPanelMessagePair(5);
-    } else if (state->f30 < -D_800BCEB0->fC ||
+    } else if (state->groundClearance < -D_800BCEB0->fC ||
                ((D_800BCE60->f38C == 42 || D_800BCE60->f38C == 58) &&
                 player->f8.vy > D_800BCEB0->fC)) {
         active = 1;
@@ -3533,27 +3534,6 @@ void func_80043E0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80043E74(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80043EFC(s32 arg0, s16 arg1, s16 arg2);
 
-/* What the argument's +0x38 points to: the aircraft's pose and speed. */
-typedef struct {
-    VECTOR f0;
-    SVECTOR f10;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    char pad28[6];
-    u16 f2E;
-    char pad30[4];
-    s32 f34;
-} Unk80042D98_38;
-
-typedef struct {
-    char pad0[0x30];
-    s32 f30;
-    char pad34[4];
-    Unk80042D98_38 *f38;
-} Unk80042D98;
-
 void drawChasePathAndOffsets(Unk80063E4C *arg0)
 {
     MATRIX m;
@@ -3565,7 +3545,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     long p;
     long flag;
     Unk800BCE4C *e;
-    Unk80042D98_38 *q;
+    ChaseView *view;
     Unk800BCFE4_C00 *l;
     s32 i;
     s32 j;
@@ -3575,23 +3555,23 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     s32 y;
     s16 *py;
 
-    q = ((Unk80042D98 *)arg0)->f38;
+    view = arg0->chaseView;
     e = D_800BCE5C[0];
-    v.vx = (q->f0.vx - D_800BCE54->f28->f4) >> 12;
-    v.vy = (q->f0.vy - D_800BCE54->f28->f8) >> 12;
-    v.vz = (q->f0.vz - D_800BCE54->f28->fC) >> 12;
+    v.vx = (view->pose.f0.vx - D_800BCE54->f28->f4) >> 12;
+    v.vy = (view->pose.f0.vy - D_800BCE54->f28->f8) >> 12;
+    v.vz = (view->pose.f0.vz - D_800BCE54->f28->fC) >> 12;
     if (D_800BCE60->f38C == 0x19) {
-        v.vx += rsin(q->f10.vy) >> 3;
-        v.vz += rcos(q->f10.vy) >> 3;
+        v.vx += rsin(view->pose.f10.vy) >> 3;
+        v.vz += rcos(view->pose.f10.vy) >> 3;
     } else {
-        v.vx += rsin(q->f10.vy) >> 8;
-        v.vz += rcos(q->f10.vy) >> 8;
+        v.vx += rsin(view->pose.f10.vy) >> 8;
+        v.vz += rcos(view->pose.f10.vy) >> 8;
     }
     ApplyMatrixLV(&D_800BCE54->f4C, &v, &out);
     m.t[0] = out.vx;
     m.t[1] = out.vy;
     m.t[2] = out.vz;
-    buildYxzRotationQ12(&q->f10, &m);
+    buildYxzRotationQ12(&view->pose.f10, &m);
     SetMulMatrix(&D_800BCE54->f4C, &m);
     SetTransMatrix(&m);
     for (i = 0; i < 0x10; i++) {
@@ -3630,14 +3610,17 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
         func_80043E74(sxy[0], sxy[1], sxy[2], sxy[3]);
     next2:;
     }
-    ang = q->f10;
+    /* The moving cross uses the player offset transformed here. The
+     * direction cues below use the stored relative pose. */
+    ang = view->pose.f10;
     ang.vy = 0x4000 - ang.vy;
-    v.vx = (D_800BCE5C[0]->f8.vx - q->f0.vx) >> 12;
-    v.vy = (D_800BCE5C[0]->f8.vy - q->f0.vy) >> 12;
-    v.vz = (D_800BCE5C[0]->f8.vz - q->f0.vz) >> 12;
+    v.vx = (D_800BCE5C[0]->f8.vx - view->pose.f0.vx) >> 12;
+    v.vy = (D_800BCE5C[0]->f8.vy - view->pose.f0.vy) >> 12;
+    v.vz = (D_800BCE5C[0]->f8.vz - view->pose.f0.vz) >> 12;
     buildYxzRotationQ12(&ang, &m);
     ApplyMatrixLV(&m, &v, &out);
-    t = (angleAtan2(q->f1C >> 12, -q->f24 >> 12) * 2 + q->f2E) & 0x3FFF;
+    t = (angleAtan2(view->delta.pos.vx >> 12, -view->delta.pos.vz >> 12) * 2 +
+         (u16)view->delta.rot.vy) & 0x3FFF;
     if (t > 0x200 && t < 0x2000) {
         if (t > 0x800) {
             if (!(D_800BCE54->fC & 0x7F))
@@ -3651,18 +3634,18 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
         }
         func_80043EFC(1, 0xF0, 0x78);
     }
-    if (q->f34 == 1) {
+    if (view->result == 1) {
         if (!(D_800BCE54->fC & 0x7F))
             startHudCueMessage(3);
     } else {
-        d = (u16)e->f18.vx - angleAtan2(q->f20 >> 12, -q->f24 >> 12);
-        if (d > 0x200 && q->f18 > 0x800 && q->f18 < 0x4000) {
-            if (q->f24 < 0 && d > 0x800) {
+        d = (u16)e->f18.vx - angleAtan2(view->delta.pos.vy >> 12, -view->delta.pos.vz >> 12);
+        if (d > 0x200 && view->distance > 0x800 && view->distance < 0x4000) {
+            if (view->delta.pos.vz < 0 && d > 0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
             }
             func_80043EFC(3, 0xA0, 0xB4);
-        } else if (((Unk80042D98 *)arg0)->f30 <= 0xFFFFF || d < -0x200) {
+        } else if (arg0->groundClearance <= 0xFFFFF || d < -0x200) {
             if ((D_800BCE54->fC & 0x7F) == 0x40)
                 startHudCueMessage(0xA);
             func_80043EFC(2, 0xA0, 0x3C);
@@ -3712,9 +3695,11 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     D_800BCFE0[3]++;
 }
 
+/* Distance gates the cues. The two bars and diamond still track the
+ * relative X, Y and Z offsets at close range. */
 s32 func_8004357C(Unk80063E4C *arg0)
 {
-    Unk80042D98_38 *q = ((Unk80042D98 *)arg0)->f38;
+    ChaseView *view = arg0->chaseView;
     Unk800BCE4C *e = D_800BCE5C[0];
     Unk800BCFE4_C00 *l;
     s32 t;
@@ -3723,8 +3708,9 @@ s32 func_8004357C(Unk80063E4C *arg0)
 
     if (getPlayerControlFlags() & 0x80)
         return 0;
-    if (q->f18 > 0x2000) {
-        t = ((u16)e->f18.vy + angleAtan2(q->f1C >> 12, -q->f24 >> 12)) & 0x3FFF;
+    if (view->distance > 0x2000) {
+        t = ((u16)e->f18.vy +
+             angleAtan2(view->delta.pos.vx >> 12, -view->delta.pos.vz >> 12)) & 0x3FFF;
         d = t;
         if (t >= 0x2000)
             d = t | 0xC000;
@@ -3741,14 +3727,14 @@ s32 func_8004357C(Unk80063E4C *arg0)
             }
             func_80043EFC(1, 0xF0, 0x78);
         }
-        if (q->f20 > 0 && e->f18.vx < 0) {
+        if (view->delta.pos.vy > 0 && e->f18.vx < 0) {
             if (e->f18.vx < -0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
                     startHudCueMessage(0xA);
             }
             func_80043EFC(2, 0xA0, 0x3C);
         }
-        if (q->f20 < -1 && e->f18.vx > 0) {
+        if (view->delta.pos.vy < -1 && e->f18.vx > 0) {
             if (e->f18.vx > 0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
@@ -3756,7 +3742,7 @@ s32 func_8004357C(Unk80063E4C *arg0)
             func_80043EFC(3, 0xA0, 0xB4);
         }
     }
-    v = q->f1C >> 12;
+    v = view->delta.pos.vx >> 12;
     v = v / 50;
     v = -v;
     if (v > 0x40)
@@ -3778,7 +3764,7 @@ s32 func_8004357C(Unk80063E4C *arg0)
     l->fC = v + 0xA0;
     l->fE = 0xCC;
     D_800BCFE0[3]++;
-    v = q->f20 >> 12;
+    v = view->delta.pos.vy >> 12;
     v = v / 80;
     v = -v;
     if (v > 0x40)
@@ -3800,7 +3786,7 @@ s32 func_8004357C(Unk80063E4C *arg0)
     l->fC = 0xB8;
     l->fE = v + 0xB4;
     D_800BCFE0[3]++;
-    v = q->f24 >> 12;
+    v = view->delta.pos.vz >> 12;
     v = v / 150;
     v = -v;
     if (v > 0x18)
