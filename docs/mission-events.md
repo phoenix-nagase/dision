@@ -187,7 +187,7 @@ On restoration it scans their new values. Both scans run **forward** with a
 local cursor. If a cell changes twice, entry applies the second edit's
 previous value last. A zero value only reads the cell at `8005E460`.
 
-With game state byte `+0x3A5` clear, exhaustion restarts playback without
+With `replayCycleMode` (+0x3A5) clear, exhaustion restarts playback without
 saving the objects again. Input bit `0x40` at `+0x12C` takes priority and
 requests restoration in mode `0x200`. With the byte set, either exhaustion
 or bit `0x10` requests restoration. This replay ring is separate from the

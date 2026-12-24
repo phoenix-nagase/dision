@@ -99,9 +99,9 @@ s32 updateMenuScene(void)
             closeMenuCardEvents();
         }
         if (gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) {
-            gameDisplayState->f954 = 0;
+            gameDisplayState->menuEntryMode = 0;
         } else {
-            gameDisplayState->f954 = 2;
+            gameDisplayState->menuEntryMode = 2;
         }
         displayControl->requestFlags |= 4;
         return 0x60000003;
@@ -1507,7 +1507,7 @@ void updateSkipSavePrompt(void) {
         titleMenuState->page = 0x13;
         titleMenuState->pageStep = 0;
         resetMenuRecords();
-        *(s16 *)((char *)gameDisplayState + 0x954) = 2;
+        gameDisplayState->menuEntryMode = 2;
         gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
@@ -1583,7 +1583,7 @@ void updateNoCardPrompt(void)
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
             resetMenuRecords();
-            *(short *)((char *)gameDisplayState + 0x954) = 2;
+            gameDisplayState->menuEntryMode = 2;
             gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
@@ -1711,7 +1711,7 @@ void updateAccountCardErrorPrompt(void)
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
             resetMenuRecords();
-            *(short *)((char *)gameDisplayState + 0x954) = 2;
+            gameDisplayState->menuEntryMode = 2;
             r = getSaveIdFromVSync();
             gameDisplayState->menuRecordBlock.saveId = r;
             copyWorkingAccountNameToPlayer();
@@ -1819,7 +1819,7 @@ void updateInsufficientCardSpacePrompt(void) {
         titleMenuState->page = 0x13;
         titleMenuState->pageStep = 0;
         resetMenuRecords();
-        *(s16 *)((char *)gameDisplayState + 0x954) = 2;
+        gameDisplayState->menuEntryMode = 2;
         gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
@@ -1892,7 +1892,7 @@ void updateAccountFileSetupErrorPrompt(void)
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
             resetMenuRecords();
-            ((UnkBCE60F *)gameDisplayState)->f954 = two;
+            ((UnkBCE60F *)gameDisplayState)->menuEntryMode = two;
             ((UnkBCE60F *)gameDisplayState)->saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
@@ -1973,7 +1973,7 @@ void updateSlotSelectionReadErrorPrompt(void) {
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
             resetMenuRecords();
-            *(s16 *)((char *)gameDisplayState + 0x954) = 2;
+            gameDisplayState->menuEntryMode = 2;
             gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
@@ -2161,7 +2161,7 @@ void updateCardWrite(void)
         titleMenuState->accountWriteDelay = 0x78;
         titleMenuState->pageStep = titleMenuState->pageStep + 2;
         resetMenuRecords();
-        gameDisplayState->f954 = 2;
+        gameDisplayState->menuEntryMode = 2;
         titleMenuState->f10 = 0;
         pushMenuHistoryCode(0x24);
     }
@@ -2187,7 +2187,7 @@ void updateAccountWriteError(void) {
             resetMenuRecords();
             b = gameDisplayState;
             d = titleMenuState;
-            b->f954 = x;
+            b->menuEntryMode = x;
             d->f10 = 0;
         } else if (f & 0x20) {
             titleMenuState->page = 0xB;

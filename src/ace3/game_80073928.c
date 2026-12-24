@@ -3503,7 +3503,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     case 0x200:
         updateReplayCameraPose(arg0);
         applyCameraInput(arg0);
-        if (gameDisplayState->f3A5 == 0)
+        if (gameDisplayState->replayCycleMode == 0)
             arg0->flagsAndSlot |= 0x800;
         break;
     case 4:
@@ -5479,7 +5479,7 @@ void beginReplayScene(void)
 
     clearPadEffects();
     gameDisplayState->flags |= 0x10000000;
-    if (gameDisplayState->f3A5 != 0) {
+    if (gameDisplayState->replayCycleMode != 0) {
         i = missionTrackIndex(gameDisplayState->missionSlot);
         p = missionTrackLists[i];
         if (isDiscResourceAvailable(p->id) == 0) {
@@ -5595,7 +5595,7 @@ void restoreReplayObjects(void)
     for (i = 0; i < 64; i++)
         copyWordsForward((int *)sceneObjectSlots[i], replayRing->saved[i], 8);
     resetParticlePools();
-    if (gameDisplayState->f3A5)
+    if (gameDisplayState->replayCycleMode)
         stageScene->flags |= 0x10000000;
     else
         dispatchNextMissionScene();
@@ -5615,7 +5615,7 @@ void updateReplayScene(void)
     } else {
         r = advanceReplayFrame();
         p = (char *)gameDisplayState;
-        if (*(u8 *)(p + 0x3A5) != 0) {
+        if (((GameDisplayState *)p)->replayCycleMode != 0) {
             if ((((GameDisplayState *)p)->input.pressed & 0x10) || r == 1) {
                 goto call; /* FAKE(goto): shares the 0x40 branch's call */
             }

@@ -88,4 +88,4 @@ Page 0x13 sets context +0x38C to 1. At 800D1618, resident disc status 0 waits, 1
 
 Group 6 step 0 at 800D75E4 clears menu +0x48 and +0x10, then advances to step 1. At 800D7600 the menu requests a stop and waits for both port steps to reach zero. It closes the card events, clears menu +0x18 and sets +0x58.
 
-In the same update, 800CC764 sets context +0x954 to zero if the word at context +0x96C has mask 0x10 set, otherwise to 2. It sets mask 0x04 in the display flags and returns 0x60000003 for scene 3. The earlier test for menu +0x78 above 600 takes priority and returns 0x60000005 for scene 5. With neither exit the result is zero.
+In the same update, 800CC764 sets `menuEntryMode` (+0x954) to zero if the word at context +0x96C has mask 0x10 set, otherwise to 2. It sets mask 0x04 in the display flags and returns 0x60000003 for scene 3. The earlier test for menu +0x78 above 600 takes priority and returns 0x60000005 for scene 5. With neither exit the result is zero.

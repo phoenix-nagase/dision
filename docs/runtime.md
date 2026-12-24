@@ -7501,7 +7501,7 @@ stream and texture selection. Viewer bank 5 selects picture list
 `pictureListIndex` (+0x95E), counting entries after the list's count word.
 
 Bank 5 sets 0x40 and clears 0x80 in `menuModeFlags` (+0x96C).
-Bank 7 sets 0x80 and clears 0x40. When the halfword at +0x954 is 2,
+Bank 7 sets 0x80 and clears 0x40. When `menuEntryMode` (+0x954) is 2,
 the viewer tests 0x80 for bank 7 first, then 0x40 for bank 5, and
 defaults to bank 7. Three conditions can override any initial choice.
 The first match wins.
@@ -8010,3 +8010,42 @@ ACE3 stores the caller’s unscaled delay and feedback at offsets 8 and 12 of th
 ## Console ordering table and exit
 
 The console links text and transition packets to slot 1 of the frame ordering table. The signed fade uses slot 0. Phase 11 returns the saved scene index with 0x60000000 set and skips the fade draw. The resident dispatcher selects the low byte and restarts that scene at step zero.
+
+## Replay and menu transitions
+
+At stream index zero, `beginMovieInputRead` increments the counter at
++0x3A4. A low pair of bits equal to 1 selects a movie. Otherwise it sets
+`replayCycleMode` (+0x3A5) to 2 when both held bits in 0x300 are set
+and to 1 otherwise. At scene exit, mode 1 or held bit 0x10 clears the
+byte and requests the saved scene. Mode 2 without that bit returns
+0x50000000 and leaves the cycle enabled. Mode 0 takes the ordinary
+scene path.
+
+`menuEntryMode` (+0x954) is a signed halfword shared across scenes.
+The table shows the defaults before menu flags and record selection
+override them. The viewer choice applies when menu bank 1 opens.
+
+| Mode | Typical source | Debrief eligible | Menu bank | Initial viewer |
+| --- | --- | --- | --- | --- |
+| 0 | Startup or finished stage list | No | 0 | 1, map |
+| 1 | Stage handoff | Yes | 1 | 5, picture list |
+| 2 | Title exit or picture stream return | No | 1 | 7, stage pictures, or 5 for a resumed picture list |
+| 3 | Mode 1 with flag `0x10` or save return case 3 | Yes | 0 | 8, records |
+
+Before the general viewer overrides, mode 2 selects bank 5 only when
+`0x40` is set and `0x80` is clear in `menuModeFlags`. Only mode 1 qualifies for the five-rank check. In `startMenuEntryTrail`,
+modes 0 and 3 start the trail before a separate check for mode 2 or
+flag 0x20. With that flag, modes 0 and 3 call the helper twice.
+`advancePictureListAfterEffect` reads this halfword both as signed
+for mode 1 and as unsigned for the range covering 2 and 3.
+
+## Picture completion
+
+`startPicturePresentation` clears the graphics word `pictureComplete`
+(+0x128) on both request paths. The briefing page handlers check it
+before restarting arrow ramps. Category 8 uses the last page and 11
+the penultimate page. Reaching the limit with ramp 5 idle sets the
+word to 1, as does `finishPictureMovie`. In `updatePictureDisplay`, text result
+2 restores the arena cursor and sets the word to 1. An inactive script
+or a completion value of 1 advances to step 12. The display context
+uses the same offset for held buttons in a separate allocation.

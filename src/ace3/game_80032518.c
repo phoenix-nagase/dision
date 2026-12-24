@@ -406,7 +406,7 @@ int initStageScene(void)
     setStageHudVisible(1);
     configureStageBounds(gameDisplayState->missionSlot);
     CAM->savedArenaCursor = peekResidentArena(0);
-    if (gameDisplayState->f3A5 != 0) {
+    if (gameDisplayState->replayCycleMode != 0) {
         allocateStageDrawBuffers(CAM->savedArenaCursor);
         SYS->pendingState = 0x4000000;
         SYS->pendingArgument = 0;
@@ -861,7 +861,7 @@ s32 updateMissionScene(void);
 
 int updateSceneTransition(void)
 {
-    if (gameDisplayState->f3A5 == 0) {
+    if (gameDisplayState->replayCycleMode == 0) {
         updateMissionScene();
     }
     if ((~gameDisplayState->flags) & 0x20000000) {
@@ -935,14 +935,14 @@ int stepMissionReplayScene(void)
     stageScene->flags &= ~2;
     renderStageFrame(updateMissionReplayFrame);
 
-    if (gameDisplayState->f3A5 != 0) {
+    if (gameDisplayState->replayCycleMode != 0) {
         stageScene->packetCursor = drawTitleRule(gameDisplayState->frameOrderingTable, stageScene->packetCursor, 0x1000);
         if (stageScene->flags & 0x10000000) {
             resetFlightSounds();
             requestStreamReset(0, 0);
-            if (gameDisplayState->f3A5 == 1 ||
+            if (gameDisplayState->replayCycleMode == 1 ||
                 (gameDisplayState->input.held & 0x10)) {
-                gameDisplayState->f3A5 = 0;
+                gameDisplayState->replayCycleMode = 0;
                 return 0x60000000 | gameDisplayState->f3A0;
             }
             return 0x50000000;
@@ -1523,7 +1523,7 @@ int loadFirstStageFile(void)
 
     requestStreamReset(0, 0);
     disableGameVoiceReverb();
-    if (gameDisplayState->f3A5)
+    if (gameDisplayState->replayCycleMode)
         advanceStageEntry();
     gameDisplayState->f957 = 0;
     stage = gameDisplayState->missionSlot;
@@ -1538,7 +1538,7 @@ int loadFirstStageFile(void)
     displayControl->requestFlags |= 1;
     stageFadePtr->loadTicks = 0;
     stageFadePtr->loadDisplayMode = stageFadeModes[stage];
-    if (gameDisplayState->f3A5)
+    if (gameDisplayState->replayCycleMode)
         stageFadePtr->loadDisplayMode = 1;
     stageFadePtr->readPhase = 0;
     stageFadePtr->readProgress = 0;

@@ -482,9 +482,9 @@ s32 beginMovieInputRead(void)
         gameDisplayState->f3A4++;
         if ((gameDisplayState->f3A4 & 3) != 1) {
             if ((gameDisplayState->input.held & 0x300) == 0x300) {
-                gameDisplayState->f3A5 = 2;
+                gameDisplayState->replayCycleMode = 2;
             } else {
-                gameDisplayState->f3A5 = 1;
+                gameDisplayState->replayCycleMode = 1;
             }
             return 0x60000002;
         }

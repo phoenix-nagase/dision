@@ -251,7 +251,7 @@ int initOverlay2Scene(void)
         CXB(0x3BD) = 0x25;
     if (OVL2_CX->f957 == 1) {
         OVL2_CX->missionSlot = menuStageRemap[OVL2_CX->missionSlot];
-        OVL2_CX->f954 = 0;
+        OVL2_CX->menuEntryMode = 0;
     }
     OVL2_GS->f80 = selectMenuStageGroup(OVL2_CX->missionSlot);
     for (k = 0; k < 3; k++) {
@@ -284,12 +284,12 @@ int initOverlay2Scene(void)
     enableGameVoiceReverb();
     if (OVL2_CX->menuModeFlags & 0x10) {
         OVL2_GS->fC4 = 0;
-        if (OVL2_CX->f954 == 1)
-            OVL2_CX->f954 = 3;
+        if (OVL2_CX->menuEntryMode == 1)
+            OVL2_CX->menuEntryMode = 3;
         if (OVL2_CX->menuModeFlags & 0x10)
             OVL2_CX->missionSlot = 0x3B;
     }
-    if (OVL2_CX->f954 == 1) {
+    if (OVL2_CX->menuEntryMode == 1) {
         switch (CXB(0x3BC)) {
         case 0x12:
         case 0x22:
@@ -322,7 +322,7 @@ int initOverlay2Scene(void)
         return 0x4000000;
     if (OVL2_CX->f957 == 1)
         return 0x4000000;
-    switch (OVL2_CX->f954) {
+    switch (OVL2_CX->menuEntryMode) {
     case 0:
     case 2:
         if (OVL2_CX->menuModeFlags & 0x10)
@@ -418,7 +418,7 @@ int runDebriefFrame(void)
         return 0x4000000;
     if (OVL2_CX->recordConfirmed == 1)
         return 0x4000000;
-    if (OVL2_CX->f954 != 1 && OVL2_CX->f954 != 3)
+    if (OVL2_CX->menuEntryMode != 1 && OVL2_CX->menuEntryMode != 3)
         return 0x4000000;
     if (OVL2_CX->f957 == 1)
         return 0x4000000;
@@ -2690,6 +2690,6 @@ void finishPictureMovie(void) {
     s.x = 0x340;
     s.y = 0x180;
     ClearImage(&s, 0, 0, 0);
-    menuGraphics[0x4A] = 1;
+    OVL2_GS->pictureComplete = 1;
     setResidentArenaCursor((int)menuMovieDecoder);
 }
