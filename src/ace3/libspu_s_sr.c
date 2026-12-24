@@ -1,9 +1,9 @@
 #include "common.h"
 #include "psyq/libspu.h"
 
-extern int D_800B4758;
-extern int D_800B475C;
-extern int D_800B4760;
+extern int spuReverbEnabled;
+extern int spuReverbReserved;
+extern int spuReverbStartUnits;
 extern volatile unsigned short *spuRegs;
 extern int _SpuIsInAllocateArea_(u32);
 
@@ -12,21 +12,21 @@ int SpuSetReverb(int onoff)
     switch (onoff) {
     case 0: {
         volatile unsigned short *p = spuRegs;
-        D_800B4758 = 0;
+        spuReverbEnabled = 0;
         p[0xD5] &= 0xFF7F;
         break;
     }
     case 1:
-        if (D_800B475C != onoff && _SpuIsInAllocateArea_(D_800B4760)) {
+        if (spuReverbReserved != onoff && _SpuIsInAllocateArea_(spuReverbStartUnits)) {
             volatile unsigned short *p = spuRegs;
-            D_800B4758 = 0;
+            spuReverbEnabled = 0;
             p[0xD5] &= 0xFF7F;
         } else {
             volatile unsigned short *p = spuRegs;
-            D_800B4758 = onoff;
+            spuReverbEnabled = onoff;
             p[0xD5] |= 0x80;
         }
         break;
     }
-    return D_800B4758;
+    return spuReverbEnabled;
 }

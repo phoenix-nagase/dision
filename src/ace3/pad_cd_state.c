@@ -25,6 +25,6 @@ _Static_assert(__builtin_offsetof(CdDriveState, gameBaseSector) == 0x10, "game d
 _Static_assert(__builtin_offsetof(CdDriveState, streamBaseSector) == 0x14, "stream data sector");
 _Static_assert(__builtin_offsetof(CdDriveState, result) == 0x28, "drive status words");
 _Static_assert(sizeof(cdReadRequest) == 0x50, "request extent");
-_Static_assert(__builtin_offsetof(CdReadRequest, f8) == 8, "read completion callback");
-_Static_assert(__builtin_offsetof(CdReadRequest, f44) == 0x44, "start tick");
+_Static_assert(__builtin_offsetof(CdReadRequest, complete) == 8, "read completion callback");
+_Static_assert(__builtin_offsetof(CdReadRequest, lastSectorTick) == 0x44, "start tick");
 #endif

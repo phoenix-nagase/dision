@@ -131,27 +131,27 @@ typedef struct {
     s16 f2C[2];
     s16 f30[2];
     char pad34[8];
-    s32 f3C; /* a file descriptor */
+    s32 fileDescriptor; /* a file descriptor */
     char pad40[0xC];
     s16 f4C;
     s16 f4E;
-    s16 f50; /* the slot being read, 0 to 2 */
+    s16 readSlot; /* the slot being read, 0 to 2 */
     s16 f52;
     s16 f54[2]; /* free blocks, of 15 */
     s16 f58[2]; /* files found */
     char f5C[2][15][20]; /* their names */
-    char f2B4[2][26]; /* file names */
+    char saveFilePaths[2][26]; /* file names */
     McAccountIndex *accountIndex;
     char *accounts[3];
     char *workingAccount;
     McSaveRecord *f2FC[6];
-    McSaveRecord *f314;
+    McSaveRecord *workingSave;
     char pad318[8];
     s32 f320;
     char pad324[0x10];
     u8 f334;
     char pad335;
-    u8 f336;
+    u8 transferPending;
     char pad337;
     char f338[14];
     char pad346[2];
@@ -164,8 +164,8 @@ typedef struct {
     u8 f351;
     char pad352[2];
     s32 pollingPort;
-    s16 f358; /* a count of failed tries */
-    s16 f35A;
+    s16 retryCount; /* a count of failed tries */
+    s16 retryCountInitialized;
     s16 f35C;
 } Unk800DDA48;
 
@@ -358,10 +358,10 @@ typedef struct {
 
 typedef struct {
     char pad0[8];
-    char f8[5];
+    char playerName[5];
     char padD[7];
-    s16 f14;
-    s16 f16;
+    s16 fileCursor;
+    s16 saveMask;
     char pad18[0xA];
     u16 f22[0x3C];
     u16 f9A[0x3C];

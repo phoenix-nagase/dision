@@ -10,7 +10,7 @@ MissionObjectStep *missionObjectSteps;
 _Static_assert(sizeof(ObjectController) == 0xB8, "target state stride");
 _Static_assert(__builtin_offsetof(ObjectController, localTargetDelta) == 0xA4, "target vector");
 _Static_assert(sizeof(PrimaryObjectBinding) == 0x40, "object slot stride");
-_Static_assert(__builtin_offsetof(PrimaryObjectBinding, f34) == 0x34, "object event pointer");
+_Static_assert(__builtin_offsetof(PrimaryObjectBinding, destructionScript) == 0x34, "object event pointer");
 #endif
 
 s32 computeObjectSpeedLimits(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
@@ -31,7 +31,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     s32 highSpeed;
     Unk800BCE4C *o = sceneObjectSlots[idx];
     ObjectController *a = &objectControllers[idx];
-    Unk80044C28 *lim = (Unk80044C28 *)primaryObjectBindings[idx].f14;
+    Unk80044C28 *lim = (Unk80044C28 *)primaryObjectBindings[idx].flightParams;
     s32 rate;
     s32 step;
     s32 lo;
@@ -44,7 +44,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         return 1;
     }
     rate = lim->f10;
-    step = primaryObjectBindings[idx].f18->f1 + 1;
+    step = primaryObjectBindings[idx].behaviorParams->f1 + 1;
     computeObjectSpeedLimits(o->position.vy, &lowSpeed, &midSpeed, &highSpeed);
     lo = lim->fC;
     tgt = lim->f4;
@@ -387,7 +387,7 @@ s32 updateTargetRangeCounters(void)
         }
         if (i < 0x20) {
             if (a->trackingFlags & 0x4) {
-                Unk800BCF44 *r = q->f18;
+                Unk800BCF44 *r = q->behaviorParams;
                 s16 t = ++a->tracking04Ticks;
                 if (t >= r->fC)
                     a->trackingFlags |= 0x2000000;
@@ -499,9 +499,9 @@ void applyObjectHits(void)
                     void *weapon;
 
                     if (src < 0x20) {
-                        weapon = primaryObjectBindings[src].f20;
+                        weapon = primaryObjectBindings[src].gunParams;
                     } else if (src < 0x40) {
-                        weapon = secondaryObjectBindings[src - 0x20].f10;
+                        weapon = secondaryObjectBindings[src - 0x20].attackParams;
                     } else {
                         goto dead; /* FAKE(goto): retail retains both range checks after masking the source to six bits */
                     }
@@ -553,9 +553,9 @@ void applyObjectHits(void)
                     void *weapon;
 
                     if (src < 0x20) {
-                        weapon = primaryObjectBindings[src].f1C;
+                        weapon = primaryObjectBindings[src].launcherParams;
                     } else if (src < 0x40) {
-                        weapon = secondaryObjectBindings[src - 0x20].f10;
+                        weapon = secondaryObjectBindings[src - 0x20].attackParams;
                     } else {
                         goto hit;
                     }
@@ -577,15 +577,15 @@ void applyObjectHits(void)
         }
         if (o->motionAndHitFlags & 0x8000) {
             if (objectSlotFlags[i] & 0x800000) {
-                requestPanelCue(5, 0, primaryObjectBindings[i].f10->f3);
+                requestPanelCue(5, 0, primaryObjectBindings[i].kindParams->f3);
             }
         }
         if ((objectSlotFlags[i] & 0x800000) && o->hitPoints > 0 && (o->motionAndHitFlags & 0x7FC0) && (o->flags & 0x80)) {
-            requestPanelCue(9, 0, primaryObjectBindings[src].f10->f3);
+            requestPanelCue(9, 0, primaryObjectBindings[src].kindParams->f3);
         }
         if (o->motionAndHitFlags & 0x7FFF) {
             if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->hitPoints <= 0) {
-                requestPanelCue(4, 0, primaryObjectBindings[src].f10->f3);
+                requestPanelCue(4, 0, primaryObjectBindings[src].kindParams->f3);
             }
             if (gameDisplayState->missionSlot == 9 || gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
                 if (o->flags & 0x40) {
@@ -805,7 +805,7 @@ void handlePrimaryObjectHpDepletion(void)
             missionPhaseState->secondGoalCount++;
         if (objectSlotFlags[i] & 0x80000) {
             runMissionScript(missionScriptState->f148[3]);
-            o->hitPoints = primaryObjectBindings[i].f10->f0;
+            o->hitPoints = primaryObjectBindings[i].kindParams->f0;
             objectSlotFlags[i] &= ~0x80000;
             if (o->f48 == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;
@@ -825,8 +825,8 @@ void handlePrimaryObjectHpDepletion(void)
         }
         recordDebriefEvent(i);
         markObjectDying(i);
-        if (primaryObjectBindings[i].f34)
-            runMissionScript(primaryObjectBindings[i].f34);
+        if (primaryObjectBindings[i].destructionScript)
+            runMissionScript(primaryObjectBindings[i].destructionScript);
     }
 }
 

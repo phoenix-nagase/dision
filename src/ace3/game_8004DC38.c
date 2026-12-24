@@ -238,8 +238,8 @@ void enablePrimaryObjectModel(s32 arg0)
 void activatePrimaryObject(s32 arg0)
 {
     Unk800BCE4C *o = sceneObjectSlots[arg0];
-    PrimaryObjectDef *q = primaryObjectBindings[arg0].fC;
-    Unk800BCF2C *c = primaryObjectBindings[arg0].f10;
+    PrimaryObjectDef *q = primaryObjectBindings[arg0].definition;
+    Unk800BCF2C *c = primaryObjectBindings[arg0].kindParams;
     s32 *f = &objectSlotFlags[arg0];
     *f |= 1;
     if (q->f1C & 1) {
@@ -311,8 +311,8 @@ void initSecondaryObjectSlots(void)
     for (i = 0; i < secondaryObjectCount; i++) {
         o = extendedSceneObjects[i];
         r = &secondaryObjectBindings[i];
-        q = r->f8;
-        c = r->fC;
+        q = r->definition;
+        c = r->kindParams;
         o->flags |= 0x4000;
         targetMarkerSlots[i + 0x20] = allocResidentBytes(0xC);
         objectSlotState[i + 0x20] = allocResidentBytes(0x28);
@@ -369,7 +369,7 @@ void applySecondaryObjectEvents(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
         if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
-            SecondaryObjectDef *q = secondaryObjectBindings[i].f8;
+            SecondaryObjectDef *q = secondaryObjectBindings[i].definition;
             if (q->f1D == m || q->f1D == h) {
                 enableSecondaryObjectModel(i);
             }
@@ -404,7 +404,7 @@ s32 enableGuidanceSecondaryModels(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i + 0x20];
         if ((~o->flags & 0x4000) == 0 && o->hitPoints > 0) {
-            s32 c = secondaryObjectBindings[i].f8->f1D;
+            s32 c = secondaryObjectBindings[i].definition->f1D;
             if (c != 0x11) {
                 if (c != t) {
                     continue;
@@ -417,7 +417,7 @@ s32 enableGuidanceSecondaryModels(void)
 
 void enableSecondaryObjectModel(s32 arg0)
 {
-    SecondaryObjectDef *q = secondaryObjectBindings[arg0].f8;
+    SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
     Unk800BCE4C *p = sceneObjectSlots[arg0 + 0x20];
     if (q->f2 != 0xFF) {
         p->flags |= 0x10000;
@@ -428,8 +428,8 @@ void activateSecondaryObject(s32 arg0)
 {
     s32 *f = &objectSlotFlags[arg0 + 0x20];
     Unk800BCE4C *o = sceneObjectSlots[arg0 + 0x20];
-    SecondaryObjectDef *q = secondaryObjectBindings[arg0].f8;
-    Unk800BCF2C *c = secondaryObjectBindings[arg0].fC;
+    SecondaryObjectDef *q = secondaryObjectBindings[arg0].definition;
+    Unk800BCF2C *c = secondaryObjectBindings[arg0].kindParams;
     *f |= 1;
     if (q->f1C & 1) {
         *f |= 0x100;
@@ -615,8 +615,8 @@ s32 stepPlayerFollowAction(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     Unk800BCE4C *lead = sceneObjectSlots[0];
-    Unk800BCF44 *k = primaryObjectBindings[arg0].f18;
-    Unk800BCF24 *r = primaryObjectBindings[arg0].f14;
+    Unk800BCF44 *k = primaryObjectBindings[arg0].behaviorParams;
+    Unk800BCF24 *r = primaryObjectBindings[arg0].flightParams;
     s32 clock;
     s32 a;
 
@@ -748,8 +748,8 @@ typedef struct { char pad0[8]; u8 f8[0x40]; } Unk800BD080_8;
 
 s32 stepThreatResponseAction(s32 arg0)
 {
-    Unk800BCF44 *w = primaryObjectBindings[arg0].f18;
-    Unk800BCF24 *k = primaryObjectBindings[arg0].f14;
+    Unk800BCF44 *w = primaryObjectBindings[arg0].behaviorParams;
+    Unk800BCF24 *k = primaryObjectBindings[arg0].flightParams;
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     Unk800BD080_C8 *m = &particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]];
@@ -928,7 +928,7 @@ void stepDyingObjectAction(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     if (p->actionPhase == 0) {
-        s32 k = primaryObjectBindings[arg0].f14->f0;
+        s32 k = primaryObjectBindings[arg0].flightParams->f0;
         if (k == 1 || k == 3) {
             p->requestedSteeringId = 0x2B;
         } else if (o->f48 == 0x1A) {
@@ -1212,11 +1212,11 @@ void clampObjectGoal(s32 arg0, VECTOR *arg1)
 void clampObjectGoalY(s32 arg0, VECTOR *arg1)
 {
     s32 v;
-    v = primaryObjectBindings[arg0].f18->f8;
+    v = primaryObjectBindings[arg0].behaviorParams->f8;
     if (v < arg1->vy) {
         arg1->vy = v;
     }
-    v = primaryObjectBindings[arg0].f18->f4;
+    v = primaryObjectBindings[arg0].behaviorParams->f4;
     if (arg1->vy < v) {
         arg1->vy = v;
     }
@@ -1256,14 +1256,14 @@ s32 updateDefaultPursuitTask(s32 arg0)
     }
     if (p->currentActionId == 1) {
         if (!(p->flags & 0x1000000)) {
-            if (p->targetDistance < primaryObjectBindings[arg0].f1C->f8) {
+            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->f8) {
                 p->requestedActionId = 4;
             }
             return 1;
         }
     } else if (p->currentActionId == 4) {
         if (!(p->flags & 0x1000000)) {
-            if (primaryObjectBindings[arg0].f1C->f8 < p->targetDistance) {
+            if (primaryObjectBindings[arg0].launcherParams->f8 < p->targetDistance) {
                 p->requestedActionId = 1;
             }
             return 1;
@@ -1311,13 +1311,13 @@ s32 updateSlotPursuitTask(s32 arg0)
             return 1;
         }
         if (p->currentActionId == 1) {
-            if (p->targetDistance < primaryObjectBindings[arg0].f1C->f8) {
+            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->f8) {
                 p->requestedActionId = 4;
             }
             return 1;
         }
         if (p->currentActionId == 4) {
-            if (primaryObjectBindings[arg0].f1C->f8 < p->targetDistance) {
+            if (primaryObjectBindings[arg0].launcherParams->f8 < p->targetDistance) {
                 p->requestedActionId = 1;
             }
             return 1;
@@ -1381,21 +1381,21 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
         p->taskCounter++;
         return 1;
     }
-    if (n == primaryObjectBindings[arg0].f18->f14) {
+    if (n == primaryObjectBindings[arg0].behaviorParams->f14) {
         p->requestedActionId = 0;
         p->actionVector = sceneObjectSlots[0]->position;
         p->taskCounter++;
         return 1;
     }
     if (p->currentActionId == 1) {
-        if (p->targetDistance < primaryObjectBindings[arg0].f1C->f8) {
+        if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->f8) {
             p->requestedActionId = 4;
         }
         p->taskCounter++;
         return 1;
     }
     if (p->currentActionId == 4) {
-        if (primaryObjectBindings[arg0].f1C->f8 < p->targetDistance) {
+        if (primaryObjectBindings[arg0].launcherParams->f8 < p->targetDistance) {
             p->requestedActionId = 1;
         }
         p->taskCounter++;
@@ -1553,7 +1553,7 @@ s32 updateScriptedPathTask(s32 arg0)
 s32 selectProfileAndStageAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    s32 k = primaryObjectBindings[arg0].f14->f0;
+    s32 k = primaryObjectBindings[arg0].flightParams->f0;
     if (k == 7) {
         p->requestedActionId = 0xE;
     } else if (k == 8) {
@@ -1713,7 +1713,7 @@ s32 updateSecondaryObjectSlot(s32 arg0)
 {
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     s32 i = arg0 + 0x20;
-    Unk800BCF20 *q = r->f18;
+    Unk800BCF20 *q = r->sequenceParams;
     if (objectSlotFlags[i] & 0x20000) {
         advanceSecondaryFrameSequence(arg0);
     }
@@ -1729,7 +1729,7 @@ s32 updateSecondaryObjectSlot(s32 arg0)
         return 0;
     }
     updateSecondaryMovement(arg0);
-    if (stageScene->sceneState == 4 && r->f10 != 0) {
+    if (stageScene->sceneState == 4 && r->attackParams != 0) {
         updateSecondaryAttack(arg0);
     }
 }
@@ -1738,7 +1738,7 @@ s32 advanceSecondaryFrameSequence(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
-    Unk800BCF20 *q = r->f18;
+    Unk800BCF20 *q = r->sequenceParams;
     s32 i = arg0 + 0x20;
     if (q == 0 && q->f2 == 0) {
         return 0;
@@ -1795,7 +1795,7 @@ s32 applySecondaryDestruction(s32 arg0)
     o->f6 = 0;
     o->f5 &= ~4;
     o->motionAndHitFlags &= ~0x80000000;
-    q = secondaryObjectBindings[arg0].f18;
+    q = secondaryObjectBindings[arg0].sequenceParams;
     if (q == 0) {
         return 0;
     }
@@ -1829,7 +1829,7 @@ void startSecondaryRemovalCountdown(s32 arg0)
 s32 emitSecondaryDestructionEffect(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
-    Unk800BCF20 *q = secondaryObjectBindings[arg0].f18;
+    Unk800BCF20 *q = secondaryObjectBindings[arg0].sequenceParams;
     if (q != 0) {
         VECTOR *v = &o->position;
         s32 n = q->f0;
@@ -1844,7 +1844,7 @@ void checkInactiveSecondaryRemoval(s32 arg0)
 {
     SecondaryObjectBinding *r = &secondaryObjectBindings[arg0];
     Unk800BCE4C *o = extendedSceneObjects[arg0];
-    if (r->f14->f0 == 6 && o->f58 == 0) {
+    if (r->movementParams->f0 == 6 && o->f58 == 0) {
         startSecondaryRemovalCountdown(arg0);
     }
 }
@@ -1877,8 +1877,8 @@ s32 handleSecondaryObjectHpDepletion(s32 arg0)
         recordDebriefEvent(i);
         objectSlotFlags[i] = (objectSlotFlags[i] & 0xFF000000) | 2;
         applySecondaryDestruction(arg0);
-        if (secondaryObjectBindings[arg0].f1C != 0) {
-            runMissionScript((u8 *)secondaryObjectBindings[arg0].f1C);
+        if (secondaryObjectBindings[arg0].destructionScript != 0) {
+            runMissionScript((u8 *)secondaryObjectBindings[arg0].destructionScript);
         }
     }
 }
@@ -1889,7 +1889,7 @@ s32 computeWaypointDirectionAndDistance(VECTOR *, VECTOR *, VECTOR *);
 extern VECTOR actorFormationCenters[];
 u_long *drawFrameBlend(u_long *ot, u_long *buf, int a);
 
-/* What SecondaryObjectBinding.f14 points to, as updateSecondaryMovement reads it: a movement kind and its parameters. */
+/* What SecondaryObjectBinding.movementParams points to, as updateSecondaryMovement reads it: a movement kind and its parameters. */
 typedef struct {
     u8 f0;
     char pad1;
@@ -1906,7 +1906,7 @@ s32 updateSecondaryMovement(s32 arg0)
 {
     SecondaryObjectBinding *e = &secondaryObjectBindings[arg0];
     Unk800BCE4C *o = extendedSceneObjects[arg0];
-    Unk800522B0 *q = (Unk800522B0 *)e->f14;
+    Unk800522B0 *q = (Unk800522B0 *)e->movementParams;
     VECTOR a;
     VECTOR b;
     VECTOR out;
@@ -2127,7 +2127,7 @@ s32 updateSecondaryMovement(s32 arg0)
             }
         }
         o->f5 |= 4;
-        o->f4 = secondaryObjectBindings[arg0].f8->f2 + (3 - (formationCounters[selectedFormation] >> 12)) * 2;
+        o->f4 = secondaryObjectBindings[arg0].definition->f2 + (3 - (formationCounters[selectedFormation] >> 12)) * 2;
         o->f6 = formationCounters[selectedFormation] & 0xFFF;
         o->position.vx = actorFormationCenters[selectedFormation].vx + ((arg0 & 1) << 24) - 0x800000;
         o->position.vy = actorFormationCenters[selectedFormation].vy;
@@ -2175,7 +2175,7 @@ s32 computeWaypointDirectionAndDistance(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2
 
 s32 updateSecondaryAttack(s32 arg0)
 {
-    Unk800BCF28 *c = secondaryObjectBindings[arg0].f10;
+    Unk800BCF28 *c = secondaryObjectBindings[arg0].attackParams;
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     s32 i;
     s32 k;
@@ -2239,7 +2239,7 @@ s32 updateSecondaryAttack(s32 arg0)
 s32 updateSecondaryGun(s32 arg0, s32 arg1)
 {
     VECTOR d;
-    Unk800BCF28 *c = secondaryObjectBindings[arg0].f10;
+    Unk800BCF28 *c = secondaryObjectBindings[arg0].attackParams;
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     Unk800BCE4C *t = sceneObjectSlots[o->f5B];
     s32 n;
@@ -2310,7 +2310,7 @@ extern VECTOR effectZeroVelocity;
 s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
 {
     VECTOR d;
-    Unk800BCF28 *c = secondaryObjectBindings[arg0].f10;
+    Unk800BCF28 *c = secondaryObjectBindings[arg0].attackParams;
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     u32 id = o->f5B;
     Unk800BCE4C *t = sceneObjectSlots[id];
@@ -2457,9 +2457,9 @@ void shuffleSecondarySequenceRecords(void)
 
 void swapSecondarySequenceRecords(s32 arg0, s32 arg1)
 {
-    Unk800BCF20 *t = secondaryObjectBindings[arg0].f18;
-    secondaryObjectBindings[arg0].f18 = secondaryObjectBindings[arg1].f18;
-    secondaryObjectBindings[arg1].f18 = t;
+    Unk800BCF20 *t = secondaryObjectBindings[arg0].sequenceParams;
+    secondaryObjectBindings[arg0].sequenceParams = secondaryObjectBindings[arg1].sequenceParams;
+    secondaryObjectBindings[arg1].sequenceParams = t;
 }
 
 void resetFormationCounters(void)
@@ -2585,21 +2585,21 @@ void resolveMissionScripts(void)
         ptr = (u8 *)b + e->f2;
         if (e->f1 == 1) {
             if (k < 0x20) {
-                primaryObjectBindings[k].f34 = ptr;
+                primaryObjectBindings[k].destructionScript = ptr;
             } else {
-                secondaryObjectBindings[k - 0x20].f1C = (s32)ptr;
+                secondaryObjectBindings[k - 0x20].destructionScript = (s32)ptr;
             }
         } else if (e->f1 == 2) {
             if (k < 0x20) {
-                primaryObjectBindings[e->f0].f38 = (s32)ptr;
+                primaryObjectBindings[e->f0].onScreenScript = (s32)ptr;
             } else {
-                secondaryObjectBindings[e->f0 - 0x20].f20 = (s32)ptr;
+                secondaryObjectBindings[e->f0 - 0x20].onScreenScript = (s32)ptr;
             }
         } else if (e->f1 == 4) {
             if (k < 0x20) {
-                primaryObjectBindings[e->f0].f3C = (s32)ptr;
+                primaryObjectBindings[e->f0].positiveArgOnScreenScript = (s32)ptr;
             } else {
-                secondaryObjectBindings[e->f0 - 0x20].f24 = (s32)ptr;
+                secondaryObjectBindings[e->f0 - 0x20].positiveArgOnScreenScript = (s32)ptr;
             }
         }
     }
@@ -3059,9 +3059,9 @@ u8 *runMissionScript(u8 *p)
             s16 w = readMissionScriptS16((char *)p);
             if (w == -1) {
                 if ((u8)a < 0x20) {
-                    o->hitPoints = primaryObjectBindings[(u8)a].f10->f0;
+                    o->hitPoints = primaryObjectBindings[(u8)a].kindParams->f0;
                 } else {
-                    o->hitPoints = secondaryObjectBindings[(u8)a - 0x20].fC->f0;
+                    o->hitPoints = secondaryObjectBindings[(u8)a - 0x20].kindParams->f0;
                 }
             } else if (w == -2) {
                 o->hitPoints = D_800BD018;
@@ -3144,17 +3144,17 @@ u8 *runMissionScript(u8 *p)
             {
                 s32 j = *p++;
                 s32 k = *p++;
-                secondaryObjectBindings[j].f14 = &D_800BCF30[k];
+                secondaryObjectBindings[j].movementParams = &D_800BCF30[k];
             }
             break;
         case 0x21:
             a = *p++;
             if (*p == 1) {
-                primaryObjectBindings[a].f14 = &scriptActorPreset1;
+                primaryObjectBindings[a].flightParams = &scriptActorPreset1;
             } else if (*p == 2) {
-                primaryObjectBindings[a].f14 = &scriptActorPreset2;
+                primaryObjectBindings[a].flightParams = &scriptActorPreset2;
             } else {
-                primaryObjectBindings[(u8)a].f14 = &D_800BCF24[primaryObjectDefs[(u8)a].f3];
+                primaryObjectBindings[(u8)a].flightParams = &D_800BCF24[primaryObjectDefs[(u8)a].f3];
             }
             p++;
             break;

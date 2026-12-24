@@ -27,14 +27,14 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
             continue;
         if (soundVoices[i].sequence != sequence)
             continue;
-        if (soundVoices[i].f18 != track->bank)
+        if (soundVoices[i].bank != track->bank)
             continue;
-        _SsVmVSetUp(soundVoices[i].f18, soundVoices[i].f12);
-        volume = soundVoices[i].f8 * track->f60[soundVoices[i].fC] / 127;
+        _SsVmVSetUp(soundVoices[i].bank, soundVoices[i].toneGroup);
+        volume = soundVoices[i].volume * track->f60[soundVoices[i].trackGainIndex] / 127;
         lvol = selectedVabHeader[24] * 0x3FFF * volume / (127 * 127);
-        toneIndex = soundVoices[i].f12 * 16 + soundVoices[i].f16;
+        toneIndex = soundVoices[i].toneGroup * 16 + soundVoices[i].tone;
         tone = (VmTone *)(toneIndex * sizeof(VmTone) + (unsigned long)selectedTones);
-        rvol = lvol * selectedPrograms[soundVoices[i].f14].volume * tone->volume / (127 * 127);
+        rvol = lvol * selectedPrograms[soundVoices[i].program].volume * tone->volume / (127 * 127);
         lvol = rvol * (u16)track->left / 127;
         rvol = rvol * (u16)track->right / 127;
         pan = tone->pan;
@@ -45,12 +45,12 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
             l = lvol * (127 - pan) / 63;
             r = rvol;
         }
-        pan = selectedPrograms[soundVoices[i].f14].pan;
+        pan = selectedPrograms[soundVoices[i].program].pan;
         if (pan < 64)
             r = r * pan / 63;
         else
             l = l * (127 - pan) / 63;
-        pan = soundVoices[i].fA;
+        pan = soundVoices[i].pan;
         if (pan < 64)
             r = r * pan / 63;
         else

@@ -7112,3 +7112,93 @@ zeros both and enables entry drawing. Both restart `pictureTicks` and
 Each bank holds five 14-byte entries. When `pictureTicks` equals
 `endTick + params[3]`, the dispatcher advances the entry index before
 testing `startTick`. The next effect can therefore start on the same tick.
+
+## Overlay 1 card transfers and file selection
+
+Selecting an account copies its 0x480-byte record into the working
+buffer. The menu restores the file selection from `fileCursor`.
+The card reader uses `readSlot` to scan accounts 0 through 2, then reuses
+it to scan the selected account’s `saveMask`. The reader tests bit 6 on
+its final pass even though there are only six indexed save buffers.
+
+After issuing a read or write, the menu sets `transferPending` and polls
+for an event. Once the event arrives, it closes the file and clears the
+flag. A successful index write leaves `retryCountInitialized` set, so the
+following account write shares the remaining retries. On the account
+creation path the menu passes 6 to the writer, clearing both the working
+account’s `fileCursor` and its `saveMask`.
+
+## Resident CD request counters
+
+The drive calls `CdReadRequest.poll` with the sync status when installed.
+The sync callback passes the response buffer to `advance`. The request's
+`complete` callback records the result for the queue. A result of −2
+sends the command back to submission.
+
+For direct reads, `remaining` counts 32-bit words.
+Each transfer advances `readCursor` by four bytes per word, even when
+the sector number is unexpected. If the recorded `lastSector` is nonzero,
+the retry path moves `startSector` to the following sector and clears
+`lastSector`. It keeps the updated cursor and count.
+
+A stream starts with a sector count. Each XA data sector sets
+`remaining` to `endSector - lastSector`, so zero marks the inclusive
+end. The same update records `lastSectorTick` and revises `deadlineTick`.
+Polling estimates `streamTicks` from sector progress and the time since
+that sample. It can also force `remaining` to zero at the deadline.
+The separate `timeoutCounter` starts at 300 when the read
+or stream enters its waiting state.
+
+In each boot `SoundVoice`, `program` selects the program's volume and
+pan. The program's index byte supplies `toneGroup`. The sequence volume
+setter passes `bank` and `toneGroup` to `_SsVmVSetUp` and looks up tone
+`16 * toneGroup + tone`. It scales the voice's `volume` by the gain at
+`trackGainIndex` and applies the voice's `pan` after tone and program
+pan. Direct key-on computes volume and pan from its stereo arguments
+and stores them in `bootVoiceState`. It leaves the voice's mix fields
+unchanged.
+
+Direct key-on saves the requested `note` and the selected `sample`.
+For a pitched voice, `pitch` holds the value queued for the SPU. Noise
+stores 10 there and sets the noise clock separately. Flush reads the SPU
+envelope into `envelopeLevel`. The driver uses `keyState` values 1 for
+ordinary key-on, 2 for noise and 0 for inactive. Explicit key-off clears
+`keyState`, `pitch` and `sample` together.
+
+## Slot identity and script triggers
+
+A primary binding occupies 0x40 bytes and uses the scene slot as its index.
+A secondary binding occupies 0x28 bytes. Its index is the scene slot minus
+32. Both store the scene object pointer at +0x04. At +0x08 the primary
+binding stores its controller pointer and the secondary binding stores its
+definition pointer.
+
+Both definitions select `kindParams` with byte +0x20. This record supplies
+initial HP and marker settings. In a primary definition, indices +0x22
+and +0x23 select the launcher and gun. In a secondary definition, +0x21
+and +0x23 select the attack and frame sequence. Each of these four optional
+indices gives a null pointer at 0xFF.
+
+Primary `flightParams` supply speed and turn limits. The separate
+`behaviorParams` include vertical bounds and launch timing. Mission
+scripts can replace the primary flight parameters or the secondary
+movement parameters without changing the slot.
+
+| Script | Primary | Secondary | Trigger |
+| --- | --- | --- | --- |
+| `destructionScript` | +0x34 | +0x1C | After marking a primary object as dying or applying secondary destruction |
+| `onScreenScript` | +0x38 | +0x20 | On-screen counter at or above the threshold |
+| `positiveArgOnScreenScript` | +0x3C | +0x24 | Same threshold with a positive scene argument |
+
+The two on-screen checks share a counter and use separate slot flags.
+Both can fire in the same update. The threshold is 90 ticks, or zero
+in mission slot 6. Swapping secondary sequence records leaves the scripts
+and movement parameters with their original slots.
+
+## SPU address units and reads
+
+The DMA address register takes a main memory address. The channel control
+register starts the transfer after the block count and direction have
+been set. A read uses 16 words per block. The separate sound memory
+address conversion uses an eight-byte unit, a shift of three and a mask
+of seven when initialized. Keep these units separate from DMA words.

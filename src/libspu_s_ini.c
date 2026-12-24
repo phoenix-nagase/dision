@@ -18,13 +18,13 @@ extern int _spu_init(int);
 extern void _spu_FsetRXX(int, unsigned int, int);
 
 extern struct SpuReverbState spuReverbState;
-extern int D_8019486C;
-extern int D_80194870;
-extern int D_80194874;
+extern int spuReverbEnabled;
+extern int spuReverbReserved;
+extern int spuReverbStartUnits;
 extern int spuReverbStarts[10];
 extern int spuRequestedTransferMode;
 extern int spuTransferMode;
-extern unsigned int D_80194864;
+extern unsigned int spuKeyOnMask;
 extern volatile int spuRequestMask;
 extern volatile unsigned int spuPendingKeys;
 extern int spuEnvironment;
@@ -44,21 +44,21 @@ void _SpuInit(int hot)
         }
     }
     SpuStart();
-    D_8019486C = 0;
-    D_80194870 = 0;
+    spuReverbEnabled = 0;
+    spuReverbReserved = 0;
     spuReverbState.mode = 0;
     spuReverbState.left = 0;
     spuReverbState.right = 0;
     spuReverbState.f8 = 0;
     spuReverbState.fC = 0;
-    D_80194874 = spuReverbStarts[0];
+    spuReverbStartUnits = spuReverbStarts[0];
     _spu_FsetRXX(0xD1, spuReverbStarts[0], 0);
     spuBlockLimit = 0;
     spuLastBlock = 0;
     spuBlocks = 0;
     spuRequestedTransferMode = 0;
     spuTransferMode = 0;
-    D_80194864 = 0;
+    spuKeyOnMask = 0;
     spuRequestMask = 0;
     spuPendingKeys = 0;
     spuEnvironment = 0;

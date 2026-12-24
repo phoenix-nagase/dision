@@ -49,24 +49,24 @@ typedef struct {
 } StreamQueue;
 
 typedef struct {
-    s32 f0;
-    s32 (*f4)(s32);
-    void (*f8)(s32);
-    void (*fC)(int *);
-    int f10;
-    s32 f14;
-    u32 f18;
-    u8 f1C;
-    u8 f1D;
+    s32 flags;
+    s32 (*poll)(s32);
+    void (*complete)(s32);
+    void (*advance)(int *);
+    int startSector;
+    s32 remaining;
+    u32 readCursor;
+    u8 filterByte0;
+    u8 channel;
     char pad1E[2];
-    s32 f20;
-    s32 f24;
-    s32 f28, f2C;
-    s32 f30;
+    s32 state;
+    s32 lastSector;
+    s32 f28, endSector;
+    s32 timeoutCounter;
     s32 f34;
     char pad38[4];
-    s32 f3C;
-    s32 f40, f44;
+    s32 deadlineTick;
+    s32 streamTicks, lastSectorTick;
     char pad48[8];
 } CdReadRequest;
 
@@ -1016,15 +1016,15 @@ typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; s16 f4[5]; u8 fE; u8 fF; } Unk800BC
 /* One of the records secondaryObjectBindings points to, 0x28 bytes each. */
 typedef struct {
     char pad0[4];
-    Unk800BCE4C *f4;
-    SecondaryObjectDef *f8;
-    Unk800BCF2C *fC;
-    Unk800BCF28 *f10;
-    Unk800BCF30 *f14;
-    Unk800BCF20 *f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
+    Unk800BCE4C *sceneObject;
+    SecondaryObjectDef *definition;
+    Unk800BCF2C *kindParams;
+    Unk800BCF28 *attackParams;
+    Unk800BCF30 *movementParams;
+    Unk800BCF20 *sequenceParams;
+    s32 destructionScript;
+    s32 onScreenScript;
+    s32 positiveArgOnScreenScript;
 } SecondaryObjectBinding;
 
 /* What missionPhaseState points to, 0x40 bytes (initMissionScriptState clears it). */
@@ -1167,20 +1167,20 @@ typedef struct {
 /* One of the records primaryObjectBindings points to, 0x40 bytes each. */
 typedef struct {
     char pad0[4];
-    Unk800BCE4C *f4;
-    ObjectController *f8;
-    PrimaryObjectDef *fC;
-    Unk800BCF2C *f10;
-    Unk800BCF24 *f14;
-    Unk800BCF44 *f18;
-    Unk800BCF38 *f1C;
-    Unk800BCF40 *f20;
+    Unk800BCE4C *sceneObject;
+    ObjectController *controller;
+    PrimaryObjectDef *definition;
+    Unk800BCF2C *kindParams;
+    Unk800BCF24 *flightParams;
+    Unk800BCF44 *behaviorParams;
+    Unk800BCF38 *launcherParams;
+    Unk800BCF40 *gunParams;
     s32 stepIndex;
     u8 stepIds[8];
     MissionObjectStep *activeStep;
-    u8 *f34;
-    s32 f38;
-    s32 f3C;
+    u8 *destructionScript;
+    s32 onScreenScript;
+    s32 positiveArgOnScreenScript;
 } PrimaryObjectBinding;
 
 /* One of the 0x20-byte steps the tables at 0x800C7110 hold. */
