@@ -2412,9 +2412,10 @@ the value 2 in row 6. The adjacent stat panel has its own request at
 
 ## First stage read and title fade
 
-The first-stage loader at 800358F8 clears the two halfwords at offsets
-0x958 and 0x3AC and submits one file. Set the busy flag before submitting
-the read. The callback clears it even when completion is immediate.
+The first-stage loader at 800358F8 clears the stage crash count at +0x958
+and the halfword at +0x3AC, then submits one file. Set the busy flag
+before submitting the read. The callback clears it even when completion
+is immediate.
 
 ### Mission scripts and phase transitions
 
@@ -2458,6 +2459,12 @@ state before dispatch on a host.
 Routes 4 and 9 finish replay and audio cleanup. Route 5 restores the
 stage from replay between those calls, then reads the route and stage
 again before applying the special case for stage 0x36.
+
+In jpn1 stage slot 34, movie command exit 0 selects replay slot 54
+(0x36) with opcode 8 and immediately sets route 5 with opcode 1. Slot
+54 uses archive entry 59. Its only link has type 5 and connects object
+slot 0 to slot 9. This script gives a way to test the transition.
+Whether normal play triggers that exit remains open.
 
 ### Stage movies, streams and fade modes
 
@@ -5261,6 +5268,11 @@ phase 3 advances the wait step and phase 1 restarts the check.
 
 ## Primary object attacks, voices and mission links
 
+`updateObjectForwardSpeed` reads the same flight profile as the steering
+code. Speed modes 0, 1 and 2 select the cruise, maximum and minimum
+speeds at +4, +8 and +0xC respectively. The acceleration limit follows
+at +0x10. The mode selects a target, so the current speed can differ.
+
 `updatePrimaryGun` lets `updatePrimaryLauncher` run when the gun rule
 is absent or the target reaches or exceeds gun range. Inside that range
 the gun counter advances even when the firing angle fails. The launcher
@@ -5278,6 +5290,12 @@ health and releases a type 5 link. During range refresh, an enabled link
 copies the whole range record from a nonzero source. Source zero sets
 only the destination distance to one. An eligible destination uses its
 own threshold when updating counters.
+
+In jpn1 stage slot 38, link 11 connects object 13 to object 2. This
+type 4 link starts disabled. Phase entry script 1 ends with command
+`0x24` enabling it. In every variant of slot 8, object 4 supplies both a
+type 1 link to object 5 and a type 6 link to object 6. These make useful
+checks for activation timing and multiple links sharing a source.
 
 Panel cue requests record use immediately. A second eligible request
 can replace the pending sample and delay before playback. The first
@@ -7502,6 +7520,12 @@ replaces the event count and adds to the crash count. The save
 holds one unsigned byte per mission for each count. The account holds
 the two totals as signed halfwords. The save also holds the accumulated
 mission time in frames, which the screen displays at 30 frames per second.
+
+The player damage check increments `stageCrashCount` before calling
+`beginPlayerCrash`. Both tally paths sign-extend that halfword. The
+normal tally indexes the event and crash arrays by the replay mission.
+When the byte at +0x957 is 1, `initGroundLoadNotices` adds crashes to the
+current mission slot and the total, leaving the event counts alone.
 
 The same screen counts stage entry and option flags equal to 1 across
 64 and 16 bytes. The account packs eight flags per byte. It also packs

@@ -335,7 +335,7 @@ typedef struct {
     s16 menuEntryMode;
     char pad956;
     u8 f957;
-    u16 f958;
+    u16 stageCrashCount;
     u8 f95A;
     char pad95B;
     MenuRecordBlock menuRecordBlock;
@@ -371,6 +371,12 @@ _Static_assert(__builtin_offsetof(GameDisplayState, input.axis[4]) == 0x14C, "ca
 _Static_assert(__builtin_offsetof(GameDisplayState, input.axis[5]) == 0x150, "camera yaw");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x948, "player name");
+_Static_assert(__builtin_offsetof(GameDisplayState, stageCrashCount) == 0x958, "stage crash counter");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.lastDebriefEventCount) == 0xE4C, "last event counts");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.missionCrashes) == 0xF3C, "mission crash counts");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.totalMissionFrames) == 0x102C, "total mission frames");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.totalDebriefEvents) == 0x1030, "total events");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.totalCrashes) == 0x1034, "total crashes");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.saveId) == 0x968, "save identifier");
 _Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock) == 0x95C, "menu record block");
 _Static_assert(__builtin_offsetof(MenuRecordBlock, bestFrames[3]) == 0x1D0, "fourth time row");

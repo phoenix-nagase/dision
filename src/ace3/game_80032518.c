@@ -1526,7 +1526,7 @@ int loadFirstStageFile(void)
         advanceStageEntry();
     gameDisplayState->f957 = 0;
     stage = gameDisplayState->missionSlot;
-    gameDisplayState->f958 = 0;
+    gameDisplayState->stageCrashCount = 0;
     gameDisplayState->f3AC = 0;
     displayScene->streamReadSlot = firstStageFiles[stage];
     t = allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
