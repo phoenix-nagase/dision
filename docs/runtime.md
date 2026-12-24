@@ -7539,3 +7539,30 @@ The left and right SPU reverb values are adjacent halfwords in the same
 state record. In the boot voice manager, the labels for the first voice
 are bases for indexed loads with a 54-byte stride. These aliases describe
 existing storage and do not allocate another array.
+
+## Draw script segment timing
+
+Command 5 selects a 16-byte segment by reference. Each segment specifies
+a transform, a ramp index and an ordering table bucket. The menu advances
+the ramps after drawing the active scripts.
+
+The four interpolating transforms suppress drawing while the ramp is idle
+and leave the cursor unchanged when the ramp is complete. During motion,
+values below `firstPhaseStart` also suppress drawing. Width expansion and
+the two offset transforms finish at `firstPhaseEnd`. The two-stage
+transform switches from width to height at that value. It finishes when
+the ramp reaches `secondPhaseEnd`.
+
+## Overlay 2 menu effects and draw slots
+
+The menu frame links a 256-entry effects ordering table into bucket 15 of
+the menu ordering table. The effects record holds the selected table at
++0x08. Rings and sprites share 64 path angles and positions at +0x80 and
++0x84. The save trails use separate angle and position histories at
++0xF0 and +0xF4.
+
+Each draw command receives its packed operand and a separate 12-byte
+runtime slot. The slot adds X and Y offsets at +0x04 and +0x06 after the
+segment transform. The motion code uses +0x08 for velocity and +0x0A for
+phase. The slot determines which axis moves. For example, slot 1 moves
+horizontally and slot 5 moves vertically in bank 0.

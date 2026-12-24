@@ -2609,7 +2609,7 @@ int finishPictureList(void)
 {
     Ovl2Gs *p = OVL2_GS;
 
-    p->records[0][15].fA = 1;
+    p->records[0][15].phase = 1;
     p->menuChoice = 0;
     p->viewerBank = 6;
     p->menuStep = 0;

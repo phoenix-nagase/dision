@@ -255,7 +255,7 @@ int initOverlay2Scene(void)
     }
     OVL2_GS->f80 = selectMenuStageGroup(OVL2_CX->missionSlot);
     for (k = 0; k < 3; k++) {
-        OVL2_GS->records[k] = (Unk80112DC4_16C *)allocResidentBytes(0x180);
+        OVL2_GS->records[k] = (MenuDrawMotion *)allocResidentBytes(0x180);
         for (i = 0; i < 0x20; i++) {
             OVL2_GS->records[k][i].f0 = 0;
             OVL2_GS->records[k][i].f2 = 0;

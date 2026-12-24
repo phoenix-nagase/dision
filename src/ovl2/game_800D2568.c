@@ -3999,8 +3999,8 @@ void allocateMenuGrid(void)
         g->f19C[j] = 0;
     }
     OVL2_DC0->segment = &OVL2_DC0->initial;
-    OVL2_DC0->segment->fE = 1;
-    OVL2_DC0->segment->fA = 0;
+    OVL2_DC0->segment->orderingTableIndex = 1;
+    OVL2_DC0->segment->transformIndex = 0;
     OVL2_DC0->ramps[0] = (s16 *)allocResidentBytes(0x20);
     OVL2_DC0->ramps[2] = (s16 *)allocResidentBytes(0x20);
     OVL2_DC0->ramps[1] = (s16 *)allocResidentBytes(0x20);
@@ -4021,10 +4021,10 @@ void setDrawSlotMotion(int a, int b, int c, short d, short e, short f)
 {
     Ovl2Gs *gs = OVL2_GS;
 
-    gs->records[a][b].fA = c;
-    gs->records[a][b].f4 = d;
-    gs->records[a][b].f6 = e;
-    gs->records[a][b].f8 = f;
+    gs->records[a][b].phase = c;
+    gs->records[a][b].offsetX = d;
+    gs->records[a][b].offsetY = e;
+    gs->records[a][b].velocity = f;
 }
 
 void initDrawSlotMotion(int a, unsigned int b)
@@ -4065,16 +4065,16 @@ void resetDrawSlotOffset(int a0, int a1)
 
 void reverseDrawSlotMotion(int a, int b)
 {
-    Unk80112DC4_16C *base = OVL2_GS->records[a];
-    short e = base[b].f6;
-    short f = -base[b].f8;
+    MenuDrawMotion *base = OVL2_GS->records[a];
+    short e = base[b].offsetY;
+    short f = -base[b].velocity;
 
-    setDrawSlotMotion(a, b, 2, base[b].f4, e, f);
+    setDrawSlotMotion(a, b, 2, base[b].offsetX, e, f);
 }
 
 int getDrawSlotPhase(int a, int b)
 {
-    return OVL2_GS->records[a][b].fA;
+    return OVL2_GS->records[a][b].phase;
 }
 
 void setDrawSlotOffset(int a0, int a1, short a2, short a3)
@@ -4086,8 +4086,8 @@ int getDrawSlotOffset(int a, int b, unsigned short *out)
 {
     Ovl2Gs *gs = OVL2_GS;
 
-    out[0] = gs->records[a][b].f4;
-    out[1] = gs->records[a][b].f6;
+    out[0] = gs->records[a][b].offsetX;
+    out[1] = gs->records[a][b].offsetY;
     return 1;
 }
 
@@ -4173,18 +4173,18 @@ int expandSegmentWidthThenHeight(void)
 {
     volatile int *p;
     Ovl2Cur v;
-    Ovl2Seg *s, *t, *u;
+    MenuDrawSegment *s, *t, *u;
     Ovl2Cur *pt;
     int h, f, d;
 
     p = menuGridState;
-    s = (Ovl2Seg *)p[0xF];
-    h = ((short *)p[0x14])[s->fC];
-    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->f4 | (s->f6 << 16);
-    ((Ovl2CurW *)&v)->w4 = (unsigned short)((Ovl2Seg *)p[0xF])->f8;
-    t = (Ovl2Seg *)p[0xF];
+    s = (MenuDrawSegment *)p[0xF];
+    h = ((short *)p[0x14])[s->rampIndex];
+    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
+    ((Ovl2CurW *)&v)->w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
-    f = ((short *)p[0x16])[t->fC];
+    f = ((short *)p[0x16])[t->rampIndex];
     if (f == 0) {
         return 0;
     }
@@ -4196,7 +4196,7 @@ int expandSegmentWidthThenHeight(void)
     }
     if (h < (short)v.f2) {
         pt->f0 = t->f0 + (pt->f0 - t->f0) * (h - v.f0) / ((short)v.f2 - v.f0);
-        u = (Ovl2Seg *)p[0xF];
+        u = (MenuDrawSegment *)p[0xF];
         d = pt->f2 - u->f2;
         pt->f2 = u->f2 + d / abs(d);
         pt->f4 = pt->f4 * (h - v.f0) / ((short)v.f2 - v.f0);
@@ -4223,18 +4223,18 @@ int expandSegmentWidth(void)
 {
     volatile int *p;
     Ovl2Cur v;
-    Ovl2Seg *s, *t;
+    MenuDrawSegment *s, *t;
     Ovl2Cur *pt;
     int h, f;
 
     p = menuGridState;
-    s = (Ovl2Seg *)p[0xF];
-    h = ((short *)p[0x14])[s->fC];
-    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->f4 | (s->f6 << 16);
-    ((Ovl2CurW *)&v)->w4 = (unsigned short)((Ovl2Seg *)p[0xF])->f8;
-    t = (Ovl2Seg *)p[0xF];
+    s = (MenuDrawSegment *)p[0xF];
+    h = ((short *)p[0x14])[s->rampIndex];
+    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
+    ((Ovl2CurW *)&v)->w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
-    f = ((short *)p[0x16])[t->fC];
+    f = ((short *)p[0x16])[t->rampIndex];
     if (f == 0) {
         return 0;
     }
@@ -4256,18 +4256,18 @@ int offsetSegmentLinear(void)
 {
     volatile int *p;
     Ovl2Cur v;
-    Ovl2Seg *s, *t;
+    MenuDrawSegment *s, *t;
     Ovl2Cur *pt;
     int h, f;
 
     p = menuGridState;
-    s = (Ovl2Seg *)p[0xF];
-    h = ((short *)p[0x14])[s->fC];
-    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->f4 | (s->f6 << 16);
-    ((Ovl2CurW *)&v)->w4 = (unsigned short)((Ovl2Seg *)p[0xF])->f8;
-    t = (Ovl2Seg *)p[0xF];
+    s = (MenuDrawSegment *)p[0xF];
+    h = ((short *)p[0x14])[s->rampIndex];
+    ((Ovl2CurW *)&v)->w0 = (unsigned short)s->firstPhaseStart | (s->firstPhaseEnd << 16);
+    ((Ovl2CurW *)&v)->w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
-    f = ((short *)p[0x16])[t->fC];
+    f = ((short *)p[0x16])[t->rampIndex];
     if (f == 0) {
         return 0;
     }
@@ -4279,7 +4279,7 @@ int offsetSegmentLinear(void)
     }
     if (h < (short)v.f2) {
         pt->f0 += t->f0 * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
-        pt->f2 += ((Ovl2Seg *)p[0xF])->f2 * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
+        pt->f2 += ((MenuDrawSegment *)p[0xF])->f2 * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
         return 1;
     }
     return 1;
@@ -4289,18 +4289,18 @@ int offsetSegmentQuadratic(void)
 {
     volatile int *p;
     union { Ovl2Cur cur; Ovl2CurW words; } v;
-    Ovl2Seg *s, *t;
+    MenuDrawSegment *s, *t;
     Ovl2Cur *pt;
     int h, f, remaining, span;
 
     p = menuGridState;
-    s = (Ovl2Seg *)p[0xF];
-    h = ((short *)p[0x14])[s->fC];
-    v.words.w0 = (unsigned short)s->f4 | ((u32)s->f6 << 16);
-    v.words.w4 = (unsigned short)((Ovl2Seg *)p[0xF])->f8;
-    t = (Ovl2Seg *)p[0xF];
+    s = (MenuDrawSegment *)p[0xF];
+    h = ((short *)p[0x14])[s->rampIndex];
+    v.words.w0 = (unsigned short)s->firstPhaseStart | ((u32)s->firstPhaseEnd << 16);
+    v.words.w4 = (unsigned short)((MenuDrawSegment *)p[0xF])->secondPhaseEnd;
+    t = (MenuDrawSegment *)p[0xF];
     pt = drawScriptCursor;
-    f = ((short *)p[0x16])[t->fC];
+    f = ((short *)p[0x16])[t->rampIndex];
     if (f == 0) {
         return 0;
     }
@@ -4316,13 +4316,13 @@ int offsetSegmentQuadratic(void)
         remaining *= remaining;
         span *= span;
         pt->f0 += t->f0 * remaining / span;
-        pt->f2 += ((Ovl2Seg *)p[0xF])->f2 * remaining / span;
+        pt->f2 += ((MenuDrawSegment *)p[0xF])->f2 * remaining / span;
         return 1;
     }
     return 1;
 }
 
-void *emitDrawScriptTile(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *emitDrawScriptTile(void *command, u_long *ot, MenuDrawMotion *record)
 {
     TILE *q;
     Ovl2PrimSrcG *r = command;
@@ -4337,10 +4337,10 @@ void *emitDrawScriptTile(void *command, u_long *ot, Unk80112DC4_16C *record)
     menuGridState[1] = (int)(q + 1);
     ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
     ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->x1 | ((u32)r->y1 << 16);
-    if (segmentTransforms[((Ovl2Seg *)menuGridState[0xF])->fA]() == 0) {
+    if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
-    *(int *)&q->x0 = ((drawScriptCursor->f0 + record->f4) & 0xFFFF) | ((u32)(drawScriptCursor->f2 + (s16)record->f6) << 16);
+    *(int *)&q->x0 = ((drawScriptCursor->f0 + record->offsetX) & 0xFFFF) | ((u32)(drawScriptCursor->f2 + (s16)record->offsetY) << 16);
     *(int *)&q->w = (unsigned short)drawScriptCursor->f4 | ((u32)drawScriptCursor->f6 << 16);
     t = r->r | (r->g << 8) | (r->b << 16);
     setlen(q, 3);
@@ -4348,12 +4348,12 @@ void *emitDrawScriptTile(void *command, u_long *ot, Unk80112DC4_16C *record)
     setcode(q, 0x60);
     setSemiTrans(q, r->abe);
     p = menuGridState;
-    *(u_long *)q = ot[((Ovl2Seg *)p[0xF])->fE] | 0x03000000;
-    ot[((Ovl2Seg *)p[0xF])->fE] = (u_long)q << 8 >> 8;
+    *(u_long *)q = ot[((MenuDrawSegment *)p[0xF])->orderingTableIndex] | 0x03000000;
+    ot[((MenuDrawSegment *)p[0xF])->orderingTableIndex] = (u_long)q << 8 >> 8;
     return command;
 }
 
-void *emitDrawScriptSprite(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *emitDrawScriptSprite(void *command, u_long *ot, MenuDrawMotion *record)
 {
     SPRT *q;
     Ovl2SprSrcG *r = command;
@@ -4368,10 +4368,10 @@ void *emitDrawScriptSprite(void *command, u_long *ot, Unk80112DC4_16C *record)
     menuGridState[1] = (int)(q + 1);
     ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
     ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->w | ((u32)r->h << 16);
-    if (segmentTransforms[((Ovl2Seg *)menuGridState[0xF])->fA]() == 0) {
+    if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
-    *(int *)&q->x0 = ((drawScriptCursor->f0 + record->f4) & 0xFFFF) | ((u32)(drawScriptCursor->f2 + (s16)record->f6) << 16);
+    *(int *)&q->x0 = ((drawScriptCursor->f0 + record->offsetX) & 0xFFFF) | ((u32)(drawScriptCursor->f2 + (s16)record->offsetY) << 16);
     *(int *)&q->w = (((u32)r->w << 2) & 0xFFFF) | ((u32)r->h << 16);
     *(int *)&q->u0 = ((u32)(r->fC % 64) << 2) | ((u32)(r->fE % 256) << 8)
         | (((u32)r->fA << 6 | ((r->f8 >> 4) & 0x3F)) << 16);
@@ -4381,12 +4381,12 @@ void *emitDrawScriptSprite(void *command, u_long *ot, Unk80112DC4_16C *record)
     setcode(q, 0x64);
     setSemiTrans(q, r->abe);
     p = menuGridState;
-    *(u_long *)q = ot[((Ovl2Seg *)p[0xF])->fE] | 0x04000000;
-    ot[((Ovl2Seg *)p[0xF])->fE] = (u_long)q << 8 >> 8;
+    *(u_long *)q = ot[((MenuDrawSegment *)p[0xF])->orderingTableIndex] | 0x04000000;
+    ot[((MenuDrawSegment *)p[0xF])->orderingTableIndex] = (u_long)q << 8 >> 8;
     return command;
 }
 
-void *emitDrawModeCommand(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *emitDrawModeCommand(void *command, u_long *ot, MenuDrawMotion *record)
 {
     DR_MODE *prim;
     int page;
@@ -4407,7 +4407,7 @@ void *emitDrawModeCommand(void *command, u_long *ot, Unk80112DC4_16C *record)
     page = bits | ((short)(page & 0x200) << 2);
     SetDrawMode(prim, 0, 0, page, 0);
     ctx = menuGridState;
-    addPrim(&ot[((Ovl2Seg *)ctx[15])->fE], prim);
+    addPrim(&ot[((MenuDrawSegment *)ctx[15])->orderingTableIndex], prim);
     return command;
 }
 
@@ -4430,7 +4430,7 @@ _Static_assert(sizeof(Ovl2SprSrcF) == 0x20, "scaled quad operand");
 _Static_assert(__builtin_offsetof(Ovl2SprSrcF, textureMode) == 0x1E, "texture mode");
 #endif
 
-void *emitDrawScriptScaledQuad(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *emitDrawScriptScaledQuad(void *command, u_long *ot, MenuDrawMotion *record)
 {
     POLY_FT4 *q;
     Ovl2SprSrcF *r = command;
@@ -4459,7 +4459,7 @@ void *emitDrawScriptScaledQuad(void *command, u_long *ot, Unk80112DC4_16C *recor
         abe = r->abe;
     ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
     ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->drawWidth | ((u32)r->drawHeight << 16);
-    if (segmentTransforms[((Ovl2Seg *)menuGridState[0xF])->fA]() == 0) {
+    if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
 
@@ -4507,32 +4507,32 @@ void *emitDrawScriptScaledQuad(void *command, u_long *ot, Unk80112DC4_16C *recor
     *(int *)&q->u2 = u | ((u32)(v + h) << 8);
     *(int *)&q->u3 = (u + w) | ((u32)(v + h) << 8);
 
-    *(int *)&q->x0 = ((u32)(drawScriptCursor->f2 + (s16)record->f6) << 16) | ((drawScriptCursor->f0 + record->f4) & 0xFFFF);
-    *(int *)&q->x1 = ((u32)(drawScriptCursor->f2 + (s16)record->f6) << 16) | ((drawScriptCursor->f0 + record->f4 + drawScriptCursor->f4) & 0xFFFF);
-    *(int *)&q->x2 = ((u32)(drawScriptCursor->f2 + (s16)record->f6 + drawScriptCursor->f6) << 16) | ((drawScriptCursor->f0 + record->f4) & 0xFFFF);
-    *(int *)&q->x3 = ((u32)(drawScriptCursor->f2 + (s16)record->f6 + drawScriptCursor->f6) << 16) | ((drawScriptCursor->f0 + record->f4 + drawScriptCursor->f4) & 0xFFFF);
+    *(int *)&q->x0 = ((u32)(drawScriptCursor->f2 + (s16)record->offsetY) << 16) | ((drawScriptCursor->f0 + record->offsetX) & 0xFFFF);
+    *(int *)&q->x1 = ((u32)(drawScriptCursor->f2 + (s16)record->offsetY) << 16) | ((drawScriptCursor->f0 + record->offsetX + drawScriptCursor->f4) & 0xFFFF);
+    *(int *)&q->x2 = ((u32)(drawScriptCursor->f2 + (s16)record->offsetY + drawScriptCursor->f6) << 16) | ((drawScriptCursor->f0 + record->offsetX) & 0xFFFF);
+    *(int *)&q->x3 = ((u32)(drawScriptCursor->f2 + (s16)record->offsetY + drawScriptCursor->f6) << 16) | ((drawScriptCursor->f0 + record->offsetX + drawScriptCursor->f4) & 0xFFFF);
     p = menuGridState;
-    *(u_long *)q = ot[((Ovl2Seg *)p[0xF])->fE] | 0x09000000;
-    ot[((Ovl2Seg *)p[0xF])->fE] = (u_long)q << 8 >> 8;
+    *(u_long *)q = ot[((MenuDrawSegment *)p[0xF])->orderingTableIndex] | 0x09000000;
+    ot[((MenuDrawSegment *)p[0xF])->orderingTableIndex] = (u_long)q << 8 >> 8;
     return command;
 }
 
-void *skipDrawScriptOperand16(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *skipDrawScriptOperand16(void *command, u_long *ot, MenuDrawMotion *record)
 {
     int pad[6]; /* FAKE(pad): frame size; no instruction touches it */
     (void)pad; /* FAKE(expr): the cast uses the local so it is kept */
     return (char *)command + 16;
 }
 
-void *selectDrawScriptSegment(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *selectDrawScriptSegment(void *command, u_long *ot, MenuDrawMotion *record)
 {
-    Ovl2Seg *segment = command;
+    MenuDrawSegment *segment = command;
 
     ((MenuGridPrefix *)menuGridState)->segment = segment;
     return segment + 1;
 }
 
-void *emitDrawScriptLine(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *emitDrawScriptLine(void *command, u_long *ot, MenuDrawMotion *record)
 {
     LINE_F2 *q;
     Ovl2PrimSrcG *r = command;
@@ -4546,19 +4546,19 @@ void *emitDrawScriptLine(void *command, u_long *ot, Unk80112DC4_16C *record)
     menuGridState[1] = (int)(q + 1);
     ((Ovl2CurW *)drawScriptCursor)->w0 = (unsigned short)r->x0 | ((u32)r->y0 << 16);
     ((Ovl2CurW *)drawScriptCursor)->w4 = (unsigned short)r->x1 | ((u32)r->y1 << 16);
-    if (segmentTransforms[((Ovl2Seg *)menuGridState[0xF])->fA]() == 0) {
+    if (segmentTransforms[((MenuDrawSegment *)menuGridState[0xF])->transformIndex]() == 0) {
         return command;
     }
-    q->x0 = drawScriptCursor->f0 + record->f4;
-    q->y0 = drawScriptCursor->f2 + (s16)record->f6;
-    q->x1 = drawScriptCursor->f4 + record->f4;
-    q->y1 = drawScriptCursor->f6 + (s16)record->f6;
+    q->x0 = drawScriptCursor->f0 + record->offsetX;
+    q->y0 = drawScriptCursor->f2 + (s16)record->offsetY;
+    q->x1 = drawScriptCursor->f4 + record->offsetX;
+    q->y1 = drawScriptCursor->f6 + (s16)record->offsetY;
     t = r->r | (r->g << 8) | (r->b << 16);
     setlen(q, 3);
     *(int *)&q->r0 = t;
     setcode(q, 0x40);
     setSemiTrans(q, r->abe);
-    addPrim(&ot[((Ovl2Seg *)menuGridState[0xF])->fE], q);
+    addPrim(&ot[((MenuDrawSegment *)menuGridState[0xF])->orderingTableIndex], q);
     return command;
 }
 
@@ -4567,42 +4567,42 @@ void drawBank0Slot0MotionNoOp(int unused) {
 
 int stepDrawSlot1HorizontalMotion(int a)
 {
-    Unk80112DC4_16C *r;
-    Unk80112DC4_16C *r2;
+    MenuDrawMotion *r;
+    MenuDrawMotion *r2;
     int t;
     int *base = menuGraphics;
 
-    r = (Unk80112DC4_16C *)(a * 12 + base[0x16C / 4]);
-    switch (r->fA) {
+    r = (MenuDrawMotion *)(a * 12 + base[0x16C / 4]);
+    switch (r->phase) {
     case 0:
         t = base[0x1A4 / 4];
         if (t > 0) {
             if (t < 0x1B) {
-                r->f4 += r->f8;
-                r2 = (Unk80112DC4_16C *)(a * 12 + menuGraphics[0x16C / 4]);
-                if ((short)r2->f8 > 0)
-                    r2->f8 -= 1;
+                r->offsetX += r->velocity;
+                r2 = (MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]);
+                if ((short)r2->velocity > 0)
+                    r2->velocity -= 1;
             } else if (t < 0x1D) {
-                r->f4 += 3;
+                r->offsetX += 3;
             } else if (t < 0x1F) {
                 if (t == 0x1D)
                     playGameSample(0x5C);
-                ((Unk80112DC4_16C *)(a * 12 + menuGraphics[0x16C / 4]))->f4 -= 1;
+                ((MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]))->offsetX -= 1;
             } else {
-                r->f8 = 0;
-                ((Unk80112DC4_16C *)(a * 12 + base[0x16C / 4]))->fA = 1;
+                r->velocity = 0;
+                ((MenuDrawMotion *)(a * 12 + base[0x16C / 4]))->phase = 1;
             }
         }
         break;
     case 1:
         break;
     case 2:
-        r->f4 -= r->f8;
-        r2 = (Unk80112DC4_16C *)(a * 12 + menuGraphics[0x16C / 4]);
-        if (r2->f4 >= -0x13F)
-            r2->f8 += 2;
+        r->offsetX -= r->velocity;
+        r2 = (MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]);
+        if (r2->offsetX >= -0x13F)
+            r2->velocity += 2;
         else
-            r2->fA = 3;
+            r2->phase = 3;
         break;
     }
 }
@@ -4610,28 +4610,28 @@ int stepDrawSlot1HorizontalMotion(int a)
 /* PROTO: the result register stays live for delay slots. Callers ignore it. */
 int stepMenuRecord5(int a)
 {
-    Unk80112DC4_16C *r;
+    MenuDrawMotion *r;
     int t;
     Ovl2Gs *base = OVL2_GS;
 
-    r = (Unk80112DC4_16C *)(a * sizeof(*r) + (unsigned long)base->records[0]);
-    switch (r->fA) {
+    r = (MenuDrawMotion *)(a * sizeof(*r) + (unsigned long)base->records[0]);
+    switch (r->phase) {
     case 0:
         if (base->f1A4 == 0x2B)
             playGameSample(0x5C);
         base = OVL2_GS;
         t = base->f1A4;
         if (t < 0x1F) {
-            base->records[0][a].f6 += base->records[0][a].f8;
-            if ((short)base->records[0][a].f8 > 0)
-                base->records[0][a].f8 -= 1;
+            base->records[0][a].offsetY += base->records[0][a].velocity;
+            if ((short)base->records[0][a].velocity > 0)
+                base->records[0][a].velocity -= 1;
         } else if (t < 0x21) {
-            base->records[0][a].f6 += 8;
+            base->records[0][a].offsetY += 8;
         } else if (t < 0x23) {
-            base->records[0][a].f6 -= 4;
+            base->records[0][a].offsetY -= 4;
         } else {
-            base->records[0][a].fA = 1;
-            *(short *)&base->records[0][7].f8 = -0x2C;
+            base->records[0][a].phase = 1;
+            *(short *)&base->records[0][7].velocity = -0x2C;
         }
         if (OVL2_GS->f1A4 == 0x21)
             playGameSample(0x5C);
@@ -4643,11 +4643,11 @@ int stepMenuRecord5(int a)
             base->f1A4 = t + 1;
         break;
     case 2:
-        r->f6 += r->f8;
-        if ((short)base->records[0][a].f6 >= -0x1DF)
-            base->records[0][a].f8 -= 2;
+        r->offsetY += r->velocity;
+        if ((short)base->records[0][a].offsetY >= -0x1DF)
+            base->records[0][a].velocity -= 2;
         else
-            base->records[0][a].fA = 3;
+            base->records[0][a].phase = 3;
         if (OVL2_GS->f1A4 > 0)
             OVL2_GS->f1A4--;
         break;
@@ -4656,45 +4656,45 @@ int stepMenuRecord5(int a)
 
 void stepDrawSlot7VerticalMotion(int a)
 {
-    Unk80112DC4_16C *r;
-    Unk80112DC4_16C *r2;
-    Unk80112DC4_16C *r3;
+    MenuDrawMotion *r;
+    MenuDrawMotion *r2;
+    MenuDrawMotion *r3;
     int t;
     int *base = menuGraphics;
 
 
-    r = (Unk80112DC4_16C *)(a * 12 + base[0x16C / 4]);
-    switch (r->fA) {
+    r = (MenuDrawMotion *)(a * 12 + base[0x16C / 4]);
+    switch (r->phase) {
     case 0:
         t = *(short *)(menuGraphics[0x16C / 4] + 0x46);
         if (t == 1) {
-            r->f6 += r->f8;
-            r2 = (Unk80112DC4_16C *)(a * 12 + menuGraphics[0x16C / 4]);
-            if ((short)r2->f6 < 0)
-                r2->f6 = 0;
-            r3 = (Unk80112DC4_16C *)(a * 12 + menuGraphics[0x16C / 4]);
-            if ((short)r3->f8 < 0)
-                r3->f8 += 2;
+            r->offsetY += r->velocity;
+            r2 = (MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]);
+            if ((short)r2->offsetY < 0)
+                r2->offsetY = 0;
+            r3 = (MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]);
+            if ((short)r3->velocity < 0)
+                r3->velocity += 2;
             else
-                r3->fA = t;
+                r3->phase = t;
         }
         break;
     case 1:
-        if ((short)r->f6 < 0)
-            r->f6 = 0;
+        if ((short)r->offsetY < 0)
+            r->offsetY = 0;
         break;
     case 2:
-        r->f6 += r->f8;
-        r2 = (Unk80112DC4_16C *)(a * 12 + menuGraphics[0x16C / 4]);
-        if ((short)r2->f6 < 0x1E0)
-            r2->f8 += 4;
+        r->offsetY += r->velocity;
+        r2 = (MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]);
+        if ((short)r2->offsetY < 0x1E0)
+            r2->velocity += 4;
         else
-            r2->fA = 3;
+            r2->phase = 3;
         break;
     }
 }
 
-#define REC_E08D4(a, b) ((Unk80112DC4_16C *)((a) * 12 + (b)[0x16C / 4]))
+#define REC_E08D4(a, b) ((MenuDrawMotion *)((a) * 12 + (b)[0x16C / 4]))
 #define PAD_HELD_E08D4 (*(u32 *)(gameDisplayState + 0x128))
 #define PAD_TRIG_E08D4 (*(u32 *)(gameDisplayState + 0x12C))
 
@@ -4712,125 +4712,125 @@ int stepBank0DrawSlotMotion(int a)
         stepMenuRecord5(a);
         break;
     case 11: {
-        Unk80112DC4_16C *r;
-        Unk80112DC4_16C *r2;
-        Unk80112DC4_16C *r3;
+        MenuDrawMotion *r;
+        MenuDrawMotion *r2;
+        MenuDrawMotion *r3;
         int *base = menuGraphics;
 
         r = REC_E08D4(a, base);
-        switch (r->fA) {
+        switch (r->phase) {
         case 0:
-            r->f4 += r->f8;
+            r->offsetX += r->velocity;
             r = REC_E08D4(a, base);
-            if ((short)r->f8 < 0)
-                r->f8 += 1;
+            if ((short)r->velocity < 0)
+                r->velocity += 1;
             r3 = REC_E08D4(a, menuGraphics);
-            if ((short)r3->f8 == 0)
-                r3->fA = 1;
+            if ((short)r3->velocity == 0)
+                r3->phase = 1;
             break;
         case 1:
             break;
         case 2:
-            r->f4 += r->f8;
-            REC_E08D4(a, base)->f8 += 1;
+            r->offsetX += r->velocity;
+            REC_E08D4(a, base)->velocity += 1;
             r2 = REC_E08D4(a, base);
-            if ((short)r2->f8 >= 0x1A)
-                r2->fA = 3;
+            if ((short)r2->velocity >= 0x1A)
+                r2->phase = 3;
             break;
         }
         break;
     }
     case 12: {
-        Unk80112DC4_16C *r;
-        Unk80112DC4_16C *r2;
-        Unk80112DC4_16C *r3;
-        Unk80112DC4_16C *r4;
-        Unk80112DC4_16C *r5;
+        MenuDrawMotion *r;
+        MenuDrawMotion *r2;
+        MenuDrawMotion *r3;
+        MenuDrawMotion *r4;
+        MenuDrawMotion *r5;
         int *base = menuGraphics;
 
         r = REC_E08D4(a, base);
-        switch (r->fA) {
+        switch (r->phase) {
         case 0:
-            r->f4 += r->f8;
+            r->offsetX += r->velocity;
             r = REC_E08D4(a, base);
-            if ((short)r->f8 > 0)
-                r->f8 -= 1;
+            if ((short)r->velocity > 0)
+                r->velocity -= 1;
             r3 = REC_E08D4(a, menuGraphics);
-            if ((short)r3->f8 == 0)
-                r3->fA = 1;
+            if ((short)r3->velocity == 0)
+                r3->phase = 1;
             if ((PAD_HELD_E08D4 & 8) && (PAD_TRIG_E08D4 & 8)) {
                 r4 = REC_E08D4(a, menuGraphics);
-                r4->f8 = -r4->f8;
-                REC_E08D4(a, menuGraphics)->fA = 2;
+                r4->velocity = -r4->velocity;
+                REC_E08D4(a, menuGraphics)->phase = 2;
             }
             if ((PAD_HELD_E08D4 & 4) && (PAD_TRIG_E08D4 & 4)) {
                 r5 = REC_E08D4(a, menuGraphics);
-                r5->f8 = -r5->f8;
-                REC_E08D4(a, menuGraphics)->fA = 2;
+                r5->velocity = -r5->velocity;
+                REC_E08D4(a, menuGraphics)->phase = 2;
             }
             break;
         case 1:
             break;
         case 2:
-            r->f4 += r->f8;
-            REC_E08D4(a, base)->f8 -= 1;
+            r->offsetX += r->velocity;
+            REC_E08D4(a, base)->velocity -= 1;
             r2 = REC_E08D4(a, base);
-            if ((short)r2->f8 < -0x18)
-                r2->fA = 3;
+            if ((short)r2->velocity < -0x18)
+                r2->phase = 3;
             break;
         }
         break;
     }
     case 13: {
-        Unk80112DC4_16C *r;
-        Unk80112DC4_16C *r2;
-        Unk80112DC4_16C *r3;
+        MenuDrawMotion *r;
+        MenuDrawMotion *r2;
+        MenuDrawMotion *r3;
         int *base = menuGraphics;
 
         r = REC_E08D4(a, base);
-        switch (r->fA) {
+        switch (r->phase) {
         case 0:
-            r->f4 += r->f8;
+            r->offsetX += r->velocity;
             r = REC_E08D4(a, base);
-            if ((short)r->f8 < 0)
-                r->f8 += 1;
+            if ((short)r->velocity < 0)
+                r->velocity += 1;
             r3 = REC_E08D4(a, menuGraphics);
-            if ((short)r3->f8 == 0)
-                r3->fA = 1;
+            if ((short)r3->velocity == 0)
+                r3->phase = 1;
             break;
         case 1:
             break;
         case 2:
-            r->f4 += r->f8;
-            REC_E08D4(a, base)->f8 += 1;
+            r->offsetX += r->velocity;
+            REC_E08D4(a, base)->velocity += 1;
             break;
         }
         break;
     }
     case 14: {
-        Unk80112DC4_16C *r;
-        Unk80112DC4_16C *r2;
+        MenuDrawMotion *r;
+        MenuDrawMotion *r2;
         int *base = menuGraphics;
 
         r = REC_E08D4(a, base);
-        switch (r->fA) {
+        switch (r->phase) {
         case 0:
-            r->f6 += r->f8;
+            r->offsetY += r->velocity;
             r2 = REC_E08D4(a, base);
-            if ((short)r2->f8 > 0)
-                r2->f8 -= 1;
+            if ((short)r2->velocity > 0)
+                r2->velocity -= 1;
             else
-                r2->fA = 1;
+                r2->phase = 1;
             break;
         case 1:
             break;
         case 2:
-            r->f6 += r->f8;
+            r->offsetY += r->velocity;
             r2 = REC_E08D4(a, base);
-            if ((short)r2->f8 >= -0x18)
-                r2->f8 -= 1;
+            if ((short)r2->velocity >= -0x18)
+                r2->velocity -= 1;
             else
-                r2->fA = 3;
+                r2->phase = 3;
             break;
         }
         break;
@@ -4839,40 +4839,40 @@ int stepBank0DrawSlotMotion(int a)
         stepDrawSlot7VerticalMotion(a);
         break;
     case 15: {
-        Unk80112DC4_16C *r;
-        Unk80112DC4_16C *r2;
+        MenuDrawMotion *r;
+        MenuDrawMotion *r2;
         int t;
         int *base = menuGraphics;
 
         r = REC_E08D4(a, base);
-        switch (r->fA) {
+        switch (r->phase) {
         case 0:
             t = base[0x1A4 / 4];
             if (t < 0x21) {
-                r->f6 += r->f8;
+                r->offsetY += r->velocity;
                 r2 = REC_E08D4(a, base);
-                if ((short)r2->f8 < 0)
-                    r2->f8 += 1;
+                if ((short)r2->velocity < 0)
+                    r2->velocity += 1;
             } else if (t < 0x24) {
-                r->f6 -= 8;
+                r->offsetY -= 8;
             } else if (t < 0x26) {
                 if (t == 0x24)
                     playGameSample(0x5C);
-                REC_E08D4(a, menuGraphics)->f6 += 4;
+                REC_E08D4(a, menuGraphics)->offsetY += 4;
             } else {
-                r->fA = 1;
+                r->phase = 1;
             }
             menuGraphics[0x1A4 / 4]++;
             break;
         case 1:
             break;
         case 2:
-            r->f6 += r->f8;
+            r->offsetY += r->velocity;
             r2 = REC_E08D4(a, base);
-            if ((short)r2->f6 < 0x1E0)
-                r2->f8 += 2;
+            if ((short)r2->offsetY < 0x1E0)
+                r2->velocity += 2;
             else
-                r2->fA = 3;
+                r2->phase = 3;
             if (menuGraphics[0x1A4 / 4] > 0)
                 menuGraphics[0x1A4 / 4]--;
             break;
@@ -5092,11 +5092,11 @@ void drawMenuGrid(void)
     cursor->g0 = brightness;
     cursor->b0 = brightness;
     gs = OVL2_GS;
-    addPrim(&((u_long *)gs->activeOrderingTable)[((MenuGridPrefix *)menuGridState)->segment->fE], cursor);
+    addPrim(&((u_long *)gs->activeOrderingTable)[((MenuGridPrefix *)menuGridState)->segment->orderingTableIndex], cursor);
 
     timer = MENU_GRID->timer;
     cell = MENU_GRID->cells[OVL2_CX->displayBufferIndex];
-    ot = (u_long *)gs->activeOrderingTable + ((MenuGridPrefix *)menuGridState)->segment->fE;
+    ot = (u_long *)gs->activeOrderingTable + ((MenuGridPrefix *)menuGridState)->segment->orderingTableIndex;
     for (i = 0; i < 32; i++) {
         mask = menuGridMasks[i];
         active = MENU_GRID->active[i];
@@ -5397,19 +5397,19 @@ void drawMenuGridScanEffect(void)
     int i;
     int x;
     int r;
-    Unk80112DC4_16C *rec;
+    MenuDrawMotion *rec;
 
     emitMenuGridBlendMode(0);
-    drawMenuTile((short)((u16)OVL2_GS->records[0][1].f4 + 0xE),
-                  (short)(menuGridState[0x18] % 156 + (OVL2_GS->records[0][1].f6 + 0xFC)),
+    drawMenuTile((short)((u16)OVL2_GS->records[0][1].offsetX + 0xE),
+                  (short)(menuGridState[0x18] % 156 + (OVL2_GS->records[0][1].offsetY + 0xFC)),
                   0x80, 4, 1);
     emitMenuGridBlendMode(3);
     menuGridState[0x18] += 1;
     for (i = 0; i < 0x14; i++) {
         r = func_800ADD48();
         rec = OVL2_GS->records[0];
-        x = (short)((u16)rec[1].f4 + (unsigned)(r % 128 + 14));
-        drawMenuTile(x, (short)(OVL2_GS->records[0][1].f6 + func_800ADD48() % 156 + 0xFC), 1, 2, 1);
+        x = (short)((u16)rec[1].offsetX + (unsigned)(r % 128 + 14));
+        drawMenuTile(x, (short)(OVL2_GS->records[0][1].offsetY + func_800ADD48() % 156 + 0xFC), 1, 2, 1);
     }
     emitMenuGridBlendMode(2);
     expandMenuGrid();
@@ -5421,17 +5421,17 @@ void drawMenuGridScanEffect(void)
 _Static_assert(__builtin_offsetof(Ovl2Gs, scripts) == 0x160, "script banks");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "slot records");
 _Static_assert(__builtin_offsetof(Ovl2Gs, activeSlots) == 0x178, "active masks");
-_Static_assert(sizeof(Unk80112DC4_16C) == 12, "slot stride");
-_Static_assert(__builtin_offsetof(Unk80112DC4_16C, f4) == 4, "slot x");
-_Static_assert(__builtin_offsetof(Unk80112DC4_16C, f6) == 6, "slot y");
+_Static_assert(sizeof(MenuDrawMotion) == 12, "slot stride");
+_Static_assert(__builtin_offsetof(MenuDrawMotion, offsetX) == 4, "slot x");
+_Static_assert(__builtin_offsetof(MenuDrawMotion, offsetY) == 6, "slot y");
 _Static_assert(__builtin_offsetof(MenuGridPrefix, segment) == 0x3C, "current segment");
-_Static_assert(sizeof(Ovl2Seg) == 16, "segment operand");
+_Static_assert(sizeof(MenuDrawSegment) == 16, "segment operand");
 _Static_assert(sizeof(Ovl2PrimSrcG) == 20, "tile and line operand");
 _Static_assert(sizeof(Ovl2SprSrcG) == 28, "sprite operand");
 #endif
 
 /* Command handlers advance past their own variable-length operands. */
-typedef void *(*Ovl2CommandHandler)(void *, u_long *, Unk80112DC4_16C *);
+typedef void *(*Ovl2CommandHandler)(void *, u_long *, MenuDrawMotion *);
 Ovl2CommandHandler ovl2Commands[7] = {
     emitDrawScriptTile, emitDrawScriptSprite, emitDrawModeCommand, emitDrawScriptScaledQuad,
     skipDrawScriptOperand16, selectDrawScriptSegment, emitDrawScriptLine
