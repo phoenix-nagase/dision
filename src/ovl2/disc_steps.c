@@ -16,5 +16,5 @@ u8 stageDiscMask[60] = {
 DiscCheck *discCheck = &discCheckState;
 
 int (*discCheckSteps[4])(void *) = {
-    func_800FEF08, func_800FEF24, func_800FF098, func_800FF0BC
+    resetDiscCheck, checkRecordStageDisc, waitForDiscCheckStop, retryDiscCheckWhenBusy
 };

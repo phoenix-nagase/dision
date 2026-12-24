@@ -41,7 +41,10 @@ class TrackerTest(unittest.TestCase):
             self.assertEqual(data[program + "/cd_state"], 30)
             self.assertEqual(bss[program + "/gpu_clear"], 36)
             self.assertEqual(bss[program + "/gpu_restore"], 16)
-        self.assertEqual(cats["nonasset"]["total_data"], 488732)
+        # The 61 record faction indices end at 0x8010A505. The linker
+        # aligns the control maps to 0x8010A508 outside either object.
+        self.assertEqual(data["ovl2/record_labels"], 288 + 61)
+        self.assertEqual(cats["nonasset"]["total_data"], 488729)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])

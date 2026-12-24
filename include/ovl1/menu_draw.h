@@ -5,8 +5,8 @@
 
 extern u8 menuGlyphWidths3[96];
 extern u8 menuGlyphWidths4[96];
-extern Unk800DD910 *D_800DD910;
-extern s32 (*D_800DD924[4])(void);
+extern MenuDiscCheck *menuDiscCheck;
+extern s32 (*menuDrawFilters[4])(void);
 
 /* The dispatcher consumes the opcode. Each writer returns the next opcode. */
 typedef void *(*MenuCommandHandler)(void *, u_long *, Unk800DD9DC_20 *);

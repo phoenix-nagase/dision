@@ -108,7 +108,7 @@ extern void func_800DC028(s32);
 extern void drawAccountList(s32, s32);
 extern void func_800DC7AC(void);
 extern void func_800DC810(void);
-extern s32 (*D_800DD914[])(void);
+extern s32 (*menuDiscCheckSteps[])(void);
 extern void beginMenuOrderingTable(u_long *);
 extern void func_800DCAA4(void);
 extern int abs(int);

@@ -826,7 +826,7 @@ int func_800F7994(int a)
         return 0;
     }
 
-    s = func_800FE864(OVL2_CX->f38C, OVL2_GS->fC0, OVL2_GS->f80);
+    s = getStageEntryResourceIndex(OVL2_CX->f38C, OVL2_GS->fC0, OVL2_GS->f80);
     e = (int *)relocateOffsetList(((s32 **)OVL2_GS->fF4)[s]);
     func_800ED0D4(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
     func_800AFD08(e[1], OVL2_MN->f4);
@@ -1052,7 +1052,7 @@ int drawStatChart(int p)
     return p;
 }
 
-extern int func_800FEBB8(int, int, int, int);
+extern int getStageOptionId(int, int, int, int);
 
 /* The two pick lists in the menu record's padding: for each, the shown and
  * the wanted entry, and the entry count. */
@@ -1187,9 +1187,9 @@ void func_800F8C0C(void)
     setDrawSelectionByte(0xE, arrows);
     setDrawSelectionByte(0xF, PICK->side);
     if (PICK->side == 0) {
-        PICK->f119 = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->wantA);
+        PICK->f119 = getStageOptionId(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->wantA);
     } else if (PICK->side == 1) {
-        PICK->f119 = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->wantB);
+        PICK->f119 = getStageOptionId(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->wantB);
     }
 }
 
@@ -1227,10 +1227,10 @@ int drawPickCards(int p, int ot)
 
     if (getMenuRampState(8) == 0)
         return p;
-    shownA = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->shownA);
-    shownB = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->shownB);
-    wantA = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->wantA);
-    wantB = func_800FEBB8(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->wantB);
+    shownA = getStageOptionId(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->shownA);
+    shownB = getStageOptionId(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->shownB);
+    wantA = getStageOptionId(OVL2_CX->f38C, OVL2_CX->f38E, 0, PICK->wantA);
+    wantB = getStageOptionId(OVL2_CX->f38C, OVL2_CX->f38E, 2, PICK->wantB);
     slideA = getMenuRampValue(9);
     slideB = getMenuRampValue(10);
     stateA = getMenuRampState(9);
@@ -1329,13 +1329,13 @@ int drawPickCards(int p, int ot)
 
 #undef DRAW_PICK_CARD
 
-extern int func_800FEBB8(int, int, int, int);
+extern int getStageOptionId(int, int, int, int);
 
 void func_800F9B10(void)
 {
     int r;
 
-    r = func_800FEBB8(*(short *)(D_800BCE60 + 0x38C), *(short *)(D_800BCE60 + 0x38E), 0, ((u8 *)D_80112E10)[0x14]);
+    r = getStageOptionId(*(short *)(D_800BCE60 + 0x38C), *(short *)(D_800BCE60 + 0x38E), 0, ((u8 *)D_80112E10)[0x14]);
     switch (r) {
     case 0:
         D_800BCE60[0x3A9] = 1;
@@ -1356,7 +1356,7 @@ void func_800F9B10(void)
         D_800BCE60[0x3A9] = 6;
         break;
     }
-    r = func_800FEBB8(*(short *)(D_800BCE60 + 0x38C), *(short *)(D_800BCE60 + 0x38E), 1, ((u8 *)D_80112E10)[0x15]);
+    r = getStageOptionId(*(short *)(D_800BCE60 + 0x38C), *(short *)(D_800BCE60 + 0x38E), 1, ((u8 *)D_80112E10)[0x15]);
     switch (r) {
     case 0:
         D_800BCE60[0x3AA] = 0;
@@ -1554,7 +1554,7 @@ void func_800F9EC8(void)
     if (OVL2_CX->f38C != 0x2A) {
         if (OVL2_CX->f130 & 8) {
             if (OVL2_CX->f96C & 0x10) {
-                func_800FE6E0(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
+                getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
                 if (OVL2_GS->fC0 < OVL2_GS->pageCount - 1)
                     OVL2_GS->fC0++;
                 else
@@ -1567,7 +1567,7 @@ void func_800F9EC8(void)
             }
         } else if (OVL2_CX->f130 & 4) {
             if (OVL2_CX->f96C & 0x10) {
-                func_800FE6E0(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
+                getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
                 if (OVL2_GS->fC0 > 0)
                     OVL2_GS->fC0--;
                 else
@@ -1626,9 +1626,9 @@ void func_800F9EC8(void)
     }
 }
 
-extern int func_800FE8D8(int, unsigned int);
+extern int getStageEntryId(int, unsigned int);
 extern int defaultStageOption(int, unsigned, int);
-extern int func_800FE9C0(int, unsigned int, int);
+extern int countStageOptions(int, unsigned int, int);
 
 /* State step: when slot 6 is idle, f2 == 1 fills in the two pick lists and
  * f2 == 2 tears the screen down; otherwise fade the palette. */
@@ -1648,11 +1648,11 @@ void func_800FA4E4(void)
             playGameSample(0x5A);
             OVL2_MN->f0 = 3;
             OVL2_MN->f10 &= ~2;
-            OVL2_CX->f38E = func_800FE8D8(OVL2_CX->f38C, OVL2_GS->fC0);
+            OVL2_CX->f38E = getStageEntryId(OVL2_CX->f38C, OVL2_GS->fC0);
             PICK->shownA = PICK->wantA = defaultStageOption(OVL2_CX->f38C, OVL2_CX->f38E, 0);
             PICK->shownB = PICK->wantB = defaultStageOption(OVL2_CX->f38C, OVL2_CX->f38E, 1);
-            PICK->countA = func_800FE9C0(OVL2_CX->f38C, OVL2_CX->f38E, 0);
-            PICK->countB = func_800FE9C0(OVL2_CX->f38C, OVL2_CX->f38E, 1);
+            PICK->countA = countStageOptions(OVL2_CX->f38C, OVL2_CX->f38E, 0);
+            PICK->countB = countStageOptions(OVL2_CX->f38C, OVL2_CX->f38E, 1);
         }
         if (OVL2_MN->f2 == 2) {
             func_8002C6A8(0, 0);
@@ -2080,7 +2080,7 @@ int func_800FB7F4(void)
 
     v = (int *)relocateOffsetList((void *)D_800BCE50->f60);
     OVL2_GS->groundBundle = v;
-    OVL2_GS->viewCommands = (Unk80112DAC_9C8 *)v[2];
+    OVL2_GS->viewCommands = (GroundCommand *)v[2];
     q = OVL2_GS->groundBundle;
     D_80112DC8 = (u8 *)q[0];
     func_800ECDA8(OVL2_GS->groundBundle[7]);
@@ -2149,7 +2149,7 @@ int func_800FBA30(void)
     D_80112DC4[0x57] = (int)scripts;
     setDrawScriptBank(scripts, 0x1B, 0);
     buildCardHeader((s32 **)D_80112DC4[6], *(s32 **)(D_80112DC4[6] + 4));
-    func_80101EE4();
+    initMenuEffects();
     return 1;
 }
 
@@ -2393,7 +2393,7 @@ void func_800FC488(void)
     p->f4C.t[0] = 0;
     buildYxzRotationQ12((SVECTOR *)&p->f28->f14, &p->f2C);
     TransposeMatrix(&D_800BCE54->f2C, &D_800BCE54->f4C);
-    func_80102120(&D_800BCE54->f4C);
+    halveGroundMatrixRowsXZ(&D_800BCE54->f4C);
     SetGeomOffset(0, 0);
     func_800A7138(D_800BCE54->f28->f24);
 }

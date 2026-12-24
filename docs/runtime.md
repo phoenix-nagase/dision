@@ -4714,3 +4714,118 @@ Both paths process a saved byte count. Tab returns to the initial x coordinate. 
 During debrief playback, the map, trail and event markers follow the same path sample, selected by dividing elapsed replay seconds by four. The two event lists each stop at the first zero count or after eight rows. Once mode zero ends, `advanceDebriefTime` advances one second per call until it reaches the recorded tick count divided by 30.
 
 Before results are tallied in mode 1 of the mission context, `checkFiveMissionRanks` accepts a nonzero rank on any difficulty for each of five missions. The current mission counts even if its rank has yet to be saved.
+
+## Ground view commands
+
+The command cursor advances in 16-byte records. Setup consumes frame −1
+records. The per-frame loop consumes all consecutive records equal to the
+current frame before updating the map target and marker positions. Both
+loops dispatch by the byte at +2. Marker commands use +3 to select a slot.
+The meaning of the remaining halfwords depends on the opcode.
+
+The PSX passes the signed frame to all ten entries. Only opcode 1 reads it,
+as an integer. The other nine handlers have no parameters. Opcode 9 points
+back to the per-frame dispatcher. Preserve that target even if a given
+command stream never selects it.
+
+## Mission faction copies
+
+The 61 faction indices following the record group labels match the save
+screen table and overlay 1's mission table. The record screen obtains its
+display group from `selectMenuStageGroup`. The saved faction is 5 at
+indices 19, 49, 59 and 60, where that routine returns 0, 2, 0 and 0.
+No direct read of the record copy has been established.
+
+## Overlay 2 menu modes
+
+The first two bytes of the menu state select a mode and a step. The
+directory contains eleven banks and 41 slots. The PSX dispatcher passes
+the state pointer and discards the result. Only the calibration and
+record confirmation steps declare that parameter. The remaining steps
+use no arguments. Native dispatch must also respect the integer returns
+in modes 0, 1, 3 and 6. The mode 4 bank has one entry. Its presence
+does not establish a normal route into that mode.
+
+## Menu disc checks
+
+Overlay 1 keeps the result, retry flag and selected stage in a 12-byte
+state. Reset clears the first two words and preserves the stage. The
+60 stage masks agree with overlay 2. After the drive reports phase 3
+and then phase 1, the last step sets both result and retry to 1 and
+returns bit 2 to restart the check. This is separate from the four
+drawing filters selected by a menu slot.
+
+## Account setup before slot selection
+
+Overlay 1 dispatches one group 3 page step per update. Page 6 draws four
+gradients and offers screen adjustment. Confirm snapshots the current
+offsets and opens page 5. Cancel returns to sound options on page 4.
+
+On page 7, confirm starts the card check. Cancel opens page 8, where
+confirm continues without writing and cancel returns to page 0. Continuing
+without writing resets the menu records, assigns a save ID, copies the
+working name and enters the disc check on page 19.
+
+Page 9 waits while either port reports 0 or 6. Page 10 offers to continue
+without saving if both ports report 2 or 6. Otherwise page 11 offers port
+selection. Page 10 restarts page 9 if either port leaves that pair of
+statuses. Page 11 returns to page 10 if both ports report 2 or 6. These
+checks take priority over confirm and cancel.
+
+The selected port passes through three checks. Status 1 on page 12 opens
+an error prompt. Status 3 on page 13 offers formatting with input 0x40.
+Status 4 on page 14 triggers a free space check. Having fewer than two blocks
+opens another prompt to continue without saving. Other statuses at the
+last check lead to the index read on page 15.
+
+Formatting has a shorter route. A zero result keeps the menu waiting.
+Both 1 and −1 advance directly to page 14 step 3, bypassing the free
+space check. File creation then waits on zero, advances to the header
+write on 1 or opens the error prompt on −1.
+
+## Record viewer and stage selection
+
+The record viewer runs one page callback per frame. A completed disc
+check sends the mission at `page * 4 + row` to the stat panel. A successful
+standby request on cancel returns to the menu. Both exits restore the saved
+resident arena cursor. Completion takes priority over drawing a new prompt.
+
+The stat panel normally reads entry IDs and counts from the selected
+stage's list. With mode bit `0x10` set, it reads IDs from the page list
+and counts flags equal to one within the current group. Entries 1–9,
+10–17, 18–25, 26–30 and 31–36 belong to groups 1, 0, 2, 3 and 4
+respectively. The resource lookup uses index zero in this mode.
+
+List B maps the first two positions beyond its stored count to IDs 7
+and 6, in that order. Stage 13 always supplies ID 8 for list B.
+Selector 2 adds six after resolving the ID.
+
+## Overlay 2 ground marker timing
+
+The ground view runs commands for frame −1 during setup. During playback it runs all commands for the current frame before moving the camera target and markers. A move can therefore take its first step on the frame that starts it.
+
+Placing a marker sets its growth time to the command frame plus 15 and updates the texture coordinates in both packet buffers. Drawing advances growth only when the marker lies within 1024 units of the target on each horizontal axis. At the boundary the marker still draws. Beyond it, the renderer sets both screen coordinates to −1 and leaves the growth counter alone. A moving marker uses a full-size quad and keeps moving even outside this window.
+
+The menu effects use a separate workspace. The first two effects can draw in succession. Trails draw only when both are idle, including the final frame that clears the trail state.
+
+## Overlay 2 ground view timing
+
+The map allocates 32 markers and runs commands dated −1 during setup.
+During playback the camera updates first. `stepGroundViewFrame` runs all
+commands dated for the current frame, advances the target and moving
+markers, then increments the frame. The marker pass projects the active
+markers before the selection pass queues up to two pairs of sprites.
+Command slot 8 does nothing. Slot 9 points back to the frame step, which
+dispatches before advancing the command cursor.
+
+`updateMapScreen` runs the phase step before it checks whether the grid
+is visible. In the intro, the panel opens horizontally at counter 60,
+expands vertically from 66 and reaches full size at 82. A tile appears
+from 82 through 113. The panel fades to black at 114 and still takes a
+packet until the phase changes. The grid starts at 83 or immediately
+outside the intro. Its 17 by 17 quads use the same four-bit samples for
+height and color, with fractional adjustments along the outer edges.
+
+The projected timer runs even when the grid is hidden. A negative value
+suppresses the text. Otherwise it prints minutes and seconds ten pixels
+left of the projected point and returns the packet cursor unchanged.

@@ -42,15 +42,15 @@ typedef struct {
 
 typedef struct {
     s16 frame;
-    u8 f2;
-    u8 f3;
+    u8 opcode;
+    u8 slot;
     u16 f4;
     s16 f6;
     s16 f8;
     s16 fA;
     s16 fC;
     s16 fE;
-} Unk80112DAC_9C8;
+} GroundCommand;
 
 /* The view uses the same slots for shrinking and moving ground markers. */
 typedef struct {
@@ -86,7 +86,7 @@ typedef struct {
     u8 pad90[0x9BC - 0x90];
     SVECTOR timer;
     int seconds;
-    Unk80112DAC_9C8 *f9C8;
+    GroundCommand *groundCommand;
     u16 selectionMask;
     u8 selectionCount;
     u8 pad9CF;
@@ -554,7 +554,7 @@ typedef struct {
     short f1B6;
     int f1B8;
     char pad1BC[4];
-    Unk80112DAC_9C8 *viewCommands;
+    GroundCommand *viewCommands;
     short f1C4;
     short f1C6;
     int f1C8;

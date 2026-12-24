@@ -120,12 +120,12 @@ int func_800CDBF0(void) {
 
     v = *(short *)(D_800BCE60 + 0x954);
     if (v == 0 || v == 3) {
-        func_800FF2BC();
+        startMenuTrail();
     }
     if (*(short *)(D_800BCE60 + 0x954) == 2) {
-        func_800FF2BC();
+        startMenuTrail();
     } else if (*(int *)(D_800BCE60 + 0x96C) & 0x20) {
-        func_800FF2BC();
+        startMenuTrail();
     }
     return 1;
 }
@@ -189,7 +189,7 @@ void func_800CDD84(void)
 /* Three nonzero alignment bytes follow the format terminator. */
 const char fontCostFormat[20] = "FONT COST : %3d\n\0;.4";
 
-extern int func_80101FEC(int);
+extern int drawMenuEffects(int);
 extern int func_800E2494(int);
 extern void disableGameVoiceReverb(void);
 extern void stopAllGameVoices(void);
@@ -204,7 +204,7 @@ int func_800CDF40(void)
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     beginOverlayTextFrame((u_long *)OVL2_GS->f8);
-    func_800FF100((u_long *)OVL2_GS->f8 + 15);
+    linkMenuEffectOrderingTable((u_long *)OVL2_GS->f8 + 15);
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
     setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, OVL2_GS->cur_sub + 0x3FC);
@@ -245,7 +245,7 @@ int func_800CDF40(void)
         else
             setDrawSelectionByte(0x2C, OVL2_GS->f7E + 1);
     }
-    OVL2_GS->f274 = func_80101FEC(OVL2_GS->f274);
+    OVL2_GS->f274 = drawMenuEffects(OVL2_GS->f274);
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
     OVL2_GS->f4C++;
     if (OVL2_CX->f124 & 0x10)
@@ -305,7 +305,7 @@ void func_800CE554(int mode)
     if (OVL2_CX->f96C & 0x10) {
         idx = OVL2_GS->fC4;
     } else {
-        idx = func_800FE6E0(OVL2_CX->f38C, 0);
+        idx = getStageEntryGroup(OVL2_CX->f38C, 0);
     }
     if (mode == 0) {
         D_800BCE50->f60 = menuResourceIds[idx];
@@ -316,7 +316,7 @@ void func_800CE554(int mode)
         D_800BCE50->f60 = menuResourceIds[idx];
         r = OVL2_GS->f108;
     }
-    OVL2_GS->fE4 = func_800FE764(OVL2_CX->f38C, idx);
+    OVL2_GS->fE4 = countStageEntries(OVL2_CX->f38C, idx);
     OVL2_CX->assetReadPending = 1;
     enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
@@ -633,7 +633,7 @@ void func_800CF364(void)
     setActiveDrawSlotMask(0, 7);
     setActiveDrawSlotMask(2, 0);
     setDrawSelectionByte(1, OVL2_GS->f7E + 1);
-    OVL2_GS->fC4 = func_800FE6E0(OVL2_CX->f38C, OVL2_CX->f38E);
+    OVL2_GS->fC4 = getStageEntryGroup(OVL2_CX->f38C, OVL2_CX->f38E);
     playGameSample(0x5A);
     restartMenuVoicesWithNoteOffset(0);
 }
