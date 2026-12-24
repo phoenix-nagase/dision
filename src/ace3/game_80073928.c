@@ -1572,7 +1572,7 @@ void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
             p->fE4 -= 0xA000;
         }
     }
-    q = (s32)p->f34;
+    q = (s32)p->sourcePose;
     dx = p->fD4;
     dy = p->fD6;
     dz = p->fD8;
@@ -1591,19 +1591,19 @@ void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
     gte_ldv0(&in);
     gte_rtv0();
     gte_stlvnl(&o);
-    p->f38 = o.vx << 7;
-    p->f3C = o.vy << 7;
-    p->f40 = o.vz << 7;
-    p->f48 = dx;
-    p->f4A = dy;
-    p->f4C = dz;
+    p->positionOffsetX = o.vx << 7;
+    p->positionOffsetY = o.vy << 7;
+    p->positionOffsetZ = o.vz << 7;
+    p->angleOffsetX = dx;
+    p->angleOffsetY = dy;
+    p->angleOffsetZ = dz;
 }
 
 void setCameraScale(Unk800BCE54_28 *view, int scale)
 {
-    view->f24 = (short)scale;
+    view->projectionScale = (short)scale;
     func_800A7138(scale);
-    setDepthCueRange(view->f28, view->f2A, scale);
+    setDepthCueRange(view->depthCueNear, view->depthCueFar, scale);
 }
 
 int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *thresholds)
@@ -1623,11 +1623,11 @@ int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *t
 
     buildRangeThresholds(lower, upper, thresholds);
 
-    view->f28 = lower;
-    view->f2A = upper;
+    view->depthCueNear = lower;
+    view->depthCueFar = upper;
 
     if (scale == 0)
-        scale = view->f24;
+        scale = view->projectionScale;
 
     setCameraScale(view, scale);
     return 1;
@@ -1635,30 +1635,30 @@ int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *t
 
 void requestCameraDeltaReset(Unk800BCE54_28 *arg0)
 {
-    arg0->f0 |= 0x400;
+    arg0->flagsAndSlot |= 0x400;
 }
 
 void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4)
 {
-    arg0->f0 = 0;
-    arg0->f24 = arg1;
+    arg0->flagsAndSlot = 0;
+    arg0->projectionScale = arg1;
     arg0->fC4 = 0;
     arg0->fC8 = 0;
     arg0->f1C = -0xA0;
     arg0->f1E = -0x78;
-    arg0->f20 = 0x140;
-    arg0->f22 = 0xF0;
-    arg0->f28 = arg2;
-    arg0->f2A = arg3;
+    arg0->screenWidth = 0x140;
+    arg0->screenHeight = 0xF0;
+    arg0->depthCueNear = arg2;
+    arg0->depthCueFar = arg3;
     arg0->f2C = arg4->vx << 6;
     arg0->f2E = arg4->vy << 6;
     arg0->f30 = arg4->vz << 6;
-    arg0->f4 = 0;
-    arg0->f8 = 0xFFB50000;
-    arg0->fC = 0;
-    arg0->f14 = 0;
-    arg0->f16 = 0;
-    arg0->f18 = 0;
+    arg0->positionX = 0;
+    arg0->positionY = 0xFFB50000;
+    arg0->positionZ = 0;
+    arg0->angleX = 0;
+    arg0->angleY = 0;
+    arg0->angleZ = 0;
     arg0->fB4 = 0;
     arg0->fB6 = 0;
     arg0->fB8 = 0;
@@ -1687,11 +1687,11 @@ void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg
     arg0->f15C = 0;
     arg0->f15E = 0;
     if (gameDisplayState->f39F != 0) {
-        arg0->f50 = 2;
+        arg0->mode = 2;
     } else {
-        arg0->f50 = 1;
+        arg0->mode = 1;
     }
-    setCameraMode(arg0, arg0->f50, sceneObjectSlots[arg0->fC8]);
+    setCameraMode(arg0, arg0->mode, sceneObjectSlots[arg0->fC8]);
 }
 
 void getCameraTargetAngles(s32 *a0, s32 n, short *out)
@@ -1727,7 +1727,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     } else {
         n = -1;
     }
-    getCameraTargetAngles((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
+    getCameraTargetAngles((arg0->flagsAndSlot & 0x100) ? (s32 *)arg0->sourcePose : &arg0->positionX, n, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -1798,20 +1798,20 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
         }
     }
     rot = (SVECTOR *)&arg0->fB4;
-    if (arg0->f0 & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    if (arg0->flagsAndSlot & 0x100) {
+        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
-        dx = r.vx - arg0->f14;
-        dy = r.vy - arg0->f16;
-        dz = r.vz - arg0->f18;
+        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
+        dx = r.vx - arg0->angleX;
+        dy = r.vy - arg0->angleY;
+        dz = r.vz - arg0->angleZ;
     }
-    arg0->f48 = dx;
-    arg0->f4A = dy;
-    arg0->f4C = dz;
+    arg0->angleOffsetX = dx;
+    arg0->angleOffsetY = dy;
+    arg0->angleOffsetZ = dz;
 }
 
 void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
@@ -1834,7 +1834,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     } else {
         n = -1;
     }
-    getCameraTargetAngles((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, n, (short *)&r);
+    getCameraTargetAngles((arg0->flagsAndSlot & 0x100) ? (s32 *)arg0->sourcePose : &arg0->positionX, n, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -1905,7 +1905,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
         }
     }
     pm1 = &m1;
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
     rot = (SVECTOR *)&arg0->fB4;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
@@ -1914,23 +1914,23 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     gte_ldv0(&arg0->f2C);
     gte_rtv0();
     gte_stlvnl(&out);
-    arg0->f38 = out.vx << 6;
-    arg0->f3C = out.vy << 6;
-    arg0->f40 = out.vz << 6;
-    if (arg0->f0 & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    arg0->positionOffsetX = out.vx << 6;
+    arg0->positionOffsetY = out.vy << 6;
+    arg0->positionOffsetZ = out.vz << 6;
+    if (arg0->flagsAndSlot & 0x100) {
+        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
-        dx = r.vx - arg0->f14;
-        dy = r.vy - arg0->f16;
-        dz = r.vz - arg0->f18;
+        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
+        dx = r.vx - arg0->angleX;
+        dy = r.vy - arg0->angleY;
+        dz = r.vz - arg0->angleZ;
     }
-    arg0->f48 = dx;
-    arg0->f4A = dy;
-    arg0->f4C = dz;
+    arg0->angleOffsetX = dx;
+    arg0->angleOffsetY = dy;
+    arg0->angleOffsetZ = dz;
 }
 
 void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
@@ -1947,7 +1947,7 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
     s32 f;
     s32 b;
 
-    getCameraTargetAngles((arg0->f0 & 0x100) ? (s32 *)arg0->f34 : &arg0->f4, arg1, (short *)&r);
+    getCameraTargetAngles((arg0->flagsAndSlot & 0x100) ? (s32 *)arg0->sourcePose : &arg0->positionX, arg1, (short *)&r);
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
@@ -2018,7 +2018,7 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
         }
     }
     pm1 = &m1;
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
     rot = (SVECTOR *)&arg0->fB4;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
@@ -2027,23 +2027,23 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
     gte_ldv0(&arg0->f2C);
     gte_rtv0();
     gte_stlvnl(&out);
-    arg0->f38 = out.vx << 6;
-    arg0->f3C = out.vy << 6;
-    arg0->f40 = out.vz << 6;
-    if (arg0->f0 & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    arg0->positionOffsetX = out.vx << 6;
+    arg0->positionOffsetY = out.vy << 6;
+    arg0->positionOffsetZ = out.vz << 6;
+    if (arg0->flagsAndSlot & 0x100) {
+        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
-        dx = r.vx - arg0->f14;
-        dy = r.vy - arg0->f16;
-        dz = r.vz - arg0->f18;
+        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
+        dx = r.vx - arg0->angleX;
+        dy = r.vy - arg0->angleY;
+        dz = r.vz - arg0->angleZ;
     }
-    arg0->f48 = dx;
-    arg0->f4A = dy;
-    arg0->f4C = dz;
+    arg0->angleOffsetX = dx;
+    arg0->angleOffsetY = dy;
+    arg0->angleOffsetZ = dz;
 }
 
 void applyCameraInput(Unk800BCE54_28 *arg0)
@@ -2117,7 +2117,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
             arg0->fB8 = dz;
         }
     }
-    composeOrientationDelta((SVECTOR *)&arg0->f14, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->f14);
+    composeOrientationDelta((SVECTOR *)&arg0->angleX, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->angleX);
 }
 
 
@@ -2144,7 +2144,7 @@ void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
     arg0->fB4 = dx;
     arg0->fB6 = dy;
     pm1 = &m1;
-    buildYxzRotationQ12((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0->sourcePose + 0x10), pm1);
     rot = (SVECTOR *)&arg0->fB4;
     pm2 = &m2;
     buildYxzRotationQ12(rot, pm2);
@@ -2159,23 +2159,23 @@ void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
     gte_ldv0(&v);
     gte_rtv0();
     gte_stlvnl(&out);
-    arg0->f38 = out.vx << 6;
-    arg0->f3C = out.vy << 6;
-    arg0->f40 = out.vz << 6;
-    if (arg0->f0 & 0x100) {
-        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
-        dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
-        dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
-        dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
+    arg0->positionOffsetX = out.vx << 6;
+    arg0->positionOffsetY = out.vy << 6;
+    arg0->positionOffsetZ = out.vz << 6;
+    if (arg0->flagsAndSlot & 0x100) {
+        composeOrientationDelta((SVECTOR *)((char *)arg0->sourcePose + 0x10), rot, &r);
+        dx = r.vx - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vx;
+        dy = r.vy - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vy;
+        dz = r.vz - ((SVECTOR *)((char *)arg0->sourcePose + 0x10))->vz;
     } else {
-        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
-        dx = r.vx - arg0->f14;
-        dy = r.vy - arg0->f16;
-        dz = r.vz - arg0->f18;
+        composeOrientationDelta((SVECTOR *)&arg0->angleX, rot, &r);
+        dx = r.vx - arg0->angleX;
+        dy = r.vy - arg0->angleY;
+        dz = r.vz - arg0->angleZ;
     }
-    arg0->f48 = dx;
-    arg0->f4A = dy;
-    arg0->f4C = dz;
+    arg0->angleOffsetX = dx;
+    arg0->angleOffsetY = dy;
+    arg0->angleOffsetZ = dz;
 }
 
 void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
@@ -2199,7 +2199,7 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
     }
     if (p->fD0 == 0) {
         p->fE4 = -p->f30 << 6;
-        t = p->f16;
+        t = p->angleY;
         p->fD6 = t + 0x2000;
         if (p->fD6 < -0x2000) {
             p->fD6 = t + 0x6000;
@@ -2219,7 +2219,7 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
         p->fD6 -= 0x4000;
     }
     n = p->fD0;
-    q = (s32)p->f34;
+    q = (s32)p->sourcePose;
     dx = p->fD4;
     dy = p->fD6;
     dz = p->fD8;
@@ -2239,12 +2239,12 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
     gte_ldv0(&in);
     gte_rtv0();
     gte_stlvnl(&o);
-    p->f38 = o.vx << 9;
-    p->f3C = o.vy << 9;
-    p->f40 = o.vz << 9;
-    p->f48 = dx;
-    p->f4A = dy;
-    p->f4C = dz;
+    p->positionOffsetX = o.vx << 9;
+    p->positionOffsetY = o.vy << 9;
+    p->positionOffsetZ = o.vz << 9;
+    p->angleOffsetX = dx;
+    p->angleOffsetY = dy;
+    p->angleOffsetZ = dz;
 }
 
 void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
@@ -2267,8 +2267,8 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
     }
     if (p->fD0 == 0) {
         p->fE4 = 0x190000 - (p->f30 << 6);
-        p->fD6 = p->f16;
-        p->fD8 = p->f18;
+        p->fD6 = p->angleY;
+        p->fD8 = p->angleZ;
     }
     if (p->fE4 <= 0xAEFFFF) {
         p->fE4 += a * 20 / 4096 * 4096;
@@ -2290,7 +2290,7 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
         p->fD6 -= 0x4000;
     }
     n = p->fD0;
-    q = (s32)p->f34;
+    q = (s32)p->sourcePose;
     dx = p->fD4;
     dy = p->fD6;
     dz = p->fD8;
@@ -2310,12 +2310,12 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
     gte_ldv0(&in);
     gte_rtv0();
     gte_stlvnl(&o);
-    p->f38 = o.vx << 9;
-    p->f3C = o.vy << 9;
-    p->f40 = o.vz << 9;
-    p->f48 = dx;
-    p->f4A = dy;
-    p->f4C = dz;
+    p->positionOffsetX = o.vx << 9;
+    p->positionOffsetY = o.vy << 9;
+    p->positionOffsetZ = o.vz << 9;
+    p->angleOffsetX = dx;
+    p->angleOffsetY = dy;
+    p->angleOffsetZ = dz;
 }
 
 void stepCrashPullback(Unk800BCE54_28 *p)
@@ -2338,8 +2338,8 @@ void stepCrashPullback(Unk800BCE54_28 *p)
     }
     if (p->fD0 == 0) {
         p->fE4 = 0x190000 - (p->f30 << 6);
-        p->fD6 = p->f16;
-        p->fD8 = p->f18;
+        p->fD6 = p->angleY;
+        p->fD8 = p->angleZ;
     }
     if (p->fE4 <= 0x3E7FFF) {
         p->fE4 += a * 10 / 4096 * 4096;
@@ -2354,7 +2354,7 @@ void stepCrashPullback(Unk800BCE54_28 *p)
         p->fD8 = 0;
     }
     n = p->fD0;
-    q = (s32)p->f34;
+    q = (s32)p->sourcePose;
     dx = p->fD4;
     dy = p->fD6;
     dz = p->fD8;
@@ -2374,12 +2374,12 @@ void stepCrashPullback(Unk800BCE54_28 *p)
     gte_ldv0(&in);
     gte_rtv0();
     gte_stlvnl(&o);
-    p->f38 = o.vx << 9;
-    p->f3C = o.vy << 9;
-    p->f40 = o.vz << 9;
-    p->f48 = dx;
-    p->f4A = dy;
-    p->f4C = dz;
+    p->positionOffsetX = o.vx << 9;
+    p->positionOffsetY = o.vy << 9;
+    p->positionOffsetZ = o.vz << 9;
+    p->angleOffsetX = dx;
+    p->angleOffsetY = dy;
+    p->angleOffsetZ = dz;
 }
 
 void stepSiteCameraSweep(Unk800BCE54_28 *p)
@@ -2409,7 +2409,7 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     a -= 0xE00;
     b = 0x2000 - (rsin(b) << 1);
     p->fD4 = a;
-    h = ((Unk800B3B94 *)p->f34)->f10.vy + b;
+    h = ((Unk800B3B94 *)p->sourcePose)->f10.vy + b;
     p->fD6 = h;
     if (h < -0x2000) {
         p->fD6 = h + 0x4000;
@@ -2424,7 +2424,7 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     n = (-n << 10) - (b << 9);
     p->fE4 = n;
     n = p->fD0;
-    q = (s32)p->f34;
+    q = (s32)p->sourcePose;
     p->fD0 = n + 1;
     tx = ((Unk800B3B94 *)q)->f10.vx;
     ty = ((Unk800B3B94 *)q)->f10.vy;
@@ -2441,12 +2441,12 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     gte_ldv0(&in);
     gte_rtv0();
     gte_stlvnl(&o);
-    p->f38 = o.vx << 9;
-    p->f3C = o.vy << 9;
-    p->f40 = o.vz << 9;
-    p->f48 = dx;
-    p->f4A = dy;
-    p->f4C = dz;
+    p->positionOffsetX = o.vx << 9;
+    p->positionOffsetY = o.vy << 9;
+    p->positionOffsetZ = o.vz << 9;
+    p->angleOffsetX = dx;
+    p->angleOffsetY = dy;
+    p->angleOffsetZ = dz;
 }
 
 void setCameraMode(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
@@ -2459,24 +2459,24 @@ void setCameraMode(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
         sel = arg2->flags & 0x3F;
     }
     if (arg1 & 0xDFF) {
-        arg0->f0 &= ~0x3F;
-        arg0->f0 |= (arg2->flags & 0x3F) | 0x100;
+        arg0->flagsAndSlot &= ~0x3F;
+        arg0->flagsAndSlot |= (arg2->flags & 0x3F) | 0x100;
         arg0->fC8 = arg2->flags & 0x3F;
-        arg0->f34 = &arg2->position;
-        arg0->f38 = 0;
-        arg0->f3C = 0;
-        arg0->f40 = 0;
-        arg0->f48 = 0;
-        arg0->f4A = 0;
-        arg0->f4C = 0;
+        arg0->sourcePose = &arg2->position;
+        arg0->positionOffsetX = 0;
+        arg0->positionOffsetY = 0;
+        arg0->positionOffsetZ = 0;
+        arg0->angleOffsetX = 0;
+        arg0->angleOffsetY = 0;
+        arg0->angleOffsetZ = 0;
         idx = arg2->flags & 0x3F;
         arg0->fC8 = idx;
         arg0->fC4 = sel;
     } else {
         arg0->fC4 = idx;
-        arg0->f0 &= ~0x100;
+        arg0->flagsAndSlot &= ~0x100;
     }
-    arg0->f50 = arg1;
+    arg0->mode = arg1;
     arg0->fD0 = 0;
     arg0->fCC = 0;
     arg0->fD4 = 0;
@@ -2493,7 +2493,7 @@ void setPlayerCameraMode(int arg0)
     int flag;
 
     temp = stageScene->activeCamera;
-    flag = temp->f50;
+    flag = temp->mode;
     if (!(flag & 0x800)) {
         int mode = 1;
         if (arg0)
@@ -3026,7 +3026,7 @@ s32 stepReplayOverhead(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         if (t > 0x1000)
             t = 0x1000;
         t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
-        y = ((stageScene->activeCamera->f28 - 1000) >> 1) + (a0->f0->f0[1] >> 12);
+        y = ((stageScene->activeCamera->depthCueNear - 1000) >> 1) + (a0->f0->f0[1] >> 12);
         if (y < 0)
             y = 0;
         if (y > 0x7FFF)
@@ -3389,12 +3389,12 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     switch (arg0->fCC) {
     case 0:
         requestCameraDeltaReset(arg0);
-        x = arg0->f4;
-        y = arg0->f8;
-        z = arg0->fC;
-        rx = arg0->f14;
-        ry = arg0->f16;
-        rz = arg0->f18;
+        x = arg0->positionX;
+        y = arg0->positionY;
+        z = arg0->positionZ;
+        rx = arg0->angleX;
+        ry = arg0->angleY;
+        rz = arg0->angleZ;
         arg0->f160 = 0;
         arg0->fF4.pos.vx = x;
         arg0->fF4.pos.vy = y;
@@ -3423,9 +3423,9 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
         done = mode->step(&args, (Unk8007A260 *)&arg0->f160, lesser(mode->limit, in->time));
         if (selectedReplayMode->kind == 1) {
             smoothReplayPose(&arg0->f164, &arg0->fF4);
-            arg0->f34 = &arg0->fF4;
+            arg0->sourcePose = &arg0->fF4;
         } else {
-            arg0->f34 = &arg0->f164;
+            arg0->sourcePose = &arg0->f164;
         }
         if (done || in->pressed || arg0->f15E) {
             arg0->f15E = 0;
@@ -3434,7 +3434,7 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
         }
         break;
     }
-    *(CamPose *)&arg0->f4 = *(CamPose *)arg0->f34;
+    *(CamPose *)&arg0->positionX = *(CamPose *)arg0->sourcePose;
 }
 
 
@@ -3451,28 +3451,28 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     CamPose *pose;
     CamPose *src;
 
-    old.pos.vx = arg0->f4;
-    old.pos.vy = arg0->f8;
-    old.pos.vz = arg0->fC;
-    old.rot.vx = arg0->f14;
-    old.rot.vy = arg0->f16;
-    old.rot.vz = arg0->f18;
+    old.pos.vx = arg0->positionX;
+    old.pos.vy = arg0->positionY;
+    old.pos.vz = arg0->positionZ;
+    old.rot.vx = arg0->angleX;
+    old.rot.vy = arg0->angleY;
+    old.rot.vz = arg0->angleZ;
     if (AXIS_ABS(arg0->fB4) >= 0x31 || AXIS_ABS(arg0->fB6) >= 0x31 || AXIS_ABS(arg0->fB8) >= 0x31)
-        arg0->f0 |= 0x200;
+        arg0->flagsAndSlot |= 0x200;
     else
-        arg0->f0 &= ~0x200;
+        arg0->flagsAndSlot &= ~0x200;
     if (stageScene->flags & 0x40) {
         stageScene->flags &= ~0x40;
         gameDisplayState->input.held &= 0xFFF0FFFF;
         gameDisplayState->input.pressed &= 0xFFF0FFFF;
         gameDisplayState->input.pressedOrRepeat &= 0xFFF0FFFF;
     }
-    mode = arg0->f50;
+    mode = arg0->mode;
     switch (mode) {
     case 1:
         updateCameraLookRotation(arg0);
         if (gameDisplayState->input.pressed & 0x4000) {
-            setCameraMode(arg0, 2, sceneObjectSlots[arg0->f0 & 0x3F]);
+            setCameraMode(arg0, 2, sceneObjectSlots[arg0->flagsAndSlot & 0x3F]);
             gameDisplayState->f39F = mode;
         }
         break;
@@ -3504,7 +3504,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         updateReplayCameraPose(arg0);
         applyCameraInput(arg0);
         if (gameDisplayState->f3A5 == 0)
-            arg0->f0 |= 0x800;
+            arg0->flagsAndSlot |= 0x800;
         break;
     case 4:
         updateOscillatingCameraBoom(arg0);
@@ -3526,9 +3526,9 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     case 0x2000:
         break;
     case 0x40000000:
-        moveFreeCameraFromPad((Unk800B3B94 *)&arg0->f4, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
+        moveFreeCameraFromPad((Unk800B3B94 *)&arg0->positionX, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
         if (gameDisplayState->input.pressed & 0x4000) {
-            for (i = (arg0->f0 & 0x3F) + 1; i < 0x40; i++) {
+            for (i = (arg0->flagsAndSlot & 0x3F) + 1; i < 0x40; i++) {
                 if (!(~sceneObjectSlots[i]->flags & 0x4000)) {
                     setCameraMode(arg0, 0x20000000, sceneObjectSlots[i]);
                     break;
@@ -3542,9 +3542,9 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         else
             updateCameraBoomAndRotation(arg0);
         if (gameDisplayState->input.pressed & 0x4000) {
-            for (mode = (arg0->f0 & 0x3F) + 1; mode < 0x40; mode++) {
+            for (mode = (arg0->flagsAndSlot & 0x3F) + 1; mode < 0x40; mode++) {
                 if (!(~sceneObjectSlots[mode]->flags & 0x4000)) {
-                    setCameraMode(arg0, arg0->f50, sceneObjectSlots[mode]);
+                    setCameraMode(arg0, arg0->mode, sceneObjectSlots[mode]);
                     break;
                 }
             }
@@ -3555,21 +3555,21 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         }
         break;
     }
-    if (arg0->f0 & 0x100) {
-        pose = (CamPose *)&arg0->f4;
-        src = arg0->f34;
+    if (arg0->flagsAndSlot & 0x100) {
+        pose = (CamPose *)&arg0->positionX;
+        src = arg0->sourcePose;
         pose->pos.vx = src->pos.vx;
         pose->pos.vy = src->pos.vy;
         pose->pos.vz = src->pos.vz;
-        pose->pos.vx += arg0->f38;
-        pose->pos.vy += arg0->f3C;
-        pose->pos.vz += arg0->f40;
+        pose->pos.vx += arg0->positionOffsetX;
+        pose->pos.vy += arg0->positionOffsetY;
+        pose->pos.vz += arg0->positionOffsetZ;
         pose->rot.vx = src->rot.vx;
         pose->rot.vy = src->rot.vy;
         pose->rot.vz = src->rot.vz;
-        pose->rot.vx += arg0->f48;
-        pose->rot.vy += arg0->f4A;
-        pose->rot.vz += arg0->f4C;
+        pose->rot.vx += arg0->angleOffsetX;
+        pose->rot.vy += arg0->angleOffsetY;
+        pose->rot.vz += arg0->angleOffsetZ;
         if (pose->rot.vx > 0x1000) {
             pose->rot.vx = 0x2000 - pose->rot.vx;
             pose->rot.vy += 0x2000;
@@ -3589,22 +3589,22 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         if (pose->rot.vz < -0x2000)
             pose->rot.vz += 0x4000;
     }
-    if ((arg0->f0 & 0x800) && (~arg0->f0 & 0x1000)) {
-        arg0->f0 &= ~0x800;
+    if ((arg0->flagsAndSlot & 0x800) && (~arg0->flagsAndSlot & 0x1000)) {
+        arg0->flagsAndSlot &= ~0x800;
         if (~stageScene->flags & 0x10)
-            arg0->f8 += terrainHeightCorrection(&arg0->f4);
+            arg0->positionY += terrainHeightCorrection(&arg0->positionX);
         else
-            clampCameraPosition((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
+            clampCameraPosition((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->positionX);
     }
-    if (~arg0->f0 & 0x400) {
-        arg0->delta.pos.vx = arg0->f4 - old.pos.vx;
-        arg0->delta.pos.vy = arg0->f8 - old.pos.vy;
-        arg0->delta.pos.vz = arg0->fC - old.pos.vz;
-        arg0->delta.rot.vx = arg0->f14 - old.rot.vx;
-        arg0->delta.rot.vy = arg0->f16 - old.rot.vy;
-        arg0->delta.rot.vz = arg0->f18 - old.rot.vz;
+    if (~arg0->flagsAndSlot & 0x400) {
+        arg0->delta.pos.vx = arg0->positionX - old.pos.vx;
+        arg0->delta.pos.vy = arg0->positionY - old.pos.vy;
+        arg0->delta.pos.vz = arg0->positionZ - old.pos.vz;
+        arg0->delta.rot.vx = arg0->angleX - old.rot.vx;
+        arg0->delta.rot.vy = arg0->angleY - old.rot.vy;
+        arg0->delta.rot.vz = arg0->angleZ - old.rot.vz;
     } else {
-        arg0->f0 &= ~0x400;
+        arg0->flagsAndSlot &= ~0x400;
         arg0->delta.pos.vx = 0;
         arg0->delta.pos.vy = 0;
         arg0->delta.pos.vz = 0;
@@ -3795,11 +3795,11 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     }
     view = stageScene->activeCamera;
     /* FAKE(expr): load both dimensions unsigned before sign extension. */
-    halfWidth = (s16)*(u16 *)&view->f20 >> 1;
-    halfHeight = (s16)*(u16 *)&view->f22 >> 1;
+    halfWidth = (s16)*(u16 *)&view->screenWidth >> 1;
+    halfHeight = (s16)*(u16 *)&view->screenHeight >> 1;
     halfWidth += 0x38;
     halfHeight += 0x38;
-    cam = (VECTOR *)&view->f4;
+    cam = (VECTOR *)&view->positionX;
     cx = cam->vx;
     cy = cam->vy;
     cz = cam->vz;
@@ -4341,15 +4341,15 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     bit = 1;
     i = 0;
     view = stageScene->activeCamera;
-    cam = (VECTOR *)&view->f4;
+    cam = (VECTOR *)&view->positionX;
     cx = cam->vx;
     cy = cam->vy;
     cz = cam->vz;
     /* FAKE(expr): both dimensions load unsigned before sign extension. */
-    halfWidth = (s16)*(u16 *)&view->f20 >> 1;
-    halfHeight = (s16)*(u16 *)&view->f22 >> 1;
-    scaleLimit = view->f24 << 2;
-    nearLimit = view->f24 << 3;
+    halfWidth = (s16)*(u16 *)&view->screenWidth >> 1;
+    halfHeight = (s16)*(u16 *)&view->screenHeight >> 1;
+    scaleLimit = view->projectionScale << 2;
+    nearLimit = view->projectionScale << 3;
     scaleLimit += nearLimit;
     for (; i < 0x20; i++, c++) {
         if ((mask & (bit << i)) == 0) {

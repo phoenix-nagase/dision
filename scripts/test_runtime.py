@@ -67,7 +67,7 @@ int main(void) {
     for (int k = 0; k < 10; ++k) {
         int a = values[k], b = values[(k+3)%10];
         int c = values[(k+6)%10], d = values[(k+8)%10];
-        camera.f50 = flags;
+        camera.mode = flags;
         context.frameCounter = tick;
         stage.f28C = a;
         stage.f28E = b;
@@ -78,7 +78,7 @@ int main(void) {
         assert(stage.f28E == expected(b, 1, tick, mode, flags & 3));
         assert(stage.f290 == expected(c, 0, tick, mode, flags & 3));
         assert(stage.f292 == expected(d, 1, tick, mode, flags & 3));
-        assert(camera.f50 == flags && context.frameCounter == tick);
+        assert(camera.mode == flags && context.frameCounter == tick);
     }
 }
 """)

@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 909728,
 "total_data": 1230067,
-"matched_data": 476831,
+"matched_data": 476863,
 "total_functions": 3049,
 "matched_functions": 2820,
 "complete_code": 311812,
-"complete_data": 161550,
+"complete_data": 161582,
 "total_units": 731,
 "complete_units": 484,
 "fuzzy_match_percent": 93.02683246073299,
 "matched_code_percent": 93.02683246073299,
-"matched_data_percent": 38.76463639785475,
+"matched_data_percent": 38.76723788216414,
 "matched_functions_percent": 92.48934076746474,
 "complete_code_percent": 31.885225785340314,
-"complete_data_percent": 13.133430943192526
+"complete_data_percent": 13.136032427501917
 },
 "units": [
 {
@@ -6997,20 +6997,26 @@
 "total_code": 36,
 "matched_code": 36,
 "matched_code_percent": 100.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 16,
+"matched_data": 16,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 36,
 "complete_code_percent": 100.0,
-"complete_data": 0,
+"complete_data": 16,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".data",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "exchangeVideoMode",
@@ -9263,7 +9269,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 24,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -9279,7 +9285,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 24,
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -30850,20 +30856,26 @@
 "total_code": 36,
 "matched_code": 36,
 "matched_code_percent": 100.0,
-"total_data": 0,
-"matched_data": 0,
+"total_data": 16,
+"matched_data": 16,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 36,
 "complete_code_percent": 100.0,
-"complete_data": 0,
+"complete_data": 16,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
 },
-"sections": [],
+"sections": [
+{
+"name": ".data",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
 "functions": [
 {
 "name": "exchangeVideoMode",
@@ -35673,7 +35685,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 24,
+"total_data": 8,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -35689,7 +35701,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 24,
+"size": 8,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -51193,19 +51205,19 @@
 "total_code": 77772,
 "matched_code": 58648,
 "total_data": 637889,
-"matched_data": 248021,
+"matched_data": 248037,
 "total_functions": 367,
 "matched_functions": 304,
 "complete_code": 30340,
-"complete_data": 31789,
+"complete_data": 31805,
 "total_units": 217,
 "complete_units": 144,
 "fuzzy_match_percent": 75.41017332716144,
 "matched_code_percent": 75.41017332716144,
-"matched_data_percent": 38.88152954510895,
+"matched_data_percent": 38.88403781849193,
 "matched_functions_percent": 82.83378746594005,
 "complete_code_percent": 39.01146942344288,
-"complete_data_percent": 4.983468910735254
+"complete_data_percent": 4.98597718411824
 }
 },
 {
@@ -51215,19 +51227,19 @@
 "total_code": 566916,
 "matched_code": 522444,
 "total_data": 202183,
-"matched_data": 196795,
+"matched_data": 196811,
 "total_functions": 1726,
 "matched_functions": 1565,
 "complete_code": 145644,
-"complete_data": 106086,
+"complete_data": 106102,
 "total_units": 387,
 "complete_units": 249,
 "fuzzy_match_percent": 92.15545160129543,
 "matched_code_percent": 92.15545160129543,
-"matched_data_percent": 97.33508751972224,
+"matched_data_percent": 97.34300114252929,
 "matched_functions_percent": 90.6720741599073,
 "complete_code_percent": 25.69057849840188,
-"complete_data_percent": 52.47028681936661
+"complete_data_percent": 52.47820044217367
 }
 },
 {

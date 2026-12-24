@@ -386,6 +386,7 @@ segments:
       - [0xA6188, .data, libetc_intr_dma]
       - [0xA61A8, .data, intr_madr]
       - [0xA61AC, data]
+      - [0xA61B4, .data, obj_800A2D28]
       - [0xA61C4, .data, cd_read_callbacks]
       - [0xA61CC, data]
       - [0xA61D4, .data, cd_setloc]

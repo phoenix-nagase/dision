@@ -238,6 +238,7 @@ segments:
       - [0x7467C, .data, libetc_intr_dma]
       - [0x7469C, .data, intr_madr]
       - [0x746A0, data]
+      - [0x746A8, .data, obj_8012D4A8]
       - [0x746B8, .data, voice_exclusion]
       - [0x746BC, data]
       - [0x746C4, .data, libsnd_ssinit]

@@ -199,7 +199,7 @@ void drawGunFlash(GunEffect *arg0)
     r->f0 = a;
     r->f4 = b;
     sp = (Unk1F800000_962B8 *)0x1F800000;
-    if (stageScene->activeCamera->f50 != 1)
+    if (stageScene->activeCamera->mode != 1)
     {
         applyGunFlashLighting(b, a, (char *)0x1F80001C);
     }
@@ -207,11 +207,11 @@ void drawGunFlash(GunEffect *arg0)
     {
         return;
     }
-    if (stageScene->activeCamera->f50 != 1)
+    if (stageScene->activeCamera->mode != 1)
     {
         return;
     }
-    if (stageScene->activeCamera->f0 & 0x200)
+    if (stageScene->activeCamera->flagsAndSlot & 0x200)
     {
         return;
     }
@@ -432,7 +432,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
     }
     gte_ldfc0();
     gte_ldrgbdir(0x52000000);
-    lim = (s16)stageScene->activeCamera->f24 >> 2;
+    lim = (s16)stageScene->activeCamera->projectionScale >> 2;
     do
     {
         if (s != 0 && lim < (z = a0->f8))
@@ -501,7 +501,7 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)stageScene->activeCamera->f24;
+    lim = (s16)stageScene->activeCamera->projectionScale;
     k = lim << 1;
     lim >>= 2;
     for (;;)
@@ -601,7 +601,7 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)stageScene->activeCamera->f24;
+    lim = (s16)stageScene->activeCamera->projectionScale;
     k = lim * 3;
     lim >>= 2;
     for (;;)
@@ -709,7 +709,7 @@ u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
         return a2;
     }
     prim = (POLY_FT4 *)a2;
-    lim = (s16)stageScene->activeCamera->f24;
+    lim = (s16)stageScene->activeCamera->projectionScale;
     k = lim * 20;
     lim >>= 1;
     gte_ldrgbdir(0x2E838383);
@@ -781,7 +781,7 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)stageScene->activeCamera->f24;
+    lim = (s16)stageScene->activeCamera->projectionScale;
     k = lim * 6;
     lim >>= 2;
     for (;;)
@@ -1647,10 +1647,10 @@ void stepTerrainStrikeEffect(TerrainStrike *a0)
                 e->x = a0->center[0];
                 e->y = a0->center[1];
                 e->z = a0->center[2];
-                e->f10 = 0x400;
-                e->f12 = 0;
-                e->f14 = 1;
-                e->f16 = (rand() & 0xFF) + 0x7D0;
+                e->velocityXOrBurstPitch = 0x400;
+                e->velocityYOrBurstYaw = 0;
+                e->velocityZOrBurstKind = 1;
+                e->motionFlagsOrBurstSize = (rand() & 0xFF) + 0x7D0;
             }
         }
         if (t >= 0x10)
@@ -1730,8 +1730,8 @@ void emitShortMoviePoint(void *arg)
         ((Unk800BCF90_1098 *)arg)->x = x;
         ((Unk800BCF90_1098 *)arg)->y = y;
         ((Unk800BCF90_1098 *)arg)->z = z;
-        ((Unk800BCF90_1098 *)arg)->f16 = 0;
-        ((Unk800BCF90_1098 *)arg)->f18 = 0x100;
+        ((Unk800BCF90_1098 *)arg)->motionFlagsOrBurstSize = 0;
+        ((Unk800BCF90_1098 *)arg)->drawParams = 0x100;
         ((Unk800BCF90_1098 *)arg)->baseSize = (s * ((rand() & 0x3F) + 0x4E)) >> 12;
     }
     if (((*(u32 *)p >> 13) & 1) && (rand() & 1))
@@ -1744,15 +1744,15 @@ void emitShortMoviePoint(void *arg)
             vz = (u16)p->f8 << 16;
             e->age = 0;
             e->lifetime = (rand() & 7) + 0x14;
-            e->f18 = 0;
+            e->drawParams = 0;
             e->baseSize = (rand() & 7) + 0xC;
             e->x = x + (vx >> 16);
             e->y = y + (vy >> 16);
             e->z = z + (vz >> 16);
-            e->f10 = (vx >> 17) + (rand() & 0xFF) - 0x80;
-            e->f12 = (vy >> 17) + (rand() & 0xFF) - 0x80;
-            e->f14 = (vz >> 17) + (rand() & 0xFF) - 0x80;
-            e->f16 = 0x188;
+            e->velocityXOrBurstPitch = (vx >> 17) + (rand() & 0xFF) - 0x80;
+            e->velocityYOrBurstYaw = (vy >> 17) + (rand() & 0xFF) - 0x80;
+            e->velocityZOrBurstKind = (vz >> 17) + (rand() & 0xFF) - 0x80;
+            e->motionFlagsOrBurstSize = 0x188;
         }
     }
 }
@@ -1785,8 +1785,8 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
                 e->x = x;
                 e->y = y;
                 e->z = z;
-                e->f16 = 0;
-                e->f18 = 0x100;
+                e->motionFlagsOrBurstSize = 0;
+                e->drawParams = 0x100;
                 e->baseSize = (s * ((rand() & 0x3F) + 0x3A)) >> 12;
             }
         }
@@ -1798,8 +1798,8 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
             e->x = x;
             e->y = y;
             e->z = z;
-            e->f16 = 0;
-            e->f18 = 0x210;
+            e->motionFlagsOrBurstSize = 0;
+            e->drawParams = 0x210;
             e->baseSize = (s * ((rand() & 0x7F) + 0x4C)) >> 12;
         }
         if (((*(u32 *)a0 >> 13) & 1) && (rand() & 1))
@@ -1812,15 +1812,15 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
                 vz = (u16)a0->f8 << 16;
                 e2->age = 0;
                 e2->lifetime = (rand() & 7) + 0x14;
-                e2->f18 = 0;
+                e2->drawParams = 0;
                 e2->baseSize = (rand() & 7) + 0xC;
                 e2->x = x + (vx >> 16);
                 e2->y = y + (vy >> 16);
                 e2->z = z + (vz >> 16);
-                e2->f10 = (vx >> 17) + (rand() & 0xFF) - 0x80;
-                e2->f12 = (vy >> 17) + (rand() & 0xFF) - 0x80;
-                e2->f14 = (vz >> 17) + (rand() & 0xFF) - 0x80;
-                e2->f16 = 0x188;
+                e2->velocityXOrBurstPitch = (vx >> 17) + (rand() & 0xFF) - 0x80;
+                e2->velocityYOrBurstYaw = (vy >> 17) + (rand() & 0xFF) - 0x80;
+                e2->velocityZOrBurstKind = (vz >> 17) + (rand() & 0xFF) - 0x80;
+                e2->motionFlagsOrBurstSize = 0x188;
             }
         }
     }
@@ -1872,17 +1872,17 @@ void emitMovingMoviePoint(Unk80093324 *a0)
             x = a0->f4;
             y = a0->f6;
             z = a0->f8;
-            e->f16 = 6;
-            e->f10 = x;
-            e->f12 = y;
-            e->f14 = z;
+            e->motionFlagsOrBurstSize = 6;
+            e->velocityXOrBurstPitch = x;
+            e->velocityYOrBurstYaw = y;
+            e->velocityZOrBurstKind = z;
             x = a0->fC + (x << 9);
             y = a0->f10 + (y << 9);
             z = a0->f14 + (z << 9);
             e->x = x + ((((rand() & 0xFF) - 0x80) * s) >> 3);
             e->y = y + ((((rand() & 0xFF) - 0x80) * s) >> 3);
             e->z = z + ((((rand() & 0xFF) - 0x80) * s) >> 3);
-            e->f18 = 0x111;
+            e->drawParams = 0x111;
             e->baseSize = (((rand() & 0xF) + 0xF0) * s) >> 12;
         }
     }
@@ -1902,9 +1902,9 @@ void emitTrailingMovieParticle(Unk80093324 *a0, int a1)
         x = a0->f4;
         y = a0->f6;
         z = a0->f8;
-        e->f10 = x;
-        e->f12 = y;
-        e->f14 = z;
+        e->velocityXOrBurstPitch = x;
+        e->velocityYOrBurstYaw = y;
+        e->velocityZOrBurstKind = z;
         e->x = a0->fC - (x << 8) - (x << 6);
         e->y = a0->f10 - (y << 8) - (y << 6);
         e->z = a0->f14 - (z << 8) - (z << 6);
@@ -1912,20 +1912,20 @@ void emitTrailingMovieParticle(Unk80093324 *a0, int a1)
         if (a1 == 2)
         {
             e->lifetime = a0->f2 / 256;
-            e->f16 = 0x8C;
-            e->f18 = 0xA04;
+            e->motionFlagsOrBurstSize = 0x8C;
+            e->drawParams = 0xA04;
         }
         else
         {
             e->lifetime = a0->f2 * 80 / 4096;
-            e->f16 = 0x18D;
+            e->motionFlagsOrBurstSize = 0x18D;
             if (a1 == 0)
             {
-                e->f18 = 0x1600;
+                e->drawParams = 0x1600;
             }
             else
             {
-                e->f18 = 0x1603;
+                e->drawParams = 0x1603;
             }
         }
     }
@@ -2117,13 +2117,13 @@ void emitScatteredMovieParticles(Unk80093324 *a0, int n)
             a = ((((rnd >> 2) & 0xFF) - 0x80) * s) >> 8;
             b = ((((rnd >> 4) & 0xFF) - 0x80) * s) >> 8;
             c = (((rnd & 0xFF) - 0x80) * s) >> 8;
-            e->f16 = 0x188;
+            e->motionFlagsOrBurstSize = 0x188;
             e->x = px + (a << 9);
             e->y = py + (b << 9);
             e->z = pz + (c << 9);
-            e->f10 = c;
-            e->f12 = a - (a >> 2);
-            e->f14 = b;
+            e->velocityXOrBurstPitch = c;
+            e->velocityYOrBurstYaw = a - (a >> 2);
+            e->velocityZOrBurstKind = b;
             e->baseSize = r * ((rand() & 0xFFF) + 0x800) / 4096;
         }
     }
@@ -2307,8 +2307,8 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
             e->x = x + ((rand() - 0x4000) << 9);
             e->y = y;
             e->z = z + ((rand() - 0x4000) << 9);
-            e->f16 = 0;
-            e->f18 = 0x100;
+            e->motionFlagsOrBurstSize = 0;
+            e->drawParams = 0x100;
             e->baseSize = (rand() & 0x1FF) + 0x3E8;
         }
         else
@@ -2318,8 +2318,8 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
             e->x = x + ((rand() - 0x4000) << 9);
             e->y = y;
             e->z = z + ((rand() - 0x4000) << 9);
-            e->f16 = 0;
-            e->f18 = 0x210;
+            e->motionFlagsOrBurstSize = 0;
+            e->drawParams = 0x210;
             e->baseSize = (rand() & 0xFF) + 0x640;
         }
     }
@@ -2330,11 +2330,11 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
         e->x = x + ((rand() - 0x4000) << 9);
         e->y = y - 0x320000;
         e->z = z + ((rand() - 0x4000) << 9);
-        e->f16 = 0x98;
-        e->f10 = (rand() & 0xFF) - 0x80;
-        e->f14 = (rand() & 0xFF) - 0x80;
-        e->f12 = 0;
-        e->f18 = 0;
+        e->motionFlagsOrBurstSize = 0x98;
+        e->velocityXOrBurstPitch = (rand() & 0xFF) - 0x80;
+        e->velocityZOrBurstKind = (rand() & 0xFF) - 0x80;
+        e->velocityYOrBurstYaw = 0;
+        e->drawParams = 0;
         e->baseSize = (rand() & 0xFF) + 0xF0;
     }
     e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
@@ -2345,11 +2345,11 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
         e->x = x + (((rand() - 0x4000) << 9) >> 1);
         e->y = y - 0xC8000;
         e->z = z + (((rand() - 0x4000) << 9) >> 1);
-        e->f16 = 0x98;
-        e->f10 = (rand() & 0x7F) - 0x40;
-        e->f14 = (rand() & 0x7F) - 0x40;
-        e->f12 = 0;
-        e->f18 = 0x1E04;
+        e->motionFlagsOrBurstSize = 0x98;
+        e->velocityXOrBurstPitch = (rand() & 0x7F) - 0x40;
+        e->velocityZOrBurstKind = (rand() & 0x7F) - 0x40;
+        e->velocityYOrBurstYaw = 0;
+        e->drawParams = 0x1E04;
         e->baseSize = (rand() & 0x3FF) + 0x7D0;
     }
 }
@@ -2460,12 +2460,12 @@ void schedulePositionEffectGroup(int a0)
         {
             break;
         }
-        e->f0 = i * 2 + (rand() & 1);
-        e->f2 = 0x7FFF;
-        e->f4 = tbl->x;
-        e->f8 = tbl->y;
-        e->fC = tbl->z;
-        e->f10 = emitPeriodicSpark;
+        e->age = i * 2 + (rand() & 1);
+        e->lifetime = 0x7FFF;
+        e->x = tbl->x;
+        e->y = tbl->y;
+        e->z = tbl->z;
+        e->callback = emitPeriodicSpark;
     }
 }
 
@@ -2595,13 +2595,13 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 
 void initSkyBandView(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
-    a0->f8 = stageScene->activeCamera->f4 >> 12;
-    a0->fC = stageScene->activeCamera->f8 >> 12;
-    a0->f10 = stageScene->activeCamera->fC >> 12;
-    a0->f14 = stageScene->activeCamera->f14;
-    a0->f16 = stageScene->activeCamera->f16;
-    a0->f18 = stageScene->activeCamera->f18;
-    a0->f1A = stageScene->activeCamera->f24;
+    a0->f8 = stageScene->activeCamera->positionX >> 12;
+    a0->fC = stageScene->activeCamera->positionY >> 12;
+    a0->f10 = stageScene->activeCamera->positionZ >> 12;
+    a0->f14 = stageScene->activeCamera->angleX;
+    a0->f16 = stageScene->activeCamera->angleY;
+    a0->f18 = stageScene->activeCamera->angleZ;
+    a0->f1A = stageScene->activeCamera->projectionScale;
     *(s32 *)&a1->f0.vx = (u16)a0->f14;
     a1->f0.vz = a0->f18;
     buildTransposedYxzRotationQ12(&a1->f0, &a1->f8);
@@ -2769,7 +2769,7 @@ int buildGradientSkyEdges(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
     else if (a1->f16C != 0)
     {
-        a1->f110 = (stageScene->activeCamera->f28 + stageScene->activeCamera->f2A) >> 1;
+        a1->f110 = (stageScene->activeCamera->depthCueNear + stageScene->activeCamera->depthCueFar) >> 1;
         if (a1->f110 < 0x3400)
         {
             PT(4, 0) >>= 1;
@@ -3528,12 +3528,12 @@ void prepareCellSkyBands(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     {
         a1->gradient[4] |= 0x01000000;
     }
-    h = stageScene->activeCamera->f2A;
+    h = stageScene->activeCamera->depthCueFar;
     if (h > 0x6800)
     {
         h = 0x6800;
     }
-    w = stageScene->activeCamera->f28;
+    w = stageScene->activeCamera->depthCueNear;
     if (w < 0x3E8)
     {
         w = 0x3E8;
@@ -4764,10 +4764,10 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     *(s32 *)(q + 3) = 0x00F00140;
     q[1] = 0x60000000;
     sp->f4 = prim + 6;
-    sp->f14 = stageScene->activeCamera->f14;
-    sp->f16 = stageScene->activeCamera->f16;
-    sp->f18 = stageScene->activeCamera->f18;
-    sp->f1A = stageScene->activeCamera->f24;
+    sp->f14 = stageScene->activeCamera->angleX;
+    sp->f16 = stageScene->activeCamera->angleY;
+    sp->f18 = stageScene->activeCamera->angleZ;
+    sp->f1A = stageScene->activeCamera->projectionScale;
     emitSkyPoints((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
@@ -4836,10 +4836,10 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     q = prim + 2;
     sp->f0 = ot;
     sp->f4 = q;
-    sp->f8 = stageScene->activeCamera->f4;
-    sp->fC = stageScene->activeCamera->f8;
-    sp->f10 = stageScene->activeCamera->fC;
-    sp->f1A = stageScene->activeCamera->f24;
+    sp->f8 = stageScene->activeCamera->positionX;
+    sp->fC = stageScene->activeCamera->positionY;
+    sp->f10 = stageScene->activeCamera->positionZ;
+    sp->f1A = stageScene->activeCamera->projectionScale;
     r = prim + 4;
     s = prim + 8;
     q[0] = ((u_long)r << 8 >> 8) | 0x01000000;

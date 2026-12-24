@@ -723,3 +723,4 @@ gpuDrawSyncPending = 0x80192F30;
 gpuDrawSyncCallback = 0x80192F34;
 gpuDisplayEnv = 0x80192F94;
 gpuScreenRect = 0x80192F9C;
+currentVideoMode = 0x801946A8;

@@ -749,7 +749,7 @@ void updateNearestObjectVoices(void)
     for (i = 2; i < 0x20; i++) {
         if (!(~objectSlotFlags[i] & 1) && !(objectSlotFlags[i] & 0x400000)) {
             if (objectSlotState[i]->f20 & 0x10000) {
-                d = worldDistance(&stageScene->activeCamera->f4, &sceneObjectSlots[i]->position);
+                d = worldDistance(&stageScene->activeCamera->positionX, &sceneObjectSlots[i]->position);
             } else {
                 d = 0x8000;
             }
@@ -777,7 +777,7 @@ void updateNearestObjectVoices(void)
     if (trackedSlots[1].objectIndex != -1) {
         trackedSlots[1].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[1].objectIndex]->position;
     }
-    updateTrackedVoices(&stageScene->activeCamera->f4);
+    updateTrackedVoices(&stageScene->activeCamera->positionX);
 }
 
 void initDebriefReplay(void)

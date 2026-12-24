@@ -2053,12 +2053,12 @@ void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     int dummy;
     VECTOR *camera;
 
-    camera = (VECTOR *)&stageScene->activeCamera->f4;
+    camera = (VECTOR *)&stageScene->activeCamera->positionX;
     cx = camera->vx;
     cy = camera->vy;
     cz = camera->vz;
-    range = stageScene->activeCamera->f24 << 2;
-    range += stageScene->activeCamera->f24 << 3;
+    range = stageScene->activeCamera->projectionScale << 2;
+    range += stageScene->activeCamera->projectionScale << 3;
     bits = particlePools->f33D0;
     for (i = 0; i < 128; i += 32, bits++) {
         mask = *bits;
@@ -2398,7 +2398,7 @@ void addCameraShake(s32 mode)
 {
     int frame;
 
-    if (stageScene->activeCamera->f50 & 3) {
+    if (stageScene->activeCamera->mode & 3) {
         frame = gameDisplayState->frameCounter & 7;
         if (mode == 1) {
             addCameraOffset(cameraBonusOffsets, frame);

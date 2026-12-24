@@ -2701,7 +2701,7 @@ void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 
     h = playGameSample(a0);
     if (h != 0xFF) {
-        updateSoundDirection(&v, &stageScene->activeCamera->f4, p);
+        updateSoundDirection(&v, &stageScene->activeCamera->positionX, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
         invertLeftVolumeForNegativeOffset(h, v.fA);
@@ -2718,7 +2718,7 @@ void retriggerGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 
     h = func_8002DBE0(a0);
     if (h != 0xFF) {
-        updateSoundDirection(&v, &stageScene->activeCamera->f4, p);
+        updateSoundDirection(&v, &stageScene->activeCamera->positionX, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
         invertLeftVolumeForNegativeOffset(h, v.fA);

@@ -300,8 +300,8 @@ int initStageScene(void)
     CAM->f40 = CAM->f44 = CAM->f48 = 0;
     CAM->f60 = CAM->f64 = CAM->f68 = 0;
     SetGeomOffset(0, 0);
-    func_800A7138(CAM->f28->f24);
-    setDepthCueRange(CAM->f28->f28, CAM->f28->f2A, CAM->f28->f24);
+    func_800A7138(CAM->f28->projectionScale);
+    setDepthCueRange(CAM->f28->depthCueNear, CAM->f28->depthCueFar, CAM->f28->projectionScale);
     CAM->f288 = allocResidentBytes(0x24);
     buildRangeThresholds(CAM->f244.f0->fC, CAM->f244.f0->fE, CAM->f288);
     {
@@ -604,13 +604,13 @@ void drawStageEnvironment(void)
     VECTOR pos;
     Unk800BCE54_28 *cam = stageScene->activeCamera;
 
-    rot.vx = cam->f14 >> 2;
-    rot.vy = cam->f16 >> 2;
-    rot.vz = cam->f18 >> 2;
+    rot.vx = cam->angleX >> 2;
+    rot.vy = cam->angleY >> 2;
+    rot.vz = cam->angleZ >> 2;
     if (~stageScene->flags & 0x100) {
         MATRIX *m;
 
-        buildTerrainVisibilityGrid((VECTOR *)&cam->f4, &rot, (RECT *)&cam->f1C, &grid);
+        buildTerrainVisibilityGrid((VECTOR *)&cam->positionX, &rot, (RECT *)&cam->f1C, &grid);
         m = &stageScene->f4C;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
@@ -619,9 +619,9 @@ void drawStageEnvironment(void)
     if (stageScene->flags & 8) {
         MATRIX *m;
 
-        pos.vx = cam->f4 + 0x40000000;
-        pos.vy = cam->f8 - 0xC00000;
-        pos.vz = cam->fC;
+        pos.vx = cam->positionX + 0x40000000;
+        pos.vy = cam->positionY - 0xC00000;
+        pos.vz = cam->positionZ;
         buildTerrainVisibilityGrid(&pos, &rot, (RECT *)&cam->f1C, &grid);
         m = &stageScene->f4C;
         gte_SetRotMatrix(m);
@@ -717,7 +717,7 @@ void submitStageHud(void)
     args->f2C = state->f28;
     args->groundClearance = state->f2C;
 
-    mode = camera->f0;
+    mode = camera->flagsAndSlot;
     if (mode & 0x100) {
         Unk800BCE4C *object;
         int idx;
@@ -739,8 +739,8 @@ void submitStageHud(void)
             args->f14 = pitch;
         }
     } else {
-        args->position = (VECTOR *)&camera->f4;
-        args->angles = (SVECTOR *)&camera->f14;
+        args->position = (VECTOR *)&camera->positionX;
+        args->angles = (SVECTOR *)&camera->angleX;
         args->sightOffset = offset;
         args->f14 = 0;
     }
@@ -1462,7 +1462,7 @@ void setStageHudVisible(s32 arg0)
 {
     if (arg0 == 0 ||
         ((u8 *)gameDisplayState)[0x39E] != 0 ||
-        (stageScene->activeCamera->f50 & 0x800)) {
+        (stageScene->activeCamera->mode & 0x800)) {
         stageScene->flags |= 1;
     } else {
         stageScene->flags &= -2;
@@ -2884,7 +2884,7 @@ void restoreSceneAfterMovie(int arg0)
 
     p = stageScene->activeCamera;
     copyWordsForward((int *)p, (int *)D_800BCF58, 0x63);
-    setCameraRange(p, p->f28, p->f2A, p->f24, stageScene->f288);
+    setCameraRange(p, p->depthCueNear, p->depthCueFar, p->projectionScale, stageScene->f288);
 
     if (arg0 != 0) {
         i = 0;
@@ -2934,12 +2934,12 @@ void *readMovieCameraPose(void *a0)
 {
     Unk800BCE54_28 *dst = stageScene->activeCamera;
 
-    dst->f14 = ((u16 *)a0)[2];
-    dst->f16 = ((u16 *)a0)[3];
-    dst->f18 = ((u16 *)a0)[4];
-    dst->f4 = *(s32 *)((char *)a0 + 0xC) << 12;
-    dst->f8 = *(s32 *)((char *)a0 + 0x10) << 12;
-    dst->fC = *(s32 *)((char *)a0 + 0x14) << 12;
+    dst->angleX = ((u16 *)a0)[2];
+    dst->angleY = ((u16 *)a0)[3];
+    dst->angleZ = ((u16 *)a0)[4];
+    dst->positionX = *(s32 *)((char *)a0 + 0xC) << 12;
+    dst->positionY = *(s32 *)((char *)a0 + 0x10) << 12;
+    dst->positionZ = *(s32 *)((char *)a0 + 0x14) << 12;
     return (char *)a0 + 0x18;
 }
 
@@ -2956,9 +2956,9 @@ void *readCameraCommand(void *command)
 
     view = stageScene->activeCamera;
     value = *(s16 *)((char *)command + 2);
-    scale = view->f24;
-    lower = view->f28;
-    upper = view->f2A;
+    scale = view->projectionScale;
+    lower = view->depthCueNear;
+    upper = view->depthCueFar;
     changed = 0;
     if (value != 0 && scale != value) {
         scale = value;

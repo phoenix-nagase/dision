@@ -735,15 +735,15 @@ s32 projectTargetMarkers(void)
         if (w == 0)
             continue;
         q->f20 = 0;
-        d = (e->position.vx - stageScene->activeCamera->f4) >> 12;
+        d = (e->position.vx - stageScene->activeCamera->positionX) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vx = d;
-        d = (e->position.vy - stageScene->activeCamera->f8) >> 12;
+        d = (e->position.vy - stageScene->activeCamera->positionY) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vy = d;
-        d = (e->position.vz - stageScene->activeCamera->fC) >> 12;
+        d = (e->position.vz - stageScene->activeCamera->positionZ) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vz = d;
@@ -2437,7 +2437,7 @@ s32 drawHeadingArrow(s32 slot)
 
     if (o == 0)
         return 1;
-    ang = (u16)sceneObjectSlots[slot]->rotation.vy - (u16)stageScene->activeCamera->f16;
+    ang = (u16)sceneObjectSlots[slot]->rotation.vy - (u16)stageScene->activeCamera->angleY;
     s = angleSinTable[ang & 0x3FFF];
     c = angleSinTable[(ang & 0x3FFF) + 0x1000];
     h = (s16)o->markerSize >> 1;
@@ -3557,9 +3557,9 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
 
     view = arg0->chaseView;
     e = sceneObjectSlots[0];
-    v.vx = (view->pose.f0.vx - stageScene->activeCamera->f4) >> 12;
-    v.vy = (view->pose.f0.vy - stageScene->activeCamera->f8) >> 12;
-    v.vz = (view->pose.f0.vz - stageScene->activeCamera->fC) >> 12;
+    v.vx = (view->pose.f0.vx - stageScene->activeCamera->positionX) >> 12;
+    v.vy = (view->pose.f0.vy - stageScene->activeCamera->positionY) >> 12;
+    v.vz = (view->pose.f0.vz - stageScene->activeCamera->positionZ) >> 12;
     if (gameDisplayState->missionSlot == 0x19) {
         v.vx += rsin(view->pose.f10.vy) >> 3;
         v.vz += rcos(view->pose.f10.vy) >> 3;
