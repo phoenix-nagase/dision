@@ -21,17 +21,17 @@ s32 movieUploadPage;
 s32 getMovieDisplayRect(RECT *arg0)
 {
     MovieDecoder *p = movieDecoder;
-    s32 i = p->f2 == 0;
-    arg0->x = p->f18[i].x;
-    arg0->y = p->f18[i].y;
-    arg0->w = p->f18[0].w;
-    arg0->h = p->f18[0].h;
+    s32 i = p->writePage == 0;
+    arg0->x = p->pageRects[i].x;
+    arg0->y = p->pageRects[i].y;
+    arg0->w = p->pageRects[0].w;
+    arg0->h = p->pageRects[0].h;
     return 1;
 }
 
 s32 getMovieDisplayPage(void)
 {
-    return movieDecoder->f2 == 0;
+    return movieDecoder->writePage == 0;
 }
 
 void resetMovieDecoder(void)
@@ -39,48 +39,48 @@ void resetMovieDecoder(void)
     DecDCTReset(0);
     DecDCTvlcSize2(0);
     DecDCToutCallback(uploadMovieSlice);
-    DecDCTvlcBuild(movieDecoder->f30);
-    movieDecoder->f4 = 0;
-    movieDecoder->f3 = 1;
+    DecDCTvlcBuild(movieDecoder->vlcTable);
+    movieDecoder->stopRequested = 0;
+    movieDecoder->outputDone = 1;
 }
 
 void configureMovieBuffers(Unk80056B88 *arg0)
 {
-    movieDecoder->f11038 = arg0->f4;
-    movieDecoder->f1103C = arg0->f8;
-    movieDecoder->f11040 = arg0->fC;
-    movieDecoder->f8[0] = arg0->f10[0];
-    movieDecoder->f8[1] = arg0->f10[1];
-    movieDecoder->f10[0] = arg0->f18[0];
-    movieDecoder->f10[1] = arg0->f18[1];
-    movieDecoder->f5 = arg0->f0;
-    movieDecoder->f18[0].x = arg0->f20;
-    movieDecoder->f18[0].y = arg0->f22;
-    movieDecoder->f18[1].x = arg0->f24;
-    movieDecoder->f18[1].y = arg0->f26;
-    movieDecoder->f18[0].w = 0;
-    movieDecoder->f18[0].h = 0;
-    movieDecoder->f18[1].w = 0;
-    movieDecoder->f18[1].h = 0;
-    movieDecoder->f28[0] = arg0->f20;
-    movieDecoder->f28[1] = arg0->f22;
+    movieDecoder->streamId = arg0->f4;
+    movieDecoder->streamRingBytes = arg0->f8;
+    movieDecoder->streamRingAddress = arg0->fC;
+    movieDecoder->input[0] = arg0->f10[0];
+    movieDecoder->input[1] = arg0->f10[1];
+    movieDecoder->output[0] = arg0->f18[0];
+    movieDecoder->output[1] = arg0->f18[1];
+    movieDecoder->rgb24 = arg0->f0;
+    movieDecoder->pageRects[0].x = arg0->f20;
+    movieDecoder->pageRects[0].y = arg0->f22;
+    movieDecoder->pageRects[1].x = arg0->f24;
+    movieDecoder->pageRects[1].y = arg0->f26;
+    movieDecoder->pageRects[0].w = 0;
+    movieDecoder->pageRects[0].h = 0;
+    movieDecoder->pageRects[1].w = 0;
+    movieDecoder->pageRects[1].h = 0;
+    movieDecoder->sliceRect[0] = arg0->f20;
+    movieDecoder->sliceRect[1] = arg0->f22;
     if (arg0->f0 != 0) {
-        movieDecoder->f28[2] = 0x18;
+        movieDecoder->sliceRect[2] = 0x18;
     } else {
-        movieDecoder->f28[2] = 0x10;
+        movieDecoder->sliceRect[2] = 0x10;
     }
-    movieDecoder->f28[3] = 0;
-    movieDecoder->f0 = movieDecoder->f1 = 0;
-    movieDecoder->f11032 = 0;
-    movieDecoder->f11030 = 0;
-    movieDecoder->f11036 = 0;
-    movieDecoder->f2 = 0;
-    movieDecoder->f3 = 0;
+    movieDecoder->sliceRect[3] = 0;
+    movieDecoder->inputIndex = movieDecoder->outputIndex = 0;
+    movieDecoder->frameHeight = 0;
+    movieDecoder->frameWidth = 0;
+    movieDecoder->sliceWords = 0;
+    movieDecoder->writePage = 0;
+    movieDecoder->outputDone = 0;
 }
 
 void markMovieStreamEnded(s32 result)
 {
-    movieDecoder->f4 = 1;
+    movieDecoder->stopRequested = 1;
 }
 
 u8 *initMovieDecoderArena(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9)
@@ -117,10 +117,10 @@ u8 *initMovieDecoderArena(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 
 void queueMoviePlayback(void)
 {
     s32 flags = (streamRequestPtr->f4 != 0) << 14;
-    if (movieDecoder->f5 != 0) {
+    if (movieDecoder->rgb24 != 0) {
         flags |= 0x800;
     }
-    enqueueStreamPlayback(movieDecoder->f11038, movieDecoder->f11040, movieDecoder->f1103C, flags, markMovieStreamEnded);
+    enqueueStreamPlayback(movieDecoder->streamId, movieDecoder->streamRingAddress, movieDecoder->streamRingBytes, flags, markMovieStreamEnded);
 }
 
 s32 primeMovieFrame(s32 arg0)
@@ -138,7 +138,7 @@ s32 primeMovieFrame(s32 arg0)
             n--;
             if (n < 0) {
                 printf("GMV : timeout VLC\n");
-                movieDecoder->f4 = 1;
+                movieDecoder->stopRequested = 1;
                 break;
             }
         }
@@ -156,18 +156,18 @@ s32 stopMovieDecoder(void)
 s32 decodeMovieFrameAndPrefetch(s32 arg0)
 {
     volatile s32 n;
-    if (movieDecoder->f4 != 0) {
+    if (movieDecoder->stopRequested != 0) {
         return 1;
     }
-    movieDecoder->f3 = 0;
-    DecDCTin(movieDecoder->f8[movieDecoder->f0], movieDecoder->f5 | 2);
-    DecDCTout(movieDecoder->f10[movieDecoder->f1], movieDecoder->f11036);
+    movieDecoder->outputDone = 0;
+    DecDCTin(movieDecoder->input[movieDecoder->inputIndex], movieDecoder->rgb24 | 2);
+    DecDCTout(movieDecoder->output[movieDecoder->outputIndex], movieDecoder->sliceWords);
     n = 0x40000;
     while (expandMovieFrameVlc(movieDecoder) == 0) {
-        if (movieDecoder->f4 == 1 || --n <= 0) {
+        if (movieDecoder->stopRequested == 1 || --n <= 0) {
             if (n <= 0) {
                 printf("GMV : timeout VLC\n");
-                movieDecoder->f4 = 1;
+                movieDecoder->stopRequested = 1;
             }
             break;
         }
@@ -178,15 +178,15 @@ s32 decodeMovieFrameAndPrefetch(s32 arg0)
 
 s32 decodeAvailableMovieFrame(s32 arg0)
 {
-    if (movieDecoder->f4 != 0) {
+    if (movieDecoder->stopRequested != 0) {
         return 1;
     }
     if (expandMovieFrameVlc(movieDecoder) == 0) {
         return 0;
     }
-    movieDecoder->f3 = 0;
-    DecDCTin(movieDecoder->f8[movieDecoder->f0], movieDecoder->f5 | 2);
-    DecDCTout(movieDecoder->f10[movieDecoder->f1], movieDecoder->f11036);
+    movieDecoder->outputDone = 0;
+    DecDCTin(movieDecoder->input[movieDecoder->inputIndex], movieDecoder->rgb24 | 2);
+    DecDCTout(movieDecoder->output[movieDecoder->outputIndex], movieDecoder->sliceWords);
     syncMovieFrameOutput(movieDecoder, arg0);
     return 0;
 }
@@ -197,19 +197,19 @@ s32 syncMovieFrameOutput(MovieDecoder *arg0, s32 arg1)
     volatile s32 done;
     n = 0x40000;
     if (arg1 != 0) {
-        return arg0->f3;
+        return arg0->outputDone;
     }
-    while (arg0->f3 == 0) {
-        done = movieDecoder->f4;
+    while (arg0->outputDone == 0) {
+        done = movieDecoder->stopRequested;
         n--;
         if (n <= 0 || done != 0) {
             if (n <= 0) {
                 printf("GMV : timeout DCT\n");
             }
-            arg0->f2 = arg0->f2 == 0;
-            arg0->f3 = 1;
-            arg0->f28[0] = arg0->f18[arg0->f2].x;
-            arg0->f28[1] = arg0->f18[arg0->f2].y;
+            arg0->writePage = arg0->writePage == 0;
+            arg0->outputDone = 1;
+            arg0->sliceRect[0] = arg0->pageRects[arg0->writePage].x;
+            arg0->sliceRect[1] = arg0->pageRects[arg0->writePage].y;
         }
     }
     return 1;
@@ -217,20 +217,20 @@ s32 syncMovieFrameOutput(MovieDecoder *arg0, s32 arg1)
 
 void uploadMovieSlice(void)
 {
-    if (movieDecoder->f5 != 0 && streamSectorPending > 0) {
+    if (movieDecoder->rgb24 != 0 && streamSectorPending > 0) {
         readStreamSector();
         streamSectorPending = 0;
     }
-    LoadImage((RECT *)movieDecoder->f28, (u_long *)movieDecoder->f10[movieDecoder->f1]);
-    movieDecoder->f1 ^= 1;
-    movieDecoder->f28[0] += movieDecoder->f28[2];
-    if ((s16)movieDecoder->f28[0] < movieDecoder->f18[movieDecoder->f2].x + movieDecoder->f18[movieDecoder->f2].w) {
-        DecDCTout(movieDecoder->f10[movieDecoder->f1], movieDecoder->f11036);
+    LoadImage((RECT *)movieDecoder->sliceRect, (u_long *)movieDecoder->output[movieDecoder->outputIndex]);
+    movieDecoder->outputIndex ^= 1;
+    movieDecoder->sliceRect[0] += movieDecoder->sliceRect[2];
+    if ((s16)movieDecoder->sliceRect[0] < movieDecoder->pageRects[movieDecoder->writePage].x + movieDecoder->pageRects[movieDecoder->writePage].w) {
+        DecDCTout(movieDecoder->output[movieDecoder->outputIndex], movieDecoder->sliceWords);
     } else {
-        movieDecoder->f3 = 1;
-        movieDecoder->f2 ^= 1;
-        movieDecoder->f28[0] = movieDecoder->f18[movieDecoder->f2].x;
-        movieDecoder->f28[1] = movieDecoder->f18[movieDecoder->f2].y;
+        movieDecoder->outputDone = 1;
+        movieDecoder->writePage ^= 1;
+        movieDecoder->sliceRect[0] = movieDecoder->pageRects[movieDecoder->writePage].x;
+        movieDecoder->sliceRect[1] = movieDecoder->pageRects[movieDecoder->writePage].y;
     }
 }
 
@@ -244,28 +244,28 @@ s32 expandMovieFrameVlc(MovieDecoder *arg0)
         return 0;
     }
     if (h->f6 == 0) {
-        arg0->f4 = 1;
+        arg0->stopRequested = 1;
     }
     arg0->f11034 = h->f6;
     hh = h->fA;
-    if (arg0->f11032 != hh) {
-        arg0->f11032 = hh;
-        arg0->f11036 = (hh * (s16)arg0->f28[2]) >> 1;
-        arg0->f28[3] = hh;
-        arg0->f18[1].h = hh;
-        arg0->f18[0].h = hh;
+    if (arg0->frameHeight != hh) {
+        arg0->frameHeight = hh;
+        arg0->sliceWords = (hh * (s16)arg0->sliceRect[2]) >> 1;
+        arg0->sliceRect[3] = hh;
+        arg0->pageRects[1].h = hh;
+        arg0->pageRects[0].h = hh;
     }
-    if (arg0->f11030 != h->f8) {
+    if (arg0->frameWidth != h->f8) {
         w = h->f8;
-        arg0->f11030 = w;
-        if (arg0->f5 != 0) {
+        arg0->frameWidth = w;
+        if (arg0->rgb24 != 0) {
             w = (w * 3) >> 1;
         }
-        arg0->f18[1].w = w;
-        arg0->f18[0].w = w;
+        arg0->pageRects[1].w = w;
+        arg0->pageRects[0].w = w;
     }
-    arg0->f0 ^= 1;
-    DecDCTvlc2(data, arg0->f8[arg0->f0], arg0->f30);
+    arg0->inputIndex ^= 1;
+    DecDCTvlc2(data, arg0->input[arg0->inputIndex], arg0->vlcTable);
     releaseStreamChunk(h);
     return 1;
 }
@@ -390,9 +390,9 @@ s32 stepMoviePlayback(void)
         } else {
             if (--movieRequest->timeout <= 0) {
                 printf("GMV : FirstSync timeout\n");
-                movieDecoder->f4 = 1;
+                movieDecoder->stopRequested = 1;
             }
-            if (movieDecoder->f4 == 0) {
+            if (movieDecoder->stopRequested == 0) {
                 return 0;
             }
             if (streamRequestPtr->f4 != 0) {
@@ -404,7 +404,7 @@ s32 stepMoviePlayback(void)
         break;
     case 2:
         if (gameDisplayState->input.pressed & 0x40) {
-            movieDecoder->f4 = 1;
+            movieDecoder->stopRequested = 1;
         }
         if (decodeMovieFrameAndPrefetch(0) != 0) {
             stopMovieDecoder();

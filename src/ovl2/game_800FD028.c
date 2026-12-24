@@ -38,7 +38,7 @@ POLY_FT4 *drawPagedTexture(POLY_FT4 *p, u_long *ot, RECT *r, RECT *c)
     p->g0 = 0x80;
     p->b0 = 0x80;
     setXYWH(p, r->x, r->y, r->w, r->h);
-    setUVWH(p, c->x, c->y + ((1 - menuMovieDecoder->f2) << 7), c->w, c->h);
+    setUVWH(p, c->x, c->y + ((1 - menuMovieDecoder->writePage) << 7), c->w, c->h);
     p->tpage = 0x11D;
     addPrim(ot, p);
     return p + 1;

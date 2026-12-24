@@ -39,15 +39,15 @@ int stepCreditsPlayback(void)
             gameDisplayState->displayBufferIndex = 0;
             if (pollCreditsStream(1)) {
                 ovl3Display->state = 2;
-            } else if (movieStreamState->fA0 == 1) {
+            } else if (movieStreamState->stopRequested == 1) {
                 ovl3Display->state = 3;
             }
         }
-        movieStreamState->f4 = movieStreamState->f4 + 1;
+        movieStreamState->pictureTicks = movieStreamState->pictureTicks + 1;
         break;
     case 2:
         if (gameDisplayState->input.pressed & 0x40)
-            movieStreamState->fA0 = 1;
+            movieStreamState->stopRequested = 1;
         if (drawMovieFrame(0))
             ovl3Display->state = 3;
         break;
@@ -121,34 +121,34 @@ void initCreditsStreamState(void *arg)
     int i, j, k;
 
     p = movieStreamState;
-    p->fCC = a[1];
-    p->fD0 = a[2];
-    p->fD4 = a[3];
+    p->streamId = a[1];
+    p->ringBytes = a[2];
+    p->ringAddress = a[3];
     p->fA1 = *(unsigned char *)a;
-    movieStreamState->f9E = 0;
-    movieStreamState->f9F = 0;
-    movieStreamState->fA0 = 0;
-    movieStreamState->fA = 0;
-    movieStreamState->fC = 0;
-    movieStreamState->f4 = 0;
-    movieStreamState->f1 = 0;
-    movieStreamState->f0 = 0;
-    movieStreamState->f10 = 0;
-    movieStreamState->f8 = 0;
-    movieStreamState->f10 = 0;
+    movieStreamState->writeBank = 0;
+    movieStreamState->displayBank = 0;
+    movieStreamState->stopRequested = 0;
+    movieStreamState->effectKind = 0;
+    movieStreamState->effectTicks = 0;
+    movieStreamState->pictureTicks = 0;
+    movieStreamState->entriesActive = 0;
+    movieStreamState->pendingTransition = 0;
+    movieStreamState->entryIndex = 0;
+    movieStreamState->pictureIndex = 0;
+    movieStreamState->entryIndex = 0;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            movieStreamState->f12[i][j].f0 = 0;
-            movieStreamState->f12[i][j].f2 = 0;
-            movieStreamState->f12[i][j].f4 = 0;
+            movieStreamState->entries[i][j].kind = 0;
+            movieStreamState->entries[i][j].startTick = 0;
+            movieStreamState->entries[i][j].endTick = 0;
             for (k = 0; k < 4; k++) {
-                movieStreamState->f12[i][j].f6[k] = -1;
+                movieStreamState->entries[i][j].params[k] = -1;
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 20; j++) {
-            movieStreamState->fA2[i][j] = 0;
+            movieStreamState->tileClutFlags[i][j] = 0;
         }
     }
 }
@@ -157,16 +157,16 @@ void queueCreditsPlayback(void) {
     struct MovieStreamState *s = movieStreamState;
 
     enqueueStreamPlayback(
-        s->fCC,
-        s->fD4,
-        s->fD0,
+        s->streamId,
+        s->ringAddress,
+        s->ringBytes,
         0x2000,
         markCreditsStreamComplete);
 }
 
 void markCreditsStreamComplete(s32 unused)
 {
-    movieStreamState->fA0 = 1;
+    movieStreamState->stopRequested = 1;
 }
 
 int requestCreditsStreamReset(void)
@@ -176,12 +176,12 @@ int requestCreditsStreamReset(void)
 }
 
 int isCreditsUploadBankZero(void) {
-    return movieStreamState->f9E == 0;
+    return movieStreamState->writeBank == 0;
 }
 
 extern int consumeCreditsChunk(struct MovieStreamState *);
 
-/* Try the stream step once, or up to 121 frames; flag a timeout in fA0. */
+/* Try the stream step once, or up to 121 frames; flag a timeout in stopRequested. */
 int pollCreditsStream(int once)
 {
     volatile int tries;
@@ -198,7 +198,7 @@ int pollCreditsStream(int once)
             VSync(0);
             tries--;
             if (tries < 0) {
-                movieStreamState->fA0 = 1;
+                movieStreamState->stopRequested = 1;
                 break;
             }
         }
@@ -225,7 +225,7 @@ int consumeCreditsChunk(struct MovieStreamState *s)
         return 0;
     }
     if (chunk->f6 == 0) {
-        s->fA0 = 1;
+        s->stopRequested = 1;
     }
     lo = chunk->fC & 0xF;
     hi = chunk->fC >> 4;
@@ -250,88 +250,88 @@ int consumeCreditsChunk(struct MovieStreamState *s)
         }
     }
     if (page == n + 7) {
-        s->f9E = s->f9E == 0;
+        s->writeBank = s->writeBank == 0;
         if (mode == 1) {
-            s->f9E = 0;
+            s->writeBank = 0;
         }
         for (k = 0; k < 5; k++) {
-            s->f12[s->f9E][k].f0 = 0;
-            s->f12[s->f9E][k].f2 = -1;
-            s->f12[s->f9E][k].f4 = -1;
+            s->entries[s->writeBank][k].kind = 0;
+            s->entries[s->writeBank][k].startTick = -1;
+            s->entries[s->writeBank][k].endTick = -1;
             for (j = 0; j < 4; j++) {
-                s->f12[s->f9E][k].f6[j] = 0;
+                s->entries[s->writeBank][k].params[j] = 0;
             }
         }
     }
     switch (page) {
     case 17:
-        s->fA2[s->f9E][0] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][0] = chunk->f13 >> 4;
         break;
     case 16:
-        s->fA2[s->f9E][1] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][1] = chunk->f13 >> 4;
         break;
     case 15:
-        s->fA2[s->f9E][2] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][2] = chunk->f13 >> 4;
         break;
     case 14:
-        s->fA2[s->f9E][3] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][3] = chunk->f13 >> 4;
         break;
     case 13:
-        s->fA2[s->f9E][4] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][4] = chunk->f13 >> 4;
         break;
     case 12:
-        s->fA2[s->f9E][5] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][5] = chunk->f13 >> 4;
         break;
     case 11:
-        s->fA2[s->f9E][6] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][6] = chunk->f13 >> 4;
         break;
     case 10:
-        s->fA2[s->f9E][7] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][7] = chunk->f13 >> 4;
         break;
     case 9:
-        s->fA2[s->f9E][8] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][8] = chunk->f13 >> 4;
         break;
     case 8:
-        s->fA2[s->f9E][9] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][9] = chunk->f13 >> 4;
         break;
     case 7:
-        s->fA2[s->f9E][10] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][10] = chunk->f13 >> 4;
         break;
     case 6:
-        s->fA2[s->f9E][11] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][11] = chunk->f13 >> 4;
         break;
     case 5:
-        s->fA2[s->f9E][12] = chunk->f13 >> 4;
-        s->fA2[s->f9E][16] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][12] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][16] = chunk->f13 >> 4;
         break;
     case 4:
-        s->fA2[s->f9E][13] = chunk->f13 >> 4;
-        s->fA2[s->f9E][17] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][13] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][17] = chunk->f13 >> 4;
         break;
     case 3:
-        s->fA2[s->f9E][14] = chunk->f13 >> 4;
-        s->fA2[s->f9E][18] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][14] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][18] = chunk->f13 >> 4;
         break;
     case 2:
-        s->fA2[s->f9E][15] = chunk->f13 >> 4;
-        s->fA2[s->f9E][19] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][15] = chunk->f13 >> 4;
+        s->tileClutFlags[s->writeBank][19] = chunk->f13 >> 4;
         break;
     }
     if ((chunk->f10 & 0xF) == 1) {
         s32 slot = chunk->f10 >> 4;
 
-        s->f12[s->f9E][slot].f0 = chunk->f11 & 0xF;
-        s->f12[s->f9E][slot].f2 = chunk->f14;
-        s->f12[s->f9E][slot].f4 = chunk->f16;
+        s->entries[s->writeBank][slot].kind = chunk->f11 & 0xF;
+        s->entries[s->writeBank][slot].startTick = chunk->f14;
+        s->entries[s->writeBank][slot].endTick = chunk->f16;
         for (k = 0; k < 4; k++) {
-            s->f12[s->f9E][slot].f6[k] = chunk->f18[k];
+            s->entries[s->writeBank][slot].params[k] = chunk->f18[k];
         }
     }
     if (lo == 0) {
         if (page != 0) {
             s32 col;
 
-            if (s->f9E == 0) {
+            if (s->writeBank == 0) {
                 x = 0x140;
                 y = 0;
             } else {
@@ -347,7 +347,7 @@ int consumeCreditsChunk(struct MovieStreamState *s)
             ovl3PageRects[0].x = 0;
             ovl3PageRects[0].w = 0x100;
             ovl3PageRects[0].h = 1;
-            if (s->f9E == 0) {
+            if (s->writeBank == 0) {
                 ovl3PageRects[0].y = 0x1FE;
             } else {
                 ovl3PageRects[0].y = 0x1FF;
@@ -358,9 +358,9 @@ int consumeCreditsChunk(struct MovieStreamState *s)
     }
     if (hi == 1) {
         if (mode != 1) {
-            s->f0 = 1;
+            s->pendingTransition = 1;
         } else {
-            s->f0 = 2;
+            s->pendingTransition = 2;
         }
     }
     releaseStreamChunk(chunk);
@@ -405,23 +405,23 @@ int drawMovieFrame(int unused)
     u_long *base;
     MovieStreamState *stream;
 
-    if (movieStreamState->f0 != 0) {
-        if (movieStreamState->f0 == 1) {
-            movieStreamState->f9F ^= 1;
-            movieStreamState->f8++;
+    if (movieStreamState->pendingTransition != 0) {
+        if (movieStreamState->pendingTransition == 1) {
+            movieStreamState->displayBank ^= 1;
+            movieStreamState->pictureIndex++;
         } else {
-            movieStreamState->f9F = 0;
-            movieStreamState->f8 = 0;
-            movieStreamState->f1 = 1;
+            movieStreamState->displayBank = 0;
+            movieStreamState->pictureIndex = 0;
+            movieStreamState->entriesActive = 1;
             ovl3Display->start = gameDisplayState->f24;
         }
         stream = movieStreamState;
-        stream->f0 = 0;
-        stream->f4 = 0;
-        movieStreamState->f10 = 0;
-        movieStreamState->fA = 0;
+        stream->pendingTransition = 0;
+        stream->pictureTicks = 0;
+        movieStreamState->entryIndex = 0;
+        movieStreamState->effectKind = 0;
     }
-    if (movieStreamState->f1 == 1) {
+    if (movieStreamState->entriesActive == 1) {
         int start, now;
 
         ovl3Display->marker.elapsed = gameDisplayState->f24 - ovl3Display->start;
@@ -433,7 +433,7 @@ int drawMovieFrame(int unused)
         ovl3Display->cursor = base;
         if (ovl3Display->records.y[336] >= 0xBE) {
             ovl3Display->cursor = drawScrollingPictures(&ovl3Display->records, ovl3Display->curOt, base);
-        } else if (movieStreamState->f8 < 0x17) {
+        } else if (movieStreamState->pictureIndex < 0x17) {
             u_long *p;
             short x, y, w, h;
             u8 u, v;
@@ -444,7 +444,7 @@ int drawMovieFrame(int unused)
             DRAW_MOVIE_PICTURE(336, 0x66808080);
             DRAW_MOVIE_PICTURE(337, 0x66808080);
             ovl3Display->cursor = p;
-        } else if (movieStreamState->f4 < 0x80) {
+        } else if (movieStreamState->pictureTicks < 0x80) {
             u_long *p;
             u8 g;
             short x, y, w, h;
@@ -452,7 +452,7 @@ int drawMovieFrame(int unused)
             u16 clut, tpage;
             SPRT *sprite;
 
-            g = 0x80 - movieStreamState->f4;
+            g = 0x80 - movieStreamState->pictureTicks;
             p = base;
             DRAW_MOVIE_PICTURE(336, MOVIE_GREY(g));
             DRAW_MOVIE_PICTURE(337, MOVIE_GREY(g));
@@ -467,12 +467,12 @@ int drawMovieFrame(int unused)
 
             clut = getClut(320, 480);
             p = base;
-            if ((u32)(movieStreamState->f4 - 200) < 0x40) {
-                g = (movieStreamState->f4 - 200) * 2;
-            } else if ((u32)(movieStreamState->f4 - 0x108) < 0x2C8) {
+            if ((u32)(movieStreamState->pictureTicks - 200) < 0x40) {
+                g = (movieStreamState->pictureTicks - 200) * 2;
+            } else if ((u32)(movieStreamState->pictureTicks - 0x108) < 0x2C8) {
                 g = 0x80;
-            } else if ((u32)(movieStreamState->f4 - 0x3D0) < 0x40) {
-                g = 0x80 - (movieStreamState->f4 - 0x3D0) * 2;
+            } else if ((u32)(movieStreamState->pictureTicks - 0x3D0) < 0x40) {
+                g = 0x80 - (movieStreamState->pictureTicks - 0x3D0) * 2;
             } else {
                 g = 0;
             }
@@ -489,11 +489,11 @@ int drawMovieFrame(int unused)
             p += 2;
             ovl3Display->cursor = p;
         }
-        if (movieStreamState->f8 == 0) {
+        if (movieStreamState->pictureIndex == 0) {
             u_long *p = ovl3Display->cursor;
 
-            if (movieStreamState->f4 < 0x80) {
-                u8 g = 0x80 - movieStreamState->f4;
+            if (movieStreamState->pictureTicks < 0x80) {
+                u8 g = 0x80 - movieStreamState->pictureTicks;
                 SPRT *sprite = (SPRT *)p;
 
                 p[1] = MOVIE_GREY(g);
@@ -509,10 +509,10 @@ int drawMovieFrame(int unused)
 
         clut = getClut(320, 480);
         p = ovl3Display->cursor;
-        if ((u32)(movieStreamState->f4 - 0xB4) < 0x80) {
-            g = movieStreamState->f4 - 0xB4;
+        if ((u32)(movieStreamState->pictureTicks - 0xB4) < 0x80) {
+            g = movieStreamState->pictureTicks - 0xB4;
             p[1] = MOVIE_GREY(g);
-        } else if (movieStreamState->f4 >= 0x134) {
+        } else if (movieStreamState->pictureTicks >= 0x134) {
             p[1] = 0x66808080;
         } else {
             p[1] = 0x66000000;
@@ -522,8 +522,8 @@ int drawMovieFrame(int unused)
         ovl3Display->cursor = p + 2;
     }
     consumeCreditsChunk(movieStreamState);
-    movieStreamState->f4++;
-    return movieStreamState->fA0 == 1;
+    movieStreamState->pictureTicks++;
+    return movieStreamState->stopRequested == 1;
 }
 
 #undef DRAW_MOVIE_PICTURE
@@ -534,30 +534,30 @@ int drawMovieFrame(int unused)
  * leave the incoming packet cursor unchanged. */
 u_long *drawCreditsStreamEntry(struct MovieStreamState *s, u_long *cursor, u_long *ot, int start)
 {
-    if (s->f4 == s->f12[s->f9F][s->f10].f4 + s->f12[s->f9F][s->f10].f6[3]) {
-        s->fA = 0;
-        s->fC = 0;
-        s->f10 = s->f10 + 1;
+    if (s->pictureTicks == s->entries[s->displayBank][s->entryIndex].endTick + s->entries[s->displayBank][s->entryIndex].params[3]) {
+        s->effectKind = 0;
+        s->effectTicks = 0;
+        s->entryIndex = s->entryIndex + 1;
     }
-    if (s->f4 == s->f12[s->f9F][s->f10].f2) {
-        s->fA = s->f12[s->f9F][s->f10].f0;
-        s->fC = 0;
+    if (s->pictureTicks == s->entries[s->displayBank][s->entryIndex].startTick) {
+        s->effectKind = s->entries[s->displayBank][s->entryIndex].kind;
+        s->effectTicks = 0;
     }
-    switch (s->fA) {
+    switch (s->effectKind) {
     case 0:
         cursor = drawCreditsPictureTiles(s, cursor, ot);
         break;
     case 1:
         /* Keep this case separate for the original switch layout. */
         cursor = drawCreditsPictureTiles(s, cursor, ot);
-        s->fC = s->fC + 1;
+        s->effectTicks = s->effectTicks + 1;
         break;
     case 2:
     case 3:
     case 4:
     case 5:
         cursor = drawCreditsPictureTiles(s, cursor, ot);
-        s->fC = s->fC + 1;
+        s->effectTicks = s->effectTicks + 1;
         break;
     }
     return cursor;
@@ -575,16 +575,16 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
     int i;
     int span;
 
-    if (s->fA == 4) {
-        span = s->f12[s->f9F][s->f10].f4 - s->f12[s->f9F][s->f10].f2;
-        level = -(s->fC << 7) / span + 0x80;
+    if (s->effectKind == 4) {
+        span = s->entries[s->displayBank][s->entryIndex].endTick - s->entries[s->displayBank][s->entryIndex].startTick;
+        level = -(s->effectTicks << 7) / span + 0x80;
         if (level > 0x80)
             level = 0x80;
         if (level < 0)
             level = 0;
-    } else if (s->fA == 5) {
-        span = s->f12[s->f9F][s->f10].f4 - s->f12[s->f9F][s->f10].f2;
-        level = (s->fC << 7) / span;
+    } else if (s->effectKind == 5) {
+        span = s->entries[s->displayBank][s->entryIndex].endTick - s->entries[s->displayBank][s->entryIndex].startTick;
+        level = (s->effectTicks << 7) / span;
         if (level > 0x80)
             level = 0x80;
         if (level < 0)
@@ -602,7 +602,7 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
             y = 0;
             u = 0;
             v = 0;
-            if (s->f9F == 0) {
+            if (s->displayBank == 0) {
                 tpage = 0x85;
                 clut = 0x7F80;
             } else {
@@ -617,7 +617,7 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
             y = 0;
             u = 0;
             v = 0;
-            if (s->f9F == 0) {
+            if (s->displayBank == 0) {
                 tpage = 0x87;
                 clut = 0x7F80;
             } else {
@@ -632,7 +632,7 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
             y = 0x100;
             u = 0;
             v = 0;
-            if (s->f9F == 0) {
+            if (s->displayBank == 0) {
                 tpage = 0x95;
                 clut = 0x7F80;
             } else {
@@ -647,7 +647,7 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
             y = 0x100;
             u = 0;
             v = 0;
-            if (s->f9F == 0) {
+            if (s->displayBank == 0) {
                 tpage = 0x97;
                 clut = 0x7F80;
             } else {
@@ -664,7 +664,7 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
         ((u8 *)cursor)[11] = 0x64;
         ((u8 *)cursor)[7] = 0xE1;
         ((u8 *)cursor)[6] = 0;
-        if (s->f8 == 0x17) {
+        if (s->pictureIndex == 0x17) {
             *cursor = ot[2] | 0x05000000;
             ot[2] = (u_long)cursor << 8 >> 8;
         } else {

@@ -1698,7 +1698,7 @@ int resumeMenuDiscCheck(void)
 
 u_long *getMenuOrderingTable(void)
 {
-    return menuDrawContext->f10;
+    return menuDrawContext->activeOrderingTable;
 }
 
 void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
@@ -1706,10 +1706,10 @@ void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
     MenuDrawContext *p;
     if ((unsigned)id < 32) {
         p = menuDrawContext;
-        p->f20[id].fA = a;
-        p->f20[id].f4 = x;
-        p->f20[id].f6 = y;
-        p->f20[id].f8 = z;
+        p->pageSlots[id].fA = a;
+        p->pageSlots[id].f4 = x;
+        p->pageSlots[id].f6 = y;
+        p->pageSlots[id].f8 = z;
     }
 }
 
@@ -1721,8 +1721,8 @@ void resetMenuSlot(int a0)
 void reverseMenuSlot(int id)
 {
     MenuDrawContext *d = menuDrawContext;
-    int off = id * sizeof(*d->f20);
-    Unk800DD9DC_20 *p = (void *)(off + (unsigned)d->f20);
+    int off = id * sizeof(*d->pageSlots);
+    Unk800DD9DC_20 *p = (void *)(off + (unsigned)d->pageSlots);
 
     setMenuSlot(id, 2, p->f4, p->f6, (short)-p->f8);
 }
@@ -1730,34 +1730,34 @@ void reverseMenuSlot(int id)
 s16 getMenuSlotMode(int idx)
 {
     MenuDrawContext *d = menuDrawContext;
-    return d->f20[idx].fA;
+    return d->pageSlots[idx].fA;
 }
 
 void setMenuPageMask(s32 arg0) {
-    menuDrawContext->f1C = arg0;
+    menuDrawContext->pageMask = arg0;
 }
 
 void setMenuTransition(s32 idx, s32 a1, s32 a2, s32 a3)
 {
     if ((u32)idx < 0x10) {
-        menuDrawContext->f48[idx] = a1;
+        menuDrawContext->transitionPhases[idx] = a1;
         if (a3 >= 0) {
-            menuDrawContext->f44[idx] = a3;
+            menuDrawContext->transitionLimits[idx] = a3;
         }
         if (a2 >= 0) {
-            menuDrawContext->f40[idx] = a2;
+            menuDrawContext->transitionTicks[idx] = a2;
         }
     }
 }
 
 s32 getMenuTransitionPhase(int idx)
 {
-    return menuDrawContext->f48[idx];
+    return menuDrawContext->transitionPhases[idx];
 }
 
 int getMenuTransitionTick(int i)
 {
-    return menuDrawContext->f40[i];
+    return menuDrawContext->transitionTicks[i];
 }
 
 void stepMenuTransitions(void)
@@ -1765,17 +1765,17 @@ void stepMenuTransitions(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (menuDrawContext->f48[i] == 1) {
-            if (menuDrawContext->f40[i] < menuDrawContext->f44[i])
-                menuDrawContext->f40[i]++;
+        if (menuDrawContext->transitionPhases[i] == 1) {
+            if (menuDrawContext->transitionTicks[i] < menuDrawContext->transitionLimits[i])
+                menuDrawContext->transitionTicks[i]++;
             else
-                menuDrawContext->f48[i] = 2;
+                menuDrawContext->transitionPhases[i] = 2;
         }
-        if (menuDrawContext->f48[i] == 3) {
-            if (menuDrawContext->f40[i] > 0)
-                menuDrawContext->f40[i]--;
+        if (menuDrawContext->transitionPhases[i] == 3) {
+            if (menuDrawContext->transitionTicks[i] > 0)
+                menuDrawContext->transitionTicks[i]--;
             else
-                menuDrawContext->f48[i] = 0;
+                menuDrawContext->transitionPhases[i] = 0;
         }
     }
 }
@@ -1784,7 +1784,7 @@ void setMenuScriptCondition(s32 index, s32 value)
 {
     if ((u32)index < 0x40)
     {
-        menuDrawContext->f4C[index] = value;
+        menuDrawContext->scriptConditions[index] = value;
     }
 }
 
@@ -1800,11 +1800,11 @@ s32 expandMenuRectInTwoStages(void)
     RECT *d;
     s32 mode;
 
-    t = menuDrawContext->f40[menuDrawContext->f2C->fC];
-    ((RectWords *)&r)->xy = menuDrawContext->f2C->f4 | (menuDrawContext->f2C->f6 << 16);
-    ((RectWords *)&r)->wh = menuDrawContext->f2C->f8;
+    t = menuDrawContext->transitionTicks[menuDrawContext->drawState->fC];
+    ((RectWords *)&r)->xy = menuDrawContext->drawState->f4 | (menuDrawContext->drawState->f6 << 16);
+    ((RectWords *)&r)->wh = menuDrawContext->drawState->f8;
     d = menuScratchRect;
-    mode = menuDrawContext->f48[menuDrawContext->f2C->fC];
+    mode = menuDrawContext->transitionPhases[menuDrawContext->drawState->fC];
     if (mode == 0) {
         return 0;
     }
@@ -1815,8 +1815,8 @@ s32 expandMenuRectInTwoStages(void)
         return 0;
     }
     if (t < r.y) {
-        d->x = menuDrawContext->f2C->f0 + (d->x - menuDrawContext->f2C->f0) * (t - r.x) / (r.y - r.x);
-        d->y = menuDrawContext->f2C->f2 + (d->y - menuDrawContext->f2C->f2) / abs(d->y - menuDrawContext->f2C->f2);
+        d->x = menuDrawContext->drawState->f0 + (d->x - menuDrawContext->drawState->f0) * (t - r.x) / (r.y - r.x);
+        d->y = menuDrawContext->drawState->f2 + (d->y - menuDrawContext->drawState->f2) / abs(d->y - menuDrawContext->drawState->f2);
         d->w = d->w * (t - r.x) / (r.y - r.x);
         d->h = 2;
         return 1;
@@ -1824,14 +1824,14 @@ s32 expandMenuRectInTwoStages(void)
     if (t >= r.w) {
         return 1;
     }
-    d->y = menuDrawContext->f2C->f2 + (d->y - menuDrawContext->f2C->f2) * (t - r.y) / (r.w - r.y);
+    d->y = menuDrawContext->drawState->f2 + (d->y - menuDrawContext->drawState->f2) * (t - r.y) / (r.w - r.y);
     d->h = d->h * (t - r.y) / (r.w - r.y);
     return 1;
 }
 
 int isMenuTransitionFullyOpen(void)
 {
-    return menuDrawContext->f48[menuDrawContext->f2C->fC] == 2;
+    return menuDrawContext->transitionPhases[menuDrawContext->drawState->fC] == 2;
 }
 
 s32 expandMenuRectHorizontally(void)
@@ -1841,11 +1841,11 @@ s32 expandMenuRectHorizontally(void)
     RECT *d;
     s32 mode;
 
-    t = menuDrawContext->f40[menuDrawContext->f2C->fC];
-    ((RectWords *)&r)->xy = menuDrawContext->f2C->f4 | (menuDrawContext->f2C->f6 << 16);
-    ((RectWords *)&r)->wh = menuDrawContext->f2C->f8;
+    t = menuDrawContext->transitionTicks[menuDrawContext->drawState->fC];
+    ((RectWords *)&r)->xy = menuDrawContext->drawState->f4 | (menuDrawContext->drawState->f6 << 16);
+    ((RectWords *)&r)->wh = menuDrawContext->drawState->f8;
     d = menuScratchRect;
-    mode = menuDrawContext->f48[menuDrawContext->f2C->fC];
+    mode = menuDrawContext->transitionPhases[menuDrawContext->drawState->fC];
     if (mode == 0) {
         return 0;
     }
@@ -1858,7 +1858,7 @@ s32 expandMenuRectHorizontally(void)
     if (t >= r.y) {
         return 1;
     }
-    d->x = menuDrawContext->f2C->f0 + (d->x - menuDrawContext->f2C->f0) * (t - r.x) / (r.y - r.x);
+    d->x = menuDrawContext->drawState->f0 + (d->x - menuDrawContext->drawState->f0) * (t - r.x) / (r.y - r.x);
     d->w = d->w * (t - r.x) / (r.y - r.x);
     return 1;
 }
@@ -1869,14 +1869,14 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     TILE *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != menuDrawContext->f4C[r->fC]) {
+    if (r->fC != 0 && r->fE != menuDrawContext->scriptConditions[r->fC]) {
         return command;
     }
-    p = (TILE *)menuDrawContext->f4;
-    menuDrawContext->f4 = (DR_MODE *)(p + 1);
+    p = (TILE *)menuDrawContext->packetCursor;
+    menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
     ((RectWords *)menuScratchRect)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)menuScratchRect)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0) {
         return command;
     }
     ((RectWords *)&p->x0)->xy = ((menuScratchRect->x + o->f4) & 0xFFFF) | ((menuScratchRect->y + o->f6) << 16);
@@ -1886,8 +1886,8 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setTile(p);
     setSemiTrans(p, r->semi);
-    p->tag = ot[menuDrawContext->f2C->fE] | 0x03000000;
-    ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->drawState->fE] | 0x03000000;
+    ot[menuDrawContext->drawState->fE] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -1897,12 +1897,12 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     SPRT *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != menuDrawContext->f4C[r->fC]) {
+    if (r->fC != 0 && r->fE != menuDrawContext->scriptConditions[r->fC]) {
         return command;
     }
-    p = (SPRT *)menuDrawContext->f4;
-    menuDrawContext->f4 = (DR_MODE *)(p + 1);
-    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
+    p = (SPRT *)menuDrawContext->packetCursor;
+    menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
+    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0) {
         return command;
     }
     ((RectWords *)&p->x0)->xy = ((r->x + o->f4) & 0xFFFF) | ((r->y + o->f6) << 16);
@@ -1913,21 +1913,21 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setSprt(p);
     setSemiTrans(p, r->semi);
-    p->tag = ot[menuDrawContext->f2C->fE] | 0x04000000;
-    ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->drawState->fE] | 0x04000000;
+    ot[menuDrawContext->drawState->fE] = (u32)p << 8 >> 8;
     return command;
 }
 
 void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    DR_MODE *p = menuDrawContext->f4;
+    DR_MODE *p = menuDrawContext->packetCursor;
     UnkDB254 *r;
 
-    menuDrawContext->f4 = p + 1;
+    menuDrawContext->packetCursor = p + 1;
     r = command;
     command = r + 1;
     SetDrawMode(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
-    addPrim(&ot[menuDrawContext->f2C->fE], p);
+    addPrim(&ot[menuDrawContext->drawState->fE], p);
     return command;
 }
 
@@ -1955,10 +1955,10 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
     s16 u, v, w, h;
 
     command = r + 1;
-    if (r->flag != 0 && r->value != menuDrawContext->f4C[r->flag])
+    if (r->flag != 0 && r->value != menuDrawContext->scriptConditions[r->flag])
         return command;
-    p = (POLY_FT4 *)menuDrawContext->f4;
-    menuDrawContext->f4 = (DR_MODE *)(p + 1);
+    p = (POLY_FT4 *)menuDrawContext->packetCursor;
+    menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
     /* Retail tests the opaque sentinel separately for both fields. */
     abr = 0;
     semi = 0;
@@ -1968,7 +1968,7 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
         abr = r->abr;
     ((RectWords *)menuScratchRect)->xy = (u16)r->x | ((u32)r->y << 16);
     ((RectWords *)menuScratchRect)->wh = (u16)r->width | ((u32)r->height << 16);
-    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0)
+    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0)
         return command;
     scale = r->depth == 0 ? 4 : 2;
     if (r->width < 0)
@@ -2005,8 +2005,8 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
     *(s32 *)&p->x2 = ((u32)(menuScratchRect->y + o->f6 + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->f4) & 0xFFFF);
     *(s32 *)&p->x3 = ((u32)(menuScratchRect->y + o->f6 + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->f4 + menuScratchRect->w) & 0xFFFF);
 
-    p->tag = ot[menuDrawContext->f2C->fE] | 0x09000000;
-    ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->drawState->fE] | 0x09000000;
+    ot[menuDrawContext->drawState->fE] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -2019,9 +2019,9 @@ typedef struct {
 void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
     RECT r;
-    DR_AREA *p = (DR_AREA *)menuDrawContext->f4;
+    DR_AREA *p = (DR_AREA *)menuDrawContext->packetCursor;
     AreaCommand *a = (AreaCommand *)((char *)command + 4);
-    menuDrawContext->f4++;
+    menuDrawContext->packetCursor++;
     command = a + 1;
     r.x = a->rect.x;
     r.y = a->rect.y;
@@ -2034,7 +2034,7 @@ void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
 
 void *setMenuDrawState(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    menuDrawContext->f2C = command;
+    menuDrawContext->drawState = command;
     return (char *)command + 0x10;
 }
 
@@ -2044,14 +2044,14 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     LINE_F2 *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != menuDrawContext->f4C[r->fC]) {
+    if (r->fC != 0 && r->fE != menuDrawContext->scriptConditions[r->fC]) {
         return command;
     }
-    p = (LINE_F2 *)menuDrawContext->f4;
-    menuDrawContext->f4 = (DR_MODE *)(p + 1);
+    p = (LINE_F2 *)menuDrawContext->packetCursor;
+    menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
     ((RectWords *)menuScratchRect)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)menuScratchRect)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0) {
         return command;
     }
     p->x0 = menuScratchRect->x + o->f4;
@@ -2063,7 +2063,7 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setLineF2(p);
     setSemiTrans(p, r->semi);
-    addPrim(&ot[menuDrawContext->f2C->fE], p);
+    addPrim(&ot[menuDrawContext->drawState->fE], p);
     return command;
 }
 
@@ -2080,28 +2080,28 @@ void drawScreenPositionGradients(void)
     gradient.quad.r1 = 0; gradient.quad.g1 = 0; gradient.quad.b1 = 0;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0; gradient.quad.b3 = 0;
-    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
     gradient.quad.x0 = 0x66; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x6B; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x66; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x6B; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0;
-    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
     gradient.quad.x0 = 0x71; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x76; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x71; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x76; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0; gradient.quad.b3 = 0xFF;
-    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
     gradient.quad.x0 = 0x81; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x86; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x81; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x86; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0xFF;
-    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->f10);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
 }
 
 void drawAccountName(s16 x, s16 y, s32 arg2)
@@ -2117,7 +2117,7 @@ void drawAccountName(s16 x, s16 y, s32 arg2)
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(x, y);
     printMenuText(getAccountDisplayName(arg2));
-    if (menuDrawContext->f54 & 4) {
+    if (menuDrawContext->accountDrawFlags & 4) {
         q.semi = 0;
         q.r = 0x28;
         q.g = 0x28;
@@ -2127,32 +2127,32 @@ void drawAccountName(s16 x, s16 y, s32 arg2)
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy;
-        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
         q.x0 = sx;
         q.y0 = sy + 9;
         q.x1 = sx + 8;
         q.y1 = sy + 9;
-        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
         q.x0 = sx;
         q.y0 = sy + 0x12;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
         q.x0 = sx;
         q.y0 = sy;
         q.x1 = sx;
         q.y1 = sy + 0x12;
-        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
         q.x0 = sx + 4;
         q.y0 = sy;
         q.x1 = sx + 4;
         q.y1 = sy + 0x12;
-        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
         q.x0 = sx + 8;
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->f10);
+        titleMenuState->packetCursor = emitTitleMenuLinePair(&q, titleMenuState->packetCursor, menuDrawContext->activeOrderingTable);
     }
 }
 
@@ -2161,40 +2161,40 @@ void setAccountNameDisplay(s32 a0, s32 a1, s32 a2, s32 a3)
     MenuDrawContext *p;
 
     p = menuDrawContext;
-    p->f50 = a0;
-    p->f52 = a1;
+    p->accountNameX = a0;
+    p->accountNameY = a1;
     if (a2 == 1) {
-        p->f54 |= 1;
+        p->accountDrawFlags |= 1;
     } else {
-        p->f54 &= ~1;
+        p->accountDrawFlags &= ~1;
     }
     if (a3 == 1) {
         MenuDrawContext *q;
         q = menuDrawContext;
-        q->f54 |= 4;
+        q->accountDrawFlags |= 4;
     } else {
         MenuDrawContext *r;
         r = menuDrawContext;
-        r->f54 &= ~4;
+        r->accountDrawFlags &= ~4;
     }
 }
 
 void drawWorkingAccountNameIfVisible(void)
 {
     MenuDrawContext *d = menuDrawContext;
-    if (d->f54 & 1) {
-        drawAccountName(d->f50, d->f52, 0);
+    if (d->accountDrawFlags & 1) {
+        drawAccountName(d->accountNameX, d->accountNameY, 0);
     }
 }
 
 void setAccountListMode(s32 mode)
 {
     if (mode == 2) {
-        menuDrawContext->f54 |= 0xA;
+        menuDrawContext->accountDrawFlags |= 0xA;
     } else if (mode == 1) {
-        menuDrawContext->f54 = (menuDrawContext->f54 | 2) & -9;
+        menuDrawContext->accountDrawFlags = (menuDrawContext->accountDrawFlags | 2) & -9;
     } else {
-        menuDrawContext->f54 &= -11;
+        menuDrawContext->accountDrawFlags &= -11;
     }
 }
 
@@ -2208,7 +2208,7 @@ void drawAccountList(s32 arg0, s32 arg1)
     if (arg1 == 1) {
         mask &= ~(1 << titleMenuState->accountSlot);
     }
-    if (menuDrawContext->f54 & 2) {
+    if (menuDrawContext->accountDrawFlags & 2) {
         if (arg0 == 0) {
             selectMenuFont(4);
             setMenuTextReveal(1, 1, 1);
@@ -2244,7 +2244,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             setMenuTextBlendMode(2);
             setMenuTextReveal(1, 1, 1);
             setMenuTextRevealTick(1);
-            if (menuDrawContext->f54 & 8) {
+            if (menuDrawContext->accountDrawFlags & 8) {
                 setMenuTextOrigin(0x51, 0xBD);
             } else {
                 setMenuTextOrigin(0x6A, 0xBD);
@@ -2259,7 +2259,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 setMenuScriptCondition(2, 1);
                 printMenuText("empty");
             }
-            if (menuDrawContext->f54 & 8) {
+            if (menuDrawContext->accountDrawFlags & 8) {
                 setMenuTextOrigin(0x51, 0xF2);
             } else {
                 setMenuTextOrigin(0x6A, 0xF2);
@@ -2272,7 +2272,7 @@ void drawAccountList(s32 arg0, s32 arg1)
                 setMenuTextColor(0x40, 0x40, 0x40);
                 printMenuText("empty");
             }
-            if (menuDrawContext->f54 & 8) {
+            if (menuDrawContext->accountDrawFlags & 8) {
                 setMenuTextOrigin(0x51, 0x125);
             } else {
                 setMenuTextOrigin(0x6A, 0x125);
@@ -2388,11 +2388,11 @@ void drawMenuPage(int idx)
     s32 *p;
     u_long *s2;
 
-    p = menuDrawContext->f24[idx];
-    s2 = menuDrawContext->f10;
+    p = menuDrawContext->pageScripts[idx];
+    s2 = menuDrawContext->activeOrderingTable;
     while (*p != -1) {
         if ((u32)*p < 7) {
-            p = menuCommandHandlers[*p](p + 1, s2, &menuDrawContext->f20[idx]);
+            p = menuCommandHandlers[*p](p + 1, s2, &menuDrawContext->pageSlots[idx]);
         }
     }
     menuPageCallbacks[idx]();
@@ -2405,39 +2405,39 @@ void initMenuDrawContext(void)
     s32 i;
 
     menuDrawContext = (MenuDrawContext *)allocResidentBytes(sizeof(MenuDrawContext));
-    menuDrawContext->f20 = (Unk800DD9DC_20 *)allocResidentBytes(0x20 * sizeof(Unk800DD9DC_20));
-    menuDrawContext->f24 = allocResidentBytes(0x80);
+    menuDrawContext->pageSlots = (Unk800DD9DC_20 *)allocResidentBytes(0x20 * sizeof(Unk800DD9DC_20));
+    menuDrawContext->pageScripts = allocResidentBytes(0x80);
     for (i = 0; i < 0x20; i++) {
-        menuDrawContext->f20[i].f0 = 0;
-        menuDrawContext->f20[i].f2 = 0;
+        menuDrawContext->pageSlots[i].f0 = 0;
+        menuDrawContext->pageSlots[i].f2 = 0;
     }
     for (i = 0; i < 2; i++) {
-        menuDrawContext->f14[i] = (void *)allocResidentBytes(0x40);
-        menuDrawContext->f8[i] = (void *)allocResidentBytes(0x8000);
+        menuDrawContext->orderingTables[i] = (void *)allocResidentBytes(0x40);
+        menuDrawContext->packetBuffers[i] = (void *)allocResidentBytes(0x8000);
     }
-    menuDrawContext->f30.f0 = 0;
-    menuDrawContext->f30.f2 = 0;
-    menuDrawContext->f30.f4 = 0;
-    menuDrawContext->f30.f6 = 0;
-    menuDrawContext->f30.f8 = 0;
-    menuDrawContext->f30.fA = 0;
-    menuDrawContext->f30.fC = 0;
-    menuDrawContext->f30.fE = 1;
-    menuDrawContext->f2C = &menuDrawContext->f30;
-    menuDrawContext->f40 = (s16 *)allocResidentBytes(0x20);
-    menuDrawContext->f48 = (s16 *)allocResidentBytes(0x20);
-    menuDrawContext->f44 = (s16 *)allocResidentBytes(0x20);
+    menuDrawContext->initialDrawState.f0 = 0;
+    menuDrawContext->initialDrawState.f2 = 0;
+    menuDrawContext->initialDrawState.f4 = 0;
+    menuDrawContext->initialDrawState.f6 = 0;
+    menuDrawContext->initialDrawState.f8 = 0;
+    menuDrawContext->initialDrawState.fA = 0;
+    menuDrawContext->initialDrawState.fC = 0;
+    menuDrawContext->initialDrawState.fE = 1;
+    menuDrawContext->drawState = &menuDrawContext->initialDrawState;
+    menuDrawContext->transitionTicks = (s16 *)allocResidentBytes(0x20);
+    menuDrawContext->transitionPhases = (s16 *)allocResidentBytes(0x20);
+    menuDrawContext->transitionLimits = (s16 *)allocResidentBytes(0x20);
     for (i = 0; i < 0x10; i++) {
-        menuDrawContext->f40[i] = 0;
-        menuDrawContext->f48[i] = 0;
-        menuDrawContext->f44[i] = 0;
+        menuDrawContext->transitionTicks[i] = 0;
+        menuDrawContext->transitionPhases[i] = 0;
+        menuDrawContext->transitionLimits[i] = 0;
     }
-    menuDrawContext->f4C = (u8 *)allocResidentBytes(0x40);
+    menuDrawContext->scriptConditions = (u8 *)allocResidentBytes(0x40);
     for (i = 0; i < 0x40; i++) {
-        menuDrawContext->f4C[i] = 0;
+        menuDrawContext->scriptConditions[i] = 0;
     }
-    menuDrawContext->f1C = 0;
-    menuDrawContext->f54 = 0;
+    menuDrawContext->pageMask = 0;
+    menuDrawContext->accountDrawFlags = 0;
     for (i = 0; i < 0x20; i++) {
         resetMenuSlot(i);
     }
@@ -2445,16 +2445,16 @@ void initMenuDrawContext(void)
 
 void beginMenuOrderingTable(u_long *ot)
 {
-    menuDrawContext->f10 = menuDrawContext->f14[gameDisplayState->displayBufferIndex];
-    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->displayBufferIndex];
-    ClearOTagR(menuDrawContext->f10, 16);
-    addPrims(ot, &menuDrawContext->f10[15], menuDrawContext->f10);
+    menuDrawContext->activeOrderingTable = menuDrawContext->orderingTables[gameDisplayState->displayBufferIndex];
+    menuDrawContext->packetCursor = menuDrawContext->packetBuffers[gameDisplayState->displayBufferIndex];
+    ClearOTagR(menuDrawContext->activeOrderingTable, 16);
+    addPrims(ot, &menuDrawContext->activeOrderingTable[15], menuDrawContext->activeOrderingTable);
 }
 
 void drawMenuPagesAndStepTransitions(void)
 {
     VSync((menuScratchRect = (RECT *)0x1F800000, 1));
-    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->displayBufferIndex];
+    menuDrawContext->packetCursor = menuDrawContext->packetBuffers[gameDisplayState->displayBufferIndex];
     func_800DC7AC();
     stepMenuTransitions();
 }

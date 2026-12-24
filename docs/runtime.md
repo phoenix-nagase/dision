@@ -7048,3 +7048,67 @@ value, then dispatches the eight callback slots. A callback sees the new
 count. Initialization clears the count and all slots. The polling loop in
 the separate synchronization unit reads the same volatile word. It follows
 the slot array at 80194668 in the boot program and 800B6174 in the game.
+
+## Menu draw conditions
+
+Overlay 1 selects a packet buffer and a 16-entry ordering table with the
+same display buffer index. Each active page supplies its own script and
+slot. The draw state starts inside `MenuDrawContext` at +0x30. Opcode 5
+redirects `drawState` to the script operand itself.
+
+For tiles, sprites, textured quads and lines, index zero bypasses the
+condition check. A mismatch skips the command before the packet cursor
+advances. A later rejection by the draw filter still consumes packet space.
+
+Overlay 2 checks a separate 64-byte selection block through the grid
+pointer at +0x5C. On the detail and picture lists, `listRowKinds` at
++0x39 holds one byte per visible row position. An empty position gets
+zero, a detail entry gets one and a picture gets two. Other pages reuse
+these bytes for their own commands.
+
+## Movie decoder buffers and page selection
+
+Both players reserve the stream sector ring immediately after the decoder
+workspace. Two input buffers follow the ring. VLC expansion writes to the
+input selected by `inputIndex`, which MDEC reads on submission. Each slice
+upload advances `outputIndex` through two buffers in the resident player
+and ten in the picture menu.
+
+The decoder keeps `frameWidth` in pixels. A 16-pixel slice occupies 16
+VRAM halfwords per row in 16-bit mode or 24 in RGB24. `sliceWords` counts
+32-bit words requested from MDEC for one slice. At the right edge the
+callback sets `outputDone` and flips `writePage`. A blocking wait can
+also take those steps on timeout or when `stopRequested` is set.
+
+## Memory card results and loadout
+
+Each 0x480-byte account holds four difficulty rows of best times and
+ranks. Each 0x180-byte save holds one row of last times and ranks.
+Both formats store 60 halfword times per row and pack 60 ranks into
+30 bytes, with the even mission in the low nibble. Both save loaders
+first read 60 bytes from +0x7C, crossing into the event counts at
++0x9A. They then replace all 60 rank entries from the packed row.
+
+The account stores the cumulative debrief event count at +0x2C0 and
+reloads it as a signed halfword. The save stores the last event count
+for each mission as an unsigned byte. The save also holds the mission
+slot at +0x113 and the stage entry, gun, primary weapon and alternate
+weapon IDs at +0x118 through +0x11B. The loader takes the save slot
+from its argument. The mission slot selects the mission label.
+
+## Picture and credits stream position
+
+Both paths reserve 0xD8 bytes for `MovieStreamState` before the CD ring.
+They queue `streamId`, `ringAddress` and `ringBytes` in that order. The CD
+cursor advances on chunk acquisition. Display timing advances separately.
+
+A chunk can fill one entry in `writeBank` and set `pendingTransition`.
+The display loop handles the transition before drawing, then tries to
+consume another chunk and increments `pictureTicks` even if none was ready.
+Transition 1 flips `displayBank` and increments `pictureIndex`. Transition 2
+zeros both and enables entry drawing. Both restart `pictureTicks` and
+`entryIndex` and clear `effectKind`.
+
+Each bank holds five 14-byte entries. When `pictureTicks` equals
+`endTick + params[3]`, the dispatcher advances the entry index before
+testing `startTick`. The next effect can therefore start on the same tick.

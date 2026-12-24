@@ -2402,8 +2402,8 @@ void resetPictureMovieDecoder(void) {
     DecDCTReset(0);
     DecDCToutCallback(uploadPictureMovieSlice);
     DecDCTvlcBuild(menuMovieDecoder->vlcTable);
-    menuMovieDecoder->f4 = 0;
-    menuMovieDecoder->f3 = 1;
+    menuMovieDecoder->stopRequested = 0;
+    menuMovieDecoder->outputDone = 1;
 }
 
 void configurePictureMovieBuffers(MovieDecoderInit *a)
@@ -2414,9 +2414,9 @@ void configurePictureMovieBuffers(MovieDecoderInit *a)
     u16 t;
 
     p = menuMovieDecoder;
-    p->f11058 = a->stream;
-    p->f1105C = a->size;
-    p->f11060 = (int)a->buffer;
+    p->streamId = a->stream;
+    p->streamRingBytes = a->size;
+    p->streamRingAddress = (int)a->buffer;
     p->input[0] = (u_int *)a->input[0];
     p->input[1] = (u_int *)a->input[1];
     /* FAKE(expr): advance the decoder base and keep output at offset 0x10. */
@@ -2425,39 +2425,39 @@ void configurePictureMovieBuffers(MovieDecoderInit *a)
         *(u_int **)(dst + 0x10) = (u_int *)a->output[i];
         dst += sizeof(p->output[0]);
     }
-    menuMovieDecoder->f5 = a->mode;
-    menuMovieDecoder->f38[0].a = a->phase[0].x;
-    menuMovieDecoder->f38[0].b = a->phase[0].y;
-    menuMovieDecoder->f38[1].a = a->phase[1].x;
+    menuMovieDecoder->rgb24 = a->mode;
+    menuMovieDecoder->pageRects[0].a = a->phase[0].x;
+    menuMovieDecoder->pageRects[0].b = a->phase[0].y;
+    menuMovieDecoder->pageRects[1].a = a->phase[1].x;
     t = a->phase[1].y;
-    menuMovieDecoder->f38[0].c = 0;
-    menuMovieDecoder->f38[0].d = 0;
-    menuMovieDecoder->f38[1].c = 0;
-    menuMovieDecoder->f38[1].d = 0;
-    menuMovieDecoder->f38[1].b = t;
-    menuMovieDecoder->f48 = a->phase[0].x;
-    menuMovieDecoder->f4A = a->phase[0].y;
+    menuMovieDecoder->pageRects[0].c = 0;
+    menuMovieDecoder->pageRects[0].d = 0;
+    menuMovieDecoder->pageRects[1].c = 0;
+    menuMovieDecoder->pageRects[1].d = 0;
+    menuMovieDecoder->pageRects[1].b = t;
+    menuMovieDecoder->sliceX = a->phase[0].x;
+    menuMovieDecoder->sliceY = a->phase[0].y;
     if (a->mode == 0)
-        menuMovieDecoder->f4C = 0x10;
+        menuMovieDecoder->sliceWidth = 0x10;
     else
-        menuMovieDecoder->f4C = 0x18;
+        menuMovieDecoder->sliceWidth = 0x18;
     q = menuMovieDecoder; /* FAKE(var): separate reset pointer keeps the reload before the f4E store. */
-    q->f1 = 0;
-    q->f0 = 0;
-    q->f4E = 0;
-    menuMovieDecoder->f11052 = 0;
-    menuMovieDecoder->f11050 = 0;
-    menuMovieDecoder->f11056 = 0;
-    menuMovieDecoder->f2 = 0;
-    menuMovieDecoder->f3 = 0;
-    menuMovieDecoder->f4 = 0;
+    q->outputIndex = 0;
+    q->inputIndex = 0;
+    q->sliceHeight = 0;
+    menuMovieDecoder->frameHeight = 0;
+    menuMovieDecoder->frameWidth = 0;
+    menuMovieDecoder->sliceWords = 0;
+    menuMovieDecoder->writePage = 0;
+    menuMovieDecoder->outputDone = 0;
+    menuMovieDecoder->stopRequested = 0;
     menuMovieDecoder->f11064 = 0;
     menuMovieDecoder->timeout = 0x12C;
 }
 
 void markPictureMovieStreamEnded(s32 result)
 {
-    menuMovieDecoder->f4 = 1;
+    menuMovieDecoder->stopRequested = 1;
 }
 
 char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
@@ -2496,8 +2496,8 @@ char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsig
 
 void queuePictureMoviePlayback(void)
 {
-    enqueueStreamPlayback(menuMovieDecoder->f11058, menuMovieDecoder->f11060,
-                  menuMovieDecoder->f1105C, 0x1000, markPictureMovieStreamEnded);
+    enqueueStreamPlayback(menuMovieDecoder->streamId, menuMovieDecoder->streamRingAddress,
+                  menuMovieDecoder->streamRingBytes, 0x1000, markPictureMovieStreamEnded);
 }
 
 int primePictureMovieFrame(int nonblocking)
@@ -2508,7 +2508,7 @@ int primePictureMovieFrame(int nonblocking)
         if (expandPictureMovieFrameVlc(menuMovieDecoder))
             return 1;
         if (--menuMovieDecoder->timeout < 0)
-            menuMovieDecoder->f4 = 1;
+            menuMovieDecoder->stopRequested = 1;
         return 0;
     }
     cnt = 120;
@@ -2516,7 +2516,7 @@ int primePictureMovieFrame(int nonblocking)
         pumpStreamQueue();
         VSync(0);
         if (--cnt < 0) {
-            menuMovieDecoder->f4 = 1;
+            menuMovieDecoder->stopRequested = 1;
             break;
         }
     }
@@ -2525,18 +2525,18 @@ int primePictureMovieFrame(int nonblocking)
 
 int decodeAvailablePictureMovieFrame(int arg)
 {
-    if (menuMovieDecoder->f4)
+    if (menuMovieDecoder->stopRequested)
         return 1;
     if (expandPictureMovieFrameVlc(menuMovieDecoder)) {
-        menuMovieDecoder->f3 = 0;
-        DecDCTin(menuMovieDecoder->input[menuMovieDecoder->f0], menuMovieDecoder->f5 | 2);
-        DecDCTout(menuMovieDecoder->output[menuMovieDecoder->f1], menuMovieDecoder->f11056);
+        menuMovieDecoder->outputDone = 0;
+        DecDCTin(menuMovieDecoder->input[menuMovieDecoder->inputIndex], menuMovieDecoder->rgb24 | 2);
+        DecDCTout(menuMovieDecoder->output[menuMovieDecoder->outputIndex], menuMovieDecoder->sliceWords);
         syncPictureMovieFrameOutput(menuMovieDecoder, arg);
         menuMovieDecoder->timeout = 300;
     } else if (menuMovieDecoder->timeout > 0) {
         menuMovieDecoder->timeout--;
     } else {
-        menuMovieDecoder->f4 = 1;
+        menuMovieDecoder->stopRequested = 1;
     }
     return 0;
 }
@@ -2549,16 +2549,16 @@ int syncPictureMovieFrameOutput(MenuMovieDecoder *a0, int a1)
 
     cnt = 0x40000;
     if (a1 != 0) {
-        r = a0->f3;
+        r = a0->outputDone;
     } else {
-        while ((r = a0->f3) == 0) {
-            t = menuMovieDecoder->f4;
+        while ((r = a0->outputDone) == 0) {
+            t = menuMovieDecoder->stopRequested;
             cnt = cnt - 1;
             if (cnt <= 0 || t != 0) {
-                a0->f3 = 1;
-                a0->f2 = (a0->f2 == 0);
-                a0->f48 = a0->f38[a0->f2].a;
-                a0->f4A = a0->f38[a0->f2].b;
+                a0->outputDone = 1;
+                a0->writePage = (a0->writePage == 0);
+                a0->sliceX = a0->pageRects[a0->writePage].a;
+                a0->sliceY = a0->pageRects[a0->writePage].b;
             }
         }
     }
@@ -2567,20 +2567,20 @@ int syncPictureMovieFrameOutput(MenuMovieDecoder *a0, int a1)
 
 void uploadPictureMovieSlice(void)
 {
-    LoadImage((RECT *)&menuMovieDecoder->f48, (u_long *)menuMovieDecoder->output[menuMovieDecoder->f1]);
-    if (menuMovieDecoder->f1 < 9)
-        menuMovieDecoder->f1 = menuMovieDecoder->f1 + 1;
+    LoadImage((RECT *)&menuMovieDecoder->sliceX, (u_long *)menuMovieDecoder->output[menuMovieDecoder->outputIndex]);
+    if (menuMovieDecoder->outputIndex < 9)
+        menuMovieDecoder->outputIndex = menuMovieDecoder->outputIndex + 1;
     else
-        menuMovieDecoder->f1 = 0;
-    menuMovieDecoder->f48 = menuMovieDecoder->f48 + menuMovieDecoder->f4C;
-    if ((short)menuMovieDecoder->f48 <
-        menuMovieDecoder->f38[menuMovieDecoder->f2].a + menuMovieDecoder->f38[menuMovieDecoder->f2].c) {
-        DecDCTout(menuMovieDecoder->output[menuMovieDecoder->f1], menuMovieDecoder->f11056);
+        menuMovieDecoder->outputIndex = 0;
+    menuMovieDecoder->sliceX = menuMovieDecoder->sliceX + menuMovieDecoder->sliceWidth;
+    if ((short)menuMovieDecoder->sliceX <
+        menuMovieDecoder->pageRects[menuMovieDecoder->writePage].a + menuMovieDecoder->pageRects[menuMovieDecoder->writePage].c) {
+        DecDCTout(menuMovieDecoder->output[menuMovieDecoder->outputIndex], menuMovieDecoder->sliceWords);
     } else {
-        menuMovieDecoder->f3 = 1;
-        menuMovieDecoder->f2 = menuMovieDecoder->f2 ^ 1;
-        menuMovieDecoder->f48 = menuMovieDecoder->f38[menuMovieDecoder->f2].a;
-        menuMovieDecoder->f4A = menuMovieDecoder->f38[menuMovieDecoder->f2].b;
+        menuMovieDecoder->outputDone = 1;
+        menuMovieDecoder->writePage = menuMovieDecoder->writePage ^ 1;
+        menuMovieDecoder->sliceX = menuMovieDecoder->pageRects[menuMovieDecoder->writePage].a;
+        menuMovieDecoder->sliceY = menuMovieDecoder->pageRects[menuMovieDecoder->writePage].b;
     }
 }
 
@@ -2595,27 +2595,27 @@ int expandPictureMovieFrameVlc(MenuMovieDecoder *p)
             return 0;
         OVL2_GS->f118 = 0;
         if (menuStreamHeader->f6 == 0)
-            p->f4 = 1;
+            p->stopRequested = 1;
         p->f11054 = menuStreamHeader->f6;
         a = menuStreamHeader->fA;
-        if (p->f11052 != a) {
-            p->f11052 = a;
-            p->f11056 = (a * p->f4C) >> 1;
-            p->f4E = a;
-            p->f38[1].d = a;
-            p->f38[0].d = a;
+        if (p->frameHeight != a) {
+            p->frameHeight = a;
+            p->sliceWords = (a * p->sliceWidth) >> 1;
+            p->sliceHeight = a;
+            p->pageRects[1].d = a;
+            p->pageRects[0].d = a;
         }
-        if (p->f11050 != menuStreamHeader->f8) {
+        if (p->frameWidth != menuStreamHeader->f8) {
             v = menuStreamHeader->f8;
-            p->f11050 = v;
-            if (p->f5)
+            p->frameWidth = v;
+            if (p->rgb24)
                 v = v * 3 >> 1;
-            p->f38[1].c = v;
-            p->f38[0].c = v;
+            p->pageRects[1].c = v;
+            p->pageRects[0].c = v;
         }
-        p->f0 ^= 1;
+        p->inputIndex ^= 1;
         DecDCTvlcSize2(DecDCTBufSize(t) / 4 + 1);
-        if (DecDCTvlc2(t, p->input[p->f0], p->vlcTable) == 1)
+        if (DecDCTvlc2(t, p->input[p->inputIndex], p->vlcTable) == 1)
             return 0;
         OVL2_GS->f118 = 1;
         releaseStreamChunk(menuStreamHeader);

@@ -730,10 +730,10 @@ void showDetailList(void)
     for (i = 0; i < 4; i++) {
         if (i < detailPageState->f254) {
             *(i + OVL2_DC0->selection->f35) = c[detailPageState->f204[i]];
-            *(i + OVL2_DC0->selection->f39) = 1;
+            *(i + OVL2_DC0->selection->listRowKinds) = 1;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
-            *(i + OVL2_DC0->selection->f39) = 0;
+            *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
 }
@@ -829,10 +829,10 @@ void updateDetailListSelection(void)
     for (i = 0; i < 4; i++) {
         if (i + (detailPageState->f2 << 2) < detailPageState->f254) {
             *(i + OVL2_DC0->selection->f35) = seen[detailPageState->f204[i + (detailPageState->f2 << 2)]];
-            *(i + OVL2_DC0->selection->f39) = 1;
+            *(i + OVL2_DC0->selection->listRowKinds) = 1;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
-            *(i + OVL2_DC0->selection->f39) = 0;
+            *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
 }
@@ -979,10 +979,10 @@ void initDetailMenu(void)
         for (i = 0; i < 4; i++) {
             if (i < detailPageState->f254) {
                 *(i + OVL2_DC0->selection->f35) = c[detailPageState->f204[i]];
-                *(i + OVL2_DC0->selection->f39) = 1;
+                *(i + OVL2_DC0->selection->listRowKinds) = 1;
             } else {
                 *(i + OVL2_DC0->selection->f35) = 0;
-                *(i + OVL2_DC0->selection->f39) = 0;
+                *(i + OVL2_DC0->selection->listRowKinds) = 0;
             }
         }
     }
@@ -1053,10 +1053,10 @@ int initPictureMenu(void)
     for (i = 0; i < 4; i++) {
         if (i < pictureMenuState->fB8) {
             *(i + OVL2_DC0->selection->f35) = c[pictureMenuState->f4[i]];
-            *(i + OVL2_DC0->selection->f39) = 2;
+            *(i + OVL2_DC0->selection->listRowKinds) = 2;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
-            *(i + OVL2_DC0->selection->f39) = 0;
+            *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
     setDrawSelectionByte(0x31, 0);
@@ -1160,10 +1160,10 @@ void updatePictureMenuSelection(void)
     for (i = 0; i < 4; i++) {
         if (i + (pictureMenuState->f2 << 2) < pictureMenuState->fB8) {
             *(i + OVL2_DC0->selection->f35) = seen[pictureMenuState->f4[i + (pictureMenuState->f2 << 2)]];
-            *(i + OVL2_DC0->selection->f39) = 2;
+            *(i + OVL2_DC0->selection->listRowKinds) = 2;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
-            *(i + OVL2_DC0->selection->f39) = 0;
+            *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
 }

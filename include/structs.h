@@ -182,13 +182,13 @@ typedef struct {
 /* Six memory card slots and the working copy each hold 0x180 bytes. */
 typedef struct {
     int checksum;
-    u16 f4[60];
-    u8 f7C[30]; /* Two four-bit values per byte. */
-    u8 f9A[60];
+    u16 lastFrames[60];
+    u8 packedLastRank[30]; /* Two four-bit values per byte. */
+    u8 lastDebriefEventCount[60];
     u8 fD6[60];
-    u8 difficulty, f113;
+    u8 difficulty, missionSlot;
     int frames;
-    u8 f118, f119, f11A, f11B;
+    u8 stageEntryId, gunId, primaryWeaponId, alternateWeaponId;
     u8 f11C[100];
 } McSaveRecord;
 
@@ -351,8 +351,8 @@ _Static_assert(__builtin_offsetof(GameDisplayState, vsyncTick) == 0x20, "vertica
 #endif
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks");
-_Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
+_Static_assert(__builtin_offsetof(McSaveRecord, packedLastRank) == 0x7C, "packed last ranks");
+_Static_assert(__builtin_offsetof(McSaveRecord, lastDebriefEventCount) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
 _Static_assert(__builtin_offsetof(GameDisplayState, assetReadPending) == 0x44, "asset read");

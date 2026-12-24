@@ -41,27 +41,27 @@ const char gpuSysRevision[] GPU_SYS_STRING =
     "$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $";
 const char D_80122940[] GPU_SYS_STRING = "ResetGraph:jtb=%08x,env=%08x\n";
 const char D_80122960[] GPU_SYS_STRING = "ResetGraph(%d)...\n";
-static const char D_80122974[] GPU_SYS_STRING = "SetGraphDebug:level:%d,type:%d reverse:%d\n";
-static const char D_801229A0[] GPU_SYS_STRING = "SetGrapQue(%d)...\n";
-static const char D_801229B4[] GPU_SYS_STRING = "DrawSyncCallback(%08x)...\n";
-static const char D_801229D0[] GPU_SYS_STRING = "SetDispMask(%d)...\n";
-static const char D_801229E4[] GPU_SYS_STRING = "DrawSync(%d)...\n";
+static const char gpuSetGraphDebugFormat[] GPU_SYS_STRING = "SetGraphDebug:level:%d,type:%d reverse:%d\n";
+static const char gpuSetGraphQueFormat[] GPU_SYS_STRING = "SetGrapQue(%d)...\n";
+static const char gpuDrawSyncCallbackFormat[] GPU_SYS_STRING = "DrawSyncCallback(%08x)...\n";
+static const char gpuSetDispMaskFormat[] GPU_SYS_STRING = "SetDispMask(%d)...\n";
+static const char gpuDrawSyncFormat[] GPU_SYS_STRING = "DrawSync(%d)...\n";
 const char D_801229F8[] GPU_SYS_STRING = "%s:bad RECT";
 const char D_80122A04[] GPU_SYS_STRING = "(%d,%d)-(%d,%d)\n";
 const char D_80122A18[] GPU_SYS_STRING = "%s:";
-static const char D_80122A1C[] GPU_SYS_STRING = "ClearImage";
-static const char D_80122A28[] GPU_SYS_STRING = "ClearImage2";
-static const char D_80122A34[] GPU_SYS_STRING = "LoadImage";
-static const char D_80122A40[] GPU_SYS_STRING = "StoreImage";
-static const char D_80122A4C[] GPU_SYS_STRING = "MoveImage";
-static const char D_80122A58[] GPU_SYS_STRING = "ClearOTag(%08x,%d)...\n";
-static const char D_80122A70[] GPU_SYS_STRING = "ClearOTagR(%08x,%d)...\n";
-static const char D_80122A88[] GPU_SYS_STRING = "DrawOTag(%08x)...\n";
-static const char D_80122A9C[] GPU_SYS_STRING = "PutDrawEnv(%08x)...\n";
-static const char D_80122AB4[] GPU_SYS_STRING = "DrawOTagEnv(%08x,&08x)...\n";
+static const char gpuClearImageName[] GPU_SYS_STRING = "ClearImage";
+static const char gpuClearImage2Name[] GPU_SYS_STRING = "ClearImage2";
+static const char gpuLoadImageName[] GPU_SYS_STRING = "LoadImage";
+static const char gpuStoreImageName[] GPU_SYS_STRING = "StoreImage";
+static const char gpuMoveImageName[] GPU_SYS_STRING = "MoveImage";
+static const char gpuClearOTagFormat[] GPU_SYS_STRING = "ClearOTag(%08x,%d)...\n";
+static const char gpuClearOTagRFormat[] GPU_SYS_STRING = "ClearOTagR(%08x,%d)...\n";
+static const char gpuDrawOTagFormat[] GPU_SYS_STRING = "DrawOTag(%08x)...\n";
+static const char gpuPutDrawEnvFormat[] GPU_SYS_STRING = "PutDrawEnv(%08x)...\n";
+static const char gpuDrawOTagEnvFormat[] GPU_SYS_STRING = "DrawOTagEnv(%08x,&08x)...\n";
 const char D_80122AD0[] GPU_SYS_STRING = "PutDispEnv(%08x)...\n";
 const char D_80122AE8[] GPU_SYS_STRING = "GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n";
-static const char D_80122B1C[] GPU_SYS_STRING = "LoadImage2";
+static const char gpuLoadImage2Name[] GPU_SYS_STRING = "LoadImage2";
 #undef GPU_SYS_STRING
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", ResetGraph);
@@ -74,7 +74,7 @@ int SetGraphDebug(int level)
     /* FAKE(expr): The volatile store keeps the debug byte reload for logging. */
     *(volatile unsigned char *)debug = level;
     if ((unsigned char)level)
-        gpuDebugPrint(D_80122974, *debug, gpuEnv.type, gpuEnv.reverse);
+        gpuDebugPrint(gpuSetGraphDebugFormat, *debug, gpuEnv.type, gpuEnv.reverse);
     return old;
 }
 
@@ -83,7 +83,7 @@ int SetGraphQueue(int enable)
     int old = gpuEnv.que;
 
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_801229A0, enable);
+        gpuDebugPrint(gpuSetGraphQueFormat, enable);
     if (enable != gpuEnv.que) {
         gpuActiveDriver->reset(1);
         gpuEnv.que = enable;
@@ -101,7 +101,7 @@ u_int DrawSyncCallback(void (*func)(void))
     u_int old;
 
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_801229B4, func);
+        gpuDebugPrint(gpuDrawSyncCallbackFormat, func);
     old = (u_int)gpuEnv.drawsync_cb;
     gpuEnv.drawsync_cb = func;
     return old;
@@ -112,7 +112,7 @@ void gpuFillBytes(unsigned char *p, int c, unsigned int n);
 void SetDispMask(int mask)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_801229D0, mask);
+        gpuDebugPrint(gpuSetDispMaskFormat, mask);
     if (!mask)
         gpuFillBytes((unsigned char *)&gpuEnv.dispenv, -1, sizeof(DISPENV));
     gpuActiveDriver->ctl(mask ? 0x03000000 : 0x03000001);
@@ -121,7 +121,7 @@ void SetDispMask(int mask)
 int DrawSync(int mode)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_801229E4, mode);
+        gpuDebugPrint(gpuDrawSyncFormat, mode);
     return gpuActiveDriver->sync(mode);
 }
 
@@ -129,7 +129,7 @@ INCLUDE_ASM("asm/jpn1/main/nonmatchings/libgpu_sys", func_80125D2C);
 
 int ClearImage(RECT *rect, u_char r, u_char g, u_char b)
 {
-    func_80125D2C(D_80122A1C, rect);
+    func_80125D2C(gpuClearImageName, rect);
     return gpuActiveDriver->addque2(gpuActiveDriver->clr, rect, 8, (b << 16) | (g << 8) | r);
 }
 
@@ -137,7 +137,7 @@ int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
 {
     u32 blue, green;
 
-    func_80125D2C(D_80122A28, rect);
+    func_80125D2C(gpuClearImage2Name, rect);
     blue = b << 16;
     green = (g << 8) | 0x80000000;
     return gpuActiveDriver->addque2(gpuActiveDriver->clr, rect, 8,
@@ -146,13 +146,13 @@ int ClearImage2(RECT *rect, u_char r, u_char g, u_char b)
 
 int LoadImage(RECT *rect, u_long *p)
 {
-    func_80125D2C(D_80122A34, rect);
+    func_80125D2C(gpuLoadImageName, rect);
     return gpuActiveDriver->addque2(gpuActiveDriver->dws, rect, 8, p);
 }
 
 int StoreImage(RECT *rect, u_long *p)
 {
-    func_80125D2C(D_80122A40, rect);
+    func_80125D2C(gpuStoreImageName, rect);
     return gpuActiveDriver->addque2(gpuActiveDriver->drs, rect, 8, p);
 }
 
@@ -160,7 +160,7 @@ extern u32 gpuMovePacket[5];
 
 int MoveImage(RECT *rect, int x, int y)
 {
-    func_80125D2C(D_80122A4C, rect);
+    func_80125D2C(gpuMoveImageName, rect);
     if (!rect->w || !rect->h)
         return -1;
     gpuMovePacket[2] = *(u32 *)rect;
@@ -175,7 +175,7 @@ extern u_long gpuOrderLink[5];
 u_long *ClearOTag(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_80122A58, ot, n);
+        gpuDebugPrint(gpuClearOTagFormat, ot, n);
     while (--n) {
         setlen(ot, 0);
         setaddr(ot, ot + 1);
@@ -189,7 +189,7 @@ u_long *ClearOTag(u_long *ot, int n)
 u_long *ClearOTagR(u_long *ot, int n)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_80122A70, ot, n);
+        gpuDebugPrint(gpuClearOTagRFormat, ot, n);
     gpuActiveDriver->otc(ot, n);
     gpuOrderLink[0] = ((u_long)gpuOrderEnd & 0xFFFFFF) | 0x04000000;
     *ot = (u_long)gpuOrderLink & 0xFFFFFF;
@@ -205,7 +205,7 @@ void DrawPrim(void *p) {
 void DrawOTag(u_long *p)
 {
     if (gpuEnv.debug >= 2) {
-        gpuDebugPrint(D_80122A88, p);
+        gpuDebugPrint(gpuDrawOTagFormat, p);
     }
     gpuActiveDriver->addque2(gpuActiveDriver->cwc, p, 0, 0);
 }
@@ -215,7 +215,7 @@ extern void gpuBuildQueuedDrawEnv(DR_ENV *, DRAWENV *);
 DRAWENV *PutDrawEnv(DRAWENV *env)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_80122A9C, (u_long *)env);
+        gpuDebugPrint(gpuPutDrawEnvFormat, (u_long *)env);
     gpuBuildQueuedDrawEnv(&env->dr_env, env);
     env->dr_env.tag |= 0xFFFFFF;
     gpuActiveDriver->addque2(gpuActiveDriver->cwc, &env->dr_env, 0x40, 0);
@@ -226,7 +226,7 @@ DRAWENV *PutDrawEnv(DRAWENV *env)
 void DrawOTagEnv(u_long *p, DRAWENV *env)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_80122AB4, p, env);
+        gpuDebugPrint(gpuDrawOTagEnvFormat, p, env);
     gpuBuildQueuedDrawEnv(&env->dr_env, env);
     env->dr_env.tag = (env->dr_env.tag & 0xFF000000) | ((u_long)p & 0xFFFFFF);
     gpuActiveDriver->addque2(gpuActiveDriver->cwc, &env->dr_env, 0x40, 0);
@@ -747,7 +747,7 @@ extern void gpuRestoreQueueDmaCallback(void);
 
 int LoadImage2(RECT *rect, u_long *pixels)
 {
-    func_80125D2C(D_80122B1C, rect);
+    func_80125D2C(gpuLoadImage2Name, rect);
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
@@ -761,7 +761,7 @@ int LoadImage2(RECT *rect, u_long *pixels)
 
 int StoreImage2(RECT *rect, u_long *pixels)
 {
-    func_80125D2C(D_80122A40, rect);
+    func_80125D2C(gpuStoreImageName, rect);
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
@@ -775,7 +775,7 @@ int StoreImage2(RECT *rect, u_long *pixels)
 
 int MoveImage2(RECT *rect, int x, int y)
 {
-    func_80125D2C(D_80122A4C, rect);
+    func_80125D2C(gpuMoveImageName, rect);
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
@@ -795,7 +795,7 @@ int MoveImage2(RECT *rect, int x, int y)
 int DrawOTag2(u_long *ot)
 {
     if (gpuEnv.debug >= 2)
-        gpuDebugPrint(D_80122A88, ot);
+        gpuDebugPrint(gpuDrawOTagFormat, ot);
     gpuDeadline = VSync(-1) + 0xF0;
     gpuPollCount = 0;
     while ((*gpuDmaControl & 0x01000000) || !(*gpuGp1 & 0x04000000)) {
