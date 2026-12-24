@@ -47,12 +47,12 @@ void initCreditsMarker(St_8011B328 *s)
     i = 0;
     s->width = 0x10;
     s->height = 0x18;
-    s->c0C = 0x80;
-    s->c0D = 0x80;
-    s->c0E = 0x80;
+    s->tileColor.r = 0x80;
+    s->tileColor.g = 0x80;
+    s->tileColor.b = 0x80;
     s->x = 0;
     s->y = 0;
-    s->c0F = 0x60;
+    s->tileColor.cd = 0x60;
     s->leg = 0;
     s->lastPoint = 0;
     s->litPoints = 0;

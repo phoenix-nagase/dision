@@ -4,6 +4,7 @@
 #include "ace3/resident.h"
 #include "psyq/libetc.h"
 #include "psyq/libgpu.h"
+#include "psyq/string.h"
 
 extern struct MovieStreamState *movieStreamState;
 extern void *movieDisplayState;
@@ -367,7 +368,7 @@ int consumeCreditsChunk(struct MovieStreamState *s)
     return 1;
 }
 
-extern u_long *func_8011D8F4(St_8011B328 *, u_long *, u_long *);
+extern u_long *drawCreditsMarkerTrail(St_8011B328 *, u_long *, u_long *);
 extern u_long *drawScrollingPictures(Ovl3Records *, u_long *, u_long *);
 
 #define MOVIE_GREY(g) (0x66000000 | ((g) << 16) | ((g) << 8) | (g))
@@ -429,7 +430,7 @@ int drawMovieFrame(int unused)
         start = ovl3Display->start;
         ovl3Display->records.elapsed = now - start;
         ovl3Display->cursor = drawCreditsStreamEntry(movieStreamState, ovl3Display->cursor, ovl3Display->curOt, start);
-        base = func_8011D8F4(&ovl3Display->marker, ovl3Display->curOt, ovl3Display->cursor);
+        base = drawCreditsMarkerTrail(&ovl3Display->marker, ovl3Display->curOt, ovl3Display->cursor);
         ovl3Display->cursor = base;
         if (ovl3Display->records.y[336] >= 0xBE) {
             ovl3Display->cursor = drawScrollingPictures(&ovl3Display->records, ovl3Display->curOt, base);
@@ -676,7 +677,216 @@ u_long *drawCreditsPictureTiles(struct MovieStreamState *s, u_long *cursor, u_lo
     return cursor;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl3/nonmatchings/game_8011BD94", func_8011D8F4);
+#define MARKER_BRIGHT 0x40
+#define MARKER_DIM 3
+#define MARKER_RGB(r, g, b) (((b) << 16) | ((g) << 8) | (r))
+#define MARKER_X(x) ((x) + m->width / 2)
+#define MARKER_Y(y) ((y) + m->height / 2)
+
+/* Each coordinate occupies one half of the packet word. */
+#define MARKER_VERTEX(dst, px, py) { \
+    u16 x = (px); \
+    u16 y = (py); \
+    (dst) = ((u32)y << 16) | x; \
+}
+#define TRAIL_CENTER(dst, n) \
+    MARKER_VERTEX(dst, MARKER_X(m->trailX[n]), MARKER_Y(m->trailY[n]))
+#define TRAIL_RIGHT(dst, n) \
+    MARKER_VERTEX(dst, m->halfWidth[n] + MARKER_X(m->trailX[n]), \
+                  MARKER_Y(m->trailY[n]) - m->halfWidth[n])
+#define TRAIL_LEFT(dst, n) \
+    MARKER_VERTEX(dst, MARKER_X(m->trailX[n]) - m->halfWidth[n], \
+                  m->halfWidth[n] + MARKER_Y(m->trailY[n]))
+
+static inline u8 clampTrailBrightness(s16 value)
+{
+    if (value < MARKER_DIM)
+        return MARKER_DIM;
+    return value;
+}
+
+/* Move the credits marker, update its trail and return the next packet. */
+u_long *drawCreditsMarkerTrail(St_8011B328 *m, u_long *ot, u_long *p)
+{
+    int times[1][2] = { { 0x30FC, 0x3AC0 } };
+    short xs[1][2] = { { 0x136, -0x20 } };
+    short ys[1][2] = { { 0xB4, 0x50 } };
+    const int minHalfWidth = 1;
+    const int maxHalfWidth = 3;
+    u_long *q;
+    u8 bright = MARKER_BRIGHT;
+    u8 dim = MARKER_DIM;
+    s16 dt, dx, dy, e;
+    int ox, oy;
+    int i, j;
+
+    if (m->elapsed >= times[m->leg][0] && m->elapsed < times[m->leg][1]) {
+        dt = times[m->leg][1] - times[m->leg][0];
+        dx = xs[m->leg][1] - xs[m->leg][0];
+        dy = ys[m->leg][1] - ys[m->leg][0];
+        e = m->elapsed - times[m->leg][0];
+        if (e == 0x41A) {
+            m->fading = 1;
+            m->fadeStart = m->elapsed;
+        }
+        ox = dx * e / dt;
+        oy = dy * e / dt;
+        m->x = xs[m->leg][0] + ox;
+        m->y = ys[m->leg][0] + oy;
+
+        /* Copy the TILE color and code. Retail leaves the tag untouched. */
+        memcpy(&p[1], &m->tileColor, sizeof(m->tileColor));
+        p[2] = ((u32)m->y << 16) | (u16)m->x;
+        p[3] = ((u32)m->height << 16) | m->width;
+        p += 4;
+
+        if ((s16)(e % 100) == 0 && e != 0) {
+            m->lastPoint++;
+            m->trailX[m->lastPoint] = m->x;
+            m->trailY[m->lastPoint] = m->y;
+            m->brightness[m->lastPoint] = bright;
+            m->halfWidth[m->lastPoint] = minHalfWidth;
+        }
+    }
+    q = p;
+
+    if (m->elapsed == times[m->leg][0]) {
+        m->lastPoint = 0;
+        m->litPoints = 1;
+        m->fading = 0;
+        m->fadeStart = 0;
+        m->trailX[m->lastPoint] = xs[m->leg][0];
+        m->trailY[m->lastPoint] = ys[m->leg][0];
+        m->brightness[m->lastPoint] = MARKER_BRIGHT;
+        m->halfWidth[m->lastPoint] = minHalfWidth;
+    }
+    if (m->elapsed == times[m->leg][1]) {
+        m->leg++;
+        if (m->fading == 0) {
+            m->fading = 1;
+            m->fadeStart = m->elapsed;
+        }
+        m->lastPoint++;
+        m->trailX[m->lastPoint] = m->x;
+        m->trailY[m->lastPoint] = m->y;
+        m->brightness[m->lastPoint] = MARKER_BRIGHT;
+        m->halfWidth[m->lastPoint] = minHalfWidth;
+    }
+
+    if (m->fading == 1) {
+        int t = m->elapsed - m->fadeStart;
+        int k;
+
+        for (k = 0; k < m->litPoints; k++) {
+            int age = t - k * 100;
+            int fade = MARKER_BRIGHT - MARKER_DIM;
+            s16 level = MARKER_BRIGHT - age * fade / 200;
+            int grow = maxHalfWidth - minHalfWidth;
+
+            m->brightness[k] = clampTrailBrightness(level);
+            if (age >= 100) {
+                s16 halfWidth = (age - 100) * grow / 100 + minHalfWidth;
+
+                if (halfWidth > maxHalfWidth) {
+                    halfWidth = maxHalfWidth;
+                }
+                m->halfWidth[k] = halfWidth;
+            }
+        }
+        if (t % 100 == 0 && t != 0) {
+            if (m->litPoints <= m->lastPoint) {
+                m->litPoints++;
+            }
+        }
+    }
+
+    /* Retail rereads leg after advancing it. At the end tick this can read
+     * past the sole time pair into the packed X values and a stack gap. */
+    if (times[m->leg][0] <= m->elapsed && m->elapsed <= times[m->leg][1]) {
+        for (i = 0; i < 2; i++) {
+            u_long color;
+            u8 c;
+
+            color = MARKER_RGB(MARKER_BRIGHT, bright, bright) | 0x3A000000;
+            q[1] = color;
+            c = m->brightness[m->lastPoint];
+            color = MARKER_RGB(c, c, c);
+            q[3] = color;
+            color = MARKER_RGB(MARKER_DIM, dim, dim);
+            q[5] = color;
+            q[7] = color;
+            MARKER_VERTEX(q[2], MARKER_X(m->x), MARKER_Y(m->y));
+            TRAIL_CENTER(q[4], m->lastPoint);
+            switch (i) {
+            case 0:
+                MARKER_VERTEX(q[6], MARKER_X(m->x) + minHalfWidth, MARKER_Y(m->y) - minHalfWidth);
+                TRAIL_RIGHT(q[8], m->lastPoint);
+                break;
+            case 1:
+                MARKER_VERTEX(q[6], MARKER_X(m->x) - minHalfWidth, MARKER_Y(m->y) + minHalfWidth);
+                TRAIL_LEFT(q[8], m->lastPoint);
+                break;
+            }
+            *q = ot[3] | 0x08000000;
+            ot[3] = (u_long)q << 8 >> 8;
+            q += 9;
+        }
+    }
+
+    /* Two shaded quads per recorded segment, one on each side. */
+    for (i = 0; i < m->lastPoint; i++) {
+        for (j = 0; j < 2; j++) {
+            u_long color;
+            u8 c;
+
+            c = m->brightness[i + 1];
+            color = MARKER_RGB(c, c, c);
+            q[1] = color | 0x3A000000;
+            c = m->brightness[i];
+            color = MARKER_RGB(c, c, c);
+            q[3] = color;
+            color = MARKER_RGB(MARKER_DIM, dim, dim);
+            q[5] = color;
+            q[7] = color;
+            TRAIL_CENTER(q[2], i + 1);
+            TRAIL_CENTER(q[4], i);
+            switch (j) {
+            case 0:
+                TRAIL_RIGHT(q[6], i + 1);
+                TRAIL_RIGHT(q[8], i);
+                break;
+            case 1:
+                TRAIL_LEFT(q[6], i + 1);
+                TRAIL_LEFT(q[8], i);
+                break;
+            }
+            *q = ot[3] | 0x08000000;
+            ot[3] = (u_long)q << 8 >> 8;
+            q += 9;
+        }
+    }
+
+    if (m->lastPoint < m->fading) {
+        m->fading = 0;
+        m->fadeStart = 0;
+    }
+
+    p = q;
+    setlen(p, 1);
+    p[1] = 0xE1000020;
+    addPrim(&ot[3], p);
+    return p + 2;
+}
+
+#undef TRAIL_LEFT
+#undef TRAIL_RIGHT
+#undef TRAIL_CENTER
+#undef MARKER_VERTEX
+#undef MARKER_Y
+#undef MARKER_X
+#undef MARKER_RGB
+#undef MARKER_DIM
+#undef MARKER_BRIGHT
 
 extern int ovl3ScrollStep;
 

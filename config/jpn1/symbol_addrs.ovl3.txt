@@ -24,6 +24,7 @@ ovl3SecondClear = 0x8011EA44;
 ovl3PageRects = 0x8011EA4C;
 ovl3PageSources = 0x8011EA9C;
 ovl3ScrollStep = 0x8011EAC4;
+drawCreditsMarkerTrail = 0x8011D8F4; // type:func
 drawScrollingPictures = 0x8011E474; // type:func
 VSync = 0x800A2098; // type:func absolute:True
 ClearImage = 0x800A8318; // type:func absolute:True
