@@ -7434,3 +7434,55 @@ the count on the quiet path and after reporting the timeout.
 The SPU transfer code keeps the main memory address and the number
 of 64-byte blocks in separate words. These are the saved transfer
 parameters. The DMA register pointers refer to hardware.
+
+## Point allocation and movie frame cleanup
+
+In `StageEffects.pointPool`, three `activeMasks` at +0x600 select three
+groups of 32 point slots starting at +0x60C. The three `movieFrameMasks`
+at +0x108C mark reservations made by `reserveMovieFramePoint`. All offsets
+are relative to `StageEffects`.
+
+Expiry clears only the active bit. A movie frame mark can therefore
+outlive the point. Before dispatching the next frame’s commands, playback
+removes the marked bits from the active masks, clears the marks and zeros
+`burstMask`. It leaves `particleMasks` and `callbackMask` alone. A full
+pool reset clears all of these masks.
+
+## Projectile reservations and targets
+
+In `ParticlePools`, bit *i* of `weaponProjectileMask` selects
+`weaponProjectiles[i]`. At radar ranges up to 0x8000, the radar pass
+clears each of 32 blips and projects X and Z only for occupied slots.
+A projected point outside the radar window leaves its blip clear.
+
+`projectileTargetMaskLo` covers object slots 0–31 and
+`projectileTargetMaskHi` covers 32–63. Several projectiles can share a
+target. The last one to expire clears the target bit. A launch with
+target −1 still takes a weapon slot.
+
+Each word of `gunShotMasks` covers 32 consecutive `gunShots`. Queueing
+reserves a bit before launch fills the record. Draining the eight-entry
+queue clears the request count and leaves those bits set.
+`delayedEffectMask` tracks the 32 `delayedEffects` independently. When a
+delay drops below zero, the slot is released even if the target rejects
+the effect.
+
+## Menu selection bytes
+
+The selection pointer at grid offset +0x5C can be viewed as a byte array
+or as a selection record. A nonzero script index selects one byte for
+comparison before a drawing packet is reserved. The meaning of that byte
+depends on the page. The control page writes its row at index 1 and the
+save page writes a one-based slot number at indices 9 and 30.
+
+## Return slots used by assembly
+
+Both startup routines save the incoming return address in the first
+word of BSS and restore it after the program returns. The resident
+startup also subtracts a 32 KiB stack reserve when sizing the heap.
+
+The GTE initialization routine saves its return address in an initialized
+word. The GTE patch uses another word in BSS. Three card patch paths all
+use the same BSS word, separate from the one used by the card exit routine.
+The assembly addresses those words directly, so nested calls using the
+same slot would overwrite an earlier return address.

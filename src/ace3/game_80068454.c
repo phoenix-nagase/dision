@@ -14,7 +14,7 @@ PlayerFlightState *playerFlightState;
 
 Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effect, int delay)
 {
-    u32 used = particlePools->f33E0;
+    u32 used = particlePools->delayedEffectMask;
     s32 i;
     Unk800BD080_33E4 *entry;
 
@@ -23,8 +23,8 @@ Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effe
     for (i = 0; used & (1U << i); i++)
         ;
     used |= 1U << i;
-    entry = &particlePools->f33E4[i];
-    particlePools->f33E0 = used;
+    entry = &particlePools->delayedEffects[i];
+    particlePools->delayedEffectMask = used;
     entry->f0 = delay;
     entry->f2 = effect;
     entry->f4 = target;
@@ -35,13 +35,13 @@ Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effe
 /* Expiry consumes the slot even if the target no longer accepts the effect. */
 void tickDelayedEffects(void)
 {
-    u32 mask = particlePools->f33E0;
+    u32 mask = particlePools->delayedEffectMask;
     Unk800BD080_33E4 *r;
     Unk800BCE4C *p;
     int i;
 
     if (mask) {
-        r = particlePools->f33E4;
+        r = particlePools->delayedEffects;
         for (i = 0; i < 32; i++, r++) {
             if (~mask & (1U << i))
                 continue;
@@ -57,13 +57,13 @@ void tickDelayedEffects(void)
                 }
             }
         }
-        particlePools->f33E0 = mask;
+        particlePools->delayedEffectMask = mask;
     }
 }
 
 Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 owner)
 {
-    u32 flags = particlePools->f1548;
+    u32 flags = particlePools->weaponProjectileMask;
     s32 i;
     u32 one;
     Unk800BD080_C8 *r;
@@ -75,9 +75,9 @@ Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 o
         ;
     one = 1;
     flags |= one << i;
-    particlePools->f1548 = flags;
+    particlePools->weaponProjectileMask = flags;
     particlePools->users[kind & 0x3F]++;
-    r = &particlePools->fC8[i];
+    r = &particlePools->weaponProjectiles[i];
     r->phase = 0;
     r->substate = 0;
     r->phaseTicks = 0;
@@ -114,9 +114,9 @@ Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 o
         particlePools->slots[ownerIndex] = i;
         velocity = &target->velocity;
         if (owner & 0x20) {
-            particlePools->f4 |= one << (owner & 0x1F);
+            particlePools->projectileTargetMaskHi |= one << (owner & 0x1F);
         } else {
-            particlePools->f0 |= one << ownerIndex;
+            particlePools->projectileTargetMaskLo |= one << ownerIndex;
         }
     } else {
         velocity = (VECTOR *)&r->positionX;
@@ -805,13 +805,13 @@ extern EffectHandler effectPhase0[5], effectPhase1[5], effectPhase2[5];
 /* Visit the slots active at frame start. Read the counter after the handler. */
 void dispatchEffectPhases(void)
 {
-    u32 mask = particlePools->f1548;
+    u32 mask = particlePools->weaponProjectileMask;
     Unk800BD080_C8 *p;
     EffectHandler f;
     int i = 0;
 
     if (mask) {
-        p = particlePools->fC8;
+        p = particlePools->weaponProjectiles;
         for (; i < 32; i++, p++) {
             if (~mask & (1U << i))
                 continue;
@@ -892,7 +892,7 @@ void resolveWeaponProjectileCollisions(void)
     s32 x0, z0, x1, z1;
     const SVECTOR *normal;
 
-    active = particlePools->f1548;
+    active = particlePools->weaponProjectileMask;
     if (!active)
         return;
     count = 0;
@@ -920,7 +920,7 @@ void resolveWeaponProjectileCollisions(void)
         }
     }
 
-    slot = particlePools->fC8;
+    slot = particlePools->weaponProjectiles;
     for (i = 0; i < 32; i++, slot++) {
         s32 x, y, z;
         if (~active & (1U << i))
@@ -1015,7 +1015,7 @@ void resolveWeaponProjectileCollisions(void)
     bounds = &stageScene->bounds;
     map = &stageScene->f244;
     tiles = map->f4;
-    slot = particlePools->fC8;
+    slot = particlePools->weaponProjectiles;
     for (i = 0; i < 32; i++, slot++) {
         s32 px, py, pz;
         side = 0;
@@ -1191,13 +1191,13 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
 
 void moveWeaponProjectiles(void)
 {
-    u32 active = particlePools->f1548;
+    u32 active = particlePools->weaponProjectileMask;
     Unk800BD080_C8 *slot;
     s32 i;
 
     if (!active)
         return;
-    slot = particlePools->fC8;
+    slot = particlePools->weaponProjectiles;
     for (i = 0; i < 32; i++, slot++) {
         if (~active & (1U << i))
             continue;
@@ -1218,7 +1218,7 @@ void recordReplayMissileEnd(void *a0);
 void finishWeaponProjectileFrame(void)
 {
     ParticlePools *tbl = particlePools;
-    u32 active = tbl->f1548;
+    u32 active = tbl->weaponProjectileMask;
     s32 i;
     u32 bit;
     u32 flags;
@@ -1228,7 +1228,7 @@ void finishWeaponProjectileFrame(void)
     if (active == 0) {
         return;
     }
-    for (i = 0, e = tbl->fC8; i < 32; i++, e++) {
+    for (i = 0, e = tbl->weaponProjectiles; i < 32; i++, e++) {
         if (~active & (bit = 1 << i)) {
             continue;
         }
@@ -1273,9 +1273,9 @@ void finishWeaponProjectileFrame(void)
         if (owner != -1) {
             if (--particlePools->owners[owner & 0x3F] == 0) {
                 if (owner & 0x20) {
-                    particlePools->f4 &= ~(1U << (owner & 0x1F));
+                    particlePools->projectileTargetMaskHi &= ~(1U << (owner & 0x1F));
                 } else {
-                    particlePools->f0 &= ~(1U << (owner & 0x1F));
+                    particlePools->projectileTargetMaskLo &= ~(1U << (owner & 0x1F));
                 }
                 if (~e->flags & 2) {
                     Unk800BCE4C *obj = sceneObjectSlots[owner & 0x3F];
@@ -1288,7 +1288,7 @@ void finishWeaponProjectileFrame(void)
             }
         }
     }
-    particlePools->f1548 = active;
+    particlePools->weaponProjectileMask = active;
 }
 
 void updateWeaponProjectiles(void)
@@ -1308,7 +1308,7 @@ s32 queueParticle(s32 flags, ObjectPose *owner, void *velocity)
     ParticleRequest *req;
     int i;
 
-    word = particlePools->f33D0;
+    word = particlePools->gunShotMasks;
     if (particlePools->requestCount >= 8)
         return 0;
     base = 0;
@@ -1340,7 +1340,7 @@ s32 queueParticleKind(s32 flags, ObjectPose *owner, void *velocity, s32 kind)
     ParticleRequest *req;
     int i;
 
-    word = particlePools->f33D0;
+    word = particlePools->gunShotMasks;
     if (particlePools->requestCount >= 8)
         return 0;
     base = 0;
@@ -1401,7 +1401,7 @@ void launchQueuedGunShots(void)
     req = particlePools->requests;
     for (i = 0; i < particlePools->requestCount; i++, req++) {
         owner = req->owner;
-        p = &particlePools->f15D0[req->slot];
+        p = &particlePools->gunShots[req->slot];
         p->ownerFlags = req->ownerFlags;
         x = owner->rotation.vx;
         y = owner->rotation.vy;
@@ -1593,7 +1593,7 @@ void updateGunShots(void)
             rg++;
         }
     }
-    wp = particlePools->f33D0;
+    wp = particlePools->gunShotMasks;
     for (i = 0; i < 128; i += 32, wp++) {
         u32 mask = *wp;
         int bit;
@@ -1612,7 +1612,7 @@ void updateGunShots(void)
             if (!(mask & (1 << bit))) {
                 continue;
             }
-            s = &particlePools->f15D0[i + bit];
+            s = &particlePools->gunShots[i + bit];
             vx = s->velocity.vx;
             vy = s->velocity.vy;
             vz = s->velocity.vz;
@@ -1771,7 +1771,7 @@ void updateGunShots(void)
     }
     box = &stageScene->bounds;
     grid = &stageScene->f244;
-    wp = particlePools->f33D0;
+    wp = particlePools->gunShotMasks;
     cells = grid->f4;
     for (i = 0; i < 128; i += 32, wp++) {
         u32 mask = *wp;
@@ -1793,7 +1793,7 @@ void updateGunShots(void)
             if (!(mask & (1 << bit))) {
                 continue;
             }
-            s = &particlePools->f15D0[i + bit];
+            s = &particlePools->gunShots[i + bit];
             ox = s->start.vx;
             oy = s->start.vy;
             oz = s->start.vz;
@@ -1952,7 +1952,7 @@ void updateGunShots(void)
             }
         }
     }
-    wp = particlePools->f33D0;
+    wp = particlePools->gunShotMasks;
     gte_lddp(0xFA0);
     n = 0;
     for (i = 0; i < 128; i += 32, wp++) {
@@ -1973,7 +1973,7 @@ void updateGunShots(void)
                 continue;
             }
             k = i + bit;
-            s = &particlePools->f15D0[k];
+            s = &particlePools->gunShots[k];
             if (--s->life < 0) {
                 mask &= ~b;
                 dead[n] = k;
@@ -2011,7 +2011,7 @@ void updateGunShots(void)
     }
     for (i = 0; i < n; i++) {
         int k = dead[i];
-        Unk800BD080_15D0 *shot = &particlePools->f15D0[k];
+        Unk800BD080_15D0 *shot = &particlePools->gunShots[k];
 
         if (shot->ownerFlags & 0x2000) {
             recordReplayShotEnd((void *)k);
@@ -2059,7 +2059,7 @@ void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     cz = camera->vz;
     range = stageScene->activeCamera->projectionScale << 2;
     range += stageScene->activeCamera->projectionScale << 3;
-    bits = particlePools->f33D0;
+    bits = particlePools->gunShotMasks;
     for (i = 0; i < 128; i += 32, bits++) {
         mask = *bits;
         if (mask == 0) {
@@ -2069,7 +2069,7 @@ void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
             if (!(mask & (1 << j))) {
                 continue;
             }
-            p = &particlePools->f15D0[i + j];
+            p = &particlePools->gunShots[i + j];
             x = (p->start.vx - cx) >> 12;
             y = (p->start.vy - cy) >> 12;
             z = (p->start.vz - cz) >> 12;
@@ -2151,8 +2151,8 @@ void resetParticlePools(void)
     ParticlePools *p = particlePools;
     int i;
 
-    p->f4 = 0;
-    p->f0 = 0;
+    p->projectileTargetMaskHi = 0;
+    p->projectileTargetMaskLo = 0;
     for (i = 0; i < 64; i++) {
         p->slots[i] = 0xFF;
         p->users[i] = 0;
@@ -2160,9 +2160,9 @@ void resetParticlePools(void)
     }
     p->requestCount = 0;
     for (i = 3; i >= 0; i--)
-        p->f33D0[i] = 0;
-    p->f1548 = 0;
-    p->f33E0 = 0;
+        p->gunShotMasks[i] = 0;
+    p->weaponProjectileMask = 0;
+    p->delayedEffectMask = 0;
 }
 
 void allocateParticlePools(void)
@@ -2199,11 +2199,11 @@ u_long *drawGunShots(u_long *ot, u_long *prim)
 
 void setPlaybackProjectilePose(int index, int flags, ObjectPose *pose)
 {
-    Unk800BD080_C8 *slot = particlePools->fC8;
+    Unk800BD080_C8 *slot = particlePools->weaponProjectiles;
 
     slot += index;
 
-    particlePools->f1548 |= 1U << index;
+    particlePools->weaponProjectileMask |= 1U << index;
     slot->modelSelector = flags;
     slot->renderFlags = flags >> 8;
     slot->positionX = pose->position.vx;
@@ -2216,7 +2216,7 @@ void setPlaybackProjectilePose(int index, int flags, ObjectPose *pose)
 
 void clearPlaybackProjectile(int index)
 {
-    particlePools->f1548 &= ~(1U << index);
+    particlePools->weaponProjectileMask &= ~(1U << index);
 }
 
 /* Starts particle `slot` of the pool stepReplayGunShots steps: marks it live, sets
@@ -2232,12 +2232,12 @@ void launchReplayGunShot(int slot, ObjectPose *pose, VECTOR *velocity, int kind)
     Unk800BD080_15D0 *e;
     u32 *mask;
 
-    mask = particlePools->f33D0;
+    mask = particlePools->gunShotMasks;
     mask += slot >> 5;
     *mask |= 1 << (slot & 0x1F);
     buildYxzRotationQ12(&pose->rotation, &m);
     gte_SetRotMatrix(&m);
-    e = &particlePools->f15D0[slot];
+    e = &particlePools->gunShots[slot];
     switch (kind) {
     case 0:
         e->flags = 0x20410;
@@ -2298,7 +2298,7 @@ void launchReplayGunShot(int slot, ObjectPose *pose, VECTOR *velocity, int kind)
 
 void markReplayGunShotForExpiry(int a0)
 {
-    Unk800BD080_15D0 *entry = &particlePools->f15D0[a0];
+    Unk800BD080_15D0 *entry = &particlePools->gunShots[a0];
 
     entry->life = 0;
 }

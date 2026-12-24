@@ -577,8 +577,8 @@ void updateApproachWarning(void)
         if (*(s32 *)&stageScene->sceneTicks == 0)
             initApproachSound((u8 *)&approachWarningVoice, 3, 3, 0x400, 0x10);
         r = particlePools;
-        if (r->f0 & 1) {
-            s2 = (void *)&r->fC8[r->slots[0]].positionX;
+        if (r->projectileTargetMaskLo & 1) {
+            s2 = (void *)&r->weaponProjectiles[r->slots[0]].positionX;
             e = (char *)sceneObjectSlots[0];
             updateSoundDirection(&objectAudio, (s32 *)stageScene->activeCamera + 1, (VECTOR *)s2);
             updateApproachSound(&objectAudio, &approachWarningVoice);

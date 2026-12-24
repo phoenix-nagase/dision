@@ -355,6 +355,8 @@ segments:
       - [0xA4720, data]
       - [0xA472C, .data, pad_direct_serial]
       - [0xA4730, data]
+      - [0xA473C, .data, startup_stack]
+      - [0xA4740, data]
       - [0xA474C, .data, spu_driver_state]
       - [0xA4764, data]
       - [0xA4768, .data, spu_reverb_state]
@@ -403,7 +405,8 @@ segments:
       - [0xA65C4, .data, gte_quarter]
       - [0xA6DC8, data]
       - [0xA6DD4, .data, gte_sqrt]
-      - [0xA6F54, data]
+      - [0xA6F54, .data, gte_init_return]
+      - [0xA6F58, data]
       - [0xA6F78, .data, gte_rsqrt]
       - [0xA70F8, data]
       # No code owner established for the packed trigonometric table.
@@ -450,7 +453,8 @@ segments:
       - {start: 0xACE24, type: .sdata, name: camera_label, linker_section_order: .data}
       - {start: 0xACE28, type: .sdata, name: game_80073928, linker_section_order: .data}
       - {start: 0xACE30, type: .sdata, name: game_80090210, linker_section_order: .data}
-      - {start: 0xACE40, type: bss, vram: 0x800BCE40}
+      - {start: 0xACE40, type: .bss, vram: 0x800BCE40, name: startup_return}
+      - {start: 0xACE40, type: bss, vram: 0x800BCE44, name: after_startup_return}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE48, name: display_control}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE4C, name: object_tail}
       - {start: 0xACE40, type: .bss, vram: 0x800BCE50, name: display_scene}
@@ -605,7 +609,8 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800C7EC0, name: cd_results}
       - {start: 0xACE40, type: bss, vram: 0x800C7EE4, name: after_cd_timeout}
       - {start: 0xACE40, type: .bss, vram: 0x800C7EF8, name: iso_cache}
-      - {start: 0xACE40, type: bss, vram: 0x800CA2F8, name: after_iso_cache}
+      - {start: 0xACE40, type: .bss, vram: 0x800CA2F8, name: gte_patch_return}
+      - {start: 0xACE40, type: bss, vram: 0x800CA2FC, name: after_gte_patch_return}
       - {start: 0xACE40, type: .bss, vram: 0x800CA308, name: gpu_clear}
       - {start: 0xACE40, type: bss, vram: 0x800CA32C, name: after_gpu_clear}
       - {start: 0xACE40, type: .bss, vram: 0x800CA330, name: gpu_restore}
@@ -615,6 +620,8 @@ segments:
       - {start: 0xACE40, type: .bss, vram: 0x800CA458, name: gpu_queue}
       - {start: 0xACE40, type: .bss, vram: 0x800CBC58, name: gpu_cursors}
       - {start: 0xACE40, type: bss, vram: 0x800CBC6C, name: after_gpu_queue}
+      - {start: 0xACE40, type: .bss, vram: 0x800CBC78, name: card_patch_return}
+      - {start: 0xACE40, type: bss, vram: 0x800CBC7C, name: after_card_patch_return}
       - {start: 0xACE40, type: .bss, vram: 0x800CBC88, name: card_return}
       - {start: 0xACE40, type: bss, vram: 0x800CBC8C, name: after_card_return}
       - {start: 0xACE40, type: .bss, vram: 0x800CBC98, name: card_format_state}

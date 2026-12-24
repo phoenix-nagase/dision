@@ -15,7 +15,7 @@
 /* Used by this file alone; defined in another. */
 extern Unk80112DF0 *menuCardState;
 extern unsigned char *saveMenuState;
-struct S_5C { char pad[0x5C]; unsigned char *f5C; };
+struct MenuSelectionView { char pad[0x5C]; unsigned char *selectionBytes; };
 extern u32 panelStreamRequest[3];
 extern u8 recordSelectionIds[20];
 extern Ovl2Cam *stageScene;
@@ -130,7 +130,7 @@ typedef struct {
     short savedScreenY;
 } Ovl2DdTab;
 #define OVL2_DDT ((Ovl2DdTab *)panelMenuState)
-#define OVL2_F5C (((struct S_5C *)menuGridState)->f5C)
+#define MENU_SELECTION_BYTES (((struct MenuSelectionView *)menuGridState)->selectionBytes)
 
 #define ROW_D2568 (panelMenuState[4])
 #define PAD_HELD_D2568 (*(u32 *)(gameDisplayState + 0x128))
@@ -417,8 +417,8 @@ void initControlMenu(void)
         (panelMenuState + i)[0x15] = 0;
     }
     ((Unk80112DDC_E0 *)panelMenuState)->fE0 = 1;
-    ((struct S_5C *)menuGridState)->f5C[0xB] = 4;
-    ((struct S_5C *)menuGridState)->f5C[0xA] = 0;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[0xB] = 4;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[0xA] = 0;
     setDrawSelectionByte(0x3E, 0);
     loadControlMenu();
 }
@@ -496,20 +496,20 @@ void drawControlPage0ButtonLabels(void)
     m = 0;
     if (panelMenuState[0x23] != 0) {
         for (i = 0xA; i < 0x20; i++) {
-            ((struct S_5C *)menuGridState)->f5C[i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[i] = 0;
         }
         for (i = 0; i < 0xF; i++) {
-            ((struct S_5C *)menuGridState)->f5C[p[i] + 0xA] = 1;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[p[i] + 0xA] = 1;
         }
         for (i = 0; i < 4; i++) {
             if (q[i] < 8) {
-                ((struct S_5C *)menuGridState)->f5C[q[i] + 0xA] = 1;
-                ((struct S_5C *)menuGridState)->f5C[q[i] + 0xB] = 1;
+                ((struct MenuSelectionView *)menuGridState)->selectionBytes[q[i] + 0xA] = 1;
+                ((struct MenuSelectionView *)menuGridState)->selectionBytes[q[i] + 0xB] = 1;
             }
         }
     } else {
         for (i = 0xA; i < 0x20; i++) {
-            ((struct S_5C *)menuGridState)->f5C[i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[i] = 0;
         }
     }
     m |= 1 << panelMenuState[0x1F];
@@ -959,138 +959,138 @@ int handleControlOptionsInput(void)
         panelMenuState[1] = 0;
         OVL2_CX->pressed = 0;
     }
-    OVL2_F5C[1] = OVL2_DDT->controlRow;
+    MENU_SELECTION_BYTES[1] = OVL2_DDT->controlRow;
     if (panelMenuState[0x14] == 0) {
         if (OVL2_DDT->controlRow == 1) {
-            OVL2_F5C[2] = 2;
+            MENU_SELECTION_BYTES[2] = 2;
         } else {
-            OVL2_F5C[2] = 0;
+            MENU_SELECTION_BYTES[2] = 0;
         }
     } else {
-        OVL2_F5C[2] = 1;
+        MENU_SELECTION_BYTES[2] = 1;
     }
     if (panelMenuState[0x14] == 1) {
         if (OVL2_DDT->controlRow == 1) {
-            OVL2_F5C[3] = 2;
+            MENU_SELECTION_BYTES[3] = 2;
         } else {
-            OVL2_F5C[3] = 0;
+            MENU_SELECTION_BYTES[3] = 0;
         }
     } else {
-        OVL2_F5C[3] = 1;
+        MENU_SELECTION_BYTES[3] = 1;
     }
     if ((panelMenuState + n)[0x15] == 0) {
         if (OVL2_DDT->controlRow == 2) {
-            OVL2_F5C[4] = 2;
+            MENU_SELECTION_BYTES[4] = 2;
         } else {
-            OVL2_F5C[4] = 0;
+            MENU_SELECTION_BYTES[4] = 0;
         }
     } else {
-        OVL2_F5C[4] = 1;
+        MENU_SELECTION_BYTES[4] = 1;
     }
     if ((panelMenuState + n)[0x15] == 1) {
         if (OVL2_DDT->controlRow == 2) {
-            OVL2_F5C[5] = 2;
+            MENU_SELECTION_BYTES[5] = 2;
         } else {
-            OVL2_F5C[5] = 0;
+            MENU_SELECTION_BYTES[5] = 0;
         }
     } else {
-        OVL2_F5C[5] = 1;
+        MENU_SELECTION_BYTES[5] = 1;
     }
     if ((panelMenuState + n)[0x15] == 2) {
         if (OVL2_DDT->controlRow == 2) {
-            OVL2_F5C[6] = 2;
+            MENU_SELECTION_BYTES[6] = 2;
         } else {
-            OVL2_F5C[6] = 0;
+            MENU_SELECTION_BYTES[6] = 0;
         }
     } else {
-        OVL2_F5C[6] = 1;
+        MENU_SELECTION_BYTES[6] = 1;
     }
     if (panelMenuState[0x1B] == 0) {
         if (OVL2_DDT->controlRow == 3) {
-            OVL2_F5C[7] = 2;
+            MENU_SELECTION_BYTES[7] = 2;
         } else {
-            OVL2_F5C[7] = 0;
+            MENU_SELECTION_BYTES[7] = 0;
         }
     } else {
-        OVL2_F5C[7] = 1;
+        MENU_SELECTION_BYTES[7] = 1;
     }
     if (panelMenuState[0x1B] == 1) {
         if (OVL2_DDT->controlRow == 3) {
-            OVL2_F5C[0x22] = 2;
+            MENU_SELECTION_BYTES[0x22] = 2;
         } else {
-            OVL2_F5C[0x22] = 0;
+            MENU_SELECTION_BYTES[0x22] = 0;
         }
     } else {
-        OVL2_F5C[0x22] = 1;
+        MENU_SELECTION_BYTES[0x22] = 1;
     }
     if (panelMenuState[0x1B] == 2) {
         if (OVL2_DDT->controlRow == 3) {
-            OVL2_F5C[9] = 2;
+            MENU_SELECTION_BYTES[9] = 2;
         } else {
-            OVL2_F5C[9] = 0;
+            MENU_SELECTION_BYTES[9] = 0;
         }
     } else {
-        OVL2_F5C[9] = 1;
+        MENU_SELECTION_BYTES[9] = 1;
     }
     if (OVL2_DDT->controlRow == 4) {
-        OVL2_F5C[0xA] = 2;
+        MENU_SELECTION_BYTES[0xA] = 2;
     } else {
-        OVL2_F5C[0xA] = 0;
+        MENU_SELECTION_BYTES[0xA] = 0;
     }
     if (n == 0 || n == 1 || n == 3) {
-        OVL2_F5C[0xC] = 0;
-        OVL2_F5C[0xD] = 0;
-        OVL2_F5C[0xE] = 0;
+        MENU_SELECTION_BYTES[0xC] = 0;
+        MENU_SELECTION_BYTES[0xD] = 0;
+        MENU_SELECTION_BYTES[0xE] = 0;
     }
     if (n == 2) {
-        OVL2_F5C[0xC] = 0;
-        OVL2_F5C[0xD] = 1;
-        OVL2_F5C[0xE] = 1;
-        OVL2_F5C[4] = 1;
-        OVL2_F5C[5] = 1;
-        OVL2_F5C[6] = 1;
-        OVL2_F5C[7] = 1;
-        OVL2_F5C[0x22] = 1;
-        OVL2_F5C[9] = 1;
+        MENU_SELECTION_BYTES[0xC] = 0;
+        MENU_SELECTION_BYTES[0xD] = 1;
+        MENU_SELECTION_BYTES[0xE] = 1;
+        MENU_SELECTION_BYTES[4] = 1;
+        MENU_SELECTION_BYTES[5] = 1;
+        MENU_SELECTION_BYTES[6] = 1;
+        MENU_SELECTION_BYTES[7] = 1;
+        MENU_SELECTION_BYTES[0x22] = 1;
+        MENU_SELECTION_BYTES[9] = 1;
     }
     if (n == 4 || n == 5) {
-        OVL2_F5C[0xC] = 1;
-        OVL2_F5C[0xD] = 1;
-        OVL2_F5C[0xE] = 1;
-        OVL2_F5C[2] = 1;
-        OVL2_F5C[3] = 1;
-        OVL2_F5C[4] = 1;
-        OVL2_F5C[5] = 1;
-        OVL2_F5C[6] = 1;
-        OVL2_F5C[7] = 1;
-        OVL2_F5C[0x22] = 1;
-        OVL2_F5C[9] = 1;
+        MENU_SELECTION_BYTES[0xC] = 1;
+        MENU_SELECTION_BYTES[0xD] = 1;
+        MENU_SELECTION_BYTES[0xE] = 1;
+        MENU_SELECTION_BYTES[2] = 1;
+        MENU_SELECTION_BYTES[3] = 1;
+        MENU_SELECTION_BYTES[4] = 1;
+        MENU_SELECTION_BYTES[5] = 1;
+        MENU_SELECTION_BYTES[6] = 1;
+        MENU_SELECTION_BYTES[7] = 1;
+        MENU_SELECTION_BYTES[0x22] = 1;
+        MENU_SELECTION_BYTES[9] = 1;
     }
     if (n < 4) {
         if (OVL2_DDT->controlRow == 0) {
-            OVL2_F5C[0x14] = 0;
+            MENU_SELECTION_BYTES[0x14] = 0;
         }
         if (OVL2_DDT->controlRow == 1) {
-            OVL2_F5C[0x14] = panelMenuState[0x14] + 1;
+            MENU_SELECTION_BYTES[0x14] = panelMenuState[0x14] + 1;
         }
         if (OVL2_DDT->controlRow == 2) {
-            OVL2_F5C[0x14] = (panelMenuState + n)[0x15] + 3;
+            MENU_SELECTION_BYTES[0x14] = (panelMenuState + n)[0x15] + 3;
         }
         if (OVL2_DDT->controlRow == 3) {
-            OVL2_F5C[0x14] = panelMenuState[0x1B] + 0x65;
+            MENU_SELECTION_BYTES[0x14] = panelMenuState[0x1B] + 0x65;
         }
         if (OVL2_DDT->controlRow == 4) {
             if (n == 1) {
-                OVL2_F5C[0x14] = 9;
+                MENU_SELECTION_BYTES[0x14] = 9;
             } else {
-                OVL2_F5C[0x14] = 8;
+                MENU_SELECTION_BYTES[0x14] = 8;
             }
         }
     } else {
         if (n == 4) {
-            OVL2_F5C[0x14] = 0x56;
+            MENU_SELECTION_BYTES[0x14] = 0x56;
         } else if (n == 5) {
-            OVL2_F5C[0x14] = 0x57;
+            MENU_SELECTION_BYTES[0x14] = 0x57;
         }
     }
 }
@@ -1170,10 +1170,10 @@ void handleButtonTapHoldChoice(void)
         OVL2_CX->pressed = 0;
     }
     for (i = 0xA; i < 0x1F; i++) {
-        OVL2_F5C[i] = 0;
+        MENU_SELECTION_BYTES[i] = 0;
     }
-    OVL2_F5C[0x21] = 0;
-    OVL2_F5C[0x23] = 0;
+    MENU_SELECTION_BYTES[0x21] = 0;
+    MENU_SELECTION_BYTES[0x23] = 0;
     for (i = 0; i < 0xF; i++) {
         j = OVL2_DDT->buttonBindings[OVL2_DDT->fC][OVL2_DDT->buttonRowOrder[OVL2_DDT->fC][i]] + 0xA;
         if (j == 0x15) {
@@ -1182,17 +1182,17 @@ void handleButtonTapHoldChoice(void)
         if (j == 0xB) {
             j = 0x23;
         }
-        OVL2_F5C[j] = 1;
+        MENU_SELECTION_BYTES[j] = 1;
     }
     for (i = 0; i < 4; i++) {
         if (OVL2_DDT->axisBindings[OVL2_DDT->fC][i] < 8) {
             j = OVL2_DDT->axisBindings[OVL2_DDT->fC][i] + 0xA;
             if (j == 0xA) {
-                OVL2_F5C[0xA] = 1;
-                OVL2_F5C[0x23] = 1;
+                MENU_SELECTION_BYTES[0xA] = 1;
+                MENU_SELECTION_BYTES[0x23] = 1;
             } else {
-                OVL2_F5C[j] = 1;
-                OVL2_F5C[j + 1] = 1;
+                MENU_SELECTION_BYTES[j] = 1;
+                MENU_SELECTION_BYTES[j + 1] = 1;
             }
         }
     }
@@ -1252,16 +1252,16 @@ void handleControlButtonAssignment(void)
         }
     }
     if (panelMenuState[0x23] != 0) {
-        OVL2_F5C[9] = panelMenuState[0x21] + 1;
+        MENU_SELECTION_BYTES[9] = panelMenuState[0x21] + 1;
     } else {
-        OVL2_F5C[9] = 0;
+        MENU_SELECTION_BYTES[9] = 0;
     }
-    OVL2_F5C[7] = panelMenuState[0x21] + 0x30;
+    MENU_SELECTION_BYTES[7] = panelMenuState[0x21] + 0x30;
     for (i = 0xA; i < 0x1F; i++) {
-        OVL2_F5C[i] = 0;
+        MENU_SELECTION_BYTES[i] = 0;
     }
-    OVL2_F5C[0x21] = 0;
-    OVL2_F5C[0x23] = 0;
+    MENU_SELECTION_BYTES[0x21] = 0;
+    MENU_SELECTION_BYTES[0x23] = 0;
     for (i = 0; i < 0xF; i++) {
         j = OVL2_DDT->buttonBindings[OVL2_DDT->fC][OVL2_DDT->buttonRowOrder[OVL2_DDT->fC][i]] + 0xA;
         if (j == 0x15) {
@@ -1270,17 +1270,17 @@ void handleControlButtonAssignment(void)
         if (j == 0xB) {
             j = 0x23;
         }
-        OVL2_F5C[j] = 1;
+        MENU_SELECTION_BYTES[j] = 1;
     }
     for (i = 0; i < 4; i++) {
         if (OVL2_DDT->axisBindings[OVL2_DDT->fC][i] < 8) {
             j = OVL2_DDT->axisBindings[OVL2_DDT->fC][i] + 0xA;
             if (j == 0xA) {
-                OVL2_F5C[0xA] = 1;
-                OVL2_F5C[0x23] = 1;
+                MENU_SELECTION_BYTES[0xA] = 1;
+                MENU_SELECTION_BYTES[0x23] = 1;
             } else {
-                OVL2_F5C[j] = 1;
-                OVL2_F5C[j + 1] = 1;
+                MENU_SELECTION_BYTES[j] = 1;
+                MENU_SELECTION_BYTES[j + 1] = 1;
             }
         }
     }
@@ -1376,7 +1376,7 @@ void handleControlButtonRowInput(void)
         panelMenuState[0x23] = 1;
         panelMenuState[0x21] = OVL2_DDT->buttonBindings[OVL2_DDT->fC][OVL2_DDT->buttonRowOrder[OVL2_DDT->fC][panelMenuState[0x1F] - 1]];
     }
-    OVL2_F5C[8] = panelMenuState[0x1F];
+    MENU_SELECTION_BYTES[8] = panelMenuState[0x1F];
 }
 
 int handleControlAxisReversal(void)
@@ -1388,8 +1388,8 @@ int handleControlAxisReversal(void)
     p = &OVL2_DDT->axisReversed[OVL2_DDT->fC][panelMenuState[0x1E] - 1];
     if ((OVL2_CX->pressed & 0x20) && (OVL2_CX->held & 0x5F) == 0) {
         panelMenuState[0x22] = 1;
-        OVL2_F5C[0x3E] = 0;
-        OVL2_F5C[0x3F] = 0;
+        MENU_SELECTION_BYTES[0x3E] = 0;
+        MENU_SELECTION_BYTES[0x3F] = 0;
         playGameSample(0x3C);
         OVL2_CX->pressed = 0;
         return 0;
@@ -1414,53 +1414,53 @@ int handleControlAxisReversal(void)
         }
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
-        OVL2_F5C[0x3E] = 0;
-        OVL2_F5C[0x3F] = 0;
+        MENU_SELECTION_BYTES[0x3E] = 0;
+        MENU_SELECTION_BYTES[0x3F] = 0;
         playGameSample(0x3C);
         return 0;
     }
-    OVL2_F5C[7] = panelMenuState[0x20] * 5 + 0x12;
+    MENU_SELECTION_BYTES[7] = panelMenuState[0x20] * 5 + 0x12;
     if (OVL2_DDT->fC == 1) {
         if (*p == 0) {
-            OVL2_F5C[0x3E] = 0xF;
-            OVL2_F5C[0x3F] = panelMenuState[0x20] + 0x10;
+            MENU_SELECTION_BYTES[0x3E] = 0xF;
+            MENU_SELECTION_BYTES[0x3F] = panelMenuState[0x20] + 0x10;
         } else {
-            OVL2_F5C[0x3F] = 0xF;
-            OVL2_F5C[0x3E] = panelMenuState[0x20] + 0x10;
+            MENU_SELECTION_BYTES[0x3F] = 0xF;
+            MENU_SELECTION_BYTES[0x3E] = panelMenuState[0x20] + 0x10;
         }
     } else if (OVL2_DDT->fC != 2) {
         if (*p == 0) {
-            OVL2_F5C[0x3E] = (panelMenuState[0x1E] - 1) % 2 * 7 + 1;
-            OVL2_F5C[0x3F] = panelMenuState[0x20] + ((panelMenuState[0x1E] - 1) % 2 * 7 + 2);
+            MENU_SELECTION_BYTES[0x3E] = (panelMenuState[0x1E] - 1) % 2 * 7 + 1;
+            MENU_SELECTION_BYTES[0x3F] = panelMenuState[0x20] + ((panelMenuState[0x1E] - 1) % 2 * 7 + 2);
         } else {
-            OVL2_F5C[0x3F] = (panelMenuState[0x1E] - 1) % 2 * 7 + 1;
-            OVL2_F5C[0x3E] = panelMenuState[0x20] + ((panelMenuState[0x1E] - 1) % 2 * 7 + 2);
+            MENU_SELECTION_BYTES[0x3F] = (panelMenuState[0x1E] - 1) % 2 * 7 + 1;
+            MENU_SELECTION_BYTES[0x3E] = panelMenuState[0x20] + ((panelMenuState[0x1E] - 1) % 2 * 7 + 2);
         }
     } else {
         if (*p == 0) {
-            OVL2_F5C[0x3E] = 0xF;
-            OVL2_F5C[0x3F] = panelMenuState[0x20] + 0x10;
+            MENU_SELECTION_BYTES[0x3E] = 0xF;
+            MENU_SELECTION_BYTES[0x3F] = panelMenuState[0x20] + 0x10;
         } else {
-            OVL2_F5C[0x3F] = 0xF;
-            OVL2_F5C[0x3E] = panelMenuState[0x20] + 0x10;
+            MENU_SELECTION_BYTES[0x3F] = 0xF;
+            MENU_SELECTION_BYTES[0x3E] = panelMenuState[0x20] + 0x10;
         }
     }
     for (i = 0xA; i < 0x12; i++) {
-        OVL2_F5C[i] = 0;
+        MENU_SELECTION_BYTES[i] = 0;
     }
     if (OVL2_DDT->fC == 1) {
         j = (panelMenuState[0x8B] >> 1) + 0xA;
         if (j == 0xB) {
             j = 0x11;
         }
-        OVL2_F5C[j] = 1;
+        MENU_SELECTION_BYTES[j] = 1;
     } else {
         for (i = 0; i < 4; i++) {
             j = (OVL2_DDT->axisBindings[OVL2_DDT->fC][i] >> 1) + 0xA;
             if (j == 0xB) {
                 j = 0x11;
             }
-            OVL2_F5C[j] = 1;
+            MENU_SELECTION_BYTES[j] = 1;
         }
     }
     for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
@@ -1470,7 +1470,7 @@ int handleControlAxisReversal(void)
             if (j == 0xB) {
                 j = 0x23;
             }
-            OVL2_F5C[j] = 1;
+            MENU_SELECTION_BYTES[j] = 1;
         }
     }
     return 1;
@@ -1535,31 +1535,31 @@ void handleControlAxisAssignment(void)
         }
     }
     if (panelMenuState[0x22] != 0) {
-        OVL2_F5C[9] = panelMenuState[0x20] + 1;
+        MENU_SELECTION_BYTES[9] = panelMenuState[0x20] + 1;
     } else {
-        OVL2_F5C[9] = 0;
+        MENU_SELECTION_BYTES[9] = 0;
     }
     if (panelMenuState[0x20] != 6) {
-        OVL2_F5C[7] = panelMenuState[0x20] * 5 + 0x11;
+        MENU_SELECTION_BYTES[7] = panelMenuState[0x20] * 5 + 0x11;
     } else {
-        OVL2_F5C[7] = 0x44;
+        MENU_SELECTION_BYTES[7] = 0x44;
     }
     for (i = 0xA; i < 0x12; i++) {
-        OVL2_F5C[i] = 0;
+        MENU_SELECTION_BYTES[i] = 0;
     }
     if (OVL2_DDT->fC == 1) {
         j = (panelMenuState[0x8B] >> 1) + 0xA;
         if (j == 0xB) {
             j = 0x11;
         }
-        OVL2_F5C[j] = 1;
+        MENU_SELECTION_BYTES[j] = 1;
     } else {
         for (i = 0; i < 4; i++) {
             j = (OVL2_DDT->axisBindings[OVL2_DDT->fC][i] >> 1) + 0xA;
             if (j == 0xB) {
                 j = 0x11;
             }
-            OVL2_F5C[j] = 1;
+            MENU_SELECTION_BYTES[j] = 1;
         }
     }
     for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
@@ -1569,7 +1569,7 @@ void handleControlAxisAssignment(void)
             if (j == 0xB) {
                 j = 0x11;
             }
-            OVL2_F5C[j] = 1;
+            MENU_SELECTION_BYTES[j] = 1;
         }
     }
 }
@@ -1697,14 +1697,14 @@ void handleControlAxisRowInput(void)
         break;
     }
     if (OVL2_DDT->axisBindings[OVL2_DDT->fC][panelMenuState[0x1E] - 1] != 0xC) {
-        OVL2_F5C[7] = (OVL2_DDT->axisBindings[OVL2_DDT->fC][panelMenuState[0x1E] - 1] >> 1) * 5 + 0x11;
+        MENU_SELECTION_BYTES[7] = (OVL2_DDT->axisBindings[OVL2_DDT->fC][panelMenuState[0x1E] - 1] >> 1) * 5 + 0x11;
     } else {
-        OVL2_F5C[7] = 0x44;
+        MENU_SELECTION_BYTES[7] = 0x44;
     }
     if (OVL2_DDT->fC == 1 && panelMenuState[0x1E] == 4) {
-        OVL2_F5C[8] = 1;
+        MENU_SELECTION_BYTES[8] = 1;
     } else {
-        OVL2_F5C[8] = panelMenuState[0x1E];
+        MENU_SELECTION_BYTES[8] = panelMenuState[0x1E];
     }
 }
 
@@ -1738,7 +1738,7 @@ int stepControlBindingEditor(void)
                 setDrawSlotOffset(2, 0xB, 0, 0);
                 break;
             }
-            OVL2_F5C[8] = 0;
+            MENU_SELECTION_BYTES[8] = 0;
         }
     }
     if (OVL2_DDT->controlRow < 3) {
@@ -1862,7 +1862,7 @@ int stepControlBindingEditor(void)
                 j = 0x5A;
             }
         }
-        OVL2_F5C[7] = j;
+        MENU_SELECTION_BYTES[7] = j;
     }
     if ((OVL2_CX->pressed & 0x20) && (OVL2_CX->held & 0x5F) == 0) {
         playGameSample(0x3B);
@@ -1918,8 +1918,8 @@ int stepControlBindingEditor(void)
             resetDrawSlotOffset(2, 2);
             resetDrawSlotOffset(2, 3);
             setActiveDrawSlotMask(2, 0xC);
-            OVL2_F5C[7] = 0;
-            OVL2_F5C[0x14] = 0;
+            MENU_SELECTION_BYTES[7] = 0;
+            MENU_SELECTION_BYTES[0x14] = 0;
         }
         if (OVL2_DDT->controlRow == 1) {
             switchControlBindingView();
@@ -1937,8 +1937,8 @@ int stepControlBindingEditor(void)
             resetDrawSlotOffset(2, 2);
             resetDrawSlotOffset(2, 3);
             setActiveDrawSlotMask(2, 0xC);
-            OVL2_F5C[7] = 0;
-            OVL2_F5C[0x14] = 0;
+            MENU_SELECTION_BYTES[7] = 0;
+            MENU_SELECTION_BYTES[0x14] = 0;
         }
         if (OVL2_DDT->controlRow == 1) {
             switchControlBindingView();
@@ -1950,77 +1950,77 @@ int stepControlBindingEditor(void)
     if (OVL2_DDT->controlRow != 2) {
         panelMenuState[0x1D] = 0;
     }
-    OVL2_F5C[1] = OVL2_DDT->controlRow;
+    MENU_SELECTION_BYTES[1] = OVL2_DDT->controlRow;
     if (OVL2_DDT->fC == 2) {
-        OVL2_F5C[0x3B] = 1;
+        MENU_SELECTION_BYTES[0x3B] = 1;
     } else {
-        OVL2_F5C[0x3B] = 0;
+        MENU_SELECTION_BYTES[0x3B] = 0;
     }
     if (OVL2_DDT->controlRow == 0) {
-        OVL2_F5C[2] = 0;
+        MENU_SELECTION_BYTES[2] = 0;
     } else {
-        OVL2_F5C[2] = 1;
+        MENU_SELECTION_BYTES[2] = 1;
     }
     if (panelMenuState[0x1C] == 0) {
         if (OVL2_DDT->controlRow == 1) {
-            OVL2_F5C[3] = 2;
+            MENU_SELECTION_BYTES[3] = 2;
         } else {
-            OVL2_F5C[3] = 0;
+            MENU_SELECTION_BYTES[3] = 0;
         }
     } else {
-        OVL2_F5C[3] = 1;
+        MENU_SELECTION_BYTES[3] = 1;
     }
     if (panelMenuState[0x1C] == 1) {
         if (OVL2_DDT->controlRow == 1) {
-            OVL2_F5C[4] = 2;
+            MENU_SELECTION_BYTES[4] = 2;
         } else {
-            OVL2_F5C[4] = 0;
+            MENU_SELECTION_BYTES[4] = 0;
         }
     } else {
-        OVL2_F5C[4] = 1;
+        MENU_SELECTION_BYTES[4] = 1;
     }
     if (panelMenuState[0x1D] == 0) {
         if (OVL2_DDT->controlRow == 2) {
-            OVL2_F5C[5] = 2;
+            MENU_SELECTION_BYTES[5] = 2;
         } else {
-            OVL2_F5C[5] = 0;
+            MENU_SELECTION_BYTES[5] = 0;
         }
     } else {
-        OVL2_F5C[5] = 1;
+        MENU_SELECTION_BYTES[5] = 1;
     }
     if (panelMenuState[0x1D] == 1) {
         if (OVL2_DDT->controlRow == 2) {
-            OVL2_F5C[6] = 2;
+            MENU_SELECTION_BYTES[6] = 2;
         } else {
-            OVL2_F5C[6] = 0;
+            MENU_SELECTION_BYTES[6] = 0;
         }
     } else {
-        OVL2_F5C[6] = 1;
+        MENU_SELECTION_BYTES[6] = 1;
     }
-    OVL2_F5C[0x15] = 0;
+    MENU_SELECTION_BYTES[0x15] = 0;
     if (OVL2_DDT->controlRow == 0) {
-        OVL2_F5C[0x15] = 0xB;
+        MENU_SELECTION_BYTES[0x15] = 0xB;
     }
     if (OVL2_DDT->controlRow == 1) {
         if (panelMenuState[0x1C] == 0) {
-            OVL2_F5C[0x15] = 0xC;
+            MENU_SELECTION_BYTES[0x15] = 0xC;
         } else {
-            OVL2_F5C[0x15] = 0xD;
+            MENU_SELECTION_BYTES[0x15] = 0xD;
         }
     }
     if (OVL2_DDT->controlRow == 2) {
         if (panelMenuState[0x1D] == 0) {
             if (OVL2_CX->deviceKind & 0x10) {
-                OVL2_F5C[0x15] = 0xA;
+                MENU_SELECTION_BYTES[0x15] = 0xA;
             } else {
-                OVL2_F5C[0x15] = 9;
+                MENU_SELECTION_BYTES[0x15] = 9;
             }
         } else {
-            OVL2_F5C[0x15] = 0x10;
+            MENU_SELECTION_BYTES[0x15] = 0x10;
         }
     }
     if (OVL2_DDT->controlRow < 3) {
-        OVL2_F5C[7] = 0;
+        MENU_SELECTION_BYTES[7] = 0;
     }
 }
 
@@ -2072,7 +2072,7 @@ int stepControlMenu(void)
             }
             if (OVL2_DDT->fC < 4) {
                 OVL2_DDT->pageReloadPending = 1;
-                OVL2_F5C[0xB] = 4;
+                MENU_SELECTION_BYTES[0xB] = 4;
                 OVL2_DDT->deviceCheckPending = 0;
             }
             OVL2_DDT->lastDeviceKind = OVL2_CX->deviceKind;
@@ -2081,7 +2081,7 @@ int stepControlMenu(void)
             }
             return 0;
         } else if (*(unsigned short *)(gameDisplayState + 0x156) & 8) {
-            OVL2_F5C[0xB] = 5;
+            MENU_SELECTION_BYTES[0xB] = 5;
         }
     } else {
         if (*(short *)(gameDisplayState + 0x156) != 0 || OVL2_CX->deviceKind != OVL2_DDT->lastDeviceKind) {
@@ -2100,7 +2100,7 @@ int stepControlMenu(void)
         if (OVL2_DDT->fC < 4) {
             uploadMenuTim(((int *)menuGraphics[0x6F])[OVL2_DDT->fC]);
         }
-        OVL2_F5C[0xB] = 4;
+        MENU_SELECTION_BYTES[0xB] = 4;
         OVL2_DDT->pageReloadPending = 0;
         panelMenuState[0x1F] = 0;
         panelMenuState[0x1E] = 0;
@@ -2110,12 +2110,12 @@ int stepControlMenu(void)
         panelMenuState[0x21] = 0;
         OVL2_DDT->controlRow = 0;
         loadControlMenu();
-        OVL2_F5C[0x3E] = 0;
-        OVL2_F5C[0x3F] = 0;
+        MENU_SELECTION_BYTES[0x3E] = 0;
+        MENU_SELECTION_BYTES[0x3F] = 0;
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
     } else {
-        OVL2_F5C[0xB] = OVL2_DDT->fC;
+        MENU_SELECTION_BYTES[0xB] = OVL2_DDT->fC;
     }
 }
 
@@ -2213,7 +2213,7 @@ void updateAxisCalibration(void)
         break;
     }
 
-    OVL2_F5C[0x14] = panelMenuState[0xFC] + 0x4A;
+    MENU_SELECTION_BYTES[0x14] = panelMenuState[0xFC] + 0x4A;
 
     line.r = 0x80;
     line.g = 0x80;
@@ -2540,7 +2540,7 @@ void updateFourAxisCalibration(void)
         }
         break;
     }
-    OVL2_F5C[0x14] = panelMenuState[0xFC] + 0x45;
+    MENU_SELECTION_BYTES[0x14] = panelMenuState[0xFC] + 0x45;
 }
 
 void stepControlCalibration(unsigned char *context)
@@ -3095,23 +3095,23 @@ int handleOptionMenuInput(unsigned char *p)
         return 2;
     }
     if (p[3] == 0) {
-        OVL2_F5C[0x32] = p[0];
+        MENU_SELECTION_BYTES[0x32] = p[0];
     } else if (p[3] == 1) {
-        OVL2_F5C[0x32] = p[1] + 2;
+        MENU_SELECTION_BYTES[0x32] = p[1] + 2;
     } else if (p[3] == 2) {
-        OVL2_F5C[0x32] = p[2] + 5;
+        MENU_SELECTION_BYTES[0x32] = p[2] + 5;
     }
     if (OVL2_CX->held & 1) {
-        OVL2_F5C[0x33] = 1;
+        MENU_SELECTION_BYTES[0x33] = 1;
     } else if (OVL2_CX->held & 2) {
-        OVL2_F5C[0x33] = 2;
+        MENU_SELECTION_BYTES[0x33] = 2;
     } else {
-        OVL2_F5C[0x33] = 0;
+        MENU_SELECTION_BYTES[0x33] = 0;
     }
-    OVL2_F5C[0x34] = p[0];
-    OVL2_F5C[0x35] = p[1];
-    OVL2_F5C[0x36] = p[2];
-    OVL2_F5C[0x37] = p[3];
+    MENU_SELECTION_BYTES[0x34] = p[0];
+    MENU_SELECTION_BYTES[0x35] = p[1];
+    MENU_SELECTION_BYTES[0x36] = p[2];
+    MENU_SELECTION_BYTES[0x37] = p[3];
     return 0;
 }
 
@@ -3205,7 +3205,7 @@ void initResultsList(void)
     resetDrawSlotOffset(2, 0x12);
     setActiveDrawSlotMask(2, 0x60000);
 
-    OVL2_F5C[0x32] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[resultsList->f0[resultsList->f3F]];
+    MENU_SELECTION_BYTES[0x32] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[resultsList->f0[resultsList->f3F]];
     ((MenuDrawSelection *)menuGridState[0x17])->f33 = (u8)((GameDisplayState *)gameDisplayState)->difficulty;
     ((MenuDrawSelection *)menuGridState[0x17])->f35[0] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.selectedSaveSlot;
 }
@@ -3276,20 +3276,20 @@ void stepResultsList(void)
         t = 107999999;
     }
     printZeroFilledOverlayQuadText("%3d:%2d:%2d", t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
-    OVL2_F5C[0x32] = r->lastRank[resultsList->f0[resultsList->f3F]];
-    OVL2_F5C[0x33] = ((GameDisplayState *)gameDisplayState)->difficulty;
-    OVL2_F5C[0x35] = r->selectedSaveSlot;
+    MENU_SELECTION_BYTES[0x32] = r->lastRank[resultsList->f0[resultsList->f3F]];
+    MENU_SELECTION_BYTES[0x33] = ((GameDisplayState *)gameDisplayState)->difficulty;
+    MENU_SELECTION_BYTES[0x35] = r->selectedSaveSlot;
     m = (resultsList->f3F < resultsList->f3C - 1) << 1;
     if (resultsList->f3F != 0) {
         m |= 1;
     }
     setDrawSelectionByte(0x31, m);
-    OVL2_F5C[0x34] = 0;
+    MENU_SELECTION_BYTES[0x34] = 0;
     if (OVL2_CX->pressedOrRepeat & 8) {
         if (resultsList->f3F < resultsList->f3C - 1) {
             resultsList->f3F++;
             playGameSample(0x3D);
-            OVL2_F5C[0x34] = 1;
+            MENU_SELECTION_BYTES[0x34] = 1;
             code = selectMenuStageGroup(resultsList->f0[resultsList->f3F]);
             uploadMenuTimAt(((int *)menuGraphics[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
@@ -3297,7 +3297,7 @@ void stepResultsList(void)
         if (resultsList->f3F != 0) {
             resultsList->f3F--;
             playGameSample(0x3D);
-            OVL2_F5C[0x34] = 2;
+            MENU_SELECTION_BYTES[0x34] = 2;
             code = selectMenuStageGroup(resultsList->f0[resultsList->f3F]);
             uploadMenuTimAt(((int *)menuGraphics[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
@@ -3309,7 +3309,7 @@ void stepResultsList(void)
         playGameSample(0x3B);
         OVL2_CX->pressed = 0;
     }
-    OVL2_F5C[0x35] = OVL2_CX->f95D;
+    MENU_SELECTION_BYTES[0x35] = OVL2_CX->f95D;
 }
 
 void beginPanelSaveMenu(void)
@@ -3647,7 +3647,7 @@ void stepAudioMeter(void)
             break;
         }
     }
-    OVL2_F5C[1] = OVL2_MT->f23B8;
+    MENU_SELECTION_BYTES[1] = OVL2_MT->f23B8;
     if (syncStreamQueue(1) == 0 && (OVL2_SND->f0 & 1)) {
         if (OVL2_MT->f23B9 == 0)
             OVL2_SND->f8++;
@@ -3927,7 +3927,7 @@ void initMenuGrid(void)
     }
     ((MenuTimer *)menuGridState)->timer = 0;
     ((MenuTimer *)menuGridState)->mode = 0;
-    OVL2_F5C[2] = 0;
+    MENU_SELECTION_BYTES[2] = 0;
     for (k = 0; k < 2; k++) {
         q = ((MenuTimer *)menuGridState)->cells[k];
         for (i = 0; i < 273; i++, q++) {
@@ -4997,9 +4997,9 @@ int updateMenuGridTimer(void)
     {
         MenuTimer *p = MENU_GRID;
         if (p->timer >= 0x1F)
-            ((struct S_5C *)p)->f5C[2] = 1;
+            ((struct MenuSelectionView *)p)->selectionBytes[2] = 1;
         else
-            ((struct S_5C *)p)->f5C[2] = 0;
+            ((struct MenuSelectionView *)p)->selectionBytes[2] = 0;
     }
 }
 
@@ -7416,7 +7416,7 @@ void updateSaveMenuPrompt(void)
 {
     int s0, s2;
 
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x2B;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x2B;
     s0 = getMenuRampState(1);
     if (((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0) || s0 == 0) {
         if (s0 != 0 && s0 != 3) {
@@ -7426,7 +7426,7 @@ void updateSaveMenuPrompt(void)
         } else {
             s2 = saveMenuState[3];
             if (s2 == 1) {
-                ((struct S_5C *)menuGridState)->f5C[1] = 0x2F;
+                ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x2F;
                 setMenuRamp(1, 0, 0, 0);
                 saveMenuState[0] = s2;
                 saveMenuState[1] = 0;
@@ -7440,7 +7440,7 @@ void updateSaveMenuPrompt(void)
             playGameSample(0x3B);
         } else {
             if (saveMenuState[3] == 2) {
-                ((struct S_5C *)menuGridState)->f5C[1] = 0;
+                ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0;
                 setMenuRamp(1, 0, 0, 0);
                 saveMenuState[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
                 saveMenuState[1] = 0;
@@ -7568,14 +7568,14 @@ void beginSavePortSelection(void)
         setMenuRamp(1, 1, 0, 0x14);
         p = saveMenuState;
         p[1] = p[1] + 1;
-        ((struct S_5C *)menuGridState)->f5C[1] = 0x2E;
+        ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x2E;
     }
     if (a != 5) {
         if (b == 5) {
             saveMenuState[4] = 1;
         }
     }
-    ((struct S_5C *)menuGridState)->f5C[0x1E] = 0;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[0x1E] = 0;
 }
 
 /* PROTO: the page dispatcher ignores the result register, live across the final input check. */
@@ -7602,19 +7602,19 @@ int updateMenuPage3(void)
     }
     if (first != 2 && first != 6) {
         if (SAVE_MENU->port == 0)
-            OVL2_F5C[2] = 0;
+            MENU_SELECTION_BYTES[2] = 0;
         else
-            OVL2_F5C[2] = 1;
+            MENU_SELECTION_BYTES[2] = 1;
     } else {
-        OVL2_F5C[2] = 2;
+        MENU_SELECTION_BYTES[2] = 2;
     }
     if (second != 2 && second != 6) {
         if (SAVE_MENU->port == 1)
-            OVL2_F5C[3] = 0;
+            MENU_SELECTION_BYTES[3] = 0;
         else
-            OVL2_F5C[3] = 1;
+            MENU_SELECTION_BYTES[3] = 1;
     } else {
-        OVL2_F5C[3] = 2;
+        MENU_SELECTION_BYTES[3] = 2;
     }
     if (((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) || state == 0) {
         if (state != 0 && state != 3) {
@@ -7724,7 +7724,7 @@ void beginSelectedCardWait(void)
     p = saveMenuState;
     p[1] = p[1] + 1;
     setMenuRamp(2, 1, 0, 20);
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x2F;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x2F;
 }
 
 void waitForSelectedCardStatus(void)
@@ -7834,7 +7834,7 @@ int updateCardFormatPrompt(void)
                 setMenuRamp(2, 0, 0, 0);
                 setMenuRamp(3, 1, 0, 0x14);
                 saveMenuState[1]++;
-                ((struct S_5C *)menuGridState)->f5C[1] = 0x35;
+                ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x35;
                 return;
             }
         }
@@ -7881,7 +7881,7 @@ int handleCardFormatSetupErrorInput(void)
     char *p;
 
     r = getMenuCardPortStatus(saveMenuState[4]);
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x50;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x50;
     if (r == 2 || r == 6) {
         saveMenuState[0] = 1;
         saveMenuState[1] = 0;
@@ -8047,7 +8047,7 @@ int updateNewAccountPrompt(void)
                 setMenuRamp(3, 0, 0, 0);
                 saveMenuState[0] = 0xA;
                 saveMenuState[1] = 0;
-                ((struct S_5C *)menuGridState)->f5C[1] = 0x2F;
+                ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x2F;
             }
         }
     }
@@ -8181,7 +8181,7 @@ int handleSaveFileSetupErrorInput(void)
 
     r = getMenuCardPortStatus(saveMenuState[4]);
     saveMenuState[9] = 0;
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x50;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x50;
     if (r == 2 || r == 6) {
         saveMenuState[0] = 1;
         saveMenuState[1] = 0;
@@ -8453,7 +8453,7 @@ int handleAccountWriteErrorInput(void)
     setMenuRamp(1, 2, 0x14, 0x14);
     setActiveDrawSlotMask(1, 0xC80);
     resetDrawSlotOffset(1, 7);
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x3D;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x3D;
     if (r == 2 || r == 6) {
         saveMenuState[0] = one;
         saveMenuState[1] = 0;
@@ -8478,13 +8478,13 @@ void showSaveSlotMenu(void)
     resetDrawSlotOffset(1, 0xB);
     setMenuRamp(1, 1, 0, 0x14);
     setMenuRamp(0xF, 1, 0, 0x14);
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x3E;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x3E;
     saveMenuState[9] = 1;
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 0;
         } else {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 1;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 1;
         }
     }
     saveMenuState[1]++;
@@ -8585,9 +8585,9 @@ void checkSaveSlotForOverwrite(void)
     setMenuRamp(4, 1, 0, 0x14);
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 0;
         } else {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 1;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 1;
         }
     }
 }
@@ -8662,20 +8662,20 @@ int updateMenuPage14(void)
     m = getMenuRampState(2);
     r = getMenuCardPortStatus(SAVE_MENU->port);
     drawSaveSlotDetails(SAVE_MENU->slot, SAVE_MENU->f5, SAVE_MENU->fA);
-    OVL2_F5C[1] = 0x40;
+    MENU_SELECTION_BYTES[1] = 0x40;
     for (i = 0; i < 6; i++) {
         if (SAVE_MENU->slot == i) {
             if (OVL2_CX->deviceKind & 0x10) {
-                OVL2_F5C[i + 2] = 3;
+                MENU_SELECTION_BYTES[i + 2] = 3;
             } else {
-                OVL2_F5C[i + 2] = 0;
+                MENU_SELECTION_BYTES[i + 2] = 0;
             }
         } else {
-            OVL2_F5C[i + 2] = 1;
+            MENU_SELECTION_BYTES[i + 2] = 1;
         }
     }
-    OVL2_F5C[9] = SAVE_MENU->slot + 1;
-    OVL2_F5C[0x1E] = SAVE_MENU->slot + 1;
+    MENU_SELECTION_BYTES[9] = SAVE_MENU->slot + 1;
+    MENU_SELECTION_BYTES[0x1E] = SAVE_MENU->slot + 1;
     if (r == 2 || r == 6) {
         SAVE_MENU->page = 3;
         SAVE_MENU->step = 0;
@@ -8721,14 +8721,14 @@ void prepareSaveSlotWrite(void)
     m = workingAccountSaveMask();
     drawSaveSlotDetails(saveMenuState[6], saveMenuState[5], saveMenuState[0xA]);
     saveMenuState[1]++;
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x41;
-    ((struct S_5C *)menuGridState)->f5C[0x1E] = 0;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x41;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[0x1E] = 0;
     packAccountRecord();
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 0;
         } else {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 1;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 1;
         }
     }
     if ((m >> saveMenuState[6]) & 1) {
@@ -8754,9 +8754,9 @@ void writeSaveSlotAccount(void)
     }
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 0;
         } else {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 1;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 1;
         }
     }
 }
@@ -8778,9 +8778,9 @@ void writeSaveSlotRecord(void)
     }
     for (i = 0; i < 6; i++) {
         if (saveMenuState[6] == i) {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 0;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 0;
         } else {
-            ((struct S_5C *)menuGridState)->f5C[2 + i] = 1;
+            ((struct MenuSelectionView *)menuGridState)->selectionBytes[2 + i] = 1;
         }
     }
 }
@@ -8799,7 +8799,7 @@ int handleSaveSlotWriteErrorInput(void)
     }
     if (r == 0)
         return 1;
-    ((struct S_5C *)menuGridState)->f5C[1] = 0x43;
+    ((struct MenuSelectionView *)menuGridState)->selectionBytes[1] = 0x43;
     if (*(int *)(gameDisplayState + 0x12C) != 0) {
         setMenuRamp(1, 0, 0, 0);
         saveMenuState[0] = 0;

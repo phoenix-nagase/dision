@@ -775,3 +775,4 @@ bootStackBytes = 0x80194E98;
 spuDmaBufferAddress = 0x8019492C;
 spuDmaBlockCount = 0x80194930;
 interruptTimeoutCount = 0x80194638;
+startupSavedReturn = 0x80194F88; // size:0x4

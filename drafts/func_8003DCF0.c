@@ -21,7 +21,7 @@ void func_8003DCF0(void)
     for (; i < 0x20; i++) {
         q = &particleRadarBlips[i];
         q->flags = 0;
-        flags = ~particlePools->f1548;
+        flags = ~particlePools->weaponProjectileMask;
         if (!(flags & (1 << i))) {
             e = (Unk800BD080_C8 *)((char *)particlePools + 0xC8) + i;
             dx = (e->positionX >> 12) - radarTransform->f0;

@@ -752,7 +752,7 @@ s32 stepThreatResponseAction(s32 arg0)
     PrimaryFlightProfile *k = primaryObjectBindings[arg0].flightParams;
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BD080_C8 *m = &particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]];
+    Unk800BD080_C8 *m = &particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->f8[arg0]];
     s32 lvl;
     s16 ang;
 
@@ -763,7 +763,7 @@ s32 stepThreatResponseAction(s32 arg0)
         p->actionPhase = 1;
         p->actionCounter = w->f12 + (w->f10 - (w->f1 - 0x16));
         if (~objectSlotFlags[arg0] & 0x800000) {
-            s32 fl = particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]].sourceFlags;
+            s32 fl = particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->f8[arg0]].sourceFlags;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
                 p->actionPhase = 0x10;
@@ -2322,12 +2322,12 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     if (id < 0x20) {
         u32 one = 1;
 
-        if (particlePools->f0 & (one << id))
+        if (particlePools->projectileTargetMaskLo & (one << id))
             return 1;
     } else {
         u32 mask = 1U << (id - 0x20);
 
-        if (particlePools->f4 & mask)
+        if (particlePools->projectileTargetMaskHi & mask)
             return 1;
     }
     phase = o->f5A;

@@ -2920,7 +2920,7 @@ void restoreSceneAfterMovie(int arg0)
 
 void clearActiveEffectMask(void)
 {
-    particlePools->f1548 = 0;
+    particlePools->weaponProjectileMask = 0;
 }
 
 void clearObjectDrawFlags(void) {

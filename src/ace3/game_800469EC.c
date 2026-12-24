@@ -161,7 +161,7 @@ void dispatchObjectTasks(void)
         if (p->currentActionId == 7)
             continue;
         one = 1;
-        if (particlePools->f0 & (one << i)) {
+        if (particlePools->projectileTargetMaskLo & (one << i)) {
             p->requestedActionId = 7;
             p->pursuitTargetSlot = detachObjectLink(i);
             continue;
@@ -643,13 +643,13 @@ s32 updatePrimaryLauncher(s32 i)
     }
     if (p->pursuitTargetSlot < 32) {
         u32 one = 1;
-        if (particlePools->f0 & (one << p->pursuitTargetSlot)) {
+        if (particlePools->projectileTargetMaskLo & (one << p->pursuitTargetSlot)) {
             p->weaponCounters.parts.timer = 0;
             return 0;
         }
     } else {
         u32 mask = 1U << (p->pursuitTargetSlot - 32);
-        if (particlePools->f4 & mask) {
+        if (particlePools->projectileTargetMaskHi & mask) {
             p->weaponCounters.parts.timer = 0;
             return 0;
         }
@@ -2374,7 +2374,7 @@ s32 updateObjectGroup(s32 arg0)
             count++;
             if (state->f7 != 1) {
                 bit = 1 << group->f4[i];
-                if (particlePools->f0 & bit) {
+                if (particlePools->projectileTargetMaskLo & bit) {
                     state->f7 = 1;
                     state->f8 = 0;
                 }

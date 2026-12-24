@@ -4118,8 +4118,8 @@ void updateWideEffectTrails(void)
     s32 x, y, z;
     s32 tx, ty, tz;
 
-    rec = particlePools->fC8;
-    mask = particlePools->f1548;
+    rec = particlePools->weaponProjectiles;
+    mask = particlePools->weaponProjectileMask;
     for (i = 0; i < 0x20; i++, rec++) {
         if (~mask & (1u << i)) {
             messageChannels->wideSlots[i] = -1;
