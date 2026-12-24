@@ -1,3 +1,8 @@
+pumpStreamQueue = 0x8002C4DC;
+streamReadListSize = 0x8002C63C;
+enqueueStreamReadList = 0x8002C82C;
+getStreamReadProgress = 0x8002CA2C;
+clearAssetReadPending = 0x8009B904;
 relocateOffsetList = 0x80027338;
 uploadTim = 0x800271A0;
 drawModelParts = 0x800637B0;

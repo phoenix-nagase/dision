@@ -3516,10 +3516,10 @@ void func_80108298(void)
     int buffer;
 
     D_800BCE50->f60 = previewEntries[(u8)D_80112E30[0x4000]].previewFile;
-    buffer = func_8002C63C(&D_800BCE50->f60, 1);
+    buffer = streamReadListSize(&D_800BCE50->f60, 1);
     buffer = (int)func_80027410(buffer);
     /* FAKE(expr): setting the pending flag in the argument shares the constant with the loader. */
-    func_8002C82C(&D_800BCE50->f60, *(int *)(D_800BCE60 + 0x44) = 1, buffer, D_8009B904);
+    enqueueStreamReadList(&D_800BCE50->f60, OVL2_CX->assetReadPending = 1, buffer, clearAssetReadPending);
     D_80112E30[0x4001] = 1;
 }
 
@@ -3532,7 +3532,7 @@ int func_80108334(void)
     char *p, *q, *r;
 
     if (*(unsigned char *)(D_80112E30 + 0x4001) != 0) {
-        if (*(int *)(D_800BCE60 + 0x44) == 1)
+        if (OVL2_CX->assetReadPending == 1)
             return 0;
         if (func_800DEE84(2) == 0) {
             s1 = D_800BCE50->f60;
@@ -3825,10 +3825,10 @@ void func_80108E88(void)
     if ((PAD_HIT & 0x10) && !(PAD_HELD & 0x2F)) {
         if (previewEntries[LIST_SEL].selectionFile != 0) {
             D_800BCE50->f60 = previewEntries[LIST_SEL].selectionFile;
-            r = (int)func_80027410(func_8002C63C(&D_800BCE50->f60, 1));
+            r = (int)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
             /* FAKE(expr): the store of 1 to 0x44 is made while the arguments are
              * set up, sharing the constant with the second one */
-            func_8002C82C(&D_800BCE50->f60, *(int *)(D_800BCE60 + 0x44) = 1, r, D_8009B904);
+            enqueueStreamReadList(&D_800BCE50->f60, OVL2_CX->assetReadPending = 1, r, clearAssetReadPending);
         }
         D_80112DDC[1] = 3;
         func_800DEE08(2, 3, -1, -1);
@@ -3899,7 +3899,7 @@ void func_801093E8(void)
         uploadScenePalette(0);
         return;
     }
-    if (*(int *)(D_800BCE60 + 0x44) == 0) {
+    if (OVL2_CX->assetReadPending == 0) {
         a = D_800BCE50->f60;
         *(int *)(D_80112E30 + 0x4004) = a;
         rec = (int *)relocateOffsetList((void *)a);

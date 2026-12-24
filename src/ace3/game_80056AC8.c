@@ -133,7 +133,7 @@ s32 func_80056DDC(s32 arg0)
     } else {
         n = 0x78;
         while (func_800572C8(D_800BD048) == 0) {
-            func_8002C4DC();
+            pumpStreamQueue();
             VSync(0);
             n--;
             if (n < 0) {
@@ -492,7 +492,7 @@ s32 func_80057CD0(void)
     D_800BCD8C->f4 = D_800BCE60->f39C & D_800BCE60->f3A7;
     n = D_800BCD94[D_800BCE60->f3A8].f4;
     if (D_800BCD8C->f4 != 0 && n != 0) {
-        D_800BCD8C->f0 = func_80027410(func_8002C5E0(n));
+        D_800BCD8C->f0 = func_80027410(streamReadSize(n));
         D_800BCD8C->f8 = 1;
         enqueueStreamRead(n, D_800BCD8C->f0, func_80057CC4);
     } else {

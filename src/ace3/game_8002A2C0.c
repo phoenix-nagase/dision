@@ -1216,7 +1216,7 @@ int dispatchStreamCommand(StreamCommand *cmd)
     return result;
 }
 
-void func_8002C4DC(void)
+void pumpStreamQueue(void)
 {
     func_8002A2C0();
     if (D_800BCBBC->priorityActive) {
@@ -1236,13 +1236,13 @@ int func_8002C580(int arg)
         return D_800BCBBC->f4 - D_800BCBBC->f0;
     }
     while (D_800BCBBC->f4 != D_800BCBBC->f0) {
-        func_8002C4DC();
+        pumpStreamQueue();
         VSync(0);
     }
     return 0;
 }
 
-int func_8002C5E0(int arg) {
+int streamReadSize(int arg) {
     int r = func_8002995C(arg);
 
     if (arg & 0x800) {
@@ -1252,12 +1252,12 @@ int func_8002C5E0(int arg) {
     return (*(int *)r & 0x7FFFF) << 2;
 }
 
-int func_8002C63C(int *a0, int a1) {
+int streamReadListSize(int *a0, int a1) {
     int sum = 0;
     int i = 0;
 
     while (i < a1) {
-        sum += func_8002C5E0(*a0++);
+        sum += streamReadSize(*a0++);
         i++;
     }
     return sum;
@@ -1321,12 +1321,12 @@ s32 *enqueueStreamRead(s32 id, void *dst, void (*callback)(s32))
     cmd->data = dst;
     cmd->complete = callback;
     cmd->stage = 0;
-    end += func_8002C5E0(id) >> 2;
+    end += streamReadSize(id) >> 2;
     D_800BCBBC->f180 = (u32)end;
     return end;
 }
 
-void func_8002C82C(int *p, int n, int carry, void (*done)(s32))
+void enqueueStreamReadList(int *p, int n, int carry, void (*done)(s32))
 {
     int i = 0;
     int cnt;
@@ -1349,7 +1349,7 @@ void func_8002C82C(int *p, int n, int carry, void (*done)(s32))
     }
 }
 
-void func_8002C8B8(int a0, int a1, void (*fn)(s32))
+void enqueueOverlayRead(int a0, int a1, void (*fn)(s32))
 {
     enqueueStreamRead(a0, (void *)a1, fn);
 }
@@ -1406,7 +1406,7 @@ int peekStreamSlot(s32 *out, s32 *id)
     return 0;
 }
 
-s32 func_8002CA2C(u32 *arg0)
+s32 getStreamReadProgress(u32 *arg0)
 {
     u32 base = D_800BCBBC->f17C;
     u32 end = D_800BCBBC->f180;
@@ -1436,7 +1436,7 @@ s32 func_8002CA2C(u32 *arg0)
     return ret;
 }
 
-s32 func_8002CAD0(void)
+s32 getActiveStreamId(void)
 {
     return D_800BCBBC->activeId;
 }
@@ -2154,7 +2154,7 @@ void func_8002E1F4(void)
     u32 keys;
     s32 mode;
 
-    mode = func_8002CAD0() & 0x7FF;
+    mode = getActiveStreamId() & 0x7FF;
     if (mode == 0x1E6 || (u32)(mode - 0x23) < 0x24) {
         func_8002D844(D_800BCE60->f399);
     } else {

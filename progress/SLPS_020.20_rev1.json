@@ -12091,7 +12091,7 @@
 }
 },
 {
-"name": "func_80026350",
+"name": "dispatchSceneStep",
 "size": 508,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13136,7 +13136,7 @@
 }
 },
 {
-"name": "func_8002C4DC",
+"name": "pumpStreamQueue",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13152,7 +13152,7 @@
 }
 },
 {
-"name": "func_8002C5E0",
+"name": "streamReadSize",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13160,7 +13160,7 @@
 }
 },
 {
-"name": "func_8002C63C",
+"name": "streamReadListSize",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13200,7 +13200,7 @@
 }
 },
 {
-"name": "func_8002C82C",
+"name": "enqueueStreamReadList",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13208,7 +13208,7 @@
 }
 },
 {
-"name": "func_8002C8B8",
+"name": "enqueueOverlayRead",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13240,7 +13240,7 @@
 }
 },
 {
-"name": "func_8002CA2C",
+"name": "getStreamReadProgress",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13248,7 +13248,7 @@
 }
 },
 {
-"name": "func_8002CAD0",
+"name": "getActiveStreamId",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23046,7 +23046,7 @@
 }
 },
 {
-"name": "func_8009B6AC",
+"name": "clearOverlayReadPending",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23054,7 +23054,7 @@
 }
 },
 {
-"name": "func_8009B6B8",
+"name": "beginOverlayLoad",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23062,7 +23062,7 @@
 }
 },
 {
-"name": "func_8009B7CC",
+"name": "pollOverlayLoad",
 "size": 312,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -23070,7 +23070,7 @@
 }
 },
 {
-"name": "func_8009B904",
+"name": "clearAssetReadPending",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -38769,7 +38769,7 @@
 ],
 "functions": [
 {
-"name": "func_800CC5D8",
+"name": "initMenuSceneState",
 "size": 396,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -38777,7 +38777,7 @@
 }
 },
 {
-"name": "func_800CC764",
+"name": "updateMenuScene",
 "size": 468,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -38825,7 +38825,7 @@
 }
 },
 {
-"name": "func_800CCE98",
+"name": "beginAccountMenuLoad",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -38833,7 +38833,7 @@
 }
 },
 {
-"name": "func_800CCFA4",
+"name": "installAccountMenuAssets",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -38841,7 +38841,7 @@
 }
 },
 {
-"name": "func_800CD07C",
+"name": "pollAccountMenuLoad",
 "size": 292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39265,7 +39265,7 @@
 }
 },
 {
-"name": "func_800D0DC8",
+"name": "beginAccountSlotSelection",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39273,7 +39273,7 @@
 }
 },
 {
-"name": "func_800D0E54",
+"name": "selectAccountWriteSlot",
 "size": 556,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39281,7 +39281,7 @@
 }
 },
 {
-"name": "func_800D1080",
+"name": "beginAccountOverwritePrompt",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39289,7 +39289,7 @@
 }
 },
 {
-"name": "func_800D1108",
+"name": "updateAccountOverwritePrompt",
 "size": 412,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39297,7 +39297,7 @@
 }
 },
 {
-"name": "func_800D12A4",
+"name": "beginAccountWrite",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39305,7 +39305,7 @@
 }
 },
 {
-"name": "func_800D1300",
+"name": "updateAccountIndexWrite",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39321,7 +39321,7 @@
 }
 },
 {
-"name": "func_800D1488",
+"name": "updateAccountWriteError",
 "size": 204,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39329,7 +39329,7 @@
 }
 },
 {
-"name": "func_800D1554",
+"name": "updateAccountWriteDelay",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39337,7 +39337,7 @@
 }
 },
 {
-"name": "func_800D15C4",
+"name": "beginMenuDiscCheck",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39345,7 +39345,7 @@
 }
 },
 {
-"name": "func_800D1618",
+"name": "checkMenuDiscStatus",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39353,7 +39353,7 @@
 }
 },
 {
-"name": "func_800D16D4",
+"name": "showMenuDiscPrompt",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39361,7 +39361,7 @@
 }
 },
 {
-"name": "func_800D1738",
+"name": "waitForMenuDiscRetry",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39369,7 +39369,7 @@
 }
 },
 {
-"name": "func_800D1798",
+"name": "initMenuPages",
 "size": 132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39425,7 +39425,7 @@
 ],
 "functions": [
 {
-"name": "func_800D181C",
+"name": "dispatchMenuPage",
 "size": 576,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39713,7 +39713,7 @@
 }
 },
 {
-"name": "func_800D3D60",
+"name": "requestCardPollingStop",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39721,7 +39721,7 @@
 }
 },
 {
-"name": "func_800D3D90",
+"name": "getCardPortStatus",
 "size": 280,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39729,7 +39729,7 @@
 }
 },
 {
-"name": "func_800D3EA8",
+"name": "pollCardEvent",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39785,7 +39785,7 @@
 }
 },
 {
-"name": "func_800D41C8",
+"name": "packWorkingAccount",
 "size": 1168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39929,7 +39929,7 @@
 }
 },
 {
-"name": "func_800D58B0",
+"name": "closeMenuCardEvents",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39969,7 +39969,7 @@
 }
 },
 {
-"name": "func_800D5A38",
+"name": "getAccountSlotBit",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40185,7 +40185,7 @@
 ],
 "functions": [
 {
-"name": "func_800D5F6C",
+"name": "updateCardPortPolling",
 "size": 1368,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40233,7 +40233,7 @@
 }
 },
 {
-"name": "func_800D6F04",
+"name": "stepCardIndexWrite",
 "size": 568,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40241,7 +40241,7 @@
 }
 },
 {
-"name": "func_800D713C",
+"name": "stepCardAccountWrite",
 "size": 636,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40265,7 +40265,7 @@
 }
 },
 {
-"name": "func_800D75E4",
+"name": "beginMenuExit",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40273,7 +40273,7 @@
 }
 },
 {
-"name": "func_800D7600",
+"name": "waitForMenuCardIdle",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40721,7 +40721,7 @@
 }
 },
 {
-"name": "func_800DA828",
+"name": "setMenuPageMask",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40761,7 +40761,7 @@
 }
 },
 {
-"name": "func_800DA9A8",
+"name": "setMenuScriptCondition",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -40897,7 +40897,7 @@
 }
 },
 {
-"name": "func_800DC098",
+"name": "drawAccountList",
 "size": 908,
 "fuzzy_match_percent": 100.0,
 "metadata": {

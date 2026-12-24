@@ -273,7 +273,7 @@ int func_8005889C(int nonblocking)
         for (;;) {
             if (func_80058938(D_800BD054))
                 return 1;
-            func_8002C4DC();
+            pumpStreamQueue();
             VSync(0);
             remaining--;
             if (remaining < 0) {

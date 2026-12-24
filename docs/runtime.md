@@ -9,7 +9,7 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 | Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
 | Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
 | Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
-| Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
+| Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [Account menu](account-menu.md) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
 | Controllers and cards | [Polling](#controller-polling-and-dma-callbacks) · [Calibration](#controller-calibration-and-feedback) · [Card setup](#overlay-1-memory-card-setup) · [Header writers](#card-header-writers) |
 | Graphics and effects | [GPU transfers](#gpu-image-transfers) · [Models](#five-part-model-drawing) · [Particles](#particle-bursts-and-animated-quads) · [HUD buffers](#hud-packet-buffers-and-target-turns) |
 | CD and movies | [Interrupt routing](#libcd-interrupt-routing) · [Sector delivery](#libcd-sector-delivery) · [Stream ring](#cd-stream-ring) · [Movie frames](#movie-frame-dispatch-and-screen-strips) |
@@ -1844,7 +1844,7 @@ only gives 2 and outside allowed gives 0. A yaw error can change 1 to 2.
 
 ### Overlay resource requests
 
-Overlay 2 and the resident loader share a 32-bit slot at +0x60 of the
+Overlays 1 and 2 and the resident loader share a 32-bit slot at +0x60 of the
 object pointed to by D_800BCE50. The overlay writes a file ID. 8002C63C
 sums the sizes without changing the IDs. 8002C82C replaces each ID with
 the destination address before queuing its read. Only the last read gets
@@ -4315,6 +4315,8 @@ accesses. Treat them as views into the same object.
 | `800BD038` | One rectangle with four halfword fields used when clearing buffers |
 
 ## Loading overlays and selecting guidance presets
+
+See [the two wait words](account-menu.md#scene-changes-and-two-independent-reads) for callback order and the separate asset request.
 
 When the requested overlay differs from the loaded one, the scene
 dispatcher uses `overlayLoadSteps`. The first step starts the read and

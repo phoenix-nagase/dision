@@ -7,8 +7,10 @@
 #include "psyq/libgpu.h"
 #include "ace3/packets.h"
 
-/* Used by this file alone; defined in another. */
-int D_800BD0C8;
+/* Shared common with overlay_pending.c for GP-relative accesses. */
+int overlayReadPending;
+
+/* Used by this file alone and defined in another. */
 u16 *hitNormal;
 s32 D_800BD0C4;
 Unk800BCE48 *D_800BCE48;
@@ -6052,12 +6054,12 @@ int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *
     return (int)d;
 }
 
-void func_8009B6AC(s32 result)
+void clearOverlayReadPending(s32 result)
 {
-    D_800BD0C8 = 0;
+    overlayReadPending = 0;
 }
 
-int func_8009B6B8(int a0, int a1)
+int beginOverlayLoad(int a0, int a1)
 {
     int h;
 
@@ -6085,20 +6087,20 @@ int func_8009B6B8(int a0, int a1)
         overlayCopyMode = 0;
     }
     requestedOverlay = a0;
-    D_800BD0C8 = 1;
-    func_8002C8B8(a0, a1, func_8009B6AC);
+    overlayReadPending = 1;
+    enqueueOverlayRead(a0, a1, clearOverlayReadPending);
     return 0x4000000;
 }
 
-int func_8009B7CC(int overlay, int loadAddress)
+int pollOverlayLoad(int overlay, int loadAddress)
 {
     int t;
     RECT *r;
 
-    if (func_8002CAD0() == requestedOverlay)
+    if (getActiveStreamId() == requestedOverlay)
     {
         r = (RECT *)0x1F800000;
-        t = func_8002CA2C(0);
+        t = getStreamReadProgress(0);
         switch (overlayCopyMode)
         {
         case 1:
@@ -6117,7 +6119,7 @@ int func_8009B7CC(int overlay, int loadAddress)
             break;
         }
     }
-    if (D_800BD0C8 != 0)
+    if (overlayReadPending != 0)
     {
         return 0;
     }
@@ -6134,7 +6136,7 @@ int func_8009B7CC(int overlay, int loadAddress)
     return 0x2000000;
 }
 
-void func_8009B904(s32 result)
+void clearAssetReadPending(s32 result)
 {
-    D_800BCE60->f44 = 0;
+    D_800BCE60->assetReadPending = 0;
 }

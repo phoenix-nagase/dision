@@ -38,7 +38,7 @@ typedef struct {
     void *f8[2]; /* 0x8000 bytes each */
     u_long *f10;
     void *f14[2]; /* 0x40 bytes each */
-    s32 f1C;
+    s32 f1C; /* bit mask of script pages to draw */
     Unk800DD9DC_20 *f20; /* 0x20 entries */
     s32 **f24; /* relocated menu page scripts */
     char pad28[4];
@@ -47,7 +47,7 @@ typedef struct {
     s16 *f40; /* 0x10 entries, as f44 and f48 */
     s16 *f44;
     s16 *f48;
-    u8 *f4C; /* 0x40 bytes */
+    u8 *f4C; /* 0x40 script condition bytes */
     s16 f50;
     s16 f52;
     s32 f54;
@@ -72,8 +72,8 @@ typedef struct {
 typedef struct {
     void *f0[2]; /* 0x2000 bytes each */
     void *f8;
-    s16 fC;
-    s16 fE;
+    s16 group; /* first index into menuGroups */
+    s16 groupStep; /* handler within the group */
     s16 f10;
     s16 f12;
     char pad14[4];
@@ -82,15 +82,15 @@ typedef struct {
     s32 f40;
     s32 f44;
     s32 f48;
-    s16 f4C; /* page index for groups 3 and 4, with f4E as the step */
-    s16 f4E;
+    s16 page; /* page in group 3 or 4 */
+    s16 pageStep; /* handler within the page */
     char pad50[8];
     u8 f58;
     u8 f59;
-    u8 f5A;
+    u8 cardPort; /* 0 or 1 */
     u8 f5B;
     u8 f5C;
-    u8 f5D;
+    u8 accountSlot; /* 0 to 2 on the selected card */
     u8 f5E;
     u8 f5F;
     u8 f60;
@@ -111,6 +111,17 @@ typedef struct {
     char padD8[8];
     s32 fE0; /* index into D_800DD914 */
 } Unk800DD9D0;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800DD9D0, group) == 0xC, "menu group");
+_Static_assert(__builtin_offsetof(Unk800DD9D0, groupStep) == 0xE, "group step");
+_Static_assert(__builtin_offsetof(Unk800DD9D0, page) == 0x4C, "menu page");
+_Static_assert(__builtin_offsetof(Unk800DD9D0, pageStep) == 0x4E, "page step");
+_Static_assert(__builtin_offsetof(Unk800DD9D0, cardPort) == 0x5A, "card port");
+_Static_assert(__builtin_offsetof(Unk800DD9D0, accountSlot) == 0x5D, "account slot");
+_Static_assert(__builtin_offsetof(Unk800DD9DC, f1C) == 0x1C, "script page mask");
+_Static_assert(__builtin_offsetof(Unk800DD9DC, f4C) == 0x4C, "script conditions");
+#endif
 
 typedef struct {
     char pad0[4];
@@ -247,14 +258,14 @@ _Static_assert(sizeof(MenuRectCommand) == 20, "tile and line payload stride");
 /* A RECT as two words. */
 typedef struct { s32 xy; s32 wh; } RectWords;
 
-typedef struct { char pad0[0x4E]; u16 f4E; } UnkLocal;
+typedef struct { char pad0[0x4E]; u16 pageStep; } UnkLocal;
 
 typedef struct {
     char pad0[0x4C];
-    s16 f4C;
-    u16 f4E;
+    s16 page;
+    u16 pageStep;
     char pad50[0xA];
-    u8 f5A;
+    u8 cardPort;
 } UnkLocalDD9D0;
 
 typedef struct {
@@ -273,10 +284,10 @@ typedef struct { char pad0[0x4C]; s16 f4C; u16 f4E; char pad2[0xA]; u8 f5A; } Un
 
 typedef struct {
     char pad0[0xC];
-    s16 fC;
-    s16 fE;
+    s16 group;
+    s16 groupStep;
     char pad10[0x3E];
-    u16 f4E;
+    u16 pageStep;
     char pad50[0x84];
     s32 fD4;
 } UnkLocal800DD9D0;

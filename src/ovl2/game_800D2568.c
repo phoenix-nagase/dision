@@ -96,7 +96,6 @@ extern Ovl2List *D_80112DBC;
 extern char D_800CCE40[];
 
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
 #define OVL2_DF0 D_80112DF0
 
 /* D_80112DDC's record seen as its per-mode tables: state bytes at 0x14..0x23, 16-byte rows at 0x24, 4-byte rows at 0x84..0xB3, line lists at 0xB8, row order lists at 0xC8. */
@@ -3515,7 +3514,7 @@ void func_800DDFA4(unsigned char *context)
     func_800DECA8(2, 0x16);
     func_800DEDF0(2, 0x400000);
     pp = &D_80112DC4;
-    if (*(int *)(D_800BCE60 + 0x44) == 1)
+    if (OVL2_CX->assetReadPending == 1)
         return;
     t = D_800BCE50->f60;
     (*pp)[10] = t;
