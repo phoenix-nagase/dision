@@ -7,7 +7,7 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 | Boot and loading | [Startup and tasks](#boot-startup-and-task-scheduling) · [CD loader](#boot-cd-loader) · [Executable transfer](#boot-executable-transfer) · [Overlay loading](#loading-overlays-and-selecting-guidance-presets) |
 | Resident game | [Scene changes](#resident-startup-and-scene-changes) · [Shared state](#shared-resident-game-state) · [Overlay calls](#resident-calls-from-the-overlays) · [ULZ decompression](#resident-ulz-decompression) |
 | Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Tracking](#target-tracking-and-orientation) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
-| Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) |
+| Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
 | Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
 | Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
 | Controllers and cards | [Polling](#controller-polling-and-dma-callbacks) · [Calibration](#controller-calibration-and-feedback) · [Card setup](#overlay-1-memory-card-setup) · [Header writers](#card-header-writers) |
@@ -1130,7 +1130,7 @@ The result goes into the halfword at player offset 0x48.
 
 The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
 
-`func_80032F3C` supplies four inputs to `func_8003A23C` and forwards a changed second output to `func_8007E890` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
+`func_80032F3C` supplies four inputs to `func_8003A23C` and forwards a changed second output to `recordReplayTarget` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
 
 ## Overlay 1 memory-card setup
 

@@ -472,14 +472,14 @@ void updatePlayerTargetSelection(void)
     if (v != 0xFF) {
         fl = D_800C6FD0[v];
         if ((~fl & 1) || (~D_800C6ED0[v]->f0 & 1) || (fl & 0x40000))
-            D_800C6D60.fE = func_800464B0(0);
+            D_800C6D60.fE = detachObjectLink(0);
     }
     if (D_800BCE54->f4 & 4) {
         if (D_800BCE60->f38C == 3 && D_800BCE54->f8 == 0) {
             k = 2;
             if (D_800C6D60.fE != k) {
                 D_800C6D60.fE = k;
-                func_800464B0(0);
+                detachObjectLink(0);
                 attachObjectLink(0, k);
             }
         } else {
@@ -490,12 +490,12 @@ void updatePlayerTargetSelection(void)
         k = targetSlotByIndex[D_800BCEA8];
         if (k != D_800C6D60.fE) {
             D_800C6D60.fE = k;
-            func_800464B0(0);
+            detachObjectLink(0);
             attachObjectLink(0, k);
         }
     } else {
         D_800C6D60.fE = 0xFF;
-        func_800464B0(0);
+        detachObjectLink(0);
         attachObjectLink(0, 0xFF);
     }
 }
@@ -521,7 +521,7 @@ s32 func_8003ABEC(void)
     if (r == p->fE)
         return 0;
     p->fE = r;
-    func_800464B0(0);
+    detachObjectLink(0);
     attachObjectLink(0, r);
     return 0;
 }
@@ -548,7 +548,7 @@ s32 func_8003AC8C(void)
     if (v != q->fE) {
         if (q->fE == 0xFF || (D_800BCF98 >= 0x1F && D_800C6ED0[v]->f1E >= 0x1F)) {
             q->fE = v;
-            func_800464B0(0);
+            detachObjectLink(0);
             attachObjectLink(0, v);
             D_800BCF98 = 0;
         }
@@ -589,7 +589,7 @@ void func_8003ADB4(void)
             if (d < 0x2000) {
                 getLocalPositionDelta(s2, e + 8, &v);
                 if (v.vz >= 0) {
-                    if (func_80045090((int *)&v) < 0x600 || d < 0x800) {
+                    if (angleFromForward((int *)&v) < 0x600 || d < 0x800) {
                         q->f2C |= 2;
                         m = d >> 9;
                         if (m < 2)
@@ -3332,7 +3332,7 @@ void func_80042524(void)
 }
 
 void func_8004287C(s32);
-s32 func_800476F0(s32);
+s32 checkMissionBoundary(s32);
 
 void updatePanelSelection(Unk80063E4C *state)
 {
@@ -3350,7 +3350,7 @@ void updatePanelSelection(Unk80063E4C *state)
             func_80048C0C(1, 60, 0);
         if (state->f0 & 4)
             func_80048C0C(2, 60, 0);
-    } else if (func_800476F0(0) == 1 && D_800BCE60->f38C != 32 &&
+    } else if (checkMissionBoundary(0) == 1 && D_800BCE60->f38C != 32 &&
                D_800BCE60->f38C != 47 && D_800BCE60->f38C != 53) {
         func_8004287C(3);
     } else if (player->f8.vy < D_800BCEB0->f8) {

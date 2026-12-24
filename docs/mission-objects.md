@@ -340,3 +340,102 @@ fixed steps. It clamps acceleration and then the resulting forward
 speed, so it can pass the requested speed. Mode 9 preserves both values
 and skips setting motion bit `0x200000`. Mode 10 targets the profile
 minimum while allowing speed as low as zero.
+
+## Pursuit links and target loss
+
+After hit processing, `reconcileObjectLinks` (`80046030`) marks active
+slots 2–63 with `0xFF`. When a marked slot loses status bit 0,
+`clearObjectSlotLinks` (`8004651C`) clears its marker, disconnects both
+children and detaches it from its parent. If the player and another
+slot target each other, reconciliation drops the other slot's link
+to the player and keeps the player's choice.
+
+`detachObjectLink` (`800464B0`) clears the slot's parent and the first
+matching child entry on that parent. It always returns `0xFF`. After
+ordinary pursuit selection, `dispatchObjectTasks` detaches when signed
+controller +0xB6 exceeds rule +0x14. An inactive nonzero target or
+missing parent clears only +0x60. These checks preserve the pending
+action and action target. They are skipped if the task ID is still
+9 or 10 after the handler returns.
+
+## Task and mission limits
+
+Before checking for an ongoing action 11, `updateTaskBoundsFlags`
+(`8004781C`) sets controller bits `0x1000000` and `0x2000000` and
+clears each independently inside the outer and inner step bounds,
+respectively. Default pursuit uses the inner test to start a search
+and the outer test to retain pursuit in actions 1 and 4.
+
+`checkMissionBoundary` (`800476F0`) returns 2 outside the current X/Z
+rectangle. Otherwise it adds 256 times velocity to position and returns
+1 if projected X/Z leaves the rectangle. Projected Y also gives 1
+outside `-0xEA60000` through `0x3A98000` in mission `0x2A`, or above
+`-0x300000` in mission `0x3A`. Equality is inside. Either nonzero result
+requests action 11. The player's panel check accepts only 1 and excludes
+missions `0x20`, `0x2F` and `0x35`.
+
+`checkObjectCeilingApproach` (`800475B0`) returns 2 for Y below rule +4,
+and `checkObjectFloorApproach` (`80047470`) returns 2 for Y above rule +8.
+Inside, only motion toward the limit can give 1. Divide remaining
+displacement by Y velocity, truncating toward zero. Action 10 triggers
+when that time is at most two plus the absolute roll quotient and the
+positive part of the pitch quotient. Divide roll by the signed rate at
+profile +0x18 and negated pitch by +0x1C for ceiling or +0x1A for floor.
+Shift each rate right by one before division.
+
+## Range sampling and group orders
+
+`angleFromForward` (`80045090`) measures the absolute angle from local +Z
+using the X/Y length. For `abs(X) + abs(Y)` above `0xAFFF`, shift each
+component right three before squaring and shift the root back left three.
+Above `0x57FFF` substitute `0x100000` for the length.
+
+Before `updateTargetRangeCounters` (`80045768`), enabled mission links at
+`8004C5B8` copy the entire range record from a nonzero source. An eligible
+destination advances the copied counters using its own threshold. Source
+zero sets only distance to 1 in the record. The signed counter at +0x1A
+can wrap from 32767 to −32768 before the comparison.
+
+When scene +4 has any bit in `0xE`, `updateActiveObjectGroups`
+(`8004BA0C`) runs after step advancement. `updateObjectGroup`
+(`8004BA7C`) collects active members in record order. The first leads.
+Followers get status `0x100000`, bypassing ordinary task selection.
+Normally they receive action 3 and the leader slot. `getGroupMemberOffset`
+(`8004BD18`) uses the active count and the follower's index in the
+compacted list, starting at 1.
+
+A threat bit for any active member or leader range bit `0x20` starts
+a split. On its first tick followers receive action 23, steering 12
+and speed mode 0. Action 23 has no handler. The group supplies pitch
+`0x1000` and roll from the previous X offset shifted right seven.
+Fewer than two active members or a follower's steering completion
+during the split triggers `releaseObjectGroup` (`8004BDA8`). It clears
+the group enable bit and follower status on every listed member.
+The loop continues. Only the completing follower gets both requests
+reset to `0xFF` at that check.
+
+## Destruction and slot retirement
+
+Action 12 selects steering once. Profile kinds 1 and 3 select mode 43.
+Otherwise object kind `0x1A` selects 42 and `0x2C` selects 40. Other
+kinds use one random draw to choose 40–42.
+
+Mode 40, `stepImmediateDestruction` (`8004B308`), requests the effect on
+entry and advances to phase 2 on the next dispatch. Mode 41,
+`stepDelayedDestruction` (`8004B3C8`), compares steering ticks against
+`16 + (X & 31)` throughout phase 1. Equality triggers the effect.
+Movement can change the deadline.
+
+Mode 42, `stepSpinningDestruction` (`8004B4D8`), draws once on entry
+even when the scene tick selects fixed pitch `-16`. Phase 1 adds
+`0x400` to Y velocity. Mode 43, `stepBankingDestruction` (`8004B6E4`),
+adds `0x29D`. It moves roll away from zero by four inside ±`0x400`,
+taking zero positive. Otherwise it subtracts four from pitch inside
+±`0x800`.
+
+Both falling modes test Y before integration and enter phase 2 only
+above `-0x800000`. Mode 42 uses zero instead in missions `0x20`, `0x2F`
+and `0x35`. All four modes call `80038320` on the next eligible dispatch
+in phase 2. This clears draw and update eligibility and starts a
+150-count delay with status bit `0x4`. Presence bit `0x4000` survives
+until expiry at `800458D0` or earlier cleanup.
