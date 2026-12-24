@@ -275,8 +275,8 @@ void func_8004E124(s32 arg0)
     if ((*f & 0x1000) && o->f48 != 0) {
         *f |= 0x800;
     }
-    func_8004EBA4(arg0, c);
-    func_8004ECC4(arg0, c);
+    configureTargetMarker(arg0, c);
+    configureRadarBlip(arg0, c);
     if (c->f9 == 1) {
         o->f0 |= 0x800;
     } else if (c->f9 == 2) {
@@ -374,7 +374,7 @@ void func_8004E620(void)
                 func_8004E900(i);
             }
             if (q->f1E == m || q->f1E == h) {
-                func_8004E94C(i);
+                activateSecondaryObject(i);
             }
         }
     }
@@ -424,7 +424,7 @@ void func_8004E900(s32 arg0)
     }
 }
 
-void func_8004E94C(s32 arg0)
+void activateSecondaryObject(s32 arg0)
 {
     s32 *f = &D_800C6FD0[arg0 + 0x20];
     Unk800BCE4C *o = D_800BCE5C[arg0 + 0x20];
@@ -461,8 +461,8 @@ void func_8004E94C(s32 arg0)
     if (*f & 0x1000) {
         *f |= 0x800;
     }
-    func_8004EBA4(arg0 + 0x20, c);
-    func_8004ECC4(arg0 + 0x20, c);
+    configureTargetMarker(arg0 + 0x20, c);
+    configureRadarBlip(arg0 + 0x20, c);
     if (c->f9 == 1) {
         o->f0 |= 0x800;
     } else if (c->f9 == 2) {
@@ -482,7 +482,7 @@ void func_8004E94C(s32 arg0)
     }
 }
 
-s32 func_8004EBA4(s32 arg0, Unk800BCF2C *arg1)
+s32 configureTargetMarker(s32 arg0, Unk800BCF2C *arg1)
 {
     Unk800C67A0 *q = D_800C67A0[arg0];
     Unk800BCE4C *o;
@@ -518,7 +518,7 @@ s32 func_8004EBA4(s32 arg0, Unk800BCF2C *arg1)
 }
 
 /* Both callers discard the result. A void declaration fills the last branch delay slot. */
-s32 func_8004ECC4(s32 arg0, Unk800BCF2C *arg1)
+s32 configureRadarBlip(s32 arg0, Unk800BCF2C *arg1)
 {
     RadarBlip *p = &D_800C6A60[arg0];
     if (arg1->f5 == 1) {
@@ -1481,7 +1481,7 @@ s32 func_80050FA8(Unk800BCEC0 *arg0, Unk80050FA8 *arg1)
     }
 }
 
-s32 func_80051010(s32 arg0)
+s32 updateScriptedPathTask(s32 arg0)
 {
     VECTOR v;
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -1582,7 +1582,7 @@ s32 func_800513D8(s32 arg0)
     }
 }
 
-void func_80051414(void)
+void updateSecondaryObjectBehavior(void)
 {
     s32 i;
     for (i = 0; i < 0x20; i++) {
@@ -1656,7 +1656,7 @@ void func_8005157C(void)
 void func_800517F4(void)
 {
     func_80051498();
-    func_80051414();
+    updateSecondaryObjectBehavior();
     func_8005157C();
 }
 
@@ -1730,7 +1730,7 @@ s32 func_80051A54(s32 arg0)
     }
     func_800522B0(arg0);
     if (D_800BCE54->f4 == 4 && r->f10 != 0) {
-        func_80052FA8(arg0);
+        updateSecondaryAttack(arg0);
     }
 }
 
@@ -2173,7 +2173,7 @@ s32 func_80052D70(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2)
     return len << sh;
 }
 
-s32 func_80052FA8(s32 arg0)
+s32 updateSecondaryAttack(s32 arg0)
 {
     Unk800BCF28 *c = D_800BCEFC[arg0].f10;
     Unk800BCE4C *o = D_800BCE4C[arg0];
@@ -2226,9 +2226,9 @@ s32 func_80052FA8(s32 arg0)
         return 0;
     }
     if (c->f0 & 0x10) {
-        r = func_800535D4(arg0, d);
+        r = updateSecondaryLauncher(arg0, d);
     } else {
-        r = func_80053214(arg0, d);
+        r = updateSecondaryGun(arg0, d);
     }
     if (r != 0) {
         o->f5B = detachObjectLink(i);
@@ -2236,7 +2236,7 @@ s32 func_80052FA8(s32 arg0)
     return r;
 }
 
-s32 func_80053214(s32 arg0, s32 arg1)
+s32 updateSecondaryGun(s32 arg0, s32 arg1)
 {
     VECTOR d;
     Unk800BCF28 *c = D_800BCEFC[arg0].f10;
@@ -2307,7 +2307,7 @@ s32 func_80053214(s32 arg0, s32 arg1)
 extern Unk800BD080 *D_800BD080;
 extern VECTOR effectZeroVelocity;
 
-s32 func_800535D4(s32 arg0, u32 arg1)
+s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
 {
     VECTOR d;
     Unk800BCF28 *c = D_800BCEFC[arg0].f10;
@@ -2389,19 +2389,19 @@ s32 func_800535D4(s32 arg0, u32 arg1)
             switch (c->f0) {
             case 0x11:
             case 0x14:
-                func_80068800(o->f0, &o->f6C, &effectZeroVelocity, t->f0, flags);
+                spawnPresetMissile(o->f0, &o->f6C, &effectZeroVelocity, t->f0, flags);
                 break;
             case 0x12:
                 func_80068C0C(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             case 0x13:
-                func_80068C80(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
+                spawnTerrainGuidedMissile(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             case 0x18:
                 func_80068BA8(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             case 0x19:
-                func_800689E8(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
+                spawnBallisticAreaProjectile(o->f0, &o->f6C, &effectZeroVelocity, t->f0);
                 break;
             }
             o->f5A = 1;
@@ -3038,7 +3038,7 @@ u8 *runMissionScript(u8 *p)
                 func_8004E124((u8)a);
             } else {
                 func_8004E900((u8)a - 0x20);
-                func_8004E94C((u8)a - 0x20);
+                activateSecondaryObject((u8)a - 0x20);
             }
             break;
         case 0x16:
@@ -3590,7 +3590,7 @@ void updateRadioCueQueue(void)
     }
 }
 
-s32 func_8005650C(void)
+s32 getRadioCueState(void)
 {
     return radioCueState;
 }

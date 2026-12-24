@@ -15213,7 +15213,7 @@
 }
 },
 {
-"name": "func_8003A444",
+"name": "updateCameraTargetSlot",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15221,7 +15221,7 @@
 }
 },
 {
-"name": "func_8003A4E8",
+"name": "findNearestCameraTarget",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15277,7 +15277,7 @@
 }
 },
 {
-"name": "func_8003ABEC",
+"name": "cyclePlayerTargetOnInput",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15285,7 +15285,7 @@
 }
 },
 {
-"name": "func_8003AC8C",
+"name": "autoSelectPlayerTarget",
 "size": 296,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15325,7 +15325,7 @@
 }
 },
 {
-"name": "func_8003B758",
+"name": "targetMarkerSizeFromDepth",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15629,7 +15629,7 @@
 }
 },
 {
-"name": "func_80040A18",
+"name": "cancelLockReticle",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16326,7 +16326,7 @@
 }
 },
 {
-"name": "func_80047A54",
+"name": "processPrimaryAttackRequests",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16998,7 +16998,7 @@
 }
 },
 {
-"name": "func_8004E94C",
+"name": "activateSecondaryObject",
 "size": 600,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17006,7 +17006,7 @@
 }
 },
 {
-"name": "func_8004EBA4",
+"name": "configureTargetMarker",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17014,7 +17014,7 @@
 }
 },
 {
-"name": "func_8004ECC4",
+"name": "configureRadarBlip",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17246,7 +17246,7 @@
 }
 },
 {
-"name": "func_80051010",
+"name": "updateScriptedPathTask",
 "size": 756,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17270,7 +17270,7 @@
 }
 },
 {
-"name": "func_80051414",
+"name": "updateSecondaryObjectBehavior",
 "size": 132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17390,7 +17390,7 @@
 }
 },
 {
-"name": "func_80052FA8",
+"name": "updateSecondaryAttack",
 "size": 620,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17398,7 +17398,7 @@
 }
 },
 {
-"name": "func_80053214",
+"name": "updateSecondaryGun",
 "size": 960,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17406,7 +17406,7 @@
 }
 },
 {
-"name": "func_800535D4",
+"name": "updateSecondaryLauncher",
 "size": 1020,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17638,7 +17638,7 @@
 }
 },
 {
-"name": "func_8005650C",
+"name": "getRadioCueState",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19083,7 +19083,7 @@
 }
 },
 {
-"name": "func_80068800",
+"name": "spawnPresetMissile",
 "size": 488,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19091,7 +19091,7 @@
 }
 },
 {
-"name": "func_800689E8",
+"name": "spawnBallisticAreaProjectile",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19131,7 +19131,7 @@
 }
 },
 {
-"name": "func_80068C80",
+"name": "spawnTerrainGuidedMissile",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19179,7 +19179,7 @@
 }
 },
 {
-"name": "func_8006903C",
+"name": "updateNearMissileLaunch",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19187,7 +19187,7 @@
 }
 },
 {
-"name": "func_80069158",
+"name": "updateFarMissileLaunch",
 "size": 364,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19195,7 +19195,7 @@
 }
 },
 {
-"name": "func_800692C4",
+"name": "updateMissileLeadSlot1",
 "size": 520,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19203,7 +19203,7 @@
 }
 },
 {
-"name": "func_800694CC",
+"name": "updateMissileLeadSlot0",
 "size": 520,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19211,7 +19211,7 @@
 }
 },
 {
-"name": "func_800696D4",
+"name": "updateTerrainMissileGuidance",
 "size": 556,
 "fuzzy_match_percent": 100.0,
 "metadata": {

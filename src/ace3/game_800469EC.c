@@ -81,9 +81,9 @@ s32 stepDirectLeveling(s32 arg0);
 s32 requestPitchForHeight(s32 arg0, VECTOR *arg1);
 s32 stepBankedHeading(s32 arg0, VECTOR *arg1);
 void appendMessageLine(MessageLine *arg0);
-void func_8004E94C(s32 arg0);
+void activateSecondaryObject(s32 arg0);
 void func_8004C338(s32 arg0);
-s32 func_8005650C(void);
+s32 getRadioCueState(void);
 int func_8002DD7C(int a0);
 
 /* Used by this file alone; defined in another. */
@@ -97,7 +97,7 @@ s32 updateDefaultPursuitTask(s32);
 s32 updateSlotPursuitTask(s32);
 s32 updateFixedTargetPursuitTask(s32);
 s32 func_80050DE8(s32);
-s32 func_80051010(s32);
+s32 updateScriptedPathTask(s32);
 s32 func_80051304(s32);
 s32 func_800513D8(s32);
 
@@ -127,7 +127,7 @@ void dispatchObjectTasks(void)
         }
         if (p->f1C == 6) {
             D_800C6FD0[i] &= ~0x100000;
-            func_80051010(i);
+            updateScriptedPathTask(i);
             continue;
         }
         if (p->f1C == 7) {
@@ -516,7 +516,7 @@ s32 updateTaskBoundsFlags(s32 arg0)
     return 0;
 }
 
-s32 func_80047A54(void)
+s32 processPrimaryAttackRequests(void)
 {
     Unk800BCEC0 *p;
     s32 i;
@@ -612,11 +612,11 @@ s32 func_80047B00(s32 i)
     return 0;
 }
 
-Unk800BD080_C8 *func_80068800(s32, void *, void *, s32, s32);
-Unk800BD080_C8 *func_800689E8(s32, void *, void *, s32);
+Unk800BD080_C8 *spawnPresetMissile(s32, void *, void *, s32, s32);
+Unk800BD080_C8 *spawnBallisticAreaProjectile(s32, void *, void *, s32);
 Unk800BD080_C8 *func_80068BA8(s32, void *, void *, s32);
 Unk800BD080_C8 *func_80068C0C(s32, void *, void *, s32);
-s32 func_80068C80(s32, void *, void *, s32);
+s32 spawnTerrainGuidedMissile(s32, void *, void *, s32);
 
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 func_80047D68(s32 i)
@@ -703,19 +703,19 @@ s32 func_80047D68(s32 i)
                 flags = 0x10202;
                 break;
             }
-            func_80068800(obj->f0, &obj->f8, &obj->f38, target->f0, flags);
+            spawnPresetMissile(obj->f0, &obj->f8, &obj->f38, target->f0, flags);
             break;
         case 2:
             func_80068C0C(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         case 3:
-            func_80068C80(obj->f0, &obj->f8, &obj->f38, target->f0);
+            spawnTerrainGuidedMissile(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         case 8:
             func_80068BA8(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         case 9:
-            func_800689E8(obj->f0, &obj->f8, &obj->f38, target->f0);
+            spawnBallisticAreaProjectile(obj->f0, &obj->f8, &obj->f38, target->f0);
             break;
         }
         p->f5C.parts.timer = 0;
@@ -1208,12 +1208,12 @@ s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
 s32 func_80049438(void)
 {
     if (panelCue.f4 == 1 && panelCue.f6 >= 0) {
-        if (func_8005650C() != 0 || (func_8006CB30() & 0x7000)) {
+        if (getRadioCueState() != 0 || (func_8006CB30() & 0x7000)) {
             panelCue.f6 = -1;
         }
     }
     if (panelCue.f4 == 2) {
-        if (func_8005650C() != 0) {
+        if (getRadioCueState() != 0) {
             func_8002DDA8(panelCue.f8);
             func_8004197C(0);
             panelCue.f4 = 1;
@@ -1233,7 +1233,7 @@ s32 func_80049438(void)
         panelCue.f6 = -1;
     }
     if (panelCue.f6 == 0xC) {
-        if (panelCue.f4 == 1 && func_8005650C() == 0) {
+        if (panelCue.f4 == 1 && getRadioCueState() == 0) {
             func_8002DB4C(0x35);
         }
     }
@@ -2509,7 +2509,7 @@ void func_8004C3C4(void)
                     if (b < 0x20) {
                         func_80038320(b);
                     } else {
-                        func_8004E94C(b - 0x20);
+                        activateSecondaryObject(b - 0x20);
                     }
                 }
                 eb->f4E = 0;

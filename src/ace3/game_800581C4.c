@@ -1514,7 +1514,7 @@ void func_8005BC64(void)
         }
     }
     if (*(s32 *)&D_800BCE54->fC > 0x3C) {
-        if (func_8005650C() == 0) {
+        if (getRadioCueState() == 0) {
             if (pad & 0x8000)
                 func_800762D0();
             else
@@ -1599,7 +1599,7 @@ void func_8005BE0C(void)
             D_800BCEB4->f32 = 30;
             D_800BCEB4->f1A = 0;
         }
-        if ((state & 0x200) && D_800BCE54->fC > end && !func_8005650C() && !D_800BCEB4->f30) {
+        if ((state & 0x200) && D_800BCE54->fC > end && !getRadioCueState() && !D_800BCEB4->f30) {
             func_8004E060();
             if (!D_800BCEB4->route)
                 func_800304EC();
@@ -1621,7 +1621,7 @@ void func_8005BE0C(void)
             D_800BCEB4->f32 = 30;
             D_800BCEB4->f1A = 0;
         }
-        if (D_800BCE54->fC >= 120 && !func_8005650C() && !D_800BCEB4->f30) {
+        if (D_800BCE54->fC >= 120 && !getRadioCueState() && !D_800BCEB4->f30) {
             func_8004E060();
             if (!D_800BCEB4->route)
                 func_800304EC();
@@ -1649,7 +1649,7 @@ void func_8005BE0C(void)
             requestSceneChange(0x1000, D_800BCEB4->f28);
             func_80079924();
         }
-    } else if (D_800BCE54->fC >= 150 && !func_8005650C()) {
+    } else if (D_800BCE54->fC >= 150 && !getRadioCueState()) {
         func_8004E060();
         if (!D_800BCEB4->route)
             func_800304EC();

@@ -137,7 +137,7 @@ u16 farTurnLimits[4] = {22, 30, 38};
 u16 farLaunchDelays[4] = {16, 13, 10};
 u16 farLifetimes[4] = {180, 240, 300};
 
-Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
+Unk800BD080_C8 *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 flags)
 {
     Unk800BD080_C8 *p;
     s32 a, b, c;
@@ -192,7 +192,7 @@ Unk800BD080_C8 *func_80068800(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 fl
     return p;
 }
 
-Unk800BD080_C8 *func_800689E8(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
     s32 f0;
@@ -306,7 +306,7 @@ Unk800BD080_C8 *func_80068C0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-int func_80068C80(s32 arg0, void *arg1, void *arg2, s32 arg3)
+int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
 
@@ -451,7 +451,7 @@ void func_80069018(int *a0, int *a1)
     a0[0x14] = a1[2];
 }
 
-void func_8006903C(Unk800BD080_C8 *arg0)
+void updateNearMissileLaunch(Unk800BD080_C8 *arg0)
 {
     switch (arg0->f8) {
     case 0:
@@ -490,7 +490,7 @@ void func_8006903C(Unk800BD080_C8 *arg0)
     }
 }
 
-void func_80069158(Unk800BD080_C8 *r)
+void updateFarMissileLaunch(Unk800BD080_C8 *r)
 {
     s32 lim;
     s32 sv;
@@ -590,17 +590,17 @@ static inline void updateLeadGuidance(Unk800BD080_C8 *p, int allowDirect)
     }
 }
 
-void func_800692C4(Unk800BD080_C8 *p)
+void updateMissileLeadSlot1(Unk800BD080_C8 *p)
 {
     updateLeadGuidance(p, 1);
 }
 
-void func_800694CC(Unk800BD080_C8 *p)
+void updateMissileLeadSlot0(Unk800BD080_C8 *p)
 {
     updateLeadGuidance(p, 1);
 }
 
-void func_800696D4(Unk800BD080_C8 *p)
+void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
 {
     Unk800BCE54 *g;
     Unk800BCE54_244 *t;
@@ -609,7 +609,7 @@ void func_800696D4(Unk800BD080_C8 *p)
     u16 *tab;
     TerrainCell *cell;
 
-    func_800694CC(p);
+    updateMissileLeadSlot0(p);
     if (p->f68 <= 0x1000)
         return;
     v = p->f30;
@@ -659,7 +659,7 @@ void func_800696D4(Unk800BD080_C8 *p)
 void func_80069900(Unk800BD080_C8 *entry)
 {
     Unk8007A260_A0 a;
-    func_800694CC(entry);
+    updateMissileLeadSlot0(entry);
     if (entry->f68 < entry->f98) {
         a.f0[0] = entry->f1C;
         a.f0[1] = entry->f20;
@@ -2421,11 +2421,11 @@ void func_8006CB44(s32 mode)
 }
 
 EffectHandler effectPhase0[5] = {
-    func_8006903C, func_80069158, func_80069D18, func_80069F48, func_80069D6C
+    updateNearMissileLaunch, updateFarMissileLaunch, func_80069D18, func_80069F48, func_80069D6C
 };
 
 EffectHandler effectPhase1[5] = {
-    func_800694CC, func_800692C4, func_800696D4, func_80069900, func_80069A9C
+    updateMissileLeadSlot0, updateMissileLeadSlot1, updateTerrainMissileGuidance, func_80069900, func_80069A9C
 };
 
 EffectHandler effectPhase2[5] = {
