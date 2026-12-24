@@ -1576,7 +1576,7 @@ void projectObjectRadarBlips(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DCF0);
 
-/* Modes 0x12 and 0x25 copy this position into a private stack record. */
+/* Mission slots 0x12 and 0x25 copy this position when sceneArgument is 1. */
 const RadarPoint specialRadarPoint = { -0x4C00000, -0x600000, -0x5B00000, {0} };
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003DE5C);
@@ -1665,7 +1665,88 @@ s32 emitRadarBlip(RadarBlip *blip)
     return 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800399D4", func_8003E274);
+s32 drawSpecialRadarPoint(RadarPoint *pose)
+{
+    MATRIX m;
+    SVECTOR v;
+    DVECTOR xy;
+    long p, flag;
+    s32 dx, dz, x, y, distance, i, range;
+    s32 a, b;
+    s32 j;
+    u16 angle;
+    s32 size, cameraDistance;
+    LINE_F2 *line;
+    POLY_F3 *tri;
+
+    dx = (pose->x >> 12) - radarTransform->worldX;
+    dz = radarTransform->worldZ - (pose->z >> 12);
+    if (abs(dx) < 0x4000 && abs(dz) < 0x4000) {
+        a = dx * dx + dz * dz;
+        distance = SquareRoot0(a);
+    } else {
+        a = dx >> 4;
+        b = dz >> 4;
+        a = a * a + b * b;
+        distance = SquareRoot0(a) << 4;
+    }
+    range = sharedHudState.radarRange;
+    if (range < distance)
+        return 0;
+    x = (dx * radarTransform->cosHeading + dz * radarTransform->sinHeading) >> 12;
+    y = (-dx * radarTransform->sinHeading + dz * radarTransform->cosHeading) >> 12;
+    dx = (x * 32) / range;
+    dz = (y * 32) / range;
+    if ((u32)(dx + 31) >= 63 || (u32)(dz + 31) >= 63)
+        return 0;
+
+    dx += 44;
+    dz += 46;
+    for (i = 0; i < 2; i++) {
+        s32 sine, cosine;
+
+        angle = (radarWingAngles[i] + ((u16)radarTransform->heading - pose->tail[3])) & 0x3FFF;
+        sine = angleSinTable[angle] >> radarWingShifts[i];
+        cosine = angleSinTable[angle + 0x1000] >> radarWingShifts[i];
+        line = &PKT->specialPointWingLines[i];
+        a = dx + sine;
+        b = dz + cosine;
+        setRGB0(line, 255, 0, 0);
+        setXY2(line, dx, dz, a, b);
+    }
+    HUD->specialPointFlags = 1;
+
+    cameraDistance = worldDistance(pose, &stageScene->activeCamera->positionX);
+    if (cameraDistance > 0x7FFF)
+        return 0;
+    v.vx = (pose->x - stageScene->activeCamera->positionX) >> 12;
+    v.vy = (pose->y - stageScene->activeCamera->positionY) >> 12;
+    v.vz = (pose->z - stageScene->activeCamera->positionZ) >> 12;
+    m.t[0] = m.t[1] = m.t[2] = 0;
+    SetRotMatrix(&stageScene->f4C);
+    SetTransMatrix(&m);
+    RotTransPers(&v, (int *)&xy, &p, &flag);
+    if (flag < 0)
+        return 0;
+
+    size = (0x8000 - cameraDistance) >> 10;
+    if (size > 8)
+        size = 8;
+    if (size < 2)
+        size = 2;
+    for (tri = PKT->specialPointTriangles, j = 0; j < 3; j++, tri++) {
+        tri->r0 = (j + ((stageScene->sceneTicks >> 2) & 3)) << 6;
+        tri->g0 = tri->r0 >> 1;
+        tri->b0 = 0;
+        tri->x0 = xy.vx;
+        tri->y0 = xy.vy - (j * 2 + 1) * size;
+        tri->x1 = xy.vx + size;
+        tri->x2 = xy.vx - size;
+        tri->y1 = tri->y2 = xy.vy - (j * 2 + 2) * size;
+    }
+    HUD->specialPointFlags |= 2;
+    return 0;
+}
 
 int projectRadarPoint(void *st, short *out, unsigned short *in);
 

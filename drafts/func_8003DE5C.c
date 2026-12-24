@@ -5,7 +5,7 @@
 
 #include "ace3/hud_tables.h"
 s32 emitRadarBlip(RadarBlip *blip);
-void func_8003E274(RadarPoint *arg0);
+s32 drawSpecialRadarPoint(RadarPoint *pose);
 
 void func_8003DE5C(void)
 {
@@ -26,6 +26,6 @@ void func_8003DE5C(void)
     }
     if ((gameDisplayState->missionSlot == 0x12 || gameDisplayState->missionSlot == 0x25) && stageScene->sceneArgument == 1) {
         tbl = specialRadarPoint;
-        func_8003E274(&tbl);
+        drawSpecialRadarPoint(&tbl);
     }
 }

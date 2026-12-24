@@ -3268,10 +3268,15 @@ step after the fixed-point multiply.
 
 ## Special radar position
 
-The draw at 0x8003DE5C copies a 24-byte record from 0x80023DEC when
-the mode is 0x12 or 0x25 and the state word at +8 equals one. The
-callee at 0x8003E274 shifts X and Z right by 12 before comparing them
-with the radar origin. It also reads the halfword at +0x12.
+The caller at 0x8003DE5C copies a 24-byte record from 0x80023DEC when
+`missionSlot` is 0x12 or 0x25 and `sceneArgument` equals 1.
+`drawSpecialRadarPoint` (0x8003E274) shifts X and Z right by 12 before
+subtracting the radar origin on X and reversing the subtraction on Z.
+If either absolute delta reaches 0x4000, it shifts both deltas right by
+four before squaring and shifts the integer square root left by four.
+The range check accepts equality. The rotated offsets must also fall
+between −31 and 31 before adding (44, 46). The wing angles subtract
+the point's halfword at +0x12 from the radar heading.
 
 ## Overlay 4 console text
 
@@ -7884,11 +7889,13 @@ It accepts both projected offsets from −31 through 31, adds (44, 46)
 and selects a one-pixel gray marker.
 
 The special point uses separate packets. After the range and window
-checks, `8003E274` writes two red wing lines and sets the list word at
+checks, `drawSpecialRadarPoint` writes two red wing lines and sets the list word at
 +0x18 to 1. Camera distance 0x8000 or greater leaves the lines enabled.
 At shorter distances a nonnegative projection flag also enables three
 triangles, changing the word to 3. The linker tests the two bits
-separately. Neither group consumes a blip sprite.
+separately. Neither group consumes a blip sprite. The triangle size is
+`(0x8000 - cameraDistance) >> 10` clamped to 2 through 8. The red byte
+wraps before the green byte is computed as half its value.
 
 ## Overlay 2 bytes preserved before card writes
 
