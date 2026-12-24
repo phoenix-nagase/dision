@@ -1314,7 +1314,7 @@ void resetSavedPose(void)
 }
 
 extern Unk80071770 savedPose;
-void func_800428EC(void);
+void clearHudCueMessage(void);
 void resetEffectPools(void);
 void func_80073928(s32);
 void func_8007961C(s32);
@@ -1417,7 +1417,7 @@ void func_8005B654(void)
         D_800BCEA8 = 23;
     }
     D_800BD058 = flags;
-    func_800428EC();
+    clearHudCueMessage();
     if (flags & 0x6000) {
         D_800BCEB4->f1C = 0xFF;
         D_800BCEB4->f14 = 0;
@@ -1687,7 +1687,7 @@ void func_8005C270(void)
             if (~state & 0x40) {
                 if (D_800BCE60->input.fC & 0x40) {
                     func_80073A30();
-                    func_8004291C(9);
+                    startHudCueMessage(9);
                     func_8002937C();
                     D_800BCEB4->f14 = 0;
                     D_800BCEB4->f1C = 0xFF;

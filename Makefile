@@ -35,7 +35,7 @@ MASPSX      := $(PYTHON) $(MASPSX_DIR)/maspsx.py
 # candidate with those. Ace Combat 3 was compiled by GCC 2.8.1 (its
 # epilogues pop the frame in the branch delay slot) and assembled by an ASPSX
 # of 2.80 or later (addresses formed with `addiu r,$gp`, ace3's
-# func_8004291C); 2.86 stands in. --expand-div: ASPSX expanded every
+# startHudCueMessage); 2.86 stands in. --expand-div: ASPSX expanded every
 # division with the divide-by-zero and overflow checks (ace3's func_8002CA2C;
 # every compiled division of the image has them). --use-comm-section keeps a
 # common a common, so the link resolves it to the split data's label.

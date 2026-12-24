@@ -1,10 +1,10 @@
 #include "common.h"
 #include "ovl2/menu_banks.h"
 
-extern void func_800E7498(void);
-extern void func_800E7554(void);
-extern void func_800E7758(void);
-extern void func_800E77EC(void);
+extern void beginSaveMenuPrompt(void);
+extern void updateSaveMenuPrompt(void);
+extern void beginSaveCardScanWait(void);
+extern void waitForSaveCardStatuses(void);
 extern void func_800E78A0(void);
 extern void func_800E7948(void);
 extern void func_800E7B8C(void);
@@ -66,9 +66,9 @@ typedef struct {
     MenuResultStep step1;
 } MenuStepPair;
 
-MenuStep menuPage0Steps[2] = {func_800E7498, func_800E7554};
+MenuStep menuPage0Steps[2] = {beginSaveMenuPrompt, updateSaveMenuPrompt};
 
-MenuStep menuPage1Steps[2] = {func_800E7758, func_800E77EC};
+MenuStep menuPage1Steps[2] = {beginSaveCardScanWait, waitForSaveCardStatuses};
 
 MenuStep menuPage2Steps[2] = {func_800E78A0, func_800E7948};
 

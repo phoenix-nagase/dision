@@ -10,11 +10,11 @@ extern int func_800FBD74(void);
 extern int func_800FBF70(void);
 extern int func_800FD634(void);
 extern int func_800FD698(void);
-extern int func_800CDCD4(void);
-extern int func_800CDF40(void);
+extern int stepMenuSceneEntry(void);
+extern int runMenuSceneFrame(void);
 
 int (*overlay2SceneHandlers[9])(void) = {
     func_800F60F0, func_800F6848, func_800FBC48,
     func_800FBD74, func_800FBF70, func_800FD634,
-    func_800FD698, func_800CDCD4, func_800CDF40,
+    func_800FD698, stepMenuSceneEntry, runMenuSceneFrame,
 };

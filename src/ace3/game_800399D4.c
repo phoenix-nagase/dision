@@ -213,7 +213,7 @@ void func_8003A008(void)
     func_8003B924();
     func_8003ECBC();
     initPanelPackets();
-    func_80042938();
+    initGuidancePackets();
 }
 
 void func_8003A07C(void)
@@ -234,13 +234,13 @@ void func_8003A0B4(Unk80063E4C *arg0)
 {
     func_8003A12C(arg0);
     drawMissionScore(arg0);
-    func_800413FC(arg0);
+    drawHudPanel(arg0);
     func_8003C5B0(arg0);
     func_8003EFE0(arg0);
     func_80063E4C(arg0);
     drawFlightHud(arg0);
     if (D_800BCE54->f4 & 0x800)
-        func_80042B20(arg0);
+        drawGuidanceHud(arg0);
 }
 
 void func_8003A12C(Unk80063E4C *arg0)
@@ -303,11 +303,11 @@ void func_8003A23C(Unk8003A23C *arg0)
 s32 func_8003B34C(void);
 void func_8003EF40(void);
 int updatePanelTransition(void);
-s32 func_800419C0(void);
-void func_80041640(void);
-void func_80041900(void);
+s32 updatePanelPortrait(void);
+void resetPanelTransition(void);
+void resetPanelPortrait(void);
 void resetPanelSelection(void);
-void func_800428EC(void);
+void clearHudCueMessage(void);
 
 void updateFrameBlend(void)
 {
@@ -317,7 +317,7 @@ void updateFrameBlend(void)
     func_8003B34C();
     func_8003EF40();
     updatePanelTransition();
-    func_800419C0();
+    updatePanelPortrait();
     if (D_800BCE54->f0 & 1)
         resetPanelSelection();
     k = D_800BCEB4->f30;
@@ -2893,25 +2893,25 @@ void initPanelPackets(void)
         setlen(&((Buf *)D_800BCFC8)->f268[1], 1);
         ((Buf *)D_800BCFC8)->f268[1].code[0] = 0xE1000616;
     }
-    func_80041640();
-    func_80041900();
+    resetPanelTransition();
+    resetPanelPortrait();
     resetPanelSelection();
-    func_800428EC();
+    clearHudCueMessage();
 }
 
-void func_800413FC(Unk80063E4C *arg0)
+void drawHudPanel(Unk80063E4C *arg0)
 {
-    func_800414A4();
+    beginPanelPackets();
     if ((D_800BCE54->f4 & 4) && (~D_800BCE60->f0 & 0x20000000))
         updatePanelSelection(arg0);
     if (D_800BCE54->f4 & 0x2C00)
-        func_800428F8();
-    func_80041794(D_800BCFD0.timer);
-    func_80041ADC();
-    func_800414D8();
+        drawHudCueMessage();
+    layoutPanelFrame(D_800BCFD0.timer);
+    drawPanelPortrait();
+    linkPanelFrame();
 }
 
-void func_800414A4(void)
+void beginPanelPackets(void)
 {
     int *p = D_800BCFC4;
     Unk800BCE60 *q = D_800BCE60;
@@ -2925,7 +2925,7 @@ void func_800414A4(void)
     D_800BCFC8 = *r;
 }
 
-void func_800414D8(void)
+void linkPanelFrame(void)
 {
     u_long *ot = D_800BCE54->f10;
     char *p = (char *)D_800BCFC8;
@@ -2941,7 +2941,7 @@ void func_800414D8(void)
     }
 }
 
-void func_80041640(void)
+void resetPanelTransition(void)
 {
     D_800BCFD0.state = 0;
     D_800BCFD0.word = 0;
@@ -2997,7 +2997,7 @@ int updatePanelTransition(void)
     return 0;
 }
 
-void func_80041794(s32 arg0)
+void layoutPanelFrame(s32 arg0)
 {
     Unk800BCFAC_C0C *r;
     Unk800BCFE4_C00 *q;
@@ -3049,7 +3049,7 @@ void func_80041794(s32 arg0)
     q->f6 = D_800C6D60.fA;
 }
 
-void func_80041900(void)
+void resetPanelPortrait(void)
 {
     panelState.f3 = 0xFF;
     panelState.f4 = 0xFF;
@@ -3057,12 +3057,12 @@ void func_80041900(void)
     panelState.f0 = 0;
 }
 
-s32 func_80041920(s32 arg0, s32 arg1, s32 arg2)
+s32 setPanelPortrait(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800C7170 *p;
 
     if (arg0 == 0) {
-        func_8004197C(1);
+        hidePanelPortrait(1);
     } else {
         p = &panelState;
         arg0--;
@@ -3076,7 +3076,7 @@ s32 func_80041920(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-void func_8004197C(s32 arg0)
+void hidePanelPortrait(s32 arg0)
 {
     Unk800C7170 *p = &panelState;
     s32 v = p->f2;
@@ -3091,7 +3091,7 @@ void func_8004197C(s32 arg0)
     }
 }
 
-s32 func_800419C0(void)
+s32 updatePanelPortrait(void)
 {
     Unk800C7170 *p;
     s32 v;
@@ -3144,7 +3144,7 @@ typedef struct {
     DR_TPAGE f270;
 } Unk800BCFC8_1E8;
 
-s32 func_80041ADC(void)
+s32 drawPanelPortrait(void)
 {
     Unk800C7170 *c = &panelState;
     Unk800BCFC8_1E8 *b;
@@ -3212,7 +3212,7 @@ s32 func_80041ADC(void)
 
 s32 func_8004C858(void);
 
-s32 func_80041F88(PanelIndicator *arg0)
+s32 stepAndDrawHudMessage(PanelIndicator *arg0)
 {
     u_long *ot = D_800BCE54->f10;
     HudMessageLayout *r;
@@ -3331,7 +3331,7 @@ void resetPanelSelection(void)
     panelSelection.fC.f0 = 0;
 }
 
-void func_8004287C(s32);
+void selectPanelMessagePair(s32);
 s32 checkMissionBoundary(s32);
 
 void updatePanelSelection(Unk80063E4C *state)
@@ -3341,38 +3341,38 @@ void updatePanelSelection(Unk80063E4C *state)
     int a, b;
 
     if (D_800C6EA0.f2C & 2)
-        func_8004287C(1);
+        selectPanelMessagePair(1);
     else if (D_800C6EA0.f2C & 1)
-        func_8004287C(2);
+        selectPanelMessagePair(2);
     else if (state->f0 & 7) {
-        func_8004287C(0);
+        selectPanelMessagePair(0);
         if (state->f0 & 2)
             func_80048C0C(1, 60, 0);
         if (state->f0 & 4)
             func_80048C0C(2, 60, 0);
     } else if (checkMissionBoundary(0) == 1 && D_800BCE60->f38C != 32 &&
                D_800BCE60->f38C != 47 && D_800BCE60->f38C != 53) {
-        func_8004287C(3);
+        selectPanelMessagePair(3);
     } else if (player->f8.vy < D_800BCEB0->f8) {
-        func_8004287C(4);
+        selectPanelMessagePair(4);
     } else if (state->f0 & 0x18) {
-        func_8004287C(5);
+        selectPanelMessagePair(5);
     } else if (state->f30 < -D_800BCEB0->fC ||
                ((D_800BCE60->f38C == 42 || D_800BCE60->f38C == 58) &&
                 player->f8.vy > D_800BCEB0->fC)) {
         active = 1;
         if (++D_800BCFC0 >= 30)
-            func_8004287C(6);
+            selectPanelMessagePair(6);
     } else if (!state->count && (D_800BCE60->input.fC & 0x1000)) {
-        func_8004287C(7);
+        selectPanelMessagePair(7);
     } else if (D_800BCEB4->f0 & 8) {
-        func_8004287C(8);
+        selectPanelMessagePair(8);
     } else if (D_800BCE60->input.buttons & 0x80000000) {
         if (D_800BCE60->input.fC & 0x80000000)
             playGameSample(0x37);
-        func_8004287C(9);
+        selectPanelMessagePair(9);
     } else if ((D_800BCEB4->f0 & 0x10) && D_800BCE60->f38C == 3 && !D_800BCE54->f8) {
-        func_8004287C(10);
+        selectPanelMessagePair(10);
     }
     if (!active)
         D_800BCFC0 = 0;
@@ -3381,8 +3381,8 @@ void updatePanelSelection(Unk80063E4C *state)
     else
         D_800BCEB4->f0 &= ~0x20;
     if (panelSelection.f0 != -1) {
-        a = func_80041F88(&panelSelection.f8);
-        b = func_80041F88(&panelSelection.fC);
+        a = stepAndDrawHudMessage(&panelSelection.f8);
+        b = stepAndDrawHudMessage(&panelSelection.fC);
         if (~D_800BCE60->f0 & 0x20000000)
             panelSelection.f4--;
         if (!a && !b && !panelSelection.f4)
@@ -3390,7 +3390,7 @@ void updatePanelSelection(Unk80063E4C *state)
     }
 }
 
-void func_8004287C(s32 arg0)
+void selectPanelMessagePair(s32 arg0)
 {
     Unk800C7180 *p = &panelSelection;
     PanelIndicator *q;
@@ -3414,17 +3414,17 @@ void func_8004287C(s32 arg0)
     }
 }
 
-void func_800428EC(void)
+void clearHudCueMessage(void)
 {
     D_800BCFD8.cue.f0 = 0;
 }
 
-void func_800428F8(void)
+void drawHudCueMessage(void)
 {
-    func_80041F88(&D_800BCFD8.cue);
+    stepAndDrawHudMessage(&D_800BCFD8.cue);
 }
 
-void func_8004291C(s32 arg0)
+void startHudCueMessage(s32 arg0)
 {
     PanelIndicator *p;
 
@@ -3450,7 +3450,7 @@ _Static_assert(sizeof(HudLists) == 0x14, "HUD buffer selection and counts");
 
 #define HUD_PRIMS ((HudPrimitives *)D_800BCFE4)
 
-void func_80042938(void)
+void initGuidancePackets(void)
 {
     s32 i, k;
 
@@ -3480,16 +3480,16 @@ void func_80042938(void)
 }
 #undef HUD_PRIMS
 
-void func_80042B20(Unk80063E4C *arg0)
+void drawGuidanceHud(Unk80063E4C *arg0)
 {
     MissionActorGroup *r = &missionActorGroups[D_800BCEA8];
     u8 m;
 
-    func_80042BF4();
+    beginGuidancePackets();
     if (!(getPlayerControlFlags() & 0x240)) {
         m = r->mode;
         if (m == 0 || m == 1) {
-            func_80042D98(arg0);
+            drawChasePathAndOffsets(arg0);
         } else if (m == 2 || m == 3) {
             func_8004357C(arg0);
         } else if (m == 5 || m == 6) {
@@ -3498,10 +3498,10 @@ void func_80042B20(Unk80063E4C *arg0)
             func_80043BF8(arg0);
         }
     }
-    func_80042C2C();
+    linkGuidancePackets();
 }
 
-void func_80042BF4(void)
+void beginGuidancePackets(void)
 {
     int *p = D_800BCFE0;
     Unk800BCE60 *q = D_800BCE60;
@@ -3516,7 +3516,7 @@ void func_80042BF4(void)
     D_800BCFE4 = *r;
 }
 
-void func_80042C2C(void)
+void linkGuidancePackets(void)
 {
     u_long *ot = D_800BCE54->f10;
     s32 i;
@@ -3554,7 +3554,7 @@ typedef struct {
     Unk80042D98_38 *f38;
 } Unk80042D98;
 
-void func_80042D98(Unk80063E4C *arg0)
+void drawChasePathAndOffsets(Unk80063E4C *arg0)
 {
     MATRIX m;
     SVECTOR sv;
@@ -3641,30 +3641,30 @@ void func_80042D98(Unk80063E4C *arg0)
     if (t > 0x200 && t < 0x2000) {
         if (t > 0x800) {
             if (!(D_800BCE54->fC & 0x7F))
-                func_8004291C(0xD);
+                startHudCueMessage(0xD);
         }
         func_80043EFC(0, 0x50, 0x78);
     } else if (t >= 0x2000 && t < 0x3E00) {
         if (t < 0x3800) {
             if (!(D_800BCE54->fC & 0x7F))
-                func_8004291C(0xC);
+                startHudCueMessage(0xC);
         }
         func_80043EFC(1, 0xF0, 0x78);
     }
     if (q->f34 == 1) {
         if (!(D_800BCE54->fC & 0x7F))
-            func_8004291C(3);
+            startHudCueMessage(3);
     } else {
         d = (u16)e->f18.vx - angleAtan2(q->f20 >> 12, -q->f24 >> 12);
         if (d > 0x200 && q->f18 > 0x800 && q->f18 < 0x4000) {
             if (q->f24 < 0 && d > 0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
-                    func_8004291C(0xB);
+                    startHudCueMessage(0xB);
             }
             func_80043EFC(3, 0xA0, 0xB4);
         } else if (((Unk80042D98 *)arg0)->f30 <= 0xFFFFF || d < -0x200) {
             if ((D_800BCE54->fC & 0x7F) == 0x40)
-                func_8004291C(0xA);
+                startHudCueMessage(0xA);
             func_80043EFC(2, 0xA0, 0x3C);
         }
     }
@@ -3731,27 +3731,27 @@ s32 func_8004357C(Unk80063E4C *arg0)
         if (d > 0x100) {
             if (d > 0x400) {
                 if (!(D_800BCE54->fC & 0x7F))
-                    func_8004291C(0xD);
+                    startHudCueMessage(0xD);
             }
             func_80043EFC(0, 0x50, 0x78);
         } else if (d < -0x100) {
             if (d < -0x400) {
                 if (!(D_800BCE54->fC & 0x7F))
-                    func_8004291C(0xC);
+                    startHudCueMessage(0xC);
             }
             func_80043EFC(1, 0xF0, 0x78);
         }
         if (q->f20 > 0 && e->f18.vx < 0) {
             if (e->f18.vx < -0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
-                    func_8004291C(0xA);
+                    startHudCueMessage(0xA);
             }
             func_80043EFC(2, 0xA0, 0x3C);
         }
         if (q->f20 < -1 && e->f18.vx > 0) {
             if (e->f18.vx > 0x800) {
                 if ((D_800BCE54->fC & 0x7F) == 0x40)
-                    func_8004291C(0xB);
+                    startHudCueMessage(0xB);
             }
             func_80043EFC(3, 0xA0, 0xB4);
         }

@@ -28,7 +28,7 @@ extern char *D_80112E08;
 
 extern unsigned char *D_80112DF8;
 extern void func_800E4858(void);
-extern POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim);
+extern POLY_FT4 *queueCounterRotatingMenuQuads(short x, short y, u_long *ot, int a, POLY_FT4 *prim);
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
 
 void func_800EBD48(void)
@@ -64,7 +64,7 @@ void func_800EBD48(void)
     /* The page selects the bank. The PSX call discards any result. */
     ((MenuAction const *)menuPageBanks[DF8->f0])[DF8->f1]();
     if (DF8->f9 != 1)
-        DF8->fC = (int)func_800E6DFC(0xE3, 0x157, (u_long *)OVL2_GS->f8, (*(int *)(D_800BCE60 + 0x20) % 64) << 6, (POLY_FT4 *)DF8->fC);
+        DF8->fC = (int)queueCounterRotatingMenuQuads(0xE3, 0x157, (u_long *)OVL2_GS->f8, (*(int *)(D_800BCE60 + 0x20) % 64) << 6, (POLY_FT4 *)DF8->fC);
     switch (OVL2_GS->fE0) {
     case 0:
     case 2:

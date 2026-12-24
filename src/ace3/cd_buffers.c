@@ -1,12 +1,12 @@
 #include "common.h"
 #include "ace3/structs.h"
 
-extern Unk800BCBB4 streamCursor;
-extern Unk800BCBBC streamQueue;
+extern StreamCursor streamCursor;
+extern StreamQueue streamQueue;
 
 /* Two consecutive four-sector reads use separate halves of the same arena. */
 static u_long cdReadBuffers[2][4 * 2048 / sizeof(u_long)];
 
-Unk800BCBB4 *D_800BCBB4 = &streamCursor;
+StreamCursor *streamCursorPtr = &streamCursor;
 char *D_800BCBB8 = (char *)cdReadBuffers;
-Unk800BCBBC *D_800BCBBC = &streamQueue;
+StreamQueue *streamQueuePtr = &streamQueue;
