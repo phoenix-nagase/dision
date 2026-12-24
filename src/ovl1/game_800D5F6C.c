@@ -1706,9 +1706,9 @@ void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
     MenuDrawContext *p;
     if ((unsigned)id < 32) {
         p = menuDrawContext;
-        p->pageSlots[id].fA = a;
-        p->pageSlots[id].f4 = x;
-        p->pageSlots[id].f6 = y;
+        p->pageSlots[id].mode = a;
+        p->pageSlots[id].offsetX = x;
+        p->pageSlots[id].offsetY = y;
         p->pageSlots[id].f8 = z;
     }
 }
@@ -1724,13 +1724,13 @@ void reverseMenuSlot(int id)
     int off = id * sizeof(*d->pageSlots);
     Unk800DD9DC_20 *p = (void *)(off + (unsigned)d->pageSlots);
 
-    setMenuSlot(id, 2, p->f4, p->f6, (short)-p->f8);
+    setMenuSlot(id, 2, p->offsetX, p->offsetY, (short)-p->f8);
 }
 
 s16 getMenuSlotMode(int idx)
 {
     MenuDrawContext *d = menuDrawContext;
-    return d->pageSlots[idx].fA;
+    return d->pageSlots[idx].mode;
 }
 
 void setMenuPageMask(s32 arg0) {
@@ -1800,11 +1800,11 @@ s32 expandMenuRectInTwoStages(void)
     RECT *d;
     s32 mode;
 
-    t = menuDrawContext->transitionTicks[menuDrawContext->drawState->fC];
-    ((RectWords *)&r)->xy = menuDrawContext->drawState->f4 | (menuDrawContext->drawState->f6 << 16);
-    ((RectWords *)&r)->wh = menuDrawContext->drawState->f8;
+    t = menuDrawContext->transitionTicks[menuDrawContext->drawState->transitionIndex];
+    ((RectWords *)&r)->xy = menuDrawContext->drawState->horizontalStartTick | (menuDrawContext->drawState->horizontalEndTick << 16);
+    ((RectWords *)&r)->wh = menuDrawContext->drawState->verticalEndTick;
     d = menuScratchRect;
-    mode = menuDrawContext->transitionPhases[menuDrawContext->drawState->fC];
+    mode = menuDrawContext->transitionPhases[menuDrawContext->drawState->transitionIndex];
     if (mode == 0) {
         return 0;
     }
@@ -1815,8 +1815,8 @@ s32 expandMenuRectInTwoStages(void)
         return 0;
     }
     if (t < r.y) {
-        d->x = menuDrawContext->drawState->f0 + (d->x - menuDrawContext->drawState->f0) * (t - r.x) / (r.y - r.x);
-        d->y = menuDrawContext->drawState->f2 + (d->y - menuDrawContext->drawState->f2) / abs(d->y - menuDrawContext->drawState->f2);
+        d->x = menuDrawContext->drawState->originX + (d->x - menuDrawContext->drawState->originX) * (t - r.x) / (r.y - r.x);
+        d->y = menuDrawContext->drawState->originY + (d->y - menuDrawContext->drawState->originY) / abs(d->y - menuDrawContext->drawState->originY);
         d->w = d->w * (t - r.x) / (r.y - r.x);
         d->h = 2;
         return 1;
@@ -1824,14 +1824,14 @@ s32 expandMenuRectInTwoStages(void)
     if (t >= r.w) {
         return 1;
     }
-    d->y = menuDrawContext->drawState->f2 + (d->y - menuDrawContext->drawState->f2) * (t - r.y) / (r.w - r.y);
+    d->y = menuDrawContext->drawState->originY + (d->y - menuDrawContext->drawState->originY) * (t - r.y) / (r.w - r.y);
     d->h = d->h * (t - r.y) / (r.w - r.y);
     return 1;
 }
 
 int isMenuTransitionFullyOpen(void)
 {
-    return menuDrawContext->transitionPhases[menuDrawContext->drawState->fC] == 2;
+    return menuDrawContext->transitionPhases[menuDrawContext->drawState->transitionIndex] == 2;
 }
 
 s32 expandMenuRectHorizontally(void)
@@ -1841,11 +1841,11 @@ s32 expandMenuRectHorizontally(void)
     RECT *d;
     s32 mode;
 
-    t = menuDrawContext->transitionTicks[menuDrawContext->drawState->fC];
-    ((RectWords *)&r)->xy = menuDrawContext->drawState->f4 | (menuDrawContext->drawState->f6 << 16);
-    ((RectWords *)&r)->wh = menuDrawContext->drawState->f8;
+    t = menuDrawContext->transitionTicks[menuDrawContext->drawState->transitionIndex];
+    ((RectWords *)&r)->xy = menuDrawContext->drawState->horizontalStartTick | (menuDrawContext->drawState->horizontalEndTick << 16);
+    ((RectWords *)&r)->wh = menuDrawContext->drawState->verticalEndTick;
     d = menuScratchRect;
-    mode = menuDrawContext->transitionPhases[menuDrawContext->drawState->fC];
+    mode = menuDrawContext->transitionPhases[menuDrawContext->drawState->transitionIndex];
     if (mode == 0) {
         return 0;
     }
@@ -1858,7 +1858,7 @@ s32 expandMenuRectHorizontally(void)
     if (t >= r.y) {
         return 1;
     }
-    d->x = menuDrawContext->drawState->f0 + (d->x - menuDrawContext->drawState->f0) * (t - r.x) / (r.y - r.x);
+    d->x = menuDrawContext->drawState->originX + (d->x - menuDrawContext->drawState->originX) * (t - r.x) / (r.y - r.x);
     d->w = d->w * (t - r.x) / (r.y - r.x);
     return 1;
 }
@@ -1876,18 +1876,18 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
     ((RectWords *)menuScratchRect)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)menuScratchRect)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->drawState->filterIndex]() == 0) {
         return command;
     }
-    ((RectWords *)&p->x0)->xy = ((menuScratchRect->x + o->f4) & 0xFFFF) | ((menuScratchRect->y + o->f6) << 16);
+    ((RectWords *)&p->x0)->xy = ((menuScratchRect->x + o->offsetX) & 0xFFFF) | ((menuScratchRect->y + o->offsetY) << 16);
     ((RectWords *)&p->x0)->wh = (u16)menuScratchRect->w | (menuScratchRect->h << 16);
     p->r0 = r->r;
     p->g0 = r->g;
     p->b0 = r->b;
     setTile(p);
     setSemiTrans(p, r->semi);
-    p->tag = ot[menuDrawContext->drawState->fE] | 0x03000000;
-    ot[menuDrawContext->drawState->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->drawState->orderingTableIndex] | 0x03000000;
+    ot[menuDrawContext->drawState->orderingTableIndex] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -1902,10 +1902,10 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     }
     p = (SPRT *)menuDrawContext->packetCursor;
     menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
-    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->drawState->filterIndex]() == 0) {
         return command;
     }
-    ((RectWords *)&p->x0)->xy = ((r->x + o->f4) & 0xFFFF) | ((r->y + o->f6) << 16);
+    ((RectWords *)&p->x0)->xy = ((r->x + o->offsetX) & 0xFFFF) | ((r->y + o->offsetY) << 16);
     *(s32 *)&p->w = ((r->w << 2) & 0xFFFF) | (r->h << 16);
     ((RectWords *)&p->x0)->wh = ((s16)(r->u % 64) << 2) | ((s16)(r->v % 256) << 8) | (getClut(r->cx, r->cy) << 16);
     p->r0 = r->r;
@@ -1913,8 +1913,8 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setSprt(p);
     setSemiTrans(p, r->semi);
-    p->tag = ot[menuDrawContext->drawState->fE] | 0x04000000;
-    ot[menuDrawContext->drawState->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->drawState->orderingTableIndex] | 0x04000000;
+    ot[menuDrawContext->drawState->orderingTableIndex] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -1927,7 +1927,7 @@ void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o)
     r = command;
     command = r + 1;
     SetDrawMode(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
-    addPrim(&ot[menuDrawContext->drawState->fE], p);
+    addPrim(&ot[menuDrawContext->drawState->orderingTableIndex], p);
     return command;
 }
 
@@ -1968,7 +1968,7 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
         abr = r->abr;
     ((RectWords *)menuScratchRect)->xy = (u16)r->x | ((u32)r->y << 16);
     ((RectWords *)menuScratchRect)->wh = (u16)r->width | ((u32)r->height << 16);
-    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0)
+    if (menuDrawFilters[menuDrawContext->drawState->filterIndex]() == 0)
         return command;
     scale = r->depth == 0 ? 4 : 2;
     if (r->width < 0)
@@ -2000,13 +2000,13 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
     *(s32 *)&p->u1 = (u + w) | ((u32)v << 8) | ((u32)getTPage(r->depth, abr, r->u, r->v) << 16);
     *(s32 *)&p->u2 = u | ((u32)(v + h) << 8);
     *(s32 *)&p->u3 = (u + w) | ((u32)(v + h) << 8);
-    *(s32 *)&p->x0 = ((u32)(menuScratchRect->y + o->f6) << 16) | ((menuScratchRect->x + o->f4) & 0xFFFF);
-    *(s32 *)&p->x1 = ((u32)(menuScratchRect->y + o->f6) << 16) | ((menuScratchRect->x + o->f4 + menuScratchRect->w) & 0xFFFF);
-    *(s32 *)&p->x2 = ((u32)(menuScratchRect->y + o->f6 + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->f4) & 0xFFFF);
-    *(s32 *)&p->x3 = ((u32)(menuScratchRect->y + o->f6 + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->f4 + menuScratchRect->w) & 0xFFFF);
+    *(s32 *)&p->x0 = ((u32)(menuScratchRect->y + o->offsetY) << 16) | ((menuScratchRect->x + o->offsetX) & 0xFFFF);
+    *(s32 *)&p->x1 = ((u32)(menuScratchRect->y + o->offsetY) << 16) | ((menuScratchRect->x + o->offsetX + menuScratchRect->w) & 0xFFFF);
+    *(s32 *)&p->x2 = ((u32)(menuScratchRect->y + o->offsetY + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->offsetX) & 0xFFFF);
+    *(s32 *)&p->x3 = ((u32)(menuScratchRect->y + o->offsetY + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->offsetX + menuScratchRect->w) & 0xFFFF);
 
-    p->tag = ot[menuDrawContext->drawState->fE] | 0x09000000;
-    ot[menuDrawContext->drawState->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->drawState->orderingTableIndex] | 0x09000000;
+    ot[menuDrawContext->drawState->orderingTableIndex] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -2051,19 +2051,19 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     menuDrawContext->packetCursor = (DR_MODE *)(p + 1);
     ((RectWords *)menuScratchRect)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)menuScratchRect)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (menuDrawFilters[menuDrawContext->drawState->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->drawState->filterIndex]() == 0) {
         return command;
     }
-    p->x0 = menuScratchRect->x + o->f4;
-    p->y0 = menuScratchRect->y + o->f6;
-    p->x1 = menuScratchRect->w + o->f4;
-    p->y1 = menuScratchRect->h + o->f6;
+    p->x0 = menuScratchRect->x + o->offsetX;
+    p->y0 = menuScratchRect->y + o->offsetY;
+    p->x1 = menuScratchRect->w + o->offsetX;
+    p->y1 = menuScratchRect->h + o->offsetY;
     p->r0 = r->r;
     p->g0 = r->g;
     p->b0 = r->b;
     setLineF2(p);
     setSemiTrans(p, r->semi);
-    addPrim(&ot[menuDrawContext->drawState->fE], p);
+    addPrim(&ot[menuDrawContext->drawState->orderingTableIndex], p);
     return command;
 }
 
@@ -2415,14 +2415,14 @@ void initMenuDrawContext(void)
         menuDrawContext->orderingTables[i] = (void *)allocResidentBytes(0x40);
         menuDrawContext->packetBuffers[i] = (void *)allocResidentBytes(0x8000);
     }
-    menuDrawContext->initialDrawState.f0 = 0;
-    menuDrawContext->initialDrawState.f2 = 0;
-    menuDrawContext->initialDrawState.f4 = 0;
-    menuDrawContext->initialDrawState.f6 = 0;
-    menuDrawContext->initialDrawState.f8 = 0;
-    menuDrawContext->initialDrawState.fA = 0;
-    menuDrawContext->initialDrawState.fC = 0;
-    menuDrawContext->initialDrawState.fE = 1;
+    menuDrawContext->initialDrawState.originX = 0;
+    menuDrawContext->initialDrawState.originY = 0;
+    menuDrawContext->initialDrawState.horizontalStartTick = 0;
+    menuDrawContext->initialDrawState.horizontalEndTick = 0;
+    menuDrawContext->initialDrawState.verticalEndTick = 0;
+    menuDrawContext->initialDrawState.filterIndex = 0;
+    menuDrawContext->initialDrawState.transitionIndex = 0;
+    menuDrawContext->initialDrawState.orderingTableIndex = 1;
     menuDrawContext->drawState = &menuDrawContext->initialDrawState;
     menuDrawContext->transitionTicks = (s16 *)allocResidentBytes(0x20);
     menuDrawContext->transitionPhases = (s16 *)allocResidentBytes(0x20);

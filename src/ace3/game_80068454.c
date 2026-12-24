@@ -623,7 +623,7 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     y = p->velocityY * 20 + p->positionY;
     g = stageScene;
     t = &g->f244;
-    tab = t->f4;
+    tab = t->tileMap;
     z = p->velocityZ * 20 + p->positionZ;
     p->pitchDelta = 0;
     lim = &g->bounds;
@@ -642,7 +642,7 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     v = tab[tileX + (tileZ << 8)] & 0x1FF;
     if (v == 0)
         return;
-    cell = t->f8[v];
+    cell = t->cellModels[v];
     limit = p->turnLimit;
     clearance = (y >> 12) + 0x190;
     gain = limit * 4;
@@ -1014,7 +1014,7 @@ void resolveWeaponProjectileCollisions(void)
 
     bounds = &stageScene->bounds;
     map = &stageScene->f244;
-    tiles = map->f4;
+    tiles = map->tileMap;
     slot = particlePools->weaponProjectiles;
     for (i = 0; i < 32; i++, slot++) {
         s32 px, py, pz;
@@ -1104,7 +1104,7 @@ void resolveWeaponProjectileCollisions(void)
             index = tiles[start] & 0x1FF;
             if (!index)
                 continue;
-            cell = map->f8[index];
+            cell = map->cellModels[index];
             h1 = py >> 12;
             limit = cell->f16;
             h2 = y >> 12;
@@ -1772,7 +1772,7 @@ void updateGunShots(void)
     box = &stageScene->bounds;
     grid = &stageScene->f244;
     wp = particlePools->gunShotMasks;
-    cells = grid->f4;
+    cells = grid->tileMap;
     for (i = 0; i < 128; i += 32, wp++) {
         u32 mask = *wp;
         int bit;
@@ -1904,7 +1904,7 @@ void updateGunShots(void)
                     if (n == 0) {
                         continue;
                     }
-                    cell = grid->f8[n];
+                    cell = grid->cellModels[n];
                     y0 = oy >> 12;
                     y1 = ny >> 12;
                     if (y0 < cell->f16 && y1 < cell->f16) {
@@ -2124,8 +2124,8 @@ void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
             }
             depth >>= scale;
             gte_mfc2_n(screen, 12);
-            q->f0 = screen;
-            q->f8 = depth;
+            q->startXY = screen;
+            q->startDepth = depth;
             gte_mfc2(dummy, 12);
             gte_mfc2_n(depth, 18);
             if (depth <= 0 || depth >= 0x77F8) {
@@ -2133,17 +2133,17 @@ void projectGunShotsByKind(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
             }
             depth >>= scale;
             gte_mfc2_n(screen, 13);
-            q->f4 = screen;
-            q->fA = depth;
-            q->fC = state;
+            q->endXY = screen;
+            q->endDepth = depth;
+            q->drawLife = state;
         }
     }
-    a->fC = -1;
-    b->fC = -1;
-    c->fC = -1;
-    d->fC = -1;
-    e->fC = -1;
-    f->fC = -1;
+    a->drawLife = -1;
+    b->drawLife = -1;
+    c->drawLife = -1;
+    d->drawLife = -1;
+    e->drawLife = -1;
+    f->drawLife = -1;
 }
 
 void resetParticlePools(void)

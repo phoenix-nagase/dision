@@ -425,7 +425,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
     u_long *o;
     int d;
 
-    s = a0->fC;
+    s = a0->drawLife;
     if (s < 0)
     {
         return prim;
@@ -435,7 +435,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
     lim = (s16)stageScene->activeCamera->projectionScale >> 2;
     do
     {
-        if (s != 0 && lim < (z = a0->f8))
+        if (s != 0 && lim < (z = a0->startDepth))
         {
             if (s < 0x1C)
             {
@@ -448,8 +448,8 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
             gte_lddp(s);
             gte_mtc2(0x6433D, 20);
             gte_mtc2(0x14CFBF, 21);
-            xy0 = a0->f0;
-            xy1 = a0->f4;
+            xy0 = a0->startXY;
+            xy1 = a0->endXY;
             gte_dpct_b();
             a = xy0 >> 16;
             b = xy1 >> 16;
@@ -465,7 +465,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
             }
             prim[2] = xy0;
             prim[4] = xy1;
-            xy0 = a0->fA;
+            xy0 = a0->endDepth;
             z = (z + xy0) >> 4;
             o = (u_long *)(z * 4 + (s32)ot); /* FAKE(expr): integer arithmetic puts the index first in the addu */
             prim[0] = *o | 0x04000000;
@@ -479,7 +479,7 @@ u_long *drawGun1TracerLines(Unk80090A74 *a0, u_long *ot, u_long *prim)
         }
     next:
         a0++;
-        s = a0->fC;
+        s = a0->drawLife;
     } while (s >= 0);
     return prim;
 }
@@ -493,7 +493,7 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     int k;
     int lim;
 
-    s = a0->fC;
+    s = a0->drawLife;
     if (s < 0)
     {
         return (u_long *)prim;
@@ -520,8 +520,8 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         }
         if (s != 0)
         {
-            z0 = a0->f8;
-            z1 = a0->fA;
+            z0 = a0->startDepth;
+            z1 = a0->endDepth;
             if (lim < z0 && lim < z1)
             {
                 if (s < 0x1C)
@@ -533,8 +533,8 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                     s = 0;
                 }
                 gte_lddp(s);
-                w0 = a0->f0;
-                w1 = a0->f4;
+                w0 = a0->startXY;
+                w1 = a0->endXY;
                 gte_dpcs_b();
                 sp[3] = w0;
                 w0 = k / z0;
@@ -583,7 +583,7 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         }
     next:
         a0++;
-        s = a0->fC;
+        s = a0->drawLife;
     }
     return (u_long *)prim;
 }
@@ -595,7 +595,7 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     int k;
     int lim;
 
-    s = a0->fC;
+    s = a0->drawLife;
     if (s < 0)
         return (u_long *)prim;
     sp = (s32 *)0x1F800000;
@@ -620,8 +620,8 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         }
         if (s != 0)
         {
-            z0 = a0->f8;
-            z1 = a0->fA;
+            z0 = a0->startDepth;
+            z1 = a0->endDepth;
             if (lim < z0 && lim < z1)
             {
                 if (s < 0x1C)
@@ -633,8 +633,8 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                     s = 0;
                 }
                 gte_lddp(s);
-                w0 = a0->f0;
-                w1 = a0->f4;
+                w0 = a0->startXY;
+                w1 = a0->endXY;
                 gte_dpcs_b();
                 sp[3] = w0;
                 w0 = k / z0;
@@ -683,7 +683,7 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         }
     next:
         a0++;
-        s = a0->fC;
+        s = a0->drawLife;
     }
     /* FAKE(dead): keeps the initialized depth limit in s5 and a0 in s6. */
     if (lim)
@@ -703,7 +703,7 @@ u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
     int h;
     u_long *o;
 
-    s = a0->fC;
+    s = a0->drawLife;
     if (s < 0)
     {
         return a2;
@@ -720,8 +720,8 @@ u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
     {
         if (s != 0)
         {
-            z = a0->fA;
-            x = a0->f4;
+            z = a0->endDepth;
+            x = a0->endXY;
             if (lim < z)
             {
                 y = x >> 16;
@@ -763,7 +763,7 @@ u_long *drawGun4ProjectileQuads(Unk80090A74 *a0, u_long *ot, u_long *a2)
             }
         }
         a0++;
-        s = a0->fC;
+        s = a0->drawLife;
     } while (s >= 0);
     return (u_long *)prim;
 }
@@ -775,7 +775,7 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     int k;
     int lim;
 
-    s = a0->fC;
+    s = a0->drawLife;
     if (s < 0)
         return (u_long *)prim;
     sp = (s32 *)0x1F800000;
@@ -800,8 +800,8 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         }
         if (s != 0)
         {
-            z0 = a0->f8;
-            z1 = a0->fA;
+            z0 = a0->startDepth;
+            z1 = a0->endDepth;
             if (lim < z0 && lim < z1)
             {
                 if (s < 0xE)
@@ -813,8 +813,8 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                     s = 0;
                 }
                 gte_lddp(s);
-                w0 = a0->f0;
-                w1 = a0->f4;
+                w0 = a0->startXY;
+                w1 = a0->endXY;
                 gte_dpcs_b();
                 sp[3] = w0;
                 w0 = k / z0;
@@ -863,7 +863,7 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
         }
     next:
         a0++;
-        s = a0->fC;
+        s = a0->drawLife;
     }
     /* FAKE(dead): keeps the initialized depth limit in s5 and a0 in s6. */
     if (lim)
@@ -2557,7 +2557,7 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     area->pad = 0;
 
     /* FAKE(var): x holds the fill color in a3 before the clip coordinates. */
-    x = stageScene->f244.f0->f8;
+    x = stageScene->f244.environment->farColor;
     fill->tag = ((u_long)restore << 8 >> 8) | 0x05000000;
     fill->maskOn = 0xE6000001;
     fill->color = ((u32)x << 8 >> 8) | 0x60000000;
@@ -2615,7 +2615,7 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     a1->screenCorners[0].v.y = a1->screenCorners[1].v.y = -120;
     a1->screenCorners[2].v.y = a1->screenCorners[3].v.y = 120;
     a1->effectFlags = stageEffects->effectFlags;
-    if ((a1->effectFlags & 1) || (stageScene->f244.f0->f2 & 0x400))
+    if ((a1->effectFlags & 1) || (stageScene->f244.environment->f2 & 0x400))
     {
         a1->f16C = 1;
     }
@@ -2743,10 +2743,10 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     {
         sh = 3;
     }
-    PT(0, 1) = (h + stageScene->f244.f0->f22 * 2) >> sh;
-    PT(1, 1) = (h + stageScene->f244.f0->f20 * 2) >> sh;
-    PT(2, 1) = (h + stageScene->f244.f0->f10 * 2) >> sh;
-    PT(3, 1) = (h + (stageScene->f244.f0->f10 >> 1)) >> sh;
+    PT(0, 1) = (h + stageScene->f244.environment->skyEdge0Y * 2) >> sh;
+    PT(1, 1) = (h + stageScene->f244.environment->skyEdge1Y * 2) >> sh;
+    PT(2, 1) = (h + stageScene->f244.environment->skyEdge2Y * 2) >> sh;
+    PT(3, 1) = (h + (stageScene->f244.environment->skyEdge2Y >> 1)) >> sh;
     PT(4, 1) = h >> sh;
     w = 0x3BFF88 / a0->projectionScale;
     for (i = 0; i < 5; i++)
@@ -2800,20 +2800,20 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     int i;
     int c;
 
-    a1->gradient[0] = stageScene->f244.f0->f1C | 0x30303;
+    a1->gradient[0] = stageScene->f244.environment->skyColor0 | 0x30303;
     if (a0->cameraY < -33000)
     {
         fadeSkyColorByAltitude((u8 *)&a1->gradient[0], a0->cameraY);
     }
-    k = (stageScene->f244.f0->f3E * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
+    k = (stageScene->f244.environment->skyReferenceYaw * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
     if (k > 0x1000)
     {
         k = 0x2000 - k;
     }
-    a1->gradient[1] = stageScene->f244.f0->f14;
-    a1->gradient[2] = stageScene->f244.f0->f24;
-    a1->gradient[3] = stageScene->f244.f0->f18;
-    a1->gradient[4] = stageScene->f244.f0->f28;
+    a1->gradient[1] = stageScene->f244.environment->skyColor1;
+    a1->gradient[2] = stageScene->f244.environment->skyColor2;
+    a1->gradient[3] = stageScene->f244.environment->oppositeSkyColor1;
+    a1->gradient[4] = stageScene->f244.environment->oppositeSkyColor2;
     if (k >= 0x1000)
     {
         a1->gradient[1] = a1->gradient[3];
@@ -2829,8 +2829,8 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
             }
         }
     }
-    a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f8;
-    a1->gradient[5] = stageScene->f244.f0->f4;
+    a1->gradient[3] = a1->gradient[4] = stageScene->f244.environment->farColor;
+    a1->gradient[5] = stageScene->f244.environment->outerSkyColor;
     if ((a1->effectFlags & 2) && (k = stageEffects->gradientStrength) != 0)
     {
         gte_mtc2z(6);
@@ -2921,7 +2921,7 @@ void emitGradientSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     int col;
     u_long *p;
 
-    if (stageScene->f244.f0->f2 & 0x100)
+    if (stageScene->f244.environment->f2 & 0x100)
     {
         k = stageScene->f268->f1C;
         k++;
@@ -3222,7 +3222,7 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
     projectAndClipSkyEdges(r, buildGradientSkyEdges(sp, r));
     classifySkyBandCorners(r);
     emitGradientSkyBands(sp, r);
-    t = stageScene->f244.f0->f2;
+    t = stageScene->f244.environment->f2;
     if (t & 0x200)
     {
         emitTexturedSkyArc(sp, r);
@@ -3521,10 +3521,10 @@ void prepareCellSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     int y;
     int i;
 
-    a1->gradient[0] = stageScene->f244.f0->f1C;
-    a1->gradient[1] = a1->gradient[2] = stageScene->f244.f0->f8;
-    a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f4;
-    if (!(stageScene->f244.f0->f2 & 0x400) && !(a1->effectFlags & 1))
+    a1->gradient[0] = stageScene->f244.environment->skyColor0;
+    a1->gradient[1] = a1->gradient[2] = stageScene->f244.environment->farColor;
+    a1->gradient[3] = a1->gradient[4] = stageScene->f244.environment->outerSkyColor;
+    if (!(stageScene->f244.environment->f2 & 0x400) && !(a1->effectFlags & 1))
     {
         a1->gradient[4] |= 0x01000000;
     }
@@ -3912,32 +3912,32 @@ typedef union {
 } CellEdge;
 
 typedef struct {
-    u_long *f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    u_long *packetCursor;
+    s32 gridX;
+    s32 gridY;
+    s32 gridZ;
     u32 mask;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    u16 f24;
-    u16 f26;
-    u16 f28;
-    u16 f2A;
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
+    s32 width;
+    s32 height;
+    s32 rowIndex;
+    s32 columnIndex;
+    u16 firstTileX;
+    u16 firstTileZ;
+    u16 clut;
+    u16 tpage;
+    s16 edgeX0;
+    s16 edgeY0;
+    s16 edgeZ0;
     s16 f32;
-    s16 f34;
-    s16 f36;
-    s16 f38;
+    s16 edgeX1;
+    s16 edgeY1;
+    s16 edgeZ1;
     s16 f3A;
-    s32 f3C[2][2];
+    s32 packedColourRows[2][2];
     s32 colours[16];
-    CellEdge f8C;
-    CellEdge f90;
-    s16 f94[4];
+    CellEdge rowHeightIndices;
+    CellEdge columnHeightIndices;
+    s16 relativeHeights[4];
     Unk80096518 *corners[24]; /* root and five subdivision levels */
     Unk80096518 edge[4];
     Unk80096518 subdivision[25];
@@ -3946,7 +3946,7 @@ typedef struct {
 #define XY_96A48(p) (*(s32 *)&(p))
 #define COL_96A48(row, t) \
     col = ((t) & 7) << 2; \
-    col = ((u32)sp->f3C[row][((t) >> 3) & 1] >> col) & 0xF; \
+    col = ((u32)sp->packedColourRows[row][((t) >> 3) & 1] >> col) & 0xF; \
     col = sp->colours[col]
 #define CLIP_96A48() \
     gte_mtc2(col, 6); \
@@ -3983,9 +3983,9 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
     s32 c2, c3; /* FAKE(var): reuse the last two clip temporaries for the old OT link and first screen position */
 
     sp = (CellScratch *)0x1F800000;
-    sp->f0 = prim;
-    sp->f28 = 0x4ED6;
-    sp->f2A = 0x39;
+    sp->packetCursor = prim;
+    sp->clut = 0x4ED6;
+    sp->tpage = 0x39;
     m = &stageScene->f4C;
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
@@ -3994,22 +3994,22 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
     col = grid->startZ;
     a += b;
     b = grid->tileZ;
-    sp->f24 = a;
-    sp->f26 = col + b;
+    sp->firstTileX = a;
+    sp->firstTileZ = col + b;
     a = grid->width;
     b = grid->height;
-    sp->f14 = a;
-    sp->f18 = b;
+    sp->width = a;
+    sp->height = b;
     a = grid->position.vx;
     b = grid->position.vy;
     col = grid->position.vz;
     sp->colours[15] = 0x3CA6C8C5;
-    sp->f4 = a;
-    sp->f8 = b;
-    sp->fC = col;
-    sp->f94[0] = -0xC00 - b;
-    sp->f94[1] = -0xB00 - b;
-    sp->f94[2] = -0x800 - b;
+    sp->gridX = a;
+    sp->gridY = b;
+    sp->gridZ = col;
+    sp->relativeHeights[0] = -0xC00 - b;
+    sp->relativeHeights[1] = -0xB00 - b;
+    sp->relativeHeights[2] = -0x800 - b;
     b = 0x3C729081;
     gte_ctc2(0xC50, 21);
     gte_ctc2(0xC80, 22);
@@ -4025,9 +4025,9 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
     gte_ctc2(0x1D0, 21);
     gte_ctc2(0x390, 22);
     gte_ctc2(0x210, 23);
-    row = (s16)sp->f26;
+    row = (s16)sp->firstTileZ;
     tab = cellColourRows;
-    for (sp->f1C = 0; sp->f1C < sp->f18; sp->f1C++, row++)
+    for (sp->rowIndex = 0; sp->rowIndex < sp->height; sp->rowIndex++, row++)
     {
         if (row < 0x57 || row > 0xA0)
         {
@@ -4037,36 +4037,36 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
             }
             if (row == 0x55)
             {
-                sp->f8C.w = 0x10002;
+                sp->rowHeightIndices.w = 0x10002;
             }
             else if (row == 0x56)
             {
-                sp->f8C.w = 1;
+                sp->rowHeightIndices.w = 1;
             }
             else if (row == 0xA1)
             {
-                sp->f8C.w = 0x10000;
+                sp->rowHeightIndices.w = 0x10000;
             }
             else
             {
-                sp->f8C.w = 0x20001;
+                sp->rowHeightIndices.w = 0x20001;
             }
         }
         else
         {
-            sp->f8C.w = 0;
+            sp->rowHeightIndices.w = 0;
         }
-        sp->f30 = (row << 11) - sp->fC;
-        if (sp->f30 >= 0x7800)
+        sp->edgeZ0 = (row << 11) - sp->gridZ;
+        if (sp->edgeZ0 >= 0x7800)
         {
             continue;
         }
-        sp->f38 = sp->f30 + 0x800;
-        sp->f2E = sp->f94[sp->f8C.h[0]];
-        sp->f36 = sp->f94[sp->f8C.h[1]];
+        sp->edgeZ1 = sp->edgeZ0 + 0x800;
+        sp->edgeY0 = sp->relativeHeights[sp->rowHeightIndices.h[0]];
+        sp->edgeY1 = sp->relativeHeights[sp->rowHeightIndices.h[1]];
         for (col = 0; col < 2; col++)
         {
-            if (sp->f8C.h[col] == 2)
+            if (sp->rowHeightIndices.h[col] == 2)
             {
                 b = -1;
                 a = b;
@@ -4077,15 +4077,15 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 a = e[0];
                 b = e[1];
             }
-            sp->f3C[col][0] = a;
-            sp->f3C[col][1] = b;
+            sp->packedColourRows[col][0] = a;
+            sp->packedColourRows[col][1] = b;
         }
-        sp->mask = grid->masks[sp->f1C];
-        cx = (s16)sp->f24;
+        sp->mask = grid->masks[sp->rowIndex];
+        cx = (s16)sp->firstTileX;
         k = 0;
-        for (sp->f20 = 0; sp->mask != 0; cx++, sp->f20++, sp->mask >>= 1)
+        for (sp->columnIndex = 0; sp->mask != 0; cx++, sp->columnIndex++, sp->mask >>= 1)
         {
-            if (sp->f20 >= sp->f14)
+            if (sp->columnIndex >= sp->width)
             {
                 break;
             }
@@ -4101,59 +4101,59 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                     k = 0;
                     continue;
                 }
-                if (sp->f8C.w != 0)
+                if (sp->rowHeightIndices.w != 0)
                 {
                     k = 0;
                     continue;
                 }
                 if (cx == 0x3D)
                 {
-                    sp->f90.w = 0x10002;
+                    sp->columnHeightIndices.w = 0x10002;
                 }
                 else if (cx == 0x3E)
                 {
-                    sp->f90.w = 1;
+                    sp->columnHeightIndices.w = 1;
                 }
                 else if (cx == 0x89)
                 {
-                    sp->f90.w = 0x10000;
+                    sp->columnHeightIndices.w = 0x10000;
                 }
                 else
                 {
-                    sp->f90.w = 0x20001;
+                    sp->columnHeightIndices.w = 0x20001;
                 }
             }
             else
             {
-                sp->f90.w = 0;
+                sp->columnHeightIndices.w = 0;
             }
-            sp->f2C = (cx << 11) - sp->f4;
-            if (sp->f2C >= 0x7800)
+            sp->edgeX0 = (cx << 11) - sp->gridX;
+            if (sp->edgeX0 >= 0x7800)
             {
                 k = 0;
                 continue;
             }
-            sp->f34 = sp->f2C;
+            sp->edgeX1 = sp->edgeX0;
             /* Adjacent occupied cells share the projected edge. */
             if (k == 0)
             {
-                if (sp->f90.w != 0)
+                if (sp->columnHeightIndices.w != 0)
                 {
-                    sp->f2E = sp->f36 = sp->f94[sp->f90.h[0]];
+                    sp->edgeY0 = sp->edgeY1 = sp->relativeHeights[sp->columnHeightIndices.h[0]];
                 }
-                else if (sp->f8C.w == 0)
+                else if (sp->rowHeightIndices.w == 0)
                 {
-                    sp->f2E = sp->f36 = sp->f94[0];
+                    sp->edgeY0 = sp->edgeY1 = sp->relativeHeights[0];
                 }
-                a = XY_96A48(sp->f2C);
-                b = XY_96A48(sp->f30);
+                a = XY_96A48(sp->edgeX0);
+                b = XY_96A48(sp->edgeZ0);
                 gte_mtc2(a, 0);
                 gte_mtc2(b, 1);
                 v = &sp->edge[0];
                 v->f4 = b;
                 gte_rtps_b();
                 XY_96A48(v->f0) = a;
-                if (sp->f90.h[0] == 2)
+                if (sp->columnHeightIndices.h[0] == 2)
                 {
                     col = sp->colours[15];
                 }
@@ -4161,21 +4161,21 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 {
                     COL_96A48(0, cx - 4);
                 }
-                b = XY_96A48(sp->f34);
+                b = XY_96A48(sp->edgeX1);
                 XY_96A48(v[2].f0) = b;
                 gte_cfc2(a, 31);
                 gte_swc2o(v, 14, 8);
                 gte_mfc2(hi, 19);
                 CLIP_96A48();
                 v += 2;
-                a = XY_96A48(sp->f38);
+                a = XY_96A48(sp->edgeZ1);
                 gte_mtc2(b, 0);
                 gte_mtc2(a, 1);
                 lo = hi;
                 v->f4 = a;
                 gte_rtps_b();
                 v[-2].f10 = lo;
-                if (sp->f90.h[0] == 2)
+                if (sp->columnHeightIndices.h[0] == 2)
                 {
                     col = sp->colours[15];
                 }
@@ -4213,21 +4213,21 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                     lo = b;
                 }
             }
-            if (sp->f90.w != 0)
+            if (sp->columnHeightIndices.w != 0)
             {
-                sp->f2E = sp->f36 = sp->f94[sp->f90.h[1]];
+                sp->edgeY0 = sp->edgeY1 = sp->relativeHeights[sp->columnHeightIndices.h[1]];
             }
-            sp->f2C += 0x800;
-            b = XY_96A48(sp->f30);
-            a = XY_96A48(sp->f2C);
-            sp->f34 = sp->f2C;
+            sp->edgeX0 += 0x800;
+            b = XY_96A48(sp->edgeZ0);
+            a = XY_96A48(sp->edgeX0);
+            sp->edgeX1 = sp->edgeX0;
             gte_mtc2(a, 0);
             gte_mtc2(b, 1);
             v = &sp->edge[(k + 1) & 1];
             gte_rtps_b();
             XY_96A48(v->f0) = a;
             v->f4 = b;
-            if (sp->f90.h[1] == 2)
+            if (sp->columnHeightIndices.h[1] == 2)
             {
                 col = sp->colours[15];
             }
@@ -4248,15 +4248,15 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 lo = b;
             }
             CLIP_96A48();
-            a = XY_96A48(sp->f34);
-            b = XY_96A48(sp->f38);
+            a = XY_96A48(sp->edgeX1);
+            b = XY_96A48(sp->edgeZ1);
             gte_mtc2(a, 0);
             gte_mtc2(b, 1);
             v += 2;
             XY_96A48(v->f0) = a;
             gte_rtps_b();
             v->f4 = b;
-            if (sp->f90.h[1] == 2)
+            if (sp->columnHeightIndices.h[1] == 2)
             {
                 col = sp->colours[15];
             }
@@ -4360,7 +4360,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 word = 0x4ED68000;
                 a = 0x39803F;
                 v = &sp->edge[(k + 1) & 1];
-                p = sp->f0;
+                p = sp->packetCursor;
                 n = p + 13;
                 p[0] = ((u_long)n << 8 >> 8) | 0x0C000000;
                 ((u16 *)p)[18] = 0xBF00;
@@ -4386,16 +4386,16 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 b = v->f8;
                 p[10] = a;
                 p[11] = b;
-                sp->f0 = n;
+                sp->packetCursor = n;
             }
         }
     }
-    last = sp->f0;
+    last = sp->packetCursor;
     if (prim != last)
     {
         last -= 13;
         linkPacketChain_l(ot, prim, last, c2);
-        prim = sp->f0;
+        prim = sp->packetCursor;
     }
     return prim;
 }
@@ -5790,7 +5790,7 @@ int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int ce
         v.vx = (end->vx - start->vx) >> 12;
         v.vy = (end->vy - start->vy) >> 12;
         v.vz = (end->vz - start->vz) >> 12;
-        r = castTerrainRecords(&v, out, scratch, stageScene->f244.f8, records);
+        r = castTerrainRecords(&v, out, scratch, stageScene->f244.cellModels, records);
         out->vx += start->vx;
         out->vy += start->vy;
         out->vz += start->vz;
@@ -5822,7 +5822,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
     s16 gz;
 
     q = &stageScene->f244;
-    grid = (s16 *)q->f4;
+    grid = (s16 *)q->tileMap;
     va.vx = start[0] >> 12;
     va.vy = start[1] >> 12;
     va.vz = start[2] >> 12;
@@ -5858,7 +5858,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
         va.vx = (end[0] - start[0]) >> 12;
         va.vy = (end[1] - start[1]) >> 12;
         va.vz = (end[2] - start[2]) >> 12;
-        r = castTerrainRecords(&va, (VECTOR *)result, scratch, q->f8, records);
+        r = castTerrainRecords(&va, (VECTOR *)result, scratch, q->cellModels, records);
         result[0] += start[0];
         result[1] += start[1];
         result[2] += start[2];
@@ -5880,7 +5880,7 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     Unk800BCE54_244 *q;
 
     q = &stageScene->f244;
-    t = q->f4;
+    t = q->tileMap;
     v0.vx = a0->vx >> 12;
     v0.vy = a0->vy >> 12;
     v0.vz = a0->vz >> 12;
@@ -5891,7 +5891,7 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     v1.vx -= v0.vx;
     v1.vy -= v0.vy;
     v1.vz -= v0.vz;
-    r = castTerrainRecords(&v1, out, a3, q->f8, buf);
+    r = castTerrainRecords(&v1, out, a3, q->cellModels, buf);
     out->vx += a0->vx;
     out->vy += a0->vy;
     out->vz += a0->vz;

@@ -2894,7 +2894,7 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
 
     baseY = a->vy;
     deltaY = b->vy;
-    threshold = ((baseY - missionParameters->f4) >> 12) + (deltaY >> 10);
+    threshold = ((baseY - missionParameters->altitudeOffset) >> 12) + (deltaY >> 10);
     if (threshold < 0)
         return;
     if (threshold < (rand() & 0xFFF))
@@ -2925,7 +2925,7 @@ void updateStageEffects(void)
 
     if (stageScene->flags & 2) {
         e = *sceneObjectSlots;
-        emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -missionParameters->f4);
+        emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -missionParameters->altitudeOffset);
         if ((*sceneObjectSlots)->hitPoints > 0)
             func_80084F6C(gameDisplayState->missionSlot, gameDisplayState->stageEntryId);
     }
@@ -2986,12 +2986,12 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     if ((g->activeCamera->mode & 0x870) || (gameDisplayState->flags & 0x20000000)) {
         stageEffects->effectFlags |= 1;
     }
-    v = *(s16 *)((char *)stageScene->f244.f0 + 0x6C);
+    v = *(s16 *)((char *)stageScene->f244.environment + 0x6C);
     if (v != 0) {
         s32 *e = &stageEffects->effectFlags;
 
-        drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->f4);
-        v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
+        drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->altitudeOffset);
+        v = *(s32 *)((char *)stageScene->f244.environment + 0x70);
         if (v != 0) {
             if (gameDisplayState->stageEntryId == 0x19 && stageScene->activeCamera->mode == 2) {
                 *e |= 4;
@@ -3000,10 +3000,10 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
             }
         }
     }
-    if (*(u8 *)((char *)stageScene->f244.f0 + 0x6E) != 0) {
+    if (*(u8 *)((char *)stageScene->f244.environment + 0x6E) != 0) {
         drawLayeredStageQuads();
     }
-    v = *(u8 *)((char *)stageScene->f244.f0 + 0x6F);
+    v = *(u8 *)((char *)stageScene->f244.environment + 0x6F);
     if (v > 0) {
         if (v < 6) {
             stageEffectDrawers[v - 1]();
@@ -5846,7 +5846,7 @@ void initStageFlareGeometry(void *arg0)
     int k;
     s32 v;
 
-    v = *(s32 *)((char *)stageScene->f244.f0 + 0x3C);
+    v = *(s32 *)((char *)stageScene->f244.environment + 0x3C);
     sv->vz = 0;
     *(s32 *)sv = v;
     RotMatrixYXZ((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
@@ -6695,7 +6695,7 @@ void drawMaskedPartFan(void *work)
     u_long *ot;
 
     flags = stageEffects->effectFlags;
-    col = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
+    col = *(s32 *)((char *)stageScene->f244.environment + 0x70);
     if (!(flags & 4) || col == 0)
         return;
     w = (Unk8008C9D4_10 *)&a0->f10;
@@ -6806,24 +6806,24 @@ void drawMaskedPartFan(void *work)
    saved rotation and translation, then the draw parameters. */
 typedef struct {
     MATRIX m;
-    s16 f20;
-    s16 f22;
-    s16 f24;
+    s16 hubX;
+    s16 hubY;
+    s16 hubZ;
     s16 f26;
-    s32 f28;
-    s32 f2C;
-    MATRIX f30;
-    s32 f50;
-    s32 f54;
-    SVECTOR f58[3];
+    s32 bladeRadius;
+    s32 rotorAngle;
+    MATRIX scaledRotation;
+    s32 otIndex;
+    s32 hubXY;
+    SVECTOR bladeVertices[3];
 } Unk8008D140_10;
 
 typedef struct {
-    u_long *f0;
-    POLY_FT4 *f4;
+    u_long *orderingTable;
+    POLY_FT4 *packetCursor;
     char pad8[4];
-    s32 fC;
-    Unk8008D140_10 f10;
+    s32 lodShift;
+    Unk8008D140_10 scratch;
 } Unk8008D140;
 
 
@@ -6835,13 +6835,13 @@ int prepareRotorTransform(Unk8008D140_10 *p, s32 sh, int h)
     int a, b, c;
     int ta, tb;
 
-    a = p->f20 << sh;
-    b = p->f22 << sh;
-    c = p->f24 << sh;
+    a = p->hubX << sh;
+    b = p->hubY << sh;
+    c = p->hubZ << sh;
     gte_mtc2((a & 0xFFFF) | (b << 16), 0);
     gte_mtc2(c, 1);
-    a = p->f2C;
-    c = p->f28;
+    a = p->rotorAngle;
+    c = p->bladeRadius;
     gte_rtps_b();
     a = ((s32 *)anglePairs)[a & 0xFFF];
     c <<= sh;
@@ -6850,7 +6850,7 @@ int prepareRotorTransform(Unk8008D140_10 *p, s32 sh, int h)
     ta = a * c;
     tb = b * c;
     h = h * c;
-    p->f30.m[1][1] = c;
+    p->scaledRotation.m[1][1] = c;
     a = ta >> 12;
     b = tb >> 12;
     gte_mfc2_n(c, 27);
@@ -6861,18 +6861,18 @@ int prepareRotorTransform(Unk8008D140_10 *p, s32 sh, int h)
     if (h < 3)
         return 0;
             gte_swc2o(p, 14, 0x54);
-            p->f50 = sh >> 3;
-            p->f30.m[0][2] = a;
-            p->f30.m[2][0] = -a;
-            p->f30.m[2][2] = b;
-            p->f30.m[0][0] = b;
-            p->f30.m[2][1] = 0;
-            p->f30.m[1][2] = 0;
-            p->f30.m[1][0] = 0;
-            p->f30.m[0][1] = 0;
+            p->otIndex = sh >> 3;
+            p->scaledRotation.m[0][2] = a;
+            p->scaledRotation.m[2][0] = -a;
+            p->scaledRotation.m[2][2] = b;
+            p->scaledRotation.m[0][0] = b;
+            p->scaledRotation.m[2][1] = 0;
+            p->scaledRotation.m[1][2] = 0;
+            p->scaledRotation.m[1][0] = 0;
+            p->scaledRotation.m[0][1] = 0;
             gte_mfc2(a, 25);
             gte_mfc2(b, 26);
-            composeGteRotation(&p->f30);
+            composeGteRotation(&p->scaledRotation);
             gte_ldtr(a, b, c);
     return h;
 }
@@ -6895,12 +6895,12 @@ void emitRotorBlades(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
 
     if (n <= 0)
         return;
-    q = (u_long *)a0->f4;
-    v = a1->f58;
+    q = (u_long *)a0->packetCursor;
+    v = a1->bladeVertices;
     p = q + 2;
     q[0] = ((u_long)p << 8 >> 8) | 0x01000000;
     q[1] = 0xE1000240;
-    w = a1->f54;
+    w = a1->hubXY;
     *(s32 *)&v[0] = 0;
     one = 0x1000;
     v[0].vz = one;
@@ -6941,28 +6941,28 @@ void emitRotorBlades(Unk8008D140 *a0, Unk8008D140_10 *a1, int n, int ang)
     q = p;
     q[0] = 0x01000000;
     q[1] = 0xE1000220;
-    ot = (u_long *)(a1->f50 * 4 + (s32)a0->f0);
-    first = (u_long *)a0->f4;
+    ot = (u_long *)(a1->otIndex * 4 + (s32)a0->orderingTable);
+    first = (u_long *)a0->packetCursor;
     addPrims_l(ot, first, q, t);
-    a0->f4 = (POLY_FT4 *)(q + 2);
+    a0->packetCursor = (POLY_FT4 *)(q + 2);
 }
 
 void drawThreeBladeRotor(void *work)
 {
     Unk8008D140 *a0 = work;
-    Unk8008D140_10 *m = &a0->f10;
+    Unk8008D140_10 *m = &a0->scratch;
     int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
 
     gte_ReadRotMatrix(m);
     gte_ReadRotMatrix_tr(m);
-    m->f22 = -1;
-    m->f24 = 4;
-    m->f20 = 0;
-    m->f28 = 0x28;
-    m->f2C = c * 513;
-    k = a0->fC;
+    m->hubY = -1;
+    m->hubZ = 4;
+    m->hubX = 0;
+    m->bladeRadius = 0x28;
+    m->rotorAngle = c * 513;
+    k = a0->lodShift;
     gte_cfc2(h, 26);
     if (prepareRotorTransform(m, k, h)) {
         emitRotorBlades(a0, m, 3, 0x155);
@@ -6974,19 +6974,19 @@ void drawThreeBladeRotor(void *work)
 void drawFiveBladeRotor(void *work)
 {
     Unk8008D140 *a0 = work;
-    Unk8008D140_10 *m = &a0->f10;
+    Unk8008D140_10 *m = &a0->scratch;
     int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
 
     gte_ReadRotMatrix(m);
     gte_ReadRotMatrix_tr(m);
-    m->f22 = -1;
-    m->f24 = 2;
-    m->f20 = 0;
-    m->f28 = 0x24;
-    m->f2C = c * 513;
-    k = a0->fC;
+    m->hubY = -1;
+    m->hubZ = 2;
+    m->hubX = 0;
+    m->bladeRadius = 0x24;
+    m->rotorAngle = c * 513;
+    k = a0->lodShift;
     gte_cfc2(h, 26);
     if (prepareRotorTransform(m, k, h)) {
         emitRotorBlades(a0, m, 5, 0x13E);
@@ -6998,26 +6998,26 @@ void drawFiveBladeRotor(void *work)
 void drawTwinRotors(void *work)
 {
     Unk8008D140 *a0 = work;
-    Unk8008D140_10 *m = &a0->f10;
+    Unk8008D140_10 *m = &a0->scratch;
     int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
 
     gte_cfc2(h, 26);
-    k = a0->fC;
+    k = a0->lodShift;
     gte_ReadRotMatrix(m);
     gte_ReadRotMatrix_tr(m);
-    m->f20 = 0x28;
-    m->f22 = -0xF;
-    m->f24 = 0;
-    m->f28 = 0x25;
-    m->f2C = c * 511;
+    m->hubX = 0x28;
+    m->hubY = -0xF;
+    m->hubZ = 0;
+    m->bladeRadius = 0x25;
+    m->rotorAngle = c * 511;
     if (prepareRotorTransform(m, k, h)) {
         emitRotorBlades(a0, m, 3, -0x13E);
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
-        m->f20 = -m->f20;
-        m->f2C = -m->f2C + 1000;
+        m->hubX = -m->hubX;
+        m->rotorAngle = -m->rotorAngle + 1000;
         if (prepareRotorTransform(m, k, h)) {
             emitRotorBlades(a0, m, 3, 0x13E);
             gte_SetRotMatrix(m);
@@ -7037,8 +7037,8 @@ void drawMissileGlowQuad(void *work)
 
     gte_mtc2z(0);
     gte_mtc2(-0x1E, 1);
-    xy = (s16 *)&((Unk8008D140 *)work)->f10;
-    p = ((Unk8008D140 *)work)->f4;
+    xy = (s16 *)&((Unk8008D140 *)work)->scratch;
+    p = ((Unk8008D140 *)work)->packetCursor;
     gte_rtps_b();
     *(u32 *)&p->r0 = 0x2E838383;
     *(u32 *)&p->u0 = 0x46562020;
@@ -7048,25 +7048,25 @@ void drawMissileGlowQuad(void *work)
     gte_stsxy(xy);
     gte_mfc2(sz, 19);
     gte_cfc2(h, 26);
-    sz >>= ((Unk8008D140 *)work)->fC;
+    sz >>= ((Unk8008D140 *)work)->lodShift;
     if ((u32)(sz - 0x1F) < 0x77D9) {
         w = (h << 3) / sz;
         if (w < 3)
             w = 3;
         sz >>= 3;
-        p->tag = ((Unk8008D140 *)work)->f0[sz] | 0x09000000;
-        ((Unk8008D140 *)work)->f0[sz] = (u_long)p << 8 >> 8;
-        ((Unk8008D140 *)work)->f4 = p + 1;
+        p->tag = ((Unk8008D140 *)work)->orderingTable[sz] | 0x09000000;
+        ((Unk8008D140 *)work)->orderingTable[sz] = (u_long)p << 8 >> 8;
+        ((Unk8008D140 *)work)->packetCursor = p + 1;
         half = w >> 1;
-        *(s16 *)&((Unk8008D140 *)work)->f10 -= half;
+        *(s16 *)&((Unk8008D140 *)work)->scratch -= half;
         xy[1] -= half;
-        p->x0 = *(s16 *)&((Unk8008D140 *)work)->f10;
+        p->x0 = *(s16 *)&((Unk8008D140 *)work)->scratch;
         p->y0 = xy[1];
-        p->x1 = *(s16 *)&((Unk8008D140 *)work)->f10 + w;
+        p->x1 = *(s16 *)&((Unk8008D140 *)work)->scratch + w;
         p->y1 = xy[1];
-        p->x2 = *(s16 *)&((Unk8008D140 *)work)->f10;
+        p->x2 = *(s16 *)&((Unk8008D140 *)work)->scratch;
         p->y2 = xy[1] + w;
-        p->x3 = *(s16 *)&((Unk8008D140 *)work)->f10 + w;
+        p->x3 = *(s16 *)&((Unk8008D140 *)work)->scratch + w;
         p->y3 = xy[1] + w;
     }
 }
@@ -7111,8 +7111,8 @@ void drawMissileStarburst(void *work)
     gte_ldfc0();
     gte_ldrgbdir(c);
     gte_lddp(0x45E);
-    w = (Unk8008D678_10 *)&a0->f10;
-    p = (Unk8008D678_prim *)a0->f4;
+    w = (Unk8008D678_10 *)&a0->scratch;
+    p = (Unk8008D678_prim *)a0->packetCursor;
     gte_dpcs_b();
     p[0].tag = ((u_long)(p + 1) << 8 >> 8) | 0x10000000;
     p[0].v[0].rgb = 0x3A010101;
@@ -7136,15 +7136,15 @@ void drawMissileStarburst(void *work)
     gte_swc2o(w, 14, 8);
     gte_mfc2(i, 19);
     gte_cfc2(c, 26);
-    i >>= a0->fC;
+    i >>= a0->lodShift;
     if ((u32)(i - 0x1F) >= 0x77D9)
         return;
     w->f18 = c * 30 / i;
     i >>= 3;
-    ot = (u_long *)(i * 4 + (s32)a0->f0);
+    ot = (u_long *)(i * 4 + (s32)a0->orderingTable);
     last = p + 2;
     addPrims_lu(ot, p, last);
-    a0->f4 = (POLY_FT4 *)(p + 3);
+    a0->packetCursor = (POLY_FT4 *)(p + 3);
     if (w->f18 < 8)
         w->f18 = 8;
     xy = *(s32 *)&w->f8;
@@ -7745,7 +7745,7 @@ void drawTintedStageStreaks(void)
     r = sp->fC;
     y = -r >> 10;
     z = -sp->f10 >> 10;
-    r += missionParameters->f4;
+    r += missionParameters->altitudeOffset;
     n = r >> 14;
     if (n < 0) {
         n = 0;
@@ -7925,7 +7925,7 @@ void drawFallingStageStreaks(void)
         return;
     gte_dpcs_b();
     r = sp->fC;
-    z = r + missionParameters->f4;
+    z = r + missionParameters->altitudeOffset;
     if (n > 0x55)
         n = 0x55;
     if (z < 0) {

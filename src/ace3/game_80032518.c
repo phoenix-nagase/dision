@@ -632,7 +632,7 @@ void drawStageEnvironment(void)
         stageScene->packetCursor = queueStripMoves(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
     }
     {
-        char *h = (char *)stageScene->f244.f0;
+        char *h = (char *)stageScene->f244.environment;
         s32 n = *(s32 *)(h + 0x74);
 
         if (n != 0) {
@@ -647,7 +647,7 @@ void drawStageEnvironment(void)
     {
         u_long *ot = stageScene->activeOrderingTable + 0xFFF;
 
-        switch (stageScene->f244.f0->f2 & 7) {
+        switch (stageScene->f244.environment->f2 & 7) {
         case 1:
             stageScene->packetCursor = drawGradientSky(ot, stageScene->packetCursor);
             break;
@@ -2230,7 +2230,7 @@ s32 updateMissionScene(void)
             setPlayerCameraMode(gameDisplayState->playerCameraChoice);
             requestSceneChange(4, stageScene->sceneArgument);
             gameDisplayState->flags &= ~0x10000000;
-            selectDisplayMessage(missionParameters->f48[stageScene->sceneArgument]);
+            selectDisplayMessage(missionParameters->phaseMessageIds[stageScene->sceneArgument]);
         }
     } else if (mode & 4) {
         if (getPlayerControlFlags() & 0x7000) {
@@ -2240,14 +2240,14 @@ s32 updateMissionScene(void)
             gameDisplayState->flags |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
-        } else if (missionPhaseState->phaseFrame == missionParameters->f24[stageScene->sceneArgument]) {
+        } else if (missionPhaseState->phaseFrame == missionParameters->phaseFrameLimits[stageScene->sceneArgument]) {
             missionPhaseState->pendingFlags = 5;
             missionPhaseState->route = 9;
             requestSceneChange(8, 4);
             gameDisplayState->flags |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
-        } else if (o->position.vx < missionParameters->f10 || missionParameters->f14 < o->position.vx || o->position.vz < missionParameters->f18 || missionParameters->f1C < o->position.vz
+        } else if (o->position.vx < missionParameters->minX || missionParameters->maxX < o->position.vx || o->position.vz < missionParameters->minZ || missionParameters->maxZ < o->position.vz
                    || (gameDisplayState->missionSlot == 0x3A && o->position.vy > -0x300000)
                    || (gameDisplayState->missionSlot == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
             if (gameDisplayState->missionSlot != 0x20 && gameDisplayState->missionSlot != 0x2F && gameDisplayState->missionSlot != 0x35) {
@@ -2266,7 +2266,7 @@ s32 updateMissionScene(void)
             }
             requestStreamFadeOut(0);
         }
-        n = missionParameters->f24[stageScene->sceneArgument] - missionPhaseState->phaseFrame;
+        n = missionParameters->phaseFrameLimits[stageScene->sceneArgument] - missionPhaseState->phaseFrame;
         if (n == 0x708) {
             selectDisplayMessage(0xA);
             missionPhaseState->timerMode = 1;
@@ -2690,7 +2690,7 @@ void applyPrimaryObjectMotion(void)
             if (~q->flags & 0xC000) {
                 continue;
             }
-            emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -missionParameters->f4);
+            emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -missionParameters->altitudeOffset);
         }
     }
     if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && missionPhaseState->f3C >= 3) {

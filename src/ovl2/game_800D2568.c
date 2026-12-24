@@ -7190,7 +7190,7 @@ void drawOverlayScene(void)
     GameFrame *frame;
 
     updateCameraPose(stageScene->activeCamera);
-    TransposeMatrix(&stageScene->f2C, &stageScene->f4C);
+    TransposeMatrix(&stageScene->cameraMatrix, &stageScene->viewMatrix);
     frame = &gameFrames[OVL2_CX->displayBufferIndex];
     env = frame->draw;
     x = env->ofs[0];
@@ -7214,7 +7214,7 @@ void drawOverlayScene(void)
 
     /* Retail leaves the full center X in a3. The resident renderer
        treats it as a work pointer. See docs/runtime.md. */
-    q = drawSceneObjects((s32)c->f244, (u_long *)c->activeOrderingTable + 1, (u_long *)c->packetCursor, (s32 *)centerX);
+    q = drawSceneObjects((s32)c->drawTablesPrefix, (u_long *)c->activeOrderingTable + 1, (u_long *)c->packetCursor, (s32 *)centerX);
 
     after = stageScene;
     restoreX = after->centerX;

@@ -85,10 +85,10 @@ void stepCdDrive(void)
 {
     s32 r, s, q;
 
-    switch (cdDriveStatePtr->f0) {
+    switch (cdDriveStatePtr->phase) {
     case 0:
         if (*(u_char *)cdDriveStatePtr->result & 0x10) {
-            cdDriveStatePtr->fC = 4;
+            cdDriveStatePtr->discStatus = 4;
             beginCdStop();
         } else {
             r = 0;
@@ -111,18 +111,18 @@ void stepCdDrive(void)
         break;
     case 2:
         if (stepCdStop(cdDriveStatePtr->result) == 1) {
-            cdDriveStatePtr->f0 = 3;
-            cdDriveStatePtr->f4 = 0;
+            cdDriveStatePtr->phase = 3;
+            cdDriveStatePtr->step = 0;
         }
         break;
     case 3:
         q = stepCdRecovery((u_char *)cdDriveStatePtr->result);
         if (q < 0) {
-            cdDriveStatePtr->f0 = 2;
-            cdDriveStatePtr->f4 = 0;
+            cdDriveStatePtr->phase = 2;
+            cdDriveStatePtr->step = 0;
         } else if (q == 1) {
-            cdDriveStatePtr->f0 = 4;
-            cdDriveStatePtr->f4 = 0;
+            cdDriveStatePtr->phase = 4;
+            cdDriveStatePtr->step = 0;
         }
         break;
     case 4:
@@ -131,11 +131,11 @@ void stepCdDrive(void)
         } else {
             q = loadCdArchiveIndices();
             if (q == 1) {
-                cdDriveStatePtr->f0 = 0;
-                cdDriveStatePtr->f4 = 0;
+                cdDriveStatePtr->phase = 0;
+                cdDriveStatePtr->step = 0;
             } else if (q < 0) {
-                cdDriveStatePtr->f0 = 2;
-                cdDriveStatePtr->f4 = 0;
+                cdDriveStatePtr->phase = 2;
+                cdDriveStatePtr->step = 0;
             }
         }
         break;
@@ -235,7 +235,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
     s32 tick;
     s32 wait;
 
-    if (CDS->f0 != 0) {
+    if (CDS->phase != 0) {
         return -1;
     }
     sync = CdSync(1, (u_char *)CDS->result);
@@ -247,7 +247,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
         done(-3);
         return 1;
     }
-    CDS->f24 = 0;
+    CDS->deferWhileMdecBusy = 0;
     REQ->flags = 0;
     REQ->startSector = entry[1];
     REQ->streamTicks = 0;
@@ -278,7 +278,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
             wait = 0;
         }
         if (flags & 0x800) {
-            CDS->f24 = 1;
+            CDS->deferWhileMdecBusy = 1;
         }
         initStreamRing((s32 *)arg1, arg2, wait);
         clearStreamRingStates();
@@ -308,7 +308,7 @@ s32 submitCdIndexEntry(u32 *entry, s32 arg1, s32 arg2, void (*done)(s32), s32 fl
             REQ->flags |= 0x8000;
         }
         if (flags & 0x800) {
-            CDS->f24 = 1;
+            CDS->deferWhileMdecBusy = 1;
         }
         REQ->advance = advanceCdStream;
         REQ->poll = pollCdStream;
@@ -517,11 +517,11 @@ void initCdDrive(s32 *tick)
     CdDriveState *drive = cdDriveStatePtr;
 
     drive->tick = tick;
-    drive->f0 = 0;
-    drive->f4 = 0;
-    drive->fC = 0;
+    drive->phase = 0;
+    drive->step = 0;
+    drive->discStatus = 0;
     drive->retryStart = 0;
-    drive->f24 = 0;
+    drive->deferWhileMdecBusy = 0;
     setCdMixMatrix(0xFF, 0);
     while (!loadCdArchiveIndices())
         VSync(0);
@@ -534,15 +534,15 @@ s32 stepCdStop(void *result)
         return 1;
     if (CdSync(1, p) != 2)
         return 0;
-    switch (cdDriveStatePtr->f4) {
+    switch (cdDriveStatePtr->step) {
     case 0:
         cdStopMode = 0;
         if (CdControlB(14, &cdStopMode, p))
-            cdDriveStatePtr->f4 = 1;
+            cdDriveStatePtr->step = 1;
         break;
     case 1:
         if (CdControl(8, 0, p))
-            cdDriveStatePtr->f4 = 2;
+            cdDriveStatePtr->step = 2;
         break;
     case 2:
         CdControlB(1, 0, p);
@@ -554,42 +554,42 @@ s32 stepCdStop(void *result)
 s32 stepCdRecovery(u_char *r)
 {
     if ((r[0] & 1) && (r[1] & 0x40)) {
-        cdDriveStatePtr->fC = 5;
+        cdDriveStatePtr->discStatus = 5;
         return -1;
     }
     if ((r[0] & 4) && (r[1] & 4)) {
-        cdDriveStatePtr->fC = 5;
+        cdDriveStatePtr->discStatus = 5;
         return -1;
     }
     if (r[0] & 0x10) {
-        cdDriveStatePtr->f4 = 0;
-        cdDriveStatePtr->fC = 4;
+        cdDriveStatePtr->step = 0;
+        cdDriveStatePtr->discStatus = 4;
     }
     if (CdSync(1, r) != 2) {
         return 0;
     }
-    switch (cdDriveStatePtr->f4) {
+    switch (cdDriveStatePtr->step) {
     case 0:
         if (~r[0] & 0x10) {
-            cdDriveStatePtr->f4 = 1;
-            cdDriveStatePtr->fC = 0;
+            cdDriveStatePtr->step = 1;
+            cdDriveStatePtr->discStatus = 0;
             cdDriveStatePtr->retryStart = *cdDriveStatePtr->tick;
         }
         goto ready; /* FAKE(goto): shares the ready query that state 1 ends with, which retail keeps in state 1 */
     case 1:
         if (cdDriveStatePtr->retryStart + 0xB4 < *cdDriveStatePtr->tick) {
-            cdDriveStatePtr->fC = 4;
+            cdDriveStatePtr->discStatus = 4;
             return -2;
         }
         if (r[0] & 2) {
-            cdDriveStatePtr->f4 = 2;
+            cdDriveStatePtr->step = 2;
         }
     ready:
         CdControlB(1, 0, r);
         return 0;
     case 2:
         if (CdControlB(0x13, 0, r)) {
-            cdDriveStatePtr->f4 = 3;
+            cdDriveStatePtr->step = 3;
         }
         break;
     case 3:
@@ -598,23 +598,23 @@ s32 stepCdRecovery(u_char *r)
         cdRetryLocation.sector = 0;
         cdRetryLocation.track = 0;
         if (CdControl(2, (u_char *)&cdRetryLocation, r)) {
-            cdDriveStatePtr->f4 = 4;
+            cdDriveStatePtr->step = 4;
         }
         break;
     case 4:
         if (CdControl(0x15, 0, r)) {
-            cdDriveStatePtr->f4 = 5;
+            cdDriveStatePtr->step = 5;
         }
         break;
     case 5:
         if (CdControl(1, 0, r)) {
-            cdDriveStatePtr->f4 = 6;
+            cdDriveStatePtr->step = 6;
         }
         break;
     case 6:
         cdRetryMode = 0x80;
         if (CdControl(0xE, &cdRetryMode, r)) {
-            cdDriveStatePtr->f4 = 7;
+            cdDriveStatePtr->step = 7;
             cdDriveStatePtr->retryStart = *cdDriveStatePtr->tick;
         }
         break;
@@ -629,10 +629,10 @@ s32 stepCdRecovery(u_char *r)
 
 void beginCdStop(void)
 {
-    if (cdDriveStatePtr->f0 == 0) {
+    if (cdDriveStatePtr->phase == 0) {
         resetCdCommand(1);
-        cdDriveStatePtr->f0 = 2;
-        cdDriveStatePtr->f4 = 0;
+        cdDriveStatePtr->phase = 2;
+        cdDriveStatePtr->step = 0;
     }
 }
 
@@ -641,10 +641,10 @@ int tryCdStandby(void)
     CdDriveState *p = cdDriveStatePtr;
     if (*(u_char *)p->result & 0x10)
         return 0;
-    if ((unsigned)(p->fC - 1) < 2 && p->f0 == 2 && p->f4 == p->f0) {
+    if ((unsigned)(p->discStatus - 1) < 2 && p->phase == 2 && p->step == p->phase) {
         if (CdControl(7, 0, (u_char *)p->result)) {
-            cdDriveStatePtr->f0 = 0;
-            cdDriveStatePtr->f4 = 0;
+            cdDriveStatePtr->phase = 0;
+            cdDriveStatePtr->step = 0;
             return 1;
         }
     }
@@ -653,7 +653,7 @@ int tryCdStandby(void)
 
 int getDiscStatus(void)
 {
-    int v = cdDriveStatePtr->fC;
+    int v = cdDriveStatePtr->discStatus;
     if (v == 5)
         v = -1;
     return v;
@@ -662,15 +662,15 @@ int getDiscStatus(void)
 int getCdRecoveryPhase(void)
 {
     CdDriveState *p = cdDriveStatePtr;
-    int v = p->f0;
+    int v = p->phase;
 
     if (v == 2) {
-        if (p->f4 != v)
+        if (p->step != v)
             return 1;
-        return p->f0;
+        return p->phase;
     }
     if (v == 3) {
-        if (p->f4 == 0)
+        if (p->step == 0)
             return 3;
         return 1;
     }
@@ -1963,7 +1963,7 @@ int playGameSampleOnFreeVoice(int arg0)
 int findPooledVoiceBySample(int c) {
     int i;
     for (i = 12; i < 0x18; i++) {
-        if (gameVoices[i].f0 == c) {
+        if (gameVoices[i].sampleIndex == c) {
             return i;
         }
     }
@@ -2086,21 +2086,21 @@ void applyGameVoiceVolumeAndNote(s32 idx)
     attr.mask = 0x23;
     if (gameDisplayState->audioFlags & 1) {
         l = (abs(p->volume.left) + abs(p->volume.right)) * scale >> 9;
-        l = (l * p->f11) >> 7;
+        l = (l * p->currentLevel) >> 7;
         attr.volume.left = l;
         attr.volume.right = l;
     } else {
         l = (p->volume.left * scale) >> 8;
-        if (p->f11 == 0x80) {
+        if (p->currentLevel == 0x80) {
             attr.volume.left = l;
         } else {
-            attr.volume.left = (l * p->f11) >> 7;
+            attr.volume.left = (l * p->currentLevel) >> 7;
         }
         l = (p->volume.right * scale) >> 8;
-        if (p->f11 == 0x80) {
+        if (p->currentLevel == 0x80) {
             attr.volume.right = l;
         } else {
-            attr.volume.right = (l * p->f11) >> 7;
+            attr.volume.right = (l * p->currentLevel) >> 7;
         }
     }
     attr.note = (u16)p->note;
@@ -2112,7 +2112,7 @@ void applyGameVoiceAttributes(s32 idx)
     SpuVoiceAttr attr;
     GameVoice *voice = &gameVoices[idx];
     GameDisplayState *g = gameDisplayState;
-    GameSampleDescriptor *sample = &gameSampleDescriptors[voice->f0];
+    GameSampleDescriptor *sample = &gameSampleDescriptors[voice->sampleIndex];
     int volume = g->voiceVolume;
     int left, right, level;
 
@@ -2179,15 +2179,15 @@ void updateGameVoices(void)
                 gameVoices[i].flags &= 0xEF;
             }
         }
-        if (gameVoices[i].f12 > 0) {
-            gameVoices[i].f11 += (gameVoices[i].f10 - gameVoices[i].f11) / gameVoices[i].f12;
-            if (gameVoices[i].f12 > 0) {
-                gameVoices[i].f12--;
+        if (gameVoices[i].levelFramesRemaining > 0) {
+            gameVoices[i].currentLevel += (gameVoices[i].targetLevel - gameVoices[i].currentLevel) / gameVoices[i].levelFramesRemaining;
+            if (gameVoices[i].levelFramesRemaining > 0) {
+                gameVoices[i].levelFramesRemaining--;
             }
         } else {
-            gameVoices[i].f11 = gameVoices[i].f10;
+            gameVoices[i].currentLevel = gameVoices[i].targetLevel;
         }
-        if (gameVoices[i].f11 != 0x80) {
+        if (gameVoices[i].currentLevel != 0x80) {
             gameVoices[i].flags |= 0x10;
         }
         if (gameVoices[i].flags & 0x10) {
@@ -2198,7 +2198,7 @@ void updateGameVoices(void)
     SpuSetKey(1, keys);
     SpuGetAllKeysStatus(status);
     for (i = 0; i < 24; i++) {
-        u8 *timer = &gameVoices[i].f2;
+        u8 *timer = &gameVoices[i].keyOffTimer;
 
         if (status[i] == 1) {
             *timer = 8;
@@ -2236,17 +2236,17 @@ int initGameVoice(int sample, int idx)
         return 0xFF;
     p = &gameVoices[idx];
     p->flags = 1;
-    p->f2 = 0x10;
+    p->keyOffTimer = 0x10;
     p->state = 1;
     q = &gameSampleDescriptors[sample];
-    p->f0 = sample;
+    p->sampleIndex = sample;
     p->initialVolume.left = p->volume.left = q->left;
     p->initialVolume.right = p->volume.right = q->right;
     p->note = t = q->f8;
     p->initialNote = t;
-    p->f10 = 0x80;
-    p->f11 = 0x80;
-    p->f12 = 0;
+    p->targetLevel = 0x80;
+    p->currentLevel = 0x80;
+    p->levelFramesRemaining = 0;
     return idx;
 }
 
@@ -2258,12 +2258,12 @@ int releaseGameVoice(int idx)
         return 0xFF;
 
     p = &gameVoices[idx];
-    p->f0 = 0xFF;
+    p->sampleIndex = 0xFF;
     p->flags = 0;
-    p->f2 = 0;
-    p->f10 = 0x80;
-    p->f11 = 0x80;
-    p->f12 = 0;
+    p->keyOffTimer = 0;
+    p->targetLevel = 0x80;
+    p->currentLevel = 0x80;
+    p->levelFramesRemaining = 0;
     p->state = 0;
     return idx;
 }
@@ -2275,13 +2275,13 @@ void resetGameVoices(void)
 
     for (i = 0; i < 24; i++) {
         p = &gameVoices[i];
-        p->f0 = 0xFF;
+        p->sampleIndex = 0xFF;
         p->flags = 0;
-        p->f2 = 0;
+        p->keyOffTimer = 0;
         p->state = 0;
-        p->f10 = 0x80;
-        p->f11 = 0x80;
-        p->f12 = 0;
+        p->targetLevel = 0x80;
+        p->currentLevel = 0x80;
+        p->levelFramesRemaining = 0;
     }
 }
 
@@ -3973,7 +3973,7 @@ void initMissionGuidance(void);
 
 void enterMovieCommandScene(s32 index)
 {
-    runMissionScript(missionScriptState->f1D8[index]);
+    runMissionScript(missionScriptState->movieCommandEntryScripts[index]);
     saveSceneForMovie();
 }
 
@@ -3991,7 +3991,7 @@ void afterMissionReplayExitNoOp(void) {
 
 void enterMissionGuidanceScene(s32 index)
 {
-    runMissionScript(missionScriptState->f238[index]);
+    runMissionScript(missionScriptState->guidanceEntryScripts[index]);
     initMissionGuidance();
 }
 
@@ -4001,7 +4001,7 @@ void afterMissionGuidanceExitNoOp(void) {
 void enterStageMovieScene(s32 index)
 {
     initStageCamera();
-    runMissionScript(missionScriptState->f218[index]);
+    runMissionScript(missionScriptState->stageMovieEntryScripts[index]);
 }
 
 void afterStageMovieExitNoOp(void) {
@@ -4014,7 +4014,7 @@ void runMissionPhaseExitScript(s32 index)
 
 void runMovieExitScript(s32 index)
 {
-    runMissionScript(missionScriptState->f1F8[index]);
+    runMissionScript(missionScriptState->movieCommandExitScripts[index]);
 }
 
 void missionReplayExitNoOp(s32 unused) {
@@ -4022,12 +4022,12 @@ void missionReplayExitNoOp(s32 unused) {
 
 void runMissionGuidanceExitScript(s32 index)
 {
-    runMissionScript(missionScriptState->f248[index]);
+    runMissionScript(missionScriptState->guidanceExitScripts[index]);
 }
 
 void runStageMovieOrStreamExitScript(s32 index)
 {
-    runMissionScript(missionScriptState->f228[index]);
+    runMissionScript(missionScriptState->stageMovieOrStreamExitScripts[index]);
 }
 
 void missionRadioEntryNoOp(void) {

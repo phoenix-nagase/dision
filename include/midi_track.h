@@ -7,7 +7,7 @@ typedef struct {
     u8 *cursor, *start, *saved, *alternate;
     u8 pad10[4];
     u8 playing;
-    u8 f15, f16, f17, f18, f19, f1A, f1B;
+    u8 f15, runningStatus, statusLowNibble, f18, f19, f1A, f1B;
     u8 f1C;
     u8 f1D, f1E, f1F;
     s8 limit, loops, nextSeq, nextTrack;
@@ -20,10 +20,10 @@ typedef struct {
     short countdown, tick;
     short initialTick;
     short left, right;
-    short f5C, f5E, f60[16];
+    short leftSnapshot, rightSnapshot, gainTable[16];
     u8 pad80[4];
     int initialDelta;
-    int elapsed, f8C, delta, f94, flags;
+    int elapsed, initialTempo, delta, tempo, flags;
     int changeDuration, changeTick;
     u8 padA4[12];
 } MidiTrack;
@@ -34,7 +34,7 @@ _Static_assert(__builtin_offsetof(MidiTrack, elapsed) == 0x88, "elapsed sequence
 _Static_assert(__builtin_offsetof(MidiTrack, bank) == 0x26, "voice bank");
 _Static_assert(__builtin_offsetof(MidiTrack, f27) == 0x27, "first channel array");
 _Static_assert(__builtin_offsetof(MidiTrack, f37) == 0x37, "second channel array");
-_Static_assert(__builtin_offsetof(MidiTrack, f60) == 0x60, "channel halfwords");
+_Static_assert(__builtin_offsetof(MidiTrack, gainTable) == 0x60, "channel halfwords");
 _Static_assert(__builtin_offsetof(MidiTrack, initialDelta) == 0x84, "initial delta");
 _Static_assert(__builtin_offsetof(MidiTrack, volumeChange) == 0x48, "volume slope");
 _Static_assert(__builtin_offsetof(MidiTrack, left) == 0x58, "left volume");

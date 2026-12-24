@@ -30,7 +30,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
         if (soundVoices[i].bank != track->bank)
             continue;
         _SsVmVSetUp(soundVoices[i].bank, soundVoices[i].toneGroup);
-        volume = soundVoices[i].volume * track->f60[soundVoices[i].trackGainIndex] / 127;
+        volume = soundVoices[i].volume * track->gainTable[soundVoices[i].trackGainIndex] / 127;
         lvol = selectedVabHeader[24] * 0x3FFF * volume / (127 * 127);
         toneIndex = soundVoices[i].toneGroup * 16 + soundVoices[i].tone;
         tone = (VmTone *)(toneIndex * sizeof(VmTone) + (unsigned long)selectedTones);

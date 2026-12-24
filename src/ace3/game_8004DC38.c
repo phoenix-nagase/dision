@@ -251,25 +251,25 @@ void activatePrimaryObject(s32 arg0)
     if (q->f1C & 4) {
         *f |= 0x80000;
     }
-    if (c->f7 != 0) {
+    if (c->markerEnabled != 0) {
         *f |= 0x1000;
     }
-    if (c->f8 != 0) {
+    if (c->radarEnabled != 0) {
         *f |= 0x2000;
     }
-    if (c->f6 & 2) {
+    if (c->targetingFlags & 2) {
         *f |= 0x4000;
     }
-    if (c->f6 & 1) {
+    if (c->targetingFlags & 1) {
         *f |= 0x8000;
     }
-    if (c->fA == 0) {
+    if (c->conditionalUpdates == 0) {
         *f |= 0x10;
     }
-    if (c->f3 != 0xFF) {
+    if (c->panelCueSelector != 0xFF) {
         *f |= 0x800000;
     }
-    if (c->f4 == 0) {
+    if (c->radarStyle == 0) {
         *f |= 0x400;
     }
     if ((*f & 0x1000) && o->f48 != 0) {
@@ -277,19 +277,19 @@ void activatePrimaryObject(s32 arg0)
     }
     configureTargetMarker(arg0, c);
     configureRadarBlip(arg0, c);
-    if (c->f9 == 1) {
+    if (c->collisionMode == 1) {
         o->flags |= 0x800;
-    } else if (c->f9 == 2) {
+    } else if (c->collisionMode == 2) {
         o->flags |= 0x1000;
     }
-    if (c->fC != -1) {
-        o->f4A = c->fC;
+    if (c->weaponHitRadiusBase != -1) {
+        o->f4A = c->weaponHitRadiusBase;
         o->flags |= 0x200;
     } else {
         o->f4A = 0;
     }
-    if (c->fE != -1) {
-        o->f4C = c->fE;
+    if (c->playerContactRadiusBase != -1) {
+        o->f4C = c->playerContactRadiusBase;
         o->flags |= 0x400;
     } else {
         o->f4C = 0;
@@ -337,7 +337,7 @@ void initSecondaryObjectSlots(void)
         }
         o->f6 = 0;
         o->f48 = q->f1;
-        o->hitPoints = c->f0;
+        o->hitPoints = c->initialHitPoints;
         o->localVelocity.vx = 0;
         o->localVelocity.vy = 0;
         o->localVelocity.vz = 0;
@@ -437,25 +437,25 @@ void activateSecondaryObject(s32 arg0)
     if (q->f1C & 2) {
         *f |= 0x200;
     }
-    if (c->f7 != 0) {
+    if (c->markerEnabled != 0) {
         *f |= 0x1000;
     }
-    if (c->f8 != 0) {
+    if (c->radarEnabled != 0) {
         *f |= 0x2000;
     }
-    if (c->f6 & 2) {
+    if (c->targetingFlags & 2) {
         *f |= 0x4000;
     }
-    if (c->f6 & 1) {
+    if (c->targetingFlags & 1) {
         *f |= 0x8000;
     }
-    if (c->fA == 0) {
+    if (c->conditionalUpdates == 0) {
         *f |= 0x10;
     }
-    if (c->f3 != 0xFF) {
+    if (c->panelCueSelector != 0xFF) {
         *f |= 0x800000;
     }
-    if (c->f4 == 0) {
+    if (c->radarStyle == 0) {
         *f |= 0x400;
     }
     if (*f & 0x1000) {
@@ -463,19 +463,19 @@ void activateSecondaryObject(s32 arg0)
     }
     configureTargetMarker(arg0 + 0x20, c);
     configureRadarBlip(arg0 + 0x20, c);
-    if (c->f9 == 1) {
+    if (c->collisionMode == 1) {
         o->flags |= 0x800;
-    } else if (c->f9 == 2) {
+    } else if (c->collisionMode == 2) {
         o->flags |= 0x1000;
     }
-    if (c->fC != -1) {
-        o->f4A = c->fC;
+    if (c->weaponHitRadiusBase != -1) {
+        o->f4A = c->weaponHitRadiusBase;
         o->flags |= 0x200;
     } else {
         o->f4A = 0;
     }
-    if (c->fE != -1) {
-        o->f4C = c->fE;
+    if (c->playerContactRadiusBase != -1) {
+        o->f4C = c->playerContactRadiusBase;
         o->flags |= 0x400;
     } else {
         o->f4C = 0;
@@ -490,21 +490,21 @@ s32 configureTargetMarker(s32 arg0, ObjectKindProfile *arg1)
         return -1;
     }
     o = sceneObjectSlots[arg0];
-    if (arg1->f7 == 0) {
+    if (arg1->markerEnabled == 0) {
         q->f2 = 0;
-    } else if ((~arg1->f6 & 2) == 0) {
-        if (arg1->f4 == 0) {
+    } else if ((~arg1->targetingFlags & 2) == 0) {
+        if (arg1->radarStyle == 0) {
             q->f2 = 1;
-        } else if (arg1->f4 == 1) {
+        } else if (arg1->radarStyle == 1) {
             q->f2 = 2;
         }
     } else {
         q->f2 = 3;
     }
-    if (arg1->f5 == 1) {
+    if (arg1->useRadarLockBrightness == 1) {
         q->f2 |= 0x80;
     }
-    q->f4 = arg1->f3;
+    q->f4 = arg1->panelCueSelector;
     q->f3 = o->f48;
     if (objectSlotFlags[arg0] & 0x100) {
         q->f5 = 1;
@@ -521,12 +521,12 @@ s32 configureTargetMarker(s32 arg0, ObjectKindProfile *arg1)
 s32 configureRadarBlip(s32 arg0, ObjectKindProfile *arg1)
 {
     RadarBlip *p = &radarBlips[arg0];
-    if (arg1->f5 == 1) {
+    if (arg1->useRadarLockBrightness == 1) {
         p->flags |= 0x10;
     }
-    if (arg1->f4 == 0) {
+    if (arg1->radarStyle == 0) {
         p->style = 0;
-    } else if (arg1->f4 == 1) {
+    } else if (arg1->radarStyle == 1) {
         p->style = 1;
     }
     if (objectSlotFlags[arg0] & 0x100) {
@@ -622,7 +622,7 @@ s32 stepPlayerFollowAction(s32 arg0)
 
     if (p->actionPhase == 0) {
         p->actionPhase = 1;
-        p->actionCounter = k->fE;
+        p->actionCounter = k->playerFollowTicks;
         if (gameDisplayState->difficulty >= 2) {
             p->actionCounter >>= 1;
         }
@@ -636,8 +636,8 @@ s32 stepPlayerFollowAction(s32 arg0)
         if (gameDisplayState->difficulty >= 2) {
             s32 sine = angleSinTable[a & 0x3FFF];
             s32 cosine = angleSinTable[(a & 0x3FFF) + 0x1000];
-            p->steeringGoal.position.vx += (u32)(sine * k->f1) << 12;
-            p->steeringGoal.position.vz += (u32)(cosine * k->f1) << 12;
+            p->steeringGoal.position.vx += (u32)(sine * k->responseScale) << 12;
+            p->steeringGoal.position.vz += (u32)(cosine * k->responseScale) << 12;
         }
         clampObjectGoal(arg0, &p->steeringGoal.position);
         p->requestedSteeringId = 4;
@@ -647,9 +647,9 @@ s32 stepPlayerFollowAction(s32 arg0)
         }
     } else if (p->actionPhase == 2) {
         p->actionPhase = 3;
-        if (r->f0 != 3) {
-            if (r->f0 == 1) {
-                s16 v = r->f14;
+        if (r->flightMode != 3) {
+            if (r->flightMode == 1) {
+                s16 v = r->bankAngleLimit;
                 if (v == 0) {
                     v = 0x1000;
                 }
@@ -669,7 +669,7 @@ s32 stepPlayerFollowAction(s32 arg0)
                     p->steeringGoal.rotation.vz = 0x1000 - o->rotation.vz;
                 }
                 p->requestedSteeringId = 0xC;
-            } else if (k->f0 >= 2 && !(stageScene->sceneTicks & 7)) {
+            } else if (k->behaviorMode >= 2 && !(stageScene->sceneTicks & 7)) {
                 switch (o->position.vx & 3) {
                 case 0:
                     p->steeringGoal.rotation.vx = 0x1000;
@@ -693,7 +693,7 @@ s32 stepPlayerFollowAction(s32 arg0)
                     break;
                 }
                 p->requestedSteeringId = 0xF;
-            } else if (k->f0 != 0 && (stageScene->sceneTicks & 7) == 1) {
+            } else if (k->behaviorMode != 0 && (stageScene->sceneTicks & 7) == 1) {
                 switch (o->position.vx & 3) {
                 case 0:
                     p->requestedSteeringId = 0xA;
@@ -757,11 +757,11 @@ s32 stepThreatResponseAction(s32 arg0)
     s16 ang;
 
     if (p->actionPhase == 0) {
-        if (k->f0 != 0 && k->f0 != 5 && k->f0 != 2 && k->f0 != 1) {
+        if (k->flightMode != 0 && k->flightMode != 5 && k->flightMode != 2 && k->flightMode != 1) {
             p->requestedActionId = 0xFF;
         }
         p->actionPhase = 1;
-        p->actionCounter = w->f12 + (w->f10 - (w->f1 - 0x16));
+        p->actionCounter = w->threatResponseTicks + (w->baseThreatDelayTicks - (w->responseScale - 0x16));
         if (~objectSlotFlags[arg0] & 0x800000) {
             s32 fl = particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->f8[arg0]].sourceFlags;
 
@@ -783,7 +783,7 @@ s32 stepThreatResponseAction(s32 arg0)
         p->speedMode = 0;
         return 0;
     }
-    if (p->actionCounter > w->f12) {
+    if (p->actionCounter > w->threatResponseTicks) {
         return 0;
     }
     o->f5 |= 8;
@@ -822,12 +822,12 @@ s32 stepThreatResponseAction(s32 arg0)
         p->actionPhase = 3;
     }
     if (p->actionPhase == 1) {
-        if (p->actionCounter <= w->f12) {
+        if (p->actionCounter <= w->threatResponseTicks) {
             p->actionPhase = 2;
             lvl = gameDisplayState->difficulty & 3;
             ang = (rand() & 0x3FFF) - 0x2000;
-            if (k->f0 == 1) {
-                s16 v = k->f14;
+            if (k->flightMode == 1) {
+                s16 v = k->bankAngleLimit;
 
                 if (v == 0) {
                     v = 0x1000;
@@ -862,7 +862,7 @@ s32 stepThreatResponseAction(s32 arg0)
                 } else if (q < 0x1000) {
                     ang >>= 1;
                 }
-            } else if ((lvl == 0 && w->f0 != 3) || w->f0 == 0) {
+            } else if ((lvl == 0 && w->behaviorMode != 3) || w->behaviorMode == 0) {
                 if (abs(o->rotation.vz) > 0x1000) {
                     p->steeringGoal.rotation.vx = 0;
                     p->steeringGoal.rotation.vy = 0;
@@ -881,7 +881,7 @@ s32 stepThreatResponseAction(s32 arg0)
                     ang = 0x1000 - o->rotation.vz;
                 }
             }
-            p->steeringGoal.rotation.vx = actorPitchBase[lvl] + (w->f1 << actorPitchShift[lvl]);
+            p->steeringGoal.rotation.vx = actorPitchBase[lvl] + (w->responseScale << actorPitchShift[lvl]);
             p->steeringGoal.rotation.vy = 0;
             p->steeringGoal.rotation.vz = ang;
             p->requestedSteeringId = 0xC;
@@ -928,7 +928,7 @@ void stepDyingObjectAction(s32 arg0)
     ObjectController *p = &objectControllers[arg0];
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     if (p->actionPhase == 0) {
-        s32 k = primaryObjectBindings[arg0].flightParams->f0;
+        s32 k = primaryObjectBindings[arg0].flightParams->flightMode;
         if (k == 1 || k == 3) {
             p->requestedSteeringId = 0x2B;
         } else if (o->f48 == 0x1A) {
@@ -1005,7 +1005,7 @@ s32 stepSpawnAndClimbAction(s32 arg0)
         p->requestedSteeringId = 5;
         if (o->position.vy < -0x19000000) {
             p->actionPhase = 4;
-            runMissionScript(missionScriptState->f148[0]);
+            runMissionScript(missionScriptState->eventScripts[0]);
         }
     }
 }
@@ -1033,7 +1033,7 @@ void stepHeadingOscillation(s32 arg0)
             o->position.vz += z;
         }
         if (p->goalDistance < 0x200) {
-            runMissionScript(missionScriptState->f148[0]);
+            runMissionScript(missionScriptState->eventScripts[0]);
         }
     }
 }
@@ -1134,8 +1134,8 @@ void stepHudCueRollAndPitchAction(s32 arg0)
         p->requestedSteeringId = 0;
     }
     if (stageScene->sceneState & 0x800) {
-        PrimaryFlightProfile *e = (PrimaryFlightProfile *)objectSlotState[arg0];
-        if (e->f4 <= 0x1000 || (e->f0 & 2)) {
+        ObjectSlotState *e = objectSlotState[arg0];
+        if (e->playerDistance <= 0x1000 || (e->trackingFlags & 2)) {
             if (!(missionPhaseState->guidanceCounter & 0xF)) {
                 if (gameDisplayState->missionSlot == 7) {
                     startHudCueMessage(7);
@@ -1191,19 +1191,19 @@ void clampObjectGoal(s32 arg0, VECTOR *arg1)
 {
     s32 v;
     clampObjectGoalY(arg0, arg1);
-    v = missionParameters->f10 + 0x4000000;
+    v = missionParameters->minX + 0x4000000;
     if (arg1->vx < v) {
         arg1->vx = v;
     }
-    v = missionParameters->f14 - 0x4000000;
+    v = missionParameters->maxX - 0x4000000;
     if (v < arg1->vx) {
         arg1->vx = v;
     }
-    v = missionParameters->f18 + 0x4000000;
+    v = missionParameters->minZ + 0x4000000;
     if (arg1->vz < v) {
         arg1->vz = v;
     }
-    v = missionParameters->f1C - 0x4000000;
+    v = missionParameters->maxZ - 0x4000000;
     if (v < arg1->vz) {
         arg1->vz = v;
     }
@@ -1212,11 +1212,11 @@ void clampObjectGoal(s32 arg0, VECTOR *arg1)
 void clampObjectGoalY(s32 arg0, VECTOR *arg1)
 {
     s32 v;
-    v = primaryObjectBindings[arg0].behaviorParams->f8;
+    v = primaryObjectBindings[arg0].behaviorParams->floorY;
     if (v < arg1->vy) {
         arg1->vy = v;
     }
-    v = primaryObjectBindings[arg0].behaviorParams->f4;
+    v = primaryObjectBindings[arg0].behaviorParams->ceilingY;
     if (arg1->vy < v) {
         arg1->vy = v;
     }
@@ -1381,7 +1381,7 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
         p->taskCounter++;
         return 1;
     }
-    if (n == primaryObjectBindings[arg0].behaviorParams->f14) {
+    if (n == primaryObjectBindings[arg0].behaviorParams->pursuitCounterLimit) {
         p->requestedActionId = 0;
         p->actionVector = sceneObjectSlots[0]->position;
         p->taskCounter++;
@@ -1553,7 +1553,7 @@ s32 updateScriptedPathTask(s32 arg0)
 s32 selectProfileAndStageAction(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
-    s32 k = primaryObjectBindings[arg0].flightParams->f0;
+    s32 k = primaryObjectBindings[arg0].flightParams->flightMode;
     if (k == 7) {
         p->requestedActionId = 0xE;
     } else if (k == 8) {
@@ -1679,10 +1679,10 @@ void updateNearestSecondaryVoice(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
         if ((~o->flags & 0xC000) == 0 && (o->f48 == 0x23 || o->f48 == 0x24 || o->f48 == 0x2B)) {
-            PrimaryFlightProfile *e = (PrimaryFlightProfile *)objectSlotState[i + 0x20];
-            if (e != 0 && nearestSecondaryDistance > e->f4) {
+            ObjectSlotState *e = objectSlotState[i + 0x20];
+            if (e != 0 && nearestSecondaryDistance > e->playerDistance) {
                 nearestSecondarySlot = i + 0x20;
-                nearestSecondaryDistance = e->f4;
+                nearestSecondaryDistance = e->playerDistance;
             }
         }
     }
@@ -1986,10 +1986,10 @@ s32 updateSecondaryMovement(s32 arg0)
         }
         if (gameDisplayState->missionSlot == 0x2B && o->f58 == 3 && r == 0) {
             if ((o->flags & 0x40) && (~waypointEventFlags & 0x40)) {
-                runMissionScript(missionScriptState->f148[0]);
+                runMissionScript(missionScriptState->eventScripts[0]);
                 waypointEventFlags |= 0x40;
             } else if ((o->flags & 0x80) && (~waypointEventFlags & 0x80)) {
-                runMissionScript(missionScriptState->f148[1]);
+                runMissionScript(missionScriptState->eventScripts[1]);
                 waypointEventFlags |= 0x80;
             }
         }
@@ -2053,7 +2053,7 @@ s32 updateSecondaryMovement(s32 arg0)
             b6.vz = q->fC[2];
             r = computeWaypointDirectionAndDistance(&o->position, &b6, &out6);
             if ((~missionPhaseState->eventFlags & 0x40) && r == 0) {
-                runMissionScript(missionScriptState->f148[0]);
+                runMissionScript(missionScriptState->eventScripts[0]);
                 missionPhaseState->eventFlags |= 0x40;
             }
             o->velocity.vx = (q->f8 * out6.vx) >> 14;
@@ -2181,7 +2181,7 @@ s32 updateSecondaryAttack(s32 arg0)
     s32 k;
     u32 d;
     s32 r;
-    if (c->f0 == 0) {
+    if (c->weaponKind == 0) {
         return 0;
     }
     if (gameDisplayState->missionSlot == 0xC && o->f48 == 0x36) {
@@ -2221,11 +2221,11 @@ s32 updateSecondaryAttack(s32 arg0)
         }
         d = abs((o->position.vx - t->position.vx) >> 12) + abs((o->position.vy - t->position.vy) >> 12) + abs((o->position.vz - t->position.vz) >> 12);
     }
-    if (c->f4 < d) {
+    if (c->maxAttackDistance < d) {
         o->f5B = detachObjectLink(i);
         return 0;
     }
-    if (c->f0 & 0x10) {
+    if (c->weaponKind & 0x10) {
         r = updateSecondaryLauncher(arg0, d);
     } else {
         r = updateSecondaryGun(arg0, d);
@@ -2258,9 +2258,9 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     vectorToPitchYaw(&d, &o->f6C.rotation);
     if (gameDisplayState->difficulty == 0 && (o->flags & 0x80)) {
         spread = 0x258;
-    } else if (c->f1 == 0) {
+    } else if (c->aimPreset == 0) {
         spread = 0;
-    } else if (c->f1 == 1) {
+    } else if (c->aimPreset == 1) {
         spread = 0xC8;
     } else {
         spread = 0x258;
@@ -2275,28 +2275,28 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     } else if (a < -0x1000) {
         a = -0x2000 - a;
     }
-    if (a < c->f8) {
+    if (a < c->minRelativePitch) {
         return 1;
     }
-    if (c->fA < a) {
+    if (c->maxRelativePitch < a) {
         return 1;
     }
     a = (o->f6C.rotation.vy - o->rotation.vy) & 0x3FFF;
-    if (a < c->fC) {
+    if (a < c->yawWrapThreshold) {
         a += 0x4000;
     }
-    if (c->fE < a) {
+    if (c->maxRelativeYaw < a) {
         return 1;
     }
     if (o->f5A == 0) {
-        if (o->f64 % c->f10 == 0) {
-            queueParticleKind(o->flags, &o->f6C, &particleZeroVelocity, c->f0 - 1);
+        if (o->f64 % c->gunIntervalTicks == 0) {
+            queueParticleKind(o->flags, &o->f6C, &particleZeroVelocity, c->weaponKind - 1);
         }
-        if (o->f64 >= c->f12) {
+        if (o->f64 >= c->attackPhaseTicks) {
             o->f5A = 1;
             o->f64 = 0;
         }
-    } else if (o->f64 >= c->f14) {
+    } else if (o->f64 >= c->cooldownTicks) {
         o->f5A = 0;
         o->f64 = 0;
     }
@@ -2346,34 +2346,34 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     } else if (a < -0x1000) {
         a = -0x2000 - a;
     }
-    if (a < c->f8) {
+    if (a < c->minRelativePitch) {
         return 1;
     }
-    if (c->fA < a) {
+    if (c->maxRelativePitch < a) {
         return 1;
     }
     a = (o->f6C.rotation.vy - o->rotation.vy) & 0x3FFF;
-    if (a < c->fC) {
+    if (a < c->yawWrapThreshold) {
         a += 0x4000;
     }
-    if (c->fE < a) {
+    if (c->maxRelativeYaw < a) {
         return 1;
     }
     o->f5A = phase;
     o->f64 = count;
     flags = 0;
-    if (c->f0 == 0x11) {
+    if (c->weaponKind == 0x11) {
         flags = 0x100;
         if (gameDisplayState->difficulty != 0 || !(o->flags & 0x80)) {
-            if (c->f1 == 0) {
+            if (c->aimPreset == 0) {
                 flags = 0x20100;
-            } else if (c->f1 == 1) {
+            } else if (c->aimPreset == 1) {
                 flags = 0x10100;
             }
         }
     }
     if (o->f5A == 0) {
-        a = c->f12;
+        a = c->attackPhaseTicks;
         if (o->flags & 0x80) {
             if (gameDisplayState->difficulty == 0) {
                 a <<= 1;
@@ -2386,7 +2386,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
             objectViewState.f2C |= 1;
         }
         if (o->f64 >= a) {
-            switch (c->f0) {
+            switch (c->weaponKind) {
             case 0x11:
             case 0x14:
                 spawnPresetMissile(o->flags, &o->f6C, &effectZeroVelocity, t->flags, flags);
@@ -2407,7 +2407,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
             o->f5A = 1;
             o->f64 = 0;
         }
-    } else if (o->f64 >= c->f14) {
+    } else if (o->f64 >= c->cooldownTicks) {
         o->f5A = 0;
         o->f64 = 0;
     }
@@ -2472,7 +2472,7 @@ void resetFormationCounters(void)
 
 void runMissionEventScriptZero(void)
 {
-    runMissionScript(missionScriptState->f148[0]);
+    runMissionScript(missionScriptState->eventScripts[0]);
 }
 
 void resetWaypointEventFlags(void)
@@ -2527,15 +2527,15 @@ void initMissionScriptState(void)
     missionPhaseState->f3C = 0;
     missionPhaseState->transitionCue = 0;
     missionPhaseState->dispatchCount = 0;
-    runMissionScript(missionScriptState->f0);
+    runMissionScript(missionScriptState->initScript);
 }
 
 void resetMissionPhaseClock(void)
 {
     missionPhaseState->phaseFrame = 0;
-    missionPhaseState->timerMode = missionParameters->f34[stageScene->sceneArgument];
-    if (missionParameters->f34[stageScene->sceneArgument] == 1) {
-        missionPhaseState->timerFrames = missionParameters->f38[stageScene->sceneArgument];
+    missionPhaseState->timerMode = missionParameters->phaseTimerModes[stageScene->sceneArgument];
+    if (missionParameters->phaseTimerModes[stageScene->sceneArgument] == 1) {
+        missionPhaseState->timerFrames = missionParameters->phaseCountdownFrames[stageScene->sceneArgument];
     }
 }
 
@@ -2553,33 +2553,33 @@ void resolveMissionScripts(void)
     p = allocResidentBytes(0x258);
     b = missionOffsets;
     missionScriptState = p;
-    p->f0 = (u8 *)b + missionOffsets->f4;
+    p->initScript = (u8 *)b + missionOffsets->initScriptOffset;
     p->f4 = (u8 *)b + missionOffsets->f6;
     for (i = 0; i < 4; i++) {
         p->phaseEntryScripts[i] = (u8 *)b + missionOffsets->phaseEntryOffsets[i];
         p->phaseExitScripts[i] = (u8 *)b + missionOffsets->phaseExitOffsets[i];
-        p->f28[i] = (u8 *)b + missionOffsets->f18[i];
-        p->f38[i] = (u8 *)b + missionOffsets->f20[i];
-        p->f148[i] = (u8 *)b + missionOffsets->fA8[i];
+        p->firstGoalScripts[i] = (u8 *)b + missionOffsets->firstGoalOffsets[i];
+        p->secondGoalScripts[i] = (u8 *)b + missionOffsets->secondGoalOffsets[i];
+        p->eventScripts[i] = (u8 *)b + missionOffsets->eventScriptOffsets[i];
         for (j = 0; j < 16; j++) {
             p->timedScripts[i][j] = (u8 *)b + missionOffsets->timedScriptOffsets[i][j];
             p->timedFrames[i][j] = missionOffsets->timedFrames[i][j];
         }
     }
     for (i = 0; i < 8; i++) {
-        missionScriptState->f1D8[i] = (u8 *)b + missionOffsets->f130[i];
-        missionScriptState->f1F8[i] = (u8 *)b + missionOffsets->f140[i];
+        missionScriptState->movieCommandEntryScripts[i] = (u8 *)b + missionOffsets->movieCommandEntryOffsets[i];
+        missionScriptState->movieCommandExitScripts[i] = (u8 *)b + missionOffsets->movieCommandExitOffsets[i];
     }
     for (i = 0; i < 4; i++) {
-        missionScriptState->f218[i] = (u8 *)b + missionOffsets->f150[i];
-        missionScriptState->f228[i] = (u8 *)b + missionOffsets->f158[i];
+        missionScriptState->stageMovieEntryScripts[i] = (u8 *)b + missionOffsets->stageMovieEntryOffsets[i];
+        missionScriptState->stageMovieOrStreamExitScripts[i] = (u8 *)b + missionOffsets->stageMovieOrStreamExitOffsets[i];
     }
     for (i = 0; i < 4; i++) {
-        missionScriptState->f238[i] = (u8 *)b + missionOffsets->f160[i];
-        missionScriptState->f248[i] = (u8 *)b + missionOffsets->f168[i];
+        missionScriptState->guidanceEntryScripts[i] = (u8 *)b + missionOffsets->guidanceEntryOffsets[i];
+        missionScriptState->guidanceExitScripts[i] = (u8 *)b + missionOffsets->guidanceExitOffsets[i];
     }
-    tbl = missionOffsets->f174;
-    for (i = 0; i < missionOffsets->f170; i++) {
+    tbl = missionOffsets->objectScripts;
+    for (i = 0; i < missionOffsets->objectScriptCount; i++) {
         e = &tbl[i];
         k = e->f0;
         ptr = (u8 *)b + e->f2;
@@ -2644,10 +2644,10 @@ void updateMissionEvents(void)
                 }
             }
             if (missionPhaseState->firstGoalTarget != 0 && missionPhaseState->firstGoalTarget == missionPhaseState->firstGoalCount) {
-                runMissionScript(missionScriptState->f28[k]);
+                runMissionScript(missionScriptState->firstGoalScripts[k]);
             }
             if (missionPhaseState->secondGoalTarget != 0 && missionPhaseState->secondGoalTarget == missionPhaseState->secondGoalCount) {
-                runMissionScript(missionScriptState->f38[k]);
+                runMissionScript(missionScriptState->secondGoalScripts[k]);
             }
             if (gameDisplayState->missionSlot != 9 || stageScene->sceneArgument == 0) {
                 missionPhaseState->frames.word++;
@@ -2695,7 +2695,7 @@ void updateMissionEvents(void)
                     missionPhaseState->timerFrames = ((Unk800540E0 *)missionParameters)->f22 - missionPhaseState->eventIntervalFrame;
                     if (gameDisplayState->missionSlot == 0xE) {
                         if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f22 - 0x258) {
-                            runMissionScript(missionScriptState->f148[2]);
+                            runMissionScript(missionScriptState->eventScripts[2]);
                         }
                         if (missionPhaseState->eventIntervalFrame >= ((Unk800540E0 *)missionParameters)->f22 - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                             selectPanelMessagePair(6);
@@ -2703,7 +2703,7 @@ void updateMissionEvents(void)
                     }
                     if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f22) {
                         if (gameDisplayState->missionSlot == 0x35) {
-                            runMissionScript(missionScriptState->f148[2]);
+                            runMissionScript(missionScriptState->eventScripts[2]);
                         }
                         missionPhaseState->eventIntervalFrame = 0;
                         missionPhaseState->eventFlags &= ~2;
@@ -2711,11 +2711,11 @@ void updateMissionEvents(void)
                 } else {
                     missionPhaseState->timerMode = 0;
                     if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f20 - 0x96) {
-                        runMissionScript(missionScriptState->f148[0]);
+                        runMissionScript(missionScriptState->eventScripts[0]);
                     }
                     if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f20) {
                         s32 n;
-                        runMissionScript(missionScriptState->f148[1]);
+                        runMissionScript(missionScriptState->eventScripts[1]);
                         missionPhaseState->eventIntervalFrame = 0;
                         missionPhaseState->eventFlags |= 2;
                         n = 0x11;
@@ -2729,7 +2729,7 @@ void updateMissionEvents(void)
             if (gameDisplayState->missionSlot == 0xE && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
                 if (!(missionPhaseState->eventFlags & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                     missionPhaseState->eventFlags |= 1;
-                    runMissionScript(missionScriptState->f148[3]);
+                    runMissionScript(missionScriptState->eventScripts[3]);
                 }
                 if ((missionPhaseState->eventFlags & 2) && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                     stageScene->packetCursor = drawScreenNoise(stageScene->activeOrderingTable + 1, stageScene->packetCursor, 0x2FD);
@@ -2737,7 +2737,7 @@ void updateMissionEvents(void)
             }
             if (gameDisplayState->missionSlot == 6 && sceneObjectSlots[0]->position.vy < -0xA00000) {
                 cancelRadioCues();
-                runMissionScript(missionScriptState->f148[0]);
+                runMissionScript(missionScriptState->eventScripts[0]);
             }
             if (gameDisplayState->missionSlot == 0xD) {
                 if (missionPhaseState->eventFlags & 0x20) {
@@ -2746,7 +2746,7 @@ void updateMissionEvents(void)
                     mission13EventTicks = 0;
                 }
                 if (mission13EventTicks == 0x4650) {
-                    runMissionScript(missionScriptState->f148[0]);
+                    runMissionScript(missionScriptState->eventScripts[0]);
                 }
             }
             if (gameDisplayState->missionSlot == 0x2C && stageScene->sceneArgument == 0 && (~missionPhaseState->eventFlags & 1)) {
@@ -2757,11 +2757,11 @@ void updateMissionEvents(void)
                 }
                 if (pos->vy < -0x800000) {
                     missionPhaseState->eventFlags |= 1;
-                    runMissionScript(missionScriptState->f148[0]);
+                    runMissionScript(missionScriptState->eventScripts[0]);
                 }
                 if (o->position.vx > -0x1F40000 && o->position.vx < 0x5208000 && pos->vz > -0x4650000 && pos->vz < 0x1388000) {
                     missionPhaseState->eventFlags |= 1;
-                    runMissionScript(missionScriptState->f148[1]);
+                    runMissionScript(missionScriptState->eventScripts[1]);
                 }
             }
             if (gameDisplayState->missionSlot == 0x1E && stageScene->sceneArgument == 0 && (stageScene->sceneTicks >= 0x4B0 && stageScene->sceneTicks <= 0xF3C)) {
@@ -2821,11 +2821,11 @@ void updateMissionEvents(void)
             if (gameDisplayState->missionSlot == 0x37) {
                 if (gameDisplayState->difficulty == 0) {
                     if (sceneObjectSlots[0]->position.vz > 0x11D28000) {
-                        runMissionScript(missionScriptState->f148[1]);
+                        runMissionScript(missionScriptState->eventScripts[1]);
                     }
                 } else {
                     if (sceneObjectSlots[0]->position.vz > 0x343F0000) {
-                        runMissionScript(missionScriptState->f148[0]);
+                        runMissionScript(missionScriptState->eventScripts[0]);
                     }
                 }
             }
@@ -3059,9 +3059,9 @@ u8 *runMissionScript(u8 *p)
             s16 w = readMissionScriptS16((char *)p);
             if (w == -1) {
                 if ((u8)a < 0x20) {
-                    o->hitPoints = primaryObjectBindings[(u8)a].kindParams->f0;
+                    o->hitPoints = primaryObjectBindings[(u8)a].kindParams->initialHitPoints;
                 } else {
-                    o->hitPoints = secondaryObjectBindings[(u8)a - 0x20].kindParams->f0;
+                    o->hitPoints = secondaryObjectBindings[(u8)a - 0x20].kindParams->initialHitPoints;
                 }
             } else if (w == -2) {
                 o->hitPoints = scriptSavedHitPoints;

@@ -7591,3 +7591,112 @@ copies the word directly and the pulse shades it through the GTE.
 Movie command 5 uses a separate 24-byte record. In the `MoviePointSource` view,
 the signed halfword at +0x0A scales the emitted size. The words at +0x0C,
 +0x10 and +0x14 give the origin before motion and scatter offsets.
+
+## Terrain tables and cell sky projection
+
+The stage keeps the environment pointer at +0x244, the halfword tile map
+at +0x248 and the cell model table at +0x24C. Each map row spans 256
+tiles. The low nine bits of a tile select the model for drawing and
+terrain casts. A model ID of zero marks an empty tile.
+
+The visibility footprint intersects rays with Y = 0 and Y = −3000.
+The gradient sky folds the yaw difference around the reference direction.
+At the opposite heading, slots 1 and 2 take the colors from slots 3 and 4
+before the renderer overwrites both source slots with the far color.
+
+The cell sky uses the grid masks to project pairs
+of vertices at successive Z coordinates. Each occupied neighbor can
+reuse the previous cell’s projected edge.
+
+The passes reuse 0x1F800000. Terrain keeps its ordering table at +0 and
+its packet cursor at +4. The cell grid keeps the cursor at +0. Direct
+and subdivided quads each advance it by 13 words per packet. The band
+pass reserves two words at the returned cursor, then stores its
+ordering table at +0 and the advanced cursor at +4.
+
+## Title page draw operands
+
+The 16-byte operand for menu opcode 5 selects a draw filter, a transition
+counter and an ordering table entry independently. The initial state uses
+filter 0, counter 0 and entry 1. Page offsets apply to sprite coordinates
+from the command even when the filter changes the scratch rectangle.
+
+The expansion filters pack the thresholds at +4, +6 and +8 into the
+signed halfwords of a temporary rectangle. The outer two fields have
+unsigned storage, so a start value of 0xFFFE compares as −2. The horizontal
+interval runs from +4 up to but excluding +6. At +6 the two-stage filter
+starts scaling height from zero if the tick is still below the +8 threshold.
+
+## Mission script addresses and phase parameters
+
+The script directory stores signed 16-bit byte displacements from
+`missionOffsets`. Resolution adds even zero and negative values directly.
+The resident table holds entry addresses. Each call to `runMissionScript`
+advances a local cursor and returns it at the terminating zero byte.
+The scene and goal dispatchers discard that return value.
+
+At directory offset 0x170 a signed word counts four-byte records starting
+at 0x174. The first byte selects a primary slot below 32 or a secondary
+slot starting at 32. The second byte selects destruction (1), on-screen
+(2) or positive-argument on-screen (4). The final signed halfword uses
+the same directory base as the fixed script tables.
+
+The signed word at mission block offset 0x10 locates the parameter table
+in bytes from the block start. The scene argument indexes the phase frame
+limit, timer mode, countdown seed and display message. A message ID of
+0xFF leaves the display unchanged. Reaching the frame limit exactly can
+request scene 8 with argument 4. At 0x708 frames remaining, the scene
+driver selects message 10 and starts a countdown independently of the
+phase's initial timer mode.
+
+## Overlay draw tables and ground commands
+
+Overlay 2 passes the address of `Ovl2Cam.drawTablesPrefix` at 0x244 to both object renderers. The 12 bytes cover only the start of `DrawTables`. Its `near` pointer at relative offset 0x0C coincides with `nearModels` at 0x250. The preview renderer reads individual models by index and treats entry 3 as a list of parts.
+
+Ground commands encode X and Z as signed values centered at 128. Each step represents 128 map units. Marker placement computes Y as `-mapY / 10` with truncation toward zero. The timer copies `mapY` unchanged. Opcode 1 interprets the word at 0x0C as yaw in degrees and opcode 4 uses it as a row count.
+
+## Narrow trail samples
+
+Each 0x20-byte sample stores two XYZ endpoints at offsets 0 and 0x10.
+The renderer tests their midpoint before projecting the endpoints
+separately. Both writers leave the fourth word of each point untouched.
+
+Appending starts the countdown at 63. Replacing the newest pair leaves
+its age and countdown unchanged. An oldest sample at zero still occupies
+a slot until the next tick decrements its countdown below zero. A full
+ring returns the channel number without storing the incoming pair.
+
+## Boot MIDI running status and tempo
+
+When the sequence reader sees a status byte, it saves the low nibble
+before dispatch. This includes system events, so the nibble need not
+identify a channel. The reader stores the event class for running
+status, using `0xFF` for the `0xF0` class. A data byte reuses that
+class and leaves the low nibble unchanged.
+
+The tempo routine computes the tick interval from the current tempo.
+Stopping a track restores both the tempo and the tick interval from
+separate initial values and clears both status bytes.
+
+## Rotor projection and blade packets
+
+The plain model's mesh level doubles as a shift count. The rotor setup
+left-shifts the local hub coordinates and blade radius by that count.
+It shifts the transformed hub depth back down before testing the depth
+and dividing it by eight for the ordering table. Every blade in the
+chain shares that table entry and the same projected hub point. The
+other three corners of each quad come from a fresh triple projection.
+
+## Secondary weapon timing
+
+Both secondary weapons accept a target exactly at maximum range. They
+fold relative pitch before testing both bounds. Relative yaw is masked
+to 14 bits. Below the wrap threshold the game adds 0x4000 before testing
+the upper bound, so a firing arc can cross zero.
+
+The gun tests its firing interval before ending the burst. The launcher
+uses the same phase threshold as a delay, adjusted for difficulty on
+objects with flag 0x80. Both reset the counter on a phase change and
+increment it on that same call. A launcher target already covered by a
+projectile leaves the clock intact. Failing an angle check clears the
+launcher clock but preserves the gun clock.

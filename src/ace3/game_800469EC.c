@@ -12,14 +12,14 @@ typedef struct {
     DR_TPAGE f780;
 } MessagePacketBuffer;
 typedef struct {
-    MessagePacketBuffer *f0[2];
-    Unk800BCFEC_8 f8[0x20];
-    s32 f108;
-    s32 f10C;
-    s32 f110;
-    s32 f114;
-    s32 f118;
-    s32 f11C;
+    MessagePacketBuffer *packetBuffers[2];
+    Unk800BCFEC_8 glyphs[0x20];
+    s32 quadCount;
+    s32 spriteCount;
+    s32 glyphCount;
+    s32 holdTicks;
+    s32 clutOffset;
+    s32 messageId;
 } DisplayMessageState;
 
 #if defined(__clang__) && defined(__mips__)
@@ -195,7 +195,7 @@ void dispatchObjectTasks(void)
         }
         if (p->pursuitTargetSlot == 0xFF || (u32)(p->taskId - 9) < 2)
             continue;
-        if (p->closeTargetCounter > primaryObjectBindings[i].behaviorParams->f14) {
+        if (p->closeTargetCounter > primaryObjectBindings[i].behaviorParams->pursuitCounterLimit) {
             p->pursuitTargetSlot = detachObjectLink(i);
             continue;
         }
@@ -329,9 +329,9 @@ void updateObjectSteering(void)
         }
         switch (p->currentSteeringId) {
         case 4:
-            if (primaryObjectBindings[i].flightParams->f0 == 1) {
+            if (primaryObjectBindings[i].flightParams->flightMode == 1) {
                 stepBankedGoalTracking(i);
-            } else if ((p->currentActionId != 3 && primaryObjectBindings[i].behaviorParams->f0 == 0) ||
+            } else if ((p->currentActionId != 3 && primaryObjectBindings[i].behaviorParams->behaviorMode == 0) ||
                        gameDisplayState->missionSlot == 32 || gameDisplayState->missionSlot == 47 ||
                        gameDisplayState->missionSlot == 53) {
                 stepAimThenAdjustHeight(i);
@@ -340,9 +340,9 @@ void updateObjectSteering(void)
             }
             break;
         case 5:
-            if (primaryObjectBindings[i].flightParams->f0 == 1)
+            if (primaryObjectBindings[i].flightParams->flightMode == 1)
                 stepBankedGoalTracking(i);
-            else if (primaryObjectBindings[i].flightParams->f0 == 3)
+            else if (primaryObjectBindings[i].flightParams->flightMode == 3)
                 stepGoalYawAndHeight(i);
             else
                 stepPointSteering(i);
@@ -396,7 +396,7 @@ s32 checkObjectFloorApproach(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
-    s32 lim = primaryObjectBindings[arg0].behaviorParams->f8;
+    s32 lim = primaryObjectBindings[arg0].behaviorParams->floorY;
     s32 y = e->position.vy;
     s32 t;
     s32 a;
@@ -412,11 +412,11 @@ s32 checkObjectFloorApproach(s32 arg0)
     if (t < 0) {
         return 2;
     }
-    a = e->rotation.vz / ((s16)q->f18 >> 1);
+    a = e->rotation.vz / ((s16)q->baseRollRate >> 1);
     if (a < 0) {
         a = -a;
     }
-    b = -e->rotation.vx / ((s16)q->f1A >> 1);
+    b = -e->rotation.vx / ((s16)q->maxPitchRate >> 1);
     if (b < 0) {
         b = 0;
     }
@@ -428,7 +428,7 @@ s32 checkObjectCeilingApproach(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     PrimaryFlightProfile *q = primaryObjectBindings[arg0].flightParams;
-    s32 lim = primaryObjectBindings[arg0].behaviorParams->f4;
+    s32 lim = primaryObjectBindings[arg0].behaviorParams->ceilingY;
     s32 y = e->position.vy;
     s32 t;
     s32 a;
@@ -444,11 +444,11 @@ s32 checkObjectCeilingApproach(s32 arg0)
     if (t < 0) {
         return 2;
     }
-    a = e->rotation.vz / ((s16)q->f18 >> 1);
+    a = e->rotation.vz / ((s16)q->baseRollRate >> 1);
     if (a < 0) {
         a = -a;
     }
-    b = -e->rotation.vx / ((s16)q->f1C >> 1);
+    b = -e->rotation.vx / ((s16)q->minPitchRate >> 1);
     if (b < 0) {
         b = 0;
     }
@@ -465,12 +465,12 @@ s32 checkMissionBoundary(s32 arg0)
     s32 z2;
 
     x = e->position.vx;
-    if (x < missionParameters->f10 || x > missionParameters->f14 || (z = e->position.vz) < missionParameters->f18 || z > missionParameters->f1C) {
+    if (x < missionParameters->minX || x > missionParameters->maxX || (z = e->position.vz) < missionParameters->minZ || z > missionParameters->maxZ) {
         return 2;
     }
     x += e->velocity.vx << 8;
     z2 = z + (e->velocity.vz << 8);
-    if (x < missionParameters->f10 || x > missionParameters->f14 || z2 < missionParameters->f18 || z2 > missionParameters->f1C) {
+    if (x < missionParameters->minX || x > missionParameters->maxX || z2 < missionParameters->minZ || z2 > missionParameters->maxZ) {
         return 1;
     }
     y = e->position.vy + (e->velocity.vy << 8);
@@ -548,7 +548,7 @@ s32 updatePrimaryGun(s32 i)
     if (!rule)
         return 1;
     if (p->targetDistance < rule->f4) {
-        switch (primaryObjectBindings[i].behaviorParams->f0) {
+        switch (primaryObjectBindings[i].behaviorParams->behaviorMode) {
         case 0:
             if (p->targetAngle > 0x800 && p->targetAngle < 0x2000)
                 score++;
@@ -660,7 +660,7 @@ s32 updatePrimaryLauncher(s32 i)
         p->weaponCounters.parts.timer = 0;
         return 0;
     }
-    delay = params->f16;
+    delay = params->launchDelayTicks;
     if (obj->flags & 0x80) {
         if (gameDisplayState->difficulty == 0)
             delay *= 2;
@@ -680,7 +680,7 @@ s32 updatePrimaryLauncher(s32 i)
             if (gameDisplayState->difficulty == 0 && (obj->flags & 0x80))
                 mode = 0;
             else
-                mode = primaryObjectBindings[i].behaviorParams->f0;
+                mode = primaryObjectBindings[i].behaviorParams->behaviorMode;
             switch (mode) {
             case 0:
                 flags = 0x8000002;
@@ -721,18 +721,18 @@ s32 updatePrimaryLauncher(s32 i)
         p->weaponCounters.parts.timer = 0;
         if (objectSlotFlags[i] & 0x800000) {
             if ((sceneObjectSlots[i]->flags & 0x40) && p->pursuitTargetSlot < 32)
-                requestPanelCue(3, 0, primaryObjectBindings[i].kindParams->f3);
+                requestPanelCue(3, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
             if (sceneObjectSlots[i]->flags & 0x80)
-                requestPanelCue(7, 0, primaryObjectBindings[i].kindParams->f3);
+                requestPanelCue(7, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
         }
     }
     if (p->pursuitTargetSlot)
         return 0;
-    if (p->weaponCounters.parts.timer > (delay >> 1) && p->weaponCounters.parts.timer < params->f16)
+    if (p->weaponCounters.parts.timer > (delay >> 1) && p->weaponCounters.parts.timer < params->launchDelayTicks)
         objectViewState.f2C |= 1;
     if (p->weaponCounters.parts.timer == (delay >> 2)) {
         if ((objectSlotFlags[i] & 0x800000) && (obj->flags & 0x80))
-            requestPanelCue(6, 0, primaryObjectBindings[i].kindParams->f3);
+            requestPanelCue(6, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
         else
             requestPanelCue(0, 0, 0);
     }
@@ -1447,12 +1447,12 @@ void stepGoalYawAndHeight(s32 arg0)
         if (d >= 0x2000) {
             d |= 0xC000;
         }
-        if (abs(d) < q->f1E) {
+        if (abs(d) < q->yawStep) {
             e->rotation.vy += d;
         } else if (d > 0) {
-            e->rotation.vy += q->f1E;
+            e->rotation.vy += q->yawStep;
         } else if (d < 0) {
-            e->rotation.vy -= q->f1E;
+            e->rotation.vy -= q->yawStep;
         }
         dy = p->steeringGoal.position.vy - e->position.vy;
         if (dy > 0x5000) {
@@ -1758,7 +1758,7 @@ s32 stepRollAndPitch(s32 arg0)
 {
     ObjectController *p = &objectControllers[arg0];
 
-    if (primaryObjectBindings[arg0].behaviorParams->f0 < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
+    if (primaryObjectBindings[arg0].behaviorParams->behaviorMode < 2 || gameDisplayState->missionSlot == 0x20 || gameDisplayState->missionSlot == 0x2F || gameDisplayState->missionSlot == 0x35) {
         switch (p->steeringPhase) {
         case 0:
             p->pendingTurn.vz = p->steeringGoal.rotation.vz;
@@ -1836,7 +1836,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
         v = obj->velocity.vz;
         if (abs(v) > 0xA000)
             obj->velocity.vz = v >> 1;
-        c = (s16)q->f1A * 2;
+        c = (s16)q->maxPitchRate * 2;
         t = p->steeringGoal.rotation.vx;
         if (t < c)
             c = t;
@@ -1848,12 +1848,12 @@ s32 stepPitchAndSpeedRecovery(s32 a)
     case 3:
         p->speedMode = 10;
         if (obj->rotation.vx > 0 && abs(obj->rotation.vz) < 0x1000) {
-            if (obj->rotation.vx > (s16)q->f1A)
-                obj->rotation.vx -= q->f1A;
+            if (obj->rotation.vx > (s16)q->maxPitchRate)
+                obj->rotation.vx -= q->maxPitchRate;
         } else if (obj->rotation.vx > -0x1000) {
-            obj->rotation.vx -= q->f1A;
+            obj->rotation.vx -= q->maxPitchRate;
         }
-        if (obj->localVelocity.vz >= q->fC) {
+        if (obj->localVelocity.vz >= q->minSpeed) {
             if (p->steeringGoal.rotation.vy == 0) {
                 if (requestObjectLeveling(a) != 0)
                     break;
@@ -1957,8 +1957,8 @@ s32 stepVerticalClimb(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        if (-q->f4 < e->velocity.vy) {
-            e->velocity.vy -= q->f10;
+        if (-q->cruiseSpeed < e->velocity.vy) {
+            e->velocity.vy -= q->accelerationLimit;
         }
         if (e->position.vy < (s32)0xE7000000) {
             p->steeringPhase = 2;
@@ -2029,8 +2029,8 @@ void stepVerticalLimitRecovery(s32 arg0)
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
     PrimaryBehaviorProfile *h = primaryObjectBindings[arg0].behaviorParams;
-    s32 hi = h->f8;
-    s32 lo = h->f4;
+    s32 hi = h->floorY;
+    s32 lo = h->ceilingY;
     VECTOR v;
 
     switch (p->steeringPhase) {
@@ -2313,18 +2313,18 @@ void stepAccelerationAndPitchUp(s32 arg0)
         e->localVelocity.vz = 0;
         e->localVelocity.vy = 0;
         e->localVelocity.vx = 0;
-        p->forwardAcceleration = q->fC / ((p->steeringGoal.position.vz * 2) / q->fC);
+        p->forwardAcceleration = q->minSpeed / ((p->steeringGoal.position.vz * 2) / q->minSpeed);
         p->steeringPhase = 1;
         break;
     case 1:
         e->localVelocity.vz += p->forwardAcceleration;
-        if (e->localVelocity.vz >= q->fC) {
+        if (e->localVelocity.vz >= q->minSpeed) {
             p->steeringPhase = 2;
             p->pendingTurn.vx = 0x400;
         }
         break;
     case 2:
-        if (e->position.vy < primaryObjectBindings[arg0].behaviorParams->f8) {
+        if (e->position.vy < primaryObjectBindings[arg0].behaviorParams->floorY) {
             p->steeringPhase = 3;
         }
         break;
@@ -2567,7 +2567,7 @@ void initDisplayMessageBuffers(void)
     displayMessageState = (DisplayMessageState *)allocResidentBytes(sizeof(DisplayMessageState));
     for (i = 0; i < 2; i++) {
         messagePacketBuffer = (MessagePacketBuffer *)allocResidentBytes(sizeof(MessagePacketBuffer));
-        displayMessageState->f0[i] = messagePacketBuffer;
+        displayMessageState->packetBuffers[i] = messagePacketBuffer;
         for (j = 0; j < 0x20; j++) {
             setPolyFT4(&messagePacketBuffer->f280[j]);
         }
@@ -2578,26 +2578,26 @@ void initDisplayMessageBuffers(void)
         messagePacketBuffer->f780.code[0] = 0xE1000656;
     }
     for (j = 0; j < 0x20; j++) {
-        displayMessageState->f8[j].f0 = 0;
+        displayMessageState->glyphs[j].f0 = 0;
     }
-    displayMessageState->f10C = 0;
-    displayMessageState->f108 = 0;
-    displayMessageState->f110 = 0;
-    displayMessageState->f114 = 0;
-    displayMessageState->f118 = 0;
-    displayMessageState->f11C = 0xFF;
+    displayMessageState->spriteCount = 0;
+    displayMessageState->quadCount = 0;
+    displayMessageState->glyphCount = 0;
+    displayMessageState->holdTicks = 0;
+    displayMessageState->clutOffset = 0;
+    displayMessageState->messageId = 0xFF;
 }
 
 void beginDisplayMessageFrame(void)
 {
-    displayMessageState->f10C = 0;
-    displayMessageState->f108 = 0;
-    messagePacketBuffer = displayMessageState->f0[gameDisplayState->displayBufferIndex];
+    displayMessageState->spriteCount = 0;
+    displayMessageState->quadCount = 0;
+    messagePacketBuffer = displayMessageState->packetBuffers[gameDisplayState->displayBufferIndex];
 }
 
 s32 getDisplayMessageId(void)
 {
-    return displayMessageState->f11C;
+    return displayMessageState->messageId;
 }
 
 void submitDisplayMessagePrimitives(void)
@@ -2605,10 +2605,10 @@ void submitDisplayMessagePrimitives(void)
     u_long *ot = stageScene->activeOrderingTable;
     s32 i;
 
-    for (i = 0; i < displayMessageState->f108; i++) {
+    for (i = 0; i < displayMessageState->quadCount; i++) {
         addPrim(ot, &messagePacketBuffer->f280[i]);
     }
-    for (i = 0; i < displayMessageState->f10C; i++) {
+    for (i = 0; i < displayMessageState->spriteCount; i++) {
         addPrim(ot, &messagePacketBuffer->f0[i]);
     }
     addPrim(ot, &messagePacketBuffer->f780);
@@ -2617,7 +2617,7 @@ void submitDisplayMessagePrimitives(void)
 void updateAndDrawDisplayMessage(void)
 {
     if (!(stageScene->sceneState & 0x2C0E)) {
-        if (displayMessageState->f11C != 0xFF) {
+        if (displayMessageState->messageId != 0xFF) {
             clearDisplayMessage();
         }
     } else {
@@ -2637,17 +2637,17 @@ void buildAndStepMessageGlyphs(void)
     POLY_FT4 *poly;
     s32 i;
     s32 active = 0;
-    u16 clut = displayMessageState->f118 + 0x7F58;
+    u16 clut = displayMessageState->clutOffset + 0x7F58;
     s32 w, h;
 
-    for (i = 0; i < displayMessageState->f110; i++) {
-        e = &displayMessageState->f8[i];
+    for (i = 0; i < displayMessageState->glyphCount; i++) {
+        e = &displayMessageState->glyphs[i];
         g = messageGlyphRects[e->f1];
         if (e->f0 == 0) {
             continue;
         }
         if (e->f0 == 1) {
-            sprt = &messagePacketBuffer->f0[displayMessageState->f10C];
+            sprt = &messagePacketBuffer->f0[displayMessageState->spriteCount];
             sprt->r0 = 0x80;
             sprt->g0 = 0x80;
             sprt->b0 = 0x80;
@@ -2659,11 +2659,11 @@ void buildAndStepMessageGlyphs(void)
             sprt->clut = clut;
             sprt->w = g[2];
             sprt->h = g[3];
-            displayMessageState->f10C++;
+            displayMessageState->spriteCount++;
             if (~gameDisplayState->flags & 0x20000000) {
                 e->f2++;
             }
-            if (e->f2 >= displayMessageState->f114) {
+            if (e->f2 >= displayMessageState->holdTicks) {
                 e->f0 = 3;
                 e->f2 = 0;
             }
@@ -2674,7 +2674,7 @@ void buildAndStepMessageGlyphs(void)
             s32 ph = g[3];
             s32 c;
 
-            poly = &messagePacketBuffer->f280[displayMessageState->f108];
+            poly = &messagePacketBuffer->f280[displayMessageState->quadCount];
             setXYWH(poly, x, y, pw, ph);
             setSemiTrans(poly, 1);
             setUVWH(poly, g[0], g[1], g[2], g[3]);
@@ -2684,7 +2684,7 @@ void buildAndStepMessageGlyphs(void)
             poly->r0 = c;
             poly->g0 = c;
             poly->b0 = c;
-            displayMessageState->f108++;
+            displayMessageState->quadCount++;
             if (~gameDisplayState->flags & 0x20000000) {
                 e->f2++;
             }
@@ -2698,7 +2698,7 @@ void buildAndStepMessageGlyphs(void)
             h = g[3] >> e->f2;
             x = e->f4 + ((g[2] - w) >> 1);
             y = e->f6 + ((g[3] - h) >> 1);
-            poly = &messagePacketBuffer->f280[displayMessageState->f108];
+            poly = &messagePacketBuffer->f280[displayMessageState->quadCount];
             poly->r0 = 0x80;
             poly->g0 = 0x80;
             poly->b0 = 0x80;
@@ -2707,7 +2707,7 @@ void buildAndStepMessageGlyphs(void)
             setUVWH(poly, g[0], g[1], g[2], g[3]);
             poly->clut = clut;
             poly->tpage = 0x56;
-            displayMessageState->f108++;
+            displayMessageState->quadCount++;
             if (~gameDisplayState->flags & 0x20000000) {
                 e->f2++;
             }
@@ -2721,15 +2721,15 @@ void buildAndStepMessageGlyphs(void)
         }
     }
     if (active == 0) {
-        displayMessageState->f110 = 0;
-        displayMessageState->f11C = 0xFF;
+        displayMessageState->glyphCount = 0;
+        displayMessageState->messageId = 0xFF;
     }
 }
 
 void clearDisplayMessage(void)
 {
-    displayMessageState->f110 = 0;
-    displayMessageState->f11C = 0xFF;
+    displayMessageState->glyphCount = 0;
+    displayMessageState->messageId = 0xFF;
 }
 
 void selectDisplayMessage(s32 id)
@@ -2740,14 +2740,14 @@ void selectDisplayMessage(s32 id)
     if (id == 0xFF) {
         return;
     }
-    if (displayMessageState->f11C == id) {
+    if (displayMessageState->messageId == id) {
         return;
     }
     r = &displayMessages[id];
-    displayMessageState->f11C = id;
-    displayMessageState->f114 = r->f1;
-    displayMessageState->f118 = r->f2;
-    displayMessageState->f110 = 0;
+    displayMessageState->messageId = id;
+    displayMessageState->holdTicks = r->f1;
+    displayMessageState->clutOffset = r->f2;
+    displayMessageState->glyphCount = 0;
     if (r->flags & 1) {
         scheduleGameSample((u8)r->selector, 0x1E);
     } else if (r->flags & 2) {
@@ -2757,11 +2757,11 @@ void selectDisplayMessage(s32 id)
     for (i = 0; i < r->lineCount; i++) {
         appendMessageLine(&r->lines[i]);
     }
-    for (i = displayMessageState->f110; i < 0x20; i++) {
-        displayMessageState->f8[i].f0 = 0;
+    for (i = displayMessageState->glyphCount; i < 0x20; i++) {
+        displayMessageState->glyphs[i].f0 = 0;
     }
-    for (i = 0; i < displayMessageState->f110; i++) {
-        displayMessageState->f8[i].f0 = 2;
+    for (i = 0; i < displayMessageState->glyphCount; i++) {
+        displayMessageState->glyphs[i].f0 = 2;
     }
 }
 
@@ -2786,9 +2786,9 @@ void appendMessageLine(MessageLine *line)
         if (g == -1) {
             break;
         }
-        n = displayMessageState->f110;
-        displayMessageState->f110 = n + 1;
-        q = &displayMessageState->f8[n];
+        n = displayMessageState->glyphCount;
+        displayMessageState->glyphCount = n + 1;
+        q = &displayMessageState->glyphs[n];
         q->f0 = 0;
         q->f1 = g;
         q->f2 = 0;
@@ -2824,7 +2824,7 @@ s32 messageGlyphIndex(u8 c)
 typedef struct {
     s32 groupCount, linkCount, primaryCount, secondaryCount;
     /* Remaining offsets are in words from the start of this section. */
-    s32 groups, links, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C;
+    s32 groups, links, primaryDefsOffset, kindProfilesOffset, missionStepsOffset, primaryBehaviorOffset, primaryLauncherOffset, primaryGunOffset, secondaryDefsOffset, secondaryAttackOffset, secondaryMotionOffset, secondarySequencesOffset;
     s32 stepTable, pathTable;
 } ObjectSectionHeader;
 
@@ -2846,16 +2846,16 @@ void initMissionObjects(void)
     secondaryObjectCount = hdr->secondaryCount;
     objectGroupDefs = (ObjectGroupDef *)(p + hdr->groups);
     objectLinkDefs = (ObjectLinkDef *)(p + hdr->links);
-    primaryObjectDefs = (PrimaryObjectDef *)(p + hdr->f18);
-    objectKindProfiles = (ObjectKindProfile *)(p + hdr->f1C);
-    missionObjectSteps = (MissionObjectStep *)(p + hdr->f20);
-    primaryBehaviorProfiles = (PrimaryBehaviorProfile *)(p + hdr->f24);
-    primaryLauncherProfiles = (PrimaryLauncherProfile *)(p + hdr->f28);
-    primaryGunProfiles = (PrimaryGunProfile *)(p + hdr->f2C);
-    secondaryObjectDefs = (SecondaryObjectDef *)(p + hdr->f30);
-    secondaryAttackProfiles = (SecondaryAttackProfile *)(p + hdr->f34);
-    secondaryMotionProfiles = (SecondaryMotionProfile *)(p + hdr->f38);
-    secondaryFrameSequences = (SecondaryFrameSequence *)(p + hdr->f3C);
+    primaryObjectDefs = (PrimaryObjectDef *)(p + hdr->primaryDefsOffset);
+    objectKindProfiles = (ObjectKindProfile *)(p + hdr->kindProfilesOffset);
+    missionObjectSteps = (MissionObjectStep *)(p + hdr->missionStepsOffset);
+    primaryBehaviorProfiles = (PrimaryBehaviorProfile *)(p + hdr->primaryBehaviorOffset);
+    primaryLauncherProfiles = (PrimaryLauncherProfile *)(p + hdr->primaryLauncherOffset);
+    primaryGunProfiles = (PrimaryGunProfile *)(p + hdr->primaryGunOffset);
+    secondaryObjectDefs = (SecondaryObjectDef *)(p + hdr->secondaryDefsOffset);
+    secondaryAttackProfiles = (SecondaryAttackProfile *)(p + hdr->secondaryAttackOffset);
+    secondaryMotionProfiles = (SecondaryMotionProfile *)(p + hdr->secondaryMotionOffset);
+    secondaryFrameSequences = (SecondaryFrameSequence *)(p + hdr->secondarySequencesOffset);
 
     q = p + hdr->stepTable;
     steps = (Unk80050FA8 *)(q + 0x10);
@@ -3031,14 +3031,14 @@ void initPrimaryObjectSlots(void)
             obj->flags |= 0x100;
         }
         obj->f4 = rec->f2;
-        obj->hitPoints = kind->f0;
+        obj->hitPoints = kind->initialHitPoints;
         obj->f48 = rec->f1;
         obj->position = rec->f4;
         obj->rotation = rec->f14;
         objectSlotState[i]->playerDistance = worldDistance(&obj->position, &sceneObjectSlots[0]->position);
         obj->localVelocity.vx = 0;
         obj->localVelocity.vy = 0;
-        obj->localVelocity.vz = primaryObjectBindings[i].flightParams->f4;
+        obj->localVelocity.vz = primaryObjectBindings[i].flightParams->cruiseSpeed;
         obj->orientationDelta.vx = 0;
         obj->orientationDelta.vy = 0;
         obj->orientationDelta.vz = 0;

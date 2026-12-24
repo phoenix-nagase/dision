@@ -44,7 +44,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         return 1;
     }
     rate = lim->f10;
-    step = primaryObjectBindings[idx].behaviorParams->f1 + 1;
+    step = primaryObjectBindings[idx].behaviorParams->responseScale + 1;
     computeObjectSpeedLimits(o->position.vy, &lowSpeed, &midSpeed, &highSpeed);
     lo = lim->fC;
     tgt = lim->f4;
@@ -389,7 +389,7 @@ s32 updateTargetRangeCounters(void)
             if (a->trackingFlags & 0x4) {
                 PrimaryBehaviorProfile *r = q->behaviorParams;
                 s16 t = ++a->tracking04Ticks;
-                if (t >= r->fC)
+                if (t >= r->tracking04TickThreshold)
                     a->trackingFlags |= 0x2000000;
             } else {
                 a->tracking04Ticks = 0;
@@ -577,15 +577,15 @@ void applyObjectHits(void)
         }
         if (o->motionAndHitFlags & 0x8000) {
             if (objectSlotFlags[i] & 0x800000) {
-                requestPanelCue(5, 0, primaryObjectBindings[i].kindParams->f3);
+                requestPanelCue(5, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
             }
         }
         if ((objectSlotFlags[i] & 0x800000) && o->hitPoints > 0 && (o->motionAndHitFlags & 0x7FC0) && (o->flags & 0x80)) {
-            requestPanelCue(9, 0, primaryObjectBindings[src].kindParams->f3);
+            requestPanelCue(9, 0, primaryObjectBindings[src].kindParams->panelCueSelector);
         }
         if (o->motionAndHitFlags & 0x7FFF) {
             if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->hitPoints <= 0) {
-                requestPanelCue(4, 0, primaryObjectBindings[src].kindParams->f3);
+                requestPanelCue(4, 0, primaryObjectBindings[src].kindParams->panelCueSelector);
             }
             if (gameDisplayState->missionSlot == 9 || gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
                 if (o->flags & 0x40) {
@@ -804,8 +804,8 @@ void handlePrimaryObjectHpDepletion(void)
         if (objectSlotFlags[i] & 0x200)
             missionPhaseState->secondGoalCount++;
         if (objectSlotFlags[i] & 0x80000) {
-            runMissionScript(missionScriptState->f148[3]);
-            o->hitPoints = primaryObjectBindings[i].kindParams->f0;
+            runMissionScript(missionScriptState->eventScripts[3]);
+            o->hitPoints = primaryObjectBindings[i].kindParams->initialHitPoints;
             objectSlotFlags[i] &= ~0x80000;
             if (o->f48 == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;

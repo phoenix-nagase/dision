@@ -233,20 +233,20 @@ _Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) - __builtin_offsetof(Un
 typedef struct {
     char pad0[2];
     s16 f2;
-    s32 f4;
-    s32 f8;
+    s32 outerSkyColor;
+    s32 farColor;
     char padC[4];
-    s16 f10;
+    s16 skyEdge2Y;
     char pad12[2];
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s16 f20;
-    s16 f22;
-    s32 f24;
-    s32 f28;
+    s32 skyColor1;
+    s32 oppositeSkyColor1;
+    s32 skyColor0;
+    s16 skyEdge1Y;
+    s16 skyEdge0Y;
+    s32 skyColor2;
+    s32 oppositeSkyColor2;
     char pad2C[0x12];
-    s16 f3E;
+    s16 skyReferenceYaw;
 } Unk800BCE54_244_0;
 
 typedef struct {
@@ -286,9 +286,9 @@ _Static_assert(__builtin_offsetof(TerrainGrid, vertices) == 0xE0, "terrain verti
 #endif
 
 typedef struct {
-    Unk800BCE54_244_0 *f0;
-    u16 *f4;
-    TerrainCell **f8;
+    Unk800BCE54_244_0 *environment;
+    u16 *tileMap;
+    TerrainCell **cellModels;
 } Unk800BCE54_244;
 
 typedef struct {
@@ -561,11 +561,11 @@ typedef struct {
 typedef struct { s16 left, right; } VoiceVolume;
 
 typedef struct {
-    u8 f0, flags, f2, state;
+    u8 sampleIndex, flags, keyOffTimer, state;
     VoiceVolume volume, initialVolume;
     s16 note, initialNote;
-    u8 f10, f11;
-    s16 f12;
+    u8 targetLevel, currentLevel;
+    s16 levelFramesRemaining;
 } GameVoice;
 
 typedef struct {
@@ -875,11 +875,11 @@ typedef struct {
 /* A line drawGun1TracerLines draws: two screen points, two depths and a state
    (0 unused, negative ends the list). */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s16 f8;
-    s16 fA;
-    s32 fC;
+    s32 startXY;
+    s32 endXY;
+    s16 startDepth;
+    s16 endDepth;
+    s32 drawLife;
 } Unk80090A74;
 /* What movieDecoder points to: the state around the DecDCT (MDEC) calls. */
 typedef struct {
@@ -953,21 +953,21 @@ typedef struct ObjectController {
 
 /* What missionScriptState points to, 0x258 bytes: the addresses resolveMissionScripts makes of the offsets in MissionOffsets. */
 typedef struct {
-    u8 *f0;
+    u8 *initScript;
     u8 *f4;
     u8 *phaseEntryScripts[4];
     u8 *phaseExitScripts[4];
-    u8 *f28[4];
-    u8 *f38[4];
+    u8 *firstGoalScripts[4];
+    u8 *secondGoalScripts[4];
     u8 *timedScripts[4][16];
-    u8 *f148[4];
+    u8 *eventScripts[4];
     s16 timedFrames[4][16];
-    u8 *f1D8[8];
-    u8 *f1F8[8];
-    u8 *f218[4];
-    u8 *f228[4];
-    u8 *f238[4];
-    u8 *f248[4];
+    u8 *movieCommandEntryScripts[8];
+    u8 *movieCommandExitScripts[8];
+    u8 *stageMovieEntryScripts[4];
+    u8 *stageMovieOrStreamExitScripts[4];
+    u8 *guidanceEntryScripts[4];
+    u8 *guidanceExitScripts[4];
 } MissionScriptState;
 
 typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
@@ -975,23 +975,23 @@ typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
 /* Script offsets are relative to missionOffsets. resolveMissionScripts copies timedFrames directly. */
 typedef struct {
     char pad0[4];
-    s16 f4;
+    s16 initScriptOffset;
     s16 f6;
     s16 phaseEntryOffsets[4];
     s16 phaseExitOffsets[4];
-    s16 f18[4];
-    s16 f20[4];
+    s16 firstGoalOffsets[4];
+    s16 secondGoalOffsets[4];
     s16 timedScriptOffsets[4][16];
-    s16 fA8[4];
+    s16 eventScriptOffsets[4];
     s16 timedFrames[4][16];
-    s16 f130[8];
-    s16 f140[8];
-    s16 f150[4];
-    s16 f158[4];
-    s16 f160[4];
-    s16 f168[4];
-    s32 f170;
-    Unk800BCEB8_174 f174[1];
+    s16 movieCommandEntryOffsets[8];
+    s16 movieCommandExitOffsets[8];
+    s16 stageMovieEntryOffsets[4];
+    s16 stageMovieOrStreamExitOffsets[4];
+    s16 guidanceEntryOffsets[4];
+    s16 guidanceExitOffsets[4];
+    s32 objectScriptCount;
+    Unk800BCEB8_174 objectScripts[1];
 } MissionOffsets;
 typedef struct {
     u8 f0;
@@ -1009,8 +1009,8 @@ typedef struct {
     u8 f22;
     u8 f23;
 } SecondaryObjectDef;
-typedef struct { s16 f0; char pad2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } ObjectKindProfile;
-typedef struct { u8 f0; u8 f1; u16 damage; u32 f4; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; s16 f14; char pad16[2]; } SecondaryAttackProfile;
+typedef struct { s16 initialHitPoints; char pad2; u8 panelCueSelector; u8 radarStyle; u8 useRadarLockBrightness; u8 targetingFlags; u8 markerEnabled; u8 radarEnabled; u8 collisionMode; u8 conditionalUpdates; char padB; s16 weaponHitRadiusBase; s16 playerContactRadiusBase; } ObjectKindProfile;
+typedef struct { u8 weaponKind; u8 aimPreset; u16 damage; u32 maxAttackDistance; s16 minRelativePitch; s16 maxRelativePitch; s16 yawWrapThreshold; s16 maxRelativeYaw; s16 gunIntervalTicks; s16 attackPhaseTicks; s16 cooldownTicks; char pad16[2]; } SecondaryAttackProfile;
 typedef struct { u8 f0; char pad1[0x2F]; } SecondaryMotionProfile;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; s16 f4[5]; u8 fE; u8 fF; } SecondaryFrameSequence;
 /* One of the records secondaryObjectBindings points to, 0x28 bytes each. */
@@ -1076,17 +1076,17 @@ typedef struct {
 
 typedef struct {
     s32 f0;
-    s32 f4;
-    s32 f8, fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
+    s32 altitudeOffset;
+    s32 panel4YThreshold, panel6YThreshold;
+    s32 minX;
+    s32 maxX;
+    s32 minZ;
+    s32 maxZ;
     s32 f20;
-    s32 f24[4];
-    u8 f34[4];
-    s32 f38[4];
-    u8 f48[4];
+    s32 phaseFrameLimits[4];
+    u8 phaseTimerModes[4];
+    s32 phaseCountdownFrames[4];
+    u8 phaseMessageIds[4];
 } MissionParameters;
 
 typedef struct {
@@ -1134,26 +1134,26 @@ typedef struct {
     s32 f28;
 } PrimaryObjectDef;
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 flightMode;
+    s32 cruiseSpeed;
     s32 f8;
-    s32 fC;
-    s32 f10;
-    u16 f14;
-    s16 f16;
-    u16 f18;
-    u16 f1A;
-    u16 f1C;
-    s16 f1E;
+    s32 minSpeed;
+    s32 accelerationLimit;
+    u16 bankAngleLimit;
+    s16 heightPitchLimit;
+    u16 baseRollRate;
+    u16 maxPitchRate;
+    u16 minPitchRate;
+    s16 yawStep;
     char pad20[8];
 } PrimaryFlightProfile;
 typedef struct {
-    u8 f0, f1;
+    u8 behaviorMode, responseScale;
     char pad2[2];
-    s32 f4, f8;
-    s16 fC;
-    u16 fE;
-    s16 f10, f12, f14, f16;
+    s32 ceilingY, floorY;
+    s16 tracking04TickThreshold;
+    u16 playerFollowTicks;
+    s16 baseThreatDelayTicks, threatResponseTicks, pursuitCounterLimit, launchDelayTicks;
 } PrimaryBehaviorProfile;
 typedef struct { u16 f0; u16 damage; s32 f4; u32 f8; } PrimaryLauncherProfile;
 typedef struct { u16 f0; u16 damage; u32 f4; } PrimaryGunProfile;
@@ -1404,16 +1404,16 @@ typedef struct {
 typedef struct { u8 frames, type, strength, reserved; } PadEffect;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 phase;
+    s32 step;
     s32 retryStart;
-    s32 fC;
+    s32 discStatus;
     s32 gameBaseSector;
     s32 streamBaseSector;
-    s32 f18;
-    s32 f1C;
+    s32 gameIndexBase;
+    s32 streamIndexBase;
     s32 *tick;
-    int f24, result[2];
+    int deferWhileMdecBusy, result[2];
 } CdDriveState;
 
 typedef struct { u8 d[12]; } S12;
@@ -1488,24 +1488,24 @@ typedef struct {
 } ReplayRing;
 
 /* A message queued on a Unk800BD0B0_Chan: the words appendNarrowChannelMessage copies (fC and f1C are left alone). */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } Unk800BD0B0_Msg;
+typedef struct { s32 point0X; s32 point0Y; s32 point0Z; s32 fC; s32 point1X; s32 point1Y; s32 point1Z; s32 f1C; } Unk800BD0B0_Msg;
 
 /* One 0x508-byte channel of MessageChannels: a ring of 32 messages with a head and tail count. */
-typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg f108[32]; } Unk800BD0B0_Chan;
+typedef struct { s32 nextSample; s32 oldestSample; s32 sampleAges[32]; s32 sampleCountdowns[32]; Unk800BD0B0_Msg samples[32]; } Unk800BD0B0_Chan;
 
 /* The 0x40-byte messages of a Unk800BD0B0_Chan2 (appendWideChannelMessage copies twelve of the sixteen words). */
 typedef struct { s32 centerX; s32 centerY; s32 centerZ; s32 fC; s32 edge1X; s32 edge1Y; s32 edge1Z; s32 f1C; s32 edge2X; s32 edge2Y; s32 edge2Z; s32 f2C; s32 edge3X; s32 edge3Y; s32 edge3Z; s32 f3C; } WideTrailSample;
 
 /* One 0x908-byte channel of the first kind in MessageChannels: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */
-typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; WideTrailSample f108[32]; } Unk800BD0B0_Chan2;
+typedef struct { s32 nextSample; s32 oldestSample; s32 sampleAges[32]; s32 sampleCountdowns[32]; WideTrailSample samples[32]; } Unk800BD0B0_Chan2;
 
 /* What messageChannels points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
 typedef struct {
-    u32 f0;
-    Unk800BD0B0_Chan2 f4[32];
+    u32 wideChannelMask;
+    Unk800BD0B0_Chan2 wideChannels[32];
     s8 wideSlots[32];
-    u32 f12124;
-    Unk800BD0B0_Chan f12128[32];
+    u32 narrowChannelMask;
+    Unk800BD0B0_Chan narrowChannels[32];
     s8 narrowSlots[32];
 } MessageChannels;
 
