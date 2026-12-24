@@ -11,7 +11,7 @@
 #include "sdk_internal.h"
 #include "ace3/functions.h"
 
-extern int D_800CBFB8[];   /* pad_patch_chain: [0]=next, [1]=func1, [2]=func2, [3]=pad */
+extern int padPatchRecordLink[];   /* pad_patch_chain: [0]=next, [1]=func1, [2]=func2, [3]=pad */
 extern int D_800CBFBC[];
 extern int D_800CBFC4;
 extern int handlePadPatchVBlank();
@@ -28,7 +28,7 @@ void func_800AFA4C(void)
     p = D_800CBFBC;
     p[0] = (int)handlePadPatchVBlank;
     p[1] = (int)isPadVBlankPending;
-    D_800CBFB8[0] = 0;
+    padPatchRecordLink[0] = 0;
     D_800CBFC4 = 0;
     SysDeqIntRP(1, p - 1);
     SysEnqIntRP(1, p - 1);

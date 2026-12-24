@@ -49,7 +49,7 @@ const char residentExitMessage[] = "      bye bye..\n";
 
 /* Resident scene load address. Only the address of the linker symbol is used. */
 extern char ace3_VRAM;
-extern void *D_800CBFB8; /* The initial heap starts at the pad patch record. */
+extern void *padPatchRecordLink; /* The initial heap starts at the pad patch record. */
 DisplayControl *displayControl;
 DisplayScene *displayScene;
 void resetResidentArena(s32 address);
@@ -103,7 +103,7 @@ void initResidentDisplayState(void)
     gameDisplayState->overlay = -1;
     gameDisplayState->loadedOverlay = -1;
     gameDisplayState->loadAddress = (s32)&ace3_VRAM;
-    gameDisplayState->heapStart = (s32)&D_800CBFB8;
+    gameDisplayState->heapStart = (s32)&padPatchRecordLink;
     gameDisplayState->f24 = 0;
     gameDisplayState->frameCounter = 0;
     gameDisplayState->sceneIndex = 0;

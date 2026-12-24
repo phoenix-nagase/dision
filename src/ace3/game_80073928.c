@@ -4615,15 +4615,15 @@ void initReplayRing(void)
     int remaining; /* FAKE(var): byte count and descending record index share a1 */
 
     p = replayRing = allocResidentBytes(sizeof(ReplayRing));
-    p->f0 = 0;
+    p->retainedFrameCount = 0;
     p->playbackFrame = 0;
-    p->f184C = -1;
+    p->recordingTarget = -1;
     remaining = residentBytesRemaining() - 0x8000;
     replayRing->bytes = remaining;
-    replayRing->f4 = allocResidentBytes(remaining);
+    replayRing->bufferBase = allocResidentBytes(remaining);
     p = replayRing;
-    p->f8 = p->f4 + p->bytes / 4 - 16;
-    p->fC = p->f10 = p->f4;
+    p->wrapLimit = p->bufferBase + p->bytes / 4 - 16;
+    p->writeCursor = p->oldestCursor = p->bufferBase;
     for (remaining = 63; remaining >= 0; remaining--)
         p->records[remaining][0] = 0;
 }
@@ -4635,19 +4635,19 @@ void bindReplayRing(int **arg)
     u_long start;
     u_long off;
 
-    off = (u_long)p->f10;
-    p->f4 = base;
-    p->f8 = base + p->bytes / 4 - 16;
+    off = (u_long)p->oldestCursor;
+    p->bufferBase = base;
+    p->wrapLimit = base + p->bytes / 4 - 16;
     replayRing = p;
     p->playbackFrame = 0;
-    p->f184C = -1;
-    start = (u_long)p->f4;
+    p->recordingTarget = -1;
+    start = (u_long)p->bufferBase;
     if (~off & 0x80000000)
-        p->f10 = (int *)(start + off);
+        p->oldestCursor = (int *)(start + off);
 
-    off = (u_long)replayRing->fC;
+    off = (u_long)replayRing->writeCursor;
     if (~off & 0x80000000)
-        replayRing->fC = (int *)(start + off);
+        replayRing->writeCursor = (int *)(start + off);
 }
 
 /* Applies one object message: bits 7-9 pick the kind, bits 10-15 the 0x20-byte record. */
@@ -4724,38 +4724,38 @@ int dispatchObjectMessage(int *s)
 
 void consumeObjectMessages(int count)
 {
-    int *p = replayRing->f10;
-    int *end = replayRing->f8;
+    int *p = replayRing->oldestCursor;
+    int *end = replayRing->wrapLimit;
     int total = 0;
     int n;
 
     while (total < count) {
         if (*p == 1)
-            replayRing->f0--;
+            replayRing->retainedFrameCount--;
         n = dispatchObjectMessage(p);
         p += n;
         total += n;
         if ((long)p >= (long)end)
-            p = replayRing->f4;
+            p = replayRing->bufferBase;
     }
-    replayRing->f10 = p;
+    replayRing->oldestCursor = p;
 }
 
 struct BF *reserveObjectMessage(int n)
 {
     ReplayRing *p = replayRing;
-    int *old = p->fC;
+    int *old = p->writeCursor;
     int *next = old + n;
-    int *read = p->f10;
+    int *read = p->oldestCursor;
 
-    if ((long)next >= (long)p->f8) {
-        next = p->f4;
+    if ((long)next >= (long)p->wrapLimit) {
+        next = p->bufferBase;
         if ((long)read >= (long)old || (long)next >= (long)read)
             consumeObjectMessages(n);
-    } else if ((long)read >= (long)old && (long)next >= (long)read && p->f0) {
+    } else if ((long)read >= (long)old && (long)next >= (long)read && p->retainedFrameCount) {
         consumeObjectMessages(n);
     }
-    replayRing->fC = next;
+    replayRing->writeCursor = next;
     return (struct BF *)old;
 }
 
@@ -5114,9 +5114,9 @@ void recordReplayObjectChanges(void)
     for (i = 0; i < 0x40; i++) {
         r = 0;
         s1 = (Unk800BD0B8_818 *)sceneObjectSlots[i];
-        s4 = &replayRing->f818[i];
-        if (i == (replayRing->f184C & 0x3F)) {
-            r = (u32)~replayRing->f184C >> 31;
+        s4 = &replayRing->objectBaseline[i];
+        if (i == (replayRing->recordingTarget & 0x3F)) {
+            r = (u32)~replayRing->recordingTarget >> 31;
         }
         if ((s4->f0 & 0x14000) == 0x14000 || (s1->f0 & 0x14000) == 0x14000 || r) {
             r = getReplayObjectChangeMask((Unk800BCE4C *)s4, (Unk800BCE4C *)s1);
@@ -5143,7 +5143,7 @@ void recordReplayObjectChanges(void)
 
 void recordReplayTarget(int arg)
 {
-    replayRing->f184C = arg;
+    replayRing->recordingTarget = arg;
     queueReplayObjectState(4, arg, 0, 0);
 }
 
@@ -5283,12 +5283,12 @@ void scanReplayTerrainChanges(s32 arg)
     int i;
     int local;
 
-    x = replayRing->f10;
-    for (i = 0; i < replayRing->f0; i++) {
+    x = replayRing->oldestCursor;
+    for (i = 0; i < replayRing->retainedFrameCount; i++) {
         local = 0;
         do {
-            if ((s32)x >= (s32)replayRing->f8) {
-                x = replayRing->f4;
+            if ((s32)x >= (s32)replayRing->wrapLimit) {
+                x = replayRing->bufferBase;
             }
             x = scanReplayTerrainMessage(x, &local, arg);
         } while (local == 0);
@@ -5440,7 +5440,7 @@ void resetReplayPlayback(void)
     replayRing->requestedTarget = -1;
     replayRing->activeTarget = -1;
     replayRing->targetDelay = 0;
-    replayRing->readCursor = replayRing->f10;
+    replayRing->readCursor = replayRing->oldestCursor;
     memset(&sv, 0, sizeof(sv));
     sv.vz = 0x4800;
     buildYxzRotationQ12((SVECTOR *)((char *)replayRing + 0x1038), &m);
@@ -5511,17 +5511,17 @@ int advanceReplayFrame(void)
     int previousTarget, i, k;
     T_796B8 *target;
 
-    if (replayRing->playbackFrame >= replayRing->f0)
+    if (replayRing->playbackFrame >= replayRing->retainedFrameCount)
         return 1;
     previousTarget = replayRing->requestedTarget;
     cursor = replayRing->readCursor;
     replayRing->playbackFrame++;
-    replayRing->f14 = 0;
+    replayRing->frameMarkerSeen = 0;
     do {
-        if ((int)cursor >= (int)replayRing->f8)
-            cursor = replayRing->f4;
+        if ((int)cursor >= (int)replayRing->wrapLimit)
+            cursor = replayRing->bufferBase;
         cursor = dispatchReplayMessage(cursor);
-    } while (replayRing->f14 == 0);
+    } while (replayRing->frameMarkerSeen == 0);
     replayRing->readCursor = cursor;
     if (previousTarget != replayRing->requestedTarget) {
         replayRing->targetDelay = 0x96;
@@ -5589,7 +5589,7 @@ void restoreReplayObjects(void)
     requestStreamFadeOut(0);
     resetReplayPlayback();
     scanReplayTerrainChanges(1);
-    replayRing->f0 = 0;
+    replayRing->retainedFrameCount = 0;
     replayRing->playbackFrame = 0;
     gameDisplayState->flags &= ~0x10000000;
     for (i = 0; i < 64; i++)

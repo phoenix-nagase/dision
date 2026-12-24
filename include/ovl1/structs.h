@@ -199,37 +199,37 @@ _Static_assert(sizeof(MenuGradient) == 0x30, "gradient workspace");
 
 /* The text drawing state, 0x4C bytes. */
 typedef struct {
-    POLY_FT4 *f0[2]; /* 1000 packets each */
-    POLY_FT4 *f8; /* next free packet */
+    POLY_FT4 *packetBuffers[2]; /* 1000 packets each */
+    POLY_FT4 *packetCursor; /* next free packet */
     u8 red, green, blue;
     u8 fF;
-    s32 f10;
-    u_long *f14[2];
-    u_long *f1C;
-    u16 f20;
-    u16 f22;
-    u16 f24;
-    u16 f26;
-    u16 f28; /* texture page */
-    u16 f2A; /* palette */
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
-    s16 f32;
-    s16 f34;
-    s16 f36;
-    u8 f38;
-    u8 f39;
-    u8 f3A;
-    u8 f3B;
-    u8 *f3C;
-    u8 f40;
-    u8 f41;
-    u8 f42;
-    u8 f43;
-    s16 f44;
-    s16 f46;
-    s16 f48;
+    s32 formattedByteCount;
+    u_long *orderingTables[2];
+    u_long *activeOrderingTable;
+    u16 cursorX;
+    u16 cursorY;
+    u16 originX;
+    u16 originY;
+    u16 baseTexturePage; /* texture page */
+    u16 clut; /* palette */
+    s16 glyphsPerRow;
+    s16 verticalScale;
+    s16 textureX;
+    s16 textureY;
+    s16 clutX;
+    s16 clutY;
+    u8 cellWidth;
+    u8 cellHeight;
+    u8 firstChar;
+    u8 proportional;
+    u8 *glyphAdvances;
+    u8 semiTransparent;
+    u8 blendMode;
+    u8 spaceAdvance;
+    u8 revealMode;
+    s16 revealStartTick;
+    s16 revealEndTick;
+    s16 revealTick;
     char pad4A[2];
 } MenuTextState;
 

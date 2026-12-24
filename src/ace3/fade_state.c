@@ -5,5 +5,5 @@
 FadeState stageFade;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(FadeState, f38) == 0x38, "fade frame counter");
+_Static_assert(__builtin_offsetof(FadeState, drawFrames) == 0x38, "fade frame counter");
 #endif

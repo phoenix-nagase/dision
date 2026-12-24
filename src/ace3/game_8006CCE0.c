@@ -23,7 +23,7 @@ extern s32 hitSurface;
 
 #define ABS(v) ((v) >= 0 ? (v) : -(v))
 
-const SVECTOR D_80024630[] = {
+const SVECTOR terrainContactNormals[] = {
     {      0,       0,       0, 0},
     { 0x1000,       0,       0, 0},
     {-0x1000,       0,       0, 0},
@@ -1522,7 +1522,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
         z = bounds->maxZ - 0x84;
     }
     if (side) {
-        normal = D_80024630;
+        normal = terrainContactNormals;
         obj->position.vx = x;
         obj->position.vy = y;
         obj->position.vz = z;

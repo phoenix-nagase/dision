@@ -2522,7 +2522,7 @@ void initApproachSound(u8 *p, u8 a, u8 b, s16 c, u8 d)
 u8 updateApproachSound(void *a_, void *b_)
 {
     Unk8002E8DC *a = a_;
-    Unk800BCFA0 *b = b_;
+    ApproachVoiceState *b = b_;
     u8 t;
 
     if (b->f0 == 0 && (u32)a->f0 < b->f4) {

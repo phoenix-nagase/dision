@@ -762,3 +762,6 @@ spuAddressUnitBytes = 0x80194904;
 spuAddressMask = 0x80194908;
 spuInitBlock = 0x80194918;
 spuDmaReading = 0x80194928;
+bootTasks = 0x801C4EE0;
+bootState = 0x801957F0;
+cdUnknownName = 0x80122D68;

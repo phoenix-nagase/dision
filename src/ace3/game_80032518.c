@@ -10,7 +10,7 @@
 FadeState *stageFadePtr;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(FadeState) == 0x3C, "stage fade fields");
-_Static_assert(__builtin_offsetof(FadeState, f34) == 0x34, "fade scale");
+_Static_assert(__builtin_offsetof(FadeState, hudTimerFrames) == 0x34, "fade scale");
 #endif
 extern ParticlePools *particlePools;
 int movieArenaMark;
@@ -1471,7 +1471,7 @@ void setStageHudVisible(s32 arg0)
 
 void clearStageReadPending(s32 result)
 {
-    stageFadePtr->f8 = 0;
+    stageFadePtr->readPending = 0;
 }
 
 extern short firstStageFiles[];
@@ -1489,26 +1489,26 @@ int stepStageLoading(void)
     r = getActiveStreamId();
     p = gameDisplayState;
     if (r == firstStageFiles[p->missionSlot]) {
-        stageFadePtr->f6 = 1;
-        stageFadePtr->f2 = getStreamReadProgress(0);
+        stageFadePtr->readPhase = 1;
+        stageFadePtr->readProgress = getStreamReadProgress(0);
     } else if (r == secondStageFiles[p->stageEntryId]) {
-        stageFadePtr->f6 = 2;
-        stageFadePtr->f2 = getStreamReadProgress(0);
+        stageFadePtr->readPhase = 2;
+        stageFadePtr->readProgress = getStreamReadProgress(0);
     }
-    if (stageFadePtr->f0 <= 0) {
+    if (stageFadePtr->loadTicks <= 0) {
         initStageLoadDisplay();
     }
-    if ((unsigned short)(stageFadePtr->f0 - 1) < 2) {
+    if ((unsigned short)(stageFadePtr->loadTicks - 1) < 2) {
         gameDisplayState->f14 =
             queueFadeTile(gameDisplayState->frameOrderingTable,
                           gameDisplayState->f14, 0);
     }
-    if (stageFadePtr->f0 >= 3) {
+    if (stageFadePtr->loadTicks >= 3) {
         drawStageLoadDisplay();
     }
     t = stageFadePtr;
-    z = t->f8 == 0;
-    t->f0 = t->f0 + 1;
+    z = t->readPending == 0;
+    t->loadTicks = t->loadTicks + 1;
     return z << 26;
 }
 
@@ -1531,17 +1531,17 @@ int loadFirstStageFile(void)
     gameDisplayState->f3AC = 0;
     displayScene->f60 = firstStageFiles[stage];
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
-    stageFadePtr->f8 = 1;
+    stageFadePtr->readPending = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     displayControl->displayMode = 0;
     displayControl->vsyncMode = 0;
     displayControl->requestFlags |= 1;
-    stageFadePtr->f0 = 0;
-    stageFadePtr->f4 = stageFadeModes[stage];
+    stageFadePtr->loadTicks = 0;
+    stageFadePtr->loadDisplayMode = stageFadeModes[stage];
     if (gameDisplayState->f3A5)
-        stageFadePtr->f4 = 1;
-    stageFadePtr->f6 = 0;
-    stageFadePtr->f2 = 0;
+        stageFadePtr->loadDisplayMode = 1;
+    stageFadePtr->readPhase = 0;
+    stageFadePtr->readProgress = 0;
     stepStageLoading();
     return 0x4000000;
 }
@@ -1653,7 +1653,7 @@ int loadSecondStageFile(void)
 
     displayScene->f60 = secondStageFiles[gameDisplayState->stageEntryId];
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
-    stageFadePtr->f8 = 1;
+    stageFadePtr->readPending = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
@@ -1723,7 +1723,7 @@ int loadStageEntry(void)
 
     displayScene->f60 = stageEntries[gameDisplayState->f3A6].file;
     t = allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
-    stageFadePtr->f8 = 1;
+    stageFadePtr->readPending = 1;
     enqueueStreamReadList(&displayScene->f60, 1, (int)t, clearStageReadPending);
     stepStageLoading();
     return 0x4000000;
@@ -1884,13 +1884,13 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
     char *p;
     unsigned char phase;
 
-    if (stageFadePtr->f0 < 40) {
+    if (stageFadePtr->loadTicks < 40) {
         int difficulty = gameDisplayState->difficulty & 3;
         prim = drawPromptText(ot, prim, 0xBE, 0x12, 0x4000,
                            (char *)levelTitles[difficulty]);
     }
-    phase = stageFadePtr->f6;
-    if ((phase == 1 && stageFadePtr->f2 > 0) || phase == 2) {
+    phase = stageFadePtr->readPhase;
+    if ((phase == 1 && stageFadePtr->readProgress > 0) || phase == 2) {
         str = (char *)stageTitles[gameDisplayState->missionSlot];
         len = 0;
         p = str + 1;
@@ -1900,10 +1900,10 @@ u_long *drawStageTitle(u_long *ot, u_long *prim)
             } while (*p++);
         }
         x = (0x140 - len * 8) >> 1;
-        if (stageFadePtr->f6 == 1) {
-            shade = (stageFadePtr->f2 / 32) & 255;
+        if (stageFadePtr->readPhase == 1) {
+            shade = (stageFadePtr->readProgress / 32) & 255;
         } else {
-            shade = ((0x1000 - stageFadePtr->f2) / 32) & 255;
+            shade = ((0x1000 - stageFadePtr->readProgress) / 32) & 255;
         }
         color = shade << 8;
         prim = drawPromptText(ot, prim, x, 0x76, color, str);
@@ -1923,23 +1923,23 @@ void initStageFade(void)
     displayControl->clearB = 0;
 
     p = stageFadePtr;
-    p->f38 = 0;
-    p->fC = 0;
-    p->f10 = 0xF8000000;
-    p->f14 = 0xA00000;
-    p->f18 = 0;
-    p->f1C = 0xC7;
-    p->f20 = 4;
-    p->f24 = 0;
-    p->f28 = 0;
-    p->f34 = 0x2C3B2;
-    p->f32 = 0;
-    stageFadePtr->f29 = 255;
-    stageFadePtr->f2A = 0;
-    stageFadePtr->f2C = 0;
-    stageFadePtr->f2D = 131;
-    stageFadePtr->f2E = 0;
-    stageFadePtr->f30 = 0;
+    p->drawFrames = 0;
+    p->hudFlags = 0;
+    p->hudAltitude = 0xF8000000;
+    p->hudSpeed = 0xA00000;
+    p->hudDamageGauge = 0;
+    p->hudAmmoCount = 0xC7;
+    p->hudAmmoMarks = 4;
+    p->hudDimMarks = 0;
+    p->hudLineRed = 0;
+    p->hudTimerFrames = 0x2C3B2;
+    p->hudTimerMode = 0;
+    stageFadePtr->hudLineGreen = 255;
+    stageFadePtr->hudLineBlue = 0;
+    stageFadePtr->hudSpriteRed = 0;
+    stageFadePtr->hudSpriteGreen = 131;
+    stageFadePtr->hudSpriteBlue = 0;
+    stageFadePtr->hudDigitColor = 0;
 }
 
 u_long *drawStageHudFade(u_long *ot, u_long *prim)
@@ -1954,56 +1954,56 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
     s32 u;
     s32 k;
 
-    if (stageFadePtr->f6 == 1) {
-        s = stageFadePtr->f2;
+    if (stageFadePtr->readPhase == 1) {
+        s = stageFadePtr->readProgress;
     } else {
-        s = (stageFadePtr->f6 == 2) << 12;
+        s = (stageFadePtr->readPhase == 2) << 12;
     }
     prim = drawStageTitle(ot, prim);
     if (s > 0x1000) {
         s = 0x1000;
     }
     inv = 0x1000 - s;
-    stageFadePtr->f29 = (s * 255) / 4096;
-    stageFadePtr->f2D = (s * 131) / 4096;
-    if (stageFadePtr->f38 < 0xA00) {
-        stageFadePtr->fC = 0;
+    stageFadePtr->hudLineGreen = (s * 255) / 4096;
+    stageFadePtr->hudSpriteGreen = (s * 131) / 4096;
+    if (stageFadePtr->drawFrames < 0xA00) {
+        stageFadePtr->hudFlags = 0;
     }
     if (s > 0x400) {
-        stageFadePtr->fC |= 0x80;
+        stageFadePtr->hudFlags |= 0x80;
     }
     if (s > 0x500) {
-        stageFadePtr->f14 = inv * 0xA00;
-        stageFadePtr->fC |= 1;
+        stageFadePtr->hudSpeed = inv * 0xA00;
+        stageFadePtr->hudFlags |= 1;
     }
     if (s > 0x600) {
         s32 d = -(inv << 15);
 
-        stageFadePtr->f10 = d;
-        stageFadePtr->fC |= 2;
+        stageFadePtr->hudAltitude = d;
+        stageFadePtr->hudFlags |= 2;
         if (d > 0) {
-            stageFadePtr->f10 = 0;
+            stageFadePtr->hudAltitude = 0;
         }
     }
     if (s > 0x700) {
-        stageFadePtr->fC |= 4;
-        stageFadePtr->f34 = (inv * 0x2C3B2) / 4096;
+        stageFadePtr->hudFlags |= 4;
+        stageFadePtr->hudTimerFrames = (inv * 0x2C3B2) / 4096;
     }
     if (s > 0x800) {
-        stageFadePtr->fC |= 0x40;
+        stageFadePtr->hudFlags |= 0x40;
     }
     if (s > 0x900) {
-        stageFadePtr->f18 = s;
-        stageFadePtr->fC |= 0x18;
-        stageFadePtr->f1C = (inv * 199) / 4096;
-        stageFadePtr->f20 = inv / 1024;
-        stageFadePtr->f24 = s % 5;
-        if (stageFadePtr->f20 < stageFadePtr->f24) {
-            stageFadePtr->f24 = stageFadePtr->f20;
+        stageFadePtr->hudDamageGauge = s;
+        stageFadePtr->hudFlags |= 0x18;
+        stageFadePtr->hudAmmoCount = (inv * 199) / 4096;
+        stageFadePtr->hudAmmoMarks = inv / 1024;
+        stageFadePtr->hudDimMarks = s % 5;
+        if (stageFadePtr->hudAmmoMarks < stageFadePtr->hudDimMarks) {
+            stageFadePtr->hudDimMarks = stageFadePtr->hudAmmoMarks;
         }
     }
     if (gameDisplayState->f39E == 0) {
-        prim = appendHudInstruments(&stageFadePtr->fC, ot, prim);
+        prim = appendHudInstruments(&stageFadePtr->hudFlags, ot, prim);
     }
     t = (s << 12) / 768;
     if (t > 0x1000) {
@@ -2023,14 +2023,14 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
     rect.x = (0x140 - rect.w) >> 1;
     k = inv << 1;
     prim = drawStageNoiseRect(ot, prim, &rect, k);
-    u = stageFadePtr->f0 << 6;
+    u = stageFadePtr->loadTicks << 6;
     if (u > 0x1000) {
         u = 0x1000;
     }
     k = (u32)((0x1000 - u) * 131) >> 4;
     k &= 0xFF00;
     prim = emitStageEdgeGradients(ot, prim, u, k, (k >> 1) & 0xFF00);
-    stageFadePtr->f38++;
+    stageFadePtr->drawFrames++;
     return prim;
 }
 
@@ -2112,15 +2112,15 @@ u_long *drawStageZoom(u_long *ot, u_long *prim)
     DVECTOR *scale;
 
     zoom = stageZoom;
-    if (stageFadePtr->f6 == 1)
-        fade = stageFadePtr->f2;
+    if (stageFadePtr->readPhase == 1)
+        fade = stageFadePtr->readProgress;
     else
-        fade = (stageFadePtr->f6 == 2) << 12;
+        fade = (stageFadePtr->readPhase == 2) << 12;
     if (fade > 0x1000)
         fade = 0x1000;
     remaining = 0x1000 - fade;
     prim = drawStageTitle(ot, prim);
-    idx = stageFadePtr->f38;
+    idx = stageFadePtr->drawFrames;
     if (idx < 0)
         idx = 0;
     if (idx > 16)
@@ -2133,7 +2133,7 @@ u_long *drawStageZoom(u_long *ot, u_long *prim)
     rect.x = (320 - w) >> 1;
     rect.y = (240 - h) >> 1;
     prim = drawStageNoiseRect(ot, prim, &rect, remaining * 2);
-    stageFadePtr->f38 = stageFadePtr->f38 + 1;
+    stageFadePtr->drawFrames = stageFadePtr->drawFrames + 1;
     return prim;
 }
 
@@ -2143,7 +2143,7 @@ void initStageLoadDisplay(void)
     int c;
 
     stageFadePtr->f5 = 0;
-    c = stageFadePtr->f4;
+    c = stageFadePtr->loadDisplayMode;
     switch (c) {
     case 0:
         initStageFade();
@@ -2161,7 +2161,7 @@ void initStageLoadDisplay(void)
 
 void drawStageLoadDisplay(void)
 {
-    switch (stageFadePtr->f4) {
+    switch (stageFadePtr->loadDisplayMode) {
     case 0:
         gameDisplayState->f14 = drawStageHudFade(gameDisplayState->f8, gameDisplayState->f14);
         break;
@@ -2174,11 +2174,11 @@ void drawStageLoadDisplay(void)
     }
 }
 
-static s32 D_800BCED0;
-static s32 D_800BCED4;
+static s32 missionExitTick;
+static s32 missionBlendTick;
 static s32 displayMessageFrame;
-u8 D_800BCEDC;
-u8 D_800BCEDD;
+u8 missionBlendStarted;
+u8 transitionBlendStep;
 void resetPlayerFlightAtPose(Unk80071770 *);
 void updateMissionEvents(void);
 void setZeroGravityFlightControl(void);
@@ -2320,28 +2320,28 @@ s32 updateMissionScene(void)
                         enterWeaponInhibitedFlight();
                     }
                 }
-                D_800BCEDC = 0;
+                missionBlendStarted = 0;
             }
             if (gameDisplayState->missionSlot == 6) {
-                D_800BCED4 = 0x3C;
+                missionBlendTick = 0x3C;
                 displayMessageFrame = 0;
-                D_800BCED0 = 0x5A;
+                missionExitTick = 0x5A;
             } else {
                 displayMessageFrame = 0x3C;
-                D_800BCED4 = 0xB4;
-                D_800BCED0 = 0xD2;
+                missionBlendTick = 0xB4;
+                missionExitTick = 0xD2;
             }
             if (stageScene->sceneTicks == displayMessageFrame) {
                 selectDisplayMessage(n);
             }
-            if (stageScene->sceneTicks >= D_800BCED4 && D_800BCEDC == 0 && getRadioCueState() == 0) {
+            if (stageScene->sceneTicks >= missionBlendTick && missionBlendStarted == 0 && getRadioCueState() == 0) {
                 missionPhaseState->blendMode = 2;
                 missionPhaseState->blendActive = 1;
-                D_800BCEDC = 1;
+                missionBlendStarted = 1;
                 missionPhaseState->blendDuration = 0x1E;
                 missionPhaseState->blendFrame = 0;
             }
-            if (stageScene->sceneTicks >= D_800BCED0 && D_800BCEDC == 1 && getRadioCueState() == 0 && missionPhaseState->blendActive == 0) {
+            if (stageScene->sceneTicks >= missionExitTick && missionBlendStarted == 1 && getRadioCueState() == 0 && missionPhaseState->blendActive == 0) {
                 if (missionPhaseState->route == 0) {
                     resetTrackedSounds();
                 } else {
@@ -2357,27 +2357,27 @@ s32 updateMissionScene(void)
                     n = gameDisplayState->missionSlot;
                     enterWeaponInhibitedFlight();
                     if (n == 6 && (missionPhaseState->pendingFlags & 2)) {
-                        D_800BCED4 = 0;
-                        D_800BCED0 = 0x1E;
+                        missionBlendTick = 0;
+                        missionExitTick = 0x1E;
                     } else if (n == 0x17) {
-                        D_800BCED4 = 0x78;
-                        D_800BCED0 = 0x96;
+                        missionBlendTick = 0x78;
+                        missionExitTick = 0x96;
                     } else {
-                        D_800BCED4 = 0x3C;
-                        D_800BCED0 = 0x5A;
+                        missionBlendTick = 0x3C;
+                        missionExitTick = 0x5A;
                     }
                 } else {
-                    D_800BCED4 = -1;
-                    D_800BCED0 = 0x5A;
+                    missionBlendTick = -1;
+                    missionExitTick = 0x5A;
                 }
             }
-            if (stageScene->sceneTicks == D_800BCED4) {
+            if (stageScene->sceneTicks == missionBlendTick) {
                 missionPhaseState->blendMode = 2;
                 missionPhaseState->blendActive = 1;
                 missionPhaseState->blendDuration = 0x1E;
                 missionPhaseState->blendFrame = 0;
             }
-            if (stageScene->sceneTicks >= D_800BCED0 && getRadioCueState() == 0 && missionPhaseState->blendActive == 0) {
+            if (stageScene->sceneTicks >= missionExitTick && getRadioCueState() == 0 && missionPhaseState->blendActive == 0) {
                 if (missionPhaseState->route == 0) {
                     resetTrackedSounds();
                 } else {
@@ -2409,7 +2409,7 @@ s32 updateMissionScene(void)
     } else if (mode & 0x200000) {
     } else if (mode & 0x100000) {
         if (stageScene->sceneTicks == 0) {
-            D_800BCEDD = 0;
+            transitionBlendStep = 0;
             if (gameDisplayState->missionSlot == 6) {
                 pose.f0.vx = 0xC7C00000;
                 pose.f0.vy = 0xFF448000;
@@ -2434,17 +2434,17 @@ s32 updateMissionScene(void)
         if (stageScene->sceneTicks == 0x1E) {
             queueRadioCue(missionPhaseState->transitionCue, 0);
         }
-        if (D_800BCEDD == 0 && stageScene->sceneTicks > 0x96 && getRadioCueState() == 0) {
-            D_800BCEDD = 1;
+        if (transitionBlendStep == 0 && stageScene->sceneTicks > 0x96 && getRadioCueState() == 0) {
+            transitionBlendStep = 1;
         }
-        if (D_800BCEDD == 1) {
+        if (transitionBlendStep == 1) {
             missionPhaseState->blendMode = 2;
             missionPhaseState->blendActive = 1;
-            D_800BCEDD = 2;
+            transitionBlendStep = 2;
             missionPhaseState->blendDuration = 0x1E;
             missionPhaseState->blendFrame = 0;
         }
-        if (D_800BCEDD == 2 && missionPhaseState->blendActive == 0) {
+        if (transitionBlendStep == 2 && missionPhaseState->blendActive == 0) {
             dispatchNextMissionScene();
             resetFlightSounds();
         }

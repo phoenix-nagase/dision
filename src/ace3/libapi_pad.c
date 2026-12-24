@@ -19,7 +19,7 @@ int handlePadPatchVBlank(void);   /* _Pad1 */
 extern volatile unsigned int *padPatchIrqRegs;   /* isvsync_intr_regs */
 extern volatile unsigned short *padPatchSerialRegs;   /* pad1_port_regs */
 extern int padInitFlag;   /* pad_init_flag */
-extern void *D_800CBFB8;   /* link at the head of the pad patch interrupt record */
+extern void *padPatchRecordLink;   /* link at the head of the pad patch interrupt record */
 
 void SetInitPadFlag(int value) {
     padInitFlag = value;
@@ -78,7 +78,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libapi_pad", func_800AFA4C);
 /* RemovePatchPad */
 int dequeuePadPatchInterrupt(void) {
     EnterCriticalSection();
-    SysDeqIntRP(1, &D_800CBFB8);
+    SysDeqIntRP(1, &padPatchRecordLink);
     ExitCriticalSection();
     return 1;
 }

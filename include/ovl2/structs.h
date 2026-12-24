@@ -628,13 +628,13 @@ typedef struct {
 
 /* Record detailPageState points to (a menu list: index bytes at 2 and 3, a count byte at 4, the primitive buffer at 0x200, a byte table at 0x204, counts at 0x254). */
 typedef struct {
-    u8 f0, f1, f2, f3, f4;
+    u8 step, listChoice, listPage, listRow, detailPage;
     char pad5[0x200 - 5];
-    char *f200;
-    u8 f204[0x50];
-    int f254;
+    char *stripBuffer;
+    u8 detailIds[0x50];
+    int listCount;
     int f258;
-    int f25C;
+    int scriptIndicator;
 } DetailPageState;
 
 /* Page-specific bytes indexed by the draw commands. */

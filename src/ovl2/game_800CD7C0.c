@@ -650,22 +650,22 @@ void dispatchMenuChoiceAndLoad(void) {
 
 void uploadSelectedDetailLabel(int a, int b)
 {
-    uploadMenuTimAt(OVL2_GS->f1D4[detailPageState->f204[b + (a << 2)]], 0x3C0, 0x154, 0x180, 6);
+    uploadMenuTimAt(OVL2_GS->f1D4[detailPageState->detailIds[b + (a << 2)]], 0x3C0, 0x154, 0x180, 6);
 }
 
 void uploadDetailListLabels(int pg)
 {
     int i, n, q;
 
-    q = detailPageState->f254 / 4;
+    q = detailPageState->listCount / 4;
     n = 4;
     if (pg >= q) {
-        n = detailPageState->f254 - q * 4;
+        n = detailPageState->listCount - q * 4;
     }
 
     for (i = 0; i < n; i++) {
-        if (i + pg * 4 < detailPageState->f254) {
-            uploadMenuTimAt(OVL2_GS->f1D4[detailPageState->f204[i + pg * 4]], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
+        if (i + pg * 4 < detailPageState->listCount) {
+            uploadMenuTimAt(OVL2_GS->f1D4[detailPageState->detailIds[i + pg * 4]], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
         }
     }
 }
@@ -675,16 +675,16 @@ void uploadDetailListSelection(int a)
     int i;
     u8 c;
 
-    i = a + (detailPageState->f2 << 2);
-    if (i < detailPageState->f254) {
-        c = detailPageState->f204[i];
+    i = a + (detailPageState->listPage << 2);
+    if (i < detailPageState->listCount) {
+        c = detailPageState->detailIds[i];
         uploadMenuTimAt(OVL2_GS->f1DC[c], 0x3C0, 0x100, 0x300, 1);
     }
 }
 
 void resetDetailPage(void)
 {
-    detailPageState->f4 = 0;
+    detailPageState->detailPage = 0;
 }
 
 void drawDetailPageStrips(void)
@@ -694,7 +694,7 @@ void drawDetailPageStrips(void)
     DR_MODE *d;
 
     for (i = 0; i < 11; i++) {
-        p = (SPRT *)(detailPageState->f200 + i * 0x14);
+        p = (SPRT *)(detailPageState->stripBuffer + i * 0x14);
         setSprt(p);
         p->x0 = 0x65;
         p->w = 0x90;
@@ -705,11 +705,11 @@ void drawDetailPageStrips(void)
         p->v0 = i * 0x12;
         p->y0 = i * 0x18 + 0x78;
         p->h = 0x12;
-        p->clut = ((detailPageState->f4 + 0xD2) << 6) | 0x3F;
+        p->clut = ((detailPageState->detailPage + 0xD2) << 6) | 0x3F;
         addPrim(OVL2_GS->activeOrderingTable, p);
     }
-    d = (DR_MODE *)(detailPageState->f200 + 0xF0);
-    SetDrawMode(d, 0, 0, ((((detailPageState->f4 >> 1) << 6) + 0x280) & 0x3FF) >> 6 | 0x10, 0);
+    d = (DR_MODE *)(detailPageState->stripBuffer + 0xF0);
+    SetDrawMode(d, 0, 0, ((((detailPageState->detailPage >> 1) << 6) + 0x280) & 0x3FF) >> 6 | 0x10, 0);
     addPrim(OVL2_GS->activeOrderingTable, d);
 }
 
@@ -719,8 +719,8 @@ void showDetailList(void)
     int i;
 
     c = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
-    detailPageState->f0 = 1;
-    uploadDetailListLabels(detailPageState->f2);
+    detailPageState->step = 1;
+    uploadDetailListLabels(detailPageState->listPage);
     OVL2_DC0->selection->f2 = 0;
     OVL2_DC0->selection->f32 = 0;
     OVL2_DC0->selection->f33 = 0;
@@ -728,8 +728,8 @@ void showDetailList(void)
     setDrawSelectionByte(0x31, 0);
     pageArrowFrames = 0;
     for (i = 0; i < 4; i++) {
-        if (i < detailPageState->f254) {
-            *(i + OVL2_DC0->selection->f35) = c[detailPageState->f204[i]];
+        if (i < detailPageState->listCount) {
+            *(i + OVL2_DC0->selection->f35) = c[detailPageState->detailIds[i]];
             *(i + OVL2_DC0->selection->listRowKinds) = 1;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
@@ -747,9 +747,9 @@ void updateDetailListSelection(void)
 
     if (pageArrowFrames == 0) {
         flags = 0;
-        if (detailPageState->f2 < (detailPageState->f254 - 1) / 4)
+        if (detailPageState->listPage < (detailPageState->listCount - 1) / 4)
             flags = 2;
-        if (detailPageState->f2 != 0)
+        if (detailPageState->listPage != 0)
             flags |= 1;
         setDrawSelectionByte(0x31, flags);
         OVL2_DC0->selection->f33 = 0;
@@ -757,54 +757,54 @@ void updateDetailListSelection(void)
         pageArrowFrames--;
     }
     if (OVL2_CX->pressedOrRepeat & 2) {
-        if (detailPageState->f3 + (detailPageState->f2 << 2) < detailPageState->f254 - 1) {
-            if (detailPageState->f3 < 3) {
-                detailPageState->f3++;
+        if (detailPageState->listRow + (detailPageState->listPage << 2) < detailPageState->listCount - 1) {
+            if (detailPageState->listRow < 3) {
+                detailPageState->listRow++;
                 playGameSample(0x3D);
             } else {
-                detailPageState->f3 = 0;
-                detailPageState->f2++;
-                uploadDetailListLabels(detailPageState->f2);
+                detailPageState->listRow = 0;
+                detailPageState->listPage++;
+                uploadDetailListLabels(detailPageState->listPage);
                 OVL2_DC0->selection->f33 = 2;
                 pageArrowFrames = 0xC;
                 playGameSample(0x3D);
             }
-            uploadDetailListSelection(detailPageState->f3);
+            uploadDetailListSelection(detailPageState->listRow);
         }
     }
     if (OVL2_CX->pressedOrRepeat & 1) {
-        if (detailPageState->f3 != 0) {
-            detailPageState->f3--;
+        if (detailPageState->listRow != 0) {
+            detailPageState->listRow--;
             playGameSample(0x3D);
-            uploadDetailListSelection(detailPageState->f3);
-        } else if (detailPageState->f2 != 0) {
-            detailPageState->f3 = 3;
-            detailPageState->f2--;
-            uploadDetailListLabels(detailPageState->f2);
+            uploadDetailListSelection(detailPageState->listRow);
+        } else if (detailPageState->listPage != 0) {
+            detailPageState->listRow = 3;
+            detailPageState->listPage--;
+            uploadDetailListLabels(detailPageState->listPage);
             OVL2_DC0->selection->f33 = 1;
             pageArrowFrames = 0xC;
             playGameSample(0x3D);
-            uploadDetailListSelection(detailPageState->f3);
+            uploadDetailListSelection(detailPageState->listRow);
         }
     }
     if (OVL2_CX->pressedOrRepeat & 0x200) {
-        if (detailPageState->f2 < (detailPageState->f254 - 1) / 4) {
-            detailPageState->f2++;
-            if (detailPageState->f3 + (detailPageState->f2 << 2) >= detailPageState->f254)
-                detailPageState->f3 = (detailPageState->f254 - 1) % 4;
+        if (detailPageState->listPage < (detailPageState->listCount - 1) / 4) {
+            detailPageState->listPage++;
+            if (detailPageState->listRow + (detailPageState->listPage << 2) >= detailPageState->listCount)
+                detailPageState->listRow = (detailPageState->listCount - 1) % 4;
             playGameSample(0x3D);
-            uploadDetailListLabels(detailPageState->f2);
-            uploadDetailListSelection(detailPageState->f3);
+            uploadDetailListLabels(detailPageState->listPage);
+            uploadDetailListSelection(detailPageState->listRow);
             OVL2_DC0->selection->f33 = 2;
             pageArrowFrames = 0xC;
         }
     }
     if (OVL2_CX->pressedOrRepeat & 0x100) {
-        if (detailPageState->f2 != 0) {
-            detailPageState->f2--;
+        if (detailPageState->listPage != 0) {
+            detailPageState->listPage--;
             playGameSample(0x3D);
-            uploadDetailListLabels(detailPageState->f2);
-            uploadDetailListSelection(detailPageState->f3);
+            uploadDetailListLabels(detailPageState->listPage);
+            uploadDetailListSelection(detailPageState->listRow);
             OVL2_DC0->selection->f33 = 1;
             pageArrowFrames = 0xC;
         }
@@ -812,23 +812,23 @@ void updateDetailListSelection(void)
     if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
         playGameSample(0x3C);
         resetDetailPage();
-        detailPageState->f0 = 2;
-        detailPageState->f1 = 0;
-        displayScene->f60 = detailResourceIds[detailPageState->f204[detailPageState->f3 + (detailPageState->f2 << 2)]];
+        detailPageState->step = 2;
+        detailPageState->listChoice = 0;
+        displayScene->f60 = detailResourceIds[detailPageState->detailIds[detailPageState->listRow + (detailPageState->listPage << 2)]];
         r = (int)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
         OVL2_CX->assetReadPending = 1;
         enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
     }
     if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         playGameSample(0x3B);
-        detailPageState->f0 = 2;
-        detailPageState->f1 = 1;
+        detailPageState->step = 2;
+        detailPageState->listChoice = 1;
     }
     seen = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
-    OVL2_DC0->selection->f34 = detailPageState->f3;
+    OVL2_DC0->selection->f34 = detailPageState->listRow;
     for (i = 0; i < 4; i++) {
-        if (i + (detailPageState->f2 << 2) < detailPageState->f254) {
-            *(i + OVL2_DC0->selection->f35) = seen[detailPageState->f204[i + (detailPageState->f2 << 2)]];
+        if (i + (detailPageState->listPage << 2) < detailPageState->listCount) {
+            *(i + OVL2_DC0->selection->f35) = seen[detailPageState->detailIds[i + (detailPageState->listPage << 2)]];
             *(i + OVL2_DC0->selection->listRowKinds) = 1;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
@@ -839,14 +839,14 @@ void updateDetailListSelection(void)
 
 void applyDetailListChoice(void)
 {
-    if (detailPageState->f1 == 0) {
-        detailPageState->f0 = 3;
+    if (detailPageState->listChoice == 0) {
+        detailPageState->step = 3;
         resetDrawSlotOffset(0, 4);
         setMenuRamp(0xB, 1, 0, 0x19);
         setActiveDrawSlotMask(0, 0x4011);
-        uploadSelectedDetailLabel(detailPageState->f2, detailPageState->f3);
+        uploadSelectedDetailLabel(detailPageState->listPage, detailPageState->listRow);
         OVL2_DC0->selection->f3 = 0;
-    } else if (detailPageState->f1 == 1) {
+    } else if (detailPageState->listChoice == 1) {
         setActiveDrawSlotMask(0, 3);
         OVL2_GS->menuBank = 0;
         OVL2_GS->menuPhase = 0;
@@ -861,9 +861,9 @@ void finishSelectedDetailLoad(void)
     DetailPageState *p = detailPageState;
     u8 *seen = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
 
-    seen[p->f204[p->f2 * 4 + p->f3]] = 2;
+    seen[p->detailIds[p->listPage * 4 + p->listRow]] = 2;
     setDrawSelectionByte(0x31, 0);
-    detailPageState->f25C = 0;
+    detailPageState->scriptIndicator = 0;
     if (OVL2_CX->assetReadPending == 0) {
         q = (int *)relocateOffsetList((void *)displayScene->f60);
         uploadMenuTimBundle(q[0]);
@@ -873,11 +873,11 @@ void finishSelectedDetailLoad(void)
         OVL2_DC0->selection->f2 = 0;
         setMenuRamp(3, 0, 0, 0);
         setMenuRamp(4, 0, 0, 0);
-        detailPageState->f0 = 4;
+        detailPageState->step = 4;
     }
 }
 
-#define SELECTED_DETAIL (detailPageState->f204[detailPageState->f2 * 4 + detailPageState->f3])
+#define SELECTED_DETAIL (detailPageState->detailIds[detailPageState->listPage * 4 + detailPageState->listRow])
 
 void stepMenuDetail(void)
 {
@@ -887,45 +887,45 @@ void stepMenuDetail(void)
 
     index = SELECTED_DETAIL;
     OVL2_DC0->selection->f33 = 0;
-    flags = (detailPageState->f4 < last) << 1;
-    if (detailPageState->f4 != 0)
+    flags = (detailPageState->detailPage < last) << 1;
+    if (detailPageState->detailPage != 0)
         flags |= 1;
     setDrawSelectionByte(0x31, flags);
     if (menuDetails[index].count != 0) {
         drawDetailPageStrips();
-        if ((OVL2_CX->pressed & 2) && detailPageState->f4 < last) {
+        if ((OVL2_CX->pressed & 2) && detailPageState->detailPage < last) {
             detailPageState->f258 = 1;
             OVL2_DC0->selection->f33 = 2;
             playGameSample(0x3D);
-            detailPageState->f4++;
+            detailPageState->detailPage++;
             OVL2_DC0->selection->f33 = 2;
         }
-        if ((OVL2_CX->pressed & 1) && detailPageState->f4 != 0) {
+        if ((OVL2_CX->pressed & 1) && detailPageState->detailPage != 0) {
             detailPageState->f258 = 2;
             OVL2_DC0->selection->f33 = 1;
             playGameSample(0x3D);
-            detailPageState->f4--;
+            detailPageState->detailPage--;
             OVL2_DC0->selection->f33 = 1;
         }
         if (getMenuRampState(5) == 0)
             setMenuRamp(5, 1, 0, 10);
-        OVL2_DC0->selection->f1 = menuDetails[index].flags[detailPageState->f4 * 2];
-        if (menuDetails[index].flags[detailPageState->f4 * 2] && getMenuRampState(3) == 0) {
+        OVL2_DC0->selection->f1 = menuDetails[index].flags[detailPageState->detailPage * 2];
+        if (menuDetails[index].flags[detailPageState->detailPage * 2] && getMenuRampState(3) == 0) {
             setMenuRamp(3, 1, 0, 10);
-            detailPageState->f25C = 1;
+            detailPageState->scriptIndicator = 1;
         }
-        OVL2_DC0->selection->f2 = menuDetails[index].flags[detailPageState->f4 * 2 + 1];
-        if (menuDetails[index].flags[detailPageState->f4 * 2 + 1] && getMenuRampState(4) == 0) {
+        OVL2_DC0->selection->f2 = menuDetails[index].flags[detailPageState->detailPage * 2 + 1];
+        if (menuDetails[index].flags[detailPageState->detailPage * 2 + 1] && getMenuRampState(4) == 0) {
             setMenuRamp(4, 1, 0, 10);
-            detailPageState->f25C = 2;
+            detailPageState->scriptIndicator = 2;
         }
-        OVL2_DC0->selection->f3 = detailPageState->f25C;
+        OVL2_DC0->selection->f3 = detailPageState->scriptIndicator;
     } else {
         OVL2_DC0->selection->f3 = 3;
     }
     if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         playGameSample(0x3B);
-        detailPageState->f0 = 5;
+        detailPageState->step = 5;
     }
 }
 
@@ -933,7 +933,7 @@ void stepMenuDetail(void)
 
 void closeDetailPage(void)
 {
-    detailPageState->f0 = 0;
+    detailPageState->step = 0;
     resetDrawSlotOffset(0, 3);
     setActiveDrawSlotMask(0, 0xB);
     setMenuRamp(5, 0, 0, 0);
@@ -954,31 +954,31 @@ void initDetailMenu(void)
         OVL2_GS->f270 = 0;
         d = (DetailPageState *)allocResidentBytes(0x260);
         detailPageState = d;
-        detailPageState->f0 = 0;
-        detailPageState->f1 = 0;
-        detailPageState->f3 = 0;
-        detailPageState->f2 = 0;
+        detailPageState->step = 0;
+        detailPageState->listChoice = 0;
+        detailPageState->listRow = 0;
+        detailPageState->listPage = 0;
         OVL2_GS->menuPhase = 1;
         OVL2_DC0->selection->f5 = 0;
         resetDrawSlotOffset(0, 3);
         setActiveDrawSlotMask(0, 0xB);
-        detailPageState->f254 = 0;
+        detailPageState->listCount = 0;
         /* Retail scans 79 slots even though only 62 have detail records. */
         for (i = 0; i < 0x4F; i++) {
-            detailPageState->f204[i] = 0;
+            detailPageState->detailIds[i] = 0;
             if (c[i] != 0) {
-                detailPageState->f204[detailPageState->f254] = i;
-                detailPageState->f254++;
+                detailPageState->detailIds[detailPageState->listCount] = i;
+                detailPageState->listCount++;
             }
         }
-        uploadDetailListLabels(detailPageState->f2);
-        uploadDetailListSelection(detailPageState->f3);
+        uploadDetailListLabels(detailPageState->listPage);
+        uploadDetailListSelection(detailPageState->listRow);
         OVL2_DC0->selection->f32 = 0;
         OVL2_DC0->selection->f33 = 0;
         OVL2_DC0->selection->f34 = 0;
         for (i = 0; i < 4; i++) {
-            if (i < detailPageState->f254) {
-                *(i + OVL2_DC0->selection->f35) = c[detailPageState->f204[i]];
+            if (i < detailPageState->listCount) {
+                *(i + OVL2_DC0->selection->f35) = c[detailPageState->detailIds[i]];
                 *(i + OVL2_DC0->selection->listRowKinds) = 1;
             } else {
                 *(i + OVL2_DC0->selection->f35) = 0;
@@ -990,8 +990,8 @@ void initDetailMenu(void)
 
 void dispatchDetailMenuStep(void)
 {
-    detailPageState->f200 = (char *)detailPageState + (OVL2_CX->displayBufferIndex * 252 + 8);
-    detailListSteps[detailPageState->f0]();
+    detailPageState->stripBuffer = (char *)detailPageState + (OVL2_CX->displayBufferIndex * 252 + 8);
+    detailListSteps[detailPageState->step]();
 }
 
 void func_800D0828(void) {

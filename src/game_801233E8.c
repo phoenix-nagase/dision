@@ -108,8 +108,8 @@ _Static_assert(sizeof(BootTask) == 0x14, "callback stride");
 #endif
 
 /* main passes this same storage to both display setup and the task loop. */
-static BootState D_801957F0;
-static BootTask D_801C4EE0[1000];
+static BootState bootState;
+static BootTask bootTasks[1000];
 
 extern CdlFILE bootFile;
 extern struct EXEC bootExec;
@@ -136,7 +136,7 @@ extern int SsUtKeyOffV(s16);
 
 int main(void)
 {
-    BootState *s = &D_801957F0;
+    BootState *s = &bootState;
     int i, result, j;
     BootPath path;
     u8 mode[8];
@@ -425,11 +425,11 @@ void clearBootTasks(void)
     int i;
 
     for (i = 0; i < 1000; i++) {
-        D_801C4EE0[i].update = 0;
-        D_801C4EE0[i].draw = 0;
-        D_801C4EE0[i].a0 = 0;
-        D_801C4EE0[i].a1 = 0;
-        D_801C4EE0[i].a2 = 0;
+        bootTasks[i].update = 0;
+        bootTasks[i].draw = 0;
+        bootTasks[i].a0 = 0;
+        bootTasks[i].a1 = 0;
+        bootTasks[i].a2 = 0;
     }
 }
 
@@ -438,7 +438,7 @@ void addBootTask(BootCallback update, BootCallback draw, int a0, int a1, int a2)
     BootTask *p;
     int i;
 
-    p = D_801C4EE0;
+    p = bootTasks;
     for (i = 0; i < 1000; p++, i++) {
         if (p->update != 0)
             continue;
@@ -458,7 +458,7 @@ void removeBootTask(BootCallback update, BootCallback draw, int a0, int a1, int 
     BootTask *p;
     int i;
 
-    p = D_801C4EE0;
+    p = bootTasks;
     i = 0;
     do {
         if (p->update == update && p->draw == draw &&
@@ -477,7 +477,7 @@ void removeBootTask(BootCallback update, BootCallback draw, int a0, int a1, int 
 
 void runBootUpdates(void)
 {
-    BootTask *p = D_801C4EE0;
+    BootTask *p = bootTasks;
     int i;
 
     for (i = 0; i < 1000; i++) {
@@ -529,7 +529,7 @@ void runBootUpdates(void)
 
 void runBootDraws(void)
 {
-    BootTask *p = D_801C4EE0;
+    BootTask *p = bootTasks;
     int i;
 
     for (i = 0; i < 1000; i++) {
