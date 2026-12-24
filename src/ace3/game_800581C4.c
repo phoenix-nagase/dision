@@ -20,7 +20,7 @@ _Static_assert(__builtin_offsetof(Unk80063E4C, dim) == 0x28, "HUD dim count");
 _Static_assert(sizeof(Unk8005E178) == 0x424, "HUD packet buffer");
 _Static_assert(sizeof(DrawParts) == 0xA0, "draw parts stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect stride");
-_Static_assert(__builtin_offsetof(ParticlePools, f1548) == 0x1548, "active effects");
+_Static_assert(__builtin_offsetof(ParticlePools, weaponProjectileMask) == 0x1548, "active effects");
 #endif
 
 void *movieDisplayState;

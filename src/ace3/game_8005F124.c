@@ -3865,11 +3865,11 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         }
         out++;
     }
-    mask = particlePools->f1548;
+    mask = particlePools->weaponProjectileMask;
     if (mask) {
         for (i = 0; i < 0x20; i++) {
             if (!(~mask & (1U << i))) {
-                e = &particlePools->fC8[i];
+                e = &particlePools->weaponProjectiles[i];
                 out->f4 = 1;
                 if (e->modelSelector) {
                     out->f0 = e->modelSelector + 0x17;

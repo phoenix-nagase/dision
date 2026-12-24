@@ -162,19 +162,19 @@ typedef struct {
 } ParticleRequest;
 
 typedef struct {
-    s32 f0;
-    u32 f4;
+    s32 projectileTargetMaskLo;
+    u32 projectileTargetMaskHi;
     u8 slots[64];
     u8 users[64];
     u8 owners[64];
-    Unk800BD080_C8 fC8[32];
-    u32 f1548;
+    Unk800BD080_C8 weaponProjectiles[32];
+    u32 weaponProjectileMask;
     s32 requestCount;
     ParticleRequest requests[8];
-    Unk800BD080_15D0 f15D0[128];
-    u32 f33D0[4];
-    u32 f33E0;
-    Unk800BD080_33E4 f33E4[32];
+    Unk800BD080_15D0 gunShots[128];
+    u32 gunShotMasks[4];
+    u32 delayedEffectMask;
+    Unk800BD080_33E4 delayedEffects[32];
 } ParticlePools;
 
 
@@ -612,9 +612,9 @@ typedef struct {
 
 /* Three pools with a mask of the slots in use and of those taken since the last clear. */
 typedef struct {
-    s32 f0[3];
-    Unk800BCF90_60C fC[3][32];
-    s32 fA8C[3];
+    s32 activeMasks[3];
+    Unk800BCF90_60C slots[3][32];
+    s32 movieFrameMasks[3];
 } Unk800BCF90_600;
 
 typedef struct { u8 data[20]; } EffectParams;
@@ -700,12 +700,12 @@ typedef struct {
     SVECTOR flareDirection;
     SVECTOR flareCorners[4];
     SVECTOR flareDirectionQ12;
-    Unk800BCF90_600 f600;
+    Unk800BCF90_600 pointPool;
     s32 particleMasks[10];
     Unk800BCF90_1098 particles[10][32];
-    s32 f33C0;
+    s32 burstMask;
     Unk800BCF90_33C0 bursts[32];
-    s32 f36C4;
+    s32 callbackMask;
     Unk800BCF90_36C4 callbacks[32];
     GunEffect gun;
     s32 lineMasks;
@@ -1626,10 +1626,10 @@ _Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect slot stride");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, positionX) == 0x1C, "effect position");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, fA0) == 0xA0, "delay divisor");
-_Static_assert(__builtin_offsetof(ParticlePools, f33E4) == 0x33E4, "delayed effects");
+_Static_assert(__builtin_offsetof(ParticlePools, delayedEffects) == 0x33E4, "delayed effects");
 _Static_assert(__builtin_offsetof(ParticlePools, requestCount) == 0x154C, "request count");
 _Static_assert(__builtin_offsetof(ParticlePools, requests) == 0x1550, "launch queue");
-_Static_assert(__builtin_offsetof(ParticlePools, f15D0) == 0x15D0, "particle pool");
+_Static_assert(__builtin_offsetof(ParticlePools, gunShots) == 0x15D0, "particle pool");
 _Static_assert(sizeof(ParticlePools) == 0x3564, "effects allocation");
 _Static_assert(sizeof(Unk800BCF90_36C4) == 20, "callback slot");
 _Static_assert(sizeof(ChannelMap) == 16, "channel map");
