@@ -2377,7 +2377,7 @@ void func_8006CB10(void)
     func_8006C9B8();
 }
 
-s32 func_8006CB30(void)
+s32 getPlayerControlFlags(void)
 {
     return D_800BD094->f0;
 }

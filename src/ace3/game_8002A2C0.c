@@ -1523,7 +1523,7 @@ int func_8002CC44(int id, int x, int y)
     return 0;
 }
 
-s32 func_8002CD24(void)
+s32 updateInputSpriteSlots(void)
 {
     u8 flags;
     u8 *q;
@@ -1691,7 +1691,7 @@ u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
         }
         D_800BCE90 = v;
     }
-    func_8002CD24();
+    updateInputSpriteSlots();
     m = D_800BCE88->f0;
     if (m < 2 || m == 7 || m == 10 || m == 9) {
         if (D_800BCE60->f39C != 1) {
@@ -1710,7 +1710,7 @@ u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
     }
 }
 
-s32 func_8002D544(void)
+s32 hasHeldInputSprites(void)
 {
     return (D_800BCE88->input.word & 0xFFFFFF) != 0;
 }
@@ -1983,7 +1983,7 @@ int func_8002DD38(void)
     return 0xFF;
 }
 
-int func_8002DD7C(int a0)
+int getGameVoiceState(int a0)
 {
     if (a0 == 0xFF)
         return 0xFF;
@@ -2006,7 +2006,7 @@ void func_8002DDE0(void)
     int i;
 
     for (i = 0; i < 0x18; i++)
-        func_8002E5B4(i);
+        releaseGameVoice(i);
 
     SpuSetKey(0, 0xFFFFFF);
 }
@@ -2145,7 +2145,7 @@ void func_8002E0D0(s32 idx)
 /* The per-frame voice update: sets the volumes for the current mode, keys on
  * the voices flagged 1, steps each level toward its target, reads the key
  * status back to age or release voices, then keys off the ones flagged 2. */
-void func_8002E1F4(void)
+void updateGameVoices(void)
 {
     void func_8002F1E0(void);
     void func_8002F2CC(void);
@@ -2214,7 +2214,7 @@ void func_8002E1F4(void)
     }
     for (i = 0; i < 24; i++) {
         if (gameVoices[i].flags & 4) {
-            func_8002E5B4(i);
+            releaseGameVoice(i);
         }
     }
     keys = 0;
@@ -2250,7 +2250,7 @@ int initGameVoice(int sample, int idx)
     return idx;
 }
 
-int func_8002E5B4(int idx)
+int releaseGameVoice(int idx)
 {
     GameVoice *p;
 
@@ -3960,7 +3960,7 @@ int func_80031E08(int value)
 
 void initMissionPhaseState(void);
 
-void func_80031E64(s32 step)
+void enterMissionPhase(s32 step)
 {
     runMissionScript(D_800BCEAC->phaseEntryScripts[step]);
     initMissionPhaseState();
@@ -4007,7 +4007,7 @@ void func_80031F64(s32 index)
 void func_80031FA0(void) {
 }
 
-void func_80031FA8(s32 index)
+void runMissionPhaseExitScript(s32 index)
 {
     runMissionScript(D_800BCEAC->phaseExitScripts[index]);
 }
@@ -4039,7 +4039,7 @@ void func_80032078(void) {
 /* Scene command returned when each state ends. */
 extern s32 stateSceneResults[15];
 
-s32 func_80032080(s32 next, s32 arg)
+s32 handleMissionSceneChange(s32 next, s32 arg)
 {
     s32 state = D_800BCE54->f4;
     s32 step = D_800BCE54->f8;
@@ -4061,7 +4061,7 @@ s32 func_80032080(s32 next, s32 arg)
         func_80031FA0();
     }
     if (state == 2) {
-        func_80031E64(step);
+        enterMissionPhase(step);
     }
     if (state == 0x10) {
         func_80031EA4(step);
@@ -4076,7 +4076,7 @@ s32 func_80032080(s32 next, s32 arg)
         func_80031F64(step);
     }
     if (state == 8) {
-        func_80031FA8(arg);
+        runMissionPhaseExitScript(arg);
     }
     if (state == 0x40) {
         runMovieExitScript(arg);

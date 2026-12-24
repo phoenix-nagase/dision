@@ -36,7 +36,7 @@ static const PlayerAircraftIds playerAircraftIds = {{
     30,  4,  6, 16, 20, 22, 23,  0
 }};
 
-void func_80032518(int a0)
+void configureStageBounds(int a0)
 {
     int *r = (int *)D_800BCE54->f28;
 
@@ -135,8 +135,8 @@ void func_80084A6C(void);
 void allocateParticlePools(void);
 void initPlayerAircraft(Unk800BCE4C *arg0);
 void func_800324AC(u32 arg0);
-s32 func_80032080(s32 next, s32 arg);
-void func_80032518(int a0);
+s32 handleMissionSceneChange(s32 next, s32 arg);
+void configureStageBounds(int a0);
 
 /* The stage header the stage block starts with, as far as the camera setup reads it. */
 typedef struct {
@@ -404,7 +404,7 @@ int func_80032754(void)
         o->f4C = 0x36;
     }
     func_80035740(1);
-    func_80032518(D_800BCE60->f38C);
+    configureStageBounds(D_800BCE60->f38C);
     CAM->f2B8 = func_80027478(0);
     if (D_800BCE60->f3A5 != 0) {
         func_800324AC(CAM->f2B8);
@@ -415,7 +415,7 @@ int func_80032754(void)
     }
     CAM->f4 = SYS->f70;
     CAM->f8 = SYS->f74;
-    return func_80032080(0, 0);
+    return handleMissionSceneChange(0, 0);
 }
 
 void requestSceneChange(s32 arg0, s32 arg1)
@@ -593,11 +593,11 @@ void func_8003342C(void)
 /* gameDisplay in game_800257E8.c owns both frames. */
 GameFrame *gameFrames;
 
-void func_8003346C(void)
+void drawStageEnvironment(void)
 {
     extern u_long *func_8005EDC8(u_long *, u_long *, char *, int);
     extern u_long *func_800957A4(u_long *ot, u_long *prim);
-    extern u_long *func_80097EB4(u_long *ot, u_long *prim);
+    extern u_long *drawRingSky(u_long *ot, u_long *prim);
     extern u_long *func_80098044(u_long *ot, u_long *prim);
     TerrainGrid grid;
     SVECTOR rot;
@@ -655,7 +655,7 @@ void func_8003346C(void)
             D_800BCE54->f14 = func_8009754C(&grid, ot, D_800BCE54->f14);
             break;
         case 3:
-            D_800BCE54->f14 = func_80097EB4(ot, D_800BCE54->f14);
+            D_800BCE54->f14 = drawRingSky(ot, D_800BCE54->f14);
             break;
         case 4:
             D_800BCE54->f14 = func_80098044(ot, D_800BCE54->f14);
@@ -837,7 +837,7 @@ void func_800339E0(StageSetup setup)
     func_80033324();
     func_800333D8();
     func_8003342C();
-    func_8003346C();
+    drawStageEnvironment();
     {
         Unk800BCE54 *s = D_800BCE54;
         u_long *q = s->f14;
@@ -884,13 +884,13 @@ int updateSceneTransition(void)
             q->f4 = D_800BCE50->f70;
             q->f8 = D_800BCE50->f74;
             q->fC = 0;
-            return func_80032080(previous, argument);
+            return handleMissionSceneChange(previous, argument);
         }
     }
     return 0;
 }
 
-int func_80033EF0(void)
+int stepMissionFlightScene(void)
 {
     D_800BCE54->f0 |= 2;
     func_800339E0(func_80032F3C);
@@ -1737,7 +1737,7 @@ int func_8003623C(void)
     bindReplayRing(relocateOffsetList(*relocateOffsetList((void *)D_800BCE50->f60)));
     D_800BCE54->f4 = 0x80;
     D_800BCE54->f8 = 0;
-    return func_80032080(0, 0);
+    return handleMissionSceneChange(0, 0);
 }
 
 u_long *queueFadeTile(u_long *ot, u_long *buf, int v)
@@ -2181,13 +2181,13 @@ u8 D_800BCEDC;
 u8 D_800BCEDD;
 void func_80072780(Unk80071770 *);
 void updateMissionEvents(void);
-void func_80076290(void);
-void func_800762B0(void);
+void setZeroGravityFlightControl(void);
+void setZeroGravityTransitionControl(void);
 void func_800762F0(int arg);
 int func_800304CC(void);
-void func_80042524(void);
+void resetPanelSelection(void);
 void func_8004596C(void);
-void func_80056234(s32 arg0, s32 arg1);
+void queueRadioCue(s32 arg0, s32 arg1);
 
 s32 updateMissionScene(void)
 {
@@ -2206,26 +2206,26 @@ s32 updateMissionScene(void)
         }
         if (D_800BCE54->fC == 0) {
             if (D_800BCE60->f38C == 0x2A) {
-                func_800762B0();
+                setZeroGravityTransitionControl();
             } else if (D_800BCE54->f8 == 0 && (D_800BCE60->f38C == 6 || D_800BCE60->f38C == 0xE || D_800BCE60->f38C == 0x2C)) {
                 func_800762F0(0);
             } else {
-                func_800762D0();
+                enterWeaponInhibitedFlight();
             }
             restorePlayerCameraMode();
         }
-        if (func_8006CB30() & 0x7000) {
+        if (getPlayerControlFlags() & 0x7000) {
             D_800BCEB4->route = 9;
             D_800BCEB4->pendingFlags = 5;
             requestSceneChange(8, 1);
             D_800BCE60->f0 |= 0x10000000;
-            func_80056518();
+            cancelRadioCues();
             func_8002C71C(0);
         } else if (D_800BCE54->fC > 0x3C && getRadioCueState() == 0) {
             if (D_800BCE60->f38C == 0x2A) {
-                func_80076290();
+                setZeroGravityFlightControl();
             } else {
-                func_80076274();
+                enterArmedFlight();
             }
             setPlayerCameraMode(D_800BCE60->f39F);
             requestSceneChange(4, D_800BCE54->f8);
@@ -2233,19 +2233,19 @@ s32 updateMissionScene(void)
             selectDisplayMessage(D_800BCEB0->f48[D_800BCE54->f8]);
         }
     } else if (mode & 4) {
-        if (func_8006CB30() & 0x7000) {
+        if (getPlayerControlFlags() & 0x7000) {
             D_800BCEB4->pendingFlags = 5;
             D_800BCEB4->route = 9;
             requestSceneChange(8, 1);
             D_800BCE60->f0 |= 0x10000000;
-            func_80056518();
+            cancelRadioCues();
             func_8002C71C(0);
         } else if (D_800BCEB4->phaseFrame == D_800BCEB0->f24[D_800BCE54->f8]) {
             D_800BCEB4->pendingFlags = 5;
             D_800BCEB4->route = 9;
             requestSceneChange(8, 4);
             D_800BCE60->f0 |= 0x10000000;
-            func_80056518();
+            cancelRadioCues();
             func_8002C71C(0);
         } else if (o->f8.vx < D_800BCEB0->f10 || D_800BCEB0->f14 < o->f8.vx || o->f8.vz < D_800BCEB0->f18 || D_800BCEB0->f1C < o->f8.vz
                    || (D_800BCE60->f38C == 0x3A && o->f8.vy > -0x300000)
@@ -2255,14 +2255,14 @@ s32 updateMissionScene(void)
                 D_800BCEB4->route = 9;
                 requestSceneChange(8, 8);
                 D_800BCE60->f0 |= 0x10000000;
-                func_80056518();
+                cancelRadioCues();
                 func_8002C71C(0);
             }
         } else if (D_800BCEB4->route == 9) {
             requestSceneChange(8, D_800BCEB4->interludeArg);
             D_800BCE60->f0 |= 0x10000000;
             if (D_800BCE60->f38C == 6) {
-                func_80056518();
+                cancelRadioCues();
             }
             func_8002C71C(0);
         }
@@ -2290,12 +2290,12 @@ s32 updateMissionScene(void)
     } else if (mode & 8) {
         D_800BCE60->f0 |= 0x10000000;
         if ((D_800BCE54->f8 & 0x62) || D_800BCE54->f8 == 0) {
-            if (func_8006CB30() & 0x7000) {
+            if (getPlayerControlFlags() & 0x7000) {
                 D_800BCEB4->route = 9;
                 requestSceneChange(8, 1);
                 D_800BCE60->f0 |= 0x10000000;
                 D_800BCEB4->f30 = 0;
-                func_80056518();
+                cancelRadioCues();
                 D_800BCEB4->pendingFlags = 5;
                 return 0;
             }
@@ -2315,9 +2315,9 @@ s32 updateMissionScene(void)
                     func_800762F0(0);
                 } else if (~D_800BCE54->f8 & 1) {
                     if (D_800BCE60->f38C == 0x2A) {
-                        func_800762B0();
+                        setZeroGravityTransitionControl();
                     } else {
-                        func_800762D0();
+                        enterWeaponInhibitedFlight();
                     }
                 }
                 D_800BCEDC = 0;
@@ -2347,15 +2347,15 @@ s32 updateMissionScene(void)
                 } else {
                     func_8003048C();
                 }
-                func_80056518();
-                func_80042524();
+                cancelRadioCues();
+                resetPanelSelection();
                 dispatchNextMissionScene();
             }
         } else {
             if (D_800BCE54->fC == 0) {
                 if (D_800BCEB4->route != 0) {
                     n = D_800BCE60->f38C;
-                    func_800762D0();
+                    enterWeaponInhibitedFlight();
                     if (n == 6 && (D_800BCEB4->pendingFlags & 2)) {
                         D_800BCED4 = 0;
                         D_800BCED0 = 0x1E;
@@ -2385,8 +2385,8 @@ s32 updateMissionScene(void)
                     resetEffectPools();
                     func_8004596C();
                 }
-                func_80042524();
-                func_80056518();
+                resetPanelSelection();
+                cancelRadioCues();
                 dispatchNextMissionScene();
             }
         }
@@ -2432,7 +2432,7 @@ s32 updateMissionScene(void)
             func_80030464();
         }
         if (D_800BCE54->fC == 0x1E) {
-            func_80056234(D_800BCEB4->f3E, 0);
+            queueRadioCue(D_800BCEB4->f3E, 0);
         }
         if (D_800BCEDD == 0 && D_800BCE54->fC > 0x96 && getRadioCueState() == 0) {
             D_800BCEDD = 1;
@@ -2550,7 +2550,7 @@ void updatePrimaryObjectBehavior(void) {
     dispatchObjectActions();
     updateObjectSteering();
     func_8004833C();
-    func_80049438();
+    updatePanelCue();
 }
 
 void updateLinkedObjectFlags(void)
@@ -2834,7 +2834,7 @@ void func_80038B2C(void)
     resolveMissionScripts();
     func_80053BAC();
     func_8002CBCC();
-    func_80056198();
+    initRadioCueQueue();
     func_8004CE9C();
     resetSavedPose();
     initDebriefReplay();

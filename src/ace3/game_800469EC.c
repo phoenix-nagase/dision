@@ -84,7 +84,7 @@ void appendMessageLine(MessageLine *arg0);
 void activateSecondaryObject(s32 arg0);
 void func_8004C338(s32 arg0);
 s32 getRadioCueState(void);
-int func_8002DD7C(int a0);
+int getGameVoiceState(int a0);
 
 /* Used by this file alone; defined in another. */
 
@@ -283,7 +283,7 @@ void func_80049C4C(s32);
 s32 stepPointSteering(s32);
 void stepFormationAlignment(s32);
 s32 stepLevelAndHold(s32);
-s32 func_80049EC4(s32);
+s32 stepSteeringHold(s32);
 s32 func_80049F38(s32);
 s32 stepFullPitchTurn(s32);
 s32 stepHalfPitchTurn(s32);
@@ -350,7 +350,7 @@ void updateObjectSteering(void)
         case 6: stepBankedGoalTracking(i); break;
         case 7: stepFormationAlignment(i); break;
         case 0: stepLevelAndHold(i); break;
-        case 8: func_80049EC4(i); break;
+        case 8: stepSteeringHold(i); break;
         case 9: func_80049F38(i); break;
         case 10: stepFullPitchTurn(i); break;
         case 11: stepHalfPitchTurn(i); break;
@@ -1205,10 +1205,10 @@ s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-s32 func_80049438(void)
+s32 updatePanelCue(void)
 {
     if (panelCue.f4 == 1 && panelCue.f6 >= 0) {
-        if (getRadioCueState() != 0 || (func_8006CB30() & 0x7000)) {
+        if (getRadioCueState() != 0 || (getPlayerControlFlags() & 0x7000)) {
             panelCue.f6 = -1;
         }
     }
@@ -1219,7 +1219,7 @@ s32 func_80049438(void)
             panelCue.f4 = 1;
             panelCue.f6 = -1;
             panelCue.f8 = 0xFF;
-        } else if (func_8002DD7C(panelCue.f8) == 0 || panelCue.f8 == 0xFF) {
+        } else if (getGameVoiceState(panelCue.f8) == 0 || panelCue.f8 == 0xFF) {
             func_8004197C(1);
             panelCue.f4 = 1;
             panelCue.f6 = -1;
@@ -1501,7 +1501,7 @@ s32 stepLevelAndHold(s32 arg0)
     }
 }
 
-s32 func_80049EC4(s32 arg0)
+s32 stepSteeringHold(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 

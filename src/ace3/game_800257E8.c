@@ -399,7 +399,7 @@ void presentGameFrame(void)
 }
 
 void pollGamePads(void);
-void func_8002E1F4(void);
+void updateGameVoices(void);
 int dispatchSceneStep(void);
 u32 *emitTextSprites(u32 *, u32 *);
 
@@ -416,7 +416,7 @@ int main(void)
         beginGameFrame();
         pollGamePads();
         mapPadInput(D_800BCE60->padInput, &D_800BCE60->input, D_800BCE60->profiles);
-        func_8002E1F4();
+        updateGameVoices();
         dispatchSceneStep();
         pumpStreamQueue();
         D_800BCE60->f14 = (u_long *)emitTextSprites((u32 *)D_800BCE60->fC, (u32 *)D_800BCE60->f14);

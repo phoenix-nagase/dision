@@ -19,7 +19,7 @@ s32 unpackStageBlock(void);
 int loadSecondStageFile(void);
 int unpackSecondaryStageBlock(void);
 int func_80032754(void);
-int func_80033EF0(void);
+int stepMissionFlightScene(void);
 int func_80034000(void);
 int func_80034040(void);
 int func_80034160(void);
@@ -33,7 +33,7 @@ int func_8003623C(void);
 SceneStep stageSceneHandlers[18] = {
     loadFirstStageFile, func_800357C0, unpackStageBlock,
     loadSecondStageFile, func_800357C0, unpackSecondaryStageBlock,
-    func_80032754, func_80033EF0, func_80034000,
+    func_80032754, stepMissionFlightScene, func_80034000,
     func_80034040, func_80034160, func_8003423C,
     func_80034274, func_800342AC, func_800342EC,
     loadStageEntry, func_800357C0, func_8003623C

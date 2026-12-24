@@ -2872,7 +2872,7 @@ void func_80084D04(void *p, s32 n)
     }
 }
 
-void func_80084E6C(VECTOR *a, VECTOR *b)
+void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
 {
     VECTOR *p;
     VECTOR *q;
@@ -2918,7 +2918,7 @@ void func_800850D8(void)
     if (D_800BCE60->f38C == 0x2A) {
         e = *D_800BCE5C;
         if (e->f4E > 0)
-            func_80084E6C(&e->f8, (VECTOR *)&e->f38);
+            trySpawnZeroGravityParticle(&e->f8, (VECTOR *)&e->f38);
     }
     func_80089D70(&D_800BCF90->f36C4);
     func_80084D04(&D_800BCF90->f600, 3);

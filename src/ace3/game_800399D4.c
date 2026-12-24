@@ -306,7 +306,7 @@ int updatePanelTransition(void);
 s32 func_800419C0(void);
 void func_80041640(void);
 void func_80041900(void);
-void func_80042524(void);
+void resetPanelSelection(void);
 void func_800428EC(void);
 
 void updateFrameBlend(void)
@@ -319,7 +319,7 @@ void updateFrameBlend(void)
     updatePanelTransition();
     func_800419C0();
     if (D_800BCE54->f0 & 1)
-        func_80042524();
+        resetPanelSelection();
     k = D_800BCEB4->f30;
     if (k == 1 && getRadioCueState() == 0) {
         b = D_800BCEB4;
@@ -2895,7 +2895,7 @@ void initPanelPackets(void)
     }
     func_80041640();
     func_80041900();
-    func_80042524();
+    resetPanelSelection();
     func_800428EC();
 }
 
@@ -2948,18 +2948,18 @@ void func_80041640(void)
     D_800BCFD0.timer = 0;
 }
 
-void func_80041654(void)
+void requestPanelOpen(void)
 {
     if (D_800BCFD0.state != 2)
         D_800BCFD0.state = 1;
 }
 
-s32 func_80041670(void)
+s32 getPanelTransitionState(void)
 {
     return D_800BCFD0.state;
 }
 
-void func_8004167C(void)
+void requestPanelClose(void)
 {
     if (D_800BCFD0.state == 2)
         D_800BCFD0.state = 3;
@@ -3323,7 +3323,7 @@ end:
     return arg0->f0;
 }
 
-void func_80042524(void)
+void resetPanelSelection(void)
 {
     panelSelection.f0 = -1;
     panelSelection.f4 = 0;
@@ -3486,7 +3486,7 @@ void func_80042B20(Unk80063E4C *arg0)
     u8 m;
 
     func_80042BF4();
-    if (!(func_8006CB30() & 0x240)) {
+    if (!(getPlayerControlFlags() & 0x240)) {
         m = r->mode;
         if (m == 0 || m == 1) {
             func_80042D98(arg0);
@@ -3721,7 +3721,7 @@ s32 func_8004357C(Unk80063E4C *arg0)
     s16 d;
     s32 v;
 
-    if (func_8006CB30() & 0x80)
+    if (getPlayerControlFlags() & 0x80)
         return 0;
     if (q->f18 > 0x2000) {
         t = ((u16)e->f18.vy + angleAtan2(q->f1C >> 12, -q->f24 >> 12)) & 0x3FFF;
