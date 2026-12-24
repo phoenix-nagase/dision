@@ -2568,9 +2568,9 @@ int *func_80105C20(int *prim, u_long *ot)
         gte_stdp(&sp18);
         gte_stflg(&sp1C);
         gte_stszotz(&sp20);
-        func_800F33A8(sp10[0] - 10, sp10[1]);
-        func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0("%2d:%2d", MAP_VIEW->seconds / 60, MAP_VIEW->seconds % 60);
+        setOverlayTextPosition(sp10[0] - 10, sp10[1]);
+        setOverlayTextColor(0x80, 0x80, 0x80);
+        printOverlayQuadText("%2d:%2d", MAP_VIEW->seconds / 60, MAP_VIEW->seconds % 60);
     }
     return prim;
 }
@@ -2876,9 +2876,9 @@ int func_801067B0(void)
     setMenuRamp(4, 0, 0, 0);
     selectOverlayFont(7);
     setOverlayTextBlend(-1);
-    func_800F34C8(1, 1, 1);
-    func_800F34B0(1);
-    func_800F3218(0x100);
+    configureOverlayTextTween(1, 1, 1);
+    setOverlayTextTweenTime(1);
+    restartMenuVoicesWithNoteOffset(0x100);
 }
 
 #define MAP_CONTEXT ((Ovl2Ctx *)D_800BCE60)

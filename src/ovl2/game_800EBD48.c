@@ -56,11 +56,11 @@ void func_800EBD48(void)
     setDrawSelectionByte(0x11, 0);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
-    func_800F34C8(1, 0xA, 0x14);
-    func_800F34B0(getMenuRampValue(0xF));
-    func_800F33D0(0x80, 0x80, 0x80);
-    func_800F33A8(0x32, 0x49);
-    func_800F4AE0((((Unk800BCE60 *)D_800BCE60)->playerName));
+    configureOverlayTextTween(1, 0xA, 0x14);
+    setOverlayTextTweenTime(getMenuRampValue(0xF));
+    setOverlayTextColor(0x80, 0x80, 0x80);
+    setOverlayTextPosition(0x32, 0x49);
+    printOverlayQuadText((((Unk800BCE60 *)D_800BCE60)->playerName));
     /* The page selects the bank. The PSX call discards any result. */
     ((MenuAction const *)menuPageBanks[DF8->f0])[DF8->f1]();
     if (DF8->f9 != 1)
@@ -1401,7 +1401,7 @@ int func_800EE9E4(void)
 
 #define PANEL (OVL2_PV->panels[i])
 
-int func_800EF4F4(void)
+int drawPicturePanelsAndStepText(void)
 {
     int i;
     u_long *ot;
@@ -1526,7 +1526,7 @@ int func_800EF4F4(void)
     return ret;
 }
 
-int func_800F00A8(short arg)
+int pictureDrawSlotForCategory(short arg)
 {
     if (arg == 0) return 0x12;
     if (arg == 1) return 0x12;
@@ -1544,7 +1544,7 @@ int func_800F00A8(short arg)
 
 /* All three callers pass the unsigned category byte. Negative inputs
  * bypass the return register in the original. */
-int func_800F0144(int category)
+int usesRectangularPictureFrame(int category)
 {
     int result;
 
@@ -1560,7 +1560,7 @@ int func_800F0144(int category)
     }
 }
 
-int func_800F0174(int arg0) {
+int resetAndSelectPictureRamp(int arg0) {
     setMenuRamp(1, 0, 0, 0);
     setMenuRamp(2, 0, 0, 0);
     setMenuRamp(3, 0, 0, 0);
@@ -1615,7 +1615,7 @@ _Static_assert(sizeof(PictureRequest) == 12, "picture request size");
 #endif
 #define OVL2_PIC ((Ovl2PictView *)D_80112DB0)
 
-void func_800F0244(short kind)
+void configurePictureLayout(short kind)
 {
     D_80112DC4[0x45] = 0;
     OVL2_PIC->fF38 = 0;
@@ -1809,7 +1809,7 @@ int queuePictureRequest(void)
     return 1;
 }
 
-int func_800F07B0(void)
+int cancelPictureRequest(void)
 {
     if (OVL2_PIC->f1698 == 0)
     {
@@ -1820,7 +1820,7 @@ int func_800F07B0(void)
 }
 
 
-int func_800F07F4(void)
+int queueCurrentPictureRead(void)
 {
     char *p = (char *)D_80112DB0;
     int r, one;
@@ -1863,7 +1863,7 @@ void initPictureList(void)
     *(int *)(PICTURE_BASE + 0xC) = v;
     *(int **)(PICTURE_BASE + 0x189C) = *(int **)(PICTURE_BASE + 8) + (c->f95E + 1);
     *(int *)(PICTURE_BASE + 0xC) -= c->f95E;
-    func_800F07F4();
+    queueCurrentPictureRead();
     *(char *)(PICTURE_BASE + 0xF2E) = 0;
     *(int *)(PICTURE_BASE + 0xF38) = 0;
     p = PICTURE_BASE;
@@ -1881,8 +1881,8 @@ void initPictureList(void)
         setActiveDrawSlotMask(0, 0x8000);
     }
     *(int *)(PICTURE_BASE + 0xF30) = 0x8000;
-    *(int *)(PICTURE_BASE + 0x28) = func_800F0144(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
-    *(int *)(PICTURE_BASE + 0x1C) = func_800F00A8(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
+    *(int *)(PICTURE_BASE + 0x28) = usesRectangularPictureFrame(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
+    *(int *)(PICTURE_BASE + 0x1C) = pictureDrawSlotForCategory(pictureRecords[**(short **)(PICTURE_BASE + 0x189C)].category);
     playGameSample(0x5A);
 }
 
@@ -1913,7 +1913,7 @@ _Static_assert(__builtin_offsetof(PictureState, current) == 0x189C, "picture cur
 #endif
 #define SINGLE_PIC ((PictureState *)D_80112DB0)
 
-void func_800F0A7C(void)
+void initStagePictureList(void)
 {
     unsigned long p;
     int *e;
@@ -1950,7 +1950,7 @@ void func_800F0A7C(void)
     SINGLE_PIC->first = (short *)(*(int **)(PICTURE_BASE + 8) + 1);
     SINGLE_PIC->current = (short *)(*(int **)(PICTURE_BASE + 8) + (OVL2_CX->f95E + 1));
     SINGLE_PIC->remaining -= OVL2_CX->f95E;
-    func_800F07F4();
+    queueCurrentPictureRead();
     SINGLE_PIC->fF2E = 0;
     SINGLE_PIC->fF38 = 0;
     setActiveDrawSlotMask(1, 0);
@@ -1969,8 +1969,8 @@ void func_800F0A7C(void)
         p -= 0x20;
     }
     OVL2_GS->f86 = 1;
-    *(int *)(PICTURE_BASE + 0x28) = func_800F0144(pictureRecords[*SINGLE_PIC->current].category);
-    SINGLE_PIC->action = func_800F00A8(pictureRecords[*SINGLE_PIC->current].category);
+    *(int *)(PICTURE_BASE + 0x28) = usesRectangularPictureFrame(pictureRecords[*SINGLE_PIC->current].category);
+    SINGLE_PIC->action = pictureDrawSlotForCategory(pictureRecords[*SINGLE_PIC->current].category);
     if (pictureRecords[*SINGLE_PIC->current].category == 10 && SINGLE_PIC->remaining) {
         OVL2_GS->f94 = 0x60000005;
         OVL2_CX->f3A0 = 3;
@@ -1999,7 +1999,7 @@ void initSinglePicture(void)
     q->remaining = 1;
     q->first = &n->f124;
     q->current = &n->f124;
-    func_800F07F4();
+    queueCurrentPictureRead();
     SINGLE_PIC->fF2E = 0;
     SINGLE_PIC->fF38 = 0;
     resetDrawSlotOffset(0, 0x15);
@@ -2020,14 +2020,14 @@ void initSinglePicture(void)
         p -= 0x20;
     }
     /* Both lookups write the same field in this path. */
-    SINGLE_PIC->action = func_800F0144(pictureRecords[*SINGLE_PIC->current].category);
-    SINGLE_PIC->action = func_800F00A8(pictureRecords[*SINGLE_PIC->current].category);
+    SINGLE_PIC->action = usesRectangularPictureFrame(pictureRecords[*SINGLE_PIC->current].category);
+    SINGLE_PIC->action = pictureDrawSlotForCategory(pictureRecords[*SINGLE_PIC->current].category);
     OVL2_GS->f86 = 4;
     playGameSample(0x5A);
 }
 #undef SINGLE_PIC
 
-void func_800F0F5C(void)
+void stepPictureListFadeIn(void)
 {
     if (((int *)D_80112DB0)[4]++ < 0x20) {
         D_800BCE48->f10 = (((int *)D_80112DB0)[4] + 1) * 143 / 32;
@@ -2041,7 +2041,7 @@ void func_800F0F5C(void)
     }
 }
 
-void func_800F108C(void)
+void stepStagePictureFadeIn(void)
 {
     if (((int *)D_80112DB0)[4]++ < 0x20) {
         D_800BCE48->f10 = (((int *)D_80112DB0)[4] + 1) * 143 / 32;
@@ -2055,7 +2055,7 @@ void func_800F108C(void)
     }
 }
 
-void func_800F11BC(void)
+void advancePictureListAfterEffect(void)
 {
     if (*(int *)(D_80112DA8 + 0x14) == 2) {
         if (*(short *)(D_800BCE60 + 0x954) == 1) {
@@ -2087,7 +2087,7 @@ void func_800F11BC(void)
     }
 }
 
-void func_800F132C(void) {
+void waitForPictureListDrawSlot(void) {
     int *a;
     short *b;
     int v;
@@ -2106,7 +2106,7 @@ void func_800F132C(void) {
     }
 }
 
-void func_800F1384(void) {
+void waitForStagePictureDrawSlot(void) {
     int *a0 = D_80112DC4;
     if (*(short *)((char *)a0[0x5B] + 0xBE) == 1) {
         short *v1 = (short *)D_80112DB0;
@@ -2120,7 +2120,7 @@ void func_800F1384(void) {
     }
 }
 
-void func_800F13DC(void)
+void stepPictureFrameOpening(void)
 {
     int *p = (int *)D_80112DB0;
 
@@ -2139,7 +2139,7 @@ const RECT pictureStripRect = {0x2C0, 0x100, 0x40, 0x100};
 /* State step: relocate the loaded file's offset lists, hand its parts to
  * func_8002D6E0, func_800ECF88 (one to four) and func_800ECE38, then keep a
  * copy of a screen rectangle; sets state 6. */
-int func_800F1430(void)
+int prepareLoadedPicture(void)
 {
     int *file;
     int *pics;
@@ -2210,7 +2210,7 @@ int func_800F1430(void)
     }
 }
 
-void func_800F16C4(void *arg)
+void queuePictureIntroStream(void *arg)
 {
     func_800EE9E4();
     OVL2_PIC->f1698 = 1;
@@ -2246,7 +2246,7 @@ void func_800F16C4(void *arg)
 
 /* State step: while 0x1698 of D_80112DB0 is set, count 0xF44 down and watch
  * func_8002CAE4 and the confirm button; once slot 3 is idle, set up state 8. */
-int func_800F1848(void)
+int stepPictureIntroStream(void)
 {
     int r;
     int v;
@@ -2270,9 +2270,9 @@ int func_800F1848(void)
         }
     }
     if (r == 0) {
-        func_800F07B0();
+        cancelPictureRequest();
         setActiveDrawSlotMask(0, DB0_INT(0xF30) | (1 << DB0_INT(0x1C)));
-        DB0_INT(0x16AC) = func_800F0174(pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category);
+        DB0_INT(0x16AC) = resetAndSelectPictureRamp(pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category);
         setMenuRamp(1, 1, 0, 15);
         if (DB0_INT(0x16AC) != 0) {
             setMenuRamp(DB0_INT(0x16AC), 1, 0, 15);
@@ -2291,7 +2291,7 @@ int func_800F1848(void)
 
 const RECT D_800CCF70 = {0x340, 0x100, 0xC4, 0x100};
 
-void func_800F1A7C(void)
+void waitForPictureRamp(void)
 {
     RECT buf;
     Ovl2Gs *p;
@@ -2314,15 +2314,15 @@ void func_800F1A7C(void)
     }
 }
 
-extern void func_800F0244(short kind);
+extern void configurePictureLayout(short kind);
 
-int func_800F1B8C(void *arg)
+int startPicturePresentation(void *arg)
 {
     char *p;
     Ovl2Gs *q;
 
     func_800EE9E4();
-    func_800F0244(pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category);
+    configurePictureLayout(pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category);
     p = (char *)D_80112DB0;
     q = (Ovl2Gs *)D_80112DC4;
     q->f12C = pictureRecords[**(short **)(p + 0x189C)].resourceId;
@@ -2338,7 +2338,7 @@ int func_800F1B8C(void *arg)
     return 1;
 }
 
-void func_800F1C8C(void *arg) {
+void waitForPictureStreamStart(void *arg) {
     int x;
 
     func_800EE9E4();
@@ -2354,7 +2354,7 @@ void func_800F1C8C(void *arg) {
     }
 }
 
-int func_800EF4F4(void);
+int drawPicturePanelsAndStepText(void);
 
 #define F1D_CX ((Ovl2Ctx *)D_800BCE60)
 #define F1D_VW ((char *)D_80112DB0)
@@ -2363,7 +2363,7 @@ int func_800EF4F4(void);
 
 typedef struct { short f0, f2; char pad4[0x189C - 4]; short *cur; } ViewHdr;
 
-void func_800F1D04(void *arg)
+void updatePictureDisplay(void *arg)
 {
     int i;
     int r;
@@ -2390,7 +2390,7 @@ void func_800F1D04(void *arg)
             }
         }
     }
-    r = func_800EF4F4();
+    r = drawPicturePanelsAndStepText();
     if (r == 1) {
         *(int *)(F1D_VW + 0xF38) = 2;
     } else if (r == 2) {
@@ -2460,7 +2460,7 @@ void func_800F1D04(void *arg)
             setResidentArenaCursor(*(int *)((char *)g + 0x28));
         }
         (*(int *)(F1D_VW + 0xC))--;
-        func_800F07B0();
+        cancelPictureRequest();
         playGameSample(0x65);
         setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x130), 0x64, 0x1E);
         setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x134), 0x64, 0x1E);
@@ -2472,7 +2472,7 @@ void func_800F1D04(void *arg)
     }
 }
 
-int func_800F2240(void *arg)
+int queuePreviousPictureRequest(void *arg)
 {
     func_800EE9E4();
     if (*(int *)(D_800BCE60 + 0x12C) & 0x10)
@@ -2511,7 +2511,7 @@ int func_800F2240(void *arg)
 #define ENTRY_F23CC (pictureRecords[**(short **)(OVL2_VW23 + 0x189C)])
 
 /* PROTO: integer result; only the early exits return 0, the rest falls off the end as retail does. */
-int func_800F23CC(void)
+int chooseNextPictureStep(void)
 {
     int r;
 
@@ -2532,9 +2532,9 @@ int func_800F23CC(void)
         }
     }
     if (r == 0) {
-        func_800F07B0();
-        func_800F07F4();
-        *(int *)(OVL2_VW23 + 0x1C) = func_800F00A8(ENTRY_F23CC.category);
+        cancelPictureRequest();
+        queueCurrentPictureRead();
+        *(int *)(OVL2_VW23 + 0x1C) = pictureDrawSlotForCategory(ENTRY_F23CC.category);
         if (*(int *)(OVL2_VW23 + 0xC) == 0 || ENTRY_F23CC.category == 10) {
             *(short *)((char *)D_80112DC4 + 0x86) = 14;
             D_80112DC4[0x69] = 30;
@@ -2570,7 +2570,7 @@ int func_800F23CC(void)
     }
 }
 
-void func_800F2618(void *arg)
+void advancePictureTransition(void *arg)
 {
     short *p;
     int x;
@@ -2605,7 +2605,7 @@ void func_800F2618(void *arg)
 #define SINGLE_PIC ((PictureState *)D_80112DB0)
 
 /* PROTO: Menu step [5][15] ignores the result. Only the picture-selection path returns zero. */
-int func_800F26EC(void)
+int finishPictureList(void)
 {
     Ovl2Gs *p = OVL2_GS;
 
@@ -2635,7 +2635,7 @@ int func_800F26EC(void)
 
 #undef SINGLE_PIC
 
-int func_800F2820(void)
+int finishStagePictureList(void)
 {
     Ovl2Ctx *c;
     int idx;
@@ -2669,7 +2669,7 @@ int func_800F2820(void)
     }
 }
 
-void func_800F2990(void)
+void finishSinglePicture(void)
 {
     if (!getMenuRampState(1)) {
         OVL2_GS->f7C = 3;
@@ -2679,7 +2679,7 @@ void func_800F2990(void)
     }
 }
 
-void func_800F29E8(void) {
+void checkPictureResourceDisc(void) {
     int *p1;
     int *p2;
     int *p3;
@@ -2702,7 +2702,7 @@ void func_800F29E8(void) {
     }
 }
 
-void func_800F2A8C(void)
+void startPictureDiscChange(void)
 {
     int v;
 
@@ -2720,7 +2720,7 @@ void func_800F2A8C(void)
     }
 }
 
-void func_800F2B6C(void) {
+void waitForPictureDiscLidOpen(void) {
     int a;
     a = func_8002B528();
     if (a == 3) {
@@ -2740,7 +2740,7 @@ void func_800F2B6C(void) {
     }
 }
 
-void func_800F2C34(void) {
+void pollPictureDiscChange(void) {
     int a;
     char *p;
 
@@ -2763,7 +2763,7 @@ void func_800F2C34(void) {
     }
 }
 
-void func_800F2D1C(void)
+void recheckPictureResourceDisc(void)
 {
     if (func_8002CB58(pictureRecords[OVL2_GS->f124].resourceId) == 1)
     {
@@ -2779,7 +2779,7 @@ void func_800F2D1C(void)
     }
 }
 
-void func_800F2DC0(void) {
+void retryPictureDiscChange(void) {
     int idx;
     int r;
     idx = *(short *)((char *)D_80112DC4 + 0x124);
@@ -2797,7 +2797,7 @@ void func_800F2DC0(void) {
     }
 }
 
-void func_800F2EB0(void)
+void checkStageDiscMask(void)
 {
     int r;
     int t;
@@ -2834,7 +2834,7 @@ bump:
     }
 }
 
-void func_800F3020(void)
+void waitForStageDiscLidOpen(void)
 {
     if (func_8002B528() == 3)
     {
@@ -2843,7 +2843,7 @@ void func_800F3020(void)
     }
 }
 
-void func_800F3064(void)
+void pollStageDiscChange(void)
 {
     int r;
 
@@ -2855,7 +2855,7 @@ void func_800F3064(void)
     }
 }
 
-void func_800F30D4(void)
+void recheckStageDiscMask(void)
 {
     int r;
     int x;
@@ -2901,7 +2901,7 @@ B:
 #define G ((char *)D_80112DC4)
 #define F(o) (*(int *)(G + o))
 
-void func_800F3218(int a)
+void restartMenuVoicesWithNoteOffset(int a)
 {
     int r;
     requestGameVoiceKeyOff(F(0x130));
@@ -2983,14 +2983,14 @@ _Static_assert(__builtin_offsetof(Ovl2Text, cur) == 0x8CA4, "glyph cursor");
 _Static_assert(__builtin_offsetof(Ovl2Text, font.widths) == 0xA904, "advance table");
 #endif
 
-void func_800F33A8(int a0, int a1)
+void setOverlayTextPosition(int a0, int a1)
 {
     char *p = D_80112E00 + 0x8000;
     *(int *)(p + 0x28E4) = (a0 & 0xFFFF) | (a1 << 16);
     *(int *)(p + 0x28E8) = (a0 & 0xFFFF) | (a1 << 16);
 }
 
-void func_800F33D0(int a0, int a1, int a2)
+void setOverlayTextColor(int a0, int a1, int a2)
 {
     *(int *)(*(int *)&D_80112E00 + 0x8000 + 0x28CC) = a0 | (a1 << 8) | (a2 << 16);
 }
@@ -3007,12 +3007,12 @@ void setOverlayTextBlend(short mode)
     FONT.tpage = getTPage(0, FONT.abr, FONT.tx, FONT.ty);
 }
 
-void func_800F34B0(int arg0)
+void setOverlayTextTweenTime(int arg0)
 {
     *(short *)(D_80112E00 + 0x8000 + 0x2910) = arg0;
 }
 
-void func_800F34C8(int a0, int a1, int a2)
+void configureOverlayTextTween(int a0, int a1, int a2)
 {
     *(char *)(D_80112E00 + 0x8000 + 0x290B) = a0;
     *(short *)(D_80112E00 + 0x8000 + 0x290C) = a1;
@@ -3239,7 +3239,7 @@ const DebriefLabelText debriefLabelText = {
     "AIR TGT",
 };
 
-void func_800F3C14(void)
+void initOverlayText(void)
 {
     int k, j;
 
@@ -3261,11 +3261,11 @@ void func_800F3C14(void)
     }
     TXT->font.textLength = 0;
     TXT->font.tween = 0;
-    func_800F33A8(10, 0xC8);
-    func_800F33D0(0x80, 0x80, 0x80);
+    setOverlayTextPosition(10, 0xC8);
+    setOverlayTextColor(0x80, 0x80, 0x80);
 }
 
-void func_800F3DB4(u_long *ot)
+void beginOverlayTextFrame(u_long *ot)
 {
     char *base;
     char *upper;
@@ -3289,7 +3289,7 @@ void func_800F3DB4(u_long *ot)
     addPrim(ot, *(u_long **)(upper + 0x28DC));
 }
 
-void func_800F3EF4(int a0)
+void setOverlayTextOrderingTable(int a0)
 {
     if (a0 == -1) {
         char *b = D_80112E00 + 0x8000;
@@ -3300,7 +3300,7 @@ void func_800F3EF4(int a0)
     }
 }
 
-void func_800F3F2C(int c)
+void drawSpriteGlyph(int c)
 {
     SPRT *p;
     int t, q, r, n;
@@ -3383,7 +3383,7 @@ int drawQuadGlyph(int a0)
     OVL2_QCUR++;
 }
 
-void func_800F46E4(int a0, int a1, unsigned char *s)
+void drawOverlaySpriteText(int a0, int a1, unsigned char *s)
 {
     int i;
     char *p;
@@ -3409,7 +3409,7 @@ void func_800F46E4(int a0, int a1, unsigned char *s)
                 *(unsigned short *)(p + 0x28E4) += n;
             }
         } else {
-            func_800F3F2C(*q);
+            drawSpriteGlyph(*q);
         }
     }
     SetDrawMode(*(void **)(D_80112E00 + 0x8000 + 0x28C8), 0, 0, *(short *)(D_80112E00 + 0x8000 + 0x28EC), 0);
@@ -3417,7 +3417,7 @@ void func_800F46E4(int a0, int a1, unsigned char *s)
     *(char **)(D_80112E00 + 0x8000 + 0x28C8) += 0xC;
 }
 
-void func_800F4928(int a0, int a1, unsigned char *s)
+void drawOverlayQuadText(int a0, int a1, unsigned char *s)
 {
     int i;
     char *p;
@@ -3450,10 +3450,10 @@ void drawOverlayString(char *s)
 {
     OverlayFontView *p = FONT_VIEW;
     p->font.textLength = strlen(s);
-    func_800F46E4(FONT.x, FONT.y, (unsigned char *)s);
+    drawOverlaySpriteText(FONT.x, FONT.y, (unsigned char *)s);
 }
 
-void func_800F4AE0(const char *fmt, ...)
+void printOverlayQuadText(const char *fmt, ...)
 {
     char buf[0x200];
     int t;
@@ -3462,10 +3462,10 @@ void func_800F4AE0(const char *fmt, ...)
     t = func_8002877C(buf, fmt, (char *)&fmt + 4);
     p = D_80112E00 + 0x8000;
     *(int *)(p + 0x28D0) = t;
-    func_800F4928(*(short *)(p + 0x28E4), *(short *)(p + 0x28E6), buf);
+    drawOverlayQuadText(*(short *)(p + 0x28E4), *(short *)(p + 0x28E6), buf);
 }
 
-void func_800F4B40(char *fmt, ...)
+void printZeroFilledOverlayQuadText(char *fmt, ...)
 {
     char buf[0x200];
     int i;
@@ -3480,7 +3480,7 @@ void func_800F4B40(char *fmt, ...)
             i++;
         } while (i < *(int *)(D_80112E00 + 0x8000 + 0x28D0));
     }
-    func_800F4928(*(short *)(D_80112E00 + 0x8000 + 0x28E4),
+    drawOverlayQuadText(*(short *)(D_80112E00 + 0x8000 + 0x28E4),
                   *(short *)(D_80112E00 + 0x8000 + 0x28E6), buf);
 }
 
@@ -3507,7 +3507,7 @@ _Static_assert(__builtin_offsetof(MenuLists, ticks) == 0x3D4, "timer");
 #define LISTS ((MenuLists *)D_80112E04)
 #define REPLAY ((ReplayData *)D_80112E08)
 
-POLY_FT4 *func_800F4C04(POLY_FT4 *p)
+POLY_FT4 *drawDebriefMap(POLY_FT4 *p)
 {
     POLY_FT4 *q;
     int a, b, y;
@@ -3664,7 +3664,7 @@ int stepDebriefEvents(void)
 
 /* recordDebriefEvent supplies colors 0 through 4. The byte shifts below
  * intentionally wrap before the second diagonal. */
-void *func_800F5388(void *p)
+void *drawDebriefMarkers(void *p)
 {
     Ovl2PrimSrc2 line;
     DrawModeSrc mode;
@@ -3754,25 +3754,25 @@ void *func_800F5388(void *p)
 
 #undef REPLAY
 
-void func_800F56D8(void)
+void drawDebriefEventCounts(void)
 {
     int i;
 
     for (i = 0; i < 8; i++) {
         if (LISTS->first[i].value == 0)
             break;
-        func_800F33A8(0xB2, i * 0x16 + 0x36);
-        func_800F4AE0(LISTS->first[i].label);
-        func_800F33A8(0x10E, i * 0x16 + 0x3B);
-        func_800F4B40("%2d\n", LISTS->first[i].value);
+        setOverlayTextPosition(0xB2, i * 0x16 + 0x36);
+        printOverlayQuadText(LISTS->first[i].label);
+        setOverlayTextPosition(0x10E, i * 0x16 + 0x3B);
+        printZeroFilledOverlayQuadText("%2d\n", LISTS->first[i].value);
     }
     for (i = 0; i < 8; i++) {
         if (LISTS->second[i].value == 0)
             break;
-        func_800F33A8(0xB2, i * 0x16 + 0xD8);
-        func_800F4AE0(LISTS->second[i].label);
-        func_800F33A8(0x10E, i * 0x16 + 0xDF);
-        func_800F4B40("%2d\n", LISTS->second[i].value);
+        setOverlayTextPosition(0xB2, i * 0x16 + 0xD8);
+        printOverlayQuadText(LISTS->second[i].label);
+        setOverlayTextPosition(0x10E, i * 0x16 + 0xDF);
+        printZeroFilledOverlayQuadText("%2d\n", LISTS->second[i].value);
     }
 }
 #undef LISTS
@@ -3792,12 +3792,12 @@ void drawMenuTimer(void)
         fraction = func_800ADD48() % 30 + 30;
     else
         fraction = (ticks % 30 * 100) / 30;
-    func_800F33A8(30, 0x153);
+    setOverlayTextPosition(30, 0x153);
     seconds = *(unsigned short *)(D_80112E04 + 2);
-    func_800F4B40("%2d:%2d@%2d", (short)((short)(seconds / 60) % 60), (short)(seconds % 60), fraction & 0xFF);
+    printZeroFilledOverlayQuadText("%2d:%2d@%2d", (short)((short)(seconds / 60) % 60), (short)(seconds % 60), fraction & 0xFF);
 }
 
-void func_800F59B4(void)
+void stepDebriefMode(void)
 {
     MenuLists *s = (MenuLists *)D_80112E04;
     short h;
@@ -3813,7 +3813,7 @@ void func_800F59B4(void)
     ((MenuLists *)D_80112E04)->ticks = 0;
 }
 
-int func_800F5A24(void)
+int advanceDebriefTime(void)
 {
     unsigned char *p;
     short *s;
@@ -3830,13 +3830,13 @@ inc:
     (*s)++;
 }
 
-void func_800F5A88(void)
+void drawDebriefModeLabel(void)
 {
-    func_800F33A8(10, 0x14A);
-    func_800F4AE0("RMODE : %d\n", *D_80112E04);
+    setOverlayTextPosition(10, 0x14A);
+    printOverlayQuadText("RMODE : %d\n", *D_80112E04);
 }
 
-void func_800F5AC4(void)
+void initDebriefMarkers(void)
 {
     int i;
 
@@ -3848,7 +3848,7 @@ void func_800F5AC4(void)
     } while (i < 0x40);
 }
 
-int func_800F5B04(int a0)
+int checkFiveMissionRanks(int a0)
 {
     char *p = D_800BCE60 + 0x95C;
 

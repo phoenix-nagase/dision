@@ -4,8 +4,10 @@
 #include "psyq/inline_c.h"
 #include "ovl2/variables.h"
 #include "ovl2/menu_list.h"
+#include "ovl2/picture_banks.h"
 #include "ovl2/picture_catalog.h"
 #include "ovl2/functions.h"
+#include "ovl2/menu_phases.h"
 #include "ace3/offset_list.h"
 
 /* Used by this file alone; defined in another. */
@@ -13,7 +15,6 @@ extern Ovl2Dd0 *D_80112DD0;
 extern int D_80112DD4;
 extern void (*D_8010BA08[])(void);
 extern void (*D_80109D78[])(void);
-extern int (*D_8010BA98[])(void);
 extern PictureRecord menuIconEntries[176];
 extern const char fontCostFormat[];
 
@@ -81,8 +82,8 @@ int func_800CD7F0(void)
     OVL2_CX->f103C = 0xC;
     selectOverlayFont(1);
     setOverlayTextBlend(-1);
-    func_800F34C8(1, 1, 1);
-    func_800F34B0(1);
+    configureOverlayTextTween(1, 1, 1);
+    setOverlayTextTweenTime(1);
     OVL2_GS->f50 = 0;
     if (OVL2_CX->f96C & 8)
         return 2;
@@ -173,15 +174,15 @@ void func_800CDD84(void)
     OVL2_GS->f1B4 = VSync(1);
     selectOverlayFont(1);
     setOverlayTextBlend(2);
-    func_800F34C8(1, 1, 1);
-    func_800F34B0(1);
-    func_800F33A8(10, 10);
-    func_800F33D0(0x80, 0x80, 0x80);
-    func_800F4AE0("CPU  %3d%% %3d\n", OVL2_CX->f48 * 100 / 240, OVL2_CX->f48);
-    func_800F4AE0("GPU  %3d%% %3d\n", OVL2_CX->f4C * 100 / 240, OVL2_CX->f4C);
-    func_800F4AE0("MEM  %8X\n     %8X\n     %8d\n", OVL2_CX->f18, OVL2_CX->f1C, OVL2_CX->f1C - OVL2_CX->f18);
-    func_800F4AE0("PTA  %3d%% %3d\n", OVL2_GS->f1B8 * 100 / 240, OVL2_GS->f1B8);
-    func_800F4AE0((char *)fontCostFormat, OVL2_GS->f1B6);
+    configureOverlayTextTween(1, 1, 1);
+    setOverlayTextTweenTime(1);
+    setOverlayTextPosition(10, 10);
+    setOverlayTextColor(0x80, 0x80, 0x80);
+    printOverlayQuadText("CPU  %3d%% %3d\n", OVL2_CX->f48 * 100 / 240, OVL2_CX->f48);
+    printOverlayQuadText("GPU  %3d%% %3d\n", OVL2_CX->f4C * 100 / 240, OVL2_CX->f4C);
+    printOverlayQuadText("MEM  %8X\n     %8X\n     %8d\n", OVL2_CX->f18, OVL2_CX->f1C, OVL2_CX->f1C - OVL2_CX->f18);
+    printOverlayQuadText("PTA  %3d%% %3d\n", OVL2_GS->f1B8 * 100 / 240, OVL2_GS->f1B8);
+    printOverlayQuadText((char *)fontCostFormat, OVL2_GS->f1B6);
     OVL2_GS->f1B4 = VSync(1) - OVL2_GS->f1B4;
 }
 
@@ -192,8 +193,6 @@ extern int func_80101FEC(int);
 extern int func_800E2494(int);
 extern void disableGameVoiceReverb(void);
 extern void stopAllGameVoices(void);
-extern int (**D_80109814[])(void);
-
 
 #define DC0_BYTE(off) (*(u8 *)((int)OVL2_DC0->f5C + (off)))
 
@@ -204,7 +203,7 @@ int func_800CDF40(void)
     OVL2_GS->f8 = OVL2_GS->ot[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
-    func_800F3DB4((u_long *)OVL2_GS->f8);
+    beginOverlayTextFrame((u_long *)OVL2_GS->f8);
     func_800FF100((u_long *)OVL2_GS->f8 + 15);
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
@@ -232,7 +231,7 @@ int func_800CDF40(void)
     else
         setDrawSelectionByte(0x14, 0);
     DC0_BYTE(0x20) = *(u8 *)(D_800BCE60 + 0x394);
-    D_80109814[OVL2_GS->f7C][OVL2_GS->f7D]();
+    ((MenuPhaseDispatch const *)menuPhaseBanks[OVL2_GS->f7C])[OVL2_GS->f7D]();
     if (OVL2_CX->f96C & 0x10) {
         if (OVL2_GS->f84 != 6) {
             if (OVL2_GS->f7C == 0)
@@ -636,7 +635,7 @@ void func_800CF364(void)
     setDrawSelectionByte(1, OVL2_GS->f7E + 1);
     OVL2_GS->fC4 = func_800FE6E0(OVL2_CX->f38C, OVL2_CX->f38E);
     playGameSample(0x5A);
-    func_800F3218(0);
+    restartMenuVoicesWithNoteOffset(0);
 }
 
 void func_800CF494(void) {
@@ -1171,7 +1170,7 @@ void func_800D0C34(void)
 
 int func_800D1214(void) {
     int (*fp)(void);
-    fp = D_8010BA98[*(short *)((char *)D_80112DC4 + 0x86)];
+    fp = singlePictureBank.dispatch[*(short *)((char *)D_80112DC4 + 0x86)];
     return fp();
 }
 

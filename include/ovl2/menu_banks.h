@@ -18,4 +18,13 @@ typedef union {
 extern const void *menuPageBanks[19];
 extern MenuBank6 menuBank6;
 
+typedef struct {
+    MenuAction init;
+    int (*advance)(void);
+    MenuAction frame;
+} RecordViewerSteps;
+
+extern RecordViewerSteps recordViewerSteps;
+extern const void *menuViewerBanks[9];
+
 #endif

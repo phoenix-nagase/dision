@@ -35,24 +35,24 @@ u8 D_800DD8D4[60] = {
 extern Unk800DD910 D_800DDA70;
 Unk800DD910 *D_800DD910 = &D_800DDA70;
 
-s32 func_800DA504(void);
-s32 func_800DA520(void);
-s32 func_800DA694(void);
-s32 func_800DA6B8(void);
+s32 resetMenuDiscCheck(void);
+s32 checkMenuStageDisc(void);
+s32 waitForMenuDiscPhaseThree(void);
+s32 resumeMenuDiscCheck(void);
 s32 (*D_800DD914[4])(void) = {
-    func_800DA504, func_800DA520, func_800DA694, func_800DA6B8,
+    resetMenuDiscCheck, checkMenuStageDisc, waitForMenuDiscPhaseThree, resumeMenuDiscCheck,
 };
 
-s32 func_800DA9D4(void);
-s32 func_800DA9DC(void);
-s32 func_800DAC98(void);
-s32 func_800DACD0(void);
+s32 allowMenuDraw(void);
+s32 expandMenuRectInTwoStages(void);
+s32 isMenuTransitionFullyOpen(void);
+s32 expandMenuRectHorizontally(void);
 s32 (*D_800DD924[4])(void) = {
-    func_800DA9D4, func_800DA9DC, func_800DAC98, func_800DACD0,
+    allowMenuDraw, expandMenuRectInTwoStages, isMenuTransitionFullyOpen, expandMenuRectHorizontally,
 };
 
 MenuCommandHandler menuCommandHandlers[7] = {
-    appendMenuTile, func_800DB024, func_800DB254, appendMenuTexturedQuad,
+    appendMenuTile, appendMenuSprite, appendMenuTexturePageMode, appendMenuTexturedQuad,
     appendMenuDrawArea, func_800DB910, appendMenuLine,
 };
 

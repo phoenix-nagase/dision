@@ -20,10 +20,7 @@ MapStep mapExitSteps[2] = {func_8010673C, func_80106780};
 /* The bytes at +0x9D4 and +0x9D5 select a phase and a step within it. */
 MapPhases mapPhaseSteps = {mapIntroSteps, &mapMiddleSteps, mapExitSteps};
 
-struct {
-    int (*init)(void);
-    MapStep frame;
-} mapScreenSteps = {func_801067B0, updateMapScreen};
+MapScreenSteps mapScreenSteps = {func_801067B0, updateMapScreen};
 
 extern void func_801071B8(void);
 extern void func_80107200(void);

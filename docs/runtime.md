@@ -4660,3 +4660,57 @@ Reverb setup selects mode 3 and saves the depths. Enabling voice reverb
 clears the work area before applying the depths to the mix and enabling
 all voices. Disabling it zeros the depths and clears the work area last.
 Selecting mode 0 and switching reverb off is a separate operation.
+
+## Overlay 2 viewer dispatch
+
+The halfwords at +0x84 and +0x86 select a bank and a step. The nine banks
+have different lengths. Banks 5 and 7 run the list and stage picture viewers.
+Bank 8 runs the record viewer, whose second callback returns an integer that
+the dispatcher ignores. The single picture path uses a separate 16-slot bank,
+starts at step 4 after initialization and leaves steps 1 and 2 empty.
+
+The three picture banks share callbacks 4 through 14. Their last steps differ,
+including the return type. Steps 6, 9, 10, 11, 12 and 14 take a pointer. The
+PSX lookup views reproduce the original indirect calls. For native dispatch
+use the individual signatures and pass the state explicitly where required.
+
+The phase directory above the viewers uses two byte selectors at +0x7C and
++0x7D. Bank 3 step 2 invokes the single picture viewer. Its return register
+is forwarded to the phase dispatcher, which discards it. Banks 3 and 4
+retain their integer initialization callbacks alongside void steps.
+
+## Overlay 1 menu transitions and drawing
+
+The menu draws pages before stepping 16 transition counters. Phase 1 counts up to a limit and phase 3 counts down to zero. Each stays in its counting phase on the tick that reaches the endpoint. The next update switches to phase 2 or 0 respectively. A negative tick or limit passed to `setMenuTransition` preserves that value, so a page can reverse direction mid-transition.
+
+The draw filter can always allow a command, require phase 2, or expand a rectangle horizontally or in two stages. The two-stage filter first grows a strip two pixels high, then scales its vertical position and height. Tiles and textured quads use the filtered destination rectangle before adding page offsets. Lines treat the last two components as their second endpoint.
+
+`appendMenuSprite` uses the filter only for visibility. A failed script condition skips allocation. A failed filter consumes packet space without linking the sprite. The sprite adds page offsets to its draw position, multiplies width by four and leaves height unchanged. Its texture coordinates are four times the horizontal remainder modulo 64 and the vertical remainder modulo 256. The separate draw-mode command uses its coordinates to select a 4-bit texture page in VRAM.
+
+## Overlay 2 picture playback
+
+The list and stage viewers fade in, wait for the opening effect and check draw slot 15. Single-picture entry starts at step 4. All three share steps 4 through 14. The frame opens over 60 updates and advances on the next call. While the file read is pending, the viewer keeps drawing the frame. Once the read finishes, it saves a VRAM strip before uploading the picture textures and keeps a copy for restoration on exit.
+
+An optional introductory stream runs before the picture's own request. The two waits handle the countdown differently. The intro can check stream status and input once the counter reaches zero, then waits for ramp 3 to go idle. The main request advances on the first nonzero stream tick. With no tick, it advances only when the counter falls below zero and marks text for cleanup.
+
+The display step draws up to 16 panels. Opening and moving panels settle at their target rectangles. A closing panel draws its last rectangle before disabling itself. Active text advances through the glyph script, and category 0 also draws a progress bar. Text completion or confirmation selects cleanup for the next update.
+
+## Overlay 2 picture playback and disc changes
+
+Three picture viewers share steps 11 through 14. Step 11 draws the frame and handles the current picture. When page processing is active and drawing is enabled, each pair of screen and texture rectangles adds one textured quad at ordering table slot 2. The input drawing pass receives the resulting primitive cursor and the table base even when the quad loop is skipped. Its return value becomes the next primitive cursor.
+
+On ordinary completion the viewer advances the list cursor by two halfwords and decrements the remaining count. Step 12 looks back one entry to choose an optional request. Step 13 reads the new entry’s category before testing the remaining count. Step 14 waits out the viewer counter, then returns to step 4 or advances to the viewer’s own exit at step 15.
+
+The picture and stage disc checks use separate callback lists. A picture retry returns to step 2, while a stage retry returns to step 1. Both use display variants 0 and 1 on the first request, 2 and 3 on retry, and 4 while the drive reports a change in progress. Only the picture callbacks in these lists check for a standby request.
+
+The overlay text position setter writes both the current coordinates and a saved pair. Line breaks restore the saved x coordinate. The color setter writes a full packed word. Neither setter consumes a glyph sprite or links a drawing primitive.
+
+## Overlay 2 text and debrief playback
+
+`beginOverlayTextFrame` selects the current buffers and links a one-entry ordering table. A caller can redirect text to another table and pass −1 to restore the frame default. Sprite text queues draw modes around the glyphs. Quad text carries the texture page in each glyph and supports a vertical reveal. In tween mode 1, a glyph before the start time consumes neither a quad nor horizontal space.
+
+Both paths process a saved byte count. Tab returns to the initial x coordinate. Line feed also advances by the scaled cell height. `printZeroFilledOverlayQuadText` replaces every space in the formatted span with a zero digit, including spaces between fields.
+
+During debrief playback, the map, trail and event markers follow the same path sample, selected by dividing elapsed replay seconds by four. The two event lists each stop at the first zero count or after eight rows. Once mode zero ends, `advanceDebriefTime` advances one second per call until it reaches the recorded tick count divided by 30.
+
+Before results are tallied in mode 1 of the mission context, `checkFiveMissionRanks` accepts a nonzero rank on any difficulty for each of five missions. The current mission counts even if its rank has yet to be saved.

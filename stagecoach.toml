@@ -77,7 +77,7 @@ D = "variables.h"
 # The code overlays, ACE.BPB entries 1 to 4: bare images that load into one
 # slot, the end of the game program's cleared data. They reach the game's
 # small data and their own with lui, never through $gp: built -G0
-# (ovl1's func_800DA4F4 and func_800D4140). Their cleared data is inside the image (its
+# (ovl1's setMenuDiscCheckStage and func_800D4140). Their cleared data is inside the image (its
 # zero tail) and nothing past it is referenced, so `end` is the image's end.
 [programs.ovl1]
 load = 0x800CBFE8

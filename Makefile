@@ -140,7 +140,7 @@ split: $(CONFIG)
 # is -G8 (it reaches the game's small data through $gp); the SDK's objects,
 # named here, are -G0. The overlays are -G0 throughout: no instruction of
 # the four uses $gp, though each has small data of its own (ovl1's
-# func_800DA4F4 stores through such a pointer with lui; func_800D4140 reads
+# setMenuDiscCheckStage stores through such a pointer with lui; func_800D4140 reads
 # the game's 0x800BCE60 with lui). Named this way round so that splitting a game unit
 # needs no change here; tools/batch.py reads these lines. The SDK's -G is a
 # guess until one of its units matches.
