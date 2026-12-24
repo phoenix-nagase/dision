@@ -2504,7 +2504,20 @@ rotation fields starting at +8.
   The check at 0x8011DDDC reloads that index and uses an eight-byte
   stride into the stack. Index one reaches the packed X endpoints and
   a word at stack offset 0xC with no visible initialization here.
-  Check the end tick in a runtime trace before modeling another leg.
+  `drawCreditsMarkerTrail` at 0x8011D8F4 has just one timing pair.
+  The second lookup at leg one is out of bounds in C. The original
+  instructions use 0xFFE00136 as the signed lower bound. If the word
+  at stack offset 0xC is at least 0x3AC0 as a signed integer, they emit
+  two more shaded quads for the head of the trail (72 bytes). This is
+  conditional on reaching the end tick. No second leg is established.
+
+The marker moves from (310, 180) toward (−32, 80) from tick 0x30FC
+through 0x3ABF. The moving tile is 16 by 24 pixels. Its color and code
+come from the four bytes at +0xC. The routine advances past the tile
+without changing its tag. Each 100 ticks it records another trail point.
+Fading starts 1,050 ticks into the move. Each segment has two shaded
+quads linked into ordering table entry 3. The caller receives the cursor
+after the final draw mode packet.
 
 ### Particle bursts and animated quads
 

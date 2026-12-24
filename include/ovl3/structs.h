@@ -13,10 +13,7 @@ typedef struct {
     short width;
     short height;
     char pad08[4];
-    unsigned char c0C;
-    unsigned char c0D;
-    unsigned char c0E;
-    unsigned char c0F;
+    CVECTOR tileColor;
     int leg;
     short trailX[100];
     short trailY[100];
@@ -62,6 +59,7 @@ typedef struct {
 } Ovl3State;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(St_8011B328, tileColor) == 0x0C, "marker TILE color and code");
 _Static_assert(__builtin_offsetof(St_8011B328, trailX) == 0x14, "trail x");
 _Static_assert(__builtin_offsetof(St_8011B328, trailY) == 0xDC, "trail y");
 _Static_assert(__builtin_offsetof(St_8011B328, halfWidth) == 0x1A4, "trail half width");

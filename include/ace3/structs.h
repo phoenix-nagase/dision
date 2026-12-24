@@ -274,13 +274,15 @@ typedef struct {
     s32 tileX, tileZ;
     s32 offsetX, offsetZ;
     s32 startX, startZ;
-    u8 pad50[8];
+    s32 endX, endZ; /* exclusive local tile bounds */
     s32 width, height;
-    u32 masks[32]; /* one occupancy mask per row */
+    u32 masks[32]; /* only the low width bits of the first height rows are consumed */
     SVECTOR vertices[7];
 } TerrainGrid;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(TerrainGrid, endX) == 0x50, "terrain end X");
+_Static_assert(__builtin_offsetof(TerrainGrid, endZ) == 0x54, "terrain end Z");
 _Static_assert(__builtin_offsetof(TerrainGrid, masks) == 0x60, "terrain row masks");
 _Static_assert(__builtin_offsetof(TerrainGrid, vertices) == 0xE0, "terrain vertices");
 #endif
