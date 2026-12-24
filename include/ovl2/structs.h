@@ -443,7 +443,8 @@ typedef struct {
     char pad134[0x38C - 0x134];
     short missionSlot;
     short stageEntryId;
-    char pad390[0x3A0 - 0x390];
+    short savedMissionSlot, savedStageEntryId;
+    char pad394[0x3A0 - 0x394];
     int f3A0;
     char pad3A4[4];
     u8 menuStreamIndex;

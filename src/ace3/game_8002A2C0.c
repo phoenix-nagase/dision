@@ -2065,7 +2065,7 @@ int setGameVoiceLevelTarget(unsigned i, int x, int y)
 
     if (i < 0x18) {
         p = (char *)&gameVoices[i];
-        *(short *)(p + 0x12) = y;
+        ((GameVoice *)p)->levelFramesRemaining = y;
         v = (x << 7) / 100;
         p[0x10] = v;
         return v;
@@ -2498,11 +2498,11 @@ int adjustVoiceNoteForDistanceChange(int idx, int *arg) {
 
     if (idx == 0xFF) return idx;
     s0 = (char *)gameVoices + idx * 20;
-    *(unsigned char *)(s0 + 1) |= 0x10;
+    ((GameVoice *)s0)->flags |= 0x10;
     v1 = ((arg[1] + 0x470) * 0x200) / 0x8E0;
     if (v1 < 0) v1 = 0;
     if (v1 >= 0x200) v1 = 0x1FF;
-    *(short *)(s0 + 0xC) = offsetPackedNote(*(short *)(s0 + 0xE), audioPitchCurve[v1]);
+    ((GameVoice *)s0)->note = offsetPackedNote(((GameVoice *)s0)->initialNote, audioPitchCurve[v1]);
     return idx;
 }
 

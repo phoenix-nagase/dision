@@ -8588,7 +8588,7 @@ void drawToggledScreenEffects(int *arg)
     int t;
 
     f = gameDisplayState->screenEffectFlags;
-    m = *(unsigned short *)((char *)gameDisplayState + 0x60);
+    m = gameDisplayState->padInput[0].pressed;
     if (f & 4) {
         int *q = (int *)stageEffects;
         t = q[0x172];
@@ -8618,7 +8618,7 @@ void drawToggledScreenEffects(int *arg)
 
 void copyEffectParams(void *dst)
 {
-    *(EffectParams *)((u8 *)dst + 8) = *(EffectParams *)((u8 *)displayScene->secondary.effects + 0x7C);
+    ((GunEffect *)dst)->params.bytes = *(EffectParams *)((u8 *)displayScene->secondary.effects + 0x7C);
 }
 
 void queueReplayGunEffect(int, int);

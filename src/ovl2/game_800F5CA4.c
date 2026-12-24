@@ -1335,7 +1335,7 @@ void commitStatPanelLoadout(void)
 {
     int r;
 
-    r = getStageOptionId(*(short *)(gameDisplayState + 0x38C), *(short *)(gameDisplayState + 0x38E), 0, ((u8 *)menuPicker)[0x14]);
+    r = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0, ((u8 *)menuPicker)[0x14]);
     switch (r) {
     case 0:
         gameDisplayState[0x3A9] = 1;
@@ -1356,7 +1356,7 @@ void commitStatPanelLoadout(void)
         gameDisplayState[0x3A9] = 6;
         break;
     }
-    r = getStageOptionId(*(short *)(gameDisplayState + 0x38C), *(short *)(gameDisplayState + 0x38E), 1, ((u8 *)menuPicker)[0x15]);
+    r = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 1, ((u8 *)menuPicker)[0x15]);
     switch (r) {
     case 0:
         gameDisplayState[0x3AA] = 0;
@@ -1499,10 +1499,10 @@ void drawStatPanelLines(void)
 void beginStatPanelBrowsing(void)
 {
     long *p = (long *)menuPicker;
-    *(short *)((char *)p + 2) = 0;
-    *(short *)((char *)p + 0) = 1;
+    ((Ovl2Menu *)p)->transitionChoice = 0;
+    ((Ovl2Menu *)p)->panelStep = 1;
     setDrawSelectionByte(4, 0);
-    if (*(int *)((char *)gameDisplayState + 0x96C) & 0x10)
+    if (OVL2_CX->menuModeFlags & 0x10)
         drawStatPanelLines();
 }
 
@@ -1514,7 +1514,7 @@ void handleStatPanelBrowseInput(void)
     int ok;
     int r;
 
-    if ((OVL2_CX->menuModeFlags & 0x10) && *(short *)((char *)menuGraphics + 0x1C6) != 3) {
+    if ((OVL2_CX->menuModeFlags & 0x10) && OVL2_GS->loadStep != 3) {
         OVL2_CX->pressedOrRepeat &= ~0x3C;
         OVL2_CX->pressed &= ~0x3C;
     }
@@ -1547,7 +1547,7 @@ void handleStatPanelBrowseInput(void)
         else
             setDrawSelectionByte(3, 0);
     }
-    if (*(short *)(GSW(0x16C) + 0x6A) == 2)
+    if (OVL2_GS->records[0][8].phase == 2)
         setDrawSelectionByte(4, 1);
     else
         setDrawSelectionByte(4, 0);
@@ -1593,7 +1593,7 @@ void handleStatPanelBrowseInput(void)
             ((short *)menuPicker)[0] = 2;
         }
     } else {
-        if (*(short *)((char *)menuGraphics + 0x1C6) != 3)
+        if (OVL2_GS->loadStep != 3)
             ok = 0;
         if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
             r = getMenuRampState(2);
@@ -1894,7 +1894,7 @@ void initStatPanel(void)
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(8, 3, -1, -1);
     }
-    *(short *)((char *)menuGraphics + 0x86) += 1;
+    OVL2_GS->menuStep += 1;
 }
 
 void runStatPanel(void)
@@ -2158,9 +2158,9 @@ int dismissGroundLoadingScreen(void)
     if (getMenuRampState(1) != 2)
     {
         char *p = gameDisplayState;
-        if (!(*(int *)(p + 0x12C) & 0x10))
+        if (!(((Ovl2Ctx *)p)->pressed & 0x10))
             return 0;
-        if (*(int *)(p + 0x128) & 0x2F)
+        if (((Ovl2Ctx *)p)->held & 0x2F)
             return 0;
     }
     setActiveDrawSlotMask(2, 0);
@@ -2196,10 +2196,10 @@ int initGroundLoadNotices(void)
         setActiveDrawSlotMask(2, 0x40);
         menuGraphics[0x14] = 0x78;
         p = gameDisplayState;
-        *(int *)(p + (*(short *)(p + 0x38C) << 2) + 0xF3C) += *(short *)(p + 0x958);
-        *(int *)(p + 0x1034) += *(short *)(p + 0x958);
+        ((Ovl2Tally *)p)->score[((Ovl2Ctx *)p)->missionSlot] += ((Ovl2Tally *)p)->gain;
+        ((Ovl2Tally *)p)->allScore += ((Ovl2Tally *)p)->gain;
     }
-    if (*(int *)(gameDisplayState + 0x96C) & 1) {
+    if (OVL2_CX->menuModeFlags & 1) {
         setActiveDrawSlotMask(2, 0x80);
         menuGraphics[0x14] = 0x78;
     }

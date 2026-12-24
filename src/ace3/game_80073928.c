@@ -929,13 +929,13 @@ void initAirborneTakeoffPose(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a
 
     placePlayerAtTakeoffSite((Unk8007599C_A *)a0, (Unk8007599C_B *)a1, a4);
     one = 0x1000;
-    *(s16 *)(a1 + 0x30) = 0;
-    *(s16 *)(a1 + 0x32) = 0;
-    *(s16 *)(a1 + 0x34) = 0;
-    *(s16 *)(a1 + 0x38) = 0;
-    *(s16 *)(a1 + 0x3A) = 0;
-    *(s16 *)(a1 + 0x3C) = 0;
-    *(s16 *)(a1 + 0x4C) = one;
+    ((PlayerFlightState *)a1)->retainedPitchRate = 0;
+    ((PlayerFlightState *)a1)->retainedYawRate = 0;
+    ((PlayerFlightState *)a1)->retainedRollRate = 0;
+    ((PlayerFlightState *)a1)->relativeAimPitch = 0;
+    ((PlayerFlightState *)a1)->relativeAimYaw = 0;
+    ((PlayerFlightState *)a1)->relativeAimRoll = 0;
+    ((PlayerFlightState *)a1)->controlAuthority = one;
     a2[2] = 0;
     a2[3] = 0;
     a2[4] = 0;
@@ -947,8 +947,8 @@ void initAirborneTakeoffPose(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a
     a3[1] = 0;
     a3[2] = 0;
     a3[4] = 0;
-    *(s32 *)(a1 + 0x48) = 0x20000;
-    *(s32 *)(a1 + 0xC) = 0;
+    ((PlayerFlightState *)a1)->speed = 0x20000;
+    ((PlayerFlightState *)a1)->stepProgress = 0;
     sv.vx = 0;
     sv.vy = 0;
     sv.vz = 0x1000;
@@ -1518,14 +1518,14 @@ void queueCameraDebugValues(char *arg)
     int x;
 
     x = queueText(0xE6, 0xB4, cameraDebugLabel) + 0xC;
-    queueHex(x, 0xB4, *(int *)(arg + 0x00), 8);
-    queueHex(x, 0xBA, *(int *)(arg + 0x50), 8);
-    queueDecimal(x, 0xC0, *(int *)(arg + 0x04) >> 12, 0x207);
-    queueDecimal(x, 0xC6, *(int *)(arg + 0x08) >> 12, 0x207);
-    queueDecimal(x, 0xCC, *(int *)(arg + 0x0C) >> 12, 0x207);
-    queueDecimal(x, 0xD2, *(short *)(arg + 0x14), 0x207);
-    queueDecimal(x, 0xD8, *(short *)(arg + 0x16), 0x207);
-    queueDecimal(x, 0xDE, *(short *)(arg + 0x18), 0x207);
+    queueHex(x, 0xB4, ((Unk800BCE54_28 *)arg)->flagsAndSlot, 8);
+    queueHex(x, 0xBA, ((Unk800BCE54_28 *)arg)->mode, 8);
+    queueDecimal(x, 0xC0, ((Unk800BCE54_28 *)arg)->positionX >> 12, 0x207);
+    queueDecimal(x, 0xC6, ((Unk800BCE54_28 *)arg)->positionY >> 12, 0x207);
+    queueDecimal(x, 0xCC, ((Unk800BCE54_28 *)arg)->positionZ >> 12, 0x207);
+    queueDecimal(x, 0xD2, ((Unk800BCE54_28 *)arg)->angleX, 0x207);
+    queueDecimal(x, 0xD8, ((Unk800BCE54_28 *)arg)->angleY, 0x207);
+    queueDecimal(x, 0xDE, ((Unk800BCE54_28 *)arg)->angleZ, 0x207);
 }
 
 void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
@@ -2715,7 +2715,7 @@ void offsetAlongReplaySubjectZ(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
 
 int getScaledReplayDeltaLength(void *arg)
 {
-    int *p = *(int **)((char *)arg + 8);
+    int *p = ((Unk8007A260_A *)arg)->subjectDelta;
     return gteVectorLength(p[0], p[1], p[2]) * 8;
 }
 
@@ -3160,7 +3160,7 @@ int stepReplayFrontOrRearView(Unk8007A260_A *a0, ReplayCameraStepState *state, s
             state->durationFrames = 0xF0;
         }
         state->f28 = getScaledReplayDeltaLength(a0);
-        t = *(s32 *)((char *)gameDisplayState + 0x24);
+        t = gameDisplayState->presentationCount;
         state->variantBits = t & 0xF;
         if (t & 1) {
             if (state->f28 < 0x4000)
@@ -4657,7 +4657,7 @@ void applyReplayObjectState(unsigned *a0, char *a1)
 
     switch ((*a0 >> 7) & 7) {
     case 0:
-        *(int *)((char *)replayRing + 0x14) = 1;
+        replayRing->frameMarkerSeen = 1;
         break;
     case 1:
         a1 += (*a0 >> 5) & 0x7E0;
@@ -4683,9 +4683,9 @@ void applyReplayObjectState(unsigned *a0, char *a1)
             v = -1;
         }
         replayRing->requestedTarget = v;
-        *(int *)((char *)replayRing + 0x1830) = 0;
-        *(int *)((char *)replayRing + 0x1834) = 0;
-        *(int *)((char *)replayRing + 0x1838) = 0;
+        replayRing->targetDelta[0] = 0;
+        replayRing->targetDelta[1] = 0;
+        replayRing->targetDelta[2] = 0;
         break;
     }
 }
@@ -4699,9 +4699,9 @@ void applyReplayObjectPose(int *a0, char *a1)
 
     a1 += (v >> 4) & 0x7E0;
 
-    *(int *)(a1 + 0x8) = (a0[1] >> 12) << 12;
-    *(int *)(a1 + 0xC) = (a0[2] >> 12) << 12;
-    *(int *)(a1 + 0x10) = (a0[3] >> 12) << 12;
+    ((Unk800BD0B8_818 *)a1)->poseWords[0] = (a0[1] >> 12) << 12;
+    ((Unk800BD0B8_818 *)a1)->poseWords[1] = (a0[2] >> 12) << 12;
+    ((Unk800BD0B8_818 *)a1)->poseWords[2] = (a0[3] >> 12) << 12;
 
     *(short *)(a1 + 0x18) = (a0[1] << 20) >> 18;
     *(short *)(a1 + 0x1A) = (a0[2] << 20) >> 18;
@@ -5448,15 +5448,15 @@ void resetReplayPlayback(void)
     gte_ldv0(&sv);
     gte_rtv0();
     gte_stlvnl((VECTOR *)((char *)replayRing + 0x1820));
-    a = *(int *)((char *)replayRing + 0x1820);
-    b = *(int *)((char *)replayRing + 0x1824);
-    *(int *)((char *)replayRing + 0x1830) = 0;
-    *(int *)((char *)replayRing + 0x1834) = 0;
-    *(int *)((char *)replayRing + 0x1838) = 0;
-    *(int *)((char *)replayRing + 0x1820) = a << 3;
-    c = *(int *)((char *)replayRing + 0x1828);
-    *(int *)((char *)replayRing + 0x1824) = b << 3;
-    *(int *)((char *)replayRing + 0x1828) = c << 3;
+    a = replayRing->playerDelta[0];
+    b = replayRing->playerDelta[1];
+    replayRing->targetDelta[0] = 0;
+    replayRing->targetDelta[1] = 0;
+    replayRing->targetDelta[2] = 0;
+    replayRing->playerDelta[0] = a << 3;
+    c = replayRing->playerDelta[2];
+    replayRing->playerDelta[1] = b << 3;
+    replayRing->playerDelta[2] = c << 3;
     resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
@@ -5616,10 +5616,10 @@ void updateReplayScene(void)
         r = advanceReplayFrame();
         p = (char *)gameDisplayState;
         if (*(u8 *)(p + 0x3A5) != 0) {
-            if ((*(s32 *)(p + 0x12C) & 0x10) || r == 1) {
+            if ((((GameDisplayState *)p)->input.pressed & 0x10) || r == 1) {
                 goto call; /* FAKE(goto): shares the 0x40 branch's call */
             }
-        } else if (*(s32 *)(p + 0x12C) & 0x40) {
+        } else if (((GameDisplayState *)p)->input.pressed & 0x40) {
         call:
             requestSceneChange(0x200, stageScene->sceneArgument);
         } else if (r == 1) {

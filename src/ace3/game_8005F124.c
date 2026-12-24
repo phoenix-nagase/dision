@@ -1388,7 +1388,7 @@ u_long *drawNearTerrainQuad(s32 *face, TerrainDraw *draw)
     gte_lwc2o(rec, 21, 0x28);
     gte_lwc2o(rec, 22, 0x2C);
     w = *(u_int *)(rec + 0xC);
-    tbl = *(char **)(s + 0x230);
+    tbl = (char *)draw->verts;
     t = w & 0xFF;
     w >>= 8;
     a = *(s32 *)(tbl + t);
@@ -1428,16 +1428,16 @@ u_long *drawNearTerrainQuad(s32 *face, TerrainDraw *draw)
     a = *(s32 *)(rec + 0x1C);
     w = *(u16 *)(rec + 0x14);
     t = *(u16 *)(rec + 0x18);
-    *(u16 *)(d + 0x1E) = a;
+    ((TerrainQuad *)d)->c[2].v.uv = a;
     a = (u_int)a >> 16;
-    *(u16 *)(d + 6) = w;
-    *(u16 *)(d + 0x12) = t;
-    *(u16 *)(d + 0x2A) = a;
+    ((TerrainQuad *)d)->c[0].v.uv = w;
+    ((TerrainQuad *)d)->c[1].v.uv = t;
+    ((TerrainQuad *)d)->c[3].v.uv = a;
     gte_swc2o(d, 22, 8);
     gte_stsxy(s + 0x2AC);
     gte_stszh(s + 0x2B6);
     subdivideTerrainQuad((s32 *)d, draw, 4, 0);
-    return *(u_long **)(s + 4);
+    return (u_long *)draw->prim;
 }
 
 typedef struct {
@@ -2026,7 +2026,7 @@ void emitDepthCuedPartTriangles(PartDraw *s)
         gte_avsz3();
         gte_mfc2(w, 24);
         i0 = (int)w >> (s->shift + 10);
-        w = *(s16 *)((char *)s + 0x3F6);
+        w = s->bias;
         op = i0 + 4;
         i0 = op - w;
         if ((u_int)(i0 + 0x4B) >= 0x98) {

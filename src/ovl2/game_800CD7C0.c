@@ -124,7 +124,7 @@ int startMenuEntryTrail(void) {
     }
     if (*(short *)(gameDisplayState + 0x954) == 2) {
         startMenuTrail();
-    } else if (*(int *)(gameDisplayState + 0x96C) & 0x20) {
+    } else if (OVL2_CX->menuModeFlags & 0x20) {
         startMenuTrail();
     }
     return 1;
@@ -137,8 +137,8 @@ int waitForMenuTrailStart(void)
 
     a = gameDisplayState;
     v = *(short *)(a + 0x954);
-    if (v == 0 || v == 3 || v == 2 || (*(int *)(a + 0x96C) & 0x20)) {
-        if (*(int *)(menuEffects + 0x14) == 1)
+    if (v == 0 || v == 3 || v == 2 || (((Ovl2Ctx *)a)->menuModeFlags & 0x20)) {
+        if (((MenuEffectState *)menuEffects)->ringState == 1)
             return 2;
     }
     return 0;
@@ -263,8 +263,8 @@ int runMenuSceneFrame(void)
         requestStreamReset(0, 0);
         displayControl->requestFlags |= 4;
         if (*(u8 *)&OVL2_GS->f94 == 4) {
-            *(short *)(gameDisplayState + 0x390) = OVL2_CX->missionSlot;
-            *(short *)(gameDisplayState + 0x392) = OVL2_CX->stageEntryId;
+            OVL2_CX->savedMissionSlot = OVL2_CX->missionSlot;
+            OVL2_CX->savedStageEntryId = OVL2_CX->stageEntryId;
         }
         return OVL2_GS->f94;
     }
@@ -272,8 +272,8 @@ int runMenuSceneFrame(void)
         stopAllGameVoices();
         requestStreamReset(0, 0);
         displayControl->requestFlags |= 4;
-        *(short *)(gameDisplayState + 0x390) = OVL2_CX->missionSlot;
-        *(short *)(gameDisplayState + 0x392) = OVL2_CX->stageEntryId;
+        OVL2_CX->savedMissionSlot = OVL2_CX->missionSlot;
+        OVL2_CX->savedStageEntryId = OVL2_CX->stageEntryId;
         return 0x60000004;
     }
     if (OVL2_GS->f11C == 1) {
@@ -368,7 +368,7 @@ void finishDetailMenuLoad(int mode)
         setResidentArenaCursor(p[2]);
         menuGraphics[0x75] = (int)relocateOffsetList((void *)p[0]);
         menuGraphics[0x77] = (int)relocateOffsetList((void *)p[1]);
-        *(short *)((char *)menuGraphics + 0x1C6) = 3;
+        OVL2_GS->loadStep = 3;
     }
 }
 
@@ -1170,7 +1170,7 @@ void updatePictureMenuSelection(void)
 
 int dispatchSinglePictureStep(void) {
     int (*fp)(void);
-    fp = singlePictureBank.dispatch[*(short *)((char *)menuGraphics + 0x86)];
+    fp = singlePictureBank.dispatch[OVL2_GS->menuStep];
     return fp();
 }
 
@@ -1178,14 +1178,14 @@ void dispatchPictureMenuOpenDiscCheck(void)
 {
     short i;
 
-    i = *(short *)((char *)menuGraphics + 0x86);
+    i = OVL2_GS->menuStep;
     pictureDiscSteps[i]();
 }
 
 void dispatchPictureMenuCancelDiscCheck(void) {
     int *p;
     p = *(int **)&menuGraphics;
-    stageDiscMaskSteps[*(short *)((char *)p + 0x86)]();
+    stageDiscMaskSteps[((Ovl2Gs *)p)->menuStep]();
 }
 
 void reloadPictureMenu(void)
@@ -1224,7 +1224,7 @@ void waitForResultsListRead(void)
 {
     if (OVL2_CX->assetReadPending != 1)
     {
-        *(short *)((char *)menuGraphics + 0x1C6) = 0;
+        OVL2_GS->loadStep = 0;
     }
 }
 
@@ -1243,7 +1243,7 @@ void waitForRecordConfirmRead(void)
 {
     if (OVL2_CX->assetReadPending != 1)
     {
-        *(short *)((char *)menuGraphics + 0x1C6) = 0;
+        OVL2_GS->loadStep = 0;
     }
 }
 

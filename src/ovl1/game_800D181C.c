@@ -19,8 +19,8 @@ void dispatchMenuPage(void)
     int k;
 
     if (getDiscStatus() == 0) {
-        *(s32 *)((char *)gameDisplayState + 0x12C) = 0;
-        *(s32 *)((char *)gameDisplayState + 0x128) = 0;
+        gameDisplayState->input.pressed = 0;
+        gameDisplayState->input.held = 0;
     }
     k = (s16)(titleMenuState->page - 1);
     switch (k) {
@@ -30,16 +30,16 @@ void dispatchMenuPage(void)
     case 7:
     case 8:
     case 9:
-        v = *(s32 *)((char *)gameDisplayState + 0x20);
+        v = gameDisplayState->vsyncTick;
         titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, titleMenuState->packetCursor);
         break;
     case 1:
     case 10:
-        v = *(s32 *)((char *)gameDisplayState + 0x20);
+        v = gameDisplayState->vsyncTick;
         titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, titleMenuState->packetCursor);
         break;
     case 3:
-        v = *(s32 *)((char *)gameDisplayState + 0x20);
+        v = gameDisplayState->vsyncTick;
         titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, titleMenuState->packetCursor);
         break;
     default:
@@ -55,7 +55,7 @@ void dispatchMenuPage(void)
         setMenuScriptCondition(0x10, titleMenuState->cardPort);
     }
     setMenuScriptCondition(3, gameDisplayState->difficulty);
-    if (*(s32 *)((char *)gameDisplayState + 0x124) & 0x10) {
+    if (gameDisplayState->input.deviceKind & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
         setMenuScriptCondition(5, 0);
@@ -133,7 +133,7 @@ void updateNoLoadCardPrompt(void)
         setMenuScriptCondition(1, 7);
         setMenuScriptCondition(4, 5);
     } else {
-        if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+        if (gameDisplayState->input.pressed & 0x20) {
             titleMenuState->group = 2;
             titleMenuState->groupStep = 0;
             setMenuPageMask(0x9E);
@@ -187,7 +187,7 @@ void selectLoadCardPort(void) {
         return;
     }
     old = titleMenuState->cardPort;
-    if (*(s32 *)((char *)gameDisplayState + 0x130) & 3) {
+    if (gameDisplayState->input.pressedOrRepeat & 3) {
         titleMenuState->cardPort = old ^ 1;
     }
     if (a == 0 || a == 2 || a == 6) {
@@ -213,7 +213,7 @@ void selectLoadCardPort(void) {
     if (b == 0 || b == 2 || b == 6) {
         setMenuScriptCondition(7, 2);
     }
-    fl = *(s32 *)((char *)gameDisplayState + 0x12C);
+    fl = gameDisplayState->input.pressed;
     if (fl & 0x10) {
         titleMenuState->page = 3;
         titleMenuState->pageStep = 0;
@@ -254,7 +254,7 @@ void updateLoadCardErrorPrompt(void)
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         titleMenuState->cardNoticeActive = 0;
-    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
@@ -286,7 +286,7 @@ void updateUnformattedCardPrompt(void)
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         titleMenuState->cardNoticeActive = 0;
-    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
@@ -316,7 +316,7 @@ void updateMissingSaveFilePrompt(void)
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         titleMenuState->cardNoticeActive = 0;
-    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 2;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
@@ -383,17 +383,17 @@ void updateAccountListReadError(void) {
     int ret;
 
     ret = getCardPortStatus(titleMenuState->cardPort);
-    *(unsigned char *)((char *)titleMenuState + 0xD0) = 1;
+    titleMenuState->cardNoticeActive = 1;
     if (ret == 2 || ret == 6) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        *(unsigned char *)((char *)titleMenuState + 0xD0) = 0;
+        titleMenuState->cardNoticeActive = 0;
     } else {
-        if (*(int *)((char *)gameDisplayState + 0x12C) & 0x20) {
+        if (gameDisplayState->input.pressed & 0x20) {
             titleMenuState->page = 2;
             titleMenuState->pageStep = 0;
             playGameSample(0x59);
-            *(unsigned char *)((char *)titleMenuState + 0xD0) = 0;
+            titleMenuState->cardNoticeActive = 0;
         }
     }
 }
@@ -533,18 +533,18 @@ void waitForSaveReadErrorExit(void) {
     int r;
 
     r = getCardPortStatus(titleMenuState->cardPort);
-    *(u8 *)((char *)titleMenuState + 0xD0) = 1;
-    if (*(int *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    titleMenuState->cardNoticeActive = 1;
+    if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 2;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        *(u8 *)((char *)titleMenuState + 0xD0) = 0;
+        titleMenuState->cardNoticeActive = 0;
         setAccountListMode(0);
     }
     if (r == 2 || r == 6) {
         titleMenuState->group = 2;
         titleMenuState->groupStep = 0;
-        *(u8 *)((char *)titleMenuState + 0xD0) = 0;
+        titleMenuState->cardNoticeActive = 0;
         setAccountListMode(0);
     }
 }
@@ -1017,10 +1017,10 @@ void retryFileDiscCheck(void) {
 void initSecondaryMenu(void) {
     char *p = (char *)titleMenuState;
 
-    *(int *)(p + 0x48) = 0;
-    *(short *)(p + 0xE) = 1;
-    *(short *)(p + 0x4C) = 0;
-    *(short *)(p + 0x4E) = 0;
+    ((TitleMenuState *)p)->stepTimer = 0;
+    ((TitleMenuState *)p)->groupStep = 1;
+    ((TitleMenuState *)p)->page = 0;
+    ((TitleMenuState *)p)->pageStep = 0;
     *(char *)(p + 0xD3) = 0;
     setAccountNameDisplay(0x6F, 0x94, 0, 0);
     pushMenuHistoryCode(3);
@@ -1918,7 +1918,7 @@ s32 findCurrentPlayerTitleAccount(void)
     for (i = 0; i < 3; i++) {
         if (((cardState->accountIndex->fields.occupied >> i) & 1) != 0
             && strcmp(cardState->accounts[i] + 8, gameDisplayState->playerName) == 0
-            && *(s32 *)(cardState->accounts[i] + 4) == gameDisplayState->menuRecordBlock.saveId) {
+            && ((Unk800DDA48_Slot *)cardState->accounts[i])->saveId == gameDisplayState->menuRecordBlock.saveId) {
             return i;
         }
     }
