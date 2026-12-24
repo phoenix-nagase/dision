@@ -13,11 +13,11 @@ void func_8003DE5C(void)
     RadarPoint tbl;
 
     for (i = 2; i < 0x40; i++) {
-        if (!(~D_800C6FD0[i] & 0x2000) && D_800C6A60[i].color == 0)
+        if (!(~objectSlotFlags[i] & 0x2000) && D_800C6A60[i].color == 0)
             emitRadarBlip(&D_800C6A60[i]);
     }
     for (i = 2; i < 0x40; i++) {
-        if (!(~D_800C6FD0[i] & 0x2000) && D_800C6A60[i].color != 0)
+        if (!(~objectSlotFlags[i] & 0x2000) && D_800C6A60[i].color != 0)
             emitRadarBlip(&D_800C6A60[i]);
     }
     if (D_800C6D60.f1C <= 0x8000) {

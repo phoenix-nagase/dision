@@ -1,11 +1,11 @@
 #include "common.h"
 #include "ovl2/menu_modes.h"
 
-extern void func_800DCB5C(void);
-extern void func_800DCBE0(void);
-extern void func_800DCC80(void);
-extern int func_800DCDC4(void);
+extern void beginPanelSaveMenu(void);
+extern void stepPanelSaveMenu(void);
+extern void fadePanelBackFromSaveMenu(void);
+extern int finishPanelSaveReturn(void);
 
 MenuMode6Steps menuMode6Steps = {
-    func_800DCB5C, func_800DCBE0, func_800DCC80, func_800DCDC4
+    beginPanelSaveMenu, stepPanelSaveMenu, fadePanelBackFromSaveMenu, finishPanelSaveReturn
 };

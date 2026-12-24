@@ -619,7 +619,7 @@ typedef struct {
 
 typedef struct { u8 data[20]; } EffectParams;
 
-/* A slot of the pool at 0x3968 of Unk800BCF90 (allocateEffectSlot hands one out). */
+/* A slot of the pool at 0x3968 of StageEffects (allocateEffectSlot hands one out). */
 typedef struct {
     s16 f0;
     s16 f2;
@@ -629,9 +629,9 @@ typedef struct {
     s32 f10;
     s32 f14;
     s32 f18;
-} Unk800BCF90_3968;
+} LineEffect;
 
-/* A slot of the pool at 0x1098 of Unk800BCF90 (reserveEffectPoolSlot hands one out). */
+/* A slot of the pool at 0x1098 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct {
     s16 f0;
     s16 f2;
@@ -646,7 +646,7 @@ typedef struct {
     s16 f1A;
 } Unk800BCF90_1098;
 
-/* A slot of the pool at 0x33C0 of Unk800BCF90 (reserveEffectPoolSlot hands one out). */
+/* A slot of the pool at 0x33C0 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -657,7 +657,7 @@ typedef struct {
     s16 f16;
 } Unk800BCF90_33C0;
 
-/* A slot of the pool at 0x36C4 of Unk800BCF90 (reserveEffectPoolSlot hands one out). */
+/* A slot of the pool at 0x36C4 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct EffectCallbackSlot {
     s16 f0;
     s16 f2;
@@ -666,6 +666,16 @@ typedef struct EffectCallbackSlot {
     s32 fC;
     void (*f10)(int, struct EffectCallbackSlot *);
 } Unk800BCF90_36C4;
+
+/* The cast uses packed XYZ triplets. The final triplet ends at the allocation boundary. */
+typedef struct {
+    s32 active;
+    char pad4[2];
+    s16 age;
+    s32 center[3];
+    s32 upper[3];
+    s32 lower[3];
+} TerrainStrike;
 
 typedef struct {
     s16 noise[0x210];
@@ -682,10 +692,10 @@ typedef struct {
     Unk800BCF90_36C4 callbacks[32];
     s32 f3948[2];
     EffectParams params;
-    s32 f3964;
-    Unk800BCF90_3968 f3968[16];
-    s32 f3B28;
-} Unk800BCF90;
+    s32 lineMasks;
+    LineEffect lineEffects[16];
+    TerrainStrike strike;
+} StageEffects;
 
 /* What func_80093484 and func_8009351C fill a slot from. */
 typedef struct {
@@ -830,18 +840,6 @@ typedef struct {
     s32 fC;
     s32 f10;
 } Unk8009B4EC;
-
-/* What func_800928F4 steps: a counter at 6 and a position. */
-typedef struct {
-    s32 f0;
-    char pad4[2];
-    s16 f6;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    char f14[0xC];
-    char f20[4];
-} Unk800928F4;
 
 /* An entry of the position tables func_8009423C spawns from. */
 typedef struct {
@@ -1270,7 +1268,7 @@ typedef struct {
     s16 f1E;
     s32 f20;
     s32 f24;
-} Unk800C6ED0;
+} ObjectSlotState;
 
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
 
@@ -1411,11 +1409,11 @@ typedef struct {
 } Unk800586AC;
 
 
-/* The first argument of func_8007995C, aimCameraAtTarget and func_8007A260: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
+/* The first argument of predictReplaySubjectPosition, aimCameraAtTarget and stepReplayFixedPositionTracking: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
 typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
 typedef struct { Unk8007A260_A0 *f0; s32 *f4; s32 *f8; s16 *fC; } Unk8007A260_A;
 
-/* The state func_8007A260 steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
+/* The state stepReplayFixedPositionTracking steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; char pad10[4]; s16 f14; s16 f16; s16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; s32 f28; } Unk8007A260;
 
 /* Kind 1 sends the generated pose through smoothReplayPose before use. */
@@ -1462,13 +1460,13 @@ typedef struct {
     u32 bytes;
 } Unk800BD0B8;
 
-/* A message queued on a Unk800BD0B0_Chan: the words func_8007CC6C copies (fC and f1C are left alone). */
+/* A message queued on a Unk800BD0B0_Chan: the words appendNarrowChannelMessage copies (fC and f1C are left alone). */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } Unk800BD0B0_Msg;
 
 /* One 0x508-byte channel of Unk800BD0B0: a ring of 32 messages with a head and tail count. */
 typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg f108[32]; } Unk800BD0B0_Chan;
 
-/* The 0x40-byte messages of a Unk800BD0B0_Chan2 (func_8007BC88 copies twelve of the sixteen words). */
+/* The 0x40-byte messages of a Unk800BD0B0_Chan2 (appendWideChannelMessage copies twelve of the sixteen words). */
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; } Unk800BD0B0_Msg2;
 
 /* One 0x908-byte channel of the first kind in Unk800BD0B0: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */

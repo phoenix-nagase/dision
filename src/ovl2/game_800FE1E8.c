@@ -3053,7 +3053,7 @@ void updateMapScreen(void)
 #undef MAP_CONTEXT
 
 void beginMenuFadeOut(void) {
-    unsigned char *p = (unsigned char *)D_80112DDC;
+    unsigned char *p = (unsigned char *)panelMenuState;
 
     p[1] = p[1] + 1;
     setMenuRamp(0xF, 1, 0, 0x14);
@@ -3064,7 +3064,7 @@ void waitForMenuEffectFade(void)
 {
     if (*(int *)(D_80112DA8 + 0x14) == 0)
     {
-        D_80112DDC[1] = D_80112DDC[1] + 1;
+        panelMenuState[1] = panelMenuState[1] + 1;
 
         if (D_800BCE48->f10 >= 0x8F)
             menuFadeFrames = 0x20;
@@ -3077,7 +3077,7 @@ void stepMenuColorFade(void)
 {
     menuFadeFrames = menuFadeFrames - 1;
     if (menuFadeFrames == 0) {
-        D_80112DDC[1] = D_80112DDC[1] + 1;
+        panelMenuState[1] = panelMenuState[1] + 1;
     }
     D_800BCE48->f10 = (menuFadeFrames * 143) / 32;
     D_800BCE48->f11 = (menuFadeFrames * 135) / 32;
@@ -3726,7 +3726,7 @@ void func_80108B7C(void)
     resetDrawSlotOffset(0, 0xE);
     resetDrawSlotOffset(0, 8);
     setActiveDrawSlotMask(0, 0x5701);
-    D_80112DDC[1] = 1;
+    panelMenuState[1] = 1;
     setMenuRamp(2, 0, 0, 0);
     setDrawSelectionByte(1, 0);
     sceneObjectSlots[0]->f0 = 0;
@@ -3754,7 +3754,7 @@ void func_80108D90(void)
     Ovl2Obj **objects;
 
     if (tryInstallPreviewModel() == 1) {
-        ((unsigned char *)D_80112DDC)[1] = 2;
+        ((unsigned char *)panelMenuState)[1] = 2;
         setMenuRamp(1, 1, 0, 0x19);
         setMenuRamp(3, 1, 0, 0x19);
         setMenuRamp(0xB, 1, 0, 0x19);
@@ -3829,7 +3829,7 @@ void func_80108E88(void)
              * set up, sharing the constant with the second one */
             enqueueStreamReadList(&D_800BCE50->f60, OVL2_CX->assetReadPending = 1, r, clearAssetReadPending);
         }
-        D_80112DDC[1] = 3;
+        panelMenuState[1] = 3;
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(8, 3, -1, -1);
         setMenuRamp(1, 3, -1, -1);
@@ -3845,7 +3845,7 @@ void func_80108E88(void)
     func_801085F8(0);
     func_80108874(1);
     if ((PAD_HIT & 0x20) && !(PAD_HELD & 0x5F)) {
-        D_80112DDC[1] = 3;
+        panelMenuState[1] = 3;
         setMenuRamp(8, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(1, 3, -1, -1);
@@ -3863,14 +3863,14 @@ void func_801092BC(void)
     if (getMenuRampState(2) == 0) {
         t = LIST_LEFT;
         if (t == 1) {
-            D_80112DDC[1] = 4;
+            panelMenuState[1] = 4;
             setActiveDrawSlotMask(2, 0x200000);
             return;
         }
         if (t == 2) {
             initDrawSlotMotion(0, 1);
-            D_80112DDC[0] = 0;
-            D_80112DDC[1] = 0;
+            panelMenuState[0] = 0;
+            panelMenuState[1] = 0;
             setResidentArenaCursor((int)D_80112E30);
         }
     } else {
@@ -3894,7 +3894,7 @@ void func_801093E8(void)
     Ovl2Obj **objects;
 
     if (previewEntries[LIST_SEL].selectionFile == 0) {
-        D_80112DDC[1] = 5;
+        panelMenuState[1] = 5;
         uploadScenePalette(0);
         return;
     }
@@ -3920,7 +3920,7 @@ void func_801093E8(void)
         ((Ovl2Cam *)stageScene)->f250[3] = (int)D_800BCE50->secondary.records;
         objects[0]->f0 |= 0x1C000;
         objects[2]->f0 = 0;
-        D_80112DDC[1] = 5;
+        panelMenuState[1] = 5;
     }
 }
 
@@ -3930,7 +3930,7 @@ void func_80109588(void)
     setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
     setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
     if ((PAD_HIT & 0x20) && !(PAD_HELD & 0x5F)) {
-        D_80112DDC[1] = 6;
+        panelMenuState[1] = 6;
     } else {
         func_801085F8(1);
         func_80108874(0);
@@ -3954,7 +3954,7 @@ void func_80109660(void)
         OVL2_GS->f100.vy = 0x2800;
         OVL2_GS->f100.vz = 0;
         queuePreviewFileRead();
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
     } else {
         setMenuRamp(2, 1, 0, 0x19);
         setMenuRamp(1, 1, 0, 0x19);
@@ -3962,6 +3962,6 @@ void func_80109660(void)
         setMenuRamp(0xB, 1, 0, 0x19);
         setMenuRamp(5, 1, 0, 0x19);
         setMenuRamp(8, 1, 0, 0x19);
-        D_80112DDC[1] = 2;
+        panelMenuState[1] = 2;
     }
 }

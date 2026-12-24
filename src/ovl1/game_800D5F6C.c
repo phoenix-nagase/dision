@@ -664,7 +664,7 @@ void setWorkingAccountName(char *arg) {
 
 void beginMenuExit(void)
 {
-    Unk800DD9D0 *p = D_800DD9D0;
+    TitleMenuState *p = titleMenuState;
     p->f48 = 0;
     p->f10 = 0;
     p->groupStep = 1;
@@ -675,7 +675,7 @@ void waitForMenuCardIdle(void)
     if (requestCardPollingStop()) {
         int *p;
         closeMenuCardEvents();
-        p = (int *)D_800DD9D0;
+        p = (int *)titleMenuState;
         /* Stop the per-frame card update and signal the scene exit. */
         p[6] = 0;
         *(unsigned char *)((char *)p + 0x58) = 1;
@@ -2081,28 +2081,28 @@ void func_800DBB30(void)
     gradient.quad.r1 = 0; gradient.quad.g1 = 0; gradient.quad.b1 = 0;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0; gradient.quad.b3 = 0;
-    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
     gradient.quad.x0 = 0x66; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x6B; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x66; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x6B; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0;
-    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
     gradient.quad.x0 = 0x71; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x76; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x71; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x76; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0; gradient.quad.b3 = 0xFF;
-    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
     gradient.quad.x0 = 0x81; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x86; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x81; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x86; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0xFF;
-    D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
 }
 
 void func_800DBD20(s16 x, s16 y, s32 arg2)
@@ -2128,32 +2128,32 @@ void func_800DBD20(s16 x, s16 y, s32 arg2)
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy;
-        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
         q.x0 = sx;
         q.y0 = sy + 9;
         q.x1 = sx + 8;
         q.y1 = sy + 9;
-        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
         q.x0 = sx;
         q.y0 = sy + 0x12;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
         q.x0 = sx;
         q.y0 = sy;
         q.x1 = sx;
         q.y1 = sy + 0x12;
-        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
         q.x0 = sx + 4;
         q.y0 = sy;
         q.x1 = sx + 4;
         q.y1 = sy + 0x12;
-        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
         q.x0 = sx + 8;
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        D_800DD9D0->f8 = func_800D90E8(&q, D_800DD9D0->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
     }
 }
 
@@ -2207,7 +2207,7 @@ void drawAccountList(s32 arg0, s32 arg1)
 
     mask = occupiedAccountMask();
     if (arg1 == 1) {
-        mask &= ~(1 << D_800DD9D0->accountSlot);
+        mask &= ~(1 << titleMenuState->accountSlot);
     }
     if (D_800DD9DC->f54 & 2) {
         if (arg0 == 0) {
@@ -2352,7 +2352,7 @@ void func_800DC5E4(void) {
 
 void drawKeyboardPage(void)
 {
-    MenuKey *key = D_800DD9D0->pages[D_800DD9D0->f5C];
+    MenuKey *key = titleMenuState->pages[titleMenuState->f5C];
     int i;
 
     selectMenuFont(3);

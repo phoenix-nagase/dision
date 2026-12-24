@@ -176,20 +176,20 @@ void updateMovieTransition(void)
     case 42:
         if (t >= 1 && t <= 0x70) {
             flags |= 2;
-            D_800BCF90->f5C8 |= 1;
+            stageEffects->f5C8 |= 1;
             val = 0xA00 - (D_800BCC18 * 0xA00) / 114;
         }
         if (t >= 0x71 && t <= 0x80) {
             flags |= 1;
             val = 0x400;
-            D_800BCF90->f5C8 |= 1;
+            stageEffects->f5C8 |= 1;
         }
         break;
     }
     if (flags & 1) {
         stageScene->f14 = func_80084474(stageScene->f10 + 2, stageScene->f14, val);
         D_800BCC18++;
-        D_800BCF90->f5C8 |= 1;
+        stageEffects->f5C8 |= 1;
     }
     if (flags & 2) {
         stageScene->f14 = func_8008FC9C(stageScene->f10, stageScene->f14, val);
@@ -365,8 +365,8 @@ s32 findNearestCameraTarget(void)
     s32 i;
 
     for (i = 2; i < 0x20; i++) {
-        if (!(~sceneObjectSlots[i]->f0 & 0xC000) && (D_800C6FD0[i] & 0x800000) && D_800C6ED0[i] != 0 && D_800C6ED0[i]->f4 < best) {
-            best = D_800C6ED0[i]->f4;
+        if (!(~sceneObjectSlots[i]->f0 & 0xC000) && (objectSlotFlags[i] & 0x800000) && objectSlotState[i] != 0 && objectSlotState[i]->f4 < best) {
+            best = objectSlotState[i]->f4;
             ret = i;
         }
     }
@@ -389,7 +389,7 @@ s32 shouldUseAlternateWeapon(void)
         return 0;
     if (sceneObjectSlots[i]->f48 == 0x51)
         return 0;
-    if (D_800C6FD0[i] & 0x400)
+    if (objectSlotFlags[i] & 0x400)
         return 0;
     return 1;
 }
@@ -406,7 +406,7 @@ s32 getPlayerWeaponOverride(void)
 
     if (gameDisplayState->f38C == 0x16) {
         if (i != 0xFF) {
-            v = D_800C6FD0[i];
+            v = objectSlotFlags[i];
             if ((v & 0x100) && (~v & 0x400))
                 return 0xB;
         }
@@ -471,8 +471,8 @@ void updatePlayerTargetSelection(void)
 
     v = D_800C6D60.fE;
     if (v != 0xFF) {
-        fl = D_800C6FD0[v];
-        if ((~fl & 1) || (~D_800C6ED0[v]->f0 & 1) || (fl & 0x40000))
+        fl = objectSlotFlags[v];
+        if ((~fl & 1) || (~objectSlotState[v]->f0 & 1) || (fl & 0x40000))
             D_800C6D60.fE = detachObjectLink(0);
     }
     if (stageScene->f4 & 4) {
@@ -531,11 +531,11 @@ s32 autoSelectPlayerTarget(void)
 {
     Unk800C6D60 *p = &D_800C6D60;
     Unk800C6D60 *q;
-    Unk800C6ED0 *e;
+    ObjectSlotState *e;
     s32 v;
 
     if (p->fE != 0xFF) {
-        e = D_800C6ED0[p->fE];
+        e = objectSlotState[p->fE];
         if ((e->f0 & 2) || (e->f20 & 0x20000)) {
             D_800BCF98 = 0;
             return 0;
@@ -547,7 +547,7 @@ s32 autoSelectPlayerTarget(void)
         return 0;
     q = &D_800C6D60;
     if (v != q->fE) {
-        if (q->fE == 0xFF || (D_800BCF98 >= 0x1F && D_800C6ED0[v]->f1E >= 0x1F)) {
+        if (q->fE == 0xFF || (D_800BCF98 >= 0x1F && objectSlotState[v]->f1E >= 0x1F)) {
             q->fE = v;
             detachObjectLink(0);
             attachObjectLink(0, v);
@@ -634,17 +634,17 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
             continue;
         if (~sceneObjectSlots[i]->f0 & 0x4000)
             continue;
-        if (~D_800C6FD0[i] & 1)
+        if (~objectSlotFlags[i] & 1)
             continue;
-        if (~D_800C6FD0[i] & 0x8000)
+        if (~objectSlotFlags[i] & 0x8000)
             continue;
         if (sceneObjectSlots[i]->f0 & 0x40)
             continue;
-        if ((D_800C6FD0[i] & 0x40000) && (~D_800C6FD0[i] & 0x100))
+        if ((objectSlotFlags[i] & 0x40000) && (~objectSlotFlags[i] & 0x100))
             continue;
         if (filter == 1 && (sceneObjectSlots[i]->f0 & 0x100))
             continue;
-        if (~D_800C6ED0[i]->f0 & 1)
+        if (~objectSlotState[i]->f0 & 1)
             continue;
         scores[i] = targetCycleScore(i);
         if (!priority && scores[i] >= 0x400000) {
@@ -690,7 +690,7 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
 
 s32 targetCycleScore(s32 index)
 {
-    Unk800C6ED0 *p = D_800C6ED0[index];
+    ObjectSlotState *p = objectSlotState[index];
 
     if (!p)
         return index;
@@ -716,8 +716,8 @@ s32 projectTargetMarkers(void)
     s32 d;
     s32 lim;
     Unk800BCE4C *e;
-    Unk800C6ED0 *q;
-    Unk800C6ED0 *q2;
+    ObjectSlotState *q;
+    ObjectSlotState *q2;
     Unk800C67A0 *w;
     u8 *script;
 
@@ -726,7 +726,7 @@ s32 projectTargetMarkers(void)
     SetTransMatrix(&m);
     for (i = 2; i < 0x40; i++) {
         e = sceneObjectSlots[i];
-        q = D_800C6ED0[i];
+        q = objectSlotState[i];
         w = D_800C67A0[i];
         if (~e->f0 & 0x4000)
             continue;
@@ -761,7 +761,7 @@ s32 projectTargetMarkers(void)
         q->f20 |= 0x20000;
     }
     for (i = 2; i < 0x40; i++) {
-        q2 = D_800C6ED0[i];
+        q2 = objectSlotState[i];
         if (~sceneObjectSlots[i]->f0 & 0x4000)
             continue;
         if ((q2->f20 & 0x20000) && (stageScene->f4 & 4)) {
@@ -770,8 +770,8 @@ s32 projectTargetMarkers(void)
             lim = 0x5A;
             if (gameDisplayState->f38C == 6)
                 lim = 0;
-            if ((~D_800C6FD0[i] & 0x1000000) && q2->f24 >= lim) {
-                D_800C6FD0[i] |= 0x1000000;
+            if ((~objectSlotFlags[i] & 0x1000000) && q2->f24 >= lim) {
+                objectSlotFlags[i] |= 0x1000000;
                 if (i < 0x20) {
                     script = (u8 *)D_800BCEF8[i].f38;
                 } else {
@@ -783,8 +783,8 @@ s32 projectTargetMarkers(void)
                     runMissionScript(script);
             }
             if (stageScene->f8 > 0) {
-                if ((~D_800C6FD0[i] & 0x2000000) && q2->f24 >= lim) {
-                    D_800C6FD0[i] |= 0x2000000;
+                if ((~objectSlotFlags[i] & 0x2000000) && q2->f24 >= lim) {
+                    objectSlotFlags[i] |= 0x2000000;
                     if (i < 0x20) {
                         script = (u8 *)D_800BCEF8[i].f3C;
                     } else {
@@ -1368,7 +1368,7 @@ void updateRadarDistances(void)
     for (; i < 0x40; i++) {
         p = &D_800C6A60[i];
         e = sceneObjectSlots[i];
-        if (!(D_800C6FD0[i] & 0x2000)) {
+        if (!(objectSlotFlags[i] & 0x2000)) {
             p->dist = m;
         } else if (e->f0 & 0x40) {
             p->dist = m;
@@ -1394,11 +1394,11 @@ void updateRadarRange(void)
     s32 d;
 
     if (gameDisplayState->input.buttons & 0x8000) {
-        if (id != 0xFF && (D_800C6FD0[id] & 0x100) && D_800C6A60[id].dist != -1) {
+        if (id != 0xFF && (objectSlotFlags[id] & 0x100) && D_800C6A60[id].dist != -1) {
             dist = D_800C6A60[id].dist;
         } else {
             for (i = 2; i < 0x40; i++) {
-                if (!(~D_800C6FD0[i] & 0x100) && D_800C6A60[i].dist != -1 && D_800C6A60[i].dist < dist)
+                if (!(~objectSlotFlags[i] & 0x100) && D_800C6A60[i].dist != -1 && D_800C6A60[i].dist < dist)
                     dist = D_800C6A60[i].dist;
             }
         }
@@ -1510,10 +1510,10 @@ void projectObjectRadarBlips(void)
         if (~e->f0 & 0x4000) {
             continue;
         }
-        if (~D_800C6FD0[i] & 1) {
+        if (~objectSlotFlags[i] & 1) {
             continue;
         }
-        if (!(D_800C6FD0[i] & 0x2000)) {
+        if (!(objectSlotFlags[i] & 0x2000)) {
             continue;
         }
         if (range < p->dist) {
@@ -1550,7 +1550,7 @@ void projectObjectRadarBlips(void)
                 }
                 p->heading = ((e->f18.vy - self->f18.vy + 0x200) & 0x3FFF) >> 10;
                 if (p->flags & 0x10) {
-                    Unk800C6ED0 *o = D_800C6ED0[i];
+                    ObjectSlotState *o = objectSlotState[i];
 
                     if (o != 0) {
                         s32 v;
@@ -1770,16 +1770,16 @@ void drawRadarMap(void)
     t = &PKT->f518[HUD->fC];
     for (i = 2; i < 0x40; i++) {
         o = sceneObjectSlots[i];
-        if (~D_800C6FD0[i] & 0x100) {
+        if (~objectSlotFlags[i] & 0x100) {
             continue;
         }
         if (~o->f0 & 0x4000) {
             continue;
         }
-        if (~D_800C6FD0[i] & 1) {
+        if (~objectSlotFlags[i] & 1) {
             continue;
         }
-        if (~D_800C6FD0[i] & 0x2000) {
+        if (~objectSlotFlags[i] & 0x2000) {
             continue;
         }
         if (projectRadarPoint(&o->f8, out, (u16 *)in) < 0) {
@@ -1800,16 +1800,16 @@ void drawRadarMap(void)
     }
     for (i = 2; i < 0x40; i++) {
         o = sceneObjectSlots[i];
-        if (D_800C6FD0[i] & 0x100) {
+        if (objectSlotFlags[i] & 0x100) {
             continue;
         }
         if (~o->f0 & 0x4000) {
             continue;
         }
-        if (~D_800C6FD0[i] & 1) {
+        if (~objectSlotFlags[i] & 1) {
             continue;
         }
-        if (~D_800C6FD0[i] & 0x2000) {
+        if (~objectSlotFlags[i] & 0x2000) {
             continue;
         }
         if (projectRadarPoint(&o->f8, out, (u16 *)in) < 0) {
@@ -1997,7 +1997,7 @@ void updateTargetMarkerStates(void)
     Unk800C6D60 *d;
     u8 *u;
     Unk800C67A0 *o;
-    Unk800C6ED0 *e;
+    ObjectSlotState *e;
     s32 i;
 
     c = &D_800C6D60;
@@ -2007,7 +2007,7 @@ void updateTargetMarkerStates(void)
     u = &reticle.slot;
     for (; i < 0x40; i++) {
         o = D_800C67A0[i];
-        e = D_800C6ED0[i];
+        e = objectSlotState[i];
         if (o == 0)
             continue;
         o->f0 = 0;
@@ -2015,7 +2015,7 @@ void updateTargetMarkerStates(void)
             continue;
         if (~*(s32 *)sceneObjectSlots[i] & 0x4000)
             continue;
-        if (!(D_800C6FD0[i] & 0x1000))
+        if (!(objectSlotFlags[i] & 0x1000))
             continue;
         if (o->f2 == 0)
             continue;
@@ -2030,7 +2030,7 @@ void updateTargetMarkerStates(void)
                 continue;
             if (!(*(s32 *)e & 8))
                 continue;
-            if (!(D_800C6FD0[i] & 0x4000))
+            if (!(objectSlotFlags[i] & 0x4000))
                 continue;
             if (!(~*(s32 *)D_800BCEB4 & 4))
                 continue;
@@ -2064,7 +2064,7 @@ void drawTargetMarkers(void)
 {
     s32 i;
     Unk800C67A0 *m;
-    Unk800C6ED0 *d;
+    ObjectSlotState *d;
     s32 colour;
     s16 x0, x1, y0, y1;
     s32 dist;
@@ -2072,7 +2072,7 @@ void drawTargetMarkers(void)
     SPRT *spr;
 
     for (i = 0; i < 0x40; i++) {
-        if (!(D_800C6FD0[i] & 0x1000)) {
+        if (!(objectSlotFlags[i] & 0x1000)) {
             continue;
         }
         m = D_800C67A0[i];
@@ -2092,7 +2092,7 @@ void drawTargetMarkers(void)
         } else if (m->f0 == 3) {
             colour = 0xFF;
         }
-        if ((D_800C6FD0[i] & 0x40000) && m->f5 != 1) {
+        if ((objectSlotFlags[i] & 0x40000) && m->f5 != 1) {
             x0 = m->f8 - m->f6;
             x1 = m->f8 + m->f6;
             y0 = m->fA - 4;
@@ -2104,11 +2104,11 @@ void drawTargetMarkers(void)
             y1 = m->fA + m->f6;
         }
         if (m->f0 != 1) {
-            d = D_800C6ED0[i];
+            d = objectSlotState[i];
             if (d == 0) {
                 continue;
             }
-            if (D_800C6FD0[i] & 0x400) {
+            if (objectSlotFlags[i] & 0x400) {
                 drawHeadingArrow(i);
             }
             dist = d->f4 >> 2;
@@ -2140,7 +2140,7 @@ void drawTargetMarkers(void)
             drawTargetLabel(m->f3, x0, y0);
             drawTargetIcon(m->f5, x0, y1);
         }
-        if ((D_800C6FD0[i] & 0x40000) && m->f0 == 1) {
+        if ((objectSlotFlags[i] & 0x40000) && m->f0 == 1) {
             drawTargetLabel(m->f3, x0, y0);
             continue;
         }
@@ -2169,13 +2169,13 @@ s32 drawBoxMarker(s32 idx, u32 colour)
 {
     s32 v[4];
     Unk800C67A0 *box;
-    Unk800C6ED0 *o;
+    ObjectSlotState *o;
     LINE_F3 *p;
     s32 d;
 
     colour |= 0x4A000000;
     box = D_800C67A0[idx];
-    if (box == 0 || (o = D_800C6ED0[idx]) == 0) {
+    if (box == 0 || (o = objectSlotState[idx]) == 0) {
         return 1;
     }
     d = box->f6 >> 2;
@@ -2235,14 +2235,14 @@ s32 drawHexMarker(s32 idx, u32 colour)
 {
     s32 v[8];
     Unk800C67A0 *box;
-    Unk800C6ED0 *o;
+    ObjectSlotState *o;
     LINE_F3 *p;
     s32 d;
     int e, f;
 
     colour |= 0x4A000000;
     box = D_800C67A0[idx];
-    if (box == 0 || (o = D_800C6ED0[idx]) == 0) {
+    if (box == 0 || (o = objectSlotState[idx]) == 0) {
         return 1;
     }
     d = box->f6 >> 2;
@@ -2336,14 +2336,14 @@ s32 drawDiagonalMarker(s32 idx, u32 colour)
 {
     s32 v[4];
     Unk800C67A0 *box;
-    Unk800C6ED0 *o;
+    ObjectSlotState *o;
     LINE_F2 *p;
     s32 d;
     int *counts;
 
     colour |= 0x42000000;
     box = D_800C67A0[idx];
-    if (box == 0 || (o = D_800C6ED0[idx]) == 0) {
+    if (box == 0 || (o = objectSlotState[idx]) == 0) {
         return 1;
     }
     d = box->f6 >> 2;
@@ -2601,10 +2601,10 @@ s32 updateLockReticle(void)
         cancelLockReticle(0);
         return 0;
     }
-    if (D_800C6FD0[r->slot] & 1) {
-        if (!D_800C6ED0[r->slot])
+    if (objectSlotFlags[r->slot] & 1) {
+        if (!objectSlotState[r->slot])
             return 0;
-        if (!(D_800C6ED0[r->slot]->f0 & 8)) {
+        if (!(objectSlotState[r->slot]->f0 & 8)) {
             reticle.state = 0;
             return 0;
         }
@@ -2630,7 +2630,7 @@ s32 updateLockReticle(void)
                               gameDisplayState->f38C == 15 || gameDisplayState->f38C == 30) &&
             (sceneObjectSlots[r->slot]->f0 & 0x100))
             selectDisplayMessage(14);
-        if (D_800C6FD0[r->slot] & 0x800000)
+        if (objectSlotFlags[r->slot] & 0x800000)
             requestPanelCue(8, 0, D_800BCEF8[r->slot].f10->f3);
         r->state = 2;
         return 0;
@@ -2661,7 +2661,7 @@ s32 updateLockReticle(void)
                               gameDisplayState->f38C == 15 || gameDisplayState->f38C == 30) &&
             (sceneObjectSlots[r->slot]->f0 & 0x100))
             selectDisplayMessage(14);
-        if (D_800C6FD0[r->slot] & 0x800000)
+        if (objectSlotFlags[r->slot] & 0x800000)
             requestPanelCue(8, 0, D_800BCEF8[r->slot].f10->f3);
         r->state = 2;
         return 0;
@@ -4353,7 +4353,7 @@ void applyPendingObjectTurn(s32 arg0)
 {
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk800C6ED0 *q = D_800C6ED0[arg0];
+    ObjectSlotState *q = objectSlotState[arg0];
     s32 v;
 
     if (q != 0 && q->f4 < 0x4000) {

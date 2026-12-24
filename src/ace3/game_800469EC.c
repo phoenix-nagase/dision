@@ -113,20 +113,20 @@ void dispatchObjectTasks(void)
         p = &D_800BCEC0[i];
         if (~obj->f0 & 0xC000)
             continue;
-        if (D_800C6FD0[i] & 2) {
-            D_800C6FD0[i] &= ~0x100000;
+        if (objectSlotFlags[i] & 2) {
+            objectSlotFlags[i] &= ~0x100000;
             p->requestedActionId = 12;
             if (p->f1C == 6)
                 p->f1C = 0;
             continue;
         }
         if (p->f1C == 5) {
-            D_800C6FD0[i] &= ~0x100000;
+            objectSlotFlags[i] &= ~0x100000;
             updateScriptedSteeringTask(i);
             continue;
         }
         if (p->f1C == 6) {
-            D_800C6FD0[i] &= ~0x100000;
+            objectSlotFlags[i] &= ~0x100000;
             updateScriptedPathTask(i);
             continue;
         }
@@ -138,7 +138,7 @@ void dispatchObjectTasks(void)
             finishTaskOnActionEnd(i);
             continue;
         }
-        if (D_800C6FD0[i] & 0x100000)
+        if (objectSlotFlags[i] & 0x100000)
             continue;
         updateTaskBoundsFlags(i);
         if (p->currentActionId == 11)
@@ -168,7 +168,7 @@ void dispatchObjectTasks(void)
         }
         if (p->currentActionId == 5)
             continue;
-        if ((obj->f0 & 0x1C0) != 0x40 && (D_800C6ED0[i]->f0 & 0x2000000) &&
+        if ((obj->f0 & 0x1C0) != 0x40 && (objectSlotState[i]->f0 & 0x2000000) &&
             gameDisplayState->difficulty != 3) {
             p->requestedActionId = 5;
             p->f60 = detachObjectLink(i);
@@ -199,7 +199,7 @@ void dispatchObjectTasks(void)
             p->f60 = detachObjectLink(i);
             continue;
         }
-        if (p->f60 && (~D_800C6FD0[p->f60] & 1)) {
+        if (p->f60 && (~objectSlotFlags[p->f60] & 1)) {
             p->f60 = 0xFF;
             continue;
         }
@@ -207,7 +207,7 @@ void dispatchObjectTasks(void)
             p->f60 = 0xFF;
             continue;
         }
-        D_800C6FD0[i] |= 0x10000;
+        objectSlotFlags[i] |= 0x10000;
     }
 }
 
@@ -523,8 +523,8 @@ s32 processPrimaryAttackRequests(void)
 
     for (i = 2; i < 0x20; i++) {
         p = &D_800BCEC0[i];
-        if (!(~D_800C6FD0[i] & 0x10000)) {
-            D_800C6FD0[i] &= ~0x10000;
+        if (!(~objectSlotFlags[i] & 0x10000)) {
+            objectSlotFlags[i] &= ~0x10000;
             if (p->f60 == 0xFF) {
                 return 0;
             }
@@ -535,7 +535,7 @@ s32 processPrimaryAttackRequests(void)
     }
 }
 
-void func_800831D0(VECTOR *, SVECTOR *, s32, s32);
+void emitTerrainClippedForwardLine(VECTOR *, SVECTOR *, s32, s32);
 
 s32 updatePrimaryGun(s32 i)
 {
@@ -593,7 +593,7 @@ s32 updatePrimaryGun(s32 i)
                 pos = &obj->f8;
                 if (count & 1)
                     score++;
-                func_800831D0(pos, &obj->f18, (count & 0xF) << 6, 0);
+                emitTerrainClippedForwardLine(pos, &obj->f18, (count & 0xF) << 6, 0);
                 if ((p->f5C.parts.count & 0xF) == 0)
                     playGameSampleAtPosition(0xD, pos, 0);
             }
@@ -670,9 +670,9 @@ s32 updatePrimaryLauncher(s32 i)
                 delay = 60;
         }
     }
-    if (p->f5C.parts.timer >= delay || (p->f60 && (~D_800C6FD0[p->f60] & 0x400))) {
+    if (p->f5C.parts.timer >= delay || (p->f60 && (~objectSlotFlags[p->f60] & 0x400))) {
         kind = cfg->f0;
-        if (kind == 3 && (D_800C6FD0[p->f60] & 0x400))
+        if (kind == 3 && (objectSlotFlags[p->f60] & 0x400))
             kind = 1;
         switch (kind) {
         case 1:
@@ -719,7 +719,7 @@ s32 updatePrimaryLauncher(s32 i)
             break;
         }
         p->f5C.parts.timer = 0;
-        if (D_800C6FD0[i] & 0x800000) {
+        if (objectSlotFlags[i] & 0x800000) {
             if ((sceneObjectSlots[i]->f0 & 0x40) && p->f60 < 32)
                 requestPanelCue(3, 0, D_800BCEF8[i].f10->f3);
             if (sceneObjectSlots[i]->f0 & 0x80)
@@ -731,7 +731,7 @@ s32 updatePrimaryLauncher(s32 i)
     if (p->f5C.parts.timer > (delay >> 1) && p->f5C.parts.timer < params->f16)
         D_800C6EA0.f2C |= 1;
     if (p->f5C.parts.timer == (delay >> 2)) {
-        if ((D_800C6FD0[i] & 0x800000) && (obj->f0 & 0x80))
+        if ((objectSlotFlags[i] & 0x800000) && (obj->f0 & 0x80))
             requestPanelCue(6, 0, D_800BCEF8[i].f10->f3);
         else
             requestPanelCue(0, 0, 0);
@@ -747,8 +747,8 @@ void updateNearestObjectVoices(void)
     s32 d;
 
     for (i = 2; i < 0x20; i++) {
-        if (!(~D_800C6FD0[i] & 1) && !(D_800C6FD0[i] & 0x400000)) {
-            if (D_800C6ED0[i]->f20 & 0x10000) {
+        if (!(~objectSlotFlags[i] & 1) && !(objectSlotFlags[i] & 0x400000)) {
+            if (objectSlotState[i]->f20 & 0x10000) {
                 d = worldDistance(&stageScene->f28->f4, &sceneObjectSlots[i]->f8);
             } else {
                 d = 0x8000;
@@ -851,7 +851,7 @@ void recordDebriefEvent(s32 arg0)
     s32 v;
 
     e->id = obj->f48;
-    if (~D_800C6FD0[arg0] & 0x800) {
+    if (~objectSlotFlags[arg0] & 0x800) {
         return;
     }
     if (obj->f48 == 0x2D) {
@@ -872,7 +872,7 @@ void recordDebriefEvent(s32 arg0)
     } else if (e->id == 0x31) {
         e->id = 0x73;
     } else if (e->id >= 0x31) {
-        if (D_800C6FD0[arg0] & 0x400) {
+        if (objectSlotFlags[arg0] & 0x400) {
             e->id = 0x70;
         } else {
             e->id = 0x71;
@@ -881,7 +881,7 @@ void recordDebriefEvent(s32 arg0)
     if (gameDisplayState->f38C == 0x21 && obj->f48 == 0x1B) {
         e->color = 1;
         D_800BCEB4->f2D++;
-    } else if (D_800C6FD0[arg0] & 0x100) {
+    } else if (objectSlotFlags[arg0] & 0x100) {
         if (!(obj->f50 & 0x3F)) {
             e->color = 4;
             D_800BCEB4->f2E++;
@@ -1246,7 +1246,7 @@ void steerToSampledGoal(s32 arg0)
 {
     SVECTOR sp10;
 
-    D_800C6FD0[arg0] |= 0x20;
+    objectSlotFlags[arg0] |= 0x20;
     requestLocalGoalTurn(arg0, &D_800BCEC0[arg0].f8C, D_800BCEC0[arg0].f9C, &sp10);
 }
 
@@ -1261,7 +1261,7 @@ s32 stepAimThenAdjustHeight(s32 i)
     s32 d;
     s32 limit;
 
-    D_800C6FD0[i] |= 0x20;
+    objectSlotFlags[i] |= 0x20;
     p = &D_800BCEC0[i];
     switch (p->steeringPhase) {
     case 0:
@@ -1320,7 +1320,7 @@ void stepFormationAlignment(s32 arg0)
     Unk800BCE4C *t = sceneObjectSlots[p->f3F];
     s32 d;
 
-    D_800C6FD0[arg0] |= 0x20;
+    objectSlotFlags[arg0] |= 0x20;
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
@@ -1359,7 +1359,7 @@ s32 stepPointSteering(s32 arg0)
     Unk800BCEC0 *p;
     SVECTOR sp10;
 
-    D_800C6FD0[arg0] |= 0x20;
+    objectSlotFlags[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
     switch (p->steeringPhase) {
     case 0:
@@ -1390,7 +1390,7 @@ s32 stepBankedGoalTracking(s32 i)
     s32 d;
     s32 limit;
 
-    D_800C6FD0[i] |= 0x20;
+    objectSlotFlags[i] |= 0x20;
     p = &D_800BCEC0[i];
     switch (p->steeringPhase) {
     case 0:
@@ -1430,7 +1430,7 @@ void stepGoalYawAndHeight(s32 arg0)
     s32 dy;
     s16 d;
 
-    D_800C6FD0[arg0] |= 0x20;
+    objectSlotFlags[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
     switch (p->steeringPhase) {
     case 0:
@@ -1525,7 +1525,7 @@ s32 stepHighSpeedPointSteering(s32 arg0)
     Unk800BCEC0 *p;
     SVECTOR sp10;
 
-    D_800C6FD0[arg0] |= 0x20;
+    objectSlotFlags[arg0] |= 0x20;
     p = &D_800BCEC0[arg0];
     p->f61 = 1;
     switch (p->steeringPhase) {
@@ -2356,19 +2356,19 @@ s32 updateObjectGroup(s32 arg0)
     u8 members[8];
     Unk800BCEEC *group = &D_800BCEEC[arg0];
     GroupState *state = &D_800BCEF4[arg0];
-    Unk800C6ED0 *lead;
+    ObjectSlotState *lead;
     Unk800BCEC0 *c;
     s32 count = 0;
     s32 i;
     s32 bit;
 
     for (i = 0; i < group->f2; i++) {
-        if (D_800C6FD0[group->f4[i]] & 1) {
+        if (objectSlotFlags[group->f4[i]] & 1) {
             if (count == 0) {
                 state->f6 = group->f4[i];
-                D_800C6FD0[group->f4[i]] &= ~0x100000;
+                objectSlotFlags[group->f4[i]] &= ~0x100000;
             } else {
-                D_800C6FD0[group->f4[i]] |= 0x100000;
+                objectSlotFlags[group->f4[i]] |= 0x100000;
             }
             members[count] = group->f4[i];
             count++;
@@ -2385,7 +2385,7 @@ s32 updateObjectGroup(s32 arg0)
     if (state->f4 < 2) {
         releaseObjectGroup(arg0);
     }
-    lead = D_800C6ED0[state->f6];
+    lead = objectSlotState[state->f6];
     if (lead == 0) {
         return 1;
     }
@@ -2439,7 +2439,7 @@ void releaseObjectGroup(s32 arg0)
     q->f0 &= ~1;
     p = &D_800BCEEC[arg0];
     for (i = 0; i < p->f2; i++) {
-        D_800C6FD0[p->f4[i]] &= ~0x100000;
+        objectSlotFlags[p->f4[i]] &= ~0x100000;
     }
 }
 
@@ -2451,8 +2451,8 @@ void markActiveMissionLinks(void)
     for (i = 0; i < D_800BCEF1; i++) {
         if (D_800BCF18[i] & 1) {
             p = &D_800BCF0C[i];
-            D_800C6FD0[p->f2] |= 0x200000;
-            D_800C6FD0[p->f3] |= 0x400000;
+            objectSlotFlags[p->f2] |= 0x200000;
+            objectSlotFlags[p->f3] |= 0x400000;
         }
     }
 }
@@ -2462,7 +2462,7 @@ INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BED4);
 void enableMissionObjectLink(s32 arg0)
 {
     Unk800BCF0C *p;
-    s32 *t = D_800C6FD0;
+    s32 *t = objectSlotFlags;
     /* FAKE(expr): both addresses are summed as integers, index first; as
        pointer arithmetic the sums come out base first. */
     s32 *q = (s32 *)(arg0 * 4 + (s32)D_800BCF18);
@@ -2481,7 +2481,7 @@ void disableMissionObjectLink(s32 arg0)
 
     if (*q & 1) {
         Unk800BCF0C *p;
-        s32 *t = D_800C6FD0;
+        s32 *t = objectSlotFlags;
 
         *q &= ~1;
         p = (Unk800BCF0C *)(arg0 * 0x14 + (s32)D_800BCF0C);
@@ -2505,7 +2505,7 @@ void propagateLinkedObjectDestruction(void)
             ea = sceneObjectSlots[a];
             eb = sceneObjectSlots[b];
             if (ea->f4E <= 0 && eb->f4E > 0) {
-                if ((~D_800C6FD0[b] & 1) && (eb->f0 & 0x10000)) {
+                if ((~objectSlotFlags[b] & 1) && (eb->f0 & 0x10000)) {
                     if (b < 0x20) {
                         func_80038320(b);
                     } else {
@@ -2518,7 +2518,7 @@ void propagateLinkedObjectDestruction(void)
                 }
             }
             if ((stageScene->f4 & 0xE) && b < 0x20) {
-                if ((D_800C6FD0[a] & 4) && (~D_800C6FD0[b] & 4)) {
+                if ((objectSlotFlags[a] & 4) && (~objectSlotFlags[b] & 4)) {
                     func_80038320(b);
                 }
                 if ((~ea->f0 & 0x4000) && (eb->f0 & 0x4000)) {
@@ -2533,7 +2533,7 @@ void copyLinkedTargetRanges(void)
 {
     Unk800BCE4C *ea;
     Unk800BCE4C *eb;
-    Unk800C6ED0 *dst;
+    ObjectSlotState *dst;
     s32 i;
     s32 a;
     s32 b;
@@ -2542,11 +2542,11 @@ void copyLinkedTargetRanges(void)
         if (D_800BCF18[i] & 1) {
             b = D_800BCF0C[i].f3;
             a = D_800BCF0C[i].f2;
-            dst = D_800C6ED0[b];
+            dst = objectSlotState[b];
             if (a == 0) {
                 dst->f4 = 1;
             } else {
-                *dst = *D_800C6ED0[a];
+                *dst = *objectSlotState[a];
             }
             ea = sceneObjectSlots[a];
             if (!(~ea->f0 & 0x4000)) {
@@ -2899,7 +2899,7 @@ void initMissionObjects(void)
     func_8004D680();
     for (i = 0; i < 0x40; i++) {
         D_800C67A0[i] = 0;
-        D_800C6ED0[i] = 0;
+        objectSlotState[i] = 0;
     }
 
     D_800BCF1C = stageScene->objectIndices;
@@ -2980,7 +2980,7 @@ void func_8004D794(s32 unused)
 
 s32 func_8004D800(s32 arg0)
 {
-    Unk800C6ED0 *p = D_800C6ED0[arg0];
+    ObjectSlotState *p = objectSlotState[arg0];
 
     p->f0 = 0;
     p->f4 = 0x100000;
@@ -3012,7 +3012,7 @@ void initPrimaryObjectSlots(void)
     for (i = 2; i < 0x20; i++) {
         obj = sceneObjectSlots[i];
         obj->f0 = i;
-        D_800C6FD0[i] = 0;
+        objectSlotFlags[i] = 0;
     }
     for (i = 2; i < D_800BCEE8; i++) {
         obj = sceneObjectSlots[i];
@@ -3021,7 +3021,7 @@ void initPrimaryObjectSlots(void)
         init = D_800BCEF8[i].activeStep;
         obj->f0 |= 0x4000;
         D_800C67A0[i] = (Unk800C67A0 *)allocResidentBytes(sizeof(Unk800C67A0));
-        D_800C6ED0[i] = (Unk800C6ED0 *)allocResidentBytes(sizeof(Unk800C6ED0));
+        objectSlotState[i] = (ObjectSlotState *)allocResidentBytes(sizeof(ObjectSlotState));
         func_8004D800(i);
         if (rec->f0 == 0) {
             obj->f0 |= 0x40;
@@ -3035,7 +3035,7 @@ void initPrimaryObjectSlots(void)
         obj->f48 = rec->f1;
         obj->f8 = rec->f4;
         obj->f18 = rec->f14;
-        D_800C6ED0[i]->f4 = worldDistance(&obj->f8, &sceneObjectSlots[0]->f8);
+        objectSlotState[i]->f4 = worldDistance(&obj->f8, &sceneObjectSlots[0]->f8);
         obj->f20.vx = 0;
         obj->f20.vy = 0;
         obj->f20.vz = D_800BCEF8[i].f14->f4;

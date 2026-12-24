@@ -40,7 +40,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     s32 n;
     s32 d;
 
-    if (D_800C6ED0[idx] == 0) {
+    if (objectSlotState[idx] == 0) {
         return 1;
     }
     rate = lim->f10;
@@ -270,12 +270,12 @@ int updateTargetRanges(void)
     buildTransposedYxzRotationQ12(&self->f18, &D_800C6EA0.rotation);
     for (i = 2; i < 64; i++) {
         Unk800BCE4C *obj = sceneObjectSlots[i];
-        Unk800C6ED0 *target = D_800C6ED0[i];
+        ObjectSlotState *target = objectSlotState[i];
 
         obj->f0 &= ~0x2000;
         if (~obj->f0 & 0x4000)
             continue;
-        if (D_800C6FD0[i] & 0x400000)
+        if (objectSlotFlags[i] & 0x400000)
             continue;
         target->f0 = 0;
         /* Stagger full distance checks for sentinel and far targets. */
@@ -333,12 +333,12 @@ s32 func_800455B8(void)
         p = &D_800BCEC0[i];
         if (~plane->f0 & 0xC000)
             continue;
-        if (D_800C6FD0[i] & 0x20) {
+        if (objectSlotFlags[i] & 0x20) {
             target = &p->f68.f0;
             p->f88 = worldDistance(&plane->f8, target);
             getLocalPositionDelta(&plane->f8, target, &p->f8C);
             p->f9C = angleFromForward((int *)&p->f8C);
-            D_800C6FD0[i] &= ~0x20;
+            objectSlotFlags[i] &= ~0x20;
         }
 
         if (p->f60 != 0xFF) {
@@ -363,10 +363,10 @@ s32 updateTargetRangeCounters(void)
     int i;
     Unk800BCEF8 *q = &D_800BCEF8[2];
     Unk800BCE4C **p = &sceneObjectSlots[2];
-    Unk800C6ED0 *a;
+    ObjectSlotState *a;
 
     for (i = 2; i < 0x40; q++, i++, p++) {
-        a = D_800C6ED0[i];
+        a = objectSlotState[i];
         if ((~(*p)->f0 & 0xC000) != 0)
             continue;
         if (a == 0)
@@ -415,7 +415,7 @@ void func_800458D0(void) {
 
     for (i = 2; i < 0x40; i++) {
         p = (int *)(sceneObjectSlots[i]);
-        q = &D_800C6FD0[i];
+        q = &objectSlotFlags[i];
         if ((~*q) & 4)
             continue;
         c = &objectCountdowns[i];
@@ -435,14 +435,14 @@ void func_8004596C(void)
     int *p;
 
     for (i = 2; i < 0x20; i++) {
-        if (D_800C6FD0[i] & 2)
+        if (objectSlotFlags[i] & 2)
             func_80038320(i);
     }
     for (i = 2; i < 0x40; i++) {
         p = (int *)(sceneObjectSlots[i]);
-        if (D_800C6FD0[i] & 4) {
+        if (objectSlotFlags[i] & 4) {
             objectCountdowns[i] = 0;
-            D_800C6FD0[i] &= ~4;
+            objectSlotFlags[i] &= ~4;
             *p &= ~0x4000;
         }
     }
@@ -464,7 +464,7 @@ void applyObjectHits(void)
         if (~o->f0 & 0x200) {
             continue;
         }
-        if (~D_800C6FD0[i] & 1) {
+        if (~objectSlotFlags[i] & 1) {
             continue;
         }
         hp = o->f4E;
@@ -576,15 +576,15 @@ void applyObjectHits(void)
             }
         }
         if (o->f54 & 0x8000) {
-            if (D_800C6FD0[i] & 0x800000) {
+            if (objectSlotFlags[i] & 0x800000) {
                 requestPanelCue(5, 0, D_800BCEF8[i].f10->f3);
             }
         }
-        if ((D_800C6FD0[i] & 0x800000) && o->f4E > 0 && (o->f54 & 0x7FC0) && (o->f0 & 0x80)) {
+        if ((objectSlotFlags[i] & 0x800000) && o->f4E > 0 && (o->f54 & 0x7FC0) && (o->f0 & 0x80)) {
             requestPanelCue(9, 0, D_800BCEF8[src].f10->f3);
         }
         if (o->f54 & 0x7FFF) {
-            if (src < 0x20 && (D_800C6FD0[src] & 0x800000) && o->f4E <= 0) {
+            if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->f4E <= 0) {
                 requestPanelCue(4, 0, D_800BCEF8[src].f10->f3);
             }
             if (gameDisplayState->f38C == 9 || gameDisplayState->f38C == 0x29 || gameDisplayState->f38C == 0x2B) {
@@ -624,11 +624,11 @@ void reconcileObjectLinks(void)
 
     for (i = 2; i < 0x40; i++) {
         if (objectLinks[i].a == 0) {
-            if (D_800C6FD0[i] & 1) {
+            if (objectSlotFlags[i] & 1) {
                 objectLinks[i].a = 0xFF;
             }
         } else {
-            if (~D_800C6FD0[i] & 1) {
+            if (~objectSlotFlags[i] & 1) {
                 clearObjectSlotLinks(i);
             }
         }
@@ -674,7 +674,7 @@ int chooseObjectParent(s32 slot)
             candidate = sceneObjectSlots[i];
             if (~candidate->f0 & 0x4000)
                 continue;
-            flags = D_800C6FD0[i];
+            flags = objectSlotFlags[i];
             if (!(flags & 1))
                 continue;
             if (flags & 0x800000)
@@ -797,25 +797,25 @@ void handlePrimaryObjectHpDepletion(void)
 
     for (i = 2; i < 0x20; i++) {
         o = sceneObjectSlots[i];
-        if ((~D_800C6FD0[i] & 1) || o->f4E > 0)
+        if ((~objectSlotFlags[i] & 1) || o->f4E > 0)
             continue;
-        if (D_800C6FD0[i] & 0x100)
+        if (objectSlotFlags[i] & 0x100)
             D_800BCEB4->f20++;
-        if (D_800C6FD0[i] & 0x200)
+        if (objectSlotFlags[i] & 0x200)
             D_800BCEB4->f21++;
-        if (D_800C6FD0[i] & 0x80000) {
+        if (objectSlotFlags[i] & 0x80000) {
             runMissionScript(D_800BCEAC->f148[3]);
             o->f4E = D_800BCEF8[i].f10->f0;
-            D_800C6FD0[i] &= ~0x80000;
+            objectSlotFlags[i] &= ~0x80000;
             if (o->f48 == 0x1B && (gameDisplayState->f38C == 0x21 || gameDisplayState->f38C == 0x3A)) {
-                D_800C6FD0[i] |= 0x800;
+                objectSlotFlags[i] |= 0x800;
                 recordDebriefEvent(i);
             }
             continue;
         }
-        if ((D_800C6FD0[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40) && o->f48 != 0x2C) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40) && o->f48 != 0x2C) {
             if (gameDisplayState->f39D & 1)
-                func_800797FC(o->f0);
+                tryStartTargetTrackingCamera(o->f0);
             if (o->f0 & 0x80) {
                 if (!(stageScene->fC & 7))
                     selectDisplayMessage(6);

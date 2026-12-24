@@ -9,7 +9,7 @@
 
 extern char *D_800BD0B0;
 extern char D_800B4144[];
-extern int func_8007CC6C(int a, void *b);
+extern int appendNarrowChannelMessage(int a, void *b);
 extern void func_8007CDF8(int a, void *b);
 
 void func_8007D7E0(void)
@@ -56,7 +56,7 @@ void func_8007D7E0(void)
             }
         } else {
             (D_800BD0B0 + i + 0x18000)[0x4228] =
-                func_8007CC6C((D_800BD0B0 + i + 0x18000)[0x4228], (void *)0x1F800020);
+                appendNarrowChannelMessage((D_800BD0B0 + i + 0x18000)[0x4228], (void *)0x1F800020);
         }
     }
 }

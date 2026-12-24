@@ -22,7 +22,7 @@ or `b & 0xF0`.
 1. A match at +0x1D calls `8004E0FC` to set object bit `0x10000`. The
    primary draw list at `80067144` requires both bits in `0x14000`.
 2. A match at +0x1E calls `8004E124` to set bit 0 (active) in the separate
-   status word `D_800C6FD0[i]` and apply record and kind flags. This includes
+   status word `objectSlotFlags[i]` and apply record and kind flags. This includes
    status `0x10` when kind byte +0xA is zero.
 
 Stage 3 argument 3 selects `0x31`. Both event bytes for slots 12–14 are
@@ -41,7 +41,7 @@ the callback runs hit and link processing at `80045898` before
 1. `updateLinkedObjectFlags` (`80038100`) clears object bit `0x8000` for
    slots 2–31. To regain it a slot must be present with status `0x400000`
    clear. If active, it needs at least one of the following.
-   - Status `0x10` or range flag `D_800C6ED0[i]->f0 & 0x80`
+   - Status `0x10` or range flag `objectSlotState[i]->f0 & 0x80`
    - HP at or below zero or controller byte +0x60 equal to zero
    - A nonempty child link (`objectLinks[i].c` or `.d` other than `0xFF`)
      to an object with bit `0x40`

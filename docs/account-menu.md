@@ -50,7 +50,7 @@ mask 2 and advances to the next scene step.
 
 ## Overlay 1 account selection and drawing
 
-The menu pointer at `D_800DD9D0` selects two pairs of signed 16-bit
+The menu pointer at `titleMenuState` selects two pairs of signed 16-bit
 indices. `group` and `groupStep` are at +0x0C and +0x0E.
 `page` and `pageStep` are at +0x4C and +0x4E. Some increments
 use an unsigned halfword view of the same step. The draw context has

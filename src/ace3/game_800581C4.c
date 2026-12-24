@@ -1548,7 +1548,7 @@ void func_8005BC64(void)
 s32 setGameVoiceLevelTarget(u32, s32, s32);
 s32 func_800304EC(void);
 s32 func_8004E060(void);
-void func_80079924(void);
+void setMissionTransitionCameraMode(void);
 
 void func_8005BE0C(void)
 {
@@ -1647,7 +1647,7 @@ void func_8005BE0C(void)
             cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             requestSceneChange(0x1000, D_800BCEB4->f28);
-            func_80079924();
+            setMissionTransitionCameraMode();
         }
     } else if (stageScene->fC >= 150 && !getRadioCueState()) {
         func_8004E060();

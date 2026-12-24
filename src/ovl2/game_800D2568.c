@@ -104,7 +104,7 @@ extern char D_800CCE40[];
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
 #define OVL2_DF0 menuCardState
 
-/* D_80112DDC's record seen as its per-mode tables: state bytes at 0x14..0x23, 16-byte rows at 0x24, 4-byte rows at 0x84..0xB3, line lists at 0xB8, row order lists at 0xC8. */
+/* panelMenuState's record seen as its per-mode tables: state bytes at 0x14..0x23, 16-byte rows at 0x24, 4-byte rows at 0x84..0xB3, line lists at 0xB8, row order lists at 0xC8. */
 typedef struct {
     char pad0[8];
     void *f8;
@@ -130,10 +130,10 @@ typedef struct {
     short f106;
     short f108;
 } Ovl2DdTab;
-#define OVL2_DDT ((Ovl2DdTab *)D_80112DDC)
+#define OVL2_DDT ((Ovl2DdTab *)panelMenuState)
 #define OVL2_F5C (((struct S_5C *)menuGridState)->f5C)
 
-#define ROW_D2568 (D_80112DDC[4])
+#define ROW_D2568 (panelMenuState[4])
 #define PAD_HELD_D2568 (*(u32 *)(gameDisplayState + 0x128))
 #define PAD_TRIG_D2568 (*(u32 *)(gameDisplayState + 0x12C))
 #define PAD_REP_D2568 (*(u32 *)(gameDisplayState + 0x130))
@@ -239,8 +239,8 @@ void handlePanelMenuInput(void)
     setDrawSelectionByte(5, ROW_D2568);
     if (ROW_D2568 >= 4 && ROW_D2568 <= 5) {
         if ((PAD_TRIG_D2568 & 0x40) && !(PAD_HELD_D2568 & 0x2F) && menuGraphics[0x90 / 4] != 5) {
-            D_80112DDC[1] = 3;
-            D_80112DDC[3] = 0;
+            panelMenuState[1] = 3;
+            panelMenuState[3] = 0;
             setMenuRamp(1, 3, -1, -1);
             reverseDrawSlotMotion(0, 1);
             setMenuRamp(2, 3, -1, -1);
@@ -250,8 +250,8 @@ void handlePanelMenuInput(void)
         }
     } else {
         if ((PAD_TRIG_D2568 & 0x10) && !(PAD_HELD_D2568 & 0x2F) && menuGraphics[0x90 / 4] != 5) {
-            D_80112DDC[1] = 3;
-            D_80112DDC[3] = 0;
+            panelMenuState[1] = 3;
+            panelMenuState[3] = 0;
             setMenuRamp(1, 3, -1, -1);
             if (ROW_D2568 == 2)
                 *(short *)((char *)menuGraphics + 0x1C6) = 1;
@@ -264,8 +264,8 @@ void handlePanelMenuInput(void)
         }
     }
     if ((PAD_TRIG_D2568 & 0x20) && !(PAD_HELD_D2568 & 0x5F)) {
-        D_80112DDC[1] = 3;
-        D_80112DDC[3] = 1;
+        panelMenuState[1] = 3;
+        panelMenuState[3] = 1;
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         playGameSample(0x3B);
@@ -282,41 +282,41 @@ void finishPanelMenuSelection(void)
     if (OVL2_GS->f1C6 != 0) {
         return;
     }
-    if (D_80112DDC[5] == 1) {
-        D_80112DDC[1] = 4;
+    if (panelMenuState[5] == 1) {
+        panelMenuState[1] = 4;
         return;
     }
-    switch (D_80112DDC[3]) {
+    switch (panelMenuState[3]) {
     case 0:
-        if (D_80112DDC[4] == 0) {
-            D_80112DDC[0] = 1;
+        if (panelMenuState[4] == 0) {
+            panelMenuState[0] = 1;
         }
-        if (D_80112DDC[4] == 1) {
-            D_80112DDC[0] = 3;
+        if (panelMenuState[4] == 1) {
+            panelMenuState[0] = 3;
         }
-        if (D_80112DDC[4] == 2) {
-            D_80112DDC[0] = 5;
+        if (panelMenuState[4] == 2) {
+            panelMenuState[0] = 5;
         }
-        if (D_80112DDC[4] == 3) {
+        if (panelMenuState[4] == 3) {
             OVL2_GS->f86 = 0;
-            D_80112DDC[0] = 6;
+            panelMenuState[0] = 6;
             setActiveDrawSlotMask(2, 0);
             setActiveDrawSlotMask(0, 0x8000);
             initDrawSlotMotion(0, 0xF);
         }
-        if ((unsigned char)(D_80112DDC[4] - 4) < 2) {
+        if ((unsigned char)(panelMenuState[4] - 4) < 2) {
             OVL2_GS->f86 = 0;
-            D_80112DDC[0] = 0xA;
+            panelMenuState[0] = 0xA;
             setActiveDrawSlotMask(2, 0);
             setActiveDrawSlotMask(0, 0);
         }
         setMenuRamp(1, 1, 0, 0x28);
-        D_80112DDC[1] = 0;
+        panelMenuState[1] = 0;
         setMenuRamp(2, 1, 0, 0x28);
         playGameSample(0x5A);
         break;
     case 1:
-        D_80112DDC[2] = 1;
+        panelMenuState[2] = 1;
         break;
     }
 }
@@ -327,35 +327,35 @@ void stepThreeWayChoiceOpening(void)
         (*(int *)(*(int *)&menuGraphics + 0x1A4))++;
     }
     if (getMenuRampState(1) == 2) {
-        *(char *)(*(int *)&D_80112DDC + 1) = 5;
+        *(char *)(*(int *)&panelMenuState + 1) = 5;
     }
-    setDrawSelectionByte(5, *(unsigned char *)(*(int *)&D_80112DDC + 5));
+    setDrawSelectionByte(5, *(unsigned char *)(*(int *)&panelMenuState + 5));
 }
 
 void stepThreeWayChoice(void)
 {
     if (OVL2_CX->f130 & 8) {
-        unsigned value = D_80112DDC[5];
-        D_80112DDC[5] = value < 3U ? value + 1 : 1;
+        unsigned value = panelMenuState[5];
+        panelMenuState[5] = value < 3U ? value + 1 : 1;
     }
     if (OVL2_CX->f130 & 4) {
-        unsigned value = D_80112DDC[5];
-        D_80112DDC[5] = value < 2U ? 3 : value - 1;
+        unsigned value = panelMenuState[5];
+        panelMenuState[5] = value < 2U ? 3 : value - 1;
     }
-    setDrawSelectionByte(5, D_80112DDC[5]);
+    setDrawSelectionByte(5, panelMenuState[5]);
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
-        unsigned selected = D_80112DDC[5];
+        unsigned selected = panelMenuState[5];
         if (selected == 3) {
             OVL2_GS->f1C6 = selected;
         }
-        D_80112DDC[1] = 6;
+        panelMenuState[1] = 6;
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         reverseDrawSlotMotion(0, 1);
     }
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
-        D_80112DDC[5] = 0;
-        D_80112DDC[1] = 6;
+        panelMenuState[5] = 0;
+        panelMenuState[1] = 6;
         setMenuRamp(1, 3, -1, -1);
         OVL2_CX->f12C = 0;
     }
@@ -373,7 +373,7 @@ int finishThreeWayChoice(void)
     if (*(short *)((char *)menuGraphics + 0x1C6) != 0)
         return;
 
-    p = D_80112DDC;
+    p = panelMenuState;
     c = p[5];
     if (c == 0)
     {
@@ -385,26 +385,26 @@ int finishThreeWayChoice(void)
     if (c == 1)
         p[0] = 7;
 
-    q = D_80112DDC;
+    q = panelMenuState;
     d = q[5];
     if (d == 2)
     {
         q[0] = 8;
-        q = D_80112DDC;
+        q = panelMenuState;
         d = q[5];
     }
     if (d == 3)
         q[0] = 9;
 
-    D_80112DDC[1] = 0;
+    panelMenuState[1] = 0;
 }
 
 void initControlMenu(void)
 {
     int i;
 
-    D_80112DDC[1] += 1;
-    D_80112DDC[2] = 0;
+    panelMenuState[1] += 1;
+    panelMenuState[2] = 0;
     setMenuRamp(1, 0, 0, 0);
     setMenuRamp(2, 0, 0, 0);
     setActiveDrawSlotMask(2, 0xC);
@@ -412,12 +412,12 @@ void initControlMenu(void)
     resetDrawSlotOffset(2, 2);
     resetDrawSlotOffset(2, 3);
     uploadMenuTimBundle(*(int *)(menuGraphics[7] + 0xC));
-    *(short *)(D_80112DDC + 0xE) = 0;
-    D_80112DDC[0x14] = 0;
+    *(short *)(panelMenuState + 0xE) = 0;
+    panelMenuState[0x14] = 0;
     for (i = 0; i < 4; i++) {
-        (D_80112DDC + i)[0x15] = 0;
+        (panelMenuState + i)[0x15] = 0;
     }
-    ((Unk80112DDC_E0 *)D_80112DDC)->fE0 = 1;
+    ((Unk80112DDC_E0 *)panelMenuState)->fE0 = 1;
     ((struct S_5C *)menuGridState)->f5C[0xB] = 4;
     ((struct S_5C *)menuGridState)->f5C[0xA] = 0;
     setDrawSelectionByte(0x3E, 0);
@@ -450,13 +450,13 @@ void setControlPage3TextStyle(void)
 
 void setControlPageTextStyle(void)
 {
-    if (*(short *)(*(int *)&D_80112DDC + 0xC) == 0)
+    if (*(short *)(*(int *)&panelMenuState + 0xC) == 0)
         controlPage0TextNoOp();
-    if (*(short *)(*(int *)&D_80112DDC + 0xC) == 1)
+    if (*(short *)(*(int *)&panelMenuState + 0xC) == 1)
         setControlPage1TextStyle();
-    if (*(short *)(*(int *)&D_80112DDC + 0xC) == 2)
+    if (*(short *)(*(int *)&panelMenuState + 0xC) == 2)
         setControlPage2TextStyle();
-    if (*(short *)(*(int *)&D_80112DDC + 0xC) == 3)
+    if (*(short *)(*(int *)&panelMenuState + 0xC) == 3)
         setControlPage3TextStyle();
 }
 
@@ -468,17 +468,17 @@ void enableOverlayTextHighlight(void)
 int resolveControlButtonLabel(int arg)
 {
     if (arg == 0x13) {
-        if (D_80112DDC[0xB4] == 1) {
+        if (panelMenuState[0xB4] == 1) {
             return 0x15;
         }
     }
     if (arg == 0xE) {
-        if (D_80112DDC[0xB5] == 1) {
+        if (panelMenuState[0xB5] == 1) {
             return 0x16;
         }
     }
     if (arg == 0xF) {
-        if (D_80112DDC[0xB5] == 1) {
+        if (panelMenuState[0xB5] == 1) {
             return 0x17;
         }
     }
@@ -492,10 +492,10 @@ void drawControlPage0ButtonLabels(void)
     int m;
     int i;
 
-    p = D_80112DDC + 0x24;
-    q = D_80112DDC + 0x84;
+    p = panelMenuState + 0x24;
+    q = panelMenuState + 0x84;
     m = 0;
-    if (D_80112DDC[0x23] != 0) {
+    if (panelMenuState[0x23] != 0) {
         for (i = 0xA; i < 0x20; i++) {
             ((struct S_5C *)menuGridState)->f5C[i] = 0;
         }
@@ -513,22 +513,22 @@ void drawControlPage0ButtonLabels(void)
             ((struct S_5C *)menuGridState)->f5C[i] = 0;
         }
     }
-    m |= 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x95, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x15C, &panelLabelRects[resolveControlButtonLabel(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x8A, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xA9, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xC7, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xE5, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x103, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x121, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x13F, &panelLabelRects[resolveControlButtonLabel(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x15D, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    m |= 1 << panelMenuState[0x1F];
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x95, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x15C, &panelLabelRects[resolveControlButtonLabel(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x8A, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xA9, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xC7, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xE5, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x103, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x121, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x13F, &panelLabelRects[resolveControlButtonLabel(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x15D, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
 }
 
 void drawControlPage1ButtonLabels(void)
@@ -536,18 +536,18 @@ void drawControlPage1ButtonLabels(void)
     unsigned char *p;
     int m;
 
-    p = D_80112DDC + 0x34;
-    m = 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    p = panelMenuState + 0x34;
+    m = 1 << panelMenuState[0x1F];
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
 }
 
 void drawControlPage2ButtonLabels(void)
@@ -555,21 +555,21 @@ void drawControlPage2ButtonLabels(void)
     unsigned char *p;
     int m;
 
-    p = D_80112DDC + 0x44;
-    m = 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xA0, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xC1, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xE2, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x103, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x124, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x145, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x95, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB4, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xD3, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xF2, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x111, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x130, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x14F, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    p = panelMenuState + 0x44;
+    m = 1 << panelMenuState[0x1F];
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xA0, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xC1, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xE2, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x103, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x124, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x145, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x95, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xB4, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xD3, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xF2, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x111, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x130, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x14F, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
 }
 
 void drawControlPage3ButtonLabels(void)
@@ -578,22 +578,22 @@ void drawControlPage3ButtonLabels(void)
     unsigned char *p;
     int m;
 
-    d = D_80112DDC;
+    d = panelMenuState;
     p = d + 0x54;
     m = 1 << d[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x96, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0xEE, &panelLabelRects[resolveControlButtonLabel(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x154, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0x91, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xB1, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xD0, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xF1, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x96, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xEE, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0x96, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0xEE, &panelLabelRects[resolveControlButtonLabel(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0x154, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0x91, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0xB1, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0xD0, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0xF1, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x96, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xEE, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
     if (getMenuRampState(6) == 2) {
         setOverlayTextOrderingTable(menuGraphics[2]);
     }
@@ -604,16 +604,16 @@ void drawControlButtonLabels(void)
 {
     Unk80112DDC *p;
 
-    p = (Unk80112DDC *)*(int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&panelMenuState;
     if (p->f == 0)
         drawControlPage0ButtonLabels();
-    p = (Unk80112DDC *)*(int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&panelMenuState;
     if (p->f == 1)
         drawControlPage1ButtonLabels();
-    p = (Unk80112DDC *)*(int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&panelMenuState;
     if (p->f == 2)
         drawControlPage2ButtonLabels();
-    p = (Unk80112DDC *)*(int *)&D_80112DDC;
+    p = (Unk80112DDC *)*(int *)&panelMenuState;
     if (p->f == 3)
         drawControlPage3ButtonLabels();
 }
@@ -626,8 +626,8 @@ void drawControlPage0AxisLabels(void)
     unsigned char *q;
     int m;
 
-    p = D_80112DDC + 0x84;
-    q = D_80112DDC + 0x9C;
+    p = panelMenuState + 0x84;
+    q = panelMenuState + 0x9C;
     m = 0;
     switch (p[0]) {
     case 0:
@@ -669,16 +669,16 @@ void drawControlPage0AxisLabels(void)
         d[3] = 0;
         break;
     }
-    m |= 1 << D_80112DDC[0x1E];
+    m |= 1 << panelMenuState[0x1E];
     getDrawSlotOffset(2, 9, pos);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
 }
 
 void drawControlPage1AxisLabels(void)
@@ -691,8 +691,8 @@ void drawControlPage1AxisLabels(void)
     void *next;
     int style;
 
-    options = D_80112DDC + 0x88;
-    direction = D_80112DDC + 0xA0;
+    options = panelMenuState + 0x88;
+    direction = panelMenuState + 0xA0;
     mask = 0;
     switch (options[3]) {
     case 0:
@@ -704,14 +704,14 @@ void drawControlPage1AxisLabels(void)
         swap = 0;
         break;
     }
-    mask |= 1U << D_80112DDC[0x1E];
+    mask |= 1U << panelMenuState[0x1E];
     style = ((mask >> 4) & 1) + 1;
-    next = appendTexturedPanelQuad(0x28, 0x14F, panelOptionRects + (options[3] + swap), style, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = next;
+    next = appendTexturedPanelQuad(0x28, 0x14F, panelOptionRects + (options[3] + swap), style, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = next;
     other = options[3] + 1;
     other -= swap;
     next = appendTexturedPanelQuad(0x7A, 0x14F, panelOptionRects + other, style, next);
-    ((Ovl2Dd *)D_80112DDC)->f8 = next;
+    ((Ovl2Dd *)panelMenuState)->f8 = next;
 }
 
 void drawControlPage3AxisLabels(void)
@@ -722,8 +722,8 @@ void drawControlPage3AxisLabels(void)
     unsigned char *q;
     int m;
 
-    p = D_80112DDC + 0x90;
-    q = D_80112DDC + 0xA8;
+    p = panelMenuState + 0x90;
+    q = panelMenuState + 0xA8;
     m = 0;
     switch (p[0]) {
     case 0:
@@ -765,30 +765,30 @@ void drawControlPage3AxisLabels(void)
         d[3] = 0;
         break;
     }
-    m |= 1 << D_80112DDC[0x1E];
+    m |= 1 << panelMenuState[0x1E];
     getDrawSlotOffset(2, 0xB, pos);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
 }
 
 void func_800D4CA4(void) {
     short *p;
 
-    p = (short *)D_80112DDC;
+    p = (short *)panelMenuState;
     if (p[6] == 0) {
         drawControlPage0AxisLabels();
     }
-    p = (short *)D_80112DDC;
+    p = (short *)panelMenuState;
     if (p[6] == 1) {
         drawControlPage1AxisLabels();
     }
-    p = (short *)D_80112DDC;
+    p = (short *)panelMenuState;
     if (p[6] == 3) {
         drawControlPage3AxisLabels();
     }
@@ -798,15 +798,15 @@ void func_800D4D20(void)
 {
     int i;
 
-    ((Ovl2Dd *)D_80112DDC)->f10 = 1;
-    D_80112DDC[0x1E] = 0;
-    D_80112DDC[0x1F] = 0;
+    ((Ovl2Dd *)panelMenuState)->f10 = 1;
+    panelMenuState[0x1E] = 0;
+    panelMenuState[0x1F] = 0;
     for (i = 0; i < 0xF; i++) {
         (*(char **)((char *)menuGridState + 0x5C))[i + 8] = 0;
     }
-    if (((Ovl2Dd *)D_80112DDC)->fC == 0) {
+    if (((Ovl2Dd *)panelMenuState)->fC == 0) {
         resetDrawSlotOffset(2, 4);
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 9);
             setActiveDrawSlotMask(2, 0x210);
         } else {
@@ -814,9 +814,9 @@ void func_800D4D20(void)
             setActiveDrawSlotMask(2, 0x30);
         }
     }
-    if (((Ovl2Dd *)D_80112DDC)->fC == 1) {
+    if (((Ovl2Dd *)panelMenuState)->fC == 1) {
         resetDrawSlotOffset(2, 4);
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 0xA);
             setActiveDrawSlotMask(2, 0x410);
         } else {
@@ -824,15 +824,15 @@ void func_800D4D20(void)
             setActiveDrawSlotMask(2, 0x50);
         }
     }
-    if (((Ovl2Dd *)D_80112DDC)->fC == 2) {
+    if (((Ovl2Dd *)panelMenuState)->fC == 2) {
         resetDrawSlotOffset(2, 4);
         resetDrawSlotOffset(2, 7);
         setActiveDrawSlotMask(2, 0x90);
-        D_80112DDC[0x1C] = 1;
+        panelMenuState[0x1C] = 1;
     }
-    if (((Ovl2Dd *)D_80112DDC)->fC == 3) {
+    if (((Ovl2Dd *)panelMenuState)->fC == 3) {
         resetDrawSlotOffset(2, 4);
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 0xB);
             setActiveDrawSlotMask(2, 0x810);
         } else {
@@ -861,8 +861,8 @@ int func_800D4F78(void)
         playGameSample(0x3C);
         OVL2_CX->f12C = 0;
         OVL2_DDT->fE = 4;
-        D_80112DDC[0x1E] = 0;
-        D_80112DDC[0x1F] = 0;
+        panelMenuState[0x1E] = 0;
+        panelMenuState[0x1F] = 0;
     }
     if (n < 4) {
         if (OVL2_CX->f130 & 2) {
@@ -898,20 +898,20 @@ int func_800D4F78(void)
             func_800D4D20();
         }
         if (OVL2_DDT->fE == 1) {
-            D_80112DDC[0x14] = 1 - D_80112DDC[0x14];
+            panelMenuState[0x14] = 1 - panelMenuState[0x14];
         }
         if (OVL2_DDT->fE == 2) {
-            if ((D_80112DDC + n)[0x15] < 2) {
-                (D_80112DDC + n)[0x15]++;
+            if ((panelMenuState + n)[0x15] < 2) {
+                (panelMenuState + n)[0x15]++;
             } else {
-                (D_80112DDC + n)[0x15] = 0;
+                (panelMenuState + n)[0x15] = 0;
             }
         }
         if (OVL2_DDT->fE == 3) {
-            if (D_80112DDC[0x1B] < 2) {
-                D_80112DDC[0x1B]++;
+            if (panelMenuState[0x1B] < 2) {
+                panelMenuState[0x1B]++;
             } else {
-                D_80112DDC[0x1B] = 0;
+                panelMenuState[0x1B] = 0;
             }
         }
     }
@@ -923,20 +923,20 @@ int func_800D4F78(void)
             func_800D4D20();
         }
         if (OVL2_DDT->fE == 1) {
-            D_80112DDC[0x14] = 1 - D_80112DDC[0x14];
+            panelMenuState[0x14] = 1 - panelMenuState[0x14];
         }
         if (OVL2_DDT->fE == 2) {
-            if ((D_80112DDC + n)[0x15] != 0) {
-                (D_80112DDC + n)[0x15]--;
+            if ((panelMenuState + n)[0x15] != 0) {
+                (panelMenuState + n)[0x15]--;
             } else {
-                (D_80112DDC + n)[0x15] = 2;
+                (panelMenuState + n)[0x15] = 2;
             }
         }
         if (OVL2_DDT->fE == 3) {
-            if (D_80112DDC[0x1B] != 0) {
-                D_80112DDC[0x1B]--;
+            if (panelMenuState[0x1B] != 0) {
+                panelMenuState[0x1B]--;
             } else {
-                D_80112DDC[0x1B] = 2;
+                panelMenuState[0x1B] = 2;
             }
         }
     }
@@ -945,23 +945,23 @@ int func_800D4F78(void)
         playGameSample(0x3C);
         if (n == 0 || n == 2) {
             initDrawSlotMotion(0, 1);
-            D_80112DDC[0] = 0;
+            panelMenuState[0] = 0;
         }
         if (n == 1 || n == 3) {
             setActiveDrawSlotMask(2, 8);
-            D_80112DDC[0] = 2;
+            panelMenuState[0] = 2;
         }
-        D_80112DDC[1] = 0;
+        panelMenuState[1] = 0;
     }
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
         playGameSample(0x3B);
         initDrawSlotMotion(0, 1);
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
         OVL2_CX->f12C = 0;
     }
     OVL2_F5C[1] = OVL2_DDT->fE;
-    if (D_80112DDC[0x14] == 0) {
+    if (panelMenuState[0x14] == 0) {
         if (OVL2_DDT->fE == 1) {
             OVL2_F5C[2] = 2;
         } else {
@@ -970,7 +970,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[2] = 1;
     }
-    if (D_80112DDC[0x14] == 1) {
+    if (panelMenuState[0x14] == 1) {
         if (OVL2_DDT->fE == 1) {
             OVL2_F5C[3] = 2;
         } else {
@@ -979,7 +979,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[3] = 1;
     }
-    if ((D_80112DDC + n)[0x15] == 0) {
+    if ((panelMenuState + n)[0x15] == 0) {
         if (OVL2_DDT->fE == 2) {
             OVL2_F5C[4] = 2;
         } else {
@@ -988,7 +988,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[4] = 1;
     }
-    if ((D_80112DDC + n)[0x15] == 1) {
+    if ((panelMenuState + n)[0x15] == 1) {
         if (OVL2_DDT->fE == 2) {
             OVL2_F5C[5] = 2;
         } else {
@@ -997,7 +997,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[5] = 1;
     }
-    if ((D_80112DDC + n)[0x15] == 2) {
+    if ((panelMenuState + n)[0x15] == 2) {
         if (OVL2_DDT->fE == 2) {
             OVL2_F5C[6] = 2;
         } else {
@@ -1006,7 +1006,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[6] = 1;
     }
-    if (D_80112DDC[0x1B] == 0) {
+    if (panelMenuState[0x1B] == 0) {
         if (OVL2_DDT->fE == 3) {
             OVL2_F5C[7] = 2;
         } else {
@@ -1015,7 +1015,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[7] = 1;
     }
-    if (D_80112DDC[0x1B] == 1) {
+    if (panelMenuState[0x1B] == 1) {
         if (OVL2_DDT->fE == 3) {
             OVL2_F5C[0x22] = 2;
         } else {
@@ -1024,7 +1024,7 @@ int func_800D4F78(void)
     } else {
         OVL2_F5C[0x22] = 1;
     }
-    if (D_80112DDC[0x1B] == 2) {
+    if (panelMenuState[0x1B] == 2) {
         if (OVL2_DDT->fE == 3) {
             OVL2_F5C[9] = 2;
         } else {
@@ -1072,13 +1072,13 @@ int func_800D4F78(void)
             OVL2_F5C[0x14] = 0;
         }
         if (OVL2_DDT->fE == 1) {
-            OVL2_F5C[0x14] = D_80112DDC[0x14] + 1;
+            OVL2_F5C[0x14] = panelMenuState[0x14] + 1;
         }
         if (OVL2_DDT->fE == 2) {
-            OVL2_F5C[0x14] = (D_80112DDC + n)[0x15] + 3;
+            OVL2_F5C[0x14] = (panelMenuState + n)[0x15] + 3;
         }
         if (OVL2_DDT->fE == 3) {
-            OVL2_F5C[0x14] = D_80112DDC[0x1B] + 0x65;
+            OVL2_F5C[0x14] = panelMenuState[0x1B] + 0x65;
         }
         if (OVL2_DDT->fE == 4) {
             if (n == 1) {
@@ -1098,42 +1098,42 @@ int func_800D4F78(void)
 
 void func_800D5BD4(void)
 {
-    switch (((Ovl2Dd *)D_80112DDC)->fC) {
+    switch (((Ovl2Dd *)panelMenuState)->fC) {
     case 0:
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 5);
             setActiveDrawSlotMask(2, 0x30);
         }
-        if (D_80112DDC[0x1C] == 1) {
+        if (panelMenuState[0x1C] == 1) {
             resetDrawSlotOffset(2, 9);
             setActiveDrawSlotMask(2, 0x210);
         }
         break;
     case 1:
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 6);
             setActiveDrawSlotMask(2, 0x50);
         }
-        if (D_80112DDC[0x1C] == 1) {
+        if (panelMenuState[0x1C] == 1) {
             resetDrawSlotOffset(2, 0xA);
             setActiveDrawSlotMask(2, 0x410);
         }
         break;
     case 2:
-        D_80112DDC[0x1C] = 0;
+        panelMenuState[0x1C] = 0;
         break;
     case 3:
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 8);
             setActiveDrawSlotMask(2, 0x110);
         }
-        if (D_80112DDC[0x1C] == 1) {
+        if (panelMenuState[0x1C] == 1) {
             resetDrawSlotOffset(2, 0xB);
             setActiveDrawSlotMask(2, 0x810);
         }
         break;
     }
-    D_80112DDC[0x1C] = 1 - D_80112DDC[0x1C];
+    panelMenuState[0x1C] = 1 - panelMenuState[0x1C];
 }
 
 void func_800D5D64(void)
@@ -1141,31 +1141,31 @@ void func_800D5D64(void)
     int i;
     int j;
 
-    switch (D_80112DDC[0x21]) {
+    switch (panelMenuState[0x21]) {
     case 0xE:
     case 0xF:
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x6F) == 0) {
-            D_80112DDC[0xB5] = 1;
+            panelMenuState[0xB5] = 1;
             playGameSample(0x3C);
         }
         if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
             playGameSample(0x3C);
-            D_80112DDC[0xB5] = 0;
+            panelMenuState[0xB5] = 0;
         }
         break;
     case 0x13:
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x6F) == 0) {
-            D_80112DDC[0xB4] = 1;
+            panelMenuState[0xB4] = 1;
             playGameSample(0x3C);
         }
         if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
             playGameSample(0x3C);
-            D_80112DDC[0xB4] = 0;
+            panelMenuState[0xB4] = 0;
         }
         break;
     }
     if (((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x6F) == 0) || ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0)) {
-        D_80112DDC[0x23] = 0;
+        panelMenuState[0x23] = 0;
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         OVL2_CX->f12C = 0;
@@ -1210,54 +1210,54 @@ void func_800D60FC(void)
     q = OVL2_DDT->f84[OVL2_DDT->fC];
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
         playGameSample(0x3B);
-        D_80112DDC[0x23] = 0;
+        panelMenuState[0x23] = 0;
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         OVL2_CX->f12C = 0;
     }
     if (OVL2_CX->f130 & 2) {
         playGameSample(0x3D);
-        if (D_80112DDC[0x21] < 0x14) {
-            D_80112DDC[0x21]++;
+        if (panelMenuState[0x21] < 0x14) {
+            panelMenuState[0x21]++;
         } else {
-            D_80112DDC[0x21] = 0;
+            panelMenuState[0x21] = 0;
         }
     }
     if (OVL2_CX->f130 & 1) {
         playGameSample(0x3D);
-        if (D_80112DDC[0x21] != 0) {
-            D_80112DDC[0x21]--;
+        if (panelMenuState[0x21] != 0) {
+            panelMenuState[0x21]--;
         } else {
-            D_80112DDC[0x21] = 0x14;
+            panelMenuState[0x21] = 0x14;
         }
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x6F) == 0) {
         playGameSample(0x3C);
         for (i = 0; i < 0xF; i++) {
-            if (p[i] == D_80112DDC[0x21]) {
+            if (p[i] == panelMenuState[0x21]) {
                 p[i] = 0x14;
             }
         }
         for (i = 0; i < 4; i++) {
-            if (q[i] == (D_80112DDC[0x21] & 0xFE) && q[i] < 8) {
+            if (q[i] == (panelMenuState[0x21] & 0xFE) && q[i] < 8) {
                 q[i] = 0xC;
             }
         }
-        p[OVL2_DDT->fC8[OVL2_DDT->fC][D_80112DDC[0x1F] - 1]] = D_80112DDC[0x21];
-        if (D_80112DDC[0x21] == 0xE || D_80112DDC[0x21] == 0x13 || D_80112DDC[0x21] == 0xF) {
-            D_80112DDC[0x23] = 2;
+        p[OVL2_DDT->fC8[OVL2_DDT->fC][panelMenuState[0x1F] - 1]] = panelMenuState[0x21];
+        if (panelMenuState[0x21] == 0xE || panelMenuState[0x21] == 0x13 || panelMenuState[0x21] == 0xF) {
+            panelMenuState[0x23] = 2;
         } else {
-            D_80112DDC[0x23] = 0;
+            panelMenuState[0x23] = 0;
             setMenuRamp(1, 3, -1, -1);
             setMenuRamp(2, 3, -1, -1);
         }
     }
-    if (D_80112DDC[0x23] != 0) {
-        OVL2_F5C[9] = D_80112DDC[0x21] + 1;
+    if (panelMenuState[0x23] != 0) {
+        OVL2_F5C[9] = panelMenuState[0x21] + 1;
     } else {
         OVL2_F5C[9] = 0;
     }
-    OVL2_F5C[7] = D_80112DDC[0x21] + 0x30;
+    OVL2_F5C[7] = panelMenuState[0x21] + 0x30;
     for (i = 0xA; i < 0x1F; i++) {
         OVL2_F5C[i] = 0;
     }
@@ -1289,7 +1289,7 @@ void func_800D60FC(void)
 
 void func_800D65BC(void)
 {
-    switch (((Ovl2Dd *)D_80112DDC)->fC) {
+    switch (((Ovl2Dd *)panelMenuState)->fC) {
     case 0:
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
             playGameSample(0x3C);
@@ -1311,73 +1311,73 @@ void func_800D65BC(void)
     case 3:
         if (OVL2_CX->f130 & 2) {
             playGameSample(0x3D);
-            if (D_80112DDC[0x1F] == 2) {
+            if (panelMenuState[0x1F] == 2) {
                 setMenuRamp(4, 3, -1, -1);
                 setMenuRamp(6, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1F] == 4) {
+            if (panelMenuState[0x1F] == 4) {
                 setMenuRamp(6, 3, -1, -1);
                 setMenuRamp(4, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1F] == 0xB) {
+            if (panelMenuState[0x1F] == 0xB) {
                 setMenuRamp(5, 3, -1, -1);
                 setMenuRamp(7, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1F] == 0xD) {
+            if (panelMenuState[0x1F] == 0xD) {
                 setMenuRamp(7, 3, -1, -1);
                 setMenuRamp(5, 1, 0, 0xA);
             }
         }
         if (OVL2_CX->f130 & 1) {
             playGameSample(0x3D);
-            if (D_80112DDC[0x1F] == 5) {
+            if (panelMenuState[0x1F] == 5) {
                 setMenuRamp(4, 3, -1, -1);
                 setMenuRamp(6, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1F] == 3) {
+            if (panelMenuState[0x1F] == 3) {
                 setMenuRamp(6, 3, -1, -1);
                 setMenuRamp(4, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1F] == 0xC) {
+            if (panelMenuState[0x1F] == 0xC) {
                 setMenuRamp(7, 3, -1, -1);
                 setMenuRamp(5, 1, 0, 0xA);
             }
         }
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
             playGameSample(0x3C);
-            if (D_80112DDC[0x1F] < 6 || D_80112DDC[0x1F] > 9) {
+            if (panelMenuState[0x1F] < 6 || panelMenuState[0x1F] > 9) {
                 setMenuRamp(1, 1, 0, 0x14);
             }
-            if (D_80112DDC[0x1F] >= 6 && D_80112DDC[0x1F] <= 9) {
+            if (panelMenuState[0x1F] >= 6 && panelMenuState[0x1F] <= 9) {
                 setMenuRamp(2, 1, 0, 0x14);
             }
         }
         break;
     }
     if (OVL2_CX->f130 & 2) {
-        if (D_80112DDC[0x1F] < panelLineCounts[((Ovl2Dd *)D_80112DDC)->fC]) {
-            D_80112DDC[0x1F]++;
+        if (panelMenuState[0x1F] < panelLineCounts[((Ovl2Dd *)panelMenuState)->fC]) {
+            panelMenuState[0x1F]++;
         } else {
-            D_80112DDC[0x1F] = 0;
-            *(short *)(D_80112DDC + 0xE) = 0;
+            panelMenuState[0x1F] = 0;
+            *(short *)(panelMenuState + 0xE) = 0;
         }
         playGameSample(0x3D);
     }
     if (OVL2_CX->f130 & 1) {
         playGameSample(0x3D);
-        if (D_80112DDC[0x1F] >= 2) {
-            D_80112DDC[0x1F]--;
+        if (panelMenuState[0x1F] >= 2) {
+            panelMenuState[0x1F]--;
         } else {
-            D_80112DDC[0x1F] = 0;
-            *(short *)(D_80112DDC + 0xE) = 2;
+            panelMenuState[0x1F] = 0;
+            *(short *)(panelMenuState + 0xE) = 2;
         }
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
         playGameSample(0x3C);
-        D_80112DDC[0x23] = 1;
-        D_80112DDC[0x21] = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][D_80112DDC[0x1F] - 1]];
+        panelMenuState[0x23] = 1;
+        panelMenuState[0x21] = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][panelMenuState[0x1F] - 1]];
     }
-    OVL2_F5C[8] = D_80112DDC[0x1F];
+    OVL2_F5C[8] = panelMenuState[0x1F];
 }
 
 int func_800D6B3C(void)
@@ -1386,31 +1386,31 @@ int func_800D6B3C(void)
     int i;
     int j;
 
-    p = &OVL2_DDT->f9C[OVL2_DDT->fC][D_80112DDC[0x1E] - 1];
+    p = &OVL2_DDT->f9C[OVL2_DDT->fC][panelMenuState[0x1E] - 1];
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
-        D_80112DDC[0x22] = 1;
+        panelMenuState[0x22] = 1;
         OVL2_F5C[0x3E] = 0;
         OVL2_F5C[0x3F] = 0;
         playGameSample(0x3C);
         OVL2_CX->f12C = 0;
         return 0;
     }
-    if ((OVL2_CX->f130 & 3) && ((D_80112DDC[0x1E] - 1) & 1) == 0) {
+    if ((OVL2_CX->f130 & 3) && ((panelMenuState[0x1E] - 1) & 1) == 0) {
         playGameSample(0x3D);
         *p = 1 - *p;
         OVL2_CX->f130 = 0;
     }
-    if ((OVL2_CX->f130 & 0xC) && (D_80112DDC[0x1E] - 1) % 2 == 1) {
+    if ((OVL2_CX->f130 & 0xC) && (panelMenuState[0x1E] - 1) % 2 == 1) {
         playGameSample(0x3D);
         *p = 1 - *p;
         OVL2_CX->f130 = 0;
     }
     if (((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) & ((OVL2_CX->f128 & 0x40) == 0)) {
-        D_80112DDC[0x22] = 0;
-        if (D_80112DDC[0x1E] >= 1 && D_80112DDC[0x1E] <= 2) {
+        panelMenuState[0x22] = 0;
+        if (panelMenuState[0x1E] >= 1 && panelMenuState[0x1E] <= 2) {
             setMenuRamp(1, 3, -1, -1);
         }
-        if (D_80112DDC[0x1E] >= 3 && D_80112DDC[0x1E] <= 4) {
+        if (panelMenuState[0x1E] >= 3 && panelMenuState[0x1E] <= 4) {
             setMenuRamp(2, 3, -1, -1);
         }
         setMenuRamp(1, 3, -1, -1);
@@ -1420,37 +1420,37 @@ int func_800D6B3C(void)
         playGameSample(0x3C);
         return 0;
     }
-    OVL2_F5C[7] = D_80112DDC[0x20] * 5 + 0x12;
+    OVL2_F5C[7] = panelMenuState[0x20] * 5 + 0x12;
     if (OVL2_DDT->fC == 1) {
         if (*p == 0) {
             OVL2_F5C[0x3E] = 0xF;
-            OVL2_F5C[0x3F] = D_80112DDC[0x20] + 0x10;
+            OVL2_F5C[0x3F] = panelMenuState[0x20] + 0x10;
         } else {
             OVL2_F5C[0x3F] = 0xF;
-            OVL2_F5C[0x3E] = D_80112DDC[0x20] + 0x10;
+            OVL2_F5C[0x3E] = panelMenuState[0x20] + 0x10;
         }
     } else if (OVL2_DDT->fC != 2) {
         if (*p == 0) {
-            OVL2_F5C[0x3E] = (D_80112DDC[0x1E] - 1) % 2 * 7 + 1;
-            OVL2_F5C[0x3F] = D_80112DDC[0x20] + ((D_80112DDC[0x1E] - 1) % 2 * 7 + 2);
+            OVL2_F5C[0x3E] = (panelMenuState[0x1E] - 1) % 2 * 7 + 1;
+            OVL2_F5C[0x3F] = panelMenuState[0x20] + ((panelMenuState[0x1E] - 1) % 2 * 7 + 2);
         } else {
-            OVL2_F5C[0x3F] = (D_80112DDC[0x1E] - 1) % 2 * 7 + 1;
-            OVL2_F5C[0x3E] = D_80112DDC[0x20] + ((D_80112DDC[0x1E] - 1) % 2 * 7 + 2);
+            OVL2_F5C[0x3F] = (panelMenuState[0x1E] - 1) % 2 * 7 + 1;
+            OVL2_F5C[0x3E] = panelMenuState[0x20] + ((panelMenuState[0x1E] - 1) % 2 * 7 + 2);
         }
     } else {
         if (*p == 0) {
             OVL2_F5C[0x3E] = 0xF;
-            OVL2_F5C[0x3F] = D_80112DDC[0x20] + 0x10;
+            OVL2_F5C[0x3F] = panelMenuState[0x20] + 0x10;
         } else {
             OVL2_F5C[0x3F] = 0xF;
-            OVL2_F5C[0x3E] = D_80112DDC[0x20] + 0x10;
+            OVL2_F5C[0x3E] = panelMenuState[0x20] + 0x10;
         }
     }
     for (i = 0xA; i < 0x12; i++) {
         OVL2_F5C[i] = 0;
     }
     if (OVL2_DDT->fC == 1) {
-        j = (D_80112DDC[0x8B] >> 1) + 0xA;
+        j = (panelMenuState[0x8B] >> 1) + 0xA;
         if (j == 0xB) {
             j = 0x11;
         }
@@ -1487,7 +1487,7 @@ void func_800D7194(void)
     q = OVL2_DDT->f84[OVL2_DDT->fC];
     p = OVL2_DDT->f24[OVL2_DDT->fC];
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
-        D_80112DDC[0x22] = 0;
+        panelMenuState[0x22] = 0;
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         playGameSample(0x3B);
@@ -1495,53 +1495,53 @@ void func_800D7194(void)
     }
     if (OVL2_CX->f130 & 2) {
         playGameSample(0x3D);
-        if (D_80112DDC[0x20] < 6) {
-            D_80112DDC[0x20]++;
+        if (panelMenuState[0x20] < 6) {
+            panelMenuState[0x20]++;
         } else {
-            D_80112DDC[0x20] = 0;
+            panelMenuState[0x20] = 0;
         }
     }
     if (OVL2_CX->f130 & 1) {
         playGameSample(0x3D);
-        if (D_80112DDC[0x20] != 0) {
-            D_80112DDC[0x20]--;
+        if (panelMenuState[0x20] != 0) {
+            panelMenuState[0x20]--;
         } else {
-            D_80112DDC[0x20] = 6;
+            panelMenuState[0x20] = 6;
         }
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x6F) == 0) {
         playGameSample(0x3C);
         for (i = 0; i < 0xF; i++) {
-            if (q[i] == D_80112DDC[0x20] * 2) {
+            if (q[i] == panelMenuState[0x20] * 2) {
                 q[i] = 0xC;
             }
         }
         for (i = 0; i < panelLineCounts[OVL2_DDT->fC]; i++) {
-            if (D_80112DDC[0x20] * 2 < 8) {
-                if (p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] == D_80112DDC[0x20] * 2) {
+            if (panelMenuState[0x20] * 2 < 8) {
+                if (p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] == panelMenuState[0x20] * 2) {
                     p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] = 0x14;
                 }
-                if (p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] == D_80112DDC[0x20] * 2 + 1) {
+                if (p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] == panelMenuState[0x20] * 2 + 1) {
                     p[OVL2_DDT->fC8[OVL2_DDT->fC][i]] = 0x14;
                 }
             }
         }
-        q[D_80112DDC[0x1E] - 1] = D_80112DDC[0x20] * 2;
-        if (D_80112DDC[0x20] == 0 || D_80112DDC[0x20] == 3 || D_80112DDC[0x20] == 4) {
-            D_80112DDC[0x22] = 2;
+        q[panelMenuState[0x1E] - 1] = panelMenuState[0x20] * 2;
+        if (panelMenuState[0x20] == 0 || panelMenuState[0x20] == 3 || panelMenuState[0x20] == 4) {
+            panelMenuState[0x22] = 2;
         } else {
-            D_80112DDC[0x22] = 0;
+            panelMenuState[0x22] = 0;
             setMenuRamp(1, 3, -1, -1);
             setMenuRamp(2, 3, -1, -1);
         }
     }
-    if (D_80112DDC[0x22] != 0) {
-        OVL2_F5C[9] = D_80112DDC[0x20] + 1;
+    if (panelMenuState[0x22] != 0) {
+        OVL2_F5C[9] = panelMenuState[0x20] + 1;
     } else {
         OVL2_F5C[9] = 0;
     }
-    if (D_80112DDC[0x20] != 6) {
-        OVL2_F5C[7] = D_80112DDC[0x20] * 5 + 0x11;
+    if (panelMenuState[0x20] != 6) {
+        OVL2_F5C[7] = panelMenuState[0x20] * 5 + 0x11;
     } else {
         OVL2_F5C[7] = 0x44;
     }
@@ -1549,7 +1549,7 @@ void func_800D7194(void)
         OVL2_F5C[i] = 0;
     }
     if (OVL2_DDT->fC == 1) {
-        j = (D_80112DDC[0x8B] >> 1) + 0xA;
+        j = (panelMenuState[0x8B] >> 1) + 0xA;
         if (j == 0xB) {
             j = 0x11;
         }
@@ -1581,68 +1581,68 @@ void func_800D7750(void)
     case 0:
         if (OVL2_CX->f130 & 2) {
             playGameSample(0x3D);
-            if (D_80112DDC[0x1E] < 4) {
-                D_80112DDC[0x1E]++;
+            if (panelMenuState[0x1E] < 4) {
+                panelMenuState[0x1E]++;
             } else {
-                D_80112DDC[0x1E] = 0;
-                *(short *)(D_80112DDC + 0xE) = 0;
+                panelMenuState[0x1E] = 0;
+                *(short *)(panelMenuState + 0xE) = 0;
             }
         }
-        if (D_80112DDC[0x1E] == 0) {
+        if (panelMenuState[0x1E] == 0) {
             setDrawSlotOffset(2, 9, 0, 0);
         }
-        if (D_80112DDC[0x1E] == 1) {
+        if (panelMenuState[0x1E] == 1) {
             setDrawSlotOffset(2, 9, 0x28, 0);
         }
-        if (D_80112DDC[0x1E] == 3) {
+        if (panelMenuState[0x1E] == 3) {
             setDrawSlotOffset(2, 9, -0x28, 0);
         }
         if (OVL2_CX->f130 & 1) {
             playGameSample(0x3D);
-            if (D_80112DDC[0x1E] >= 2) {
-                D_80112DDC[0x1E]--;
+            if (panelMenuState[0x1E] >= 2) {
+                panelMenuState[0x1E]--;
             } else {
-                D_80112DDC[0x1E] = 0;
-                *(short *)(D_80112DDC + 0xE) = 2;
+                panelMenuState[0x1E] = 0;
+                *(short *)(panelMenuState + 0xE) = 2;
             }
         }
-        if (D_80112DDC[0x1E] == 0) {
+        if (panelMenuState[0x1E] == 0) {
             setDrawSlotOffset(2, 9, 0, 0);
         }
-        if (D_80112DDC[0x1E] == 2) {
+        if (panelMenuState[0x1E] == 2) {
             setDrawSlotOffset(2, 9, 0x28, 0);
         }
-        if (D_80112DDC[0x1E] == 4) {
+        if (panelMenuState[0x1E] == 4) {
             setDrawSlotOffset(2, 9, -0x28, 0);
         }
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
             playGameSample(0x3C);
-            if (D_80112DDC[0x1E] >= 1 && D_80112DDC[0x1E] <= 2) {
+            if (panelMenuState[0x1E] >= 1 && panelMenuState[0x1E] <= 2) {
                 setMenuRamp(1, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1E] >= 3 && D_80112DDC[0x1E] <= 4) {
+            if (panelMenuState[0x1E] >= 3 && panelMenuState[0x1E] <= 4) {
                 setMenuRamp(2, 1, 0, 0xA);
             }
-            D_80112DDC[0x22] = 1;
-            D_80112DDC[0x20] = OVL2_DDT->f84[OVL2_DDT->fC][D_80112DDC[0x1E] - 1] >> 1;
+            panelMenuState[0x22] = 1;
+            panelMenuState[0x20] = OVL2_DDT->f84[OVL2_DDT->fC][panelMenuState[0x1E] - 1] >> 1;
         }
         break;
     case 1:
         if (OVL2_CX->f130 & 2) {
             playGameSample(0x3D);
-            D_80112DDC[0x1E] = 0;
-            *(short *)(D_80112DDC + 0xE) = 0;
+            panelMenuState[0x1E] = 0;
+            *(short *)(panelMenuState + 0xE) = 0;
         }
         if (OVL2_CX->f130 & 1) {
             playGameSample(0x3D);
-            D_80112DDC[0x1E] = 0;
-            *(short *)(D_80112DDC + 0xE) = 2;
+            panelMenuState[0x1E] = 0;
+            *(short *)(panelMenuState + 0xE) = 2;
         }
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
             playGameSample(0x3C);
             setMenuRamp(1, 1, 0, 0xA);
-            D_80112DDC[0x22] = 1;
-            D_80112DDC[0x20] = OVL2_DDT->f84[OVL2_DDT->fC][D_80112DDC[0x1E] - 1] >> 1;
+            panelMenuState[0x22] = 1;
+            panelMenuState[0x20] = OVL2_DDT->f84[OVL2_DDT->fC][panelMenuState[0x1E] - 1] >> 1;
         }
         break;
     case 2:
@@ -1650,62 +1650,62 @@ void func_800D7750(void)
     case 3:
         if (OVL2_CX->f130 & 2) {
             playGameSample(0x3D);
-            if (D_80112DDC[0x1E] < 4) {
-                D_80112DDC[0x1E]++;
+            if (panelMenuState[0x1E] < 4) {
+                panelMenuState[0x1E]++;
             } else {
-                D_80112DDC[0x1E] = 0;
-                *(short *)(D_80112DDC + 0xE) = 0;
+                panelMenuState[0x1E] = 0;
+                *(short *)(panelMenuState + 0xE) = 0;
             }
         }
-        if (D_80112DDC[0x1E] == 0) {
+        if (panelMenuState[0x1E] == 0) {
             setDrawSlotOffset(2, 0xB, 0, 0);
         }
-        if (D_80112DDC[0x1E] == 1) {
+        if (panelMenuState[0x1E] == 1) {
             setDrawSlotOffset(2, 0xB, 0x28, 0);
         }
-        if (D_80112DDC[0x1E] == 3) {
+        if (panelMenuState[0x1E] == 3) {
             setDrawSlotOffset(2, 0xB, -0x28, 0);
         }
         if (OVL2_CX->f130 & 1) {
             playGameSample(0x3D);
-            if (D_80112DDC[0x1E] >= 2) {
-                D_80112DDC[0x1E]--;
+            if (panelMenuState[0x1E] >= 2) {
+                panelMenuState[0x1E]--;
             } else {
-                D_80112DDC[0x1E] = 0;
-                *(short *)(D_80112DDC + 0xE) = 2;
+                panelMenuState[0x1E] = 0;
+                *(short *)(panelMenuState + 0xE) = 2;
             }
         }
-        if (D_80112DDC[0x1E] == 0) {
+        if (panelMenuState[0x1E] == 0) {
             setDrawSlotOffset(2, 0xB, 0, 0);
         }
-        if (D_80112DDC[0x1E] == 2) {
+        if (panelMenuState[0x1E] == 2) {
             setDrawSlotOffset(2, 0xB, 0x28, 0);
         }
-        if (D_80112DDC[0x1E] == 4) {
+        if (panelMenuState[0x1E] == 4) {
             setDrawSlotOffset(2, 0xB, -0x28, 0);
         }
         if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
             playGameSample(0x3C);
-            if (D_80112DDC[0x1E] >= 1 && D_80112DDC[0x1E] <= 2) {
+            if (panelMenuState[0x1E] >= 1 && panelMenuState[0x1E] <= 2) {
                 setMenuRamp(1, 1, 0, 0xA);
             }
-            if (D_80112DDC[0x1E] >= 3 && D_80112DDC[0x1E] <= 4) {
+            if (panelMenuState[0x1E] >= 3 && panelMenuState[0x1E] <= 4) {
                 setMenuRamp(2, 1, 0, 0xA);
             }
-            D_80112DDC[0x22] = 1;
-            D_80112DDC[0x20] = OVL2_DDT->f84[OVL2_DDT->fC][D_80112DDC[0x1E] - 1] >> 1;
+            panelMenuState[0x22] = 1;
+            panelMenuState[0x20] = OVL2_DDT->f84[OVL2_DDT->fC][panelMenuState[0x1E] - 1] >> 1;
         }
         break;
     }
-    if (OVL2_DDT->f84[OVL2_DDT->fC][D_80112DDC[0x1E] - 1] != 0xC) {
-        OVL2_F5C[7] = (OVL2_DDT->f84[OVL2_DDT->fC][D_80112DDC[0x1E] - 1] >> 1) * 5 + 0x11;
+    if (OVL2_DDT->f84[OVL2_DDT->fC][panelMenuState[0x1E] - 1] != 0xC) {
+        OVL2_F5C[7] = (OVL2_DDT->f84[OVL2_DDT->fC][panelMenuState[0x1E] - 1] >> 1) * 5 + 0x11;
     } else {
         OVL2_F5C[7] = 0x44;
     }
-    if (OVL2_DDT->fC == 1 && D_80112DDC[0x1E] == 4) {
+    if (OVL2_DDT->fC == 1 && panelMenuState[0x1E] == 4) {
         OVL2_F5C[8] = 1;
     } else {
-        OVL2_F5C[8] = D_80112DDC[0x1E];
+        OVL2_F5C[8] = panelMenuState[0x1E];
     }
 }
 
@@ -1723,14 +1723,14 @@ int func_800D7DB0(void)
     u_long *ot;
 
     n = OVL2_DDT->fC;
-    if ((OVL2_CX->f12C & 0x40) && (OVL2_CX->f128 & 0x2F) == 0 && (OVL2_DDT->fE != 2 || D_80112DDC[0x1D] == 1)) {
+    if ((OVL2_CX->f12C & 0x40) && (OVL2_CX->f128 & 0x2F) == 0 && (OVL2_DDT->fE != 2 || panelMenuState[0x1D] == 1)) {
         if (OVL2_DDT->f22 == 0 && OVL2_DDT->f23 == 0) {
             playGameSample(0x3C);
             OVL2_CX->f12C = 0;
             OVL2_DDT->fE = 2;
-            D_80112DDC[0x1E] = 0;
-            D_80112DDC[0x1F] = 0;
-            D_80112DDC[0x1D] = 0;
+            panelMenuState[0x1E] = 0;
+            panelMenuState[0x1F] = 0;
+            panelMenuState[0x1D] = 0;
             switch (OVL2_DDT->fC) {
             case 0:
                 setDrawSlotOffset(2, 9, 0, 0);
@@ -1747,14 +1747,14 @@ int func_800D7DB0(void)
             playGameSample(0x3D);
             OVL2_DDT->fE++;
             if (OVL2_DDT->fE == 3) {
-                if (D_80112DDC[0x1C] == 0) {
+                if (panelMenuState[0x1C] == 0) {
                     if (OVL2_DDT->fC == 1) {
-                        D_80112DDC[0x1E] = 4;
+                        panelMenuState[0x1E] = 4;
                     } else {
-                        D_80112DDC[0x1E] = 1;
+                        panelMenuState[0x1E] = 1;
                     }
                 } else {
-                    D_80112DDC[0x1F] = 1;
+                    panelMenuState[0x1F] = 1;
                 }
             }
         }
@@ -1764,10 +1764,10 @@ int func_800D7DB0(void)
                 OVL2_DDT->fE--;
             } else {
                 OVL2_DDT->fE = 3;
-                if (D_80112DDC[0x1C] == 0) {
-                    D_80112DDC[0x1E] = 4;
-                } else if (D_80112DDC[0x1C] == 1) {
-                    D_80112DDC[0x1F] = panelLineCounts[OVL2_DDT->fC];
+                if (panelMenuState[0x1C] == 0) {
+                    panelMenuState[0x1E] = 4;
+                } else if (panelMenuState[0x1C] == 1) {
+                    panelMenuState[0x1F] = panelLineCounts[OVL2_DDT->fC];
                     if (OVL2_DDT->fC == 3) {
                         setMenuRamp(5, 3, -1, -1);
                         setMenuRamp(7, 1, 0, 0xA);
@@ -1775,7 +1775,7 @@ int func_800D7DB0(void)
                 }
             }
         }
-        if (OVL2_DDT->fE == 2 && D_80112DDC[0x1D] == 1 && ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) && (OVL2_CX->f128 & 0x40) == 0) {
+        if (OVL2_DDT->fE == 2 && panelMenuState[0x1D] == 1 && ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) && (OVL2_CX->f128 & 0x40) == 0) {
             playGameSample(0x3C);
             if (OVL2_DDT->fC == 0) {
                 resetControlMenuPage0();
@@ -1794,46 +1794,46 @@ int func_800D7DB0(void)
             applyControlMenu();
             if (n == 0 || n == 2) {
                 initDrawSlotMotion(0, 1);
-                D_80112DDC[0] = 0;
+                panelMenuState[0] = 0;
             }
             if (n == 1 || n == 3) {
                 setActiveDrawSlotMask(2, 8);
-                D_80112DDC[0] = 2;
+                panelMenuState[0] = 2;
             }
-            D_80112DDC[1] = 0;
+            panelMenuState[1] = 0;
             OVL2_DDT->f10 = 0;
         }
-    } else if (D_80112DDC[0x1C] == 0) {
-        if (D_80112DDC[0x22] == 0) {
+    } else if (panelMenuState[0x1C] == 0) {
+        if (panelMenuState[0x22] == 0) {
             func_800D7750();
-        } else if (D_80112DDC[0x22] == 1) {
+        } else if (panelMenuState[0x22] == 1) {
             func_800D7194();
-        } else if (D_80112DDC[0x22] == 2) {
+        } else if (panelMenuState[0x22] == 2) {
             func_800D6B3C();
         }
     } else {
-        if (D_80112DDC[0x23] == 0) {
+        if (panelMenuState[0x23] == 0) {
             func_800D65BC();
-        } else if (D_80112DDC[0x23] == 1) {
+        } else if (panelMenuState[0x23] == 1) {
             func_800D60FC();
-        } else if (D_80112DDC[0x23] == 2) {
+        } else if (panelMenuState[0x23] == 2) {
             func_800D5D64();
         }
-        switch (D_80112DDC[0x23]) {
+        switch (panelMenuState[0x23]) {
         case 0:
-            j = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][D_80112DDC[0x1F] - 1]] + 0x30;
+            j = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][panelMenuState[0x1F] - 1]] + 0x30;
             break;
         case 1:
-            j = D_80112DDC[0x21] + 0x30;
+            j = panelMenuState[0x21] + 0x30;
             break;
         case 2:
-            j = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][D_80112DDC[0x1F] - 1]] + 0x30;
+            j = OVL2_DDT->f24[OVL2_DDT->fC][OVL2_DDT->fC8[OVL2_DDT->fC][panelMenuState[0x1F] - 1]] + 0x30;
             break;
         default:
             j = 0x30;
             break;
         }
-        if (D_80112DDC[0x23] == 2) {
+        if (panelMenuState[0x23] == 2) {
             if (j == 0x3E) {
                 j = 0x58;
                 if (OVL2_CX->f124 & 0x10) {
@@ -1853,13 +1853,13 @@ int func_800D7DB0(void)
                 }
             }
         } else {
-            if (j == 0x3E && D_80112DDC[0xB5] == 1) {
+            if (j == 0x3E && panelMenuState[0xB5] == 1) {
                 j = 0x5B;
             }
-            if (j == 0x3F && D_80112DDC[0xB5] == 1) {
+            if (j == 0x3F && panelMenuState[0xB5] == 1) {
                 j = 0x5C;
             }
-            if (j == 0x43 && D_80112DDC[0xB4] == 1) {
+            if (j == 0x43 && panelMenuState[0xB4] == 1) {
                 j = 0x5A;
             }
         }
@@ -1868,12 +1868,12 @@ int func_800D7DB0(void)
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
         playGameSample(0x3B);
         initDrawSlotMotion(0, 1);
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
         OVL2_DDT->f10 = 0;
         OVL2_CX->f12C = 0;
     }
-    if (D_80112DDC[0x1C] == 1) {
+    if (panelMenuState[0x1C] == 1) {
         l3.r = 0;
         l3.g = 0;
         l3.b = 0;
@@ -1926,7 +1926,7 @@ int func_800D7DB0(void)
             func_800D5BD4();
         }
         if (OVL2_DDT->fE == 2) {
-            D_80112DDC[0x1D] = 1 - D_80112DDC[0x1D];
+            panelMenuState[0x1D] = 1 - panelMenuState[0x1D];
         }
     }
     if (OVL2_CX->f130 & 4) {
@@ -1945,11 +1945,11 @@ int func_800D7DB0(void)
             func_800D5BD4();
         }
         if (OVL2_DDT->fE == 2) {
-            D_80112DDC[0x1D] = 1 - D_80112DDC[0x1D];
+            panelMenuState[0x1D] = 1 - panelMenuState[0x1D];
         }
     }
     if (OVL2_DDT->fE != 2) {
-        D_80112DDC[0x1D] = 0;
+        panelMenuState[0x1D] = 0;
     }
     OVL2_F5C[1] = OVL2_DDT->fE;
     if (OVL2_DDT->fC == 2) {
@@ -1962,7 +1962,7 @@ int func_800D7DB0(void)
     } else {
         OVL2_F5C[2] = 1;
     }
-    if (D_80112DDC[0x1C] == 0) {
+    if (panelMenuState[0x1C] == 0) {
         if (OVL2_DDT->fE == 1) {
             OVL2_F5C[3] = 2;
         } else {
@@ -1971,7 +1971,7 @@ int func_800D7DB0(void)
     } else {
         OVL2_F5C[3] = 1;
     }
-    if (D_80112DDC[0x1C] == 1) {
+    if (panelMenuState[0x1C] == 1) {
         if (OVL2_DDT->fE == 1) {
             OVL2_F5C[4] = 2;
         } else {
@@ -1980,7 +1980,7 @@ int func_800D7DB0(void)
     } else {
         OVL2_F5C[4] = 1;
     }
-    if (D_80112DDC[0x1D] == 0) {
+    if (panelMenuState[0x1D] == 0) {
         if (OVL2_DDT->fE == 2) {
             OVL2_F5C[5] = 2;
         } else {
@@ -1989,7 +1989,7 @@ int func_800D7DB0(void)
     } else {
         OVL2_F5C[5] = 1;
     }
-    if (D_80112DDC[0x1D] == 1) {
+    if (panelMenuState[0x1D] == 1) {
         if (OVL2_DDT->fE == 2) {
             OVL2_F5C[6] = 2;
         } else {
@@ -2003,14 +2003,14 @@ int func_800D7DB0(void)
         OVL2_F5C[0x15] = 0xB;
     }
     if (OVL2_DDT->fE == 1) {
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             OVL2_F5C[0x15] = 0xC;
         } else {
             OVL2_F5C[0x15] = 0xD;
         }
     }
     if (OVL2_DDT->fE == 2) {
-        if (D_80112DDC[0x1D] == 0) {
+        if (panelMenuState[0x1D] == 0) {
             if (OVL2_CX->f124 & 0x10) {
                 OVL2_F5C[0x15] = 0xA;
             } else {
@@ -2039,10 +2039,10 @@ int func_800D8CA8(void)
         setControlPageTextStyle();
     }
     if (OVL2_DDT->f10 == 1) {
-        if (D_80112DDC[0x1C] == 0) {
+        if (panelMenuState[0x1C] == 0) {
             func_800D4CA4();
         }
-        if (D_80112DDC[0x1C] == 1) {
+        if (panelMenuState[0x1C] == 1) {
             drawControlButtonLabels();
         }
     }
@@ -2103,12 +2103,12 @@ int func_800D8CA8(void)
         }
         OVL2_F5C[0xB] = 4;
         OVL2_DDT->fE4 = 0;
-        D_80112DDC[0x1F] = 0;
-        D_80112DDC[0x1E] = 0;
-        D_80112DDC[0x22] = 0;
-        D_80112DDC[0x23] = 0;
-        D_80112DDC[0x20] = 0;
-        D_80112DDC[0x21] = 0;
+        panelMenuState[0x1F] = 0;
+        panelMenuState[0x1E] = 0;
+        panelMenuState[0x22] = 0;
+        panelMenuState[0x23] = 0;
+        panelMenuState[0x20] = 0;
+        panelMenuState[0x21] = 0;
         OVL2_DDT->fE = 0;
         loadControlMenu();
         OVL2_F5C[0x3E] = 0;
@@ -2120,7 +2120,7 @@ int func_800D8CA8(void)
     }
 }
 
-#define OVL2_DD ((Ovl2Dd *)D_80112DDC)
+#define OVL2_DD ((Ovl2Dd *)panelMenuState)
 
 void func_800D911C(unsigned char *context)
 {
@@ -2130,19 +2130,19 @@ void func_800D911C(unsigned char *context)
     for (i = 0; i < 4; i++) {
         OVL2_DD->axisHigh[i] = 0x88;
         OVL2_DD->axisLow[i] = 0x80;
-        (D_80112DDC + i)[0xF4] = 0x10;
-        (D_80112DDC + i)[0xF8] = 0xF0;
+        (panelMenuState + i)[0xF4] = 0x10;
+        (panelMenuState + i)[0xF8] = 0xF0;
     }
-    D_80112DDC[0x11A] = 0xF0;
-    D_80112DDC[0x11B] = 0x6E;
-    D_80112DDC[0x11C] = 0;
-    D_80112DDC[0x11E] = 0xF0;
-    D_80112DDC[0x11F] = 0x6E;
-    D_80112DDC[0x120] = 0;
-    D_80112DDC[0x11D] = D_80112DDC[0x121] = 0;
-    t = D_80112DDC[1];
+    panelMenuState[0x11A] = 0xF0;
+    panelMenuState[0x11B] = 0x6E;
+    panelMenuState[0x11C] = 0;
+    panelMenuState[0x11E] = 0xF0;
+    panelMenuState[0x11F] = 0x6E;
+    panelMenuState[0x120] = 0;
+    panelMenuState[0x11D] = panelMenuState[0x121] = 0;
+    t = panelMenuState[1];
     OVL2_DD->calibrationStep = 0;
-    D_80112DDC[1] = t + 1;
+    panelMenuState[1] = t + 1;
 }
 
 extern POLY_G3 *emitMenuGouraudTriangle(Ovl2PolySrcG3 *, POLY_G3 *, u_long *);
@@ -2206,15 +2206,15 @@ void updateAxisCalibration(void)
             saved[1].lo = OVL2_DD->axisLow[1];
             saved[1].mid = gameDisplayState[0x64];
             saved[1].hi = OVL2_DD->axisHigh[1];
-            D_80112DDC[0] = 0;
-            D_80112DDC[1] = 0;
+            panelMenuState[0] = 0;
+            panelMenuState[1] = 0;
             resetDrawSlotOffset(2, 0);
             initDrawSlotMotion(0, 1);
         }
         break;
     }
 
-    OVL2_F5C[0x14] = D_80112DDC[0xFC] + 0x4A;
+    OVL2_F5C[0x14] = panelMenuState[0xFC] + 0x4A;
 
     line.r = 0x80;
     line.g = 0x80;
@@ -2338,7 +2338,7 @@ void updateAxisCalibration(void)
 
 #define G3_D9994 ((Ovl2PolySrcG3 *)g)
 
-void func_800D9994(void)
+void updateFourAxisCalibration(void)
 {
     struct { Ovl2LineSrc4 s; u8 f14; } l;
     u8 *d;
@@ -2347,7 +2347,7 @@ void func_800D9994(void)
     short v;
     Ovl2CalRec *r;
 
-    d = D_80112DDC;
+    d = panelMenuState;
     g = (Ovl2PolySrcG4 *)(d + 0x10A);
     g->r0 = 0x80;
     g->g0 = 0x80;
@@ -2534,49 +2534,49 @@ void func_800D9994(void)
                 r[i].mid = gameDisplayState[i * 2 + 0x62];
                 r[i].hi = OVL2_DD->axisHigh[i];
             }
-            D_80112DDC[0] = 0;
-            D_80112DDC[1] = 0;
+            panelMenuState[0] = 0;
+            panelMenuState[1] = 0;
             resetDrawSlotOffset(2, 0);
             initDrawSlotMotion(0, 1);
         }
         break;
     }
-    OVL2_F5C[0x14] = D_80112DDC[0xFC] + 0x45;
+    OVL2_F5C[0x14] = panelMenuState[0xFC] + 0x45;
 }
 
-void func_800DA444(unsigned char *context)
+void stepControlCalibration(unsigned char *context)
 {
-    if (*(short *)(D_80112DDC + 0xC) == 1) {
+    if (*(short *)(panelMenuState + 0xC) == 1) {
         updateAxisCalibration();
     }
-    if (*(short *)(D_80112DDC + 0xC) == 3) {
-        func_800D9994();
+    if (*(short *)(panelMenuState + 0xC) == 3) {
+        updateFourAxisCalibration();
     }
     if (*(short *)(gameDisplayState + 0x156) == 2 ||
-        *(int *)(gameDisplayState + 0x124) != *(int *)(D_80112DDC + 0xE8)) {
-        *D_80112DDC = 1;
-        D_80112DDC[1] = 0;
+        *(int *)(gameDisplayState + 0x124) != *(int *)(panelMenuState + 0xE8)) {
+        *panelMenuState = 1;
+        panelMenuState[1] = 0;
     }
 }
 
-void func_800DA4F4(void) {
+void initSettingsMenu(void) {
     uploadMenuTimBundle(menuGraphics[40]);
-    D_80112DDC[1] = 1;
+    panelMenuState[1] = 1;
     resetDrawSlotOffset(2, 12);
     setActiveDrawSlotMask(0, 1);
     setActiveDrawSlotMask(2, 0x1000);
-    D_80112DDC[0x100] = 0;
-    D_80112DDC[0x101] = gameDisplayState[0x39A] & 1;
-    D_80112DDC[0x102] = (unsigned char)gameDisplayState[0x398];
-    D_80112DDC[0x103] = (unsigned char)gameDisplayState[0x399];
-    D_80112DDC[3] = 0;
-    setDrawSelectionByte(5, D_80112DDC[6]);
+    panelMenuState[0x100] = 0;
+    panelMenuState[0x101] = gameDisplayState[0x39A] & 1;
+    panelMenuState[0x102] = (unsigned char)gameDisplayState[0x398];
+    panelMenuState[0x103] = (unsigned char)gameDisplayState[0x399];
+    panelMenuState[3] = 0;
+    setDrawSelectionByte(5, panelMenuState[6]);
     setDrawSelectionByte(6, 0);
     setMenuRamp(1, 1, 0, 0x1E);
     setMenuStreamRequestTable(panelStreamRequest);
 }
 
-int func_800DA5EC(void)
+int stepSettingsMenuOpening(void)
 {
     int s;
 
@@ -2585,37 +2585,37 @@ int func_800DA5EC(void)
     }
     s = getMenuRampState(1);
     if (s == 2) {
-        D_80112DDC[1] = s;
+        panelMenuState[1] = s;
     }
 }
 
-void func_800DA66C(void)
+void handleSettingsMenuInput(void)
 {
     if (OVL2_CX->f130 & 2) {
-        if (D_80112DDC[6] < 3) {
-            D_80112DDC[6] = D_80112DDC[6] + 1;
+        if (panelMenuState[6] < 3) {
+            panelMenuState[6] = panelMenuState[6] + 1;
         } else {
-            D_80112DDC[6] = 0;
+            panelMenuState[6] = 0;
         }
         playGameSample(0x3D);
     }
     if (OVL2_CX->f130 & 1) {
-        unsigned char v = D_80112DDC[6];
+        unsigned char v = panelMenuState[6];
         if (v == 0) {
-            D_80112DDC[6] = 3;
+            panelMenuState[6] = 3;
         } else {
-            D_80112DDC[6] = v - 1;
+            panelMenuState[6] = v - 1;
         }
         playGameSample(0x3D);
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
         setMenuRamp(1, 3, -1, -1);
-        D_80112DDC[1] = 3;
-        D_80112DDC[3] = 1;
+        panelMenuState[1] = 3;
+        panelMenuState[3] = 1;
         playGameSample(0x3C);
         playGameSample(0x5B);
     }
-    setDrawSelectionByte(5, D_80112DDC[6]);
+    setDrawSelectionByte(5, panelMenuState[6]);
     setDrawSelectionByte(6, 0);
     if (OVL2_CX->f128 & 1) {
         setDrawSelectionByte(6, 1);
@@ -2625,14 +2625,14 @@ void func_800DA66C(void)
     }
     if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
         setMenuRamp(1, 3, -1, -1);
-        D_80112DDC[1] = 3;
-        D_80112DDC[3] = 2;
+        panelMenuState[1] = 3;
+        panelMenuState[3] = 2;
         playGameSample(0x3B);
         OVL2_CX->f12C = 0;
     }
 }
 
-void func_800DA870(void)
+void finishSettingsMenuSelection(void)
 {
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
         setMenuRamp(1, 0, 0, 0);
@@ -2640,10 +2640,10 @@ void func_800DA870(void)
     if (getMenuRampState(1) != 0) {
         return;
     }
-    if (D_80112DDC[3] == 1) {
-        switch (D_80112DDC[6]) {
+    if (panelMenuState[3] == 1) {
+        switch (panelMenuState[6]) {
         case 0:
-            D_80112DDC[1] = 4;
+            panelMenuState[1] = 4;
             resetDrawSlotOffset(2, 0xD);
             setActiveDrawSlotMask(2, 0x2000);
             requestGameVoiceKeyOff(OVL2_GS->f130);
@@ -2653,38 +2653,38 @@ void func_800DA870(void)
             requestGameVoiceKeyOff(OVL2_GS->f140);
             break;
         case 1:
-            D_80112DDC[1] = 5;
+            panelMenuState[1] = 5;
             resetDrawSlotOffset(2, 0xE);
             setActiveDrawSlotMask(2, 0x4000);
             break;
         case 2:
-            D_80112DDC[1] = 6;
+            panelMenuState[1] = 6;
             resetDrawSlotOffset(2, 0xF);
             setActiveDrawSlotMask(0, 0);
             setActiveDrawSlotMask(2, 0x8000);
-            *(unsigned short *)(D_80112DDC + 0x106) = (u16)D_800BCE48->screenX;
-            *(unsigned short *)(D_80112DDC + 0x108) = (u16)D_800BCE48->screenY;
+            *(unsigned short *)(panelMenuState + 0x106) = (u16)D_800BCE48->screenX;
+            *(unsigned short *)(panelMenuState + 0x108) = (u16)D_800BCE48->screenY;
             break;
         case 3:
-            D_80112DDC[1] = 7;
+            panelMenuState[1] = 7;
             break;
         }
-    } else if (D_80112DDC[3] == 2) {
+    } else if (panelMenuState[3] == 2) {
         initDrawSlotMotion(0, 1);
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
     }
 }
 
 extern TILE *emitMenuTile(Ovl2PrimSrc2 *s, TILE *p, u_long *ot);
 /* The mode record as the sound screen uses it: the cursor row and the saved settings at 0x100, the bar tile source at 0x12A. */
 typedef struct { char pad0[0x100]; u8 row, mode, vol1, vol2; char pad104[0x26]; Ovl2PrimSrc2 ts; } Ovl2DdSnd;
-#define OVL2_SN ((Ovl2DdSnd *)D_80112DDC)
+#define OVL2_SN ((Ovl2DdSnd *)panelMenuState)
 #define PAD_HELD (*(u32 *)(gameDisplayState + 0x128))
 #define PAD_TRIG (*(u32 *)(gameDisplayState + 0x12C))
 #define PAD_REP (*(u32 *)(gameDisplayState + 0x130))
 
-void func_800DAA6C(void)
+void updatePanelSoundOptions(void)
 {
     int ret;
     u8 *mode;
@@ -2701,7 +2701,7 @@ void func_800DAA6C(void)
     if (stereo == 0) {
         setStreamMono(0);
         applyStreamMix();
-        if (D_80112DDC[0x100] == 0)
+        if (panelMenuState[0x100] == 0)
             setDrawSelectionByte(6, 0);
         else
             setDrawSelectionByte(6, 1);
@@ -2711,7 +2711,7 @@ void func_800DAA6C(void)
     if (stereo == 1) {
         setStreamMono(1);
         applyStreamMix();
-        if (D_80112DDC[0x100] == 0)
+        if (panelMenuState[0x100] == 0)
             setDrawSelectionByte(7, 0);
         else
             setDrawSelectionByte(7, 1);
@@ -2729,7 +2729,7 @@ void func_800DAA6C(void)
     OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 2);
     OVL2_SN->ts.x0 = 0x38;
     OVL2_SN->ts.y0 = 0xC2;
-    if (D_80112DDC[0x100] == 1) {
+    if (panelMenuState[0x100] == 1) {
         OVL2_SN->ts.r = 0xCF;
         OVL2_SN->ts.g = 0x8B;
         OVL2_SN->ts.b = 0x17;
@@ -2751,7 +2751,7 @@ void func_800DAA6C(void)
     OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 2);
     OVL2_SN->ts.x0 = 0x38;
     OVL2_SN->ts.y0 = 0x10C;
-    if (D_80112DDC[0x100] == 2) {
+    if (panelMenuState[0x100] == 2) {
         OVL2_SN->ts.r = 0xCF;
         OVL2_SN->ts.g = 0x8B;
         OVL2_SN->ts.b = 0x17;
@@ -2777,17 +2777,17 @@ void func_800DAA6C(void)
     OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 1);
 
     if (PAD_REP & 2) {
-        if (D_80112DDC[0x100] < 2)
-            D_80112DDC[0x100]++;
+        if (panelMenuState[0x100] < 2)
+            panelMenuState[0x100]++;
         else
-            D_80112DDC[0x100] = 0;
+            panelMenuState[0x100] = 0;
         playGameSample(0x3D);
     }
     if (PAD_REP & 1) {
-        if (D_80112DDC[0x100] != 0)
-            D_80112DDC[0x100]--;
+        if (panelMenuState[0x100] != 0)
+            panelMenuState[0x100]--;
         else
-            D_80112DDC[0x100] = 2;
+            panelMenuState[0x100] = 2;
         playGameSample(0x3D);
     }
     setDrawSelectionByte(5, 0);
@@ -2797,13 +2797,13 @@ void func_800DAA6C(void)
         setDrawSelectionByte(5, 2);
 
     if (PAD_REP & 8) {
-        if (D_80112DDC[0x100] == 0) {
+        if (panelMenuState[0x100] == 0) {
             if (stereo == 0)
                 *mode |= 1;
             else
                 *mode = 0;
             playGameSample(0x3D);
-        } else if (D_80112DDC[0x100] == 1) {
+        } else if (panelMenuState[0x100] == 1) {
             if (*vol1 < 0xF0) {
                 *vol1 += 0x10;
                 playGameSample(0x2E);
@@ -2811,7 +2811,7 @@ void func_800DAA6C(void)
                 *vol1 = 0xFF;
                 playGameSample(0x2E);
             }
-        } else if (D_80112DDC[0x100] == 2) {
+        } else if (panelMenuState[0x100] == 2) {
             if (*vol2 < 0xF0) {
                 *vol2 += 0x10;
                 playGameSample(0x2E);
@@ -2822,13 +2822,13 @@ void func_800DAA6C(void)
         }
     }
     if (PAD_REP & 4) {
-        if (D_80112DDC[0x100] == 0) {
+        if (panelMenuState[0x100] == 0) {
             if (stereo == 0)
                 *mode |= 1;
             else
                 *mode = 0;
             playGameSample(0x3D);
-        } else if (D_80112DDC[0x100] == 1) {
+        } else if (panelMenuState[0x100] == 1) {
             if (*vol1 > 0x10) {
                 *vol1 -= 0x10;
                 playGameSample(0x2E);
@@ -2836,7 +2836,7 @@ void func_800DAA6C(void)
                 *vol1 = 0;
                 playGameSample(0x2E);
             }
-        } else if (D_80112DDC[0x100] == 2) {
+        } else if (panelMenuState[0x100] == 2) {
             if (*vol2 > 0x10) {
                 *vol2 -= 0x10;
                 playGameSample(0x2E);
@@ -2848,14 +2848,14 @@ void func_800DAA6C(void)
     }
 
     if ((PAD_TRIG & 0x10) && !(PAD_HELD & 0x2F)) {
-        D_80112DDC[0x101] = gameDisplayState[0x39A] & 1;
-        D_80112DDC[0x102] = gameDisplayState[0x398];
-        D_80112DDC[0x103] = gameDisplayState[0x399];
+        panelMenuState[0x101] = gameDisplayState[0x39A] & 1;
+        panelMenuState[0x102] = gameDisplayState[0x398];
+        panelMenuState[0x103] = gameDisplayState[0x399];
         setMenuRamp(1, 1, 0, 0x1E);
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
         setActiveDrawSlotMask(2, 0x1000);
         playGameSample(0x3C);
-        setDrawSelectionByte(5, D_80112DDC[6]);
+        setDrawSelectionByte(5, panelMenuState[6]);
         setDrawSelectionByte(6, 0);
         menuGraphics[0x4C] = playGameSample(0x5D);
         menuGraphics[0x4D] = playGameSample(0x5E);
@@ -2865,17 +2865,17 @@ void func_800DAA6C(void)
         ret = 3;
     }
     if ((PAD_TRIG & 0x20) && !(PAD_HELD & 0x5F)) {
-        if (D_80112DDC[0x101] == 1)
+        if (panelMenuState[0x101] == 1)
             gameDisplayState[0x39A] |= 1;
         else
             gameDisplayState[0x39A] &= ~1;
-        gameDisplayState[0x398] = D_80112DDC[0x102];
-        gameDisplayState[0x399] = D_80112DDC[0x103];
+        gameDisplayState[0x398] = panelMenuState[0x102];
+        gameDisplayState[0x399] = panelMenuState[0x103];
         setMenuRamp(1, 1, 0, 0x1E);
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
         setActiveDrawSlotMask(2, 0x1000);
         playGameSample(0x3B);
-        setDrawSelectionByte(5, D_80112DDC[6]);
+        setDrawSelectionByte(5, panelMenuState[6]);
         setDrawSelectionByte(6, 0);
         menuGraphics[0x4C] = playGameSample(0x5D);
         menuGraphics[0x4D] = playGameSample(0x5E);
@@ -2892,7 +2892,7 @@ void drawColorRamps(void)
 {
     if (OVL2_CX->f12C & 0x30) {
         setMenuRamp(1, 1, 0, 0x1E);
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
         setActiveDrawSlotMask(2, 0x1000);
         playGameSample(0x3B);
     }
@@ -2969,7 +2969,7 @@ void drawColorRamps(void)
 }
 
 /* PROTO: integer result for retail branch scheduling. Callers must ignore fallthrough. */
-int func_800DB714(void)
+int updatePanelScreenPosition(void)
 {
     int played;
 
@@ -3017,7 +3017,7 @@ int func_800DB714(void)
     }
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
         setMenuRamp(1, 1, 0, 0x1E);
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
         setActiveDrawSlotMask(0, 3);
         setActiveDrawSlotMask(2, 0x1000);
         D_800BCE48->f0 |= 2;
@@ -3026,7 +3026,7 @@ int func_800DB714(void)
         D_800BCE48->screenX = OVL2_DDT->f106;
         D_800BCE48->screenY = OVL2_DDT->f108;
         setMenuRamp(1, 1, 0, 0x1E);
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
         setActiveDrawSlotMask(0, 3);
         setActiveDrawSlotMask(2, 0x1000);
         D_800BCE48->f0 |= 2;
@@ -3051,7 +3051,7 @@ int func_800DB714(void)
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800DBAEC);
 
-int func_800DBC94(unsigned char *p)
+int handleOptionMenuInput(unsigned char *p)
 {
     int pad;
     int t;
@@ -3116,7 +3116,7 @@ int func_800DBC94(unsigned char *p)
     return 0;
 }
 
-int func_800DBFC4(unsigned char *a)
+int applyOptionMenuValues(unsigned char *a)
 {
     int c;
 
@@ -3201,7 +3201,7 @@ void initResultsList(void)
     }
     D_80112DBC->f3F = D_80112DBC->f3C - 1;
     uploadMenuTimAt(*(int *)(menuGraphics[0x77] + selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
-    D_80112DDC[1] += 1;
+    panelMenuState[1] += 1;
     resetDrawSlotOffset(2, 0x11);
     resetDrawSlotOffset(2, 0x12);
     setActiveDrawSlotMask(2, 0x60000);
@@ -3304,8 +3304,8 @@ void stepResultsList(void)
         }
     } else if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
         initDrawSlotMotion(0, 1);
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
         setResidentArenaCursor(menuGraphics[0xA]);
         playGameSample(0x3B);
         OVL2_CX->f12C = 0;
@@ -3313,11 +3313,11 @@ void stepResultsList(void)
     OVL2_F5C[0x35] = OVL2_CX->f95D;
 }
 
-void func_800DCB5C(void)
+void beginPanelSaveMenu(void)
 {
     Ovl2Gs *g;
 
-    D_80112DDC[1] = D_80112DDC[1] + 1;
+    panelMenuState[1] = panelMenuState[1] + 1;
     g = OVL2_GS;
     *(short *)(*(char **)((char *)g + 0x16C) + 0xBE) = 1;
     g->f84 = 6;
@@ -3330,19 +3330,19 @@ void func_800DCB5C(void)
     setActiveDrawSlotMask(0, 0x8000);
 }
 
-void func_800DCBE0(void)
+void stepPanelSaveMenu(void)
 {
     menuBank6.dispatch[OVL2_GS->f86]();
     if (OVL2_GS->f84 == 7) {
         setActiveDrawSlotMask(1, 0);
         OVL2_GS->f84 = 0;
-        D_80112DDC[1] = D_80112DDC[1] + 1;
+        panelMenuState[1] = panelMenuState[1] + 1;
         setMenuRamp(1, 1, 0, 0x1E);
         func_80100FC4();
     }
 }
 
-void func_800DCC80(void)
+void fadePanelBackFromSaveMenu(void)
 {
     int v;
     unsigned char *p;
@@ -3352,7 +3352,7 @@ void func_800DCC80(void)
         initDrawSlotMotion(0, 1);
         reverseDrawSlotMotion(0, 0xF);
         startMenuTrail();
-        p = D_80112DDC;
+        p = panelMenuState;
         p[1] = p[1] + 1;
         setMenuRamp(1, 1, 0, 0x19);
     } else {
@@ -3363,11 +3363,11 @@ void func_800DCC80(void)
     }
 }
 
-int func_800DCDC4(void)
+int finishPanelSaveReturn(void)
 {
     if (getMenuRampState(1) == 2) {
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
     }
 }
 
@@ -3485,7 +3485,7 @@ void initAudioMeter(void)
     requestGameVoiceKeyOff(menuGraphics[0x4E]);
     requestGameVoiceKeyOff(menuGraphics[0x4F]);
     requestGameVoiceKeyOff(menuGraphics[0x50]);
-    D_80112DDC[1]++;
+    panelMenuState[1]++;
 }
 
 extern const char *soundTrackNames[33];
@@ -3637,8 +3637,8 @@ void stepAudioMeter(void)
             break;
         case 7:
             initDrawSlotMotion(0, 1);
-            D_80112DDC[0] = 0;
-            D_80112DDC[1] = 0;
+            panelMenuState[0] = 0;
+            panelMenuState[1] = 0;
             requestStreamReset(0, 0);
             menuGraphics[0x4C] = playGameSample(0x5D);
             menuGraphics[0x4D] = playGameSample(0x5E);
@@ -3685,8 +3685,8 @@ void stepAudioMeter(void)
         OVL2_MT->frame++;
     if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
         initDrawSlotMotion(0, 1);
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
         requestStreamReset(0, 0);
         menuGraphics[0x4C] = playGameSample(0x5D);
         menuGraphics[0x4D] = playGameSample(0x5E);
@@ -3715,7 +3715,7 @@ void finishRecordConfirmSetup(unsigned char *context)
     (*pp)[0x75] = t;
     t = (int)relocateOffsetList((void *)s0[1]);
     (*pp)[0x77] = t;
-    D_80112DDC[1]++;
+    panelMenuState[1]++;
 }
 
 void handleRecordConfirmInput(unsigned char *context)
@@ -3730,8 +3730,8 @@ void handleRecordConfirmInput(unsigned char *context)
     if (*(int *)(gameDisplayState + 0x12C) & 0x20) {
         if ((*(int *)(gameDisplayState + 0x128) & 0x5F) == 0) {
             initDrawSlotMotion(0, 1);
-            D_80112DDC[0] = 0;
-            D_80112DDC[1] = 0;
+            panelMenuState[0] = 0;
+            panelMenuState[1] = 0;
             ((Unk80112DC4_84 *)menuGraphics)->f84 = 0;
             ((Unk80112DC4_84 *)menuGraphics)->f86 = 0;
             gameDisplayState[0x95F] = 0;
@@ -3752,35 +3752,35 @@ int initPanelMenu(void)
     }
     {
         OVL2_GS->f270 = 0;
-        ((Ovl2Dd *)D_80112DDC)->fC = 0;
-        D_80112DDC[0] = 0;
-        D_80112DDC[1] = 0;
-        D_80112DDC[4] = 0;
-        D_80112DDC[5] = 0;
-        D_80112DDC[6] = 0;
-        D_80112DDC[2] = 0;
-        ((Ovl2Dd *)D_80112DDC)->f140 = 0;
-        ((Ovl2Dd *)D_80112DDC)->f10 = 0;
-        D_80112DDC[0x1C] = 0;
-        D_80112DDC[0x1D] = 0;
-        D_80112DDC[0x1E] = 0;
-        D_80112DDC[0x1F] = 0;
-        D_80112DDC[0x20] = 0;
-        D_80112DDC[0x21] = 0;
-        D_80112DDC[0x22] = 0;
-        D_80112DDC[0x23] = 0;
+        ((Ovl2Dd *)panelMenuState)->fC = 0;
+        panelMenuState[0] = 0;
+        panelMenuState[1] = 0;
+        panelMenuState[4] = 0;
+        panelMenuState[5] = 0;
+        panelMenuState[6] = 0;
+        panelMenuState[2] = 0;
+        ((Ovl2Dd *)panelMenuState)->f140 = 0;
+        ((Ovl2Dd *)panelMenuState)->f10 = 0;
+        panelMenuState[0x1C] = 0;
+        panelMenuState[0x1D] = 0;
+        panelMenuState[0x1E] = 0;
+        panelMenuState[0x1F] = 0;
+        panelMenuState[0x20] = 0;
+        panelMenuState[0x21] = 0;
+        panelMenuState[0x22] = 0;
+        panelMenuState[0x23] = 0;
         func_80100994();
-        ((Ovl2Dd *)D_80112DDC)->order[0] = panelOrder0;
-        ((Ovl2Dd *)D_80112DDC)->order[1] = panelOrder1;
-        ((Ovl2Dd *)D_80112DDC)->order[2] = panelOrder2;
-        ((Ovl2Dd *)D_80112DDC)->order[3] = panelOrder3;
-        ((Ovl2Dd *)D_80112DDC)->lines[0] = panelLines0;
-        ((Ovl2Dd *)D_80112DDC)->lines[1] = panelLines1;
-        ((Ovl2Dd *)D_80112DDC)->lines[2] = panelLines2;
-        ((Ovl2Dd *)D_80112DDC)->fE4 = 0;
-        ((Ovl2Dd *)D_80112DDC)->lines[3] = panelLines3;
-        if (((Ovl2Dd *)D_80112DDC)->fC < 4) {
-            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)D_80112DDC)->fC]);
+        ((Ovl2Dd *)panelMenuState)->order[0] = panelOrder0;
+        ((Ovl2Dd *)panelMenuState)->order[1] = panelOrder1;
+        ((Ovl2Dd *)panelMenuState)->order[2] = panelOrder2;
+        ((Ovl2Dd *)panelMenuState)->order[3] = panelOrder3;
+        ((Ovl2Dd *)panelMenuState)->lines[0] = panelLines0;
+        ((Ovl2Dd *)panelMenuState)->lines[1] = panelLines1;
+        ((Ovl2Dd *)panelMenuState)->lines[2] = panelLines2;
+        ((Ovl2Dd *)panelMenuState)->fE4 = 0;
+        ((Ovl2Dd *)panelMenuState)->lines[3] = panelLines3;
+        if (((Ovl2Dd *)panelMenuState)->fC < 4) {
+            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)panelMenuState)->fC]);
         }
         resetControlMenuPage0();
         resetControlMenuPage1();
@@ -3803,17 +3803,17 @@ extern void (*D_8010AC6C[])(void);
 
 void updatePanelMenu(void)
 {
-    ((Ovl2Dd *)D_80112DDC)->f8 = (void *)OVL2_GS->f274;
-    ((MenuModeDispatch const *)menuModeBanks[D_80112DDC[0]])[D_80112DDC[1]](D_80112DDC);
-    if (D_80112DDC[2] == 1) {
+    ((Ovl2Dd *)panelMenuState)->f8 = (void *)OVL2_GS->f274;
+    ((MenuModeDispatch const *)menuModeBanks[panelMenuState[0]])[panelMenuState[1]](panelMenuState);
+    if (panelMenuState[2] == 1) {
         OVL2_GS->f7C = 0;
         OVL2_GS->f7D = 0;
         OVL2_GS->f1C4 = 0;
         OVL2_GS->f1C6 = 0;
-        setResidentArenaCursor((int)D_80112DDC);
+        setResidentArenaCursor((int)panelMenuState);
     }
     D_8010AC6C[OVL2_GS->f1C6]();
-    OVL2_GS->f274 = (int)((Ovl2Dd *)D_80112DDC)->f8;
+    OVL2_GS->f274 = (int)((Ovl2Dd *)panelMenuState)->f8;
 }
 
 void startPanelMenuReload(void)
@@ -3831,34 +3831,34 @@ void reloadPanelMenuForRecordConfirm(void)
 {
     menuLoadSteps[OVL2_GS->f1C6](0);
     if (OVL2_GS->f1C6 == 3) {
-        D_80112DDC[0] = 9;
-        D_80112DDC[1] = 0;
-        ((Ovl2Dd *)D_80112DDC)->fC = 0;
-        D_80112DDC[4] = 0;
-        D_80112DDC[5] = 0;
-        D_80112DDC[6] = 0;
-        D_80112DDC[2] = 0;
-        ((Ovl2Dd *)D_80112DDC)->f10 = 0;
-        D_80112DDC[0x1C] = 0;
-        D_80112DDC[0x1D] = 0;
-        D_80112DDC[0x1E] = 0;
-        D_80112DDC[0x1F] = 0;
-        D_80112DDC[0x20] = 0;
-        D_80112DDC[0x21] = 0;
-        D_80112DDC[0x22] = 0;
-        D_80112DDC[0x23] = 0;
+        panelMenuState[0] = 9;
+        panelMenuState[1] = 0;
+        ((Ovl2Dd *)panelMenuState)->fC = 0;
+        panelMenuState[4] = 0;
+        panelMenuState[5] = 0;
+        panelMenuState[6] = 0;
+        panelMenuState[2] = 0;
+        ((Ovl2Dd *)panelMenuState)->f10 = 0;
+        panelMenuState[0x1C] = 0;
+        panelMenuState[0x1D] = 0;
+        panelMenuState[0x1E] = 0;
+        panelMenuState[0x1F] = 0;
+        panelMenuState[0x20] = 0;
+        panelMenuState[0x21] = 0;
+        panelMenuState[0x22] = 0;
+        panelMenuState[0x23] = 0;
         func_80100994();
-        ((Ovl2Dd *)D_80112DDC)->order[0] = panelOrder0;
-        ((Ovl2Dd *)D_80112DDC)->order[1] = panelOrder1;
-        ((Ovl2Dd *)D_80112DDC)->order[2] = panelOrder2;
-        ((Ovl2Dd *)D_80112DDC)->order[3] = panelOrder3;
-        ((Ovl2Dd *)D_80112DDC)->lines[0] = panelLines0;
-        ((Ovl2Dd *)D_80112DDC)->lines[1] = panelLines1;
-        ((Ovl2Dd *)D_80112DDC)->lines[2] = panelLines2;
-        ((Ovl2Dd *)D_80112DDC)->fE4 = 0;
-        ((Ovl2Dd *)D_80112DDC)->lines[3] = panelLines3;
-        if (((Ovl2Dd *)D_80112DDC)->fC < 4) {
-            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)D_80112DDC)->fC]);
+        ((Ovl2Dd *)panelMenuState)->order[0] = panelOrder0;
+        ((Ovl2Dd *)panelMenuState)->order[1] = panelOrder1;
+        ((Ovl2Dd *)panelMenuState)->order[2] = panelOrder2;
+        ((Ovl2Dd *)panelMenuState)->order[3] = panelOrder3;
+        ((Ovl2Dd *)panelMenuState)->lines[0] = panelLines0;
+        ((Ovl2Dd *)panelMenuState)->lines[1] = panelLines1;
+        ((Ovl2Dd *)panelMenuState)->lines[2] = panelLines2;
+        ((Ovl2Dd *)panelMenuState)->fE4 = 0;
+        ((Ovl2Dd *)panelMenuState)->lines[3] = panelLines3;
+        if (((Ovl2Dd *)panelMenuState)->fC < 4) {
+            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)panelMenuState)->fC]);
         }
         resetControlMenuPage0();
         resetControlMenuPage1();

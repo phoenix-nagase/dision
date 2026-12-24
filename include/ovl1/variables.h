@@ -10,7 +10,7 @@ extern Ovl1Handler *menuGroups[8];
 extern Ovl1Handler *menuPages[20];
 extern Ovl1Handler *secondaryMenuPages[12];
 extern u8 menuStageDiscMask[];
-extern Unk800DD9D0 *D_800DD9D0;
+extern TitleMenuState *titleMenuState;
 extern Unk800DD9DC *D_800DD9DC;
 extern char saveClock[12];
 extern CardHeader *cardHeader;

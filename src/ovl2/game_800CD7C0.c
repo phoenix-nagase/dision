@@ -432,7 +432,7 @@ void allocatePanelAndQueueRead(int mode)
 {
     int r;
 
-    D_80112DDC = (unsigned char *)allocResidentBytes(0x144);
+    panelMenuState = (unsigned char *)allocResidentBytes(0x144);
     D_800BCE50->f60 = 0x73;
     r = (int)allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     OVL2_CX->assetReadPending = 1;
@@ -464,7 +464,7 @@ void allocatePanelAndQueueRecordConfirmRead(int mode)
 {
     int r;
 
-    D_80112DDC = (unsigned char *)allocResidentBytes(0x144);
+    panelMenuState = (unsigned char *)allocResidentBytes(0x144);
     D_800BCE50->f60 = 0x7D;
     r = (int)allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     OVL2_CX->assetReadPending = 1;
@@ -1280,7 +1280,7 @@ void resetControlMenuPage0(void)
 {
     unsigned char *q;
 
-    q = D_80112DDC + 0x24;
+    q = panelMenuState + 0x24;
     q[0x0] = 0x4;
     q[0x1] = 0x7;
     q[0x2] = 0x8;
@@ -1296,25 +1296,25 @@ void resetControlMenuPage0(void)
     q[0xC] = 0xD;
     q[0xD] = 0x12;
     q[0xE] = 0x13;
-    q = D_80112DDC + 0x84;
+    q = panelMenuState + 0x84;
     q[0x0] = 0x0;
     q[0x1] = 0x2;
     q[0x2] = 0x8;
     q[0x3] = 0xA;
-    q = D_80112DDC + 0x9C;
+    q = panelMenuState + 0x9C;
     q[0x0] = 0x1;
     q[0x1] = 0x0;
     q[0x2] = 0x0;
     q[0x3] = 0x0;
-    D_80112DDC[0xB5] = 1;
-    D_80112DDC[0xB4] = 1;
+    panelMenuState[0xB5] = 1;
+    panelMenuState[0xB4] = 1;
 }
 
 void resetControlMenuPage1(void)
 {
     unsigned char *q;
 
-    q = D_80112DDC + 0x34;
+    q = panelMenuState + 0x34;
     q[0x0] = 0x14;
     q[0x1] = 0xE;
     q[0x2] = 0x1;
@@ -1330,25 +1330,25 @@ void resetControlMenuPage1(void)
     q[0xC] = 0x6;
     q[0xD] = 0x14;
     q[0xE] = 0x14;
-    q = D_80112DDC + 0x88;
+    q = panelMenuState + 0x88;
     q[0x0] = 0xC;
     q[0x1] = 0xC;
     q[0x2] = 0xC;
     q[0x3] = 0x2;
-    q = D_80112DDC + 0xA0;
+    q = panelMenuState + 0xA0;
     q[0x0] = 0x0;
     q[0x1] = 0x0;
     q[0x2] = 0x0;
     q[0x3] = 0x0;
-    D_80112DDC[0xB5] = 1;
-    D_80112DDC[0xB4] = 1;
+    panelMenuState[0xB5] = 1;
+    panelMenuState[0xB4] = 1;
 }
 
 void resetControlMenuPage2(void)
 {
     unsigned char *q;
 
-    q = D_80112DDC + 0x44;
+    q = panelMenuState + 0x44;
     q[0] = 4;
     q[1] = 7;
     q[2] = 1;
@@ -1364,15 +1364,15 @@ void resetControlMenuPage2(void)
     q[12] = 13;
     q[13] = 20;
     q[14] = 19;
-    D_80112DDC[0xB5] = 1;
-    D_80112DDC[0xB4] = 1;
+    panelMenuState[0xB5] = 1;
+    panelMenuState[0xB4] = 1;
 }
 
 void resetControlMenuPage3(void)
 {
     unsigned char *q;
 
-    q = D_80112DDC + 0x54;
+    q = panelMenuState + 0x54;
     q[0x0] = 0x14;
     q[0x1] = 0x14;
     q[0x2] = 0x8;
@@ -1388,18 +1388,18 @@ void resetControlMenuPage3(void)
     q[0xC] = 0xC;
     q[0xD] = 0x14;
     q[0xE] = 0x13;
-    q = D_80112DDC + 0x90;
+    q = panelMenuState + 0x90;
     q[0x0] = 0x6;
     q[0x1] = 0x4;
     q[0x2] = 0x0;
     q[0x3] = 0x2;
-    q = D_80112DDC + 0xA8;
+    q = panelMenuState + 0xA8;
     q[0x0] = 0x0;
     q[0x1] = 0x0;
     q[0x2] = 0x1;
     q[0x3] = 0x0;
-    D_80112DDC[0xB5] = 1;
-    D_80112DDC[0xB4] = 1;
+    panelMenuState[0xB5] = 1;
+    panelMenuState[0xB4] = 1;
 }
 
 int firstPadProfile(int a0)
@@ -1429,7 +1429,7 @@ void loadControlMenu(void)
 
     index = firstPadProfile(PAD_CONTEXT->input.f4);
     for (i = 0; i < 5; i++) {
-        keys = D_80112DDC + 0x24 + profileToMenu[i] * 16;
+        keys = panelMenuState + 0x24 + profileToMenu[i] * 16;
         for (fill = keys + 14, j = 14; j >= 0; j--, fill--)
             *fill = 20;
         for (j = 11; j < 31; j++) {
@@ -1439,8 +1439,8 @@ void loadControlMenu(void)
             }
         }
         p = &PROFILES[i].options;
-        keys = D_80112DDC + 0x84 + profileToMenu[i] * 4;
-        reverse = D_80112DDC + 0x9C + profileToMenu[i] * 4;
+        keys = panelMenuState + 0x84 + profileToMenu[i] * 4;
+        reverse = panelMenuState + 0x9C + profileToMenu[i] * 4;
         for (fill = keys + 3, j = 3; j >= 0; j--, fill--)
             *fill = 12;
         for (j = 0; j < 6; j++) {
@@ -1465,27 +1465,27 @@ void loadControlMenu(void)
             }
         }
         if (p->flags & 2)
-            ((MenuPads *)D_80112DDC)->mode[profileToMenu[i]] = 0;
+            ((MenuPads *)panelMenuState)->mode[profileToMenu[i]] = 0;
         else if (p->flags & 1)
-            ((MenuPads *)D_80112DDC)->mode[profileToMenu[i]] = 2;
+            ((MenuPads *)panelMenuState)->mode[profileToMenu[i]] = 2;
         else
-            ((MenuPads *)D_80112DDC)->mode[profileToMenu[i]] = 1;
+            ((MenuPads *)panelMenuState)->mode[profileToMenu[i]] = 1;
     }
     if (PAD_CONTEXT->input.flags & 4)
-        D_80112DDC[0x14] = 0;
+        panelMenuState[0x14] = 0;
     else
-        D_80112DDC[0x14] = 1;
+        panelMenuState[0x14] = 1;
     if (index >= 0) {
         p = &PROFILES[index].options;
         if (PAD_CONTEXT->input.f4 == 4)
-            D_80112DDC[0x1B] = p->values[0].sensitivity / 38U - 1;
+            panelMenuState[0x1B] = p->values[0].sensitivity / 38U - 1;
         else
-            D_80112DDC[0x1B] = p->values[0].sensitivity / 16 - 1;
+            panelMenuState[0x1B] = p->values[0].sensitivity / 16 - 1;
         flags = PROFILES[index].flags;
-        if (flags & 8) D_80112DDC[0xB4] = 1;
-        else D_80112DDC[0xB4] = 0;
-        if (flags & 16) D_80112DDC[0xB5] = 1;
-        else D_80112DDC[0xB5] = 0;
+        if (flags & 8) panelMenuState[0xB4] = 1;
+        else panelMenuState[0xB4] = 0;
+        if (flags & 16) panelMenuState[0xB5] = 1;
+        else panelMenuState[0xB5] = 0;
     }
 }
 
@@ -1502,7 +1502,7 @@ void applyControlMenu(void)
 
     index = firstPadProfile(PAD_CONTEXT->input.f4);
     for (i = 0; i < 5; i++) {
-        keys = D_80112DDC + 0x24 + profileToMenu[i] * 16;
+        keys = panelMenuState + 0x24 + profileToMenu[i] * 16;
         for (j = 11; j < 32; j++)
             PROFILES[i].buttons[j] = 0;
         for (j = 0; j < 15; j++) {
@@ -1510,8 +1510,8 @@ void applyControlMenu(void)
                 PROFILES[i].buttons[menuToControl[keys[j]]] = controlMasks[j];
         }
         p = &PROFILES[i].options;
-        keys = D_80112DDC + 0x84 + profileToMenu[i] * 4;
-        reverse = D_80112DDC + 0x9C + profileToMenu[i] * 4;
+        keys = panelMenuState + 0x84 + profileToMenu[i] * 4;
+        reverse = panelMenuState + 0x9C + profileToMenu[i] * 4;
         /* Descend within the profile, writing options.axis[5..0]. */
         empty = 0xFF;
         for (j = 5, fill = (u8 *)&PROFILES[i] + 0x45; j >= 0; j--, fill--)
@@ -1537,24 +1537,24 @@ void applyControlMenu(void)
             }
         }
         p->flags &= ~3;
-        switch (((MenuPads *)D_80112DDC)->mode[profileToMenu[i]]) {
+        switch (((MenuPads *)panelMenuState)->mode[profileToMenu[i]]) {
         case 0: p->flags |= 2; break;
         case 1: break;
         case 2: p->flags |= 1; break;
         }
     }
     PAD_CONTEXT->input.flags &= ~4;
-    if (D_80112DDC[0x14] == 0)
+    if (panelMenuState[0x14] == 0)
         PAD_CONTEXT->input.flags |= 4;
     if (index >= 0) {
         flags = &PROFILES[index].flags;
-        if (D_80112DDC[0xB4] == 1) *flags |= 8;
+        if (panelMenuState[0xB4] == 1) *flags |= 8;
         else *flags &= ~8;
-        if (D_80112DDC[0xB5] == 1) *flags |= 16;
+        if (panelMenuState[0xB5] == 1) *flags |= 16;
         else *flags &= ~16;
         profile = &PROFILES[index];
         /* Four sensitivity bytes at profile offsets 0x4F, 0x4B, 0x47, 0x43. */
-        switch (D_80112DDC[0x1B]) {
+        switch (panelMenuState[0x1B]) {
         case 0:
             if (PAD_CONTEXT->input.f4 == 4) {
                 level = 38;
@@ -1598,18 +1598,18 @@ void startPanelMenuOpening(void)
 
     uploadMenuTimBundle(*(int *)((char *)menuGraphics + 0x98));
     setActiveDrawSlotMask(0, 3);
-    p = D_80112DDC;
+    p = panelMenuState;
     if (p[5] == 0) {
         setActiveDrawSlotMask(2, 1);
-        D_80112DDC[1] = 1;
+        panelMenuState[1] = 1;
     } else {
         setActiveDrawSlotMask(2, 2);
-        D_80112DDC[1] = 4;
+        panelMenuState[1] = 4;
     }
     setMenuRamp(1, 1, 0, 0x28);
     setMenuRamp(2, 1, 0, 0x28);
     setDrawSelectionByte(1, 4);
-    setDrawSelectionByte(5, D_80112DDC[4]);
+    setDrawSelectionByte(5, panelMenuState[4]);
     setDrawSelectionByte(0x3E, 1);
 }
 
@@ -1623,7 +1623,7 @@ void stepPanelMenuOpening(void)
 
     r = getMenuRampState(1);
     if (r == 2) {
-        D_80112DDC[1] = r;
+        panelMenuState[1] = r;
     }
-    setDrawSelectionByte(5, D_80112DDC[4]);
+    setDrawSelectionByte(5, panelMenuState[4]);
 }

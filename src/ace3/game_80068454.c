@@ -95,7 +95,7 @@ Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
     r->f38 = ((s32 *)arg2)[0];
     r->f3C = ((s32 *)arg2)[1];
     r->f40 = ((s32 *)arg2)[2];
-    v = func_80083F40(r->f38 >> 12, r->f3C >> 12, r->f40 >> 12);
+    v = gteVectorLength(r->f38 >> 12, r->f3C >> 12, r->f40 >> 12);
     r->f64 = (u32)v << 12;
     r->f50 = (u32)v << 12;
     r->f60 = 0;
@@ -1208,7 +1208,7 @@ void func_8006ABB8(void)
 }
 
 void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
-void func_800829BC(void *a0, void *a1, int a2);
+void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2);
 void func_8007E930(int a0, void *a1, int a2);
 void func_8007E968(void *a0);
 
@@ -1246,10 +1246,10 @@ void func_8006AC34(void)
             flags &= ~0x4000;
         }
         if (flags & 0x40) {
-            func_800829BC(&e->f1C, &e->f38, 0);
+            recordAndEmitPresetTrailParticle(&e->f1C, &e->f38, 0);
         }
         if (flags & 0x80) {
-            func_800829BC(&e->f1C, &e->f38, 1);
+            recordAndEmitPresetTrailParticle(&e->f1C, &e->f38, 1);
         }
         e->f0 = flags;
         if (--e->f18 >= 0) {

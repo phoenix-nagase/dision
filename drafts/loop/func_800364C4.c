@@ -36,5 +36,5 @@ u_long *func_800364C4(u_long *a0, u_long *a1)
     r = (r >> 6) + 0x12C;
     SetGeomScreen(r);
     SetGeomOffset(0xA0, 0x78);
-    return func_80083FE0(a0, a1);
+    return drawProjectedDotField(a0, a1);
 }

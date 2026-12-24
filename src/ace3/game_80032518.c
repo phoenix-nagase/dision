@@ -130,7 +130,7 @@ int stepStageLoading(void);
 void initDisplayMessageBuffers(void);
 void func_80038B2C(void);
 void initMissionHud(void);
-void func_8007DA98(void);
+void initMessageChannels(void);
 void func_80084A6C(void);
 void allocateParticlePools(void);
 void initPlayerAircraft(Unk800BCE4C *arg0);
@@ -357,7 +357,7 @@ int func_80032754(void)
     pl->f4 = 0;
     pl->f48 = aircraftIds.id[gameDisplayState->f38E];
     initMissionHud();
-    func_8007DA98();
+    initMessageChannels();
     func_80084A6C();
     allocateParticlePools();
     initPlayerAircraft(sceneObjectSlots[0]);
@@ -2452,7 +2452,7 @@ s32 updateMissionScene(void)
     return ret;
 }
 
-extern void func_80079924(void);
+extern void setMissionTransitionCameraMode(void);
 extern void func_80038054(int, int);
 extern int func_80038078(int, int);
 
@@ -2482,7 +2482,7 @@ void dispatchNextMissionScene(void)
         next = 0x200000;
         argument = 0;
         p->pendingFlags = flags & 0xFB;
-        func_80079924();
+        setMissionTransitionCameraMode();
     } else {
         route = p->route;
         if (route == 0) {
@@ -2566,19 +2566,19 @@ void updateLinkedObjectFlags(void)
 
         object->f0 &= 0xFFFF7FFF;
         if ((~object->f0 & 0x4000) == 0) {
-            cleared = D_800C6FD0[i] & 0xFFFBFFFF;
-            D_800C6FD0[i] = cleared;
+            cleared = objectSlotFlags[i] & 0xFFFBFFFF;
+            objectSlotFlags[i] = cleared;
             if (object->f4E >= 10000 && (cleared & 0x800000) && (object->f0 & 0x80)) {
-                D_800C6FD0[i] = cleared | 0x40000;
+                objectSlotFlags[i] = cleared | 0x40000;
             }
-            flags = D_800C6FD0[i];
+            flags = objectSlotFlags[i];
             if ((flags & 0x400000) == 0) {
                 if (flags & 1) {
                     int child;
 
                     if (flags & 0x10)
                         object->f0 |= 0x8000;
-                    else if (D_800C6ED0[i]->f0 & 0x80)
+                    else if (objectSlotState[i]->f0 & 0x80)
                         object->f0 |= 0x8000;
                     else if (objects[i]->f4E <= 0)
                         object->f0 |= 0x8000;
@@ -2605,14 +2605,14 @@ int markObjectDying(int index)
     int v;
 
     mask = 0xFFEFFFFF;
-    v = D_800C6FD0[index];
+    v = objectSlotFlags[index];
     v = v & ~1;
     v = v & ~0x2000;
     v = v & ~0x1000;
     v = v & ~0x4000;
     v = v & mask;
     v = v | 2;
-    D_800C6FD0[index] = v;
+    objectSlotFlags[index] = v;
     return v;
 }
 
@@ -2625,7 +2625,7 @@ void func_80038320(int idx)
     p->f0 &= ~0x200;
     p->f0 &= ~0x400;
     p->f0 &= 0xFFFF7FFF;
-    q = &D_800C6FD0[idx];
+    q = &objectSlotFlags[idx];
     *q &= 0xFF000000;
     p->f0 &= ~0x10000;
     *q |= 4;
@@ -2634,8 +2634,8 @@ void func_80038320(int idx)
 
 s32 processPrimaryAttackRequests(void);
 void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
-void func_800829BC(void *a0, void *a1, int a2);
-void func_80082D38(void *a0, void *a1);
+void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2);
+void recordAndEmitReverseTrailParticle(void *a0, void *a1);
 
 void applyPrimaryObjectMotion(void)
 {
@@ -2690,7 +2690,7 @@ void applyPrimaryObjectMotion(void)
             if (~q->f0 & 0xC000) {
                 continue;
             }
-            func_80082E80(&q->f8, &q->f38, -D_800BCEB0->f4);
+            emitSpeedBasedSurfaceTrail(&q->f8, &q->f38, -D_800BCEB0->f4);
         }
     }
     if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && D_800BCEB4->f3C >= 3) {
@@ -2700,7 +2700,7 @@ void applyPrimaryObjectMotion(void)
             if (~q->f0 & 0xC000) {
                 continue;
             }
-            if (q->f48 == 0x2D && (D_800C6FD0[i] & 0x200000)) {
+            if (q->f48 == 0x2D && (objectSlotFlags[i] & 0x200000)) {
                 emitTimedVelocityEffect(&q->f8, &q->f38, stageScene->fC + i, 3);
                 break;
             }
@@ -2718,7 +2718,7 @@ void applyPrimaryObjectMotion(void)
                     o->f5 &= ~8;
                 } else if (~D_800BCEB4->f0 & 2) {
                     if (!(m == 0x26 && stageScene->f8 > 0) && !(m == 0x30 && stageScene->f8 >= 2) && (o->f5 & 8)) {
-                        func_800829BC(&o->f8, &o->f38, 2);
+                        recordAndEmitPresetTrailParticle(&o->f8, &o->f38, 2);
                         o->f5 &= ~8;
                     }
                 }
@@ -2738,7 +2738,7 @@ void applyPrimaryObjectMotion(void)
                 continue;
             }
             if (o->f48 == 0x19 && (o->f5 & 8)) {
-                func_800829BC(&o->f8, &o->f38, 3);
+                recordAndEmitPresetTrailParticle(&o->f8, &o->f38, 3);
                 o->f5 &= ~8;
             }
         }
@@ -2751,12 +2751,12 @@ void applyPrimaryObjectMotion(void)
             if (~q->f0 & 0xC000) {
                 continue;
             }
-            flags = D_800C6FD0[i];
+            flags = objectSlotFlags[i];
             if (~flags & 1) {
                 continue;
             }
             if (q->f48 == 0x27 && (flags & 0x200000)) {
-                func_80082D38(&q->f8, &q->f38);
+                recordAndEmitReverseTrailParticle(&q->f8, &q->f38);
             }
         }
     }
@@ -2767,7 +2767,7 @@ void applyPrimaryObjectMotion(void)
             if (~q->f0 & 0xC000) {
                 continue;
             }
-            func_800829BC(&q->f8, &q->f38, 4);
+            recordAndEmitPresetTrailParticle(&q->f8, &q->f38, 4);
         }
     }
 }

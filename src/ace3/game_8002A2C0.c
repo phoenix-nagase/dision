@@ -3766,7 +3766,7 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
     if (a > 0xAFFF) {
         len = 0x100000;
     } else {
-        len = func_80083F40(x, y, z);
+        len = gteVectorLength(x, y, z);
     }
     v.vx = x;
     v.vy = y;
@@ -3783,7 +3783,7 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
         if (a <= 0xAFFF) {
             sh = 0;
         }
-        b = func_80083F40(x >> sh, 0, z >> sh) << sh;
+        b = gteVectorLength(x >> sh, 0, z >> sh) << sh;
     }
     out[0] = angleAtan2(y, b);
     out[1] = -angleAtan2(x, -z);
@@ -3827,7 +3827,7 @@ s32 getTargetAnglesIgnoringRoll(s32 *a0, s32 *a1, s16 *out)
     if (a > 0xAFFF) {
         len = 0x100000;
     } else {
-        len = func_80083F40(x, y, z);
+        len = gteVectorLength(x, y, z);
     }
     v.vx = x;
     v.vy = y;
@@ -3844,7 +3844,7 @@ s32 getTargetAnglesIgnoringRoll(s32 *a0, s32 *a1, s16 *out)
         if (a <= 0xAFFF) {
             sh = 0;
         }
-        b = func_80083F40(x >> sh, 0, z >> sh) << sh;
+        b = gteVectorLength(x >> sh, 0, z >> sh) << sh;
     }
     out[0] = angleAtan2(y, b);
     out[1] = -angleAtan2(x, -z);
@@ -3876,7 +3876,7 @@ void vectorToPitchYaw(VECTOR *v, SVECTOR *out)
             pz = z >> 4;
             shift = 4;
         }
-        horizontal = func_80083F40(px, 0, pz) << shift;
+        horizontal = gteVectorLength(px, 0, pz) << shift;
     } else {
         horizontal = 0x100000;
     }
@@ -3919,7 +3919,7 @@ void func_80031CD8(int *v, short *out)
             az = c >> 16;
             shift = 4;
         }
-        d = func_80083F40(ax, 0, az) << shift;
+        d = gteVectorLength(ax, 0, az) << shift;
     } else {
         d = 0x100000;
     }
@@ -3979,7 +3979,7 @@ void func_80031EA4(s32 index)
 
 void func_80031EDC(void)
 {
-    func_800798A8();
+    initStageCamera();
 }
 
 void func_80031EFC(s32 unused) {
@@ -4000,7 +4000,7 @@ void func_80031F5C(void) {
 
 void func_80031F64(s32 index)
 {
-    func_800798A8();
+    initStageCamera();
     runMissionScript(D_800BCEAC->f218[index]);
 }
 

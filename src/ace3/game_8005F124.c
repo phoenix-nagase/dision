@@ -3196,7 +3196,7 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
         struct { DVECTOR pad[2]; VECTOR local; } view;
         DVECTOR xy[3];
     } scratch;
-    Unk800C6ED0 *target;
+    ObjectSlotState *target;
     Unk800C67A0 *screen;
     LINE_G4 *line;
     s32 angle, elevation, i;
@@ -3208,7 +3208,7 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
 
     if (D_800C6D60.fE == 0xFF)
         return 0;
-    target = D_800C6ED0[D_800C6D60.fE];
+    target = objectSlotState[D_800C6D60.fE];
     if (!target)
         return 0;
     if (!(target->f0 & 1))
@@ -3340,7 +3340,7 @@ int func_800662B4(void)
     long p;
     long flag;
     Unk800BCE4C *obj;
-    Unk800C6ED0 *target;
+    ObjectSlotState *target;
     VECTOR *pt;
     VECTOR *points;
     VECTOR *shown;
@@ -3368,7 +3368,7 @@ int func_800662B4(void)
     pt->vx = obj->f8.vx + out.vx + (obj->f38.vx << 5);
     pt->vy = obj->f8.vy + out.vy + (obj->f38.vy << 5);
     pt->vz = obj->f8.vz + out.vz + (obj->f38.vz << 5);
-    target = D_800C6ED0[D_800C6D60.fE];
+    target = objectSlotState[D_800C6D60.fE];
     if (target == 0) {
         return 1;
     }
@@ -3422,7 +3422,7 @@ void func_80066590(Unk80063E4C *ctx)
     s32 idx = D_800C6D60.fE;
     s32 height, delta, frames;
 
-    if (idx != 0xFF && (gameDisplayState->f38C == 13 || (~D_800C6FD0[idx] & 0x400))) {
+    if (idx != 0xFF && (gameDisplayState->f38C == 13 || (~objectSlotFlags[idx] & 0x400))) {
         height = sceneObjectSlots[idx]->f8.vy;
         if (height < player->f8.vy)
             height = ctx->f2C;
