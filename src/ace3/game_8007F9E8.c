@@ -7,7 +7,11 @@
 #include "ace3/packets.h"
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(StageEffects, params) == 0x3950, "effect settings");
+_Static_assert(sizeof(GunEffect) == 0x1C, "gun effect stride");
+_Static_assert(__builtin_offsetof(GunEffect, command.parts.kind) == 4, "gun kind");
+_Static_assert(__builtin_offsetof(GunEffect, command.parts.duration) == 6, "gun duration");
+_Static_assert(__builtin_offsetof(GunEffect, params.draw.flashCenterXY) == 0x18, "last drawing parameter");
+_Static_assert(__builtin_offsetof(StageEffects, gun.params) == 0x3950, "effect settings");
 _Static_assert(__builtin_offsetof(StageEffects, lineEffects) == 0x3968, "effect pool");
 _Static_assert(__builtin_offsetof(StageEffects, strike) == 0x3B28, "terrain strike");
 _Static_assert(__builtin_offsetof(TerrainStrike, age) == 6, "strike timer");
@@ -22,7 +26,7 @@ _Static_assert(__builtin_offsetof(StageEffects, f5C8) == 0x5C8, "effect pool +0x
 _Static_assert(__builtin_offsetof(StageEffects, f600) == 0x600, "effect pool +0x600");
 _Static_assert(__builtin_offsetof(StageEffects, particleMasks) == 0x1098, "effect pool +0x1098");
 _Static_assert(__builtin_offsetof(StageEffects, f33C0) == 0x33C0, "effect pool +0x33C0");
-_Static_assert(__builtin_offsetof(StageEffects, f3948) == 0x3948, "effect pool +0x3948");
+_Static_assert(__builtin_offsetof(StageEffects, gun) == 0x3948, "effect pool +0x3948");
 _Static_assert(__builtin_offsetof(StageEffects, lineMasks) == 0x3964, "effect pool +0x3964");
 _Static_assert(__builtin_offsetof(StageEffects, particles) == 0x10C0, "particles");
 _Static_assert(__builtin_offsetof(StageEffects, bursts) == 0x33C4, "bursts");
@@ -2740,8 +2744,8 @@ void resetEffectPools(void)
     for (i = 31; i >= 0; i--)
         stageEffects->callbacks[i].f10 = 0;
     stageEffects->f33C0 = 0;
-    stageEffects->f3948[0] = 0;
-    stageEffects->f3948[1] = 0;
+    stageEffects->gun.tick = 0;
+    stageEffects->gun.command.packed = 0;
     stageEffects->lineMasks = 0;
     stageEffects->strike.active = 0;
 }
@@ -2753,7 +2757,7 @@ void initStageEffects(void)
 
     initEffectNoise(stageEffects = allocResidentBytes(0x3B54));
     func_8008B178((char *)stageEffects + 0x5C8);
-    copyEffectParams((char *)stageEffects + 0x3948);
+    copyEffectParams(&stageEffects->gun);
     resetEffectPools();
 
     if ((*(u32 *)((char *)gameDisplayState + 0x96C) & 0x10) == 0)
@@ -2930,8 +2934,8 @@ void updateStageEffects(void)
     updateParticlePool(&stageEffects->f600, 3);
     updateParticlePool(stageEffects->particleMasks, 10);
     func_80089ED8(&stageEffects->f33C0);
-    func_80090148(stageEffects->f3948);
-    func_80091654((u16 *)&stageEffects->lineMasks);
+    func_80090148(&stageEffects->gun);
+    ageLineEffectMasks((u16 *)&stageEffects->lineMasks);
     stepTerrainStrikeEffect(&stageEffects->strike);
 }
 
@@ -3004,7 +3008,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     drawActivePointEffects((struct Unk800854B8 *)&stageEffects->f600);
     drawActiveParticles((struct Unk8008700C *)stageEffects->particleMasks);
     func_8008B048((u32 *)&stageEffects->f33C0);
-    func_8009044C((struct Unk8009044C *)&stageEffects->f3948);
+    drawGunFlash(&stageEffects->gun);
     drawActiveLineEffects((u16 *)&stageEffects->lineMasks);
     if (gameDisplayState->f3A5 != 0 || (stageScene->activeCamera->f50 & 0x200)) {
         func_8008FFAC((int *)sp);
@@ -8613,34 +8617,34 @@ void copyEffectParams(void *dst)
     *(EffectParams *)((u8 *)dst + 8) = *(EffectParams *)((u8 *)displayScene->secondary.effects + 0x7C);
 }
 
-void func_8007EFBC(int, int);
+void queueReplayGunEffect(int, int);
 
 void func_80090110(s32 packed)
 {
     StageEffects *p = stageEffects;
 
-    p->f3948[1] = packed;
-    p->f3948[0] = 1;
-    func_8007EFBC(packed & 0xF, packed >> 16);
+    p->gun.command.packed = packed;
+    p->gun.tick = 1;
+    queueReplayGunEffect(packed & 0xF, packed >> 16);
 }
 
 extern void emitTerrainClippedForwardLine(VECTOR *v, SVECTOR *s, s32 a, s32 b);
 
-void func_80090148(s32 *p)
+void func_80090148(GunEffect *p)
 {
     s32 x;
     s32 y;
     Unk800BCE4C *q;
 
-    x = p[0];
+    x = p->tick;
     if (x <= 0)
         return;
 
-    y = p[1];
+    y = p->command.packed;
     if (x >= (y >> 16)) {
-        p[0] = 0;
+        p->tick = 0;
     } else {
-        p[0] = x + 1;
+        p->tick = x + 1;
     }
 
     if ((stageScene->f0 & 2) == 0)
@@ -8652,7 +8656,7 @@ void func_80090148(s32 *p)
     x = (x - 1) << 6;
     y = (stageScene->activeCamera->f50 == 1);
 
-    if ((gameDisplayState->input.buttons & 0x800) == 0) {
+    if ((gameDisplayState->input.held & 0x800) == 0) {
         x += 0x100;
         if (x >= 0x401)
             x = 0x400;

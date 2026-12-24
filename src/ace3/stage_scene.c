@@ -18,12 +18,12 @@ int stepStageLoading(void);
 s32 unpackStageBlock(void);
 int loadSecondStageFile(void);
 int unpackSecondaryStageBlock(void);
-int func_80032754(void);
+int initStageScene(void);
 int stepMissionFlightScene(void);
-int func_80034000(void);
-int func_80034040(void);
-int func_80034160(void);
-int func_8003423C(void);
+int stepMovieCommandScene(void);
+int stepMissionReplayScene(void);
+int stepMissionGuidanceScene(void);
+int stepMissionVideoScene(void);
 int stepStageStreamScene(void);
 int stepMissionRadioScene(void);
 int stepMissionConfirmScene(void);
@@ -33,8 +33,8 @@ int startStageEntryReplay(void);
 SceneStep stageSceneHandlers[18] = {
     loadFirstStageFile, stepStageLoading, unpackStageBlock,
     loadSecondStageFile, stepStageLoading, unpackSecondaryStageBlock,
-    func_80032754, stepMissionFlightScene, func_80034000,
-    func_80034040, func_80034160, func_8003423C,
+    initStageScene, stepMissionFlightScene, stepMovieCommandScene,
+    stepMissionReplayScene, stepMissionGuidanceScene, stepMissionVideoScene,
     stepStageStreamScene, stepMissionRadioScene, stepMissionConfirmScene,
     loadStageEntry, stepStageLoading, startStageEntryReplay
 };

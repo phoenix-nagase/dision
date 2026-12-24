@@ -1130,7 +1130,7 @@ The result goes into the halfword at player offset 0x48.
 
 The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
 
-`func_80032F3C` supplies four inputs to `updatePlayerTargeting` and forwards a changed second output to `recordReplayTarget` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
+`updateMissionFlightFrame` supplies four inputs to `updatePlayerTargeting` and forwards a changed second output to `recordReplayTarget` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
 
 ## Overlay 1 memory-card setup
 
@@ -1346,7 +1346,7 @@ a3 into s2 at 80068354 and stores zero through it at 80068374.
 The cast records the observed register value. It does not establish
 that the coordinate is a valid address or that the original caller
 explicitly provided a fourth argument. The resident caller at
-`func_8003342C` supplies a work array there.
+`drawStageObjectModels` supplies a work array there.
 
 Controlled calls confirmed the register contents. No direct call
 or literal pointer to 800E67AC was found in the resident and overlay 2
@@ -3389,7 +3389,7 @@ mode. Other values still enable semitransparency with mode zero.
 
 ### Stage draw buffers
 
-`func_800339E0` selects the ordering table and packet buffer from the
+`renderStageFrame` selects the ordering table and packet buffer from the
 two pairs at +0x18 and +0x20 before stage setup. Setup can change the
 four signed offsets at +0x28C. The draw routine then derives the
 origin and center offsets at +0x294 from the active draw environment.
@@ -5675,3 +5675,82 @@ one-based, with zero suppressing the extra sprite. The bytes at 0x800BCE8C,
 0x800BCE8E and 0x800BCE8F have independent stores. The intervening byte
 has no established role. The sound queue uses separate byte indices at
 0x800BCE98 and 0x800BCE99, both advancing modulo 32.
+
+## Replay frames and stage effects
+
+During recording, a target change enters the ring before `recordReplayFrame` compares the 64 object slots and writes the frame marker. The first frame resets both ring cursors and copies each slot into two snapshots. One advances as old messages leave the ring. The other supplies the comparison state for recording. Position comparisons discard 12 low bits and angle comparisons discard two.
+
+Playback dispatches messages through the next marker. It computes player and target motion before replacing the live slots, then passes the poses and motion to the camera. On a restart, `resetReplayPlayback` derives the initial camera motion from the player rotation still in the playback buffer **before** copying the starting snapshot back. The replay scene updates the wide and narrow trails after stepping playback. Drawing passes the packet cursor from the wide trails to the narrow trails.
+
+Terrain changes carry both the previous and replacement cell values. Entry and loop restart scan the recorded frames in order using previous values. Exit scans in the same order using replacements. Repeated writes to one cell can therefore leave an intermediate value at restart. A zero value only queries the cell.
+
+## Mission frames and playback
+
+`renderStageFrame` runs the scene callback before updating the camera. It
+then queues trails and effects, particles, object models and the environment
+in that order. Messages and input sprites run before the optional HUD.
+The confirmation prompt uses an empty callback, so the scene still draws
+while the prompt handles input.
+
+During flight, a change in the locked target goes into the replay before
+the frame is recorded. Guidance and radio also update targeting without
+recording a frame. At the retry prompt, guidance skips flight and object
+updates. Accepting a retry requests state `0x400` with the current argument
+and restores player health.
+
+Stage step 8 applies movie commands to the 3D scene. Steps 11 and 12 use
+the movie and stream players respectively. Each of those players manages
+its own ordering table and returns to the scene transition check.
+
+## Gun flashes, projectiles and rounded lines
+
+A gun effect starts at count 1. `drawGunFlash` uses the count minus two,
+so the first visible step is count 2. In camera mode 1, camera flag
+0x200 suppresses the flash. Kinds 0, 1, 2 and 4 add a short textured
+segment at count 2 only. Kinds 0 through 2 also draw an animated strip,
+while kinds 3 and 4 draw four quads around a common center. Other camera
+modes apply lighting for kinds 0 through 5. Kind 5 can also emit a
+terrain-clipped line during the update, including the tick that clears
+the count.
+
+The projectile pass draws gun 1 as shaded lines, guns 2, 3 and 6 as
+textured strips, and gun 4 as squares centered on the second projected
+point. Projection fills a separate list for gun 5 that this pass skips.
+
+`drawLineEffectSlot` clips both ends against the near plane and four
+side planes, then draws a full-width stroke followed by a half-width
+stroke. When the difference in radii reaches the distance between the
+projected centers, the larger disc covers the smaller one. Otherwise
+the renderer joins two rounded caps with a pair of shaded quads.
+
+## Mapped controller input
+
+`GameDisplayState.input` starts at 0x120 and spans 0x3C bytes. After polling, `mapPadInput` maps the first controller sample through the selected profile. The action masks include analog directions and the results of tap and hold processing. A tap can produce a mapped press when the physical button is released.
+
+| Display offset | Input offset | Field | Meaning |
+| --- | --- | --- | --- |
+| 0x120 | 0x00 | `flags` | Feedback settings in the low two bits and a flight control setting in bit 2 |
+| 0x124 | 0x04 | `deviceKind` | Device and mode class used to select controller settings |
+| 0x128 | 0x08 | `held` | Current mapped actions |
+| 0x12C | 0x0C | `pressed` | Actions that changed from clear to set |
+| 0x130 | 0x10 | `pressedOrRepeat` | All new presses plus any directional repeat for this tick |
+| 0x134 | 0x14 | `released` | Actions that changed from set to clear |
+
+The six fields are signed 32-bit words. The byte `repeat` at display offset 0x158 counts consecutive ticks with the same nonzero low four bits of `held`. A change or zero direction resets it. Starting at count 24, every fourth count adds those direction bits to `pressedOrRepeat`. The counter wraps at 256.
+
+Overlay 2 reads the four words from 0x124 through 0x130 in `Ovl2Ctx`. Overlay 4 reads the three masks from 0x128 through 0x130. The masks can change after mapping. For example, cancelling a three-way choice clears `pressed` for later readers.
+
+## Gun effect record
+
+The gun effect starts at +0x3948 in the stage effects allocation. Its first
+word counts from one. Live fire stores a packed command at +4. Replay writes
+the kind at +4 and signed duration at +6. The live queue keeps only the low
+four kind bits and the replay writer receives the decoded values. Expiry
+clears the tick before the kind 5 emission check, which still uses the
+previous tick.
+
+The following 20 bytes come from the secondary effects table at +0x7C.
+The first four halfwords are the initial segment coordinates. Two packed
+XY words supply the strip for kinds 0 through 2. The final XY word is
+the center for the four textured quadrants. Line masks start immediately
+after this record at +0x3964.

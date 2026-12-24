@@ -403,7 +403,7 @@ s32 stepMoviePlayback(void)
         }
         break;
     case 2:
-        if (gameDisplayState->input.fC & 0x40) {
+        if (gameDisplayState->input.pressed & 0x40) {
             D_800BD048->f4 = 1;
         }
         if (decodeMovieFrameAndPrefetch(0) != 0) {
@@ -481,7 +481,7 @@ s32 beginMovieInputRead(void)
     if (gameDisplayState->f3A8 == 0) {
         gameDisplayState->f3A4++;
         if ((gameDisplayState->f3A4 & 3) != 1) {
-            if ((gameDisplayState->input.buttons & 0x300) == 0x300) {
+            if ((gameDisplayState->input.held & 0x300) == 0x300) {
                 gameDisplayState->f3A5 = 2;
             } else {
                 gameDisplayState->f3A5 = 1;

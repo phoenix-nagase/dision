@@ -433,7 +433,7 @@ void updateAccountSelection(void)
         func_800DC028(0);
         return;
     }
-    if (gameDisplayState->input.f10 & 2) {
+    if (gameDisplayState->input.pressedOrRepeat & 2) {
         if (titleMenuState->accountSlot < 2) {
             titleMenuState->accountSlot = titleMenuState->accountSlot + 1;
         } else {
@@ -441,7 +441,7 @@ void updateAccountSelection(void)
         }
         playGameSample(0x3D);
     }
-    if (gameDisplayState->input.f10 & 1) {
+    if (gameDisplayState->input.pressedOrRepeat & 1) {
         if (titleMenuState->accountSlot == 0) {
             titleMenuState->accountSlot = 2;
         } else {
@@ -464,7 +464,7 @@ void updateAccountSelection(void)
     } else {
         setMenuScriptCondition(8, 1);
     }
-    f = gameDisplayState->input.fC;
+    f = gameDisplayState->input.pressed;
     if (f & 0x10) {
         if ((m >> titleMenuState->accountSlot) & 1) {
             titleMenuState->page = 8;
@@ -657,7 +657,7 @@ void updateFileSelection(void)
         setMenuPageMask(0x13E);
         return;
     }
-    if ((gameDisplayState->input.f10 & 8) && state == 2) {
+    if ((gameDisplayState->input.pressedOrRepeat & 8) && state == 2) {
         if (gameDisplayState->f95C.f10 & 0x10) {
             i = titleMenuState->f5F;
             if ((u32)i >= 8) {
@@ -685,7 +685,7 @@ void updateFileSelection(void)
         }
         playGameSample(0x3D);
     }
-    if ((gameDisplayState->input.f10 & 4) && state == 2) {
+    if ((gameDisplayState->input.pressedOrRepeat & 4) && state == 2) {
         if (gameDisplayState->f95C.f10 & 0x10) {
             i = titleMenuState->f5F;
             if ((u32)i >= 8) {
@@ -730,7 +730,7 @@ void updateFileSelection(void)
         setMenuScriptCondition(0xD, 2);
     }
     drawFileSelectionDetails(titleMenuState->accountSlot, titleMenuState->f5F);
-    if ((gameDisplayState->input.fC & 0x30) == 0x10 || state == 0) {
+    if ((gameDisplayState->input.pressed & 0x30) == 0x10 || state == 0) {
         if ((titleMenuState->f5F >= 6 && titleMenuState->f5F < 8) || ((mask >> titleMenuState->f5F) & 1)) {
             if (state != 0 && state != 3) {
                 setMenuTransition(1, 3, -1, -1);
@@ -756,11 +756,11 @@ void updateFileSelection(void)
                 }
                 gameDisplayState->f95C.f1 = titleMenuState->f5F;
             }
-        } else if (gameDisplayState->input.fC & 0x10) {
+        } else if (gameDisplayState->input.pressed & 0x10) {
             playGameSample(0x30);
         }
     }
-    if ((gameDisplayState->input.fC & 0x20) || state == 0) {
+    if ((gameDisplayState->input.pressed & 0x20) || state == 0) {
         if (state != 0 && state != 3) {
             setMenuTransition(1, 3, -1, -1);
             titleMenuState->f60 = 2;
@@ -813,21 +813,21 @@ void updateNewFileDifficulty(void)
     func_800D8AA0("normal");
     setMenuTextOrigin(0x6A, 0x10E);
     func_800D8AA0(D_800CC088);
-    if (gameDisplayState->input.f10 & 2) {
+    if (gameDisplayState->input.pressedOrRepeat & 2) {
         if (newFileDifficulty < 2)
             newFileDifficulty++;
         else
             newFileDifficulty = 0;
         playGameSample(0x3D);
     }
-    if (gameDisplayState->input.f10 & 1) {
+    if (gameDisplayState->input.pressedOrRepeat & 1) {
         if (newFileDifficulty > 0)
             newFileDifficulty--;
         else
             newFileDifficulty = 2;
         playGameSample(0x3D);
     }
-    if (gameDisplayState->input.fC & 0x10) {
+    if (gameDisplayState->input.pressed & 0x10) {
         gameDisplayState->difficulty = newFileDifficulty;
         for (j = 0; j < 0x3C; j++) {
             gameDisplayState->f95C.lastRank[j] = 0;
@@ -840,7 +840,7 @@ void updateNewFileDifficulty(void)
         playGameSample(0x59);
         gameDisplayState->f954 = 2;
         gameDisplayState->f38C = 1;
-    } else if (gameDisplayState->input.fC & 0x20) {
+    } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
         playGameSample(0x3B);
@@ -1043,7 +1043,7 @@ void dispatchSecondaryMenuPage(void)
         setMenuScriptCondition(0x10, titleMenuState->cardPort);
     }
     setMenuScriptCondition(3, gameDisplayState->difficulty);
-    if (gameDisplayState->input.f4 & 0x10) {
+    if (gameDisplayState->input.deviceKind & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
         setMenuScriptCondition(5, 0);

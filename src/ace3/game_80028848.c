@@ -189,7 +189,7 @@ void mixPadEffects(u8 *out);
 
 /* FAKE(block): the reset macro keeps st in s2 and mapped in s3. */
 #define CLEAR_PAD_INPUT(input) do { \
-    (input)->buttons = (input)->fC = (input)->f10 = 0; \
+    (input)->held = (input)->pressed = (input)->pressedOrRepeat = 0; \
     (input)->analog = 0; \
     (input)->axis[0] = (input)->axis[1] = (input)->axis[2] = 0; \
     (input)->axis[3] = (input)->axis[4] = (input)->axis[5] = 0; \
@@ -245,7 +245,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
     switch (pad->device) {
     case 0x41:
     case 0x43:
-        st->f4 = 1;
+        st->deviceKind = 1;
         break;
     case 0x53:
     case 0x73:
@@ -261,7 +261,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
             cfg += 3;
             kind = 8;
         }
-        st->f4 = kind;
+        st->deviceKind = kind;
         MAP_PAD_AXES(pad, cfg, st, axes, i, index);
         if (pad->device == 0x53) {
             i = 0x600;
@@ -286,7 +286,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
         }
         break;
     case 0x23:
-        st->f4 = 0x10;
+        st->deviceKind = 0x10;
         cfg += 4;
         MAP_PAD_AXES(pad, cfg, st, axes, i, index);
         if (axes[0] > 0x600)
@@ -302,12 +302,12 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
         break;
     case 0:
         buttons = 0;
-        st->f4 = 0;
+        st->deviceKind = 0;
         CLEAR_PAD_INPUT(st);
         break;
     default:
         buttons = 0;
-        st->f4 = 0x20;
+        st->deviceKind = 0x20;
         CLEAR_PAD_INPUT(st);
         break;
     }
@@ -345,10 +345,10 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
             st->holdB = 0;
         }
     }
-    buttons = st->buttons;
-    st->buttons = mapped;
-    st->f10 = st->fC = ~buttons & mapped;
-    st->f14 = buttons & ~mapped;
+    buttons = st->held;
+    st->held = mapped;
+    st->pressedOrRepeat = st->pressed = ~buttons & mapped;
+    st->released = buttons & ~mapped;
     dir = mapped & 0xF;
     prevDir = buttons & 0xF;
     /* PERFRAME(every): repeat a held direction every fourth count starting at 24. */
@@ -357,7 +357,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
     else
         st->repeat = 0;
     if (st->repeat >= 0x17 && !(st->repeat & 3))
-        st->f10 |= dir;
+        st->pressedOrRepeat |= dir;
     if (cfg->options.flags & 4)
         st->axis[0] = -st->axis[0];
     if (cfg->options.flags & 8)

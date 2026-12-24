@@ -132,7 +132,7 @@
 #define gte_mtc2z(n) __asm__ volatile("mtc2 $0, $" #n)
 #define gte_ldfc0() __asm__ volatile("ctc2 $0, $21\n\tctc2 $0, $22\n\tctc2 $0, $23")
 #define gte_ldrgbdir(r0) __asm__ volatile("mtc2 %0, $6" : : "r"(r0))
-/* The far colour from three words, as func_8009211C has it: through v0, v1
+/* The far colour from three words, as interpolateEffectVectorQ12 has it: through v0, v1
    and the pointer's own register, which it overwrites. */
 #define gte_ldfc_v(r0) __asm__ volatile( \
     "lw $2, 4(%0)\n\tlw $3, 8(%0)\n\tlw %0, 0(%0)\n\tnop\n\t" \

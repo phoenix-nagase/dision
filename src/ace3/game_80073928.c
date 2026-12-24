@@ -1722,7 +1722,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     s32 b;
     s32 n;
 
-    if (gameDisplayState->input.buttons & 0x2000) {
+    if (gameDisplayState->input.held & 0x2000) {
         n = arg0->fBC;
     } else {
         n = -1;
@@ -1738,7 +1738,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     if (f & 0x20) {
         dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = gameDisplayState->input.buttons;
+    b = gameDisplayState->input.held;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -1760,7 +1760,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -1829,7 +1829,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     s32 b;
     s32 n;
 
-    if (gameDisplayState->input.buttons & 0x2000) {
+    if (gameDisplayState->input.held & 0x2000) {
         n = arg0->fBC;
     } else {
         n = -1;
@@ -1845,7 +1845,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     if (f & 0x20) {
         dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = gameDisplayState->input.buttons;
+    b = gameDisplayState->input.held;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -1867,7 +1867,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -1958,7 +1958,7 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
     if (f & 0x20) {
         dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = gameDisplayState->input.buttons;
+    b = gameDisplayState->input.held;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -1980,7 +1980,7 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -2058,7 +2058,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
     if (f & 0x20) {
         dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = gameDisplayState->input.buttons;
+    b = gameDisplayState->input.held;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -2080,7 +2080,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.pressed & 0x100000) || (gameDisplayState->input.released & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -3348,24 +3348,24 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
     input.p2 = &arg0->f124;
     input.p1 = &arg0->f134;
     input.p3 = &arg0->f14C;
-    pressed = gameDisplayState->input.fC;
+    pressed = gameDisplayState->input.pressed;
     input.time = 0x1C2;
     input.pick = -1;
     input.pressed = (pressed & 0x209B80) != 0;
     in = &input;
-    if (gameDisplayState->input.buttons & 0x209B00)
+    if (gameDisplayState->input.held & 0x209B00)
         input.time = 0;
-    if (gameDisplayState->input.buttons & 0x100)
+    if (gameDisplayState->input.held & 0x100)
         input.pick = 0;
-    if (gameDisplayState->input.buttons & 0x200)
+    if (gameDisplayState->input.held & 0x200)
         input.pick = 3;
-    if (gameDisplayState->input.buttons & 0x800)
+    if (gameDisplayState->input.held & 0x800)
         input.pick = 1;
-    if (gameDisplayState->input.buttons & 0x1000)
+    if (gameDisplayState->input.held & 0x1000)
         input.pick = 2;
-    if (gameDisplayState->input.buttons & 0x8000)
+    if (gameDisplayState->input.held & 0x8000)
         input.pick = 4;
-    if (gameDisplayState->input.buttons & 0x200000)
+    if (gameDisplayState->input.held & 0x200000)
         input.pick = 5;
     if (arg0->f15C != 0 && (gameDisplayState->f24 & 0x100))
         input.swap = 1;
@@ -3463,22 +3463,22 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         arg0->f0 &= ~0x200;
     if (stageScene->f0 & 0x40) {
         stageScene->f0 &= ~0x40;
-        gameDisplayState->input.buttons &= 0xFFF0FFFF;
-        gameDisplayState->input.fC &= 0xFFF0FFFF;
-        gameDisplayState->input.f10 &= 0xFFF0FFFF;
+        gameDisplayState->input.held &= 0xFFF0FFFF;
+        gameDisplayState->input.pressed &= 0xFFF0FFFF;
+        gameDisplayState->input.pressedOrRepeat &= 0xFFF0FFFF;
     }
     mode = arg0->f50;
     switch (mode) {
     case 1:
         updateCameraLookRotation(arg0);
-        if (gameDisplayState->input.fC & 0x4000) {
+        if (gameDisplayState->input.pressed & 0x4000) {
             setCameraMode(arg0, 2, sceneObjectSlots[arg0->f0 & 0x3F]);
             gameDisplayState->f39F = mode;
         }
         break;
     case 2:
         updateCameraBoomAndRotation(arg0);
-        if (gameDisplayState->input.fC & 0x4000) {
+        if (gameDisplayState->input.pressed & 0x4000) {
             setCameraMode(arg0, 1, sceneObjectSlots[0]);
             gameDisplayState->f39F = 0;
         }
@@ -3488,7 +3488,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         break;
     case 0x800:
         updateTargetTrackingCamera(arg0, arg0->fC0);
-        pressed = gameDisplayState->input.fC & 0x60F800;
+        pressed = gameDisplayState->input.pressed & 0x60F800;
         if (~gameDisplayState->f0 & 0x20000000) {
             arg0->fD0++;
             if (arg0->fD0 >= 0xB5 || pressed) {
@@ -3527,7 +3527,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         break;
     case 0x40000000:
         moveFreeCameraFromPad((Unk800B3B94 *)&arg0->f4, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
-        if (gameDisplayState->input.fC & 0x4000) {
+        if (gameDisplayState->input.pressed & 0x4000) {
             for (i = (arg0->f0 & 0x3F) + 1; i < 0x40; i++) {
                 if (!(~sceneObjectSlots[i]->flags & 0x4000)) {
                     setCameraMode(arg0, 0x20000000, sceneObjectSlots[i]);
@@ -3541,7 +3541,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
             adjustCameraOrbitFromPad(arg0, PAD_WORD());
         else
             updateCameraBoomAndRotation(arg0);
-        if (gameDisplayState->input.fC & 0x4000) {
+        if (gameDisplayState->input.pressed & 0x4000) {
             for (mode = (arg0->f0 & 0x3F) + 1; mode < 0x40; mode++) {
                 if (!(~sceneObjectSlots[mode]->flags & 0x4000)) {
                     setCameraMode(arg0, arg0->f50, sceneObjectSlots[mode]);
@@ -4597,14 +4597,14 @@ void initMessageChannels(void)
     resetMessageChannels();
 }
 
-void func_8007DAC8(void) {
+void updateMessageChannels(void) {
     updateWideEffectTrails();
     tickWideChannels();
     func_8007D7E0();
     tickNarrowChannels();
 }
 
-u_long *func_8007DB00(u_long *ot, u_long *prim)
+u_long *drawMessageChannelTrails(u_long *ot, u_long *prim)
 {
     return drawNarrowChannelTrails(ot, drawWideChannelTrails(ot, prim));
 }
@@ -4651,7 +4651,7 @@ void bindReplayRing(int **arg)
 }
 
 /* Applies one object message: bits 7-9 pick the kind, bits 10-15 the 0x20-byte record. */
-void func_8007DC3C(unsigned *a0, char *a1)
+void applyReplayObjectState(unsigned *a0, char *a1)
 {
     int v;
 
@@ -4690,7 +4690,7 @@ void func_8007DC3C(unsigned *a0, char *a1)
     }
 }
 
-void func_8007DD58(int *a0, char *a1)
+void applyReplayObjectPose(int *a0, char *a1)
 {
     unsigned int v = *a0;
 
@@ -4713,10 +4713,10 @@ int dispatchObjectMessage(int *s)
     char *recs = (char *)replayRing + 0x18;
     switch (((u32)*s >> 4) & 7) {
     case 0:
-        func_8007DC3C((unsigned *)s, recs);
+        applyReplayObjectState((unsigned *)s, recs);
         break;
     case 1:
-        func_8007DD58(s, recs);
+        applyReplayObjectPose(s, recs);
         break;
     }
     return *s & 15;
@@ -4759,7 +4759,7 @@ struct BF *reserveObjectMessage(int n)
     return (struct BF *)old;
 }
 
-/* The object messages func_8007DC3C applies: a common head, then what each kind carries. */
+/* The object messages applyReplayObjectState applies: a common head, then what each kind carries. */
 struct BF_8007DFC4 {
     unsigned type : 4;
     unsigned sub : 3;
@@ -4792,7 +4792,7 @@ struct BF_8007DFC4_H {
     unsigned short h2;
 };
 
-void func_8007DFC4(s32 a, s32 b, s32 c, s32 d)
+void queueReplayObjectState(s32 a, s32 b, s32 c, s32 d)
 {
     void *p;
     int one = 1;
@@ -5011,7 +5011,7 @@ struct BF_8007E530 {
     unsigned char b5;
 };
 
-void func_8007E530(int a0, int a1, int a2, int a3)
+void queueReplayTerrainCellChange(int a0, int a1, int a2, int a3)
 {
     struct BF_8007E530 *p;
 
@@ -5024,7 +5024,7 @@ void func_8007E530(int a0, int a1, int a2, int a3)
     p->f23 = a2;
 }
 
-s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
+s32 getReplayObjectChangeMask(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
 {
     s32 ret;
     s32 x0, y0, z0;
@@ -5103,7 +5103,7 @@ void updateReplayObjectBaseline(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
     dst->f8[2] = third;
 }
 
-void func_8007E720(void)
+void recordReplayObjectChanges(void)
 {
     Unk800BD0B8_818 *s4;
     Unk800BD0B8_818 *s1;
@@ -5119,19 +5119,19 @@ void func_8007E720(void)
             r = (u32)~replayRing->f184C >> 31;
         }
         if ((s4->f0 & 0x14000) == 0x14000 || (s1->f0 & 0x14000) == 0x14000 || r) {
-            r = func_8007E5BC((Unk800BCE4C *)s4, (Unk800BCE4C *)s1);
+            r = getReplayObjectChangeMask((Unk800BCE4C *)s4, (Unk800BCE4C *)s1);
             fl = s1->f0;
             if ((~fl & 0x2000) && (~r & 1)) {
                 continue;
             }
             if (r & 1) {
-                func_8007DFC4(1, i, (fl & 0x14000) == 0x14000, 0);
+                queueReplayObjectState(1, i, (fl & 0x14000) == 0x14000, 0);
             }
             if (r & 4) {
-                func_8007DFC4(2, i, s1->state.fields.f4, s1->state.fields.f5);
+                queueReplayObjectState(2, i, s1->state.fields.f4, s1->state.fields.f5);
             }
             if (r & 8) {
-                func_8007DFC4(3, i, s1->state.fields.f6, 0);
+                queueReplayObjectState(3, i, s1->state.fields.f6, 0);
             }
             if (r & 0x10) {
                 queueReplayObjectPose(0, i, s1->f8);
@@ -5144,25 +5144,25 @@ void func_8007E720(void)
 void recordReplayTarget(int arg)
 {
     replayRing->f184C = arg;
-    func_8007DFC4(4, arg, 0, 0);
+    queueReplayObjectState(4, arg, 0, 0);
 }
 
-void func_8007E8C4(void *a, int b, int c, int d)
+void recordReplayShotLaunch(void *a, int b, int c, int d)
 {
     queueReplayParticleMessage(0, a, b, c, d);
 }
 
-void func_8007E900(void *a0)
+void recordReplayShotEnd(void *a0)
 {
     queueReplayParticleMessage(1, a0, 0, 0, 0);
 }
 
-void func_8007E930(int a0, void *a1, int a2)
+void recordReplayMissilePose(int a0, void *a1, int a2)
 {
     queueReplayParticleMessage(2, (void *)a0, (int)a1, a2, 0);
 }
 
-void func_8007E968(void *a0)
+void recordReplayMissileEnd(void *a0)
 {
     queueReplayParticleMessage(3, a0, 0, 0, 0);
 }
@@ -5229,26 +5229,26 @@ void applyReplayParticleMessage(int *message, char *records)
     }
 }
 
-void func_8007EB30(int x, int y, int value, int previous)
+void recordReplayTerrainCellChange(int x, int y, int value, int previous)
 {
-    func_8007E530(x, y, value, previous);
+    queueReplayTerrainCellChange(x, y, value, previous);
 }
 
-void func_8007EB50(int *arg) {
+void applyReplayTerrainCellChange(int *arg) {
     int a2 = arg[0];
     unsigned char a0 = *(unsigned char *)((char *)arg + 4);
     unsigned char a1 = *(unsigned char *)((char *)arg + 5);
     func_8005E460(a0, a1, ((unsigned)a2) >> 23);
 }
 
-int func_8007EB80(void *arg) {
+int restoreReplayTerrainCell(void *arg) {
     unsigned int a2 = *(unsigned int *)arg;
     unsigned char a0 = ((unsigned char *)arg)[4];
     unsigned char a1 = ((unsigned char *)arg)[5];
     return func_8005E460(a0, a1, (a2 >> 14) & 0x1FF);
 }
 
-int *func_8007EBB4(int *p, int *out, int flag)
+int *scanReplayTerrainMessage(int *p, int *out, int flag)
 {
     unsigned w;
     int *s1;
@@ -5265,9 +5265,9 @@ int *func_8007EBB4(int *p, int *out, int flag)
         break;
     case 4:
         if (flag) {
-            func_8007EB50(p);
+            applyReplayTerrainCellChange(p);
         } else {
-            func_8007EB80(p);
+            restoreReplayTerrainCell(p);
         }
         break;
     default:
@@ -5277,7 +5277,7 @@ int *func_8007EBB4(int *p, int *out, int flag)
     return p + (*s1 & 0xF);
 }
 
-void func_8007EC54(s32 arg)
+void scanReplayTerrainChanges(s32 arg)
 {
     int *x;
     int i;
@@ -5290,7 +5290,7 @@ void func_8007EC54(s32 arg)
             if ((s32)x >= (s32)replayRing->f8) {
                 x = replayRing->f4;
             }
-            x = func_8007EBB4(x, &local, arg);
+            x = scanReplayTerrainMessage(x, &local, arg);
         } while (local == 0);
     }
 }
@@ -5358,7 +5358,7 @@ int *queueExtendedEffect(int kind, void *pos, void *vel)
 }
 
 
-void func_8007EFBC(int a0, int a1)
+void queueReplayGunEffect(int a0, int a1)
 {
     struct BF *p;
 
@@ -5372,7 +5372,7 @@ void func_8007EFBC(int a0, int a1)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80073928", func_8007F048);
 
-void func_8007F0F8(void)
+void recordReplayFrame(void)
 {
     int i;
     int s2;
@@ -5394,8 +5394,8 @@ void func_8007F0F8(void)
             s3 += 0x20;
         }
     }
-    func_8007E720();
-    func_8007DFC4(0, 0, 0, 0);
+    recordReplayObjectChanges();
+    queueReplayObjectState(0, 0, 0, 0);
     b = (int *)replayRing;
     b[0] = b[0] + 1;
 }
@@ -5403,17 +5403,17 @@ void func_8007F0F8(void)
 extern void func_8007F048(int *, char *);
 
 /* Dispatches one queued message on its class and returns the next one (the low four bits are its length in words). */
-int *func_8007F1D4(int *arg)
+int *dispatchReplayMessage(int *arg)
 {
     char *recs = (char *)replayRing->playback;
     struct BF *m = (struct BF *)arg;
 
     switch (m->b) {
     case 0:
-        func_8007DC3C((unsigned *)arg, recs);
+        applyReplayObjectState((unsigned *)arg, recs);
         break;
     case 1:
-        func_8007DD58(arg, recs);
+        applyReplayObjectPose(arg, recs);
         break;
     case 2:
         applyReplayParticleMessage(arg, recs);
@@ -5422,14 +5422,14 @@ int *func_8007F1D4(int *arg)
         func_8007F048(arg, recs);
         break;
     case 4:
-        func_8007EB50(arg);
+        applyReplayTerrainCellChange(arg);
         break;
     }
     return arg + m->a;
 }
 
 
-void func_8007F298(void)
+void resetReplayPlayback(void)
 {
     int i;
     SVECTOR sv;
@@ -5499,8 +5499,8 @@ void beginReplayScene(void)
         copyWordsForward((int *)((char *)replayRing + off), (int *)sceneObjectSlots[i], 8);
         off += 0x20;
     }
-    func_8007F298();
-    func_8007EC54(0);
+    resetReplayPlayback();
+    scanReplayTerrainChanges(0);
     stageScene->f0 &= ~0x10000000;
     requestSceneChange(0x100, stageScene->f8);
 }
@@ -5520,7 +5520,7 @@ int advanceReplayFrame(void)
     do {
         if ((int)cursor >= (int)replayRing->f8)
             cursor = replayRing->f4;
-        cursor = func_8007F1D4(cursor);
+        cursor = dispatchReplayMessage(cursor);
     } while (replayRing->f14 == 0);
     replayRing->readCursor = cursor;
     if (previousTarget != replayRing->requestedTarget) {
@@ -5587,8 +5587,8 @@ void restoreReplayObjects(void)
     int i;
 
     requestStreamFadeOut(0);
-    func_8007F298();
-    func_8007EC54(1);
+    resetReplayPlayback();
+    scanReplayTerrainChanges(1);
     replayRing->f0 = 0;
     replayRing->playbackFrame = 0;
     gameDisplayState->f0 &= ~0x10000000;
@@ -5601,7 +5601,7 @@ void restoreReplayObjects(void)
         dispatchNextMissionScene();
 }
 
-void func_8007F8E4(void)
+void updateReplayScene(void)
 {
     s32 r;
     s32 t;
@@ -5624,17 +5624,17 @@ void func_8007F8E4(void)
             requestSceneChange(0x200, stageScene->f8);
         } else if (r == 1) {
             setReplayCameraMode();
-            func_8007F298();
-            func_8007EC54(0);
+            resetReplayPlayback();
+            scanReplayTerrainChanges(0);
         }
     }
 }
 
 
-void func_8007F9CC(short a, short b)
+void applyReplayGunEffect(short a, short b)
 {
-    s32 *p = stageEffects->f3948;
-    p[0] = 1;
-    ((short *)p)[2] = a;
-    ((short *)p)[3] = b;
+    GunEffect *p = &stageEffects->gun;
+    p->tick = 1;
+    p->command.parts.kind = a;
+    p->command.parts.duration = b;
 }

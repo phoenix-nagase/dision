@@ -46,7 +46,7 @@ void updateMovieTransition(void)
     s32 val = 0;
     s32 t = D_800BCF68.value - D_800BCF74 + 2;
 
-    if (gameDisplayState->input.fC & 0x40) {
+    if (gameDisplayState->input.pressed & 0x40) {
         movieSkipRequested = 1;
         switch (D_800BCF64) {
         case 1:
@@ -346,11 +346,11 @@ s32 updateCameraTargetSlot(void)
     if (v == 0xFF) {
         if (p->fE != 0xFF) {
             v = p->fE;
-        } else if (gameDisplayState->input.fC & 0x2000) {
+        } else if (gameDisplayState->input.pressed & 0x2000) {
             v = findNearestCameraTarget();
         }
     }
-    if (!(gameDisplayState->input.buttons & 0x2000))
+    if (!(gameDisplayState->input.held & 0x2000))
         v = D_800C6D60.fE;
     D_800C6D60.f13 = v;
     if (v == 0xFF)
@@ -506,7 +506,7 @@ s32 cyclePlayerTargetOnInput(void)
     Unk800C6D60 *p;
     s32 r;
     s32 dir;
-    s32 flags = gameDisplayState->input.fC;
+    s32 flags = gameDisplayState->input.pressed;
 
     if (flags & 0x200000) {
         dir = 0;
@@ -1218,7 +1218,7 @@ void drawRadarHud(Unk80063E4C *arg0)
     projectRadarBlips();
     func_8003DE5C();
     linkRadarPackets();
-    if (gameDisplayState->f95A == 0 && (gameDisplayState->input.buttons & 0x8000)) {
+    if (gameDisplayState->f95A == 0 && (gameDisplayState->input.held & 0x8000)) {
         drawRadarMap();
         linkRadarMapPackets();
     }
@@ -1393,7 +1393,7 @@ void updateRadarRange(void)
     s32 i;
     s32 d;
 
-    if (gameDisplayState->input.buttons & 0x8000) {
+    if (gameDisplayState->input.held & 0x8000) {
         if (id != 0xFF && (objectSlotFlags[id] & 0x100) && D_800C6A60[id].dist != -1) {
             dist = D_800C6A60[id].dist;
         } else {
@@ -3364,12 +3364,12 @@ void updatePanelSelection(Unk80063E4C *state)
         active = 1;
         if (++D_800BCFC0 >= 30)
             selectPanelMessagePair(6);
-    } else if (!state->count && (gameDisplayState->input.fC & 0x1000)) {
+    } else if (!state->count && (gameDisplayState->input.pressed & 0x1000)) {
         selectPanelMessagePair(7);
     } else if (D_800BCEB4->f0 & 8) {
         selectPanelMessagePair(8);
-    } else if (gameDisplayState->input.buttons & 0x80000000) {
-        if (gameDisplayState->input.fC & 0x80000000)
+    } else if (gameDisplayState->input.held & 0x80000000) {
+        if (gameDisplayState->input.pressed & 0x80000000)
             playGameSample(0x37);
         selectPanelMessagePair(9);
     } else if ((D_800BCEB4->f0 & 0x10) && gameDisplayState->f38C == 3 && !stageScene->f8) {

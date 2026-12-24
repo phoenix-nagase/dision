@@ -7,7 +7,7 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern void func_8007F9CC(int, int);
+extern void applyReplayGunEffect(int, int);
 extern void func_8007F9E8(int);
 extern void func_8007FB24(int);
 extern void func_8007FCA0(int);
@@ -20,7 +20,7 @@ void func_8007F048(int *arg)
     switch (v)
     {
     case 1:
-        func_8007F9CC((*arg >> 9) & 0xFF, (*arg >> 17) & 0xFFF);
+        applyReplayGunEffect((*arg >> 9) & 0xFF, (*arg >> 17) & 0xFFF);
         break;
     case 3:
         func_8007F9E8(*(unsigned char *)((char *)arg + 4));

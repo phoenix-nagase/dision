@@ -45,7 +45,7 @@ void runMenuPageFrame(void)
         break;
     }
     updateMenuCardPortPolling();
-    if (OVL2_CX->f124 & 0x10)
+    if (OVL2_CX->deviceKind & 0x10)
         setDrawSelectionByte(0x28, 1);
     else
         setDrawSelectionByte(0x28, 0);
@@ -2402,7 +2402,7 @@ void updatePictureDisplay(void *arg)
             g->f128 = 1;
         }
     }
-    if (*(int *)(F1D_VW + 0xF38) == 1 && (F1D_CX->f12C & 0x10))
+    if (*(int *)(F1D_VW + 0xF38) == 1 && (F1D_CX->pressed & 0x10))
         *(int *)(F1D_VW + 0xF38) = 2;
     OVL2_GS->f274 = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     v = F1D_VW;

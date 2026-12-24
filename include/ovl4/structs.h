@@ -36,7 +36,7 @@ typedef struct {
     char pad24[0x104];
     int held;
     int pressed;
-    int repeat;
+    int pressedOrRepeat;
     char pad134[0x26C];
     int f3A0;
 } Ovl4Context;

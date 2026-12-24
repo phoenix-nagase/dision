@@ -1209,8 +1209,8 @@ void func_8006ABB8(void)
 
 void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2);
-void func_8007E930(int a0, void *a1, int a2);
-void func_8007E968(void *a0);
+void recordReplayMissilePose(int a0, void *a1, int a2);
+void recordReplayMissileEnd(void *a0);
 
 /* One pass over the 32 entries of fC8 whose bit is set in f1548: apply the
  * pending flag bits, count f18 down, and when it runs out close the entry
@@ -1254,7 +1254,7 @@ void func_8006AC34(void)
         e->f0 = flags;
         if (--e->f18 >= 0) {
             if (e->f6C & 0x2000) {
-                func_8007E930(i, (void *)(s32)*(s16 *)&e->f34, (s32)&e->f1C);
+                recordReplayMissilePose(i, (void *)(s32)*(s16 *)&e->f34, (s32)&e->f1C);
             }
             continue;
         }
@@ -1265,7 +1265,7 @@ void func_8006AC34(void)
             queueTargetedEffect(e);
         }
         if (e->f6C & 0x2000) {
-            func_8007E968((void *)i);
+            recordReplayMissileEnd((void *)i);
         }
         active &= ~bit;
         particlePools->users[e->f6C & 0x3F]--;
@@ -1371,14 +1371,14 @@ typedef struct {
     s16 vz;
 } Angles3;
 
-void func_8007E8C4(void *a, int b, int c, int d);
+void recordReplayShotLaunch(void *a, int b, int c, int d);
 
 /* Launches every queued particle and empties the queue. Each one starts at
    its owner's position less one step of velocity; the velocity is the kind's
    muzzle speed along the owner's facing plus the queued velocity, with a
    random spread unless flag bit 16 is set and a downward bias unless bit 1
    is. A request whose kept word has bit 13 set is also reported through
-   func_8007E8C4. */
+   recordReplayShotLaunch. */
 void func_8006B110(void)
 {
     VECTOR out0;
@@ -1507,14 +1507,14 @@ void func_8006B110(void)
             pose.f10.vx = owner->f10.vx;
             pose.f10.vy = owner->f10.vy;
             pose.f10.vz = owner->f10.vz;
-            func_8007E8C4((void *)(s32)req->slot, (int)&pose, (int)&p->velocity, req->kind);
+            recordReplayShotLaunch((void *)(s32)req->slot, (int)&pose, (int)&p->velocity, req->kind);
         }
     }
     particlePools->requestCount = 0;
 }
 
 void func_800800E0(void *a0, int a1);
-void func_8007E900(void *a0);
+void recordReplayShotEnd(void *a0);
 
 /* Advances the 128 shots of the pool at 0x15D0 by one frame, in five passes.
    1: lists the live targets (flags 0x4200 of the table at 0x800BCE5C) in the
@@ -2014,7 +2014,7 @@ void func_8006B504(void)
         Unk800BD080_15D0 *shot = &particlePools->f15D0[k];
 
         if (shot->ownerFlags & 0x2000) {
-            func_8007E900((void *)k);
+            recordReplayShotEnd((void *)k);
         }
     }
 }
@@ -2190,11 +2190,11 @@ u_long *func_8006C5EC(u_long *ot, u_long *prim)
     u_long *r;
 
     func_8006C20C(buf1, buf2, buf3, buf4, buf5, buf6);
-    r = func_80090A74(buf1, ot, prim);
-    r = func_80090BF8(buf2, ot, (POLY_FT4 *)r);
-    r = func_80090ED0(buf3, ot, (POLY_FT4 *)r);
-    r = func_800911B0(buf4, ot, r);
-    return func_80091370(buf6, ot, (POLY_FT4 *)r);
+    r = drawGun1TracerLines(buf1, ot, prim);
+    r = drawGun2TracerQuads(buf2, ot, (POLY_FT4 *)r);
+    r = drawGun3TracerQuads(buf3, ot, (POLY_FT4 *)r);
+    r = drawGun4ProjectileQuads(buf4, ot, r);
+    return drawGun6TracerQuads(buf6, ot, (POLY_FT4 *)r);
 }
 
 void func_8006C6B8(int index, int flags, Unk80071770 *pose)

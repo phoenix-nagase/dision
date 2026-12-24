@@ -226,7 +226,7 @@ int runMenuSceneFrame(void)
     gte_ctc2(0x2000200, 18);
     gte_ctc2(0x2000400, 19);
     gte_ctc2(0x200, 20);
-    if (OVL2_CX->f124 & 0x10)
+    if (OVL2_CX->deviceKind & 0x10)
         setDrawSelectionByte(0x14, 1);
     else
         setDrawSelectionByte(0x14, 0);
@@ -248,7 +248,7 @@ int runMenuSceneFrame(void)
     OVL2_GS->f274 = drawMenuEffects(OVL2_GS->f274);
     OVL2_GS->f274 = emitMenuDrawScripts(OVL2_GS->f274);
     OVL2_GS->f4C++;
-    if (OVL2_CX->f124 & 0x10)
+    if (OVL2_CX->deviceKind & 0x10)
         DC0_BYTE(0x28) = 1;
     else
         DC0_BYTE(0x28) = 0;
@@ -505,7 +505,7 @@ extern int drawMenuChoiceFrame(void);
 void stepMenuChoice(void)
 {
     drawMenuChoiceFrame();
-    if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F) && OVL2_GS->f1C6 == 3) {
+    if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F) && OVL2_GS->f1C6 == 3) {
         OVL2_GS->f1C4++;
         if (OVL2_GS->f7E == 0) {
             if (!(OVL2_CX->f96C & 0x10))
@@ -537,7 +537,7 @@ void stepMenuChoice(void)
         playGameSample(0x3C);
     }
     if (OVL2_CX->f96C & 0x10) {
-        if ((OVL2_CX->f130 & 8) && OVL2_GS->f1C6 == 3) {
+        if ((OVL2_CX->pressedOrRepeat & 8) && OVL2_GS->f1C6 == 3) {
             if (getDrawSlotPhase(0, 1) != 2 && OVL2_GS->f1C6 == 3) {
                 if (OVL2_GS->f7E < 1)
                     OVL2_GS->f7E++;
@@ -545,7 +545,7 @@ void stepMenuChoice(void)
                     OVL2_GS->f7E = 0;
                 playGameSample(0x3D);
             }
-        } else if ((OVL2_CX->f130 & 4) && OVL2_GS->f1C6 == 3) {
+        } else if ((OVL2_CX->pressedOrRepeat & 4) && OVL2_GS->f1C6 == 3) {
             if (getDrawSlotPhase(0, 1) != 2 && OVL2_GS->f1C6 == 3) {
                 if (OVL2_GS->f7E != 0)
                     OVL2_GS->f7E--;
@@ -555,7 +555,7 @@ void stepMenuChoice(void)
             }
         }
     } else {
-        if ((OVL2_CX->f130 & 8) && OVL2_GS->f1C6 == 3) {
+        if ((OVL2_CX->pressedOrRepeat & 8) && OVL2_GS->f1C6 == 3) {
             if (getDrawSlotPhase(0, 1) != 2 && OVL2_GS->f1C6 == 3) {
                 if (OVL2_GS->f7E < 3)
                     OVL2_GS->f7E++;
@@ -563,7 +563,7 @@ void stepMenuChoice(void)
                     OVL2_GS->f7E = 0;
                 playGameSample(0x3D);
             }
-        } else if ((OVL2_CX->f130 & 4) && OVL2_GS->f1C6 == 3) {
+        } else if ((OVL2_CX->pressedOrRepeat & 4) && OVL2_GS->f1C6 == 3) {
             if (getDrawSlotPhase(0, 1) != 2 && OVL2_GS->f1C6 == 3) {
                 if (OVL2_GS->f7E != 0)
                     OVL2_GS->f7E--;
@@ -756,7 +756,7 @@ void updateDetailListSelection(void)
     } else {
         pageArrowFrames--;
     }
-    if (OVL2_CX->f130 & 2) {
+    if (OVL2_CX->pressedOrRepeat & 2) {
         if (detailPageState->f3 + (detailPageState->f2 << 2) < detailPageState->f254 - 1) {
             if (detailPageState->f3 < 3) {
                 detailPageState->f3++;
@@ -772,7 +772,7 @@ void updateDetailListSelection(void)
             uploadDetailListSelection(detailPageState->f3);
         }
     }
-    if (OVL2_CX->f130 & 1) {
+    if (OVL2_CX->pressedOrRepeat & 1) {
         if (detailPageState->f3 != 0) {
             detailPageState->f3--;
             playGameSample(0x3D);
@@ -787,7 +787,7 @@ void updateDetailListSelection(void)
             uploadDetailListSelection(detailPageState->f3);
         }
     }
-    if (OVL2_CX->f130 & 0x200) {
+    if (OVL2_CX->pressedOrRepeat & 0x200) {
         if (detailPageState->f2 < (detailPageState->f254 - 1) / 4) {
             detailPageState->f2++;
             if (detailPageState->f3 + (detailPageState->f2 << 2) >= detailPageState->f254)
@@ -799,7 +799,7 @@ void updateDetailListSelection(void)
             pageArrowFrames = 0xC;
         }
     }
-    if (OVL2_CX->f130 & 0x100) {
+    if (OVL2_CX->pressedOrRepeat & 0x100) {
         if (detailPageState->f2 != 0) {
             detailPageState->f2--;
             playGameSample(0x3D);
@@ -809,7 +809,7 @@ void updateDetailListSelection(void)
             pageArrowFrames = 0xC;
         }
     }
-    if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F)) {
+    if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
         playGameSample(0x3C);
         resetDetailPage();
         detailPageState->f0 = 2;
@@ -819,7 +819,7 @@ void updateDetailListSelection(void)
         OVL2_CX->assetReadPending = 1;
         enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
     }
-    if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
+    if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         playGameSample(0x3B);
         detailPageState->f0 = 2;
         detailPageState->f1 = 1;
@@ -893,14 +893,14 @@ void stepMenuDetail(void)
     setDrawSelectionByte(0x31, flags);
     if (menuDetails[index].count != 0) {
         drawDetailPageStrips();
-        if ((OVL2_CX->f12C & 2) && detailPageState->f4 < last) {
+        if ((OVL2_CX->pressed & 2) && detailPageState->f4 < last) {
             detailPageState->f258 = 1;
             OVL2_DC0->selection->f33 = 2;
             playGameSample(0x3D);
             detailPageState->f4++;
             OVL2_DC0->selection->f33 = 2;
         }
-        if ((OVL2_CX->f12C & 1) && detailPageState->f4 != 0) {
+        if ((OVL2_CX->pressed & 1) && detailPageState->f4 != 0) {
             detailPageState->f258 = 2;
             OVL2_DC0->selection->f33 = 1;
             playGameSample(0x3D);
@@ -923,7 +923,7 @@ void stepMenuDetail(void)
     } else {
         OVL2_DC0->selection->f3 = 3;
     }
-    if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
+    if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         playGameSample(0x3B);
         detailPageState->f0 = 5;
     }
@@ -1083,7 +1083,7 @@ void updatePictureMenuSelection(void)
     } else {
         pageArrowFrames--;
     }
-    if (OVL2_CX->f130 & 2) {
+    if (OVL2_CX->pressedOrRepeat & 2) {
         if (pictureMenuState->f3 + (pictureMenuState->f2 << 2) < pictureMenuState->fB8 - 1) {
             if (pictureMenuState->f3 < 3) {
                 pictureMenuState->f3++;
@@ -1099,7 +1099,7 @@ void updatePictureMenuSelection(void)
             uploadPictureMenuSelection(pictureMenuState->f3);
         }
     }
-    if (OVL2_CX->f130 & 1) {
+    if (OVL2_CX->pressedOrRepeat & 1) {
         if (pictureMenuState->f3 != 0) {
             pictureMenuState->f3--;
             playGameSample(0x3D);
@@ -1114,7 +1114,7 @@ void updatePictureMenuSelection(void)
             uploadPictureMenuSelection(pictureMenuState->f3);
         }
     }
-    if (OVL2_CX->f130 & 0x200) {
+    if (OVL2_CX->pressedOrRepeat & 0x200) {
         if (pictureMenuState->f2 < (pictureMenuState->fB8 - 1) / 4) {
             pictureMenuState->f2++;
             if ((pictureMenuState->f2 << 2) + pictureMenuState->f3 >= pictureMenuState->fB8)
@@ -1126,7 +1126,7 @@ void updatePictureMenuSelection(void)
             pageArrowFrames = 0xC;
         }
     }
-    if (OVL2_CX->f130 & 0x100) {
+    if (OVL2_CX->pressedOrRepeat & 0x100) {
         if (pictureMenuState->f2 != 0) {
             pictureMenuState->f2--;
             uploadPictureMenuPage(pictureMenuState->f2);
@@ -1136,7 +1136,7 @@ void updatePictureMenuSelection(void)
             pageArrowFrames = 0xC;
         }
     }
-    if ((OVL2_CX->f12C & 0x10) && !(OVL2_CX->f128 & 0x2F)) {
+    if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
         if (busy != 1) {
             setMenuRamp(1, 0, 0, 0);
             setMenuRamp(2, 0, 0, 0);
@@ -1149,7 +1149,7 @@ void updatePictureMenuSelection(void)
             OVL2_GS->f7D = 4;
         }
     }
-    if ((OVL2_CX->f12C & 0x20) && !(OVL2_CX->f128 & 0x5F)) {
+    if ((OVL2_CX->pressed & 0x20) && !(OVL2_CX->held & 0x5F)) {
         if (busy != 1) {
             OVL2_GS->f7D = 5;
             OVL2_GS->f86 = 0;
@@ -1427,7 +1427,7 @@ void loadControlMenu(void)
     int flags;
     u8 *fill;
 
-    index = firstPadProfile(PAD_CONTEXT->input.f4);
+    index = firstPadProfile(PAD_CONTEXT->input.deviceKind);
     for (i = 0; i < 5; i++) {
         keys = panelMenuState + 0x24 + profileToMenu[i] * 16;
         for (fill = keys + 14, j = 14; j >= 0; j--, fill--)
@@ -1477,7 +1477,7 @@ void loadControlMenu(void)
         panelMenuState[0x14] = 1;
     if (index >= 0) {
         p = &PROFILES[index].options;
-        if (PAD_CONTEXT->input.f4 == 4)
+        if (PAD_CONTEXT->input.deviceKind == 4)
             panelMenuState[0x1B] = p->values[0].sensitivity / 38U - 1;
         else
             panelMenuState[0x1B] = p->values[0].sensitivity / 16 - 1;
@@ -1500,7 +1500,7 @@ void applyControlMenu(void)
     u8 *value;
     PadProfile *profile;
 
-    index = firstPadProfile(PAD_CONTEXT->input.f4);
+    index = firstPadProfile(PAD_CONTEXT->input.deviceKind);
     for (i = 0; i < 5; i++) {
         keys = panelMenuState + 0x24 + profileToMenu[i] * 16;
         for (j = 11; j < 32; j++)
@@ -1556,7 +1556,7 @@ void applyControlMenu(void)
         /* Four sensitivity bytes at profile offsets 0x4F, 0x4B, 0x47, 0x43. */
         switch (panelMenuState[0x1B]) {
         case 0:
-            if (PAD_CONTEXT->input.f4 == 4) {
+            if (PAD_CONTEXT->input.deviceKind == 4) {
                 level = 38;
                 for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
                     value[3] = level;
@@ -1567,7 +1567,7 @@ void applyControlMenu(void)
             }
             break;
         case 1:
-            if (PAD_CONTEXT->input.f4 == 4) {
+            if (PAD_CONTEXT->input.deviceKind == 4) {
                 level = 76;
                 for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
                     value[3] = level;
@@ -1578,7 +1578,7 @@ void applyControlMenu(void)
             }
             break;
         case 2:
-            if (PAD_CONTEXT->input.f4 == 4) {
+            if (PAD_CONTEXT->input.deviceKind == 4) {
                 level = 114;
                 for (j = 3, value = (u8 *)profile + 0x4C; j >= 0; j--, value -= 4)
                     value[3] = level;

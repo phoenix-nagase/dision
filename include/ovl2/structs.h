@@ -436,10 +436,10 @@ typedef struct {
     char pad50[0x62 - 0x50];
     short rawAxes[4];
     char pad6A[0x124 - 0x6A];
-    int f124;
-    int f128;
-    int f12C;
-    int f130;
+    int deviceKind;
+    int held;
+    int pressed;
+    int pressedOrRepeat;
     char pad134[0x38C - 0x134];
     short f38C;
     short f38E;
