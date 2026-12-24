@@ -2,7 +2,7 @@
 #include "vab.h"
 #include "midi_track.h"
 
-extern short D_801CEBEC[];
+extern short bootSequenceNumber[];
 
 int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
 {
@@ -74,18 +74,18 @@ int _SsVmGetSeqVol(int sequence, short *left, short *right)
 {
     MidiTrack *tracks = sequenceTracks[sequence & 0xFF];
 
-    D_801CEBEC[0] = sequence;
+    bootSequenceNumber[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
     *left = tracks->left;
     *right = tracks->right;
-    return D_801CEBEC[0];
+    return bootSequenceNumber[0];
 }
 
 int _SsVmGetSeqLVol(int sequence)
 {
     MidiTrack *tracks = sequenceTracks[sequence & 0xFF];
 
-    D_801CEBEC[0] = sequence;
+    bootSequenceNumber[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
     return tracks->left;
 }
@@ -94,7 +94,7 @@ int _SsVmGetSeqRVol(int sequence)
 {
     MidiTrack *tracks = sequenceTracks[sequence & 0xFF];
 
-    D_801CEBEC[0] = sequence;
+    bootSequenceNumber[0] = sequence;
     tracks += (sequence & 0xFF00) >> 8;
     return tracks->right;
 }
@@ -105,7 +105,7 @@ void _SsVmSeqKeyOff(short sequence)
 
     for (ch = 0; ch < voiceLimit; ch++) {
         if (!(voiceExclusionMask & (1 << ch)) && soundVoices[ch].sequence == sequence) {
-            D_801CEBF0 = ch;
+            bootVoiceIndex = ch;
             _SsVmKeyOffNow(0);
         }
     }

@@ -1319,12 +1319,12 @@ void setSiteApproachControl(s32 arg0, s32 arg1)
         playerFlightState->controlFlags |= 0x200;
         playerFlightState->controlFlags &= ~0x40;
     }
-    playerChaseView->pose.f0.vx = selectedTargetSite->f0.vx;
-    playerChaseView->pose.f0.vy = selectedTargetSite->f0.vy;
-    playerChaseView->pose.f0.vz = selectedTargetSite->f0.vz;
-    playerChaseView->pose.f10.vx = selectedTargetSite->f10.vx;
-    playerChaseView->pose.f10.vy = selectedTargetSite->f10.vy;
-    playerChaseView->pose.f10.vz = selectedTargetSite->f10.vz;
+    playerChaseView->pose.position.vx = selectedTargetSite->f0.vx;
+    playerChaseView->pose.position.vy = selectedTargetSite->f0.vy;
+    playerChaseView->pose.position.vz = selectedTargetSite->f0.vz;
+    playerChaseView->pose.rotation.vx = selectedTargetSite->f10.vx;
+    playerChaseView->pose.rotation.vy = selectedTargetSite->f10.vy;
+    playerChaseView->pose.rotation.vz = selectedTargetSite->f10.vz;
     playerFlightState->flightMode = modes[i];
     playerFlightState->modeStep = 0;
 }
@@ -1345,12 +1345,12 @@ void setObjectApproachControl(s32 arg0, s32 arg1)
     if (modes[i] == 0x800 || modes[i] == 0x1000) {
         playerFlightState->controlFlags |= 0x200;
     }
-    playerChaseView->pose.f0.vx = 0;
-    playerChaseView->pose.f0.vy = 0;
-    playerChaseView->pose.f0.vz = 0;
-    playerChaseView->pose.f10.vx = 0;
-    playerChaseView->pose.f10.vy = 0;
-    playerChaseView->pose.f10.vz = 0;
+    playerChaseView->pose.position.vx = 0;
+    playerChaseView->pose.position.vy = 0;
+    playerChaseView->pose.position.vz = 0;
+    playerChaseView->pose.rotation.vx = 0;
+    playerChaseView->pose.rotation.vy = 0;
+    playerChaseView->pose.rotation.vz = 0;
     playerFlightState->flightMode = modes[i];
     playerFlightState->modeStep = 0;
 }
@@ -2930,99 +2930,99 @@ void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
     pose[2] = position[2];
 }
 
-s32 stepReplayFixedPose(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayFixedPose(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
 
-    switch (p->f0) {
+    switch (p->phase) {
     case 0:
-        p->f1C = 0;
-        p->f14 = a0->f0->f10;
-        p->f16 = a0->f0->f12;
-        p->f18 = a0->f0->f14;
+        p->elapsedFrames = 0;
+        p->angleX = a0->f0->f10;
+        p->angleY = a0->f0->f12;
+        p->angleZ = a0->f0->f14;
         if (n > 0) {
             a = 0xC;
             if (n < 0xD) {
                 a = n >> 1;
             }
-            p->f20 = n - a;
+            p->durationFrames = n - a;
         } else {
             a = gameDisplayState->presentationCount & 0xF;
-            p->f20 = a + 0x32;
+            p->durationFrames = a + 0x32;
         }
-        predictReplaySubjectPosition(a0, a << 5, &p->f4);
-        p->f4 += a0->fC[0] << 6;
-        p->f8 += a0->fC[1] << 6;
-        p->fC += a0->fC[2] << 6;
-        p->f0 = 1;
+        predictReplaySubjectPosition(a0, a << 5, &p->positionX);
+        p->positionX += a0->fC[0] << 6;
+        p->positionY += a0->fC[1] << 6;
+        p->positionZ += a0->fC[2] << 6;
+        p->phase = 1;
         break;
     case 1:
-        p->f1C++;
-        if (p->f1C >= p->f20) {
+        p->elapsedFrames++;
+        if (p->elapsedFrames >= p->durationFrames) {
             if (n > 0) {
                 ret = 1;
             } else {
-                p->f0 = 0;
+                p->phase = 0;
             }
         }
     }
     return ret;
 }
 
-s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
 
-    switch (p->f0) {
+    switch (p->phase) {
     case 0:
-        p->f1C = 0;
+        p->elapsedFrames = 0;
         if (n > 0) {
             a = 0x1E;
             if (n < 0x1F) {
                 a = n >> 1;
             }
-            p->f20 = n - a;
+            p->durationFrames = n - a;
         } else {
             a = gameDisplayState->presentationCount & 0x1F;
             a += 0x1E;
-            p->f20 = a + 0x5A;
+            p->durationFrames = a + 0x5A;
         }
-        predictReplaySubjectPosition(a0, a << 5, &p->f4);
-        p->f4 += a0->fC[0] << 5;
-        p->f8 += a0->fC[1] << 5;
-        p->fC += a0->fC[2] << 5;
-        p->f0 = 1;
+        predictReplaySubjectPosition(a0, a << 5, &p->positionX);
+        p->positionX += a0->fC[0] << 5;
+        p->positionY += a0->fC[1] << 5;
+        p->positionZ += a0->fC[2] << 5;
+        p->phase = 1;
     case 1:
-        aimCameraAtTarget(a0, &p->f4, &p->f4);
-        p->f1C++;
-        if (p->f1C >= p->f20) {
+        aimCameraAtTarget(a0, &p->positionX, &p->positionX);
+        p->elapsedFrames++;
+        if (p->elapsedFrames >= p->durationFrames) {
             if (n > 0) {
                 ret = 1;
             } else {
-                p->f0 = 0;
+                p->phase = 0;
             }
         }
     }
     return ret;
 }
 
-s32 stepReplayOverhead(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayOverhead(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 t, y;
 
-    switch (p->f0) {
+    switch (p->phase) {
     case 0:
-        p->f1C = 0;
+        p->elapsedFrames = 0;
         if (n > 0)
-            p->f20 = n;
+            p->durationFrames = n;
         else
-            p->f20 = 150;
-        p->f0 = 1;
+            p->durationFrames = 150;
+        p->phase = 1;
     case 1:
-        t = (p->f1C << 14) / p->f20;
+        t = (p->elapsedFrames << 14) / p->durationFrames;
         if (t > 0x1000)
             t = 0x1000;
         t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
@@ -3032,33 +3032,33 @@ s32 stepReplayOverhead(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         if (y > 0x7FFF)
             y = 0x7FFF;
         t = ((y * t) >> 12) + 200;
-        p->f4 = a0->f0->f0[0];
-        p->f8 = a0->f0->f0[1] - (t << 12);
-        p->fC = a0->f0->f0[2];
-        p->f14 = -0x1000;
-        p->f16 = 0;
-        p->f18 = 0;
-        p->f1C++;
-        if (n > 0 && p->f1C >= p->f20)
+        p->positionX = a0->f0->f0[0];
+        p->positionY = a0->f0->f0[1] - (t << 12);
+        p->positionZ = a0->f0->f0[2];
+        p->angleX = -0x1000;
+        p->angleY = 0;
+        p->angleZ = 0;
+        p->elapsedFrames++;
+        if (n > 0 && p->elapsedFrames >= p->durationFrames)
             ret = 1;
     }
     return ret;
 }
 
-int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
+int stepReplayOrbit(Unk8007A260_A *a0, ReplayCameraStepState *state, int n)
 {
     int r = 0;
     int v;
     s32 *p;
 
-    switch (state->f0) {
+    switch (state->phase) {
     case 0:
-        state->f1C = 0;
-        state->f0 = 1;
+        state->elapsedFrames = 0;
+        state->phase = 1;
         if (n > 0) {
-            state->f20 = n;
+            state->durationFrames = n;
         } else {
-            state->f20 = 0x1C2;
+            state->durationFrames = 0x1C2;
         }
         state->f28 = getScaledReplayDeltaLength(a0);
         if (state->f28 <= 0x29FFF) {
@@ -3066,79 +3066,79 @@ int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
         }
         /* fall through */
     case 1:
-        v = state->f20 >> 1;
-        p = &state->f4;
-        offsetAlongReplaySubjectZ(a0, state->f28, -(((state->f1C - v) * 480) / v), p);
-        state->f4 = state->f4 - (a0->fC[0] << 6);
-        state->f8 = state->f8 - (a0->fC[1] << 6);
-        state->fC = state->fC - (a0->fC[2] << 6);
+        v = state->durationFrames >> 1;
+        p = &state->positionX;
+        offsetAlongReplaySubjectZ(a0, state->f28, -(((state->elapsedFrames - v) * 480) / v), p);
+        state->positionX = state->positionX - (a0->fC[0] << 6);
+        state->positionY = state->positionY - (a0->fC[1] << 6);
+        state->positionZ = state->positionZ - (a0->fC[2] << 6);
         aimCameraAtTarget(a0, p, p);
-        state->f1C = state->f1C + 1;
-        if (state->f1C >= state->f20) {
+        state->elapsedFrames = state->elapsedFrames + 1;
+        if (state->elapsedFrames >= state->durationFrames) {
             if (n > 0) {
                 r = 1;
             } else {
-                state->f0 = 0;
+                state->phase = 0;
             }
         }
     }
     return r;
 }
 
-s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplaySweep(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 t, scale, half, x, y;
     SVECTOR rot;
 
-    switch (p->f0) {
+    switch (p->phase) {
     case 0:
-        p->f1C = 0;
-        p->f0 = 1;
+        p->elapsedFrames = 0;
+        p->phase = 1;
         if (n > 0)
-            p->f20 = n;
+            p->durationFrames = n;
         else
-            p->f20 = 320;
-        p->f24 = gameDisplayState->presentationCount & 255;
+            p->durationFrames = 320;
+        p->variantBits = gameDisplayState->presentationCount & 255;
         /* fall through */
     case 1:
-        half = p->f20 >> 1;
-        t = (p->f1C - half) * 4096 / half;
+        half = p->durationFrames >> 1;
+        t = (p->elapsedFrames - half) * 4096 / half;
         scale = 0x4000 - angleSinTable[(AXIS_ABS(t) + 0x1000) & 0x3FFF];
-        scale = scale * ((p->f24 & 3) + 1) + 0x1000;
+        scale = scale * ((p->variantBits & 3) + 1) + 0x1000;
         y = x = 0;
-        if (p->f24 & 0x80) {
+        if (p->variantBits & 0x80) {
             x = t;
-            if (!(p->f24 & 0x40))
+            if (!(p->variantBits & 0x40))
                 x = -x;
         }
-        if (p->f24 & 0x20) {
+        if (p->variantBits & 0x20) {
             y = t;
-            if (!(p->f24 & 0x10))
+            if (!(p->variantBits & 0x10))
                 y = -y;
         }
         rot.vx = x;
         rot.vy = y;
         rot.vz = 0;
-        buildReplaySweepPose(a0, scale, &rot, &p->f4);
-        if (p->f24 & 8) {
-            if (p->f24 & 4)
-                p->f18 = a0->f0->f14;
+        buildReplaySweepPose(a0, scale, &rot, &p->positionX);
+        if (p->variantBits & 8) {
+            if (p->variantBits & 4)
+                p->angleZ = a0->f0->f14;
             else
-                p->f18 = -a0->f0->f14;
+                p->angleZ = -a0->f0->f14;
         }
-        p->f1C++;
-        if (p->f1C >= p->f20) {
+        p->elapsedFrames++;
+        if (p->elapsedFrames >= p->durationFrames) {
             if (n > 0)
                 ret = 1;
             else
-                p->f0 = 0;
+                p->phase = 0;
         }
     }
     return ret;
 }
 
-int stepReplayFrontOrRearView(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
+int stepReplayFrontOrRearView(Unk8007A260_A *a0, ReplayCameraStepState *state, s32 a2)
 {
     s32 *p;
     s32 t;
@@ -3146,22 +3146,22 @@ int stepReplayFrontOrRearView(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
     s32 v;
     int ret;
 
-    v = state->f0;
+    v = state->phase;
     ret = 0;
     if (v != 0) {
         if (v != 1)
             return ret;
     } else {
-        state->f1C = 0;
-        state->f0 = 1;
+        state->elapsedFrames = 0;
+        state->phase = 1;
         if (a2 > 0) {
-            state->f20 = a2;
+            state->durationFrames = a2;
         } else {
-            state->f20 = 0xF0;
+            state->durationFrames = 0xF0;
         }
         state->f28 = getScaledReplayDeltaLength(a0);
         t = *(s32 *)((char *)gameDisplayState + 0x24);
-        state->f24 = t & 0xF;
+        state->variantBits = t & 0xF;
         if (t & 1) {
             if (state->f28 < 0x4000)
                 state->f28 = 0x4000;
@@ -3171,42 +3171,42 @@ int stepReplayFrontOrRearView(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
         }
     }
 
-    if (state->f24 & 1)
+    if (state->variantBits & 1)
         x = -0x80;
     else
         x = 0x80;
-    p = &state->f4;
+    p = &state->positionX;
     offsetAlongReplaySubjectZ(a0, state->f28, -x, p);
-    state->f4 = state->f4 - (a0->fC[0] << 6);
-    state->f8 = state->f8 - (a0->fC[1] << 6);
-    state->fC = state->fC - (a0->fC[2] << 6);
+    state->positionX = state->positionX - (a0->fC[0] << 6);
+    state->positionY = state->positionY - (a0->fC[1] << 6);
+    state->positionZ = state->positionZ - (a0->fC[2] << 6);
     aimCameraAtTarget(a0, p, p);
-    if (state->f24 & 8) {
-        if (state->f24 & 4)
-            state->f18 = a0->f0->f14;
+    if (state->variantBits & 8) {
+        if (state->variantBits & 4)
+            state->angleZ = a0->f0->f14;
         else
-            state->f18 = -a0->f0->f14;
+            state->angleZ = -a0->f0->f14;
     }
-    state->f1C = state->f1C + 1;
+    state->elapsedFrames = state->elapsedFrames + 1;
     if (a2 > 0) {
-        if (!(state->f1C < state->f20))
+        if (!(state->elapsedFrames < state->durationFrames))
             ret = 1;
     }
     return ret;
 }
 
-s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayBankOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 vec[3];
     s32 x, y;
 
-    switch (p->f0) {
+    switch (p->phase) {
     case 0:
-        p->f1C = 0;
-        p->f0 = 1;
-        p->f24 = gameDisplayState->presentationCount & 15;
-        p->f20 = n;
+        p->elapsedFrames = 0;
+        p->phase = 1;
+        p->variantBits = gameDisplayState->presentationCount & 15;
+        p->durationFrames = n;
         p->f28 = 0;
         /* fall through */
     case 1:
@@ -3218,42 +3218,42 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         vec[2] = -0x50000;
         vec[0] = x;
         vec[1] = y;
-        buildReplayTargetOffsetPose(a0, vec, &p->f4);
-        if (p->f24 & 8) {
-            if (p->f24 & 4)
-                p->f18 = a0->f0->f14;
+        buildReplayTargetOffsetPose(a0, vec, &p->positionX);
+        if (p->variantBits & 8) {
+            if (p->variantBits & 4)
+                p->angleZ = a0->f0->f14;
             else
-                p->f18 = -a0->f0->f14;
+                p->angleZ = -a0->f0->f14;
         }
-        p->f1C++;
-        if (n && p->f1C >= p->f20)
+        p->elapsedFrames++;
+        if (n && p->elapsedFrames >= p->durationFrames)
             ret = 1;
     }
     return ret;
 }
 
-s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
 {
     s32 ret = 0;
     s32 t, x, z;
     s32 vec[3];
 
-    switch (p->f0) {
+    switch (p->phase) {
     case 0:
-        p->f1C = 0;
-        p->f0 = 1;
-        p->f24 = gameDisplayState->presentationCount & 15;
+        p->elapsedFrames = 0;
+        p->phase = 1;
+        p->variantBits = gameDisplayState->presentationCount & 15;
         if (n > 0)
-            p->f20 = n;
+            p->durationFrames = n;
         else
-            p->f20 = 60;
+            p->durationFrames = 60;
     case 1:
-        t = 0x1000 - (p->f1C << 12) / p->f20;
+        t = 0x1000 - (p->elapsedFrames << 12) / p->durationFrames;
         z = -0x50000;
         t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
         x = 0;
-        if (p->f24 & 2) {
-            if (p->f24 & 1)
+        if (p->variantBits & 2) {
+            if (p->variantBits & 1)
                 x = (t * 15 << 15) >> 12;
             else
                 x = -(t * 15 << 15) >> 12;
@@ -3261,16 +3261,16 @@ s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         vec[0] = x;
         vec[1] = z >> 2;
         vec[2] = z;
-        buildReplayTargetOffsetPose(a0, vec, &p->f4);
-        if (p->f24 & 8) {
-            if (p->f24 & 4)
-                p->f18 = a0->f0->f14;
+        buildReplayTargetOffsetPose(a0, vec, &p->positionX);
+        if (p->variantBits & 8) {
+            if (p->variantBits & 4)
+                p->angleZ = a0->f0->f14;
             else
-                p->f18 = -a0->f0->f14;
+                p->angleZ = -a0->f0->f14;
         }
-        if (p->f1C < p->f20)
-            p->f1C++;
-        if (n > 0 && p->f1C >= p->f20)
+        if (p->elapsedFrames < p->durationFrames)
+            p->elapsedFrames++;
+        if (n > 0 && p->elapsedFrames >= p->durationFrames)
             ret = 1;
     }
     return ret;
@@ -3420,7 +3420,7 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
         arg0->fCC = 1;
     case 1:
         mode = selectedReplayMode;
-        done = mode->step(&args, (Unk8007A260 *)&arg0->f160, lesser(mode->limit, in->time));
+        done = mode->step(&args, (ReplayCameraStepState *)&arg0->f160, lesser(mode->limit, in->time));
         if (selectedReplayMode->kind == 1) {
             smoothReplayPose(&arg0->f164, &arg0->fF4);
             arg0->sourcePose = &arg0->fF4;
@@ -4854,7 +4854,7 @@ struct ObjectPoseMessage {
 
 void queueReplayObjectPose(s32 op, s32 slot, s32 *pose)
 {
-    Unk80071770 *src = (Unk80071770 *)pose;
+    ObjectPose *src = (ObjectPose *)pose;
     struct ObjectPoseMessage *h = (struct ObjectPoseMessage *)reserveObjectMessage(4);
     s32 ax, ay, az;
     s32 px, py, pz;
@@ -4866,12 +4866,12 @@ void queueReplayObjectPose(s32 op, s32 slot, s32 *pose)
     h->op = 0;
     h->slot = slot;
 
-    ax = src->f10.vx >> 2;
-    ay = src->f10.vy >> 2;
-    az = src->f10.vz >> 2;
-    px = src->f0.vx >> 12;
-    py = src->f0.vy >> 12;
-    pz = src->f0.vz >> 12;
+    ax = src->rotation.vx >> 2;
+    ay = src->rotation.vy >> 2;
+    az = src->rotation.vz >> 2;
+    px = src->position.vx >> 12;
+    py = src->position.vy >> 12;
+    pz = src->position.vz >> 12;
 
     h->x.angle = ax;
     h->x.position = px;
@@ -4913,7 +4913,7 @@ void queueReplayParticleMessage(int op, void *slot, int first, int second, int k
     switch (op) {
     case 0: {
         ParticleLaunch *h;
-        Unk80071770 *src;
+        ObjectPose *src;
         s32 ax, ay, az;
         VECTOR *vel;
         s32 x, y, z;
@@ -4933,13 +4933,13 @@ void queueReplayParticleMessage(int op, void *slot, int first, int second, int k
         h->vy = y;
         h->vz = z;
 
-        src = (Unk80071770 *)first;
-        x = src->f0.vx >> 12;
-        y = src->f0.vy >> 12;
-        z = src->f0.vz >> 12;
-        ax = src->f10.vx >> 2;
-        ay = src->f10.vy >> 2;
-        az = src->f10.vz >> 2;
+        src = (ObjectPose *)first;
+        x = src->position.vx >> 12;
+        y = src->position.vy >> 12;
+        z = src->position.vz >> 12;
+        ax = src->rotation.vx >> 2;
+        ay = src->rotation.vy >> 2;
+        az = src->rotation.vz >> 2;
 
         h->x.angle = ax;
         h->x.position = x;
@@ -4961,7 +4961,7 @@ void queueReplayParticleMessage(int op, void *slot, int first, int second, int k
     }
     case 2: {
         ParticleUpdate *h;
-        Unk80071770 *src;
+        ObjectPose *src;
         s32 ax, ay, az;
         s32 px, py, pz;
 
@@ -4972,13 +4972,13 @@ void queueReplayParticleMessage(int op, void *slot, int first, int second, int k
         h->slot = (u32)slot;
         h->param = first;
 
-        src = (Unk80071770 *)second;
-        ax = src->f10.vx >> 2;
-        ay = src->f10.vy >> 2;
-        az = src->f10.vz >> 2;
-        px = src->f0.vx >> 12;
-        py = src->f0.vy >> 12;
-        pz = src->f0.vz >> 12;
+        src = (ObjectPose *)second;
+        ax = src->rotation.vx >> 2;
+        ay = src->rotation.vy >> 2;
+        az = src->rotation.vz >> 2;
+        px = src->position.vx >> 12;
+        py = src->position.vy >> 12;
+        pz = src->position.vz >> 12;
 
         h->x.angle = ax;
         h->x.position = px;
@@ -5171,11 +5171,11 @@ void applyReplayParticleMessage(int *message, char *records)
 {
     struct ReplayAxis *axis = (struct ReplayAxis *)message;
     s16 *half = (s16 *)message;
-    Unk80071770 particlePose;
+    ObjectPose particlePose;
     VECTOR velocity;
     s16 rx, ry, rz;
     s32 mx, my, mz;
-    Unk80071770 pose;
+    ObjectPose pose;
 
     switch ((int)((u32)message[0] >> 7) & 3) {
     case 0:
@@ -5191,12 +5191,12 @@ void applyReplayParticleMessage(int *message, char *records)
         rx = axis[2].angle * 4;
         ry = axis[3].angle * 4;
         rz = axis[4].angle * 4;
-        particlePose.f0.vx = mx;
-        particlePose.f0.vy = my;
-        particlePose.f0.vz = mz;
-        particlePose.f10.vx = rx;
-        particlePose.f10.vy = ry;
-        particlePose.f10.vz = rz;
+        particlePose.position.vx = mx;
+        particlePose.position.vy = my;
+        particlePose.position.vz = mz;
+        particlePose.rotation.vx = rx;
+        particlePose.rotation.vy = ry;
+        particlePose.rotation.vz = rz;
         launchReplayGunShot(((u32)message[0] >> 9) & 0x7F, &particlePose, &velocity, message[5]);
         break;
     case 1:
@@ -5214,12 +5214,12 @@ void applyReplayParticleMessage(int *message, char *records)
         rx = mx * 4;
         ry = my * 4;
         rz = mz * 4;
-        pose.f0.vx = px;
-        pose.f0.vy = py;
-        pose.f0.vz = pz;
-        pose.f10.vx = rx;
-        pose.f10.vy = ry;
-        pose.f10.vz = rz;
+        pose.position.vx = px;
+        pose.position.vy = py;
+        pose.position.vz = pz;
+        pose.rotation.vx = rx;
+        pose.rotation.vy = ry;
+        pose.rotation.vz = rz;
         setPlaybackProjectilePose(((u32)message[0] >> 9) & 0x7F, (u16)half[1], &pose);
         break;
     }

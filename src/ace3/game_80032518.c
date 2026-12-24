@@ -2179,7 +2179,7 @@ static s32 missionBlendTick;
 static s32 displayMessageFrame;
 u8 missionBlendStarted;
 u8 transitionBlendStep;
-void resetPlayerFlightAtPose(Unk80071770 *);
+void resetPlayerFlightAtPose(ObjectPose *);
 void updateMissionEvents(void);
 void setZeroGravityFlightControl(void);
 void setZeroGravityTransitionControl(void);
@@ -2195,7 +2195,7 @@ s32 updateMissionScene(void)
     s32 ret = 0;
     s32 mode;
     s32 n;
-    Unk80071770 pose;
+    ObjectPose pose;
 
     updateMissionEvents();
     mode = stageScene->sceneState;
@@ -2411,20 +2411,20 @@ s32 updateMissionScene(void)
         if (stageScene->sceneTicks == 0) {
             transitionBlendStep = 0;
             if (gameDisplayState->missionSlot == 6) {
-                pose.f0.vx = 0xC7C00000;
-                pose.f0.vy = 0xFF448000;
-                pose.f0.vz = 0xD7C00000;
-                pose.f10.vx = 0;
-                pose.f10.vy = -0x2000;
-                pose.f10.vz = 0;
+                pose.position.vx = 0xC7C00000;
+                pose.position.vy = 0xFF448000;
+                pose.position.vz = 0xD7C00000;
+                pose.rotation.vx = 0;
+                pose.rotation.vy = -0x2000;
+                pose.rotation.vz = 0;
                 resetPlayerFlightAtPose(&pose);
             } else if (gameDisplayState->missionSlot == 9) {
-                pose.f0.vx = 0;
-                pose.f0.vy = 0xFE2B4000;
-                pose.f0.vz = 0;
-                pose.f10.vx = 0;
-                pose.f10.vy = 0;
-                pose.f10.vz = 0;
+                pose.position.vx = 0;
+                pose.position.vy = 0xFE2B4000;
+                pose.position.vz = 0;
+                pose.rotation.vx = 0;
+                pose.rotation.vy = 0;
+                pose.rotation.vz = 0;
                 resetPlayerFlightAtPose(&pose);
             }
             setNeutralOrLevelFlightControl(0);
@@ -2895,7 +2895,7 @@ void restoreSceneAfterMovie(int arg0)
                 Unk800BCE4C *q = sceneObjectSlots[i];
                 q->flags = temp[0];
                 if (i == 0) {
-                    resetPlayerFlightAtPose((Unk80071770 *)&q->position);
+                    resetPlayerFlightAtPose((ObjectPose *)&q->position);
                 }
             }
         }
@@ -3061,17 +3061,17 @@ void *readSlotPose(void *command)
 
 void *readMovieEffectCommand(void *p)
 {
-    Unk80071770 loc;
+    ObjectPose loc;
     unsigned int *wp = (unsigned int *)p;
     unsigned short *hp = (unsigned short *)p;
     unsigned int w;
 
-    loc.f0.vx = wp[3] << 12;
-    loc.f0.vy = wp[4] << 12;
-    loc.f0.vz = wp[5] << 12;
-    loc.f10.vx = hp[2];
-    loc.f10.vy = hp[3];
-    loc.f10.vz = hp[4];
+    loc.position.vx = wp[3] << 12;
+    loc.position.vy = wp[4] << 12;
+    loc.position.vz = wp[5] << 12;
+    loc.rotation.vx = hp[2];
+    loc.rotation.vy = hp[3];
+    loc.rotation.vz = hp[4];
 
     w = wp[0];
     if (((w >> 8) & 7) == 0) {

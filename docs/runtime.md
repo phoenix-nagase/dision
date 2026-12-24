@@ -7310,3 +7310,47 @@ replay file. The three bytes starting at +0x3A9 hold `gunId`,
 In `screenEffectFlags` at +0x3AE, masks 1 and 2 enable frame strips and
 green noise. Switching noise off sets mask 4. The next call clears it
 and sets bit 0 in `StageEffects.effectFlags`.
+
+## Mission results and account progress
+
+The block at display offset +0x95C holds the selected save slot and
+mission results. The results screen shows the highlighted mission's
+last debrief event count and cumulative player crash count. A tally
+replaces the event count and adds to the crash count. The save
+holds one unsigned byte per mission for each count. The account holds
+the two totals as signed halfwords. The save also holds the accumulated
+mission time in frames, which the screen displays at 30 frames per second.
+
+The same screen counts stage entry and option flags equal to 1 across
+64 and 16 bytes. The account packs eight flags per byte. It also packs
+four picture statuses per byte for 180 pictures. The viewer uses a
+separate list index to resume after a stream.
+
+## Object poses and replay camera steps
+
+`ObjectPose` holds a 24-byte pose. The position starts at byte 0 and
+the rotation at byte 16. The delayed follower copies both from the same
+history slot before replacing that slot with the lead object's current pose.
+Replay particle messages pack each position component with its angle.
+Playback multiplies the signed position by 4096 and the angle by four.
+
+In camera mode 0x200 the replay step receives a pointer to its 44-byte
+state (`ReplayCameraStepState`) at camera offset 0x160. Within the state, X, Y
+and Z occupy offsets 4, 8 and 12. The three angles start at 0x14.
+The caller reads the resulting `CamPose` at camera offset 0x164 and
+smooths it for kind 1. The fixed pose starts counting on the next call.
+Fixed-position tracking aims and counts on the first call.
+
+## Pad dispatch and boot voice state
+
+The serial driver resets the port budget before dispatch. The resident
+port code accepts a new total through 60. At the first port, a separate
+enable flag calls hook 1 and then hook 2 before the command preparation
+check. The hooks run in that order even though hook 2 occupies the lower
+address.
+
+The boot sound driver uses multiple views of the same voice state.
+Program selection starts at +1 and pitch selection at +7. The sequence
+number at +0x14 is a signed halfword. The voice index at +0x18 selects
+a channel for immediate key off. A separate flag skips the silent voice
+cleanup pass that intersects 15 masks of zero envelope readings.

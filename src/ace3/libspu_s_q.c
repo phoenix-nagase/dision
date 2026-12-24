@@ -9,7 +9,7 @@
 
 void _SpuDataCallback(DmaHandler);
 extern int spuDmaEvent;
-extern volatile int D_800B4800;   /* _spu_IRQCallback */
+extern volatile int spuIrqCallback;   /* _spu_IRQCallback */
 extern int spuStarted;   /* _spu_isCalled */
 extern SpuTransferCallbackProc volatile spuTransferCallback;
 
@@ -19,7 +19,7 @@ void SpuQuit(void) {
         spuStarted = 0;
         EnterCriticalSection();
         spuTransferCallback = 0;
-        D_800B4800 = 0;
+        spuIrqCallback = 0;
         _SpuDataCallback(0);
         CloseEvent(spuDmaEvent);
         DisableEvent(spuDmaEvent);

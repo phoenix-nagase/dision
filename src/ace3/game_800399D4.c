@@ -3557,21 +3557,21 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
 
     view = arg0->chaseView;
     e = sceneObjectSlots[0];
-    v.vx = (view->pose.f0.vx - stageScene->activeCamera->positionX) >> 12;
-    v.vy = (view->pose.f0.vy - stageScene->activeCamera->positionY) >> 12;
-    v.vz = (view->pose.f0.vz - stageScene->activeCamera->positionZ) >> 12;
+    v.vx = (view->pose.position.vx - stageScene->activeCamera->positionX) >> 12;
+    v.vy = (view->pose.position.vy - stageScene->activeCamera->positionY) >> 12;
+    v.vz = (view->pose.position.vz - stageScene->activeCamera->positionZ) >> 12;
     if (gameDisplayState->missionSlot == 0x19) {
-        v.vx += rsin(view->pose.f10.vy) >> 3;
-        v.vz += rcos(view->pose.f10.vy) >> 3;
+        v.vx += rsin(view->pose.rotation.vy) >> 3;
+        v.vz += rcos(view->pose.rotation.vy) >> 3;
     } else {
-        v.vx += rsin(view->pose.f10.vy) >> 8;
-        v.vz += rcos(view->pose.f10.vy) >> 8;
+        v.vx += rsin(view->pose.rotation.vy) >> 8;
+        v.vz += rcos(view->pose.rotation.vy) >> 8;
     }
     ApplyMatrixLV(&stageScene->f4C, &v, &out);
     m.t[0] = out.vx;
     m.t[1] = out.vy;
     m.t[2] = out.vz;
-    buildYxzRotationQ12(&view->pose.f10, &m);
+    buildYxzRotationQ12(&view->pose.rotation, &m);
     SetMulMatrix(&stageScene->f4C, &m);
     SetTransMatrix(&m);
     for (i = 0; i < 0x10; i++) {
@@ -3612,11 +3612,11 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     }
     /* The moving cross uses the player offset transformed here. The
      * direction cues below use the stored relative pose. */
-    ang = view->pose.f10;
+    ang = view->pose.rotation;
     ang.vy = 0x4000 - ang.vy;
-    v.vx = (sceneObjectSlots[0]->position.vx - view->pose.f0.vx) >> 12;
-    v.vy = (sceneObjectSlots[0]->position.vy - view->pose.f0.vy) >> 12;
-    v.vz = (sceneObjectSlots[0]->position.vz - view->pose.f0.vz) >> 12;
+    v.vx = (sceneObjectSlots[0]->position.vx - view->pose.position.vx) >> 12;
+    v.vy = (sceneObjectSlots[0]->position.vy - view->pose.position.vy) >> 12;
+    v.vz = (sceneObjectSlots[0]->position.vz - view->pose.position.vz) >> 12;
     buildYxzRotationQ12(&ang, &m);
     ApplyMatrixLV(&m, &v, &out);
     t = (angleAtan2(view->delta.pos.vx >> 12, -view->delta.pos.vz >> 12) * 2 +

@@ -41,7 +41,7 @@ int PadEnableCom(int mask)
     return old;
 }
 
-extern int padCurrentPort, padSerialStep, D_80194EF0;
+extern int padCurrentPort, padSerialStep, padPortBudgetUsed;
 extern volatile PadSerial *padSerialRegs;
 extern void (*padSerialResultHook)(int);
 int _padInitSioMode(PadPort *);
@@ -87,7 +87,7 @@ int handlePadVsync(void)
         padCurrentPort = padFirstPort;
         if (!_padInitSioMode(&padPorts[padCurrentPort]))
             padSerialResultHook(0xFFFF);
-        D_80194EF0 = 0;
+        padPortBudgetUsed = 0;
         while (padCurrentPort <= padLastPort)
             dispatchPadSerialStep(&padPorts[padCurrentPort]);
         padSerialRegs->baud = 0x88;

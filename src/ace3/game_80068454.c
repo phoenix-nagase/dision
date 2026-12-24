@@ -1300,7 +1300,7 @@ void updateWeaponProjectiles(void)
 }
 
 /* Reserve the first clear bit immediately. launchQueuedGunShots drains the queue later. */
-s32 queueParticle(s32 flags, Unk80071770 *owner, void *velocity)
+s32 queueParticle(s32 flags, ObjectPose *owner, void *velocity)
 {
     u32 *word;
     u32 mask;
@@ -1332,7 +1332,7 @@ s32 queueParticle(s32 flags, Unk80071770 *owner, void *velocity)
     return 1;
 }
 
-s32 queueParticleKind(s32 flags, Unk80071770 *owner, void *velocity, s32 kind)
+s32 queueParticleKind(s32 flags, ObjectPose *owner, void *velocity, s32 kind)
 {
     u32 *word;
     u32 mask;
@@ -1386,10 +1386,10 @@ void launchQueuedGunShots(void)
     MATRIX m;
     Angles3 sv0;
     Angles3 sv1;
-    Unk80071770 pose;
+    ObjectPose pose;
     s32 i;
     Unk800BD080_15D0 *p;
-    Unk80071770 *owner;
+    ObjectPose *owner;
     s32 rx;
     s32 ry;
     s32 rz;
@@ -1403,9 +1403,9 @@ void launchQueuedGunShots(void)
         owner = req->owner;
         p = &particlePools->f15D0[req->slot];
         p->ownerFlags = req->ownerFlags;
-        x = owner->f10.vx;
-        y = owner->f10.vy;
-        z = owner->f10.vz;
+        x = owner->rotation.vx;
+        y = owner->rotation.vy;
+        z = owner->rotation.vz;
         sv0.vx = x;
         sv0.vy = y;
         sv0.vz = z;
@@ -1491,9 +1491,9 @@ void launchQueuedGunShots(void)
         p->velocity.vx = (out0.vx << 7) + req->velocity->vx + rx;
         p->velocity.vy = (out0.vy << 7) + req->velocity->vy + ry;
         p->velocity.vz = (out0.vz << 7) + req->velocity->vz + rz;
-        x = owner->f0.vx - p->velocity.vx;
-        y = owner->f0.vy - p->velocity.vy;
-        z = owner->f0.vz - p->velocity.vz;
+        x = owner->position.vx - p->velocity.vx;
+        y = owner->position.vy - p->velocity.vy;
+        z = owner->position.vz - p->velocity.vz;
         p->start.vx = x;
         p->start.vy = y;
         p->start.vz = z;
@@ -1501,12 +1501,12 @@ void launchQueuedGunShots(void)
         p->end.vy = y + (out1.vy << 8);
         p->end.vz = z + (out1.vz << 8);
         if (p->ownerFlags & 0x2000) {
-            pose.f0.vx = p->start.vx;
-            pose.f0.vy = p->start.vy;
-            pose.f0.vz = p->start.vz;
-            pose.f10.vx = owner->f10.vx;
-            pose.f10.vy = owner->f10.vy;
-            pose.f10.vz = owner->f10.vz;
+            pose.position.vx = p->start.vx;
+            pose.position.vy = p->start.vy;
+            pose.position.vz = p->start.vz;
+            pose.rotation.vx = owner->rotation.vx;
+            pose.rotation.vy = owner->rotation.vy;
+            pose.rotation.vz = owner->rotation.vz;
             recordReplayShotLaunch((void *)(s32)req->slot, (int)&pose, (int)&p->velocity, req->kind);
         }
     }
@@ -2197,7 +2197,7 @@ u_long *drawGunShots(u_long *ot, u_long *prim)
     return drawGun6TracerQuads(buf6, ot, (POLY_FT4 *)r);
 }
 
-void setPlaybackProjectilePose(int index, int flags, Unk80071770 *pose)
+void setPlaybackProjectilePose(int index, int flags, ObjectPose *pose)
 {
     Unk800BD080_C8 *slot = particlePools->fC8;
 
@@ -2206,12 +2206,12 @@ void setPlaybackProjectilePose(int index, int flags, Unk80071770 *pose)
     particlePools->f1548 |= 1U << index;
     slot->modelSelector = flags;
     slot->renderFlags = flags >> 8;
-    slot->positionX = pose->f0.vx;
-    slot->positionY = pose->f0.vy;
-    slot->positionZ = pose->f0.vz;
-    slot->pitch = pose->f10.vx;
-    slot->yaw = pose->f10.vy;
-    slot->roll = pose->f10.vz;
+    slot->positionX = pose->position.vx;
+    slot->positionY = pose->position.vy;
+    slot->positionZ = pose->position.vz;
+    slot->pitch = pose->rotation.vx;
+    slot->yaw = pose->rotation.vy;
+    slot->roll = pose->rotation.vz;
 }
 
 void clearPlaybackProjectile(int index)
@@ -2224,7 +2224,7 @@ void clearPlaybackProjectile(int index)
    out along the facing that follows pos, by a length that depends on the
    kind) and stores the velocity. An unknown kind leaves the offset vector
    unset, as retail does. */
-void launchReplayGunShot(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
+void launchReplayGunShot(int slot, ObjectPose *pose, VECTOR *velocity, int kind)
 {
     MATRIX m;
     VECTOR out;
@@ -2235,7 +2235,7 @@ void launchReplayGunShot(int slot, Unk80071770 *pose, VECTOR *velocity, int kind
     mask = particlePools->f33D0;
     mask += slot >> 5;
     *mask |= 1 << (slot & 0x1F);
-    buildYxzRotationQ12(&pose->f10, &m);
+    buildYxzRotationQ12(&pose->rotation, &m);
     gte_SetRotMatrix(&m);
     e = &particlePools->f15D0[slot];
     switch (kind) {
@@ -2285,9 +2285,9 @@ void launchReplayGunShot(int slot, Unk80071770 *pose, VECTOR *velocity, int kind
     gte_ldv0(&sv);
     gte_rtv0();
     gte_stlvnl(&out);
-    e->start.vx = pose->f0.vx;
-    e->start.vy = pose->f0.vy;
-    e->start.vz = pose->f0.vz;
+    e->start.vx = pose->position.vx;
+    e->start.vy = pose->position.vy;
+    e->start.vz = pose->position.vz;
     e->end.vx = e->start.vx + (out.vx << 8);
     e->end.vy = e->start.vy + (out.vy << 8);
     e->end.vz = e->start.vz + (out.vz << 8);

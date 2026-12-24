@@ -10,7 +10,7 @@ extern struct {
 extern struct {
     s8 programIndex;
     u8 pad[4], tone;
-} D_801CEBDF;
+} bootPitchSelection;
 
 extern u16 soundSemitones[12], soundFineSteps[128];
 u16 SsPitchFromNote(short, short, u8, u8);
@@ -22,7 +22,7 @@ u16 note2pitch(void)
 
 u16 note2pitch2(u16 note, u16 fine)
 {
-    short index = D_801CEBDF.programIndex * 16 + (s8)D_801CEBDF.tone;
+    short index = bootPitchSelection.programIndex * 16 + (s8)bootPitchSelection.tone;
     u8 *tone = (u8 *)(index * 32 + (unsigned long)selectedTones);
     return SsPitchFromNote(note, fine, tone[4], tone[5]);
 }

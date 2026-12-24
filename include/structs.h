@@ -195,30 +195,30 @@ typedef struct {
 /* The part at 0x95C of what 0x800BCE60 points to. */
 typedef struct {
     u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 selectedSaveSlot;
+    u8 pictureListIndex;
+    u8 recordConfirmed;
     char pad4[4];
-    s32 f8;
+    s32 reopenFlags;
     s32 saveId;
-    s32 f10;
+    s32 menuModeFlags;
     char pad14[1];
     u8 f15;
     char pad16[2];
-    u8 f18[0x40];
-    u8 f58[0x10];
+    u8 stageEntryFlags[0x40];
+    u8 stageOptionFlags[0x10];
     u16 bestFrames[4][60];
     u16 lastFrames[60];
     u8 bestRank[4][60];
     u8 lastRank[60];
     u8 detailStatus[80]; /* Two bits per entry on the card. */
-    u8 f43C[0xB4];
-    s32 f4F0[0x3C];
-    s32 f5E0[0x3C];
-    s32 f6D0;
-    s32 f6D4;
-    s32 f6D8;
-} Unk800BCE60_95C;
+    u8 pictureStatus[0xB4];
+    s32 lastDebriefEventCount[0x3C];
+    s32 missionCrashes[0x3C];
+    s32 totalMissionFrames;
+    s32 totalDebriefEvents;
+    s32 totalCrashes;
+} MenuRecordBlock;
 
 /* One decoded controller slot, including the actuator bytes bound to the SDK. */
 typedef struct {
@@ -338,7 +338,7 @@ typedef struct {
     u16 f958;
     u8 f95A;
     char pad95B;
-    Unk800BCE60_95C f95C;
+    MenuRecordBlock menuRecordBlock;
     s32 stageIndex;
     s32 stageCountA;
     s32 secondaryRecordCount;
@@ -371,15 +371,15 @@ _Static_assert(__builtin_offsetof(GameDisplayState, input.axis[4]) == 0x14C, "ca
 _Static_assert(__builtin_offsetof(GameDisplayState, input.axis[5]) == 0x150, "camera yaw");
 _Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3B8, "mission result");
 _Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x948, "player name");
-_Static_assert(__builtin_offsetof(GameDisplayState, f95C.saveId) == 0x968, "save identifier");
-_Static_assert(__builtin_offsetof(GameDisplayState, f95C) == 0x95C, "menu record block");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestFrames[3]) == 0x1D0, "fourth time row");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastFrames) == 0x248, "last times");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestRank) == 0x2C0, "best ranks");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastRank) == 0x3B0, "last ranks");
-_Static_assert(__builtin_offsetof(GameDisplayState, f95C.detailStatus) == 0xD48, "detail status in game state");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, detailStatus) == 0x3EC, "detail status");
-_Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.saveId) == 0x968, "save identifier");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock) == 0x95C, "menu record block");
+_Static_assert(__builtin_offsetof(MenuRecordBlock, bestFrames[3]) == 0x1D0, "fourth time row");
+_Static_assert(__builtin_offsetof(MenuRecordBlock, lastFrames) == 0x248, "last times");
+_Static_assert(__builtin_offsetof(MenuRecordBlock, bestRank) == 0x2C0, "best ranks");
+_Static_assert(__builtin_offsetof(MenuRecordBlock, lastRank) == 0x3B0, "last ranks");
+_Static_assert(__builtin_offsetof(GameDisplayState, menuRecordBlock.detailStatus) == 0xD48, "detail status in game state");
+_Static_assert(__builtin_offsetof(MenuRecordBlock, detailStatus) == 0x3EC, "detail status");
+_Static_assert(__builtin_offsetof(MenuRecordBlock, pictureStatus) == 0x43C, "save bytes");
 #endif
 
 /* What the game program's 0x800BCE48 and 0x800BCE50 point to. */

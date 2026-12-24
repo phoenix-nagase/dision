@@ -35,7 +35,7 @@ extern int spuAddressUnitBytes;
 extern int spuAddressMask;
 extern int spuTransferComplete;
 extern SpuTransferCallbackProc volatile spuTransferCallback;
-extern volatile int D_80194914;
+extern volatile int spuIrqCallback;
 extern unsigned short spuInitBlock[];
 extern volatile unsigned short spuRequests[10];
 extern int spuDmaReading;
@@ -124,7 +124,7 @@ int _spu_init(int hot)
     spuTransferComplete = 1;
     spuRegs[0xD5] = 0xC000;
     spuTransferCallback = 0;
-    D_80194914 = 0;
+    spuIrqCallback = 0;
     return 0;
 }
 

@@ -1493,7 +1493,7 @@ void resetMenuRecords(void)
     for (i = 79, p = base + i; i >= 0; i--, p--)
         p[0x3EC] = 0;
     for (i = 0; i < 60; i++) {
-        Unk800BCE60_95C *q = (Unk800BCE60_95C *)base;
+        MenuRecordBlock *q = (MenuRecordBlock *)base;
 
         q->bestRank[3][i] = 0;
         q->bestRank[2][i] = 0;
@@ -1505,12 +1505,12 @@ void resetMenuRecords(void)
         q->bestFrames[1][i] = 0xD2F0;
         q->bestFrames[0][i] = 0xD2F0;
         q->lastFrames[i] = 0xD2F0;
-        q->f4F0[i] = 0;
-        q->f5E0[i] = 0;
+        q->lastDebriefEventCount[i] = 0;
+        q->missionCrashes[i] = 0;
     }
-    ((Unk800BCE60_95C *)base)->f6D0 = 0;
-    ((Unk800BCE60_95C *)base)->f6D4 = 0;
-    ((Unk800BCE60_95C *)base)->f6D8 = 0;
+    ((MenuRecordBlock *)base)->totalMissionFrames = 0;
+    ((MenuRecordBlock *)base)->totalDebriefEvents = 0;
+    ((MenuRecordBlock *)base)->totalCrashes = 0;
 }
 
 void initMenuAudio(void)
@@ -2313,7 +2313,7 @@ void drawIntroMenuOptions(void)
 set:
     a = 1;
 done:
-    b = gameDisplayState->f95C.f8 & 1;
+    b = gameDisplayState->menuRecordBlock.reopenFlags & 1;
     selectMenuFont(4);
     setMenuTextBlendMode(2);
     setMenuTextReveal(1, 0x1E, 0x28);

@@ -3169,7 +3169,7 @@ void initResultsList(void)
 {
     int i;
     int *r;
-    Unk800BCE60_95C *records = &((GameDisplayState *)gameDisplayState)->f95C;
+    MenuRecordBlock *records = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
 
     r = (int *)relocateOffsetList((void *)(menuGraphics[10] = displayScene->f60));
     uploadMenuTimBundle(r[1]);
@@ -3179,7 +3179,7 @@ void initResultsList(void)
     resultsList = (Ovl2List *)allocResidentBytes(sizeof(Ovl2List));
     resultsList->f3C = 0;
     for (i = 0; i < 0x3B; i++) {
-        if (((GameDisplayState *)gameDisplayState)->f95C.lastRank[i] != 0) {
+        if (((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[i] != 0) {
             resultsList->f0[resultsList->f3C] = i;
             resultsList->f3C++;
         }
@@ -3188,13 +3188,13 @@ void initResultsList(void)
     resultsList->f3C++;
     resultsList->f3D = 0;
     for (i = 0; i < 0x40; i++) {
-        if (records->f18[i] == 1) {
+        if (records->stageEntryFlags[i] == 1) {
             resultsList->f3D++;
         }
     }
     resultsList->f3E = 0;
     for (i = 0; i < 0x10; i++) {
-        if (records->f58[i] == 1) {
+        if (records->stageOptionFlags[i] == 1) {
             resultsList->f3E++;
         }
     }
@@ -3205,20 +3205,20 @@ void initResultsList(void)
     resetDrawSlotOffset(2, 0x12);
     setActiveDrawSlotMask(2, 0x60000);
 
-    OVL2_F5C[0x32] = ((GameDisplayState *)gameDisplayState)->f95C.lastRank[resultsList->f0[resultsList->f3F]];
+    OVL2_F5C[0x32] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[resultsList->f0[resultsList->f3F]];
     ((MenuDrawSelection *)menuGridState[0x17])->f33 = (u8)((GameDisplayState *)gameDisplayState)->difficulty;
-    ((MenuDrawSelection *)menuGridState[0x17])->f35[0] = ((GameDisplayState *)gameDisplayState)->f95C.f1;
+    ((MenuDrawSelection *)menuGridState[0x17])->f35[0] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.selectedSaveSlot;
 }
 
 void stepResultsList(void)
 {
-    Unk800BCE60_95C *r;
+    MenuRecordBlock *r;
     int code;
     int k;
     int m;
     int t;
 
-    r = (Unk800BCE60_95C *)(gameDisplayState + 0x95C);
+    r = (MenuRecordBlock *)(gameDisplayState + 0x95C);
     code = selectMenuStageGroup(resultsList->f0[resultsList->f3F]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
@@ -3246,9 +3246,9 @@ void stepResultsList(void)
     selectOverlayFont(3);
     setOverlayTextBlend(2);
     setOverlayTextPosition(0xB4, 0x6E);
-    printOverlayQuadText("%d\n", r->f6D4);
+    printOverlayQuadText("%d\n", r->totalDebriefEvents);
     setOverlayTextPosition(0xB4, 0x80);
-    printOverlayQuadText("%d\n", r->f6D8);
+    printOverlayQuadText("%d\n", r->totalCrashes);
     setOverlayTextPosition(0xB4, 0x93);
     printOverlayQuadText("%d/%d\n", resultsList->f3D, 0x14);
     setOverlayTextPosition(0xB4, 0xA7);
@@ -3262,13 +3262,13 @@ void stepResultsList(void)
     t = r->lastFrames[resultsList->f0[resultsList->f3F]];
     printZeroFilledOverlayQuadText("%2d:%2d.%2d\n", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     setOverlayTextPosition(0xAF, 0x11A);
-    printOverlayQuadText("%d\n", r->f4F0[resultsList->f0[resultsList->f3F]]);
+    printOverlayQuadText("%d\n", r->lastDebriefEventCount[resultsList->f0[resultsList->f3F]]);
     setOverlayTextPosition(0xAF, 0x12F);
-    printOverlayQuadText("%d\n", r->f5E0[resultsList->f0[resultsList->f3F]]);
+    printOverlayQuadText("%d\n", r->missionCrashes[resultsList->f0[resultsList->f3F]]);
     selectOverlayFont(8);
     setOverlayTextBlend(2);
     setOverlayTextPosition(0x91, 0x167);
-    t = r->f6D0;
+    t = r->totalMissionFrames;
     if (t < 0) {
         t = 0;
     }
@@ -3278,7 +3278,7 @@ void stepResultsList(void)
     printZeroFilledOverlayQuadText("%3d:%2d:%2d", t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
     OVL2_F5C[0x32] = r->lastRank[resultsList->f0[resultsList->f3F]];
     OVL2_F5C[0x33] = ((GameDisplayState *)gameDisplayState)->difficulty;
-    OVL2_F5C[0x35] = r->f1;
+    OVL2_F5C[0x35] = r->selectedSaveSlot;
     m = (resultsList->f3F < resultsList->f3C - 1) << 1;
     if (resultsList->f3F != 0) {
         m |= 1;
@@ -5624,7 +5624,7 @@ void copyPlayerNameToMenuWorkingAccount(void)
 void packAccountRecord(void)
 {
     Ovl2McFull *m;
-    Unk800BCE60_95C *r;
+    MenuRecordBlock *r;
     Ovl2RecSlot *d;
     int i;
     int j;
@@ -5632,8 +5632,8 @@ void packAccountRecord(void)
     u8 *p;
 
     m = (Ovl2McFull *)OVL2_DF0->workingAccount;
-    r = &((GameDisplayState *)gameDisplayState)->f95C;
-    m->saveId = ((GameDisplayState *)gameDisplayState)->f95C.saveId;
+    r = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
+    m->saveId = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.saveId;
     for (j = 0; j < 6; j++) {
         d = &m->packedPadProfiles[j];
         for (i = 0xB; i < 0x1F; i++) {
@@ -5651,13 +5651,13 @@ void packAccountRecord(void)
     for (i = 0; i < 8; i++) {
         m->stageEntryBits[i] = 0;
         for (j = 0; j < 8; j++) {
-            m->stageEntryBits[i] |= (r->f18[i * 8 + j] & 1) << j;
+            m->stageEntryBits[i] |= (r->stageEntryFlags[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 2; i++) {
         m->stageOptionBits[i] = 0;
         for (j = 0; j < 8; j++) {
-            m->stageOptionBits[i] |= (r->f58[i * 8 + j] & 1) << j;
+            m->stageOptionBits[i] |= (r->stageOptionFlags[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 0x3C; i++) {
@@ -5681,7 +5681,7 @@ void packAccountRecord(void)
     for (i = 0; i < 0x2D; i++) {
         m->packedPictureStatus[i] = 0;
         for (j = 0; j < 4; j++) {
-            m->packedPictureStatus[i] |= (r->f43C[i * 4 + j] & 3) << (j * 2);
+            m->packedPictureStatus[i] |= (r->pictureStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     m->screenX = displayControl->screenX;
@@ -5689,9 +5689,9 @@ void packAccountRecord(void)
     m->voiceVolume = gameDisplayState[0x398];
     m->cdVolume = gameDisplayState[0x399];
     m->audioFlags = gameDisplayState[0x39A];
-    m->totalDebriefEvents = r->f6D4;
-    m->f2C2 = r->f6D8;
-    m->selectedSaveSlot = r->f1;
+    m->totalDebriefEvents = r->totalDebriefEvents;
+    m->f2C2 = r->totalCrashes;
+    m->selectedSaveSlot = r->selectedSaveSlot;
     m->optionBits = 0;
     if (gameDisplayState[0x39C] & 1) {
         m->optionBits = 1;
@@ -5718,21 +5718,21 @@ const char saveRecordDataFormat[] = "pNetMcrd->my_data : %8x\n";
 
 void packSaveRecord(void)
 {
-    Unk800BCE60_95C *src;
+    MenuRecordBlock *src;
     McSaveRecord *dst;
     int i, j;
     u_long tail;
 
     dst = OVL2_DF0->f314;
-    src = &((GameDisplayState *)gameDisplayState)->f95C;
+    src = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
     printf(saveRecordDataFormat, (u32)dst);
-    dst->frames = src->f6D0;
+    dst->frames = src->totalMissionFrames;
     dst->missionSlot = (u8)gameDisplayState[0x38C];
     dst->difficulty = (u8)gameDisplayState[0x394];
     for (i = 0; i < 0x3C; i++) {
         dst->lastFrames[i] = src->lastFrames[i];
-        dst->lastDebriefEventCount[i] = *(u8 *)&src->f4F0[i];
-        dst->fD6[i] = *(u8 *)&src->f5E0[i];
+        dst->lastDebriefEventCount[i] = *(u8 *)&src->lastDebriefEventCount[i];
+        dst->fD6[i] = *(u8 *)&src->missionCrashes[i];
         dst->stageEntryId = (u8)gameDisplayState[0x38E];
         dst->gunId = (u8)gameDisplayState[0x3A9];
         dst->primaryWeaponId = (u8)gameDisplayState[0x3AA];
@@ -5768,17 +5768,17 @@ void copyAccountToWorkingAccount(int a)
 void unpackAccountRecord(u8 *out)
 {
     Ovl2McFull *m;
-    Unk800BCE60_95C *r;
+    MenuRecordBlock *r;
     Ovl2RecSlot *d;
     int i;
     int j;
     int o;
 
     m = (Ovl2McFull *)OVL2_DF0->workingAccount;
-    r = &((GameDisplayState *)gameDisplayState)->f95C;
+    r = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
     *out = m->selectedSaveSlot;
     strcpy(((GameDisplayState *)gameDisplayState)->playerName, (char *)OVL2_DF0->workingAccount + 8);
-    ((GameDisplayState *)gameDisplayState)->f95C.saveId = ((Ovl2McFull *)OVL2_DF0->workingAccount)->saveId;
+    ((GameDisplayState *)gameDisplayState)->menuRecordBlock.saveId = ((Ovl2McFull *)OVL2_DF0->workingAccount)->saveId;
     for (i = 0; i < 0x3C; i++) {
         r->bestFrames[0][i] = m->bestFrames0[i];
         r->bestFrames[1][i] = m->bestFrames1[i];
@@ -5793,9 +5793,9 @@ void unpackAccountRecord(u8 *out)
             r->bestRank[3][i * 2 + j] = (m->packedBestRank3[i] >> (j * 4)) & 0xF;
         }
     }
-    r->f6D4 = m->totalDebriefEvents;
-    r->f6D8 = m->f2C2;
-    r->f1 = m->selectedSaveSlot;
+    r->totalDebriefEvents = m->totalDebriefEvents;
+    r->totalCrashes = m->f2C2;
+    r->selectedSaveSlot = m->selectedSaveSlot;
     for (j = 0; j < 6; j++) {
         d = &m->packedPadProfiles[j];
         for (i = 0xB; i < 0x1F; i++) {
@@ -5823,12 +5823,12 @@ void unpackAccountRecord(u8 *out)
     applyStreamMix();
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
-            r->f18[i * 8 + j] = (m->stageEntryBits[i] >> j) & 1;
+            r->stageEntryFlags[i * 8 + j] = (m->stageEntryBits[i] >> j) & 1;
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
-            r->f58[i * 8 + j] = (m->stageOptionBits[i] >> j) & 1;
+            r->stageOptionFlags[i * 8 + j] = (m->stageOptionBits[i] >> j) & 1;
         }
     }
     for (i = 0; i < 0x14; i++) {
@@ -5838,7 +5838,7 @@ void unpackAccountRecord(u8 *out)
     }
     for (i = 0; i < 0x2D; i++) {
         for (j = 0; j < 4; j++) {
-            r->f43C[i * 4 + j] = (m->packedPictureStatus[i] >> (j * 2)) & 3;
+            r->pictureStatus[i * 4 + j] = (m->packedPictureStatus[i] >> (j * 2)) & 3;
         }
     }
     if (m->optionBits & 1) {
@@ -5886,20 +5886,20 @@ void unpackSaveRecord(unsigned char a0)
     int i;
     int j;
     McSaveRecord *src;
-    Unk800BCE60_95C *q;
+    MenuRecordBlock *q;
 
     src = OVL2_DF0->f2FC[a0];
-    q = &((GameDisplayState *)gameDisplayState)->f95C;
-    q->f1 = a0;
-    q->f6D0 = src->frames;
+    q = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
+    q->selectedSaveSlot = a0;
+    q->totalMissionFrames = src->frames;
     ((GameDisplayState *)gameDisplayState)->missionSlot = src->missionSlot;
     ((GameDisplayState *)gameDisplayState)->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
         q->lastFrames[i] = src->lastFrames[i];
         /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
-        q->f4F0[i] = src->lastDebriefEventCount[i];
-        q->f5E0[i] = src->fD6[i];
+        q->lastDebriefEventCount[i] = src->lastDebriefEventCount[i];
+        q->missionCrashes[i] = src->fD6[i];
         ((GameDisplayState *)gameDisplayState)->stageEntryId = src->stageEntryId;
         ((GameDisplayState *)gameDisplayState)->gunId = src->gunId;
         ((GameDisplayState *)gameDisplayState)->primaryWeaponId = src->primaryWeaponId;
@@ -6323,7 +6323,7 @@ int findCurrentPlayerAccount(void) {
     for (i = 0; i < 3; i++) {
         if ((OVL2_DF0->accountIndex->fields.occupied >> i) & 1) {
             if (strcmp(OVL2_DF0->accounts[i]->name, ((GameDisplayState *)gameDisplayState)->playerName) == 0) {
-                if (OVL2_DF0->accounts[i]->saveId == ((GameDisplayState *)gameDisplayState)->f95C.saveId) {
+                if (OVL2_DF0->accounts[i]->saveId == ((GameDisplayState *)gameDisplayState)->menuRecordBlock.saveId) {
                     return i;
                 }
             }

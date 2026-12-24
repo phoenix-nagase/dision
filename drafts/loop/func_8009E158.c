@@ -1,7 +1,7 @@
 /* claude-sonnet-5-5, round 3 of 6: size differs: retail 636, built 632 (129 word(s) differ word by word) */
 #include "common.h"
 
-extern int D_800B46CC;
+extern int padPortBudgetUsed;
 extern void bzero(void *, int);
 
 void func_8009E158(unsigned char *p)
@@ -34,9 +34,9 @@ void func_8009E158(unsigned char *p)
                 }
                 if (found) {
                     rec = *(unsigned char **)(p + 4) + off;
-                    v = D_800B46CC + rec[3];
+                    v = padPortBudgetUsed + rec[3];
                     if (v < 0x3D)
-                        D_800B46CC = v;
+                        padPortBudgetUsed = v;
                     else
                         found = 0;
                     if (found) {
@@ -57,10 +57,10 @@ void func_8009E158(unsigned char *p)
             && *(unsigned short *)(p + 0xE6) == 0 && p[0x34] >= 2) {
             data = *(unsigned char **)(p + 0x28);
             if ((data[0] & 0xC0) == 0x40 && (data[1] & 1)) {
-                if (D_800B46CC + 10 < 0x3D) {
+                if (padPortBudgetUsed + 10 < 0x3D) {
                     p[0x58] = 1;
                     p[0x57] = 1;
-                    D_800B46CC = D_800B46CC + 10;
+                    padPortBudgetUsed = padPortBudgetUsed + 10;
                 }
             }
         } else if (p[0xE8] == 3) {

@@ -11,7 +11,7 @@
 
 PlayerFlightOutput *playerFlightOutput;
 DisplayScene *displayScene;
-extern Unk80071770 rotatedPose;
+extern ObjectPose rotatedPose;
 static AxisState *flightAxisState;
 static AxisOutput *flightAxisOutput;
 AxisFilter *flightAxisFilter;
@@ -1685,16 +1685,16 @@ void queuePlayerGunParticle(s32 arg0)
     gte_SetRotMatrix(&m);
     gte_ldv0(v);
     gte_rtv0();
-    gte_stlvnl(&rotatedPose.f0);
-    rotatedPose.f0.vx <<= 4;
-    rotatedPose.f0.vy <<= 4;
-    rotatedPose.f0.vz <<= 4;
-    rotatedPose.f0.vx += obj->position.vx;
-    rotatedPose.f0.vy += obj->position.vy;
-    rotatedPose.f0.vz += obj->position.vz;
-    rotatedPose.f10.vx = obj->rotation.vx;
-    rotatedPose.f10.vy = obj->rotation.vy;
-    rotatedPose.f10.vz = obj->rotation.vz;
+    gte_stlvnl(&rotatedPose.position);
+    rotatedPose.position.vx <<= 4;
+    rotatedPose.position.vy <<= 4;
+    rotatedPose.position.vz <<= 4;
+    rotatedPose.position.vx += obj->position.vx;
+    rotatedPose.position.vy += obj->position.vy;
+    rotatedPose.position.vz += obj->position.vz;
+    rotatedPose.rotation.vx = obj->rotation.vx;
+    rotatedPose.rotation.vy = obj->rotation.vy;
+    rotatedPose.rotation.vz = obj->rotation.vz;
     queueParticleKind(obj->flags, &rotatedPose, &obj->velocity, arg0);
 }
 
@@ -1789,7 +1789,7 @@ void fireGun6(void)
     }
 }
 
-void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, Unk80071770 *arg1)
+void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, ObjectPose *arg1)
 {
     MATRIX m;
     SVECTOR *v = &displayScene->secondary.effects->f98[playerFlightOutput->weaponAmmo & 1];
@@ -1798,16 +1798,16 @@ void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, Unk80071770 *arg1)
     gte_SetRotMatrix(&m);
     gte_ldv0(v);
     gte_rtv0();
-    gte_stlvnl(&arg1->f0);
-    arg1->f0.vx <<= 4;
-    arg1->f0.vy <<= 4;
-    arg1->f0.vz <<= 4;
-    arg1->f0.vx += arg0->position.vx;
-    arg1->f0.vy += arg0->position.vy;
-    arg1->f0.vz += arg0->position.vz;
-    arg1->f10.vx = arg0->rotation.vx;
-    arg1->f10.vy = arg0->rotation.vy;
-    arg1->f10.vz = arg0->rotation.vz;
+    gte_stlvnl(&arg1->position);
+    arg1->position.vx <<= 4;
+    arg1->position.vy <<= 4;
+    arg1->position.vz <<= 4;
+    arg1->position.vx += arg0->position.vx;
+    arg1->position.vy += arg0->position.vy;
+    arg1->position.vz += arg0->position.vz;
+    arg1->rotation.vx = arg0->rotation.vx;
+    arg1->rotation.vy = arg0->rotation.vy;
+    arg1->rotation.vz = arg0->rotation.vz;
 }
 
 int countFreeAndArmFirstWeaponSlot(char *p, int n, char c)
@@ -1849,7 +1849,7 @@ extern void playWeaponLaunchPadEffect(int);
 void fireStandardPlayerMissile(char *a0)
 {
     Unk800BCE4C *r;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
         return;
@@ -1869,7 +1869,7 @@ void fireStandardPlayerMissile(char *a0)
 void firePlayerMissileWithParticleTrail(char *a0)
 {
     Unk800BCE4C *r;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
         return;
@@ -1888,7 +1888,7 @@ void firePlayerMissileWithParticleTrail(char *a0)
 
 void firePlayerQuickLaunchMissile(char *a0)
 {
-    Unk80071770 buf;
+    ObjectPose buf;
     Unk800BCE4C *q;
 
     if (playerFlightOutput->weaponAmmo != 0) {
@@ -1907,7 +1907,7 @@ void firePlayerQuickLaunchMissile(char *a0)
 void firePlayerTerrainGuidedMissile(char *a0)
 {
     Unk800BCE4C *s0;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
         return;
@@ -1924,7 +1924,7 @@ void firePlayerTerrainGuidedMissile(char *a0)
 
 void firePlayerSplittingMissile(char *arg)
 {
-    Unk80071770 buf;
+    ObjectPose buf;
     Unk800BCE4C *s0;
 
     if (playerFlightOutput->weaponAmmo != 0) {
@@ -1943,7 +1943,7 @@ void firePlayerSplittingMissile(char *arg)
 void firePlayerBoostedAreaProjectile(char *a0)
 {
     Unk800BCE4C *s;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0) {
         return;
@@ -1963,7 +1963,7 @@ void firePlayerBoostedAreaProjectile(char *a0)
 void firePlayerWideAreaProjectileWithTrail(char *a0)
 {
     Unk800BCE4C *s;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0) {
         return;
@@ -2007,7 +2007,7 @@ void firePlayerDelayedTargetStrike(char *a0)
 void firePlayerUnguidedProjectile(char *a0)
 {
     Unk800BCE4C *s;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0) {
         return;
@@ -2027,7 +2027,7 @@ void firePlayerUnguidedProjectile(char *a0)
 void firePlayerBallisticAreaProjectile(char *arg0)
 {
     Unk800BCE4C *s0;
-    Unk80071770 buf;
+    ObjectPose buf;
 
     if (playerFlightOutput->weaponAmmo == 0)
         return;
@@ -2235,7 +2235,7 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
     playerFlightOutput->busyWeaponSlots = playerFlightOutput->weaponSlotCount - countFreeAndArmFirstWeaponSlot((char *)timers, playerFlightOutput->weaponSlotCount, 0);
 }
 
-void resetPlayerFlightAtPose(Unk80071770 *pose)
+void resetPlayerFlightAtPose(ObjectPose *pose)
 {
     SVECTOR forward;
     MATRIX m;
@@ -2270,7 +2270,7 @@ void resetPlayerFlightAtPose(Unk80071770 *pose)
     state->y = 0;
     state->z = 0;
     state->throttle = 0;
-    *(Unk80071770 *)&player->position = *pose;
+    *(ObjectPose *)&player->position = *pose;
     p->speed = 0x21000;
     forward.vx = 0;
     forward.vy = 0;
@@ -2712,12 +2712,12 @@ void updatePlayerFlight(void)
 
         r = checkObjectApproachAlignment(player, selectedTargetObject, selectedTargetAircraft, &tv);
         rot = &target->rotation;
-        playerChaseView->pose.f10.vx = rot->vx;
-        playerChaseView->pose.f10.vy = rot->vy;
-        playerChaseView->pose.f10.vz = rot->vz;
-        playerChaseView->pose.f0.vx = tv.pos.vx;
-        playerChaseView->pose.f0.vy = tv.pos.vy;
-        playerChaseView->pose.f0.vz = tv.pos.vz;
+        playerChaseView->pose.rotation.vx = rot->vx;
+        playerChaseView->pose.rotation.vy = rot->vy;
+        playerChaseView->pose.rotation.vz = rot->vz;
+        playerChaseView->pose.position.vx = tv.pos.vx;
+        playerChaseView->pose.position.vy = tv.pos.vy;
+        playerChaseView->pose.position.vz = tv.pos.vz;
         playerChaseView->delta.pos.vx = tv.delta.pos.vx;
         playerChaseView->delta.pos.vy = tv.delta.pos.vy;
         playerChaseView->delta.pos.vz = tv.delta.pos.vz;
