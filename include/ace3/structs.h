@@ -765,31 +765,31 @@ typedef union {
 /* The scratchpad from 0x1F80001C as drawCellSkyBands and what it calls lay it out. */
 typedef struct {
     SVECTOR f0;
-    MATRIX f8;
-    u16 f28;
+    MATRIX bandRotation;
+    u16 projectedEdgeMask;
     char pad2A[2];
-    s32 f2C[5][2];
-    s32 f54[5][2];
-    s32 f7C[7];
-    s32 f98[5][4];
-    Unk1F80001C_E8 fE8[4];
+    s32 edgeXY[5][2];
+    s32 clipEdgeXY[5][2];
+    s32 edgeDepthOrCornerCodes[7];
+    s32 cornerNclip[5][4];
+    Unk1F80001C_E8 screenCorners[4];
     s32 gradient[6]; /* Color 4 includes a flag. Color 5 is the optional outer band. */
     s32 f110;
-    s32 f114[8];
-    s32 f134[9];
-    s32 f158[3];
+    s32 vertexXY[8];
+    s32 vertexColors[9];
+    s32 pointOffset[3];
     s32 f164;
-    s32 f168;
+    s32 effectFlags;
     s32 f16C;
     s32 f170;
-} Unk1F80001C;
+} SkyEffectScratch;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk1F80001C, gradient[4]) == 0x108, "flagged gradient color");
-_Static_assert(__builtin_offsetof(Unk1F80001C, gradient[5]) == 0x10C, "outer color");
-_Static_assert(__builtin_offsetof(Unk1F80001C, f2C[4]) == 0x4C, "last source pair");
-_Static_assert(__builtin_offsetof(Unk1F80001C, f54) == 0x54, "projected pairs");
-_Static_assert(__builtin_offsetof(Unk1F80001C, f114) == 0x114, "clipped vertices");
+_Static_assert(__builtin_offsetof(SkyEffectScratch, gradient[4]) == 0x108, "flagged gradient color");
+_Static_assert(__builtin_offsetof(SkyEffectScratch, gradient[5]) == 0x10C, "outer color");
+_Static_assert(__builtin_offsetof(SkyEffectScratch, edgeXY[4]) == 0x4C, "last source pair");
+_Static_assert(__builtin_offsetof(SkyEffectScratch, clipEdgeXY) == 0x54, "projected pairs");
+_Static_assert(__builtin_offsetof(SkyEffectScratch, vertexXY) == 0x114, "clipped vertices");
 #endif
 
 /* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */
@@ -840,11 +840,11 @@ typedef struct {
     s16 f4;
     s16 f6;
     s16 f8;
-    s16 fA;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-} Unk80093324;
+    s16 sizeScale;
+    s32 originX;
+    s32 originY;
+    s32 originZ;
+} MoviePointSource;
 
 /* The third argument of castSegmentAgainstObject. */
 typedef struct {
@@ -1330,7 +1330,7 @@ typedef struct {
 typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
 /* The two kinds of record behind guidancePacketBase: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
-typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
+typedef struct { char pad0[3]; u8 len; u8 r0; u8 g0; u8 b0; u8 code; s16 x0; s16 y0; s16 x1OrWidth; s16 y1OrHeight; } HudLineOrTile;
 
 /* Radar view in scratchpad at 0x1F800100. */
 typedef struct {
@@ -1346,7 +1346,7 @@ _Static_assert(__builtin_offsetof(RadarTransform, heading) == 0x10, "radar headi
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk800BCFAC_C0C;
 
 /* What radarPacketBase holds: 0x10-byte records from +0x918. */
-typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
+typedef struct { char pad0[0x918]; HudLineOrTile f918[1]; } Unk800BCFAC;
 
 /* The word is cleared on reset and when the panel finishes opening. */
 typedef struct {
@@ -1356,7 +1356,7 @@ typedef struct {
 } PanelTransition;
 
 /* What guidancePacketBase holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
-typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[128]; } Unk800BCFE4_0C00;
+typedef struct { char pad0[0xC00]; HudLineOrTile fC00[128]; } Unk800BCFE4_0C00;
 typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[4]; } Unk800BCFE4_1400s;
 
 typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;

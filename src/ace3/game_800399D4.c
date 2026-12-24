@@ -894,31 +894,31 @@ u8 radarWingShifts[4] = { 10, 10, 0, 0 };
 
 /* The PKT packets radarPacketBase points to: one 0x1080-byte set per draw buffer. */
 typedef struct {
-    DR_AREA f0[2];
-    SPRT f18[0x40];
-    TILE f518[0x40];
-    LINE_F2 f918[8];
-    LINE_F3 f998[8];
-    DR_MODE fA58[5];
-    DR_TPAGE fA94[2];
-    POLY_FT4 fAA4;
-    POLY_FT4 fACC[8];
-    SPRT fC0C[2];
-    TILE fC34[2];
-    LINE_F2 fC54[2];
-    POLY_F3 fC74[3];
-    DR_MODE fCB0[3];
-    POLY_FT4 fCD4[7];
-    POLY_FT4 fDEC[4];
-    TILE fE8C[4];
-    LINE_F3 fECC[4];
-    LINE_F2 fF2C[10];
-    POLY_F4 fFCC[2];
-    SPRT fFFC;
-    SPRT f1010[4];
-    DR_TPAGE f1060[4];
-} Unk800BCFAC_0;
-#define PKT ((Unk800BCFAC_0 *)radarPacketBase)
+    DR_AREA smallDrawAreas[2];
+    SPRT blipSprites[0x40];
+    TILE mapMarkerTiles[0x40];
+    LINE_F2 smallLines[8];
+    LINE_F3 smallPolylines[8];
+    DR_MODE smallMaskModes[5];
+    DR_TPAGE smallTexturePages[2];
+    POLY_FT4 smallMapQuad;
+    POLY_FT4 smallQuadrants[8];
+    SPRT smallOverlaySprites[2];
+    TILE smallBlackTiles[2];
+    LINE_F2 specialPointWingLines[2];
+    POLY_F3 specialPointTriangles[3];
+    DR_MODE mapMaskModes[3];
+    POLY_FT4 mapQuads[7];
+    POLY_FT4 mapCornerQuads[4];
+    TILE mapCornerTiles[4];
+    LINE_F3 mapBracketLines[4];
+    LINE_F2 mapTickLines[10];
+    POLY_F4 mapHeadingQuads[2];
+    SPRT mapPlayerSprite;
+    SPRT mapLabelSprites[4];
+    DR_TPAGE mapTexturePages[4];
+} RadarDrawPage;
+#define PKT ((RadarDrawPage *)radarPacketBase)
 
 void initSmallRadarPackets(void);
 
@@ -944,27 +944,27 @@ void initRadarPackets(void)
     radarPacketLists = allocResidentBytes(0x1C);
     for (j = 0; j < 2; j++) {
         ((Unk800BCFA8_0 *)radarPacketLists)->buf[j] = radarPacketBase = (int)allocResidentBytes(0x1080);
-        s = PKT->f18;
+        s = PKT->blipSprites;
         for (i = 0; i < 0x40; i++) {
             setSprt(s);
             s->clut = 0x7F98;
             setSemiTrans(s, 1);
             s++;
         }
-        t = PKT->f518;
+        t = PKT->mapMarkerTiles;
         for (i = 0; i < 0x40; i++) {
             setTile(t);
             setSemiTrans(t, 1);
             t++;
         }
-        l2 = PKT->f918;
+        l2 = PKT->smallLines;
         for (i = 0; i < 8; i++) {
             setLineF2(l2);
             setRGB0(l2, 0, 0x80, 0);
             setSemiTrans(l2, 1);
             l2++;
         }
-        l3 = PKT->f998;
+        l3 = PKT->smallPolylines;
         for (i = 0; i < 8; i++) {
             setLineF3(l3);
             setRGB0(l3, 0, 0x80, 0);
@@ -977,25 +977,25 @@ void initRadarPackets(void)
         r.h = 0x40;
         if (j == 1)
             r.y = 0x10E;
-        SetDrawArea(&PKT->f0[0], &r);
+        SetDrawArea(&PKT->smallDrawAreas[0], &r);
         r.x = 0;
         r.y = 0;
         r.w = 0x140;
         r.h = 0xF0;
         if (j == 1)
             r.y = 0x100;
-        SetDrawArea(&PKT->f0[1], &r);
-        l2 = PKT->fC54;
+        SetDrawArea(&PKT->smallDrawAreas[1], &r);
+        l2 = PKT->specialPointWingLines;
         for (i = 0; i < 2; i++) {
             setLineF2(l2);
             setSemiTrans(l2, 1);
             l2++;
         }
         for (i = 0; i < 3; i++) {
-            setPolyF3(&PKT->fC74[i]);
-            setSemiTrans(&PKT->fC74[i], 1);
+            setPolyF3(&PKT->specialPointTriangles[i]);
+            setSemiTrans(&PKT->specialPointTriangles[i], 1);
         }
-        p = PKT->fCD4;
+        p = PKT->mapQuads;
         for (i = 0; i < 7; i++) {
             setPolyFT4(p);
             setSemiTrans(p, 1);
@@ -1005,8 +1005,8 @@ void initRadarPackets(void)
             setXYWH(p, radarMapX[i], radarMapY[i], radarMapW[i], radarMapH[i]);
             p++;
         }
-        p = PKT->fDEC;
-        t = PKT->fE8C;
+        p = PKT->mapCornerQuads;
+        t = PKT->mapCornerTiles;
         for (i = 0; i < 4; i++) {
             setPolyFT4(p);
             setSemiTrans(p, 1);
@@ -1024,46 +1024,46 @@ void initRadarPackets(void)
             p++;
             t++;
         }
-        setUV4(&PKT->fDEC[0], 0x70, 0x37, 0x80, 0x37, 0x70, 0x47, 0x80, 0x47);
-        setUV4(&PKT->fDEC[1], 0x7F, 0x37, 0x6F, 0x37, 0x7F, 0x47, 0x6F, 0x47);
-        setUV4(&PKT->fDEC[2], 0x70, 0x46, 0x80, 0x46, 0x70, 0x36, 0x80, 0x36);
-        setUV4(&PKT->fDEC[3], 0x7F, 0x46, 0x6F, 0x46, 0x7F, 0x36, 0x6F, 0x36);
-        l3 = PKT->fECC;
+        setUV4(&PKT->mapCornerQuads[0], 0x70, 0x37, 0x80, 0x37, 0x70, 0x47, 0x80, 0x47);
+        setUV4(&PKT->mapCornerQuads[1], 0x7F, 0x37, 0x6F, 0x37, 0x7F, 0x47, 0x6F, 0x47);
+        setUV4(&PKT->mapCornerQuads[2], 0x70, 0x46, 0x80, 0x46, 0x70, 0x36, 0x80, 0x36);
+        setUV4(&PKT->mapCornerQuads[3], 0x7F, 0x46, 0x6F, 0x46, 0x7F, 0x36, 0x6F, 0x36);
+        l3 = PKT->mapBracketLines;
         for (i = 0; i < 4; i++) {
             setLineF3(l3);
             setSemiTrans(l3, 1);
             setRGB0(l3, 0, 0xFF, 0);
             l3++;
         }
-        setXY3(&PKT->fECC[0], 0x88, 0x58, 0x80, 0x58, 0x80, 0x60);
-        setXY3(&PKT->fECC[1], 0xB8, 0x58, 0xC0, 0x58, 0xC0, 0x60);
-        setXY3(&PKT->fECC[2], 0x88, 0x98, 0x80, 0x98, 0x80, 0x90);
-        setXY3(&PKT->fECC[3], 0xB8, 0x98, 0xC0, 0x98, 0xC0, 0x90);
-        l2 = PKT->fF2C;
+        setXY3(&PKT->mapBracketLines[0], 0x88, 0x58, 0x80, 0x58, 0x80, 0x60);
+        setXY3(&PKT->mapBracketLines[1], 0xB8, 0x58, 0xC0, 0x58, 0xC0, 0x60);
+        setXY3(&PKT->mapBracketLines[2], 0x88, 0x98, 0x80, 0x98, 0x80, 0x90);
+        setXY3(&PKT->mapBracketLines[3], 0xB8, 0x98, 0xC0, 0x98, 0xC0, 0x90);
+        l2 = PKT->mapTickLines;
         for (i = 0; i < 10; i++) {
             setLineF2(l2);
             setSemiTrans(l2, 1);
             setRGB0(l2, 0, 0xFF, 0);
             l2++;
         }
-        setXY2(&PKT->fF2C[0], 0x9C, 0x58, 0xA4, 0x58);
-        setXY2(&PKT->fF2C[1], 0x9C, 0x78, 0xA4, 0x78);
-        setXY2(&PKT->fF2C[2], 0x9C, 0x98, 0xA4, 0x98);
-        setXY2(&PKT->fF2C[3], 0x80, 0x78, 0x84, 0x78);
-        setXY2(&PKT->fF2C[4], 0xBC, 0x78, 0xC0, 0x78);
-        setXY2(&PKT->fF2C[5], 0x80, 0x74, 0x80, 0x7C);
-        setXY2(&PKT->fF2C[6], 0xA0, 0x74, 0xA0, 0x7C);
-        setXY2(&PKT->fF2C[7], 0xC0, 0x74, 0xC0, 0x7C);
-        setXY2(&PKT->fF2C[8], 0xA0, 0x58, 0xA0, 0x5C);
-        setXY2(&PKT->fF2C[9], 0xA0, 0x98, 0xA0, 0x94);
-        f4 = PKT->fFCC;
+        setXY2(&PKT->mapTickLines[0], 0x9C, 0x58, 0xA4, 0x58);
+        setXY2(&PKT->mapTickLines[1], 0x9C, 0x78, 0xA4, 0x78);
+        setXY2(&PKT->mapTickLines[2], 0x9C, 0x98, 0xA4, 0x98);
+        setXY2(&PKT->mapTickLines[3], 0x80, 0x78, 0x84, 0x78);
+        setXY2(&PKT->mapTickLines[4], 0xBC, 0x78, 0xC0, 0x78);
+        setXY2(&PKT->mapTickLines[5], 0x80, 0x74, 0x80, 0x7C);
+        setXY2(&PKT->mapTickLines[6], 0xA0, 0x74, 0xA0, 0x7C);
+        setXY2(&PKT->mapTickLines[7], 0xC0, 0x74, 0xC0, 0x7C);
+        setXY2(&PKT->mapTickLines[8], 0xA0, 0x58, 0xA0, 0x5C);
+        setXY2(&PKT->mapTickLines[9], 0xA0, 0x98, 0xA0, 0x94);
+        f4 = PKT->mapHeadingQuads;
         for (i = 0; i < 2; i++) {
             setPolyF4(f4);
             setSemiTrans(f4, 1);
             setRGB0(f4, 0x10, 0x20, 0x10);
             f4++;
         }
-        s = &PKT->fFFC;
+        s = &PKT->mapPlayerSprite;
         setSprt(s);
         setSemiTrans(s, 1);
         setRGB0(s, 0x83, 0x83, 0x83);
@@ -1072,7 +1072,7 @@ void initRadarPackets(void)
         s->y0 = 0x74;
         s->w = 8;
         s->h = 9;
-        s = PKT->f1010;
+        s = PKT->mapLabelSprites;
         for (i = 0; i < 4; i++) {
             setSprt(s);
             setSemiTrans(s, 1);
@@ -1086,20 +1086,20 @@ void initRadarPackets(void)
             s->h = 7;
             s++;
         }
-        setlen(&PKT->f1060[0], 1);
-        PKT->f1060[0].code[0] = 0xE1000205;
-        setlen(&PKT->f1060[1], 1);
-        PKT->f1060[1].code[0] = 0xE1000236;
-        setlen(&PKT->f1060[2], 1);
-        PKT->f1060[2].code[0] = 0xE1000236;
-        setlen(&PKT->f1060[3], 1);
-        PKT->f1060[3].code[0] = 0xE1000236;
-        PKT->fCB0[0].code[0] = 0xE6000000;
-        PKT->fCB0[0].code[1] = 0;
-        PKT->fCB0[1].code[0] = 0xE6000002;
-        PKT->fCB0[1].code[1] = 0;
-        PKT->fCB0[2].code[0] = 0xE6000000;
-        PKT->fCB0[2].code[1] = 0;
+        setlen(&PKT->mapTexturePages[0], 1);
+        PKT->mapTexturePages[0].code[0] = 0xE1000205;
+        setlen(&PKT->mapTexturePages[1], 1);
+        PKT->mapTexturePages[1].code[0] = 0xE1000236;
+        setlen(&PKT->mapTexturePages[2], 1);
+        PKT->mapTexturePages[2].code[0] = 0xE1000236;
+        setlen(&PKT->mapTexturePages[3], 1);
+        PKT->mapTexturePages[3].code[0] = 0xE1000236;
+        PKT->mapMaskModes[0].code[0] = 0xE6000000;
+        PKT->mapMaskModes[0].code[1] = 0;
+        PKT->mapMaskModes[1].code[0] = 0xE6000002;
+        PKT->mapMaskModes[1].code[1] = 0;
+        PKT->mapMaskModes[2].code[0] = 0xE6000000;
+        PKT->mapMaskModes[2].code[1] = 0;
     }
     initSmallRadarPackets();
 }
@@ -1110,7 +1110,7 @@ void initSmallRadarPackets(void)
     s32 i;
     s32 k;
     POLY_FT4 *p;
-    Unk800BCFAC_0 *b;
+    RadarDrawPage *b;
     int *r;
     SPRT *s;
     TILE *t;
@@ -1118,7 +1118,7 @@ void initSmallRadarPackets(void)
     for (j = 0; j < 2; j++) {
         r = radarPacketLists + j;
         radarPacketBase = *r;
-        p = &PKT->fAA4;
+        p = &PKT->smallMapQuad;
         setPolyFT4(p);
         setSemiTrans(p, 1);
         p->r0 = 0x63;
@@ -1128,7 +1128,7 @@ void initSmallRadarPackets(void)
         p->clut = 0x5714;
         for (i = 0; i < 8; i++) {
             k = i & 3;
-            p = &PKT->fACC[i];
+            p = &PKT->smallQuadrants[i];
             setPolyFT4(p);
             setSemiTrans(p, 1);
             p->tpage = 0x36;
@@ -1155,10 +1155,10 @@ void initSmallRadarPackets(void)
         }
         b = PKT;
         for (i = 0; i < 3; i++) {
-            setaddr(&b->fACC[i], &b->fACC[i + 1]);
-            setaddr(&b->fACC[i + 4], &b->fACC[i + 5]);
+            setaddr(&b->smallQuadrants[i], &b->smallQuadrants[i + 1]);
+            setaddr(&b->smallQuadrants[i + 4], &b->smallQuadrants[i + 5]);
         }
-        s = &PKT->fC0C[0];
+        s = &PKT->smallOverlaySprites[0];
         s->clut = 0x7F18;
         s->v0 = 0x37;
         s->w = 0x50;
@@ -1168,7 +1168,7 @@ void initSmallRadarPackets(void)
         s->x0 = 6;
         setSemiTrans(s, 1);
         s->y0 = 0xC;
-        s = &PKT->fC0C[1];
+        s = &PKT->smallOverlaySprites[1];
         s->clut = 0x7F98;
         setSprt(s);
         s->v0 = 0x2D;
@@ -1178,12 +1178,12 @@ void initSmallRadarPackets(void)
         setSemiTrans(s, 1);
         s->w = 0xC;
         s->y0 = 0xC;
-        setlen(&PKT->fA94[0], 1);
-        PKT->fA94[0].code[0] = 0xE1000236;
-        setlen(&PKT->fA94[1], 1);
-        PKT->fA94[1].code[0] = 0xE1000236;
+        setlen(&PKT->smallTexturePages[0], 1);
+        PKT->smallTexturePages[0].code[0] = 0xE1000236;
+        setlen(&PKT->smallTexturePages[1], 1);
+        PKT->smallTexturePages[1].code[0] = 0xE1000236;
         for (i = 0; i < 2; i++) {
-            t = &PKT->fC34[i];
+            t = &PKT->smallBlackTiles[i];
             setTile(t);
             setSemiTrans(t, 1);
             t->r0 = 0;
@@ -1194,16 +1194,16 @@ void initSmallRadarPackets(void)
             t->w = 0x40;
             t->h = 0x40;
         }
-        PKT->fA58[0].code[0] = 0xE6000000;
-        PKT->fA58[0].code[1] = 0;
-        PKT->fA58[1].code[0] = 0xE6000002;
-        PKT->fA58[1].code[1] = 0;
-        PKT->fA58[2].code[0] = 0xE6000000;
-        PKT->fA58[2].code[1] = 0;
-        PKT->fA58[3].code[0] = 0xE6000002;
-        PKT->fA58[3].code[1] = 0;
-        PKT->fA58[4].code[0] = 0xE6000000;
-        PKT->fA58[4].code[1] = 0;
+        PKT->smallMaskModes[0].code[0] = 0xE6000000;
+        PKT->smallMaskModes[0].code[1] = 0;
+        PKT->smallMaskModes[1].code[0] = 0xE6000002;
+        PKT->smallMaskModes[1].code[1] = 0;
+        PKT->smallMaskModes[2].code[0] = 0xE6000000;
+        PKT->smallMaskModes[2].code[1] = 0;
+        PKT->smallMaskModes[3].code[0] = 0xE6000002;
+        PKT->smallMaskModes[3].code[1] = 0;
+        PKT->smallMaskModes[4].code[0] = 0xE6000000;
+        PKT->smallMaskModes[4].code[1] = 0;
     }
 }
 
@@ -1254,39 +1254,39 @@ void linkRadarPackets(void)
 
     if (HUD->f18 & 2) {
         for (i = 0; i < 3; i++) {
-            addPrim(ot, &PKT->fC74[i]);
+            addPrim(ot, &PKT->specialPointTriangles[i]);
         }
     }
     for (i = 0; i < HUD->f10; i++) {
-        addPrim(ot, &PKT->f918[i]);
+        addPrim(ot, &PKT->smallLines[i]);
     }
-    addPrim(ot, &PKT->fC0C[0]);
-    addPrim(ot, &PKT->fC0C[1]);
-    addPrim(ot, &PKT->f0[1]);
-    ADD_MODE(ot, &PKT->fA58[4]);
+    addPrim(ot, &PKT->smallOverlaySprites[0]);
+    addPrim(ot, &PKT->smallOverlaySprites[1]);
+    addPrim(ot, &PKT->smallDrawAreas[1]);
+    ADD_MODE(ot, &PKT->smallMaskModes[4]);
     if (HUD->f18 & 1) {
         for (i = 0; i < 2; i++) {
-            addPrim(ot, &PKT->fC54[i]);
+            addPrim(ot, &PKT->specialPointWingLines[i]);
         }
     }
-    for (i = 0, l = PKT->f998; i < HUD->f14; i++, l++) {
+    for (i = 0, l = PKT->smallPolylines; i < HUD->f14; i++, l++) {
         addPrim(ot, l);
     }
     for (i = 0; i < HUD->f8; i++) {
-        addPrim(ot, &PKT->f18[i]);
+        addPrim(ot, &PKT->blipSprites[i]);
     }
-    ADD_MODE(ot, &PKT->fA58[3]);
-    addPrims(ot, &PKT->fACC[4], &PKT->fACC[7]);
-    addPrim(ot, &PKT->fC34[1]);
-    ADD_MODE(ot, &PKT->fA58[2]);
-    addPrim(ot, &PKT->fA94[0]);
-    addPrim(ot, &PKT->fAA4);
-    ADD_MODE(ot, &PKT->fA58[1]);
-    addPrims(ot, &PKT->fACC[0], &PKT->fACC[3]);
-    addPrim(ot, &PKT->fC34[0]);
-    ADD_MODE(ot, &PKT->fA58[0]);
-    addPrim(ot, &PKT->f0[0]);
-    addPrim(ot, &PKT->fA94[1]);
+    ADD_MODE(ot, &PKT->smallMaskModes[3]);
+    addPrims(ot, &PKT->smallQuadrants[4], &PKT->smallQuadrants[7]);
+    addPrim(ot, &PKT->smallBlackTiles[1]);
+    ADD_MODE(ot, &PKT->smallMaskModes[2]);
+    addPrim(ot, &PKT->smallTexturePages[0]);
+    addPrim(ot, &PKT->smallMapQuad);
+    ADD_MODE(ot, &PKT->smallMaskModes[1]);
+    addPrims(ot, &PKT->smallQuadrants[0], &PKT->smallQuadrants[3]);
+    addPrim(ot, &PKT->smallBlackTiles[0]);
+    ADD_MODE(ot, &PKT->smallMaskModes[0]);
+    addPrim(ot, &PKT->smallDrawAreas[0]);
+    addPrim(ot, &PKT->smallTexturePages[1]);
 }
 
 void linkRadarMapPackets(void)
@@ -1295,41 +1295,41 @@ void linkRadarMapPackets(void)
     s32 i;
 
     if (stageScene->sceneTicks & 8) {
-        addPrim(ot, &PKT->fFFC);
+        addPrim(ot, &PKT->mapPlayerSprite);
     }
-    addPrim(ot, &PKT->f1060[3]);
+    addPrim(ot, &PKT->mapTexturePages[3]);
     for (i = 0; i < HUD->fC; i++) {
-        addPrim(ot, &PKT->f518[i]);
+        addPrim(ot, &PKT->mapMarkerTiles[i]);
     }
-    addPrim(ot, &PKT->f1060[2]);
+    addPrim(ot, &PKT->mapTexturePages[2]);
     for (i = 0; i < 2; i++) {
-        addPrim(ot, &PKT->fFCC[i]);
+        addPrim(ot, &PKT->mapHeadingQuads[i]);
     }
     for (i = 0; i < 4; i++) {
-        addPrim(ot, &PKT->f1010[i]);
+        addPrim(ot, &PKT->mapLabelSprites[i]);
     }
-    addPrim(ot, &PKT->f1060[1]);
+    addPrim(ot, &PKT->mapTexturePages[1]);
     for (i = 0; i < 10; i++) {
-        addPrim(ot, &PKT->fF2C[i]);
+        addPrim(ot, &PKT->mapTickLines[i]);
     }
     for (i = 0; i < 4; i++) {
-        addPrim(ot, &PKT->fECC[i]);
+        addPrim(ot, &PKT->mapBracketLines[i]);
     }
     for (i = 0; i < 3; i++) {
-        addPrim(ot, &PKT->fCD4[i]);
+        addPrim(ot, &PKT->mapQuads[i]);
     }
-    ADD_MODE(ot, &PKT->fCB0[2]);
+    ADD_MODE(ot, &PKT->mapMaskModes[2]);
     for (i = 3; i < 7; i++) {
-        addPrim(ot, &PKT->fCD4[i]);
+        addPrim(ot, &PKT->mapQuads[i]);
     }
-    ADD_MODE(ot, &PKT->fCB0[1]);
+    ADD_MODE(ot, &PKT->mapMaskModes[1]);
     for (i = 0; i < 4; i++) {
-        addPrim(ot, &PKT->fDEC[i]);
+        addPrim(ot, &PKT->mapCornerQuads[i]);
     }
     for (i = 0; i < 4; i++) {
-        addPrim(ot, &PKT->fE8C[i]);
+        addPrim(ot, &PKT->mapCornerTiles[i]);
     }
-    ADD_MODE(ot, &PKT->fCB0[0]);
+    ADD_MODE(ot, &PKT->mapMaskModes[0]);
 }
 
 void prepareRadarView(Unk80063E4C *arg0)
@@ -1470,7 +1470,7 @@ void mapRadarQuad(Unk80063E4C *arg0)
     x3 = (((right * radarTransform->fC + bottom * radarTransform->f8) >> 12) << 5) / range;
     y3 = (((-right * radarTransform->f8 + bottom * radarTransform->fC) >> 12) << 5) / range;
 
-    p = &PKT->fAA4;
+    p = &PKT->smallMapQuad;
     p->x0 = x0 + 44;
     p->y0 = y0 + 46;
     p->x1 = x1 + 44;
@@ -1589,7 +1589,7 @@ s32 emitRadarBlip(RadarBlip *blip)
 
     if (~blip->flags & 1)
         return 0;
-    o = &PKT->f18[radarPacketLists[2]];
+    o = &PKT->blipSprites[radarPacketLists[2]];
     o->clut = 0x7F98;
     if (blip->flags & 8) {
         o->u0 = 0x62;
@@ -1722,7 +1722,7 @@ void drawRadarMap(void)
     }
     ox = in[0] / 2;
     oy = in[1] / 2;
-    for (i = 0, q = PKT->fCD4; i < 7; i++, q++) {
+    for (i = 0, q = PKT->mapQuads; i < 7; i++, q++) {
         q->u0 = radarMapU[i] + ox;
         q->v0 = radarMapV[i] + oy;
         q->u1 = radarMapU[i] + ox + radarMapWidth[i];
@@ -1733,7 +1733,7 @@ void drawRadarMap(void)
         q->v3 = radarMapV[i] + oy + radarMapHeight[i];
     }
     {
-        SPRT *s = &PKT->fFFC;
+        SPRT *s = &PKT->mapPlayerSprite;
         s32 frame;
 
         projectRadarPoint(&o->position, out, (u16 *)in);
@@ -1746,7 +1746,7 @@ void drawRadarMap(void)
         s->v0 = 0x3B;
         ang = (0x1AAC - o->rotation.vy) & 0x3FFF;
     }
-    for (i = 0, f = PKT->fFCC; i < 2; i++, f++) {
+    for (i = 0, f = PKT->mapHeadingQuads; i < 2; i++, f++) {
         s32 s0, c0, s1, c1, s2, c2;
 
         s0 = RADAR_SIN(ang);
@@ -1767,7 +1767,7 @@ void drawRadarMap(void)
         f->y3 = cy + c2;
     }
     /* Emit flagged targets before the translucent side markers. */
-    t = &PKT->f518[HUD->fC];
+    t = &PKT->mapMarkerTiles[HUD->fC];
     for (i = 2; i < 0x40; i++) {
         o = sceneObjectSlots[i];
         if (~objectSlotFlags[i] & 0x100) {
@@ -3001,7 +3001,7 @@ int updatePanelTransition(void)
 void layoutPanelFrame(s32 arg0)
 {
     Unk800BCFAC_C0C *r;
-    Unk800BCFE4_C00 *q;
+    HudLineOrTile *q;
     s32 a;
     s32 b;
     s32 t;
@@ -3024,30 +3024,30 @@ void layoutPanelFrame(s32 arg0)
     if (arg0 >= 0xF)
         t = arg0 - 0xE;
     a = 0x14E - arg0;
-    q = (Unk800BCFE4_C00 *)(panelPacketBase + 0x28);
-    q->f8 = a;
-    q->fA = 0xE;
-    q->fC = t;
-    q->fE = 3;
-    q->f4 = sharedHudState.brightRed;
-    q->f5 = sharedHudState.brightGreen;
-    q->f6 = sharedHudState.brightBlue;
-    q = (Unk800BCFE4_C00 *)(panelPacketBase + 0x38);
-    q->f4 = 0;
-    q->f5 = 0;
-    q->f6 = 0;
-    q->f8 = 0x149 - arg0;
-    q->fA = 0x11;
-    q->fC = t + 5;
-    q->fE = 0x22;
-    q = (Unk800BCFE4_C00 *)(panelPacketBase + 0x48);
-    q->f8 = a;
-    q->fA = 0x33;
-    q->fC = t;
-    q->fE = 3;
-    q->f4 = sharedHudState.brightRed;
-    q->f5 = sharedHudState.brightGreen;
-    q->f6 = sharedHudState.brightBlue;
+    q = (HudLineOrTile *)(panelPacketBase + 0x28);
+    q->x0 = a;
+    q->y0 = 0xE;
+    q->x1OrWidth = t;
+    q->y1OrHeight = 3;
+    q->r0 = sharedHudState.brightRed;
+    q->g0 = sharedHudState.brightGreen;
+    q->b0 = sharedHudState.brightBlue;
+    q = (HudLineOrTile *)(panelPacketBase + 0x38);
+    q->r0 = 0;
+    q->g0 = 0;
+    q->b0 = 0;
+    q->x0 = 0x149 - arg0;
+    q->y0 = 0x11;
+    q->x1OrWidth = t + 5;
+    q->y1OrHeight = 0x22;
+    q = (HudLineOrTile *)(panelPacketBase + 0x48);
+    q->x0 = a;
+    q->y0 = 0x33;
+    q->x1OrWidth = t;
+    q->y1OrHeight = 3;
+    q->r0 = sharedHudState.brightRed;
+    q->g0 = sharedHudState.brightGreen;
+    q->b0 = sharedHudState.brightBlue;
 }
 
 void resetPanelPortrait(void)
@@ -3546,7 +3546,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     long flag;
     Unk800BCE4C *e;
     ChaseView *view;
-    Unk800BCFE4_C00 *l;
+    HudLineOrTile *l;
     s32 i;
     s32 j;
     s32 t;
@@ -3661,37 +3661,37 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
         y = 0x40;
     if (y < -0x40)
         y = -0x40;
-    l = (Unk800BCFE4_C00 *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
-    l->f4 = 0;
-    l->f5 = 0xFF;
-    l->f6 = 0;
-    l->f8 = l->fC = x + 0xA0;
-    l->fA = 100;
-    l->fE = 0x8C;
+    l = (HudLineOrTile *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
+    l->r0 = 0;
+    l->g0 = 0xFF;
+    l->b0 = 0;
+    l->x0 = l->x1OrWidth = x + 0xA0;
+    l->y0 = 100;
+    l->y1OrHeight = 0x8C;
     guidancePacketLists[3]++;
     l++;
-    l->f4 = 0;
-    l->f5 = 0xFF;
-    l->f6 = 0;
-    l->f8 = 0x8C;
-    l->fC = 0xB4;
-    l->fA = l->fE = y + 0x78;
+    l->r0 = 0;
+    l->g0 = 0xFF;
+    l->b0 = 0;
+    l->x0 = 0x8C;
+    l->x1OrWidth = 0xB4;
+    l->y0 = l->y1OrHeight = y + 0x78;
     guidancePacketLists[3]++;
     l++;
-    l->f4 = 0;
-    l->f5 = 0x40;
-    l->f6 = 0;
-    l->f8 = l->fC = 0xA0;
-    l->fA = 100;
-    l->fE = 0x8C;
+    l->r0 = 0;
+    l->g0 = 0x40;
+    l->b0 = 0;
+    l->x0 = l->x1OrWidth = 0xA0;
+    l->y0 = 100;
+    l->y1OrHeight = 0x8C;
     guidancePacketLists[3]++;
     l++;
-    l->f4 = 0;
-    l->f5 = 0x40;
-    l->f6 = 0;
-    l->f8 = 0x8C;
-    l->fC = 0xB4;
-    l->fA = l->fE = 0x78;
+    l->r0 = 0;
+    l->g0 = 0x40;
+    l->b0 = 0;
+    l->x0 = 0x8C;
+    l->x1OrWidth = 0xB4;
+    l->y0 = l->y1OrHeight = 0x78;
     guidancePacketLists[3]++;
 }
 
@@ -3701,7 +3701,7 @@ s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
 {
     ChaseView *view = arg0->chaseView;
     Unk800BCE4C *e = sceneObjectSlots[0];
-    Unk800BCFE4_C00 *l;
+    HudLineOrTile *l;
     s32 t;
     s16 d;
     s32 v;
@@ -3749,20 +3749,20 @@ s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
         v = 0x40;
     if (v < -0x40)
         v = -0x40;
-    l = (Unk800BCFE4_C00 *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
+    l = (HudLineOrTile *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = v + 0xA0;
-    l->fA = 0x9C;
-    l->fC = v + 0xA0;
-    l->fE = 0xCC;
+    l->x0 = v + 0xA0;
+    l->y0 = 0x9C;
+    l->x1OrWidth = v + 0xA0;
+    l->y1OrHeight = 0xCC;
     guidancePacketLists[3]++;
     v = view->delta.pos.vy >> 12;
     v = v / 80;
@@ -3773,18 +3773,18 @@ s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
         v = -0x40;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0x88;
-    l->fA = v + 0xB4;
-    l->fC = 0xB8;
-    l->fE = v + 0xB4;
+    l->x0 = 0x88;
+    l->y0 = v + 0xB4;
+    l->x1OrWidth = 0xB8;
+    l->y1OrHeight = v + 0xB4;
     guidancePacketLists[3]++;
     v = view->delta.pos.vz >> 12;
     v = v / 150;
@@ -3795,123 +3795,123 @@ s32 drawChaseBarsAndDiamonds(Unk80063E4C *arg0)
         v = -0x18;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0xA0;
-    l->fA = 0x9C - v;
-    l->fC = v + 0xB8;
-    l->fE = 0xB4;
+    l->x0 = 0xA0;
+    l->y0 = 0x9C - v;
+    l->x1OrWidth = v + 0xB8;
+    l->y1OrHeight = 0xB4;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = v + 0xB8;
-    l->fA = 0xB4;
-    l->fC = 0xA0;
-    l->fE = v + 0xCC;
+    l->x0 = v + 0xB8;
+    l->y0 = 0xB4;
+    l->x1OrWidth = 0xA0;
+    l->y1OrHeight = v + 0xCC;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0xA0;
-    l->fA = v + 0xCC;
-    l->fC = 0x88 - v;
-    l->fE = 0xB4;
+    l->x0 = 0xA0;
+    l->y0 = v + 0xCC;
+    l->x1OrWidth = 0x88 - v;
+    l->y1OrHeight = 0xB4;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0x88 - v;
-    l->fA = 0xB4;
-    l->fC = 0xA0;
-    l->fE = 0x9C - v;
+    l->x0 = 0x88 - v;
+    l->y0 = 0xB4;
+    l->x1OrWidth = 0xA0;
+    l->y1OrHeight = 0x9C - v;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0xA0;
-    l->fA = 0x9C;
-    l->fC = 0xB8;
-    l->fE = 0xB4;
+    l->x0 = 0xA0;
+    l->y0 = 0x9C;
+    l->x1OrWidth = 0xB8;
+    l->y1OrHeight = 0xB4;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0xB8;
-    l->fA = 0xB4;
-    l->fC = 0xA0;
-    l->fE = 0xCC;
+    l->x0 = 0xB8;
+    l->y0 = 0xB4;
+    l->x1OrWidth = 0xA0;
+    l->y1OrHeight = 0xCC;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0xA0;
-    l->fA = 0xCC;
-    l->fC = 0x88;
-    l->fE = 0xB4;
+    l->x0 = 0xA0;
+    l->y0 = 0xCC;
+    l->x1OrWidth = 0x88;
+    l->y1OrHeight = 0xB4;
     guidancePacketLists[3]++;
     l++;
     if (v == 0) {
-        l->f4 = 0;
-        l->f5 = 0;
-        l->f6 = 0xFF;
+        l->r0 = 0;
+        l->g0 = 0;
+        l->b0 = 0xFF;
     } else {
-        l->f4 = 0;
-        l->f5 = 0xFF;
-        l->f6 = 0;
+        l->r0 = 0;
+        l->g0 = 0xFF;
+        l->b0 = 0;
     }
-    l->f8 = 0x88;
-    l->fA = 0xB4;
-    l->fC = 0xA0;
-    l->fE = 0x9C;
+    l->x0 = 0x88;
+    l->y0 = 0xB4;
+    l->x1OrWidth = 0xA0;
+    l->y1OrHeight = 0x9C;
     guidancePacketLists[3]++;
     return 0;
 }
@@ -3927,7 +3927,7 @@ void drawRollAndPitchGuidance(Unk80063E4C *arg0)
     int angle = plane->rotation.vz;
     int pitchError;
     short offset;
-    Unk800BCFE4_C00 *line;
+    HudLineOrTile *line;
 
     if (angle >= 0x1C8) {
         appendGuidanceArrow(2, 0x50, 0x78);
@@ -3948,45 +3948,45 @@ void drawRollAndPitchGuidance(Unk80063E4C *arg0)
     offset = (short)angleSinTable[(-angle) & 0x3FFF] >> 8;
     line = &((Unk800BCFE4_0C00 *)guidancePacketBase)->fC00[guidancePacketLists[3]];
     if ((unsigned short)(pitchError + 0xE3) >= 0x1C7) {
-        line->f4 = 0x80;
-        line->f5 = 0;
-        line->f6 = 0;
+        line->r0 = 0x80;
+        line->g0 = 0;
+        line->b0 = 0;
     } else {
-        line->f4 = 0;
-        line->f5 = 0x80;
-        line->f6 = 0;
+        line->r0 = 0;
+        line->g0 = 0x80;
+        line->b0 = 0;
     }
-    line->f8 = 0x8C;
-    line->fA = offset + 0x78;
-    line->fC = 0xB4;
-    line->fE = offset + 0x78;
+    line->x0 = 0x8C;
+    line->y0 = offset + 0x78;
+    line->x1OrWidth = 0xB4;
+    line->y1OrHeight = offset + 0x78;
     line++;
     guidancePacketLists[3]++;
-    line->f4 = 0;
-    line->f5 = 0x40;
-    line->f6 = 0;
-    line->f8 = 0x8C;
-    line->fA = 0x78;
-    line->fC = 0xB4;
-    line->fE = 0x78;
+    line->r0 = 0;
+    line->g0 = 0x40;
+    line->b0 = 0;
+    line->x0 = 0x8C;
+    line->y0 = 0x78;
+    line->x1OrWidth = 0xB4;
+    line->y1OrHeight = 0x78;
     guidancePacketLists[3]++;
     line++;
-    line->f4 = 0;
-    line->f5 = 0x20;
-    line->f6 = 0;
-    line->f8 = 0x8C;
-    line->fA = 0x73;
-    line->fC = 0xB4;
-    line->fE = 0x73;
+    line->r0 = 0;
+    line->g0 = 0x20;
+    line->b0 = 0;
+    line->x0 = 0x8C;
+    line->y0 = 0x73;
+    line->x1OrWidth = 0xB4;
+    line->y1OrHeight = 0x73;
     guidancePacketLists[3]++;
     line++;
-    line->f4 = 0;
-    line->f5 = 0x20;
-    line->f6 = 0;
-    line->f8 = 0x8C;
-    line->fA = 0x7D;
-    line->fC = 0xB4;
-    line->fE = 0x7D;
+    line->r0 = 0;
+    line->g0 = 0x20;
+    line->b0 = 0;
+    line->x0 = 0x8C;
+    line->y0 = 0x7D;
+    line->x1OrWidth = 0xB4;
+    line->y1OrHeight = 0x7D;
     guidancePacketLists[3]++;
 }
 
@@ -4036,7 +4036,7 @@ void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
 {
     s8 *t = hudMarkerOffsets[arg0];
     Unk800BCFE4_1400 *p = (Unk800BCFE4_1400 *)(guidancePacketBase + 0x1400 + guidancePacketLists[4] * 20);
-    Unk800BCFE4_C00 *q;
+    HudLineOrTile *q;
 
     p->f8 = arg1;
     p->fA = arg2;
@@ -4045,14 +4045,14 @@ void appendGuidanceArrow(s32 arg0, s16 arg1, s16 arg2)
     p->f10 = arg1 + t[2];
     p->f12 = arg2 + t[3];
     guidancePacketLists[4]++;
-    q = (Unk800BCFE4_C00 *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
-    q->f4 = 0;
-    q->f5 = 0xFF;
-    q->f6 = 0;
-    q->f8 = arg1 + t[4];
-    q->fA = arg2 + t[5];
-    q->fC = arg1 + t[6];
-    q->fE = arg2 + t[7];
+    q = (HudLineOrTile *)(guidancePacketBase + 0xC00 + guidancePacketLists[3] * 16);
+    q->r0 = 0;
+    q->g0 = 0xFF;
+    q->b0 = 0;
+    q->x0 = arg1 + t[4];
+    q->y0 = arg2 + t[5];
+    q->x1OrWidth = arg1 + t[6];
+    q->y1OrHeight = arg2 + t[7];
     guidancePacketLists[3]++;
 }
 

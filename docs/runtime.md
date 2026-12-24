@@ -7566,3 +7566,28 @@ runtime slot. The slot adds X and Y offsets at +0x04 and +0x06 after the
 segment transform. The motion code uses +0x08 for velocity and +0x0A for
 phase. The slot determines which axis moves. For example, slot 1 moves
 horizontally and slot 5 moves vertically in bank 0.
+
+## Radar pages and shared HUD primitives
+
+The display buffer index selects one of two 0x1080-byte radar pages (`RadarDrawPage`). The radar list holds both page addresses followed by four counts for blip sprites, map marker tiles, lines and polylines. Two bits in its last word independently enable the special point’s two radar lines and three projected triangles. The small radar clips drawing to 64 × 64 and restores the full draw area. The optional map uses the same page, with separate markers and a blinking player sprite.
+
+`HudLineOrTile` describes a 16-byte packet used for both guidance lines and panel tiles. Both carry a length, RGB, command and initial X/Y. The shorts at +0xC and +0xE give the other endpoint for a line and the width and height for a tile. The guidance line count selects entries from +0xC00. The panel uses three fixed tile slots starting at +0x28.
+
+## Sky edges, point quads and movie coordinates
+
+The sky and point passes reuse 0x1F80001C. In the sky view, the array at
++0x2C holds two packed XY words per edge. Both endpoints share a depth
+from the array at +0x7C. Projection replaces successful pairs in place
+and copies them to the array at +0x54 for clipping. Each bit in
+`projectedEdgeMask` records projection success before clipping.
+Corner classification uses the original projected pairs and reuses the
+depth array for side codes.
+
+In the point quad view, +0x1C holds the projected center. The vertex writer
+applies the offset at +0x18 and uses half the width and height to form the
+corners. The strip and pulse paths read `colorCommand` at +0x60. The strip
+copies the word directly and the pulse shades it through the GTE.
+
+Movie command 5 uses a separate 24-byte record. In the `MoviePointSource` view,
+the signed halfword at +0x0A scales the emitted size. The words at +0x0C,
++0x10 and +0x14 give the origin before motion and scatter offsets.
