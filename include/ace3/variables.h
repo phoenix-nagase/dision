@@ -6,7 +6,7 @@
 #include "structs.h"
 
 extern Track *missionTrackLists[41];
-extern MissionBlock *D_800BCF50;
+extern MissionBlock *missionBlock;
 
 /* game_pad and pad_cd_state own these initialized pointers. Only the
  * GP-relative users need tentative definitions for maspsx. */
@@ -40,8 +40,8 @@ Unk800BCE4C **extendedSceneObjects;
 StageScene *stageScene;
 Unk800BCE4C **sceneObjectSlots;
 GameDisplayState *gameDisplayState;
-Unk800BCEAC *D_800BCEAC;
-Unk800BCEB0 *D_800BCEB0;
+MissionScriptState *missionScriptState;
+MissionParameters *missionParameters;
 MissionPhaseState *missionPhaseState;
 ObjectController *objectControllers;
 StageEffects *stageEffects;
@@ -54,14 +54,14 @@ extern SecondaryObjectBinding *secondaryObjectBindings;
 
 extern GameVoice gameVoices[24];
 extern SoundTimer soundTimers[8];
-extern Unk800C6EA0 D_800C6EA0;
+extern ObjectViewState objectViewState;
 extern Unk800C6E90 *objectPaths[4];
 extern Unk80050FA8 *objectSteps[16];
 extern Unk8002E8DC objectAudio;
 extern Unk800C7170 panelState;
 extern Unk800C7180 panelSelection;
 extern PanelCue panelCue;
-extern Unk800C67A0 *D_800C67A0[64];
+extern TargetMarkerSlot *targetMarkerSlots[64];
 extern RadarBlip D_800C68E0[32];
 extern RadarBlip D_800C6A60[64];
 extern SharedHudState sharedHudState;

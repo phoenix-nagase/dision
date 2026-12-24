@@ -10,7 +10,7 @@
 /* The index of the newest of the 32 saved points, and of the one drawn. */
 static u8 savedPointIndices[2];
 
-/* The two display buffers allocated by func_80063AF0 each occupy 0x9D4 bytes. */
+/* The two display buffers allocated by initAvionicsHudPackets each occupy 0x9D4 bytes. */
 typedef struct {
     DR_TPAGE page;
     POLY_F4 quads[16];
@@ -193,7 +193,7 @@ void func_8005F7FC(VECTOR *arg0, DVECTOR *out)
     out->vy = ofy + v.vy * h / v.vz;
 }
 
-extern s32 D_800BD068, D_800BD06C;
+extern s32 terrainFootprintMinX, terrainFootprintMinZ;
 extern MATRIX initialProjection;
 
 #define COPY_TERRAIN_XYZ(dst, src) { \
@@ -650,8 +650,8 @@ void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, Te
         grid->points[i].vx = points[i].vx;
         grid->points[i].vy = points[i].vz;
     }
-    D_800BD068 = minX;
-    D_800BD06C = minZ;
+    terrainFootprintMinX = minX;
+    terrainFootprintMinZ = minZ;
 }
 
 #undef CLAMP_TERRAIN_AXIS
@@ -660,16 +660,16 @@ void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, Te
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8005F124", func_80060CB8);
 
 /* Minimum X and Z of the projected points, set by projectTerrainFootprint. */
-s32 D_800BD068;
-s32 D_800BD06C;
+s32 terrainFootprintMinX;
+s32 terrainFootprintMinZ;
 
 void placeTerrainGrid(TerrainGrid *grid)
 {
     s32 i;
     s32 x, z, px, pz;
 
-    x = grid->position.vx + (D_800BD068 + 0x8000);
-    z = grid->position.vz + (D_800BD06C + 0x8000);
+    x = grid->position.vx + (terrainFootprintMinX + 0x8000);
+    z = grid->position.vz + (terrainFootprintMinZ + 0x8000);
     grid->tileX = (x >> 11) + 128;
     grid->tileZ = (z >> 11) + 128;
     x &= 0x7FF;
@@ -2209,7 +2209,7 @@ void func_800633D8(PartDraw *s)
     s->prim = out;
 }
 
-void func_8006358C(PartDraw *s)
+void emitLitPartQuads(PartDraw *s)
 {
     u_long *out;
     s32 *words;
@@ -2396,7 +2396,7 @@ void drawModelParts(DrawParts *entry, Unk1F800000 *work)
                 draw->list = prims->triangles;
                 func_800633D8(draw);
                 draw->list = prims->quads;
-                func_8006358C(draw);
+                emitLitPartQuads(draw);
             } else {
                 gte_cfc2(r, 13);
                 gte_cfc2(g, 14);
@@ -2433,7 +2433,7 @@ void drawModelParts(DrawParts *entry, Unk1F800000 *work)
 #undef draw
 }
 
-void func_80063AF0(void)
+void initAvionicsHudPackets(void)
 {
     s32 buffer, i;
     POLY_F4 *quads;
@@ -2510,39 +2510,39 @@ void func_80063AF0(void)
     }
 }
 
-void func_80063E4C(Unk80063E4C *arg0)
+void drawAvionicsHud(Unk80063E4C *arg0)
 {
     s32 h;
     s32 idx;
 
-    func_80063F80();
+    beginAvionicsHudPackets();
     if (arg0->f34->f50 & 0x401) {
-        func_80064400(arg0, 0);
+        drawOrientationMarkerForLookOffset(arg0, 0);
         drawHorizonLines(0);
         h = func_800A70E8();
         projectSight(arg0, 0);
-        func_80064D98(arg0, 0);
+        drawPitchLadder(arg0, 0);
         func_800A7138(0x78);
         drawCompassRing(arg0, 0);
         func_800A7138(h);
         drawSightCorners(arg0, 0);
     }
     if (stageScene->sceneState & 4) {
-        idx = sharedHudState.fE;
-        func_80065D8C(arg0, 0);
+        idx = sharedHudState.targetSlot;
+        drawTargetDirectionPointer(arg0, 0);
         if (idx != 0xFF) {
             if (~sceneObjectSlots[idx]->flags & 0x40) {
-                func_800662B4();
+                drawPredictedAimPoint();
             }
         }
         if (sharedHudState.f10 == 1) {
             func_80066590(arg0);
         }
     }
-    func_80063FCC();
+    linkAvionicsHudPackets();
 }
 
-void func_80063F80(void)
+void beginAvionicsHudPackets(void)
 {
     AviDisplay *p = aviDisplay;
 
@@ -2559,7 +2559,7 @@ void func_80063F80(void)
 
 int printf(const char *fmt, ...);
 
-void func_80063FCC(void)
+void linkAvionicsHudPackets(void)
 {
     u_long *ot = stageScene->activeOrderingTable;
     s32 i;
@@ -2595,7 +2595,7 @@ void func_80063FCC(void)
     addPrim(ot, &aviPackets->page);
 }
 
-void func_80064400(Unk80063E4C *arg0, s32 arg1)
+void drawOrientationMarkerForLookOffset(Unk80063E4C *arg0, s32 arg1)
 {
     unsigned short *p = ((Unk80064400Arg *)arg0)->f10;
 
@@ -2604,7 +2604,7 @@ void func_80064400(Unk80063E4C *arg0, s32 arg1)
         (unsigned short)(p[2] + 2) < 5)
         return;
 
-    func_8006466C(arg0, 0);
+    drawPlayerOrientationMarker(arg0, 0);
 }
 
 s32 projectSight(Unk80063E4C *ctx, int unused)
@@ -2640,17 +2640,17 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     SetRotMatrix(&view);
     if (RotTransPers(&point, (int *)&screen, &depth, &flag) > 0) {
         line = &aviPackets->lines[aviDisplay->lines];
-        line->r0 = sharedHudState.f8;
-        line->g0 = sharedHudState.f9;
-        line->b0 = sharedHudState.fA;
+        line->r0 = sharedHudState.brightRed;
+        line->g0 = sharedHudState.brightGreen;
+        line->b0 = sharedHudState.brightBlue;
         line->x0 = screen.vx - 2;
         line->x1 = screen.vx + 2;
         line->y0 = line->y1 = screen.vy;
         aviDisplay->lines++;
         line++;
-        line->r0 = sharedHudState.f8;
-        line->g0 = sharedHudState.f9;
-        line->b0 = sharedHudState.fA;
+        line->r0 = sharedHudState.brightRed;
+        line->g0 = sharedHudState.brightGreen;
+        line->b0 = sharedHudState.brightBlue;
         line->x0 = line->x1 = screen.vx;
         line->y0 = screen.vy - 3;
         line->y1 = screen.vy;
@@ -2659,7 +2659,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     return 0;
 }
 
-void func_8006466C(Unk80063E4C *ctx, s32 unused)
+void drawPlayerOrientationMarker(Unk80063E4C *ctx, s32 unused)
 {
     MATRIX m0;
     MATRIX m1;
@@ -2687,7 +2687,7 @@ void func_8006466C(Unk80063E4C *ctx, s32 unused)
     m1.t[2] = 0x400;
     SetMulMatrix(&m2, &m1);
     SetTransMatrix(&m1);
-    func_8006477C(0xA0, 0xC8);
+    drawOrientationMarkerMesh(0xA0, 0xC8);
 }
 
 SVECTOR D_800B2C18[4] = {
@@ -2715,7 +2715,7 @@ u8 D_800BCDD4[4][2] = {
     {70, 15}, {86, 15}, {120, 16}, {104, 15},
 };
 
-void func_8006477C(s32 x, s32 y)
+void drawOrientationMarkerMesh(s32 x, s32 y)
 {
     s32 xy[4];
     s32 pad[2]; /* FAKE(pad): eight unused bytes between the projected vertices and face tests */
@@ -2878,9 +2878,9 @@ void func_8006477C(s32 x, s32 y)
 void drawHorizonLines(s32 arg0)
 {
     LINE_F2 *line = &aviPackets->lines[aviDisplay->lines];
-    u8 r = sharedHudState.f8 >> 1;
-    u8 g = sharedHudState.f9 >> 1;
-    u8 b = sharedHudState.fA >> 1;
+    u8 r = sharedHudState.brightRed >> 1;
+    u8 g = sharedHudState.brightGreen >> 1;
+    u8 b = sharedHudState.brightBlue >> 1;
 
     line->r0 = r;
     line->g0 = g;
@@ -2909,7 +2909,7 @@ void drawHorizonLines(s32 arg0)
     aviDisplay->lines++;
 }
 
-s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
+s32 drawPitchLadder(Unk80063E4C *ctx, s32 arg1)
 {
     MATRIX rotation;
     DVECTOR left, right;
@@ -2942,9 +2942,9 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
         fade = fade * fade * 4;
         if (fade > 255)
             fade = 255;
-        r = sharedHudState.f8 * fade >> 8;
-        g = sharedHudState.f9 * fade >> 8;
-        b = sharedHudState.fA * fade >> 8;
+        r = sharedHudState.brightRed * fade >> 8;
+        g = sharedHudState.brightGreen * fade >> 8;
+        b = sharedHudState.brightBlue * fade >> 8;
         y = -angleSinTable[angles->vx & 0x3FFF] >> 4;
         v[0].vy = v[1].vy = v[2].vy = y;
         z = angleSinTable[(angles->vx & 0x3FFF) + 0x1000] >> 4;
@@ -2999,9 +2999,9 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     v[2].vz = v[0].vz;
     RotTransPers3(v, v + 1, v + 2, (s32 *)&line->x0, (s32 *)&line->x1, (s32 *)label, &depth, &flag);
     if (!(flag & 0x80000000)) {
-        line->r0 = sharedHudState.f8;
-        line->g0 = sharedHudState.f9;
-        line->b0 = sharedHudState.fA;
+        line->r0 = sharedHudState.brightRed;
+        line->g0 = sharedHudState.brightGreen;
+        line->b0 = sharedHudState.brightBlue;
         line++;
         aviDisplay->lines++;
     }
@@ -3012,9 +3012,9 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     v[2].vx = -v[2].vx;
     RotTransPers3(v, v + 1, v + 2, (s32 *)&line->x0, (s32 *)&line->x1, (s32 *)label, &depth, &flag);
     if (!(flag & 0x80000000)) {
-        line->r0 = sharedHudState.f8;
-        line->g0 = sharedHudState.f9;
-        line->b0 = sharedHudState.fA;
+        line->r0 = sharedHudState.brightRed;
+        line->g0 = sharedHudState.brightGreen;
+        line->b0 = sharedHudState.brightBlue;
         aviDisplay->lines++;
     }
     first |= flag;
@@ -3043,7 +3043,7 @@ s32 func_80064D98(Unk80063E4C *ctx, s32 arg1)
     return 0;
 }
 
-s32 func_800657B0(Unk80063E4C *, s32);
+s32 drawCompassLabel(Unk80063E4C *, s32);
 
 s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
 {
@@ -3071,14 +3071,14 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
             *prev = *next;
         } else {
             line = &aviPackets->lines[aviDisplay->lines];
-            line->r0 = sharedHudState.f8;
-            line->g0 = sharedHudState.f9;
-            line->b0 = sharedHudState.fA;
+            line->r0 = sharedHudState.brightRed;
+            line->g0 = sharedHudState.brightGreen;
+            line->b0 = sharedHudState.brightBlue;
             *(s32 *)&line->x0 = *(s32 *)prev;
             *(s32 *)&line->x1 = *(s32 *)next;
             aviDisplay->lines++;
             *prev = *next;
-            func_800657B0(ctx, angle);
+            drawCompassLabel(ctx, angle);
         }
     }
     return 0;
@@ -3087,9 +3087,9 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
 #define COMPASS_QUAD(a, b, c, d, letter) { \
     poly->tpage = 0x36; \
     poly->clut = 0x7F98; \
-    poly->r0 = sharedHudState.fB >> 2; \
-    poly->g0 = sharedHudState.fC >> 2; \
-    poly->b0 = sharedHudState.fD >> 2; \
+    poly->r0 = sharedHudState.dimRed >> 2; \
+    poly->g0 = sharedHudState.dimGreen >> 2; \
+    poly->b0 = sharedHudState.dimBlue >> 2; \
     *(s32 *)&poly->x0 = xy[a]; \
     *(s32 *)&poly->x1 = xy[b]; \
     *(s32 *)&poly->x2 = xy[c]; \
@@ -3107,7 +3107,7 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
     } \
 }
 
-s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
+s32 drawCompassLabel(Unk80063E4C *ctx, s32 angle)
 {
     SVECTOR v[6];
     s32 xy[6];
@@ -3190,14 +3190,14 @@ s32 func_800657B0(Unk80063E4C *ctx, s32 angle)
 #undef COMPASS_QUAD
 
 
-s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
+s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
 {
     union {
         struct { DVECTOR pad[2]; VECTOR local; } view;
         DVECTOR xy[3];
     } scratch;
     ObjectSlotState *target;
-    Unk800C67A0 *screen;
+    TargetMarkerSlot *screen;
     LINE_G4 *line;
     s32 angle, elevation, i;
     s32 dx, dy;
@@ -3206,9 +3206,9 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
     s32 sine, cosine;
     u8 r, g, b;
 
-    if (sharedHudState.fE == 0xFF)
+    if (sharedHudState.targetSlot == 0xFF)
         return 0;
-    target = objectSlotState[sharedHudState.fE];
+    target = objectSlotState[sharedHudState.targetSlot];
     if (!target)
         return 0;
     if (!(target->f0 & 1))
@@ -3216,15 +3216,15 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
     if (target->f18 < 0x400 && (~target->f20 & 0x20000))
         return 0;
     if (target->f20 & 0x20000) {
-        screen = D_800C67A0[sharedHudState.fE];
+        screen = targetMarkerSlots[sharedHudState.targetSlot];
         if (!screen)
             return 0;
-        dx = screen->f8 - 160;
-        dy = screen->fA - 120;
+        dx = screen->projectedX - 160;
+        dy = screen->projectedY - 120;
         if (SquareRoot0(dx * dx + dy * dy) < 64)
             return 0;
     }
-    getLocalPositionDelta(&stageScene->activeCamera->f4, &sceneObjectSlots[sharedHudState.fE]->position, &scratch.view.local);
+    getLocalPositionDelta(&stageScene->activeCamera->f4, &sceneObjectSlots[sharedHudState.targetSlot]->position, &scratch.view.local);
     angle = angleAtan2(scratch.view.local.vx, scratch.view.local.vy);
     elevation = angleAtan2(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
                                         scratch.view.local.vy * scratch.view.local.vy),
@@ -3252,16 +3252,16 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
         scratch.xy[i].vx = ((cosine * x + sine * y) >> 14) + dx;
         scratch.xy[i].vy = ((-sine * x + cosine * y) >> 14) + dy;
     }
-    r = sharedHudState.f8 >> 2;
-    g = sharedHudState.f9 >> 2;
-    b = sharedHudState.fA >> 2;
+    r = sharedHudState.brightRed >> 2;
+    g = sharedHudState.brightGreen >> 2;
+    b = sharedHudState.brightBlue >> 2;
     line = &aviPackets->path[aviDisplay->path];
     line->r0 = r;
     line->g0 = g;
     line->b0 = b;
-    line->r1 = sharedHudState.f8;
-    line->g1 = sharedHudState.f9;
-    line->b1 = sharedHudState.fA;
+    line->r1 = sharedHudState.brightRed;
+    line->g1 = sharedHudState.brightGreen;
+    line->b1 = sharedHudState.brightBlue;
     line->r2 = r;
     line->g2 = g;
     line->b2 = b;
@@ -3330,7 +3330,7 @@ void drawSightCorners(Unk80063E4C *ctx, s32 unused)
 extern VECTOR predictedPositions[32];
 extern s32 D_800C6EC8[];
 
-int func_800662B4(void)
+int drawPredictedAimPoint(void)
 {
     MATRIX m;
     VECTOR ahead;
@@ -3368,7 +3368,7 @@ int func_800662B4(void)
     pt->vx = obj->position.vx + out.vx + (obj->velocity.vx << 5);
     pt->vy = obj->position.vy + out.vy + (obj->velocity.vy << 5);
     pt->vz = obj->position.vz + out.vz + (obj->velocity.vz << 5);
-    target = objectSlotState[sharedHudState.fE];
+    target = objectSlotState[sharedHudState.targetSlot];
     if (target == 0) {
         return 1;
     }
@@ -3397,9 +3397,9 @@ int func_800662B4(void)
     }
     if (target->f0 & 0x20) {
         icon = &aviPackets->icon;
-        icon->r0 = sharedHudState.fB;
-        icon->g0 = sharedHudState.fC;
-        icon->b0 = sharedHudState.fD;
+        icon->r0 = sharedHudState.dimRed;
+        icon->g0 = sharedHudState.dimGreen;
+        icon->b0 = sharedHudState.dimBlue;
         icon->clut = row + 0x7E18;
         icon->x0 = ((DVECTOR *)sxy)->vx - 10;
         icon->y0 = ((DVECTOR *)sxy)->vy - 10;
@@ -3419,7 +3419,7 @@ void func_80066590(Unk80063E4C *ctx)
     Unk800BCE4C *player = sceneObjectSlots[0];
     LINE_F2 *line;
     VECTOR *camera;
-    s32 idx = sharedHudState.fE;
+    s32 idx = sharedHudState.targetSlot;
     s32 height, delta, frames;
 
     if (idx != 0xFF && (gameDisplayState->f38C == 13 || (~objectSlotFlags[idx] & 0x400))) {
@@ -3450,54 +3450,54 @@ void func_80066590(Unk80063E4C *ctx)
     SetTransMatrix(&matrix);
     RotTransPers(&point, (s32 *)&screen, &depth, &flag);
     line = &aviPackets->lines[aviDisplay->lines];
-    line->r0 = sharedHudState.f8;
-    line->g0 = sharedHudState.f9;
-    line->b0 = sharedHudState.fA;
+    line->r0 = sharedHudState.brightRed;
+    line->g0 = sharedHudState.brightGreen;
+    line->b0 = sharedHudState.brightBlue;
     line->x0 = screen.vx - 10;
     line->y0 = screen.vy - 10;
     line->x1 = screen.vx + 10;
     line->y1 = screen.vy + 10;
     aviDisplay->lines++;
     line++;
-    line->r0 = sharedHudState.f8;
-    line->g0 = sharedHudState.f9;
-    line->b0 = sharedHudState.fA;
+    line->r0 = sharedHudState.brightRed;
+    line->g0 = sharedHudState.brightGreen;
+    line->b0 = sharedHudState.brightBlue;
     line->x0 = screen.vx - 10;
     line->y0 = screen.vy + 10;
     line->x1 = screen.vx + 10;
     line->y1 = screen.vy - 10;
     aviDisplay->lines++;
     line++;
-    line->r0 = sharedHudState.f8;
-    line->g0 = sharedHudState.f9;
-    line->b0 = sharedHudState.fA;
+    line->r0 = sharedHudState.brightRed;
+    line->g0 = sharedHudState.brightGreen;
+    line->b0 = sharedHudState.brightBlue;
     line->x0 = screen.vx;
     line->y0 = screen.vy - 6;
     line->x1 = screen.vx + 6;
     line->y1 = screen.vy;
     aviDisplay->lines++;
     line++;
-    line->r0 = sharedHudState.f8;
-    line->g0 = sharedHudState.f9;
-    line->b0 = sharedHudState.fA;
+    line->r0 = sharedHudState.brightRed;
+    line->g0 = sharedHudState.brightGreen;
+    line->b0 = sharedHudState.brightBlue;
     line->x0 = screen.vx + 6;
     line->y0 = screen.vy;
     line->x1 = screen.vx;
     line->y1 = screen.vy + 6;
     aviDisplay->lines++;
     line++;
-    line->r0 = sharedHudState.f8;
-    line->g0 = sharedHudState.f9;
-    line->b0 = sharedHudState.fA;
+    line->r0 = sharedHudState.brightRed;
+    line->g0 = sharedHudState.brightGreen;
+    line->b0 = sharedHudState.brightBlue;
     line->x0 = screen.vx;
     line->y0 = screen.vy + 6;
     line->x1 = screen.vx - 6;
     line->y1 = screen.vy;
     aviDisplay->lines++;
     line++;
-    line->r0 = sharedHudState.f8;
-    line->g0 = sharedHudState.f9;
-    line->b0 = sharedHudState.fA;
+    line->r0 = sharedHudState.brightRed;
+    line->g0 = sharedHudState.brightGreen;
+    line->b0 = sharedHudState.brightBlue;
     line->x0 = screen.vx - 6;
     line->y0 = screen.vy;
     line->x1 = screen.vx;

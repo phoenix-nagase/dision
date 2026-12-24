@@ -6,7 +6,7 @@
 s32 func_8003D458(void)
 {
     SharedHudState *p = &sharedHudState;
-    Unk800BCFE4_C00 *q = &((Unk800BCFAC *)D_800BCFAC)->f918[D_800BCFA8[4]];
+    Unk800BCFE4_C00 *q = &((Unk800BCFAC *)radarPacketBase)->f918[radarPacketLists[4]];
     Unk800BCFAC_C0C *r;
     s32 v;
 
@@ -17,7 +17,7 @@ s32 func_8003D458(void)
     q->fA = 0x2D;
     q->fC = 5;
     q->fE = 0x2D;
-    D_800BCFA8[4]++;
+    radarPacketLists[4]++;
     q++;
     q->f4 = p->f8 >> 1;
     q->f5 = p->f9 >> 1;
@@ -26,12 +26,12 @@ s32 func_8003D458(void)
     q->fA = 0xE;
     q->fC = 0x140;
     q->fE = 0xE;
-    D_800BCFA8[4]++;
-    r = (Unk800BCFAC_C0C *)(D_800BCFAC + 0xC0C);
+    radarPacketLists[4]++;
+    r = (Unk800BCFAC_C0C *)(radarPacketBase + 0xC0C);
     r->f4 = p->fB;
     r->f5 = p->fC;
     r->f6 = p->fD;
-    r = (Unk800BCFAC_C0C *)(D_800BCFAC + 0xC20);
+    r = (Unk800BCFAC_C0C *)(radarPacketBase + 0xC20);
     r->f4 = p->fB >> 1;
     r->f5 = p->fC >> 1;
     r->f6 = p->fD >> 1;

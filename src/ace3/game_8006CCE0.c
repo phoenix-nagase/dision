@@ -18,7 +18,7 @@ AxisFilter *flightAxisFilter;
 PlayerFlightState *playerFlightState;
 extern ChaseView *playerChaseView;
 extern u16 *hitNormal;
-extern s32 D_800BD0C4;
+extern s32 hitSurface;
 
 
 #define ABS(v) ((v) >= 0 ? (v) : -(v))
@@ -1456,7 +1456,7 @@ void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
             if (func_8009B4EC(&obj->position, &obj->velocity, (Unk8009B4EC *)other,
                               &state->contact, (u_long *)0x1F800000) > 0x7FFFFFFE)
                 continue;
-            state->surface = D_800BD0C4;
+            state->surface = hitSurface;
             state->f10 |= 0x20;
         } else {
             state->f10 |= 0x20;
@@ -1529,7 +1529,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
         p->normal.vx = normal[side].vx;
         p->normal.vy = normal[side].vy;
         p->normal.vz = normal[side].vz;
-        D_800BD0C4 = surface;
+        hitSurface = surface;
         p->surface = surface;
         p->f10 |= 2;
     }
@@ -1574,7 +1574,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
         p->normal.vx = hitNormal[0];
         p->normal.vy = hitNormal[1];
         p->normal.vz = hitNormal[2];
-        p->surface = D_800BD0C4;
+        p->surface = hitSurface;
         p->f10 |= 1;
     }
 
@@ -1594,7 +1594,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
             p->normal.vx = hitNormal[0];
             p->normal.vy = hitNormal[1];
             p->normal.vz = hitNormal[2];
-            p->surface = D_800BD0C4;
+            p->surface = hitSurface;
             p->f10 |= 2;
             if (obj->velocity.vy > 0)
                 obj->position.vy = p->contact.vy - 0x42000;
@@ -1660,7 +1660,7 @@ s32 probeGroundHeight(V3_800711FC *a0, s16 *a1, s32 *a2) {
             a1[2] = p[2];
         }
         if (a2) {
-            *a2 = D_800BD0C4;
+            *a2 = hitSurface;
         }
         return buf2[1];
     }

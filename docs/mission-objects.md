@@ -48,7 +48,7 @@ the callback runs hit and link processing at `80045898` before
 
    If inactive, status `0x2` enables the update instead.
 2. `updatePrimaryObjectBehavior` (`8003809C`) clears bit 0 of
-   `D_800C6EA0.f2C` and calls `handlePrimaryObjectHpDepletion` (`80046600`).
+   `objectViewState.f2C` and calls `handlePrimaryObjectHpDepletion` (`80046600`).
    This checks active slots with nonpositive HP even when object bit
    `0x8000` is clear. Status `0x80000` restores HP. Otherwise
    `markObjectDying` (`800382D4`) clears active and sets status `0x2`

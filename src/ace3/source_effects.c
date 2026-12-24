@@ -1,9 +1,9 @@
 #include "common.h"
 
 /* Voice, source slot and distance for the closest sound source. */
-u8 D_800BCFF0;
-u8 D_800BCFF1;
-int D_800BCFF4;
+u8 secondarySourceVoice;
+u8 nearestSecondarySlot;
+int nearestSecondaryDistance;
 
 /* Intensity passed to drawFrameBlend. */
-s32 D_800BCFF8;
+s32 formationBlendStrength;

@@ -26,7 +26,7 @@ _Static_assert(__builtin_offsetof(ParticlePools, f1548) == 0x1548, "active effec
 void *movieDisplayState;
 MovieInputState *movieInputState;
 MovieStreamState *movieStreamState;
-static s32 D_800BD058;
+static s32 missionGuidanceFlags;
 
 #define streamDisplay ((StreamDisplay *)movieDisplayState)
 
@@ -1320,8 +1320,8 @@ void selectMissionFlightControl(s32);
 void setInitialFlightCamera(s32);
 void setZeroGravityTransitionControl(void);
 void resetPlayerFlightAtPose(Unk80071770 *);
-void func_8004DC38(void);
-s32 func_8004E80C(void);
+void prepareMissionGuidanceActors(void);
+s32 enableGuidanceSecondaryModels(void);
 void resetHudWarningColors(void);
 
 void initMissionGuidance(void)
@@ -1416,7 +1416,7 @@ void initMissionGuidance(void)
         special = 1;
         missionActorGroupIndex = 23;
     }
-    D_800BD058 = flags;
+    missionGuidanceFlags = flags;
     clearHudCueMessage();
     if (flags & 0x6000) {
         missionPhaseState->f1C = 0xFF;
@@ -1428,7 +1428,7 @@ void initMissionGuidance(void)
         missionPhaseState->f14 = 5400;
     }
     resetEffectPools();
-    func_8004CE9C();
+    clearDisplayMessage();
     if (~flags & 0x8000)
         selectMissionFlightControl(flags);
     setInitialFlightCamera(flags);
@@ -1499,14 +1499,14 @@ void initMissionGuidance(void)
     }
     if (!(flags & 0x6000))
         resetPlayerFlightAtPose(&pose);
-    func_8004DC38();
-    func_8004E80C();
+    prepareMissionGuidanceActors();
+    enableGuidanceSecondaryModels();
     resetHudWarningColors();
 }
 
 void tickMissionGuidanceIntro(void)
 {
-    s32 pad = D_800BD058;
+    s32 pad = missionGuidanceFlags;
     s32 id;
     if (missionPhaseState->dispatchCount == 1 && (pad & 0x6000)) {
         if (*(s32 *)&stageScene->sceneTicks < 0x10) {
@@ -1547,7 +1547,7 @@ void tickMissionGuidanceIntro(void)
 
 s32 setGameVoiceLevelTarget(u32, s32, s32);
 s32 missionSoundTransitionNoOp(void);
-s32 func_8004E060(void);
+s32 restoreMissionActorTasks(void);
 void setMissionTransitionCameraMode(void);
 
 void tickMissionGuidanceExit(void)
@@ -1567,7 +1567,7 @@ void tickMissionGuidanceExit(void)
             gameDisplayState->f0 |= 0x10000000;
             return;
         }
-        flags = D_800BD058;
+        flags = missionGuidanceFlags;
         if (flags & 0x300) {
             id = 0xC;
             trigger = end = 270;
@@ -1600,7 +1600,7 @@ void tickMissionGuidanceExit(void)
             missionPhaseState->f1A = 0;
         }
         if ((state & 0x200) && stageScene->sceneTicks > end && !getRadioCueState() && !missionPhaseState->f30) {
-            func_8004E060();
+            restoreMissionActorTasks();
             if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
             else
@@ -1622,7 +1622,7 @@ void tickMissionGuidanceExit(void)
             missionPhaseState->f1A = 0;
         }
         if (stageScene->sceneTicks >= 120 && !getRadioCueState() && !missionPhaseState->f30) {
-            func_8004E060();
+            restoreMissionActorTasks();
             if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
             else
@@ -1630,7 +1630,7 @@ void tickMissionGuidanceExit(void)
             dispatchNextMissionScene();
         }
     } else if (stageScene->sceneArgument) {
-        flags = D_800BD058;
+        flags = missionGuidanceFlags;
         if (flags & 0x300)
             id = 0x29;
         else if (flags & 0x400)
@@ -1642,7 +1642,7 @@ void tickMissionGuidanceExit(void)
         if (!stageScene->sceneTicks)
             cancelRadioCues();
         if (stageScene->sceneTicks >= 120) {
-            func_8004E060();
+            restoreMissionActorTasks();
             resetFlightSounds();
             cancelRadioCues();
             missionPhaseState->f25 = missionPhaseState->f28;
@@ -1650,7 +1650,7 @@ void tickMissionGuidanceExit(void)
             setMissionTransitionCameraMode();
         }
     } else if (stageScene->sceneTicks >= 150 && !getRadioCueState()) {
-        func_8004E060();
+        restoreMissionActorTasks();
         if (!missionPhaseState->route)
             missionSoundTransitionNoOp();
         else
@@ -2101,7 +2101,7 @@ void drawHudDamage(HudState *h, u_long *ot, SPRT *p)
     sprite->g0 = h->g;
     sprite->b0 = h->b;
     sprite++;
-    if (sharedHudState.fF && (h->flags & 0x20)) {
+    if (sharedHudState.warningState && (h->flags & 0x20)) {
         sprite->r0 = h->r;
         sprite->g0 = h->g;
         sprite->b0 = h->b;
@@ -2122,7 +2122,7 @@ void drawHudDamage(HudState *h, u_long *ot, SPRT *p)
     addPrims(ot, p, p + 1);
     if (h->flags & 0x20) {
         sprite = p + 2;
-        if (sharedHudState.fF) {
+        if (sharedHudState.warningState) {
             sprite->r0 = h->r;
             sprite->g0 = h->g;
             sprite->b0 = h->b;
@@ -2197,7 +2197,7 @@ void initHudAmmoPackets(Unk8005D844 *p)
 
 /* The marks row and the count under it: the base sprite, one sprite per
  * mark (dimmed below dim or below marks - count), then up to three digits. */
-void func_8005D998(HudState *h, u_long *ot, void *arg2)
+void drawHudAmmo(HudState *h, u_long *ot, void *arg2)
 {
     SPRT *base = arg2;
     SPRT *sprite = arg2;
@@ -2238,7 +2238,7 @@ void func_8005D998(HudState *h, u_long *ot, void *arg2)
     addPrim(ot, sprite);
 }
 
-void func_8005DCA8(Unk8005DCA8 *arg0)
+void initHudLowerRightFrame(Unk8005DCA8 *arg0)
 {
     LINE_F2 *line;
     SPRT *sprt;
@@ -2289,7 +2289,7 @@ void func_8005DCA8(Unk8005DCA8 *arg0)
     CatPrim(&arg0->f38, line);
 }
 
-void func_8005DE40(HudState *arg0, u_long *arg1, void *arg2)
+void drawHudLowerRightFrame(HudState *arg0, u_long *arg1, void *arg2)
 {
     u_long *ot;
     char *d;
@@ -2320,7 +2320,7 @@ loop2:
     *ot = (*ot & 0xFF000000) | ((u32)arg2 & 0xFFFFFF);
 }
 
-void func_8005DEFC(Unk8005DEFC *arg0)
+void initHudUpperLeftFrame(Unk8005DEFC *arg0)
 {
     LINE_F2 *line;
     SPRT *sprt;
@@ -2363,7 +2363,7 @@ void func_8005DEFC(Unk8005DEFC *arg0)
     CatPrim(&arg0->f0, sprt);
 }
 
-void func_8005E018(HudState *arg0, u_long *arg1, void *arg2)
+void drawHudUpperLeftFrame(HudState *arg0, u_long *arg1, void *arg2)
 {
     u8 *d = (u8 *)arg2;
     u8 *p;
@@ -2393,7 +2393,7 @@ void func_8005E018(HudState *arg0, u_long *arg1, void *arg2)
     *(u32 *)arg1 = (*(u32 *)arg1 & 0xFF000000) | ((u32)d & 0xFFFFFF);
 }
 
-void func_8005E10C(void *arg)
+void initHudInstrumentPackets(void *arg)
 {
     Unk8005E178 *p = arg;
     initHudPackets(&p->f8);
@@ -2401,12 +2401,12 @@ void func_8005E10C(void *arg)
     initHudTimerPackets(p->f1B8);
     initHudDamagePackets(p->f30C);
     initHudAmmoPackets(p->f244);
-    func_8005DCA8(&p->f384);
-    func_8005DEFC(&p->f3DC);
+    initHudLowerRightFrame(&p->f384);
+    initHudUpperLeftFrame(&p->f3DC);
     SetDrawTPage(&p->page, 0, 1, 0x36);
 }
 
-void func_8005E178(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
+void drawHudInstruments(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
 {
     if (arg0->flags & 1) {
         drawHudSpeed(arg0, arg1, &arg2->f8);
@@ -2421,20 +2421,20 @@ void func_8005E178(HudState *arg0, u_long *arg1, Unk8005E178 *arg2)
         drawHudDamage(arg0, arg1, arg2->f30C);
     }
     if (arg0->flags & 8) {
-        func_8005D998(arg0, arg1, arg2->f244);
+        drawHudAmmo(arg0, arg1, arg2->f244);
     }
     if (arg0->flags & 0x40) {
-        func_8005DE40(arg0, arg1, &arg2->f384);
+        drawHudLowerRightFrame(arg0, arg1, &arg2->f384);
     }
     if (arg0->flags & 0x80) {
-        func_8005E018(arg0, arg1, &arg2->f3DC);
+        drawHudUpperLeftFrame(arg0, arg1, &arg2->f3DC);
     }
     addPrim(arg1, &arg2->page);
 }
 
 static Unk8005E178 **flightHudSlots;
 
-void func_8005E2C0(void)
+void allocateFlightHudPackets(void)
 {
     int i;
     Unk8005E178 *packets;
@@ -2445,7 +2445,7 @@ void func_8005E2C0(void)
         packets = allocResidentBytes(sizeof(*packets));
         slot = flightHudSlots + i;
         *slot = packets;
-        func_8005E10C(packets);
+        initHudInstrumentPackets(packets);
     }
 }
 
@@ -2455,38 +2455,38 @@ void drawFlightHud(Unk80063E4C *p)
     Unk8005E178 **slot;
 
     h.flags = 0x7F;
-    h.altitude = p->position->vy + D_800BCEB0->f4 + 0x42000;
+    h.altitude = p->position->vy + missionParameters->f4 + 0x42000;
     h.f8 = p->f14;
     h.gauge = p->f18;
     h.count = p->count;
     h.marks = p->marks;
     h.dim = p->dim;
-    h.mode = sharedHudState.f4;
-    h.frames = sharedHudState.f0;
+    h.mode = sharedHudState.timerMode;
+    h.frames = sharedHudState.timerFrames;
     h.color = sharedHudState.f11;
-    h.lineR = sharedHudState.f8;
-    h.lineG = sharedHudState.f9;
-    h.lineB = sharedHudState.fA;
-    h.r = sharedHudState.fB;
-    h.g = sharedHudState.fC;
-    h.b = sharedHudState.fD;
+    h.lineR = sharedHudState.brightRed;
+    h.lineG = sharedHudState.brightGreen;
+    h.lineB = sharedHudState.brightBlue;
+    h.r = sharedHudState.dimRed;
+    h.g = sharedHudState.dimGreen;
+    h.b = sharedHudState.dimBlue;
     slot = flightHudSlots;
     slot += gameDisplayState->f4;
-    func_8005E178(&h, stageScene->activeOrderingTable, *slot);
+    drawHudInstruments(&h, stageScene->activeOrderingTable, *slot);
 }
 
-void *func_8005E40C(void *a0, void *a1, void *a2)
+void *appendHudInstruments(void *a0, void *a1, void *a2)
 {
     void *s0 = a0;
     void *s2 = a1;
     void *s1 = a2;
 
-    func_8005E10C(s1);
-    func_8005E178(s0, s2, s1);
+    initHudInstrumentPackets(s1);
+    drawHudInstruments(s0, s2, s1);
     return (char *)s1 + sizeof(Unk8005E178);
 }
 
-int func_8005E460(int a0, int a1, int a2)
+int updateTerrainCellModel(int a0, int a1, int a2)
 {
     StageScene *g;
     unsigned short *p;
@@ -2504,8 +2504,8 @@ int func_8005E460(int a0, int a1, int a2)
     return s0 & 0x1FF;
 }
 
-extern s32 D_800BD068, D_800BD06C;
-TerrainEntry *func_8005E4CC(u16 *data, TerrainGrid *grid, TerrainEntry *entry)
+extern s32 terrainFootprintMinX, terrainFootprintMinZ;
+TerrainEntry *buildTerrainCellList(u16 *data, TerrainGrid *grid, TerrainEntry *entry)
 {
     u32 previous = 0, current = 0;
     int row = 0, col, first;
@@ -2572,20 +2572,20 @@ TerrainEntry *func_8005E4CC(u16 *data, TerrainGrid *grid, TerrainEntry *entry)
     return entry + 1;
 }
 
-u_long *func_8005E6DC(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u_long *p)
+u_long *drawTerrainGrid(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u_long *p)
 {
     TerrainDraw *s;
     s32 rowA[32], rowB[32];
     TerrainEntry *cell = (TerrainEntry *)p;
 
-    p = (u_long *)func_8005E4CC(terrain->f4, grid, cell);
+    p = (u_long *)buildTerrainCellList(terrain->f4, grid, cell);
     s = (TerrainDraw *)0x1F800000;
     s->ot = ot;
     s->prim = (POLY_GT3 *)p;
     s->rowA = rowA;
     s->rowB = rowB;
-    s->trans[0] = D_800BD068 + 0x7C00;
-    s->trans[2] = D_800BD06C + 0x7C00;
+    s->trans[0] = terrainFootprintMinX + 0x7C00;
+    s->trans[2] = terrainFootprintMinZ + 0x7C00;
     s->trans[1] = stageScene->f4C.t[1];
     ApplyRotMatrixLV((VECTOR *)s->trans, (VECTOR *)s->trans);
     func_80061768(cell, terrain->f8, s);
@@ -2598,7 +2598,7 @@ u_long *func_8005E6DC(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u
 }
 
 /* Set the GTE depth cue slope and offset for the near and far distances. */
-void func_8005E7EC(int nearZ, int farZ, int scale)
+void setDepthCueRange(int nearZ, int farZ, int scale)
 {
     long long offset, farTerm;
     int slope;
@@ -2659,7 +2659,7 @@ void buildRangeThresholds(int a0, int a1, s16 *a2) {
 /* Fades `count` 15-bit colours from src into dst towards the far colour (the
    three bytes at arg3, scaled by 16) by the factor val, keeping bit 15. A
    zero colour stays zero. */
-void func_8005EB20(unsigned short *dst, unsigned short *src, int count, int arg3, int val)
+void fadePaletteToFarColor(unsigned short *dst, unsigned short *src, int count, int arg3, int val)
 {
     int i;
     unsigned int v;
@@ -2702,7 +2702,7 @@ const char storeImageError[] = "StoreImage is -1\n";
 extern RECT stripSourceRect[];
 extern int printf(const char *fmt, ...);
 
-void func_8005EBB8(int arg0, short *p, int n)
+void initStageDepthPalettes(int arg0, short *p, int n)
 {
     unsigned short a[0x400];
     unsigned short b[0x400];
@@ -2721,7 +2721,7 @@ void func_8005EBB8(int arg0, short *p, int n)
     s7 = 0xF0;
     i = 0;
     do {
-        func_8005EB20(b, a, 0x400, arg0, rsin(i << 6));
+        fadePaletteToFarColor(b, a, 0x400, arg0, rsin(i << 6));
         if (i & 1) {
             rect.x = s1;
             s1 += 0x40;
@@ -2770,7 +2770,7 @@ typedef struct {
 } Unk8005EDC8;
 
 /* Interpolate each palette entry, then queue a one-pixel VRAM upload at each of 16 depths. */
-u_long *func_8005EDC8(u_long *ot, u_long *buf, char *rec, int n)
+u_long *queueAnimatedPaletteUpdates(u_long *ot, u_long *buf, char *rec, int n)
 {
     u8 *c;
     int c0;
@@ -2887,7 +2887,7 @@ u_long *queueStripMoves(u_long *ot, u_long *cursor)
     return head;
 }
 
-void func_8005F0E4(int a0) {
+void setStripMovesEnabled(int a0) {
     if (a0 != 0) {
         stageScene->flags |= 4;
     } else {

@@ -1662,7 +1662,7 @@ The record block at +0x95C has 60 mission slots per row. The result handler at 8
 ### Inputs to check during a host port
 
 - 800DC43C selects a time only for 0 through 2. The angle selection in 8005B654 assumes a nonnegative difficulty. Check the mode and restored value before using either path. The existence of a fourth results row does not establish that the three-way display accepts it.
-- 8005BC64 and 8005BE0C rely on at least one bit in mask 0xFF00 of D_800BD058 for message selection and timing. A zero flag word is possible during setup. Trace mode entry before assuming those handlers always have a selection.
+- 8005BC64 and 8005BE0C rely on at least one bit in mask 0xFF00 of missionGuidanceFlags for message selection and timing. A zero flag word is possible during setup. Trace mode entry before assuming those handlers always have a selection.
 - 800EF4F4 can leave the incoming s1 in the result register when the panel state is neither 1 nor 2. The call at 800F1E7C in 800F1D04 tests only outcomes 1 and 2. Its incoming s1 matches neither. Preserve the caller's no-action path for those states without treating the incidental register value as a new result code.
 
 ### LIBC2 memory and string calls
@@ -2304,11 +2304,11 @@ the read. The callback clears it even when completion is immediate.
 ### Mission scripts and phase transitions
 
 80053E08 adds the signed word at +0x0C of the selected block
-(`D_800BCF50`) to the block base to get `missionOffsets`. It builds
-a separate runtime table at `D_800BCEAC`. For four phases and sixteen
+(`missionBlock`) to the block base to get `missionOffsets`. It builds
+a separate runtime table at `missionScriptState`. For four phases and sixteen
 timed slots per phase, let `j = 16 * phase + slot`.
 
-| Value | Relative to `missionOffsets` | Relative to `D_800BCEAC` |
+| Value | Relative to `missionOffsets` | Relative to `missionScriptState` |
 | --- | --- | --- |
 | Script | +0x28 + 2j, signed halfword displacement from this base | +0x48 + 4j, resolved pointer |
 | Frame | +0xB0 + 2j, halfword | +0x158 + 2j, copied halfword |
@@ -3359,7 +3359,7 @@ disc and whether a retry has already occurred.
 
 ### Terrain row masks and cell list
 
-`func_8005E4CC` walks the 32-bit masks starting at TerrainGrid +0x60.
+`buildTerrainCellList` walks the 32-bit masks starting at TerrainGrid +0x60.
 It samples a 256 by 256 table of signed halfwords. Coordinates outside
 the map repeat within the nearest eight-cell edge strip. A zero low
 nine-bit index suppresses the entry even when the grid mask is set.
@@ -6109,3 +6109,101 @@ For overlay 3, the table at 800BCD94 is a pointer to the menu records.
 The pointer at 800BD050 can refer to either the resident stream display
 or the larger overlay display allocation. The stream state at 800BD054
 is a separate pointer and uses the same 0xD8-byte layout in both images.
+
+## Flight instruments and stage depth palettes
+
+`drawFlightHud` selects one of two instrument buffers. The stage fade uses
+`appendHudInstruments` to build the same packets at the current draw cursor.
+It can show the upper-left frame before the lower-right frame appears.
+Normal flight enables only the lower-right frame of the pair. Both use
+half-intensity lines. Only the upper-left frame halves its sprite colors.
+`drawHudAmmo` dims a mark to quarter intensity if its index falls below
+either the busy slot count or the number of marks without ammunition.
+
+`drawTerrainGrid` puts the cell list before the primitives in the same
+buffer. The stage also uses sixteen ordering-table depths for palette
+changes. At load time, `initStageDepthPalettes` alternates one tall upload
+with four square uploads and saves the original colors for animation.
+Each frame, `queueAnimatedPaletteUpdates` interpolates each animated color
+once, then queues a one-pixel upload at each depth. The load-time fade
+preserves bit 15. The animated path tests the shifted red channel for that
+bit, so it always leaves the bit clear.
+
+## Model part lighting and HUD indicators
+
+For parts one through four, `drawModelParts` sends projected vertices to
+`emitLitPartQuads`. A quad passes the facing test if the first triangle
+has positive signed area or the second test gives a negative result.
+The renderer averages four depths, shifts the result and subtracts the
+model depth. Values from −75 through 76 select one of 39 local ordering
+table entries. Each accepted quad uses four normal indices and 13 packet
+words including the link.
+
+`drawMissionHud` draws the avionics between the target markers and the
+flight instruments. The avionics have two packet buffers of their own.
+Looking away from center by more than two angle units on any axis enables
+a small marker showing the player's orientation relative to the camera.
+The pitch ladder projects nine pairs of ticks. Both current-pitch projections
+must succeed for the degree labels to appear. Compass labels use one
+textured quad at cardinal directions and two at intermediate directions.
+
+Target cues have a separate enable bit. An on-screen target within 64
+pixels of center suppresses the direction pointer. The predicted aim
+point comes from a history of predictions based on the player's position,
+orientation and velocity. Target distance selects how far back to sample,
+up to 31 entries.
+
+## Display message animation
+
+`updateAndDrawDisplayMessage` clears the current message when no scene
+bit in `0x2C0E` is set. Otherwise it rebuilds the selected buffer. Display
+bit `0x20000000` suppresses submission and glyph counter increments while
+the game still builds the packets.
+
+Each glyph brightens over eight ticks as a textured quad, holds as a
+sprite, then shrinks about its center. Width and height halve independently.
+The game emits a final quad with both dimensions zero. When the last
+glyph retires, `getDisplayMessageId` returns `0xFF` on that same frame.
+
+## Mission guidance actors
+
+`prepareMissionGuidanceActors` puts each nonzero group slot on task 8.
+Modes 2 and 3 copy the player's motion and request action 19. Modes 5
+and 6 restore the actor's mission pose and request action 20. They also
+enable eligible secondary models for event codes `0x10` and `0x11` without
+activating their slots.
+
+Mode 7 adds 150 times the player's horizontal velocity to the player's
+position and copies the rotation. The first and second entries request
+actions 21 and 22 respectively. On exit, `restoreMissionActorTasks` reads
+each actor's current step, restores its task and marks the action complete.
+
+## Mission HUD clock and target projection
+
+The shared HUD mirrors the mission timer and its display mode. The warning
+color update uses the same timer to alternate the palette during the
+15-tick warning tail. The two RGB triples feed full and dim draws. The
+current target and the camera target are separate byte slots. Each uses
+0xFF for no target, so a camera hold can outlast a target change.
+
+Each live target has a 12-byte marker record. Projection writes the
+depth-derived marker size at +6 and a packed screen position at +8.
+Horizontal rejection uses an unsigned comparison with 320. Vertical
+rejection checks both signed limits, 0 and 240. Zeroing a marker clears
+the projected values but preserves its configuration bytes.
+
+The radar map uses its own smoothed range. It averages the requested
+range with the last value, rounds odd results toward the request and
+clamps the result to 0x2000 through 0x40000.
+
+## Resident HUD buffer ownership
+
+The radar, target markers, panel and guidance draws each select their
+own active packet base. The list allocations start with two buffers
+and retain counts used to link packets into the ordering table. The
+target lists have four counts after the two buffer addresses. Selection
+ticks belong to the panel. Display messages have their own buffers.
+
+The minimum projected terrain X and Z are shared by pose transforms
+and terrain drawing. The former adds 0x8000 and the grid adds 0x7C00.
+Preserve this difference when moving between the two views.

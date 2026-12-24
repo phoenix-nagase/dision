@@ -22,7 +22,7 @@ extern ChaseView *playerChaseView;
 extern void drawMissionHud(Unk80063E4C *);
 extern u8 stageMovieIndices[60][4];
 extern u8 stageStreamIndices[60][2];
-MissionBlock *D_800BCF50;
+MissionBlock *missionBlock;
 
 typedef struct {
     u8 id[38];
@@ -301,7 +301,7 @@ int initStageScene(void)
     CAM->f60 = CAM->f64 = CAM->f68 = 0;
     SetGeomOffset(0, 0);
     func_800A7138(CAM->f28->f24);
-    func_8005E7EC(CAM->f28->f28, CAM->f28->f2A, CAM->f28->f24);
+    setDepthCueRange(CAM->f28->f28, CAM->f28->f2A, CAM->f28->f24);
     CAM->f288 = allocResidentBytes(0x24);
     buildRangeThresholds(CAM->f244.f0->fC, CAM->f244.f0->fE, CAM->f288);
     {
@@ -361,7 +361,7 @@ int initStageScene(void)
     initStageEffects();
     allocateParticlePools();
     initPlayerAircraft(sceneObjectSlots[0]);
-    func_8004D794(0);
+    resetPlayerFlightFromMissionPose(0);
     st = &CAM->f244;
     for (i = 2; i < 0x40; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i];
@@ -595,7 +595,7 @@ GameFrame *gameFrames;
 
 void drawStageEnvironment(void)
 {
-    extern u_long *func_8005EDC8(u_long *, u_long *, char *, int);
+    extern u_long *queueAnimatedPaletteUpdates(u_long *, u_long *, char *, int);
     extern u_long *func_800957A4(u_long *ot, u_long *prim);
     extern u_long *drawRingSky(u_long *ot, u_long *prim);
     extern u_long *func_80098044(u_long *ot, u_long *prim);
@@ -614,7 +614,7 @@ void drawStageEnvironment(void)
         m = &stageScene->f4C;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
-        stageScene->packetCursor = func_8005E6DC(&stageScene->f244, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
+        stageScene->packetCursor = drawTerrainGrid(&stageScene->f244, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
     }
     if (stageScene->flags & 8) {
         MATRIX *m;
@@ -626,7 +626,7 @@ void drawStageEnvironment(void)
         m = &stageScene->f4C;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
-        stageScene->packetCursor = func_8005E6DC(&stageScene->f244, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
+        stageScene->packetCursor = drawTerrainGrid(&stageScene->f244, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
     }
     if (stageScene->flags & 4) {
         stageScene->packetCursor = queueStripMoves(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
@@ -636,7 +636,7 @@ void drawStageEnvironment(void)
         s32 n = *(s32 *)(h + 0x74);
 
         if (n != 0) {
-            stageScene->packetCursor = func_8005EDC8(stageScene->activeOrderingTable + 1, stageScene->packetCursor, h + 0x78, n);
+            stageScene->packetCursor = queueAnimatedPaletteUpdates(stageScene->activeOrderingTable + 1, stageScene->packetCursor, h + 0x78, n);
         }
     }
     if (~stageScene->flags & 0x200) {
@@ -666,7 +666,7 @@ void drawStageEnvironment(void)
 
 void updateAndDrawStageMessages(void)
 {
-    func_8004C998();
+    updateAndDrawDisplayMessage();
 }
 
 void updateAndDrawStageInputSprites(void)
@@ -1640,7 +1640,7 @@ s32 unpackStageBlock(void)
     for (i = 0; i < *h[4]; i++) {
         st[3][i + 0x60] = st[4][i];
     }
-    func_8005EBB8((s32)st[0] + 8, (short *)((s32)st[0] + 0x78), st[0][0x1D]);
+    initStageDepthPalettes((s32)st[0] + 8, (short *)((s32)st[0] + 0x78), st[0][0x1D]);
     setResidentArenaCursor((u32)h[11]);
     stepStageLoading();
     return 0x4000000;
@@ -2003,7 +2003,7 @@ u_long *drawStageHudFade(u_long *ot, u_long *prim)
         }
     }
     if (gameDisplayState->f39E == 0) {
-        prim = func_8005E40C(&stageFadePtr->fC, ot, prim);
+        prim = appendHudInstruments(&stageFadePtr->fC, ot, prim);
     }
     t = (s << 12) / 768;
     if (t > 0x1000) {
@@ -2230,7 +2230,7 @@ s32 updateMissionScene(void)
             setPlayerCameraMode(gameDisplayState->f39F);
             requestSceneChange(4, stageScene->sceneArgument);
             gameDisplayState->f0 &= ~0x10000000;
-            selectDisplayMessage(D_800BCEB0->f48[stageScene->sceneArgument]);
+            selectDisplayMessage(missionParameters->f48[stageScene->sceneArgument]);
         }
     } else if (mode & 4) {
         if (getPlayerControlFlags() & 0x7000) {
@@ -2240,14 +2240,14 @@ s32 updateMissionScene(void)
             gameDisplayState->f0 |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
-        } else if (missionPhaseState->phaseFrame == D_800BCEB0->f24[stageScene->sceneArgument]) {
+        } else if (missionPhaseState->phaseFrame == missionParameters->f24[stageScene->sceneArgument]) {
             missionPhaseState->pendingFlags = 5;
             missionPhaseState->route = 9;
             requestSceneChange(8, 4);
             gameDisplayState->f0 |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
-        } else if (o->position.vx < D_800BCEB0->f10 || D_800BCEB0->f14 < o->position.vx || o->position.vz < D_800BCEB0->f18 || D_800BCEB0->f1C < o->position.vz
+        } else if (o->position.vx < missionParameters->f10 || missionParameters->f14 < o->position.vx || o->position.vz < missionParameters->f18 || missionParameters->f1C < o->position.vz
                    || (gameDisplayState->f38C == 0x3A && o->position.vy > -0x300000)
                    || (gameDisplayState->f38C == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
             if (gameDisplayState->f38C != 0x20 && gameDisplayState->f38C != 0x2F && gameDisplayState->f38C != 0x35) {
@@ -2266,7 +2266,7 @@ s32 updateMissionScene(void)
             }
             requestStreamFadeOut(0);
         }
-        n = D_800BCEB0->f24[stageScene->sceneArgument] - missionPhaseState->phaseFrame;
+        n = missionParameters->f24[stageScene->sceneArgument] - missionPhaseState->phaseFrame;
         if (n == 0x708) {
             selectDisplayMessage(0xA);
             missionPhaseState->f1C = 1;
@@ -2543,7 +2543,7 @@ int selectStageStream(int a0, int a1)
 }
 
 void updatePrimaryObjectBehavior(void) {
-    D_800C6EA0.f2C &= ~1;
+    objectViewState.f2C &= ~1;
     handlePrimaryObjectHpDepletion();
     updateObjectSteps();
     dispatchObjectTasks();
@@ -2690,7 +2690,7 @@ void applyPrimaryObjectMotion(void)
             if (~q->flags & 0xC000) {
                 continue;
             }
-            emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -D_800BCEB0->f4);
+            emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -missionParameters->f4);
         }
     }
     if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && missionPhaseState->f3C >= 3) {
@@ -2800,7 +2800,7 @@ void initPrimarySceneObjects(void)
 
 void initExtendedSceneObjects(void)
 {
-    func_8004E3A8();
+    initSecondaryObjectSlots();
 }
 
 void bindCameraToPlayerPose(char *a0)
@@ -2825,17 +2825,17 @@ void initMissionRuntime(void)
     char *p;
 
     p = stageScene->missionData;
-    D_800BCF50 = (MissionBlock *)p;
+    missionBlock = (MissionBlock *)p;
     if (*(int *)p == 3) {
-        D_800BCF50 = (MissionBlock *)((char *)D_800BCF50 +
-            ((s32 *)D_800BCF50)[1 + rand() % 3]);
+        missionBlock = (MissionBlock *)((char *)missionBlock +
+            ((s32 *)missionBlock)[1 + rand() % 3]);
     }
     initMissionObjects();
     resolveMissionScripts();
     initMissionScriptState();
     initInputSprites();
     initRadioCueQueue();
-    func_8004CE9C();
+    clearDisplayMessage();
     resetSavedPose();
     initDebriefReplay();
     initPrimarySceneObjects();
@@ -2849,8 +2849,8 @@ void initMissionRuntime(void)
 void initMissionPhaseState(void)
 {
     resetMissionPhaseClock();
-    func_8004DB40();
-    func_8004E620();
+    applyPrimaryObjectEvents();
+    applySecondaryObjectEvents();
     initFlightSounds();
     *(u32 *)gameDisplayState |= 0x10000000;
 }

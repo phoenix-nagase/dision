@@ -7,7 +7,7 @@
 #include "ace3/variables.h"
 
 extern u16 *hitNormal;
-extern s32 D_800BD0C4;
+extern s32 hitSurface;
 
 ParticlePools *particlePools;
 PlayerFlightState *playerFlightState;
@@ -1068,7 +1068,7 @@ void func_8006A11C(void)
             slot->normal.vx = normal->vx;
             slot->normal.vy = normal->vy;
             slot->normal.vz = normal->vz;
-            D_800BD0C4 = surface;
+            hitSurface = surface;
             slot->surface = surface;
             slot->f8C = slot->f38;
             slot->f90 = slot->f3C;
@@ -1129,7 +1129,7 @@ void func_8006A11C(void)
             slot->normal.vx = hitNormal[0];
             slot->normal.vy = hitNormal[1];
             slot->normal.vz = hitNormal[2];
-            slot->surface = D_800BD0C4;
+            slot->surface = hitSurface;
             slot->f4 = 2;
             slot->f8 = 0;
             slot->fA = 0;
@@ -1741,12 +1741,12 @@ void updateGunShots(void)
         s->life = 0;
         f = s->flags;
         if (f & 0x20000) {
-            if ((D_800BD0C4 & 0xF) == 1) {
+            if ((hitSurface & 0xF) == 1) {
                 id = 0x23;
             }
         } else if (f & 0x40000) {
             id = 0x28;
-            if ((D_800BD0C4 & 0xF) == 1) {
+            if ((hitSurface & 0xF) == 1) {
                 id = 0x23;
             }
         } else if (f & 0x80000) {
@@ -1767,7 +1767,7 @@ void updateGunShots(void)
         } else if (f & 0x200) {
             kind = 5;
         }
-        recordAndEmitSurfaceShotImpact(&at, D_800BD0C4, kind);
+        recordAndEmitSurfaceShotImpact(&at, hitSurface, kind);
     }
     box = &stageScene->bounds;
     grid = &stageScene->f244;
@@ -1832,10 +1832,10 @@ void updateGunShots(void)
                 hit.vy = ny;
                 hit.vz = nz;
                 f = s->flags;
-                D_800BD0C4 = edge;
+                hitSurface = edge;
                 loud = 2;
                 if (f & 0x20000) {
-                    if ((D_800BD0C4 & 0xF) == 1) {
+                    if ((hitSurface & 0xF) == 1) {
                         id = 0x23;
                     }
                 } else if (f & 0x40000) {
@@ -1858,7 +1858,7 @@ void updateGunShots(void)
                 } else if (f & 0x200) {
                     kind = 5;
                 }
-                recordAndEmitSurfaceShotImpact(&hit, D_800BD0C4, kind);
+                recordAndEmitSurfaceShotImpact(&hit, hitSurface, kind);
             } else {
                 int cx0, cz0, cx1, cz1;
                 int cell0, cell1;
@@ -1922,12 +1922,12 @@ void updateGunShots(void)
                 f = s->flags;
                 s->life = 0;
                 if (f & 0x20000) {
-                    if ((D_800BD0C4 & 0xF) == 1) {
+                    if ((hitSurface & 0xF) == 1) {
                         id = 0x23;
                     }
                 } else if (f & 0x40000) {
                     id = 0x28;
-                    if ((D_800BD0C4 & 0xF) == 1) {
+                    if ((hitSurface & 0xF) == 1) {
                         id = 0x23;
                     }
                 } else if (f & 0x80000) {
@@ -1948,7 +1948,7 @@ void updateGunShots(void)
                 } else if (f & 0x200) {
                     kind = 5;
                 }
-                recordAndEmitSurfaceShotImpact(&hit, D_800BD0C4, kind);
+                recordAndEmitSurfaceShotImpact(&hit, hitSurface, kind);
             }
         }
     }

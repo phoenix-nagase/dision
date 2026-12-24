@@ -3962,7 +3962,7 @@ void initMissionPhaseState(void);
 
 void enterMissionPhase(s32 step)
 {
-    runMissionScript(D_800BCEAC->phaseEntryScripts[step]);
+    runMissionScript(missionScriptState->phaseEntryScripts[step]);
     initMissionPhaseState();
 }
 
@@ -3973,7 +3973,7 @@ void initMissionGuidance(void);
 
 void func_80031EA4(s32 index)
 {
-    runMissionScript(D_800BCEAC->f1D8[index]);
+    runMissionScript(missionScriptState->f1D8[index]);
     saveSceneForMovie();
 }
 
@@ -3991,7 +3991,7 @@ void func_80031F1C(void) {
 
 void func_80031F24(s32 index)
 {
-    runMissionScript(D_800BCEAC->f238[index]);
+    runMissionScript(missionScriptState->f238[index]);
     initMissionGuidance();
 }
 
@@ -4001,7 +4001,7 @@ void func_80031F5C(void) {
 void func_80031F64(s32 index)
 {
     initStageCamera();
-    runMissionScript(D_800BCEAC->f218[index]);
+    runMissionScript(missionScriptState->f218[index]);
 }
 
 void func_80031FA0(void) {
@@ -4009,12 +4009,12 @@ void func_80031FA0(void) {
 
 void runMissionPhaseExitScript(s32 index)
 {
-    runMissionScript(D_800BCEAC->phaseExitScripts[index]);
+    runMissionScript(missionScriptState->phaseExitScripts[index]);
 }
 
 void runMovieExitScript(s32 index)
 {
-    runMissionScript(D_800BCEAC->f1F8[index]);
+    runMissionScript(missionScriptState->f1F8[index]);
 }
 
 void func_80032008(s32 unused) {
@@ -4022,12 +4022,12 @@ void func_80032008(s32 unused) {
 
 void func_80032010(s32 index)
 {
-    runMissionScript(D_800BCEAC->f248[index]);
+    runMissionScript(missionScriptState->f248[index]);
 }
 
 void func_80032040(s32 index)
 {
-    runMissionScript(D_800BCEAC->f228[index]);
+    runMissionScript(missionScriptState->f228[index]);
 }
 
 void func_80032070(void) {

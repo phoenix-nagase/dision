@@ -210,7 +210,7 @@
 /* The SDK's average of three depths (func_80062D68 and the AVSZ3 rows). */
 #define gte_avsz3() __asm__ volatile("nop\n\tnop\n\tavsz3")
 
-/* The SDK's second and third vertex loads (func_8006358C: one statement each;
+/* The SDK's second and third vertex loads (emitLitPartQuads: one statement each;
    as two gte_lwc2o each the second index's life is two insns longer and it
    drops below the first screen point in global-alloc's order). */
 #define gte_ldv1(r0) __asm__ volatile("lwc2 $2, 0(%0)\n\tlwc2 $3, 4(%0)" : : "r"(r0))
@@ -218,7 +218,7 @@
 
 /* The quad writers' last three screen points into a POLY_GT4 (the first is
    stored as a word before the fourth is projected): one operand, so the
-   packet pointer counts one reference (func_8006358C; as three gte_swc2o it
+   packet pointer counts one reference (emitLitPartQuads; as three gte_swc2o it
    outranks the record pointer). */
 #define gte_stsxy3_gt4q(r0) __asm__ volatile( \
     "swc2 $13, 0x14(%0)\n\tswc2 $14, 0x20(%0)\n\tswc2 $12, 0x2C(%0)" : : "r"(r0) : "memory")

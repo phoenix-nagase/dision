@@ -12,7 +12,7 @@ int overlayReadPending;
 
 /* Used by this file alone and defined in another. */
 u16 *hitNormal;
-s32 D_800BD0C4;
+s32 hitSurface;
 DisplayControl *displayControl;
 StageScene *stageScene;
 
@@ -4956,7 +4956,7 @@ void func_80098414(Unk1F800000_962B8 *sp, s32 t)
     x0 = (v + 0x1000) / 64 + 0x80;
     gte_ctc2(x0, 26);
     *(s32 *)((char *)buf + 0x48) = x0 << 11;
-    func_8005E7EC(0x2710, 0x4E20, w);
+    setDepthCueRange(0x2710, 0x4E20, w);
     for (i = 0, k = 0; i < 20; k++)
     {
         i++;
@@ -5120,7 +5120,7 @@ void func_80098850(Unk1F800000_962B8 *sp)
     gte_ctc2(0, 21);
     gte_ctc2(0, 22);
     gte_ctc2(0, 23);
-    func_8005E7EC(0x7D0, 0x4E20, x);
+    setDepthCueRange(0x7D0, 0x4E20, x);
     gte_ReadRotMatrix(buf);
     gte_ReadRotMatrix_tr(buf);
     gte_SetRotMatrix((MATRIX *)((char *)stageScene + 0x2C)); /* a matrix the struct has no field for yet */
@@ -5749,7 +5749,7 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
         out->vx = dir.vx * best;
         out->vy = dir.vy * best;
         hitNormal = bn;
-        D_800BD0C4 = bf;
+        hitSurface = bf;
         out->vz = dir.vz * best;
     }
     else
@@ -5966,7 +5966,7 @@ int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, voi
         out->vx = dir.vx * best;
         out->vy = dir.vy * best;
         hitNormal = bn;
-        D_800BD0C4 = bf;
+        hitSurface = bf;
         out->vz = dir.vz * best;
     }
     else

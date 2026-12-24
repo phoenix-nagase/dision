@@ -19,7 +19,7 @@ extern PlayerFlightOutput *playerFlightOutput;
 ChaseView *playerChaseView;
 extern char D_800BCE24[];
 extern u16 *hitNormal;
-extern s32 D_800BD0C4;
+extern s32 hitSurface;
 ReplayRing *replayRing;
 MessageChannels *messageChannels;
 
@@ -793,7 +793,7 @@ void placePlayerAtTakeoffSite(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
         a1->f14 = t[0];
         a1->f16 = t[1];
         a1->f18 = t[2];
-        a1->f2C = D_800BD0C4;
+        a1->f2C = hitSurface;
     } else {
         a1->f1C = a2[0];
         a1->f20 = a2[1];
@@ -1603,7 +1603,7 @@ void setCameraScale(Unk800BCE54_28 *view, int scale)
 {
     view->f24 = (short)scale;
     func_800A7138(scale);
-    func_8005E7EC(view->f28, view->f2A, scale);
+    setDepthCueRange(view->f28, view->f2A, scale);
 }
 
 int setCameraRange(Unk800BCE54_28 *view, int lower, int upper, int scale, s16 *thresholds)
@@ -2770,7 +2770,7 @@ s32 probeCameraGroundHeight(s32 *a0, s16 *a1, s32 *a2) {
             a1[2] = p[2];
         }
         if (a2 != 0) {
-            *a2 = D_800BD0C4;
+            *a2 = hitSurface;
         }
         return out[1];
     }
@@ -5238,14 +5238,14 @@ void applyReplayTerrainCellChange(int *arg) {
     int a2 = arg[0];
     unsigned char a0 = *(unsigned char *)((char *)arg + 4);
     unsigned char a1 = *(unsigned char *)((char *)arg + 5);
-    func_8005E460(a0, a1, ((unsigned)a2) >> 23);
+    updateTerrainCellModel(a0, a1, ((unsigned)a2) >> 23);
 }
 
 int restoreReplayTerrainCell(void *arg) {
     unsigned int a2 = *(unsigned int *)arg;
     unsigned char a0 = ((unsigned char *)arg)[4];
     unsigned char a1 = ((unsigned char *)arg)[5];
-    return func_8005E460(a0, a1, (a2 >> 14) & 0x1FF);
+    return updateTerrainCellModel(a0, a1, (a2 >> 14) & 0x1FF);
 }
 
 int *scanReplayTerrainMessage(int *p, int *out, int flag)
