@@ -2316,7 +2316,7 @@ timed slots per phase, let `j = 16 * phase + slot`.
 In mode 4 with display bit 0x20000000 clear, 800540E0 scans all slots
 in order before both goal checks and clock increments. It zero-extends
 each frame to compare with the full signed 32-bit `phaseFrame` at
-mission state (`D_800BCEB4`) +0x10. Thus -1 compares as 65535.
+mission state (`missionPhaseState`) +0x10. Thus -1 compares as 65535.
 Two slots can fire on the same tick. The cumulative clock at state
 +0x0C skips the increment on stage 9 with a nonzero scene argument.
 
@@ -2378,7 +2378,7 @@ velocity by 4084/4096 and 3936/4096 respectively, rounding toward zero.
 The fast mode advances the pitch phase twice as quickly. The transition
 out of phase three requires the counter to fall strictly below -512.
 
-The input path calls `func_80073A30` on bit 0x40. It clears state +0x10
+The input path calls `engageFlightAutopilot` on bit 0x40. It clears state +0x10
 and output +0x24 even when the mode has no handler. Mode 8 selects the
 first variant for site selection 0. Mode 0x100 selects the first variant
 for selection 2. The mode and selection are separate values.
@@ -5754,3 +5754,149 @@ The first four halfwords are the initial segment coordinates. Two packed
 XY words supply the strip for kinds 0 through 2. The final XY word is
 the center for the four textured quadrants. Line masks start immediately
 after this record at +0x3964.
+
+## Flight guidance and autopilot
+
+`selectMissionFlightControl` checks the mission flags from bit 8 through
+bit 14 and takes the first match. The low byte selects a site or an
+object offset. For an object approach, the player’s aircraft kind also
+selects a second offset. Pressing Start at the autopilot prompt calls
+`engageFlightAutopilot` for the current maneuver.
+
+A manual object approach needs 46 consecutive aligned updates. Autopilot
+places the aircraft behind the target’s offset point and skips that wait.
+Both paths then match the target’s velocity before correcting the distance
+between the two offset points. When all three corrections reach their
+limits together, the timer pauses. It resumes on the next qualifying
+update and finishes after 301 counted updates.
+
+`stepTakeoffRoll` ramps the throttle from minimum to maximum over 91
+updates. Once speed exceeds `0xF000`, the next update returns control to
+the pilot. The takeoff mode continues until the aircraft leaves the
+site’s preferred rectangle or rises more than `0x64000` above the site.
+Autopilot places the aircraft directly in flight.
+
+## Mission script branches and track selection
+
+In `runMissionScript`, two displacement bytes follow the branch operands.
+Each counts from its own address. The first locates the outer continuation.
+The second locates the alternate script. When the condition holds, the
+nested script starts immediately after both bytes. Either path returns
+to the saved continuation.
+
+| Opcode | Condition for the first script |
+| --- | --- |
+| 0x0C | Points meet or exceed a signed little-endian 32-bit threshold |
+| 0x0D | The counter incremented by 0x31 meets or exceeds the operand |
+| 0x0E | The second goal count is at most the operand |
+| 0x0F | The first goal count is at least the operand |
+| 0x10 | The mode 7 result equals one. The interpreter reads and discards a four-byte operand |
+| 0x11 | The player leads the opponent |
+| 0x12 | The indexed mission has a nonzero last rank |
+| 0x13 | One random draw is odd |
+| 0x14 | The object in the first operand’s slot has at least the HP specified by the second |
+| 0x3D, 0x3E | The operand equals the low byte of the scene argument or difficulty, respectively |
+
+Opcode 0x36 stores a track list index. Opcode 0x37 selects the stored list
+and 0x38 selects an immediate index. Index 0xFF requests only a fade.
+Otherwise, `selectMissionTrackList` fades and queues the list only when
+the low 11 bits of its first track ID differ from those of the active stream.
+
+## Impact and crash effects in replay
+
+`dispatchRecordedPositionEffect` restores three coordinates in multiples
+of 4096. Selector 0 replays a shot impact. Selector 1 also carries the
+surface kind in the low four bits of the Z word. For shot type 2, surface
+kind 1 produces a strip animation. Other surfaces produce a flash and
+up to four particles.
+
+Selector 5 uses the low bit of the effect argument. Even values call
+`emitFanExplosion`, which can still emit 20 particles when the burst pool
+is full. Odd values call `emitStaggeredRingExplosion`. A moving point
+precedes up to seven flashes. Their starting ages decrease by two
+from −1 to −13. The ring and ten particles are attempted even when
+no point fits.
+
+Packed selector 3 replays the player crash explosion. The crash sequence
+requests it on entry and again on contact, before clearing velocity.
+Normally the trail uses packed selector 4 on even ticks, with an extra
+flash every eighth tick. Stage flag 0x100 replaces that trail on every
+tick with preset 9 and velocity effect 1. After contact, position
+selector 2 alternates a delayed flash with a moving point and an
+optional particle, unless the same flag suppresses the effect.
+
+## Model effects and camera motion
+
+The model renderer runs a setup callback before drawing the mesh. Missile
+flags select a textured square or a starburst made of six shaded quads.
+Object types 0x2B and 0x23 draw three and five rotor blades respectively.
+Type 0x24 draws two three-blade rotors spinning in opposite directions.
+It only tries the second rotor if the first passes the depth and size checks.
+
+For models with animated parts, positive throttle drives up to two trails.
+Each draws two shaded quads. Alternating bits of a shared history word
+select extra sprites for each trail. Type 0x19 instead uses a shaded fan
+with 16 sectors, skipping triangles outside a common clip edge or with
+nonpositive projected area.
+
+Stage effect 1 projects 16 points with endpoints displaced in opposite
+directions by camera motion. It shares `setSegmentQuadVertices` with gun
+flashes and tracers. Each end has its own width. A zero width collapses
+that end to a point.
+
+A separate stage switch enables two layers of textured quads. Each layer
+considers up to 128 points and changes texture coordinates with depth.
+
+## Stage streaks, quads and frame blending
+
+Stage effects 2 and 4 project the same points twice. The current view
+supplies one endpoint of each streak. The previous camera rotation and
+a translation derived from camera motion supply the other. Each packet
+holds three shaded lines. Effect 2 moves the points down each frame and
+caps the count at 85 packets before applying the height fade. Effect 4
+always submits 64 packets and can add a full-screen tint.
+
+Effect 3 shares the downward motion of effect 2 but draws textured
+squares at least two pixels across. Effect 5 lays its quads flat in
+the XZ plane and sorts each accepted quad by depth.
+
+`drawFrameStrips` samples the display buffer in two 256-pixel strips.
+`drawWeightedFrameStrips` narrows the second strip to 64 pixels and
+pairs a subtractive fill with an additive texture draw for each strip.
+`drawFrameBlend` skips negative values. Between 0 and 4096 exclusive,
+it draws four textured quadrants over a full-screen fill. At 4096 or
+above it draws solid black.
+
+`recordAndStartGunEffect` starts the count at one and queues the kind
+and duration for replay. `stepGunEffect` compares the old count with
+the signed duration. On the last tick it clears the count and can still
+use the old value for the kind 5 forward line.
+
+## Resident point, particle and burst slots
+
+Each allocation mask covers one group of 32 slots. All masks for a pool precede its first slot in `StageEffects`.
+
+| View | Masks | First slot | Groups | Stride |
+| --- | --- | --- | --- | --- |
+| Point, `Unk800BCF90_60C` | 0x600 | 0x60C | 3 | 28 bytes |
+| Particle, `Unk800BCF90_1098` | 0x1098 | 0x10C0 | 10 | 28 bytes |
+| Burst, `Unk800BCF90_33C0` | 0x33C0 | 0x33C4 | 1 | 24 bytes |
+
+All three views store signed 32-bit world coordinates `x`, `y` and `z` at +0x04, +0x08 and +0x0C. The particle view exposes signed halfwords `age` at +0x00 and `lifetime` at +0x02. The other two views keep the signed word `packedAgeLifetime`, with age in the low half. Negative ages allow delayed starts. The update increments age and clears the live bit on reaching the lifetime.
+
+The point view has signed halfwords `velocityX`, `velocityY`, `velocityZ` and `motionFlags` at +0x10 through +0x16. Both 28-byte pools use this motion layout. When the low flag byte is nonzero, each position advances by its velocity times 256 before velocity adjustments. Some writers also use the particle view on burst storage, where those offsets have different meanings.
+
+The signed halfword `baseSize` is at +0x1A in both 28-byte views and +0x16 in bursts. It sets the scale before projection. Burst `drawKind` at +0x14 selects one of three drawing paths.
+
+## Mission object bindings
+
+The mission section header supplies separate primary and secondary counts.
+Each primary binding connects one scene slot to its controller, definition
+and referenced tables. The controller allocation always reserves 32 entries.
+Secondary bindings instead point into the extended scene objects and the
+secondary definitions. Optional definition indices can be 0xFF.
+
+Flight initialization allocates the axis state, filter, output, player state,
+flight output and chase view separately. The preview renderer reads the
+resident flight filter through the slot at 0x800BD090. Keep the player chase
+view distinct from the active camera selected by the scene.

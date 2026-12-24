@@ -1169,3 +1169,4 @@ detailPageState = 0x80112DD0;
 audioMeter = 0x80112DD8;
 menuSaveTimeText = 0x80112DE0;
 displayScene = 0x800BCE50; // absolute:True
+flightAxisFilter = 0x800BD090; // absolute:True

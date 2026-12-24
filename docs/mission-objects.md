@@ -87,7 +87,7 @@ This result feeds the next update. Object bit `0x80` is a separate team bit.
 
 ## Action and steering transitions
 
-The request fields in `Unk800BCEC0` retain their values between updates.
+The request fields in `ObjectController` retain their values between updates.
 Several writers can replace a request before the slot runs. Action dispatch
 comes first, so it can select steering for the same update.
 
@@ -144,7 +144,7 @@ velocity to target position and action 4 uses position alone.
 ## Step parameters
 
 `8004D84C` and `advanceObjectStep` copy these fields from the 32-byte
-`Unk800BCF48` step into `Unk800BCEC0`. The table index stays in the step.
+`Unk800BCF48` step into `ObjectController`. The table index stays in the step.
 
 | Offset | Field | Controller offset and use |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ the object pointer table at `800BCE5C`. A local offset follows.
 | Other | Transform the offset and copy orientation. |
 
 Kind 5 can additionally call `80068800` when bit 0x4000 at
-`D_800BD094` +0x10 is set. Check the enabled link records before
+`playerFlightState` +0x10 is set. Check the enabled link records before
 attributing a position change to this pass.
 
 ## Steering from sampled and live goals

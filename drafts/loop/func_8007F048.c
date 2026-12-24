@@ -8,7 +8,7 @@
 #include "ace3/variables.h"
 
 extern void applyReplayGunEffect(int, int);
-extern void func_8007F9E8(int);
+extern void dispatchRecordedPositionEffect(int);
 extern void func_8007FB24(int);
 extern void func_8007FCA0(int);
 
@@ -23,7 +23,7 @@ void func_8007F048(int *arg)
         applyReplayGunEffect((*arg >> 9) & 0xFF, (*arg >> 17) & 0xFFF);
         break;
     case 3:
-        func_8007F9E8(*(unsigned char *)((char *)arg + 4));
+        dispatchRecordedPositionEffect(*(unsigned char *)((char *)arg + 4));
         break;
     case 4:
         func_8007FB24(*(unsigned char *)((char *)arg + 3));

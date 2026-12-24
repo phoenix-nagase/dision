@@ -2,15 +2,15 @@
 #include "ace3/variables.h"
 #include "ace3/functions.h"
 
-Unk800BCEF8 *D_800BCEF8;
-Unk800BCEFC *D_800BCEFC;
+PrimaryObjectBinding *primaryObjectBindings;
+SecondaryObjectBinding *secondaryObjectBindings;
 Unk800BCF48 *D_800BCF48;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BCEC0) == 0xB8, "target state stride");
-_Static_assert(__builtin_offsetof(Unk800BCEC0, fA4) == 0xA4, "target vector");
-_Static_assert(sizeof(Unk800BCEF8) == 0x40, "object slot stride");
-_Static_assert(__builtin_offsetof(Unk800BCEF8, f34) == 0x34, "object event pointer");
+_Static_assert(sizeof(ObjectController) == 0xB8, "target state stride");
+_Static_assert(__builtin_offsetof(ObjectController, fA4) == 0xA4, "target vector");
+_Static_assert(sizeof(PrimaryObjectBinding) == 0x40, "object slot stride");
+_Static_assert(__builtin_offsetof(PrimaryObjectBinding, f34) == 0x34, "object event pointer");
 #endif
 
 s32 computeObjectSpeedLimits(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
@@ -30,8 +30,8 @@ s32 updateObjectForwardSpeed(s32 idx)
     s32 midSpeed;
     s32 highSpeed;
     Unk800BCE4C *o = sceneObjectSlots[idx];
-    Unk800BCEC0 *a = &D_800BCEC0[idx];
-    Unk80044C28 *lim = (Unk80044C28 *)D_800BCEF8[idx].f14;
+    ObjectController *a = &objectControllers[idx];
+    Unk80044C28 *lim = (Unk80044C28 *)primaryObjectBindings[idx].f14;
     s32 rate;
     s32 step;
     s32 lo;
@@ -44,7 +44,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         return 1;
     }
     rate = lim->f10;
-    step = D_800BCEF8[idx].f18->f1 + 1;
+    step = primaryObjectBindings[idx].f18->f1 + 1;
     computeObjectSpeedLimits(o->position.vy, &lowSpeed, &midSpeed, &highSpeed);
     lo = lim->fC;
     tgt = lim->f4;
@@ -325,12 +325,12 @@ s32 func_800455B8(void)
 {
     int i;
     Unk800BCE4C *plane;
-    Unk800BCEC0 *p;
+    ObjectController *p;
     VECTOR *target;
 
     for (i = 2; i < 0x20; i++) {
         plane = sceneObjectSlots[i];
-        p = &D_800BCEC0[i];
+        p = &objectControllers[i];
         if (~plane->flags & 0xC000)
             continue;
         if (objectSlotFlags[i] & 0x20) {
@@ -361,7 +361,7 @@ s32 func_800455B8(void)
 s32 updateTargetRangeCounters(void)
 {
     int i;
-    Unk800BCEF8 *q = &D_800BCEF8[2];
+    PrimaryObjectBinding *q = &primaryObjectBindings[2];
     Unk800BCE4C **p = &sceneObjectSlots[2];
     ObjectSlotState *a;
 
@@ -499,9 +499,9 @@ void applyObjectHits(void)
                     void *weapon;
 
                     if (src < 0x20) {
-                        weapon = D_800BCEF8[src].f20;
+                        weapon = primaryObjectBindings[src].f20;
                     } else if (src < 0x40) {
-                        weapon = D_800BCEFC[src - 0x20].f10;
+                        weapon = secondaryObjectBindings[src - 0x20].f10;
                     } else {
                         goto dead; /* FAKE(goto): retail retains both range checks after masking the source to six bits */
                     }
@@ -553,9 +553,9 @@ void applyObjectHits(void)
                     void *weapon;
 
                     if (src < 0x20) {
-                        weapon = D_800BCEF8[src].f1C;
+                        weapon = primaryObjectBindings[src].f1C;
                     } else if (src < 0x40) {
-                        weapon = D_800BCEFC[src - 0x20].f10;
+                        weapon = secondaryObjectBindings[src - 0x20].f10;
                     } else {
                         goto hit;
                     }
@@ -577,15 +577,15 @@ void applyObjectHits(void)
         }
         if (o->f54 & 0x8000) {
             if (objectSlotFlags[i] & 0x800000) {
-                requestPanelCue(5, 0, D_800BCEF8[i].f10->f3);
+                requestPanelCue(5, 0, primaryObjectBindings[i].f10->f3);
             }
         }
         if ((objectSlotFlags[i] & 0x800000) && o->f4E > 0 && (o->f54 & 0x7FC0) && (o->flags & 0x80)) {
-            requestPanelCue(9, 0, D_800BCEF8[src].f10->f3);
+            requestPanelCue(9, 0, primaryObjectBindings[src].f10->f3);
         }
         if (o->f54 & 0x7FFF) {
             if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->f4E <= 0) {
-                requestPanelCue(4, 0, D_800BCEF8[src].f10->f3);
+                requestPanelCue(4, 0, primaryObjectBindings[src].f10->f3);
             }
             if (gameDisplayState->f38C == 9 || gameDisplayState->f38C == 0x29 || gameDisplayState->f38C == 0x2B) {
                 if (o->flags & 0x40) {
@@ -800,12 +800,12 @@ void handlePrimaryObjectHpDepletion(void)
         if ((~objectSlotFlags[i] & 1) || o->f4E > 0)
             continue;
         if (objectSlotFlags[i] & 0x100)
-            D_800BCEB4->f20++;
+            missionPhaseState->f20++;
         if (objectSlotFlags[i] & 0x200)
-            D_800BCEB4->f21++;
+            missionPhaseState->f21++;
         if (objectSlotFlags[i] & 0x80000) {
             runMissionScript(D_800BCEAC->f148[3]);
-            o->f4E = D_800BCEF8[i].f10->f0;
+            o->f4E = primaryObjectBindings[i].f10->f0;
             objectSlotFlags[i] &= ~0x80000;
             if (o->f48 == 0x1B && (gameDisplayState->f38C == 0x21 || gameDisplayState->f38C == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;
@@ -825,8 +825,8 @@ void handlePrimaryObjectHpDepletion(void)
         }
         recordDebriefEvent(i);
         markObjectDying(i);
-        if (D_800BCEF8[i].f34)
-            runMissionScript(D_800BCEF8[i].f34);
+        if (primaryObjectBindings[i].f34)
+            runMissionScript(primaryObjectBindings[i].f34);
     }
 }
 
@@ -840,7 +840,7 @@ void updateObjectSteps(void)
 
     for (i = 2; i < 32; i++) {
         u32 v = sceneObjectSlots[i]->flags;
-        Unk800BCEC0 *p = &D_800BCEC0[i];
+        ObjectController *p = &objectControllers[i];
         if ((~v & 0xC000) == 0) {
             u8 c = p->f1C;
             if (c == 0xFF && advanceObjectStep(i) == 0) {
@@ -858,8 +858,8 @@ void updateObjectSteps(void)
 
 int advanceObjectStep(int i)
 {
-    Unk800BCEC0 *state = &D_800BCEC0[i];
-    Unk800BCEF8 *slot = &D_800BCEF8[i];
+    ObjectController *state = &objectControllers[i];
+    PrimaryObjectBinding *slot = &primaryObjectBindings[i];
     int current = slot->stepIndex;
     int next;
     int stepId;

@@ -5,5 +5,5 @@ u8 D_800BCFF0;
 u8 D_800BCFF1;
 int D_800BCFF4;
 
-/* Intensity passed to func_8008FC9C. */
+/* Intensity passed to drawFrameBlend. */
 s32 D_800BCFF8;

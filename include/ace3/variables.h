@@ -42,15 +42,15 @@ Unk800BCE4C **sceneObjectSlots;
 GameDisplayState *gameDisplayState;
 Unk800BCEAC *D_800BCEAC;
 Unk800BCEB0 *D_800BCEB0;
-Unk800BCEB4 *D_800BCEB4;
-Unk800BCEC0 *D_800BCEC0;
+MissionPhaseState *missionPhaseState;
+ObjectController *objectControllers;
 StageEffects *stageEffects;
-s32 D_800BCEA8;
+s32 missionActorGroupIndex;
 
 /* object_records.c supplies storage. Keep tentative definitions only in units
  * that need GP-relative access through maspsx. */
-extern Unk800BCEF8 *D_800BCEF8;
-extern Unk800BCEFC *D_800BCEFC;
+extern PrimaryObjectBinding *primaryObjectBindings;
+extern SecondaryObjectBinding *secondaryObjectBindings;
 
 extern GameVoice gameVoices[24];
 extern SoundTimer soundTimers[8];
@@ -64,7 +64,7 @@ extern PanelCue panelCue;
 extern Unk800C67A0 *D_800C67A0[64];
 extern RadarBlip D_800C68E0[32];
 extern RadarBlip D_800C6A60[64];
-extern Unk800C6D60 D_800C6D60;
+extern SharedHudState sharedHudState;
 extern Unk800C6D80 objectLinks[64];
 extern u8 objectCountdowns[64];
 extern s32 objectSlotFlags[64];

@@ -9,14 +9,14 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-Unk800BD098 *D_800BD098;
+PlayerFlightOutput *playerFlightOutput;
 DisplayScene *displayScene;
 extern Unk80071770 rotatedPose;
-static AxisState *D_800BD088;
-static AxisOutput *D_800BD08C;
-AxisFilter *D_800BD090;
-Unk800BD094 *D_800BD094;
-extern ChaseView *D_800BD0A0;
+static AxisState *flightAxisState;
+static AxisOutput *flightAxisOutput;
+AxisFilter *flightAxisFilter;
+PlayerFlightState *playerFlightState;
+extern ChaseView *playerChaseView;
 extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 
@@ -39,14 +39,14 @@ void allocatePlayerFlightState(void)
     AxisFilter *filter;
 
     state = allocResidentBytes(sizeof(AxisState));
-    D_800BD088 = state;
+    flightAxisState = state;
     state->x = 0;
     state->y = 0;
     state->z = 0;
     state->throttle = 0;
 
     filter = allocResidentBytes(sizeof(AxisFilter));
-    D_800BD090 = filter;
+    flightAxisFilter = filter;
     filter->z = 0;
     filter->x = 0;
     filter->y = 0;
@@ -55,10 +55,10 @@ void allocatePlayerFlightState(void)
     filter->fA = 0;
     filter->fC = 0;
 
-    D_800BD08C = allocResidentBytes(sizeof(AxisOutput));
-    D_800BD094 = allocResidentBytes(0x70);
-    D_800BD098 = allocResidentBytes(0x3C);
-    D_800BD0A0 = allocResidentBytes(sizeof(ChaseView));
+    flightAxisOutput = allocResidentBytes(sizeof(AxisOutput));
+    playerFlightState = allocResidentBytes(0x70);
+    playerFlightOutput = allocResidentBytes(0x3C);
+    playerChaseView = allocResidentBytes(sizeof(ChaseView));
 }
 
 extern AircraftSpec *aircraftSpecs[24];
@@ -116,63 +116,63 @@ void initPlayerAircraft(Unk800BCE4C *p)
     i = 0;
     player->f54 = 0x80000000;
 
-    D_800BD094->f0 = 0;
-    D_800BD094->f4 = 2;
-    D_800BD094->f8 = 0;
-    D_800BD094->fC = 0;
-    D_800BD094->f10 = 0;
-    D_800BD094->normal.vx = 0;
-    D_800BD094->normal.vy = 0;
-    D_800BD094->normal.vz = 0;
-    D_800BD094->contact.vx = 0;
-    D_800BD094->contact.vy = 0;
-    D_800BD094->contact.vz = 0;
-    D_800BD094->surface = 0;
-    D_800BD094->f30 = 0;
-    D_800BD094->f32 = 0;
-    D_800BD094->f34 = 0;
-    D_800BD094->f38 = 0;
-    D_800BD094->f3A = 0;
-    D_800BD094->f3C = 0;
-    D_800BD094->f40.vx = 0;
-    D_800BD094->f40.vy = 0;
-    D_800BD094->f40.vz = 0;
-    D_800BD094->f48 = player->f20.vz;
-    D_800BD094->f4C = 0x1000;
-    D_800BD094->f54 = 0;
-    D_800BD094->f56 = 0;
+    playerFlightState->f0 = 0;
+    playerFlightState->f4 = 2;
+    playerFlightState->f8 = 0;
+    playerFlightState->fC = 0;
+    playerFlightState->f10 = 0;
+    playerFlightState->normal.vx = 0;
+    playerFlightState->normal.vy = 0;
+    playerFlightState->normal.vz = 0;
+    playerFlightState->contact.vx = 0;
+    playerFlightState->contact.vy = 0;
+    playerFlightState->contact.vz = 0;
+    playerFlightState->surface = 0;
+    playerFlightState->f30 = 0;
+    playerFlightState->f32 = 0;
+    playerFlightState->f34 = 0;
+    playerFlightState->f38 = 0;
+    playerFlightState->f3A = 0;
+    playerFlightState->f3C = 0;
+    playerFlightState->f40.vx = 0;
+    playerFlightState->f40.vy = 0;
+    playerFlightState->f40.vz = 0;
+    playerFlightState->f48 = player->f20.vz;
+    playerFlightState->f4C = 0x1000;
+    playerFlightState->f54 = 0;
+    playerFlightState->f56 = 0;
     do {
-        D_800BD094->f58[i] = 0;
+        playerFlightState->f58[i] = 0;
         i++;
     } while (i < 12);
     i = 0;
     do {
-        D_800BD094->f64[i] = 0;
+        playerFlightState->f64[i] = 0;
         i++;
     } while (i < 12);
 
-    D_800BD098->f0 = spec;
-    player->f4E = D_800BD098->f14 = spec->f84;
+    playerFlightOutput->f0 = spec;
+    player->f4E = playerFlightOutput->f14 = spec->f84;
     if (gameDisplayState->difficulty >= 2) {
-        D_800BD098->f14 = 30;
+        playerFlightOutput->f14 = 30;
         player->f4E = 30;
     }
-    D_800BD098->f8 = spec->f74;
-    D_800BD098->fC = spec->f80;
-    D_800BD098->f10 = spec->f82;
-    D_800BD098->f18 = -1;
-    D_800BD098->f1C = spec->f78;
-    D_800BD098->f4 = spec->f7C;
-    if (weaponCapacities[gameDisplayState->f3AA] < D_800BD098->f4)
-        D_800BD098->f4 = weaponCapacities[gameDisplayState->f3AA];
-    D_800BD098->f20 = 0;
-    D_800BD098->f24 = 0;
-    D_800BD098->f28 = 0;
-    D_800BD098->f2C = 0x7FFFFFFF;
-    D_800BD098->normal.vx = 0;
-    D_800BD098->normal.vy = 0;
-    D_800BD098->normal.vz = 0;
-    D_800BD098->f38 = 0;
+    playerFlightOutput->f8 = spec->f74;
+    playerFlightOutput->fC = spec->f80;
+    playerFlightOutput->f10 = spec->f82;
+    playerFlightOutput->f18 = -1;
+    playerFlightOutput->f1C = spec->f78;
+    playerFlightOutput->f4 = spec->f7C;
+    if (weaponCapacities[gameDisplayState->f3AA] < playerFlightOutput->f4)
+        playerFlightOutput->f4 = weaponCapacities[gameDisplayState->f3AA];
+    playerFlightOutput->f20 = 0;
+    playerFlightOutput->f24 = 0;
+    playerFlightOutput->f28 = 0;
+    playerFlightOutput->f2C = 0x7FFFFFFF;
+    playerFlightOutput->normal.vx = 0;
+    playerFlightOutput->normal.vy = 0;
+    playerFlightOutput->normal.vz = 0;
+    playerFlightOutput->f38 = 0;
     initEngineVoiceState();
 }
 
@@ -281,10 +281,10 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     Unk800BCE4C *player = sceneObjectSlots[0];
 
     if (in->held < 0 && (gameDisplayState->f4 || AXIS_ABS(player->rotation.vz) >= 0x223)) {
-        if (D_800BD094->f4 == 0x1000000)
-            func_80073B18(player, p, out, f, 0);
+        if (playerFlightState->f4 == 0x1000000)
+            updateAutoLevelAxes(player, p, out, f, 0);
         else
-            func_8007407C(player, p, out, f);
+            updateZeroGravityPitchAssistAxes(player, p, out, f);
         return;
     }
     maxZ = 0x1000;
@@ -378,7 +378,7 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
 }
 
 void updateBankAssistedFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f,
-                   Unk800BCE4C *player, s32 *rates, Unk800BD094 *settings)
+                   Unk800BCE4C *player, s32 *rates, PlayerFlightState *settings)
 {
     SVECTOR *rot = &player->rotation;
     s32 x, y, throttle, maxX, maxY;
@@ -725,7 +725,7 @@ s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
    the rate limits feed the running turn rates (clamped, then decayed), and
    thrust from computeWingedThrust plus two drag terms change the velocity. */
-void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094 *st)
+void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFlightState *st)
 {
     SVECTOR sv;
     VECTOR acc;
@@ -1355,7 +1355,7 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
 }
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BD094, f40) == 0x40, "reference angles");
+_Static_assert(__builtin_offsetof(PlayerFlightState, f40) == 0x40, "reference angles");
 _Static_assert(__builtin_offsetof(Unk800BCE4C, f30) == 0x30, "turn delta");
 _Static_assert(__builtin_offsetof(Unk800BCE4C, f54) == 0x54, "orientation requests");
 #endif
@@ -1364,7 +1364,7 @@ _Static_assert(__builtin_offsetof(Unk800BCE4C, f54) == 0x54, "orientation reques
    +0x54, cleared afterwards except the top byte) when both of bits 14 and 15
    of its first word are set: angle and vector updates from its own rotation
    or from ref's, and last the aim of updateRelativeAimAngles, here inline. */
-void applyPlayerOrientationRequests(Unk800BCE4C *obj, Unk800BD094 *ref)
+void applyPlayerOrientationRequests(Unk800BCE4C *obj, PlayerFlightState *ref)
 {
     MATRIX m1;
     MATRIX m2;
@@ -1419,7 +1419,7 @@ void advancePlayerPosition(void *arg)
 
 int func_8009B4EC(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
 
-void checkPlayerObjectContacts(Unk800BCE4C *obj, Unk800BD094 *state)
+void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
 {
     s32 dx, dy, dz;
     s32 span, absX;
@@ -1468,7 +1468,7 @@ void checkPlayerObjectContacts(Unk800BCE4C *obj, Unk800BD094 *state)
     }
 }
 
-void resolvePlayerTerrainContact(Unk800BCE4C *obj, Unk800BD094 *p)
+void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
 {
     VECTOR next, other;
     s32 side = 0;
@@ -1699,67 +1699,67 @@ void queuePlayerGunParticle(s32 arg0)
 }
 
 void func_800294C4(int);
-void func_80090110(s32);
+void recordAndStartGunEffect(s32);
 
 void fireGun1(void)
 {
-    Unk800BD094 *p = D_800BD094;
+    PlayerFlightState *p = playerFlightState;
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(0);
         playGameSample(0x11);
         func_800294C4(1);
-        func_80090110(0x20000);
-        D_800BD094->f56 = 2;
+        recordAndStartGunEffect(0x20000);
+        playerFlightState->f56 = 2;
     }
 }
 
 void fireGun2(void)
 {
-    Unk800BD094 *p = D_800BD094;
+    PlayerFlightState *p = playerFlightState;
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(1);
         playGameSample(0x12);
         func_800294C4(2);
-        func_80090110(0x30001);
-        D_800BD094->f56 = 3;
+        recordAndStartGunEffect(0x30001);
+        playerFlightState->f56 = 3;
     }
 }
 
 void fireGun3(void)
 {
-    Unk800BD094 *p = D_800BD094;
+    PlayerFlightState *p = playerFlightState;
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(2);
         playGameSample(0x13);
         func_800294C4(3);
-        func_80090110(0x30002);
-        D_800BD094->f56 = 6;
+        recordAndStartGunEffect(0x30002);
+        playerFlightState->f56 = 6;
     }
 }
 
 void fireGun4(void)
 {
-    Unk800BD094 *p = D_800BD094;
+    PlayerFlightState *p = playerFlightState;
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(3);
         playGameSample(0x14);
         func_800294C4(4);
-        func_80090110(0x40003);
-        D_800BD094->f56 = 2;
+        recordAndStartGunEffect(0x40003);
+        playerFlightState->f56 = 2;
     }
 }
 
 void fireGun5(void)
 {
-    Unk800BD094 *p = D_800BD094;
+    PlayerFlightState *p = playerFlightState;
     int v = p->f56;
 
     if (v) {
@@ -1767,9 +1767,9 @@ void fireGun5(void)
             queuePlayerGunParticle(4);
     } else {
         p->f10 |= 0x2000;
-        func_80090110(0x100005);
+        recordAndStartGunEffect(0x100005);
         queuePlayerGunParticle(4);
-        D_800BD094->f56 = 32;
+        playerFlightState->f56 = 32;
         playGameSample(0x15);
         func_800294C4(5);
     }
@@ -1777,22 +1777,22 @@ void fireGun5(void)
 
 void fireGun6(void)
 {
-    Unk800BD094 *p = D_800BD094;
+    PlayerFlightState *p = playerFlightState;
 
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(5);
         playGameSample(0x15);
         func_800294C4(6);
-        func_80090110(0x40004);
-        D_800BD094->f56 = 3;
+        recordAndStartGunEffect(0x40004);
+        playerFlightState->f56 = 3;
     }
 }
 
 void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, Unk80071770 *arg1)
 {
     MATRIX m;
-    SVECTOR *v = &displayScene->secondary.effects->f98[D_800BD098->f1C & 1];
+    SVECTOR *v = &displayScene->secondary.effects->f98[playerFlightOutput->f1C & 1];
 
     buildYxzRotationQ12(&arg0->rotation, &m);
     gte_SetRotMatrix(&m);
@@ -1833,13 +1833,13 @@ void tickPlayerWeaponTimers(void)
     int i;
 
     for (i = 0; i < 12; i++) {
-        if (D_800BD094->f58[i]) {
-            D_800BD094->f58[i]--;
+        if (playerFlightState->f58[i]) {
+            playerFlightState->f58[i]--;
         }
     }
     for (i = 0; i < 12; i++) {
-        if (D_800BD094->f64[i]) {
-            D_800BD094->f64[i]--;
+        if (playerFlightState->f64[i]) {
+            playerFlightState->f64[i]--;
         }
     }
 }
@@ -1851,19 +1851,19 @@ void fireStandardPlayerMissile(char *a0)
     Unk800BCE4C *r;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0)
+    if (playerFlightOutput->f1C == 0)
         return;
-    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x96) == 0)
+    if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0x96) == 0)
         return;
 
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
 
     r = *sceneObjectSlots;
     playGameSample(0xE);
     func_80029448(1);
     buildPlayerWeaponLaunchPose(r, &buf);
-    spawnPresetMissile(r->flags, &buf, &r->velocity, D_800BD098->f18, 0x10102);
+    spawnPresetMissile(r->flags, &buf, &r->velocity, playerFlightOutput->f18, 0x10102);
 }
 
 void firePlayerMissileWithParticleTrail(char *a0)
@@ -1871,19 +1871,19 @@ void firePlayerMissileWithParticleTrail(char *a0)
     Unk800BCE4C *r;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0)
+    if (playerFlightOutput->f1C == 0)
         return;
-    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x96) == 0)
+    if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0x96) == 0)
         return;
 
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
 
     r = *sceneObjectSlots;
     playGameSample(0x1A);
     func_80029448(10);
     buildPlayerWeaponLaunchPose(r, &buf);
-    spawnPresetMissile(r->flags, &buf, &r->velocity, D_800BD098->f18, 0x7010102);
+    spawnPresetMissile(r->flags, &buf, &r->velocity, playerFlightOutput->f18, 0x7010102);
 }
 
 void firePlayerQuickLaunchMissile(char *a0)
@@ -1891,15 +1891,15 @@ void firePlayerQuickLaunchMissile(char *a0)
     Unk80071770 buf;
     Unk800BCE4C *q;
 
-    if (D_800BD098->f1C != 0) {
-        if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x4B) != 0) {
-            D_800BD094->f10 |= 0x4000;
-            D_800BD098->f1C--;
+    if (playerFlightOutput->f1C != 0) {
+        if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0x4B) != 0) {
+            playerFlightState->f10 |= 0x4000;
+            playerFlightOutput->f1C--;
             q = *sceneObjectSlots;
             playGameSample(0xE);
             func_80029448(2);
             buildPlayerWeaponLaunchPose(q, &buf);
-            func_80068C0C(q->flags, &buf, &q->velocity, D_800BD098->f18);
+            func_80068C0C(q->flags, &buf, &q->velocity, playerFlightOutput->f18);
         }
     }
 }
@@ -1909,17 +1909,17 @@ void firePlayerTerrainGuidedMissile(char *a0)
     Unk800BCE4C *s0;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0)
+    if (playerFlightOutput->f1C == 0)
         return;
-    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x96) == 0)
+    if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0x96) == 0)
         return;
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
     s0 = *sceneObjectSlots;
     playGameSample(0x10);
     func_80029448(3);
     buildPlayerWeaponLaunchPose(s0, &buf);
-    spawnTerrainGuidedMissile(s0->flags, &buf, &s0->velocity, D_800BD098->f18);
+    spawnTerrainGuidedMissile(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
 }
 
 void firePlayerSplittingMissile(char *arg)
@@ -1927,15 +1927,15 @@ void firePlayerSplittingMissile(char *arg)
     Unk80071770 buf;
     Unk800BCE4C *s0;
 
-    if (D_800BD098->f1C != 0) {
-        if (countFreeAndArmFirstWeaponSlot(arg, D_800BD098->f4, 0xFA) != 0) {
-            D_800BD094->f10 |= 0x4000;
-            D_800BD098->f1C--;
+    if (playerFlightOutput->f1C != 0) {
+        if (countFreeAndArmFirstWeaponSlot(arg, playerFlightOutput->f4, 0xFA) != 0) {
+            playerFlightState->f10 |= 0x4000;
+            playerFlightOutput->f1C--;
             s0 = *sceneObjectSlots;
             playGameSample(0xE);
             func_80029448(4);
             buildPlayerWeaponLaunchPose(s0, &buf);
-            func_80068D0C(s0->flags, &buf, &s0->velocity, D_800BD098->f18);
+            func_80068D0C(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
         }
     }
 }
@@ -1945,19 +1945,19 @@ void firePlayerBoostedAreaProjectile(char *a0)
     Unk800BCE4C *s;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0) {
+    if (playerFlightOutput->f1C == 0) {
         return;
     }
-    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0xB4) == 0) {
+    if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0xB4) == 0) {
         return;
     }
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
     s = *sceneObjectSlots;
     playGameSample(0x10);
     func_80029448(5);
     buildPlayerWeaponLaunchPose(s, &buf);
-    func_80068A58(s->flags, &buf, &s->velocity, D_800BD098->f18);
+    func_80068A58(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
 
 void firePlayerWideAreaProjectileWithTrail(char *a0)
@@ -1965,40 +1965,40 @@ void firePlayerWideAreaProjectileWithTrail(char *a0)
     Unk800BCE4C *s;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0) {
+    if (playerFlightOutput->f1C == 0) {
         return;
     }
-    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0xB4) == 0) {
+    if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0xB4) == 0) {
         return;
     }
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
     s = *sceneObjectSlots;
     playGameSample(0xF);
     func_80029448(6);
     buildPlayerWeaponLaunchPose(s, &buf);
-    func_80068AFC(s->flags, &buf, &s->velocity, D_800BD098->f18);
+    func_80068AFC(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
 
 extern void recordAndStartTerrainStrikeEffect(void *, void *);
 
 void firePlayerDelayedTargetStrike(char *a0)
 {
-    Unk800BD098 *a1;
+    PlayerFlightOutput *a1;
     Unk800BCE4C *s0;
     Unk800BCE4C *p;
 
-    a1 = D_800BD098;
+    a1 = playerFlightOutput;
     if (a1->f1C != 0 && a1->f18 != -1) {
         if (countFreeAndArmFirstWeaponSlot(a0, a1->f4, 0xB4) != 0) {
-            D_800BD094->f10 |= 0x4000;
-            a1 = D_800BD098;
+            playerFlightState->f10 |= 0x4000;
+            a1 = playerFlightOutput;
             a1->f1C--;
             s0 = *sceneObjectSlots;
             playGameSample(0x19);
             func_80029448(7);
-            func_80068F34(s0->flags, &s0->position, &s0->velocity, D_800BD098->f18);
-            p = sceneObjectSlots[D_800BD098->f18 & 0x3F];
+            func_80068F34(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
+            p = sceneObjectSlots[playerFlightOutput->f18 & 0x3F];
             recordAndStartTerrainStrikeEffect(&p->position, &p->velocity);
         }
     }
@@ -2009,19 +2009,19 @@ void firePlayerUnguidedProjectile(char *a0)
     Unk800BCE4C *s;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0) {
+    if (playerFlightOutput->f1C == 0) {
         return;
     }
-    if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0x5A) == 0) {
+    if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0x5A) == 0) {
         return;
     }
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
     s = *sceneObjectSlots;
     playGameSample(0xE);
     func_80029448(8);
     buildPlayerWeaponLaunchPose(s, &buf);
-    func_80068BA8(s->flags, &buf, &s->velocity, D_800BD098->f18);
+    func_80068BA8(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
 
 void firePlayerBallisticAreaProjectile(char *arg0)
@@ -2029,29 +2029,29 @@ void firePlayerBallisticAreaProjectile(char *arg0)
     Unk800BCE4C *s0;
     Unk80071770 buf;
 
-    if (D_800BD098->f1C == 0)
+    if (playerFlightOutput->f1C == 0)
         return;
-    if (countFreeAndArmFirstWeaponSlot(arg0, D_800BD098->f4, 0xB4) == 0)
+    if (countFreeAndArmFirstWeaponSlot(arg0, playerFlightOutput->f4, 0xB4) == 0)
         return;
-    D_800BD094->f10 |= 0x4000;
-    D_800BD098->f1C--;
+    playerFlightState->f10 |= 0x4000;
+    playerFlightOutput->f1C--;
     s0 = *sceneObjectSlots;
     playGameSample(0x10);
     func_80029448(9);
     buildPlayerWeaponLaunchPose(s0, &buf);
-    spawnBallisticAreaProjectile(s0->flags, &buf, &s0->velocity, D_800BD098->f18);
+    spawnBallisticAreaProjectile(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
 }
 
 void firePlayerQuickTargetStrike(char *a0)
 {
     Unk800BCE4C *s0;
-    if (D_800BD098->f1C) {
-        if (countFreeAndArmFirstWeaponSlot(a0, D_800BD098->f4, 0xB4)) {
-            D_800BD094->f10 |= 0x4000;
-            D_800BD098->f1C--;
+    if (playerFlightOutput->f1C) {
+        if (countFreeAndArmFirstWeaponSlot(a0, playerFlightOutput->f4, 0xB4)) {
+            playerFlightState->f10 |= 0x4000;
+            playerFlightOutput->f1C--;
             s0 = *sceneObjectSlots;
             playGameSample(0x58);
-            func_80068FA8(s0->flags, &s0->position, &s0->velocity, D_800BD098->f18);
+            func_80068FA8(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
         }
     }
 }
@@ -2076,10 +2076,10 @@ void firePlayerWeapon(int idx, char *timers)
 
 void updatePlayerFlightAudio(void)
 {
-    Unk800BD094 *p = D_800BD094;
-    AxisOutput *out = D_800BD08C;
+    PlayerFlightState *p = playerFlightState;
+    AxisOutput *out = flightAxisOutput;
 
-    flightAudio.f4 = D_800BD098->f2C;
+    flightAudio.f4 = playerFlightOutput->f2C;
     flightAudio.f0 = p->f48;
     flightAudio.throttle = out->throttle;
     flightAudio.fC = p->f30;
@@ -2092,12 +2092,12 @@ void func_800295CC(void);
 void func_80029604(void);
 s32 getPlayerGunOverride(void);
 s32 getPlayerWeaponOverride(void);
-void applyPlayerOrientationRequests(Unk800BCE4C *, Unk800BD094 *);
+void applyPlayerOrientationRequests(Unk800BCE4C *, PlayerFlightState *);
 
 void updatePlayerDamageContactAndWeapons(s32 flags)
 {
     Unk800BCE4C *obj = sceneObjectSlots[0];
-    AircraftSpec *spec = D_800BD098->f0;
+    AircraftSpec *spec = playerFlightOutput->f0;
     s32 damage, ground, capacity, selection;
     s32 gun, weapon, alt;
     u8 *timers;
@@ -2114,45 +2114,45 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
             damage |= 2;
             obj->f4E -= spec->f8A;
         }
-        if (D_800BD094->f4C < 8)
+        if (playerFlightState->f4C < 8)
             damage |= 0x10;
-        else if (D_800BD094->f4C < 0x600)
+        else if (playerFlightState->f4C < 0x600)
             damage |= 8;
-        D_800BD098->f24 = damage;
+        playerFlightOutput->f24 = damage;
     }
     if (flags & 4)
-        applyPlayerOrientationRequests(obj, D_800BD094);
-    if (D_800BD094->f10 & 0x1000) {
-        D_800BD094->f10 &= ~0x1000;
+        applyPlayerOrientationRequests(obj, playerFlightState);
+    if (playerFlightState->f10 & 0x1000) {
+        playerFlightState->f10 &= ~0x1000;
         obj->f5 |= 8;
     } else {
         obj->f5 &= ~8;
     }
-    D_800BD094->f10 &= ~0x20;
-    checkPlayerObjectContacts(obj, D_800BD094);
-    D_800BD094->f10 &= ~0xF;
+    playerFlightState->f10 &= ~0x20;
+    checkPlayerObjectContacts(obj, playerFlightState);
+    playerFlightState->f10 &= ~0xF;
     if (flags & 2)
-        resolvePlayerTerrainContact(obj, D_800BD094);
+        resolvePlayerTerrainContact(obj, playerFlightState);
     if (flags & 4)
         advancePlayerPosition(obj);
     if (flags & 2) {
-        ground = probeGroundHeight((V3_800711FC *)&obj->position, &D_800BD098->normal.vx, &D_800BD098->f38);
+        ground = probeGroundHeight((V3_800711FC *)&obj->position, &playerFlightOutput->normal.vx, &playerFlightOutput->f38);
         if (((ground - obj->position.vy) >> 12) < 66)
-            D_800BD094->f10 |= 8;
-        D_800BD098->f28 = ground;
-        D_800BD098->f2C = ground - obj->position.vy;
+            playerFlightState->f10 |= 8;
+        playerFlightOutput->f28 = ground;
+        playerFlightOutput->f2C = ground - obj->position.vy;
     }
-    if (D_800BD094->f10 & 0x20) {
+    if (playerFlightState->f10 & 0x20) {
         obj->f4E = -1;
         obj->velocity.vx = 0;
         obj->velocity.vy = 0;
         obj->velocity.vz = 0;
-        obj->position.vx = D_800BD094->contact.vx;
-        obj->position.vy = D_800BD094->contact.vy;
-        obj->position.vz = D_800BD094->contact.vz;
+        obj->position.vx = playerFlightState->contact.vx;
+        obj->position.vy = playerFlightState->contact.vy;
+        obj->position.vz = playerFlightState->contact.vz;
     }
-    if ((flags & 2) && (D_800BD094->f10 & 0xF)) {
-        if ((D_800BD094->f10 & 1) && (flags & 0x40))
+    if ((flags & 2) && (playerFlightState->f10 & 0xF)) {
+        if ((playerFlightState->f10 & 1) && (flags & 0x40))
             obj->f4E = -1;
         if (flags & 0x10) {
             s32 factor = 0xF00;
@@ -2167,36 +2167,36 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
                 if (gameDisplayState->difficulty >= 2)
                     damage = 100;
                 obj->f4E -= damage;
-                D_800BD098->f24 |= 4;
+                playerFlightOutput->f24 |= 4;
                 if (!(gameDisplayState->frameCounter & 7))
                     func_8002DBE0(0x27);
-                emitScrapeSparkTowardContact((int *)&obj->position, (int *)&obj->velocity, (int *)&D_800BD094->contact, 0);
+                emitScrapeSparkTowardContact((int *)&obj->position, (int *)&obj->velocity, (int *)&playerFlightState->contact, 0);
             }
         }
     }
 
-    if (!(D_800BD094->f0 & 0x7000)) {
-        if (D_800BD098->f24 & 1) {
+    if (!(playerFlightState->f0 & 0x7000)) {
+        if (playerFlightOutput->f24 & 1) {
             func_800295CC();
-            D_800BD094->f54 = 1;
+            playerFlightState->f54 = 1;
         }
-        if (D_800BD098->f24 & 2) {
+        if (playerFlightOutput->f24 & 2) {
             func_80029604();
-            D_800BD094->f54 = 12;
+            playerFlightState->f54 = 12;
         }
-        if (D_800BD098->f24 & 4) {
+        if (playerFlightOutput->f24 & 4) {
             func_80029588();
-            D_800BD094->f54 = 1;
+            playerFlightState->f54 = 1;
         }
-        if (D_800BD094->f4C < 0x400)
+        if (playerFlightState->f4C < 0x400)
             func_8006CB44(0);
         updatePlayerFlightAudio();
     }
-    if (D_800BD094->f54) {
-        D_800BD094->f54--;
+    if (playerFlightState->f54) {
+        playerFlightState->f54--;
         func_8006CB44(1);
     }
-    if (D_800BD094->f48 > 0x8C000) {
+    if (playerFlightState->f48 > 0x8C000) {
         func_8006CB44(2);
         func_800293F0(0x800);
     }
@@ -2206,11 +2206,11 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
     if (!alt) {
         weapon = gameDisplayState->f3AA;
         capacity = spec->f7C;
-        timers = D_800BD094->f58;
+        timers = playerFlightState->f58;
     } else {
         weapon = gameDisplayState->f3AB;
         capacity = spec->f7E;
-        timers = D_800BD094->f64;
+        timers = playerFlightState->f64;
     }
     selection = getPlayerGunOverride();
     if (selection >= 0)
@@ -2220,19 +2220,19 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
         weapon = selection;
     if (capacity > weaponCapacities[weapon])
         capacity = weaponCapacities[weapon];
-    D_800BD098->f4 = capacity;
+    playerFlightOutput->f4 = capacity;
     tickPlayerWeaponTimers();
     if (flags & 8) {
-        if (D_800BD094->f56)
-            D_800BD094->f56--;
-        D_800BD094->f10 &= ~0x2000;
+        if (playerFlightState->f56)
+            playerFlightState->f56--;
+        playerFlightState->f10 &= ~0x2000;
         if (gameDisplayState->input.held & 0x800)
             firePlayerGun(gun);
-        D_800BD094->f10 &= ~0x4000;
+        playerFlightState->f10 &= ~0x4000;
         if (gameDisplayState->input.pressed & 0x1000)
             firePlayerWeapon(weapon, (char *)timers);
     }
-    D_800BD098->f20 = D_800BD098->f4 - countFreeAndArmFirstWeaponSlot((char *)timers, D_800BD098->f4, 0);
+    playerFlightOutput->f20 = playerFlightOutput->f4 - countFreeAndArmFirstWeaponSlot((char *)timers, playerFlightOutput->f4, 0);
 }
 
 void resetPlayerFlightAtPose(Unk80071770 *pose)
@@ -2241,10 +2241,10 @@ void resetPlayerFlightAtPose(Unk80071770 *pose)
     MATRIX m;
     VECTOR velocity;
     Unk800BCE4C *player = sceneObjectSlots[0];
-    Unk800BD094 *p = D_800BD094;
-    AxisState *state = D_800BD088;
-    AxisOutput *out = D_800BD08C;
-    AxisFilter *filter = D_800BD090;
+    PlayerFlightState *p = playerFlightState;
+    AxisState *state = flightAxisState;
+    AxisOutput *out = flightAxisOutput;
+    AxisFilter *filter = flightAxisFilter;
 
     player->flags |= 0x1C000;
     p->f30 = 0;
@@ -2286,8 +2286,8 @@ void resetPlayerFlightAtPose(Unk80071770 *pose)
     player->velocity.vx = velocity.vx;
     player->velocity.vy = velocity.vy;
     player->velocity.vz = velocity.vz;
-    D_800BD094->f10 = 0;
-    D_800BD098->f24 = 0;
+    playerFlightState->f10 = 0;
+    playerFlightOutput->f24 = 0;
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)p);
 }
 
@@ -2296,30 +2296,30 @@ void selectWingedFlightControls(Unk800BCE4C *player, s32 *rates)
     GameDisplayState *p = gameDisplayState;
 
     if (p->input.held < 0) {
-        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
+        updateAutoLevelAxes(player, flightAxisState, flightAxisOutput, flightAxisFilter, 0);
     } else if (p->input.flags & 4) {
-        updateBankAssistedFlightAxes(&p->input, D_800BD088, D_800BD08C, D_800BD090, player, rates, D_800BD094);
+        updateBankAssistedFlightAxes(&p->input, flightAxisState, flightAxisOutput, flightAxisFilter, player, rates, playerFlightState);
     } else {
-        updatePlayerFlightAxes(&p->input, D_800BD088, D_800BD08C, D_800BD090);
+        updatePlayerFlightAxes(&p->input, flightAxisState, flightAxisOutput, flightAxisFilter);
     }
 }
 
-extern s32 D_800BCE14;
-extern Unk800B3B94 *D_800BCE18;
-extern Unk800B3E6C *D_800BCE1C;
-extern Unk800B3EBC *D_800BCE20;
+extern s32 flightTargetMode;
+extern Unk800B3B94 *selectedTargetSite;
+extern Unk800B3E6C *selectedTargetObject;
+extern Unk800B3EBC *selectedTargetAircraft;
 
 s32 isZeroGravityDescentAligned(VECTOR *, Unk800B3B94 *);
-void stepSiteDeceleration(Unk800BCE4C *, Unk800BD094 *, s32);
-s32 stepSiteLaunch(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
-void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
-void func_8007599C(Unk8007599C_A *, Unk8007599C_B *, s32 *);
-s32 func_80075B04(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
-int func_80076A38(int *, int *);
-void func_80075E08(Unk800BCE4C *, char *, s16 *, s16 *, s32 *, s32);
+void stepSiteDeceleration(Unk800BCE4C *, PlayerFlightState *, s32);
+s32 stepSiteLaunch(Unk800BCE4C *, PlayerFlightState *, AxisFilter *, Unk800B3B94 *);
+void initObjectApproachPose(Unk800BCE4C *, s32 *, s16 *, s32 *);
+void placePlayerAtTakeoffSite(Unk8007599C_A *, Unk8007599C_B *, s32 *);
+s32 stepTakeoffRoll(Unk800BCE4C *, s32 *, s16 *, s16 *, s32 *, s32);
+int isOutsideTakeoffBounds(int *, int *);
+void initAirborneTakeoffPose(Unk800BCE4C *, char *, s16 *, s16 *, s32 *, s32);
 void setCrashCameraPreset(s32);
 
-/* The control block's fields this function reads that Unk800BD094 keeps as padding. */
+/* The control block's fields this function reads that PlayerFlightState keeps as padding. */
 typedef struct {
     s32 flags;
     s32 mode;
@@ -2337,7 +2337,7 @@ typedef struct {
     s16 f50;
 } PlayerControl;
 
-#define CTL ((PlayerControl *)D_800BD094)
+#define CTL ((PlayerControl *)playerFlightState)
 
 /* Runs one frame of the player's flight control for the current control
  * mode, then fills the chase view and counts the frame. */
@@ -2350,49 +2350,49 @@ void updatePlayerFlight(void)
     VECTOR v;
     TargetView tv;
     Unk800BCE4C *player = sceneObjectSlots[0];
-    s32 *rates = D_800BD098->f0->flight.rates;
+    s32 *rates = playerFlightOutput->f0->flight.rates;
 
-    switch (D_800BD094->f4) {
+    switch (playerFlightState->f4) {
     case 1:
         selectWingedFlightControls(player, rates);
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        if (D_800BD094->f10 & 0xF) {
-            if (D_800BD08C->z > 0x100) {
-                D_800BD08C->z = 0x100;
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        if (playerFlightState->f10 & 0xF) {
+            if (flightAxisOutput->z > 0x100) {
+                flightAxisOutput->z = 0x100;
             }
-            if (D_800BD08C->z < -0x100) {
-                D_800BD08C->z = -0x100;
+            if (flightAxisOutput->z < -0x100) {
+                flightAxisOutput->z = -0x100;
             }
         }
-        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(-1);
         break;
     case 0x1000000:
-        updateZeroGravityAxes(&gameDisplayState->input, D_800BD088, D_800BD08C, D_800BD090);
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        updateZeroGravityAxes(&gameDisplayState->input, flightAxisState, flightAxisOutput, flightAxisFilter);
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x53);
         break;
     case 0x2000000:
-        updateZeroGravityAxes(&gameDisplayState->input, D_800BD088, D_800BD08C, D_800BD090);
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        updateZeroGravityAxes(&gameDisplayState->input, flightAxisState, flightAxisOutput, flightAxisFilter);
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x4000000:
-        updateZeroGravityAxes(&gameDisplayState->input, D_800BD088, D_800BD08C, D_800BD090);
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        stepZeroGravityDescent(player, D_800BD094);
+        updateZeroGravityAxes(&gameDisplayState->input, flightAxisState, flightAxisOutput, flightAxisFilter);
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityDescent(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         {
-            s32 r = isZeroGravityDescentAligned(&player->position, D_800BCE18);
+            s32 r = isZeroGravityDescentAligned(&player->position, selectedTargetSite);
 
-            if (D_800BD094->f0 == 0x10 && r != 0) {
+            if (playerFlightState->f0 == 0x10 && r != 0) {
                 CTL->f50 += 2;
                 if (CTL->f50 > 0x3C) {
                     setZeroGravityDescentControl(1);
-                    D_800BD094->f0 |= 0x280;
+                    playerFlightState->f0 |= 0x280;
                 }
             }
         }
@@ -2406,71 +2406,71 @@ void updatePlayerFlight(void)
             player->rotation.vz -= 4;
         }
         if (gameDisplayState->f4 != 0 || abs(player->rotation.vz) >= 0x223) {
-            func_8007407C(player, D_800BD088, D_800BD08C, D_800BD090);
+            updateZeroGravityPitchAssistAxes(player, flightAxisState, flightAxisOutput, flightAxisFilter);
         } else {
-            D_800BD08C->z = 0;
-            D_800BD08C->y = 0;
-            D_800BD08C->x = 0;
-            D_800BD08C->throttle = 0;
-            D_800BD08C->fC = 0;
-            D_800BD08C->fA = 0;
-            D_800BD088->x = 0;
-            D_800BD088->y = 0;
-            D_800BD088->z = 0;
-            D_800BD088->throttle = 0;
+            flightAxisOutput->z = 0;
+            flightAxisOutput->y = 0;
+            flightAxisOutput->x = 0;
+            flightAxisOutput->throttle = 0;
+            flightAxisOutput->fC = 0;
+            flightAxisOutput->fA = 0;
+            flightAxisState->x = 0;
+            flightAxisState->y = 0;
+            flightAxisState->z = 0;
+            flightAxisState->throttle = 0;
         }
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        stepZeroGravityDescent(player, D_800BD094);
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityDescent(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x10000000:
-        D_800BD08C->z = 0;
-        D_800BD08C->y = 0;
-        D_800BD08C->x = 0;
-        D_800BD08C->throttle = 0;
-        D_800BD08C->fC = 0;
-        D_800BD08C->fA = 0;
-        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        stepZeroGravityDescent(player, D_800BD094);
+        flightAxisOutput->z = 0;
+        flightAxisOutput->y = 0;
+        flightAxisOutput->x = 0;
+        flightAxisOutput->throttle = 0;
+        flightAxisOutput->fC = 0;
+        flightAxisOutput->fA = 0;
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)flightAxisOutput, (FlightLimits *)rates, (FlightState *)playerFlightState);
+        stepZeroGravityDescent(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 2:
-        D_800BD08C->z = 0;
-        D_800BD08C->y = 0;
-        D_800BD08C->x = 0;
-        D_800BD08C->throttle = 0;
-        D_800BD08C->fC = 0;
-        D_800BD08C->fA = 0;
-        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+        flightAxisOutput->z = 0;
+        flightAxisOutput->y = 0;
+        flightAxisOutput->x = 0;
+        flightAxisOutput->throttle = 0;
+        flightAxisOutput->fC = 0;
+        flightAxisOutput->fA = 0;
+        stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 4:
         selectWingedFlightControls(player, rates);
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        if (D_800BD094->f10 & 0xF) {
-            if (D_800BD08C->z > 0x100) {
-                D_800BD08C->z = 0x100;
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        if (playerFlightState->f10 & 0xF) {
+            if (flightAxisOutput->z > 0x100) {
+                flightAxisOutput->z = 0x100;
             }
-            if (D_800BD08C->z < -0x100) {
-                D_800BD08C->z = -0x100;
+            if (flightAxisOutput->z < -0x100) {
+                flightAxisOutput->z = -0x100;
             }
         }
-        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+        stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(-9);
         break;
     case 0x200000:
-        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 1);
-        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+        updateAutoLevelAxes(player, flightAxisState, flightAxisOutput, flightAxisFilter, 1);
+        stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 0x400000:
-        func_80073B18(player, D_800BD088, D_800BD08C, D_800BD090, 0);
-        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+        updateAutoLevelAxes(player, flightAxisState, flightAxisOutput, flightAxisFilter, 0);
+        stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(0x47);
         break;
     case 0x100000:
-        func_80074560(player, D_800BD094);
+        stepPlayerCrash(player, playerFlightState);
         updatePlayerDamageContactAndWeapons(6);
         break;
     case 8:
@@ -2478,27 +2478,27 @@ void updatePlayerFlight(void)
             s32 r;
 
             selectWingedFlightControls(player, rates);
-            r = classifySitePose((CamPose *)&player->position, D_800BCE18);
-            if (D_800BD094->f10 & 9) {
+            r = classifySitePose((CamPose *)&player->position, selectedTargetSite);
+            if (playerFlightState->f10 & 9) {
                 if (r == 0) {
                     player->f4E = -1;
                 } else if (r == 1) {
-                    D_800BD094->f0 |= 0x80;
+                    playerFlightState->f0 |= 0x80;
                     playGameSample(0x5A);
-                    if (D_800BCE14 == r) {
+                    if (flightTargetMode == r) {
                         playGameSample(0x5B);
                     }
                 } else {
-                    D_800BD094->f0 |= 0x100;
+                    playerFlightState->f0 |= 0x100;
                 }
-                if (D_800BCE14 == 0) {
+                if (flightTargetMode == 0) {
                     setSiteApproachControl(0, 2);
                 } else {
                     setSiteApproachControl(1, 2);
                 }
                 CTL->f4E = 0x1E;
             }
-            stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+            stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
             {
                 s32 flags = -9;
 
@@ -2507,7 +2507,7 @@ void updatePlayerFlight(void)
                 }
                 updatePlayerDamageContactAndWeapons(flags);
             }
-            D_800BD0A0->result = r;
+            playerChaseView->result = r;
         }
         break;
     case 0x20:
@@ -2515,12 +2515,12 @@ void updatePlayerFlight(void)
             VECTOR *pos;
             s32 r;
 
-            stepSiteDeceleration(player, D_800BD094, 0);
+            stepSiteDeceleration(player, playerFlightState, 0);
             updatePlayerDamageContactAndWeapons(0x46);
             pos = &player->position;
-            r = classifySitePose((CamPose *)pos, D_800BCE18);
-            if ((D_800BD094->f10 & 9) && r == 0) {
-                D_800BD098->f24 |= 4;
+            r = classifySitePose((CamPose *)pos, selectedTargetSite);
+            if ((playerFlightState->f10 & 9) && r == 0) {
+                playerFlightOutput->f24 |= 4;
                 if ((gameDisplayState->frameCounter & 7) == 0) {
                     func_8002DBE0(0x27);
                 }
@@ -2535,24 +2535,24 @@ void updatePlayerFlight(void)
         {
             s32 r;
 
-            stepSiteDeceleration(player, D_800BD094, 1);
-            r = classifySitePose((CamPose *)&player->position, D_800BCE18);
-            if ((D_800BD094->f10 & 9) && r == 0) {
+            stepSiteDeceleration(player, playerFlightState, 1);
+            r = classifySitePose((CamPose *)&player->position, selectedTargetSite);
+            if ((playerFlightState->f10 & 9) && r == 0) {
                 player->f4E = -1;
             }
             updatePlayerDamageContactAndWeapons(6);
         }
         break;
     case 0x10:
-        if (stepSiteLaunch(player, D_800BD094, D_800BD090, D_800BCE18)) {
-            if (D_800BCE14 == 0) {
+        if (stepSiteLaunch(player, playerFlightState, flightAxisFilter, selectedTargetSite)) {
+            if (flightTargetMode == 0) {
                 setSiteApproachControl(0, 2);
             } else {
                 setSiteApproachControl(1, 2);
             }
         }
         updatePlayerDamageContactAndWeapons(6);
-        D_800BD0A0->result = 1;
+        playerChaseView->result = 1;
         break;
     case 0x100:
         {
@@ -2560,34 +2560,34 @@ void updatePlayerFlight(void)
             s32 limit;
 
             selectWingedFlightControls(player, rates);
-            stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
-            r = func_80076924(player, D_800BCE1C, D_800BCE20, &seen);
+            stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
+            r = checkObjectApproachAlignment(player, selectedTargetObject, selectedTargetAircraft, &seen);
             updatePlayerDamageContactAndWeapons(-9);
-            if (D_800BD094->f8 == 0) {
-                D_800BD094->f8 = 1;
+            if (playerFlightState->f8 == 0) {
+                playerFlightState->f8 = 1;
                 CTL->fC = 0;
             }
-            if (r != 0 && D_800BD094->f8 == 1) {
+            if (r != 0 && playerFlightState->f8 == 1) {
                 CTL->fC++;
             } else {
                 CTL->fC = 0;
             }
             limit = 0x2D;
             if (CTL->fC > limit) {
-                D_800BD094->f0 |= 0x80;
-                if (D_800BCE14 == 2) {
+                playerFlightState->f0 |= 0x80;
+                if (flightTargetMode == 2) {
                     setObjectApproachControl(0, 2);
                 } else {
                     setObjectApproachControl(1, 2);
                 }
             }
-            D_800BD0A0->result = r;
+            playerChaseView->result = r;
         }
         break;
     case 0x200:
-        func_80074E64(player, (s32 *)D_800BD094, (s16 *)D_800BD090, (s32 *)D_800BCE1C);
+        initObjectApproachPose(player, (s32 *)playerFlightState, (s16 *)flightAxisFilter, (s32 *)selectedTargetObject);
         updatePlayerDamageContactAndWeapons(4);
-        if (D_800BCE14 == 2) {
+        if (flightTargetMode == 2) {
             setObjectApproachControl(0, 2);
         } else {
             setObjectApproachControl(1, 2);
@@ -2595,14 +2595,14 @@ void updatePlayerFlight(void)
         break;
     case 0x400:
         {
-            Unk800BCE4C *target = sceneObjectSlots[D_800BCE1C->objectIndex];
+            Unk800BCE4C *target = sceneObjectSlots[selectedTargetObject->objectIndex];
             s32 r;
 
-            func_80076924(player, D_800BCE1C, D_800BCE20, &aim);
-            r = func_80075084(player, D_800BD094, &aim.delta, &target->velocity);
+            checkObjectApproachAlignment(player, selectedTargetObject, selectedTargetAircraft, &aim);
+            r = stepObjectApproachAlignment(player, playerFlightState, &aim.delta, &target->velocity);
             updatePlayerDamageContactAndWeapons(4);
             if (r != 0) {
-                if (D_800BCE14 == 2) {
+                if (flightTargetMode == 2) {
                     setObjectApproachControl(0, 3);
                 } else {
                     setObjectApproachControl(1, 3);
@@ -2611,20 +2611,20 @@ void updatePlayerFlight(void)
         }
         break;
     case 0x800:
-        func_8007542C(player, D_800BD094, D_800BD088, D_800BD08C, D_800BD090);
-        stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+        updateObjectBreakawayAxes(player, playerFlightState, flightAxisState, flightAxisOutput, flightAxisFilter);
+        stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
         updatePlayerDamageContactAndWeapons(4);
-        D_800BD0A0->result = 0;
+        playerChaseView->result = 0;
         break;
     case 0x1000:
         updatePlayerDamageContactAndWeapons(4);
         break;
     case 0x2000:
-        func_8007599C((Unk8007599C_A *)player, (Unk8007599C_B *)D_800BD094, (s32 *)D_800BCE18);
-        scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        D_800BD098->f2C = 0;
-        D_800BD094->f48 = 0;
-        D_800BD08C->throttle = -0x1000;
+        placePlayerAtTakeoffSite((Unk8007599C_A *)player, (Unk8007599C_B *)playerFlightState, (s32 *)selectedTargetSite);
+        scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+        playerFlightOutput->f2C = 0;
+        playerFlightState->f48 = 0;
+        flightAxisOutput->throttle = -0x1000;
         updatePlayerFlightAudio();
         break;
     case 0x4000:
@@ -2632,15 +2632,15 @@ void updatePlayerFlight(void)
         {
             s32 late;
 
-            D_800BD088->throttle = 0x1000;
-            late = D_800BD094->f4 == 0x8000;
-            if (func_80075B04(player, (s32 *)D_800BD094, (s16 *)D_800BD08C, (s16 *)D_800BD090, (s32 *)D_800BCE18, late)) {
+            flightAxisState->throttle = 0x1000;
+            late = playerFlightState->f4 == 0x8000;
+            if (stepTakeoffRoll(player, (s32 *)playerFlightState, (s16 *)flightAxisOutput, (s16 *)flightAxisFilter, (s32 *)selectedTargetSite, late)) {
                 selectWingedFlightControls(player, rates);
-                scaleOutputAxesBySpeed(D_800BD094->f48, (short *)D_800BD08C);
-                scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-                stepWingedFlight(player, D_800BD08C, rates, D_800BD094);
+                scaleOutputAxesBySpeed(playerFlightState->f48, (short *)flightAxisOutput);
+                scaleFilteredAxesBySpeed(playerFlightState->f48, (s16 *)flightAxisFilter);
+                stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
                 updatePlayerDamageContactAndWeapons(-0x29);
-                if (func_80076A38((int *)&player->position, (int *)D_800BCE18)) {
+                if (isOutsideTakeoffBounds((int *)&player->position, (int *)selectedTargetSite)) {
                     setTakeoffControl(late, 2);
                 }
             } else {
@@ -2649,15 +2649,15 @@ void updatePlayerFlight(void)
         }
         break;
     case 0x10000:
-        func_80075E08(player, (char *)D_800BD094, (s16 *)D_800BD08C, (s16 *)D_800BD090, (s32 *)D_800BCE18, 0);
+        initAirborneTakeoffPose(player, (char *)playerFlightState, (s16 *)flightAxisOutput, (s16 *)flightAxisFilter, (s32 *)selectedTargetSite, 0);
         setTakeoffControl(0, 2);
         break;
     case 0x20000000:
         updatePlayerFlightAudio();
         break;
     }
-    if (D_800BD094->f4 & 0x18) {
-        Unk800B3B94 *t = D_800BCE18;
+    if (playerFlightState->f4 & 0x18) {
+        Unk800B3B94 *t = selectedTargetSite;
         VECTOR *pos;
         int a, b, c;
         int ta, tb, tc;
@@ -2672,9 +2672,9 @@ void updatePlayerFlight(void)
         gte_ldv0(&d);
         gte_rtv0();
         gte_stlvnl(&v);
-        D_800BD0A0->delta.pos.vx = v.vx << 12;
-        D_800BD0A0->delta.pos.vy = v.vy << 12;
-        D_800BD0A0->delta.pos.vz = v.vz << 12;
+        playerChaseView->delta.pos.vx = v.vx << 12;
+        playerChaseView->delta.pos.vy = v.vy << 12;
+        playerChaseView->delta.pos.vz = v.vz << 12;
         a = CTL->f40;
         b = CTL->f42;
         c = CTL->f44;
@@ -2700,38 +2700,38 @@ void updatePlayerFlight(void)
         if (tc - c > 0x2000) {
             c += 0x4000;
         }
-        D_800BD0A0->delta.rot.vx = a - ua;
-        D_800BD0A0->delta.rot.vy = b - t->f10.vy;
-        D_800BD0A0->delta.rot.vz = c - t->f10.vz;
-        D_800BD0A0->distance = worldDistance(D_800BCE18, pos);
+        playerChaseView->delta.rot.vx = a - ua;
+        playerChaseView->delta.rot.vy = b - t->f10.vy;
+        playerChaseView->delta.rot.vz = c - t->f10.vz;
+        playerChaseView->distance = worldDistance(selectedTargetSite, pos);
     }
-    if (D_800BD094->f4 & 0x1F00) {
-        Unk800BCE4C *target = sceneObjectSlots[D_800BCE1C->objectIndex];
+    if (playerFlightState->f4 & 0x1F00) {
+        Unk800BCE4C *target = sceneObjectSlots[selectedTargetObject->objectIndex];
         SVECTOR *rot;
         s32 r;
 
-        r = func_80076924(player, D_800BCE1C, D_800BCE20, &tv);
+        r = checkObjectApproachAlignment(player, selectedTargetObject, selectedTargetAircraft, &tv);
         rot = &target->rotation;
-        D_800BD0A0->pose.f10.vx = rot->vx;
-        D_800BD0A0->pose.f10.vy = rot->vy;
-        D_800BD0A0->pose.f10.vz = rot->vz;
-        D_800BD0A0->pose.f0.vx = tv.pos.vx;
-        D_800BD0A0->pose.f0.vy = tv.pos.vy;
-        D_800BD0A0->pose.f0.vz = tv.pos.vz;
-        D_800BD0A0->delta.pos.vx = tv.delta.pos.vx;
-        D_800BD0A0->delta.pos.vy = tv.delta.pos.vy;
-        D_800BD0A0->delta.pos.vz = tv.delta.pos.vz;
-        D_800BD0A0->delta.rot.vx = tv.delta.rot.vx;
-        D_800BD0A0->delta.rot.vy = tv.delta.rot.vy;
-        D_800BD0A0->delta.rot.vz = tv.delta.rot.vz;
-        D_800BD0A0->distance = tv.f20;
-        D_800BD0A0->result = r;
+        playerChaseView->pose.f10.vx = rot->vx;
+        playerChaseView->pose.f10.vy = rot->vy;
+        playerChaseView->pose.f10.vz = rot->vz;
+        playerChaseView->pose.f0.vx = tv.pos.vx;
+        playerChaseView->pose.f0.vy = tv.pos.vy;
+        playerChaseView->pose.f0.vz = tv.pos.vz;
+        playerChaseView->delta.pos.vx = tv.delta.pos.vx;
+        playerChaseView->delta.pos.vy = tv.delta.pos.vy;
+        playerChaseView->delta.pos.vz = tv.delta.pos.vz;
+        playerChaseView->delta.rot.vx = tv.delta.rot.vx;
+        playerChaseView->delta.rot.vy = tv.delta.rot.vy;
+        playerChaseView->delta.rot.vz = tv.delta.rot.vz;
+        playerChaseView->distance = tv.f20;
+        playerChaseView->result = r;
     }
-    if (player->f4E <= 0 && !(D_800BD094->f0 & 0x7000)) {
+    if (player->f4E <= 0 && !(playerFlightState->f0 & 0x7000)) {
         gameDisplayState->f958++;
         beginPlayerCrash(0);
         if (~stageScene->f0 & 0x10) {
-            if (D_800BD094->f10 & 0x2F) {
+            if (playerFlightState->f10 & 0x2F) {
                 setCrashCameraPreset(1);
             } else {
                 setCrashCameraPreset(0);

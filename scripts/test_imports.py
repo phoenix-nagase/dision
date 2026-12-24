@@ -24,7 +24,7 @@ def shared_slots(overlay):
         slots["displayScene"] = 0x800BCE50
     if overlay == "ovl2":
         slots.update(extendedSceneObjects=0x800BCE4C, stageScene=0x800BCE54,
-                     sceneObjectSlots=0x800BCE5C)
+                     sceneObjectSlots=0x800BCE5C, flightAxisFilter=0x800BD090)
     return slots
 
 

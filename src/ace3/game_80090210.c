@@ -278,7 +278,7 @@ void drawGunFlash(GunEffect *arg0)
             *(s16 *)&q->u3 = 0x9FDF;
             break;
         }
-        func_8008DE18(q, r->f10);
+        setSegmentQuadVertices(q, r->f10);
     }
     kind = r->f0;
     if (kind < 5)
@@ -323,7 +323,7 @@ void drawGunFlash(GunEffect *arg0)
             r->f18[0] = a;
             r->f18[1] = b;
             gte_swc2o(p, 22, 4);
-            func_8008DE18((POLY_FT4 *)r->f28, r->f10);
+            setSegmentQuadVertices((POLY_FT4 *)r->f28, r->f10);
             if (r->f8 & 1)
             {
                 a = r->f38[0];
@@ -577,7 +577,7 @@ u_long *drawGun2TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                 *(s32 *)&prim->u0 = 0x449660B0;
                 *(s32 *)&prim->u1 = 0x003860BF;
                 *(s16 *)&prim->u3 = 0x9FBF;
-                func_8008DE18(prim, sp);
+                setSegmentQuadVertices(prim, sp);
                 prim++;
             }
         }
@@ -677,7 +677,7 @@ u_long *drawGun3TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                 *(s32 *)&prim->u0 = 0x44D660C0;
                 *(s32 *)&prim->u1 = 0x003860CF;
                 *(s16 *)&prim->u3 = 0x9FCF;
-                func_8008DE18(prim, sp);
+                setSegmentQuadVertices(prim, sp);
                 prim++;
             }
         }
@@ -857,7 +857,7 @@ u_long *drawGun6TracerQuads(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
                 *(s32 *)&prim->u0 = 0x455660D0;
                 *(s32 *)&prim->u1 = 0x003860DF;
                 *(s16 *)&prim->u3 = 0x9FDF;
-                func_8008DE18(prim, sp);
+                setSegmentQuadVertices(prim, sp);
                 prim++;
             }
         }
@@ -1642,11 +1642,11 @@ void stepTerrainStrikeEffect(TerrainStrike *a0)
             e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->f33C0, 1, 6);
             if (e != 0)
             {
-                e->f0 = 0;
-                e->f2 = (rand() & 7) + 0x3C;
-                e->f4 = a0->center[0];
-                e->f8 = a0->center[1];
-                e->fC = a0->center[2];
+                e->age = 0;
+                e->lifetime = (rand() & 7) + 0x3C;
+                e->x = a0->center[0];
+                e->y = a0->center[1];
+                e->z = a0->center[2];
                 e->f10 = 0x400;
                 e->f12 = 0;
                 e->f14 = 1;
@@ -1725,14 +1725,14 @@ void emitShortMoviePoint(void *arg)
     arg = reserveEffectPoolSlot((s32 *)&stageEffects->f600, 3, 7);
     if (arg != 0)
     {
-        ((Unk800BCF90_1098 *)arg)->f2 = 10;
-        ((Unk800BCF90_1098 *)arg)->f0 = 0;
-        ((Unk800BCF90_1098 *)arg)->f4 = x;
-        ((Unk800BCF90_1098 *)arg)->f8 = y;
-        ((Unk800BCF90_1098 *)arg)->fC = z;
+        ((Unk800BCF90_1098 *)arg)->lifetime = 10;
+        ((Unk800BCF90_1098 *)arg)->age = 0;
+        ((Unk800BCF90_1098 *)arg)->x = x;
+        ((Unk800BCF90_1098 *)arg)->y = y;
+        ((Unk800BCF90_1098 *)arg)->z = z;
         ((Unk800BCF90_1098 *)arg)->f16 = 0;
         ((Unk800BCF90_1098 *)arg)->f18 = 0x100;
-        ((Unk800BCF90_1098 *)arg)->f1A = (s * ((rand() & 0x3F) + 0x4E)) >> 12;
+        ((Unk800BCF90_1098 *)arg)->baseSize = (s * ((rand() & 0x3F) + 0x4E)) >> 12;
     }
     if (((*(u32 *)p >> 13) & 1) && (rand() & 1))
     {
@@ -1742,13 +1742,13 @@ void emitShortMoviePoint(void *arg)
             vx = (u16)p->f4 << 16;
             vy = (u16)p->f6 << 16;
             vz = (u16)p->f8 << 16;
-            e->f0 = 0;
-            e->f2 = (rand() & 7) + 0x14;
+            e->age = 0;
+            e->lifetime = (rand() & 7) + 0x14;
             e->f18 = 0;
-            e->f1A = (rand() & 7) + 0xC;
-            e->f4 = x + (vx >> 16);
-            e->f8 = y + (vy >> 16);
-            e->fC = z + (vz >> 16);
+            e->baseSize = (rand() & 7) + 0xC;
+            e->x = x + (vx >> 16);
+            e->y = y + (vy >> 16);
+            e->z = z + (vz >> 16);
             e->f10 = (vx >> 17) + (rand() & 0xFF) - 0x80;
             e->f12 = (vy >> 17) + (rand() & 0xFF) - 0x80;
             e->f14 = (vz >> 17) + (rand() & 0xFF) - 0x80;
@@ -1780,27 +1780,27 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
             e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->f600, 3, 7);
             if (e != 0)
             {
-                e->f2 = 10;
-                e->f0 = 0;
-                e->f4 = x;
-                e->f8 = y;
-                e->fC = z;
+                e->lifetime = 10;
+                e->age = 0;
+                e->x = x;
+                e->y = y;
+                e->z = z;
                 e->f16 = 0;
                 e->f18 = 0x100;
-                e->f1A = (s * ((rand() & 0x3F) + 0x3A)) >> 12;
+                e->baseSize = (s * ((rand() & 0x3F) + 0x3A)) >> 12;
             }
         }
         e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->f600, 3, 7);
         if (e != 0)
         {
-            e->f0 = -3;
-            e->f2 = 0x28;
-            e->f4 = x;
-            e->f8 = y;
-            e->fC = z;
+            e->age = -3;
+            e->lifetime = 0x28;
+            e->x = x;
+            e->y = y;
+            e->z = z;
             e->f16 = 0;
             e->f18 = 0x210;
-            e->f1A = (s * ((rand() & 0x7F) + 0x4C)) >> 12;
+            e->baseSize = (s * ((rand() & 0x7F) + 0x4C)) >> 12;
         }
         if (((*(u32 *)a0 >> 13) & 1) && (rand() & 1))
         {
@@ -1810,13 +1810,13 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
                 vx = (u16)a0->f4 << 16;
                 vy = (u16)a0->f6 << 16;
                 vz = (u16)a0->f8 << 16;
-                e2->f0 = 0;
-                e2->f2 = (rand() & 7) + 0x14;
+                e2->age = 0;
+                e2->lifetime = (rand() & 7) + 0x14;
                 e2->f18 = 0;
-                e2->f1A = (rand() & 7) + 0xC;
-                e2->f4 = x + (vx >> 16);
-                e2->f8 = y + (vy >> 16);
-                e2->fC = z + (vz >> 16);
+                e2->baseSize = (rand() & 7) + 0xC;
+                e2->x = x + (vx >> 16);
+                e2->y = y + (vy >> 16);
+                e2->z = z + (vz >> 16);
                 e2->f10 = (vx >> 17) + (rand() & 0xFF) - 0x80;
                 e2->f12 = (vy >> 17) + (rand() & 0xFF) - 0x80;
                 e2->f14 = (vz >> 17) + (rand() & 0xFF) - 0x80;
@@ -1837,16 +1837,16 @@ void emitRisingMoviePoint(Unk8009351C *a0)
         e = (Unk800BCF90_60C *)reserveEffectPoolSlot((s32 *)&stageEffects->f600, 3, 7);
         if (e != 0)
         {
-            e->f0 = 0x500000;
-            e->f4 = a0->fC + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
-            e->f8 = a0->f10 + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
-            e->fC = a0->f14 + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
-            e->f10 = (s * ((rand() & 0x3F) - 0x20)) >> 12;
-            e->f12 = -(s * 0x90) >> 12;
-            e->f14 = (s * ((rand() & 0x3F) - 0x20)) >> 12;
-            e->f16 = 0x80;
+            e->packedAgeLifetime = 0x500000;
+            e->x = a0->fC + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
+            e->y = a0->f10 + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
+            e->z = a0->f14 + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
+            e->velocityX = (s * ((rand() & 0x3F) - 0x20)) >> 12;
+            e->velocityY = -(s * 0x90) >> 12;
+            e->velocityZ = (s * ((rand() & 0x3F) - 0x20)) >> 12;
+            e->motionFlags = 0x80;
             e->f18 = 0x210;
-            e->f1A = (s * ((rand() & 0x3F) + 0x58)) >> 12;
+            e->baseSize = (s * ((rand() & 0x3F) + 0x58)) >> 12;
         }
     }
 }
@@ -1867,8 +1867,8 @@ void emitMovingMoviePoint(Unk80093324 *a0)
         {
             t = a0->f2;
             s = a0->fA;
-            e->f0 = t / 1024;
-            e->f2 = ((rand() & 0xF) + 0x40) * t / 4096;
+            e->age = t / 1024;
+            e->lifetime = ((rand() & 0xF) + 0x40) * t / 4096;
             x = a0->f4;
             y = a0->f6;
             z = a0->f8;
@@ -1879,11 +1879,11 @@ void emitMovingMoviePoint(Unk80093324 *a0)
             x = a0->fC + (x << 9);
             y = a0->f10 + (y << 9);
             z = a0->f14 + (z << 9);
-            e->f4 = x + ((((rand() & 0xFF) - 0x80) * s) >> 3);
-            e->f8 = y + ((((rand() & 0xFF) - 0x80) * s) >> 3);
-            e->fC = z + ((((rand() & 0xFF) - 0x80) * s) >> 3);
+            e->x = x + ((((rand() & 0xFF) - 0x80) * s) >> 3);
+            e->y = y + ((((rand() & 0xFF) - 0x80) * s) >> 3);
+            e->z = z + ((((rand() & 0xFF) - 0x80) * s) >> 3);
             e->f18 = 0x111;
-            e->f1A = (((rand() & 0xF) + 0xF0) * s) >> 12;
+            e->baseSize = (((rand() & 0xF) + 0xF0) * s) >> 12;
         }
     }
 }
@@ -1898,26 +1898,26 @@ void emitTrailingMovieParticle(Unk80093324 *a0, int a1)
     e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (e != 0)
     {
-        e->f0 = 0;
+        e->age = 0;
         x = a0->f4;
         y = a0->f6;
         z = a0->f8;
         e->f10 = x;
         e->f12 = y;
         e->f14 = z;
-        e->f4 = a0->fC - (x << 8) - (x << 6);
-        e->f8 = a0->f10 - (y << 8) - (y << 6);
-        e->fC = a0->f14 - (z << 8) - (z << 6);
-        e->f1A = ((rand() & 0x7F) + 0xA0) * a0->fA / 4096;
+        e->x = a0->fC - (x << 8) - (x << 6);
+        e->y = a0->f10 - (y << 8) - (y << 6);
+        e->z = a0->f14 - (z << 8) - (z << 6);
+        e->baseSize = ((rand() & 0x7F) + 0xA0) * a0->fA / 4096;
         if (a1 == 2)
         {
-            e->f2 = a0->f2 / 256;
+            e->lifetime = a0->f2 / 256;
             e->f16 = 0x8C;
             e->f18 = 0xA04;
         }
         else
         {
-            e->f2 = a0->f2 * 80 / 4096;
+            e->lifetime = a0->f2 * 80 / 4096;
             e->f16 = 0x18D;
             if (a1 == 0)
             {
@@ -1946,23 +1946,23 @@ void emitMovieBurst(Unk8009351C *a0, int a1)
         x = s->fC;
         y = s->f10;
         z = s->f14;
-        e->f4 = x;
-        e->f8 = y;
-        e->fC = z;
+        e->x = x;
+        e->y = y;
+        e->z = z;
         if (a1 != 0)
         {
             x = s->f4;
-            e->f14 = 1;
+            e->drawKind = 1;
             e->f10 = x;
         }
         else
         {
-            e->f14 = 0;
+            e->drawKind = 0;
         }
         x = s->f2;
         y = s->fA;
-        e->f0 = x | 0x10000000;
-        e->f16 = y;
+        e->packedAgeLifetime = x | 0x10000000;
+        e->baseSize = y;
     }
 }
 
@@ -1977,15 +1977,15 @@ void emitMovieFramePoint(Unk8009351C *a0, int a1)
     {
         x = a0->fC;
         y = a0->f10;
-        e->f4 = x;
-        e->f8 = y;
+        e->x = x;
+        e->y = y;
         x = a0->f14;
         y = a0->f4;
-        e->fC = x;
-        e->f0 = y;
+        e->z = x;
+        e->packedAgeLifetime = y;
         x = a0->fA;
-        e->f16 = 0;
-        e->f1A = x;
+        e->motionFlags = 0;
+        e->baseSize = x;
         if (a1 < 4)
         {
             e->f18 = (a1 & 3) << 8;
@@ -2046,17 +2046,17 @@ void emitSeededMoviePoints(Unk80093324 *a0, int n, int kind)
             e = reserveMovieFramePoint();
             if (e != 0)
             {
-                e->f0 = age | (rnd << 16);
+                e->packedAgeLifetime = age | (rnd << 16);
                 rnd = rand();
                 a = ((rnd & 0x1FF) - 0x100) * sp;
                 b = (((rnd >> 2) & 0x1FF) - 0x100) * sp;
                 c = (((rnd >> 4) & 0x1FF) - 0x100) * sp;
-                e->f16 = 0;
-                e->f4 = px + (a << 4);
-                e->f8 = py + (b << 4);
-                e->fC = pz + (c << 4);
+                e->motionFlags = 0;
+                e->x = px + (a << 4);
+                e->y = py + (b << 4);
+                e->z = pz + (c << 4);
                 rnd = rand();
-                e->f1A = (r * (((rnd >> 3) & 0x7FF) + 0xC00)) >> 12;
+                e->baseSize = (r * (((rnd >> 3) & 0x7FF) + 0xC00)) >> 12;
                 if (kind != 0)
                 {
                     if (kind == 1)
@@ -2112,19 +2112,19 @@ void emitScatteredMovieParticles(Unk80093324 *a0, int n)
             {
                 break;
             }
-            *(s32 *)&e->f0 = (t + i * 2) << 16;
+            *(s32 *)&e->age = (t + i * 2) << 16;
             rnd = rand();
             a = ((((rnd >> 2) & 0xFF) - 0x80) * s) >> 8;
             b = ((((rnd >> 4) & 0xFF) - 0x80) * s) >> 8;
             c = (((rnd & 0xFF) - 0x80) * s) >> 8;
             e->f16 = 0x188;
-            e->f4 = px + (a << 9);
-            e->f8 = py + (b << 9);
-            e->fC = pz + (c << 9);
+            e->x = px + (a << 9);
+            e->y = py + (b << 9);
+            e->z = pz + (c << 9);
             e->f10 = c;
             e->f12 = a - (a >> 2);
             e->f14 = b;
-            e->f1A = r * ((rand() & 0xFFF) + 0x800) / 4096;
+            e->baseSize = r * ((rand() & 0xFFF) + 0x800) / 4096;
         }
     }
 }
@@ -2302,55 +2302,55 @@ void emitMoviePulseParticles(int x, int y, int z, int flag)
     {
         if (rand() & 1)
         {
-            e->f0 = -1;
-            e->f2 = (rand() & 7) + 0xC;
-            e->f4 = x + ((rand() - 0x4000) << 9);
-            e->f8 = y;
-            e->fC = z + ((rand() - 0x4000) << 9);
+            e->age = -1;
+            e->lifetime = (rand() & 7) + 0xC;
+            e->x = x + ((rand() - 0x4000) << 9);
+            e->y = y;
+            e->z = z + ((rand() - 0x4000) << 9);
             e->f16 = 0;
             e->f18 = 0x100;
-            e->f1A = (rand() & 0x1FF) + 0x3E8;
+            e->baseSize = (rand() & 0x1FF) + 0x3E8;
         }
         else
         {
-            e->f0 = -1;
-            e->f2 = (rand() & 7) + 0x1E;
-            e->f4 = x + ((rand() - 0x4000) << 9);
-            e->f8 = y;
-            e->fC = z + ((rand() - 0x4000) << 9);
+            e->age = -1;
+            e->lifetime = (rand() & 7) + 0x1E;
+            e->x = x + ((rand() - 0x4000) << 9);
+            e->y = y;
+            e->z = z + ((rand() - 0x4000) << 9);
             e->f16 = 0;
             e->f18 = 0x210;
-            e->f1A = (rand() & 0xFF) + 0x640;
+            e->baseSize = (rand() & 0xFF) + 0x640;
         }
     }
     if ((rand() & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7)) != 0)
     {
-        e->f0 = 0;
-        e->f2 = (rand() & 0xF) + 0x3C;
-        e->f4 = x + ((rand() - 0x4000) << 9);
-        e->f8 = y - 0x320000;
-        e->fC = z + ((rand() - 0x4000) << 9);
+        e->age = 0;
+        e->lifetime = (rand() & 0xF) + 0x3C;
+        e->x = x + ((rand() - 0x4000) << 9);
+        e->y = y - 0x320000;
+        e->z = z + ((rand() - 0x4000) << 9);
         e->f16 = 0x98;
         e->f10 = (rand() & 0xFF) - 0x80;
         e->f14 = (rand() & 0xFF) - 0x80;
         e->f12 = 0;
         e->f18 = 0;
-        e->f1A = (rand() & 0xFF) + 0xF0;
+        e->baseSize = (rand() & 0xFF) + 0xF0;
     }
     e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
     if (e != 0)
     {
-        e->f0 = 0x1E;
-        e->f2 = (rand() & 7) + 0x50;
-        e->f4 = x + (((rand() - 0x4000) << 9) >> 1);
-        e->f8 = y - 0xC8000;
-        e->fC = z + (((rand() - 0x4000) << 9) >> 1);
+        e->age = 0x1E;
+        e->lifetime = (rand() & 7) + 0x50;
+        e->x = x + (((rand() - 0x4000) << 9) >> 1);
+        e->y = y - 0xC8000;
+        e->z = z + (((rand() - 0x4000) << 9) >> 1);
         e->f16 = 0x98;
         e->f10 = (rand() & 0x7F) - 0x40;
         e->f14 = (rand() & 0x7F) - 0x40;
         e->f12 = 0;
         e->f18 = 0x1E04;
-        e->f1A = (rand() & 0x3FF) + 0x7D0;
+        e->baseSize = (rand() & 0x3FF) + 0x7D0;
     }
 }
 
@@ -4797,7 +4797,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
 }
 
 void compressOrderingTableLinks(int *base, int n);
-u_long *func_8008FAA8(u_long *ot, u_long *buf, u_long *a2, int a3);
+u_long *drawWeightedFrameStrips(u_long *ot, u_long *buf, u_long *a2, int a3);
 void func_80098414(Unk1F800000_962B8 *sp, s32 t);
 void func_80098850(Unk1F800000_962B8 *sp);
 
@@ -4832,7 +4832,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     {
         w = 0x72E;
     }
-    prim = func_8008FAA8(ot - 0xFFF, prim, 0, w);
+    prim = drawWeightedFrameStrips(ot - 0xFFF, prim, 0, w);
     q = prim + 2;
     sp->f0 = ot;
     sp->f4 = q;
