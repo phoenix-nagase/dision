@@ -48,22 +48,22 @@ extern const char *recordGroupNames[6];
 /* menuGraphics as drawMenuChoicePointers reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
 typedef struct {
     char pad0[8];
-    u_long *f8;
+    u_long *activeOrderingTable;
     char padC[0x7E - 0xC];
-    u8 f7E;
+    u8 menuChoice;
     char pad7F[0x16C - 0x7F];
-    short *f16C;
+    short *bank0MotionRecords;
     char pad170[0x184 - 0x170];
     struct { short x, y; } f184[4];
-    short f194[4];
-    short f19C[4];
+    short pointerAngles[4];
+    short pointerAngularSpeeds[4];
 } Ovl2Dc4;
 #define OVL2_DC4 ((Ovl2Dc4 *)menuGraphics)
 /* Per-slot blocks copied between the context (0x5C each at 0x15C) and the save record (0x44 each at 0x2C4). */
 typedef struct { short b[12]; } Ovl2SlotTail;
-typedef struct { short f0[20]; Ovl2SlotTail f28; int f40; } Ovl2RecSlot;
+typedef struct { short buttons[20]; Ovl2SlotTail options; int flags; } Ovl2RecSlot;
 /* The context seen from a slot's start: its halfword table at 0x15C, the tail block at 0x19C and a word at 0x1B4. */
-typedef struct { char pad0[0x15C]; short f15C[32]; Ovl2SlotTail f19C; int f1B4; } Ovl2CxSlotAt;
+typedef struct { char pad0[0x15C]; short buttons[32]; Ovl2SlotTail options; int flags; } Ovl2CxSlotAt;
 /* The 0x480-byte save record behind MenuCardState.workingAccount, as packAccountRecord fills it. */
 typedef struct {
     char pad0[4];
@@ -2545,14 +2545,14 @@ void updateFourAxisCalibration(void)
 
 void stepControlCalibration(unsigned char *context)
 {
-    if (*(short *)(panelMenuState + 0xC) == 1) {
+    if (OVL2_DD->controlPage == 1) {
         updateAxisCalibration();
     }
-    if (*(short *)(panelMenuState + 0xC) == 3) {
+    if (OVL2_DD->controlPage == 3) {
         updateFourAxisCalibration();
     }
     if (*(short *)(gameDisplayState + 0x156) == 2 ||
-        *(int *)(gameDisplayState + 0x124) != *(int *)(panelMenuState + 0xE8)) {
+        OVL2_CX->deviceKind != OVL2_DDT->lastDeviceKind) {
         *panelMenuState = 1;
         panelMenuState[1] = 0;
     }
@@ -3033,13 +3033,13 @@ int updatePanelScreenPosition(void)
         OVL2_CX->pressed = 0;
     } else {
         if (OVL2_CX->deviceKind & 0x10) {
-            if (*(short *)(gameDisplayState + 0x68) > 0x80) {
+            if (OVL2_CX->rawAxes[3] > 0x80) {
                 displayControl->screenX = -2;
                 displayControl->screenY = 0;
             }
         }
         if (!(OVL2_CX->deviceKind & 0x10)) {
-            if (*(unsigned short *)(gameDisplayState + 0x60) & 0x1000) {
+            if (((GameDisplayState *)gameDisplayState)->padInput[0].pressed & 0x1000) {
                 displayControl->screenX = -2;
                 displayControl->screenY = 0;
                 playGameSample(0x30);
@@ -3177,35 +3177,35 @@ void initResultsList(void)
     setResidentArenaCursor(r[1]);
     menuGraphics[0x77] = (int)relocateOffsetList((void *)r[0]);
     resultsList = (Ovl2List *)allocResidentBytes(sizeof(Ovl2List));
-    resultsList->f3C = 0;
+    resultsList->missionCount = 0;
     for (i = 0; i < 0x3B; i++) {
         if (((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[i] != 0) {
-            resultsList->f0[resultsList->f3C] = i;
-            resultsList->f3C++;
+            resultsList->missionSlots[resultsList->missionCount] = i;
+            resultsList->missionCount++;
         }
     }
-    resultsList->f0[resultsList->f3C] = (u8)((GameDisplayState *)gameDisplayState)->missionSlot;
-    resultsList->f3C++;
-    resultsList->f3D = 0;
+    resultsList->missionSlots[resultsList->missionCount] = (u8)((GameDisplayState *)gameDisplayState)->missionSlot;
+    resultsList->missionCount++;
+    resultsList->stageEntryCount = 0;
     for (i = 0; i < 0x40; i++) {
         if (records->stageEntryFlags[i] == 1) {
-            resultsList->f3D++;
+            resultsList->stageEntryCount++;
         }
     }
-    resultsList->f3E = 0;
+    resultsList->stageOptionCount = 0;
     for (i = 0; i < 0x10; i++) {
         if (records->stageOptionFlags[i] == 1) {
-            resultsList->f3E++;
+            resultsList->stageOptionCount++;
         }
     }
-    resultsList->f3F = resultsList->f3C - 1;
-    uploadMenuTimAt(*(int *)(menuGraphics[0x77] + selectMenuStageGroup(resultsList->f0[resultsList->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
+    resultsList->selectedIndex = resultsList->missionCount - 1;
+    uploadMenuTimAt(*(int *)(menuGraphics[0x77] + selectMenuStageGroup(resultsList->missionSlots[resultsList->selectedIndex]) * 4), 0x3C0, 0x100, 0x300, 1);
     panelMenuState[1] += 1;
     resetDrawSlotOffset(2, 0x11);
     resetDrawSlotOffset(2, 0x12);
     setActiveDrawSlotMask(2, 0x60000);
 
-    MENU_SELECTION_BYTES[0x32] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[resultsList->f0[resultsList->f3F]];
+    MENU_SELECTION_BYTES[0x32] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.lastRank[resultsList->missionSlots[resultsList->selectedIndex]];
     ((MenuDrawSelection *)menuGridState[0x17])->f33 = (u8)((GameDisplayState *)gameDisplayState)->difficulty;
     ((MenuDrawSelection *)menuGridState[0x17])->f35[0] = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.selectedSaveSlot;
 }
@@ -3219,7 +3219,7 @@ void stepResultsList(void)
     int t;
 
     r = (MenuRecordBlock *)(gameDisplayState + 0x95C);
-    code = selectMenuStageGroup(resultsList->f0[resultsList->f3F]);
+    code = selectMenuStageGroup(resultsList->missionSlots[resultsList->selectedIndex]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
     setOverlayTextColor(0x80, 0x80, 0x80);
@@ -3227,7 +3227,7 @@ void stepResultsList(void)
     printOverlayQuadText((((GameDisplayState *)gameDisplayState)->playerName));
     setOverlayTextBlend(-1);
     selectOverlayFont(8);
-    k = resultsList->f0[resultsList->f3F];
+    k = resultsList->missionSlots[resultsList->selectedIndex];
     if (((GameDisplayState *)gameDisplayState)->difficulty == 0) {
         t = r->bestFrames[0][k];
     } else if (((GameDisplayState *)gameDisplayState)->difficulty == 1) {
@@ -3250,21 +3250,21 @@ void stepResultsList(void)
     setOverlayTextPosition(0xB4, 0x80);
     printOverlayQuadText("%d\n", r->totalCrashes);
     setOverlayTextPosition(0xB4, 0x93);
-    printOverlayQuadText("%d/%d\n", resultsList->f3D, 0x14);
+    printOverlayQuadText("%d/%d\n", resultsList->stageEntryCount, 0x14);
     setOverlayTextPosition(0xB4, 0xA7);
-    printOverlayQuadText("%d/%d\n", resultsList->f3E, 0xD);
+    printOverlayQuadText("%d/%d\n", resultsList->stageOptionCount, 0xD);
     setOverlayTextPosition(0x91, 0xD7);
-    printOverlayQuadText(recordMissionNames[resultsList->f0[resultsList->f3F]]);
+    printOverlayQuadText(recordMissionNames[resultsList->missionSlots[resultsList->selectedIndex]]);
     setOverlayTextPosition(0x5E, 0xFD);
     printOverlayQuadText(recordGroupNames[code]);
     setOverlayTextBlend(1);
     setOverlayTextPosition(0xFD, 0xFB);
-    t = r->lastFrames[resultsList->f0[resultsList->f3F]];
+    t = r->lastFrames[resultsList->missionSlots[resultsList->selectedIndex]];
     printZeroFilledOverlayQuadText("%2d:%2d.%2d\n", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     setOverlayTextPosition(0xAF, 0x11A);
-    printOverlayQuadText("%d\n", r->lastDebriefEventCount[resultsList->f0[resultsList->f3F]]);
+    printOverlayQuadText("%d\n", r->lastDebriefEventCount[resultsList->missionSlots[resultsList->selectedIndex]]);
     setOverlayTextPosition(0xAF, 0x12F);
-    printOverlayQuadText("%d\n", r->missionCrashes[resultsList->f0[resultsList->f3F]]);
+    printOverlayQuadText("%d\n", r->missionCrashes[resultsList->missionSlots[resultsList->selectedIndex]]);
     selectOverlayFont(8);
     setOverlayTextBlend(2);
     setOverlayTextPosition(0x91, 0x167);
@@ -3276,29 +3276,29 @@ void stepResultsList(void)
         t = 107999999;
     }
     printZeroFilledOverlayQuadText("%3d:%2d:%2d", t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
-    MENU_SELECTION_BYTES[0x32] = r->lastRank[resultsList->f0[resultsList->f3F]];
+    MENU_SELECTION_BYTES[0x32] = r->lastRank[resultsList->missionSlots[resultsList->selectedIndex]];
     MENU_SELECTION_BYTES[0x33] = ((GameDisplayState *)gameDisplayState)->difficulty;
     MENU_SELECTION_BYTES[0x35] = r->selectedSaveSlot;
-    m = (resultsList->f3F < resultsList->f3C - 1) << 1;
-    if (resultsList->f3F != 0) {
+    m = (resultsList->selectedIndex < resultsList->missionCount - 1) << 1;
+    if (resultsList->selectedIndex != 0) {
         m |= 1;
     }
     setDrawSelectionByte(0x31, m);
     MENU_SELECTION_BYTES[0x34] = 0;
     if (OVL2_CX->pressedOrRepeat & 8) {
-        if (resultsList->f3F < resultsList->f3C - 1) {
-            resultsList->f3F++;
+        if (resultsList->selectedIndex < resultsList->missionCount - 1) {
+            resultsList->selectedIndex++;
             playGameSample(0x3D);
             MENU_SELECTION_BYTES[0x34] = 1;
-            code = selectMenuStageGroup(resultsList->f0[resultsList->f3F]);
+            code = selectMenuStageGroup(resultsList->missionSlots[resultsList->selectedIndex]);
             uploadMenuTimAt(((int *)menuGraphics[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
     } else if (OVL2_CX->pressedOrRepeat & 4) {
-        if (resultsList->f3F != 0) {
-            resultsList->f3F--;
+        if (resultsList->selectedIndex != 0) {
+            resultsList->selectedIndex--;
             playGameSample(0x3D);
             MENU_SELECTION_BYTES[0x34] = 2;
-            code = selectMenuStageGroup(resultsList->f0[resultsList->f3F]);
+            code = selectMenuStageGroup(resultsList->missionSlots[resultsList->selectedIndex]);
             uploadMenuTimAt(((int *)menuGraphics[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
     } else if ((OVL2_CX->pressed & 0x20) && (OVL2_CX->held & 0x5F) == 0) {
@@ -3318,7 +3318,7 @@ void beginPanelSaveMenu(void)
 
     panelMenuState[1] = panelMenuState[1] + 1;
     g = OVL2_GS;
-    *(short *)(*(char **)((char *)g + 0x16C) + 0xBE) = 1;
+    g->records[0][15].phase = 1;
     g->viewerBank = 6;
     g->menuStep = 0;
     if (OVL2_CX->menuModeFlags & 0x10) {
@@ -3386,8 +3386,8 @@ typedef struct {
     short yDivisor[5];
     short angleStep[5];
     short frame;
-    u8 f23B8;
-    u8 f23B9;
+    u8 selectedControl;
+    u8 trackSelectionMode;
 } Ovl2Meter;
 #define OVL2_MT ((Ovl2Meter *)audioMeter)
 
@@ -3402,8 +3402,8 @@ void initAudioMeter(void)
 
     audioMeter = (char *)allocResidentBytes(sizeof(Ovl2Meter));
     OVL2_MT->frame = 0;
-    OVL2_MT->f23B8 = 2;
-    OVL2_MT->f23B9 = 0;
+    OVL2_MT->selectedControl = 2;
+    OVL2_MT->trackSelectionMode = 0;
     setMenuStreamRequestTable(meterSounds);
     for (i = 0; i < 2; i++) {
         pa = OVL2_MT->left[i];
@@ -3560,70 +3560,70 @@ void stepAudioMeter(void)
     }
     addPrim(OT_DD1D0, &OVL2_MT->sep2[OVL2_CX->displayBufferIndex]);
     if (OVL2_CX->pressedOrRepeat & 8) {
-        switch (OVL2_MT->f23B8) {
+        switch (OVL2_MT->selectedControl) {
         case 1:
-            OVL2_MT->f23B8 = 0;
+            OVL2_MT->selectedControl = 0;
             break;
         case 7:
-            OVL2_MT->f23B8 = 2;
+            OVL2_MT->selectedControl = 2;
             break;
         default:
-            OVL2_MT->f23B8++;
+            OVL2_MT->selectedControl++;
             break;
         }
     }
     if (OVL2_CX->pressedOrRepeat & 4) {
-        switch (OVL2_MT->f23B8) {
+        switch (OVL2_MT->selectedControl) {
         case 0:
-            OVL2_MT->f23B8 = 1;
+            OVL2_MT->selectedControl = 1;
             break;
         case 2:
-            OVL2_MT->f23B8 = 7;
+            OVL2_MT->selectedControl = 7;
             break;
         default:
-            OVL2_MT->f23B8--;
+            OVL2_MT->selectedControl--;
             break;
         }
     }
     if (OVL2_CX->pressedOrRepeat & 3) {
-        switch (OVL2_MT->f23B8) {
+        switch (OVL2_MT->selectedControl) {
         case 0:
-            OVL2_MT->f23B8 = 2;
+            OVL2_MT->selectedControl = 2;
             break;
         case 1:
-            OVL2_MT->f23B8 = 4;
+            OVL2_MT->selectedControl = 4;
             break;
         case 2:
         case 3:
-            OVL2_MT->f23B8 = 0;
+            OVL2_MT->selectedControl = 0;
             break;
         case 4:
         case 5:
         case 6:
         case 7:
-            OVL2_MT->f23B8 = 1;
+            OVL2_MT->selectedControl = 1;
             break;
         }
     }
     if ((OVL2_CX->pressedOrRepeat & 0x10) && !(OVL2_CX->held & 0x20)) {
-        switch (OVL2_MT->f23B8) {
+        switch (OVL2_MT->selectedControl) {
         case 0:
-            if (OVL2_MT->f23B9 == 0)
+            if (OVL2_MT->trackSelectionMode == 0)
                 OVL2_SND->f8--;
-            if (OVL2_MT->f23B9 == 1)
+            if (OVL2_MT->trackSelectionMode == 1)
                 OVL2_SND->f8 = CX20_DD1D0 % 32;
             break;
         case 1:
-            if (OVL2_MT->f23B9 == 0)
+            if (OVL2_MT->trackSelectionMode == 0)
                 OVL2_SND->f8++;
-            if (OVL2_MT->f23B9 == 1)
+            if (OVL2_MT->trackSelectionMode == 1)
                 OVL2_SND->f8 = CX20_DD1D0 % 32;
             break;
         case 2:
-            OVL2_MT->f23B9 = 0;
+            OVL2_MT->trackSelectionMode = 0;
             break;
         case 3:
-            OVL2_MT->f23B9 = 1;
+            OVL2_MT->trackSelectionMode = 1;
             break;
         case 4:
             sel = 1;
@@ -3647,11 +3647,11 @@ void stepAudioMeter(void)
             break;
         }
     }
-    MENU_SELECTION_BYTES[1] = OVL2_MT->f23B8;
+    MENU_SELECTION_BYTES[1] = OVL2_MT->selectedControl;
     if (syncStreamQueue(1) == 0 && (OVL2_SND->f0 & 1)) {
-        if (OVL2_MT->f23B9 == 0)
+        if (OVL2_MT->trackSelectionMode == 0)
             OVL2_SND->f8++;
-        if (OVL2_MT->f23B9 == 1)
+        if (OVL2_MT->trackSelectionMode == 1)
             OVL2_SND->f8 = CX20_DD1D0 % 32;
     }
     if (OVL2_SND->f8 < 0)
@@ -3719,15 +3719,15 @@ void finishRecordConfirmSetup(unsigned char *context)
 
 void handleRecordConfirmInput(unsigned char *context)
 {
-    if (*(int *)(gameDisplayState + 0x12C) & 0x10) {
-        if ((*(int *)(gameDisplayState + 0x128) & 0x2F) == 0) {
+    if (OVL2_CX->pressed & 0x10) {
+        if ((OVL2_CX->held & 0x2F) == 0) {
             *(int *)((char *)menuGraphics + 0x11C) = 1;
             gameDisplayState[0x95F] = 1;
             gameDisplayState[0x3A8] = recordSelectionIds[0];
         }
     }
-    if (*(int *)(gameDisplayState + 0x12C) & 0x20) {
-        if ((*(int *)(gameDisplayState + 0x128) & 0x5F) == 0) {
+    if (OVL2_CX->pressed & 0x20) {
+        if ((OVL2_CX->held & 0x5F) == 0) {
             initDrawSlotMotion(0, 1);
             panelMenuState[0] = 0;
             panelMenuState[1] = 0;
@@ -3735,7 +3735,7 @@ void handleRecordConfirmInput(unsigned char *context)
             ((Unk80112DC4_84 *)menuGraphics)->f86 = 0;
             gameDisplayState[0x95F] = 0;
             setResidentArenaCursor(*(int *)((char *)menuGraphics + 0x28));
-            *(int *)(gameDisplayState + 0x12C) = 0;
+            OVL2_CX->pressed = 0;
         }
     }
     stageScene->f4 = 0;
@@ -3881,7 +3881,7 @@ void handleMenuBank5Cancel(void)
     char *a;
 
     a = *(char **)&gameDisplayState;
-    if ((*(int *)(a + 0x12C) & 0x20) && !(*(int *)(a + 0x128) & 0x5F)) {
+    if ((((Ovl2Ctx *)a)->pressed & 0x20) && !(((Ovl2Ctx *)a)->held & 0x5F)) {
         (*(char **)&menuGraphics)[0x7C] = 0;
         (*(char **)&menuGraphics)[0x7D] = 0;
         (*(char **)&menuGraphics)[0x7E] = 4;
@@ -3995,8 +3995,8 @@ void allocateMenuGrid(void)
     g->f184[3].x = 0xA2;
     g->f184[3].y = 0x58;
     for (j = 0; j < 4; j++) {
-        g->f194[j] = 0xE00;
-        g->f19C[j] = 0;
+        g->pointerAngles[j] = 0xE00;
+        g->pointerAngularSpeeds[j] = 0;
     }
     OVL2_DC0->segment = &OVL2_DC0->initial;
     OVL2_DC0->segment->orderingTableIndex = 1;
@@ -4114,8 +4114,7 @@ void setMenuRamp(int idx, int v0, int v1, int v2)
 }
 
 int getDrawSelectionByte(int idx) {
-    volatile int *p = menuGridState;
-    return *(unsigned char *)(*(int *)((char *)p + 0x5C) + idx);
+    return ((u8 *)OVL2_DC0->selection)[idx];
 }
 
 int getMenuRampState(int arg0)
@@ -4164,7 +4163,7 @@ void clearDrawSelectionBytes(void)
     int i;
 
     for (i = 0; i < 0x40; i++)
-        (*(char **)((char *)*(int *)&menuGridState + 0x5C))[i] = 0;
+        ((char *)((MenuGridPrefix *)menuGridState)->selection)[i] = 0;
 }
 
 int passSegmentUnchanged(void) { return 1; }
@@ -4195,16 +4194,16 @@ int expandSegmentWidthThenHeight(void)
         return 0;
     }
     if (h < (short)v.f2) {
-        pt->f0 = t->f0 + (pt->f0 - t->f0) * (h - v.f0) / ((short)v.f2 - v.f0);
+        pt->f0 = t->transformX + (pt->f0 - t->transformX) * (h - v.f0) / ((short)v.f2 - v.f0);
         u = (MenuDrawSegment *)p[0xF];
-        d = pt->f2 - u->f2;
-        pt->f2 = u->f2 + d / abs(d);
+        d = pt->f2 - u->transformY;
+        pt->f2 = u->transformY + d / abs(d);
         pt->f4 = pt->f4 * (h - v.f0) / ((short)v.f2 - v.f0);
         pt->f6 = 2;
         return 1;
     }
     if (h < (short)v.f4) {
-        pt->f2 = t->f2 + (pt->f2 - t->f2) * (h - (short)v.f2) / ((short)v.f4 - (short)v.f2);
+        pt->f2 = t->transformY + (pt->f2 - t->transformY) * (h - (short)v.f2) / ((short)v.f4 - (short)v.f2);
         pt->f6 = pt->f6 * (h - (short)v.f2) / ((short)v.f4 - (short)v.f2);
         return 1;
     }
@@ -4212,9 +4211,9 @@ int expandSegmentWidthThenHeight(void)
 }
 
 int isSegmentRampComplete(void) {
-    volatile int *p = menuGridState;
-    int x = *(short *)(*(int *)((char *)p + 0x3C) + 0xC);
-    short *t = (short *)(*(int *)((char *)p + 0x58));
+    MenuGridPrefix *p = (MenuGridPrefix *)menuGridState;
+    int x = p->segment->rampIndex;
+    short *t = p->ramps[2];
     int v = t[x];
     return ((v ^ 2) == 0);
 }
@@ -4247,7 +4246,7 @@ int expandSegmentWidth(void)
     if (h >= (short)v.f2) {
         return 1;
     }
-    pt->f0 = t->f0 + (pt->f0 - t->f0) * (h - v.f0) / ((short)v.f2 - v.f0);
+    pt->f0 = t->transformX + (pt->f0 - t->transformX) * (h - v.f0) / ((short)v.f2 - v.f0);
     pt->f4 = pt->f4 * (h - v.f0) / ((short)v.f2 - v.f0);
     return 1;
 }
@@ -4278,8 +4277,8 @@ int offsetSegmentLinear(void)
         return 0;
     }
     if (h < (short)v.f2) {
-        pt->f0 += t->f0 * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
-        pt->f2 += ((MenuDrawSegment *)p[0xF])->f2 * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
+        pt->f0 += t->transformX * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
+        pt->f2 += ((MenuDrawSegment *)p[0xF])->transformY * ((short)v.f2 - h) / ((short)v.f2 - v.f0);
         return 1;
     }
     return 1;
@@ -4315,8 +4314,8 @@ int offsetSegmentQuadratic(void)
         span = v.cur.f2 - v.cur.f0;
         remaining *= remaining;
         span *= span;
-        pt->f0 += t->f0 * remaining / span;
-        pt->f2 += ((MenuDrawSegment *)p[0xF])->f2 * remaining / span;
+        pt->f0 += t->transformX * remaining / span;
+        pt->f2 += ((MenuDrawSegment *)p[0xF])->transformY * remaining / span;
         return 1;
     }
     return 1;
@@ -4330,7 +4329,7 @@ void *emitDrawScriptTile(void *command, u_long *ot, MenuDrawMotion *record)
     volatile int *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != ((u8 *)menuGridState[0x17])[r->fC]) {
+    if (r->selectionIndex != 0 && r->selectionValue != ((u8 *)menuGridState[0x17])[r->selectionIndex]) {
         return command;
     }
     q = (TILE *)menuGridState[1];
@@ -4361,7 +4360,7 @@ void *emitDrawScriptSprite(void *command, u_long *ot, MenuDrawMotion *record)
     volatile int *p;
 
     command = r + 1;
-    if (r->f14 != 0 && r->f16 != ((u8 *)menuGridState[0x17])[r->f14]) {
+    if (r->selectionIndex != 0 && r->selectionValue != ((u8 *)menuGridState[0x17])[r->selectionIndex]) {
         return command;
     }
     q = (SPRT *)menuGridState[1];
@@ -4373,8 +4372,8 @@ void *emitDrawScriptSprite(void *command, u_long *ot, MenuDrawMotion *record)
     }
     *(int *)&q->x0 = ((drawScriptCursor->f0 + record->offsetX) & 0xFFFF) | ((u32)(drawScriptCursor->f2 + (s16)record->offsetY) << 16);
     *(int *)&q->w = (((u32)r->w << 2) & 0xFFFF) | ((u32)r->h << 16);
-    *(int *)&q->u0 = ((u32)(r->fC % 64) << 2) | ((u32)(r->fE % 256) << 8)
-        | (((u32)r->fA << 6 | ((r->f8 >> 4) & 0x3F)) << 16);
+    *(int *)&q->u0 = ((u32)(r->textureX % 64) << 2) | ((u32)(r->textureY % 256) << 8)
+        | (((u32)r->clutY << 6 | ((r->clutX >> 4) & 0x3F)) << 16);
     t = r->r | (r->g << 8) | (r->b << 16);
     setlen(q, 4);
     *(int *)&q->r0 = t;
@@ -4539,7 +4538,7 @@ void *emitDrawScriptLine(void *command, u_long *ot, MenuDrawMotion *record)
     int t;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != ((u8 *)menuGridState[0x17])[r->fC]) {
+    if (r->selectionIndex != 0 && r->selectionValue != ((u8 *)menuGridState[0x17])[r->selectionIndex]) {
         return command;
     }
     q = (LINE_F2 *)menuGridState[1];
@@ -4666,7 +4665,7 @@ void stepDrawSlot7VerticalMotion(int a)
     r = (MenuDrawMotion *)(a * 12 + base[0x16C / 4]);
     switch (r->phase) {
     case 0:
-        t = *(short *)(menuGraphics[0x16C / 4] + 0x46);
+        t = OVL2_GS->records[0][5].phase;
         if (t == 1) {
             r->offsetY += r->velocity;
             r2 = (MenuDrawMotion *)(a * 12 + menuGraphics[0x16C / 4]);
@@ -5087,7 +5086,7 @@ void drawMenuGrid(void)
     /* FAKE(expr): both Y offsets use a short cast to keep the row calculation separate. */
     setXYWH(cursor, (short)MENU_GRID->word * 5 + 150,
         (short)MENU_GRID->bit * 10 + (short)(((short)MENU_GRID->word + 1) % 2 * 5 + 190), 12, 20);
-    brightness = abs(64 - *(int *)(gameDisplayState + 0x20) % 128) * 2;
+    brightness = abs(64 - OVL2_CX->vsyncTick % 128) * 2;
     cursor->r0 = brightness;
     cursor->g0 = brightness;
     cursor->b0 = brightness;
@@ -5181,24 +5180,24 @@ void drawMenuChoicePointers(void)
     int cx;
     int cy;
 
-    ot = OVL2_DC4->f8;
+    ot = OVL2_DC4->activeOrderingTable;
     for (i = 0; i < 4; i++) {
-        if (i == OVL2_DC4->f7E) {
-            if ((unsigned short)OVL2_DC4->f19C[i] < 0x80) {
-                OVL2_DC4->f19C[i]++;
+        if (i == OVL2_DC4->menuChoice) {
+            if ((unsigned short)OVL2_DC4->pointerAngularSpeeds[i] < 0x80) {
+                OVL2_DC4->pointerAngularSpeeds[i]++;
             }
         } else {
-            if (OVL2_DC4->f19C[i] > 0) {
-                OVL2_DC4->f19C[i]--;
+            if (OVL2_DC4->pointerAngularSpeeds[i] > 0) {
+                OVL2_DC4->pointerAngularSpeeds[i]--;
             }
-            if (OVL2_DC4->f19C[i] == 5) {
-                OVL2_DC4->f194[i] -= 0x20;
+            if (OVL2_DC4->pointerAngularSpeeds[i] == 5) {
+                OVL2_DC4->pointerAngles[i] -= 0x20;
             }
-            if (OVL2_DC4->f19C[i] < 5) {
-                OVL2_DC4->f19C[i] = 0;
+            if (OVL2_DC4->pointerAngularSpeeds[i] < 5) {
+                OVL2_DC4->pointerAngularSpeeds[i] = 0;
             }
         }
-        OVL2_DC4->f194[i] += OVL2_DC4->f19C[i];
+        OVL2_DC4->pointerAngles[i] += OVL2_DC4->pointerAngularSpeeds[i];
         q = (POLY_F4 *)menuGridState[1];
         menuGridState[1] = (int)(q + 1);
         setlen(q, 5);
@@ -5206,12 +5205,12 @@ void drawMenuChoicePointers(void)
         q->r0 = 0;
         q->g0 = 0;
         q->b0 = 0;
-        a = OVL2_DC4->f194[i];
+        a = OVL2_DC4->pointerAngles[i];
         bx = OVL2_DC4->f184[i].x;
         by = OVL2_DC4->f184[i].y;
         b = a - 0x80;
-        cx = OVL2_DC4->f16C[8];
-        cy = OVL2_DC4->f16C[9];
+        cx = OVL2_DC4->bank0MotionRecords[8];
+        cy = OVL2_DC4->bank0MotionRecords[9];
         q->x0 = rcos(b) * 0x16 / 4096 + bx + cx;
         q->y0 = rsin(b) * 0x28 / 4096 + by + cy;
         a += 0x80;
@@ -5505,12 +5504,12 @@ int resetMenuCardPorts(void)
 
 int stopMenuCardPollingAndCheckIdle(void)
 {
-    char *p = (char *)OVL2_DF0;
+    MenuCardState *p = OVL2_DF0;
 
-    *(int *)(p + 0x28) = 0;
-    if (p[0x34C])
+    p->pollingEnabled = 0;
+    if (p->pollStep[0])
         return 0;
-    return p[0x34D] == 0;
+    return p->pollStep[1] == 0;
 }
 
 int getMenuCardPortStatus(s32 i)
@@ -5608,7 +5607,7 @@ int pollMenuCardClearEvent(int index, int value)
 }
 
 int getMenuVSyncTick(void) {
-    return *(int *)(gameDisplayState + 0x20);
+    return OVL2_CX->vsyncTick;
 }
 
 void copyMenuWorkingAccountNameToPlayer(void)
@@ -5637,11 +5636,11 @@ void packAccountRecord(void)
     for (j = 0; j < 6; j++) {
         d = &m->packedPadProfiles[j];
         for (i = 0xB; i < 0x1F; i++) {
-            d->f0[i - 0xB] = *(short *)(gameDisplayState + (j * 0x5C + i * 2) + 0x15C);
+            d->buttons[i - 0xB] = *(short *)(gameDisplayState + (j * 0x5C + i * 2) + 0x15C);
         }
         o = j * 0x5C;
-        d->f28 = *(Ovl2SlotTail *)(gameDisplayState + o + 0x19C);
-        d->f40 = *(int *)(gameDisplayState + o + 0x1B4);
+        d->options = *(Ovl2SlotTail *)(gameDisplayState + o + 0x19C);
+        d->flags = ((GameDisplayState *)gameDisplayState)->profiles[j].flags;
         if (((int *)gameDisplayState)[0x48] & 4) {
             m->f464 = 0;
         } else {
@@ -5799,11 +5798,11 @@ void unpackAccountRecord(u8 *out)
     for (j = 0; j < 6; j++) {
         d = &m->packedPadProfiles[j];
         for (i = 0xB; i < 0x1F; i++) {
-            ((Ovl2CxSlotAt *)(gameDisplayState + (j * 0x5C + i * 2)))->f15C[0] = d->f0[i - 0xB];
+            ((Ovl2CxSlotAt *)(gameDisplayState + (j * 0x5C + i * 2)))->buttons[0] = d->buttons[i - 0xB];
         }
         o = j * 0x5C;
-        ((Ovl2CxSlotAt *)(gameDisplayState + o))->f19C = d->f28;
-        ((Ovl2CxSlotAt *)(gameDisplayState + o))->f1B4 = d->f40;
+        ((Ovl2CxSlotAt *)(gameDisplayState + o))->options = d->options;
+        ((Ovl2CxSlotAt *)(gameDisplayState + o))->flags = d->flags;
     }
     if (m->f464 == 0) {
         ((int *)gameDisplayState)[0x48] |= 4;
@@ -5866,17 +5865,16 @@ void unpackAccountRecord(u8 *out)
 
 void clearMenuOccupiedAccountMask(void)
 {
-    int p = (int)OVL2_DF0;
-    *(u8 *)(*(int *)(p + 0x2E8) + 8) = 0;
+    OVL2_DF0->accountIndex->fields.occupied = 0;
 }
 
 void setAccountNameAndClearSaveMask(int a)
 {
     if (a == -1) {
-        OVL2_DF0->workingAccount->f16 = 0;
+        OVL2_DF0->workingAccount->saveMask = 0;
         strcpy((char *)OVL2_DF0->workingAccount + 8, ((GameDisplayState *)gameDisplayState)->playerName);
     } else if (a < 3) {
-        OVL2_DF0->accounts[a]->f16 = 0;
+        OVL2_DF0->accounts[a]->saveMask = 0;
         strcpy((char *)OVL2_DF0->accounts[a] + 8, ((GameDisplayState *)gameDisplayState)->playerName);
     }
 }
@@ -5888,7 +5886,7 @@ void unpackSaveRecord(unsigned char a0)
     McSaveRecord *src;
     MenuRecordBlock *q;
 
-    src = OVL2_DF0->f2FC[a0];
+    src = OVL2_DF0->saveRecords[a0];
     q = &((GameDisplayState *)gameDisplayState)->menuRecordBlock;
     q->selectedSaveSlot = a0;
     q->totalMissionFrames = src->frames;
@@ -5928,7 +5926,7 @@ void allocateMenuCardBuffers(void)
     for (i = 0; i < 7; i++) {
         t = (int)allocResidentBytes(0x180);
         if (i < 6)
-            OVL2_DF0->f2FC[i] = (McSaveRecord *)t;
+            OVL2_DF0->saveRecords[i] = (McSaveRecord *)t;
         else
             OVL2_DF0->workingSave = (McSaveRecord *)t;
     }
@@ -5990,8 +5988,8 @@ int resetMenuAccountIndex(void)
 }
 
 /* The context's six 0x5C-byte blocks at 0x15C, as a slot array. */
-typedef struct { short f0[0x20]; Ovl2SlotTail f40; int f58; } Ovl2CxSlot;
-typedef struct { char pad0[0x15C]; Ovl2CxSlot f15C[6]; } Ovl2CxSlots;
+typedef struct { short buttons[0x20]; Ovl2SlotTail options; int flags; } Ovl2CxSlot;
+typedef struct { char pad0[0x15C]; Ovl2CxSlot profiles[6]; } Ovl2CxSlots;
 #define CXS ((Ovl2CxSlots *)gameDisplayState)
 
 /* Blank the four save records (accounts[0..2] and workingAccount): the name "Nemo", cleared
@@ -6029,10 +6027,10 @@ void initializeMenuAccountRecords(void)
         for (i = 0; i < 6; i++) {
             d = &m->packedPadProfiles[i];
             for (j = 0; j < 0x14; j++) {
-                d->f0[j] = CXS->f15C[i].f0[j + 0xB];
+                d->buttons[j] = CXS->profiles[i].buttons[j + 0xB];
             }
-            d->f28 = CXS->f15C[i].f40;
-            d->f40 = CXS->f15C[i].f58;
+            d->options = CXS->profiles[i].options;
+            d->flags = CXS->profiles[i].flags;
         }
         m->audioFlags = 0;
         m->voiceVolume = 0xCC;
@@ -6167,16 +6165,10 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveDifficultyText00)
 
 int isAccountSaveSlotOccupied(int idx, int sh)
 {
-    int v;
-    int t;
-
-    t = idx * 4;
     if (idx == -1) {
-        v = *(short *)((int)OVL2_DF0->workingAccount + 0x16);
-        return (v >> sh) & 1;
+        return ((s16)OVL2_DF0->workingAccount->saveMask >> sh) & 1;
     }
-    v = *(short *)(*(int *)((int)OVL2_DF0 + t + 0x2EC) + 0x16);
-    return (v >> sh) & 1;
+    return ((s16)OVL2_DF0->accounts[idx]->saveMask >> sh) & 1;
 }
 
 short func_800E430C(void) {
@@ -6188,8 +6180,7 @@ int isMenuAccountOccupied(int a0)
     if ((unsigned)a0 >= 3) {
         return -1;
     } else {
-        char *p = (char *)OVL2_DF0;
-        char *q = *(char **)(p + 0x2E8);
+        char *q = (char *)OVL2_DF0->accountIndex;
         return (q[8] >> a0) & 1;
     }
 }
@@ -6198,7 +6189,7 @@ extern char *saveDifficultyNames[];
 
 char *saveDifficultyLabel(int a)
 {
-    return saveDifficultyNames[OVL2_DF0->f2FC[a & 0xFF]->difficulty];
+    return saveDifficultyNames[OVL2_DF0->saveRecords[a & 0xFF]->difficulty];
 }
 
 int workingSaveDifficulty(void)
@@ -6219,7 +6210,7 @@ char *formatMenuSaveTime(int idx)
     char *buffer;
     const char *fmt;
 
-    frames = OVL2_DF0->f2FC[idx & 0xFF]->frames;
+    frames = OVL2_DF0->saveRecords[idx & 0xFF]->frames;
     /* PERFRAME(timer): At 30 frames per second the display stops at 999:59:59. */
     if (frames > 107999999)
         frames = 107999999;
@@ -6242,7 +6233,7 @@ extern char *saveMissionNames[];
 
 char *saveMissionLabel(int a)
 {
-    return saveMissionNames[OVL2_DF0->f2FC[a & 0xFF]->missionSlot];
+    return saveMissionNames[OVL2_DF0->saveRecords[a & 0xFF]->missionSlot];
 }
 
 extern char *saveFactionNames[];
@@ -6250,7 +6241,7 @@ extern unsigned char saveMissionFactions[];
 
 char *saveFactionLabel(int a)
 {
-    McSaveRecord *r = OVL2_DF0->f2FC[a & 0xFF];
+    McSaveRecord *r = OVL2_DF0->saveRecords[a & 0xFF];
     return saveFactionNames[saveMissionFactions[r->missionSlot]];
 }
 
@@ -6265,10 +6256,7 @@ int menuOccupiedAccountMask(void)
 }
 
 int workingAccountSaveMask(void) {
-    int p;
-    p = (int)OVL2_DF0;
-    p = *(int *)((char *)p + 0x2F8);
-    return *(short *)((char *)p + 0x16);
+    return (s16)OVL2_DF0->workingAccount->saveMask;
 }
 
 extern char *saveShortDifficultyNames[];
@@ -6302,14 +6290,12 @@ void setWorkingSaveDifficulty(char a0)
 
 void setWorkingAccountAudioFlags(char value)
 {
-    char *base = (char *)OVL2_DF0;
-    char *p = *(char **)(base + 0x2F8);
+    char *p = (char *)OVL2_DF0->workingAccount;
     p[0x45C] = value;
 }
 
 void setWorkingAccountVoiceVolume(char val) {
-    int p = (int)OVL2_DF0;
-    *(unsigned char *)(*(int *)(p + 0x2F8) + 0x45D) = val;
+    ((Ovl2McFull *)OVL2_DF0->workingAccount)->voiceVolume = val;
 }
 
 void setWorkingAccountCdVolume(char val)
@@ -6662,7 +6648,7 @@ int stepSaveRecordReads(int a, int b, int c)
     if (stopMenuCardPollingAndCheckIdle() == 0) {
         return 0;
     }
-    if (((short)OVL2_DF0->accounts[b]->f16 >> OVL2_DF0->readSlot) & 1) {
+    if (((short)OVL2_DF0->accounts[b]->saveMask >> OVL2_DF0->readSlot) & 1) {
         if (stopMenuCardPollingAndCheckIdle() == 0) {
             return 0;
         }
@@ -6686,7 +6672,7 @@ int stepSaveRecordReads(int a, int b, int c)
             u = OVL2_DF0->readSlot * 0x180;
             t = b * 0x900 + 0x1080;
             func_800AF3E8(r, u + t, 0);
-            read(OVL2_DF0->fileDescriptor, OVL2_DF0->f2FC[OVL2_DF0->readSlot], 0x180);
+            read(OVL2_DF0->fileDescriptor, OVL2_DF0->saveRecords[OVL2_DF0->readSlot], 0x180);
             OVL2_DF0->transferPending = 1;
         }
         s = pollMenuCardEvent(a, 0);
@@ -6706,13 +6692,13 @@ int stepSaveRecordReads(int a, int b, int c)
             return -1;
         }
         seed = 0x41434533;
-        q = (int *)OVL2_DF0->f2FC[OVL2_DF0->readSlot];
+        q = (int *)OVL2_DF0->saveRecords[OVL2_DF0->readSlot];
         q++;
         n = 0x5E;
         do {
             seed ^= *q++;
         } while (--n >= 0);
-        if (OVL2_DF0->f2FC[OVL2_DF0->readSlot]->checksum != seed) {
+        if (OVL2_DF0->saveRecords[OVL2_DF0->readSlot]->checksum != seed) {
             resetMenuCardPorts();
             OVL2_DF0->retryCountInitialized = 0;
             OVL2_DF0->readSlot = 0;
@@ -6854,12 +6840,12 @@ int stepAccountWrite(int a, int b, int c, int d)
         OVL2_DF0->retryCount = 0;
     }
     if ((unsigned int)c < 6) {
-        OVL2_DF0->workingAccount->f14 = c;
-        OVL2_DF0->workingAccount->f16 = OVL2_DF0->accounts[b]->f16;
-        OVL2_DF0->workingAccount->f16 |= 1 << c;
+        OVL2_DF0->workingAccount->selectedSaveSlot = c;
+        OVL2_DF0->workingAccount->saveMask = OVL2_DF0->accounts[b]->saveMask;
+        OVL2_DF0->workingAccount->saveMask |= 1 << c;
     } else if (c == 6) {
-        OVL2_DF0->workingAccount->f14 = 0;
-        OVL2_DF0->workingAccount->f16 = 0;
+        OVL2_DF0->workingAccount->selectedSaveSlot = 0;
+        OVL2_DF0->workingAccount->saveMask = 0;
     }
     if (OVL2_DF0->transferPending == 0) {
         seed = 0x41434533;
@@ -8661,7 +8647,7 @@ int updateMenuPage14(void)
 
     m = getMenuRampState(2);
     r = getMenuCardPortStatus(SAVE_MENU->port);
-    drawSaveSlotDetails(SAVE_MENU->slot, SAVE_MENU->f5, SAVE_MENU->fA);
+    drawSaveSlotDetails(SAVE_MENU->slot, SAVE_MENU->accountIndex, SAVE_MENU->suppressStoredDetails);
     MENU_SELECTION_BYTES[1] = 0x40;
     for (i = 0; i < 6; i++) {
         if (SAVE_MENU->slot == i) {
@@ -8959,14 +8945,14 @@ void initSaveMenu(void)
     SAVE_MENU->exitRequest = 0;
     SAVE_MENU->pendingChoice = 0;
     SAVE_MENU->port = 0;
-    SAVE_MENU->f5 = 0;
+    SAVE_MENU->accountIndex = 0;
     SAVE_MENU->slot = 0;
-    SAVE_MENU->f7 = 0;
+    SAVE_MENU->fadeCountdown = 0;
     SAVE_MENU->hidePortSelection = 1;
     SAVE_MENU->hideRotatingQuads = 0;
-    SAVE_MENU->fA = 0;
-    SAVE_MENU->f18 = 0;
-    SAVE_MENU->f1A = 0;
+    SAVE_MENU->suppressStoredDetails = 0;
+    SAVE_MENU->discPromptOffset = 0;
+    SAVE_MENU->accountNameLayout = 0;
     startSaveMenuTrails();
     setDrawScriptBank((s32 **)menuGraphics[0x158 / 4], 0xC, 1);
     setActiveDrawSlotMask(0, 0);

@@ -1994,7 +1994,7 @@ void beginAccountSlotSelection(void)
     setMenuScriptCondition(1, 0x24);
     setMenuScriptCondition(4, 0x16);
     setAccountListMode(1);
-    *(u8 *)((char *)titleMenuState + 0xD2) = 0;
+    titleMenuState->maskSelectedAccount[0] = 0;
     setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x1F);
 }
@@ -2178,7 +2178,7 @@ void updateAccountWriteError(void) {
         titleMenuState->pageStep = 0;
     } else {
         setMenuScriptCondition(1, 0x28);
-        f = *(s32 *)((char *)gameDisplayState + 0x12C);
+        f = gameDisplayState->input.pressed;
         if (f & 0x10) {
             GameDisplayState *b;
             TitleMenuState *d;
@@ -2207,7 +2207,7 @@ void updateAccountWriteDelay(void)
     if (t < 0) {
         v->page = 0x13;
         v->pageStep = 0;
-    } else if ((*(s32 *)((char *)gameDisplayState + 0x12C) & 0x30) != 0) {
+    } else if ((gameDisplayState->input.pressed & 0x30) != 0) {
         v->page = 0x13;
         v->pageStep = 0;
     } else {
@@ -2217,16 +2217,14 @@ void updateAccountWriteDelay(void)
 
 void beginMenuDiscCheck(void)
 {
-    int *p;
-    int *q;
+    TitleMenuState *p;
     unsigned short n;
 
-    p = (int *)titleMenuState;
+    p = titleMenuState;
     n = *(unsigned short *)((char *)p + 0x4E);
-    *(int *)((char *)p + 0xD4) = 0;
+    p->discPromptOffset = 0;
     *(unsigned short *)((char *)p + 0x4E) = n + 1;
-    q = (int *)gameDisplayState;
-    *(short *)((char *)q + 0x38C) = 1;
+    gameDisplayState->missionSlot = 1;
     setAccountNameDisplay(0x6F, 0x96, 0, 1);
 }
 

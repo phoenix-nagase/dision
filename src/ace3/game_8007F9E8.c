@@ -1726,7 +1726,7 @@ void recordAndEmitPresetTrailParticle(void *a0, void *a1, int a2)
     void *p;
 
     if (a2 == 1) {
-        if (*(short *)((char *)gameDisplayState + 0x38C) != 0x2A) {
+        if (gameDisplayState->missionSlot != 0x2A) {
             a2 = 10;
         }
     }
@@ -2764,37 +2764,37 @@ void initStageEffects(void)
     copyEffectParams(&stageEffects->gun);
     resetEffectPools();
 
-    if ((*(u32 *)((char *)gameDisplayState + 0x96C) & 0x10) == 0)
+    if (((u32)gameDisplayState->menuRecordBlock.menuModeFlags & 0x10) == 0)
         return;
 
-    a0 = *(s16 *)((char *)gameDisplayState + 0x38C);
-    a1 = *(u16 *)((char *)gameDisplayState + 0x5E);
+    a0 = gameDisplayState->missionSlot;
+    a1 = gameDisplayState->padInput[0].held;
 
     if (a0 == 0xD || a0 == 0x2A || a0 == 0x38)
         return;
 
     if ((a1 & 0x1008) == 0x1008) {
         if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37) {
-            *(u8 *)((char *)gameDisplayState + 0x3AA) = 7;
-            *(u8 *)((char *)gameDisplayState + 0x3AB) = 7;
+            gameDisplayState->primaryWeaponId = 7;
+            gameDisplayState->alternateWeaponId = 7;
             return;
         }
     }
 
     if ((a1 & 0x4008) == 0x4008) {
-        *(u8 *)((char *)gameDisplayState + 0x3AA) = 0xA;
-        *(u8 *)((char *)gameDisplayState + 0x3AB) = 0xA;
+        gameDisplayState->primaryWeaponId = 0xA;
+        gameDisplayState->alternateWeaponId = 0xA;
         return;
     }
 
     if ((a1 & 0x8008) == 0x8008) {
-        *(u8 *)((char *)gameDisplayState + 0x3AA) = 5;
-        *(u8 *)((char *)gameDisplayState + 0x3AB) = 5;
+        gameDisplayState->primaryWeaponId = 5;
+        gameDisplayState->alternateWeaponId = 5;
         return;
     }
 
     if ((a1 & 0x2008) == 0x2008) {
-        *(u8 *)((char *)gameDisplayState + 0x3AB) = 9;
+        gameDisplayState->alternateWeaponId = 9;
     }
 }
 

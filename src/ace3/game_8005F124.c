@@ -2556,7 +2556,7 @@ void drawAvionicsHud(Unk80063E4C *arg0)
                 drawPredictedAimPoint();
             }
         }
-        if (sharedHudState.f10 == 1) {
+        if (sharedHudState.showBallisticImpact == 1) {
             drawBallisticImpactMarker(arg0);
         }
     }
@@ -3044,21 +3044,21 @@ s32 drawPitchLadder(Unk80063E4C *ctx, s32 arg1)
         digit = &aviPackets->sprites[aviDisplay->sprites];
         degrees = pitch * 360 / 16384;
         if (degrees < 0) {
-            setHudDigitSprite(-1, left.vx - 9, left.vy - 3, 3, digit++, sharedHudState.f11);
+            setHudDigitSprite(-1, left.vx - 9, left.vy - 3, 3, digit++, sharedHudState.digitColor);
             aviDisplay->sprites++;
-            setHudDigitSprite(-1, right.vx - 9, right.vy - 3, 3, digit++, sharedHudState.f11);
+            setHudDigitSprite(-1, right.vx - 9, right.vy - 3, 3, digit++, sharedHudState.digitColor);
             aviDisplay->sprites++;
             degrees = -degrees;
         }
         value = (degrees / 10) % 10;
-        setHudDigitSprite(value, left.vx - 4, left.vy - 3, 3, digit++, sharedHudState.f11);
+        setHudDigitSprite(value, left.vx - 4, left.vy - 3, 3, digit++, sharedHudState.digitColor);
         aviDisplay->sprites++;
-        setHudDigitSprite(value, right.vx - 4, right.vy - 3, 3, digit++, sharedHudState.f11);
+        setHudDigitSprite(value, right.vx - 4, right.vy - 3, 3, digit++, sharedHudState.digitColor);
         aviDisplay->sprites++;
         value = degrees % 10;
-        setHudDigitSprite(value, left.vx + 1, left.vy - 3, 3, digit++, sharedHudState.f11);
+        setHudDigitSprite(value, left.vx + 1, left.vy - 3, 3, digit++, sharedHudState.digitColor);
         aviDisplay->sprites++;
-        setHudDigitSprite(value, right.vx + 1, right.vy - 3, 3, digit, sharedHudState.f11);
+        setHudDigitSprite(value, right.vx + 1, right.vy - 3, 3, digit, sharedHudState.digitColor);
         aviDisplay->sprites++;
     }
     return 0;

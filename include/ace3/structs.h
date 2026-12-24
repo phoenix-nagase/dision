@@ -147,8 +147,8 @@ typedef struct {
 } Unk800BD080_15D0;
 
 typedef struct {
-    s16 f0, f2;
-    s32 f4, f8;
+    s16 delay, effectMask;
+    s32 targetFlags, sourceFlags;
 } Unk800BD080_33E4;
 
 typedef struct { VECTOR position; SVECTOR rotation; } ObjectPose;
@@ -259,11 +259,11 @@ typedef struct {
     s32 f8;
     s32 *ft4;
     s32 *gt4;
-    s16 f14, f16;
+    s16 fallbackLimitY, collisionThresholdY;
 } TerrainCell;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(TerrainCell, f14) == 0x14, "terrain bounds after faces");
+_Static_assert(__builtin_offsetof(TerrainCell, fallbackLimitY) == 0x14, "terrain bounds after faces");
 #endif
 
 typedef struct {
@@ -369,7 +369,7 @@ typedef struct { char pad0[4]; s32 showInput; } MovieInputState;
 typedef struct {
     VECTOR pos;
     char pad10[0x10];
-    s32 f20;
+    s32 distance;
     CamPose delta; /* Relative position and rotation. */
     char pad3C[4];
 } TargetView;
@@ -410,16 +410,16 @@ typedef struct {
         s32 rates[29];
         FlightLimits limits;
     } flight;
-    s32 f74, f78;
-    s16 f7C, f7E;
-    s16 f80, f82;
-    s32 f84;
-    u16 f88, f8A;
+    s32 targetHalfAngle, weaponAmmo;
+    s16 primaryWeaponSlotCount, alternateWeaponSlotCount;
+    s16 primaryTargetRange, alternateTargetRange;
+    s32 maxHealth;
+    u16 lowMaskHitDamage, highMaskHitDamage;
 } AircraftSpec;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(AircraftSpec) == 0x8C, "aircraft specification stride");
-_Static_assert(__builtin_offsetof(AircraftSpec, f74) == 0x74, "flight parameters");
+_Static_assert(__builtin_offsetof(AircraftSpec, targetHalfAngle) == 0x74, "flight parameters");
 #endif
 
 typedef struct {
@@ -472,9 +472,9 @@ typedef struct {
     u8 dimBlue;
     u8 targetSlot;
     u8 warningState;
-    u8 f10;
-    u8 f11;
-    u8 f12;
+    u8 showBallisticImpact;
+    u8 digitColor;
+    u8 lockedTargetSlot;
     u8 cameraTargetSlot;
     DVECTOR sightCenter;
     s32 sightDepth;
@@ -570,15 +570,15 @@ typedef struct {
 
 typedef struct {
     char pad0[0x8];
-    int f8;
-    int fC;
-    int f10;
+    int positionX;
+    int positionY;
+    int positionZ;
     char pad14[0x24];
-    int f38;
-    int f3C;
-    int f40;
+    int velocityX;
+    int velocityY;
+    int velocityZ;
     char pad44[0x10];
-    int f54;
+    int motionAndHitFlags;
 } Unk80070A34;
 
 /* These two are defined in this unit (the target reaches them via $gp),
@@ -970,7 +970,7 @@ typedef struct {
     u8 *guidanceExitScripts[4];
 } MissionScriptState;
 
-typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
+typedef struct { u8 objectSlot; u8 triggerKind; s16 scriptOffset; } Unk800BCEB8_174;
 
 /* Script offsets are relative to missionOffsets. resolveMissionScripts copies timedFrames directly. */
 typedef struct {
@@ -1155,8 +1155,8 @@ typedef struct {
     u16 playerFollowTicks;
     s16 baseThreatDelayTicks, threatResponseTicks, pursuitCounterLimit, launchDelayTicks;
 } PrimaryBehaviorProfile;
-typedef struct { u16 f0; u16 damage; s32 f4; u32 f8; } PrimaryLauncherProfile;
-typedef struct { u16 f0; u16 damage; u32 f4; } PrimaryGunProfile;
+typedef struct { u16 launcherKind; u16 damage; s32 targetAngleLimit; u32 rangeLimit; } PrimaryLauncherProfile;
+typedef struct { u16 gunKind; u16 damage; u32 rangeLimit; } PrimaryGunProfile;
 /* Primary object step. Task 5 indexes objectSteps, task 6 indexes objectPaths. */
 typedef struct {
     u8 task, targetSlot, tableIndex;
@@ -1246,7 +1246,7 @@ _Static_assert(__builtin_offsetof(RadioScriptState, secondSpriteCode) == 9, "rad
 #endif
 
 /* A key of the paths at 0x800C6E90: a position and three angles, 0x14 bytes; a position of -1 ends the path. */
-typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s16 fE; s16 f10; char pad12[2]; } Unk800C6E90;
+typedef struct { s32 positionX; s32 positionY; s32 positionZ; s16 rotationX; s16 rotationY; s16 rotationZ; char pad12[2]; } Unk800C6E90;
 
 typedef struct { s16 openingTick; u8 phase; u8 portraitIndex; u8 f4; char pad5; u8 windowWidth; u8 windowHeight; s16 baseX; s16 baseY; } Unk800C7170;
 
@@ -1259,7 +1259,7 @@ typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s32 f8[3]; s32
 
 typedef struct {
     MATRIX rotation;
-    s32 f20, f24, closeTargetRange, f2C;
+    s32 targetAngleLimit, targetRangeLimit, closeTargetRange, warningFlags;
 } ObjectViewState;
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(ObjectViewState, closeTargetRange) == 0x28, "target range");
@@ -1452,23 +1452,23 @@ typedef struct {
     s16 kind;
 } CamMode;
 
-/* What placePlayerAtTakeoffSite sets up from a position (the first member is an object of three more positions, f8..f10 here). */
-typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
-typedef struct { char pad0[0x14]; u16 normalX; u16 normalY; u16 normalZ; char pad1A[2]; s32 contactX; s32 contactY; s32 contactZ; char pad28[4]; s32 surface; char pad30[0x10]; u16 referencePitch; u16 referenceYaw; u16 referenceRoll; char pad46[2]; s32 speed; } Unk8007599C_B;
+/* Takeoff placement writes the player pose and flight state through these two views. */
+typedef struct { char pad0[8]; s32 positionX; s32 positionY; s32 positionZ; char pad14[4]; u16 pitch; u16 yaw; u16 roll; } Unk8007599C_A;
+typedef struct { char pad0[0x14]; u16 normalX; u16 normalY; u16 normalZ; char pad1A[2]; s32 contactX; s32 contactY; s32 contactZ; char pad28[4]; s32 surface; char pad30[8]; s16 relativeAimPitch, relativeAimYaw, relativeAimRoll; char pad3E[2]; u16 referencePitch; u16 referenceYaw; u16 referenceRoll; char pad46[2]; s32 speed; } Unk8007599C_B;
 
 /* The 0x20-byte records replayRing holds from +0x818 (one per object), and sceneObjectSlots[i] points to the same shape. */
 typedef struct {
-    u32 f0;
+    u32 flags;
     union {
         struct { u8 f4, f5; s16 f6; } fields;
         u32 word;
     } state;
-    s32 f8[6];
+    s32 poseWords[6];
 } Unk800BD0B8_818;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(Unk800BD0B8_818) == 0x20, "replay entry stride");
-_Static_assert(__builtin_offsetof(Unk800BD0B8_818, f8) == 8, "replay position");
+_Static_assert(__builtin_offsetof(Unk800BD0B8_818, poseWords) == 8, "replay position");
 #endif
 
 /* What replayRing points to. */

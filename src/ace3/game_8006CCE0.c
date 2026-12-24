@@ -152,17 +152,17 @@ void initPlayerAircraft(Unk800BCE4C *p)
     } while (i < 12);
 
     playerFlightOutput->aircraftSpec = spec;
-    player->hitPoints = playerFlightOutput->maxHealth = spec->f84;
+    player->hitPoints = playerFlightOutput->maxHealth = spec->maxHealth;
     if (gameDisplayState->difficulty >= 2) {
         playerFlightOutput->maxHealth = 30;
         player->hitPoints = 30;
     }
-    playerFlightOutput->targetHalfAngle = spec->f74;
-    playerFlightOutput->primaryTargetRange = spec->f80;
-    playerFlightOutput->alternateTargetRange = spec->f82;
+    playerFlightOutput->targetHalfAngle = spec->targetHalfAngle;
+    playerFlightOutput->primaryTargetRange = spec->primaryTargetRange;
+    playerFlightOutput->alternateTargetRange = spec->alternateTargetRange;
     playerFlightOutput->lockedTargetSlot = -1;
-    playerFlightOutput->weaponAmmo = spec->f78;
-    playerFlightOutput->weaponSlotCount = spec->f7C;
+    playerFlightOutput->weaponAmmo = spec->weaponAmmo;
+    playerFlightOutput->weaponSlotCount = spec->primaryWeaponSlotCount;
     if (weaponCapacities[gameDisplayState->primaryWeaponId] < playerFlightOutput->weaponSlotCount)
         playerFlightOutput->weaponSlotCount = weaponCapacities[gameDisplayState->primaryWeaponId];
     playerFlightOutput->busyWeaponSlots = 0;
@@ -183,7 +183,7 @@ void restorePlayerHealthForRetry(void)
 
     s0->flags |= 0x1C000;
     r = aircraftSpecForId(s0->f48);
-    s0->hitPoints = r->f84;
+    s0->hitPoints = r->maxHealth;
     if (gameDisplayState->difficulty >= 2)
         s0->hitPoints = 0x1E;
 }
@@ -702,16 +702,16 @@ void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
     SVECTOR v;
 
     v = targetForward[0];
-    buildTransposedYxzRotationQ12((SVECTOR *)&a0->f18, &m1);
+    buildTransposedYxzRotationQ12((SVECTOR *)&a0->pitch, &m1);
     buildYxzRotationQ12((SVECTOR *)&a1->referencePitch, &m2);
     MulMatrix(&m1, &m2);
     gte_SetRotMatrix(&m1);
     gte_ldv0(&v);
     gte_rtv0();
     gte_stlvnl(&out);
-    *(s16 *)((char *)a1 + 0x38) = angleAtan2(-out.vy, out.vz);
-    *(s16 *)((char *)a1 + 0x3A) = angleAtan2(out.vx, out.vz);
-    *(s16 *)((char *)a1 + 0x3C) = 0;
+    a1->relativeAimPitch = angleAtan2(-out.vy, out.vz);
+    a1->relativeAimYaw = angleAtan2(out.vx, out.vz);
+    a1->relativeAimRoll = 0;
 }
 
 void playFlightPadEffect(int);
@@ -719,7 +719,7 @@ s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
 
 /* One step of winged flight for the player. The airspeed along the nose is
    capped at lim[15]; func_8006EA88 gives the ground factor g and the air
-   density terms. Lift follows speed, density and the aim angle st->f38; below
+   density terms. Lift follows speed, density and the relative aim pitch; below
    the stall figure lim[25] the controls fade (stall) and above it they gain
    authority (eff, ctl). Gravity is scaled by the lift left after pitch and
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
@@ -1207,9 +1207,9 @@ typedef struct {
     char pad0[0x30];
     s16 turn[3];
     char pad36[0xA];
-    SVECTOR f40;
+    SVECTOR referenceAngles;
     s32 speed;
-    s16 f4C;
+    s16 controlAuthority;
 } FlightState;
 
 /* One step of flight control. The three stick axes scaled by their rate
@@ -1349,9 +1349,9 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
         body->velocity.vz = -0xB4000;
     }
     st->speed = speed;
-    vectorToPitchYaw(&body->velocity, &st->f40);
+    vectorToPitchYaw(&body->velocity, &st->referenceAngles);
     updateRelativeAimAngles((Unk8007599C_A *)body, (Unk8007599C_B *)st);
-    st->f4C = 0x1000;
+    st->controlAuthority = 0x1000;
 }
 
 #if defined(__clang__) && defined(__mips__)
@@ -1409,11 +1409,11 @@ void advancePlayerPosition(void *arg)
 {
     Unk80070A34 *a = (Unk80070A34 *)arg;
 
-    if (a->f54 < 0)
+    if (a->motionAndHitFlags < 0)
     {
-        a->f8 += a->f38;
-        a->fC += a->f3C;
-        a->f10 += a->f40;
+        a->positionX += a->velocityX;
+        a->positionY += a->velocityY;
+        a->positionZ += a->velocityZ;
     }
 }
 
@@ -1561,7 +1561,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
         return;
     cell = map->cellModels[index];
     paddedY = (obj->position.vy >> 12) + 0x84;
-    limit = cell->f16;
+    limit = cell->collisionThresholdY;
     height = next.vy >> 12;
     if (paddedY < limit && height + 0x84 < limit && start == end)
         return;
@@ -1579,7 +1579,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
     }
 
     /* Probe vertically in the direction of motion. */
-    if (cell->f16 < height + 0x63) {
+    if (cell->collisionThresholdY < height + 0x63) {
         next.vx = obj->position.vx;
         next.vy = obj->position.vy + obj->velocity.vy + 0x44000;
         next.vz = obj->position.vz;
@@ -1602,8 +1602,8 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
                 obj->position.vy = p->contact.vy + 0x42000;
         }
     }
-    if (cell->f14 < height - 60) {
-        obj->position.vy = (cell->f14 - 60) << 12;
+    if (cell->fallbackLimitY < height - 60) {
+        obj->position.vy = (cell->fallbackLimitY - 60) << 12;
         p->normal.vx = 0;
         p->normal.vy = -0x1000;
         p->normal.vz = 0;
@@ -1679,7 +1679,7 @@ void queuePlayerGunParticle(s32 arg0)
 {
     MATRIX m;
     Unk800BCE4C *obj = sceneObjectSlots[0];
-    SVECTOR *v = &displayScene->secondary.effects->f90;
+    SVECTOR *v = &displayScene->secondary.effects->gunParticleOffset;
 
     buildYxzRotationQ12(&obj->rotation, &m);
     gte_SetRotMatrix(&m);
@@ -1792,7 +1792,7 @@ void fireGun6(void)
 void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, ObjectPose *arg1)
 {
     MATRIX m;
-    SVECTOR *v = &displayScene->secondary.effects->f98[playerFlightOutput->weaponAmmo & 1];
+    SVECTOR *v = &displayScene->secondary.effects->weaponLaunchOffsets[playerFlightOutput->weaponAmmo & 1];
 
     buildYxzRotationQ12(&arg0->rotation, &m);
     gte_SetRotMatrix(&m);
@@ -2107,12 +2107,12 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
         if (obj->motionAndHitFlags & 0x3F) {
             obj->motionAndHitFlags &= ~0x3F;
             damage = 1;
-            obj->hitPoints -= spec->f88;
+            obj->hitPoints -= spec->lowMaskHitDamage;
         }
         if (obj->motionAndHitFlags & 0x7FC0) {
             obj->motionAndHitFlags &= ~0x7FC0;
             damage |= 2;
-            obj->hitPoints -= spec->f8A;
+            obj->hitPoints -= spec->highMaskHitDamage;
         }
         if (playerFlightState->controlAuthority < 8)
             damage |= 0x10;
@@ -2205,11 +2205,11 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
     gun = gameDisplayState->gunId;
     if (!alt) {
         weapon = gameDisplayState->primaryWeaponId;
-        capacity = spec->f7C;
+        capacity = spec->primaryWeaponSlotCount;
         timers = playerFlightState->primaryWeaponTimers;
     } else {
         weapon = gameDisplayState->alternateWeaponId;
-        capacity = spec->f7E;
+        capacity = spec->alternateWeaponSlotCount;
         timers = playerFlightState->alternateWeaponTimers;
     }
     selection = getPlayerGunOverride();
@@ -2324,17 +2324,17 @@ typedef struct {
     s32 flags;
     s32 mode;
     s32 f8;
-    s32 fC;
+    s32 stepProgress;
     s32 f10;
     char pad14[8];
     VECTOR contact;
     char pad2C[0x14];
-    s16 f40, f42, f44;
+    s16 referencePitch, referenceYaw, referenceRoll;
     char pad46[2];
     s32 f48;
     s16 f4C;
-    s16 f4E;
-    s16 f50;
+    s16 modeCounter;
+    s16 descentAlignmentTicks;
 } PlayerControl;
 
 #define CTL ((PlayerControl *)playerFlightState)
@@ -2389,8 +2389,8 @@ void updatePlayerFlight(void)
             s32 r = isZeroGravityDescentAligned(&player->position, selectedTargetSite);
 
             if (playerFlightState->controlFlags == 0x10 && r != 0) {
-                CTL->f50 += 2;
-                if (CTL->f50 > 0x3C) {
+                CTL->descentAlignmentTicks += 2;
+                if (CTL->descentAlignmentTicks > 0x3C) {
                     setZeroGravityDescentControl(1);
                     playerFlightState->controlFlags |= 0x280;
                 }
@@ -2496,7 +2496,7 @@ void updatePlayerFlight(void)
                 } else {
                     setSiteApproachControl(1, 2);
                 }
-                CTL->f4E = 0x1E;
+                CTL->modeCounter = 0x1E;
             }
             stepWingedFlight(player, flightAxisOutput, rates, playerFlightState);
             {
@@ -2525,7 +2525,7 @@ void updatePlayerFlight(void)
                     func_8002DBE0(0x27);
                 }
                 emitScrapeSparkTowardContact((int *)pos, (int *)&player->velocity, (int *)&CTL->contact, 0);
-                if (--CTL->f4E <= 0) {
+                if (--CTL->modeCounter <= 0) {
                     player->hitPoints = -1;
                 }
             }
@@ -2565,15 +2565,15 @@ void updatePlayerFlight(void)
             updatePlayerDamageContactAndWeapons(-9);
             if (playerFlightState->modeStep == 0) {
                 playerFlightState->modeStep = 1;
-                CTL->fC = 0;
+                CTL->stepProgress = 0;
             }
             if (r != 0 && playerFlightState->modeStep == 1) {
-                CTL->fC++;
+                CTL->stepProgress++;
             } else {
-                CTL->fC = 0;
+                CTL->stepProgress = 0;
             }
             limit = 0x2D;
-            if (CTL->fC > limit) {
+            if (CTL->stepProgress > limit) {
                 playerFlightState->controlFlags |= 0x80;
                 if (flightTargetMode == 2) {
                     setObjectApproachControl(0, 2);
@@ -2675,9 +2675,9 @@ void updatePlayerFlight(void)
         playerChaseView->delta.pos.vx = v.vx << 12;
         playerChaseView->delta.pos.vy = v.vy << 12;
         playerChaseView->delta.pos.vz = v.vz << 12;
-        a = CTL->f40;
-        b = CTL->f42;
-        c = CTL->f44;
+        a = CTL->referencePitch;
+        b = CTL->referenceYaw;
+        c = CTL->referenceRoll;
         ta = t->rotation.vx;
         ua = t->rotation.vx;
         if (ta - a < 0x2000) {
@@ -2724,7 +2724,7 @@ void updatePlayerFlight(void)
         playerChaseView->delta.rot.vx = tv.delta.rot.vx;
         playerChaseView->delta.rot.vy = tv.delta.rot.vy;
         playerChaseView->delta.rot.vz = tv.delta.rot.vz;
-        playerChaseView->distance = tv.f20;
+        playerChaseView->distance = tv.distance;
         playerChaseView->result = r;
     }
     if (player->hitPoints <= 0 && !(playerFlightState->controlFlags & 0x7000)) {

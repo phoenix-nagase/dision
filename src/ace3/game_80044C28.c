@@ -18,10 +18,10 @@ s32 computeObjectSpeedLimits(s32 y, s32 *out0, s32 *midSpeed, s32 *out2);
 /* Forward speed profile. Cruise at +4, maximum at +8, minimum at +0xC, acceleration limit at +0x10. */
 typedef struct {
     char pad0[4];
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 cruiseSpeed;
+    s32 maxSpeed;
+    s32 minSpeed;
+    s32 accelerationLimit;
 } Unk80044C28;
 
 s32 updateObjectForwardSpeed(s32 idx)
@@ -43,21 +43,21 @@ s32 updateObjectForwardSpeed(s32 idx)
     if (objectSlotState[idx] == 0) {
         return 1;
     }
-    rate = lim->f10;
+    rate = lim->accelerationLimit;
     step = primaryObjectBindings[idx].behaviorParams->responseScale + 1;
     computeObjectSpeedLimits(o->position.vy, &lowSpeed, &midSpeed, &highSpeed);
-    lo = lim->fC;
-    tgt = lim->f4;
-    hi = lim->f8;
+    lo = lim->minSpeed;
+    tgt = lim->cruiseSpeed;
+    hi = lim->maxSpeed;
     switch (a->speedMode) {
     case 0:
-        tgt = lim->f4;
+        tgt = lim->cruiseSpeed;
         break;
     case 1:
-        tgt = lim->f8;
+        tgt = lim->maxSpeed;
         break;
     case 2:
-        tgt = lim->fC;
+        tgt = lim->minSpeed;
         break;
     case 3:
         tgt = midSpeed;
@@ -77,10 +77,10 @@ s32 updateObjectForwardSpeed(s32 idx)
             if (a->localGoalDelta.vz >= 0) {
                 tgt = t->localVelocity.vz + a->goalDistance * 8;
             } else {
-                tgt = lim->f4;
+                tgt = lim->cruiseSpeed;
             }
         } else {
-            tgt = lim->f4;
+            tgt = lim->cruiseSpeed;
         }
         break;
     }
@@ -112,7 +112,7 @@ s32 updateObjectForwardSpeed(s32 idx)
 
         t = sceneObjectSlots[a->actionTargetSlot];
         if (a->localGoalDelta.vz < 0) {
-            tgt = lim->f4;
+            tgt = lim->cruiseSpeed;
         } else {
             s32 gap = a->goalDistance;
 
@@ -308,9 +308,9 @@ int updateTargetRanges(void)
             target->trackingFlags |= 0x40;
         if (target->playerDistance < 0x2000 && target->angleFromForward < 0x600)
             target->trackingFlags |= 4;
-        if (target->playerDistance < objectViewState.f24) {
+        if (target->playerDistance < objectViewState.targetRangeLimit) {
             target->trackingFlags |= 0x100;
-            if (target->angleFromForward < objectViewState.f20)
+            if (target->angleFromForward < objectViewState.targetAngleLimit)
                 target->trackingFlags |= 8;
             if (target->angleFromForward < 0x600)
                 target->trackingFlags |= 0x10;

@@ -351,13 +351,14 @@ typedef struct {
 
 /* One memory-card slot's record behind Unk800DDA48's accounts and workingAccount. */
 typedef struct {
-    u16 f0[20];
-    Str24 f28;
-    s32 f40;
+    u16 savedButtons[20];
+    Str24 options;
+    s32 flags;
 } Unk800DDA48_Slot2C4;
 
 typedef struct {
-    char pad0[8];
+    char pad0[4];
+    s32 saveId;
     char playerName[5];
     char padD[7];
     s16 fileCursor;

@@ -132,7 +132,7 @@ static void check(int flags, int route, int replay) {
     mission.route = route;
     mission.pendingFlags = flags;
     context.missionSlot = 9;
-    context.replay.f5 = replay;
+    context.replay.nextMissionSlot = replay;
     context.stageEntryId = context.f3A0 = 0;
     context.gunId = context.primaryWeaponId = context.alternateWeaponId = 0;
     dispatchNextMissionScene();
