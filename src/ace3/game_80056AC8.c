@@ -310,7 +310,7 @@ void beginStageMovie(void)
     D_800BD038.y = 0x100;
     ClearImage(&D_800BD038, 1, 1, 1);
     if (D_800BCD8C->f4 != 0) {
-        func_8002CC44(7, 0, 0);
+        setInputSpriteLayout(7, 0, 0);
     }
     if (gameDisplayState->f3AC != 0) {
         if (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B) {
@@ -330,7 +330,7 @@ void finishStageMovie(void)
     gameDisplayState->f0 &= ~0x10000000;
     D_800BCE48->f14 = 2;
     if (D_800BCD8C->f4 != 0) {
-        func_8002CC44(0xFF, 0, 0);
+        setInputSpriteLayout(0xFF, 0, 0);
     }
     setResidentArenaCursor(stageScene->f2B8);
     func_800323F8(stageScene->f2B8);
@@ -396,7 +396,7 @@ s32 stepMoviePlayback(void)
                 return 0;
             }
             if (D_800BCD8C->f4 != 0) {
-                func_8002CC44(0xFF, 0, 0);
+                setInputSpriteLayout(0xFF, 0, 0);
             }
             stopMovieDecoder();
             D_800BD044->state = 3;
@@ -423,7 +423,7 @@ s32 stepMoviePlayback(void)
             }
             ClearImage(&D_800BD038, 1, 1, 1);
             if (D_800BCD8C->f4 != 0) {
-                func_8002CC44(0xFF, 0, 0);
+                setInputSpriteLayout(0xFF, 0, 0);
             }
             D_800BD044->state = 3;
         } else {
@@ -457,7 +457,7 @@ void stepStageMovieScene(void)
             requestSceneChange(0x10000, stageScene->f8);
         } else {
             if (D_800BCD8C->f4 != 0) {
-                D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);
+                D_800BD044->cursor = updateAndDrawInputSprites(D_800BD044->activeOt, D_800BD044->cursor);
             }
             DrawOTag(D_800BD044->activeOt + 1);
         }
@@ -576,7 +576,7 @@ s32 prepareRgb24Movie(void)
     ClearImage(&D_800BD038, 1, 1, 1);
     DrawSync(0);
     if (D_800BCD8C->f4 != 0) {
-        func_8002CC44(9, 0, 0);
+        setInputSpriteLayout(9, 0, 0);
     }
     return 0x4000000;
 }

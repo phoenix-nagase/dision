@@ -60,7 +60,7 @@ static int expected(int value, int axis, int frame, int mode, int enabled) {
 
 int main(void) {
     const int values[] = {-32768, -17, -1, 0, 4, 5, 6, 7, 32765, 32767};
-    stage.f28 = &camera;
+    stage.activeCamera = &camera;
     for (int flags = 0; flags < 8; ++flags)
     for (int mode = -1; mode <= 3; ++mode)
     for (int tick = 0; tick < 16; ++tick)
@@ -94,8 +94,8 @@ static const char *events;
 static void event(char id) { assert(*events == id); ++events; }
 void requestSceneChange(s32 a, s32 b) { event('S'); state = a; arg = b; }
 void setMissionTransitionCameraMode(void) { event('P'); }
-void func_80038054(int a, int b) { event('A'); assert(a == 9 && b == 3); }
-int func_80038078(int a, int b) { event('B'); assert(a == 9 && b == 1); return 0; }
+void selectStageMovie(int a, int b) { event('A'); assert(a == 9 && b == 3); }
+int selectStageStream(int a, int b) { event('B'); assert(a == 9 && b == 1); return 0; }
 void finishDebriefReplay(void) { event('F'); }
 int func_8003048C(void) {
     event('R');

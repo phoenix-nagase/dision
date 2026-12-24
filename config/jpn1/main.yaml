@@ -242,7 +242,7 @@ segments:
       - [0x746C4, .data, libsnd_ssinit]
       - [0x746F4, data]
       - [0x746F8, .data, sound_tick]
-      - [0x7470C, data]
+      - [0x74710, data]
       - [0x74718, .data, counter_ports]
       - [0x74730, data]
       - [0x74738, .data, sound_pitch]

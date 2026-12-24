@@ -1701,7 +1701,7 @@ void configurePictureLayout(short kind)
         } else if (pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].f7 == 1) {
             menuGraphics[0x45] = 0x4000;
         }
-        func_8002CC44(5, menuGraphics[0x2C], menuGraphics[0x2D]);
+        setInputSpriteLayout(5, menuGraphics[0x2C], menuGraphics[0x2D]);
         break;
     case 4:
         OVL2_PIC->count = 1;
@@ -1854,7 +1854,7 @@ void initPictureList(void)
     D_80112DB0 = (Unk80112DB0 *)q;
     c = (Ovl2Ctx *)n;
     c->f96C = (c->f96C | 0x40) & ~0x80;
-    func_8002CBCC();
+    initInputSprites();
     c = (Ovl2Ctx *)gameDisplayState;
     e = (*(int ***)((char *)menuGraphics + 0x120))[c->f956 + 1];
     *(int **)(PICTURE_BASE + 8) = e;
@@ -1940,7 +1940,7 @@ void initStagePictureList(void)
         break;
     }
     D_80112DB0 = (Unk80112DB0 *)allocResidentBytes(0x18A0);
-    func_8002CBCC();
+    initInputSprites();
     SINGLE_PIC->f0 = 0;
     SINGLE_PIC->f2 = 1;
     SINGLE_PIC->f10 = 0;
@@ -1990,7 +1990,7 @@ void initSinglePicture(void)
     int i;
 
     D_80112DB0 = (Unk80112DB0 *)allocResidentBytes(0x18A0);
-    func_8002CBCC();
+    initInputSprites();
     q = SINGLE_PIC;
     q->f2 = 1;
     q->f0 = 0;
@@ -2076,7 +2076,7 @@ void advancePictureListAfterEffect(void)
             initDrawSlotMotion(0, 0);
             initDrawSlotMotion(0, 1);
             setActiveDrawSlotMask(0, 3);
-            func_8010097C();
+            startMenuPathSprites();
             *(char *)(gameDisplayState + 0x95E) = 0;
             *(short *)(gameDisplayState + 0x954) = 0;
         } else {
@@ -2137,7 +2137,7 @@ const RECT pictureBackupRect = {0x340, 0x100, 0x40, 0x100};
 const RECT pictureStripRect = {0x2C0, 0x100, 0x40, 0x100};
 
 /* State step: relocate the loaded file's offset lists, hand its parts to
- * func_8002D6E0, uploadMenuTim (one to four) and uploadMenuTimBundleWithScratchSize, then keep a
+ * ignoreMenuBundleEntry, uploadMenuTim (one to four) and uploadMenuTimBundleWithScratchSize, then keep a
  * copy of a screen rectangle; sets state 6. */
 int prepareLoadedPicture(void)
 {
@@ -2155,7 +2155,7 @@ int prepareLoadedPicture(void)
     file = (int *)relocateOffsetList((void *)size);
     *(int *)((char *)menuGraphics + 0x28) = size;
     if (*(int *)file[3] != 0) {
-        func_8002D6E0(file[3]);
+        ignoreMenuBundleEntry(file[3]);
     }
     {
         Unk80112DB0 *db = D_80112DB0;
@@ -2327,7 +2327,7 @@ int startPicturePresentation(void *arg)
     q = (Ovl2Gs *)menuGraphics;
     q->f12C = pictureRecords[**(short **)(p + 0x189C)].resourceId;
     ((Unk80112DB0 *)p)->f10 = 0;
-    func_8002CC44(pictureRecords[**(short **)(p + 0x189C)].f4, q->fB0, q->fB4);
+    setInputSpriteLayout(pictureRecords[**(short **)(p + 0x189C)].f4, q->fB0, q->fB4);
     if (queuePictureRequest()) {
         OVL2_GS->f86 = 10;
         *(int *)((char *)D_80112DB0 + 0xF44) = 0xB4;
@@ -2379,9 +2379,9 @@ void updatePictureDisplay(void *arg)
         func_800EE0D8();
     if (*(int *)((char *)OVL2_GS + 0x114) != 0) {
         if (F1D_KIND == 9)
-            func_800FD408(0x40);
+            stepPictureMovie(0x40);
         else
-            func_800FD408(0x10);
+            stepPictureMovie(0x10);
         if (OVL2_GS->f128 == 0) {
             for (i = 0; i < *(int *)(F1D_VW + 0x1650); i++) {
                 OVL2_GS->f274 = (int)drawPagedTexture(
@@ -2404,7 +2404,7 @@ void updatePictureDisplay(void *arg)
     }
     if (*(int *)(F1D_VW + 0xF38) == 1 && (F1D_CX->f12C & 0x10))
         *(int *)(F1D_VW + 0xF38) = 2;
-    OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
+    OVL2_GS->f274 = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     v = F1D_VW;
     gs = OVL2_GS;
     if (*(short *)(v + 2) == 0 || gs->f128 == 1) {
@@ -2649,7 +2649,7 @@ int finishStagePictureList(void)
         initDrawSlotMotion(0, 1);
         setActiveDrawSlotMask(0, 3);
         setMenuRamp(0xF, 1, 0, 0x19);
-        func_8010097C();
+        startMenuPathSprites();
         if (*(int *)((char *)D_80112DB0 + 0xC) != 0 &&
             pictureRecords[**(short **)((char *)D_80112DB0 + 0x189C)].category == 0xA) {
             OVL2_GS->f11C = 1;
@@ -2706,7 +2706,7 @@ void startPictureDiscChange(void)
 {
     int v;
 
-    v = func_8002CBA4(pictureRecords[OVL2_GS->f124].resourceId);
+    v = getResourceDiscMask(pictureRecords[OVL2_GS->f124].resourceId);
     if (v == 1 || v == 3) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
@@ -2783,7 +2783,7 @@ void retryPictureDiscChange(void) {
     int idx;
     int r;
     idx = *(short *)((char *)menuGraphics + 0x124);
-    r = func_8002CBA4(pictureRecords[idx].resourceId);
+    r = getResourceDiscMask(pictureRecords[idx].resourceId);
     if (r == 1 || r == 3) {
         beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);

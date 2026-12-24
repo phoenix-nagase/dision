@@ -324,7 +324,7 @@ typedef struct {
     int f14;
     int f18[2];
     int f20[2];
-    Unk800BCE54_28 *f28;
+    Unk800BCE54_28 *activeCamera;
     MATRIX f2C;
     MATRIX f4C;
     char pad6C[0xB8 - 0x6C];
@@ -374,12 +374,12 @@ typedef struct {
 } StageEntryOptions;
 /* What the entries of the pointer table sceneObjectSlots point to (ace3's Unk800BCE4C, head only). */
 typedef struct {
-    s32 f0;
+    s32 flags;
     u8 f4;
     u8 f5;
     u16 f6;
-    VECTOR f8;
-    SVECTOR f18;
+    VECTOR position;
+    SVECTOR rotation;
     VECTOR f20;
     SVECTOR f30;
     VECTOR f38;
@@ -387,9 +387,9 @@ typedef struct {
 } Ovl2Obj;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Ovl2Obj, f18) == 0x18, "preview rotation");
+_Static_assert(__builtin_offsetof(Ovl2Obj, rotation) == 0x18, "preview rotation");
 _Static_assert(__builtin_offsetof(Ovl2Obj, f48) == 0x48, "draw list selector");
-_Static_assert(__builtin_offsetof(Ovl2Cam, f28) == 0x28, "camera pointer");
+_Static_assert(__builtin_offsetof(Ovl2Cam, activeCamera) == 0x28, "camera pointer");
 _Static_assert(__builtin_offsetof(Ovl2Cam, camera) == 0xB8, "embedded camera");
 _Static_assert(__builtin_offsetof(Ovl2Cam, f244) == 0x244, "renderer input");
 _Static_assert(__builtin_offsetof(Ovl2Cam, drawX) == 0x294 &&
@@ -751,7 +751,7 @@ typedef struct {
     u8 f3C, f3D, f3E, f3F;
 } Ovl2List;
 
-/* Scratch block as func_80100B94 lays it out. */
+/* Scratch block as advanceAndDrawMenuPathSprites lays it out. */
 typedef struct {
     int f0;
     MATRIX m4;

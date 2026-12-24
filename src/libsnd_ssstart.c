@@ -15,21 +15,19 @@ void SsStart2(void)
     func_8012D718(0);
 }
 
-extern int D_8019470C;
-
-void func_8012D988(void)
+void runChainedSoundTick(void)
 {
     if (soundTickCallbacks[1])
         soundTickCallbacks[1]();
     soundTickCallbacks[0]();
 }
 
-void func_8012D9D4(void)
+void runHalfRateSoundTick(void)
 {
-    if (D_8019470C == 0) {
-        D_8019470C = 1;
+    if (soundTickPhase == 0) {
+        soundTickPhase = 1;
     } else {
-        D_8019470C = 0;
+        soundTickPhase = 0;
         soundTickCallbacks[0]();
     }
 }

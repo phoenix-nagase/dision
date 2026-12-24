@@ -71,7 +71,7 @@ typedef struct {
     s16 radius, scale;
 } FlareLayer;
 
-/* What func_80085C8C, func_80085EAC and func_800860A4 prepare for func_8008591C: a quad's size, offset and
+/* What drawExpandingPointQuad, drawPointStripFrame and drawPulsingPointQuad prepare for setPointQuadVertices: a quad's size, offset and
    centre, and the angle its rotation was last loaded for. */
 typedef struct {
     u_long *f0;
@@ -160,10 +160,10 @@ void func_8008EB58(void);
 void func_8008F1B8(void);
 void func_8008E4F8(void);
 void func_8008F580(void);
-void func_80085A94(Unk80085C8C *, SVECTOR *, s32 *);
-void func_80085C8C(Unk80085C8C *, SVECTOR *, s32 *);
-void func_80085EAC(Unk80085C8C *, SVECTOR *, s32 *);
-void func_800860A4(Unk80085C8C *, SVECTOR *, s32 *);
+void drawPointFlash(Unk80085C8C *, SVECTOR *, s32 *);
+void drawExpandingPointQuad(Unk80085C8C *, SVECTOR *, s32 *);
+void drawPointStripFrame(Unk80085C8C *, SVECTOR *, s32 *);
+void drawPulsingPointQuad(Unk80085C8C *, SVECTOR *, s32 *);
 void func_80089F44(BurstDrawRecord *, BurstDrawWork *);
 void func_8008A61C(BurstDrawRecord *, BurstDrawWork *);
 void drawBurstFan(BurstDrawRecord *, BurstDrawWork *);
@@ -173,7 +173,7 @@ void (*stageEffectDrawers[5])(void) = {
 };
 
 void (*pointEffectDrawers[4])(Unk80085C8C *, SVECTOR *, s32 *) = {
-    func_80085A94, func_80085C8C, func_80085EAC, func_800860A4,
+    drawPointFlash, drawExpandingPointQuad, drawPointStripFrame, drawPulsingPointQuad,
 };
 
 /* Packed RGB0, RGB1 and RGB2 inputs to DPCT. */
@@ -2505,7 +2505,7 @@ u_long *drawProjectedDotField(u_long *ot, u_long *buf)
     return buf;
 }
 
-u_long *func_80084318(u_long *p, int clut, int xy, int wh)
+u_long *appendNoiseSprites(u_long *p, int clut, int xy, int wh)
 {
     int x0, y0, w0, h0;
     int y, h;
@@ -2547,7 +2547,7 @@ u_long *func_80084318(u_long *p, int clut, int xy, int wh)
     return p;
 }
 
-u_long *func_80084474(u_long *ot, u_long *buf, int a2)
+u_long *drawScreenNoise(u_long *ot, u_long *buf, int a2)
 {
     u_long *p;
     u_long *q;
@@ -2567,7 +2567,7 @@ u_long *func_80084474(u_long *ot, u_long *buf, int a2)
     buf[3] = 0;
     gte_ldrgbdir(0x66838383);
     gte_lddp(0x1000 - a2);
-    q = func_80084318(p, 0x46D6, 0xFF88FF60, 0xF00140);
+    q = appendNoiseSprites(p, 0x46D6, 0xFF88FF60, 0xF00140);
     q[1] = 0xE1000220;
     q[0] = 0x03000000;
     q[2] = 0xE2000000;
@@ -2576,7 +2576,7 @@ u_long *func_80084474(u_long *ot, u_long *buf, int a2)
     return q + 4;
 }
 
-u_long *func_80084560(u_long *ot, u_long *buf, s32 arg2)
+u_long *drawScreenNoiseFade(u_long *ot, u_long *buf, s32 arg2)
 {
     int n = arg2 >> 8;
     u_long *p;
@@ -2610,7 +2610,7 @@ u_long *func_80084560(u_long *ot, u_long *buf, s32 arg2)
     t[3] = 0;
     gte_ldrgbdir(0x64838383);
     gte_mtc2z(8);
-    t = func_80084318(q, 0x401D, 0xFF88FF60, 0xF00140);
+    t = appendNoiseSprites(q, 0x401D, 0xFF88FF60, 0xF00140);
     t[1] = 0xE1000220;
     t[0] = 0x03000000;
     t[2] = 0xE2000000;
@@ -2619,7 +2619,7 @@ u_long *func_80084560(u_long *ot, u_long *buf, s32 arg2)
     return t + 4;
 }
 
-u_long *func_800846CC(u_long *ot, u_long *buf, RECT *r, int dp)
+u_long *drawStreamNoiseRect(u_long *ot, u_long *buf, RECT *r, int dp)
 {
     u_long *p;
     u_long *q;
@@ -2633,7 +2633,7 @@ u_long *func_800846CC(u_long *ot, u_long *buf, RECT *r, int dp)
     buf[3] = 0;
     gte_ldrgbdir(0x64838383);
     gte_lddp(dp);
-    q = func_80084318(p, 0x4696, ((int *)r)[0], ((int *)r)[1]);
+    q = appendNoiseSprites(p, 0x4696, ((int *)r)[0], ((int *)r)[1]);
     q[1] = 0xE1000220;
     q[0] = 0x03000000;
     q[2] = 0xE2000000;
@@ -2642,7 +2642,7 @@ u_long *func_800846CC(u_long *ot, u_long *buf, RECT *r, int dp)
     return q + 4;
 }
 
-u_long *func_800847A8(u_long *ot, u_long *buf, RECT *r, int dp)
+u_long *drawStageNoiseRect(u_long *ot, u_long *buf, RECT *r, int dp)
 {
     u_long *p;
     u_long *q;
@@ -2656,7 +2656,7 @@ u_long *func_800847A8(u_long *ot, u_long *buf, RECT *r, int dp)
     buf[3] = 0;
     gte_ldrgbdir(0x64838383);
     gte_lddp(0x1000 - dp);
-    q = func_80084318(p, 0x46D6, ((int *)r)[0], ((int *)r)[1]);
+    q = appendNoiseSprites(p, 0x46D6, ((int *)r)[0], ((int *)r)[1]);
     q[1] = 0xE1000220;
     q[0] = 0x03000000;
     q[2] = 0xE2000000;
@@ -2665,7 +2665,7 @@ u_long *func_800847A8(u_long *ot, u_long *buf, RECT *r, int dp)
     return q + 4;
 }
 
-int func_8008488C(int a0, int a1, int a2)
+int drawGreenScreenNoise(int a0, int a1, int a2)
 {
     u_long *buf = (u_long *)a1;
     u_long *p;
@@ -2686,7 +2686,7 @@ int func_8008488C(int a0, int a1, int a2)
     buf[3] = 0;
     gte_ldrgbdir(0x66008300);
     gte_lddp(0x1000 - a2);
-    q = func_80084318(p, 0x46D6, 0xFF88FF60, 0xF00140);
+    q = appendNoiseSprites(p, 0x46D6, 0xFF88FF60, 0xF00140);
     q[1] = 0xE1000220;
     q[0] = 0x03000000;
     q[2] = 0xE2000000;
@@ -2695,7 +2695,7 @@ int func_8008488C(int a0, int a1, int a2)
     return (int)(q + 4);
 }
 
-void func_80084978(int *base, int n)
+void compressOrderingTableLinks(int *base, int n)
 {
     int v1;
     int a3;
@@ -2746,7 +2746,7 @@ void resetEffectPools(void)
     stageEffects->strike.active = 0;
 }
 
-void func_80084A6C(void)
+void initStageEffects(void)
 {
     s16 a0;
     u16 a1;
@@ -2810,7 +2810,7 @@ void initEffectNoise(StageEffects *p)
     }
 }
 
-void func_80084D04(void *p, s32 n)
+void updateParticlePool(void *p, s32 n)
 {
     s32 *mask = p;
     Unk800BCF90_1098 *base;
@@ -2911,28 +2911,28 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_80084F6C);
 
-void func_800850D8(void)
+void updateStageEffects(void)
 {
     Unk800BCE4C *e;
 
     if (stageScene->f0 & 2) {
         e = *sceneObjectSlots;
-        emitSpeedBasedSurfaceTrail(&e->f8, (VECTOR *)&e->f38, -D_800BCEB0->f4);
+        emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -D_800BCEB0->f4);
         if ((*sceneObjectSlots)->f4E > 0)
             func_80084F6C(gameDisplayState->f38C, gameDisplayState->f38E);
     }
     if (gameDisplayState->f38C == 0x2A) {
         e = *sceneObjectSlots;
         if (e->f4E > 0)
-            trySpawnZeroGravityParticle(&e->f8, (VECTOR *)&e->f38);
+            trySpawnZeroGravityParticle(&e->position, (VECTOR *)&e->velocity);
     }
     func_80089D70(&stageEffects->f36C4);
-    func_80084D04(&stageEffects->f600, 3);
-    func_80084D04(stageEffects->particleMasks, 10);
+    updateParticlePool(&stageEffects->f600, 3);
+    updateParticlePool(stageEffects->particleMasks, 10);
     func_80089ED8(&stageEffects->f33C0);
     func_80090148(stageEffects->f3948);
     func_80091654((u16 *)&stageEffects->lineMasks);
-    func_800928F4(&stageEffects->strike);
+    stepTerrainStrikeEffect(&stageEffects->strike);
 }
 
 struct Unk8008BA8C_e;
@@ -2940,7 +2940,7 @@ struct Unk8008B310;
 struct Unk800854B8;
 struct Unk8008700C;
 
-u_long *func_80085204(u_long *arg0, u_long *arg1)
+u_long *drawStageEffects(u_long *arg0, u_long *arg1)
 {
     /* The scratchpad header the effect routines share: the ordering table,
      * the packet cursor, the viewer's position and angles. */
@@ -2959,7 +2959,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     extern void func_8008BA8C(struct Unk8008BA8C_e *, s32, s32);
     extern void func_8008B310(struct Unk8008B310 *, s32);
     extern void func_8008D9F4(void);
-    extern void func_800854B8(struct Unk800854B8 *);
+    extern void drawActivePointEffects(struct Unk800854B8 *);
     extern void drawActiveParticles(struct Unk8008700C *);
     extern void func_8008B048(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
@@ -2968,14 +2968,14 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
 
     sp->f0 = arg0;
     sp->f4 = arg1;
-    sp->f8 = g->f28->f4;
-    sp->fC = g->f28->f8;
-    sp->f10 = g->f28->fC;
-    sp->f14 = g->f28->f14;
-    sp->f16 = g->f28->f16;
-    sp->f18 = g->f28->f18;
-    sp->f1A = g->f28->f24;
-    if ((g->f28->f50 & 0x870) || (gameDisplayState->f0 & 0x20000000)) {
+    sp->f8 = g->activeCamera->f4;
+    sp->fC = g->activeCamera->f8;
+    sp->f10 = g->activeCamera->fC;
+    sp->f14 = g->activeCamera->f14;
+    sp->f16 = g->activeCamera->f16;
+    sp->f18 = g->activeCamera->f18;
+    sp->f1A = g->activeCamera->f24;
+    if ((g->activeCamera->f50 & 0x870) || (gameDisplayState->f0 & 0x20000000)) {
         stageEffects->f5C8 |= 1;
     }
     v = *(s16 *)((char *)stageScene->f244.f0 + 0x6C);
@@ -2985,7 +2985,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
         func_8008BA8C((struct Unk8008BA8C_e *)e, v, -D_800BCEB0->f4);
         v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
         if (v != 0) {
-            if (gameDisplayState->f38E == 0x19 && stageScene->f28->f50 == 2) {
+            if (gameDisplayState->f38E == 0x19 && stageScene->activeCamera->f50 == 2) {
                 *e |= 4;
             } else {
                 func_8008B310((struct Unk8008B310 *)e, v);
@@ -3001,18 +3001,18 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
             stageEffectDrawers[v - 1]();
         }
     }
-    func_800854B8((struct Unk800854B8 *)&stageEffects->f600);
+    drawActivePointEffects((struct Unk800854B8 *)&stageEffects->f600);
     drawActiveParticles((struct Unk8008700C *)stageEffects->particleMasks);
     func_8008B048((u32 *)&stageEffects->f33C0);
     func_8009044C((struct Unk8009044C *)&stageEffects->f3948);
-    func_80092850((u16 *)&stageEffects->lineMasks);
-    if (gameDisplayState->f3A5 != 0 || (stageScene->f28->f50 & 0x200)) {
+    drawActiveLineEffects((u16 *)&stageEffects->lineMasks);
+    if (gameDisplayState->f3A5 != 0 || (stageScene->activeCamera->f50 & 0x200)) {
         func_8008FFAC((int *)sp);
     }
     return sp->f4;
 }
 
-/* One point of func_800854B8's input. */
+/* One point of drawActivePointEffects's input. */
 typedef struct {
     s16 f0;
     char pad2[2];
@@ -3024,7 +3024,7 @@ typedef struct {
     u16 f1A;
 } Unk800854B8_pt;
 
-/* func_800854B8's input: a mask of live points for each group. */
+/* drawActivePointEffects's input: a mask of live points for each group. */
 typedef struct Unk800854B8 {
     u32 f0[3];
     Unk800854B8_pt fC[3][0x20];
@@ -3037,7 +3037,7 @@ typedef struct {
     s16 size;
 } Unk800854B8_out;
 
-/* func_800854B8's work area on the scratchpad. */
+/* drawActivePointEffects's work area on the scratchpad. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -3053,7 +3053,7 @@ typedef struct {
     Unk800854B8_out f64[1];
 } Unk800854B8_1C;
 
-/* The scratchpad as func_800854B8 uses it. */
+/* The scratchpad as drawActivePointEffects uses it. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -3065,7 +3065,7 @@ typedef struct {
     u16 f1A;
 } Unk800854B8_sp;
 
-void func_800854B8(Unk800854B8 *a0)
+void drawActivePointEffects(Unk800854B8 *a0)
 {
     Unk800854B8_sp *sp;
     Unk800854B8_1C *work;
@@ -3182,7 +3182,7 @@ void func_800854B8(Unk800854B8 *a0)
     gte_SetRotMatrix(&work->f38);
 }
 
-void func_8008591C(Unk80085C8C *a0, POLY_FT4 *a1)
+void setPointQuadVertices(Unk80085C8C *a0, POLY_FT4 *a1)
 {
     int x;
     int y;
@@ -3247,7 +3247,7 @@ void func_8008591C(Unk80085C8C *a0, POLY_FT4 *a1)
     a1->y3 = y + q;
 }
 
-void func_80085A94(Unk80085C8C *c, SVECTOR *a, int *frame)
+void drawPointFlash(Unk80085C8C *c, SVECTOR *a, int *frame)
 {
     int v = *frame;
     POLY_FT4 *p = c->f4;
@@ -3267,7 +3267,7 @@ void func_80085A94(Unk80085C8C *c, SVECTOR *a, int *frame)
     c->f14 = scale;
     if (scale < 8)
         c->f10 = 0;
-    func_8008591C(c, p);
+    setPointQuadVertices(c, p);
     scale = scale < 17;
     /* Four columns of 64-pixel cells, halved for small quads. */
     d = (v & 3) * 64;
@@ -3301,7 +3301,7 @@ void func_80085A94(Unk80085C8C *c, SVECTOR *a, int *frame)
     }
 }
 
-void func_80085C8C(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
+void drawExpandingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
 {
     POLY_FT4 *prim;
     int n;
@@ -3367,10 +3367,10 @@ void func_80085C8C(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     n = *(s32 *)a1;
     *(s32 *)&a0->f18 = 0;
     *(s32 *)&a0->f1C = n;
-    func_8008591C(a0, prim);
+    setPointQuadVertices(a0, prim);
 }
 
-void func_80085EAC(Unk80085C8C *s, SVECTOR *t, int *a2)
+void drawPointStripFrame(Unk80085C8C *s, SVECTOR *t, int *a2)
 {
     int v, mode, h;
     int scaled;
@@ -3420,10 +3420,10 @@ void func_80085EAC(Unk80085C8C *s, SVECTOR *t, int *a2)
     s->f18 = 0;
     s->f1A = (((v >> 3) - v) >> 1);
     *(int *)&s->f1C = *(int *)t;
-    func_8008591C(s, p);
+    setPointQuadVertices(s, p);
 }
 
-void func_800860A4(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
+void drawPulsingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
 {
     POLY_FT4 *prim;
     int n;
@@ -3492,7 +3492,7 @@ void func_800860A4(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     }
     prim->u1 = prim->u3 = x;
     gte_strgbo(prim, 4);
-    func_8008591C(a0, prim);
+    setPointQuadVertices(a0, prim);
     *(u_long *)prim = a0->f0[a1->vz] | 0x09000000;
     a0->f0[a1->vz] = (u_long)prim << 8 >> 8;
     a0->f4 = prim + 1;
@@ -3511,7 +3511,7 @@ typedef struct {
     s16 f1A;
 } Unk8008700C_e;
 
-/* The scratchpad header as func_80086A0C reads it. */
+/* The scratchpad header as drawParticleDotCluster reads it. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -3522,7 +3522,7 @@ typedef struct {
     u16 f1A;
 } Unk80086A0C_sp;
 
-/* func_80086A0C's work area. */
+/* drawParticleDotCluster's work area. */
 typedef struct {
     MATRIX f0;
     MATRIX f20;
@@ -3554,7 +3554,7 @@ void composeGteRotation(MATRIX *);
 #define P_MID(a) (((a) << 11) >> 21)
 #define P_HI(a) ((a) >> 21)
 
-void func_80086320(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
+void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
 {
     Unk80086A0C_sp *sp = (Unk80086A0C_sp *)arg1;
     Unk80086A0C_w *w = (Unk80086A0C_w *)arg2;
@@ -3767,7 +3767,7 @@ void composeGteRotation(MATRIX *m)
     gte_ctc2(r22, 4);
 }
 
-void func_80086A0C(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
+void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
 {
     Unk80086A0C_sp *sp = (Unk80086A0C_sp *)arg1;
     Unk80086A0C_w *w = (Unk80086A0C_w *)arg2;
@@ -3984,8 +3984,8 @@ typedef struct Unk8008700C {
     Unk8008700C_e f28[10][32];
 } Unk8008700C;
 
-void func_80086320(Unk8008700C_e *, void *, MATRIX *);
-void func_80086A0C(Unk8008700C_e *, void *, MATRIX *);
+void drawParticleShard(Unk8008700C_e *, void *, MATRIX *);
+void drawParticleDotCluster(Unk8008700C_e *, void *, MATRIX *);
 
 void drawActiveParticles(Unk8008700C *a0)
 {
@@ -4004,9 +4004,9 @@ void drawActiveParticles(Unk8008700C *a0)
             do {
                 if (mask & 1) {
                     if (e->f18 == 0)
-                        func_80086320(e, sp, m);
+                        drawParticleShard(e, sp, m);
                     else
-                        func_80086A0C(e, sp, m);
+                        drawParticleDotCluster(e, sp, m);
                 }
                 e++;
                 mask >>= 1;
@@ -4487,7 +4487,7 @@ void updateExplosionScreenFlash(int a0, Unk800BCF90_36C4 *a1)
     if (t < 0x100) {
         a1->f0 = a1->f2;
     } else {
-        stageScene->f14 = func_80093C90(stageScene->f10 + 2, stageScene->f14, t);
+        stageScene->f14 = drawRedScreenFlash(stageScene->f10 + 2, stageScene->f14, t);
         stageEffects->f5C8 = 1;
     }
 }
@@ -7565,9 +7565,9 @@ void func_8008E038(void)
 
     work = (Unk8008E038_1C *)0x1F80001C;
     sp = (Unk8008E038_sp *)0x1F800000;
-    x = stageScene->f28->delta.pos.vx;
-    y = stageScene->f28->delta.pos.vy;
-    z = stageScene->f28->delta.pos.vz;
+    x = stageScene->activeCamera->delta.pos.vx;
+    y = stageScene->activeCamera->delta.pos.vy;
+    z = stageScene->activeCamera->delta.pos.vz;
     x >>= 7;
     y >>= 7;
     z >>= 7;
@@ -7808,15 +7808,15 @@ void func_8008E4F8(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - (u16)stageScene->f28->delta.rot.vx;
-    work->f20.vy = sp->f16 - (u16)stageScene->f28->delta.rot.vy;
-    work->f20.vz = sp->f18 - (u16)stageScene->f28->delta.rot.vz;
+    work->f20.vx = sp->f14 - (u16)stageScene->activeCamera->delta.rot.vx;
+    work->f20.vy = sp->f16 - (u16)stageScene->activeCamera->delta.rot.vy;
+    work->f20.vz = sp->f18 - (u16)stageScene->activeCamera->delta.rot.vz;
     m = &work->f40;
     buildTransposedYxzRotationQ12(&work->f20, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = stageScene->f28->delta.pos.vx >> 9;
-    work->f20.vy = stageScene->f28->delta.pos.vy >> 9;
-    work->f20.vz = stageScene->f28->delta.pos.vz >> 9;
+    work->f20.vx = stageScene->activeCamera->delta.pos.vx >> 9;
+    work->f20.vy = stageScene->activeCamera->delta.pos.vy >> 9;
+    work->f20.vz = stageScene->activeCamera->delta.pos.vz >> 9;
     gte_lwc2o(work, 0, 0x20);
     gte_lwc2o(work, 1, 0x24);
     gte_rtv0();
@@ -7986,15 +7986,15 @@ void func_8008EB58(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - (u16)stageScene->f28->delta.rot.vx;
-    work->f20.vy = sp->f16 - (u16)stageScene->f28->delta.rot.vy;
-    work->f20.vz = sp->f18 - (u16)stageScene->f28->delta.rot.vz;
+    work->f20.vx = sp->f14 - (u16)stageScene->activeCamera->delta.rot.vx;
+    work->f20.vy = sp->f16 - (u16)stageScene->activeCamera->delta.rot.vy;
+    work->f20.vz = sp->f18 - (u16)stageScene->activeCamera->delta.rot.vz;
     m = &work->f40;
     buildTransposedYxzRotationQ12(&work->f20, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = stageScene->f28->delta.pos.vx >> 8;
-    work->f20.vy = stageScene->f28->delta.pos.vy >> 8;
-    u = stageScene->f28->delta.pos.vz; /* read here: a load between the two vy stores keeps the first one */
+    work->f20.vx = stageScene->activeCamera->delta.pos.vx >> 8;
+    work->f20.vy = stageScene->activeCamera->delta.pos.vy >> 8;
+    u = stageScene->activeCamera->delta.pos.vz; /* read here: a load between the two vy stores keeps the first one */
     work->f20.vy -= 0x80;
     work->f20.vz = u >> 8;
     gte_lwc2o(work, 0, 0x20);
@@ -8604,7 +8604,7 @@ void func_8008FFAC(int *arg)
     if (f & 6) {
         ((int *)stageEffects)[0x172] |= 1;
         if (f & 2)
-            p[1] = func_8008488C(p[0], p[1], 0x400);
+            p[1] = drawGreenScreenNoise(p[0], p[1], 0x400);
     }
 }
 
@@ -8650,7 +8650,7 @@ void func_80090148(s32 *p)
         return;
 
     x = (x - 1) << 6;
-    y = (stageScene->f28->f50 == 1);
+    y = (stageScene->activeCamera->f50 == 1);
 
     if ((gameDisplayState->input.buttons & 0x800) == 0) {
         x += 0x100;
@@ -8659,5 +8659,5 @@ void func_80090148(s32 *p)
     }
 
     q = *sceneObjectSlots;
-    emitTerrainClippedForwardLine(&q->f8, &q->f18, x, y);
+    emitTerrainClippedForwardLine(&q->position, &q->rotation, x, y);
 }

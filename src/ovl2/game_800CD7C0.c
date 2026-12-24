@@ -529,7 +529,7 @@ void stepMenuChoice(void)
         setMenuRamp(1, 3, -1, -1);
         setMenuRamp(2, 3, -1, -1);
         if (OVL2_GS->f7E == 0)
-            func_80100994();
+            retractMenuPathSprites();
         if (OVL2_GS->f7E == 3) {
             setResidentArenaCursor(OVL2_GS->f108);
             OVL2_GS->f1C6 = 10;

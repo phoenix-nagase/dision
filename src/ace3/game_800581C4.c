@@ -60,7 +60,7 @@ int func_800581C4(void)
         return gameDisplayState->f3A0 | 0x60000000;
     }
     if (D_800BCD8C->f4 != 0) {
-        D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);
+        D_800BD044->cursor = updateAndDrawInputSprites(D_800BD044->activeOt, D_800BD044->cursor);
     }
     DrawOTag(&D_800BD044->activeOt[1]);
     return 0;
@@ -125,7 +125,7 @@ s32 func_800582F8(void)
                     D_800BD054->fA0 = 1;
                 if (D_800BD054->fA0) {
                     if (D_800BCDA0->showInput)
-                        func_8002CC44(0xFF, 0, 0);
+                        setInputSpriteLayout(0xFF, 0, 0);
                     streamDisplay->state = 3;
                 }
             }
@@ -441,7 +441,7 @@ s32 func_80058938(Unk800BD054 *p)
 extern RECT streamFadeRect[];
 u32 *drawStreamEntry(Unk800BD054 *, u32 *, u32 *);
 u32 *func_8005A2C4(u32 *, u32 *);
-u_long *func_800846CC(u_long *, u_long *, RECT *, int);
+u_long *drawStreamNoiseRect(u_long *, u_long *, RECT *, int);
 
 int tickStreamDisplay(int unused)
 {
@@ -483,7 +483,7 @@ int tickStreamDisplay(int unused)
             }
             if (shade < 0)
                 shade = 0;
-            streamDisplay->cursor = func_800846CC(streamDisplay->curOt + 3, streamDisplay->cursor, &rect, shade);
+            streamDisplay->cursor = drawStreamNoiseRect(streamDisplay->curOt + 3, streamDisplay->cursor, &rect, shade);
         }
         streamDisplay->cursor = (u_long *)func_8005A2C4((u32 *)streamDisplay->cursor, (u32 *)streamDisplay->curOt);
     }
@@ -1163,7 +1163,7 @@ void func_8005AE8C(void)
         D_800BCDA0->showInput = 0;
     }
     if (D_800BCDA0->showInput != 0) {
-        func_8002CC44(10, 0, 0);
+        setInputSpriteLayout(10, 0, 0);
     }
     if (gameDisplayState->f3AC != 0 && (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B)) {
         D_800BCE48->f14 = 2;
@@ -1192,7 +1192,7 @@ void func_8005B124(void)
             requestSceneChange(0x80000, stageScene->f8);
         } else {
             if (D_800BCDA0->showInput != 0) {
-                streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
+                streamDisplay->cursor = updateAndDrawInputSprites(streamDisplay->curOt, streamDisplay->cursor);
             }
             DrawOTag(streamDisplay->curOt + 4);
         }
@@ -1221,7 +1221,7 @@ void restoreStreamScreen(void)
     LoadImage(&streamRestoreRect, streamDisplay->strip);
     LoadImage(&streamTextureRect, streamDisplay->texture);
     if (D_800BCDA0->showInput != 0) {
-        func_8002CC44(0xFF, 0, 0);
+        setInputSpriteLayout(0xFF, 0, 0);
     }
     dispatchNextMissionScene();
 }
@@ -1264,7 +1264,7 @@ int func_8005B308(void)
         D_800BCDA0->showInput = 0;
     }
     if (D_800BCDA0->showInput != 0) {
-        func_8002CC44(10, 0, 0);
+        setInputSpriteLayout(10, 0, 0);
     }
     return 0x4000000;
 }
@@ -1284,7 +1284,7 @@ int tickMenuStream(void)
         return gameDisplayState->f3A0 | 0x60000000;
     }
     if (D_800BCDA0->showInput != 0)
-        streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
+        streamDisplay->cursor = updateAndDrawInputSprites(streamDisplay->curOt, streamDisplay->cursor);
     DrawOTag(streamDisplay->curOt + 4);
     return 0;
 }
@@ -1301,7 +1301,7 @@ int restoreMenuStreamStrip(void)
     ClearImage(&rect, 0, 0, 0);
     LoadImage(&menuStreamRestoreRect, streamDisplay->strip);
     if (D_800BCDA0->showInput != 0) {
-        func_8002CC44(0xFF, 0, 0);
+        setInputSpriteLayout(0xFF, 0, 0);
     }
     return 1;
 }
@@ -1444,7 +1444,7 @@ void func_8005B654(void)
     }
     gameDisplayState->f0 |= 0x10000000;
     func_80030464();
-    func_8002CC44(0, 0, 0);
+    setInputSpriteLayout(0, 0, 0);
     if (flags & 0x300) {
         entry = &targetSites[flags & 0xFF];
         pose.f0.vx = entry->f0.vx;
@@ -1486,10 +1486,10 @@ void func_8005B654(void)
         pose.f10.vz = 0;
     } else {
         if (!savedPoseUses) {
-            pose.f0 = sceneObjectSlots[0]->f8;
+            pose.f0 = sceneObjectSlots[0]->position;
             pose.f0.vy = -0x2710000;
             pose.f10.vx = 0;
-            pose.f10.vy = sceneObjectSlots[0]->f18.vy;
+            pose.f10.vy = sceneObjectSlots[0]->rotation.vy;
             pose.f10.vz = 0;
             savedPose = pose;
         } else {
@@ -1510,7 +1510,7 @@ void func_8005BC64(void)
     s32 id;
     if (D_800BCEB4->dispatchCount == 1 && (pad & 0x6000)) {
         if (*(s32 *)&stageScene->fC < 0x10) {
-            stageScene->f14 = func_80084560((u_long *)((char *)stageScene->f10 + 8), stageScene->f14, 0x1000 - (*(s32 *)&stageScene->fC << 8));
+            stageScene->f14 = drawScreenNoiseFade((u_long *)((char *)stageScene->f10 + 8), stageScene->f14, 0x1000 - (*(s32 *)&stageScene->fC << 8));
         }
     }
     if (*(s32 *)&stageScene->fC > 0x3C) {

@@ -16,5 +16,6 @@ typedef struct {
 extern TickMode soundTickMode;
 extern InterruptHandler soundTickCallbacks[2];
 extern TickFlags soundTickFlags;
+extern int soundTickPhase;
 
 #endif

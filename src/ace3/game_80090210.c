@@ -105,7 +105,7 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
     gte_ReadRotMatrix(save);
     gte_ReadRotMatrix_tr(save);
     m = (MATRIX *)(arg2 + 0x70);
-    buildYxzRotationQ12(&sceneObjectSlots[0]->f18, m);
+    buildYxzRotationQ12(&sceneObjectSlots[0]->rotation, m);
     gte_SetRotMatrix(m);
     gte_mtc2(0xFF9C0000, 0);
     gte_mtc2(0xF38, 1);
@@ -213,7 +213,7 @@ void func_8009044C(Unk8009044C *arg0)
     r->f0 = a;
     r->f4 = b;
     sp = (Unk1F800000_962B8 *)0x1F800000;
-    if (stageScene->f28->f50 != 1)
+    if (stageScene->activeCamera->f50 != 1)
     {
         func_80090210(b, a, (char *)0x1F80001C);
     }
@@ -221,11 +221,11 @@ void func_8009044C(Unk8009044C *arg0)
     {
         return;
     }
-    if (stageScene->f28->f50 != 1)
+    if (stageScene->activeCamera->f50 != 1)
     {
         return;
     }
-    if (stageScene->f28->f0 & 0x200)
+    if (stageScene->activeCamera->f0 & 0x200)
     {
         return;
     }
@@ -446,7 +446,7 @@ u_long *func_80090A74(Unk80090A74 *a0, u_long *ot, u_long *prim)
     }
     gte_ldfc0();
     gte_ldrgbdir(0x52000000);
-    lim = (s16)stageScene->f28->f24 >> 2;
+    lim = (s16)stageScene->activeCamera->f24 >> 2;
     do
     {
         if (s != 0 && lim < (z = a0->f8))
@@ -515,7 +515,7 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)stageScene->f28->f24;
+    lim = (s16)stageScene->activeCamera->f24;
     k = lim << 1;
     lim >>= 2;
     for (;;)
@@ -615,7 +615,7 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)stageScene->f28->f24;
+    lim = (s16)stageScene->activeCamera->f24;
     k = lim * 3;
     lim >>= 2;
     for (;;)
@@ -723,7 +723,7 @@ u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, u_long *a2)
         return a2;
     }
     prim = (POLY_FT4 *)a2;
-    lim = (s16)stageScene->f28->f24;
+    lim = (s16)stageScene->activeCamera->f24;
     k = lim * 20;
     lim >>= 1;
     gte_ldrgbdir(0x2E838383);
@@ -795,7 +795,7 @@ u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)stageScene->f28->f24;
+    lim = (s16)stageScene->activeCamera->f24;
     k = lim * 6;
     lim >>= 2;
     for (;;)
@@ -1588,7 +1588,7 @@ void func_8009236C(void *view, void *work, void *slot)
 #undef EFFECT_WORK
 #undef EFFECT_VIEW
 
-void func_80092850(u16 *a0)
+void drawActiveLineEffects(u16 *a0)
 {
     u32 m;
     LineEffect *p;
@@ -1614,7 +1614,7 @@ void func_80092850(u16 *a0)
     }
 }
 
-void func_800928F4(TerrainStrike *a0)
+void stepTerrainStrikeEffect(TerrainStrike *a0)
 {
     Unk800BCF90_1098 *e;
     RECT *r;
@@ -1649,7 +1649,7 @@ void func_800928F4(TerrainStrike *a0)
             r->y = -120;
             r->w = 0x140;
             r->h = 0xF0;
-            stageScene->f14 = func_80093B2C(stageScene->f10 + 2, stageScene->f14, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
+            stageScene->f14 = drawSignedFadeRect(stageScene->f10 + 2, stageScene->f14, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
         }
         if (t == 9)
         {
@@ -1670,12 +1670,12 @@ void func_800928F4(TerrainStrike *a0)
         if (t >= 0x10)
         {
             s = (0x30 - t) << 5;
-            stageScene->f14 = func_80084474(stageScene->f10 + 2, stageScene->f14, s + (rand() & 0x1FF));
+            stageScene->f14 = drawScreenNoise(stageScene->f10 + 2, stageScene->f14, s + (rand() & 0x1FF));
         }
     }
 }
 
-void func_80092AB8(void)
+void clearMovieFrameEffects(void)
 {
     int i;
 
@@ -1689,7 +1689,7 @@ void func_80092AB8(void)
     stageEffects->strike.active = 0;
 }
 
-Unk800BCF90_60C *func_80092B04(void)
+Unk800BCF90_60C *reserveMovieFramePoint(void)
 {
     int i;
     int bit;
@@ -1718,7 +1718,7 @@ Unk800BCF90_60C *func_80092B04(void)
     return 0;
 }
 
-void func_80092B80(void *arg)
+void emitShortMoviePoint(void *arg)
 {
     Unk80093324 *p;
     Unk800BCF90_1098 *e;
@@ -1771,7 +1771,7 @@ void func_80092B80(void *arg)
     }
 }
 
-void func_80092D90(Unk80093324 *a0)
+void emitDelayedMoviePoint(Unk80093324 *a0)
 {
     Unk800BCF90_1098 *e;
     Unk800BCF90_1098 *e2;
@@ -1840,7 +1840,7 @@ void func_80092D90(Unk80093324 *a0)
     }
 }
 
-void func_80093040(Unk8009351C *a0)
+void emitRisingMoviePoint(Unk8009351C *a0)
 {
     Unk800BCF90_60C *e;
     int s;
@@ -1865,7 +1865,7 @@ void func_80093040(Unk8009351C *a0)
     }
 }
 
-void func_8009319C(Unk80093324 *a0)
+void emitMovingMoviePoint(Unk80093324 *a0)
 {
     Unk800BCF90_1098 *e;
     int t;
@@ -1902,7 +1902,7 @@ void func_8009319C(Unk80093324 *a0)
     }
 }
 
-void func_80093324(Unk80093324 *a0, int a1)
+void emitTrailingMovieParticle(Unk80093324 *a0, int a1)
 {
     Unk800BCF90_1098 *e;
     int x;
@@ -1945,7 +1945,7 @@ void func_80093324(Unk80093324 *a0, int a1)
     }
 }
 
-void func_80093484(Unk8009351C *a0, int a1)
+void emitMovieBurst(Unk8009351C *a0, int a1)
 {
     Unk800BCF90_33C0 *e;
     Unk8009351C *s;
@@ -1980,13 +1980,13 @@ void func_80093484(Unk8009351C *a0, int a1)
     }
 }
 
-void func_8009351C(Unk8009351C *a0, int a1)
+void emitMovieFramePoint(Unk8009351C *a0, int a1)
 {
     Unk800BCF90_60C *e;
     int x;
     int y;
 
-    e = func_80092B04();
+    e = reserveMovieFramePoint();
     if (e != 0)
     {
         x = a0->fC;
@@ -2011,7 +2011,7 @@ void func_8009351C(Unk8009351C *a0, int a1)
     }
 }
 
-void func_800935AC(Unk80093324 *a0, int n, int kind)
+void emitSeededMoviePoints(Unk80093324 *a0, int n, int kind)
 {
     Unk800BCF90_60C *e;
     int i;
@@ -2057,7 +2057,7 @@ void func_800935AC(Unk80093324 *a0, int n, int kind)
                 rand();
                 continue;
             }
-            e = func_80092B04();
+            e = reserveMovieFramePoint();
             if (e != 0)
             {
                 e->f0 = age | (rnd << 16);
@@ -2096,7 +2096,7 @@ void func_800935AC(Unk80093324 *a0, int n, int kind)
     }
 }
 
-void func_800937D8(Unk80093324 *a0, int n)
+void emitScatteredMovieParticles(Unk80093324 *a0, int n)
 {
     Unk800BCF90_1098 *e;
     int i;
@@ -2144,7 +2144,7 @@ void func_800937D8(Unk80093324 *a0, int n)
 }
 
 /* Kind 3 stores the two widths in the low bytes of the first point. */
-void func_80093944(void *arg)
+void emitMovieLineEffect(void *arg)
 {
     Unk80093944 *a0 = arg;
     LineEffect *e;
@@ -2227,7 +2227,7 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
     return prim + 13;
 }
 
-u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3)
+u_long *drawSignedFadeRect(u_long *ot, u_long *prim, u_long *a2, int a3)
 {
     int mode;
     u_long y;
@@ -2257,7 +2257,7 @@ u_long *func_80093B2C(u_long *ot, u_long *prim, u_long *a2, int a3)
     return prim + 5;
 }
 
-u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3)
+u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3)
 {
     u_long *p;
     s32 *r;
@@ -2275,7 +2275,7 @@ u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3)
         a3 = -a3;
     }
     stageEffects->f5C8 = 1;
-    prim = func_80093B2C(ot, prim, (u_long *)0x1F800000, a3);
+    prim = drawSignedFadeRect(ot, prim, (u_long *)0x1F800000, a3);
     p = prim;
     prim += 2;
     p[0] = 0x01000000;
@@ -2284,7 +2284,7 @@ u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3)
     return prim;
 }
 
-u_long *func_80093C90(u_long *ot, u_long *prim, int a2)
+u_long *drawRedScreenFlash(u_long *ot, u_long *prim, int a2)
 {
     u_long *p;
 
@@ -2308,7 +2308,7 @@ u_long *func_80093C90(u_long *ot, u_long *prim, int a2)
     return prim;
 }
 
-void func_80093D1C(int x, int y, int z, int flag)
+void emitMoviePulseParticles(int x, int y, int z, int flag)
 {
     Unk800BCF90_1098 *e;
 
@@ -2368,7 +2368,7 @@ void func_80093D1C(int x, int y, int z, int flag)
     }
 }
 
-void func_80093FC0(int t)
+void stepRedMoviePulse(int t)
 {
     int a;
     int k;
@@ -2391,7 +2391,7 @@ void func_80093FC0(int t)
         {
             a = (a >> 1) + 0x800;
         }
-        stageScene->f14 = func_80093C90(stageScene->f10 + 2, stageScene->f14, 0x1000 - a);
+        stageScene->f14 = drawRedScreenFlash(stageScene->f10 + 2, stageScene->f14, 0x1000 - a);
         stageEffects->f5C8 = 1;
         if (t < 0x187)
         {
@@ -2429,13 +2429,13 @@ void func_80093FC0(int t)
                     y = (k * 800 / 4096 - 2500) << 12;
                     z = (k * 7000 / 4096 + 63000) << 12;
                 }
-                func_80093D1C(x, y, z, t >> 1);
+                emitMoviePulseParticles(x, y, z, t >> 1);
             }
         }
     }
 }
 
-void func_8009423C(int a0)
+void schedulePositionEffectGroup(int a0)
 {
     Unk800BCF90_36C4 *e;
     EffectPosition *tbl;
@@ -2487,7 +2487,7 @@ void func_80094380(int a0)
 {
     if (a0 == 500)
     {
-        func_8009423C(0);
+        schedulePositionEffectGroup(0);
     }
 }
 
@@ -2609,13 +2609,13 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 
 void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
-    a0->f8 = stageScene->f28->f4 >> 12;
-    a0->fC = stageScene->f28->f8 >> 12;
-    a0->f10 = stageScene->f28->fC >> 12;
-    a0->f14 = stageScene->f28->f14;
-    a0->f16 = stageScene->f28->f16;
-    a0->f18 = stageScene->f28->f18;
-    a0->f1A = stageScene->f28->f24;
+    a0->f8 = stageScene->activeCamera->f4 >> 12;
+    a0->fC = stageScene->activeCamera->f8 >> 12;
+    a0->f10 = stageScene->activeCamera->fC >> 12;
+    a0->f14 = stageScene->activeCamera->f14;
+    a0->f16 = stageScene->activeCamera->f16;
+    a0->f18 = stageScene->activeCamera->f18;
+    a0->f1A = stageScene->activeCamera->f24;
     *(s32 *)&a1->f0.vx = (u16)a0->f14;
     a1->f0.vz = a0->f18;
     buildTransposedYxzRotationQ12(&a1->f0, &a1->f8);
@@ -2783,7 +2783,7 @@ int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
     else if (a1->f16C != 0)
     {
-        a1->f110 = (stageScene->f28->f28 + stageScene->f28->f2A) >> 1;
+        a1->f110 = (stageScene->activeCamera->f28 + stageScene->activeCamera->f2A) >> 1;
         if (a1->f110 < 0x3400)
         {
             PT(4, 0) >>= 1;
@@ -3542,12 +3542,12 @@ void func_80095FA0(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     {
         a1->gradient[4] |= 0x01000000;
     }
-    h = stageScene->f28->f2A;
+    h = stageScene->activeCamera->f2A;
     if (h > 0x6800)
     {
         h = 0x6800;
     }
-    w = stageScene->f28->f28;
+    w = stageScene->activeCamera->f28;
     if (w < 0x3E8)
     {
         w = 0x3E8;
@@ -4778,10 +4778,10 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     *(s32 *)(q + 3) = 0x00F00140;
     q[1] = 0x60000000;
     sp->f4 = prim + 6;
-    sp->f14 = stageScene->f28->f14;
-    sp->f16 = stageScene->f28->f16;
-    sp->f18 = stageScene->f28->f18;
-    sp->f1A = stageScene->f28->f24;
+    sp->f14 = stageScene->activeCamera->f14;
+    sp->f16 = stageScene->activeCamera->f16;
+    sp->f18 = stageScene->activeCamera->f18;
+    sp->f1A = stageScene->activeCamera->f24;
     func_80095CB8((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
@@ -4810,7 +4810,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     return prim;
 }
 
-void func_80084978(int *base, int n);
+void compressOrderingTableLinks(int *base, int n);
 u_long *func_8008FAA8(u_long *ot, u_long *buf, u_long *a2, int a3);
 void func_80098414(Unk1F800000_962B8 *sp, s32 t);
 void func_80098850(Unk1F800000_962B8 *sp);
@@ -4850,10 +4850,10 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     q = prim + 2;
     sp->f0 = ot;
     sp->f4 = q;
-    sp->f8 = stageScene->f28->f4;
-    sp->fC = stageScene->f28->f8;
-    sp->f10 = stageScene->f28->fC;
-    sp->f1A = stageScene->f28->f24;
+    sp->f8 = stageScene->activeCamera->f4;
+    sp->fC = stageScene->activeCamera->f8;
+    sp->f10 = stageScene->activeCamera->fC;
+    sp->f1A = stageScene->activeCamera->f24;
     r = prim + 4;
     s = prim + 8;
     q[0] = ((u_long)r << 8 >> 8) | 0x01000000;
@@ -4893,7 +4893,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     }
     prim = p + 2;
     stageEffects->f5C8 = 0;
-    func_80084978((int *)(ot - 0xFFE), 0xFFF);
+    compressOrderingTableLinks((int *)(ot - 0xFFE), 0xFFF);
     return prim;
 }
 
@@ -6108,14 +6108,14 @@ int pollOverlayLoad(int overlay, int loadAddress)
             r->y = 0;
             r->w = 0x140;
             r->h = 0xF0;
-            gameDisplayState->f14 = func_80093B2C(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         case 2:
             r->x = 0;
             r->y = 0;
             r->w = 0x140;
             r->h = 0x1E0;
-            gameDisplayState->f14 = func_80093B2C(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->f14 = drawSignedFadeRect(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         }
     }

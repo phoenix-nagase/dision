@@ -36,7 +36,7 @@ int D_800BCF64, movieSkipRequested;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
 int D_800BCC10, D_800BCC14, D_800BCC18;
-u_long *func_80093BC4(u_long *ot, u_long *prim, int a2, int a3);
+u_long *drawMovieFade(u_long *ot, u_long *prim, int a2, int a3);
 u_long *drawLetterbox(u_long *ot, u_long *prim, int a2);
 u_long *func_8008FC9C(u_long *ot, u_long *buf, int a);
 
@@ -126,7 +126,7 @@ void updateMovieTransition(void)
     } else if (D_800BCF64 == 1 || D_800BCF64 == 3 || D_800BCF64 == 0) {
         flags = gameDisplayState->stageIndex == 42;
     }
-    stageScene->f14 = func_80093BC4(gameDisplayState->fC, stageScene->f14, flags, D_800BCC10);
+    stageScene->f14 = drawMovieFade(gameDisplayState->fC, stageScene->f14, flags, D_800BCC10);
     stageScene->f14 = drawLetterbox(stageScene->f10, stageScene->f14, D_800BCC14 - 0x800);
     flags = 0;
     switch (gameDisplayState->stageIndex) {
@@ -187,7 +187,7 @@ void updateMovieTransition(void)
         break;
     }
     if (flags & 1) {
-        stageScene->f14 = func_80084474(stageScene->f10 + 2, stageScene->f14, val);
+        stageScene->f14 = drawScreenNoise(stageScene->f10 + 2, stageScene->f14, val);
         D_800BCC18++;
         stageEffects->f5C8 |= 1;
     }
@@ -365,7 +365,7 @@ s32 findNearestCameraTarget(void)
     s32 i;
 
     for (i = 2; i < 0x20; i++) {
-        if (!(~sceneObjectSlots[i]->f0 & 0xC000) && (objectSlotFlags[i] & 0x800000) && objectSlotState[i] != 0 && objectSlotState[i]->f4 < best) {
+        if (!(~sceneObjectSlots[i]->flags & 0xC000) && (objectSlotFlags[i] & 0x800000) && objectSlotState[i] != 0 && objectSlotState[i]->f4 < best) {
             best = objectSlotState[i]->f4;
             ret = i;
         }
@@ -580,7 +580,7 @@ void updateApproachWarning(void)
         if (r->f0 & 1) {
             s2 = (void *)&r->fC8[r->slots[0]].f1C;
             e = (char *)sceneObjectSlots[0];
-            updateSoundDirection(&objectAudio, (s32 *)stageScene->f28 + 1, (VECTOR *)s2);
+            updateSoundDirection(&objectAudio, (s32 *)stageScene->activeCamera + 1, (VECTOR *)s2);
             updateApproachSound(&objectAudio, &D_800BCFA0);
             if (D_800BCFA0.f3 != 0xFF) {
                 restoreGameVoice(D_800BCFA0.f3);
@@ -632,17 +632,17 @@ s32 cycleTarget(s32 arg0, s32 dir, s32 filter)
         scores[i] = -1;
         if (i == current)
             continue;
-        if (~sceneObjectSlots[i]->f0 & 0x4000)
+        if (~sceneObjectSlots[i]->flags & 0x4000)
             continue;
         if (~objectSlotFlags[i] & 1)
             continue;
         if (~objectSlotFlags[i] & 0x8000)
             continue;
-        if (sceneObjectSlots[i]->f0 & 0x40)
+        if (sceneObjectSlots[i]->flags & 0x40)
             continue;
         if ((objectSlotFlags[i] & 0x40000) && (~objectSlotFlags[i] & 0x100))
             continue;
-        if (filter == 1 && (sceneObjectSlots[i]->f0 & 0x100))
+        if (filter == 1 && (sceneObjectSlots[i]->flags & 0x100))
             continue;
         if (~objectSlotState[i]->f0 & 1)
             continue;
@@ -728,22 +728,22 @@ s32 projectTargetMarkers(void)
         e = sceneObjectSlots[i];
         q = objectSlotState[i];
         w = D_800C67A0[i];
-        if (~e->f0 & 0x4000)
+        if (~e->flags & 0x4000)
             continue;
         if (q == 0)
             continue;
         if (w == 0)
             continue;
         q->f20 = 0;
-        d = (e->f8.vx - stageScene->f28->f4) >> 12;
+        d = (e->position.vx - stageScene->activeCamera->f4) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vx = d;
-        d = (e->f8.vy - stageScene->f28->f8) >> 12;
+        d = (e->position.vy - stageScene->activeCamera->f8) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vy = d;
-        d = (e->f8.vz - stageScene->f28->fC) >> 12;
+        d = (e->position.vz - stageScene->activeCamera->fC) >> 12;
         if (d < -0x8000 || d > 0x7FFF)
             continue;
         v.vz = d;
@@ -762,7 +762,7 @@ s32 projectTargetMarkers(void)
     }
     for (i = 2; i < 0x40; i++) {
         q2 = objectSlotState[i];
-        if (~sceneObjectSlots[i]->f0 & 0x4000)
+        if (~sceneObjectSlots[i]->flags & 0x4000)
             continue;
         if ((q2->f20 & 0x20000) && (stageScene->f4 & 4)) {
             if (~gameDisplayState->f0 & 0x20000000)
@@ -1370,11 +1370,11 @@ void updateRadarDistances(void)
         e = sceneObjectSlots[i];
         if (!(objectSlotFlags[i] & 0x2000)) {
             p->dist = m;
-        } else if (e->f0 & 0x40) {
+        } else if (e->flags & 0x40) {
             p->dist = m;
         } else {
-            dx = (e->f8.vx >> 12) - D_800BCFB0->f0;
-            dz = D_800BCFB0->f4 - (e->f8.vz >> 12);
+            dx = (e->position.vx >> 12) - D_800BCFB0->f0;
+            dz = D_800BCFB0->f4 - (e->position.vz >> 12);
             if (((dx < 0) ? -dx : dx) < 0x4000 && ((dz < 0) ? -dz : dz) < 0x4000) {
                 p->dist = SquareRoot0(dx * dx + dz * dz);
             } else {
@@ -1507,7 +1507,7 @@ void projectObjectRadarBlips(void)
         s32 d;
 
         p->flags &= 0xF0;
-        if (~e->f0 & 0x4000) {
+        if (~e->flags & 0x4000) {
             continue;
         }
         if (~objectSlotFlags[i] & 1) {
@@ -1519,8 +1519,8 @@ void projectObjectRadarBlips(void)
         if (range < p->dist) {
             continue;
         }
-        dx = (e->f8.vx >> 12) - D_800BCFB0->f0;
-        dz = D_800BCFB0->f4 - (e->f8.vz >> 12);
+        dx = (e->position.vx >> 12) - D_800BCFB0->f0;
+        dz = D_800BCFB0->f4 - (e->position.vz >> 12);
         x = (((dx * D_800BCFB0->fC + dz * D_800BCFB0->f8) >> 12) << 5) / range;
         y = (((-dx * D_800BCFB0->f8 + dz * D_800BCFB0->fC) >> 12) << 5) / range;
         if ((u32)(x + 0x1F) < 0x3F) {
@@ -1540,7 +1540,7 @@ void projectObjectRadarBlips(void)
                 if (D_800C6D60.fE == i) {
                     p->flags |= 4;
                 }
-                d = (-e->f8.vy + self->f8.vy) >> 12; /* FAKE(expr): the other height is read first */
+                d = (-e->position.vy + self->position.vy) >> 12; /* FAKE(expr): the other height is read first */
                 if (d > 0x1000) {
                     p->level = 2;
                 } else if (d < -0x1000) {
@@ -1548,7 +1548,7 @@ void projectObjectRadarBlips(void)
                 } else {
                     p->level = 1;
                 }
-                p->heading = ((e->f18.vy - self->f18.vy + 0x200) & 0x3FFF) >> 10;
+                p->heading = ((e->rotation.vy - self->rotation.vy + 0x200) & 0x3FFF) >> 10;
                 if (p->flags & 0x10) {
                     ObjectSlotState *o = objectSlotState[i];
 
@@ -1692,8 +1692,8 @@ void drawRadarMap(void)
     s16 ox, oy;
 
     o = sceneObjectSlots[0];
-    x = (o->f8.vx >> 23) + 0x80;
-    z = (-o->f8.vz >> 23) + 0x80;
+    x = (o->position.vx >> 23) + 0x80;
+    z = (-o->position.vz >> 23) + 0x80;
     if (x >= 0x100) {
         x = 0xFF;
     }
@@ -1736,15 +1736,15 @@ void drawRadarMap(void)
         SPRT *s = &PKT->fFFC;
         s32 frame;
 
-        projectRadarPoint(&o->f8, out, (u16 *)in);
+        projectRadarPoint(&o->position, out, (u16 *)in);
         cx = out[0] + 0x60;
         cy = out[1] + 0x38;
         s->x0 = cx - 4;
         s->y0 = cy - 4;
-        frame = (((u32)(0x4200 - (o->f18.vy & 0x3FFF)) >> 7) & 0x78) - 0x80;
+        frame = (((u32)(0x4200 - (o->rotation.vy & 0x3FFF)) >> 7) & 0x78) - 0x80;
         s->u0 = frame;
         s->v0 = 0x3B;
-        ang = (0x1AAC - o->f18.vy) & 0x3FFF;
+        ang = (0x1AAC - o->rotation.vy) & 0x3FFF;
     }
     for (i = 0, f = PKT->fFCC; i < 2; i++, f++) {
         s32 s0, c0, s1, c1, s2, c2;
@@ -1773,7 +1773,7 @@ void drawRadarMap(void)
         if (~objectSlotFlags[i] & 0x100) {
             continue;
         }
-        if (~o->f0 & 0x4000) {
+        if (~o->flags & 0x4000) {
             continue;
         }
         if (~objectSlotFlags[i] & 1) {
@@ -1782,7 +1782,7 @@ void drawRadarMap(void)
         if (~objectSlotFlags[i] & 0x2000) {
             continue;
         }
-        if (projectRadarPoint(&o->f8, out, (u16 *)in) < 0) {
+        if (projectRadarPoint(&o->position, out, (u16 *)in) < 0) {
             continue;
         }
         t->x0 = out[0] + 0x60;
@@ -1803,7 +1803,7 @@ void drawRadarMap(void)
         if (objectSlotFlags[i] & 0x100) {
             continue;
         }
-        if (~o->f0 & 0x4000) {
+        if (~o->flags & 0x4000) {
             continue;
         }
         if (~objectSlotFlags[i] & 1) {
@@ -1812,18 +1812,18 @@ void drawRadarMap(void)
         if (~objectSlotFlags[i] & 0x2000) {
             continue;
         }
-        if (projectRadarPoint(&o->f8, out, (u16 *)in) < 0) {
+        if (projectRadarPoint(&o->position, out, (u16 *)in) < 0) {
             continue;
         }
         t->x0 = out[0] + 0x60;
         t->y0 = out[1] + 0x38;
-        if (o->f0 & 0x40) {
+        if (o->flags & 0x40) {
             t->r0 = 0;
             t->g0 = 0;
             t->b0 = 0xFF;
             t->w = 2;
             t->h = 2;
-        } else if (o->f0 & 0x100) {
+        } else if (o->flags & 0x100) {
             t->r0 = 0xFF;
             t->g0 = 0xFF;
             t->b0 = 0;
@@ -2437,7 +2437,7 @@ s32 drawHeadingArrow(s32 slot)
 
     if (o == 0)
         return 1;
-    ang = (u16)sceneObjectSlots[slot]->f18.vy - (u16)stageScene->f28->f16;
+    ang = (u16)sceneObjectSlots[slot]->rotation.vy - (u16)stageScene->activeCamera->f16;
     s = angleSinTable[ang & 0x3FFF];
     c = angleSinTable[(ang & 0x3FFF) + 0x1000];
     h = (s16)o->f6 >> 1;
@@ -2628,7 +2628,7 @@ s32 updateLockReticle(void)
     if (dx == 0 && dy == 0 && ds == 0) {
         if (r->state != 2 && (gameDisplayState->f38C == 4 || gameDisplayState->f38C == 8 ||
                               gameDisplayState->f38C == 15 || gameDisplayState->f38C == 30) &&
-            (sceneObjectSlots[r->slot]->f0 & 0x100))
+            (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
             requestPanelCue(8, 0, D_800BCEF8[r->slot].f10->f3);
@@ -2659,7 +2659,7 @@ s32 updateLockReticle(void)
     if (dx == 0 && dy == 0 && ds == 0) {
         if (r->state != 2 && (gameDisplayState->f38C == 4 || gameDisplayState->f38C == 8 ||
                               gameDisplayState->f38C == 15 || gameDisplayState->f38C == 30) &&
-            (sceneObjectSlots[r->slot]->f0 & 0x100))
+            (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
             requestPanelCue(8, 0, D_800BCEF8[r->slot].f10->f3);
@@ -3354,13 +3354,13 @@ void updatePanelSelection(Unk80063E4C *state)
     } else if (checkMissionBoundary(0) == 1 && gameDisplayState->f38C != 32 &&
                gameDisplayState->f38C != 47 && gameDisplayState->f38C != 53) {
         selectPanelMessagePair(3);
-    } else if (player->f8.vy < D_800BCEB0->f8) {
+    } else if (player->position.vy < D_800BCEB0->f8) {
         selectPanelMessagePair(4);
     } else if (state->f0 & 0x18) {
         selectPanelMessagePair(5);
     } else if (state->groundClearance < -D_800BCEB0->fC ||
                ((gameDisplayState->f38C == 42 || gameDisplayState->f38C == 58) &&
-                player->f8.vy > D_800BCEB0->fC)) {
+                player->position.vy > D_800BCEB0->fC)) {
         active = 1;
         if (++D_800BCFC0 >= 30)
             selectPanelMessagePair(6);
@@ -3557,9 +3557,9 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
 
     view = arg0->chaseView;
     e = sceneObjectSlots[0];
-    v.vx = (view->pose.f0.vx - stageScene->f28->f4) >> 12;
-    v.vy = (view->pose.f0.vy - stageScene->f28->f8) >> 12;
-    v.vz = (view->pose.f0.vz - stageScene->f28->fC) >> 12;
+    v.vx = (view->pose.f0.vx - stageScene->activeCamera->f4) >> 12;
+    v.vy = (view->pose.f0.vy - stageScene->activeCamera->f8) >> 12;
+    v.vz = (view->pose.f0.vz - stageScene->activeCamera->fC) >> 12;
     if (gameDisplayState->f38C == 0x19) {
         v.vx += rsin(view->pose.f10.vy) >> 3;
         v.vz += rcos(view->pose.f10.vy) >> 3;
@@ -3614,9 +3614,9 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
      * direction cues below use the stored relative pose. */
     ang = view->pose.f10;
     ang.vy = 0x4000 - ang.vy;
-    v.vx = (sceneObjectSlots[0]->f8.vx - view->pose.f0.vx) >> 12;
-    v.vy = (sceneObjectSlots[0]->f8.vy - view->pose.f0.vy) >> 12;
-    v.vz = (sceneObjectSlots[0]->f8.vz - view->pose.f0.vz) >> 12;
+    v.vx = (sceneObjectSlots[0]->position.vx - view->pose.f0.vx) >> 12;
+    v.vy = (sceneObjectSlots[0]->position.vy - view->pose.f0.vy) >> 12;
+    v.vz = (sceneObjectSlots[0]->position.vz - view->pose.f0.vz) >> 12;
     buildYxzRotationQ12(&ang, &m);
     ApplyMatrixLV(&m, &v, &out);
     t = (angleAtan2(view->delta.pos.vx >> 12, -view->delta.pos.vz >> 12) * 2 +
@@ -3638,7 +3638,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
         if (!(stageScene->fC & 0x7F))
             startHudCueMessage(3);
     } else {
-        d = (u16)e->f18.vx - angleAtan2(view->delta.pos.vy >> 12, -view->delta.pos.vz >> 12);
+        d = (u16)e->rotation.vx - angleAtan2(view->delta.pos.vy >> 12, -view->delta.pos.vz >> 12);
         if (d > 0x200 && view->distance > 0x800 && view->distance < 0x4000) {
             if (view->delta.pos.vz < 0 && d > 0x800) {
                 if ((stageScene->fC & 0x7F) == 0x40)
@@ -3709,7 +3709,7 @@ s32 func_8004357C(Unk80063E4C *arg0)
     if (getPlayerControlFlags() & 0x80)
         return 0;
     if (view->distance > 0x2000) {
-        t = ((u16)e->f18.vy +
+        t = ((u16)e->rotation.vy +
              angleAtan2(view->delta.pos.vx >> 12, -view->delta.pos.vz >> 12)) & 0x3FFF;
         d = t;
         if (t >= 0x2000)
@@ -3727,15 +3727,15 @@ s32 func_8004357C(Unk80063E4C *arg0)
             }
             func_80043EFC(1, 0xF0, 0x78);
         }
-        if (view->delta.pos.vy > 0 && e->f18.vx < 0) {
-            if (e->f18.vx < -0x800) {
+        if (view->delta.pos.vy > 0 && e->rotation.vx < 0) {
+            if (e->rotation.vx < -0x800) {
                 if ((stageScene->fC & 0x7F) == 0x40)
                     startHudCueMessage(0xA);
             }
             func_80043EFC(2, 0xA0, 0x3C);
         }
-        if (view->delta.pos.vy < -1 && e->f18.vx > 0) {
-            if (e->f18.vx > 0x800) {
+        if (view->delta.pos.vy < -1 && e->rotation.vx > 0) {
+            if (e->rotation.vx > 0x800) {
                 if ((stageScene->fC & 0x7F) == 0x40)
                     startHudCueMessage(0xB);
             }
@@ -3924,7 +3924,7 @@ void func_80043BF0(Unk80063E4C *arg0)
 void func_80043BF8(Unk80063E4C *arg0)
 {
     Unk800BCE4C *plane = *sceneObjectSlots;
-    int angle = plane->f18.vz;
+    int angle = plane->rotation.vz;
     int pitchError;
     short offset;
     Unk800BCFE4_C00 *line;
@@ -3937,7 +3937,7 @@ void func_80043BF8(Unk80063E4C *arg0)
         func_80043EFC(3, 0x50, 0x78);
         func_80043EFC(2, 0xF0, 0x78);
     }
-    pitchError = 0x71C - (unsigned short)plane->f18.vx;
+    pitchError = 0x71C - (unsigned short)plane->rotation.vx;
     angle = (short)pitchError;
     if (angle >= 0xE4) {
         func_80043EFC(2, 0xA0, 0x3C);
@@ -4061,10 +4061,10 @@ s32 requestObjectLeveling(s32 arg0)
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    p->f80.vz = -e->f18.vz;
+    p->f80.vz = -e->rotation.vz;
     if (p->f80.vz != 0)
         return 1;
-    p->f80.vx = -e->f18.vx;
+    p->f80.vx = -e->rotation.vx;
     return p->f80.vx != 0;
 }
 
@@ -4084,8 +4084,8 @@ s32 stepDirectLeveling(s32 idx)
     q->f80.vy = 0;
     q->f80.vx = 0;
 
-    angle = p->f18.vz;
-    bits = (u16)p->f18.vz;
+    angle = p->rotation.vz;
+    bits = (u16)p->rotation.vz;
     if (angle != 0) {
         step = -angle;
         high = (s16)params->f18;
@@ -4094,12 +4094,12 @@ s32 stepDirectLeveling(s32 idx)
         low = -high;
         if (step < low)
             step = low;
-        p->f18.vz = bits + step;
+        p->rotation.vz = bits + step;
         return 1;
     }
 
-    angle = p->f18.vx;
-    bits = (u16)p->f18.vx;
+    angle = p->rotation.vx;
+    bits = (u16)p->rotation.vx;
     if (angle != 0) {
         step = -angle;
         high = (s16)params->f1A;
@@ -4108,7 +4108,7 @@ s32 stepDirectLeveling(s32 idx)
         low = (s16)params->f1C;
         if (step < low)
             step = low;
-        p->f18.vx = bits + step;
+        p->rotation.vx = bits + step;
         return 1;
     }
     return 0;
@@ -4124,7 +4124,7 @@ s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
     arg3->vx = angleAtan2(-arg1->vy, arg1->vz);
     arg3->vy = angleAtan2(arg1->vx, arg1->vz);
     if (arg2 < 0x300) {
-        arg3->vz = -e->f18.vz;
+        arg3->vz = -e->rotation.vz;
     } else if (arg2 >= 0x1FFF) {
         arg3->vz = 0;
     } else {
@@ -4160,10 +4160,10 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
     s32 ang;
     s32 lim;
 
-    p->f80.vz = -e->f18.vz;
+    p->f80.vz = -e->rotation.vz;
     if (p->f80.vz != 0)
         return 1;
-    ang = angleAtan2(-((arg1->vy - e->f8.vy) >> 12), 0x800);
+    ang = angleAtan2(-((arg1->vy - e->position.vy) >> 12), 0x800);
     lim = D_800BCEF8[arg0].f14->f16;
     if (lim == 0)
         lim = 0xE38;
@@ -4176,7 +4176,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
         ang = 8;
     if (ang < 0 && ang > -8)
         ang = -8;
-    p->f80.vx = ang - e->f18.vx;
+    p->f80.vx = ang - e->rotation.vx;
     return 1;
 }
 
@@ -4195,8 +4195,8 @@ s32 stepBankedHeading(s32 index, VECTOR *target)
         limit = 0x1000;
     if (limit == 0)
         limit = 0x1000;
-    turn = (angleAtan2((target->vx - entity->f8.vx) >> 12,
-                       (target->vz - entity->f8.vz) >> 12) - (u16)entity->f18.vy) & 0x3FFF;
+    turn = (angleAtan2((target->vx - entity->position.vx) >> 12,
+                       (target->vz - entity->position.vz) >> 12) - (u16)entity->rotation.vy) & 0x3FFF;
     delta = turn;
     if (delta == 0)
         return 0;
@@ -4207,8 +4207,8 @@ s32 stepBankedHeading(s32 index, VECTOR *target)
         delta = -limit;
     else if (limit < delta)
         delta = limit;
-    state->f80.vz = delta - entity->f18.vz;
-    step = ((s16)params->f1A * entity->f18.vz) >> 12;
+    state->f80.vz = delta - entity->rotation.vz;
+    step = ((s16)params->f1A * entity->rotation.vz) >> 12;
     signedStep = step;
     if ((signedStep < 0 ? -signedStep : signedStep) < params->f1E) {
         if (signedStep < 0)
@@ -4218,7 +4218,7 @@ s32 stepBankedHeading(s32 index, VECTOR *target)
     }
     if (__builtin_abs(delta) < __builtin_abs(step))
         step = delta;
-    entity->f18.vy += step;
+    entity->rotation.vy += step;
     return 1;
 }
 
@@ -4379,7 +4379,7 @@ void applyPendingObjectTurn(s32 arg0)
     }
     v = updateObjectRollRate(arg0, p->f80.vz);
     if (v != 0) {
-        e->f18.vz += v;
+        e->rotation.vz += v;
         p->f80.vz -= v;
     }
     v = updateObjectYawRate(arg0, p->f80.vy);
@@ -4388,5 +4388,5 @@ void applyPendingObjectTurn(s32 arg0)
         e->f54 |= 0x800000;
         p->f80.vy -= v;
     }
-    foldObjectAngles((unsigned short *)&e->f18);
+    foldObjectAngles((unsigned short *)&e->rotation);
 }

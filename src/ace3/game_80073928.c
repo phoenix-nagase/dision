@@ -161,18 +161,18 @@ void func_80073B18(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilte
 
     throttle = 0;
     x = 0;
-    rot = &player->f18;
+    rot = &player->rotation;
     z = -rot->vz << 2;
     y = 0;
-    if (player->f8.vy < -0xBB8000 || climb == 0) {
+    if (player->position.vy < -0xBB8000 || climb == 0) {
         if (AXIS_ABS(rot->vz) < 0x800)
-            x = -player->f18.vx << 4;
-        if (AXIS_ABS(player->f18.vx) < 0xB6)
+            x = -player->rotation.vx << 4;
+        if (AXIS_ABS(player->rotation.vx) < 0xB6)
             x >>= 1;
     } else {
         if (AXIS_ABS(rot->vz) < 0x800) {
-            if (player->f18.vx < 0x800)
-                x = (0x800 - player->f18.vx) << 4;
+            if (player->rotation.vx < 0x800)
+                x = (0x800 - player->rotation.vx) << 4;
             throttle = 0x1000;
         }
     }
@@ -235,13 +235,13 @@ void func_8007407C(Unk800BCE4C *player, AxisState *p, AxisOutput *out, AxisFilte
     SVECTOR *rot;
 
     throttle = 0;
-    rot = &player->f18;
+    rot = &player->rotation;
     x = 0;
     y = 0;
     z = -rot->vz << 2;
     if (AXIS_ABS(rot->vz) < 0x800) {
-        if (player->f18.vx != 0x800)
-            x = (0x800 - player->f18.vx) << 4;
+        if (player->rotation.vx != 0x800)
+            x = (0x800 - player->rotation.vx) << 4;
         throttle = 0x1000;
     }
     roll = AXIS_ABS(rot->vz);
@@ -310,17 +310,17 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
             s->f34 += (gameDisplayState->f24 & 0x7F) - 64;
         else if (AXIS_ABS(s->f34) < 32)
             s->f34 = (u32)s->f34 << 2;
-        func_80081F94(&o->f8, &o->f38);
+        func_80081F94(&o->position, &o->velocity);
         func_800296B8();
         playGameSample(0x20);
         break;
     case 1:
         if (!(s->f10 & 15))
-            o->f38.vy += (s->fC >> 5) * 669;
-        pitch = o->f18.vx;
+            o->velocity.vy += (s->fC >> 5) * 669;
+        pitch = o->rotation.vx;
         v = -0x1000 - pitch;
         v = v * 30 / 4096;
-        o->f18.vx = pitch + v;
+        o->rotation.vx = pitch + v;
         v = s->f34;
         v += v / 8;
         if (v > 512)
@@ -328,36 +328,36 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
         if (v < -512)
             v = -512;
         s->f34 = v;
-        o->f18.vz += v;
+        o->rotation.vz += v;
         break;
     case 2:
         if (!(s->f10 & 15))
-            o->f38.vy += (s->fC >> 5) * 669;
-        pitch = o->f18.vx;
+            o->velocity.vy += (s->fC >> 5) * 669;
+        pitch = o->rotation.vx;
         v = -0x1000 - pitch;
         v = v * 15 / 4096;
-        o->f18.vx = pitch + v;
-        o->f18.vz += angleSinTable[((u32)s->fC << 8) & 0x3FFF] >> 6;
+        o->rotation.vx = pitch + v;
+        o->rotation.vz += angleSinTable[((u32)s->fC << 8) & 0x3FFF] >> 6;
         break;
     case 0x10:
-        recordAndEmitAlternatingParticles(&o->f8, s->fC);
-        o->f0 &= ~0x10000;
+        recordAndEmitAlternatingParticles(&o->position, s->fC);
+        o->flags &= ~0x10000;
         break;
     }
 
     s->fC++;
     if (s->f8 & 3) {
-        func_800821EC(&o->f8, &o->f38, s->fC);
+        func_800821EC(&o->position, &o->velocity, s->fC);
         func_80029674();
         if (s->f10 & 15) {
             s->fC = 0;
             s->f8 = 0x10;
-            func_80081F94(&o->f8, &o->f38);
+            func_80081F94(&o->position, &o->velocity);
             func_8002963C();
             playGameSample(0x22);
-            o->f38.vx = 0;
-            o->f38.vy = 0;
-            o->f38.vz = 0;
+            o->velocity.vx = 0;
+            o->velocity.vy = 0;
+            o->velocity.vz = 0;
         }
     }
 }
@@ -370,9 +370,9 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
     s32 k;
     s32 damp, lift, pitch;
 
-    vx = player->f38.vx;
-    vy = player->f38.vy;
-    vz = player->f38.vz;
+    vx = player->velocity.vx;
+    vy = player->velocity.vy;
+    vz = player->velocity.vz;
     k = 0xFF4;
     if (fast)
         k = 0xF60;
@@ -385,10 +385,10 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
             lift = vy;
         if (lift < 0)
             lift = 0;
-        if (AXIS_ABS(player->f18.vz) < 0x600)
+        if (AXIS_ABS(player->rotation.vz) < 0x600)
             damp = (lift >> 3) + 0xEC0;
-        player->f18.vz = player->f18.vz * damp / 4096;
-        pitch = player->f18.vx;
+        player->rotation.vz = player->rotation.vz * damp / 4096;
+        pitch = player->rotation.vx;
         if (st->f8 == 0) {
             if (pitch < 0) {
                 st->f8 = 1;
@@ -407,9 +407,9 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
             k /= 2;
             if (k < 2)
                 k = 2;
-            player->f18.vx += k;
+            player->rotation.vx += k;
             if (pitch >= 0xB6) {
-                player->f18.vx = target;
+                player->rotation.vx = target;
                 st->fC = 0x1400;
                 st->f8 = 3;
             }
@@ -422,9 +422,9 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
             k = -pitchError * (lift << 1) / 4096;
             if (k < 8)
                 k = 8;
-            player->f18.vx -= k;
+            player->rotation.vx -= k;
             if (pitch <= 0xB6) {
-                player->f18.vx = target;
+                player->rotation.vx = target;
                 st->fC = 0x1400;
                 st->f8 = 3;
             }
@@ -439,7 +439,7 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
             }
             pitch = rsin(st->fC) * 0xB6 / 4096;
             pitch = pitch * k / 4096;
-            player->f18.vx = pitch;
+            player->rotation.vx = pitch;
             if (fast)
                 st->fC -= 0x80;
             else
@@ -453,9 +453,9 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
     } else {
         vy += 0x29D;
     }
-    player->f38.vx = vx;
-    player->f38.vy = vy;
-    player->f38.vz = vz;
+    player->velocity.vx = vx;
+    player->velocity.vy = vy;
+    player->velocity.vz = vz;
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
 }
 
@@ -491,18 +491,18 @@ s32 stepSiteLaunch(Unk800BCE4C *player, Unk800BD094 *st, AxisFilter *filter, Unk
         px += site->f0.vx;
         height += site->f0.vy;
         pz += site->f0.vz;
-        player->f8.vx = px;
-        player->f8.vy = height;
-        player->f8.vz = pz;
+        player->position.vx = px;
+        player->position.vy = height;
+        player->position.vz = pz;
         px = sinYaw * (launchSpeed >> 12);
         pz = cosYaw * (launchSpeed >> 12);
         sine = rsin(-0x13E);
-        player->f38.vy = (-sine * launchSpeed) >> 12;
-        player->f18.vx = -0x111;
-        player->f38.vx = px;
-        player->f38.vz = pz;
-        player->f18.vy = yaw;
-        player->f18.vz = 0;
+        player->velocity.vy = (-sine * launchSpeed) >> 12;
+        player->rotation.vx = -0x111;
+        player->velocity.vx = px;
+        player->velocity.vz = pz;
+        player->rotation.vy = yaw;
+        player->rotation.vz = 0;
         st->f48 = launchSpeed;
         st->fC = 0;
         st->f8 = 1;
@@ -525,8 +525,8 @@ s32 stepSiteLaunch(Unk800BCE4C *player, Unk800BD094 *st, AxisFilter *filter, Unk
         climbAngle = -(blend * 182) / 4096 - 0x88;
         pitch = -(blend * 409) / 4096 + 0x88;
         sine = rsin(climbAngle);
-        player->f18.vx = pitch;
-        player->f38.vy = (-sine * speed) >> 12;
+        player->rotation.vx = pitch;
+        player->velocity.vy = (-sine * speed) >> 12;
         if (st->fC >= 0x79)
             return 1;
         if (st->f10 & 9)
@@ -534,7 +534,7 @@ s32 stepSiteLaunch(Unk800BCE4C *player, Unk800BD094 *st, AxisFilter *filter, Unk
         st->fC++;
         break;
     }
-    vectorToPitchYaw(&player->f38, &st->f40);
+    vectorToPitchYaw(&player->velocity, &st->f40);
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     return 0;
 }
@@ -563,22 +563,22 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     p = sceneObjectSlots[a3[0]];
     q = a3 + 1;
     pm = &m;
-    buildYxzRotationQ12(&p->f18, pm);
+    buildYxzRotationQ12(&p->rotation, pm);
     sv.vx = a3[1] >> 6;
     sv.vy = q[1] >> 6;
     sv.vz = (q[2] - 0x64000) >> 6;
-    pos = &p->f8;
+    pos = &p->position;
     gte_SetRotMatrix(pm);
     psv = &sv;
     gte_ldv0(psv);
     gte_rtv0();
     pv = &v;
     gte_stlvnl(pv);
-    a0->f8.vx = p->f8.vx + (v.vx << 6);
-    a0->f8.vy = pos->vy + (v.vy << 6);
-    a0->f8.vz = pos->vz + (v.vz << 6);
+    a0->position.vx = p->position.vx + (v.vx << 6);
+    a0->position.vy = pos->vy + (v.vy << 6);
+    a0->position.vz = pos->vz + (v.vz << 6);
     p2 = sceneObjectSlots[a3[0]];
-    r = gteVectorLength(p2->f38.vx >> 6, p2->f38.vy >> 6, p2->f38.vz >> 6);
+    r = gteVectorLength(p2->velocity.vx >> 6, p2->velocity.vy >> 6, p2->velocity.vz >> 6);
     r = r << 6;
     sv.vx = 0;
     sv.vy = 0;
@@ -587,12 +587,12 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     gte_ldv0(psv);
     gte_rtv0();
     gte_stlvnl(pv);
-    a0->f38.vx = v.vx << 5;
-    a0->f38.vy = v.vy << 5;
-    a0->f38.vz = v.vz << 5;
-    a0->f18.vx = ((SVECTOR *)(pos + 1))->vx;
-    a0->f18.vy = ((SVECTOR *)(pos + 1))->vy;
-    a0->f18.vz = ((SVECTOR *)(pos + 1))->vz;
+    a0->velocity.vx = v.vx << 5;
+    a0->velocity.vy = v.vy << 5;
+    a0->velocity.vz = v.vz << 5;
+    a0->rotation.vx = ((SVECTOR *)(pos + 1))->vx;
+    a0->rotation.vy = ((SVECTOR *)(pos + 1))->vy;
+    a0->rotation.vz = ((SVECTOR *)(pos + 1))->vz;
 }
 
 #if defined(__clang__) && defined(__mips__)
@@ -600,8 +600,8 @@ _Static_assert(sizeof(Unk800B3E6C) == 0x14, "target record stride");
 _Static_assert(sizeof(Unk800B3EBC) == 0x10, "aircraft offset stride");
 _Static_assert(sizeof(TargetView) == 0x40, "target view");
 _Static_assert(sizeof(CamPose) == 0x18, "target delta");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, f8) == 8, "object position");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, f18) == 0x18, "object rotation");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, position) == 8, "object position");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) == 0x18, "object rotation");
 _Static_assert(__builtin_offsetof(TargetView, delta) == 0x24, "relative position");
 _Static_assert(__builtin_offsetof(TargetView, delta.rot) == 0x34, "relative angles");
 #endif
@@ -642,34 +642,34 @@ s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, CamPose *d, VECTOR *targ
         rz = -1;
     if (rz == 0 && d->rot.vz < 0)
         rz = 1;
-    player->f18.vx += rx;
-    player->f18.vy += ry;
-    player->f18.vz += rz;
+    player->rotation.vx += rx;
+    player->rotation.vy += ry;
+    player->rotation.vz += rz;
     switch (st->f8) {
     case 0:
-        if (player->f38.vx < target->vx)
-            player->f38.vx += 0x100;
-        if (player->f38.vx > target->vx)
-            player->f38.vx -= 0x100;
-        if (player->f38.vy < target->vy)
-            player->f38.vy += 0x100;
-        if (player->f38.vy > target->vy)
-            player->f38.vy -= 0x100;
-        if (player->f38.vz < target->vz)
-            player->f38.vz += 0x100;
-        if (player->f38.vz > target->vz)
-            player->f38.vz -= 0x100;
-        if (AXIS_ABS(player->f38.vx - target->vx) < 0x100
-            && AXIS_ABS(player->f38.vy - target->vy) < 0x100
-            && AXIS_ABS(player->f38.vz - target->vz) < 0x100) {
+        if (player->velocity.vx < target->vx)
+            player->velocity.vx += 0x100;
+        if (player->velocity.vx > target->vx)
+            player->velocity.vx -= 0x100;
+        if (player->velocity.vy < target->vy)
+            player->velocity.vy += 0x100;
+        if (player->velocity.vy > target->vy)
+            player->velocity.vy -= 0x100;
+        if (player->velocity.vz < target->vz)
+            player->velocity.vz += 0x100;
+        if (player->velocity.vz > target->vz)
+            player->velocity.vz -= 0x100;
+        if (AXIS_ABS(player->velocity.vx - target->vx) < 0x100
+            && AXIS_ABS(player->velocity.vy - target->vy) < 0x100
+            && AXIS_ABS(player->velocity.vz - target->vz) < 0x100) {
             st->f8 = 1;
             st->fC = 0;
         }
         break;
     case 1:
-        player->f38.vx = target->vx - dx;
-        player->f38.vy = target->vy - dy;
-        player->f38.vz = target->vz - dz;
+        player->velocity.vx = target->vx - dx;
+        player->velocity.vy = target->vy - dy;
+        player->velocity.vz = target->vz - dz;
         if (AXIS_ABS(dx) + AXIS_ABS(dy) + AXIS_ABS(dz) < 0x3000) {
             if (st->fC == 0x96) {
                 id = 0x5F;
@@ -697,7 +697,7 @@ void func_8007542C(Unk800BCE4C *player, Unk800BD094 *st, AxisState *p, AxisOutpu
     throttle = 0;
     z = 0;
     x = 0;
-    rot = &player->f18;
+    rot = &player->rotation;
     y = 0;
     switch (st->f8) {
     case 0:
@@ -729,7 +729,7 @@ void func_8007542C(Unk800BCE4C *player, Unk800BD094 *st, AxisState *p, AxisOutpu
         break;
     case 3:
         z = -rot->vz << 1;
-        x = -player->f18.vx << 4;
+        x = -player->rotation.vx << 4;
         break;
     }
     if (x < -0x1000)
@@ -825,9 +825,9 @@ s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
         func_8007599C((Unk8007599C_A *)a0, (Unk8007599C_B *)b, a4);
         lim = -0x1000;
         b[0x12] = 0;
-        a0->f38.vx = 0;
-        a0->f38.vy = 0;
-        a0->f38.vz = 0;
+        a0->velocity.vx = 0;
+        a0->velocity.vy = 0;
+        a0->velocity.vz = 0;
         ((s16 *)b)[0x18] = 0;
         ((s16 *)b)[0x19] = 0;
         ((s16 *)b)[0x1A] = 0;
@@ -893,17 +893,17 @@ s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
         rot.vy = 0;
         rot.vz = t;
         pm = &m;
-        buildYxzRotationQ12(&a0->f18, pm);
+        buildYxzRotationQ12(&a0->rotation, pm);
         gte_SetRotMatrix(pm);
         gte_ldv0(&rot);
         gte_rtv0();
         gte_stlvnl(&out);
-        a0->f38.vx += out.vx;
-        a0->f38.vy += out.vy;
-        a0->f38.vz += out.vz;
-        a0->f8.vx += a0->f38.vx;
-        a0->f8.vy += a0->f38.vy;
-        a0->f8.vz += a0->f38.vz;
+        a0->velocity.vx += out.vx;
+        a0->velocity.vy += out.vy;
+        a0->velocity.vz += out.vz;
+        a0->position.vx += a0->velocity.vx;
+        a0->position.vy += a0->velocity.vy;
+        a0->position.vz += a0->velocity.vz;
         if (b[0x12] > 0xF000) {
             b[2] = 3;
             b[3] = 0;
@@ -953,7 +953,7 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     sv.vy = 0;
     sv.vz = 0x1000;
     pm = &m;
-    buildYxzRotationQ12(&a0->f18, pm);
+    buildYxzRotationQ12(&a0->rotation, pm);
     gte_SetRotMatrix(pm);
     gte_ldv0(&sv);
     gte_rtv0();
@@ -961,9 +961,9 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     v.vx <<= 5;
     v.vy <<= 5;
     v.vz <<= 5;
-    a0->f38.vx = v.vx;
-    a0->f38.vy = v.vy;
-    a0->f38.vz = v.vz;
+    a0->velocity.vx = v.vx;
+    a0->velocity.vy = v.vy;
+    a0->velocity.vz = v.vz;
     if (a5) {
         sv.vy = -0x7D0;
         sv.vx = 0;
@@ -979,9 +979,9 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     v.vx <<= 12;
     v.vy <<= 12;
     v.vz <<= 12;
-    a0->f8.vx += v.vx;
-    a0->f8.vy += v.vy;
-    a0->f8.vz += v.vz;
+    a0->position.vx += v.vx;
+    a0->position.vy += v.vy;
+    a0->position.vz += v.vz;
     updateRelativeAimAngles((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
 }
 
@@ -1006,22 +1006,22 @@ void stepZeroGravityDescent(Unk800BCE4C *player, Unk800BD094 *st)
             t = 300;
         speed = t * 0x1400 / 300;
         speed <<= 6;
-        player->f38.vy = player->f38.vy * (t - 300) / 300;
-        player->f38.vz = player->f38.vz * (t - 300) / 300;
-        if (player->f8.vy < 0xEA60000) {
-            player->f8.vy += speed >> 1;
-            player->f8.vz += speed << 1;
+        player->velocity.vy = player->velocity.vy * (t - 300) / 300;
+        player->velocity.vz = player->velocity.vz * (t - 300) / 300;
+        if (player->position.vy < 0xEA60000) {
+            player->position.vy += speed >> 1;
+            player->position.vz += speed << 1;
         } else {
-            player->f8.vy = 0xEA60000;
+            player->position.vy = 0xEA60000;
         }
-        saved = player->f38;
-        player->f38.vy = speed;
+        saved = player->velocity;
+        player->velocity.vy = speed;
         updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
-        st->f48 = gteVectorLength(-player->f38.vx >> 6, -player->f38.vy >> 6,
-                                -player->f38.vz >> 6) << 6;
-        player->f38 = saved;
+        st->f48 = gteVectorLength(-player->velocity.vx >> 6, -player->velocity.vy >> 6,
+                                -player->velocity.vz >> 6) << 6;
+        player->velocity = saved;
         st->fC++;
-        if (player->f8.vy > 0) {
+        if (player->position.vy > 0) {
             st->f4E++;
             if (st->f4E > 300 && st->f4 == 0x4000000)
                 player->f4E = -1;
@@ -1253,8 +1253,8 @@ s32 func_80076924(Unk800BCE4C *player, Unk800B3E6C *target, Unk800B3EBC *local, 
     s32 a;
     s32 b;
 
-    func_800765B0((CamPose *)&sceneObjectSlots[target->objectIndex]->f8, &target->offset,
-                  (CamPose *)&player->f8, &local->offset, arg3);
+    func_800765B0((CamPose *)&sceneObjectSlots[target->objectIndex]->position, &target->offset,
+                  (CamPose *)&player->position, &local->offset, arg3);
     a = abs(arg3->delta.rot.vx);
     b = abs(arg3->delta.rot.vy);
     ret = a < 0x16D;
@@ -1698,8 +1698,8 @@ void getCameraTargetAngles(s32 *a0, s32 n, short *out)
 {
     Unk800BCE4C *p;
 
-    if (n > 0 && ((p = sceneObjectSlots[n])->f0 & 0x4000)) {
-        func_800317F0(a0, &p->f8, out);
+    if (n > 0 && ((p = sceneObjectSlots[n])->flags & 0x4000)) {
+        func_800317F0(a0, &p->position, out);
         out[2] = 0;
     } else {
         out[0] = 0;
@@ -2456,20 +2456,20 @@ void setCameraMode(Unk800BCE54_28 *arg0, s32 arg1, Unk800BCE4C *arg2)
 
     requestCameraDeltaReset(arg0);
     if (arg1 & 0x401) {
-        sel = arg2->f0 & 0x3F;
+        sel = arg2->flags & 0x3F;
     }
     if (arg1 & 0xDFF) {
         arg0->f0 &= ~0x3F;
-        arg0->f0 |= (arg2->f0 & 0x3F) | 0x100;
-        arg0->fC8 = arg2->f0 & 0x3F;
-        arg0->f34 = &arg2->f8;
+        arg0->f0 |= (arg2->flags & 0x3F) | 0x100;
+        arg0->fC8 = arg2->flags & 0x3F;
+        arg0->f34 = &arg2->position;
         arg0->f38 = 0;
         arg0->f3C = 0;
         arg0->f40 = 0;
         arg0->f48 = 0;
         arg0->f4A = 0;
         arg0->f4C = 0;
-        idx = arg2->f0 & 0x3F;
+        idx = arg2->flags & 0x3F;
         arg0->fC8 = idx;
         arg0->fC4 = sel;
     } else {
@@ -2492,7 +2492,7 @@ void setPlayerCameraMode(int arg0)
     Unk800BCE54_28 *temp;
     int flag;
 
-    temp = stageScene->f28;
+    temp = stageScene->activeCamera;
     flag = temp->f50;
     if (!(flag & 0x800)) {
         int mode = 1;
@@ -2514,7 +2514,7 @@ void setCrashCameraPreset(s32 arg0)
 {
     CameraModeTable local = cameraPresetModes;
 
-    setCameraMode(stageScene->f28, local.modes[arg0], *sceneObjectSlots);
+    setCameraMode(stageScene->activeCamera, local.modes[arg0], *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
@@ -2531,7 +2531,7 @@ void setSiteDecelerationCamera(s32 arg0)
         a = 1;
     }
     setStageHudVisible(a);
-    setCameraMode(stageScene->f28, n, *sceneObjectSlots);
+    setCameraMode(stageScene->activeCamera, n, *sceneObjectSlots);
 }
 
 void setInitialFlightCamera(s32 arg0)
@@ -2549,18 +2549,18 @@ void setInitialFlightCamera(s32 arg0)
         }
     }
 
-    setCameraMode(stageScene->f28, arg1, sceneObjectSlots[0]);
+    setCameraMode(stageScene->activeCamera, arg1, sceneObjectSlots[0]);
     setStageHudVisible(1);
 }
 
 void setReplayCameraMode(void) {
-    setCameraMode(stageScene->f28, 0x200, *sceneObjectSlots);
+    setCameraMode(stageScene->activeCamera, 0x200, *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
 void setReplayPlayerPoseAndDelta(T_796B8 *p, T2_796B8 *q)
 {
-    Unk800BCE54_28 *d = stageScene->f28;
+    Unk800BCE54_28 *d = stageScene->activeCamera;
     D_796B8 *v;
     T2_796B8 *r;
 
@@ -2585,7 +2585,7 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
     T2_796B8 *r;
 
     if (p && mode) {
-        d = stageScene->f28;
+        d = stageScene->activeCamera;
         d->f134 = p->w0;
         v = (D_796B8 *)&d->f134;
         v->w4 = p->w4;
@@ -2598,11 +2598,11 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
         r = (T2_796B8 *)&d->f14C;
         r->w4 = q->w4;
         r->w8 = q->w8;
-        if (!stageScene->f28->f15C)
-            stageScene->f28->f15E = 1;
-        stageScene->f28->f15C = mode;
+        if (!stageScene->activeCamera->f15C)
+            stageScene->activeCamera->f15E = 1;
+        stageScene->activeCamera->f15C = mode;
     } else {
-        stageScene->f28->f15C = 0;
+        stageScene->activeCamera->f15C = 0;
     }
 }
 
@@ -2620,9 +2620,9 @@ void tryStartTargetTrackingCamera(s32 arg0)
     if (((u8 *)gameDisplayState)[0x39D] == 0)
         return;
     tbl = sceneObjectSlots;
-    if (~tbl[idx]->f0 & 0x4000)
+    if (~tbl[idx]->flags & 0x4000)
         return;
-    p = stageScene->f28;
+    p = stageScene->activeCamera;
     p->fC0 = idx;
     setCameraMode(p, 0x800, tbl[0]);
     setStageHudVisible(0);
@@ -2636,16 +2636,16 @@ void initStageCamera(void)
     char *s = (char *)p->f244.f0;
     SVECTOR *arg = (SVECTOR *)((char *)D_800BCE50->secondary.effects + 4);
 
-    initCamera(p->f28, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
+    initCamera(p->activeCamera, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
 }
 
 void setMovieCameraMode(void) {
-    setCameraMode(stageScene->f28, 0x1000, *sceneObjectSlots);
+    setCameraMode(stageScene->activeCamera, 0x1000, *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
 void setMissionTransitionCameraMode(void) {
-    setCameraMode(stageScene->f28, 0x2000, *sceneObjectSlots);
+    setCameraMode(stageScene->activeCamera, 0x2000, *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
@@ -3026,7 +3026,7 @@ s32 stepReplayOverhead(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         if (t > 0x1000)
             t = 0x1000;
         t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
-        y = ((stageScene->f28->f28 - 1000) >> 1) + (a0->f0->f0[1] >> 12);
+        y = ((stageScene->activeCamera->f28 - 1000) >> 1) + (a0->f0->f0[1] >> 12);
         if (y < 0)
             y = 0;
         if (y > 0x7FFF)
@@ -3529,7 +3529,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         moveFreeCameraFromPad((Unk800B3B94 *)&arg0->f4, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
         if (gameDisplayState->input.fC & 0x4000) {
             for (i = (arg0->f0 & 0x3F) + 1; i < 0x40; i++) {
-                if (!(~sceneObjectSlots[i]->f0 & 0x4000)) {
+                if (!(~sceneObjectSlots[i]->flags & 0x4000)) {
                     setCameraMode(arg0, 0x20000000, sceneObjectSlots[i]);
                     break;
                 }
@@ -3543,7 +3543,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
             updateCameraBoomAndRotation(arg0);
         if (gameDisplayState->input.fC & 0x4000) {
             for (mode = (arg0->f0 & 0x3F) + 1; mode < 0x40; mode++) {
-                if (!(~sceneObjectSlots[mode]->f0 & 0x4000)) {
+                if (!(~sceneObjectSlots[mode]->flags & 0x4000)) {
                     setCameraMode(arg0, arg0->f50, sceneObjectSlots[mode]);
                     break;
                 }
@@ -3793,7 +3793,7 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     if (mask == 0) {
         return prim;
     }
-    view = stageScene->f28;
+    view = stageScene->activeCamera;
     /* FAKE(expr): load both dimensions unsigned before sign extension. */
     halfWidth = (s16)*(u16 *)&view->f20 >> 1;
     halfHeight = (s16)*(u16 *)&view->f22 >> 1;
@@ -4340,7 +4340,7 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     }
     bit = 1;
     i = 0;
-    view = stageScene->f28;
+    view = stageScene->activeCamera;
     cam = (VECTOR *)&view->f4;
     cx = cam->vx;
     cy = cam->vy;
@@ -5032,7 +5032,7 @@ s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
 
     x0 = *(s16 *)&arg0->f4;
     x1 = *(s16 *)&arg1->f4;
-    ret = (arg0->f0 & 0x14000) != (arg1->f0 & 0x14000);
+    ret = (arg0->flags & 0x14000) != (arg1->flags & 0x14000);
     if (x0 != x1) {
         ret |= 4;
     }
@@ -5043,12 +5043,12 @@ s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
             ret |= 8;
         }
     }
-    x0 = arg0->f8.vx;
-    y0 = arg0->f8.vy;
-    z0 = arg0->f8.vz;
-    x1 = arg1->f8.vx;
-    y1 = arg1->f8.vy;
-    z1 = arg1->f8.vz;
+    x0 = arg0->position.vx;
+    y0 = arg0->position.vy;
+    z0 = arg0->position.vz;
+    x1 = arg1->position.vx;
+    y1 = arg1->position.vy;
+    z1 = arg1->position.vz;
     x0 >>= 12;
     y0 >>= 12;
     z0 >>= 12;
@@ -5064,12 +5064,12 @@ s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
     if (z0 != z1) {
         ret |= 0x10;
     }
-    x0 = arg0->f18.vx >> 2;
-    y0 = arg0->f18.vy >> 2;
-    z0 = arg0->f18.vz >> 2;
-    x1 = arg1->f18.vx >> 2;
-    y1 = arg1->f18.vy >> 2;
-    z1 = arg1->f18.vz >> 2;
+    x0 = arg0->rotation.vx >> 2;
+    y0 = arg0->rotation.vy >> 2;
+    z0 = arg0->rotation.vz >> 2;
+    x1 = arg1->rotation.vx >> 2;
+    y1 = arg1->rotation.vy >> 2;
+    z1 = arg1->rotation.vz >> 2;
     if (x0 != x1) {
         ret |= 0x10;
     }
@@ -5565,11 +5565,11 @@ int advanceReplayFrame(void)
     {
         int mode = 0;
 
-        setReplayPlayerPoseAndDelta((T_796B8 *)&(*sceneObjectSlots)->f8, (T2_796B8 *)D_800BD0B8->playerDelta);
+        setReplayPlayerPoseAndDelta((T_796B8 *)&(*sceneObjectSlots)->position, (T2_796B8 *)D_800BD0B8->playerDelta);
         k = D_800BD0B8->activeTarget;
         if (k >= 0) {
             Unk800BCE4C *q = sceneObjectSlots[k];
-            target = (T_796B8 *)&q->f8;
+            target = (T_796B8 *)&q->position;
             if (k < 0x20 || q->f48 == 0x23 || q->f48 == 0x24 || q->f48 == 0x2B)
                 mode = 1;
             else if (q->f48 == 0x3D)

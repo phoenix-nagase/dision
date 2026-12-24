@@ -626,7 +626,7 @@ void retractMenuTrailAndStopVoices(void)
 
 const RECT paletteSampleRect = {0x3F0, 0xD1, 16, 1};
 
-void func_800FF390(void *arg)
+void initMenuRingTrail(void *arg)
 {
     char *a = arg;
     RECT r;
@@ -677,7 +677,7 @@ extern void func_800A79A8(SVECTOR *, MATRIX *);
 
    va, vb and vc are shared temporaries: retail keeps one register for each
    through both loops (v1, a0, a1). */
-void func_800FF4EC(Unk801016A4_0 *a, Unk801016A4_1 *w)
+void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
 {
     int i, ang;
     int t, r;
@@ -843,7 +843,7 @@ typedef struct {
    16-colour palette upload faded by the ring's depth cue. The cursor is
    advanced before the upload packet's words are written, so they go through
    the packet pointer and the list link through the saved cursor. */
-int func_800FF95C(void *actor, int scratch, int cursor)
+int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
 {
     int idx;
     int ring;
@@ -1038,7 +1038,7 @@ int func_800FF95C(void *actor, int scratch, int cursor)
    table bucket, another the three packed words: both stay out of the loop
    pass and keep their registers. The store operands share one pointer so
    the following depth-cue addresses are computed again. */
-int func_80100304(void *actor, int scratch, int cursor)
+int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
 {
     int idx;
     int ring;
@@ -1186,10 +1186,10 @@ int func_80100304(void *actor, int scratch, int cursor)
 #undef PTS
 #undef TRAIL_Z
 
-int func_8010084C(char *a0, int a1, int a2)
+int runMenuRingTrailFrame(char *a0, int a1, int a2)
 {
-    func_800FF4EC((Unk801016A4_0 *)a0, (Unk801016A4_1 *)a1);
-    a2 = func_80100304(a0, a1, func_800FF95C(a0, a1, a2));
+    advanceMenuTrailPath((Unk801016A4_0 *)a0, (Unk801016A4_1 *)a1);
+    a2 = drawConsecutiveMenuTrailRings(a0, a1, drawSpacedMenuTrailRings(a0, a1, a2));
     if (*(int *)(a0 + 0x14) == 1) {
         if (*(int *)(a0 + 0x20) / 8 >= 0xC) {
             *(int *)(a0 + 0x20) = 0;
@@ -1207,13 +1207,13 @@ int func_8010084C(char *a0, int a1, int a2)
     return a2;
 }
 
-void func_8010097C(void)
+void startMenuPathSprites(void)
 {
     *(int *)(D_80112DA8 + 0x18) = 1;
     *(int *)(D_80112DA8 + 0x24) = 0;
 }
 
-void func_80100994(void)
+void retractMenuPathSprites(void)
 {
     char *p = D_80112DA8;
     *(int *)(p + 0x18) = 3;
@@ -1224,7 +1224,7 @@ void func_80100994(void)
 /* FAKE(expr): the four position loads put the scaled index before the base. */
 #define trailPoint(i) ((VECTOR *)((i) * sizeof(VECTOR) + (u32)TRAIL_A->fE0))
 
-void func_801009AC(void *arg)
+void initMenuPathSprites(void *arg)
 {
     int i;
     int t;
@@ -1260,7 +1260,7 @@ void func_801009AC(void *arg)
 #undef trailPoint
 #undef TRAIL_A
 
-POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
+POLY_FT4 *advanceAndDrawMenuPathSprites(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
 {
     int *ot;
     int i;
@@ -1353,12 +1353,12 @@ POLY_FT4 *func_80100B94(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
     return ret;
 }
 
-void func_80100FAC(void) {
+void startSaveMenuTrails(void) {
     *(int *)(D_80112DA8 + 0x1C) = 1;
     *(int *)(D_80112DA8 + 0x28) = 0;
 }
 
-void func_80100FC4(void)
+void requestSaveMenuTrailStop(void)
 {
     int *p = *(int **)&D_80112DA8;
     p[7] = 3;
@@ -1368,7 +1368,7 @@ void func_80100FC4(void)
 /* The record comes in as void * (functions.h); a local copy of the pointer changes the saved-register order. */
 #define TRAIL_A ((Unk801016A4_0 *)arg)
 
-void func_80100FDC(int i, void *arg)
+void resetMenuTrailAtViewEdge(int i, void *arg)
 {
     int z;
     short w, h;
@@ -1430,7 +1430,7 @@ void func_80100FDC(int i, void *arg)
     }
 }
 
-void *func_80101514(int mode, void *ot, void *p)
+void *appendMenuTrailDrawMode(int mode, void *ot, void *p)
 {
     SetDrawMode(p, 0, 0, (mode & 3) << 5, 0);
     addPrims_lu(ot, p, p);
@@ -1447,7 +1447,7 @@ void initTrailGeometry(Unk801016A4_0 *arg)
     for (i = 0; i < 3; i++) {
         arg->fF0[i] = (SVECTOR *)allocResidentBytes(0x78);
         arg->fF4[i] = (VECTOR *)allocResidentBytes(0xF0);
-        func_80100FDC(i, arg);
+        resetMenuTrailAtViewEdge(i, arg);
     }
     i = 1;
     a = -0x200;
@@ -1464,7 +1464,7 @@ void initTrailGeometry(Unk801016A4_0 *arg)
     *(int *)&arg->vFC.vz = 0x200;
 }
 
-void func_801016A4(Unk801016A4_0 *a, Unk801016A4_1 *b)
+void resetMenuTrailView(Unk801016A4_0 *a, Unk801016A4_1 *b)
 {
     a->f88 = 0; a->f8C = 0; a->v90.vx = 0; a->v90.vy = 0; a->v90.vz = 0;
     RotMatrix((SVECTOR *)&a->f88, &a->m4C);
@@ -1478,7 +1478,7 @@ void func_801016A4(Unk801016A4_0 *a, Unk801016A4_1 *b)
     func_800A6ED8(&a->m2C, &a->vA0);
 }
 
-void func_801017A8(void *a, void *b, int n)
+void projectMenuTrailSection(void *a, void *b, int n)
 {
     SVECTOR *v = (SVECTOR *)a;
     int i = 0;
@@ -1514,7 +1514,7 @@ void func_801017A8(void *a, void *b, int n)
 }
 
 /* Join each corner to the centre in the current and previous trail sections. */
-void *func_801018D8(void *trail, void *vertices, int n, void *prim)
+void *drawMenuTrailSegment(void *trail, void *vertices, int n, void *prim)
 {
     unsigned int *ot;
     int count, corner; /* FAKE(var): separate corner index keeps the count increment at loop entry. */
@@ -1553,7 +1553,7 @@ void *func_801018D8(void *trail, void *vertices, int n, void *prim)
     return p;
 }
 
-int func_80101A0C(int *p)
+int hasMenuTrailPointInView(int *p)
 {
     int result = 0;
     int i;
@@ -1591,7 +1591,7 @@ void *advanceAndDrawMenuTrails(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
 {
     int i, j, k;
 
-    prim = func_80101514(0, a->f8, prim);
+    prim = appendMenuTrailDrawMode(0, a->f8, prim);
     for (i = 0; i < 3; i++) {
         for (j = 14; j > 0; j--) {
             a->fF4[i][j].vx = a->fF4[i][j - 1].vx;
@@ -1611,22 +1611,22 @@ void *advanceAndDrawMenuTrails(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
         gte_ldv0(&a->vFC);
         gte_rtv0tr();
         gte_stlvnl(a->fF4[i]);
-        if (func_80101A0C((int *)a->fF4[i]) == 0) {
-            func_80100FDC(i, a);
+        if (hasMenuTrailPointInView((int *)a->fF4[i]) == 0) {
+            resetMenuTrailAtViewEdge(i, a);
         } else {
             for (j = 0; j < 15; j++) {
                 RotMatrix(&a->fF0[i][j], &w->m0);
                 func_800A6ED8(&w->m0, &a->fF4[i][j]);
                 func_800A6748(&a->m2C, &w->m0, &w->m40);
-                func_801017A8(a->trailVertices, w, 5);
+                projectMenuTrailSection(a->trailVertices, w, 5);
                 if (j != 0)
-                    prim = func_801018D8(a, w->f60, j - 1, prim);
+                    prim = drawMenuTrailSegment(a, w->f60, j - 1, prim);
                 for (k = 0; k < 5; k++)
                     w->f74[k] = w->f60[k];
             }
         }
     }
-    return func_80101514(1, a->f8 + 0x3FC, prim);
+    return appendMenuTrailDrawMode(1, a->f8 + 0x3FC, prim);
 }
 
 void *runMenuTrailFrame(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
@@ -1643,7 +1643,7 @@ void *runMenuTrailFrame(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
             a->f1C = 0;
     }
     w = work;
-    func_801016A4(a, w);
+    resetMenuTrailView(a, w);
     return advanceAndDrawMenuTrails(a, w, cursor);
 }
 
@@ -1674,8 +1674,8 @@ void initMenuEffects(void)
     *(int *)(p + 0x14) = 0;
     *(int *)(p + 0x18) = 0;
     *(int *)(p + 0x1C) = 0;
-    func_800FF390(p);
-    func_801009AC(p);
+    initMenuRingTrail(p);
+    initMenuPathSprites(p);
     initTrailGeometry((Unk801016A4_0 *)p);
 }
 
@@ -1698,10 +1698,10 @@ int drawMenuEffects(int prim)
     first = *(int *)(s + 0x14);
     second = *(int *)(s + 0x18);
     if (first != 0) {
-        prim = func_8010084C(s, 0x1F800000, prim);
+        prim = runMenuRingTrailFrame(s, 0x1F800000, prim);
     }
     if (second != 0) {
-        prim = (int)func_80100B94((Unk801016A4_0 *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
+        prim = (int)advanceAndDrawMenuPathSprites((Unk801016A4_0 *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
     }
     if (first == 0 && second == 0 && *(int *)(s + 0x1C) != 0) {
         prim = (int)runMenuTrailFrame((Unk801016A4_0 *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
@@ -2803,7 +2803,7 @@ int stepMapPlayback(void)
             return 0;
         }
     }
-    OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
+    OVL2_GS->f274 = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     if (getStreamPlaybackTicks(func_800F787C()) == -1
         || ((*(int *)(gameDisplayState + 0x12C) & 0x10) && (*(int *)(gameDisplayState + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(D_80112DAC + 0x9D4) = *(unsigned char *)(D_80112DAC + 0x9D4) + 1;
@@ -2852,11 +2852,11 @@ int initMapScreen(void)
     resetGroundViewMotion();
     setMenuStreamRequestTable(mapTracks);
     if (mapStageAudio[*(short *)(gameDisplayState + 0x38C)].passBundle6 == 1) {
-        func_8002CC44(2, 0, 0);
-        func_8002D6E0(OVL2_GS->groundBundle[6]);
+        setInputSpriteLayout(2, 0, 0);
+        ignoreMenuBundleEntry(OVL2_GS->groundBundle[6]);
     }
     if (mapStageAudio[*(short *)(gameDisplayState + 0x38C)].passBundle6 == 0) {
-        func_8002CC44(2, 0, 0);
+        setInputSpriteLayout(2, 0, 0);
     }
     uploadMenuTimsIndividually((int *)OVL2_GS->groundBundle[3]);
     MAP_VIEW->groundCommand = OVL2_GS->viewCommands;
@@ -3004,9 +3004,9 @@ void updateMapScreen(void)
         addPrim(ot, d);
     }
     if ((MAP_CONTEXT->f12C & 0x20) && !(MAP_CONTEXT->f128 & 0x5F)) {
-        func_8002CC44(0xFF, 0, 0);
+        setInputSpriteLayout(0xFF, 0, 0);
         if (OVL2_GS->records[0][5].fA != 2) {
-            func_8010097C();
+            startMenuPathSprites();
             setMenuRamp(1, 3, -1, -1);
             if (MAP_VIEW->f9D4 == 0) {
                 if (OVL2_GS->records[0][5].fA == 0) {
@@ -3104,16 +3104,16 @@ void *collectPreviewObjects(void *arg)
     Unk800BCE54_28 *c;
     int cur, sel;
 
-    c = PREVIEW_CAM->f28;
+    c = PREVIEW_CAM->activeCamera;
     cur = c->fC4;
     sel = c->fC8;
     for (i = 0; i < 0x20; i++) {
         e = sceneObjectSlots[i];
-        if ((e->f0 & 0x14000) != 0x14000 || cur == i)
+        if ((e->flags & 0x14000) != 0x14000 || cur == i)
             continue;
         if (e->f5 & 1) {
             if (sel == i) {
-                if (PREVIEW_CAM->f28->f50 & 6) {
+                if (PREVIEW_CAM->activeCamera->f50 & 6) {
                     r->f4 = 2;
                 } else {
                     goto four; /* FAKE(goto): shares the single r->f4 = 4 store of both paths */
@@ -3128,8 +3128,8 @@ four:
         r->f0 = e->f4;
         r->f1 = e->f5;
         r->f2 = e->f6;
-        r->f8 = &e->f8;
-        r->fC = e->f0;
+        r->f8 = &e->position;
+        r->fC = e->flags;
         if (e->f48 == 0x2B)
             r->f6 = 3;
         else if (e->f48 == 0x23)
@@ -3613,29 +3613,29 @@ void func_801085F8(int mode)
     s = (e->selectionFile == 0) * 2;
     if (mode == 0) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
-        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
-        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
-        PREVIEW_CAM->f28->f4 = 0;
-        PREVIEW_CAM->f28->f8 = 0xFFF00000;
-        PREVIEW_CAM->f28->fC = 0;
+        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->rotation.vx = 0;
+        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->rotation.vy = 0x1000;
+        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->rotation.vz = 0;
+        PREVIEW_CAM->activeCamera->f4 = 0;
+        PREVIEW_CAM->activeCamera->f8 = 0xFFF00000;
+        PREVIEW_CAM->activeCamera->fC = 0;
     } else if (mode == 1) {
         updatePreviewZoomAndRotation(e->objectIndex, a);
         SetGeomOffset(0xA0, 0xF0);
-        sceneObjectSlots[s]->f18.vx = ((unsigned short *)menuGraphics)[0x80];
-        sceneObjectSlots[s]->f18.vy = ((unsigned short *)menuGraphics)[0x81];
-        sceneObjectSlots[s]->f18.vz = ((unsigned short *)menuGraphics)[0x82];
-        PREVIEW_CAM->f28->f4 = 0;
-        PREVIEW_CAM->f28->f8 = menuGraphics[0x3F];
-        PREVIEW_CAM->f28->fC = 0;
+        sceneObjectSlots[s]->rotation.vx = ((unsigned short *)menuGraphics)[0x80];
+        sceneObjectSlots[s]->rotation.vy = ((unsigned short *)menuGraphics)[0x81];
+        sceneObjectSlots[s]->rotation.vz = ((unsigned short *)menuGraphics)[0x82];
+        PREVIEW_CAM->activeCamera->f4 = 0;
+        PREVIEW_CAM->activeCamera->f8 = menuGraphics[0x3F];
+        PREVIEW_CAM->activeCamera->fC = 0;
     } else if (mode == 2) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        sceneObjectSlots[2]->f18.vx = 0;
-        sceneObjectSlots[2]->f18.vy = 0x1000;
-        sceneObjectSlots[2]->f18.vz = 0;
-        PREVIEW_CAM->f28->f4 = 0;
-        PREVIEW_CAM->f28->f8 = 0xFFF00000;
-        PREVIEW_CAM->f28->fC = 0;
+        sceneObjectSlots[2]->rotation.vx = 0;
+        sceneObjectSlots[2]->rotation.vy = 0x1000;
+        sceneObjectSlots[2]->rotation.vz = 0;
+        PREVIEW_CAM->activeCamera->f4 = 0;
+        PREVIEW_CAM->activeCamera->f8 = 0xFFF00000;
+        PREVIEW_CAM->activeCamera->fC = 0;
     }
 }
 
@@ -3659,9 +3659,9 @@ void func_80108874(int mode)
     SetColorMatrix((MATRIX *)(stageScene + 0x8C));
     SetRotMatrix((MATRIX *)(stageScene + 0x4C));
     SetTransMatrix((MATRIX *)(stageScene + 0x4C));
-    PREVIEW_CAM->f28->f20 = 0x140;
-    PREVIEW_CAM->f28->f22 = 0x1E0;
-    PREVIEW_CAM->f28->f24 = 0xFA;
+    PREVIEW_CAM->activeCamera->f20 = 0x140;
+    PREVIEW_CAM->activeCamera->f22 = 0x1E0;
+    PREVIEW_CAM->activeCamera->f24 = 0xFA;
 
     if (mode == 1) {
         offset = 0x19 - getMenuRampValue(1);
@@ -3729,24 +3729,24 @@ void func_80108B7C(void)
     panelMenuState[1] = 1;
     setMenuRamp(2, 0, 0, 0);
     setDrawSelectionByte(1, 0);
-    sceneObjectSlots[0]->f0 = 0;
-    sceneObjectSlots[2]->f0 = 0;
+    sceneObjectSlots[0]->flags = 0;
+    sceneObjectSlots[2]->flags = 0;
     sceneObjectSlots[0]->f4 = 2;
     sceneObjectSlots[2]->f4 = 2;
     sceneObjectSlots[0]->f5 |= 1;
-    sceneObjectSlots[0]->f8.vx = 0;
-    sceneObjectSlots[0]->f8.vy = 0;
-    sceneObjectSlots[0]->f8.vz = 0;
-    sceneObjectSlots[0]->f18.vx = 0;
-    sceneObjectSlots[0]->f18.vy = 0x1000;
-    sceneObjectSlots[0]->f18.vz = 0x1000;
-    sceneObjectSlots[2]->f8.vx = 0;
-    sceneObjectSlots[2]->f8.vy = 0;
-    sceneObjectSlots[2]->f8.vz = 0;
-    sceneObjectSlots[2]->f18.vx = 0;
-    sceneObjectSlots[2]->f18.vy = 0x1000;
-    sceneObjectSlots[2]->f18.vz = 0x1000;
-    ((Ovl2Cam *)stageScene)->f28->fC4 = 1;
+    sceneObjectSlots[0]->position.vx = 0;
+    sceneObjectSlots[0]->position.vy = 0;
+    sceneObjectSlots[0]->position.vz = 0;
+    sceneObjectSlots[0]->rotation.vx = 0;
+    sceneObjectSlots[0]->rotation.vy = 0x1000;
+    sceneObjectSlots[0]->rotation.vz = 0x1000;
+    sceneObjectSlots[2]->position.vx = 0;
+    sceneObjectSlots[2]->position.vy = 0;
+    sceneObjectSlots[2]->position.vz = 0;
+    sceneObjectSlots[2]->rotation.vx = 0;
+    sceneObjectSlots[2]->rotation.vy = 0x1000;
+    sceneObjectSlots[2]->rotation.vz = 0x1000;
+    ((Ovl2Cam *)stageScene)->activeCamera->fC4 = 1;
 }
 
 void func_80108D90(void)
@@ -3763,8 +3763,8 @@ void func_80108D90(void)
     }
 
     objects = sceneObjectSlots;
-    objects[2]->f0 |= 0x1C000;
-    objects[0]->f0 = 0;
+    objects[2]->flags |= 0x1C000;
+    objects[0]->flags = 0;
     setDrawSelectionByte(1, 0);
     setDrawSelectionByte(3, 0);
     setDrawSelectionByte(2, 0);
@@ -3918,8 +3918,8 @@ void func_801093E8(void)
         objects = sceneObjectSlots;
         tables->effects = (Unk800BCE50_C *)rec[1];
         ((Ovl2Cam *)stageScene)->f250[3] = (int)D_800BCE50->secondary.records;
-        objects[0]->f0 |= 0x1C000;
-        objects[2]->f0 = 0;
+        objects[0]->flags |= 0x1C000;
+        objects[2]->flags = 0;
         panelMenuState[1] = 5;
     }
 }
@@ -3946,8 +3946,8 @@ void func_80109660(void)
     q = D_80112E30;
     if (previewEntries[*(unsigned char *)(q + 0x4000)].selectionFile != 0) {
         objects = sceneObjectSlots;
-        objects[0]->f0 = 0;
-        objects[2]->f0 |= 0x1C000;
+        objects[0]->flags = 0;
+        objects[2]->flags |= 0x1C000;
         setResidentArenaCursor(*(int *)(q + 0x4004));
         OVL2_GS->fFC = -0x100000;
         OVL2_GS->f100.vx = 0xC00;

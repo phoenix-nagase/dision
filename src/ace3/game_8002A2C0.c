@@ -1465,14 +1465,14 @@ int isDiscResourceAvailable(int id)
     return r;
 }
 
-int func_8002CBA4(s32 id)
+int getResourceDiscMask(s32 id)
 {
     return ((unsigned)*(int *)func_8002995C(id) >> 29) & 3;
 }
 
 extern Unk800BCE88 inputState;
 
-int func_8002CBCC(void)
+int initInputSprites(void)
 {
     int i;
 
@@ -1492,7 +1492,7 @@ int func_8002CBCC(void)
     return 0;
 }
 
-int func_8002CC44(int id, int x, int y)
+int setInputSpriteLayout(int id, int x, int y)
 {
     int i;
     InputLayout *entry;
@@ -1561,7 +1561,7 @@ s32 updateInputSpriteSlots(void)
 
 u_long *queueExtraInputSprite(u_long *, u_long *, s32);
 
-u_long *func_8002CE70(u_long *ot, u_long *out)
+u_long *queueHeldInputSprites(u_long *ot, u_long *out)
 {
     InputLayout *e;
     SPRT *sprite;
@@ -1616,7 +1616,7 @@ u_long *func_8002CE70(u_long *ot, u_long *out)
     return out;
 }
 
-u_long *func_8002D10C(u_long *ot, u_long *prim)
+u_long *queueInputSpriteQuads(u_long *ot, u_long *prim)
 {
     InputLayout *e = &inputLayouts[D_800BCE88->f0];
     int i;
@@ -1676,7 +1676,7 @@ u_long *appendInputVramCopy(u_long *p, u_long *buf)
     return buf + 6;
 }
 
-u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
+u_long *updateAndDrawInputSprites(u_long *arg0, u_long *arg1)
 {
     s32 v;
     u32 m;
@@ -1704,9 +1704,9 @@ u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
     if (D_800BCE88->f0 == 9) {
         return appendInputVramCopy(arg0, arg1);
     } else if (D_800BCE88->f0 != 10) {
-        return func_8002CE70(arg0, arg1);
+        return queueHeldInputSprites(arg0, arg1);
     } else {
-        return func_8002D10C(arg0, arg1);
+        return queueInputSpriteQuads(arg0, arg1);
     }
 }
 
@@ -1755,37 +1755,37 @@ u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
     return out;
 }
 
-s32 func_8002D6E0(int unused)
+s32 ignoreMenuBundleEntry(int unused)
 {
     return 0;
 }
 
-void func_8002D6E8(void)
+void clearGameSpuRam(void)
 {
     SsUtReverbOff();
     SpuSetTransferStartAddr(0x1010);
     SpuWrite0(0x7EFF0);
 }
 
-void func_8002D71C(void)
+void startGameSpu(void)
 {
     SpuStart();
 }
 
-void func_8002D73C(void)
+void quitGameSpu(void)
 {
     SpuQuit();
 }
 
-void func_8002D75C(void) {
-    func_8002E604();
-    func_8002D79C(0);
+void initGameSound(void) {
+    resetGameVoices();
+    configureGameSpuMix(0);
     resetSoundTimers();
     initGameReverb();
     resetSoundQueue();
 }
 
-void func_8002D79C(int arg)
+void configureGameSpuMix(int arg)
 {
     int volume;
 
@@ -1803,7 +1803,7 @@ void func_8002D79C(int arg)
     SpuSetCommonAttr(&gameSpuCommon);
 }
 
-void func_8002D80C(short arg)
+void setGameMasterVolume(short arg)
 {
     gameSpuCommon.mask = 3;
     gameSpuCommon.mvol.left = arg;
@@ -1811,7 +1811,7 @@ void func_8002D80C(short arg)
     SpuSetCommonAttr(&gameSpuCommon);
 }
 
-void func_8002D844(int a) {
+void setGameCdVolume(int a) {
     SpuCommonAttr *p = &gameSpuCommon;
 
     p->mask = 0xC0;
@@ -1821,7 +1821,7 @@ void func_8002D844(int a) {
     SpuSetCommonAttr(p);
 }
 
-void func_8002D880(int a0)
+void setGameCdMix(int a0)
 {
     gameSpuCommon.mask = 0x200;
     if (a0 != 0) {
@@ -1832,7 +1832,7 @@ void func_8002D880(int a0)
     SpuSetCommonAttr(&gameSpuCommon);
 }
 
-void func_8002D8C8(int a0)
+void setGameCdReverb(int a0)
 {
     SpuCommonAttr *p;
 
@@ -1845,7 +1845,7 @@ void func_8002D8C8(int a0)
     SpuSetCommonAttr(&gameSpuCommon);
 }
 
-void func_8002D910(int addr, unsigned long *buf, unsigned long size)
+void writeGameSpuRam(int addr, unsigned long *buf, unsigned long size)
 {
     SpuSetTransferMode(1);
     SpuSetTransferStartAddr(addr);
@@ -1875,7 +1875,7 @@ void loadSampleBank(void *bank)
     for (i = 0; i < header->count; i++) {
         D_800C5A10[header->first + i] = src[i];
     }
-    func_8002D910(header->address,
+    writeGameSpuRam(header->address,
                   (unsigned long *)((u8 *)bank + header->dataWord * 4),
                   header->size);
 }
@@ -2107,7 +2107,7 @@ void applyGameVoiceVolumeAndNote(s32 idx)
     SpuSetVoiceAttr(&attr);
 }
 
-void func_8002E0D0(s32 idx)
+void applyGameVoiceAttributes(s32 idx)
 {
     SpuVoiceAttr attr;
     GameVoice *voice = &gameVoices[idx];
@@ -2156,14 +2156,14 @@ void updateGameVoices(void)
 
     mode = getActiveStreamId() & 0x7FF;
     if (mode == 0x1E6 || (u32)(mode - 0x23) < 0x24) {
-        func_8002D844(gameDisplayState->f399);
+        setGameCdVolume(gameDisplayState->f399);
     } else {
-        func_8002D844(gameDisplayState->f398);
+        setGameCdVolume(gameDisplayState->f398);
     }
     if (gameDisplayState->f0 & 0x20000000) {
-        func_8002D80C(0);
+        setGameMasterVolume(0);
     } else {
-        func_8002D80C(0x3FFF);
+        setGameMasterVolume(0x3FFF);
     }
     if (~gameDisplayState->f0 & 0x20000000) {
         tickSoundTimers();
@@ -2174,7 +2174,7 @@ void updateGameVoices(void)
         if (gameVoices[i].flags & 1) {
             keys |= 1 << i;
             gameVoices[i].flags &= 0xFE;
-            func_8002E0D0(i);
+            applyGameVoiceAttributes(i);
             if (gameVoices[i].flags & 0x10) {
                 gameVoices[i].flags &= 0xEF;
             }
@@ -2268,7 +2268,7 @@ int releaseGameVoice(int idx)
     return idx;
 }
 
-void func_8002E604(void)
+void resetGameVoices(void)
 {
     int i;
     GameVoice *p;
@@ -2285,7 +2285,7 @@ void func_8002E604(void)
     }
 }
 
-int func_8002E64C(int a0, int a1)
+int offsetPackedNote(int a0, int a1)
 {
     int v;
 
@@ -2502,7 +2502,7 @@ int adjustVoiceNoteForDistanceChange(int idx, int *arg) {
     v1 = ((arg[1] + 0x470) * 0x200) / 0x8E0;
     if (v1 < 0) v1 = 0;
     if (v1 >= 0x200) v1 = 0x1FF;
-    *(short *)(s0 + 0xC) = func_8002E64C(*(short *)(s0 + 0xE), audioPitchCurve[v1]);
+    *(short *)(s0 + 0xC) = offsetPackedNote(*(short *)(s0 + 0xE), audioPitchCurve[v1]);
     return idx;
 }
 
@@ -2602,7 +2602,7 @@ int stepVoiceModulation(EffA *p)
     if (p->flags & 2) {
         int t = ((p->d << 14) / p->n2);
         int m = angleSinTable[t & 0x3FFF] * p->b;
-        q->note = func_8002E64C(q->note, (m << 2) >> 16);
+        q->note = offsetPackedNote(q->note, (m << 2) >> 16);
         p->d++;
         if (!(p->d < p->n2))
             p->d = 0;
@@ -2620,7 +2620,7 @@ int offsetGameVoiceNote(int id, int arg)
         return id;
     p = &gameVoices[id];
     p->flags |= 0x10;
-    v = func_8002E64C(p->note, a1);
+    v = offsetPackedNote(p->note, a1);
     p->note = v;
     return id;
 }
@@ -2701,7 +2701,7 @@ void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 
     h = playGameSample(a0);
     if (h != 0xFF) {
-        updateSoundDirection(&v, &stageScene->f28->f4, p);
+        updateSoundDirection(&v, &stageScene->activeCamera->f4, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
         invertLeftVolumeForNegativeOffset(h, v.fA);
@@ -2718,7 +2718,7 @@ void func_8002F460(s32 a0, void *a1, s32 a2)
 
     h = func_8002DBE0(a0);
     if (h != 0xFF) {
-        updateSoundDirection(&v, &stageScene->f28->f4, p);
+        updateSoundDirection(&v, &stageScene->activeCamera->f4, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
         invertLeftVolumeForNegativeOffset(h, v.fA);
@@ -2873,9 +2873,9 @@ void func_8002F9AC(void *arg0)
             playGameSampleOnVoice(pre->samples[0], first);
             playGameSampleOnVoice(pre->samples[1], second);
             playGameSampleOnVoice(pre->samples[2], third);
-            gameVoices[first].initialNote = func_8002E64C(gameVoices[first].initialNote, (s16)(first << 4));
-            gameVoices[second].initialNote = func_8002E64C(gameVoices[second].initialNote, (s16)(second << 4));
-            gameVoices[third].initialNote = func_8002E64C(gameVoices[third].initialNote, (s16)(third << 4));
+            gameVoices[first].initialNote = offsetPackedNote(gameVoices[first].initialNote, (s16)(first << 4));
+            gameVoices[second].initialNote = offsetPackedNote(gameVoices[second].initialNote, (s16)(second << 4));
+            gameVoices[third].initialNote = offsetPackedNote(gameVoices[third].initialNote, (s16)(third << 4));
             initApproachSound(alternate, pre->alternate[0], pre->alternate[1], pre->distanceLimit, pre->levelThreshold);
             initVoiceModulation(firstEffect, first);
             setVoiceVolumeModulation(firstEffect, pre->counts[0], pre->parameters[0]);
@@ -3005,17 +3005,17 @@ s32 func_800301F0(FlightAudio *arg0)
         D_800BCEA0++;
     }
     if (D_800BCEA3 != 0xFF) {
-        setGameVoiceNote(D_800BCEA3, func_8002E64C(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
+        setGameVoiceNote(D_800BCEA3, offsetPackedNote(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
         t = (s16)arg0->throttle >> 2;
         setGameVoiceVolume(D_800BCEA3, SOUNDS[D_800BCEA6].left + t, SOUNDS[D_800BCEA6].right + t);
     }
     if (D_800BCEA2 != 0xFF) {
-        setGameVoiceNote(D_800BCEA2, func_8002E64C(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
+        setGameVoiceNote(D_800BCEA2, offsetPackedNote(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
         t = arg0->fA << 2;
         setGameVoiceVolume(D_800BCEA2, SOUNDS[D_800BCEA5].left - t, SOUNDS[D_800BCEA5].right + t);
     }
     if (D_800BCEA1 != 0xFF) {
-        setGameVoiceNote(D_800BCEA1, func_8002E64C(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
+        setGameVoiceNote(D_800BCEA1, offsetPackedNote(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
         t = abs(arg0->fC) << 3;
         v = arg0->f4 - 0x200000;
         if (v < 0) {
@@ -3974,7 +3974,7 @@ void func_8005B654(void);
 void func_80031EA4(s32 index)
 {
     runMissionScript(D_800BCEAC->f1D8[index]);
-    func_80038C78();
+    saveSceneForMovie();
 }
 
 void func_80031EDC(void)
@@ -4184,9 +4184,9 @@ void func_800323F8(s32 arg0)
     p = sceneObjectSlots;
     do {
         q = *p;
-        v = q->f0;
+        v = q->flags;
         if (!(~v & 0x4000))
-            q->f0 = v | 0x2000;
+            q->flags = v | 0x2000;
         i++;
         p++;
     } while (i < 0x40);

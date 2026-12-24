@@ -1,17 +1,17 @@
 #include "ovl2/menu_banks.h"
 
-extern void func_800FD958(void);
-extern void func_800FD9CC(void);
-extern void func_800FDE78(void);
-extern void func_800FDF38(void);
-extern void func_800FDF64(void);
-extern void func_800FE0D4(void);
+extern void showRecordPage(void);
+extern void handleRecordPageInput(void);
+extern void applyRecordPageAction(void);
+extern void showRecordDifficultyMenu(void);
+extern void handleRecordDifficultyInput(void);
+extern void applyRecordDifficultyAction(void);
 extern void selectPageEntry(void);
 extern void updateRecordDiscPrompt(void);
 
 void (*recordPageSteps[8])(void) = {
-    func_800FD958, func_800FD9CC, func_800FDE78, func_800FDF38,
-    func_800FDF64, func_800FE0D4, selectPageEntry, updateRecordDiscPrompt
+    showRecordPage, handleRecordPageInput, applyRecordPageAction, showRecordDifficultyMenu,
+    handleRecordDifficultyInput, applyRecordDifficultyAction, selectPageEntry, updateRecordDiscPrompt
 };
 
 extern void initRecordPage(void);

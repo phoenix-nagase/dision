@@ -2531,7 +2531,7 @@ void func_80063E4C(Unk80063E4C *arg0)
         idx = D_800C6D60.fE;
         func_80065D8C(arg0, 0);
         if (idx != 0xFF) {
-            if (~sceneObjectSlots[idx]->f0 & 0x40) {
+            if (~sceneObjectSlots[idx]->flags & 0x40) {
                 func_800662B4();
             }
         }
@@ -2666,13 +2666,13 @@ void func_8006466C(Unk80063E4C *ctx, s32 unused)
     MATRIX m2;
     SVECTOR r;
 
-    r.vx = stageScene->f28->f14;
-    r.vy = stageScene->f28->f16;
-    r.vz = stageScene->f28->f18;
+    r.vx = stageScene->activeCamera->f14;
+    r.vy = stageScene->activeCamera->f16;
+    r.vz = stageScene->activeCamera->f18;
     buildTransposedYxzRotationQ12(&r, &m2);
-    r.vx = sceneObjectSlots[0]->f18.vx;
-    r.vy = sceneObjectSlots[0]->f18.vy;
-    r.vz = sceneObjectSlots[0]->f18.vz;
+    r.vx = sceneObjectSlots[0]->rotation.vx;
+    r.vy = sceneObjectSlots[0]->rotation.vy;
+    r.vz = sceneObjectSlots[0]->rotation.vz;
     buildYxzRotationQ12(&r, &m1);
     r.vy = 0;
     buildYxzRotationQ12(&r, &m0);
@@ -3055,7 +3055,7 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
     DVECTOR *prev = (DVECTOR *)0x1F800024;
     LINE_F2 *line;
 
-    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->f28->f14, &m);
+    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->activeCamera->f14, &m);
     SetRotMatrix(&m);
     m.t[0] = m.t[1] = m.t[2] = 0;
     SetTransMatrix(&m);
@@ -3224,7 +3224,7 @@ s32 func_80065D8C(Unk80063E4C *arg0, s32 arg1)
         if (SquareRoot0(dx * dx + dy * dy) < 64)
             return 0;
     }
-    getLocalPositionDelta(&stageScene->f28->f4, &sceneObjectSlots[D_800C6D60.fE]->f8, &scratch.view.local);
+    getLocalPositionDelta(&stageScene->activeCamera->f4, &sceneObjectSlots[D_800C6D60.fE]->position, &scratch.view.local);
     angle = angleAtan2(scratch.view.local.vx, scratch.view.local.vy);
     elevation = angleAtan2(SquareRoot0(scratch.view.local.vx * scratch.view.local.vx +
                                         scratch.view.local.vy * scratch.view.local.vy),
@@ -3350,7 +3350,7 @@ int func_800662B4(void)
     s32 newest;
 
     obj = sceneObjectSlots[0];
-    buildYxzRotationQ12(&obj->f18, &m);
+    buildYxzRotationQ12(&obj->rotation, &m);
     SetRotMatrix(&m);
     ahead.vx = 0;
     ahead.vy = 0;
@@ -3365,9 +3365,9 @@ int func_800662B4(void)
     points = predictedPositions;
     newest = savedPointIndices[0];
     pt = points + newest;
-    pt->vx = obj->f8.vx + out.vx + (obj->f38.vx << 5);
-    pt->vy = obj->f8.vy + out.vy + (obj->f38.vy << 5);
-    pt->vz = obj->f8.vz + out.vz + (obj->f38.vz << 5);
+    pt->vx = obj->position.vx + out.vx + (obj->velocity.vx << 5);
+    pt->vy = obj->position.vy + out.vy + (obj->velocity.vy << 5);
+    pt->vz = obj->position.vz + out.vz + (obj->velocity.vz << 5);
     target = objectSlotState[D_800C6D60.fE];
     if (target == 0) {
         return 1;
@@ -3379,16 +3379,16 @@ int func_800662B4(void)
     row = back >> 1;
     row = (row & 3) + (row & 12) * 16;
     {
-        Unk800BCE54_28 *view = stageScene->f28;
+        Unk800BCE54_28 *view = stageScene->activeCamera;
 
         savedPointIndices[1] = (newest - back) & 31;
         buildTransposedYxzRotationQ12((SVECTOR *)((char *)view + 0x14), &m);
     }
     m.t[0] = m.t[1] = m.t[2] = 0;
     shown = points + savedPointIndices[1];
-    sv.vx = (shown->vx - stageScene->f28->f4) >> 12;
-    sv.vy = (shown->vy - stageScene->f28->f8) >> 12;
-    sv.vz = (shown->vz - stageScene->f28->fC) >> 12;
+    sv.vx = (shown->vx - stageScene->activeCamera->f4) >> 12;
+    sv.vy = (shown->vy - stageScene->activeCamera->f8) >> 12;
+    sv.vz = (shown->vz - stageScene->activeCamera->fC) >> 12;
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     RotTransPers(&sv, sxy, &p, &flag);
@@ -3423,28 +3423,28 @@ void func_80066590(Unk80063E4C *ctx)
     s32 height, delta, frames;
 
     if (idx != 0xFF && (gameDisplayState->f38C == 13 || (~objectSlotFlags[idx] & 0x400))) {
-        height = sceneObjectSlots[idx]->f8.vy;
-        if (height < player->f8.vy)
+        height = sceneObjectSlots[idx]->position.vy;
+        if (height < player->position.vy)
             height = ctx->f2C;
     } else {
         height = ctx->f2C;
     }
     delta = 0;
-    if (player->f8.vy < height)
-        delta = height - player->f8.vy;
-    frames = func_80066A74(delta, player->f38.vy + (player->f38.vy >> 1));
+    if (player->position.vy < height)
+        delta = height - player->position.vy;
+    frames = func_80066A74(delta, player->velocity.vy + (player->velocity.vy >> 1));
     if (gameDisplayState->f3AA == 9 || (shouldUseAlternateWeapon() == 1 && gameDisplayState->f3AB == 9)) {
-        offset.vx = player->f38.vx * frames;
-        offset.vz = player->f38.vz * frames;
+        offset.vx = player->velocity.vx * frames;
+        offset.vz = player->velocity.vz * frames;
     } else {
-        offset.vx = (player->f38.vx + (player->f38.vx >> 1)) * frames;
-        offset.vz = (player->f38.vz + (player->f38.vz >> 1)) * frames;
+        offset.vx = (player->velocity.vx + (player->velocity.vx >> 1)) * frames;
+        offset.vz = (player->velocity.vz + (player->velocity.vz >> 1)) * frames;
     }
-    camera = (VECTOR *)&stageScene->f28->f4;
-    point.vx = (player->f8.vx + offset.vx - camera->vx) >> 12;
+    camera = (VECTOR *)&stageScene->activeCamera->f4;
+    point.vx = (player->position.vx + offset.vx - camera->vx) >> 12;
     point.vy = (height - camera->vy) >> 12;
-    point.vz = (player->f8.vz + offset.vz - camera->vz) >> 12;
-    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->f28->f14, &matrix);
+    point.vz = (player->position.vz + offset.vz - camera->vz) >> 12;
+    buildTransposedYxzRotationQ12((SVECTOR *)&stageScene->activeCamera->f14, &matrix);
     matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
@@ -3803,14 +3803,14 @@ Unk80067380 *func_80067144(Unk80067380 *out)
     Unk800BCE4C *p;
     Unk800BD080_C8 *e;
 
-    skip = stageScene->f28->fC4;
-    selected = stageScene->f28->fC8;
+    skip = stageScene->activeCamera->fC4;
+    selected = stageScene->activeCamera->fC8;
     for (i = 0; i < 0x20; i++) {
         p = sceneObjectSlots[i];
-        if ((p->f0 & 0x14000) != 0x14000) continue;
+        if ((p->flags & 0x14000) != 0x14000) continue;
         if (skip == i) continue;
         if (p->f5 & 1) {
-            if (selected == i && (stageScene->f28->f50 & 6)) {
+            if (selected == i && (stageScene->activeCamera->f50 & 6)) {
                 out->f4 = 2;
             } else {
                 out->f4 = 4;
@@ -3821,8 +3821,8 @@ Unk80067380 *func_80067144(Unk80067380 *out)
         out->f0 = p->f4;
         out->f1 = p->f5;
         out->f2 = p->f6;
-        out->f8 = &p->f8;
-        out->fC = p->f0;
+        out->f8 = &p->position;
+        out->fC = p->flags;
         out->f6 = 0;
         out->f7 = 0;
         type = p->f48;
@@ -3873,13 +3873,13 @@ Unk80067380 *func_80067144(Unk80067380 *out)
 Unk80067380 *func_80067380(Unk80067380 *arg0)
 {
     s32 i;
-    s32 skip = stageScene->f28->fC4 - 0x20;
-    s32 sel = stageScene->f28->fC8;
+    s32 skip = stageScene->activeCamera->fC4 - 0x20;
+    s32 sel = stageScene->activeCamera->fC8;
 
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *obj = extendedSceneObjects[i];
 
-        if ((obj->f0 & 0x14000) == 0x14000 && skip != i) {
+        if ((obj->flags & 0x14000) == 0x14000 && skip != i) {
             if (obj->f5 & 2) {
                 arg0->f4 = 8;
             } else {
@@ -3888,8 +3888,8 @@ Unk80067380 *func_80067380(Unk80067380 *arg0)
             arg0->f0 = obj->f4;
             arg0->f1 = obj->f5;
             arg0->f2 = obj->f6;
-            arg0->f8 = &obj->f8;
-            arg0->fC = obj->f0;
+            arg0->f8 = &obj->position;
+            arg0->fC = obj->flags;
             arg0->f6 = 0;
             arg0->f7 = 0;
             if (obj->f48 == 0x2B) {
@@ -3945,7 +3945,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
     int x, y, z;
     int idx;
 
-    cam = stageScene->f28;
+    cam = stageScene->activeCamera;
     h = cam->f24;
     lim = h << 2;
     lim += h << 3;

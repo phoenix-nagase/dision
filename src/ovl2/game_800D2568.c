@@ -3338,7 +3338,7 @@ void stepPanelSaveMenu(void)
         OVL2_GS->f84 = 0;
         panelMenuState[1] = panelMenuState[1] + 1;
         setMenuRamp(1, 1, 0, 0x1E);
-        func_80100FC4();
+        requestSaveMenuTrailStop();
     }
 }
 
@@ -3769,7 +3769,7 @@ int initPanelMenu(void)
         panelMenuState[0x21] = 0;
         panelMenuState[0x22] = 0;
         panelMenuState[0x23] = 0;
-        func_80100994();
+        retractMenuPathSprites();
         ((Ovl2Dd *)panelMenuState)->order[0] = panelOrder0;
         ((Ovl2Dd *)panelMenuState)->order[1] = panelOrder1;
         ((Ovl2Dd *)panelMenuState)->order[2] = panelOrder2;
@@ -3847,7 +3847,7 @@ void reloadPanelMenuForRecordConfirm(void)
         panelMenuState[0x21] = 0;
         panelMenuState[0x22] = 0;
         panelMenuState[0x23] = 0;
-        func_80100994();
+        retractMenuPathSprites();
         ((Ovl2Dd *)panelMenuState)->order[0] = panelOrder0;
         ((Ovl2Dd *)panelMenuState)->order[1] = panelOrder1;
         ((Ovl2Dd *)panelMenuState)->order[2] = panelOrder2;
@@ -4984,7 +4984,7 @@ int updateMenuGridTimer(void)
             MENU_GRID->timer = MENU_GRID->timer + 1;
         else {
             MENU_GRID->mode = 2;
-            func_8010097C();
+            startMenuPathSprites();
         }
     }
 
@@ -7056,7 +7056,7 @@ void beginStageHandoff(void)
     setActiveDrawSlotMask(0, 0x1004001);
     OVL2_GS->f86 = 1;
     setMenuTrailState(3);
-    func_80100994();
+    retractMenuPathSprites();
     playGameSample(0x68);
     if (OVL2_CX->f96C & 0x10) {
         ((unsigned char *)*(int *)&((char *)menuGridState)[0x5C])[0x2E] = 0;
@@ -7196,7 +7196,7 @@ void drawOverlayScene(void)
     Ovl2Cam *after;
     GameFrame *frame;
 
-    updateCameraPose(stageScene->f28);
+    updateCameraPose(stageScene->activeCamera);
     TransposeMatrix(&stageScene->f2C, &stageScene->f4C);
     frame = &D_800BCE58[OVL2_CX->f4];
     env = frame->draw;
@@ -8979,7 +8979,7 @@ void initSaveMenu(void)
     DF8->fA = 0;
     DF8->f18 = 0;
     DF8->f1A = 0;
-    func_80100FAC();
+    startSaveMenuTrails();
     setDrawScriptBank((s32 **)menuGraphics[0x158 / 4], 0xC, 1);
     setActiveDrawSlotMask(0, 0);
     setActiveDrawSlotMask(1, 0);
