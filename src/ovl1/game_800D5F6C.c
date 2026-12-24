@@ -15,8 +15,8 @@ extern s32 **relocateOffsetList(void *list, ...);
 
 extern MenuTextState *menuTextState;
 extern RECT *menuScratchRect;
-extern Unk800DDA50 *D_800DDA50;
-extern unsigned char *D_800DDA68;
+extern MenuTileBuffers *menuTileBuffers;
+extern unsigned char *menuHistory;
 
 extern void drainCardEvents(void);
 extern void drainCardClearEvents(void);
@@ -689,18 +689,18 @@ void initMenuGlyphQuads(s32 x, s32 y)
     s16 pal[16];
     RECT rect;
 
-    D_800DDA50 = (Unk800DDA50 *)allocResidentBytes(12);
+    menuTileBuffers = (MenuTileBuffers *)allocResidentBytes(12);
     for (i = 0; i < 2; i++) {
-        D_800DDA50->f8 = D_800DDA50->f0[i] = (void *)allocResidentBytes(4000);
+        menuTileBuffers->f8 = menuTileBuffers->f0[i] = (void *)allocResidentBytes(4000);
         for (j = 0; j < 100; j++) {
-            setPolyFT4(D_800DDA50->f8);
-            setSemiTrans(D_800DDA50->f8, 0);
-            D_800DDA50->f8->r0 = 0x80;
-            D_800DDA50->f8->g0 = 0x80;
-            D_800DDA50->f8->b0 = 0x80;
-            D_800DDA50->f8->tpage = 0x1D;
-            D_800DDA50->f8->clut = getClut(x, y);
-            D_800DDA50->f8++;
+            setPolyFT4(menuTileBuffers->f8);
+            setSemiTrans(menuTileBuffers->f8, 0);
+            menuTileBuffers->f8->r0 = 0x80;
+            menuTileBuffers->f8->g0 = 0x80;
+            menuTileBuffers->f8->b0 = 0x80;
+            menuTileBuffers->f8->tpage = 0x1D;
+            menuTileBuffers->f8->clut = getClut(x, y);
+            menuTileBuffers->f8++;
         }
     }
     rect.x = x;
@@ -773,22 +773,22 @@ void appendMenuGlyphRun(s16 x, s16 y, s16 start, s16 count, u_long *ot)
     s32 i;
 
     for (i = start; i < start + count; i++) {
-        setUV4(D_800DDA50->f8, (i % 16) * 16, (i / 16) * 16, (i % 16) * 16 + 15, (i / 16) * 16,
+        setUV4(menuTileBuffers->f8, (i % 16) * 16, (i / 16) * 16, (i % 16) * 16 + 15, (i / 16) * 16,
                (i % 16) * 16, (i / 16) * 16 + 15, (i % 16) * 16 + 15, (i / 16) * 16 + 15);
-        setXY4(D_800DDA50->f8, x + (i - start) * 16, y, x + (i - start) * 16 + 16, y,
+        setXY4(menuTileBuffers->f8, x + (i - start) * 16, y, x + (i - start) * 16 + 16, y,
                x + (i - start) * 16, y + 0x20, x + (i - start) * 16 + 16, y + 0x20);
-        addPrim(ot, D_800DDA50->f8);
-        D_800DDA50->f8++;
+        addPrim(ot, menuTileBuffers->f8);
+        menuTileBuffers->f8++;
     }
 }
 
 void resetMenuGlyphQuads(void)
 {
-    Unk800DDA50 *q;
+    MenuTileBuffers *q;
     int i;
 
     i = *(int *)((char *)gameDisplayState + 4);
-    q = D_800DDA50;
+    q = menuTileBuffers;
     q->f8 = *(POLY_FT4 **)((char *)q + (i << 2));
 }
 
@@ -1517,8 +1517,8 @@ void initMenuAudio(void)
 {
     MenuAudio *p;
 
-    D_800DDA60 = allocResidentBytes(sizeof(MenuAudio));
-    p = D_800DDA60;
+    menuAudio = allocResidentBytes(sizeof(MenuAudio));
+    p = menuAudio;
     p->fields[3] = 0x3FFF;
     p->fields[1] = 0;
     p->fields[2] = 0;
@@ -1533,14 +1533,14 @@ short *menuChannelSamples(int channel)
     short *left, *right;
     short *result;
 
-    half = SpuReadDecodedData(&D_800DDA60->samples, 5);
+    half = SpuReadDecodedData(&menuAudio->samples, 5);
     SpuIsTransferCompleted(1);
     if (half == 0) {
-        left = D_800DDA60->samples.cd_left + 100;
-        right = D_800DDA60->samples.cd_right + 100;
+        left = menuAudio->samples.cd_left + 100;
+        right = menuAudio->samples.cd_right + 100;
     } else {
-        left = D_800DDA60->samples.cd_left;
-        right = D_800DDA60->samples.cd_right;
+        left = menuAudio->samples.cd_left;
+        right = menuAudio->samples.cd_right;
     }
 
     if (channel == 0)
@@ -1579,10 +1579,10 @@ void initMenuHistory(s32 arg0)
 {
     int i;
 
-    D_800DDA68 = (unsigned char *)allocResidentBytes(0xC);
-    *(s32 *)(D_800DDA68 + 8) = (s32)relocateOffsetList((char *)arg0);
+    menuHistory = (unsigned char *)allocResidentBytes(0xC);
+    *(s32 *)(menuHistory + 8) = (s32)relocateOffsetList((char *)arg0);
     for (i = 0; i < 8; i++)
-        D_800DDA68[i] = 0;
+        menuHistory[i] = 0;
     menuHistoryNoOp(i);
 }
 
@@ -1597,7 +1597,7 @@ void menuHistoryNoOp(int arg0)
 
 void pushMenuHistoryCode(int c)
 {
-    unsigned char *p = D_800DDA68;
+    unsigned char *p = menuHistory;
     int i = 7;
 
     do {

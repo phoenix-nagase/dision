@@ -2379,7 +2379,7 @@ void updatePlaybackProjectiles(void)
 
 s32 getPlayerControlFlags(void)
 {
-    return playerFlightState->f0;
+    return playerFlightState->controlFlags;
 }
 
 extern u16 cameraBonusOffsets[8][2];

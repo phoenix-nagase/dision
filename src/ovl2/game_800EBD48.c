@@ -166,7 +166,7 @@ _Static_assert(__builtin_offsetof(TextureViewer, textures) == 0x1AC, "viewer tex
 _Static_assert(__builtin_offsetof(TextureSet, pixels) == 0x204, "texture pointers");
 #endif
 
-extern const char D_800CCEB8[];
+extern const char timExtension[];
 
 /* Write an 8-bit TIM. Only the length and rectangle of each block go to disk. */
 void exportViewerGlyphTim(int index)
@@ -196,7 +196,7 @@ void exportViewerGlyphTim(int index)
     path[n + 2] = index / 10 % 10 + '0';
     path[n + 3] = index % 10 + '0';
     path[n + 4] = 0;
-    strcat(path, D_800CCEB8);
+    strcat(path, timExtension);
     fd = open(path, 0x202);
     write(fd, header, 8);
     write(fd, &palette, 0xC);
@@ -207,7 +207,7 @@ void exportViewerGlyphTim(int index)
 }
 
 /* The three bytes after the extension's terminator are present on disc. */
-const char D_800CCEB8[8] = {'.', 't', 'i', 'm', 0, 1, (char)0xFD, (char)0xDD};
+const char timExtension[8] = {'.', 't', 'i', 'm', 0, 1, (char)0xFD, (char)0xDD};
 
 void initViewerQuads(void)
 {
@@ -2289,7 +2289,7 @@ int stepPictureIntroStream(void)
     /* Retail leaves the result unset here: only the early exit returns 0. */
 }
 
-const RECT D_800CCF70 = {0x340, 0x100, 0xC4, 0x100};
+const RECT pictureRampRect = {0x340, 0x100, 0xC4, 0x100};
 
 void waitForPictureRamp(void)
 {
@@ -2309,7 +2309,7 @@ void waitForPictureRamp(void)
         setGameVoiceLevelTarget(OVL2_GS->f140, 0x32, 0x1E);
     } else {
         OVL2_GS->f1A4 += 1;
-        buf = D_800CCF70;
+        buf = pictureRampRect;
         ClearImage(&buf, 0, 0, 0);
     }
 }

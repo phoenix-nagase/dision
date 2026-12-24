@@ -6920,3 +6920,64 @@ Movement adds world velocity at 0x38 to position. Ballistic launch adds
 to local Y velocity at 0x4C. Flag 0x4000 rotates the local vector at
 0x48 into world velocity for the next step. On collision the slot saves
 world velocity at 0x8C before clearing it and entering the impact phase.
+
+## Overlay disc and detail callbacks
+
+The picture viewer and stage entry paths use different callback tables.
+The picture path has six entries including separate start and retry
+callbacks. The stage mask path has four. The three callbacks in
+`stageDiscSteps` belong to the save menu. Keep those indices separate.
+
+The detail list uses six steps, including its load completion and close
+handlers. Panel loading has its own five steps. It can queue or poll
+a results list or a record confirmation read.
+
+## Primary object controllers
+
+Setup allocates 32 `ObjectController` records of 0xB8 bytes each. Each
+configured primary binding points to the controller at the same slot
+index. A `taskId` of `0xFF` asks for the next mission step. Successful
+advancement loads the step parameters, clears `taskPhase` and resets
+the current and requested action and steering IDs to `0xFF`. It leaves
+`taskCounter` alone. Task 5 resets that counter on entry and uses it
+as a steering row index. Task 6 divides it into eight ticks per path
+segment.
+
+The step supplies `stepTargetSlot`. An action can follow a different
+`actionTargetSlot`, such as the group leader. After motion, the range
+pass samples `pursuitTargetSlot` for attack decisions. When that slot
+is `0xFF`, the pass copies the stored goal distance, local displacement
+and angle into the target sample and clears `closeTargetCounter`.
+The goal sample itself only refreshes when slot status bit `0x20` is set.
+
+Actions and scripted rows can set both `steeringGoal` and `speedMode`.
+A change of steering ID clears the object's turn vector and the
+controller's steering completion bit (`flags & 0x400000`).
+The controller's `pendingTurn` can survive the change. The later turn
+pass subtracts the pitch, roll and yaw steps from that remainder before
+the speed pass runs.
+
+## Player flight state and output
+
+Ordinary flight maps logical pad slots 0–3 to pitch, roll, yaw and throttle.
+The flight step reads pitch, yaw and roll at axis output offsets
++4, +6 and +8, with throttle at +0xE. Digital requests use ±4096.
+In manual zero gravity with input flag 4, yaw takes the roll accumulator.
+Roll takes the yaw accumulator plus the roll accumulator shifted right
+by five, clamped to ±4096.
+
+The aircraft receives the clamped turn for this tick. At +0x30 through
++0x34, `PlayerFlightState` keeps the damped pitch, yaw and roll rates
+for the next tick. A full turn is 0x4000 angle units. The relative aim
+angles at +0x38 express the reference forward direction in the aircraft
+frame. Pitch and yaw use forward Z as the second argument to `angleAtan2`.
+Roll is cleared. Winged flight stores the capped magnitude of forward
+speed at +0x48. Zero gravity stores the velocity magnitude. Both use
+Q12 world units per tick.
+
+`PlayerFlightOutput` supplies the sight half-angle in the same angle units
+and two target ranges in whole world units. The weapon selector chooses
+a range and a bank of slot timers. The HUD dims busy slots and displays
+remaining ammunition separately. `groundClearance` is ground Y minus player Y
+in signed Q12 units. The ground probe supplies its own normal and
+surface, independently of the contact recorded in `PlayerFlightState`.

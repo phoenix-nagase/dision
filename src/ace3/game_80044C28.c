@@ -8,7 +8,7 @@ MissionObjectStep *missionObjectSteps;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ObjectController) == 0xB8, "target state stride");
-_Static_assert(__builtin_offsetof(ObjectController, fA4) == 0xA4, "target vector");
+_Static_assert(__builtin_offsetof(ObjectController, localTargetDelta) == 0xA4, "target vector");
 _Static_assert(sizeof(PrimaryObjectBinding) == 0x40, "object slot stride");
 _Static_assert(__builtin_offsetof(PrimaryObjectBinding, f34) == 0x34, "object event pointer");
 #endif
@@ -49,7 +49,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     lo = lim->fC;
     tgt = lim->f4;
     hi = lim->f8;
-    switch (a->f61) {
+    switch (a->speedMode) {
     case 0:
         tgt = lim->f4;
         break;
@@ -65,17 +65,17 @@ s32 updateObjectForwardSpeed(s32 idx)
     case 4: {
         Unk800BCE4C *t;
 
-        n = a->f3F;
+        n = a->actionTargetSlot;
         t = sceneObjectSlots[n];
-        if (n == 0 || a->f60 == 0) {
-            if (a->f8C.vz >= 0) {
-                tgt = midSpeed + a->f88 * 8;
+        if (n == 0 || a->pursuitTargetSlot == 0) {
+            if (a->localGoalDelta.vz >= 0) {
+                tgt = midSpeed + a->goalDistance * 8;
             } else {
                 tgt = midSpeed;
             }
         } else if (o->flags & 0x40) {
-            if (a->f8C.vz >= 0) {
-                tgt = t->f20.vz + a->f88 * 8;
+            if (a->localGoalDelta.vz >= 0) {
+                tgt = t->f20.vz + a->goalDistance * 8;
             } else {
                 tgt = lim->f4;
             }
@@ -89,19 +89,19 @@ s32 updateObjectForwardSpeed(s32 idx)
 
         rate = 0x100;
         step = 8;
-        n = a->f3F;
+        n = a->actionTargetSlot;
         t = sceneObjectSlots[n];
         if (n == 0) {
             tgt = midSpeed;
         } else {
             tgt = t->f20.vz;
         }
-        if (a->f8C.vz < 0) {
-            d = -a->f88;
+        if (a->localGoalDelta.vz < 0) {
+            d = -a->goalDistance;
         } else {
-            d = a->f88;
+            d = a->goalDistance;
         }
-        if (a->f88 > 0x4000) {
+        if (a->goalDistance > 0x4000) {
             d <<= 3;
         }
         tgt += d;
@@ -110,11 +110,11 @@ s32 updateObjectForwardSpeed(s32 idx)
     case 6: {
         Unk800BCE4C *t;
 
-        t = sceneObjectSlots[a->f3F];
-        if (a->f8C.vz < 0) {
+        t = sceneObjectSlots[a->actionTargetSlot];
+        if (a->localGoalDelta.vz < 0) {
             tgt = lim->f4;
         } else {
-            s32 gap = a->f88;
+            s32 gap = a->goalDistance;
 
             tgt = t->f20.vz + gap;
         }
@@ -123,19 +123,19 @@ s32 updateObjectForwardSpeed(s32 idx)
     case 7: {
         Unk800BCE4C *t;
 
-        n = a->f3F;
+        n = a->actionTargetSlot;
         t = sceneObjectSlots[n];
         if (n == 0) {
             tgt = midSpeed;
         } else {
             tgt = t->f20.vz;
         }
-        if (a->f8C.vz < 0) {
-            d = -a->f88;
+        if (a->localGoalDelta.vz < 0) {
+            d = -a->goalDistance;
         } else {
-            d = a->f88;
+            d = a->goalDistance;
         }
-        if (a->f88 > 0x4000) {
+        if (a->goalDistance > 0x4000) {
             d <<= 3;
         }
         tgt += d;
@@ -161,18 +161,18 @@ s32 updateObjectForwardSpeed(s32 idx)
         tgt = lo;
     }
     tgt -= o->f20.vz;
-    if (a->f14 < tgt) {
-        a->f14 += step;
-    } else if (tgt < a->f14) {
-        a->f14 -= step;
+    if (a->forwardAcceleration < tgt) {
+        a->forwardAcceleration += step;
+    } else if (tgt < a->forwardAcceleration) {
+        a->forwardAcceleration -= step;
     }
-    if (rate < a->f14) {
-        a->f14 = rate;
-    } else if (a->f14 < -rate) {
-        a->f14 = -rate;
+    if (rate < a->forwardAcceleration) {
+        a->forwardAcceleration = rate;
+    } else if (a->forwardAcceleration < -rate) {
+        a->forwardAcceleration = -rate;
     }
     o->f54 |= 0x200000;
-    o->f20.vz += a->f14;
+    o->f20.vz += a->forwardAcceleration;
     if (hi < o->f20.vz) {
         o->f20.vz = hi;
     } else if (o->f20.vz < lo) {
@@ -334,25 +334,25 @@ s32 updateControllerTargetGeometry(void)
         if (~plane->flags & 0xC000)
             continue;
         if (objectSlotFlags[i] & 0x20) {
-            target = &p->f68.f0;
-            p->f88 = worldDistance(&plane->position, target);
-            getLocalPositionDelta(&plane->position, target, &p->f8C);
-            p->f9C = angleFromForward((int *)&p->f8C);
+            target = &p->steeringGoal.f0;
+            p->goalDistance = worldDistance(&plane->position, target);
+            getLocalPositionDelta(&plane->position, target, &p->localGoalDelta);
+            p->goalAngle = angleFromForward((int *)&p->localGoalDelta);
             objectSlotFlags[i] &= ~0x20;
         }
 
-        if (p->f60 != 0xFF) {
-            target = &sceneObjectSlots[p->f60]->position;
-            p->fA0 = worldDistance(&plane->position, target);
-            getLocalPositionDelta(&plane->position, target, &p->fA4);
-            p->fB4 = angleFromForward((int *)&p->fA4);
-            if ((s32)p->fA0 < 0x2000)
-                p->fB6 += 0x10;
+        if (p->pursuitTargetSlot != 0xFF) {
+            target = &sceneObjectSlots[p->pursuitTargetSlot]->position;
+            p->targetDistance = worldDistance(&plane->position, target);
+            getLocalPositionDelta(&plane->position, target, &p->localTargetDelta);
+            p->targetAngle = angleFromForward((int *)&p->localTargetDelta);
+            if ((s32)p->targetDistance < 0x2000)
+                p->closeTargetCounter += 0x10;
         } else {
-            p->fA0 = p->f88;
-            p->fA4 = p->f8C;
-            p->fB4 = p->f9C;
-            p->fB6 = 0;
+            p->targetDistance = p->goalDistance;
+            p->localTargetDelta = p->localGoalDelta;
+            p->targetAngle = p->goalAngle;
+            p->closeTargetCounter = 0;
         }
     }
     return 0;
@@ -842,7 +842,7 @@ void updateObjectSteps(void)
         u32 v = sceneObjectSlots[i]->flags;
         ObjectController *p = &objectControllers[i];
         if ((~v & 0xC000) == 0) {
-            u8 c = p->f1C;
+            u8 c = p->taskId;
             if (c == 0xFF && advanceObjectStep(i) == 0) {
                 p->requestedActionId = c;
                 p->currentActionId = c;
@@ -876,12 +876,12 @@ int advanceObjectStep(int i)
     step = &missionObjectSteps[stepId];
     slot->stepIndex = next;
     slot->activeStep = step;
-    state->f1C = step->task;
-    state->f1D = 0;
+    state->taskId = step->task;
+    state->taskPhase = 0;
     state->f1E = 0;
-    state->f1F = step->targetSlot;
-    state->f20 = step->targetPoint;
-    state->f30 = step->outerHalfWidth;
-    state->f34 = step->innerHalfWidth;
+    state->stepTargetSlot = step->targetSlot;
+    state->stepTargetPoint = step->targetPoint;
+    state->outerHalfWidth = step->outerHalfWidth;
+    state->innerHalfWidth = step->innerHalfWidth;
     return 0;
 }

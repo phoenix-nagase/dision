@@ -794,7 +794,7 @@ void initNewFileDifficulty(void)
 extern short newFileDifficulty;
 /* "hard", followed by three bytes that are not zero: it stays in the asm
  * rodata included after the function. */
-extern char D_800CC088[];
+extern char hardDifficultyLabel[];
 
 /* Step of the difficulty menu: easy, normal or hard for a new file. */
 void updateNewFileDifficulty(void)
@@ -812,7 +812,7 @@ void updateNewFileDifficulty(void)
     setMenuTextOrigin(0x6A, 0xDA);
     printMenuText("normal");
     setMenuTextOrigin(0x6A, 0x10E);
-    printMenuText(D_800CC088);
+    printMenuText(hardDifficultyLabel);
     if (gameDisplayState->input.pressedOrRepeat & 2) {
         if (newFileDifficulty < 2)
             newFileDifficulty++;
@@ -859,7 +859,7 @@ void updateNewFileDifficulty(void)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", D_800CC088);
+INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D181C", hardDifficultyLabel);
 
 /* Save-screen labels in disc order. Some missions share a label. */
 static const char missionLabel59[] = "Mission Simulater";

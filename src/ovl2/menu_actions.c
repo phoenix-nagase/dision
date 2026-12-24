@@ -11,11 +11,11 @@ extern void waitForStageDiscLidOpen(void);
 extern void pollStageDiscChange(void);
 extern void recheckStageDiscMask(void);
 
-void (*D_8010B9F0[])(void) = {
+void (*pictureDiscSteps[])(void) = {
     checkPictureResourceDisc, startPictureDiscChange, waitForPictureDiscLidOpen, pollPictureDiscChange,
     recheckPictureResourceDisc, retryPictureDiscChange,
 };
 
-void (*D_8010BA08[])(void) = {
+void (*stageDiscMaskSteps[])(void) = {
     checkStageDiscMask, waitForStageDiscLidOpen, pollStageDiscChange, recheckStageDiscMask,
 };

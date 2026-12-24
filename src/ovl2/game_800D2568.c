@@ -19,10 +19,10 @@ struct S_5C { char pad[0x5C]; unsigned char *f5C; };
 extern u32 panelStreamRequest[3];
 extern u8 recordSelectionIds[20];
 extern Ovl2Cam *stageScene;
-extern GameFrame *D_800BCE58; /* Resident gameFrames. */
+extern GameFrame *gameFrames; /* Resident gameFrames. */
 extern void updateCameraPose(Unk800BCE54_28 *);
 extern u_long *drawSceneObjects(s32, u_long *, u_long *, s32 *);
-extern char D_800CCE10[];
+extern char menuCardDirectoryPattern[];
 extern CardHeader *cardHeader;
 extern Ovl2Cur *drawScriptCursor;
 extern int (*segmentTransforms[6])(void);
@@ -3798,7 +3798,7 @@ int initPanelMenu(void)
     }
 }
 
-extern void (*D_8010AC6C[])(void);
+extern void (*panelLoadSteps[])(void);
 
 void updatePanelMenu(void)
 {
@@ -3811,7 +3811,7 @@ void updatePanelMenu(void)
         OVL2_GS->loadStep = 0;
         setResidentArenaCursor((int)panelMenuState);
     }
-    D_8010AC6C[OVL2_GS->loadStep]();
+    panelLoadSteps[OVL2_GS->loadStep]();
     OVL2_GS->packetCursor = (int)((Ovl2Dd *)panelMenuState)->f8;
 }
 
@@ -6494,7 +6494,7 @@ void updateMenuCardPortPolling(void)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE10);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", menuCardDirectoryPattern);
 
 int scanMenuCardDirectory(int idx)
 {
@@ -6505,7 +6505,7 @@ int scanMenuCardDirectory(int idx)
     if (stopMenuCardPollingAndCheckIdle() == 0)
         return -1;
     n = 0;
-    sprintf(name, D_800CCE10, (OVL2_DF0->f54[idx] = 0xF, idx));
+    sprintf(name, menuCardDirectoryPattern, (OVL2_DF0->f54[idx] = 0xF, idx));
     if (firstfile(name, &ent)) {
         do {
             strcpy(OVL2_DF0->f5C[idx][n], ent.name);
@@ -6973,9 +6973,9 @@ void setActiveAccountName(const char *arg)
 
 const RECT viewerCaptureRect = {0, 0, 320, 480};
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE24);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", viewerCapturePath);
 
-extern char D_800CCE24[];
+extern char viewerCapturePath[];
 
 typedef struct {
     u32 magic, mode, blockSize, origin, dimensions;
@@ -6995,7 +6995,7 @@ void writeViewerTimCapture(void)
     header->dimensions = 0x1E00140;
     s.y = 0;
     StoreImage2(&s, (u_long *)0x80200014);
-    id = open(D_800CCE24, 0x202);
+    id = open(viewerCapturePath, 0x202);
     write(id, header, 0x4B014);
     close(id);
 }
@@ -7191,7 +7191,7 @@ void drawOverlayScene(void)
 
     updateCameraPose(stageScene->activeCamera);
     TransposeMatrix(&stageScene->f2C, &stageScene->f4C);
-    frame = &D_800BCE58[OVL2_CX->displayBufferIndex];
+    frame = &gameFrames[OVL2_CX->displayBufferIndex];
     env = frame->draw;
     x = env->ofs[0];
     y = env->ofs[1];

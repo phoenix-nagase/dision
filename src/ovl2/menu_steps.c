@@ -6,7 +6,7 @@ extern void waitForResultsListRead(void);
 extern void queueRecordConfirmRead(void);
 extern void waitForRecordConfirmRead(void);
 
-void (*D_8010AC6C[])(void) = {
+void (*panelLoadSteps[])(void) = {
     idlePanelLoad, queueResultsListRead, waitForResultsListRead, queueRecordConfirmRead,
     waitForRecordConfirmRead,
 };

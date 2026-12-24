@@ -2320,7 +2320,7 @@ void projectAndShadeGroundQuad(ShadeQuad *q, POLY_G4 *o, short su, short sv)
 
 
 /* The draw area set before the ground grid: x 84, y 0, 150 by 256. */
-const short D_800CD774[4] = { 0x54, 0, 0x96, 0x100 };
+const short groundGridDrawArea[4] = { 0x54, 0, 0x96, 0x100 };
 
 /* Shade level (0 to 0x780) of map cell (cx, cy): the map is 258 cells wide
    with its origin at (0x80, 0x80), one nibble per cell. */
@@ -2346,7 +2346,7 @@ int *drawGroundGridAndIntro(int *prim, u_long *ot)
     POLY_G4 *o;
     short i, j;
 
-    SetDrawArea((DR_AREA *)prim, (RECT *)D_800CD774);
+    SetDrawArea((DR_AREA *)prim, (RECT *)groundGridDrawArea);
     addPrim(OT + 0xFF, prim);
     prim += 3;
     VSync(1);

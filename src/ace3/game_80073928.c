@@ -124,9 +124,9 @@ void engageFlightAutopilot(void)
     PlayerFlightState *p = playerFlightState;
     PlayerFlightOutput *q = playerFlightOutput;
 
-    p->f10 = 0;
-    q->f24 = 0;
-    switch (p->f4) {
+    p->flightEventFlags = 0;
+    q->damageAndAuthorityFlags = 0;
+    switch (p->flightMode) {
     case 8:
         if (flightTargetMode == 0)
             setSiteApproachControl(0, 1);
@@ -299,59 +299,59 @@ void stepPlayerCrash(Unk800BCE4C *o, PlayerFlightState *s)
     s32 v;
     s16 pitch;
 
-    switch (s->f8) {
+    switch (s->modeStep) {
     case 0:
-        s->fC = 0;
+        s->stepProgress = 0;
         if (gameDisplayState->f24 & 4)
-            s->f8 = 1;
+            s->modeStep = 1;
         else
-            s->f8 = 2;
-        if (s->f34 == 0)
-            s->f34 += (gameDisplayState->f24 & 0x7F) - 64;
-        else if (AXIS_ABS(s->f34) < 32)
-            s->f34 = (u32)s->f34 << 2;
+            s->modeStep = 2;
+        if (s->retainedRollRate == 0)
+            s->retainedRollRate += (gameDisplayState->f24 & 0x7F) - 64;
+        else if (AXIS_ABS(s->retainedRollRate) < 32)
+            s->retainedRollRate = (u32)s->retainedRollRate << 2;
         recordAndEmitPlayerCrashExplosion(&o->position, &o->velocity);
         playCrashStartPadEffect();
         playGameSample(0x20);
         break;
     case 1:
-        if (!(s->f10 & 15))
-            o->velocity.vy += (s->fC >> 5) * 669;
+        if (!(s->flightEventFlags & 15))
+            o->velocity.vy += (s->stepProgress >> 5) * 669;
         pitch = o->rotation.vx;
         v = -0x1000 - pitch;
         v = v * 30 / 4096;
         o->rotation.vx = pitch + v;
-        v = s->f34;
+        v = s->retainedRollRate;
         v += v / 8;
         if (v > 512)
             v = 512;
         if (v < -512)
             v = -512;
-        s->f34 = v;
+        s->retainedRollRate = v;
         o->rotation.vz += v;
         break;
     case 2:
-        if (!(s->f10 & 15))
-            o->velocity.vy += (s->fC >> 5) * 669;
+        if (!(s->flightEventFlags & 15))
+            o->velocity.vy += (s->stepProgress >> 5) * 669;
         pitch = o->rotation.vx;
         v = -0x1000 - pitch;
         v = v * 15 / 4096;
         o->rotation.vx = pitch + v;
-        o->rotation.vz += angleSinTable[((u32)s->fC << 8) & 0x3FFF] >> 6;
+        o->rotation.vz += angleSinTable[((u32)s->stepProgress << 8) & 0x3FFF] >> 6;
         break;
     case 0x10:
-        recordAndEmitAlternatingParticles(&o->position, s->fC);
+        recordAndEmitAlternatingParticles(&o->position, s->stepProgress);
         o->flags &= ~0x10000;
         break;
     }
 
-    s->fC++;
-    if (s->f8 & 3) {
-        recordAndEmitPlayerCrashTrail(&o->position, &o->velocity, s->fC);
+    s->stepProgress++;
+    if (s->modeStep & 3) {
+        recordAndEmitPlayerCrashTrail(&o->position, &o->velocity, s->stepProgress);
         playCrashDescentPadEffect();
-        if (s->f10 & 15) {
-            s->fC = 0;
-            s->f8 = 0x10;
+        if (s->flightEventFlags & 15) {
+            s->stepProgress = 0;
+            s->modeStep = 0x10;
             recordAndEmitPlayerCrashExplosion(&o->position, &o->velocity);
             playCrashImpactPadEffect();
             playGameSample(0x22);
@@ -378,7 +378,7 @@ void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
         k = 0xF60;
     vx = vx * k / 4096;
     vz = vz * k / 4096;
-    if (st->f10 & 0xF) {
+    if (st->flightEventFlags & 0xF) {
         damp = 0xF00;
         lift = 0x400;
         if (vy <= 0x400)
@@ -389,17 +389,17 @@ void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
             damp = (lift >> 3) + 0xEC0;
         player->rotation.vz = player->rotation.vz * damp / 4096;
         pitch = player->rotation.vx;
-        if (st->f8 == 0) {
+        if (st->modeStep == 0) {
             if (pitch < 0) {
-                st->f8 = 1;
+                st->modeStep = 1;
             } else if (pitch < 0xB6) {
-                st->f8 = 3;
-                st->fC = pitch * 1024 / 0xB6 + 0x1000;
+                st->modeStep = 3;
+                st->stepProgress = pitch * 1024 / 0xB6 + 0x1000;
             } else {
-                st->f8 = 2;
+                st->modeStep = 2;
             }
         }
-        switch (st->f8) {
+        switch (st->modeStep) {
         case 1: {
             s32 target = 0xB6;
 
@@ -410,8 +410,8 @@ void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
             player->rotation.vx += k;
             if (pitch >= 0xB6) {
                 player->rotation.vx = target;
-                st->fC = 0x1400;
-                st->f8 = 3;
+                st->stepProgress = 0x1400;
+                st->modeStep = 3;
             }
             break;
         }
@@ -425,28 +425,28 @@ void stepSiteDeceleration(Unk800BCE4C *player, PlayerFlightState *st, s32 fast)
             player->rotation.vx -= k;
             if (pitch <= 0xB6) {
                 player->rotation.vx = target;
-                st->fC = 0x1400;
-                st->f8 = 3;
+                st->stepProgress = 0x1400;
+                st->modeStep = 3;
             }
             break;
         }
         case 3:
             k = 0x1000;
-            if (st->fC <= 0x1000) {
+            if (st->stepProgress <= 0x1000) {
                 k = 0;
-                if (st->fC >= 0)
-                    k = st->fC;
+                if (st->stepProgress >= 0)
+                    k = st->stepProgress;
             }
-            pitch = rsin(st->fC) * 0xB6 / 4096;
+            pitch = rsin(st->stepProgress) * 0xB6 / 4096;
             pitch = pitch * k / 4096;
             player->rotation.vx = pitch;
             if (fast)
-                st->fC -= 0x80;
+                st->stepProgress -= 0x80;
             else
-                st->fC -= 0x40;
-            if (st->fC < -0x200) {
+                st->stepProgress -= 0x40;
+            if (st->stepProgress < -0x200) {
                 setSiteDecelerationCamera(1);
-                st->f8 = 4;
+                st->modeStep = 4;
             }
             break;
         }
@@ -475,7 +475,7 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
     filter->fA = 0;
     filter->fC = 0;
 
-    switch (st->f8) {
+    switch (st->modeStep) {
     case 0:
         distance = -0x780000;
         height = -0x2DA000;
@@ -503,20 +503,20 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
         player->velocity.vz = pz;
         player->rotation.vy = yaw;
         player->rotation.vz = 0;
-        st->f48 = launchSpeed;
-        st->fC = 0;
-        st->f8 = 1;
+        st->speed = launchSpeed;
+        st->stepProgress = 0;
+        st->modeStep = 1;
         break;
     case 1:
-        st->fC++;
-        if (st->fC >= 0x1F) {
-            st->fC = 0;
-            st->f8 = 2;
+        st->stepProgress++;
+        if (st->stepProgress >= 0x1F) {
+            st->stepProgress = 0;
+            st->modeStep = 2;
         }
         break;
     case 2:
         speed = 0x10000;
-        frame = st->fC;
+        frame = st->stepProgress;
         if (frame < 0x4C)
             phase = (frame << 12) / 75;
         else
@@ -527,14 +527,14 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
         sine = rsin(climbAngle);
         player->rotation.vx = pitch;
         player->velocity.vy = (-sine * speed) >> 12;
-        if (st->fC >= 0x79)
+        if (st->stepProgress >= 0x79)
             return 1;
-        if (st->f10 & 9)
+        if (st->flightEventFlags & 9)
             return 1;
-        st->fC++;
+        st->stepProgress++;
         break;
     }
-    vectorToPitchYaw(&player->velocity, &st->f40);
+    vectorToPitchYaw(&player->velocity, &st->referenceAngles);
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     return 0;
 }
@@ -645,7 +645,7 @@ s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamP
     player->rotation.vx += rx;
     player->rotation.vy += ry;
     player->rotation.vz += rz;
-    switch (st->f8) {
+    switch (st->modeStep) {
     case 0:
         if (player->velocity.vx < target->vx)
             player->velocity.vx += 0x100;
@@ -662,8 +662,8 @@ s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamP
         if (AXIS_ABS(player->velocity.vx - target->vx) < 0x100
             && AXIS_ABS(player->velocity.vy - target->vy) < 0x100
             && AXIS_ABS(player->velocity.vz - target->vz) < 0x100) {
-            st->f8 = 1;
-            st->fC = 0;
+            st->modeStep = 1;
+            st->stepProgress = 0;
         }
         break;
     case 1:
@@ -671,14 +671,14 @@ s32 stepObjectApproachAlignment(Unk800BCE4C *player, PlayerFlightState *st, CamP
         player->velocity.vy = target->vy - dy;
         player->velocity.vz = target->vz - dz;
         if (AXIS_ABS(dx) + AXIS_ABS(dy) + AXIS_ABS(dz) < 0x3000) {
-            if (st->fC == 0x96) {
+            if (st->stepProgress == 0x96) {
                 id = 0x5F;
                 if (flightTargetMode == 2)
                     id = 0x5E;
                 playGameSample(id);
             }
-            st->fC++;
-            if (st->fC > 300)
+            st->stepProgress++;
+            if (st->stepProgress > 300)
                 return 1;
         }
         break;
@@ -699,10 +699,10 @@ void updateObjectBreakawayAxes(Unk800BCE4C *player, PlayerFlightState *st, AxisS
     x = 0;
     rot = &player->rotation;
     y = 0;
-    switch (st->f8) {
+    switch (st->modeStep) {
     case 0:
-        st->f8 = 1;
-        st->fC = 0;
+        st->modeStep = 1;
+        st->stepProgress = 0;
         p->x = 0;
         p->y = 0;
         p->z = 0;
@@ -710,21 +710,21 @@ void updateObjectBreakawayAxes(Unk800BCE4C *player, PlayerFlightState *st, AxisS
         break;
     case 1:
         throttle = -0x800;
-        if (st->fC >= 0x4C) {
-            st->f8 = 2;
-            st->fC = 0;
+        if (st->stepProgress >= 0x4C) {
+            st->modeStep = 2;
+            st->stepProgress = 0;
         } else {
-            st->fC++;
+            st->stepProgress++;
         }
         break;
     case 2:
         throttle = -0x800;
         z = (0x71C - rot->vz) << 1;
-        if (st->fC >= 0x79) {
-            st->f8 = 3;
-            st->fC = 0;
+        if (st->stepProgress >= 0x79) {
+            st->modeStep = 3;
+            st->stepProgress = 0;
         } else {
-            st->fC++;
+            st->stepProgress++;
         }
         break;
     case 3:
@@ -877,10 +877,10 @@ s32 stepTakeoffRoll(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
         if (b[3] >= 0x5B) {
             b[2] = 2;
             b[3] = 0;
-            if (playerFlightState->f52 >= 0) {
-                requestGameVoiceKeyOff(playerFlightState->f52);
+            if (playerFlightState->takeoffVoice >= 0) {
+                requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
             }
-            playerFlightState->f52 = playGameSample(0x5C);
+            playerFlightState->takeoffVoice = playGameSample(0x5C);
         }
         break;
     case 2:
@@ -907,8 +907,8 @@ s32 stepTakeoffRoll(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
         if (b[0x12] > 0xF000) {
             b[2] = 3;
             b[3] = 0;
-            if (playerFlightState->f52 >= 0) {
-                requestGameVoiceKeyOff(playerFlightState->f52);
+            if (playerFlightState->takeoffVoice >= 0) {
+                requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
             }
         }
         break;
@@ -990,18 +990,18 @@ void stepZeroGravityDescent(Unk800BCE4C *player, PlayerFlightState *st)
     s32 t, speed;
     VECTOR saved;
 
-    switch (st->f8) {
+    switch (st->modeStep) {
     case 0:
-        if (st->f4 == 0x4000000) {
-            st->f8 = 1;
-            st->fC = 0;
-            st->f4E = 0;
+        if (st->flightMode == 0x4000000) {
+            st->modeStep = 1;
+            st->stepProgress = 0;
+            st->modeCounter = 0;
             st->f50 = 0;
-            st->f0 = 0x10;
+            st->controlFlags = 0x10;
         }
         break;
     case 1:
-        t = st->fC;
+        t = st->stepProgress;
         if (t > 300)
             t = 300;
         speed = t * 0x1400 / 300;
@@ -1017,16 +1017,16 @@ void stepZeroGravityDescent(Unk800BCE4C *player, PlayerFlightState *st)
         saved = player->velocity;
         player->velocity.vy = speed;
         updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
-        st->f48 = gteVectorLength(-player->velocity.vx >> 6, -player->velocity.vy >> 6,
+        st->speed = gteVectorLength(-player->velocity.vx >> 6, -player->velocity.vy >> 6,
                                 -player->velocity.vz >> 6) << 6;
         player->velocity = saved;
-        st->fC++;
+        st->stepProgress++;
         if (player->position.vy > 0) {
-            st->f4E++;
-            if (st->f4E > 300 && st->f4 == 0x4000000)
+            st->modeCounter++;
+            if (st->modeCounter > 300 && st->flightMode == 0x4000000)
                 player->f4E = -1;
-            else if (st->f4E > 30 && st->f4 == 0x8000000)
-                st->f0 |= 0x200;
+            else if (st->modeCounter > 30 && st->flightMode == 0x8000000)
+                st->controlFlags |= 0x200;
         }
         break;
     }
@@ -1043,68 +1043,68 @@ void enterArmedFlight(void)
 
 void setZeroGravityFlightControl(void)
 {
-    playerFlightState->f0 = 1;
-    playerFlightState->f4 = 0x1000000;
-    playerFlightState->f8 = 0;
+    playerFlightState->controlFlags = 1;
+    playerFlightState->flightMode = 0x1000000;
+    playerFlightState->modeStep = 0;
 }
 
 void setZeroGravityTransitionControl(void)
 {
-    playerFlightState->f0 = 1;
-    playerFlightState->f4 = 0x2000000;
-    playerFlightState->f8 = 0;
+    playerFlightState->controlFlags = 1;
+    playerFlightState->flightMode = 0x2000000;
+    playerFlightState->modeStep = 0;
 }
 
 void enterWeaponInhibitedFlight(void)
 {
-    playerFlightState->f0 = 0x800;
-    playerFlightState->f4 = 4;
-    playerFlightState->f8 = 0;
+    playerFlightState->controlFlags = 0x800;
+    playerFlightState->flightMode = 4;
+    playerFlightState->modeStep = 0;
 }
 
 void setNeutralOrLevelFlightControl(int arg)
 {
     if (arg) {
         PlayerFlightState *p = playerFlightState;
-        int f0 = p->f0;
-        p->f4 = 2;
-        p->f8 = 0;
-        p->f0 = f0 | 0x40;
+        int f0 = p->controlFlags;
+        p->flightMode = 2;
+        p->modeStep = 0;
+        p->controlFlags = f0 | 0x40;
     } else {
         PlayerFlightState *p = playerFlightState;
-        int f0 = p->f0;
-        p->f4 = 0x400000;
-        p->f8 = 0;
-        p->f0 = f0 | 0x40;
+        int f0 = p->controlFlags;
+        p->flightMode = 0x400000;
+        p->modeStep = 0;
+        p->controlFlags = f0 | 0x40;
     }
 }
 
 void setClimbAndLevelControl(void)
 {
     PlayerFlightState *p = playerFlightState;
-    p->f4 = 0x200000;
-    p->f8 = 0;
-    p->f0 |= 0x40;
+    p->flightMode = 0x200000;
+    p->modeStep = 0;
+    p->controlFlags |= 0x40;
 }
 
 void setZeroGravityDescentControl(int arg)
 {
     if (arg == 0)
     {
-        playerFlightState->f0 = 0x10;
-        playerFlightState->f4 = 0x4000000;
-        playerFlightState->f8 = 0;
-        playerFlightState->f4E = 0;
+        playerFlightState->controlFlags = 0x10;
+        playerFlightState->flightMode = 0x4000000;
+        playerFlightState->modeStep = 0;
+        playerFlightState->modeCounter = 0;
         playerFlightState->f50 = 0;
     }
     else if (arg == 1)
     {
-        playerFlightState->f4 = 0x8000000;
-        playerFlightState->f0 |= 0x40;
+        playerFlightState->flightMode = 0x8000000;
+        playerFlightState->controlFlags |= 0x40;
     }
     else
     {
-        playerFlightState->f4 = 0x10000000;
+        playerFlightState->flightMode = 0x10000000;
     }
 }
 
@@ -1112,19 +1112,19 @@ void beginPlayerCrash(int unused)
 {
     int a0;
 
-    a0 = playerFlightState->f0;
-    playerFlightState->f4 = 0x100000;
-    playerFlightState->f8 = 0;
+    a0 = playerFlightState->controlFlags;
+    playerFlightState->flightMode = 0x100000;
+    playerFlightState->modeStep = 0;
     a0 |= 0x1000;
-    playerFlightState->f0 = a0;
+    playerFlightState->controlFlags = a0;
     stopEngineVoices();
 }
 
 void setFlightAudioOnlyControl(void)
 {
-    playerFlightState->f0 = 0x20;
-    playerFlightState->f4 = 0x20000000;
-    playerFlightState->f8 = 0;
+    playerFlightState->controlFlags = 0x20;
+    playerFlightState->flightMode = 0x20000000;
+    playerFlightState->modeStep = 0;
 }
 
 s32 classifySitePose(CamPose *pose, Unk800B3B94 *site)
@@ -1311,13 +1311,13 @@ void setSiteApproachControl(s32 arg0, s32 arg1)
     s32 i = arg1 * 2 + arg0;
 
     if (modes[i] == 8) {
-        playerFlightState->f0 = 4;
+        playerFlightState->controlFlags = 4;
     }
     if (modes[i] == 0x10) {
-        playerFlightState->f0 |= 0x40;
+        playerFlightState->controlFlags |= 0x40;
     } else if (modes[i] == 0x20 || modes[i] == 0x40) {
-        playerFlightState->f0 |= 0x200;
-        playerFlightState->f0 &= ~0x40;
+        playerFlightState->controlFlags |= 0x200;
+        playerFlightState->controlFlags &= ~0x40;
     }
     playerChaseView->pose.f0.vx = selectedTargetSite->f0.vx;
     playerChaseView->pose.f0.vy = selectedTargetSite->f0.vy;
@@ -1325,8 +1325,8 @@ void setSiteApproachControl(s32 arg0, s32 arg1)
     playerChaseView->pose.f10.vx = selectedTargetSite->f10.vx;
     playerChaseView->pose.f10.vy = selectedTargetSite->f10.vy;
     playerChaseView->pose.f10.vz = selectedTargetSite->f10.vz;
-    playerFlightState->f4 = modes[i];
-    playerFlightState->f8 = 0;
+    playerFlightState->flightMode = modes[i];
+    playerFlightState->modeStep = 0;
 }
 
 void setObjectApproachControl(s32 arg0, s32 arg1)
@@ -1335,15 +1335,15 @@ void setObjectApproachControl(s32 arg0, s32 arg1)
     s32 i = arg1 * 2 + arg0;
 
     if (modes[i] == 0x100) {
-        playerFlightState->f0 = 8;
+        playerFlightState->controlFlags = 8;
     }
     if (modes[i] == 0x200 || modes[i] == 0x400 || modes[i] == 0x1000) {
-        playerFlightState->f0 |= 0x40;
+        playerFlightState->controlFlags |= 0x40;
     } else if (modes[i] == 0x800) {
-        playerFlightState->f0 &= ~0x40;
+        playerFlightState->controlFlags &= ~0x40;
     }
     if (modes[i] == 0x800 || modes[i] == 0x1000) {
-        playerFlightState->f0 |= 0x200;
+        playerFlightState->controlFlags |= 0x200;
     }
     playerChaseView->pose.f0.vx = 0;
     playerChaseView->pose.f0.vy = 0;
@@ -1351,19 +1351,19 @@ void setObjectApproachControl(s32 arg0, s32 arg1)
     playerChaseView->pose.f10.vx = 0;
     playerChaseView->pose.f10.vy = 0;
     playerChaseView->pose.f10.vz = 0;
-    playerFlightState->f4 = modes[i];
-    playerFlightState->f8 = 0;
+    playerFlightState->flightMode = modes[i];
+    playerFlightState->modeStep = 0;
 }
 
 void setTakeoffHoldControl(void)
 {
     PlayerFlightState *a = playerFlightState;
     PlayerFlightOutput *b = playerFlightOutput;
-    a->f10 = 0;
-    b->f24 = 0;
-    a->f0 = 0x400;
-    a->f4 = 0x2000;
-    a->f8 = 0;
+    a->flightEventFlags = 0;
+    b->damageAndAuthorityFlags = 0;
+    a->controlFlags = 0x400;
+    a->flightMode = 0x2000;
+    a->modeStep = 0;
 }
 
 void setTakeoffControl(s32 arg0, s32 arg1)
@@ -1372,23 +1372,23 @@ void setTakeoffControl(s32 arg0, s32 arg1)
     s32 i = arg1 * 2 + arg0;
 
     if (modes[i] == 0x4000 || modes[i] == 0x8000) {
-        playerFlightState->f52 = -1;
+        playerFlightState->takeoffVoice = -1;
     }
-    playerFlightState->f0 = 2;
+    playerFlightState->controlFlags = 2;
     if (modes[i] == 0x10000) {
-        playerFlightState->f0 |= 0x40;
-        if (playerFlightState->f52 >= 0) {
-            requestGameVoiceKeyOff(playerFlightState->f52);
+        playerFlightState->controlFlags |= 0x40;
+        if (playerFlightState->takeoffVoice >= 0) {
+            requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
         }
     } else if (modes[i] == 4) {
         enterArmedFlight();
-        playerFlightState->f0 |= 0x280;
-        if (playerFlightState->f52 >= 0) {
-            requestGameVoiceKeyOff(playerFlightState->f52);
+        playerFlightState->controlFlags |= 0x280;
+        if (playerFlightState->takeoffVoice >= 0) {
+            requestGameVoiceKeyOff(playerFlightState->takeoffVoice);
         }
     }
-    playerFlightState->f4 = modes[i];
-    playerFlightState->f8 = 0;
+    playerFlightState->flightMode = modes[i];
+    playerFlightState->modeStep = 0;
 }
 
 void startSelectedFlightControl(void)
@@ -1419,7 +1419,7 @@ void startSelectedFlightControl(void)
 }
 
 void applyPlayerHazardDamage(void) {
-    if ((playerFlightState->f0 & 0x7000) == 0) {
+    if ((playerFlightState->controlFlags & 0x7000) == 0) {
         Unk800BCE4C *q = *sceneObjectSlots;
         q->f4E = q->f4E - 1;
         playEnvironmentalDamagePadEffect();
@@ -2612,7 +2612,7 @@ void tryStartTargetTrackingCamera(s32 arg0)
     Unk800BCE54_28 *p;
     s32 idx;
 
-    if (~playerFlightState->f0 & 1)
+    if (~playerFlightState->controlFlags & 1)
         return;
     if (arg0 < 0)
         return;

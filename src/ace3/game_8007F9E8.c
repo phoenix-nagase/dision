@@ -1863,7 +1863,7 @@ void emitSpeedBasedSurfaceTrail(VECTOR *a, VECTOR *b, s32 c)
     h = ((a->vy - c) >> 12) + 0x400;
     if (h < 0)
         return;
-    if ((playerFlightOutput->f38 & 0xF) != 1)
+    if ((playerFlightOutput->groundSurface & 0xF) != 1)
         return;
     d = gteVectorLength(b->vx >> 4, b->vy >> 4, b->vz >> 4) << 4;
     if (d > 0x88BF) {

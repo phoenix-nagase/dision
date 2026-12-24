@@ -69,12 +69,12 @@ typedef struct {
     } backgrounds[40];
 } DebriefTextPool;
 
-extern const DebriefTextPool D_800CD230;
+extern const DebriefTextPool debriefTextPool;
 extern const char *menuBgNames[40];
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(DebriefTextPool, backgrounds) == 0x14, "first background name");
-_Static_assert(sizeof(D_800CD230.backgrounds[0]) == 8, "background name stride");
+_Static_assert(sizeof(debriefTextPool.backgrounds[0]) == 8, "background name stride");
 _Static_assert(sizeof(DebriefTextPool) == 0x154, "debrief text pool");
 #endif
 

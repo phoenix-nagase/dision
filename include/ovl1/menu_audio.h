@@ -9,6 +9,6 @@ typedef struct {
     int tail;
 } MenuAudio;
 
-extern MenuAudio *D_800DDA60;
+extern MenuAudio *menuAudio;
 
 #endif

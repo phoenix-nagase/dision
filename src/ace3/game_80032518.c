@@ -447,17 +447,17 @@ void updateMissionFlightFrame(void)
     updateMissionProjectiles();
     updateMessageChannels();
     updateStageEffects();
-    buf.f0 = playerFlightOutput->f1C;
-    buf.f4 = playerFlightOutput->f8;
-    buf.f8 = playerFlightOutput->fC;
-    buf.fC = playerFlightOutput->f10;
+    buf.f0 = playerFlightOutput->weaponAmmo;
+    buf.f4 = playerFlightOutput->targetHalfAngle;
+    buf.f8 = playerFlightOutput->primaryTargetRange;
+    buf.fC = playerFlightOutput->alternateTargetRange;
     updatePlayerTargeting(&buf);
-    if (playerFlightOutput->f18 != buf.f14) {
+    if (playerFlightOutput->lockedTargetSlot != buf.f14) {
         if (stageScene->flags & 2)
             recordReplayTarget(buf.f14);
     }
     p->fBC = buf.f10;
-    playerFlightOutput->f18 = buf.f14;
+    playerFlightOutput->lockedTargetSlot = buf.f14;
     if (stageScene->flags & 2)
         recordReplayFrame();
 }
@@ -500,12 +500,12 @@ void updateMissionGuidanceFrame(void)
             updateMissionProjectiles();
             updateMessageChannels();
             updateStageEffects();
-            buf[0] = playerFlightOutput->f1C;
+            buf[0] = playerFlightOutput->weaponAmmo;
             updatePlayerTargeting((Unk8003A23C *)(&buf[0]));
             v = buf[4];
             p = playerFlightOutput;
             s->fBC = v;
-            p->f18 = buf[5];
+            p->lockedTargetSlot = buf[5];
         }
     }
 }
@@ -525,10 +525,10 @@ void updateMissionRadioFrame(void)
         updateMissionProjectiles();
         updateMessageChannels();
         updateStageEffects();
-        buf[0] = playerFlightOutput->f1C;
+        buf[0] = playerFlightOutput->weaponAmmo;
         updatePlayerTargeting((Unk8003A23C *)buf);
         p->fBC = buf[4];
-        playerFlightOutput->f18 = buf[5];
+        playerFlightOutput->lockedTargetSlot = buf[5];
     }
 }
 
@@ -693,29 +693,29 @@ void submitStageHud(void)
     memset(offset, 0, sizeof(zero));
     objects = sceneObjectSlots;
     state = playerFlightOutput;
-    ratio = (objects[0]->f4E * 0x1000) / state->f14;
+    ratio = (objects[0]->f4E * 0x1000) / state->maxHealth;
     camera = stageScene->activeCamera;
     args->f18 = ratio;
     if (ratio > 0x1000)
         args->f18 = 0x1000;
     if (args->f18 < 0)
         args->f18 = 0;
-    hud.f0 = state->f24;
-    marks = state->f4;
+    hud.f0 = state->damageAndAuthorityFlags;
+    marks = state->weaponSlotCount;
     args->marks = marks;
-    dim = state->f20;
+    dim = state->busyWeaponSlots;
     args->dim = dim;
     if (marks > 6)
         args->marks = 6;
     if (dim > 6)
         args->dim = 6;
-    args->count = state->f1C;
-    args->f20 = state->f8;
+    args->count = state->weaponAmmo;
+    args->f20 = state->targetHalfAngle;
     args->f34 = camera;
     args->f10 = (SVECTOR *)&camera->fB4;
     args->chaseView = playerChaseView;
-    args->f2C = state->f28;
-    args->groundClearance = state->f2C;
+    args->f2C = state->groundY;
+    args->groundClearance = state->groundClearance;
 
     mode = camera->flagsAndSlot;
     if (mode & 0x100) {
@@ -728,9 +728,9 @@ void submitStageHud(void)
         args->angles = &object->rotation;
         if (idx < 2) {
             PlayerFlightState *control = playerFlightState;
-            int pitch = control->f48;
+            int pitch = control->speed;
 
-            args->sightOffset = (SVECTOR *)&control->f38;
+            args->sightOffset = (SVECTOR *)&control->relativeAimPitch;
             args->f14 = pitch;
         } else {
             int pitch = objects[idx]->f20.vz;
@@ -2582,7 +2582,7 @@ void updateLinkedObjectFlags(void)
                         object->flags |= 0x8000;
                     else if (objects[i]->f4E <= 0)
                         object->flags |= 0x8000;
-                    else if (steps[i].f60 == 0)
+                    else if (steps[i].pursuitTargetSlot == 0)
                         object->flags |= 0x8000;
 
                     child = objectLinks[i].c;
