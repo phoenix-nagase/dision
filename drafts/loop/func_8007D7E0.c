@@ -31,7 +31,7 @@ void func_8007D7E0(void)
         if (s * 2 >= 0x3E || s < 0)
             continue;
         b = (s32 *)0x1F800000;
-        func_80030778(&p->f18, (MATRIX *)0x1F800020);
+        buildYxzRotationQ12(&p->f18, (MATRIX *)0x1F800020);
         t = (s16 *)(D_800B4144 + s * 16);
         gte_SetRotMatrix((MATRIX *)b);
         x = p->f8.vx;

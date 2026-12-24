@@ -186,7 +186,7 @@ void getLocalPositionDelta(void *a, void *b, VECTOR *c)
     MATRIX m;
     VECTOR v;
 
-    func_800308F0((SVECTOR *)((char *)a + 0x10), &m);
+    buildTransposedYxzRotationQ12((SVECTOR *)((char *)a + 0x10), &m);
     v.vx = (((VECTOR *)b)->vx - ((VECTOR *)a)->vx) >> 12;
     v.vy = (((VECTOR *)b)->vy - ((VECTOR *)a)->vy) >> 12;
     v.vz = (((VECTOR *)b)->vz - ((VECTOR *)a)->vz) >> 12;
@@ -244,7 +244,7 @@ s32 transformLocalPoint(Unk80071770 *pose, VECTOR *local, VECTOR *out)
 {
     MATRIX m;
 
-    func_80030778(&pose->f10, &m);
+    buildYxzRotationQ12(&pose->f10, &m);
     ApplyMatrixLV(&m, local, out);
 
     out->vx += pose->f0.vx;
@@ -267,7 +267,7 @@ int updateTargetRanges(void)
     Unk800BCE4C *self = D_800BCE5C[0];
     int i;
 
-    func_800308F0(&self->f18, &D_800C6EA0.rotation);
+    buildTransposedYxzRotationQ12(&self->f18, &D_800C6EA0.rotation);
     for (i = 2; i < 64; i++) {
         Unk800BCE4C *obj = D_800BCE5C[i];
         Unk800C6ED0 *target = D_800C6ED0[i];

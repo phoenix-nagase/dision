@@ -562,7 +562,7 @@ static inline void updateLeadGuidance(Unk800BD080_C8 *p, int allowDirect)
     target[0] = p->f74->vx + dx;
     target[1] = p->f74->vy + dy;
     target[2] = p->f74->vz + zOrRoll;
-    p->f68 = func_800319C8(&p->f1C, target, &p->f58);
+    p->f68 = getTargetAnglesIgnoringRoll(&p->f1C, target, &p->f58);
 
     scale = p->f7C;
     p->f5C = 0;
@@ -1207,7 +1207,7 @@ void func_8006ABB8(void)
     }
 }
 
-void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_8007E930(int a0, void *a1, int a2);
 void func_8007E968(void *a0);
@@ -1242,7 +1242,7 @@ void func_8006AC34(void)
             flags &= ~0x1000;
         }
         if (flags & 0x4000) {
-            func_80030EF8((VECTOR *)&e->f48, (SVECTOR *)&e->f2C, (VECTOR *)&e->f38);
+            rotateVectorByAngles((VECTOR *)&e->f48, (SVECTOR *)&e->f2C, (VECTOR *)&e->f38);
             flags &= ~0x4000;
         }
         if (flags & 0x40) {
@@ -1409,7 +1409,7 @@ void func_8006B110(void)
         sv0.vx = x;
         sv0.vy = y;
         sv0.vz = z;
-        func_80030778((SVECTOR *)&sv0, &m);
+        buildYxzRotationQ12((SVECTOR *)&sv0, &m);
         gte_SetRotMatrix(&m);
         switch (req->kind) {
         case 0:
@@ -2235,7 +2235,7 @@ void func_8006C760(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
     mask = D_800BD080->f33D0;
     mask += slot >> 5;
     *mask |= 1 << (slot & 0x1F);
-    func_80030778(&pose->f10, &m);
+    buildYxzRotationQ12(&pose->f10, &m);
     gte_SetRotMatrix(&m);
     e = &D_800BD080->f15D0[slot];
     switch (kind) {

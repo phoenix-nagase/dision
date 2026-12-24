@@ -2142,7 +2142,7 @@ void stepImmediateDestruction(s32 arg0)
         if (e->f48 == 0x2C) {
             flag = 1;
         }
-        func_80081298(&e->f8, &e->f38, flag);
+        recordAndEmitAircraftExplosion(&e->f8, &e->f38, flag);
         break;
     case 1:
         p->steeringPhase = 2;
@@ -2170,9 +2170,9 @@ void stepDelayedDestruction(s32 arg0)
     case 1:
         pos = &e->f8;
         vel = &e->f38;
-        func_80081C30(pos, vel, p->steeringTicks, 1);
+        emitTimedVelocityEffect(pos, vel, p->steeringTicks, 1);
         if (p->steeringTicks >= (e->f8.vx & 0x1F) + 0x10) {
-            func_80081298(pos, vel, 0);
+            recordAndEmitAircraftExplosion(pos, vel, 0);
             func_8002F3C0(0x1B, pos, 0);
             p->steeringPhase = 2;
         }
@@ -2228,14 +2228,14 @@ void stepSpinningDestruction(s32 arg0)
     case 1:
         e->f54 |= 0x800000;
         e->f38.vy += 0x400;
-        func_80081C30(&e->f8, &e->f38, p->steeringTicks, 0);
+        emitTimedVelocityEffect(&e->f8, &e->f38, p->steeringTicks, 0);
         if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
             lim = 0;
         } else {
             lim = 0xFF800000;
         }
         if (e->f8.vy > lim) {
-            func_80081298(&e->f8, &e->f38, 0);
+            recordAndEmitAircraftExplosion(&e->f8, &e->f38, 0);
             func_8002F3C0(0x1B, &e->f8, 0);
             p->steeringPhase = 2;
         }
@@ -2283,9 +2283,9 @@ void stepBankingDestruction(s32 arg0)
         vel = &e->f38;
         e->f54 |= 0x800000;
         e->f38.vy += 0x29D;
-        func_80081C30(pos, vel, p->steeringTicks, 0);
+        emitTimedVelocityEffect(pos, vel, p->steeringTicks, 0);
         if (e->f8.vy > (s32)0xFF800000) {
-            func_80081298(pos, vel, 0);
+            recordAndEmitAircraftExplosion(pos, vel, 0);
             func_8002F3C0(0x1B, pos, 0);
             p->steeringPhase = 2;
         }

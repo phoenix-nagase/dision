@@ -250,7 +250,7 @@
     : : "r"(r0) : "$12", "$13", "$14")
 
 /* The general-purpose multiply without the shift (the header has only the
-   shifted gte_gpf12 pair); func_80030778 and its three siblings. */
+   shifted gte_gpf12 pair); buildYxzRotationQ12 and its three siblings. */
 #define gte_gpf0() __asm__ volatile("nop\n\tnop\n\tgpf 0")
 #define gte_gpf0_b() __asm__ volatile("gpf 0")
 

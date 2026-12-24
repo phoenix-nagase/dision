@@ -3591,7 +3591,7 @@ void func_80042D98(Unk80063E4C *arg0)
     m.t[0] = out.vx;
     m.t[1] = out.vy;
     m.t[2] = out.vz;
-    func_80030778(&q->f10, &m);
+    buildYxzRotationQ12(&q->f10, &m);
     SetMulMatrix(&D_800BCE54->f4C, &m);
     SetTransMatrix(&m);
     for (i = 0; i < 0x10; i++) {
@@ -3635,7 +3635,7 @@ void func_80042D98(Unk80063E4C *arg0)
     v.vx = (D_800BCE5C[0]->f8.vx - q->f0.vx) >> 12;
     v.vy = (D_800BCE5C[0]->f8.vy - q->f0.vy) >> 12;
     v.vz = (D_800BCE5C[0]->f8.vz - q->f0.vz) >> 12;
-    func_80030778(&ang, &m);
+    buildYxzRotationQ12(&ang, &m);
     ApplyMatrixLV(&m, &v, &out);
     t = (angleAtan2(q->f1C >> 12, -q->f24 >> 12) * 2 + q->f2E) & 0x3FFF;
     if (t > 0x200 && t < 0x2000) {

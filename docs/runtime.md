@@ -6,7 +6,7 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 | --- | --- |
 | Boot and loading | [Startup and tasks](#boot-startup-and-task-scheduling) · [CD loader](#boot-cd-loader) · [Executable transfer](#boot-executable-transfer) · [Overlay loading](#loading-overlays-and-selecting-guidance-presets) |
 | Resident game | [Scene changes](#resident-startup-and-scene-changes) · [Shared state](#shared-resident-game-state) · [Overlay calls](#resident-calls-from-the-overlays) · [ULZ decompression](#resident-ulz-decompression) |
-| Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Controls and terrain](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Explosion effects](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
+| Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
 | Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
 | Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
 | Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
@@ -1667,7 +1667,7 @@ and, in mode 2, through 0x8009754C to the cell renderer. The first
 pass uses the camera position. When flag 8 requests a second pass,
 the shifted position and its grid replace the first result.
 
-Projection at 0x8005F90C can return with zero points when the origin
+[`projectTerrainFootprint`](flight.md#terrain-footprint-and-tile-coordinates) at 0x8005F90C can return with zero points when the origin
 is below Y = -3000 and no corner ray intersects either plane. In that
 case 0x80060CB8 clears the grid dimensions but still copies one
 unwritten stack word to the first mask. Both 0x8005E4CC and 0x80096A48
@@ -2652,7 +2652,7 @@ and restarts at slot zero unless the head is still occupied.
 
 The slots at 0x800692C4 and 0x800694CC predict a target from its position
 and velocity. A zero speed uses one step. Flag 0x100 suppresses prediction.
-The pose passed to 0x800319C8 starts at +0x1C, with rotation at +0x2C.
+The pose passed to [`getTargetAnglesIgnoringRoll`](flight.md#rotation-products-and-signed-target-distance) at 0x800319C8 starts at +0x1C, with rotation at +0x2C.
 Preserve the three contiguous output halfwords at +0x58. Guidance replaces
 the third with roll correction and clears flag 8 once the full correction fits.
 

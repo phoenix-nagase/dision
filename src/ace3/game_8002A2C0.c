@@ -2330,7 +2330,7 @@ s32 func_8002E6DC(void *a0, s32 *a1, VECTOR *a2)
         ((Unk8002E8DC *)a0)->f4 = 0;
     }
     ((Unk8002E8DC *)a0)->f0 = d;
-    func_800308F0((SVECTOR *)(a1 + 4), &m);
+    buildTransposedYxzRotationQ12((SVECTOR *)(a1 + 4), &m);
     v.vx = (a2->vx - a1[0]) >> 12;
     v.vy = (a2->vy - a1[1]) >> 12;
     v.vz = (a2->vz - a1[2]) >> 12;
@@ -3141,7 +3141,7 @@ int func_80030750(void)
     return 0;
 }
 
-void func_80030778(SVECTOR *arg0, MATRIX *arg1)
+void buildYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
 {
     int x;
     int y;
@@ -3228,7 +3228,7 @@ void func_80030778(SVECTOR *arg0, MATRIX *arg1)
     arg1->m[0][0] = (cycz + k) >> 16;
 }
 
-void func_800308F0(SVECTOR *arg0, MATRIX *arg1)
+void buildTransposedYxzRotationQ12(SVECTOR *arg0, MATRIX *arg1)
 {
     int x;
     int y;
@@ -3315,7 +3315,7 @@ void func_800308F0(SVECTOR *arg0, MATRIX *arg1)
     arg1->m[0][0] = (cycz + k) >> 16;
 }
 
-void func_80030A68(SVECTOR *arg0, MATRIX *arg1)
+void buildYxzRotationQ14(SVECTOR *arg0, MATRIX *arg1)
 {
     int x;
     int y;
@@ -3402,7 +3402,7 @@ void func_80030A68(SVECTOR *arg0, MATRIX *arg1)
     arg1->m[0][0] = (cycz + k) >> 14;
 }
 
-void func_80030BDC(SVECTOR *arg0, MATRIX *arg1)
+void buildZxyRotationQ14(SVECTOR *arg0, MATRIX *arg1)
 {
     int x;
     int y;
@@ -3550,11 +3550,11 @@ int angleAsin(int a0)
     return t;
 }
 
-void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v)
+void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v)
 {
     MATRIX buf;
 
-    func_80030A68(r, &buf);
+    buildYxzRotationQ14(r, &buf);
     ApplyMatrixLV(&buf, m, v);
     v->vx = v->vx >> 2;
     v->vy = v->vy >> 2;
@@ -3606,11 +3606,11 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta)
     if (ABS(rot->vx) > 0xFDA && ABS(sv.vy) < 16) {
         sv.vy <<= 1;
     }
-    func_80030A68(&sv, &m);
+    buildYxzRotationQ14(&sv, &m);
     gte_SetRotMatrix(&m);
     ApplyRotMatrixLV(&forward, &turnedForward);
     ApplyRotMatrixLV(&up, &turnedUp);
-    func_80030A68(rot, &m);
+    buildYxzRotationQ14(rot, &m);
     gte_SetRotMatrix(&m);
     ApplyRotMatrixLV(&turnedForward, &turnedForward);
     ApplyRotMatrixLV(&turnedUp, &turnedUp);
@@ -3623,7 +3623,7 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta)
     sv.vx = -x;
     sv.vy = r;
     sv.vz = 0;
-    func_80030BDC(&sv, &m);
+    buildZxyRotationQ14(&sv, &m);
     gte_SetRotMatrix(&m);
     ApplyRotMatrixLV(&turnedUp, &turnedUp);
     turnedUp.vx >>= 2;
@@ -3692,11 +3692,11 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
     if (ABS(rot->vx) > 0xFDA && ABS(sv.vy) < 16) {
         sv.vy <<= 1;
     }
-    func_80030A68(&sv, &m);
+    buildYxzRotationQ14(&sv, &m);
     gte_SetRotMatrix(&m);
     ApplyRotMatrixLV(&forward, &turnedForward);
     ApplyRotMatrixLV(&up, &turnedUp);
-    func_80030A68(rot, &m);
+    buildYxzRotationQ14(rot, &m);
     gte_SetRotMatrix(&m);
     ApplyRotMatrixLV(&turnedForward, &turnedForward);
     ApplyRotMatrixLV(&turnedUp, &turnedUp);
@@ -3709,7 +3709,7 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
     sv.vx = -x;
     sv.vy = r;
     sv.vz = 0;
-    func_80030BDC(&sv, &m);
+    buildZxyRotationQ14(&sv, &m);
     gte_SetRotMatrix(&m);
     ApplyRotMatrixLV(&turnedUp, &turnedUp);
     turnedUp.vx >>= 2;
@@ -3755,7 +3755,7 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
     s32 b;
     s32 sh;
 
-    func_800308F0((SVECTOR *)(a0 + 4), &m);
+    buildTransposedYxzRotationQ12((SVECTOR *)(a0 + 4), &m);
     gte_SetRotMatrix(&m);
     x = (a0[0] - a1->vx) >> 12;
     y = (a0[1] - a1->vy) >> 12;
@@ -3800,7 +3800,7 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
    come from angleAtan2. Returns the distance (0x100000 when out of range
    for the square root), negated when the yaw is past a quarter turn.
    func_800317F0 is the same with all three of a0's angles. */
-s32 func_800319C8(s32 *a0, s32 *a1, s16 *out)
+s32 getTargetAnglesIgnoringRoll(s32 *a0, s32 *a1, s16 *out)
 {
     MATRIX m;
     VECTOR v;
@@ -3816,7 +3816,7 @@ s32 func_800319C8(s32 *a0, s32 *a1, s16 *out)
     sv.vx = ((SVECTOR *)(a0 + 4))->vx;
     sv.vy = ((SVECTOR *)(a0 + 4))->vy;
     sv.vz = 0;
-    func_800308F0(&sv, &m);
+    buildTransposedYxzRotationQ12(&sv, &m);
     gte_SetRotMatrix(&m);
     x = (a0[0] - a1[0]) >> 12;
     y = (a0[1] - a1[1]) >> 12;

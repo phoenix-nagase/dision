@@ -545,7 +545,7 @@ void func_800332C4(void)
 }
 
 void func_800332E4(SVECTOR *arg0, MATRIX *arg1, MATRIX *arg2) {
-    func_80030778((SVECTOR *)((char *)arg0 + 0x14), arg1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0 + 0x14), arg1);
     TransposeMatrix(arg1, arg2);
 }
 
@@ -2633,7 +2633,7 @@ void func_80038320(int idx)
 }
 
 s32 processPrimaryAttackRequests(void);
-void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_80082D38(void *a0, void *a1);
 
@@ -2652,10 +2652,10 @@ void applyPrimaryObjectMotion(void)
             func_80030F64(&o->f18, &o->f30);
         }
         if (o->f54 & 0x400000) {
-            func_80030EF8(&o->f20, &o->f30, &o->f38);
+            rotateVectorByAngles(&o->f20, &o->f30, &o->f38);
         }
         if (o->f54 & 0x200000) {
-            func_80030EF8(&o->f20, &o->f18, &o->f38);
+            rotateVectorByAngles(&o->f20, &o->f18, &o->f38);
         }
         if (o->f54 < 0) {
             o->f8.vx += o->f38.vx;
@@ -2701,7 +2701,7 @@ void applyPrimaryObjectMotion(void)
                 continue;
             }
             if (q->f48 == 0x2D && (D_800C6FD0[i] & 0x200000)) {
-                func_80081C30(&q->f8, &q->f38, D_800BCE54->fC + i, 3);
+                emitTimedVelocityEffect(&q->f8, &q->f38, D_800BCE54->fC + i, 3);
                 break;
             }
         }
@@ -2714,7 +2714,7 @@ void applyPrimaryObjectMotion(void)
             }
             if (o->f48 == 0x1A) {
                 if (((m == 0x21 || m == 0x30 || m == 0x35) && o->f4E <= 200 && o->f4E > 0) || (m == 0x26 && D_800BCE54->f8 == 1)) {
-                    func_80081C30(&o->f8, &o->f38, D_800BCE54->fC + i, 2);
+                    emitTimedVelocityEffect(&o->f8, &o->f38, D_800BCE54->fC + i, 2);
                     o->f5 &= ~8;
                 } else if (~D_800BCEB4->f0 & 2) {
                     if (!(m == 0x26 && D_800BCE54->f8 > 0) && !(m == 0x30 && D_800BCE54->f8 >= 2) && (o->f5 & 8)) {
@@ -2725,7 +2725,7 @@ void applyPrimaryObjectMotion(void)
             }
             if (o->f48 == 0x1B) {
                 if ((m == 0x21 || m == 0x2E || m == 0x35) && o->f4E <= 200 && o->f4E > 0) {
-                    func_80081C30(&o->f8, &o->f38, D_800BCE54->fC + i, 2);
+                    emitTimedVelocityEffect(&o->f8, &o->f38, D_800BCE54->fC + i, 2);
                     o->f5 &= ~8;
                 }
             }

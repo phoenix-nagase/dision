@@ -21,7 +21,7 @@ u_long *func_800364C4(u_long *a0, u_long *a1)
     rot.vx = s;
     rot.vy = s;
     rot.vz = s;
-    func_80030778(&rot, &m);
+    buildYxzRotationQ12(&rot, &m);
 
     gte_SetRotMatrix(&m);
 

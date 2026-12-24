@@ -1,4 +1,4 @@
-# Flight controls and terrain in jpn1
+# Flight controls, terrain and rotations in jpn1
 
 ## Player flight controls and turn rates
 
@@ -60,3 +60,63 @@ when the sign bit at player +0x54 is set. `probeGroundHeight`
 zero. Empty cells and misses both return zero with a negative Y normal.
 Their surface values are 1 and 0 respectively. The caller sets `0x8` for
 signed clearance below 66 whole units even on these fallback paths.
+
+## Terrain footprint and tile coordinates
+
+At 0x8003346C the stage draw shifts camera angles right by two for
+`RotMatrixYXZ`. The optional second pass adds 0x40000000 to X and subtracts
+0xC00000 from Y before projection. `projectTerrainFootprint` (0x8005F90C)
+shifts position right by 12 and constructs four rays at depth 32767
+from the viewport half sizes and projection distance. It applies pitch
+and roll first and restores yaw after selecting the footprint.
+
+`intersectTerrainRayWithPlane` (0x8005F510) tests Y = 0 and Y = -3000.
+The output is a displacement. A ray pointing away leaves the output
+untouched. An exact endpoint or a coplanar horizontal ray writes the
+endpoint and returns zero. The range test compares the truncated X and Z
+displacements with their respective extents. A displacement beyond the
+endpoint in Y can still pass if neither lateral component exceeds its limit.
+
+`clipCenteredScreenSegment` (0x8005F2B4) clips the projected far edges
+in place, including both limits on each axis. `unprojectTerrainEndpoint`
+(0x8005F734) scales each surviving endpoint back to depth and rotates it.
+`findMinXIndex` (0x8005F174) and `findMaxXIndex` (0x8005F124) keep the
+first tie. For a complete plane, `testTerrainOriginSides` (0x8005F1C4)
+halves the X and Z components of the four original rays and tests each
+edge against the origin, including the closing edge. It accepts all
+positive results or no positive results. Zero belongs with the negatives.
+
+After yaw, each selected X and Z becomes its displacement from the
+corresponding minimum minus 32768, clamped to a signed halfword.
+0x80061614 saves these coordinates in `vertices` before
+`placeTerrainGrid` (0x80061534) changes `points`. For each axis let
+`s = position + minimum + 32768`. The tile is `(s >> 11) + 128` and
+the offset is `(s & 2047) - 1024`. Add the uncentered remainder
+`s & 2047` to each point and clamp to [-32768, 30719]. This bounds
+the rounded grid edges to -16 through 15. A zero-point return leaves
+the previous minima in place, even though 0x80061614 still calls placement.
+
+## Rotation products and signed target distance
+
+For column vectors, `buildYxzRotationQ12` (0x80030778) forms
+`Ry × Rx × Rz` with 4096 representing one. `buildTransposedYxzRotationQ12`
+(0x800308F0) transposes the same rounded coefficients.
+`buildYxzRotationQ14` (0x80030A68) retains two more fractional bits.
+`buildZxyRotationQ14` (0x80030BDC) forms `Rz × Rx × Ry`. All four
+leave translation untouched. `rotateVectorByAngles` (0x80030EF8)
+applies the Q14 YXZ matrix with `ApplyMatrixLV`, then shifts each result
+right by two. Reducing the coefficients first loses precision.
+
+`getTargetAnglesIgnoringRoll` (0x800319C8) subtracts target from pose,
+shifts each difference right by 12 and rotates by the Q12 transpose
+with roll set to zero. For local components x, y, z and horizontal
+length h, the outputs are `angleAtan2(y, h)`, `-angleAtan2(x, -z)`
+and `-angleAtan2(x, y)`. Only an absolute second angle above 0x1000
+negates the returned distance, including the sentinel.
+
+The distance uses the shifted differences before rotation. An absolute
+component sum of 0xB000 or more gives 0x100000. The local horizontal
+length has its own limits. For `|x| + |z|` from 0xB000 through 0x57FFF, shift each
+component right by three before the length lookup and shift the result
+left by three. At 0x58000 or above use 0x100000. Smaller inputs to
+either lookup still pass through signed halfword registers.

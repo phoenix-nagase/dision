@@ -13976,7 +13976,7 @@
 }
 },
 {
-"name": "func_80030778",
+"name": "buildYxzRotationQ12",
 "size": 376,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13984,7 +13984,7 @@
 }
 },
 {
-"name": "func_800308F0",
+"name": "buildTransposedYxzRotationQ12",
 "size": 376,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13992,7 +13992,7 @@
 }
 },
 {
-"name": "func_80030A68",
+"name": "buildYxzRotationQ14",
 "size": 372,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14000,7 +14000,7 @@
 }
 },
 {
-"name": "func_80030BDC",
+"name": "buildZxyRotationQ14",
 "size": 376,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14024,7 +14024,7 @@
 }
 },
 {
-"name": "func_80030EF8",
+"name": "rotateVectorByAngles",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14056,7 +14056,7 @@
 }
 },
 {
-"name": "func_800319C8",
+"name": "getTargetAnglesIgnoringRoll",
 "size": 492,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18531,7 +18531,7 @@
 ],
 "functions": [
 {
-"name": "func_8005F124",
+"name": "findMaxXIndex",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18539,7 +18539,7 @@
 }
 },
 {
-"name": "func_8005F174",
+"name": "findMinXIndex",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18547,7 +18547,7 @@
 }
 },
 {
-"name": "func_8005F1C4",
+"name": "testTerrainOriginSides",
 "size": 240,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18555,7 +18555,7 @@
 }
 },
 {
-"name": "func_8005F2B4",
+"name": "clipCenteredScreenSegment",
 "size": 604,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18563,7 +18563,7 @@
 }
 },
 {
-"name": "func_8005F510",
+"name": "intersectTerrainRayWithPlane",
 "size": 548,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18571,7 +18571,7 @@
 }
 },
 {
-"name": "func_8005F734",
+"name": "unprojectTerrainEndpoint",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18587,7 +18587,7 @@
 }
 },
 {
-"name": "func_8005F90C",
+"name": "projectTerrainFootprint",
 "size": 5036,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18603,7 +18603,7 @@
 }
 },
 {
-"name": "func_80061534",
+"name": "placeTerrainGrid",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21126,7 +21126,7 @@
 }
 },
 {
-"name": "func_8007FDB4",
+"name": "reserveEffectPoolSlot",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21134,7 +21134,7 @@
 }
 },
 {
-"name": "func_8007FE28",
+"name": "emitShotImpact",
 "size": 696,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21166,7 +21166,7 @@
 }
 },
 {
-"name": "func_80080534",
+"name": "emitProjectileImpact",
 "size": 536,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21182,7 +21182,7 @@
 }
 },
 {
-"name": "func_800807A4",
+"name": "emitOrientedProjectileImpact",
 "size": 588,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21230,7 +21230,7 @@
 }
 },
 {
-"name": "func_80080F70",
+"name": "emitAircraftExplosion",
 "size": 808,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21238,7 +21238,7 @@
 }
 },
 {
-"name": "func_80081298",
+"name": "recordAndEmitAircraftExplosion",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21254,7 +21254,7 @@
 }
 },
 {
-"name": "func_8008136C",
+"name": "emitDestructionSmoke",
 "size": 544,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21262,7 +21262,7 @@
 }
 },
 {
-"name": "func_8008158C",
+"name": "emitVelocityTrailFlash",
 "size": 468,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21294,7 +21294,7 @@
 }
 },
 {
-"name": "func_80081C30",
+"name": "emitTimedVelocityEffect",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21382,7 +21382,7 @@
 }
 },
 {
-"name": "func_80082A3C",
+"name": "emitScrapeSpark",
 "size": 280,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -22014,7 +22014,7 @@
 }
 },
 {
-"name": "func_80089504",
+"name": "emitMovingFlashExplosion",
 "size": 648,
 "fuzzy_match_percent": 100.0,
 "metadata": {

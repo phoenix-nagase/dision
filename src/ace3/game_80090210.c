@@ -103,7 +103,7 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
     gte_ReadRotMatrix(save);
     gte_ReadRotMatrix_tr(save);
     m = (MATRIX *)(arg2 + 0x70);
-    func_80030778(&D_800BCE5C[0]->f18, m);
+    buildYxzRotationQ12(&D_800BCE5C[0]->f18, m);
     gte_SetRotMatrix(m);
     gte_mtc2(0xFF9C0000, 0);
     gte_mtc2(0xF38, 1);
@@ -1651,7 +1651,7 @@ void func_800928F4(Unk800928F4 *a0)
         }
         if (t == 9)
         {
-            e = (Unk800BCF90_1098 *)func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+            e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
             if (e != 0)
             {
                 e->f0 = 0;
@@ -1734,7 +1734,7 @@ void func_80092B80(void *arg)
     z = ((Unk80093324 *)arg)->f14 + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
     p = arg;
     /* FAKE(var): the parameter is reused for the slot, as retail's registers have it */
-    arg = func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+    arg = reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
     if (arg != 0)
     {
         ((Unk800BCF90_1098 *)arg)->f2 = 10;
@@ -1748,7 +1748,7 @@ void func_80092B80(void *arg)
     }
     if (((*(u32 *)p >> 13) & 1) && (rand() & 1))
     {
-        e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
         if (e != 0)
         {
             vx = (u16)p->f4 << 16;
@@ -1789,7 +1789,7 @@ void func_80092D90(Unk80093324 *a0)
         z = a0->f14 + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
         if (((*(u32 *)a0 >> 14) & 1) && (rand() & 3))
         {
-            e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+            e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
             if (e != 0)
             {
                 e->f2 = 10;
@@ -1802,7 +1802,7 @@ void func_80092D90(Unk80093324 *a0)
                 e->f1A = (s * ((rand() & 0x3F) + 0x3A)) >> 12;
             }
         }
-        e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
         if (e != 0)
         {
             e->f0 = -3;
@@ -1816,7 +1816,7 @@ void func_80092D90(Unk80093324 *a0)
         }
         if (((*(u32 *)a0 >> 13) & 1) && (rand() & 1))
         {
-            e2 = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+            e2 = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
             if (e2 != 0)
             {
                 vx = (u16)a0->f4 << 16;
@@ -1846,7 +1846,7 @@ void func_80093040(Unk8009351C *a0)
     if (((*(s32 *)&D_800BCE54->fC + a0->f2) & 3) == 0)
     {
         s = a0->fA;
-        e = (Unk800BCF90_60C *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+        e = (Unk800BCF90_60C *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
         if (e != 0)
         {
             e->f0 = 0x500000;
@@ -1874,7 +1874,7 @@ void func_8009319C(Unk80093324 *a0)
 
     if ((*(s32 *)&D_800BCE54->fC & 1) == 0)
     {
-        e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7);
+        e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
         if (e != 0)
         {
             t = a0->f2;
@@ -1907,7 +1907,7 @@ void func_80093324(Unk80093324 *a0, int a1)
     int y;
     int z;
 
-    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (e != 0)
     {
         e->f0 = 0;
@@ -1951,7 +1951,7 @@ void func_80093484(Unk8009351C *a0, int a1)
     int y;
     int z;
 
-    e = func_8007FDB4(&D_800BCF90->f33C0, 1, 6);
+    e = reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (e != 0)
     {
         s = a0; /* FAKE(var): retail copies the saved argument to a0 after the call and reads through the copy */
@@ -2119,7 +2119,7 @@ void func_800937D8(Unk80093324 *a0, int n)
         r = a0->fA;
         for (i = 0; i < n; i++)
         {
-            e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+            e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
             if (e == 0)
             {
                 break;
@@ -2310,7 +2310,7 @@ void func_80093D1C(int x, int y, int z, int flag)
 {
     Unk800BCF90_1098 *e;
 
-    if ((flag & 1) && (e = (Unk800BCF90_1098 *)func_8007FDB4((s32 *)&D_800BCF90->f600, 3, 7)) != 0)
+    if ((flag & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7)) != 0)
     {
         if (rand() & 1)
         {
@@ -2335,7 +2335,7 @@ void func_80093D1C(int x, int y, int z, int flag)
             e->f1A = (rand() & 0xFF) + 0x640;
         }
     }
-    if ((rand() & 1) && (e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7)) != 0)
+    if ((rand() & 1) && (e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7)) != 0)
     {
         e->f0 = 0;
         e->f2 = (rand() & 0xF) + 0x3C;
@@ -2349,7 +2349,7 @@ void func_80093D1C(int x, int y, int z, int flag)
         e->f18 = 0;
         e->f1A = (rand() & 0xFF) + 0xF0;
     }
-    e = (Unk800BCF90_1098 *)func_8007FDB4(D_800BCF90->particleMasks, 10, 7);
+    e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(D_800BCF90->particleMasks, 10, 7);
     if (e != 0)
     {
         e->f0 = 0x1E;
@@ -2467,7 +2467,7 @@ void func_8009423C(int a0)
     }
     for (i = 0; i < n; i++, tbl++)
     {
-        e = (Unk800BCF90_36C4 *)func_8007FDB4(&D_800BCF90->f36C4, 1, 5);
+        e = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (e == 0)
         {
             break;
@@ -2616,7 +2616,7 @@ void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     a0->f1A = D_800BCE54->f28->f24;
     *(s32 *)&a1->f0.vx = (u16)a0->f14;
     a1->f0.vz = a0->f18;
-    func_800308F0(&a1->f0, &a1->f8);
+    buildTransposedYxzRotationQ12(&a1->f0, &a1->f8);
     gte_SetRotMatrix(&a1->f8);
     gte_ctc2z(5);
     gte_ctc2z(6);
@@ -2662,7 +2662,7 @@ void func_800948A0(Unk1F80001C *a0, int n)
         gte_rtpt();
         if (bad == 0)
         {
-            func_8005F2B4(q - 2, q - 1, 0xA0, 0x78);
+            clipCenteredScreenSegment(q - 2, q - 1, 0xA0, 0x78);
         }
         gte_cfc2_n(bad, 31);
         bad &= 0x6000;
@@ -2677,7 +2677,7 @@ void func_800948A0(Unk1F80001C *a0, int n)
     }
     if (bad == 0)
     {
-        func_8005F2B4(q - 2, q - 1, 0xA0, 0x78);
+        clipCenteredScreenSegment(q - 2, q - 1, 0xA0, 0x78);
     }
 }
 
@@ -4540,7 +4540,7 @@ void func_800976F8(void)
     ((SVECTOR *)base)->vx = 0x3000;
     ((SVECTOR *)base)->vy = 0;
     ((SVECTOR *)base)->vz = 0;
-    func_80030778((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
+    buildYxzRotationQ12((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
     MulMatrix0((MATRIX *)D_800BCE54->pad6C, (MATRIX *)0x1F800024, (MATRIX *)0x1F800044);
     gte_SetLightMatrix((MATRIX *)0x1F800044);
     SetMulMatrix(&D_800BCE54->f4C, (MATRIX *)0x1F800024);

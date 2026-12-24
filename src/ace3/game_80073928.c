@@ -563,7 +563,7 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     p = D_800BCE5C[a3[0]];
     q = a3 + 1;
     pm = &m;
-    func_80030778(&p->f18, pm);
+    buildYxzRotationQ12(&p->f18, pm);
     sv.vx = a3[1] >> 6;
     sv.vy = q[1] >> 6;
     sv.vz = (q[2] - 0x64000) >> 6;
@@ -893,7 +893,7 @@ s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
         rot.vy = 0;
         rot.vz = t;
         pm = &m;
-        func_80030778(&a0->f18, pm);
+        buildYxzRotationQ12(&a0->f18, pm);
         gte_SetRotMatrix(pm);
         gte_ldv0(&rot);
         gte_rtv0();
@@ -953,7 +953,7 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     sv.vy = 0;
     sv.vz = 0x1000;
     pm = &m;
-    func_80030778(&a0->f18, pm);
+    buildYxzRotationQ12(&a0->f18, pm);
     gte_SetRotMatrix(pm);
     gte_ldv0(&sv);
     gte_rtv0();
@@ -1205,8 +1205,8 @@ void func_800765B0(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *offsetB, Tar
     out->delta.rot.vx = dx - a->rot.vx;
     out->delta.rot.vy = dy - a->rot.vy;
     out->delta.rot.vz = dz - a->rot.vz;
-    func_80030778(&a->rot, &m1);
-    func_80030778(&b->rot, &m2);
+    buildYxzRotationQ12(&a->rot, &m1);
+    buildYxzRotationQ12(&b->rot, &m2);
     sv1.vx = offsetA->vx >> 6;
     sv1.vy = offsetA->vy >> 6;
     sv1.vz = offsetA->vz >> 6;
@@ -1427,7 +1427,7 @@ void func_80076FA4(void) {
     }
 }
 
-void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
+void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 
 void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 buttons)
 {
@@ -1497,7 +1497,7 @@ void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 button
     step->f0 = mov;
     step->f10 = rot;
     func_80030F64(camRot, &step->f10);
-    func_80030EF8(&step->f0, camRot, move);
+    rotateVectorByAngles(&step->f0, camRot, move);
     if ((buttons & 0xC00) == 0xC00) {
         cam->f10.vx = -0x1000;
         cam->f10.vy = 0;
@@ -1586,7 +1586,7 @@ void func_8007754C(Unk800BCE54_28 *p, int flags)
     dy -= ty;
     dz -= tz;
     in.vz = q;
-    func_80030778((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -1905,10 +1905,10 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
         }
     }
     pm1 = &m1;
-    func_80030778((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
     rot = (SVECTOR *)&arg0->fB4;
     pm2 = &m2;
-    func_80030778(rot, pm2);
+    buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     gte_SetRotMatrix(pm1);
     gte_ldv0(&arg0->f2C);
@@ -2018,10 +2018,10 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
         }
     }
     pm1 = &m1;
-    func_80030778((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
     rot = (SVECTOR *)&arg0->fB4;
     pm2 = &m2;
-    func_80030778(rot, pm2);
+    buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     gte_SetRotMatrix(pm1);
     gte_ldv0(&arg0->f2C);
@@ -2144,10 +2144,10 @@ void func_8007895C(Unk800BCE54_28 *arg0)
     arg0->fB4 = dx;
     arg0->fB6 = dy;
     pm1 = &m1;
-    func_80030778((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
+    buildYxzRotationQ12((SVECTOR *)((char *)arg0->f34 + 0x10), pm1);
     rot = (SVECTOR *)&arg0->fB4;
     pm2 = &m2;
-    func_80030778(rot, pm2);
+    buildYxzRotationQ12(rot, pm2);
     MulMatrix(pm1, pm2);
     sx = arg0->f2C;
     sy = arg0->f2E;
@@ -2234,7 +2234,7 @@ void func_80078B28(Unk800BCE54_28 *p)
     dy -= ty;
     dz -= q;
     in.vz = n;
-    func_80030778((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -2305,7 +2305,7 @@ void func_80078D70(Unk800BCE54_28 *p)
     dy -= ty;
     dz -= q;
     in.vz = n;
-    func_80030778((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -2369,7 +2369,7 @@ void func_80078FDC(Unk800BCE54_28 *p)
     dy -= ty;
     dz -= q;
     in.vz = n;
-    func_80030778((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -2436,7 +2436,7 @@ void func_800791E8(Unk800BCE54_28 *p)
     dy -= ty;
     dz -= q;
     in.vz = n;
-    func_80030778((SVECTOR *)&p->fD4, &m);
+    buildYxzRotationQ12((SVECTOR *)&p->fD4, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&in);
     gte_rtv0();
@@ -2686,7 +2686,7 @@ void func_800799D4(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
 
     obj = a0->f0;
     pm = &m;
-    func_80030778((SVECTOR *)&obj->f10, pm);
+    buildYxzRotationQ12((SVECTOR *)&obj->f10, pm);
     gte_SetRotMatrix(pm);
     a1 >>= 5;
     sv.vx = 0;
@@ -2840,7 +2840,7 @@ void func_80079DAC(Unk8007A260_A *a, s32 *b, s32 *c)
     v.vz = ((s32 *)a->f4)[2] - a->f0->f0[2];
     rot = (SVECTOR *)(c + 4);
     func_80031CD8((int *)pv, (short *)rot);
-    func_80030778(rot, &m);
+    buildYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
     x = b[0] >> 6;
     y = b[1] >> 6;
@@ -2887,7 +2887,7 @@ void func_80079F2C(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *pose)
     sv.vx = 0;
     sv.vy = 0;
     sv.vz = len;
-    func_80030778(rot, &m);
+    buildYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&sv);
     gte_rtv0();
@@ -4127,7 +4127,7 @@ void func_8007C9E8(void)
         }
         if (rec->f35 & 8) {
             m = (MATRIX *)0x1F800000;
-            func_80030778((SVECTOR *)&rec->f2C, (MATRIX *)0x1F800000);
+            buildYxzRotationQ12((SVECTOR *)&rec->f2C, (MATRIX *)0x1F800000);
             gte_SetRotMatrix(m);
             tbl = wideChannelOffsets;
             tx = rec->f1C;
@@ -5443,7 +5443,7 @@ void func_8007F298(void)
     D_800BD0B8->readCursor = D_800BD0B8->f10;
     memset(&sv, 0, sizeof(sv));
     sv.vz = 0x4800;
-    func_80030778((SVECTOR *)((char *)D_800BD0B8 + 0x1038), &m);
+    buildYxzRotationQ12((SVECTOR *)((char *)D_800BD0B8 + 0x1038), &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&sv);
     gte_rtv0();
