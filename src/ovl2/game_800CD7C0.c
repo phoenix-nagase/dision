@@ -26,7 +26,7 @@ int selectMenuPacketBuffer(void)
     return 1;
 }
 
-extern Ovl2Cam *D_800BCE54;
+extern Ovl2Cam *stageScene;
 int initMenuScene(void)
 {
     int i;
@@ -36,9 +36,9 @@ int initMenuScene(void)
     OVL2_GS->f4C = 0;
     OVL2_GS->f270 = 0;
     OVL2_GS->f274 = t;
-    D_800BCE54->f250 = (int *)allocResidentBytes(0x100);
+    stageScene->f250 = (int *)allocResidentBytes(0x100);
     for (i = 0; i < 0x40; i++) {
-        D_800BCE54->f250[i] = (int)allocResidentBytes(0x1C);
+        stageScene->f250[i] = (int)allocResidentBytes(0x1C);
     }
     OVL2_CX->f964 |= 1;
     unlockDetailsForStage(OVL2_CX->f38C);
@@ -118,13 +118,13 @@ int fadeInMenuBackground(void)
 int startMenuEntryTrail(void) {
     short v;
 
-    v = *(short *)(D_800BCE60 + 0x954);
+    v = *(short *)(gameDisplayState + 0x954);
     if (v == 0 || v == 3) {
         startMenuTrail();
     }
-    if (*(short *)(D_800BCE60 + 0x954) == 2) {
+    if (*(short *)(gameDisplayState + 0x954) == 2) {
         startMenuTrail();
-    } else if (*(int *)(D_800BCE60 + 0x96C) & 0x20) {
+    } else if (*(int *)(gameDisplayState + 0x96C) & 0x20) {
         startMenuTrail();
     }
     return 1;
@@ -135,7 +135,7 @@ int waitForMenuTrailStart(void)
     char *a;
     int v;
 
-    a = D_800BCE60;
+    a = gameDisplayState;
     v = *(short *)(a + 0x954);
     if (v == 0 || v == 3 || v == 2 || (*(int *)(a + 0x96C) & 0x20)) {
         if (*(int *)(D_80112DA8 + 0x14) == 1)
@@ -190,7 +190,7 @@ void printMenuPerformanceStats(void)
 const char fontCostFormat[20] = "FONT COST : %3d\n\0;.4";
 
 extern int drawMenuEffects(int);
-extern int func_800E2494(int);
+extern int emitMenuDrawScripts(int);
 extern void disableGameVoiceReverb(void);
 extern void stopAllGameVoices(void);
 
@@ -208,8 +208,8 @@ int runMenuSceneFrame(void)
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
     setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, OVL2_GS->cur_sub + 0x3FC);
-    D_800BCE54->f10 = D_800BCE54->f18[OVL2_CX->f4];
-    D_800BCE54->f14 = D_800BCE54->f20[OVL2_CX->f4];
+    stageScene->f10 = stageScene->f18[OVL2_CX->f4];
+    stageScene->f14 = stageScene->f20[OVL2_CX->f4];
     gte_ctc2(0xC00, 13);
     gte_ctc2(0xC00, 14);
     gte_ctc2(0xC00, 15);
@@ -230,7 +230,7 @@ int runMenuSceneFrame(void)
         setDrawSelectionByte(0x14, 1);
     else
         setDrawSelectionByte(0x14, 0);
-    DC0_BYTE(0x20) = *(u8 *)(D_800BCE60 + 0x394);
+    DC0_BYTE(0x20) = *(u8 *)(gameDisplayState + 0x394);
     ((MenuPhaseDispatch const *)menuPhaseBanks[OVL2_GS->f7C])[OVL2_GS->f7D]();
     if (OVL2_CX->f96C & 0x10) {
         if (OVL2_GS->f84 != 6) {
@@ -246,7 +246,7 @@ int runMenuSceneFrame(void)
             setDrawSelectionByte(0x2C, OVL2_GS->f7E + 1);
     }
     OVL2_GS->f274 = drawMenuEffects(OVL2_GS->f274);
-    OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
+    OVL2_GS->f274 = emitMenuDrawScripts(OVL2_GS->f274);
     OVL2_GS->f4C++;
     if (OVL2_CX->f124 & 0x10)
         DC0_BYTE(0x28) = 1;
@@ -263,8 +263,8 @@ int runMenuSceneFrame(void)
         requestStreamReset(0, 0);
         D_800BCE48->f0 |= 4;
         if (*(u8 *)&OVL2_GS->f94 == 4) {
-            *(short *)(D_800BCE60 + 0x390) = OVL2_CX->f38C;
-            *(short *)(D_800BCE60 + 0x392) = OVL2_CX->f38E;
+            *(short *)(gameDisplayState + 0x390) = OVL2_CX->f38C;
+            *(short *)(gameDisplayState + 0x392) = OVL2_CX->f38E;
         }
         return OVL2_GS->f94;
     }
@@ -272,8 +272,8 @@ int runMenuSceneFrame(void)
         stopAllGameVoices();
         requestStreamReset(0, 0);
         D_800BCE48->f0 |= 4;
-        *(short *)(D_800BCE60 + 0x390) = OVL2_CX->f38C;
-        *(short *)(D_800BCE60 + 0x392) = OVL2_CX->f38E;
+        *(short *)(gameDisplayState + 0x390) = OVL2_CX->f38C;
+        *(short *)(gameDisplayState + 0x392) = OVL2_CX->f38E;
         return 0x60000004;
     }
     if (OVL2_GS->f11C == 1) {
@@ -718,7 +718,7 @@ void func_800CF854(void)
     u8 *c;
     int i;
 
-    c = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
+    c = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
     D_80112DD0->f0 = 1;
     func_800CF564(D_80112DD0->f2);
     OVL2_DC0->selection->f2 = 0;
@@ -824,7 +824,7 @@ void func_800CF9A8(void)
         D_80112DD0->f0 = 2;
         D_80112DD0->f1 = 1;
     }
-    seen = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
+    seen = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
     OVL2_DC0->selection->f34 = D_80112DD0->f3;
     for (i = 0; i < 4; i++) {
         if (i + (D_80112DD0->f2 << 2) < D_80112DD0->f254) {
@@ -859,7 +859,7 @@ void func_800D0034(void)
 {
     int *q;
     Ovl2Dd0 *p = D_80112DD0;
-    u8 *seen = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
+    u8 *seen = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
 
     seen[p->f204[p->f2 * 4 + p->f3]] = 2;
     setDrawSelectionByte(0x31, 0);
@@ -948,7 +948,7 @@ void func_800D0588(void)
     Ovl2Dd0 *d; /* FAKE(var): the call result goes through d, which keeps the sw of f270 in the jal slot */
     int i;
 
-    c = ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus;
+    c = ((GameDisplayState *)gameDisplayState)->f95C.detailStatus;
     OVL2_GS->f270++;
     if (OVL2_GS->f270 >= 2) {
         OVL2_GS->f270 = 0;
@@ -1040,7 +1040,7 @@ int initPictureMenu(void)
     setActiveDrawSlotMask(0, 0xB);
     D_80112DB8->fB8 = 0;
     for (i = 0x1A; i < 0xAF; i++) {
-        if ((D_800BCE60 + i)[0xD98] != 0) {
+        if ((gameDisplayState + i)[0xD98] != 0) {
             D_80112DB8->f4[D_80112DB8->fB8] = i;
             D_80112DB8->fB8++;
         }
@@ -1415,7 +1415,7 @@ int firstPadProfile(int a0)
 
 extern u8 controlToMenu[], profileToMenu[], menuToControl[];
 extern s16 controlMasks[], axisOrder[];
-#define PAD_CONTEXT ((Unk800BCE60 *)D_800BCE60)
+#define PAD_CONTEXT ((GameDisplayState *)gameDisplayState)
 #define PROFILES (PAD_CONTEXT->profiles)
 typedef struct { char pad[0x15]; u8 mode[6]; } MenuPads;
 

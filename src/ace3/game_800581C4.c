@@ -41,14 +41,14 @@ int func_800581C4(void)
 {
     int frame;
 
-    frame = D_800BCE60->f4;
+    frame = gameDisplayState->f4;
     D_800BD044->activeOt = D_800BD044->ot[frame];
     D_800BD044->cursor = D_800BD044->packets[frame];
     ClearOTagR(D_800BD044->activeOt, 2);
     if (stepMoviePlayback()) {
         restoreRgb24MovieVram();
-        if (~D_800BCE60->f95C.f10 & 0x10) {
-            switch (D_800BCE60->f3A8) {
+        if (~gameDisplayState->f95C.f10 & 0x10) {
+            switch (gameDisplayState->f3A8) {
             case 9:
             case 21:
             case 23:
@@ -57,7 +57,7 @@ int func_800581C4(void)
                 return 0x60000007;
             }
         }
-        return D_800BCE60->f3A0 | 0x60000000;
+        return gameDisplayState->f3A0 | 0x60000000;
     }
     if (D_800BCD8C->f4 != 0) {
         D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);
@@ -115,8 +115,8 @@ s32 func_800582F8(void)
         streamDisplay->state = 1;
         break;
     case 1:
-        if (D_800BCE60->f4 == 0) {
-            D_800BCE60->f4 = 0;
+        if (gameDisplayState->f4 == 0) {
+            gameDisplayState->f4 = 0;
             if (func_8005889C(1)) {
                 streamDisplay->state = 2;
             } else {
@@ -133,7 +133,7 @@ s32 func_800582F8(void)
         D_800BD054->f4++;
         break;
     case 2:
-        if (D_800BCE60->input.fC & 0x40)
+        if (gameDisplayState->input.fC & 0x40)
             D_800BD054->fA0 = 1;
         if (tickStreamDisplay(0)) {
             streamDisplay->state = 3;
@@ -145,7 +145,7 @@ s32 func_800582F8(void)
         func_80058888();
         r.x = 0; r.y = 0; r.w = 0x140; r.h = 0x1E0;
         ClearImage(&r, 0, 0, 0);
-        if (D_800BCE60->f4 == 0) {
+        if (gameDisplayState->f4 == 0) {
             streamDisplay->state = 4;
         }
         return 0;
@@ -158,9 +158,9 @@ s32 func_800582F8(void)
         streamDisplay->state = 6;
         break;
     case 6:
-        t = D_800BCE60->f0;
+        t = gameDisplayState->f0;
         p = D_800BCE48;
-        D_800BCE60->f0 = t & 0xEFFFFFFF;
+        gameDisplayState->f0 = t & 0xEFFFFFFF;
         p->f4 = 0;
         p->f14 = 2;
         p->f0 |= 5;
@@ -980,7 +980,7 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
 
     /* The profile draw is repeated for every sample. Only the last draw
      * survives, but the intermediate draws advance the random sequence. */
-    if ((s32)D_800BCE60->f24 % (period * amplitude) == period * amplitude - 1) {
+    if ((s32)gameDisplayState->f24 % (period * amplitude) == period * amplitude - 1) {
         range = amplitude;
         for (side = 0; side < 4; side++) {
             for (i = 0; i < 38; i++) {
@@ -994,7 +994,7 @@ u32 *func_8005A2C4(u32 *prim, u32 *ot) {
      * In jpn1 that aliases widths[0], still unwritten on the first side. */
     framesPerPhase = amplitude;
     phases = period;
-    phase = (s32)D_800BCE60->f24 % (phases * framesPerPhase) / framesPerPhase;
+    phase = (s32)gameDisplayState->f24 % (phases * framesPerPhase) / framesPerPhase;
     midpoint = (u16)phases >> 1;
     for (side = 0; side < 4; side++) {
         for (i = 0; i < 38; i++) {
@@ -1125,9 +1125,9 @@ void func_8005AE8C(void)
     RECT rect;
     RECT screen;
 
-    D_800BCE60->f0 |= 0x10000000;
+    gameDisplayState->f0 |= 0x10000000;
     D_800BCE48->f14 = 0;
-    setResidentArenaCursor(D_800BCE54->f2B8);
+    setResidentArenaCursor(stageScene->f2B8);
     D_800BCE48->f4 = 1;
     D_800BCE48->f10 = 0;
     D_800BCE48->f11 = 0;
@@ -1140,7 +1140,7 @@ void func_8005AE8C(void)
     streamDisplay->state = 0;
     streamDisplay->width = 0x140;
     streamDisplay->countdown = 0x78;
-    streamDisplay->streamId = D_800BCD94[D_800BCE60->f3A8].streamId;
+    streamDisplay->streamId = D_800BCD94[gameDisplayState->f3A8].streamId;
     streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
     streamDisplay->strip = allocResidentBytes(0x2800);
@@ -1157,39 +1157,39 @@ void func_8005AE8C(void)
     screen.h = 0x1F0;
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
-    if (D_800BCE60->f39C & D_800BCE60->f3A7) {
-        D_800BCDA0->showInput = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
+    if (gameDisplayState->f39C & gameDisplayState->f3A7) {
+        D_800BCDA0->showInput = D_800BCD94[gameDisplayState->f3A8].f2 == 1;
     } else {
         D_800BCDA0->showInput = 0;
     }
     if (D_800BCDA0->showInput != 0) {
         func_8002CC44(10, 0, 0);
     }
-    if (D_800BCE60->f3AC != 0 && (D_800BCE60->f3A8 == 0xC || D_800BCE60->f3A8 == 0x1B)) {
+    if (gameDisplayState->f3AC != 0 && (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B)) {
         D_800BCE48->f14 = 2;
         D_800BCE48->f4 = 0;
         D_800BCE48->f0 |= 5;
-        requestSceneChange(0x80000, D_800BCE54->f8);
+        requestSceneChange(0x80000, stageScene->f8);
     } else {
-        requestSceneChange(0x40000, D_800BCE54->f8);
+        requestSceneChange(0x40000, stageScene->f8);
     }
 }
 
 void func_8005B124(void)
 {
-    if (D_800BCE54->f4 == 0x20000) {
+    if (stageScene->f4 == 0x20000) {
         func_8005AE8C();
-    } else if (D_800BCE54->f4 == 0x80000) {
+    } else if (stageScene->f4 == 0x80000) {
         restoreStreamScreen();
     } else {
-        s32 i = D_800BCE60->f4;
+        s32 i = gameDisplayState->f4;
         StreamDisplay *p = D_800BD050;
 
         p->curOt = p->ot[i];
         p->cursor = p->packets[i];
         ClearOTagR(p->curOt, 5);
         if (func_800582F8() != 0) {
-            requestSceneChange(0x80000, D_800BCE54->f8);
+            requestSceneChange(0x80000, stageScene->f8);
         } else {
             if (D_800BCDA0->showInput != 0) {
                 streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
@@ -1211,8 +1211,8 @@ void restoreStreamScreen(void)
     RECT rect;
 
     requestStreamReset(0, 0);
-    setResidentArenaCursor(D_800BCE54->f2B8);
-    func_800323F8(D_800BCE54->f2B8);
+    setResidentArenaCursor(stageScene->f2B8);
+    func_800323F8(stageScene->f2B8);
     rect.x = 0;
     rect.y = 0;
     rect.w = 0x140;
@@ -1231,10 +1231,10 @@ int func_8005B308(void)
     RECT rect;
     RECT screen;
 
-    if (D_800BCE60->f4 == 0) {
+    if (gameDisplayState->f4 == 0) {
         return 0;
     }
-    D_800BCE60->f0 |= 0x10000000;
+    gameDisplayState->f0 |= 0x10000000;
     D_800BCE48->f14 = 0;
     D_800BCE48->f4 = 1;
     D_800BCE48->f10 = 0;
@@ -1247,7 +1247,7 @@ int func_8005B308(void)
     streamDisplay->state = 0;
     streamDisplay->width = 0x140;
     streamDisplay->height = 0x1E0;
-    streamDisplay->streamId = D_800BCD94[D_800BCE60->f3A8].streamId;
+    streamDisplay->streamId = D_800BCD94[gameDisplayState->f3A8].streamId;
     streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
     streamDisplay->strip = allocResidentBytes(0x2800);
@@ -1258,8 +1258,8 @@ int func_8005B308(void)
     screen.h = 0x1E0;
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
-    if (D_800BCE60->f39C & D_800BCE60->f3A7) {
-        D_800BCDA0->showInput = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
+    if (gameDisplayState->f39C & gameDisplayState->f3A7) {
+        D_800BCDA0->showInput = D_800BCD94[gameDisplayState->f3A8].f2 == 1;
     } else {
         D_800BCDA0->showInput = 0;
     }
@@ -1273,7 +1273,7 @@ int restoreMenuStreamStrip(void);
 
 int tickMenuStream(void)
 {
-    s32 i = D_800BCE60->f4;
+    s32 i = gameDisplayState->f4;
     StreamDisplay *p = D_800BD050;
 
     p->curOt = p->ot[i];
@@ -1281,7 +1281,7 @@ int tickMenuStream(void)
     ClearOTagR(p->curOt, 5);
     if (func_800582F8() != 0) {
         restoreMenuStreamStrip();
-        return D_800BCE60->f3A0 | 0x60000000;
+        return gameDisplayState->f3A0 | 0x60000000;
     }
     if (D_800BCDA0->showInput != 0)
         streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
@@ -1317,18 +1317,18 @@ extern Unk80071770 savedPose;
 void clearHudCueMessage(void);
 void resetEffectPools(void);
 void func_80073928(s32);
-void func_8007961C(s32);
+void setInitialFlightCamera(s32);
 void setZeroGravityTransitionControl(void);
 void func_80072780(Unk80071770 *);
 void func_8004DC38(void);
 s32 func_8004E80C(void);
-void func_8003A07C(void);
+void resetHudWarningColors(void);
 
 void func_8005B654(void)
 {
     Unk80071770 pose;
-    s32 mission = D_800BCE60->f38C;
-    s32 variant = D_800BCE54->f8;
+    s32 mission = gameDisplayState->f38C;
+    s32 variant = stageScene->f8;
     s32 flags = 0;
     s32 special = 0;
     Unk800B3B94 *entry;
@@ -1431,9 +1431,9 @@ void func_8005B654(void)
     func_8004CE9C();
     if (~flags & 0x8000)
         func_80073928(flags);
-    func_8007961C(flags);
+    setInitialFlightCamera(flags);
     if (special) {
-        func_80076DBC();
+        setTakeoffHoldControl();
     } else if (flags & 0x8000) {
         enterWeaponInhibitedFlight();
         D_800BCEB4->f8 = 0;
@@ -1442,7 +1442,7 @@ void func_8005B654(void)
     } else {
         enterWeaponInhibitedFlight();
     }
-    D_800BCE60->f0 |= 0x10000000;
+    gameDisplayState->f0 |= 0x10000000;
     func_80030464();
     func_8002CC44(0, 0, 0);
     if (flags & 0x300) {
@@ -1454,14 +1454,14 @@ void func_8005B654(void)
         pose.f10.vy = entry->f10.vy;
         pose.f10.vz = 0;
         radius = 0x6000;
-        if (D_800BCE60->f38C == 33)
+        if (gameDisplayState->f38C == 33)
             radius = 0x9000;
-        if (D_800BCE60->difficulty == 0) {
+        if (gameDisplayState->difficulty == 0) {
             angle = entry->f10.vy + 0x2000;
-        } else if (D_800BCE60->difficulty == 1) {
+        } else if (gameDisplayState->difficulty == 1) {
             angle = (rand() & 0x3FF) + 0x1E00;
             angle = entry->f10.vy + angle;
-        } else if (D_800BCE60->difficulty >= 2) {
+        } else if (gameDisplayState->difficulty >= 2) {
             offset = (rand() & 0xFFF) + 0x1800;
             angle = entry->f10.vy + offset;
             pose.f10.vy = angle - 0x2000;
@@ -1486,10 +1486,10 @@ void func_8005B654(void)
         pose.f10.vz = 0;
     } else {
         if (!savedPoseUses) {
-            pose.f0 = D_800BCE5C[0]->f8;
+            pose.f0 = sceneObjectSlots[0]->f8;
             pose.f0.vy = -0x2710000;
             pose.f10.vx = 0;
-            pose.f10.vy = D_800BCE5C[0]->f18.vy;
+            pose.f10.vy = sceneObjectSlots[0]->f18.vy;
             pose.f10.vz = 0;
             savedPose = pose;
         } else {
@@ -1501,7 +1501,7 @@ void func_8005B654(void)
         func_80072780(&pose);
     func_8004DC38();
     func_8004E80C();
-    func_8003A07C();
+    resetHudWarningColors();
 }
 
 void func_8005BC64(void)
@@ -1509,16 +1509,16 @@ void func_8005BC64(void)
     s32 pad = D_800BD058;
     s32 id;
     if (D_800BCEB4->dispatchCount == 1 && (pad & 0x6000)) {
-        if (*(s32 *)&D_800BCE54->fC < 0x10) {
-            D_800BCE54->f14 = func_80084560((u_long *)((char *)D_800BCE54->f10 + 8), D_800BCE54->f14, 0x1000 - (*(s32 *)&D_800BCE54->fC << 8));
+        if (*(s32 *)&stageScene->fC < 0x10) {
+            stageScene->f14 = func_80084560((u_long *)((char *)stageScene->f10 + 8), stageScene->f14, 0x1000 - (*(s32 *)&stageScene->fC << 8));
         }
     }
-    if (*(s32 *)&D_800BCE54->fC > 0x3C) {
+    if (*(s32 *)&stageScene->fC > 0x3C) {
         if (getRadioCueState() == 0) {
             if (pad & 0x8000)
                 enterWeaponInhibitedFlight();
             else
-                func_80076F04();
+                startSelectedFlightControl();
             if (pad & 0x300)
                 id = 0xB;
             else if (pad & 0x400)
@@ -1534,14 +1534,14 @@ void func_8005BC64(void)
             else if (pad & 0x8000)
                 id = 0x2D;
             selectDisplayMessage(id);
-            requestSceneChange(0x800, D_800BCE54->f8);
+            requestSceneChange(0x800, stageScene->f8);
         }
     }
     if (getPlayerControlFlags() & 0x7000) {
         cancelRadioCues();
         D_800BCEB4->f25 = D_800BCEB4->f28;
         requestSceneChange(0x2000, 1);
-        D_800BCE60->f0 |= 0x10000000;
+        gameDisplayState->f0 |= 0x10000000;
     }
 }
 
@@ -1558,20 +1558,20 @@ void func_8005BE0C(void)
     s32 trigger;
     s32 flags;
 
-    if (D_800BCE54->f8 & 2) {
+    if (stageScene->f8 & 2) {
         if (state & 0x7000) {
             cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
-            D_800BCE54->f8 = D_800BCEB4->f28;
+            stageScene->f8 = D_800BCEB4->f28;
             requestSceneChange(0x2000, 1);
-            D_800BCE60->f0 |= 0x10000000;
+            gameDisplayState->f0 |= 0x10000000;
             return;
         }
         flags = D_800BD058;
         if (flags & 0x300) {
             id = 0xC;
             trigger = end = 270;
-            if (D_800BCE54->fC == 0) {
+            if (stageScene->fC == 0) {
                 setGameVoiceLevelTarget(0, 0, 150);
                 setGameVoiceLevelTarget(1, 30, 150);
                 setGameVoiceLevelTarget(2, 20, 150);
@@ -1593,13 +1593,13 @@ void func_8005BE0C(void)
             trigger = end = 90;
             state = 0x200;
         }
-        if (D_800BCE54->fC == trigger) {
+        if (stageScene->fC == trigger) {
             D_800BCEB4->f31 = 2;
             D_800BCEB4->f30 = 1;
             D_800BCEB4->f32 = 30;
             D_800BCEB4->f1A = 0;
         }
-        if ((state & 0x200) && D_800BCE54->fC > end && !getRadioCueState() && !D_800BCEB4->f30) {
+        if ((state & 0x200) && stageScene->fC > end && !getRadioCueState() && !D_800BCEB4->f30) {
             func_8004E060();
             if (!D_800BCEB4->route)
                 func_800304EC();
@@ -1607,21 +1607,21 @@ void func_8005BE0C(void)
                 func_8003048C();
             dispatchNextMissionScene();
         }
-    } else if (D_800BCE54->f8 & 0x20) {
+    } else if (stageScene->f8 & 0x20) {
         if (state & 0x7000) {
             cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
-            D_800BCE54->f8 = D_800BCEB4->f28;
+            stageScene->f8 = D_800BCEB4->f28;
             requestSceneChange(0x2000, 1);
-            D_800BCE60->f0 |= 0x10000000;
+            gameDisplayState->f0 |= 0x10000000;
         }
-        if (D_800BCE54->fC == 120) {
+        if (stageScene->fC == 120) {
             D_800BCEB4->f31 = 2;
             D_800BCEB4->f30 = 1;
             D_800BCEB4->f32 = 30;
             D_800BCEB4->f1A = 0;
         }
-        if (D_800BCE54->fC >= 120 && !getRadioCueState() && !D_800BCEB4->f30) {
+        if (stageScene->fC >= 120 && !getRadioCueState() && !D_800BCEB4->f30) {
             func_8004E060();
             if (!D_800BCEB4->route)
                 func_800304EC();
@@ -1629,7 +1629,7 @@ void func_8005BE0C(void)
                 func_8003048C();
             dispatchNextMissionScene();
         }
-    } else if (D_800BCE54->f8) {
+    } else if (stageScene->f8) {
         flags = D_800BD058;
         if (flags & 0x300)
             id = 0x29;
@@ -1639,9 +1639,9 @@ void func_8005BE0C(void)
             id = 0x2C;
         else if (flags & 0x1000)
             id = 0x30;
-        if (!D_800BCE54->fC)
+        if (!stageScene->fC)
             cancelRadioCues();
-        if (D_800BCE54->fC >= 120) {
+        if (stageScene->fC >= 120) {
             func_8004E060();
             func_8003048C();
             cancelRadioCues();
@@ -1649,7 +1649,7 @@ void func_8005BE0C(void)
             requestSceneChange(0x1000, D_800BCEB4->f28);
             func_80079924();
         }
-    } else if (D_800BCE54->fC >= 150 && !getRadioCueState()) {
+    } else if (stageScene->fC >= 150 && !getRadioCueState()) {
         func_8004E060();
         if (!D_800BCEB4->route)
             func_800304EC();
@@ -1657,7 +1657,7 @@ void func_8005BE0C(void)
             func_8003048C();
         dispatchNextMissionScene();
     }
-    if (!D_800BCE54->fC && id != 0xFF)
+    if (!stageScene->fC && id != 0xFF)
         selectDisplayMessage(id);
 }
 
@@ -1668,44 +1668,44 @@ void func_8005C270(void)
     s32 state;
     u8 mode;
 
-    if (D_800BCE54->f4 == 0x400) {
+    if (stageScene->f4 == 0x400) {
         func_8005BC64();
         return;
     }
-    if (D_800BCE54->f4 == 0x2000) {
+    if (stageScene->f4 == 0x2000) {
         func_8005BE0C();
         return;
     }
-    if (D_800BCE54->f4 == 0x1000)
+    if (stageScene->f4 == 0x1000)
         return;
     state = getPlayerControlFlags();
     mode = entry->mode;
     if (mode != 7 && (~state & 0x200)) {
         if (mode == 2 || mode == 3 ||
             ((mode == 0 || mode == 1 || mode == 5 || mode == 6 || mode == 4) &&
-             D_800BCE54->fC < 300)) {
+             stageScene->fC < 300)) {
             if (~state & 0x40) {
-                if (D_800BCE60->input.fC & 0x40) {
+                if (gameDisplayState->input.fC & 0x40) {
                     func_80073A30();
                     startHudCueMessage(9);
                     func_8002937C();
                     D_800BCEB4->f14 = 0;
                     D_800BCEB4->f1C = 0xFF;
                 }
-                if (D_800BCE54->fC & 0x10) {
-                    D_800BCE54->f14 = drawPromptText(D_800BCE54->f10, D_800BCE54->f14,
+                if (stageScene->fC & 0x10) {
+                    stageScene->f14 = drawPromptText(stageScene->f10, stageScene->f14,
                                                     0x50, 0xD0, 0x8300, "PRESS START BUTTON");
-                    D_800BCE54->f14 = drawPromptText(D_800BCE54->f10, D_800BCE54->f14,
+                    stageScene->f14 = drawPromptText(stageScene->f10, stageScene->f14,
                                                     0x60, 0xD8, 0x8300, "FOR AUTO PILOT");
                 }
             }
         }
     }
-    if (D_800BCE54->fC == 3600)
+    if (stageScene->fC == 3600)
         selectDisplayMessage(10);
     if (state & 0x7000)
         requestSceneChange(0x2000, 1);
-    else if (D_800BCE54->fC >= 5400)
+    else if (stageScene->fC >= 5400)
         requestSceneChange(0x2000, 4);
     else if (state & 0x80)
         requestSceneChange(0x2000, 2);
@@ -1722,7 +1722,7 @@ void func_8005C270(void)
             requestSceneChange(0x2000, 0x20);
             D_800BCEB4->f2F = 0;
         }
-        if (D_800BCE54->fC == 900) {
+        if (stageScene->fC == 900) {
             if (D_800BCEB4->fA == 1) {
                 requestSceneChange(0x2000, 2);
                 D_800BCEB4->f2F = 1;
@@ -1776,7 +1776,7 @@ void func_8005C680(HudState *h, u_long *ot, HudPackets *p)
     x = 64;
     value = (h->f8 * 28) >> 12;
     for (i = 0; i < 4; i++) {
-        func_8003B7B0(value % 10, x, 137, 1, sprite, h->color);
+        setHudDigitSprite(value % 10, x, 137, 1, sprite, h->color);
         value /= 10;
         addPrim(ot, sprite);
         if (!value)
@@ -1887,14 +1887,14 @@ void func_8005CB48(HudState *h, u_long *ot, AltitudePackets *p)
         value = -9999;
     if (value < 0) {
         sprite = p->sprites + 12;
-        func_8003B7B0(11, 243, 103, 0, sprite, h->color);
+        setHudDigitSprite(11, 243, 103, 0, sprite, h->color);
         value = -value;
         addPrim(ot, p->sprites + 12);
     }
     sprite = p->sprites + 7;
     x = 283;
     for (i = 0; i < 5; i++) {
-        func_8003B7B0(value % 10, x, 102, 1, sprite, h->color);
+        setHudDigitSprite(value % 10, x, 102, 1, sprite, h->color);
         value /= 10;
         addPrim(ot, sprite);
         if (!value)
@@ -1926,7 +1926,7 @@ void func_8005CB48(HudState *h, u_long *ot, AltitudePackets *p)
     rect.y = 96;
     rect.w = 6;
     rect.h = 40;
-    if (D_800BCE60->f4 == 1)
+    if (gameDisplayState->f4 == 1)
         rect.y += 256;
     clip = &p->area[0];
     SetDrawArea(clip, &rect);
@@ -1934,7 +1934,7 @@ void func_8005CB48(HudState *h, u_long *ot, AltitudePackets *p)
     rect.y = 0;
     rect.w = 320;
     rect.h = 240;
-    if (D_800BCE60->f4 == 1)
+    if (gameDisplayState->f4 == 1)
         rect.y += 256;
     restore = &p->area[1];
     SetDrawArea(restore, &rect);
@@ -2000,15 +2000,15 @@ void func_8005D000(HudState *h, u_long *ot, SPRT *p)
     else
         color = 0;
     marker = p + 2;
-    func_8003B7B0(left / 10, 24, 211, 1, marker, color);
+    setHudDigitSprite(left / 10, 24, 211, 1, marker, color);
     marker = p + 3;
-    func_8003B7B0(left % 10, 34, 211, 1, marker, color);
+    setHudDigitSprite(left % 10, 34, 211, 1, marker, color);
     marker = p + 4;
-    func_8003B7B0(10, 44, 211, 1, marker, color);
+    setHudDigitSprite(10, 44, 211, 1, marker, color);
     marker = p + 5;
-    func_8003B7B0(right / 10, 49, 211, 1, marker, color);
+    setHudDigitSprite(right / 10, 49, 211, 1, marker, color);
     marker = p + 6;
-    func_8003B7B0(right % 10, 59, 211, 1, marker, color);
+    setHudDigitSprite(right % 10, 59, 211, 1, marker, color);
     if (h->mode == 1) {
         p->r0 = 0x83;
         p->g0 = 0;
@@ -2136,16 +2136,16 @@ void func_8005D468(HudState *h, u_long *ot, SPRT *p)
     percent = 100 - percent;
     sprite = p + 3;
     if (percent >= 100) {
-        func_8003B7B0(1, 238, 219, 1, sprite, h->color);
+        setHudDigitSprite(1, 238, 219, 1, sprite, h->color);
         addPrim(ot, sprite);
         sprite++;
     }
     if (percent >= 10) {
-        func_8003B7B0((percent / 10) % 10, 244, 219, 1, sprite, h->color);
+        setHudDigitSprite((percent / 10) % 10, 244, 219, 1, sprite, h->color);
         addPrim(ot, sprite);
         sprite++;
     }
-    func_8003B7B0(percent % 10, 252, 219, 1, sprite, h->color);
+    setHudDigitSprite(percent % 10, 252, 219, 1, sprite, h->color);
     addPrim(ot, sprite);
 }
 
@@ -2225,16 +2225,16 @@ void func_8005D998(HudState *h, u_long *ot, void *arg2)
     }
     if (h->count >= 100) {
         sprite = base + 7;
-        func_8003B7B0(1, 237, 200, 1, sprite, h->color);
+        setHudDigitSprite(1, 237, 200, 1, sprite, h->color);
         addPrim(ot, sprite);
     }
     sprite = base + 8;
     if (h->count >= 10) {
-        func_8003B7B0(h->count / 10 % 10, 243, 200, 1, sprite, h->color);
+        setHudDigitSprite(h->count / 10 % 10, 243, 200, 1, sprite, h->color);
         addPrim(ot, sprite);
     }
     sprite = base + 9;
-    func_8003B7B0(h->count % 10, 251, 200, 1, sprite, h->color);
+    setHudDigitSprite(h->count % 10, 251, 200, 1, sprite, h->color);
     addPrim(ot, sprite);
 }
 
@@ -2471,8 +2471,8 @@ void drawFlightHud(Unk80063E4C *p)
     h.g = D_800C6D60.fC;
     h.b = D_800C6D60.fD;
     slot = flightHudSlots;
-    slot += D_800BCE60->f4;
-    func_8005E178(&h, D_800BCE54->f10, *slot);
+    slot += gameDisplayState->f4;
+    func_8005E178(&h, stageScene->f10, *slot);
 }
 
 void *func_8005E40C(void *a0, void *a1, void *a2)
@@ -2488,11 +2488,11 @@ void *func_8005E40C(void *a0, void *a1, void *a2)
 
 int func_8005E460(int a0, int a1, int a2)
 {
-    Unk800BCE54 *g;
+    StageScene *g;
     unsigned short *p;
     unsigned s0;
 
-    g = D_800BCE54;
+    g = stageScene;
     p = (u16 *)((a1 << 9) + ((a0 << 1) + (s32)g->f244.f4));
     s0 = *p;
     if (a2) {
@@ -2586,7 +2586,7 @@ u_long *func_8005E6DC(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u
     s->rowB = rowB;
     s->trans[0] = D_800BD068 + 0x7C00;
     s->trans[2] = D_800BD06C + 0x7C00;
-    s->trans[1] = D_800BCE54->f4C.t[1];
+    s->trans[1] = stageScene->f4C.t[1];
     ApplyRotMatrixLV((VECTOR *)s->trans, (VECTOR *)s->trans);
     func_80061768(cell, terrain->f8, s);
     setlen(s->prim, 1);
@@ -2785,11 +2785,11 @@ u_long *func_8005EDC8(u_long *ot, u_long *buf, char *rec, int n)
 
     k = 0;
     p = buf;
-    c = (u8 *)D_800BCE54->f244.f0 + 8;
+    c = (u8 *)stageScene->f244.f0 + 8;
     c0 = c[0] << 4;
     c1 = c[1] << 4;
     c2 = c[2] << 4;
-    frame = (int)D_800BCE60->frameCounter;
+    frame = (int)gameDisplayState->frameCounter;
     for (; k < n; k++, rec += sizeof(Unk8005EDC8)) {
         Unk8005EDC8 *entry = (Unk8005EDC8 *)rec;
         int a;
@@ -2813,7 +2813,7 @@ u_long *func_8005EDC8(u_long *ot, u_long *buf, char *rec, int n)
         i = (angleSinTable[i & 0x3FFF] >> 3) + 0x800;
         gte_mtc2(i, 8);
         gte_intpl();
-        slot = D_800BCE54->f288;
+        slot = stageScene->f288;
         i = 0;
         v = entry->index;
         /* Retail tests the shifted red byte here, so the mask bit is always clear. */
@@ -2860,7 +2860,7 @@ const DR_MOVE stripMovePacket = {
 u_long *queueStripMoves(u_long *ot, u_long *cursor)
 {
     DR_MOVE packet = stripMovePacket;
-    s16 *idx = D_800BCE54->f288;
+    s16 *idx = stageScene->f288;
     u_long command, source, destination, size;
     u_long *head = cursor;
     int i;
@@ -2889,8 +2889,8 @@ u_long *queueStripMoves(u_long *ot, u_long *cursor)
 
 void func_8005F0E4(int a0) {
     if (a0 != 0) {
-        D_800BCE54->f0 |= 4;
+        stageScene->f0 |= 4;
     } else {
-        D_800BCE54->f0 &= ~4;
+        stageScene->f0 &= ~4;
     }
 }

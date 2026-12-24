@@ -12,7 +12,7 @@ _Static_assert(__builtin_offsetof(Unk800DDA18, sprite) == 8, "sprite cursor");
 _Static_assert(__builtin_offsetof(Unk800DDA18, drawMode) == 0x14, "draw mode cursor");
 _Static_assert(sizeof(Unk800DD9D0) == 0xE4, "menu allocation");
 _Static_assert(__builtin_offsetof(Unk800DD9D0, ranks) == 0x94, "mission ranks");
-_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.bestRank) == 0xC1C, "rank table");
+_Static_assert(__builtin_offsetof(GameDisplayState, f95C.bestRank) == 0xC1C, "rank table");
 #endif
 extern Unk800BCE48 *D_800BCE48;
 extern Unk800BCE50 *D_800BCE50;
@@ -30,11 +30,11 @@ s32 initMenuSceneState(void)
 {
     s16 i;
 
-    D_800BCE60->f95C.f2 = 0;
-    D_800BCE60->f95C.f3 = 0;
-    D_800BCE60->f95C.f10 &= ~8;
-    D_800BCE60->f38C = D_800BCE60->f390;
-    D_800BCE60->f38E = D_800BCE60->f392;
+    gameDisplayState->f95C.f2 = 0;
+    gameDisplayState->f95C.f3 = 0;
+    gameDisplayState->f95C.f10 &= ~8;
+    gameDisplayState->f38C = gameDisplayState->f390;
+    gameDisplayState->f38E = gameDisplayState->f392;
     D_800DD9D0 = (Unk800DD9D0 *)allocResidentBytes(sizeof(Unk800DD9D0));
     for (i = 0; i < 2; i++) {
         D_800DD9D0->f0[i] = (void *)allocResidentBytes(0x2000);
@@ -59,7 +59,7 @@ s32 initMenuSceneState(void)
     D_800DD9D0->f5B = 0;
     D_800DD9D0->fD0 = 0;
     D_800DD9D0->fD1 = 1;
-    D_800BCE60->f95C.f15 = 0;
+    gameDisplayState->f95C.f15 = 0;
     allocateCardBuffers();
     func_800D5550();
     D_800DD9D0->f18 = 0;
@@ -70,10 +70,10 @@ s32 initMenuSceneState(void)
 
 s32 updateMenuScene(void)
 {
-    u_long *ot = D_800BCE60->f8;
+    u_long *ot = gameDisplayState->f8;
 
     D_800DD9D0->f44++;
-    D_800DD9D0->f8 = D_800DD9D0->f0[D_800BCE60->f4];
+    D_800DD9D0->f8 = D_800DD9D0->f0[gameDisplayState->f4];
     beginMenuOrderingTable(ot + 1);
     beginMenuText(getMenuOrderingTable() + 1);
     setMenuTextOrigin(0x32, 0x12C);
@@ -89,8 +89,8 @@ s32 updateMenuScene(void)
         if (D_800DD9D0->f18 != 0) {
             closeMenuCardEvents();
         }
-        D_800BCE60->f3A0 = 4;
-        D_800BCE60->f3A8 = 0;
+        gameDisplayState->f3A0 = 4;
+        gameDisplayState->f3A8 = 0;
         return 0x60000005;
     }
     if (D_800DD9D0->f58 != 0) {
@@ -98,10 +98,10 @@ s32 updateMenuScene(void)
         if (D_800DD9D0->f18 != 0) {
             closeMenuCardEvents();
         }
-        if (D_800BCE60->f95C.f10 & 0x10) {
-            D_800BCE60->f954 = 0;
+        if (gameDisplayState->f95C.f10 & 0x10) {
+            gameDisplayState->f954 = 0;
         } else {
-            D_800BCE60->f954 = 2;
+            gameDisplayState->f954 = 2;
         }
         D_800BCE48->f0 |= 4;
         return 0x60000003;
@@ -120,14 +120,14 @@ u8 *sortMissionRanks(u8 *buf)
     for (i = 1; i < 0x38; i++) {
         if (i == 0x13 || i == 0x31 || i == 0x36)
             continue;
-        rank = D_800BCE60->f95C.bestRank[0][i];
+        rank = gameDisplayState->f95C.bestRank[0][i];
         best = 5;
         if (rank)
             best = rank;
-        rank = D_800BCE60->f95C.bestRank[1][i];
+        rank = gameDisplayState->f95C.bestRank[1][i];
         if (rank && rank < best)
             best = rank;
-        rank = D_800BCE60->f95C.bestRank[2][i];
+        rank = gameDisplayState->f95C.bestRank[2][i];
         if (rank && rank < best)
             best = rank;
         counts[best]++;
@@ -176,7 +176,7 @@ TILE *drawRankPulse(u_long *ot, TILE *p)
     p->y0 = 0xE5;
     p->w = 8;
     p->h = 16;
-    t = abs(D_800BCE60->f20 % 120 - 60);
+    t = abs(gameDisplayState->vsyncTick % 120 - 60);
     r = t * -29 / 60 + 0xE5;
     g = t * -132 / 60 + 0xE4;
     b = t * -198 / 60 + 0xDE;
@@ -214,8 +214,8 @@ void updateRankDisplay(void)
 {
     int i;
 
-    drawRankPulse(D_800BCE60->f8, D_800DD9D0->f8);
-    if (D_800BCE60->input.fC & 0x40) {
+    drawRankPulse(gameDisplayState->f8, D_800DD9D0->f8);
+    if (gameDisplayState->input.fC & 0x40) {
         D_800DD9D0->group = 2;
         D_800DD9D0->groupStep = 0;
         D_800DD9D0->f10 = 0;
@@ -259,7 +259,7 @@ s32 beginAccountMenuLoad(void)
     requestStreamReset(0, 0);
     func_800DC810();
     D_800DD9DC->f24 = relocateOffsetList(initialMenuScript);
-    if (D_800BCE60->f95C.f10 & 2) {
+    if (gameDisplayState->f95C.f10 & 2) {
         setMenuPageMask(1);
     } else {
         setMenuPageMask(0);
@@ -267,7 +267,7 @@ s32 beginAccountMenuLoad(void)
     initMenuText();
     D_800BCE50->f60 = 0x70;
     t = (s32)allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
-    D_800BCE60->assetReadPending = 1;
+    gameDisplayState->assetReadPending = 1;
     enqueueStreamReadList(&D_800BCE50->f60, 1, t, clearAssetReadPending);
     D_800DD9D0->f48 = 0x78;
     return 0x04000000;
@@ -287,29 +287,29 @@ int installAccountMenuAssets(void)
     func_800D8CEC((s32)items[6]);
     setResidentArenaCursor((u32)items[4]);
     func_800DA418((s32)items[3]);
-    D_800BCE60->f95C.f10 &= ~2;
+    gameDisplayState->f95C.f10 &= ~2;
     return 0x04000000;
 }
 
 s32 pollAccountMenuLoad(void)
 {
     D_800DD9D0->f48--;
-    if (D_800BCE60->assetReadPending == 0) {
-        if (!(D_800BCE60->f95C.f10 & 2) || (D_800BCE60->input.fC & 0x10) || D_800DD9D0->f48 < 0) {
+    if (gameDisplayState->assetReadPending == 0) {
+        if (!(gameDisplayState->f95C.f10 & 2) || (gameDisplayState->input.fC & 0x10) || D_800DD9D0->f48 < 0) {
             return installAccountMenuAssets();
         }
     }
-    beginMenuText(D_800BCE60->f8);
+    beginMenuText(gameDisplayState->f8);
     selectMenuFont(7);
     setMenuTextBlendMode(-1);
     setMenuTextReveal(1, 1, 1);
     setMenuTextRevealTick(1);
     setMenuTextColor(0x18, 0xB8, 0xD0);
-    if (D_800BCE60->f95C.f10 & 2) {
+    if (gameDisplayState->f95C.f10 & 2) {
         setMenuTextOrigin(0xE9, 0x91);
         func_800D8AA0("LOG OUT");
     }
-    beginMenuOrderingTable(D_800BCE60->f8);
+    beginMenuOrderingTable(gameDisplayState->f8);
     func_800DCAA4();
     return 0;
 }
@@ -435,7 +435,7 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
 }
 
 void beginSmallMenuTextFrame(void) {
-    int *p = (int *)D_800BCE60;
+    int *p = (int *)gameDisplayState;
     Unk800DDA18 *q = D_800DDA18;
     DR_MODE *b;
 
@@ -518,7 +518,7 @@ void beginIntroMenu(void)
     gradient.quad.g3 = 0x70;
     gradient.quad.b3 = 0x78;
     D_800DD9D0->f8 = func_800D94C4(&gradient.quad, D_800DD9D0->f8, ot + 14);
-    if (D_800BCE60->input.f4 & 0x10) {
+    if (gameDisplayState->input.f4 & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
         setMenuScriptCondition(5, 0);
@@ -551,7 +551,7 @@ void updateIntroMenu(void)
     card0 = getCardPortStatus(0);
     card1 = getCardPortStatus(1);
     ot = getMenuOrderingTable();
-    thirdEnabled = D_800BCE60->f95C.f8 & 1;
+    thirdEnabled = gameDisplayState->f95C.f8 & 1;
     gradient.quad.semi = 0;
     gradient.quad.r0 = 0;
     gradient.quad.g0 = 0x70;
@@ -579,9 +579,9 @@ void updateIntroMenu(void)
         }
         D_800DD9D0->f5E++;
     }
-    D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (D_800BCE60->f20 % 64) << 6, D_800DD9D0->f8);
+    D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, D_800DD9D0->f8);
     phase = getMenuTransitionPhase(1);
-    if ((D_800BCE60->input.fC & 0x10) || phase == 0) {
+    if ((gameDisplayState->input.fC & 0x10) || phase == 0) {
         if (phase == 1 || phase == 2) {
             setMenuTransition(1, 3, -1, -1);
             setMenuTransition(3, 3, -1, -1);
@@ -599,7 +599,7 @@ void updateIntroMenu(void)
                 D_800DD9D0->groupStep++;
             }
         }
-    } else if (D_800BCE60->input.fC & 0x20) {
+    } else if (gameDisplayState->input.fC & 0x20) {
         D_800DD9D0->group = 1;
         D_800DD9D0->groupStep = 0;
         D_800DD9D0->f78 = 0;
@@ -612,7 +612,7 @@ void updateIntroMenu(void)
     }
     previous = D_800DD9D0->f59;
     inputPhase = getMenuTransitionPhase(1);
-    if ((D_800BCE60->input.fC & 2) && inputPhase == 2) {
+    if ((gameDisplayState->input.fC & 2) && inputPhase == 2) {
         if (D_800DD9D0->f59 < 2) {
             D_800DD9D0->f59++;
         } else {
@@ -625,7 +625,7 @@ void updateIntroMenu(void)
             D_800DD9D0->f59 = 0;
         }
     }
-    if ((D_800BCE60->input.fC & 1) && inputPhase == 2) {
+    if ((gameDisplayState->input.fC & 1) && inputPhase == 2) {
         if (D_800DD9D0->f59 != 0) {
             D_800DD9D0->f59--;
         } else {
@@ -665,7 +665,7 @@ void updateIntroMenu(void)
     }
     setMenuScriptCondition(1, 1);
     D_800DD9D0->f48++;
-    if (D_800BCE60->input.f4 & 0x10) {
+    if (gameDisplayState->input.f4 & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
         setMenuScriptCondition(5, 0);
@@ -681,7 +681,7 @@ void beginIntroDiscCheck(void)
     char *b;
 
     a = *(char **)&D_800DD9D0;
-    b = *(char * volatile *)&D_800BCE60;
+    b = *(char * volatile *)&gameDisplayState;
     *(short *)(a + 0xE) = *(unsigned short *)(a + 0xE) + 1;
     *(int *)(a + 0xE0) = 0;
     setMenuDiscCheckStage(*(short *)(b + 0x38C));
@@ -731,7 +731,7 @@ void updateIntroDiscCheck(void)
 void resetNewAccountProgress(void)
 {
     s32 i;
-    Unk800BCE60_95C *q = &D_800BCE60->f95C;
+    Unk800BCE60_95C *q = &gameDisplayState->f95C;
 
     q->f0 = 0;
     q->f1 = 6;
@@ -770,7 +770,7 @@ void resetNewAccountProgress(void)
     for (i = 0; i < 0x10; i++) {
         q->f58[i] = 0;
     }
-    D_800BCE60->f95C.f10 &= ~0x10;
+    gameDisplayState->f95C.f10 &= ~0x10;
 }
 
 void beginAccountNameEntry(void)
@@ -799,7 +799,7 @@ void updateAccountNameEntry(void)
     setMenuScriptCondition(2, D_800DD9D0->f5B);
     name = func_800D5970(0);
     len = strlen(name);
-    if (D_800BCE60->input.f10 & 8) {
+    if (gameDisplayState->input.f10 & 8) {
         if (D_800DD9D0->f5B < 14) {
             if (D_800DD9D0->f5B == 13) {
                 D_800DD9D0->f5B = 0;
@@ -832,7 +832,7 @@ void updateAccountNameEntry(void)
             }
         }
         playGameSample(0x3D);
-    } else if (D_800BCE60->input.f10 & 4) {
+    } else if (gameDisplayState->input.f10 & 4) {
         if (D_800DD9D0->f5B < 14) {
             if (D_800DD9D0->f5B == 0) {
                 D_800DD9D0->f5B = 13;
@@ -865,7 +865,7 @@ void updateAccountNameEntry(void)
             }
         }
         playGameSample(0x3D);
-    } else if (D_800BCE60->input.f10 & 2) {
+    } else if (gameDisplayState->input.f10 & 2) {
         if (D_800DD9D0->f5B < 14) {
             if (D_800DD9D0->f5B == 13) {
                 D_800DD9D0->f5B += 13;
@@ -894,7 +894,7 @@ void updateAccountNameEntry(void)
             D_800DD9D0->f5B = 9;
         }
         playGameSample(0x3D);
-    } else if (D_800BCE60->input.f10 & 1) {
+    } else if (gameDisplayState->input.f10 & 1) {
         if (D_800DD9D0->f5B < 9) {
             D_800DD9D0->f5B = 50;
         } else if (D_800DD9D0->f5B < 14) {
@@ -911,7 +911,7 @@ void updateAccountNameEntry(void)
             D_800DD9D0->f5B = 48;
         }
         playGameSample(0x3D);
-    } else if (D_800BCE60->input.fC & 0x40) {
+    } else if (gameDisplayState->input.fC & 0x40) {
         if (len > 0) {
             D_800DD9D0->page = 1;
             D_800DD9D0->pageStep = 0;
@@ -919,10 +919,10 @@ void updateAccountNameEntry(void)
         } else {
             playGameSample(0x30);
         }
-    } else if (D_800BCE60->input.fC & 0x300) {
+    } else if (gameDisplayState->input.fC & 0x300) {
         D_800DD9D0->f5C ^= 1;
         playGameSample(0x2F);
-    } else if (D_800BCE60->input.fC & 0x10) {
+    } else if (gameDisplayState->input.fC & 0x10) {
         switch (D_800DD9D0->f5B) {
         case 13:
             if (len > 0) {
@@ -967,7 +967,7 @@ void updateAccountNameEntry(void)
             }
             break;
         }
-    } else if (D_800BCE60->input.fC & 0x20) {
+    } else if (gameDisplayState->input.fC & 0x20) {
         if (len > 0) {
             len--;
             playGameSample(0x2E);
@@ -995,20 +995,20 @@ void beginAccountNameConfirmation(void)
 
 void updateAccountNameConfirmation(void)
 {
-    if (*(s32 *)((char *)D_800BCE60 + 0x128) & 0x10) {
-        if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10) {
+    if (*(s32 *)((char *)gameDisplayState + 0x128) & 0x10) {
+        if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10) {
             char *s;
             D_800DD9D0->page = 2;
             D_800DD9D0->pageStep = 0;
             s = func_800D5970(0);
-            strcpy(D_800BCE60->playerName, s);
+            strcpy(gameDisplayState->playerName, s);
             resetNewAccountProgress();
-            *(s32 *)((char *)D_800BCE60 + 0x964) &= ~1;
+            *(s32 *)((char *)gameDisplayState + 0x964) &= ~1;
             playGameSample(0x59);
         }
     }
-    if (*(s32 *)((char *)D_800BCE60 + 0x128) & 0x20) {
-        if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
+    if (*(s32 *)((char *)gameDisplayState + 0x128) & 0x20) {
+        if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
             D_800DD9D0->page = 0;
             D_800DD9D0->pageStep = 0;
             playGameSample(0x3B);
@@ -1038,9 +1038,9 @@ void updateDifficultyMenu(void)
 {
     int difficulty, direction, pressed, line, i;
 
-    difficulty = D_800BCE60->difficulty;
-    direction = D_800BCE60->input.f10;
-    pressed = D_800BCE60->input.fC;
+    difficulty = gameDisplayState->difficulty;
+    direction = gameDisplayState->input.f10;
+    pressed = gameDisplayState->input.fC;
     if (difficulty < 0) {
         difficulty = 0;
     } else if (difficulty >= 3) {
@@ -1070,7 +1070,7 @@ void updateDifficultyMenu(void)
         if (direction & 1) {
             difficulty = (difficulty + 2) % 3;
         }
-        D_800BCE60->difficulty = difficulty;
+        gameDisplayState->difficulty = difficulty;
         playGameSample(0x3D);
     }
     i = 0;
@@ -1104,13 +1104,13 @@ void beginSoundOptionsPrompt(void)
 
 void updateSoundOptionsPrompt(void)
 {
-    if ((*(s32 *)((char *)D_800BCE60 + 0x128) & 0x10) && (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10))
+    if ((*(s32 *)((char *)gameDisplayState + 0x128) & 0x10) && (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10))
     {
         D_800DD9D0->page = 4;
         D_800DD9D0->pageStep = 0;
         playGameSample(0x59);
     }
-    else if ((*(s32 *)((char *)D_800BCE60 + 0x128) & 0x20) && (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20))
+    else if ((*(s32 *)((char *)gameDisplayState + 0x128) & 0x20) && (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20))
     {
         D_800DD9D0->page = 7;
         D_800DD9D0->pageStep = 0;
@@ -1159,7 +1159,7 @@ void updateSoundOptions(void)
     gauge.g = 0xC8;
     gauge.b = 0xC8;
     D_800DD9D0->f8 = drawMenuBox(&gauge, D_800DD9D0->f8, getMenuOrderingTable());
-    if (!(D_800BCE60->f39A & 1)) {
+    if (!(gameDisplayState->f39A & 1)) {
         if (soundOptionLine == 0) {
             setMenuScriptCondition(6, 0);
         } else {
@@ -1168,7 +1168,7 @@ void updateSoundOptions(void)
     } else {
         setMenuScriptCondition(6, 2);
     }
-    if (D_800BCE60->f39A & 1) {
+    if (gameDisplayState->f39A & 1) {
         if (soundOptionLine == 0) {
             setMenuScriptCondition(7, 0);
         } else {
@@ -1177,14 +1177,14 @@ void updateSoundOptions(void)
     } else {
         setMenuScriptCondition(7, 2);
     }
-    if (D_800BCE60->f39A & 1) {
+    if (gameDisplayState->f39A & 1) {
         setStreamMono(1);
     } else {
         setStreamMono(0);
     }
     applyStreamMix();
 
-    bar.x = D_800BCE60->f398 * 221 / 255 + 0x45;
+    bar.x = gameDisplayState->f398 * 221 / 255 + 0x45;
     bar.y = 0xE5;
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
@@ -1201,11 +1201,11 @@ void updateSoundOptions(void)
         bar.g = 0xC8;
         bar.b = 0xC0;
     }
-    bar.w = D_800BCE60->f398 * 221 / 255;
+    bar.w = gameDisplayState->f398 * 221 / 255;
     bar.h = 0x40;
     D_800DD9D0->f8 = drawMenuBox(&bar, D_800DD9D0->f8, ot + 1);
 
-    bar.x = D_800BCE60->f399 * 221 / 255 + 0x45;
+    bar.x = gameDisplayState->f399 * 221 / 255 + 0x45;
     bar.y = 0x133;
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
@@ -1222,11 +1222,11 @@ void updateSoundOptions(void)
         bar.g = 0xC8;
         bar.b = 0xC0;
     }
-    bar.w = D_800BCE60->f399 * 221 / 255;
+    bar.w = gameDisplayState->f399 * 221 / 255;
     bar.h = 0x40;
     D_800DD9D0->f8 = drawMenuBox(&bar, D_800DD9D0->f8, ot + 1);
 
-    if (D_800BCE60->input.f10 & 2) {
+    if (gameDisplayState->input.f10 & 2) {
         if (soundOptionLine < 2) {
             soundOptionLine++;
         } else {
@@ -1234,7 +1234,7 @@ void updateSoundOptions(void)
         }
         playGameSample(0x3D);
     }
-    if (D_800BCE60->input.f10 & 1) {
+    if (gameDisplayState->input.f10 & 1) {
         if (soundOptionLine > 0) {
             soundOptionLine--;
         } else {
@@ -1242,28 +1242,28 @@ void updateSoundOptions(void)
         }
         playGameSample(0x3D);
     }
-    keys = D_800BCE60->input.f10;
+    keys = gameDisplayState->input.f10;
     if (keys & 0xC) {
         switch (soundOptionLine) {
         case 0:
             if (keys & 8) {
-                if (D_800BCE60->f39A & 1) {
-                    D_800BCE60->f39A &= ~1;
+                if (gameDisplayState->f39A & 1) {
+                    gameDisplayState->f39A &= ~1;
                 } else {
-                    D_800BCE60->f39A |= 1;
+                    gameDisplayState->f39A |= 1;
                 }
             }
             if (keys & 4) {
-                if (D_800BCE60->f39A & 1) {
-                    D_800BCE60->f39A &= ~1;
+                if (gameDisplayState->f39A & 1) {
+                    gameDisplayState->f39A &= ~1;
                 } else {
-                    D_800BCE60->f39A |= 1;
+                    gameDisplayState->f39A |= 1;
                 }
             }
             playGameSample(0x3D);
             break;
         case 1:
-            v = D_800BCE60->f398;
+            v = gameDisplayState->f398;
             if (keys & 8) {
                 v += 0x10;
             }
@@ -1275,13 +1275,13 @@ void updateSoundOptions(void)
             } else if (v < 0) {
                 v = 0;
             }
-            if (D_800BCE60->f398 != v) {
+            if (gameDisplayState->f398 != v) {
                 playGameSample(0x2E);
-                D_800BCE60->f398 = v;
+                gameDisplayState->f398 = v;
             }
             break;
         case 2:
-            v = D_800BCE60->f399;
+            v = gameDisplayState->f399;
             if (keys & 8) {
                 v += 0x10;
             }
@@ -1293,18 +1293,18 @@ void updateSoundOptions(void)
             } else if (v < 0) {
                 v = 0;
             }
-            if (D_800BCE60->f399 != v) {
+            if (gameDisplayState->f399 != v) {
                 playGameSample(0x2E);
-                D_800BCE60->f399 = v;
+                gameDisplayState->f399 = v;
             }
             break;
         }
     }
-    if (D_800BCE60->input.fC & 0x10) {
+    if (gameDisplayState->input.fC & 0x10) {
         D_800DD9D0->page = 6;
         D_800DD9D0->pageStep = 0;
         playGameSample(0x59);
-    } else if (D_800BCE60->input.fC & 0x20) {
+    } else if (gameDisplayState->input.fC & 0x20) {
         D_800DD9D0->page = 3;
         D_800DD9D0->pageStep = 0;
         playGameSample(0x3B);
@@ -1338,7 +1338,7 @@ void updateScreenPositionAdjustment(void)
     s32 y;
     s32 pad;
 
-    pad = D_800BCE60->input.f10;
+    pad = gameDisplayState->input.f10;
     x = D_800BCE48->screenX;
     y = D_800BCE48->screenY;
     dx = dy;
@@ -1387,12 +1387,12 @@ void updateScreenPositionAdjustment(void)
     } else {
         setMenuScriptCondition(9, 0);
     }
-    if (D_800BCE60->input.f4 & 0x10) {
-        if (*(s16 *)((char *)D_800BCE60 + 0x68) > 0x80) {
+    if (gameDisplayState->input.f4 & 0x10) {
+        if (*(s16 *)((char *)gameDisplayState + 0x68) > 0x80) {
             D_800BCE48->screenX = -2;
             D_800BCE48->screenY = 0;
         }
-    } else if (*(u16 *)((char *)D_800BCE60 + 0x60) & 0x1000) {
+    } else if (*(u16 *)((char *)gameDisplayState + 0x60) & 0x1000) {
         D_800BCE48->screenX = -2;
         D_800BCE48->screenY = 0;
         playGameSample(0x30);
@@ -1400,7 +1400,7 @@ void updateScreenPositionAdjustment(void)
     if (GetODE() == 1) {
         D_800BCE48->f0 |= 2;
     }
-    pad = D_800BCE60->input.fC;
+    pad = gameDisplayState->input.fC;
     if (pad & 0x30) {
         D_800BCE48->f0 |= 2;
         if (pad & 0x10) {
@@ -1428,7 +1428,7 @@ void updateScreenPositionPrompt(void)
 {
     int fl;
 
-    fl = *(s32 *)((char *)D_800BCE60 + 0x12C);
+    fl = *(s32 *)((char *)gameDisplayState + 0x12C);
     if (fl & 0x10) {
         Unk800DD9D0 *p = D_800DD9D0;
         char *a = (char *)D_800BCE48;
@@ -1469,7 +1469,7 @@ void updateAccountSavePrompt(void)
     int v0;
     int a0;
 
-    v1 = *(int *)((char *)D_800BCE60 + 0x12C);
+    v1 = *(int *)((char *)gameDisplayState + 0x12C);
     if (v1 & 0x10)
     {
         a0 = 0x59;
@@ -1501,14 +1501,14 @@ void beginSkipSavePrompt(void)
 }
 
 void updateSkipSavePrompt(void) {
-    s32 flags = *(s32 *)((char *)D_800BCE60 + 0x12C);
+    s32 flags = *(s32 *)((char *)gameDisplayState + 0x12C);
 
     if (flags & 0x10) {
         D_800DD9D0->page = 0x13;
         D_800DD9D0->pageStep = 0;
         resetMenuRecords();
-        *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-        D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+        *(s16 *)((char *)gameDisplayState + 0x954) = 2;
+        gameDisplayState->f95C.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
     } else if (flags & 0x20) {
@@ -1578,13 +1578,13 @@ void updateNoCardPrompt(void)
         D_800DD9D0->page = 9;
         D_800DD9D0->pageStep = 0;
     } else {
-        t = *(int *)((char *)D_800BCE60 + 0x12C);
+        t = *(int *)((char *)gameDisplayState + 0x12C);
         if (t & 0x10) {
             D_800DD9D0->page = 0x13;
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
-            *(short *)((char *)D_800BCE60 + 0x954) = 2;
-            D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+            *(short *)((char *)gameDisplayState + 0x954) = 2;
+            gameDisplayState->f95C.saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (t & 0x20) {
@@ -1624,7 +1624,7 @@ void selectAccountCardPort(void)
     s32 a, b;
 
     old = D_800DD9D0->cardPort;
-    if (*(s32 *)((char *)D_800BCE60 + 0x130) & 3) {
+    if (*(s32 *)((char *)gameDisplayState + 0x130) & 3) {
         D_800DD9D0->cardPort = old ^ 1;
     }
     a = getCardPortStatus(0);
@@ -1662,12 +1662,12 @@ void selectAccountCardPort(void)
     if (b == 0 || b == 2) {
         setMenuScriptCondition(7, 2);
     }
-    if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10) {
+    if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10) {
         D_800DD9D0->page = 12;
         D_800DD9D0->pageStep = 0;
         playGameSample(0x59);
         pushMenuHistoryCode(0x19);
-    } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
+    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
         D_800DD9D0->page = 7;
         D_800DD9D0->pageStep = 0;
         playGameSample(0x3B);
@@ -1706,14 +1706,14 @@ void updateAccountCardErrorPrompt(void)
         D_800DD9D0->page = 9;
         D_800DD9D0->pageStep = 0;
     } else {
-        flags = *(int *)((char *)D_800BCE60 + 0x12C);
+        flags = *(int *)((char *)gameDisplayState + 0x12C);
         if (flags & 0x10) {
             D_800DD9D0->page = 0x13;
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
-            *(short *)((char *)D_800BCE60 + 0x954) = 2;
+            *(short *)((char *)gameDisplayState + 0x954) = 2;
             r = getSaveIdFromVSync();
-            D_800BCE60->f95C.saveId = r;
+            gameDisplayState->f95C.saveId = r;
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (flags & 0x20) {
@@ -1752,7 +1752,7 @@ void updateAccountCardFormatPrompt(void)
         ((UnkLocalDD9D0 *)D_800DD9D0)->page = 9;
         ((UnkLocalDD9D0 *)D_800DD9D0)->pageStep = 0;
     } else if (r != 0) {
-        w = ((UnkLocalBCE60 *)D_800BCE60)->f12C;
+        w = ((UnkLocalBCE60 *)gameDisplayState)->f12C;
         if (w & 0x40) {
             setMenuScriptCondition(1, 0x20);
             ((UnkLocalDD9D0 *)D_800DD9D0)->pageStep = ((UnkLocalDD9D0 *)D_800DD9D0)->pageStep + 1;
@@ -1815,15 +1815,15 @@ void updateInsufficientCardSpacePrompt(void) {
         D_800DD9D0->pageStep = 0;
         return;
     }
-    if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10) {
+    if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10) {
         D_800DD9D0->page = 0x13;
         D_800DD9D0->pageStep = 0;
         resetMenuRecords();
-        *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-        D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+        *(s16 *)((char *)gameDisplayState + 0x954) = 2;
+        gameDisplayState->f95C.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
-    } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
+    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
         D_800DD9D0->page = 7;
         D_800DD9D0->pageStep = 0;
         playGameSample(0x3B);
@@ -1888,15 +1888,15 @@ void func_800D0A10(void)
         D_800DD9D0->page = 9;
         D_800DD9D0->pageStep = 0;
     } else {
-        if (((UnkBCE60F *)D_800BCE60)->f12C & 0x10) {
+        if (((UnkBCE60F *)gameDisplayState)->f12C & 0x10) {
             D_800DD9D0->page = 0x13;
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
-            ((UnkBCE60F *)D_800BCE60)->f954 = two;
-            ((UnkBCE60F *)D_800BCE60)->f968 = getSaveIdFromVSync();
+            ((UnkBCE60F *)gameDisplayState)->f954 = two;
+            ((UnkBCE60F *)gameDisplayState)->f968 = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
-        } else if (((UnkBCE60F *)D_800BCE60)->f12C & 0x20) {
+        } else if (((UnkBCE60F *)gameDisplayState)->f12C & 0x20) {
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
             playGameSample(0x3B);
@@ -1968,13 +1968,13 @@ void func_800D0CEC(void) {
         D_800DD9D0->page = 9;
         D_800DD9D0->pageStep = 0;
     } else {
-        flags = *(int *)((char *)D_800BCE60 + 0x12C);
+        flags = *(int *)((char *)gameDisplayState + 0x12C);
         if (flags & 0x10) {
             D_800DD9D0->page = 0x13;
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
-            *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
-            D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+            *(s16 *)((char *)gameDisplayState + 0x954) = 2;
+            gameDisplayState->f95C.saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (flags & 0x20) {
@@ -2013,7 +2013,7 @@ void selectAccountWriteSlot(void)
         func_800DC028(0);
         return;
     }
-    if (D_800BCE60->input.f10 & 2) {
+    if (gameDisplayState->input.f10 & 2) {
         if (D_800DD9D0->accountSlot < 2) {
             D_800DD9D0->accountSlot++;
         } else {
@@ -2021,7 +2021,7 @@ void selectAccountWriteSlot(void)
         }
         playGameSample(0x3D);
     }
-    if (D_800BCE60->input.f10 & 1) {
+    if (gameDisplayState->input.f10 & 1) {
         if (D_800DD9D0->accountSlot == 0) {
             D_800DD9D0->accountSlot = 2;
         } else {
@@ -2044,7 +2044,7 @@ void selectAccountWriteSlot(void)
     } else {
         setMenuScriptCondition(8, 1);
     }
-    pad = D_800BCE60->input.fC;
+    pad = gameDisplayState->input.fC;
     if (pad & 0x40) {
         if (getAccountSlotBit(D_800DD9D0->accountSlot)) {
             D_800DD9D0->page = 0x11;
@@ -2098,12 +2098,12 @@ void updateAccountOverwritePrompt(void)
     } else {
         setMenuScriptCondition(8, 1);
     }
-    if (D_800BCE60->input.fC & 0x40) {
+    if (gameDisplayState->input.fC & 0x40) {
         D_800DD9D0->page = 0x12;
         D_800DD9D0->pageStep = 0;
         setMenuTransition(D_800DD9D0->accountSlot + 6, 0, 0, 0);
         playGameSample(0x59);
-    } else if (D_800BCE60->input.fC & 0x20) {
+    } else if (gameDisplayState->input.fC & 0x20) {
         D_800DD9D0->page = 0x10;
         D_800DD9D0->pageStep = 0;
         setMenuTransition(D_800DD9D0->accountSlot + 6, 0, 0, 0);
@@ -2117,7 +2117,7 @@ void beginAccountWrite(void)
     D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
     setMenuScriptCondition(1, 0x27);
     setMenuScriptCondition(4, 0x18);
-    D_800BCE60->f95C.saveId = getSaveIdFromVSync();
+    gameDisplayState->f95C.saveId = getSaveIdFromVSync();
     copyWorkingAccountNameToPlayer();
 }
 
@@ -2161,7 +2161,7 @@ void updateCardWrite(void)
         D_800DD9D0->f88 = 0x78;
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 2;
         resetMenuRecords();
-        D_800BCE60->f954 = 2;
+        gameDisplayState->f954 = 2;
         D_800DD9D0->f10 = 0;
         pushMenuHistoryCode(0x24);
     }
@@ -2178,14 +2178,14 @@ void updateAccountWriteError(void) {
         D_800DD9D0->pageStep = 0;
     } else {
         setMenuScriptCondition(1, 0x28);
-        f = *(s32 *)((char *)D_800BCE60 + 0x12C);
+        f = *(s32 *)((char *)gameDisplayState + 0x12C);
         if (f & 0x10) {
-            Unk800BCE60 *b;
+            GameDisplayState *b;
             Unk800DD9D0 *d;
             D_800DD9D0->page = 0x13;
             D_800DD9D0->pageStep = 0;
             resetMenuRecords();
-            b = D_800BCE60;
+            b = gameDisplayState;
             d = D_800DD9D0;
             b->f954 = x;
             d->f10 = 0;
@@ -2207,7 +2207,7 @@ void updateAccountWriteDelay(void)
     if (t < 0) {
         v->page = 0x13;
         v->pageStep = 0;
-    } else if ((*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x30) != 0) {
+    } else if ((*(s32 *)((char *)gameDisplayState + 0x12C) & 0x30) != 0) {
         v->page = 0x13;
         v->pageStep = 0;
     } else {
@@ -2225,7 +2225,7 @@ void beginMenuDiscCheck(void)
     n = *(unsigned short *)((char *)p + 0x4E);
     *(int *)((char *)p + 0xD4) = 0;
     *(unsigned short *)((char *)p + 0x4E) = n + 1;
-    q = (int *)D_800BCE60;
+    q = (int *)gameDisplayState;
     *(short *)((char *)q + 0x38C) = 1;
     func_800DBF6C(0x6F, 0x96, 0, 1);
 }

@@ -369,7 +369,7 @@ typedef struct {
     u8 countA, countB, defaultA, defaultB;
     u8 listA[4], listB[4];
 } StageEntryOptions;
-/* What the entries of the pointer table D_800BCE5C point to (ace3's Unk800BCE4C, head only). */
+/* What the entries of the pointer table sceneObjectSlots point to (ace3's Unk800BCE4C, head only). */
 typedef struct {
     s32 f0;
     u8 f4;
@@ -417,7 +417,7 @@ typedef struct {
     char padB9C[6];
     u16 fBA2;
 } Ovl2QuadTail;
-/* The block D_800BCE60 points to (the game's context record); fields as far as typed. */
+/* The block gameDisplayState points to (the game's context record); fields as far as typed. */
 typedef struct {
     char pad0[4];
     int f4;
@@ -425,7 +425,8 @@ typedef struct {
     char pad0C[0x18 - 0xC];
     int f18;
     int f1C;
-    char pad20[0x44 - 0x20];
+    int vsyncTick;
+    char pad24[0x44 - 0x24];
     int assetReadPending;
     int f48;
     int f4C;

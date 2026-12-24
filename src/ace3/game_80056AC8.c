@@ -273,18 +273,18 @@ s32 expandMovieFrameVlc(Unk800BD048 *arg0)
 void beginStageMovie(void)
 {
     DrawSync(0);
-    if (D_800BCE60->f3A8 == 7 || D_800BCE60->f3A8 == 0x10 || D_800BCE60->f3A8 == 0xC) {
-        requestSceneChange(0x20000, D_800BCE54->f8);
+    if (gameDisplayState->f3A8 == 7 || gameDisplayState->f3A8 == 0x10 || gameDisplayState->f3A8 == 0xC) {
+        requestSceneChange(0x20000, stageScene->f8);
         return;
     }
-    if (D_800BCE60->f39C & D_800BCE60->f3A7) {
-        D_800BCD8C->f4 = D_800BCD94[D_800BCE60->f3A8].f2 == 1;
+    if (gameDisplayState->f39C & gameDisplayState->f3A7) {
+        D_800BCD8C->f4 = D_800BCD94[gameDisplayState->f3A8].f2 == 1;
     } else {
         D_800BCD8C->f4 = 0;
     }
-    D_800BCE60->f0 |= 0x10000000;
+    gameDisplayState->f0 |= 0x10000000;
     D_800BCE48->f14 = 0;
-    setResidentArenaCursor(D_800BCE54->f2B8);
+    setResidentArenaCursor(stageScene->f2B8);
     D_800BD044 = allocResidentBytes(sizeof(MovieRequest));
     D_800BD044->packets[0] = allocResidentBytes(0x400);
     D_800BD044->packets[1] = allocResidentBytes(0x400);
@@ -297,7 +297,7 @@ void beginStageMovie(void)
     D_800BD044->height = 0xF0;
     D_800BD044->offsetX = 0;
     D_800BD044->offsetY = 0x20;
-    D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].streamId;
+    D_800BD044->f34 = D_800BCD94[gameDisplayState->f3A8].streamId;
     D_800BD044->rgb24 = 0;
     D_800BD044->f3C = 0;
     D_800BD044->timeout = 0x78;
@@ -312,28 +312,28 @@ void beginStageMovie(void)
     if (D_800BCD8C->f4 != 0) {
         func_8002CC44(7, 0, 0);
     }
-    if (D_800BCE60->f3AC != 0) {
-        if (D_800BCE60->f3A8 == 0xC || D_800BCE60->f3A8 == 0x1B) {
-            requestSceneChange(0x10000, D_800BCE54->f8);
+    if (gameDisplayState->f3AC != 0) {
+        if (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B) {
+            requestSceneChange(0x10000, stageScene->f8);
         } else {
-            requestSceneChange(0x8000, D_800BCE54->f8);
+            requestSceneChange(0x8000, stageScene->f8);
         }
-    } else if (D_800BCE60->f3A8 == 0x1D || D_800BCE60->f3A8 == 0x1E) {
-        requestSceneChange(0x10000, D_800BCE54->f8);
+    } else if (gameDisplayState->f3A8 == 0x1D || gameDisplayState->f3A8 == 0x1E) {
+        requestSceneChange(0x10000, stageScene->f8);
     } else {
-        requestSceneChange(0x8000, D_800BCE54->f8);
+        requestSceneChange(0x8000, stageScene->f8);
     }
 }
 
 void finishStageMovie(void)
 {
-    D_800BCE60->f0 &= ~0x10000000;
+    gameDisplayState->f0 &= ~0x10000000;
     D_800BCE48->f14 = 2;
     if (D_800BCD8C->f4 != 0) {
         func_8002CC44(0xFF, 0, 0);
     }
-    setResidentArenaCursor(D_800BCE54->f2B8);
-    func_800323F8(D_800BCE54->f2B8);
+    setResidentArenaCursor(stageScene->f2B8);
+    func_800323F8(stageScene->f2B8);
     D_800BD038.x = 0;
     D_800BD038.y = 0;
     D_800BD038.w = 0x140;
@@ -381,7 +381,7 @@ s32 stepMoviePlayback(void)
         D_800BD044->state = 1;
         break;
     case 1:
-        if (D_800BCE60->f4 != 0) {
+        if (gameDisplayState->f4 != 0) {
             return 0;
         }
         if (primeMovieFrame(1) != 0) {
@@ -403,7 +403,7 @@ s32 stepMoviePlayback(void)
         }
         break;
     case 2:
-        if (D_800BCE60->input.fC & 0x40) {
+        if (gameDisplayState->input.fC & 0x40) {
             D_800BD048->f4 = 1;
         }
         if (decodeMovieFrameAndPrefetch(0) != 0) {
@@ -444,17 +444,17 @@ s32 stepMoviePlayback(void)
 
 void stepStageMovieScene(void)
 {
-    if (D_800BCE54->f4 == 0x4000) {
+    if (stageScene->f4 == 0x4000) {
         beginStageMovie();
-    } else if (D_800BCE54->f4 == 0x10000) {
+    } else if (stageScene->f4 == 0x10000) {
         finishStageMovie();
     } else {
-        s32 i = D_800BCE60->f4;
+        s32 i = gameDisplayState->f4;
         D_800BD044->activeOt = D_800BD044->ot[i];
         D_800BD044->cursor = D_800BD044->packets[i];
         ClearOTagR(D_800BD044->activeOt, 2);
         if (stepMoviePlayback() != 0) {
-            requestSceneChange(0x10000, D_800BCE54->f8);
+            requestSceneChange(0x10000, stageScene->f8);
         } else {
             if (D_800BCD8C->f4 != 0) {
                 D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);
@@ -478,19 +478,19 @@ s32 beginMovieInputRead(void)
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 8;
-    if (D_800BCE60->f3A8 == 0) {
-        D_800BCE60->f3A4++;
-        if ((D_800BCE60->f3A4 & 3) != 1) {
-            if ((D_800BCE60->input.buttons & 0x300) == 0x300) {
-                D_800BCE60->f3A5 = 2;
+    if (gameDisplayState->f3A8 == 0) {
+        gameDisplayState->f3A4++;
+        if ((gameDisplayState->f3A4 & 3) != 1) {
+            if ((gameDisplayState->input.buttons & 0x300) == 0x300) {
+                gameDisplayState->f3A5 = 2;
             } else {
-                D_800BCE60->f3A5 = 1;
+                gameDisplayState->f3A5 = 1;
             }
             return 0x60000002;
         }
     }
-    D_800BCD8C->f4 = D_800BCE60->f39C & D_800BCE60->f3A7;
-    n = D_800BCD94[D_800BCE60->f3A8].f4;
+    D_800BCD8C->f4 = gameDisplayState->f39C & gameDisplayState->f3A7;
+    n = D_800BCD94[gameDisplayState->f3A8].f4;
     if (D_800BCD8C->f4 != 0 && n != 0) {
         D_800BCD8C->f0 = allocResidentBytes(streamReadSize(n));
         D_800BCD8C->f8 = 1;
@@ -521,13 +521,13 @@ s32 pollMovieInputUpload(void)
 s32 prepareRgb24Movie(void)
 {
     RECT r;
-    if (D_800BCE60->f3A8 == 7 || D_800BCE60->f3A8 == 0x10 || D_800BCE60->f3A8 == 0xC) {
+    if (gameDisplayState->f3A8 == 7 || gameDisplayState->f3A8 == 0x10 || gameDisplayState->f3A8 == 0xC) {
         return 0x60000006;
     }
-    if (D_800BCE60->f3A8 == 0x1D) {
+    if (gameDisplayState->f3A8 == 0x1D) {
         return 0x60000008;
     }
-    if (D_800BCE60->f3A8 == 0x1E) {
+    if (gameDisplayState->f3A8 == 0x1E) {
         return 0x60000007;
     }
     if (D_800BD040 == 0) {
@@ -537,13 +537,13 @@ s32 prepareRgb24Movie(void)
         D_800BCE48->f11 = 0;
         D_800BCE48->f12 = 0;
         D_800BCE48->f0 |= 9;
-        D_800BCE60->f0 |= 0x10000004;
+        gameDisplayState->f0 |= 0x10000004;
     }
     D_800BD040++;
     if (D_800BD040 < 3) {
         return 0;
     }
-    if (D_800BCE60->f4 == 0) {
+    if (gameDisplayState->f4 == 0) {
         return 0;
     }
     D_800BD044 = allocResidentBytes(sizeof(MovieRequest));
@@ -558,7 +558,7 @@ s32 prepareRgb24Movie(void)
     D_800BD044->height = 0xF0;
     D_800BD044->offsetX = 0;
     D_800BD044->offsetY = 0x20;
-    D_800BD044->f34 = D_800BCD94[D_800BCE60->f3A8].streamId;
+    D_800BD044->f34 = D_800BCD94[gameDisplayState->f3A8].streamId;
     D_800BCE80 = 0;
     D_800BD044->rgb24 = 1;
     D_800BD044->timeout = 0x78;
@@ -590,6 +590,6 @@ s32 restoreRgb24MovieVram(void)
     VSync(0);
     LoadImage(&r, D_800BD044->f3C);
     DrawSync(0);
-    D_800BCE60->f0 &= ~4;
+    gameDisplayState->f0 &= ~4;
     return 1;
 }

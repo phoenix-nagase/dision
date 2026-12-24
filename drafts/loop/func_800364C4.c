@@ -16,7 +16,7 @@ u_long *func_800364C4(u_long *a0, u_long *a1)
     int v1, v2;
     int r;
 
-    t = D_800BCE60->f20;
+    t = gameDisplayState->f20;
     s = (u16)angleSinTable[((u32)t << 1) & 0x3FFE];
     rot.vx = s;
     rot.vy = s;

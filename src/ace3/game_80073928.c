@@ -91,7 +91,7 @@ struct BF {
 
 void func_80073928(s32 arg0)
 {
-    s32 kind = D_800BCE5C[0]->f48;
+    s32 kind = sceneObjectSlots[0]->f48;
     s32 idx = arg0 & 0xFF;
 
     if (arg0 & 0x100) {
@@ -129,21 +129,21 @@ void func_80073A30(void)
     switch (p->f4) {
     case 8:
         if (D_800BCE14 == 0)
-            func_80076B18(0, 1);
+            setSiteApproachControl(0, 1);
         else
-            func_80076B18(1, 1);
+            setSiteApproachControl(1, 1);
         break;
     case 0x100:
         if (D_800BCE14 == 2)
-            func_80076C54(0, 1);
+            setObjectApproachControl(0, 1);
         else
-            func_80076C54(1, 1);
+            setObjectApproachControl(1, 1);
         break;
     case 0x4000:
-        func_80076DEC(0, 1);
+        setTakeoffControl(0, 1);
         break;
     case 0x8000:
-        func_80076DEC(1, 1);
+        setTakeoffControl(1, 1);
         break;
     case 0x4000000:
         setZeroGravityDescentControl(1);
@@ -302,12 +302,12 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
     switch (s->f8) {
     case 0:
         s->fC = 0;
-        if (D_800BCE60->f24 & 4)
+        if (gameDisplayState->f24 & 4)
             s->f8 = 1;
         else
             s->f8 = 2;
         if (s->f34 == 0)
-            s->f34 += (D_800BCE60->f24 & 0x7F) - 64;
+            s->f34 += (gameDisplayState->f24 & 0x7F) - 64;
         else if (AXIS_ABS(s->f34) < 32)
             s->f34 = (u32)s->f34 << 2;
         func_80081F94(&o->f8, &o->f38);
@@ -362,7 +362,7 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
     }
 }
 
-void func_800795C8(s32 arg0);
+void setSiteDecelerationCamera(s32 arg0);
 
 void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
 {
@@ -445,7 +445,7 @@ void stepSiteDeceleration(Unk800BCE4C *player, Unk800BD094 *st, s32 fast)
             else
                 st->fC -= 0x40;
             if (st->fC < -0x200) {
-                func_800795C8(1);
+                setSiteDecelerationCamera(1);
                 st->f8 = 4;
             }
             break;
@@ -560,7 +560,7 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     a2[4] = 0;
     a2[5] = 0;
     *(s32 *)(a2 + 6) = 0;
-    p = D_800BCE5C[a3[0]];
+    p = sceneObjectSlots[a3[0]];
     q = a3 + 1;
     pm = &m;
     buildYxzRotationQ12(&p->f18, pm);
@@ -577,7 +577,7 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     a0->f8.vx = p->f8.vx + (v.vx << 6);
     a0->f8.vy = pos->vy + (v.vy << 6);
     a0->f8.vz = pos->vz + (v.vz << 6);
-    p2 = D_800BCE5C[a3[0]];
+    p2 = sceneObjectSlots[a3[0]];
     r = func_80083F40(p2->f38.vx >> 6, p2->f38.vy >> 6, p2->f38.vz >> 6);
     r = r << 6;
     sv.vx = 0;
@@ -1253,7 +1253,7 @@ s32 func_80076924(Unk800BCE4C *player, Unk800B3E6C *target, Unk800B3EBC *local, 
     s32 a;
     s32 b;
 
-    func_800765B0((CamPose *)&D_800BCE5C[target->objectIndex]->f8, &target->offset,
+    func_800765B0((CamPose *)&sceneObjectSlots[target->objectIndex]->f8, &target->offset,
                   (CamPose *)&player->f8, &local->offset, arg3);
     a = abs(arg3->delta.rot.vx);
     b = abs(arg3->delta.rot.vy);
@@ -1305,7 +1305,7 @@ s32 isZeroGravityDescentAligned(VECTOR *pos, Unk800B3B94 *camera)
     return abs(y) < 0x1C8;
 }
 
-void func_80076B18(s32 arg0, s32 arg1)
+void setSiteApproachControl(s32 arg0, s32 arg1)
 {
     s32 modes[] = {8, 8, 0x10, 0x10, 0x20, 0x40};
     s32 i = arg1 * 2 + arg0;
@@ -1329,7 +1329,7 @@ void func_80076B18(s32 arg0, s32 arg1)
     D_800BD094->f8 = 0;
 }
 
-void func_80076C54(s32 arg0, s32 arg1)
+void setObjectApproachControl(s32 arg0, s32 arg1)
 {
     s32 modes[] = {0x100, 0x100, 0x200, 0x200, 0x400, 0x400, 0x800, 0x1000};
     s32 i = arg1 * 2 + arg0;
@@ -1355,7 +1355,7 @@ void func_80076C54(s32 arg0, s32 arg1)
     D_800BD094->f8 = 0;
 }
 
-void func_80076DBC(void)
+void setTakeoffHoldControl(void)
 {
     Unk800BD094 *a = D_800BD094;
     Unk800BD098 *b = D_800BD098;
@@ -1366,7 +1366,7 @@ void func_80076DBC(void)
     a->f8 = 0;
 }
 
-void func_80076DEC(s32 arg0, s32 arg1)
+void setTakeoffControl(s32 arg0, s32 arg1)
 {
     s32 modes[] = {0x4000, 0x8000, 0x10000, 0x10000, 4, 4};
     s32 i = arg1 * 2 + arg0;
@@ -1391,36 +1391,36 @@ void func_80076DEC(s32 arg0, s32 arg1)
     D_800BD094->f8 = 0;
 }
 
-void func_80076F04(void)
+void startSelectedFlightControl(void)
 {
     switch (D_800BCE14) {
     case 0:
-        func_80076B18(0, 0);
+        setSiteApproachControl(0, 0);
         break;
     case 1:
-        func_80076B18(1, 0);
+        setSiteApproachControl(1, 0);
         break;
     case 2:
-        func_80076C54(0, 0);
+        setObjectApproachControl(0, 0);
         break;
     case 3:
-        func_80076C54(1, 0);
+        setObjectApproachControl(1, 0);
         break;
     case 4:
         setZeroGravityDescentControl(0);
         break;
     case 5:
-        func_80076DEC(0, 0);
+        setTakeoffControl(0, 0);
         break;
     case 6:
-        func_80076DEC(1, 0);
+        setTakeoffControl(1, 0);
         break;
     }
 }
 
-void func_80076FA4(void) {
+void applyPlayerHazardDamage(void) {
     if ((D_800BD094->f0 & 0x7000) == 0) {
-        Unk800BCE4C *q = *D_800BCE5C;
+        Unk800BCE4C *q = *sceneObjectSlots;
         q->f4E = q->f4E - 1;
         func_80029588();
         func_8006CB44(2);
@@ -1429,7 +1429,7 @@ void func_80076FA4(void) {
 
 void rotateVectorByAngles(VECTOR *m, SVECTOR *r, VECTOR *v);
 
-void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 buttons)
+void moveFreeCameraFromPad(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 buttons)
 {
     SVECTOR rot;
     VECTOR mov;
@@ -1513,7 +1513,7 @@ void func_80077004(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s32 button
     cam->f0.vz += move->vz;
 }
 
-void func_80077460(char *arg)
+void queueCameraDebugValues(char *arg)
 {
     int x;
 
@@ -1528,7 +1528,7 @@ void func_80077460(char *arg)
     queueDecimal(x, 0xDE, *(short *)(arg + 0x18), 0x207);
 }
 
-void func_8007754C(Unk800BCE54_28 *p, int flags)
+void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
 {
     MATRIX m;
     SVECTOR in;
@@ -1686,19 +1686,19 @@ void initCamera(Unk800BCE54_28 *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg
     arg0->f154 = 0;
     arg0->f15C = 0;
     arg0->f15E = 0;
-    if (D_800BCE60->f39F != 0) {
+    if (gameDisplayState->f39F != 0) {
         arg0->f50 = 2;
     } else {
         arg0->f50 = 1;
     }
-    setCameraMode(arg0, arg0->f50, D_800BCE5C[arg0->fC8]);
+    setCameraMode(arg0, arg0->f50, sceneObjectSlots[arg0->fC8]);
 }
 
 void getCameraTargetAngles(s32 *a0, s32 n, short *out)
 {
     Unk800BCE4C *p;
 
-    if (n > 0 && ((p = D_800BCE5C[n])->f0 & 0x4000)) {
+    if (n > 0 && ((p = sceneObjectSlots[n])->f0 & 0x4000)) {
         func_800317F0(a0, &p->f8, out);
         out[2] = 0;
     } else {
@@ -1722,7 +1722,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     s32 b;
     s32 n;
 
-    if (D_800BCE60->input.buttons & 0x2000) {
+    if (gameDisplayState->input.buttons & 0x2000) {
         n = arg0->fBC;
     } else {
         n = -1;
@@ -1731,14 +1731,14 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
-    f = D_800BCE60->input.analog;
+    f = gameDisplayState->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
+        dx -= gameDisplayState->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
+        dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = D_800BCE60->input.buttons;
+    b = gameDisplayState->input.buttons;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -1760,7 +1760,7 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -1829,7 +1829,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     s32 b;
     s32 n;
 
-    if (D_800BCE60->input.buttons & 0x2000) {
+    if (gameDisplayState->input.buttons & 0x2000) {
         n = arg0->fBC;
     } else {
         n = -1;
@@ -1838,14 +1838,14 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
-    f = D_800BCE60->input.analog;
+    f = gameDisplayState->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
+        dx -= gameDisplayState->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
+        dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = D_800BCE60->input.buttons;
+    b = gameDisplayState->input.buttons;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -1867,7 +1867,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -1933,7 +1933,7 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     arg0->f4C = dz;
 }
 
-void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
+void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
 {
     SVECTOR r;
     VECTOR out;
@@ -1951,14 +1951,14 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
     dx = r.vx;
     dy = r.vy;
     dz = r.vz;
-    f = D_800BCE60->input.analog;
+    f = gameDisplayState->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
+        dx -= gameDisplayState->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
+        dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = D_800BCE60->input.buttons;
+    b = gameDisplayState->input.buttons;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -1980,7 +1980,7 @@ void func_80078234(Unk800BCE54_28 *arg0, s32 arg1)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -2051,14 +2051,14 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
     int dx = 0, dy = 0, dz = 0;
     int f, b, sx, sy, sz;
 
-    f = D_800BCE60->input.analog;
+    f = gameDisplayState->input.analog;
     if (f & 0x10) {
-        dx -= D_800BCE60->input.axis[PAD_CAMERA_PITCH];
+        dx -= gameDisplayState->input.axis[PAD_CAMERA_PITCH];
     }
     if (f & 0x20) {
-        dy += D_800BCE60->input.axis[PAD_CAMERA_YAW];
+        dy += gameDisplayState->input.axis[PAD_CAMERA_YAW];
     }
-    b = D_800BCE60->input.buttons;
+    b = gameDisplayState->input.buttons;
     if (b & 0x100000) {
         dy += 0x2000;
     }
@@ -2080,7 +2080,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
     if (arg0->fB6 - dy > 0x2000) {
         arg0->fB6 -= 0x4000;
     }
-    if ((D_800BCE60->input.fC & 0x100000) || (D_800BCE60->input.f14 & 0x100000)) {
+    if ((gameDisplayState->input.fC & 0x100000) || (gameDisplayState->input.f14 & 0x100000)) {
         arg0->fB4 = dx;
         arg0->fB6 = dy;
         arg0->fB8 = dz;
@@ -2121,7 +2121,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
 }
 
 
-void func_8007895C(Unk800BCE54_28 *arg0)
+void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
 {
     SVECTOR r;
     VECTOR out;
@@ -2135,7 +2135,7 @@ void func_8007895C(Unk800BCE54_28 *arg0)
     s32 dx, dy, dz;
     s32 sx, sy, sz;
 
-    x = D_800BCE54->fC << 6;
+    x = stageScene->fC << 6;
     arg0->fB8 = 0;
     x = ((u16 *)angleSinTable)[x & 0xFC0];
     dy = 0x1000 - ((s16)x >> 2);
@@ -2178,7 +2178,7 @@ void func_8007895C(Unk800BCE54_28 *arg0)
     arg0->f4C = dz;
 }
 
-void func_80078B28(Unk800BCE54_28 *p)
+void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -2190,7 +2190,7 @@ void func_80078B28(Unk800BCE54_28 *p)
     u16 t;
     s32 dx, dy, dz;
 
-    if (D_800BCE60->f0 & 0x20000000) {
+    if (gameDisplayState->f0 & 0x20000000) {
         return;
     }
     a = p->fD0 << 7;
@@ -2247,7 +2247,7 @@ void func_80078B28(Unk800BCE54_28 *p)
     p->f4C = dz;
 }
 
-void func_80078D70(Unk800BCE54_28 *p)
+void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -2258,7 +2258,7 @@ void func_80078D70(Unk800BCE54_28 *p)
     s32 a;
     s32 dx, dy, dz;
 
-    if (D_800BCE60->f0 & 0x20000000) {
+    if (gameDisplayState->f0 & 0x20000000) {
         return;
     }
     a = p->fD0 << 7;
@@ -2318,7 +2318,7 @@ void func_80078D70(Unk800BCE54_28 *p)
     p->f4C = dz;
 }
 
-void func_80078FDC(Unk800BCE54_28 *p)
+void stepCrashPullback(Unk800BCE54_28 *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -2329,7 +2329,7 @@ void func_80078FDC(Unk800BCE54_28 *p)
     s32 a;
     s32 dx, dy, dz;
 
-    if (D_800BCE60->f0 & 0x20000000) {
+    if (gameDisplayState->f0 & 0x20000000) {
         return;
     }
     a = p->fD0 << 7;
@@ -2382,7 +2382,7 @@ void func_80078FDC(Unk800BCE54_28 *p)
     p->f4C = dz;
 }
 
-void func_800791E8(Unk800BCE54_28 *p)
+void stepSiteCameraSweep(Unk800BCE54_28 *p)
 {
     MATRIX m;
     SVECTOR in;
@@ -2396,7 +2396,7 @@ void func_800791E8(Unk800BCE54_28 *p)
     s16 h;
     s32 dx, dy, dz;
 
-    if (D_800BCE60->f0 & 0x20000000) {
+    if (gameDisplayState->f0 & 0x20000000) {
         return;
     }
     a = p->fD0 << 5;
@@ -2492,33 +2492,33 @@ void setPlayerCameraMode(int arg0)
     Unk800BCE54_28 *temp;
     int flag;
 
-    temp = D_800BCE54->f28;
+    temp = stageScene->f28;
     flag = temp->f50;
     if (!(flag & 0x800)) {
         int mode = 1;
         if (arg0)
             mode = 2;
-        setCameraMode(temp, mode, D_800BCE5C[0]);
-        func_80035740(1);
+        setCameraMode(temp, mode, sceneObjectSlots[0]);
+        setStageHudVisible(1);
     }
 }
 
 void restorePlayerCameraMode(void)
 {
-    setPlayerCameraMode(D_800BCE60->f39F);
+    setPlayerCameraMode(gameDisplayState->f39F);
 }
 
 const CameraModeTable cameraPresetModes = {{16, 32, 64}};
 
-void func_80079564(s32 arg0)
+void setCrashCameraPreset(s32 arg0)
 {
     CameraModeTable local = cameraPresetModes;
 
-    setCameraMode(D_800BCE54->f28, local.modes[arg0], *D_800BCE5C);
-    func_80035740(0);
+    setCameraMode(stageScene->f28, local.modes[arg0], *sceneObjectSlots);
+    setStageHudVisible(0);
 }
 
-void func_800795C8(s32 arg0)
+void setSiteDecelerationCamera(s32 arg0)
 {
     s32 n;
     s32 a;
@@ -2530,11 +2530,11 @@ void func_800795C8(s32 arg0)
         n = 0x80;
         a = 1;
     }
-    func_80035740(a);
-    setCameraMode(D_800BCE54->f28, n, *D_800BCE5C);
+    setStageHudVisible(a);
+    setCameraMode(stageScene->f28, n, *sceneObjectSlots);
 }
 
-void func_8007961C(s32 arg0)
+void setInitialFlightCamera(s32 arg0)
 {
     s32 arg1;
 
@@ -2542,25 +2542,25 @@ void func_8007961C(s32 arg0)
     if (arg0 != 0) {
         arg1 = 0x400;
     } else {
-        if (D_800BCE60->f39F != 0) {
+        if (gameDisplayState->f39F != 0) {
             arg1 = 2;
         } else {
             arg1 = 1;
         }
     }
 
-    setCameraMode(D_800BCE54->f28, arg1, D_800BCE5C[0]);
-    func_80035740(1);
+    setCameraMode(stageScene->f28, arg1, sceneObjectSlots[0]);
+    setStageHudVisible(1);
 }
 
-void func_80079680(void) {
-    setCameraMode(D_800BCE54->f28, 0x200, *D_800BCE5C);
-    func_80035740(0);
+void setReplayCameraMode(void) {
+    setCameraMode(stageScene->f28, 0x200, *sceneObjectSlots);
+    setStageHudVisible(0);
 }
 
-void func_800796B8(T_796B8 *p, T2_796B8 *q)
+void setReplayPlayerPoseAndDelta(T_796B8 *p, T2_796B8 *q)
 {
-    Unk800BCE54_28 *d = D_800BCE54->f28;
+    Unk800BCE54_28 *d = stageScene->f28;
     D_796B8 *v;
     T2_796B8 *r;
 
@@ -2585,7 +2585,7 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
     T2_796B8 *r;
 
     if (p && mode) {
-        d = D_800BCE54->f28;
+        d = stageScene->f28;
         d->f134 = p->w0;
         v = (D_796B8 *)&d->f134;
         v->w4 = p->w4;
@@ -2598,11 +2598,11 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
         r = (T2_796B8 *)&d->f14C;
         r->w4 = q->w4;
         r->w8 = q->w8;
-        if (!D_800BCE54->f28->f15C)
-            D_800BCE54->f28->f15E = 1;
-        D_800BCE54->f28->f15C = mode;
+        if (!stageScene->f28->f15C)
+            stageScene->f28->f15E = 1;
+        stageScene->f28->f15C = mode;
     } else {
-        D_800BCE54->f28->f15C = 0;
+        stageScene->f28->f15C = 0;
     }
 }
 
@@ -2617,22 +2617,22 @@ void func_800797FC(s32 arg0)
     if (arg0 < 0)
         return;
     idx = arg0 & 0x3F;
-    if (((u8 *)D_800BCE60)[0x39D] == 0)
+    if (((u8 *)gameDisplayState)[0x39D] == 0)
         return;
-    tbl = D_800BCE5C;
+    tbl = sceneObjectSlots;
     if (~tbl[idx]->f0 & 0x4000)
         return;
-    p = D_800BCE54->f28;
+    p = stageScene->f28;
     p->fC0 = idx;
     setCameraMode(p, 0x800, tbl[0]);
-    func_80035740(0);
+    setStageHudVisible(0);
 }
 
 Unk800BCE50 *D_800BCE50;
 
 void func_800798A8(void)
 {
-    Unk800BCE54 *p = D_800BCE54;
+    StageScene *p = stageScene;
     char *s = (char *)p->f244.f0;
     SVECTOR *arg = (SVECTOR *)((char *)D_800BCE50->secondary.effects + 4);
 
@@ -2640,13 +2640,13 @@ void func_800798A8(void)
 }
 
 void func_800798EC(void) {
-    setCameraMode(D_800BCE54->f28, 0x1000, *D_800BCE5C);
-    func_80035740(0);
+    setCameraMode(stageScene->f28, 0x1000, *sceneObjectSlots);
+    setStageHudVisible(0);
 }
 
 void func_80079924(void) {
-    setCameraMode(D_800BCE54->f28, 0x2000, *D_800BCE5C);
-    func_80035740(0);
+    setCameraMode(stageScene->f28, 0x2000, *sceneObjectSlots);
+    setStageHudVisible(0);
 }
 
 void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2)
@@ -2733,7 +2733,7 @@ s32 func_80079B1C(s32 *a0, s16 *a1, s32 *a2) {
     x = a0[0];
     a = (x >> 23) + 0x80;
     b = a0[2] >> 23;
-    t = D_800BCE54->f244.f4;
+    t = stageScene->f244.f4;
     b = b + 0x80;
     if (a < 0) {
         a &= 7;
@@ -2948,7 +2948,7 @@ s32 func_8007A0F0(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             }
             p->f20 = n - a;
         } else {
-            a = D_800BCE60->f24 & 0xF;
+            a = gameDisplayState->f24 & 0xF;
             p->f20 = a + 0x32;
         }
         func_8007995C(a0, a << 5, &p->f4);
@@ -2985,7 +2985,7 @@ s32 func_8007A260(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             }
             p->f20 = n - a;
         } else {
-            a = D_800BCE60->f24 & 0x1F;
+            a = gameDisplayState->f24 & 0x1F;
             a += 0x1E;
             p->f20 = a + 0x5A;
         }
@@ -3026,7 +3026,7 @@ s32 stepReplayOverhead(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         if (t > 0x1000)
             t = 0x1000;
         t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
-        y = ((D_800BCE54->f28->f28 - 1000) >> 1) + (a0->f0->f0[1] >> 12);
+        y = ((stageScene->f28->f28 - 1000) >> 1) + (a0->f0->f0[1] >> 12);
         if (y < 0)
             y = 0;
         if (y > 0x7FFF)
@@ -3099,7 +3099,7 @@ s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             p->f20 = n;
         else
             p->f20 = 320;
-        p->f24 = D_800BCE60->f24 & 255;
+        p->f24 = gameDisplayState->f24 & 255;
         /* fall through */
     case 1:
         half = p->f20 >> 1;
@@ -3160,7 +3160,7 @@ int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
             state->f20 = 0xF0;
         }
         state->f28 = func_80079AE8(a0);
-        t = *(s32 *)((char *)D_800BCE60 + 0x24);
+        t = *(s32 *)((char *)gameDisplayState + 0x24);
         state->f24 = t & 0xF;
         if (t & 1) {
             if (state->f28 < 0x4000)
@@ -3205,7 +3205,7 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     case 0:
         p->f1C = 0;
         p->f0 = 1;
-        p->f24 = D_800BCE60->f24 & 15;
+        p->f24 = gameDisplayState->f24 & 15;
         p->f20 = n;
         p->f28 = 0;
         /* fall through */
@@ -3242,7 +3242,7 @@ s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     case 0:
         p->f1C = 0;
         p->f0 = 1;
-        p->f24 = D_800BCE60->f24 & 15;
+        p->f24 = gameDisplayState->f24 & 15;
         if (n > 0)
             p->f20 = n;
         else
@@ -3348,26 +3348,26 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
     input.p2 = &arg0->f124;
     input.p1 = &arg0->f134;
     input.p3 = &arg0->f14C;
-    pressed = D_800BCE60->input.fC;
+    pressed = gameDisplayState->input.fC;
     input.time = 0x1C2;
     input.pick = -1;
     input.pressed = (pressed & 0x209B80) != 0;
     in = &input;
-    if (D_800BCE60->input.buttons & 0x209B00)
+    if (gameDisplayState->input.buttons & 0x209B00)
         input.time = 0;
-    if (D_800BCE60->input.buttons & 0x100)
+    if (gameDisplayState->input.buttons & 0x100)
         input.pick = 0;
-    if (D_800BCE60->input.buttons & 0x200)
+    if (gameDisplayState->input.buttons & 0x200)
         input.pick = 3;
-    if (D_800BCE60->input.buttons & 0x800)
+    if (gameDisplayState->input.buttons & 0x800)
         input.pick = 1;
-    if (D_800BCE60->input.buttons & 0x1000)
+    if (gameDisplayState->input.buttons & 0x1000)
         input.pick = 2;
-    if (D_800BCE60->input.buttons & 0x8000)
+    if (gameDisplayState->input.buttons & 0x8000)
         input.pick = 4;
-    if (D_800BCE60->input.buttons & 0x200000)
+    if (gameDisplayState->input.buttons & 0x200000)
         input.pick = 5;
-    if (arg0->f15C != 0 && (D_800BCE60->f24 & 0x100))
+    if (arg0->f15C != 0 && (gameDisplayState->f24 & 0x100))
         input.swap = 1;
     else
         input.swap = 0;
@@ -3406,7 +3406,7 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
             arg0->fEC = replayModeOrder[arg0->fF0++ & 0x1F];
         else
             arg0->fEC = in->pick;
-        if (~D_800BCE54->f0 & 0x10) {
+        if (~stageScene->f0 & 0x10) {
             if (arg0->f15C == 0)
                 selectedReplayMode = &replayModes[arg0->fEC % 6];
             else
@@ -3438,8 +3438,8 @@ void func_8007AFFC(Unk800BCE54_28 *arg0)
 }
 
 
-/* The pad word at 0x5E of the game state, still padding in Unk800BCE60. */
-#define PAD_WORD() (*(u16 *)((char *)D_800BCE60 + 0x5E))
+/* The pad word at 0x5E of the game state, still padding in GameDisplayState. */
+#define PAD_WORD() (*(u16 *)((char *)gameDisplayState + 0x5E))
 
 void updateCameraPose(Unk800BCE54_28 *arg0)
 {
@@ -3461,76 +3461,76 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         arg0->f0 |= 0x200;
     else
         arg0->f0 &= ~0x200;
-    if (D_800BCE54->f0 & 0x40) {
-        D_800BCE54->f0 &= ~0x40;
-        D_800BCE60->input.buttons &= 0xFFF0FFFF;
-        D_800BCE60->input.fC &= 0xFFF0FFFF;
-        D_800BCE60->input.f10 &= 0xFFF0FFFF;
+    if (stageScene->f0 & 0x40) {
+        stageScene->f0 &= ~0x40;
+        gameDisplayState->input.buttons &= 0xFFF0FFFF;
+        gameDisplayState->input.fC &= 0xFFF0FFFF;
+        gameDisplayState->input.f10 &= 0xFFF0FFFF;
     }
     mode = arg0->f50;
     switch (mode) {
     case 1:
         updateCameraLookRotation(arg0);
-        if (D_800BCE60->input.fC & 0x4000) {
-            setCameraMode(arg0, 2, D_800BCE5C[arg0->f0 & 0x3F]);
-            D_800BCE60->f39F = mode;
+        if (gameDisplayState->input.fC & 0x4000) {
+            setCameraMode(arg0, 2, sceneObjectSlots[arg0->f0 & 0x3F]);
+            gameDisplayState->f39F = mode;
         }
         break;
     case 2:
         updateCameraBoomAndRotation(arg0);
-        if (D_800BCE60->input.fC & 0x4000) {
-            setCameraMode(arg0, 1, D_800BCE5C[0]);
-            D_800BCE60->f39F = 0;
+        if (gameDisplayState->input.fC & 0x4000) {
+            setCameraMode(arg0, 1, sceneObjectSlots[0]);
+            gameDisplayState->f39F = 0;
         }
         break;
     case 0x400:
         updateCameraLookRotation(arg0);
         break;
     case 0x800:
-        func_80078234(arg0, arg0->fC0);
-        pressed = D_800BCE60->input.fC & 0x60F800;
-        if (~D_800BCE60->f0 & 0x20000000) {
+        updateTargetTrackingCamera(arg0, arg0->fC0);
+        pressed = gameDisplayState->input.fC & 0x60F800;
+        if (~gameDisplayState->f0 & 0x20000000) {
             arg0->fD0++;
             if (arg0->fD0 >= 0xB5 || pressed) {
                 n = 1;
-                if (D_800BCE60->f39F != 0)
+                if (gameDisplayState->f39F != 0)
                     n = 2;
-                setCameraMode(arg0, n, D_800BCE5C[0]);
-                func_80035740(1);
+                setCameraMode(arg0, n, sceneObjectSlots[0]);
+                setStageHudVisible(1);
             }
         }
         break;
     case 0x200:
         func_8007AFFC(arg0);
         applyCameraInput(arg0);
-        if (D_800BCE60->f3A5 == 0)
+        if (gameDisplayState->f3A5 == 0)
             arg0->f0 |= 0x800;
         break;
     case 4:
-        func_8007895C(arg0);
+        updateOscillatingCameraBoom(arg0);
         break;
     case 0x10:
-        func_80078B28(arg0);
+        stepReverseYawCrashOrbit(arg0);
         break;
     case 0x20:
-        func_80078D70(arg0);
+        stepRollDampedCrashOrbit(arg0);
         break;
     case 0x40:
-        func_80078FDC(arg0);
+        stepCrashPullback(arg0);
         break;
     case 0x100:
-        func_800791E8(arg0);
+        stepSiteCameraSweep(arg0);
         break;
     case 0x80:
     case 0x1000:
     case 0x2000:
         break;
     case 0x40000000:
-        func_80077004((Unk800B3B94 *)&arg0->f4, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
-        if (D_800BCE60->input.fC & 0x4000) {
+        moveFreeCameraFromPad((Unk800B3B94 *)&arg0->f4, (Unk800B3B94 *)((char *)arg0 + 0x64), (VECTOR *)((char *)arg0 + 0x54), PAD_WORD());
+        if (gameDisplayState->input.fC & 0x4000) {
             for (i = (arg0->f0 & 0x3F) + 1; i < 0x40; i++) {
-                if (!(~D_800BCE5C[i]->f0 & 0x4000)) {
-                    setCameraMode(arg0, 0x20000000, D_800BCE5C[i]);
+                if (!(~sceneObjectSlots[i]->f0 & 0x4000)) {
+                    setCameraMode(arg0, 0x20000000, sceneObjectSlots[i]);
                     break;
                 }
             }
@@ -3538,19 +3538,19 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         break;
     case 0x20000000:
         if (PAD_WORD() & 0x8000)
-            func_8007754C(arg0, PAD_WORD());
+            adjustCameraOrbitFromPad(arg0, PAD_WORD());
         else
             updateCameraBoomAndRotation(arg0);
-        if (D_800BCE60->input.fC & 0x4000) {
+        if (gameDisplayState->input.fC & 0x4000) {
             for (mode = (arg0->f0 & 0x3F) + 1; mode < 0x40; mode++) {
-                if (!(~D_800BCE5C[mode]->f0 & 0x4000)) {
-                    setCameraMode(arg0, arg0->f50, D_800BCE5C[mode]);
+                if (!(~sceneObjectSlots[mode]->f0 & 0x4000)) {
+                    setCameraMode(arg0, arg0->f50, sceneObjectSlots[mode]);
                     break;
                 }
             }
             if (mode == 0x40) {
-                setCameraMode(arg0, 1, D_800BCE5C[0]);
-                func_80035740(1);
+                setCameraMode(arg0, 1, sceneObjectSlots[0]);
+                setStageHudVisible(1);
             }
         }
         break;
@@ -3591,7 +3591,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
     }
     if ((arg0->f0 & 0x800) && (~arg0->f0 & 0x1000)) {
         arg0->f0 &= ~0x800;
-        if (~D_800BCE54->f0 & 0x10)
+        if (~stageScene->f0 & 0x10)
             arg0->f8 += terrainHeightCorrection(&arg0->f4);
         else
             func_80079CFC((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
@@ -3612,8 +3612,8 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         arg0->delta.rot.vy = 0;
         arg0->delta.rot.vz = 0;
     }
-    if (D_800BCE60->f0 & 1)
-        func_80077460((char *)arg0);
+    if (gameDisplayState->f0 & 1)
+        queueCameraDebugValues((char *)arg0);
 }
 
 int func_8007BC88(int ch, Unk800BD0B0_Msg2 *m)
@@ -3793,7 +3793,7 @@ u_long *func_8007C00C(u_long *ot, u_long *prim)
     if (mask == 0) {
         return prim;
     }
-    view = D_800BCE54->f28;
+    view = stageScene->f28;
     /* FAKE(expr): load both dimensions unsigned before sign extension. */
     halfWidth = (s16)*(u16 *)&view->f20 >> 1;
     halfHeight = (s16)*(u16 *)&view->f22 >> 1;
@@ -3809,7 +3809,7 @@ u_long *func_8007C00C(u_long *ot, u_long *prim)
     scaleLimit *= 3;
     gte_mtc2(0, 6);
     for (i = 0; i < 0x20; i++, c++) {
-        col = (u8 *)D_800BCE54->f268 + 4;
+        col = (u8 *)stageScene->f268 + 4;
         gte_ldfcdir(col[0x1C] << 4, col[0x1D] << 4, col[0x1E] << 4);
         if ((mask & (1U << i)) == 0) {
             continue;
@@ -4161,7 +4161,7 @@ void func_8007C9E8(void)
                 ((s32 *)m)[21] = ty;
                 ((s32 *)m)[22] = tz;
             }
-            if ((D_800BCE54->fC & 3) != (i & 3) && D_800BD0B0->wideSlots[i] >= 0) {
+            if ((stageScene->fC & 3) != (i & 3) && D_800BD0B0->wideSlots[i] >= 0) {
                 updateLastWideChannelMessage(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
             } else {
                 D_800BD0B0->wideSlots[i] = func_8007BC88(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
@@ -4340,7 +4340,7 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     }
     bit = 1;
     i = 0;
-    view = D_800BCE54->f28;
+    view = stageScene->f28;
     cam = (VECTOR *)&view->f4;
     cx = cam->vx;
     cy = cam->vy;
@@ -5113,7 +5113,7 @@ void func_8007E720(void)
 
     for (i = 0; i < 0x40; i++) {
         r = 0;
-        s1 = (Unk800BD0B8_818 *)D_800BCE5C[i];
+        s1 = (Unk800BD0B8_818 *)sceneObjectSlots[i];
         s4 = &D_800BD0B8->f818[i];
         if (i == (D_800BD0B8->f184C & 0x3F)) {
             r = (u32)~D_800BD0B8->f184C >> 31;
@@ -5387,7 +5387,7 @@ void func_8007F0F8(void)
         s2 = 0x18;
         b[3] = b[4] = b[1];
         for (; i < 0x40; i++) {
-            p = (int *)D_800BCE5C[i];
+            p = (int *)sceneObjectSlots[i];
             copyWordsForward((int *)((char *)D_800BD0B8 + s2), p, 8);
             s2 += 0x20;
             copyWordsForward((int *)((char *)D_800BD0B8 + s3), p, 8);
@@ -5464,9 +5464,9 @@ void func_8007F298(void)
         copyWordsForward((int *)&D_800BD0B8->playback[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
     for (i = 0; i < 0x40; i++) {
-        copyWordsForward((int *)D_800BCE5C[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+        copyWordsForward((int *)sceneObjectSlots[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
-    func_800796B8((T_796B8 *)((char *)*D_800BCE5C + 8), (T2_796B8 *)((char *)D_800BD0B8 + 0x1820));
+    setReplayPlayerPoseAndDelta((T_796B8 *)((char *)*sceneObjectSlots + 8), (T2_796B8 *)((char *)D_800BD0B8 + 0x1820));
     setReplayTarget(0, 0, 0);
 }
 
@@ -5478,12 +5478,12 @@ void beginReplayScene(void)
     s32 k;
 
     func_8002937C();
-    D_800BCE60->f0 |= 0x10000000;
-    if (D_800BCE60->f3A5 != 0) {
-        i = missionTrackIndex(D_800BCE60->f38C);
+    gameDisplayState->f0 |= 0x10000000;
+    if (gameDisplayState->f3A5 != 0) {
+        i = missionTrackIndex(gameDisplayState->f38C);
         p = missionTrackLists[i];
         if (isDiscResourceAvailable(p->id) == 0) {
-            k = (s16)D_800BCE60->f38C % 6;
+            k = (s16)gameDisplayState->f38C % 6;
             k += 1;
             p = &replayTracks[k];
         }
@@ -5492,17 +5492,17 @@ void beginReplayScene(void)
         enqueueStreamTrackList(replayTracks, 0, 0);
     }
     resetParticlePools();
-    func_80079680();
+    setReplayCameraMode();
     i = 0;
     off = 0x1850;
     for (; i < 0x40; i++) {
-        copyWordsForward((int *)((char *)D_800BD0B8 + off), (int *)D_800BCE5C[i], 8);
+        copyWordsForward((int *)((char *)D_800BD0B8 + off), (int *)sceneObjectSlots[i], 8);
         off += 0x20;
     }
     func_8007F298();
     func_8007EC54(0);
-    D_800BCE54->f0 &= ~0x10000000;
-    requestSceneChange(0x100, D_800BCE54->f8);
+    stageScene->f0 &= ~0x10000000;
+    requestSceneChange(0x100, stageScene->f8);
 }
 
 int advanceReplayFrame(void)
@@ -5533,7 +5533,7 @@ int advanceReplayFrame(void)
     else
         D_800BD0B8->activeTarget = D_800BD0B8->requestedTarget;
     {
-        Unk800BCE4C **e = D_800BCE5C;
+        Unk800BCE4C **e = sceneObjectSlots;
         Unk800BD0B8_818 *q = (Unk800BD0B8_818 *)e[0];
         int x = q->f8[0], y = q->f8[1], z = q->f8[2];
         Unk800BD0B8 *g = D_800BD0B8;
@@ -5560,15 +5560,15 @@ int advanceReplayFrame(void)
         }
     }
     for (i = 0; i < 0x40; i++)
-        copyWordsForward((int *)D_800BCE5C[i], (int *)&D_800BD0B8->playback[i], 8);
+        copyWordsForward((int *)sceneObjectSlots[i], (int *)&D_800BD0B8->playback[i], 8);
     target = 0;
     {
         int mode = 0;
 
-        func_800796B8((T_796B8 *)&(*D_800BCE5C)->f8, (T2_796B8 *)D_800BD0B8->playerDelta);
+        setReplayPlayerPoseAndDelta((T_796B8 *)&(*sceneObjectSlots)->f8, (T2_796B8 *)D_800BD0B8->playerDelta);
         k = D_800BD0B8->activeTarget;
         if (k >= 0) {
-            Unk800BCE4C *q = D_800BCE5C[k];
+            Unk800BCE4C *q = sceneObjectSlots[k];
             target = (T_796B8 *)&q->f8;
             if (k < 0x20 || q->f48 == 0x23 || q->f48 == 0x24 || q->f48 == 0x2B)
                 mode = 1;
@@ -5591,12 +5591,12 @@ void restoreReplayObjects(void)
     func_8007EC54(1);
     D_800BD0B8->f0 = 0;
     D_800BD0B8->playbackFrame = 0;
-    D_800BCE60->f0 &= ~0x10000000;
+    gameDisplayState->f0 &= ~0x10000000;
     for (i = 0; i < 64; i++)
-        copyWordsForward((int *)D_800BCE5C[i], D_800BD0B8->saved[i], 8);
+        copyWordsForward((int *)sceneObjectSlots[i], D_800BD0B8->saved[i], 8);
     resetParticlePools();
-    if (D_800BCE60->f3A5)
-        D_800BCE54->f0 |= 0x10000000;
+    if (gameDisplayState->f3A5)
+        stageScene->f0 |= 0x10000000;
     else
         dispatchNextMissionScene();
 }
@@ -5607,23 +5607,23 @@ void func_8007F8E4(void)
     s32 t;
     char *p;
 
-    t = D_800BCE54->f4;
+    t = stageScene->f4;
     if (t == 0x80) {
         beginReplayScene();
     } else if (t == 0x200) {
         restoreReplayObjects();
     } else {
         r = advanceReplayFrame();
-        p = (char *)D_800BCE60;
+        p = (char *)gameDisplayState;
         if (*(u8 *)(p + 0x3A5) != 0) {
             if ((*(s32 *)(p + 0x12C) & 0x10) || r == 1) {
                 goto call; /* FAKE(goto): shares the 0x40 branch's call */
             }
         } else if (*(s32 *)(p + 0x12C) & 0x40) {
         call:
-            requestSceneChange(0x200, D_800BCE54->f8);
+            requestSceneChange(0x200, stageScene->f8);
         } else if (r == 1) {
-            func_80079680();
+            setReplayCameraMode();
             func_8007F298();
             func_8007EC54(0);
         }

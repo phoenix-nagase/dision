@@ -14,7 +14,7 @@ int overlayReadPending;
 u16 *hitNormal;
 s32 D_800BD0C4;
 Unk800BCE48 *D_800BCE48;
-Unk800BCE54 *D_800BCE54;
+StageScene *stageScene;
 
 int overlayCopyMode = 0;
 int requestedOverlay = 0;
@@ -105,7 +105,7 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
     gte_ReadRotMatrix(save);
     gte_ReadRotMatrix_tr(save);
     m = (MATRIX *)(arg2 + 0x70);
-    buildYxzRotationQ12(&D_800BCE5C[0]->f18, m);
+    buildYxzRotationQ12(&sceneObjectSlots[0]->f18, m);
     gte_SetRotMatrix(m);
     gte_mtc2(0xFF9C0000, 0);
     gte_mtc2(0xF38, 1);
@@ -113,9 +113,9 @@ void func_80090210(int arg0, unsigned arg1, char *arg2)
     gte_mfc2(u, 25);
     gte_mfc2(y, 26);
     gte_mfc2(z, 27);
-    D_800BCE54->f78.vx = u;
-    D_800BCE54->f78.vy = y;
-    D_800BCE54->f78.vz = z;
+    stageScene->f78.vx = u;
+    stageScene->f78.vy = y;
+    stageScene->f78.vz = z;
     gte_SetRotMatrix(save);
     switch (arg1) {
     case 0:
@@ -213,7 +213,7 @@ void func_8009044C(Unk8009044C *arg0)
     r->f0 = a;
     r->f4 = b;
     sp = (Unk1F800000_962B8 *)0x1F800000;
-    if (D_800BCE54->f28->f50 != 1)
+    if (stageScene->f28->f50 != 1)
     {
         func_80090210(b, a, (char *)0x1F80001C);
     }
@@ -221,16 +221,16 @@ void func_8009044C(Unk8009044C *arg0)
     {
         return;
     }
-    if (D_800BCE54->f28->f50 != 1)
+    if (stageScene->f28->f50 != 1)
     {
         return;
     }
-    if (D_800BCE54->f28->f0 & 0x200)
+    if (stageScene->f28->f0 & 0x200)
     {
         return;
     }
     prim = sp->f4;
-    a = D_800BCE60->frameCounter;
+    a = gameDisplayState->frameCounter;
     r->fC = ((s32 *)D_800BCF90)[a & 0xFF];
     r->f8 = a;
     if (r->f4 == 0 && r->f0 != 3)
@@ -446,7 +446,7 @@ u_long *func_80090A74(Unk80090A74 *a0, u_long *ot, u_long *prim)
     }
     gte_ldfc0();
     gte_ldrgbdir(0x52000000);
-    lim = (s16)D_800BCE54->f28->f24 >> 2;
+    lim = (s16)stageScene->f28->f24 >> 2;
     do
     {
         if (s != 0 && lim < (z = a0->f8))
@@ -515,7 +515,7 @@ u_long *func_80090BF8(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)D_800BCE54->f28->f24;
+    lim = (s16)stageScene->f28->f24;
     k = lim << 1;
     lim >>= 2;
     for (;;)
@@ -615,7 +615,7 @@ u_long *func_80090ED0(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)D_800BCE54->f28->f24;
+    lim = (s16)stageScene->f28->f24;
     k = lim * 3;
     lim >>= 2;
     for (;;)
@@ -723,7 +723,7 @@ u_long *func_800911B0(Unk80090A74 *a0, u_long *ot, u_long *a2)
         return a2;
     }
     prim = (POLY_FT4 *)a2;
-    lim = (s16)D_800BCE54->f28->f24;
+    lim = (s16)stageScene->f28->f24;
     k = lim * 20;
     lim >>= 1;
     gte_ldrgbdir(0x2E838383);
@@ -795,7 +795,7 @@ u_long *func_80091370(Unk80090A74 *a0, u_long *ot, POLY_FT4 *prim)
     sp = (s32 *)0x1F800000;
     gte_ldrgbdir(0x2E838383);
     gte_ldfc0();
-    lim = (s16)D_800BCE54->f28->f24;
+    lim = (s16)stageScene->f28->f24;
     k = lim * 6;
     lim >>= 2;
     for (;;)
@@ -1649,7 +1649,7 @@ void func_800928F4(Unk800928F4 *a0)
             r->y = -120;
             r->w = 0x140;
             r->h = 0xF0;
-            D_800BCE54->f14 = func_80093B2C(D_800BCE54->f10 + 2, D_800BCE54->f14, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
+            stageScene->f14 = func_80093B2C(stageScene->f10 + 2, stageScene->f14, (u_long *)0x1F800000, (0x400 >> (t - 4)) + 0x100);
         }
         if (t == 9)
         {
@@ -1670,7 +1670,7 @@ void func_800928F4(Unk800928F4 *a0)
         if (t >= 0x10)
         {
             s = (0x30 - t) << 5;
-            D_800BCE54->f14 = func_80084474(D_800BCE54->f10 + 2, D_800BCE54->f14, s + (rand() & 0x1FF));
+            stageScene->f14 = func_80084474(stageScene->f10 + 2, stageScene->f14, s + (rand() & 0x1FF));
         }
     }
 }
@@ -1783,7 +1783,7 @@ void func_80092D90(Unk80093324 *a0)
     int vy;
     int vz;
 
-    if (((*(s32 *)&D_800BCE54->fC + a0->f2) & 1) == 0)
+    if (((*(s32 *)&stageScene->fC + a0->f2) & 1) == 0)
     {
         s = a0->fA;
         x = a0->fC + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
@@ -1845,7 +1845,7 @@ void func_80093040(Unk8009351C *a0)
     Unk800BCF90_60C *e;
     int s;
 
-    if (((*(s32 *)&D_800BCE54->fC + a0->f2) & 3) == 0)
+    if (((*(s32 *)&stageScene->fC + a0->f2) & 3) == 0)
     {
         s = a0->fA;
         e = (Unk800BCF90_60C *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
@@ -1874,7 +1874,7 @@ void func_8009319C(Unk80093324 *a0)
     int y;
     int z;
 
-    if ((*(s32 *)&D_800BCE54->fC & 1) == 0)
+    if ((*(s32 *)&stageScene->fC & 1) == 0)
     {
         e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&D_800BCF90->f600, 3, 7);
         if (e != 0)
@@ -2198,7 +2198,7 @@ u_long *drawLetterbox(u_long *ot, u_long *prim, int amount)
     h1 = (amount << 5) >> 12;
     h2 = (amount * 48) >> 12;
     b = 0xF0 - h2;
-    pageY = (D_800BCE60->f4 != 0) << 8;
+    pageY = (gameDisplayState->f4 != 0) << 8;
     prim[0] = 0x02000000;
     y = pageY + h1;
     prim[1] = ((y & 0x3FF) << 10) | 0xE3000000;
@@ -2391,15 +2391,15 @@ void func_80093FC0(int t)
         {
             a = (a >> 1) + 0x800;
         }
-        D_800BCE54->f14 = func_80093C90(D_800BCE54->f10 + 2, D_800BCE54->f14, 0x1000 - a);
+        stageScene->f14 = func_80093C90(stageScene->f10 + 2, stageScene->f14, 0x1000 - a);
         D_800BCF90->f5C8 = 1;
         if (t < 0x187)
         {
             a = rand();
             if (a & 1)
             {
-                D_800BCE54->f290 += (a >> 1) & 1;
-                D_800BCE54->f292 += (a >> 3) & 7;
+                stageScene->f290 += (a >> 1) & 1;
+                stageScene->f292 += (a >> 3) & 7;
             }
             if (t & 1)
             {
@@ -2493,7 +2493,7 @@ void func_80094380(int a0)
 
 u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 {
-    s16 *depth = D_800BCE54->f288;
+    s16 *depth = stageScene->f288;
     u_long mask = D_800BCF90->f5C8 & 4 ? 0xE6000001 : 0xE6000000;
     int i, x, y;
     int word;
@@ -2571,7 +2571,7 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     area->pad = 0;
 
     /* FAKE(var): x holds the fill color in a3 before the clip coordinates. */
-    x = D_800BCE54->f244.f0->f8;
+    x = stageScene->f244.f0->f8;
     fill->tag = ((u_long)restore << 8 >> 8) | 0x05000000;
     fill->maskOn = 0xE6000001;
     fill->color = ((u32)x << 8 >> 8) | 0x60000000;
@@ -2609,13 +2609,13 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 
 void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
 {
-    a0->f8 = D_800BCE54->f28->f4 >> 12;
-    a0->fC = D_800BCE54->f28->f8 >> 12;
-    a0->f10 = D_800BCE54->f28->fC >> 12;
-    a0->f14 = D_800BCE54->f28->f14;
-    a0->f16 = D_800BCE54->f28->f16;
-    a0->f18 = D_800BCE54->f28->f18;
-    a0->f1A = D_800BCE54->f28->f24;
+    a0->f8 = stageScene->f28->f4 >> 12;
+    a0->fC = stageScene->f28->f8 >> 12;
+    a0->f10 = stageScene->f28->fC >> 12;
+    a0->f14 = stageScene->f28->f14;
+    a0->f16 = stageScene->f28->f16;
+    a0->f18 = stageScene->f28->f18;
+    a0->f1A = stageScene->f28->f24;
     *(s32 *)&a1->f0.vx = (u16)a0->f14;
     a1->f0.vz = a0->f18;
     buildTransposedYxzRotationQ12(&a1->f0, &a1->f8);
@@ -2629,7 +2629,7 @@ void func_80094718(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     a1->fE8[0].v.y = a1->fE8[1].v.y = -120;
     a1->fE8[2].v.y = a1->fE8[3].v.y = 120;
     a1->f168 = D_800BCF90->f5C8;
-    if ((a1->f168 & 1) || (D_800BCE54->f244.f0->f2 & 0x400))
+    if ((a1->f168 & 1) || (stageScene->f244.f0->f2 & 0x400))
     {
         a1->f16C = 1;
     }
@@ -2757,10 +2757,10 @@ int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     {
         sh = 3;
     }
-    PT(0, 1) = (h + D_800BCE54->f244.f0->f22 * 2) >> sh;
-    PT(1, 1) = (h + D_800BCE54->f244.f0->f20 * 2) >> sh;
-    PT(2, 1) = (h + D_800BCE54->f244.f0->f10 * 2) >> sh;
-    PT(3, 1) = (h + (D_800BCE54->f244.f0->f10 >> 1)) >> sh;
+    PT(0, 1) = (h + stageScene->f244.f0->f22 * 2) >> sh;
+    PT(1, 1) = (h + stageScene->f244.f0->f20 * 2) >> sh;
+    PT(2, 1) = (h + stageScene->f244.f0->f10 * 2) >> sh;
+    PT(3, 1) = (h + (stageScene->f244.f0->f10 >> 1)) >> sh;
     PT(4, 1) = h >> sh;
     w = 0x3BFF88 / a0->f1A;
     for (i = 0; i < 5; i++)
@@ -2783,7 +2783,7 @@ int func_80094AC8(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     }
     else if (a1->f16C != 0)
     {
-        a1->f110 = (D_800BCE54->f28->f28 + D_800BCE54->f28->f2A) >> 1;
+        a1->f110 = (stageScene->f28->f28 + stageScene->f28->f2A) >> 1;
         if (a1->f110 < 0x3400)
         {
             PT(4, 0) >>= 1;
@@ -2814,20 +2814,20 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int i;
     int c;
 
-    a1->gradient[0] = D_800BCE54->f244.f0->f1C | 0x30303;
+    a1->gradient[0] = stageScene->f244.f0->f1C | 0x30303;
     if (a0->fC < -33000)
     {
         func_80094F50((u8 *)&a1->gradient[0], a0->fC);
     }
-    k = (D_800BCE54->f244.f0->f3E * 2 - ((s16)a0->f16 >> 1)) & 0x1FFF;
+    k = (stageScene->f244.f0->f3E * 2 - ((s16)a0->f16 >> 1)) & 0x1FFF;
     if (k > 0x1000)
     {
         k = 0x2000 - k;
     }
-    a1->gradient[1] = D_800BCE54->f244.f0->f14;
-    a1->gradient[2] = D_800BCE54->f244.f0->f24;
-    a1->gradient[3] = D_800BCE54->f244.f0->f18;
-    a1->gradient[4] = D_800BCE54->f244.f0->f28;
+    a1->gradient[1] = stageScene->f244.f0->f14;
+    a1->gradient[2] = stageScene->f244.f0->f24;
+    a1->gradient[3] = stageScene->f244.f0->f18;
+    a1->gradient[4] = stageScene->f244.f0->f28;
     if (k >= 0x1000)
     {
         a1->gradient[1] = a1->gradient[3];
@@ -2843,8 +2843,8 @@ void func_80094D10(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
             }
         }
     }
-    a1->gradient[3] = a1->gradient[4] = D_800BCE54->f244.f0->f8;
-    a1->gradient[5] = D_800BCE54->f244.f0->f4;
+    a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f8;
+    a1->gradient[5] = stageScene->f244.f0->f4;
     if ((a1->f168 & 2) && (k = D_800BCF90->f5CC) != 0)
     {
         gte_mtc2z(6);
@@ -2935,9 +2935,9 @@ void func_80095074(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int col;
     u_long *p;
 
-    if (D_800BCE54->f244.f0->f2 & 0x100)
+    if (stageScene->f244.f0->f2 & 0x100)
     {
-        k = D_800BCE54->f268->f1C;
+        k = stageScene->f268->f1C;
         k++;
     }
     else
@@ -3224,7 +3224,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     sp->f0 = ot;
     sp->f4 = prim + 2;
     func_80094718((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    if (D_800BCE60->f38C == 6)
+    if (gameDisplayState->f38C == 6)
     {
         r->f170 = 1;
     }
@@ -3236,7 +3236,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     func_800948A0(r, func_80094AC8(sp, r));
     func_800949AC(r);
     func_80095074(sp, r);
-    t = D_800BCE54->f244.f0->f2;
+    t = stageScene->f244.f0->f2;
     if (t & 0x200)
     {
         func_80095930(sp, r);
@@ -3267,7 +3267,7 @@ u_long *func_800957A4(u_long *ot, u_long *prim)
     return sp->f4;
 }
 
-/* The words of D_800BCE54->f268 that func_80095930 reads. */
+/* The words of stageScene->f268 that func_80095930 reads. */
 typedef struct {
     char pad0[4];
     s32 f4;
@@ -3280,7 +3280,7 @@ typedef struct {
 
 void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
 {
-    Unk800BCE54 *ctx;
+    StageScene *ctx;
     Unk80095930_268 *src;
     u_long *p;
     u_long *next;
@@ -3297,7 +3297,7 @@ void func_80095930(Unk1F800000_962B8 *sp, Unk1F80001C *r)
     s32 v1; /* FAKE(var): retail keeps v1 for the depth cue, the half width, the table z, the screen words and the texture v byte in turn */
     s16 *tbl2;
 
-    ctx = D_800BCE54;
+    ctx = stageScene;
     src = (Unk80095930_268 *)ctx->f268;
     h = src->f4;
     col = src->f18;
@@ -3432,7 +3432,7 @@ void func_80095CB8(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
     s32 vx, vy;
     u_long *p;
     unsigned shade;
-    Unk800BCE54 *ctx;
+    StageScene *ctx;
 
     if (a2 <= 0) {
         return;
@@ -3440,7 +3440,7 @@ void func_80095CB8(Unk1F800000_962B8 *a0, Unk1F80001C *a1, int a2)
     if (a2 > 0x100) {
         a2 = 0x100;
     }
-    ctx = D_800BCE54;
+    ctx = stageScene;
     gte_SetRotMatrix(&ctx->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
@@ -3535,19 +3535,19 @@ void func_80095FA0(Unk1F800000_962B8 *a0, Unk1F80001C *a1)
     int y;
     int i;
 
-    a1->gradient[0] = D_800BCE54->f244.f0->f1C;
-    a1->gradient[1] = a1->gradient[2] = D_800BCE54->f244.f0->f8;
-    a1->gradient[3] = a1->gradient[4] = D_800BCE54->f244.f0->f4;
-    if (!(D_800BCE54->f244.f0->f2 & 0x400) && !(a1->f168 & 1))
+    a1->gradient[0] = stageScene->f244.f0->f1C;
+    a1->gradient[1] = a1->gradient[2] = stageScene->f244.f0->f8;
+    a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f4;
+    if (!(stageScene->f244.f0->f2 & 0x400) && !(a1->f168 & 1))
     {
         a1->gradient[4] |= 0x01000000;
     }
-    h = D_800BCE54->f28->f2A;
+    h = stageScene->f28->f2A;
     if (h > 0x6800)
     {
         h = 0x6800;
     }
-    w = D_800BCE54->f28->f28;
+    w = stageScene->f28->f28;
     if (w < 0x3E8)
     {
         w = 0x3E8;
@@ -4000,7 +4000,7 @@ u_long *func_80096A48(TerrainGrid *grid, u_long *ot, u_long *prim)
     sp->f0 = prim;
     sp->f28 = 0x4ED6;
     sp->f2A = 0x39;
-    m = &D_800BCE54->f4C;
+    m = &stageScene->f4C;
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     a = grid->startX;
@@ -4543,9 +4543,9 @@ void emitSkyRingPackets(void)
     ((SVECTOR *)base)->vy = 0;
     ((SVECTOR *)base)->vz = 0;
     buildYxzRotationQ12((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
-    MulMatrix0((MATRIX *)D_800BCE54->pad6C, (MATRIX *)0x1F800024, (MATRIX *)0x1F800044);
+    MulMatrix0((MATRIX *)stageScene->pad6C, (MATRIX *)0x1F800024, (MATRIX *)0x1F800044);
     gte_SetLightMatrix((MATRIX *)0x1F800044);
-    SetMulMatrix(&D_800BCE54->f4C, (MATRIX *)0x1F800024);
+    SetMulMatrix(&stageScene->f4C, (MATRIX *)0x1F800024);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
@@ -4774,14 +4774,14 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     sp->f0 = ot;
     sp->f4 = q;
     q[0] = ((u_long)(prim + 6) << 8 >> 8) | 0x03000000;
-    *(s32 *)(q + 2) = 0xFF88FF60; /* FAKE(expr): stores through a cast, which keep the load of D_800BCE54 below them */
+    *(s32 *)(q + 2) = 0xFF88FF60; /* FAKE(expr): stores through a cast, which keep the load of stageScene below them */
     *(s32 *)(q + 3) = 0x00F00140;
     q[1] = 0x60000000;
     sp->f4 = prim + 6;
-    sp->f14 = D_800BCE54->f28->f14;
-    sp->f16 = D_800BCE54->f28->f16;
-    sp->f18 = D_800BCE54->f28->f18;
-    sp->f1A = D_800BCE54->f28->f24;
+    sp->f14 = stageScene->f28->f14;
+    sp->f16 = stageScene->f28->f16;
+    sp->f18 = stageScene->f28->f18;
+    sp->f1A = stageScene->f28->f24;
     func_80095CB8((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
@@ -4830,7 +4830,7 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     u_long tag;
 
     sp = (Unk1F800000_962B8 *)0x1F800000;
-    t = D_800BCE60->frameCounter;
+    t = gameDisplayState->frameCounter;
     a = t * 0x1E00 / 450 % 0x1E00;
     if (a > 0x800)
     {
@@ -4850,10 +4850,10 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     q = prim + 2;
     sp->f0 = ot;
     sp->f4 = q;
-    sp->f8 = D_800BCE54->f28->f4;
-    sp->fC = D_800BCE54->f28->f8;
-    sp->f10 = D_800BCE54->f28->fC;
-    sp->f1A = D_800BCE54->f28->f24;
+    sp->f8 = stageScene->f28->f4;
+    sp->fC = stageScene->f28->f8;
+    sp->f10 = stageScene->f28->fC;
+    sp->f1A = stageScene->f28->f24;
     r = prim + 4;
     s = prim + 8;
     q[0] = ((u_long)r << 8 >> 8) | 0x01000000;
@@ -4863,8 +4863,8 @@ u_long *func_80098044(u_long *ot, u_long *prim)
     r[2] = 0xFF88FF60;
     r[3] = 0x00F00140;
     sp->f4 = s;
-    gte_SetRotMatrix(&D_800BCE54->f4C);
-    gte_SetTransMatrix(&D_800BCE54->f4C);
+    gte_SetRotMatrix(&stageScene->f4C);
+    gte_SetTransMatrix(&stageScene->f4C);
     func_80098414((Unk1F800000_962B8 *)0x1F800000, t);
     func_80098850((Unk1F800000_962B8 *)0x1F800000);
     f = 0;
@@ -5137,7 +5137,7 @@ void func_80098850(Unk1F800000_962B8 *sp)
     func_8005E7EC(0x7D0, 0x4E20, x);
     gte_ReadRotMatrix(buf);
     gte_ReadRotMatrix_tr(buf);
-    gte_SetRotMatrix((MATRIX *)((char *)D_800BCE54 + 0x2C)); /* a matrix the struct has no field for yet */
+    gte_SetRotMatrix((MATRIX *)((char *)stageScene + 0x2C)); /* a matrix the struct has no field for yet */
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
     x = sp->f8;
@@ -5754,7 +5754,7 @@ int func_80099894(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
         model = (Unk8009A944_m *)a3[REC_99894->id & 0x1FF];
         func_80099750(model->f4, (s16 *)buf, (SVECTOR *)a2);
         verts = (void *)a2;
-        nb = *(void **)((char *)D_800BCE54 + 0x25C);
+        nb = *(void **)((char *)stageScene + 0x25C);
         FACES_9A944(quads, n1, f1, e1, model->f10, 0x30, 1, NEGL_99894)
         FACES_9A944(tris, n2, f2, e2, model->fC, 0x24, 2, NEGL_99894)
     }
@@ -5804,7 +5804,7 @@ int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int ce
         v.vx = (end->vx - start->vx) >> 12;
         v.vy = (end->vy - start->vy) >> 12;
         v.vz = (end->vz - start->vz) >> 12;
-        r = func_80099894(&v, out, scratch, D_800BCE54->f244.f8, records);
+        r = func_80099894(&v, out, scratch, stageScene->f244.f8, records);
         out->vx += start->vx;
         out->vy += start->vy;
         out->vz += start->vz;
@@ -5835,7 +5835,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
     s16 gx;
     s16 gz;
 
-    q = &D_800BCE54->f244;
+    q = &stageScene->f244;
     grid = (s16 *)q->f4;
     va.vx = start[0] >> 12;
     va.vy = start[1] >> 12;
@@ -5893,7 +5893,7 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     u16 *t;
     Unk800BCE54_244 *q;
 
-    q = &D_800BCE54->f244;
+    q = &stageScene->f244;
     t = q->f4;
     v0.vx = a0->vx >> 12;
     v0.vy = a0->vy >> 12;
@@ -5972,7 +5972,7 @@ int func_8009A944(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, voi
     gte_mtc2(0, 14);
     func_80099750(a4, (s16 *)a5, a2);
     verts = a2;
-    nb = *(void **)((char *)D_800BCE54 + 0x25C);
+    nb = *(void **)((char *)stageScene + 0x25C);
     FACES_9A944(quads, n1, f1, e1, ((Unk8009A944_m *)model)->f10, 0x30, 1, NEGL_9A944)
     FACES_9A944(tris, n2, f2, e2, ((Unk8009A944_m *)model)->fC, 0x24, 2, NEGL_9A944)
     if (best <= 0x7FFF)
@@ -6010,7 +6010,7 @@ int func_8009B4EC(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *out, u_long *
     sv.vx = (a2->f8 - a0->vx) >> 12;
     sv.vy = (a2->fC - a0->vy) >> 12;
     sv.vz = (a2->f10 - a0->vz) >> 12;
-    tbl = (Unk800BCE54_258 **)(a2->f4 * 4 + (s32)D_800BCE54->f258); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+    tbl = (Unk800BCE54_258 **)(a2->f4 * 4 + (s32)stageScene->f258); /* FAKE(expr): integer arithmetic puts the index first in the addu */
     if (a2->f5 & 4)
     {
         k = (s16)a2->f6 >> 12;
@@ -6068,13 +6068,13 @@ int beginOverlayLoad(int a0, int a1)
     if (D_800BCE48->f4 == 0)
     {
         h = 0xF0;
-        if (D_800BCE60->f4 != 0)
+        if (gameDisplayState->f4 != 0)
         {
-            D_800BCE60->f14 = queueVramCopy((u_long *)D_800BCE60->f10, D_800BCE60->f14, 0, 0x100, 0, 0, 0x140, h);
+            gameDisplayState->f14 = queueVramCopy((u_long *)gameDisplayState->f10, gameDisplayState->f14, 0, 0x100, 0, 0, 0x140, h);
         }
         else
         {
-            D_800BCE60->f14 = queueVramCopy((u_long *)D_800BCE60->f10, D_800BCE60->f14, 0, 0, 0, 0x100, 0x140, h);
+            gameDisplayState->f14 = queueVramCopy((u_long *)gameDisplayState->f10, gameDisplayState->f14, 0, 0, 0, 0x100, 0x140, h);
         }
         overlayCopyMode = 1;
     }
@@ -6108,14 +6108,14 @@ int pollOverlayLoad(int overlay, int loadAddress)
             r->y = 0;
             r->w = 0x140;
             r->h = 0xF0;
-            D_800BCE60->f14 = func_80093B2C(D_800BCE60->fC, D_800BCE60->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->f14 = func_80093B2C(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         case 2:
             r->x = 0;
             r->y = 0;
             r->w = 0x140;
             r->h = 0x1E0;
-            D_800BCE60->f14 = func_80093B2C(D_800BCE60->fC, D_800BCE60->f14, (u_long *)0x1F800000, -t);
+            gameDisplayState->f14 = func_80093B2C(gameDisplayState->fC, gameDisplayState->f14, (u_long *)0x1F800000, -t);
             break;
         }
     }
@@ -6138,5 +6138,5 @@ int pollOverlayLoad(int overlay, int loadAddress)
 
 void clearAssetReadPending(s32 result)
 {
-    D_800BCE60->assetReadPending = 0;
+    gameDisplayState->assetReadPending = 0;
 }

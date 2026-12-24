@@ -32,7 +32,7 @@ typedef struct {
     u_long *f8;
     u_long *ot;
     char pad10[0x10];
-    int f20;
+    int vsyncTick;
     char pad24[0x104];
     int held;
     int pressed;

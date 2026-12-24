@@ -1,4 +1,4 @@
-"""Cross-check overlay imports against the committed resident function map."""
+"""Cross-check overlay imports against the resident functions and shared pointer slots."""
 import json
 from pathlib import Path
 import re
@@ -18,7 +18,27 @@ def bindings(path, suffix):
     return result
 
 
+def shared_slots(overlay):
+    slots = {"gameDisplayState": 0x800BCE60}
+    if overlay == "ovl2":
+        slots.update(extendedSceneObjects=0x800BCE4C, stageScene=0x800BCE54,
+                     sceneObjectSlots=0x800BCE5C)
+    return slots
+
+
 class OverlayImports(unittest.TestCase):
+    def test_resident_slots(self):
+        resident = bindings(CONFIG / "symbol_addrs.ace3.txt", "")
+        for overlay in ("ovl1", "ovl2", "ovl3", "ovl4"):
+            with self.subTest(overlay=overlay):
+                slots = shared_slots(overlay)
+                imports = bindings(CONFIG / f"symbol_addrs.{overlay}.txt",
+                                   r"(?![^\n]*\btype:func\b)[^\n]*\babsolute:True\b")
+                self.assertEqual(imports, slots)
+                for name, address in slots.items():
+                    self.assertEqual(imports.get(name), address)
+                    self.assertEqual(resident.get(name), address)
+
     def test_resident_addresses(self):
         report = json.loads((ROOT / "progress/SLPS_020.20_rev1.json").read_text())
         resident = {f["name"]: int(f["metadata"]["virtual_address"])
@@ -30,14 +50,15 @@ class OverlayImports(unittest.TestCase):
                                    r"[^\n]*\btype:func\b[^\n]*\babsolute:True\b")
                 labels = bindings(CONFIG / f"code_labels.{overlay}.txt", "")
                 self.assertTrue(imports)
-                self.assertEqual(imports, labels)
-                self.assertEqual(len(set(imports.values())), len(imports))
+                self.assertEqual(set(imports).intersection(shared_slots(overlay)), set())
+                self.assertEqual(imports | shared_slots(overlay), labels)
+                self.assertEqual(len(set(labels.values())), len(labels))
                 # An address-based declaration can bypass the shared SDK header.
                 for folder, pattern in (("src", "*.c"), ("include", "*.h")):
                     for path in (ROOT / folder / overlay).glob(pattern):
                         aliases = {int(x, 16) for x in re.findall(
-                            r"\bfunc_([0-9A-Fa-f]{8})\b", path.read_text())}
-                        self.assertFalse(aliases.intersection(imports.values()), path.name)
+                            r"\b(?:func_|D_)([0-9A-Fa-f]{8})\b", path.read_text())}
+                        self.assertFalse(aliases.intersection(labels.values()), path.name)
                 for name, address in imports.items():
                     self.assertEqual(resident.get(name), address, name)
 

@@ -178,7 +178,7 @@ typedef struct {
 } Unk800BD080;
 
 
-/* D_800BCE5C points to 64 pointers. Only entries 32..63 (D_800BCE4C)
+/* sceneObjectSlots points to 64 pointers. Only entries 32..63 (extendedSceneObjects)
  * have the full layout. Entries 0..1 end before f58 and 2..31 before f5C. */
 typedef struct {
     s32 f0;
@@ -336,16 +336,16 @@ typedef struct {
     char pad29C[4];
     WorldBounds bounds;
     s32 f2B8;
-} Unk800BCE54;
+} StageScene;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BCE54) == 0x2BC, "stage allocation");
-_Static_assert(__builtin_offsetof(Unk800BCE54, camera) == 0xB8, "stage camera");
-_Static_assert(__builtin_offsetof(Unk800BCE54, orderingTables) == 0x18, "stage ordering tables");
-_Static_assert(__builtin_offsetof(Unk800BCE54, packetBuffers) == 0x20, "stage packet buffers");
-_Static_assert(__builtin_offsetof(Unk800BCE54, f2C) == 0x2C, "stage rotation");
-_Static_assert(__builtin_offsetof(Unk800BCE54, f294) == 0x294, "stage draw offsets");
-_Static_assert(__builtin_offsetof(Unk800BCE54, bounds) == 0x2A0, "world bounds");
+_Static_assert(sizeof(StageScene) == 0x2BC, "stage allocation");
+_Static_assert(__builtin_offsetof(StageScene, camera) == 0xB8, "stage camera");
+_Static_assert(__builtin_offsetof(StageScene, orderingTables) == 0x18, "stage ordering tables");
+_Static_assert(__builtin_offsetof(StageScene, packetBuffers) == 0x20, "stage packet buffers");
+_Static_assert(__builtin_offsetof(StageScene, f2C) == 0x2C, "stage rotation");
+_Static_assert(__builtin_offsetof(StageScene, f294) == 0x294, "stage draw offsets");
+_Static_assert(__builtin_offsetof(StageScene, bounds) == 0x2A0, "world bounds");
 #endif
 
 
@@ -1182,8 +1182,8 @@ typedef struct {
 } MissionBlock;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE54, missionData) == 0x260, "mission data");
-_Static_assert(__builtin_offsetof(Unk800BCE54, objectIndices) == 0x264, "object lookup");
+_Static_assert(__builtin_offsetof(StageScene, missionData) == 0x260, "mission data");
+_Static_assert(__builtin_offsetof(StageScene, objectIndices) == 0x264, "object lookup");
 #endif
 
 /* What initMovieDecoderArena fills and configureMovieBuffers copies into Unk800BD048. */
@@ -1429,7 +1429,7 @@ typedef struct {
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
 typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
 
-/* The 0x20-byte records D_800BD0B8 holds from +0x818 (one per object), and D_800BCE5C[i] points to the same shape. */
+/* The 0x20-byte records D_800BD0B8 holds from +0x818 (one per object), and sceneObjectSlots[i] points to the same shape. */
 typedef struct {
     u32 f0;
     union {

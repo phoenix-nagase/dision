@@ -3,15 +3,15 @@
 extern void drawScriptNoOp(void);
 extern void func_800E1B48(void);
 extern void func_800E1F54(void);
-extern void func_800E1F6C(void);
-extern void func_800E1F84(void);
-extern void func_800E1F8C(void);
+extern void drawBank0Slot15NoOp(void);
+extern void drawBank1Slot0NoOp(void);
+extern void drawBank1Slot4NoOp(void);
 
 void (*drawBank0Callbacks[])(void) = {
     drawScriptNoOp, func_800E1B48, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
-    func_800E1F54, drawScriptNoOp, drawScriptNoOp, func_800E1F6C,
+    func_800E1F54, drawScriptNoOp, drawScriptNoOp, drawBank0Slot15NoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
@@ -19,8 +19,8 @@ void (*drawBank0Callbacks[])(void) = {
 };
 
 void (*drawBank1Callbacks[])(void) = {
-    func_800E1F84, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
-    func_800E1F8C, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
+    drawBank1Slot0NoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
+    drawBank1Slot4NoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,
     drawScriptNoOp, drawScriptNoOp, drawScriptNoOp, drawScriptNoOp,

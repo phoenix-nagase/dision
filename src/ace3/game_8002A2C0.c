@@ -933,7 +933,7 @@ int getReadyStreamChunkCount(void)
 
 void initStreamQueue(void) {
     int *v;
-    initCdDrive(&D_800BCE60->f20);
+    initCdDrive(&gameDisplayState->vsyncTick);
     v = (int *)streamQueuePtr;
     v[0x59] = 0xFF;
     v[0] = 0;
@@ -1078,14 +1078,14 @@ s32 stepStreamTrackList(StreamCommand *cmd)
         }
         if (t->fade != 0) {
             cmd->stage = r;
-            streamQueuePtr->fadeStartTick = D_800BCE60->f20;
+            streamQueuePtr->fadeStartTick = gameDisplayState->vsyncTick;
         } else {
             cmd->stage = 2;
         }
         break;
     case 1:
         if (getCdRequestFlags() & 0x1000000) {
-            d = D_800BCE60->f20 - streamQueuePtr->fadeStartTick;
+            d = gameDisplayState->vsyncTick - streamQueuePtr->fadeStartTick;
             if (t->time != 0) {
                 d = d * 255 / t->time;
             } else {
@@ -1101,7 +1101,7 @@ s32 stepStreamTrackList(StreamCommand *cmd)
             streamQueuePtr->volume = d;
             func_800299D8(d, streamQueuePtr->mono);
         } else {
-            streamQueuePtr->fadeStartTick = D_800BCE60->f20;
+            streamQueuePtr->fadeStartTick = gameDisplayState->vsyncTick;
         }
         if (streamQueuePtr->readDone != 0) {
             cmd->stage = 2;
@@ -1165,10 +1165,10 @@ s32 stepStreamFadeOut(StreamCommand *cmd)
     }
     switch (cmd->stage) {
     case 0:
-        g->fadeStartTick = D_800BCE60->f20;
+        g->fadeStartTick = gameDisplayState->vsyncTick;
         cmd->stage = 1;
     case 1:
-        t = 0x1000 - (((D_800BCE60->f20 - streamQueuePtr->fadeStartTick) << 12) >> 6);
+        t = 0x1000 - (((gameDisplayState->vsyncTick - streamQueuePtr->fadeStartTick) << 12) >> 6);
         if (t > 0x1000) {
             t = 0x1000;
         }
@@ -1534,7 +1534,7 @@ s32 updateInputSpriteSlots(void)
     for (i = 0; i < 3; i++) {
         if (q[i] == D_800BCE88->input.slots.previous[i]) {
             if (D_800BCE88->input.slots.frames[i] < inputLayouts[D_800BCE88->f0].duration * 30) {
-                if (~D_800BCE60->f0 & 0x20000000) {
+                if (~gameDisplayState->f0 & 0x20000000) {
                     D_800BCE88->input.slots.frames[i]++;
                 }
             } else {
@@ -1571,7 +1571,7 @@ u_long *func_8002CE70(u_long *ot, u_long *out)
 
     drawn = 0;
     e = &inputLayouts[D_800BCE88->f0];
-    if (D_800BCE88->f0 == 0 && D_800BCE60->sceneIndex == 2 && (D_800BCE54->f0 & 1)) {
+    if (D_800BCE88->f0 == 0 && gameDisplayState->sceneIndex == 2 && (stageScene->f0 & 1)) {
         return out;
     }
     for (i = 0; i < 3; i++) {
@@ -1694,7 +1694,7 @@ u_long *func_8002D3F4(u_long *arg0, u_long *arg1)
     updateInputSpriteSlots();
     m = D_800BCE88->f0;
     if (m < 2 || m == 7 || m == 10 || m == 9) {
-        if (D_800BCE60->f39C != 1) {
+        if (gameDisplayState->f39C != 1) {
             return arg1;
         }
     }
@@ -1797,7 +1797,7 @@ void func_8002D79C(int arg)
     else
         gameSpuCommon.cd.mix = 0;
     gameSpuCommon.cd.reverb = 0;
-    volume = D_800BCE60->f399 >> 1;
+    volume = gameDisplayState->f399 >> 1;
     gameSpuCommon.cd.volume.right = volume;
     gameSpuCommon.cd.volume.left = volume;
     SpuSetCommonAttr(&gameSpuCommon);
@@ -2080,11 +2080,11 @@ void applyGameVoiceVolumeAndNote(s32 idx)
     s32 scale;
     s32 l;
 
-    scale = D_800BCE60->f398;
+    scale = gameDisplayState->f398;
     p = &gameVoices[idx];
     attr.voice = 1 << idx;
     attr.mask = 0x23;
-    if (D_800BCE60->f39A & 1) {
+    if (gameDisplayState->f39A & 1) {
         l = (abs(p->volume.left) + abs(p->volume.right)) * scale >> 9;
         l = (l * p->f11) >> 7;
         attr.volume.left = l;
@@ -2111,7 +2111,7 @@ void func_8002E0D0(s32 idx)
 {
     SpuVoiceAttr attr;
     GameVoice *voice = &gameVoices[idx];
-    Unk800BCE60 *g = D_800BCE60;
+    GameDisplayState *g = gameDisplayState;
     Unk800C5A10 *sample = &D_800C5A10[voice->f0];
     int volume = g->f398;
     int left, right, level;
@@ -2156,16 +2156,16 @@ void updateGameVoices(void)
 
     mode = getActiveStreamId() & 0x7FF;
     if (mode == 0x1E6 || (u32)(mode - 0x23) < 0x24) {
-        func_8002D844(D_800BCE60->f399);
+        func_8002D844(gameDisplayState->f399);
     } else {
-        func_8002D844(D_800BCE60->f398);
+        func_8002D844(gameDisplayState->f398);
     }
-    if (D_800BCE60->f0 & 0x20000000) {
+    if (gameDisplayState->f0 & 0x20000000) {
         func_8002D80C(0);
     } else {
         func_8002D80C(0x3FFF);
     }
-    if (~D_800BCE60->f0 & 0x20000000) {
+    if (~gameDisplayState->f0 & 0x20000000) {
         tickSoundTimers();
     }
     func_8002F2CC();
@@ -2701,7 +2701,7 @@ void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 
     h = playGameSample(a0);
     if (h != 0xFF) {
-        updateSoundDirection(&v, &D_800BCE54->f28->f4, p);
+        updateSoundDirection(&v, &stageScene->f28->f4, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
         invertLeftVolumeForNegativeOffset(h, v.fA);
@@ -2718,7 +2718,7 @@ void func_8002F460(s32 a0, void *a1, s32 a2)
 
     h = func_8002DBE0(a0);
     if (h != 0xFF) {
-        updateSoundDirection(&v, &D_800BCE54->f28->f4, p);
+        updateSoundDirection(&v, &stageScene->f28->f4, p);
         attenuateGameVoiceByDistance(h, &v, t);
         panGameVoiceByDirection(h, &v);
         invertLeftVolumeForNegativeOffset(h, v.fA);
@@ -2785,7 +2785,7 @@ void func_8002F70C(int a0, int a1)
 {
     unsigned short v;
 
-    v = D_800BCE5C[a1]->f48;
+    v = sceneObjectSlots[a1]->f48;
     if (v < 0x30) {
         trackedSlots[a0].preset = trackedVoiceByType[v & 0x3F];
     }
@@ -2913,13 +2913,13 @@ void func_8002F9AC(void *arg0)
                 restoreGameVoice(alternate[3]);
                 panGameVoiceByDirection(alternate[3], dir);
                 adjustVoiceNoteForDistanceChange(alternate[3], (int *)dir);
-                if (D_800BCE54->f4 & 0x20) {
+                if (stageScene->f4 & 0x20) {
                     gameVoices[alternate[3]].volume.left /= 2;
                     gameVoices[alternate[3]].volume.right /= 2;
                 }
             }
         }
-        if (D_800BCE54->f4 & 0x20) {
+        if (stageScene->f4 & 0x20) {
             gameVoices[first].volume.left = gameVoices[first].volume.left * 30 / 100;
             gameVoices[first].volume.right = gameVoices[first].volume.right * 30 / 100;
             gameVoices[second].volume.left = gameVoices[second].volume.left * 30 / 100;
@@ -4041,8 +4041,8 @@ extern s32 stateSceneResults[15];
 
 s32 handleMissionSceneChange(s32 next, s32 arg)
 {
-    s32 state = D_800BCE54->f4;
-    s32 step = D_800BCE54->f8;
+    s32 state = stageScene->f4;
+    s32 step = stageScene->f8;
     s32 ret = 0;
 
     if (next == 8) {
@@ -4132,7 +4132,7 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
     }
     if (state == 0x10000000) {
         ret = stateSceneResults[11];
-        D_800BCE60->f3AC++;
+        gameDisplayState->f3AC++;
         func_8003048C();
         requestStreamReset(0, 0);
         DecDCToutCallback(0);
@@ -4175,13 +4175,13 @@ void func_800323F8(s32 arg0)
     setResidentArenaCursor(arg0);
     i = 0;
     do {
-        *(void **)((char *)D_800BCE54 + (off = i * 4) + 0x18) = allocResidentBytes(0x4000);
-        *(void **)((char *)D_800BCE54 + off + 0x20) = allocResidentBytes(0x1B800);
+        *(void **)((char *)stageScene + (off = i * 4) + 0x18) = allocResidentBytes(0x4000);
+        *(void **)((char *)stageScene + off + 0x20) = allocResidentBytes(0x1B800);
         i++;
     } while (i < 2);
 
     i = 0;
-    p = D_800BCE5C;
+    p = sceneObjectSlots;
     do {
         q = *p;
         v = q->f0;
@@ -4202,8 +4202,8 @@ void func_800324AC(u32 arg0)
     i = 0;
     do {
         int o = i << 2;
-        *(void **)((char *)D_800BCE54 + o + 0x18) = allocResidentBytes(0x4000);
-        *(void **)((char *)D_800BCE54 + o + 0x20) = allocResidentBytes(0x1B800);
+        *(void **)((char *)stageScene + o + 0x18) = allocResidentBytes(0x4000);
+        *(void **)((char *)stageScene + o + 0x20) = allocResidentBytes(0x1B800);
         i++;
     } while (i < 2);
 }
