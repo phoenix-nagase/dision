@@ -46,15 +46,15 @@ extern int writeSaveHeaderForAccountWrite(void);
 extern void writeSelectedAccountIndex(void);
 extern int writeMenuAccountRecord(void);
 extern int handleAccountWriteErrorInput(void);
-extern void func_800EA2E8(void);
-extern int func_800EA3F4(void);
-extern void func_800EA744(void);
-extern int func_800EA8AC(void);
+extern void showSaveSlotMenu(void);
+extern int updateSaveSlotMenu(void);
+extern void checkSaveSlotForOverwrite(void);
+extern int handleEmptySaveSlotInput(void);
 extern int updateMenuPage14(void);
-extern void func_800EAF44(void);
-extern void func_800EB064(void);
-extern void func_800EB174(void);
-extern int func_800EB280(void);
+extern void prepareSaveSlotWrite(void);
+extern void writeSaveSlotAccount(void);
+extern void writeSaveSlotRecord(void);
+extern int handleSaveSlotWriteErrorInput(void);
 
 /* menuPageBanks selects the page, then DF8->f1 selects a step.
  * The dispatcher ignores results. Keep each callback's declared type. */
@@ -138,13 +138,13 @@ struct {
     writeSaveHeaderForAccountWrite, writeSelectedAccountIndex, writeMenuAccountRecord, handleAccountWriteErrorInput
 };
 
-MenuStepPair menuPage13Steps = {func_800EA2E8, func_800EA3F4};
+MenuStepPair menuPage13Steps = {showSaveSlotMenu, updateSaveSlotMenu};
 
 struct {
     MenuStep step0;
     MenuResultStep step1;
     MenuResultStep step2;
-} menuPage14Steps = {func_800EA744, func_800EA8AC, updateMenuPage14};
+} menuPage14Steps = {checkSaveSlotForOverwrite, handleEmptySaveSlotInput, updateMenuPage14};
 
 struct {
     MenuStep step0;
@@ -152,21 +152,21 @@ struct {
     MenuStep step2;
     MenuResultStep step3;
 } menuPage15Steps = {
-    func_800EAF44, func_800EB064, func_800EB174, func_800EB280
+    prepareSaveSlotWrite, writeSaveSlotAccount, writeSaveSlotRecord, handleSaveSlotWriteErrorInput
 };
 
-extern void func_800EB388(void);
-extern void func_800EB42C(void);
-extern void func_800EB4F4(void);
-extern void func_800EB57C(void);
+extern void showSaveCompletion(void);
+extern void updateSaveCompletion(void);
+extern void showSaveMenuDiscCheckPrompt(void);
+extern void updateSaveMenuDiscCheckPrompt(void);
 extern int checkStageDisc(void);
-extern int func_800EB944(void);
-extern int func_800EB98C(void);
+extern int waitForSaveMenuDiscLidOpen(void);
+extern int retrySaveMenuDiscCheck(void);
 
 /* Pages 16 through 18 of the dispatch table at 0x8010B30C. */
-void (*menuPage16Steps[2])(void) = {func_800EB388, func_800EB42C};
-void (*menuPage17Steps[2])(void) = {func_800EB4F4, func_800EB57C};
-int (*stageDiscSteps[3])(void) = {checkStageDisc, func_800EB944, func_800EB98C};
+void (*menuPage16Steps[2])(void) = {showSaveCompletion, updateSaveCompletion};
+void (*menuPage17Steps[2])(void) = {showSaveMenuDiscCheckPrompt, updateSaveMenuDiscCheckPrompt};
+int (*stageDiscSteps[3])(void) = {checkStageDisc, waitForSaveMenuDiscLidOpen, retrySaveMenuDiscCheck};
 
 /* The entries point at objects. Page banks have different lengths and
  * some contain both void and integer-returning steps. */
@@ -178,11 +178,11 @@ const void *menuPageBanks[19] = {
     &menuPage16Steps, &menuPage17Steps, &stageDiscSteps
 };
 
-extern void func_800EB9EC(void);
-extern int func_800EBBD0(void);
-extern void func_800EBC3C(void);
-extern void func_800EBD48(void);
+extern void initSaveMenu(void);
+extern int waitForSaveMenuFadeStart(void);
+extern void fadeSaveMenuToBlack(void);
+extern void runMenuPageFrame(void);
 
 MenuBank6 menuBank6 = {
-    {func_800EB9EC, func_800EBBD0, func_800EBC3C, func_800EBD48}
+    {initSaveMenu, waitForSaveMenuFadeStart, fadeSaveMenuToBlack, runMenuPageFrame}
 };

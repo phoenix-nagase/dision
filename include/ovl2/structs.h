@@ -467,7 +467,7 @@ typedef struct {
     int entry;
 } DiscCheck;
 
-/* The block D_80112DC4 points to (graphics state: the ordering table, the frame counters). */
+/* The block menuGraphics points to (graphics state: the ordering table, the frame counters). */
 typedef struct {
     int ot[2];
     int f8;
@@ -633,7 +633,7 @@ typedef struct {
     int f25C;
 } Ovl2Dd0;
 
-/* Record the pointer at D_80112DC0 + 0x5C points to (per-object flag bytes). */
+/* Page-specific bytes indexed by the draw commands. */
 typedef struct {
     u8 f0, f1, f2, f3, f4, f5;
     char pad6[0x32 - 6];
@@ -641,14 +641,14 @@ typedef struct {
     u8 f35[4];
     u8 f39[4];
     u8 pad3D[3];
-} Ovl2Dc0_Rec;
+} MenuDrawSelection;
 
-/* Segment record the block D_80112DC0 points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
+/* Segment record the block menuGridState points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
 typedef struct { short f0, f2, f4, f6, f8, fA, fC, fE; } Ovl2Seg;
 
 typedef struct { s16 f0, f2; char pad4[8]; } MenuGridEntry;
 
-/* Prefix of the 0x5718-byte menu block at D_80112DC0. */
+/* Prefix of the 0x5718-byte menu block at menuGridState. */
 typedef struct {
     char pad0[0x14];
     void *f14[2];
@@ -658,10 +658,10 @@ typedef struct {
     char pad38[4];
     Ovl2Seg *segment;
     Ovl2Seg initial;
-    s16 *f50[3];
-    Ovl2Dc0_Rec *f5C;
-    int f60;
-} Ovl2Dc0;
+    s16 *ramps[3]; /* value, limit, state. Each has 16 entries. */
+    MenuDrawSelection *selection;
+    int scrollTick;
+} MenuGridPrefix;
 
 /* Record D_80112DB8 points to (a page selector: two index bytes at 2 and 3, a byte table at 4, a count at 0xB8). */
 typedef struct {

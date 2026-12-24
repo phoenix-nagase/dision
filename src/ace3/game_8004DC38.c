@@ -1806,7 +1806,7 @@ s32 func_80051E34(s32 arg0)
         o->f4 = q->fE;
     }
     if (q->fF != 0xFF) {
-        func_80048AD4(q->fF);
+        applyTerrainTileChanges(q->fF);
     }
     if (q->f1 == 3 && q->f3 != 0) {
         D_800C6FD0[i] |= 0x20000;
@@ -2906,8 +2906,8 @@ extern Unk800BCF24 scriptActorPreset2;
 void queueDelayedSound(s32, s32);
 void func_8005F0E4(int);
 void func_80072780(Unk80071770 *);
-void func_8004C2C8(s32);
-void func_8004C338(s32);
+void enableMissionObjectLink(s32);
+void disableMissionObjectLink(s32);
 short func_80056148(char *p);
 void queueRadioCue(s32 arg0, s32 arg1);
 u8 *runMissionClockBranch(u8 *arg0, s32 arg1);
@@ -3181,10 +3181,10 @@ u8 *runMissionScript(u8 *p)
                 s32 b = *p++;
                 if (*p == 1) {
                     p++;
-                    func_8004C2C8(b);
+                    enableMissionObjectLink(b);
                 } else {
                     p++;
-                    func_8004C338(b);
+                    disableMissionObjectLink(b);
                 }
             }
             break;

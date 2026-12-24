@@ -212,7 +212,7 @@ void func_8003A008(void)
     func_80063AF0();
     func_8005E2C0();
     func_8003B924();
-    func_8003ECBC();
+    initTargetHudPackets();
     initPanelPackets();
     initGuidancePackets();
 }
@@ -237,7 +237,7 @@ void func_8003A0B4(Unk80063E4C *arg0)
     drawMissionScore(arg0);
     drawHudPanel(arg0);
     func_8003C5B0(arg0);
-    func_8003EFE0(arg0);
+    drawTargetHud(arg0);
     func_80063E4C(arg0);
     drawFlightHud(arg0);
     if (D_800BCE54->f4 & 0x800)
@@ -302,7 +302,7 @@ void func_8003A23C(Unk8003A23C *arg0)
 }
 
 s32 func_8003B34C(void);
-void func_8003EF40(void);
+void updateTargetHud(void);
 int updatePanelTransition(void);
 s32 updatePanelPortrait(void);
 void resetPanelTransition(void);
@@ -316,7 +316,7 @@ void updateFrameBlend(void)
     s32 k;
 
     func_8003B34C();
-    func_8003EF40();
+    updateTargetHud();
     updatePanelTransition();
     updatePanelPortrait();
     if (D_800BCE54->f0 & 1)
@@ -1210,17 +1210,17 @@ void func_8003C250(void)
 void func_8003C5B0(Unk80063E4C *arg0)
 {
     func_8003C650();
-    func_8003D08C(arg0);
-    func_8003D138();
-    func_8003D280();
+    prepareRadarView(arg0);
+    updateRadarDistances();
+    updateRadarRange();
     func_8003D458();
     mapRadarQuad(arg0);
-    func_8003D9C8();
+    projectRadarBlips();
     func_8003DE5C();
     func_8003C690();
     if (D_800BCE60->f95A == 0 && (D_800BCE60->input.buttons & 0x8000)) {
         drawRadarMap();
-        func_8003CB90();
+        linkRadarMapPackets();
     }
 }
 
@@ -1289,7 +1289,7 @@ void func_8003C690(void)
     addPrim(ot, &PKT->fA94[1]);
 }
 
-void func_8003CB90(void)
+void linkRadarMapPackets(void)
 {
     u_long *ot = (u_long *)D_800BCE54->f10;
     s32 i;
@@ -1332,7 +1332,7 @@ void func_8003CB90(void)
     ADD_MODE(ot, &PKT->fCB0[0]);
 }
 
-void func_8003D08C(Unk80063E4C *arg0)
+void prepareRadarView(Unk80063E4C *arg0)
 {
     Unk800BCFB0 *out;
     s32 *p;
@@ -1356,7 +1356,7 @@ void func_8003D08C(Unk80063E4C *arg0)
     D_800BCFB0 = out;
 }
 
-void func_8003D138(void)
+void updateRadarDistances(void)
 {
     s32 i = 2;
     s32 dx;
@@ -1386,7 +1386,7 @@ void func_8003D138(void)
     }
 }
 
-void func_8003D280(void)
+void updateRadarRange(void)
 {
     s32 id = D_800C6D60.fE;
     s32 dist = 0x40000;
@@ -1485,14 +1485,14 @@ void mapRadarQuad(Unk80063E4C *arg0)
     p->v2 = p->v3 = ((bottom - D_800BCFB0->f4) >> 12) + 64;
 }
 
-void func_8003D9C8(void)
+void projectRadarBlips(void)
 {
-    func_8003DA08();
+    projectObjectRadarBlips();
     if (D_800C6D60.f1C <= 0x8000)
         func_8003DCF0();
 }
 
-void func_8003DA08(void)
+void projectObjectRadarBlips(void)
 {
     s32 i;
     s32 range = D_800C6D60.f1C;
@@ -1868,7 +1868,7 @@ int projectRadarPoint(void *st, short *out, unsigned short *in)
 
 /* Allocates the two marker packet buffers and presets every packet: 0x40 green
  * lines, 0x80 green three-point lines, 0x40 and 4 sprites, all semi-transparent. */
-void func_8003ECBC(void)
+void initTargetHudPackets(void)
 {
     /* The packet buffer behind D_800BCFBC, by its primitive types. */
     typedef struct {
@@ -1882,8 +1882,8 @@ void func_8003ECBC(void)
     /* What D_800BCFB8 points to: the two buffers, then a count per packet run. */
     typedef struct { int buf[2]; int n[4]; } Lists;
 #define QUEUE ((Queue *)D_800BCFBC)
-    void func_8003F284(void);
-    void func_800409AC(void);
+    void resetTargetMarkers(void);
+    void resetLockReticle(void);
     s32 i;
     s32 j;
 
@@ -1918,12 +1918,12 @@ void func_8003ECBC(void)
         setlen(QUEUE, 1);
         QUEUE->tpage = 0xE1000636;
     }
-    func_8003F284();
-    func_800409AC();
+    resetTargetMarkers();
+    resetLockReticle();
 #undef QUEUE
 }
 
-void func_8003EF40(void)
+void updateTargetHud(void)
 {
     if (D_800BCE60->f3AA == 5 || D_800BCE60->f3AA == 6 || D_800BCE60->f3AA == 9
         || (func_8003A5C0() == 1 && (D_800BCE60->f3AB == 5 || D_800BCE60->f3AB == 6 || D_800BCE60->f3AB == 9))) {
@@ -1931,19 +1931,19 @@ void func_8003EF40(void)
     } else {
         D_800C6D60.f10 = 0;
     }
-    func_8003F2CC();
+    updateTargetMarkerStates();
     updateLockReticle();
 }
 
-void func_8003EFE0(Unk80063E4C *arg0)
+void drawTargetHud(Unk80063E4C *arg0)
 {
-    func_8003F018();
+    beginTargetHudPackets();
     drawTargetMarkers();
-    func_80040E70();
-    func_8003F054();
+    drawLockReticle();
+    linkTargetHudPackets();
 }
 
-void func_8003F018(void)
+void beginTargetHudPackets(void)
 {
     int *p = D_800BCFB8;
     Unk800BCE60 *q = D_800BCE60;
@@ -1959,7 +1959,7 @@ void func_8003F018(void)
     D_800BCFBC = *r;
 }
 
-void func_8003F054(void)
+void linkTargetHudPackets(void)
 {
     u_long *ot = D_800BCE54->f10;
     s32 i;
@@ -1975,7 +1975,7 @@ void func_8003F054(void)
     addPrim(ot, D_800BCFBC);
 }
 
-void func_8003F284(void)
+void resetTargetMarkers(void)
 {
     s32 i;
 
@@ -1991,7 +1991,7 @@ void func_8003F284(void)
     }
 }
 
-void func_8003F2CC(void)
+void updateTargetMarkerStates(void)
 {
     Unk800C6D60 *c;
     Unk800C6D60 *d;
@@ -2037,7 +2037,7 @@ void func_8003F2CC(void)
             if (d->f10 != 0)
                 continue;
             if (o->f1 == 0 || reticle.slot != i) {
-                o->f1 = func_800409D4(i);
+                o->f1 = tryStartLockReticle(i);
             } else if (u[-1] == 2) {
                 o->f0 = 3;
                 d->f12 = i;
@@ -2052,13 +2052,13 @@ void func_8003F2CC(void)
 }
 
 s32 drawHeadingArrow(s32 slot);
-void func_80040740(s32 kind, s32 x, s32 y);
-s32 func_8003FA80(s32 slot, u32 colour);
+void drawTargetIcon(s32 kind, s32 x, s32 y);
+s32 drawBoxMarker(s32 slot, u32 colour);
 s32 drawHexMarker(s32 slot, u32 colour);
 s32 drawDiagonalMarker(s32 slot, u32 colour);
 
-void func_8004084C(s32, s32, s32);
-void func_80040900(s32, s32, s32);
+void drawTargetLabel(s32, s32, s32);
+void drawSmallTargetLabel(s32, s32, s32);
 
 void drawTargetMarkers(void)
 {
@@ -2126,22 +2126,22 @@ void drawTargetMarkers(void)
             spr++;
             func_8003B7B0(dist % 10, x1 + 0x11, y1, 2, spr, 0);
             D_800BCFB8[5]++;
-            func_8004084C(m->f3, x0, y0);
+            drawTargetLabel(m->f3, x0, y0);
         }
         if (m->f4 != 0xFF) {
-            func_80040900(m->f4, x1, y0);
+            drawSmallTargetLabel(m->f4, x1, y0);
         }
         if (m->f5 == 1) {
-            func_80040740(m->f5, x0, y1);
+            drawTargetIcon(m->f5, x0, y1);
         } else if (m->f5 == 2) {
-            func_80040740(m->f5, x0, y1);
+            drawTargetIcon(m->f5, x0, y1);
         } else if (m->f5 == 3) {
             colour = 0xFF4000;
-            func_8004084C(m->f3, x0, y0);
-            func_80040740(m->f5, x0, y1);
+            drawTargetLabel(m->f3, x0, y0);
+            drawTargetIcon(m->f5, x0, y1);
         }
         if ((D_800C6FD0[i] & 0x40000) && m->f0 == 1) {
-            func_8004084C(m->f3, x0, y0);
+            drawTargetLabel(m->f3, x0, y0);
             continue;
         }
         if (D_800BCEB4->f0 & 4) {
@@ -2149,7 +2149,7 @@ void drawTargetMarkers(void)
         } else {
             switch (m->f2 & 0xF) {
             case 1:
-                func_8003FA80(i, colour);
+                drawBoxMarker(i, colour);
                 break;
             case 2:
                 drawHexMarker(i, colour);
@@ -2165,7 +2165,7 @@ void drawTargetMarkers(void)
 /* Queues the target marker for entity idx: two L shapes, or four corner
  * brackets, as three-point lines. Returns 1 when there is nothing to draw;
  * retail sets no return value on the drawing paths. */
-s32 func_8003FA80(s32 idx, u32 colour)
+s32 drawBoxMarker(s32 idx, u32 colour)
 {
     s32 v[4];
     Unk800C67A0 *box;
@@ -2477,7 +2477,7 @@ s32 drawHeadingArrow(s32 slot)
     return 0;
 }
 
-void func_80040740(s32 kind, s32 x, s32 y)
+void drawTargetIcon(s32 kind, s32 x, s32 y)
 {
     Unk800B10CC *t;
     Unk800BCFBC_1008 *p;
@@ -2517,7 +2517,7 @@ void func_80040740(s32 kind, s32 x, s32 y)
     }
 }
 
-void func_8004084C(s32 arg0, s32 arg1, s32 arg2)
+void drawTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800B10CC *t = &hudLabelRects[arg0];
     Unk800BCFBC_1008 *p;
@@ -2537,7 +2537,7 @@ void func_8004084C(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-void func_80040900(s32 arg0, s32 arg1, s32 arg2)
+void drawSmallTargetLabel(s32 arg0, s32 arg1, s32 arg2)
 {
     Unk800B10CC *t = &hudSmallLabelRects[arg0];
     Unk800BCFBC_1008 *p;
@@ -2557,7 +2557,7 @@ void func_80040900(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-void func_800409AC(void)
+void resetLockReticle(void)
 {
     reticle.x = 0xA0;
     reticle.y = 0x78;
@@ -2566,7 +2566,7 @@ void func_800409AC(void)
     reticle.size = 0x40;
 }
 
-s32 func_800409D4(s32 arg0)
+s32 tryStartLockReticle(s32 arg0)
 {
     if (reticle.state == 0) {
         reticle.state = 1;
@@ -2631,7 +2631,7 @@ s32 updateLockReticle(void)
             (D_800BCE5C[r->slot]->f0 & 0x100))
             selectDisplayMessage(14);
         if (D_800C6FD0[r->slot] & 0x800000)
-            func_80048C0C(8, 0, D_800BCEF8[r->slot].f10->f3);
+            requestPanelCue(8, 0, D_800BCEF8[r->slot].f10->f3);
         r->state = 2;
         return 0;
     }
@@ -2662,7 +2662,7 @@ s32 updateLockReticle(void)
             (D_800BCE5C[r->slot]->f0 & 0x100))
             selectDisplayMessage(14);
         if (D_800C6FD0[r->slot] & 0x800000)
-            func_80048C0C(8, 0, D_800BCEF8[r->slot].f10->f3);
+            requestPanelCue(8, 0, D_800BCEF8[r->slot].f10->f3);
         r->state = 2;
         return 0;
     }
@@ -2672,7 +2672,7 @@ s32 updateLockReticle(void)
  * three-point lines while the kind is under 0x20, otherwise eight line
  * segments. Returns 0 when the reticle is off; retail sets no return value on
  * the drawing paths. */
-s32 func_80040E70(void)
+s32 drawLockReticle(void)
 {
     s16 w;
     s32 x;
@@ -3348,9 +3348,9 @@ void updatePanelSelection(Unk80063E4C *state)
     else if (state->f0 & 7) {
         selectPanelMessagePair(0);
         if (state->f0 & 2)
-            func_80048C0C(1, 60, 0);
+            requestPanelCue(1, 60, 0);
         if (state->f0 & 4)
-            func_80048C0C(2, 60, 0);
+            requestPanelCue(2, 60, 0);
     } else if (checkMissionBoundary(0) == 1 && D_800BCE60->f38C != 32 &&
                D_800BCE60->f38C != 47 && D_800BCE60->f38C != 53) {
         selectPanelMessagePair(3);

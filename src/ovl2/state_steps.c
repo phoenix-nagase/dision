@@ -1,17 +1,17 @@
 #include "common.h"
 
-extern int func_800FB4F0(void);
-extern int func_800FB574(void);
-extern int func_800FB58C(void);
-extern int func_800FB6E8(void);
-extern int func_800FB7A4(void);
-extern int func_800FB7F4(void);
-extern int func_800FB948(void);
-extern int func_800FB9C4(void);
-extern int func_800FBA30(void);
-extern int func_800FBB74(void);
-extern int func_800FBBE0(void);
-extern int func_800FBC0C(void);
+extern int queueGroundLoadingScreenRead(void);
+extern int waitForGroundLoadingScreenRead(void);
+extern int initGroundLoadingScreen(void);
+extern int queueGroundBundleRead(void);
+extern int pollGroundBundleRead(void);
+extern int installGroundBundle(void);
+extern int queueSharedMenuBundleRead(void);
+extern int pollSharedMenuBundleRead(void);
+extern int installSharedMenuBundle(void);
+extern int dismissGroundLoadingScreen(void);
+extern int startGroundLoadRamp(void);
+extern int waitForGroundLoadRamp(void);
 
 /* The loader indexes the files by the halfword at +0x38C and the
    sound cues by the word at +0x80 in the graphics state. */
@@ -28,13 +28,13 @@ int groundCueIds[4] = {0x56, 0x54, 0x55, 0x57};
 
 /* Both state machines index by the byte at +0x7D. The shared six steps
    occupy slots 0..5 in the first table and 3..8 in the second. */
-int (*D_80111710[])(void) = {
-    func_800FB6E8, func_800FB7A4, func_800FB7F4, func_800FB948,
-    func_800FB9C4, func_800FBA30, func_800FBBE0, func_800FBC0C,
+int (*groundLoadSteps[])(void) = {
+    queueGroundBundleRead, pollGroundBundleRead, installGroundBundle, queueSharedMenuBundleRead,
+    pollSharedMenuBundleRead, installSharedMenuBundle, startGroundLoadRamp, waitForGroundLoadRamp,
 };
 
-int (*D_80111730[])(void) = {
-    func_800FB4F0, func_800FB574, func_800FB58C, func_800FB6E8,
-    func_800FB7A4, func_800FB7F4, func_800FB948, func_800FB9C4,
-    func_800FBA30, func_800FBB74,
+int (*groundLoadingScreenSteps[])(void) = {
+    queueGroundLoadingScreenRead, waitForGroundLoadingScreenRead, initGroundLoadingScreen, queueGroundBundleRead,
+    pollGroundBundleRead, installGroundBundle, queueSharedMenuBundleRead, pollSharedMenuBundleRead,
+    installSharedMenuBundle, dismissGroundLoadingScreen,
 };

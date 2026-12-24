@@ -120,7 +120,7 @@ segments:
       - [0x3FBC8, data]
       - [0x42578, .data, debrief_labels]
       - [0x42650, .data, menu_streams]
-      - [0x42A1C, data]
+      - [0x42A1C, .data, menu_noop_pointers]
       - [0x42A34, .data, menu_mode4_steps]
       - [0x42A38, .data, menu_bg_names]
       - [0x42AD8, .data, game_800F5CA4]

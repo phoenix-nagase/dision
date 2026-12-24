@@ -28,17 +28,17 @@ int func_800DBAEC(unsigned char *p)
     setActiveDrawSlotMask(2, 0x10000);
     t = p[3];
     if (t == 0) {
-        ((char *)D_80112DC0[0x17])[0x32] = p[0];
+        ((char *)menuGridState[0x17])[0x32] = p[0];
     } else if (t == 1) {
-        ((char *)D_80112DC0[0x17])[0x32] = p[1] + 2;
+        ((char *)menuGridState[0x17])[0x32] = p[1] + 2;
     } else if (t == 2) {
-        ((char *)D_80112DC0[0x17])[0x32] = p[2] + 5;
+        ((char *)menuGridState[0x17])[0x32] = p[2] + 5;
     }
-    ((char *)D_80112DC0[0x17])[0x33] = 0;
-    ((char *)D_80112DC0[0x17])[0x34] = p[0];
-    ((char *)D_80112DC0[0x17])[0x35] = p[1];
-    ((char *)D_80112DC0[0x17])[0x36] = p[2];
+    ((char *)menuGridState[0x17])[0x33] = 0;
+    ((char *)menuGridState[0x17])[0x34] = p[0];
+    ((char *)menuGridState[0x17])[0x35] = p[1];
+    ((char *)menuGridState[0x17])[0x36] = p[2];
     t = p[3];
-    ((char *)D_80112DC0[0x17])[0x37] = t;
+    ((char *)menuGridState[0x17])[0x37] = t;
     return 1;
 }
