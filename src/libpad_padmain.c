@@ -5,51 +5,51 @@
 void ChangeClearRCnt(int, int);
 void SysDeqIntRP(int, void *);
 void SysEnqIntRP(int, void *);
-extern volatile int *D_80194F08;
-extern void (*D_80194ED0)(void);
-extern int D_80194F10;
-extern int D_80194EE0;
-extern void (*D_80194EAC)(void *);
-extern PadPort *D_80194EDC;
-extern int D_80194EFC, D_80194EF8;
+extern volatile int *padInterruptRegs;
+extern void (*padVsyncPollHook)(void);
+extern int padVsyncPending;
+extern int padCommunicationActive;
+extern void (*padPortResetHook)(void *);
+extern PadPort *padPorts;
+extern int padLastPort, padFirstPort;
 
 int PadEnableCom(int mask)
 {
     int mode = mask;
-    int old = (D_80194EFC << 1) | !D_80194EF8;
+    int old = (padLastPort << 1) | !padFirstPort;
 
     if (old == mode)
         return old;
-    D_80194EE0 = 0;
+    padCommunicationActive = 0;
     if (mode & 1) {
-        D_80194EF8 = 0;
+        padFirstPort = 0;
         if (padWaitFrames[0] >= 150)
-            D_80194EAC(D_80194EDC);
+            padPortResetHook(padPorts);
         padWaitFrames[0] = 0;
     } else {
-        D_80194EF8 = 1;
+        padFirstPort = 1;
     }
     if (mode & 2) {
-        D_80194EFC = 1;
+        padLastPort = 1;
         if (padWaitFrames[1] >= 150)
-            D_80194EAC(D_80194EDC + 1);
+            padPortResetHook(padPorts + 1);
         padWaitFrames[1] = 0;
     } else {
-        D_80194EFC = 0;
+        padLastPort = 0;
     }
-    D_80194EE0 = 1;
+    padCommunicationActive = 1;
     return old;
 }
 
-extern int D_80194EE8, D_80194EEC, D_80194EF0;
-extern volatile PadSerial *D_80194F0C;
-extern void (*D_80194EA8)(int);
+extern int padCurrentPort, padSerialStep, D_80194EF0;
+extern volatile PadSerial *padSerialRegs;
+extern void (*padSerialResultHook)(int);
 int _padInitSioMode(PadPort *);
 void dispatchPadSerialStep(PadPort *);
 extern int chkRC2wait(void);
-extern int D_80194F00[2];
-extern void (*D_80194EC8)(PadPort *);
-extern void (*D_80194ECC)(PadPort *);
+extern int padPendingSlots[2];
+extern void (*padProcessReplyHook)(PadPort *);
+extern void (*padFinishReplyHook)(PadPort *);
 
 int handlePadVsync(void);
 int pollPadVsync(void);
@@ -64,41 +64,41 @@ void _padSetVsyncParam(void)
 
 int pollPadVsync(void)
 {
-    volatile int *irq = D_80194F08;
+    volatile int *irq = padInterruptRegs;
 
     if (!(irq[1] & 1))
         return 0;
     if (!(irq[0] & 1))
         return 0;
-    if (D_80194ED0)
-        D_80194ED0();
+    if (padVsyncPollHook)
+        padVsyncPollHook();
     return 1;
 }
 
 int handlePadVsync(void)
 {
-    D_80194F10 = 1;
-    if (D_80194EF8 && padWaitFrames[0] < 150)
+    padVsyncPending = 1;
+    if (padFirstPort && padWaitFrames[0] < 150)
         padWaitFrames[0]++;
-    if (!D_80194EFC && padWaitFrames[1] < 150)
+    if (!padLastPort && padWaitFrames[1] < 150)
         padWaitFrames[1]++;
-    if (D_80194EE0 && D_80194EF8 <= D_80194EFC) {
-        D_80194EEC = 0;
-        D_80194EE8 = D_80194EF8;
-        if (!_padInitSioMode(&D_80194EDC[D_80194EE8]))
-            D_80194EA8(0xFFFF);
+    if (padCommunicationActive && padFirstPort <= padLastPort) {
+        padSerialStep = 0;
+        padCurrentPort = padFirstPort;
+        if (!_padInitSioMode(&padPorts[padCurrentPort]))
+            padSerialResultHook(0xFFFF);
         D_80194EF0 = 0;
-        while (D_80194EE8 <= D_80194EFC)
-            dispatchPadSerialStep(&D_80194EDC[D_80194EE8]);
-        D_80194F0C->baud = 0x88;
+        while (padCurrentPort <= padLastPort)
+            dispatchPadSerialStep(&padPorts[padCurrentPort]);
+        padSerialRegs->baud = 0x88;
     }
     return 0;
 }
 
 int _padChkVsync(void)
 {
-    int pending = D_80194F10;
-    D_80194F10 = 0;
+    int pending = padVsyncPending;
+    padVsyncPending = 0;
     return pending;
 }
 
@@ -106,19 +106,19 @@ void _padStartCom(void)
 {
     volatile int *irq;
 
-    D_80194EE0 = 0;
+    padCommunicationActive = 0;
     EnterCriticalSection();
     SysDeqIntRP(2, &padVsync);
     SysEnqIntRP(2, &padVsync);
-    irq = D_80194F08;
+    irq = padInterruptRegs;
     irq[0] = -2;
     irq[1] |= 1;
     ChangeClearRCnt(3, 0);
     ExitCriticalSection();
-    D_80194EAC(D_80194EDC);
-    D_80194EAC(D_80194EDC + 1);
+    padPortResetHook(padPorts);
+    padPortResetHook(padPorts + 1);
     padWaitFrames[0] = padWaitFrames[1] = 0;
-    D_80194EE0 = 1;
+    padCommunicationActive = 1;
 }
 
 void _padStopCom(void)
@@ -132,59 +132,59 @@ void _padStopCom(void)
 int _padInitSioMode(PadPort *port)
 {
     PadPort *p = port;
-    D_80194F0C->control = 0x40;
-    D_80194F0C->control = 0;
-    D_80194F0C->mode = 13;
-    D_80194F0C->baud = 0x88;
+    padSerialRegs->control = 0x40;
+    padSerialRegs->control = 0;
+    padSerialRegs->mode = 13;
+    padSerialRegs->baud = 0x88;
     setRC2wait(p->id == 8 ? 80 : 145);
-    D_80194F0C->control = D_80194EE8 ? 0x3003 : 0x1003;
-    if (D_80194F00[D_80194EE8] >= 0) {
-        while (D_80194F00[D_80194EE8] > 0)
-            D_80194EC8(p->slots + --D_80194F00[D_80194EE8]);
-        if (D_80194F00[D_80194EE8] == 0) {
-            D_80194F00[D_80194EE8] = -1;
-            D_80194EC8(p);
-            D_80194ECC(p);
+    padSerialRegs->control = padCurrentPort ? 0x3003 : 0x1003;
+    if (padPendingSlots[padCurrentPort] >= 0) {
+        while (padPendingSlots[padCurrentPort] > 0)
+            padProcessReplyHook(p->slots + --padPendingSlots[padCurrentPort]);
+        if (padPendingSlots[padCurrentPort] == 0) {
+            padPendingSlots[padCurrentPort] = -1;
+            padProcessReplyHook(p);
+            padFinishReplyHook(p);
         }
     }
-    if (D_80194F0C->status & 0x200) {
-        D_80194F0C->control |= 0x10;
-        if (D_80194F0C->status & 0x200) {
+    if (padSerialRegs->status & 0x200) {
+        padSerialRegs->control |= 0x10;
+        if (padSerialRegs->status & 0x200) {
             while (!chkRC2wait()) {
             }
-            D_80194F0C->data = 1;
+            padSerialRegs->data = 1;
             setRC2wait(100);
             if (!_padClrIntSio0())
                 return 0;
             _padWaitRXready();
-            (void)D_80194F0C->data;
+            (void)padSerialRegs->data;
 
             setRC2wait(430);
-            while (!(*D_80194F08 & 0x80)) {
+            while (!(*padInterruptRegs & 0x80)) {
                 if (chkRC2wait())
                     return 0;
             }
-            D_80194F0C->data = 0x42;
+            padSerialRegs->data = 0x42;
             setRC2wait(60);
             if (!_padClrIntSio0())
                 return 0;
             _padWaitRXready();
-            (void)D_80194F0C->data;
+            (void)padSerialRegs->data;
 
             setRC2wait(430);
-            while (!(*D_80194F08 & 0x80)) {
+            while (!(*padInterruptRegs & 0x80)) {
                 if (chkRC2wait())
                     return 0;
             }
-            D_80194F0C->data = 1;
+            padSerialRegs->data = 1;
             setRC2wait(60);
             if (!_padClrIntSio0())
                 return 0;
             _padWaitRXready();
-            (void)D_80194F0C->data;
+            (void)padSerialRegs->data;
             return 0;
         }
-        *D_80194F08 = -0x81;
+        *padInterruptRegs = -0x81;
     }
     if (p->field50 && p->field34.boot.command)
         return 0;
@@ -195,17 +195,17 @@ void dispatchPadSerialStep(PadPort *p)
 {
     int r;
 
-    r = padSerialSteps[D_80194EEC++](p);
+    r = padSerialSteps[padSerialStep++](p);
     if (r >= 0) {
-        if (D_80194EEC) {
+        if (padSerialStep) {
             setRC2wait(60);
             if (!_padClrIntSio0())
-                D_80194EA8(-3);
+                padSerialResultHook(-3);
         }
-        if (D_80194EEC >= 5)
-            D_80194EEC--;
+        if (padSerialStep >= 5)
+            padSerialStep--;
     } else {
-        D_80194EA8(r);
+        padSerialResultHook(r);
     }
 }
 
@@ -216,15 +216,15 @@ int _padSioRW(PadPort *p, int out)
     int received;
 
     if (out < 0) {
-        received = D_80194F0C->data;
+        received = padSerialRegs->data;
         p->rxIndex = 0xFF;
         p->txCount = 1;
         *p->txBuffer = ~out;
-        while (!(D_80194F0C->status & 1)) {
+        while (!(padSerialRegs->status & 1)) {
         }
         while (chkRC2wait() == 0) {
         }
-        D_80194F0C->data = ~out;
+        padSerialRegs->data = ~out;
     } else {
         baud = 0x88;
         first = p->status[0];
@@ -232,15 +232,15 @@ int _padSioRW(PadPort *p, int out)
             baud = 0x22;
         padRC2Start = *(volatile unsigned short *)0x1F801120;
         padRC2Timeout = 0x1AE;
-        while (!(D_80194F0C->status & 2)) {
+        while (!(padSerialRegs->status & 2)) {
         }
-        received = D_80194F0C->data;
-        D_80194F0C->baud = baud;
-        while (!(*D_80194F08 & 0x80)) {
+        received = padSerialRegs->data;
+        padSerialRegs->baud = baud;
+        while (!(*padInterruptRegs & 0x80)) {
             if (chkRC2wait())
                 return -20;
         }
-        D_80194F0C->data = out;
+        padSerialRegs->data = out;
         p->txCount++;
         p->status[p->rxIndex] = received;
         p->rxIndex++;
@@ -261,16 +261,16 @@ int _padSioRW2(PadPort *p, int out)
         baud = 0x22;
     else
         baud = 0x88;
-    while (!(D_80194F0C->status & 2)) {
+    while (!(padSerialRegs->status & 2)) {
     }
     setRC2wait(0x190);
-    received = D_80194F0C->data;
+    received = padSerialRegs->data;
     if (p->rxIndex != 0 || (received >> 4) != 8)
-        D_80194F0C->baud = baud;
+        padSerialRegs->baud = baud;
     else
-        D_80194F0C->baud = 0x22;
+        padSerialRegs->baud = 0x22;
 
-    while (!(*D_80194F08 & 0x80)) {
+    while (!(*padInterruptRegs & 0x80)) {
         count = *(volatile unsigned short *)0x1F801120;
         if (count < padRC2Start) {
             if (*(volatile unsigned short *)0x1F801128)
@@ -286,12 +286,12 @@ int _padSioRW2(PadPort *p, int out)
                 return -2;
         }
     }
-    if (p->id != 8 && D_80194EEC == 2) {
+    if (p->id != 8 && padSerialStep == 2) {
         setRC2wait(0x3C);
         while (!chkRC2wait()) {
         }
     }
-    D_80194F0C->data = out;
+    padSerialRegs->data = out;
     /* Skip the first reply and let the byte index wrap to zero. */
     pos = p->rxIndex;
     p->txCount++;
@@ -303,8 +303,8 @@ int _padSioRW2(PadPort *p, int out)
 
 int _padClrIntSio0(void)
 {
-    volatile int *a = D_80194F08;
-    volatile PadSerial *p = D_80194F0C;
+    volatile int *a = padInterruptRegs;
+    volatile PadSerial *p = padSerialRegs;
 
     *a = -0x81;
 
@@ -312,16 +312,16 @@ int _padClrIntSio0(void)
         do {
             if (chkRC2wait())
                 return 0;
-        } while (D_80194F0C->status & 0x80);
+        } while (padSerialRegs->status & 0x80);
     }
 
-    D_80194F0C->control |= 0x10;
+    padSerialRegs->control |= 0x10;
     return 1;
 }
 
 void _padWaitRXready(void)
 {
-    volatile PadSerial *port = D_80194F0C;
+    volatile PadSerial *port = padSerialRegs;
 
     while (!(port->status & 2)) {
     }

@@ -106,15 +106,15 @@ void initPlayerAircraft(Unk800BCE4C *p)
     allocatePlayerFlightState();
     player = *sceneObjectSlots;
     spec = aircraftSpecForId(p->f48);
-    player->f20.vx = 0;
-    player->f20.vy = 0;
-    player->f20.vz = 0x20000;
-    player->f30.vx = 0;
-    player->f30.vy = 0;
-    player->f30.vz = 0;
-    rotateVectorByAngles(&player->f20, &player->rotation, &player->velocity);
+    player->localVelocity.vx = 0;
+    player->localVelocity.vy = 0;
+    player->localVelocity.vz = 0x20000;
+    player->orientationDelta.vx = 0;
+    player->orientationDelta.vy = 0;
+    player->orientationDelta.vz = 0;
+    rotateVectorByAngles(&player->localVelocity, &player->rotation, &player->velocity);
     i = 0;
-    player->f54 = 0x80000000;
+    player->motionAndHitFlags = 0x80000000;
 
     playerFlightState->controlFlags = 0;
     playerFlightState->flightMode = 2;
@@ -137,7 +137,7 @@ void initPlayerAircraft(Unk800BCE4C *p)
     playerFlightState->referenceAngles.vx = 0;
     playerFlightState->referenceAngles.vy = 0;
     playerFlightState->referenceAngles.vz = 0;
-    playerFlightState->speed = player->f20.vz;
+    playerFlightState->speed = player->localVelocity.vz;
     playerFlightState->controlAuthority = 0x1000;
     playerFlightState->damageShakeTicks = 0;
     playerFlightState->gunCooldown = 0;
@@ -152,10 +152,10 @@ void initPlayerAircraft(Unk800BCE4C *p)
     } while (i < 12);
 
     playerFlightOutput->aircraftSpec = spec;
-    player->f4E = playerFlightOutput->maxHealth = spec->f84;
+    player->hitPoints = playerFlightOutput->maxHealth = spec->f84;
     if (gameDisplayState->difficulty >= 2) {
         playerFlightOutput->maxHealth = 30;
-        player->f4E = 30;
+        player->hitPoints = 30;
     }
     playerFlightOutput->targetHalfAngle = spec->f74;
     playerFlightOutput->primaryTargetRange = spec->f80;
@@ -183,9 +183,9 @@ void restorePlayerHealthForRetry(void)
 
     s0->flags |= 0x1C000;
     r = aircraftSpecForId(s0->f48);
-    s0->f4E = r->f84;
+    s0->hitPoints = r->f84;
     if (gameDisplayState->difficulty >= 2)
-        s0->f4E = 0x1E;
+        s0->hitPoints = 0x1E;
 }
 
 void updatePlayerFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
@@ -1176,10 +1176,10 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
     player->velocity.vy += acc.vy;
     player->velocity.vz += acc.vz;
     vectorToPitchYaw(&player->velocity, (SVECTOR *)((char *)st + 0x40));
-    player->f30.vx = sv.vx;
-    player->f30.vy = sv.vy;
-    player->f30.vz = sv.vz;
-    applyOrientationDelta(&player->rotation, &player->f30);
+    player->orientationDelta.vx = sv.vx;
+    player->orientationDelta.vy = sv.vy;
+    player->orientationDelta.vz = sv.vz;
+    applyOrientationDelta(&player->rotation, &player->orientationDelta);
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     playFlightPadEffect(0x1000 - ctl);
 }
@@ -1356,8 +1356,8 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(PlayerFlightState, referenceAngles) == 0x40, "reference angles");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, f30) == 0x30, "turn delta");
-_Static_assert(__builtin_offsetof(Unk800BCE4C, f54) == 0x54, "orientation requests");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, orientationDelta) == 0x30, "turn delta");
+_Static_assert(__builtin_offsetof(Unk800BCE4C, motionAndHitFlags) == 0x54, "orientation requests");
 #endif
 
 /* Applies an object's pending orientation requests (the bits of the word at
@@ -1374,22 +1374,22 @@ void applyPlayerOrientationRequests(Unk800BCE4C *obj, PlayerFlightState *ref)
     if ((~obj->flags & 0xC000) != 0) {
         return;
     }
-    if (obj->f54 & 0x400000) {
-        applyOrientationDelta(&obj->rotation, &obj->f30);
+    if (obj->motionAndHitFlags & 0x400000) {
+        applyOrientationDelta(&obj->rotation, &obj->orientationDelta);
     }
-    if (obj->f54 & 0x100000) {
-        applyOrientationDelta(&ref->referenceAngles, &obj->f30);
-        if (obj->f54 & 0x100000) {
-            composeOrientationDelta(&obj->rotation, &obj->f30, &ref->referenceAngles);
+    if (obj->motionAndHitFlags & 0x100000) {
+        applyOrientationDelta(&ref->referenceAngles, &obj->orientationDelta);
+        if (obj->motionAndHitFlags & 0x100000) {
+            composeOrientationDelta(&obj->rotation, &obj->orientationDelta, &ref->referenceAngles);
         }
     }
-    if (obj->f54 & 0x20000) {
-        rotateVectorByAngles(&obj->f20, &obj->rotation, &obj->velocity);
+    if (obj->motionAndHitFlags & 0x20000) {
+        rotateVectorByAngles(&obj->localVelocity, &obj->rotation, &obj->velocity);
     }
-    if (obj->f54 & 0x10000) {
-        rotateVectorByAngles(&obj->f20, &ref->referenceAngles, &obj->velocity);
+    if (obj->motionAndHitFlags & 0x10000) {
+        rotateVectorByAngles(&obj->localVelocity, &ref->referenceAngles, &obj->velocity);
     }
-    if (obj->f54 & 0xF80000) {
+    if (obj->motionAndHitFlags & 0xF80000) {
         v = targetForward[0];
         buildTransposedYxzRotationQ12(&obj->rotation, &m1);
         buildYxzRotationQ12(&ref->referenceAngles, &m2);
@@ -1402,7 +1402,7 @@ void applyPlayerOrientationRequests(Unk800BCE4C *obj, PlayerFlightState *ref)
         ref->relativeAimYaw = angleAtan2(out.vx, out.vz);
         ref->relativeAimRoll = 0;
     }
-    obj->f54 &= 0xFF000000;
+    obj->motionAndHitFlags &= 0xFF000000;
 }
 
 void advancePlayerPosition(void *arg)
@@ -2104,15 +2104,15 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
 
     if (flags & 1) {
         damage = 0;
-        if (obj->f54 & 0x3F) {
-            obj->f54 &= ~0x3F;
+        if (obj->motionAndHitFlags & 0x3F) {
+            obj->motionAndHitFlags &= ~0x3F;
             damage = 1;
-            obj->f4E -= spec->f88;
+            obj->hitPoints -= spec->f88;
         }
-        if (obj->f54 & 0x7FC0) {
-            obj->f54 &= ~0x7FC0;
+        if (obj->motionAndHitFlags & 0x7FC0) {
+            obj->motionAndHitFlags &= ~0x7FC0;
             damage |= 2;
-            obj->f4E -= spec->f8A;
+            obj->hitPoints -= spec->f8A;
         }
         if (playerFlightState->controlAuthority < 8)
             damage |= 0x10;
@@ -2143,7 +2143,7 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
         playerFlightOutput->groundClearance = ground - obj->position.vy;
     }
     if (playerFlightState->flightEventFlags & 0x20) {
-        obj->f4E = -1;
+        obj->hitPoints = -1;
         obj->velocity.vx = 0;
         obj->velocity.vy = 0;
         obj->velocity.vz = 0;
@@ -2153,7 +2153,7 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
     }
     if ((flags & 2) && (playerFlightState->flightEventFlags & 0xF)) {
         if ((playerFlightState->flightEventFlags & 1) && (flags & 0x40))
-            obj->f4E = -1;
+            obj->hitPoints = -1;
         if (flags & 0x10) {
             s32 factor = 0xF00;
             obj->rotation.vx = obj->rotation.vx * factor / 0x1000;
@@ -2166,7 +2166,7 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
                     damage = 3;
                 if (gameDisplayState->difficulty >= 2)
                     damage = 100;
-                obj->f4E -= damage;
+                obj->hitPoints -= damage;
                 playerFlightOutput->damageAndAuthorityFlags |= 4;
                 if (!(gameDisplayState->frameCounter & 7))
                     func_8002DBE0(0x27);
@@ -2481,7 +2481,7 @@ void updatePlayerFlight(void)
             r = classifySitePose((CamPose *)&player->position, selectedTargetSite);
             if (playerFlightState->flightEventFlags & 9) {
                 if (r == 0) {
-                    player->f4E = -1;
+                    player->hitPoints = -1;
                 } else if (r == 1) {
                     playerFlightState->controlFlags |= 0x80;
                     playGameSample(0x5A);
@@ -2526,7 +2526,7 @@ void updatePlayerFlight(void)
                 }
                 emitScrapeSparkTowardContact((int *)pos, (int *)&player->velocity, (int *)&CTL->contact, 0);
                 if (--CTL->f4E <= 0) {
-                    player->f4E = -1;
+                    player->hitPoints = -1;
                 }
             }
         }
@@ -2538,7 +2538,7 @@ void updatePlayerFlight(void)
             stepSiteDeceleration(player, playerFlightState, 1);
             r = classifySitePose((CamPose *)&player->position, selectedTargetSite);
             if ((playerFlightState->flightEventFlags & 9) && r == 0) {
-                player->f4E = -1;
+                player->hitPoints = -1;
             }
             updatePlayerDamageContactAndWeapons(6);
         }
@@ -2727,7 +2727,7 @@ void updatePlayerFlight(void)
         playerChaseView->distance = tv.f20;
         playerChaseView->result = r;
     }
-    if (player->f4E <= 0 && !(playerFlightState->controlFlags & 0x7000)) {
+    if (player->hitPoints <= 0 && !(playerFlightState->controlFlags & 0x7000)) {
         gameDisplayState->f958++;
         beginPlayerCrash(0);
         if (~stageScene->flags & 0x10) {

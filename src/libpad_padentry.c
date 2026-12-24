@@ -9,7 +9,7 @@
 #include "psyq/libpress.h"
 #include "sdk_internal.h"
 
-extern struct PadStateInternal *(*D_80194EBC)(int);
+extern struct PadStateInternal *(*padPortLookupHook)(int);
 
 /* LIBPAD PADENTRY.OBJ: the public entries, each a call of PADMAIN.OBJ's. */
 int _padChkVsync(void);
@@ -28,13 +28,13 @@ void PadStopCom(void) {
     _padStopCom();
 }
 
-extern int D_80194EF4;
-extern PadPort *D_80194EDC;
+extern int padMultitapEnabled;
+extern PadPort *padPorts;
 
 int PadChkMtap(int port)
 {
-    if (D_80194EF4)
-        return D_80194EDC[port >> 4].id == 8;
+    if (padMultitapEnabled)
+        return padPorts[port >> 4].id == 8;
     return 0;
 }
 
@@ -42,7 +42,7 @@ int PadGetState(int port)
 {
     struct PadStateInternal *p;
 
-    p = D_80194EBC(port);
+    p = padPortLookupHook(port);
     if ((p->field34.word & 0xFFFF0000) == 0) {
         if (p == p->field10 || p->field38 == 0) {
             if (*(p->field30) == 0) {
@@ -63,7 +63,7 @@ int PadGetState(int port)
 
 int PadInfoMode(int port, int mode, int param)
 {
-    struct PadStateInternal *p = D_80194EBC(port);
+    struct PadStateInternal *p = padPortLookupHook(port);
 
     switch (mode) {
     case 1:
@@ -86,7 +86,7 @@ int PadInfoMode(int port, int mode, int param)
 
 int PadInfoAct(int port, int act, int id)
 {
-    struct PadStateInternal *p = D_80194EBC(port);
+    struct PadStateInternal *p = padPortLookupHook(port);
     u8 *entry;
 
     if (act < 0)
@@ -111,7 +111,7 @@ int PadInfoAct(int port, int act, int id)
 
 int PadInfoComb(int port, int combo, int index)
 {
-    struct PadStateInternal *p = D_80194EBC(port);
+    struct PadStateInternal *p = padPortLookupHook(port);
     PadCombination *entry;
 
     if (combo < 0)
@@ -128,18 +128,18 @@ int PadInfoComb(int port, int combo, int index)
 
 int PadSetActAlign(int port, u8 *align)
 {
-    struct PadStateInternal *p = D_80194EBC(port);
+    struct PadStateInternal *p = padPortLookupHook(port);
     return _padSetActAlign(p, align);
 }
 
 int PadSetMainMode(int port, int mode, int lock)
 {
-    struct PadStateInternal *p = D_80194EBC(port);
+    struct PadStateInternal *p = padPortLookupHook(port);
     return _padSetMainMode(p, mode & 0xFF, lock & 0xFF);
 }
 
 void PadSetAct(int port, u8 *data, int length)
 {
-    struct PadStateInternal *p = D_80194EBC(port);
+    struct PadStateInternal *p = padPortLookupHook(port);
     _padSetAct(p, data, length);
 }

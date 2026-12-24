@@ -98,14 +98,14 @@ int fadeInMenuBackground(void)
     int *p;
 
     i = menuGraphics[20];
-    displayControl->f10 = (i * 143) / 32;
+    displayControl->clearR = (i * 143) / 32;
     i = menuGraphics[20];
-    displayControl->f11 = (i * 135) / 32;
+    displayControl->clearG = (i * 135) / 32;
     i = menuGraphics[20];
-    displayControl->f12 = (i * 83) / 32;
+    displayControl->clearB = (i * 83) / 32;
 
     p = menuGraphics;
-    displayControl->f0 |= 8;
+    displayControl->requestFlags |= 8;
 
     p[20] = p[20] + 1;
     if (p[20] >= 0x21) {
@@ -261,7 +261,7 @@ int runMenuSceneFrame(void)
         disableGameVoiceReverb();
         stopAllGameVoices();
         requestStreamReset(0, 0);
-        displayControl->f0 |= 4;
+        displayControl->requestFlags |= 4;
         if (*(u8 *)&OVL2_GS->f94 == 4) {
             *(short *)(gameDisplayState + 0x390) = OVL2_CX->missionSlot;
             *(short *)(gameDisplayState + 0x392) = OVL2_CX->stageEntryId;
@@ -271,7 +271,7 @@ int runMenuSceneFrame(void)
     if (OVL2_GS->f7F == 1) {
         stopAllGameVoices();
         requestStreamReset(0, 0);
-        displayControl->f0 |= 4;
+        displayControl->requestFlags |= 4;
         *(short *)(gameDisplayState + 0x390) = OVL2_CX->missionSlot;
         *(short *)(gameDisplayState + 0x392) = OVL2_CX->stageEntryId;
         return 0x60000004;
@@ -280,7 +280,7 @@ int runMenuSceneFrame(void)
         stopAllGameVoices();
         requestStreamReset(0, 0);
         OVL2_CX->f3A0 = 3;
-        displayControl->f0 |= 4;
+        displayControl->requestFlags |= 4;
         return 0x60000005;
     }
     return 0;

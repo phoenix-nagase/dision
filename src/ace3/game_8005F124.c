@@ -3232,11 +3232,11 @@ s32 drawTargetDirectionPointer(Unk80063E4C *arg0, s32 arg1)
     target = objectSlotState[sharedHudState.targetSlot];
     if (!target)
         return 0;
-    if (!(target->f0 & 1))
+    if (!(target->trackingFlags & 1))
         return 0;
-    if (target->f18 < 0x400 && (~target->f20 & 0x20000))
+    if (target->angleFromForward < 0x400 && (~target->projectionFlags & 0x20000))
         return 0;
-    if (target->f20 & 0x20000) {
+    if (target->projectionFlags & 0x20000) {
         screen = targetMarkerSlots[sharedHudState.targetSlot];
         if (!screen)
             return 0;
@@ -3392,7 +3392,7 @@ int drawPredictedAimPoint(void)
     if (target == 0) {
         return 1;
     }
-    back = (target->f4 << 5) / objectViewState.closeTargetRange;
+    back = (target->playerDistance << 5) / objectViewState.closeTargetRange;
     if (back >= 32) {
         back = 31;
     }
@@ -3415,7 +3415,7 @@ int drawPredictedAimPoint(void)
     if (flag < 0) {
         return 0;
     }
-    if (target->f0 & 0x20) {
+    if (target->trackingFlags & 0x20) {
         icon = &aviPackets->icon;
         icon->r0 = sharedHudState.dimRed;
         icon->g0 = sharedHudState.dimGreen;

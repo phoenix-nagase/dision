@@ -379,7 +379,6 @@ segments:
       - [0xA6144, .data, intr_counter]
       - [0xA6148, data]
       - [0xA6154, .data, intr_vblank]
-      - [0xA6174, data]
       - [0xA6178, .data, intr_vblank_mode]
       - [0xA617C, data]
       - [0xA6184, .data, intr_dicr]

@@ -75,7 +75,7 @@ s32 updateObjectForwardSpeed(s32 idx)
             }
         } else if (o->flags & 0x40) {
             if (a->localGoalDelta.vz >= 0) {
-                tgt = t->f20.vz + a->goalDistance * 8;
+                tgt = t->localVelocity.vz + a->goalDistance * 8;
             } else {
                 tgt = lim->f4;
             }
@@ -94,7 +94,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         if (n == 0) {
             tgt = midSpeed;
         } else {
-            tgt = t->f20.vz;
+            tgt = t->localVelocity.vz;
         }
         if (a->localGoalDelta.vz < 0) {
             d = -a->goalDistance;
@@ -116,7 +116,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         } else {
             s32 gap = a->goalDistance;
 
-            tgt = t->f20.vz + gap;
+            tgt = t->localVelocity.vz + gap;
         }
         break;
     }
@@ -128,7 +128,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         if (n == 0) {
             tgt = midSpeed;
         } else {
-            tgt = t->f20.vz;
+            tgt = t->localVelocity.vz;
         }
         if (a->localGoalDelta.vz < 0) {
             d = -a->goalDistance;
@@ -160,7 +160,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     } else if (tgt < lo) {
         tgt = lo;
     }
-    tgt -= o->f20.vz;
+    tgt -= o->localVelocity.vz;
     if (a->forwardAcceleration < tgt) {
         a->forwardAcceleration += step;
     } else if (tgt < a->forwardAcceleration) {
@@ -171,12 +171,12 @@ s32 updateObjectForwardSpeed(s32 idx)
     } else if (a->forwardAcceleration < -rate) {
         a->forwardAcceleration = -rate;
     }
-    o->f54 |= 0x200000;
-    o->f20.vz += a->forwardAcceleration;
-    if (hi < o->f20.vz) {
-        o->f20.vz = hi;
-    } else if (o->f20.vz < lo) {
-        o->f20.vz = lo;
+    o->motionAndHitFlags |= 0x200000;
+    o->localVelocity.vz += a->forwardAcceleration;
+    if (hi < o->localVelocity.vz) {
+        o->localVelocity.vz = hi;
+    } else if (o->localVelocity.vz < lo) {
+        o->localVelocity.vz = lo;
     }
     return 0;
 }
@@ -277,46 +277,46 @@ int updateTargetRanges(void)
             continue;
         if (objectSlotFlags[i] & 0x400000)
             continue;
-        target->f0 = 0;
+        target->trackingFlags = 0;
         /* Stagger full distance checks for sentinel and far targets. */
-        if (target->f4 == 0x100000) {
+        if (target->playerDistance == 0x100000) {
             if (i != (stageScene->sceneTicks & 63))
                 continue;
-        } else if (target->f4 > 0x84D0) {
+        } else if (target->playerDistance > 0x84D0) {
             if ((i & 15) != (stageScene->sceneTicks & 15))
                 continue;
         }
-        target->f4 = worldDistance(&obj->position, &self->position);
+        target->playerDistance = worldDistance(&obj->position, &self->position);
         if (i < 32) {
-            if (target->f4 < 0x84D0)
-                target->f0 |= 0x80;
-        } else if (target->f4 < 0x3000) {
-            target->f0 |= 0x80;
+            if (target->playerDistance < 0x84D0)
+                target->trackingFlags |= 0x80;
+        } else if (target->playerDistance < 0x3000) {
+            target->trackingFlags |= 0x80;
         }
-        if (target->f4 > 0x7FFF)
+        if (target->playerDistance > 0x7FFF)
             continue;
-        target->f0 |= 1;
+        target->trackingFlags |= 1;
         obj->flags |= 0x2000;
-        if (target->f4 > 0x7FFF)
+        if (target->playerDistance > 0x7FFF)
             continue;
-        target->f0 |= 0x1000000;
-        rotatePositionDelta(&self->position, &objectViewState.rotation, &obj->position, (VECTOR *)&target->f8);
-        target->f18 = angleFromForward(&target->f8);
-        if (target->f18 < 0x600)
-            target->f0 |= 2;
-        if (target->f4 < 0x3000 && target->f18 < 0x600)
-            target->f0 |= 0x40;
-        if (target->f4 < 0x2000 && target->f18 < 0x600)
-            target->f0 |= 4;
-        if (target->f4 < objectViewState.f24) {
-            target->f0 |= 0x100;
-            if (target->f18 < objectViewState.f20)
-                target->f0 |= 8;
-            if (target->f18 < 0x600)
-                target->f0 |= 0x10;
+        target->trackingFlags |= 0x1000000;
+        rotatePositionDelta(&self->position, &objectViewState.rotation, &obj->position, (VECTOR *)&target->playerLocalX);
+        target->angleFromForward = angleFromForward(&target->playerLocalX);
+        if (target->angleFromForward < 0x600)
+            target->trackingFlags |= 2;
+        if (target->playerDistance < 0x3000 && target->angleFromForward < 0x600)
+            target->trackingFlags |= 0x40;
+        if (target->playerDistance < 0x2000 && target->angleFromForward < 0x600)
+            target->trackingFlags |= 4;
+        if (target->playerDistance < objectViewState.f24) {
+            target->trackingFlags |= 0x100;
+            if (target->angleFromForward < objectViewState.f20)
+                target->trackingFlags |= 8;
+            if (target->angleFromForward < 0x600)
+                target->trackingFlags |= 0x10;
         }
-        if (target->f4 < objectViewState.closeTargetRange && (target->f0 & 2))
-            target->f0 |= 0x20;
+        if (target->playerDistance < objectViewState.closeTargetRange && (target->trackingFlags & 2))
+            target->trackingFlags |= 0x20;
     }
     return 0;
 }
@@ -371,28 +371,28 @@ s32 updateTargetRangeCounters(void)
             continue;
         if (a == 0)
             continue;
-        if (a->f0 & 0x40) {
-            s16 s = a->f1E;
+        if (a->trackingFlags & 0x40) {
+            s16 s = a->tracking40Ticks;
             if (s < 0x7FFF)
-                a->f1E = s + 1;
+                a->tracking40Ticks = s + 1;
         } else {
-            a->f1E = 0;
+            a->tracking40Ticks = 0;
         }
-        if (a->f0 & 0x8) {
-            s16 s = a->f1C;
+        if (a->trackingFlags & 0x8) {
+            s16 s = a->tracking08Ticks;
             if (s < 0x7FFF)
-                a->f1C = s + 1;
+                a->tracking08Ticks = s + 1;
         } else {
-            a->f1C = 0;
+            a->tracking08Ticks = 0;
         }
         if (i < 0x20) {
-            if (a->f0 & 0x4) {
+            if (a->trackingFlags & 0x4) {
                 Unk800BCF44 *r = q->f18;
-                s16 t = ++a->f1A;
+                s16 t = ++a->tracking04Ticks;
                 if (t >= r->fC)
-                    a->f0 |= 0x2000000;
+                    a->trackingFlags |= 0x2000000;
             } else {
-                a->f1A = 0;
+                a->tracking04Ticks = 0;
             }
         }
     }
@@ -467,12 +467,12 @@ void applyObjectHits(void)
         if (~objectSlotFlags[i] & 1) {
             continue;
         }
-        hp = o->f4E;
-        if (o->f4E >= 10000) {
+        hp = o->hitPoints;
+        if (o->hitPoints >= 10000) {
             continue;
         }
-        src = o->f50 & 0x3F;
-        flags = o->f54;
+        src = o->hitSourceFlags & 0x3F;
+        flags = o->motionAndHitFlags;
         if (flags & 0x3F) {
             if ((stageScene->sceneState & 4) && gameDisplayState->missionSlot != 0xD && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46)) {
                 if (src == 0) {
@@ -494,7 +494,7 @@ void applyObjectHits(void)
                     if (gameDisplayState->difficulty == 0) {
                         dmg <<= 1;
                     }
-                    o->f4E -= dmg;
+                    o->hitPoints -= dmg;
                 } else {
                     void *weapon;
 
@@ -506,12 +506,12 @@ void applyObjectHits(void)
                         goto dead; /* FAKE(goto): retail retains both range checks after masking the source to six bits */
                     }
                     if (weapon != 0) {
-                        o->f4E = hp - WEAPON_DAMAGE(weapon);
+                        o->hitPoints = hp - WEAPON_DAMAGE(weapon);
                     }
                 }
             }
         dead:
-            if (o->f4E <= 0) {
+            if (o->hitPoints <= 0) {
                 if (gameDisplayState->missionSlot == 0x2A) {
                     playGameSampleAtPosition(0x58, &o->position, 0);
                 } else if (i < 0x20) {
@@ -521,34 +521,34 @@ void applyObjectHits(void)
                 }
             }
         }
-        if (o->f54 & 0x7FC0) {
-            if ((stageScene->sceneState & 4) && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
+        if (o->motionAndHitFlags & 0x7FC0) {
+            if ((stageScene->sceneState & 4) && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46 && (~o->motionAndHitFlags & 0x4000))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
-                    if (o->f54 & 0x40) {
+                    if (o->motionAndHitFlags & 0x40) {
                         dmg = 0x46;
-                    } else if (o->f54 & 0x80) {
+                    } else if (o->motionAndHitFlags & 0x80) {
                         dmg = 0x5A;
-                    } else if (o->f54 & 0x100) {
+                    } else if (o->motionAndHitFlags & 0x100) {
                         dmg = 0x28;
-                    } else if (o->f54 & 0x200) {
+                    } else if (o->motionAndHitFlags & 0x200) {
                         dmg = 0xD2;
-                    } else if (o->f54 & 0x400) {
-                        dmg = o->f4E;
-                    } else if (o->f54 & 0x800) {
-                        dmg = o->f4E;
-                    } else if (o->f54 & 0x1000) {
+                    } else if (o->motionAndHitFlags & 0x400) {
+                        dmg = o->hitPoints;
+                    } else if (o->motionAndHitFlags & 0x800) {
+                        dmg = o->hitPoints;
+                    } else if (o->motionAndHitFlags & 0x1000) {
                         dmg = 0x46;
-                    } else if (o->f54 & 0x2000) {
+                    } else if (o->motionAndHitFlags & 0x2000) {
                         dmg = 0x46;
-                    } else if (o->f54 & 0x4000) {
-                        dmg = o->f4E;
+                    } else if (o->motionAndHitFlags & 0x4000) {
+                        dmg = o->hitPoints;
                     }
                     if (gameDisplayState->difficulty == 0) {
                         dmg <<= 1;
                     }
-                    o->f4E -= dmg;
+                    o->hitPoints -= dmg;
                 } else {
                     void *weapon;
 
@@ -560,12 +560,12 @@ void applyObjectHits(void)
                         goto hit;
                     }
                     if (weapon != 0) {
-                        o->f4E -= WEAPON_DAMAGE(weapon);
+                        o->hitPoints -= WEAPON_DAMAGE(weapon);
                     }
                 }
             }
         hit:
-            if (!(o->f54 & 0x4000)) {
+            if (!(o->motionAndHitFlags & 0x4000)) {
                 if (gameDisplayState->missionSlot == 0x2A) {
                     playGameSampleAtPosition(0x58, &o->position, 0);
                 } else if (i < 0x20) {
@@ -575,30 +575,30 @@ void applyObjectHits(void)
                 }
             }
         }
-        if (o->f54 & 0x8000) {
+        if (o->motionAndHitFlags & 0x8000) {
             if (objectSlotFlags[i] & 0x800000) {
                 requestPanelCue(5, 0, primaryObjectBindings[i].f10->f3);
             }
         }
-        if ((objectSlotFlags[i] & 0x800000) && o->f4E > 0 && (o->f54 & 0x7FC0) && (o->flags & 0x80)) {
+        if ((objectSlotFlags[i] & 0x800000) && o->hitPoints > 0 && (o->motionAndHitFlags & 0x7FC0) && (o->flags & 0x80)) {
             requestPanelCue(9, 0, primaryObjectBindings[src].f10->f3);
         }
-        if (o->f54 & 0x7FFF) {
-            if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->f4E <= 0) {
+        if (o->motionAndHitFlags & 0x7FFF) {
+            if (src < 0x20 && (objectSlotFlags[src] & 0x800000) && o->hitPoints <= 0) {
                 requestPanelCue(4, 0, primaryObjectBindings[src].f10->f3);
             }
             if (gameDisplayState->missionSlot == 9 || gameDisplayState->missionSlot == 0x29 || gameDisplayState->missionSlot == 0x2B) {
                 if (o->flags & 0x40) {
-                    if (o->f4E <= 20) {
+                    if (o->hitPoints <= 20) {
                         selectDisplayMessage(8);
-                    } else if (o->f4E < 60) {
+                    } else if (o->hitPoints < 60) {
                         selectDisplayMessage(0x24);
                     }
                 }
             }
         }
-        o->f54 &= ~0x3F;
-        o->f54 &= ~0x7FC0;
+        o->motionAndHitFlags &= ~0x3F;
+        o->motionAndHitFlags &= ~0x7FC0;
     }
 }
 
@@ -797,15 +797,15 @@ void handlePrimaryObjectHpDepletion(void)
 
     for (i = 2; i < 0x20; i++) {
         o = sceneObjectSlots[i];
-        if ((~objectSlotFlags[i] & 1) || o->f4E > 0)
+        if ((~objectSlotFlags[i] & 1) || o->hitPoints > 0)
             continue;
         if (objectSlotFlags[i] & 0x100)
-            missionPhaseState->f20++;
+            missionPhaseState->firstGoalCount++;
         if (objectSlotFlags[i] & 0x200)
-            missionPhaseState->f21++;
+            missionPhaseState->secondGoalCount++;
         if (objectSlotFlags[i] & 0x80000) {
             runMissionScript(missionScriptState->f148[3]);
-            o->f4E = primaryObjectBindings[i].f10->f0;
+            o->hitPoints = primaryObjectBindings[i].f10->f0;
             objectSlotFlags[i] &= ~0x80000;
             if (o->f48 == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;
@@ -813,7 +813,7 @@ void handlePrimaryObjectHpDepletion(void)
             }
             continue;
         }
-        if ((objectSlotFlags[i] & 0x800) && !(o->f50 & 0x3F) && (~o->flags & 0x40) && o->f48 != 0x2C) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40) && o->f48 != 0x2C) {
             if (gameDisplayState->f39D & 1)
                 tryStartTargetTrackingCamera(o->flags);
             if (o->flags & 0x80) {

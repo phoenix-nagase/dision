@@ -1,7 +1,7 @@
 /* deepseek/deepseek-v4.1-flash-1214, round 3 of 6: 25 word(s) differ */
 #include "common.h"
 
-extern int (*D_80194EC4)();
+extern int (*padBusyHook)();
 extern void func_80135900();
 extern void receivePadActInfo();
 
@@ -32,7 +32,7 @@ int _padLoadActInfo(PadActInfo *info, int size)
     if (size == 0) return 0;
     if (info->f4 != 0) return 0;
 
-    if (D_80194EC4() == 0) {
+    if (padBusyHook() == 0) {
         n = (size + 3) >> 2;
         info->f49 = 4;
         info->f46 = 1;

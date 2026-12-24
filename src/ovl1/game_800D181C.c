@@ -31,16 +31,16 @@ void dispatchMenuPage(void)
     case 8:
     case 9:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
+        titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, titleMenuState->packetCursor);
         break;
     case 1:
     case 10:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
+        titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, titleMenuState->packetCursor);
         break;
     case 3:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
+        titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, titleMenuState->packetCursor);
         break;
     default:
         break;
@@ -48,8 +48,8 @@ void dispatchMenuPage(void)
     menuPages[titleMenuState->page][titleMenuState->pageStep]();
     drawWorkingAccountNameIfVisible();
     drawAccountList(1, *((u8 *)titleMenuState + 0xD2));
-    setMenuScriptCondition(0x11, titleMenuState->fD0);
-    if (titleMenuState->fD1 == 1) {
+    setMenuScriptCondition(0x11, titleMenuState->cardNoticeActive);
+    if (titleMenuState->overridePortCondition == 1) {
         setMenuScriptCondition(0x10, 2);
     } else {
         setMenuScriptCondition(0x10, titleMenuState->cardPort);
@@ -61,7 +61,7 @@ void dispatchMenuPage(void)
         setMenuScriptCondition(5, 0);
     }
     if (syncStreamQueue(1) == 0) {
-        enqueueStreamTrackList(&titleMenuState->f7C, 1, 0);
+        enqueueStreamTrackList(&titleMenuState->streamTrack, 1, 0);
     }
 }
 
@@ -110,7 +110,7 @@ void checkForLoadCards(void)
         setMenuScriptCondition(6, 2);
         setMenuScriptCondition(7, 2);
         pushMenuHistoryCode(3);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
         setMenuScriptCondition(4, 5);
     } else {
         titleMenuState->page = 2;
@@ -129,7 +129,7 @@ void updateNoLoadCardPrompt(void)
     if (!((a == 2 || a == 6) && (b == 2 || b == 6))) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
         setMenuScriptCondition(1, 7);
         setMenuScriptCondition(4, 5);
     } else {
@@ -138,7 +138,7 @@ void updateNoLoadCardPrompt(void)
             titleMenuState->groupStep = 0;
             setMenuPageMask(0x9E);
             playGameSample(0x59);
-            titleMenuState->fD0 = 0;
+            titleMenuState->cardNoticeActive = 0;
         }
     }
 }
@@ -158,7 +158,7 @@ void beginLoadPortSelection(void)
     setMenuScriptCondition(1, 3);
     setMenuScriptCondition(4, 2);
     pushMenuHistoryCode(4);
-    titleMenuState->fD1 = 0;
+    titleMenuState->overridePortCondition = 0;
     if (a == 5) {
         if (b != 5) {
             titleMenuState->cardPort = 0;
@@ -183,7 +183,7 @@ void selectLoadCardPort(void) {
         titleMenuState->pageStep = 0;
         setMenuTransition(2, 1, 0, 0x14);
         setMenuTransition(1, 3, -1, -1);
-        titleMenuState->fD1 = 1;
+        titleMenuState->overridePortCondition = 1;
         return;
     }
     old = titleMenuState->cardPort;
@@ -239,7 +239,7 @@ void checkLoadCardError(void)
         p->pageStep = p->pageStep + 1;
         setMenuScriptCondition(1, 4);
         pushMenuHistoryCode(6);
-        titleMenuState->fD0 = r;
+        titleMenuState->cardNoticeActive = r;
     } else {
         titleMenuState->page = 4;
     }
@@ -253,12 +253,12 @@ void updateLoadCardErrorPrompt(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
     }
 }
 
@@ -269,7 +269,7 @@ void checkLoadCardFormat(void)
         titleMenuState->pageStep = titleMenuState->pageStep + 1;
         setMenuScriptCondition(1, 5);
         pushMenuHistoryCode(7);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
     }
     else
     {
@@ -285,12 +285,12 @@ void updateUnformattedCardPrompt(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
     }
 }
 
@@ -301,7 +301,7 @@ void checkForMissingSaveFile(void)
         titleMenuState->pageStep = titleMenuState->pageStep + 1;
         setMenuScriptCondition(1, 6);
         pushMenuHistoryCode(8);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
     } else {
         titleMenuState->page = 6;
     }
@@ -315,12 +315,12 @@ void updateMissingSaveFilePrompt(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
         titleMenuState->page = 2;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        titleMenuState->fD0 = 0;
+        titleMenuState->cardNoticeActive = 0;
     }
 }
 
@@ -364,13 +364,13 @@ void updateAccountListRead(void)
         *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 14);
         pushMenuHistoryCode(6);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
     }
     if (r == 2) {
         *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 8);
         pushMenuHistoryCode(6);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
     }
     if (r == 1) {
         titleMenuState->page = 7;
@@ -402,8 +402,8 @@ void beginAccountSelection(void)
 {
     TitleMenuState *p = titleMenuState;
 
-    p->f48 = 0;
-    p->fD3 = 0;
+    p->stepTimer = 0;
+    p->useFileQuadPosition = 0;
     p->pageStep = p->pageStep + 1;
     setMenuPageMask(0xBE);
     setMenuTransition(1, 1, 0, 0x14);
@@ -496,7 +496,7 @@ void beginSelectedAccountLoad(void)
 void applySelectedAccount(void)
 {
     copyTitleAccountToWorkingAccount(titleMenuState->accountSlot);
-    unpackWorkingAccount(&titleMenuState->f5F);
+    unpackWorkingAccount(&titleMenuState->fileCursor);
     gameDisplayState->f95C.f8 &= ~1;
     *(u16 *)&titleMenuState->pageStep += 1;
 }
@@ -511,14 +511,14 @@ void updateSelectedAccountSaveReads(void)
         *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 14);
         pushMenuHistoryCode(13);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
         setAccountListMode(0);
     }
     if (r == 2) {
         *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 8);
         pushMenuHistoryCode(6);
-        titleMenuState->fD0 = 1;
+        titleMenuState->cardNoticeActive = 1;
     }
     if (r == 1) {
         titleMenuState->page = 9;
@@ -611,9 +611,9 @@ void initFileSelection(void)
     setMenuTransition(0xF, 1, 0, 0x14);
     setMenuScriptCondition(1, 0xA);
     titleMenuState->pageStep++;
-    titleMenuState->fD3 = 1;
+    titleMenuState->useFileQuadPosition = 1;
     for (i = 0; i < 8; i++) {
-        if (titleMenuState->f5F == i) {
+        if (titleMenuState->fileCursor == i) {
             setMenuScriptCondition(i + 6, 1);
         } else {
             setMenuScriptCondition(i + 6, 0);
@@ -624,7 +624,7 @@ void initFileSelection(void)
     i = hasSimulationRanks();
     if (i) {
         gameDisplayState->f95C.f10 |= 0x10;
-        if (titleMenuState->f5F != 6) {
+        if (titleMenuState->fileCursor != 6) {
             setMenuScriptCondition(0xC, 2);
         } else {
             setMenuScriptCondition(0xD, 2);
@@ -653,75 +653,75 @@ void updateFileSelection(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        titleMenuState->fD3 = 0;
+        titleMenuState->useFileQuadPosition = 0;
         setMenuPageMask(0x13E);
         return;
     }
     if ((gameDisplayState->input.pressedOrRepeat & 8) && state == 2) {
         if (gameDisplayState->f95C.f10 & 0x10) {
-            i = titleMenuState->f5F;
+            i = titleMenuState->fileCursor;
             if ((u32)i >= 8) {
-                titleMenuState->f5F = 0;
+                titleMenuState->fileCursor = 0;
             } else {
                 switch (i) {
                 case 6:
-                    titleMenuState->f5F = 0;
+                    titleMenuState->fileCursor = 0;
                     break;
                 case 5:
-                    titleMenuState->f5F = 7;
+                    titleMenuState->fileCursor = 7;
                     break;
                 case 7:
-                    titleMenuState->f5F = 6;
+                    titleMenuState->fileCursor = 6;
                     break;
                 default:
-                    titleMenuState->f5F = i + 1;
+                    titleMenuState->fileCursor = i + 1;
                     break;
                 }
             }
-        } else if (titleMenuState->f5F < 6) {
-            titleMenuState->f5F++;
+        } else if (titleMenuState->fileCursor < 6) {
+            titleMenuState->fileCursor++;
         } else {
-            titleMenuState->f5F = 0;
+            titleMenuState->fileCursor = 0;
         }
         playGameSample(0x3D);
     }
     if ((gameDisplayState->input.pressedOrRepeat & 4) && state == 2) {
         if (gameDisplayState->f95C.f10 & 0x10) {
-            i = titleMenuState->f5F;
+            i = titleMenuState->fileCursor;
             if ((u32)i >= 8) {
-                titleMenuState->f5F = 0;
+                titleMenuState->fileCursor = 0;
             } else {
                 switch (i) {
                 case 0:
-                    titleMenuState->f5F = 7;
+                    titleMenuState->fileCursor = 7;
                     break;
                 case 6:
-                    titleMenuState->f5F = 7;
+                    titleMenuState->fileCursor = 7;
                     break;
                 case 7:
-                    titleMenuState->f5F = 5;
+                    titleMenuState->fileCursor = 5;
                     break;
                 default:
-                    titleMenuState->f5F = i - 1;
+                    titleMenuState->fileCursor = i - 1;
                     break;
                 }
             }
-        } else if (titleMenuState->f5F == 0) {
-            titleMenuState->f5F = 6;
+        } else if (titleMenuState->fileCursor == 0) {
+            titleMenuState->fileCursor = 6;
         } else {
-            titleMenuState->f5F--;
+            titleMenuState->fileCursor--;
         }
         playGameSample(0x3D);
     }
     for (i = 0; i < 8; i++) {
-        if (titleMenuState->f5F == i) {
+        if (titleMenuState->fileCursor == i) {
             setMenuScriptCondition(i + 6, 1);
         } else {
             setMenuScriptCondition(i + 6, 0);
         }
     }
     if (gameDisplayState->f95C.f10 & 0x10) {
-        if (titleMenuState->f5F != 6) {
+        if (titleMenuState->fileCursor != 6) {
             setMenuScriptCondition(0xC, 2);
         } else {
             setMenuScriptCondition(0xD, 2);
@@ -729,32 +729,32 @@ void updateFileSelection(void)
     } else {
         setMenuScriptCondition(0xD, 2);
     }
-    drawFileSelectionDetails(titleMenuState->accountSlot, titleMenuState->f5F);
+    drawFileSelectionDetails(titleMenuState->accountSlot, titleMenuState->fileCursor);
     if ((gameDisplayState->input.pressed & 0x30) == 0x10 || state == 0) {
-        if ((titleMenuState->f5F >= 6 && titleMenuState->f5F < 8) || ((mask >> titleMenuState->f5F) & 1)) {
+        if ((titleMenuState->fileCursor >= 6 && titleMenuState->fileCursor < 8) || ((mask >> titleMenuState->fileCursor) & 1)) {
             if (state != 0 && state != 3) {
                 setMenuTransition(1, 3, -1, -1);
-                titleMenuState->f60 = 1;
+                titleMenuState->pendingFileChoice = 1;
                 playGameSample(0x59);
-            } else if (titleMenuState->f60 == 1) {
-                if (titleMenuState->f5F < 6) {
+            } else if (titleMenuState->pendingFileChoice == 1) {
+                if (titleMenuState->fileCursor < 6) {
                     setMenuTransition(1, 0, 0, 0);
-                    unpackTitleSaveRecord(titleMenuState->f5F);
+                    unpackTitleSaveRecord(titleMenuState->fileCursor);
                     titleMenuState->page = 0xB;
                     titleMenuState->pageStep = 0;
                     gameDisplayState->f954 = 2;
                     gameDisplayState->f95C.f10 &= ~0x10;
                 }
-                if (titleMenuState->f5F == 6) {
+                if (titleMenuState->fileCursor == 6) {
                     titleMenuState->page = 0xA;
                     titleMenuState->pageStep = 0;
                     gameDisplayState->f95C.f10 &= ~0x10;
                 }
-                if (titleMenuState->f5F == 7) {
+                if (titleMenuState->fileCursor == 7) {
                     titleMenuState->group = 6;
                     titleMenuState->groupStep = 0;
                 }
-                gameDisplayState->f95C.f1 = titleMenuState->f5F;
+                gameDisplayState->f95C.f1 = titleMenuState->fileCursor;
             }
         } else if (gameDisplayState->input.pressed & 0x10) {
             playGameSample(0x30);
@@ -763,9 +763,9 @@ void updateFileSelection(void)
     if ((gameDisplayState->input.pressed & 0x20) || state == 0) {
         if (state != 0 && state != 3) {
             setMenuTransition(1, 3, -1, -1);
-            titleMenuState->f60 = 2;
+            titleMenuState->pendingFileChoice = 2;
             playGameSample(0x3B);
-        } else if (titleMenuState->f60 == 2) {
+        } else if (titleMenuState->pendingFileChoice == 2) {
             setMenuTransition(1, 0, 0, 0);
             titleMenuState->page = 7;
             titleMenuState->pageStep = 0;
@@ -934,7 +934,7 @@ void initFileDiscCheck(void)
     s16 t;
 
     t = titleMenuState->pageStep;
-    titleMenuState->fD4 = 0;
+    titleMenuState->discPromptOffset = 0;
     titleMenuState->pageStep = t + 1;
     setAccountNameDisplay(0x6F, 0x96, 0, 0);
 }
@@ -956,10 +956,10 @@ void checkFileStageDisc(void)
     }
     if (r == 4 || r == -1) {
         if (c == 1) {
-            setMenuScriptCondition(1, titleMenuState->fD4 + 0x46);
+            setMenuScriptCondition(1, titleMenuState->discPromptOffset + 0x46);
         }
         if (menuStageDiscMask[gameDisplayState->missionSlot] == 2) {
-            setMenuScriptCondition(1, titleMenuState->fD4 + 0x47);
+            setMenuScriptCondition(1, titleMenuState->discPromptOffset + 0x47);
         }
         beginCdStop();
         pushMenuHistoryCode(0x25);
@@ -972,7 +972,7 @@ void checkFileStageDisc(void)
             titleMenuState->groupStep = 0;
             return;
         }
-        setMenuScriptCondition(1, titleMenuState->fD4 + 0x47);
+        setMenuScriptCondition(1, titleMenuState->discPromptOffset + 0x47);
         beginCdStop();
         pushMenuHistoryCode(0x25);
         titleMenuState->pageStep++;
@@ -983,7 +983,7 @@ void checkFileStageDisc(void)
             titleMenuState->groupStep = 0;
             return;
         }
-        setMenuScriptCondition(1, titleMenuState->fD4 + 0x46);
+        setMenuScriptCondition(1, titleMenuState->discPromptOffset + 0x46);
         beginCdStop();
         pushMenuHistoryCode(0x25);
         titleMenuState->pageStep++;
@@ -994,7 +994,7 @@ void waitForFileDiscLidOpen(void)
 {
     setMenuPageMask(0x400036);
     setMenuScriptCondition(4, 4);
-    titleMenuState->fD3 = 0;
+    titleMenuState->useFileQuadPosition = 0;
     if (getCdRecoveryPhase() == 3) {
         *(u16 *)&titleMenuState->pageStep += 1;
     }
@@ -1008,7 +1008,7 @@ void retryFileDiscCheck(void) {
         {
             TitleMenuState *a = titleMenuState;
             unsigned short t = a->pageStep;
-            a->fD4 = 0x1F;
+            a->discPromptOffset = 0x1F;
             a->pageStep = t - 2;
         }
     }
@@ -1028,16 +1028,16 @@ void initSecondaryMenu(void) {
 
 void dispatchSecondaryMenuPage(void)
 {
-    if (titleMenuState->fD3 == 1) {
-        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x33, 0x18D, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
-    } else if (titleMenuState->fD3 == 0) {
-        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
+    if (titleMenuState->useFileQuadPosition == 1) {
+        titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x33, 0x18D, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->packetCursor);
+    } else if (titleMenuState->useFileQuadPosition == 0) {
+        titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->packetCursor);
     }
     secondaryMenuPages[titleMenuState->page][titleMenuState->pageStep]();
     drawWorkingAccountNameIfVisible();
     drawAccountList(0, 0);
-    setMenuScriptCondition(0x11, titleMenuState->fD0);
-    if (titleMenuState->fD1 == 1) {
+    setMenuScriptCondition(0x11, titleMenuState->cardNoticeActive);
+    if (titleMenuState->overridePortCondition == 1) {
         setMenuScriptCondition(0x10, 2);
     } else {
         setMenuScriptCondition(0x10, titleMenuState->cardPort);
@@ -1049,7 +1049,7 @@ void dispatchSecondaryMenuPage(void)
         setMenuScriptCondition(5, 0);
     }
     if (syncStreamQueue(1) == 0) {
-        enqueueStreamTrackList(&titleMenuState->f7C, 1, 0);
+        enqueueStreamTrackList(&titleMenuState->streamTrack, 1, 0);
     }
 }
 
@@ -1448,7 +1448,7 @@ void unpackWorkingAccount(u8 *arg0)
     } else {
         gameDisplayState->f95A = 0;
     }
-    displayControl->f0 |= 2;
+    displayControl->requestFlags |= 2;
 }
 
 char *clearOccupiedAccountMask(void)

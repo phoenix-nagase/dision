@@ -230,13 +230,13 @@ int initOverlay2Scene(void)
     int i, k;
 
     displayControl->movieDraw.isbg = 1;
-    displayControl->f4 = 1;
-    displayControl->f14 = 0;
-    displayControl->f0 |= 9;
+    displayControl->displayMode = 1;
+    displayControl->vsyncMode = 0;
+    displayControl->requestFlags |= 9;
     requestStreamReset(0, 0);
-    displayControl->f10 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
+    displayControl->clearR = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
     initInputSprites();
     menuGraphics = (int *)allocResidentBytes(0x284);
     for (i = 0; i < 2; i++)
@@ -2640,7 +2640,7 @@ void beginPictureMovie(void)
     int m = 0x10000000;
     DisplayControl *p = displayControl;
     *f |= m;
-    p->f14 = 0;
+    p->vsyncMode = 0;
 
     movieRequest = (MovieRequest *)allocResidentBytes(sizeof(MovieRequest));
     movieRequest->packets[0] = (u_long *)allocResidentBytes(0x400);

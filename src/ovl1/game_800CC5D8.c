@@ -37,32 +37,32 @@ s32 initMenuSceneState(void)
     gameDisplayState->stageEntryId = gameDisplayState->savedStageEntryId;
     titleMenuState = (TitleMenuState *)allocResidentBytes(sizeof(TitleMenuState));
     for (i = 0; i < 2; i++) {
-        titleMenuState->f0[i] = (void *)allocResidentBytes(0x2000);
+        titleMenuState->packetBuffers[i] = (void *)allocResidentBytes(0x2000);
     }
     initMenuAudio();
     titleMenuState->group = 1;
     titleMenuState->groupStep = 0;
-    titleMenuState->f44 = 0;
+    titleMenuState->menuTicks = 0;
     titleMenuState->f12 = 0;
     titleMenuState->f40 = 0;
-    titleMenuState->f78 = 0;
-    titleMenuState->f58 = 0;
-    titleMenuState->f59 = 0;
+    titleMenuState->rankIdleTicks = 0;
+    titleMenuState->exitRequest = 0;
+    titleMenuState->introChoice = 0;
     titleMenuState->cardPort = 0;
     titleMenuState->accountSlot = 0;
-    titleMenuState->f5F = 0;
-    titleMenuState->f60 = 0;
-    titleMenuState->f5E = 0;
+    titleMenuState->fileCursor = 0;
+    titleMenuState->pendingFileChoice = 0;
+    titleMenuState->introTriangleTick = 0;
     titleMenuState->pages[0] = lowerKeys;
     titleMenuState->pages[1] = upperKeys;
-    titleMenuState->f5C = 0;
-    titleMenuState->f5B = 0;
-    titleMenuState->fD0 = 0;
-    titleMenuState->fD1 = 1;
+    titleMenuState->keyboardPage = 0;
+    titleMenuState->keyIndex = 0;
+    titleMenuState->cardNoticeActive = 0;
+    titleMenuState->overridePortCondition = 1;
     gameDisplayState->f95C.f15 = 0;
     allocateCardBuffers();
     resetCardState();
-    titleMenuState->f18 = 0;
+    titleMenuState->cardEventsActive = 0;
     initMenuText();
     initSmallMenuTextBuffers();
     return 0x04000000;
@@ -72,30 +72,30 @@ s32 updateMenuScene(void)
 {
     u_long *ot = gameDisplayState->f8;
 
-    titleMenuState->f44++;
-    titleMenuState->f8 = titleMenuState->f0[gameDisplayState->displayBufferIndex];
+    titleMenuState->menuTicks++;
+    titleMenuState->packetCursor = titleMenuState->packetBuffers[gameDisplayState->displayBufferIndex];
     beginMenuOrderingTable(ot + 1);
     beginMenuText(getMenuOrderingTable() + 1);
     setMenuTextOrigin(0x32, 0x12C);
     setMenuTextColor(0x40, 0x40, 0x40);
-    if (titleMenuState->f18 != 0) {
+    if (titleMenuState->cardEventsActive != 0) {
         updateCardPortPolling();
     }
     drawMenuPagesAndStepTransitions();
     if (menuGroups[titleMenuState->group] != 0) {
         menuGroups[titleMenuState->group][titleMenuState->groupStep]();
     }
-    if (titleMenuState->f78 > 600) {
-        if (titleMenuState->f18 != 0) {
+    if (titleMenuState->rankIdleTicks > 600) {
+        if (titleMenuState->cardEventsActive != 0) {
             closeMenuCardEvents();
         }
         gameDisplayState->f3A0 = 4;
         gameDisplayState->menuStreamIndex = 0;
         return 0x60000005;
     }
-    if (titleMenuState->f58 != 0) {
+    if (titleMenuState->exitRequest != 0) {
         requestStreamReset(0, 0);
-        if (titleMenuState->f18 != 0) {
+        if (titleMenuState->cardEventsActive != 0) {
             closeMenuCardEvents();
         }
         if (gameDisplayState->f95C.f10 & 0x10) {
@@ -103,7 +103,7 @@ s32 updateMenuScene(void)
         } else {
             gameDisplayState->f954 = 2;
         }
-        displayControl->f0 |= 4;
+        displayControl->requestFlags |= 4;
         return 0x60000003;
     }
     return 0;
@@ -193,14 +193,14 @@ void beginRankDisplay(void)
     int i, n;
 
     p = titleMenuState;
-    p->f48 = 0;
+    p->stepTimer = 0;
     p->f10 = 0;
     p->groupStep = 1;
     setMenuPageMask(1);
-    displayControl->f0 |= 8;
-    displayControl->f10 = 0xE5;
-    displayControl->f11 = 0xE4;
-    displayControl->f12 = 0xDE;
+    displayControl->requestFlags |= 8;
+    displayControl->clearR = 0xE5;
+    displayControl->clearG = 0xE4;
+    displayControl->clearB = 0xDE;
     sortMissionRanks(titleMenuState->ranks);
     i = 0;
     do {
@@ -214,24 +214,24 @@ void updateRankDisplay(void)
 {
     int i;
 
-    drawRankPulse(gameDisplayState->f8, titleMenuState->f8);
+    drawRankPulse(gameDisplayState->f8, titleMenuState->packetCursor);
     if (gameDisplayState->input.pressed & 0x40) {
         titleMenuState->group = 2;
         titleMenuState->groupStep = 0;
         titleMenuState->f10 = 0;
-        displayControl->f0 |= 8;
-        displayControl->f10 = 0;
-        displayControl->f11 = 0x70;
-        displayControl->f12 = 0x78;
+        displayControl->requestFlags |= 8;
+        displayControl->clearR = 0;
+        displayControl->clearG = 0x70;
+        displayControl->clearB = 0x78;
         playGameSample(0x58);
         i = 1;
         do {
             setMenuScriptCondition(i, 0);
             i++;
         } while (i < 0x38);
-        titleMenuState->f78 = 0;
+        titleMenuState->rankIdleTicks = 0;
     } else {
-        titleMenuState->f78 = titleMenuState->f78 + 1;
+        titleMenuState->rankIdleTicks = titleMenuState->rankIdleTicks + 1;
     }
 }
 
@@ -250,12 +250,12 @@ s32 beginAccountMenuLoad(void)
 {
     s32 t;
 
-    displayControl->f4 = 1;
-    displayControl->f0 |= 9;
-    displayControl->f14 = 0;
-    displayControl->f10 = 0;
-    displayControl->f11 = 0;
-    displayControl->f12 = 0;
+    displayControl->displayMode = 1;
+    displayControl->requestFlags |= 9;
+    displayControl->vsyncMode = 0;
+    displayControl->clearR = 0;
+    displayControl->clearG = 0;
+    displayControl->clearB = 0;
     requestStreamReset(0, 0);
     initMenuDrawContext();
     menuDrawContext->f24 = relocateOffsetList(initialMenuScript);
@@ -269,7 +269,7 @@ s32 beginAccountMenuLoad(void)
     t = (s32)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     gameDisplayState->assetReadPending = 1;
     enqueueStreamReadList(&displayScene->f60, 1, t, clearAssetReadPending);
-    titleMenuState->f48 = 0x78;
+    titleMenuState->stepTimer = 0x78;
     return 0x04000000;
 }
 
@@ -293,9 +293,9 @@ int installAccountMenuAssets(void)
 
 s32 pollAccountMenuLoad(void)
 {
-    titleMenuState->f48--;
+    titleMenuState->stepTimer--;
     if (gameDisplayState->assetReadPending == 0) {
-        if (!(gameDisplayState->f95C.f10 & 2) || (gameDisplayState->input.pressed & 0x10) || titleMenuState->f48 < 0) {
+        if (!(gameDisplayState->f95C.f10 & 2) || (gameDisplayState->input.pressed & 0x10) || titleMenuState->stepTimer < 0) {
             return installAccountMenuAssets();
         }
     }
@@ -485,13 +485,13 @@ void beginIntroMenu(void)
     Unk800DD9D0_7C *p;
 
     titleMenuState->groupStep = 1;
-    titleMenuState->f48 = 0;
-    titleMenuState->f5E = 0;
-    if (titleMenuState->f18 == 0) {
+    titleMenuState->stepTimer = 0;
+    titleMenuState->introTriangleTick = 0;
+    if (titleMenuState->cardEventsActive == 0) {
         openTitleCardEvents();
         resetCardPorts();
     }
-    titleMenuState->f18 = 1;
+    titleMenuState->cardEventsActive = 1;
     setMenuTransition(1, 1, 0, 0x3C);
     setMenuTransition(3, 1, 0, 0x3C);
     setMenuTransition(0xF, 1, 0, 0x3C);
@@ -517,7 +517,7 @@ void beginIntroMenu(void)
     gradient.quad.r3 = 0;
     gradient.quad.g3 = 0x70;
     gradient.quad.b3 = 0x78;
-    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, ot + 14);
+    titleMenuState->packetCursor = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->packetCursor, ot + 14);
     if (gameDisplayState->input.deviceKind & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
@@ -525,14 +525,14 @@ void beginIntroMenu(void)
     }
     setMenuPageMask(0xBE);
     setMenuScriptCondition(4, 1);
-    titleMenuState->f7C.f0 = 0x83D;
-    p = &titleMenuState->f7C;
+    titleMenuState->streamTrack.f0 = 0x83D;
+    p = &titleMenuState->streamTrack;
     p->f2 = 0;
     p->f4 = 0;
     p->f6 = 0;
     p->f8 = 0;
     pushMenuHistoryCode(2);
-    titleMenuState->fD1 = 1;
+    titleMenuState->overridePortCondition = 1;
     setMenuScriptCondition(0x10, 2);
 }
 
@@ -562,10 +562,10 @@ void updateIntroMenu(void)
     gradient.quad.r2 = 0;
     gradient.quad.g2 = 0x70;
     gradient.quad.b2 = 0x78;
-    if (titleMenuState->f5E < 30) {
+    if (titleMenuState->introTriangleTick < 30) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 5; j++) {
-                t = (j + i) * 2 - (titleMenuState->f5E - 30);
+                t = (j + i) * 2 - (titleMenuState->introTriangleTick - 30);
                 if (t >= 0) {
                     gradient.quad.x0 = 0x113 + j * 9 - t;
                     gradient.quad.y0 = 100 - i * 18;
@@ -573,13 +573,13 @@ void updateIntroMenu(void)
                     gradient.quad.y1 = 100 - i * 18;
                     gradient.quad.x2 = 0x113 + j * 9;
                     gradient.quad.y2 = 100 - i * 18 + t * 2;
-                    titleMenuState->f8 = emitTitleMenuGouraudTriangle(&gradient.quad, titleMenuState->f8, ot + 14);
+                    titleMenuState->packetCursor = emitTitleMenuGouraudTriangle(&gradient.quad, titleMenuState->packetCursor, ot + 14);
                 }
             }
         }
-        titleMenuState->f5E++;
+        titleMenuState->introTriangleTick++;
     }
-    titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
+    titleMenuState->packetCursor = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->packetCursor);
     phase = getMenuTransitionPhase(1);
     if ((gameDisplayState->input.pressed & 0x10) || phase == 0) {
         if (phase == 1 || phase == 2) {
@@ -591,8 +591,8 @@ void updateIntroMenu(void)
             setMenuTransition(1, 0, 0, 0);
             setMenuTransition(3, 0, 0, 0);
             setMenuTransition(8, 0, 0, 0);
-            if (titleMenuState->f59 != 2) {
-                titleMenuState->group = titleMenuState->f59 + 3;
+            if (titleMenuState->introChoice != 2) {
+                titleMenuState->group = titleMenuState->introChoice + 3;
                 titleMenuState->groupStep = 0;
                 titleMenuState->f10 = 0;
             } else {
@@ -602,76 +602,76 @@ void updateIntroMenu(void)
     } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->group = 1;
         titleMenuState->groupStep = 0;
-        titleMenuState->f78 = 0;
+        titleMenuState->rankIdleTicks = 0;
         playGameSample(0x3B);
         requestStreamReset(0, 0);
-        titleMenuState->f18 = 0;
+        titleMenuState->cardEventsActive = 0;
         closeMenuCardEvents();
         resetCardPorts();
         return;
     }
-    previous = titleMenuState->f59;
+    previous = titleMenuState->introChoice;
     inputPhase = getMenuTransitionPhase(1);
     if ((gameDisplayState->input.pressed & 2) && inputPhase == 2) {
-        if (titleMenuState->f59 < 2) {
-            titleMenuState->f59++;
+        if (titleMenuState->introChoice < 2) {
+            titleMenuState->introChoice++;
         } else {
-            titleMenuState->f59 = 0;
+            titleMenuState->introChoice = 0;
         }
-        if (titleMenuState->f59 == 1 && card0 != 5 && card1 != 5 && inputPhase == 2) {
-            titleMenuState->f59 = 2;
+        if (titleMenuState->introChoice == 1 && card0 != 5 && card1 != 5 && inputPhase == 2) {
+            titleMenuState->introChoice = 2;
         }
-        if (titleMenuState->f59 == 2 && thirdEnabled == 0) {
-            titleMenuState->f59 = 0;
+        if (titleMenuState->introChoice == 2 && thirdEnabled == 0) {
+            titleMenuState->introChoice = 0;
         }
     }
     if ((gameDisplayState->input.pressed & 1) && inputPhase == 2) {
-        if (titleMenuState->f59 != 0) {
-            titleMenuState->f59--;
+        if (titleMenuState->introChoice != 0) {
+            titleMenuState->introChoice--;
         } else {
-            titleMenuState->f59 = 2;
+            titleMenuState->introChoice = 2;
         }
-        if (titleMenuState->f59 == 2 && thirdEnabled == 0) {
-            titleMenuState->f59--;
+        if (titleMenuState->introChoice == 2 && thirdEnabled == 0) {
+            titleMenuState->introChoice--;
         }
-        if (titleMenuState->f59 == 1 && card0 != 5 && card1 != 5 && inputPhase == 2) {
-            titleMenuState->f59 = 0;
+        if (titleMenuState->introChoice == 1 && card0 != 5 && card1 != 5 && inputPhase == 2) {
+            titleMenuState->introChoice = 0;
         }
     }
-    if (titleMenuState->f59 != previous) {
+    if (titleMenuState->introChoice != previous) {
         playGameSample(0x3D);
     }
-    if (titleMenuState->f59 == 1 && card0 != 5 && card1 != 5 && getMenuTransitionPhase(1) == 2) {
-        titleMenuState->f59 = 0;
+    if (titleMenuState->introChoice == 1 && card0 != 5 && card1 != 5 && getMenuTransitionPhase(1) == 2) {
+        titleMenuState->introChoice = 0;
     }
-    if (titleMenuState->f59 == 0) {
+    if (titleMenuState->introChoice == 0) {
         setMenuScriptCondition(6, 0);
     } else {
         setMenuScriptCondition(6, 1);
     }
     if (card0 != 5 && card1 != 5) {
         setMenuScriptCondition(7, 2);
-    } else if (titleMenuState->f59 == 1) {
+    } else if (titleMenuState->introChoice == 1) {
         setMenuScriptCondition(7, 0);
     } else {
         setMenuScriptCondition(7, 1);
     }
     if (thirdEnabled == 0) {
         setMenuScriptCondition(8, 2);
-    } else if (titleMenuState->f59 == 2) {
+    } else if (titleMenuState->introChoice == 2) {
         setMenuScriptCondition(8, 0);
     } else {
         setMenuScriptCondition(8, 1);
     }
     setMenuScriptCondition(1, 1);
-    titleMenuState->f48++;
+    titleMenuState->stepTimer++;
     if (gameDisplayState->input.deviceKind & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
         setMenuScriptCondition(5, 0);
     }
-    if (isDiscResourceAvailable(titleMenuState->f7C.f0) == 1 && titleMenuState->group == 2 && syncStreamQueue(1) == 0) {
-        enqueueStreamTrackList(&titleMenuState->f7C, 1, 0);
+    if (isDiscResourceAvailable(titleMenuState->streamTrack.f0) == 1 && titleMenuState->group == 2 && syncStreamQueue(1) == 0) {
+        enqueueStreamTrackList(&titleMenuState->streamTrack, 1, 0);
     }
 }
 
@@ -692,19 +692,19 @@ void updateIntroDiscCheck(void)
     s32 r;
     s32 s;
 
-    r = menuDiscCheckSteps[titleMenuState->fE0]();
+    r = menuDiscCheckSteps[titleMenuState->introDiscStep]();
     if (r & 1) {
-        titleMenuState->fE0++;
+        titleMenuState->introDiscStep++;
     }
     if (r & 2) {
-        titleMenuState->f58 = 1;
+        titleMenuState->exitRequest = 1;
         return;
     }
     if (r & 4) {
-        titleMenuState->fE0 = 1;
+        titleMenuState->introDiscStep = 1;
     }
     s = getMenuDiscCheckResult();
-    if (titleMenuState->fE0 >= 2) {
+    if (titleMenuState->introDiscStep >= 2) {
         setMenuPageMask(0x400036);
         setMenuScriptCondition(4, 4);
     }
@@ -779,7 +779,7 @@ void beginAccountNameEntry(void)
 
     p->pageStep++;
     p->f10 = 0;
-    p->f48 = 0;
+    p->stepTimer = 0;
     resetMenuSlot(0xB);
     resetMenuSlot(6);
     setMenuPageMask(0x85E);
@@ -796,119 +796,119 @@ void updateAccountNameEntry(void)
     char *name;
     s32 len;
 
-    setMenuScriptCondition(2, titleMenuState->f5B);
+    setMenuScriptCondition(2, titleMenuState->keyIndex);
     name = getAccountDisplayName(0);
     len = strlen(name);
     if (gameDisplayState->input.pressedOrRepeat & 8) {
-        if (titleMenuState->f5B < 14) {
-            if (titleMenuState->f5B == 13) {
-                titleMenuState->f5B = 0;
+        if (titleMenuState->keyIndex < 14) {
+            if (titleMenuState->keyIndex == 13) {
+                titleMenuState->keyIndex = 0;
             } else {
-                titleMenuState->f5B++;
+                titleMenuState->keyIndex++;
             }
-        } else if (titleMenuState->f5B < 27) {
-            if (titleMenuState->f5B == 26) {
-                titleMenuState->f5B = 14;
+        } else if (titleMenuState->keyIndex < 27) {
+            if (titleMenuState->keyIndex == 26) {
+                titleMenuState->keyIndex = 14;
             } else {
-                titleMenuState->f5B++;
+                titleMenuState->keyIndex++;
             }
-        } else if (titleMenuState->f5B < 39) {
-            if (titleMenuState->f5B == 38) {
-                titleMenuState->f5B = 26;
+        } else if (titleMenuState->keyIndex < 39) {
+            if (titleMenuState->keyIndex == 38) {
+                titleMenuState->keyIndex = 26;
             } else {
-                titleMenuState->f5B++;
+                titleMenuState->keyIndex++;
             }
-        } else if (titleMenuState->f5B < 50) {
-            if (titleMenuState->f5B == 49) {
-                titleMenuState->f5B = 39;
+        } else if (titleMenuState->keyIndex < 50) {
+            if (titleMenuState->keyIndex == 49) {
+                titleMenuState->keyIndex = 39;
             } else {
-                titleMenuState->f5B++;
+                titleMenuState->keyIndex++;
             }
-        } else if (titleMenuState->f5B < 52) {
-            if (titleMenuState->f5B == 51) {
-                titleMenuState->f5B = 50;
+        } else if (titleMenuState->keyIndex < 52) {
+            if (titleMenuState->keyIndex == 51) {
+                titleMenuState->keyIndex = 50;
             } else {
-                titleMenuState->f5B++;
+                titleMenuState->keyIndex++;
             }
         }
         playGameSample(0x3D);
     } else if (gameDisplayState->input.pressedOrRepeat & 4) {
-        if (titleMenuState->f5B < 14) {
-            if (titleMenuState->f5B == 0) {
-                titleMenuState->f5B = 13;
+        if (titleMenuState->keyIndex < 14) {
+            if (titleMenuState->keyIndex == 0) {
+                titleMenuState->keyIndex = 13;
             } else {
-                titleMenuState->f5B--;
+                titleMenuState->keyIndex--;
             }
-        } else if (titleMenuState->f5B < 27) {
-            if (titleMenuState->f5B == 14) {
-                titleMenuState->f5B = 26;
+        } else if (titleMenuState->keyIndex < 27) {
+            if (titleMenuState->keyIndex == 14) {
+                titleMenuState->keyIndex = 26;
             } else {
-                titleMenuState->f5B--;
+                titleMenuState->keyIndex--;
             }
-        } else if (titleMenuState->f5B < 39) {
-            if (titleMenuState->f5B == 27) {
-                titleMenuState->f5B = 26;
+        } else if (titleMenuState->keyIndex < 39) {
+            if (titleMenuState->keyIndex == 27) {
+                titleMenuState->keyIndex = 26;
             } else {
-                titleMenuState->f5B--;
+                titleMenuState->keyIndex--;
             }
-        } else if (titleMenuState->f5B < 50) {
-            if (titleMenuState->f5B == 39) {
-                titleMenuState->f5B = 49;
+        } else if (titleMenuState->keyIndex < 50) {
+            if (titleMenuState->keyIndex == 39) {
+                titleMenuState->keyIndex = 49;
             } else {
-                titleMenuState->f5B--;
+                titleMenuState->keyIndex--;
             }
-        } else if (titleMenuState->f5B < 52) {
-            if (titleMenuState->f5B == 50) {
-                titleMenuState->f5B = 51;
+        } else if (titleMenuState->keyIndex < 52) {
+            if (titleMenuState->keyIndex == 50) {
+                titleMenuState->keyIndex = 51;
             } else {
-                titleMenuState->f5B--;
+                titleMenuState->keyIndex--;
             }
         }
         playGameSample(0x3D);
     } else if (gameDisplayState->input.pressedOrRepeat & 2) {
-        if (titleMenuState->f5B < 14) {
-            if (titleMenuState->f5B == 13) {
-                titleMenuState->f5B += 13;
+        if (titleMenuState->keyIndex < 14) {
+            if (titleMenuState->keyIndex == 13) {
+                titleMenuState->keyIndex += 13;
             } else {
-                titleMenuState->f5B += 14;
+                titleMenuState->keyIndex += 14;
             }
-        } else if (titleMenuState->f5B < 27) {
-            if (titleMenuState->f5B == 26) {
-                titleMenuState->f5B += 23;
+        } else if (titleMenuState->keyIndex < 27) {
+            if (titleMenuState->keyIndex == 26) {
+                titleMenuState->keyIndex += 23;
             } else {
-                titleMenuState->f5B += 13;
+                titleMenuState->keyIndex += 13;
             }
-        } else if (titleMenuState->f5B < 39) {
-            if (titleMenuState->f5B == 38) {
-                titleMenuState->f5B += 11;
+        } else if (titleMenuState->keyIndex < 39) {
+            if (titleMenuState->keyIndex == 38) {
+                titleMenuState->keyIndex += 11;
             } else {
-                titleMenuState->f5B += 12;
+                titleMenuState->keyIndex += 12;
             }
-        } else if (titleMenuState->f5B < 48) {
-            titleMenuState->f5B = 50;
-        } else if (titleMenuState->f5B < 50) {
-            titleMenuState->f5B = 51;
-        } else if (titleMenuState->f5B < 51) {
-            titleMenuState->f5B = 2;
-        } else if (titleMenuState->f5B < 52) {
-            titleMenuState->f5B = 9;
+        } else if (titleMenuState->keyIndex < 48) {
+            titleMenuState->keyIndex = 50;
+        } else if (titleMenuState->keyIndex < 50) {
+            titleMenuState->keyIndex = 51;
+        } else if (titleMenuState->keyIndex < 51) {
+            titleMenuState->keyIndex = 2;
+        } else if (titleMenuState->keyIndex < 52) {
+            titleMenuState->keyIndex = 9;
         }
         playGameSample(0x3D);
     } else if (gameDisplayState->input.pressedOrRepeat & 1) {
-        if (titleMenuState->f5B < 9) {
-            titleMenuState->f5B = 50;
-        } else if (titleMenuState->f5B < 14) {
-            titleMenuState->f5B = 51;
-        } else if (titleMenuState->f5B < 27) {
-            titleMenuState->f5B -= 14;
-        } else if (titleMenuState->f5B < 39) {
-            titleMenuState->f5B -= 13;
-        } else if (titleMenuState->f5B < 50) {
-            titleMenuState->f5B -= 12;
-        } else if (titleMenuState->f5B < 51) {
-            titleMenuState->f5B = 41;
-        } else if (titleMenuState->f5B < 52) {
-            titleMenuState->f5B = 48;
+        if (titleMenuState->keyIndex < 9) {
+            titleMenuState->keyIndex = 50;
+        } else if (titleMenuState->keyIndex < 14) {
+            titleMenuState->keyIndex = 51;
+        } else if (titleMenuState->keyIndex < 27) {
+            titleMenuState->keyIndex -= 14;
+        } else if (titleMenuState->keyIndex < 39) {
+            titleMenuState->keyIndex -= 13;
+        } else if (titleMenuState->keyIndex < 50) {
+            titleMenuState->keyIndex -= 12;
+        } else if (titleMenuState->keyIndex < 51) {
+            titleMenuState->keyIndex = 41;
+        } else if (titleMenuState->keyIndex < 52) {
+            titleMenuState->keyIndex = 48;
         }
         playGameSample(0x3D);
     } else if (gameDisplayState->input.pressed & 0x40) {
@@ -920,10 +920,10 @@ void updateAccountNameEntry(void)
             playGameSample(0x30);
         }
     } else if (gameDisplayState->input.pressed & 0x300) {
-        titleMenuState->f5C ^= 1;
+        titleMenuState->keyboardPage ^= 1;
         playGameSample(0x2F);
     } else if (gameDisplayState->input.pressed & 0x10) {
-        switch (titleMenuState->f5B) {
+        switch (titleMenuState->keyIndex) {
         case 13:
             if (len > 0) {
                 len--;
@@ -941,11 +941,11 @@ void updateAccountNameEntry(void)
             }
             break;
         case 49:
-            titleMenuState->f5C ^= 1;
+            titleMenuState->keyboardPage ^= 1;
             playGameSample(0x2F);
             break;
         case 51:
-            titleMenuState->f5B = 0;
+            titleMenuState->keyIndex = 0;
             titleMenuState->group = 2;
             titleMenuState->groupStep = 0;
             titleMenuState->f10 = 0;
@@ -957,10 +957,10 @@ void updateAccountNameEntry(void)
             break;
         default:
             if (len < 8) {
-                if (titleMenuState->pages[titleMenuState->f5C][titleMenuState->f5B].label[0] == ' ' && len == 0) {
+                if (titleMenuState->pages[titleMenuState->keyboardPage][titleMenuState->keyIndex].label[0] == ' ' && len == 0) {
                     playGameSample(0x30);
                 } else {
-                    name[len++] = titleMenuState->pages[titleMenuState->f5C][titleMenuState->f5B].label[0];
+                    name[len++] = titleMenuState->pages[titleMenuState->keyboardPage][titleMenuState->keyIndex].label[0];
                     name[len] = 0;
                     playGameSample(0x2F);
                 }
@@ -972,12 +972,12 @@ void updateAccountNameEntry(void)
             len--;
             playGameSample(0x2E);
             name[len] = 0;
-        } else if (titleMenuState->f5B != 51) {
-            titleMenuState->f5B = 51;
+        } else if (titleMenuState->keyIndex != 51) {
+            titleMenuState->keyIndex = 51;
             playGameSample(0x3D);
         }
     }
-    titleMenuState->f48++;
+    titleMenuState->stepTimer++;
 }
 
 void beginAccountNameConfirmation(void)
@@ -1023,7 +1023,7 @@ void beginDifficultyMenu(void)
 
     p = titleMenuState;
     h = *(u16 *)((char *)p + 0x4E);
-    p->f48 = 0;
+    p->stepTimer = 0;
     *(u16 *)((char *)p + 0x4E) = h + 1;
     resetMenuSlot(10);
     setMenuPageMask(0x43E);
@@ -1083,7 +1083,7 @@ void updateDifficultyMenu(void)
         line++;
         i++;
     } while (i < 3);
-    titleMenuState->f48 = titleMenuState->f48 + 1;
+    titleMenuState->stepTimer = titleMenuState->stepTimer + 1;
 }
 
 void beginSoundOptionsPrompt(void)
@@ -1092,7 +1092,7 @@ void beginSoundOptionsPrompt(void)
 
     v = titleMenuState->pageStep;
     *(s32 *)((char *)titleMenuState + 0x50) = 0;
-    titleMenuState->f48 = 0;
+    titleMenuState->stepTimer = 0;
     titleMenuState->pageStep = v + 1;
     resetMenuSlot(0xD);
     setMenuPageMask(0x2056);
@@ -1116,7 +1116,7 @@ void updateSoundOptionsPrompt(void)
         titleMenuState->pageStep = 0;
         playGameSample(0x3B);
     }
-    titleMenuState->f48++;
+    titleMenuState->stepTimer++;
 }
 
 void beginSoundOptions(void)
@@ -1158,7 +1158,7 @@ void updateSoundOptions(void)
     gauge.r = 0xC8;
     gauge.g = 0xC8;
     gauge.b = 0xC8;
-    titleMenuState->f8 = drawMenuBox(&gauge, titleMenuState->f8, getMenuOrderingTable());
+    titleMenuState->packetCursor = drawMenuBox(&gauge, titleMenuState->packetCursor, getMenuOrderingTable());
     if (!(gameDisplayState->f39A & 1)) {
         if (soundOptionLine == 0) {
             setMenuScriptCondition(6, 0);
@@ -1189,7 +1189,7 @@ void updateSoundOptions(void)
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
     bar.h = 0x40;
-    titleMenuState->f8 = drawMenuBox(&bar, titleMenuState->f8, ot + 1);
+    titleMenuState->packetCursor = drawMenuBox(&bar, titleMenuState->packetCursor, ot + 1);
     bar.x = 0x46;
     bar.y = 0xE5;
     if (soundOptionLine == 1) {
@@ -1203,14 +1203,14 @@ void updateSoundOptions(void)
     }
     bar.w = gameDisplayState->f398 * 221 / 255;
     bar.h = 0x40;
-    titleMenuState->f8 = drawMenuBox(&bar, titleMenuState->f8, ot + 1);
+    titleMenuState->packetCursor = drawMenuBox(&bar, titleMenuState->packetCursor, ot + 1);
 
     bar.x = gameDisplayState->f399 * 221 / 255 + 0x45;
     bar.y = 0x133;
     bar.r = bar.g = bar.b = 0;
     bar.w = 4;
     bar.h = 0x40;
-    titleMenuState->f8 = drawMenuBox(&bar, titleMenuState->f8, ot + 1);
+    titleMenuState->packetCursor = drawMenuBox(&bar, titleMenuState->packetCursor, ot + 1);
     bar.x = 0x46;
     bar.y = 0x133;
     if (soundOptionLine == 2) {
@@ -1224,7 +1224,7 @@ void updateSoundOptions(void)
     }
     bar.w = gameDisplayState->f399 * 221 / 255;
     bar.h = 0x40;
-    titleMenuState->f8 = drawMenuBox(&bar, titleMenuState->f8, ot + 1);
+    titleMenuState->packetCursor = drawMenuBox(&bar, titleMenuState->packetCursor, ot + 1);
 
     if (gameDisplayState->input.pressedOrRepeat & 2) {
         if (soundOptionLine < 2) {
@@ -1313,7 +1313,7 @@ void updateSoundOptions(void)
     setMenuScriptCondition(9, 0);
     setMenuScriptCondition(10, 0);
     setMenuScriptCondition(soundOptionLine + 8, 1);
-    titleMenuState->f48++;
+    titleMenuState->stepTimer++;
 }
 
 void beginScreenPositionAdjustment(void)
@@ -1398,11 +1398,11 @@ void updateScreenPositionAdjustment(void)
         playGameSample(0x30);
     }
     if (GetODE() == 1) {
-        displayControl->f0 |= 2;
+        displayControl->requestFlags |= 2;
     }
     pad = gameDisplayState->input.pressed;
     if (pad & 0x30) {
-        displayControl->f0 |= 2;
+        displayControl->requestFlags |= 2;
         if (pad & 0x10) {
             titleMenuState->page = 7;
             titleMenuState->pageStep = 0;
@@ -1615,7 +1615,7 @@ void beginAccountPortSelection(void)
             titleMenuState->cardPort = 1;
         }
     }
-    titleMenuState->fD1 = 0;
+    titleMenuState->overridePortCondition = 0;
 }
 
 void selectAccountCardPort(void)
@@ -1630,7 +1630,7 @@ void selectAccountCardPort(void)
     a = getCardPortStatus(0);
     b = getCardPortStatus(1);
     if ((a == 2 || a == 6) && (b == 2 || b == 6)) {
-        titleMenuState->fD1 = 1;
+        titleMenuState->overridePortCondition = 1;
         titleMenuState->page = 10;
         titleMenuState->pageStep = 0;
         resetMenuSlot(0x11);
@@ -1987,7 +1987,7 @@ void updateSlotSelectionReadErrorPrompt(void) {
 
 void beginAccountSlotSelection(void)
 {
-    (*titleMenuState).f48 = 0;
+    (*titleMenuState).stepTimer = 0;
     (titleMenuState->pageStep)++;
     resetMenuSlot(0x14);
     setMenuPageMask(0x100056);
@@ -2050,7 +2050,7 @@ void selectAccountWriteSlot(void)
             titleMenuState->page = 0x11;
         } else {
             titleMenuState->page = 0x12;
-            titleMenuState->padD2[0] = 1;
+            titleMenuState->maskSelectedAccount[0] = 1;
         }
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
@@ -2109,7 +2109,7 @@ void updateAccountOverwritePrompt(void)
         setMenuTransition(titleMenuState->accountSlot + 6, 0, 0, 0);
         playGameSample(0x3B);
     }
-    titleMenuState->f48++;
+    titleMenuState->stepTimer++;
 }
 
 void beginAccountWrite(void)
@@ -2158,7 +2158,7 @@ void updateCardWrite(void)
         setAccountListMode(0);
     }
     if (r == 1) {
-        titleMenuState->f88 = 0x78;
+        titleMenuState->accountWriteDelay = 0x78;
         titleMenuState->pageStep = titleMenuState->pageStep + 2;
         resetMenuRecords();
         gameDisplayState->f954 = 2;
@@ -2203,7 +2203,7 @@ void updateAccountWriteDelay(void)
 
     setMenuScriptCondition(1, 0x2A);
     v = titleMenuState;
-    t = v->f88;
+    t = v->accountWriteDelay;
     if (t < 0) {
         v->page = 0x13;
         v->pageStep = 0;
@@ -2211,7 +2211,7 @@ void updateAccountWriteDelay(void)
         v->page = 0x13;
         v->pageStep = 0;
     } else {
-        v->f88 = t - 1;
+        v->accountWriteDelay = t - 1;
     }
 }
 
@@ -2271,7 +2271,7 @@ void waitForMenuDiscRetry(void) {
         p->pageStep = v - 2;
         pushMenuHistoryCode(0x26);
         p = titleMenuState;
-        p->fD4 = 0x1F;
+        p->discPromptOffset = 0x1F;
     }
 }
 
@@ -2279,14 +2279,14 @@ void initMenuPages(void)
 {
     char *ports;
 
-    (*titleMenuState).f48 = 0;
+    (*titleMenuState).stepTimer = 0;
     titleMenuState->f10 = 0;
     (*titleMenuState).groupStep = 1;
     ports = allocResidentBytes(4);
     menuPortStorage = ports;
     menuPortStorage[0] = 0;
     menuPortStorage[1] = 0;
-    (*titleMenuState).padD2[0] = 0;
+    (*titleMenuState).maskSelectedAccount[0] = 0;
     (*titleMenuState).page = 0;
     (*titleMenuState).pageStep = 0;
     initializeCardIndex();

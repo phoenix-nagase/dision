@@ -187,15 +187,15 @@ typedef struct {
     u16 f6;
     VECTOR position;
     SVECTOR rotation;
-    VECTOR f20;
-    SVECTOR f30;
+    VECTOR localVelocity;
+    SVECTOR orientationDelta;
     VECTOR velocity;
     s16 f48;
     s16 f4A;
     s16 f4C;
-    s16 f4E;
-    s32 f50;
-    s32 f54;
+    s16 hitPoints;
+    s32 hitSourceFlags;
+    s32 motionAndHitFlags;
     s8 f58;
     s8 f59;
     s8 f5A;
@@ -1029,39 +1029,39 @@ typedef struct {
 
 /* What missionPhaseState points to, 0x40 bytes (initMissionScriptState clears it). */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s16 f8;
-    u8 fA;
+    s32 eventFlags;
+    s32 points;
+    s16 guidanceCounter;
+    u8 guidanceCounterUp;
     u8 fB;
     union { s32 word; u16 low; } frames;
     s32 phaseFrame;
-    s32 f14;
-    s16 f18;
-    s16 f1A;
-    u8 f1C;
+    s32 timerFrames;
+    s16 eventIntervalFrame;
+    s16 blendFrame;
+    u8 timerMode;
     u8 f1D;
-    u8 f1E;
-    u8 f1F;
-    u8 f20;
-    u8 f21;
-    u8 f22;
+    u8 firstGoalTarget;
+    u8 secondGoalTarget;
+    u8 firstGoalCount;
+    u8 secondGoalCount;
+    u8 scriptCounter;
     u8 nextPhase;
-    u8 f24;
-    u8 f25;
-    u8 f26;
+    u8 movieSlot;
+    u8 guidanceVariant;
+    u8 streamSlot;
     u8 interludeArg;
-    u8 f28;
+    u8 savedGuidanceVariant;
     u8 route;
     u8 pendingFlags;
-    u8 f2B;
-    u8 f2C;
-    u8 f2D;
-    u8 f2E;
-    u8 f2F;
-    u8 f30;
-    u8 f31;
-    s16 f32;
+    u8 messageId;
+    u8 trackListIndex;
+    u8 opponentScore;
+    u8 playerScore;
+    u8 mode7Result;
+    u8 blendActive;
+    u8 blendMode;
+    s16 blendDuration;
     u8 f34;
     u8 f35;
     u8 f36;
@@ -1070,7 +1070,7 @@ typedef struct {
     u16 f3A;
     u8 f3C;
     u8 currentPhase; /* Last phase selected by route 0. */
-    u8 f3E;
+    u8 transitionCue;
     u8 dispatchCount;
 } MissionPhaseState;
 
@@ -1275,18 +1275,18 @@ typedef struct { s32 f0, f4, f8, fC, f10, f14; } Unk8003A23C;
 
 /* What the entries of the pointer table at 0x800C6ED0 point to. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 trackingFlags;
+    s32 playerDistance;
+    s32 playerLocalX;
+    s32 playerLocalY;
+    s32 playerLocalZ;
     char pad14[4];
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-    s32 f20;
-    s32 f24;
+    s16 angleFromForward;
+    s16 tracking04Ticks;
+    s16 tracking08Ticks;
+    s16 tracking40Ticks;
+    s32 projectionFlags;
+    s32 onScreenTicks;
 } ObjectSlotState;
 
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;

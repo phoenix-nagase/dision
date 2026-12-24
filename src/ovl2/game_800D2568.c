@@ -3012,14 +3012,14 @@ int updatePanelScreenPosition(void)
         setDrawSelectionByte(6, 0);
     }
     if (GetODE() != 0) {
-        displayControl->f0 |= 2;
+        displayControl->requestFlags |= 2;
     }
     if ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0) {
         setMenuRamp(1, 1, 0, 0x1E);
         panelMenuState[1] = 1;
         setActiveDrawSlotMask(0, 3);
         setActiveDrawSlotMask(2, 0x1000);
-        displayControl->f0 |= 2;
+        displayControl->requestFlags |= 2;
         playGameSample(0x3C);
     } else if ((OVL2_CX->pressed & 0x20) && (OVL2_CX->held & 0x5F) == 0) {
         displayControl->screenX = OVL2_DDT->f106;
@@ -3028,7 +3028,7 @@ int updatePanelScreenPosition(void)
         panelMenuState[1] = 1;
         setActiveDrawSlotMask(0, 3);
         setActiveDrawSlotMask(2, 0x1000);
-        displayControl->f0 |= 2;
+        displayControl->requestFlags |= 2;
         playGameSample(0x3B);
         OVL2_CX->pressed = 0;
     } else {
@@ -3355,10 +3355,10 @@ void fadePanelBackFromSaveMenu(void)
         p[1] = p[1] + 1;
         setMenuRamp(1, 1, 0, 0x19);
     } else {
-        displayControl->f10 = (v * 143) / 29;
-        displayControl->f11 = (v * 135) / 29;
-        displayControl->f12 = (v * 83) / 29;
-        displayControl->f0 |= 8;
+        displayControl->clearR = (v * 143) / 29;
+        displayControl->clearG = (v * 135) / 29;
+        displayControl->clearB = (v * 83) / 29;
+        displayControl->requestFlags |= 8;
     }
 }
 
@@ -3818,10 +3818,10 @@ void updatePanelMenu(void)
 void startPanelMenuReload(void)
 {
     OVL2_GS->menuPhase = OVL2_GS->menuPhase + 1;
-    displayControl->f10 = 0x8F;
-    displayControl->f11 = 0x87;
-    displayControl->f12 = 0x53;
-    displayControl->f0 |= 8;
+    displayControl->clearR = 0x8F;
+    displayControl->clearG = 0x87;
+    displayControl->clearB = 0x53;
+    displayControl->requestFlags |= 8;
     setMenuTrailState(2);
     OVL2_GS->loadStep = 0xA;
 }
@@ -5861,7 +5861,7 @@ void unpackAccountRecord(u8 *out)
     } else {
         gameDisplayState[0x95A] = 0;
     }
-    displayControl->f0 |= 2;
+    displayControl->requestFlags |= 2;
 }
 
 void clearMenuOccupiedAccountMask(void)
@@ -7098,10 +7098,10 @@ void updateStageHandoffFade(void)
             OVL2_GS->f94 = 0x60000002;
         }
     } else {
-        displayControl->f10 = s0 * 143 / 30;
-        displayControl->f11 = s0 * 135 / 30;
-        displayControl->f12 = s0 * 83 / 30;
-        displayControl->f0 |= 8;
+        displayControl->clearR = s0 * 143 / 30;
+        displayControl->clearG = s0 * 135 / 30;
+        displayControl->clearB = s0 * 83 / 30;
+        displayControl->requestFlags |= 8;
     }
 }
 
@@ -8985,7 +8985,7 @@ int waitForSaveMenuFadeStart(void)
 {
     if (*(int *)(menuEffects + 0x14) == 0) {
         OVL2_GS->menuStep = OVL2_GS->menuStep + 1;
-        if (displayControl->f10 == 0x8F) {
+        if (displayControl->clearR == 0x8F) {
             saveMenuState[7] = 0x20;
         } else {
             saveMenuState[7] = 1;
@@ -8998,8 +8998,8 @@ void fadeSaveMenuToBlack(void)
     if (--saveMenuState[7] == 0) {
         (*(unsigned short *)((char *)menuGraphics + 0x86))++;
     }
-    displayControl->f10 = (saveMenuState[7] * 143) / 32;
-    displayControl->f11 = (saveMenuState[7] * 135) / 32;
-    displayControl->f12 = (saveMenuState[7] * 83) / 32;
-    displayControl->f0 |= 8;
+    displayControl->clearR = (saveMenuState[7] * 143) / 32;
+    displayControl->clearG = (saveMenuState[7] * 135) / 32;
+    displayControl->clearB = (saveMenuState[7] * 83) / 32;
+    displayControl->requestFlags |= 8;
 }

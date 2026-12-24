@@ -1000,9 +1000,9 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
             pkt[12] = 0x01000000;
             pkt[2] = 0x00D103F0;
             pkt[3] = 0x00010010;
-            gte_ldrfc(displayControl->f10 << 4);
-            gte_ldgfc(displayControl->f11 << 4);
-            gte_ldbfc(displayControl->f12 << 4);
+            gte_ldrfc(displayControl->clearR << 4);
+            gte_ldgfc(displayControl->clearG << 4);
+            gte_ldbfc(displayControl->clearB << 4);
             for (k = 0; k < 16; k++) {
                 x = ((s16 *)((char *)ACT + 0xBC))[k];
                 y = PRJ->cue[0];
@@ -1282,9 +1282,9 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(Unk801016A4_0 *a, Unk80100B94_W *w, POLY
             *q = y0;
         }
     }
-    gte_ldrfc(displayControl->f10 << 4);
-    gte_ldgfc(displayControl->f11 << 4);
-    gte_ldbfc(displayControl->f12 << 4);
+    gte_ldrfc(displayControl->clearR << 4);
+    gte_ldgfc(displayControl->clearG << 4);
+    gte_ldbfc(displayControl->clearB << 4);
     gte_ldrgbdir(0x2CB4B4B4);
     for (i = 0; i < 0x30; i++) {
         if (a->f18 == 1 && a->f24 < a->fDC[i])
@@ -3066,7 +3066,7 @@ void waitForMenuEffectFade(void)
     {
         panelMenuState[1] = panelMenuState[1] + 1;
 
-        if (displayControl->f10 >= 0x8F)
+        if (displayControl->clearR >= 0x8F)
             menuFadeFrames = 0x20;
         else
             menuFadeFrames = 1;
@@ -3079,10 +3079,10 @@ void stepMenuColorFade(void)
     if (menuFadeFrames == 0) {
         panelMenuState[1] = panelMenuState[1] + 1;
     }
-    displayControl->f10 = (menuFadeFrames * 143) / 32;
-    displayControl->f11 = (menuFadeFrames * 135) / 32;
-    displayControl->f12 = (menuFadeFrames * 83) / 32;
-    displayControl->f0 |= 8;
+    displayControl->clearR = (menuFadeFrames * 143) / 32;
+    displayControl->clearG = (menuFadeFrames * 135) / 32;
+    displayControl->clearB = (menuFadeFrames * 83) / 32;
+    displayControl->requestFlags |= 8;
 }
 
 void finishMenuFadeOut(void) {

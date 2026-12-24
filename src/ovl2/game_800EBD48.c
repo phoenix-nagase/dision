@@ -2030,10 +2030,10 @@ void initSinglePicture(void)
 void stepPictureListFadeIn(void)
 {
     if (((int *)pictureViewer)[4]++ < 0x20) {
-        displayControl->f10 = (((int *)pictureViewer)[4] + 1) * 143 / 32;
-        displayControl->f11 = (((int *)pictureViewer)[4] + 1) * 135 / 32;
-        displayControl->f12 = (((int *)pictureViewer)[4] + 1) * 83 / 32;
-        displayControl->f0 |= 8;
+        displayControl->clearR = (((int *)pictureViewer)[4] + 1) * 143 / 32;
+        displayControl->clearG = (((int *)pictureViewer)[4] + 1) * 135 / 32;
+        displayControl->clearB = (((int *)pictureViewer)[4] + 1) * 83 / 32;
+        displayControl->requestFlags |= 8;
     } else {
         startMenuTrail();
         ((int *)pictureViewer)[4] = 0;
@@ -2044,10 +2044,10 @@ void stepPictureListFadeIn(void)
 void stepStagePictureFadeIn(void)
 {
     if (((int *)pictureViewer)[4]++ < 0x20) {
-        displayControl->f10 = (((int *)pictureViewer)[4] + 1) * 143 / 32;
-        displayControl->f11 = (((int *)pictureViewer)[4] + 1) * 135 / 32;
-        displayControl->f12 = (((int *)pictureViewer)[4] + 1) * 83 / 32;
-        displayControl->f0 |= 8;
+        displayControl->clearR = (((int *)pictureViewer)[4] + 1) * 143 / 32;
+        displayControl->clearG = (((int *)pictureViewer)[4] + 1) * 135 / 32;
+        displayControl->clearB = (((int *)pictureViewer)[4] + 1) * 83 / 32;
+        displayControl->requestFlags |= 8;
     } else {
         startMenuTrail();
         ((int *)pictureViewer)[4] = 0;

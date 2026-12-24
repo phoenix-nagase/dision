@@ -1,16 +1,16 @@
 /* claude-sonnet-5-5, round 1 of 4: 77 word(s) differ (1 of them relocations to the wrong address) */
 #include "common.h"
 
-extern int D_800B46BC;
-extern int D_800B46D0;
-extern void *D_800B4684;
-extern void *D_800B4688;
-extern void *D_800B468C;
-extern void *D_800B4690;
+extern int padCommunicationActive;
+extern int padMultitapEnabled;
+extern void *padSerialResultHook;
+extern void *padPortResetHook;
+extern void *padTransmitByteHook;
+extern void *padPrepareDataHook;
 extern void *D_800B4694;
-extern void *D_800B4698;
-extern void *D_800B46A8;
-extern char *D_800B46B8;
+extern void *padPortLookupHook;
+extern void *padFinishReplyHook;
+extern char *padPorts;
 extern char D_800C7CB8[];
 extern char D_800C7C70[];
 extern char D_800C7C28[];
@@ -34,18 +34,18 @@ void PadInitDirect(char *a0, char *a1)
     int i;
     int j;
 
-    D_800B46BC = 0;
-    D_800B46D0 = 0;
+    padCommunicationActive = 0;
+    padMultitapEnabled = 0;
     _padInitDirSeq();
     p = D_800C7CB8;
-    D_800B4684 = (void *)func_8009DF98;
-    D_800B4688 = (void *)func_8009DF30;
-    D_800B468C = (void *)func_8009E09C;
-    D_800B4690 = (void *)func_8009E158;
+    padSerialResultHook = (void *)func_8009DF98;
+    padPortResetHook = (void *)func_8009DF30;
+    padTransmitByteHook = (void *)func_8009E09C;
+    padPrepareDataHook = (void *)func_8009E158;
     D_800B4694 = (void *)func_8009E3D4;
-    D_800B4698 = (void *)func_8009E40C;
-    D_800B46B8 = p;
-    D_800B46A8 = (void *)latchDirectPadCommand;
+    padPortLookupHook = (void *)func_8009E40C;
+    padPorts = p;
+    padFinishReplyHook = (void *)latchDirectPadCommand;
     bzero(p, 0x1E0);
     s = D_800C7C70;
     t = D_800C7C28;
@@ -73,5 +73,5 @@ void PadInitDirect(char *a0, char *a1)
         p += 0xF0;
     }
     _padSetVsyncParam();
-    D_800B46BC = 1;
+    padCommunicationActive = 1;
 }
