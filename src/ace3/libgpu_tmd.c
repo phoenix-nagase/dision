@@ -10,7 +10,7 @@
 #include "sdk_internal.h"
 
 int parseTimImage(u_long *p, TIM_IMAGE *out);   /* get_tim_addr */
-int func_800AB1BC(int *a, int i, int *out_prim, int *out_vert, int *out_norm);   /* get_tmd_addr */
+int resolveTmdObjectTables(int *a, int i, int *out_prim, int *out_vert, int *out_norm);   /* get_tmd_addr */
 extern u_long *timCursor;   /* gpu_tim_addr */
 extern int tmdNormals;   /* gpu_tmd_norm */
 extern int tmdPrimitiveCount;   /* gpu_tmd_nprim */
@@ -37,7 +37,7 @@ TIM_IMAGE *ReadTIM(TIM_IMAGE *timimg)
 
 /* Passes its own two arguments straight through and adds three pointers. */
 int OpenTMD(u_long *a, int b) {
-    return tmdPrimitiveCount = func_800AB1BC((int *)a, b, &tmdPrimitives, &tmdVertices, &tmdNormals);
+    return tmdPrimitiveCount = resolveTmdObjectTables((int *)a, b, &tmdPrimitives, &tmdVertices, &tmdNormals);
 }
 
 /* Unpacks the next primitive of the open TMD object into *tmdprim, with its
@@ -127,7 +127,7 @@ int parseTimImage(u_long *p, TIM_IMAGE *out)
 }
 
 /* FAKE(var): The fifth argument stays on the stack until the normal table is resolved. */
-int func_800AB1BC(int *tmd, int obj, int *prim, int *vert, int *volatile norm)
+int resolveTmdObjectTables(int *tmd, int obj, int *prim, int *vert, int *volatile norm)
 {
     TmdObject *base = (TmdObject *)(tmd + 3);
 

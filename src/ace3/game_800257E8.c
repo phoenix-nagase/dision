@@ -170,7 +170,7 @@ typedef struct { u8 bytes[8]; } StartupBytes;
 extern u8 residentStartupCopySource[];
 PadMainModeEntry padMainModeMap[2];
 
-int func_800A2D28(int mode);
+int exchangeVideoMode(int mode);
 void initGamePadSlots(PadSample *input, PadMainModeEntry *map, int count, int mode);
 int PadInitDirect(u8 *, u8 *);
 void PadStartCom(void);
@@ -183,7 +183,7 @@ void initResidentDevices(void)
     /* FAKE(dead): The original copies this block even though it never reads the local. */
     initial = *(StartupBytes *)residentStartupCopySource;
     ResetCallback();
-    func_800A2D28(0);
+    exchangeVideoMode(0);
     while (!CdInit())
         ;
     CdSetDebug(0);

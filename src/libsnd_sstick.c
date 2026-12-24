@@ -2,11 +2,11 @@
 #include "midi_track.h"
 #include "sound_tick.h"
 
-int func_8012D4BC(void);
+int readVideoMode(void);
 
 void SsSetTickMode(long setting)
 {
-    int video = func_8012D4BC();
+    int video = readVideoMode();
 
     if (setting & 0x1000) {
         soundTickMode.external = 1;

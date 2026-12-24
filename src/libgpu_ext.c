@@ -6,7 +6,7 @@
 #include "psyq/libgpu.h"
 #include "sdk_internal.h"
 
-int func_8012D4BC(void);   /* GetVideoMode */
+int readVideoMode(void);   /* GetVideoMode */
 
 /* Psy-Q LoadTPage: loads a 4, 8 or 16-bit texture image at (x, y) and returns its texture page word. */
 u_short LoadTPage(u_long *pix, int tp, int abr, int x, int y, int w, int h) {
@@ -58,7 +58,7 @@ u_short LoadClut2(u_long *data, int x, int y)
    window, dithering on, drawing to the displayed area allowed below 257
    lines (289 in PAL mode), texture page 10 and no clearing. */
 DRAWENV *SetDefDrawEnv(DRAWENV *env, int x, int y, int w, int h) {
-    int mode = func_8012D4BC();
+    int mode = readVideoMode();
 
     env->clip.x = x;
     env->clip.y = y;

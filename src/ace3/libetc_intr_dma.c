@@ -10,18 +10,18 @@ int printf(char *fmt, ...);
 extern volatile int *intrMadr;
 extern volatile unsigned int *dicrReg;   /* intr_dicr_reg */
 DmaHandler dmaHandlers[8] = {0};
-void func_800A2D00(DmaHandler *p, int n);   /* intr_dma_memclr */
-DmaHandler func_800A2C54(int index, DmaHandler func);   /* setIntrDMA */
+void clearDmaHandlers(DmaHandler *p, int n);   /* intr_dma_memclr */
+DmaHandler setDmaChannelHandler(int index, DmaHandler func);   /* setIntrDMA */
 DmaSetter startIntrDMA(void);
 void dispatchDmaInterrupts(void);   /* trapIntrDMA */
 
 /* Clears the table at dmaHandlers and the DMA word dicrReg points at, registers
-   dispatchDmaInterrupts for slot 3, and returns func_800A2C54. */
+   dispatchDmaInterrupts for slot 3, and returns setDmaChannelHandler. */
 DmaSetter startIntrDMA(void) {
-    func_800A2D00(dmaHandlers, 8);
+    clearDmaHandlers(dmaHandlers, 8);
     *dicrReg = 0;
     InterruptCallback(3, dispatchDmaInterrupts);
-    return func_800A2C54;
+    return setDmaChannelHandler;
 }
 
 /* Acknowledge each pending DMA interrupt and call its channel handler.
@@ -48,7 +48,7 @@ void dispatchDmaInterrupts(void) {
 
 /* setIntrDMA: installs func as the callback of DMA channel index, enabling
    or disabling its interrupt; returns the previous callback. */
-DmaHandler func_800A2C54(int index, DmaHandler func) {
+DmaHandler setDmaChannelHandler(int index, DmaHandler func) {
     DmaHandler prev;
 
     prev = dmaHandlers[index];
@@ -67,7 +67,7 @@ DmaHandler func_800A2C54(int index, DmaHandler func) {
 /* memclr (the object's static): clears n words from p. The count is
    taken down to -1 in a copy, inside a test for zero: `while (n--)` gives
    the same loop but GCC 2.7.2 then keeps an 8-byte frame retail lacks. */
-void func_800A2D00(DmaHandler *p, int n) {
+void clearDmaHandlers(DmaHandler *p, int n) {
     int i;
 
     i = n - 1;

@@ -14,9 +14,9 @@ extern CdlCB cdReadCompletion;
 extern int cdReadModeFlags;
 int tryCdInit(void);
 
-void func_80129524(u_char reason, u_char *result);
-void func_8012954C(u_char reason, u_char *result);
-void func_80129574(u_char reason, u_char *result);
+void deliverCdSyncEvent(u_char reason, u_char *result);
+void deliverCdReadyEvent(u_char reason, u_char *result);
+void deliverCdReadCompletionEvent(u_char reason, u_char *result);
 
 int CdInit(void)
 {
@@ -28,9 +28,9 @@ int CdInit(void)
             return 0;
         }
     }
-    cdSyncHandler = func_80129524;
-    cdReadyHandler = func_8012954C;
-    cdReadCompletion = func_80129574;
+    cdSyncHandler = deliverCdSyncEvent;
+    cdReadyHandler = deliverCdReadyEvent;
+    cdReadCompletion = deliverCdReadCompletionEvent;
     cdReadModeFlags = 0;
     return 1;
 }
@@ -45,16 +45,16 @@ int tryCdInit(void)
 /* def_cbsync */
 /* Three wrappers that forward one fixed pair of arguments. The last two are
    byte-identical to each other. */
-void func_80129524(u_char reason, u_char *result) {
+void deliverCdSyncEvent(u_char reason, u_char *result) {
     DeliverEvent(0xF0000003, 0x20);
 }
 
 /* def_cbready */
-void func_8012954C(u_char reason, u_char *result) {
+void deliverCdReadyEvent(u_char reason, u_char *result) {
     DeliverEvent(0xF0000003, 0x40);
 }
 
 /* Read completion signals the same event as data ready. */
-void func_80129574(u_char reason, u_char *result) {
+void deliverCdReadCompletionEvent(u_char reason, u_char *result) {
     DeliverEvent(0xF0000003, 0x40);
 }

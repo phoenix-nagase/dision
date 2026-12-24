@@ -11,19 +11,19 @@
 u32 *DecDCTGetEnv(u32 *arg0);
 u32 *DecDCTPutEnv(u32 *a0);
 void startMdecInputDma(u32 *p, u32 x);   /* MDEC_in */
-int func_800ACEA4(const char *);
-int func_800ACD64(void);   /* MDEC_in_sync */
-void func_800ACCD8(int pad, u32 val);   /* MDEC_out */
-int func_800ACDF8(void);   /* MDEC_out_sync */
-void func_800ACB58(int option);   /* MDEC_reset */
-int func_800ACE8C(void);   /* MDEC_status */
+int resetMdecOnTimeout(const char *);
+int waitForMdecInput(void);   /* MDEC_in_sync */
+void startMdecOutputDma(int pad, u32 val);   /* MDEC_out */
+int waitForMdecOutput(void);   /* MDEC_out_sync */
+void resetMdec(int option);   /* MDEC_reset */
+int readMdecStatus(void);   /* MDEC_status */
 
 void DecDCTReset(int arg)
 {
     if (arg == 0) {
         ResetCallback();
     }
-    func_800ACB58(arg);
+    resetMdec(arg);
 }
 
 u32 *DecDCTGetEnv(u32 *arg0) {
@@ -100,24 +100,24 @@ void DecDCTin(u_int *p, int flags)
 
 /* A wrapper that adds nothing but a frame. The compiler of this era does not
    turn the tail call into a jump, so it saves $ra, calls, and restores. Its
-   arguments reach func_800ACCD8 untouched, in the same registers. */
+   arguments reach startMdecOutputDma untouched, in the same registers. */
 void DecDCTout(u_int *pad, int val) {
-    func_800ACCD8((int)pad, val);
+    startMdecOutputDma((int)pad, val);
 }
 
 int DecDCTinSync(int a0)
 {
     if (a0 != 0) {
-        return ((unsigned int)func_800ACE8C() >> 29) & 1;
+        return ((unsigned int)readMdecStatus() >> 29) & 1;
     }
-    return func_800ACD64();
+    return waitForMdecInput();
 }
 
 int DecDCToutSync(int a0)
 {
     if (a0 != 0)
         return (*mdecOutputControl >> 24) & 1;
-    return func_800ACDF8();
+    return waitForMdecOutput();
 }
 
 DmaHandler DecDCTinCallback(DmaHandler handler) {
@@ -134,7 +134,7 @@ const char mdecBadOptionFormat[] MDEC_STRING = "MDEC_rest:bad option(%d)\n";
 
 extern int printf(const char *, ...);
 
-void func_800ACB58(int option)
+void resetMdec(int option)
 {
     switch (option) {
     case 0:
@@ -160,7 +160,7 @@ void func_800ACB58(int option)
 
 /* MDEC_in */
 void startMdecInputDma(u32 *p, u32 x) {
-    func_800ACD64();
+    waitForMdecInput();
     *mdecDmaPriority |= 0x88;
     *mdecInputAddress = (u32)p + 4;
     *mdecInputBlock = (x >> 5 << 16) | 0x20;
@@ -169,9 +169,9 @@ void startMdecInputDma(u32 *p, u32 x) {
 }
 
 /* MDEC_out */
-void func_800ACCD8(int pad, u32 val)
+void startMdecOutputDma(int pad, u32 val)
 {
-    func_800ACDF8();
+    waitForMdecOutput();
     *mdecDmaPriority |= 0x88;
     *mdecOutputControl = 0;
     *mdecOutputAddress = pad;
@@ -181,13 +181,13 @@ void func_800ACCD8(int pad, u32 val)
 
 const char mdecInputSyncName[] MDEC_STRING = "MDEC_in_sync";
 
-int func_800ACD64(void)
+int waitForMdecInput(void)
 {
     volatile int remaining = 0x100000;
 
     while (*mdecStatus & 0x20000000) {
         if (--remaining == -1) {
-            func_800ACEA4(mdecInputSyncName);
+            resetMdecOnTimeout(mdecInputSyncName);
             return -1;
         }
     }
@@ -196,13 +196,13 @@ int func_800ACD64(void)
 
 const char mdecOutputSyncName[] MDEC_STRING = "MDEC_out_sync";
 
-int func_800ACDF8(void)
+int waitForMdecOutput(void)
 {
     volatile int remaining = 0x100000;
 
     while (*mdecOutputControl & 0x1000000) {
         if (--remaining == -1) {
-            func_800ACEA4(mdecOutputSyncName);
+            resetMdecOnTimeout(mdecOutputSyncName);
             return -1;
         }
     }
@@ -210,7 +210,7 @@ int func_800ACDF8(void)
 }
 
 /* _status */
-int func_800ACE8C(void) {
+int readMdecStatus(void) {
     return *mdecStatus;
 }
 
@@ -218,7 +218,7 @@ static const char D_80025400[20] MDEC_STRING = "%s timeout:\n";
 
 #undef MDEC_STRING
 
-int func_800ACEA4(const char *s)
+int resetMdecOnTimeout(const char *s)
 {
     printf(D_80025400, s);
     *mdecStatus = 0x80000000;
