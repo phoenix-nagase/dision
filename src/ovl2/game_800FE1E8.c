@@ -677,7 +677,7 @@ extern void func_800A79A8(SVECTOR *, MATRIX *);
 
    va, vb and vc are shared temporaries: retail keeps one register for each
    through both loops (v1, a0, a1). */
-void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
+void advanceMenuTrailPath(MenuEffectState *a, Unk801016A4_1 *w)
 {
     int i, ang;
     int t, r;
@@ -689,21 +689,21 @@ void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
     VECTOR *q;
     int va, vb, vc;
 
-    t = abs((a->fC & 0x1FF) - 0x100) + 0x80;
-    a->f72 += t;
-    a->f74 = a->f72 / 390;
-    a->f72 %= 390;
+    t = abs((a->effectFrame & 0x1FF) - 0x100) + 0x80;
+    a->pathRemainder += t;
+    a->pathSteps = a->pathRemainder / 390;
+    a->pathRemainder %= 390;
     a->f70 = t;
-    if (a->f74 != 0) {
-        a->f7C = (a->f7C + a->f74) & 7;
-        if (a->f14 == 1 || a->f14 == 3)
-            a->f20 += a->f74;
-        if (a->f18 == 1 || a->f18 == 3)
-            a->f24 += a->f74;
+    if (a->pathSteps != 0) {
+        a->ringScrollPhase = (a->ringScrollPhase + a->pathSteps) & 7;
+        if (a->ringState == 1 || a->ringState == 3)
+            a->ringTransitionSteps += a->pathSteps;
+        if (a->spriteState == 1 || a->spriteState == 3)
+            a->spriteTransitionSteps += a->pathSteps;
         i = 0x40;
-        ang = a->f74;
-        psv = &a->f80[62];
-        pv = &a->f84[62];
+        ang = a->pathSteps;
+        psv = &a->pathAngles[62];
+        pv = &a->pathPositions[62];
         bx = pv->vx;
         by = pv->vy;
         bz = pv->vz;
@@ -722,10 +722,10 @@ void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
             pv[1].vz = vc - bz;
             pv--;
         }
-        i = a->f74;
-        ang = a->f6C;
-        psv = &a->f80[i - 1];
-        pv = &a->f84[i];
+        i = a->pathSteps;
+        ang = a->pathWavePhase;
+        psv = &a->pathAngles[i - 1];
+        pv = &a->pathPositions[i];
         gte_mtc2(0, 0);
         gte_mtc2(0x186, 1);
         do {
@@ -747,11 +747,11 @@ void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
             pv--;
             gte_stlvnl(pv);
         } while (i > 0);
-        a->f6C = ang;
+        a->pathWavePhase = ang;
     }
-    vc = a->f72;
+    vc = a->pathRemainder;
     va = (vc << 12) / 390;
-    q = &a->f84[62];
+    q = &a->pathPositions[62];
     dx = q[0].vx - q[1].vx;
     dz = q[0].vz - q[1].vz;
     dy = q[0].vy - q[1].vy;
@@ -760,24 +760,24 @@ void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
     gte_mtc2(dy, 10);
     gte_mtc2(dz, 11);
     w->v194.vz = 0;
-    ((SVECTOR *)&a->f88)->vz = 0;
+    ((SVECTOR *)&a->viewAnglesXY)->vz = 0;
     gte_gpf12_b();
-    q = &a->f84[42];
+    q = &a->pathPositions[42];
     gte_mfc2(x, 25);
     gte_mfc2(y, 26);
     gte_mfc2(z, 27);
     gte_ldlvl(q);
-    q = &a->f84[43];
+    q = &a->pathPositions[43];
     gte_ldrfc(q->vx);
     gte_ldgfc(q->vy);
     gte_ldbfc(q->vz);
-    a->v90.vx = x;
-    a->v90.vy = y;
+    a->eye.vx = x;
+    a->eye.vy = y;
     gte_intpl();
-    a->v90.vz = z;
-    w->v1AC.vx = a->m4C.t[0] = -x;
-    w->v1AC.vy = a->m4C.t[1] = -y;
-    w->v1AC.vz = a->m4C.t[2] = -z;
+    a->eye.vz = z;
+    w->v1AC.vx = a->cameraMatrix.t[0] = -x;
+    w->v1AC.vy = a->cameraMatrix.t[1] = -y;
+    w->v1AC.vz = a->cameraMatrix.t[2] = -z;
     {
         int ex, ey, ez;
         gte_mfc2(ex, 25);
@@ -787,18 +787,18 @@ void advanceMenuTrailPath(Unk801016A4_0 *a, Unk801016A4_1 *w)
         dz = ez - z;
         dy = ey - y;
     }
-    ((SVECTOR *)&a->f88)->vx = w->v194.vx = ratan2(dy, dz);
-    ((SVECTOR *)&a->f88)->vy = w->v194.vy = ratan2(dx, dz);
-    RotMatrix(&w->v194, &a->m4C);
-    TransposeMatrix(&a->m4C, &a->m2C);
-    ApplyMatrixLV(&a->m2C, &w->v1AC, &w->v1AC);
+    ((SVECTOR *)&a->viewAnglesXY)->vx = w->v194.vx = ratan2(dy, dz);
+    ((SVECTOR *)&a->viewAnglesXY)->vy = w->v194.vy = ratan2(dx, dz);
+    RotMatrix(&w->v194, &a->cameraMatrix);
+    TransposeMatrix(&a->cameraMatrix, &a->viewMatrix);
+    ApplyMatrixLV(&a->viewMatrix, &w->v1AC, &w->v1AC);
     {
         vc = w->v1AC.vx;
         va = w->v1AC.vy;
         r = w->v1AC.vz;
-        a->vA0.vx = a->m2C.t[0] = vc;
-        a->vA0.vy = a->m2C.t[1] = va;
-        a->vA0.vz = a->m2C.t[2] = r;
+        a->viewTranslation.vx = a->viewMatrix.t[0] = vc;
+        a->viewTranslation.vy = a->viewMatrix.t[1] = va;
+        a->viewTranslation.vz = a->viewMatrix.t[2] = r;
     }
 }
 
@@ -816,7 +816,7 @@ typedef struct {
 
 /* The parameters are used directly: a typed local copy of either one
    reorders the prologue moves. */
-#define ACT ((Unk801016A4_0 *)actor)
+#define ACT ((MenuEffectState *)actor)
 #define PRJ ((TrailProjection *)scratch)
 
 /* The trail's 16 ring points, reread after every store to them. */
@@ -825,15 +825,15 @@ typedef struct {
 /* Sets a ring point's depth while the trail grows (state 1) or shrinks
    (state 3) through this ring; f20 counts eighths of a ring. */
 #define TRAIL_Z(i) \
-    if (ACT->f20 / 8 == ring - 1) { \
-        if (ACT->f14 == 1) { \
-            PTS[i].vz = (7 - (ACT->f20 - (ring - 1) * 8)) * 25000 / 64; \
+    if (ACT->ringTransitionSteps / 8 == ring - 1) { \
+        if (ACT->ringState == 1) { \
+            PTS[i].vz = (7 - (ACT->ringTransitionSteps - (ring - 1) * 8)) * 25000 / 64; \
         } else { \
             PTS[i].vz = 0; \
         } \
-    } else if (ACT->f20 / 8 == ring) { \
-        if (ACT->f14 == 3) { \
-            PTS[i].vz = (-ACT->f20 % 8) * 25000 / 64; \
+    } else if (ACT->ringTransitionSteps / 8 == ring) { \
+        if (ACT->ringState == 3) { \
+            PTS[i].vz = (-ACT->ringTransitionSteps % 8) * 25000 / 64; \
         } else { \
             PTS[i].vz = 0; \
         } \
@@ -875,12 +875,12 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
     ring = 0;
     tpage = *(u16 *)((char *)ACT + 0xB0);
     clut = *(u16 *)((char *)ACT + 0xB2);
-    v = 0xE0 - ((ACT->f7C << 2) & 0x1F);
-    ot = (int *)ACT->f8;
+    v = 0xE0 - ((ACT->ringScrollPhase << 2) & 0x1F);
+    ot = (int *)ACT->activeOrderingTable;
     for (; ring < 7; ring++, idx += 8) {
-        func_800A79A8(&((Unk801016A4_0 *)menuEffects)->f80[idx], &PRJ->local);
-        func_800A6ED8(&PRJ->local, &ACT->f84[idx]);
-        func_800A6748(&ACT->m2C, &PRJ->local, &PRJ->screen);
+        func_800A79A8(&((MenuEffectState *)menuEffects)->pathAngles[idx], &PRJ->local);
+        func_800A6ED8(&PRJ->local, &ACT->pathPositions[idx]);
+        func_800A6748(&ACT->viewMatrix, &PRJ->local, &PRJ->screen);
         gte_SetRotMatrix(&PRJ->screen);
         gte_SetTransMatrix(&PRJ->screen);
         i = 0;
@@ -935,10 +935,10 @@ int drawSpacedMenuTrailRings(void *actor, int scratch, int cursor)
             uv2 = (v + 0x1F) << 8;
             uv3 = uv2 | 0x1F;
             for (; i < 16; i++) {
-                if (ACT->f14 == 1 && ACT->f20 / 8 < ring - 1) {
+                if (ACT->ringState == 1 && ACT->ringTransitionSteps / 8 < ring - 1) {
                     break;
                 }
-                if (ACT->f14 == 3 && ring - 1 < ACT->f20 / 8) {
+                if (ACT->ringState == 3 && ring - 1 < ACT->ringTransitionSteps / 8) {
                     break;
                 }
                 x = (i + 1) % 16;
@@ -1068,12 +1068,12 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
     ring = 0;
     tpage = *(u16 *)((char *)ACT + 0xB0);
     clut = *(u16 *)((char *)ACT + 0xB2);
-    scroll = (ACT->f7C & 7) << 2;
-    ot = (int *)ACT->f8;
+    scroll = (ACT->ringScrollPhase & 7) << 2;
+    ot = (int *)ACT->activeOrderingTable;
     for (; ring < 16; ring++, idx++) {
-        func_800A79A8(&ACT->f80[idx], &PRJ->local);
-        func_800A6ED8(&PRJ->local, &ACT->f84[idx]);
-        func_800A6748(&ACT->m2C, &PRJ->local, &PRJ->screen);
+        func_800A79A8(&ACT->pathAngles[idx], &PRJ->local);
+        func_800A6ED8(&PRJ->local, &ACT->pathPositions[idx]);
+        func_800A6748(&ACT->viewMatrix, &PRJ->local, &PRJ->screen);
         gte_SetRotMatrix(&PRJ->screen);
         gte_SetTransMatrix(&PRJ->screen);
         i = 0;
@@ -1119,10 +1119,10 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
             uv1 = (v + 0xC7) << 8;
             uv2 = uv1 | 0x1F;
             for (; i < 16; i++) {
-                if (ACT->f14 == 1 && ACT->f20 - 48 < ring) {
+                if (ACT->ringState == 1 && ACT->ringTransitionSteps - 48 < ring) {
                     break;
                 }
-                if (ACT->f14 == 3 && ring < ACT->f20 - 48) {
+                if (ACT->ringState == 3 && ring < ACT->ringTransitionSteps - 48) {
                     break;
                 }
                 x = (i + 1) % 16;
@@ -1188,7 +1188,7 @@ int drawConsecutiveMenuTrailRings(void *actor, int scratch, int cursor)
 
 int runMenuRingTrailFrame(char *a0, int a1, int a2)
 {
-    advanceMenuTrailPath((Unk801016A4_0 *)a0, (Unk801016A4_1 *)a1);
+    advanceMenuTrailPath((MenuEffectState *)a0, (Unk801016A4_1 *)a1);
     a2 = drawConsecutiveMenuTrailRings(a0, a1, drawSpacedMenuTrailRings(a0, a1, a2));
     if (*(int *)(a0 + 0x14) == 1) {
         if (*(int *)(a0 + 0x20) / 8 >= 0xC) {
@@ -1220,9 +1220,9 @@ void retractMenuPathSprites(void)
     *(int *)(p + 0x24) = 0;
 }
 
-#define TRAIL_A ((Unk801016A4_0 *)arg)
+#define TRAIL_A ((MenuEffectState *)arg)
 /* FAKE(expr): the four position loads put the scaled index before the base. */
-#define trailPoint(i) ((VECTOR *)((i) * sizeof(VECTOR) + (u32)TRAIL_A->fE0))
+#define trailPoint(i) ((VECTOR *)((i) * sizeof(VECTOR) + (u32)TRAIL_A->spriteOffsets))
 
 void initMenuPathSprites(void *arg)
 {
@@ -1231,7 +1231,7 @@ void initMenuPathSprites(void *arg)
     VECTOR *e;
 
     for (i = 0; i < 0x30; i++) {
-        TRAIL_A->fDC[i] = func_800ADD48() % 64;
+        TRAIL_A->spritePathIndices[i] = func_800ADD48() % 64;
         t = rcos(func_800ADD48() & 0xFFF);
         t = t * (func_800ADD48() % 1536);
         e = trailPoint(i);
@@ -1244,7 +1244,7 @@ void initMenuPathSprites(void *arg)
         if (t < 0)
             t += 0xFFF;
         e->vy = t >> 12;
-        TRAIL_A->fE0[i].vz = func_800ADD48() % 1562;
+        TRAIL_A->spriteOffsets[i].vz = func_800ADD48() % 1562;
         e = trailPoint(i);
         if (e->vx < 0)
             e->vx -= 0x180;
@@ -1260,7 +1260,7 @@ void initMenuPathSprites(void *arg)
 #undef trailPoint
 #undef TRAIL_A
 
-POLY_FT4 *advanceAndDrawMenuPathSprites(Unk801016A4_0 *a, Unk80100B94_W *w, POLY_FT4 *p)
+POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, POLY_FT4 *p)
 {
     int *ot;
     int i;
@@ -1270,11 +1270,11 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(Unk801016A4_0 *a, Unk80100B94_W *w, POLY
     POLY_FT4 *ret;
     int *o;
 
-    z = a->f74;
-    ot = (int *)a->f8;
+    z = a->pathSteps;
+    ot = (int *)a->activeOrderingTable;
     if (z != 0) {
         for (i = 0; i < 0x30; i++) {
-            short *q = (short *)(i * 2 + (int)a->fDC); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+            short *q = (short *)(i * 2 + (int)a->spritePathIndices); /* FAKE(expr): integer arithmetic puts the index first in the addu */
             y0 = *q; /* FAKE(var): the sprite loop's top edge; sharing it puts both in a0 */
             y0 += z;
             if (y0 >= 0x3E)
@@ -1287,17 +1287,17 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(Unk801016A4_0 *a, Unk80100B94_W *w, POLY
     gte_ldbfc(displayControl->clearB << 4);
     gte_ldrgbdir(0x2CB4B4B4);
     for (i = 0; i < 0x30; i++) {
-        if (a->f18 == 1 && a->f24 < a->fDC[i])
+        if (a->spriteState == 1 && a->spriteTransitionSteps < a->spritePathIndices[i])
             continue;
-        if (a->f18 == 3 && a->fDC[i] < a->f24)
+        if (a->spriteState == 3 && a->spritePathIndices[i] < a->spriteTransitionSteps)
             continue;
-        RotMatrix((SVECTOR *)&((Unk801016A4_0 *)menuEffects)->f88, &w->m44);
-        func_800A6ED8(&w->m44, &((Unk801016A4_0 *)menuEffects)->fE0[i]);
-        z = a->fDC[i];
-        RotMatrix(&a->f80[z], &w->m64);
-        func_800A6ED8(&w->m64, &a->f84[z]);
+        RotMatrix((SVECTOR *)&((MenuEffectState *)menuEffects)->viewAnglesXY, &w->m44);
+        func_800A6ED8(&w->m44, &((MenuEffectState *)menuEffects)->spriteOffsets[i]);
+        z = a->spritePathIndices[i];
+        RotMatrix(&a->pathAngles[z], &w->m64);
+        func_800A6ED8(&w->m64, &a->pathPositions[z]);
         func_800A6748(&w->m64, &w->m44, &w->m4);
-        func_800A6748(&a->m2C, &w->m4, &w->m24);
+        func_800A6748(&a->viewMatrix, &w->m4, &w->m24);
         gte_SetRotMatrix(&w->m24);
         gte_SetTransMatrix(&w->m24);
         gte_mtc2z(0);
@@ -1342,13 +1342,13 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(Unk801016A4_0 *a, Unk80100B94_W *w, POLY
         p++;
     }
     ret = p;
-    if (a->f18 == 1 && a->f24 >= 0x40) {
-        a->f24 = 0;
-        a->f18 = 2;
+    if (a->spriteState == 1 && a->spriteTransitionSteps >= 0x40) {
+        a->spriteTransitionSteps = 0;
+        a->spriteState = 2;
     }
-    if (a->f18 == 3 && a->f24 >= 0x40) {
-        a->f24 = 0;
-        a->f18 = 0;
+    if (a->spriteState == 3 && a->spriteTransitionSteps >= 0x40) {
+        a->spriteTransitionSteps = 0;
+        a->spriteState = 0;
     }
     return ret;
 }
@@ -1366,7 +1366,7 @@ void requestSaveMenuTrailStop(void)
 }
 
 /* The record comes in as void * (functions.h); a local copy of the pointer changes the saved-register order. */
-#define TRAIL_A ((Unk801016A4_0 *)arg)
+#define TRAIL_A ((MenuEffectState *)arg)
 
 void resetMenuTrailAtViewEdge(int i, void *arg)
 {
@@ -1382,51 +1382,51 @@ void resetMenuTrailAtViewEdge(int i, void *arg)
     case 0:
         x = w;
         y = (func_800ADD48() % 0x1E0 - 0xF0) * z / 0xFA;
-        TRAIL_A->fF4[i]->vx = x;
-        TRAIL_A->fF4[i]->vy = y;
-        TRAIL_A->fF4[i]->vz = z;
-        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0x1FF;
-        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0xDFF;
-        TRAIL_A->fF0[i]->vz = 0;
+        TRAIL_A->trailPositions[i]->vx = x;
+        TRAIL_A->trailPositions[i]->vy = y;
+        TRAIL_A->trailPositions[i]->vz = z;
+        TRAIL_A->trailAngles[i]->vx = func_800ADD48() & 0x1FF;
+        TRAIL_A->trailAngles[i]->vy = func_800ADD48() & 0xDFF;
+        TRAIL_A->trailAngles[i]->vz = 0;
         break;
     case 1:
         x = -w;
         y = (func_800ADD48() % 0x1E0 - 0xF0) * z / 0xFA;
-        TRAIL_A->fF4[i]->vx = x;
-        TRAIL_A->fF4[i]->vy = y;
-        TRAIL_A->fF4[i]->vz = z;
-        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0x1FF;
-        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0x5FF;
-        TRAIL_A->fF0[i]->vz = 0;
+        TRAIL_A->trailPositions[i]->vx = x;
+        TRAIL_A->trailPositions[i]->vy = y;
+        TRAIL_A->trailPositions[i]->vz = z;
+        TRAIL_A->trailAngles[i]->vx = func_800ADD48() & 0x1FF;
+        TRAIL_A->trailAngles[i]->vy = func_800ADD48() & 0x5FF;
+        TRAIL_A->trailAngles[i]->vz = 0;
         break;
     case 2:
         x = (func_800ADD48() % 0x140 - 0xA0) * z / 0xFA;
         y = h;
-        TRAIL_A->fF4[i]->vx = x;
-        TRAIL_A->fF4[i]->vy = y;
-        TRAIL_A->fF4[i]->vz = z;
-        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0xDFF;
-        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0xFFF;
-        TRAIL_A->fF0[i]->vz = 0;
+        TRAIL_A->trailPositions[i]->vx = x;
+        TRAIL_A->trailPositions[i]->vy = y;
+        TRAIL_A->trailPositions[i]->vz = z;
+        TRAIL_A->trailAngles[i]->vx = func_800ADD48() & 0xDFF;
+        TRAIL_A->trailAngles[i]->vy = func_800ADD48() & 0xFFF;
+        TRAIL_A->trailAngles[i]->vz = 0;
         break;
     case 3:
         x = (func_800ADD48() % 0x140 - 0xA0) * z / 0xFA;
         y = -h;
-        TRAIL_A->fF4[i]->vx = x;
-        TRAIL_A->fF4[i]->vy = y;
-        TRAIL_A->fF4[i]->vz = z;
-        TRAIL_A->fF0[i]->vx = func_800ADD48() & 0x5FF;
-        TRAIL_A->fF0[i]->vy = func_800ADD48() & 0xFFF;
-        TRAIL_A->fF0[i]->vz = 0;
+        TRAIL_A->trailPositions[i]->vx = x;
+        TRAIL_A->trailPositions[i]->vy = y;
+        TRAIL_A->trailPositions[i]->vz = z;
+        TRAIL_A->trailAngles[i]->vx = func_800ADD48() & 0x5FF;
+        TRAIL_A->trailAngles[i]->vy = func_800ADD48() & 0xFFF;
+        TRAIL_A->trailAngles[i]->vz = 0;
         break;
     }
     for (j = 1; j < 15; j++) {
-        TRAIL_A->fF0[i][j].vx = TRAIL_A->fF0[i][j - 1].vx;
-        TRAIL_A->fF0[i][j].vy = TRAIL_A->fF0[i][j - 1].vy;
-        TRAIL_A->fF0[i][j].vz = TRAIL_A->fF0[i][j - 1].vz;
-        TRAIL_A->fF4[i][j].vx = TRAIL_A->fF4[i][j - 1].vx;
-        TRAIL_A->fF4[i][j].vy = TRAIL_A->fF4[i][j - 1].vy;
-        TRAIL_A->fF4[i][j].vz = TRAIL_A->fF4[i][j - 1].vz;
+        TRAIL_A->trailAngles[i][j].vx = TRAIL_A->trailAngles[i][j - 1].vx;
+        TRAIL_A->trailAngles[i][j].vy = TRAIL_A->trailAngles[i][j - 1].vy;
+        TRAIL_A->trailAngles[i][j].vz = TRAIL_A->trailAngles[i][j - 1].vz;
+        TRAIL_A->trailPositions[i][j].vx = TRAIL_A->trailPositions[i][j - 1].vx;
+        TRAIL_A->trailPositions[i][j].vy = TRAIL_A->trailPositions[i][j - 1].vy;
+        TRAIL_A->trailPositions[i][j].vz = TRAIL_A->trailPositions[i][j - 1].vz;
     }
 }
 
@@ -1437,16 +1437,16 @@ void *appendMenuTrailDrawMode(int mode, void *ot, void *p)
     return (DR_MODE *)p + 1;
 }
 
-void initTrailGeometry(Unk801016A4_0 *arg)
+void initTrailGeometry(MenuEffectState *arg)
 {
     int i, a, cosine, sine;
 
-    arg->fF0 = (SVECTOR **)allocResidentBytes(0xC);
-    arg->fF4 = (VECTOR **)allocResidentBytes(0xC);
+    arg->trailAngles = (SVECTOR **)allocResidentBytes(0xC);
+    arg->trailPositions = (VECTOR **)allocResidentBytes(0xC);
     arg->trailVertices = (SVECTOR *)allocResidentBytes(0x28);
     for (i = 0; i < 3; i++) {
-        arg->fF0[i] = (SVECTOR *)allocResidentBytes(0x78);
-        arg->fF4[i] = (VECTOR *)allocResidentBytes(0xF0);
+        arg->trailAngles[i] = (SVECTOR *)allocResidentBytes(0x78);
+        arg->trailPositions[i] = (VECTOR *)allocResidentBytes(0xF0);
         resetMenuTrailAtViewEdge(i, arg);
     }
     i = 1;
@@ -1460,22 +1460,22 @@ void initTrailGeometry(Unk801016A4_0 *arg)
         *(int *)&arg->trailVertices[i].vz = 0;
         a += 0x400;
     }
-    *(int *)&arg->vFC.vx = 0;
-    *(int *)&arg->vFC.vz = 0x200;
+    *(int *)&arg->trailStep.vx = 0;
+    *(int *)&arg->trailStep.vz = 0x200;
 }
 
-void resetMenuTrailView(Unk801016A4_0 *a, Unk801016A4_1 *b)
+void resetMenuTrailView(MenuEffectState *a, Unk801016A4_1 *b)
 {
-    a->f88 = 0; a->f8C = 0; a->v90.vx = 0; a->v90.vy = 0; a->v90.vz = 0;
-    RotMatrix((SVECTOR *)&a->f88, &a->m4C);
-    b->vD8.vx = -a->v90.vx;
-    b->vD8.vy = -a->v90.vy;
-    b->vD8.vz = -a->v90.vz;
-    func_800A6ED8(&a->m4C, &b->vD8);
-    a->m2C = a->m4C;
-    TransposeMatrix(&a->m4C, &a->m2C);
-    ApplyMatrixLV(&a->m2C, &b->vD8, &a->vA0);
-    func_800A6ED8(&a->m2C, &a->vA0);
+    a->viewAnglesXY = 0; a->viewAngleZAndPad = 0; a->eye.vx = 0; a->eye.vy = 0; a->eye.vz = 0;
+    RotMatrix((SVECTOR *)&a->viewAnglesXY, &a->cameraMatrix);
+    b->vD8.vx = -a->eye.vx;
+    b->vD8.vy = -a->eye.vy;
+    b->vD8.vz = -a->eye.vz;
+    func_800A6ED8(&a->cameraMatrix, &b->vD8);
+    a->viewMatrix = a->cameraMatrix;
+    TransposeMatrix(&a->cameraMatrix, &a->viewMatrix);
+    ApplyMatrixLV(&a->viewMatrix, &b->vD8, &a->viewTranslation);
+    func_800A6ED8(&a->viewMatrix, &a->viewTranslation);
 }
 
 void projectMenuTrailSection(void *a, void *b, int n)
@@ -1523,7 +1523,7 @@ void *drawMenuTrailSegment(void *trail, void *vertices, int n, void *prim)
     short c0, c1;
     unsigned int w;
 
-    ot = (unsigned int *)((Unk801016A4_0 *)trail)->f8;
+    ot = (unsigned int *)((MenuEffectState *)trail)->activeOrderingTable;
     count = corner = 1;
 
     c0 = 0x40 - (n << 6) / 15;
@@ -1587,37 +1587,37 @@ int hasMenuTrailPointInView(int *p)
     return result;
 }
 
-void *advanceAndDrawMenuTrails(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
+void *advanceAndDrawMenuTrails(MenuEffectState *a, Unk801016A4_1 *w, void *prim)
 {
     int i, j, k;
 
-    prim = appendMenuTrailDrawMode(0, a->f8, prim);
+    prim = appendMenuTrailDrawMode(0, a->activeOrderingTable, prim);
     for (i = 0; i < 3; i++) {
         for (j = 14; j > 0; j--) {
-            a->fF4[i][j].vx = a->fF4[i][j - 1].vx;
-            a->fF4[i][j].vy = a->fF4[i][j - 1].vy;
-            a->fF4[i][j].vz = a->fF4[i][j - 1].vz;
-            a->fF0[i][j].vx = a->fF0[i][j - 1].vx;
-            a->fF0[i][j].vy = a->fF0[i][j - 1].vy;
-            a->fF0[i][j].vz = a->fF0[i][j - 1].vz;
+            a->trailPositions[i][j].vx = a->trailPositions[i][j - 1].vx;
+            a->trailPositions[i][j].vy = a->trailPositions[i][j - 1].vy;
+            a->trailPositions[i][j].vz = a->trailPositions[i][j - 1].vz;
+            a->trailAngles[i][j].vx = a->trailAngles[i][j - 1].vx;
+            a->trailAngles[i][j].vy = a->trailAngles[i][j - 1].vy;
+            a->trailAngles[i][j].vz = a->trailAngles[i][j - 1].vz;
         }
-        a->fF0[i]->vx += func_800ADD48() & 0x1F;
-        a->fF0[i]->vy += func_800ADD48() & 0x1F;
-        a->fF0[i]->vz += func_800ADD48() & 0x1F;
-        RotMatrix(a->fF0[i], &w->m0);
-        func_800A6ED8(&w->m0, &a->fF4[i][1]);
+        a->trailAngles[i]->vx += func_800ADD48() & 0x1F;
+        a->trailAngles[i]->vy += func_800ADD48() & 0x1F;
+        a->trailAngles[i]->vz += func_800ADD48() & 0x1F;
+        RotMatrix(a->trailAngles[i], &w->m0);
+        func_800A6ED8(&w->m0, &a->trailPositions[i][1]);
         gte_SetRotMatrix(w);
         gte_SetTransMatrix(w);
-        gte_ldv0(&a->vFC);
+        gte_ldv0(&a->trailStep);
         gte_rtv0tr();
-        gte_stlvnl(a->fF4[i]);
-        if (hasMenuTrailPointInView((int *)a->fF4[i]) == 0) {
+        gte_stlvnl(a->trailPositions[i]);
+        if (hasMenuTrailPointInView((int *)a->trailPositions[i]) == 0) {
             resetMenuTrailAtViewEdge(i, a);
         } else {
             for (j = 0; j < 15; j++) {
-                RotMatrix(&a->fF0[i][j], &w->m0);
-                func_800A6ED8(&w->m0, &a->fF4[i][j]);
-                func_800A6748(&a->m2C, &w->m0, &w->m40);
+                RotMatrix(&a->trailAngles[i][j], &w->m0);
+                func_800A6ED8(&w->m0, &a->trailPositions[i][j]);
+                func_800A6748(&a->viewMatrix, &w->m0, &w->m40);
                 projectMenuTrailSection(a->trailVertices, w, 5);
                 if (j != 0)
                     prim = drawMenuTrailSegment(a, w->f60, j - 1, prim);
@@ -1626,21 +1626,21 @@ void *advanceAndDrawMenuTrails(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
             }
         }
     }
-    return appendMenuTrailDrawMode(1, a->f8 + 0x3FC, prim);
+    return appendMenuTrailDrawMode(1, a->activeOrderingTable + 0x3FC, prim);
 }
 
-void *runMenuTrailFrame(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
+void *runMenuTrailFrame(MenuEffectState *a, Unk801016A4_1 *work, void *prim)
 {
     void *cursor = prim;
     Unk801016A4_1 *w;
 
-    if (a->f1C == 1)
-        a->f1C = 2;
-    if (a->f1C == 3) {
-        if (a->f28 < 60)
-            a->f28++;
+    if (a->saveTrailState == 1)
+        a->saveTrailState = 2;
+    if (a->saveTrailState == 3) {
+        if (a->saveTrailStopFrames < 60)
+            a->saveTrailStopFrames++;
         else
-            a->f1C = 0;
+            a->saveTrailState = 0;
     }
     w = work;
     resetMenuTrailView(a, w);
@@ -1676,7 +1676,7 @@ void initMenuEffects(void)
     *(int *)(p + 0x1C) = 0;
     initMenuRingTrail(p);
     initMenuPathSprites(p);
-    initTrailGeometry((Unk801016A4_0 *)p);
+    initTrailGeometry((MenuEffectState *)p);
 }
 
 /* One frame of the effect: sets the screen offset (160, 240), the projection
@@ -1701,10 +1701,10 @@ int drawMenuEffects(int prim)
         prim = runMenuRingTrailFrame(s, 0x1F800000, prim);
     }
     if (second != 0) {
-        prim = (int)advanceAndDrawMenuPathSprites((Unk801016A4_0 *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
+        prim = (int)advanceAndDrawMenuPathSprites((MenuEffectState *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
     }
     if (first == 0 && second == 0 && *(int *)(s + 0x1C) != 0) {
-        prim = (int)runMenuTrailFrame((Unk801016A4_0 *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
+        prim = (int)runMenuTrailFrame((MenuEffectState *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
     }
     (*(int *)(s + 0xC))++;
     return prim;
@@ -3005,13 +3005,13 @@ void updateMapScreen(void)
     }
     if ((MAP_CONTEXT->pressed & 0x20) && !(MAP_CONTEXT->held & 0x5F)) {
         setInputSpriteLayout(0xFF, 0, 0);
-        if (OVL2_GS->records[0][5].fA != 2) {
+        if (OVL2_GS->records[0][5].phase != 2) {
             startMenuPathSprites();
             setMenuRamp(1, 3, -1, -1);
             if (MAP_VIEW->phase == 0) {
-                if (OVL2_GS->records[0][5].fA == 0) {
+                if (OVL2_GS->records[0][5].phase == 0) {
                     OVL2_GS->f1A4 = 0;
-                } else if (OVL2_GS->records[0][5].fA == 1) {
+                } else if (OVL2_GS->records[0][5].phase == 1) {
                     OVL2_GS->f1A4 = (OVL2_GS->f1A4 - 0x102) * 0x1D / 64;
                     if (OVL2_GS->f1A4 < 0)
                         OVL2_GS->f1A4 = 0;
@@ -3028,12 +3028,12 @@ void updateMapScreen(void)
             playGameSample(0x5B);
             playGameSample(0x3B);
         } else {
-            OVL2_GS->records[0][5].fA = 3;
+            OVL2_GS->records[0][5].phase = 3;
             setMenuRamp(1, 0, 0, 0);
         }
         MAP_VIEW->hide = 2;
     }
-    if (OVL2_GS->records[0][5].fA == 3) {
+    if (OVL2_GS->records[0][5].phase == 3) {
         if (MAP_VIEW->hide == 1) {
             updateMenuStream(3, MAP_CONTEXT->missionSlot);
             OVL2_GS->viewerBank = 2;

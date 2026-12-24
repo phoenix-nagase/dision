@@ -116,11 +116,11 @@ typedef struct { char pad[0xE0]; int fE0; } Unk80112DDC_E0;
 typedef struct {
     short f0;
     short f2;
-    short f4;
-    unsigned short f6;
-    unsigned short f8;
-    short fA;
-} Unk80112DC4_16C;
+    short offsetX;
+    unsigned short offsetY;
+    unsigned short velocity;
+    short phase;
+} MenuDrawMotion;
 
 /* Record the pointers at MenuCardState + 0x2EC point to (a halfword at 0x14 and a bit mask at 0x16). */
 typedef struct {
@@ -200,38 +200,38 @@ typedef struct {
 
 typedef struct {
     char pad0[8];
-    char *f8;
-    int fC;
+    char *activeOrderingTable;
+    int effectFrame;
     char pad10[4];
-    int f14;
-    int f18;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
-    MATRIX m2C;
-    MATRIX m4C;
-    short f6C;
+    int ringState;
+    int spriteState;
+    int saveTrailState;
+    int ringTransitionSteps;
+    int spriteTransitionSteps;
+    int saveTrailStopFrames;
+    MATRIX viewMatrix;
+    MATRIX cameraMatrix;
+    short pathWavePhase;
     char pad6E[2];
     short f70;
-    short f72;
-    short f74;
+    short pathRemainder;
+    short pathSteps;
     char pad76[0x7C - 0x76];
-    int f7C;
-    SVECTOR *f80;
-    VECTOR *f84;
-    int f88, f8C;
-    VECTOR v90;
-    VECTOR vA0;
+    int ringScrollPhase;
+    SVECTOR *pathAngles;
+    VECTOR *pathPositions;
+    int viewAnglesXY, viewAngleZAndPad;
+    VECTOR eye;
+    VECTOR viewTranslation;
     char padB0[0xDC - 0xB0];
-    short *fDC;
-    VECTOR *fE0;
+    short *spritePathIndices;
+    VECTOR *spriteOffsets;
     char padE4[0xF0 - 0xE4];
-    SVECTOR **fF0; /* three trails of 15 angles */
-    VECTOR **fF4;  /* three trails of 15 positions */
+    SVECTOR **trailAngles; /* three trails of 15 angles */
+    VECTOR **trailPositions;  /* three trails of 15 positions */
     SVECTOR *trailVertices; /* centre followed by four corners */
-    SVECTOR vFC;
-} Unk801016A4_0;
+    SVECTOR trailStep;
+} MenuEffectState;
 
 /* Scratch block the trail functions share. */
 typedef struct {
@@ -544,7 +544,7 @@ typedef struct {
     int f148;
     char pad14C[0x160 - 0x14C];
     int **scripts[3];
-    Unk80112DC4_16C *records[3];
+    MenuDrawMotion *records[3];
     u32 activeSlots[3];
     char pad184[0x1A4 - 0x184];
     int f1A4;
@@ -647,8 +647,9 @@ typedef struct {
     u8 pad3D[3];
 } MenuDrawSelection;
 
-/* Segment record the block menuGridState points to at 0x3C: a span (start at 4, end at 6, length at 8) and a table index at 0xC. */
-typedef struct { short f0, f2, f4, f6, f8, fA, fC, fE; } Ovl2Seg;
+/* The grid points to the active segment at +0x3C. The two-stage
+   transform uses secondPhaseEnd - firstPhaseEnd for its second span. */
+typedef struct { short f0, f2, firstPhaseStart, firstPhaseEnd, secondPhaseEnd, transformIndex, rampIndex, orderingTableIndex; } MenuDrawSegment;
 
 typedef struct { s16 f0, f2; char pad4[8]; } MenuGridEntry;
 
@@ -660,8 +661,8 @@ typedef struct {
     MenuGridEntry *entries[3];
     void *f2C[3];
     char pad38[4];
-    Ovl2Seg *segment;
-    Ovl2Seg initial;
+    MenuDrawSegment *segment;
+    MenuDrawSegment initial;
     s16 *ramps[3]; /* value, limit, state. Each has 16 entries. */
     MenuDrawSelection *selection;
     int scrollTick;
