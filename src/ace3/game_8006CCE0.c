@@ -1863,7 +1863,7 @@ void fireStandardPlayerMissile(char *a0)
     func_8002DB4C(0xE);
     func_80029448(1);
     buildPlayerWeaponLaunchPose(r, &buf);
-    func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x10102);
+    spawnPresetMissile(r->f0, &buf, &r->f38, D_800BD098->f18, 0x10102);
 }
 
 void func_80071A00(char *a0)
@@ -1883,7 +1883,7 @@ void func_80071A00(char *a0)
     func_8002DB4C(0x1A);
     func_80029448(10);
     buildPlayerWeaponLaunchPose(r, &buf);
-    func_80068800(r->f0, &buf, &r->f38, D_800BD098->f18, 0x7010102);
+    spawnPresetMissile(r->f0, &buf, &r->f38, D_800BD098->f18, 0x7010102);
 }
 
 void func_80071AB0(char *a0)
@@ -1919,7 +1919,7 @@ void func_80071B54(char *a0)
     func_8002DB4C(0x10);
     func_80029448(3);
     buildPlayerWeaponLaunchPose(s0, &buf);
-    func_80068C80(s0->f0, &buf, &s0->f38, D_800BD098->f18);
+    spawnTerrainGuidedMissile(s0->f0, &buf, &s0->f38, D_800BD098->f18);
 }
 
 void func_80071BF8(char *arg)
@@ -2039,7 +2039,7 @@ void func_80071F60(char *arg0)
     func_8002DB4C(0x10);
     func_80029448(9);
     buildPlayerWeaponLaunchPose(s0, &buf);
-    func_800689E8(s0->f0, &buf, &s0->f38, D_800BD098->f18);
+    spawnBallisticAreaProjectile(s0->f0, &buf, &s0->f38, D_800BD098->f18);
 }
 
 void func_80072004(char *a0)

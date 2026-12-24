@@ -2221,7 +2221,7 @@ s32 updateMissionScene(void)
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
             func_8002C71C(0);
-        } else if (D_800BCE54->fC > 0x3C && func_8005650C() == 0) {
+        } else if (D_800BCE54->fC > 0x3C && getRadioCueState() == 0) {
             if (D_800BCE60->f38C == 0x2A) {
                 func_80076290();
             } else {
@@ -2334,14 +2334,14 @@ s32 updateMissionScene(void)
             if (D_800BCE54->fC == displayMessageFrame) {
                 selectDisplayMessage(n);
             }
-            if (D_800BCE54->fC >= D_800BCED4 && D_800BCEDC == 0 && func_8005650C() == 0) {
+            if (D_800BCE54->fC >= D_800BCED4 && D_800BCEDC == 0 && getRadioCueState() == 0) {
                 D_800BCEB4->f31 = 2;
                 D_800BCEB4->f30 = 1;
                 D_800BCEDC = 1;
                 D_800BCEB4->f32 = 0x1E;
                 D_800BCEB4->f1A = 0;
             }
-            if (D_800BCE54->fC >= D_800BCED0 && D_800BCEDC == 1 && func_8005650C() == 0 && D_800BCEB4->f30 == 0) {
+            if (D_800BCE54->fC >= D_800BCED0 && D_800BCEDC == 1 && getRadioCueState() == 0 && D_800BCEB4->f30 == 0) {
                 if (D_800BCEB4->route == 0) {
                     func_800304CC();
                 } else {
@@ -2377,7 +2377,7 @@ s32 updateMissionScene(void)
                 D_800BCEB4->f32 = 0x1E;
                 D_800BCEB4->f1A = 0;
             }
-            if (D_800BCE54->fC >= D_800BCED0 && func_8005650C() == 0 && D_800BCEB4->f30 == 0) {
+            if (D_800BCE54->fC >= D_800BCED0 && getRadioCueState() == 0 && D_800BCEB4->f30 == 0) {
                 if (D_800BCEB4->route == 0) {
                     func_800304CC();
                 } else {
@@ -2434,7 +2434,7 @@ s32 updateMissionScene(void)
         if (D_800BCE54->fC == 0x1E) {
             func_80056234(D_800BCEB4->f3E, 0);
         }
-        if (D_800BCEDD == 0 && D_800BCE54->fC > 0x96 && func_8005650C() == 0) {
+        if (D_800BCEDD == 0 && D_800BCE54->fC > 0x96 && getRadioCueState() == 0) {
             D_800BCEDD = 1;
         }
         if (D_800BCEDD == 1) {
@@ -2632,7 +2632,7 @@ void func_80038320(int idx)
     objectCountdowns[idx] = 0x96;
 }
 
-s32 func_80047A54(void);
+s32 processPrimaryAttackRequests(void);
 void func_80030EF8(VECTOR *m, SVECTOR *r, VECTOR *v);
 void func_800829BC(void *a0, void *a1, int a2);
 void func_80082D38(void *a0, void *a1);
@@ -2665,7 +2665,7 @@ void applyPrimaryObjectMotion(void)
         o->f54 &= 0xFF000000;
     }
     if (D_800BCE54->f4 == 4) {
-        func_80047A54();
+        processPrimaryAttackRequests();
     }
     m = D_800BCE60->f38C;
     if (m == 0x20 || m == 0x2F || m == 0x35) {

@@ -290,7 +290,7 @@ void func_8003A23C(Unk8003A23C *arg0)
 
     updatePlayerTargetSelection();
     func_8003ADB4();
-    arg0->f10 = func_8003A444();
+    arg0->f10 = updateCameraTargetSlot();
     arg0->f14 = func_8003A598();
     q = &D_800C6EA0;
     q->f20 = arg0->f4;
@@ -321,7 +321,7 @@ void updateFrameBlend(void)
     if (D_800BCE54->f0 & 1)
         func_80042524();
     k = D_800BCEB4->f30;
-    if (k == 1 && func_8005650C() == 0) {
+    if (k == 1 && getRadioCueState() == 0) {
         b = D_800BCEB4;
         if (b->f31 == k) {
             D_800BCE54->f14 = func_8008FC9C(D_800BCE54->f10, D_800BCE54->f14,
@@ -337,7 +337,7 @@ void updateFrameBlend(void)
     }
 }
 
-s32 func_8003A444(void)
+s32 updateCameraTargetSlot(void)
 {
     Unk800C6D60 *p = &D_800C6D60;
     s32 v = p->f13;
@@ -346,7 +346,7 @@ s32 func_8003A444(void)
         if (p->fE != 0xFF) {
             v = p->fE;
         } else if (D_800BCE60->input.fC & 0x2000) {
-            v = func_8003A4E8();
+            v = findNearestCameraTarget();
         }
     }
     if (!(D_800BCE60->input.buttons & 0x2000))
@@ -357,7 +357,7 @@ s32 func_8003A444(void)
     return v;
 }
 
-s32 func_8003A4E8(void)
+s32 findNearestCameraTarget(void)
 {
     s32 best = 0x1000000;
     s32 ret = 0xFF;
@@ -483,8 +483,8 @@ void updatePlayerTargetSelection(void)
                 attachObjectLink(0, k);
             }
         } else {
-            func_8003ABEC();
-            func_8003AC8C();
+            cyclePlayerTargetOnInput();
+            autoSelectPlayerTarget();
         }
     } else if (D_800BCE54->f4 & 0x800) {
         k = targetSlotByIndex[D_800BCEA8];
@@ -500,7 +500,7 @@ void updatePlayerTargetSelection(void)
     }
 }
 
-s32 func_8003ABEC(void)
+s32 cyclePlayerTargetOnInput(void)
 {
     Unk800C6D60 *p;
     s32 r;
@@ -526,7 +526,7 @@ s32 func_8003ABEC(void)
     return 0;
 }
 
-s32 func_8003AC8C(void)
+s32 autoSelectPlayerTarget(void)
 {
     Unk800C6D60 *p = &D_800C6D60;
     Unk800C6D60 *q;
@@ -703,7 +703,7 @@ s32 targetCycleScore(s32 index)
     return index;
 }
 
-s32 func_8003B758(s32 arg0);
+s32 targetMarkerSizeFromDepth(s32 arg0);
 
 s32 func_8003B34C(void)
 {
@@ -747,7 +747,7 @@ s32 func_8003B34C(void)
             continue;
         v.vz = d;
         q->f20 |= 0x10000;
-        w->f6 = func_8003B758(RotTransPers(&v, (int *)&w->f8, &p, &flag));
+        w->f6 = targetMarkerSizeFromDepth(RotTransPers(&v, (int *)&w->f8, &p, &flag));
         if (flag < 0)
             continue;
         q->f20 |= 0x40000;
@@ -802,7 +802,7 @@ s32 func_8003B34C(void)
     return 0;
 }
 
-s32 func_8003B758(s32 arg0)
+s32 targetMarkerSizeFromDepth(s32 arg0)
 {
     s32 v;
 
@@ -2045,7 +2045,7 @@ void func_8003F2CC(void)
             }
         } else {
             if (o->f1 != 0 && reticle.slot == i)
-                o->f1 = func_80040A18(o->f1);
+                o->f1 = cancelLockReticle(o->f1);
         }
     }
 }
@@ -2579,7 +2579,7 @@ s32 func_800409D4(s32 arg0)
     }
 }
 
-s32 func_80040A18(s32 arg0)
+s32 cancelLockReticle(s32 arg0)
 {
     reticle.state = 0;
     return 0xFF;
@@ -2597,7 +2597,7 @@ s32 updateLockReticle(void)
     if (!reticle.state)
         return 0;
     if (!target->f0) {
-        func_80040A18(0);
+        cancelLockReticle(0);
         return 0;
     }
     if (D_800C6FD0[r->slot] & 1) {
