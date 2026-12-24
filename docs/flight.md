@@ -17,7 +17,7 @@ the low nibble limits applied roll to ±256 in these modes while leaving
 stick history intact.
 
 `stepWingedFlight` (`8006EF30`) caps absolute forward speed at rate
-index 15 before requesting aircraft limits from `8006EA88`.
+index 15 before calling `computeAircraftSpeedLimits` (`8006EA88`).
 `computeWingedThrust` (`8006E908`) maps middle speed to half scale and
 subtracts the mapped speed from the biased, halved throttle. Preserve
 the low 32 bits of the shifted numerator before signed division.
@@ -39,11 +39,19 @@ restores the velocity scale. Only above `rate[15]` does the step rescale
 all three velocity components by a common factor in sixty-fourths and
 set the speed sample to `rate[15]`. The sample stays in velocity units.
 
-`8006EA88` shifts signed Q12 Y right by 12 and bounds it between
-`rate[11]` and zero. The negative-speed branch clears the speed argument,
-but the first height quotient replaces it at `8006EB00` before use.
-Height and rates determine all three speeds and the 0–4096 return
-factor. High cannot exceed low + `rate[16]` − `rate[14]`.
+`computeAircraftSpeedLimits` clamps signed Q12 Y after shifting it right
+by 12. At `rate[11]` the low and high endpoints come from `rate[12..13]`.
+At zero they come from `rate[14..15]` before the sine correction. The final
+high limit cannot exceed low + `rate[16]` − `rate[14]`. The middle limit
+interpolates from `rate[17]` toward the average of `rate[12..13]`.
+The return value falls from 4096 to zero over the last quarter of the
+range toward `rate[11]`.
+
+The speed sample has no effect on these results. In the reconstructed C,
+two independent checks bound it to zero and `rate[16]`. Only the negative
+test survives compilation. At `8006EB00` the first height quotient overwrites
+the speed register before any read. The caller's `rate[15]` velocity limit
+still affects flight.
 
 Thrust uses middle and high. The first matching flight mode mask
 overrides those two speeds and selects the power for both signs.

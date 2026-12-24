@@ -1,21 +1,21 @@
 {
 "measures": {
 "total_code": 977920,
-"matched_code": 916392,
+"matched_code": 916880,
 "total_data": 1230067,
 "matched_data": 476895,
 "total_functions": 3049,
-"matched_functions": 2824,
-"complete_code": 398864,
-"complete_data": 162846,
+"matched_functions": 2825,
+"complete_code": 426584,
+"complete_data": 163030,
 "total_units": 737,
-"complete_units": 493,
-"fuzzy_match_percent": 93.70827879581152,
-"matched_code_percent": 93.70827879581152,
+"complete_units": 494,
+"fuzzy_match_percent": 93.75818062827226,
+"matched_code_percent": 93.75818062827226,
 "matched_data_percent": 38.76983936647353,
-"matched_functions_percent": 92.62053132174483,
-"complete_code_percent": 40.78697643979058,
-"complete_data_percent": 13.238791057722873
+"matched_functions_percent": 92.65332896031485,
+"complete_code_percent": 43.621564136125656,
+"complete_data_percent": 13.253749592501872
 },
 "units": [
 {
@@ -19695,22 +19695,22 @@
 {
 "name": "ace3/game_8006CCE0",
 "measures": {
-"fuzzy_match_percent": 98.23953823953823,
+"fuzzy_match_percent": 100.0,
 "total_code": 27720,
-"matched_code": 27232,
-"matched_code_percent": 98.23953823953823,
+"matched_code": 27720,
+"matched_code_percent": 100.0,
 "total_data": 184,
 "matched_data": 184,
 "matched_data_percent": 100.0,
 "total_functions": 48,
-"matched_functions": 47,
-"matched_functions_percent": 97.91666666666667,
-"complete_code": 0,
-"complete_code_percent": 0.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
+"matched_functions": 48,
+"matched_functions_percent": 100.0,
+"complete_code": 27720,
+"complete_code_percent": 100.0,
+"complete_data": 184,
+"complete_data_percent": 100.0,
 "total_units": 1,
-"complete_units": 0
+"complete_units": 1
 },
 "sections": [
 {
@@ -19806,9 +19806,9 @@
 }
 },
 {
-"name": "func_8006EA88",
+"name": "computeAircraftSpeedLimits",
 "size": 488,
-"fuzzy_match_percent": 0.0,
+"fuzzy_match_percent": 100.0,
 "metadata": {
 "virtual_address": 2147936904
 }
@@ -20111,7 +20111,7 @@
 }
 ],
 "metadata": {
-"complete": false,
+"complete": true,
 "module_name": "ace3",
 "progress_categories": [
 "ace3"
@@ -51447,21 +51447,21 @@
 "name": "ace3 (the game)",
 "measures": {
 "total_code": 566916,
-"matched_code": 526164,
+"matched_code": 526652,
 "total_data": 202183,
 "matched_data": 196835,
 "total_functions": 1726,
-"matched_functions": 1568,
-"complete_code": 221752,
-"complete_data": 107254,
+"matched_functions": 1569,
+"complete_code": 249472,
+"complete_data": 107438,
 "total_units": 393,
-"complete_units": 256,
-"fuzzy_match_percent": 92.8116334695087,
-"matched_code_percent": 92.8116334695087,
+"complete_units": 257,
+"fuzzy_match_percent": 92.89771324146787,
+"matched_code_percent": 92.89771324146787,
 "matched_data_percent": 97.35487157673988,
-"matched_functions_percent": 90.84588644264194,
-"complete_code_percent": 39.11549506452455,
-"complete_data_percent": 53.04798128428206
+"matched_functions_percent": 90.90382387022017,
+"complete_code_percent": 44.00510834056544,
+"complete_data_percent": 53.13898794656326
 }
 },
 {

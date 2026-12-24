@@ -630,9 +630,81 @@ s32 computeWingedThrust(s32 x, s32 hi, s32 mid, s32 a3, s32 y, s32 p, s32 n)
     return (mid * (0x1000 - y * 2867 / -54822)) / 4096;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8006CCE0", func_8006EA88);
+s32 computeAircraftSpeedLimits(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high)
+{
+    s32 middle, product;
+    s32 minY, lowAtMinY, highAtMinY, lowAtZero, highAtZero, maxAtZero, midAtZero;
+    s32 height, sine, highRange, lower, slope, curve, linear;
+    s32 upper, cap, quarter, offset, factor;
 
-/* Fixed-coefficient counterpart of func_8006EA88. */
+    minY = lim[11];
+    lowAtMinY = lim[12];
+    highAtMinY = lim[13];
+    lowAtZero = lim[14];
+    highAtZero = lim[15];
+    maxAtZero = lim[16];
+    midAtZero = lim[17];
+
+    height = y >> 12;
+    if (height > 0) {
+        height = 0;
+    }
+    if (height < minY) {
+        height = minY;
+    }
+
+    /* Only the lower test survives in the executable. The first height
+       quotient then overwrites the speed register before any read. */
+    if (speed < 0) {
+        speed = 0;
+    }
+    if (speed > maxAtZero) {
+        speed = maxAtZero;
+    }
+
+    /* Interpolate the upper limit from minY toward zero. */
+    factor = (-((height - minY) << 14)) / minY;
+    highRange = highAtZero - highAtMinY;
+    lower = highRange * factor;
+    upper = angleSinTable[((factor * 5) >> 3) & 0x3FFF] * (highRange >> 2);
+    upper = ((lower >> 14) + highAtMinY) + (upper >> 13);
+
+    /* The lower and middle limits interpolate in the opposite direction. */
+    factor = (height * 0x4000) / minY;
+    sine = angleSinTable[(factor >> 1) & 0x3FFF];
+    slope = (lowAtMinY - lowAtZero) >> 2;
+    curve = sine * slope;
+    linear = slope * factor;
+    slope = curve >> 14;
+    lower = (linear >> 12) + lowAtZero - slope;
+    cap = lower + (maxAtZero - lowAtZero);
+    if (cap < upper) {
+        upper = cap;
+    }
+
+    quarter = minY >> 2;
+    offset = ((height - (minY - quarter)) * 0x1000) / quarter;
+    middle = (lowAtMinY + highAtMinY) >> 1;
+    middle -= midAtZero;
+    product = (middle >> 2) * factor;
+    middle = product >> 12;
+    middle += midAtZero;
+
+    *low = lower;
+    *high = upper;
+    *mid = middle;
+
+    factor = 0x1000 - offset;
+    if (factor > 0x1000) {
+        factor = 0x1000;
+    }
+    if (factor < 0) {
+        factor = 0;
+    }
+    return factor;
+}
+
+/* Fixed-coefficient counterpart of computeAircraftSpeedLimits. */
 s32 computeObjectSpeedLimits(s32 y, s32 *low, s32 *mid, s32 *high)
 {
     s32 minY, lowAtMinY, highAtMinY, lowAtZero, highAtZero, maxAtZero, midAtZero;
@@ -715,11 +787,10 @@ void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
 }
 
 void playFlightPadEffect(int);
-s32 func_8006EA88(s32 y, s32 speed, s32 *lim, s32 *low, s32 *mid, s32 *high);
 
 /* One step of winged flight for the player. The airspeed along the nose is
-   capped at lim[15]; func_8006EA88 gives the ground factor g and the air
-   density terms. Lift follows speed, density and the relative aim pitch; below
+   capped at lim[15]; computeAircraftSpeedLimits gives the ground factor g
+   and the air density terms. Lift follows speed, density and the relative aim pitch; below
    the stall figure lim[25] the controls fade (stall) and above it they gain
    authority (eff, ctl). Gravity is scaled by the lift left after pitch and
    bank, the nose is drawn toward the aim angles, the stick axes scaled by
@@ -825,7 +896,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, PlayerFligh
         speed = lim[15];
     }
     stall = 0;
-    g = func_8006EA88(player->position.vy, speed, lim, &low, &mid, &high);
+    g = computeAircraftSpeedLimits(player->position.vy, speed, lim, &low, &mid, &high);
     grav = -0x29D;
     cap = 0x1785;
     a = low;

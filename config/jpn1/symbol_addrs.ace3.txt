@@ -2256,6 +2256,7 @@ finishWeaponProjectileFrame = 0x8006AC34; // type:func
 updateGunShots = 0x8006B504; // type:func
 getPlayerControlFlags = 0x8006CB30; // type:func
 addCameraShake = 0x8006CB44; // type:func
+computeAircraftSpeedLimits = 0x8006EA88; // type:func
 computeObjectSpeedLimits = 0x8006EC70; // type:func
 stepWingedFlight = 0x8006EF30; // type:func
 checkPlayerObjectContacts = 0x80070A80; // type:func
