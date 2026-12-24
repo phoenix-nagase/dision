@@ -1130,7 +1130,7 @@ The result goes into the halfword at player offset 0x48.
 
 The eight-byte camera command puts the mode in bits 8–9 and the slot in bits 10–15 of its first little-endian word. Mode zero forces slot zero. Mode three selects a slot but retains flags 0x2000. Zero signed parameters leave the corresponding settings unchanged. A range change takes priority over a scale-only update. The 24-byte pose command instead reads bits 8–13 as the slot. Decode these fields explicitly on hosts with different bitfield layouts. Shift the position words as unsigned values to retain the low 32 bits.
 
-`func_80032F3C` supplies four inputs to `func_8003A23C` and forwards a changed second output to `recordReplayTarget` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
+`func_80032F3C` supplies four inputs to `updatePlayerTargeting` and forwards a changed second output to `recordReplayTarget` when enabled. The related paths at 0x80033104 and 0x800331E0 only initialize the first word, although the callee reads the following three. Check those stack values at runtime before giving them defaults in a host implementation.
 
 ## Overlay 1 memory-card setup
 
@@ -2390,7 +2390,7 @@ advances only above zero on the Y axis. Mode 0x4000000 writes -1 to
 the player's +0x4E after 300 counts. Mode 0x8000000 sets state bit
 0x200 after 30 counts. Both comparisons are strict.
 
-`stepReplayBankOffset` reads the low four bits at D_800BCE60 + 0x24
+`stepReplayBankOffset` reads the low four bits at gameDisplayState + 0x24
 on entry. It uses the subject's roll and pitch for the camera offset, then
 optionally copies or negates the roll. A zero duration suppresses the
 completion signal while the frame counter continues to advance.
@@ -2416,7 +2416,7 @@ indices. Tables 3 through 5 start at the first item. Table 4's entries
 also populate table 3 from index 96. Treat all these addresses as guest
 words when inspecting the format on a wider host.
 
-`stepReplaySweep` uses the low byte at +0x24 in D_800BCE60. Bits 7 and 5
+`stepReplaySweep` uses the low byte at +0x24 in gameDisplayState. Bits 7 and 5
 enable the two sweep axes and bits 6 and 4 select their signs. A duration
 of zero repeats a 320-frame sweep. Positive durations need at least two
 frames because half the duration is the divisor. The mode table uses
@@ -3371,7 +3371,7 @@ the bit-21 terminator. The next packet starts after that whole entry.
 
 ### Overlay 2 menu ramps
 
-After drawing the active scripts, `func_800E2494` calls `stepMenuRamps`
+After drawing the active scripts, `emitMenuDrawScripts` calls `stepMenuRamps`
 once. The menu pointers at +0x50, +0x54 and +0x58 select 16 signed
 halfwords each for current value, limit and state. State 1 increments
 toward the limit and state 3 decrements toward zero. The transition
@@ -4344,7 +4344,7 @@ changing toolchains. These groupings describe storage ownership and do
 not establish the original source file boundaries.
 
 For example, movie setup clears `movieSkipRequested` at `0x800BCF70`.
-`func_800399D4` sets it when input field `fC` has bit `0x40` set.
+`updateMovieTransition` sets it when input field `fC` has bit `0x40` set.
 Once latched, the request bypasses the wait for `D_800BCF74` to reach
 25. A separate copy in the setup unit would leave the request set
 across movies.
@@ -4467,6 +4467,10 @@ at offset `0xB8`. Rebind it when moving a scene. The resident display
 state at `800BCE60` instead points into `gameDisplay` at offset
 `0x2200`. Each overlay imports this slot and uses its own view of the
 fields it needs.
+
+The vertical blank clock at +0x20 is sampled with VSync(-1). Stream
+fades measure elapsed ticks against that clock, and the save menu can
+reuse it for an account identifier. The frame counter at +0x28 is separate.
 
 ## Object action 5
 
@@ -5188,3 +5192,84 @@ a window starting at sample 100 when the decoder returns zero, or at
 sample zero otherwise. The meter averages 100 absolute sample values
 per channel, truncates each mean, then averages the two results and
 casts to a signed halfword.
+
+## Overlay 2 menu drawing and card polling
+
+`emitMenuDrawScripts` inserts a draw-mode packet before and after the active
+scripts, advances the ramps once and returns the next packet address. Each
+script calls its completion function after the end marker. Bank 0 slot 15
+and bank 1 slots 0 and 4 each have a distinct empty completion function.
+
+`drawAccountSaveSlotDetails` narrows the account and slot to eight bits
+before checking the account's save mask. An empty slot gets a single
+fallback label. For an occupied slot the routine passes the slot number
+to every label helper, even the short difficulty lookup that indexes
+accounts.
+
+Card operations request a polling stop and wait for both ports to reach
+phase zero. Each event poll tests its group in order and advances the
+selected port only on the first result equal to one. A miss returns
+−1 and leaves the phase unchanged. The drain routines always test all
+four positions in their group.
+
+## Flight transitions and camera motion
+
+`startSelectedFlightControl` starts a site approach for selections 0 and 1,
+an object approach for 2 and 3, zero-gravity descent for 4 and takeoff for
+5 and 6. The takeoff hold keeps the aircraft at the site with zero speed.
+On exit from takeoff, the game enters armed flight, sets flags 0x280 and
+then writes control mode 4. The resulting flags are 0x281.
+
+`setCrashCameraPreset` selects one of three views of the player. Mode 0x10
+starts half a turn from the current camera yaw. Mode 0x20 starts at the
+current yaw and increases the orbit radius twice as fast once the ramp
+reaches full speed. Mode 0x40 pulls back at a fixed yaw. The latter two
+reduce roll in steps of 16, leaving an exact roll of +16 or −16 unchanged.
+All three stop advancing while game flag 0x20000000 is set.
+
+After site deceleration, mode 0x100 sweeps from a half turn toward the
+player's heading. Its sine inputs stop changing after 128 updates, but
+the camera continues to follow changes in the player's yaw. Replay mode
+0x200 uses a separate copy of the player's pose and position delta so
+the replay camera can swap subjects with its target.
+
+## Stage loading and mission prompts
+
+`stepStageLoading` tracks the two stage files in order. If neither ID
+matches, it keeps the last phase and progress. The read callback clears
+the pending flag for any result. On the completion tick, the loading step
+still updates the display and increments the tick before returning the
+advance command.
+
+Tick zero initializes the selected display. Ticks 1 and 2 queue a fade
+tile. From tick 3, mode 0 draws the title, optional HUD, rectangle and
+four edge gradients. Read progress controls the HUD reveal. The edges
+move independently and meet at the center on tick 64. Mode 1 uses the
+stage zoom. Mode 2 starts by copying the display buffer.
+
+The five-row pause menu and two-row confirmation prompt keep separate
+selections. Both wrap in either direction. On the pause menu, input
+mask `0x40` returns the cursor to the first row before the game checks
+`0x10` for confirmation. In the retry prompt, `0x40` requests a retry.
+
+## Menu account and save records
+
+The card menu keeps three account records and a working copy. A match copies the full 0x480-byte account into the working buffer. The index tracks occupied accounts separately from the six save slots in each account. Setting the player name clears the target account’s save mask. Both the name update and the save-slot check accept −1 for the working copy.
+
+The menu opens and enables seven card events. Both menu exit paths close those seven handles. A polling stop request clears the repeat flag and leaves the current port step intact.
+
+Save details show elapsed time as zero-padded hours, minutes and seconds. The formatter clamps negative frame counts to zero, drops fractional seconds at 30 frames per second and caps the display at `999:59:59`. Each call reuses the same buffer.
+
+## Panel menu and draw scripts
+
+The panel menu has two entry paths. Normal entry installs the four panel layouts and starts in mode 0. Returning from a confirmed record selection starts a reload. When the load step reaches idle, the menu restores the layouts and enters record confirmation directly. Confirm stores the first record selection ID. Cancel returns to mode 0 and restores the saved arena cursor.
+
+Draw scripts select a segment transform and an ordering table bucket. For tiles, sprites and scaled quads, a failed selection check skips the operand before reserving packet space. A rejected transform consumes packet space but leaves the ordering table unchanged. Tiles and scaled quads use the transformed dimensions. Sprites use the transformed position with four times the source width and the original height.
+
+## Mission HUD warnings and target visibility
+
+`drawMissionHud` updates the warning colors before drawing the score, panel, radar and target markers. Damage reloads a 15-tick flash. An approach warning takes priority and holds the countdown while the HUD stays red. When the countdown runs, the HUD flashes red for four ticks out of each six on the mission clock.
+
+`projectTargetMarkers` accepts screen coordinates from (0, 0) through (320, 240), including both edges. During active tracking, a visible object normally qualifies for its first script after 90 counted updates. A second script can qualify on the same update when `stageScene->f8` is positive. Each has its own one-shot flag. Losing visibility resets the counter and leaves those flags intact.
+
+`drawRadarHud` links the small radar first. Holding button mask `0x8000` with `gameDisplayState->f95A` clear adds the larger map using the same packet page.

@@ -46,7 +46,7 @@ void tickDelayedEffects(void)
             if (~mask & (1U << i))
                 continue;
             if (--r->f0 < 0) {
-                p = D_800BCE5C[r->f4 & 0x3F];
+                p = sceneObjectSlots[r->f4 & 0x3F];
                 mask &= ~(1U << i);
                 if ((p->f0 & 0x4200) == 0x4200) {
                     u32 filter = r->f8 & 0x1C0;
@@ -108,7 +108,7 @@ Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
     r->f70 = owner;
     if (owner != -1) {
         s32 ownerIndex = owner & 0x3F;
-        Unk800BCE4C *target = D_800BCE5C[ownerIndex];
+        Unk800BCE4C *target = sceneObjectSlots[ownerIndex];
         D_800BD080->owners[ownerIndex]++;
         position = &target->f8;
         D_800BD080->slots[ownerIndex] = i;
@@ -351,7 +351,7 @@ Unk800BD080_C8 *func_80068D0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
     p->f88 = 0xA00;
     p->f35 |= 0x18;
     if (arg3 != -1) {
-        d = worldDistance(arg1, &D_800BCE5C[arg3 & 0x3F]->f8);
+        d = worldDistance(arg1, &sceneObjectSlots[arg3 & 0x3F]->f8);
         if (arg3 & 0x20) {
             p->f98 = (d >> 2) + (d >> 1);
         } else {
@@ -602,7 +602,7 @@ void updateMissileLeadSlot0(Unk800BD080_C8 *p)
 
 void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
 {
-    Unk800BCE54 *g;
+    StageScene *g;
     Unk800BCE54_244 *t;
     int x, y, z, tileX, tileZ, limit, v, gain, scaled, clearance;
     WorldBounds *lim;
@@ -621,7 +621,7 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     /* Sample terrain twenty steps ahead. Empty cells leave pitch at zero. */
     x = p->f38 * 20 + p->f1C;
     y = p->f3C * 20 + p->f20;
-    g = D_800BCE54;
+    g = stageScene;
     t = &g->f244;
     tab = t->f4;
     z = p->f40 * 20 + p->f24;
@@ -754,7 +754,7 @@ void func_80069E10(Unk800BD080_C8 *entry)
 
     if (entry->f0 & 1)
         return;
-    src = D_800BCE5C[entry->f70 & 0x3F];
+    src = sceneObjectSlots[entry->f70 & 0x3F];
     entry->f1C = src->f8.vx;
     entry->f20 = src->f8.vy;
     entry->f24 = src->f8.vz;
@@ -898,7 +898,7 @@ void func_8006A11C(void)
     count = 0;
     for (i = 0; i < 64; i++) {
         s32 px, py, pz, flags;
-        Unk800BCE4C *obj = D_800BCE5C[i];
+        Unk800BCE4C *obj = sceneObjectSlots[i];
         flags = obj->f0;
         if ((flags & 0x4200) == 0x4200) {
             count++;
@@ -952,7 +952,7 @@ void func_8006A11C(void)
             extent = r->radiusSq;
             if (dx * dx + dy * dy + dz * dz > extent + reachSq)
                 continue;
-            obj = D_800BCE5C[flags & 0x3F];
+            obj = sceneObjectSlots[flags & 0x3F];
             if (!(flags & 0x1800)) {
                 obj->f54 |= (u16)slot->f1A;
                 obj->f50 = slot->f6C;
@@ -1012,8 +1012,8 @@ void func_8006A11C(void)
         }
     }
 
-    bounds = &D_800BCE54->bounds;
-    map = &D_800BCE54->f244;
+    bounds = &stageScene->bounds;
+    map = &stageScene->f244;
     tiles = map->f4;
     slot = D_800BD080->fC8;
     for (i = 0; i < 32; i++, slot++) {
@@ -1150,7 +1150,7 @@ void queueEffectsInRange(Unk800BD080_C8 *p, int range)
     s32 dx, dy, dz, d;
 
     for (i = 0; i < 64; i++) {
-        e = D_800BCE5C[i];
+        e = sceneObjectSlots[i];
         flags = e->f0;
         if ((flags & 0x4200) != 0x4200 || (flags & mask))
             continue;
@@ -1179,7 +1179,7 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
 
     if (p->f0 & 1)
         return;
-    target = D_800BCE5C[p->f70 & 0x3F]->f0;
+    target = sceneObjectSlots[p->f70 & 0x3F]->f0;
     if ((target & 0x4200) != 0x4200)
         return;
     source = p->f6C;
@@ -1278,7 +1278,7 @@ void func_8006AC34(void)
                     D_800BD080->f0 &= ~(1U << (owner & 0x1F));
                 }
                 if (~e->f0 & 2) {
-                    Unk800BCE4C *obj = D_800BCE5C[owner & 0x3F];
+                    Unk800BCE4C *obj = sceneObjectSlots[owner & 0x3F];
 
                     if ((obj->f54 & 0x7FC0) == 0) {
                         obj->f54 |= 0x8000;
@@ -1570,7 +1570,7 @@ void func_8006B504(void)
     pending = 0;
     count = 0;
     for (i = 0; i < 64; i++) {
-        Unk800BCE4C *t = D_800BCE5C[i];
+        Unk800BCE4C *t = sceneObjectSlots[i];
         int f = t->f0;
         int x, y, z, r;
 
@@ -1643,7 +1643,7 @@ void func_8006B504(void)
                 if (rg->reach2 + reach2 < dx * dx + dy * dy + dz * dz) {
                     continue;
                 }
-                t = D_800BCE5C[f & 0x3F];
+                t = sceneObjectSlots[f & 0x3F];
                 if (!(f & 0x1800)) {
                     int sf = s->flags;
                     int id;
@@ -1769,8 +1769,8 @@ void func_8006B504(void)
         }
         func_800804B8(&at, D_800BD0C4, kind);
     }
-    box = &D_800BCE54->bounds;
-    grid = &D_800BCE54->f244;
+    box = &stageScene->bounds;
+    grid = &stageScene->f244;
     wp = D_800BD080->f33D0;
     cells = grid->f4;
     for (i = 0; i < 128; i += 32, wp++) {
@@ -2053,12 +2053,12 @@ void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     int dummy;
     VECTOR *camera;
 
-    camera = (VECTOR *)&D_800BCE54->f28->f4;
+    camera = (VECTOR *)&stageScene->f28->f4;
     cx = camera->vx;
     cy = camera->vy;
     cz = camera->vz;
-    range = D_800BCE54->f28->f24 << 2;
-    range += D_800BCE54->f28->f24 << 3;
+    range = stageScene->f28->f24 << 2;
+    range += stageScene->f28->f24 << 3;
     bits = D_800BD080->f33D0;
     for (i = 0; i < 128; i += 32, bits++) {
         mask = *bits;
@@ -2388,18 +2388,18 @@ extern u16 cameraNonzeroOffsets[8][2];
 
 static inline void addCameraOffset(u16 offsets[][2], int frame)
 {
-    D_800BCE54->f28C += offsets[frame][0];
-    D_800BCE54->f28E += offsets[frame][1];
-    D_800BCE54->f290 += offsets[frame][0];
-    D_800BCE54->f292 += offsets[frame][1];
+    stageScene->f28C += offsets[frame][0];
+    stageScene->f28E += offsets[frame][1];
+    stageScene->f290 += offsets[frame][0];
+    stageScene->f292 += offsets[frame][1];
 }
 
 void func_8006CB44(s32 mode)
 {
     int frame;
 
-    if (D_800BCE54->f28->f50 & 3) {
-        frame = D_800BCE60->frameCounter & 7;
+    if (stageScene->f28->f50 & 3) {
+        frame = gameDisplayState->frameCounter & 7;
         if (mode == 1) {
             addCameraOffset(cameraBonusOffsets, frame);
         }
@@ -2409,14 +2409,14 @@ void func_8006CB44(s32 mode)
             addCameraOffset(cameraNonzeroOffsets, frame);
         }
 
-        if (D_800BCE54->f28C >= 7)
-            D_800BCE54->f28C = 6;
-        if (D_800BCE54->f28E >= 7)
-            D_800BCE54->f28E = 6;
-        if (D_800BCE54->f290 >= 7)
-            D_800BCE54->f290 = 6;
-        if (D_800BCE54->f292 >= 7)
-            D_800BCE54->f292 = 6;
+        if (stageScene->f28C >= 7)
+            stageScene->f28C = 6;
+        if (stageScene->f28E >= 7)
+            stageScene->f28E = 6;
+        if (stageScene->f290 >= 7)
+            stageScene->f290 = 6;
+        if (stageScene->f292 >= 7)
+            stageScene->f292 = 6;
     }
 }
 

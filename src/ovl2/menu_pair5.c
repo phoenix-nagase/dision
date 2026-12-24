@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void func_800DE718(void);
-extern void func_800DE73C(void);
+extern void initMenuBank5(void);
+extern void handleMenuBank5Cancel(void);
 
-void (*menuPhases5[2])(void) = {func_800DE718, func_800DE73C};
+void (*menuPhases5[2])(void) = {initMenuBank5, handleMenuBank5Cancel};

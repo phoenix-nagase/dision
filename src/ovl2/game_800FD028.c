@@ -51,9 +51,9 @@ int func_800FD634(void)
     *((char *)menuGraphics + 0x7C) = 0;
     *((char *)menuGraphics + 0x7D) = 0;
 
-    flags = *(int *)(D_800BCE60 + 0x96C);
+    flags = *(int *)(gameDisplayState + 0x96C);
     if (flags & 0x20) {
-        *(short *)(D_800BCE60 + 0x38C) = 0x3B;
+        *(short *)(gameDisplayState + 0x38C) = 0x3B;
     } else if (flags & 0x8) {
         *(short *)((char *)menuGraphics + 0x1C6) = 3;
     }
@@ -65,7 +65,7 @@ int func_800FD698(void)
     int ret;
 
     if (*(short *)((char *)menuGraphics + 0x1C6) != 0 &&
-        (*(int *)((char *)D_800BCE60 + 0x96C) & 8) == 0) {
+        (*(int *)((char *)gameDisplayState + 0x96C) & 8) == 0) {
         return 0x4000000;
     }
 
@@ -152,9 +152,9 @@ extern int D_80112DD4;
 #define PG_COUNT (*(short *)(D_80112E1C + 0x42))
 #define PG_LAST ((PG_COUNT - 1) / 4)
 #define PG_ARROWS (*(unsigned char *)(menuGridState[0x17] + 0x33))
-#define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
-#define PAD_NEW (*(int *)(D_800BCE60 + 0x12C))
-#define PAD_REPEAT (*(int *)(D_800BCE60 + 0x130))
+#define PAD_HELD (*(int *)(gameDisplayState + 0x128))
+#define PAD_NEW (*(int *)(gameDisplayState + 0x12C))
+#define PAD_REPEAT (*(int *)(gameDisplayState + 0x130))
 
 void func_800FD9CC(void)
 {
@@ -264,37 +264,37 @@ void func_800FDF38(void)
 void func_800FDF64(void)
 {
     ((char *)menuGridState[23])[0x33] = 0;
-    if (*(int *)(D_800BCE60 + 0x130) & 2) {
-        int a = ((Unk800BCE60 *)D_800BCE60)->difficulty;
+    if (*(int *)(gameDisplayState + 0x130) & 2) {
+        int a = ((GameDisplayState *)gameDisplayState)->difficulty;
         if (a < 2) {
-            ((Unk800BCE60 *)D_800BCE60)->difficulty = a + 1;
+            ((GameDisplayState *)gameDisplayState)->difficulty = a + 1;
             playGameSample(0x3D);
         }
     }
-    if (*(int *)(D_800BCE60 + 0x130) & 1) {
-        int b = ((Unk800BCE60 *)D_800BCE60)->difficulty;
+    if (*(int *)(gameDisplayState + 0x130) & 1) {
+        int b = ((GameDisplayState *)gameDisplayState)->difficulty;
         if (b > 0) {
-            ((Unk800BCE60 *)D_800BCE60)->difficulty = b - 1;
+            ((GameDisplayState *)gameDisplayState)->difficulty = b - 1;
             playGameSample(0x3D);
         }
     }
-    if (*(int *)(D_800BCE60 + 0x130) & 0x10) {
-        if (!(*(int *)(D_800BCE60 + 0x128) & 0x20)) {
+    if (*(int *)(gameDisplayState + 0x130) & 0x10) {
+        if (!(*(int *)(gameDisplayState + 0x128) & 0x20)) {
             unsigned char *p = D_80112E1C;
             *(short *)(p + 2) = 1;
             p[0] = 5;
             playGameSample(0x3C);
         }
     }
-    if (*(int *)(D_800BCE60 + 0x130) & 0x20) {
-        if (!(*(int *)(D_800BCE60 + 0x128) & 0x10)) {
+    if (*(int *)(gameDisplayState + 0x130) & 0x20) {
+        if (!(*(int *)(gameDisplayState + 0x128) & 0x10)) {
             unsigned char *q = D_80112E1C;
             *(short *)(q + 2) = 2;
             q[0] = 5;
             playGameSample(0x3B);
         }
     }
-    ((char *)menuGridState[23])[0x34] = *(unsigned char *)(D_800BCE60 + 0x394);
+    ((char *)menuGridState[23])[0x34] = *(unsigned char *)(gameDisplayState + 0x394);
 }
 
 void func_800FE0D4(void)

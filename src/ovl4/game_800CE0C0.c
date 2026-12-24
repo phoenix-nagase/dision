@@ -118,7 +118,7 @@ int writeConsolePurgeLine(int arg)
     return purgeNames[arg + 1] == 0;
 }
 
-#define CONTEXT D_800BCE60
+#define CONTEXT gameDisplayState
 
 /* The wait belongs to the command about to run. Opcodes 2 and 3
  * index consoleLines and the player name, respectively. */

@@ -1045,7 +1045,7 @@ void recordAndEmitAircraftExplosion(void *a0, void *a1, int a2)
     void *p;
 
     flag = a2;
-    if (D_800BCE54->f0 & 0x100)
+    if (stageScene->f0 & 0x100)
         flag = 1;
 
     p = queuePackedEffect(1, a0, a1);
@@ -1327,7 +1327,7 @@ void emitTimedVelocityEffect(void *a0, void *a1, u32 a2, u32 a3)
     u8 *p;
 
     if (a3 < 2) {
-        if (D_800BCE54->f0 & 0x100) {
+        if (stageScene->f0 & 0x100) {
             a3 = 1;
             a2 = 0;
         }
@@ -1369,7 +1369,7 @@ void func_80081D4C(void *arg0, void *arg1)
     x = ((s32 *)arg0)[0];
     y = ((s32 *)arg0)[1];
     z = ((s32 *)arg0)[2];
-    if (D_800BCE54->f0 & 0x100) {
+    if (stageScene->f0 & 0x100) {
         emitMovingFlashExplosion(x, y, z);
         return;
     }
@@ -1497,7 +1497,7 @@ void func_800821EC(void *a0, void *a1, int a2)
     int *p;
     int t;
 
-    if (D_800BCE54->f0 & 0x100) {
+    if (stageScene->f0 & 0x100) {
         func_800829BC(a0, a1, 9);
         emitTimedVelocityEffect(a0, a1, 0, 1);
         return;
@@ -1666,7 +1666,7 @@ void func_8008276C(void *arg0, int arg1)
 {
     int *p;
 
-    if (D_800BCE54->f0 & 0x100)
+    if (stageScene->f0 & 0x100)
         return;
 
     p = queuePositionEffect(2, arg0);
@@ -1712,7 +1712,7 @@ void func_800829BC(void *a0, void *a1, int a2)
     void *p;
 
     if (a2 == 1) {
-        if (*(short *)((char *)D_800BCE60 + 0x38C) != 0x2A) {
+        if (*(short *)((char *)gameDisplayState + 0x38C) != 0x2A) {
             a2 = 10;
         }
     }
@@ -1844,7 +1844,7 @@ void func_80082E80(VECTOR *a, VECTOR *b, s32 c)
     VECTOR v;
     int *r;
 
-    if (D_800BCE54->f0 & 0x100)
+    if (stageScene->f0 & 0x100)
         return;
     h = ((a->vy - c) >> 12) + 0x400;
     if (h < 0)
@@ -2003,7 +2003,7 @@ void func_800831D0(VECTOR *a0, SVECTOR *a1, s32 a2, s32 a3)
         r = &vb;
     else
         r = &vc;
-    if (D_800BCE54->f0 & 2)
+    if (stageScene->f0 & 2)
         func_800830DC((int *)&va, (int *)r, a2, a3);
     if (a3 == 1) {
         va.vx = x;
@@ -2750,37 +2750,37 @@ void func_80084A6C(void)
     copyEffectParams((char *)D_800BCF90 + 0x3948);
     resetEffectPools();
 
-    if ((*(u32 *)((char *)D_800BCE60 + 0x96C) & 0x10) == 0)
+    if ((*(u32 *)((char *)gameDisplayState + 0x96C) & 0x10) == 0)
         return;
 
-    a0 = *(s16 *)((char *)D_800BCE60 + 0x38C);
-    a1 = *(u16 *)((char *)D_800BCE60 + 0x5E);
+    a0 = *(s16 *)((char *)gameDisplayState + 0x38C);
+    a1 = *(u16 *)((char *)gameDisplayState + 0x5E);
 
     if (a0 == 0xD || a0 == 0x2A || a0 == 0x38)
         return;
 
     if ((a1 & 0x1008) == 0x1008) {
         if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37) {
-            *(u8 *)((char *)D_800BCE60 + 0x3AA) = 7;
-            *(u8 *)((char *)D_800BCE60 + 0x3AB) = 7;
+            *(u8 *)((char *)gameDisplayState + 0x3AA) = 7;
+            *(u8 *)((char *)gameDisplayState + 0x3AB) = 7;
             return;
         }
     }
 
     if ((a1 & 0x4008) == 0x4008) {
-        *(u8 *)((char *)D_800BCE60 + 0x3AA) = 0xA;
-        *(u8 *)((char *)D_800BCE60 + 0x3AB) = 0xA;
+        *(u8 *)((char *)gameDisplayState + 0x3AA) = 0xA;
+        *(u8 *)((char *)gameDisplayState + 0x3AB) = 0xA;
         return;
     }
 
     if ((a1 & 0x8008) == 0x8008) {
-        *(u8 *)((char *)D_800BCE60 + 0x3AA) = 5;
-        *(u8 *)((char *)D_800BCE60 + 0x3AB) = 5;
+        *(u8 *)((char *)gameDisplayState + 0x3AA) = 5;
+        *(u8 *)((char *)gameDisplayState + 0x3AB) = 5;
         return;
     }
 
     if ((a1 & 0x2008) == 0x2008) {
-        *(u8 *)((char *)D_800BCE60 + 0x3AB) = 9;
+        *(u8 *)((char *)gameDisplayState + 0x3AB) = 9;
     }
 }
 
@@ -2897,7 +2897,7 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
     p->vz = baseZ + deltaZ * 2;
     q->vx = deltaX;
     q->vz = deltaZ;
-    if (D_800BCE54->f0 & 2)
+    if (stageScene->f0 & 2)
         func_800829BC(p, q, 8);
     else
         func_800827E0(p, q, 8);
@@ -2909,14 +2909,14 @@ void func_800850D8(void)
 {
     Unk800BCE4C *e;
 
-    if (D_800BCE54->f0 & 2) {
-        e = *D_800BCE5C;
+    if (stageScene->f0 & 2) {
+        e = *sceneObjectSlots;
         func_80082E80(&e->f8, (VECTOR *)&e->f38, -D_800BCEB0->f4);
-        if ((*D_800BCE5C)->f4E > 0)
-            func_80084F6C(D_800BCE60->f38C, D_800BCE60->f38E);
+        if ((*sceneObjectSlots)->f4E > 0)
+            func_80084F6C(gameDisplayState->f38C, gameDisplayState->f38E);
     }
-    if (D_800BCE60->f38C == 0x2A) {
-        e = *D_800BCE5C;
+    if (gameDisplayState->f38C == 0x2A) {
+        e = *sceneObjectSlots;
         if (e->f4E > 0)
             trySpawnZeroGravityParticle(&e->f8, (VECTOR *)&e->f38);
     }
@@ -2957,7 +2957,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     extern void func_8008700C(struct Unk8008700C *);
     extern void func_8008B048(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
-    Unk800BCE54 *g = D_800BCE54;
+    StageScene *g = stageScene;
     s32 v;
 
     sp->f0 = arg0;
@@ -2969,27 +2969,27 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     sp->f16 = g->f28->f16;
     sp->f18 = g->f28->f18;
     sp->f1A = g->f28->f24;
-    if ((g->f28->f50 & 0x870) || (D_800BCE60->f0 & 0x20000000)) {
+    if ((g->f28->f50 & 0x870) || (gameDisplayState->f0 & 0x20000000)) {
         D_800BCF90->f5C8 |= 1;
     }
-    v = *(s16 *)((char *)D_800BCE54->f244.f0 + 0x6C);
+    v = *(s16 *)((char *)stageScene->f244.f0 + 0x6C);
     if (v != 0) {
         s32 *e = &D_800BCF90->f5C8;
 
         func_8008BA8C((struct Unk8008BA8C_e *)e, v, -D_800BCEB0->f4);
-        v = *(s32 *)((char *)D_800BCE54->f244.f0 + 0x70);
+        v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
         if (v != 0) {
-            if (D_800BCE60->f38E == 0x19 && D_800BCE54->f28->f50 == 2) {
+            if (gameDisplayState->f38E == 0x19 && stageScene->f28->f50 == 2) {
                 *e |= 4;
             } else {
                 func_8008B310((struct Unk8008B310 *)e, v);
             }
         }
     }
-    if (*(u8 *)((char *)D_800BCE54->f244.f0 + 0x6E) != 0) {
+    if (*(u8 *)((char *)stageScene->f244.f0 + 0x6E) != 0) {
         func_8008D9F4();
     }
-    v = *(u8 *)((char *)D_800BCE54->f244.f0 + 0x6F);
+    v = *(u8 *)((char *)stageScene->f244.f0 + 0x6F);
     if (v > 0) {
         if (v < 6) {
             stageEffectDrawers[v - 1]();
@@ -3000,7 +3000,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     func_8008B048((u32 *)&D_800BCF90->f33C0);
     func_8009044C((struct Unk8009044C *)&D_800BCF90->f3948);
     func_80092850((u16 *)&D_800BCF90->f3964);
-    if (D_800BCE60->f3A5 != 0 || (D_800BCE54->f28->f50 & 0x200)) {
+    if (gameDisplayState->f3A5 != 0 || (stageScene->f28->f50 & 0x200)) {
         func_8008FFAC((int *)sp);
     }
     return sp->f4;
@@ -3149,7 +3149,7 @@ void func_800854B8(Unk800854B8 *a0)
     work->f58 = -1;
     work->f0 = sp->f0;
     work->f4 = sp->f4;
-    a = *(s32 *)((char *)D_800BCE54->f268 + 0x10);
+    a = *(s32 *)((char *)stageScene->f268 + 0x10);
     work->f60 = ((u32)(a << 8) >> 8) | 0x2E000000;
     for (; j < 2; j++) {
         mask = work->f28[j];
@@ -4481,7 +4481,7 @@ void func_8008812C(int a0, Unk800BCF90_36C4 *a1)
     if (t < 0x100) {
         a1->f0 = a1->f2;
     } else {
-        D_800BCE54->f14 = func_80093C90(D_800BCE54->f10 + 2, D_800BCE54->f14, t);
+        stageScene->f14 = func_80093C90(stageScene->f10 + 2, stageScene->f14, t);
         D_800BCF90->f5C8 = 1;
     }
 }
@@ -4583,7 +4583,7 @@ void updateStagedGroundExplosion(s32 c, Unk800BCF90_36C4 *r)
             x -= 0x140000;
             y -= 0x78000;
         }
-        if (D_800BCE54->f0 & 2)
+        if (stageScene->f0 & 2)
             func_8002F460(0x18, &r->f4, 1);
     }
 }
@@ -4632,7 +4632,7 @@ void func_80088748(int age, Unk800BCF90_36C4 *p)
     int i, offset, x, y, z, r, py, px, pz, k;
     Unk800BCF90_1098 *q;
 
-    if (age == 0x50 && (D_800BCE54->f0 & 2)) {
+    if (age == 0x50 && (stageScene->f0 & 2)) {
         func_8002F460(0x18, &p->f4, 1);
     }
     if ((unsigned)(age - 0x50) < 0x10) {
@@ -4715,7 +4715,7 @@ void func_80088A84(int age, Unk800BCF90_36C4 *slot)
             emitFlashAndSparkCluster(x, y, z);
             x += 0xFA000;
         }
-        if (D_800BCE54->f0 & 2)
+        if (stageScene->f0 & 2)
             func_8002F460(0x18, &slot->f4, 1);
     }
 }
@@ -4836,7 +4836,7 @@ void func_80088EA8(int a0, int a1, int a2)
         p->f10 = func_80088A84;
     }
 
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         Unk800BCF90_36C4 *r = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (r != 0) {
             *(s32 *)r = 0x3840001;
@@ -4865,7 +4865,7 @@ void func_80088FBC(int a0, int a1, int a2)
         p->f10 = func_80088A84;
     }
 
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f2 = 0xE10;
@@ -4895,7 +4895,7 @@ void func_800890D8(int a0, int a1, int a2)
         p->f10 = func_80088A84;
     }
 
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f2 = 0xE10;
@@ -4938,7 +4938,7 @@ void func_800891EC(int a0, Unk800BCF90_36C4 *a1)
     v0 = 0x52;
 L:
     if (a0 == v0) {
-        if (D_800BCE54->f0 & 2) {
+        if (stageScene->f0 & 2) {
             func_8002F460(0x18, &a1->f4, 1);
         }
     }
@@ -4979,7 +4979,7 @@ void func_80089378(int a0, Unk800BCF90_36C4 *a1)
         }
     }
     if (a0 == 0x52) {
-        if (D_800BCE54->f0 & 2) {
+        if (stageScene->f0 & 2) {
             func_8002F460(0x18, &a1->f4, 1);
         }
     }
@@ -5087,7 +5087,7 @@ void func_8008978C(int a0, int a1, int a2)
         p->fC = a2 - 0x190000;
         p->f10 = func_80088A84;
     }
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         q = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (q != 0) {
             *(s32 *)q = 0x12C0001;
@@ -5115,7 +5115,7 @@ void func_80089880(int a, int b, int c)
         r->f10 = func_80088A84;
     }
 
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         r2 = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (r2 != 0) {
             *(s32 *)r2 = 0x3840001;
@@ -5132,7 +5132,7 @@ void func_80089974(int a0, int a1, int a2)
     int *p;
 
     func_800877FC(a0, a1, a2);
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = (int *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p[0] = 0x03840000;
@@ -5149,7 +5149,7 @@ void func_80089A04(s32 a0, s32 a1, s32 a2)
     Unk800BCF90_33C0 *p;
 
     emitGroundRingExplosion(a0, a1, a2);
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f0 = 0x3840000;
@@ -5166,7 +5166,7 @@ void func_80089A94(int a0, int a1, int a2)
     Unk800BCF90_33C0 *p;
 
     emitGroundRingExplosion(a0, a1, a2);
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f0 = 0x23280000;
@@ -5183,7 +5183,7 @@ void func_80089B24(s32 a0, s32 a1, s32 a2)
     Unk800BCF90_33C0 *p;
 
     emitColumnExplosion(a0, a1, a2);
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
             p->f0 = 0x15180000;
@@ -5225,9 +5225,9 @@ void func_80089C40(int a0, Unk800BCF90_36C4 *a1)
     if (x & 7)
         return;
     x = (x >> 3) & 1;
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = &a1->f4;
-        if (worldDistance((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
+        if (worldDistance((void *)p, (u8 *)*sceneObjectSlots + 8) > 0x7FFF)
             return;
         emitPositionEffect((VECTOR *)p, x, 3);
     } else {
@@ -5244,9 +5244,9 @@ void func_80089CD8(int a0, Unk800BCF90_36C4 *a1)
     if (x & 7)
         return;
     x = (x >> 3) & 1;
-    if (D_800BCE54->f0 & 2) {
+    if (stageScene->f0 & 2) {
         p = &a1->f4;
-        if (worldDistance((void *)p, (u8 *)*D_800BCE5C + 8) > 0x7FFF)
+        if (worldDistance((void *)p, (u8 *)*sceneObjectSlots + 8) > 0x7FFF)
             return;
         emitPositionEffect((VECTOR *)p, x, 2);
     } else {
@@ -5832,7 +5832,7 @@ void func_8008B178(void *arg0)
     int k;
     s32 v;
 
-    v = *(s32 *)((char *)D_800BCE54->f244.f0 + 0x3C);
+    v = *(s32 *)((char *)stageScene->f244.f0 + 0x3C);
     sv->vz = 0;
     *(s32 *)sv = v;
     RotMatrixYXZ((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
@@ -5990,7 +5990,7 @@ void func_8008B310(Unk8008B310 *a0, s32 a1)
     i = 0;
     sn = anglePairCos;
     tbl2 = (u16 *)(sn - 1);
-    d = ((s32)D_800BCE60->f24 << 6) & 0xFFF;
+    d = ((s32)gameDisplayState->f24 << 6) & 0xFFF;
     x = d << 1;
     work->f8.v.vx += (s16)sn[d * 2] >> 9;
     d = x & 0xFFF;
@@ -6029,8 +6029,8 @@ void func_8008B310(Unk8008B310 *a0, s32 a1)
     first = sp->f4;
     addPrims_l(ot, first, p, tmp);
     sp->f4 = p + 2;
-    gte_SetRotMatrix(&D_800BCE54->f4C);
-    gte_SetTransMatrix(&D_800BCE54->f4C);
+    gte_SetRotMatrix(&stageScene->f4C);
+    gte_SetTransMatrix(&stageScene->f4C);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008B7AC);
@@ -6195,8 +6195,8 @@ void func_8008BA8C(Unk8008BA8C_e *e, s32 mode, s32 depth)
                 }
                 p += 10;
             }
-            gte_SetRotMatrix(&D_800BCE54->f4C);
-            gte_SetTransMatrix(&D_800BCE54->f4C);
+            gte_SetRotMatrix(&stageScene->f4C);
+            gte_SetTransMatrix(&stageScene->f4C);
         }
         last = p - 10;
         ot = sp->f0;
@@ -6391,7 +6391,7 @@ void func_8008C0A0(void *work)
     else
         w = 0;
     *(s32 *)((char *)t + 8) = w;
-    t->f4 = D_800BCE60->frameCounter;
+    t->f4 = gameDisplayState->frameCounter;
     if (t->f4 & 1) {
         col = 0x333333;
     } else {
@@ -6406,7 +6406,7 @@ void func_8008C0A0(void *work)
         gte_mfc2_n(col, 22);
         col = (u32)(col << 8) >> 8;
     }
-    t->f50 = D_800BCE60->f0 & 0x20000000;
+    t->f50 = gameDisplayState->f0 & 0x20000000;
     v = ((Unk8008C0A0_ctx *)work)->f3FC->fC;
     t->fC = v;
     if (t->f50 == 0)
@@ -6547,7 +6547,7 @@ void func_8008C644(Unk8008C644_ctx *a0, Unk8008C644 *a1)
     sz = a1->f4E;
     bits = a1->f10;
     d = a1->f4C - (tbl[k] & 0x7F);
-    t = (D_800BCE60->f4 != 0) << 8;
+    t = (gameDisplayState->f4 != 0) << 8;
     for (; i < 16; i++, bits >>= 2) {
         if (bits == 0)
             break;
@@ -6681,7 +6681,7 @@ void func_8008C9D4(void *work)
     u_long *ot;
 
     flags = D_800BCF90->f5C8;
-    col = *(s32 *)((char *)D_800BCE54->f244.f0 + 0x70);
+    col = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
     if (!(flags & 4) || col == 0)
         return;
     w = (Unk8008C9D4_10 *)&a0->f10;
@@ -6937,7 +6937,7 @@ void func_8008D140(void *work)
 {
     Unk8008D140 *a0 = work;
     Unk8008D140_10 *m = &a0->f10;
-    int c = D_800BCE60->frameCounter;
+    int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
 
@@ -6961,7 +6961,7 @@ void func_8008D244(void *work)
 {
     Unk8008D140 *a0 = work;
     Unk8008D140_10 *m = &a0->f10;
-    int c = D_800BCE60->frameCounter;
+    int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
 
@@ -6985,7 +6985,7 @@ void func_8008D348(void *work)
 {
     Unk8008D140 *a0 = work;
     Unk8008D140_10 *m = &a0->f10;
-    int c = D_800BCE60->frameCounter;
+    int c = gameDisplayState->frameCounter;
     int h;
     s32 k;
 
@@ -7234,7 +7234,7 @@ void func_8008D9F4(void)
     p = sp->f4;
     y = sp->fC >> 12;
     ny = -y;
-    cz = (s32)D_800BCE54->f268 + 8;
+    cz = (s32)stageScene->f268 + 8;
     do {
         s32 k;
         Unk8008D9F4_1C *q;
@@ -7559,9 +7559,9 @@ void func_8008E038(void)
 
     work = (Unk8008E038_1C *)0x1F80001C;
     sp = (Unk8008E038_sp *)0x1F800000;
-    x = D_800BCE54->f28->delta.pos.vx;
-    y = D_800BCE54->f28->delta.pos.vy;
-    z = D_800BCE54->f28->delta.pos.vz;
+    x = stageScene->f28->delta.pos.vx;
+    y = stageScene->f28->delta.pos.vy;
+    z = stageScene->f28->delta.pos.vz;
     x >>= 7;
     y >>= 7;
     z >>= 7;
@@ -7581,7 +7581,7 @@ void func_8008E038(void)
         gte_mfc2_n(col, 22);
         gte_ldrgbdir(col);
     }
-    gte_SetRotMatrix(&D_800BCE54->f2C);
+    gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
     p = sp->f4;
@@ -7597,7 +7597,7 @@ void func_8008E038(void)
     y -= t;
     gte_mfc2_n(t, 27);
     z -= t;
-    gte_SetRotMatrix(&D_800BCE54->f4C);
+    gte_SetRotMatrix(&stageScene->f4C);
     gte_ctc2(0x1000, 7);
     d = (d - 0x800) >> 8;
     if (d < 0)
@@ -7723,7 +7723,7 @@ void func_8008E4F8(void)
     work = (Unk8008E4F8_1C *)0x1F80001C;
     sp = (Unk8008E4F8_sp *)0x1F800000;
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&D_800BCE54->f2C);
+    gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     x = -sp->f8 >> 10;
@@ -7802,15 +7802,15 @@ void func_8008E4F8(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - (u16)D_800BCE54->f28->delta.rot.vx;
-    work->f20.vy = sp->f16 - (u16)D_800BCE54->f28->delta.rot.vy;
-    work->f20.vz = sp->f18 - (u16)D_800BCE54->f28->delta.rot.vz;
+    work->f20.vx = sp->f14 - (u16)stageScene->f28->delta.rot.vx;
+    work->f20.vy = sp->f16 - (u16)stageScene->f28->delta.rot.vy;
+    work->f20.vz = sp->f18 - (u16)stageScene->f28->delta.rot.vz;
     m = &work->f40;
     buildTransposedYxzRotationQ12(&work->f20, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = D_800BCE54->f28->delta.pos.vx >> 9;
-    work->f20.vy = D_800BCE54->f28->delta.pos.vy >> 9;
-    work->f20.vz = D_800BCE54->f28->delta.pos.vz >> 9;
+    work->f20.vx = stageScene->f28->delta.pos.vx >> 9;
+    work->f20.vy = stageScene->f28->delta.pos.vy >> 9;
+    work->f20.vz = stageScene->f28->delta.pos.vz >> 9;
     gte_lwc2o(work, 0, 0x20);
     gte_lwc2o(work, 1, 0x24);
     gte_rtv0();
@@ -7864,7 +7864,7 @@ void func_8008E4F8(void)
     gte_ctc2z(7);
 }
 
-/* How func_8008EB58 reads D_800BCE54->f268. */
+/* How func_8008EB58 reads stageScene->f268. */
 typedef struct {
     char pad0[0xC];
     s32 fC;
@@ -7897,7 +7897,7 @@ void func_8008EB58(void)
 
     work = (Unk8008E4F8_1C *)0x1F80001C;
     sp = (Unk8008E4F8_sp *)0x1F800000;
-    s = (Unk8008EB58_268 *)D_800BCE54->f268;
+    s = (Unk8008EB58_268 *)stageScene->f268;
     x = s->fC;
     n = ((u8 *)&s->f1C)[1];
     y = s->f1C;
@@ -7935,7 +7935,7 @@ void func_8008EB58(void)
         gte_ldrgbdir(x);
     }
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&D_800BCE54->f2C);
+    gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     work->f74 = n;
@@ -7943,7 +7943,7 @@ void func_8008EB58(void)
     x = -sp->f8 >> 8;
     y = -sp->fC >> 8;
     z = -sp->f10 >> 8;
-    y += D_800BCE60->frameCounter << 7;
+    y += gameDisplayState->frameCounter << 7;
     gte_mfc2_n(t, 25);
     x -= t;
     gte_mfc2_n(t, 26);
@@ -7980,15 +7980,15 @@ void func_8008EB58(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - (u16)D_800BCE54->f28->delta.rot.vx;
-    work->f20.vy = sp->f16 - (u16)D_800BCE54->f28->delta.rot.vy;
-    work->f20.vz = sp->f18 - (u16)D_800BCE54->f28->delta.rot.vz;
+    work->f20.vx = sp->f14 - (u16)stageScene->f28->delta.rot.vx;
+    work->f20.vy = sp->f16 - (u16)stageScene->f28->delta.rot.vy;
+    work->f20.vz = sp->f18 - (u16)stageScene->f28->delta.rot.vz;
     m = &work->f40;
     buildTransposedYxzRotationQ12(&work->f20, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = D_800BCE54->f28->delta.pos.vx >> 8;
-    work->f20.vy = D_800BCE54->f28->delta.pos.vy >> 8;
-    u = D_800BCE54->f28->delta.pos.vz; /* read here: a load between the two vy stores keeps the first one */
+    work->f20.vx = stageScene->f28->delta.pos.vx >> 8;
+    work->f20.vy = stageScene->f28->delta.pos.vy >> 8;
+    u = stageScene->f28->delta.pos.vz; /* read here: a load between the two vy stores keeps the first one */
     work->f20.vy -= 0x80;
     work->f20.vz = u >> 8;
     gte_lwc2o(work, 0, 0x20);
@@ -8051,7 +8051,7 @@ typedef struct {
     DVECTOR f70;
 } Unk8008F1B8_1C;
 
-/* How func_8008F1B8 reads D_800BCE54->f268. */
+/* How func_8008F1B8 reads stageScene->f268. */
 typedef struct {
     char pad0[8];
     s16 f8;
@@ -8081,7 +8081,7 @@ void func_8008F1B8(void)
 
     work = (Unk8008F1B8_1C *)0x1F80001C;
     sp = (Unk8008F1B8_sp *)0x1F800000;
-    s = (Unk8008F1B8_268 *)D_800BCE54->f268;
+    s = (Unk8008F1B8_268 *)stageScene->f268;
     n = ((u8 *)&s->f1C)[1];
     x = s->f1C;
     if (n == 0)
@@ -8112,14 +8112,14 @@ void func_8008F1B8(void)
     gte_ldgfc(0x100);
     gte_ldbfc(0x100);
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&D_800BCE54->f2C);
+    gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x3800, 1);
     gte_rtv0();
     x = -sp->f8 >> 8;
     y = -sp->fC >> 8;
     z = -sp->f10 >> 8;
-    y += D_800BCE60->frameCounter << 7;
+    y += gameDisplayState->frameCounter << 7;
     gte_mfc2_n(t, 25);
     x -= t;
     gte_mfc2_n(t, 26);
@@ -8234,7 +8234,7 @@ void func_8008F580(void)
     gte_ldgfc(0x30);
     gte_ldbfc(0x30);
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&D_800BCE54->f2C);
+    gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2400, 1);
     src = (s32 *)D_800BCF90;
@@ -8243,7 +8243,7 @@ void func_8008F580(void)
     x = (s32)(0u - sp->f8) >> 12;
     z = (s32)(0u - sp->f10) >> 12;
     y = (s32)(0u - sp->fC) >> 12;
-    n = D_800BCE54->f268->f1C;
+    n = stageScene->f268->f1C;
     if (n <= 0)
         n = 1;
     gte_mfc2_n(tx, 25);
@@ -8362,7 +8362,7 @@ u_long *func_8008F950(u_long *ot, u_long *buf, u_long *a2)
     u_long *q;
     int x;
 
-    t = (D_800BCE60->f4 == 0) << 8;
+    t = (gameDisplayState->f4 == 0) << 8;
     p = buf + 2;
     buf[0] = ((u_long)p << 8 >> 8) | 0x01000000;
     buf[1] = 0xE6000001;
@@ -8416,7 +8416,7 @@ u_long *func_8008FAA8(u_long *ot, u_long *buf, u_long *a2, int a3)
     gte_ldfc0();
     gte_ldrgbdir(0x7F7F7F);
     gte_lddp(d);
-    t = (D_800BCE60->f4 == 0) << 8;
+    t = (gameDisplayState->f4 == 0) << 8;
     gte_dpcs_b();
     p = buf + 2;
     buf[0] = ((u_long)p << 8 >> 8) | 0x01000000;
@@ -8486,7 +8486,7 @@ u_long *func_8008FC9C(u_long *ot, u_long *buf, int a)
     else
         v = rsin(a >> 1) >> 1;
     gte_lddp(v);
-    t = (D_800BCE60->f4 == 0) << 8;
+    t = (gameDisplayState->f4 == 0) << 8;
     gte_dpcs_b();
     q = buf + 3;
     buf[0] = ((u_long)q << 8 >> 8) | 0x02000000;
@@ -8573,14 +8573,14 @@ void func_8008FFAC(int *arg)
     unsigned short m;
     int t;
 
-    f = D_800BCE60->f3AE;
-    m = *(unsigned short *)((char *)D_800BCE60 + 0x60);
+    f = gameDisplayState->f3AE;
+    m = *(unsigned short *)((char *)gameDisplayState + 0x60);
     if (f & 4) {
         int *q = (int *)D_800BCF90;
         t = q[0x172];
         f &= -5;
         q[0x172] = t | 1;
-        D_800BCE60->f3AE = f;
+        gameDisplayState->f3AE = f;
     }
     if (m & 0x300) {
         if (m & 0x200)
@@ -8590,7 +8590,7 @@ void func_8008FFAC(int *arg)
                 f |= 4;
             f ^= 2;
         }
-        D_800BCE60->f3AE = f;
+        gameDisplayState->f3AE = f;
     }
     if (f & 1) {
         p[1] = (int)func_8008F950((u_long *)p[0] - 1, (u_long *)p[1], 0);
@@ -8637,21 +8637,21 @@ void func_80090148(s32 *p)
         p[0] = x + 1;
     }
 
-    if ((D_800BCE54->f0 & 2) == 0)
+    if ((stageScene->f0 & 2) == 0)
         return;
 
     if ((y & 0xFFFF) != 5)
         return;
 
     x = (x - 1) << 6;
-    y = (D_800BCE54->f28->f50 == 1);
+    y = (stageScene->f28->f50 == 1);
 
-    if ((D_800BCE60->input.buttons & 0x800) == 0) {
+    if ((gameDisplayState->input.buttons & 0x800) == 0) {
         x += 0x100;
         if (x >= 0x401)
             x = 0x400;
     }
 
-    q = *D_800BCE5C;
+    q = *sceneObjectSlots;
     func_800831D0(&q->f8, &q->f18, x, y);
 }

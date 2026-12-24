@@ -104,3 +104,9 @@ getCdStreamTicks = 0x8002B59C;
 acquireStreamChunk = 0x8002B9EC;
 getMovieDisplayPage = 0x80056B1C;
 stopMovieDecoder = 0x80056E8C;
+
+/* Shared pointer slots owned by the resident image. */
+extendedSceneObjects = 0x800BCE4C;
+stageScene = 0x800BCE54;
+sceneObjectSlots = 0x800BCE5C;
+gameDisplayState = 0x800BCE60;

@@ -9,7 +9,7 @@ extern struct S_800BD054 *D_800BD054;
 extern void *D_800BD050;
 #define ovl3Display ((Ovl3State *)D_800BD050)
 
-extern Unk800BCE60 *D_800BCE60;
+extern GameDisplayState *gameDisplayState;
 extern Unk800BCE48 *D_800BCE48;
 extern RECT ovl3FirstClear;
 extern RECT ovl3SecondClear;
@@ -35,8 +35,8 @@ int func_8011BD94(void)
         ovl3Display->state = 1;
         break;
     case 1:
-        if (D_800BCE60->f4 == 0) {
-            D_800BCE60->f4 = 0;
+        if (gameDisplayState->f4 == 0) {
+            gameDisplayState->f4 = 0;
             if (func_8011C2F0(1)) {
                 ovl3Display->state = 2;
             } else if (D_800BD054->fA0 == 1) {
@@ -46,7 +46,7 @@ int func_8011BD94(void)
         D_800BD054->f4 = D_800BD054->f4 + 1;
         break;
     case 2:
-        if (D_800BCE60->input.fC & 0x40)
+        if (gameDisplayState->input.fC & 0x40)
             D_800BD054->fA0 = 1;
         if (drawMovieFrame(0))
             ovl3Display->state = 3;
@@ -59,7 +59,7 @@ int func_8011BD94(void)
         ovl3FirstClear.y = 0;
         ovl3FirstClear.h = 0xF0;
         ClearImage(&ovl3FirstClear, 0, 0, 0);
-        if (D_800BCE60->f4 != 0)
+        if (gameDisplayState->f4 != 0)
             return 0;
         ovl3Display->state = 4;
         break;
@@ -73,7 +73,7 @@ int func_8011BD94(void)
         ovl3Display->state = 5;
         break;
     case 5:
-        D_800BCE60->f0 &= 0xEFFFFFFF;
+        gameDisplayState->f0 &= 0xEFFFFFFF;
         D_800BCE48->f4 = 0;
         D_800BCE48->f14 = 2;
         D_800BCE48->f0 |= 5;
@@ -413,7 +413,7 @@ int drawMovieFrame(int unused)
             D_800BD054->f9F = 0;
             D_800BD054->f8 = 0;
             D_800BD054->f1 = 1;
-            ovl3Display->start = D_800BCE60->f24;
+            ovl3Display->start = gameDisplayState->f24;
         }
         stream = D_800BD054;
         stream->f0 = 0;
@@ -424,8 +424,8 @@ int drawMovieFrame(int unused)
     if (D_800BD054->f1 == 1) {
         int start, now;
 
-        ovl3Display->marker.elapsed = D_800BCE60->f24 - ovl3Display->start;
-        now = D_800BCE60->f24;
+        ovl3Display->marker.elapsed = gameDisplayState->f24 - ovl3Display->start;
+        now = gameDisplayState->f24;
         start = ovl3Display->start;
         ovl3Display->records.elapsed = now - start;
         ovl3Display->cursor = func_8011D474(D_800BD054, ovl3Display->cursor, ovl3Display->curOt, start);
@@ -747,14 +747,14 @@ extern int func_8011E7FC(void);
 
 int func_8011E744(void)
 {
-    int frame = D_800BCE60->f4;
+    int frame = gameDisplayState->f4;
 
     ovl3Display->curOt = ovl3Display->ot[frame];
     ovl3Display->cursor = ovl3Display->packets[frame];
     ClearOTagR(ovl3Display->curOt, 6);
     if (func_8011BD94() != 0) {
         func_8011E7FC();
-        return D_800BCE60->f3A0 | 0x60000000;
+        return gameDisplayState->f3A0 | 0x60000000;
     } else {
         DrawOTag(ovl3Display->curOt + 5);
         return 0;

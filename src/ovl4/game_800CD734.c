@@ -66,21 +66,21 @@ void updateSamplePlayer(void)
     int volume, att, mono, status, time;
     Transfer *tr;
 
-    if (D_800BCE60->repeat & 4) PLAYER->selected--;
-    if (D_800BCE60->repeat & 8) PLAYER->selected++;
+    if (gameDisplayState->repeat & 4) PLAYER->selected--;
+    if (gameDisplayState->repeat & 8) PLAYER->selected++;
     volume = PLAYER->volume;
-    if (D_800BCE60->held & 1) volume += 128;
-    if (D_800BCE60->held & 2) volume -= 128;
+    if (gameDisplayState->held & 1) volume += 128;
+    if (gameDisplayState->held & 2) volume -= 128;
     att = getStreamVolume();
-    if (D_800BCE60->held & 0x100) att--;
-    if (D_800BCE60->held & 0x200) att++;
+    if (gameDisplayState->held & 0x100) att--;
+    if (gameDisplayState->held & 0x200) att++;
     mono = getStreamMono();
-    if (D_800BCE60->pressed & 0x800) mono ^= 1;
-    if (D_800BCE60->pressed & 0x10) {
+    if (gameDisplayState->pressed & 0x800) mono ^= 1;
+    if (gameDisplayState->pressed & 0x10) {
         action = 1;
         if (PLAYER->flags & 1) action = 2;
     }
-    if ((D_800BCE60->pressed & 0x80) && (PLAYER->flags & 1)) action = 3;
+    if ((gameDisplayState->pressed & 0x80) && (PLAYER->flags & 1)) action = 3;
     status = syncStreamQueue(1);
     if (!status && (PLAYER->flags & 1)) PLAYER->selected++;
     if (PLAYER->selected < 0) PLAYER->selected = 33;
@@ -124,7 +124,7 @@ void updateSamplePlayer(void)
         PLAYER->flags &= ~2;
         break;
     }
-    if (PLAYER->playing != PLAYER->selected && status < 2 && !(D_800BCE60->held & 0xC) && !action) {
+    if (PLAYER->playing != PLAYER->selected && status < 2 && !(gameDisplayState->held & 0xC) && !action) {
         requestStreamFadeOut(0);
         enqueueStreamTrackList(&sampleRequests[PLAYER->selected], 1, 0);
         PLAYER->playing = PLAYER->selected;
@@ -135,10 +135,10 @@ void updateSamplePlayer(void)
     if (PLAYER->flags & 1) {
         if (PLAYER->flags & 2) queueTextf("PAUSE  :");
         else if (PLAYER->playing == PLAYER->selected) queueTextf("PLAY   :");
-        else if (D_800BCE60->f20 & 4) queueTextf("SEARCH :");
+        else if (gameDisplayState->vsyncTick & 4) queueTextf("SEARCH :");
         else queueTextf("       :");
     } else queueTextf("-------:");
-    if ((~PLAYER->flags & 2) || (D_800BCE60->f20 & 0x10)) {
+    if ((~PLAYER->flags & 2) || (gameDisplayState->vsyncTick & 0x10)) {
         time = getCdStreamTicks();
         queueTextf(" TRACK %02d %02d:%02d [%s]", PLAYER->selected, time / 3600,
                    time / 60 - (time / 3600) * 60, sampleLabels[PLAYER->playing]);

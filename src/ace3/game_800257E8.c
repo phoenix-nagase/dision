@@ -22,17 +22,17 @@ typedef struct {
     DISPENV display[3];
     Unk800BCE48 control;
     GameFrame frames[2];
-    Unk800BCE60 state;
+    GameDisplayState state;
     u8 pad3278[0x54];
     Unk800BCE50 scene;
     u8 pad3344[4];
 } GameDisplay;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE60, frameCounter) == 0x28, "frame counter");
-_Static_assert(__builtin_offsetof(Unk800BCE60, sceneIndex) == 0x2C, "scene index");
-_Static_assert(__builtin_offsetof(Unk800BCE60, padInput) == 0x50, "pad input");
-_Static_assert(__builtin_offsetof(Unk800BCE60, input) == 0x120, "axis input");
+_Static_assert(__builtin_offsetof(GameDisplayState, frameCounter) == 0x28, "frame counter");
+_Static_assert(__builtin_offsetof(GameDisplayState, sceneIndex) == 0x2C, "scene index");
+_Static_assert(__builtin_offsetof(GameDisplayState, padInput) == 0x50, "pad input");
+_Static_assert(__builtin_offsetof(GameDisplayState, input) == 0x120, "axis input");
 _Static_assert(sizeof(GameFrame) == 0x1014, "frame stride");
 _Static_assert(__builtin_offsetof(GameDisplay, control) == 0x150, "control");
 _Static_assert(__builtin_offsetof(GameDisplay, frames) == 0x1D8, "frames");
@@ -59,10 +59,10 @@ void func_800257E8(void)
 {
     GameDisplay *d = &gameDisplay;
     Unk800BCE48 *control;
-    Unk800BCE60 *state;
+    GameDisplayState *state;
 
     D_800BCE48 = &d->control;
-    D_800BCE60 = &d->state;
+    gameDisplayState = &d->state;
     D_800BCE50 = &d->scene;
     SetDefDrawEnv(&d->draw[0], 0, 0, 320, 240);
     SetDefDispEnv(&d->display[0], 0, 256, 320, 240);
@@ -97,74 +97,74 @@ void func_800257E8(void)
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
 
-    D_800BCE60->f0 = 0;
-    D_800BCE60->assetReadPending = 0;
-    D_800BCE60->f4 = 0;
-    D_800BCE60->f20 = 0;
-    D_800BCE60->overlay = -1;
-    D_800BCE60->loadedOverlay = -1;
-    D_800BCE60->loadAddress = (s32)&ace3_VRAM;
-    D_800BCE60->heapStart = (s32)&D_800CBFB8;
-    D_800BCE60->f24 = 0;
-    D_800BCE60->frameCounter = 0;
-    D_800BCE60->sceneIndex = 0;
-    D_800BCE60->sceneStep = 0;
-    D_800BCE60->f38C = 1;
-    D_800BCE60->f38E = 1;
-    D_800BCE60->f390 = 1;
-    D_800BCE60->f392 = 1;
-    D_800BCE60->difficulty = 1;
+    gameDisplayState->f0 = 0;
+    gameDisplayState->assetReadPending = 0;
+    gameDisplayState->f4 = 0;
+    gameDisplayState->vsyncTick = 0;
+    gameDisplayState->overlay = -1;
+    gameDisplayState->loadedOverlay = -1;
+    gameDisplayState->loadAddress = (s32)&ace3_VRAM;
+    gameDisplayState->heapStart = (s32)&D_800CBFB8;
+    gameDisplayState->f24 = 0;
+    gameDisplayState->frameCounter = 0;
+    gameDisplayState->sceneIndex = 0;
+    gameDisplayState->sceneStep = 0;
+    gameDisplayState->f38C = 1;
+    gameDisplayState->f38E = 1;
+    gameDisplayState->f390 = 1;
+    gameDisplayState->f392 = 1;
+    gameDisplayState->difficulty = 1;
 
-    D_800BCE60->f398 = 0xD0;
-    D_800BCE60->f399 = 0xD0;
-    D_800BCE60->f39A = 0;
-    D_800BCE60->f39C = 1;
-    D_800BCE60->f39D = 0;
-    D_800BCE60->f39E = 0;
-    D_800BCE60->f39F = 0;
-    D_800BCE60->f3A0 = 0;
-    D_800BCE60->f3A4 = 0;
-    D_800BCE60->f3A5 = 0;
-    D_800BCE60->f3A6 = 0;
-    D_800BCE60->f3AE = 0;
-    D_800BCE60->f3A7 = 1;
-    D_800BCE60->f3A8 = 0;
-    D_800BCE60->f3A9 = 1;
-    D_800BCE60->f3AA = 1;
-    D_800BCE60->f3AB = 1;
+    gameDisplayState->f398 = 0xD0;
+    gameDisplayState->f399 = 0xD0;
+    gameDisplayState->f39A = 0;
+    gameDisplayState->f39C = 1;
+    gameDisplayState->f39D = 0;
+    gameDisplayState->f39E = 0;
+    gameDisplayState->f39F = 0;
+    gameDisplayState->f3A0 = 0;
+    gameDisplayState->f3A4 = 0;
+    gameDisplayState->f3A5 = 0;
+    gameDisplayState->f3A6 = 0;
+    gameDisplayState->f3AE = 0;
+    gameDisplayState->f3A7 = 1;
+    gameDisplayState->f3A8 = 0;
+    gameDisplayState->f3A9 = 1;
+    gameDisplayState->f3AA = 1;
+    gameDisplayState->f3AB = 1;
 
-    D_800BCE60->f3AC = 0;
-    D_800BCE60->f3B0 = 0;
-    D_800BCE60->f3B4 = 0;
-    D_800BCE60->f954 = 0;
-    D_800BCE60->f95C.f2 = 0;
+    gameDisplayState->f3AC = 0;
+    gameDisplayState->f3B0 = 0;
+    gameDisplayState->f3B4 = 0;
+    gameDisplayState->f954 = 0;
+    gameDisplayState->f95C.f2 = 0;
 
-    D_800BCE60->f95C.f10 = 0;
-    D_800BCE60->stageIndex = 0;
-    D_800BCE60->input.flags = 0;
-    D_800BCE60->input.repeat = 0;
+    gameDisplayState->f95C.f10 = 0;
+    gameDisplayState->stageIndex = 0;
+    gameDisplayState->input.flags = 0;
+    gameDisplayState->input.repeat = 0;
 
-    state = D_800BCE60;
+    state = gameDisplayState;
     state->input.f3B = 0;
     state->input.holdB = 0;
     state->input.holdA = 0;
-    D_800BCE60->f1048[0] = 0;
-    D_800BCE60->f1048[9] = 0;
-    D_800BCE60->afterDrawSync = 0;
-    D_800BCE60->beforeDrawSync = 0;
-    D_800BCE60->f1048[8] = 0;
-    D_800BCE60->f1048[7] = 0;
-    D_800BCE60->f1048[6] = 0;
-    D_800BCE60->f1048[5] = 0;
-    D_800BCE60->f1048[4] = 0;
-    D_800BCE60->f1048[3] = 0;
-    D_800BCE60->f1048[2] = 0;
-    D_800BCE60->f1048[1] = 0;
-    D_800BCE60->f1048[11] = 0;
-    D_800BCE60->f1048[10] = 0;
+    gameDisplayState->f1048[0] = 0;
+    gameDisplayState->f1048[9] = 0;
+    gameDisplayState->afterDrawSync = 0;
+    gameDisplayState->beforeDrawSync = 0;
+    gameDisplayState->f1048[8] = 0;
+    gameDisplayState->f1048[7] = 0;
+    gameDisplayState->f1048[6] = 0;
+    gameDisplayState->f1048[5] = 0;
+    gameDisplayState->f1048[4] = 0;
+    gameDisplayState->f1048[3] = 0;
+    gameDisplayState->f1048[2] = 0;
+    gameDisplayState->f1048[1] = 0;
+    gameDisplayState->f1048[11] = 0;
+    gameDisplayState->f1048[10] = 0;
     D_800BCE50->f70 = 1;
     D_800BCE50->f74 = 0;
-    resetResidentArena(D_800BCE60->heapStart);
+    resetResidentArena(gameDisplayState->heapStart);
 }
 
 typedef struct { u8 bytes[8]; } StartupBytes;
@@ -196,7 +196,7 @@ void func_80025B00(void)
     InitCARD(0);
     StartCARD();
     _bu_init();
-    func_8002654C(D_800BCE60->padInput, D_800BCB74, 2, 3);
+    func_8002654C(gameDisplayState->padInput, D_800BCB74, 2, 3);
     ExitCriticalSection();
 }
 
@@ -328,8 +328,8 @@ void func_80025EA0(void)
 void func_80025F68(void)
 {
     func_800257E8();
-    resetPadProfiles(D_800BCE60->profiles);
-    *(int *)((char *)D_800BCE60 + 0x120) |= 1;
+    resetPadProfiles(gameDisplayState->profiles);
+    *(int *)((char *)gameDisplayState + 0x120) |= 1;
     func_80025B00();
     func_80025DDC();
     func_80025E38();
@@ -359,7 +359,7 @@ s32 func_80026044(void)
 
 void beginGameFrame(void)
 {
-    int *s = (int *)D_800BCE60;
+    int *s = (int *)gameDisplayState;
     int x = s[1] ^ 1;
     GameFrame *p = &gameFrames[x];
     int *q;
@@ -377,15 +377,15 @@ void presentGameFrame(void)
 {
     GameFrame *frame;
     int f0;
-    Unk800BCE60 *p;
+    GameDisplayState *p;
 
-    frame = &gameFrames[D_800BCE60->f4];
+    frame = &gameFrames[gameDisplayState->f4];
     PutDispEnv(frame->display);
     PutDrawEnv(frame->draw);
-    if (~D_800BCE60->f0 & 4) {
+    if (~gameDisplayState->f0 & 4) {
         DrawOTag(&frame->ot[2]);
     }
-    p = D_800BCE60;
+    p = gameDisplayState;
     f0 = p->f0;
     if (~f0 & 0x20000000) {
         if (~f0 & 0x2000000) {
@@ -393,7 +393,7 @@ void presentGameFrame(void)
         } else {
             p->f0 = f0 & 0xFDFFFFFF;
         }
-        p = D_800BCE60;
+        p = gameDisplayState;
     }
     p->f24 = p->f24 + 1;
 }
@@ -415,23 +415,23 @@ int main(void)
         applyDisplayRequests();
         beginGameFrame();
         pollGamePads();
-        mapPadInput(D_800BCE60->padInput, &D_800BCE60->input, D_800BCE60->profiles);
+        mapPadInput(gameDisplayState->padInput, &gameDisplayState->input, gameDisplayState->profiles);
         updateGameVoices();
         dispatchSceneStep();
         pumpStreamQueue();
-        D_800BCE60->f14 = (u_long *)emitTextSprites((u32 *)D_800BCE60->fC, (u32 *)D_800BCE60->f14);
-        D_800BCE60->beforeDrawSync = GetRCnt(0xF2000001);
+        gameDisplayState->f14 = (u_long *)emitTextSprites((u32 *)gameDisplayState->fC, (u32 *)gameDisplayState->f14);
+        gameDisplayState->beforeDrawSync = GetRCnt(0xF2000001);
         DrawSync(0);
-        D_800BCE60->afterDrawSync = GetRCnt(0xF2000001);
+        gameDisplayState->afterDrawSync = GetRCnt(0xF2000001);
         VSync(D_800BCE48->f14);
-        D_800BCE60->f20 = VSync(-1);
+        gameDisplayState->vsyncTick = VSync(-1);
         ResetRCnt(0xF2000001);
         presentGameFrame();
-        if (D_800BCE60->f0 & 8) {
-            D_800BCE60->f0 &= ~8;
+        if (gameDisplayState->f0 & 8) {
+            gameDisplayState->f0 &= ~8;
             DrawSync(0);
         }
-        flags = &D_800BCE60->f0;
+        flags = &gameDisplayState->f0;
         v = *flags;
         if (v & 0x10000000) {
             *flags = v & 0xD3FFFFFF;
@@ -440,7 +440,7 @@ int main(void)
         if (v & 0x4000000) {
             *flags = (v & 0xFBFFFFFF) | 0x20000000;
         }
-        flags = &D_800BCE60->f0;
+        flags = &gameDisplayState->f0;
         v = *flags;
         if (v & 0x8000000) {
             *flags &= 0xF7FFFFFF;
@@ -455,38 +455,38 @@ int dispatchSceneStep(void)
 {
     int result;
 
-    if (D_800BCE60->overlay == D_800BCE60->loadedOverlay) {
-        result = gameScenes[D_800BCE60->sceneIndex].steps[D_800BCE60->sceneStep]();
+    if (gameDisplayState->overlay == gameDisplayState->loadedOverlay) {
+        result = gameScenes[gameDisplayState->sceneIndex].steps[gameDisplayState->sceneStep]();
     } else {
-        result = overlayLoadSteps[D_800BCE60->sceneStep](D_800BCE60->overlay, D_800BCE60->loadAddress);
+        result = overlayLoadSteps[gameDisplayState->sceneStep](gameDisplayState->overlay, gameDisplayState->loadAddress);
         if (result & 0x02000000) {
-            D_800BCE60->sceneStep = 0;
-            D_800BCE60->loadedOverlay = D_800BCE60->overlay;
+            gameDisplayState->sceneStep = 0;
+            gameDisplayState->loadedOverlay = gameDisplayState->overlay;
         }
     }
     if (result != 0) {
         if (result & 0x20000000) {
-            D_800BCE60->sceneIndex = result & 0xFF;
-            D_800BCE60->sceneStep = 0;
+            gameDisplayState->sceneIndex = result & 0xFF;
+            gameDisplayState->sceneStep = 0;
         } else if (result & 0x08000000) {
-            D_800BCE60->sceneStep = 0;
-            D_800BCE60->sceneIndex++;
+            gameDisplayState->sceneStep = 0;
+            gameDisplayState->sceneIndex++;
         } else if (result & 0x10000000) {
-            D_800BCE60->sceneStep = result & 0xFF;
+            gameDisplayState->sceneStep = result & 0xFF;
         } else if (result & 0x04000000) {
-            D_800BCE60->sceneStep++;
+            gameDisplayState->sceneStep++;
         }
         if (result & 0x28000000) {
-            D_800BCE60->overlay = gameScenes[D_800BCE60->sceneIndex].overlay;
-            D_800BCE60->loadAddress = gameScenes[D_800BCE60->sceneIndex].loadAddress;
-            D_800BCE60->heapStart = gameScenes[D_800BCE60->sceneIndex].heapStart;
-            if (D_800BCE60->overlay < 0) {
-                D_800BCE60->loadedOverlay = -1;
+            gameDisplayState->overlay = gameScenes[gameDisplayState->sceneIndex].overlay;
+            gameDisplayState->loadAddress = gameScenes[gameDisplayState->sceneIndex].loadAddress;
+            gameDisplayState->heapStart = gameScenes[gameDisplayState->sceneIndex].heapStart;
+            if (gameDisplayState->overlay < 0) {
+                gameDisplayState->loadedOverlay = -1;
             }
         }
         if (result & 0x40000000) {
-            resetResidentArena(D_800BCE60->heapStart);
-            D_800BCE60->f0 |= 8;
+            resetResidentArena(gameDisplayState->heapStart);
+            gameDisplayState->f0 |= 8;
         }
     }
     return 0;

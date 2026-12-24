@@ -12,3 +12,6 @@ releaseStreamChunk = 0x8002BBE0;
 requestStreamReset = 0x8002C6A8;
 enqueueStreamPlayback = 0x8002C928;
 acquireStreamChunk = 0x8002B9EC;
+
+/* Shared pointer slots owned by the resident image. */
+gameDisplayState = 0x800BCE60;

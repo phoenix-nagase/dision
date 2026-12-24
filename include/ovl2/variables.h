@@ -6,11 +6,11 @@
 #include "structs.h"
 
 extern Unk800BCE48 *D_800BCE48;
-extern Ovl2Obj **D_800BCE4C;
+extern Ovl2Obj **extendedSceneObjects;
 extern Unk800BCE50 *D_800BCE50;
-extern Ovl2Obj **D_800BCE5C;
-extern char *D_800BCE60;
-#define OVL2_CX ((Ovl2Ctx *)D_800BCE60)
+extern Ovl2Obj **sceneObjectSlots;
+extern char *gameDisplayState;
+#define OVL2_CX ((Ovl2Ctx *)gameDisplayState)
 extern char *D_80112DA8;
 extern Ovl2Db8 *D_80112DB8;
 extern volatile int *menuGridState;

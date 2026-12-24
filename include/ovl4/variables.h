@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern Ovl4Context *D_800BCE60;
+extern Ovl4Context *gameDisplayState;
 extern Ovl4Player *samplePlayer;
 extern int purgeIndex;
 extern int consoleFade;

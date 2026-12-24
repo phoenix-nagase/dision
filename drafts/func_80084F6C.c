@@ -28,16 +28,16 @@ void func_80084F6C(s32 a, s32 b)
     }
     if (D_800BD090->throttle < lim)
         return;
-    p = (s32 *)&(*D_800BCE5C)->f38;
+    p = (s32 *)&(*sceneObjectSlots)->f38;
     x = p[0];
     y = p[1];
     z = p[2];
     if (func_80083F40(x >> 12, y >> 12, z >> 12) < k)
         return;
     q = (s32 *)0x1F800000;
-    q[0] = (*D_800BCE5C)->f8.vx;
-    q[1] = (*D_800BCE5C)->f8.vy;
-    q[2] = (*D_800BCE5C)->f8.vz;
+    q[0] = (*sceneObjectSlots)->f8.vx;
+    q[1] = (*sceneObjectSlots)->f8.vy;
+    q[2] = (*sceneObjectSlots)->f8.vz;
     if ((u32)(b - 0x19) >= 3) {
         q[0] -= x - (x >> 2);
         q[1] -= y - (y >> 2);

@@ -19,7 +19,7 @@ def run_c(*parts, flags=()):
 #include <assert.h>
 #include "types.h"
 #include "ace3/structs.h"
-static Unk800BCE60 context, *D_800BCE60 = &context;
+static GameDisplayState context, *gameDisplayState = &context;
 """
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / "check"
@@ -36,7 +36,7 @@ class RuntimeTests(unittest.TestCase):
     def test_camera_offsets(self):
         source = (ROOT / "src/ace3/game_80068454.c").read_text()
         globals_c = """
-static Unk800BCE54 stage, *D_800BCE54 = &stage;
+static StageScene stage, *stageScene = &stage;
 static Unk800BCE54_28 camera;
 """
         run_c(

@@ -781,7 +781,7 @@ void resetMenuGlyphQuads(void)
     Unk800DDA50 *q;
     int i;
 
-    i = *(int *)((char *)D_800BCE60 + 4);
+    i = *(int *)((char *)gameDisplayState + 4);
     q = D_800DDA50;
     q->f8 = *(POLY_FT4 **)((char *)q + (i << 2));
 }
@@ -955,8 +955,8 @@ void initMenuText(void)
 
 void beginMenuText(u_long *ot)
 {
-    D_800DDA58->f8 = D_800DDA58->f0[D_800BCE60->f4];
-    D_800DDA58->f1C = D_800DDA58->f14[D_800BCE60->f4];
+    D_800DDA58->f8 = D_800DDA58->f0[gameDisplayState->f4];
+    D_800DDA58->f1C = D_800DDA58->f14[gameDisplayState->f4];
     ClearOTagR(D_800DDA58->f1C, 1);
     addPrim(ot, D_800DDA58->f1C);
 }
@@ -1479,7 +1479,7 @@ void func_800DA0E0(void *a0)
 /* The card format packs all 80 entries at +0x3EC into 20 bytes. */
 void resetMenuRecords(void)
 {
-    u8 *base = (u8 *)D_800BCE60 + 0x95C;
+    u8 *base = (u8 *)gameDisplayState + 0x95C;
     int i;
     u8 *p;
 
@@ -2308,7 +2308,7 @@ void func_800DC434(void)
 set:
     a = 1;
 done:
-    b = D_800BCE60->f95C.f8 & 1;
+    b = gameDisplayState->f95C.f8 & 1;
     selectMenuFont(4);
     setMenuTextBlendMode(2);
     setMenuTextReveal(1, 0x1E, 0x28);
@@ -2440,8 +2440,8 @@ void func_800DC810(void)
 
 void beginMenuOrderingTable(u_long *ot)
 {
-    D_800DD9DC->f10 = D_800DD9DC->f14[D_800BCE60->f4];
-    D_800DD9DC->f4 = D_800DD9DC->f8[D_800BCE60->f4];
+    D_800DD9DC->f10 = D_800DD9DC->f14[gameDisplayState->f4];
+    D_800DD9DC->f4 = D_800DD9DC->f8[gameDisplayState->f4];
     ClearOTagR(D_800DD9DC->f10, 16);
     addPrims(ot, &D_800DD9DC->f10[15], D_800DD9DC->f10);
 }
@@ -2449,7 +2449,7 @@ void beginMenuOrderingTable(u_long *ot)
 void func_800DCAA4(void)
 {
     VSync((D_800DD9D8 = (RECT *)0x1F800000, 1));
-    D_800DD9DC->f4 = D_800DD9DC->f8[D_800BCE60->f4];
+    D_800DD9DC->f4 = D_800DD9DC->f8[gameDisplayState->f4];
     func_800DC7AC();
     stepMenuTransitions();
 }

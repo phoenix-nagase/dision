@@ -6,7 +6,7 @@
 
 extern void *D_800BD050;
 #define ovl3Display ((Ovl3State *)D_800BD050)
-extern Unk800BCE60 *D_800BCE60;
+extern GameDisplayState *gameDisplayState;
 extern Unk800BCE48 *D_800BCE48;
 extern MenuStreamRecord *D_800BCD94;
 extern void *allocResidentBytes(int);
@@ -15,7 +15,7 @@ int func_8011BB7C(void)
 {
     Unk800BCE48 *flags;
 
-    if (D_800BCE60->f4 == 0)
+    if (gameDisplayState->f4 == 0)
         return 0;
     flags = D_800BCE48;
     flags->f10 = 0;
@@ -24,7 +24,7 @@ int func_8011BB7C(void)
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 9;
-    D_800BCE60->f0 |= 0x10000000;
+    gameDisplayState->f0 |= 0x10000000;
     D_800BD050 = allocResidentBytes(sizeof(Ovl3State));
     ovl3Display->packets[0] = allocResidentBytes(0x2000);
     ovl3Display->packets[1] = allocResidentBytes(0x2000);
@@ -56,7 +56,7 @@ int func_8011BB7C(void)
     }
     DrawSync(0);
     ovl3UploadImages();
-    ovl3Display->start = D_800BCE60->f24;
+    ovl3Display->start = gameDisplayState->f24;
     ovl3Display->f68 = 1;
     func_8011B328(&ovl3Display->marker);
     func_8011B39C(&ovl3Display->records);

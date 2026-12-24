@@ -22,7 +22,7 @@ void func_8007D7E0(void)
     s32 *b;
 
     for (i = 0; i < 0x20; i++) {
-        p = D_800BCE5C[i];
+        p = sceneObjectSlots[i];
         if ((p->f0 & 0x14000) != 0x14000 || !(p->f5 & 8)) {
             (D_800BD0B0 + i + 0x18000)[0x4228] = -1;
             continue;
@@ -50,7 +50,7 @@ void func_8007D7E0(void)
         b[12] = b[16] * 8 + x;
         b[14] = b[18] * 8 + z;
         b[13] = b[17] * 8 + y;
-        if ((D_800BCE54->fC & 1) != (i & 1)) {
+        if ((stageScene->fC & 1) != (i & 1)) {
             if ((D_800BD0B0 + i + 0x18000)[0x4228] >= 0) {
                 func_8007CDF8((D_800BD0B0 + i + 0x18000)[0x4228], (void *)0x1F800020);
             }

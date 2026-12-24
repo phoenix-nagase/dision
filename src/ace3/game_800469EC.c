@@ -44,8 +44,8 @@ Unk800BCEE0 *D_800BCEE0;
 Unk800BCEF8 *D_800BCEF8;
 Unk800BCEFC *D_800BCEFC;
 Unk800BCEEC *D_800BCEEC;
-Unk800BCE54 *D_800BCE54;
-Unk800BCE4C **D_800BCE5C;
+StageScene *stageScene;
+Unk800BCE4C **sceneObjectSlots;
 u8 D_800BCEF1;
 u8 D_800BCEF0;
 u8 D_800BCEE8;
@@ -56,7 +56,7 @@ Unk800BCF38 *D_800BCF38;
 Unk800BCF40 *D_800BCF40;
 Unk800BCF48 *D_800BCF48;
 Unk800BCF04 *D_800BCF04;
-Unk800BCE4C **D_800BCE4C;
+Unk800BCE4C **extendedSceneObjects;
 Unk800BCF2C *D_800BCF2C;
 Unk800BCF28 *D_800BCF28;
 Unk800BCF30 *D_800BCF30;
@@ -109,7 +109,7 @@ void dispatchObjectTasks(void)
     Unk800BCEC0 *p;
 
     for (i = 2; i < 32; i++) {
-        obj = D_800BCE5C[i];
+        obj = sceneObjectSlots[i];
         p = &D_800BCEC0[i];
         if (~obj->f0 & 0xC000)
             continue;
@@ -169,7 +169,7 @@ void dispatchObjectTasks(void)
         if (p->currentActionId == 5)
             continue;
         if ((obj->f0 & 0x1C0) != 0x40 && (D_800C6ED0[i]->f0 & 0x2000000) &&
-            D_800BCE60->difficulty != 3) {
+            gameDisplayState->difficulty != 3) {
             p->requestedActionId = 5;
             p->f60 = detachObjectLink(i);
             continue;
@@ -237,7 +237,7 @@ void dispatchObjectActions(void)
     unsigned inp;
 
     for (i = 2; i < 0x20; i++) {
-        inp = D_800BCE5C[i]->f0;
+        inp = sceneObjectSlots[i]->f0;
         p = &D_800BCEC0[i];
         if ((~inp & 0xC000) != 0)
             continue;
@@ -312,7 +312,7 @@ void updateObjectSteering(void)
     Unk800BCEC0 *p;
 
     for (i = 2; i < 32; i++) {
-        obj = D_800BCE5C[i];
+        obj = sceneObjectSlots[i];
         p = &D_800BCEC0[i];
         if (~obj->f0 & 0xC000)
             continue;
@@ -332,8 +332,8 @@ void updateObjectSteering(void)
             if (D_800BCEF8[i].f14->f0 == 1) {
                 stepBankedGoalTracking(i);
             } else if ((p->currentActionId != 3 && D_800BCEF8[i].f18->f0 == 0) ||
-                       D_800BCE60->f38C == 32 || D_800BCE60->f38C == 47 ||
-                       D_800BCE60->f38C == 53) {
+                       gameDisplayState->f38C == 32 || gameDisplayState->f38C == 47 ||
+                       gameDisplayState->f38C == 53) {
                 stepAimThenAdjustHeight(i);
             } else {
                 steerToSampledGoal(i);
@@ -383,18 +383,18 @@ void updateObjectSteering(void)
         }
     }
     for (i = 2; i < 32; i++) {
-        if ((~D_800BCE5C[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
+        if ((~sceneObjectSlots[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
             applyPendingObjectTurn(i);
     }
     for (i = 2; i < 32; i++) {
-        if ((~D_800BCE5C[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
+        if ((~sceneObjectSlots[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
             updateObjectForwardSpeed(i);
     }
 }
 
 s32 checkObjectFloorApproach(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
     s32 lim = D_800BCEF8[arg0].f18->f8;
     s32 y = e->f8.vy;
@@ -426,7 +426,7 @@ s32 checkObjectFloorApproach(s32 arg0)
 
 s32 checkObjectCeilingApproach(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
     s32 lim = D_800BCEF8[arg0].f18->f4;
     s32 y = e->f8.vy;
@@ -458,7 +458,7 @@ s32 checkObjectCeilingApproach(s32 arg0)
 
 s32 checkMissionBoundary(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     s32 x;
     s32 y;
     s32 z;
@@ -474,7 +474,7 @@ s32 checkMissionBoundary(s32 arg0)
         return 1;
     }
     y = e->f8.vy + (e->f38.vy << 8);
-    if (D_800BCE60->f38C == 0x2A) {
+    if (gameDisplayState->f38C == 0x2A) {
         if (y > 0x3A98000) {
             return 1;
         }
@@ -482,7 +482,7 @@ s32 checkMissionBoundary(s32 arg0)
             return 1;
         }
     }
-    if (D_800BCE60->f38C == 0x3A && y > (s32)0xFFD00000) {
+    if (gameDisplayState->f38C == 0x3A && y > (s32)0xFFD00000) {
         return 1;
     }
     return 0;
@@ -490,13 +490,13 @@ s32 checkMissionBoundary(s32 arg0)
 
 s32 updateTaskBoundsFlags(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     VECTOR tgt;
 
     p->f0 |= 0x3000000;
     if (p->f1C == 2 || p->f1C == 4 || p->f1C == 9 || p->f1C == 0xA) {
-        tgt = D_800BCE5C[p->f1F]->f8;
+        tgt = sceneObjectSlots[p->f1F]->f8;
     } else {
         tgt = p->f20;
     }
@@ -541,7 +541,7 @@ s32 updatePrimaryGun(s32 i)
 {
     s32 score = 0;
     Unk800BCEC0 *p = &D_800BCEC0[i];
-    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCE4C *obj = sceneObjectSlots[i];
     Unk800BCF40 *rule = D_800BCEF8[i].f20;
     VECTOR *pos;
 
@@ -622,8 +622,8 @@ s32 spawnTerrainGuidedMissile(s32, void *, void *, s32);
 s32 updatePrimaryLauncher(s32 i)
 {
     Unk800BCEC0 *p = &D_800BCEC0[i];
-    Unk800BCE4C *obj = D_800BCE5C[i];
-    Unk800BCE4C *target = D_800BCE5C[p->f60];
+    Unk800BCE4C *obj = sceneObjectSlots[i];
+    Unk800BCE4C *target = sceneObjectSlots[p->f60];
     Unk800BCF38 *cfg = D_800BCEF8[i].f1C;
     Unk800BCF44 *params = D_800BCEF8[i].f18;
     s32 delay;
@@ -633,7 +633,7 @@ s32 updatePrimaryLauncher(s32 i)
 
     if (!cfg || !cfg->f0)
         return 0;
-    if (D_800BCE60->f38C == 0x17 && D_800BCE54->f8 == 0) {
+    if (gameDisplayState->f38C == 0x17 && stageScene->f8 == 0) {
         if (obj->f8.vy > -0x3C00000)
             return 0;
         if (abs(obj->f8.vx) < 0x9470000)
@@ -662,9 +662,9 @@ s32 updatePrimaryLauncher(s32 i)
     }
     delay = params->f16;
     if (obj->f0 & 0x80) {
-        if (D_800BCE60->difficulty == 0)
+        if (gameDisplayState->difficulty == 0)
             delay *= 2;
-        if (D_800BCE60->difficulty >= 2) {
+        if (gameDisplayState->difficulty >= 2) {
             delay >>= 1;
             if (delay < 60)
                 delay = 60;
@@ -677,7 +677,7 @@ s32 updatePrimaryLauncher(s32 i)
         switch (kind) {
         case 1:
         case 4:
-            if (D_800BCE60->difficulty == 0 && (obj->f0 & 0x80))
+            if (gameDisplayState->difficulty == 0 && (obj->f0 & 0x80))
                 mode = 0;
             else
                 mode = D_800BCEF8[i].f18->f0;
@@ -694,7 +694,7 @@ s32 updatePrimaryLauncher(s32 i)
             case 3:
                 if (obj->f0 & 0x40)
                     flags = 0x20202;
-                else if (D_800BCE60->difficulty == 3)
+                else if (gameDisplayState->difficulty == 3)
                     flags = 0x20202;
                 else
                     flags = 0x10202;
@@ -720,9 +720,9 @@ s32 updatePrimaryLauncher(s32 i)
         }
         p->f5C.parts.timer = 0;
         if (D_800C6FD0[i] & 0x800000) {
-            if ((D_800BCE5C[i]->f0 & 0x40) && p->f60 < 32)
+            if ((sceneObjectSlots[i]->f0 & 0x40) && p->f60 < 32)
                 requestPanelCue(3, 0, D_800BCEF8[i].f10->f3);
-            if (D_800BCE5C[i]->f0 & 0x80)
+            if (sceneObjectSlots[i]->f0 & 0x80)
                 requestPanelCue(7, 0, D_800BCEF8[i].f10->f3);
         }
     }
@@ -749,7 +749,7 @@ void updateNearestObjectVoices(void)
     for (i = 2; i < 0x20; i++) {
         if (!(~D_800C6FD0[i] & 1) && !(D_800C6FD0[i] & 0x400000)) {
             if (D_800C6ED0[i]->f20 & 0x10000) {
-                d = worldDistance(&D_800BCE54->f28->f4, &D_800BCE5C[i]->f8);
+                d = worldDistance(&stageScene->f28->f4, &sceneObjectSlots[i]->f8);
             } else {
                 d = 0x8000;
             }
@@ -772,17 +772,17 @@ void updateNearestObjectVoices(void)
     }
     func_8002F770(id, out);
     if (trackedSlots[0].objectIndex != -1) {
-        trackedSlots[0].pose = *(Unk80071770 *)&D_800BCE5C[trackedSlots[0].objectIndex]->f8;
+        trackedSlots[0].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[0].objectIndex]->f8;
     }
     if (trackedSlots[1].objectIndex != -1) {
-        trackedSlots[1].pose = *(Unk80071770 *)&D_800BCE5C[trackedSlots[1].objectIndex]->f8;
+        trackedSlots[1].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[1].objectIndex]->f8;
     }
-    func_8002F9AC(&D_800BCE54->f28->f4);
+    func_8002F9AC(&stageScene->f28->f4);
 }
 
 void initDebriefReplay(void)
 {
-    ReplayData *p = &D_800BCE60->replay;
+    ReplayData *p = &gameDisplayState->replay;
     VECTOR *pos;
     s32 x;
     s32 z;
@@ -790,13 +790,13 @@ void initDebriefReplay(void)
     p->f0 = 0;
     p->f1 = 0;
     p->frames.ticks = 0;
-    p->mission = D_800BCE60->f38C;
-    p->f5 = D_800BCE60->f38C;
+    p->mission = gameDisplayState->f38C;
+    p->f5 = gameDisplayState->f38C;
     p->rank = 4;
     p->count = 0;
     p->samples = 0;
-    *((u8 *)D_800BCE60 + 0x956) = 0;
-    pos = &D_800BCE5C[0]->f8;
+    *((u8 *)gameDisplayState + 0x956) = 0;
+    pos = &sceneObjectSlots[0]->f8;
     x = ((pos->vx >> 12) + 0x40000) >> 11;
     if (x < 0) {
         x = 0;
@@ -817,11 +817,11 @@ void initDebriefReplay(void)
 
 void sampleDebriefPath(void)
 {
-    ReplayData *p = &D_800BCE60->replay;
-    VECTOR *pos = &D_800BCE5C[0]->f8;
+    ReplayData *p = &gameDisplayState->replay;
+    VECTOR *pos = &sceneObjectSlots[0]->f8;
     s32 v;
 
-    if (*(s32 *)&D_800BCE54->fC % 120 == 0 && p->samples < 450) {
+    if (*(s32 *)&stageScene->fC % 120 == 0 && p->samples < 450) {
         v = ((pos->vx >> 12) + 0x40000) >> 11;
         if (v < 0) {
             v = 0;
@@ -845,9 +845,9 @@ void sampleDebriefPath(void)
 
 void recordDebriefEvent(s32 arg0)
 {
-    ReplayData *p = &D_800BCE60->replay;
-    Unk800BCE4C *obj = D_800BCE5C[arg0];
-    ReplayEvent *e = &D_800BCE60->replay.events[p->count];
+    ReplayData *p = &gameDisplayState->replay;
+    Unk800BCE4C *obj = sceneObjectSlots[arg0];
+    ReplayEvent *e = &gameDisplayState->replay.events[p->count];
     s32 v;
 
     e->id = obj->f48;
@@ -855,7 +855,7 @@ void recordDebriefEvent(s32 arg0)
         return;
     }
     if (obj->f48 == 0x2D) {
-        s32 mission = D_800BCE60->f38C;
+        s32 mission = gameDisplayState->f38C;
 
         D_800BCEB4->f3C++;
         if (D_800BCEB4->f3C < 4) {
@@ -878,7 +878,7 @@ void recordDebriefEvent(s32 arg0)
             e->id = 0x71;
         }
     }
-    if (D_800BCE60->f38C == 0x21 && obj->f48 == 0x1B) {
+    if (gameDisplayState->f38C == 0x21 && obj->f48 == 0x1B) {
         e->color = 1;
         D_800BCEB4->f2D++;
     } else if (D_800C6FD0[arg0] & 0x100) {
@@ -926,7 +926,7 @@ void recordDebriefEvent(s32 arg0)
 
 void finishDebriefReplay(void)
 {
-    ReplayData *p = &D_800BCE60->replay;
+    ReplayData *p = &gameDisplayState->replay;
 
     p->rank = calculateMissionRank();
     p->frames.ticks = D_800BCEB4->frames.low;
@@ -937,8 +937,8 @@ s32 findLastColorZeroSlot(void)
     ReplayEvent *e;
     s32 i;
 
-    for (i = D_800BCE60->replay.count - 1; i >= 0; i--) {
-        e = &D_800BCE60->replay.events[i];
+    for (i = gameDisplayState->replay.count - 1; i >= 0; i--) {
+        e = &gameDisplayState->replay.events[i];
         if (e->color == 0) {
             return e->slot;
         }
@@ -987,18 +987,18 @@ s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2);
 /* All callers supply events 0 through 9. */
 s32 requestPanelCue(s32 event, s32 delay, u8 selector)
 {
-    s32 mission = D_800BCE60->f38C;
+    s32 mission = gameDisplayState->f38C;
     u8 cue;
     s32 index;
     u32 mask;
 
-    if (~D_800BCE54->f4 & 4)
+    if (~stageScene->f4 & 4)
         return 0;
     if (panelCue.f4 != 1)
         return 0;
     switch (event) {
     case 0:
-        if (D_800BCE54->fC & 7)
+        if (stageScene->fC & 7)
             return 0;
         if (~panelCue.flags & 0x10) {
             selector = missionCueSelectors[mission * 11 + 0];
@@ -1017,7 +1017,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 1:
-        if (D_800BCE54->fC & 3)
+        if (stageScene->fC & 3)
             return 0;
         if (~panelCue.flags & 0x40) {
             selector = missionCueSelectors[mission * 11 + 2];
@@ -1036,7 +1036,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 2:
-        if (D_800BCE54->fC & 3)
+        if (stageScene->fC & 3)
             return 0;
         if (panelCue.flags & 0x100)
             return 0;
@@ -1047,7 +1047,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         panelCue.flags |= 0x100;
         break;
     case 3:
-        if (D_800BCE54->fC & 3)
+        if (stageScene->fC & 3)
             return 0;
         if (selector >= 7)
             return 0;
@@ -1063,7 +1063,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         panelCue.flags |= mask;
         break;
     case 4:
-        if (D_800BCE54->fC & 7)
+        if (stageScene->fC & 7)
             return 0;
         if (panelCue.flags & 0x200)
             return 0;
@@ -1073,7 +1073,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         cue = 0x75;
         break;
     case 5:
-        if (D_800BCE54->fC & 7)
+        if (stageScene->fC & 7)
             return 0;
         if (panelCue.flags & 0x400)
             return 0;
@@ -1083,7 +1083,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         cue = 0x76;
         break;
     case 6:
-        if (D_800BCE54->fC & 7)
+        if (stageScene->fC & 7)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 6))
             return 0;
@@ -1098,7 +1098,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 7:
-        if (D_800BCE54->fC & 3)
+        if (stageScene->fC & 3)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 7))
             return 0;
@@ -1113,7 +1113,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 8:
-        if (D_800BCE54->fC & 15)
+        if (stageScene->fC & 15)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 8))
             return 0;
@@ -1128,7 +1128,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     case 9:
-        if (D_800BCE54->fC & 7)
+        if (stageScene->fC & 7)
             return 0;
         if (!getPanelCueMaskBit(selector, mission, 9))
             return 0;
@@ -1226,7 +1226,7 @@ s32 updatePanelCue(void)
             panelCue.f8 = 0xFF;
         }
     }
-    if (panelCue.f6 == 0 && (D_800BCE54->f4 & 4) && panelCue.f4 == 1) {
+    if (panelCue.f6 == 0 && (stageScene->f4 & 4) && panelCue.f4 == 1) {
         panelCue.f8 = playGameSample(panelCue.f9);
         setPanelPortrait(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
         panelCue.f4 = 2;
@@ -1253,7 +1253,7 @@ void steerToSampledGoal(s32 arg0)
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 stepAimThenAdjustHeight(s32 i)
 {
-    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCE4C *obj = sceneObjectSlots[i];
     Unk800BCEC0 *p;
     VECTOR target;
     VECTOR local;
@@ -1316,8 +1316,8 @@ s32 stepAimThenAdjustHeight(s32 i)
 void stepFormationAlignment(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk800BCE4C *e = D_800BCE5C[arg0];
-    Unk800BCE4C *t = D_800BCE5C[p->f3F];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    Unk800BCE4C *t = sceneObjectSlots[p->f3F];
     s32 d;
 
     D_800C6FD0[arg0] |= 0x20;
@@ -1385,7 +1385,7 @@ s32 stepPointSteering(s32 arg0)
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 stepBankedGoalTracking(s32 i)
 {
-    Unk800BCE4C *obj = D_800BCE5C[i];
+    Unk800BCE4C *obj = sceneObjectSlots[i];
     Unk800BCEC0 *p;
     s32 d;
     s32 limit;
@@ -1424,7 +1424,7 @@ s32 stepBankedGoalTracking(s32 i)
 
 void stepGoalYawAndHeight(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
     Unk800BCEC0 *p;
     s32 dy;
@@ -1552,7 +1552,7 @@ s32 stepHighSpeedPointSteering(s32 arg0)
 s32 stepMotionReset(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
 
     switch (p->steeringPhase) {
     case 0:
@@ -1582,7 +1582,7 @@ s32 stepMotionReset(s32 arg0)
 s32 stepTurnAndApproach(int a)
 {
     Unk800BCEC0 *p = &D_800BCEC0[a];
-    Unk800BCE4C *e = D_800BCE5C[a];
+    Unk800BCE4C *e = sceneObjectSlots[a];
     s32 dx, dz;
     s16 d;
 
@@ -1689,7 +1689,7 @@ s32 stepHalfPitchTurn(s32 arg0)
 
 s32 stepPositionBasedRoll(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
     switch (p->steeringPhase) {
@@ -1722,7 +1722,7 @@ s32 stepPositionBasedRoll(s32 arg0)
 
 s32 stepRollWithLocalYSpeed(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
     switch (p->steeringPhase) {
@@ -1758,7 +1758,7 @@ s32 stepRollAndPitch(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
 
-    if (D_800BCEF8[arg0].f18->f0 < 2 || D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
+    if (D_800BCEF8[arg0].f18->f0 < 2 || gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
         switch (p->steeringPhase) {
         case 0:
             p->f80.vz = p->f68.f10.vz;
@@ -1806,7 +1806,7 @@ s32 stepRollAndPitch(s32 arg0)
 /* The caller ignores v0. Some paths leave it unspecified. */
 s32 stepPitchAndSpeedRecovery(s32 a)
 {
-    Unk800BCE4C *obj = D_800BCE5C[a];
+    Unk800BCE4C *obj = sceneObjectSlots[a];
     Unk800BCEC0 *p = &D_800BCEC0[a];
     Unk800BCF24 *q = D_800BCEF8[a].f14;
     s32 t;
@@ -1872,13 +1872,13 @@ s32 stepPitchAndSpeedRecovery(s32 a)
 
 void stepSpiralDescent(s32 arg0)
 {
-    Unk800BCE4C *obj = D_800BCE5C[arg0];
+    Unk800BCE4C *obj = sceneObjectSlots[arg0];
     Unk800BCEC0 *c = &D_800BCEC0[arg0];
     s32 duration;
     s32 step;
     s32 t; /* FAKE(var): one local holds the angle, then the frames left */
 
-    if (D_800BCE60->f38C == 0x1A) {
+    if (gameDisplayState->f38C == 0x1A) {
         duration = 0xA8C;
         step = 0x5000;
     } else {
@@ -1941,7 +1941,7 @@ void stepSpiralDescent(s32 arg0)
 
 s32 stepVerticalClimb(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
 
@@ -1978,8 +1978,8 @@ s32 stepVerticalClimb(s32 arg0)
 
 void updateDelayedPose(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
-    Unk800BCE4C *lead = D_800BCE5C[0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
+    Unk800BCE4C *lead = sceneObjectSlots[0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk80071770 *h;
     u8 *fl;
@@ -2000,7 +2000,7 @@ void updateDelayedPose(s32 arg0)
         break;
     case 1:
         tbl = leadPoseHistory;
-        i = D_800BCE60->f24 & 0x3F;
+        i = gameDisplayState->f24 & 0x3F;
         h = &tbl[i];
         fl = &leadPoseFlags[i];
         *(Unk80071770 *)&e->f8 = *h;
@@ -2026,7 +2026,7 @@ void updateDelayedPose(s32 arg0)
 
 void stepVerticalLimitRecovery(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCF44 *h = D_800BCEF8[arg0].f18;
     s32 hi = h->f8;
@@ -2071,14 +2071,14 @@ void stepVerticalLimitRecovery(s32 arg0)
 
 void stepMissionBoundaryTurn(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     VECTOR v;
     s16 d;
 
     switch (p->steeringPhase) {
     case 0:
-        if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
+        if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
             v.vx = (e->f8.vx >> 12) + 0xE000;
             v.vz = (e->f8.vz >> 12) + 0x2000;
         } else {
@@ -2132,7 +2132,7 @@ void stepMissionBoundaryTurn(s32 arg0)
 
 void stepImmediateDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 flag = 0;
 
@@ -2158,7 +2158,7 @@ void stepImmediateDestruction(s32 arg0)
 
 void stepDelayedDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     VECTOR *pos;
     void *vel;
@@ -2188,7 +2188,7 @@ void stepDelayedDestruction(s32 arg0)
 
 void stepSpinningDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 lim;
     s32 r;
@@ -2209,7 +2209,7 @@ void stepSpinningDestruction(s32 arg0)
         e->f30.vz = 0;
         e->f54 |= 0x800000;
         r = rand();
-        switch (*(s32 *)&D_800BCE54->fC & 3) {
+        switch (*(s32 *)&stageScene->fC & 3) {
         case 0:
             e->f30.vz = (r & 0x3FF) - 0x200;
             break;
@@ -2229,7 +2229,7 @@ void stepSpinningDestruction(s32 arg0)
         e->f54 |= 0x800000;
         e->f38.vy += 0x400;
         emitTimedVelocityEffect(&e->f8, &e->f38, p->steeringTicks, 0);
-        if (D_800BCE60->f38C == 0x20 || D_800BCE60->f38C == 0x2F || D_800BCE60->f38C == 0x35) {
+        if (gameDisplayState->f38C == 0x20 || gameDisplayState->f38C == 0x2F || gameDisplayState->f38C == 0x35) {
             lim = 0;
         } else {
             lim = 0xFF800000;
@@ -2251,7 +2251,7 @@ void stepSpinningDestruction(s32 arg0)
 
 void stepBankingDestruction(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     VECTOR *pos;
     void *vel;
@@ -2301,7 +2301,7 @@ void stepBankingDestruction(s32 arg0)
 
 void stepAccelerationAndPitchUp(s32 arg0)
 {
-    Unk800BCE4C *e = D_800BCE5C[arg0];
+    Unk800BCE4C *e = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
 
@@ -2502,8 +2502,8 @@ void propagateLinkedObjectDestruction(void)
         if (D_800BCF18[i] & 1) {
             a = D_800BCF0C[i].f2;
             b = D_800BCF0C[i].f3;
-            ea = D_800BCE5C[a];
-            eb = D_800BCE5C[b];
+            ea = sceneObjectSlots[a];
+            eb = sceneObjectSlots[b];
             if (ea->f4E <= 0 && eb->f4E > 0) {
                 if ((~D_800C6FD0[b] & 1) && (eb->f0 & 0x10000)) {
                     if (b < 0x20) {
@@ -2517,7 +2517,7 @@ void propagateLinkedObjectDestruction(void)
                     disableMissionObjectLink(i);
                 }
             }
-            if ((D_800BCE54->f4 & 0xE) && b < 0x20) {
+            if ((stageScene->f4 & 0xE) && b < 0x20) {
                 if ((D_800C6FD0[a] & 4) && (~D_800C6FD0[b] & 4)) {
                     func_80038320(b);
                 }
@@ -2548,9 +2548,9 @@ void copyLinkedTargetRanges(void)
             } else {
                 *dst = *D_800C6ED0[a];
             }
-            ea = D_800BCE5C[a];
+            ea = sceneObjectSlots[a];
             if (!(~ea->f0 & 0x4000)) {
-                eb = D_800BCE5C[b];
+                eb = sceneObjectSlots[b];
                 if (!(~eb->f0 & 0x4000) && (ea->f0 & 0x2000)) {
                     eb->f0 |= 0x2000;
                 }
@@ -2592,7 +2592,7 @@ void func_8004C824(void)
 {
     D_800BCFEC->f10C = 0;
     D_800BCFEC->f108 = 0;
-    D_800BCFE8 = D_800BCFEC->f0[D_800BCE60->f4];
+    D_800BCFE8 = D_800BCFEC->f0[gameDisplayState->f4];
 }
 
 s32 func_8004C858(void)
@@ -2602,7 +2602,7 @@ s32 func_8004C858(void)
 
 void func_8004C86C(void)
 {
-    u_long *ot = D_800BCE54->f10;
+    u_long *ot = stageScene->f10;
     s32 i;
 
     for (i = 0; i < D_800BCFEC->f108; i++) {
@@ -2616,14 +2616,14 @@ void func_8004C86C(void)
 
 void func_8004C998(void)
 {
-    if (!(D_800BCE54->f4 & 0x2C0E)) {
+    if (!(stageScene->f4 & 0x2C0E)) {
         if (D_800BCFEC->f11C != 0xFF) {
             func_8004CE9C();
         }
     } else {
         func_8004C824();
         func_8004CA28();
-        if (~D_800BCE60->f0 & 0x20000000) {
+        if (~gameDisplayState->f0 & 0x20000000) {
             func_8004C86C();
         }
     }
@@ -2660,7 +2660,7 @@ void func_8004CA28(void)
             sprt->w = g[2];
             sprt->h = g[3];
             D_800BCFEC->f10C++;
-            if (~D_800BCE60->f0 & 0x20000000) {
+            if (~gameDisplayState->f0 & 0x20000000) {
                 e->f2++;
             }
             if (e->f2 >= D_800BCFEC->f114) {
@@ -2685,7 +2685,7 @@ void func_8004CA28(void)
             poly->g0 = c;
             poly->b0 = c;
             D_800BCFEC->f108++;
-            if (~D_800BCE60->f0 & 0x20000000) {
+            if (~gameDisplayState->f0 & 0x20000000) {
                 e->f2++;
             }
             if (e->f2 >= 8) {
@@ -2708,7 +2708,7 @@ void func_8004CA28(void)
             poly->clut = clut;
             poly->tpage = 0x56;
             D_800BCFEC->f108++;
-            if (~D_800BCE60->f0 & 0x20000000) {
+            if (~gameDisplayState->f0 & 0x20000000) {
                 e->f2++;
             }
             if (w == 0 && h == 0) {
@@ -2902,8 +2902,8 @@ void initMissionObjects(void)
         D_800C6ED0[i] = 0;
     }
 
-    D_800BCF1C = D_800BCE54->objectIndices;
-    D_800BCEE0 = (Unk800BCEE0 *)(D_800BCE54->objectIndices + 0x20);
+    D_800BCF1C = stageScene->objectIndices;
+    D_800BCEE0 = (Unk800BCEE0 *)(stageScene->objectIndices + 0x20);
     initMissionTerrainTiles();
 }
 
@@ -2914,7 +2914,7 @@ void func_8004D4D0(void)
     D_800BCEF8 = (Unk800BCEF8 *)allocResidentBytes(D_800BCEE8 * sizeof(Unk800BCEF8));
     D_800BCEC0 = (Unk800BCEC0 *)allocResidentBytes(0x20 * sizeof(Unk800BCEC0));
     for (i = 0; i < D_800BCEE8; i++) {
-        D_800BCEF8[i].f4 = D_800BCE5C[i];
+        D_800BCEF8[i].f4 = sceneObjectSlots[i];
         D_800BCEF8[i].f8 = &D_800BCEC0[i];
         D_800BCEF8[i].fC = &D_800BCF00[i];
         D_800BCEF8[i].f10 = &D_800BCF2C[D_800BCF00[i].f20];
@@ -2948,7 +2948,7 @@ void func_8004D680(void)
 
     D_800BCEFC = (Unk800BCEFC *)allocResidentBytes(D_800BCEF0 * sizeof(Unk800BCEFC));
     for (i = 0; i < D_800BCEF0; i++) {
-        D_800BCEFC[i].f4 = D_800BCE4C[i];
+        D_800BCEFC[i].f4 = extendedSceneObjects[i];
         D_800BCEFC[i].f8 = &D_800BCF04[i];
         D_800BCEFC[i].fC = &D_800BCF2C[D_800BCF04[i].f20];
         if (D_800BCF04[i].f21 == 0xFF) {
@@ -3010,12 +3010,12 @@ void initPrimaryObjectSlots(void)
     s32 i;
 
     for (i = 2; i < 0x20; i++) {
-        obj = D_800BCE5C[i];
+        obj = sceneObjectSlots[i];
         obj->f0 = i;
         D_800C6FD0[i] = 0;
     }
     for (i = 2; i < D_800BCEE8; i++) {
-        obj = D_800BCE5C[i];
+        obj = sceneObjectSlots[i];
         rec = (Unk800BCF00_x *)D_800BCEF8[i].fC;
         kind = D_800BCEF8[i].f10;
         init = D_800BCEF8[i].activeStep;
@@ -3035,7 +3035,7 @@ void initPrimaryObjectSlots(void)
         obj->f48 = rec->f1;
         obj->f8 = rec->f4;
         obj->f18 = rec->f14;
-        D_800C6ED0[i]->f4 = worldDistance(&obj->f8, &D_800BCE5C[0]->f8);
+        D_800C6ED0[i]->f4 = worldDistance(&obj->f8, &sceneObjectSlots[0]->f8);
         obj->f20.vx = 0;
         obj->f20.vy = 0;
         obj->f20.vz = D_800BCEF8[i].f14->f4;
@@ -3085,10 +3085,10 @@ void func_8004DB40(void)
     Unk800BCF00 *q;
     Unk800BCE4C *e;
     s32 i;
-    u8 b = objectEventMasks[D_800BCE54->f8];
+    u8 b = objectEventMasks[stageScene->f8];
 
     for (i = 2; i < 0x20; i++) {
-        e = D_800BCE5C[i];
+        e = sceneObjectSlots[i];
         if (!(~e->f0 & 0x4000) && e->f4E > 0) {
             q = D_800BCEF8[i].fC;
             if (q->f1D == b || q->f1D == (b & 0xF0)) {

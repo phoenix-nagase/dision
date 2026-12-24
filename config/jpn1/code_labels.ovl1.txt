@@ -53,3 +53,6 @@ isDiscResourceAvailable = 0x8002CB58;
 beginCdStop = 0x8002B428;
 getDiscStatus = 0x8002B504;
 getCdRecoveryPhase = 0x8002B528;
+
+/* Shared pointer slots owned by the resident image. */
+gameDisplayState = 0x800BCE60;

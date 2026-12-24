@@ -29,7 +29,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     s32 lowSpeed;
     s32 midSpeed;
     s32 highSpeed;
-    Unk800BCE4C *o = D_800BCE5C[idx];
+    Unk800BCE4C *o = sceneObjectSlots[idx];
     Unk800BCEC0 *a = &D_800BCEC0[idx];
     Unk80044C28 *lim = (Unk80044C28 *)D_800BCEF8[idx].f14;
     s32 rate;
@@ -66,7 +66,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         Unk800BCE4C *t;
 
         n = a->f3F;
-        t = D_800BCE5C[n];
+        t = sceneObjectSlots[n];
         if (n == 0 || a->f60 == 0) {
             if (a->f8C.vz >= 0) {
                 tgt = midSpeed + a->f88 * 8;
@@ -90,7 +90,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         rate = 0x100;
         step = 8;
         n = a->f3F;
-        t = D_800BCE5C[n];
+        t = sceneObjectSlots[n];
         if (n == 0) {
             tgt = midSpeed;
         } else {
@@ -110,7 +110,7 @@ s32 updateObjectForwardSpeed(s32 idx)
     case 6: {
         Unk800BCE4C *t;
 
-        t = D_800BCE5C[a->f3F];
+        t = sceneObjectSlots[a->f3F];
         if (a->f8C.vz < 0) {
             tgt = lim->f4;
         } else {
@@ -124,7 +124,7 @@ s32 updateObjectForwardSpeed(s32 idx)
         Unk800BCE4C *t;
 
         n = a->f3F;
-        t = D_800BCE5C[n];
+        t = sceneObjectSlots[n];
         if (n == 0) {
             tgt = midSpeed;
         } else {
@@ -264,12 +264,12 @@ void func_80045240(void)
 
 int updateTargetRanges(void)
 {
-    Unk800BCE4C *self = D_800BCE5C[0];
+    Unk800BCE4C *self = sceneObjectSlots[0];
     int i;
 
     buildTransposedYxzRotationQ12(&self->f18, &D_800C6EA0.rotation);
     for (i = 2; i < 64; i++) {
-        Unk800BCE4C *obj = D_800BCE5C[i];
+        Unk800BCE4C *obj = sceneObjectSlots[i];
         Unk800C6ED0 *target = D_800C6ED0[i];
 
         obj->f0 &= ~0x2000;
@@ -280,10 +280,10 @@ int updateTargetRanges(void)
         target->f0 = 0;
         /* Stagger full distance checks for sentinel and far targets. */
         if (target->f4 == 0x100000) {
-            if (i != (D_800BCE54->fC & 63))
+            if (i != (stageScene->fC & 63))
                 continue;
         } else if (target->f4 > 0x84D0) {
-            if ((i & 15) != (D_800BCE54->fC & 15))
+            if ((i & 15) != (stageScene->fC & 15))
                 continue;
         }
         target->f4 = worldDistance(&obj->f8, &self->f8);
@@ -329,7 +329,7 @@ s32 func_800455B8(void)
     VECTOR *target;
 
     for (i = 2; i < 0x20; i++) {
-        plane = D_800BCE5C[i];
+        plane = sceneObjectSlots[i];
         p = &D_800BCEC0[i];
         if (~plane->f0 & 0xC000)
             continue;
@@ -342,7 +342,7 @@ s32 func_800455B8(void)
         }
 
         if (p->f60 != 0xFF) {
-            target = &D_800BCE5C[p->f60]->f8;
+            target = &sceneObjectSlots[p->f60]->f8;
             p->fA0 = worldDistance(&plane->f8, target);
             getLocalPositionDelta(&plane->f8, target, &p->fA4);
             p->fB4 = angleFromForward((int *)&p->fA4);
@@ -362,7 +362,7 @@ s32 updateTargetRangeCounters(void)
 {
     int i;
     Unk800BCEF8 *q = &D_800BCEF8[2];
-    Unk800BCE4C **p = &D_800BCE5C[2];
+    Unk800BCE4C **p = &sceneObjectSlots[2];
     Unk800C6ED0 *a;
 
     for (i = 2; i < 0x40; q++, i++, p++) {
@@ -414,7 +414,7 @@ void func_800458D0(void) {
     unsigned char *c;
 
     for (i = 2; i < 0x40; i++) {
-        p = (int *)(D_800BCE5C[i]);
+        p = (int *)(sceneObjectSlots[i]);
         q = &D_800C6FD0[i];
         if ((~*q) & 4)
             continue;
@@ -439,7 +439,7 @@ void func_8004596C(void)
             func_80038320(i);
     }
     for (i = 2; i < 0x40; i++) {
-        p = (int *)(D_800BCE5C[i]);
+        p = (int *)(sceneObjectSlots[i]);
         if (D_800C6FD0[i] & 4) {
             objectCountdowns[i] = 0;
             D_800C6FD0[i] &= ~4;
@@ -460,7 +460,7 @@ void applyObjectHits(void)
     u16 hp;
 
     for (i = 2; i < 0x40; i++) {
-        o = D_800BCE5C[i];
+        o = sceneObjectSlots[i];
         if (~o->f0 & 0x200) {
             continue;
         }
@@ -474,7 +474,7 @@ void applyObjectHits(void)
         src = o->f50 & 0x3F;
         flags = o->f54;
         if (flags & 0x3F) {
-            if ((D_800BCE54->f4 & 4) && D_800BCE60->f38C != 0xD && !(D_800BCE60->f38C == 0x16 && o->f48 == 0x46)) {
+            if ((stageScene->f4 & 4) && gameDisplayState->f38C != 0xD && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46)) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -491,7 +491,7 @@ void applyObjectHits(void)
                     } else if (flags & 0x20) {
                         dmg = 0x82;
                     }
-                    if (D_800BCE60->difficulty == 0) {
+                    if (gameDisplayState->difficulty == 0) {
                         dmg <<= 1;
                     }
                     o->f4E -= dmg;
@@ -512,7 +512,7 @@ void applyObjectHits(void)
             }
         dead:
             if (o->f4E <= 0) {
-                if (D_800BCE60->f38C == 0x2A) {
+                if (gameDisplayState->f38C == 0x2A) {
                     playGameSampleAtPosition(0x58, &o->f8, 0);
                 } else if (i < 0x20) {
                     playGameSampleAtPosition(0x1B, &o->f8, 0);
@@ -522,7 +522,7 @@ void applyObjectHits(void)
             }
         }
         if (o->f54 & 0x7FC0) {
-            if ((D_800BCE54->f4 & 4) && !(D_800BCE60->f38C == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
+            if ((stageScene->f4 & 4) && !(gameDisplayState->f38C == 0x16 && o->f48 == 0x46 && (~o->f54 & 0x4000))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -545,7 +545,7 @@ void applyObjectHits(void)
                     } else if (o->f54 & 0x4000) {
                         dmg = o->f4E;
                     }
-                    if (D_800BCE60->difficulty == 0) {
+                    if (gameDisplayState->difficulty == 0) {
                         dmg <<= 1;
                     }
                     o->f4E -= dmg;
@@ -566,7 +566,7 @@ void applyObjectHits(void)
             }
         hit:
             if (!(o->f54 & 0x4000)) {
-                if (D_800BCE60->f38C == 0x2A) {
+                if (gameDisplayState->f38C == 0x2A) {
                     playGameSampleAtPosition(0x58, &o->f8, 0);
                 } else if (i < 0x20) {
                     playGameSampleAtPosition(0x1B, &o->f8, 0);
@@ -587,7 +587,7 @@ void applyObjectHits(void)
             if (src < 0x20 && (D_800C6FD0[src] & 0x800000) && o->f4E <= 0) {
                 requestPanelCue(4, 0, D_800BCEF8[src].f10->f3);
             }
-            if (D_800BCE60->f38C == 9 || D_800BCE60->f38C == 0x29 || D_800BCE60->f38C == 0x2B) {
+            if (gameDisplayState->f38C == 9 || gameDisplayState->f38C == 0x29 || gameDisplayState->f38C == 0x2B) {
                 if (o->f0 & 0x40) {
                     if (o->f4E <= 20) {
                         selectDisplayMessage(8);
@@ -651,15 +651,15 @@ int chooseObjectParent(s32 slot)
     int best, bestDistance;
     int i, distance, flags;
 
-    child = D_800BCE5C[slot];
-    if (slot != (D_800BCE54->fC & 0x3F)) {
+    child = sceneObjectSlots[slot];
+    if (slot != (stageScene->fC & 0x3F)) {
         return 0xFF;
     }
     bestDistance = 0x100000;
     group = child->f0 & 0x1C0;
     best = 0xFF;
     if (child->f0 & 0x80) {
-        if (D_800BCE60->difficulty == 0) {
+        if (gameDisplayState->difficulty == 0) {
             if (objectLinks[0].c == 0xFF && objectLinks[0].b != slot)
                 best = 0;
         } else {
@@ -671,7 +671,7 @@ int chooseObjectParent(s32 slot)
         for (i = 2; i < 0x40; i++) {
             if (slot == i)
                 continue;
-            candidate = D_800BCE5C[i];
+            candidate = sceneObjectSlots[i];
             if (~candidate->f0 & 0x4000)
                 continue;
             flags = D_800C6FD0[i];
@@ -686,7 +686,7 @@ int chooseObjectParent(s32 slot)
                 continue;
             if (objectLinks[slot].c == i || objectLinks[slot].d == i)
                 continue;
-            if (group == 0x40 && (flags & 0x100) && D_800BCE60->f38C != 0x1E)
+            if (group == 0x40 && (flags & 0x100) && gameDisplayState->f38C != 0x1E)
                 continue;
             if (abs((child->f8.vx - candidate->f8.vx) >> 12) > bestDistance)
                 continue;
@@ -717,7 +717,7 @@ int attachObjectLink(s32 child, s32 parent)
         if (p->c == 0xFF) {
             p->c = child;
         } else if (p->d == 0xFF) {
-            if (D_800BCE60->difficulty == 0 && parent == 0) {
+            if (gameDisplayState->difficulty == 0 && parent == 0) {
                 return 0xFF;
             }
             objectLinks[parent].d = child;
@@ -778,13 +778,13 @@ int clearObjectSlotLinks(int a0)
 
 void func_8004658C(void)
 {
-    Unk800BCE54 *scene;
+    StageScene *scene;
 
     func_8004BED4();
     func_80045240();
-    scene = D_800BCE54;
+    scene = stageScene;
     if (scene->f4 & 4) {
-        if (D_800BCE60->f38C != 9 || scene->f8 <= 0) {
+        if (gameDisplayState->f38C != 9 || scene->f8 <= 0) {
             sampleDebriefPath();
         }
     }
@@ -796,7 +796,7 @@ void handlePrimaryObjectHpDepletion(void)
     Unk800BCE4C *o;
 
     for (i = 2; i < 0x20; i++) {
-        o = D_800BCE5C[i];
+        o = sceneObjectSlots[i];
         if ((~D_800C6FD0[i] & 1) || o->f4E > 0)
             continue;
         if (D_800C6FD0[i] & 0x100)
@@ -807,17 +807,17 @@ void handlePrimaryObjectHpDepletion(void)
             runMissionScript(D_800BCEAC->f148[3]);
             o->f4E = D_800BCEF8[i].f10->f0;
             D_800C6FD0[i] &= ~0x80000;
-            if (o->f48 == 0x1B && (D_800BCE60->f38C == 0x21 || D_800BCE60->f38C == 0x3A)) {
+            if (o->f48 == 0x1B && (gameDisplayState->f38C == 0x21 || gameDisplayState->f38C == 0x3A)) {
                 D_800C6FD0[i] |= 0x800;
                 recordDebriefEvent(i);
             }
             continue;
         }
         if ((D_800C6FD0[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40) && o->f48 != 0x2C) {
-            if (D_800BCE60->f39D & 1)
+            if (gameDisplayState->f39D & 1)
                 func_800797FC(o->f0);
             if (o->f0 & 0x80) {
-                if (!(D_800BCE54->fC & 7))
+                if (!(stageScene->fC & 7))
                     selectDisplayMessage(6);
                 else
                     selectDisplayMessage(7);
@@ -839,7 +839,7 @@ void updateObjectSteps(void)
     int i;
 
     for (i = 2; i < 32; i++) {
-        u32 v = D_800BCE5C[i]->f0;
+        u32 v = sceneObjectSlots[i]->f0;
         Unk800BCEC0 *p = &D_800BCEC0[i];
         if ((~v & 0xC000) == 0) {
             u8 c = p->f1C;
@@ -851,7 +851,7 @@ void updateObjectSteps(void)
             }
         }
     }
-    if (D_800BCE54->f4 & 0xE)
+    if (stageScene->f4 & 0xE)
         updateActiveObjectGroups();
     markActiveMissionLinks();
 }

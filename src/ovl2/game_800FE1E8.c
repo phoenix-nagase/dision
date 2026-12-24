@@ -25,7 +25,7 @@ _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
 extern unsigned char *D_80112E1C;
 extern char *D_80112DAC;
 extern int menuFadeFrames;
-extern char *D_800BCE54;
+extern char *stageScene;
 extern PreviewEntry previewEntries[];
 
 short D_80112E2C = 0;
@@ -61,7 +61,7 @@ void updateRecordDiscPrompt(void)
         goto chk;
     case 4:
         *(char *)(menuGridState[0x17] + 0x3D) = 2;
-        if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
+        if ((*(int *)(gameDisplayState + 0x12C) & 0x20) && !(*(int *)(gameDisplayState + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
             if (tryCdStandby() != 0)
                 D_80112E1C[1] = 2;
             playGameSample(0x3B);
@@ -76,7 +76,7 @@ void updateRecordDiscPrompt(void)
         return;
     }
 chk:
-    if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
+    if ((*(int *)(gameDisplayState + 0x12C) & 0x20) && !(*(int *)(gameDisplayState + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
         if (tryCdStandby() != 0)
             D_80112E1C[1] = 2;
         playGameSample(0x3B);
@@ -94,7 +94,7 @@ void initRecordPage(void)
     u8 *r;
     int i;
 
-    p = &((Unk800BCE60 *)D_800BCE60)->f95C;
+    p = &((GameDisplayState *)gameDisplayState)->f95C;
     r = (u8 *)allocResidentBytes(sizeof(RecordPage));
     D_80112E1C = r;
     RECORD_PAGE->step = 0;
@@ -129,7 +129,7 @@ void updateRecordViewer(void)
 {
     RecordPage *p;
     Ovl2Gs *q;
-    Unk800BCE60 *r;
+    GameDisplayState *r;
 
     recordPageSteps[RECORD_PAGE->step]();
 
@@ -137,7 +137,7 @@ void updateRecordViewer(void)
 
     switch (p->result) {
     case 1:
-        r = (Unk800BCE60 *)D_800BCE60;
+        r = (GameDisplayState *)gameDisplayState;
         q = (Ovl2Gs *)menuGraphics;
         q->f84 = 2;
         q->f86 = 0;
@@ -184,7 +184,7 @@ int getStageEntryGroup(int a0, int a1)
 {
     int r;
 
-    if (*(int *)(D_800BCE60 + 0x96C) & 0x10) {
+    if (*(int *)(gameDisplayState + 0x96C) & 0x10) {
         if (a1 < 10) {
             r = 1;
         } else if (a1 < 18) {
@@ -212,7 +212,7 @@ int countStageEntries(int a0, int a1)
     int i;
     int count;
 
-    if (*(int *)(D_800BCE60 + 0x96C) & 0x10) {
+    if (*(int *)(gameDisplayState + 0x96C) & 0x10) {
         switch (a1) {
         case 1:
             start = 1;
@@ -239,7 +239,7 @@ int countStageEntries(int a0, int a1)
         }
         count = 0;
         for (i = start; i < end; i++) {
-            if (*(unsigned char *)(D_800BCE60 + i + 0x974) == 1) {
+            if (*(unsigned char *)(gameDisplayState + i + 0x974) == 1) {
                 count++;
             }
         }
@@ -250,7 +250,7 @@ int countStageEntries(int a0, int a1)
 }
 
 int getStageEntryResourceIndex(unsigned int a0, unsigned int a1, int unused) {
-    if (*(int *)((char *)D_800BCE60 + 0x96C) & 0x10) {
+    if (*(int *)((char *)gameDisplayState + 0x96C) & 0x10) {
         return 0;
     }
     if (a0 >= 0x3C) {
@@ -264,7 +264,7 @@ int getStageEntryResourceIndex(unsigned int a0, unsigned int a1, int unused) {
 
 int getStageEntryId(int a0, unsigned int a1)
 {
-    if (*(int *)(D_800BCE60 + 0x96C) & 0x10)
+    if (*(int *)(gameDisplayState + 0x96C) & 0x10)
     {
         short *p;
         if (a1 >= 0x40)
@@ -289,7 +289,7 @@ void markStageEntries(unsigned idx)
         idx = 0;
     n = stageEntryLists[idx].count;
     for (i = 0; i < n; i++) {
-        char *b = D_800BCE60;
+        char *b = gameDisplayState;
         *(b + stageEntryLists[idx].entries[i] + 0x974) = 1;
     }
 }
@@ -311,7 +311,7 @@ int countStageOptions(int a0, unsigned int a1, int a2)
     v = p[i + 1];
     if (a0 == 0x2A)
         return v;
-    if (*(int *)(D_800BCE60 + 0x96C) & 0x10) {
+    if (*(int *)(gameDisplayState + 0x96C) & 0x10) {
         v++;
         if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37 && (*(int *)((char *)menuGraphics + 0x26C) & 8))
             v++;
@@ -402,14 +402,14 @@ void markStageOptions(unsigned int a)
         a = 0;
     switch (a - 0xD) {
     case 0:
-        D_800BCE60[0x9C2] = 1;
+        gameDisplayState[0x9C2] = 1;
         break;
     case 1:
     case 15:
     case 16:
     case 30:
     case 31:
-        D_800BCE60[0x9C1] = 1;
+        gameDisplayState[0x9C1] = 1;
         break;
     }
     n = stageEntryLists[a].count;
@@ -418,12 +418,12 @@ void markStageOptions(unsigned int a)
         if ((unsigned)(k - 1) < 0x24) {
             c = stageEntryOptions[k].countA;
             for (j = 0; j < c; j++) {
-                char *b = D_800BCE60;
+                char *b = gameDisplayState;
                 *(b + stageEntryOptions[k].listA[j] + 0x9B4) = 1;
             }
             c = stageEntryOptions[k].countB;
             for (j = 0; j < c; j++) {
-                char *b = D_800BCE60;
+                char *b = gameDisplayState;
                 b[stageEntryOptions[k].listB[j] + 0x9BA] = 1;
             }
         }
@@ -440,9 +440,9 @@ int unlockDetailsForStage(int stage)
         {
             if (detailStages[i][j] == stage)
             {
-                if (((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] == 0)
+                if (((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] == 0)
                 {
-                    ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] = 1;
+                    ((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] = 1;
                 }
             }
         }
@@ -461,9 +461,9 @@ void unlockDetailsForPicture(int picture)
         {
             if (detailPictures[i][j] == picture)
             {
-                if (((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] == 0)
+                if (((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] == 0)
                 {
-                    ((Unk800BCE60 *)D_800BCE60)->f95C.detailStatus[i] = 1;
+                    ((GameDisplayState *)gameDisplayState)->f95C.detailStatus[i] = 1;
                 }
             }
         }
@@ -572,7 +572,7 @@ int retryDiscCheckWhenBusy(void *steps)
 
 void linkMenuEffectOrderingTable(u_long *dst)
 {
-    u_long **slot = EFFECT_TABLES + *(int *)(D_800BCE60 + 4);
+    u_long **slot = EFFECT_TABLES + *(int *)(gameDisplayState + 4);
 
     EFFECT_TABLES[2] = *slot;
     ClearOTagR(EFFECT_TABLES[2], 0x100);
@@ -2117,7 +2117,7 @@ void drawGroundMarkerLayer(void) {
 
 #define MAP_N (MAP_VIEW->selectionCount)
 #define MAP_HIDE (MAP_VIEW->hide)
-#define MAP_FRAME (*(int *)(D_800BCE60 + 4))
+#define MAP_FRAME (*(int *)(gameDisplayState + 4))
 #define MAP_P1 (MAP_N > 1 || (MAP_N == 1 && a != 1))
 #define MAP_P2 (MAP_N > 2 || (MAP_N == 2 && b != 1))
 
@@ -2685,7 +2685,7 @@ void stepMapIntro(void)
         D_80112DAC[0x9D5] = 0;
     }
     if (menuGraphics[0x14] < 0x79) {
-        if ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && !(*(int *)(D_800BCE60 + 0x128) & 0x2F)) {
+        if ((*(int *)(gameDisplayState + 0x12C) & 0x10) && !(*(int *)(gameDisplayState + 0x128) & 0x2F)) {
             D_80112DAC[0x9D4]++;
             D_80112DAC[0x9D5] = 0;
             resetDrawSlotOffset(0, 5);
@@ -2716,7 +2716,7 @@ void initMapDrawBuffers(void)
     ((Unk80112DC4_84 *)menuGraphics)->f50 = 0;
     ((Unk80112DAC *)D_80112DAC)->f9D5 += 1;
     ((Unk80112DAC *)D_80112DAC)->f9D8 = 0;
-    updateMenuStream(1, *(short *)(D_800BCE60 + 0x38C));
+    updateMenuStream(1, *(short *)(gameDisplayState + 0x38C));
     j = 0;
     do {
         i = 0;
@@ -2780,7 +2780,7 @@ void initMapDrawBuffers(void)
 }
 
 void startMapPlaybackCountdown(void) {
-    updateMenuStream(1, *(short *)((int *)D_800BCE60 + 0xE3));
+    updateMenuStream(1, *(short *)((int *)gameDisplayState + 0xE3));
     updateGroundViewCamera();
     drawGroundMarkerLayer();
     drawGroundSelectionSprites();
@@ -2805,7 +2805,7 @@ int stepMapPlayback(void)
     }
     OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
     if (getStreamPlaybackTicks(func_800F787C()) == -1
-        || ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && (*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0)) {
+        || ((*(int *)(gameDisplayState + 0x12C) & 0x10) && (*(int *)(gameDisplayState + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(D_80112DAC + 0x9D4) = *(unsigned char *)(D_80112DAC + 0x9D4) + 1;
         *(unsigned char *)(D_80112DAC + 0x9D5) = 0;
         MAP_VIEW->hide = 1;
@@ -2813,7 +2813,7 @@ int stepMapPlayback(void)
         reverseDrawSlotMotion(0, 7);
         setMenuRamp(1, 3, -1, -1);
         playGameSample(0x5B);
-        if ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && (*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0)
+        if ((*(int *)(gameDisplayState + 0x12C) & 0x10) && (*(int *)(gameDisplayState + 0x128) & 0x2F) == 0)
             playGameSample(0x3C);
     }
 }
@@ -2841,7 +2841,7 @@ int initMapScreen(void)
 {
     short t;
 
-    t = *(short *)(D_800BCE60 + 0x38C);
+    t = *(short *)(gameDisplayState + 0x38C);
     if (mapTracks[t].id == -1) {
         ((Unk80112DC4_84 *)menuGraphics)->f84 += 1;
         return 0;
@@ -2851,11 +2851,11 @@ int initMapScreen(void)
     allocateMapSelectionSlots();
     resetGroundViewMotion();
     setMenuStreamRequestTable(mapTracks);
-    if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 1) {
+    if (mapStageAudio[*(short *)(gameDisplayState + 0x38C)].passBundle6 == 1) {
         func_8002CC44(2, 0, 0);
         func_8002D6E0(OVL2_GS->groundBundle[6]);
     }
-    if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 0) {
+    if (mapStageAudio[*(short *)(gameDisplayState + 0x38C)].passBundle6 == 0) {
         func_8002CC44(2, 0, 0);
     }
     uploadMenuTimsIndividually((int *)OVL2_GS->groundBundle[3]);
@@ -2880,7 +2880,7 @@ int initMapScreen(void)
     restartMenuVoicesWithNoteOffset(0x100);
 }
 
-#define MAP_CONTEXT ((Ovl2Ctx *)D_800BCE60)
+#define MAP_CONTEXT ((Ovl2Ctx *)gameDisplayState)
 
 void updateMapScreen(void)
 {
@@ -3091,10 +3091,10 @@ void finishMenuFadeOut(void) {
     p = menuGraphics;
     *((char *)p + 0x7F) = 1;
     setMenuRamp(2, 0, 0, 0);
-    *(int *)(D_800BCE60 + 0x96C) |= 2;
+    *(int *)(gameDisplayState + 0x96C) |= 2;
 }
 
-#define PREVIEW_CAM ((Ovl2Cam *)D_800BCE54)
+#define PREVIEW_CAM ((Ovl2Cam *)stageScene)
 
 void *collectPreviewObjects(void *arg)
 {
@@ -3108,7 +3108,7 @@ void *collectPreviewObjects(void *arg)
     cur = c->fC4;
     sel = c->fC8;
     for (i = 0; i < 0x20; i++) {
-        e = D_800BCE5C[i];
+        e = sceneObjectSlots[i];
         if ((e->f0 & 0x14000) != 0x14000 || cur == i)
             continue;
         if (e->f5 & 1) {
@@ -3197,13 +3197,13 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
     int x, y, z;
     int idx;
 
-    cam = *(DrawCam **)(D_800BCE54 + 0x28);
+    cam = *(DrawCam **)(stageScene + 0x28);
     h = cam->f24;
     lim = h << 2;
     lim += h << 3;
     eye = &cam->eye;
-    rot = (MATRIX *)(D_800BCE54 + 0x4C);
-    rot2 = (MATRIX *)(D_800BCE54 + 0x6C);
+    rot = (MATRIX *)(stageScene + 0x4C);
+    rot2 = (MATRIX *)(stageScene + 0x6C);
     halfw = (s16)cam->f20 >> 1;
     halfh = (s16)cam->f22 >> 1;
     for (; EN->f0 != 0xFF; arg1 = EN + 1) {
@@ -3500,10 +3500,10 @@ int drawPreviewObjects(int a0, int a1, int a2, int *a3)
     func_80066C80(b14A0, s);
     func_80066DCC(b420, s);
     func_80067088(b1220, s);
-    SetRotMatrix((MATRIX *)(D_800BCE54 + 0x4C));
+    SetRotMatrix((MATRIX *)(stageScene + 0x4C));
     func_800626E0(b14A0, s);
     func_80062BD4(b420, s);
-    s->f3F4 = *(unsigned short *)(D_800BCE54 + 0xC);
+    s->f3F4 = *(unsigned short *)(stageScene + 0xC);
     drawModelParts(b1220, s);
     drawModelParts(b1360, s);
     return (int)s->f4;
@@ -3538,8 +3538,8 @@ int tryInstallPreviewModel(void)
             t = (int *)relocateOffsetList(*relocateOffsetList((void *)s1));
             uploadMenuTimsAndPreparePaletteFade(t[0]);
             func_800AFD08(t[1], (int)D_80112E30);
-            *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20) = D_80112E30;
-            p = *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20);
+            *(char **)(*(char **)(stageScene + 0x250) + 0x20) = D_80112E30;
+            p = *(char **)(*(char **)(stageScene + 0x250) + 0x20);
             relocateOffsets((int)p, (int *)(p + 4), 6);
             r = (char *)menuGraphics;
             q = D_80112E30;
@@ -3573,7 +3573,7 @@ int uploadScenePalette(int index)
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2Gs, fFC) == 0xFC, "view depth");
 _Static_assert(__builtin_offsetof(Ovl2Gs, f100) == 0x100, "view angles");
-_Static_assert(__builtin_offsetof(Unk800BCE60, input.buttons) == 0x128, "held buttons");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.buttons) == 0x128, "held buttons");
 #endif
 
 void updatePreviewZoomAndRotation(short a0, int a1)
@@ -3582,23 +3582,23 @@ void updatePreviewZoomAndRotation(short a0, int a1)
     int t;
 
     memset(&v, 0, sizeof(v));
-    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 0x200) {
+    if (((GameDisplayState *)gameDisplayState)->input.buttons & 0x200) {
         t = OVL2_GS->fFC;
         if (t > -0x200000)
             OVL2_GS->fFC = t - 0x1000;
     }
-    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 0x100) {
+    if (((GameDisplayState *)gameDisplayState)->input.buttons & 0x100) {
         t = OVL2_GS->fFC;
         if (t < -0x80000)
             OVL2_GS->fFC = t + 0x1000;
     }
-    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 8)
+    if (((GameDisplayState *)gameDisplayState)->input.buttons & 8)
         v.vy = 0x80;
-    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 4)
+    if (((GameDisplayState *)gameDisplayState)->input.buttons & 4)
         v.vy = -0x80;
-    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 1)
+    if (((GameDisplayState *)gameDisplayState)->input.buttons & 1)
         v.vx = -0x80;
-    if (((Unk800BCE60 *)D_800BCE60)->input.buttons & 2)
+    if (((GameDisplayState *)gameDisplayState)->input.buttons & 2)
         v.vx = 0x80;
     func_80030F64(&OVL2_GS->f100, &v);
 }
@@ -3613,26 +3613,26 @@ void func_801085F8(int mode)
     s = (e->selectionFile == 0) * 2;
     if (mode == 0) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        D_800BCE5C[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
-        D_800BCE5C[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
-        D_800BCE5C[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
+        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vx = 0;
+        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vy = 0x1000;
+        sceneObjectSlots[previewEntries[(unsigned char)D_80112E30[0x4000]].objectIndex]->f18.vz = 0;
         PREVIEW_CAM->f28->f4 = 0;
         PREVIEW_CAM->f28->f8 = 0xFFF00000;
         PREVIEW_CAM->f28->fC = 0;
     } else if (mode == 1) {
         updatePreviewZoomAndRotation(e->objectIndex, a);
         SetGeomOffset(0xA0, 0xF0);
-        D_800BCE5C[s]->f18.vx = ((unsigned short *)menuGraphics)[0x80];
-        D_800BCE5C[s]->f18.vy = ((unsigned short *)menuGraphics)[0x81];
-        D_800BCE5C[s]->f18.vz = ((unsigned short *)menuGraphics)[0x82];
+        sceneObjectSlots[s]->f18.vx = ((unsigned short *)menuGraphics)[0x80];
+        sceneObjectSlots[s]->f18.vy = ((unsigned short *)menuGraphics)[0x81];
+        sceneObjectSlots[s]->f18.vz = ((unsigned short *)menuGraphics)[0x82];
         PREVIEW_CAM->f28->f4 = 0;
         PREVIEW_CAM->f28->f8 = menuGraphics[0x3F];
         PREVIEW_CAM->f28->fC = 0;
     } else if (mode == 2) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
-        D_800BCE5C[2]->f18.vx = 0;
-        D_800BCE5C[2]->f18.vy = 0x1000;
-        D_800BCE5C[2]->f18.vz = 0;
+        sceneObjectSlots[2]->f18.vx = 0;
+        sceneObjectSlots[2]->f18.vy = 0x1000;
+        sceneObjectSlots[2]->f18.vz = 0;
         PREVIEW_CAM->f28->f4 = 0;
         PREVIEW_CAM->f28->f8 = 0xFFF00000;
         PREVIEW_CAM->f28->fC = 0;
@@ -3653,12 +3653,12 @@ void func_80108874(int mode)
     int *secondMode;
     int offset;
 
-    SetRotMatrix((MATRIX *)(D_800BCE54 + 0x4C));
-    SetTransMatrix((MATRIX *)(D_800BCE54 + 0x4C));
-    SetBackColor(*(int *)(D_800BCE54 + 0xAC), *(int *)(D_800BCE54 + 0xB0), *(int *)(D_800BCE54 + 0xB4));
-    SetColorMatrix((MATRIX *)(D_800BCE54 + 0x8C));
-    SetRotMatrix((MATRIX *)(D_800BCE54 + 0x4C));
-    SetTransMatrix((MATRIX *)(D_800BCE54 + 0x4C));
+    SetRotMatrix((MATRIX *)(stageScene + 0x4C));
+    SetTransMatrix((MATRIX *)(stageScene + 0x4C));
+    SetBackColor(*(int *)(stageScene + 0xAC), *(int *)(stageScene + 0xB0), *(int *)(stageScene + 0xB4));
+    SetColorMatrix((MATRIX *)(stageScene + 0x8C));
+    SetRotMatrix((MATRIX *)(stageScene + 0x4C));
+    SetTransMatrix((MATRIX *)(stageScene + 0x4C));
     PREVIEW_CAM->f28->f20 = 0x140;
     PREVIEW_CAM->f28->f22 = 0x1E0;
     PREVIEW_CAM->f28->f24 = 0xFA;
@@ -3684,7 +3684,7 @@ void func_80108874(int mode)
     SetDrawMode((DR_MODE *)firstMode, 0, 0, 0, 0);
     addPrim((int *)PREVIEW_CAM->f10 + 1, firstMode);
 
-    secondMode = (int *)drawPreviewObjects((int)(D_800BCE54 + 0x244),
+    secondMode = (int *)drawPreviewObjects((int)(stageScene + 0x244),
                                        (int)((int *)PREVIEW_CAM->f10 + 1), PREVIEW_CAM->f14, buf);
     PREVIEW_CAM->f14 = (int)secondMode + 0xC;
     SetDrawMode((DR_MODE *)secondMode, 0, 1, 0, 0);
@@ -3729,24 +3729,24 @@ void func_80108B7C(void)
     D_80112DDC[1] = 1;
     setMenuRamp(2, 0, 0, 0);
     setDrawSelectionByte(1, 0);
-    D_800BCE5C[0]->f0 = 0;
-    D_800BCE5C[2]->f0 = 0;
-    D_800BCE5C[0]->f4 = 2;
-    D_800BCE5C[2]->f4 = 2;
-    D_800BCE5C[0]->f5 |= 1;
-    D_800BCE5C[0]->f8.vx = 0;
-    D_800BCE5C[0]->f8.vy = 0;
-    D_800BCE5C[0]->f8.vz = 0;
-    D_800BCE5C[0]->f18.vx = 0;
-    D_800BCE5C[0]->f18.vy = 0x1000;
-    D_800BCE5C[0]->f18.vz = 0x1000;
-    D_800BCE5C[2]->f8.vx = 0;
-    D_800BCE5C[2]->f8.vy = 0;
-    D_800BCE5C[2]->f8.vz = 0;
-    D_800BCE5C[2]->f18.vx = 0;
-    D_800BCE5C[2]->f18.vy = 0x1000;
-    D_800BCE5C[2]->f18.vz = 0x1000;
-    ((Ovl2Cam *)D_800BCE54)->f28->fC4 = 1;
+    sceneObjectSlots[0]->f0 = 0;
+    sceneObjectSlots[2]->f0 = 0;
+    sceneObjectSlots[0]->f4 = 2;
+    sceneObjectSlots[2]->f4 = 2;
+    sceneObjectSlots[0]->f5 |= 1;
+    sceneObjectSlots[0]->f8.vx = 0;
+    sceneObjectSlots[0]->f8.vy = 0;
+    sceneObjectSlots[0]->f8.vz = 0;
+    sceneObjectSlots[0]->f18.vx = 0;
+    sceneObjectSlots[0]->f18.vy = 0x1000;
+    sceneObjectSlots[0]->f18.vz = 0x1000;
+    sceneObjectSlots[2]->f8.vx = 0;
+    sceneObjectSlots[2]->f8.vy = 0;
+    sceneObjectSlots[2]->f8.vz = 0;
+    sceneObjectSlots[2]->f18.vx = 0;
+    sceneObjectSlots[2]->f18.vy = 0x1000;
+    sceneObjectSlots[2]->f18.vz = 0x1000;
+    ((Ovl2Cam *)stageScene)->f28->fC4 = 1;
 }
 
 void func_80108D90(void)
@@ -3762,7 +3762,7 @@ void func_80108D90(void)
         setMenuRamp(8, 1, 0, 0x19);
     }
 
-    objects = D_800BCE5C;
+    objects = sceneObjectSlots;
     objects[2]->f0 |= 0x1C000;
     objects[0]->f0 = 0;
     setDrawSelectionByte(1, 0);
@@ -3772,13 +3772,13 @@ void func_80108D90(void)
 }
 
 
-#define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
-#define PAD_HIT (*(int *)(D_800BCE60 + 0x12C))
+#define PAD_HELD (*(int *)(gameDisplayState + 0x128))
+#define PAD_HIT (*(int *)(gameDisplayState + 0x12C))
 /* The index into previewEntries, and how the list was left (1 or 2). */
 #define LIST_SEL (*(u8 *)(D_80112E30 + 0x4000))
 #define LIST_LEFT (*(u8 *)(D_80112E30 + 0x4003))
-/* The 0x40-entry ordering table at 0x10 of what D_800BCE54 points to. */
-#define VIEW_OT (*(u_long **)(D_800BCE54 + 0x10))
+/* The 0x40-entry ordering table at 0x10 of what stageScene points to. */
+#define VIEW_OT (*(u_long **)(stageScene + 0x10))
 #define MAIN_OT (*(u_long **)((char *)menuGraphics + 8))
 
 /* State step over the preview list: two pad bits move the selection
@@ -3915,9 +3915,9 @@ void func_801093E8(void)
             list = tables->records;
             relocateOffsets((int)list[i], list[i] + 1, 6);
         }
-        objects = D_800BCE5C;
+        objects = sceneObjectSlots;
         tables->effects = (Unk800BCE50_C *)rec[1];
-        ((Ovl2Cam *)D_800BCE54)->f250[3] = (int)D_800BCE50->secondary.records;
+        ((Ovl2Cam *)stageScene)->f250[3] = (int)D_800BCE50->secondary.records;
         objects[0]->f0 |= 0x1C000;
         objects[2]->f0 = 0;
         D_80112DDC[1] = 5;
@@ -3945,7 +3945,7 @@ void func_80109660(void)
     setActiveDrawSlotMask(2, 0x100000);
     q = D_80112E30;
     if (previewEntries[*(unsigned char *)(q + 0x4000)].selectionFile != 0) {
-        objects = D_800BCE5C;
+        objects = sceneObjectSlots;
         objects[0]->f0 = 0;
         objects[2]->f0 |= 0x1C000;
         setResidentArenaCursor(*(int *)(q + 0x4004));

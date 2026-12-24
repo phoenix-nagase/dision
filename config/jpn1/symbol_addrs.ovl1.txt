@@ -345,3 +345,4 @@ updateCardPortPolling = 0x800D5F6C; // type:func
 appendMenuTextGlyph = 0x800D82A4; // type:func
 stepMenuTransitions = 0x800DA8E0; // type:func
 drawAccountList = 0x800DC098; // type:func
+gameDisplayState = 0x800BCE60; // absolute:True

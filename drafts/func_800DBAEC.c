@@ -2,12 +2,12 @@ int func_800DBAEC(unsigned char *p)
 {
     int f, t;
 
-    if (D_800BCE60[0x39C] == 1) {
+    if (gameDisplayState[0x39C] == 1) {
         p[0] = 0;
     } else {
         p[0] = 1;
     }
-    f = *(int *)(D_800BCE60 + 0x120);
+    f = *(int *)(gameDisplayState + 0x120);
     if (f & 1) {
         if (f & 2) {
             p[1] = 0;
@@ -17,7 +17,7 @@ int func_800DBAEC(unsigned char *p)
     } else {
         p[1] = 2;
     }
-    t = (unsigned char)D_800BCE60[0x95A];
+    t = (unsigned char)gameDisplayState[0x95A];
     if (t == 0) {
         p[2] = 0;
     } else if (t == 1) {

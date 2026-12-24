@@ -132,8 +132,8 @@ void func_80039420(s32 result)
     D_800BCF78 = 1;
 }
 
-Unk800BCE54 *D_800BCE54;
-Unk800BCE60 *D_800BCE60;
+StageScene *stageScene;
+GameDisplayState *gameDisplayState;
 u32 D_800BCF60;
 int D_800BCF64, D_800BCF6C, movieSkipRequested;
 union { int value; u16 low; } D_800BCF68;
@@ -150,16 +150,16 @@ void func_80039430(void) {
     int k;
 
     D_800BCF60 = 0x80201000;
-    tbl = (int **)D_800BCE54->f26C;
-    D_800BCF68.value = *tbl[movieSlotIndices[D_800BCE60->stageIndex]] - 1;
+    tbl = (int **)stageScene->f26C;
+    D_800BCF68.value = *tbl[movieSlotIndices[gameDisplayState->stageIndex]] - 1;
     D_800BCF74 = D_800BCF68.low;
     movieSkipRequested = 0;
     func_800798EC();
-    D_800BCE54->f0 |= 1;
-    D_800BCE60->f0 |= 0x10000000;
+    stageScene->f0 |= 1;
+    gameDisplayState->f0 |= 0x10000000;
     requestStreamReset(0, 0);
     p = allocResidentBytes(0x48C0);
-    k = D_800BCE60->stageIndex;
+    k = gameDisplayState->stageIndex;
     D_800BCF78 = 0;
     enqueueStreamPlayback(movieStreamIds[k],
                   (int)p, 0x48C0, 0x3000, func_80039420);
@@ -168,20 +168,20 @@ void func_80039430(void) {
     resetMessageChannels();
     resetParticlePools();
     func_8002CC44(1, 0, 0);
-    h = D_800BCE60->f3AC;
+    h = gameDisplayState->f3AC;
     D_800BCF6C = 0;
     if (h != 0) {
-        idx = D_800BCE60->stageIndex;
+        idx = gameDisplayState->stageIndex;
         switch (idx) {
         case 5: case 15: case 19: case 21: case 37: case 39: case 40:
         case 46: case 54: case 60: case 72: case 75: case 76: case 84:
         case 88: case 89: case 90: case 92: case 93:
-            requestSceneChange(0x40, D_800BCE54->f8);
+            requestSceneChange(0x40, stageScene->f8);
             D_800BCF64 = 5;
             return;
         }
     }
-    requestSceneChange(0x20, D_800BCE54->f8);
+    requestSceneChange(0x20, stageScene->f8);
     D_800BCF64 = 0;
 }
 
@@ -193,19 +193,19 @@ void func_800395D4(void)
 {
     u8 idx;
     u32 *base;
-    Unk800BCE60 *p;
+    GameDisplayState *p;
     int flag;
 
     requestStreamReset(0, 0);
-    idx = movieSlotIndices[D_800BCE60->stageIndex];
-    base = D_800BCE54->f26C;
+    idx = movieSlotIndices[gameDisplayState->stageIndex];
+    base = stageScene->f26C;
     D_800BCF60 = base[idx] + 4;
     func_80038E48();
     func_80038E58();
     func_800393B8((void *)D_800BCF60);
     func_8002CC44(0xFF, 0, 0);
     func_80030750();
-    p = D_800BCE60;
+    p = gameDisplayState;
     p->f0 &= ~0x10000000;
     switch (p->stageIndex) {
     case 2:
@@ -223,7 +223,7 @@ void func_800395D4(void)
     func_80038D1C(flag);
 }
 
-extern void func_800399D4(void);
+extern void updateMovieTransition(void);
 extern int getReadyStreamChunkCount(void);
 extern void func_80092AB8(void);
 extern void func_80093FC0(int t);
@@ -243,16 +243,16 @@ void func_800396E8(void)
     s32 ready;
     s32 size;
 
-    mode = D_800BCE54->f4;
+    mode = stageScene->f4;
     if (mode == 0x10) {
         func_80039430();
-        func_800399D4();
+        updateMovieTransition();
         movieChunkIndex = 0;
         movieWaitTicks = 0;
         return;
     }
     if (mode == 0x40) {
-        func_800399D4();
+        updateMovieTransition();
         func_800395D4();
         D_800BCF64 = 0;
         return;
@@ -260,7 +260,7 @@ void func_800396E8(void)
     if (D_800BCF74 < 0x17) {
         func_8002CC44(0xFF, 0, 0);
     }
-    func_800399D4();
+    updateMovieTransition();
     ready = getReadyStreamChunkCount();
     if (D_800BCF6C != 0) {
         if (ready < 2 && D_800BCF78 != 1) {
@@ -274,16 +274,16 @@ void func_800396E8(void)
                     return;
                 }
                 D_800BCF64 = 5;
-                requestSceneChange(0x40, D_800BCE54->f8);
+                requestSceneChange(0x40, stageScene->f8);
                 return;
             }
             movieChunkFrames = (u8)D_800BCF84->f8;
         }
         D_800BCF60 = (u32)D_800BCF80 + movieChunkIndex * 0x23C;
         D_800BCF74 = D_800BCF84->f6 - movieChunkIndex;
-        if (D_800BCE60->stageIndex == 0x26) {
+        if (gameDisplayState->stageIndex == 0x26) {
             func_80093FC0(D_800BCF68.value - D_800BCF74 + 2);
-        } else if (D_800BCE60->stageIndex == 0x48) {
+        } else if (gameDisplayState->stageIndex == 0x48) {
             func_80094380(D_800BCF68.value - D_800BCF74 + 2);
         }
     } else {
@@ -300,7 +300,7 @@ void func_800396E8(void)
             return;
         }
         D_800BCF64 = 5;
-        requestSceneChange(0x40, D_800BCE54->f8);
+        requestSceneChange(0x40, stageScene->f8);
         return;
     }
     func_80038E48();
@@ -309,7 +309,7 @@ void func_800396E8(void)
     func_80092AB8();
     func_800393B8((void *)(D_800BCF60 + 4));
     func_800850D8();
-    mode = D_800BCE60->stageIndex;
+    mode = gameDisplayState->stageIndex;
     if (mode != 0x4B && mode != 0x25) {
         applyMovieSlots((void *)(D_800BCF60 + ((u32)size >> 2 << 2)));
     }

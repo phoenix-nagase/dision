@@ -289,7 +289,7 @@ typedef struct {
     u_long *f14;
     s32 f18;
     s32 f1C;
-    s32 f20;
+    s32 vsyncTick;
     s32 f24;
     s32 frameCounter;
     s32 sceneIndex;
@@ -344,36 +344,40 @@ typedef struct {
     s32 secondaryRecordCount;
     s32 stageCountB;
     s32 f1048[12];
-} Unk800BCE60;
+} GameDisplayState;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(GameDisplayState, vsyncTick) == 0x20, "vertical blank clock");
+#endif
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(McSaveRecord, f7C) == 0x7C, "packed last ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, f9A) == 0x9A, "bytes after packed ranks");
 _Static_assert(__builtin_offsetof(McSaveRecord, difficulty) == 0x112, "saved difficulty");
 _Static_assert(sizeof(PadProfile) == 0x5C, "controller profile");
-_Static_assert(__builtin_offsetof(Unk800BCE60, assetReadPending) == 0x44, "asset read");
-_Static_assert(__builtin_offsetof(Unk800BCE60, stageIndex) == 0x1038, "stage index");
-_Static_assert(__builtin_offsetof(Unk800BCE60, f1048) == 0x1048, "startup words");
-_Static_assert(__builtin_offsetof(Unk800BCE60, profiles) == 0x15C, "controller profiles");
-_Static_assert(__builtin_offsetof(Unk800BCE60, difficulty) == 0x394, "active difficulty");
+_Static_assert(__builtin_offsetof(GameDisplayState, assetReadPending) == 0x44, "asset read");
+_Static_assert(__builtin_offsetof(GameDisplayState, stageIndex) == 0x1038, "stage index");
+_Static_assert(__builtin_offsetof(GameDisplayState, f1048) == 0x1048, "startup words");
+_Static_assert(__builtin_offsetof(GameDisplayState, profiles) == 0x15C, "controller profiles");
+_Static_assert(__builtin_offsetof(GameDisplayState, difficulty) == 0x394, "active difficulty");
 _Static_assert(sizeof(ReplayEvent) == 8, "event stride");
 _Static_assert(__builtin_offsetof(ReplayData, path) == 0xC, "sample path");
 _Static_assert(__builtin_offsetof(ReplayData, events) == 0x390, "events");
 _Static_assert(sizeof(ReplayData) == 0x590, "mission replay");
 _Static_assert(sizeof(AxisInput) == 0x3C, "controller state");
-_Static_assert(__builtin_offsetof(Unk800BCE60, input.motors) == 0x154, "effect output");
-_Static_assert(__builtin_offsetof(Unk800BCE60, input.repeat) == 0x158, "direction repeat");
-_Static_assert(__builtin_offsetof(Unk800BCE60, input.axis[4]) == 0x14C, "camera pitch");
-_Static_assert(__builtin_offsetof(Unk800BCE60, input.axis[5]) == 0x150, "camera yaw");
-_Static_assert(__builtin_offsetof(Unk800BCE60, replay) == 0x3B8, "mission result");
-_Static_assert(__builtin_offsetof(Unk800BCE60, playerName) == 0x948, "player name");
-_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.saveId) == 0x968, "save identifier");
-_Static_assert(__builtin_offsetof(Unk800BCE60, f95C) == 0x95C, "menu record block");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.motors) == 0x154, "effect output");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.repeat) == 0x158, "direction repeat");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.axis[4]) == 0x14C, "camera pitch");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.axis[5]) == 0x150, "camera yaw");
+_Static_assert(__builtin_offsetof(GameDisplayState, replay) == 0x3B8, "mission result");
+_Static_assert(__builtin_offsetof(GameDisplayState, playerName) == 0x948, "player name");
+_Static_assert(__builtin_offsetof(GameDisplayState, f95C.saveId) == 0x968, "save identifier");
+_Static_assert(__builtin_offsetof(GameDisplayState, f95C) == 0x95C, "menu record block");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestFrames[3]) == 0x1D0, "fourth time row");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastFrames) == 0x248, "last times");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, bestRank) == 0x2C0, "best ranks");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, lastRank) == 0x3B0, "last ranks");
-_Static_assert(__builtin_offsetof(Unk800BCE60, f95C.detailStatus) == 0xD48, "detail status in game state");
+_Static_assert(__builtin_offsetof(GameDisplayState, f95C.detailStatus) == 0xD48, "detail status in game state");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, detailStatus) == 0x3EC, "detail status");
 _Static_assert(__builtin_offsetof(Unk800BCE60_95C, f43C) == 0x43C, "save bytes");
 #endif
@@ -422,7 +426,7 @@ typedef struct {
     s32 f70, f74;
 } Unk800BCE50;
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE60, secondaryRecordCount) == 0x1040, "secondary count");
+_Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0x1040, "secondary count");
 _Static_assert(__builtin_offsetof(Unk800BCE50, secondary.records) == 8, "secondary records");
 _Static_assert(__builtin_offsetof(Unk800BCE50, secondaryEnd) == 0x5C, "secondary end");
 _Static_assert(__builtin_offsetof(Unk800BCE50, stageTables) == 0x18, "stage tables");

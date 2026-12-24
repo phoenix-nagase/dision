@@ -13,7 +13,7 @@ Unk800BCBB0 *D_800BCBB0;
 PadEffect *padEffectSlots;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800BCE60, input.flags) == 0x120, "effect flags");
+_Static_assert(__builtin_offsetof(GameDisplayState, input.flags) == 0x120, "effect flags");
 #endif
 
 short padMapMode1[32] = {
@@ -365,7 +365,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
     if (cfg->options.flags & 0x10)
         st->axis[4] = -st->axis[4];
     mixPadEffects(st->motors);
-    if ((st->flags & 1) && (~D_800BCE60->f0 & 0x20000000)) {
+    if ((st->flags & 1) && (~gameDisplayState->f0 & 0x20000000)) {
         small = st->motors[0];
         large = st->motors[1];
         motorBits = ~pad->motors;
@@ -376,7 +376,7 @@ void mapPadInput(PadSample *pad, AxisInput *st, PadProfile *cfg)
         output = pad->output;
         small = padMotorPatterns[(small >> 4) & 0xF];
         /* PERFRAME(every): select one of 32 small motor pattern bits by frame. */
-        motorBits = small >> (D_800BCE60->f24 & 0x1F);
+        motorBits = small >> (gameDisplayState->f24 & 0x1F);
         small = motorBits & 1;
         if (pad->mode == 0 && pad->device != 0) {
             pad->output[0] = 0x40;
@@ -445,7 +445,7 @@ void func_80029448(int arg)
 {
     PadEffect *p;
 
-    if ((D_800BCE60->input.flags & 3) == 3 && arg != 7 && arg != 0xB)
+    if ((gameDisplayState->input.flags & 3) == 3 && arg != 7 && arg != 0xB)
     {
         p = claimPadEffect(9);
         if (p != 0)
@@ -467,7 +467,7 @@ void func_800294C4(int arg)
     S12 buf;
     u8 *t;
 
-    if ((D_800BCE60->input.flags & 3) != 3)
+    if ((gameDisplayState->input.flags & 3) != 3)
         return;
     p = claimPadEffect(3);
     if (p == 0)

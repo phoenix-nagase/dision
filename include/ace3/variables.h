@@ -36,10 +36,10 @@ extern u16 anglePairs[];
 extern s16 anglePairCos[];
 
 /* GCC 2.8 uses GP-relative access to these commons. */
-Unk800BCE4C **D_800BCE4C;
-Unk800BCE54 *D_800BCE54;
-Unk800BCE4C **D_800BCE5C;
-Unk800BCE60 *D_800BCE60;
+Unk800BCE4C **extendedSceneObjects;
+StageScene *stageScene;
+Unk800BCE4C **sceneObjectSlots;
+GameDisplayState *gameDisplayState;
 Unk800BCEAC *D_800BCEAC;
 Unk800BCEB0 *D_800BCEB0;
 Unk800BCEB4 *D_800BCEB4;

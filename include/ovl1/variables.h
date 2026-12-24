@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern Unk800BCE60 *D_800BCE60;
+extern GameDisplayState *gameDisplayState;
 extern Ovl1Handler *menuGroups[8];
 extern Ovl1Handler *menuPages[20];
 extern Ovl1Handler *secondaryMenuPages[12];

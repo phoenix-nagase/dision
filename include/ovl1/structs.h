@@ -336,7 +336,7 @@ typedef struct {
 /* A 24-byte name, copied as a unit. */
 typedef struct { char s[24]; } Str24;
 
-/* A 0x5C-byte record of the game context (D_800BCE60 + 0x15C). */
+/* A 0x5C-byte record of the game context (gameDisplayState + 0x15C). */
 typedef struct {
     char pad0[0x16];
     u16 f16[20];

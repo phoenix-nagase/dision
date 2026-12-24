@@ -20,3 +20,6 @@ enqueueStreamTrackList = 0x8002C8D8;
 getCdRequestFlags = 0x8002B588;
 getCdStreamTicks = 0x8002B59C;
 getBusyStreamSlot = 0x8002B5B0;
+
+/* Shared pointer slots owned by the resident image. */
+gameDisplayState = 0x800BCE60;
