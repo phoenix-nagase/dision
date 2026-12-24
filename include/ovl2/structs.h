@@ -122,7 +122,7 @@ typedef struct {
     short fA;
 } Unk80112DC4_16C;
 
-/* Record the pointers at Unk80112DF0 + 0x2EC point to (a halfword at 0x14 and a bit mask at 0x16). */
+/* Record the pointers at MenuCardState + 0x2EC point to (a halfword at 0x14 and a bit mask at 0x16). */
 typedef struct {
     int checksum;
     int saveId;
@@ -141,51 +141,51 @@ typedef struct {
     int events[8];
     char pad24[4];
     int pollingEnabled;
-    s16 f2C[2];
-    s16 f30[2];
+    s16 infoOrClearResult[2];
+    s16 loadResult[2];
     char pad34[0x3C - 0x34];
-    int f3C;
+    int fileDescriptor;
     char pad40[0xC];
-    s16 f4C, f4E, f50, f52;
-    unsigned short f54[2];
-    unsigned short f58[2];
-    char f5C[2][15][0x14];
-    char f2B4[2][26];
+    s16 f4C, f4E, readSlot, f52;
+    unsigned short freeBlocks[2];
+    unsigned short directoryEntryCount[2];
+    char directoryNames[2][15][0x14];
+    char saveFilePaths[2][26];
     McAccountIndex *accountIndex;
     Ovl2McRec *accounts[3];
     Ovl2McRec *workingAccount;
     McSaveRecord *f2FC[6];
-    McSaveRecord *f314;
+    McSaveRecord *workingSave;
     s32 infoPollCountdown;
     char pad31C[4];
     s32 f320;
     char pad324[0x10];
     u8 f334;
     char pad335;
-    u8 f336;
+    u8 transferPending;
     char pad337;
     char f338[14];
     char pad346[2];
-    u8 f348[2], f34A[2];
+    u8 statusReady[2], fileOpenSucceeded[2];
     u8 pollStep[2];
     u8 pollEventResult[2];
-    u8 f350[2];
+    u8 pollRetryCount[2];
     char pad352[0x354 - 0x352];
     int pollingPort;
-    s16 f358;
-    s16 f35A;
+    s16 retryCount;
+    s16 retryCountInitialized;
     s16 f35C;
-} Unk80112DF0;
+} MenuCardState;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk80112DF0, events[7]) == 0x20, "last card event polled");
-_Static_assert(__builtin_offsetof(Unk80112DF0, pollingEnabled) == 0x28, "card polling enabled");
-_Static_assert(__builtin_offsetof(Unk80112DF0, infoPollCountdown) == 0x318, "card countdown");
-_Static_assert(__builtin_offsetof(Unk80112DF0, f348) == 0x348, "card port flags");
-_Static_assert(__builtin_offsetof(Unk80112DF0, pollStep[1]) == 0x34D, "card port 1 step");
-_Static_assert(__builtin_offsetof(Unk80112DF0, pollEventResult[1]) == 0x34F, "card port 1 event");
-_Static_assert(__builtin_offsetof(Unk80112DF0, pollingPort) == 0x354, "card polling port");
-_Static_assert(sizeof(Unk80112DF0) == 0x360, "card allocation");
+_Static_assert(__builtin_offsetof(MenuCardState, events[7]) == 0x20, "last card event polled");
+_Static_assert(__builtin_offsetof(MenuCardState, pollingEnabled) == 0x28, "card polling enabled");
+_Static_assert(__builtin_offsetof(MenuCardState, infoPollCountdown) == 0x318, "card countdown");
+_Static_assert(__builtin_offsetof(MenuCardState, statusReady) == 0x348, "card port flags");
+_Static_assert(__builtin_offsetof(MenuCardState, pollStep[1]) == 0x34D, "card port 1 step");
+_Static_assert(__builtin_offsetof(MenuCardState, pollEventResult[1]) == 0x34F, "card port 1 event");
+_Static_assert(__builtin_offsetof(MenuCardState, pollingPort) == 0x354, "card polling port");
+_Static_assert(sizeof(MenuCardState) == 0x360, "card allocation");
 #endif
 /* 0x18-byte record the command stream at PictureViewer.f14 steps over. */
 typedef struct {
@@ -449,16 +449,16 @@ typedef struct {
     u8 menuStreamIndex;
     char pad3A9[0x954 - 0x3A9];
     short f954;
-    u8 f956;
+    u8 debriefMediaVariant;
     u8 f957;
     char pad958[0x95D - 0x958];
-    u8 f95D;
-    u8 f95E;
-    u8 f95F;
+    u8 selectedSaveSlot;
+    u8 pictureListIndex;
+    u8 recordConfirmed;
     char pad960[0x964 - 0x960];
-    int f964;
+    int reopenFlags;
     char pad968[4];
-    int f96C;
+    int menuModeFlags;
     char pad970[4];
     u8 pageOpen[64];
     char pad9B4[0x103C - 0x9B4];

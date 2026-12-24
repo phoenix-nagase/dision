@@ -282,11 +282,11 @@ int initOverlay2Scene(void)
     setMenuStreamRequestTable(menuStreamRequests);
     OVL2_GS->loadStep = 0;
     enableGameVoiceReverb();
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         OVL2_GS->fC4 = 0;
         if (OVL2_CX->f954 == 1)
             OVL2_CX->f954 = 3;
-        if (OVL2_CX->f96C & 0x10)
+        if (OVL2_CX->menuModeFlags & 0x10)
             OVL2_CX->missionSlot = 0x3B;
     }
     if (OVL2_CX->f954 == 1) {
@@ -296,41 +296,41 @@ int initOverlay2Scene(void)
         case 0x27:
         case 0x30:
         case 0x35:
-            OVL2_CX->f96C |= 8;
+            OVL2_CX->menuModeFlags |= 8;
             OVL2_GS->fE0 = 2;
             if (checkFiveMissionRanks(CXB(0x3BC))) {
-                if (OVL2_CX->f96C & 0x20) {
-                    OVL2_CX->f96C &= ~0x20;
+                if (OVL2_CX->menuModeFlags & 0x20) {
+                    OVL2_CX->menuModeFlags &= ~0x20;
                     OVL2_GS->fE0 = 3;
                 } else {
-                    OVL2_CX->f96C |= 0x20;
+                    OVL2_CX->menuModeFlags |= 0x20;
                 }
             }
             break;
         default:
-            OVL2_CX->f96C &= ~8;
+            OVL2_CX->menuModeFlags &= ~8;
             break;
         }
-        if (OVL2_CX->f96C & 8) {
+        if (OVL2_CX->menuModeFlags & 8) {
             tallyMissionResults();
             return 0x4000000;
         }
     }
-    if (OVL2_CX->f95F == 1)
+    if (OVL2_CX->recordConfirmed == 1)
         return 0x4000000;
-    if (OVL2_CX->f96C & 1)
+    if (OVL2_CX->menuModeFlags & 1)
         return 0x4000000;
     if (OVL2_CX->f957 == 1)
         return 0x4000000;
     switch (OVL2_CX->f954) {
     case 0:
     case 2:
-        if (OVL2_CX->f96C & 0x10)
+        if (OVL2_CX->menuModeFlags & 0x10)
             OVL2_CX->missionSlot = 0x3B;
         return 0x4000000;
     case 1:
         OVL2_CX->missionSlot = CXB(0x3BD);
-        if (OVL2_CX->f96C & 0x10)
+        if (OVL2_CX->menuModeFlags & 0x10)
             OVL2_CX->missionSlot = 0x3B;
         break;
     case 3:
@@ -412,11 +412,11 @@ int runDebriefFrame(void)
     ClearOTagR((unsigned long *)OVL2_GS->activeOrderingTable, 0x10);
     setaddr(OVL2_GS->activeOrderingTable, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->activeOrderingTable + 0x3C);
     OVL2_GS->packetCursor = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
-    if (OVL2_CX->f96C & 1)
+    if (OVL2_CX->menuModeFlags & 1)
         return 0x4000000;
-    if (OVL2_CX->f96C & 8)
+    if (OVL2_CX->menuModeFlags & 8)
         return 0x4000000;
-    if (OVL2_CX->f95F == 1)
+    if (OVL2_CX->recordConfirmed == 1)
         return 0x4000000;
     if (OVL2_CX->f954 != 1 && OVL2_CX->f954 != 3)
         return 0x4000000;
@@ -425,16 +425,16 @@ int runDebriefFrame(void)
     setOverlayTextColor(5, 0x32, 0x35);
     beginOverlayTextFrame((u_long *)OVL2_GS->activeOrderingTable);
     r = groundLoadSteps[OVL2_GS->loadStep]();
-    c = menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->f956][0];
+    c = menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][0];
     if (r == 1 || r == 2) {
         OVL2_GS->loadStep++;
         if (OVL2_GS->loadStep == 7 && c != 0) {
-            updateMenuStream(1, menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->f956][0]);
+            updateMenuStream(1, menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][0]);
             OVL2_GS->f268 = 1;
-            if (menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->f956][1] == 0) {
+            if (menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][1] == 0) {
                 uploadMenuTimsIndividually((int *)OVL2_GS->groundBundle[4]);
             }
-            if (menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->f956][1] == 1) {
+            if (menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][1] == 1) {
                 uploadMenuTimsIndividually((int *)OVL2_GS->groundBundle[5]);
             }
         }
@@ -1514,12 +1514,12 @@ void handleStatPanelBrowseInput(void)
     int ok;
     int r;
 
-    if ((OVL2_CX->f96C & 0x10) && *(short *)((char *)menuGraphics + 0x1C6) != 3) {
+    if ((OVL2_CX->menuModeFlags & 0x10) && *(short *)((char *)menuGraphics + 0x1C6) != 3) {
         OVL2_CX->pressedOrRepeat &= ~0x3C;
         OVL2_CX->pressed &= ~0x3C;
     }
     setDrawSelectionByte(1, 0);
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         if (OVL2_CX->missionSlot == 0x2A) {
             setDrawSelectionByte(3, 2);
             setDrawSelectionByte(2, 2);
@@ -1553,7 +1553,7 @@ void handleStatPanelBrowseInput(void)
         setDrawSelectionByte(4, 0);
     if (OVL2_CX->missionSlot != 0x2A) {
         if (OVL2_CX->pressedOrRepeat & 8) {
-            if (OVL2_CX->f96C & 0x10) {
+            if (OVL2_CX->menuModeFlags & 0x10) {
                 getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
                 if (OVL2_GS->fC0 < OVL2_GS->pageCount - 1)
                     OVL2_GS->fC0++;
@@ -1566,7 +1566,7 @@ void handleStatPanelBrowseInput(void)
                 SND_F9EC8();
             }
         } else if (OVL2_CX->pressedOrRepeat & 4) {
-            if (OVL2_CX->f96C & 0x10) {
+            if (OVL2_CX->menuModeFlags & 0x10) {
                 getStageEntryGroup(0, OVL2_GS->pageIds[OVL2_GS->fC0]);
                 if (OVL2_GS->fC0 > 0)
                     OVL2_GS->fC0--;
@@ -1580,12 +1580,12 @@ void handleStatPanelBrowseInput(void)
             }
         }
     }
-    if (OVL2_CX->f96C & 0x10)
+    if (OVL2_CX->menuModeFlags & 0x10)
         drawStatPanelLines();
     else
         stepStatPanelPreviewLoad(1);
     ok = 1;
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         if ((OVL2_CX->pressed & 0x10) && !(OVL2_CX->held & 0x2F)) {
             playGameSample(0x5B);
             playGameSample(0x3C);
@@ -1656,7 +1656,7 @@ void finishStatPanelBrowseTransition(void)
         }
         if (OVL2_MN->f2 == 2) {
             requestStreamReset(0, 0);
-            if (mapTracks[OVL2_CX->missionSlot].id != -1 && !(OVL2_CX->f96C & 0x10)) {
+            if (mapTracks[OVL2_CX->missionSlot].id != -1 && !(OVL2_CX->menuModeFlags & 0x10)) {
                 initDrawSlotMotion(0, 5);
                 initDrawSlotMotion(0, 6);
                 setDrawSlotMotion(0, 7, 0, 0, 0x1F0, 0);
@@ -1668,7 +1668,7 @@ void finishStatPanelBrowseTransition(void)
                 OVL2_GS->menuPhase = 0;
                 OVL2_GS->menuChoice = 0;
                 initDrawSlotMotion(0, 1);
-                if (OVL2_CX->f96C & 0x10) {
+                if (OVL2_CX->menuModeFlags & 0x10) {
                     OVL2_CX->missionSlot = 0x3B;
                 }
             }
@@ -1687,7 +1687,7 @@ void finishStatPanelBrowseTransition(void)
     } else {
         emitScenePaletteFade(0x19 - getMenuRampValue(6));
     }
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         drawStatPanelLines();
     }
 }
@@ -1700,7 +1700,7 @@ void waitForLoadoutCards(void)
         OVL2_MN->f0 = 4;
         OVL2_MN->f2 = 0;
     }
-    if (OVL2_CX->f96C & 0x10)
+    if (OVL2_CX->menuModeFlags & 0x10)
         drawStatPanelLines();
 }
 
@@ -1708,7 +1708,7 @@ void handleLoadoutConfirmation(void)
 {
     short *p;
 
-    if (OVL2_CX->f96C & 0x10)
+    if (OVL2_CX->menuModeFlags & 0x10)
         drawStatPanelLines();
     if (OVL2_CX->pressed & 0x10) {
         if ((OVL2_CX->held & 0x2F) == 0) {
@@ -1755,7 +1755,7 @@ void finishLoadoutTransition(void)
             playGameSample(0x5A);
         }
         if (OVL2_MN->f2 == 2) {
-            if (!(OVL2_CX->f96C & 0x10)) {
+            if (!(OVL2_CX->menuModeFlags & 0x10)) {
                 setMenuRamp(3, 1, 0, 0x19);
                 setMenuRamp(5, 1, 0, 0x19);
                 setMenuRamp(6, 1, 0, 0x19);
@@ -1770,7 +1770,7 @@ void finishLoadoutTransition(void)
         }
     } else
         emitScenePaletteFade(getMenuRampValue(8));
-    if (OVL2_CX->f96C & 0x10)
+    if (OVL2_CX->menuModeFlags & 0x10)
         drawStatPanelLines();
 }
 
@@ -1808,7 +1808,7 @@ void initStatPanel(void)
     OVL2_MN->f2 = 0;
     OVL2_MN->f120 = 0;
     OVL2_GS->fC0 = 0;
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         if (mask & 4)
             OVL2_CX->pageOpen[25] = 1;
         if (mask & 2)
@@ -1852,17 +1852,17 @@ void initStatPanel(void)
     OVL2_MN->fC = (int)&initialPanelStats;
     OVL2_MN->f8 = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
     *((u8 *)menuPicker + 0x118) = 0;
-    if (~OVL2_CX->f96C & 0x10)
+    if (~OVL2_CX->menuModeFlags & 0x10)
         setMenuStreamRequestTable(statPanelRequest);
     requestGameVoiceKeyOff(OVL2_GS->f130);
     requestGameVoiceKeyOff(OVL2_GS->f134);
     requestGameVoiceKeyOff(OVL2_GS->f138);
     requestGameVoiceKeyOff(OVL2_GS->f13C);
     requestGameVoiceKeyOff(OVL2_GS->f140);
-    if (~OVL2_CX->f96C & 0x10)
+    if (~OVL2_CX->menuModeFlags & 0x10)
         updateMenuStream(1, 0);
     playGameSample(0x5A);
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         setMenuRamp(3, 1, 0, 0x19);
         n = 0xB;
     } else {
@@ -1890,7 +1890,7 @@ void initStatPanel(void)
     OVL2_MN->f10 = 3;
     initLoadoutCardSprites();
     stepStatPanelPreviewLoad(0);
-    if (OVL2_CX->f96C & 0x10) {
+    if (OVL2_CX->menuModeFlags & 0x10) {
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(8, 3, -1, -1);
     }
@@ -1899,7 +1899,7 @@ void initStatPanel(void)
 
 void runStatPanel(void)
 {
-    if (~OVL2_CX->f96C & 0x10) {
+    if (~OVL2_CX->menuModeFlags & 0x10) {
         if (*(short *)menuPicker != 5)
             updateMenuStream(1, 0);
     }
@@ -2085,7 +2085,7 @@ int installGroundBundle(void)
     groundShadeMap = (u8 *)q[0];
     uploadMenuTimBundle(OVL2_GS->groundBundle[7]);
     uploadMenuTimBundle(OVL2_GS->groundBundle[8]);
-    t = menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->f956][1];
+    t = menuStreamChoices[OVL2_CX->missionSlot * 4 + OVL2_CX->debriefMediaVariant][1];
     if (t == 0) {
         uploadMenuTim(*(int *)relocateOffsetList((void *)OVL2_GS->groundBundle[4]));
     } else if (t == 1) {
@@ -2208,9 +2208,9 @@ int initGroundLoadNotices(void)
 
 int showGroundLoadNotices(void)
 {
-    if (OVL2_CX->f96C & 8)
+    if (OVL2_CX->menuModeFlags & 8)
         return 0x4000000;
-    if (OVL2_CX->f957 == 0 && !(OVL2_CX->f96C & 1))
+    if (OVL2_CX->f957 == 0 && !(OVL2_CX->menuModeFlags & 1))
         return 0x4000000;
     OVL2_GS->activeOrderingTable = *(int *)((int)menuGraphics + (OVL2_CX->displayBufferIndex << 2));
     ClearOTagR((unsigned long *)OVL2_GS->activeOrderingTable, 0x10);
@@ -2226,7 +2226,7 @@ int showGroundLoadNotices(void)
         setOverlayTextPosition(0xCA, 0x9B);
         printOverlayQuadText("CONNECTION LOST");
     }
-    if (OVL2_CX->f96C & 1) {
+    if (OVL2_CX->menuModeFlags & 1) {
         setOverlayTextPosition(0xE9, 0x91);
         printOverlayQuadText(rebootLabel);
     }
@@ -2251,16 +2251,16 @@ int stepGroundLoadingScreen(void)
 
     OVL2_GS->packetCursor = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     OVL2_CX->f957 = 0;
-    f = OVL2_CX->f96C;
-    OVL2_CX->f96C = f & ~1;
+    f = OVL2_CX->menuModeFlags;
+    OVL2_CX->menuModeFlags = f & ~1;
     if (OVL2_GS->loadStep != 0) {
         OVL2_GS->f88 = 0;
         OVL2_GS->sceneEntryStep = 0;
         return 0x4000000;
     }
     if (f & 8) return 0x4000000;
-    if (OVL2_CX->f95F == 1) return 0x4000000;
-    if (OVL2_CX->f95E != 0) return 0x4000000;
+    if (OVL2_CX->recordConfirmed == 1) return 0x4000000;
+    if (OVL2_CX->pictureListIndex != 0) return 0x4000000;
     if (OVL2_CX->missionSlot == 0x3B) return 0x4000000;
     r = groundLoadingScreenSteps[OVL2_GS->menuPhase]();
     OVL2_GS->activeOrderingTable = *(int *)((int)menuGraphics + (OVL2_CX->displayBufferIndex << 2));
