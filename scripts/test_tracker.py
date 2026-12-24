@@ -44,7 +44,12 @@ class TrackerTest(unittest.TestCase):
         # The 61 record faction indices end at 0x8010A505. The linker
         # aligns the control maps to 0x8010A508 outside either object.
         self.assertEqual(data["ovl2/record_labels"], 288 + 61)
-        self.assertEqual(cats["nonasset"]["total_data"], 488729)
+        # The resident exit message ends at 0x80010011. Three bytes of
+        # linker fill precede the next object at 0x80010014.
+        rodata = {u["name"]: part["size"] for u in self.raw["units"]
+                  for part in u["sections"] if part["name"] == ".rodata"}
+        self.assertEqual(rodata["ace3/game_800257E8"], 17)
+        self.assertEqual(cats["nonasset"]["total_data"], 488726)
         for k in ("total_code", "matched_code", "total_functions", "matched_functions",
                   "total_data", "matched_data"):
             self.assertEqual(self.raw["measures"][k], view["measures"][k])

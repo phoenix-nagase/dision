@@ -13,7 +13,7 @@
  * routine reads the count from the list and overwrites a1. */
 extern s32 **relocateOffsetList(void *list, ...);
 
-extern Unk800DDA58 *D_800DDA58;
+extern MenuTextState *menuTextState;
 extern RECT *D_800DD9D8;
 extern Unk800DDA50 *D_800DDA50;
 extern unsigned char *D_800DDA68;
@@ -794,7 +794,7 @@ void resetMenuGlyphQuads(void)
 
 void setMenuTextOrigin(s32 x, s32 y)
 {
-    Unk800DDA58 *p = D_800DDA58;
+    MenuTextState *p = menuTextState;
     p->f20 = x;
     p->f24 = x;
     p->f22 = y;
@@ -803,43 +803,43 @@ void setMenuTextOrigin(s32 x, s32 y)
 
 void setMenuTextColor(s32 a, s32 b, s32 c)
 {
-    D_800DDA58->red = a;
-    D_800DDA58->green = b;
-    D_800DDA58->blue = c;
+    menuTextState->red = a;
+    menuTextState->green = b;
+    menuTextState->blue = c;
 }
 
 void setMenuTextBlendMode(arg)
     s16 arg;
 {
     if (arg == -1) {
-        D_800DDA58->f40 = 0;
-        D_800DDA58->f41 = 0;
+        menuTextState->f40 = 0;
+        menuTextState->f41 = 0;
     } else {
-        D_800DDA58->f40 = 1;
-        D_800DDA58->f41 = arg;
+        menuTextState->f40 = 1;
+        menuTextState->f41 = arg;
     }
 }
 
 void setMenuTextRevealTick(s32 arg0)
 {
-    D_800DDA58->f48 = (u16)arg0;
+    menuTextState->f48 = (u16)arg0;
 }
 
 void setMenuTextReveal(s32 a, s32 b, s32 c)
 {
-    D_800DDA58->f43 = a;
-    D_800DDA58->f44 = b;
-    D_800DDA58->f46 = c;
+    menuTextState->f43 = a;
+    menuTextState->f44 = b;
+    menuTextState->f46 = c;
 }
 
 s32 selectMenuFont(s32 arg0)
 {
     switch (arg0) {
     case 1:
-        D_800DDA58->f38 = 6;
-        D_800DDA58->f39 = 6;
+        menuTextState->f38 = 6;
+        menuTextState->f39 = 6;
         {
-            Unk800DDA58 *q = D_800DDA58;
+            MenuTextState *q = menuTextState;
             q->f2C = 0x10;
             q->f2E = 2;
             q->f34 = q->f30 = q->f32 = 0x140;
@@ -848,13 +848,13 @@ s32 selectMenuFont(s32 arg0)
             q->f28 = getTPage(0, 0, q->f30, q->f32);
             q->f2A = getClut(q->f34, q->f36);
         }
-        D_800DDA58->f3B = 0;
+        menuTextState->f3B = 0;
         break;
     case 2:
-        D_800DDA58->f38 = 6;
-        D_800DDA58->f39 = 6;
+        menuTextState->f38 = 6;
+        menuTextState->f39 = 6;
         {
-            Unk800DDA58 *q = D_800DDA58;
+            MenuTextState *q = menuTextState;
             q->f2E = 2;
             q->f30 = 0x188;
             q->f32 = 0x119;
@@ -865,13 +865,13 @@ s32 selectMenuFont(s32 arg0)
             q->f28 = getTPage(0, 0, q->f30, q->f32);
             q->f2A = getClut(q->f34, q->f36);
         }
-        D_800DDA58->f3B = 0;
+        menuTextState->f3B = 0;
         break;
     case 3:
-        D_800DDA58->f38 = 0x10;
-        D_800DDA58->f39 = 0x15;
+        menuTextState->f38 = 0x10;
+        menuTextState->f39 = 0x15;
         {
-            Unk800DDA58 *q = D_800DDA58;
+            MenuTextState *q = menuTextState;
             q->f2C = 0x10;
             q->f30 = 0x300;
             q->f32 = 0x17E;
@@ -882,15 +882,15 @@ s32 selectMenuFont(s32 arg0)
             q->f28 = getTPage(0, 0, q->f30, q->f32);
             q->f2A = getClut(q->f34, q->f36);
         }
-        D_800DDA58->f3B = 1;
-        D_800DDA58->f3C = menuGlyphWidths3;
-        D_800DDA58->f42 = 4;
+        menuTextState->f3B = 1;
+        menuTextState->f3C = menuGlyphWidths3;
+        menuTextState->f42 = 4;
         break;
     case 4:
-        D_800DDA58->f38 = 0x10;
-        D_800DDA58->f39 = 0x15;
+        menuTextState->f38 = 0x10;
+        menuTextState->f39 = 0x15;
         {
-            Unk800DDA58 *q = D_800DDA58;
+            MenuTextState *q = menuTextState;
             q->f2C = 0x10;
             q->f30 = 0x300;
             q->f32 = 0x100;
@@ -901,15 +901,15 @@ s32 selectMenuFont(s32 arg0)
             q->f28 = getTPage(0, 0, q->f30, q->f32);
             q->f2A = getClut(q->f34, q->f36);
         }
-        D_800DDA58->f3B = 1;
-        D_800DDA58->f3C = menuGlyphWidths4;
-        D_800DDA58->f42 = 4;
+        menuTextState->f3B = 1;
+        menuTextState->f3C = menuGlyphWidths4;
+        menuTextState->f42 = 4;
         break;
     case 7:
-        D_800DDA58->f38 = 6;
-        D_800DDA58->f39 = 0xA;
+        menuTextState->f38 = 6;
+        menuTextState->f39 = 0xA;
         {
-            Unk800DDA58 *q = D_800DDA58;
+            MenuTextState *q = menuTextState;
             q->f2C = 0x19;
             q->f2E = 1;
             q->f30 = q->f32 = 0x180;
@@ -919,17 +919,17 @@ s32 selectMenuFont(s32 arg0)
             q->f28 = getTPage(0, 0, q->f30, q->f32);
             q->f2A = getClut(q->f34, q->f36);
         }
-        D_800DDA58->f3B = 0;
-        D_800DDA58->f42 = 6;
-        D_800DDA58->f40 = 0;
-        D_800DDA58->f41 = 0;
+        menuTextState->f3B = 0;
+        menuTextState->f42 = 6;
+        menuTextState->f40 = 0;
+        menuTextState->f41 = 0;
         break;
     }
 }
 
 void getMenuTextCursor(short *a0, short *a1)
 {
-    void **p = (void **)&D_800DDA58;
+    void **p = (void **)&menuTextState;
 
     *a0 = *(unsigned short *)((char *)*p + 0x20);
     *a1 = *(unsigned short *)((char *)*p + 0x22);
@@ -940,31 +940,31 @@ void initMenuText(void)
     s32 i;
     s32 j;
 
-    D_800DDA58 = (Unk800DDA58 *)allocResidentBytes(0x4C);
+    menuTextState = (MenuTextState *)allocResidentBytes(0x4C);
     for (i = 0; i < 2; i++) {
-        D_800DDA58->f0[i] = (POLY_FT4 *)allocResidentBytes(1000 * sizeof(POLY_FT4));
-        D_800DDA58->f14[i] = (void *)allocResidentBytes(4);
-        D_800DDA58->f8 = D_800DDA58->f0[i];
-        D_800DDA58->f40 = 0;
-        D_800DDA58->f41 = 0;
+        menuTextState->f0[i] = (POLY_FT4 *)allocResidentBytes(1000 * sizeof(POLY_FT4));
+        menuTextState->f14[i] = (void *)allocResidentBytes(4);
+        menuTextState->f8 = menuTextState->f0[i];
+        menuTextState->f40 = 0;
+        menuTextState->f41 = 0;
         selectMenuFont(4);
         for (j = 0; j < 1000; j++) {
-            setPolyFT4(D_800DDA58->f8);
-            D_800DDA58->f8++;
+            setPolyFT4(menuTextState->f8);
+            menuTextState->f8++;
         }
     }
-    D_800DDA58->f10 = 0;
-    D_800DDA58->f43 = 0;
+    menuTextState->f10 = 0;
+    menuTextState->f43 = 0;
     setMenuTextOrigin(10, 0xC8);
     setMenuTextColor(0x80, 0x80, 0x80);
 }
 
 void beginMenuText(u_long *ot)
 {
-    D_800DDA58->f8 = D_800DDA58->f0[gameDisplayState->f4];
-    D_800DDA58->f1C = D_800DDA58->f14[gameDisplayState->f4];
-    ClearOTagR(D_800DDA58->f1C, 1);
-    addPrim(ot, D_800DDA58->f1C);
+    menuTextState->f8 = menuTextState->f0[gameDisplayState->f4];
+    menuTextState->f1C = menuTextState->f14[gameDisplayState->f4];
+    ClearOTagR(menuTextState->f1C, 1);
+    addPrim(ot, menuTextState->f1C);
 }
 
 s32 appendMenuTextGlyph(u8 ch)
@@ -974,19 +974,19 @@ s32 appendMenuTextGlyph(u8 ch)
     s16 u;
     u8 v;
 
-    idx = ch - D_800DDA58->f3A;
-    row = idx / D_800DDA58->f2C;
-    col = idx % D_800DDA58->f2C;
-    u = col * D_800DDA58->f38 + D_800DDA58->f30 % 64 * 4;
-    v = row * D_800DDA58->f39;
-    v += D_800DDA58->f32 % 256;
-    setUVWH(D_800DDA58->f8, u, v, D_800DDA58->f38 - 1, D_800DDA58->f39 - 1);
-    setSemiTrans(D_800DDA58->f8, D_800DDA58->f40);
-    D_800DDA58->f8->r0 = D_800DDA58->red;
-    D_800DDA58->f8->g0 = D_800DDA58->green;
-    D_800DDA58->f8->b0 = D_800DDA58->blue;
+    idx = ch - menuTextState->f3A;
+    row = idx / menuTextState->f2C;
+    col = idx % menuTextState->f2C;
+    u = col * menuTextState->f38 + menuTextState->f30 % 64 * 4;
+    v = row * menuTextState->f39;
+    v += menuTextState->f32 % 256;
+    setUVWH(menuTextState->f8, u, v, menuTextState->f38 - 1, menuTextState->f39 - 1);
+    setSemiTrans(menuTextState->f8, menuTextState->f40);
+    menuTextState->f8->r0 = menuTextState->red;
+    menuTextState->f8->g0 = menuTextState->green;
+    menuTextState->f8->b0 = menuTextState->blue;
     {
-        Unk800DDA58 *t = D_800DDA58;
+        MenuTextState *t = menuTextState;
 
         t->f8->tpage = getTPage(0, t->f41, t->f30, t->f32);
         t->f8->clut = t->f2A;
@@ -1007,7 +1007,7 @@ s32 appendMenuTextGlyph(u8 ch)
         }
     }
     {
-        Unk800DDA58 *t = D_800DDA58;
+        MenuTextState *t = menuTextState;
 
         addPrim(t->f1C, t->f8);
         if (t->f3B) {
@@ -1016,22 +1016,22 @@ s32 appendMenuTextGlyph(u8 ch)
             t->f20 += t->f38;
         }
     }
-    D_800DDA58->f8++;
+    menuTextState->f8++;
     /* no value on this path: retail sets v0 only for the clipped glyph, and the caller reads neither */
 }
 
-void func_800D8980(u8 *str)
+void drawMenuTextBuffer(u8 *str)
 {
     s32 i;
 
-    for (i = 0; i < D_800DDA58->f10; i++) {
+    for (i = 0; i < menuTextState->f10; i++) {
         if (str[i] == 10) {
-            D_800DDA58->f20 = D_800DDA58->f24;
-            D_800DDA58->f22 += D_800DDA58->f39 * D_800DDA58->f2E;
+            menuTextState->f20 = menuTextState->f24;
+            menuTextState->f22 += menuTextState->f39 * menuTextState->f2E;
         } else if (str[i] == 9) {
-            D_800DDA58->f20 = D_800DDA58->f24;
+            menuTextState->f20 = menuTextState->f24;
         } else if (str[i] == 32) {
-            Unk800DDA58 *t = D_800DDA58;
+            MenuTextState *t = menuTextState;
             s32 w;
 
             if (t->f3B) {
@@ -1047,16 +1047,16 @@ void func_800D8980(u8 *str)
     }
 }
 
-void func_800D8AA0(__builtin_va_alist)
+void printMenuText(__builtin_va_alist)
     char *__builtin_va_alist;
 {
     char buf[512];
 
-    D_800DDA58->f10 = func_8002877C(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
-    func_800D8980(buf);
+    menuTextState->f10 = func_8002877C(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
+    drawMenuTextBuffer(buf);
 }
 
-s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
+s32 readMenuFileIntoArena(char *arg0, char *arg1, s32 arg2, s32 *arg3)
 {
     char buf[0x50];
     char *p;
@@ -1103,7 +1103,7 @@ void uploadMenuTimList(int *list)
     setResidentArenaCursor(scratch);
 }
 
-void func_800D8CEC(s32 arg)
+void uploadTitleMenuTim(s32 arg)
 {
     s32 r;
 
@@ -1121,7 +1121,7 @@ void func_800D8CEC(s32 arg)
     setResidentArenaCursor(r);
 }
 
-void func_800D8D64(void *a0, short a1, short a2, short a3, short a4)
+void uploadTitleMenuTimAt(void *a0, short a1, short a2, short a3, short a4)
 {
     int x;
 
@@ -1169,7 +1169,7 @@ void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
     setResidentArenaCursor(scratch);
 }
 
-void func_800D8F34(void) {
+void titleMenuCallbackNoOp(void) {
 }
 
 typedef struct {
@@ -1190,7 +1190,7 @@ DR_MODE *appendMenuDrawMode(DrawModeArgs *src, DR_MODE *buf, u_long *ot)
     return buf;
 }
 
-void *func_800D9024(LineQ *q, void *p, u_long *ot)
+void *emitTitleMenuLine(LineQ *q, void *p, u_long *ot)
 {
     LINE_F2 *l;
 
@@ -1209,17 +1209,17 @@ void *func_800D9024(LineQ *q, void *p, u_long *ot)
     return p;
 }
 
-void *func_800D90E8(LineQ *q, void *p, u_long *ot)
+void *emitTitleMenuLinePair(LineQ *q, void *p, u_long *ot)
 {
     void *r;
 
-    r = func_800D9024(q, p, ot);
+    r = emitTitleMenuLine(q, p, ot);
     q->y0 = (u16)q->y0 + 1;
     q->y1 = (u16)q->y1 + 1;
-    return func_800D9024(q, r, ot);
+    return emitTitleMenuLine(q, r, ot);
 }
 
-u8 *func_800D9140(u8 *src, u8 *dest, u32 *arg)
+u8 *emitTitleMenuThreePointLine(u8 *src, u8 *dest, u32 *arg)
 {
     u8 *p;
     u32 v;
@@ -1252,18 +1252,18 @@ u8 *func_800D9140(u8 *src, u8 *dest, u32 *arg)
     return dest;
 }
 
-u8 *func_800D9230(s16 *src, u8 *dest, u32 *ot)
+u8 *emitTitleMenuThreePointLinePair(s16 *src, u8 *dest, u32 *ot)
 {
     u8 *next;
 
-    next = func_800D9140((u8 *)src, dest, ot);
+    next = emitTitleMenuThreePointLine((u8 *)src, dest, ot);
     src[1]++;
     src[3]++;
     src[5]++;
-    return func_800D9140((u8 *)src, next, ot);
+    return emitTitleMenuThreePointLine((u8 *)src, next, ot);
 }
 
-LINE_F4 *func_800D9294(Quad *q, LINE_F4 *p, u_long *ot)
+LINE_F4 *emitTitleMenuFourPointLine(Quad *q, LINE_F4 *p, u_long *ot)
 {
     LINE_F4 *line = p;
     p++;
@@ -1284,15 +1284,15 @@ LINE_F4 *func_800D9294(Quad *q, LINE_F4 *p, u_long *ot)
     return p;
 }
 
-LINE_F4 *func_800D939C(Quad *q, LINE_F4 *p, u_long *ot)
+LINE_F4 *emitTitleMenuFourPointLinePair(Quad *q, LINE_F4 *p, u_long *ot)
 {
     LINE_F4 *next;
 
-    next = func_800D9294(q, p, ot);
+    next = emitTitleMenuFourPointLine(q, p, ot);
     q->y0++;
     q->y1++;
     q->y2++;
-    return func_800D9294(q, next, ot);
+    return emitTitleMenuFourPointLine(q, next, ot);
 }
 
 TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot)
@@ -1312,7 +1312,7 @@ TILE *drawMenuBox(MenuBox *q, TILE *p, u_long *ot)
     return p;
 }
 
-POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot)
+POLY_G4 *emitTitleMenuGouraudQuad(GQuad *q, POLY_G4 *p, u_long *ot)
 {
     POLY_G4 *poly = p;
     p++;
@@ -1342,7 +1342,7 @@ POLY_G4 *func_800D94C4(GQuad *q, POLY_G4 *p, u_long *ot)
     return p;
 }
 
-POLY_G3 *func_800D9624(GQuad *q, POLY_G3 *p, u_long *ot)
+POLY_G3 *emitTitleMenuGouraudTriangle(GQuad *q, POLY_G3 *p, u_long *ot)
 {
     POLY_G3 *poly = p;
     p++;
@@ -1367,7 +1367,7 @@ POLY_G3 *func_800D9624(GQuad *q, POLY_G3 *p, u_long *ot)
     return p;
 }
 
-POLY_FT4 *func_800D9748(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
+POLY_FT4 *emitTitleMenuTexturedQuad(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
 {
     POLY_FT4 *poly = p;
     p++;
@@ -1398,7 +1398,7 @@ POLY_FT4 *func_800D9748(UnkD9748 *q, POLY_FT4 *p, u_long *ot)
     return p;
 }
 
-/* The textured quad of func_800D9748 as this function fills it: the size as two halfwords. */
+/* The textured quad of emitTitleMenuTexturedQuad as this function fills it: the size as two halfwords. */
 typedef struct {
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
     u8 r, g, b, semi;
@@ -1414,7 +1414,7 @@ typedef struct {
 #define TURN_X(a, px, py) ((rcos(a) * (px) / 4096 + rsin(a) * (py) / 4096) / 2)
 #define TURN_Y(a, px, py) (-rsin(a) * (px) / 4096 + rcos(a) * (py) / 4096)
 
-POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
+POLY_FT4 *queueCounterRotatingTitleMenuQuads(s16 x, s16 y, s32 angle, POLY_FT4 *p)
 {
     Quad800D9A08 q;
     u_long *ot;
@@ -1439,7 +1439,7 @@ POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
     q.y2 = y + TURN_Y(angle, -7, 7);
     q.x3 = x + TURN_X(angle, 7, 7);
     q.y3 = y + TURN_Y(angle, 7, 7);
-    p = func_800D9748((UnkD9748 *)&q, p, ot);
+    p = emitTitleMenuTexturedQuad((UnkD9748 *)&q, p, ot);
     q.u = 0x2E2;
     q.v = 0xA4;
     q.w = 13;
@@ -1452,16 +1452,15 @@ POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
     q.y2 = y + TURN_Y(-angle, -13, 13);
     q.x3 = x + TURN_X(-angle, 13, 13);
     q.y3 = y + TURN_Y(-angle, 13, 13);
-    return func_800D9748((UnkD9748 *)&q, p, ot);
+    return emitTitleMenuTexturedQuad((UnkD9748 *)&q, p, ot);
 }
 
 const RECT menuCaptureRect = {0, 0, 320, 480};
 
-INCLUDE_RODATA("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", D_800CC594);
+const char menuDumpNameFormat[] = "sim:\\usr\\src\\t_dp%4d.tim";
 
-extern char D_800CC594[];
 
-void func_800DA0E0(void *a0)
+void writeTitleMenuTimCapture(void *a0)
 {
     RECT buf;
     char buf2[0x50];
@@ -1476,7 +1475,7 @@ void func_800DA0E0(void *a0)
     p[4] = 0x1E00140;
     buf.y = 0;
     StoreImage2(&buf, (u_long *)0x80200014);
-    func_8002877C(buf2, D_800CC594, a0);
+    func_8002877C(buf2, menuDumpNameFormat, a0);
     handle = open(buf2, 0x202);
     write(handle, (int *)0x80200000, 0x4B014);
     close(handle);
@@ -1553,7 +1552,7 @@ short *menuChannelSamples(int channel)
     return result;
 }
 
-int func_800DA340(void)
+int measureTitleMenuCdLevel(void)
 {
     int sum0;
     int sum1;
@@ -1576,7 +1575,7 @@ int func_800DA340(void)
     return (short)((sum0 + sum1) / 2);
 }
 
-void func_800DA418(s32 arg0)
+void initMenuHistory(s32 arg0)
 {
     int i;
 
@@ -1584,10 +1583,10 @@ void func_800DA418(s32 arg0)
     *(s32 *)(D_800DDA68 + 8) = (s32)relocateOffsetList((char *)arg0);
     for (i = 0; i < 8; i++)
         D_800DDA68[i] = 0;
-    func_800DA484(i);
+    menuHistoryNoOp(i);
 }
 
-void func_800DA484(int arg0)
+void menuHistoryNoOp(int arg0)
 {
     int i = 5;
 
@@ -1607,7 +1606,7 @@ void pushMenuHistoryCode(int c)
     } while (i >= 0);
 
     p[0] = c;
-    func_800DA484(c);
+    menuHistoryNoOp(c);
 }
 
 int getMenuDiscCheckResult(void)
@@ -1699,14 +1698,14 @@ int resumeMenuDiscCheck(void)
 
 u_long *getMenuOrderingTable(void)
 {
-    return D_800DD9DC->f10;
+    return menuDrawContext->f10;
 }
 
 void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
 {
-    Unk800DD9DC *p;
+    MenuDrawContext *p;
     if ((unsigned)id < 32) {
-        p = D_800DD9DC;
+        p = menuDrawContext;
         p->f20[id].fA = a;
         p->f20[id].f4 = x;
         p->f20[id].f6 = y;
@@ -1721,7 +1720,7 @@ void resetMenuSlot(int a0)
 
 void reverseMenuSlot(int id)
 {
-    Unk800DD9DC *d = D_800DD9DC;
+    MenuDrawContext *d = menuDrawContext;
     int off = id * sizeof(*d->f20);
     Unk800DD9DC_20 *p = (void *)(off + (unsigned)d->f20);
 
@@ -1730,35 +1729,35 @@ void reverseMenuSlot(int id)
 
 s16 getMenuSlotMode(int idx)
 {
-    Unk800DD9DC *d = D_800DD9DC;
+    MenuDrawContext *d = menuDrawContext;
     return d->f20[idx].fA;
 }
 
 void setMenuPageMask(s32 arg0) {
-    D_800DD9DC->f1C = arg0;
+    menuDrawContext->f1C = arg0;
 }
 
 void setMenuTransition(s32 idx, s32 a1, s32 a2, s32 a3)
 {
     if ((u32)idx < 0x10) {
-        D_800DD9DC->f48[idx] = a1;
+        menuDrawContext->f48[idx] = a1;
         if (a3 >= 0) {
-            D_800DD9DC->f44[idx] = a3;
+            menuDrawContext->f44[idx] = a3;
         }
         if (a2 >= 0) {
-            D_800DD9DC->f40[idx] = a2;
+            menuDrawContext->f40[idx] = a2;
         }
     }
 }
 
 s32 getMenuTransitionPhase(int idx)
 {
-    return D_800DD9DC->f48[idx];
+    return menuDrawContext->f48[idx];
 }
 
 int getMenuTransitionTick(int i)
 {
-    return D_800DD9DC->f40[i];
+    return menuDrawContext->f40[i];
 }
 
 void stepMenuTransitions(void)
@@ -1766,17 +1765,17 @@ void stepMenuTransitions(void)
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (D_800DD9DC->f48[i] == 1) {
-            if (D_800DD9DC->f40[i] < D_800DD9DC->f44[i])
-                D_800DD9DC->f40[i]++;
+        if (menuDrawContext->f48[i] == 1) {
+            if (menuDrawContext->f40[i] < menuDrawContext->f44[i])
+                menuDrawContext->f40[i]++;
             else
-                D_800DD9DC->f48[i] = 2;
+                menuDrawContext->f48[i] = 2;
         }
-        if (D_800DD9DC->f48[i] == 3) {
-            if (D_800DD9DC->f40[i] > 0)
-                D_800DD9DC->f40[i]--;
+        if (menuDrawContext->f48[i] == 3) {
+            if (menuDrawContext->f40[i] > 0)
+                menuDrawContext->f40[i]--;
             else
-                D_800DD9DC->f48[i] = 0;
+                menuDrawContext->f48[i] = 0;
         }
     }
 }
@@ -1785,7 +1784,7 @@ void setMenuScriptCondition(s32 index, s32 value)
 {
     if ((u32)index < 0x40)
     {
-        D_800DD9DC->f4C[index] = value;
+        menuDrawContext->f4C[index] = value;
     }
 }
 
@@ -1801,11 +1800,11 @@ s32 expandMenuRectInTwoStages(void)
     RECT *d;
     s32 mode;
 
-    t = D_800DD9DC->f40[D_800DD9DC->f2C->fC];
-    ((RectWords *)&r)->xy = D_800DD9DC->f2C->f4 | (D_800DD9DC->f2C->f6 << 16);
-    ((RectWords *)&r)->wh = D_800DD9DC->f2C->f8;
+    t = menuDrawContext->f40[menuDrawContext->f2C->fC];
+    ((RectWords *)&r)->xy = menuDrawContext->f2C->f4 | (menuDrawContext->f2C->f6 << 16);
+    ((RectWords *)&r)->wh = menuDrawContext->f2C->f8;
     d = D_800DD9D8;
-    mode = D_800DD9DC->f48[D_800DD9DC->f2C->fC];
+    mode = menuDrawContext->f48[menuDrawContext->f2C->fC];
     if (mode == 0) {
         return 0;
     }
@@ -1816,8 +1815,8 @@ s32 expandMenuRectInTwoStages(void)
         return 0;
     }
     if (t < r.y) {
-        d->x = D_800DD9DC->f2C->f0 + (d->x - D_800DD9DC->f2C->f0) * (t - r.x) / (r.y - r.x);
-        d->y = D_800DD9DC->f2C->f2 + (d->y - D_800DD9DC->f2C->f2) / abs(d->y - D_800DD9DC->f2C->f2);
+        d->x = menuDrawContext->f2C->f0 + (d->x - menuDrawContext->f2C->f0) * (t - r.x) / (r.y - r.x);
+        d->y = menuDrawContext->f2C->f2 + (d->y - menuDrawContext->f2C->f2) / abs(d->y - menuDrawContext->f2C->f2);
         d->w = d->w * (t - r.x) / (r.y - r.x);
         d->h = 2;
         return 1;
@@ -1825,14 +1824,14 @@ s32 expandMenuRectInTwoStages(void)
     if (t >= r.w) {
         return 1;
     }
-    d->y = D_800DD9DC->f2C->f2 + (d->y - D_800DD9DC->f2C->f2) * (t - r.y) / (r.w - r.y);
+    d->y = menuDrawContext->f2C->f2 + (d->y - menuDrawContext->f2C->f2) * (t - r.y) / (r.w - r.y);
     d->h = d->h * (t - r.y) / (r.w - r.y);
     return 1;
 }
 
 int isMenuTransitionFullyOpen(void)
 {
-    return D_800DD9DC->f48[D_800DD9DC->f2C->fC] == 2;
+    return menuDrawContext->f48[menuDrawContext->f2C->fC] == 2;
 }
 
 s32 expandMenuRectHorizontally(void)
@@ -1842,11 +1841,11 @@ s32 expandMenuRectHorizontally(void)
     RECT *d;
     s32 mode;
 
-    t = D_800DD9DC->f40[D_800DD9DC->f2C->fC];
-    ((RectWords *)&r)->xy = D_800DD9DC->f2C->f4 | (D_800DD9DC->f2C->f6 << 16);
-    ((RectWords *)&r)->wh = D_800DD9DC->f2C->f8;
+    t = menuDrawContext->f40[menuDrawContext->f2C->fC];
+    ((RectWords *)&r)->xy = menuDrawContext->f2C->f4 | (menuDrawContext->f2C->f6 << 16);
+    ((RectWords *)&r)->wh = menuDrawContext->f2C->f8;
     d = D_800DD9D8;
-    mode = D_800DD9DC->f48[D_800DD9DC->f2C->fC];
+    mode = menuDrawContext->f48[menuDrawContext->f2C->fC];
     if (mode == 0) {
         return 0;
     }
@@ -1859,7 +1858,7 @@ s32 expandMenuRectHorizontally(void)
     if (t >= r.y) {
         return 1;
     }
-    d->x = D_800DD9DC->f2C->f0 + (d->x - D_800DD9DC->f2C->f0) * (t - r.x) / (r.y - r.x);
+    d->x = menuDrawContext->f2C->f0 + (d->x - menuDrawContext->f2C->f0) * (t - r.x) / (r.y - r.x);
     d->w = d->w * (t - r.x) / (r.y - r.x);
     return 1;
 }
@@ -1870,14 +1869,14 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     TILE *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
+    if (r->fC != 0 && r->fE != menuDrawContext->f4C[r->fC]) {
         return command;
     }
-    p = (TILE *)D_800DD9DC->f4;
-    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    p = (TILE *)menuDrawContext->f4;
+    menuDrawContext->f4 = (DR_MODE *)(p + 1);
     ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
         return command;
     }
     ((RectWords *)&p->x0)->xy = ((D_800DD9D8->x + o->f4) & 0xFFFF) | ((D_800DD9D8->y + o->f6) << 16);
@@ -1887,8 +1886,8 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setTile(p);
     setSemiTrans(p, r->semi);
-    p->tag = ot[D_800DD9DC->f2C->fE] | 0x03000000;
-    ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->f2C->fE] | 0x03000000;
+    ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -1898,12 +1897,12 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     SPRT *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
+    if (r->fC != 0 && r->fE != menuDrawContext->f4C[r->fC]) {
         return command;
     }
-    p = (SPRT *)D_800DD9DC->f4;
-    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
-    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0) {
+    p = (SPRT *)menuDrawContext->f4;
+    menuDrawContext->f4 = (DR_MODE *)(p + 1);
+    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
         return command;
     }
     ((RectWords *)&p->x0)->xy = ((r->x + o->f4) & 0xFFFF) | ((r->y + o->f6) << 16);
@@ -1914,21 +1913,21 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setSprt(p);
     setSemiTrans(p, r->semi);
-    p->tag = ot[D_800DD9DC->f2C->fE] | 0x04000000;
-    ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->f2C->fE] | 0x04000000;
+    ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
     return command;
 }
 
 void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    DR_MODE *p = D_800DD9DC->f4;
+    DR_MODE *p = menuDrawContext->f4;
     UnkDB254 *r;
 
-    D_800DD9DC->f4 = p + 1;
+    menuDrawContext->f4 = p + 1;
     r = command;
     command = r + 1;
     SetDrawMode(p, 0, 0, getTPage(0, r->abr, r->x, r->y), 0);
-    addPrim(&ot[D_800DD9DC->f2C->fE], p);
+    addPrim(&ot[menuDrawContext->f2C->fE], p);
     return command;
 }
 
@@ -1956,10 +1955,10 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
     s16 u, v, w, h;
 
     command = r + 1;
-    if (r->flag != 0 && r->value != D_800DD9DC->f4C[r->flag])
+    if (r->flag != 0 && r->value != menuDrawContext->f4C[r->flag])
         return command;
-    p = (POLY_FT4 *)D_800DD9DC->f4;
-    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    p = (POLY_FT4 *)menuDrawContext->f4;
+    menuDrawContext->f4 = (DR_MODE *)(p + 1);
     /* Retail tests the opaque sentinel separately for both fields. */
     abr = 0;
     semi = 0;
@@ -1969,7 +1968,7 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
         abr = r->abr;
     ((RectWords *)D_800DD9D8)->xy = (u16)r->x | ((u32)r->y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->width | ((u32)r->height << 16);
-    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0)
+    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0)
         return command;
     scale = r->depth == 0 ? 4 : 2;
     if (r->width < 0)
@@ -2006,8 +2005,8 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
     *(s32 *)&p->x2 = ((u32)(D_800DD9D8->y + o->f6 + D_800DD9D8->h) << 16) | ((D_800DD9D8->x + o->f4) & 0xFFFF);
     *(s32 *)&p->x3 = ((u32)(D_800DD9D8->y + o->f6 + D_800DD9D8->h) << 16) | ((D_800DD9D8->x + o->f4 + D_800DD9D8->w) & 0xFFFF);
 
-    p->tag = ot[D_800DD9DC->f2C->fE] | 0x09000000;
-    ot[D_800DD9DC->f2C->fE] = (u32)p << 8 >> 8;
+    p->tag = ot[menuDrawContext->f2C->fE] | 0x09000000;
+    ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
     return command;
 }
 
@@ -2020,9 +2019,9 @@ typedef struct {
 void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
     RECT r;
-    DR_AREA *p = (DR_AREA *)D_800DD9DC->f4;
+    DR_AREA *p = (DR_AREA *)menuDrawContext->f4;
     AreaCommand *a = (AreaCommand *)((char *)command + 4);
-    D_800DD9DC->f4++;
+    menuDrawContext->f4++;
     command = a + 1;
     r.x = a->rect.x;
     r.y = a->rect.y;
@@ -2033,9 +2032,9 @@ void *appendMenuDrawArea(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return command;
 }
 
-void *func_800DB910(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *setMenuDrawState(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
-    D_800DD9DC->f2C = command;
+    menuDrawContext->f2C = command;
     return (char *)command + 0x10;
 }
 
@@ -2045,14 +2044,14 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     LINE_F2 *p;
 
     command = r + 1;
-    if (r->fC != 0 && r->fE != D_800DD9DC->f4C[r->fC]) {
+    if (r->fC != 0 && r->fE != menuDrawContext->f4C[r->fC]) {
         return command;
     }
-    p = (LINE_F2 *)D_800DD9DC->f4;
-    D_800DD9DC->f4 = (DR_MODE *)(p + 1);
+    p = (LINE_F2 *)menuDrawContext->f4;
+    menuDrawContext->f4 = (DR_MODE *)(p + 1);
     ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0) {
+    if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
         return command;
     }
     p->x0 = D_800DD9D8->x + o->f4;
@@ -2064,11 +2063,11 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     p->b0 = r->b;
     setLineF2(p);
     setSemiTrans(p, r->semi);
-    addPrim(&ot[D_800DD9DC->f2C->fE], p);
+    addPrim(&ot[menuDrawContext->f2C->fE], p);
     return command;
 }
 
-void func_800DBB30(void)
+void drawScreenPositionGradients(void)
 {
     MenuGradient gradient;
 
@@ -2081,31 +2080,31 @@ void func_800DBB30(void)
     gradient.quad.r1 = 0; gradient.quad.g1 = 0; gradient.quad.b1 = 0;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0; gradient.quad.b3 = 0;
-    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
     gradient.quad.x0 = 0x66; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x6B; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x66; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x6B; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0;
-    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
     gradient.quad.x0 = 0x71; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x76; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x71; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x76; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0; gradient.quad.g2 = 0; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0; gradient.quad.g3 = 0; gradient.quad.b3 = 0xFF;
-    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
     gradient.quad.x0 = 0x81; gradient.quad.y0 = 0xD5;
     gradient.quad.x1 = 0x86; gradient.quad.y1 = 0xD5;
     gradient.quad.x2 = 0x81; gradient.quad.y2 = 0x17D;
     gradient.quad.x3 = 0x86; gradient.quad.y3 = 0x17D;
     gradient.quad.r2 = 0xFF; gradient.quad.g2 = 0xFF; gradient.quad.b2 = 0xFF;
     gradient.quad.r3 = 0xFF; gradient.quad.g3 = 0xFF; gradient.quad.b3 = 0xFF;
-    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, D_800DD9DC->f10);
+    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, menuDrawContext->f10);
 }
 
-void func_800DBD20(s16 x, s16 y, s32 arg2)
+void drawAccountName(s16 x, s16 y, s32 arg2)
 {
     LineQ q;
     s16 sx;
@@ -2117,8 +2116,8 @@ void func_800DBD20(s16 x, s16 y, s32 arg2)
     setMenuTextRevealTick(getMenuTransitionTick(0xF));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(x, y);
-    func_800D8AA0(getAccountDisplayName(arg2));
-    if (D_800DD9DC->f54 & 4) {
+    printMenuText(getAccountDisplayName(arg2));
+    if (menuDrawContext->f54 & 4) {
         q.semi = 0;
         q.r = 0x28;
         q.g = 0x28;
@@ -2128,40 +2127,40 @@ void func_800DBD20(s16 x, s16 y, s32 arg2)
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy;
-        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
         q.x0 = sx;
         q.y0 = sy + 9;
         q.x1 = sx + 8;
         q.y1 = sy + 9;
-        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
         q.x0 = sx;
         q.y0 = sy + 0x12;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
         q.x0 = sx;
         q.y0 = sy;
         q.x1 = sx;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
         q.x0 = sx + 4;
         q.y0 = sy;
         q.x1 = sx + 4;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
         q.x0 = sx + 8;
         q.y0 = sy;
         q.x1 = sx + 8;
         q.y1 = sy + 0x12;
-        titleMenuState->f8 = func_800D90E8(&q, titleMenuState->f8, D_800DD9DC->f10);
+        titleMenuState->f8 = emitTitleMenuLinePair(&q, titleMenuState->f8, menuDrawContext->f10);
     }
 }
 
-void func_800DBF6C(s32 a0, s32 a1, s32 a2, s32 a3)
+void setAccountNameDisplay(s32 a0, s32 a1, s32 a2, s32 a3)
 {
-    Unk800DD9DC *p;
+    MenuDrawContext *p;
 
-    p = D_800DD9DC;
+    p = menuDrawContext;
     p->f50 = a0;
     p->f52 = a1;
     if (a2 == 1) {
@@ -2170,32 +2169,32 @@ void func_800DBF6C(s32 a0, s32 a1, s32 a2, s32 a3)
         p->f54 &= ~1;
     }
     if (a3 == 1) {
-        Unk800DD9DC *q;
-        q = D_800DD9DC;
+        MenuDrawContext *q;
+        q = menuDrawContext;
         q->f54 |= 4;
     } else {
-        Unk800DD9DC *r;
-        r = D_800DD9DC;
+        MenuDrawContext *r;
+        r = menuDrawContext;
         r->f54 &= ~4;
     }
 }
 
-void func_800DBFE4(void)
+void drawWorkingAccountNameIfVisible(void)
 {
-    Unk800DD9DC *d = D_800DD9DC;
+    MenuDrawContext *d = menuDrawContext;
     if (d->f54 & 1) {
-        func_800DBD20(d->f50, d->f52, 0);
+        drawAccountName(d->f50, d->f52, 0);
     }
 }
 
-void func_800DC028(s32 mode)
+void setAccountListMode(s32 mode)
 {
     if (mode == 2) {
-        D_800DD9DC->f54 |= 0xA;
+        menuDrawContext->f54 |= 0xA;
     } else if (mode == 1) {
-        D_800DD9DC->f54 = (D_800DD9DC->f54 | 2) & -9;
+        menuDrawContext->f54 = (menuDrawContext->f54 | 2) & -9;
     } else {
-        D_800DD9DC->f54 &= -11;
+        menuDrawContext->f54 &= -11;
     }
 }
 
@@ -2209,7 +2208,7 @@ void drawAccountList(s32 arg0, s32 arg1)
     if (arg1 == 1) {
         mask &= ~(1 << titleMenuState->accountSlot);
     }
-    if (D_800DD9DC->f54 & 2) {
+    if (menuDrawContext->f54 & 2) {
         if (arg0 == 0) {
             selectMenuFont(4);
             setMenuTextReveal(1, 1, 1);
@@ -2218,26 +2217,26 @@ void drawAccountList(s32 arg0, s32 arg1)
             setMenuTextOrigin(0x6A, 0x96);
             if (mask & 1) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(getAccountDisplayName(1));
+                printMenuText(getAccountDisplayName(1));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                func_800D8AA0("empty");
+                printMenuText("empty");
             }
             setMenuTextOrigin(0x6A, 0xCC);
             if ((mask >> 1) & 1) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(getAccountDisplayName(2));
+                printMenuText(getAccountDisplayName(2));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                func_800D8AA0("empty");
+                printMenuText("empty");
             }
             setMenuTextOrigin(0x6A, 0x101);
             if ((mask >> 2) & 1) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(getAccountDisplayName(3));
+                printMenuText(getAccountDisplayName(3));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                func_800D8AA0("empty");
+                printMenuText("empty");
             }
         }
         if (arg0 == 1) {
@@ -2245,7 +2244,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             setMenuTextBlendMode(2);
             setMenuTextReveal(1, 1, 1);
             setMenuTextRevealTick(1);
-            if (D_800DD9DC->f54 & 8) {
+            if (menuDrawContext->f54 & 8) {
                 setMenuTextOrigin(0x51, 0xBD);
             } else {
                 setMenuTextOrigin(0x6A, 0xBD);
@@ -2254,13 +2253,13 @@ void drawAccountList(s32 arg0, s32 arg1)
             if (arg0) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(2, 0);
-                func_800D8AA0(getAccountDisplayName(1));
+                printMenuText(getAccountDisplayName(1));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(2, 1);
-                func_800D8AA0("empty");
+                printMenuText("empty");
             }
-            if (D_800DD9DC->f54 & 8) {
+            if (menuDrawContext->f54 & 8) {
                 setMenuTextOrigin(0x51, 0xF2);
             } else {
                 setMenuTextOrigin(0x6A, 0xF2);
@@ -2268,12 +2267,12 @@ void drawAccountList(s32 arg0, s32 arg1)
             arg0 = (mask >> 1) & 1;
             if (arg0) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(getAccountDisplayName(2));
+                printMenuText(getAccountDisplayName(2));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
-                func_800D8AA0("empty");
+                printMenuText("empty");
             }
-            if (D_800DD9DC->f54 & 8) {
+            if (menuDrawContext->f54 & 8) {
                 setMenuTextOrigin(0x51, 0x125);
             } else {
                 setMenuTextOrigin(0x6A, 0x125);
@@ -2282,11 +2281,11 @@ void drawAccountList(s32 arg0, s32 arg1)
             if (arg0) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(4, 0);
-                func_800D8AA0(getAccountDisplayName(3));
+                printMenuText(getAccountDisplayName(3));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(4, 1);
-                func_800D8AA0("empty");
+                printMenuText("empty");
             }
         }
     }
@@ -2295,10 +2294,10 @@ void drawAccountList(s32 arg0, s32 arg1)
 void func_800DC424(void) {
 }
 
-void func_800DC42C(void) {
+void menuPageNoOp(void) {
 }
 
-void func_800DC434(void)
+void drawIntroMenuOptions(void)
 {
     s32 b;
     s32 a;
@@ -2321,24 +2320,24 @@ done:
     setMenuTextRevealTick(getMenuTransitionTick(3));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(0x6A, 0x96);
-    func_800D8AA0("New Account");
+    printMenuText("New Account");
     setMenuTextOrigin(0x6A, 0xCC);
     if (a) {
-        func_800D8AA0("Download");
+        printMenuText("Download");
     } else {
         setMenuTextBlendMode(1);
         setMenuTextColor(8, 0x30, 0x28);
-        func_800D8AA0("Download");
+        printMenuText("Download");
         setMenuTextBlendMode(2);
         setMenuTextColor(0x80, 0x80, 0x80);
     }
     setMenuTextOrigin(0x6A, 0x101);
     if (b) {
-        func_800D8AA0("re-Open");
+        printMenuText("re-Open");
     } else {
         setMenuTextBlendMode(1);
         setMenuTextColor(8, 0x30, 0x28);
-        func_800D8AA0("re-Open");
+        printMenuText("re-Open");
         setMenuTextBlendMode(2);
         setMenuTextColor(0x80, 0x80, 0x80);
     }
@@ -2347,7 +2346,7 @@ done:
     setMenuTextColor(0x80, 0x80, 0x80);
 }
 
-void func_800DC5E4(void) {
+void menuPage10NoOp(void) {
 }
 
 void drawKeyboardPage(void)
@@ -2362,26 +2361,26 @@ void drawKeyboardPage(void)
     setMenuTextColor(0x80, 0x80, 0x80);
     for (i = 0; i < 50; i++) {
         setMenuTextOrigin(key[i].x, key[i].y);
-        func_800D8AA0(key[i].label);
+        printMenuText(key[i].label);
     }
 }
 
-void func_800DC694(void) {
+void menuPage12NoOp(void) {
 }
 
-void func_800DC69C(void) {
+void menuPage13NoOp(void) {
 }
 
-void func_800DC6A4(void) {
+void menuPage14NoOp(void) {
 }
 
-void func_800DC6AC(void) {
+void menuPage17NoOp(void) {
 }
 
-void func_800DC6B4(void) {
+void menuPage18NoOp(void) {
 }
 
-void func_800DC6BC(void) {
+void menuPage19NoOp(void) {
 }
 
 void drawMenuPage(int idx)
@@ -2389,11 +2388,11 @@ void drawMenuPage(int idx)
     s32 *p;
     u_long *s2;
 
-    p = D_800DD9DC->f24[idx];
-    s2 = D_800DD9DC->f10;
+    p = menuDrawContext->f24[idx];
+    s2 = menuDrawContext->f10;
     while (*p != -1) {
         if ((u32)*p < 7) {
-            p = menuCommandHandlers[*p](p + 1, s2, &D_800DD9DC->f20[idx]);
+            p = menuCommandHandlers[*p](p + 1, s2, &menuDrawContext->f20[idx]);
         }
     }
     menuPageCallbacks[idx]();
@@ -2401,44 +2400,44 @@ void drawMenuPage(int idx)
 
 INCLUDE_ASM("asm/jpn1/ovl1/nonmatchings/game_800D5F6C", func_800DC7AC);
 
-void func_800DC810(void)
+void initMenuDrawContext(void)
 {
     s32 i;
 
-    D_800DD9DC = (Unk800DD9DC *)allocResidentBytes(sizeof(Unk800DD9DC));
-    D_800DD9DC->f20 = (Unk800DD9DC_20 *)allocResidentBytes(0x20 * sizeof(Unk800DD9DC_20));
-    D_800DD9DC->f24 = allocResidentBytes(0x80);
+    menuDrawContext = (MenuDrawContext *)allocResidentBytes(sizeof(MenuDrawContext));
+    menuDrawContext->f20 = (Unk800DD9DC_20 *)allocResidentBytes(0x20 * sizeof(Unk800DD9DC_20));
+    menuDrawContext->f24 = allocResidentBytes(0x80);
     for (i = 0; i < 0x20; i++) {
-        D_800DD9DC->f20[i].f0 = 0;
-        D_800DD9DC->f20[i].f2 = 0;
+        menuDrawContext->f20[i].f0 = 0;
+        menuDrawContext->f20[i].f2 = 0;
     }
     for (i = 0; i < 2; i++) {
-        D_800DD9DC->f14[i] = (void *)allocResidentBytes(0x40);
-        D_800DD9DC->f8[i] = (void *)allocResidentBytes(0x8000);
+        menuDrawContext->f14[i] = (void *)allocResidentBytes(0x40);
+        menuDrawContext->f8[i] = (void *)allocResidentBytes(0x8000);
     }
-    D_800DD9DC->f30.f0 = 0;
-    D_800DD9DC->f30.f2 = 0;
-    D_800DD9DC->f30.f4 = 0;
-    D_800DD9DC->f30.f6 = 0;
-    D_800DD9DC->f30.f8 = 0;
-    D_800DD9DC->f30.fA = 0;
-    D_800DD9DC->f30.fC = 0;
-    D_800DD9DC->f30.fE = 1;
-    D_800DD9DC->f2C = &D_800DD9DC->f30;
-    D_800DD9DC->f40 = (s16 *)allocResidentBytes(0x20);
-    D_800DD9DC->f48 = (s16 *)allocResidentBytes(0x20);
-    D_800DD9DC->f44 = (s16 *)allocResidentBytes(0x20);
+    menuDrawContext->f30.f0 = 0;
+    menuDrawContext->f30.f2 = 0;
+    menuDrawContext->f30.f4 = 0;
+    menuDrawContext->f30.f6 = 0;
+    menuDrawContext->f30.f8 = 0;
+    menuDrawContext->f30.fA = 0;
+    menuDrawContext->f30.fC = 0;
+    menuDrawContext->f30.fE = 1;
+    menuDrawContext->f2C = &menuDrawContext->f30;
+    menuDrawContext->f40 = (s16 *)allocResidentBytes(0x20);
+    menuDrawContext->f48 = (s16 *)allocResidentBytes(0x20);
+    menuDrawContext->f44 = (s16 *)allocResidentBytes(0x20);
     for (i = 0; i < 0x10; i++) {
-        D_800DD9DC->f40[i] = 0;
-        D_800DD9DC->f48[i] = 0;
-        D_800DD9DC->f44[i] = 0;
+        menuDrawContext->f40[i] = 0;
+        menuDrawContext->f48[i] = 0;
+        menuDrawContext->f44[i] = 0;
     }
-    D_800DD9DC->f4C = (u8 *)allocResidentBytes(0x40);
+    menuDrawContext->f4C = (u8 *)allocResidentBytes(0x40);
     for (i = 0; i < 0x40; i++) {
-        D_800DD9DC->f4C[i] = 0;
+        menuDrawContext->f4C[i] = 0;
     }
-    D_800DD9DC->f1C = 0;
-    D_800DD9DC->f54 = 0;
+    menuDrawContext->f1C = 0;
+    menuDrawContext->f54 = 0;
     for (i = 0; i < 0x20; i++) {
         resetMenuSlot(i);
     }
@@ -2446,16 +2445,16 @@ void func_800DC810(void)
 
 void beginMenuOrderingTable(u_long *ot)
 {
-    D_800DD9DC->f10 = D_800DD9DC->f14[gameDisplayState->f4];
-    D_800DD9DC->f4 = D_800DD9DC->f8[gameDisplayState->f4];
-    ClearOTagR(D_800DD9DC->f10, 16);
-    addPrims(ot, &D_800DD9DC->f10[15], D_800DD9DC->f10);
+    menuDrawContext->f10 = menuDrawContext->f14[gameDisplayState->f4];
+    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->f4];
+    ClearOTagR(menuDrawContext->f10, 16);
+    addPrims(ot, &menuDrawContext->f10[15], menuDrawContext->f10);
 }
 
-void func_800DCAA4(void)
+void drawMenuPagesAndStepTransitions(void)
 {
     VSync((D_800DD9D8 = (RECT *)0x1F800000, 1));
-    D_800DD9DC->f4 = D_800DD9DC->f8[gameDisplayState->f4];
+    menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->f4];
     func_800DC7AC();
     stepMenuTransitions();
 }

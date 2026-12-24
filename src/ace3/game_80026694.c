@@ -918,7 +918,7 @@ s32 func_80027E80(void *out, char *digits, s32 flags, s32 sign, s32 width, s32 p
     return fieldWidth >= width ? fieldWidth : width;
 }
 
-extern char D_800BCB9C[];
+extern char nullFormatText[];
 unsigned char *memchr(unsigned char *, int, int);
 
 #define ARG(T) (ap = (char *)ap + sizeof(T), ((T *)ap)[-1])
@@ -1122,7 +1122,7 @@ s32 func_80028074(const char *fmt0, void *ap, void *st)
         case 's':
             str = ARG(char *);
             if (str == 0)
-                str = D_800BCB9C;
+                str = nullFormatText;
             if (prec < 0) {
                 len = strlen(str);
             } else {

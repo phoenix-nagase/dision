@@ -99,7 +99,6 @@ typedef struct {
     u8 f46C[0x11];
 } Ovl2McFull;
 extern Ovl2List *resultsList;
-extern char D_800CCE40[];
 
 #define SAVE_MENU ((SaveMenuState *)saveMenuState)
 #define OVL2_DF0 menuCardState
@@ -5280,11 +5279,11 @@ void drawBank1Slot0NoOp(void) {
 void drawBank1Slot4NoOp(void) {
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC914);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC91C);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC924);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC92C);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CC934);
+const char accountSlotLevelLabel[] = "level";
+const char accountSlotTimeLabel[] = "time";
+const char accountSlotUnitLabel[] = "unit";
+const char accountSlotControlLabel[] = "control";
+const char accountSlotNoDataLabel[] = "no data";
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText59);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText58);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveMissionText57);
@@ -5351,11 +5350,6 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText02);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText01);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", saveFactionText00);
 
-extern char D_800CC914[];
-extern char D_800CC91C[];
-extern char D_800CC924[];
-extern char D_800CC92C[];
-extern char D_800CC934[];
 extern char *saveMissionLabel(int);
 extern char *saveDifficultyLabel(int);
 extern char *formatMenuSaveTime(int);
@@ -5377,24 +5371,24 @@ void drawAccountSaveSlotDetails(int a, int b)
         setOverlayTextPosition(0x60, 0x11C);
         printOverlayQuadText(saveMissionLabel(s1));
         setOverlayTextPosition(0x60, 0x135);
-        printOverlayQuadText(D_800CC914);
+        printOverlayQuadText(accountSlotLevelLabel);
         setOverlayTextPosition(0x8E, 0x135);
         printOverlayQuadText(saveDifficultyLabel(s1));
         setOverlayTextPosition(0x60, 0x145);
-        printOverlayQuadText(D_800CC91C);
+        printOverlayQuadText(accountSlotTimeLabel);
         setOverlayTextPosition(0x8E, 0x145);
         printOverlayQuadText(formatMenuSaveTime(s1));
         setOverlayTextPosition(0x60, 0x155);
-        printOverlayQuadText(D_800CC924);
+        printOverlayQuadText(accountSlotUnitLabel);
         setOverlayTextPosition(0x8E, 0x155);
         printOverlayQuadText(saveFactionLabel(s1));
         setOverlayTextPosition(0x60, 0x165);
-        printOverlayQuadText(D_800CC92C);
+        printOverlayQuadText(accountSlotControlLabel);
         setOverlayTextPosition(0x8E, 0x165);
         printOverlayQuadText(shortDifficultyLabel(s1));
     } else {
         setOverlayTextPosition(0x8C, 0x141);
-        printOverlayQuadText(D_800CC934);
+        printOverlayQuadText(accountSlotNoDataLabel);
     }
 }
 
@@ -5719,9 +5713,8 @@ void packAccountRecord(void)
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD1C);
+const char saveRecordDataFormat[] = "pNetMcrd->my_data : %8x\n";
 
-extern char D_800CCD1C[];
 
 void packSaveRecord(void)
 {
@@ -5732,7 +5725,7 @@ void packSaveRecord(void)
 
     dst = OVL2_DF0->f314;
     src = &((GameDisplayState *)gameDisplayState)->f95C;
-    printf(D_800CCD1C, (u32)dst);
+    printf(saveRecordDataFormat, (u32)dst);
     dst->frames = src->f6D0;
     dst->f113 = (u8)gameDisplayState[0x38C];
     dst->difficulty = (u8)gameDisplayState[0x394];
@@ -7261,7 +7254,7 @@ int selectSaveMenuReturnPage(int a)
     return 0;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE40);
+const char emptyCardLabel[] = "empty";
 
 void drawAccountSlotNames(int a, int b)
 {
@@ -7287,7 +7280,7 @@ void drawAccountSlotNames(int a, int b)
         printOverlayQuadText(saveSlotName(1));
     } else {
         setOverlayTextColor(0x40, 0x40, 0x40);
-        printOverlayQuadText(D_800CCE40);
+        printOverlayQuadText(emptyCardLabel);
     }
     if (b == 0) {
         setOverlayTextPosition(0x51, 0x10B);
@@ -7299,7 +7292,7 @@ void drawAccountSlotNames(int a, int b)
         printOverlayQuadText(saveSlotName(2));
     } else {
         setOverlayTextColor(0x40, 0x40, 0x40);
-        printOverlayQuadText(D_800CCE40);
+        printOverlayQuadText(emptyCardLabel);
     }
     if (b == 0) {
         setOverlayTextPosition(0x51, 0x140);
@@ -7311,21 +7304,16 @@ void drawAccountSlotNames(int a, int b)
         printOverlayQuadText(saveSlotName(3));
     } else {
         setOverlayTextColor(0x40, 0x40, 0x40);
-        printOverlayQuadText(D_800CCE40);
+        printOverlayQuadText(emptyCardLabel);
     }
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE48);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE50);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE58);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE60);
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE68);
+const char cardSlotNoDataLabel[] = "no data";
+const char cardSlotLevelLabel[] = "level";
+const char cardSlotTimeLabel[] = "time";
+const char cardSlotUnitLabel[] = "unit";
+const char cardSlotControlLabel[] = "control";
 
-extern char D_800CCE48[];
-extern char D_800CCE50[];
-extern char D_800CCE58[];
-extern char D_800CCE60[];
-extern char D_800CCE68[];
 
 void drawSaveSlotDetails(u8 a, u8 b, int c)
 {
@@ -7344,24 +7332,24 @@ void drawSaveSlotDetails(u8 a, u8 b, int c)
         setOverlayTextPosition(0x5E, 0x126);
         printOverlayQuadText(saveMissionLabel(a));
         setOverlayTextPosition(0x5E, 0x13D);
-        printOverlayQuadText(D_800CCE50);
+        printOverlayQuadText(cardSlotLevelLabel);
         setOverlayTextPosition(0x8C, 0x13D);
         printOverlayQuadText(saveDifficultyLabel(a));
         setOverlayTextPosition(0x5E, 0x14E);
-        printOverlayQuadText(D_800CCE58);
+        printOverlayQuadText(cardSlotTimeLabel);
         setOverlayTextPosition(0x8C, 0x14E);
         printOverlayQuadText(formatMenuSaveTime(a));
         setOverlayTextPosition(0x5E, 0x160);
-        printOverlayQuadText(D_800CCE60);
+        printOverlayQuadText(cardSlotUnitLabel);
         setOverlayTextPosition(0x8C, 0x161);
         printOverlayQuadText(saveFactionLabel(a));
         setOverlayTextPosition(0x5E, 0x171);
-        printOverlayQuadText(D_800CCE68);
+        printOverlayQuadText(cardSlotControlLabel);
         setOverlayTextPosition(0x8C, 0x171);
         printOverlayQuadText(shortDifficultyLabel(b));
     } else {
         setOverlayTextPosition(0x8C, 0x14B);
-        printOverlayQuadText(D_800CCE48);
+        printOverlayQuadText(cardSlotNoDataLabel);
     }
 }
 

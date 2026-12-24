@@ -16,7 +16,7 @@ typedef struct {
     u8 r, g, b, semi;
 } Quad;
 
-/* What an Unk800DD9DC's f2C points to. */
+/* What an MenuDrawContext's f2C points to. */
 typedef struct {
     s16 f0;
     s16 f2;
@@ -28,7 +28,7 @@ typedef struct {
     s16 fE;
 } Unk800DD9DC_2C;
 
-/* An entry of an Unk800DD9DC's f20: 12 bytes. */
+/* An entry of an MenuDrawContext's f20: 12 bytes. */
 typedef struct { s16 f0, f2, f4, f6, f8, fA; } Unk800DD9DC_20;
 
 /* 0x58 bytes. */
@@ -51,7 +51,7 @@ typedef struct {
     s16 f50;
     s16 f52;
     s32 f54;
-} Unk800DD9DC;
+} MenuDrawContext;
 
 /* A draw-mode record: 12 bytes. */
 typedef struct { s16 x, y; char pad4[3]; u8 abr; char pad8[4]; } UnkDB254;
@@ -119,8 +119,8 @@ _Static_assert(__builtin_offsetof(TitleMenuState, page) == 0x4C, "menu page");
 _Static_assert(__builtin_offsetof(TitleMenuState, pageStep) == 0x4E, "page step");
 _Static_assert(__builtin_offsetof(TitleMenuState, cardPort) == 0x5A, "card port");
 _Static_assert(__builtin_offsetof(TitleMenuState, accountSlot) == 0x5D, "account slot");
-_Static_assert(__builtin_offsetof(Unk800DD9DC, f1C) == 0x1C, "script page mask");
-_Static_assert(__builtin_offsetof(Unk800DD9DC, f4C) == 0x4C, "script conditions");
+_Static_assert(__builtin_offsetof(MenuDrawContext, f1C) == 0x1C, "script page mask");
+_Static_assert(__builtin_offsetof(MenuDrawContext, f4C) == 0x4C, "script conditions");
 #endif
 
 typedef struct {
@@ -231,7 +231,7 @@ typedef struct {
     s16 f46;
     s16 f48;
     char pad4A[2];
-} Unk800DDA58;
+} MenuTextState;
 
 
 

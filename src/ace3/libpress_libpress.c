@@ -11,7 +11,7 @@
 u32 *DecDCTGetEnv(u32 *arg0);
 u32 *DecDCTPutEnv(u32 *a0);
 void startMdecInputDma(u32 *p, u32 x);   /* MDEC_in */
-int func_800ACEA4(char *);
+int func_800ACEA4(const char *);
 int func_800ACD64(void);   /* MDEC_in_sync */
 void func_800ACCD8(int pad, u32 val);   /* MDEC_out */
 int func_800ACDF8(void);   /* MDEC_out_sync */
@@ -128,9 +128,10 @@ DmaHandler DecDCToutCallback(DmaHandler handler) {
     return DMACallback(1, handler);
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253C4);
+/* FAKE(section): Keep the MDEC diagnostic pool in .rodata in source order. */
+#define MDEC_STRING __attribute__((section(".rodata"), aligned(4)))
+const char mdecBadOptionFormat[] MDEC_STRING = "MDEC_rest:bad option(%d)\n";
 
-extern char D_800253C4[];
 extern int printf(const char *, ...);
 
 void func_800ACB58(int option)
@@ -152,7 +153,7 @@ void func_800ACB58(int option)
         *mdecStatus = 0x60000000;
         break;
     default:
-        printf(D_800253C4, option);
+        printf(mdecBadOptionFormat, option);
         break;
     }
 }
@@ -178,8 +179,7 @@ void func_800ACCD8(int pad, u32 val)
     *mdecOutputControl = 0x1000200;
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253E0);
-extern char D_800253E0[];
+const char mdecInputSyncName[] MDEC_STRING = "MDEC_in_sync";
 
 int func_800ACD64(void)
 {
@@ -187,15 +187,14 @@ int func_800ACD64(void)
 
     while (*mdecStatus & 0x20000000) {
         if (--remaining == -1) {
-            func_800ACEA4(D_800253E0);
+            func_800ACEA4(mdecInputSyncName);
             return -1;
         }
     }
     return 0;
 }
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/libpress_libpress", D_800253F0);
-extern char D_800253F0[];
+const char mdecOutputSyncName[] MDEC_STRING = "MDEC_out_sync";
 
 int func_800ACDF8(void)
 {
@@ -203,7 +202,7 @@ int func_800ACDF8(void)
 
     while (*mdecOutputControl & 0x1000000) {
         if (--remaining == -1) {
-            func_800ACEA4(D_800253F0);
+            func_800ACEA4(mdecOutputSyncName);
             return -1;
         }
     }
@@ -215,10 +214,11 @@ int func_800ACE8C(void) {
     return *mdecStatus;
 }
 
-/* FAKE(section): Keep the final format and its padding in the unit's 20-byte tail. */
-static const char D_80025400[20] __attribute__((section(".rodata"))) = "%s timeout:\n";
+static const char D_80025400[20] MDEC_STRING = "%s timeout:\n";
 
-int func_800ACEA4(char *s)
+#undef MDEC_STRING
+
+int func_800ACEA4(const char *s)
 {
     printf(D_80025400, s);
     *mdecStatus = 0x80000000;

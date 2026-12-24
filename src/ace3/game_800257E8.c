@@ -14,7 +14,6 @@
 Unk800BCB84 *D_800BCB84;
 
 /* Used by this file alone; defined in another. */
-extern char D_80010000[];
 extern PadModeRecord padModeRecords[2];
 
 typedef struct {
@@ -46,7 +45,7 @@ _Static_assert(sizeof(GameDisplay) == 0x3348, "display extent");
 static GameDisplay gameDisplay;
 GameFrame *gameFrames;
 
-INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
+const char residentExitMessage[] = "      bye bye..\n";
 
 /* Resident scene load address. Only the address of the linker symbol is used. */
 extern char ace3_VRAM;
@@ -349,7 +348,7 @@ void func_80025FE8(void)
     StopCARD();
     ResetGraph(3);
     StopCallback();
-    printf(D_80010000);
+    printf(residentExitMessage);
 }
 
 s32 func_80026044(void)

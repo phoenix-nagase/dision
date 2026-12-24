@@ -432,12 +432,11 @@ segments:
       - [0xACB40, data]
       - {start: 0xACB74, type: .sdata, name: game_pad, linker_section_order: .data}
       - {start: 0xACB88, type: .sdata, name: game_80026694, linker_section_order: .data}
-      - [0xACB9C, data]
+      - {start: 0xACB9C, type: .sdata, name: format_fallback, linker_section_order: .data}
       - {start: 0xACBA4, type: .sdata, name: pad_cd_state, linker_section_order: .data}
       - {start: 0xACBB4, type: .sdata, name: cd_buffers, linker_section_order: .data}
       - {start: 0xACBC0, type: .sdata, name: pause_rects, linker_section_order: .data}
       - {start: 0xACBE0, type: .sdata, name: game_80032518, linker_section_order: .data}
-      - [0xACBE4, data]
       - {start: 0xACC10, type: .sdata, name: movie_transition, linker_section_order: .data}
       - {start: 0xACC1C, type: .sdata, name: score_labels, linker_section_order: .data}
       - {start: 0xACC2C, type: .sdata, name: game_800399D4, linker_section_order: .data}
@@ -447,7 +446,7 @@ segments:
       - {start: 0xACDCC, type: .sdata, name: game_8005F124, linker_section_order: .data}
       - {start: 0xACDDC, type: .sdata, name: game_80068454, linker_section_order: .data}
       - {start: 0xACE0C, type: .sdata, name: target_state, linker_section_order: .data}
-      - [0xACE24, data]
+      - {start: 0xACE24, type: .sdata, name: camera_label, linker_section_order: .data}
       - {start: 0xACE28, type: .sdata, name: game_80073928, linker_section_order: .data}
       - {start: 0xACE30, type: .sdata, name: game_80090210, linker_section_order: .data}
       - {start: 0xACE40, type: bss, vram: 0x800BCE40}

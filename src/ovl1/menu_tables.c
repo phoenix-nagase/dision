@@ -21,8 +21,8 @@ u8 menuGlyphWidths3[96] = {
     6, 5, 6, 6, 6, 6, 7, 6, 7, 7, 7, 7, 7, 7, 7, 7,
 };
 
-void func_800D8F34(void);
-Ovl1Handler D_800DD8D0 = func_800D8F34;
+void titleMenuCallbackNoOp(void);
+Ovl1Handler D_800DD8D0 = titleMenuCallbackNoOp;
 
 u8 menuStageDiscMask[60] = {
     3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2,
@@ -53,26 +53,26 @@ s32 (*menuDrawFilters[4])(void) = {
 
 MenuCommandHandler menuCommandHandlers[7] = {
     appendMenuTile, appendMenuSprite, appendMenuTexturePageMode, appendMenuTexturedQuad,
-    appendMenuDrawArea, func_800DB910, appendMenuLine,
+    appendMenuDrawArea, setMenuDrawState, appendMenuLine,
 };
 
-void func_800DC42C(void);
-void func_800DC434(void);
-void func_800DC5E4(void);
+void menuPageNoOp(void);
+void drawIntroMenuOptions(void);
+void menuPage10NoOp(void);
 void drawKeyboardPage(void);
-void func_800DC694(void);
-void func_800DC69C(void);
-void func_800DC6A4(void);
-void func_800DC6AC(void);
-void func_800DC6B4(void);
-void func_800DC6BC(void);
+void menuPage12NoOp(void);
+void menuPage13NoOp(void);
+void menuPage14NoOp(void);
+void menuPage17NoOp(void);
+void menuPage18NoOp(void);
+void menuPage19NoOp(void);
 Ovl1Handler menuPageCallbacks[32] = {
-    func_800DC42C, func_800DC42C, func_800DC42C, func_800DC42C,
-    func_800DC42C, func_800DC42C, func_800DC42C, func_800DC434,
-    func_800DC42C, func_800DC42C, func_800DC5E4, drawKeyboardPage,
-    func_800DC694, func_800DC69C, func_800DC6A4, func_800DC42C,
-    func_800DC42C, func_800DC6AC, func_800DC6B4, func_800DC6BC,
-    func_800DC42C, func_800DC42C, func_800DC42C, func_800DC42C,
-    func_800DC42C, func_800DC42C, func_800DC42C, func_800DC42C,
-    func_800DC42C, func_800DC42C, func_800DC42C, func_800DC42C,
+    menuPageNoOp, menuPageNoOp, menuPageNoOp, menuPageNoOp,
+    menuPageNoOp, menuPageNoOp, menuPageNoOp, drawIntroMenuOptions,
+    menuPageNoOp, menuPageNoOp, menuPage10NoOp, drawKeyboardPage,
+    menuPage12NoOp, menuPage13NoOp, menuPage14NoOp, menuPageNoOp,
+    menuPageNoOp, menuPage17NoOp, menuPage18NoOp, menuPage19NoOp,
+    menuPageNoOp, menuPageNoOp, menuPageNoOp, menuPageNoOp,
+    menuPageNoOp, menuPageNoOp, menuPageNoOp, menuPageNoOp,
+    menuPageNoOp, menuPageNoOp, menuPageNoOp, menuPageNoOp,
 };

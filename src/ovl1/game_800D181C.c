@@ -31,22 +31,22 @@ void dispatchMenuPage(void)
     case 8:
     case 9:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        titleMenuState->f8 = func_800D9A08(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
+        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
         break;
     case 1:
     case 10:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        titleMenuState->f8 = func_800D9A08(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
+        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
         break;
     case 3:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        titleMenuState->f8 = func_800D9A08(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
+        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
         break;
     default:
         break;
     }
     menuPages[titleMenuState->page][titleMenuState->pageStep]();
-    func_800DBFE4();
+    drawWorkingAccountNameIfVisible();
     drawAccountList(1, *((u8 *)titleMenuState + 0xD2));
     setMenuScriptCondition(0x11, titleMenuState->fD0);
     if (titleMenuState->fD1 == 1) {
@@ -413,7 +413,7 @@ void beginAccountSelection(void)
     setMenuTransition(1, 1, 0, 0x3C);
     setMenuTransition(5, 1, 0, 0x3C);
     setMenuTransition(0xA, 1, 0, 0x3C);
-    func_800DC028(1);
+    setAccountListMode(1);
     setMenuScriptCondition(1, 9);
     setMenuScriptCondition(4, 3);
     pushMenuHistoryCode(9);
@@ -430,7 +430,7 @@ void updateAccountSelection(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
-        func_800DC028(0);
+        setAccountListMode(0);
         return;
     }
     if (gameDisplayState->input.pressedOrRepeat & 2) {
@@ -479,7 +479,7 @@ void updateAccountSelection(void)
         titleMenuState->pageStep = 0;
         setMenuTransition(2, 1, 0, 0x14);
         setMenuTransition(1, 3, -1, -1);
-        func_800DC028(0);
+        setAccountListMode(0);
         playGameSample(0x3B);
     }
 }
@@ -512,7 +512,7 @@ void updateSelectedAccountSaveReads(void)
         setMenuScriptCondition(1, 14);
         pushMenuHistoryCode(13);
         titleMenuState->fD0 = 1;
-        func_800DC028(0);
+        setAccountListMode(0);
     }
     if (r == 2) {
         *(u16 *)&titleMenuState->pageStep += 1;
@@ -524,7 +524,7 @@ void updateSelectedAccountSaveReads(void)
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
         pushMenuHistoryCode(10);
-        func_800DC028(0);
+        setAccountListMode(0);
     }
 }
 
@@ -539,13 +539,13 @@ void waitForSaveReadErrorExit(void) {
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
         *(u8 *)((char *)titleMenuState + 0xD0) = 0;
-        func_800DC028(0);
+        setAccountListMode(0);
     }
     if (r == 2 || r == 6) {
         titleMenuState->group = 2;
         titleMenuState->groupStep = 0;
         *(u8 *)((char *)titleMenuState + 0xD0) = 0;
-        func_800DC028(0);
+        setAccountListMode(0);
     }
 }
 
@@ -567,36 +567,36 @@ void drawFileSelectionDetails(u8 a0, u8 a1)
     setMenuTextRevealTick(getMenuTransitionTick(15));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(0x40, 0x32);
-    func_800D8AA0(getAccountDisplayName(0));
+    printMenuText(getAccountDisplayName(0));
     selectMenuFont(3);
     if (a1 == 6) {
         setMenuTextOrigin(0x8C, 0x147);
-        func_800D8AA0("new file");
+        printMenuText("new file");
     } else if (a1 == 7) {
         setMenuTextOrigin(0x8C, 0x147);
-        func_800D8AA0("simulation");
+        printMenuText("simulation");
     } else if (isTitleAccountSaveSlotOccupied(a0, a1)) {
         setMenuTextOrigin(0x6A, 0x118);
-        func_800D8AA0(saveMissionName(a1));
+        printMenuText(saveMissionName(a1));
         setMenuTextOrigin(0x6A, 0x140);
-        func_800D8AA0("level");
+        printMenuText("level");
         setMenuTextOrigin(0x96, 0x140);
-        func_800D8AA0(saveDifficultyName(a1));
+        printMenuText(saveDifficultyName(a1));
         setMenuTextOrigin(0x6A, 0x154);
-        func_800D8AA0("time");
+        printMenuText("time");
         setMenuTextOrigin(0x96, 0x154);
-        func_800D8AA0(formatSaveTime(a1));
+        printMenuText(formatSaveTime(a1));
         setMenuTextOrigin(0x6A, 0x168);
-        func_800D8AA0("unit");
+        printMenuText("unit");
         setMenuTextOrigin(0x96, 0x168);
-        func_800D8AA0(saveUnitName(a1));
+        printMenuText(saveUnitName(a1));
         setMenuTextOrigin(0x6A, 0x17C);
-        func_800D8AA0("control");
+        printMenuText("control");
         setMenuTextOrigin(0x96, 0x17C);
-        func_800D8AA0(saveControlName(a0));
+        printMenuText(saveControlName(a0));
     } else {
         setMenuTextOrigin(0x8C, 0x147);
-        func_800D8AA0("no data");
+        printMenuText("no data");
     }
 }
 
@@ -769,7 +769,7 @@ void updateFileSelection(void)
             setMenuTransition(1, 0, 0, 0);
             titleMenuState->page = 7;
             titleMenuState->pageStep = 0;
-            func_800DBF6C(0x40, 0x1E, 0, 0);
+            setAccountNameDisplay(0x40, 0x1E, 0, 0);
         }
     }
 }
@@ -786,7 +786,7 @@ void initNewFileDifficulty(void)
     setMenuTransition(0xF, 1, 0, 0x3C);
     setMenuScriptCondition(1, 0xB);
     setMenuScriptCondition(4, 6);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0xB);
     setMenuScriptCondition(4, 6);
 }
@@ -808,11 +808,11 @@ void updateNewFileDifficulty(void)
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextBlendMode(2);
     setMenuTextOrigin(0x6A, 0xA6);
-    func_800D8AA0("easy");
+    printMenuText("easy");
     setMenuTextOrigin(0x6A, 0xDA);
-    func_800D8AA0("normal");
+    printMenuText("normal");
     setMenuTextOrigin(0x6A, 0x10E);
-    func_800D8AA0(D_800CC088);
+    printMenuText(D_800CC088);
     if (gameDisplayState->input.pressedOrRepeat & 2) {
         if (newFileDifficulty < 2)
             newFileDifficulty++;
@@ -855,7 +855,7 @@ void updateNewFileDifficulty(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 2;
         titleMenuState->pageStep = 0;
-        func_800DBF6C(0x6F, 0x94, 0, 0);
+        setAccountNameDisplay(0x6F, 0x94, 0, 0);
     }
 }
 
@@ -936,7 +936,7 @@ void initFileDiscCheck(void)
     t = titleMenuState->pageStep;
     titleMenuState->fD4 = 0;
     titleMenuState->pageStep = t + 1;
-    func_800DBF6C(0x6F, 0x96, 0, 0);
+    setAccountNameDisplay(0x6F, 0x96, 0, 0);
 }
 
 void checkFileStageDisc(void)
@@ -1022,19 +1022,19 @@ void initSecondaryMenu(void) {
     *(short *)(p + 0x4C) = 0;
     *(short *)(p + 0x4E) = 0;
     *(char *)(p + 0xD3) = 0;
-    func_800DBF6C(0x6F, 0x94, 0, 0);
+    setAccountNameDisplay(0x6F, 0x94, 0, 0);
     pushMenuHistoryCode(3);
 }
 
 void dispatchSecondaryMenuPage(void)
 {
     if (titleMenuState->fD3 == 1) {
-        titleMenuState->f8 = func_800D9A08(0x33, 0x18D, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
+        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x33, 0x18D, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
     } else if (titleMenuState->fD3 == 0) {
-        titleMenuState->f8 = func_800D9A08(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
+        titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
     }
     secondaryMenuPages[titleMenuState->page][titleMenuState->pageStep]();
-    func_800DBFE4();
+    drawWorkingAccountNameIfVisible();
     drawAccountList(0, 0);
     setMenuScriptCondition(0x11, titleMenuState->fD0);
     if (titleMenuState->fD1 == 1) {
@@ -1880,45 +1880,45 @@ int workingTitleAccountAudioFlagsAddress(void)
     return (int)cardState->workingAccount + 0x45C;
 }
 
-int func_800D5D0C(void)
+int workingTitleAccountVoiceVolumeAddress(void)
 {
     return ((int *)cardState)[0x2F8 / 4] + 0x45D;
 }
 
-int func_800D5D24(void)
+int workingTitleAccountCdVolumeAddress(void)
 {
     return (int)cardState->workingAccount + 0x45E;
 }
 
 
-char *func_800D5D3C(void)
+char *workingTitleAccountScreenXAddress(void)
 {
     return cardState->workingAccount + 0x460;
 }
 
-void func_800D5D54(char arg0)
+void setWorkingTitleSaveDifficulty(char arg0)
 {
     int p = *(int *)&cardState;
     *(char *)(*(int *)(p + 0x314) + 0x112) = arg0;
 }
 
-void func_800D5D6C(char arg0)
+void setWorkingTitleAccountAudioFlags(char arg0)
 {
     cardState->workingAccount[0x45C] = arg0;
 }
 
 
-void func_800D5D84(char value)
+void setWorkingTitleAccountVoiceVolume(char value)
 {
     cardState->workingAccount[0x45D] = value;
 }
 
-void func_800D5D9C(int arg)
+void setWorkingTitleAccountCdVolume(int arg)
 {
     *(char *)((*(int *)((char *)cardState + 0x2F8)) + 0x45E) = (char)arg;
 }
 
-s32 func_800D5DB4(void)
+s32 findCurrentPlayerTitleAccount(void)
 {
     s32 i;
 
@@ -1933,7 +1933,7 @@ s32 func_800D5DB4(void)
 }
 
 
-int func_800D5E74(int a0) {
+int stepTitleCardFormat(int a0) {
     int s;
     if (requestCardPollingStop() == 0) return 0;
     s = func_800AD808(a0 << 4);
@@ -1942,7 +1942,7 @@ int func_800D5E74(int a0) {
     return -1;
 }
 
-s32 func_800D5EC4(s32 arg0)
+s32 stepTitleSaveFileCreation(s32 arg0)
 {
     s32 fd;
 

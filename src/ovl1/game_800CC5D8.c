@@ -81,7 +81,7 @@ s32 updateMenuScene(void)
     if (titleMenuState->f18 != 0) {
         updateCardPortPolling();
     }
-    func_800DCAA4();
+    drawMenuPagesAndStepTransitions();
     if (menuGroups[titleMenuState->group] != 0) {
         menuGroups[titleMenuState->group][titleMenuState->groupStep]();
     }
@@ -257,8 +257,8 @@ s32 beginAccountMenuLoad(void)
     displayControl->f11 = 0;
     displayControl->f12 = 0;
     requestStreamReset(0, 0);
-    func_800DC810();
-    D_800DD9DC->f24 = relocateOffsetList(initialMenuScript);
+    initMenuDrawContext();
+    menuDrawContext->f24 = relocateOffsetList(initialMenuScript);
     if (gameDisplayState->f95C.f10 & 2) {
         setMenuPageMask(1);
     } else {
@@ -280,13 +280,13 @@ int installAccountMenuAssets(void)
     items = relocateOffsetList((char *)displayScene->f60);
     loadSampleBank(items[8]);
     enableGameVoiceReverb();
-    D_800DD9DC->f0 = *items[0];
-    D_800DD9DC->f24 = relocateOffsetList(items[0]);
+    menuDrawContext->f0 = *items[0];
+    menuDrawContext->f24 = relocateOffsetList(items[0]);
     buildCardHeader(&items[1], items[2]);
     func_800D8BA8(items[4]);
-    func_800D8CEC((s32)items[6]);
+    uploadTitleMenuTim((s32)items[6]);
     setResidentArenaCursor((u32)items[4]);
-    func_800DA418((s32)items[3]);
+    initMenuHistory((s32)items[3]);
     gameDisplayState->f95C.f10 &= ~2;
     return 0x04000000;
 }
@@ -307,10 +307,10 @@ s32 pollAccountMenuLoad(void)
     setMenuTextColor(0x18, 0xB8, 0xD0);
     if (gameDisplayState->f95C.f10 & 2) {
         setMenuTextOrigin(0xE9, 0x91);
-        func_800D8AA0("LOG OUT");
+        printMenuText("LOG OUT");
     }
     beginMenuOrderingTable(gameDisplayState->f8);
-    func_800DCAA4();
+    drawMenuPagesAndStepTransitions();
     return 0;
 }
 
@@ -517,7 +517,7 @@ void beginIntroMenu(void)
     gradient.quad.r3 = 0;
     gradient.quad.g3 = 0x70;
     gradient.quad.b3 = 0x78;
-    titleMenuState->f8 = func_800D94C4(&gradient.quad, titleMenuState->f8, ot + 14);
+    titleMenuState->f8 = emitTitleMenuGouraudQuad(&gradient.quad, titleMenuState->f8, ot + 14);
     if (gameDisplayState->input.deviceKind & 0x10) {
         setMenuScriptCondition(5, 1);
     } else {
@@ -573,13 +573,13 @@ void updateIntroMenu(void)
                     gradient.quad.y1 = 100 - i * 18;
                     gradient.quad.x2 = 0x113 + j * 9;
                     gradient.quad.y2 = 100 - i * 18 + t * 2;
-                    titleMenuState->f8 = func_800D9624(&gradient.quad, titleMenuState->f8, ot + 14);
+                    titleMenuState->f8 = emitTitleMenuGouraudTriangle(&gradient.quad, titleMenuState->f8, ot + 14);
                 }
             }
         }
         titleMenuState->f5E++;
     }
-    titleMenuState->f8 = func_800D9A08(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
+    titleMenuState->f8 = queueCounterRotatingTitleMenuQuads(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
     phase = getMenuTransitionPhase(1);
     if ((gameDisplayState->input.pressed & 0x10) || phase == 0) {
         if (phase == 1 || phase == 2) {
@@ -786,7 +786,7 @@ void beginAccountNameEntry(void)
     setMenuTransition(0xF, 1, 0, 0x3C);
     setMenuScriptCondition(1, 0xF);
     setMenuScriptCondition(4, 0x16);
-    func_800DBF6C(0x6F, 0x96, 1, 1);
+    setAccountNameDisplay(0x6F, 0x96, 1, 1);
     pushMenuHistoryCode(0xE);
 }
 
@@ -989,7 +989,7 @@ void beginAccountNameConfirmation(void)
     setMenuPageMask(0x105E);
     setMenuScriptCondition(1, 0x10);
     setMenuScriptCondition(4, 0x16);
-    func_800DBF6C(0x6F, 0x96, 1, 0);
+    setAccountNameDisplay(0x6F, 0x96, 1, 0);
     pushMenuHistoryCode(0xE);
 }
 
@@ -1030,7 +1030,7 @@ void beginDifficultyMenu(void)
     setMenuTransition(0xF, 1, 0, 0x3C);
     setMenuScriptCondition(1, 0xB);
     setMenuScriptCondition(4, 6);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x10);
 }
 
@@ -1050,11 +1050,11 @@ void updateDifficultyMenu(void)
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextBlendMode(2);
     setMenuTextOrigin(0x6A, 0xA6);
-    func_800D8AA0("easy");
+    printMenuText("easy");
     setMenuTextOrigin(0x6A, 0xDA);
-    func_800D8AA0("normal");
+    printMenuText("normal");
     setMenuTextOrigin(0x6A, 0x10E);
-    func_800D8AA0("hard");
+    printMenuText("hard");
     if (pressed & 0x20) {
         titleMenuState->page = 0;
         titleMenuState->pageStep = 0;
@@ -1098,7 +1098,7 @@ void beginSoundOptionsPrompt(void)
     setMenuPageMask(0x2056);
     setMenuScriptCondition(1, 0x11);
     setMenuScriptCondition(4, 0x17);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x11);
 }
 
@@ -1128,13 +1128,13 @@ void beginSoundOptions(void)
     resetMenuSlot(0xE);
     setMenuPageMask(0x4016);
     setMenuScriptCondition(1, 0x12);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x12);
 }
 
 extern void setStreamMono(s32);
 extern void applyStreamMix(void);
-extern s32 func_800DA340(void);
+extern s32 measureTitleMenuCdLevel(void);
 extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
 void updateSoundOptions(void)
@@ -1149,7 +1149,7 @@ void updateSoundOptions(void)
     s32 level;
 
     ot = getMenuOrderingTable();
-    level = func_800DA340();
+    level = measureTitleMenuCdLevel();
     gauge.x = 0x44;
     gauge.y = 0xE0;
     level = level * 15 / 0x7FFF;
@@ -1324,7 +1324,7 @@ void beginScreenPositionAdjustment(void)
     resetMenuSlot(0xF);
     setMenuPageMask(0x8010);
     setMenuScriptCondition(1, 0x14);
-    func_800DBF6C(0x40, 0x32, 0, 0);
+    setAccountNameDisplay(0x40, 0x32, 0, 0);
     pushMenuHistoryCode(0x13);
 }
 
@@ -1420,7 +1420,7 @@ void beginScreenPositionPrompt(void)
     titleMenuState->pageStep = titleMenuState->pageStep + 1;
     setMenuPageMask(0x10016);
     setMenuScriptCondition(1, 0x13);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x14);
 }
 
@@ -1443,7 +1443,7 @@ void updateScreenPositionPrompt(void)
         p->pageStep = 0;
         playGameSample(0x3B);
     }
-    func_800DBB30();
+    drawScreenPositionGradients();
 }
 
 void beginAccountSavePrompt(void)
@@ -1458,7 +1458,7 @@ void beginAccountSavePrompt(void)
     setMenuScriptCondition(2, 1);
     setMenuScriptCondition(1, 0x16);
     setMenuScriptCondition(4, 0x16);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x15);
     *(u8 *)((char *)titleMenuState + 0xD1) = 1;
 }
@@ -1608,7 +1608,7 @@ void beginAccountPortSelection(void)
     setMenuTransition(4, 1, 0, 0x3C);
     setMenuScriptCondition(1, 0x19);
     setMenuScriptCondition(4, 2);
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x18);
     if (a != 5) {
         if (b == 5) {
@@ -1768,7 +1768,7 @@ void updateAccountCardFormatPrompt(void)
 
 void stepAccountCardFormat(void)
 {
-    if (func_800D5E74(titleMenuState->cardPort)) {
+    if (stepTitleCardFormat(titleMenuState->cardPort)) {
         titleMenuState->page = 14;
         titleMenuState->pageStep = 3;
     }
@@ -1834,7 +1834,7 @@ void stepAccountFileCreation(void)
 {
     s32 r;
 
-    r = func_800D5EC4(titleMenuState->cardPort);
+    r = stepTitleSaveFileCreation(titleMenuState->cardPort);
     if (r == 1) {
         titleMenuState->pageStep = titleMenuState->pageStep + 1;
     } else if (r == -1) {
@@ -1845,7 +1845,7 @@ void stepAccountFileCreation(void)
     }
 }
 
-void func_800D08DC(void) {
+void stepAccountFileHeaderWrite(void) {
     s32 r;
 
     r = stepCardHeaderWrite(titleMenuState->cardPort, 1);
@@ -1860,7 +1860,7 @@ void func_800D08DC(void) {
     }
 }
 
-void func_800D0978(void)
+void stepEmptyAccountIndexWrite(void)
 {
     s32 ret;
 
@@ -1877,7 +1877,7 @@ void func_800D0978(void)
     }
 }
 
-void func_800D0A10(void)
+void updateAccountFileSetupErrorPrompt(void)
 {
     int two;
     int r;
@@ -1904,12 +1904,12 @@ void func_800D0A10(void)
     }
 }
 
-void func_800D0AEC(void)
+void beginAccountReadForSlotSelection(void)
 {
     titleMenuState->pageStep++;
 }
 
-void func_800D0B0C(void)
+void readAccountIndexForSlotSelection(void)
 {
     s32 r;
 
@@ -1933,7 +1933,7 @@ void func_800D0B0C(void)
     }
 }
 
-void func_800D0BFC(void)
+void readOccupiedAccountsForSlotSelection(void)
 {
     s32 r;
 
@@ -1959,7 +1959,7 @@ void func_800D0BFC(void)
     }
 }
 
-void func_800D0CEC(void) {
+void updateSlotSelectionReadErrorPrompt(void) {
     int r;
     int flags;
 
@@ -1993,9 +1993,9 @@ void beginAccountSlotSelection(void)
     setMenuPageMask(0x100056);
     setMenuScriptCondition(1, 0x24);
     setMenuScriptCondition(4, 0x16);
-    func_800DC028(1);
+    setAccountListMode(1);
     *(u8 *)((char *)titleMenuState + 0xD2) = 0;
-    func_800DBF6C(0x40, 0x32, 1, 0);
+    setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x1F);
 }
 
@@ -2010,7 +2010,7 @@ void selectAccountWriteSlot(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
-        func_800DC028(0);
+        setAccountListMode(0);
         return;
     }
     if (gameDisplayState->input.pressedOrRepeat & 2) {
@@ -2057,7 +2057,7 @@ void selectAccountWriteSlot(void)
     } else if (pad & 0x20) {
         titleMenuState->page = 0xB;
         titleMenuState->pageStep = 0;
-        func_800DC028(0);
+        setAccountListMode(0);
         playGameSample(0x3B);
     }
 }
@@ -2069,7 +2069,7 @@ void beginAccountOverwritePrompt(void) {
     setMenuScriptCondition(1, 0x26);
     setMenuScriptCondition(4, 0x18);
     setMenuTransition(titleMenuState->accountSlot + 6, 1, 0, 0xA);
-    func_800DC028(2);
+    setAccountListMode(2);
     pushMenuHistoryCode(0x21);
 }
 
@@ -2080,7 +2080,7 @@ void updateAccountOverwritePrompt(void)
     if (r == 2 || r == 6) {
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
-        func_800DC028(0);
+        setAccountListMode(0);
         return;
     }
     if (titleMenuState->accountSlot == 0) {
@@ -2135,7 +2135,7 @@ void updateAccountIndexWrite(void)
         setMenuScriptCondition(1, 0x28);
         setMenuPageMask(0x20016);
         pushMenuHistoryCode(0x23);
-        func_800DC028(0);
+        setAccountListMode(0);
     }
     if (r == 1) {
         copyWorkingAccountNameToPlayer();
@@ -2155,7 +2155,7 @@ void updateCardWrite(void)
         setMenuScriptCondition(1, 0x28);
         setMenuPageMask(0x20056);
         pushMenuHistoryCode(0x23);
-        func_800DC028(0);
+        setAccountListMode(0);
     }
     if (r == 1) {
         titleMenuState->f88 = 0x78;
@@ -2227,7 +2227,7 @@ void beginMenuDiscCheck(void)
     *(unsigned short *)((char *)p + 0x4E) = n + 1;
     q = (int *)gameDisplayState;
     *(short *)((char *)q + 0x38C) = 1;
-    func_800DBF6C(0x6F, 0x96, 0, 1);
+    setAccountNameDisplay(0x6F, 0x96, 0, 1);
 }
 
 void checkMenuDiscStatus(void)
@@ -2253,7 +2253,7 @@ void showMenuDiscPrompt(void)
 {
     setMenuPageMask(0x400036);
     setMenuScriptCondition(4, 4);
-    func_800DC028(0);
+    setAccountListMode(0);
     if (getCdRecoveryPhase() == 3)
     {
         titleMenuState->pageStep = titleMenuState->pageStep + 1;
@@ -2312,8 +2312,8 @@ Ovl1Handler D_800DD514[] = {checkForAccountCards, updateNoCardPrompt};
 Ovl1Handler D_800DD51C[] = {beginAccountPortSelection, selectAccountCardPort};
 Ovl1Handler D_800DD524[] = {checkAccountCardError, updateAccountCardErrorPrompt};
 Ovl1Handler D_800DD52C[] = {checkAccountCardFormat, updateAccountCardFormatPrompt, stepAccountCardFormat};
-Ovl1Handler D_800DD538[] = {checkAccountFileCreationNeeded, checkAccountFileSpace, updateInsufficientCardSpacePrompt, stepAccountFileCreation, func_800D08DC, func_800D0978, func_800D0A10};
-Ovl1Handler D_800DD554[] = {func_800D0AEC, func_800D0B0C, func_800D0BFC, func_800D0CEC};
+Ovl1Handler D_800DD538[] = {checkAccountFileCreationNeeded, checkAccountFileSpace, updateInsufficientCardSpacePrompt, stepAccountFileCreation, stepAccountFileHeaderWrite, stepEmptyAccountIndexWrite, updateAccountFileSetupErrorPrompt};
+Ovl1Handler D_800DD554[] = {beginAccountReadForSlotSelection, readAccountIndexForSlotSelection, readOccupiedAccountsForSlotSelection, updateSlotSelectionReadErrorPrompt};
 Ovl1Handler D_800DD564[] = {beginAccountSlotSelection, selectAccountWriteSlot};
 Ovl1Handler D_800DD56C[] = {beginAccountOverwritePrompt, updateAccountOverwritePrompt};
 Ovl1Handler cardWriteSteps[] = {beginAccountWrite, updateAccountIndexWrite, updateCardWrite, updateAccountWriteError, updateAccountWriteDelay};
