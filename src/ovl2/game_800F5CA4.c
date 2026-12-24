@@ -62,7 +62,7 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, groundBundle) == 0x20, "ground bundle 
 #define OVL2_MN ((Ovl2Menu *)D_80112E10)
 #define OVL2_SN D_80112E0C
 
-extern void func_800FEC84(unsigned int);
+extern void markStageOptions(unsigned int);
 /* The per-mission tallies in the context D_800BCE60 points to. */
 typedef struct {
     char pad0[0x958];
@@ -76,7 +76,7 @@ typedef struct {
 } Ovl2Tally;
 #define OVL2_TALLY ((Ovl2Tally *)D_800BCE60)
 
-void func_800F5CA4(void)
+void tallyMissionResults(void)
 {
     Unk800BCE60_95C *s;
     ReplayData *r;
@@ -104,7 +104,7 @@ void func_800F5CA4(void)
         s->f6D0 += t;
     }
     markStageEntries(OVL2_CX->f38C);
-    func_800FEC84(OVL2_CX->f38C);
+    markStageOptions(OVL2_CX->f38C);
     s->lastRank[m] = rank;
     if (diff == 0) {
         if (s->bestRank[0][m] == 0)
@@ -211,7 +211,7 @@ extern void allocateMenuGrid(void);
 extern void func_800F3C14(void);
 extern int func_800F5B04(int);
 extern void func_800F5AC4(void);
-extern void func_800F5CA4(void);
+extern void tallyMissionResults(void);
 extern void func_800F74C8(void);
 extern char drawBundleA[];
 extern u32 menuStreamRequests[36][3];
@@ -314,7 +314,7 @@ int func_800F60F0(void)
             break;
         }
         if (OVL2_CX->f96C & 8) {
-            func_800F5CA4();
+            tallyMissionResults();
             return 0x4000000;
         }
     }
@@ -339,7 +339,7 @@ int func_800F60F0(void)
         OVL2_CX->f38C = 0x3B;
         break;
     }
-    func_800F5CA4();
+    tallyMissionResults();
     D_80112E04 = (u8 *)func_80027410(0x3D8);
     BGH->f0 = 0;
     BGH->f2 = 0;

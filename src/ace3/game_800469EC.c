@@ -65,8 +65,8 @@ Unk800BCF20 *D_800BCF20;
 
 s32 func_8004BA7C(s32 arg0);
 void func_80072780(Unk80071770 *arg0);
-s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
-s32 func_80044034(s32 arg0);
+s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
+s32 requestObjectLeveling(s32 arg0);
 void func_8004CA28(void);
 void func_8004C86C(void);
 void func_8004CE9C(void);
@@ -77,9 +77,9 @@ void func_80038320(s32 arg0);
 s32 messageGlyphIndex(u8 c);
 void func_8004E0FC(s32 arg0);
 void func_8004E124(s32 arg0);
-s32 func_8004409C(s32 arg0);
-s32 func_80044360(s32 arg0, VECTOR *arg1);
-s32 func_80044474(s32 arg0, VECTOR *arg1);
+s32 stepDirectLeveling(s32 arg0);
+s32 requestPitchForHeight(s32 arg0, VECTOR *arg1);
+s32 stepBankedHeading(s32 arg0, VECTOR *arg1);
 void appendMessageLine(MessageLine *arg0);
 void func_8004E94C(s32 arg0);
 void func_8004C338(s32 arg0);
@@ -303,7 +303,7 @@ void func_8004B6E4(s32);
 s32 stepMotionReset(s32);
 s32 stepTurnAndApproach(s32);
 void func_8004B88C(s32);
-void func_80044A6C(s32);
+void applyPendingObjectTurn(s32);
 
 void updateObjectSteering(void)
 {
@@ -384,11 +384,11 @@ void updateObjectSteering(void)
     }
     for (i = 2; i < 32; i++) {
         if ((~D_800BCE5C[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
-            func_80044A6C(i);
+            applyPendingObjectTurn(i);
     }
     for (i = 2; i < 32; i++) {
         if ((~D_800BCE5C[i]->f0 & 0xC000) == 0 && D_800BCEC0[i].f1C != 6)
-            func_80044C28(i);
+            updateObjectForwardSpeed(i);
     }
 }
 
@@ -1247,7 +1247,7 @@ void steerToSampledGoal(s32 arg0)
     SVECTOR sp10;
 
     D_800C6FD0[arg0] |= 0x20;
-    func_80044188(arg0, &D_800BCEC0[arg0].f8C, D_800BCEC0[arg0].f9C, &sp10);
+    requestLocalGoalTurn(arg0, &D_800BCEC0[arg0].f8C, D_800BCEC0[arg0].f9C, &sp10);
 }
 
 /* The caller ignores v0. Some paths leave it unspecified. */
@@ -1279,9 +1279,9 @@ s32 stepAimThenAdjustHeight(s32 i)
         target.vx = p->f68.f0.vx;
         target.vy = obj->f8.vy;
         target.vz = p->f68.f0.vz;
-        func_80044F94(&obj->f8, &target, &local);
+        getLocalPositionDelta(&obj->f8, &target, &local);
         d = func_80045090(&local.vx);
-        func_80044188(i, &local, d, &rot);
+        requestLocalGoalTurn(i, &local, d, &rot);
         d = rot.vx;
         if (d < 0)
             d = -d;
@@ -1294,11 +1294,11 @@ s32 stepAimThenAdjustHeight(s32 i)
         }
         break;
     case 2:
-        if (func_80044034(i) == 0)
+        if (requestObjectLeveling(i) == 0)
             p->steeringPhase = 3;
         break;
     case 3:
-        func_80044360(i, &p->f68.f0);
+        requestPitchForHeight(i, &p->f68.f0);
         limit = 0x7FFFF;
         d = obj->f8.vy - p->f68.f0.vy;
         if (abs(d) <= limit)
@@ -1366,10 +1366,10 @@ s32 stepPointSteering(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        func_80044188(arg0, &p->f8C, p->f9C, &sp10);
+        requestLocalGoalTurn(arg0, &p->f8C, p->f9C, &sp10);
         break;
     case 2:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 3;
         }
         break;
@@ -1394,26 +1394,26 @@ s32 stepBankedGoalTracking(s32 i)
     p = &D_800BCEC0[i];
     switch (p->steeringPhase) {
     case 0:
-        if (func_80044034(i) == 0)
+        if (requestObjectLeveling(i) == 0)
             p->steeringPhase = 1;
         break;
     case 1:
-        if (func_80044474(i, &p->f68.f0) == 0)
+        if (stepBankedHeading(i, &p->f68.f0) == 0)
             p->steeringPhase = 2;
         break;
     case 2:
-        if (func_80044034(i) == 0)
+        if (requestObjectLeveling(i) == 0)
             p->steeringPhase = 3;
         break;
     case 3:
-        func_80044360(i, &p->f68.f0);
+        requestPitchForHeight(i, &p->f68.f0);
         limit = 0x3FFFF;
         d = obj->f8.vy - p->f68.f0.vy;
         if (abs(d) <= limit)
             p->steeringPhase = 0;
         break;
     case 4:
-        if (func_80044034(i) == 0)
+        if (requestObjectLeveling(i) == 0)
             p->requestedSteeringId = 0xFF;
         break;
     default:
@@ -1464,12 +1464,12 @@ void func_80049C4C(s32 arg0)
         }
         break;
     case 2:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 0;
         }
         break;
     case 3:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->requestedSteeringId = 0xFF;
         }
         p->steeringPhase = 0;
@@ -1486,7 +1486,7 @@ s32 stepLevelAndHold(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 1;
         }
         break;
@@ -1533,10 +1533,10 @@ s32 func_80049F38(s32 arg0)
         p->steeringPhase = 1;
         break;
     case 1:
-        func_80044188(arg0, &p->f8C, p->f9C, &sp10);
+        requestLocalGoalTurn(arg0, &p->f8C, p->f9C, &sp10);
         break;
     case 2:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 3;
         }
         break;
@@ -1638,7 +1638,7 @@ s32 stepFullPitchTurn(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 1;
             p->f80.vx = 0x4000;
         }
@@ -1663,7 +1663,7 @@ s32 stepHalfPitchTurn(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 1;
             p->f80.vx = 0x2000;
         }
@@ -1674,7 +1674,7 @@ s32 stepHalfPitchTurn(s32 arg0)
         }
         break;
     case 2:
-        if (func_80044034(arg0) == 0) {
+        if (requestObjectLeveling(arg0) == 0) {
             p->steeringPhase = 3;
         }
         break;
@@ -1816,7 +1816,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
     switch (p->steeringPhase) {
     case 0:
         p->f61 = 0;
-        if (func_80044034(a) == 0) {
+        if (requestObjectLeveling(a) == 0) {
             p->f61 = 9;
             obj->f20.vz = 0;
             obj->f20.vy = 0;
@@ -1855,7 +1855,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
         }
         if (obj->f20.vz >= q->fC) {
             if (p->f68.f10.vy == 0) {
-                if (func_80044034(a) != 0)
+                if (requestObjectLeveling(a) != 0)
                     break;
             }
             p->steeringPhase = 4;
@@ -2035,7 +2035,7 @@ void stepVerticalLimitRecovery(s32 arg0)
 
     switch (p->steeringPhase) {
     case 0:
-        if (func_8004409C(arg0) == 0) {
+        if (stepDirectLeveling(arg0) == 0) {
             if (e->f8.vy > hi) {
                 p->steeringPhase = 1;
             } else if (e->f8.vy < lo) {
@@ -2050,12 +2050,12 @@ void stepVerticalLimitRecovery(s32 arg0)
             v.vz = 0;
             v.vx = 0;
             v.vy = lo;
-            func_80044360(arg0, &v);
+            requestPitchForHeight(arg0, &v);
         } else if (e->f8.vy < lo) {
             v.vz = 0;
             v.vx = 0;
             v.vy = hi;
-            func_80044360(arg0, &v);
+            requestPitchForHeight(arg0, &v);
         } else {
             p->steeringPhase = 2;
         }
@@ -2996,7 +2996,7 @@ s32 func_8004D800(s32 arg0)
     return 0;
 }
 
-void func_8004D84C(void)
+void initPrimaryObjectSlots(void)
 {
     /* Members the shared structs leave as padding: the first three bytes of a
        D_800BCF00 record and the two words before f14 of a D_800BCEC0 record. */

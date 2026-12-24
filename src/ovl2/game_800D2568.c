@@ -58,7 +58,7 @@ typedef struct { short b[12]; } Ovl2SlotTail;
 typedef struct { short f0[20]; Ovl2SlotTail f28; int f40; } Ovl2RecSlot;
 /* The context seen from a slot's start: its halfword table at 0x15C, the tail block at 0x19C and a word at 0x1B4. */
 typedef struct { char pad0[0x15C]; short f15C[32]; Ovl2SlotTail f19C; int f1B4; } Ovl2CxSlotAt;
-/* The 0x480-byte save record behind Unk80112DF0.f2F8, as func_800E2AB4 fills it. */
+/* The 0x480-byte save record behind Unk80112DF0.f2F8, as packAccountRecord fills it. */
 typedef struct {
     char pad0[4];
     int f4;
@@ -3009,7 +3009,7 @@ void initResultsList(void)
         }
     }
     D_80112DBC->f3F = D_80112DBC->f3C - 1;
-    func_800ED000(*(int *)(D_80112DC4[0x77] + selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
+    uploadMenuTimAt(*(int *)(D_80112DC4[0x77] + selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]) * 4), 0x3C0, 0x100, 0x300, 1);
     D_80112DDC[1] += 1;
     func_800DECA8(2, 0x11);
     func_800DECA8(2, 0x12);
@@ -3101,7 +3101,7 @@ void stepResultsList(void)
             func_8002DB4C(0x3D);
             OVL2_F5C[0x34] = 1;
             code = selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]);
-            func_800ED000(((int *)D_80112DC4[0x77])[code], 0x3C0, 0x100, 0x300, 1);
+            uploadMenuTimAt(((int *)D_80112DC4[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
     } else if (OVL2_CX->f130 & 4) {
         if (D_80112DBC->f3F != 0) {
@@ -3109,7 +3109,7 @@ void stepResultsList(void)
             func_8002DB4C(0x3D);
             OVL2_F5C[0x34] = 2;
             code = selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]);
-            func_800ED000(((int *)D_80112DC4[0x77])[code], 0x3C0, 0x100, 0x300, 1);
+            uploadMenuTimAt(((int *)D_80112DC4[0x77])[code], 0x3C0, 0x100, 0x300, 1);
         }
     } else if ((OVL2_CX->f12C & 0x20) && (OVL2_CX->f128 & 0x5F) == 0) {
         func_800DEBB8(0, 1);
@@ -5432,7 +5432,7 @@ void func_800E2A7C(void)
     strcpy((char *)OVL2_DF0->f2F8 + 8, ((Unk800BCE60 *)D_800BCE60)->playerName);
 }
 
-void func_800E2AB4(void)
+void packAccountRecord(void)
 {
     Ovl2McFull *m;
     Unk800BCE60_95C *r;
@@ -5528,7 +5528,7 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCD1C);
 
 extern char D_800CCD1C[];
 
-void func_800E2F44(void)
+void packSaveRecord(void)
 {
     Unk800BCE60_95C *src;
     McSaveRecord *dst;
@@ -5577,7 +5577,7 @@ void func_800E30A4(int a)
     } while (src != end);
 }
 
-void func_800E30F4(u8 *out)
+void unpackAccountRecord(u8 *out)
 {
     Ovl2McFull *m;
     Unk800BCE60_95C *r;
@@ -5693,7 +5693,7 @@ void func_800E3658(int a)
     }
 }
 
-void func_800E36E0(unsigned char a0)
+void unpackSaveRecord(unsigned char a0)
 {
     int i;
     int j;
@@ -6653,7 +6653,7 @@ int func_800E57F0(int a, int b, int c)
     return 1;
 }
 
-int func_800E5A28(int a, int b, int c, int d)
+int stepAccountWrite(int a, int b, int c, int d)
 {
     int r, s, seed, n;
     int *q;
@@ -7740,7 +7740,7 @@ void func_800E8D78(void)
     func_800E30A4(D_80112DF8[5]);
     D_80112DF8[0xA] = 0;
     if ((unsigned)(D_80112DC4[0x38] - 2) < 3) {
-        func_800E2AB4();
+        packAccountRecord();
         D_80112DF8[0] = 0xC;
         D_80112DF8[1] = 6;
         p = (unsigned char *)D_80112DC0[0x17];
@@ -8181,7 +8181,7 @@ void func_800EA004(void)
         D_80112DF8[1] = D_80112DF8[1] + 2;
     }
     if (r == 1) {
-        func_800E2AB4();
+        packAccountRecord();
         func_800E2A7C();
         func_800E3658(D_80112DF8[5]);
         func_800E3658(-1);
@@ -8201,7 +8201,7 @@ int func_800EA0C8(void)
         p = D_80112DF8;
     }
 
-    r = func_800E5A28(p[4], p[5], -1, 1);
+    r = stepAccountWrite(p[4], p[5], -1, 1);
     if (r == -1) {
         D_80112DF8[1] = D_80112DF8[1] + 1;
     }
@@ -8496,7 +8496,7 @@ void func_800EAF44(void)
     D_80112DF8[1]++;
     ((struct S_5C *)D_80112DC0)->f5C[1] = 0x41;
     ((struct S_5C *)D_80112DC0)->f5C[0x1E] = 0;
-    func_800E2AB4();
+    packAccountRecord();
     for (i = 0; i < 6; i++) {
         if (D_80112DF8[6] == i) {
             ((struct S_5C *)D_80112DC0)->f5C[2 + i] = 0;
@@ -8517,13 +8517,13 @@ void func_800EB064(void)
     int r;
 
     func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
-    r = func_800E5A28(D_80112DF8[4], D_80112DF8[5], D_80112DF8[6], 1);
+    r = stepAccountWrite(D_80112DF8[4], D_80112DF8[5], D_80112DF8[6], 1);
     if (r == -1) {
         D_80112DF8[1] += 2;
     }
     if (r == 1) {
         D_80112DF8[1]++;
-        func_800E2F44();
+        packSaveRecord();
     }
     for (i = 0; i < 6; i++) {
         if (D_80112DF8[6] == i) {

@@ -587,7 +587,7 @@ void func_8003ADB4(void)
             }
             d = worldDistance(s2, e + 8);
             if (d < 0x2000) {
-                func_80044F94(s2, e + 8, &v);
+                getLocalPositionDelta(s2, e + 8, &v);
                 if (v.vz >= 0) {
                     if (func_80045090((int *)&v) < 0x600 || d < 0x800) {
                         q->f2C |= 2;
@@ -4070,7 +4070,7 @@ void func_80043EFC(s32 arg0, s16 arg1, s16 arg2)
     D_800BCFE0[3]++;
 }
 
-s32 func_80044034(s32 arg0)
+s32 requestObjectLeveling(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -4082,7 +4082,7 @@ s32 func_80044034(s32 arg0)
     return p->f80.vx != 0;
 }
 
-s32 func_8004409C(s32 idx)
+s32 stepDirectLeveling(s32 idx)
 {
     Unk800BCE4C *p;
     Unk800BCF24 *params;
@@ -4128,7 +4128,7 @@ s32 func_8004409C(s32 idx)
     return 0;
 }
 
-s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
+s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -4167,7 +4167,7 @@ s32 func_80044188(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
     return 1;
 }
 
-s32 func_80044360(s32 arg0, VECTOR *arg1)
+s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -4194,7 +4194,7 @@ s32 func_80044360(s32 arg0, VECTOR *arg1)
     return 1;
 }
 
-s32 func_80044474(s32 index, VECTOR *target)
+s32 stepBankedHeading(s32 index, VECTOR *target)
 {
     Unk800BCF24 *params = D_800BCEF8[index].f14;
     Unk800BCE4C *entity = D_800BCE5C[index];
@@ -4236,7 +4236,7 @@ s32 func_80044474(s32 index, VECTOR *target)
     return 1;
 }
 
-void func_8004463C(unsigned short *a0)
+void foldObjectAngles(unsigned short *a0)
 {
     if ((short)a0[0] >= 0x1001) {
         a0[0] = 0x2000 - (short)a0[0];
@@ -4262,7 +4262,7 @@ void func_8004463C(unsigned short *a0)
     }
 }
 
-s32 func_8004470C(s32 index, s32 distance)
+s32 updateObjectRollRate(s32 index, s32 distance)
 {
     Unk800BCEF8 *h = D_800BCEF8;
     Unk800BCEC0 *p = &D_800BCEC0[index];
@@ -4304,7 +4304,7 @@ s32 func_8004470C(s32 index, s32 distance)
     return p->f8;
 }
 
-s32 func_80044884(s32 index, s32 distance)
+s32 updateObjectPitchRate(s32 index, s32 distance)
 {
     Unk800BCEC0 *p = &D_800BCEC0[index];
     Unk800BCF24 *q = D_800BCEF8[index].f14;
@@ -4342,7 +4342,7 @@ s32 func_80044884(s32 index, s32 distance)
     return p->f4;
 }
 
-s32 func_800449DC(s32 arg0, s32 arg1)
+s32 updateObjectYawRate(s32 arg0, s32 arg1)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCF24 *e = D_800BCEF8[arg0].f14;
@@ -4363,7 +4363,7 @@ s32 func_800449DC(s32 arg0, s32 arg1)
     return p->f6;
 }
 
-void func_80044A6C(s32 arg0)
+void applyPendingObjectTurn(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -4385,22 +4385,22 @@ void func_80044A6C(s32 arg0)
     } else {
         e->f5 &= ~8;
     }
-    v = func_80044884(arg0, p->f80.vx);
+    v = updateObjectPitchRate(arg0, p->f80.vx);
     if (v != 0) {
         e->f30.vx = v;
         e->f54 |= 0x800000;
         p->f80.vx -= v;
     }
-    v = func_8004470C(arg0, p->f80.vz);
+    v = updateObjectRollRate(arg0, p->f80.vz);
     if (v != 0) {
         e->f18.vz += v;
         p->f80.vz -= v;
     }
-    v = func_800449DC(arg0, p->f80.vy);
+    v = updateObjectYawRate(arg0, p->f80.vy);
     if (v != 0) {
         e->f30.vy = v;
         e->f54 |= 0x800000;
         p->f80.vy -= v;
     }
-    func_8004463C((unsigned short *)&e->f18);
+    foldObjectAngles((unsigned short *)&e->f18);
 }

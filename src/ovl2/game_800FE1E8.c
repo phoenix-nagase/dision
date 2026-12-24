@@ -393,7 +393,7 @@ int func_800FEBB8(int a0, int a1, int a2, int a3)
     return r;
 }
 
-void func_800FEC84(unsigned int a)
+void markStageOptions(unsigned int a)
 {
     int i, j, k, n, c;
 
