@@ -16,7 +16,7 @@ typedef struct {
     u8 r, g, b, semi;
 } Quad;
 
-/* What an MenuDrawContext's f2C points to. */
+/* What an MenuDrawContext's drawState points to. */
 typedef struct {
     s16 f0;
     s16 f2;
@@ -28,29 +28,29 @@ typedef struct {
     s16 fE;
 } Unk800DD9DC_2C;
 
-/* An entry of an MenuDrawContext's f20: 12 bytes. */
+/* An entry of an MenuDrawContext's pageSlots: 12 bytes. */
 typedef struct { s16 f0, f2, f4, f6, f8, fA; } Unk800DD9DC_20;
 
 /* 0x58 bytes. */
 typedef struct {
-    s32 f0; /* first word of the loaded menu script */
-    DR_MODE *f4; /* the next free packet, of any kind */
-    void *f8[2]; /* 0x8000 bytes each */
-    u_long *f10;
-    void *f14[2]; /* 0x40 bytes each */
-    s32 f1C; /* bit mask of script pages to draw */
-    Unk800DD9DC_20 *f20; /* 0x20 entries */
-    s32 **f24; /* relocated menu page scripts */
+    s32 scriptHeader; /* first word of the loaded menu script */
+    DR_MODE *packetCursor; /* the next free packet, of any kind */
+    void *packetBuffers[2]; /* 0x8000 bytes each */
+    u_long *activeOrderingTable;
+    void *orderingTables[2]; /* 0x40 bytes each */
+    s32 pageMask; /* bit mask of script pages to draw */
+    Unk800DD9DC_20 *pageSlots; /* 0x20 entries */
+    s32 **pageScripts; /* relocated menu page scripts */
     char pad28[4];
-    Unk800DD9DC_2C *f2C; /* f30 */
-    Unk800DD9DC_2C f30;
-    s16 *f40; /* 0x10 entries, as f44 and f48 */
-    s16 *f44;
-    s16 *f48;
-    u8 *f4C; /* 0x40 script condition bytes */
-    s16 f50;
-    s16 f52;
-    s32 f54;
+    Unk800DD9DC_2C *drawState; /* initialDrawState */
+    Unk800DD9DC_2C initialDrawState;
+    s16 *transitionTicks; /* 0x10 entries, as transitionLimits and transitionPhases */
+    s16 *transitionLimits;
+    s16 *transitionPhases;
+    u8 *scriptConditions; /* 0x40 script condition bytes */
+    s16 accountNameX;
+    s16 accountNameY;
+    s32 accountDrawFlags;
 } MenuDrawContext;
 
 /* A draw-mode record: 12 bytes. */
@@ -119,8 +119,8 @@ _Static_assert(__builtin_offsetof(TitleMenuState, page) == 0x4C, "menu page");
 _Static_assert(__builtin_offsetof(TitleMenuState, pageStep) == 0x4E, "page step");
 _Static_assert(__builtin_offsetof(TitleMenuState, cardPort) == 0x5A, "card port");
 _Static_assert(__builtin_offsetof(TitleMenuState, accountSlot) == 0x5D, "account slot");
-_Static_assert(__builtin_offsetof(MenuDrawContext, f1C) == 0x1C, "script page mask");
-_Static_assert(__builtin_offsetof(MenuDrawContext, f4C) == 0x4C, "script conditions");
+_Static_assert(__builtin_offsetof(MenuDrawContext, pageMask) == 0x1C, "script page mask");
+_Static_assert(__builtin_offsetof(MenuDrawContext, scriptConditions) == 0x4C, "script conditions");
 #endif
 
 typedef struct {

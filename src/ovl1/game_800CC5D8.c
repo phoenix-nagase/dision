@@ -258,7 +258,7 @@ s32 beginAccountMenuLoad(void)
     displayControl->clearB = 0;
     requestStreamReset(0, 0);
     initMenuDrawContext();
-    menuDrawContext->f24 = relocateOffsetList(initialMenuScript);
+    menuDrawContext->pageScripts = relocateOffsetList(initialMenuScript);
     if (gameDisplayState->f95C.f10 & 2) {
         setMenuPageMask(1);
     } else {
@@ -280,8 +280,8 @@ int installAccountMenuAssets(void)
     items = relocateOffsetList((char *)displayScene->f60);
     loadSampleBank(items[8]);
     enableGameVoiceReverb();
-    menuDrawContext->f0 = *items[0];
-    menuDrawContext->f24 = relocateOffsetList(items[0]);
+    menuDrawContext->scriptHeader = *items[0];
+    menuDrawContext->pageScripts = relocateOffsetList(items[0]);
     buildCardHeader(&items[1], items[2]);
     func_800D8BA8(items[4]);
     uploadTitleMenuTim((s32)items[6]);

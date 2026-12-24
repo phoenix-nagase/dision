@@ -883,25 +883,25 @@ typedef struct {
 } Unk80090A74;
 /* What movieDecoder points to: the state around the DecDCT (MDEC) calls. */
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
+    u8 inputIndex;
+    u8 outputIndex;
+    u8 writePage;
+    u8 outputDone;
+    u8 stopRequested;
+    u8 rgb24;
     char pad6[2];
-    u_int *f8[2];
-    u_int *f10[2];
-    RECT f18[2];
-    u_short f28[4];
-    u_short f30[0x8800];
-    s16 f11030;
-    s16 f11032;
+    u_int *input[2];
+    u_int *output[2];
+    RECT pageRects[2];
+    u_short sliceRect[4];
+    u_short vlcTable[0x8800];
+    s16 frameWidth;
+    s16 frameHeight;
     s16 f11034;
-    s16 f11036;
-    s32 f11038;
-    s32 f1103C;
-    s32 f11040;
+    s16 sliceWords;
+    s32 streamId;
+    s32 streamRingBytes;
+    s32 streamRingAddress;
 } MovieDecoder;
 
 typedef struct { u8 a, b, c, d; } Unk800C6D80;

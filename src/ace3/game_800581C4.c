@@ -122,22 +122,22 @@ s32 stepPictureStream(void)
             } else {
                 streamDisplay->countdown--;
                 if (streamDisplay->countdown <= 0)
-                    movieStreamState->fA0 = 1;
-                if (movieStreamState->fA0) {
+                    movieStreamState->stopRequested = 1;
+                if (movieStreamState->stopRequested) {
                     if (movieInputState->showInput)
                         setInputSpriteLayout(0xFF, 0, 0);
                     streamDisplay->state = 3;
                 }
             }
         }
-        movieStreamState->f4++;
+        movieStreamState->pictureTicks++;
         break;
     case 2:
         if (gameDisplayState->input.pressed & 0x40)
-            movieStreamState->fA0 = 1;
+            movieStreamState->stopRequested = 1;
         if (tickStreamDisplay(0)) {
             streamDisplay->state = 3;
-            movieStreamState->f4 = 0;
+            movieStreamState->pictureTicks = 0;
         }
         break;
     case 3:
@@ -208,31 +208,31 @@ int initPictureStreamArena(int a0, int a1, int cursor, int size, int p5, int p6,
 void initPictureStreamState(Unk800586AC *a)
 {
     int i, j, k;
-    movieStreamState->fCC = a->f4;
-    movieStreamState->fD0 = a->f8;
-    movieStreamState->fD4 = a->fC;
+    movieStreamState->streamId = a->f4;
+    movieStreamState->ringBytes = a->f8;
+    movieStreamState->ringAddress = a->fC;
     movieStreamState->fA1 = a->f0.mode;
-    movieStreamState->f9E = 0;
-    movieStreamState->f9F = 0;
-    movieStreamState->fA0 = 0;
-    movieStreamState->fA = 0;
-    movieStreamState->f4 = movieStreamState->fC = movieStreamState->f1 = 0;
-    movieStreamState->f0 = 0;
-    movieStreamState->f10 = 0;
-    movieStreamState->f8 = 0;
+    movieStreamState->writeBank = 0;
+    movieStreamState->displayBank = 0;
+    movieStreamState->stopRequested = 0;
+    movieStreamState->effectKind = 0;
+    movieStreamState->pictureTicks = movieStreamState->effectTicks = movieStreamState->entriesActive = 0;
+    movieStreamState->pendingTransition = 0;
+    movieStreamState->entryIndex = 0;
+    movieStreamState->pictureIndex = 0;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            movieStreamState->f12[i][j].f0 = 0;
-            movieStreamState->f12[i][j].f2 = 0;
-            movieStreamState->f12[i][j].f4 = 0;
+            movieStreamState->entries[i][j].kind = 0;
+            movieStreamState->entries[i][j].startTick = 0;
+            movieStreamState->entries[i][j].endTick = 0;
             for (k = 0; k < 4; k++) {
-                movieStreamState->f12[i][j].f6[k] = -1;
+                movieStreamState->entries[i][j].params[k] = -1;
             }
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 20; j++) {
-            movieStreamState->fA2[i][j] = 0;
+            movieStreamState->tileClutFlags[i][j] = 0;
         }
     }
 }
@@ -240,12 +240,12 @@ void initPictureStreamState(Unk800586AC *a)
 void queueStreamPlayback(void)
 {
     int flags = movieInputState->showInput ? 0x3000 : 0x2000;
-    enqueueStreamPlayback(movieStreamState->fCC, movieStreamState->fD4, movieStreamState->fD0, flags, markStreamComplete);
+    enqueueStreamPlayback(movieStreamState->streamId, movieStreamState->ringAddress, movieStreamState->ringBytes, flags, markStreamComplete);
 }
 
 void markStreamComplete(s32 status)
 {
-    movieStreamState->fA0 = 1;
+    movieStreamState->stopRequested = 1;
 }
 
 int requestPictureStreamReset(void)
@@ -256,7 +256,7 @@ int requestPictureStreamReset(void)
 
 int isStreamWriteBankZero(void)
 {
-    return !movieStreamState->f9E;
+    return !movieStreamState->writeBank;
 }
 
 s32 processStreamPictureChunk(MovieStreamState *p);
@@ -277,7 +277,7 @@ int primePictureStream(int nonblocking)
             VSync(0);
             remaining--;
             if (remaining < 0) {
-                movieStreamState->fA0 = 1;
+                movieStreamState->stopRequested = 1;
                 break;
             }
         }
@@ -300,7 +300,7 @@ s32 processStreamPictureChunk(MovieStreamState *p)
     if (acquireStreamChunk(&data, &h))
         return 0;
     if (!h->f6)
-        p->fA0 = 1;
+        p->stopRequested = 1;
     type = h->fC & 15;
     state = h->fC >> 4;
     frame = h->fD;
@@ -318,83 +318,83 @@ s32 processStreamPictureChunk(MovieStreamState *p)
             data[word] = data[word + 1];
     }
     if (index == last + 15) {
-        p->f9E = !p->f9E;
+        p->writeBank = !p->writeBank;
         if (frame == 1)
-            p->f9E = 0;
+            p->writeBank = 0;
         for (i = 0; i < 5; i++) {
-            p->f12[p->f9E][i].f0 = 0;
-            p->f12[p->f9E][i].f2 = -1;
-            p->f12[p->f9E][i].f4 = -1;
+            p->entries[p->writeBank][i].kind = 0;
+            p->entries[p->writeBank][i].startTick = -1;
+            p->entries[p->writeBank][i].endTick = -1;
             for (j = 0; j < 4; j++)
-                p->f12[p->f9E][i].f6[j] = 0;
+                p->entries[p->writeBank][i].params[j] = 0;
         }
     }
     /* The final four image blocks each supply two tile flags. */
     switch (index) {
     case 17:
-        p->fA2[p->f9E][0] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][0] = h->f13 >> 4;
         break;
     case 16:
-        p->fA2[p->f9E][1] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][1] = h->f13 >> 4;
         break;
     case 15:
-        p->fA2[p->f9E][2] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][2] = h->f13 >> 4;
         break;
     case 14:
-        p->fA2[p->f9E][3] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][3] = h->f13 >> 4;
         break;
     case 13:
-        p->fA2[p->f9E][4] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][4] = h->f13 >> 4;
         break;
     case 12:
-        p->fA2[p->f9E][5] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][5] = h->f13 >> 4;
         break;
     case 11:
-        p->fA2[p->f9E][6] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][6] = h->f13 >> 4;
         break;
     case 10:
-        p->fA2[p->f9E][7] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][7] = h->f13 >> 4;
         break;
     case 9:
-        p->fA2[p->f9E][8] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][8] = h->f13 >> 4;
         break;
     case 8:
-        p->fA2[p->f9E][9] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][9] = h->f13 >> 4;
         break;
     case 7:
-        p->fA2[p->f9E][10] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][10] = h->f13 >> 4;
         break;
     case 6:
-        p->fA2[p->f9E][11] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][11] = h->f13 >> 4;
         break;
     case 5:
-        p->fA2[p->f9E][12] = h->f13 >> 4;
-        p->fA2[p->f9E][16] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][12] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][16] = h->f13 >> 4;
         break;
     case 4:
-        p->fA2[p->f9E][13] = h->f13 >> 4;
-        p->fA2[p->f9E][17] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][13] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][17] = h->f13 >> 4;
         break;
     case 3:
-        p->fA2[p->f9E][14] = h->f13 >> 4;
-        p->fA2[p->f9E][18] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][14] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][18] = h->f13 >> 4;
         break;
     case 2:
-        p->fA2[p->f9E][15] = h->f13 >> 4;
-        p->fA2[p->f9E][19] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][15] = h->f13 >> 4;
+        p->tileClutFlags[p->writeBank][19] = h->f13 >> 4;
         break;
     }
     if ((h->f10 & 15) == 1) {
         slot = h->f10 >> 4;
-        p->f12[p->f9E][slot].f0 = h->f11 & 15;
-        p->f12[p->f9E][slot].f2 = h->f14;
-        p->f12[p->f9E][slot].f4 = h->f16;
+        p->entries[p->writeBank][slot].kind = h->f11 & 15;
+        p->entries[p->writeBank][slot].startTick = h->f14;
+        p->entries[p->writeBank][slot].endTick = h->f16;
         for (i = 0; i < 4; i++)
-            p->f12[p->f9E][slot].f6[i] = h->f18[i];
+            p->entries[p->writeBank][slot].params[i] = h->f18[i];
     }
     if (!type) {
         if (index >= 2) {
-            if (!p->f9E) {
+            if (!p->writeBank) {
                 baseX = 0x300;
                 baseY = 0;
             } else {
@@ -409,7 +409,7 @@ s32 processStreamPictureChunk(MovieStreamState *p)
             streamImageRects[index].x = 0x300;
             streamImageRects[index].w = 256;
             streamImageRects[index].h = 1;
-            if (!p->f9E) {
+            if (!p->writeBank) {
                 if (index != 0) {
                     if (index == 1)
                         streamImageRects[1].y = 0x118;
@@ -430,9 +430,9 @@ s32 processStreamPictureChunk(MovieStreamState *p)
     }
     if (state == 1) {
         if (frame != 1)
-            p->f0 = 1;
+            p->pendingTransition = 1;
         else
-            p->f0 = 2;
+            p->pendingTransition = 2;
     }
     releaseStreamChunk(h);
     return 1;
@@ -450,33 +450,33 @@ int tickStreamDisplay(int unused)
     int shade;
     MovieStreamState *p;
 
-    if (movieStreamState->f0 != 0) {
-        if (movieStreamState->f0 == 1) {
-            movieStreamState->f9F ^= 1;
-            movieStreamState->f8++;
+    if (movieStreamState->pendingTransition != 0) {
+        if (movieStreamState->pendingTransition == 1) {
+            movieStreamState->displayBank ^= 1;
+            movieStreamState->pictureIndex++;
         } else {
-            movieStreamState->f9F = 0;
-            movieStreamState->f8 = 0;
-            movieStreamState->f1 = 1;
+            movieStreamState->displayBank = 0;
+            movieStreamState->pictureIndex = 0;
+            movieStreamState->entriesActive = 1;
         }
-        movieStreamState->f0 = 0;
+        movieStreamState->pendingTransition = 0;
         p = movieStreamState;
-        p->f10 = 0;
-        p->f4 = 0;
-        movieStreamState->fA = 0;
+        p->entryIndex = 0;
+        p->pictureTicks = 0;
+        movieStreamState->effectKind = 0;
     }
-    if (movieStreamState->f1 == 1) {
+    if (movieStreamState->entriesActive == 1) {
         streamDisplay->cursor = (u_long *)drawStreamEntry(movieStreamState, (u32 *)streamDisplay->cursor, (u32 *)streamDisplay->curOt);
     } else {
         rect = streamFadeRect[0];
-        v = movieStreamState->f4 - 30;
+        v = movieStreamState->pictureTicks - 30;
         if ((u32)v < 181) {
             if ((u32)v < 64) {
                 shade = 4096 - (v << 6);
-            } else if ((u32)(movieStreamState->f4 - 94) < 52) {
+            } else if ((u32)(movieStreamState->pictureTicks - 94) < 52) {
                 shade = 0;
             } else {
-                v = movieStreamState->f4 - 146;
+                v = movieStreamState->pictureTicks - 146;
                 shade = 4096;
                 if ((u32)v < 64)
                     shade = v << 6;
@@ -489,8 +489,8 @@ int tickStreamDisplay(int unused)
     }
 
     processStreamPictureChunk(movieStreamState);
-    movieStreamState->f4++;
-    return movieStreamState->fA0 == 1;
+    movieStreamState->pictureTicks++;
+    return movieStreamState->stopRequested == 1;
 }
 
 u32 *drawStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot);
@@ -499,30 +499,30 @@ u32 *drawStreamFadeRect(MovieStreamState *ctx, u32 *p, u32 *ot);
 u32 *drawZoomedStreamPicture(MovieStreamState *ctx, u32 *p, u32 *ot);
 u32 *drawScrollingStreamPicture(MovieStreamState *ctx, u32 *p, u32 *ot);
 
-/* One pass of the f12 entry in use: when the time (f4) reaches the end of
- * the entry go to the next, when it reaches an entry's f2 take that entry's
- * kind; then draw by kind (fA), counting passes in fC, and the border. */
+/* One pass of the entries entry in use: when the time (pictureTicks) reaches the end of
+ * the entry go to the next, when it reaches an entry's startTick take that entry's
+ * kind; then draw by kind (effectKind), counting passes in effectTicks, and the border. */
 u32 *drawStreamEntry(MovieStreamState *ctx, u32 *p, u32 *ot)
 {
     u32 *r;
 
-    if (ctx->f4 == ctx->f12[ctx->f9F][ctx->f10].f4 + ctx->f12[ctx->f9F][ctx->f10].f6[3]) {
-        ctx->fA = 0;
-        ctx->fC = 0;
-        ctx->f10++;
+    if (ctx->pictureTicks == ctx->entries[ctx->displayBank][ctx->entryIndex].endTick + ctx->entries[ctx->displayBank][ctx->entryIndex].params[3]) {
+        ctx->effectKind = 0;
+        ctx->effectTicks = 0;
+        ctx->entryIndex++;
     }
-    if (ctx->f4 == ctx->f12[ctx->f9F][ctx->f10].f2) {
-        ctx->fA = ctx->f12[ctx->f9F][ctx->f10].f0;
-        ctx->fC = 0;
+    if (ctx->pictureTicks == ctx->entries[ctx->displayBank][ctx->entryIndex].startTick) {
+        ctx->effectKind = ctx->entries[ctx->displayBank][ctx->entryIndex].kind;
+        ctx->effectTicks = 0;
     }
-    switch (ctx->fA) {
+    switch (ctx->effectKind) {
     case 0:
         p = drawStreamTiles(ctx, p, ot);
         break;
     case 1:
         r = drawStreamTiles(ctx, p, ot);
         p = fadeStreamTiles(ctx, r, ot);
-        ctx->fC++;
+        ctx->effectTicks++;
         break;
     case 2:
     case 3:
@@ -530,20 +530,20 @@ u32 *drawStreamEntry(MovieStreamState *ctx, u32 *p, u32 *ot)
     case 5:
         r = drawStreamTiles(ctx, p, ot);
         p = drawStreamFadeRect(ctx, r, ot);
-        ctx->fC++;
+        ctx->effectTicks++;
         break;
     case 6:
         p = drawZoomedStreamPicture(ctx, p, ot);
-        ctx->fC++;
+        ctx->effectTicks++;
         break;
     case 7:
         p = drawScrollingStreamPicture(ctx, p, ot);
-        ctx->fC++;
+        ctx->effectTicks++;
         break;
     case 8:
     case 9:
         p = drawStreamTiles(ctx, p, ot);
-        ctx->fC++;
+        ctx->effectTicks++;
         break;
     }
     return drawStreamBorder(p, ot);
@@ -564,26 +564,26 @@ u32 *drawStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot)
     shade = 128;
     left = 32;
     top = 100;
-    if (ctx->fA == 1) {
-        frames = ctx->f12[movieStreamState->f9F][movieStreamState->f10].f4
-               - ctx->f12[movieStreamState->f9F][movieStreamState->f10].f2 - 1;
-        shade = -(ctx->fC << 7) / frames + 128;
+    if (ctx->effectKind == 1) {
+        frames = ctx->entries[movieStreamState->displayBank][movieStreamState->entryIndex].endTick
+               - ctx->entries[movieStreamState->displayBank][movieStreamState->entryIndex].startTick - 1;
+        shade = -(ctx->effectTicks << 7) / frames + 128;
         if (shade > 128)
             shade = 128;
         if (shade < 0)
             shade = 0;
     }
-    if (ctx->fA == 8) {
-        duration = ctx->f12[ctx->f9F][ctx->f10].f6[0];
+    if (ctx->effectKind == 8) {
+        duration = ctx->entries[ctx->displayBank][ctx->entryIndex].params[0];
         /* Pulse amplitude. The tile loop reuses v for the texture coordinate. */
-        v = (u16)ctx->f12[ctx->f9F][ctx->f10].f6[1];
+        v = (u16)ctx->entries[ctx->displayBank][ctx->entryIndex].params[1];
         if (!duration) {
             duration = 16;
             v = 8;
         }
         time = 0;
-        if (ctx->fC < duration * 2)
-            time = ctx->fC;
+        if (ctx->effectTicks < duration * 2)
+            time = ctx->effectTicks;
         shade = time * time * -(s16)v / (duration * duration)
               + time * ((s16)v + (s16)v) / duration + 128;
         if (shade > 255)
@@ -601,14 +601,14 @@ u32 *drawStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot)
         case 4: height = 24; break;
         default: height = 70; break;
         }
-        switch (ctx->f9F) {
+        switch (ctx->displayBank) {
         case 0:
             page = i < 16 ? 0x8C : 0x9C;
-            clut = !ctx->fA2[0][i] ? 0x4630 : 0x4670;
+            clut = !ctx->tileClutFlags[0][i] ? 0x4630 : 0x4670;
             break;
         case 1:
             page = i < 16 ? 0x8E : 0x9E;
-            clut = !ctx->fA2[ctx->f9F][i] ? 0x46B0 : 0x46F0;
+            clut = !ctx->tileClutFlags[ctx->displayBank][i] ? 0x46B0 : 0x46F0;
             break;
         }
         x = left | ((i % 4) * width);
@@ -642,7 +642,7 @@ u32 *drawStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot)
     return p;
 }
 
-/* Kind 1: the other tile set (f9F ^ 1) faded in over this one, 20
+/* Kind 1: the other tile set (displayBank ^ 1) faded in over this one, 20
  * semitransparent sprites. Link the page last so it runs first. */
 u32 *fadeStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot)
 {
@@ -658,13 +658,13 @@ u32 *fadeStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot)
     u32 color, cmd, blue, green, xy, uv, hi, lo;
     s32 set;
 
-    frames = ctx->f12[movieStreamState->f9F][movieStreamState->f10].f4
-           - ctx->f12[movieStreamState->f9F][movieStreamState->f10].f2 - 1;
-    shade = (ctx->fC << 7) / frames;
+    frames = ctx->entries[movieStreamState->displayBank][movieStreamState->entryIndex].endTick
+           - ctx->entries[movieStreamState->displayBank][movieStreamState->entryIndex].startTick - 1;
+    shade = (ctx->effectTicks << 7) / frames;
     page = clut = 0;
     left = 32;
     top = 100;
-    set = ctx->f9F ^ 1;
+    set = ctx->displayBank ^ 1;
     if (shade > 128)
         shade = 128;
     if (shade < 0)
@@ -682,11 +682,11 @@ u32 *fadeStreamTiles(MovieStreamState *ctx, u32 *p, u32 *ot)
         switch (set) {
         case 0:
             page = i < 16 ? 0xAC : 0xBC;
-            clut = !ctx->fA2[0][i] ? 0x4630 : 0x4670;
+            clut = !ctx->tileClutFlags[0][i] ? 0x4630 : 0x4670;
             break;
         case 1:
             page = i < 16 ? 0xAE : 0xBE;
-            clut = !ctx->fA2[set][i] ? 0x46B0 : 0x46F0;
+            clut = !ctx->tileClutFlags[set][i] ? 0x46B0 : 0x46F0;
             break;
         }
         x = left | ((i % 4) * width);
@@ -745,13 +745,13 @@ u32 *drawStreamFadeRect(MovieStreamState *ctx, u32 *p, u32 *ot)
     s32 mode, kind;
 
     base = slope = 0;
-    start = ctx->f12[ctx->f9F][ctx->f10].f2 + ctx->f12[ctx->f9F][ctx->f10].f6[0];
-    if (ctx->f12[ctx->f9F][ctx->f10].f6[1] != 0)
-        end = ctx->f12[ctx->f9F][ctx->f10].f6[1];
+    start = ctx->entries[ctx->displayBank][ctx->entryIndex].startTick + ctx->entries[ctx->displayBank][ctx->entryIndex].params[0];
+    if (ctx->entries[ctx->displayBank][ctx->entryIndex].params[1] != 0)
+        end = ctx->entries[ctx->displayBank][ctx->entryIndex].params[1];
     else
-        end = ctx->f12[ctx->f9F][ctx->f10].f4;
+        end = ctx->entries[ctx->displayBank][ctx->entryIndex].endTick;
     span = end - start;
-    switch (ctx->fA) {
+    switch (ctx->effectKind) {
     case 2:
     case 4:
         slope = 255;
@@ -763,8 +763,8 @@ u32 *drawStreamFadeRect(MovieStreamState *ctx, u32 *p, u32 *ot)
         base = 255;
         break;
     }
-    if (ctx->f4 >= start)
-        shade = base + ctx->fC * slope / span;
+    if (ctx->pictureTicks >= start)
+        shade = base + ctx->effectTicks * slope / span;
     else
         shade = base;
     level = 255;
@@ -780,7 +780,7 @@ u32 *drawStreamFadeRect(MovieStreamState *ctx, u32 *p, u32 *ot)
     p[0] = ot[1] | 0x03000000;
     ot[1] = ((u32)p << 8) >> 8;
     mode = 0;
-    kind = ctx->fA;
+    kind = ctx->effectKind;
     p += 4;
     if (kind >= 2) {
         if (kind < 4)
@@ -797,8 +797,8 @@ u32 *drawStreamFadeRect(MovieStreamState *ctx, u32 *p, u32 *ot)
 
 u32 *drawZoomedStreamPicture(MovieStreamState *ctx, u32 *p, u32 *ot)
 {
-    int set = ctx->f9F;
-    int scale = ctx->f12[set][ctx->f10].f6[2];
+    int set = ctx->displayBank;
+    int scale = ctx->entries[set][ctx->entryIndex].params[2];
     short w = 256 / scale;
     short h = 280 / scale;
     int clut = 0;
@@ -809,8 +809,8 @@ u32 *drawZoomedStreamPicture(MovieStreamState *ctx, u32 *p, u32 *ot)
     short width = 0x100;
     short height = 0x118;
 
-    u = (u8)ctx->f12[set][ctx->f10].f6[0] - w / 2;
-    v = (u8)ctx->f12[set][ctx->f10].f6[1] - h / 2;
+    u = (u8)ctx->entries[set][ctx->entryIndex].params[0] - w / 2;
+    v = (u8)ctx->entries[set][ctx->entryIndex].params[1] - h / 2;
     switch (set) {
     case 0:
         tpage = 0x8C;
@@ -835,7 +835,7 @@ u32 *drawZoomedStreamPicture(MovieStreamState *ctx, u32 *p, u32 *ot)
     return p + 10;
 }
 
-/* Kind 7: the picture scrolling by fC, as one textured quad, or two when
+/* Kind 7: the picture scrolling by effectTicks, as one textured quad, or two when
  * it wraps past the texture page. */
 u32 *drawScrollingStreamPicture(MovieStreamState *ctx, u32 *buf, u32 *ot)
 {
@@ -857,7 +857,7 @@ u32 *drawScrollingStreamPicture(MovieStreamState *ctx, u32 *buf, u32 *ot)
     left = 32;
     width = 256;
     step = 4;
-    frame = ctx->fC;
+    frame = ctx->effectTicks;
     doubleU = (frame << 1) * rate;
     page = clut = 0;
     p = buf;
@@ -881,10 +881,10 @@ u32 *drawScrollingStreamPicture(MovieStreamState *ctx, u32 *buf, u32 *ot)
     for (i = 0; i < count; i++) {
         if (i == 1) {
             v = 0;
-            top = step * ctx->fC + 356;
-            vSpan = height = 24 - step * ctx->fC;
+            top = step * ctx->effectTicks + 356;
+            vSpan = height = 24 - step * ctx->effectTicks;
         }
-        switch (ctx->f9F) {
+        switch (ctx->displayBank) {
         case 0:
             page = i == 0 ? 0x8C : 0x9C;
             clut = 0x4630;

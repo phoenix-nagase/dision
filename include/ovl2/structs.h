@@ -342,28 +342,28 @@ typedef struct {
 
 /* The block menuMovieDecoder points to (two inputs, ten output buffers, two phases at f38). */
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
+    u8 inputIndex;
+    u8 outputIndex;
+    u8 writePage;
+    u8 outputDone;
+    u8 stopRequested;
+    u8 rgb24;
     char pad6[2];
     u_int *input[2];
     u_int *output[10];
-    Unk80112E18_38 f38[2];
-    u16 f48;
-    u16 f4A;
-    s16 f4C;
-    s16 f4E;
+    Unk80112E18_38 pageRects[2];
+    u16 sliceX;
+    u16 sliceY;
+    s16 sliceWidth;
+    s16 sliceHeight;
     u_short vlcTable[(0x11050 - 0x50) / 2];
-    s16 f11050;
-    s16 f11052;
+    s16 frameWidth;
+    s16 frameHeight;
     u16 f11054;
-    s16 f11056;
-    int f11058;
-    int f1105C;
-    int f11060;
+    s16 sliceWords;
+    int streamId;
+    int streamRingBytes;
+    int streamRingAddress;
     int f11064;
     int timeout;
 } MenuMovieDecoder;
@@ -643,7 +643,7 @@ typedef struct {
     char pad6[0x32 - 6];
     u8 f32, f33, f34;
     u8 f35[4];
-    u8 f39[4];
+    u8 listRowKinds[4];
     u8 pad3D[3];
 } MenuDrawSelection;
 

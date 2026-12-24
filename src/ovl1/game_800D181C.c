@@ -1329,19 +1329,19 @@ void packWorkingSaveRecord(void)
 
     printf("pMcrd->my_data : %8x\n", (u32)dst);
     dst->frames = q->f6D0;
-    dst->f113 = gameDisplayState->missionSlot;
+    dst->missionSlot = gameDisplayState->missionSlot;
     dst->difficulty = gameDisplayState->difficulty;
     for (i = 0; i < 0x3C; i++) {
-        dst->f4[i] = q->lastFrames[i];
-        dst->f9A[i] = q->f4F0[i];
+        dst->lastFrames[i] = q->lastFrames[i];
+        dst->lastDebriefEventCount[i] = q->f4F0[i];
         dst->fD6[i] = q->f5E0[i];
-        dst->f118 = gameDisplayState->stageEntryId;
-        dst->f119 = gameDisplayState->f3A9;
-        dst->f11A = gameDisplayState->f3AA;
-        dst->f11B = gameDisplayState->f3AB;
+        dst->stageEntryId = gameDisplayState->stageEntryId;
+        dst->gunId = gameDisplayState->f3A9;
+        dst->primaryWeaponId = gameDisplayState->f3AA;
+        dst->alternateWeaponId = gameDisplayState->f3AB;
     }
     for (i = 0; i < 0x1E; i++) {
-        dst->f7C[i] = (q->lastRank[i * 2] & 0xF) | ((q->lastRank[i * 2 + 1] & 0xF) << 4);
+        dst->packedLastRank[i] = (q->lastRank[i * 2] & 0xF) | ((q->lastRank[i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 100; i++) {
         dst->f11C[i] = 0;
@@ -1482,22 +1482,22 @@ void unpackTitleSaveRecord(u8 arg0)
 
     q->f1 = arg0;
     q->f6D0 = src->frames;
-    gameDisplayState->missionSlot = src->f113;
+    gameDisplayState->missionSlot = src->missionSlot;
     gameDisplayState->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
-        q->lastFrames[i] = src->f4[i];
+        q->lastFrames[i] = src->lastFrames[i];
         /* This first pass spans f7C and part of f9A. The next loop unpacks f7C. */
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
-        q->f4F0[i] = src->f9A[i];
+        q->f4F0[i] = src->lastDebriefEventCount[i];
         q->f5E0[i] = src->fD6[i];
-        gameDisplayState->stageEntryId = src->f118;
-        gameDisplayState->f3A9 = src->f119;
-        gameDisplayState->f3AA = src->f11A;
-        gameDisplayState->f3AB = src->f11B;
+        gameDisplayState->stageEntryId = src->stageEntryId;
+        gameDisplayState->f3A9 = src->gunId;
+        gameDisplayState->f3AA = src->primaryWeaponId;
+        gameDisplayState->f3AB = src->alternateWeaponId;
     }
     for (i = 0; i < 0x1E; i++) {
-        q->lastRank[i * 2] = src->f7C[i] & 0xF;
-        q->lastRank[i * 2 + 1] = src->f7C[i] >> 4;
+        q->lastRank[i * 2] = src->packedLastRank[i] & 0xF;
+        q->lastRank[i * 2 + 1] = src->packedLastRank[i] >> 4;
     }
 }
 
@@ -1840,7 +1840,7 @@ char *formatSaveTime(u8 arg0)
 
 char *saveMissionName(unsigned char arg)
 {
-    return (char *)saveMissionNames[cardState->f2FC[arg]->f113];
+    return (char *)saveMissionNames[cardState->f2FC[arg]->missionSlot];
 }
 
 extern u8 missionUnits[];
@@ -1848,7 +1848,7 @@ extern const char *saveUnitNames[];
 
 char *saveUnitName(u8 a0)
 {
-    int i = cardState->f2FC[a0]->f113;
+    int i = cardState->f2FC[a0]->missionSlot;
     return (char *)saveUnitNames[missionUnits[i]];
 }
 

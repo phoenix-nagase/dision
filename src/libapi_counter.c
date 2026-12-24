@@ -2,9 +2,9 @@
 #include "psyq/libapi.h"
 #include "sdk_internal.h"
 
-extern RCntRegs *D_8019471C;
-extern volatile u32 *D_80194718;
-extern u32 D_80194720[];
+extern RCntRegs *rootCounters;
+extern volatile u32 *counterInterruptRegs;
+extern u32 counterInterruptMasks[];
 
 int SetRCnt(int a0, unsigned short a1, int a2) {
     int a3;
@@ -18,7 +18,7 @@ int SetRCnt(int a0, unsigned short a1, int a2) {
         return 0;
     }
 
-    p = (RCntRegs *)((t << 4) + (int)D_8019471C);
+    p = (RCntRegs *)((t << 4) + (int)rootCounters);
     c = (unsigned)t < 2;
 
     p->mode = 0;
@@ -41,7 +41,7 @@ int SetRCnt(int a0, unsigned short a1, int a2) {
         a3 |= 0x10;
     }
 
-    ((RCntRegs *)((t << 4) + (int)D_8019471C))->mode = a3;
+    ((RCntRegs *)((t << 4) + (int)rootCounters))->mode = a3;
     return 1;
 }
 
@@ -51,20 +51,20 @@ int GetRCnt(int spec)
 
     if (i >= 3)
         return 0;
-    return D_8019471C[i].count;
+    return rootCounters[i].count;
 }
 
 int StartRCnt(int a0)
 {
     int t = a0 & 0xFFFF;
-    volatile u32 *p = D_80194718;
-    p[1] = p[1] | D_80194720[t];
+    volatile u32 *p = counterInterruptRegs;
+    p[1] = p[1] | counterInterruptMasks[t];
     return t < 3;
 }
 
 int StopRCnt(int idx)
 {
-    D_80194718[1] &= ~D_80194720[idx & 0xFFFF];
+    counterInterruptRegs[1] &= ~counterInterruptMasks[idx & 0xFFFF];
     return 1;
 }
 
@@ -74,6 +74,6 @@ int ResetRCnt(int spec)
 
     if (i >= 3)
         return 0;
-    D_8019471C[i].count = 0;
+    rootCounters[i].count = 0;
     return 1;
 }
