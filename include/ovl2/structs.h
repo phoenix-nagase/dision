@@ -364,7 +364,7 @@ typedef struct {
     int streamId;
     int streamRingBytes;
     int streamRingAddress;
-    int f11064;
+    int decodeStopLatched;
     int timeout;
 } MenuMovieDecoder;
 
@@ -528,7 +528,8 @@ typedef struct {
     s32 fFC;
     SVECTOR f100;
     int f108;
-    char pad10C[0x118 - 0x10C];
+    char pad10C[0x114 - 0x10C];
+    int pictureMovieState;
     int f118;
     int f11C;
     int *f120;
@@ -590,6 +591,7 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
                __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0 &&
                __builtin_offsetof(Ovl2Gs, f130) == 0x130, "stream counters");
 _Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
+_Static_assert(__builtin_offsetof(Ovl2Gs, pictureMovieState) == 0x114, "picture movie state");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, assetReadPending) == 0x44, "asset read");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, pageOpen) == 0x974, "pageOpen");
 _Static_assert(__builtin_offsetof(Ovl2Gs, records) == 0x16C, "records");

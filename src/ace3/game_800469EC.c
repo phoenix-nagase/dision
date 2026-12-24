@@ -2457,7 +2457,95 @@ void markActiveMissionLinks(void)
     }
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BED4);
+void applyMissionObjectLinks(void)
+{
+    Unk800BCE4C *src;
+    Unk800BCE4C *dst;
+    s32 i;
+    s32 angle, heading, pitch, cosPitch;
+    s32 x, z, productX, productZ;
+    s32 target;
+    extern PlayerFlightState *playerFlightState;
+
+    for (i = 0; i < objectLinkCount; i++) {
+        if (!(missionObjectLinkFlags[i] & 1)) {
+            continue;
+        }
+        src = sceneObjectSlots[objectLinkDefs[i].sourceSlot];
+        dst = sceneObjectSlots[objectLinkDefs[i].destinationSlot];
+        if (objectLinkDefs[i].linkType == 3) {
+            if (objectLinkDefs[i].sourceSlot == 0) {
+                dst->f4 = 0;
+                dst->f5 |= 1;
+            }
+            dst->position.vx = src->position.vx;
+            dst->position.vy = -0x42000 - (u32)src->position.vy;
+            dst->position.vz = src->position.vz;
+            dst->rotation.vx = -src->rotation.vx;
+            dst->rotation.vy = src->rotation.vy;
+            dst->rotation.vz = 0x2000 - src->rotation.vz;
+            if (~src->flags & 0x10000) {
+                dst->flags &= ~0x10000;
+            }
+        } else if (objectLinkDefs[i].linkType == 4) {
+            transformLocalPoint((ObjectPose *)&src->position, &objectLinkDefs[i].offset,
+                                &dst->position);
+            dst->rotation.vx = src->rotation.vx;
+            dst->rotation.vy = src->rotation.vy;
+            dst->rotation.vz = src->rotation.vz + 0x1FFF;
+            dst->velocity = src->velocity;
+            dst->motionAndHitFlags &= 0x7FFFFFFF;
+        } else if (objectLinkDefs[i].linkType == 5) {
+            angle = (dst->rotation.vy - src->rotation.vy) & 0x3FFF;
+            if (angle > 0x1C00 && angle < 0x2400) {
+                missionObjectLinkFlags[i] ^= 0x10;
+            }
+            /* Use the new side immediately, before copying the source yaw. */
+            angle = (src->rotation.vy + 0x1000) & 0x3FFF;
+            if (missionObjectLinkFlags[i] & 0x10) {
+                angle = (angle + 0x2000) & 0x3FFF;
+            }
+
+            heading = angle & 0x3FFF;
+            x = angleSinTable[heading];
+            angle = src->rotation.vx;
+            pitch = angle & 0x3FFF;
+            cosPitch = angleSinTable[pitch + 0x1000];
+            z = angleSinTable[heading + 0x1000];
+            productX = x * cosPitch;
+            productZ = z * cosPitch;
+            x = productX >> 9;
+            z = productZ >> 9;
+            dst->position.vx = (u32)src->position.vx + x;
+            dst->position.vy = (u32)src->position.vy + angleSinTable[pitch] * 32;
+            dst->position.vz = (u32)src->position.vz + z;
+            dst->rotation = src->rotation;
+            if (src->f5 & 8) {
+                dst->f5 |= 8;
+            } else {
+                dst->f5 &= ~8;
+            }
+
+            if (playerFlightState->flightEventFlags & 0x4000) {
+                /* The lock gates the shot target. The selection supplies the slot. */
+                target = -1;
+                if (sharedHudState.lockedTargetSlot != 0xFF) {
+                    target = sceneObjectSlots[sharedHudState.targetSlot]->flags;
+                }
+                spawnPresetMissile(src->flags, &dst->position, &src->velocity, target, 0x102);
+            }
+        } else if (objectLinkDefs[i].linkType == 6) {
+            transformLocalPoint((ObjectPose *)&src->position, &objectLinkDefs[i].offset,
+                                &dst->position);
+            dst->rotation = src->rotation;
+            dst->rotation.vz = (stageScene->sceneTicks & 0x3F) << 8;
+        } else {
+            transformLocalPoint((ObjectPose *)&src->position, &objectLinkDefs[i].offset,
+                                &dst->position);
+            dst->rotation = src->rotation;
+        }
+    }
+}
 
 void enableMissionObjectLink(s32 arg0)
 {

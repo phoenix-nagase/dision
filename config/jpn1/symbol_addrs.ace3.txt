@@ -2198,6 +2198,7 @@ getGroupMemberOffset = 0x8004BD18; // type:func
 getGroupMemberRoll = 0x8004BD68; // type:func
 releaseObjectGroup = 0x8004BDA8; // type:func
 markActiveMissionLinks = 0x8004BE34; // type:func
+applyMissionObjectLinks = 0x8004BED4; // type:func
 enableMissionObjectLink = 0x8004C2C8; // type:func
 disableMissionObjectLink = 0x8004C338; // type:func
 propagateLinkedObjectDestruction = 0x8004C3C4; // type:func
