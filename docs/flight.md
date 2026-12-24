@@ -32,6 +32,36 @@ multiplier of 128/4096. After velocity and orientation change,
 direction in the aircraft frame. Both angle calculations use Z as the
 second argument. Relative roll becomes zero.
 
+## Winged speed and thrust limits
+
+At `8006EF30`, the absolute rotated forward component shifted left five
+restores the velocity scale. Only above `rate[15]` does the step rescale
+all three velocity components by a common factor in sixty-fourths and
+set the speed sample to `rate[15]`. The sample stays in velocity units.
+
+`8006EA88` shifts signed Q12 Y right by 12 and bounds it between
+`rate[11]` and zero. The negative-speed branch clears the speed argument,
+but the first height quotient replaces it at `8006EB00` before use.
+Height and rates determine all three speeds and the 0–4096 return
+factor. High cannot exceed low + `rate[16]` − `rate[14]`.
+
+Thrust uses middle and high. The first matching flight mode mask
+overrides those two speeds and selects the power for both signs.
+
+| Mask | Middle | High | Power |
+|---|---|---|---|
+| `0x8` | `0x10000` | `0x1A000` | `rate[18]` >> 1 |
+| `0x100` | `0x19A00` | `0x37000` | `rate[18]` |
+| `0xC000` | `0xF000` | `0x3C000` | `rate[18]` >> 1 |
+
+Otherwise both speeds come from the height calculation and power is
+`rate[18]`. At `8006E908` speed is bounded by zero and high before mapping
+to Q12. The height adjustment independently floors integer Y at −54822
+and admits positive Y. The caller clips the result to ±0x2000.
+It then applies the pitch-dependent ceiling from rates 19 and 20,
+scales by control authority and rotates the thrust vector. Only a
+negative rotated Y component receives the extra height factor.
+
 ## Player terrain contact and ground height
 
 `resolvePlayerTerrainContact` (`80070CF4`) checks the predicted position

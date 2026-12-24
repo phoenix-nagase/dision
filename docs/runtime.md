@@ -7700,3 +7700,201 @@ objects with flag 0x80. Both reset the counter on a phase change and
 increment it on that same call. A launcher target already covered by a
 projectile leaves the clock intact. Failing an angle check clears the
 launcher clock but preserves the gun clock.
+
+## Panel cue countdown
+
+At 12 ticks remaining, an idle panel with a clear radio plays sample
+`0x35`. The requested sample and portrait start at zero only if scene
+state bit `0x04` is set. If that bit is clear, the countdown drops to
+−1 and the cue expires. Radio activity during playback requests key-off
+for the voice returned by the sample player and hides the portrait.
+
+## Overlay 2 stat chart layout
+
+The chart reads its five ratings in record order but draws the perimeter in order 1, 2, 5, 3, 4 from the top toward the upper left. A rating of 15 reaches the axis endpoint. Flag 2 fills the chart and flag 1 prints the five numeric rows. The first three rows split signed hundredths into two parts, reading offsets `+8`, `+6` and `+A` in that order.
+
+## Movie input sprite reads
+
+The optional input sprites use a separate stream read. The completion
+callback clears the pending flag regardless of its result. The upload
+poll skips disabled input or a null buffer before checking that flag.
+With a buffer present and input enabled, it waits for completion,
+relocates the outer and nested offset lists, uploads the TIMs and waits
+for drawing to finish. The video decoder gets its frame data separately
+from the sector ring.
+
+## Stage resource views and lighting
+
+Stage setup copies a 0x44-byte resource block from display scene offset `+0x18` to stage scene offset `+0x244`. The terrain view covers only the first three pointers, for the header, tile indices and cell table. Setup then replaces entry 3 in the table reached through block offset `+0xC`. The copied pointer still refers to the shared table.
+
+Two pairs of header angles rotate the positive Z axis into rows 0 and 1 of the light matrix. The corresponding RGB triples occupy **columns** 0 and 1 of the color matrix. The remaining row and column start at zero. The RGB triple at header offset `+0x46` supplies the separate GTE back color.
+
+## Overlay 2 animated picture panels
+
+`definePicturePanelFrame` fills one of eight texture frames in a panel. It multiplies the low six bits of texture X and the width by four regardless of texture mode. It takes V from the low byte of texture Y. The texture page uses the low two mode bits and a blend value of 0 for −1 or 1 for any other input.
+
+The animation starts at frame zero. Each draw checks the tick against the delay before selecting a frame, so a zero delay advances immediately and wraps at the frame count.
+
+## HUD message pair release
+
+The panel steps both messages before checking whether to release the choice.
+When display bit 29 is clear, it decrements the signed countdown first.
+Both calls must return zero and the countdown must equal zero on that
+update. If either message remains live at zero, the next decrement takes
+the count to −1, which fails the release test.
+
+## Takeoff contact and heading
+
+`placePlayerAtTakeoffSite` casts vertically from site Y minus `0x64000` to site Y plus `0x64000`. A hit supplies the contact point, normal and surface. On a miss the routine copies the site coordinates into the contact point and leaves the normal and surface unchanged.
+
+The aircraft starts at contact Y minus `0x42000` with zero speed. Both the aircraft and its reference angles start with the site yaw and zero pitch and roll.
+
+## Movie line widths and color
+
+Kind 3 stores the two endpoint widths in the low bytes of the first
+point’s X and Y coordinates, respectively. The renderer subtracts the
+camera position using the full coordinate words, then reads those bytes
+again to scale each width by projection scale and endpoint depth.
+
+Kind 3 passes the signed halfword at +0 directly to the GTE depth cue
+for the stroke colors. Other kinds use its low 12 bits to index the
+angle table and substitute −0x1000 for a zero result.
+
+## Replay camera inputs
+
+When the replay camera swaps subjects, the target pose and its motion delta
+replace the player's pair. The player then supplies the other position for
+the distance and aiming calculations. The camera offset stays the same.
+Target mode 2 suppresses the swap even when presentation bit 0x100 is set.
+
+## Scene draw list entries
+
+The collectors end each list with model index 0xFF. The extended collector
+replaces that marker, subtracting 32 from the skipped slot but comparing
+the selected slot directly with its local index. Projectile entries leave
+the Q12 frame untouched and clear the model flags, so frame processing
+skips them. If both setup bits are set, 0x20 overrides 0x10.
+
+## Oriented burst ring closure
+
+Kind 1 projects 16 pairs of vertices. Each inner vertex uses three
+quarters of the outer radius. A failed projection breaks the strip.
+The closing quad needs valid projections at both ends, samples 15 and 0.
+Ordinary quads end with `0xE6000000`. Only the closing quad uses the
+mask command chosen from bit 2 of `effectFlags`.
+
+Movie op 9 supplies pitch and yaw in the low and high halves of the
+word at +4. Ops 0–5 use that same word for point age and lifetime.
+Op 8 skips the angle write. Both burst ops OR the sign-extended
+halfword at +2 with `0x10000000` to form the age and lifetime word.
+
+## Mission link direction and object events
+
+An active mission link copies range state from the source slot to the
+destination. Source slot zero only sets the destination's player distance
+to 1, leaving its other range fields intact. Type 4 starts disabled.
+Type 5 disables itself when a source with no hit points left causes a
+live destination to lose its remaining hit points.
+
+Both object definitions have separate event codes for enabling the model
+and activating the slot. Each can match the full scene event byte or its
+high nibble with the low bits cleared. If both match, the game handles
+the model first. Secondary model index 0xFF blocks model enabling
+without blocking activation.
+
+## Throttle trail sprite history
+
+Display flag `0x20000000` freezes the shared history word. Existing
+bits can still draw sprites. Otherwise the renderer shifts history left
+by two, tests each active trail for a new bit and writes the result
+back after both trails. Each trail reads up to 16 samples, newest first.
+The interpolation distance advances even over clear bits. The step
+changes by subtracting its arithmetic right shift by six each time.
+
+The sprite pass uses the trail’s ordering table offset minus two,
+with a lower limit of −19. If every sprite fails the screen bounds
+test, the pass leaves the packet cursor unchanged.
+
+## Target label placement
+
+Target icons and both label sizes share the sprite list at packet offset 0x1008.
+Each rectangle supplies four unsigned bytes in U, V, width, height order.
+Icons and regular labels end two pixels left of the anchor. Small labels
+start two pixels to its right. Both label routines skip zero-width entries
+without advancing the sprite count. The icon routine tests the low byte
+of the icon index instead.
+
+## Particle projection scratch
+
+The shard and dot cluster share a work area at 1F80001C. At offset
+0x68 the shard saves the center depth and converts it to an ordering
+table index after starting the triangle projection. The cluster saves
+the index itself. Both shift the depth right by three and cap the index
+at 4094. Each cluster iteration reuses three vector slots for two
+projections and writes six dots in a 13-word packet.
+
+## Cell sky midpoints
+
+Subdivision averages the signed X, Y and Z coordinates before projection.
+An odd negative sum rounds down. The color and texture coordinates use
+separate byte averages, so the U and V endpoints 0x8000 and 0xBF3F
+give a packed midpoint of 0x9F1F. Each new point gets its screen position,
+depth and clip code from a fresh projection.
+
+## Streak projection scratch
+
+The first pass projects one point at a time. Between passes the renderer
+reuses the first point slot for the previous camera angles and then the
+position delta. It restores the base point and restarts the same seed
+sequence for the second pass, projecting three points together into
+the remaining endpoints of each 13-word packet.
+
+## Reusing a missile slot while an approach warning is active
+
+`allocateWeaponProjectile` takes the lowest free slot. For a missile
+aimed at object 0 it increments `owners[0]` and overwrites `slots[0]`
+with that slot index. If the newer of two such missiles expires first,
+`finishWeaponProjectileFrame` frees its slot and leaves the target bit
+set for the older missile. It leaves `slots[0]` pointing at the freed slot.
+
+`updateApproachWarning` checks the target bit and reads the position at
+`slots[0]` without checking which missile occupies it. Reusing the slot
+for an untargeted missile can therefore change the warning position
+while the older missile is still active.
+
+## Small radar draw order and range limits
+
+After the range update, `8003D458` appends two horizontal lines to the
+selected page’s `smallLines` list. They use half the bright HUD color.
+The two fixed overlay sprites use the dim color and half the dim color,
+respectively. The second sprite’s U coordinate is 24 through range
+0x4000, 12 through 0x8000 and zero above that.
+
+`8003DE5C` visits object slots 2 through 63 with status bit 0x2000 twice,
+first for color zero and then for other colors. At ranges through 0x8000
+it next visits all 32 projectile records. This is the order of calls to
+`emitRadarBlip`. Only records with flag bit 0 set consume a sprite.
+`8003DCF0` clears each projectile record’s flags before testing occupancy.
+It accepts both projected offsets from −31 through 31, adds (44, 46)
+and selects a one-pixel gray marker.
+
+The special point uses separate packets. After the range and window
+checks, `8003E274` writes two red wing lines and sets the list word at
++0x18 to 1. Camera distance 0x8000 or greater leaves the lines enabled.
+At shorter distances a nonnegative projection flag also enables three
+triangles, changing the word to 3. The linker tests the two bits
+separately. Neither group consumes a blip sprite.
+
+## Overlay 2 bytes preserved before card writes
+
+`packAccountRecord` (800E2AB4) leaves the checksum, name and slot mask
+in place. It also preserves bytes +0x2BB through +0x2BF, +0x45F,
++0x465 through +0x467 and +0x47D through +0x47F. The backward clear
+runs from +0x47C through +0x46C inclusive. The final three bytes
+therefore still contribute to the account checksum.
+
+`packSaveRecord` (800E2F44) replaces every byte after the checksum.
+For each record the corresponding write step (800E5A28 or 800E5CA4)
+starts with 0x41434533, XORs every 32-bit word after the first and
+stores the result in the first word before opening the file. The
+account calculation follows the slot and mask update.

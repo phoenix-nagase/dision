@@ -112,41 +112,41 @@ typedef struct {
 
 /* Shared projection workspace for burst kinds 0 and 2. */
 typedef struct {
-    s32 f0;
-    s16 f4;
-    s16 f6;
+    s32 ringColor;
+    s16 outerRadius;
+    s16 innerRadius;
     char pad8[4];
-    u_long *fC;
-    SVECTOR f10;
+    u_long *otEntry;
+    SVECTOR cameraRelativePosition;
     union {
         s32 packed;
         struct { s16 x, y; } xy;
     } center;
     char pad1C[8];
-    s16 f24[0x2A];
-    s32 f78;
+    s16 ringSamples[0x2A];
+    s32 restoreMaskCommand;
 } Unk80089F44_w;
 
 /* drawOrientedBurstRing's work area. */
 typedef struct {
-    s32 f0;
+    s32 outerColor;
     char pad4[4];
-    s32 f8;
-    u_long *fC;
-    SVECTOR f10;
+    s32 projectionFlags;
+    u_long *otSlot;
+    SVECTOR relativeCenter;
     char pad18[4];
-    s32 f1C;
-    s32 f20;
-    s16 f24[16][2];
+    s32 innerXY;
+    s32 outerXY;
+    s16 anglePairs[16][2];
     char pad64[0x14];
-    s32 f78;
-    s32 f7C;
-    s32 f80;
-    s32 f84;
-    MATRIX f88;
-    MATRIX fA8;
-    SVECTOR fC8;
-    VECTOR fD0;
+    s32 restoreMaskCommand;
+    s32 firstInnerXY;
+    s32 firstOuterXY;
+    s32 firstProjectionFlags;
+    MATRIX savedRotation;
+    MATRIX ringMatrix;
+    SVECTOR ringAngles;
+    VECTOR ringScale;
 } Unk8008A61C_w;
 
 typedef union {
@@ -157,10 +157,10 @@ typedef union {
 
 /* The mask at +0x33C0 precedes 32 six-word slots. Kind 1 uses both angles. */
 typedef struct {
-    s16 f0, f2;
-    s32 f4, f8, fC;
-    u16 f10, f12;
-    s16 f14, f16;
+    s16 age, lifetime;
+    s32 x, y, z;
+    u16 pitch, yaw;
+    s16 drawKind, baseSize;
 } BurstDrawRecord;
 
 void drawCameraMotionStreaks(void);
@@ -218,13 +218,13 @@ _Static_assert(sizeof(stageEffectDrawers) == 0x14, "stage effect drawers");
 _Static_assert(sizeof(pointEffectDrawers) == 0x10, "point effect drawers");
 _Static_assert(sizeof(particleColorTriples) == 0x54, "particle colors");
 _Static_assert(__builtin_offsetof(Unk80089F44_w, center) == 0x18, "projected position");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, f24) == 0x24, "fan ring");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, f78) == 0x78, "mask restore");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, ringSamples) == 0x24, "fan ring");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, restoreMaskCommand) == 0x78, "mask restore");
 _Static_assert(sizeof(BurstDrawRecord) == 0x18, "burst stride");
 _Static_assert(__builtin_offsetof(BurstSetup, f24) == 0x24, "burst angle samples");
-_Static_assert(__builtin_offsetof(Unk80089F44_w, f78) == 0x78, "first burst mask");
-_Static_assert(__builtin_offsetof(Unk8008A61C_w, f78) == 0x78, "second burst mask");
-_Static_assert(__builtin_offsetof(Unk8008A61C_w, f88) == 0x88, "burst rotation");
+_Static_assert(__builtin_offsetof(Unk80089F44_w, restoreMaskCommand) == 0x78, "first burst mask");
+_Static_assert(__builtin_offsetof(Unk8008A61C_w, restoreMaskCommand) == 0x78, "second burst mask");
+_Static_assert(__builtin_offsetof(Unk8008A61C_w, savedRotation) == 0x88, "burst rotation");
 _Static_assert(sizeof(burstDrawers) == 0xC, "burst drawers");
 _Static_assert(sizeof(flareLayers) == 0x50, "flare layers");
 #endif
@@ -441,7 +441,7 @@ void emitShotImpact(void *arg0, int type)
         if (type == 2) {
             r = 0x64;
         }
-        e->f18 = 0x100;
+        e->drawParams = 0x100;
         e->baseSize = r + (rand() & 0x1F);
     }
     n = 2;
@@ -578,11 +578,11 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
             if (kind == 1) {
                 e->packedAgeLifetime = 0xEFFFF;
                 e->motionFlags = 0;
-                *(s32 *)&e->f18 = 0x640120;
+                *(s32 *)&e->drawParams = 0x640120;
             } else {
                 e->packedAgeLifetime = 0xBFFFF;
                 e->motionFlags = 0;
-                e->f18 = 0x100;
+                e->drawParams = 0x100;
                 e->baseSize = (rand() & 0x7F) + 0x78;
                 for (i = 0; i < 4; i++) {
                     q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
@@ -611,22 +611,22 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
             case 0:
                 e->packedAgeLifetime = 0xAFFFF;
                 e->motionFlags = 0;
-                *(s32 *)&e->f18 = 0x500000;
+                *(s32 *)&e->drawParams = 0x500000;
                 break;
             case 1:
                 e->packedAgeLifetime = 0xCFFFF;
                 e->motionFlags = 0;
-                *(s32 *)&e->f18 = 0x500120;
+                *(s32 *)&e->drawParams = 0x500120;
                 break;
             case 2:
                 e->packedAgeLifetime = 0xAFFFF;
                 e->motionFlags = 0;
-                *(s32 *)&e->f18 = 0x500121;
+                *(s32 *)&e->drawParams = 0x500121;
                 break;
             case 3:
                 e->packedAgeLifetime = 0xAFFFF;
                 e->motionFlags = 0;
-                *(s32 *)&e->f18 = 0x500122;
+                *(s32 *)&e->drawParams = 0x500122;
                 break;
             case 4: {
                 s32 n;
@@ -637,13 +637,13 @@ void emitSurfaceShotImpact(void *arg0, int kind, int type)
                 e->velocityY = ((n >> 3) & 0x3F) - 0x20;
                 e->velocityZ = ((n >> 6) & 0x3F) - 0x20;
                 e->motionFlags = 0x88;
-                *(s32 *)&e->f18 = 0x640123;
+                *(s32 *)&e->drawParams = 0x640123;
                 break;
             }
             case 5:
                 e->packedAgeLifetime = 0xAFFFF;
                 e->motionFlags = 0;
-                *(s32 *)&e->f18 = 0x500124;
+                *(s32 *)&e->drawParams = 0x500124;
                 break;
             }
         }
@@ -680,7 +680,7 @@ void emitProjectileImpact(s32 *a0, s32 *a1)
         p->y = y;
         p->z = z;
         p->motionFlags = 0;
-        *(s32 *)&p->f18 = 0x1000100;
+        *(s32 *)&p->drawParams = 0x1000100;
     }
     q = reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (q) {
@@ -754,7 +754,7 @@ void emitOrientedProjectileImpact(void *arg0, void *arg1, int arg2)
         e->y = y;
         e->z = z;
         e->motionFlags = 0;
-        *(s32 *)&e->f18 = 0x1000100;
+        *(s32 *)&e->drawParams = 0x1000100;
     }
     q = (Unk800BCF90_1098 *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (q != 0) {
@@ -980,7 +980,7 @@ void emitAircraftExplosion(void *arg0, void *arg1, int flag)
         e->y = y;
         e->z = z;
         e->motionFlags = 0;
-        e->f18 = 0x210;
+        e->drawParams = 0x210;
         e->baseSize = (n & 0x3F) + 0x24C;
     }
     for (i = 0; i < 4; i++) {
@@ -1096,7 +1096,7 @@ void emitDestructionSmoke(s32 *p, s32 *q)
     t = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (t) {
         t->packedAgeLifetime = 0x280000;
-        t->f18 = 0x210;
+        t->drawParams = 0x210;
         t->x = x;
         t->y = y;
         t->z = z;
@@ -1110,7 +1110,7 @@ void emitDestructionSmoke(s32 *p, s32 *q)
             t->x = x - a;
             t->y = y - b;
             t->z = z - c;
-            t->f18 = 0x100;
+            t->drawParams = 0x100;
             t->motionFlags = 0;
             t->baseSize = ((r >> 3) & 0x3F) + 0x58;
         }
@@ -1128,12 +1128,12 @@ void emitDestructionSmoke(s32 *p, s32 *q)
             if (r & 1) {
                 u->packedAgeLifetime = 0x120000;
                 u->motionFlags = 0x8B;
-                u->f18 = 0x1504;
+                u->drawParams = 0x1504;
                 u->baseSize = (r & 0x1F) + 0x64;
             } else {
                 u->packedAgeLifetime = 0x1E0000;
                 u->motionFlags = 0x18C;
-                u->f18 = 0;
+                u->drawParams = 0;
                 u->baseSize = (r & 7) + 0x14;
             }
         }
@@ -1394,7 +1394,7 @@ void emitPlayerCrashExplosion(void *arg0, void *arg1)
         e->y = y;
         e->z = z;
         e->motionFlags = 0;
-        *(s32 *)&e->f18 = 0x1900100;
+        *(s32 *)&e->drawParams = 0x1900100;
     }
     p = reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (p != 0) {
@@ -1464,7 +1464,7 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
         p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (p) {
             p->packedAgeLifetime = 0xE0000;
-            p->f18 = 0x100;
+            p->drawParams = 0x100;
             p->x = px;
             p->y = py;
             p->z = pz;
@@ -1475,7 +1475,7 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
     p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
     if (p) {
         p->packedAgeLifetime = 0x100000;
-        p->f18 = 0x210;
+        p->drawParams = 0x210;
         p->x = px;
         p->y = py;
         p->z = pz;
@@ -1494,10 +1494,10 @@ void emitPlayerCrashTrail(s32 *a, s32 *b, int c)
             t->velocityZ = (z >> 9) + (((r >> 6) & 0x7F) - 0x40);
             if (r & 1) {
                 t->motionFlags = 0x188;
-                *(s32 *)&t->f18 = 0xE0000;
+                *(s32 *)&t->drawParams = 0xE0000;
             } else {
                 t->motionFlags = 0x8B;
-                t->f18 = 0x1704;
+                t->drawParams = 0x1704;
                 t->baseSize = (r & 0x1F) + 0x3C;
             }
         }
@@ -1554,7 +1554,7 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
             e->y = py;
             e->z = pz;
             e->motionFlags = 0;
-            e->f18 = 0x100;
+            e->drawParams = 0x100;
             e->baseSize = (r & 0xF) + 0x5A;
         }
         e = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
@@ -1575,7 +1575,7 @@ void emitSurfaceOrFlashTrail(void *arg0, void *arg1, int arg2, unsigned int arg3
                 e->velocityZ = t + ((r >> 6) & 0x7F);
             }
             e->motionFlags = 0x80;
-            e->f18 = 0x210;
+            e->drawParams = 0x210;
             e->baseSize = (r & 0x3F) + 0x44;
         }
     }
@@ -1640,7 +1640,7 @@ void emitAlternatingParticles(s32 *a0, int a1)
             p->velocityY = -0x70;
             p->velocityZ = (r >> 6) & 0x3F;
             p->motionFlags = 0x80;
-            p->f18 = 0x210;
+            p->drawParams = 0x210;
             p->x = x;
             p->y = y;
             p->z = z;
@@ -1650,7 +1650,7 @@ void emitAlternatingParticles(s32 *a0, int a1)
         p = (Unk800BCF90_60C *)reserveEffectPoolSlot(stageEffects->pointPool.activeMasks, 3, 7);
         if (p) {
             p->packedAgeLifetime = 0xAFFFC;
-            p->f18 = 0x100;
+            p->drawParams = 0x100;
             p->x = x;
             p->y = y;
             p->z = z;
@@ -1813,7 +1813,7 @@ void emitReverseTrailParticle(void *arg0, void *arg1)
     p->velocityX = (s16)((-x >> 6) - 0x40) + (r & 0x7F);
     p->velocityY = (s16)((-y >> 6) - 0x40) + ((r >> 3) & 0x7F);
     p->velocityZ = (s16)((-z >> 6) - 0x40) + ((r >> 6) & 0x7F);
-    p->f18 = 0x111;
+    p->drawParams = 0x111;
     p->baseSize = (r & 0x3F) + 0xF0;
 }
 
@@ -1840,7 +1840,7 @@ void emitSurfaceParticle(VECTOR *a0, s32 a1)
         return;
     gte_mtc2(a1, 30);
     e->packedAgeLifetime = (((a1 >> 4) + 4) << 16) | 1;
-    *(s32 *)&e->f18 = (a1 << 16) | 0x130;
+    *(s32 *)&e->drawParams = (a1 << 16) | 0x130;
     e->motionFlags = 0;
     gte_mfc2(z, 31);
     mask = (1 << (31 - z)) - 1;
@@ -1918,22 +1918,22 @@ void spawnLineEffect(void *a0, void *a1, int a2, int a3)
 
     p = allocateEffectSlot();
     if (p != 0) {
-        p->f0 = a2;
-        p->f2 = a3;
+        p->colorAngleOrCue = a2;
+        p->kind = a3;
 
         t0 = ((int *)a0)[0];
         t1 = ((int *)a0)[1];
         t2 = ((int *)a0)[2];
-        p->f4 = t0;
-        p->f8 = t1;
-        p->fC = t2;
+        p->startX = t0;
+        p->startY = t1;
+        p->startZ = t2;
 
         t0 = ((int *)a1)[0];
         t1 = ((int *)a1)[1];
         t2 = ((int *)a1)[2];
-        p->f10 = t0;
-        p->f14 = t1;
-        p->f18 = t2;
+        p->endX = t0;
+        p->endY = t1;
+        p->endZ = t2;
     }
 }
 
@@ -3521,34 +3521,34 @@ typedef struct {
 
 /* The scratchpad header as drawParticleDotCluster reads it. */
 typedef struct {
-    u_long *f0;
-    u_long *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    u_long *orderingTable;
+    u_long *packetCursor;
+    s32 cameraX;
+    s32 cameraY;
+    s32 cameraZ;
     char pad14[6];
-    u16 f1A;
+    u16 projectionScale;
 } Unk80086A0C_sp;
 
 /* drawParticleDotCluster's work area. */
 typedef struct {
     MATRIX f0;
-    MATRIX f20;
-    s32 f40;
-    s16 f44;
+    MATRIX scaledRotation;
+    s32 packedAnglesXY;
+    s16 angleZ;
     char pad46[0x12];
-    s32 f58;
-    s32 f5C;
-    s32 f60;
+    s32 translationX;
+    s32 translationY;
+    s32 translationZ;
     char pad64[4];
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    s32 f74;
-    SVECTOR f78;
-    SVECTOR f80;
-    SVECTOR f88;
-    s32 f90;
+    s32 depthOrOtIndex;
+    s32 nearShift;
+    s32 particleScale;
+    s32 projectedSize;
+    SVECTOR dotOffset0;
+    SVECTOR dotOffset1;
+    SVECTOR dotOffset2;
+    s32 progressQ12;
     s32 f94;
     s32 f98;
     s32 f9C;
@@ -3573,13 +3573,13 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     s32 v;
     s32 sh;
 
-    a = (e->f4 - sp->f8) >> 12;
+    a = (e->f4 - sp->cameraX) >> 12;
     if ((u32)(a + 0x8000) > 0xFFFF)
         return;
-    b = (e->f8 - sp->fC) >> 12;
+    b = (e->f8 - sp->cameraY) >> 12;
     if ((u32)(b + 0x8000) > 0xFFFF)
         return;
-    c = (e->fC - sp->f10) >> 12;
+    c = (e->fC - sp->cameraZ) >> 12;
     if ((u32)(c + 0x8000) > 0xFFFF)
         return;
     gte_SetRotMatrix(w);
@@ -3592,20 +3592,20 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     a = ((s32 *)stageEffects)[((u32)e >> 2) & 0x7F];
     gte_rtps_b();
     gte_nop();
-    w->f40 = a;
+    w->packedAnglesXY = a;
     if (e->f16 & 0x100)
-        w->f44 = (u16)e->f0 << 8;
+        w->angleZ = (u16)e->f0 << 8;
     else
-        w->f44 = 0;
+        w->angleZ = 0;
     v = e->f1A;
-    w->f70 = v;
-    a = v * (s16)sp->f1A;
+    w->particleScale = v;
+    a = v * (s16)sp->projectionScale;
     gte_mfc2_n(b, 19);
     if (b <= 0)
         return;
     a = a / b;
     near = b - a;
-    if (near < ((s16)sp->f1A >> 4))
+    if (near < ((s16)sp->projectionScale >> 4))
         return;
     gte_mfc2_n(c, 14);
     if (abs(c >> 16) > a + 0x78)
@@ -3616,41 +3616,41 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         u_long *p;
 
         b >>= 3;
-        p = sp->f4;
+        p = sp->packetCursor;
         if (b >= 0xFFF)
             b = 0xFFE;
         else if (b < 0)
             b = 0;
-        p[0] = sp->f0[b] | 0x02000000;
-        sp->f0[b] = (u_long)p << 8 >> 8;
-        b = w->f40;
-        if ((w->f44 + (b >> 16) + b) & 0x800)
+        p[0] = sp->orderingTable[b] | 0x02000000;
+        sp->orderingTable[b] = (u_long)p << 8 >> 8;
+        b = w->packedAnglesXY;
+        if ((w->angleZ + (b >> 16) + b) & 0x800)
             p[1] = 0x68636363;
         else
             p[1] = 0x68181818;
         p[2] = c;
-        sp->f4 = p + 3;
+        sp->packetCursor = p + 3;
         return;
     }
-    w->f74 = a;
-    w->f68 = b;
-    if (near < (s16)sp->f1A) {
-        w->f6C = 4;
-        w->f70 <<= w->f6C;
+    w->projectedSize = a;
+    w->depthOrOtIndex = b;
+    if (near < (s16)sp->projectionScale) {
+        w->nearShift = 4;
+        w->particleScale <<= w->nearShift;
     } else {
-        w->f6C = 0;
+        w->nearShift = 0;
     }
     gte_mfc2(a, 25);
     gte_mfc2(b, 26);
     gte_mfc2(c, 27);
-    sh = w->f6C;
+    sh = w->nearShift;
     if (sh != 0) {
         a <<= sh;
         b <<= sh;
         c <<= sh;
     }
-    func_800867E4((SVECTOR *)&w->f40, w->f70, &w->f20);
-    composeGteRotation(&w->f20);
+    func_800867E4((SVECTOR *)&w->packedAnglesXY, w->particleScale, &w->scaledRotation);
+    composeGteRotation(&w->scaledRotation);
     gte_ctc2(a, 5);
     gte_ctc2(b, 6);
     gte_ctc2(c, 7);
@@ -3659,10 +3659,10 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     gte_mtc2(0x04000000, 2);
     gte_mtc2(0x200, 3);
     gte_mtc2(0xFD000000, 4);
-    a = (*(u16 *)&w->f40 & 7) << 9;
+    a = (*(u16 *)&w->packedAnglesXY & 7) << 9;
     gte_mtc2(a, 5);
-    a = w->f74;
-    b = w->f68;
+    a = w->projectedSize;
+    b = w->depthOrOtIndex;
     gte_rtpt_b();
     gte_nop();
     b >>= 3;
@@ -3674,11 +3674,11 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         u_long *p;
         u_long t;
 
-        a = (s16)w->f40;
-        t = sp->f0[b] | 0x07000000;
-        p = sp->f4;
+        a = (s16)w->packedAnglesXY;
+        t = sp->orderingTable[b] | 0x07000000;
+        p = sp->packetCursor;
         p[0] = t;
-        sp->f0[b] = (u_long)p << 8 >> 8;
+        sp->orderingTable[b] = (u_long)p << 8 >> 8;
         if (a & 1)
             p[3] = 0x45D610E0;
         else
@@ -3696,10 +3696,10 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
 
         a = 5;
         c = 0x20000000;
-        t = sp->f0[b] | 0x04000000;
-        p = sp->f4;
+        t = sp->orderingTable[b] | 0x04000000;
+        p = sp->packetCursor;
         p[0] = t;
-        sp->f0[b] = (u_long)sp->f4 << 8 >> 8;
+        sp->orderingTable[b] = (u_long)sp->packetCursor << 8 >> 8;
         gte_swc2o(p, 12, 8);
         gte_swc2o(p, 13, 0xC);
         gte_swc2o(p, 14, 0x10);
@@ -3710,8 +3710,8 @@ void drawParticleShard(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         c |= 0x636363;
     else
         c |= 0x181818;
-    sp->f4[1] = c;
-    sp->f4 = sp->f4 + a;
+    sp->packetCursor[1] = c;
+    sp->packetCursor = sp->packetCursor + a;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_800867E4);
@@ -3797,13 +3797,13 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     s32 sh;
     u32 *col;
 
-    a = (e->f4 - sp->f8) >> 12;
+    a = (e->f4 - sp->cameraX) >> 12;
     if ((u32)(a + 0x8000) > 0xFFFF)
         return;
-    b = (e->f8 - sp->fC) >> 12;
+    b = (e->f8 - sp->cameraY) >> 12;
     if ((u32)(b + 0x8000) > 0xFFFF)
         return;
-    c = (e->fC - sp->f10) >> 12;
+    c = (e->fC - sp->cameraZ) >> 12;
     if ((u32)(c + 0x8000) > 0xFFFF)
         return;
     gte_SetRotMatrix(w);
@@ -3817,12 +3817,12 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     q = tbl + 0x108;
     gte_rtps_b();
     a = tbl[((u32)e >> 2) & 0x7F];
-    w->f40 = a;
+    w->packedAnglesXY = a;
     b = e->f0;
     if (e->f16 & 0x100)
-        w->f44 = b << 6;
+        w->angleZ = b << 6;
     else
-        w->f44 = 0;
+        w->angleZ = 0;
     q = (s32 *)((char *)q + ((a >> 4) & 0x1C));
     tbl += a & 0x3F;
     c = e->f2;
@@ -3830,17 +3830,17 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     if (c == 0)
         c = 1;
     c = (b << 12) / c;
-    w->f90 = c;
+    w->progressQ12 = c;
     if (c >= 0xAAB)
         tbl = (s32 *)((char *)tbl + ((b << 1) & 0xC));
     a = a * *(s16 *)&((s32 *)anglePairs)[c >> 2] / 4096;
     gte_mfc2_n(b, 19);
-    w->f70 = a;
+    w->particleScale = a;
     if (b <= 0)
         return;
-    a = a * (s16)sp->f1A / b;
+    a = a * (s16)sp->projectionScale / b;
     near = b - a;
-    if (near < ((s16)sp->f1A >> 4))
+    if (near < ((s16)sp->projectionScale >> 4))
         return;
     gte_mfc2_n(c, 14);
     if (abs(c >> 16) > a + 0x78)
@@ -3869,11 +3869,11 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     gte_lwc2o(col, 22, 8);
     cnt = (k >> 24) & 0x1F;
     gte_dpct_b();
-    if (near < (s16)sp->f1A) {
-        w->f6C = 4;
-        w->f70 <<= w->f6C;
+    if (near < (s16)sp->projectionScale) {
+        w->nearShift = 4;
+        w->particleScale <<= w->nearShift;
     } else {
-        w->f6C = 0;
+        w->nearShift = 0;
     }
     if (cnt & 0x10) {
         c = (a - 4) >> 1;
@@ -3888,16 +3888,16 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         c = 0xFFE;
     else if (c < 0)
         c = 0;
-    w->f68 = c;
+    w->depthOrOtIndex = c;
     gte_swc2o(w, 20, 0x94);
     gte_swc2o(w, 21, 0x98);
     gte_swc2o(w, 22, 0x9C);
-    func_800867E4((SVECTOR *)&w->f40, w->f70 << 2, &w->f20);
-    composeGteRotation(&w->f20);
-    a = w->f58;
-    b = w->f5C;
-    sh = w->f6C;
-    c = w->f60;
+    func_800867E4((SVECTOR *)&w->packedAnglesXY, w->particleScale << 2, &w->scaledRotation);
+    composeGteRotation(&w->scaledRotation);
+    a = w->translationX;
+    b = w->translationY;
+    sh = w->nearShift;
+    c = w->translationZ;
     if (sh != 0) {
         a <<= sh;
         b <<= sh;
@@ -3907,8 +3907,8 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
     gte_ctc2(b, 6);
     gte_ctc2(c, 7);
     tbl++;
-    c = w->f90 - 0x200;
-    p = sp->f4;
+    c = w->progressQ12 - 0x200;
+    p = sp->packetCursor;
     b = c + (a & 0x3FF);
     for (; cnt > 0; cnt--) {
         gte_lddp(b);
@@ -3917,17 +3917,17 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         gte_lwc2o(w, 22, 0x9C);
         a = *q++;
         gte_dpct_b();
-        w->f78.vx = P_MID(a);
-        w->f78.vy = P_LO(a);
-        w->f78.vz = P_HI(a);
+        w->dotOffset0.vx = P_MID(a);
+        w->dotOffset0.vy = P_LO(a);
+        w->dotOffset0.vz = P_HI(a);
         a = *q++;
-        w->f80.vx = P_LO(a);
-        w->f80.vy = P_HI(a);
-        w->f80.vz = P_MID(a);
+        w->dotOffset1.vx = P_LO(a);
+        w->dotOffset1.vy = P_HI(a);
+        w->dotOffset1.vz = P_MID(a);
         a = *q++;
-        w->f88.vx = P_HI(a);
-        w->f88.vy = P_MID(a);
-        w->f88.vz = P_LO(a);
+        w->dotOffset2.vx = P_HI(a);
+        w->dotOffset2.vy = P_MID(a);
+        w->dotOffset2.vz = P_LO(a);
         gte_swc2o(p, 20, 4);
         gte_swc2o(p, 20, 0xC);
         gte_swc2o(p, 21, 0x14);
@@ -3942,17 +3942,17 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         gte_lwc2o(w, 5, 0x8C);
         a = *q++;
         gte_rtpt_b();
-        w->f78.vx = P_HI(a);
-        w->f78.vy = P_MID(a);
-        w->f78.vz = P_LO(a);
+        w->dotOffset0.vx = P_HI(a);
+        w->dotOffset0.vy = P_MID(a);
+        w->dotOffset0.vz = P_LO(a);
         a = *q++;
-        w->f80.vx = P_MID(a);
-        w->f80.vy = P_LO(a);
-        w->f80.vz = P_HI(a);
+        w->dotOffset1.vx = P_MID(a);
+        w->dotOffset1.vy = P_LO(a);
+        w->dotOffset1.vz = P_HI(a);
         a = *q++;
-        w->f88.vx = P_LO(a);
-        w->f88.vy = P_HI(a);
-        w->f88.vz = P_MID(a);
+        w->dotOffset2.vx = P_LO(a);
+        w->dotOffset2.vy = P_HI(a);
+        w->dotOffset2.vz = P_MID(a);
         gte_swc2o(p, 12, 8);
         gte_swc2o(p, 13, 0x10);
         gte_swc2o(p, 14, 0x18);
@@ -3973,10 +3973,10 @@ void drawParticleDotCluster(Unk8008700C_e *e, void *arg1, MATRIX *arg2)
         p = next;
     }
     last = p - 13;
-    ot = (u_long *)(w->f68 * 4 + (s32)sp->f0);
-    first = sp->f4;
+    ot = (u_long *)(w->depthOrOtIndex * 4 + (s32)sp->orderingTable);
+    first = sp->packetCursor;
     addPrims_l(ot, first, last, tmp);
-    sp->f4 = p;
+    sp->packetCursor = p;
 }
 
 /* The scratchpad stack saves the caller stack pointer above the new stack. */
@@ -4029,9 +4029,9 @@ void drawActiveParticles(Unk8008700C *a0)
 }
 
 typedef struct {
-    s16 f0, f2;
-    s32 f4, f8, fC, f10;
-    s16 f14, f16;
+    s16 age, lifetime;
+    s32 x, y, z, packedPitchYaw;
+    s16 drawKind, baseSize;
 } EffectBurst;
 
 void emitGroundRing(int x, int y, int z, int arg)
@@ -4042,14 +4042,14 @@ void emitGroundRing(int x, int y, int z, int arg)
     p = (EffectBurst *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (p != 0) {
         r = rand();
-        p->f0 = 1;
-        p->f2 = (arg & 255) + (r & 3);
-        p->f4 = x;
-        p->f8 = y;
-        p->fC = z;
-        p->f14 = 1;
-        p->f16 = (arg >> 16) + (r & 255);
-        p->f10 = 0x400;
+        p->age = 1;
+        p->lifetime = (arg & 255) + (r & 3);
+        p->x = x;
+        p->y = y;
+        p->z = z;
+        p->drawKind = 1;
+        p->baseSize = (arg >> 16) + (r & 255);
+        p->packedPitchYaw = 0x400;
     }
 }
 
@@ -4155,13 +4155,13 @@ void emitScreenRingExplosion(int x, int y, int z)
     p = (EffectBurst *)reserveEffectPoolSlot(&stageEffects->burstMask, 1, 6);
     if (p != 0) {
         r = rand();
-        p->f0 = 0;
-        p->f2 = (r & 3) + 12;
-        p->f4 = x;
-        p->f8 = y;
-        p->fC = z;
-        p->f14 = 0;
-        p->f16 = (r & 255) + 1200;
+        p->age = 0;
+        p->lifetime = (r & 3) + 12;
+        p->x = x;
+        p->y = y;
+        p->z = z;
+        p->drawKind = 0;
+        p->baseSize = (r & 255) + 1200;
     }
 }
 
@@ -5346,13 +5346,13 @@ void ageActiveBursts(int *flags) {
 
 /* The scratchpad header as drawScreenBurstRing reads it. */
 typedef struct {
-    u_long *f0;
-    u_long *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    u_long *orderingTable;
+    u_long *packetCursor;
+    s32 cameraX;
+    s32 cameraY;
+    s32 cameraZ;
     char pad14[6];
-    u16 f1A;
+    u16 projectionScale;
 } Unk80089F44_sp;
 
 /* A halfword of a packet. */
@@ -5378,28 +5378,28 @@ void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     u_long *first;
 
     sp = (Unk80089F44_sp *)0x1F800000;
-    n = (e->f4 - sp->f8) >> 12;
-    w->f10.vx = n;
+    n = (e->x - sp->cameraX) >> 12;
+    w->cameraRelativePosition.vx = n;
     if (abs(n) > 0x7FFF)
         return;
-    n = (e->f8 - sp->fC) >> 12;
-    w->f10.vy = n;
+    n = (e->y - sp->cameraY) >> 12;
+    w->cameraRelativePosition.vy = n;
     if (abs(n) > 0x7FFF)
         return;
-    n = (e->fC - sp->f10) >> 12;
-    w->f10.vz = n;
+    n = (e->z - sp->cameraZ) >> 12;
+    w->cameraRelativePosition.vz = n;
     if (abs(n) > 0x7FFF)
         return;
-    gte_ldv0(&w->f10);
+    gte_ldv0(&w->cameraRelativePosition);
     gte_rtps();
-    d = e->f2;
-    m = e->f0;
+    d = e->lifetime;
+    m = e->age;
     if (d <= 0)
         d = 1;
     if ((d >> 1) >= m)
-        w->f0 = 0x24;
+        w->ringColor = 0x24;
     else
-        w->f0 = (d - m) * 72 / d;
+        w->ringColor = (d - m) * 72 / d;
     gte_cfc2_n(flag, 31);
     if (flag < 0)
         return;
@@ -5407,41 +5407,41 @@ void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     gte_swc2o(w, 14, 0x18);
     if (sz == 0)
         sz = 1;
-    n = e->f16 * (s16)sp->f1A / sz;
+    n = e->baseSize * (s16)sp->projectionScale / sz;
     n = rsin((m << 10) / d) * n / 4096;
     if (abs(w->center.xy.x) > n + 0xA0)
         return;
     if (abs(w->center.xy.y) > n + 0x78)
         return;
-    w->f4 = n;
+    w->outerRadius = n;
     n = (sz >> 3) - 0xC;
     if (n >= 0xFFF)
         n = 0xFFE;
     else if (n < 0)
         n = 0;
-    w->fC = sp->f0 + n;
-    n = w->f0;
+    w->otEntry = sp->orderingTable + n;
+    n = w->ringColor;
     if (sz > 10000)
         n = (n * (0xB3B0 - sz) / 46000) & 0xFF;
-    w->f0 = n | (n << 8) | (n << 16);
-    if (w->f4 < 2) {
+    w->ringColor = n | (n << 8) | (n << 16);
+    if (w->outerRadius < 2) {
         u_long *r;
         u_long t;
 
-        t = *w->fC | 0x02000000;
-        r = sp->f4;
+        t = *w->otEntry | 0x02000000;
+        r = sp->packetCursor;
         r[0] = t;
-        *w->fC = (u_long)r << 8 >> 8;
-        r[1] = w->f0 | 0x6A000000;
+        *w->otEntry = (u_long)r << 8 >> 8;
+        r[1] = w->ringColor | 0x6A000000;
         r[2] = w->center.packed;
         r += 3;
-        sp->f4 = r;
+        sp->packetCursor = r;
         return;
     }
-    next = sp->f4;
+    next = sp->packetCursor;
     next[0] = ((u_long)(next + 2) << 8 >> 8) | 0x01000000;
     next[1] = 0xE6000001;
-    k = w->f4;
+    k = w->outerRadius;
     if (k < 5)
         m = 3;
     else if (k < 10)
@@ -5450,50 +5450,50 @@ void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
         m = k < 0x2C;
     u = 0x20;
     d = u >> m;
-    u = (u16)w->f4;
+    u = (u16)w->outerRadius;
     p = next + 2;
-    if (w->f4 < 0x19) {
+    if (w->outerRadius < 0x19) {
         u_long *last;
 
         last = (u_long *)(d * 0x1C + (s32)p - 0x1C);
         PKT_H(p, 8) = PKT_H(last, 12) = w->center.xy.x;
-        PKT_H(p, 9) = PKT_H(last, 13) = w->center.xy.y + w->f4;
+        PKT_H(p, 9) = PKT_H(last, 13) = w->center.xy.y + w->outerRadius;
         for (i = 1; i < d; i++) {
             next = p + 7;
             p[0] = ((u_long)next << 8 >> 8) | 0x06000000;
             p[1] = 0x32000000;
-            p[3] = p[5] = w->f0;
+            p[3] = p[5] = w->ringColor;
             p[2] = w->center.packed;
             k = i << m;
-            PKT_H(p, 12) = PKT_H(next, 8) = w->center.xy.x + w->f24[k] * w->f4 / 4096;
-            PKT_H(p, 13) = PKT_H(next, 9) = w->center.xy.y + w->f24[k + 8] * w->f4 / 4096;
+            PKT_H(p, 12) = PKT_H(next, 8) = w->center.xy.x + w->ringSamples[k] * w->outerRadius / 4096;
+            PKT_H(p, 13) = PKT_H(next, 9) = w->center.xy.y + w->ringSamples[k + 8] * w->outerRadius / 4096;
             p = next;
         }
         q = p + 7;
         p[0] = ((u_long)q << 8 >> 8) | 0x06000000;
         p[1] = 0x32000000;
-        p[3] = p[5] = w->f0;
+        p[3] = p[5] = w->ringColor;
         next = q;
         p[2] = w->center.packed;
     } else {
         u_long *last;
 
-        w->f6 = u - 0x18;
+        w->innerRadius = u - 0x18;
         last = (u_long *)(d * 0x24 + (s32)p - 0x24);
         PKT_H(p, 4) = PKT_H(p, 8) = PKT_H(last, 12) = PKT_H(last, 16) = w->center.xy.x;
-        PKT_H(p, 5) = PKT_H(last, 13) = w->center.xy.y + w->f6;
-        PKT_H(p, 9) = PKT_H(last, 17) = w->center.xy.y + w->f4;
+        PKT_H(p, 5) = PKT_H(last, 13) = w->center.xy.y + w->innerRadius;
+        PKT_H(p, 9) = PKT_H(last, 17) = w->center.xy.y + w->outerRadius;
         for (i = 1; i < d; i++) {
             next = p + 9;
             p[0] = ((u_long)next << 8 >> 8) | 0x08000000;
             p[1] = 0x3A000000;
             p[5] = 0;
             k = i << m;
-            p[3] = p[7] = w->f0;
-            PKT_H(p, 12) = PKT_H(next, 4) = w->center.xy.x + w->f24[k] * w->f6 / 4096;
-            PKT_H(p, 13) = PKT_H(next, 5) = w->center.xy.y + w->f24[k + 8] * w->f6 / 4096;
-            PKT_H(p, 16) = PKT_H(next, 8) = w->center.xy.x + w->f24[k] * w->f4 / 4096;
-            PKT_H(p, 17) = PKT_H(next, 9) = w->center.xy.y + w->f24[k + 8] * w->f4 / 4096;
+            p[3] = p[7] = w->ringColor;
+            PKT_H(p, 12) = PKT_H(next, 4) = w->center.xy.x + w->ringSamples[k] * w->innerRadius / 4096;
+            PKT_H(p, 13) = PKT_H(next, 5) = w->center.xy.y + w->ringSamples[k + 8] * w->innerRadius / 4096;
+            PKT_H(p, 16) = PKT_H(next, 8) = w->center.xy.x + w->ringSamples[k] * w->outerRadius / 4096;
+            PKT_H(p, 17) = PKT_H(next, 9) = w->center.xy.y + w->ringSamples[k + 8] * w->outerRadius / 4096;
             p = next;
         }
         q = p + 9;
@@ -5501,14 +5501,14 @@ void drawScreenBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
         p[1] = 0x3A000000;
         p[5] = 0;
         next = q;
-        p[3] = p[7] = w->f0;
+        p[3] = p[7] = w->ringColor;
     }
     next[0] = 0x01000000;
-    next[1] = w->f78;
-    ot = w->fC;
-    first = sp->f4;
+    next[1] = w->restoreMaskCommand;
+    ot = w->otEntry;
+    first = sp->packetCursor;
     addPrims_l(ot, first, next, tmp);
-    sp->f4 = next + 2;
+    sp->packetCursor = next + 2;
 }
 
 /* The scratchpad header as drawOrientedBurstRing reads it. */
@@ -5528,7 +5528,7 @@ typedef struct {
         n = 0xFFE; \
     else if (n < 0) \
         n = 0; \
-    w->fC = sp->f0 + n
+    w->otSlot = sp->f0 + n
 
 void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
 {
@@ -5548,34 +5548,34 @@ void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     s32 b;
 
     sp = (Unk8008A61C_sp *)0x1F800000;
-    n = (e->f4 - sp->f8) >> 12;
-    w->f10.vx = n;
+    n = (e->x - sp->f8) >> 12;
+    w->relativeCenter.vx = n;
     if (abs(n) > 0x7FFF)
         return;
-    n = (e->f8 - sp->fC) >> 12;
-    w->f10.vy = n;
+    n = (e->y - sp->fC) >> 12;
+    w->relativeCenter.vy = n;
     if (abs(n) > 0x7FFF)
         return;
-    n = (e->fC - sp->f10) >> 12;
-    w->f10.vz = n;
+    n = (e->z - sp->f10) >> 12;
+    w->relativeCenter.vz = n;
     if (abs(n) > 0x7FFF)
         return;
-    gte_ldv0(&w->f10);
+    gte_ldv0(&w->relativeCenter);
     gte_rtv0();
-    d = e->f2;
-    n = e->f0;
+    d = e->lifetime;
+    n = e->age;
     if (d <= 0)
         d = 1;
     gte_mvlvtr();
-    m = &w->fA8;
-    w->fC8.vx = e->f10;
-    w->fC8.vy = e->f12;
-    w->fC8.vz = n << 7;
-    RotMatrixYXZ(&w->fC8, m);
-    t = rsin((n << 10) / d) * e->f16 / 4096;
-    w->fD0.vx = w->fD0.vy = w->fD0.vz = t;
-    ScaleMatrix(m, &w->fD0);
-    SetMulMatrix(&w->f88, m);
+    m = &w->ringMatrix;
+    w->ringAngles.vx = e->pitch;
+    w->ringAngles.vy = e->yaw;
+    w->ringAngles.vz = n << 7;
+    RotMatrixYXZ(&w->ringAngles, m);
+    t = rsin((n << 10) / d) * e->baseSize / 4096;
+    w->ringScale.vx = w->ringScale.vy = w->ringScale.vz = t;
+    ScaleMatrix(m, &w->ringScale);
+    SetMulMatrix(&w->savedRotation, m);
     gte_mtc2z(0);
     gte_mtc2z(1);
     gte_mtc2(0x0C000000, 2);
@@ -5585,74 +5585,74 @@ void drawOrientedBurstRing(BurstDrawRecord *e, BurstDrawWork *work)
     p = sp->f4;
     gte_rtpt_1();
     if ((d >> 1) >= n)
-        w->f0 = 0x24;
+        w->outerColor = 0x24;
     else
-        w->f0 = (d - n) * 72 / d;
-    gte_stflg(&w->f8);
-    if (w->f8 >= 0) {
-        gte_stsxy12(&w->f1C, &w->f20);
-        w->f7C = w->f1C;
-        w->f80 = w->f20;
+        w->outerColor = (d - n) * 72 / d;
+    gte_stflg(&w->projectionFlags);
+    if (w->projectionFlags >= 0) {
+        gte_stsxy12(&w->innerXY, &w->outerXY);
+        w->firstInnerXY = w->innerXY;
+        w->firstOuterXY = w->outerXY;
         A61C_SLOT();
         if (n > 10000)
-            w->f0 = ((u32)(w->f0 * (0xB3B0 - sz)) / 46000) & 0xFF;
+            w->outerColor = ((u32)(w->outerColor * (0xB3B0 - sz)) / 46000) & 0xFF;
     }
-    w->f84 = w->f8;
-    c = w->f0;
-    w->f0 = c | (c << 8) | (c << 16);
+    w->firstProjectionFlags = w->projectionFlags;
+    c = w->outerColor;
+    w->outerColor = c | (c << 8) | (c << 16);
     for (i = 1; i < 16; i++) {
-        a = w->f24[i][0];
+        a = w->anglePairs[i][0];
         ta = a * 3 / 4;
-        b = w->f24[i + 4][0];
+        b = w->anglePairs[i + 4][0];
         gte_mtc2((ta & 0xFFFF) | ((b * 3 / 4) << 16), 2);
         gte_mtc2((a & 0xFFFF) | (b << 16), 4);
         gte_rtpt();
-        if (w->f8 < 0) {
-            gte_stflg(&w->f8);
-            if (w->f8 < 0)
+        if (w->projectionFlags < 0) {
+            gte_stflg(&w->projectionFlags);
+            if (w->projectionFlags < 0)
                 continue;
-            gte_stsxy12(&w->f1C, &w->f20);
+            gte_stsxy12(&w->innerXY, &w->outerXY);
             A61C_SLOT();
         } else {
             p[2] = 0x3A000000;
             p[6] = 0;
-            p[3] = w->f1C;
-            p[5] = w->f20;
+            p[3] = w->innerXY;
+            p[5] = w->outerXY;
             p[1] = 0xE6000001;
             p[10] = 0xE6000000;
-            gte_stflg(&w->f8);
-            if (w->f8 < 0)
+            gte_stflg(&w->projectionFlags);
+            if (w->projectionFlags < 0)
                 continue;
-            p[4] = w->f0;
-            p[8] = w->f0;
-            gte_stsxy12(&w->f1C, &w->f20);
-            p[7] = w->f1C;
-            p[9] = w->f20;
-            p[0] = *w->fC | 0x0A000000;
-            *w->fC = (u_long)p << 8 >> 8;
+            p[4] = w->outerColor;
+            p[8] = w->outerColor;
+            gte_stsxy12(&w->innerXY, &w->outerXY);
+            p[7] = w->innerXY;
+            p[9] = w->outerXY;
+            p[0] = *w->otSlot | 0x0A000000;
+            *w->otSlot = (u_long)p << 8 >> 8;
             p += 11;
             A61C_SLOT();
         }
     }
-    if (w->f8 >= 0) {
-        if (w->f84 >= 0) {
+    if (w->projectionFlags >= 0) {
+        if (w->firstProjectionFlags >= 0) {
             p[2] = 0x3A000000;
             p[6] = 0;
-            g = w->f0;
+            g = w->outerColor;
             p[1] = 0xE6000001;
             p[8] = g;
             p[4] = g;
-            p[10] = w->f78;
-            p[3] = w->f1C;
-            p[5] = w->f20;
-            p[7] = w->f7C;
-            p[9] = w->f80;
-            p[0] = *w->fC | 0x0A000000;
-            *w->fC = (u_long)p << 8 >> 8;
+            p[10] = w->restoreMaskCommand;
+            p[3] = w->innerXY;
+            p[5] = w->outerXY;
+            p[7] = w->firstInnerXY;
+            p[9] = w->firstOuterXY;
+            p[0] = *w->otSlot | 0x0A000000;
+            *w->otSlot = (u_long)p << 8 >> 8;
             p += 11;
         }
     }
-    gte_SetRotMatrix(&w->f88);
+    gte_SetRotMatrix(&w->savedRotation);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
@@ -5681,25 +5681,25 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
     u_long tmp;
 
     sp = (Unk80089F44_sp *)0x1F800000;
-    x = (s32)((u32)e->f4 - sp->f8) >> 12;
+    x = (s32)((u32)e->x - sp->cameraX) >> 12;
     if ((u32)(x + 0x8000) > 0xFFFF)
         return;
-    y = (s32)((u32)e->f8 - sp->fC) >> 12;
+    y = (s32)((u32)e->y - sp->cameraY) >> 12;
     if ((u32)(y + 0x8000) > 0xFFFF)
         return;
-    q = (s32)((u32)e->fC - sp->f10) >> 12;
+    q = (s32)((u32)e->z - sp->cameraZ) >> 12;
     if ((u32)(q + 0x8000) > 0xFFFF)
         return;
     gte_mtc2((u16)x | ((u32)y << 16), 0);
     gte_mtc2(q, 1);
-    x = e->f0;
-    y = e->f2;
+    x = e->age;
+    y = e->lifetime;
     gte_rtps_b();
     gte_nop();
     if (y <= 0)
         y = 1;
     q = (x * 4096) / y;
-    y = e->f16 * (s16)sp->f1A;
+    y = e->baseSize * (s16)sp->projectionScale;
     y = (s32)((u32)y * rsin(q / 4)) / 4096;
     gte_cfc2_n(flag, 31);
     if (flag < 0)
@@ -5728,12 +5728,12 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
         sz = 0xFFE;
     else if (sz < 0)
         sz = 0;
-    work->first.fC = &sp->f0[sz];
+    work->first.otEntry = &sp->orderingTable[sz];
     gte_mfc2(sz, 22);
     gte_lddp(q);
     gte_ldrgbdir(sz);
     work->first.center.packed = x;
-    work->first.f4 = y;
+    work->first.outerRadius = y;
     gte_dpcs_b();
     if (y < 5)
         y = 3;
@@ -5747,7 +5747,7 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
     /* Enable mask writes and select the fan draw mode. */
     mask = 0xE6000001;
     mode = 0xE1000240;
-    p = sp->f4;
+    p = sp->packetCursor;
     g = p + 4;
     cmd = (DR_TPAGE *)(p + 2);
     p[0] = ((u_long)cmd << 8 >> 8) | 0x01000000;
@@ -5756,7 +5756,7 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
     last = (u_long *)(sz * 0x1C + (u_long)g - 0x1C);
     cmd->code[0] = mode;
     PKT_H(g, 8) = PKT_H(last, 12) = work->first.center.xy.x;
-    PKT_H(g, 9) = PKT_H(last, 13) = work->first.center.xy.y + (u16)work->first.f4;
+    PKT_H(g, 9) = PKT_H(last, 13) = work->first.center.xy.y + (u16)work->first.outerRadius;
 
     for (i = 1; i < sz; i++) {
         next = g + 7;
@@ -5766,8 +5766,8 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
         g[5] = 0x30303;
         g[3] = 0x30303;
         g[2] = x;
-        PKT_H(g, 12) = PKT_H(next, 8) = work->first.center.xy.x + (work->first.f24[k] * work->first.f4) / 4096;
-        PKT_H(g, 13) = PKT_H(next, 9) = work->first.center.xy.y + (work->first.f24[k + 8] * work->first.f4) / 4096;
+        PKT_H(g, 12) = PKT_H(next, 8) = work->first.center.xy.x + (work->first.ringSamples[k] * work->first.outerRadius) / 4096;
+        PKT_H(g, 13) = PKT_H(next, 9) = work->first.center.xy.y + (work->first.ringSamples[k + 8] * work->first.outerRadius) / 4096;
         g = next;
     }
 
@@ -5783,11 +5783,11 @@ void drawBurstFan(BurstDrawRecord *e, BurstDrawWork *work)
     cmd->tag = ((u_long)p << 8 >> 8) | 0x01000000;
     cmd->code[0] = 0xE1000220;
     p[0] = 0x01000000;
-    p[1] = work->first.f78;
-    ot = work->first.fC;
-    first = sp->f4;
+    p[1] = work->first.restoreMaskCommand;
+    ot = work->first.otEntry;
+    first = sp->packetCursor;
     addPrims_l(ot, first, p, tmp);
-    sp->f4 = p + 2;
+    sp->packetCursor = p + 2;
 }
 
 void drawActiveBursts(u32 *a0)
@@ -5815,7 +5815,7 @@ void drawActiveBursts(u32 *a0)
     gte_ReadRotMatrix(&sp->setup.f88);
     for (e = (BurstDrawRecord *)(a0 + 1); m != 0; m >>= 1, e++) {
         if (m & 1) {
-            idx = e->f14;
+            idx = e->drawKind;
             if (idx < 3)
                 burstDrawers[idx](e, sp);
         }
@@ -6281,28 +6281,28 @@ typedef struct {
 /* The trail drawTrailSprites draws. */
 typedef struct {
     char pad0[4];
-    s32 f4;
+    s32 framePhase;
     char pad8[8];
-    u32 f10;
-    s16 f14;
-    s16 f16;
-    s16 f18;
+    u32 trailSpriteBits;
+    s16 startX;
+    s16 startY;
+    s16 startZ;
     char pad1A[2];
-    s16 f1C;
-    s16 f1E;
-    s16 f20;
+    s16 endX;
+    s16 endY;
+    s16 endZ;
     char pad22[0x22];
-    s32 f44;
-    s16 f48;
-    s16 f4A;
-    s16 f4C;
-    s16 f4E;
+    s32 otOffset;
+    s16 spreadX;
+    s16 spreadY;
+    s16 interpolationStart;
+    s16 interpolationStep;
     char pad50[4];
-    s16 f54;
-    s16 f56;
+    s16 spriteX;
+    s16 spriteY;
     char pad58[4];
-    s16 f5C;
-    s16 f5E;
+    s16 screenX;
+    s16 screenY;
 } Unk8008C644;
 
 void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1);
@@ -6336,20 +6336,20 @@ typedef struct {
 
 /* The trail as drawThrottleTrails fills it (Unk8008C644 for the drawing half). */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    u32 fC;
-    u32 f10;
-    Unk8008C0A0_vec f14[2];
-    SVECTOR f24;
-    Unk8008C0A0_vec f2C[2];
+    s32 trailCount;
+    s32 framePhase;
+    s32 packedYWeights;
+    u32 spriteHistory;
+    u32 trailSpriteBits;
+    Unk8008C0A0_vec trailEndpoints[2];
+    SVECTOR throttlePoint;
+    Unk8008C0A0_vec rimVertices[2];
     char pad3C[8];
-    s32 f44;
-    s16 f48;
-    s16 f4A;
-    s32 f4C;
-    s32 f50;
+    s32 otOffset;
+    s16 spreadX;
+    s16 spreadY;
+    s32 packedSpriteStartStep;
+    s32 freezeHistory;
     char pad54[0xC];
 } Unk8008C0A0_10;
 
@@ -6393,7 +6393,7 @@ void drawThrottleTrails(void *work)
     if (n >= 3)
         n = 2;
     src = ((Unk8008C0A0_ctx *)work)->f3FC;
-    ((Unk8008C0A0_ctx *)work)->f10.f0 = n;
+    ((Unk8008C0A0_ctx *)work)->f10.trailCount = n;
     dp = src->f6;
     t = &((Unk8008C0A0_ctx *)work)->f10;
     if (dp <= 0)
@@ -6405,8 +6405,8 @@ void drawThrottleTrails(void *work)
     else
         w = 0;
     *(s32 *)((char *)t + 8) = w;
-    t->f4 = gameDisplayState->frameCounter;
-    if (t->f4 & 1) {
+    t->framePhase = gameDisplayState->frameCounter;
+    if (t->framePhase & 1) {
         col = 0x333333;
     } else {
         gte_lddp(dp);
@@ -6420,17 +6420,17 @@ void drawThrottleTrails(void *work)
         gte_mfc2_n(col, 22);
         col = (u32)(col << 8) >> 8;
     }
-    t->f50 = gameDisplayState->flags & 0x20000000;
+    t->freezeHistory = gameDisplayState->flags & 0x20000000;
     v = ((Unk8008C0A0_ctx *)work)->f3FC->fC;
-    t->fC = v;
-    if (t->f50 == 0)
-        t->fC = v << 2;
-    t->f4C = TRAIL_SET->f78;
+    t->spriteHistory = v;
+    if (t->freezeHistory == 0)
+        t->spriteHistory = v << 2;
+    t->packedSpriteStartStep = TRAIL_SET->f78;
     for (i = 0; i < n; i++) {
         r = (Unk8008C0A0_vec *)((char *)TRAIL_SET + (i * 16 + 0x58));
-        t->f14[0] = r[0];
-        t->f14[1] = r[1];
-        w = t->f8;
+        t->trailEndpoints[0] = r[0];
+        t->trailEndpoints[1] = r[1];
+        w = t->packedYWeights;
         if (w != 0) {
             a = (s16)w;
             if (a != 0) {
@@ -6438,7 +6438,7 @@ void drawThrottleTrails(void *work)
                     a = TRAIL_SET->f18[i][0].s.pad * -a;
                 else
                     a = a * TRAIL_SET->f18[i][1].s.pad;
-                t->f14[1].s.vy += a >> 12;
+                t->trailEndpoints[1].s.vy += a >> 12;
             }
             a = w >> 16;
             if (a != 0) {
@@ -6446,32 +6446,32 @@ void drawThrottleTrails(void *work)
                     a = TRAIL_SET->f18[i][3].s.pad * -a;
                 else
                     a = a * TRAIL_SET->f18[i][2].s.pad;
-                t->f14[1].s.vy += a >> 12;
+                t->trailEndpoints[1].s.vy += a >> 12;
             }
         }
-        gte_mtc2((s32)t->f14[0].s.vx, 9);
-        gte_mtc2((s32)t->f14[0].s.vy, 10);
-        gte_mtc2((s32)t->f14[0].s.vz, 11);
-        gte_ctc2((s32)t->f14[1].s.vx, 21);
-        gte_ctc2((s32)t->f14[1].s.vy, 22);
-        gte_ctc2((s32)t->f14[1].s.vz, 23);
+        gte_mtc2((s32)t->trailEndpoints[0].s.vx, 9);
+        gte_mtc2((s32)t->trailEndpoints[0].s.vy, 10);
+        gte_mtc2((s32)t->trailEndpoints[0].s.vz, 11);
+        gte_ctc2((s32)t->trailEndpoints[1].s.vx, 21);
+        gte_ctc2((s32)t->trailEndpoints[1].s.vy, 22);
+        gte_ctc2((s32)t->trailEndpoints[1].s.vz, 23);
         gte_lddp(dp);
         r = TRAIL_SET->f18[i];
         gte_intpl_b();
-        t->f2C[0] = r[0];
-        t->f2C[1] = r[1];
+        t->rimVertices[0] = r[0];
+        t->rimVertices[1] = r[1];
         {
             s32 x, y, z;
 
             gte_mfc2_n(x, 25);
-            t->f24.vx = x;
+            t->throttlePoint.vx = x;
             gte_mfc2_n(y, 26);
-            t->f24.vy = y;
+            t->throttlePoint.vy = y;
             gte_mfc2_n(z, 27);
-            t->f24.vz = z;
+            t->throttlePoint.vz = z;
         }
-        gte_ldv0(&t->f2C[0].s);
-        gte_ldv1(&t->f2C[1].s);
+        gte_ldv0(&t->rimVertices[0].s);
+        gte_ldv1(&t->rimVertices[1].s);
         gte_ldv2(&r[2]);
         p = ((Unk8008C0A0_ctx *)work)->f4;
         p[5] = col;
@@ -6481,23 +6481,23 @@ void drawThrottleTrails(void *work)
         p[1] = 0x3A030303;
         p[9] = ((u_long)(p + 18) << 8 >> 8) | 0x08000000;
         p[10] = 0x3A030303;
-        if (t->f50 == 0) {
+        if (t->freezeHistory == 0) {
             w = rand() & 0xFFF;
             if (w >= (0xF7E - dp) * 2)
-                t->fC |= 1 << i;
+                t->spriteHistory |= 1 << i;
         }
-        t->f10 = (t->fC >> i) & 0x55555555;
+        t->trailSpriteBits = (t->spriteHistory >> i) & 0x55555555;
         gte_swc2o(p + 9, 12, 8);
         gte_swc2o(p + 9, 13, 0x20);
         gte_swc2o(p, 14, 8);
         p[3] = 0x10101;
         p[12] = 0x10101;
         gte_avsz3_b();
-        t->f48 = t->f14[0].s.vx - t->f2C[1].s.vx;
-        t->f4A = t->f14[0].s.vy - t->f2C[0].s.vy;
+        t->spreadX = t->trailEndpoints[0].s.vx - t->rimVertices[1].s.vx;
+        t->spreadY = t->trailEndpoints[0].s.vy - t->rimVertices[0].s.vy;
         gte_mfc2(w, 24);
-        gte_ldv0(&t->f14[0].s);
-        gte_ldv1(&t->f24);
+        gte_ldv0(&t->trailEndpoints[0].s);
+        gte_ldv1(&t->throttlePoint);
         gte_ldv2(&r[3]);
         p[7] = 0x30303;
         p[16] = 0x30303;
@@ -6509,7 +6509,7 @@ void drawThrottleTrails(void *work)
         else if (w > 0x4C)
             w = 0x4C;
         w >>= 2;
-        t->f44 = w;
+        t->otOffset = w;
         gte_swc2o(p, 12, 0x18);
         q = p + 9;
         gte_swc2o(q, 12, 0x18);
@@ -6520,12 +6520,12 @@ void drawThrottleTrails(void *work)
         first = ((Unk8008C0A0_ctx *)work)->f4;
         addPrims_l(ot, first, q, tmp);
         ((Unk8008C0A0_ctx *)work)->f4 = p + 18;
-        if (t->f10 != 0)
+        if (t->trailSpriteBits != 0)
             drawTrailSprites((Unk8008C644_ctx *)work, (Unk8008C644 *)t);
-        t->f4 += 0x20;
+        t->framePhase += 0x20;
     }
-    if (t->f50 == 0)
-        ((Unk8008C0A0_ctx *)work)->f3FC->fC = t->fC;
+    if (t->freezeHistory == 0)
+        ((Unk8008C0A0_ctx *)work)->f3FC->fC = t->spriteHistory;
 }
 
 void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
@@ -6553,14 +6553,14 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
     buf[0] = ((u_long)p << 8 >> 8) | 0x02000000;
     buf[1] = 0xE6000001;
     buf[2] = 0xE1000217;
-    k = ((a0->f3FC >> 3) - (a1->f4 << 1)) & 0xFF;
-    gte_ctc2((s32)a1->f1C, 21);
-    gte_ctc2((s32)a1->f1E, 22);
-    gte_ctc2((s32)a1->f20, 23);
+    k = ((a0->f3FC >> 3) - (a1->framePhase << 1)) & 0xFF;
+    gte_ctc2((s32)a1->endX, 21);
+    gte_ctc2((s32)a1->endY, 22);
+    gte_ctc2((s32)a1->endZ, 23);
     i = 0;
-    sz = a1->f4E;
-    bits = a1->f10;
-    d = a1->f4C - (tbl[k] & 0x7F);
+    sz = a1->interpolationStep;
+    bits = a1->trailSpriteBits;
+    d = a1->interpolationStart - (tbl[k] & 0x7F);
     t = (gameDisplayState->displayBufferIndex != 0) << 8;
     for (; i < 16; i++, bits >>= 2) {
         if (bits == 0)
@@ -6570,26 +6570,26 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
         k += 2;
         if (bits & 1) {
             gte_lddp(d);
-            gte_mtc2((s32)a1->f14, 9);
-            gte_mtc2((s32)a1->f16, 10);
-            gte_mtc2((s32)a1->f18, 11);
+            gte_mtc2((s32)a1->startX, 9);
+            gte_mtc2((s32)a1->startY, 10);
+            gte_mtc2((s32)a1->startZ, 11);
             gte_intpl();
-            w = a1->f48;
+            w = a1->spreadX;
             if (w != 0)
-                a1->f54 = ((tbl[k & 0xFF] % w) * (d + 0x200)) >> 11;
+                a1->spriteX = ((tbl[k & 0xFF] % w) * (d + 0x200)) >> 11;
             else
-                a1->f54 = 0;
-            w = a1->f4A;
+                a1->spriteX = 0;
+            w = a1->spreadY;
             if (w != 0) {
                 w = tbl[(k + 1) & 0xFF] % w;
-                a1->f56 = w + ((w * d) >> 12);
+                a1->spriteY = w + ((w * d) >> 12);
             } else {
-                a1->f56 = 0;
+                a1->spriteY = 0;
             }
             gte_mfc2(w, 25);
-            a1->f54 += w;
+            a1->spriteX += w;
             gte_mfc2(w, 26);
-            a1->f56 += w;
+            a1->spriteY += w;
             gte_lwc2o(a1, 0, 0x54);
             gte_mfc2_n(v, 27);
             gte_mtc2(v, 1);
@@ -6604,15 +6604,15 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
             *(s16 *)((char *)p + 0x22) = 0x4AD6;
             p[9] = 0x50010;
             gte_swc2o(a1, 14, 0x5C);
-            v = a1->f5C;
-            w = (u16)a1->f5C;
-            if (abs(v) < 0x99 && abs(a1->f5E) < 0x77) {
-                a1->f5C = w - 8;
+            v = a1->screenX;
+            w = (u16)a1->screenX;
+            if (abs(v) < 0x99 && abs(a1->screenY) < 0x77) {
+                a1->screenX = w - 8;
                 *(u16 *)&p[3] = (w + 0x98) & 0x3FF;
                 w = t + 0x78;
-                *(u16 *)((char *)p + 0xE) = (a1->f5E + w) & 0x1FF;
-                a1->f5E -= 2;
-                w = *(s32 *)&a1->f5C;
+                *(u16 *)((char *)p + 0xE) = (a1->screenY + w) & 0x1FF;
+                a1->screenY -= 2;
+                w = *(s32 *)&a1->screenX;
                 *((u8 *)p + 0x20) = 0;
                 *((u8 *)p + 0x21) = (k >> 1) & 0xF;
                 p[7] = w;
@@ -6626,7 +6626,7 @@ void drawTrailSprites(Unk8008C644_ctx *a0, Unk8008C644 *a1)
     buf[0] = 0x02000000;
     buf[1] = 0xE6000000;
     buf[2] = 0xE1000220;
-    idx = a1->f44 - 2;
+    idx = a1->otOffset - 2;
     if (idx < -0x13)
         idx = -0x13;
     ot = (u_long *)(idx * 4 + (s32)a0->f3F8);
@@ -7195,11 +7195,11 @@ void drawMissileStarburst(void *work)
 
 /* Scratchpad header shared by the stage effect drawers. */
 typedef struct {
-    u_long *f0;
-    POLY_FT4 *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    u_long *orderingTable;
+    POLY_FT4 *packetCursor;
+    s32 cameraX;
+    s32 cameraY;
+    s32 cameraZ;
 } Unk8008F1B8_sp;
 
 /* drawLayeredStageQuads's work area on the scratchpad. */
@@ -7245,8 +7245,8 @@ void drawLayeredStageQuads(void)
     work = (Unk8008D9F4_1C *)0x1F80001C;
     i = 0;
     sp = (Unk8008F1B8_sp *)0x1F800000;
-    p = sp->f4;
-    y = sp->fC >> 12;
+    p = sp->packetCursor;
+    y = sp->cameraY >> 12;
     ny = -y;
     cz = (s32)stageScene->f268 + 8;
     do {
@@ -7284,8 +7284,8 @@ void drawLayeredStageQuads(void)
         {
             s32 cx;
 
-            cx = sp->f8;
-            cz = sp->f10;
+            cx = sp->cameraX;
+            cz = sp->cameraZ;
             c = cx >> 13;
             bx = c;
             d = cz >> 13;
@@ -7409,8 +7409,8 @@ void drawLayeredStageQuads(void)
             {
                 s32 o = a << 2;
 
-                *(u_long *)p = *(u_long *)(o + (s32)sp->f0) | b;
-                *(u_long *)(o + (s32)sp->f0) = (u_long)p << 8 >> 8;
+                *(u_long *)p = *(u_long *)(o + (s32)sp->orderingTable) | b;
+                *(u_long *)(o + (s32)sp->orderingTable) = (u_long)p << 8 >> 8;
             }
             if (a < 0x600) {
                 a = *(u_long *)&work->nearUV.u0;
@@ -7434,7 +7434,7 @@ void drawLayeredStageQuads(void)
             y += wk->step[0];
         } while (i > 0);
     }
-    sp->f4 = p;
+    sp->packetCursor = p;
 }
 
 /* A segment for setSegmentQuadVertices: its direction, the two ends and the half width at each. */
@@ -7677,26 +7677,26 @@ void drawCameraMotionStreaks(void)
 
 /* The scratchpad as drawTintedStageStreaks and drawFallingStageStreaks use it. */
 typedef struct {
-    u_long *f0;
-    u_long *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u16 f14;
-    u16 f16;
-    u16 f18;
+    u_long *orderingTable;
+    u_long *packetCursor;
+    s32 cameraX;
+    s32 cameraY;
+    s32 cameraZ;
+    u16 cameraAngleX;
+    u16 cameraAngleY;
+    u16 cameraAngleZ;
 } Unk8008E4F8_sp;
 
 /* Their work area on the scratchpad: the saved rotation, three points and a second matrix. */
 typedef struct {
     MATRIX f0;
-    SVECTOR f20;
-    SVECTOR f28;
-    SVECTOR f30;
+    SVECTOR point0;
+    SVECTOR point1;
+    SVECTOR point2;
     char pad38[8];
-    MATRIX f40;
+    MATRIX previousViewRotation;
     char pad60[0x14];
-    s32 f74;
+    s32 streakPacketCount;
 } Unk8008E4F8_1C;
 
 /* One point of the field: the base position plus three bytes of a random word, wrapped to +-0x1000. */
@@ -7740,11 +7740,11 @@ void drawTintedStageStreaks(void)
     gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
-    x = -sp->f8 >> 10;
+    x = -sp->cameraX >> 10;
     gte_rtv0_b();
-    r = sp->fC;
+    r = sp->cameraY;
     y = -r >> 10;
-    z = -sp->f10 >> 10;
+    z = -sp->cameraZ >> 10;
     r += missionParameters->altitudeOffset;
     n = r >> 14;
     if (n < 0) {
@@ -7770,11 +7770,11 @@ void drawTintedStageStreaks(void)
             r = 0;
         }
         gte_lddp(r);
-        p = sp->f4;
-        sp->f4 = p + 4;
+        p = sp->packetCursor;
+        sp->packetCursor = p + 4;
         gte_dpcs_b();
-        p[0] = sp->f0[1] | 0x03000000;
-        sp->f0[1] = (u_long)p << 8 >> 8;
+        p[0] = sp->orderingTable[1] | 0x03000000;
+        sp->orderingTable[1] = (u_long)p << 8 >> 8;
         p[2] = 0xFF88FF60;
         p[3] = 0x00F00140;
         gte_swc2o(p, 22, 4);
@@ -7784,12 +7784,12 @@ void drawTintedStageStreaks(void)
     gte_ctc2(0xB30, 22);
     gte_ctc2(0x1F0, 23);
     gte_lddp(n);
-    q = sp->f4;
+    q = sp->packetCursor;
     src = (s32 *)stageEffects;
     gte_dpcs_b();
-    work->f20.vx = (x & 0x1FFF) - 0x1000;
-    work->f20.vy = (y & 0x1FFF) - 0x1000;
-    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    work->point0.vx = (x & 0x1FFF) - 0x1000;
+    work->point0.vy = (y & 0x1FFF) - 0x1000;
+    work->point0.vz = (z & 0x1FFF) - 0x1000;
     gte_mfc2(n, 22);
     gte_ldfc123(0x30);
     gte_ldrgbdir(n);
@@ -7799,7 +7799,7 @@ void drawTintedStageStreaks(void)
             gte_lwc2o(work, 1, 0x24);
             r = *src++;
             gte_rtps_b();
-            SCATTER(work->f20);
+            SCATTER(work->point0);
             gte_mfc2(r, 19);
             gte_mfc2(q[j + 2], 14);
             d = r - 0x2000;
@@ -7816,15 +7816,15 @@ void drawTintedStageStreaks(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - (u16)stageScene->activeCamera->delta.rot.vx;
-    work->f20.vy = sp->f16 - (u16)stageScene->activeCamera->delta.rot.vy;
-    work->f20.vz = sp->f18 - (u16)stageScene->activeCamera->delta.rot.vz;
-    m = &work->f40;
-    buildTransposedYxzRotationQ12(&work->f20, m);
+    work->point0.vx = sp->cameraAngleX - (u16)stageScene->activeCamera->delta.rot.vx;
+    work->point0.vy = sp->cameraAngleY - (u16)stageScene->activeCamera->delta.rot.vy;
+    work->point0.vz = sp->cameraAngleZ - (u16)stageScene->activeCamera->delta.rot.vz;
+    m = &work->previousViewRotation;
+    buildTransposedYxzRotationQ12(&work->point0, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = stageScene->activeCamera->delta.pos.vx >> 9;
-    work->f20.vy = stageScene->activeCamera->delta.pos.vy >> 9;
-    work->f20.vz = stageScene->activeCamera->delta.pos.vz >> 9;
+    work->point0.vx = stageScene->activeCamera->delta.pos.vx >> 9;
+    work->point0.vy = stageScene->activeCamera->delta.pos.vy >> 9;
+    work->point0.vz = stageScene->activeCamera->delta.pos.vz >> 9;
     gte_lwc2o(work, 0, 0x20);
     gte_lwc2o(work, 1, 0x24);
     gte_rtv0();
@@ -7835,15 +7835,15 @@ void drawTintedStageStreaks(void)
     gte_mfc2_n(t, 27);
     gte_ctc2(t + 0x2000, 7);
     n = 0;
-    q = sp->f4;
-    work->f20.vx = (x & 0x1FFF) - 0x1000;
-    work->f20.vy = (y & 0x1FFF) - 0x1000;
-    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    q = sp->packetCursor;
+    work->point0.vx = (x & 0x1FFF) - 0x1000;
+    work->point0.vy = (y & 0x1FFF) - 0x1000;
+    work->point0.vz = (z & 0x1FFF) - 0x1000;
     src = (s32 *)stageEffects;
     r = *src++;
-    SCATTER(work->f28);
+    SCATTER(work->point1);
     r = *src++;
-    SCATTER(work->f30);
+    SCATTER(work->point2);
     for (; n < 0x40; n++) {
         gte_lwc2o(work, 0, 0x20);
         gte_lwc2o(work, 1, 0x24);
@@ -7853,11 +7853,11 @@ void drawTintedStageStreaks(void)
         gte_lwc2o(work, 5, 0x34);
         r = *src++;
         gte_rtpt_b();
-        SCATTER(work->f20);
+        SCATTER(work->point0);
         r = *src++;
-        SCATTER(work->f28);
+        SCATTER(work->point1);
         r = *src++;
-        SCATTER(work->f30);
+        SCATTER(work->point2);
         next = q + 13;
         *q = ((u_long)next << 8 >> 8) | 0x0C000000;
         gte_swc2o(q, 12, 0x10);
@@ -7865,12 +7865,12 @@ void drawTintedStageStreaks(void)
         gte_swc2o(q, 14, 0x30);
         q = next;
     }
-    first = sp->f4;
+    first = sp->packetCursor;
     if (first != q) {
         last = q - 13;
-        ot = sp->f0 + 0xFFE;
+        ot = sp->orderingTable + 0xFFE;
         addPrims_lu(ot, first, last);
-        sp->f4 = q;
+        sp->packetCursor = q;
     }
     gte_SetRotMatrix(work);
     gte_ctc2z(5);
@@ -7924,7 +7924,7 @@ void drawFallingStageStreaks(void)
     if (y >= 0x1000)
         return;
     gte_dpcs_b();
-    r = sp->fC;
+    r = sp->cameraY;
     z = r + missionParameters->altitudeOffset;
     if (n > 0x55)
         n = 0x55;
@@ -7952,11 +7952,11 @@ void drawFallingStageStreaks(void)
     gte_SetRotMatrix(&stageScene->f2C);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
-    work->f74 = n;
+    work->streakPacketCount = n;
     gte_rtv0_1();
-    x = -sp->f8 >> 8;
-    y = -sp->fC >> 8;
-    z = -sp->f10 >> 8;
+    x = -sp->cameraX >> 8;
+    y = -sp->cameraY >> 8;
+    z = -sp->cameraZ >> 8;
     y += gameDisplayState->frameCounter << 7;
     gte_mfc2_n(t, 25);
     x -= t;
@@ -7966,10 +7966,10 @@ void drawFallingStageStreaks(void)
     z -= t;
     gte_SetRotMatrix(work);
     gte_ctc2(0x2000, 7);
-    q = sp->f4;
-    work->f20.vx = (x & 0x1FFF) - 0x1000;
-    work->f20.vy = (y & 0x1FFF) - 0x1000;
-    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    q = sp->packetCursor;
+    work->point0.vx = (x & 0x1FFF) - 0x1000;
+    work->point0.vy = (y & 0x1FFF) - 0x1000;
+    work->point0.vz = (z & 0x1FFF) - 0x1000;
     src = (s32 *)stageEffects;
     for (; n > 0; n--, q += 13) {
         for (j = 0; j < 0xC; j += 4) {
@@ -7977,7 +7977,7 @@ void drawFallingStageStreaks(void)
             gte_lwc2o(work, 1, 0x24);
             r = *src++;
             gte_rtps_b();
-            SCATTER(work->f20);
+            SCATTER(work->point0);
             gte_mfc2(r, 19);
             gte_mfc2(q[j + 2], 14);
             d = r - 0x2000;
@@ -7994,17 +7994,17 @@ void drawFallingStageStreaks(void)
             gte_mfc2_n(q[j + 1], 22);
         }
     }
-    work->f20.vx = sp->f14 - (u16)stageScene->activeCamera->delta.rot.vx;
-    work->f20.vy = sp->f16 - (u16)stageScene->activeCamera->delta.rot.vy;
-    work->f20.vz = sp->f18 - (u16)stageScene->activeCamera->delta.rot.vz;
-    m = &work->f40;
-    buildTransposedYxzRotationQ12(&work->f20, m);
+    work->point0.vx = sp->cameraAngleX - (u16)stageScene->activeCamera->delta.rot.vx;
+    work->point0.vy = sp->cameraAngleY - (u16)stageScene->activeCamera->delta.rot.vy;
+    work->point0.vz = sp->cameraAngleZ - (u16)stageScene->activeCamera->delta.rot.vz;
+    m = &work->previousViewRotation;
+    buildTransposedYxzRotationQ12(&work->point0, m);
     gte_SetRotMatrix(m);
-    work->f20.vx = stageScene->activeCamera->delta.pos.vx >> 8;
-    work->f20.vy = stageScene->activeCamera->delta.pos.vy >> 8;
+    work->point0.vx = stageScene->activeCamera->delta.pos.vx >> 8;
+    work->point0.vy = stageScene->activeCamera->delta.pos.vy >> 8;
     u = stageScene->activeCamera->delta.pos.vz; /* read here: a load between the two vy stores keeps the first one */
-    work->f20.vy -= 0x80;
-    work->f20.vz = u >> 8;
+    work->point0.vy -= 0x80;
+    work->point0.vz = u >> 8;
     gte_lwc2o(work, 0, 0x20);
     gte_lwc2o(work, 1, 0x24);
     gte_rtv0();
@@ -8014,16 +8014,16 @@ void drawFallingStageStreaks(void)
     gte_ctc2(t, 6);
     gte_mfc2_n(t, 27);
     gte_ctc2(t + 0x2000, 7);
-    q = sp->f4;
-    work->f20.vx = (x & 0x1FFF) - 0x1000;
-    work->f20.vy = (y & 0x1FFF) - 0x1000;
-    work->f20.vz = (z & 0x1FFF) - 0x1000;
+    q = sp->packetCursor;
+    work->point0.vx = (x & 0x1FFF) - 0x1000;
+    work->point0.vy = (y & 0x1FFF) - 0x1000;
+    work->point0.vz = (z & 0x1FFF) - 0x1000;
     src = (s32 *)stageEffects;
-    n = work->f74;
+    n = work->streakPacketCount;
     r = *src++;
-    SCATTER(work->f28);
+    SCATTER(work->point1);
     r = *src++;
-    SCATTER(work->f30);
+    SCATTER(work->point2);
     for (; n > 0; n--) {
         gte_lwc2o(work, 0, 0x20);
         gte_lwc2o(work, 1, 0x24);
@@ -8033,11 +8033,11 @@ void drawFallingStageStreaks(void)
         gte_lwc2o(work, 5, 0x34);
         r = *src++;
         gte_rtpt_b();
-        SCATTER(work->f20);
+        SCATTER(work->point0);
         r = *src++;
-        SCATTER(work->f28);
+        SCATTER(work->point1);
         r = *src++;
-        SCATTER(work->f30);
+        SCATTER(work->point2);
         next = q + 13;
         *q = ((u_long)next << 8 >> 8) | 0x0C000000;
         gte_swc2o(q, 12, 0x10);
@@ -8046,11 +8046,11 @@ void drawFallingStageStreaks(void)
         q = next;
     }
     last = q - 13;
-    ot = sp->f0;
-    first = sp->f4;
+    ot = sp->orderingTable;
+    first = sp->packetCursor;
     ot += 0x1C;
     addPrims_lu(ot, first, last);
-    sp->f4 = q;
+    sp->packetCursor = q;
     gte_SetRotMatrix(work);
     gte_ctc2z(5);
     gte_ctc2z(6);
@@ -8108,7 +8108,7 @@ void drawFallingStageQuads(void)
         return;
     gte_dpcs_b();
     y = s->f8;
-    y -= sp->fC >> 12;
+    y -= sp->cameraY >> 12;
     gte_mfc2(x, 22);
     if (y >= 0x1000)
         return;
@@ -8130,9 +8130,9 @@ void drawFallingStageQuads(void)
     gte_mtc2z(0);
     gte_mtc2(0x3800, 1);
     gte_rtv0();
-    x = -sp->f8 >> 8;
-    y = -sp->fC >> 8;
-    z = -sp->f10 >> 8;
+    x = -sp->cameraX >> 8;
+    y = -sp->cameraY >> 8;
+    z = -sp->cameraZ >> 8;
     y += gameDisplayState->frameCounter << 7;
     gte_mfc2_n(t, 25);
     x -= t;
@@ -8142,7 +8142,7 @@ void drawFallingStageQuads(void)
     z -= t;
     gte_SetRotMatrix(work);
     gte_ctc2(0x3800, 7);
-    p = sp->f4;
+    p = sp->packetCursor;
     work->f20.vx = (x & 0x3FFF) - 0x2000;
     work->f20.vy = (y & 0x3FFF) - 0x2000;
     work->f20.vz = (z & 0x3FFF) - 0x2000;
@@ -8194,12 +8194,12 @@ void drawFallingStageQuads(void)
             p = next;
         }
     }
-    first = sp->f4;
+    first = sp->packetCursor;
     if (first != p) {
         last = p - 1;
-        ot = sp->f0 + 0x1C;
+        ot = sp->orderingTable + 0x1C;
         addPrims_lu(ot, first, last);
-        sp->f4 = p;
+        sp->packetCursor = p;
     }
     gte_SetRotMatrix(work);
     gte_ctc2z(7);
@@ -8252,11 +8252,11 @@ void drawHorizontalStageQuads(void)
     gte_mtc2z(0);
     gte_mtc2(0x2400, 1);
     src = (s32 *)stageEffects;
-    p = sp->f4;
+    p = sp->packetCursor;
     gte_rtv0_b();
-    x = (s32)(0u - sp->f8) >> 12;
-    z = (s32)(0u - sp->f10) >> 12;
-    y = (s32)(0u - sp->fC) >> 12;
+    x = (s32)(0u - sp->cameraX) >> 12;
+    z = (s32)(0u - sp->cameraZ) >> 12;
+    y = (s32)(0u - sp->cameraY) >> 12;
     n = stageScene->f268->f1C;
     if (n <= 0)
         n = 1;
@@ -8350,8 +8350,8 @@ void drawHorizontalStageQuads(void)
             yOrDepth = 0xFFE;
         gte_mfc2_n(lastDepth, 19);
         if (lastDepth > 0) {
-            *(u_long *)p = sp->f0[yOrDepth] | 0x09000000;
-            sp->f0[yOrDepth] = (u_long)p << 8 >> 8;
+            *(u_long *)p = sp->orderingTable[yOrDepth] | 0x09000000;
+            sp->orderingTable[yOrDepth] = (u_long)p << 8 >> 8;
             gte_swc2o(p, 12, 0x18);
             gte_swc2o(p, 13, 0x10);
             gte_swc2o(p, 14, 0x20);
@@ -8363,7 +8363,7 @@ void drawHorizontalStageQuads(void)
             p++;
         }
     }
-    sp->f4 = p;
+    sp->packetCursor = p;
     gte_SetRotMatrix(work);
     gte_ctc2z(7);
 }

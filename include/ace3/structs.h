@@ -20,7 +20,7 @@ typedef struct {
     s32 paletteIndex;
 } TextQueue;
 
-typedef struct { u8 f0; u8 f1; s16 f2; } PanelIndicator;
+typedef struct { u8 active; u8 layoutIndex; s16 elapsedTicks; } PanelIndicator;
 typedef struct { PanelIndicator cue; s32 f4; } HudCueMessage;
 
 typedef struct {
@@ -84,7 +84,7 @@ typedef struct {
     s32 hudTimerFrames, drawFrames;
 } FadeState;
 
-typedef struct { s32 **f0; s32 f4; s32 f8; } StreamRequest;
+typedef struct { s32 **inputSpriteData; s32 showInput; s32 inputReadPending; } StreamRequest;
 
 typedef struct {
     s32 flags;
@@ -211,8 +211,8 @@ typedef struct {
 typedef struct { s32 x, z, width, depth; } ViewBounds;
 
 typedef struct {
-    VECTOR f0;
-    SVECTOR f10;
+    VECTOR position;
+    SVECTOR rotation;
     ViewBounds preferred, allowed;
 } Unk800B3B94;
 
@@ -220,7 +220,7 @@ typedef struct { s32 objectIndex; VECTOR offset; } Unk800B3E6C;
 
 typedef struct { VECTOR offset; } Unk800B3EBC;
 
-typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; void *f8; s32 fC; } Unk80067380;
+typedef struct { u8 modelIndex; u8 modelFlags; u16 modelFrameQ12; u8 drawListMask; u8 cameraSelected; u8 plainSetupIndex; u8 partSetupIndex; void *pose; s32 objectFlags; } Unk80067380;
 
 
 #if defined(__clang__) && defined(__mips__)
@@ -442,15 +442,15 @@ typedef struct {
 } StageEntry;
 
 typedef struct {
-    s32 f0;
+    s32 damageAndAuthorityFlags;
     VECTOR *position;
     SVECTOR *angles;
     SVECTOR *sightOffset;
-    SVECTOR *f10;
-    s32 f14, f18, count, f20, marks, dim;
-    s32 f2C;
+    SVECTOR *lookAngles;
+    s32 speed, healthRatio, count, targetHalfAngle, marks, dim;
+    s32 groundY;
     s32 groundClearance;
-    Unk800BCE54_28 *f34;
+    Unk800BCE54_28 *activeCamera;
     struct ChaseView *chaseView;
 } Unk80063E4C;
 
@@ -508,13 +508,13 @@ typedef struct {
 
 typedef struct {
     DR_TPAGE page;
-    HudPackets f8;
+    HudPackets speed;
     AltitudePackets altitude;
-    SPRT f1B8[7];
-    Unk8005D844 f244[10];
-    SPRT f30C[6];
-    Unk8005DCA8 f384;
-    Unk8005DEFC f3DC;
+    SPRT timer[7];
+    Unk8005D844 ammo[10];
+    SPRT damage[6];
+    Unk8005DCA8 lowerRightFrame;
+    Unk8005DEFC upperLeftFrame;
 } Unk8005E178;
 
 /* Allocated by allocatePlayerFlightState. The filter stores the first three
@@ -606,7 +606,7 @@ typedef struct {
     s16 velocityY;
     s16 velocityZ;
     s16 motionFlags;
-    s16 f18;
+    s16 drawParams;
     s16 baseSize;
 } Unk800BCF90_60C;
 
@@ -636,14 +636,14 @@ typedef struct GunEffect {
 
 /* A slot of the pool at 0x3968 of StageEffects (allocateEffectSlot hands one out). */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
+    s16 colorAngleOrCue;
+    s16 kind;
+    s32 startX;
+    s32 startY;
+    s32 startZ;
+    s32 endX;
+    s32 endY;
+    s32 endZ;
 } LineEffect;
 
 /* A slot of the pool at 0x1098 of StageEffects (reserveEffectPoolSlot hands one out). */
@@ -716,13 +716,13 @@ typedef struct {
 /* What emitMovieBurst and emitMovieFramePoint fill a slot from. */
 typedef struct {
     char pad0[2];
-    s16 f2;
-    s32 f4;
+    s16 ageOrPhase;
+    s32 packedAgeLifetimeOrAngles;
     char pad8[2];
-    s16 fA;
-    s32 fC;
-    s32 f10;
-    s32 f14;
+    s16 sizeScale;
+    s32 originX;
+    s32 originY;
+    s32 originZ;
 } Unk8009351C;
 
 
@@ -743,14 +743,14 @@ typedef struct {
 
 /* Shared vertex for midpoint interpolation and recursive quad subdivision. */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6; /* clip code */
-    s32 f8; /* screen coordinates */
-    u32 fC;
-    s16 f10; /* depth */
-    u16 f12;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 clipCode; /* clip code */
+    s32 screenXY; /* screen coordinates */
+    u32 color;
+    s16 depth; /* depth */
+    u16 uv;
 } Unk80096518;
 
 /* A screen point of the scratchpad below, read whole or by half. */
@@ -807,9 +807,9 @@ typedef struct {
 
 /* A projected point: a clip code (-1 when the projection failed), the screen position and a colour. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 clipCode;
+    s32 screenXY;
+    s32 color;
 } Unk8009830C_Out;
 
 typedef struct {
@@ -994,20 +994,20 @@ typedef struct {
     Unk800BCEB8_174 objectScripts[1];
 } MissionOffsets;
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
+    u8 targetGroup;
+    u8 objectTypeId;
+    u8 modelIndex;
     char pad3;
-    VECTOR f4;
+    VECTOR position;
     SVECTOR f14;
-    u8 f1C;
-    u8 f1D;
-    u8 f1E;
-    u8 f1F;
-    u8 f20;
-    u8 f21;
-    u8 f22;
-    u8 f23;
+    u8 activationFlags;
+    u8 modelEnableEvent;
+    u8 activationEvent;
+    u8 usePlainDrawList;
+    u8 kindProfileIndex;
+    u8 attackProfileIndex;
+    u8 motionProfileIndex;
+    u8 frameSequenceIndex;
 } SecondaryObjectDef;
 typedef struct { s16 initialHitPoints; char pad2; u8 panelCueSelector; u8 radarStyle; u8 useRadarLockBrightness; u8 targetingFlags; u8 markerEnabled; u8 radarEnabled; u8 collisionMode; u8 conditionalUpdates; char padB; s16 weaponHitRadiusBase; s16 playerContactRadiusBase; } ObjectKindProfile;
 typedef struct { u8 weaponKind; u8 aimPreset; u16 damage; u32 maxAttackDistance; s16 minRelativePitch; s16 maxRelativePitch; s16 yawWrapThreshold; s16 maxRelativeYaw; s16 gunIntervalTicks; s16 attackPhaseTicks; s16 cooldownTicks; char pad16[2]; } SecondaryAttackProfile;
@@ -1119,19 +1119,19 @@ typedef struct {
 
 typedef struct {
     char pad0[3];
-    u8 f3;
-    VECTOR f4;
-    SVECTOR f14;
-    u8 f1C;
-    u8 f1D;
-    u8 f1E;
+    u8 flightProfileIndex;
+    VECTOR position;
+    SVECTOR rotation;
+    u8 activationFlags;
+    u8 modelEnableEvent;
+    u8 activationEvent;
     char pad1F;
-    u8 f20;
-    u8 f21;
-    u8 f22;
-    u8 f23;
-    s32 f24;
-    s32 f28;
+    u8 kindProfileIndex;
+    u8 behaviorProfileIndex;
+    u8 launcherProfileIndex;
+    u8 gunProfileIndex;
+    s32 stepIds0To3;
+    s32 stepIds4To7;
 } PrimaryObjectDef;
 typedef struct {
     s32 flightMode;
@@ -1202,16 +1202,16 @@ _Static_assert(__builtin_offsetof(StageScene, objectIndices) == 0x264, "object l
 
 /* What initMovieDecoderArena fills and configureMovieBuffers copies into MovieDecoder. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    u_int *f10[2];
-    u_int *f18[2];
-    s16 f20;
-    s16 f22;
-    s16 f24;
-    s16 f26;
+    s32 rgb24;
+    s32 streamId;
+    s32 streamRingBytes;
+    s32 streamRingAddress;
+    u_int *input[2];
+    u_int *output[2];
+    s16 page0X;
+    s16 page0Y;
+    s16 page1X;
+    s16 page1Y;
 } Unk80056B88;
 
 /* Shared by the 32 secondary contacts and the 64 object slots. */
@@ -1228,7 +1228,7 @@ typedef struct {
 } RadarBlip;
 
 /* What the pointers at 0x800C67A0 point to. */
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 markerSize; s16 projectedX; s16 projectedY; } TargetMarkerSlot;
+typedef struct { u8 markerState; u8 reticleRequestStatus; u8 markerStyleFlags; u8 labelIndex; u8 smallLabelIndex; u8 iconKind; s16 markerSize; s16 projectedX; s16 projectedY; } TargetMarkerSlot;
 
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
 typedef struct { u8 f0; u8 f1; u8 f2; } InputSpriteCodes;
@@ -1248,10 +1248,10 @@ _Static_assert(__builtin_offsetof(RadioScriptState, secondSpriteCode) == 9, "rad
 /* A key of the paths at 0x800C6E90: a position and three angles, 0x14 bytes; a position of -1 ends the path. */
 typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s16 fE; s16 f10; char pad12[2]; } Unk800C6E90;
 
-typedef struct { s16 f0; u8 f2; u8 f3; u8 f4; char pad5; u8 f6; u8 f7; s16 f8; s16 fA; } Unk800C7170;
+typedef struct { s16 openingTick; u8 phase; u8 portraitIndex; u8 f4; char pad5; u8 windowWidth; u8 windowHeight; s16 baseX; s16 baseY; } Unk800C7170;
 
 
-typedef struct { s32 f0; s32 f4; PanelIndicator f8; PanelIndicator fC; } Unk800C7180;
+typedef struct { s32 choiceIndex; s32 ticksRemaining; PanelIndicator firstMessage; PanelIndicator secondMessage; } Unk800C7180;
 
 typedef struct { s16 f0; u8 f2; u8 f3; } Unk800B149C;
 
@@ -1267,8 +1267,8 @@ _Static_assert(__builtin_offsetof(ObjectViewState, closeTargetRange) == 0x28, "t
 
 typedef struct {
     u32 flags;
-    s16 f4, f6;
-    u8 f8, f9, fA;
+    s16 state, delayTicks;
+    u8 voiceId, sampleId, portraitSelector;
 } PanelCue;
 
 typedef struct { s32 f0, f4, f8, fC, f10, f14; } Unk8003A23C;
@@ -1289,14 +1289,14 @@ typedef struct {
     s32 onScreenTicks;
 } ObjectSlotState;
 
-typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
+typedef struct { char pad0[4]; u8 r0; u8 g0; u8 b0; char pad7; s16 x0; s16 y0; u8 u0; u8 v0; char padE[2]; s16 w; s16 h; } Unk800BCFBC_1008;
 
 /* The packets targetPacketBase holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
 typedef struct { u_long f0; char pad4[20]; } Unk800BCFBC_408;
 
-typedef struct { u_long f0; u_long f4; LINE_F2 f8[0x40]; Unk800BCFBC_408 f408[0x80]; Unk800BCFBC_1008 f1008[0x40]; SPRT f1508[4]; } Unk800BCFBC;
+typedef struct { u_long f0; u_long f4; LINE_F2 linesF2[0x40]; Unk800BCFBC_408 linesF3[0x80]; Unk800BCFBC_1008 labelAndIconSprites[0x40]; SPRT distanceDigits[4]; } Unk800BCFBC;
 
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; } Unk800B10CC;
+typedef struct { u8 u; u8 v; u8 width; u8 height; } Unk800B10CC;
 
 /* jpn1 little-endian effect record. Each axis shares a word. */
 typedef struct {
@@ -1334,8 +1334,8 @@ typedef struct { char pad0[3]; u8 len; u8 r0; u8 g0; u8 b0; u8 code; s16 x0; s16
 
 /* Radar view in scratchpad at 0x1F800100. */
 typedef struct {
-    s32 f0, f4; /* World X and Z in whole units. */
-    s32 f8, fC; /* Sine and cosine with 12 fractional bits. */
+    s32 worldX, worldZ; /* World X and Z in whole units. */
+    s32 sinHeading, cosHeading; /* Sine and cosine with 12 fractional bits. */
     s32 heading;
 } RadarTransform;
 #if defined(__clang__)
@@ -1419,7 +1419,7 @@ typedef struct {
 typedef struct { u8 d[12]; } S12;
 
 /* The second argument of emitLineEffectDisc and emitLineEffectCap: the rotation matrix saved in f0, two angles, and scratch screen points with their clip codes. */
-typedef struct { s32 f0[8]; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; s32 f40; s32 f44; } Unk80091A70;
+typedef struct { s32 f0[8]; s32 rotationAngle; s32 capHalfAngle; s32 localXY0; s32 localXY1; s32 localXY2; s32 screenXY0; s32 screenXY1; s32 screenXY2; s32 outcode0; s32 outcode1; } Unk80091A70;
 
 /* One end of what drawRoundedLineEffect draws: three packed screen points, each after its clip code (getCenteredScreenOutcode). */
 typedef struct { s32 f0; s32 f4; } Unk80091CE8_8;
@@ -1436,11 +1436,13 @@ typedef struct {
 } Unk800586AC;
 
 
-/* The first argument of predictReplaySubjectPosition, aimCameraAtTarget and stepReplayFixedPositionTracking: f8 holds three s32, f0 a pointer to three more, fC to three s16. */
-typedef struct { s32 f0[3]; char pad0C[4]; u16 f10; u16 f12; u16 f14; } Unk8007A260_A0;
-typedef struct { Unk8007A260_A0 *f0; s32 *f4; s32 *f8; s16 *fC; } Unk8007A260_A;
+/* The replay camera can follow either subject. Its movement delta and
+   the other position contain three words each. The offset uses halfwords. */
+typedef struct { s32 position[3]; char pad0C[4]; u16 pitch; u16 yaw; u16 roll; } Unk8007A260_A0;
+typedef struct { Unk8007A260_A0 *subjectPose; s32 *otherPosition; s32 *subjectDelta; s16 *cameraOffset; } Unk8007A260_A;
 
-/* The state stepReplayFixedPositionTracking steps: 0 not started, 1 running; a position in f4, a goal in fC, a frame count in f1C of f20. */
+/* Fixed-position tracking starts at phase zero and advances the frame
+   counter in phase one. */
 typedef struct { s32 phase; s32 positionX; s32 positionY; s32 positionZ; char pad10[4]; s16 angleX; s16 angleY; s16 angleZ; char pad1A[2]; s32 elapsedFrames; s32 durationFrames; s32 variantBits; s32 f28; } ReplayCameraStepState;
 
 /* Kind 1 sends the generated pose through smoothReplayPose before use. */
@@ -1452,7 +1454,7 @@ typedef struct {
 
 /* What placePlayerAtTakeoffSite sets up from a position (the first member is an object of three more positions, f8..f10 here). */
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
-typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
+typedef struct { char pad0[0x14]; u16 normalX; u16 normalY; u16 normalZ; char pad1A[2]; s32 contactX; s32 contactY; s32 contactZ; char pad28[4]; s32 surface; char pad30[0x10]; u16 referencePitch; u16 referenceYaw; u16 referenceRoll; char pad46[2]; s32 speed; } Unk8007599C_B;
 
 /* The 0x20-byte records replayRing holds from +0x818 (one per object), and sceneObjectSlots[i] points to the same shape. */
 typedef struct {

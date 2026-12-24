@@ -188,9 +188,24 @@ the object pointer table at `800BCE5C`. A local offset follows.
 | 6 | Transform the offset, copy orientation and replace roll with `(scene tick & 63) << 8`. |
 | Other | Transform the offset and copy orientation. |
 
-Kind 5 can additionally call `80068800` when bit 0x4000 at
-`playerFlightState` +0x10 is set. Check the enabled link records before
-attributing a position change to this pass.
+### Kind 5 link placement and missile target
+
+At `8004BED4`, kind 5 ignores the link record’s local offset. It compares
+destination yaw with source yaw before copying the rotation. The updated
+link bit `0x10` selects the heading for this same pass. Start with source
+yaw plus `0x1000`, add `0x2000` if the bit is set and wrap to 14 bits.
+With that heading H and source pitch P, the signed sine table and its
+quarter-turn cosine give these offsets in stored position units.
+
+- X adds `(sin(H) * cos(P)) >> 9`.
+- Y adds `sin(P) << 5`.
+- Z adds `(cos(H) * cos(P)) >> 9`.
+
+The right shifts are arithmetic. If bit `0x4000` at offset +0x10 in `playerFlightState` is set, `spawnPresetMissile` receives the source flags, the updated
+destination position, the source velocity, a target argument and `0x102`.
+A byte of `0xFF` at offset +0x12 in `sharedHudState` supplies target argument −1.
+Otherwise the byte at +0x0E selects the object whose flags supply that
+argument. Allocation can fail after the link writes have taken effect.
 
 ## Steering from sampled and live goals
 

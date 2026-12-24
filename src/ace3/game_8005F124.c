@@ -2537,7 +2537,7 @@ void drawAvionicsHud(Unk80063E4C *arg0)
     s32 idx;
 
     beginAvionicsHudPackets();
-    if (arg0->f34->mode & 0x401) {
+    if (arg0->activeCamera->mode & 0x401) {
         drawOrientationMarkerForLookOffset(arg0, 0);
         drawHorizonLines(0);
         h = func_800A70E8();
@@ -2646,7 +2646,7 @@ s32 projectSight(Unk80063E4C *ctx, int unused)
     point.vx = 0;
     point.vy = 0;
     point.vz = 256;
-    buildTransposedYxzRotationQ12(ctx->f10, &view);
+    buildTransposedYxzRotationQ12(ctx->lookAngles, &view);
     SetRotMatrix(&view);
     z = RotTransPers(&point, (int *)&screen, &depth, &flag);
     sharedHudState.sightCenter = screen;
@@ -2950,7 +2950,7 @@ s32 drawPitchLadder(Unk80063E4C *ctx, s32 arg1)
     angles->vy = 0;
     angles->vz = ctx->angles->vz;
     buildTransposedYxzRotationQ12(angles, &rotation);
-    buildTransposedYxzRotationQ12(ctx->f10, &view);
+    buildTransposedYxzRotationQ12(ctx->lookAngles, &view);
     MulMatrix2(&view, &rotation);
     SetRotMatrix(&rotation);
     rotation.t[0] = rotation.t[1] = rotation.t[2] = 0;
@@ -3306,7 +3306,7 @@ void drawSightCorners(Unk80063E4C *ctx, s32 unused)
 
     if (p->sightDepth > 0) {
         radius = func_800A70E8();
-        angle = ctx->f20 & 0x3FFF;
+        angle = ctx->targetHalfAngle & 0x3FFF;
         radius = (radius * angleSinTable[angle]) / angleSinTable[angle + 0x1000];
         base = aviPackets;
         offset = (radius * 3) >> 2;
@@ -3445,9 +3445,9 @@ void drawBallisticImpactMarker(Unk80063E4C *ctx)
     if (idx != 0xFF && (gameDisplayState->missionSlot == 13 || (~objectSlotFlags[idx] & 0x400))) {
         height = sceneObjectSlots[idx]->position.vy;
         if (height < player->position.vy)
-            height = ctx->f2C;
+            height = ctx->groundY;
     } else {
-        height = ctx->f2C;
+        height = ctx->groundY;
     }
     delta = 0;
     if (player->position.vy < height)
@@ -3831,37 +3831,37 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         if (skip == i) continue;
         if (p->f5 & 1) {
             if (selected == i && (stageScene->activeCamera->mode & 6)) {
-                out->f4 = 2;
+                out->drawListMask = 2;
             } else {
-                out->f4 = 4;
+                out->drawListMask = 4;
             }
         } else {
-            out->f4 = 1;
+            out->drawListMask = 1;
         }
-        out->f0 = p->f4;
-        out->f1 = p->f5;
-        out->f2 = p->f6;
-        out->f8 = &p->position;
-        out->fC = p->flags;
-        out->f6 = 0;
-        out->f7 = 0;
+        out->modelIndex = p->f4;
+        out->modelFlags = p->f5;
+        out->modelFrameQ12 = p->f6;
+        out->pose = &p->position;
+        out->objectFlags = p->flags;
+        out->plainSetupIndex = 0;
+        out->partSetupIndex = 0;
         type = p->f48;
         if (type == 0x2B) {
-            out->f6 = 3;
+            out->plainSetupIndex = 3;
         } else if (type == 0x23) {
-            out->f6 = 4;
+            out->plainSetupIndex = 4;
         } else if (type == 0x24) {
-            out->f6 = 5;
+            out->plainSetupIndex = 5;
         }
         if (type == 0x19) {
-            out->f7 = 2;
+            out->partSetupIndex = 2;
         } else {
-            out->f7 = 1;
+            out->partSetupIndex = 1;
         }
         if (selected == i) {
-            out->f5 = 1;
+            out->cameraSelected = 1;
         } else {
-            out->f5 = 0;
+            out->cameraSelected = 0;
         }
         out++;
     }
@@ -3870,23 +3870,23 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         for (i = 0; i < 0x20; i++) {
             if (!(~mask & (1U << i))) {
                 e = &particlePools->weaponProjectiles[i];
-                out->f4 = 1;
+                out->drawListMask = 1;
                 if (e->modelSelector) {
-                    out->f0 = e->modelSelector + 0x17;
-                    out->f1 = 0;
-                    out->f8 = &e->positionX;
-                    out->fC = 0;
-                    out->f5 = 0;
-                    out->f6 = 0;
-                    out->f7 = 0;
-                    if (e->renderFlags & 0x10) out->f6 = 1;
-                    if (e->renderFlags & 0x20) out->f6 = 2;
+                    out->modelIndex = e->modelSelector + 0x17;
+                    out->modelFlags = 0;
+                    out->pose = &e->positionX;
+                    out->objectFlags = 0;
+                    out->cameraSelected = 0;
+                    out->plainSetupIndex = 0;
+                    out->partSetupIndex = 0;
+                    if (e->renderFlags & 0x10) out->plainSetupIndex = 1;
+                    if (e->renderFlags & 0x20) out->plainSetupIndex = 2;
                     out++;
                 }
             }
         }
     }
-    out->f0 = 0xFF;
+    out->modelIndex = 0xFF;
     return out;
 }
 
@@ -3901,33 +3901,33 @@ Unk80067380 *appendExtendedSceneObjects(Unk80067380 *arg0)
 
         if ((obj->flags & 0x14000) == 0x14000 && skip != i) {
             if (obj->f5 & 2) {
-                arg0->f4 = 8;
+                arg0->drawListMask = 8;
             } else {
-                arg0->f4 = 0x10;
+                arg0->drawListMask = 0x10;
             }
-            arg0->f0 = obj->f4;
-            arg0->f1 = obj->f5;
-            arg0->f2 = obj->f6;
-            arg0->f8 = &obj->position;
-            arg0->fC = obj->flags;
-            arg0->f6 = 0;
-            arg0->f7 = 0;
+            arg0->modelIndex = obj->f4;
+            arg0->modelFlags = obj->f5;
+            arg0->modelFrameQ12 = obj->f6;
+            arg0->pose = &obj->position;
+            arg0->objectFlags = obj->flags;
+            arg0->plainSetupIndex = 0;
+            arg0->partSetupIndex = 0;
             if (obj->f48 == 0x2B) {
-                arg0->f6 = 3;
+                arg0->plainSetupIndex = 3;
             } else if (obj->f48 == 0x23) {
-                arg0->f6 = 4;
+                arg0->plainSetupIndex = 4;
             } else if (obj->f48 == 0x24) {
-                arg0->f6 = 5;
+                arg0->plainSetupIndex = 5;
             }
             if (sel == i) {
-                arg0->f5 = 1;
+                arg0->cameraSelected = 1;
             } else {
-                arg0->f5 = 0;
+                arg0->cameraSelected = 0;
             }
             arg0++;
         }
     }
-    arg0->f0 = 0xFF;
+    arg0->modelIndex = 0xFF;
     return arg0;
 }
 
@@ -3974,8 +3974,8 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
     rot2 = (MATRIX *)((char *)stageScene + 0x6C);
     halfw = (s16)*(u16 *)&cam->screenWidth >> 1;
     halfh = (s16)*(u16 *)&cam->screenHeight >> 1;
-    for (; arg1->f0 != 0xFF; arg1++) {
-        VECTOR *pos = arg1->f8;
+    for (; arg1->modelIndex != 0xFF; arg1++) {
+        VECTOR *pos = arg1->pose;
         int dx = pos->vx - eye->vx;
         int dy = pos->vy - eye->vy;
         int dz = pos->vz - eye->vz;
@@ -3988,11 +3988,11 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
         if (dist > 0x22018) {
             continue;
         }
-        if (arg1->f4 & 0xF) {
+        if (arg1->drawListMask & 0xF) {
             DrawModel *model;
             void *mesh;
 
-            idx = arg1->f0;
+            idx = arg1->modelIndex;
             idx *= 4;
             filter = flightAxisFilter;
             if (lim * 4 < dist) {
@@ -4017,22 +4017,22 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
             gte_SetRotMatrix(rot);
             gte_mtc2_2((x & 0xFFFF) | (y << 16), z, 0, 1);
             gte_rtps();
-            if (arg1->f4 & 9) {
-                O1->f0 = arg1->f1;
-                O1->f2 = arg1->f2;
+            if (arg1->drawListMask & 9) {
+                O1->f0 = arg1->modelFlags;
+                O1->f2 = arg1->modelFrameQ12;
                 O1->slot = &TB->near[idx];
                 O1->lod = lod;
                 O1->model = model;
                 O1->mesh = mesh;
-                O1->setup = plainDrawSetup[arg1->f6];
+                O1->setup = plainDrawSetup[arg1->plainSetupIndex];
                 gte_stlvnl(O1->m.t);
             }
-            if (arg1->f4 & 2) {
+            if (arg1->drawListMask & 2) {
                 DrawModel **parts;
                 int k;
 
                 O2->filter = filter;
-                O2->setup = partDrawSetup[arg1->f7];
+                O2->setup = partDrawSetup[arg1->partSetupIndex];
                 parts = (DrawModel **)TB->near[3];
                 for (k = 0; k < 2; k++) {
                     DrawModel *p = parts[k];
@@ -4130,9 +4130,9 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
                 continue;
             }
             gte_mfc2(y, 14);
-            if (arg1->f4 & 2) {
+            if (arg1->drawListMask & 2) {
                 O2->depth = z;
-            } else if (arg1->f4 & 4) {
+            } else if (arg1->drawListMask & 4) {
                 O3->depth = z;
             }
             if (z <= 0) {
@@ -4150,16 +4150,16 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
             if (abs(y) > halfh + z) {
                 continue;
             }
-            buildYxzRotationQ12((SVECTOR *)((char *)arg1->f8 + 0x10), &m);
-            if (arg1->fC != 0) {
+            buildYxzRotationQ12((SVECTOR *)((char *)arg1->pose + 0x10), &m);
+            if (arg1->objectFlags != 0) {
                 int n = MK->count;
 
-                MK->marks[n].id = arg1->fC;
+                MK->marks[n].id = arg1->objectFlags;
                 MK->marks[n].x = x;
                 MK->marks[n].y = y;
                 MK->count = n + 1;
             }
-            if (arg1->f4 & 9) {
+            if (arg1->drawListMask & 9) {
                 gte_ldclmv(&m);
                 gte_rtir();
                 gte_stclmv(&O1->m);
@@ -4170,8 +4170,8 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
                 gte_rtir();
                 gte_stclmv((char *)&O1->m + 4);
                 arg2 = O1 + 1;
-            } else if (arg1->f4 & 2) {
-                if (arg1->f5 != 0) {
+            } else if (arg1->drawListMask & 2) {
+                if (arg1->cameraSelected != 0) {
                     int ax = cam->fB4;
                     int ay = cam->fB6;
                     u16 bx = cam->fB4;
@@ -4246,9 +4246,9 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
             gte_SetRotMatrix(rot);
             gte_mtc2_2((x & 0xFFFF) | (y << 16), z, 0, 1);
             gte_rtps();
-            O4->f0 = arg1->f1;
-            O4->f2 = arg1->f2;
-            idx = arg1->f0;
+            O4->f0 = arg1->modelFlags;
+            O4->f2 = arg1->modelFrameQ12;
+            idx = arg1->modelIndex;
             model = TB->far[idx];
             O4->slot = &TB->far[idx];
             O4->model = model;
@@ -4278,10 +4278,10 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
                 continue;
             }
             arg5 = O4 + 1;
-            if (arg1->fC != 0) {
+            if (arg1->objectFlags != 0) {
                 int n = MK->count;
 
-                MK->marks[n].id = arg1->fC;
+                MK->marks[n].id = arg1->objectFlags;
                 MK->marks[n].x = x;
                 MK->marks[n].y = y;
                 MK->count = n + 1;

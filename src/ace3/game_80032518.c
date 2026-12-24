@@ -141,22 +141,22 @@ void configureStageBounds(int a0);
 /* The stage header the stage block starts with, as far as the camera setup reads it. */
 typedef struct {
     char pad0[0xC];
-    s16 fC;
-    s16 fE;
+    s16 depthCueNear;
+    s16 depthCueFar;
     char pad10[0x2C];
-    s16 f3C;
-    s16 f3E;
-    s16 f40;
-    s16 f42;
-    s16 f44;
-    s16 f46;
-    s16 f48;
-    s16 f4A;
-    s16 f4C;
-    s16 f4E;
-    s16 f50;
-    s16 f52;
-    s16 f54;
+    s16 light0AngleX;
+    s16 light0AngleY;
+    s16 light0R;
+    s16 light0G;
+    s16 light0B;
+    s16 backR;
+    s16 backG;
+    s16 backB;
+    s16 light1AngleX;
+    s16 light1AngleY;
+    s16 light1R;
+    s16 light1G;
+    s16 light1B;
 } Unk80032754_Head;
 
 /* The 0x44-byte stage block displayScene holds at +0x18 and stageScene at +0x244. */
@@ -182,33 +182,33 @@ typedef struct {
 } Unk80032754_50;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s32 flags;
+    s32 sceneState;
+    s32 sceneArgument;
+    s32 sceneTicks;
     char pad10[0x18];
-    Unk800BCE54_28 *f28;
+    Unk800BCE54_28 *activeCamera;
     char pad2C[0x14];
-    s32 f40;
-    s32 f44;
-    s32 f48;
+    s32 cameraTranslationX;
+    s32 cameraTranslationY;
+    s32 cameraTranslationZ;
     char pad4C[0x14];
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    s16 f6C[3][3];
+    s32 viewTranslationX;
+    s32 viewTranslationY;
+    s32 viewTranslationZ;
+    s16 lightDirections[3][3];
     char pad7E[0xE];
-    s16 f8C[3][3];
+    s16 lightColorMatrix[3][3];
     char pad9E[0xE];
-    s32 fAC[3];
+    s32 backColor[3];
     Unk800BCE54_28 camera;
-    Unk80032754_Stage f244;
-    s16 *f288;
+    Unk80032754_Stage stageResources;
+    s16 *rangeThresholds;
     char pad28C[0x10];
-    s16 f29C;
-    s16 f29E;
+    s16 pauseRow;
+    s16 confirmRow;
     WorldBounds bounds;
-    s32 f2B8;
+    s32 savedArenaCursor;
 } Unk80032754_54;
 
 #define CAM ((Unk80032754_54 *)stageScene)
@@ -236,20 +236,20 @@ int initStageScene(void)
     DrawSync(0);
     setResidentArenaCursor(SYS->f5C);
     stageScene = allocResidentBytes(0x2BC);
-    CAM->f0 = 0;
-    CAM->f4 = 0;
-    CAM->f8 = 0;
-    CAM->fC = 0;
-    CAM->f29C = 0;
-    CAM->f29E = 0;
+    CAM->flags = 0;
+    CAM->sceneState = 0;
+    CAM->sceneArgument = 0;
+    CAM->sceneTicks = 0;
+    CAM->pauseRow = 0;
+    CAM->confirmRow = 0;
     CAM->bounds.minX = 0x80000001;
     CAM->bounds.maxX = 0x7FFFFFFF;
     CAM->bounds.minY = 0x80000001;
     CAM->bounds.maxY = 0x7FFFFFFF;
     CAM->bounds.minZ = 0x80000001;
     CAM->bounds.maxZ = 0x7FFFFFFF;
-    CAM->f244 = SYS->f18;
-    CAM->f244.fC[3] = (u16 *)SYS->f8;
+    CAM->stageResources = SYS->f18;
+    CAM->stageResources.fC[3] = (u16 *)SYS->f8;
     sceneObjectSlots = allocResidentBytes(0x100);
     extendedSceneObjects = sceneObjectSlots + 0x20;
     for (i = 0; i < 2; i++) {
@@ -295,15 +295,15 @@ int initStageScene(void)
         o->motionAndHitFlags = 0;
     }
     sceneObjectSlots[0]->f5 |= 1;
-    CAM->f28 = &CAM->camera;
-    initCamera(CAM->f28, 0x128, CAM->f244.f0->fC, CAM->f244.f0->fE, (SVECTOR *)(SYS->fC + 4));
-    CAM->f40 = CAM->f44 = CAM->f48 = 0;
-    CAM->f60 = CAM->f64 = CAM->f68 = 0;
+    CAM->activeCamera = &CAM->camera;
+    initCamera(CAM->activeCamera, 0x128, CAM->stageResources.f0->depthCueNear, CAM->stageResources.f0->depthCueFar, (SVECTOR *)(SYS->fC + 4));
+    CAM->cameraTranslationX = CAM->cameraTranslationY = CAM->cameraTranslationZ = 0;
+    CAM->viewTranslationX = CAM->viewTranslationY = CAM->viewTranslationZ = 0;
     SetGeomOffset(0, 0);
-    func_800A7138(CAM->f28->projectionScale);
-    setDepthCueRange(CAM->f28->depthCueNear, CAM->f28->depthCueFar, CAM->f28->projectionScale);
-    CAM->f288 = allocResidentBytes(0x24);
-    buildRangeThresholds(CAM->f244.f0->fC, CAM->f244.f0->fE, CAM->f288);
+    func_800A7138(CAM->activeCamera->projectionScale);
+    setDepthCueRange(CAM->activeCamera->depthCueNear, CAM->activeCamera->depthCueFar, CAM->activeCamera->projectionScale);
+    CAM->rangeThresholds = allocResidentBytes(0x24);
+    buildRangeThresholds(CAM->stageResources.f0->depthCueNear, CAM->stageResources.f0->depthCueFar, CAM->rangeThresholds);
     {
         Unk80032754_54 *c = CAM;
         Unk80032754_Head *h;
@@ -314,18 +314,18 @@ int initStageScene(void)
         v.vx = 0;
         v.vy = 0;
         v.vz = 0x1000;
-        h = c->f244.f0;
-        a = c->f8C;
-        a[0][0] = h->f40;
-        a[1][0] = h->f42;
-        a[2][0] = h->f44;
-        a[0][1] = h->f50;
-        a[1][1] = h->f52;
-        a[2][1] = h->f54;
+        h = c->stageResources.f0;
+        a = c->lightColorMatrix;
+        a[0][0] = h->light0R;
+        a[1][0] = h->light0G;
+        a[2][0] = h->light0B;
+        a[0][1] = h->light1R;
+        a[1][1] = h->light1G;
+        a[2][1] = h->light1B;
         a[0][2] = 0;
         a[1][2] = 0;
         a[2][2] = 0;
-        b = c->f6C;
+        b = c->lightDirections;
         b[0][0] = 0;
         b[0][1] = 0;
         b[0][2] = 0;
@@ -335,20 +335,20 @@ int initStageScene(void)
         b[2][0] = 0;
         b[2][1] = 0;
         b[2][2] = 0;
-        t = c->fAC;
-        t[0] = h->f46;
-        t[1] = h->f48;
-        t[2] = h->f4A;
-        ang.vx = h->f3C;
-        ang.vy = h->f3E;
+        t = c->backColor;
+        t[0] = h->backR;
+        t[1] = h->backG;
+        t[2] = h->backB;
+        ang.vx = h->light0AngleX;
+        ang.vy = h->light0AngleY;
         ang.vz = 0;
         RotMatrixYXZ(&ang, &m);
         ApplyMatrixSV(&m, &v, (SVECTOR *)b[0]);
-        ang.vx = h->f4C;
-        ang.vy = h->f4E;
+        ang.vx = h->light1AngleX;
+        ang.vy = h->light1AngleY;
         ang.vz = 0;
         RotMatrixYXZ(&ang, &m);
-        ApplyMatrixSV(&m, &v, (SVECTOR *)c->f6C[1]);
+        ApplyMatrixSV(&m, &v, (SVECTOR *)c->lightDirections[1]);
     }
     initDisplayMessageBuffers();
     initMissionRuntime();
@@ -362,7 +362,7 @@ int initStageScene(void)
     allocateParticlePools();
     initPlayerAircraft(sceneObjectSlots[0]);
     resetPlayerFlightFromMissionPose(0);
-    st = &CAM->f244;
+    st = &CAM->stageResources;
     for (i = 2; i < 0x40; i++) {
         Unk800BCE4C *o = sceneObjectSlots[i];
         s32 n;
@@ -405,16 +405,16 @@ int initStageScene(void)
     }
     setStageHudVisible(1);
     configureStageBounds(gameDisplayState->missionSlot);
-    CAM->f2B8 = peekResidentArena(0);
+    CAM->savedArenaCursor = peekResidentArena(0);
     if (gameDisplayState->f3A5 != 0) {
-        allocateStageDrawBuffers(CAM->f2B8);
+        allocateStageDrawBuffers(CAM->savedArenaCursor);
         SYS->f70 = 0x4000000;
         SYS->f74 = 0;
     } else {
-        initStageDrawBuffersAndReplay(CAM->f2B8);
+        initStageDrawBuffersAndReplay(CAM->savedArenaCursor);
     }
-    CAM->f4 = SYS->f70;
-    CAM->f8 = SYS->f74;
+    CAM->sceneState = SYS->f70;
+    CAM->sceneArgument = SYS->f74;
     return handleMissionSceneChange(0, 0);
 }
 
@@ -695,12 +695,12 @@ void submitStageHud(void)
     state = playerFlightOutput;
     ratio = (objects[0]->hitPoints * 0x1000) / state->maxHealth;
     camera = stageScene->activeCamera;
-    args->f18 = ratio;
+    args->healthRatio = ratio;
     if (ratio > 0x1000)
-        args->f18 = 0x1000;
-    if (args->f18 < 0)
-        args->f18 = 0;
-    hud.f0 = state->damageAndAuthorityFlags;
+        args->healthRatio = 0x1000;
+    if (args->healthRatio < 0)
+        args->healthRatio = 0;
+    hud.damageAndAuthorityFlags = state->damageAndAuthorityFlags;
     marks = state->weaponSlotCount;
     args->marks = marks;
     dim = state->busyWeaponSlots;
@@ -710,11 +710,11 @@ void submitStageHud(void)
     if (dim > 6)
         args->dim = 6;
     args->count = state->weaponAmmo;
-    args->f20 = state->targetHalfAngle;
-    args->f34 = camera;
-    args->f10 = (SVECTOR *)&camera->fB4;
+    args->targetHalfAngle = state->targetHalfAngle;
+    args->activeCamera = camera;
+    args->lookAngles = (SVECTOR *)&camera->fB4;
     args->chaseView = playerChaseView;
-    args->f2C = state->groundY;
+    args->groundY = state->groundY;
     args->groundClearance = state->groundClearance;
 
     mode = camera->flagsAndSlot;
@@ -731,18 +731,18 @@ void submitStageHud(void)
             int pitch = control->speed;
 
             args->sightOffset = (SVECTOR *)&control->relativeAimPitch;
-            args->f14 = pitch;
+            args->speed = pitch;
         } else {
             int pitch = objects[idx]->localVelocity.vz;
 
             args->sightOffset = offset;
-            args->f14 = pitch;
+            args->speed = pitch;
         }
     } else {
         args->position = (VECTOR *)&camera->positionX;
         args->angles = (SVECTOR *)&camera->angleX;
         args->sightOffset = offset;
-        args->f14 = 0;
+        args->speed = 0;
     }
     drawMissionHud(args);
 }
@@ -1226,7 +1226,7 @@ u_long *drawPauseMenu(u32 a0, u_long *a1)
 {
     RECT frame = pauseFrame[0];
     RECT box = pauseHighlight[0];
-    s16 *sel = &CAM->f29C;
+    s16 *sel = &CAM->pauseRow;
 
     if (*sel == 0) {
         a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[0], a0, a1, &pauseSprites[1], 0x60);
@@ -1337,7 +1337,7 @@ u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
 {
     RECT frame = confirmFrame[0];
     RECT box = confirmHighlight[0];
-    s16 *sel = &CAM->f29C;
+    s16 *sel = &CAM->pauseRow;
 
     if (sel[1] == 0) {
         a1 = emitPauseSprite(box.x + 0x3A, box.y + 5 + confirmRows[0], a0, a1, &pauseSprites[12], 0x60);

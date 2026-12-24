@@ -4,7 +4,7 @@
 #include "ace3/functions.h"
 #include "ace3/mission_tables.h"
 
-typedef struct { u8 f0; u8 f1; s16 f2; s16 f4; s16 f6; } Unk800BCFEC_8;
+typedef struct { u8 phase; u8 glyphIndex; s16 phaseTick; s16 x; s16 y; } Unk800BCFEC_8;
 /* The primitives of one frame: 0x800BCFEC has one for each draw buffer. */
 typedef struct {
     SPRT f0[0x20];
@@ -974,12 +974,12 @@ s32 initMissionTerrainTiles(void)
 
 void resetPanelCue(void)
 {
-    panelCue.f4 = 1;
+    panelCue.state = 1;
     panelCue.flags = 0;
-    panelCue.f9 = 0xFF;
-    panelCue.f6 = -1;
-    panelCue.f8 = 0xFF;
-    panelCue.fA = 0;
+    panelCue.sampleId = 0xFF;
+    panelCue.delayTicks = -1;
+    panelCue.voiceId = 0xFF;
+    panelCue.portraitSelector = 0;
 }
 
 s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2);
@@ -994,7 +994,7 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
 
     if (~stageScene->sceneState & 4)
         return 0;
-    if (panelCue.f4 != 1)
+    if (panelCue.state != 1)
         return 0;
     switch (event) {
     case 0:
@@ -1143,9 +1143,9 @@ s32 requestPanelCue(s32 event, s32 delay, u8 selector)
         }
         break;
     }
-    panelCue.f9 = cue;
-    panelCue.f6 = delay;
-    panelCue.fA = selector;
+    panelCue.sampleId = cue;
+    panelCue.delayTicks = delay;
+    panelCue.portraitSelector = selector;
     return 1;
 }
 
@@ -1207,38 +1207,38 @@ s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2)
 
 s32 updatePanelCue(void)
 {
-    if (panelCue.f4 == 1 && panelCue.f6 >= 0) {
+    if (panelCue.state == 1 && panelCue.delayTicks >= 0) {
         if (getRadioCueState() != 0 || (getPlayerControlFlags() & 0x7000)) {
-            panelCue.f6 = -1;
+            panelCue.delayTicks = -1;
         }
     }
-    if (panelCue.f4 == 2) {
+    if (panelCue.state == 2) {
         if (getRadioCueState() != 0) {
-            requestGameVoiceKeyOff(panelCue.f8);
+            requestGameVoiceKeyOff(panelCue.voiceId);
             hidePanelPortrait(0);
-            panelCue.f4 = 1;
-            panelCue.f6 = -1;
-            panelCue.f8 = 0xFF;
-        } else if (getGameVoiceState(panelCue.f8) == 0 || panelCue.f8 == 0xFF) {
+            panelCue.state = 1;
+            panelCue.delayTicks = -1;
+            panelCue.voiceId = 0xFF;
+        } else if (getGameVoiceState(panelCue.voiceId) == 0 || panelCue.voiceId == 0xFF) {
             hidePanelPortrait(1);
-            panelCue.f4 = 1;
-            panelCue.f6 = -1;
-            panelCue.f8 = 0xFF;
+            panelCue.state = 1;
+            panelCue.delayTicks = -1;
+            panelCue.voiceId = 0xFF;
         }
     }
-    if (panelCue.f6 == 0 && (stageScene->sceneState & 4) && panelCue.f4 == 1) {
-        panelCue.f8 = playGameSample(panelCue.f9);
-        setPanelPortrait(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
-        panelCue.f4 = 2;
-        panelCue.f6 = -1;
+    if (panelCue.delayTicks == 0 && (stageScene->sceneState & 4) && panelCue.state == 1) {
+        panelCue.voiceId = playGameSample(panelCue.sampleId);
+        setPanelPortrait(panelCueLabels[panelCue.portraitSelector], 0x10C, 0x1E);
+        panelCue.state = 2;
+        panelCue.delayTicks = -1;
     }
-    if (panelCue.f6 == 0xC) {
-        if (panelCue.f4 == 1 && getRadioCueState() == 0) {
+    if (panelCue.delayTicks == 0xC) {
+        if (panelCue.state == 1 && getRadioCueState() == 0) {
             playGameSample(0x35);
         }
     }
-    if (panelCue.f6 >= 0) {
-        panelCue.f6--;
+    if (panelCue.delayTicks >= 0) {
+        panelCue.delayTicks--;
     }
 }
 
@@ -2451,8 +2451,8 @@ void markActiveMissionLinks(void)
     for (i = 0; i < objectLinkCount; i++) {
         if (missionObjectLinkFlags[i] & 1) {
             p = &objectLinkDefs[i];
-            objectSlotFlags[p->f2] |= 0x200000;
-            objectSlotFlags[p->f3] |= 0x400000;
+            objectSlotFlags[p->sourceSlot] |= 0x200000;
+            objectSlotFlags[p->destinationSlot] |= 0x400000;
         }
     }
 }
@@ -2469,8 +2469,8 @@ void enableMissionObjectLink(s32 arg0)
 
     *q |= 1;
     p = (ObjectLinkDef *)(arg0 * 0x14 + (s32)objectLinkDefs);
-    t[p->f2] |= 0x200000;
-    t[p->f3] |= 0x400000;
+    t[p->sourceSlot] |= 0x200000;
+    t[p->destinationSlot] |= 0x400000;
 }
 
 void disableMissionObjectLink(s32 arg0)
@@ -2485,8 +2485,8 @@ void disableMissionObjectLink(s32 arg0)
 
         *q &= ~1;
         p = (ObjectLinkDef *)(arg0 * 0x14 + (s32)objectLinkDefs);
-        t[p->f2] &= ~0x200000;
-        t[p->f3] &= ~0x400000;
+        t[p->sourceSlot] &= ~0x200000;
+        t[p->destinationSlot] &= ~0x400000;
     }
 }
 
@@ -2500,8 +2500,8 @@ void propagateLinkedObjectDestruction(void)
 
     for (i = 0; i < objectLinkCount; i++) {
         if (missionObjectLinkFlags[i] & 1) {
-            a = objectLinkDefs[i].f2;
-            b = objectLinkDefs[i].f3;
+            a = objectLinkDefs[i].sourceSlot;
+            b = objectLinkDefs[i].destinationSlot;
             ea = sceneObjectSlots[a];
             eb = sceneObjectSlots[b];
             if (ea->hitPoints <= 0 && eb->hitPoints > 0) {
@@ -2513,7 +2513,7 @@ void propagateLinkedObjectDestruction(void)
                     }
                 }
                 eb->hitPoints = 0;
-                if (objectLinkDefs[i].f0 == 5) {
+                if (objectLinkDefs[i].linkType == 5) {
                     disableMissionObjectLink(i);
                 }
             }
@@ -2540,8 +2540,8 @@ void copyLinkedTargetRanges(void)
 
     for (i = 0; i < objectLinkCount; i++) {
         if (missionObjectLinkFlags[i] & 1) {
-            b = objectLinkDefs[i].f3;
-            a = objectLinkDefs[i].f2;
+            b = objectLinkDefs[i].destinationSlot;
+            a = objectLinkDefs[i].sourceSlot;
             dst = objectSlotState[b];
             if (a == 0) {
                 dst->playerDistance = 1;
@@ -2578,7 +2578,7 @@ void initDisplayMessageBuffers(void)
         messagePacketBuffer->f780.code[0] = 0xE1000656;
     }
     for (j = 0; j < 0x20; j++) {
-        displayMessageState->glyphs[j].f0 = 0;
+        displayMessageState->glyphs[j].phase = 0;
     }
     displayMessageState->spriteCount = 0;
     displayMessageState->quadCount = 0;
@@ -2642,18 +2642,18 @@ void buildAndStepMessageGlyphs(void)
 
     for (i = 0; i < displayMessageState->glyphCount; i++) {
         e = &displayMessageState->glyphs[i];
-        g = messageGlyphRects[e->f1];
-        if (e->f0 == 0) {
+        g = messageGlyphRects[e->glyphIndex];
+        if (e->phase == 0) {
             continue;
         }
-        if (e->f0 == 1) {
+        if (e->phase == 1) {
             sprt = &messagePacketBuffer->f0[displayMessageState->spriteCount];
             sprt->r0 = 0x80;
             sprt->g0 = 0x80;
             sprt->b0 = 0x80;
             setSemiTrans(sprt, 1);
-            sprt->x0 = e->f4;
-            sprt->y0 = e->f6;
+            sprt->x0 = e->x;
+            sprt->y0 = e->y;
             sprt->u0 = g[0];
             sprt->v0 = g[1];
             sprt->clut = clut;
@@ -2661,15 +2661,15 @@ void buildAndStepMessageGlyphs(void)
             sprt->h = g[3];
             displayMessageState->spriteCount++;
             if (~gameDisplayState->flags & 0x20000000) {
-                e->f2++;
+                e->phaseTick++;
             }
-            if (e->f2 >= displayMessageState->holdTicks) {
-                e->f0 = 3;
-                e->f2 = 0;
+            if (e->phaseTick >= displayMessageState->holdTicks) {
+                e->phase = 3;
+                e->phaseTick = 0;
             }
-        } else if (e->f0 == 2) {
-            s32 x = e->f4;
-            s32 y = e->f6;
+        } else if (e->phase == 2) {
+            s32 x = e->x;
+            s32 y = e->y;
             s32 pw = g[2];
             s32 ph = g[3];
             s32 c;
@@ -2680,24 +2680,24 @@ void buildAndStepMessageGlyphs(void)
             setUVWH(poly, g[0], g[1], g[2], g[3]);
             poly->clut = clut;
             poly->tpage = 0x56;
-            c = e->f2 << 5;
+            c = e->phaseTick << 5;
             poly->r0 = c;
             poly->g0 = c;
             poly->b0 = c;
             displayMessageState->quadCount++;
             if (~gameDisplayState->flags & 0x20000000) {
-                e->f2++;
+                e->phaseTick++;
             }
-            if (e->f2 >= 8) {
-                e->f0 = 1;
-                e->f2 = 0;
+            if (e->phaseTick >= 8) {
+                e->phase = 1;
+                e->phaseTick = 0;
             }
-        } else if (e->f0 == 3) {
+        } else if (e->phase == 3) {
             s32 x, y;
-            w = g[2] >> e->f2;
-            h = g[3] >> e->f2;
-            x = e->f4 + ((g[2] - w) >> 1);
-            y = e->f6 + ((g[3] - h) >> 1);
+            w = g[2] >> e->phaseTick;
+            h = g[3] >> e->phaseTick;
+            x = e->x + ((g[2] - w) >> 1);
+            y = e->y + ((g[3] - h) >> 1);
             poly = &messagePacketBuffer->f280[displayMessageState->quadCount];
             poly->r0 = 0x80;
             poly->g0 = 0x80;
@@ -2709,14 +2709,14 @@ void buildAndStepMessageGlyphs(void)
             poly->tpage = 0x56;
             displayMessageState->quadCount++;
             if (~gameDisplayState->flags & 0x20000000) {
-                e->f2++;
+                e->phaseTick++;
             }
             if (w == 0 && h == 0) {
-                e->f0 = 0;
-                e->f2 = 0;
+                e->phase = 0;
+                e->phaseTick = 0;
             }
         }
-        if (e->f0 != 0) {
+        if (e->phase != 0) {
             active++;
         }
     }
@@ -2758,10 +2758,10 @@ void selectDisplayMessage(s32 id)
         appendMessageLine(&r->lines[i]);
     }
     for (i = displayMessageState->glyphCount; i < 0x20; i++) {
-        displayMessageState->glyphs[i].f0 = 0;
+        displayMessageState->glyphs[i].phase = 0;
     }
     for (i = 0; i < displayMessageState->glyphCount; i++) {
-        displayMessageState->glyphs[i].f0 = 2;
+        displayMessageState->glyphs[i].phase = 2;
     }
 }
 
@@ -2789,11 +2789,11 @@ void appendMessageLine(MessageLine *line)
         n = displayMessageState->glyphCount;
         displayMessageState->glyphCount = n + 1;
         q = &displayMessageState->glyphs[n];
-        q->f0 = 0;
-        q->f1 = g;
-        q->f2 = 0;
-        q->f4 = x;
-        q->f6 = y;
+        q->phase = 0;
+        q->glyphIndex = g;
+        q->phaseTick = 0;
+        q->x = x;
+        q->y = y;
         x = messageGlyphRects[g][2] + x - 1;
     }
 }
@@ -2887,7 +2887,7 @@ void initMissionObjects(void)
 
     missionObjectLinkFlags = (s32 *)allocResidentBytes(objectLinkCount * sizeof(s32));
     for (i = 0; i < objectLinkCount; i++) {
-        if (objectLinkDefs[i].f0 == 4) {
+        if (objectLinkDefs[i].linkType == 4) {
             missionObjectLinkFlags[i] = 0;
         } else {
             missionObjectLinkFlags[i] |= 1;
@@ -2917,24 +2917,24 @@ void initPrimaryObjectBindings(void)
         primaryObjectBindings[i].sceneObject = sceneObjectSlots[i];
         primaryObjectBindings[i].controller = &objectControllers[i];
         primaryObjectBindings[i].definition = &primaryObjectDefs[i];
-        primaryObjectBindings[i].kindParams = &objectKindProfiles[primaryObjectDefs[i].f20];
-        primaryObjectBindings[i].flightParams = &primaryFlightProfiles[primaryObjectDefs[i].f3];
-        primaryObjectBindings[i].behaviorParams = &primaryBehaviorProfiles[primaryObjectDefs[i].f21];
-        if (primaryObjectDefs[i].f22 == 0xFF) {
+        primaryObjectBindings[i].kindParams = &objectKindProfiles[primaryObjectDefs[i].kindProfileIndex];
+        primaryObjectBindings[i].flightParams = &primaryFlightProfiles[primaryObjectDefs[i].flightProfileIndex];
+        primaryObjectBindings[i].behaviorParams = &primaryBehaviorProfiles[primaryObjectDefs[i].behaviorProfileIndex];
+        if (primaryObjectDefs[i].launcherProfileIndex == 0xFF) {
             primaryObjectBindings[i].launcherParams = 0;
         } else {
-            primaryObjectBindings[i].launcherParams = &primaryLauncherProfiles[primaryObjectDefs[i].f22];
+            primaryObjectBindings[i].launcherParams = &primaryLauncherProfiles[primaryObjectDefs[i].launcherProfileIndex];
         }
-        if (primaryObjectDefs[i].f23 == 0xFF) {
+        if (primaryObjectDefs[i].gunProfileIndex == 0xFF) {
             primaryObjectBindings[i].gunParams = 0;
         } else {
-            primaryObjectBindings[i].gunParams = &primaryGunProfiles[primaryObjectDefs[i].f23];
+            primaryObjectBindings[i].gunParams = &primaryGunProfiles[primaryObjectDefs[i].gunProfileIndex];
         }
         primaryObjectBindings[i].stepIndex = 0;
         /* Two words copied into bytes: the stores are through a cast, which
            is why every global is loaded again after them. */
-        *(s32 *)&primaryObjectBindings[i].stepIds[0] = primaryObjectDefs[i].f24;
-        *(s32 *)&primaryObjectBindings[i].stepIds[4] = primaryObjectDefs[i].f28;
+        *(s32 *)&primaryObjectBindings[i].stepIds[0] = primaryObjectDefs[i].stepIds0To3;
+        *(s32 *)&primaryObjectBindings[i].stepIds[4] = primaryObjectDefs[i].stepIds4To7;
         primaryObjectBindings[i].positiveArgOnScreenScript = 0;
         primaryObjectBindings[i].onScreenScript = 0;
         primaryObjectBindings[i].destructionScript = 0;
@@ -2950,17 +2950,17 @@ void initSecondaryObjectBindings(void)
     for (i = 0; i < secondaryObjectCount; i++) {
         secondaryObjectBindings[i].sceneObject = extendedSceneObjects[i];
         secondaryObjectBindings[i].definition = &secondaryObjectDefs[i];
-        secondaryObjectBindings[i].kindParams = &objectKindProfiles[secondaryObjectDefs[i].f20];
-        if (secondaryObjectDefs[i].f21 == 0xFF) {
+        secondaryObjectBindings[i].kindParams = &objectKindProfiles[secondaryObjectDefs[i].kindProfileIndex];
+        if (secondaryObjectDefs[i].attackProfileIndex == 0xFF) {
             secondaryObjectBindings[i].attackParams = 0;
         } else {
-            secondaryObjectBindings[i].attackParams = &secondaryAttackProfiles[secondaryObjectDefs[i].f21];
+            secondaryObjectBindings[i].attackParams = &secondaryAttackProfiles[secondaryObjectDefs[i].attackProfileIndex];
         }
-        secondaryObjectBindings[i].movementParams = &secondaryMotionProfiles[secondaryObjectDefs[i].f22];
-        if (secondaryObjectDefs[i].f23 == 0xFF) {
+        secondaryObjectBindings[i].movementParams = &secondaryMotionProfiles[secondaryObjectDefs[i].motionProfileIndex];
+        if (secondaryObjectDefs[i].frameSequenceIndex == 0xFF) {
             secondaryObjectBindings[i].sequenceParams = 0;
         } else {
-            secondaryObjectBindings[i].sequenceParams = &secondaryFrameSequences[secondaryObjectDefs[i].f23];
+            secondaryObjectBindings[i].sequenceParams = &secondaryFrameSequences[secondaryObjectDefs[i].frameSequenceIndex];
         }
         secondaryObjectBindings[i].positiveArgOnScreenScript = 0;
         secondaryObjectBindings[i].onScreenScript = 0;
@@ -2973,8 +2973,8 @@ void resetPlayerFlightFromMissionPose(s32 unused)
     PrimaryObjectDef *p = primaryObjectBindings->definition;
     ObjectPose v;
 
-    v.position = p->f4;
-    v.rotation = p->f14;
+    v.position = p->position;
+    v.rotation = p->rotation;
     resetPlayerFlightAtPose(&v);
 }
 
@@ -3091,10 +3091,10 @@ void applyPrimaryObjectEvents(void)
         e = sceneObjectSlots[i];
         if (!(~e->flags & 0x4000) && e->hitPoints > 0) {
             q = primaryObjectBindings[i].definition;
-            if (q->f1D == b || q->f1D == (b & 0xF0)) {
+            if (q->modelEnableEvent == b || q->modelEnableEvent == (b & 0xF0)) {
                 enablePrimaryObjectModel(i);
             }
-            if (q->f1E == b || q->f1E == (b & 0xF0)) {
+            if (q->activationEvent == b || q->activationEvent == (b & 0xF0)) {
                 activatePrimaryObject(i);
             }
         }

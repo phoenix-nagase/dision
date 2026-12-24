@@ -46,25 +46,25 @@ void resetMovieDecoder(void)
 
 void configureMovieBuffers(Unk80056B88 *arg0)
 {
-    movieDecoder->streamId = arg0->f4;
-    movieDecoder->streamRingBytes = arg0->f8;
-    movieDecoder->streamRingAddress = arg0->fC;
-    movieDecoder->input[0] = arg0->f10[0];
-    movieDecoder->input[1] = arg0->f10[1];
-    movieDecoder->output[0] = arg0->f18[0];
-    movieDecoder->output[1] = arg0->f18[1];
-    movieDecoder->rgb24 = arg0->f0;
-    movieDecoder->pageRects[0].x = arg0->f20;
-    movieDecoder->pageRects[0].y = arg0->f22;
-    movieDecoder->pageRects[1].x = arg0->f24;
-    movieDecoder->pageRects[1].y = arg0->f26;
+    movieDecoder->streamId = arg0->streamId;
+    movieDecoder->streamRingBytes = arg0->streamRingBytes;
+    movieDecoder->streamRingAddress = arg0->streamRingAddress;
+    movieDecoder->input[0] = arg0->input[0];
+    movieDecoder->input[1] = arg0->input[1];
+    movieDecoder->output[0] = arg0->output[0];
+    movieDecoder->output[1] = arg0->output[1];
+    movieDecoder->rgb24 = arg0->rgb24;
+    movieDecoder->pageRects[0].x = arg0->page0X;
+    movieDecoder->pageRects[0].y = arg0->page0Y;
+    movieDecoder->pageRects[1].x = arg0->page1X;
+    movieDecoder->pageRects[1].y = arg0->page1Y;
     movieDecoder->pageRects[0].w = 0;
     movieDecoder->pageRects[0].h = 0;
     movieDecoder->pageRects[1].w = 0;
     movieDecoder->pageRects[1].h = 0;
-    movieDecoder->sliceRect[0] = arg0->f20;
-    movieDecoder->sliceRect[1] = arg0->f22;
-    if (arg0->f0 != 0) {
+    movieDecoder->sliceRect[0] = arg0->page0X;
+    movieDecoder->sliceRect[1] = arg0->page0Y;
+    if (arg0->rgb24 != 0) {
         movieDecoder->sliceRect[2] = 0x18;
     } else {
         movieDecoder->sliceRect[2] = 0x10;
@@ -91,23 +91,23 @@ u8 *initMovieDecoderArena(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 
     arg3 = (arg3 + 3) >> 2;
     arg4 = (arg4 + 3) >> 2;
     arg5 = (arg5 + 3) >> 2;
-    a.fC = (s32)arg2;
+    a.streamRingAddress = (s32)arg2;
     arg2 += arg3 * 4;
-    a.f4 = arg0;
-    a.f8 = arg3 * 4;
-    a.f10[0] = (u_int *)arg2;
-    a.f0 = arg1;
+    a.streamId = arg0;
+    a.streamRingBytes = arg3 * 4;
+    a.input[0] = (u_int *)arg2;
+    a.rgb24 = arg1;
     arg2 += arg4 * 4;
-    a.f10[1] = (u_int *)arg2;
+    a.input[1] = (u_int *)arg2;
     arg2 += arg4 * 4;
-    a.f18[0] = (u_int *)arg2;
+    a.output[0] = (u_int *)arg2;
     arg2 += arg5 * 4;
-    a.f18[1] = (u_int *)arg2;
+    a.output[1] = (u_int *)arg2;
     arg2 += arg5 * 4;
-    a.f20 = arg6;
-    a.f22 = arg7;
-    a.f24 = arg8;
-    a.f26 = arg9;
+    a.page0X = arg6;
+    a.page0Y = arg7;
+    a.page1X = arg8;
+    a.page1Y = arg9;
     configureMovieBuffers(&a);
     resetMovieDecoder();
     requestStreamReset(0, 0);
@@ -116,7 +116,7 @@ u8 *initMovieDecoderArena(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 
 
 void queueMoviePlayback(void)
 {
-    s32 flags = (streamRequestPtr->f4 != 0) << 14;
+    s32 flags = (streamRequestPtr->showInput != 0) << 14;
     if (movieDecoder->rgb24 != 0) {
         flags |= 0x800;
     }
@@ -278,9 +278,9 @@ void beginStageMovie(void)
         return;
     }
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        streamRequestPtr->f4 = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
+        streamRequestPtr->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
     } else {
-        streamRequestPtr->f4 = 0;
+        streamRequestPtr->showInput = 0;
     }
     gameDisplayState->flags |= 0x10000000;
     displayControl->vsyncMode = 0;
@@ -309,7 +309,7 @@ void beginStageMovie(void)
     movieClearRect.x = 0;
     movieClearRect.y = 0x100;
     ClearImage(&movieClearRect, 1, 1, 1);
-    if (streamRequestPtr->f4 != 0) {
+    if (streamRequestPtr->showInput != 0) {
         setInputSpriteLayout(7, 0, 0);
     }
     if (gameDisplayState->f3AC != 0) {
@@ -329,7 +329,7 @@ void finishStageMovie(void)
 {
     gameDisplayState->flags &= ~0x10000000;
     displayControl->vsyncMode = 2;
-    if (streamRequestPtr->f4 != 0) {
+    if (streamRequestPtr->showInput != 0) {
         setInputSpriteLayout(0xFF, 0, 0);
     }
     setResidentArenaCursor(stageScene->savedArenaCursor);
@@ -395,7 +395,7 @@ s32 stepMoviePlayback(void)
             if (movieDecoder->stopRequested == 0) {
                 return 0;
             }
-            if (streamRequestPtr->f4 != 0) {
+            if (streamRequestPtr->showInput != 0) {
                 setInputSpriteLayout(0xFF, 0, 0);
             }
             stopMovieDecoder();
@@ -422,7 +422,7 @@ s32 stepMoviePlayback(void)
                 movieClearRect.w = movieRequest->width;
             }
             ClearImage(&movieClearRect, 1, 1, 1);
-            if (streamRequestPtr->f4 != 0) {
+            if (streamRequestPtr->showInput != 0) {
                 setInputSpriteLayout(0xFF, 0, 0);
             }
             movieRequest->state = 3;
@@ -456,7 +456,7 @@ void stepStageMovieScene(void)
         if (stepMoviePlayback() != 0) {
             requestSceneChange(0x10000, stageScene->sceneArgument);
         } else {
-            if (streamRequestPtr->f4 != 0) {
+            if (streamRequestPtr->showInput != 0) {
                 movieRequest->cursor = updateAndDrawInputSprites(movieRequest->activeOt, movieRequest->cursor);
             }
             DrawOTag(movieRequest->activeOt + 1);
@@ -466,7 +466,7 @@ void stepStageMovieScene(void)
 
 void markMovieInputReadComplete(s32 result)
 {
-    streamRequestPtr->f8 = 0;
+    streamRequestPtr->inputReadPending = 0;
 }
 
 s32 beginMovieInputRead(void)
@@ -489,15 +489,15 @@ s32 beginMovieInputRead(void)
             return 0x60000002;
         }
     }
-    streamRequestPtr->f4 = gameDisplayState->f39C & gameDisplayState->f3A7;
+    streamRequestPtr->showInput = gameDisplayState->f39C & gameDisplayState->f3A7;
     n = menuStreamTable[gameDisplayState->menuStreamIndex].f4;
-    if (streamRequestPtr->f4 != 0 && n != 0) {
-        streamRequestPtr->f0 = allocResidentBytes(streamReadSize(n));
-        streamRequestPtr->f8 = 1;
-        enqueueStreamRead(n, streamRequestPtr->f0, markMovieInputReadComplete);
+    if (streamRequestPtr->showInput != 0 && n != 0) {
+        streamRequestPtr->inputSpriteData = allocResidentBytes(streamReadSize(n));
+        streamRequestPtr->inputReadPending = 1;
+        enqueueStreamRead(n, streamRequestPtr->inputSpriteData, markMovieInputReadComplete);
     } else {
-        streamRequestPtr->f0 = 0;
-        streamRequestPtr->f4 = 0;
+        streamRequestPtr->inputSpriteData = 0;
+        streamRequestPtr->showInput = 0;
     }
     return 0x4000000;
 }
@@ -506,11 +506,11 @@ s32 pollMovieInputUpload(void)
 {
     StreamRequest *p = streamRequestPtr;
     s32 **s;
-    if (p->f4 == 0 || p->f0 == 0) {
+    if (p->showInput == 0 || p->inputSpriteData == 0) {
         return 0x4000000;
     }
-    if (p->f8 == 0) {
-        s = relocateOffsetList(p->f0);
+    if (p->inputReadPending == 0) {
+        s = relocateOffsetList(p->inputSpriteData);
         uploadTimList(relocateOffsetList(*s), **s);
         DrawSync(0);
         return 0x4000000;
@@ -575,7 +575,7 @@ s32 prepareRgb24Movie(void)
     movieClearRect.y = 0x100;
     ClearImage(&movieClearRect, 1, 1, 1);
     DrawSync(0);
-    if (streamRequestPtr->f4 != 0) {
+    if (streamRequestPtr->showInput != 0) {
         setInputSpriteLayout(9, 0, 0);
     }
     return 0x4000000;

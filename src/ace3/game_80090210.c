@@ -161,19 +161,19 @@ void applyGunFlashLighting(int arg0, unsigned arg1, char *arg2)
 
 /* The scratchpad from 0x1F80001C as drawGunFlash lays it out. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10[2];
-    s32 f18[2];
-    s32 f20;
-    s32 f24;
-    s32 f28[2];
-    s32 f30[2];
-    s32 f38[2];
-    s32 f40[2];
-    s32 f48;
+    s32 kind;
+    s32 flashStep;
+    s32 frameCounter;
+    s32 variationBits;
+    s32 segmentDirection[2];
+    s32 segmentEndpointsXY[2];
+    s32 startHalfWidth;
+    s32 endHalfWidth;
+    s32 quadScratch[2];
+    s32 corner0OrCenterXY[2];
+    s32 corner1OrMinXY[2];
+    s32 corner2OrMaxXY[2];
+    s32 corner3XY;
 } Unk8009044C_r;
 
 /* A byte and a halfword of a packet, signed and not. */
@@ -196,8 +196,8 @@ void drawGunFlash(GunEffect *arg0)
     r = (Unk8009044C_r *)0x1F80001C;
     a = arg0->command.parts.kind;
     b = arg0->tick - 2;
-    r->f0 = a;
-    r->f4 = b;
+    r->kind = a;
+    r->flashStep = b;
     sp = (SkyEffectDrawHeader *)0x1F800000;
     if (stageScene->activeCamera->mode != 1)
     {
@@ -217,13 +217,13 @@ void drawGunFlash(GunEffect *arg0)
     }
     prim = sp->packetCursor;
     a = gameDisplayState->frameCounter;
-    r->fC = ((s32 *)stageEffects)[a & 0xFF];
-    r->f8 = a;
-    if (r->f4 == 0 && r->f0 != 3)
+    r->variationBits = ((s32 *)stageEffects)[a & 0xFF];
+    r->frameCounter = a;
+    if (r->flashStep == 0 && r->kind != 3)
     {
         POLY_FT4 *q;
 
-        if (r->f0 >= 5)
+        if (r->kind >= 5)
         {
             goto end; /* FAKE(goto): an early leave that still stores the packet pointer; the kind is tested again below */
         }
@@ -235,33 +235,33 @@ void drawGunFlash(GunEffect *arg0)
         q = (POLY_FT4 *)prim;
         PKT_UH(r, 15) = arg0->params.draw.streakY1;
         prim += 10;
-        switch (r->f0)
+        switch (r->kind)
         {
         case 0:
-            r->f20 = 1;
-            r->f24 = 3;
+            r->startHalfWidth = 1;
+            r->endHalfWidth = 3;
             *(s32 *)&q->r0 = 0x2E838383;
             *(s32 *)&q->u0 = 0x445660A0;
             *(s32 *)&q->u1 = 0x003860AF;
             *(s16 *)&q->u2 = 0x9FA0;
             *(s16 *)&q->u3 = 0x9FAF;
-            PKT_UH(r, 12) += r->fC & 1;
-            PKT_UH(r, 13) += (r->fC >> 1) & 1;
+            PKT_UH(r, 12) += r->variationBits & 1;
+            PKT_UH(r, 13) += (r->variationBits >> 1) & 1;
             break;
         case 1:
-            r->f20 = 2;
-            r->f24 = 4;
+            r->startHalfWidth = 2;
+            r->endHalfWidth = 4;
             *(s16 *)&q->u2 = 0x9FB0;
             *(s32 *)&q->r0 = 0x2E838383;
             *(s32 *)&q->u0 = 0x449660B0;
             *(s32 *)&q->u1 = 0x003860BF;
             *(s16 *)&q->u3 = 0x9FBF;
-            PKT_UH(r, 12) += r->fC & 1;
-            PKT_UH(r, 13) += (r->fC >> 1) & 1;
+            PKT_UH(r, 12) += r->variationBits & 1;
+            PKT_UH(r, 13) += (r->variationBits >> 1) & 1;
             break;
         case 2:
-            r->f20 = 3;
-            r->f24 = 4;
+            r->startHalfWidth = 3;
+            r->endHalfWidth = 4;
             *(s16 *)&q->u2 = 0x9FC0;
             *(s32 *)&q->r0 = 0x2E838383;
             *(s32 *)&q->u0 = 0x44D660C0;
@@ -269,8 +269,8 @@ void drawGunFlash(GunEffect *arg0)
             *(s16 *)&q->u3 = 0x9FCF;
             break;
         case 4:
-            r->f20 = 6;
-            r->f24 = 7;
+            r->startHalfWidth = 6;
+            r->endHalfWidth = 7;
             *(s16 *)&q->u2 = 0x9FD0;
             *(s32 *)&q->r0 = 0x2E838383;
             *(s32 *)&q->u0 = 0x455660D0;
@@ -278,9 +278,9 @@ void drawGunFlash(GunEffect *arg0)
             *(s16 *)&q->u3 = 0x9FDF;
             break;
         }
-        setSegmentQuadVertices(q, r->f10);
+        setSegmentQuadVertices(q, r->segmentDirection);
     }
-    kind = r->f0;
+    kind = r->kind;
     if (kind < 5)
     {
         gte_ctc2z(21);
@@ -288,55 +288,55 @@ void drawGunFlash(GunEffect *arg0)
         gte_ctc2z(23);
         if (kind < 3)
         {
-            a = r->fC & 0x7FF;
+            a = r->variationBits & 0x7FF;
             gte_lddp(a);
             if (kind == 0)
             {
                 gte_mtc2(0x2E838383, 6);
-                r->f20 = 0xE;
-                r->f24 = 0x10;
+                r->startHalfWidth = 0xE;
+                r->endHalfWidth = 0x10;
             }
             else if (kind == 1)
             {
                 gte_mtc2(0x2E738393, 6);
-                r->f20 = 0x13;
-                r->f24 = 0x15;
+                r->startHalfWidth = 0x13;
+                r->endHalfWidth = 0x15;
             }
             else
             {
                 gte_mtc2(0x2E737383, 6);
-                r->f20 = 0xF;
-                r->f24 = 0x12;
+                r->startHalfWidth = 0xF;
+                r->endHalfWidth = 0x12;
             }
             p = prim;
             prim += 10;
             gte_dpcs_b();
             p[0] = sp->orderingTable[2] | 0x09000000;
             sp->orderingTable[2] = (u_long)p << 8 >> 8;
-            b = (r->f8 % 5) << 5;
+            b = (r->frameCounter % 5) << 5;
             p[3] = b | 0x40566000;
             p[5] = (b + 0x1F) | 0x00386000;
             PKT_H(p, 14) = b | 0x9F00;
             PKT_H(p, 18) = (b + 0x1F) | 0x9F00;
             a = arg0->params.draw.flashStartXY;
             b = arg0->params.draw.flashEndXY;
-            r->f18[0] = a;
-            r->f18[1] = b;
+            r->segmentEndpointsXY[0] = a;
+            r->segmentEndpointsXY[1] = b;
             gte_swc2o(p, 22, 4);
-            setSegmentQuadVertices((POLY_FT4 *)r->f28, r->f10);
-            if (r->f8 & 1)
+            setSegmentQuadVertices((POLY_FT4 *)r->quadScratch, r->segmentDirection);
+            if (r->frameCounter & 1)
             {
-                a = r->f38[0];
-                b = r->f30[0];
-                c = r->f48;
-                d = r->f40[0];
+                a = r->corner1OrMinXY[0];
+                b = r->corner0OrCenterXY[0];
+                c = r->corner3XY;
+                d = r->corner2OrMaxXY[0];
             }
             else
             {
-                a = r->f30[0];
-                b = r->f38[0];
-                c = r->f40[0];
-                d = r->f48;
+                a = r->corner0OrCenterXY[0];
+                b = r->corner1OrMinXY[0];
+                c = r->corner2OrMaxXY[0];
+                d = r->corner3XY;
             }
             p[2] = a;
             p[4] = b;
@@ -345,7 +345,7 @@ void drawGunFlash(GunEffect *arg0)
         }
         else
         {
-            a = (r->f4 << 10) + (r->fC & 0x3FF);
+            a = (r->flashStep << 10) + (r->variationBits & 0x3FF);
             gte_lddp(a);
             if (kind == 3)
             {
@@ -358,9 +358,9 @@ void drawGunFlash(GunEffect *arg0)
             p = prim;
             c = arg0->params.draw.flashCenterXY;
             gte_dpcs_b();
-            a = 100 - ((r->fC >> 7) & 7);
-            b = 90 - ((r->fC >> 7) & 7);
-            r->f30[0] = c;
+            a = 100 - ((r->variationBits >> 7) & 7);
+            b = 90 - ((r->variationBits >> 7) & 7);
+            r->corner0OrCenterXY[0] = c;
             PKT_UH(r, 0x1C) = PKT_UH(r, 0x18) - a;
             PKT_UH(r, 0x20) = PKT_UH(r, 0x18) + a;
             PKT_UH(r, 0x1D) = PKT_UH(r, 0x19) - b;
@@ -928,7 +928,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
         a2->f8[1] = a2->f8[2] = a2->f8[0];
         return prim;
     }
-    v = a1->f20;
+    v = a1->rotationAngle;
     gte_ctc2(y << 16 >> 16, 5);
     gte_ctc2(y >> 16, 6);
     y = ((s32 *)anglePairs)[v & 0xFFF];
@@ -947,28 +947,28 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_ctc2(0x1000, 4);
     gte_mtc2(0x10000000, 0);
     a2->f8[0].f0 = clip;
-    v = a1->f24;
+    v = a1->capHalfAngle;
     gte_rtps_b();
     x = ((s32 *)anglePairs)[(v / 3) & 0xFFF];
     y = ((s32 *)anglePairs)[(v * 2 / 3) & 0xFFF];
     v = ((s32 *)anglePairs)[v & 0xFFF];
-    a1->f28 = x;
-    a1->f2C = y;
-    a1->f30 = v;
+    a1->localXY0 = x;
+    a1->localXY1 = y;
+    a1->localXY2 = v;
     gte_swc2o(a1, 14, 0x34);
     gte_lwc2o(a1, 0, 0x28);
     gte_lwc2o(a1, 2, 0x2C);
     gte_lwc2o(a1, 4, 0x30);
-    x = *(s16 *)&a1->f28;
-    y = *(s16 *)&a1->f2C;
+    x = *(s16 *)&a1->localXY0;
+    y = *(s16 *)&a1->localXY1;
     gte_rtpt_b();
-    v = *(s16 *)&a1->f30;
-    *(s16 *)&a1->f28 = -x;
-    *(s16 *)&a1->f2C = -y;
-    *(s16 *)&a1->f30 = -v;
+    v = *(s16 *)&a1->localXY2;
+    *(s16 *)&a1->localXY0 = -x;
+    *(s16 *)&a1->localXY1 = -y;
+    *(s16 *)&a1->localXY2 = -v;
     if (clip != 0)
     {
-        a1->f40 = getCenteredScreenOutcode((short *)&a1->f34);
+        a1->outcode0 = getCenteredScreenOutcode((short *)&a1->screenXY0);
     }
     gte_swc2o(a1, 12, 0x38);
     gte_swc2o(a1, 13, 0x3C);
@@ -981,12 +981,12 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     a2->f8[1].f0 = x;
     if (clip != 0)
     {
-        y = getCenteredScreenOutcode((short *)&a1->f38);
-        a1->f44 = y;
+        y = getCenteredScreenOutcode((short *)&a1->screenXY1);
+        a1->outcode1 = y;
         y &= clip & x;
         if (y != 0)
         {
-            y &= getCenteredScreenOutcode((short *)&a1->f3C);
+            y &= getCenteredScreenOutcode((short *)&a1->screenXY2);
         }
     }
     if (!(clip & y))
@@ -998,8 +998,8 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
         p[2] = x;
         p[4] = y;
         p[3] = v;
-        x = a1->f3C;
-        y = a1->f38;
+        x = a1->screenXY2;
+        y = a1->screenXY1;
         p[1] = p[5] = p[7] = 0x3A020202;
         p[6] = x;
         p[8] = y;
@@ -1007,21 +1007,21 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_swc2o(a1, 12, 0x3C);
     if (clip != 0)
     {
-        clip &= getCenteredScreenOutcode((short *)&a1->f3C);
-        x = a1->f40;
-        y = a1->f44;
+        clip &= getCenteredScreenOutcode((short *)&a1->screenXY2);
+        x = a1->outcode0;
+        y = a1->outcode1;
     }
     if (!(clip & x & y))
     {
         QUAD(p);
-        x = a1->f38;
+        x = a1->screenXY1;
         y = a2->f8[0].f4;
         v = a2->f4;
         p[2] = x;
         p[4] = y;
         p[3] = v;
-        x = a1->f34;
-        y = a1->f3C;
+        x = a1->screenXY0;
+        y = a1->screenXY2;
         p[1] = p[5] = p[7] = 0x3A020202;
         p[6] = x;
         p[8] = y;
@@ -1029,7 +1029,7 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_swc2o(a1, 13, 0x38);
     gte_swc2o(a2, 14, 0x1C);
     clip &= a2->f8[2].f0 = getCenteredScreenOutcode((short *)&a2->f8[2].f4);
-    if (clip == 0 || (clip &= getCenteredScreenOutcode((short *)&a1->f38)) == 0)
+    if (clip == 0 || (clip &= getCenteredScreenOutcode((short *)&a1->screenXY1)) == 0)
     {
         QUAD(p);
         x = a2->f8[2].f4;
@@ -1038,8 +1038,8 @@ u_long *emitLineEffectCap(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
         p[2] = x;
         p[4] = y;
         p[3] = v;
-        x = a1->f38;
-        y = a1->f3C;
+        x = a1->screenXY1;
+        y = a1->screenXY2;
         p[1] = p[5] = p[7] = 0x3A020202;
         p[6] = x;
         p[8] = y;
@@ -1066,7 +1066,7 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     {
         return prim;
     }
-    v = a1->f20;
+    v = a1->rotationAngle;
     gte_ctc2(y << 16 >> 16, 5);
     gte_ctc2(y >> 16, 6);
     y = ((s32 *)anglePairs)[v & 0xFFF];
@@ -1074,7 +1074,7 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_mtc2(y << 16 >> 16, 9);
     gte_mtc2(y >> 16, 10);
     p = prim;
-    a1->f28 = 0x10000000;
+    a1->localXY0 = 0x10000000;
     gte_gpf12_b();
     clip = getCenteredScreenOutcode((short *)&a2->f8[0].f4);
     gte_mfc2(y, 25);
@@ -1085,8 +1085,8 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
     gte_ctc2(y << 16, 1);
     gte_ctc2z(3);
     gte_ctc2(0x1000, 4);
-    a1->f2C = 0x0EC8061F;
-    a1->f30 = 0x0B500B50;
+    a1->localXY1 = 0x0EC8061F;
+    a1->localXY2 = 0x0B500B50;
     for (i = 0; i < 8; i++)
     {
         gte_lwc2o(a1, 0, 0x28);
@@ -1110,18 +1110,18 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
             y = w[k];
             w = t2;
             v = w[k];
-            a1->f28 = x;
-            a1->f2C = y;
-            a1->f30 = v;
+            a1->localXY0 = x;
+            a1->localXY1 = y;
+            a1->localXY2 = v;
         }
         else
         {
-            x = *(s16 *)&a1->f28;
-            y = *(s16 *)&a1->f2C;
-            v = *(s16 *)&a1->f30;
-            *(s16 *)&a1->f28 = -x;
-            *(s16 *)&a1->f2C = -y;
-            *(s16 *)&a1->f30 = -v;
+            x = *(s16 *)&a1->localXY0;
+            y = *(s16 *)&a1->localXY1;
+            v = *(s16 *)&a1->localXY2;
+            *(s16 *)&a1->localXY0 = -x;
+            *(s16 *)&a1->localXY1 = -y;
+            *(s16 *)&a1->localXY2 = -v;
         }
         if (clip != 0)
         {
@@ -1129,22 +1129,22 @@ u_long *emitLineEffectDisc(u_long *prim, Unk80091A70 *a1, Unk80091CE8 *a2)
             gte_swc2o(a1, 13, 0x38);
             gte_swc2o(a1, 14, 0x3C);
             x = clip;
-            x &= getCenteredScreenOutcode((short *)&a1->f34);
+            x &= getCenteredScreenOutcode((short *)&a1->screenXY0);
             if (x != 0)
             {
-                x &= getCenteredScreenOutcode((short *)&a1->f38);
+                x &= getCenteredScreenOutcode((short *)&a1->screenXY1);
                 if (x != 0)
                 {
-                    x &= getCenteredScreenOutcode((short *)&a1->f3C);
+                    x &= getCenteredScreenOutcode((short *)&a1->screenXY2);
                     if (x != 0)
                     {
                         continue;
                     }
                 }
             }
-            x = a1->f34;
-            y = a1->f38;
-            v = a1->f3C;
+            x = a1->screenXY0;
+            y = a1->screenXY1;
+            v = a1->screenXY2;
             p[2] = x;
             p[6] = y;
             p[8] = v;
@@ -1177,7 +1177,7 @@ void drawRoundedLineEffect(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk8009
 
     x = *(s16 *)&a1->f8[0].f4 - *(s16 *)&a2->f8[0].f4;
     y = ((s16 *)&a1->f8[0].f4)[1] - ((s16 *)&a2->f8[0].f4)[1];
-    a3->f20 = ratan2(-x, y);
+    a3->rotationAngle = ratan2(-x, y);
     len = gteVectorLength(x, y, 0);
     sp = (SkyEffectDrawHeader *)0x1F800000;
     gte_ReadRotMatrix(a3);
@@ -1199,10 +1199,10 @@ void drawRoundedLineEffect(u_long *ot, Unk80091CE8 *a1, Unk80091CE8 *a2, Unk8009
     else
     {
         y = angleAsin((x << 14) / len);
-        a3->f24 = (y >> 2) + 0x400;
+        a3->capHalfAngle = (y >> 2) + 0x400;
         prim = emitLineEffectCap(prim, a3, a1);
-        a3->f24 = 0x400 - (y >> 2);
-        a3->f20 += 0x800;
+        a3->capHalfAngle = 0x400 - (y >> 2);
+        a3->rotationAngle += 0x800;
         prim = emitLineEffectCap(prim, a3, a2);
         len = a1->f8[0].f0 & a2->f8[0].f0;
         if (!(len & a1->f8[1].f0 & a2->f8[2].f0))
@@ -1407,24 +1407,24 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     s32 n;
     s32 m;
 
-    kind = EFFECT_SLOT->f2;
-    ang = EFFECT_SLOT->f0;
+    kind = EFFECT_SLOT->kind;
+    ang = EFFECT_SLOT->colorAngleOrCue;
     sh = 0xC;
     if (kind == 2)
     {
         sh = 0xF;
     }
-    x = (EFFECT_SLOT->f4 - EFFECT_VIEW->cameraX) >> sh;
+    x = (EFFECT_SLOT->startX - EFFECT_VIEW->cameraX) >> sh;
     if ((u32)(x + 0x8000) > 0xFFFF)
     {
         return;
     }
-    y = (EFFECT_SLOT->f8 - EFFECT_VIEW->cameraY) >> sh;
+    y = (EFFECT_SLOT->startY - EFFECT_VIEW->cameraY) >> sh;
     if ((u32)(y + 0x8000) > 0xFFFF)
     {
         return;
     }
-    z = (EFFECT_SLOT->fC - EFFECT_VIEW->cameraZ) >> sh;
+    z = (EFFECT_SLOT->startZ - EFFECT_VIEW->cameraZ) >> sh;
     if ((u32)(z + 0x8000) > 0xFFFF)
     {
         return;
@@ -1432,18 +1432,18 @@ void drawLineEffectSlot(void *view, void *work, void *slot)
     gte_mtc2(x, 9);
     gte_mtc2(y, 10);
     gte_mtc2(z, 11);
-    x = (EFFECT_SLOT->f10 - EFFECT_VIEW->cameraX) >> sh;
+    x = (EFFECT_SLOT->endX - EFFECT_VIEW->cameraX) >> sh;
     gte_rtir_b();
     if ((u32)(x + 0x8000) > 0xFFFF)
     {
         return;
     }
-    y = (EFFECT_SLOT->f14 - EFFECT_VIEW->cameraY) >> sh;
+    y = (EFFECT_SLOT->endY - EFFECT_VIEW->cameraY) >> sh;
     if ((u32)(y + 0x8000) > 0xFFFF)
     {
         return;
     }
-    z = (EFFECT_SLOT->f18 - EFFECT_VIEW->cameraZ) >> sh;
+    z = (EFFECT_SLOT->endZ - EFFECT_VIEW->cameraZ) >> sh;
     if ((u32)(z + 0x8000) > 0xFFFF)
     {
         return;
@@ -1831,21 +1831,21 @@ void emitRisingMoviePoint(Unk8009351C *a0)
     Unk800BCF90_60C *e;
     int s;
 
-    if (((*(s32 *)&stageScene->sceneTicks + a0->f2) & 3) == 0)
+    if (((*(s32 *)&stageScene->sceneTicks + a0->ageOrPhase) & 3) == 0)
     {
-        s = a0->fA;
+        s = a0->sizeScale;
         e = (Unk800BCF90_60C *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
         if (e != 0)
         {
             e->packedAgeLifetime = 0x500000;
-            e->x = a0->fC + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
-            e->y = a0->f10 + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
-            e->z = a0->f14 + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
+            e->x = a0->originX + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
+            e->y = a0->originY + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
+            e->z = a0->originZ + ((s * ((rand() & 0x3F) - 0x20)) >> 1);
             e->velocityX = (s * ((rand() & 0x3F) - 0x20)) >> 12;
             e->velocityY = -(s * 0x90) >> 12;
             e->velocityZ = (s * ((rand() & 0x3F) - 0x20)) >> 12;
             e->motionFlags = 0x80;
-            e->f18 = 0x210;
+            e->drawParams = 0x210;
             e->baseSize = (s * ((rand() & 0x3F) + 0x58)) >> 12;
         }
     }
@@ -1943,15 +1943,15 @@ void emitMovieBurst(Unk8009351C *a0, int a1)
     if (e != 0)
     {
         s = a0; /* FAKE(var): retail copies the saved argument to a0 after the call and reads through the copy */
-        x = s->fC;
-        y = s->f10;
-        z = s->f14;
+        x = s->originX;
+        y = s->originY;
+        z = s->originZ;
         e->x = x;
         e->y = y;
         e->z = z;
         if (a1 != 0)
         {
-            x = s->f4;
+            x = s->packedAgeLifetimeOrAngles;
             e->drawKind = 1;
             e->f10 = x;
         }
@@ -1959,8 +1959,8 @@ void emitMovieBurst(Unk8009351C *a0, int a1)
         {
             e->drawKind = 0;
         }
-        x = s->f2;
-        y = s->fA;
+        x = s->ageOrPhase;
+        y = s->sizeScale;
         e->packedAgeLifetime = x | 0x10000000;
         e->baseSize = y;
     }
@@ -1975,24 +1975,24 @@ void emitMovieFramePoint(Unk8009351C *a0, int a1)
     e = reserveMovieFramePoint();
     if (e != 0)
     {
-        x = a0->fC;
-        y = a0->f10;
+        x = a0->originX;
+        y = a0->originY;
         e->x = x;
         e->y = y;
-        x = a0->f14;
-        y = a0->f4;
+        x = a0->originZ;
+        y = a0->packedAgeLifetimeOrAngles;
         e->z = x;
         e->packedAgeLifetime = y;
-        x = a0->fA;
+        x = a0->sizeScale;
         e->motionFlags = 0;
         e->baseSize = x;
         if (a1 < 4)
         {
-            e->f18 = (a1 & 3) << 8;
+            e->drawParams = (a1 & 3) << 8;
         }
         else
         {
-            e->f18 = (((a1 & 1) + 1) << 8) | 0x10;
+            e->drawParams = (((a1 & 1) + 1) << 8) | 0x10;
         }
     }
 }
@@ -2061,20 +2061,20 @@ void emitSeededMoviePoints(MoviePointSource *a0, int n, int kind)
                 {
                     if (kind == 1)
                     {
-                        e->f18 = 0x110;
+                        e->drawParams = 0x110;
                     }
                     else
                     {
-                        e->f18 = 0x210;
+                        e->drawParams = 0x210;
                     }
                 }
                 else if (rnd & 3)
                 {
-                    e->f18 = 0x100;
+                    e->drawParams = 0x100;
                 }
                 else
                 {
-                    e->f18 = 0;
+                    e->drawParams = 0;
                 }
             }
         }
@@ -2144,22 +2144,22 @@ void emitMovieLineEffect(void *arg)
     if (e != 0)
     {
         x = a0->f2;
-        e->f2 = 3;
-        e->f0 = x;
+        e->kind = 3;
+        e->colorAngleOrCue = x;
         x = a0->f8;
         y = a0->fC;
         z = a0->f10;
         b = a0->f4;
         c = a0->f6;
-        e->f4 = ((u32)(x >> 8) << 8) | b;
-        e->f8 = ((u32)(y >> 8) << 8) | (c & 0xFF);
-        e->fC = z;
+        e->startX = ((u32)(x >> 8) << 8) | b;
+        e->startY = ((u32)(y >> 8) << 8) | (c & 0xFF);
+        e->startZ = z;
         x = a0->f14;
         y = a0->f18;
         z = a0->f1C;
-        e->f10 = x;
-        e->f14 = y;
-        e->f18 = z;
+        e->endX = x;
+        e->endY = y;
+        e->endZ = z;
     }
 }
 
@@ -3685,11 +3685,11 @@ int exceedsQuadSpanLimit(int p0, int p1, int p2, int p3)
 
 void interpolateCellMidpoint(Unk80096518 *a0, Unk80096518 *a1, Unk80096518 *a2)
 {
-    a0->f0 = (a1->f0 + a2->f0) >> 1;
-    a0->f2 = (a1->f2 + a2->f2) >> 1;
-    a0->f4 = (a1->f4 + a2->f4) >> 1;
-    a0->fC = AVG_BYTES(a1->fC, a2->fC);
-    a0->f12 = AVG_BYTES(a1->f12, a2->f12);
+    a0->x = (a1->x + a2->x) >> 1;
+    a0->y = (a1->y + a2->y) >> 1;
+    a0->z = (a1->z + a2->z) >> 1;
+    a0->color = AVG_BYTES(a1->color, a2->color);
+    a0->uv = AVG_BYTES(a1->uv, a2->uv);
 }
 
 int getCenteredScreenOutcode(short *a0)
@@ -3758,23 +3758,23 @@ void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *
     {
         gte_swc2o(v, 14, 8);
         gte_mfc2_n(c, 19);
-        v->f10 = c;
+        v->depth = c;
         gte_cfc2(a, 31);
         gte_ldv0(v + 1);
         a &= 0x7E01E000;
         gte_rtps_1();
         if (a != 0)
         {
-            v->f6 = -1;
+            v->clipCode = -1;
         }
         else
         {
-            v->f6 = getCenteredScreenOutcode((short *)&v->f8);
+            v->clipCode = getCenteredScreenOutcode((short *)&v->screenXY);
         }
     }
     gte_swc2o(v, 14, 8);
     gte_mfc2_n(c, 19);
-    v->f10 = c;
+    v->depth = c;
     gte_cfc2(a, 31);
     if (a & 0x7E01E000)
     {
@@ -3782,9 +3782,9 @@ void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *
     }
     else
     {
-        c = getCenteredScreenOutcode((short *)&v->f8);
+        c = getCenteredScreenOutcode((short *)&v->screenXY);
     }
-    v->f6 = c;
+    v->clipCode = c;
     depth--;
     for (i = 0; i < 4; i++)
     {
@@ -3815,8 +3815,8 @@ void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *
                 }
             }
             v = q[a + 4];
-            c = v->f6;
-            z = v->f10;
+            c = v->clipCode;
+            z = v->depth;
             b &= c;
             any |= c;
             if (zmax < z)
@@ -3862,7 +3862,7 @@ void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *
                 {
                     any = -1;
                 }
-                else if (any > 0 && exceedsQuadSpanLimit(q[4]->f8, q[5]->f8, q[6]->f8, q[7]->f8) != 0)
+                else if (any > 0 && exceedsQuadSpanLimit(q[4]->screenXY, q[5]->screenXY, q[6]->screenXY, q[7]->screenXY) != 0)
                 {
                     any = -1;
                 }
@@ -3877,30 +3877,30 @@ void subdivideAndDrawCellQuad(Unk80096518 **q, Unk80096518 *buf, Unk80096630_c *
         n = p + 13;
         p[0] = ((u_long)n << 8 >> 8) | 0x0C000000;
         ctx->f0 = n;
-        a = q[4]->fC;
-        b = q[4]->f8;
+        a = q[4]->color;
+        b = q[4]->screenXY;
         p[1] = a;
         p[2] = b;
-        a = q[5]->fC;
-        b = q[5]->f8;
+        a = q[5]->color;
+        b = q[5]->screenXY;
         p[4] = a;
         p[5] = b;
-        a = q[6]->fC;
-        b = q[6]->f8;
+        a = q[6]->color;
+        b = q[6]->screenXY;
         p[7] = a;
         p[8] = b;
-        a = q[7]->fC;
-        b = q[7]->f8;
+        a = q[7]->color;
+        b = q[7]->screenXY;
         p[10] = a;
         p[11] = b;
         ((u16 *)p)[7] = ctx->f28;
         ((u16 *)p)[13] = ctx->f2A;
-        a = q[4]->f12;
-        b = q[5]->f12;
+        a = q[4]->uv;
+        b = q[5]->uv;
         ((u16 *)p)[6] = a;
         ((u16 *)p)[12] = b;
-        a = q[6]->f12;
-        b = q[7]->f12;
+        a = q[6]->uv;
+        b = q[7]->uv;
         ((u16 *)p)[18] = a;
         ((u16 *)p)[24] = b;
     }
@@ -3952,13 +3952,13 @@ typedef struct {
     gte_mtc2(col, 6); \
     if (a & 0x7E01E000) \
     { \
-        v->f6 = -1; \
-        v->fC = col; \
+        v->clipCode = -1; \
+        v->color = col; \
     } \
     else \
     { \
         gte_dpcs_b(); \
-        v->f6 = getCenteredScreenOutcode((short *)&v->f8); \
+        v->clipCode = getCenteredScreenOutcode((short *)&v->screenXY); \
         gte_swc2o(v, 22, 12); \
     }
 
@@ -4150,9 +4150,9 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 gte_mtc2(a, 0);
                 gte_mtc2(b, 1);
                 v = &sp->edge[0];
-                v->f4 = b;
+                v->z = b;
                 gte_rtps_b();
-                XY_96A48(v->f0) = a;
+                XY_96A48(v->x) = a;
                 if (sp->columnHeightIndices.h[0] == 2)
                 {
                     col = sp->colours[15];
@@ -4162,7 +4162,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                     COL_96A48(0, cx - 4);
                 }
                 b = XY_96A48(sp->edgeX1);
-                XY_96A48(v[2].f0) = b;
+                XY_96A48(v[2].x) = b;
                 gte_cfc2(a, 31);
                 gte_swc2o(v, 14, 8);
                 gte_mfc2(hi, 19);
@@ -4172,9 +4172,9 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 gte_mtc2(b, 0);
                 gte_mtc2(a, 1);
                 lo = hi;
-                v->f4 = a;
+                v->z = a;
                 gte_rtps_b();
-                v[-2].f10 = lo;
+                v[-2].depth = lo;
                 if (sp->columnHeightIndices.h[0] == 2)
                 {
                     col = sp->colours[15];
@@ -4186,7 +4186,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 gte_cfc2(a, 31);
                 gte_mfc2(b, 19);
                 gte_swc2o(v, 14, 8);
-                v->f10 = b;
+                v->depth = b;
                 if (hi < b)
                 {
                     hi = b;
@@ -4200,8 +4200,8 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
             else
             {
                 v = &sp->edge[k & 1];
-                a = v->f10;
-                b = v[2].f10;
+                a = v->depth;
+                b = v[2].depth;
                 if (a < b)
                 {
                     hi = b;
@@ -4225,8 +4225,8 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
             gte_mtc2(b, 1);
             v = &sp->edge[(k + 1) & 1];
             gte_rtps_b();
-            XY_96A48(v->f0) = a;
-            v->f4 = b;
+            XY_96A48(v->x) = a;
+            v->z = b;
             if (sp->columnHeightIndices.h[1] == 2)
             {
                 col = sp->colours[15];
@@ -4238,7 +4238,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
             gte_cfc2(a, 31);
             gte_mfc2(b, 19);
             gte_swc2o(v, 14, 8);
-            v->f10 = b;
+            v->depth = b;
             if (hi < b)
             {
                 hi = b;
@@ -4253,9 +4253,9 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
             gte_mtc2(a, 0);
             gte_mtc2(b, 1);
             v += 2;
-            XY_96A48(v->f0) = a;
+            XY_96A48(v->x) = a;
             gte_rtps_b();
-            v->f4 = b;
+            v->z = b;
             if (sp->columnHeightIndices.h[1] == 2)
             {
                 col = sp->colours[15];
@@ -4268,7 +4268,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
             gte_cfc2(a, 31);
             gte_mfc2(b, 19);
             gte_swc2o(v, 14, 8);
-            v->f10 = b;
+            v->depth = b;
             if (hi < b)
             {
                 hi = b;
@@ -4283,10 +4283,10 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 continue;
             }
             {
-                a = (u16)sp->edge[0].f6;
-                col = (u16)sp->edge[1].f6;
-                c2 = (u16)sp->edge[2].f6;
-                c3 = (u16)sp->edge[3].f6;
+                a = (u16)sp->edge[0].clipCode;
+                col = (u16)sp->edge[1].clipCode;
+                c2 = (u16)sp->edge[2].clipCode;
+                c3 = (u16)sp->edge[3].clipCode;
                 if (c3 & (c2 & (a & col)))
                 {
                     continue;
@@ -4327,10 +4327,10 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                     }
                     else if (lo > 0)
                     {
-                        c3 = sp->edge[0].f8;
-                        col = sp->edge[1].f8;
-                        a = sp->edge[2].f8;
-                        word = sp->edge[3].f8;
+                        c3 = sp->edge[0].screenXY;
+                        col = sp->edge[1].screenXY;
+                        a = sp->edge[2].screenXY;
+                        word = sp->edge[3].screenXY;
                         if (exceedsQuadSpanLimit(c3, col, a, word) != 0)
                         {
                             lo = -1;
@@ -4346,10 +4346,10 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 v = &sp->edge[k & 1];
                 sp->corners[1] = v;
                 sp->corners[3] = v + 2;
-                sp->corners[0]->f12 = 0x8000;
-                sp->corners[1]->f12 = 0x803F;
-                sp->corners[2]->f12 = 0xBF00;
-                sp->corners[3]->f12 = 0xBF3F;
+                sp->corners[0]->uv = 0x8000;
+                sp->corners[1]->uv = 0x803F;
+                sp->corners[2]->uv = 0xBF00;
+                sp->corners[3]->uv = 0xBF3F;
                 subdivideAndDrawCellQuad(sp->corners, sp->subdivision, (Unk80096630_c *)sp, 4);
                 continue;
             }
@@ -4367,23 +4367,23 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
                 p[3] = word;
                 p[6] = a;
                 ((u16 *)p)[24] = 0xBF3F;
-                a = v->fC;
-                b = v->f8;
+                a = v->color;
+                b = v->screenXY;
                 v += 2;
                 p[1] = a;
                 p[2] = b;
-                a = v->fC;
-                b = v->f8;
+                a = v->color;
+                b = v->screenXY;
                 v = &sp->edge[k & 1];
                 p[7] = a;
                 p[8] = b;
-                a = v->fC;
-                b = v->f8;
+                a = v->color;
+                b = v->screenXY;
                 v += 2;
                 p[4] = a;
                 p[5] = b;
-                a = v->fC;
-                b = v->f8;
+                a = v->color;
+                b = v->screenXY;
                 p[10] = a;
                 p[11] = b;
                 sp->packetCursor = n;
@@ -4905,7 +4905,7 @@ void projectTunnelRing(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
         code = -1;
         for (i = 19; i >= 0; i--)
         {
-            out[i].f0 = code;
+            out[i].clipCode = code;
         }
         return;
     }
@@ -4922,12 +4922,12 @@ void projectTunnelRing(Unk8009830C *a0, Unk8009830C_Out *out, int a2)
         gte_cfc2_n(flag, 31);
         if (flag < 0)
         {
-            out->f0 = -1;
+            out->clipCode = -1;
             continue;
         }
         gte_swc2o(out, 14, 4);
         gte_dpcs();
-        out->f0 = getCenteredScreenOutcode((short *)&out->f4);
+        out->clipCode = getCenteredScreenOutcode((short *)&out->screenXY);
         gte_swc2o(out, 22, 8);
     }
     *out = out[-20];
@@ -4975,32 +4975,32 @@ void emitTunnelQuads(SkyEffectDrawHeader *sp, s32 t)
         p0 = (Unk8009830C_Out *)((char *)buf + ((i & 1) * 0xFC + 0xA0));
         base -= 0x400;
         projectTunnelRing(buf, p1, base);
-        a = p0[0].f0;
-        c = p1[0].f0;
+        a = p0[0].clipCode;
+        c = p1[0].clipCode;
         for (j = 0; j < 20; j++, p0++, p1++)
         {
             x0 = a;
             w = c;
-            a = p0[1].f0;
-            c = p1[1].f0;
+            a = p0[1].clipCode;
+            c = p1[1].clipCode;
             if (x0 != -1 && w != -1 && a != -1 && c != -1 && !(x0 & w & a & c))
             {
                 n = prim + 13;
                 prim[0] = ((u_long)n << 8 >> 8) | 0x0C000000;
-                x0 = p0[0].f8;
-                w = p0[1].f8;
+                x0 = p0[0].color;
+                w = p0[1].color;
                 prim[1] = x0;
                 prim[4] = w;
-                x0 = p0[0].f4;
-                w = p0[1].f4;
+                x0 = p0[0].screenXY;
+                w = p0[1].screenXY;
                 prim[2] = x0;
                 prim[5] = w;
-                x0 = p1[0].f8;
-                w = p1[1].f8;
+                x0 = p1[0].color;
+                w = p1[1].color;
                 prim[7] = x0;
                 prim[10] = w;
-                x0 = p1[0].f4;
-                w = p1[1].f4;
+                x0 = p1[0].screenXY;
+                w = p1[1].screenXY;
                 prim[3] = 0x4ED68000;
                 prim[6] = 0x0019803F;
                 *(s16 *)&prim[9] = -0x4100;
@@ -5052,14 +5052,14 @@ void projectWireGridRow(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
         gte_cfc2_n(flag, 31);
         if (flag < 0)
         {
-            out->f0 = -1;
+            out->clipCode = -1;
             continue;
         }
         gte_mfc2(x, 14);
         z = 0;
         y = x >> 16;
         gte_dpcs_b();
-        out->f4 = x;
+        out->screenXY = x;
         x = (s16)x;
         if (x < -160)
         {
@@ -5077,10 +5077,10 @@ void projectWireGridRow(Unk80098714 *a0, Unk8009830C_Out *out, int a2)
         {
             z |= 8;
         }
-        out->f0 = z;
+        out->clipCode = z;
         gte_swc2o(out, 22, 8);
     }
-    out->f0 = -1;
+    out->clipCode = -1;
 }
 
 /* The scratchpad from 0x1F80001C as emitWireGridLayers lays it out: the saved
@@ -5165,19 +5165,19 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
             {
                 for (i = 16; i >= 0; i--)
                 {
-                    r1[i].f0 = -1;
+                    r1[i].clipCode = -1;
                 }
             }
             else
             {
                 projectWireGridRow((Unk80098714 *)buf, r1, j);
             }
-            c = r0->f0;
+            c = r0->clipCode;
             for (i = 0; i < 16; i++, r0++, r1++)
             {
                 x = c;
-                c = r0[1].f0;
-                b = r1->f0;
+                c = r0[1].clipCode;
+                b = r1->clipCode;
                 y = c & b;
                 if (x == -1)
                 {
@@ -5197,20 +5197,20 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
 
                     p = prim;
                     prim += 5;
-                    x = r0->f8;
-                    y = r0->f4;
+                    x = r0->color;
+                    y = r0->screenXY;
                     p[0] = ((u_long)prim << 8 >> 8) | 0x04000000;
                     p[1] = x | 0x52000000;
                     p[2] = y;
                     if (c < 0)
                     {
-                        x = r1->f8;
-                        y = r1->f4;
+                        x = r1->color;
+                        y = r1->screenXY;
                     }
                     else
                     {
-                        x = r0[1].f8;
-                        y = r0[1].f4;
+                        x = r0[1].color;
+                        y = r0[1].screenXY;
                     }
                     p[3] = x;
                     p[4] = y;
@@ -5218,17 +5218,17 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
                 else
                 {
                     n = prim + 8;
-                    x = r0[1].f8;
-                    y = r0[1].f4;
+                    x = r0[1].color;
+                    y = r0[1].screenXY;
                     prim[0] = ((u_long)n << 8 >> 8) | 0x07000000;
                     prim[1] = x | 0x5A000000;
                     prim[2] = y;
-                    x = r0->f8;
-                    y = r0->f4;
+                    x = r0->color;
+                    y = r0->screenXY;
                     prim[3] = x;
                     prim[4] = y;
-                    x = r1->f8;
-                    y = r1->f4;
+                    x = r1->color;
+                    y = r1->screenXY;
                     prim[5] = x;
                     prim[6] = y;
                     rand();

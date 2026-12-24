@@ -703,7 +703,7 @@ void updateRelativeAimAngles(Unk8007599C_A *a0, Unk8007599C_B *a1)
 
     v = targetForward[0];
     buildTransposedYxzRotationQ12((SVECTOR *)&a0->f18, &m1);
-    buildYxzRotationQ12((SVECTOR *)&a1->f40, &m2);
+    buildYxzRotationQ12((SVECTOR *)&a1->referencePitch, &m2);
     MulMatrix(&m1, &m2);
     gte_SetRotMatrix(&m1);
     gte_ldv0(&v);
@@ -2664,10 +2664,10 @@ void updatePlayerFlight(void)
         u16 ua;
 
         pos = &player->position;
-        buildYxzRotationQ12(&t->f10, &m);
-        d.vx = (pos->vx - t->f0.vx) >> 12;
-        d.vy = (pos->vy - t->f0.vy) >> 12;
-        d.vz = (pos->vz - t->f0.vz) >> 12;
+        buildYxzRotationQ12(&t->rotation, &m);
+        d.vx = (pos->vx - t->position.vx) >> 12;
+        d.vy = (pos->vy - t->position.vy) >> 12;
+        d.vz = (pos->vz - t->position.vz) >> 12;
         gte_SetRotMatrix(&m);
         gte_ldv0(&d);
         gte_rtv0();
@@ -2678,22 +2678,22 @@ void updatePlayerFlight(void)
         a = CTL->f40;
         b = CTL->f42;
         c = CTL->f44;
-        ta = t->f10.vx;
-        ua = t->f10.vx;
+        ta = t->rotation.vx;
+        ua = t->rotation.vx;
         if (ta - a < 0x2000) {
             a -= 0x4000;
         }
         if (ta - a > 0x2000) {
             a += 0x4000;
         }
-        tb = t->f10.vy;
+        tb = t->rotation.vy;
         if (tb - b < 0x2000) {
             b -= 0x4000;
         }
         if (tb - b > 0x2000) {
             b += 0x4000;
         }
-        tc = t->f10.vz;
+        tc = t->rotation.vz;
         if (tc - c < 0x2000) {
             c -= 0x4000;
         }
@@ -2701,8 +2701,8 @@ void updatePlayerFlight(void)
             c += 0x4000;
         }
         playerChaseView->delta.rot.vx = a - ua;
-        playerChaseView->delta.rot.vy = b - t->f10.vy;
-        playerChaseView->delta.rot.vz = c - t->f10.vz;
+        playerChaseView->delta.rot.vy = b - t->rotation.vy;
+        playerChaseView->delta.rot.vz = c - t->rotation.vz;
         playerChaseView->distance = worldDistance(selectedTargetSite, pos);
     }
     if (playerFlightState->flightMode & 0x1F00) {

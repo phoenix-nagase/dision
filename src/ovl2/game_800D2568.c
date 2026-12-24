@@ -513,21 +513,21 @@ void drawControlPage0ButtonLabels(void)
         }
     }
     m |= 1 << panelMenuState[0x1F];
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x95, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x15C, &panelLabelRects[resolveControlButtonLabel(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x8A, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xA9, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xC7, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xE5, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x103, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x121, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x13F, &panelLabelRects[resolveControlButtonLabel(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x15D, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x95, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x15C, &panelLabelRects[resolveControlButtonLabel(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x8A, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xA9, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xC7, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xE5, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x103, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x121, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x13F, &panelLabelRects[resolveControlButtonLabel(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x15D, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
 }
 
 void drawControlPage1ButtonLabels(void)
@@ -537,16 +537,16 @@ void drawControlPage1ButtonLabels(void)
 
     p = panelMenuState + 0x34;
     m = 1 << panelMenuState[0x1F];
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
 }
 
 void drawControlPage2ButtonLabels(void)
@@ -556,19 +556,19 @@ void drawControlPage2ButtonLabels(void)
 
     p = panelMenuState + 0x44;
     m = 1 << panelMenuState[0x1F];
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xA0, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xC1, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0xE2, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x103, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x124, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x28, 0x145, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x95, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xB4, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xD3, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xF2, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x111, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x130, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x14F, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xA0, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xC1, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0xE2, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x103, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x124, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x28, 0x145, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x95, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xB4, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xD3, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xF2, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x111, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x130, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x14F, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
 }
 
 void drawControlPage3ButtonLabels(void)
@@ -580,19 +580,19 @@ void drawControlPage3ButtonLabels(void)
     d = panelMenuState;
     p = d + 0x54;
     m = 1 << d[0x1F];
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0x96, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0xEE, &panelLabelRects[resolveControlButtonLabel(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x29, 0x154, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0x91, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0xB1, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0xD0, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0x90, 0xF1, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x96, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0xEE, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad(0xFC, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x29, 0x96, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x29, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x29, 0xEE, &panelLabelRects[resolveControlButtonLabel(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x29, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x29, 0x154, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x90, 0x91, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x90, 0xB1, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x90, 0xD0, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0x90, 0xF1, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x96, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0xEE, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad(0xFC, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
     if (getMenuRampState(6) == 2) {
         setOverlayTextOrderingTable(menuGraphics[2]);
     }
@@ -670,14 +670,14 @@ void drawControlPage0AxisLabels(void)
     }
     m |= 1 << panelMenuState[0x1E];
     getDrawSlotOffset(2, 9, pos);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
 }
 
 void drawControlPage1AxisLabels(void)
@@ -705,12 +705,12 @@ void drawControlPage1AxisLabels(void)
     }
     mask |= 1U << panelMenuState[0x1E];
     style = ((mask >> 4) & 1) + 1;
-    next = appendTexturedPanelQuad(0x28, 0x14F, panelOptionRects + (options[3] + swap), style, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = next;
+    next = appendTexturedPanelQuad(0x28, 0x14F, panelOptionRects + (options[3] + swap), style, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = next;
     other = options[3] + 1;
     other -= swap;
     next = appendTexturedPanelQuad(0x7A, 0x14F, panelOptionRects + other, style, next);
-    ((Ovl2Dd *)panelMenuState)->f8 = next;
+    ((Ovl2Dd *)panelMenuState)->packetCursor = next;
 }
 
 void drawControlPage3AxisLabels(void)
@@ -766,14 +766,14 @@ void drawControlPage3AxisLabels(void)
     }
     m |= 1 << panelMenuState[0x1E];
     getDrawSlotOffset(2, 0xB, pos);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
-    ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x9B, &panelOptionRects[p[0] + d[0]], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x2D), 0x130, &panelOptionRects[p[0] + (1 - d[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] - 1), 0xE7, &panelOptionRects[p[1] + d[1]], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x52), 0xE7, &panelOptionRects[p[1] + (1 - d[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x9B, &panelOptionRects[p[2] + d[2]], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0xEB), 0x130, &panelOptionRects[p[2] + (1 - d[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0xBC), 0xE7, &panelOptionRects[p[3] + d[3]], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
+    ((Ovl2Dd *)panelMenuState)->packetCursor = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->packetCursor);
 }
 
 void drawControlAxisLabels(void) {
@@ -797,13 +797,13 @@ void openControlBindingEditor(void)
 {
     int i;
 
-    ((Ovl2Dd *)panelMenuState)->f10 = 1;
+    ((Ovl2Dd *)panelMenuState)->bindingEditorActive = 1;
     panelMenuState[0x1E] = 0;
     panelMenuState[0x1F] = 0;
     for (i = 0; i < 0xF; i++) {
         (*(char **)((char *)menuGridState + 0x5C))[i + 8] = 0;
     }
-    if (((Ovl2Dd *)panelMenuState)->fC == 0) {
+    if (((Ovl2Dd *)panelMenuState)->controlPage == 0) {
         resetDrawSlotOffset(2, 4);
         if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 9);
@@ -813,7 +813,7 @@ void openControlBindingEditor(void)
             setActiveDrawSlotMask(2, 0x30);
         }
     }
-    if (((Ovl2Dd *)panelMenuState)->fC == 1) {
+    if (((Ovl2Dd *)panelMenuState)->controlPage == 1) {
         resetDrawSlotOffset(2, 4);
         if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 0xA);
@@ -823,13 +823,13 @@ void openControlBindingEditor(void)
             setActiveDrawSlotMask(2, 0x50);
         }
     }
-    if (((Ovl2Dd *)panelMenuState)->fC == 2) {
+    if (((Ovl2Dd *)panelMenuState)->controlPage == 2) {
         resetDrawSlotOffset(2, 4);
         resetDrawSlotOffset(2, 7);
         setActiveDrawSlotMask(2, 0x90);
         panelMenuState[0x1C] = 1;
     }
-    if (((Ovl2Dd *)panelMenuState)->fC == 3) {
+    if (((Ovl2Dd *)panelMenuState)->controlPage == 3) {
         resetDrawSlotOffset(2, 4);
         if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 0xB);
@@ -1097,7 +1097,7 @@ int handleControlOptionsInput(void)
 
 void switchControlBindingView(void)
 {
-    switch (((Ovl2Dd *)panelMenuState)->fC) {
+    switch (((Ovl2Dd *)panelMenuState)->controlPage) {
     case 0:
         if (panelMenuState[0x1C] == 0) {
             resetDrawSlotOffset(2, 5);
@@ -1288,7 +1288,7 @@ void handleControlButtonAssignment(void)
 
 void handleControlButtonRowInput(void)
 {
-    switch (((Ovl2Dd *)panelMenuState)->fC) {
+    switch (((Ovl2Dd *)panelMenuState)->controlPage) {
     case 0:
         if ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0) {
             playGameSample(0x3C);
@@ -1354,7 +1354,7 @@ void handleControlButtonRowInput(void)
         break;
     }
     if (OVL2_CX->pressedOrRepeat & 2) {
-        if (panelMenuState[0x1F] < panelLineCounts[((Ovl2Dd *)panelMenuState)->fC]) {
+        if (panelMenuState[0x1F] < panelLineCounts[((Ovl2Dd *)panelMenuState)->controlPage]) {
             panelMenuState[0x1F]++;
         } else {
             panelMenuState[0x1F] = 0;
@@ -2222,53 +2222,53 @@ void updateAxisCalibration(void)
     line.y0 = 0x28;
     line.x1 = 0x96;
     line.y1 = 0x28;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0x82;
     line.y0 = 0x6E;
     line.x1 = 0x96;
     line.y1 = 0x6E;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0x82;
     line.y0 = 0xB4;
     line.x1 = 0x96;
     line.y1 = 0xB4;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0x82;
     line.y0 = 0x28;
     line.x1 = 0x82;
     line.y1 = 0xB4;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0x96;
     line.y0 = 0x28;
     line.x1 = 0x96;
     line.y1 = 0xB4;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     line.x0 = 0xAA;
     line.y0 = 0x28;
     line.x1 = 0xBE;
     line.y1 = 0x28;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0xAA;
     line.y0 = 0x6E;
     line.x1 = 0xBE;
     line.y1 = 0x6E;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0xAA;
     line.y0 = 0xB4;
     line.x1 = 0xBE;
     line.y1 = 0xB4;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0xAA;
     line.y0 = 0x28;
     line.x1 = 0xAA;
     line.y1 = 0xB4;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     line.x0 = 0xBE;
     line.y0 = 0x28;
     line.x1 = 0xBE;
     line.y1 = 0xB4;
-    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuLinePair(&line, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     g->x0 = 0x82;
     g->y0 = 0x6E;
@@ -2284,7 +2284,7 @@ void updateAxisCalibration(void)
     g->r3 = 0x40;
     g->g3 = 0x37;
     g->b3 = 0;
-    OVL2_DD->f8 = emitMenuGouraudQuad(g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     g->x0 = 0x82;
     g->y0 = 0x6E;
@@ -2294,7 +2294,7 @@ void updateAxisCalibration(void)
     g->y2 = low + 0x6E;
     g->x3 = 0x96;
     g->y3 = low + 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudQuad(g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     g->x0 = 0xAA;
     g->y0 = 0x6E;
@@ -2304,7 +2304,7 @@ void updateAxisCalibration(void)
     g->y2 = -low + 0x6E;
     g->y3 = -low + 0x6E;
     g->x3 = 0xBE;
-    OVL2_DD->f8 = emitMenuGouraudQuad(g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     g->x0 = 0xAA;
     g->y0 = 0x6E;
@@ -2314,7 +2314,7 @@ void updateAxisCalibration(void)
     g->y2 = -high + 0x6E;
     g->y3 = -high + 0x6E;
     g->x3 = 0xBE;
-    OVL2_DD->f8 = emitMenuGouraudQuad(g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     axis = calibrationOffset(OVL2_CX->rawAxes[1]);
 
@@ -2324,7 +2324,7 @@ void updateAxisCalibration(void)
     g->y1 = axis + 0x64;
     g->x2 = 0x78;
     g->y2 = axis + 0x78;
-    OVL2_DD->f8 = emitMenuGouraudTriangle((Ovl2PolySrcG3 *)g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle((Ovl2PolySrcG3 *)g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 
     g->x0 = 0xBE;
     g->y0 = 0x6E - axis;
@@ -2332,7 +2332,7 @@ void updateAxisCalibration(void)
     g->y1 = 0x64 - axis;
     g->x2 = 0xC8;
     g->y2 = 0x78 - axis;
-    OVL2_DD->f8 = emitMenuGouraudTriangle((Ovl2PolySrcG3 *)g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle((Ovl2PolySrcG3 *)g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
 }
 
 #define G3_D9994 ((Ovl2PolySrcG3 *)g)
@@ -2375,7 +2375,7 @@ void updateFourAxisCalibration(void)
         g->y2 = sy + 0x6E;
         g->x3 = x;
         g->y3 = sy + 0x74;
-        OVL2_DD->f8 = emitMenuGouraudQuad(g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+        OVL2_DD->packetCursor = emitMenuGouraudQuad(g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     }
     {
         int sx, sy;
@@ -2392,7 +2392,7 @@ void updateFourAxisCalibration(void)
         g->y2 = sy + 0x6E;
         g->x3 = x;
         g->y3 = sy + 0x74;
-        OVL2_DD->f8 = emitMenuGouraudQuad(g, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+        OVL2_DD->packetCursor = emitMenuGouraudQuad(g, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     }
     for (i = 0; i < 4; i++) {
         v = ((short *)gameDisplayState)[i + 0x31];
@@ -2416,56 +2416,56 @@ void updateFourAxisCalibration(void)
     G3_D9994->y1 = OVL2_DD->axisLow[2] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisHigh[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
     G3_D9994->y1 = OVL2_DD->axisHigh[2] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisHigh[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
     G3_D9994->y1 = OVL2_DD->axisHigh[2] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisLow[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0x69;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0x69;
     G3_D9994->y1 = OVL2_DD->axisLow[2] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisLow[3] * 0x46 / 256 + 0x46;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
     G3_D9994->y1 = OVL2_DD->axisLow[0] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisHigh[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
     G3_D9994->y1 = OVL2_DD->axisHigh[0] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisHigh[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
     G3_D9994->y1 = OVL2_DD->axisHigh[0] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisLow[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     G3_D9994->x0 = 0xD7;
     G3_D9994->y0 = 0x6E;
     G3_D9994->x1 = 0xD7;
     G3_D9994->y1 = OVL2_DD->axisLow[0] * 0x8C / 256 + 0x28;
     G3_D9994->x2 = OVL2_DD->axisLow[1] * 0x46 / 256 + 0xB4;
     G3_D9994->y2 = 0x6E;
-    OVL2_DD->f8 = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuGouraudTriangle(G3_D9994, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     l.s.r = 0x80;
     l.s.g = 0x80;
     l.s.b = 0x80;
@@ -2479,7 +2479,7 @@ void updateFourAxisCalibration(void)
     l.s.y2 = 0xB4;
     l.s.x3 = 0x46;
     l.s.y3 = 0x6E;
-    OVL2_DD->f8 = emitMenuFourPointLinePair(&l.s, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuFourPointLinePair(&l.s, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     l.s.x0 = 0x69;
     l.s.y0 = 0xB4;
     l.s.x1 = 0x69;
@@ -2488,7 +2488,7 @@ void updateFourAxisCalibration(void)
     l.s.y2 = 0x6E;
     l.s.x3 = 0x8C;
     l.s.y3 = 0x6E;
-    OVL2_DD->f8 = emitMenuFourPointLinePair(&l.s, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuFourPointLinePair(&l.s, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     l.s.x0 = 0xD7;
     l.s.y0 = 0x28;
     l.s.x1 = 0xFA;
@@ -2497,7 +2497,7 @@ void updateFourAxisCalibration(void)
     l.s.y2 = 0xB4;
     l.s.x3 = 0xB4;
     l.s.y3 = 0x6E;
-    OVL2_DD->f8 = emitMenuFourPointLinePair(&l.s, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuFourPointLinePair(&l.s, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     l.s.x0 = 0xD7;
     l.s.y0 = 0xB4;
     l.s.x1 = 0xD7;
@@ -2506,7 +2506,7 @@ void updateFourAxisCalibration(void)
     l.s.y2 = 0x6E;
     l.s.x3 = 0xFA;
     l.s.y3 = 0x6E;
-    OVL2_DD->f8 = emitMenuFourPointLinePair(&l.s, OVL2_DD->f8, (u_long *)menuGraphics[2]);
+    OVL2_DD->packetCursor = emitMenuFourPointLinePair(&l.s, OVL2_DD->packetCursor, (u_long *)menuGraphics[2]);
     switch (OVL2_DD->calibrationStep) {
     case 0:
         if (OVL2_DD->axisLow[0] < 0x40 && OVL2_DD->axisLow[2] < 0x40)
@@ -2725,7 +2725,7 @@ void updatePanelSoundOptions(void)
     OVL2_SN->ts.x1 = 2;
     OVL2_SN->ts.y1 = 0x40;
     OVL2_SN->ts.abe = 0;
-    OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 2);
+    OVL2_DD->packetCursor = emitMenuTile(&OVL2_SN->ts, OVL2_DD->packetCursor, (u_long *)menuGraphics[2] + 2);
     OVL2_SN->ts.x0 = 0x38;
     OVL2_SN->ts.y0 = 0xC2;
     if (panelMenuState[0x100] == 1) {
@@ -2740,14 +2740,14 @@ void updatePanelSoundOptions(void)
     }
     OVL2_SN->ts.x1 = *vol1 * 0xDD / 0xFF;
     OVL2_SN->ts.y1 = 0x40;
-    OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 2);
+    OVL2_DD->packetCursor = emitMenuTile(&OVL2_SN->ts, OVL2_DD->packetCursor, (u_long *)menuGraphics[2] + 2);
 
     OVL2_SN->ts.x0 = *vol2 * 0xDD / 0xFF + 0x37;
     OVL2_SN->ts.y0 = 0x10C;
     OVL2_SN->ts.r = OVL2_SN->ts.g = OVL2_SN->ts.b = 0;
     OVL2_SN->ts.x1 = 2;
     OVL2_SN->ts.y1 = 0x40;
-    OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 2);
+    OVL2_DD->packetCursor = emitMenuTile(&OVL2_SN->ts, OVL2_DD->packetCursor, (u_long *)menuGraphics[2] + 2);
     OVL2_SN->ts.x0 = 0x38;
     OVL2_SN->ts.y0 = 0x10C;
     if (panelMenuState[0x100] == 2) {
@@ -2762,7 +2762,7 @@ void updatePanelSoundOptions(void)
     }
     OVL2_SN->ts.x1 = (u32)*vol2 * 0xDD / 0xFF;
     OVL2_SN->ts.y1 = 0x40;
-    OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 2);
+    OVL2_DD->packetCursor = emitMenuTile(&OVL2_SN->ts, OVL2_DD->packetCursor, (u_long *)menuGraphics[2] + 2);
 
     n = measureMenuCdLevel();
     n = n * 0xF / 0x7FFF;
@@ -2773,7 +2773,7 @@ void updatePanelSoundOptions(void)
     OVL2_SN->ts.r = 0xCF;
     OVL2_SN->ts.g = 0x8B;
     OVL2_SN->ts.b = 0x17;
-    OVL2_DD->f8 = emitMenuTile(&OVL2_SN->ts, OVL2_DD->f8, (u_long *)menuGraphics[2] + 1);
+    OVL2_DD->packetCursor = emitMenuTile(&OVL2_SN->ts, OVL2_DD->packetCursor, (u_long *)menuGraphics[2] + 1);
 
     if (PAD_REP & 2) {
         if (panelMenuState[0x100] < 2)
@@ -2916,7 +2916,7 @@ void drawColorRamps(void)
     OVL2_DD->gradient.r3 = 0xFF;
     OVL2_DD->gradient.g3 = 0;
     OVL2_DD->gradient.b3 = 0;
-    OVL2_DD->f8 = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(menuGraphics[2] + 4));
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->packetCursor, (u_long *)(menuGraphics[2] + 4));
 
     OVL2_DD->gradient.x0 = 0x48;
     OVL2_DD->gradient.y0 = 0x98;
@@ -2932,7 +2932,7 @@ void drawColorRamps(void)
     OVL2_DD->gradient.r3 = 0;
     OVL2_DD->gradient.g3 = 0xFF;
     OVL2_DD->gradient.b3 = 0;
-    OVL2_DD->f8 = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(menuGraphics[2] + 4));
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->packetCursor, (u_long *)(menuGraphics[2] + 4));
 
     OVL2_DD->gradient.x0 = 0x53;
     OVL2_DD->gradient.y0 = 0x98;
@@ -2948,7 +2948,7 @@ void drawColorRamps(void)
     OVL2_DD->gradient.r3 = 0;
     OVL2_DD->gradient.g3 = 0;
     OVL2_DD->gradient.b3 = 0xFF;
-    OVL2_DD->f8 = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(menuGraphics[2] + 4));
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->packetCursor, (u_long *)(menuGraphics[2] + 4));
 
     OVL2_DD->gradient.x0 = 0x63;
     OVL2_DD->gradient.y0 = 0x98;
@@ -2964,7 +2964,7 @@ void drawColorRamps(void)
     OVL2_DD->gradient.r3 = 0xFF;
     OVL2_DD->gradient.g3 = 0xFF;
     OVL2_DD->gradient.b3 = 0xFF;
-    OVL2_DD->f8 = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->f8, (u_long *)(menuGraphics[2] + 4));
+    OVL2_DD->packetCursor = emitMenuGouraudQuad(&OVL2_DD->gradient, OVL2_DD->packetCursor, (u_long *)(menuGraphics[2] + 4));
 }
 
 /* PROTO: integer result for retail branch scheduling. Callers must ignore fallthrough. */
@@ -3153,13 +3153,13 @@ void stepOptionMenu(void)
     Ovl2Dd *p;
     int r;
 
-    r = optionMenuSteps[OVL2_DD->f140](OVL2_DD->options);
+    r = optionMenuSteps[OVL2_DD->optionMenuStep](OVL2_DD->options);
     if (r == 1)
-        OVL2_DD->f140++;
+        OVL2_DD->optionMenuStep++;
     if (r == 2) {
         p = OVL2_DD;
         p->optionsDone = 1;
-        p->f140 = 0;
+        p->optionMenuStep = 0;
         setMenuRamp(1, 1, 0, 30);
         setActiveDrawSlotMask(2, 0x1000);
     }
@@ -3751,15 +3751,15 @@ int initPanelMenu(void)
     }
     {
         OVL2_GS->f270 = 0;
-        ((Ovl2Dd *)panelMenuState)->fC = 0;
+        ((Ovl2Dd *)panelMenuState)->controlPage = 0;
         panelMenuState[0] = 0;
         panelMenuState[1] = 0;
         panelMenuState[4] = 0;
         panelMenuState[5] = 0;
         panelMenuState[6] = 0;
         panelMenuState[2] = 0;
-        ((Ovl2Dd *)panelMenuState)->f140 = 0;
-        ((Ovl2Dd *)panelMenuState)->f10 = 0;
+        ((Ovl2Dd *)panelMenuState)->optionMenuStep = 0;
+        ((Ovl2Dd *)panelMenuState)->bindingEditorActive = 0;
         panelMenuState[0x1C] = 0;
         panelMenuState[0x1D] = 0;
         panelMenuState[0x1E] = 0;
@@ -3776,10 +3776,10 @@ int initPanelMenu(void)
         ((Ovl2Dd *)panelMenuState)->lines[0] = panelLines0;
         ((Ovl2Dd *)panelMenuState)->lines[1] = panelLines1;
         ((Ovl2Dd *)panelMenuState)->lines[2] = panelLines2;
-        ((Ovl2Dd *)panelMenuState)->fE4 = 0;
+        ((Ovl2Dd *)panelMenuState)->pageReloadPending = 0;
         ((Ovl2Dd *)panelMenuState)->lines[3] = panelLines3;
-        if (((Ovl2Dd *)panelMenuState)->fC < 4) {
-            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)panelMenuState)->fC]);
+        if (((Ovl2Dd *)panelMenuState)->controlPage < 4) {
+            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)panelMenuState)->controlPage]);
         }
         resetControlMenuPage0();
         resetControlMenuPage1();
@@ -3802,7 +3802,7 @@ extern void (*panelLoadSteps[])(void);
 
 void updatePanelMenu(void)
 {
-    ((Ovl2Dd *)panelMenuState)->f8 = (void *)OVL2_GS->packetCursor;
+    ((Ovl2Dd *)panelMenuState)->packetCursor = (void *)OVL2_GS->packetCursor;
     ((MenuModeDispatch const *)menuModeBanks[panelMenuState[0]])[panelMenuState[1]](panelMenuState);
     if (panelMenuState[2] == 1) {
         OVL2_GS->menuBank = 0;
@@ -3812,7 +3812,7 @@ void updatePanelMenu(void)
         setResidentArenaCursor((int)panelMenuState);
     }
     panelLoadSteps[OVL2_GS->loadStep]();
-    OVL2_GS->packetCursor = (int)((Ovl2Dd *)panelMenuState)->f8;
+    OVL2_GS->packetCursor = (int)((Ovl2Dd *)panelMenuState)->packetCursor;
 }
 
 void startPanelMenuReload(void)
@@ -3832,12 +3832,12 @@ void reloadPanelMenuForRecordConfirm(void)
     if (OVL2_GS->loadStep == 3) {
         panelMenuState[0] = 9;
         panelMenuState[1] = 0;
-        ((Ovl2Dd *)panelMenuState)->fC = 0;
+        ((Ovl2Dd *)panelMenuState)->controlPage = 0;
         panelMenuState[4] = 0;
         panelMenuState[5] = 0;
         panelMenuState[6] = 0;
         panelMenuState[2] = 0;
-        ((Ovl2Dd *)panelMenuState)->f10 = 0;
+        ((Ovl2Dd *)panelMenuState)->bindingEditorActive = 0;
         panelMenuState[0x1C] = 0;
         panelMenuState[0x1D] = 0;
         panelMenuState[0x1E] = 0;
@@ -3854,10 +3854,10 @@ void reloadPanelMenuForRecordConfirm(void)
         ((Ovl2Dd *)panelMenuState)->lines[0] = panelLines0;
         ((Ovl2Dd *)panelMenuState)->lines[1] = panelLines1;
         ((Ovl2Dd *)panelMenuState)->lines[2] = panelLines2;
-        ((Ovl2Dd *)panelMenuState)->fE4 = 0;
+        ((Ovl2Dd *)panelMenuState)->pageReloadPending = 0;
         ((Ovl2Dd *)panelMenuState)->lines[3] = panelLines3;
-        if (((Ovl2Dd *)panelMenuState)->fC < 4) {
-            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)panelMenuState)->fC]);
+        if (((Ovl2Dd *)panelMenuState)->controlPage < 4) {
+            uploadMenuTim(((int *)menuGraphics[0x1BC / 4])[((Ovl2Dd *)panelMenuState)->controlPage]);
         }
         resetControlMenuPage0();
         resetControlMenuPage1();

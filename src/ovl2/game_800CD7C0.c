@@ -1001,21 +1001,21 @@ void uploadPictureMenuPage(int pg)
 {
     int i, n, q;
 
-    q = pictureMenuState->fB8 / 4;
+    q = pictureMenuState->pictureCount / 4;
     n = 4;
     if (pg >= q) {
-        n = pictureMenuState->fB8 - q * 4;
+        n = pictureMenuState->pictureCount - q * 4;
     }
 
     for (i = 0; i < n; i++) {
-        uploadMenuTimAt(OVL2_GS->f1D4[pictureMenuState->f4[i + pg * 4] - 26], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
-        uploadMenuTimAt(OVL2_GS->f1D8[menuIconEntries[pictureMenuState->f4[i + pg * 4]].icon], 0x3E0, i * 0x12 + 0x154, 0x180, 6);
+        uploadMenuTimAt(OVL2_GS->f1D4[pictureMenuState->pictureIds[i + pg * 4] - 26], 0x3C0, i * 0x12 + 0x154, 0x180, 6);
+        uploadMenuTimAt(OVL2_GS->f1D8[menuIconEntries[pictureMenuState->pictureIds[i + pg * 4]].icon], 0x3E0, i * 0x12 + 0x154, 0x180, 6);
     }
 }
 
 void uploadPictureMenuSelection(int pg)
 {
-    uploadMenuTimAt(OVL2_GS->f1DC[menuIconEntries[pictureMenuState->f4[pg + pictureMenuState->f2 * 4]].icon], 0x3C0, 0x100, 0x300, 1);
+    uploadMenuTimAt(OVL2_GS->f1DC[menuIconEntries[pictureMenuState->pictureIds[pg + pictureMenuState->pageIndex * 4]].icon], 0x3C0, 0x100, 0x300, 1);
 }
 
 int initPictureMenu(void)
@@ -1032,27 +1032,27 @@ int initPictureMenu(void)
     OVL2_GS->loadStep = 0;
     pictureMenuState->f0 = 0;
     pictureMenuState->f1 = 0;
-    pictureMenuState->f3 = 0;
-    pictureMenuState->f2 = 0;
+    pictureMenuState->selectedRow = 0;
+    pictureMenuState->pageIndex = 0;
     OVL2_GS->menuPhase = 1;
     OVL2_DC0->selection->f5 = 1;
     resetDrawSlotOffset(0, 3);
     setActiveDrawSlotMask(0, 0xB);
-    pictureMenuState->fB8 = 0;
+    pictureMenuState->pictureCount = 0;
     for (i = 0x1A; i < 0xAF; i++) {
         if ((gameDisplayState + i)[0xD98] != 0) {
-            pictureMenuState->f4[pictureMenuState->fB8] = i;
-            pictureMenuState->fB8++;
+            pictureMenuState->pictureIds[pictureMenuState->pictureCount] = i;
+            pictureMenuState->pictureCount++;
         }
     }
-    uploadPictureMenuPage(pictureMenuState->f2);
-    uploadPictureMenuSelection(pictureMenuState->f3);
+    uploadPictureMenuPage(pictureMenuState->pageIndex);
+    uploadPictureMenuSelection(pictureMenuState->selectedRow);
     OVL2_DC0->selection->f32 = 1;
     OVL2_DC0->selection->f33 = 0;
     OVL2_DC0->selection->f34 = 0;
     for (i = 0; i < 4; i++) {
-        if (i < pictureMenuState->fB8) {
-            *(i + OVL2_DC0->selection->f35) = c[pictureMenuState->f4[i]];
+        if (i < pictureMenuState->pictureCount) {
+            *(i + OVL2_DC0->selection->f35) = c[pictureMenuState->pictureIds[i]];
             *(i + OVL2_DC0->selection->listRowKinds) = 2;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
@@ -1074,9 +1074,9 @@ void updatePictureMenuSelection(void)
     setActiveDrawSlotMask(0, 0xB);
     if (pageArrowFrames == 0) {
         flags = 0;
-        if (pictureMenuState->f2 < (pictureMenuState->fB8 - 1) / 4)
+        if (pictureMenuState->pageIndex < (pictureMenuState->pictureCount - 1) / 4)
             flags = 2;
-        if (pictureMenuState->f2 != 0)
+        if (pictureMenuState->pageIndex != 0)
             flags |= 1;
         setDrawSelectionByte(0x31, flags);
         OVL2_DC0->selection->f33 = 0;
@@ -1084,53 +1084,53 @@ void updatePictureMenuSelection(void)
         pageArrowFrames--;
     }
     if (OVL2_CX->pressedOrRepeat & 2) {
-        if (pictureMenuState->f3 + (pictureMenuState->f2 << 2) < pictureMenuState->fB8 - 1) {
-            if (pictureMenuState->f3 < 3) {
-                pictureMenuState->f3++;
+        if (pictureMenuState->selectedRow + (pictureMenuState->pageIndex << 2) < pictureMenuState->pictureCount - 1) {
+            if (pictureMenuState->selectedRow < 3) {
+                pictureMenuState->selectedRow++;
                 playGameSample(0x3D);
             } else {
-                pictureMenuState->f3 = 0;
-                pictureMenuState->f2++;
-                uploadPictureMenuPage(pictureMenuState->f2);
+                pictureMenuState->selectedRow = 0;
+                pictureMenuState->pageIndex++;
+                uploadPictureMenuPage(pictureMenuState->pageIndex);
                 OVL2_DC0->selection->f33 = 2;
                 pageArrowFrames = 0xC;
                 playGameSample(0x3D);
             }
-            uploadPictureMenuSelection(pictureMenuState->f3);
+            uploadPictureMenuSelection(pictureMenuState->selectedRow);
         }
     }
     if (OVL2_CX->pressedOrRepeat & 1) {
-        if (pictureMenuState->f3 != 0) {
-            pictureMenuState->f3--;
+        if (pictureMenuState->selectedRow != 0) {
+            pictureMenuState->selectedRow--;
             playGameSample(0x3D);
-            uploadPictureMenuSelection(pictureMenuState->f3);
-        } else if (pictureMenuState->f2 != 0) {
-            pictureMenuState->f3 = 3;
-            pictureMenuState->f2--;
-            uploadPictureMenuPage(pictureMenuState->f2);
+            uploadPictureMenuSelection(pictureMenuState->selectedRow);
+        } else if (pictureMenuState->pageIndex != 0) {
+            pictureMenuState->selectedRow = 3;
+            pictureMenuState->pageIndex--;
+            uploadPictureMenuPage(pictureMenuState->pageIndex);
             OVL2_DC0->selection->f33 = 1;
             pageArrowFrames = 0xC;
             playGameSample(0x3D);
-            uploadPictureMenuSelection(pictureMenuState->f3);
+            uploadPictureMenuSelection(pictureMenuState->selectedRow);
         }
     }
     if (OVL2_CX->pressedOrRepeat & 0x200) {
-        if (pictureMenuState->f2 < (pictureMenuState->fB8 - 1) / 4) {
-            pictureMenuState->f2++;
-            if ((pictureMenuState->f2 << 2) + pictureMenuState->f3 >= pictureMenuState->fB8)
-                pictureMenuState->f3 = (pictureMenuState->fB8 - 1) % 4;
-            uploadPictureMenuPage(pictureMenuState->f2);
-            uploadPictureMenuSelection(pictureMenuState->f3);
+        if (pictureMenuState->pageIndex < (pictureMenuState->pictureCount - 1) / 4) {
+            pictureMenuState->pageIndex++;
+            if ((pictureMenuState->pageIndex << 2) + pictureMenuState->selectedRow >= pictureMenuState->pictureCount)
+                pictureMenuState->selectedRow = (pictureMenuState->pictureCount - 1) % 4;
+            uploadPictureMenuPage(pictureMenuState->pageIndex);
+            uploadPictureMenuSelection(pictureMenuState->selectedRow);
             playGameSample(0x3D);
             OVL2_DC0->selection->f33 = 2;
             pageArrowFrames = 0xC;
         }
     }
     if (OVL2_CX->pressedOrRepeat & 0x100) {
-        if (pictureMenuState->f2 != 0) {
-            pictureMenuState->f2--;
-            uploadPictureMenuPage(pictureMenuState->f2);
-            uploadPictureMenuSelection(pictureMenuState->f3);
+        if (pictureMenuState->pageIndex != 0) {
+            pictureMenuState->pageIndex--;
+            uploadPictureMenuPage(pictureMenuState->pageIndex);
+            uploadPictureMenuSelection(pictureMenuState->selectedRow);
             playGameSample(0x3D);
             OVL2_DC0->selection->f33 = 1;
             pageArrowFrames = 0xC;
@@ -1145,7 +1145,7 @@ void updatePictureMenuSelection(void)
             setMenuRamp(5, 0, 0, 0);
             setDrawSelectionByte(0x30, 1);
             OVL2_GS->menuStep = 0;
-            OVL2_GS->f124 = pictureMenuState->f4[pictureMenuState->f3 + (pictureMenuState->f2 << 2)];
+            OVL2_GS->f124 = pictureMenuState->pictureIds[pictureMenuState->selectedRow + (pictureMenuState->pageIndex << 2)];
             OVL2_GS->menuPhase = 4;
         }
     }
@@ -1156,10 +1156,10 @@ void updatePictureMenuSelection(void)
         }
     }
     seen = (char *)OVL2_CX + 0xD98;
-    OVL2_DC0->selection->f34 = pictureMenuState->f3;
+    OVL2_DC0->selection->f34 = pictureMenuState->selectedRow;
     for (i = 0; i < 4; i++) {
-        if (i + (pictureMenuState->f2 << 2) < pictureMenuState->fB8) {
-            *(i + OVL2_DC0->selection->f35) = seen[pictureMenuState->f4[i + (pictureMenuState->f2 << 2)]];
+        if (i + (pictureMenuState->pageIndex << 2) < pictureMenuState->pictureCount) {
+            *(i + OVL2_DC0->selection->f35) = seen[pictureMenuState->pictureIds[i + (pictureMenuState->pageIndex << 2)]];
             *(i + OVL2_DC0->selection->listRowKinds) = 2;
         } else {
             *(i + OVL2_DC0->selection->f35) = 0;
@@ -1193,9 +1193,9 @@ void reloadPictureMenu(void)
     if (OVL2_GS->loadStep == 3) {
         OVL2_DC0->selection->f32 = 1;
         OVL2_DC0->selection->f33 = 0;
-        OVL2_DC0->selection->f34 = pictureMenuState->f3;
-        uploadPictureMenuPage(pictureMenuState->f2);
-        uploadPictureMenuSelection(pictureMenuState->f3);
+        OVL2_DC0->selection->f34 = pictureMenuState->selectedRow;
+        uploadPictureMenuPage(pictureMenuState->pageIndex);
+        uploadPictureMenuSelection(pictureMenuState->selectedRow);
         OVL2_GS->menuPhase = 1;
         setActiveDrawSlotMask(0, 0xB);
         setMenuRamp(1, 1, 0, 0x78);

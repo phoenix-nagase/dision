@@ -818,10 +818,10 @@ int stepStatPanelPreviewLoad(int a)
     }
     if (OVL2_GS->loadStep != 3) {
         if (OVL2_GS->loadStep == 0) {
-            *(Ovl2Blk24 *)OVL2_MN->f124 = *(Ovl2Blk24 *)OVL2_MN->f8;
-            OVL2_MN->f120 = 1;
+            *(Ovl2Blk24 *)OVL2_MN->statsCopy = *(Ovl2Blk24 *)OVL2_MN->shownStats;
+            OVL2_MN->statsCopyPendingUse = 1;
         }
-        OVL2_MN->f8 = (int)OVL2_MN + 0x124;
+        OVL2_MN->shownStats = (int)OVL2_MN + 0x124;
         menuLoadSteps[OVL2_GS->loadStep](1);
         return 0;
     }
@@ -829,19 +829,19 @@ int stepStatPanelPreviewLoad(int a)
     s = getStageEntryResourceIndex(OVL2_CX->missionSlot, OVL2_GS->fC0, OVL2_GS->f80);
     e = (int *)relocateOffsetList(((s32 **)OVL2_GS->fF4)[s]);
     uploadMenuTimsAndPreparePaletteFade(e[0], OVL2_GS->paletteTo, OVL2_GS->paletteFrom);
-    func_800AFD08(e[1], OVL2_MN->f4);
-    stageScene->nearModels[8] = OVL2_MN->f4;
+    func_800AFD08(e[1], OVL2_MN->previewBuffer);
+    stageScene->nearModels[8] = OVL2_MN->previewBuffer;
     relocateOffsets(stageScene->nearModels[8], (int *)(stageScene->nearModels[8] + 4), 6);
     sceneObjectSlots[0]->flags = 0;
     sceneObjectSlots[2]->flags |= 0x1C000;
     setMenuRamp(2, 1, 0, 0x19);
     setMenuRamp(8, 1, 0, 0x19);
-    if (OVL2_MN->f120 != 0) {
-        OVL2_MN->f8 = OVL2_MN->fC = (int)OVL2_MN + 0x124;
-        OVL2_MN->f120 = 0;
+    if (OVL2_MN->statsCopyPendingUse != 0) {
+        OVL2_MN->shownStats = OVL2_MN->previousStats = (int)OVL2_MN + 0x124;
+        OVL2_MN->statsCopyPendingUse = 0;
     } else
-        OVL2_MN->fC = OVL2_MN->f8;
-    OVL2_MN->f8 = OVL2_GS->fB8 + (s * 3 << 3);
+        OVL2_MN->previousStats = OVL2_MN->shownStats;
+    OVL2_MN->shownStats = OVL2_GS->fB8 + (s * 3 << 3);
     return 1;
 }
 
@@ -899,11 +899,11 @@ extern DVECTOR statChartAxes[6];
 /* A status record the menu block points to at 8 (shown) and 0xC (previous). */
 typedef struct {
     u8 f0;
-    u8 f1, f2, f3, f4, f5;
-    s16 f6, f8, fA;
-    int fC;
-    s16 f10;
-    u8 f12, f13, f14;
+    u8 topRating, upperLeftRating, lowerRightRating, upperRightRating, lowerLeftRating;
+    s16 secondRowHundredths, firstRowHundredths, thirdRowHundredths;
+    int fourthRowValue;
+    s16 fifthRowValue;
+    u8 selection5Base, selection6Value, f14;
 } Ovl2Stat;
 
 #define OT_F7EA4 ((u_long *)OVL2_GS->activeOrderingTable)
@@ -937,41 +937,41 @@ int drawStatChart(int p)
     int d;
     int r;
 
-    if (OVL2_MN->f10 == 0)
+    if (OVL2_MN->chartFlags == 0)
         return p;
-    a = (Ovl2Stat *)OVL2_MN->f8;
-    b = (Ovl2Stat *)OVL2_MN->fC;
+    a = (Ovl2Stat *)OVL2_MN->shownStats;
+    b = (Ovl2Stat *)OVL2_MN->previousStats;
     off = getMenuRampValue(6);
     if (off > 20)
         off = 20;
     off = (20 - off) * (20 - off) * 325 / 400;
     if (getMenuRampState(2) == 1) {
         cur.f0 = a->f0;
-        cur.f12 = a->f12;
-        cur.f13 = a->f13;
+        cur.selection5Base = a->selection5Base;
+        cur.selection6Value = a->selection6Value;
         cur.f14 = a->f14;
         t = getMenuRampValue(2);
-        v1 = b->f1 * 25 + (a->f1 - b->f1) * t;
-        v2 = b->f2 * 25 + (a->f2 - b->f2) * t;
-        v3 = b->f3 * 25 + (a->f3 - b->f3) * t;
-        v4 = b->f4 * 25 + (a->f4 - b->f4) * t;
-        v5 = b->f5 * 25 + (a->f5 - b->f5) * t;
-        h6 = b->f6 + (a->f6 - b->f6) * t / 25;
-        h8 = b->f8 + (a->f8 - b->f8) * t / 25;
-        hA = b->fA + (a->fA - b->fA) * t / 25;
-        wC = b->fC + (a->fC - b->fC) * t / 25;
-        h10 = b->f10 + (a->f10 - b->f10) * t / 25;
+        v1 = b->topRating * 25 + (a->topRating - b->topRating) * t;
+        v2 = b->upperLeftRating * 25 + (a->upperLeftRating - b->upperLeftRating) * t;
+        v3 = b->lowerRightRating * 25 + (a->lowerRightRating - b->lowerRightRating) * t;
+        v4 = b->upperRightRating * 25 + (a->upperRightRating - b->upperRightRating) * t;
+        v5 = b->lowerLeftRating * 25 + (a->lowerLeftRating - b->lowerLeftRating) * t;
+        h6 = b->secondRowHundredths + (a->secondRowHundredths - b->secondRowHundredths) * t / 25;
+        h8 = b->firstRowHundredths + (a->firstRowHundredths - b->firstRowHundredths) * t / 25;
+        hA = b->thirdRowHundredths + (a->thirdRowHundredths - b->thirdRowHundredths) * t / 25;
+        wC = b->fourthRowValue + (a->fourthRowValue - b->fourthRowValue) * t / 25;
+        h10 = b->fifthRowValue + (a->fifthRowValue - b->fifthRowValue) * t / 25;
     } else {
-        h6 = a->f6;
-        h8 = a->f8;
-        hA = a->fA;
-        wC = a->fC;
-        h10 = a->f10;
-        v1 = a->f1 * 25;
-        v2 = a->f2 * 25;
-        v3 = a->f3 * 25;
-        v4 = a->f4 * 25;
-        v5 = a->f5 * 25;
+        h6 = a->secondRowHundredths;
+        h8 = a->firstRowHundredths;
+        hA = a->thirdRowHundredths;
+        wC = a->fourthRowValue;
+        h10 = a->fifthRowValue;
+        v1 = a->topRating * 25;
+        v2 = a->upperLeftRating * 25;
+        v3 = a->lowerRightRating * 25;
+        v4 = a->upperRightRating * 25;
+        v5 = a->lowerLeftRating * 25;
     }
     pts[0].vx = statChartAxes[0].vx + 0xEC;
     pts[0].vy = statChartAxes[0].vy + 0x134;
@@ -999,7 +999,7 @@ int drawStatChart(int p)
         l->y1 = statChartAxes[(i + 1) % 5 + 1].vy + 0x134;
         p = (int)emitMenuLinePair(l, (LINE_F2 *)p, OT_F7EA4);
     }
-    if (OVL2_MN->f10 & 2) {
+    if (OVL2_MN->chartFlags & 2) {
         g = &tri;
         g->r0 = 0xCF;
         g->g0 = 0x8B;
@@ -1017,7 +1017,7 @@ int drawStatChart(int p)
         TRI_F7EA4(3, 4);
         TRI_F7EA4(4, 1);
     }
-    if (OVL2_MN->f10 & 1) {
+    if (OVL2_MN->chartFlags & 1) {
         d = getMenuRampValue(1);
         off = (25 - d) * (25 - d) * -325 / 625;
         selectOverlayFont(7);
@@ -1046,9 +1046,9 @@ int drawStatChart(int p)
         printOverlayQuadText("%5d\n", h10);
     }
     r = getDrawSelectionByte(1);
-    setDrawSelectionByte(6, a->f13);
+    setDrawSelectionByte(6, a->selection6Value);
     setDrawSelectionByte(1, 1);
-    setDrawSelectionByte(5, a->f12 + r * 3);
+    setDrawSelectionByte(5, a->selection5Base + r * 3);
     return p;
 }
 
@@ -1635,26 +1635,26 @@ extern int countStageOptions(int, unsigned int, int);
 void finishStatPanelBrowseTransition(void)
 {
     setDrawSelectionByte(1, 0);
-    if (OVL2_MN->f2 == 1) {
+    if (OVL2_MN->transitionChoice == 1) {
         setDrawSelectionByte(4, 1);
     } else {
         setDrawSelectionByte(4, 0);
     }
     if (getMenuRampState(6) == 0) {
-        if (OVL2_MN->f2 == 1) {
+        if (OVL2_MN->transitionChoice == 1) {
             setMenuRamp(8, 1, 0, 0x19);
             resetDrawSlotOffset(0, 0xB);
             setActiveDrawSlotMask(0, 0x7A01);
             playGameSample(0x5A);
-            OVL2_MN->f0 = 3;
-            OVL2_MN->f10 &= ~2;
+            OVL2_MN->panelStep = 3;
+            OVL2_MN->chartFlags &= ~2;
             OVL2_CX->stageEntryId = getStageEntryId(OVL2_CX->missionSlot, OVL2_GS->fC0);
             PICK->shownA = PICK->wantA = defaultStageOption(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0);
             PICK->shownB = PICK->wantB = defaultStageOption(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 1);
             PICK->countA = countStageOptions(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0);
             PICK->countB = countStageOptions(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 1);
         }
-        if (OVL2_MN->f2 == 2) {
+        if (OVL2_MN->transitionChoice == 2) {
             requestStreamReset(0, 0);
             if (mapTracks[OVL2_CX->missionSlot].id != -1 && !(OVL2_CX->menuModeFlags & 0x10)) {
                 initDrawSlotMotion(0, 5);
@@ -1679,7 +1679,7 @@ void finishStatPanelBrowseTransition(void)
             OVL2_GS->f140 = playGameSample(0x61);
             OVL2_GS->menuStep = 0;
             setMenuRamp(1, 1, 0, 0x28);
-            OVL2_MN->f10 = 0;
+            OVL2_MN->chartFlags = 0;
             setResidentArenaCursor((int)menuPicker);
             stageScene->packetBuffers[1] = 0;
             stageScene->packetBuffers[0] = 0;
@@ -1697,8 +1697,8 @@ void waitForLoadoutCards(void)
     setDrawSelectionByte(1, 1);
     setDrawSelectionByte(4, 0);
     if (getMenuRampState(8) == 2) {
-        OVL2_MN->f0 = 4;
-        OVL2_MN->f2 = 0;
+        OVL2_MN->panelStep = 4;
+        OVL2_MN->transitionChoice = 0;
     }
     if (OVL2_CX->menuModeFlags & 0x10)
         drawStatPanelLines();
@@ -1740,13 +1740,13 @@ void finishLoadoutTransition(void)
 {
     int n;
 
-    if (OVL2_MN->f2 == 2)
+    if (OVL2_MN->transitionChoice == 2)
         setDrawSelectionByte(4, 0);
     else
         setDrawSelectionByte(4, 1);
     if (getMenuRampState(8) == 0) {
-        if (OVL2_MN->f2 == 1) {
-            OVL2_MN->f10 = 0;
+        if (OVL2_MN->transitionChoice == 1) {
+            OVL2_MN->chartFlags = 0;
             OVL2_GS->viewerBank = 3;
             OVL2_GS->menuStep = 0;
             commitStatPanelLoadout();
@@ -1754,7 +1754,7 @@ void finishLoadoutTransition(void)
             updateMenuStream(3, 0);
             playGameSample(0x5A);
         }
-        if (OVL2_MN->f2 == 2) {
+        if (OVL2_MN->transitionChoice == 2) {
             if (!(OVL2_CX->menuModeFlags & 0x10)) {
                 setMenuRamp(3, 1, 0, 0x19);
                 setMenuRamp(5, 1, 0, 0x19);
@@ -1765,8 +1765,8 @@ void finishLoadoutTransition(void)
             setMenuRamp(n, 1, 0, 0x19);
             setActiveDrawSlotMask(0, 0x7701);
             playGameSample(0x5A);
-            OVL2_MN->f0 = 0;
-            OVL2_MN->f10 |= 2;
+            OVL2_MN->panelStep = 0;
+            OVL2_MN->chartFlags |= 2;
         }
     } else
         emitScenePaletteFade(getMenuRampValue(8));
@@ -1803,10 +1803,10 @@ void initStatPanel(void)
     OVL2_GS->unlockMask = mask;
     requestStreamReset(0, 0);
     menuPicker = (long *)allocResidentBytes(0x13C);
-    OVL2_MN->f4 = (int)allocResidentBytes(0x4000);
-    OVL2_MN->f0 = 0;
-    OVL2_MN->f2 = 0;
-    OVL2_MN->f120 = 0;
+    OVL2_MN->previewBuffer = (int)allocResidentBytes(0x4000);
+    OVL2_MN->panelStep = 0;
+    OVL2_MN->transitionChoice = 0;
+    OVL2_MN->statsCopyPendingUse = 0;
     OVL2_GS->fC0 = 0;
     if (OVL2_CX->menuModeFlags & 0x10) {
         if (mask & 4)
@@ -1849,8 +1849,8 @@ void initStatPanel(void)
     }
     allocateOverlaySceneBuffers();
     initOverlaySceneCamera();
-    OVL2_MN->fC = (int)&initialPanelStats;
-    OVL2_MN->f8 = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
+    OVL2_MN->previousStats = (int)&initialPanelStats;
+    OVL2_MN->shownStats = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
     *((u8 *)menuPicker + 0x118) = 0;
     if (~OVL2_CX->menuModeFlags & 0x10)
         setMenuStreamRequestTable(statPanelRequest);
@@ -1887,7 +1887,7 @@ void initStatPanel(void)
     sceneObjectSlots[2]->rotation.vz = 0x1000;
     LoadImage(&OVL2_GS->paletteRect, (u_long *)OVL2_GS->paletteFrom);
     DrawSync(0);
-    OVL2_MN->f10 = 3;
+    OVL2_MN->chartFlags = 3;
     initLoadoutCardSprites();
     stepStatPanelPreviewLoad(0);
     if (OVL2_CX->menuModeFlags & 0x10) {

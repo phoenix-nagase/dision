@@ -482,15 +482,15 @@ s32 stepSiteLaunch(Unk800BCE4C *player, PlayerFlightState *st, AxisFilter *filte
         if (flightTargetMode == 0)
             height = -0x33E000;
         launchSpeed = 0x10000;
-        yaw = site->f10.vy;
+        yaw = site->rotation.vy;
         index = yaw & 0x3FFF;
         sinYaw = (short)angleSinTable[index] >> 2;
         cosYaw = (short)angleSinTable[index + 0x1000] >> 2;
         px = sinYaw * (distance >> 12);
         pz = cosYaw * (distance >> 12);
-        px += site->f0.vx;
-        height += site->f0.vy;
-        pz += site->f0.vz;
+        px += site->position.vx;
+        height += site->position.vy;
+        pz += site->position.vz;
         player->position.vx = px;
         player->position.vy = height;
         player->position.vz = pz;
@@ -781,33 +781,33 @@ void placePlayerAtTakeoffSite(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
     s32 v[3];
     s32 w[3];
 
-    a1->f48 = 0;
+    a1->speed = 0;
     v[0] = a2[0];
     v[1] = a2[1] - 0x64000;
     v[2] = a2[2];
     w[0] = a2[0];
     w[1] = a2[1] + 0x64000;
     w[2] = a2[2];
-    if (castTerrainAtStart(v, w, &a1->f1C, 0x1F800000) <= 0x7FFFFFFE) {
+    if (castTerrainAtStart(v, w, &a1->contactX, 0x1F800000) <= 0x7FFFFFFE) {
         t = hitNormal;
-        a1->f14 = t[0];
-        a1->f16 = t[1];
-        a1->f18 = t[2];
-        a1->f2C = hitSurface;
+        a1->normalX = t[0];
+        a1->normalY = t[1];
+        a1->normalZ = t[2];
+        a1->surface = hitSurface;
     } else {
-        a1->f1C = a2[0];
-        a1->f20 = a2[1];
-        a1->f24 = a2[2];
+        a1->contactX = a2[0];
+        a1->contactY = a2[1];
+        a1->contactZ = a2[2];
     }
-    a0->fC = a1->f20 - 0x42000;
-    a0->f8 = a1->f1C;
-    a0->f10 = a1->f24;
+    a0->fC = a1->contactY - 0x42000;
+    a0->f8 = a1->contactX;
+    a0->f10 = a1->contactZ;
     a0->f18 = 0;
     a0->f1A = ((u16 *)a2)[9];
     a0->f1C = 0;
-    a1->f40 = a0->f18;
-    a1->f42 = a0->f1A;
-    a1->f44 = a0->f1C;
+    a1->referencePitch = a0->f18;
+    a1->referenceYaw = a0->f1A;
+    a1->referenceRoll = a0->f1C;
     updateRelativeAimAngles(a0, a1);
 }
 
@@ -1148,7 +1148,7 @@ s32 classifySitePose(CamPose *pose, Unk800B3B94 *site)
         return 0;
     if (z > site->allowed.z + site->allowed.depth)
         return 0;
-    if (y > site->f0.vy)
+    if (y > site->position.vy)
         return 0;
     if (x < site->preferred.x)
         result = 2;
@@ -1159,7 +1159,7 @@ s32 classifySitePose(CamPose *pose, Unk800B3B94 *site)
     if (z > site->preferred.z + site->preferred.depth)
         result = 2;
     y = pose->rot.vy;
-    heading = site->f10.vy;
+    heading = site->rotation.vy;
     /* Both thresholds are positive in the original. */
     if (heading - y < 0x2000)
         y -= 0x4000;
@@ -1319,12 +1319,12 @@ void setSiteApproachControl(s32 arg0, s32 arg1)
         playerFlightState->controlFlags |= 0x200;
         playerFlightState->controlFlags &= ~0x40;
     }
-    playerChaseView->pose.position.vx = selectedTargetSite->f0.vx;
-    playerChaseView->pose.position.vy = selectedTargetSite->f0.vy;
-    playerChaseView->pose.position.vz = selectedTargetSite->f0.vz;
-    playerChaseView->pose.rotation.vx = selectedTargetSite->f10.vx;
-    playerChaseView->pose.rotation.vy = selectedTargetSite->f10.vy;
-    playerChaseView->pose.rotation.vz = selectedTargetSite->f10.vz;
+    playerChaseView->pose.position.vx = selectedTargetSite->position.vx;
+    playerChaseView->pose.position.vy = selectedTargetSite->position.vy;
+    playerChaseView->pose.position.vz = selectedTargetSite->position.vz;
+    playerChaseView->pose.rotation.vx = selectedTargetSite->rotation.vx;
+    playerChaseView->pose.rotation.vy = selectedTargetSite->rotation.vy;
+    playerChaseView->pose.rotation.vz = selectedTargetSite->rotation.vz;
     playerFlightState->flightMode = modes[i];
     playerFlightState->modeStep = 0;
 }
@@ -1490,27 +1490,27 @@ void moveFreeCameraFromPad(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s3
         mov.vy += 0x3F000;
     if ((buttons & 0x804) == 0x804)
         mov.vy -= 0x3F000;
-    camRot = &cam->f10;
+    camRot = &cam->rotation;
     mov.vx <<= shift;
     mov.vy <<= shift;
     mov.vz <<= shift;
-    step->f0 = mov;
-    step->f10 = rot;
-    applyOrientationDelta(camRot, &step->f10);
-    rotateVectorByAngles(&step->f0, camRot, move);
+    step->position = mov;
+    step->rotation = rot;
+    applyOrientationDelta(camRot, &step->rotation);
+    rotateVectorByAngles(&step->position, camRot, move);
     if ((buttons & 0xC00) == 0xC00) {
-        cam->f10.vx = -0x1000;
-        cam->f10.vy = 0;
-        cam->f10.vz = 0;
+        cam->rotation.vx = -0x1000;
+        cam->rotation.vy = 0;
+        cam->rotation.vz = 0;
     }
     if ((buttons & 6) == 6) {
-        cam->f10.vx = 0;
-        cam->f10.vy = 0;
-        cam->f10.vz = 0;
+        cam->rotation.vx = 0;
+        cam->rotation.vy = 0;
+        cam->rotation.vz = 0;
     }
-    cam->f0.vx += move->vx;
-    cam->f0.vy += move->vy;
-    cam->f0.vz += move->vz;
+    cam->position.vx += move->vx;
+    cam->position.vy += move->vy;
+    cam->position.vz += move->vz;
 }
 
 void queueCameraDebugValues(char *arg)
@@ -1576,9 +1576,9 @@ void adjustCameraOrbitFromPad(Unk800BCE54_28 *p, int flags)
     dx = p->fD4;
     dy = p->fD6;
     dz = p->fD8;
-    tx = ((Unk800B3B94 *)q)->f10.vx;
-    ty = ((Unk800B3B94 *)q)->f10.vy;
-    tz = ((Unk800B3B94 *)q)->f10.vz;
+    tx = ((Unk800B3B94 *)q)->rotation.vx;
+    ty = ((Unk800B3B94 *)q)->rotation.vy;
+    tz = ((Unk800B3B94 *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     q = -p->fE4 >> 7;
@@ -2224,9 +2224,9 @@ void stepReverseYawCrashOrbit(Unk800BCE54_28 *p)
     dy = p->fD6;
     dz = p->fD8;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->f10.vx;
-    ty = ((Unk800B3B94 *)q)->f10.vy;
-    q = ((Unk800B3B94 *)q)->f10.vz;
+    tx = ((Unk800B3B94 *)q)->rotation.vx;
+    ty = ((Unk800B3B94 *)q)->rotation.vy;
+    q = ((Unk800B3B94 *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -2295,9 +2295,9 @@ void stepRollDampedCrashOrbit(Unk800BCE54_28 *p)
     dy = p->fD6;
     dz = p->fD8;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->f10.vx;
-    ty = ((Unk800B3B94 *)q)->f10.vy;
-    q = ((Unk800B3B94 *)q)->f10.vz;
+    tx = ((Unk800B3B94 *)q)->rotation.vx;
+    ty = ((Unk800B3B94 *)q)->rotation.vy;
+    q = ((Unk800B3B94 *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -2359,9 +2359,9 @@ void stepCrashPullback(Unk800BCE54_28 *p)
     dy = p->fD6;
     dz = p->fD8;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->f10.vx;
-    ty = ((Unk800B3B94 *)q)->f10.vy;
-    q = ((Unk800B3B94 *)q)->f10.vz;
+    tx = ((Unk800B3B94 *)q)->rotation.vx;
+    ty = ((Unk800B3B94 *)q)->rotation.vy;
+    q = ((Unk800B3B94 *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -2409,7 +2409,7 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     a -= 0xE00;
     b = 0x2000 - (rsin(b) << 1);
     p->fD4 = a;
-    h = ((Unk800B3B94 *)p->sourcePose)->f10.vy + b;
+    h = ((Unk800B3B94 *)p->sourcePose)->rotation.vy + b;
     p->fD6 = h;
     if (h < -0x2000) {
         p->fD6 = h + 0x4000;
@@ -2426,9 +2426,9 @@ void stepSiteCameraSweep(Unk800BCE54_28 *p)
     n = p->fD0;
     q = (s32)p->sourcePose;
     p->fD0 = n + 1;
-    tx = ((Unk800B3B94 *)q)->f10.vx;
-    ty = ((Unk800B3B94 *)q)->f10.vy;
-    q = ((Unk800B3B94 *)q)->f10.vz;
+    tx = ((Unk800B3B94 *)q)->rotation.vx;
+    ty = ((Unk800B3B94 *)q)->rotation.vy;
+    q = ((Unk800B3B94 *)q)->rotation.vz;
     in.vx = 0;
     in.vy = 0;
     n = -p->fE4 >> 9;
@@ -2651,12 +2651,12 @@ void setMissionTransitionCameraMode(void) {
 
 void predictReplaySubjectPosition(Unk8007A260_A *a0, s32 a1, s32 *a2)
 {
-    s32 *p = a0->f8;
+    s32 *p = a0->subjectDelta;
     s32 *b;
     s32 x, y, z;
     s32 ox, oy, oz;
 
-    b = (s32 *)a0->f0;
+    b = (s32 *)a0->subjectPose;
     x = p[0] >> 5;
     y = p[1] >> 5;
     z = p[2] >> 5;
@@ -2684,9 +2684,9 @@ void offsetAlongReplaySubjectZ(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
     s32 x, y, z;
     s32 ox, oy, oz;
 
-    obj = a0->f0;
+    obj = a0->subjectPose;
     pm = &m;
-    buildYxzRotationQ12((SVECTOR *)&obj->f10, pm);
+    buildYxzRotationQ12((SVECTOR *)&obj->pitch, pm);
     gte_SetRotMatrix(pm);
     a1 >>= 5;
     sv.vx = 0;
@@ -2704,9 +2704,9 @@ void offsetAlongReplaySubjectZ(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
     gte_mtc2(y, 10);
     gte_mtc2(z, 11);
     gte_gpf0();
-    x = obj->f0[0];
-    y = obj->f0[1];
-    z = obj->f0[2];
+    x = obj->position[0];
+    y = obj->position[1];
+    z = obj->position[2];
     gte_stMAC123(ox, oy, oz);
     a3[0] = ox + x;
     a3[1] = oy + y;
@@ -2835,9 +2835,9 @@ void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
     s32 x, y, z;
 
     pv = &v;
-    v.vx = ((s32 *)a->f4)[0] - a->f0->f0[0];
-    v.vy = ((s32 *)a->f4)[1] - a->f0->f0[1];
-    v.vz = ((s32 *)a->f4)[2] - a->f0->f0[2];
+    v.vx = ((s32 *)a->otherPosition)[0] - a->subjectPose->position[0];
+    v.vy = ((s32 *)a->otherPosition)[1] - a->subjectPose->position[1];
+    v.vz = ((s32 *)a->otherPosition)[2] - a->subjectPose->position[2];
     rot = (SVECTOR *)(c + 4);
     q12VectorToPitchYaw((int *)pv, (short *)rot);
     buildYxzRotationQ12(rot, &m);
@@ -2845,7 +2845,7 @@ void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
     x = b[0] >> 6;
     y = b[1] >> 6;
     z = b[2] >> 6;
-    sv = a->fC;
+    sv = a->cameraOffset;
     tx = sv[0];
     ty = sv[1];
     tz = sv[2];
@@ -2858,7 +2858,7 @@ void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
     tx = v.vx << 6;
     ty = v.vy << 6;
     tz = v.vz << 6;
-    o = a->f0->f0;
+    o = a->subjectPose->position;
     x = o[0];
     y = o[1];
     z = o[2];
@@ -2877,7 +2877,7 @@ void buildReplaySweepPose(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *p
     s32 bx, by, bz;
     s32 *base;
 
-    len = (camera->fC[2] * scale) >> 18;
+    len = (camera->cameraOffset[2] * scale) >> 18;
     if (len > 0x7FFF) {
         len = 0x7FFF;
     }
@@ -2892,7 +2892,7 @@ void buildReplaySweepPose(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *p
     gte_ldv0(&sv);
     gte_rtv0();
     gte_stlvnl(&out);
-    base = camera->f0->f0;
+    base = camera->subjectPose->position;
     bx = base[0];
     x = bx + (out.vx << 12);
     by = base[1];
@@ -2914,7 +2914,7 @@ void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
     s32 targetX, targetY, targetZ;
     s32 *target;
 
-    target = camera->f0->f0;
+    target = camera->subjectPose->position;
     targetX = target[0];
     targetY = target[1];
     x = position[0];
@@ -2938,9 +2938,9 @@ s32 stepReplayFixedPose(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
     switch (p->phase) {
     case 0:
         p->elapsedFrames = 0;
-        p->angleX = a0->f0->f10;
-        p->angleY = a0->f0->f12;
-        p->angleZ = a0->f0->f14;
+        p->angleX = a0->subjectPose->pitch;
+        p->angleY = a0->subjectPose->yaw;
+        p->angleZ = a0->subjectPose->roll;
         if (n > 0) {
             a = 0xC;
             if (n < 0xD) {
@@ -2952,9 +2952,9 @@ s32 stepReplayFixedPose(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
             p->durationFrames = a + 0x32;
         }
         predictReplaySubjectPosition(a0, a << 5, &p->positionX);
-        p->positionX += a0->fC[0] << 6;
-        p->positionY += a0->fC[1] << 6;
-        p->positionZ += a0->fC[2] << 6;
+        p->positionX += a0->cameraOffset[0] << 6;
+        p->positionY += a0->cameraOffset[1] << 6;
+        p->positionZ += a0->cameraOffset[2] << 6;
         p->phase = 1;
         break;
     case 1:
@@ -2990,9 +2990,9 @@ s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, ReplayCameraStepState *p,
             p->durationFrames = a + 0x5A;
         }
         predictReplaySubjectPosition(a0, a << 5, &p->positionX);
-        p->positionX += a0->fC[0] << 5;
-        p->positionY += a0->fC[1] << 5;
-        p->positionZ += a0->fC[2] << 5;
+        p->positionX += a0->cameraOffset[0] << 5;
+        p->positionY += a0->cameraOffset[1] << 5;
+        p->positionZ += a0->cameraOffset[2] << 5;
         p->phase = 1;
     case 1:
         aimCameraAtTarget(a0, &p->positionX, &p->positionX);
@@ -3026,15 +3026,15 @@ s32 stepReplayOverhead(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
         if (t > 0x1000)
             t = 0x1000;
         t = (angleSinTable[(t * 2 - 0x1000) & 0x3FFF] >> 3) + 0x800;
-        y = ((stageScene->activeCamera->depthCueNear - 1000) >> 1) + (a0->f0->f0[1] >> 12);
+        y = ((stageScene->activeCamera->depthCueNear - 1000) >> 1) + (a0->subjectPose->position[1] >> 12);
         if (y < 0)
             y = 0;
         if (y > 0x7FFF)
             y = 0x7FFF;
         t = ((y * t) >> 12) + 200;
-        p->positionX = a0->f0->f0[0];
-        p->positionY = a0->f0->f0[1] - (t << 12);
-        p->positionZ = a0->f0->f0[2];
+        p->positionX = a0->subjectPose->position[0];
+        p->positionY = a0->subjectPose->position[1] - (t << 12);
+        p->positionZ = a0->subjectPose->position[2];
         p->angleX = -0x1000;
         p->angleY = 0;
         p->angleZ = 0;
@@ -3069,9 +3069,9 @@ int stepReplayOrbit(Unk8007A260_A *a0, ReplayCameraStepState *state, int n)
         v = state->durationFrames >> 1;
         p = &state->positionX;
         offsetAlongReplaySubjectZ(a0, state->f28, -(((state->elapsedFrames - v) * 480) / v), p);
-        state->positionX = state->positionX - (a0->fC[0] << 6);
-        state->positionY = state->positionY - (a0->fC[1] << 6);
-        state->positionZ = state->positionZ - (a0->fC[2] << 6);
+        state->positionX = state->positionX - (a0->cameraOffset[0] << 6);
+        state->positionY = state->positionY - (a0->cameraOffset[1] << 6);
+        state->positionZ = state->positionZ - (a0->cameraOffset[2] << 6);
         aimCameraAtTarget(a0, p, p);
         state->elapsedFrames = state->elapsedFrames + 1;
         if (state->elapsedFrames >= state->durationFrames) {
@@ -3123,9 +3123,9 @@ s32 stepReplaySweep(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
         buildReplaySweepPose(a0, scale, &rot, &p->positionX);
         if (p->variantBits & 8) {
             if (p->variantBits & 4)
-                p->angleZ = a0->f0->f14;
+                p->angleZ = a0->subjectPose->roll;
             else
-                p->angleZ = -a0->f0->f14;
+                p->angleZ = -a0->subjectPose->roll;
         }
         p->elapsedFrames++;
         if (p->elapsedFrames >= p->durationFrames) {
@@ -3177,15 +3177,15 @@ int stepReplayFrontOrRearView(Unk8007A260_A *a0, ReplayCameraStepState *state, s
         x = 0x80;
     p = &state->positionX;
     offsetAlongReplaySubjectZ(a0, state->f28, -x, p);
-    state->positionX = state->positionX - (a0->fC[0] << 6);
-    state->positionY = state->positionY - (a0->fC[1] << 6);
-    state->positionZ = state->positionZ - (a0->fC[2] << 6);
+    state->positionX = state->positionX - (a0->cameraOffset[0] << 6);
+    state->positionY = state->positionY - (a0->cameraOffset[1] << 6);
+    state->positionZ = state->positionZ - (a0->cameraOffset[2] << 6);
     aimCameraAtTarget(a0, p, p);
     if (state->variantBits & 8) {
         if (state->variantBits & 4)
-            state->angleZ = a0->f0->f14;
+            state->angleZ = a0->subjectPose->roll;
         else
-            state->angleZ = -a0->f0->f14;
+            state->angleZ = -a0->subjectPose->roll;
     }
     state->elapsedFrames = state->elapsedFrames + 1;
     if (a2 > 0) {
@@ -3210,20 +3210,20 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
         p->f28 = 0;
         /* fall through */
     case 1:
-        worldDistance(a0->f0, a0->f4);
+        worldDistance(a0->subjectPose, a0->otherPosition);
         if (p->f28)
             p->f28--;
-        x = angleSinTable[a0->f0->f14 & 0x3FFF] * 10;
-        y = (angleSinTable[a0->f0->f10 & 0x3FFF] * 15 >> 1) - 0x14000;
+        x = angleSinTable[a0->subjectPose->roll & 0x3FFF] * 10;
+        y = (angleSinTable[a0->subjectPose->pitch & 0x3FFF] * 15 >> 1) - 0x14000;
         vec[2] = -0x50000;
         vec[0] = x;
         vec[1] = y;
         buildReplayTargetOffsetPose(a0, vec, &p->positionX);
         if (p->variantBits & 8) {
             if (p->variantBits & 4)
-                p->angleZ = a0->f0->f14;
+                p->angleZ = a0->subjectPose->roll;
             else
-                p->angleZ = -a0->f0->f14;
+                p->angleZ = -a0->subjectPose->roll;
         }
         p->elapsedFrames++;
         if (n && p->elapsedFrames >= p->durationFrames)
@@ -3264,9 +3264,9 @@ s32 stepReplayOffset(Unk8007A260_A *a0, ReplayCameraStepState *p, s32 n)
         buildReplayTargetOffsetPose(a0, vec, &p->positionX);
         if (p->variantBits & 8) {
             if (p->variantBits & 4)
-                p->angleZ = a0->f0->f14;
+                p->angleZ = a0->subjectPose->roll;
             else
-                p->angleZ = -a0->f0->f14;
+                p->angleZ = -a0->subjectPose->roll;
         }
         if (p->elapsedFrames < p->durationFrames)
             p->elapsedFrames++;
@@ -3373,17 +3373,17 @@ void updateReplayCameraPose(Unk800BCE54_28 *arg0)
         input.swap = 0;
     if (arg0->f15C == 2)
         input.swap = 0;
-    args.fC = &arg0->f2C;
+    args.cameraOffset = &arg0->f2C;
     switch (in->swap) {
     case 0:
-        args.f0 = (Unk8007A260_A0 *)in->p0;
-        args.f8 = in->p2;
-        args.f4 = in->p1;
+        args.subjectPose = (Unk8007A260_A0 *)in->p0;
+        args.subjectDelta = in->p2;
+        args.otherPosition = in->p1;
         break;
     case 1:
-        args.f0 = (Unk8007A260_A0 *)in->p1;
-        args.f8 = in->p3;
-        args.f4 = in->p0;
+        args.subjectPose = (Unk8007A260_A0 *)in->p1;
+        args.subjectDelta = in->p3;
+        args.otherPosition = in->p0;
         break;
     }
     switch (arg0->fCC) {

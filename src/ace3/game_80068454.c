@@ -661,31 +661,31 @@ void updateSplittingMissileGuidance(Unk800BD080_C8 *entry)
     Unk8007A260_A0 a;
     updateMissileLeadSlot0(entry);
     if (entry->guidanceDistance < entry->f98) {
-        a.f0[0] = entry->positionX;
-        a.f0[1] = entry->positionY;
-        a.f0[2] = entry->positionZ;
-        a.f10 = entry->pitch;
-        a.f12 = entry->yaw;
-        a.f14 = entry->roll;
+        a.position[0] = entry->positionX;
+        a.position[1] = entry->positionY;
+        a.position[2] = entry->positionZ;
+        a.pitch = entry->pitch;
+        a.yaw = entry->yaw;
+        a.roll = entry->roll;
         if (entry->targetSlotOrFlags & 0x20) {
-            a.f10 += 0x2AA;
-            a.f12 += 0x2AA;
+            a.pitch += 0x2AA;
+            a.yaw += 0x2AA;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
-            a.f12 -= 0x555;
+            a.yaw -= 0x555;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
-            a.f10 -= 0x2AA;
+            a.pitch -= 0x2AA;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
-            a.f12 += 0x555;
+            a.yaw += 0x555;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
         } else {
-            a.f14 = 0;
+            a.roll = 0;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
-            a.f10 += 0x471;
+            a.pitch += 0x471;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
-            a.f10 -= 0x8E3;
-            a.f12 += 0x800;
+            a.pitch -= 0x8E3;
+            a.yaw += 0x800;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
-            a.f12 -= 0x1000;
+            a.yaw -= 0x1000;
             spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
         }
         entry->life = 0;

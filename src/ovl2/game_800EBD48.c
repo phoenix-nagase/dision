@@ -852,19 +852,19 @@ void definePicturePanelFrame(void)
     short *o;
     int a, b, c;
     g->f14 = r + 1;
-    b = r->f2 != -1;
-    o = (short *)((char *)g + (r->f0 * 0xA0 + 0x52C) + (r->f10 * 16 + 0x20));
-    o[0] = (r->f4 & 0x3F) << 2;
+    b = r->abr != -1;
+    o = (short *)((char *)g + (r->panelIndex * 0xA0 + 0x52C) + (r->frameIndex * 16 + 0x20));
+    o[0] = (r->textureX & 0x3F) << 2;
     o[1] = *((u8 *)r + 6);
-    a = r->f8;
+    a = r->textureWidth;
     o[2] = a << 2;
-    o[3] = r->fA;
-    c = r->f6;
-    o[4] = ((r->f17 & 3) << 7) | (b << 5) | (((c & 0x100) << 16) >> 20) | ((r->f4 & 0x3FF) >> 6) | ((c & 0x200) << 2);
-    o[5] = (r->fE << 6) | ((r->fC >> 4) & 0x3F);
-    ((u8 *)o)[0xC] = r->f14;
-    ((u8 *)o)[0xD] = r->f15;
-    ((u8 *)o)[0xE] = r->f16;
+    o[3] = r->textureHeight;
+    c = r->textureY;
+    o[4] = ((r->textureMode & 3) << 7) | (b << 5) | (((c & 0x100) << 16) >> 20) | ((r->textureX & 0x3FF) >> 6) | ((c & 0x200) << 2);
+    o[5] = (r->clutY << 6) | ((r->clutX >> 4) & 0x3F);
+    ((u8 *)o)[0xC] = r->red;
+    ((u8 *)o)[0xD] = r->green;
+    ((u8 *)o)[0xE] = r->blue;
 }
 
 void startPicturePanelAnimation(void)
@@ -1888,16 +1888,16 @@ void initPictureList(void)
 
 /* Single-picture entry uses the same allocation as the list viewer. */
 typedef struct {
-    s16 f0, f2;
+    s16 picturesAdvanced, scriptActive;
     char pad4[8];
-    int remaining, f10;
+    int remaining, frameCounter;
     void *f14;
     short *first;
     int action;
     char pad20[0xF2E - 0x20];
     u8 fF2E, fF2F;
-    int fF30;
-    int fF34, fF38;
+    int baseDrawSlotMask;
+    int fF34, textState;
     char padF3C[12];
     u8 fF48, fF49;
     char padF4A[0x189C - 0xF4A];
@@ -1908,7 +1908,7 @@ typedef struct {
 _Static_assert(sizeof(PictureState) == 0x18A0, "picture allocation");
 _Static_assert(__builtin_offsetof(PictureState, first) == 0x18, "picture list");
 _Static_assert(__builtin_offsetof(PictureState, action) == 0x1C, "picture action");
-_Static_assert(__builtin_offsetof(PictureState, fF38) == 0xF38, "picture text flag");
+_Static_assert(__builtin_offsetof(PictureState, textState) == 0xF38, "picture text flag");
 _Static_assert(__builtin_offsetof(PictureState, current) == 0x189C, "picture cursor");
 #endif
 #define SINGLE_PIC ((PictureState *)pictureViewer)
@@ -1941,9 +1941,9 @@ void initStagePictureList(void)
     }
     pictureViewer = (PictureViewer *)allocResidentBytes(0x18A0);
     initInputSprites();
-    SINGLE_PIC->f0 = 0;
-    SINGLE_PIC->f2 = 1;
-    SINGLE_PIC->f10 = 0;
+    SINGLE_PIC->picturesAdvanced = 0;
+    SINGLE_PIC->scriptActive = 1;
+    SINGLE_PIC->frameCounter = 0;
     e = (*(int ***)((char *)menuGraphics + 0x120))[0];
     *(int **)(PICTURE_BASE + 8) = e;
     SINGLE_PIC->remaining = *e;
@@ -1952,9 +1952,9 @@ void initStagePictureList(void)
     SINGLE_PIC->remaining -= OVL2_CX->pictureListIndex;
     queueCurrentPictureRead();
     SINGLE_PIC->fF2E = 0;
-    SINGLE_PIC->fF38 = 0;
+    SINGLE_PIC->textState = 0;
     setActiveDrawSlotMask(1, 0);
-    SINGLE_PIC->fF30 = 0x8000;
+    SINGLE_PIC->baseDrawSlotMask = 0x8000;
     setDrawScriptBank((s32 **)menuGraphics[0x57], 0x1B, 0);
     SINGLE_PIC->fF48 = 0;
     SINGLE_PIC->fF49 = 0;
@@ -1992,20 +1992,20 @@ void initSinglePicture(void)
     pictureViewer = (PictureViewer *)allocResidentBytes(0x18A0);
     initInputSprites();
     q = SINGLE_PIC;
-    q->f2 = 1;
-    q->f0 = 0;
-    q->f10 = 0;
+    q->scriptActive = 1;
+    q->picturesAdvanced = 0;
+    q->frameCounter = 0;
     n = (Ovl2Gs *)menuGraphics;
     q->remaining = 1;
     q->first = &n->f124;
     q->current = &n->f124;
     queueCurrentPictureRead();
     SINGLE_PIC->fF2E = 0;
-    SINGLE_PIC->fF38 = 0;
+    SINGLE_PIC->textState = 0;
     resetDrawSlotOffset(0, 0x15);
     resetDrawSlotOffset(0, 0xE);
     setMenuRamp(0xB, 1, 0, 0x19);
-    SINGLE_PIC->fF30 = 0x204001;
+    SINGLE_PIC->baseDrawSlotMask = 0x204001;
     setActiveDrawSlotMask(0, 0x204001);
     SINGLE_PIC->fF48 = 0;
     SINGLE_PIC->fF49 = 0;
