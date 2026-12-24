@@ -904,8 +904,8 @@ int stepMissionFlightScene(void)
     } else if (~*(u32 *)gameDisplayState & 0x10000000) {
         int flag = 0;
 
-        if (*(u16 *)((char *)gameDisplayState + 0x156) & 1) {
-            *(u16 *)((char *)gameDisplayState + 0x156) &= ~1;
+        if (gameDisplayState->input.status & 1) {
+            gameDisplayState->input.status &= ~1;
             flag = 1;
         }
         if (*(u32 *)((char *)gameDisplayState + 0x12C) & 0x40) {
@@ -1289,10 +1289,10 @@ void updateMissionConfirmInput(void *arg0, void *arg1)
 
     stageScene->flags |= 0x40;
     p = (Unk800BCE54_244_0 *)((char *)stageScene + 0x29C);
-    if (*(int *)((char *)gameDisplayState + 0x130) & 1) {
+    if (gameDisplayState->input.pressedOrRepeat & 1) {
         p->f2--;
     }
-    if (*(int *)((char *)gameDisplayState + 0x130) & 2) {
+    if (gameDisplayState->input.pressedOrRepeat & 2) {
         p->f2++;
     }
     if (p->f2 < 0) {
@@ -1321,7 +1321,7 @@ void updateRetryPromptInput(void)
     p = stageScene;
     v = p->flags;
     p->flags = v | 0x40;
-    if (*(int *)((char *)gameDisplayState + 0x12C) & 0x40) {
+    if (gameDisplayState->input.pressed & 0x40) {
         p->flags = v | 0x60;
     }
 }
@@ -2789,12 +2789,12 @@ void initPrimarySceneObjects(void)
     p->f4 = 0;
     q = sceneObjectSlots;
     p->flags = 0x1C240;
-    *(s32 *)((char *)p + 8) = 0;
-    *(s32 *)((char *)p + 0xC) = 0xFFB50000;
-    *(s32 *)((char *)p + 0x10) = 0;
-    *(s16 *)((char *)p + 0x18) = 0;
-    *(s16 *)((char *)p + 0x1A) = 0;
-    *(s16 *)((char *)p + 0x1C) = 0;
+    p->position.vx = 0;
+    p->position.vy = 0xFFB50000;
+    p->position.vz = 0;
+    p->rotation.vx = 0;
+    p->rotation.vy = 0;
+    p->rotation.vz = 0;
     q[1]->flags = 1;
 }
 
@@ -2811,12 +2811,12 @@ void bindCameraToPlayerPose(char *a0)
     p = sceneObjectSlots;
     *(int *)a0 |= 0x100;
     v = (int)&(*p)->position;
-    *(int *)(a0 + 0x38) = 0;
-    *(int *)(a0 + 0x3C) = 0;
-    *(int *)(a0 + 0x40) = 0;
-    *(short *)(a0 + 0x48) = 0;
-    *(short *)(a0 + 0x4A) = 0;
-    *(short *)(a0 + 0x4C) = 0;
+    ((Unk800BCE54_28 *)a0)->positionOffsetX = 0;
+    ((Unk800BCE54_28 *)a0)->positionOffsetY = 0;
+    ((Unk800BCE54_28 *)a0)->positionOffsetZ = 0;
+    ((Unk800BCE54_28 *)a0)->angleOffsetX = 0;
+    ((Unk800BCE54_28 *)a0)->angleOffsetY = 0;
+    ((Unk800BCE54_28 *)a0)->angleOffsetZ = 0;
     *(int *)(a0 + 0x34) = v;
 }
 

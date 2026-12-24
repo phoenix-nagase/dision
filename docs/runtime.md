@@ -6384,6 +6384,11 @@ options. A separate lookup maps it to the player aircraft. On a return to
 the title menu, overlay 1 restores the pair from `savedMissionSlot` and
 `savedStageEntryId` at +0x390 and +0x392.
 
+`runMenuSceneFrame` saves both signed halfwords when the low byte of the
+pending result is 4. With no pending result, the branch that returns
+0x60000004 also saves the pair. Other exits can leave the previous pair
+intact. The intro disc check uses the current mission slot at +0x38C.
+
 The movie choice writes `stageIndex` at +0x1038. The stream choice writes
 `menuStreamIndex` at +0x3A8. Playback reads the stream ID from the selected
 `menuStreamTable` record.

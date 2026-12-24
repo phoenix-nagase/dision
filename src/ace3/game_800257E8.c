@@ -328,7 +328,7 @@ void initResidentRuntime(void)
 {
     initResidentDisplayState();
     resetPadProfiles(gameDisplayState->profiles);
-    *(int *)((char *)gameDisplayState + 0x120) |= 1;
+    gameDisplayState->input.flags |= 1;
     initResidentDevices();
     initDisplayAndRootCounter();
     initResidentAudioMix();

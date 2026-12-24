@@ -567,7 +567,7 @@ u32 setResidentArenaCursor(u32 arg0)
 
 int residentBytesRemaining(void)
 {
-    return 0x801FB700 - *(int *)((char *)gameDisplayState + 0x1C);
+    return 0x801FB700 - gameDisplayState->residentArenaCursor;
 }
 
 int *copyWordsForward(int *dst, int *src, int n)

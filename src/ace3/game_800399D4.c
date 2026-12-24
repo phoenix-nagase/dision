@@ -1236,7 +1236,7 @@ void beginRadarPackets(void)
     p[3] = 0;
     p[2] = 0;
     p[6] = 0;
-    t = *(int *)((char *)q + 4);
+    t = q->displayBufferIndex;
     r = p + t;
     radarPacketBase = *r;
 }
@@ -1338,20 +1338,20 @@ void prepareRadarView(Unk80063E4C *arg0)
     s32 *p;
     u16 *q;
 
-    p = *(s32 **)((char *)arg0 + 4);
+    p = (s32 *)arg0->position;
     out = (RadarTransform *)0x1F800100;
     out->worldX = p[0] >> 12;
 
-    p = *(s32 **)((char *)arg0 + 4);
+    p = (s32 *)arg0->position;
     out->worldZ = p[2] >> 12;
 
-    q = *(u16 **)((char *)arg0 + 8);
+    q = (u16 *)arg0->angles;
     out->sinHeading = ((s16)angleSinTable[q[1] & 0x3FFF]) >> 2;
 
-    q = *(u16 **)((char *)arg0 + 8);
+    q = (u16 *)arg0->angles;
     out->cosHeading = ((s16)angleSinTable[(q[1] & 0x3FFF) + 0x1000]) >> 2;
 
-    q = *(u16 **)((char *)arg0 + 8);
+    q = (u16 *)arg0->angles;
     out->heading = *(s16 *)(q + 1);
     radarTransform = out;
 }
@@ -1954,7 +1954,7 @@ void beginTargetHudPackets(void)
     p[4] = 0;
     p[3] = 0;
     p[2] = 0;
-    t = *(int *)((char *)q + 4);
+    t = q->displayBufferIndex;
     r = p + t;
     targetPacketBase = *r;
 }
@@ -2921,7 +2921,7 @@ void beginPanelPackets(void)
 
     p[3] = 0;
     p[2] = 0;
-    t = *(int *)((char *)q + 4);
+    t = q->displayBufferIndex;
     r = p + t;
     panelPacketBase = *r;
 }
@@ -3512,7 +3512,7 @@ void beginGuidancePackets(void)
     p[4] = 0;
     p[3] = 0;
     p[2] = 0;
-    t = *(int *)((char *)q + 4);
+    t = q->displayBufferIndex;
     r = p + t;
     guidancePacketBase = *r;
 }

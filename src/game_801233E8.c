@@ -810,9 +810,9 @@ void brightenBootBanner(char *p)
 {
     if (*(signed char *)(p + 8) >= 0)
     {
-        *(unsigned char *)(p + 8) = *(unsigned char *)(p + 8) + 2;
-        *(unsigned char *)(p + 9) = *(unsigned char *)(p + 9) + 2;
-        *(unsigned char *)(p + 10) = *(unsigned char *)(p + 10) + 2;
+        ((Spr *)p)->r = ((Spr *)p)->r + 2;
+        ((Spr *)p)->g = ((Spr *)p)->g + 2;
+        ((Spr *)p)->b = ((Spr *)p)->b + 2;
     }
 }
 

@@ -682,9 +682,9 @@ void beginIntroDiscCheck(void)
 
     a = *(char **)&titleMenuState;
     b = *(char * volatile *)&gameDisplayState;
-    *(short *)(a + 0xE) = *(unsigned short *)(a + 0xE) + 1;
-    *(int *)(a + 0xE0) = 0;
-    setMenuDiscCheckStage(*(short *)(b + 0x38C));
+    ((TitleMenuState *)a)->groupStep = *(unsigned short *)(a + 0xE) + 1;
+    ((TitleMenuState *)a)->introDiscStep = 0;
+    setMenuDiscCheckStage(((GameDisplayState *)b)->missionSlot);
 }
 
 void updateIntroDiscCheck(void)
@@ -995,20 +995,20 @@ void beginAccountNameConfirmation(void)
 
 void updateAccountNameConfirmation(void)
 {
-    if (*(s32 *)((char *)gameDisplayState + 0x128) & 0x10) {
-        if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10) {
+    if (gameDisplayState->input.held & 0x10) {
+        if (gameDisplayState->input.pressed & 0x10) {
             char *s;
             titleMenuState->page = 2;
             titleMenuState->pageStep = 0;
             s = getAccountDisplayName(0);
             strcpy(gameDisplayState->playerName, s);
             resetNewAccountProgress();
-            *(s32 *)((char *)gameDisplayState + 0x964) &= ~1;
+            gameDisplayState->menuRecordBlock.reopenFlags &= ~1;
             playGameSample(0x59);
         }
     }
-    if (*(s32 *)((char *)gameDisplayState + 0x128) & 0x20) {
-        if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    if (gameDisplayState->input.held & 0x20) {
+        if (gameDisplayState->input.pressed & 0x20) {
             titleMenuState->page = 0;
             titleMenuState->pageStep = 0;
             playGameSample(0x3B);
@@ -1104,13 +1104,13 @@ void beginSoundOptionsPrompt(void)
 
 void updateSoundOptionsPrompt(void)
 {
-    if ((*(s32 *)((char *)gameDisplayState + 0x128) & 0x10) && (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10))
+    if ((gameDisplayState->input.held & 0x10) && (gameDisplayState->input.pressed & 0x10))
     {
         titleMenuState->page = 4;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
     }
-    else if ((*(s32 *)((char *)gameDisplayState + 0x128) & 0x20) && (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20))
+    else if ((gameDisplayState->input.held & 0x20) && (gameDisplayState->input.pressed & 0x20))
     {
         titleMenuState->page = 7;
         titleMenuState->pageStep = 0;
@@ -1124,7 +1124,7 @@ void beginSoundOptions(void)
     void *v = titleMenuState;
 
     *(unsigned short *)((char *)v + 0x4E) = *(unsigned short *)((char *)v + 0x4E) + 1;
-    *(int *)((char *)v + 0x48) = 0;
+    ((TitleMenuState *)v)->stepTimer = 0;
     resetMenuSlot(0xE);
     setMenuPageMask(0x4016);
     setMenuScriptCondition(1, 0x12);
@@ -1388,11 +1388,11 @@ void updateScreenPositionAdjustment(void)
         setMenuScriptCondition(9, 0);
     }
     if (gameDisplayState->input.deviceKind & 0x10) {
-        if (*(s16 *)((char *)gameDisplayState + 0x68) > 0x80) {
+        if (gameDisplayState->padInput[0].axes[3] > 0x80) {
             displayControl->screenX = -2;
             displayControl->screenY = 0;
         }
-    } else if (*(u16 *)((char *)gameDisplayState + 0x60) & 0x1000) {
+    } else if (gameDisplayState->padInput[0].pressed & 0x1000) {
         displayControl->screenX = -2;
         displayControl->screenY = 0;
         playGameSample(0x30);
@@ -1428,7 +1428,7 @@ void updateScreenPositionPrompt(void)
 {
     int fl;
 
-    fl = *(s32 *)((char *)gameDisplayState + 0x12C);
+    fl = gameDisplayState->input.pressed;
     if (fl & 0x10) {
         TitleMenuState *p = titleMenuState;
         char *a = (char *)displayControl;
@@ -1460,7 +1460,7 @@ void beginAccountSavePrompt(void)
     setMenuScriptCondition(4, 0x16);
     setAccountNameDisplay(0x40, 0x32, 1, 0);
     pushMenuHistoryCode(0x15);
-    *(u8 *)((char *)titleMenuState + 0xD1) = 1;
+    titleMenuState->overridePortCondition = 1;
 }
 
 void updateAccountSavePrompt(void)
@@ -1469,7 +1469,7 @@ void updateAccountSavePrompt(void)
     int v0;
     int a0;
 
-    v1 = *(int *)((char *)gameDisplayState + 0x12C);
+    v1 = gameDisplayState->input.pressed;
     if (v1 & 0x10)
     {
         a0 = 0x59;
@@ -1486,8 +1486,8 @@ void updateAccountSavePrompt(void)
     {
         return;
     }
-    *(short *)(v1 + 0x4C) = v0;
-    *(short *)(v1 + 0x4E) = 0;
+    ((TitleMenuState *)v1)->page = v0;
+    ((TitleMenuState *)v1)->pageStep = 0;
     playGameSample(a0);
 }
 
@@ -1501,7 +1501,7 @@ void beginSkipSavePrompt(void)
 }
 
 void updateSkipSavePrompt(void) {
-    s32 flags = *(s32 *)((char *)gameDisplayState + 0x12C);
+    s32 flags = gameDisplayState->input.pressed;
 
     if (flags & 0x10) {
         titleMenuState->page = 0x13;
@@ -1556,12 +1556,12 @@ void checkForAccountCards(void)
         setMenuScriptCondition(1, 0x18);
         pushMenuHistoryCode(0x17);
         p = titleMenuState;
-        *(unsigned char *)((char *)p + 0xD1) = 1;
+        p->overridePortCondition = 1;
         setMenuPageMask(0x20056);
     } else {
         p = titleMenuState;
-        *(short *)((char *)p + 0x4C) = 0xB;
-        *(short *)((char *)p + 0x4E) = 0;
+        p->page = 0xB;
+        p->pageStep = 0;
     }
 }
 
@@ -1578,7 +1578,7 @@ void updateNoCardPrompt(void)
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
     } else {
-        t = *(int *)((char *)gameDisplayState + 0x12C);
+        t = gameDisplayState->input.pressed;
         if (t & 0x10) {
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
@@ -1624,7 +1624,7 @@ void selectAccountCardPort(void)
     s32 a, b;
 
     old = titleMenuState->cardPort;
-    if (*(s32 *)((char *)gameDisplayState + 0x130) & 3) {
+    if (gameDisplayState->input.pressedOrRepeat & 3) {
         titleMenuState->cardPort = old ^ 1;
     }
     a = getCardPortStatus(0);
@@ -1662,12 +1662,12 @@ void selectAccountCardPort(void)
     if (b == 0 || b == 2) {
         setMenuScriptCondition(7, 2);
     }
-    if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10) {
+    if (gameDisplayState->input.pressed & 0x10) {
         titleMenuState->page = 12;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
         pushMenuHistoryCode(0x19);
-    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 7;
         titleMenuState->pageStep = 0;
         playGameSample(0x3B);
@@ -1680,7 +1680,7 @@ void checkAccountCardError(void)
     u16 t;
 
     setMenuScriptCondition(1, 0x1A);
-    if (getCardPortStatus(*(u8 *)((char *)*pp + 0x5A)) == 1)
+    if (getCardPortStatus((*pp)->cardPort) == 1)
     {
         t = *(u16 *)((char *)*pp + 0x4E);
         *(u16 *)((char *)*pp + 0x4E) = t + 1;
@@ -1692,7 +1692,7 @@ void checkAccountCardError(void)
     }
     else
     {
-        *(s16 *)((char *)*pp + 0x4C) = 13;
+        (*pp)->page = 13;
     }
 }
 
@@ -1706,7 +1706,7 @@ void updateAccountCardErrorPrompt(void)
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
     } else {
-        flags = *(int *)((char *)gameDisplayState + 0x12C);
+        flags = gameDisplayState->input.pressed;
         if (flags & 0x10) {
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;
@@ -1815,7 +1815,7 @@ void updateInsufficientCardSpacePrompt(void) {
         titleMenuState->pageStep = 0;
         return;
     }
-    if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x10) {
+    if (gameDisplayState->input.pressed & 0x10) {
         titleMenuState->page = 0x13;
         titleMenuState->pageStep = 0;
         resetMenuRecords();
@@ -1823,7 +1823,7 @@ void updateInsufficientCardSpacePrompt(void) {
         gameDisplayState->menuRecordBlock.saveId = getSaveIdFromVSync();
         copyWorkingAccountNameToPlayer();
         playGameSample(0x59);
-    } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
+    } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 7;
         titleMenuState->pageStep = 0;
         playGameSample(0x3B);
@@ -1968,7 +1968,7 @@ void updateSlotSelectionReadErrorPrompt(void) {
         titleMenuState->page = 9;
         titleMenuState->pageStep = 0;
     } else {
-        flags = *(int *)((char *)gameDisplayState + 0x12C);
+        flags = gameDisplayState->input.pressed;
         if (flags & 0x10) {
             titleMenuState->page = 0x13;
             titleMenuState->pageStep = 0;

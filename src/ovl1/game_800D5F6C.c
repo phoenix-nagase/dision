@@ -678,7 +678,7 @@ void waitForMenuCardIdle(void)
         p = (int *)titleMenuState;
         /* Stop the per-frame card update and signal the scene exit. */
         p[6] = 0;
-        *(unsigned char *)((char *)p + 0x58) = 1;
+        ((TitleMenuState *)p)->exitRequest = 1;
     }
 }
 
@@ -787,7 +787,7 @@ void resetMenuGlyphQuads(void)
     MenuTileBuffers *q;
     int i;
 
-    i = *(int *)((char *)gameDisplayState + 4);
+    i = gameDisplayState->displayBufferIndex;
     q = menuTileBuffers;
     q->glyphQuadCursor = *(POLY_FT4 **)((char *)q + (i << 2));
 }
@@ -931,8 +931,8 @@ void getMenuTextCursor(short *a0, short *a1)
 {
     void **p = (void **)&menuTextState;
 
-    *a0 = *(unsigned short *)((char *)*p + 0x20);
-    *a1 = *(unsigned short *)((char *)*p + 0x22);
+    *a0 = ((MenuTextState *)*p)->cursorX;
+    *a1 = ((MenuTextState *)*p)->cursorY;
 }
 
 void initMenuText(void)
