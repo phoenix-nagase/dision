@@ -5,12 +5,12 @@
 #include "psyq/libgpu.h"
 
 extern Unk800C5A10 D_800C5A10[];
-int func_8002DCF8(int);
+int findPooledVoiceBySample(int);
 s32 func_8002DBE0(s32 id)
 {
     int c = *(u8 *)&D_800C5A10[id];
 
-    if (c != 0xFF || (c = func_8002DCF8(id)) != 0xFF || (c = func_8002DD38()) != 0xFF) {
+    if (c != 0xFF || (c = findPooledVoiceBySample(id)) != 0xFF || (c = reservePooledVoice()) != 0xFF) {
         initGameVoice(id, c);
         return c;
     }

@@ -158,7 +158,7 @@ void func_80039430(void) {
     D_800BCE54->f0 |= 1;
     D_800BCE60->f0 |= 0x10000000;
     func_8002C6A8(0, 0);
-    p = func_80027410(0x48C0);
+    p = allocResidentBytes(0x48C0);
     k = D_800BCE60->stageIndex;
     D_800BCF78 = 0;
     func_8002C928(movieStreamIds[k],

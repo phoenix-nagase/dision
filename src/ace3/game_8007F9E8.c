@@ -2745,7 +2745,7 @@ void func_80084A6C(void)
     s16 a0;
     u16 a1;
 
-    initEffectNoise(D_800BCF90 = func_80027410(0x3B54));
+    initEffectNoise(D_800BCF90 = allocResidentBytes(0x3B54));
     func_8008B178((char *)D_800BCF90 + 0x5C8);
     copyEffectParams((char *)D_800BCF90 + 0x3948);
     resetEffectPools();

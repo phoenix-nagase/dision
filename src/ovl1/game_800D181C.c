@@ -137,7 +137,7 @@ void func_800D1C18(void)
             D_800DD9D0->group = 2;
             D_800DD9D0->groupStep = 0;
             setMenuPageMask(0x9E);
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
             D_800DD9D0->fD0 = 0;
         }
     }
@@ -197,7 +197,7 @@ void func_800D1DCC(void) {
         D_800DD9D0->cardPort = 0;
     }
     if (D_800DD9D0->cardPort != old) {
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800DD9D0->cardPort == 0) {
         setMenuScriptCondition(6, 0);
@@ -217,13 +217,13 @@ void func_800D1DCC(void) {
     if (fl & 0x10) {
         D_800DD9D0->page = 3;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         setMenuScriptCondition(4, 5);
     } else if (fl & 0x20) {
         D_800DD9D0->group = 2;
         D_800DD9D0->groupStep = 0;
         setMenuPageMask(0xBE);
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
 }
 
@@ -257,7 +257,7 @@ void func_800D20BC(void)
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 0;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         D_800DD9D0->fD0 = 0;
     }
 }
@@ -289,7 +289,7 @@ void func_800D21D0(void)
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 0;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         D_800DD9D0->fD0 = 0;
     }
 }
@@ -319,7 +319,7 @@ void func_800D22E4(void)
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 2;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         D_800DD9D0->fD0 = 0;
     }
 }
@@ -392,7 +392,7 @@ void func_800D255C(void) {
         if (*(int *)((char *)D_800BCE60 + 0x12C) & 0x20) {
             D_800DD9D0->page = 2;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
             *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 0;
         }
     }
@@ -439,7 +439,7 @@ void updateAccountSelection(void)
         } else {
             D_800DD9D0->accountSlot = 0;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
         if (D_800DD9D0->accountSlot == 0) {
@@ -447,7 +447,7 @@ void updateAccountSelection(void)
         } else {
             D_800DD9D0->accountSlot = D_800DD9D0->accountSlot - 1;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800DD9D0->accountSlot == 0) {
         setMenuScriptCondition(6, 0);
@@ -469,10 +469,10 @@ void updateAccountSelection(void)
         if ((m >> D_800DD9D0->accountSlot) & 1) {
             D_800DD9D0->page = 8;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
             setMenuScriptCondition(4, 5);
         } else {
-            func_8002DB4C(0x30);
+            playGameSample(0x30);
         }
     } else if (f & 0x20) {
         D_800DD9D0->page = 2;
@@ -480,7 +480,7 @@ void updateAccountSelection(void)
         func_800DA838(2, 1, 0, 0x14);
         func_800DA838(1, 3, -1, -1);
         func_800DC028(0);
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
 }
 
@@ -537,7 +537,7 @@ void func_800D2AE8(void) {
     if (*(int *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 2;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         *(u8 *)((char *)D_800DD9D0 + 0xD0) = 0;
         func_800DC028(0);
     }
@@ -683,7 +683,7 @@ void func_800D2FB8(void)
         } else {
             D_800DD9D0->f5F = 0;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if ((D_800BCE60->input.f10 & 4) && state == 2) {
         if (D_800BCE60->f95C.f10 & 0x10) {
@@ -711,7 +711,7 @@ void func_800D2FB8(void)
         } else {
             D_800DD9D0->f5F--;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     for (i = 0; i < 8; i++) {
         if (D_800DD9D0->f5F == i) {
@@ -735,7 +735,7 @@ void func_800D2FB8(void)
             if (state != 0 && state != 3) {
                 func_800DA838(1, 3, -1, -1);
                 D_800DD9D0->f60 = 1;
-                func_8002DB4C(0x59);
+                playGameSample(0x59);
             } else if (D_800DD9D0->f60 == 1) {
                 if (D_800DD9D0->f5F < 6) {
                     func_800DA838(1, 0, 0, 0);
@@ -757,14 +757,14 @@ void func_800D2FB8(void)
                 D_800BCE60->f95C.f1 = D_800DD9D0->f5F;
             }
         } else if (D_800BCE60->input.fC & 0x10) {
-            func_8002DB4C(0x30);
+            playGameSample(0x30);
         }
     }
     if ((D_800BCE60->input.fC & 0x20) || state == 0) {
         if (state != 0 && state != 3) {
             func_800DA838(1, 3, -1, -1);
             D_800DD9D0->f60 = 2;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         } else if (D_800DD9D0->f60 == 2) {
             func_800DA838(1, 0, 0, 0);
             D_800DD9D0->page = 7;
@@ -818,14 +818,14 @@ void func_800D3584(void)
             newFileDifficulty++;
         else
             newFileDifficulty = 0;
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
         if (newFileDifficulty > 0)
             newFileDifficulty--;
         else
             newFileDifficulty = 2;
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800BCE60->input.fC & 0x10) {
         D_800BCE60->difficulty = newFileDifficulty;
@@ -837,13 +837,13 @@ void func_800D3584(void)
         }
         D_800DD9D0->page = 0xB;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         D_800BCE60->f954 = 2;
         D_800BCE60->f38C = 1;
     } else if (D_800BCE60->input.fC & 0x20) {
         D_800DD9D0->page = 9;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
     for (i = 0; i < 3; i++) {
         if (i == newFileDifficulty) {
@@ -1506,17 +1506,17 @@ void allocateCardBuffers(void)
     s32 i;
     McSaveRecord *p;
 
-    D_800DDA48 = func_80027410(sizeof(Unk800DDA48));
-    D_800DDA48->f2E8 = func_80027410(0x80);
+    D_800DDA48 = allocResidentBytes(sizeof(Unk800DDA48));
+    D_800DDA48->f2E8 = allocResidentBytes(0x80);
     for (i = 0; i < 4; i++) {
         if (i < 3) {
-            D_800DDA48->f2EC[i] = func_80027410(sizeof(Unk800DDA48_Slot));
+            D_800DDA48->f2EC[i] = allocResidentBytes(sizeof(Unk800DDA48_Slot));
         } else {
-            D_800DDA48->f2F8 = func_80027410(sizeof(Unk800DDA48_Slot));
+            D_800DDA48->f2F8 = allocResidentBytes(sizeof(Unk800DDA48_Slot));
         }
     }
     for (i = 0; i < 7; i++) {
-        p = func_80027410(sizeof(McSaveRecord));
+        p = allocResidentBytes(sizeof(McSaveRecord));
         if (i < 6) {
             D_800DDA48->f2FC[i] = p;
         } else {
@@ -1544,7 +1544,7 @@ void buildCardHeader(s32 **icons, s32 *extra)
     s32 i;
     s32 j;
 
-    cardHeader = func_80027410(sizeof(CardHeader));
+    cardHeader = allocResidentBytes(sizeof(CardHeader));
     strcpy((char *)cardHeader, "SC");
     cardHeader->iconMode = 0x13;
     cardHeader->blocks = 2;

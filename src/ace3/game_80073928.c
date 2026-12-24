@@ -312,7 +312,7 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
             s->f34 = (u32)s->f34 << 2;
         func_80081F94(&o->f8, &o->f38);
         func_800296B8();
-        func_8002DB4C(0x20);
+        playGameSample(0x20);
         break;
     case 1:
         if (!(s->f10 & 15))
@@ -354,7 +354,7 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
             s->f8 = 0x10;
             func_80081F94(&o->f8, &o->f38);
             func_8002963C();
-            func_8002DB4C(0x22);
+            playGameSample(0x22);
             o->f38.vx = 0;
             o->f38.vy = 0;
             o->f38.vz = 0;
@@ -675,7 +675,7 @@ s32 func_80075084(Unk800BCE4C *player, Unk800BD094 *st, CamPose *d, VECTOR *targ
                 id = 0x5F;
                 if (D_800BCE14 == 2)
                     id = 0x5E;
-                func_8002DB4C(id);
+                playGameSample(id);
             }
             st->fC++;
             if (st->fC > 300)
@@ -878,9 +878,9 @@ s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
             b[2] = 2;
             b[3] = 0;
             if (D_800BD094->f52 >= 0) {
-                func_8002DDA8(D_800BD094->f52);
+                requestGameVoiceKeyOff(D_800BD094->f52);
             }
-            D_800BD094->f52 = func_8002DB4C(0x5C);
+            D_800BD094->f52 = playGameSample(0x5C);
         }
         break;
     case 2:
@@ -908,7 +908,7 @@ s32 func_80075B04(Unk800BCE4C *a0, s32 *b, s16 *a2, s16 *a3, s32 *a4, s32 a5)
             b[2] = 3;
             b[3] = 0;
             if (D_800BD094->f52 >= 0) {
-                func_8002DDA8(D_800BD094->f52);
+                requestGameVoiceKeyOff(D_800BD094->f52);
             }
         }
         break;
@@ -1378,13 +1378,13 @@ void func_80076DEC(s32 arg0, s32 arg1)
     if (modes[i] == 0x10000) {
         D_800BD094->f0 |= 0x40;
         if (D_800BD094->f52 >= 0) {
-            func_8002DDA8(D_800BD094->f52);
+            requestGameVoiceKeyOff(D_800BD094->f52);
         }
     } else if (modes[i] == 4) {
         enterArmedFlight();
         D_800BD094->f0 |= 0x280;
         if (D_800BD094->f52 >= 0) {
-            func_8002DDA8(D_800BD094->f52);
+            requestGameVoiceKeyOff(D_800BD094->f52);
         }
     }
     D_800BD094->f4 = modes[i];
@@ -4593,7 +4593,7 @@ void resetMessageChannels(void)
 
 void func_8007DA98(void)
 {
-    D_800BD0B0 = func_80027410(0x1C248);
+    D_800BD0B0 = allocResidentBytes(0x1C248);
     resetMessageChannels();
 }
 
@@ -4614,13 +4614,13 @@ void initReplayRing(void)
     Unk800BD0B8 *p;
     int remaining; /* FAKE(var): byte count and descending record index share a1 */
 
-    p = D_800BD0B8 = func_80027410(sizeof(Unk800BD0B8));
+    p = D_800BD0B8 = allocResidentBytes(sizeof(Unk800BD0B8));
     p->f0 = 0;
     p->playbackFrame = 0;
     p->f184C = -1;
-    remaining = func_80027584() - 0x8000;
+    remaining = residentBytesRemaining() - 0x8000;
     D_800BD0B8->bytes = remaining;
-    D_800BD0B8->f4 = func_80027410(remaining);
+    D_800BD0B8->f4 = allocResidentBytes(remaining);
     p = D_800BD0B8;
     p->f8 = p->f4 + p->bytes / 4 - 16;
     p->fC = p->f10 = p->f4;
@@ -5388,9 +5388,9 @@ void func_8007F0F8(void)
         b[3] = b[4] = b[1];
         for (; i < 0x40; i++) {
             p = (int *)D_800BCE5C[i];
-            func_8002759C((int *)((char *)D_800BD0B8 + s2), p, 8);
+            copyWordsForward((int *)((char *)D_800BD0B8 + s2), p, 8);
             s2 += 0x20;
-            func_8002759C((int *)((char *)D_800BD0B8 + s3), p, 8);
+            copyWordsForward((int *)((char *)D_800BD0B8 + s3), p, 8);
             s3 += 0x20;
         }
     }
@@ -5461,10 +5461,10 @@ void func_8007F298(void)
     resetMessageChannels();
     resetParticlePools();
     for (i = 0; i < 0x40; i++) {
-        func_8002759C((int *)&D_800BD0B8->playback[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+        copyWordsForward((int *)&D_800BD0B8->playback[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
     for (i = 0; i < 0x40; i++) {
-        func_8002759C((int *)D_800BCE5C[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+        copyWordsForward((int *)D_800BCE5C[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
     }
     func_800796B8((T_796B8 *)((char *)*D_800BCE5C + 8), (T2_796B8 *)((char *)D_800BD0B8 + 0x1820));
     setReplayTarget(0, 0, 0);
@@ -5496,7 +5496,7 @@ void beginReplayScene(void)
     i = 0;
     off = 0x1850;
     for (; i < 0x40; i++) {
-        func_8002759C((int *)((char *)D_800BD0B8 + off), (int *)D_800BCE5C[i], 8);
+        copyWordsForward((int *)((char *)D_800BD0B8 + off), (int *)D_800BCE5C[i], 8);
         off += 0x20;
     }
     func_8007F298();
@@ -5560,7 +5560,7 @@ int advanceReplayFrame(void)
         }
     }
     for (i = 0; i < 0x40; i++)
-        func_8002759C((int *)D_800BCE5C[i], (int *)&D_800BD0B8->playback[i], 8);
+        copyWordsForward((int *)D_800BCE5C[i], (int *)&D_800BD0B8->playback[i], 8);
     target = 0;
     {
         int mode = 0;
@@ -5593,7 +5593,7 @@ void restoreReplayObjects(void)
     D_800BD0B8->playbackFrame = 0;
     D_800BCE60->f0 &= ~0x10000000;
     for (i = 0; i < 64; i++)
-        func_8002759C((int *)D_800BCE5C[i], D_800BD0B8->saved[i], 8);
+        copyWordsForward((int *)D_800BCE5C[i], D_800BD0B8->saved[i], 8);
     resetParticlePools();
     if (D_800BCE60->f3A5)
         D_800BCE54->f0 |= 0x10000000;

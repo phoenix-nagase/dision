@@ -2442,9 +2442,9 @@ void func_80063AF0(void)
     SPRT *sprites;
     POLY_FT3 *arrow;
 
-    aviDisplay = func_80027410(sizeof(AviDisplay));
+    aviDisplay = allocResidentBytes(sizeof(AviDisplay));
     for (buffer = 0; buffer < 2; buffer++) {
-        aviPackets = func_80027410(sizeof(AviPackets));
+        aviPackets = allocResidentBytes(sizeof(AviPackets));
         aviDisplay->buffers[buffer] = aviPackets;
         quads = aviPackets->quads;
         for (i = 0; i < 16; i++) {
@@ -3661,7 +3661,7 @@ void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1)
             m1 = (s32 *)arg0->slot[next];
             dst = (s32 *)arg1->f4;
             arg1->f4 = (u_long *)(dst + 9);
-            func_8002759C(dst, m0, 9);
+            copyWordsForward(dst, m0, 9);
             dst[1] = (s32)arg1->f4;
             arg1->f4 = func_80066A9C(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->f4);
             arg0->model = (DrawModel *)dst;

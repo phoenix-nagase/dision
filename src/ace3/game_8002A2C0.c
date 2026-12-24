@@ -1781,7 +1781,7 @@ void func_8002D75C(void) {
     func_8002E604();
     func_8002D79C(0);
     func_8002F140();
-    func_8002DA20();
+    initGameReverb();
     func_8002F254();
 }
 
@@ -1880,7 +1880,7 @@ void loadSampleBank(void *bank)
                   header->size);
 }
 
-void func_8002DA20(void)
+void initGameReverb(void)
 {
     gameReverb.mask = 1;
     gameReverb.mode = 3;
@@ -1889,7 +1889,7 @@ void func_8002DA20(void)
     SpuSetReverbModeParam(&gameReverb);
 }
 
-void func_8002DA60(void)
+void turnOffGameReverbMode(void)
 {
     SpuReverbParam attr;
 
@@ -1899,7 +1899,7 @@ void func_8002DA60(void)
     SpuSetReverb(0);
 }
 
-void func_8002DA94(void)
+void enableGameVoiceReverb(void)
 {
     SpuClearReverbWorkArea(gameReverb.mode);
     gameReverb.mask = 6;
@@ -1908,7 +1908,7 @@ void func_8002DA94(void)
     SpuSetReverbVoice(1, 0xFFFFFF);
 }
 
-void func_8002DAF4(void)
+void disableGameVoiceReverb(void)
 {
     struct {
         SpuReverbDepth depth;
@@ -1925,14 +1925,14 @@ void func_8002DAF4(void)
     SpuClearReverbWorkArea(gameReverb.mode);
 }
 
-int func_8002DB4C(int a0)
+int playGameSample(int a0)
 {
     int c;
 
     if ((unsigned)(a0 - 0x2E) < 4)
         func_8002DBE0(a0);
     c = *(u8 *)&D_800C5A10[a0];
-    if (c != 0xFF || (c = func_8002DD38()) != 0xFF) {
+    if (c != 0xFF || (c = reservePooledVoice()) != 0xFF) {
         initGameVoice(a0, c);
         return c;
     }
@@ -1941,7 +1941,7 @@ int func_8002DB4C(int a0)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002DBE0);
 
-int func_8002DC7C(int a0, int a1)
+int playGameSampleOnVoice(int a0, int a1)
 {
     if (a1 == 0xFF)
         return a1;
@@ -1949,18 +1949,18 @@ int func_8002DC7C(int a0, int a1)
     return a1;
 }
 
-int func_8002DCB0(int arg0)
+int playGameSampleOnFreeVoice(int arg0)
 {
     int v;
 
-    v = func_8002DD38();
+    v = reservePooledVoice();
     if (v == 0xFF)
         return 0xFF;
     initGameVoice(arg0, v);
     return v;
 }
 
-int func_8002DCF8(int c) {
+int findPooledVoiceBySample(int c) {
     int i;
     for (i = 12; i < 0x18; i++) {
         if (gameVoices[i].f0 == c) {
@@ -1970,7 +1970,7 @@ int func_8002DCF8(int c) {
     return 0xFF;
 }
 
-int func_8002DD38(void)
+int reservePooledVoice(void)
 {
     int i;
 
@@ -1990,7 +1990,7 @@ int getGameVoiceState(int a0)
     return gameVoices[a0].state;
 }
 
-int func_8002DDA8(s32 idx)
+int requestGameVoiceKeyOff(s32 idx)
 {
     u8 *p;
 
@@ -2001,7 +2001,7 @@ int func_8002DDA8(s32 idx)
     return idx;
 }
 
-void func_8002DDE0(void)
+void stopAllGameVoices(void)
 {
     int i;
 
@@ -2011,7 +2011,7 @@ void func_8002DDE0(void)
     SpuSetKey(0, 0xFFFFFF);
 }
 
-int func_8002DE24(int idx, u16 val)
+int setGameVoiceNote(int idx, u16 val)
 {
     char *base;
     GameVoice *voice;
@@ -2027,12 +2027,12 @@ int func_8002DE24(int idx, u16 val)
     return idx;
 }
 
-short func_8002DE68(int idx)
+short getGameSampleDefaultNote(int idx)
 {
     return D_800C5A10[idx].f8;
 }
 
-int func_8002DE8C(int idx, unsigned short *a1, unsigned short *a2)
+int getGameSampleDefaultNoteAndVolumes(int idx, unsigned short *a1, unsigned short *a2)
 {
     Unk800C5A10 *base = D_800C5A10;
     Unk800C5A10 *p = base + idx;
@@ -2041,7 +2041,7 @@ int func_8002DE8C(int idx, unsigned short *a1, unsigned short *a2)
     return p->f8;
 }
 
-int func_8002DEC8(int idx, short x, short y)
+int setGameVoiceVolume(int idx, short x, short y)
 {
     GameVoice *p;
 
@@ -2058,7 +2058,7 @@ int func_8002DEC8(int idx, short x, short y)
     return idx;
 }
 
-int func_8002DF40(unsigned i, int x, int y)
+int setGameVoiceLevelTarget(unsigned i, int x, int y)
 {
     char *p;
     int v;
@@ -2073,7 +2073,7 @@ int func_8002DF40(unsigned i, int x, int y)
     return 0xFF;
 }
 
-void func_8002DF98(s32 idx)
+void applyGameVoiceVolumeAndNote(s32 idx)
 {
     SpuVoiceAttr attr;
     GameVoice *p;
@@ -2191,7 +2191,7 @@ void updateGameVoices(void)
             gameVoices[i].flags |= 0x10;
         }
         if (gameVoices[i].flags & 0x10) {
-            func_8002DF98(i);
+            applyGameVoiceVolumeAndNote(i);
             gameVoices[i].flags &= 0xEF;
         }
     }
@@ -2208,7 +2208,7 @@ void updateGameVoices(void)
                     gameVoices[i].flags = 4;
                 }
             } else if (*timer == 0 || --*timer == 0) {
-                func_8002DDA8(i);
+                requestGameVoiceKeyOff(i);
             }
         }
     }
@@ -2530,13 +2530,13 @@ u8 func_8002ED2C(void *a_, void *b_)
         if (t < a->f4) {
             b->f0 = 1;
             if (a->fA >= 0) {
-                b->f3 = func_8002DCB0(b->f1);
+                b->f3 = playGameSampleOnFreeVoice(b->f1);
             } else {
-                b->f3 = func_8002DCB0(b->f2);
+                b->f3 = playGameSampleOnFreeVoice(b->f2);
             }
         } else if ((t >> 1) < a->f4) {
             b->f0 = 1;
-            b->f3 = func_8002DB4C(rand() % 3 + 10);
+            b->f3 = playGameSample(rand() % 3 + 10);
         }
         func_8002F0D4(b->f3, -(rand() & 0x3FF));
     }
@@ -2661,7 +2661,7 @@ void func_8002F1E0(void)
         int t = soundTimers[i].frames;
         unsigned short u = soundTimers[i].frames;
         if (t >= 0 && (soundTimers[i].frames = u - 1) == 0) {
-            func_8002DB4C(soundTimers[i].id);
+            playGameSample(soundTimers[i].id);
             func_8002F178(i);
         }
     }
@@ -2699,7 +2699,7 @@ void func_8002F3C0(s32 a0, void *a1, s32 a2)
     unsigned char t = a2;
     void *p = a1;
 
-    h = func_8002DB4C(a0);
+    h = playGameSample(a0);
     if (h != 0xFF) {
         func_8002E6DC(&v, &D_800BCE54->f28->f4, p);
         func_8002E84C(h, &v, t);
@@ -2760,9 +2760,9 @@ void resetTrackedSlots(void)
 
     slotChannels.count = 0;
     for (i = 0; i < 4; i++) {
-        func_8002DDA8(slotChannels.ids[0][i]);
-        func_8002DDA8(slotChannels.ids[1][i]);
-        func_8002DDA8(slotChannels.ids[2][i]);
+        requestGameVoiceKeyOff(slotChannels.ids[0][i]);
+        requestGameVoiceKeyOff(slotChannels.ids[1][i]);
+        requestGameVoiceKeyOff(slotChannels.ids[2][i]);
         slotChannels.ids[0][i] = 0xFF;
         slotChannels.ids[1][i] = 0xFF;
         slotChannels.ids[2][i] = 0xFF;
@@ -2870,9 +2870,9 @@ void func_8002F9AC(void *arg0)
         }
         if (slot->f0 & 1) {
             slot->f0 &= ~1;
-            func_8002DC7C(pre->samples[0], first);
-            func_8002DC7C(pre->samples[1], second);
-            func_8002DC7C(pre->samples[2], third);
+            playGameSampleOnVoice(pre->samples[0], first);
+            playGameSampleOnVoice(pre->samples[1], second);
+            playGameSampleOnVoice(pre->samples[2], third);
             gameVoices[first].initialNote = func_8002E64C(gameVoices[first].initialNote, (s16)(first << 4));
             gameVoices[second].initialNote = func_8002E64C(gameVoices[second].initialNote, (s16)(second << 4));
             gameVoices[third].initialNote = func_8002E64C(gameVoices[third].initialNote, (s16)(third << 4));
@@ -2885,19 +2885,19 @@ void func_8002F9AC(void *arg0)
             func_8002EEA8(thirdEffect, pre->counts[3], pre->parameters[6]);
         } else if (slot->f0 & 2) {
             slot->f0 &= ~2;
-            func_8002DEC8(first, 0, 0);
-            func_8002DEC8(second, 0, 0);
-            func_8002DEC8(third, 0, 0);
+            setGameVoiceVolume(first, 0, 0);
+            setGameVoiceVolume(second, 0, 0);
+            setGameVoiceVolume(third, 0, 0);
             continue;
         }
         if (slot->objectIndex == -1) {
-            func_8002DEC8(first, 0, 0);
-            func_8002DEC8(second, 0, 0);
-            func_8002DEC8(third, 0, 0);
+            setGameVoiceVolume(first, 0, 0);
+            setGameVoiceVolume(second, 0, 0);
+            setGameVoiceVolume(third, 0, 0);
             continue;
         }
         func_8002E6DC(dir, arg0, pos);
-        func_8002DEC8(third, 0x1000, 0x1000);
+        setGameVoiceVolume(third, 0x1000, 0x1000);
         func_8002EEC8((EffA *)thirdEffect);
         func_8002E84C(third, dir, 4);
         func_8002E8DC(third, dir);
@@ -2956,7 +2956,7 @@ void func_800300E0(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3)
     if (a3 < dy)
         dy = a3;
     dy += p2->right;
-    func_8002DEC8(a0, (short)dx, (short)dy);
+    setGameVoiceVolume(a0, (short)dx, (short)dy);
 }
 
 void func_80030178(void)
@@ -2972,9 +2972,9 @@ void func_80030178(void)
 
 void func_800301A8(void)
 {
-    func_8002DDA8(D_800BCEA1);
-    func_8002DDA8(D_800BCEA2);
-    func_8002DDA8(D_800BCEA3);
+    requestGameVoiceKeyOff(D_800BCEA1);
+    requestGameVoiceKeyOff(D_800BCEA2);
+    requestGameVoiceKeyOff(D_800BCEA3);
     D_800BCEA3 = 0xFF;
     D_800BCEA2 = 0xFF;
     D_800BCEA1 = 0xFF;
@@ -2999,23 +2999,23 @@ s32 func_800301F0(FlightAudio *arg0)
     s32 u;
 
     if (D_800BCEA0 == 0) {
-        D_800BCEA1 = func_8002DB4C(D_800BCEA4);
-        D_800BCEA2 = func_8002DB4C(D_800BCEA5);
-        D_800BCEA3 = func_8002DB4C(D_800BCEA6);
+        D_800BCEA1 = playGameSample(D_800BCEA4);
+        D_800BCEA2 = playGameSample(D_800BCEA5);
+        D_800BCEA3 = playGameSample(D_800BCEA6);
         D_800BCEA0++;
     }
     if (D_800BCEA3 != 0xFF) {
-        func_8002DE24(D_800BCEA3, func_8002E64C(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
+        setGameVoiceNote(D_800BCEA3, func_8002E64C(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
         t = (s16)arg0->throttle >> 2;
-        func_8002DEC8(D_800BCEA3, SOUNDS[D_800BCEA6].left + t, SOUNDS[D_800BCEA6].right + t);
+        setGameVoiceVolume(D_800BCEA3, SOUNDS[D_800BCEA6].left + t, SOUNDS[D_800BCEA6].right + t);
     }
     if (D_800BCEA2 != 0xFF) {
-        func_8002DE24(D_800BCEA2, func_8002E64C(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
+        setGameVoiceNote(D_800BCEA2, func_8002E64C(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
         t = arg0->fA << 2;
-        func_8002DEC8(D_800BCEA2, SOUNDS[D_800BCEA5].left - t, SOUNDS[D_800BCEA5].right + t);
+        setGameVoiceVolume(D_800BCEA2, SOUNDS[D_800BCEA5].left - t, SOUNDS[D_800BCEA5].right + t);
     }
     if (D_800BCEA1 != 0xFF) {
-        func_8002DE24(D_800BCEA1, func_8002E64C(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
+        setGameVoiceNote(D_800BCEA1, func_8002E64C(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
         t = abs(arg0->fC) << 3;
         v = arg0->f4 - 0x200000;
         if (v < 0) {
@@ -3026,7 +3026,7 @@ s32 func_800301F0(FlightAudio *arg0)
         }
         u = t + 0x1000;
         t = u - (v >> 10);
-        func_8002DEC8(D_800BCEA1, SOUNDS[D_800BCEA4].left + t, SOUNDS[D_800BCEA4].right + t);
+        setGameVoiceVolume(D_800BCEA1, SOUNDS[D_800BCEA4].left + t, SOUNDS[D_800BCEA4].right + t);
     }
 #undef SOUNDS
 }
@@ -3042,7 +3042,7 @@ int func_8003048C(void)
 {
     func_800301A8();
     resetTrackedSlots();
-    func_8002DDE0();
+    stopAllGameVoices();
     func_8002F140();
     func_8002F254();
     return 0;
@@ -3136,7 +3136,7 @@ int applyMovieSlots(void *data)
 
 int func_80030750(void)
 {
-    func_8002DDE0();
+    stopAllGameVoices();
     resetTrackedSlots();
     return 0;
 }
@@ -4172,11 +4172,11 @@ void func_800323F8(s32 arg0)
     Unk800BCE4C *q;
     s32 v;
 
-    func_80027538(arg0);
+    setResidentArenaCursor(arg0);
     i = 0;
     do {
-        *(void **)((char *)D_800BCE54 + (off = i * 4) + 0x18) = func_80027410(0x4000);
-        *(void **)((char *)D_800BCE54 + off + 0x20) = func_80027410(0x1B800);
+        *(void **)((char *)D_800BCE54 + (off = i * 4) + 0x18) = allocResidentBytes(0x4000);
+        *(void **)((char *)D_800BCE54 + off + 0x20) = allocResidentBytes(0x1B800);
         i++;
     } while (i < 2);
 
@@ -4198,12 +4198,12 @@ void func_800324AC(u32 arg0)
 {
     int i;
 
-    func_80027538(arg0);
+    setResidentArenaCursor(arg0);
     i = 0;
     do {
         int o = i << 2;
-        *(void **)((char *)D_800BCE54 + o + 0x18) = func_80027410(0x4000);
-        *(void **)((char *)D_800BCE54 + o + 0x20) = func_80027410(0x1B800);
+        *(void **)((char *)D_800BCE54 + o + 0x18) = allocResidentBytes(0x4000);
+        *(void **)((char *)D_800BCE54 + o + 0x20) = allocResidentBytes(0x1B800);
         i++;
     } while (i < 2);
 }

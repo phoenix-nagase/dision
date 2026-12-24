@@ -29,7 +29,7 @@ void func_8002F2CC(void)
             D_800BCE99 = c;
         } else if ((~*(int *)D_800BCE60) & 0x20000000) {
             if (t == 0)
-                p->f1 = func_8002DB4C(p->f0);
+                p->f1 = playGameSample(p->f0);
             p->f2 = p->f2 - 1;
         }
     }

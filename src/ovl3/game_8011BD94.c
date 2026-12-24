@@ -13,7 +13,7 @@ extern Unk800BCE60 *D_800BCE60;
 extern Unk800BCE48 *D_800BCE48;
 extern RECT ovl3FirstClear;
 extern RECT ovl3SecondClear;
-extern int func_80027478(int);
+extern int peekResidentArena(int);
 extern int func_8011C05C(int, int, int, unsigned int, short, short, short, short, short, short, short, short);
 extern void func_8011C260(void);
 extern int func_8011C2F0(int);
@@ -26,7 +26,7 @@ int func_8011BD94(void)
     int v;
     switch (ovl3Display->state) {
     case 0:
-        v = func_80027478(0);
+        v = peekResidentArena(0);
         func_8011C05C(ovl3Display->f58, ovl3Display->f5C, v, 0xD740,
                       ovl3Display->s[0], ovl3Display->s[1], ovl3Display->s[2],
                       ovl3Display->s[3], ovl3Display->s[4], ovl3Display->s[5],

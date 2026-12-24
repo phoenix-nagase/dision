@@ -1924,7 +1924,13 @@ Overlay 2 routine 800E2124 draws a 128 by 4 strip, advances the counter at
 D_80112DC0 + 0x60 by one and draws 20 small tiles. Each consumes two random
 values, horizontal first. Both vertical offsets use a 156-row range.
 
-The first callback in D_8010B358 (800EB9EC) allocates a 28-byte menu record
+The 19 pointers in `menuPageBanks` at 8010B30C select the step
+banks for pages 0 through 18. Page 18 selects the disc checks.
+These are addresses of banks with distinct layouts. The dispatcher
+reads one function address per step and ignores the return register.
+Use each entry's own signature for a native call.
+
+The first callback in `menuBank6` at 8010B358 (800EB9EC) allocates a 28-byte menu record
 and two 0x2000-byte packet buffers. The context word at offset 4 selects the initial
 cursor at record offset 0x0C. The two buffer addresses at 0x10 and 0x14
 remain separate from that mutable cursor. Byte 8 starts at one. The setup
@@ -3353,7 +3359,7 @@ the bit-21 terminator. The next packet starts after that whole entry.
 
 ### Overlay 2 menu ramps
 
-After drawing the active scripts, `func_800E2494` calls `func_800DEECC`
+After drawing the active scripts, `func_800E2494` calls `stepMenuRamps`
 once. The menu pointers at +0x50, +0x54 and +0x58 select 16 signed
 halfwords each for current value, limit and state. State 1 increments
 toward the limit and state 3 decrements toward zero. The transition
@@ -4572,3 +4578,85 @@ State 1 adds 16 per update. At 200 the timer saturates, the state becomes
 and state reach zero. Starting at either endpoint takes 13 updates to
 open or 7 to close. Sound requests 0x3E and 0x36 occur on the first
 update from the respective endpoint. The caller ignores the zero result.
+
+## Resident arena and temporary storage
+
+Startup and scene changes pass the selected heap start to
+`resetResidentArena`. It sets the base at game state +0x18 and the cursor
+at +0x1C. All four overlays call `allocResidentBytes`. It advances the
+cursor by the byte count rounded up to four and returns the old address.
+If the cursor passes 0x801FB700, the allocator returns null and leaves
+the cursor advanced.
+`residentBytesRemaining` subtracts the cursor from that limit without
+clamping the result.
+
+`peekResidentArena` checks the same rounded request and returns the
+current address on success without advancing it. Callers can save their
+position by requesting zero bytes.
+`setResidentArenaCursor` writes an absolute address without alignment or
+an upper bound check. A position below the base triggers a warning and
+a zero return after the write. Restoring a saved position makes the
+temporary space available again.
+
+`probeResidentArenaLowerBound` leaves the cursor unchanged despite its
+MemFree diagnostic. It clears the low two bits of the argument and adds
+the result to the cursor using 32-bit arithmetic. It returns zero if the
+unsigned sum falls below the base and the original cursor otherwise.
+Overlay 1 maintains a separate menu cursor and usage count.
+`releaseMenuBytes` subtracts the rounded-up size from both.
+
+The stage loaders give `unpackAndUploadTimList` a destination. It
+expands there, relocates the offsets and passes the full header word
+as the count to `uploadTimList`. Each image sends pixels before its
+palette when both are present. The wrapper returns the decoder's end
+address. The stage loaders wait for drawing to finish before reusing
+the space.
+
+## Overlay 2 draw slot motion and menu controls
+
+`setActiveDrawSlotMask` replaces one bank’s entire mask. The motion
+helpers take the bank first and the slot second. They leave the mask
+and the first two halfwords of the slot record alone. `initDrawSlotMotion`
+loads the slot’s starting offsets and velocity, sets phase 0 and clears
+the shared timer at +0x1A4. Setting or resetting the offset selects
+phase 1 and clears velocity. `reverseDrawSlotMotion` preserves both
+offsets, negates the velocity in 16 bits and selects phase 2.
+
+Draw commands with a nonzero selection index compare the requested
+value with the corresponding byte in the 64-byte menu table. Index
+zero bypasses the comparison. The byte accessors still read and write
+entry zero normally.
+
+`setMenuRamp` always writes the state. A negative current value or
+limit preserves that field independently. After the active scripts
+run, `stepMenuRamps` advances all 16 ramps. State 1 counts up to the
+limit and state 3 counts down to zero. Each switches to state 2 or 0
+respectively on the next update that finds the endpoint reached or
+passed, leaving the value unchanged.
+
+## Game samples and SPU voices
+
+`playGameSample` takes a sample index and returns a voice index (0–23)
+or `0xFF`. The descriptor's first byte selects a voice. A selector of
+`0xFF` requests the first free voice from 12–23. For samples `0x2E`–`0x31`,
+the game first tries playback with reuse of a matching pooled voice,
+discards that result and still runs normal selection. The second attempt
+can return `0xFF` even if the first succeeded.
+
+`playGameSampleOnVoice` uses the supplied voice and rejects only `0xFF`.
+`playGameSampleOnFreeVoice` always uses the pool. Reservation changes
+state 0 to 2. Initialization sets state 1 and queues key-on.
+`requestGameVoiceKeyOff` replaces the flags with 2 and leaves the voice
+allocated until release. `stopAllGameVoices` releases all 24 and sends
+one key-off mask.
+
+The descriptor's signed default note is distinct from its SPU center
+note. Voice volumes retain negative values and clamp only above
+`0x3FFF`. Stereo scaling preserves the signs. Mono combines the absolute
+values. The level target stores 100 percent as 128, with a signed frame
+count. A nonpositive count selects the target on the next update.
+
+Reverb setup selects mode 3 and saves the depths. Enabling voice reverb
+clears the work area before applying the depths to the mix and enabling
+all voices. Disabling it zeros the depths and clears the work area last.
+Selecting mode 0 and switching reverb off is a separate operation.

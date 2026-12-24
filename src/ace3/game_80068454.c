@@ -2167,7 +2167,7 @@ void resetParticlePools(void)
 
 void allocateParticlePools(void)
 {
-    D_800BD080 = func_80027410(sizeof(Unk800BD080));
+    D_800BD080 = allocResidentBytes(sizeof(Unk800BD080));
     resetParticlePools();
 }
 

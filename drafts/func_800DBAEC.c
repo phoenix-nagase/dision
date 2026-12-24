@@ -24,8 +24,8 @@ int func_800DBAEC(unsigned char *p)
         p[2] = t;
     }
     p[3] = 0;
-    func_800DECA8(2, 0x10);
-    func_800DEDF0(2, 0x10000);
+    resetDrawSlotOffset(2, 0x10);
+    setActiveDrawSlotMask(2, 0x10000);
     t = p[3];
     if (t == 0) {
         ((char *)D_80112DC0[0x17])[0x32] = p[0];

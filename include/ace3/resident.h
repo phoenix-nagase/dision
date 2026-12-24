@@ -6,9 +6,9 @@
 
 /* Entry points in ACE3.BIN also called from the overlay slot. */
 int sprintf(char *dst, const char *fmt, ...);
-void func_8002722C(void *images, s32 count);
-void *func_80027410(s32 bytes);
-u32 func_80027538(u32 address);
+void uploadTimList(void *images, s32 count);
+void *allocResidentBytes(s32 bytes);
+u32 setResidentArenaCursor(u32 address);
 s32 func_8002D6E0(int unused);
 void func_80030F64(SVECTOR *rot, SVECTOR *delta);
 
@@ -20,7 +20,7 @@ void clearAssetReadPending(s32 result);
 int streamReadListSize(int *ids, int count);
 void enqueueStreamReadList(int *ids, int count, int address, void (*done)(s32));
 
-int func_80027380(int add, int *arr, int n);
+int relocateOffsets(int add, int *arr, int n);
 s32 func_8002877C(char *buf, const char *fmt, void *ap);
 s32 getStreamReadProgress(u32 *position);
 u_long *func_8002D3F4(u_long *ot, u_long *cursor);

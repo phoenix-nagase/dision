@@ -6,3 +6,4 @@ SetDrawMode = 0x800AC7F8;
 rsin = 0x800A60F8;
 MoveImage = 0x800A8500;
 strcat = 0x800ADD88;
+allocResidentBytes = 0x80027410;

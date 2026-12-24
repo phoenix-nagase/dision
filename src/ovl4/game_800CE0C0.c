@@ -387,7 +387,7 @@ u32 transitionPages[5] = {0};
 Ovl4Text *D_800D1544 = 0;
 Ovl4Buffers *D_800D1548 = 0;
 extern u_long overlayTim[];
-extern void *func_80027410(int);
+extern void *allocResidentBytes(int);
 extern void clearConsoleText(void);
 extern char *strcpy(char *, const char *);
 
@@ -399,12 +399,12 @@ int initConsoleScene(void)
     D_800BCE48->f14 = 0;
     D_800BCE48->f0 |= 1;
     CONTEXT->f0 |= 0x10000000;
-    D_800D1544 = func_80027410(0x464);
-    D_800D1548 = func_80027410(0xC);
-    STATE->prims[0] = func_80027410(0x65F0);
-    STATE->prims[1] = func_80027410(0x65F0);
-    D_800D1548->bufs[0] = func_80027410(0x11C);
-    D_800D1548->bufs[1] = func_80027410(0x11C);
+    D_800D1544 = allocResidentBytes(0x464);
+    D_800D1548 = allocResidentBytes(0xC);
+    STATE->prims[0] = allocResidentBytes(0x65F0);
+    STATE->prims[1] = allocResidentBytes(0x65F0);
+    D_800D1548->bufs[0] = allocResidentBytes(0x11C);
+    D_800D1548->bufs[1] = allocResidentBytes(0x11C);
     clearConsoleText();
     D_800D1544->f0 = 0;
     D_800D1544->f452 = 0;

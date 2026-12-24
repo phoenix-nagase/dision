@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl2/menu_banks.h"
 
 extern void func_800E7498(void);
 extern void func_800E7554(void);
@@ -55,7 +56,7 @@ extern void func_800EB064(void);
 extern void func_800EB174(void);
 extern int func_800EB280(void);
 
-/* D_8010B30C selects the page, then DF8->f1 selects a step.
+/* menuPageBanks selects the page, then DF8->f1 selects a step.
  * The dispatcher ignores results. Keep each callback's declared type. */
 typedef void (*MenuStep)(void);
 typedef int (*MenuResultStep)(void);
@@ -152,4 +153,36 @@ struct {
     MenuResultStep step3;
 } menuPage15Steps = {
     func_800EAF44, func_800EB064, func_800EB174, func_800EB280
+};
+
+extern void func_800EB388(void);
+extern void func_800EB42C(void);
+extern void func_800EB4F4(void);
+extern void func_800EB57C(void);
+extern int checkStageDisc(void);
+extern int func_800EB944(void);
+extern int func_800EB98C(void);
+
+/* Pages 16 through 18 of the dispatch table at 0x8010B30C. */
+void (*menuPage16Steps[2])(void) = {func_800EB388, func_800EB42C};
+void (*menuPage17Steps[2])(void) = {func_800EB4F4, func_800EB57C};
+int (*stageDiscSteps[3])(void) = {checkStageDisc, func_800EB944, func_800EB98C};
+
+/* The entries point at objects. Page banks have different lengths and
+ * some contain both void and integer-returning steps. */
+const void *menuPageBanks[19] = {
+    &menuPage0Steps,  &menuPage1Steps,  &menuPage2Steps,  &menuPage3Steps,
+    &menuPage4Steps,  &menuPage5Steps,  &menuPage6Steps,  &menuPage7Steps,
+    &menuPage8Steps,  &menuPage9Steps,  &menuPage10Steps, &menuPage11Steps,
+    &menuPage12Steps, &menuPage13Steps, &menuPage14Steps, &menuPage15Steps,
+    &menuPage16Steps, &menuPage17Steps, &stageDiscSteps
+};
+
+extern void func_800EB9EC(void);
+extern int func_800EBBD0(void);
+extern void func_800EBC3C(void);
+extern void func_800EBD48(void);
+
+MenuBank6 menuBank6 = {
+    {func_800EB9EC, func_800EBBD0, func_800EBC3C, func_800EBD48}
 };

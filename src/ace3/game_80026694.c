@@ -420,7 +420,7 @@ void uploadTim(void *tim)
         LoadImage(ti.crect, ti.caddr);
 }
 
-void func_8002722C(void *arg0, s32 n)
+void uploadTimList(void *arg0, s32 n)
 {
     TIM_IMAGE ti;
     s32 i;
@@ -438,11 +438,11 @@ void func_8002722C(void *arg0, s32 n)
     }
 }
 
-s32 func_800272F0(s32 arg0, s32 *arg1)
+s32 unpackAndUploadTimList(s32 arg0, s32 *arg1)
 {
     s32 r = func_800AFD08(arg0, arg1);
 
-    func_8002722C((void *)relocateOffsetList(arg1), *arg1);
+    uploadTimList((void *)relocateOffsetList(arg1), *arg1);
     return r;
 }
 
@@ -463,7 +463,7 @@ s32 **relocateOffsetList(void *arg0)
     return (s32 **)(a0 + 1);
 }
 
-int func_80027380(int add, int *arr, int n)
+int relocateOffsets(int add, int *arr, int n)
 {
     int i;
 
@@ -476,7 +476,7 @@ int func_80027380(int add, int *arr, int n)
     return add;
 }
 
-int func_800273BC(unsigned char *p, int n, int a2) {
+int computeStridedByteSum(unsigned char *p, int n, int a2) {
     int sum;
     int k;
 
@@ -495,13 +495,13 @@ int func_800273BC(unsigned char *p, int n, int a2) {
     return sum - a2;
 }
 
-void func_800273FC(s32 arg0)
+void resetResidentArena(s32 arg0)
 {
     D_800BCE60->f1C = arg0;
     D_800BCE60->f18 = arg0;
 }
 
-void *func_80027410(s32 arg0)
+void *allocResidentBytes(s32 arg0)
 {
     u32 size = arg0;
     u32 old;
@@ -519,7 +519,7 @@ void *func_80027410(s32 arg0)
     return (void *)old;
 }
 
-int func_80027478(int arg0)
+int peekResidentArena(int arg0)
 {
     u32 size = arg0;
     u32 new;
@@ -535,7 +535,7 @@ int func_80027478(int arg0)
     return D_800BCE60->f1C;
 }
 
-u32 func_800274E0(u32 size)
+u32 probeResidentArenaLowerBound(u32 size)
 {
     u32 new;
     u32 lo;
@@ -551,7 +551,7 @@ u32 func_800274E0(u32 size)
     return D_800BCE60->f1C;
 }
 
-u32 func_80027538(u32 arg0)
+u32 setResidentArenaCursor(u32 arg0)
 {
     u32 p = arg0; /* FAKE(var): set again below; arg0 then stays in $a0 up to the branch */
     u32 t = D_800BCE60->f18;
@@ -565,12 +565,12 @@ u32 func_80027538(u32 arg0)
     return p;
 }
 
-int func_80027584(void)
+int residentBytesRemaining(void)
 {
     return 0x801FB700 - *(int *)((char *)D_800BCE60 + 0x1C);
 }
 
-int *func_8002759C(int *dst, int *src, int n)
+int *copyWordsForward(int *dst, int *src, int n)
 {
     int i;
     for (i = 0; i < n; i++) {

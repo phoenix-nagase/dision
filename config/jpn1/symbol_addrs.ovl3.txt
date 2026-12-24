@@ -31,3 +31,5 @@ StoreImage = 0x800A84A0; // type:func absolute:True
 ClearOTagR = 0x800A8680; // type:func absolute:True
 DrawOTag = 0x800A8788; // type:func absolute:True
 drawMovieFrame = 0x8011CB5C; // type:func
+allocResidentBytes = 0x80027410; // type:func absolute:True
+peekResidentArena = 0x80027478; // type:func absolute:True

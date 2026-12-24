@@ -1214,7 +1214,7 @@ s32 updatePanelCue(void)
     }
     if (panelCue.f4 == 2) {
         if (getRadioCueState() != 0) {
-            func_8002DDA8(panelCue.f8);
+            requestGameVoiceKeyOff(panelCue.f8);
             func_8004197C(0);
             panelCue.f4 = 1;
             panelCue.f6 = -1;
@@ -1227,14 +1227,14 @@ s32 updatePanelCue(void)
         }
     }
     if (panelCue.f6 == 0 && (D_800BCE54->f4 & 4) && panelCue.f4 == 1) {
-        panelCue.f8 = func_8002DB4C(panelCue.f9);
+        panelCue.f8 = playGameSample(panelCue.f9);
         func_80041920(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
         panelCue.f4 = 2;
         panelCue.f6 = -1;
     }
     if (panelCue.f6 == 0xC) {
         if (panelCue.f4 == 1 && getRadioCueState() == 0) {
-            func_8002DB4C(0x35);
+            playGameSample(0x35);
         }
     }
     if (panelCue.f6 >= 0) {
@@ -2564,9 +2564,9 @@ void func_8004C6EC(void)
     s32 i;
     s32 j;
 
-    D_800BCFEC = (Unk800BCFEC *)func_80027410(sizeof(Unk800BCFEC));
+    D_800BCFEC = (Unk800BCFEC *)allocResidentBytes(sizeof(Unk800BCFEC));
     for (i = 0; i < 2; i++) {
-        D_800BCFE8 = (Unk800BCFE8 *)func_80027410(sizeof(Unk800BCFE8));
+        D_800BCFE8 = (Unk800BCFE8 *)allocResidentBytes(sizeof(Unk800BCFE8));
         D_800BCFEC->f0[i] = D_800BCFE8;
         for (j = 0; j < 0x20; j++) {
             setPolyFT4(&D_800BCFE8->f280[j]);
@@ -2876,7 +2876,7 @@ void initMissionObjects(void)
         }
     }
 
-    D_800BCEF4 = (GroupState *)func_80027410(D_800BCEDE * sizeof(GroupState));
+    D_800BCEF4 = (GroupState *)allocResidentBytes(D_800BCEDE * sizeof(GroupState));
     for (i = 0; i < D_800BCEDE; i++) {
         D_800BCEF4[i].f0 = 1;
         D_800BCEF4[i].f4 = D_800BCEEC[i].f2;
@@ -2885,7 +2885,7 @@ void initMissionObjects(void)
         D_800BCEF4[i].f8 = 0;
     }
 
-    D_800BCF18 = (s32 *)func_80027410(D_800BCEF1 * sizeof(s32));
+    D_800BCF18 = (s32 *)allocResidentBytes(D_800BCEF1 * sizeof(s32));
     for (i = 0; i < D_800BCEF1; i++) {
         if (D_800BCF0C[i].f0 == 4) {
             D_800BCF18[i] = 0;
@@ -2911,8 +2911,8 @@ void func_8004D4D0(void)
 {
     s32 i;
 
-    D_800BCEF8 = (Unk800BCEF8 *)func_80027410(D_800BCEE8 * sizeof(Unk800BCEF8));
-    D_800BCEC0 = (Unk800BCEC0 *)func_80027410(0x20 * sizeof(Unk800BCEC0));
+    D_800BCEF8 = (Unk800BCEF8 *)allocResidentBytes(D_800BCEE8 * sizeof(Unk800BCEF8));
+    D_800BCEC0 = (Unk800BCEC0 *)allocResidentBytes(0x20 * sizeof(Unk800BCEC0));
     for (i = 0; i < D_800BCEE8; i++) {
         D_800BCEF8[i].f4 = D_800BCE5C[i];
         D_800BCEF8[i].f8 = &D_800BCEC0[i];
@@ -2946,7 +2946,7 @@ void func_8004D680(void)
 {
     s32 i;
 
-    D_800BCEFC = (Unk800BCEFC *)func_80027410(D_800BCEF0 * sizeof(Unk800BCEFC));
+    D_800BCEFC = (Unk800BCEFC *)allocResidentBytes(D_800BCEF0 * sizeof(Unk800BCEFC));
     for (i = 0; i < D_800BCEF0; i++) {
         D_800BCEFC[i].f4 = D_800BCE4C[i];
         D_800BCEFC[i].f8 = &D_800BCF04[i];
@@ -3020,8 +3020,8 @@ void initPrimaryObjectSlots(void)
         kind = D_800BCEF8[i].f10;
         init = D_800BCEF8[i].activeStep;
         obj->f0 |= 0x4000;
-        D_800C67A0[i] = (Unk800C67A0 *)func_80027410(sizeof(Unk800C67A0));
-        D_800C6ED0[i] = (Unk800C6ED0 *)func_80027410(sizeof(Unk800C6ED0));
+        D_800C67A0[i] = (Unk800C67A0 *)allocResidentBytes(sizeof(Unk800C67A0));
+        D_800C6ED0[i] = (Unk800C6ED0 *)allocResidentBytes(sizeof(Unk800C6ED0));
         func_8004D800(i);
         if (rec->f0 == 0) {
             obj->f0 |= 0x40;

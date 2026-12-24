@@ -234,8 +234,8 @@ int func_80032754(void)
     SYS->f70 = D_800BCE60->f3B0;
     SYS->f74 = D_800BCE60->f3B4;
     DrawSync(0);
-    func_80027538(SYS->f5C);
-    D_800BCE54 = func_80027410(0x2BC);
+    setResidentArenaCursor(SYS->f5C);
+    D_800BCE54 = allocResidentBytes(0x2BC);
     CAM->f0 = 0;
     CAM->f4 = 0;
     CAM->f8 = 0;
@@ -250,16 +250,16 @@ int func_80032754(void)
     CAM->bounds.maxZ = 0x7FFFFFFF;
     CAM->f244 = SYS->f18;
     CAM->f244.fC[3] = (u16 *)SYS->f8;
-    D_800BCE5C = func_80027410(0x100);
+    D_800BCE5C = allocResidentBytes(0x100);
     D_800BCE4C = D_800BCE5C + 0x20;
     for (i = 0; i < 2; i++) {
-        D_800BCE5C[i] = func_80027410(0x58);
+        D_800BCE5C[i] = allocResidentBytes(0x58);
     }
     for (i = 2; i < 0x20; i++) {
-        D_800BCE5C[i] = func_80027410(0x5C);
+        D_800BCE5C[i] = allocResidentBytes(0x5C);
     }
     for (i = 0; i < 0x20; i++) {
-        D_800BCE4C[i] = func_80027410(0x94);
+        D_800BCE4C[i] = allocResidentBytes(0x94);
     }
     for (i = 0; i < 0x40; i++) {
         Unk800BCE4C *o = D_800BCE5C[i];
@@ -302,7 +302,7 @@ int func_80032754(void)
     SetGeomOffset(0, 0);
     func_800A7138(CAM->f28->f24);
     func_8005E7EC(CAM->f28->f28, CAM->f28->f2A, CAM->f28->f24);
-    CAM->f288 = func_80027410(0x24);
+    CAM->f288 = allocResidentBytes(0x24);
     buildRangeThresholds(CAM->f244.f0->fC, CAM->f244.f0->fE, CAM->f288);
     {
         Unk80032754_54 *c = CAM;
@@ -405,7 +405,7 @@ int func_80032754(void)
     }
     func_80035740(1);
     configureStageBounds(D_800BCE60->f38C);
-    CAM->f2B8 = func_80027478(0);
+    CAM->f2B8 = peekResidentArena(0);
     if (D_800BCE60->f3A5 != 0) {
         func_800324AC(CAM->f2B8);
         SYS->f70 = 0x4000000;
@@ -974,7 +974,7 @@ int func_80034160(void)
         if (p->f0 & 0x20)
         {
             p->f0 &= ~0x20;
-            func_8002DDE0();
+            stopAllGameVoices();
             func_8002937C();
             requestSceneChange(0x400, D_800BCE54->f8);
             func_8006D078();
@@ -1513,7 +1513,7 @@ int func_800357C0(void)
 }
 
 extern u8 stageFadeModes[60];
-void func_8002DAF4(void);
+void disableGameVoiceReverb(void);
 void advanceStageEntry(void);
 
 int loadFirstStageFile(void)
@@ -1522,7 +1522,7 @@ int loadFirstStageFile(void)
     void *t;
 
     func_8002C6A8(0, 0);
-    func_8002DAF4();
+    disableGameVoiceReverb();
     if (D_800BCE60->f3A5)
         advanceStageEntry();
     D_800BCE60->f957 = 0;
@@ -1530,7 +1530,7 @@ int loadFirstStageFile(void)
     D_800BCE60->f958 = 0;
     D_800BCE60->f3AC = 0;
     D_800BCE50->f60 = firstStageFiles[stage];
-    t = func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    t = allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
     enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     D_800BCE48->f4 = 0;
@@ -1559,22 +1559,22 @@ s32 unpackStageBlock(void)
 
     h = relocateOffsetList((void *)sys->f60);
     loadSampleBank(h[16]);
-    func_800272F0((s32)h[15], h[16]);
+    unpackAndUploadTimList((s32)h[15], h[16]);
     DrawSync(0);
-    func_800272F0((s32)h[14], h[15]);
+    unpackAndUploadTimList((s32)h[14], h[15]);
     DrawSync(0);
-    func_800272F0((s32)h[13], h[14]);
+    unpackAndUploadTimList((s32)h[13], h[14]);
     DrawSync(0);
-    func_800272F0((s32)h[12], h[13]);
+    unpackAndUploadTimList((s32)h[12], h[13]);
     DrawSync(0);
-    func_800272F0((s32)h[11], h[12]);
+    unpackAndUploadTimList((s32)h[11], h[12]);
     DrawSync(0);
     /* Move the packed prefix out of the way before expanding it in place. */
     n = (s32)((u32)h[11] - (u32)h) >> 2;
     dst = (s32 **)((u32)0x801FB700 - ((u32)n << 2));
     wordDelta = (s32)((u32)dst - (u32)h);
     wordDelta >>= 2;
-    func_8002759C((int *)dst, (int *)h, n);
+    copyWordsForward((int *)dst, (int *)h, n);
     /* Only the eleven packed table pointers move with the prefix. */
     dst[0] += wordDelta;
     dst[1] += wordDelta;
@@ -1626,22 +1626,22 @@ s32 unpackStageBlock(void)
     st[9] = (s32 *)relocateOffsetList(h[9]);
     st[10] = (s32 *)relocateOffsetList(h[10]);
     for (i = 1; i <= *h[2]; i++) {
-        func_80027380(st[2][i], (int *)(st[2][i] + 4), 4);
+        relocateOffsets(st[2][i], (int *)(st[2][i] + 4), 4);
     }
     for (i = 0; i < *h[3]; i++) {
-        func_80027380(st[3][i], (int *)(st[3][i] + 4), 6);
+        relocateOffsets(st[3][i], (int *)(st[3][i] + 4), 6);
     }
     for (i = 0; i < *h[4]; i++) {
-        func_80027380(st[4][i], (int *)(st[4][i] + 4), 6);
+        relocateOffsets(st[4][i], (int *)(st[4][i] + 4), 6);
     }
     for (i = 0; i < *h[5]; i++) {
-        func_80027380(st[5][i], (int *)(st[5][i] + 4), 4);
+        relocateOffsets(st[5][i], (int *)(st[5][i] + 4), 4);
     }
     for (i = 0; i < *h[4]; i++) {
         st[3][i + 0x60] = st[4][i];
     }
     func_8005EBB8((s32)st[0] + 8, (short *)((s32)st[0] + 0x78), st[0][0x1D]);
-    func_80027538((u32)h[11]);
+    setResidentArenaCursor((u32)h[11]);
     func_800357C0();
     return 0x4000000;
 }
@@ -1652,7 +1652,7 @@ int loadSecondStageFile(void)
     void *t;
 
     D_800BCE50->f60 = secondStageFiles[D_800BCE60->f38E];
-    t = func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    t = allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
     enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     func_800357C0();
@@ -1673,13 +1673,13 @@ int unpackSecondaryStageBlock(void)
 
     block = relocateOffsetList((void *)state->f60);
     loadSampleBank(block[3]);
-    func_800272F0((int)block[2], block[3]);
+    unpackAndUploadTimList((int)block[2], block[3]);
     DrawSync(0);
     words = (s32)((u32)block[2] - (u32)block) >> 2;
     copy = (s32 **)((u32)0x801FB700 - ((u32)words << 2));
     delta = (s32)((u32)copy - (u32)block);
     delta >>= 2;
-    func_8002759C((s32 *)copy, (s32 *)block, words);
+    copyWordsForward((s32 *)copy, (s32 *)block, words);
     copy[0] += delta;
     copy[1] += delta;
     end = (s32 *)(block + 4);
@@ -1691,12 +1691,12 @@ int unpackSecondaryStageBlock(void)
     tables->records = relocateOffsetList(block[0]);
     for (i = 0; i < *block[0]; i++) {
         list = tables->records;
-        func_80027380((int)list[i], list[i] + 1, 6);
+        relocateOffsets((int)list[i], list[i] + 1, 6);
     }
     D_800BCE60->secondaryRecordCount = *block[0];
     tables->effects = (Unk800BCE50_C *)block[1];
-    func_80027538((u32)block[2]);
-    D_800BCE50->secondaryEnd = func_80027478(0);
+    setResidentArenaCursor((u32)block[2]);
+    D_800BCE50->secondaryEnd = peekResidentArena(0);
     func_800357C0();
     D_800BCE48->f4 = 0;
     D_800BCE48->f14 = 0;
@@ -1722,7 +1722,7 @@ int loadStageEntry(void)
     void *t;
 
     D_800BCE50->f60 = stageEntries[D_800BCE60->f3A6].file;
-    t = func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    t = allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCBE0->f8 = 1;
     enqueueStreamReadList(&D_800BCE50->f60, 1, (int)t, func_800357B4);
     func_800357C0();
@@ -2282,9 +2282,9 @@ s32 updateMissionScene(void)
         }
         if (n % 30 == 0) {
             if (n > 300) {
-                func_8002DB4C(0x38);
+                playGameSample(0x38);
             } else {
-                func_8002DB4C(0x39);
+                playGameSample(0x39);
             }
         }
     } else if (mode & 8) {
@@ -2863,11 +2863,11 @@ void func_80038C78(void) {
     off = 0x18C;
     *p = *p | 0x10000000;
     resetParticlePools();
-    D_800BCF5C = func_80027478(i);
-    D_800BCF58 = func_80027410(0x98C);
-    func_8002759C((int *)D_800BCF58, (int *)D_800BCE54->f28, 0x63);
+    D_800BCF5C = peekResidentArena(i);
+    D_800BCF58 = allocResidentBytes(0x98C);
+    copyWordsForward((int *)D_800BCF58, (int *)D_800BCE54->f28, 0x63);
     do {
-        func_8002759C((int *)(D_800BCF58 + off), (int *)D_800BCE5C[i], 8);
+        copyWordsForward((int *)(D_800BCF58 + off), (int *)D_800BCE5C[i], 8);
         i++;
         off += 0x20;
     } while (i < 0x40);
@@ -2883,14 +2883,14 @@ void func_80038D1C(int arg0)
     int off;
 
     p = D_800BCE54->f28;
-    func_8002759C((int *)p, (int *)D_800BCF58, 0x63);
+    copyWordsForward((int *)p, (int *)D_800BCF58, 0x63);
     setCameraRange(p, p->f28, p->f2A, p->f24, D_800BCE54->f288);
 
     if (arg0 != 0) {
         i = 0;
         off = 0x18C;
         for (; i < 0x40; i++, off += 0x20) {
-            func_8002759C(temp, (int *)(D_800BCF58 + off), 8);
+            copyWordsForward(temp, (int *)(D_800BCF58 + off), 8);
             {
                 Unk800BCE4C *q = D_800BCE5C[i];
                 q->f0 = temp[0];
@@ -2903,12 +2903,12 @@ void func_80038D1C(int arg0)
         i = 0;
         off = 0x18C;
         for (; i < 0x40; i++, off += 0x20) {
-            func_8002759C((int *)D_800BCE5C[i],
+            copyWordsForward((int *)D_800BCE5C[i],
                           (int *)(D_800BCF58 + off), 8);
         }
     }
 
-    func_80027538(D_800BCF5C);
+    setResidentArenaCursor(D_800BCF5C);
     resetEffectPools();
     {
         u32 *p60 = (u32 *)D_800BCE60;
