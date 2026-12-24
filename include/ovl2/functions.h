@@ -99,7 +99,7 @@ extern void func_800D3388(void);
 extern void func_800D38EC(void);
 extern void func_800D3BE0(void);
 extern void func_800D3FA0(void);
-extern void func_800D91FC(void);
+extern void updateAxisCalibration(void);
 extern void func_800D9994(void);
 extern void func_800DEB5C(int, int, int, short, short, short);
 extern void func_800DECA8(int a0, int a1);

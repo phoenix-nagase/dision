@@ -2139,11 +2139,197 @@ void func_800D911C(unsigned char *context)
     D_80112DDC[1] = t + 1;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800D91FC);
-
 extern POLY_G3 *func_800F73A4(Ovl2PolySrcG3 *, POLY_G3 *, u_long *);
-/* The saved calibration of one axis in the context record (four at 0x2B0). */
+/* Both calibration banks store lo, middle and high samples per axis. */
 typedef struct { u8 lo, mid, hi, pad; } Ovl2CalRec;
+
+static inline int calibrationOffset(int sample)
+{
+    return (sample - 0x80) * 70 / 128;
+}
+
+void updateAxisCalibration(void)
+{
+    /* Retail leaves line.abe at sp+0x1B untouched. emitMenuLinePair reads
+       the existing byte for both packets. See docs/runtime.md. */
+    Ovl2PrimSrc2 line;
+    int high;
+    int low;
+    Ovl2CalRec *saved;
+    Ovl2PolySrcG4 *g;
+    int axis;
+
+    g = &OVL2_DD->gradient;
+    axis = OVL2_CX->rawAxes[1];
+    /* Mode 1 starts at step 0 and advances only to 1 and 2. */
+    switch (OVL2_DD->calibrationStep) {
+    case 0:
+        if (axis >= 0x80) {
+            high = calibrationOffset(axis);
+            low = 0;
+        } else {
+            high = 0;
+            low = calibrationOffset(axis);
+        }
+        if ((OVL2_CX->f12C & 0x40) && axis > 0x90) {
+            func_8002DB4C(0x3C);
+            OVL2_DD->axisHigh[1] = axis;
+            OVL2_DD->calibrationStep = 1;
+        }
+        break;
+    case 1:
+        if (axis >= 0x80) {
+            high = calibrationOffset(OVL2_DD->axisHigh[1]);
+            low = 0;
+        } else {
+            high = calibrationOffset(OVL2_DD->axisHigh[1]);
+            low = calibrationOffset(axis);
+        }
+        if ((OVL2_CX->f12C & 0x40) && axis < 0x70) {
+            func_8002DB4C(0x3C);
+            OVL2_DD->axisLow[1] = axis;
+            OVL2_DD->calibrationStep = 2;
+        }
+        break;
+    case 2:
+        high = calibrationOffset(OVL2_DD->axisHigh[1]);
+        low = calibrationOffset(OVL2_DD->axisLow[1]);
+        if (OVL2_CX->f12C & 0x40) {
+            func_8002DB4C(0x3C);
+            saved = (Ovl2CalRec *)(D_800BCE60 + 0x30C);
+            saved[1].lo = OVL2_DD->axisLow[1];
+            saved[1].mid = D_800BCE60[0x64];
+            saved[1].hi = OVL2_DD->axisHigh[1];
+            D_80112DDC[0] = 0;
+            D_80112DDC[1] = 0;
+            func_800DECA8(2, 0);
+            func_800DEBB8(0, 1);
+        }
+        break;
+    }
+
+    OVL2_F5C[0x14] = D_80112DDC[0xFC] + 0x4A;
+
+    line.r = 0x80;
+    line.g = 0x80;
+    line.b = 0x80;
+    line.x0 = 0x82;
+    line.y0 = 0x28;
+    line.x1 = 0x96;
+    line.y1 = 0x28;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0x82;
+    line.y0 = 0x6E;
+    line.x1 = 0x96;
+    line.y1 = 0x6E;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0x82;
+    line.y0 = 0xB4;
+    line.x1 = 0x96;
+    line.y1 = 0xB4;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0x82;
+    line.y0 = 0x28;
+    line.x1 = 0x82;
+    line.y1 = 0xB4;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0x96;
+    line.y0 = 0x28;
+    line.x1 = 0x96;
+    line.y1 = 0xB4;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    line.x0 = 0xAA;
+    line.y0 = 0x28;
+    line.x1 = 0xBE;
+    line.y1 = 0x28;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0xAA;
+    line.y0 = 0x6E;
+    line.x1 = 0xBE;
+    line.y1 = 0x6E;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0xAA;
+    line.y0 = 0xB4;
+    line.x1 = 0xBE;
+    line.y1 = 0xB4;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0xAA;
+    line.y0 = 0x28;
+    line.x1 = 0xAA;
+    line.y1 = 0xB4;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+    line.x0 = 0xBE;
+    line.y0 = 0x28;
+    line.x1 = 0xBE;
+    line.y1 = 0xB4;
+    OVL2_DD->f8 = emitMenuLinePair(&line, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    g->x0 = 0x82;
+    g->y0 = 0x6E;
+    g->x1 = 0x96;
+    g->y1 = 0x6E;
+    g->x2 = 0x82;
+    g->y2 = high + 0x6E;
+    g->x3 = 0x96;
+    g->y3 = high + 0x6E;
+    g->r2 = 0x40;
+    g->g2 = 0x37;
+    g->b2 = 0;
+    g->r3 = 0x40;
+    g->g3 = 0x37;
+    g->b3 = 0;
+    OVL2_DD->f8 = func_800F7244(g, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    g->x0 = 0x82;
+    g->y0 = 0x6E;
+    g->x1 = 0x96;
+    g->y1 = 0x6E;
+    g->x2 = 0x82;
+    g->y2 = low + 0x6E;
+    g->x3 = 0x96;
+    g->y3 = low + 0x6E;
+    OVL2_DD->f8 = func_800F7244(g, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    g->x0 = 0xAA;
+    g->y0 = 0x6E;
+    g->x1 = 0xBE;
+    g->y1 = 0x6E;
+    g->x2 = 0xAA;
+    g->y2 = -low + 0x6E;
+    g->y3 = -low + 0x6E;
+    g->x3 = 0xBE;
+    OVL2_DD->f8 = func_800F7244(g, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    g->x0 = 0xAA;
+    g->y0 = 0x6E;
+    g->x1 = 0xBE;
+    g->y1 = 0x6E;
+    g->x2 = 0xAA;
+    g->y2 = -high + 0x6E;
+    g->y3 = -high + 0x6E;
+    g->x3 = 0xBE;
+    OVL2_DD->f8 = func_800F7244(g, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    axis = calibrationOffset(OVL2_CX->rawAxes[1]);
+
+    g->x0 = 0x82;
+    g->y0 = axis + 0x6E;
+    g->x1 = 0x78;
+    g->y1 = axis + 0x64;
+    g->x2 = 0x78;
+    g->y2 = axis + 0x78;
+    OVL2_DD->f8 = func_800F73A4((Ovl2PolySrcG3 *)g, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+
+    g->x0 = 0xBE;
+    g->y0 = 0x6E - axis;
+    g->x1 = 0xC8;
+    g->y1 = 0x64 - axis;
+    g->x2 = 0xC8;
+    g->y2 = 0x78 - axis;
+    OVL2_DD->f8 = func_800F73A4((Ovl2PolySrcG3 *)g, OVL2_DD->f8, (u_long *)D_80112DC4[2]);
+}
+
 #define G3_D9994 ((Ovl2PolySrcG3 *)g)
 
 void func_800D9994(void)
@@ -2355,7 +2541,7 @@ void func_800D9994(void)
 void func_800DA444(unsigned char *context)
 {
     if (*(short *)(D_80112DDC + 0xC) == 1) {
-        func_800D91FC();
+        updateAxisCalibration();
     }
     if (*(short *)(D_80112DDC + 0xC) == 3) {
         func_800D9994();

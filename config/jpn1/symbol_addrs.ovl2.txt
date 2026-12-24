@@ -925,6 +925,7 @@ paletteSampleRect = 0x800CD76C; // size:0x8
 saveSlotName = 0x800E425C; // type:func
 
 // Names given with tools/rename.py, in address order.
+updateAxisCalibration = 0x800D91FC; // type:func
 packAccountRecord = 0x800E2AB4; // type:func
 unpackAccountRecord = 0x800E30F4; // type:func
 stepAccountWrite = 0x800E5A28; // type:func
