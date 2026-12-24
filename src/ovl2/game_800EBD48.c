@@ -1617,9 +1617,9 @@ _Static_assert(sizeof(PictureRequest) == 12, "picture request size");
 
 void configurePictureLayout(short kind)
 {
-    menuGraphics[0x45] = 0;
+    OVL2_GS->pictureMovieState = 0;
     OVL2_PIC->textState = 0;
-    menuGraphics[0x45] = 0;
+    OVL2_GS->pictureMovieState = 0;
     OVL2_PIC->streamEnabled = 0;
     unlockDetailsForPicture(*((BriefingPageView *)pictureViewer)->current);
     switch (kind) {
@@ -1699,7 +1699,7 @@ void configurePictureLayout(short kind)
             OVL2_PIC->streamEnabled = 1;
             initPictureTextForLayout(kind);
         } else if (pictureRecords[*((BriefingPageView *)pictureViewer)->current].layoutVariant == 1) {
-            menuGraphics[0x45] = 0x4000;
+            OVL2_GS->pictureMovieState = 0x4000;
         }
         setInputSpriteLayout(5, menuGraphics[0x2C], menuGraphics[0x2D]);
         break;
@@ -1718,7 +1718,7 @@ void configurePictureLayout(short kind)
             OVL2_PIC->streamEnabled = 1;
             initPictureTextForLayout(kind);
         } else {
-            menuGraphics[0x45] = 0x4000;
+            OVL2_GS->pictureMovieState = 0x4000;
         }
         break;
     case 5:
@@ -1779,7 +1779,7 @@ void configurePictureLayout(short kind)
         OVL2_PIC->uvs[0].y = 0;
         OVL2_PIC->uvs[0].w = 0x80;
         OVL2_PIC->uvs[0].h = 0x60;
-        menuGraphics[0x45] = 0x4000;
+        OVL2_GS->pictureMovieState = 0x4000;
         break;
     case 10:
         menuGraphics[0x47] = 1;
@@ -2377,7 +2377,7 @@ void updatePictureDisplay(void *arg)
         stepBriefingToLastPage();
     if (F1D_KIND == 0xB)
         stepBriefingToPenultimatePage();
-    if (*(int *)((char *)OVL2_GS + 0x114) != 0) {
+    if (OVL2_GS->pictureMovieState != 0) {
         if (F1D_KIND == 9)
             stepPictureMovie(0x40);
         else

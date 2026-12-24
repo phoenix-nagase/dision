@@ -3046,6 +3046,20 @@ passed to 800FC600 is 72 bytes on target. The two phase origins begin at
 offset 64 after ten 32-bit pointers. Use the returned end pointer when
 chaining allocations. Host pointer widths change the native layout.
 
+Picture playback uses three separate states. The viewer sets
+`pictureMovieState` at graphics offset +0x114 to 0x4000 to start playback.
+`beginPictureMovie` sets 0x8000. When the playback poll returns nonzero,
+`stepPictureMovie` writes 0x10000. The stream request has its own step
+number, independent of these values.
+
+In request step 2, a stop changes the request to step 3 but the current
+poll continues. A nonzero return from `decodeAvailablePictureMovieFrame`
+sets `decodeStopLatched` at decoder offset +0x11064. That routine returns
+one for a stop already pending on entry. A timeout sets the stop request
+and returns zero on that call. The latch and the output completion byte
+are separate. The caller tests the output byte when it finds the latch
+already set.
+
 ### Mission display and formation data
 
 The mission cue selector uses a stride of 11 bytes. Event 3 at 80048C0C

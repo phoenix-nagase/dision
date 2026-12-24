@@ -780,7 +780,7 @@ void updateObjectLinksAndRangesAfterMotion(void)
 {
     StageScene *scene;
 
-    func_8004BED4();
+    applyMissionObjectLinks();
     refreshObjectTargetRanges();
     scene = stageScene;
     if (scene->sceneState & 4) {

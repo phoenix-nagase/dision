@@ -173,7 +173,7 @@ independent of the same bit in the slot status word.
 
 ## Object links after movement
 
-The assembly routine at `8004BED4` runs before the range refresh. It
+`applyMissionObjectLinks` at `8004BED4` runs before the range refresh. It
 examines the byte count at `800BCEF1` and bit zero of each word in
 the link state array at `800BCF18`. Each enabled link uses a 20-byte
 record from the array at `800BCF0C`. The first halfword selects the
@@ -198,7 +198,7 @@ With that heading H and source pitch P, the signed sine table and its
 quarter-turn cosine give these offsets in stored position units.
 
 - X adds `(sin(H) * cos(P)) >> 9`.
-- Y adds `sin(P) << 5`.
+- Y adds `sin(P) * 32`.
 - Z adds `(cos(H) * cos(P)) >> 9`.
 
 The right shifts are arithmetic. If bit `0x4000` at offset +0x10 in `playerFlightState` is set, `spawnPresetMissile` receives the source flags, the updated

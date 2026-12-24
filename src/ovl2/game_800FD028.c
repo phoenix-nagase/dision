@@ -11,11 +11,7 @@ INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
 
 int stepPictureMovie(int mask)
 {
-    int *p;
-    int val;
-
-    p = menuGraphics;
-    val = *(int *)((char *)p + 0x114);
+    int val = OVL2_GS->pictureMovieState;
     if (val == 0x4000) {
         beginPictureMovie();
         return 0;
@@ -25,8 +21,7 @@ int stepPictureMovie(int mask)
         return 1;
     }
     if (func_800FD028(mask)) {
-        p = menuGraphics;
-        *(int *)((char *)p + 0x114) = 0x10000;
+        OVL2_GS->pictureMovieState = 0x10000;
     }
     return 0;
 }

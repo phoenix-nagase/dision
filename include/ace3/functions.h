@@ -153,7 +153,7 @@ extern void initDebriefReplay(void);
 extern void sampleDebriefPath(void);
 extern void resetPanelCue(void);
 extern s32 updatePanelCue(void);
-extern void func_8004BED4(void);
+extern void applyMissionObjectLinks(void);
 extern void propagateLinkedObjectDestruction(void);
 void updateHudWarningColors(Unk80063E4C *arg0);
 s32 updateCameraTargetSlot(void);

@@ -16,6 +16,7 @@ _Static_assert(sizeof(MovieDecoderInit) == 0x48, "movie initializer");
 _Static_assert(__builtin_offsetof(MovieDecoderInit, output) == 0x18, "movie outputs");
 _Static_assert(__builtin_offsetof(MovieDecoderInit, phase) == 0x40, "movie phase origins");
 _Static_assert(sizeof(MenuMovieDecoder) == 0x1106C, "movie decoder allocation");
+_Static_assert(__builtin_offsetof(MenuMovieDecoder, decodeStopLatched) == 0x11064, "picture decode stop latch");
 _Static_assert(__builtin_offsetof(MenuMovieDecoder, timeout) == 0x11068, "decoder timeout");
 #endif
 
@@ -2451,7 +2452,7 @@ void configurePictureMovieBuffers(MovieDecoderInit *a)
     menuMovieDecoder->writePage = 0;
     menuMovieDecoder->outputDone = 0;
     menuMovieDecoder->stopRequested = 0;
-    menuMovieDecoder->f11064 = 0;
+    menuMovieDecoder->decodeStopLatched = 0;
     menuMovieDecoder->timeout = 0x12C;
 }
 
@@ -2672,7 +2673,7 @@ void beginPictureMovie(void)
     s.x = a;
     s.y = c;
     ClearImage(&s, 0, 0, 0);
-    menuGraphics[0x45] = 0x8000;
+    OVL2_GS->pictureMovieState = 0x8000;
     menuGraphics[0x46] = 1;
 }
 
