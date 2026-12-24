@@ -6293,3 +6293,90 @@ The resident stage title table points into the small-data pool for entries
 the title prompt. The formatter's null substitution and the camera diagnostic
 label have separate storage. Their callers load full addresses, so inlining
 either as a short literal would change the generated instructions.
+
+## Overlay 2 draw slot motion and pointers
+
+Before reading a bank 0 script, `runDrawScript` steps the slot's motion.
+Slot 1 slides horizontally. Slot 7 waits for slot 5 to reach phase 1
+before moving vertically. During slot 12's opening motion, input masks
+0x04 and 0x08 each reverse the velocity if both held and newly pressed.
+When both qualify, the two reversals cancel and the slot still enters
+phase 2.
+
+Command 5 keeps the segment operand by reference. Command 6 checks
+the selection byte before reserving a line packet. If the segment
+transform rejects the line, the packet cursor still advances. An
+accepted line adds the slot offsets to both transformed endpoints.
+
+After slot 1 ends, `drawMenuChoicePointers` draws four black quads
+relative to that slot. The selected pointer accelerates up to 128
+angle units per update. A slowing pointer whose speed drops to 5
+subtracts 32 from its angle before adding the remaining speed.
+Below 5 it stops. Slot 12 has its own empty completion callback.
+
+## Overlay 2 preview positioning and return
+
+The preview list and stat panel slide the model and its clipping window independently. Ramp 2 moves the projection center from x = −245 to 80 at y = 132. Ramp 1 moves the window. Each uses the square of the remaining ramp distance, so the model can slide while the window stays open.
+
+The interactive view centers the projection at (160, 240). With a separate selection file, it rotates object slot 0. Returning to the list restores slot 2, rewinds the arena and queues the list model again. Without that file, the view rotates slot 2 directly and returns to browsing by restarting the ramps.
+
+## Overlay 2 stat panel transitions
+
+Before reusing the stage group buffer, the stat panel copies the displayed 24-byte record into the picker. When the new preview is ready, the chart interpolates from that copy to the new record. The preview draw helper submits the model for every nonzero state of ramp 2, including its upper limit.
+
+The gun and weapon cards use ramps 9 and 10. Starting a scroll selects the new card’s stats immediately, while the arrows still describe the displayed card. With the other ramp idle, the list can accept input as soon as a decreasing ramp reaches state 0. When an increasing ramp reaches state 2, the list commits the choice and clears the ramp, then accepts input on the next update.
+
+## Overlay 2 control options and button assignments
+
+Moving left or right on the first control row opens the binding editor.
+Page 2 skips the response and sensitivity rows and stays in button view.
+The other pages can switch between axes and buttons.
+
+Assigning a button clears the same action from the other buttons on
+that page. For actions 0 through 7 it also clears the axis covering
+that pair of directions. Actions 14 and 15 share a tap and hold switch.
+Action 19 has its own. At that prompt, confirm enables the switch and
+cancel disables it. Both choices keep the new assignment.
+
+## Overlay 2 control page refresh and axis assignments
+
+A change in controller kind requests a page check. With controller
+status clear, the menu selects the page and returns. For pages 0 through
+3, a later update uploads the page, clears the binding cursors and
+reloads the profile settings.
+
+The axis editor stores twice the chosen action index. Before writing
+the new binding, it replaces matching codes with 12 across 15 bytes
+starting at the current four-byte axis row. On page 3 this scan reaches
+the first three reversal flags of page 0. Choosing action zero replaces
+any zeroes there with 12 and leaves the fourth flag alone.
+
+## Console cursor and preview storage
+
+Overlay 4 uses the first word of the console text state to advance the
+sequence. The 44 by 25 character cells precede the column, row, cursor
+mode and cursor frame. Controls 1 and 2 select a blinking block and a
+four-character spinner. Drawing advances the frame before testing bit 4
+for the blink or bits 3 and 4 for the spinner. Printing resets the frame.
+
+The preview buffer in overlay 2 reserves its first 0x4000 bytes for the
+model. Selection and installation state follow it. The exit choice at
++0x4003 and saved allocation pointer at +0x4004 remain outside the model.
+
+## Display state and mission selection
+
+In `GameDisplayState`, `missionSlot` at +0x38C selects the first stage file
+and the row of movie and stream choices. The menu resolves a cursor position
+to `stageEntryId` at +0x38E. That ID selects the second file and equipment
+options. A separate lookup maps it to the player aircraft. On a return to
+the title menu, overlay 1 restores the pair from `savedMissionSlot` and
+`savedStageEntryId` at +0x390 and +0x392.
+
+The movie choice writes `stageIndex` at +0x1038. The stream choice writes
+`menuStreamIndex` at +0x3A8. Playback reads the stream ID from the selected
+`menuStreamTable` record.
+
+Each frame, `beginGameFrame` toggles `displayBufferIndex` at +4 and sets
+`frameOrderingTable` at +0xC to the first of three ordering tags in that
+buffer. Text and the loading fade link at the first tag. Presentation starts
+at the third tag unless bit 2 of `flags` at +0 is set.

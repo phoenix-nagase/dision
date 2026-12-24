@@ -161,11 +161,11 @@ void clearConsoleText(void)
 {
     unsigned i;
     int *p;
-    Ovl4Text *b = D_800D1544;
+    Ovl4Text *b = consoleTextState;
 
     b->row = 0;
     b->column = 0;
-    p = D_800D1544->text.words;
+    p = consoleTextState->text.words;
     for (i = 0; i < 0x113; i++) {
         *p = 0;
         p++;
@@ -179,7 +179,7 @@ void scrollConsoleUp(void)
     int *dst;
     unsigned i;
 
-    base = D_800D1544;
+    base = consoleTextState;
     dst = base->text.words;
     src = base->text.words + 11;
     for (i = 0; i < 0x108; i++)
@@ -200,8 +200,8 @@ void advanceConsoleLine(void)
     Ovl4Text *p;
     u8 row;
 
-    D_800D1544->column = 0;
-    p = D_800D1544;
+    consoleTextState->column = 0;
+    p = consoleTextState;
     row = p->row;
     if (row >= 24) {
         scrollConsoleUp();
@@ -212,19 +212,19 @@ void advanceConsoleLine(void)
 
 void consoleCarriageReturn(void)
 {
-    D_800D1544->column = 0;
+    consoleTextState->column = 0;
 }
 
 void moveConsoleCursorBack(void)
 {
-    Ovl4Text *p = D_800D1544;
+    Ovl4Text *p = consoleTextState;
     unsigned char v;
 
     v = p->column;
     if (v == 0)
     {
         p->column = 0x2B;
-        p = D_800D1544;
+        p = consoleTextState;
         v = p->row;
         if (v == 0)
         {
@@ -255,6 +255,6 @@ void setConsoleCursor(int a0, int a1)
         a1 = 0;
     if (a1 >= 0x19)
         a1 = 0x18;
-    D_800D1544->column = a0;
-    D_800D1544->row = a1;
+    consoleTextState->column = a0;
+    consoleTextState->row = a1;
 }

@@ -280,7 +280,7 @@ void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFil
     s32 scaled;
     Unk800BCE4C *player = sceneObjectSlots[0];
 
-    if (in->held < 0 && (gameDisplayState->f4 || AXIS_ABS(player->rotation.vz) >= 0x223)) {
+    if (in->held < 0 && (gameDisplayState->displayBufferIndex || AXIS_ABS(player->rotation.vz) >= 0x223)) {
         if (playerFlightState->f4 == 0x1000000)
             updateAutoLevelAxes(player, p, out, f, 0);
         else
@@ -2405,7 +2405,7 @@ void updatePlayerFlight(void)
         if (player->rotation.vz >= -3) {
             player->rotation.vz -= 4;
         }
-        if (gameDisplayState->f4 != 0 || abs(player->rotation.vz) >= 0x223) {
+        if (gameDisplayState->displayBufferIndex != 0 || abs(player->rotation.vz) >= 0x223) {
             updateZeroGravityPitchAssistAxes(player, flightAxisState, flightAxisOutput, flightAxisFilter);
         } else {
             flightAxisOutput->z = 0;

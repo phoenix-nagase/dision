@@ -45,7 +45,7 @@ extern void applyStreamMix(void);
 extern void printZeroFilledOverlayQuadText(char *fmt, ...);
 extern const char *recordMissionNames[61];
 extern const char *recordGroupNames[6];
-/* menuGraphics as func_800E1B48 reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
+/* menuGraphics as drawMenuChoicePointers reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
 typedef struct {
     char pad0[8];
     u_long *f8;
@@ -776,7 +776,7 @@ void drawControlPage3AxisLabels(void)
     ((Ovl2Dd *)panelMenuState)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)panelMenuState)->f8);
 }
 
-void func_800D4CA4(void) {
+void drawControlAxisLabels(void) {
     short *p;
 
     p = (short *)panelMenuState;
@@ -793,7 +793,7 @@ void func_800D4CA4(void) {
     }
 }
 
-void func_800D4D20(void)
+void openControlBindingEditor(void)
 {
     int i;
 
@@ -848,7 +848,7 @@ void func_800D4D20(void)
 }
 
 /* PROTO: integer result for retail branch scheduling. Callers must ignore fallthrough. */
-int func_800D4F78(void)
+int handleControlOptionsInput(void)
 {
     int n;
 
@@ -894,7 +894,7 @@ int func_800D4F78(void)
             playGameSample(0x3D);
         }
         if (OVL2_DDT->fE == 0 && n < 4) {
-            func_800D4D20();
+            openControlBindingEditor();
         }
         if (OVL2_DDT->fE == 1) {
             panelMenuState[0x14] = 1 - panelMenuState[0x14];
@@ -919,7 +919,7 @@ int func_800D4F78(void)
             playGameSample(0x3D);
         }
         if (OVL2_DDT->fE == 0 && n < 4) {
-            func_800D4D20();
+            openControlBindingEditor();
         }
         if (OVL2_DDT->fE == 1) {
             panelMenuState[0x14] = 1 - panelMenuState[0x14];
@@ -1095,7 +1095,7 @@ int func_800D4F78(void)
     }
 }
 
-void func_800D5BD4(void)
+void switchControlBindingView(void)
 {
     switch (((Ovl2Dd *)panelMenuState)->fC) {
     case 0:
@@ -1135,7 +1135,7 @@ void func_800D5BD4(void)
     panelMenuState[0x1C] = 1 - panelMenuState[0x1C];
 }
 
-void func_800D5D64(void)
+void handleButtonTapHoldChoice(void)
 {
     int i;
     int j;
@@ -1198,7 +1198,7 @@ void func_800D5D64(void)
     }
 }
 
-void func_800D60FC(void)
+void handleControlButtonAssignment(void)
 {
     unsigned char *p;
     unsigned char *q;
@@ -1286,7 +1286,7 @@ void func_800D60FC(void)
     }
 }
 
-void func_800D65BC(void)
+void handleControlButtonRowInput(void)
 {
     switch (((Ovl2Dd *)panelMenuState)->fC) {
     case 0:
@@ -1379,7 +1379,7 @@ void func_800D65BC(void)
     OVL2_F5C[8] = panelMenuState[0x1F];
 }
 
-int func_800D6B3C(void)
+int handleControlAxisReversal(void)
 {
     unsigned char *p;
     int i;
@@ -1476,7 +1476,7 @@ int func_800D6B3C(void)
     return 1;
 }
 
-void func_800D7194(void)
+void handleControlAxisAssignment(void)
 {
     unsigned char *q;
     unsigned char *p;
@@ -1574,7 +1574,7 @@ void func_800D7194(void)
     }
 }
 
-void func_800D7750(void)
+void handleControlAxisRowInput(void)
 {
     switch (OVL2_DDT->fC) {
     case 0:
@@ -1709,7 +1709,7 @@ void func_800D7750(void)
 }
 
 /* PROTO: integer result for retail branch scheduling. Callers must ignore fallthrough. */
-int func_800D7DB0(void)
+int stepControlBindingEditor(void)
 {
     Ovl2GLine3Src l3;
     Ovl2GLine4Src l4;
@@ -1804,19 +1804,19 @@ int func_800D7DB0(void)
         }
     } else if (panelMenuState[0x1C] == 0) {
         if (panelMenuState[0x22] == 0) {
-            func_800D7750();
+            handleControlAxisRowInput();
         } else if (panelMenuState[0x22] == 1) {
-            func_800D7194();
+            handleControlAxisAssignment();
         } else if (panelMenuState[0x22] == 2) {
-            func_800D6B3C();
+            handleControlAxisReversal();
         }
     } else {
         if (panelMenuState[0x23] == 0) {
-            func_800D65BC();
+            handleControlButtonRowInput();
         } else if (panelMenuState[0x23] == 1) {
-            func_800D60FC();
+            handleControlButtonAssignment();
         } else if (panelMenuState[0x23] == 2) {
-            func_800D5D64();
+            handleButtonTapHoldChoice();
         }
         switch (panelMenuState[0x23]) {
         case 0:
@@ -1922,7 +1922,7 @@ int func_800D7DB0(void)
             OVL2_F5C[0x14] = 0;
         }
         if (OVL2_DDT->fE == 1) {
-            func_800D5BD4();
+            switchControlBindingView();
         }
         if (OVL2_DDT->fE == 2) {
             panelMenuState[0x1D] = 1 - panelMenuState[0x1D];
@@ -1941,7 +1941,7 @@ int func_800D7DB0(void)
             OVL2_F5C[0x14] = 0;
         }
         if (OVL2_DDT->fE == 1) {
-            func_800D5BD4();
+            switchControlBindingView();
         }
         if (OVL2_DDT->fE == 2) {
             panelMenuState[0x1D] = 1 - panelMenuState[0x1D];
@@ -2025,7 +2025,7 @@ int func_800D7DB0(void)
 }
 
 /* PROTO: integer result for retail branch scheduling. Callers must ignore fallthrough. */
-int func_800D8CA8(void)
+int stepControlMenu(void)
 {
     if (*(unsigned short *)(gameDisplayState + 0x156) & 0xB) {
         OVL2_DDT->fE0 = 1;
@@ -2039,16 +2039,16 @@ int func_800D8CA8(void)
     }
     if (OVL2_DDT->f10 == 1) {
         if (panelMenuState[0x1C] == 0) {
-            func_800D4CA4();
+            drawControlAxisLabels();
         }
         if (panelMenuState[0x1C] == 1) {
             drawControlButtonLabels();
         }
     }
     if (OVL2_DDT->f10 == 0) {
-        func_800D4F78();
+        handleControlOptionsInput();
     } else if (OVL2_DDT->f10 == 1) {
-        func_800D7DB0();
+        stepControlBindingEditor();
     }
     if (OVL2_DDT->fE0 != 0) {
         if (*(short *)(gameDisplayState + 0x156) == 0) {
@@ -2121,7 +2121,7 @@ int func_800D8CA8(void)
 
 #define OVL2_DD ((Ovl2Dd *)panelMenuState)
 
-void func_800D911C(unsigned char *context)
+void initControlCalibration(unsigned char *context)
 {
     int t;
     int i;
@@ -3184,7 +3184,7 @@ void initResultsList(void)
             resultsList->f3C++;
         }
     }
-    resultsList->f0[resultsList->f3C] = (u8)((GameDisplayState *)gameDisplayState)->f38C;
+    resultsList->f0[resultsList->f3C] = (u8)((GameDisplayState *)gameDisplayState)->missionSlot;
     resultsList->f3C++;
     resultsList->f3D = 0;
     for (i = 0; i < 0x40; i++) {
@@ -3518,8 +3518,8 @@ void stepAudioMeter(void)
         sums[k] = 0;
     a = readMenuCdChannelWindow(0);
     b = readMenuCdChannelWindow(1);
-    left = OVL2_MT->left[OVL2_CX->f4];
-    right = OVL2_MT->right[OVL2_CX->f4];
+    left = OVL2_MT->left[OVL2_CX->displayBufferIndex];
+    right = OVL2_MT->right[OVL2_CX->displayBufferIndex];
     n = 5;
     k = 0;
     for (i = 0; i < 100; i++) {
@@ -3538,14 +3538,14 @@ void stepAudioMeter(void)
             addPrim(OT_DD1D0, &left[i * 6 + k]);
         }
     }
-    addPrim(OT_DD1D0, &OVL2_MT->sep0[OVL2_CX->f4]);
+    addPrim(OT_DD1D0, &OVL2_MT->sep0[OVL2_CX->displayBufferIndex]);
     for (i = 0; i < 18; i++) {
         for (k = 0; k < sums[i]; k++) {
             addPrim(OT_DD1D0, &right[i * 6 + k]);
         }
     }
-    addPrim(OT_DD1D0, &OVL2_MT->sep1[OVL2_CX->f4]);
-    m = OVL2_MT->mark[OVL2_CX->f4];
+    addPrim(OT_DD1D0, &OVL2_MT->sep1[OVL2_CX->displayBufferIndex]);
+    m = OVL2_MT->mark[OVL2_CX->displayBufferIndex];
     measureMenuCdLevel();
     q = &m->y0;
     for (e = 0; e < 5; e++) {
@@ -3558,7 +3558,7 @@ void stepAudioMeter(void)
         addPrim(OT_DD1D0, m);
         m++;
     }
-    addPrim(OT_DD1D0, &OVL2_MT->sep2[OVL2_CX->f4]);
+    addPrim(OT_DD1D0, &OVL2_MT->sep2[OVL2_CX->displayBufferIndex]);
     if (OVL2_CX->pressedOrRepeat & 8) {
         switch (OVL2_MT->f23B8) {
         case 1:
@@ -4524,7 +4524,7 @@ void *skipDrawScriptOperand16(void *command, u_long *ot, Unk80112DC4_16C *record
     return (char *)command + 16;
 }
 
-void *func_800E01AC(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *selectDrawScriptSegment(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     Ovl2Seg *segment = command;
 
@@ -4532,7 +4532,7 @@ void *func_800E01AC(void *command, u_long *ot, Unk80112DC4_16C *record)
     return segment + 1;
 }
 
-void *func_800E01C4(void *command, u_long *ot, Unk80112DC4_16C *record)
+void *emitDrawScriptLine(void *command, u_long *ot, Unk80112DC4_16C *record)
 {
     LINE_F2 *q;
     Ovl2PrimSrcG *r = command;
@@ -4562,10 +4562,10 @@ void *func_800E01C4(void *command, u_long *ot, Unk80112DC4_16C *record)
     return command;
 }
 
-void func_800E03CC(int unused) {
+void drawBank0Slot0MotionNoOp(int unused) {
 }
 
-int func_800E03D4(int a)
+int stepDrawSlot1HorizontalMotion(int a)
 {
     Unk80112DC4_16C *r;
     Unk80112DC4_16C *r2;
@@ -4654,7 +4654,7 @@ int stepMenuRecord5(int a)
     }
 }
 
-void func_800E0798(int a)
+void stepDrawSlot7VerticalMotion(int a)
 {
     Unk80112DC4_16C *r;
     Unk80112DC4_16C *r2;
@@ -4699,14 +4699,14 @@ void func_800E0798(int a)
 #define PAD_TRIG_E08D4 (*(u32 *)(gameDisplayState + 0x12C))
 
 /* PROTO: no return statement; the result register is live at the end, which keeps the branch delay slots empty. */
-int func_800E08D4(int a)
+int stepBank0DrawSlotMotion(int a)
 {
     switch (a) {
     case 0:
-        func_800E03CC(a);
+        drawBank0Slot0MotionNoOp(a);
         break;
     case 1:
-        func_800E03D4(a);
+        stepDrawSlot1HorizontalMotion(a);
         break;
     case 5:
         stepMenuRecord5(a);
@@ -4836,7 +4836,7 @@ int func_800E08D4(int a)
         break;
     }
     case 7:
-        func_800E0798(a);
+        stepDrawSlot7VerticalMotion(a);
         break;
     case 15: {
         Unk80112DC4_16C *r;
@@ -4922,7 +4922,7 @@ void drawMenuTile(int x, int y, int w, int h, u8 abe)
     addPrim(&ot[((s16 *)menuGridState[0xF])[7] + 1], p);
 }
 
-void func_800E1118(int abr)
+void emitMenuGridBlendMode(int abr)
 {
     int *base;
     int *tbl;
@@ -4958,7 +4958,7 @@ void seedMenuGrid(int mode, int timer)
 
     c->mode = mode;
     c->timer = timer;
-    t = list[x->f38C];
+    t = list[x->missionSlot];
     u0 = t[0];
     u1 = t[1];
     /* Seed 59 has word and bit 48. The R3000 masks the bit to 16.
@@ -5083,7 +5083,7 @@ void drawMenuGrid(void)
     unsigned int mask, active, bit;
     int brightness, i, j, timer;
 
-    cursor = &MENU_GRID->cursor[OVL2_CX->f4];
+    cursor = &MENU_GRID->cursor[OVL2_CX->displayBufferIndex];
     /* FAKE(expr): both Y offsets use a short cast to keep the row calculation separate. */
     setXYWH(cursor, (short)MENU_GRID->word * 5 + 150,
         (short)MENU_GRID->bit * 10 + (short)(((short)MENU_GRID->word + 1) % 2 * 5 + 190), 12, 20);
@@ -5095,7 +5095,7 @@ void drawMenuGrid(void)
     addPrim(&((u_long *)gs->f8)[((MenuGridPrefix *)menuGridState)->segment->fE], cursor);
 
     timer = MENU_GRID->timer;
-    cell = MENU_GRID->cells[OVL2_CX->f4];
+    cell = MENU_GRID->cells[OVL2_CX->displayBufferIndex];
     ot = (u_long *)gs->f8 + ((MenuGridPrefix *)menuGridState)->segment->fE;
     for (i = 0; i < 32; i++) {
         mask = menuGridMasks[i];
@@ -5169,7 +5169,7 @@ int drawMenuChoiceFrame(void)
     }
 }
 
-void func_800E1B48(void)
+void drawMenuChoicePointers(void)
 {
     POLY_F4 *q;
     u_long *ot;
@@ -5255,7 +5255,7 @@ void func_800E1F44(void) {
 void func_800E1F4C(void) {
 }
 
-void func_800E1F54(void) {
+void drawBank0Slot12NoOp(void) {
 }
 
 void func_800E1F5C(void) {
@@ -5399,11 +5399,11 @@ void drawMenuGridScanEffect(void)
     int r;
     Unk80112DC4_16C *rec;
 
-    func_800E1118(0);
+    emitMenuGridBlendMode(0);
     drawMenuTile((short)((u16)OVL2_GS->records[0][1].f4 + 0xE),
                   (short)(menuGridState[0x18] % 156 + (OVL2_GS->records[0][1].f6 + 0xFC)),
                   0x80, 4, 1);
-    func_800E1118(3);
+    emitMenuGridBlendMode(3);
     menuGridState[0x18] += 1;
     for (i = 0; i < 0x14; i++) {
         r = func_800ADD48();
@@ -5411,7 +5411,7 @@ void drawMenuGridScanEffect(void)
         x = (short)((u16)rec[1].f4 + (unsigned)(r % 128 + 14));
         drawMenuTile(x, (short)(OVL2_GS->records[0][1].f6 + func_800ADD48() % 156 + 0xFC), 1, 2, 1);
     }
-    func_800E1118(2);
+    emitMenuGridBlendMode(2);
     expandMenuGrid();
     drawMenuGrid();
     updateMenuGridTimer();
@@ -5434,7 +5434,7 @@ _Static_assert(sizeof(Ovl2SprSrcG) == 28, "sprite operand");
 typedef void *(*Ovl2CommandHandler)(void *, u_long *, Unk80112DC4_16C *);
 Ovl2CommandHandler ovl2Commands[7] = {
     emitDrawScriptTile, emitDrawScriptSprite, emitDrawModeCommand, emitDrawScriptScaledQuad,
-    skipDrawScriptOperand16, func_800E01AC, func_800E01C4
+    skipDrawScriptOperand16, selectDrawScriptSegment, emitDrawScriptLine
 };
 
 extern void (**ovl2Completions[])(void);
@@ -5445,7 +5445,7 @@ void runDrawScript(int slot, int bank)
     u_long *ot = (u_long *)OVL2_GS->f8;
 
     if (bank == 0)
-        func_800E08D4(slot);
+        stepBank0DrawSlotMotion(slot);
     while (*pc != -1) {
         pc = ovl2Commands[*pc](pc + 1, ot, &OVL2_GS->records[bank][slot]);
     }
@@ -5892,7 +5892,7 @@ void unpackSaveRecord(unsigned char a0)
     q = &((GameDisplayState *)gameDisplayState)->f95C;
     q->f1 = a0;
     q->f6D0 = src->frames;
-    ((GameDisplayState *)gameDisplayState)->f38C = src->f113;
+    ((GameDisplayState *)gameDisplayState)->missionSlot = src->f113;
     ((GameDisplayState *)gameDisplayState)->difficulty = src->difficulty;
     for (i = 0; i < 0x3C; i++) {
         q->lastFrames[i] = src->f4[i];
@@ -5900,7 +5900,7 @@ void unpackSaveRecord(unsigned char a0)
         q->lastRank[i] = ((u8 *)src + i)[0x7C];
         q->f4F0[i] = src->f9A[i];
         q->f5E0[i] = src->fD6[i];
-        ((GameDisplayState *)gameDisplayState)->f38E = src->f118;
+        ((GameDisplayState *)gameDisplayState)->stageEntryId = src->f118;
         ((GameDisplayState *)gameDisplayState)->f3A9 = src->f119;
         ((GameDisplayState *)gameDisplayState)->f3AA = src->f11A;
         ((GameDisplayState *)gameDisplayState)->f3AB = src->f11B;
@@ -7081,18 +7081,18 @@ void updateStageHandoffFade(void)
 
     s0 = getMenuRampValue(1);
     if (getMenuRampState(1) == 0) {
-        v = OVL2_CX->f38C;
+        v = OVL2_CX->missionSlot;
         if (v == 0x10) {
-            OVL2_CX->f3A8 = 8;
+            OVL2_CX->menuStreamIndex = 8;
             OVL2_CX->f3A0 = 2;
             OVL2_GS->f94 = 0x60000005;
         } else if (v == 0x25) {
-            OVL2_CX->f3A8 = 0x1A;
-            OVL2_CX->f38C = 0x39;
+            OVL2_CX->menuStreamIndex = 0x1A;
+            OVL2_CX->missionSlot = 0x39;
             OVL2_CX->f3A0 = 2;
             OVL2_GS->f94 = 0x60000005;
         } else if (v == 0x2A) {
-            OVL2_CX->f38C = 0x38;
+            OVL2_CX->missionSlot = 0x38;
             OVL2_GS->f94 = 0x60000002;
         } else {
             OVL2_GS->f94 = 0x60000002;
@@ -7172,7 +7172,7 @@ void selectInitialViewerBank(void)
         OVL2_GS->f86 = 0;
     } else if (OVL2_CX->f96C & 8) {
         OVL2_GS->f84 = 6;
-    } else if (OVL2_CX->f38C == 0x3B) {
+    } else if (OVL2_CX->missionSlot == 0x3B) {
         OVL2_GS->f84 = 8;
     }
     OVL2_GS->f86 = 0;
@@ -7191,7 +7191,7 @@ void drawOverlayScene(void)
 
     updateCameraPose(stageScene->activeCamera);
     TransposeMatrix(&stageScene->f2C, &stageScene->f4C);
-    frame = &D_800BCE58[OVL2_CX->f4];
+    frame = &D_800BCE58[OVL2_CX->displayBufferIndex];
     env = frame->draw;
     x = env->ofs[0];
     y = env->ofs[1];
@@ -8890,13 +8890,13 @@ int checkStageDisc(void)
         if (disc == 0) {
             ((u8 *)menuGridState[0x17])[1] = 0x49;
         } else {
-            mask = stageDiscMask[OVL2_CX->f38C];
+            mask = stageDiscMask[OVL2_CX->missionSlot];
             if (mask == 3 || disc == 3) {
                 saveMenuState[2] = 1;
             } else if (disc == 4 || disc == -1) {
                 if (mask == 1)
                     ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x46;
-                mask = stageDiscMask[OVL2_CX->f38C];
+                mask = stageDiscMask[OVL2_CX->missionSlot];
                 if (mask == 2)
                     ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x47;
                 beginCdStop();
@@ -8912,7 +8912,7 @@ int checkStageDisc(void)
                     saveMenuState[1]++;
                 }
                 if (disc == 2) {
-                    if (stageDiscMask[OVL2_CX->f38C] == disc) {
+                    if (stageDiscMask[OVL2_CX->missionSlot] == disc) {
                         saveMenuState[2] = 1;
                     } else {
                         ((u8 *)menuGridState[0x17])[1] = saveMenuState[0x18] + 0x46;
@@ -8952,7 +8952,7 @@ void initSaveMenu(void)
     for (i = 0; i < 2; i++) {
         SAVE_MENU->packetBuffers[i] = (int)allocResidentBytes(0x2000);
     }
-    cursor = SAVE_MENU->packetBuffers[OVL2_CX->f4];
+    cursor = SAVE_MENU->packetBuffers[OVL2_CX->displayBufferIndex];
     SAVE_MENU->packetCursor = cursor;
     SAVE_MENU->page = 0;
     SAVE_MENU->step = 0;

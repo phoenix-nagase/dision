@@ -96,9 +96,9 @@ void func_800257E8(void)
     displayControl->f11 = 0;
     displayControl->f12 = 0;
 
-    gameDisplayState->f0 = 0;
+    gameDisplayState->flags = 0;
     gameDisplayState->assetReadPending = 0;
-    gameDisplayState->f4 = 0;
+    gameDisplayState->displayBufferIndex = 0;
     gameDisplayState->vsyncTick = 0;
     gameDisplayState->overlay = -1;
     gameDisplayState->loadedOverlay = -1;
@@ -108,10 +108,10 @@ void func_800257E8(void)
     gameDisplayState->frameCounter = 0;
     gameDisplayState->sceneIndex = 0;
     gameDisplayState->sceneStep = 0;
-    gameDisplayState->f38C = 1;
-    gameDisplayState->f38E = 1;
-    gameDisplayState->f390 = 1;
-    gameDisplayState->f392 = 1;
+    gameDisplayState->missionSlot = 1;
+    gameDisplayState->stageEntryId = 1;
+    gameDisplayState->savedMissionSlot = 1;
+    gameDisplayState->savedStageEntryId = 1;
     gameDisplayState->difficulty = 1;
 
     gameDisplayState->f398 = 0xD0;
@@ -127,7 +127,7 @@ void func_800257E8(void)
     gameDisplayState->f3A6 = 0;
     gameDisplayState->f3AE = 0;
     gameDisplayState->f3A7 = 1;
-    gameDisplayState->f3A8 = 0;
+    gameDisplayState->menuStreamIndex = 0;
     gameDisplayState->f3A9 = 1;
     gameDisplayState->f3AA = 1;
     gameDisplayState->f3AB = 1;
@@ -378,19 +378,19 @@ void presentGameFrame(void)
     int f0;
     GameDisplayState *p;
 
-    frame = &gameFrames[gameDisplayState->f4];
+    frame = &gameFrames[gameDisplayState->displayBufferIndex];
     PutDispEnv(frame->display);
     PutDrawEnv(frame->draw);
-    if (~gameDisplayState->f0 & 4) {
+    if (~gameDisplayState->flags & 4) {
         DrawOTag(&frame->ot[2]);
     }
     p = gameDisplayState;
-    f0 = p->f0;
+    f0 = p->flags;
     if (~f0 & 0x20000000) {
         if (~f0 & 0x2000000) {
             p->frameCounter = p->frameCounter + 1;
         } else {
-            p->f0 = f0 & 0xFDFFFFFF;
+            p->flags = f0 & 0xFDFFFFFF;
         }
         p = gameDisplayState;
     }
@@ -418,7 +418,7 @@ int main(void)
         updateGameVoices();
         dispatchSceneStep();
         pumpStreamQueue();
-        gameDisplayState->f14 = (u_long *)emitTextSprites((u32 *)gameDisplayState->fC, (u32 *)gameDisplayState->f14);
+        gameDisplayState->f14 = (u_long *)emitTextSprites((u32 *)gameDisplayState->frameOrderingTable, (u32 *)gameDisplayState->f14);
         gameDisplayState->beforeDrawSync = GetRCnt(0xF2000001);
         DrawSync(0);
         gameDisplayState->afterDrawSync = GetRCnt(0xF2000001);
@@ -426,11 +426,11 @@ int main(void)
         gameDisplayState->vsyncTick = VSync(-1);
         ResetRCnt(0xF2000001);
         presentGameFrame();
-        if (gameDisplayState->f0 & 8) {
-            gameDisplayState->f0 &= ~8;
+        if (gameDisplayState->flags & 8) {
+            gameDisplayState->flags &= ~8;
             DrawSync(0);
         }
-        flags = &gameDisplayState->f0;
+        flags = &gameDisplayState->flags;
         v = *flags;
         if (v & 0x10000000) {
             *flags = v & 0xD3FFFFFF;
@@ -439,7 +439,7 @@ int main(void)
         if (v & 0x4000000) {
             *flags = (v & 0xFBFFFFFF) | 0x20000000;
         }
-        flags = &gameDisplayState->f0;
+        flags = &gameDisplayState->flags;
         v = *flags;
         if (v & 0x8000000) {
             *flags &= 0xF7FFFFFF;
@@ -485,7 +485,7 @@ int dispatchSceneStep(void)
         }
         if (result & 0x40000000) {
             resetResidentArena(gameDisplayState->heapStart);
-            gameDisplayState->f0 |= 8;
+            gameDisplayState->flags |= 8;
         }
     }
     return 0;

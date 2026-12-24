@@ -657,6 +657,8 @@ void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, Te
 #undef CLAMP_TERRAIN_AXIS
 #undef COPY_TERRAIN_XYZ
 
+const char terrainGridErrorFormat[] = "Error test_makegrid: nx(%d),ny(%d)\n";
+
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8005F124", func_80060CB8);
 
 /* Minimum X and Z of the projected points, set by projectTerrainFootprint. */
@@ -2554,7 +2556,7 @@ void beginAvionicsHudPackets(void)
     p->textured = 0;
     p->triangles = 0;
     p->quads = 0;
-    aviPackets = p->buffers[gameDisplayState->f4];
+    aviPackets = p->buffers[gameDisplayState->displayBufferIndex];
 }
 
 int printf(const char *fmt, ...);
@@ -3356,7 +3358,7 @@ int drawPredictedAimPoint(void)
     ahead.vy = 0;
     ahead.vz = 0x1580000;
     ApplyRotMatrixLV(&ahead, &out);
-    if (~gameDisplayState->f0 & 0x20000000) {
+    if (~gameDisplayState->flags & 0x20000000) {
         savedPointIndices[0]++;
     }
     if (savedPointIndices[0] >= 32) {
@@ -3422,7 +3424,7 @@ void func_80066590(Unk80063E4C *ctx)
     s32 idx = sharedHudState.targetSlot;
     s32 height, delta, frames;
 
-    if (idx != 0xFF && (gameDisplayState->f38C == 13 || (~objectSlotFlags[idx] & 0x400))) {
+    if (idx != 0xFF && (gameDisplayState->missionSlot == 13 || (~objectSlotFlags[idx] & 0x400))) {
         height = sceneObjectSlots[idx]->position.vy;
         if (height < player->position.vy)
             height = ctx->f2C;

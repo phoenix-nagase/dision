@@ -83,7 +83,7 @@ void runMenuPageFrame(void)
         OVL2_GS->f86 = 0;
         setResidentArenaCursor((int)saveMenuState);
         if (OVL2_GS->fE0 == 0) {
-            switch (OVL2_CX->f38C) {
+            switch (OVL2_CX->missionSlot) {
             case 0x14:
             case 0x23:
             case 0x28:
@@ -245,7 +245,7 @@ void configureViewerText(RECT *area, RECT *uv, RECT *palette, RECT *destinations
         VIEWER->uv[i] = uv[i];
         VIEWER->destinations[i] = destinations[i];
     }
-    VIEWER->page = ((Ovl2Ctx *)gameDisplayState)->f4;
+    VIEWER->page = ((Ovl2Ctx *)gameDisplayState)->displayBufferIndex;
     VIEWER->current = (GlyphStep *)(VIEWER->script + 1);
     ClearImage(area, 0, 0, 0);
     for (i = 0xFF; i >= 0; i--) {
@@ -308,8 +308,8 @@ void selectViewerBuffers(void)
 {
     TextureViewer *base = VIEWER;
 
-    base->next = base->quads[((Ovl2Ctx *)gameDisplayState)->f4];
-    base->cursor = (GlyphLoad *)base->uploads[((Ovl2Ctx *)gameDisplayState)->f4];
+    base->next = base->quads[((Ovl2Ctx *)gameDisplayState)->displayBufferIndex];
+    base->cursor = (GlyphLoad *)base->uploads[((Ovl2Ctx *)gameDisplayState)->displayBufferIndex];
 }
 
 /* Both partial stores keep the high length byte of the existing tag. */
@@ -415,7 +415,7 @@ int stepViewerText(int a0, int *a1)
 {
     int r;
 
-    VIEWER->next = VIEWER->quads[((Ovl2Ctx *)gameDisplayState)->f4];
+    VIEWER->next = VIEWER->quads[((Ovl2Ctx *)gameDisplayState)->displayBufferIndex];
     selectViewerBuffers();
     r = uploadViewerGlyphs(a0);
     queueViewerQuads((u_long *)a0);
@@ -1920,7 +1920,7 @@ void initStagePictureList(void)
     int i;
 
     OVL2_CX->f96C = (OVL2_CX->f96C | 0x80) & ~0x40;
-    switch (stagePictureModes[OVL2_CX->f38C]) {
+    switch (stagePictureModes[OVL2_CX->missionSlot]) {
     case 0:
         OVL2_GS->f94 = 0x60000002;
         OVL2_CX->f954 = 1;
@@ -1928,11 +1928,11 @@ void initStagePictureList(void)
     case 1:
         break;
     case 2:
-        if (OVL2_CX->f38C == 16)
-            OVL2_CX->f3A8 = 8;
-        if (OVL2_CX->f38C == 37) {
-            OVL2_CX->f3A8 = 26;
-            OVL2_CX->f38C = 57;
+        if (OVL2_CX->missionSlot == 16)
+            OVL2_CX->menuStreamIndex = 8;
+        if (OVL2_CX->missionSlot == 37) {
+            OVL2_CX->menuStreamIndex = 26;
+            OVL2_CX->missionSlot = 57;
         }
         OVL2_CX->f3A0 = 2;
         OVL2_CX->f954 = 1;
@@ -1976,7 +1976,7 @@ void initStagePictureList(void)
         OVL2_CX->f3A0 = 3;
         OVL2_CX->f95E++;
         OVL2_CX->f954 = 2;
-        OVL2_CX->f3A8 = pictureSelectionIds[*SINGLE_PIC->current - 8];
+        OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
         unlockDetailsForPicture(*SINGLE_PIC->current);
     }
 }
@@ -2431,7 +2431,7 @@ void updatePictureDisplay(void *arg)
             if (x->f96C & 0x20) {
                 OVL2_GS->f94 = 0x60000005;
                 x->f3A0 = 3;
-                x->f3A8 = 0x1D;
+                x->menuStreamIndex = 0x1D;
                 x->f954 = 1;
                 F1D_CX->f95E = 0;
                 return;
@@ -2622,7 +2622,7 @@ int finishPictureList(void)
         c = OVL2_CX;
         c->f95E++;
         c->f954 = 2;
-        OVL2_CX->f3A8 = pictureSelectionIds[*SINGLE_PIC->current - 8];
+        OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
         unlockDetailsForPicture(*SINGLE_PIC->current);
         return 0;
     }
@@ -2659,7 +2659,7 @@ int finishStagePictureList(void)
             idx = **(short **)((char *)pictureViewer + 0x189C);
             s = pictureSelectionIds[idx - 8];
             unlockDetailsForPicture(idx);
-            ((Ovl2Ctx *)gameDisplayState)->f3A8 = s;
+            ((Ovl2Ctx *)gameDisplayState)->menuStreamIndex = s;
             return 0;
         } else {
             ((Ovl2Ctx *)gameDisplayState)->f95E = 0;

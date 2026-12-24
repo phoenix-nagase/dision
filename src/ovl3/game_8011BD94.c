@@ -35,8 +35,8 @@ int stepCreditsPlayback(void)
         ovl3Display->state = 1;
         break;
     case 1:
-        if (gameDisplayState->f4 == 0) {
-            gameDisplayState->f4 = 0;
+        if (gameDisplayState->displayBufferIndex == 0) {
+            gameDisplayState->displayBufferIndex = 0;
             if (pollCreditsStream(1)) {
                 ovl3Display->state = 2;
             } else if (movieStreamState->fA0 == 1) {
@@ -59,7 +59,7 @@ int stepCreditsPlayback(void)
         ovl3FirstClear.y = 0;
         ovl3FirstClear.h = 0xF0;
         ClearImage(&ovl3FirstClear, 0, 0, 0);
-        if (gameDisplayState->f4 != 0)
+        if (gameDisplayState->displayBufferIndex != 0)
             return 0;
         ovl3Display->state = 4;
         break;
@@ -73,7 +73,7 @@ int stepCreditsPlayback(void)
         ovl3Display->state = 5;
         break;
     case 5:
-        gameDisplayState->f0 &= 0xEFFFFFFF;
+        gameDisplayState->flags &= 0xEFFFFFFF;
         displayControl->f4 = 0;
         displayControl->f14 = 2;
         displayControl->f0 |= 5;
@@ -747,7 +747,7 @@ extern int restoreCreditsVram(void);
 
 int tickCreditsScene(void)
 {
-    int frame = gameDisplayState->f4;
+    int frame = gameDisplayState->displayBufferIndex;
 
     ovl3Display->curOt = ovl3Display->ot[frame];
     ovl3Display->cursor = ovl3Display->packets[frame];

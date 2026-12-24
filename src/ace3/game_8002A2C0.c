@@ -1534,7 +1534,7 @@ s32 updateInputSpriteSlots(void)
     for (i = 0; i < 3; i++) {
         if (q[i] == inputSpriteState->input.slots.previous[i]) {
             if (inputSpriteState->input.slots.frames[i] < inputLayouts[inputSpriteState->f0].duration * 30) {
-                if (~gameDisplayState->f0 & 0x20000000) {
+                if (~gameDisplayState->flags & 0x20000000) {
                     inputSpriteState->input.slots.frames[i]++;
                 }
             } else {
@@ -2160,12 +2160,12 @@ void updateGameVoices(void)
     } else {
         setGameCdVolume(gameDisplayState->f398);
     }
-    if (gameDisplayState->f0 & 0x20000000) {
+    if (gameDisplayState->flags & 0x20000000) {
         setGameMasterVolume(0);
     } else {
         setGameMasterVolume(0x3FFF);
     }
-    if (~gameDisplayState->f0 & 0x20000000) {
+    if (~gameDisplayState->flags & 0x20000000) {
         tickSoundTimers();
     }
     func_8002F2CC();

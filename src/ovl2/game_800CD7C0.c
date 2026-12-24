@@ -22,7 +22,7 @@ extern const char fontCostFormat[];
 
 int selectMenuPacketBuffer(void)
 {
-    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     return 1;
 }
 
@@ -32,7 +32,7 @@ int initMenuScene(void)
     int i;
     int t;
 
-    t = OVL2_GS->packetBuffers[OVL2_CX->f4];
+    t = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
     OVL2_GS->f4C = 0;
     OVL2_GS->f270 = 0;
     OVL2_GS->f274 = t;
@@ -41,7 +41,7 @@ int initMenuScene(void)
         stageScene->f250[i] = (int)allocResidentBytes(0x1C);
     }
     OVL2_CX->f964 |= 1;
-    unlockDetailsForStage(OVL2_CX->f38C);
+    unlockDetailsForStage(OVL2_CX->missionSlot);
     OVL2_GS->f94 = 0;
     *(short *)(menuEffects + 0x6E) = 0;
     SetGeomOffset(0xA0, 0xF0);
@@ -198,18 +198,18 @@ extern void stopAllGameVoices(void);
 
 int runMenuSceneFrame(void)
 {
-    OVL2_GS->f40 = OVL2_GS->f38[OVL2_CX->f4];
-    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
-    OVL2_GS->f8 = OVL2_GS->ot[OVL2_CX->f4];
+    OVL2_GS->f40 = OVL2_GS->f38[OVL2_CX->displayBufferIndex];
+    OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->displayBufferIndex];
+    OVL2_GS->f8 = OVL2_GS->ot[OVL2_CX->displayBufferIndex];
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     beginOverlayTextFrame((u_long *)OVL2_GS->f8);
     linkMenuEffectOrderingTable((u_long *)OVL2_GS->f8 + 15);
-    OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->f4];
+    OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->displayBufferIndex];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
     setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->f8 + 4)), setaddr(OVL2_GS->f8 + 4, OVL2_GS->cur_sub + 0x3FC);
-    stageScene->activeOrderingTable = stageScene->f18[OVL2_CX->f4];
-    stageScene->packetCursor = stageScene->f20[OVL2_CX->f4];
+    stageScene->activeOrderingTable = stageScene->f18[OVL2_CX->displayBufferIndex];
+    stageScene->packetCursor = stageScene->f20[OVL2_CX->displayBufferIndex];
     gte_ctc2(0xC00, 13);
     gte_ctc2(0xC00, 14);
     gte_ctc2(0xC00, 15);
@@ -263,8 +263,8 @@ int runMenuSceneFrame(void)
         requestStreamReset(0, 0);
         displayControl->f0 |= 4;
         if (*(u8 *)&OVL2_GS->f94 == 4) {
-            *(short *)(gameDisplayState + 0x390) = OVL2_CX->f38C;
-            *(short *)(gameDisplayState + 0x392) = OVL2_CX->f38E;
+            *(short *)(gameDisplayState + 0x390) = OVL2_CX->missionSlot;
+            *(short *)(gameDisplayState + 0x392) = OVL2_CX->stageEntryId;
         }
         return OVL2_GS->f94;
     }
@@ -272,8 +272,8 @@ int runMenuSceneFrame(void)
         stopAllGameVoices();
         requestStreamReset(0, 0);
         displayControl->f0 |= 4;
-        *(short *)(gameDisplayState + 0x390) = OVL2_CX->f38C;
-        *(short *)(gameDisplayState + 0x392) = OVL2_CX->f38E;
+        *(short *)(gameDisplayState + 0x390) = OVL2_CX->missionSlot;
+        *(short *)(gameDisplayState + 0x392) = OVL2_CX->stageEntryId;
         return 0x60000004;
     }
     if (OVL2_GS->f11C == 1) {
@@ -305,7 +305,7 @@ void queueStageGroupRead(int mode)
     if (OVL2_CX->f96C & 0x10) {
         idx = OVL2_GS->fC4;
     } else {
-        idx = getStageEntryGroup(OVL2_CX->f38C, 0);
+        idx = getStageEntryGroup(OVL2_CX->missionSlot, 0);
     }
     if (mode == 0) {
         displayScene->f60 = menuResourceIds[idx];
@@ -316,7 +316,7 @@ void queueStageGroupRead(int mode)
         displayScene->f60 = menuResourceIds[idx];
         r = OVL2_GS->f108;
     }
-    OVL2_GS->fE4 = countStageEntries(OVL2_CX->f38C, idx);
+    OVL2_GS->fE4 = countStageEntries(OVL2_CX->missionSlot, idx);
     OVL2_CX->assetReadPending = 1;
     enqueueStreamReadList(&displayScene->f60, 1, r, clearAssetReadPending);
     OVL2_GS->f1C6++;
@@ -510,7 +510,7 @@ void stepMenuChoice(void)
         if (OVL2_GS->f7E == 0) {
             if (!(OVL2_CX->f96C & 0x10))
                 reverseDrawSlotMotion(0, 1);
-            if (OVL2_GS->f7E == 0 && (OVL2_CX->f38C == 59 || OVL2_CX->f954 == 3))
+            if (OVL2_GS->f7E == 0 && (OVL2_CX->missionSlot == 59 || OVL2_CX->f954 == 3))
                 OVL2_GS->f1C6 = 8;
         }
         if (OVL2_GS->f7E == 1) {
@@ -584,7 +584,7 @@ void commitMenuChoice(void)
         switch (OVL2_GS->f7E) {
         case 0:
             OVL2_GS->f7C = 1;
-            if (mapTracks[OVL2_CX->f38C].id == -1) {
+            if (mapTracks[OVL2_CX->missionSlot].id == -1) {
                 break;
             }
             initDrawSlotMotion(0, 5);
@@ -633,7 +633,7 @@ void initMenuChoice(void)
     setActiveDrawSlotMask(0, 7);
     setActiveDrawSlotMask(2, 0);
     setDrawSelectionByte(1, OVL2_GS->f7E + 1);
-    OVL2_GS->fC4 = getStageEntryGroup(OVL2_CX->f38C, OVL2_CX->f38E);
+    OVL2_GS->fC4 = getStageEntryGroup(OVL2_CX->missionSlot, OVL2_CX->stageEntryId);
     playGameSample(0x5A);
     restartMenuVoicesWithNoteOffset(0);
 }
@@ -990,7 +990,7 @@ void initDetailMenu(void)
 
 void dispatchDetailMenuStep(void)
 {
-    detailPageState->f200 = (char *)detailPageState + (OVL2_CX->f4 * 252 + 8);
+    detailPageState->f200 = (char *)detailPageState + (OVL2_CX->displayBufferIndex * 252 + 8);
     D_80109D78[detailPageState->f0]();
 }
 

@@ -273,16 +273,16 @@ s32 expandMovieFrameVlc(MovieDecoder *arg0)
 void beginStageMovie(void)
 {
     DrawSync(0);
-    if (gameDisplayState->f3A8 == 7 || gameDisplayState->f3A8 == 0x10 || gameDisplayState->f3A8 == 0xC) {
+    if (gameDisplayState->menuStreamIndex == 7 || gameDisplayState->menuStreamIndex == 0x10 || gameDisplayState->menuStreamIndex == 0xC) {
         requestSceneChange(0x20000, stageScene->sceneArgument);
         return;
     }
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        streamRequestPtr->f4 = menuStreamTable[gameDisplayState->f3A8].f2 == 1;
+        streamRequestPtr->f4 = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
     } else {
         streamRequestPtr->f4 = 0;
     }
-    gameDisplayState->f0 |= 0x10000000;
+    gameDisplayState->flags |= 0x10000000;
     displayControl->f14 = 0;
     setResidentArenaCursor(stageScene->f2B8);
     movieRequest = allocResidentBytes(sizeof(MovieRequest));
@@ -297,7 +297,7 @@ void beginStageMovie(void)
     movieRequest->height = 0xF0;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0x20;
-    movieRequest->f34 = menuStreamTable[gameDisplayState->f3A8].streamId;
+    movieRequest->f34 = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
     movieRequest->rgb24 = 0;
     movieRequest->f3C = 0;
     movieRequest->timeout = 0x78;
@@ -313,12 +313,12 @@ void beginStageMovie(void)
         setInputSpriteLayout(7, 0, 0);
     }
     if (gameDisplayState->f3AC != 0) {
-        if (gameDisplayState->f3A8 == 0xC || gameDisplayState->f3A8 == 0x1B) {
+        if (gameDisplayState->menuStreamIndex == 0xC || gameDisplayState->menuStreamIndex == 0x1B) {
             requestSceneChange(0x10000, stageScene->sceneArgument);
         } else {
             requestSceneChange(0x8000, stageScene->sceneArgument);
         }
-    } else if (gameDisplayState->f3A8 == 0x1D || gameDisplayState->f3A8 == 0x1E) {
+    } else if (gameDisplayState->menuStreamIndex == 0x1D || gameDisplayState->menuStreamIndex == 0x1E) {
         requestSceneChange(0x10000, stageScene->sceneArgument);
     } else {
         requestSceneChange(0x8000, stageScene->sceneArgument);
@@ -327,7 +327,7 @@ void beginStageMovie(void)
 
 void finishStageMovie(void)
 {
-    gameDisplayState->f0 &= ~0x10000000;
+    gameDisplayState->flags &= ~0x10000000;
     displayControl->f14 = 2;
     if (streamRequestPtr->f4 != 0) {
         setInputSpriteLayout(0xFF, 0, 0);
@@ -381,7 +381,7 @@ s32 stepMoviePlayback(void)
         movieRequest->state = 1;
         break;
     case 1:
-        if (gameDisplayState->f4 != 0) {
+        if (gameDisplayState->displayBufferIndex != 0) {
             return 0;
         }
         if (primeMovieFrame(1) != 0) {
@@ -449,7 +449,7 @@ void stepStageMovieScene(void)
     } else if (stageScene->sceneState == 0x10000) {
         finishStageMovie();
     } else {
-        s32 i = gameDisplayState->f4;
+        s32 i = gameDisplayState->displayBufferIndex;
         movieRequest->activeOt = movieRequest->ot[i];
         movieRequest->cursor = movieRequest->packets[i];
         ClearOTagR(movieRequest->activeOt, 2);
@@ -478,7 +478,7 @@ s32 beginMovieInputRead(void)
     displayControl->f11 = 0;
     displayControl->f12 = 0;
     displayControl->f0 |= 8;
-    if (gameDisplayState->f3A8 == 0) {
+    if (gameDisplayState->menuStreamIndex == 0) {
         gameDisplayState->f3A4++;
         if ((gameDisplayState->f3A4 & 3) != 1) {
             if ((gameDisplayState->input.held & 0x300) == 0x300) {
@@ -490,7 +490,7 @@ s32 beginMovieInputRead(void)
         }
     }
     streamRequestPtr->f4 = gameDisplayState->f39C & gameDisplayState->f3A7;
-    n = menuStreamTable[gameDisplayState->f3A8].f4;
+    n = menuStreamTable[gameDisplayState->menuStreamIndex].f4;
     if (streamRequestPtr->f4 != 0 && n != 0) {
         streamRequestPtr->f0 = allocResidentBytes(streamReadSize(n));
         streamRequestPtr->f8 = 1;
@@ -521,13 +521,13 @@ s32 pollMovieInputUpload(void)
 s32 prepareRgb24Movie(void)
 {
     RECT r;
-    if (gameDisplayState->f3A8 == 7 || gameDisplayState->f3A8 == 0x10 || gameDisplayState->f3A8 == 0xC) {
+    if (gameDisplayState->menuStreamIndex == 7 || gameDisplayState->menuStreamIndex == 0x10 || gameDisplayState->menuStreamIndex == 0xC) {
         return 0x60000006;
     }
-    if (gameDisplayState->f3A8 == 0x1D) {
+    if (gameDisplayState->menuStreamIndex == 0x1D) {
         return 0x60000008;
     }
-    if (gameDisplayState->f3A8 == 0x1E) {
+    if (gameDisplayState->menuStreamIndex == 0x1E) {
         return 0x60000007;
     }
     if (D_800BD040 == 0) {
@@ -537,13 +537,13 @@ s32 prepareRgb24Movie(void)
         displayControl->f11 = 0;
         displayControl->f12 = 0;
         displayControl->f0 |= 9;
-        gameDisplayState->f0 |= 0x10000004;
+        gameDisplayState->flags |= 0x10000004;
     }
     D_800BD040++;
     if (D_800BD040 < 3) {
         return 0;
     }
-    if (gameDisplayState->f4 == 0) {
+    if (gameDisplayState->displayBufferIndex == 0) {
         return 0;
     }
     movieRequest = allocResidentBytes(sizeof(MovieRequest));
@@ -558,7 +558,7 @@ s32 prepareRgb24Movie(void)
     movieRequest->height = 0xF0;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0x20;
-    movieRequest->f34 = menuStreamTable[gameDisplayState->f3A8].streamId;
+    movieRequest->f34 = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
     streamSectorPending = 0;
     movieRequest->rgb24 = 1;
     movieRequest->timeout = 0x78;
@@ -590,6 +590,6 @@ s32 restoreRgb24MovieVram(void)
     VSync(0);
     LoadImage(&r, movieRequest->f3C);
     DrawSync(0);
-    gameDisplayState->f0 &= ~4;
+    gameDisplayState->flags &= ~4;
     return 1;
 }

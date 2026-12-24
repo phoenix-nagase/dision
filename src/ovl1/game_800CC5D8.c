@@ -33,8 +33,8 @@ s32 initMenuSceneState(void)
     gameDisplayState->f95C.f2 = 0;
     gameDisplayState->f95C.f3 = 0;
     gameDisplayState->f95C.f10 &= ~8;
-    gameDisplayState->f38C = gameDisplayState->f390;
-    gameDisplayState->f38E = gameDisplayState->f392;
+    gameDisplayState->missionSlot = gameDisplayState->savedMissionSlot;
+    gameDisplayState->stageEntryId = gameDisplayState->savedStageEntryId;
     titleMenuState = (TitleMenuState *)allocResidentBytes(sizeof(TitleMenuState));
     for (i = 0; i < 2; i++) {
         titleMenuState->f0[i] = (void *)allocResidentBytes(0x2000);
@@ -73,7 +73,7 @@ s32 updateMenuScene(void)
     u_long *ot = gameDisplayState->f8;
 
     titleMenuState->f44++;
-    titleMenuState->f8 = titleMenuState->f0[gameDisplayState->f4];
+    titleMenuState->f8 = titleMenuState->f0[gameDisplayState->displayBufferIndex];
     beginMenuOrderingTable(ot + 1);
     beginMenuText(getMenuOrderingTable() + 1);
     setMenuTextOrigin(0x32, 0x12C);
@@ -90,7 +90,7 @@ s32 updateMenuScene(void)
             closeMenuCardEvents();
         }
         gameDisplayState->f3A0 = 4;
-        gameDisplayState->f3A8 = 0;
+        gameDisplayState->menuStreamIndex = 0;
         return 0x60000005;
     }
     if (titleMenuState->f58 != 0) {

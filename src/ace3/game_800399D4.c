@@ -126,7 +126,7 @@ void updateMovieTransition(void)
     } else if (movieTransitionState == 1 || movieTransitionState == 3 || movieTransitionState == 0) {
         flags = gameDisplayState->stageIndex == 42;
     }
-    stageScene->packetCursor = drawMovieFade(gameDisplayState->fC, stageScene->packetCursor, flags, movieFadeLevel);
+    stageScene->packetCursor = drawMovieFade(gameDisplayState->frameOrderingTable, stageScene->packetCursor, flags, movieFadeLevel);
     stageScene->packetCursor = drawLetterbox(stageScene->activeOrderingTable, stageScene->packetCursor, movieLetterboxLevel - 0x800);
     flags = 0;
     switch (gameDisplayState->stageIndex) {
@@ -404,7 +404,7 @@ s32 getPlayerWeaponOverride(void)
     s32 i = sharedHudState.f12;
     s32 v;
 
-    if (gameDisplayState->f38C == 0x16) {
+    if (gameDisplayState->missionSlot == 0x16) {
         if (i != 0xFF) {
             v = objectSlotFlags[i];
             if ((v & 0x100) && (~v & 0x400))
@@ -427,7 +427,7 @@ void drawMissionScore(Unk80063E4C *arg0)
     stageScene->packetCursor = drawPromptText(stageScene->activeOrderingTable, stageScene->packetCursor, x, y, color, text)
     color = ((sharedHudState.dimBlue >> 1) << 16) | ((sharedHudState.dimGreen >> 1) << 8) | (sharedHudState.dimRed >> 1);
     /* The original copies four bytes beyond the twelve-byte name. */
-    if (gameDisplayState->f38C == 30 && !stageScene->sceneArgument && !stageScene->sceneTicks) {
+    if (gameDisplayState->missionSlot == 30 && !stageScene->sceneArgument && !stageScene->sceneTicks) {
         for (i = 0; i < 16; i++) {
             c = ((u8 *)gameDisplayState + i)[0x948];
             if (c >= 'a' && c <= 'z')
@@ -435,7 +435,7 @@ void drawMissionScore(Unk80063E4C *arg0)
             displayNameUpper[i] = c;
         }
     }
-    if (gameDisplayState->f38C == 30 && (!missionPhaseState->currentPhase || (stageScene->sceneState & 2))) {
+    if (gameDisplayState->missionSlot == 30 && (!missionPhaseState->currentPhase || (stageScene->sceneState & 2))) {
         DRAW_SCORE(222, 80, (char *)displayNameUpper);
         digit[0] = '0' + missionPhaseState->f2E / 10U;
         digit[1] = 0;
@@ -448,7 +448,7 @@ void drawMissionScore(Unk80063E4C *arg0)
         digit[0] = '0' + missionPhaseState->f2D % 10U;
         DRAW_SCORE(304, 88, digit);
     }
-    if (gameDisplayState->f38C == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
+    if (gameDisplayState->missionSlot == 3 && (!missionPhaseState->currentPhase || missionPhaseState->currentPhase == 3 || (stageScene->sceneState & 2))) {
         digit[1] = 0;
         DRAW_SCORE(272, 80, scorePoint);
         value = missionPhaseState->f4;
@@ -476,7 +476,7 @@ void updatePlayerTargetSelection(void)
             sharedHudState.targetSlot = detachObjectLink(0);
     }
     if (stageScene->sceneState & 4) {
-        if (gameDisplayState->f38C == 3 && stageScene->sceneArgument == 0) {
+        if (gameDisplayState->missionSlot == 3 && stageScene->sceneArgument == 0) {
             k = 2;
             if (sharedHudState.targetSlot != k) {
                 sharedHudState.targetSlot = k;
@@ -765,10 +765,10 @@ s32 projectTargetMarkers(void)
         if (~sceneObjectSlots[i]->flags & 0x4000)
             continue;
         if ((q2->f20 & 0x20000) && (stageScene->sceneState & 4)) {
-            if (~gameDisplayState->f0 & 0x20000000)
+            if (~gameDisplayState->flags & 0x20000000)
                 q2->f24++;
             lim = 0x5A;
-            if (gameDisplayState->f38C == 6)
+            if (gameDisplayState->missionSlot == 6)
                 lim = 0;
             if ((~objectSlotFlags[i] & 0x1000000) && q2->f24 >= lim) {
                 objectSlotFlags[i] |= 0x1000000;
@@ -2626,8 +2626,8 @@ s32 updateLockReticle(void)
     dy = target->projectedY - r->y;
     ds = target->markerSize - r->size;
     if (dx == 0 && dy == 0 && ds == 0) {
-        if (r->state != 2 && (gameDisplayState->f38C == 4 || gameDisplayState->f38C == 8 ||
-                              gameDisplayState->f38C == 15 || gameDisplayState->f38C == 30) &&
+        if (r->state != 2 && (gameDisplayState->missionSlot == 4 || gameDisplayState->missionSlot == 8 ||
+                              gameDisplayState->missionSlot == 15 || gameDisplayState->missionSlot == 30) &&
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
@@ -2657,8 +2657,8 @@ s32 updateLockReticle(void)
     dy = target->projectedY - r->y;
     ds = target->markerSize - r->size;
     if (dx == 0 && dy == 0 && ds == 0) {
-        if (r->state != 2 && (gameDisplayState->f38C == 4 || gameDisplayState->f38C == 8 ||
-                              gameDisplayState->f38C == 15 || gameDisplayState->f38C == 30) &&
+        if (r->state != 2 && (gameDisplayState->missionSlot == 4 || gameDisplayState->missionSlot == 8 ||
+                              gameDisplayState->missionSlot == 15 || gameDisplayState->missionSlot == 30) &&
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
@@ -2903,7 +2903,7 @@ void initPanelPackets(void)
 void drawHudPanel(Unk80063E4C *arg0)
 {
     beginPanelPackets();
-    if ((stageScene->sceneState & 4) && (~gameDisplayState->f0 & 0x20000000))
+    if ((stageScene->sceneState & 4) && (~gameDisplayState->flags & 0x20000000))
         updatePanelSelection(arg0);
     if (stageScene->sceneState & 0x2C00)
         drawHudCueMessage();
@@ -2968,7 +2968,7 @@ void requestPanelClose(void)
 
 int updatePanelTransition(void)
 {
-    if (gameDisplayState->f0 & 0x20000000)
+    if (gameDisplayState->flags & 0x20000000)
         return 0;
     switch (panelTransition.state) {
     case 0:
@@ -3097,7 +3097,7 @@ s32 updatePanelPortrait(void)
     Unk800C7170 *p;
     s32 v;
 
-    if (gameDisplayState->f0 & 0x20000000)
+    if (gameDisplayState->flags & 0x20000000)
         return 0;
     p = &panelState;
     switch (p->f2) {
@@ -3228,7 +3228,7 @@ s32 stepAndDrawHudMessage(PanelIndicator *arg0)
     if (arg0->f1 == 0xFF)
         return 0;
     r = &hudMessageLayouts[arg0->f1];
-    if (~gameDisplayState->f0 & 0x20000000) {
+    if (~gameDisplayState->flags & 0x20000000) {
         if (arg0->f2 == r->cueTick) {
             if (getDisplayMessageId() == 0xFF)
                 playGameSample(r->cue);
@@ -3351,15 +3351,15 @@ void updatePanelSelection(Unk80063E4C *state)
             requestPanelCue(1, 60, 0);
         if (state->f0 & 4)
             requestPanelCue(2, 60, 0);
-    } else if (checkMissionBoundary(0) == 1 && gameDisplayState->f38C != 32 &&
-               gameDisplayState->f38C != 47 && gameDisplayState->f38C != 53) {
+    } else if (checkMissionBoundary(0) == 1 && gameDisplayState->missionSlot != 32 &&
+               gameDisplayState->missionSlot != 47 && gameDisplayState->missionSlot != 53) {
         selectPanelMessagePair(3);
     } else if (player->position.vy < missionParameters->f8) {
         selectPanelMessagePair(4);
     } else if (state->f0 & 0x18) {
         selectPanelMessagePair(5);
     } else if (state->groundClearance < -missionParameters->fC ||
-               ((gameDisplayState->f38C == 42 || gameDisplayState->f38C == 58) &&
+               ((gameDisplayState->missionSlot == 42 || gameDisplayState->missionSlot == 58) &&
                 player->position.vy > missionParameters->fC)) {
         active = 1;
         if (++panelSelectionTicks >= 30)
@@ -3372,7 +3372,7 @@ void updatePanelSelection(Unk80063E4C *state)
         if (gameDisplayState->input.pressed & 0x80000000)
             playGameSample(0x37);
         selectPanelMessagePair(9);
-    } else if ((missionPhaseState->f0 & 0x10) && gameDisplayState->f38C == 3 && !stageScene->sceneArgument) {
+    } else if ((missionPhaseState->f0 & 0x10) && gameDisplayState->missionSlot == 3 && !stageScene->sceneArgument) {
         selectPanelMessagePair(10);
     }
     if (!active)
@@ -3384,7 +3384,7 @@ void updatePanelSelection(Unk80063E4C *state)
     if (panelSelection.f0 != -1) {
         a = stepAndDrawHudMessage(&panelSelection.f8);
         b = stepAndDrawHudMessage(&panelSelection.fC);
-        if (~gameDisplayState->f0 & 0x20000000)
+        if (~gameDisplayState->flags & 0x20000000)
             panelSelection.f4--;
         if (!a && !b && !panelSelection.f4)
             panelSelection.f0 = -1;
@@ -3560,7 +3560,7 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
     v.vx = (view->pose.f0.vx - stageScene->activeCamera->f4) >> 12;
     v.vy = (view->pose.f0.vy - stageScene->activeCamera->f8) >> 12;
     v.vz = (view->pose.f0.vz - stageScene->activeCamera->fC) >> 12;
-    if (gameDisplayState->f38C == 0x19) {
+    if (gameDisplayState->missionSlot == 0x19) {
         v.vx += rsin(view->pose.f10.vy) >> 3;
         v.vz += rcos(view->pose.f10.vy) >> 3;
     } else {
