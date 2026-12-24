@@ -847,7 +847,7 @@ typedef struct {
     s32 x, y, z;
 } EffectPosition;
 
-/* A projected point of func_8009757C: a clip code (-1 when the projection
+/* A projected point of projectSkyRing: a clip code (-1 when the projection
    failed), the screen position, two shorts and a colour. */
 typedef struct {
     s32 f0;
@@ -1088,10 +1088,19 @@ enum {
     RADIO_WAIT_PANEL = 3
 };
 
-/* A step of the list Unk800BD030 walks: the frame it is due at (-1 ends the list), what to do and with what. */
-typedef struct { s16 f0; u8 f2; u8 f3; } Unk800BD030_0;
+/* Radio script entries with equal frames run together. A following frame of -1 ends the list. */
+typedef struct { s16 frame; u8 opcode; u8 operand; } Unk800BD030_0;
 
-typedef struct { Unk800BD030_0 *f0; s16 f4; u8 f6; u8 f7; u8 f8; u8 f9; char padA[2]; s32 fC; } Unk800BD030;
+typedef struct {
+    Unk800BD030_0 *nextStep;
+    s16 frame;
+    u8 sampleId;
+    u8 voiceSlot; /* 0xFF when unassigned. A slot can outlive the script. */
+    u8 firstSpriteCode;
+    u8 secondSpriteCode;
+    char padA[2];
+    s32 fC;
+} Unk800BD030;
 
 typedef struct {
     char pad0[3];
@@ -1209,8 +1218,17 @@ typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 f
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
 typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCE94;
 
-/* One of the 4-byte entries D_800BD034 points to: which of two things to start and its argument. */
-typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BD034;
+/* Kind zero selects a stream. All other kinds index the script steps. */
+typedef struct { u8 kind; u8 streamIndex; s16 firstStepIndex; } Unk800BD034;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(Unk800BD034) == 4, "radio cue directory stride");
+_Static_assert(sizeof(Unk800BD030_0) == 4, "radio script step stride");
+_Static_assert(sizeof(Unk800BD030) == 0x10, "radio playback allocation");
+_Static_assert(__builtin_offsetof(Unk800BD030, voiceSlot) == 7, "radio voice slot");
+_Static_assert(__builtin_offsetof(Unk800BD030, firstSpriteCode) == 8, "radio opcode 1 target");
+_Static_assert(__builtin_offsetof(Unk800BD030, secondSpriteCode) == 9, "radio opcode 2 target");
+#endif
 
 /* A key of the paths at 0x800C6E90: a position and three angles, 0x14 bytes; a position of -1 ends the path. */
 typedef struct { s32 f0; s32 f4; s32 f8; s16 fC; s16 fE; s16 f10; char pad12[2]; } Unk800C6E90;

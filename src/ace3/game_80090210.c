@@ -4424,7 +4424,7 @@ u_long *func_8009754C(TerrainGrid *grid, u_long *ot, u_long *prim)
     return func_800962B8(ot, t);
 }
 
-void func_8009757C(Unk8009757C *out, s16 *src, int scale)
+void projectSkyRing(Unk8009757C *out, s16 *src, int scale)
 {
     int c;
     int neg;
@@ -4488,7 +4488,7 @@ void func_8009757C(Unk8009757C *out, s16 *src, int scale)
     *out = out[-24];
 }
 
-/* The scratchpad work area of func_800976F8: the centre point, a ring of table words and two rows of projected points. */
+/* The scratchpad work area of emitSkyRingPackets: the centre point, a ring of table words and two rows of projected points. */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -4516,7 +4516,7 @@ typedef struct {
         z += 4; \
     }
 
-void func_800976F8(void)
+void emitSkyRingPackets(void)
 {
     Unk800976F8_1C *base;
     Unk1F800000_962B8 *sp;
@@ -4578,7 +4578,7 @@ void func_800976F8(void)
         gte_swc2o(base, 22, 8);
     }
     gte_ldrgbdir(0x3C838383);
-    func_8009757C(p1, (s16 *)base->fC, 1);
+    projectSkyRing(p1, (s16 *)base->fC, 1);
     v = base->f0;
     if (v != -1) {
         code = v;
@@ -4632,7 +4632,7 @@ void func_800976F8(void)
             gte_ctc2(0x924, 19);
             gte_ldrgbdir(0x3AA06858);
         }
-        func_8009757C(p0, (s16 *)base->fC, w);
+        projectSkyRing(p0, (s16 *)base->fC, w);
         c = p1[0].f0;
         a = p0[0].f0;
         for (i = 0; i < 24; i++, p1++, p0++) {
@@ -4715,7 +4715,7 @@ void func_800976F8(void)
         }
     }
     sp->f4 = n;
-    func_8009757C(base->f6C[0], (s16 *)base->fC, 9);
+    projectSkyRing(base->f6C[0], (s16 *)base->fC, 9);
     p0 = base->f6C[0];
     p1 = base->f6C[1];
     c = p1[0].f0;
@@ -4761,7 +4761,7 @@ void func_800976F8(void)
     sp->f4 = n;
 }
 
-u_long *func_80097EB4(u_long *ot, u_long *prim)
+u_long *drawRingSky(u_long *ot, u_long *prim)
 {
     Unk1F800000_962B8 *sp;
     u_long *q;
@@ -4783,7 +4783,7 @@ u_long *func_80097EB4(u_long *ot, u_long *prim)
     sp->f18 = D_800BCE54->f28->f18;
     sp->f1A = D_800BCE54->f28->f24;
     func_80095CB8((Unk1F800000_962B8 *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
-    func_800976F8();
+    emitSkyRingPackets();
     f = 0;
     if (D_800BCF90->f5C8 & 4)
     {

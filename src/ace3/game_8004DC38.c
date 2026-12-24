@@ -2736,7 +2736,7 @@ void updateMissionEvents(void)
                 }
             }
             if (D_800BCE60->f38C == 6 && D_800BCE5C[0]->f8.vy < -0xA00000) {
-                func_80056518();
+                cancelRadioCues();
                 runMissionScript(D_800BCEAC->f148[0]);
             }
             if (D_800BCE60->f38C == 0xD) {
@@ -2909,7 +2909,7 @@ void func_80072780(Unk80071770 *);
 void func_8004C2C8(s32);
 void func_8004C338(s32);
 short func_80056148(char *p);
-void func_80056234(s32 arg0, s32 arg1);
+void queueRadioCue(s32 arg0, s32 arg1);
 u8 *runMissionClockBranch(u8 *arg0, s32 arg1);
 u8 *func_80055CBC(u8 *arg0);
 u8 *func_80055D2C(u8 *arg0);
@@ -3212,7 +3212,7 @@ u8 *runMissionScript(u8 *p)
             n = *p++;
             v = func_80056148((char *)p);
             p += 2;
-            func_80056234(n, v);
+            queueRadioCue(n, v);
             break;
         case 0x2A:
             {
@@ -3503,7 +3503,7 @@ s32 func_80056164(u8 *p)
     return v;
 }
 
-void func_80056198(void)
+void initRadioCueQueue(void)
 {
     s32 i;
     s32 *q = (s32 *)((char *)D_800BCF50 + D_800BCF50->f14);
@@ -3517,11 +3517,11 @@ void func_80056198(void)
         radioCueQueue->delay[i] = 0;
         radioCueQueue->elapsed[i] = 0;
     }
-    func_800566F0();
+    initRadioScriptState();
     radioCueState = RADIO_IDLE;
 }
 
-void func_80056234(s32 arg0, s32 arg1)
+void queueRadioCue(s32 arg0, s32 arg1)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -3547,16 +3547,16 @@ void updateRadioCueQueue(void)
                 if (radioCueQueue->elapsed[i] == radioCueQueue->delay[i]) {
                     if (radioCueQueue->activeCue == 0xFF) {
                         if (D_800BCE60->f39C == 1) {
-                            func_80041654();
-                            if (func_80041670() != 2) {
+                            requestPanelOpen();
+                            if (getPanelTransitionState() != 2) {
                                 radioCueState = RADIO_WAIT_PANEL;
                                 continue;
                             }
                         }
-                        if (D_800BD034[k].f0 == 0) {
-                            func_800565E8(D_800BD034[k].f1);
+                        if (D_800BD034[k].kind == 0) {
+                            startRadioStream(D_800BD034[k].streamIndex);
                         } else {
-                            func_8005671C((s32)&D_800BD02C[D_800BD034[k].f2]);
+                            setRadioScript((s32)&D_800BD02C[D_800BD034[k].firstStepIndex]);
                         }
                         D_800BCE60->f0 |= 0x10000000;
                         radioCueQueue->activeCue = k;
@@ -3568,9 +3568,9 @@ void updateRadioCueQueue(void)
             }
         }
     }
-    a = func_80056634();
-    b = func_80056778();
-    if (a == 0 && b == 0 && func_8002D544() == 0 && radioCueState != RADIO_WAIT_PANEL) {
+    a = updateRadioStream();
+    b = updateRadioScript();
+    if (a == 0 && b == 0 && hasHeldInputSprites() == 0 && radioCueState != RADIO_WAIT_PANEL) {
         if (radioCueState != RADIO_IDLE && (D_800BCE54->f4 & 4)) {
             D_800BCE60->f0 &= ~0x10000000;
         }
@@ -3583,9 +3583,9 @@ void updateRadioCueQueue(void)
     }
     if (D_800BCE60->f39C == 1) {
         if (radioCueQueue->activeCue != 0xFF) {
-            func_80041654();
+            requestPanelOpen();
         } else {
-            func_8004167C();
+            requestPanelClose();
         }
     }
 }
@@ -3595,19 +3595,19 @@ s32 getRadioCueState(void)
     return radioCueState;
 }
 
-s32 func_80056518(void)
+s32 cancelRadioCues(void)
 {
     s32 i;
     if (radioCueState == RADIO_STREAM) {
         func_8002C71C(0);
     } else if (radioCueState == RADIO_SCRIPT) {
-        if (D_800BD030->f7 != 0xFF) {
-            func_8002DDA8(D_800BD030->f7);
+        if (D_800BD030->voiceSlot != 0xFF) {
+            func_8002DDA8(D_800BD030->voiceSlot);
         }
-        func_8005671C(0);
+        setRadioScript(0);
     } else if (radioCueState == RADIO_WAIT_PANEL) {
         radioCueState = RADIO_IDLE;
-        func_8004167C();
+        requestPanelClose();
     }
     func_8004197C(0);
     radioCueQueue->activeCue = 0xFF;
@@ -3619,15 +3619,15 @@ s32 func_80056518(void)
     return 0;
 }
 
-void func_800565E8(s32 arg0)
+void startRadioStream(s32 arg0)
 {
     radioCueState = RADIO_STREAM;
     radioStreamPhase = 2;
-    func_80056A54(D_800BCE60->f38C, arg0);
+    queueMissionCueStream(D_800BCE60->f38C, arg0);
     func_8002CC44(0, 0, 0);
 }
 
-s32 func_80056634(void)
+s32 updateRadioStream(void)
 {
     if (radioStreamPhase == 2) {
         if (D_800BCE60->f39C == 1) {
@@ -3648,67 +3648,67 @@ s32 func_80056634(void)
     return 0;
 }
 
-void func_800566F0(void)
+void initRadioScriptState(void)
 {
     D_800BD030 = func_80027410(0x10);
-    func_8005671C(0);
+    setRadioScript(0);
 }
 
-void func_8005671C(s32 arg0)
+void setRadioScript(s32 arg0)
 {
-    D_800BD030->f0 = (Unk800BD030_0 *)arg0;
-    D_800BD030->f4 = 0;
-    D_800BD030->f6 = D_800BD030->f7 = 0xFF;
-    D_800BD030->f8 = D_800BD030->f9 = 0;
+    D_800BD030->nextStep = (Unk800BD030_0 *)arg0;
+    D_800BD030->frame = 0;
+    D_800BD030->sampleId = D_800BD030->voiceSlot = 0xFF;
+    D_800BD030->firstSpriteCode = D_800BD030->secondSpriteCode = 0;
     radioCueState = RADIO_SCRIPT;
     D_800BD030->fC = 0;
     func_8002CC44(0, 0, 0);
 }
 
-s32 func_80056778(void)
+s32 updateRadioScript(void)
 {
-    Unk800BD030_0 *r = D_800BD030->f0;
+    Unk800BD030_0 *r = D_800BD030->nextStep;
     if (r == 0) {
-        if (D_800BD030->f7 != 0xFF && func_8002DD7C(D_800BD030->f7) == 0) {
+        if (D_800BD030->voiceSlot != 0xFF && getGameVoiceState(D_800BD030->voiceSlot) == 0) {
             func_8002CC44(0xFF, 0, 0);
-            D_800BD030->f7 = 0xFF;
+            D_800BD030->voiceSlot = 0xFF;
             func_8004197C(1);
         }
         return 0;
     }
-    if (r->f0 == D_800BD030->f4) {
+    if (r->frame == D_800BD030->frame) {
         do {
-            u8 op = r->f2;
+            u8 op = r->opcode;
             if (op == 0) {
-                D_800BD030->f6 = r->f3;
-                D_800BD030->f7 = func_8002DB4C(r->f3);
+                D_800BD030->sampleId = r->operand;
+                D_800BD030->voiceSlot = func_8002DB4C(r->operand);
             } else if (op == 1 || op == 2) {
                 Unk800BD030 *d = D_800BD030; /* FAKE(var): loads the pointer ahead of the index */
-                (&d->f7)[r->f2] = r->f3;
+                (&d->voiceSlot)[r->opcode] = r->operand;
             } else if (op == 4) {
-                D_800BCE8E = r->f3;
+                D_800BCE8E = r->operand;
                 if (D_800BCE60->f39C == 1) {
                     func_80041920(D_800BCE8E, 0x52, 0x1E);
                 } else {
                     func_80041920(D_800BCE8E, 0x10C, 0x1E);
                 }
-                D_800BD030->fC = r->f3;
+                D_800BD030->fC = r->operand;
             }
             r++;
-            D_800BD030->f0 = r;
-            if (r->f0 == -1) {
-                D_800BD030->f0 = 0;
+            D_800BD030->nextStep = r;
+            if (r->frame == -1) {
+                D_800BD030->nextStep = 0;
                 break;
             }
-        } while (r->f0 == D_800BD030->f4);
+        } while (r->frame == D_800BD030->frame);
     }
-    D_800BCE94.f0 = D_800BD030->f8;
-    D_800BCE94.f1 = D_800BD030->f9;
+    D_800BCE94.f0 = D_800BD030->firstSpriteCode;
+    D_800BCE94.f1 = D_800BD030->secondSpriteCode;
     D_800BCE94.f2 = 0;
-    if (D_800BD030->f0 != 0) {
-        D_800BD030->f4++;
-        if (r->f0 < D_800BD030->f4) {
-            D_800BD030->f0 = 0;
+    if (D_800BD030->nextStep != 0) {
+        D_800BD030->frame++;
+        if (r->frame < D_800BD030->frame) {
+            D_800BD030->nextStep = 0;
         }
     }
     return 1;
@@ -3738,17 +3738,17 @@ void func_80056A10(void)
     func_8002C8D8(&singlePlayTrack, 0, 0);
 }
 
-void func_80056A44(s32 result)
+void onRadioStreamComplete(s32 result)
 {
     radioStreamPhase = 1;
 }
 
-s32 func_80056A54(s32 arg0, s32 arg1)
+s32 queueMissionCueStream(s32 arg0, s32 arg1)
 {
     func_8002C71C(0);
     if (arg1 != 0xFF) {
         Track *p = missionCueLists[arg0];
-        func_8002C8D8(&p[arg1], 1, func_80056A44);
+        func_8002C8D8(&p[arg1], 1, onRadioStreamComplete);
         return arg1;
     }
 }

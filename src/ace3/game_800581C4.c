@@ -1318,7 +1318,7 @@ void func_800428EC(void);
 void resetEffectPools(void);
 void func_80073928(s32);
 void func_8007961C(s32);
-void func_800762B0(void);
+void setZeroGravityTransitionControl(void);
 void func_80072780(Unk80071770 *);
 void func_8004DC38(void);
 s32 func_8004E80C(void);
@@ -1435,12 +1435,12 @@ void func_8005B654(void)
     if (special) {
         func_80076DBC();
     } else if (flags & 0x8000) {
-        func_800762D0();
+        enterWeaponInhibitedFlight();
         D_800BCEB4->f8 = 0;
     } else if (flags & 0x1000) {
-        func_800762B0();
+        setZeroGravityTransitionControl();
     } else {
-        func_800762D0();
+        enterWeaponInhibitedFlight();
     }
     D_800BCE60->f0 |= 0x10000000;
     func_80030464();
@@ -1516,7 +1516,7 @@ void func_8005BC64(void)
     if (*(s32 *)&D_800BCE54->fC > 0x3C) {
         if (getRadioCueState() == 0) {
             if (pad & 0x8000)
-                func_800762D0();
+                enterWeaponInhibitedFlight();
             else
                 func_80076F04();
             if (pad & 0x300)
@@ -1537,8 +1537,8 @@ void func_8005BC64(void)
             requestSceneChange(0x800, D_800BCE54->f8);
         }
     }
-    if (func_8006CB30() & 0x7000) {
-        func_80056518();
+    if (getPlayerControlFlags() & 0x7000) {
+        cancelRadioCues();
         D_800BCEB4->f25 = D_800BCEB4->f28;
         requestSceneChange(0x2000, 1);
         D_800BCE60->f0 |= 0x10000000;
@@ -1553,14 +1553,14 @@ void func_80079924(void);
 void func_8005BE0C(void)
 {
     s32 id = 0xFF;
-    s32 state = func_8006CB30();
+    s32 state = getPlayerControlFlags();
     s32 end;
     s32 trigger;
     s32 flags;
 
     if (D_800BCE54->f8 & 2) {
         if (state & 0x7000) {
-            func_80056518();
+            cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             D_800BCE54->f8 = D_800BCEB4->f28;
             requestSceneChange(0x2000, 1);
@@ -1609,7 +1609,7 @@ void func_8005BE0C(void)
         }
     } else if (D_800BCE54->f8 & 0x20) {
         if (state & 0x7000) {
-            func_80056518();
+            cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             D_800BCE54->f8 = D_800BCEB4->f28;
             requestSceneChange(0x2000, 1);
@@ -1640,11 +1640,11 @@ void func_8005BE0C(void)
         else if (flags & 0x1000)
             id = 0x30;
         if (!D_800BCE54->fC)
-            func_80056518();
+            cancelRadioCues();
         if (D_800BCE54->fC >= 120) {
             func_8004E060();
             func_8003048C();
-            func_80056518();
+            cancelRadioCues();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             requestSceneChange(0x1000, D_800BCEB4->f28);
             func_80079924();
@@ -1678,7 +1678,7 @@ void func_8005C270(void)
     }
     if (D_800BCE54->f4 == 0x1000)
         return;
-    state = func_8006CB30();
+    state = getPlayerControlFlags();
     mode = entry->mode;
     if (mode != 7 && (~state & 0x200)) {
         if (mode == 2 || mode == 3 ||

@@ -48,6 +48,121 @@ the panel, it can reverse a close in progress. `updatePanelTransition`
 (80041698) resumes opening from the remaining timer value. The opening
 sound plays only when starting from zero.
 
+## Stage 3 flight across the phase change
+
+In jpn1, scene mode and player motion mode change at different points in
+the frame. `stepMissionFlightScene` (`80033EF0`) runs the world update at
+`80032F3C` before it calls `updateSceneTransition` (`80033DC0`). In the
+phase 0 to 3 transition, the player keeps motion mode 1 throughout scene
+mode 8 and through the movement on tick 0 of scene mode 2.
+
+The leader in slot 2 also keeps moving during the interlude. In the
+observed flight, its path counter reaches 3000 at the start of interlude
+tick 54. The terminal key leaves the previous requests in place.
+Action 13 has no handler in `80046DFC`. Steering 8 (`stepSteeringHold`, `80049EC4`) advances
+its phase without requesting a turn. The path sets mask `0x08` in
+object byte +5, then `80044A6C` clears it because the player range is at
+least `0x4000`. Speed mode 9 leaves the velocity available for one last
+integration at `800383AC`.
+
+On tick 55, `advanceObjectStep` (`80046928`) selects the next step.
+Task 4 targets slot 0. The new action 2 request at `80050AC0` consumes one
+random draw for the vertical offset. The previous signed distance at
+controller +0x88 selects steering 0. After movement, `800455B8` refreshes
+the distance and steering 4 follows on tick 56. All three updates precede
+the call to `dispatchNextMissionScene` (`80037E50`) on tick 90 of this run.
+
+On tick 0 of scene mode 2, `updateMissionScene` (`800371C4`) calls
+`enterWeaponInhibitedFlight` (`800762D0`) to write flags `0x800`, motion mode 4 and substep 0 through
+`800BD094`. This write can replace a crash flag set earlier in the tick
+by `800763CC`. The scene handler then restores the camera and tests
+flags `0x7000` through `8006CB30`.
+
+Motion modes 1 and 4 run the same winged flight update. Mode 4 passes
+−9 to `80072178`, leaving weapon timers running with the firing branch
+disabled. Movement still uses mode 4 on the release tick. After the
+queue update, `enterArmedFlight` (`80076274`) writes flags 1, motion mode 1 and substep 0. The next movement uses
+mode 1 and passes −1.
+
+## Radio sprite timing in stage 3
+
+The cue directory starts at the mission block plus the byte offset at
++0x14. `initRadioCueQueue` (`80056198`) reads a 32-bit count followed by that many four-byte
+definitions. A zero first byte selects a stream by the second byte.
+Otherwise the signed halfword at +2 indexes the following array of
+four-byte steps. Each step has a signed frame, an opcode and a byte
+operand. `updateRadioScript` (`80056778`) processes equal frames together.
+
+In the observed stage 3 entry with the panel enabled, cue 5 starts at
+step index 16. The entry script queues it after `updateRadioCueQueue`
+(`8005628C`) has run for the frame. The table uses scene mode 2 ticks from one flight. Voice release can vary.
+
+| Scene tick | Script frame | Change |
+| --- | --- | --- |
+| 0 | — | The queue requests the panel. |
+| 13 | 0 | Opcode 0 requests sample 124 and saves the returned voice slot. |
+| 31 | 18 | Opcode 1 writes sprite code 8. Opcode 4 sets label 7 separately. |
+| 32 | 19 | The first held byte becomes 8. |
+| 90 | 77 | Opcode 2 writes sprite code 9. The following frame is −1. |
+| 91 | — | The low 24 held bits become `0x000908`. |
+| 131 | — | Both held codes clear and the scene requests mode 4. |
+
+The one-tick delay comes from `8002D3F4`. It handles changed stream
+metadata and calls `8002CD24` before checking whether to draw. The script
+writes the next codes at `800BCE94` later in the frame. A changed byte
+updates both the held and previous values and resets its age, even during
+pause. A change in byte 0 clears the other held bytes unless a later byte
+also changes in that pass. The timeout clears all three together on a
+pass that finds all ages already at the limit. Layout 0 uses 240 updates.
+The previous values survive timeout, so identical codes stay clear.
+
+Cue 5 clears 99 ticks after the first sprite latches. With a null step
+pointer, `80056778` checks the saved voice on every call. A valid slot with
+state zero causes `8002CC44` to disable the layout and clear the codes,
+ages and history before `8002D544` tests the held bytes. Allocation failure
+leaves slot `0xFF` and skips this cleanup. The script checks only the
+slot number, so reuse can postpone cleanup.
+
+## Voice status and stream completion
+
+The frame loop at `800261A8` runs `8002E1F4` before the flight handler.
+A script voice receives key-on during the next pass. The voice timer
+starts at 16. Key-on with a nonzero envelope reloads it to 8. With the
+key still on and the envelope zero, expiration requests key-off at the
+end of the pass. Key-off with a nonzero envelope leaves the slot live.
+With both clear, `8002E5B4` releases the slot before mission processing.
+The observed release tick alone cannot establish each envelope reading.
+
+A script that leaves no held bytes can go idle with a live voice.
+Starting a stream at `800565E8` resets the layout and retains the prior
+script's voice slot. The stream check at `80056634` runs first. The script
+check can then clear the new sprites when the old slot becomes free,
+even while the stream remains busy.
+
+Stream cancellation at `8002C71C` schedules priority command 5 and replaces
+queued opcodes 3 and 4 with 0. It preserves their completion pointers.
+After the scene handler returns, `8002C4DC` services the priority command
+first. When the replaced command reaches `8002C45C`, its handler at
+`8002BDC4` reports completion. The callback `onRadioStreamComplete` (`80056A44`) ignores the
+result. Stream cleanup can therefore still run after cancellation.
+Only scene mode exactly 4 requests restoration of the mission track.
+
+## Pause and fade checks around a cue
+
+In jpn1 flight, `80033EF0` checks display bit `0x10000000` before scanning
+the queue. A panel wait alone leaves this bit clear in ordinary combat.
+On the frame the cue starts, the pause check can already have issued
+stream command 6. The cue then sets the bit. After presentation,
+`800261A8` clears the pause and resume requests and the paused bit.
+On the release frame the earlier input check still sees the inhibit bit.
+
+The fade at `8003A2B8` also sees the earlier radio state. Script opcode
+`0x48` supplies the kind and duration. Opcode `0x49` sets mission byte
++0x30 and resets the elapsed halfword at +0x1A. While radio is idle the
+fade advances and clears +0x30 when elapsed reaches the duration. If a
+cue releases later in the frame, a pending fade must wait for another
+blend pass. The observed phase 0 to 3 interlude has +0x30 clear throughout.
+
 ## Player target overrides
 
 `updatePlayerTargetSelection` (8003AA60) removes invalid links before

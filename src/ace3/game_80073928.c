@@ -146,7 +146,7 @@ void func_80073A30(void)
         func_80076DEC(1, 1);
         break;
     case 0x4000000:
-        func_80076360(1);
+        setZeroGravityDescentControl(1);
         break;
     }
 }
@@ -985,7 +985,7 @@ void func_80075E08(Unk800BCE4C *a0, char *a1, s16 *a2, s16 *a3, s32 *a4, s32 a5)
     updateRelativeAimAngles((Unk8007599C_A *)a0, (Unk8007599C_B *)a1);
 }
 
-void func_8007601C(Unk800BCE4C *player, Unk800BD094 *st)
+void stepZeroGravityDescent(Unk800BCE4C *player, Unk800BD094 *st)
 {
     s32 t, speed;
     VECTOR saved;
@@ -1032,7 +1032,7 @@ void func_8007601C(Unk800BCE4C *player, Unk800BD094 *st)
     }
 }
 
-void func_80076274(void)
+void enterArmedFlight(void)
 {
     int *p = (int *)D_800BD094;
 
@@ -1041,21 +1041,21 @@ void func_80076274(void)
     p[2] = 0;
 }
 
-void func_80076290(void)
+void setZeroGravityFlightControl(void)
 {
     D_800BD094->f0 = 1;
     D_800BD094->f4 = 0x1000000;
     D_800BD094->f8 = 0;
 }
 
-void func_800762B0(void)
+void setZeroGravityTransitionControl(void)
 {
     D_800BD094->f0 = 1;
     D_800BD094->f4 = 0x2000000;
     D_800BD094->f8 = 0;
 }
 
-void func_800762D0(void)
+void enterWeaponInhibitedFlight(void)
 {
     D_800BD094->f0 = 0x800;
     D_800BD094->f4 = 4;
@@ -1087,7 +1087,7 @@ void func_80076338(void)
     p->f0 |= 0x40;
 }
 
-void func_80076360(int arg)
+void setZeroGravityDescentControl(int arg)
 {
     if (arg == 0)
     {
@@ -1108,7 +1108,7 @@ void func_80076360(int arg)
     }
 }
 
-void func_800763CC(int unused)
+void beginPlayerCrash(int unused)
 {
     int a0;
 
@@ -1292,7 +1292,7 @@ int func_80076A38(int *p, int *q) {
 }
 
 /* The player rotation follows the position vector. */
-s32 func_80076AC0(VECTOR *pos, Unk800B3B94 *camera)
+s32 isZeroGravityDescentAligned(VECTOR *pos, Unk800B3B94 *camera)
 {
     int x, y;
 
@@ -1381,7 +1381,7 @@ void func_80076DEC(s32 arg0, s32 arg1)
             func_8002DDA8(D_800BD094->f52);
         }
     } else if (modes[i] == 4) {
-        func_80076274();
+        enterArmedFlight();
         D_800BD094->f0 |= 0x280;
         if (D_800BD094->f52 >= 0) {
             func_8002DDA8(D_800BD094->f52);
@@ -1407,7 +1407,7 @@ void func_80076F04(void)
         func_80076C54(1, 0);
         break;
     case 4:
-        func_80076360(0);
+        setZeroGravityDescentControl(0);
         break;
     case 5:
         func_80076DEC(0, 0);

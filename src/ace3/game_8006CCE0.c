@@ -272,7 +272,7 @@ void updatePlayerFlightAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFi
 }
 
 
-void func_8006D678(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
+void updateZeroGravityAxes(AxisInput *in, AxisState *p, AxisOutput *out, AxisFilter *f)
 {
     s32 x, y, z, throttle;
     s32 maxX, maxY, maxZ;
@@ -1184,7 +1184,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     func_800293F0(0x1000 - ctl);
 }
 
-/* The four blocks func_800702D8 works on, as far as it reads them: the body
+/* The four blocks stepZeroGravityFlight works on, as far as it reads them: the body
    it moves, the control input, the per-craft limits and the flight state. */
 typedef struct {
     char pad0[0x18];
@@ -1218,7 +1218,7 @@ typedef struct {
    itself). The throttle gives a thrust along the nose, cut when it would
    push past the speed range; with a drag of 1/256 it changes the velocity,
    which is clamped per axis to 0xB4000. */
-void func_800702D8(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightState *st)
+void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim, FlightState *st)
 {
     SVECTOR sv;
     VECTOR acc;
@@ -2309,7 +2309,7 @@ extern Unk800B3B94 *D_800BCE18;
 extern Unk800B3E6C *D_800BCE1C;
 extern Unk800B3EBC *D_800BCE20;
 
-s32 func_80076AC0(VECTOR *, Unk800B3B94 *);
+s32 isZeroGravityDescentAligned(VECTOR *, Unk800B3B94 *);
 void stepSiteDeceleration(Unk800BCE4C *, Unk800BD094 *, s32);
 s32 stepSiteLaunch(Unk800BCE4C *, Unk800BD094 *, AxisFilter *, Unk800B3B94 *);
 void func_80074E64(Unk800BCE4C *, s32 *, s16 *, s32 *);
@@ -2368,30 +2368,30 @@ void func_800729DC(void)
         updatePlayerDamageContactAndWeapons(-1);
         break;
     case 0x1000000:
-        func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
+        updateZeroGravityAxes(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
         scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x53);
         break;
     case 0x2000000:
-        func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
+        updateZeroGravityAxes(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
         scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x4000000:
-        func_8006D678(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
+        updateZeroGravityAxes(&D_800BCE60->input, D_800BD088, D_800BD08C, D_800BD090);
         scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        func_8007601C(player, D_800BD094);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        stepZeroGravityDescent(player, D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
         {
-            s32 r = func_80076AC0(&player->f8, D_800BCE18);
+            s32 r = isZeroGravityDescentAligned(&player->f8, D_800BCE18);
 
             if (D_800BD094->f0 == 0x10 && r != 0) {
                 CTL->f50 += 2;
                 if (CTL->f50 > 0x3C) {
-                    func_80076360(1);
+                    setZeroGravityDescentControl(1);
                     D_800BD094->f0 |= 0x280;
                 }
             }
@@ -2420,8 +2420,8 @@ void func_800729DC(void)
             D_800BD088->throttle = 0;
         }
         scaleFilteredAxesBySpeed(D_800BD094->f48, (s16 *)D_800BD090);
-        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        func_8007601C(player, D_800BD094);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        stepZeroGravityDescent(player, D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 0x10000000:
@@ -2431,8 +2431,8 @@ void func_800729DC(void)
         D_800BD08C->throttle = 0;
         D_800BD08C->fC = 0;
         D_800BD08C->fA = 0;
-        func_800702D8((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
-        func_8007601C(player, D_800BD094);
+        stepZeroGravityFlight((FlightBody *)player, (FlightInput *)D_800BD08C, (FlightLimits *)rates, (FlightState *)D_800BD094);
+        stepZeroGravityDescent(player, D_800BD094);
         updatePlayerDamageContactAndWeapons(-0x5B);
         break;
     case 2:
@@ -2729,7 +2729,7 @@ void func_800729DC(void)
     }
     if (player->f4E <= 0 && !(D_800BD094->f0 & 0x7000)) {
         D_800BCE60->f958++;
-        func_800763CC(0);
+        beginPlayerCrash(0);
         if (~D_800BCE54->f0 & 0x10) {
             if (D_800BD094->f10 & 0x2F) {
                 func_80079564(1);

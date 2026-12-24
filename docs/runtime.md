@@ -7,8 +7,8 @@ Addresses are scoped to a program. Overlays reuse the same RAM, so include the o
 | Boot and loading | [Startup and tasks](#boot-startup-and-task-scheduling) · [CD loader](#boot-cd-loader) · [Executable transfer](#boot-executable-transfer) · [Overlay loading](#loading-overlays-and-selecting-guidance-presets) |
 | Resident game | [Scene changes](#resident-startup-and-scene-changes) · [Shared state](#shared-resident-game-state) · [Overlay calls](#resident-calls-from-the-overlays) · [ULZ decompression](#resident-ulz-decompression) |
 | Flight and targeting | [Angles](#ace3-fixed-point-angles) · [Controls, terrain and rotations](flight.md) · [Tracking](#target-tracking-and-orientation) · [Combat and locks](combat.md) · [Effects and particles](effects.md) · [Lead guidance](#lead-guidance-and-terrain-correction) · [Radar](#radar-packets-and-target-distances) |
-| Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
-| Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
+| Missions and replay | [Stage setup](#stage-setup-and-packet-cursors) · [Stages 42 and 49](special-stages.md) · [Formations](#mission-actors-and-formation-positions) · [Results](#difficulty-and-mission-results) · [Replay timing](#replay-timing-and-marker-trail) · [Postflight playback](mission-events.md#replay-entry-restart-and-restoration) |
+| Mission behavior | [Scripts and phases](#mission-scripts-and-phase-transitions) · [Goal checks and interludes](mission-events.md) · [Object movement](mission-objects.md) · [Radio timing](#mission-radio-timing) · [Stage 3 cue release](mission-events.md#radio-sprite-timing-in-stage-3) · [Movies and streams](#stage-movies-streams-and-fade-modes) |
 | Overlay interfaces | [1. Intro menu](#overlay-1-intro-menu) · [Account menu](account-menu.md) · [2. Menu and capture](#overlay-2-menu-and-capture) · [Results and saves](campaign-results.md) · [3. Sequence state](#overlay-3-sequence-state) · [4. Console text](#overlay-4-console-text) |
 | Controllers and cards | [Polling](#controller-polling-and-dma-callbacks) · [Calibration](#controller-calibration-and-feedback) · [Card setup](#overlay-1-memory-card-setup) · [Header writers](#card-header-writers) |
 | Graphics and effects | [GPU transfers](#gpu-image-transfers) · [Models](#five-part-model-drawing) · [Particles](#particle-bursts-and-animated-quads) · [HUD buffers](#hud-packet-buffers-and-target-turns) |
@@ -2331,7 +2331,7 @@ and output +0x24 even when the mode has no handler. Mode 8 selects the
 first variant for site selection 0. Mode 0x100 selects the first variant
 for selection 2. The mode and selection are separate values.
 
-`func_8007601C` caps the ramp at 300 frames. It installs a temporary
+`stepZeroGravityDescent` caps the ramp at 300 frames. It installs a temporary
 vertical velocity, calls the motion helper, measures the resulting
 vector and restores the saved vector. The signed counter at +0x4E
 advances only above zero on the Y axis. Mode 0x4000000 writes -1 to
