@@ -5674,9 +5674,7 @@ typedef struct {
         BEST_9A944((void *)a, w); \
     }
 
-#define REC_99894 ((TerrainCastRecord *)buf)
-
-int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *buf)
+int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, TerrainCastRecord *record)
 {
     SVECTOR dir;
     MATRIX m1;
@@ -5735,10 +5733,10 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *
     gte_SetRotMatrix(&m2);
     gte_SetTransMatrix(&m2);
     gte_mtc2(0, 14);
-    for (; ~REC_99894->id & 0x200000; buf = REC_99894 + 1)
+    for (; ~record->id & 0x200000; record++)
     {
-        model = (Unk8009A944_m *)a3[REC_99894->id & 0x1FF];
-        transformCastVertices(model->verts, (s16 *)buf, (SVECTOR *)a2);
+        model = (Unk8009A944_m *)a3[record->id & 0x1FF];
+        transformCastVertices(model->verts, record->v, (SVECTOR *)a2);
         verts = (void *)a2;
         nb = *(void **)((char *)stageScene + 0x25C);
         FACES_9A944(quads, n1, f1, e1, model->gt4, 0x30, 1, NEGL_99894)
@@ -5762,7 +5760,6 @@ int castTerrainRecords(VECTOR *a0, VECTOR *out, int a2, TerrainCell **a3, void *
     return best;
 }
 
-#undef REC_99894
 
 int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int cell)
 {
@@ -5872,7 +5869,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
 
 int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
 {
-    char buf[0x240];
+    TerrainCastRecord records[48];
     VECTOR v0;
     VECTOR v1;
     int r;
@@ -5887,11 +5884,11 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     v1.vx = a1->vx >> 12;
     v1.vy = a1->vy >> 12;
     v1.vz = a1->vz >> 12;
-    func_80098DBC(&v0, &v1, a3, buf, t);
+    func_80098DBC(&v0, &v1, a3, records, t);
     v1.vx -= v0.vx;
     v1.vy -= v0.vy;
     v1.vz -= v0.vz;
-    r = castTerrainRecords(&v1, out, a3, q->cellModels, buf);
+    r = castTerrainRecords(&v1, out, a3, q->cellModels, records);
     out->vx += a0->vx;
     out->vy += a0->vy;
     out->vz += a0->vz;
