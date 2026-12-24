@@ -315,7 +315,7 @@ int updateTargetRanges(void)
             if (target->f18 < 0x600)
                 target->f0 |= 0x10;
         }
-        if (target->f4 < objectViewState.f28 && (target->f0 & 2))
+        if (target->f4 < objectViewState.closeTargetRange && (target->f0 & 2))
             target->f0 |= 0x20;
     }
     return 0;

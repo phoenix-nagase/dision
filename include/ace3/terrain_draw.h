@@ -3,7 +3,7 @@
 
 #include "ace3/structs.h"
 
-/* A vertex as func_800626E0 projects it: screen position, depth and depth cue. */
+/* A vertex as drawFarModels projects it: screen position, depth and depth cue. */
 typedef struct {
     s32 sxy;
     s32 sz;
@@ -44,6 +44,6 @@ typedef struct {
     u32 flags;
 } TerrainEntry;
 
-void func_80061768(TerrainEntry *cell, TerrainCell **models, TerrainDraw *s);
+void drawTerrainCellList(TerrainEntry *cell, TerrainCell **models, TerrainDraw *s);
 
 #endif

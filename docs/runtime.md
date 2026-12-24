@@ -361,6 +361,10 @@ The console column and pending byte count are separate zero-initialized
 32-bit words at 80193108 and 8019310C in boot, 800BCAE4 and 800BCAE8 in
 ACE3. Flushing clears only the pending count.
 
+Each program stores a zero byte before the character classes. The readers
+index from the next byte. The SDK assembler aligns the 129-byte table to
+144 bytes. Its 15 trailing zeroes are outside the lookup table.
+
 The 128 ASCII flags start at 80193079 and 800BCA55. Uppercase letters
 use 0x01 and lowercase letters use 0x02. A through F and a through f
 also set 0x40. Decimal digits use 0x04. Bytes 9 through 13 use 0x08,
@@ -6380,3 +6384,98 @@ Each frame, `beginGameFrame` toggles `displayBufferIndex` at +4 and sets
 `frameOrderingTable` at +0xC to the first of three ordering tags in that
 buffer. Text and the loading fade link at the first tag. Presentation starts
 at the third tag unless bit 2 of `flags` at +0 is set.
+
+## Sky packet order
+
+`drawStageEnvironment` uses ordering table slot 0xFFF for the sky.
+Mode 1 calls `drawGradientSky`. Mode 2 builds the textured cell quads
+first, then `drawCellSkyBands` links the bands ahead of them.
+`renderStageFrame` prepends the centered drawing offset, so the GPU
+sees the offset, the bands and then the cells.
+
+Both band passes reserve two words for a mask command. With geometry,
+they enable mask writes before the first primitive and set the final
+mask from effect bit 2 after the last. An empty pass uses the reserved
+words for the final command alone. Both paths clear the effect flags
+and return the next free packet word.
+
+## Cell and tunnel skies
+
+In mode 2, `drawCellSky` passes the terrain visibility masks to
+`drawCellSkyGrid`. Adjacent occupied cells reuse a projected edge.
+A gap forces the next cell to project both edges. The grid uses the
+packed color indices in `cellColourRows` and emits textured Gouraud
+quads, subdividing selected cells before linking the chain.
+
+Mode 4 calls `drawTunnelSky`. It queues weighted frame strips at
+ordering table slot 0 and a black tile, textured tunnel and four
+layers of grid lines at slot 0xFFF. The tunnel joins 25 rings of 20
+points each. The grid ends each row with an invalid point. Two valid
+neighbors produce a three-point line and consume two random draws.
+One valid neighbor produces a single segment without advancing the
+random sequence. Both forms skip lines that share an outside clip bit.
+
+## Terrain face selection
+
+`castTerrainRecords` walks translated cells until bit 21 of a record
+ID is set. The low nine bits select the terrain model. Each cell
+reuses the same vertex buffer, and the closest accepted face across
+all cells wins. Equal distances keep the earlier face.
+
+`transformCastVertices` adds the supplied translation before rotating
+each group of three vertices into ray space. Terrain casts read the
+cell's vertex list directly. Object casts can supply blended vertices
+while retaining the selected model's face lists.
+
+## Object model contacts
+
+`castSegmentAgainstObject` takes a starting position and a displacement.
+It subtracts the start from the object's position before shifting each
+difference right by 12. It shifts the displacement separately. A fractional
+model selection blends the vertices in scratch space and keeps the face
+lists of the lower model.
+
+`castModelFaces` accepts distances from zero through the segment length.
+The first face wins a tie. For a result above 0x7FFF, including a miss
+at 0x7FFFFFFF, it clears the relative point and `hitNormal` but leaves
+`hitSurface` unchanged. The wrapper adds the start back even in this case
+and returns the distance unchanged.
+
+## Terrain and model packets
+
+`buildTerrainVisibilityGrid` saves the footprint vertices before grid
+placement shifts the points. `drawTerrainCellList` reuses projected corners
+across cells and rows. When a cell's transformed origin lies beyond
+0x7000 in Z, the renderer still projects one corner for the next cell.
+
+Terrain cells and far models share two textured quad writers. They select
+the ordering slot from the greatest corner depth shifted right by three.
+Below slot 0x38F, `drawNearTerrainQuad` starts with four subdivision levels.
+Smaller projected areas reduce that limit. A split produces four child
+quads, each of which can add a triangle along the parent edge.
+
+`drawPlainModels` projects each mesh and emits triangles followed by quads.
+The five-part renderer uses a separate 39-entry ordering table centered
+on the model depth. It depth-cues the first part and lights the remaining
+four using indexed normals. Only the depth-cued writers add four before
+subtracting the model depth.
+
+## Ballistic impact marker and scene models
+
+For weapons 5, 6 and 9, `drawBallisticImpactMarker` projects an X and a
+diamond at the predicted impact point. It uses the selected target's Y
+when eligible and at or below the player, falling back to ground Y under
+the player. Each simulated frame adds 0x29D to vertical velocity before
+accumulating displacement. The prediction adds half the initial velocity
+on each axis, except that weapon 9 keeps the original X and Z velocities.
+
+`drawSceneObjects` collects primary objects, active projectile models
+and extended objects in that order. `buildSceneDrawLists` culls them and
+separates plain models, animated parts, fixed parts and far models.
+Animation frames and distance detail are independent. A fractional frame
+blends packed vertex triples between adjacent frames, stopping at frame 4.
+
+For animated parts, the first two vertex lists pass through unchanged.
+The last three use the filtered Z and X axes together, brake, and signed Y,
+respectively. Centering both Z and X gives the base shape even though the
+two directional shapes are first blended at equal weight.

@@ -227,7 +227,7 @@ extern void updateMovieTransition(void);
 extern int getReadyStreamChunkCount(void);
 extern void clearMovieFrameEffects(void);
 extern void stepRedMoviePulse(int t);
-extern void func_80094380(int a0);
+extern void triggerMovieSparkGroup(int a0);
 
 /* The movie stream being played: its data, its header, the frames in the
  * current chunk, the frame within the chunk, and a wait counter. */
@@ -284,7 +284,7 @@ void stepMovieCommandPlayback(void)
         if (gameDisplayState->stageIndex == 0x26) {
             stepRedMoviePulse(movieLastFrame.value - movieFramesLeft + 2);
         } else if (gameDisplayState->stageIndex == 0x48) {
-            func_80094380(movieLastFrame.value - movieFramesLeft + 2);
+            triggerMovieSparkGroup(movieLastFrame.value - movieFramesLeft + 2);
         }
     } else {
         if (ready >= 4 || movieReadComplete == 1) {

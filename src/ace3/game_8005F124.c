@@ -177,7 +177,7 @@ VECTOR *unprojectTerrainEndpoint(SVECTOR *v, VECTOR *out, VECTOR *unused, int d)
     return ApplyRotMatrixLV(&t, out);
 }
 
-void func_8005F7FC(VECTOR *arg0, DVECTOR *out)
+void projectTerrainPlanePoint(VECTOR *arg0, DVECTOR *out)
 {
     VECTOR v;
     long ofx;
@@ -291,10 +291,10 @@ void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, Te
     if (mask & 0xF00) {
         SetRotMatrix(&p->projection);
         SetTransMatrix(&p->projection);
-        func_8005F7FC(&p->v[8], &screen[0]);
-        func_8005F7FC(&p->v[9], &screen[1]);
-        func_8005F7FC(&p->v[10], &screen[2]);
-        func_8005F7FC(&p->v[11], &screen[3]);
+        projectTerrainPlanePoint(&p->v[8], &screen[0]);
+        projectTerrainPlanePoint(&p->v[9], &screen[1]);
+        projectTerrainPlanePoint(&p->v[10], &screen[2]);
+        projectTerrainPlanePoint(&p->v[11], &screen[3]);
         p->v[16].vx = screen[0].vx;
         p->v[16].vy = 0;
         p->v[16].vz = screen[0].vy;
@@ -311,10 +311,10 @@ void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, Te
     if (mask & 0xF000) {
         SetRotMatrix(&p->projection);
         SetTransMatrix(&p->projection);
-        func_8005F7FC(&p->v[12], &screen[4]);
-        func_8005F7FC(&p->v[13], &screen[5]);
-        func_8005F7FC(&p->v[14], &screen[6]);
-        func_8005F7FC(&p->v[15], &screen[7]);
+        projectTerrainPlanePoint(&p->v[12], &screen[4]);
+        projectTerrainPlanePoint(&p->v[13], &screen[5]);
+        projectTerrainPlanePoint(&p->v[14], &screen[6]);
+        projectTerrainPlanePoint(&p->v[15], &screen[7]);
         p->v[20].vx = screen[4].vx;
         p->v[20].vy = 0;
         p->v[20].vz = screen[4].vy;
@@ -688,7 +688,7 @@ void placeTerrainGrid(TerrainGrid *grid)
     }
 }
 
-void func_80061614(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid *grid)
+void buildTerrainVisibilityGrid(VECTOR *position, SVECTOR *rotation, RECT *view, TerrainGrid *grid)
 {
     int i;
 
@@ -712,12 +712,12 @@ typedef struct {
     s32 rgb;
 } TerrainVertex;
 
-u_long *func_8006258C(s32 *quad, TerrainDraw *draw);
+u_long *drawNearTerrainQuad(s32 *quad, TerrainDraw *draw);
 
 /* Sets the translation to the rotated origin and, unless that is beyond the
    far limit, projects the vertex list three at a time into 16-byte points.
    Returns the last triple written, or 0. */
-TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *points)
+TerrainPoint *projectTerrainPointTriples(s32 *list, SVECTOR *origin, TerrainPoint *points)
 {
     int x;
     int y;
@@ -769,10 +769,10 @@ TerrainPoint *func_800616B0(s32 *list, SVECTOR *origin, TerrainPoint *points)
     return (TerrainPoint *)out;
 }
 
-void func_80061C3C(TerrainDraw *s);
-void func_800619E0(TerrainDraw *s);
+void emitTerrainGouraudTexturedQuads(TerrainDraw *s);
+void emitTerrainFlatTexturedQuads(TerrainDraw *s);
 
-void func_80061768(TerrainEntry *cell, TerrainCell **models, TerrainDraw *s)
+void drawTerrainCellList(TerrainEntry *cell, TerrainCell **models, TerrainDraw *s)
 {
     u32 flags;
     u32 f;
@@ -867,16 +867,16 @@ void func_80061768(TerrainEntry *cell, TerrainCell **models, TerrainDraw *s)
         s->rowB[row] = pts[3].sxy;
         s->verts = m->verts + 1;
         s->list = m->gt4;
-        func_80061C3C(s);
+        emitTerrainGouraudTexturedQuads(s);
         s->list = m->ft4;
-        func_800619E0(s);
+        emitTerrainFlatTexturedQuads(s);
     }
 }
 
 /* Textured quads (POLY_FT4) of one terrain block, from nine-word records. A
    far quad is drawn as it is, depth-cued by its first corner; a near one goes
    to the subdivider. */
-void func_800619E0(TerrainDraw *s)
+void emitTerrainFlatTexturedQuads(TerrainDraw *s)
 {
     int i;
     TerrainPoint *points;
@@ -988,13 +988,13 @@ void func_800619E0(TerrainDraw *s)
             quad[10] = c;
             quad[11] = c;
             s->prim = (POLY_GT3 *)out;
-            out = func_8006258C(quad, s);
+            out = drawNearTerrainQuad(quad, s);
         }
     }
     s->prim = (POLY_GT3 *)out;
 }
 
-void func_80061C3C(TerrainDraw *s)
+void emitTerrainGouraudTexturedQuads(TerrainDraw *s)
 {
     int i;
     TerrainPoint *verts;
@@ -1092,13 +1092,13 @@ void func_80061C3C(TerrainDraw *s)
         } else {
             s->otz = z;
             s->prim = (POLY_GT3 *)out;
-            out = func_8006258C(rec, s);
+            out = drawNearTerrainQuad(rec, s);
         }
     }
     s->prim = (POLY_GT3 *)out;
 }
 
-void func_80061E50(AvgS *dst, AvgS *a, AvgS *b)
+void averageTerrainVertices(AvgS *dst, AvgS *a, AvgS *b)
 {
     dst->f0 = (a->f0 + b->f0) >> 1;
     dst->f2 = (a->f2 + b->f2) >> 1;
@@ -1109,7 +1109,7 @@ void func_80061E50(AvgS *dst, AvgS *a, AvgS *b)
 
 /* Projects one textured, shaded triangle and links it unless the GTE flags
    an error. */
-void func_80061ED4(TerrainVertex *a, TerrainVertex *b, TerrainVertex *c, TerrainDraw *draw)
+void emitTerrainEdgeTriangle(TerrainVertex *a, TerrainVertex *b, TerrainVertex *c, TerrainDraw *draw)
 {
     int t;
     int u;
@@ -1174,7 +1174,7 @@ typedef struct {
     s16 sz[4];
 } TerrainQuad;
 
-int func_80061FA8(s32 *quad, TerrainDraw *draw, int level, int flags)
+int subdivideTerrainQuad(s32 *quad, TerrainDraw *draw, int level, int flags)
 {
     TerrainQuad *q = (TerrainQuad *)quad;
     int clip;
@@ -1335,33 +1335,33 @@ visible:
         return 1;
     }
     if (flags & 1) {
-        func_80061E50(&child->c[0].a, &q->c[0].a, &q->c[3].a);
+        averageTerrainVertices(&child->c[0].a, &q->c[0].a, &q->c[3].a);
     } else {
-        func_80061E50(&child->c[0].a, &q->c[1].a, &q->c[2].a);
+        averageTerrainVertices(&child->c[0].a, &q->c[1].a, &q->c[2].a);
     }
-    func_80061E50(&child->c[1].a, &q->c[0].a, &q->c[2].a);
-    func_80061E50(&child->c[2].a, &q->c[0].a, &q->c[1].a);
+    averageTerrainVertices(&child->c[1].a, &q->c[0].a, &q->c[2].a);
+    averageTerrainVertices(&child->c[2].a, &q->c[0].a, &q->c[1].a);
     COPY(0);
-    if (func_80061FA8((s32 *)child, draw, level, flags + 2)) {
-        func_80061ED4(&q->c[0].v, &q->c[1].v, &child->c[2].v, draw);
+    if (subdivideTerrainQuad((s32 *)child, draw, level, flags + 2)) {
+        emitTerrainEdgeTriangle(&q->c[0].v, &q->c[1].v, &child->c[2].v, draw);
     }
     SHIFT();
-    func_80061E50(&child->c[2].a, &q->c[1].a, &q->c[3].a);
+    averageTerrainVertices(&child->c[2].a, &q->c[1].a, &q->c[3].a);
     COPY(1);
-    if (func_80061FA8((s32 *)child, draw, level, flags + 3)) {
-        func_80061ED4(&q->c[1].v, &q->c[3].v, &child->c[2].v, draw);
+    if (subdivideTerrainQuad((s32 *)child, draw, level, flags + 3)) {
+        emitTerrainEdgeTriangle(&q->c[1].v, &q->c[3].v, &child->c[2].v, draw);
     }
     SHIFT();
-    func_80061E50(&child->c[2].a, &q->c[2].a, &q->c[3].a);
+    averageTerrainVertices(&child->c[2].a, &q->c[2].a, &q->c[3].a);
     COPY(3);
-    if (func_80061FA8((s32 *)child, draw, level, flags)) {
-        func_80061ED4(&q->c[3].v, &q->c[2].v, &child->c[2].v, draw);
+    if (subdivideTerrainQuad((s32 *)child, draw, level, flags)) {
+        emitTerrainEdgeTriangle(&q->c[3].v, &q->c[2].v, &child->c[2].v, draw);
     }
     SHIFT();
-    func_80061E50(&child->c[2].a, &q->c[0].a, &q->c[2].a);
+    averageTerrainVertices(&child->c[2].a, &q->c[0].a, &q->c[2].a);
     COPY(2);
-    if (func_80061FA8((s32 *)child, draw, level, flags + 1)) {
-        func_80061ED4(&q->c[2].v, &q->c[0].v, &child->c[2].v, draw);
+    if (subdivideTerrainQuad((s32 *)child, draw, level, flags + 1)) {
+        emitTerrainEdgeTriangle(&q->c[2].v, &q->c[0].v, &child->c[2].v, draw);
     }
     return 1;
 }
@@ -1369,7 +1369,7 @@ visible:
 #undef COPY
 #undef SHIFT
 
-u_long *func_8006258C(s32 *face, TerrainDraw *draw)
+u_long *drawNearTerrainQuad(s32 *face, TerrainDraw *draw)
 {
     char *rec = (char *)face;
     char *s = (char *)draw;
@@ -1436,7 +1436,7 @@ u_long *func_8006258C(s32 *face, TerrainDraw *draw)
     gte_swc2o(d, 22, 8);
     gte_stsxy(s + 0x2AC);
     gte_stszh(s + 0x2B6);
-    func_80061FA8((s32 *)d, draw, 4, 0);
+    subdivideTerrainQuad((s32 *)d, draw, 4, 0);
     return *(u_long **)(s + 4);
 }
 
@@ -1449,7 +1449,7 @@ typedef struct {
 
 
 
-void func_800626E0(void *arg, Unk1F800000 *arg1)
+void drawFarModels(void *arg, SceneDrawScratch *arg1)
 {
 #define record ((TerrainRecord *)arg)
     TerrainDraw *draw = (TerrainDraw *)arg1;
@@ -1501,15 +1501,15 @@ void func_800626E0(void *arg, Unk1F800000 *arg1)
         } while (n > 0);
         draw->verts = node->verts + 1;
         draw->list = node->gt4;
-        func_80061C3C(draw);
+        emitTerrainGouraudTexturedQuads(draw);
         draw->list = node->ft4;
-        func_800619E0(draw);
+        emitTerrainFlatTexturedQuads(draw);
     }
 }
 #undef record
 #undef TERRAIN_TRIPLE_BYTES
 
-void func_80062828(int *a0, short *a1)
+void projectVertexTriplesToScreenAndDepth(int *a0, short *a1)
 {
     int n;
     short *a3;
@@ -1546,7 +1546,7 @@ void func_80062828(int *a0, short *a1)
 }
 
 /* Flat textured quads from six-word records. The fourth UV shares a word with the third. */
-int *func_800628BC(int *list, int *xy, int *words, int *table, int shift)
+int *emitProjectedFlatTexturedQuads(int *list, int *xy, int *words, int *table, int shift)
 {
     int *out;
     int i;
@@ -1614,7 +1614,7 @@ int *func_800628BC(int *list, int *xy, int *words, int *table, int shift)
 }
 
 /* Gouraud textured quads from nine-word records. Test both windings before rejection. */
-int *func_80062A38(int *list, int *xy, int *words, int *table, int shift)
+int *emitProjectedGouraudTexturedQuads(int *list, int *xy, int *words, int *table, int shift)
 {
     int *out;
     int i;
@@ -1686,8 +1686,8 @@ int *func_80062A38(int *list, int *xy, int *words, int *table, int shift)
 
 /* The projected vertices of one model part and the packet state, as the
    quad and triangle writers below take them: the scratchpad block again
-   (Unk1F800000), with the vertex list, the depth shift and the two tables
-   func_80062BD4 fills, and the depth bias and second ordering table of the
+   (SceneDrawScratch), with the vertex list, the depth shift and the two tables
+   drawPlainModels fills, and the depth bias and second ordering table of the
    depth-cued writers. */
 typedef struct {
     u_long *ot;
@@ -1696,8 +1696,8 @@ typedef struct {
     s32 shift;
     s32 sxy[165];
     s16 sz[166];
-    s32 f3F0;
-    s16 f3F4;
+    s32 normalsAddress;
+    s16 sceneTicksLow;
     s16 bias;
     u_long *nearOt;
     AxisFilter *filter;
@@ -1712,24 +1712,43 @@ _Static_assert(__builtin_offsetof(DrawParts, setup) == 0x9C, "part setup callbac
 
 typedef struct {
     int pad0[5];
-    int f14;
-    int f18;
+    int triangles;
+    int quads;
 } PartNode;
 
 typedef struct {
     int f0;
     int f4;
-    int f8;
-    int *fC;
-    PartNode *f10;
-    MATRIX f14;
+    int lod;
+    int *mesh;
+    PartNode *model;
+    MATRIX m;
     void (*setup)(void *);
 } PartRecord;
 
-void func_80062D68(PartDraw *);
-void func_80062EC8(PartDraw *);
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(PartRecord) == sizeof(DrawPlain) &&
+               __builtin_offsetof(PartRecord, lod) == __builtin_offsetof(DrawPlain, lod) &&
+               __builtin_offsetof(PartRecord, mesh) == __builtin_offsetof(DrawPlain, mesh) &&
+               __builtin_offsetof(PartRecord, model) == __builtin_offsetof(DrawPlain, model) &&
+               __builtin_offsetof(PartRecord, m) == __builtin_offsetof(DrawPlain, m) &&
+               __builtin_offsetof(PartRecord, setup) == __builtin_offsetof(DrawPlain, setup),
+               "plain model draw record");
+_Static_assert(sizeof(TerrainRecord) == sizeof(DrawFar) &&
+               __builtin_offsetof(TerrainRecord, x) == __builtin_offsetof(DrawFar, x) &&
+               __builtin_offsetof(TerrainRecord, y) == __builtin_offsetof(DrawFar, y) &&
+               __builtin_offsetof(TerrainRecord, z) == __builtin_offsetof(DrawFar, z) &&
+               __builtin_offsetof(TerrainRecord, node) == __builtin_offsetof(DrawFar, model),
+               "far model draw record");
+_Static_assert(__builtin_offsetof(PartDraw, normalsAddress) == 0x3F0 &&
+               __builtin_offsetof(PartDraw, sceneTicksLow) == __builtin_offsetof(SceneDrawScratch, sceneTicksLow),
+               "part normals and clock");
+#endif
 
-void func_80062BD4(void *arg0, Unk1F800000 *arg1)
+void emitPlainModelTriangles(PartDraw *);
+void emitPlainModelQuads(PartDraw *);
+
+void drawPlainModels(void *arg0, SceneDrawScratch *arg1)
 {
 #define rec ((PartRecord *)arg0)
     int *v;
@@ -1741,15 +1760,15 @@ void func_80062BD4(void *arg0, Unk1F800000 *arg1)
     unsigned int hi;
     int t;
 
-    for (; rec->f8 >= 0; arg0 = rec + 1) {
-        arg1->fC = (void *)rec->f8;
-        gte_SetRotMatrix(&rec->f14);
-        gte_SetTransMatrix(&rec->f14);
+    for (; rec->lod >= 0; arg0 = rec + 1) {
+        arg1->fC = (void *)rec->lod;
+        gte_SetRotMatrix(&rec->m);
+        gte_SetTransMatrix(&rec->m);
         if (rec->setup != 0) {
             rec->setup(arg1);
         }
         out = (int *)&arg1->f4;
-        v = rec->fC;
+        v = rec->mesh;
         h = (short *)((char *)arg1 + 0x29E);
         q = v + 1;
         n = v[0];
@@ -1785,16 +1804,16 @@ void func_80062BD4(void *arg0, Unk1F800000 *arg1)
             gte_mfc2_n(t, 19);
             gte_sho(t, h, 4);
         } while (n > 0);
-        arg1->f8 = rec->f10->f14;
-        func_80062D68((PartDraw *)arg1);
-        arg1->f8 = rec->f10->f18;
-        func_80062EC8((PartDraw *)arg1);
+        arg1->f8 = rec->model->triangles;
+        emitPlainModelTriangles((PartDraw *)arg1);
+        arg1->f8 = rec->model->quads;
+        emitPlainModelQuads((PartDraw *)arg1);
     }
 }
 #undef rec
 
 /* Gouraud textured triangles from eight-word records. Use the full MAC0 result for depth. */
-void func_80062D68(PartDraw *s)
+void emitPlainModelTriangles(PartDraw *s)
 {
     u_long *out;
     s32 *words;
@@ -1873,7 +1892,7 @@ void func_80062D68(PartDraw *s)
 /* Textured, shaded quads (POLY_GT4) from nine-word records: four vertex
    indices in one word, then the colour and texture words of the packet. A
    quad is kept when either of its two triangles faces the screen. */
-void func_80062EC8(PartDraw *s)
+void emitPlainModelQuads(PartDraw *s)
 {
     u_long *out;
     s32 *words;
@@ -1958,7 +1977,7 @@ void func_80062EC8(PartDraw *s)
     s->prim = out;
 }
 
-void func_8006305C(PartDraw *s)
+void emitDepthCuedPartTriangles(PartDraw *s)
 {
     u_long *out;
     s32 *words;
@@ -2042,7 +2061,7 @@ void func_8006305C(PartDraw *s)
 /* Textured quads (POLY_GT4) with depth-cued colours: the first colour through
    DPCS, the other three through DPCT. Linked into the near table by the
    biased average depth. */
-void func_800631F8(PartDraw *s)
+void emitDepthCuedPartQuads(PartDraw *s)
 {
     u_long *out;
     s32 *words;
@@ -2133,7 +2152,7 @@ void func_800631F8(PartDraw *s)
     s->prim = out;
 }
 
-void func_800633D8(PartDraw *s)
+void emitLitPartTriangles(PartDraw *s)
 {
     u_long *out;
     s32 *words;
@@ -2157,7 +2176,7 @@ void func_800633D8(PartDraw *s)
     out = s->prim;
     rec = s->list + 1;
     ot = s->nearOt;
-    normals = s->f3F0;
+    normals = s->normalsAddress;
     n = s->list[0];
     gte_mtc2(0x34808080, 6);
     words = (s32 *)out;
@@ -2238,7 +2257,7 @@ void emitLitPartQuads(PartDraw *s)
     out = s->prim;
     rec = s->list + 1;
     ot = s->nearOt;
-    normals = s->f3F0;
+    normals = s->normalsAddress;
     n = s->list[0];
     gte_mtc2(0x3C808080, 6);
     words = (s32 *)out;
@@ -2321,7 +2340,7 @@ _Static_assert(__builtin_offsetof(PartDraw, sxy) == 0x10 &&
                __builtin_offsetof(PartDraw, sz) == 0x2A4, "projection buffers");
 #endif
 
-void drawModelParts(DrawParts *entry, Unk1F800000 *work)
+void drawModelParts(DrawParts *entry, SceneDrawScratch *work)
 {
 #define draw ((PartDraw *)work)
     u_long *ot;
@@ -2394,9 +2413,9 @@ void drawModelParts(DrawParts *entry, Unk1F800000 *work)
                 gte_sho(z, sz, 4);
             } while (n > 0);
             if (i != 0) {
-                draw->f3F0 = prims->normals;
+                draw->normalsAddress = prims->normals;
                 draw->list = prims->triangles;
-                func_800633D8(draw);
+                emitLitPartTriangles(draw);
                 draw->list = prims->quads;
                 emitLitPartQuads(draw);
             } else {
@@ -2417,7 +2436,7 @@ void drawModelParts(DrawParts *entry, Unk1F800000 *work)
                         dp -= 0x800;
                         dp = 0xE00 - ((dp << 1) - (dp >> 2));
                     }
-                    if (draw->f3F4 & 1) {
+                    if (draw->sceneTicksLow & 1) {
                         u = dp + 8;
                         dp = u + (dp >> 5);
                     }
@@ -2426,9 +2445,9 @@ void drawModelParts(DrawParts *entry, Unk1F800000 *work)
                 }
                 gte_lddp(dp);
                 draw->list = prims->triangles;
-                func_8006305C(draw);
+                emitDepthCuedPartTriangles(draw);
                 draw->list = prims->quads;
-                func_800631F8(draw);
+                emitDepthCuedPartQuads(draw);
             }
         }
     }
@@ -2538,7 +2557,7 @@ void drawAvionicsHud(Unk80063E4C *arg0)
             }
         }
         if (sharedHudState.f10 == 1) {
-            func_80066590(arg0);
+            drawBallisticImpactMarker(arg0);
         }
     }
     linkAvionicsHudPackets();
@@ -2697,7 +2716,7 @@ SVECTOR D_800B2C18[4] = {
 };
 
 /* Compass labels in eighth-turn order. Single letters have no second glyph. */
-u8 D_800B2C38[8][2] = {
+u8 compassGlyphPairs[8][2] = {
     {0, 0xFF}, {0, 1}, {1, 0xFF}, {2, 1},
     {2, 0xFF}, {2, 3}, {3, 0xFF}, {0, 3},
 };
@@ -2713,7 +2732,7 @@ void (*partDrawSetup[3])(void *) = {
 RECT stripSourceRect[1] = {{320, 256, 16, 64}};
 
 /* Texture U and width for each compass glyph. */
-u8 D_800BCDD4[4][2] = {
+u8 compassGlyphUv[4][2] = {
     {70, 15}, {86, 15}, {120, 16}, {104, 15},
 };
 
@@ -3097,7 +3116,7 @@ s32 drawCompassRing(Unk80063E4C *ctx, s32 arg1)
     *(s32 *)&poly->x2 = xy[c]; \
     *(s32 *)&poly->x3 = xy[d]; \
     { \
-        u8 *uv = D_800BCDD4[D_800B2C38[dir][letter]]; \
+        u8 *uv = compassGlyphUv[compassGlyphPairs[dir][letter]]; \
         poly->u0 = uv[0]; \
         poly->v0 = 40; \
         poly->u1 = uv[0] + uv[1]; \
@@ -3330,7 +3349,6 @@ void drawSightCorners(Unk80063E4C *ctx, s32 unused)
 }
 
 extern VECTOR predictedPositions[32];
-extern s32 D_800C6EC8[];
 
 int drawPredictedAimPoint(void)
 {
@@ -3374,7 +3392,7 @@ int drawPredictedAimPoint(void)
     if (target == 0) {
         return 1;
     }
-    back = (target->f4 << 5) / D_800C6EC8[0];
+    back = (target->f4 << 5) / objectViewState.closeTargetRange;
     if (back >= 32) {
         back = 31;
     }
@@ -3409,9 +3427,9 @@ int drawPredictedAimPoint(void)
     }
 }
 
-s32 func_80066A74(s32, s32);
+s32 countBallisticFallFrames(s32, s32);
 
-void func_80066590(Unk80063E4C *ctx)
+void drawBallisticImpactMarker(Unk80063E4C *ctx)
 {
     SVECTOR point;
     SVECTOR screen;
@@ -3434,7 +3452,7 @@ void func_80066590(Unk80063E4C *ctx)
     delta = 0;
     if (player->position.vy < height)
         delta = height - player->position.vy;
-    frames = func_80066A74(delta, player->velocity.vy + (player->velocity.vy >> 1));
+    frames = countBallisticFallFrames(delta, player->velocity.vy + (player->velocity.vy >> 1));
     if (gameDisplayState->f3AA == 9 || (shouldUseAlternateWeapon() == 1 && gameDisplayState->f3AB == 9)) {
         offset.vx = player->velocity.vx * frames;
         offset.vz = player->velocity.vz * frames;
@@ -3507,7 +3525,7 @@ void func_80066590(Unk80063E4C *ctx)
     aviDisplay->lines++;
 }
 
-int func_80066A74(int a0, int a1)
+int countBallisticFallFrames(int a0, int a1)
 {
     int sum;
     int i;
@@ -3527,11 +3545,11 @@ int func_80066A74(int a0, int a1)
 }
 
 /* Blends two vertex lists (a count, then five-word records of three packed
-   positions as func_800616B0 reads them) by arg0 into a third: each vertex of
+   positions as projectTerrainPointTriples reads them) by arg0 into a third: each vertex of
    the first goes to IR1-3, the matching one of the second to the far colour,
    and INTPL gives the result. Returns the end of the output. The second
    parameter's register then holds the first list's packed depth word. */
-u_long *func_80066A9C(s32 arg0, s32 *arg1, s32 *arg2, u_long *arg3)
+u_long *blendPackedVertexLists(s32 arg0, s32 *arg1, s32 *arg2, u_long *arg3)
 {
     s32 *a;
     s32 *b;
@@ -3626,14 +3644,14 @@ u_long *func_80066A9C(s32 arg0, s32 *arg1, s32 *arg2, u_long *arg3)
     return (u_long *)o;
 }
 
-u_long *func_80066C18(s32 frac, s32 weight, s32 *base, s32 *a, s32 *b,
+u_long *blendVertexPairWithBase(s32 frac, s32 weight, s32 *base, s32 *a, s32 *b,
                       u_long *out, u_long *scratch)
 {
-    func_80066A9C(frac, a, b, scratch);
-    return func_80066A9C(weight, base, (s32 *)scratch, out);
+    blendPackedVertexLists(frac, a, b, scratch);
+    return blendPackedVertexLists(weight, base, (s32 *)scratch, out);
 }
 
-void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1)
+void resolveFarModelFrames(DrawFar *arg0, SceneDrawScratch *arg1)
 {
     s32 lod;
     s32 frac;
@@ -3665,7 +3683,7 @@ void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1)
             arg1->f4 = (u_long *)(dst + 9);
             copyWordsForward(dst, m0, 9);
             dst[1] = (s32)arg1->f4;
-            arg1->f4 = func_80066A9C(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->f4);
+            arg1->f4 = blendPackedVertexLists(frac, (s32 *)m0[1], (s32 *)m1[1], arg1->f4);
             arg0->model = (DrawModel *)dst;
         } else {
             arg0->model = arg0->slot[lod];
@@ -3673,7 +3691,7 @@ void func_80066C80(DrawFar *arg0, Unk1F800000 *arg1)
     }
 }
 
-void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1)
+void resolvePlainModelFrames(DrawPlain *arg0, SceneDrawScratch *arg1)
 {
     s32 lod;
     s32 frac;
@@ -3716,11 +3734,11 @@ void func_80066DCC(DrawPlain *arg0, Unk1F800000 *arg1)
             v1 = m1->mesh[2];
         }
         arg0->mesh = arg1->f4;
-        arg1->f4 = func_80066A9C(frac, v0, v1, arg1->f4);
+        arg1->f4 = blendPackedVertexLists(frac, v0, v1, arg1->f4);
     }
 }
 
-u_long *func_80066EF8(s32 arg0, s32 arg1, void **arg2, u_long *out, u_long *scratch)
+u_long *blendTwoAxisPartVertices(s32 arg0, s32 arg1, void **arg2, u_long *out, u_long *scratch)
 {
     s32 *base = arg2[0];
     s32 *a;
@@ -3756,15 +3774,15 @@ u_long *func_80066EF8(s32 arg0, s32 arg1, void **arg2, u_long *out, u_long *scra
     if (len > 0x1000) {
         len = 0x1000;
     }
-    return func_80066C18(t, len, base, a, b, out, scratch);
+    return blendVertexPairWithBase(t, len, base, a, b, out, scratch);
 }
 
-u_long *func_8006701C(s32 arg0, void **parts, u_long *out)
+u_long *blendBrakePartVertices(s32 arg0, void **parts, u_long *out)
 {
-    return func_80066A9C(arg0, parts[0], parts[1], out);
+    return blendPackedVertexLists(arg0, parts[0], parts[1], out);
 }
 
-u_long *func_8006704C(s32 arg0, void **parts, u_long *out)
+u_long *blendYAxisPartVertices(s32 arg0, void **parts, u_long *out)
 {
     s32 *b;
 
@@ -3774,10 +3792,10 @@ u_long *func_8006704C(s32 arg0, void **parts, u_long *out)
     } else {
         b = parts[1];
     }
-    return func_80066A9C(arg0, parts[0], b, out);
+    return blendPackedVertexLists(arg0, parts[0], b, out);
 }
 
-void func_80067088(DrawParts *part, Unk1F800000 *work)
+void blendFilteredPartVertices(DrawParts *part, SceneDrawScratch *work)
 {
     AxisFilter *p;
     u_long *cursor;
@@ -3785,18 +3803,18 @@ void func_80067088(DrawParts *part, Unk1F800000 *work)
     while (part->lod >= 0) {
         p = part->filter;
         part->vertices[2] = work->f4;
-        cursor = func_80066EF8(p->z, p->x, part->f2C, work->f4, (u_long *)&work->f10);
+        cursor = blendTwoAxisPartVertices(p->z, p->x, part->blendSources, work->f4, (u_long *)&work->f10);
         work->f4 = cursor;
         part->vertices[3] = cursor;
-        cursor = func_8006701C(p->brake, &part->f2C[5], work->f4);
+        cursor = blendBrakePartVertices(p->brake, &part->blendSources[5], work->f4);
         work->f4 = cursor;
         part->vertices[4] = cursor;
-        work->f4 = func_8006704C(p->y, &part->f2C[7], work->f4);
+        work->f4 = blendYAxisPartVertices(p->y, &part->blendSources[7], work->f4);
         part++;
     }
 }
 
-Unk80067380 *func_80067144(Unk80067380 *out)
+Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
 {
     int i, type;
     int skip;
@@ -3872,7 +3890,7 @@ Unk80067380 *func_80067144(Unk80067380 *out)
     return out;
 }
 
-Unk80067380 *func_80067380(Unk80067380 *arg0)
+Unk80067380 *appendExtendedSceneObjects(Unk80067380 *arg0)
 {
     s32 i;
     s32 skip = stageScene->activeCamera->fC4 - 0x20;
@@ -3930,7 +3948,7 @@ Unk80067380 *func_80067380(Unk80067380 *arg0)
 #define O4 ((DrawFar *)arg5)
 #define MK ((DrawMarks *)arg6)
 
-void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *arg4, void *arg5, s32 *arg6)
+void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *arg4, void *arg5, s32 *arg6)
 {
     MATRIX m;
     SVECTOR ang;
@@ -4044,7 +4062,7 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
                     } else {
                         v = p->mesh[2];
                     }
-                    O2->f2C[k] = v;
+                    O2->blendSources[k] = v;
                     if (k == 0) {
                         O2->vertices[2] = v;
                     }
@@ -4276,9 +4294,9 @@ void func_80067494(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, void *ar
     O4->model = 0;
 }
 
-u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
+u_long *drawSceneObjects(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
 {
-    Unk1F800000 *sp = (Unk1F800000 *)0x1F800000;
+    SceneDrawScratch *sp = (SceneDrawScratch *)0x1F800000;
     Unk80067380 buf0[0x60];
     DrawPlain buf1[0x41];
     DrawParts buf2[3];
@@ -4287,17 +4305,17 @@ u_long *func_80068334(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     Unk80067380 *list = buf0;
 
     *arg3 = 0;
-    func_80067380(func_80067144(list));
-    func_80067494(arg0, list, buf1, buf2, buf3, buf4, arg3);
+    appendExtendedSceneObjects(collectSceneObjectsAndEffects(list));
+    buildSceneDrawLists(arg0, list, buf1, buf2, buf3, buf4, arg3);
     sp->f0 = arg1;
     sp->f4 = arg2;
-    func_80066C80(buf4, sp);
-    func_80066DCC(buf1, sp);
-    func_80067088(buf2, sp);
+    resolveFarModelFrames(buf4, sp);
+    resolvePlainModelFrames(buf1, sp);
+    blendFilteredPartVertices(buf2, sp);
     SetRotMatrix(&stageScene->f4C);
-    func_800626E0(buf4, sp);
-    func_80062BD4(buf1, sp);
-    sp->f3F4 = stageScene->sceneTicks;
+    drawFarModels(buf4, sp);
+    drawPlainModels(buf1, sp);
+    sp->sceneTicksLow = stageScene->sceneTicks;
     drawModelParts(buf2, sp);
     drawModelParts(buf3, sp);
     return sp->f4;

@@ -1417,7 +1417,7 @@ void advancePlayerPosition(void *arg)
     }
 }
 
-int func_8009B4EC(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
+int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long *);
 
 void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
 {
@@ -1453,7 +1453,7 @@ void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
         if (offX * offX + offY * offY + offZ * offZ > radius * radius + motionSq)
             continue;
         if ((other->flags & 0x1020) == 0x1020 && (~other->f5 & 2)) {
-            if (func_8009B4EC(&obj->position, &obj->velocity, (Unk8009B4EC *)other,
+            if (castSegmentAgainstObject(&obj->position, &obj->velocity, (Unk8009B4EC *)other,
                               &state->contact, (u_long *)0x1F800000) > 0x7FFFFFFE)
                 continue;
             state->surface = hitSurface;

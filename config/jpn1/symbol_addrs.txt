@@ -457,6 +457,7 @@ D_80123208 = 0x80123208; // force_not_migration:True
 sendPadActInfoQuery = 0x80135900; // type:func
 sendPadModeCommand = 0x80135E00; // type:func
 tryCdInit = 0x801294E8; // type:func
+asciiClassTable = 0x80193078;
 asciiFlags = 0x80193079; // size:0x80
 D_801930F9 = 0x801930F9;
 consoleColumn = 0x80193108; // size:0x4

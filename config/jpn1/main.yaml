@@ -207,6 +207,7 @@ segments:
       - [0x72FFC, .data, gpu_display_ranges]
       - [0x7302C, .data, gpu_ports]
       - [0x7306C, data]
+      - [0x73078, .data, libc2_ctype]
       - [0x73108, .data, libc2_putchar]
       - [0x73110, data]
       - [0x73118, .data, cd_read_callbacks]

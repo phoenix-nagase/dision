@@ -575,7 +575,7 @@ void drawStageParticles(void)
     stageScene->packetCursor = drawGunShots(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
 }
 
-extern u_long *func_80068334(s32, u_long *, u_long *, s32 *);
+extern u_long *drawSceneObjects(s32, u_long *, u_long *, s32 *);
 
 void drawStageObjectModels(void)
 {
@@ -584,7 +584,7 @@ void drawStageObjectModels(void)
     u_long *r;
 
     p = stageScene;
-    r = func_80068334((s32)&p->f244, p->activeOrderingTable + 1, p->packetCursor, work);
+    r = drawSceneObjects((s32)&p->f244, p->activeOrderingTable + 1, p->packetCursor, work);
     stageScene->packetCursor = r;
 }
 
@@ -596,9 +596,9 @@ GameFrame *gameFrames;
 void drawStageEnvironment(void)
 {
     extern u_long *queueAnimatedPaletteUpdates(u_long *, u_long *, char *, int);
-    extern u_long *func_800957A4(u_long *ot, u_long *prim);
+    extern u_long *drawGradientSky(u_long *ot, u_long *prim);
     extern u_long *drawRingSky(u_long *ot, u_long *prim);
-    extern u_long *func_80098044(u_long *ot, u_long *prim);
+    extern u_long *drawTunnelSky(u_long *ot, u_long *prim);
     TerrainGrid grid;
     SVECTOR rot;
     VECTOR pos;
@@ -610,7 +610,7 @@ void drawStageEnvironment(void)
     if (~stageScene->flags & 0x100) {
         MATRIX *m;
 
-        func_80061614((VECTOR *)&cam->f4, &rot, (RECT *)&cam->f1C, &grid);
+        buildTerrainVisibilityGrid((VECTOR *)&cam->f4, &rot, (RECT *)&cam->f1C, &grid);
         m = &stageScene->f4C;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
@@ -622,7 +622,7 @@ void drawStageEnvironment(void)
         pos.vx = cam->f4 + 0x40000000;
         pos.vy = cam->f8 - 0xC00000;
         pos.vz = cam->fC;
-        func_80061614(&pos, &rot, (RECT *)&cam->f1C, &grid);
+        buildTerrainVisibilityGrid(&pos, &rot, (RECT *)&cam->f1C, &grid);
         m = &stageScene->f4C;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
@@ -649,16 +649,16 @@ void drawStageEnvironment(void)
 
         switch (stageScene->f244.f0->f2 & 7) {
         case 1:
-            stageScene->packetCursor = func_800957A4(ot, stageScene->packetCursor);
+            stageScene->packetCursor = drawGradientSky(ot, stageScene->packetCursor);
             break;
         case 2:
-            stageScene->packetCursor = func_8009754C(&grid, ot, stageScene->packetCursor);
+            stageScene->packetCursor = drawCellSky(&grid, ot, stageScene->packetCursor);
             break;
         case 3:
             stageScene->packetCursor = drawRingSky(ot, stageScene->packetCursor);
             break;
         case 4:
-            stageScene->packetCursor = func_80098044(ot, stageScene->packetCursor);
+            stageScene->packetCursor = drawTunnelSky(ot, stageScene->packetCursor);
             break;
         }
     }

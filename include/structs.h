@@ -97,7 +97,7 @@ typedef struct {
     s32 f17C, f180, f184, f188;
 } Unk800BCE54_28;
 
-/* The scratchpad as the drawing functions of game_800581C4 lay it out. */
+/* Scene drawing scratch at 0x1F800000. The packet writers also use a PartDraw view. */
 typedef struct {
     u_long *f0;
     u_long *f4;
@@ -106,8 +106,8 @@ typedef struct {
     void *f10;
     VECTOR f14;
     char pad24[0x3D0];
-    s16 f3F4;
-} Unk1F800000;
+    s16 sceneTicksLow;
+} SceneDrawScratch;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800BCE54_28, f14) == 0x14 &&
@@ -118,7 +118,7 @@ _Static_assert(__builtin_offsetof(Unk800BCE54_28, f14) == 0x14 &&
                __builtin_offsetof(Unk800BCE54_28, fC4) == 0xC4, "camera fields");
 _Static_assert(sizeof(Unk800BCE54_28) == 0x18C, "camera");
 _Static_assert(sizeof(SVECTOR) == 8, "rotation");
-_Static_assert(__builtin_offsetof(Unk1F800000, f3F4) == 0x3F4, "depth");
+_Static_assert(__builtin_offsetof(SceneDrawScratch, sceneTicksLow) == 0x3F4, "part animation clock");
 #endif
 /* One entry of a background-music list. */
 typedef struct Track {
@@ -467,7 +467,7 @@ typedef struct {
     s32 lod;
     void *vertices[5];
     DrawModel *models[5];
-    void *f2C[10];
+    void *blendSources[10];
     s32 depth;
     MATRIX m;
     MATRIX m2;
@@ -483,6 +483,7 @@ typedef struct {
     DrawModel *model;
 } DrawFar;
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(DrawParts, blendSources) == 0x2C, "part blend sources");
 _Static_assert(sizeof(DrawParts) == 0xA0 &&
                sizeof(DrawPlain) == 0x38 &&
                sizeof(DrawFar) == 0x14, "draw strides");

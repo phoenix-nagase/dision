@@ -6751,10 +6751,10 @@ void drawMaskedPartFan(void *work)
     for (; i < 16; i++, e++, n++) {
         gte_ldv0(n);
         gte_rtps();
-        e->code = func_800965D4((short *)e);
+        e->code = getCenteredScreenOutcode((short *)e);
         gte_stsxy(n);
     }
-    n[-1].code = func_800965D4((short *)(n - 1));
+    n[-1].code = getCenteredScreenOutcode((short *)(n - 1));
     xy = w->f70[1].xy;
     code = w->f70[1].code;
     c0 = w->f70[0].code;

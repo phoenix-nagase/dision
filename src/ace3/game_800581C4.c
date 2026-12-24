@@ -2588,7 +2588,7 @@ u_long *drawTerrainGrid(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot,
     s->trans[2] = terrainFootprintMinZ + 0x7C00;
     s->trans[1] = stageScene->f4C.t[1];
     ApplyRotMatrixLV((VECTOR *)s->trans, (VECTOR *)s->trans);
-    func_80061768(cell, terrain->f8, s);
+    drawTerrainCellList(cell, terrain->f8, s);
     setlen(s->prim, 1);
     ((u_long *)s->prim)[1] = 0xE1000228;
     *(u_long *)s->prim = ot[0xFFE] | 0x01000000;
