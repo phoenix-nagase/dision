@@ -327,7 +327,7 @@ $(BUILD)/%.c.o: %.c include/common.h include/psx_branch.inc $(MASPSX_DIR)/maspsx
 	@# No tools/ungpopt.py: GCC 2.7.2 under a non-zero -G appends every
 	@# function body to the end of its output, but this GCC 2.8.1 writes each
 	@# in place, between the assembly stubs, with its literals before it and
-	@# its jump table inside it (ace3's func_80026694 and func_80027538).
+	@# its jump table inside it (ace3's func_80026694 and setResidentArenaCursor).
 	@# Retail's -G8 objects were not written so: an object's jump tables come
 	@# after all its literals (12 of ace3's constants precede the table of
 	@# an earlier function of their unit; none does in the -G0 overlays), as

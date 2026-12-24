@@ -2,11 +2,11 @@
 #include "ovl4/functions.h"
 #include "ovl4/variables.h"
 
-extern void *func_80027410(int);
+extern void *allocResidentBytes(int);
 
 void initSamplePlayer(void)
 {
-    samplePlayer = func_80027410(sizeof(Ovl4Player));
+    samplePlayer = allocResidentBytes(sizeof(Ovl4Player));
     samplePlayer->volume = 0x3FFF;
     samplePlayer->playing = 0;
     samplePlayer->selected = 0;

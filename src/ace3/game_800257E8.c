@@ -53,7 +53,7 @@ extern char ace3_VRAM;
 extern void *D_800CBFB8; /* The initial heap starts at the pad patch record. */
 Unk800BCE48 *D_800BCE48;
 Unk800BCE50 *D_800BCE50;
-void func_800273FC(s32 address);
+void resetResidentArena(s32 address);
 
 void func_800257E8(void)
 {
@@ -164,7 +164,7 @@ void func_800257E8(void)
     D_800BCE60->f1048[10] = 0;
     D_800BCE50->f70 = 1;
     D_800BCE50->f74 = 0;
-    func_800273FC(D_800BCE60->heapStart);
+    resetResidentArena(D_800BCE60->heapStart);
 }
 
 typedef struct { u8 bytes[8]; } StartupBytes;
@@ -312,15 +312,15 @@ void func_80025EA0(void)
     int *a;
     int b;
 
-    b = func_80027478(streamReadSize(0));
+    b = peekResidentArena(streamReadSize(0));
     enqueueStreamRead(0, (void *)b, 0);
     func_8002C580(0);
     a = (int *)relocateOffsetList((void *)b);
     loadSampleBank((void *)a[4]);
-    func_8002722C(relocateOffsetList((void *)a[0]), *(s32 *)a[0]);
+    uploadTimList(relocateOffsetList((void *)a[0]), *(s32 *)a[0]);
     uploadTim((void *)a[1]);
     uploadTim((void *)a[2]);
-    func_8002722C(relocateOffsetList((void *)a[3]), *(s32 *)a[3]);
+    uploadTimList(relocateOffsetList((void *)a[3]), *(s32 *)a[3]);
     DrawSync(0);
     initTextQueue();
 }
@@ -485,7 +485,7 @@ int dispatchSceneStep(void)
             }
         }
         if (result & 0x40000000) {
-            func_800273FC(D_800BCE60->heapStart);
+            resetResidentArena(D_800BCE60->heapStart);
             D_800BCE60->f0 |= 8;
         }
     }

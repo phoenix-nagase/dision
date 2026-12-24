@@ -166,7 +166,7 @@ void func_800FD9CC(void)
             arrows = 2;
         if (PG_PAGE != 0)
             arrows |= 1;
-        func_800DEF94(0x31, arrows);
+        setDrawSelectionByte(0x31, arrows);
         PG_ARROWS = 0;
     } else {
         D_80112DD4--;
@@ -175,7 +175,7 @@ void func_800FD9CC(void)
         if (PG_ROW < 3) {
             if (PG_ROW + PG_PAGE * 4 < PG_COUNT - 1) {
                 PG_ROW++;
-                func_8002DB4C(0x3D);
+                playGameSample(0x3D);
             }
         } else if (PG_PAGE < PG_LAST) {
             PG_ROW = 0;
@@ -183,7 +183,7 @@ void func_800FD9CC(void)
             uploadPageRows(PG_PAGE);
             PG_ARROWS = 2;
             D_80112DD4 = 0xC;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
         }
         func_800FD8F4(PG_ROW);
     }
@@ -195,11 +195,11 @@ void func_800FD9CC(void)
                 uploadPageRows(PG_PAGE);
                 PG_ARROWS = 1;
                 D_80112DD4 = 0xC;
-                func_8002DB4C(0x3D);
+                playGameSample(0x3D);
             }
         } else {
             PG_ROW--;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
         }
         func_800FD8F4(PG_ROW);
     }
@@ -208,7 +208,7 @@ void func_800FD9CC(void)
             PG_PAGE++;
             if (PG_ROW + PG_PAGE * 4 >= PG_COUNT - 1)
                 PG_ROW = (PG_COUNT - 1) % 4;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
             PG_ARROWS = 2;
             D_80112DD4 = 0xC;
         }
@@ -218,7 +218,7 @@ void func_800FD9CC(void)
     if (PAD_REPEAT & 0x100) {
         if (PG_PAGE != 0) {
             PG_PAGE--;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
             PG_ARROWS = 1;
             D_80112DD4 = 0xC;
         }
@@ -228,12 +228,12 @@ void func_800FD9CC(void)
     if ((PAD_NEW & 0x10) && (PAD_HELD & 0x2F) == 0) {
         *(short *)(D_80112E1C + 2) = 1;
         D_80112E1C[0] = 2;
-        func_8002DB4C(0x3C);
+        playGameSample(0x3C);
     }
     if ((PAD_NEW & 0x20) && (PAD_HELD & 0x5F) == 0) {
         *(short *)(D_80112E1C + 2) = 2;
         D_80112E1C[0] = 2;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
     *(unsigned char *)(D_80112DC0[0x17] + 0x34) = PG_ROW;
 }
@@ -243,7 +243,7 @@ void func_800FDE78(void) {
 
     if (*(short *)(D_80112E1C + 2) == 1) {
         D_80112E1C[0] = 3;
-        func_800DEDF0(0, 0x8000003);
+        setActiveDrawSlotMask(0, 0x8000003);
         uploadPageRow(D_80112E1C[5], D_80112E1C[4]);
     }
     if (*(short *)(D_80112E1C + 2) == 2) {
@@ -268,14 +268,14 @@ void func_800FDF64(void)
         int a = ((Unk800BCE60 *)D_800BCE60)->difficulty;
         if (a < 2) {
             ((Unk800BCE60 *)D_800BCE60)->difficulty = a + 1;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
         }
     }
     if (*(int *)(D_800BCE60 + 0x130) & 1) {
         int b = ((Unk800BCE60 *)D_800BCE60)->difficulty;
         if (b > 0) {
             ((Unk800BCE60 *)D_800BCE60)->difficulty = b - 1;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
         }
     }
     if (*(int *)(D_800BCE60 + 0x130) & 0x10) {
@@ -283,7 +283,7 @@ void func_800FDF64(void)
             unsigned char *p = D_80112E1C;
             *(short *)(p + 2) = 1;
             p[0] = 5;
-            func_8002DB4C(0x3C);
+            playGameSample(0x3C);
         }
     }
     if (*(int *)(D_800BCE60 + 0x130) & 0x20) {
@@ -291,7 +291,7 @@ void func_800FDF64(void)
             unsigned char *q = D_80112E1C;
             *(short *)(q + 2) = 2;
             q[0] = 5;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
     ((char *)D_80112DC0[23])[0x34] = *(unsigned char *)(D_800BCE60 + 0x394);
@@ -308,7 +308,7 @@ void func_800FE0D4(void)
     case 2:
         uploadPageRows(*(u8 *)(p + 5));
         func_800FD8F4(*(u8 *)(D_80112E1C + 4));
-        func_800DEDF0(0, 0x4000003);
+        setActiveDrawSlotMask(0, 0x4000003);
         *(u8 *)D_80112E1C = 0;
         break;
     }

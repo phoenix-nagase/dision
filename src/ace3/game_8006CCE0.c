@@ -38,14 +38,14 @@ void func_8006CCE0(void)
     AxisState *state;
     AxisFilter *filter;
 
-    state = func_80027410(sizeof(AxisState));
+    state = allocResidentBytes(sizeof(AxisState));
     D_800BD088 = state;
     state->x = 0;
     state->y = 0;
     state->z = 0;
     state->throttle = 0;
 
-    filter = func_80027410(sizeof(AxisFilter));
+    filter = allocResidentBytes(sizeof(AxisFilter));
     D_800BD090 = filter;
     filter->z = 0;
     filter->x = 0;
@@ -55,10 +55,10 @@ void func_8006CCE0(void)
     filter->fA = 0;
     filter->fC = 0;
 
-    D_800BD08C = func_80027410(sizeof(AxisOutput));
-    D_800BD094 = func_80027410(0x70);
-    D_800BD098 = func_80027410(0x3C);
-    D_800BD0A0 = func_80027410(sizeof(ChaseView));
+    D_800BD08C = allocResidentBytes(sizeof(AxisOutput));
+    D_800BD094 = allocResidentBytes(0x70);
+    D_800BD098 = allocResidentBytes(0x3C);
+    D_800BD0A0 = allocResidentBytes(sizeof(ChaseView));
 }
 
 extern AircraftSpec *aircraftSpecs[24];
@@ -1708,7 +1708,7 @@ void fireGun1(void)
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(0);
-        func_8002DB4C(0x11);
+        playGameSample(0x11);
         func_800294C4(1);
         func_80090110(0x20000);
         D_800BD094->f56 = 2;
@@ -1722,7 +1722,7 @@ void fireGun2(void)
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(1);
-        func_8002DB4C(0x12);
+        playGameSample(0x12);
         func_800294C4(2);
         func_80090110(0x30001);
         D_800BD094->f56 = 3;
@@ -1736,7 +1736,7 @@ void fireGun3(void)
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(2);
-        func_8002DB4C(0x13);
+        playGameSample(0x13);
         func_800294C4(3);
         func_80090110(0x30002);
         D_800BD094->f56 = 6;
@@ -1750,7 +1750,7 @@ void fireGun4(void)
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(3);
-        func_8002DB4C(0x14);
+        playGameSample(0x14);
         func_800294C4(4);
         func_80090110(0x40003);
         D_800BD094->f56 = 2;
@@ -1770,7 +1770,7 @@ void fireGun5(void)
         func_80090110(0x100005);
         queuePlayerGunParticle(4);
         D_800BD094->f56 = 32;
-        func_8002DB4C(0x15);
+        playGameSample(0x15);
         func_800294C4(5);
     }
 }
@@ -1782,7 +1782,7 @@ void fireGun6(void)
     if (p->f56 == 0) {
         p->f10 |= 0x2000;
         queuePlayerGunParticle(5);
-        func_8002DB4C(0x15);
+        playGameSample(0x15);
         func_800294C4(6);
         func_80090110(0x40004);
         D_800BD094->f56 = 3;
@@ -1860,7 +1860,7 @@ void fireStandardPlayerMissile(char *a0)
     D_800BD098->f1C--;
 
     r = *D_800BCE5C;
-    func_8002DB4C(0xE);
+    playGameSample(0xE);
     func_80029448(1);
     buildPlayerWeaponLaunchPose(r, &buf);
     spawnPresetMissile(r->f0, &buf, &r->f38, D_800BD098->f18, 0x10102);
@@ -1880,7 +1880,7 @@ void func_80071A00(char *a0)
     D_800BD098->f1C--;
 
     r = *D_800BCE5C;
-    func_8002DB4C(0x1A);
+    playGameSample(0x1A);
     func_80029448(10);
     buildPlayerWeaponLaunchPose(r, &buf);
     spawnPresetMissile(r->f0, &buf, &r->f38, D_800BD098->f18, 0x7010102);
@@ -1896,7 +1896,7 @@ void func_80071AB0(char *a0)
             D_800BD094->f10 |= 0x4000;
             D_800BD098->f1C--;
             q = *D_800BCE5C;
-            func_8002DB4C(0xE);
+            playGameSample(0xE);
             func_80029448(2);
             buildPlayerWeaponLaunchPose(q, &buf);
             func_80068C0C(q->f0, &buf, &q->f38, D_800BD098->f18);
@@ -1916,7 +1916,7 @@ void func_80071B54(char *a0)
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s0 = *D_800BCE5C;
-    func_8002DB4C(0x10);
+    playGameSample(0x10);
     func_80029448(3);
     buildPlayerWeaponLaunchPose(s0, &buf);
     spawnTerrainGuidedMissile(s0->f0, &buf, &s0->f38, D_800BD098->f18);
@@ -1932,7 +1932,7 @@ void func_80071BF8(char *arg)
             D_800BD094->f10 |= 0x4000;
             D_800BD098->f1C--;
             s0 = *D_800BCE5C;
-            func_8002DB4C(0xE);
+            playGameSample(0xE);
             func_80029448(4);
             buildPlayerWeaponLaunchPose(s0, &buf);
             func_80068D0C(s0->f0, &buf, &s0->f38, D_800BD098->f18);
@@ -1954,7 +1954,7 @@ void func_80071C9C(char *a0)
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s = *D_800BCE5C;
-    func_8002DB4C(0x10);
+    playGameSample(0x10);
     func_80029448(5);
     buildPlayerWeaponLaunchPose(s, &buf);
     func_80068A58(s->f0, &buf, &s->f38, D_800BD098->f18);
@@ -1974,7 +1974,7 @@ void func_80071D40(char *a0)
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s = *D_800BCE5C;
-    func_8002DB4C(0xF);
+    playGameSample(0xF);
     func_80029448(6);
     buildPlayerWeaponLaunchPose(s, &buf);
     func_80068AFC(s->f0, &buf, &s->f38, D_800BD098->f18);
@@ -1995,7 +1995,7 @@ void func_80071DE4(char *a0)
             a1 = D_800BD098;
             a1->f1C--;
             s0 = *D_800BCE5C;
-            func_8002DB4C(0x19);
+            playGameSample(0x19);
             func_80029448(7);
             func_80068F34(s0->f0, &s0->f8, &s0->f38, D_800BD098->f18);
             p = D_800BCE5C[D_800BD098->f18 & 0x3F];
@@ -2018,7 +2018,7 @@ void func_80071EBC(char *a0)
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s = *D_800BCE5C;
-    func_8002DB4C(0xE);
+    playGameSample(0xE);
     func_80029448(8);
     buildPlayerWeaponLaunchPose(s, &buf);
     func_80068BA8(s->f0, &buf, &s->f38, D_800BD098->f18);
@@ -2036,7 +2036,7 @@ void func_80071F60(char *arg0)
     D_800BD094->f10 |= 0x4000;
     D_800BD098->f1C--;
     s0 = *D_800BCE5C;
-    func_8002DB4C(0x10);
+    playGameSample(0x10);
     func_80029448(9);
     buildPlayerWeaponLaunchPose(s0, &buf);
     spawnBallisticAreaProjectile(s0->f0, &buf, &s0->f38, D_800BD098->f18);
@@ -2050,7 +2050,7 @@ void func_80072004(char *a0)
             D_800BD094->f10 |= 0x4000;
             D_800BD098->f1C--;
             s0 = *D_800BCE5C;
-            func_8002DB4C(0x58);
+            playGameSample(0x58);
             func_80068FA8(s0->f0, &s0->f8, &s0->f38, D_800BD098->f18);
         }
     }
@@ -2484,9 +2484,9 @@ void func_800729DC(void)
                     player->f4E = -1;
                 } else if (r == 1) {
                     D_800BD094->f0 |= 0x80;
-                    func_8002DB4C(0x5A);
+                    playGameSample(0x5A);
                     if (D_800BCE14 == r) {
-                        func_8002DB4C(0x5B);
+                        playGameSample(0x5B);
                     }
                 } else {
                     D_800BD094->f0 |= 0x100;

@@ -6,3 +6,5 @@ ClearImage = 0x800A8318;
 StoreImage = 0x800A84A0;
 ClearOTagR = 0x800A8680;
 DrawOTag = 0x800A8788;
+allocResidentBytes = 0x80027410;
+peekResidentArena = 0x80027478;

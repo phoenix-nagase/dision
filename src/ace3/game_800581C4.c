@@ -107,7 +107,7 @@ s32 func_800582F8(void)
     unsigned t;
     switch (streamDisplay->state) {
     case 0:
-        v = func_80027478(0);
+        v = peekResidentArena(0);
         func_8005860C(streamDisplay->streamId, streamDisplay->mode, v, 0x47C0,
                       streamDisplay->params[0], streamDisplay->params[1], streamDisplay->params[2], streamDisplay->params[3],
                       streamDisplay->params[4], streamDisplay->params[5], streamDisplay->params[6], streamDisplay->params[7]);
@@ -1127,15 +1127,15 @@ void func_8005AE8C(void)
 
     D_800BCE60->f0 |= 0x10000000;
     D_800BCE48->f14 = 0;
-    func_80027538(D_800BCE54->f2B8);
+    setResidentArenaCursor(D_800BCE54->f2B8);
     D_800BCE48->f4 = 1;
     D_800BCE48->f10 = 0;
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 9;
-    D_800BD050 = func_80027410(sizeof(StreamDisplay));
-    streamDisplay->packets[0] = func_80027410(0x2000);
-    streamDisplay->packets[1] = func_80027410(0x2000);
+    D_800BD050 = allocResidentBytes(sizeof(StreamDisplay));
+    streamDisplay->packets[0] = allocResidentBytes(0x2000);
+    streamDisplay->packets[1] = allocResidentBytes(0x2000);
     streamDisplay->height = 0x1E0;
     streamDisplay->state = 0;
     streamDisplay->width = 0x140;
@@ -1143,13 +1143,13 @@ void func_8005AE8C(void)
     streamDisplay->streamId = D_800BCD94[D_800BCE60->f3A8].streamId;
     streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
-    streamDisplay->strip = func_80027410(0x2800);
+    streamDisplay->strip = allocResidentBytes(0x2800);
     StoreImage(&rect, streamDisplay->strip);
     rect.x = 0x300;
     rect.y = 0;
     rect.w = 0x100;
     rect.h = 0x11C;
-    streamDisplay->texture = func_80027410(0x23800);
+    streamDisplay->texture = allocResidentBytes(0x23800);
     StoreImage(&rect, streamDisplay->texture);
     screen.x = 0;
     screen.y = 0;
@@ -1211,7 +1211,7 @@ void restoreStreamScreen(void)
     RECT rect;
 
     func_8002C6A8(0, 0);
-    func_80027538(D_800BCE54->f2B8);
+    setResidentArenaCursor(D_800BCE54->f2B8);
     func_800323F8(D_800BCE54->f2B8);
     rect.x = 0;
     rect.y = 0;
@@ -1241,16 +1241,16 @@ int func_8005B308(void)
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
     D_800BCE48->f0 |= 9;
-    D_800BD050 = func_80027410(sizeof(StreamDisplay));
-    streamDisplay->packets[0] = func_80027410(0x2000);
-    streamDisplay->packets[1] = func_80027410(0x2000);
+    D_800BD050 = allocResidentBytes(sizeof(StreamDisplay));
+    streamDisplay->packets[0] = allocResidentBytes(0x2000);
+    streamDisplay->packets[1] = allocResidentBytes(0x2000);
     streamDisplay->state = 0;
     streamDisplay->width = 0x140;
     streamDisplay->height = 0x1E0;
     streamDisplay->streamId = D_800BCD94[D_800BCE60->f3A8].streamId;
     streamDisplay->mode = 0;
     rect = streamCaptureRect[0];
-    streamDisplay->strip = func_80027410(0x2800);
+    streamDisplay->strip = allocResidentBytes(0x2800);
     StoreImage(&rect, streamDisplay->strip);
     screen.x = 0;
     screen.y = 0;
@@ -1545,7 +1545,7 @@ void func_8005BC64(void)
     }
 }
 
-s32 func_8002DF40(u32, s32, s32);
+s32 setGameVoiceLevelTarget(u32, s32, s32);
 s32 func_800304EC(void);
 s32 func_8004E060(void);
 void func_80079924(void);
@@ -1572,9 +1572,9 @@ void func_8005BE0C(void)
             id = 0xC;
             trigger = end = 270;
             if (D_800BCE54->fC == 0) {
-                func_8002DF40(0, 0, 150);
-                func_8002DF40(1, 30, 150);
-                func_8002DF40(2, 20, 150);
+                setGameVoiceLevelTarget(0, 0, 150);
+                setGameVoiceLevelTarget(1, 30, 150);
+                setGameVoiceLevelTarget(2, 20, 150);
             }
         } else if (flags & 0x400) {
             id = 0x14;
@@ -2440,9 +2440,9 @@ void func_8005E2C0(void)
     Unk8005E178 *packets;
     Unk8005E178 **slot;
 
-    flightHudSlots = func_80027410(2 * sizeof(*flightHudSlots));
+    flightHudSlots = allocResidentBytes(2 * sizeof(*flightHudSlots));
     for (i = 0; i < 2; i++) {
-        packets = func_80027410(sizeof(*packets));
+        packets = allocResidentBytes(sizeof(*packets));
         slot = flightHudSlots + i;
         *slot = packets;
         func_8005E10C(packets);

@@ -940,9 +940,9 @@ void func_8003B924(void)
     POLY_FT4 *p;
     POLY_F4 *f4;
 
-    D_800BCFA8 = func_80027410(0x1C);
+    D_800BCFA8 = allocResidentBytes(0x1C);
     for (j = 0; j < 2; j++) {
-        ((Unk800BCFA8_0 *)D_800BCFA8)->buf[j] = D_800BCFAC = (int)func_80027410(0x1080);
+        ((Unk800BCFA8_0 *)D_800BCFA8)->buf[j] = D_800BCFAC = (int)allocResidentBytes(0x1080);
         s = PKT->f18;
         for (i = 0; i < 0x40; i++) {
             setSprt(s);
@@ -1886,9 +1886,9 @@ void func_8003ECBC(void)
     s32 i;
     s32 j;
 
-    D_800BCFB8 = func_80027410(0x18);
+    D_800BCFB8 = allocResidentBytes(0x18);
     for (i = 0; i < 2; i++) {
-        D_800BCFBC = (int)func_80027410(0x1558);
+        D_800BCFBC = (int)allocResidentBytes(0x1558);
         ((Lists *)D_800BCFB8)->buf[i] = D_800BCFBC;
         for (j = 0; j < 0x40; j++) {
             setLineF2(&QUEUE->f8[j]);
@@ -2809,9 +2809,9 @@ void initPanelPackets(void)
     s32 i;
     s32 j;
 
-    D_800BCFC4 = (int *)func_80027410(0x10);
+    D_800BCFC4 = (int *)allocResidentBytes(0x10);
     for (i = 0; i < 2; i++) {
-        D_800BCFC8 = (int)func_80027410(sizeof(Buf));
+        D_800BCFC8 = (int)allocResidentBytes(sizeof(Buf));
         ((HudLists *)D_800BCFC4)->buffers[i] = D_800BCFC8;
         for (j = 0; j < 16; j++) {
             setSprt(&((Buf *)D_800BCFC8)->f68[j]);
@@ -2974,7 +2974,7 @@ int updatePanelTransition(void)
         break;
     case 1:
         if (D_800BCFD0.timer == 0)
-            func_8002DB4C(0x3E);
+            playGameSample(0x3E);
         D_800BCFD0.timer += 16;
         if (D_800BCFD0.timer >= 200) {
             D_800BCFD0.state = 2;
@@ -2986,7 +2986,7 @@ int updatePanelTransition(void)
         break;
     case 3:
         if (D_800BCFD0.timer == 200)
-            func_8002DB4C(0x36);
+            playGameSample(0x36);
         D_800BCFD0.timer -= 32;
         if (D_800BCFD0.timer <= 0) {
             D_800BCFD0.timer = 0;
@@ -3230,7 +3230,7 @@ s32 func_80041F88(PanelIndicator *arg0)
     if (~D_800BCE60->f0 & 0x20000000) {
         if (arg0->f2 == r->cueTick) {
             if (func_8004C858() == 0xFF)
-                func_8002DB4C(r->cue);
+                playGameSample(r->cue);
         }
         arg0->f2++;
         if (arg0->f2 >= r->duration)
@@ -3369,7 +3369,7 @@ void updatePanelSelection(Unk80063E4C *state)
         func_8004287C(8);
     } else if (D_800BCE60->input.buttons & 0x80000000) {
         if (D_800BCE60->input.fC & 0x80000000)
-            func_8002DB4C(0x37);
+            playGameSample(0x37);
         func_8004287C(9);
     } else if ((D_800BCEB4->f0 & 0x10) && D_800BCE60->f38C == 3 && !D_800BCE54->f8) {
         func_8004287C(10);
@@ -3454,9 +3454,9 @@ void func_80042938(void)
 {
     s32 i, k;
 
-    D_800BCFE0 = func_80027410(sizeof(HudLists));
+    D_800BCFE0 = allocResidentBytes(sizeof(HudLists));
     for (k = 0; k < 2; k++) {
-        D_800BCFE4 = (int)func_80027410(sizeof(HudPrimitives));
+        D_800BCFE4 = (int)allocResidentBytes(sizeof(HudPrimitives));
         ((HudLists *)D_800BCFE0)->buffers[k] = D_800BCFE4;
         for (i = 0; i < 128; i++) {
             setLineF3(&HUD_PRIMS->path[i]);

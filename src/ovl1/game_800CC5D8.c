@@ -35,9 +35,9 @@ s32 initMenuSceneState(void)
     D_800BCE60->f95C.f10 &= ~8;
     D_800BCE60->f38C = D_800BCE60->f390;
     D_800BCE60->f38E = D_800BCE60->f392;
-    D_800DD9D0 = (Unk800DD9D0 *)func_80027410(sizeof(Unk800DD9D0));
+    D_800DD9D0 = (Unk800DD9D0 *)allocResidentBytes(sizeof(Unk800DD9D0));
     for (i = 0; i < 2; i++) {
-        D_800DD9D0->f0[i] = (void *)func_80027410(0x2000);
+        D_800DD9D0->f0[i] = (void *)allocResidentBytes(0x2000);
     }
     initMenuAudio();
     D_800DD9D0->group = 1;
@@ -223,7 +223,7 @@ void updateRankDisplay(void)
         D_800BCE48->f10 = 0;
         D_800BCE48->f11 = 0x70;
         D_800BCE48->f12 = 0x78;
-        func_8002DB4C(0x58);
+        playGameSample(0x58);
         i = 1;
         do {
             setMenuScriptCondition(i, 0);
@@ -266,7 +266,7 @@ s32 beginAccountMenuLoad(void)
     }
     func_800D80C0();
     D_800BCE50->f60 = 0x70;
-    t = (s32)func_80027410(streamReadListSize(&D_800BCE50->f60, 1));
+    t = (s32)allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCE60->assetReadPending = 1;
     enqueueStreamReadList(&D_800BCE50->f60, 1, t, clearAssetReadPending);
     D_800DD9D0->f48 = 0x78;
@@ -279,13 +279,13 @@ int installAccountMenuAssets(void)
 
     items = relocateOffsetList((char *)D_800BCE50->f60);
     loadSampleBank(items[8]);
-    func_8002DA94();
+    enableGameVoiceReverb();
     D_800DD9DC->f0 = *items[0];
     D_800DD9DC->f24 = relocateOffsetList(items[0]);
     buildCardHeader(&items[1], items[2]);
     func_800D8BA8(items[4]);
     func_800D8CEC((s32)items[6]);
-    func_80027538((u32)items[4]);
+    setResidentArenaCursor((u32)items[4]);
     func_800DA418((s32)items[3]);
     D_800BCE60->f95C.f10 &= ~2;
     return 0x04000000;
@@ -321,13 +321,13 @@ void func_800CD1A0(void)
     SPRT *p;
     DR_MODE *m;
 
-    D_800DDA18 = (Unk800DDA18 *)func_80027410(sizeof(Unk800DDA18));
+    D_800DDA18 = (Unk800DDA18 *)allocResidentBytes(sizeof(Unk800DDA18));
     D_800DDA18->f18 = 0;
     D_800DDA18->f1C = 0;
     D_800DDA18->f20 = 0;
     for (i = 0; i < 2; i++) {
-        D_800DDA18->f0[i] = (SPRT *)func_80027410(1000 * sizeof(SPRT));
-        D_800DDA18->fC[i] = (DR_MODE *)func_80027410(100 * sizeof(DR_MODE));
+        D_800DDA18->f0[i] = (SPRT *)allocResidentBytes(1000 * sizeof(SPRT));
+        D_800DDA18->fC[i] = (DR_MODE *)allocResidentBytes(100 * sizeof(DR_MODE));
         p = D_800DDA18->f0[i];
         for (j = 0; j < 1000; j++) {
             setSprt(p);
@@ -586,7 +586,7 @@ void updateIntroMenu(void)
             func_800DA838(1, 3, -1, -1);
             func_800DA838(3, 3, -1, -1);
             func_800DA838(8, 3, -1, -1);
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else {
             func_800DA838(1, 0, 0, 0);
             func_800DA838(3, 0, 0, 0);
@@ -603,7 +603,7 @@ void updateIntroMenu(void)
         D_800DD9D0->group = 1;
         D_800DD9D0->groupStep = 0;
         D_800DD9D0->f78 = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
         func_8002C6A8(0, 0);
         D_800DD9D0->f18 = 0;
         closeMenuCardEvents();
@@ -639,7 +639,7 @@ void updateIntroMenu(void)
         }
     }
     if (D_800DD9D0->f59 != previous) {
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800DD9D0->f59 == 1 && card0 != 5 && card1 != 5 && func_800DA898(1) == 2) {
         D_800DD9D0->f59 = 0;
@@ -831,7 +831,7 @@ void func_800CE5AC(void)
                 D_800DD9D0->f5B++;
             }
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     } else if (D_800BCE60->input.f10 & 4) {
         if (D_800DD9D0->f5B < 14) {
             if (D_800DD9D0->f5B == 0) {
@@ -864,7 +864,7 @@ void func_800CE5AC(void)
                 D_800DD9D0->f5B--;
             }
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     } else if (D_800BCE60->input.f10 & 2) {
         if (D_800DD9D0->f5B < 14) {
             if (D_800DD9D0->f5B == 13) {
@@ -893,7 +893,7 @@ void func_800CE5AC(void)
         } else if (D_800DD9D0->f5B < 52) {
             D_800DD9D0->f5B = 9;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     } else if (D_800BCE60->input.f10 & 1) {
         if (D_800DD9D0->f5B < 9) {
             D_800DD9D0->f5B = 50;
@@ -910,24 +910,24 @@ void func_800CE5AC(void)
         } else if (D_800DD9D0->f5B < 52) {
             D_800DD9D0->f5B = 48;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     } else if (D_800BCE60->input.fC & 0x40) {
         if (len > 0) {
             D_800DD9D0->page = 1;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else {
-            func_8002DB4C(0x30);
+            playGameSample(0x30);
         }
     } else if (D_800BCE60->input.fC & 0x300) {
         D_800DD9D0->f5C ^= 1;
-        func_8002DB4C(0x2F);
+        playGameSample(0x2F);
     } else if (D_800BCE60->input.fC & 0x10) {
         switch (D_800DD9D0->f5B) {
         case 13:
             if (len > 0) {
                 len--;
-                func_8002DB4C(0x2E);
+                playGameSample(0x2E);
             }
             name[len] = 0;
             break;
@@ -935,14 +935,14 @@ void func_800CE5AC(void)
             if (len > 0) {
                 D_800DD9D0->page = 1;
                 D_800DD9D0->pageStep = 0;
-                func_8002DB4C(0x59);
+                playGameSample(0x59);
             } else {
-                func_8002DB4C(0x30);
+                playGameSample(0x30);
             }
             break;
         case 49:
             D_800DD9D0->f5C ^= 1;
-            func_8002DB4C(0x2F);
+            playGameSample(0x2F);
             break;
         case 51:
             D_800DD9D0->f5B = 0;
@@ -952,17 +952,17 @@ void func_800CE5AC(void)
             func_800DA77C(7);
             func_800DA77C(9);
             setMenuPageMask(0xBE);
-            func_8002DB4C(0x3B);
-            func_80027538((s32)D_800DDA30);
+            playGameSample(0x3B);
+            setResidentArenaCursor((s32)D_800DDA30);
             break;
         default:
             if (len < 8) {
                 if (D_800DD9D0->pages[D_800DD9D0->f5C][D_800DD9D0->f5B].label[0] == ' ' && len == 0) {
-                    func_8002DB4C(0x30);
+                    playGameSample(0x30);
                 } else {
                     name[len++] = D_800DD9D0->pages[D_800DD9D0->f5C][D_800DD9D0->f5B].label[0];
                     name[len] = 0;
-                    func_8002DB4C(0x2F);
+                    playGameSample(0x2F);
                 }
             }
             break;
@@ -970,11 +970,11 @@ void func_800CE5AC(void)
     } else if (D_800BCE60->input.fC & 0x20) {
         if (len > 0) {
             len--;
-            func_8002DB4C(0x2E);
+            playGameSample(0x2E);
             name[len] = 0;
         } else if (D_800DD9D0->f5B != 51) {
             D_800DD9D0->f5B = 51;
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
         }
     }
     D_800DD9D0->f48++;
@@ -1004,14 +1004,14 @@ void func_800CEB90(void)
             strcpy(D_800BCE60->playerName, s);
             func_800CE3F4();
             *(s32 *)((char *)D_800BCE60 + 0x964) &= ~1;
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         }
     }
     if (*(s32 *)((char *)D_800BCE60 + 0x128) & 0x20) {
         if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
             D_800DD9D0->page = 0;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -1058,11 +1058,11 @@ void updateDifficultyMenu(void)
     if (pressed & 0x20) {
         D_800DD9D0->page = 0;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     } else if (pressed & 0x10) {
         D_800DD9D0->page = 3;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (direction & 3) {
         if (direction & 2) {
             difficulty = (difficulty + 1) % 3;
@@ -1071,7 +1071,7 @@ void updateDifficultyMenu(void)
             difficulty = (difficulty + 2) % 3;
         }
         D_800BCE60->difficulty = difficulty;
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     i = 0;
     line = 6;
@@ -1108,13 +1108,13 @@ void func_800CEF44(void)
     {
         D_800DD9D0->page = 4;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     }
     else if ((*(s32 *)((char *)D_800BCE60 + 0x128) & 0x20) && (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20))
     {
         D_800DD9D0->page = 7;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
     D_800DD9D0->f48++;
 }
@@ -1232,7 +1232,7 @@ void func_800CF06C(void)
         } else {
             soundOptionLine = 0;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
         if (soundOptionLine > 0) {
@@ -1240,7 +1240,7 @@ void func_800CF06C(void)
         } else {
             soundOptionLine = 2;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     keys = D_800BCE60->input.f10;
     if (keys & 0xC) {
@@ -1260,7 +1260,7 @@ void func_800CF06C(void)
                     D_800BCE60->f39A |= 1;
                 }
             }
-            func_8002DB4C(0x3D);
+            playGameSample(0x3D);
             break;
         case 1:
             v = D_800BCE60->f398;
@@ -1276,7 +1276,7 @@ void func_800CF06C(void)
                 v = 0;
             }
             if (D_800BCE60->f398 != v) {
-                func_8002DB4C(0x2E);
+                playGameSample(0x2E);
                 D_800BCE60->f398 = v;
             }
             break;
@@ -1294,7 +1294,7 @@ void func_800CF06C(void)
                 v = 0;
             }
             if (D_800BCE60->f399 != v) {
-                func_8002DB4C(0x2E);
+                playGameSample(0x2E);
                 D_800BCE60->f399 = v;
             }
             break;
@@ -1303,11 +1303,11 @@ void func_800CF06C(void)
     if (D_800BCE60->input.fC & 0x10) {
         D_800DD9D0->page = 6;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (D_800BCE60->input.fC & 0x20) {
         D_800DD9D0->page = 3;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
     setMenuScriptCondition(8, 0);
     setMenuScriptCondition(9, 0);
@@ -1362,7 +1362,7 @@ void func_800CF7B4(void)
             }
         }
         if (dx != 0 || dy != 0) {
-            func_8002DB4C(0x2E);
+            playGameSample(0x2E);
             D_800BCE48->screenX = x + dx;
             D_800BCE48->screenY = y + dy;
         }
@@ -1395,7 +1395,7 @@ void func_800CF7B4(void)
     } else if (*(u16 *)((char *)D_800BCE60 + 0x60) & 0x1000) {
         D_800BCE48->screenX = -2;
         D_800BCE48->screenY = 0;
-        func_8002DB4C(0x30);
+        playGameSample(0x30);
     }
     if (GetODE() == 1) {
         D_800BCE48->f0 |= 2;
@@ -1406,11 +1406,11 @@ void func_800CF7B4(void)
         if (pad & 0x10) {
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else if (pad & 0x20) {
             D_800DD9D0->page = 6;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -1436,12 +1436,12 @@ void func_800CFA94(void)
         p->pageStep = 0;
         *(u16 *)((char *)p + 0xDC) = *(u16 *)(a + 8);
         *(u16 *)((char *)p + 0xDE) = *(u16 *)(a + 0xC);
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (fl & 0x20) {
         Unk800DD9D0 *p = D_800DD9D0;
         p->page = 4;
         p->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
     func_800DBB30();
 }
@@ -1488,7 +1488,7 @@ void func_800CFBD0(void)
     }
     *(short *)(v1 + 0x4C) = v0;
     *(short *)(v1 + 0x4E) = 0;
-    func_8002DB4C(a0);
+    playGameSample(a0);
 }
 
 void func_800CFC38(void)
@@ -1510,11 +1510,11 @@ void func_800CFC94(void) {
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
         D_800BCE60->f95C.saveId = func_800D4140();
         func_800D4158();
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (flags & 0x20) {
         D_800DD9D0->page = 0;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
 }
 
@@ -1586,11 +1586,11 @@ void func_800CFEA4(void)
             *(short *)((char *)D_800BCE60 + 0x954) = 2;
             D_800BCE60->f95C.saveId = func_800D4140();
             func_800D4158();
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else if (t & 0x20) {
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -1646,7 +1646,7 @@ void func_800D0074(void)
         D_800DD9D0->cardPort = 0;
     }
     if (D_800DD9D0->cardPort != old) {
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800DD9D0->cardPort == 0) {
         setMenuScriptCondition(6, 0);
@@ -1665,12 +1665,12 @@ void func_800D0074(void)
     if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10) {
         D_800DD9D0->page = 12;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
         func_800DA49C(0x19);
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 7;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
 }
 
@@ -1715,11 +1715,11 @@ void func_800D0384(void)
             r = func_800D4140();
             D_800BCE60->f95C.saveId = r;
             func_800D4158();
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else if (flags & 0x20) {
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -1756,12 +1756,12 @@ void func_800D0548(void)
         if (w & 0x40) {
             setMenuScriptCondition(1, 0x20);
             ((UnkLocalDD9D0 *)D_800DD9D0)->pageStep = ((UnkLocalDD9D0 *)D_800DD9D0)->pageStep + 1;
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
             func_800DA49C(0x1C);
         } else if (w & 0x20) {
             ((UnkLocalDD9D0 *)D_800DD9D0)->page = 7;
             ((UnkLocalDD9D0 *)D_800DD9D0)->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -1822,11 +1822,11 @@ void func_800D076C(void) {
         *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
         D_800BCE60->f95C.saveId = func_800D4140();
         func_800D4158();
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x20) {
         D_800DD9D0->page = 7;
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
 }
 
@@ -1895,11 +1895,11 @@ void func_800D0A10(void)
             ((UnkBCE60F *)D_800BCE60)->f954 = two;
             ((UnkBCE60F *)D_800BCE60)->f968 = func_800D4140();
             func_800D4158();
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else if (((UnkBCE60F *)D_800BCE60)->f12C & 0x20) {
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -1976,11 +1976,11 @@ void func_800D0CEC(void) {
             *(s16 *)((char *)D_800BCE60 + 0x954) = 2;
             D_800BCE60->f95C.saveId = func_800D4140();
             func_800D4158();
-            func_8002DB4C(0x59);
+            playGameSample(0x59);
         } else if (flags & 0x20) {
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
-            func_8002DB4C(0x3B);
+            playGameSample(0x3B);
         }
     }
 }
@@ -2019,7 +2019,7 @@ void selectAccountWriteSlot(void)
         } else {
             D_800DD9D0->accountSlot = 0;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800BCE60->input.f10 & 1) {
         if (D_800DD9D0->accountSlot == 0) {
@@ -2027,7 +2027,7 @@ void selectAccountWriteSlot(void)
         } else {
             D_800DD9D0->accountSlot--;
         }
-        func_8002DB4C(0x3D);
+        playGameSample(0x3D);
     }
     if (D_800DD9D0->accountSlot == 0) {
         setMenuScriptCondition(6, 0);
@@ -2053,12 +2053,12 @@ void selectAccountWriteSlot(void)
             D_800DD9D0->padD2[0] = 1;
         }
         D_800DD9D0->pageStep = 0;
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (pad & 0x20) {
         D_800DD9D0->page = 0xB;
         D_800DD9D0->pageStep = 0;
         func_800DC028(0);
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
 }
 
@@ -2102,12 +2102,12 @@ void updateAccountOverwritePrompt(void)
         D_800DD9D0->page = 0x12;
         D_800DD9D0->pageStep = 0;
         func_800DA838(D_800DD9D0->accountSlot + 6, 0, 0, 0);
-        func_8002DB4C(0x59);
+        playGameSample(0x59);
     } else if (D_800BCE60->input.fC & 0x20) {
         D_800DD9D0->page = 0x10;
         D_800DD9D0->pageStep = 0;
         func_800DA838(D_800DD9D0->accountSlot + 6, 0, 0, 0);
-        func_8002DB4C(0x3B);
+        playGameSample(0x3B);
     }
     D_800DD9D0->f48++;
 }
@@ -2282,7 +2282,7 @@ void initMenuPages(void)
     (*D_800DD9D0).f48 = 0;
     D_800DD9D0->f10 = 0;
     (*D_800DD9D0).groupStep = 1;
-    ports = func_80027410(4);
+    ports = allocResidentBytes(4);
     D_800DDA30 = ports;
     D_800DDA30[0] = 0;
     D_800DDA30[1] = 0;

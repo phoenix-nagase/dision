@@ -377,3 +377,4 @@ purgeName001 = 0x800CD640; // force_not_migration:True
 purgeName000 = 0x800CD64C; // force_not_migration:True
 purgeNames = 0x800D0FC4; // size:0x534
 MoveImage = 0x800A8500; // type:func absolute:True
+allocResidentBytes = 0x80027410; // type:func absolute:True

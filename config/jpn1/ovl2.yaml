@@ -112,8 +112,6 @@ segments:
       - [0x3F1E8, .data, menu_banks]
       - [0x3F200, data]
       - [0x3F224, .data, menu_page_steps]
-      - [0x3F308, .data, menu_end_steps]
-      - [0x3F324, data]
       - [0x3F380, .data, picture_catalog]
       - [0x3F998, .data, game_800EBD48]
       - [0x3FA08, .data, menu_actions]

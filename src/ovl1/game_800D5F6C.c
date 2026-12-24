@@ -683,9 +683,9 @@ void func_800D7644(s32 x, s32 y)
     s16 pal[16];
     RECT rect;
 
-    D_800DDA50 = (Unk800DDA50 *)func_80027410(12);
+    D_800DDA50 = (Unk800DDA50 *)allocResidentBytes(12);
     for (i = 0; i < 2; i++) {
-        D_800DDA50->f8 = D_800DDA50->f0[i] = (void *)func_80027410(4000);
+        D_800DDA50->f8 = D_800DDA50->f0[i] = (void *)allocResidentBytes(4000);
         for (j = 0; j < 100; j++) {
             setPolyFT4(D_800DDA50->f8);
             setSemiTrans(D_800DDA50->f8, 0);
@@ -934,10 +934,10 @@ void func_800D80C0(void)
     s32 i;
     s32 j;
 
-    D_800DDA58 = (Unk800DDA58 *)func_80027410(0x4C);
+    D_800DDA58 = (Unk800DDA58 *)allocResidentBytes(0x4C);
     for (i = 0; i < 2; i++) {
-        D_800DDA58->f0[i] = (POLY_FT4 *)func_80027410(1000 * sizeof(POLY_FT4));
-        D_800DDA58->f14[i] = (void *)func_80027410(4);
+        D_800DDA58->f0[i] = (POLY_FT4 *)allocResidentBytes(1000 * sizeof(POLY_FT4));
+        D_800DDA58->f14[i] = (void *)allocResidentBytes(4);
         D_800DDA58->f8 = D_800DDA58->f0[i];
         D_800DDA58->f40 = 0;
         D_800DDA58->f41 = 0;
@@ -1060,7 +1060,7 @@ s32 func_800D8AF0(char *arg0, char *arg1, s32 arg2, s32 *arg3)
     strcpy(buf, arg0);
     p = buf + strlen(arg0);
     strcpy(p, arg1);
-    ret = func_80027410(arg2);
+    ret = allocResidentBytes(arg2);
     q = open(buf, 1);
     if (q != -1) {
         *arg3 = read(q, ret, arg2);
@@ -1083,7 +1083,7 @@ void uploadMenuTimList(int *list)
     int i;
 
     n = *list;
-    scratch = (int)func_80027410(0x10000);
+    scratch = (int)allocResidentBytes(0x10000);
     items = relocateOffsetList(list, *list);
     for (i = 0; i < n; i++) {
         e = items[i];
@@ -1094,14 +1094,14 @@ void uploadMenuTimList(int *list)
         uploadTim(e);
         DrawSync(0);
     }
-    func_80027538(scratch);
+    setResidentArenaCursor(scratch);
 }
 
 void func_800D8CEC(s32 arg)
 {
     s32 r;
 
-    r = (s32)func_80027410(0x10000);
+    r = (s32)allocResidentBytes(0x10000);
     if (*(s32 *)arg == 0x1A7A6C55)
     {
         func_800AFD08((void *)arg, r);
@@ -1112,14 +1112,14 @@ void func_800D8CEC(s32 arg)
         uploadTim((void *)arg);
     }
     DrawSync(0);
-    func_80027538(r);
+    setResidentArenaCursor(r);
 }
 
 void func_800D8D64(void *a0, short a1, short a2, short a3, short a4)
 {
     int x;
 
-    x = (s32)func_80027410(0x10000);
+    x = (s32)allocResidentBytes(0x10000);
     if (*(int *)a0 == 0x1A7A6C55)
     {
         func_800AFD08(a0, x);
@@ -1131,7 +1131,7 @@ void func_800D8D64(void *a0, short a1, short a2, short a3, short a4)
         uploadTimAt(a0, a1, a2, a3, a4);
     }
     DrawSync(0);
-    func_80027538(x);
+    setResidentArenaCursor(x);
 }
 
 void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
@@ -1145,7 +1145,7 @@ void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
     rect.y = 0x38;
     rect.w = 0x10;
     rect.h = 8;
-    scratch = (int)func_80027410(0x10000);
+    scratch = (int)allocResidentBytes(0x10000);
     if (*src == 0x1A7A6C55) {
         func_800AFD08(src, scratch);
         tim = (s32 *)scratch;
@@ -1160,7 +1160,7 @@ void uploadMenuTimPalette(s32 *src, s32 *saved, s32 *gray)
     }
     LoadImage(&rect, (u_long *)gray);
     DrawSync(0);
-    func_80027538(scratch);
+    setResidentArenaCursor(scratch);
 }
 
 void func_800D8F34(void) {
@@ -1512,7 +1512,7 @@ void initMenuAudio(void)
 {
     MenuAudio *p;
 
-    D_800DDA60 = func_80027410(sizeof(MenuAudio));
+    D_800DDA60 = allocResidentBytes(sizeof(MenuAudio));
     p = D_800DDA60;
     p->fields[3] = 0x3FFF;
     p->fields[1] = 0;
@@ -1574,7 +1574,7 @@ void func_800DA418(s32 arg0)
 {
     int i;
 
-    D_800DDA68 = (unsigned char *)func_80027410(0xC);
+    D_800DDA68 = (unsigned char *)allocResidentBytes(0xC);
     *(s32 *)(D_800DDA68 + 8) = (s32)relocateOffsetList((char *)arg0);
     for (i = 0; i < 8; i++)
         D_800DDA68[i] = 0;
@@ -2401,16 +2401,16 @@ void func_800DC810(void)
 {
     s32 i;
 
-    D_800DD9DC = (Unk800DD9DC *)func_80027410(sizeof(Unk800DD9DC));
-    D_800DD9DC->f20 = (Unk800DD9DC_20 *)func_80027410(0x20 * sizeof(Unk800DD9DC_20));
-    D_800DD9DC->f24 = func_80027410(0x80);
+    D_800DD9DC = (Unk800DD9DC *)allocResidentBytes(sizeof(Unk800DD9DC));
+    D_800DD9DC->f20 = (Unk800DD9DC_20 *)allocResidentBytes(0x20 * sizeof(Unk800DD9DC_20));
+    D_800DD9DC->f24 = allocResidentBytes(0x80);
     for (i = 0; i < 0x20; i++) {
         D_800DD9DC->f20[i].f0 = 0;
         D_800DD9DC->f20[i].f2 = 0;
     }
     for (i = 0; i < 2; i++) {
-        D_800DD9DC->f14[i] = (void *)func_80027410(0x40);
-        D_800DD9DC->f8[i] = (void *)func_80027410(0x8000);
+        D_800DD9DC->f14[i] = (void *)allocResidentBytes(0x40);
+        D_800DD9DC->f8[i] = (void *)allocResidentBytes(0x8000);
     }
     D_800DD9DC->f30.f0 = 0;
     D_800DD9DC->f30.f2 = 0;
@@ -2421,15 +2421,15 @@ void func_800DC810(void)
     D_800DD9DC->f30.fC = 0;
     D_800DD9DC->f30.fE = 1;
     D_800DD9DC->f2C = &D_800DD9DC->f30;
-    D_800DD9DC->f40 = (s16 *)func_80027410(0x20);
-    D_800DD9DC->f48 = (s16 *)func_80027410(0x20);
-    D_800DD9DC->f44 = (s16 *)func_80027410(0x20);
+    D_800DD9DC->f40 = (s16 *)allocResidentBytes(0x20);
+    D_800DD9DC->f48 = (s16 *)allocResidentBytes(0x20);
+    D_800DD9DC->f44 = (s16 *)allocResidentBytes(0x20);
     for (i = 0; i < 0x10; i++) {
         D_800DD9DC->f40[i] = 0;
         D_800DD9DC->f48[i] = 0;
         D_800DD9DC->f44[i] = 0;
     }
-    D_800DD9DC->f4C = (u8 *)func_80027410(0x40);
+    D_800DD9DC->f4C = (u8 *)allocResidentBytes(0x40);
     for (i = 0; i < 0x40; i++) {
         D_800DD9DC->f4C[i] = 0;
     }

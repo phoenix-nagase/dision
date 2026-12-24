@@ -314,8 +314,8 @@ void func_8004E3A8(void)
         q = r->f8;
         c = r->fC;
         o->f0 |= 0x4000;
-        D_800C67A0[i + 0x20] = func_80027410(0xC);
-        D_800C6ED0[i + 0x20] = func_80027410(0x28);
+        D_800C67A0[i + 0x20] = allocResidentBytes(0xC);
+        D_800C6ED0[i + 0x20] = allocResidentBytes(0x28);
         func_8004D800(i + 0x20);
         if (q->f0 == 0) {
             o->f0 |= 0x40;
@@ -1671,7 +1671,7 @@ void func_80051840(void)
 {
     s32 i;
     if (D_800BCFF0 != 0xFF && (~D_800BCE54->f4 & 4)) {
-        func_8002DDA8(D_800BCFF0);
+        requestGameVoiceKeyOff(D_800BCFF0);
         D_800BCFF0 = 0xFF;
     }
     D_800BCFF1 = 0xFF;
@@ -1687,7 +1687,7 @@ void func_80051840(void)
         }
     }
     if (D_800BCFF0 != 0xFF && (D_800BCFF1 == 0xFF || D_800BCFF4 >= 0x2000)) {
-        func_8002DDA8(D_800BCFF0);
+        requestGameVoiceKeyOff(D_800BCFF0);
         D_800BCFF0 = 0xFF;
         return;
     }
@@ -1695,7 +1695,7 @@ void func_80051840(void)
         s32 k = D_800BCFF0;
         if (k == 0xFF) {
             if (D_800BCFF4 < 0x2000) {
-                D_800BCFF0 = func_8002DCB0(0x5C);
+                D_800BCFF0 = playGameSampleOnFreeVoice(0x5C);
             }
             if (D_800BCFF0 == k) {
                 return;
@@ -2483,7 +2483,7 @@ void func_80053BA0(void)
 void func_80053BAC(void)
 {
     D_800BCEB0 = (Unk800BCEB0 *)((char *)D_800BCF50 + D_800BCF50->f10);
-    D_800BCEB4 = func_80027410(0x40);
+    D_800BCEB4 = allocResidentBytes(0x40);
     D_800BCEB4->f0 = 0;
     D_800BCEB4->f4 = 0;
     D_800BCEB4->f8 = 0;
@@ -2550,7 +2550,7 @@ void resolveMissionScripts(void)
     u8 k;
     u8 *ptr;
     missionOffsets = (Unk800BCEB8 *)((char *)D_800BCF50 + D_800BCF50->fC);
-    p = func_80027410(0x258);
+    p = allocResidentBytes(0x258);
     b = missionOffsets;
     D_800BCEAC = p;
     p->f0 = (u8 *)b + missionOffsets->f4;
@@ -3510,7 +3510,7 @@ void initRadioCueQueue(void)
     D_800BD024 = *q;
     D_800BD034 = (Unk800BD034 *)(q + 1);
     D_800BD02C = (Unk800BD030_0 *)(D_800BD034 + D_800BD024);
-    radioCueQueue = func_80027410(0x18);
+    radioCueQueue = allocResidentBytes(0x18);
     radioCueQueue->activeCue = 0xFF;
     for (i = 0; i < 4; i++) {
         radioCueQueue->queuedCue[i] = 0xFF;
@@ -3602,7 +3602,7 @@ s32 cancelRadioCues(void)
         func_8002C71C(0);
     } else if (radioCueState == RADIO_SCRIPT) {
         if (D_800BD030->voiceSlot != 0xFF) {
-            func_8002DDA8(D_800BD030->voiceSlot);
+            requestGameVoiceKeyOff(D_800BD030->voiceSlot);
         }
         setRadioScript(0);
     } else if (radioCueState == RADIO_WAIT_PANEL) {
@@ -3650,7 +3650,7 @@ s32 updateRadioStream(void)
 
 void initRadioScriptState(void)
 {
-    D_800BD030 = func_80027410(0x10);
+    D_800BD030 = allocResidentBytes(0x10);
     setRadioScript(0);
 }
 
@@ -3681,7 +3681,7 @@ s32 updateRadioScript(void)
             u8 op = r->opcode;
             if (op == 0) {
                 D_800BD030->sampleId = r->operand;
-                D_800BD030->voiceSlot = func_8002DB4C(r->operand);
+                D_800BD030->voiceSlot = playGameSample(r->operand);
             } else if (op == 1 || op == 2) {
                 Unk800BD030 *d = D_800BD030; /* FAKE(var): loads the pointer ahead of the index */
                 (&d->voiceSlot)[r->opcode] = r->operand;
