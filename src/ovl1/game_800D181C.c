@@ -948,7 +948,7 @@ void func_800D3840(void)
         setMenuScriptCondition(1, 0x49);
         return;
     }
-    c = D_800DD8D4[D_800BCE60->f38C];
+    c = menuStageDiscMask[D_800BCE60->f38C];
     if (c == 3 || r == 3) {
         D_800DD9D0->group = 6;
         D_800DD9D0->groupStep = 0;
@@ -958,7 +958,7 @@ void func_800D3840(void)
         if (c == 1) {
             setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
         }
-        if (D_800DD8D4[D_800BCE60->f38C] == 2) {
+        if (menuStageDiscMask[D_800BCE60->f38C] == 2) {
             setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
         }
         func_8002B428();
@@ -978,7 +978,7 @@ void func_800D3840(void)
         D_800DD9D0->pageStep++;
     }
     if (r == 2) {
-        if (D_800DD8D4[D_800BCE60->f38C] == 2) {
+        if (menuStageDiscMask[D_800BCE60->f38C] == 2) {
             D_800DD9D0->group = 6;
             D_800DD9D0->groupStep = 0;
             return;

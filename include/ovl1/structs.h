@@ -9,7 +9,7 @@
 
 typedef void (*Ovl1Handler)(void);
 
-typedef struct { s32 f0; s32 f4; s32 f8; } Unk800DD910;
+typedef struct { s32 result; s32 retry; s32 stage; } MenuDiscCheck;
 
 typedef struct {
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
@@ -23,7 +23,7 @@ typedef struct {
     u16 f4;
     s16 f6;
     u16 f8;
-    s16 fA; /* index into D_800DD924 */
+    s16 fA; /* index into menuDrawFilters */
     s16 fC;
     s16 fE;
 } Unk800DD9DC_2C;
@@ -109,7 +109,7 @@ typedef struct {
     u8 fD3;
     s32 fD4;
     char padD8[8];
-    s32 fE0; /* index into D_800DD914 */
+    s32 fE0; /* index into menuDiscCheckSteps */
 } Unk800DD9D0;
 
 #if defined(__clang__) && defined(__mips__)

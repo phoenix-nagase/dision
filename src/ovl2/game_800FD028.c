@@ -324,6 +324,6 @@ void selectPageEntry(void)
     OVL2_GS->discStep = 0;
     p = D_80112E1C;
     pos = p[4] + p[5] * 4;
-    func_800FEEF8((pos + p)[6]);
+    setDiscCheckStage((pos + p)[6]);
     D_80112E1C[0]++;
 }

@@ -2035,7 +2035,7 @@ void stepPictureListFadeIn(void)
         D_800BCE48->f12 = (((int *)D_80112DB0)[4] + 1) * 83 / 32;
         D_800BCE48->f0 |= 8;
     } else {
-        func_800FF2BC();
+        startMenuTrail();
         ((int *)D_80112DB0)[4] = 0;
         *(short *)((char *)D_80112DC4 + 0x86) = 2;
     }
@@ -2049,7 +2049,7 @@ void stepStagePictureFadeIn(void)
         D_800BCE48->f12 = (((int *)D_80112DB0)[4] + 1) * 83 / 32;
         D_800BCE48->f0 |= 8;
     } else {
-        func_800FF2BC();
+        startMenuTrail();
         ((int *)D_80112DB0)[4] = 0;
         *(short *)((char *)D_80112DC4 + 0x86) = 2;
     }

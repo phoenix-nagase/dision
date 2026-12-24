@@ -5,6 +5,7 @@
 #include "psyq/libetc.h"
 #include "ovl2/structs.h"
 #include "ovl2/menu_banks.h"
+#include "ovl2/menu_modes.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "ace3/offset_list.h"
@@ -3350,7 +3351,7 @@ void func_800DCC80(void)
     if (getMenuRampState(1) == 2) {
         initDrawSlotMotion(0, 1);
         reverseDrawSlotMotion(0, 0xF);
-        func_800FF2BC();
+        startMenuTrail();
         p = D_80112DDC;
         p[1] = p[1] + 1;
         setMenuRamp(1, 1, 0, 0x19);
@@ -3798,13 +3799,12 @@ int func_800DE188(void)
     }
 }
 
-extern void (**D_8010AD00[])(unsigned char *);
 extern void (*D_8010AC6C[])(void);
 
 void func_800DE3CC(void)
 {
     ((Ovl2Dd *)D_80112DDC)->f8 = (void *)OVL2_GS->f274;
-    D_8010AD00[D_80112DDC[0]][D_80112DDC[1]](D_80112DDC);
+    ((MenuModeDispatch const *)menuModeBanks[D_80112DDC[0]])[D_80112DDC[1]](D_80112DDC);
     if (D_80112DDC[2] == 1) {
         OVL2_GS->f7C = 0;
         OVL2_GS->f7D = 0;
@@ -3823,7 +3823,7 @@ void func_800DE4BC(void)
     D_800BCE48->f11 = 0x87;
     D_800BCE48->f12 = 0x53;
     D_800BCE48->f0 |= 8;
-    func_800FF19C(2);
+    setMenuTrailState(2);
     OVL2_GS->f1C6 = 0xA;
 }
 
@@ -7048,7 +7048,7 @@ void func_800E6288(void)
     OVL2_CX->f954 = 1;
     setActiveDrawSlotMask(0, 0x1004001);
     OVL2_GS->f86 = 1;
-    func_800FF19C(3);
+    setMenuTrailState(3);
     func_80100994();
     playGameSample(0x68);
     if (OVL2_CX->f96C & 0x10) {
@@ -7063,7 +7063,7 @@ void func_800E6334(void)
     int *p = (int *)D_800BCE60;
 
     if ((p[0x4B] & 0x10) && !(p[0x4A] & 0x2F)) {
-        func_800FF19C(0);
+        setMenuTrailState(0);
     }
 
     if (*(int *)((char *)D_80112DA8 + 0x14) == 0) {
@@ -8983,7 +8983,7 @@ void func_800EB9EC(void)
     func_800E3FCC();
     func_800E25D4();
     setMenuRamp(0xF, 1, 0, 0x14);
-    func_800FF19C(*(int *)(D_80112DA8 + 0x14) != 0 ? 3 : 0);
+    setMenuTrailState(*(int *)(D_80112DA8 + 0x14) != 0 ? 3 : 0);
 }
 
 int func_800EBBD0(void)

@@ -24,7 +24,7 @@ u8 menuGlyphWidths3[96] = {
 void func_800D8F34(void);
 Ovl1Handler D_800DD8D0 = func_800D8F34;
 
-u8 D_800DD8D4[60] = {
+u8 menuStageDiscMask[60] = {
     3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -32,14 +32,14 @@ u8 D_800DD8D4[60] = {
     2, 3, 2, 2, 2, 2, 1, 2, 2, 1, 1, 3,
 };
 
-extern Unk800DD910 D_800DDA70;
-Unk800DD910 *D_800DD910 = &D_800DDA70;
+extern MenuDiscCheck menuDiscCheckState;
+MenuDiscCheck *menuDiscCheck = &menuDiscCheckState;
 
 s32 resetMenuDiscCheck(void);
 s32 checkMenuStageDisc(void);
 s32 waitForMenuDiscPhaseThree(void);
 s32 resumeMenuDiscCheck(void);
-s32 (*D_800DD914[4])(void) = {
+s32 (*menuDiscCheckSteps[4])(void) = {
     resetMenuDiscCheck, checkMenuStageDisc, waitForMenuDiscPhaseThree, resumeMenuDiscCheck,
 };
 
@@ -47,7 +47,7 @@ s32 allowMenuDraw(void);
 s32 expandMenuRectInTwoStages(void);
 s32 isMenuTransitionFullyOpen(void);
 s32 expandMenuRectHorizontally(void);
-s32 (*D_800DD924[4])(void) = {
+s32 (*menuDrawFilters[4])(void) = {
     allowMenuDraw, expandMenuRectInTwoStages, isMenuTransitionFullyOpen, expandMenuRectHorizontally,
 };
 

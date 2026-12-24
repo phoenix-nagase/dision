@@ -2,6 +2,7 @@
 #include "psyq/string.h"
 #include "psyq/libetc.h"
 #include "ovl2/structs.h"
+#include "ovl2/ground_commands.h"
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "ace3/offset_list.h"
@@ -14,7 +15,7 @@
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(StageEntryOptions) == 12, "entry options stride");
 _Static_assert(sizeof(GroundMarker) == 0x20, "map marker");
-_Static_assert(sizeof(Unk80112DAC_9C8) == 0x10, "view command");
+_Static_assert(sizeof(GroundCommand) == 0x10, "view command");
 _Static_assert(__builtin_offsetof(Unk80112DAC, f9DC) == 0x9DC, "map markers");
 _Static_assert(__builtin_offsetof(Unk80112DAC, sel) == 0xA5C, "map selections");
 _Static_assert(sizeof(Unk80112DAC) == 0xA7C, "map view");
@@ -31,7 +32,7 @@ short D_80112E2C = 0;
 short D_80112E2E = 0;
 char *D_80112E30 = 0;
 
-void func_800FE1E8(void)
+void updateRecordDiscPrompt(void)
 {
     int s1, f, r;
 
@@ -45,7 +46,7 @@ void func_800FE1E8(void)
     }
     if (f & 4)
         OVL2_GS->discStep = 1;
-    r = func_800FEEE0();
+    r = getDiscCheckResult();
     if (r != 0)
         setActiveDrawSlotMask(0, 0xA000003);
     switch (r) {
@@ -113,7 +114,7 @@ void initRecordPage(void)
     OVL2_GS->f86++;
 }
 
-int func_800FE564(void)
+int advanceRecordViewerStep(void)
 {
     unsigned short *p = (unsigned short *)((char *)D_80112DC4 + 0x86);
     int v = *p + 1;
@@ -124,7 +125,7 @@ int func_800FE564(void)
 extern void (*recordPageSteps[8])(void);
 
 
-void func_800FE584(void)
+void updateRecordViewer(void)
 {
     RecordPage *p;
     Ovl2Gs *q;
@@ -153,11 +154,11 @@ void func_800FE584(void)
 
 #undef RECORD_PAGE
 
-int func_800FE668(int a0, int a1)
+int getStageEntryIndexInGroup(int a0, int a1)
 {
     int r;
 
-    r = func_800FE6E0(a0, a1);
+    r = getStageEntryGroup(a0, a1);
     switch (r)
     {
     case 1:
@@ -179,7 +180,7 @@ int func_800FE668(int a0, int a1)
     return a1;
 }
 
-int func_800FE6E0(int a0, int a1)
+int getStageEntryGroup(int a0, int a1)
 {
     int r;
 
@@ -204,7 +205,7 @@ int func_800FE6E0(int a0, int a1)
     return r;
 }
 
-int func_800FE764(int a0, int a1)
+int countStageEntries(int a0, int a1)
 {
     int start;
     int end;
@@ -248,7 +249,7 @@ int func_800FE764(int a0, int a1)
     return count;
 }
 
-int func_800FE864(unsigned int a0, unsigned int a1, int unused) {
+int getStageEntryResourceIndex(unsigned int a0, unsigned int a1, int unused) {
     if (*(int *)((char *)D_800BCE60 + 0x96C) & 0x10) {
         return 0;
     }
@@ -258,10 +259,10 @@ int func_800FE864(unsigned int a0, unsigned int a1, int unused) {
     if (a1 >= 7) {
         a1 = 0;
     }
-    return func_800FE668(a0, stageEntryLists[a0].entries[a1]);
+    return getStageEntryIndexInGroup(a0, stageEntryLists[a0].entries[a1]);
 }
 
-int func_800FE8D8(int a0, unsigned int a1)
+int getStageEntryId(int a0, unsigned int a1)
 {
     if (*(int *)(D_800BCE60 + 0x96C) & 0x10)
     {
@@ -293,7 +294,7 @@ void markStageEntries(unsigned idx)
     }
 }
 
-int func_800FE9C0(int a0, unsigned int a1, int a2)
+int countStageOptions(int a0, unsigned int a1, int a2)
 {
     int v;
     unsigned char *p;
@@ -346,7 +347,7 @@ int defaultStageOption(int stage, unsigned idx, int list)
     return 0;
 }
 
-int func_800FEBB8(int a0, int a1, int a2, int a3)
+int getStageOptionId(int a0, int a1, int a2, int a3)
 {
     unsigned char *p;
     int i;
@@ -469,16 +470,16 @@ void unlockDetailsForPicture(int picture)
     }
 }
 
-int func_800FEEE0(void) {
+int getDiscCheckResult(void) {
     return discCheck->result;
 }
 
-void func_800FEEF8(int arg)
+void setDiscCheckStage(int arg)
 {
     discCheck->entry = arg;
 }
 
-int func_800FEF08(void *steps)
+int resetDiscCheck(void *steps)
 {
     DiscCheck *p = discCheck;
 
@@ -487,7 +488,7 @@ int func_800FEF08(void *steps)
     return 1;
 }
 
-int func_800FEF24(void *steps)
+int checkRecordStageDisc(void *steps)
 {
     int status;
     int result;
@@ -548,12 +549,12 @@ int func_800FEF24(void *steps)
     return 0;
 }
 
-int func_800FF098(void *steps)
+int waitForDiscCheckStop(void *steps)
 {
     return func_8002B528() == 3;
 }
 
-int func_800FF0BC(void *steps)
+int retryDiscCheckWhenBusy(void *steps)
 {
     int a;
     DiscCheck *p;
@@ -569,7 +570,7 @@ int func_800FF0BC(void *steps)
 
 #define EFFECT_TABLES ((u_long **)D_80112DA8)
 
-void func_800FF100(u_long *dst)
+void linkMenuEffectOrderingTable(u_long *dst)
 {
     u_long **slot = EFFECT_TABLES + *(int *)(D_800BCE60 + 4);
 
@@ -581,7 +582,7 @@ void func_800FF100(u_long *dst)
 
 #undef EFFECT_TABLES
 
-void func_800FF19C(int a0)
+void setMenuTrailState(int a0)
 {
     *(int *)(D_80112DA8 + 0x14) = a0;
     *(int *)(D_80112DA8 + 0x20) = 0;
@@ -605,13 +606,13 @@ void func_800FF19C(int a0)
     }
 }
 
-void func_800FF2BC(void) {
+void startMenuTrail(void) {
     playGameSample(0x62);
     *(int *)(D_80112DA8 + 0x14) = 1;
     *(int *)(D_80112DA8 + 0x20) = 0;
 }
 
-void func_800FF2F0(void)
+void retractMenuTrailAndStopVoices(void)
 {
     *(int *)(D_80112DA8 + 0x14) = 3;
     *(int *)(D_80112DA8 + 0x20) = 0;
@@ -1586,7 +1587,7 @@ int func_80101A0C(int *p)
     return result;
 }
 
-void *func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
+void *advanceAndDrawMenuTrails(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
 {
     int i, j, k;
 
@@ -1628,7 +1629,7 @@ void *func_80101AD4(Unk801016A4_0 *a, Unk801016A4_1 *w, void *prim)
     return func_80101514(1, a->f8 + 0x3FC, prim);
 }
 
-void *func_80101E4C(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
+void *runMenuTrailFrame(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
 {
     void *cursor = prim;
     Unk801016A4_1 *w;
@@ -1643,10 +1644,10 @@ void *func_80101E4C(Unk801016A4_0 *a, Unk801016A4_1 *work, void *prim)
     }
     w = work;
     func_801016A4(a, w);
-    return func_80101AD4(a, w, cursor);
+    return advanceAndDrawMenuTrails(a, w, cursor);
 }
 
-void func_80101EE4(void)
+void initMenuEffects(void)
 {
     char *p;
     int i;
@@ -1682,7 +1683,7 @@ void func_80101EE4(void)
    distance and the depth-cue coefficients, runs whichever of the three
    drawers are switched on (the third only when the first two are off), each
    taking and returning the packet cursor, and counts the frame. */
-int func_80101FEC(int prim)
+int drawMenuEffects(int prim)
 {
     char *s;
     int first;
@@ -1703,7 +1704,7 @@ int func_80101FEC(int prim)
         prim = (int)func_80100B94((Unk801016A4_0 *)s, (Unk80100B94_W *)0x1F800000, (POLY_FT4 *)prim);
     }
     if (first == 0 && second == 0 && *(int *)(s + 0x1C) != 0) {
-        prim = (int)func_80101E4C((Unk801016A4_0 *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
+        prim = (int)runMenuTrailFrame((Unk801016A4_0 *)s, (Unk801016A4_1 *)0x1F800000, (void *)prim);
     }
     (*(int *)(s + 0xC))++;
     return prim;
@@ -1711,13 +1712,13 @@ int func_80101FEC(int prim)
 
 #define MAP_VIEW ((Unk80112DAC *)D_80112DAC)
 
-void func_801020C0(short mode)
+void allocateGroundView(short mode)
 {
     D_80112DAC = (char *)allocResidentBytes(sizeof(Unk80112DAC));
     MAP_VIEW->seconds = -1;
 }
 
-void func_801020F4(void)
+void resetGroundViewMotion(void)
 {
     short *p = (short *)D_80112DAC;
 
@@ -1730,7 +1731,7 @@ void func_801020F4(void)
     p[0x40] = 0;
 }
 
-void func_80102120(MATRIX *m)
+void halveGroundMatrixRowsXZ(MATRIX *m)
 {
     m->m[0][0] >>= 1;
     m->m[0][1] >>= 1;
@@ -1740,7 +1741,7 @@ void func_80102120(MATRIX *m)
     m->m[2][2] >>= 1;
 }
 
-void func_80102184(void)
+void updateGroundViewCamera(void)
 {
     VECTOR neg;
     VECTOR out;
@@ -1798,12 +1799,12 @@ void func_80102184(void)
     func_800A6ED8(&MAP_VIEW->m30, &neg);
     MAP_VIEW->m50 = MAP_VIEW->m30;
     TransposeMatrix(&MAP_VIEW->m30, &MAP_VIEW->m50);
-    func_80102120(&MAP_VIEW->m50);
+    halveGroundMatrixRowsXZ(&MAP_VIEW->m50);
     ApplyMatrixLV(&MAP_VIEW->m50, &neg, &out);
     func_800A6ED8(&MAP_VIEW->m50, &out);
 }
 
-void func_80102564(void)
+void initGroundShadeColors(void)
 {
     *(int *)((char *)D_80112DAC + 0x894) = 0x804040;
     *(int *)((char *)D_80112DAC + 0x898) = 0x606040;
@@ -1823,10 +1824,10 @@ void func_80102564(void)
     *(int *)((char *)D_80112DAC + 0x8D0) = 0xE6F0F0;
 }
 
-void func_80102650(void) {
+void groundCommandNoOp(void) {
 }
 
-void func_80102658(int arg)
+void placeGroundMarker(int arg)
 {
     GroundMarker *e;
     unsigned char k;
@@ -1835,65 +1836,65 @@ void func_80102658(int arg)
     char *b;
     int o;
 
-    k = MAP_VIEW->f9C8->f3;
+    k = MAP_VIEW->groundCommand->slot;
     e = MAP_VIEW->f9DC[k];
     MAP_VIEW->f9D0 |= 1U << k;
-    e->state = MAP_VIEW->f9C8->f2;
+    e->state = MAP_VIEW->groundCommand->opcode;
     t = arg + 0xF;
     e->left = t;
     e->life = t;
-    e->f0 = MAP_VIEW->f9C8->f4;
-    e->x = ((int)MAP_VIEW->f9C8->f6 - 0x80) * 0x80;
-    e->y = -MAP_VIEW->f9C8->f8 / 10;
-    e->z = ((int)MAP_VIEW->f9C8->fA - 0x80) * 0x80;
+    e->f0 = MAP_VIEW->groundCommand->f4;
+    e->x = ((int)MAP_VIEW->groundCommand->f6 - 0x80) * 0x80;
+    e->y = -MAP_VIEW->groundCommand->f8 / 10;
+    e->z = ((int)MAP_VIEW->groundCommand->fA - 0x80) * 0x80;
     e->angles.vx = 0;
-    e->angles.vy = (MAP_VIEW->f9C8->fC * 4096) / 360;
+    e->angles.vy = (MAP_VIEW->groundCommand->fC * 4096) / 360;
     e->angles.vz = 0;
 
     for (i = 0; i < 2; i++) {
         b = ((Unk80112DC4_84 *)D_80112DC4)->f38[i];
-        o = MAP_VIEW->f9C8->f3 * 0x28;
+        o = MAP_VIEW->groundCommand->slot * 0x28;
         *(short *)(b + o + 0xB9A) = 0x303F;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xB99) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA1) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA8) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBA9) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBB0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
-        *(char *)(MAP_VIEW->f9C8->f3 * 0x28 + b + 0xBB1) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB99) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA1) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA8) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA9) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBB0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBB1) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
     }
 }
 
-void func_80102AA8(void)
+void startGroundMarkerMove(void)
 {
     GroundMarker *e;
     int x, z;
     int tx, tz;
     s16 dx, dz;
 
-    e = MAP_VIEW->f9DC[MAP_VIEW->f9C8->f3];
-    e->state = MAP_VIEW->f9C8->f2;
-    e->left = MAP_VIEW->f9C8->f4;
-    e->life = MAP_VIEW->f9C8->f4;
-    x = MAP_VIEW->f9C8->f6 - 0x80;
+    e = MAP_VIEW->f9DC[MAP_VIEW->groundCommand->slot];
+    e->state = MAP_VIEW->groundCommand->opcode;
+    e->left = MAP_VIEW->groundCommand->f4;
+    e->life = MAP_VIEW->groundCommand->f4;
+    x = MAP_VIEW->groundCommand->f6 - 0x80;
     tx = x * 128;
-    z = MAP_VIEW->f9C8->fA - 0x80;
+    z = MAP_VIEW->groundCommand->fA - 0x80;
     tz = z * 128;
     dx = tx - e->x;
     dz = tz - e->z;
     e->angles.vy = ratan2((s16)tx - e->x, (s16)tz - e->z);
-    e->speed = SquareRoot0(dx * dx + dz * dz) / (s16)MAP_VIEW->f9C8->f4;
+    e->speed = SquareRoot0(dx * dx + dz * dz) / (s16)MAP_VIEW->groundCommand->f4;
 }
 
-void func_80102BFC(void)
+void appendGroundSelection(void)
 {
     unsigned char *s;
 
     MAP_VIEW->selectionMask |= 1 << MAP_VIEW->selectionCount;
     s = MAP_VIEW->sel[MAP_VIEW->selectionCount];
-    s[0] = (u8)MAP_VIEW->f9C8->f4;
-    s[1] = MAP_VIEW->f9C8->f3;
+    s[0] = (u8)MAP_VIEW->groundCommand->f4;
+    s[1] = MAP_VIEW->groundCommand->slot;
     MAP_VIEW->selectionCount++;
     setMenuRamp(2, 1, 0, 0x1E);
     setDrawSelectionByte(5, s[0]);
@@ -1919,13 +1920,13 @@ _Static_assert(__builtin_offsetof(MapQuadBuffer, quad) == 0x126C, "map quad");
 _Static_assert(__builtin_offsetof(Unk80112DAC, f84) == 0x84, "map rows");
 #endif
 
-void func_80102D1C(void)
+void setGroundQuadRows(void)
 {
     int i;
     MapQuadBuffer *e;
 
-    MAP_VIEW->f8C = (s16)MAP_VIEW->f9C8->f4;
-    MAP_VIEW->f84 = MAP_VIEW->f9C8->fC;
+    MAP_VIEW->f8C = (s16)MAP_VIEW->groundCommand->f4;
+    MAP_VIEW->f84 = MAP_VIEW->groundCommand->fC;
     MAP_VIEW->f88 = 0;
     for (i = 0; i < 2; i++) {
         e = (MapQuadBuffer *)OVL2_GS->f38[i];
@@ -1948,7 +1949,7 @@ void func_80102D1C(void)
     }
 }
 
-void func_80102E78(void) {
+void startMapTargetMove(void) {
     char *q;
     int s1;
     int s0;
@@ -1963,34 +1964,34 @@ void func_80102E78(void) {
     MAP_VIEW->targetHeading = ratan2(s1, s0);
 }
 
-void func_80102F5C(void)
+void setMapTargetPosition(void)
 {
     Unk80112DAC *p = (Unk80112DAC *)D_80112DAC;
     int x;
 
-    x = p->f9C8->f6;
+    x = p->groundCommand->f6;
     p->f24 = 0;
     p->f20 = (x - 0x80) << 7;
-    x = p->f9C8->fA;
+    x = p->groundCommand->fA;
     p->f28 = (x - 0x80) << 7;
 }
 
-void func_80102F9C(void)
+void setGroundTimer(void)
 {
     Unk80112DAC *p = MAP_VIEW;
-    Unk80112DAC_9C8 *t;
+    GroundCommand *t;
     int v;
 
-    v = p->f9C8->f6;
+    v = p->groundCommand->f6;
     p->timer.vx = (v - 0x80) * 128;
-    t = p->f9C8;
+    t = p->groundCommand;
     p->timer.vy = t->f8;
     v = t->fA;
     p->timer.vz = (v - 0x80) * 128;
     p->seconds = (s16)t->f4;
 }
 
-void func_80102FF0(void)
+void stepGroundMarkerPositions(void)
 {
     GroundMarker *m;
     int i;
@@ -2008,9 +2009,9 @@ void func_80102FF0(void)
     }
 }
 
-void func_801030E0(void)
+void updateGroundMarkers(void)
 {
-    func_80102FF0();
+    stepGroundMarkerPositions();
 }
 
 typedef struct {
@@ -2021,7 +2022,7 @@ typedef struct {
 #define SPAN(m) (((m)->life - (m)->left) * 128 / (m)->life)
 #define NSPAN(m) (-(((m)->life - (m)->left) * 128) / (m)->life)
 
-void func_80103100(void)
+void drawGroundMarkers(void)
 {
     SVECTOR sv[4];
     SVECTOR sxy[4];
@@ -2110,8 +2111,8 @@ void func_80103100(void)
     }
 }
 
-void func_80103834(void) {
-    func_80103100();
+void drawGroundMarkerLayer(void) {
+    drawGroundMarkers();
 }
 
 #define MAP_N (MAP_VIEW->selectionCount)
@@ -2120,7 +2121,7 @@ void func_80103834(void) {
 #define MAP_P1 (MAP_N > 1 || (MAP_N == 1 && a != 1))
 #define MAP_P2 (MAP_N > 2 || (MAP_N == 2 && b != 1))
 
-void func_80103854(void)
+void drawGroundSelectionSprites(void)
 {
     Ovl2PrimSrc2 box; /* filled but never drawn in retail */
     int a, b, c;
@@ -2232,7 +2233,7 @@ void func_80103854(void)
 
 extern unsigned char *D_80112DC8;
 
-int func_8010417C(int cx, int cy, short corner)
+int getGroundCornerShade(int cx, int cy, short corner)
 {
     short x = cx;
     short y = cy;
@@ -2269,7 +2270,7 @@ typedef struct {
 /* Projects the quad's corners into the packet (the first only when the
    quad was split along u), looks up the four corner colours by shade level
    and blends them along the split edges. */
-void func_80104218(ShadeQuad *q, POLY_G4 *o, short su, short sv)
+void projectAndShadeGroundQuad(ShadeQuad *q, POLY_G4 *o, short su, short sv)
 {
     long p;
     long flag;
@@ -2337,7 +2338,7 @@ const short D_800CD774[4] = { 0x54, 0, 0x96, 0x100 };
    settles. */
 /* The map dispatcher passes the packet cursor and current ordering table.
    This pass reads the table through OT so it sees any change to the global. */
-int *func_801048F0(int *prim, u_long *ot)
+int *drawGroundGridAndIntro(int *prim, u_long *ot)
 {
     SVECTOR pts[4];
     long otz;
@@ -2552,7 +2553,7 @@ int *func_801048F0(int *prim, u_long *ot)
 #undef BLEND
 
 /* The timer uses the text helpers and passes the packet cursor through. */
-int *func_80105C20(int *prim, u_long *ot)
+int *drawGroundTimer(int *prim, u_long *ot)
 {
     int sp20;
     int sp1C;
@@ -2589,23 +2590,21 @@ int stepMapTarget(void)
     return 1;
 }
 
-void func_80105E18(void) {
+void groundCommandNoOp8(void) {
 }
 
-extern void (*D_80112B9C[])(short);
-
-void func_80105E20(void)
+void stepGroundViewFrame(void)
 {
-    while (MAP_VIEW->f9C8->frame == D_80112DC4[0x14]) {
-        D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
-        MAP_VIEW->f9C8++;
+    while (MAP_VIEW->groundCommand->frame == D_80112DC4[0x14]) {
+        groundCommandSteps.dispatch[MAP_VIEW->groundCommand->opcode](MAP_VIEW->groundCommand->frame);
+        MAP_VIEW->groundCommand++;
     }
     stepMapTarget();
-    func_801030E0();
+    updateGroundMarkers();
     D_80112DC4[0x14]++;
 }
 
-void func_80105F04(void)
+void allocateGroundMarkers(void)
 {
     int i;
     GroundMarker *m;
@@ -2655,7 +2654,7 @@ void func_8010606C(void)
 {
     int t;
 
-    func_80102184();
+    updateGroundViewCamera();
     t = D_80112DC4[0x14];
     if (t < 0x28) {
         D_80112DAC[0x9D9] = 1;
@@ -2775,16 +2774,16 @@ void func_801062B8(void)
         small->w = 0x38;
         small->h = 0xC;
     }
-    func_80102184();
-    func_80103834();
-    func_80103854();
+    updateGroundViewCamera();
+    drawGroundMarkerLayer();
+    drawGroundSelectionSprites();
 }
 
 void func_8010655C(void) {
     func_800F7524(1, *(short *)((int *)D_800BCE60 + 0xE3));
-    func_80102184();
-    func_80103834();
-    func_80103854();
+    updateGroundViewCamera();
+    drawGroundMarkerLayer();
+    drawGroundSelectionSprites();
     D_80112DC4[0x53] = 0xB4;
     *(unsigned char *)(D_80112DAC + 0x9D5) += 1;
 }
@@ -2793,10 +2792,10 @@ int func_801065C8(void)
 {
     int v;
 
-    func_80102184();
-    func_80105E20();
-    func_80103834();
-    func_80103854();
+    updateGroundViewCamera();
+    stepGroundViewFrame();
+    drawGroundMarkerLayer();
+    drawGroundSelectionSprites();
     if (func_8002B59C() == 0) {
         v = *(int *)((char *)D_80112DC4 + 0x14C);
         if (v >= 0) {
@@ -2825,16 +2824,16 @@ void func_8010673C(void)
 
     p = D_80112DAC;
     p[0x9D5] = p[0x9D5] + 1;
-    func_80102184();
-    func_80103834();
-    func_80103854();
+    updateGroundViewCamera();
+    drawGroundMarkerLayer();
+    drawGroundSelectionSprites();
 }
 
 void func_80106780(void)
 {
-    func_80102184();
-    func_80103834();
-    func_80103854();
+    updateGroundViewCamera();
+    drawGroundMarkerLayer();
+    drawGroundSelectionSprites();
 }
 
 /* PROTO: early zero, final void call has no result. */
@@ -2847,10 +2846,10 @@ int func_801067B0(void)
         ((Unk80112DC4_84 *)D_80112DC4)->f84 += 1;
         return 0;
     }
-    func_801020C0(t);
-    func_80105F04();
+    allocateGroundView(t);
+    allocateGroundMarkers();
     func_80105F78();
-    func_801020F4();
+    resetGroundViewMotion();
     func_800F7514(mapTracks);
     if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 1) {
         func_8002CC44(2, 0, 0);
@@ -2860,13 +2859,13 @@ int func_801067B0(void)
         func_8002CC44(2, 0, 0);
     }
     func_800ECEC8((int *)OVL2_GS->groundBundle[3]);
-    MAP_VIEW->f9C8 = OVL2_GS->viewCommands;
-    while (MAP_VIEW->f9C8->frame == -1) {
-        D_80112B9C[MAP_VIEW->f9C8->f2](MAP_VIEW->f9C8->frame);
-        MAP_VIEW->f9C8++;
+    MAP_VIEW->groundCommand = OVL2_GS->viewCommands;
+    while (MAP_VIEW->groundCommand->frame == -1) {
+        groundCommandSteps.dispatch[MAP_VIEW->groundCommand->opcode](MAP_VIEW->groundCommand->frame);
+        MAP_VIEW->groundCommand++;
     }
     MAP_VIEW->selectionCount = 0;
-    func_80102564();
+    initGroundShadeColors();
     ((Unk80112DC4_84 *)D_80112DC4)->f86 += 1;
     D_80112DAC[0x9D4] = 0;
     D_80112DAC[0x9D5] = 0;
@@ -2897,8 +2896,8 @@ void updateMapScreen(void)
 
     steps[MAP_VIEW->f9D4][MAP_VIEW->f9D5]();
     if (MAP_VIEW->hide == 0)
-        OVL2_GS->f274 = (int)func_801048F0((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
-    OVL2_GS->f274 = (int)func_80105C20((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
+        OVL2_GS->f274 = (int)drawGroundGridAndIntro((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
+    OVL2_GS->f274 = (int)drawGroundTimer((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
     {
         RECT full = { 0, 0, 0x140, 0x1E0 };
         int *d;
@@ -3058,7 +3057,7 @@ void func_801071B8(void) {
 
     p[1] = p[1] + 1;
     setMenuRamp(0xF, 1, 0, 0x14);
-    func_800FF19C(3);
+    setMenuTrailState(3);
 }
 
 void func_80107200(void)

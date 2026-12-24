@@ -692,7 +692,7 @@ void func_800CE290(void)
     s32 r;
     s32 s;
 
-    r = D_800DD914[D_800DD9D0->fE0]();
+    r = menuDiscCheckSteps[D_800DD9D0->fE0]();
     if (r & 1) {
         D_800DD9D0->fE0++;
     }
@@ -1424,7 +1424,7 @@ void func_800CFA34(void)
     pushMenuHistoryCode(0x14);
 }
 
-void func_800CFA94(void)
+void updateScreenPositionPrompt(void)
 {
     int fl;
 
@@ -1446,7 +1446,7 @@ void func_800CFA94(void)
     func_800DBB30();
 }
 
-void func_800CFB2C(void)
+void beginAccountSavePrompt(void)
 {
     UnkLocal *v1;
 
@@ -1463,7 +1463,7 @@ void func_800CFB2C(void)
     *(u8 *)((char *)D_800DD9D0 + 0xD1) = 1;
 }
 
-void func_800CFBD0(void)
+void updateAccountSavePrompt(void)
 {
     int v1;
     int v0;
@@ -1491,7 +1491,7 @@ void func_800CFBD0(void)
     playGameSample(a0);
 }
 
-void func_800CFC38(void)
+void beginSkipSavePrompt(void)
 {
     setMenuScriptCondition(2, 2);
     setMenuScriptCondition(1, 0x17);
@@ -1500,7 +1500,7 @@ void func_800CFC38(void)
     setMenuScriptCondition(4, 0x16);
 }
 
-void func_800CFC94(void) {
+void updateSkipSavePrompt(void) {
     s32 flags = *(s32 *)((char *)D_800BCE60 + 0x12C);
 
     if (flags & 0x10) {
@@ -1518,13 +1518,13 @@ void func_800CFC94(void) {
     }
 }
 
-void func_800CFD28(void)
+void beginAccountCardScanWait(void)
 {
     D_800DD9D0->pageStep++;
     setMenuScriptCondition(1, 0x1A);
 }
 
-void func_800CFD60(void)
+void waitForAccountCardStatuses(void)
 {
     s32 a;
     s32 b;
@@ -1538,7 +1538,7 @@ void func_800CFD60(void)
     }
 }
 
-void func_800CFDCC(void)
+void checkForAccountCards(void)
 {
     int a;
     int b;
@@ -1565,7 +1565,7 @@ void func_800CFDCC(void)
     }
 }
 
-void func_800CFEA4(void)
+void updateNoCardPrompt(void)
 {
     int r1;
     int r2;
@@ -1595,7 +1595,7 @@ void func_800CFEA4(void)
     }
 }
 
-void func_800CFF90(void)
+void beginAccountPortSelection(void)
 {
     s32 a;
     s32 b;
@@ -1618,7 +1618,7 @@ void func_800CFF90(void)
     D_800DD9D0->fD1 = 0;
 }
 
-void func_800D0074(void)
+void selectAccountCardPort(void)
 {
     int old;
     s32 a, b;
@@ -1674,7 +1674,7 @@ void func_800D0074(void)
     }
 }
 
-void func_800D02DC(void)
+void checkAccountCardError(void)
 {
     Unk800DD9D0 **pp = &D_800DD9D0;
     u16 t;
@@ -1696,7 +1696,7 @@ void func_800D02DC(void)
     }
 }
 
-void func_800D0384(void)
+void updateAccountCardErrorPrompt(void)
 {
     int r;
     int flags;
@@ -1724,7 +1724,7 @@ void func_800D0384(void)
     }
 }
 
-void func_800D0460(void)
+void checkAccountCardFormat(void)
 {
     if (getCardPortStatus(D_800DD9D0->cardPort) == 3) {
         *(u16 *)((char *)D_800DD9D0 + 0x4E) = *(u16 *)((char *)D_800DD9D0 + 0x4E) + 1;
@@ -1742,7 +1742,7 @@ void func_800D0460(void)
     }
 }
 
-void func_800D0548(void)
+void updateAccountCardFormatPrompt(void)
 {
     int r;
     int w;
@@ -1766,7 +1766,7 @@ void func_800D0548(void)
     }
 }
 
-void func_800D061C(void)
+void stepAccountCardFormat(void)
 {
     if (func_800D5E74(D_800DD9D0->cardPort)) {
         D_800DD9D0->page = 14;
@@ -1774,7 +1774,7 @@ void func_800D061C(void)
     }
 }
 
-void func_800D0668(void) {
+void checkAccountFileCreationNeeded(void) {
     if (getCardPortStatus(D_800DD9D0->cardPort) == 4) {
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
     } else {
@@ -1783,7 +1783,7 @@ void func_800D0668(void) {
     }
 }
 
-void func_800D06D4(void)
+void checkAccountFileSpace(void)
 {
     s32 r;
     char *p;
@@ -1806,7 +1806,7 @@ void func_800D06D4(void)
     }
 }
 
-void func_800D076C(void) {
+void updateInsufficientCardSpacePrompt(void) {
     int r;
 
     r = getCardPortStatus(D_800DD9D0->cardPort);
@@ -1830,7 +1830,7 @@ void func_800D076C(void) {
     }
 }
 
-void func_800D0848(void)
+void stepAccountFileCreation(void)
 {
     s32 r;
 
@@ -2304,15 +2304,15 @@ Ovl1Handler difficultySteps[] = {func_800CEC70, updateDifficultyMenu};
 Ovl1Handler D_800DD4DC[] = {func_800CEECC, func_800CEF44};
 Ovl1Handler D_800DD4E4[] = {func_800CF004, func_800CF06C};
 Ovl1Handler D_800DD4EC[] = {func_800CF750, func_800CF7B4};
-Ovl1Handler D_800DD4F4[] = {func_800CFA34, func_800CFA94};
-Ovl1Handler D_800DD4FC[] = {func_800CFB2C, func_800CFBD0};
-Ovl1Handler D_800DD504[] = {func_800CFC38, func_800CFC94};
-Ovl1Handler D_800DD50C[] = {func_800CFD28, func_800CFD60};
-Ovl1Handler D_800DD514[] = {func_800CFDCC, func_800CFEA4};
-Ovl1Handler D_800DD51C[] = {func_800CFF90, func_800D0074};
-Ovl1Handler D_800DD524[] = {func_800D02DC, func_800D0384};
-Ovl1Handler D_800DD52C[] = {func_800D0460, func_800D0548, func_800D061C};
-Ovl1Handler D_800DD538[] = {func_800D0668, func_800D06D4, func_800D076C, func_800D0848, func_800D08DC, func_800D0978, func_800D0A10};
+Ovl1Handler D_800DD4F4[] = {func_800CFA34, updateScreenPositionPrompt};
+Ovl1Handler D_800DD4FC[] = {beginAccountSavePrompt, updateAccountSavePrompt};
+Ovl1Handler D_800DD504[] = {beginSkipSavePrompt, updateSkipSavePrompt};
+Ovl1Handler D_800DD50C[] = {beginAccountCardScanWait, waitForAccountCardStatuses};
+Ovl1Handler D_800DD514[] = {checkForAccountCards, updateNoCardPrompt};
+Ovl1Handler D_800DD51C[] = {beginAccountPortSelection, selectAccountCardPort};
+Ovl1Handler D_800DD524[] = {checkAccountCardError, updateAccountCardErrorPrompt};
+Ovl1Handler D_800DD52C[] = {checkAccountCardFormat, updateAccountCardFormatPrompt, stepAccountCardFormat};
+Ovl1Handler D_800DD538[] = {checkAccountFileCreationNeeded, checkAccountFileSpace, updateInsufficientCardSpacePrompt, stepAccountFileCreation, func_800D08DC, func_800D0978, func_800D0A10};
 Ovl1Handler D_800DD554[] = {func_800D0AEC, func_800D0B0C, func_800D0BFC, func_800D0CEC};
 Ovl1Handler D_800DD564[] = {beginAccountSlotSelection, selectAccountWriteSlot};
 Ovl1Handler D_800DD56C[] = {beginAccountOverwritePrompt, updateAccountOverwritePrompt};

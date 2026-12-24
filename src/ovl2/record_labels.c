@@ -53,3 +53,12 @@ const char *recordGroupNames[6] = {
     recordGroupText0, recordGroupText1, recordGroupText2,
     recordGroupText3, recordGroupText4, recordGroupText5,
 };
+
+/* Same indices as the save screen. The record screen computes its group
+ * independently in selectMenuStageGroup. */
+u8 recordMissionFactions[61] = {
+    1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3,
+    3, 5, 2, 2, 2, 2, 1, 2, 2, 3, 3, 5, 5,
+};

@@ -2,20 +2,20 @@
 "measures": {
 "total_code": 977920,
 "matched_code": 909728,
-"total_data": 1230073,
-"matched_data": 475845,
+"total_data": 1230070,
+"matched_data": 476078,
 "total_functions": 3049,
 "matched_functions": 2820,
 "complete_code": 306384,
-"complete_data": 147864,
+"complete_data": 148097,
 "total_units": 730,
-"complete_units": 472,
+"complete_units": 478,
 "fuzzy_match_percent": 93.02683246073299,
 "matched_code_percent": 93.02683246073299,
-"matched_data_percent": 38.684289468999,
+"matched_data_percent": 38.703325826985456,
 "matched_functions_percent": 92.48934076746474,
 "complete_code_percent": 31.330170157068064,
-"complete_data_percent": 12.020749988008841
+"complete_data_percent": 12.039721316673035
 },
 "units": [
 {
@@ -39049,7 +39049,7 @@
 }
 },
 {
-"name": "func_800CFA94",
+"name": "updateScreenPositionPrompt",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39057,7 +39057,7 @@
 }
 },
 {
-"name": "func_800CFB2C",
+"name": "beginAccountSavePrompt",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39065,7 +39065,7 @@
 }
 },
 {
-"name": "func_800CFBD0",
+"name": "updateAccountSavePrompt",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39073,7 +39073,7 @@
 }
 },
 {
-"name": "func_800CFC38",
+"name": "beginSkipSavePrompt",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39081,7 +39081,7 @@
 }
 },
 {
-"name": "func_800CFC94",
+"name": "updateSkipSavePrompt",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39089,7 +39089,7 @@
 }
 },
 {
-"name": "func_800CFD28",
+"name": "beginAccountCardScanWait",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39097,7 +39097,7 @@
 }
 },
 {
-"name": "func_800CFD60",
+"name": "waitForAccountCardStatuses",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39105,7 +39105,7 @@
 }
 },
 {
-"name": "func_800CFDCC",
+"name": "checkForAccountCards",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39113,7 +39113,7 @@
 }
 },
 {
-"name": "func_800CFEA4",
+"name": "updateNoCardPrompt",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39121,7 +39121,7 @@
 }
 },
 {
-"name": "func_800CFF90",
+"name": "beginAccountPortSelection",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39129,7 +39129,7 @@
 }
 },
 {
-"name": "func_800D0074",
+"name": "selectAccountCardPort",
 "size": 616,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39137,7 +39137,7 @@
 }
 },
 {
-"name": "func_800D02DC",
+"name": "checkAccountCardError",
 "size": 168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39145,7 +39145,7 @@
 }
 },
 {
-"name": "func_800D0384",
+"name": "updateAccountCardErrorPrompt",
 "size": 220,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39153,7 +39153,7 @@
 }
 },
 {
-"name": "func_800D0460",
+"name": "checkAccountCardFormat",
 "size": 232,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39161,7 +39161,7 @@
 }
 },
 {
-"name": "func_800D0548",
+"name": "updateAccountCardFormatPrompt",
 "size": 212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39169,7 +39169,7 @@
 }
 },
 {
-"name": "func_800D061C",
+"name": "stepAccountCardFormat",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39177,7 +39177,7 @@
 }
 },
 {
-"name": "func_800D0668",
+"name": "checkAccountFileCreationNeeded",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39185,7 +39185,7 @@
 }
 },
 {
-"name": "func_800D06D4",
+"name": "checkAccountFileSpace",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39193,7 +39193,7 @@
 }
 },
 {
-"name": "func_800D076C",
+"name": "updateInsufficientCardSpacePrompt",
 "size": 220,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -39201,7 +39201,7 @@
 }
 },
 {
-"name": "func_800D0848",
+"name": "stepAccountFileCreation",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47059,7 +47059,7 @@
 ],
 "functions": [
 {
-"name": "func_800FE1E8",
+"name": "updateRecordDiscPrompt",
 "size": 604,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47075,7 +47075,7 @@
 }
 },
 {
-"name": "func_800FE564",
+"name": "advanceRecordViewerStep",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47083,7 +47083,7 @@
 }
 },
 {
-"name": "func_800FE584",
+"name": "updateRecordViewer",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47091,7 +47091,7 @@
 }
 },
 {
-"name": "func_800FE668",
+"name": "getStageEntryIndexInGroup",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47099,7 +47099,7 @@
 }
 },
 {
-"name": "func_800FE6E0",
+"name": "getStageEntryGroup",
 "size": 132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47107,7 +47107,7 @@
 }
 },
 {
-"name": "func_800FE764",
+"name": "countStageEntries",
 "size": 256,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47115,7 +47115,7 @@
 }
 },
 {
-"name": "func_800FE864",
+"name": "getStageEntryResourceIndex",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47123,7 +47123,7 @@
 }
 },
 {
-"name": "func_800FE8D8",
+"name": "getStageEntryId",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47139,7 +47139,7 @@
 }
 },
 {
-"name": "func_800FE9C0",
+"name": "countStageOptions",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47155,7 +47155,7 @@
 }
 },
 {
-"name": "func_800FEBB8",
+"name": "getStageOptionId",
 "size": 204,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47187,7 +47187,7 @@
 }
 },
 {
-"name": "func_800FEEE0",
+"name": "getDiscCheckResult",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47195,7 +47195,7 @@
 }
 },
 {
-"name": "func_800FEEF8",
+"name": "setDiscCheckStage",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47203,7 +47203,7 @@
 }
 },
 {
-"name": "func_800FEF08",
+"name": "resetDiscCheck",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47211,7 +47211,7 @@
 }
 },
 {
-"name": "func_800FEF24",
+"name": "checkRecordStageDisc",
 "size": 372,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47219,7 +47219,7 @@
 }
 },
 {
-"name": "func_800FF098",
+"name": "waitForDiscCheckStop",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47227,7 +47227,7 @@
 }
 },
 {
-"name": "func_800FF0BC",
+"name": "retryDiscCheckWhenBusy",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47235,7 +47235,7 @@
 }
 },
 {
-"name": "func_800FF100",
+"name": "linkMenuEffectOrderingTable",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47243,7 +47243,7 @@
 }
 },
 {
-"name": "func_800FF19C",
+"name": "setMenuTrailState",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47251,7 +47251,7 @@
 }
 },
 {
-"name": "func_800FF2BC",
+"name": "startMenuTrail",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47259,7 +47259,7 @@
 }
 },
 {
-"name": "func_800FF2F0",
+"name": "retractMenuTrailAndStopVoices",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47411,7 +47411,7 @@
 }
 },
 {
-"name": "func_80101AD4",
+"name": "advanceAndDrawMenuTrails",
 "size": 888,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47419,7 +47419,7 @@
 }
 },
 {
-"name": "func_80101E4C",
+"name": "runMenuTrailFrame",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47427,7 +47427,7 @@
 }
 },
 {
-"name": "func_80101EE4",
+"name": "initMenuEffects",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47435,7 +47435,7 @@
 }
 },
 {
-"name": "func_80101FEC",
+"name": "drawMenuEffects",
 "size": 212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47443,7 +47443,7 @@
 }
 },
 {
-"name": "func_801020C0",
+"name": "allocateGroundView",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47451,7 +47451,7 @@
 }
 },
 {
-"name": "func_801020F4",
+"name": "resetGroundViewMotion",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47459,7 +47459,7 @@
 }
 },
 {
-"name": "func_80102120",
+"name": "halveGroundMatrixRowsXZ",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47467,7 +47467,7 @@
 }
 },
 {
-"name": "func_80102184",
+"name": "updateGroundViewCamera",
 "size": 992,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47475,7 +47475,7 @@
 }
 },
 {
-"name": "func_80102564",
+"name": "initGroundShadeColors",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47483,7 +47483,7 @@
 }
 },
 {
-"name": "func_80102650",
+"name": "groundCommandNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47491,7 +47491,7 @@
 }
 },
 {
-"name": "func_80102658",
+"name": "placeGroundMarker",
 "size": 1104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47499,7 +47499,7 @@
 }
 },
 {
-"name": "func_80102AA8",
+"name": "startGroundMarkerMove",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47507,7 +47507,7 @@
 }
 },
 {
-"name": "func_80102BFC",
+"name": "appendGroundSelection",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47515,7 +47515,7 @@
 }
 },
 {
-"name": "func_80102D1C",
+"name": "setGroundQuadRows",
 "size": 348,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47523,7 +47523,7 @@
 }
 },
 {
-"name": "func_80102E78",
+"name": "startMapTargetMove",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47531,7 +47531,7 @@
 }
 },
 {
-"name": "func_80102F5C",
+"name": "setMapTargetPosition",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47539,7 +47539,7 @@
 }
 },
 {
-"name": "func_80102F9C",
+"name": "setGroundTimer",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47547,7 +47547,7 @@
 }
 },
 {
-"name": "func_80102FF0",
+"name": "stepGroundMarkerPositions",
 "size": 240,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47555,7 +47555,7 @@
 }
 },
 {
-"name": "func_801030E0",
+"name": "updateGroundMarkers",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47563,7 +47563,7 @@
 }
 },
 {
-"name": "func_80103100",
+"name": "drawGroundMarkers",
 "size": 1844,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47571,7 +47571,7 @@
 }
 },
 {
-"name": "func_80103834",
+"name": "drawGroundMarkerLayer",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47579,7 +47579,7 @@
 }
 },
 {
-"name": "func_80103854",
+"name": "drawGroundSelectionSprites",
 "size": 2344,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47587,7 +47587,7 @@
 }
 },
 {
-"name": "func_8010417C",
+"name": "getGroundCornerShade",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47595,7 +47595,7 @@
 }
 },
 {
-"name": "func_80104218",
+"name": "projectAndShadeGroundQuad",
 "size": 1752,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47603,7 +47603,7 @@
 }
 },
 {
-"name": "func_801048F0",
+"name": "drawGroundGridAndIntro",
 "size": 4912,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47611,7 +47611,7 @@
 }
 },
 {
-"name": "func_80105C20",
+"name": "drawGroundTimer",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47627,7 +47627,7 @@
 }
 },
 {
-"name": "func_80105E18",
+"name": "groundCommandNoOp8",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47635,7 +47635,7 @@
 }
 },
 {
-"name": "func_80105E20",
+"name": "stepGroundViewFrame",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47643,7 +47643,7 @@
 }
 },
 {
-"name": "func_80105F04",
+"name": "allocateGroundMarkers",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -47906,6 +47906,43 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/game_800FE1E8.c"
+}
+},
+{
+"name": "ovl2/ground_commands",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 40,
+"matched_data": 40,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 40,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 40,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/ground_commands.c"
 }
 },
 {
@@ -48281,6 +48318,191 @@
 "ovl2"
 ],
 "source_path": "src/ovl2/menu_media_state.c"
+}
+},
+{
+"name": "ovl2/menu_mode3_steps",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 32,
+"matched_data": 32,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 32,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 32,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_mode3_steps.c"
+}
+},
+{
+"name": "ovl2/menu_mode4_steps",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 4,
+"matched_data": 4,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 4,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 4,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_mode4_steps.c"
+}
+},
+{
+"name": "ovl2/menu_mode6_steps",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 16,
+"matched_data": 16,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 16,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 16,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_mode6_steps.c"
+}
+},
+{
+"name": "ovl2/menu_mode_banks",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 44,
+"matched_data": 44,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 44,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 44,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_mode_banks.c"
+}
+},
+{
+"name": "ovl2/menu_modes",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 36,
+"matched_data": 36,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 36,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 36,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_modes.c"
 }
 },
 {
@@ -48919,15 +49141,15 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 288,
-"matched_data": 288,
+"total_data": 349,
+"matched_data": 349,
 "matched_data_percent": 100.0,
 "total_functions": 0,
 "matched_functions": 0,
 "matched_functions_percent": 100.0,
 "complete_code": 0,
 "complete_code_percent": 100.0,
-"complete_data": 288,
+"complete_data": 349,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
@@ -48935,7 +49157,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 288,
+"size": 349,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -49431,191 +49653,6 @@
 }
 },
 {
-"name": "ovl2/data/3E4E0.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 64,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 64,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
-"name": "ovl2/data/3EC98.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 36,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 36,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
-"name": "ovl2/data/3ECD0.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 32,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 32,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
-"name": "ovl2/data/3ECF8.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 16,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 16,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
-"name": "ovl2/data/3ED18.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 44,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 44,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
 "name": "ovl2/data/3FBC8.data",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -49659,7 +49696,7 @@
 "total_code": 0,
 "matched_code": 0,
 "matched_code_percent": 100.0,
-"total_data": 28,
+"total_data": 24,
 "matched_data": 0,
 "matched_data_percent": 0.0,
 "total_functions": 0,
@@ -49675,7 +49712,7 @@
 "sections": [
 {
 "name": ".data",
-"size": 28,
+"size": 24,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -49750,43 +49787,6 @@
 {
 "name": ".data",
 "size": 12,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
-"name": "ovl2/data/46BB4.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 40,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 40,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -51224,20 +51224,20 @@
 "measures": {
 "total_code": 245736,
 "matched_code": 244320,
-"total_data": 44644,
-"matched_data": 19460,
+"total_data": 44641,
+"matched_data": 19693,
 "total_functions": 645,
 "matched_functions": 643,
 "complete_code": 107204,
-"complete_data": 18520,
+"complete_data": 18753,
 "total_units": 70,
-"complete_units": 52,
+"complete_units": 58,
 "fuzzy_match_percent": 99.42377185272,
 "matched_code_percent": 99.42377185272,
-"matched_data_percent": 43.589284114326674,
+"matched_data_percent": 44.114155148854195,
 "matched_functions_percent": 99.68992248062015,
 "complete_code_percent": 43.6256795911059,
-"complete_data_percent": 41.48373801630678
+"complete_data_percent": 42.008467552250174
 }
 },
 {

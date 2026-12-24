@@ -1606,20 +1606,18 @@ void pushMenuHistoryCode(int c)
 
 int getMenuDiscCheckResult(void)
 {
-    return *(s32 *)D_800DD910;
+    return menuDiscCheck->result;
 }
 
 void setMenuDiscCheckStage(s32 arg0)
 {
-    D_800DD910->f8 = arg0;
+    menuDiscCheck->stage = arg0;
 }
 
 int resetMenuDiscCheck(void)
 {
-    int *p = (int *)D_800DD910;
-
-    p[1] = 0;
-    p[0] = 0;
+    menuDiscCheck->retry = 0;
+    menuDiscCheck->result = 0;
     return 1;
 }
 
@@ -1629,46 +1627,46 @@ s32 checkMenuStageDisc(void)
     s32 c;
 
     if (r == 0) {
-        D_800DD910->f0 = 1;
+        menuDiscCheck->result = 1;
         return 0;
     }
-    c = D_800DD8D4[D_800DD910->f8];
+    c = menuStageDiscMask[menuDiscCheck->stage];
     if (c == 3 || r == 3) {
-        D_800DD910->f0 = 0;
+        menuDiscCheck->result = 0;
         return 2;
     }
     if (r == 4 || r == -1) {
         if (c == 1) {
-            D_800DD910->f0 = D_800DD910->f4 == 0 ? 2 : 4;
+            menuDiscCheck->result = menuDiscCheck->retry == 0 ? 2 : 4;
         }
-        if (D_800DD8D4[D_800DD910->f8] == 2) {
-            D_800DD910->f0 = D_800DD910->f4 == 0 ? 3 : 5;
+        if (menuStageDiscMask[menuDiscCheck->stage] == 2) {
+            menuDiscCheck->result = menuDiscCheck->retry == 0 ? 3 : 5;
         }
         func_8002B428();
         return 1;
     }
     if (r == 1) {
         if (c == 1) {
-            D_800DD910->f0 = 6;
+            menuDiscCheck->result = 6;
             return 2;
         }
-        if (D_800DD910->f4 == 0) {
-            D_800DD910->f0 = 3;
+        if (menuDiscCheck->retry == 0) {
+            menuDiscCheck->result = 3;
         } else {
-            D_800DD910->f0 = 5;
+            menuDiscCheck->result = 5;
         }
         func_8002B428();
         return 1;
     }
     if (r == 2) {
         if (c == 2) {
-            D_800DD910->f0 = 6;
+            menuDiscCheck->result = 6;
             return 2;
         }
-        if (D_800DD910->f4 == 0) {
-            D_800DD910->f0 = 2;
+        if (menuDiscCheck->retry == 0) {
+            menuDiscCheck->result = 2;
         } else {
-            D_800DD910->f0 = 4;
+            menuDiscCheck->result = 4;
         }
         func_8002B428();
         return 1;
@@ -1688,8 +1686,8 @@ int resumeMenuDiscCheck(void)
     a = func_8002B528();
     if (a != 1)
         return 0;
-    D_800DD910->f0 = a;
-    D_800DD910->f4 = a;
+    menuDiscCheck->result = a;
+    menuDiscCheck->retry = a;
     return 4;
 }
 
@@ -1873,7 +1871,7 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
     ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
+    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0) {
         return command;
     }
     ((RectWords *)&p->x0)->xy = ((D_800DD9D8->x + o->f4) & 0xFFFF) | ((D_800DD9D8->y + o->f6) << 16);
@@ -1899,7 +1897,7 @@ void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
     }
     p = (SPRT *)D_800DD9DC->f4;
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
-    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
+    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0) {
         return command;
     }
     ((RectWords *)&p->x0)->xy = ((r->x + o->f4) & 0xFFFF) | ((r->y + o->f6) << 16);
@@ -1965,7 +1963,7 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
         abr = r->abr;
     ((RectWords *)D_800DD9D8)->xy = (u16)r->x | ((u32)r->y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->width | ((u32)r->height << 16);
-    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0)
+    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0)
         return command;
     scale = r->depth == 0 ? 4 : 2;
     if (r->width < 0)
@@ -2048,7 +2046,7 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     D_800DD9DC->f4 = (DR_MODE *)(p + 1);
     ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
     ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
-    if (D_800DD924[D_800DD9DC->f2C->fA]() == 0) {
+    if (menuDrawFilters[D_800DD9DC->f2C->fA]() == 0) {
         return command;
     }
     p->x0 = D_800DD9D8->x + o->f4;
