@@ -2139,6 +2139,7 @@ initSmallRadarPackets = 0x8003C250; // type:func
 linkRadarPackets = 0x8003C690; // type:func
 linkRadarMapPackets = 0x8003CB90; // type:func
 projectObjectRadarBlips = 0x8003DA08; // type:func
+drawSpecialRadarPoint = 0x8003E274; // type:func
 initTargetHudPackets = 0x8003ECBC; // type:func
 drawBoxMarker = 0x8003FA80; // type:func
 drawTargetIcon = 0x80040740; // type:func
