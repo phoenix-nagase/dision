@@ -138,16 +138,16 @@ typedef struct {
 
 /* The header acquireStreamChunk hands expandMovieFrameVlc with a frame's data. */
 typedef struct {
-    u8 f0;
+    u8 sectorState;
     u8 sectorIndex;
-    u8 f2;
+    u8 sectorCount;
     char pad3[3];
-    u16 f6;
-    s16 f8, fA;
-    u8 fC, fD, fE, fF;
+    u16 chunkKey;
+    s16 widthOrFrameCount, frameHeight;
+    u8 fC, fD, fE, imageBlockIndex;
     u8 f10, f11, f12, f13;
-    u16 f14, f16, f18[4];
-} Unk8002B9EC;
+    u16 entryStartTick, entryEndTick, entryParams[4];
+} StreamSectorHeader;
 
 /* Two-block save header, up to three icon frames and the game preview. */
 typedef struct {
@@ -421,7 +421,7 @@ typedef struct {
     s32 *stageTables[11];
     char pad44[0x18];
     u32 secondaryEnd;
-    s32 f60;
+    s32 streamReadSlot;
     char pad64[0xC];
     s32 pendingState, pendingArgument;
 } DisplayScene;
@@ -430,7 +430,7 @@ _Static_assert(__builtin_offsetof(GameDisplayState, secondaryRecordCount) == 0x1
 _Static_assert(__builtin_offsetof(DisplayScene, secondary.records) == 8, "secondary records");
 _Static_assert(__builtin_offsetof(DisplayScene, secondaryEnd) == 0x5C, "secondary end");
 _Static_assert(__builtin_offsetof(DisplayScene, stageTables) == 0x18, "stage tables");
-_Static_assert(__builtin_offsetof(DisplayScene, f60) == 0x60, "stream request slot");
+_Static_assert(__builtin_offsetof(DisplayScene, streamReadSlot) == 0x60, "stream request slot");
 #endif
 
 typedef struct {

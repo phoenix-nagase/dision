@@ -25,7 +25,7 @@ extern void (**D_80194628)(void);
 extern volatile unsigned short *D_8019462C;
 extern volatile unsigned short *D_80194630;
 extern volatile unsigned int *D_80194634;
-extern int D_80194638;
+extern int interruptTimeoutCount;
 /* "unexpected interrupt(%04x)\n" and "intr timeout(%04x:%04x)\n". */
 extern char D_8012326C[];
 extern char D_80123288[];

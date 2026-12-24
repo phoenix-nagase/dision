@@ -21,19 +21,19 @@ int isoReadSectors(int sectors, int start, u_long *dest);   /* cd_read */
 int strncmp(signed char *a, signed char *b, int n);
 
 /* CdSearchFile and isoLoadPathTable strings precede the directory literals. */
-const char D_80122FE8[] = "%s: path level (%d) error\n";
-const char D_80123004[] = "%s: dir was not found\n";
-const char D_8012301C[] = "CdSearchFile: disc error\n";
-const char D_80123038[] = "CdSearchFile: searching %s...\n";
-const char D_80123058[] = "%s:  found\n";
-const char D_80123064[] = "%s: not found\n";
-const char D_80123074[] = "CD_newmedia: Read error in cd_read(PVD)\n";
-const char D_801230A0[] = "CD001";
-const char D_801230A8[] = "CD_newmedia: Disc format error in cd_read(PVD)\n";
-const char D_801230D8[] = "CD_newmedia: Read error (PT:%08x)\n";
-const char D_801230FC[] = "CD_newmedia: sarching dir..\n";
-const char D_8012311C[] = "\t%08x,%04x,%04x,%s\n";
-const char D_80123130[] = "CD_newmedia: %d dir entries found\n";
+const char cdPathLevelError[] = "%s: path level (%d) error\n";
+const char cdDirectoryMissing[] = "%s: dir was not found\n";
+const char cdSearchDiscError[] = "CdSearchFile: disc error\n";
+const char cdSearchTrace[] = "CdSearchFile: searching %s...\n";
+const char cdSearchFound[] = "%s:  found\n";
+const char cdSearchNotFound[] = "%s: not found\n";
+const char cdDescriptorReadError[] = "CD_newmedia: Read error in cd_read(PVD)\n";
+const char cdVolumeSignature[] = "CD001";
+const char cdDescriptorFormatError[] = "CD_newmedia: Disc format error in cd_read(PVD)\n";
+const char cdPathTableReadError[] = "CD_newmedia: Read error (PT:%08x)\n";
+const char cdDirectorySearchTrace[] = "CD_newmedia: sarching dir..\n";
+const char cdDirectoryEntryFormat[] = "\t%08x,%04x,%04x,%s\n";
+const char cdDirectoryCountFormat[] = "CD_newmedia: %d dir entries found\n";
 
 INCLUDE_ASM("asm/jpn1/main/nonmatchings/libcd_iso9660", CdSearchFile);
 

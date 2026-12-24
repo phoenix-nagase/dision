@@ -19,7 +19,7 @@ extern volatile unsigned int *D_80193030;
 extern int D_80193050;
 extern volatile int D_80193054;
 extern int D_80193060;
-extern char D_80122AE8[];
+extern char gpuTimeoutFormat[];
 extern int printf(const char *fmt, ...);
 extern int SetIntrMask(int mask);
 
@@ -33,7 +33,7 @@ int func_80128308(void)
         }
     }
     *D_80193030;
-    printf(D_80122AE8, (D_80193050 - D_80193054) & 0x3F, *D_80193030, *D_8019303C, *D_80193034);
+    printf(gpuTimeoutFormat, (D_80193050 - D_80193054) & 0x3F, *D_80193030, *D_8019303C, *D_80193034);
     old = SetIntrMask(0);
     D_80193054 = 0;
     D_80193060 = old;

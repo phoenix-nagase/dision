@@ -10,8 +10,8 @@
 extern int D_800B61C8;
 extern volatile int D_800B6584[];
 extern int D_800B6590;
-extern char D_8002502C[];
-extern char D_80025044[];
+extern char cdReadShellOpen[];
+extern char cdReadRetry[];
 extern int puts(const char *);
 extern void func_800A55CC(unsigned char a, unsigned char *b);
 extern void func_800A5840();
@@ -28,7 +28,7 @@ int func_800A5910(int arg)
     }
     if (CdStatus() & 0x10) {
         if ((VSync(-1) & 0x3F) == 0) {
-            puts(D_8002502C);
+            puts(cdReadShellOpen);
         }
         CdControlF(1, 0);
         D_800B6584[7] = VSync(-1);
@@ -36,7 +36,7 @@ int func_800A5910(int arg)
         return D_800B6584[5];
     }
     if (arg) {
-        puts(D_80025044);
+        puts(cdReadRetry);
         CdControl(9, 0, 0);
         if (CdControl(2, (u_char *)CdLastPos(), 0) == 0) goto fail;
     }

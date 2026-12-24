@@ -212,7 +212,7 @@ extern u_long *ovl3PageSources[10];
 int consumeCreditsChunk(struct MovieStreamState *s)
 {
     u_int *data;
-    Unk8002B9EC *chunk;
+    StreamSectorHeader *chunk;
     u8 lo;
     u8 hi;
     s32 n;
@@ -224,13 +224,13 @@ int consumeCreditsChunk(struct MovieStreamState *s)
     if (acquireStreamChunk(&data, &chunk) != 0) {
         return 0;
     }
-    if (chunk->f6 == 0) {
+    if (chunk->chunkKey == 0) {
         s->stopRequested = 1;
     }
     lo = chunk->fC & 0xF;
     hi = chunk->fC >> 4;
     n = chunk->f13 & 0xF;
-    page = chunk->fF;
+    page = chunk->imageBlockIndex;
     mode = chunk->fD;
     if (page == 0) {
         s16 *p;
@@ -321,10 +321,10 @@ int consumeCreditsChunk(struct MovieStreamState *s)
         s32 slot = chunk->f10 >> 4;
 
         s->entries[s->writeBank][slot].kind = chunk->f11 & 0xF;
-        s->entries[s->writeBank][slot].startTick = chunk->f14;
-        s->entries[s->writeBank][slot].endTick = chunk->f16;
+        s->entries[s->writeBank][slot].startTick = chunk->entryStartTick;
+        s->entries[s->writeBank][slot].endTick = chunk->entryEndTick;
         for (k = 0; k < 4; k++) {
-            s->entries[s->writeBank][slot].params[k] = chunk->f18[k];
+            s->entries[s->writeBank][slot].params[k] = chunk->entryParams[k];
         }
     }
     if (lo == 0) {

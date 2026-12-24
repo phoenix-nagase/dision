@@ -39,16 +39,16 @@ void gpuArmTimeout(void);   /* set_alarm */
 #define GPU_SYS_STRING __attribute__((section(".rodata"), aligned(4)))
 const char gpuSysRevision[] GPU_SYS_STRING =
     "$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $";
-const char D_80122940[] GPU_SYS_STRING = "ResetGraph:jtb=%08x,env=%08x\n";
-const char D_80122960[] GPU_SYS_STRING = "ResetGraph(%d)...\n";
+const char gpuResetTablesFormat[] GPU_SYS_STRING = "ResetGraph:jtb=%08x,env=%08x\n";
+const char gpuResetGraphFormat[] GPU_SYS_STRING = "ResetGraph(%d)...\n";
 static const char gpuSetGraphDebugFormat[] GPU_SYS_STRING = "SetGraphDebug:level:%d,type:%d reverse:%d\n";
 static const char gpuSetGraphQueFormat[] GPU_SYS_STRING = "SetGrapQue(%d)...\n";
 static const char gpuDrawSyncCallbackFormat[] GPU_SYS_STRING = "DrawSyncCallback(%08x)...\n";
 static const char gpuSetDispMaskFormat[] GPU_SYS_STRING = "SetDispMask(%d)...\n";
 static const char gpuDrawSyncFormat[] GPU_SYS_STRING = "DrawSync(%d)...\n";
-const char D_801229F8[] GPU_SYS_STRING = "%s:bad RECT";
-const char D_80122A04[] GPU_SYS_STRING = "(%d,%d)-(%d,%d)\n";
-const char D_80122A18[] GPU_SYS_STRING = "%s:";
+const char gpuBadRectFormat[] GPU_SYS_STRING = "%s:bad RECT";
+const char gpuRectCoordsFormat[] GPU_SYS_STRING = "(%d,%d)-(%d,%d)\n";
+const char gpuLabelPrefixFormat[] GPU_SYS_STRING = "%s:";
 static const char gpuClearImageName[] GPU_SYS_STRING = "ClearImage";
 static const char gpuClearImage2Name[] GPU_SYS_STRING = "ClearImage2";
 static const char gpuLoadImageName[] GPU_SYS_STRING = "LoadImage";
@@ -59,8 +59,8 @@ static const char gpuClearOTagRFormat[] GPU_SYS_STRING = "ClearOTagR(%08x,%d)...
 static const char gpuDrawOTagFormat[] GPU_SYS_STRING = "DrawOTag(%08x)...\n";
 static const char gpuPutDrawEnvFormat[] GPU_SYS_STRING = "PutDrawEnv(%08x)...\n";
 static const char gpuDrawOTagEnvFormat[] GPU_SYS_STRING = "DrawOTagEnv(%08x,&08x)...\n";
-const char D_80122AD0[] GPU_SYS_STRING = "PutDispEnv(%08x)...\n";
-const char D_80122AE8[] GPU_SYS_STRING = "GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n";
+const char gpuDispEnvFormat[] GPU_SYS_STRING = "PutDispEnv(%08x)...\n";
+const char gpuTimeoutFormat[] GPU_SYS_STRING = "GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n";
 static const char gpuLoadImage2Name[] GPU_SYS_STRING = "LoadImage2";
 #undef GPU_SYS_STRING
 

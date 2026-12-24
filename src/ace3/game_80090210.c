@@ -2479,7 +2479,7 @@ void triggerMovieSparkGroup(int a0)
 
 u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
 {
-    s16 *depth = stageScene->f288;
+    s16 *depth = stageScene->rangeThresholds;
     u_long mask = stageEffects->effectFlags & 4 ? 0xE6000001 : 0xE6000000;
     int i, x, y;
     int word;

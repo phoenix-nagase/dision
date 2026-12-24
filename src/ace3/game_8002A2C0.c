@@ -763,7 +763,7 @@ int clearReadyStreamStatesByByteStride(unsigned char *p) {
 
 void readStreamChunkSector(u8 *subheader)
 {
-    Unk8002B9EC *sector;
+    StreamSectorHeader *sector;
     s32 *slot;
     s32 *src;
     s32 *dst;
@@ -773,16 +773,16 @@ void readStreamChunkSector(u8 *subheader)
     s32 headerWords;
     s32 i, j;
 
-    sector = (Unk8002B9EC *)streamCursorPtr->writeSectorHeader;
-    if (sector->f0 == 2 || sector->f0 == 4) {
+    sector = (StreamSectorHeader *)streamCursorPtr->writeSectorHeader;
+    if (sector->sectorState == 2 || sector->sectorState == 4) {
         return;
     }
     CdGetSector(sector, streamCursorPtr->headerWords);
-    if (sector->f0 != 1) {
-        sector->f0 = 0;
+    if (sector->sectorState != 1) {
+        sector->sectorState = 0;
         return;
     }
-    if (streamCursorPtr->f24 != sector->f6) {
+    if (streamCursorPtr->f24 != sector->chunkKey) {
         if (sector->sectorIndex != 0) {
             return;
         }
@@ -790,8 +790,8 @@ void readStreamChunkSector(u8 *subheader)
         streamCursorPtr->writeSectorPayload = streamCursorPtr->writeChunkPayload;
         slot = streamCursorPtr->writeSectorHeader;
         /* Keep the sectors of a frame contiguous in the ring. */
-        if (streamCursorPtr->writeSectorOffset + sector->f2 > streamCursorPtr->count) {
-            sector->f0 = 4;
+        if (streamCursorPtr->writeSectorOffset + sector->sectorCount > streamCursorPtr->count) {
+            sector->sectorState = 4;
             streamCursorPtr->writeChunkHeader = streamCursorPtr->headers;
             streamCursorPtr->writeSectorOffset = 0;
             streamCursorPtr->writeChunkPayload = streamCursorPtr->payloads;
@@ -802,11 +802,11 @@ void readStreamChunkSector(u8 *subheader)
                 return;
             }
         }
-        streamCursorPtr->f24 = sector->f6;
+        streamCursorPtr->f24 = sector->chunkKey;
         if ((s32 *)sector != slot) {
             src = (s32 *)sector;
             dst = slot;
-            sector = (Unk8002B9EC *)streamCursorPtr->writeChunkHeader;
+            sector = (StreamSectorHeader *)streamCursorPtr->writeChunkHeader;
             for (i = 0; i < streamCursorPtr->headerWords; i++) {
                 *dst++ = *src++;
             }
@@ -818,17 +818,17 @@ void readStreamChunkSector(u8 *subheader)
     headerWords = streamCursorPtr->headerWords;
     streamCursorPtr->lastSectorIndex = sector->sectorIndex;
     CdGetSector(streamCursorPtr->writeSectorPayload, dataWords);
-    if (streamCursorPtr->lastSectorIndex + 1 == sector->f2) {
+    if (streamCursorPtr->lastSectorIndex + 1 == sector->sectorCount) {
         header = streamCursorPtr->writeChunkHeader;
         payload = streamCursorPtr->writeChunkPayload;
         /* Mark the whole frame ready after its last sector arrives. */
-        for (j = 0; j < sector->f2; j++) {
+        for (j = 0; j < sector->sectorCount; j++) {
             *(u8 *)header = 2;
             header += headerWords;
             payload += dataWords;
         }
         streamCursorPtr->readyChunkCount++;
-        streamCursorPtr->writeSectorOffset += sector->f2;
+        streamCursorPtr->writeSectorOffset += sector->sectorCount;
         if (streamCursorPtr->writeSectorOffset >= streamCursorPtr->count) {
             streamCursorPtr->writeSectorOffset = 0;
             streamCursorPtr->writeChunkHeader = streamCursorPtr->headers;
@@ -845,9 +845,9 @@ void readStreamChunkSector(u8 *subheader)
     }
 }
 
-s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
+s32 acquireStreamChunk(u_int **data, StreamSectorHeader **header)
 {
-    Unk8002B9EC *e;
+    StreamSectorHeader *e;
     s32 state, channel, payloadWords, headerWords;
     s32 n;
     s32 *src;
@@ -860,15 +860,15 @@ s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
         }
         return 1;
     }
-    e = (Unk8002B9EC *)streamCursorPtr->readHeader;
-    state = e->f0;
+    e = (StreamSectorHeader *)streamCursorPtr->readHeader;
+    state = e->sectorState;
     if (state == 4) {
-        e->f0 = 0;
+        e->sectorState = 0;
         streamCursorPtr->readHeader = streamCursorPtr->headers;
         streamCursorPtr->readSectorOffset = 0;
         streamCursorPtr->readPayload = streamCursorPtr->payloads;
-        e = (Unk8002B9EC *)streamCursorPtr->readHeader;
-        state = e->f0;
+        e = (StreamSectorHeader *)streamCursorPtr->readHeader;
+        state = e->sectorState;
     }
     if (state != 2) {
         return 1;
@@ -883,28 +883,28 @@ s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
             *dst++ = *src++;
         }
     }
-    *header = (Unk8002B9EC *)streamCursorPtr->readHeader;
+    *header = (StreamSectorHeader *)streamCursorPtr->readHeader;
     *data = (u_int *)streamCursorPtr->readPayload;
     headerWords = streamCursorPtr->headerWords;
     payloadWords = streamCursorPtr->payloadWords;
-    streamCursorPtr->readSectorOffset += e->f2;
+    streamCursorPtr->readSectorOffset += e->sectorCount;
     if (streamCursorPtr->readSectorOffset >= streamCursorPtr->count) {
         streamCursorPtr->readSectorOffset = 0;
         streamCursorPtr->readHeader = streamCursorPtr->headers;
         streamCursorPtr->readPayload = streamCursorPtr->payloads;
-    } else if (e->f2 != 0) {
+    } else if (e->sectorCount != 0) {
         n = 0;
         do {
             streamCursorPtr->readHeader += headerWords;
             streamCursorPtr->readPayload += payloadWords;
             n++;
-        } while (n < e->f2);
+        } while (n < e->sectorCount);
     }
     streamCursorPtr->readyChunkCount--;
     return 0;
 }
 
-int releaseStreamChunk(Unk8002B9EC *arg)
+int releaseStreamChunk(StreamSectorHeader *arg)
 {
     u8 *p = (u8 *)arg;
     int i, n = p[2];

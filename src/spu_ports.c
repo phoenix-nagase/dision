@@ -29,5 +29,5 @@ unsigned short spuInitBlock[8] = {
 };
 
 int spuDmaReading = 0;   /* DMA direction, 1 for read. */
-unsigned int D_8019492C = 0;   /* RAM address written to MADR. */
-unsigned int D_80194930 = 0;   /* Number of 64-byte blocks. */
+unsigned int spuDmaBufferAddress = 0;   /* RAM address written to MADR. */
+unsigned int spuDmaBlockCount = 0;   /* Number of 64-byte blocks. */

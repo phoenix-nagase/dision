@@ -15,8 +15,8 @@ extern char D_80192F28[];
 extern unsigned char gpuDebugLevel;
 extern int (*gpuDebugPrint)();
 extern int *D_80192F20;
-extern char D_80122940[];
-extern char D_80122960[];
+extern char gpuResetTablesFormat[];
+extern char gpuResetGraphFormat[];
 extern struct { unsigned short a, b; } D_80192FA8[];
 extern struct { unsigned short a, b; } D_80192FB4[];
 extern int func_80128048();
@@ -30,7 +30,7 @@ int ResetGraph(int mode)
     switch (mode & 7) {
     case 3:
     case 0:
-        printf(D_80122940, D_80192EE0, D_80192F28);
+        printf(gpuResetTablesFormat, D_80192EE0, D_80192F28);
     case 5:
         e = (unsigned char *)D_80192F28;
         gpuFillBytes(e, 0, 0x80);
@@ -45,7 +45,7 @@ int ResetGraph(int mode)
         return e[0];
     default:
         if (gpuDebugLevel >= 2)
-            gpuDebugPrint(D_80122960, mode);
+            gpuDebugPrint(gpuResetGraphFormat, mode);
         ((int (*)())D_80192F20[13])(1);
         return 0;
     }

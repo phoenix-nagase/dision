@@ -22,7 +22,7 @@ extern int D_800B6300[];
 extern unsigned char D_800B6279;
 extern char D_80024D00[];
 extern char D_80024D10[];
-extern char D_80024D90[];
+extern char cdReadyName[];
 extern int func_800A34B8(void);
 extern int puts(const char *);
 extern int printf(const char *, ...);
@@ -35,7 +35,7 @@ int CD_ready(int mode, char *result)
 
     D_800C7ED8 = VSync(-1) + 0x3C0;
     D_800C7EDC = 0;
-    D_800C7EE0 = D_80024D90;
+    D_800C7EE0 = cdReadyName;
     for (;;) {
         r = 0;
         if (D_800C7ED8 < VSync(-1) || D_800C7EDC++ > 0x3C0000) {

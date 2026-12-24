@@ -265,10 +265,10 @@ s32 beginAccountMenuLoad(void)
         setMenuPageMask(0);
     }
     initMenuText();
-    displayScene->f60 = 0x70;
-    t = (s32)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
+    displayScene->streamReadSlot = 0x70;
+    t = (s32)allocResidentBytes(streamReadListSize(&displayScene->streamReadSlot, 1));
     gameDisplayState->assetReadPending = 1;
-    enqueueStreamReadList(&displayScene->f60, 1, t, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->streamReadSlot, 1, t, clearAssetReadPending);
     titleMenuState->stepTimer = 0x78;
     return 0x04000000;
 }
@@ -277,7 +277,7 @@ int installAccountMenuAssets(void)
 {
     s32 **items;
 
-    items = relocateOffsetList((char *)displayScene->f60);
+    items = relocateOffsetList((char *)displayScene->streamReadSlot);
     loadSampleBank(items[8]);
     enableGameVoiceReverb();
     menuDrawContext->scriptHeader = *items[0];

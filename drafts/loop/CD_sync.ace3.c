@@ -21,7 +21,7 @@ extern volatile int D_800C7EDC;
 extern char *D_800C7EE0;
 extern char D_80024D00[];
 extern char D_80024D10[];
-extern char D_80024D88[];
+extern char cdSyncName[];
 extern int func_800A34B8(void);
 
 int CD_sync(int mode, unsigned char *result)
@@ -41,7 +41,7 @@ int CD_sync(int mode, unsigned char *result)
 
     D_800C7ED8 = VSync(-1) + 0x3C0;
     D_800C7EDC = 0;
-    D_800C7EE0 = D_80024D88;
+    D_800C7EE0 = cdSyncName;
     for (;;) {
         if (VSync(-1) > D_800C7ED8 || D_800C7EDC++ > 0x3C0000) {
             puts(D_80024D00);

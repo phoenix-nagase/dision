@@ -18,9 +18,9 @@ struct GpuSysState {
 
 extern struct GpuSysState gpuDebugLevel;
 extern void (*gpuDebugPrint)();
-extern char D_801229F8[];
-extern char D_80122A04[];
-extern char D_80122A18[];
+extern char gpuBadRectFormat[];
+extern char gpuRectCoordsFormat[];
+extern char gpuLabelPrefixFormat[];
 
 void func_80125D2C(char *name, RECT *rect)
 {
@@ -33,15 +33,15 @@ void func_80125D2C(char *name, RECT *rect)
             rect->x < 0 ||
             rect->y < 0 ||
             rect->h <= 0) {
-            gpuDebugPrint(D_801229F8, name);
+            gpuDebugPrint(gpuBadRectFormat, name);
         } else {
             return;
         }
     } else if (gpuDebugLevel.flag == 2) {
-        gpuDebugPrint(D_80122A18, name);
+        gpuDebugPrint(gpuLabelPrefixFormat, name);
     } else {
         return;
     }
 
-    gpuDebugPrint(D_80122A04, rect->x, rect->y, rect->w, rect->h);
+    gpuDebugPrint(gpuRectCoordsFormat, rect->x, rect->y, rect->w, rect->h);
 }

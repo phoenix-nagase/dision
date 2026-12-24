@@ -14,8 +14,8 @@ extern volatile unsigned short *spuRegs;
 extern int spuAddressShift;
 extern unsigned short spuTransferStartUnits;
 extern int spuDmaReading;
-extern int D_800B4818;
-extern int D_800B481C;
+extern int spuDmaBufferAddress;
+extern int spuDmaBlockCount;
 extern volatile unsigned int *spuDmaAddressReg;
 extern volatile unsigned int *spuDmaBlockReg;
 extern volatile unsigned int *spuDmaControlReg;
@@ -69,10 +69,10 @@ int _spu_t(int a, ...)
         else
             setSpuWriteDelay();
         ap++;
-        D_800B4818 = ap[-1];
-        D_800B481C = (ap[0] >> 6) + ((ap[0] & 0x3F) != 0);
-        *spuDmaAddressReg = D_800B4818;
-        *spuDmaBlockReg = (D_800B481C << 16) | 0x10;
+        spuDmaBufferAddress = ap[-1];
+        spuDmaBlockCount = (ap[0] >> 6) + ((ap[0] & 0x3F) != 0);
+        *spuDmaAddressReg = spuDmaBufferAddress;
+        *spuDmaBlockReg = (spuDmaBlockCount << 16) | 0x10;
         *spuDmaControlReg = (spuDmaReading == 1) ? 0x1000201 : 0x1000200;
         return 0;
     }

@@ -16,8 +16,8 @@ extern volatile unsigned char cdInterruptStatus[3];
 extern volatile unsigned char *cdReg0;
 extern volatile unsigned char *cdReg2;
 extern volatile unsigned char *cdReg3;
-extern char D_80024DF4[];
-extern char D_80024E00[];
+extern char cdInitPrefix[];
+extern char cdInitAddressFormat[];
 extern char D_800B653C[];
 extern unsigned char D_800B6278;
 extern unsigned char D_800B6279;
@@ -30,8 +30,8 @@ extern int InterruptCallback(int, void *);
 
 int CD_init(void)
 {
-    puts(D_80024DF4);
-    printf(D_80024E00, D_800B653C);
+    puts(cdInitPrefix);
+    printf(cdInitAddressFormat, D_800B653C);
     D_800B6279 = 0;
     D_800B6278 = 0;
     D_800B6260 = 0;
