@@ -6498,6 +6498,37 @@ Before reusing the stage group buffer, the stat panel copies the displayed 24-by
 
 The gun and weapon cards use ramps 9 and 10. Starting a scroll selects the new card’s stats immediately, while the arrows still describe the displayed card. With the other ramp idle, the list can accept input as soon as a decreasing ramp reaches state 0. When an increasing ramp reaches state 2, the list commits the choice and clears the ramp, then accepts input on the next update.
 
+## Overlay 2 panel options
+
+`stepOptionMenu` passes four bytes starting at panel state +0x13A to
+the initializer, input handler and apply step. The first three are
+choices and the fourth selects the row. The draw script reads a separate
+copy in `MenuDrawSelection.view.options`. Other pages reuse those bytes.
+
+| Row | Display setting | Editor choice | Highlight at +0x32 | Account bits |
+|---|---|---|---|---|
+| 0 | Input panel, +0x39C | 0 for enabled, 1 for disabled | 0–1 | 0 |
+| 1 | Controller effects, +0x120 | 0, 1, 2 encode low bits 3, 1, 0 | 2–4 | 1–2 |
+| 2 | Expanded radar map, +0x95A | 0 allows the held-button map, 1 suppresses it | 5–6 | 3 |
+
+The initializer at `800DBAEC` selects row zero, resets bank 2 slot 16
+and replaces that bank's active mask with bit 16. It tests the whole
+input panel byte against 1. A controller setting of binary 10 reads
+as choice 2 because the low bit is clear. Radar values other than 0
+or 1 leave the editor's third byte untouched.
+
+On an ordinary input frame, +0x33 records the held direction. Bit 0
+takes priority over bit 1. Bytes +0x34 through +0x37 mirror the four
+editor bytes. Confirm advances to the apply step. Cancel exits without
+writing the settings. Both exits replace bank 2's mask with bit 12.
+
+`applyOptionMenuValues` writes the whole panel byte and preserves the
+upper 30 bits of the controller flags. It skips unrecognized controller
+and radar choices. Account packing and unpacking instead transfer only
+bit 0 of the panel byte and preserve the two controller bits independently.
+Thus loading and immediately confirming can change controller bits 10 to
+00. Cancel preserves them.
+
 ## Overlay 2 control options and button assignments
 
 Moving left or right on the first control row opens the binding editor.
