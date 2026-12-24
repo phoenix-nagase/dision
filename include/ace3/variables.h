@@ -63,7 +63,7 @@ extern Unk800C7180 panelSelection;
 extern PanelCue panelCue;
 extern TargetMarkerSlot *targetMarkerSlots[64];
 extern RadarBlip D_800C68E0[32];
-extern RadarBlip D_800C6A60[64];
+extern RadarBlip radarBlips[64];
 extern SharedHudState sharedHudState;
 extern Unk800C6D80 objectLinks[64];
 extern u8 objectCountdowns[64];

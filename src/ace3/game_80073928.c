@@ -4125,14 +4125,14 @@ void updateWideEffectTrails(void)
             messageChannels->wideSlots[i] = -1;
             continue;
         }
-        if (rec->f35 & 8) {
+        if (rec->renderFlags & 8) {
             m = (MATRIX *)0x1F800000;
-            buildYxzRotationQ12((SVECTOR *)&rec->f2C, (MATRIX *)0x1F800000);
+            buildYxzRotationQ12((SVECTOR *)&rec->pitch, (MATRIX *)0x1F800000);
             gte_SetRotMatrix(m);
             tbl = wideChannelOffsets;
-            tx = rec->f1C;
-            ty = rec->f20;
-            tz = rec->f24;
+            tx = rec->positionX;
+            ty = rec->positionY;
+            tz = rec->positionZ;
             ROTATE_CHANNEL_OFFSET(0, x, y, z);
             ((s32 *)m)[8] = x + tx;
             ((s32 *)m)[9] = y + ty;

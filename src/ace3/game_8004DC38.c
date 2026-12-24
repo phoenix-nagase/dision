@@ -92,15 +92,15 @@ short formationCounters[3];
 short selectedFormation;
 s32 radioStreamPhase;
 ObjectController *objectControllers;
-Unk800BD030 *D_800BD030;
+RadioScriptState *radioScriptState;
 RadioCueQueue *radioCueQueue;
 PrimaryObjectBinding *primaryObjectBindings;
 SecondaryObjectBinding *secondaryObjectBindings;
 extern Track *missionCueLists[61];
 s32 missionActorGroupIndex;
-Unk800BD034 *D_800BD034;
-s32 D_800BD024;
-Unk800BD030_0 *D_800BD02C;
+RadioCueEntry *radioCueDirectory;
+s32 radioCueCount;
+RadioCueStep *radioCueSteps;
 extern u8 inputPortraitCode;
 extern u8 actorEventCodes[];
 extern s32 actorSpawnX[];
@@ -520,7 +520,7 @@ s32 configureTargetMarker(s32 arg0, Unk800BCF2C *arg1)
 /* Both callers discard the result. A void declaration fills the last branch delay slot. */
 s32 configureRadarBlip(s32 arg0, Unk800BCF2C *arg1)
 {
-    RadarBlip *p = &D_800C6A60[arg0];
+    RadarBlip *p = &radarBlips[arg0];
     if (arg1->f5 == 1) {
         p->flags |= 0x10;
     }
@@ -763,7 +763,7 @@ s32 stepThreatResponseAction(s32 arg0)
         p->actionPhase = 1;
         p->actionCounter = w->f12 + (w->f10 - (w->f1 - 0x16));
         if (~objectSlotFlags[arg0] & 0x800000) {
-            s32 fl = particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]].f6C;
+            s32 fl = particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]].sourceFlags;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
                 p->actionPhase = 0x10;
@@ -853,7 +853,7 @@ s32 stepThreatResponseAction(s32 arg0)
                     ang = 0x1000 - o->rotation.vz;
                 }
             } else if (lvl == 3) {
-                s32 q = m->f68;
+                s32 q = m->guidanceDistance;
 
                 if (q < 0x400) {
                     ang >>= 3;
@@ -3085,12 +3085,12 @@ u8 *runMissionScript(u8 *p)
                 sceneObjectSlots[(u8)a]->flags &= ~0x1C0;
                 sceneObjectSlots[(u8)a]->flags |= 0x80;
                 targetMarkerSlots[(u8)a]->f5 = 1;
-                D_800C6A60[(u8)a].color = 1;
+                radarBlips[(u8)a].color = 1;
                 objectSlotFlags[(u8)a] &= ~0x200;
             } else if (*p == 0) {
                 objectSlotFlags[(u8)a] &= ~0x100;
                 targetMarkerSlots[(u8)a]->f5 = 0;
-                D_800C6A60[(u8)a].color = 0;
+                radarBlips[(u8)a].color = 0;
             }
             p++;
             break;
@@ -3101,7 +3101,7 @@ u8 *runMissionScript(u8 *p)
                 sceneObjectSlots[(u8)a]->flags &= ~0x1C0;
                 sceneObjectSlots[(u8)a]->flags |= 0x40;
                 targetMarkerSlots[(u8)a]->f5 = 3;
-                D_800C6A60[(u8)a].color = 2;
+                radarBlips[(u8)a].color = 2;
                 objectSlotFlags[(u8)a] &= ~0x100;
                 if ((u8)a == sharedHudState.targetSlot) {
                     sharedHudState.targetSlot = detachObjectLink(0);
@@ -3109,7 +3109,7 @@ u8 *runMissionScript(u8 *p)
             } else if (*p == 0) {
                 objectSlotFlags[(u8)a] &= ~0x200;
                 targetMarkerSlots[(u8)a]->f5 = 0;
-                D_800C6A60[(u8)a].color = 0;
+                radarBlips[(u8)a].color = 0;
             }
             p++;
             break;
@@ -3507,9 +3507,9 @@ void initRadioCueQueue(void)
 {
     s32 i;
     s32 *q = (s32 *)((char *)missionBlock + missionBlock->f14);
-    D_800BD024 = *q;
-    D_800BD034 = (Unk800BD034 *)(q + 1);
-    D_800BD02C = (Unk800BD030_0 *)(D_800BD034 + D_800BD024);
+    radioCueCount = *q;
+    radioCueDirectory = (RadioCueEntry *)(q + 1);
+    radioCueSteps = (RadioCueStep *)(radioCueDirectory + radioCueCount);
     radioCueQueue = allocResidentBytes(0x18);
     radioCueQueue->activeCue = 0xFF;
     for (i = 0; i < 4; i++) {
@@ -3553,10 +3553,10 @@ void updateRadioCueQueue(void)
                                 continue;
                             }
                         }
-                        if (D_800BD034[k].kind == 0) {
-                            startRadioStream(D_800BD034[k].streamIndex);
+                        if (radioCueDirectory[k].kind == 0) {
+                            startRadioStream(radioCueDirectory[k].streamIndex);
                         } else {
-                            setRadioScript((s32)&D_800BD02C[D_800BD034[k].firstStepIndex]);
+                            setRadioScript((s32)&radioCueSteps[radioCueDirectory[k].firstStepIndex]);
                         }
                         gameDisplayState->flags |= 0x10000000;
                         radioCueQueue->activeCue = k;
@@ -3601,8 +3601,8 @@ s32 cancelRadioCues(void)
     if (radioCueState == RADIO_STREAM) {
         requestStreamFadeOut(0);
     } else if (radioCueState == RADIO_SCRIPT) {
-        if (D_800BD030->voiceSlot != 0xFF) {
-            requestGameVoiceKeyOff(D_800BD030->voiceSlot);
+        if (radioScriptState->voiceSlot != 0xFF) {
+            requestGameVoiceKeyOff(radioScriptState->voiceSlot);
         }
         setRadioScript(0);
     } else if (radioCueState == RADIO_WAIT_PANEL) {
@@ -3650,40 +3650,40 @@ s32 updateRadioStream(void)
 
 void initRadioScriptState(void)
 {
-    D_800BD030 = allocResidentBytes(0x10);
+    radioScriptState = allocResidentBytes(0x10);
     setRadioScript(0);
 }
 
 void setRadioScript(s32 arg0)
 {
-    D_800BD030->nextStep = (Unk800BD030_0 *)arg0;
-    D_800BD030->frame = 0;
-    D_800BD030->sampleId = D_800BD030->voiceSlot = 0xFF;
-    D_800BD030->firstSpriteCode = D_800BD030->secondSpriteCode = 0;
+    radioScriptState->nextStep = (RadioCueStep *)arg0;
+    radioScriptState->frame = 0;
+    radioScriptState->sampleId = radioScriptState->voiceSlot = 0xFF;
+    radioScriptState->firstSpriteCode = radioScriptState->secondSpriteCode = 0;
     radioCueState = RADIO_SCRIPT;
-    D_800BD030->fC = 0;
+    radioScriptState->fC = 0;
     setInputSpriteLayout(0, 0, 0);
 }
 
 s32 updateRadioScript(void)
 {
-    Unk800BD030_0 *r = D_800BD030->nextStep;
+    RadioCueStep *r = radioScriptState->nextStep;
     if (r == 0) {
-        if (D_800BD030->voiceSlot != 0xFF && getGameVoiceState(D_800BD030->voiceSlot) == 0) {
+        if (radioScriptState->voiceSlot != 0xFF && getGameVoiceState(radioScriptState->voiceSlot) == 0) {
             setInputSpriteLayout(0xFF, 0, 0);
-            D_800BD030->voiceSlot = 0xFF;
+            radioScriptState->voiceSlot = 0xFF;
             hidePanelPortrait(1);
         }
         return 0;
     }
-    if (r->frame == D_800BD030->frame) {
+    if (r->frame == radioScriptState->frame) {
         do {
             u8 op = r->opcode;
             if (op == 0) {
-                D_800BD030->sampleId = r->operand;
-                D_800BD030->voiceSlot = playGameSample(r->operand);
+                radioScriptState->sampleId = r->operand;
+                radioScriptState->voiceSlot = playGameSample(r->operand);
             } else if (op == 1 || op == 2) {
-                Unk800BD030 *d = D_800BD030; /* FAKE(var): loads the pointer ahead of the index */
+                RadioScriptState *d = radioScriptState; /* FAKE(var): loads the pointer ahead of the index */
                 (&d->voiceSlot)[r->opcode] = r->operand;
             } else if (op == 4) {
                 inputPortraitCode = r->operand;
@@ -3692,23 +3692,23 @@ s32 updateRadioScript(void)
                 } else {
                     setPanelPortrait(inputPortraitCode, 0x10C, 0x1E);
                 }
-                D_800BD030->fC = r->operand;
+                radioScriptState->fC = r->operand;
             }
             r++;
-            D_800BD030->nextStep = r;
+            radioScriptState->nextStep = r;
             if (r->frame == -1) {
-                D_800BD030->nextStep = 0;
+                radioScriptState->nextStep = 0;
                 break;
             }
-        } while (r->frame == D_800BD030->frame);
+        } while (r->frame == radioScriptState->frame);
     }
-    inputSpriteCodes.f0 = D_800BD030->firstSpriteCode;
-    inputSpriteCodes.f1 = D_800BD030->secondSpriteCode;
+    inputSpriteCodes.f0 = radioScriptState->firstSpriteCode;
+    inputSpriteCodes.f1 = radioScriptState->secondSpriteCode;
     inputSpriteCodes.f2 = 0;
-    if (D_800BD030->nextStep != 0) {
-        D_800BD030->frame++;
-        if (r->frame < D_800BD030->frame) {
-            D_800BD030->nextStep = 0;
+    if (radioScriptState->nextStep != 0) {
+        radioScriptState->frame++;
+        if (r->frame < radioScriptState->frame) {
+            radioScriptState->nextStep = 0;
         }
     }
     return 1;

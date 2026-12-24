@@ -78,34 +78,34 @@ Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 o
     particlePools->f1548 = flags;
     particlePools->users[kind & 0x3F]++;
     r = &particlePools->fC8[i];
-    r->f4 = 0;
-    r->f8 = 0;
-    r->fA = 0;
-    r->f0 = 0;
-    r->f34 = 1;
-    r->f35 = 0;
-    r->f1A = 0x40;
-    r->f6C = kind;
-    r->f1C = ((s32 *)arg1)[0];
-    r->f20 = ((s32 *)arg1)[1];
-    r->f24 = ((s32 *)arg1)[2];
-    r->f2C = ((s16 *)arg1)[8];
-    r->f2E = ((s16 *)arg1)[9];
-    r->f30 = ((s16 *)arg1)[10];
-    r->f38 = ((s32 *)arg2)[0];
-    r->f3C = ((s32 *)arg2)[1];
-    r->f40 = ((s32 *)arg2)[2];
-    v = gteVectorLength(r->f38 >> 12, r->f3C >> 12, r->f40 >> 12);
-    r->f64 = (u32)v << 12;
-    r->f50 = (u32)v << 12;
-    r->f60 = 0;
-    r->f48 = 0;
-    r->f4C = 0;
-    r->f58 = 0;
-    r->f5A = 0;
-    r->f5C = 0;
-    r->f68 = 0x1D4C0;
-    r->f70 = owner;
+    r->phase = 0;
+    r->substate = 0;
+    r->phaseTicks = 0;
+    r->flags = 0;
+    r->modelSelector = 1;
+    r->renderFlags = 0;
+    r->effectMask = 0x40;
+    r->sourceFlags = kind;
+    r->positionX = ((s32 *)arg1)[0];
+    r->positionY = ((s32 *)arg1)[1];
+    r->positionZ = ((s32 *)arg1)[2];
+    r->pitch = ((s16 *)arg1)[8];
+    r->yaw = ((s16 *)arg1)[9];
+    r->roll = ((s16 *)arg1)[10];
+    r->velocityX = ((s32 *)arg2)[0];
+    r->velocityY = ((s32 *)arg2)[1];
+    r->velocityZ = ((s32 *)arg2)[2];
+    v = gteVectorLength(r->velocityX >> 12, r->velocityY >> 12, r->velocityZ >> 12);
+    r->initialSpeed = (u32)v << 12;
+    r->localVelocityZ = (u32)v << 12;
+    r->speedGain = 0;
+    r->localVelocityX = 0;
+    r->localVelocityY = 0;
+    r->pitchDelta = 0;
+    r->yawDelta = 0;
+    r->rollDelta = 0;
+    r->guidanceDistance = 0x1D4C0;
+    r->targetSlotOrFlags = owner;
     if (owner != -1) {
         s32 ownerIndex = owner & 0x3F;
         Unk800BCE4C *target = sceneObjectSlots[ownerIndex];
@@ -119,12 +119,12 @@ Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 o
             particlePools->f0 |= one << ownerIndex;
         }
     } else {
-        velocity = (VECTOR *)&r->f1C;
+        velocity = (VECTOR *)&r->positionX;
         position = velocity;
-        r->f0 |= 1;
+        r->flags |= 1;
     }
-    r->f74 = position;
-    r->f78 = velocity;
+    r->targetPosition = position;
+    r->targetVelocity = velocity;
     return r;
 }
 
@@ -147,46 +147,46 @@ Unk800BD080_C8 *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s
         return 0;
     }
     if (~flags & 0x1000000) {
-        p->f35 |= 8;
+        p->renderFlags |= 8;
     }
     if (flags & 0x2000000) {
-        p->f35 |= 0x20;
+        p->renderFlags |= 0x20;
     } else {
-        p->f35 |= 0x10;
+        p->renderFlags |= 0x10;
     }
     if (flags & 0x4000000) {
-        p->f0 |= 0x80;
+        p->flags |= 0x80;
     }
     if (flags & 0x8000000) {
-        p->f0 |= 0x100;
+        p->flags |= 0x100;
     }
-    p->f0 |= 8;
-    p->f6 = 0;
-    p->f7 = 0;
+    p->flags |= 8;
+    p->phase1Index = 0;
+    p->phase2Index = 0;
     a = flags & 0xFF;
     b = (flags >> 8) & 0xFF;
     c = (flags >> 16) & 0xFF;
     if (a == 2) {
-        a = worldDistance(arg1, p->f74) >= 5000;
+        a = worldDistance(arg1, p->targetPosition) >= 5000;
     }
     switch (a) {
     case 0:
-        p->f5 = 0;
-        p->f18 = nearLifetimes[b];
-        p->f7C = nearTurnLimits[c];
-        p->f7E = nearLaunchDelays[c];
-        p->f80 = 0x50000;
-        p->f84 = 0x1E00;
-        p->f88 = 0xE00;
+        p->phase0Index = 0;
+        p->life = nearLifetimes[b];
+        p->turnLimit = nearTurnLimits[c];
+        p->launchDelay = nearLaunchDelays[c];
+        p->speedThreshold = 0x50000;
+        p->launchAcceleration = 0x1E00;
+        p->guidanceAcceleration = 0xE00;
         break;
     case 1:
-        p->f5 = a;
-        p->f18 = farLifetimes[b];
-        p->f7C = farTurnLimits[c];
-        p->f7E = farLaunchDelays[c];
-        p->f80 = 0x78000;
-        p->f84 = 0x1400;
-        p->f88 = 0x1400;
+        p->phase0Index = a;
+        p->life = farLifetimes[b];
+        p->turnLimit = farTurnLimits[c];
+        p->launchDelay = farLaunchDelays[c];
+        p->speedThreshold = 0x78000;
+        p->launchAcceleration = 0x1400;
+        p->guidanceAcceleration = 0x1400;
         break;
     }
     return p;
@@ -200,16 +200,16 @@ Unk800BD080_C8 *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s
     if (p == 0)
         return 0;
 
-    p->f1A = 0x2000;
-    p->f34 = 4;
-    p->f5 = 2;
-    p->f18 = 0x12C;
+    p->effectMask = 0x2000;
+    p->modelSelector = 4;
+    p->phase0Index = 2;
+    p->life = 0x12C;
     p->f9C = 0x190;
-    f0 = p->f0;
-    p->f6 = 0;
-    p->f7 = 0;
+    f0 = p->flags;
+    p->phase1Index = 0;
+    p->phase2Index = 0;
     p->fA0 = 0xC0;
-    p->f0 = f0 | 0x10;
+    p->flags = f0 | 0x10;
     return p;
 }
 
@@ -222,18 +222,18 @@ Unk800BD080_C8 *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s32
     {
         return 0;
     }
-    p->f1A = 0x200;
-    p->f34 = 4;
-    p->f5 = 2;
-    p->f7 = 3;
-    p->f18 = 0xF0;
+    p->effectMask = 0x200;
+    p->modelSelector = 4;
+    p->phase0Index = 2;
+    p->phase2Index = 3;
+    p->life = 0xF0;
     p->f9C = 0x400;
     p->fA0 = 0xC0;
-    p->f6 = 0;
-    p->f38 = p->f38 + (p->f38 >> 1);
-    p->f3C = p->f3C + (p->f3C >> 1);
-    p->f40 = p->f40 + (p->f40 >> 1);
-    p->f0 |= 0x10;
+    p->phase1Index = 0;
+    p->velocityX = p->velocityX + (p->velocityX >> 1);
+    p->velocityY = p->velocityY + (p->velocityY >> 1);
+    p->velocityZ = p->velocityZ + (p->velocityZ >> 1);
+    p->flags |= 0x10;
     return p;
 }
 
@@ -245,19 +245,19 @@ Unk800BD080_C8 *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *arg
     if (p == 0) {
         return 0;
     }
-    p->f1A = 0x400;
-    p->f34 = 4;
-    p->f5 = 2;
-    p->f7 = 1;
-    p->f18 = 0xF0;
+    p->effectMask = 0x400;
+    p->modelSelector = 4;
+    p->phase0Index = 2;
+    p->phase2Index = 1;
+    p->life = 0xF0;
     p->f9C = 0x4EC;
     p->fA0 = 0xC0;
-    p->f38 += p->f38 >> 1;
-    p->f3C += p->f3C >> 1;
-    p->f6 = 0;
-    p->f0 |= 0x10;
-    p->f40 += p->f40 >> 1;
-    p->f0 |= 0x40;
+    p->velocityX += p->velocityX >> 1;
+    p->velocityY += p->velocityY >> 1;
+    p->phase1Index = 0;
+    p->flags |= 0x10;
+    p->velocityZ += p->velocityZ >> 1;
+    p->flags |= 0x40;
     return p;
 }
 
@@ -270,14 +270,14 @@ Unk800BD080_C8 *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 ar
     {
         return 0;
     }
-    p->f1A = 0x1000;
-    p->f5 = 3;
-    p->f84 = 0x1400;
-    p->f88 = 0x1400;
-    p->f6 = 0;
-    p->f7 = 0;
-    p->f80 = 0x12C000;
-    p->f18 = 0x5A;
+    p->effectMask = 0x1000;
+    p->phase0Index = 3;
+    p->launchAcceleration = 0x1400;
+    p->guidanceAcceleration = 0x1400;
+    p->phase1Index = 0;
+    p->phase2Index = 0;
+    p->speedThreshold = 0x12C000;
+    p->life = 0x5A;
     return p;
 }
 
@@ -291,18 +291,18 @@ Unk800BD080_C8 *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 ar
     {
         return 0;
     }
-    p->f18 = 0x53;
-    p->f7C = 0x14;
-    p->f7E = 1;
-    p->f80 = 0xA0000;
-    v = p->f35;
-    p->f30 = 0;
-    p->f6 = 0;
-    p->f7 = 0;
-    p->f5 = 0;
-    p->f84 = 0x5A00;
-    p->f88 = 0x5A00;
-    p->f35 = v | 0x18;
+    p->life = 0x53;
+    p->turnLimit = 0x14;
+    p->launchDelay = 1;
+    p->speedThreshold = 0xA0000;
+    v = p->renderFlags;
+    p->roll = 0;
+    p->phase1Index = 0;
+    p->phase2Index = 0;
+    p->phase0Index = 0;
+    p->launchAcceleration = 0x5A00;
+    p->guidanceAcceleration = 0x5A00;
+    p->renderFlags = v | 0x18;
     return p;
 }
 
@@ -315,18 +315,18 @@ int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
     if (p == 0) {
         return 0;
     }
-    p->f1A = 0x80;
-    p->f34 = 3;
-    p->f6 = 2;
-    p->f5 = 1;
-    p->f18 = 0x96;
-    p->f7C = 0x12;
-    p->f7E = 7;
-    p->f80 = 0x3E000;
-    p->f7 = 0;
-    p->f84 = 0x5A00;
-    p->f88 = 0x5A00;
-    p->f35 = p->f35 | 0x18;
+    p->effectMask = 0x80;
+    p->modelSelector = 3;
+    p->phase1Index = 2;
+    p->phase0Index = 1;
+    p->life = 0x96;
+    p->turnLimit = 0x12;
+    p->launchDelay = 7;
+    p->speedThreshold = 0x3E000;
+    p->phase2Index = 0;
+    p->launchAcceleration = 0x5A00;
+    p->guidanceAcceleration = 0x5A00;
+    p->renderFlags = p->renderFlags | 0x18;
     return (int)p;
 }
 
@@ -338,18 +338,18 @@ Unk800BD080_C8 *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3
     if (p == 0) {
         return 0;
     }
-    p->f1A = 0x100;
-    p->f34 = 2;
-    p->f6 = 3;
-    p->f5 = 1;
-    p->f18 = 0x96;
-    p->f7C = 0x1E;
-    p->f7E = 7;
-    p->f84 = 0x1200;
-    p->f80 = 0x48000;
-    p->f7 = 0;
-    p->f88 = 0xA00;
-    p->f35 |= 0x18;
+    p->effectMask = 0x100;
+    p->modelSelector = 2;
+    p->phase1Index = 3;
+    p->phase0Index = 1;
+    p->life = 0x96;
+    p->turnLimit = 0x1E;
+    p->launchDelay = 7;
+    p->launchAcceleration = 0x1200;
+    p->speedThreshold = 0x48000;
+    p->phase2Index = 0;
+    p->guidanceAcceleration = 0xA00;
+    p->renderFlags |= 0x18;
     if (arg3 != -1) {
         d = worldDistance(arg1, &sceneObjectSlots[arg3 & 0x3F]->position);
         if (arg3 & 0x20) {
@@ -357,7 +357,7 @@ Unk800BD080_C8 *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3
         } else {
             p->f98 = (d * 972) >> 10;
         }
-        p->f68 = d;
+        p->guidanceDistance = d;
     }
     return p;
 }
@@ -371,31 +371,31 @@ Unk800BD080_C8 *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 arg
     if (p == 0) {
         return 0;
     }
-    p->f1A = 0x100;
-    p->f34 = 2;
-    p->f6 = 4;
-    p->f7 = 0;
-    p->f5 = 0;
-    p->f35 |= 0x18;
-    p->f7E = rand() & 3;
+    p->effectMask = 0x100;
+    p->modelSelector = 2;
+    p->phase1Index = 4;
+    p->phase2Index = 0;
+    p->phase0Index = 0;
+    p->renderFlags |= 0x18;
+    p->launchDelay = rand() & 3;
     r = rand() & 0x3FF;
-    t = p->f30 - 0x200;
-    p->f30 = t + r;
+    t = p->roll - 0x200;
+    p->roll = t + r;
     if (arg3 & 0x20) {
-        p->f18 = 0x96;
-        p->f7C = 0x18;
-        p->f84 = 0x1000;
-        p->f88 = 0x1000;
+        p->life = 0x96;
+        p->turnLimit = 0x18;
+        p->launchAcceleration = 0x1000;
+        p->guidanceAcceleration = 0x1000;
         p->f9C = 0x280;
-        p->f80 = 0x3C000;
+        p->speedThreshold = 0x3C000;
         p->fA0 = 0xC0;
-        p->f0 |= 0x10;
+        p->flags |= 0x10;
     } else {
-        p->f18 = 0xF0;
-        p->f7C = 0x30;
-        p->f84 = 0x200;
-        p->f80 = 0x6E000;
-        p->f88 = 0xC00;
+        p->life = 0xF0;
+        p->turnLimit = 0x30;
+        p->launchAcceleration = 0x200;
+        p->speedThreshold = 0x6E000;
+        p->guidanceAcceleration = 0xC00;
     }
     return p;
 }
@@ -409,17 +409,17 @@ Unk800BD080_C8 *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32 a
     {
         return 0;
     }
-    p->f1A = 0x800;
-    p->f5 = 4;
-    p->f7 = 2;
+    p->effectMask = 0x800;
+    p->phase0Index = 4;
+    p->phase2Index = 2;
     p->f9C = 0x10;
-    p->f34 = 0;
-    p->f18 = 0;
-    p->f38 = 0;
-    p->f3C = 0;
-    p->f40 = 0;
+    p->modelSelector = 0;
+    p->life = 0;
+    p->velocityX = 0;
+    p->velocityY = 0;
+    p->velocityZ = 0;
     p->fA0 = 1;
-    p->f0 |= 0x20;
+    p->flags |= 0x20;
     return p;
 }
 
@@ -430,17 +430,17 @@ Unk800BD080_C8 *spawnQuickTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg
     if (p == 0) {
         return 0;
     }
-    p->f1A = 0x4000;
-    p->f5 = 4;
-    p->f7 = 3;
-    p->f34 = 0;
-    p->f18 = 0;
-    p->f38 = 0;
-    p->f3C = 0;
-    p->f40 = 0;
+    p->effectMask = 0x4000;
+    p->phase0Index = 4;
+    p->phase2Index = 3;
+    p->modelSelector = 0;
+    p->life = 0;
+    p->velocityX = 0;
+    p->velocityY = 0;
+    p->velocityZ = 0;
     p->f9C = 1;
     p->fA0 = 1;
-    p->f0 |= 0x20;
+    p->flags |= 0x20;
     return p;
 }
 
@@ -453,40 +453,40 @@ void copyThreeWordsToFixedOffset(int *a0, int *a1)
 
 void updateNearMissileLaunch(Unk800BD080_C8 *arg0)
 {
-    switch (arg0->f8) {
+    switch (arg0->substate) {
     case 0:
-        arg0->f8++;
+        arg0->substate++;
     case 1:
-        if (arg0->fA > arg0->f7E) {
-            if (arg0->f0 & 1) {
-                arg0->f8++;
+        if (arg0->phaseTicks > arg0->launchDelay) {
+            if (arg0->flags & 1) {
+                arg0->substate++;
             } else {
-                arg0->f4 = 1;
-                arg0->f8 = 0;
-                arg0->fA = -1;
+                arg0->phase = 1;
+                arg0->substate = 0;
+                arg0->phaseTicks = -1;
             }
         }
-        arg0->f60 += arg0->f84;
-        arg0->f50 = arg0->f60 + arg0->f64;
-        arg0->f0 |= 0x4000;
+        arg0->speedGain += arg0->launchAcceleration;
+        arg0->localVelocityZ = arg0->speedGain + arg0->initialSpeed;
+        arg0->flags |= 0x4000;
         break;
     case 2:
         break;
     }
-    if (arg0->f0 & 8) {
-        s32 lim = arg0->f7C << 2;
-        s32 v = arg0->f30;
+    if (arg0->flags & 8) {
+        s32 lim = arg0->turnLimit << 2;
+        s32 v = arg0->roll;
 
         if (abs(v) > lim) {
-            arg0->f5C = lim;
+            arg0->rollDelta = lim;
             if (v >= 0) {
-                arg0->f5C = -lim;
+                arg0->rollDelta = -lim;
             }
         } else {
-            arg0->f5C = -arg0->f30;
-            arg0->f0 &= ~8;
+            arg0->rollDelta = -arg0->roll;
+            arg0->flags &= ~8;
         }
-        arg0->f0 |= 0x2000;
+        arg0->flags |= 0x2000;
     }
 }
 
@@ -496,48 +496,48 @@ void updateFarMissileLaunch(Unk800BD080_C8 *r)
     s32 sv;
     s32 uv;
 
-    if (r->f8 == 1) {
+    if (r->substate == 1) {
         goto L; /* FAKE(goto): enters the f8 == 0 arm past its increment */
     }
-    if (r->f8 < 2) {
-        if (r->f8 == 0) {
-            r->f8++;
+    if (r->substate < 2) {
+        if (r->substate == 0) {
+            r->substate++;
         L:
-        if (r->fA > r->f7E) {
-            if (r->f0 & 1) {
-                r->f8++;
+        if (r->phaseTicks > r->launchDelay) {
+            if (r->flags & 1) {
+                r->substate++;
             } else {
-                r->f4 = 1;
-                r->f8 = 0;
-                r->fA = -1;
+                r->phase = 1;
+                r->substate = 0;
+                r->phaseTicks = -1;
             }
-            r->f4C = 0;
+            r->localVelocityY = 0;
         }
-        if (r->fA < 7) {
-            r->f4C += 0x29D;
+        if (r->phaseTicks < 7) {
+            r->localVelocityY += 0x29D;
         } else {
-            if (r->f50 < r->f80) {
-                r->f60 += r->f84;
+            if (r->localVelocityZ < r->speedThreshold) {
+                r->speedGain += r->launchAcceleration;
             }
-            r->f50 = r->f60 + r->f64;
+            r->localVelocityZ = r->speedGain + r->initialSpeed;
         }
-        r->f0 |= 0x4000;
+        r->flags |= 0x4000;
         }
     }
-    if (r->f0 & 8) {
-        lim = r->f7C << 2;
-        sv = r->f30;
-        uv = (u16)r->f30;
+    if (r->flags & 8) {
+        lim = r->turnLimit << 2;
+        sv = r->roll;
+        uv = (u16)r->roll;
         if (lim < (sv >= 0 ? sv : -sv)) {
-            r->f5C = lim;
+            r->rollDelta = lim;
             if (sv >= 0) {
-                r->f5C = -lim;
+                r->rollDelta = -lim;
             }
         } else {
-            r->f5C = -uv;
-            r->f0 &= ~8;
+            r->rollDelta = -uv;
+            r->flags &= ~8;
         }
-        r->f0 |= 0x2000;
+        r->flags |= 0x2000;
     }
 }
 
@@ -551,42 +551,42 @@ static inline void updateLeadGuidance(Unk800BD080_C8 *p, int allowDirect)
     VECTOR *velocity;
     int dx, dy, zOrRoll;
 
-    if (p->f50)
-        scale = (p->f68 << 12) / p->f50;
-    if (allowDirect && (p->f0 & 0x100))
+    if (p->localVelocityZ)
+        scale = (p->guidanceDistance << 12) / p->localVelocityZ;
+    if (allowDirect && (p->flags & 0x100))
         scale = 0;
-    velocity = p->f78;
+    velocity = p->targetVelocity;
     dx = velocity->vx * scale;
     dy = velocity->vy * scale;
     zOrRoll = velocity->vz * scale;
-    target[0] = p->f74->vx + dx;
-    target[1] = p->f74->vy + dy;
-    target[2] = p->f74->vz + zOrRoll;
-    p->f68 = getTargetAnglesIgnoringRoll(&p->f1C, target, &p->f58);
+    target[0] = p->targetPosition->vx + dx;
+    target[1] = p->targetPosition->vy + dy;
+    target[2] = p->targetPosition->vz + zOrRoll;
+    p->guidanceDistance = getTargetAnglesIgnoringRoll(&p->positionX, target, &p->pitchDelta);
 
-    scale = p->f7C;
-    p->f5C = 0;
-    delta = p->f58 < -scale ? -scale : scale < p->f58 ? scale : (u16)p->f58;
-    p->f58 = delta;
-    deltaY = p->f5A < -scale ? -scale : scale < p->f5A ? scale : (u16)p->f5A;
-    p->f5A = deltaY;
-    if (p->f50 < p->f80)
-        p->f60 += p->f88;
-    p->f50 = p->f60 + p->f64;
-    p->f0 |= 0x5000;
-    if (p->f0 & 8) {
-        scale = p->f7C << 2;
-        zOrRoll = p->f30;
-        rollBits = (u16)p->f30;
+    scale = p->turnLimit;
+    p->rollDelta = 0;
+    delta = p->pitchDelta < -scale ? -scale : scale < p->pitchDelta ? scale : (u16)p->pitchDelta;
+    p->pitchDelta = delta;
+    deltaY = p->yawDelta < -scale ? -scale : scale < p->yawDelta ? scale : (u16)p->yawDelta;
+    p->yawDelta = deltaY;
+    if (p->localVelocityZ < p->speedThreshold)
+        p->speedGain += p->guidanceAcceleration;
+    p->localVelocityZ = p->speedGain + p->initialSpeed;
+    p->flags |= 0x5000;
+    if (p->flags & 8) {
+        scale = p->turnLimit << 2;
+        zOrRoll = p->roll;
+        rollBits = (u16)p->roll;
         if (scale < (zOrRoll >= 0 ? zOrRoll : -zOrRoll)) {
-            p->f5C = scale;
+            p->rollDelta = scale;
             if (zOrRoll >= 0)
-                p->f5C = -scale;
+                p->rollDelta = -scale;
         } else {
-            p->f5C = -rollBits;
-            p->f0 &= ~8;
+            p->rollDelta = -rollBits;
+            p->flags &= ~8;
         }
-        p->f0 |= 0x2000;
+        p->flags |= 0x2000;
     }
 }
 
@@ -610,22 +610,22 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     TerrainCell *cell;
 
     updateMissileLeadSlot0(p);
-    if (p->f68 <= 0x1000)
+    if (p->guidanceDistance <= 0x1000)
         return;
-    v = p->f30;
+    v = p->roll;
     if (v < 0)
         v = -v;
     if (v >= 0xE3)
         return;
 
     /* Sample terrain twenty steps ahead. Empty cells leave pitch at zero. */
-    x = p->f38 * 20 + p->f1C;
-    y = p->f3C * 20 + p->f20;
+    x = p->velocityX * 20 + p->positionX;
+    y = p->velocityY * 20 + p->positionY;
     g = stageScene;
     t = &g->f244;
     tab = t->f4;
-    z = p->f40 * 20 + p->f24;
-    p->f58 = 0;
+    z = p->velocityZ * 20 + p->positionZ;
+    p->pitchDelta = 0;
     lim = &g->bounds;
     if (x < lim->minX) x = lim->minX;
     if (lim->maxX < x) x = lim->maxX;
@@ -643,52 +643,52 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     if (v == 0)
         return;
     cell = t->f8[v];
-    limit = p->f7C;
+    limit = p->turnLimit;
     clearance = (y >> 12) + 0x190;
     gain = limit * 4;
     clearance -= cell->f16;
     scaled = clearance * gain;
     v = scaled / 200;
-    p->f58 = v;
+    p->pitchDelta = v;
     if ((s16)v < -gain * 4)
-        p->f58 = -gain * 4;
-    if (limit * 16 < p->f58)
-        p->f58 = limit * 16;
+        p->pitchDelta = -gain * 4;
+    if (limit * 16 < p->pitchDelta)
+        p->pitchDelta = limit * 16;
 }
 
 void updateSplittingMissileGuidance(Unk800BD080_C8 *entry)
 {
     Unk8007A260_A0 a;
     updateMissileLeadSlot0(entry);
-    if (entry->f68 < entry->f98) {
-        a.f0[0] = entry->f1C;
-        a.f0[1] = entry->f20;
-        a.f0[2] = entry->f24;
-        a.f10 = entry->f2C;
-        a.f12 = entry->f2E;
-        a.f14 = entry->f30;
-        if (entry->f70 & 0x20) {
+    if (entry->guidanceDistance < entry->f98) {
+        a.f0[0] = entry->positionX;
+        a.f0[1] = entry->positionY;
+        a.f0[2] = entry->positionZ;
+        a.f10 = entry->pitch;
+        a.f12 = entry->yaw;
+        a.f14 = entry->roll;
+        if (entry->targetSlotOrFlags & 0x20) {
             a.f10 += 0x2AA;
             a.f12 += 0x2AA;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
             a.f12 -= 0x555;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
             a.f10 -= 0x2AA;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
             a.f12 += 0x555;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
         } else {
             a.f14 = 0;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
             a.f10 += 0x471;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
             a.f10 -= 0x8E3;
             a.f12 += 0x800;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
             a.f12 -= 0x1000;
-            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->sourceFlags, &a, &entry->velocityX, entry->targetSlotOrFlags);
         }
-        entry->f18 = 0;
+        entry->life = 0;
     }
 }
 
@@ -699,25 +699,25 @@ void updateSplitMissileChildGuidance(Unk800BD080_C8 *p)
 
 void handleWeaponProjectileImpact(Unk800BD080_C8 *entry)
 {
-    if (entry->f0 & 4) {
+    if (entry->flags & 4) {
         recordAndEmitOrientedProjectileImpact((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
         playGameSampleAtPosition(0x1D, (char *)entry + 0x1C, 0);
     } else {
         recordAndEmitProjectileImpact((char *)entry + 0x1C, (char *)entry + 0x8C, 0);
-        if ((entry->f70 & 0x3F) < 2)
+        if ((entry->targetSlotOrFlags & 0x3F) < 2)
             playGameSampleAtPosition(0x1C, (char *)entry + 0x1C, 0);
     }
 }
 
 void updateBallisticProjectileLaunch(Unk800BD080_C8 *entry)
 {
-    switch (entry->f8) {
+    switch (entry->substate) {
     case 0:
-        entry->f8++;
+        entry->substate++;
     case 1:
-        entry->f3C += 0x29D;
-        if (entry->f2C >= -0x7FF) {
-            entry->f2C -= 0x20;
+        entry->velocityY += 0x29D;
+        if (entry->pitch >= -0x7FF) {
+            entry->pitch -= 0x20;
         }
         break;
     }
@@ -725,13 +725,13 @@ void updateBallisticProjectileLaunch(Unk800BD080_C8 *entry)
 
 void advanceTargetStrikeSubstate(Unk800BD080_C8 *entry)
 {
-    if (entry->f8 == 0)
-        entry->f8++;
+    if (entry->substate == 0)
+        entry->substate++;
 }
 
 void handleFanExplosionImpact(Unk800BD080_C8 *entry)
 {
-    if (entry->f0 & 4)
+    if (entry->flags & 4)
     {
         char *q = (char *)entry + 0x1C;
         recordAndDispatchProjectileExplosion(q, 0);
@@ -741,7 +741,7 @@ void handleFanExplosionImpact(Unk800BD080_C8 *entry)
     {
         char *r = (char *)entry + 0x1C;
         recordAndDispatchProjectileExplosion(r, 0);
-        if ((entry->f70 & 0x3F) < 2)
+        if ((entry->targetSlotOrFlags & 0x3F) < 2)
         {
             playGameSampleAtPosition(0x1C, r, 0);
         }
@@ -752,29 +752,29 @@ void emitProjectileImpactAtTarget(Unk800BD080_C8 *entry)
 {
     Unk800BCE4C *src;
 
-    if (entry->f0 & 1)
+    if (entry->flags & 1)
         return;
-    src = sceneObjectSlots[entry->f70 & 0x3F];
-    entry->f1C = src->position.vx;
-    entry->f20 = src->position.vy;
-    entry->f24 = src->position.vz;
-    entry->f2C = src->rotation.vx;
-    entry->f2E = src->rotation.vy;
-    entry->f30 = src->rotation.vz;
-    recordAndEmitOrientedProjectileImpact(&entry->f1C, &entry->f8C, &entry->normal, 0);
-    playGameSampleAtPosition(0x1D, &entry->f1C, 0);
+    src = sceneObjectSlots[entry->targetSlotOrFlags & 0x3F];
+    entry->positionX = src->position.vx;
+    entry->positionY = src->position.vy;
+    entry->positionZ = src->position.vz;
+    entry->pitch = src->rotation.vx;
+    entry->yaw = src->rotation.vy;
+    entry->roll = src->rotation.vz;
+    recordAndEmitOrientedProjectileImpact(&entry->positionX, &entry->impactVelocityX, &entry->normal, 0);
+    playGameSampleAtPosition(0x1D, &entry->positionX, 0);
 }
 
 void handleRingExplosionImpact(Unk800BD080_C8 *entry)
 {
-    if (entry->f0 & 4) {
-        int *arg = &entry->f1C;
+    if (entry->flags & 4) {
+        int *arg = &entry->positionX;
         recordAndDispatchProjectileExplosion(arg, 1);
         playGameSampleAtPosition(0x1D, arg, 0);
     } else {
-        int *q = &entry->f1C;
+        int *q = &entry->positionX;
         recordAndDispatchProjectileExplosion(q, 1);
-        if ((entry->f70 & 0x3F) < 2) {
+        if ((entry->targetSlotOrFlags & 0x3F) < 2) {
             playGameSampleAtPosition(0x1C, q, 0);
         }
     }
@@ -782,15 +782,15 @@ void handleRingExplosionImpact(Unk800BD080_C8 *entry)
 
 void updateUnguidedProjectileLaunch(Unk800BD080_C8 *entry)
 {
-    switch (entry->f8) {
+    switch (entry->substate) {
     case 0:
-        entry->f8++;
+        entry->substate++;
     case 1:
-        if (entry->f50 < entry->f80) {
-            entry->f60 = entry->f60 + entry->f84;
+        if (entry->localVelocityZ < entry->speedThreshold) {
+            entry->speedGain = entry->speedGain + entry->launchAcceleration;
         }
-        entry->f50 = entry->f60 + entry->f64;
-        entry->f0 |= 0x4000;
+        entry->localVelocityZ = entry->speedGain + entry->initialSpeed;
+        entry->flags |= 0x4000;
         break;
     }
 }
@@ -815,22 +815,22 @@ void dispatchEffectPhases(void)
         for (; i < 32; i++, p++) {
             if (~mask & (1U << i))
                 continue;
-            switch (p->f4) {
+            switch (p->phase) {
             case 0:
-                f = effectPhase0[p->f5];
+                f = effectPhase0[p->phase0Index];
                 break;
             case 1:
-                f = effectPhase1[p->f6];
+                f = effectPhase1[p->phase1Index];
                 break;
             case 2:
-                f = effectPhase2[p->f7];
+                f = effectPhase2[p->phase2Index];
                 break;
             default:
                 f = ignoreEffectPhase;
                 break;
             }
             f(p);
-            p->fA++;
+            p->phaseTicks++;
         }
     }
 }
@@ -925,17 +925,17 @@ void resolveWeaponProjectileCollisions(void)
         s32 x, y, z;
         if (~active & (1U << i))
             continue;
-        vx = slot->f38;
-        vy = slot->f3C;
-        vz = slot->f40;
+        vx = slot->velocityX;
+        vy = slot->velocityY;
+        vz = slot->velocityZ;
         j = (SLOT_ABS(vx) + SLOT_ABS(vy) + SLOT_ABS(vz)) >> 13;
         speed = j;
         targets = (CollisionTarget *)0x1F800000;
         r = radii;
-        x = (slot->f1C + vx) >> 12;
-        y = (slot->f20 + vy) >> 12;
-        z = (slot->f24 + vz) >> 12;
-        mask = slot->f6C & 0x1C0;
+        x = (slot->positionX + vx) >> 12;
+        y = (slot->positionY + vy) >> 12;
+        z = (slot->positionZ + vz) >> 12;
+        mask = slot->sourceFlags & 0x1C0;
         reachSq = speed * speed / 9;
         for (j = 0; j < count; j++, targets++, r++) {
             Unk800BCE4C *obj;
@@ -954,22 +954,22 @@ void resolveWeaponProjectileCollisions(void)
                 continue;
             obj = sceneObjectSlots[flags & 0x3F];
             if (!(flags & 0x1800)) {
-                obj->f54 |= (u16)slot->f1A;
-                obj->f50 = slot->f6C;
-                slot->f1C = x << 12;
-                slot->f20 = y << 12;
-                slot->f24 = z << 12;
-                slot->f8C = slot->f38;
-                slot->f90 = slot->f3C;
-                slot->f94 = slot->f40;
-                slot->f38 = 0;
-                slot->f3C = 0;
-                slot->f40 = 0;
-                slot->f0 |= 2;
-                slot->f18 = 0;
-                slot->f4 = 2;
-                slot->f8 = 0;
-                slot->fA = 0;
+                obj->f54 |= (u16)slot->effectMask;
+                obj->f50 = slot->sourceFlags;
+                slot->positionX = x << 12;
+                slot->positionY = y << 12;
+                slot->positionZ = z << 12;
+                slot->impactVelocityX = slot->velocityX;
+                slot->impactVelocityY = slot->velocityY;
+                slot->impactVelocityZ = slot->velocityZ;
+                slot->velocityX = 0;
+                slot->velocityY = 0;
+                slot->velocityZ = 0;
+                slot->flags |= 2;
+                slot->life = 0;
+                slot->phase = 2;
+                slot->substate = 0;
+                slot->phaseTicks = 0;
             } else {
                 work.pairs[pending].slot = slot;
                 work.pairs[pending].obj = obj;
@@ -984,31 +984,31 @@ void resolveWeaponProjectileCollisions(void)
         obj = work.pairs[i].obj;
         slot = work.pairs[i].slot;
         if ((obj->flags & 0x1020) == 0x1020 && (~obj->f5 & 2)) {
-            result = castSegmentAgainstObject((VECTOR *)&slot->f1C, (VECTOR *)&slot->f38,
+            result = castSegmentAgainstObject((VECTOR *)&slot->positionX, (VECTOR *)&slot->velocityX,
                                    (Unk8009B4EC *)obj, &work.result.point, (u_long *)0x1F800000);
         } else {
-            work.result.point.vx = slot->f1C;
-            work.result.point.vy = slot->f20;
-            work.result.point.vz = slot->f24;
+            work.result.point.vx = slot->positionX;
+            work.result.point.vy = slot->positionY;
+            work.result.point.vz = slot->positionZ;
             result = 0;
         }
         if (result <= 0x7FFFFFFE) {
-            obj->f54 |= (u16)slot->f1A;
-            obj->f50 = slot->f6C;
-            slot->f1C = work.result.point.vx;
-            slot->f20 = work.result.point.vy;
-            slot->f24 = work.result.point.vz;
-            slot->f8C = slot->f38;
-            slot->f90 = slot->f3C;
-            slot->f94 = slot->f40;
-            slot->f38 = 0;
-            slot->f3C = 0;
-            slot->f40 = 0;
-            slot->f18 = 0;
-            slot->f8 = 0;
-            slot->fA = 0;
-            slot->f0 |= 2;
-            slot->f4 = 2;
+            obj->f54 |= (u16)slot->effectMask;
+            obj->f50 = slot->sourceFlags;
+            slot->positionX = work.result.point.vx;
+            slot->positionY = work.result.point.vy;
+            slot->positionZ = work.result.point.vz;
+            slot->impactVelocityX = slot->velocityX;
+            slot->impactVelocityY = slot->velocityY;
+            slot->impactVelocityZ = slot->velocityZ;
+            slot->velocityX = 0;
+            slot->velocityY = 0;
+            slot->velocityZ = 0;
+            slot->life = 0;
+            slot->substate = 0;
+            slot->phaseTicks = 0;
+            slot->flags |= 2;
+            slot->phase = 2;
         }
     }
 
@@ -1021,12 +1021,12 @@ void resolveWeaponProjectileCollisions(void)
         side = 0;
         if (~active & (1U << i))
             continue;
-        px = slot->f1C;
-        py = slot->f20;
-        pz = slot->f24;
-        x = slot->f38 + px;
-        y = slot->f3C + py;
-        z = slot->f40 + pz;
+        px = slot->positionX;
+        py = slot->positionY;
+        pz = slot->positionZ;
+        x = slot->velocityX + px;
+        y = slot->velocityY + py;
+        z = slot->velocityZ + pz;
         surface = 0;
         if (x < bounds->minX) {
             side = 1;
@@ -1059,26 +1059,26 @@ void resolveWeaponProjectileCollisions(void)
             z = bounds->maxZ;
         }
         if (side) {
-            slot->f0 |= 4;
+            slot->flags |= 4;
             normal = &projectileBoundaryNormals[side];
-            slot->f18 = 0;
-            slot->f1C = x;
-            slot->f20 = y;
-            slot->f24 = z;
+            slot->life = 0;
+            slot->positionX = x;
+            slot->positionY = y;
+            slot->positionZ = z;
             slot->normal.vx = normal->vx;
             slot->normal.vy = normal->vy;
             slot->normal.vz = normal->vz;
             hitSurface = surface;
             slot->surface = surface;
-            slot->f8C = slot->f38;
-            slot->f90 = slot->f3C;
-            slot->f94 = slot->f40;
-            slot->f38 = 0;
-            slot->f3C = 0;
-            slot->f40 = 0;
-            slot->f4 = 2;
-            slot->f8 = 0;
-            slot->fA = 0;
+            slot->impactVelocityX = slot->velocityX;
+            slot->impactVelocityY = slot->velocityY;
+            slot->impactVelocityZ = slot->velocityZ;
+            slot->velocityX = 0;
+            slot->velocityY = 0;
+            slot->velocityZ = 0;
+            slot->phase = 2;
+            slot->substate = 0;
+            slot->phaseTicks = 0;
             continue;
         }
         x0 = (px >> 23) + 0x80;
@@ -1110,29 +1110,29 @@ void resolveWeaponProjectileCollisions(void)
             h2 = y >> 12;
             if (h1 < limit && h2 < limit)
                 continue;
-            side = castTerrainAtStart(&slot->f1C, (s32 *)&work.result.point, (s32 *)&hit, 0x1F800000);
+            side = castTerrainAtStart(&slot->positionX, (s32 *)&work.result.point, (s32 *)&hit, 0x1F800000);
         } else {
-            side = castTerrainAcrossCells((VECTOR *)&slot->f1C, &work.result.point, &hit, 0x1F800000);
+            side = castTerrainAcrossCells((VECTOR *)&slot->positionX, &work.result.point, &hit, 0x1F800000);
         }
         if (side <= 0x7FFFFFFE) {
-            slot->f0 |= 4;
-            slot->f18 = 0;
-            slot->f1C = hit.vx;
-            slot->f20 = hit.vy;
-            slot->f24 = hit.vz;
-            slot->f8C = slot->f38;
-            slot->f90 = slot->f3C;
-            slot->f94 = slot->f40;
-            slot->f38 = 0;
-            slot->f3C = 0;
-            slot->f40 = 0;
+            slot->flags |= 4;
+            slot->life = 0;
+            slot->positionX = hit.vx;
+            slot->positionY = hit.vy;
+            slot->positionZ = hit.vz;
+            slot->impactVelocityX = slot->velocityX;
+            slot->impactVelocityY = slot->velocityY;
+            slot->impactVelocityZ = slot->velocityZ;
+            slot->velocityX = 0;
+            slot->velocityY = 0;
+            slot->velocityZ = 0;
             slot->normal.vx = hitNormal[0];
             slot->normal.vy = hitNormal[1];
             slot->normal.vz = hitNormal[2];
             slot->surface = hitSurface;
-            slot->f4 = 2;
-            slot->f8 = 0;
-            slot->fA = 0;
+            slot->phase = 2;
+            slot->substate = 0;
+            slot->phaseTicks = 0;
         }
     }
 }
@@ -1141,10 +1141,10 @@ void queueEffectsInRange(Unk800BD080_C8 *p, int range)
 {
     int i;
     int limit = range * 3;
-    s32 px = p->f1C;
-    s32 py = p->f20;
-    s32 pz = p->f24;
-    s32 mask = p->f6C & 0x1C0;
+    s32 px = p->positionX;
+    s32 py = p->positionY;
+    s32 pz = p->positionZ;
+    s32 mask = p->sourceFlags & 0x1C0;
     Unk800BCE4C *e;
     s32 flags;
     s32 dx, dy, dz, d;
@@ -1162,10 +1162,10 @@ void queueEffectsInRange(Unk800BD080_C8 *p, int range)
         dz >>= 12;
         if (SLOT_ABS(dx) + SLOT_ABS(dy) + SLOT_ABS(dz) + e->f4A > limit)
             continue;
-        d = worldDistance(&e->position, &p->f1C);
+        d = worldDistance(&e->position, &p->positionX);
         if (range < d)
             continue;
-        queueDelayedEffect(p->f6C, flags, p->f1A, d / p->fA0);
+        queueDelayedEffect(p->sourceFlags, flags, p->effectMask, d / p->fA0);
     }
 }
 
@@ -1177,16 +1177,16 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
     int source;
     int mask;
 
-    if (p->f0 & 1)
+    if (p->flags & 1)
         return;
-    target = sceneObjectSlots[p->f70 & 0x3F]->flags;
+    target = sceneObjectSlots[p->targetSlotOrFlags & 0x3F]->flags;
     if ((target & 0x4200) != 0x4200)
         return;
-    source = p->f6C;
+    source = p->sourceFlags;
     mask = source & 0x1C0;
     if (target & mask)
         return;
-    queueDelayedEffect(source, target, (u16)p->f1A, p->f9C / p->fA0);
+    queueDelayedEffect(source, target, (u16)p->effectMask, p->f9C / p->fA0);
 }
 
 void moveWeaponProjectiles(void)
@@ -1201,9 +1201,9 @@ void moveWeaponProjectiles(void)
     for (i = 0; i < 32; i++, slot++) {
         if (~active & (1U << i))
             continue;
-        slot->f1C += slot->f38;
-        slot->f20 += slot->f3C;
-        slot->f24 += slot->f40;
+        slot->positionX += slot->velocityX;
+        slot->positionY += slot->velocityY;
+        slot->positionZ += slot->velocityZ;
     }
 }
 
@@ -1232,44 +1232,44 @@ void finishWeaponProjectileFrame(void)
         if (~active & (bit = 1 << i)) {
             continue;
         }
-        flags = e->f0;
+        flags = e->flags;
         if (flags & 0x2000) {
             flags &= ~0x2000;
-            e->f30 += e->f5C;
+            e->roll += e->rollDelta;
         }
         if (flags & 0x1000) {
-            applyOrientationDelta((SVECTOR *)&e->f2C, (SVECTOR *)&e->f58);
+            applyOrientationDelta((SVECTOR *)&e->pitch, (SVECTOR *)&e->pitchDelta);
             flags &= ~0x1000;
         }
         if (flags & 0x4000) {
-            rotateVectorByAngles((VECTOR *)&e->f48, (SVECTOR *)&e->f2C, (VECTOR *)&e->f38);
+            rotateVectorByAngles((VECTOR *)&e->localVelocityX, (SVECTOR *)&e->pitch, (VECTOR *)&e->velocityX);
             flags &= ~0x4000;
         }
         if (flags & 0x40) {
-            recordAndEmitPresetTrailParticle(&e->f1C, &e->f38, 0);
+            recordAndEmitPresetTrailParticle(&e->positionX, &e->velocityX, 0);
         }
         if (flags & 0x80) {
-            recordAndEmitPresetTrailParticle(&e->f1C, &e->f38, 1);
+            recordAndEmitPresetTrailParticle(&e->positionX, &e->velocityX, 1);
         }
-        e->f0 = flags;
-        if (--e->f18 >= 0) {
-            if (e->f6C & 0x2000) {
-                recordReplayMissilePose(i, (void *)(s32)*(s16 *)&e->f34, (s32)&e->f1C);
+        e->flags = flags;
+        if (--e->life >= 0) {
+            if (e->sourceFlags & 0x2000) {
+                recordReplayMissilePose(i, (void *)(s32)*(s16 *)&e->modelSelector, (s32)&e->positionX);
             }
             continue;
         }
-        if (e->f0 & 0x10) {
+        if (e->flags & 0x10) {
             queueEffectsInRange(e, e->f9C);
         }
-        if (e->f0 & 0x20) {
+        if (e->flags & 0x20) {
             queueTargetedEffect(e);
         }
-        if (e->f6C & 0x2000) {
+        if (e->sourceFlags & 0x2000) {
             recordReplayMissileEnd((void *)i);
         }
         active &= ~bit;
-        particlePools->users[e->f6C & 0x3F]--;
-        owner = e->f70;
+        particlePools->users[e->sourceFlags & 0x3F]--;
+        owner = e->targetSlotOrFlags;
         if (owner != -1) {
             if (--particlePools->owners[owner & 0x3F] == 0) {
                 if (owner & 0x20) {
@@ -1277,12 +1277,12 @@ void finishWeaponProjectileFrame(void)
                 } else {
                     particlePools->f0 &= ~(1U << (owner & 0x1F));
                 }
-                if (~e->f0 & 2) {
+                if (~e->flags & 2) {
                     Unk800BCE4C *obj = sceneObjectSlots[owner & 0x3F];
 
                     if ((obj->f54 & 0x7FC0) == 0) {
                         obj->f54 |= 0x8000;
-                        obj->f50 = e->f6C;
+                        obj->f50 = e->sourceFlags;
                     }
                 }
             }
@@ -2204,14 +2204,14 @@ void setPlaybackProjectilePose(int index, int flags, Unk80071770 *pose)
     slot += index;
 
     particlePools->f1548 |= 1U << index;
-    slot->f34 = flags;
-    slot->f35 = flags >> 8;
-    slot->f1C = pose->f0.vx;
-    slot->f20 = pose->f0.vy;
-    slot->f24 = pose->f0.vz;
-    slot->f2C = pose->f10.vx;
-    slot->f2E = pose->f10.vy;
-    slot->f30 = pose->f10.vz;
+    slot->modelSelector = flags;
+    slot->renderFlags = flags >> 8;
+    slot->positionX = pose->f0.vx;
+    slot->positionY = pose->f0.vy;
+    slot->positionZ = pose->f0.vz;
+    slot->pitch = pose->f10.vx;
+    slot->yaw = pose->f10.vy;
+    slot->roll = pose->f10.vz;
 }
 
 void clearPlaybackProjectile(int index)

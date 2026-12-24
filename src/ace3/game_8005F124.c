@@ -3871,16 +3871,16 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
             if (!(~mask & (1U << i))) {
                 e = &particlePools->fC8[i];
                 out->f4 = 1;
-                if (e->f34) {
-                    out->f0 = e->f34 + 0x17;
+                if (e->modelSelector) {
+                    out->f0 = e->modelSelector + 0x17;
                     out->f1 = 0;
-                    out->f8 = &e->f1C;
+                    out->f8 = &e->positionX;
                     out->fC = 0;
                     out->f5 = 0;
                     out->f6 = 0;
                     out->f7 = 0;
-                    if (e->f35 & 0x10) out->f6 = 1;
-                    if (e->f35 & 0x20) out->f6 = 2;
+                    if (e->renderFlags & 0x10) out->f6 = 1;
+                    if (e->renderFlags & 0x20) out->f6 = 2;
                     out++;
                 }
             }

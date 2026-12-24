@@ -474,7 +474,7 @@ typedef struct {
 /* The block menuGraphics points to (graphics state: the ordering table, the frame counters). */
 typedef struct {
     int ot[2];
-    int f8;
+    int activeOrderingTable;
     int sub[2];
     int cur_sub;
     char pad18[4];
@@ -493,15 +493,15 @@ typedef struct {
     int f4C;
     int f50;
     char pad54[0x7C - 0x54];
-    u8 f7C;
-    u8 f7D;
-    u8 f7E;
+    u8 menuBank;
+    u8 menuPhase;
+    u8 menuChoice;
     u8 f7F;
     int f80;
-    short f84;
-    short f86;
+    short viewerBank;
+    short menuStep;
     short f88;
-    short f8A;
+    short sceneEntryStep;
     char pad8C[0x94 - 0x8C];
     int f94;
     int f98;
@@ -559,8 +559,8 @@ typedef struct {
     int f1B8;
     char pad1BC[4];
     GroundCommand *viewCommands;
-    short f1C4;
-    short f1C6;
+    short choiceStep;
+    short loadStep;
     int f1C8;
     int f1CC;
     int f1D0;
@@ -574,7 +574,7 @@ typedef struct {
     int f268;
     int unlockMask;
     int f270;
-    int f274;
+    int packetCursor;
     int packetBuffers[2];
     char pad280[4];
 } Ovl2Gs;
@@ -583,8 +583,8 @@ typedef struct {
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteTo) == 0xD0, "target palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteFrom) == 0xD4, "source palette");
 _Static_assert(__builtin_offsetof(Ovl2Gs, paletteRect) == 0xD8, "palette upload");
-_Static_assert(__builtin_offsetof(Ovl2Gs, f8) == 8 &&
-               __builtin_offsetof(Ovl2Gs, f274) == 0x274, "packet state");
+_Static_assert(__builtin_offsetof(Ovl2Gs, activeOrderingTable) == 8 &&
+               __builtin_offsetof(Ovl2Gs, packetCursor) == 0x274, "packet state");
 _Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
                __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0 &&
                __builtin_offsetof(Ovl2Gs, f130) == 0x130, "stream counters");
@@ -598,7 +598,7 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, initialPage) == 0x260, "initialPage");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pageCount) == 0x262, "pageCount");
 _Static_assert(__builtin_offsetof(Ovl2Gs, unlockMask) == 0x26C, "unlockMask");
 _Static_assert(__builtin_offsetof(Ovl2Gs, packetBuffers) == 0x278, "packetBuffers");
-_Static_assert(__builtin_offsetof(Ovl2Gs, f86) == 0x86, "overlay menu step");
+_Static_assert(__builtin_offsetof(Ovl2Gs, menuStep) == 0x86, "overlay menu step");
 #endif
 
 /* The record menuPicker points to (menu state: mode and step halfwords, flags at 0x10, a 0x18-byte block copy at 0x124). */

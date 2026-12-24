@@ -13,12 +13,12 @@ void func_8003DE5C(void)
     RadarPoint tbl;
 
     for (i = 2; i < 0x40; i++) {
-        if (!(~objectSlotFlags[i] & 0x2000) && D_800C6A60[i].color == 0)
-            emitRadarBlip(&D_800C6A60[i]);
+        if (!(~objectSlotFlags[i] & 0x2000) && radarBlips[i].color == 0)
+            emitRadarBlip(&radarBlips[i]);
     }
     for (i = 2; i < 0x40; i++) {
-        if (!(~objectSlotFlags[i] & 0x2000) && D_800C6A60[i].color != 0)
-            emitRadarBlip(&D_800C6A60[i]);
+        if (!(~objectSlotFlags[i] & 0x2000) && radarBlips[i].color != 0)
+            emitRadarBlip(&radarBlips[i]);
     }
     if (sharedHudState.radarRange <= 0x8000) {
         for (i = 0; i < 0x20; i++)

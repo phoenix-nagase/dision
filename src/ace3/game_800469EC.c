@@ -39,8 +39,8 @@ u8 objectGroupCount;
 GroupState *objectGroupStates;
 s32 *missionObjectLinkFlags;
 ObjectLinkDef *objectLinkDefs;
-u8 *D_800BCF1C;
-Unk800BCEE0 *D_800BCEE0;
+u8 *terrainTileChangeStarts;
+TerrainTileChange *terrainTileChanges;
 PrimaryObjectBinding *primaryObjectBindings;
 SecondaryObjectBinding *secondaryObjectBindings;
 ObjectGroupDef *objectGroupDefs;
@@ -948,10 +948,10 @@ s32 findLastColorZeroSlot(void)
 
 s32 applyTerrainTileChanges(s32 arg0)
 {
-    Unk800BCEE0 *p = &D_800BCEE0[D_800BCF1C[arg0]];
+    TerrainTileChange *p = &terrainTileChanges[terrainTileChangeStarts[arg0]];
 
-    while (p->f0 != 0) {
-        updateTerrainCellModel(p->f2, p->f3, p->f6);
+    while (p->present != 0) {
+        updateTerrainCellModel(p->column, p->row, p->replacementModel);
         p++;
     }
     return 0;
@@ -959,13 +959,13 @@ s32 applyTerrainTileChanges(s32 arg0)
 
 s32 initMissionTerrainTiles(void)
 {
-    Unk800BCEE0 *p;
+    TerrainTileChange *p;
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        p = &D_800BCEE0[D_800BCF1C[i]];
-        while (p->f0 != 0) {
-            updateTerrainCellModel(p->f2, p->f3, p->f4);
+        p = &terrainTileChanges[terrainTileChangeStarts[i]];
+        while (p->present != 0) {
+            updateTerrainCellModel(p->column, p->row, p->initialModel);
             p++;
         }
     }
@@ -2902,8 +2902,8 @@ void initMissionObjects(void)
         objectSlotState[i] = 0;
     }
 
-    D_800BCF1C = stageScene->objectIndices;
-    D_800BCEE0 = (Unk800BCEE0 *)(stageScene->objectIndices + 0x20);
+    terrainTileChangeStarts = stageScene->objectIndices;
+    terrainTileChanges = (TerrainTileChange *)(stageScene->objectIndices + 0x20);
     initMissionTerrainTiles();
 }
 
