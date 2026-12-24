@@ -616,6 +616,7 @@ classifySkyBandCorners = 0x800949AC; // type:func
 projectWireGridRow = 0x80098714; // type:func
 castTerrainAcrossCells = 0x8009A800; // type:func
 clipTerrainDeltaToY = 0x80098C68; // type:func
+buildTerrainCastRecords = 0x80098DBC; // type:func
 emitRisingMoviePoint = 0x80093040; // type:func
 emitTrailingMovieParticle = 0x80093324; // type:func
 emitMovingMoviePoint = 0x8009319C; // type:func

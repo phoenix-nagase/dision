@@ -488,7 +488,7 @@ extern int getCenteredScreenOutcode(short *a0);
 extern u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim);
 extern u_long *drawCellSky(TerrainGrid *grid, u_long *ot, u_long *prim);
 void emitSkyRingPackets(void);
-int func_80098DBC(VECTOR *, VECTOR *, int, TerrainCastRecord *, u16 *);
+int buildTerrainCastRecords(VECTOR *, VECTOR *, int, TerrainCastRecord *, u16 *);
 int castTerrainRecords(VECTOR *, VECTOR *, int, TerrainCell **, TerrainCastRecord *);
 s32 castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch);
 extern int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3);

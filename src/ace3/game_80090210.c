@@ -5317,7 +5317,310 @@ int clipTerrainDeltaToY(VECTOR *a0, SVECTOR *a1, int a2, VECTOR *out)
     return out->vy != dy;
 }
 
-INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_80090210", func_80098DBC);
+static inline s32 terrainCornerArea(u32 packed)
+{
+    s32 area;
+    gte_mtc2(packed, 14);
+    gte_nclip();
+    gte_mfc2_n(area, 24);
+    return area;
+}
+
+int buildTerrainCastRecords(VECTOR *start, VECTOR *end, int scratch, TerrainCastRecord *records, u16 *tileMap)
+{
+    SVECTOR d;
+    VECTOR p0;
+    VECTOR p1;
+    s32 len, span;
+    s32 side;
+    u32 rowMask[32];
+    u8 *corners;
+    TerrainCastRecord *out;
+    s32 ox, oz;
+    /* Inclusive last cell indices, with one more corner on each axis. */
+    s32 nx;
+    s32 nz;
+    s32 firstX;
+    s32 firstZ;
+    s32 fx;
+    s32 fz;
+    s32 dx;
+    s32 dz;
+    s32 clearRow, i;
+    s32 j;
+    s32 x;
+    s32 z;
+    u32 packedZ;
+    u32 packedX;
+    s32 diagonal;
+    s32 baseX;
+    s32 nextZ;
+    s32 nextX;
+    s32 remX;
+    s32 remZ;
+    s32 baseZ;
+    s32 offsetY;
+    s32 cell;
+    s32 tile;
+    s16 gx, gz;
+    u8 nearLeft;
+    u8 farLeft;
+    u8 nearRight;
+    u8 farRight;
+
+    corners = (u8 *)scratch;
+    out = records;
+    if (start->vy < -0xBB8 && end->vy < -0xBB8)
+    {
+        return out->id = 0x200000;
+    }
+    d.vx = end->vx - start->vx;
+    d.vy = end->vy - start->vy;
+    d.vz = end->vz - start->vz;
+    if (start->vy > -0xBB8 && d.vy < 0)
+    {
+        p0.vx = start->vx;
+        p0.vy = start->vy;
+        p0.vz = start->vz;
+        if (clipTerrainDeltaToY(start, &d, -0xBB8, &p1) == 0)
+        {
+            p1.vx = end->vx;
+            p1.vy = end->vy;
+            p1.vz = end->vz;
+        }
+        else
+        {
+            p1.vx += start->vx;
+            p1.vy += start->vy;
+            p1.vz += start->vz;
+        }
+    }
+    else
+    {
+        if (clipTerrainDeltaToY(start, &d, -0xBB8, &p0) == 0)
+        {
+            p0.vx = start->vx;
+            p0.vy = start->vy;
+            p0.vz = start->vz;
+        }
+        else
+        {
+            p0.vx += start->vx;
+            p0.vy += start->vy;
+            p0.vz += start->vz;
+        }
+        if (clipTerrainDeltaToY(start, &d, 0, &p1) == 0)
+        {
+            p1.vx = end->vx;
+            p1.vy = end->vy;
+            p1.vz = end->vz;
+        }
+        else
+        {
+            p1.vx += start->vx;
+            p1.vy += start->vy;
+            p1.vz += start->vz;
+        }
+    }
+    dx = (u16)p1.vx - (u16)p0.vx;
+    dz = (u16)p1.vz - (u16)p0.vz;
+    len = abs((s16)dx);
+    d.vx = dx;
+    d.vy = p1.vy - p0.vy;
+    d.vz = dz;
+    fx = p0.vx & 0x7FF;
+    fz = p0.vz & 0x7FF;
+    span = len / 0x800;
+    nx = span + 2;
+    nz = abs((s16)dz) / 0x800 + 2;
+    if ((s16)dx < 0)
+    {
+        firstX = (s16)(dx & ~0x7FF);
+        nx = span + 1;
+    }
+    else if (fx == 0)
+    {
+        firstX = -0x800;
+    }
+    else
+    {
+        firstX = 0;
+        nx = span + 1;
+    }
+    if (d.vz < 0)
+    {
+        firstZ = (s16)(d.vz & ~0x7FF);
+        nz--;
+    }
+    else if (fz == 0)
+    {
+        firstZ = -0x800;
+    }
+    else
+    {
+        firstZ = 0;
+        nz--;
+    }
+    for (clearRow = 31; clearRow >= 0; clearRow--)
+    {
+        rowMask[clearRow] = 0;
+    }
+    /* SXY stores Z low and X high. Only the sampled corners saturate. */
+    gte_mtc2(fz | (fx << 16), 12);
+    gte_mtc2(((fz + d.vz) & 0xFFFF) | ((u32)(fx + d.vx) << 16), 13);
+    for (z = firstZ, j = 0; j <= nz + 1; z += 0x800, j++)
+    {
+        if (z > 0x7FFF)
+        {
+            packedZ = 0x7FFF;
+        }
+        else if (z < -0x8000)
+        {
+            packedZ = 0x8000;
+        }
+        else
+        {
+            packedZ = z & 0xFFFF;
+        }
+        for (x = firstX, i = 0; i <= nx + 1; x += 0x800, i++)
+        {
+            if (x > 0x7FFF)
+            {
+                packedX = 0x7FFF0000;
+            }
+            else if (x < -0x8000)
+            {
+                packedX = 0x80000000;
+            }
+            else
+            {
+                packedX = (u32)x << 16;
+            }
+            side = terrainCornerArea(packedZ | packedX);
+            if (side > 0)
+            {
+                corners[i * 0x20 + j] = 1;
+            }
+            else if (side < 0)
+            {
+                corners[i * 0x20 + j] = 0xFF;
+            }
+            else
+            {
+                corners[i * 0x20 + j] = 0;
+            }
+        }
+    }
+    /* Corners are X-major. Each row bit selects a cell crossed or touched
+       by the projected line, including a cell with four zero corners. */
+    j = 0;
+    if (nz >= 0)
+    {
+        u32 firstBit = 1;
+        u32 *row;
+
+        row = rowMask;
+        do
+        {
+            i = 0;
+            if (nx >= 0)
+            {
+                u32 *bits = row;
+
+                nextX = 0x20;
+                nextZ = 1;
+                do
+                {
+                    nearLeft = corners[i * 0x20 + j];
+                    farLeft = corners[j + nextZ];
+                    if (nearLeft != farLeft)
+                    {
+                        *bits |= firstBit << i;
+                    }
+                    else
+                    {
+                        nearRight = corners[j + nextX];
+                        if (nearLeft != nearRight)
+                        {
+                            *bits |= firstBit << i;
+                        }
+                        else
+                        {
+                            diagonal = nextX + 1;
+                            farRight = corners[j + diagonal];
+                            if (nearLeft != farRight)
+                            {
+                                *bits |= firstBit << i;
+                            }
+                            else if (!(nearLeft & farLeft & nearRight & farRight))
+                            {
+                                *bits |= firstBit << i;
+                            }
+                        }
+                    }
+                    nextX += 0x20;
+                    nextZ += 0x20;
+                    i++;
+                } while (i <= nx);
+            }
+            j++;
+            row++;
+        } while (j <= nz);
+    }
+    z = firstZ;
+    j = 0;
+    remX = p0.vx;
+    remZ = p0.vz;
+    baseX = (remX >> 11) + 0x80;
+    remX &= 0x7FF;
+    baseZ = (remZ >> 11) + 0x80;
+    remZ &= 0x7FF;
+    offsetY = -start->vy;
+    for (; j <= nz; z += 0x800, j++)
+    {
+        for (x = firstX, i = 0; i <= nx; x += 0x800, i++)
+        {
+            if ((rowMask[j] & (1 << i)) == 0)
+            {
+                continue;
+            }
+            /* Fold the lookup only. The translation uses the original cell. */
+            gx = baseX + x / 0x800;
+            gz = baseZ + z / 0x800;
+            if (gx < 0)
+            {
+                gx &= 7;
+            }
+            if (gz < 0)
+            {
+                gz &= 7;
+            }
+            if (gx >= 0x100)
+            {
+                gx = (gx & 7) | 0xF8;
+            }
+            if (gz >= 0x100)
+            {
+                gz = (gz & 7) | 0xF8;
+            }
+            tile = ((s16 *)tileMap + gx)[gz * 0x100];
+            cell = tile & 0x1FF;
+            if (cell == 0)
+            {
+                continue;
+            }
+            ox = x - remX;
+            oz = z - remZ;
+            out->v[0] = ox + (u16)(p0.vx + 0x400) - (u16)start->vx;
+            out->v[2] = oz + (u16)(p0.vz + 0x400) - (u16)start->vz;
+            out->v[1] = offsetY;
+            out->id = cell;
+            out++;
+        }
+    }
+    /* The consumer checks bit 21 before looking up a model. */
+    return out->id = 0x200000;
+}
 
 #define IDENT(m_) \
     (m_)->m[0][0] = 0x1000; (m_)->m[0][1] = 0; (m_)->m[0][2] = 0; \
@@ -5884,7 +6187,7 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     v1.vx = a1->vx >> 12;
     v1.vy = a1->vy >> 12;
     v1.vz = a1->vz >> 12;
-    func_80098DBC(&v0, &v1, a3, records, t);
+    buildTerrainCastRecords(&v0, &v1, a3, records, t);
     v1.vx -= v0.vx;
     v1.vy -= v0.vy;
     v1.vz -= v0.vz;
