@@ -110,7 +110,7 @@ int func_8011C05C(int a0, int a1, int a2, unsigned int a3, short q0, short q1, s
     l.s[6] = q6;
     l.s[7] = q7;
     func_8011C100(&l);
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return a2;
 }
 
@@ -156,7 +156,7 @@ void func_8011C100(void *arg)
 void func_8011C260(void) {
     struct S_800BD054 *s = D_800BD054;
 
-    func_8002C928(
+    enqueueStreamPlayback(
         s->fCC,
         s->fD4,
         s->fD0,
@@ -171,7 +171,7 @@ void func_8011C2A0(s32 unused)
 
 int func_8011C2B4(void)
 {
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return 1;
 }
 
@@ -221,7 +221,7 @@ int func_8011C39C(struct S_800BD054 *s)
     s32 i, j, k;
     s32 x, y;
 
-    if (func_8002B9EC(&data, &chunk) != 0) {
+    if (acquireStreamChunk(&data, &chunk) != 0) {
         return 0;
     }
     if (chunk->f6 == 0) {
@@ -363,7 +363,7 @@ int func_8011C39C(struct S_800BD054 *s)
             s->f0 = 2;
         }
     }
-    func_8002BBE0(chunk);
+    releaseStreamChunk(chunk);
     return 1;
 }
 
@@ -766,7 +766,7 @@ static RECT uploadRight = {480, 256, 96, 256};
 
 int func_8011E7FC(void)
 {
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     LoadImage(&uploadLeft, ovl3Display->f60);
     LoadImage(&uploadRight, ovl3Display->f64);
     return 1;

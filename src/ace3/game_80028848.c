@@ -781,7 +781,7 @@ void readStreamSector(void)
         CdGetSector2(D_800BCBB0, 0x81);
     } else if ((~D_800BCBAC->f0 & 0x400) &&
                ((~D_800BCBAC->f0 & 0x2000) || channel == D_800BCBAC->f1D)) {
-        func_8002B760(header.xa.sub);
+        readStreamChunkSector(header.xa.sub);
     }
     if (D_800BCBAC->f14 <= 0) {
         func_8002999C(1);

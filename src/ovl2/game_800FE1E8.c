@@ -36,7 +36,7 @@ void updateRecordDiscPrompt(void)
 {
     int s1, f, r;
 
-    s1 = func_8002B504();
+    s1 = getDiscStatus();
     f = discCheckSteps[OVL2_GS->discStep](discCheckSteps);
     if (f & 1)
         OVL2_GS->discStep++;
@@ -495,7 +495,7 @@ int checkRecordStageDisc(void *steps)
     DiscCheck *s;
     unsigned char mask;
 
-    status = func_8002B504();
+    status = getDiscStatus();
     if (status == 0) {
         discCheck->result = 1;
         return 0;
@@ -519,7 +519,7 @@ int checkRecordStageDisc(void *steps)
                 result = 3;
             discCheck->result = result;
         }
-        func_8002B428();
+        beginCdStop();
         return 1;
     }
     if (status == 1) {
@@ -531,7 +531,7 @@ int checkRecordStageDisc(void *steps)
             s->result = 3;
         else
             s->result = 5;
-        func_8002B428();
+        beginCdStop();
         return 1;
     }
     if (status == 2) {
@@ -543,7 +543,7 @@ int checkRecordStageDisc(void *steps)
             s->result = status;
         else
             s->result = 4;
-        func_8002B428();
+        beginCdStop();
         return 1;
     }
     return 0;
@@ -551,7 +551,7 @@ int checkRecordStageDisc(void *steps)
 
 int waitForDiscCheckStop(void *steps)
 {
-    return func_8002B528() == 3;
+    return getCdRecoveryPhase() == 3;
 }
 
 int retryDiscCheckWhenBusy(void *steps)
@@ -559,7 +559,7 @@ int retryDiscCheckWhenBusy(void *steps)
     int a;
     DiscCheck *p;
 
-    a = func_8002B528();
+    a = getCdRecoveryPhase();
     if (a != 1)
         return 0;
     p = discCheck;
@@ -2620,7 +2620,7 @@ void allocateGroundMarkers(void)
     }
 }
 
-void func_80105F78(void)
+void allocateMapSelectionSlots(void)
 {
     int i;
 
@@ -2631,12 +2631,12 @@ void func_80105F78(void)
     }
 }
 
-void func_80105FD8(void)
+void rewindMapArena(void)
 {
     setResidentArenaCursor((int)D_80112DAC);
 }
 
-void func_80106000(void)
+void beginMapIntro(void)
 {
     char *p;
     int i;
@@ -2650,7 +2650,7 @@ void func_80106000(void)
     }
 }
 
-void func_8010606C(void)
+void stepMapIntro(void)
 {
     int t;
 
@@ -2700,7 +2700,7 @@ void func_8010606C(void)
 }
 
 /* Initialize both map buffers before the first update. */
-void func_801062B8(void)
+void initMapDrawBuffers(void)
 {
     short i, j;
     int k, y;
@@ -2779,7 +2779,7 @@ void func_801062B8(void)
     drawGroundSelectionSprites();
 }
 
-void func_8010655C(void) {
+void startMapPlaybackCountdown(void) {
     func_800F7524(1, *(short *)((int *)D_800BCE60 + 0xE3));
     updateGroundViewCamera();
     drawGroundMarkerLayer();
@@ -2788,7 +2788,7 @@ void func_8010655C(void) {
     *(unsigned char *)(D_80112DAC + 0x9D5) += 1;
 }
 
-int func_801065C8(void)
+int stepMapPlayback(void)
 {
     int v;
 
@@ -2796,7 +2796,7 @@ int func_801065C8(void)
     stepGroundViewFrame();
     drawGroundMarkerLayer();
     drawGroundSelectionSprites();
-    if (func_8002B59C() == 0) {
+    if (getCdStreamTicks() == 0) {
         v = *(int *)((char *)D_80112DC4 + 0x14C);
         if (v >= 0) {
             *(int *)((char *)D_80112DC4 + 0x14C) = v - 1;
@@ -2804,7 +2804,7 @@ int func_801065C8(void)
         }
     }
     OVL2_GS->f274 = (int)func_8002D3F4((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
-    if (func_8002CAE4(func_800F787C()) == -1
+    if (getStreamPlaybackTicks(func_800F787C()) == -1
         || ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && (*(int *)(D_800BCE60 + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(D_80112DAC + 0x9D4) = *(unsigned char *)(D_80112DAC + 0x9D4) + 1;
         *(unsigned char *)(D_80112DAC + 0x9D5) = 0;
@@ -2818,7 +2818,7 @@ int func_801065C8(void)
     }
 }
 
-void func_8010673C(void)
+void beginMapExit(void)
 {
     unsigned char *p;
 
@@ -2829,7 +2829,7 @@ void func_8010673C(void)
     drawGroundSelectionSprites();
 }
 
-void func_80106780(void)
+void stepMapExit(void)
 {
     updateGroundViewCamera();
     drawGroundMarkerLayer();
@@ -2837,7 +2837,7 @@ void func_80106780(void)
 }
 
 /* PROTO: early zero, final void call has no result. */
-int func_801067B0(void)
+int initMapScreen(void)
 {
     short t;
 
@@ -2848,7 +2848,7 @@ int func_801067B0(void)
     }
     allocateGroundView(t);
     allocateGroundMarkers();
-    func_80105F78();
+    allocateMapSelectionSlots();
     resetGroundViewMotion();
     func_800F7514(mapTracks);
     if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 1) {
@@ -2891,7 +2891,7 @@ void updateMapScreen(void)
     short cx, cz;
     int i;
 
-    /* PROTO: The dispatcher ignores the integer result of func_801065C8 in the middle phase. */
+    /* PROTO: The dispatcher ignores the integer result of stepMapPlayback in the middle phase. */
     MapStep **steps = (MapStep **)&mapPhaseSteps;
 
     steps[MAP_VIEW->f9D4][MAP_VIEW->f9D5]();
@@ -3046,13 +3046,13 @@ void updateMapScreen(void)
             initDrawSlotMotion(0, 1);
             func_800F7524(3, MAP_CONTEXT->f38C);
         }
-        func_80105FD8();
+        rewindMapArena();
     }
 }
 
 #undef MAP_CONTEXT
 
-void func_801071B8(void) {
+void beginMenuFadeOut(void) {
     unsigned char *p = (unsigned char *)D_80112DDC;
 
     p[1] = p[1] + 1;
@@ -3060,7 +3060,7 @@ void func_801071B8(void) {
     setMenuTrailState(3);
 }
 
-void func_80107200(void)
+void waitForMenuEffectFade(void)
 {
     if (*(int *)(D_80112DA8 + 0x14) == 0)
     {
@@ -3073,7 +3073,7 @@ void func_80107200(void)
     }
 }
 
-void func_80107270(void)
+void stepMenuColorFade(void)
 {
     menuFadeFrames = menuFadeFrames - 1;
     if (menuFadeFrames == 0) {
@@ -3085,7 +3085,7 @@ void func_80107270(void)
     D_800BCE48->f0 |= 8;
 }
 
-void func_80107358(void) {
+void finishMenuFadeOut(void) {
     int *p;
 
     p = D_80112DC4;
@@ -3096,7 +3096,7 @@ void func_80107358(void) {
 
 #define PREVIEW_CAM ((Ovl2Cam *)D_800BCE54)
 
-void *func_801073B0(void *arg)
+void *collectPreviewObjects(void *arg)
 {
     Unk801073B0_R *r = arg;
     int i;
@@ -3180,7 +3180,7 @@ extern AxisFilter *D_800BD090;
 #define O4 ((DrawFar *)arg5)
 #define MK ((DrawMarks *)arg6)
 
-void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, int *arg6)
+void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, void *arg5, int *arg6)
 {
     MATRIX m;
     SVECTOR ang;
@@ -3480,7 +3480,7 @@ void func_80107518(int arg0, void *arg1, void *arg2, void *arg3, void *arg4, voi
 #undef O4
 #undef MK
 
-int func_8010817C(int a0, int a1, int a2, int *a3)
+int drawPreviewObjects(int a0, int a1, int a2, int *a3)
 {
     char b20[0x400];
     DrawPlain b420[64];
@@ -3493,8 +3493,8 @@ int func_8010817C(int a0, int a1, int a2, int *a3)
 
     *a3 = 0;
     q = b20;
-    func_801073B0(q);
-    func_80107518(a0, q, b420, b1220, b1360, b14A0, a3);
+    collectPreviewObjects(q);
+    buildPreviewDrawLists(a0, q, b420, b1220, b1360, b14A0, a3);
     s->f0 = (u_long *)a1;
     s->f4 = (u_long *)a2;
     func_80066C80(b14A0, s);
@@ -3510,7 +3510,7 @@ int func_8010817C(int a0, int a1, int a2, int *a3)
 }
 
 
-void func_80108298(void)
+void queuePreviewFileRead(void)
 {
     int buffer;
 
@@ -3524,7 +3524,7 @@ void func_80108298(void)
 
 extern void func_800ED0D4(int arg);
 
-int func_80108334(void)
+int tryInstallPreviewModel(void)
 {
     int s1;
     int *t;
@@ -3576,7 +3576,7 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, f100) == 0x100, "view angles");
 _Static_assert(__builtin_offsetof(Unk800BCE60, input.buttons) == 0x128, "held buttons");
 #endif
 
-void func_801084D0(short a0, int a1)
+void updatePreviewZoomAndRotation(short a0, int a1)
 {
     SVECTOR v;
     int t;
@@ -3620,7 +3620,7 @@ void func_801085F8(int mode)
         PREVIEW_CAM->f28->f8 = 0xFFF00000;
         PREVIEW_CAM->f28->fC = 0;
     } else if (mode == 1) {
-        func_801084D0(e->objectIndex, a);
+        updatePreviewZoomAndRotation(e->objectIndex, a);
         SetGeomOffset(0xA0, 0xF0);
         D_800BCE5C[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
         D_800BCE5C[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
@@ -3684,7 +3684,7 @@ void func_80108874(int mode)
     SetDrawMode((DR_MODE *)firstMode, 0, 0, 0, 0);
     addPrim((int *)PREVIEW_CAM->f10 + 1, firstMode);
 
-    secondMode = (int *)func_8010817C((int)(D_800BCE54 + 0x244),
+    secondMode = (int *)drawPreviewObjects((int)(D_800BCE54 + 0x244),
                                        (int)((int *)PREVIEW_CAM->f10 + 1), PREVIEW_CAM->f14, buf);
     PREVIEW_CAM->f14 = (int)secondMode + 0xC;
     SetDrawMode((DR_MODE *)secondMode, 0, 1, 0, 0);
@@ -3716,7 +3716,7 @@ void func_80108B7C(void)
     D_80112E30[0x4003] = 0;
     allocateOverlaySceneBuffers();
     func_800FC488();
-    func_80108298();
+    queuePreviewFileRead();
     func_800ECE38(D_80112DC4[0x29], 0x10000);
     resetDrawSlotOffset(2, 0x14);
     setActiveDrawSlotMask(2, 0x100000);
@@ -3753,7 +3753,7 @@ void func_80108D90(void)
 {
     Ovl2Obj **objects;
 
-    if (func_80108334() == 1) {
+    if (tryInstallPreviewModel() == 1) {
         ((unsigned char *)D_80112DDC)[1] = 2;
         setMenuRamp(1, 1, 0, 0x19);
         setMenuRamp(3, 1, 0, 0x19);
@@ -3809,7 +3809,7 @@ void func_80108E88(void)
         if (LIST_SEL < 0x30) {
             LIST_SEL++;
         }
-        func_80108298();
+        queuePreviewFileRead();
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(8, 3, -1, -1);
     }
@@ -3817,7 +3817,7 @@ void func_80108E88(void)
         if (LIST_SEL != 0) {
             LIST_SEL--;
         }
-        func_80108298();
+        queuePreviewFileRead();
         setMenuRamp(2, 3, -1, -1);
         setMenuRamp(8, 3, -1, -1);
     }
@@ -3838,7 +3838,7 @@ void func_80108E88(void)
         setMenuRamp(5, 3, -1, -1);
         LIST_LEFT = 1;
     }
-    func_80108334();
+    tryInstallPreviewModel();
     ClearOTagR(VIEW_OT, 0x40);
     setaddr(VIEW_OT, getaddr(&MAIN_OT[3]));
     setaddr(&MAIN_OT[3], &VIEW_OT[0x3F]);
@@ -3953,7 +3953,7 @@ void func_80109660(void)
         OVL2_GS->f100.vx = 0xC00;
         OVL2_GS->f100.vy = 0x2800;
         OVL2_GS->f100.vz = 0;
-        func_80108298();
+        queuePreviewFileRead();
         D_80112DDC[1] = 1;
     } else {
         setMenuRamp(2, 1, 0, 0x19);

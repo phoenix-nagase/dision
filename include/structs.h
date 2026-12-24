@@ -136,7 +136,7 @@ typedef struct {
     char pad6[2];
 } MenuStreamRecord;
 
-/* The header func_8002B9EC hands func_800572C8 with a frame's data. */
+/* The header acquireStreamChunk hands func_800572C8 with a frame's data. */
 typedef struct {
     u8 f0;
     u8 sectorIndex;
@@ -495,5 +495,25 @@ typedef struct {
     s32 count;
     DrawMark marks[1];
 } DrawMarks;
+
+/* File offset 0x280. The checksum pass visits words 1 through 31. */
+typedef union {
+    struct {
+        int checksum;
+        int tag;
+        u8 occupied;
+        u8 unk09;
+        u8 unk0A[2];
+        int writeCount;
+        u8 unk10[0x70];
+    } fields;
+    int words[32];
+} McAccountIndex;
+
+#ifdef __clang__
+_Static_assert(sizeof(McAccountIndex) == 0x80, "account index size");
+_Static_assert(__builtin_offsetof(McAccountIndex, fields.occupied) == 8, "occupied accounts");
+_Static_assert(__builtin_offsetof(McAccountIndex, fields.writeCount) == 12, "index counter");
+#endif
 
 #endif /* STRUCTS_H */

@@ -172,7 +172,7 @@ void updateCardPortPolling(void)
     }
 }
 
-s32 func_800D64C4(s32 arg0)
+s32 scanCardDirectory(s32 arg0)
 {
     char name[16];
     struct DIRENTRY ent;
@@ -196,7 +196,7 @@ s32 func_800D64C4(s32 arg0)
     return D_800DDA48->f54[arg0];
 }
 
-s32 func_800D6604(s32 arg0, s32 arg1)
+s32 stepCardIndexRead(s32 arg0, s32 arg1)
 {
     s32 fd;
     s32 r;
@@ -224,7 +224,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
             return -1;
         }
         func_800AF3E8(fd, 0x280, 0);
-        read(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
+        read(D_800DDA48->f3C, D_800DDA48->accountIndex, sizeof(McAccountIndex));
         D_800DDA48->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
@@ -234,12 +234,12 @@ s32 func_800D6604(s32 arg0, s32 arg1)
     close(D_800DDA48->f3C);
     D_800DDA48->f336 = 0;
     sum = 0x41434533;
-    p = D_800DDA48->f2E8;
+    p = D_800DDA48->accountIndex->words;
     p++;
     for (i = 0x1E; i >= 0; i--) {
         sum ^= *p++;
     }
-    if (D_800DDA48->f2E8[0] != sum || D_800DDA48->f2E8[1] != 0x990426) {
+    if (D_800DDA48->accountIndex->fields.checksum != sum || D_800DDA48->accountIndex->fields.tag != 0x990426) {
         resetCardPorts();
         D_800DDA48->f35A = 0;
         return 2;
@@ -260,7 +260,7 @@ s32 func_800D6604(s32 arg0, s32 arg1)
     return 1;
 }
 
-s32 func_800D6814(s32 arg0, s32 arg1)
+s32 stepCardAccountReads(s32 arg0, s32 arg1)
 {
     s32 fd;
     s32 r;
@@ -271,7 +271,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if ((*(u8 *)&D_800DDA48->f2E8[2] >> D_800DDA48->f50) & 1) {
+    if ((D_800DDA48->accountIndex->fields.occupied >> D_800DDA48->f50) & 1) {
         if (requestCardPollingStop() == 0) {
             return 0;
         }
@@ -293,7 +293,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
                 return -1;
             }
             func_800AF3E8(fd, D_800DDA48->f50 * 0x480 + 0x300, 0);
-            read(D_800DDA48->f3C, D_800DDA48->f2EC[D_800DDA48->f50], 0x480);
+            read(D_800DDA48->f3C, D_800DDA48->accounts[D_800DDA48->f50], 0x480);
             D_800DDA48->f336 = 1;
         }
         r = pollCardEvent(arg0, 0);
@@ -313,12 +313,12 @@ s32 func_800D6814(s32 arg0, s32 arg1)
             return -1;
         }
         sum = 0x41434533;
-        p = (s32 *)D_800DDA48->f2EC[D_800DDA48->f50];
+        p = (s32 *)D_800DDA48->accounts[D_800DDA48->f50];
         p++;
         for (i = 0x11E; i >= 0; i--) {
             sum ^= *p++;
         }
-        if (*(s32 *)D_800DDA48->f2EC[D_800DDA48->f50] != sum) {
+        if (*(s32 *)D_800DDA48->accounts[D_800DDA48->f50] != sum) {
             resetCardPorts();
             D_800DDA48->f35A = 0;
             D_800DDA48->f50 = 0;
@@ -336,7 +336,7 @@ s32 func_800D6814(s32 arg0, s32 arg1)
     return 1;
 }
 
-s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
+s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
 {
     s32 fd;
     s32 r;
@@ -347,7 +347,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (((s16)((Unk800DDA48_Slot *)D_800DDA48->f2EC[arg1])->f16 >> D_800DDA48->f50) & 1) {
+    if (((s16)((Unk800DDA48_Slot *)D_800DDA48->accounts[arg1])->f16 >> D_800DDA48->f50) & 1) {
         if (requestCardPollingStop() == 0) {
             return 0;
         }
@@ -413,7 +413,7 @@ s32 func_800D6AB4(s32 arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-s32 func_800D6D78(s32 arg0, s32 arg1)
+s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
 {
     s32 fd;
     s32 r;
@@ -480,19 +480,19 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
     }
     if (D_800DDA48->f336 == 0) {
         if (arg1 >= 0) {
-            *(u8 *)&D_800DDA48->f2E8[2] |= 1 << arg1;
-            D_800DDA48->f2E8[3]++;
+            D_800DDA48->accountIndex->fields.occupied |= 1 << arg1;
+            D_800DDA48->accountIndex->fields.writeCount++;
         } else {
-            *(u8 *)&D_800DDA48->f2E8[2] = 0;
-            D_800DDA48->f2E8[3] = 0;
+            D_800DDA48->accountIndex->fields.occupied = 0;
+            D_800DDA48->accountIndex->fields.writeCount = 0;
         }
         sum = 0x41434533;
-        p = D_800DDA48->f2E8;
+        p = D_800DDA48->accountIndex->words;
         p++;
         for (i = 0x1E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(D_800DDA48->f2B4[arg0], (D_800DDA48->f2E8[0] = sum, 0x8002));
+        fd = open(D_800DDA48->f2B4[arg0], (D_800DDA48->accountIndex->fields.checksum = sum, 0x8002));
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -504,7 +504,7 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
             return -1;
         }
         func_800AF3E8(fd, 0x280, 0);
-        write(D_800DDA48->f3C, D_800DDA48->f2E8, 0x80);
+        write(D_800DDA48->f3C, D_800DDA48->accountIndex, sizeof(McAccountIndex));
         D_800DDA48->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
@@ -544,21 +544,21 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
         D_800DDA48->f358 = 0;
     }
     if (arg2 < 6) {
-        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f14 = arg2;
-        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = ((Unk800DDA48_Slot *)D_800DDA48->f2EC[arg1])->f16;
-        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 |= 1 << arg2;
+        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f14 = arg2;
+        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 = ((Unk800DDA48_Slot *)D_800DDA48->accounts[arg1])->f16;
+        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 |= 1 << arg2;
     } else if (arg2 == 6) {
-        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f14 = 0;
-        ((Unk800DDA48_Slot *)D_800DDA48->f2F8)->f16 = 0;
+        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f14 = 0;
+        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 = 0;
     }
     if (D_800DDA48->f336 == 0) {
         sum = 0x41434533;
-        p = (s32 *)D_800DDA48->f2F8;
+        p = (s32 *)D_800DDA48->workingAccount;
         p++;
         for (i = 0x11E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->f2F8 = sum, 0x8002));
+        fd = open(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->workingAccount = sum, 0x8002));
         D_800DDA48->f3C = fd;
         if (fd == -1) {
             if (D_800DDA48->f358 < 3) {
@@ -570,7 +570,7 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
             return -1;
         }
         func_800AF3E8(fd, arg1 * 0x480 + 0x300, 0);
-        write(D_800DDA48->f3C, D_800DDA48->f2F8, 0x480);
+        write(D_800DDA48->f3C, D_800DDA48->workingAccount, 0x480);
         D_800DDA48->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
@@ -594,7 +594,7 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
     return 1;
 }
 
-s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     s32 fd;
     s32 r;
@@ -652,8 +652,8 @@ s32 func_800D73B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     return 1;
 }
 
-void func_800D75B4(char *arg) {
-    strcpy(D_800DDA48->f2F8 + 8, arg);
+void setWorkingAccountName(char *arg) {
+    strcpy(D_800DDA48->workingAccount + 8, arg);
 }
 
 void beginMenuExit(void)
@@ -676,7 +676,7 @@ void waitForMenuCardIdle(void)
     }
 }
 
-void func_800D7644(s32 x, s32 y)
+void initMenuGlyphQuads(s32 x, s32 y)
 {
     s16 i;
     s16 j;
@@ -709,7 +709,7 @@ void func_800D7644(s32 x, s32 y)
     LoadImage2(&rect, (u_long *)pal);
 }
 
-int func_800D783C(unsigned char *a)
+int getMenuRomGlyphAddress(unsigned char *a)
 {
     return Krom2RawAdd(a[1] | (a[0] << 8));
 }
@@ -724,7 +724,7 @@ void uploadMenuGlyphs(u8 *str)
     s32 b;
 
     while (*str != 0) {
-        g = (u16 *)func_800D783C(str);
+        g = (u16 *)getMenuRomGlyphAddress(str);
         if ((s32)g != -1) {
             out = buf;
             for (row = 0; row < 15; row++, g++) {
@@ -762,7 +762,7 @@ void uploadMenuGlyphs(u8 *str)
     }
 }
 
-void func_800D7A58(s16 x, s16 y, s16 start, s16 count, u_long *ot)
+void appendMenuGlyphRun(s16 x, s16 y, s16 start, s16 count, u_long *ot)
 {
     s32 i;
 
@@ -776,7 +776,7 @@ void func_800D7A58(s16 x, s16 y, s16 start, s16 count, u_long *ot)
     }
 }
 
-void func_800D7C18(void)
+void resetMenuGlyphQuads(void)
 {
     Unk800DDA50 *q;
     int i;
@@ -786,7 +786,7 @@ void func_800D7C18(void)
     q->f8 = *(POLY_FT4 **)((char *)q + (i << 2));
 }
 
-void func_800D7C40(s32 x, s32 y)
+void setMenuTextOrigin(s32 x, s32 y)
 {
     Unk800DDA58 *p = D_800DDA58;
     p->f20 = x;
@@ -795,14 +795,14 @@ void func_800D7C40(s32 x, s32 y)
     p->f26 = y;
 }
 
-void func_800D7C60(s32 a, s32 b, s32 c)
+void setMenuTextColor(s32 a, s32 b, s32 c)
 {
     D_800DDA58->red = a;
     D_800DDA58->green = b;
     D_800DDA58->blue = c;
 }
 
-void func_800D7C88(arg)
+void setMenuTextBlendMode(arg)
     s16 arg;
 {
     if (arg == -1) {
@@ -814,19 +814,19 @@ void func_800D7C88(arg)
     }
 }
 
-void func_800D7CD4(s32 arg0)
+void setMenuTextRevealTick(s32 arg0)
 {
     D_800DDA58->f48 = (u16)arg0;
 }
 
-void func_800D7CE4(s32 a, s32 b, s32 c)
+void setMenuTextReveal(s32 a, s32 b, s32 c)
 {
     D_800DDA58->f43 = a;
     D_800DDA58->f44 = b;
     D_800DDA58->f46 = c;
 }
 
-s32 func_800D7D08(s32 arg0)
+s32 selectMenuFont(s32 arg0)
 {
     switch (arg0) {
     case 1:
@@ -921,7 +921,7 @@ s32 func_800D7D08(s32 arg0)
     }
 }
 
-void func_800D8094(short *a0, short *a1)
+void getMenuTextCursor(short *a0, short *a1)
 {
     void **p = (void **)&D_800DDA58;
 
@@ -929,7 +929,7 @@ void func_800D8094(short *a0, short *a1)
     *a1 = *(unsigned short *)((char *)*p + 0x22);
 }
 
-void func_800D80C0(void)
+void initMenuText(void)
 {
     s32 i;
     s32 j;
@@ -941,7 +941,7 @@ void func_800D80C0(void)
         D_800DDA58->f8 = D_800DDA58->f0[i];
         D_800DDA58->f40 = 0;
         D_800DDA58->f41 = 0;
-        func_800D7D08(4);
+        selectMenuFont(4);
         for (j = 0; j < 1000; j++) {
             setPolyFT4(D_800DDA58->f8);
             D_800DDA58->f8++;
@@ -949,8 +949,8 @@ void func_800D80C0(void)
     }
     D_800DDA58->f10 = 0;
     D_800DDA58->f43 = 0;
-    func_800D7C40(10, 0xC8);
-    func_800D7C60(0x80, 0x80, 0x80);
+    setMenuTextOrigin(10, 0xC8);
+    setMenuTextColor(0x80, 0x80, 0x80);
 }
 
 void beginMenuText(u_long *ot)
@@ -961,7 +961,7 @@ void beginMenuText(u_long *ot)
     addPrim(ot, D_800DDA58->f1C);
 }
 
-s32 func_800D82A4(u8 ch)
+s32 appendMenuTextGlyph(u8 ch)
 {
     u8 idx;
     s32 row, col;
@@ -1036,7 +1036,7 @@ void func_800D8980(u8 *str)
             w &= 0xFF; /* FAKE(expr): a mask that changes nothing puts the width in v1 and the state pointer in a0 */
             t->f20 += w;
         } else {
-            func_800D82A4(str[i]);
+            appendMenuTextGlyph(str[i]);
         }
     }
 }
@@ -1623,7 +1623,7 @@ int resetMenuDiscCheck(void)
 
 s32 checkMenuStageDisc(void)
 {
-    s32 r = func_8002B504();
+    s32 r = getDiscStatus();
     s32 c;
 
     if (r == 0) {
@@ -1642,7 +1642,7 @@ s32 checkMenuStageDisc(void)
         if (menuStageDiscMask[menuDiscCheck->stage] == 2) {
             menuDiscCheck->result = menuDiscCheck->retry == 0 ? 3 : 5;
         }
-        func_8002B428();
+        beginCdStop();
         return 1;
     }
     if (r == 1) {
@@ -1655,7 +1655,7 @@ s32 checkMenuStageDisc(void)
         } else {
             menuDiscCheck->result = 5;
         }
-        func_8002B428();
+        beginCdStop();
         return 1;
     }
     if (r == 2) {
@@ -1668,7 +1668,7 @@ s32 checkMenuStageDisc(void)
         } else {
             menuDiscCheck->result = 4;
         }
-        func_8002B428();
+        beginCdStop();
         return 1;
     }
     return 0;
@@ -1676,14 +1676,14 @@ s32 checkMenuStageDisc(void)
 
 int waitForMenuDiscPhaseThree(void)
 {
-    return (func_8002B528() ^ 3) == 0;
+    return (getCdRecoveryPhase() ^ 3) == 0;
 }
 
 int resumeMenuDiscCheck(void)
 {
     int a;
 
-    a = func_8002B528();
+    a = getCdRecoveryPhase();
     if (a != 1)
         return 0;
     menuDiscCheck->result = a;
@@ -2105,19 +2105,19 @@ void func_800DBD20(s16 x, s16 y, s32 arg2)
     s16 sx;
     s16 sy;
 
-    func_800D7D08(4);
-    func_800D7C88(2);
-    func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(getMenuTransitionTick(0xF));
-    func_800D7C60(0x80, 0x80, 0x80);
-    func_800D7C40(x, y);
+    selectMenuFont(4);
+    setMenuTextBlendMode(2);
+    setMenuTextReveal(1, 0x1E, 0x28);
+    setMenuTextRevealTick(getMenuTransitionTick(0xF));
+    setMenuTextColor(0x80, 0x80, 0x80);
+    setMenuTextOrigin(x, y);
     func_800D8AA0(func_800D5970(arg2));
     if (D_800DD9DC->f54 & 4) {
         q.semi = 0;
         q.r = 0x28;
         q.g = 0x28;
         q.b = 0x28;
-        func_800D8094(&sx, &sy);
+        getMenuTextCursor(&sx, &sy);
         q.x0 = sx;
         q.y0 = sy;
         q.x1 = sx + 8;
@@ -2205,80 +2205,80 @@ void drawAccountList(s32 arg0, s32 arg1)
     }
     if (D_800DD9DC->f54 & 2) {
         if (arg0 == 0) {
-            func_800D7D08(4);
-            func_800D7CE4(1, 1, 1);
-            func_800D7C88(2);
-            func_800D7CD4(1);
-            func_800D7C40(0x6A, 0x96);
+            selectMenuFont(4);
+            setMenuTextReveal(1, 1, 1);
+            setMenuTextBlendMode(2);
+            setMenuTextRevealTick(1);
+            setMenuTextOrigin(0x6A, 0x96);
             if (mask & 1) {
-                func_800D7C60(0x80, 0x80, 0x80);
+                setMenuTextColor(0x80, 0x80, 0x80);
                 func_800D8AA0(func_800D5970(1));
             } else {
-                func_800D7C60(0x40, 0x40, 0x40);
+                setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
             }
-            func_800D7C40(0x6A, 0xCC);
+            setMenuTextOrigin(0x6A, 0xCC);
             if ((mask >> 1) & 1) {
-                func_800D7C60(0x80, 0x80, 0x80);
+                setMenuTextColor(0x80, 0x80, 0x80);
                 func_800D8AA0(func_800D5970(2));
             } else {
-                func_800D7C60(0x40, 0x40, 0x40);
+                setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
             }
-            func_800D7C40(0x6A, 0x101);
+            setMenuTextOrigin(0x6A, 0x101);
             if ((mask >> 2) & 1) {
-                func_800D7C60(0x80, 0x80, 0x80);
+                setMenuTextColor(0x80, 0x80, 0x80);
                 func_800D8AA0(func_800D5970(3));
             } else {
-                func_800D7C60(0x40, 0x40, 0x40);
+                setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
             }
         }
         if (arg0 == 1) {
-            func_800D7D08(4);
-            func_800D7C88(2);
-            func_800D7CE4(1, 1, 1);
-            func_800D7CD4(1);
+            selectMenuFont(4);
+            setMenuTextBlendMode(2);
+            setMenuTextReveal(1, 1, 1);
+            setMenuTextRevealTick(1);
             if (D_800DD9DC->f54 & 8) {
-                func_800D7C40(0x51, 0xBD);
+                setMenuTextOrigin(0x51, 0xBD);
             } else {
-                func_800D7C40(0x6A, 0xBD);
+                setMenuTextOrigin(0x6A, 0xBD);
             }
             arg0 = mask & 1;
             if (arg0) {
-                func_800D7C60(0x80, 0x80, 0x80);
+                setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(2, 0);
                 func_800D8AA0(func_800D5970(1));
             } else {
-                func_800D7C60(0x40, 0x40, 0x40);
+                setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(2, 1);
                 func_800D8AA0("empty");
             }
             if (D_800DD9DC->f54 & 8) {
-                func_800D7C40(0x51, 0xF2);
+                setMenuTextOrigin(0x51, 0xF2);
             } else {
-                func_800D7C40(0x6A, 0xF2);
+                setMenuTextOrigin(0x6A, 0xF2);
             }
             arg0 = (mask >> 1) & 1;
             if (arg0) {
-                func_800D7C60(0x80, 0x80, 0x80);
+                setMenuTextColor(0x80, 0x80, 0x80);
                 func_800D8AA0(func_800D5970(2));
             } else {
-                func_800D7C60(0x40, 0x40, 0x40);
+                setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
             }
             if (D_800DD9DC->f54 & 8) {
-                func_800D7C40(0x51, 0x125);
+                setMenuTextOrigin(0x51, 0x125);
             } else {
-                func_800D7C40(0x6A, 0x125);
+                setMenuTextOrigin(0x6A, 0x125);
             }
             arg0 = (mask >> 2) & 1;
             if (arg0) {
-                func_800D7C60(0x80, 0x80, 0x80);
+                setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(4, 0);
                 func_800D8AA0(func_800D5970(3));
             } else {
-                func_800D7C60(0x40, 0x40, 0x40);
+                setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(4, 1);
                 func_800D8AA0("empty");
             }
@@ -2309,36 +2309,36 @@ set:
     a = 1;
 done:
     b = D_800BCE60->f95C.f8 & 1;
-    func_800D7D08(4);
-    func_800D7C88(2);
-    func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(getMenuTransitionTick(3));
-    func_800D7C60(0x80, 0x80, 0x80);
-    func_800D7C40(0x6A, 0x96);
+    selectMenuFont(4);
+    setMenuTextBlendMode(2);
+    setMenuTextReveal(1, 0x1E, 0x28);
+    setMenuTextRevealTick(getMenuTransitionTick(3));
+    setMenuTextColor(0x80, 0x80, 0x80);
+    setMenuTextOrigin(0x6A, 0x96);
     func_800D8AA0("New Account");
-    func_800D7C40(0x6A, 0xCC);
+    setMenuTextOrigin(0x6A, 0xCC);
     if (a) {
         func_800D8AA0("Download");
     } else {
-        func_800D7C88(1);
-        func_800D7C60(8, 0x30, 0x28);
+        setMenuTextBlendMode(1);
+        setMenuTextColor(8, 0x30, 0x28);
         func_800D8AA0("Download");
-        func_800D7C88(2);
-        func_800D7C60(0x80, 0x80, 0x80);
+        setMenuTextBlendMode(2);
+        setMenuTextColor(0x80, 0x80, 0x80);
     }
-    func_800D7C40(0x6A, 0x101);
+    setMenuTextOrigin(0x6A, 0x101);
     if (b) {
         func_800D8AA0("re-Open");
     } else {
-        func_800D7C88(1);
-        func_800D7C60(8, 0x30, 0x28);
+        setMenuTextBlendMode(1);
+        setMenuTextColor(8, 0x30, 0x28);
         func_800D8AA0("re-Open");
-        func_800D7C88(2);
-        func_800D7C60(0x80, 0x80, 0x80);
+        setMenuTextBlendMode(2);
+        setMenuTextColor(0x80, 0x80, 0x80);
     }
-    func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(getMenuTransitionTick(4));
-    func_800D7C60(0x80, 0x80, 0x80);
+    setMenuTextReveal(1, 0x1E, 0x28);
+    setMenuTextRevealTick(getMenuTransitionTick(4));
+    setMenuTextColor(0x80, 0x80, 0x80);
 }
 
 void func_800DC5E4(void) {
@@ -2349,13 +2349,13 @@ void drawKeyboardPage(void)
     MenuKey *key = D_800DD9D0->pages[D_800DD9D0->f5C];
     int i;
 
-    func_800D7D08(3);
-    func_800D7C88(2);
-    func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(getMenuTransitionTick(0xF));
-    func_800D7C60(0x80, 0x80, 0x80);
+    selectMenuFont(3);
+    setMenuTextBlendMode(2);
+    setMenuTextReveal(1, 0x1E, 0x28);
+    setMenuTextRevealTick(getMenuTransitionTick(0xF));
+    setMenuTextColor(0x80, 0x80, 0x80);
     for (i = 0; i < 50; i++) {
-        func_800D7C40(key[i].x, key[i].y);
+        setMenuTextOrigin(key[i].x, key[i].y);
         func_800D8AA0(key[i].label);
     }
 }

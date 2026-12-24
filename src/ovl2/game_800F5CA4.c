@@ -38,9 +38,9 @@ extern void setOverlayTextTweenTime(int);
 extern void setOverlayTextBlend(short);
 extern void configureOverlayTextTween(int, int, int);
 extern char D_800CD688[];
-extern int func_8002C580(int);
-extern void func_8002C6F4(int);
-extern void func_8002C71C(int);
+extern int syncStreamQueue(int);
+extern void requestStreamMode(int);
+extern void requestStreamFadeOut(int);
 extern Unk8002B9EC *D_80112E14;
 extern void func_800F9B10(void);
 extern void func_800F7C24(int);
@@ -233,7 +233,7 @@ int func_800F60F0(void)
     D_800BCE48->f4 = 1;
     D_800BCE48->f14 = 0;
     D_800BCE48->f0 |= 9;
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     D_800BCE48->f10 = 0;
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
@@ -440,7 +440,7 @@ int func_800F6848(void)
         }
     }
     if (OVL2_GS->f268 == 1) {
-        if (func_8002B59C() != 0) {
+        if (getCdStreamTicks() != 0) {
             func_8002CC44(3, 0, 0);
             OVL2_GS->f268 = 2;
         }
@@ -464,7 +464,7 @@ int func_800F6848(void)
     if (OVL2_CX->f12C != 0 && (OVL2_CX->f128 & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
         setActiveDrawSlotMask(2, 0);
         setMenuRamp(1, 0, 0, 0);
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         return 0x4000000;
     }
     advanceDebriefTime();
@@ -686,32 +686,32 @@ void func_800F7524(int a, int b)
 {
     int r;
 
-    r = func_8002C580(1);
+    r = syncStreamQueue(1);
     OVL2_SN->f8 = b;
     switch (a) {
     case 1:
         if (r == 0) {
-            func_8002C8D8((u8 *)OVL2_SN->f1018 + (b * 3 << 2), 1, 0);
+            enqueueStreamTrackList((u8 *)OVL2_SN->f1018 + (b * 3 << 2), 1, 0);
             OVL2_SN->f4 = OVL2_SN->f8;
             OVL2_SN->f0 |= 1;
         }
         break;
     case 2:
         if (OVL2_SN->f0 & 2)
-            func_8002C6F4(0);
+            requestStreamMode(0);
         else
-            func_8002C6F4(1);
+            requestStreamMode(1);
         break;
     case 3:
-        func_8002C71C(0);
+        requestStreamFadeOut(0);
         OVL2_SN->f0 &= ~1;
         OVL2_SN->f0 &= ~2;
         break;
     }
     if (OVL2_SN->f4 != OVL2_SN->f8 || (r == 0 && (OVL2_SN->f0 & 1))) {
         if (r < 2 && !(OVL2_CX->f128 & 0xC) && a == 0) {
-            func_8002C71C(0);
-            func_8002C8D8((u8 *)OVL2_SN->f1018 + (OVL2_SN->f8 * 3 << 2), 1, 0);
+            requestStreamFadeOut(0);
+            enqueueStreamTrackList((u8 *)OVL2_SN->f1018 + (OVL2_SN->f8 * 3 << 2), 1, 0);
             OVL2_SN->f4 = OVL2_SN->f8;
             OVL2_SN->f0 |= 1;
             OVL2_SN->f0 &= ~2;
@@ -1655,7 +1655,7 @@ void func_800FA4E4(void)
             PICK->countB = countStageOptions(OVL2_CX->f38C, OVL2_CX->f38E, 1);
         }
         if (OVL2_MN->f2 == 2) {
-            func_8002C6A8(0, 0);
+            requestStreamReset(0, 0);
             if (mapTracks[OVL2_CX->f38C].id != -1 && !(OVL2_CX->f96C & 0x10)) {
                 initDrawSlotMotion(0, 5);
                 initDrawSlotMotion(0, 6);
@@ -1801,7 +1801,7 @@ void initStatPanel(void)
 
     mask = func_800F78B0();
     OVL2_GS->unlockMask = mask;
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     D_80112E10 = (long *)allocResidentBytes(0x13C);
     OVL2_MN->f4 = (int)allocResidentBytes(0x4000);
     OVL2_MN->f0 = 0;
@@ -2490,13 +2490,13 @@ char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
     s.mode = a1;
     func_800FC600(&s);
     func_800FC5A8();
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return buf;
 }
 
 void func_800FC854(void)
 {
-    func_8002C928(D_80112E18->f11058, D_80112E18->f11060,
+    enqueueStreamPlayback(D_80112E18->f11058, D_80112E18->f11060,
                   D_80112E18->f1105C, 0x1000, func_800FC750);
 }
 
@@ -2591,7 +2591,7 @@ int func_800FCC7C(Unk80112E18 *p)
     int a;
 
     if (OVL2_GS->f118 == 1) {
-        if (func_8002B9EC(&t, &D_80112E14) != 0)
+        if (acquireStreamChunk(&t, &D_80112E14) != 0)
             return 0;
         OVL2_GS->f118 = 0;
         if (D_80112E14->f6 == 0)
@@ -2618,14 +2618,14 @@ int func_800FCC7C(Unk80112E18 *p)
         if (DecDCTvlc2(t, p->input[p->f0], p->vlcTable) == 1)
             return 0;
         OVL2_GS->f118 = 1;
-        func_8002BBE0(D_80112E14);
+        releaseStreamChunk(D_80112E14);
         return 1;
     }
     if (OVL2_GS->f118 != 0)
         return 1;
     if (DecDCTvlc2(0, 0, p->vlcTable) != 1) {
         OVL2_GS->f118 = 1;
-        func_8002BBE0(D_80112E14);
+        releaseStreamChunk(D_80112E14);
         return 1;
     }
     return 0;

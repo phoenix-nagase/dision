@@ -45,7 +45,7 @@ PictureListBank stagePictureBank = {{
     finishStagePictureList
 }};
 
-/* func_800D1214 forwards the return register. The single viewer starts
+/* dispatchSinglePictureStep forwards the return register. The single viewer starts
  * at step 0 and its initializer advances directly to step 4. */
 SinglePictureBank singlePictureBank = {{
     {

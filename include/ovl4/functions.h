@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern void func_8002C8D8(void *, int, void (*)(s32));
+extern void enqueueStreamTrackList(void *, int, void (*)(s32));
 extern void moveConsoleCursorBack(void);
 extern void writeConsoleChar(int);
 extern void advanceConsoleLine(void);

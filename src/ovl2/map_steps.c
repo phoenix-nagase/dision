@@ -2,34 +2,34 @@
 #include "ovl2/structs.h"
 #include "ovl2/map_steps.h"
 
-extern void func_80106000(void);
-extern void func_8010606C(void);
-extern void func_801062B8(void);
-extern void func_8010655C(void);
-extern int func_801065C8(void);
-extern void func_8010673C(void);
-extern void func_80106780(void);
-extern int func_801067B0(void);
+extern void beginMapIntro(void);
+extern void stepMapIntro(void);
+extern void initMapDrawBuffers(void);
+extern void startMapPlaybackCountdown(void);
+extern int stepMapPlayback(void);
+extern void beginMapExit(void);
+extern void stepMapExit(void);
+extern int initMapScreen(void);
 extern void updateMapScreen(void);
 
 /* Preserve the two provisional integer returns. The dispatchers ignore them. */
-MapStep mapIntroSteps[2] = {func_80106000, func_8010606C};
-MapMiddle mapMiddleSteps = {func_801062B8, func_8010655C, func_801065C8};
-MapStep mapExitSteps[2] = {func_8010673C, func_80106780};
+MapStep mapIntroSteps[2] = {beginMapIntro, stepMapIntro};
+MapMiddle mapMiddleSteps = {initMapDrawBuffers, startMapPlaybackCountdown, stepMapPlayback};
+MapStep mapExitSteps[2] = {beginMapExit, stepMapExit};
 
 /* The bytes at +0x9D4 and +0x9D5 select a phase and a step within it. */
 MapPhases mapPhaseSteps = {mapIntroSteps, &mapMiddleSteps, mapExitSteps};
 
-MapScreenSteps mapScreenSteps = {func_801067B0, updateMapScreen};
+MapScreenSteps mapScreenSteps = {initMapScreen, updateMapScreen};
 
-extern void func_801071B8(void);
-extern void func_80107200(void);
-extern void func_80107270(void);
-extern void func_80107358(void);
+extern void beginMenuFadeOut(void);
+extern void waitForMenuEffectFade(void);
+extern void stepMenuColorFade(void);
+extern void finishMenuFadeOut(void);
 
 int menuFadeFrames = 0;
 MapStep menuFadeSteps[4] = {
-    func_801071B8, func_80107200, func_80107270, func_80107358
+    beginMenuFadeOut, waitForMenuEffectFade, stepMenuColorFade, finishMenuFadeOut
 };
 
 /* The list dispatcher follows immediately after these 48 records. */

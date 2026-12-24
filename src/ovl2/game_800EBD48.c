@@ -1805,7 +1805,7 @@ int queuePictureRequest(void)
     q->f4 = 0;
     q->f6 = 0;
     q->f8 = 0;
-    func_8002C8D8(q, 1, 0);
+    enqueueStreamTrackList(q, 1, 0);
     return 1;
 }
 
@@ -1815,7 +1815,7 @@ int cancelPictureRequest(void)
     {
         return 0;
     }
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return 1;
 }
 
@@ -2245,7 +2245,7 @@ void queuePictureIntroStream(void *arg)
 #define DB0_INT(off) (*(int *)((char *)D_80112DB0 + (off)))
 
 /* State step: while 0x1698 of D_80112DB0 is set, count 0xF44 down and watch
- * func_8002CAE4 and the confirm button; once slot 3 is idle, set up state 8. */
+ * getStreamPlaybackTicks and the confirm button; once slot 3 is idle, set up state 8. */
 int stepPictureIntroStream(void)
 {
     int r;
@@ -2254,18 +2254,18 @@ int stepPictureIntroStream(void)
     r = getMenuRampState(3);
     func_800EE9E4();
     if (OVL2_PIC->f1698 != 0) {
-        if (func_8002B59C() == 0) {
+        if (getCdStreamTicks() == 0) {
             if (DB0_INT(0xF44) > 0) {
                 DB0_INT(0xF44)--;
                 return 0;
             }
         }
         if (OVL2_PIC->f1698 != 0) {
-            if (func_8002CAE4(*(int *)((char *)D_80112DC4 + 0x12C)) == -1) {
+            if (getStreamPlaybackTicks(*(int *)((char *)D_80112DC4 + 0x12C)) == -1) {
                 setMenuRamp(3, 3, -1, -1);
             } else if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
                 setMenuRamp(3, 3, -1, -1);
-                func_8002C6A8(0, 0);
+                requestStreamReset(0, 0);
             }
         }
     }
@@ -2342,7 +2342,7 @@ void waitForPictureStreamStart(void *arg) {
     int x;
 
     func_800EE9E4();
-    if (func_8002B59C() != 0) {
+    if (getCdStreamTicks() != 0) {
         *(short *)(*(int *)&D_80112DC4 + 0x86) = 0xB;
         return;
     }
@@ -2518,16 +2518,16 @@ int chooseNextPictureStep(void)
     r = getMenuRampState(3);
     func_800EE9E4();
     if (*(int *)(OVL2_VW23 + 0x1698) != 0) {
-        if (func_8002B59C() == 0) {
+        if (getCdStreamTicks() == 0) {
             *(int *)(OVL2_VW23 + 0xF44) -= 1;
             return 0;
         }
         if (*(int *)(OVL2_VW23 + 0x1698) != 0) {
-            if (func_8002CAE4(D_80112DC4[0x4B]) == -1) {
+            if (getStreamPlaybackTicks(D_80112DC4[0x4B]) == -1) {
                 setMenuRamp(3, 3, -1, -1);
             } else if (*(int *)(D_800BCE60 + 0x12C) & 0x10) {
                 setMenuRamp(3, 3, -1, -1);
-                func_8002C6A8(0, 0);
+                requestStreamReset(0, 0);
             }
         }
     }
@@ -2685,7 +2685,7 @@ void checkPictureResourceDisc(void) {
     int *p3;
     int *p4;
 
-    if (func_8002CB58(
+    if (isDiscResourceAvailable(
             pictureRecords[*(short *)((int)*(int * volatile *)&D_80112DC4 + 0x124)].resourceId) == 1) {
         setActiveDrawSlotMask(0, 0);
         p1 = *(int * volatile *)&D_80112DC4;
@@ -2708,12 +2708,12 @@ void startPictureDiscChange(void)
 
     v = func_8002CBA4(pictureRecords[OVL2_GS->f124].resourceId);
     if (v == 1 || v == 3) {
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = 0;
         OVL2_GS->f86 += 1;
     } else if (v == 2) {
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = 1;
         OVL2_GS->f86 += 1;
@@ -2722,7 +2722,7 @@ void startPictureDiscChange(void)
 
 void waitForPictureDiscLidOpen(void) {
     int a;
-    a = func_8002B528();
+    a = getCdRecoveryPhase();
     if (a == 3) {
         *(unsigned short *)((char *)D_80112DC4 + 0x86) += 1;
     }
@@ -2744,7 +2744,7 @@ void pollPictureDiscChange(void) {
     int a;
     char *p;
 
-    a = func_8002B528();
+    a = getCdRecoveryPhase();
     if (a == 0 || a == 2) {
         p = (char *)D_80112DC4;
         *(unsigned short *)(p + 0x86) += 1;
@@ -2765,7 +2765,7 @@ void pollPictureDiscChange(void) {
 
 void recheckPictureResourceDisc(void)
 {
-    if (func_8002CB58(pictureRecords[OVL2_GS->f124].resourceId) == 1)
+    if (isDiscResourceAvailable(pictureRecords[OVL2_GS->f124].resourceId) == 1)
     {
         setActiveDrawSlotMask(0, 0);
         setResidentArenaCursor(OVL2_GS->f28);
@@ -2785,12 +2785,12 @@ void retryPictureDiscChange(void) {
     idx = *(short *)((char *)D_80112DC4 + 0x124);
     r = func_8002CBA4(pictureRecords[idx].resourceId);
     if (r == 1 || r == 3) {
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = 2;
         *(short *)((char *)D_80112DC4 + 0x86) = 2;
     } else if (r == 2) {
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = 3;
         *(short *)((char *)D_80112DC4 + 0x86) = r;
@@ -2802,12 +2802,12 @@ void checkStageDiscMask(void)
     int r;
     int t;
 
-    r = func_8002B504();
+    r = getDiscStatus();
     if (r == 1) {
         t = stageDiscMask[*(short *)(D_800BCE60 + 0x38C)];
         if (t == r || t == 3)
             goto A; /* FAKE(goto): the t == 1 and r == 2 tests share the call block A; the labels sit inside later blocks */
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = r;
         goto bump;
@@ -2826,7 +2826,7 @@ A:
     }
     if (r == 4 || r == -1) {
 C:
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = 0;
 bump:
@@ -2836,7 +2836,7 @@ bump:
 
 void waitForStageDiscLidOpen(void)
 {
-    if (func_8002B528() == 3)
+    if (getCdRecoveryPhase() == 3)
     {
         int *p = *(int *volatile *)&D_80112DC4;
         *(short *)((int)p + 0x86) += 1;
@@ -2847,7 +2847,7 @@ void pollStageDiscChange(void)
 {
     int r;
 
-    r = func_8002B528();
+    r = getCdRecoveryPhase();
     if (r == 0 || r == 2) {
         (*(unsigned short *)((char *)D_80112DC4 + 0x86))++;
     } else if (r == 1) {
@@ -2862,7 +2862,7 @@ void recheckStageDiscMask(void)
     int one;
     int t;
     int v;
-    r = func_8002B504();
+    r = getDiscStatus();
     one = 1;
     x = 2;
     if (r == one) {
@@ -2891,7 +2891,7 @@ A:
     }
     if (r == 4 || r == -1) {
 B:
-        func_8002B428();
+        beginCdStop();
         setActiveDrawSlotMask(0, 0x200000B);
         *(char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x3D) = x;
         *(short *)((char *)D_80112DC4 + 0x86) = one;

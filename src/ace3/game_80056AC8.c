@@ -110,7 +110,7 @@ u8 *func_80056CAC(s32 arg0, s32 arg1, u8 *arg2, u32 arg3, u32 arg4, u32 arg5, s3
     a.f26 = arg9;
     func_80056B88(&a);
     func_80056B30();
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     return arg2;
 }
 
@@ -120,7 +120,7 @@ void func_80056D7C(void)
     if (D_800BD048->f5 != 0) {
         flags |= 0x800;
     }
-    func_8002C928(D_800BD048->f11038, D_800BD048->f11040, D_800BD048->f1103C, flags, func_80056C9C);
+    enqueueStreamPlayback(D_800BD048->f11038, D_800BD048->f11040, D_800BD048->f1103C, flags, func_80056C9C);
 }
 
 s32 func_80056DDC(s32 arg0)
@@ -148,7 +148,7 @@ s32 func_80056DDC(s32 arg0)
 
 s32 func_80056E8C(void)
 {
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     DecDCToutCallback(0);
     return 1;
 }
@@ -240,7 +240,7 @@ s32 func_800572C8(Unk800BD048 *arg0)
     Unk8002B9EC *h;
     s32 hh;
     s32 w;
-    if (func_8002B9EC(&data, &h) != 0) {
+    if (acquireStreamChunk(&data, &h) != 0) {
         return 0;
     }
     if (h->f6 == 0) {
@@ -266,7 +266,7 @@ s32 func_800572C8(Unk800BD048 *arg0)
     }
     arg0->f0 ^= 1;
     DecDCTvlc2(data, arg0->f8[arg0->f0], arg0->f30);
-    func_8002BBE0(h);
+    releaseStreamChunk(h);
     return 1;
 }
 
@@ -473,7 +473,7 @@ s32 func_80057CD0(void)
 {
     s32 n;
     D_800BD040 = 0;
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     D_800BCE48->f10 = 0;
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
@@ -584,7 +584,7 @@ s32 func_80057EBC(void)
 s32 func_80058134(void)
 {
     RECT r;
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     DecDCToutCallback(0);
     r = movieBackupRect[0];
     VSync(0);

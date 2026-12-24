@@ -151,9 +151,9 @@ typedef struct {
     unsigned short f58[2];
     char f5C[2][15][0x14];
     char f2B4[2][26];
-    int *f2E8;
-    Ovl2McRec *f2EC[3];
-    Ovl2McRec *f2F8;
+    McAccountIndex *accountIndex;
+    Ovl2McRec *accounts[3];
+    Ovl2McRec *workingAccount;
     McSaveRecord *f2FC[6];
     McSaveRecord *f314;
     s32 f318;

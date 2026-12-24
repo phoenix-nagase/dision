@@ -899,7 +899,7 @@ int stepMissionFlightScene(void)
         func_80034718();
         D_800BCE54->f14 = func_80034930(*(u32 *)((char *)D_800BCE60 + 0xC), D_800BCE54->f14);
         if (*(u32 *)D_800BCE60 & 0x08000000) {
-            func_8002C6F4(0);
+            requestStreamMode(0);
         }
     } else if (~*(u32 *)D_800BCE60 & 0x10000000) {
         int flag = 0;
@@ -913,7 +913,7 @@ int stepMissionFlightScene(void)
         }
         if (flag) {
             *(u32 *)D_800BCE60 |= 0x04000000;
-            func_8002C6F4(1);
+            requestStreamMode(1);
         }
     }
 
@@ -939,7 +939,7 @@ int func_80034040(void)
         D_800BCE54->f14 = drawTitleRule(D_800BCE60->fC, D_800BCE54->f14, 0x1000);
         if (D_800BCE54->f0 & 0x10000000) {
             func_8003048C();
-            func_8002C6A8(0, 0);
+            requestStreamReset(0, 0);
             if (D_800BCE60->f3A5 == 1 ||
                 (D_800BCE60->input.buttons & 0x10)) {
                 D_800BCE60->f3A5 = 0;
@@ -1521,7 +1521,7 @@ int loadFirstStageFile(void)
     int stage;
     void *t;
 
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     disableGameVoiceReverb();
     if (D_800BCE60->f3A5)
         advanceStageEntry();
@@ -2220,7 +2220,7 @@ s32 updateMissionScene(void)
             requestSceneChange(8, 1);
             D_800BCE60->f0 |= 0x10000000;
             cancelRadioCues();
-            func_8002C71C(0);
+            requestStreamFadeOut(0);
         } else if (D_800BCE54->fC > 0x3C && getRadioCueState() == 0) {
             if (D_800BCE60->f38C == 0x2A) {
                 setZeroGravityFlightControl();
@@ -2239,14 +2239,14 @@ s32 updateMissionScene(void)
             requestSceneChange(8, 1);
             D_800BCE60->f0 |= 0x10000000;
             cancelRadioCues();
-            func_8002C71C(0);
+            requestStreamFadeOut(0);
         } else if (D_800BCEB4->phaseFrame == D_800BCEB0->f24[D_800BCE54->f8]) {
             D_800BCEB4->pendingFlags = 5;
             D_800BCEB4->route = 9;
             requestSceneChange(8, 4);
             D_800BCE60->f0 |= 0x10000000;
             cancelRadioCues();
-            func_8002C71C(0);
+            requestStreamFadeOut(0);
         } else if (o->f8.vx < D_800BCEB0->f10 || D_800BCEB0->f14 < o->f8.vx || o->f8.vz < D_800BCEB0->f18 || D_800BCEB0->f1C < o->f8.vz
                    || (D_800BCE60->f38C == 0x3A && o->f8.vy > -0x300000)
                    || (D_800BCE60->f38C == 0x2A && (o->f8.vy < -0xEA60000 || o->f8.vy > 0x3A98000))) {
@@ -2256,7 +2256,7 @@ s32 updateMissionScene(void)
                 requestSceneChange(8, 8);
                 D_800BCE60->f0 |= 0x10000000;
                 cancelRadioCues();
-                func_8002C71C(0);
+                requestStreamFadeOut(0);
             }
         } else if (D_800BCEB4->route == 9) {
             requestSceneChange(8, D_800BCEB4->interludeArg);
@@ -2264,7 +2264,7 @@ s32 updateMissionScene(void)
             if (D_800BCE60->f38C == 6) {
                 cancelRadioCues();
             }
-            func_8002C71C(0);
+            requestStreamFadeOut(0);
         }
         n = D_800BCEB0->f24[D_800BCE54->f8] - D_800BCEB4->phaseFrame;
         if (n == 0x708) {

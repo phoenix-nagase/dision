@@ -314,7 +314,7 @@ void func_80025EA0(void)
 
     b = peekResidentArena(streamReadSize(0));
     enqueueStreamRead(0, (void *)b, 0);
-    func_8002C580(0);
+    syncStreamQueue(0);
     a = (int *)relocateOffsetList((void *)b);
     loadSampleBank((void *)a[4]);
     uploadTimList(relocateOffsetList((void *)a[0]), *(s32 *)a[0]);
@@ -333,7 +333,7 @@ void func_80025F68(void)
     func_80025B00();
     func_80025DDC();
     func_80025E38();
-    func_8002BCD8();
+    initStreamQueue();
     func_80025EA0();
     func_8002D75C();
     func_8002CBCC();

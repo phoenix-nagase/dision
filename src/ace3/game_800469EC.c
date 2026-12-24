@@ -2751,8 +2751,8 @@ void selectDisplayMessage(s32 id)
     if (r->flags & 1) {
         func_8002F19C((u8)r->selector, 0x1E);
     } else if (r->flags & 2) {
-        func_8002C71C(0);
-        func_8002C8D8(&messageStreamCommands[r->selector], 0, 0);
+        requestStreamFadeOut(0);
+        enqueueStreamTrackList(&messageStreamCommands[r->selector], 0, 0);
     }
     for (i = 0; i < r->lineCount; i++) {
         appendMessageLine(&r->lines[i]);

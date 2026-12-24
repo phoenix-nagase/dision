@@ -157,11 +157,11 @@ void func_80039430(void) {
     func_800798EC();
     D_800BCE54->f0 |= 1;
     D_800BCE60->f0 |= 0x10000000;
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     p = allocResidentBytes(0x48C0);
     k = D_800BCE60->stageIndex;
     D_800BCF78 = 0;
-    func_8002C928(movieStreamIds[k],
+    enqueueStreamPlayback(movieStreamIds[k],
                   (int)p, 0x48C0, 0x3000, func_80039420);
     func_800304F4();
     resetEffectPools();
@@ -196,7 +196,7 @@ void func_800395D4(void)
     Unk800BCE60 *p;
     int flag;
 
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     idx = movieSlotIndices[D_800BCE60->stageIndex];
     base = D_800BCE54->f26C;
     D_800BCF60 = base[idx] + 4;
@@ -224,7 +224,7 @@ void func_800395D4(void)
 }
 
 extern void func_800399D4(void);
-extern int func_8002BCA4(void);
+extern int getReadyStreamChunkCount(void);
 extern void func_80092AB8(void);
 extern void func_80093FC0(int t);
 extern void func_80094380(int a0);
@@ -261,14 +261,14 @@ void func_800396E8(void)
         func_8002CC44(0xFF, 0, 0);
     }
     func_800399D4();
-    ready = func_8002BCA4();
+    ready = getReadyStreamChunkCount();
     if (D_800BCF6C != 0) {
         if (ready < 2 && D_800BCF78 != 1) {
             D_800BCF6C = 0;
             return;
         }
         if (movieChunkIndex == 0) {
-            if (func_8002B9EC(&D_800BCF80, &D_800BCF84)) {
+            if (acquireStreamChunk(&D_800BCF80, &D_800BCF84)) {
                 D_800BCF6C = 0;
                 if (D_800BCF78 == 0) {
                     return;
@@ -315,7 +315,7 @@ void func_800396E8(void)
     }
     movieChunkIndex++;
     if (movieChunkIndex >= movieChunkFrames) {
-        func_8002BBE0(D_800BCF84);
+        releaseStreamChunk(D_800BCF84);
         movieChunkIndex = 0;
     }
 }

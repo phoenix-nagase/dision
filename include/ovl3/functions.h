@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern void func_8002C6A8(void *, void (*)(s32));
+extern void requestStreamReset(void *, void (*)(s32));
 void func_8011B328(St_8011B328 *);
 void func_8011B39C(Ovl3Records *);
 extern void ovl3UploadImages(void);

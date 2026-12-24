@@ -63,7 +63,7 @@ s32 initMenuSceneState(void)
     allocateCardBuffers();
     func_800D5550();
     D_800DD9D0->f18 = 0;
-    func_800D80C0();
+    initMenuText();
     func_800CD1A0();
     return 0x04000000;
 }
@@ -76,8 +76,8 @@ s32 updateMenuScene(void)
     D_800DD9D0->f8 = D_800DD9D0->f0[D_800BCE60->f4];
     beginMenuOrderingTable(ot + 1);
     beginMenuText(getMenuOrderingTable() + 1);
-    func_800D7C40(0x32, 0x12C);
-    func_800D7C60(0x40, 0x40, 0x40);
+    setMenuTextOrigin(0x32, 0x12C);
+    setMenuTextColor(0x40, 0x40, 0x40);
     if (D_800DD9D0->f18 != 0) {
         updateCardPortPolling();
     }
@@ -94,7 +94,7 @@ s32 updateMenuScene(void)
         return 0x60000005;
     }
     if (D_800DD9D0->f58 != 0) {
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         if (D_800DD9D0->f18 != 0) {
             closeMenuCardEvents();
         }
@@ -256,7 +256,7 @@ s32 beginAccountMenuLoad(void)
     D_800BCE48->f10 = 0;
     D_800BCE48->f11 = 0;
     D_800BCE48->f12 = 0;
-    func_8002C6A8(0, 0);
+    requestStreamReset(0, 0);
     func_800DC810();
     D_800DD9DC->f24 = relocateOffsetList(initialMenuScript);
     if (D_800BCE60->f95C.f10 & 2) {
@@ -264,7 +264,7 @@ s32 beginAccountMenuLoad(void)
     } else {
         setMenuPageMask(0);
     }
-    func_800D80C0();
+    initMenuText();
     D_800BCE50->f60 = 0x70;
     t = (s32)allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
     D_800BCE60->assetReadPending = 1;
@@ -300,13 +300,13 @@ s32 pollAccountMenuLoad(void)
         }
     }
     beginMenuText(D_800BCE60->f8);
-    func_800D7D08(7);
-    func_800D7C88(-1);
-    func_800D7CE4(1, 1, 1);
-    func_800D7CD4(1);
-    func_800D7C60(0x18, 0xB8, 0xD0);
+    selectMenuFont(7);
+    setMenuTextBlendMode(-1);
+    setMenuTextReveal(1, 1, 1);
+    setMenuTextRevealTick(1);
+    setMenuTextColor(0x18, 0xB8, 0xD0);
     if (D_800BCE60->f95C.f10 & 2) {
-        func_800D7C40(0xE9, 0x91);
+        setMenuTextOrigin(0xE9, 0x91);
         func_800D8AA0("LOG OUT");
     }
     beginMenuOrderingTable(D_800BCE60->f8);
@@ -604,7 +604,7 @@ void updateIntroMenu(void)
         D_800DD9D0->groupStep = 0;
         D_800DD9D0->f78 = 0;
         playGameSample(0x3B);
-        func_8002C6A8(0, 0);
+        requestStreamReset(0, 0);
         D_800DD9D0->f18 = 0;
         closeMenuCardEvents();
         resetCardPorts();
@@ -670,8 +670,8 @@ void updateIntroMenu(void)
     } else {
         setMenuScriptCondition(5, 0);
     }
-    if (func_8002CB58(D_800DD9D0->f7C.f0) == 1 && D_800DD9D0->group == 2 && func_8002C580(1) == 0) {
-        func_8002C8D8(&D_800DD9D0->f7C, 1, 0);
+    if (isDiscResourceAvailable(D_800DD9D0->f7C.f0) == 1 && D_800DD9D0->group == 2 && syncStreamQueue(1) == 0) {
+        enqueueStreamTrackList(&D_800DD9D0->f7C, 1, 0);
     }
 }
 
@@ -1046,14 +1046,14 @@ void updateDifficultyMenu(void)
     } else if (difficulty >= 3) {
         difficulty = 2;
     }
-    func_800D7D08(4);
-    func_800D7C60(0x80, 0x80, 0x80);
-    func_800D7C88(2);
-    func_800D7C40(0x6A, 0xA6);
+    selectMenuFont(4);
+    setMenuTextColor(0x80, 0x80, 0x80);
+    setMenuTextBlendMode(2);
+    setMenuTextOrigin(0x6A, 0xA6);
     func_800D8AA0("easy");
-    func_800D7C40(0x6A, 0xDA);
+    setMenuTextOrigin(0x6A, 0xDA);
     func_800D8AA0("normal");
-    func_800D7C40(0x6A, 0x10E);
+    setMenuTextOrigin(0x6A, 0x10E);
     func_800D8AA0("hard");
     if (pressed & 0x20) {
         D_800DD9D0->page = 0;
@@ -1132,8 +1132,8 @@ void func_800CF004(void)
     pushMenuHistoryCode(0x12);
 }
 
-extern void func_8002BD28(s32);
-extern void func_8002BD5C(void);
+extern void setStreamMono(s32);
+extern void applyStreamMix(void);
 extern s32 func_800DA340(void);
 extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
@@ -1178,11 +1178,11 @@ void func_800CF06C(void)
         setMenuScriptCondition(7, 2);
     }
     if (D_800BCE60->f39A & 1) {
-        func_8002BD28(1);
+        setStreamMono(1);
     } else {
-        func_8002BD28(0);
+        setStreamMono(0);
     }
-    func_8002BD5C();
+    applyStreamMix();
 
     bar.x = D_800BCE60->f398 * 221 / 255 + 0x45;
     bar.y = 0xE5;
@@ -1789,7 +1789,7 @@ void checkAccountFileSpace(void)
     char *p;
     u16 v;
 
-    r = func_800D64C4(D_800DD9D0->cardPort);
+    r = scanCardDirectory(D_800DD9D0->cardPort);
     if (r == -1) {
         return;
     }
@@ -1848,7 +1848,7 @@ void stepAccountFileCreation(void)
 void func_800D08DC(void) {
     s32 r;
 
-    r = func_800D6D78(D_800DD9D0->cardPort, 1);
+    r = stepCardHeaderWrite(D_800DD9D0->cardPort, 1);
     if (r == -1) {
         D_800DD9D0->pageStep += 2;
         setMenuScriptCondition(1, 0x23);
@@ -1913,7 +1913,7 @@ void func_800D0B0C(void)
 {
     s32 r;
 
-    r = func_800D6604(D_800DD9D0->cardPort, 1);
+    r = stepCardIndexRead(D_800DD9D0->cardPort, 1);
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 2;
         setMenuScriptCondition(1, 0x23);
@@ -1937,7 +1937,7 @@ void func_800D0BFC(void)
 {
     s32 r;
 
-    r = func_800D6814(D_800DD9D0->cardPort, 1);
+    r = stepCardAccountReads(D_800DD9D0->cardPort, 1);
     if (r == -1) {
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
         setMenuScriptCondition(1, 0x23);
@@ -2234,7 +2234,7 @@ void checkMenuDiscStatus(void)
 {
     int s;
 
-    s = func_8002B504();
+    s = getDiscStatus();
     if (s == 0) {
         setMenuScriptCondition(1, 0x49);
     }
@@ -2243,7 +2243,7 @@ void checkMenuDiscStatus(void)
         ((UnkLocal800DD9D0 *)D_800DD9D0)->groupStep = 0;
     } else if (s == 4 || s == -1 || s == 2) {
         setMenuScriptCondition(1, ((UnkLocal800DD9D0 *)D_800DD9D0)->fD4 + 0x46);
-        func_8002B428();
+        beginCdStop();
         ((UnkLocal800DD9D0 *)D_800DD9D0)->pageStep = ((UnkLocal800DD9D0 *)D_800DD9D0)->pageStep + 1;
         pushMenuHistoryCode(0x25);
     }
@@ -2254,7 +2254,7 @@ void showMenuDiscPrompt(void)
     setMenuPageMask(0x400036);
     setMenuScriptCondition(4, 4);
     func_800DC028(0);
-    if (func_8002B528() == 3)
+    if (getCdRecoveryPhase() == 3)
     {
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
     }
@@ -2264,7 +2264,7 @@ void waitForMenuDiscRetry(void) {
     Unk800DD9D0 *p;
     u16 v;
 
-    if (func_8002B528() == 1) {
+    if (getCdRecoveryPhase() == 1) {
         setMenuScriptCondition(1, 0x49);
         p = D_800DD9D0;
         v = p->pageStep;

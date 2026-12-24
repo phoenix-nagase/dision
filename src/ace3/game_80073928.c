@@ -5482,14 +5482,14 @@ void beginReplayScene(void)
     if (D_800BCE60->f3A5 != 0) {
         i = missionTrackIndex(D_800BCE60->f38C);
         p = missionTrackLists[i];
-        if (func_8002CB58(p->id) == 0) {
+        if (isDiscResourceAvailable(p->id) == 0) {
             k = (s16)D_800BCE60->f38C % 6;
             k += 1;
             p = &replayTracks[k];
         }
-        func_8002C8D8(p, 0, 0);
+        enqueueStreamTrackList(p, 0, 0);
     } else {
-        func_8002C8D8(replayTracks, 0, 0);
+        enqueueStreamTrackList(replayTracks, 0, 0);
     }
     resetParticlePools();
     func_80079680();
@@ -5586,7 +5586,7 @@ void restoreReplayObjects(void)
 {
     int i;
 
-    func_8002C71C(0);
+    requestStreamFadeOut(0);
     func_8007F298();
     func_8007EC54(1);
     D_800BD0B8->f0 = 0;
