@@ -32,21 +32,21 @@ typedef struct {
 } StreamCommand;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 readCount;
+    s32 writeCount;
     StreamCommand commands[16];
     s32 priorityActive;
     StreamCommand priority;
-    s32 f160;
-    s32 f164;
+    s32 mono;
+    s32 volume;
     s32 readDone;
     s32 readResult;
-    s32 f170;
+    s32 fadeStartTick;
     s32 activeId;
-    s32 f178;
-    u32 f17C;
-    u32 f180;
-} Unk800BCBBC;
+    s32 requestedMode;
+    u32 readBase;
+    u32 readEnd;
+} StreamQueue;
 
 typedef struct {
     s32 f0;
@@ -1545,13 +1545,13 @@ typedef struct {
 typedef struct {
     s32 headerWords, payloadWords, mode, count;
     s32 *headers, *payloads;
-    s32 f18;
-    s32 *f1C, *f20;
-    s32 f24, f28;
-    s32 *f2C, *f30;
-    s32 f34, f38;
-    s32 *f3C, *f40;
-} Unk800BCBB4;
+    s32 writeSectorOffset;
+    s32 *writeChunkHeader, *writeChunkPayload;
+    s32 f24, lastSectorIndex;
+    s32 *writeSectorHeader, *writeSectorPayload;
+    s32 readyChunkCount, readSectorOffset;
+    s32 *readHeader, *readPayload;
+} StreamCursor;
 
 typedef struct {
     u32 busy;

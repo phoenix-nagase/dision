@@ -4892,3 +4892,95 @@ Bank 3 lists pictures with nonzero status in index order from 26 through 174. Ea
 Confirm starts the picture resource disc check in phase 4. Once the disc matches, phase 2 starts the single-picture viewer at step 0. The viewer uses the selected index as a one-entry list and jumps to step 4. On exit, phase 3 reloads the menu resources and restores the same page and row. Cancel from the menu enters phase 5, which checks the stage disc mask.
 
 The control panel has four pages for five pad profiles. Resetting a page replaces its 15 button assignments and sets both shared profile switches. Pages 0, 1 and 3 also reset the axis assignments and reversal settings. Page 2 leaves those settings untouched.
+
+## Stream queue and sector ring
+
+In `StreamQueue` at 800C5658, `writeCount - readCount` gives the number
+of ordinary commands pending. The queue masks each counter with 15 to
+select a slot. Enqueuing advances `writeCount`, and a successful ordinary
+dispatch advances `readCount`. A priority dispatch leaves both counters
+alone.
+
+`stepStreamMode` stores the argument passed to `requestCdStreamPause` in
+`requestedMode` even when the helper returns -1. A nonzero value
+holds both the track-list and fade-out handlers. Both handlers measure
+elapsed ticks from `fadeStartTick`. During fade-in the track-list handler
+refreshes that tick while request flag 0x01000000 is clear.
+
+In `StreamCursor` at 800C5408, `readyChunkCount` counts complete chunks
+awaiting acquisition. The writer keeps the start of the chunk in
+`writeChunkHeader` and `writeChunkPayload` while the sector pointers
+advance. After the last sector arrives, the writer marks all headers in
+the chunk ready and increments the count once. A successful
+`acquireStreamChunk` advances the reader by the chunk's sector count
+and decrements the count once. Releasing the headers later leaves
+the count unchanged.
+
+## Panel portraits, HUD messages and chase guidance
+
+`drawHudPanel` selects the current packet buffer and clears its two
+message counters. Frame flag bit 29 skips the paired messages. The
+separate cue can still draw at its current tick. The panel always links
+its first sprite, even when closed. As the panel slides left, the two
+horizontal strips start growing after the first 14 pixels.
+
+`setPanelPortrait` takes a one-based ID. Repeating it preserves the
+position and animation. Zero requests a closing animation. The window
+opens through 43×6, 12×41, 21×20 and 43×41, centered within the full
+rectangle. Animated closing quarters the height each step. Cancelling
+radio cues hides the portrait immediately.
+
+`selectPanelMessagePair` accepts a lower choice index or an idle slot.
+The pair uses layouts 0 through 11. Independent cues start at layout 12.
+`stepAndDrawHudMessage` checks sound before advancing the tick and tests
+blinking afterward. Expiration clears the live flag, but the final tick
+can still draw. Layout 255 returns zero without changing the indicator.
+
+`drawGuidanceHud` dispatches by mission actor group. Modes 0 and 1
+project left, right and center markers at 16 depths along a curved path.
+A failed projection skips only that marker. Two moving lines show the
+player's displacement from the chase pose, clamped to 64 pixels on
+either side of the fixed cross at (160, 120).
+
+## Overlay 1 account setup
+
+The rank display feeds 52 sorted mission ranks to the menu script. From the intro menu, the first choice opens account setup. The third choice runs a stage disc check within the intro menu.
+
+Name entry accepts up to eight characters and rejects a leading space. Moving right from key 38 lands on key 26. Confirming a nonempty name opens a second prompt. Accepting it copies the name, resets the mission times to 36,000 frames and clears the ranks. Only the first 60 of 80 detail entries are cleared.
+
+After difficulty selection, the player can skip directly to the save prompt or open sound options. The two volume controls move in steps of 16 and stop at 0 and 255. The next prompt opens screen adjustment or returns to sound options. Adjustment allows horizontal positions from −12 to 12 and vertical positions from 0 to 8. Reset sets the position to (−2, 0).
+
+## Overlay 1 account loading
+
+Group 4 waits for both card ports to report a nonzero status. Status 6 ends that wait, but counts as unavailable alongside 2. If both ports are unavailable, the menu shows the no-card prompt. Otherwise, when exactly one port reports a game file (status 5), the menu selects it on entry.
+
+After confirmation, the menu checks for a card error, an unformatted card and a missing game file, in that order. Dismissing either of the first two notices restarts the status wait. Dismissing the missing-file notice returns to port selection. A status of 2 or 6 takes priority over dismissal and restarts the wait in all three cases.
+
+The menu reads the index and occupied accounts before offering the three account slots. Confirming an occupied slot copies the account into the working record and restores its settings and file cursor before the save reads begin. Successful reads open file selection. Invalid save data and exhausted retries enter the same error step, but only exhausted retries hide the account list immediately.
+
+## Overlay 2 viewer selection and save pages
+
+`selectInitialViewerBank` chooses the first viewer and resets its step.
+The picture list request takes priority over the save menu request.
+Both take priority over the record viewer shortcut for stage 59.
+`dispatchMenuViewerStep` invokes one callback from the selected bank.
+
+The save menu opens with a prompt. Accepting it starts the card check.
+If both ports already report nonzero status, the menu skips the wait
+and goes straight to page 2. Otherwise it waits for both results and
+finishes the transition before advancing. Page 2 shows another prompt
+if each port reports either 2 or 6. Otherwise it moves to page 3.
+
+Each of three accounts has six save slots. On page 15 the menu writes
+the account first, then packs the selected save. `stepSaveRecordWrite`
+writes one 384-byte record and polls for completion without issuing a
+second write while the first is pending. Open and completion failures
+share a budget of three retries. Success advances to page 16.
+
+## Overlay 2 menu entry and frame dispatch
+
+Scene step 7 selects the current packet buffer and initializes the menu. Entry skips to step 8 if flag 0x08 is set or the mode is neither 0 nor 3. The longer path fades the background over 33 updates, including both black and the target color. It then starts the trail and checks for state 1 on the next update. On this path, modes 0 and 3 with flag 0x20 start the trail twice, so the start sound is requested twice.
+
+Step 8 links the ordering tables, calls one menu phase and draws the effects before checking for an exit. A nonzero scene command takes priority over the two requests for scenes 4 and 5, in that order. Only the explicit command path individually keys off the five menu voices and disables reverb. All three exit paths stop the voices and request a stream reset.
+
+The stage group read waits for the pending flag to reach zero before relocation. The detail, picture and record page loaders wait only while it equals one. All four paths finish at load step 3, which does nothing and can be called repeatedly.

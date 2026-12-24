@@ -65,7 +65,7 @@ void dispatchMenuPage(void)
     }
 }
 
-void func_800D1A5C(void)
+void beginLoadCardScanWait(void)
 {
     unsigned short *p;
 
@@ -78,7 +78,7 @@ void func_800D1A5C(void)
     setMenuScriptCondition(4, 5);
 }
 
-void func_800D1ADC(void)
+void waitForLoadCardStatuses(void)
 {
     int a;
     int b;
@@ -94,7 +94,7 @@ void func_800D1ADC(void)
     }
 }
 
-void func_800D1B2C(void)
+void checkForLoadCards(void)
 {
     s32 a;
     s32 b;
@@ -119,7 +119,7 @@ void func_800D1B2C(void)
 }
 
 
-void func_800D1C18(void)
+void updateNoLoadCardPrompt(void)
 {
     s32 a;
     s32 b;
@@ -144,7 +144,7 @@ void func_800D1C18(void)
 }
 
 
-void func_800D1CF0(void)
+void beginLoadPortSelection(void)
 {
     s32 a;
     s32 b;
@@ -169,7 +169,7 @@ void func_800D1CF0(void)
 }
 
 
-void func_800D1DCC(void) {
+void selectLoadCardPort(void) {
     s32 a;
     s32 b;
     s32 old;
@@ -227,7 +227,7 @@ void func_800D1DCC(void) {
     }
 }
 
-void func_800D202C(void)
+void checkLoadCardError(void)
 {
     s32 r;
     Unk800DD9D0 *p;
@@ -245,7 +245,7 @@ void func_800D202C(void)
     }
 }
 
-void func_800D20BC(void)
+void updateLoadCardErrorPrompt(void)
 {
     int r;
 
@@ -262,7 +262,7 @@ void func_800D20BC(void)
     }
 }
 
-void func_800D2154(void)
+void checkLoadCardFormat(void)
 {
     if (getCardPortStatus(D_800DD9D0->cardPort) == 3)
     {
@@ -277,7 +277,7 @@ void func_800D2154(void)
     }
 }
 
-void func_800D21D0(void)
+void updateUnformattedCardPrompt(void)
 {
     s32 r;
 
@@ -295,7 +295,7 @@ void func_800D21D0(void)
 }
 
 
-void func_800D2268(void)
+void checkForMissingSaveFile(void)
 {
     if (getCardPortStatus(D_800DD9D0->cardPort) == 4) {
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
@@ -307,7 +307,7 @@ void func_800D2268(void)
     }
 }
 
-void func_800D22E4(void)
+void updateMissingSaveFilePrompt(void)
 {
     s32 r;
 
@@ -325,7 +325,7 @@ void func_800D22E4(void)
 }
 
 
-void func_800D237C(void)
+void beginAccountListRead(void)
 {
     D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
     setMenuScriptCondition(1, 7);
@@ -334,7 +334,7 @@ void func_800D237C(void)
     func_800D5548();
 }
 
-void func_800D23CC(void)
+void updateAccountListIndexRead(void)
 {
     s32 r;
 
@@ -355,7 +355,7 @@ void func_800D23CC(void)
 }
 
 
-void func_800D248C(void)
+void updateAccountListRead(void)
 {
     s32 r;
 
@@ -379,7 +379,7 @@ void func_800D248C(void)
 }
 
 
-void func_800D255C(void) {
+void updateAccountListReadError(void) {
     int ret;
 
     ret = getCardPortStatus(D_800DD9D0->cardPort);
@@ -398,7 +398,7 @@ void func_800D255C(void) {
     }
 }
 
-void func_800D2600(void)
+void beginAccountSelection(void)
 {
     Unk800DD9D0 *p = D_800DD9D0;
 
@@ -484,7 +484,7 @@ void updateAccountSelection(void)
     }
 }
 
-void func_800D2954(void)
+void beginSelectedAccountLoad(void)
 {
     u16 *p = (u16 *)((char *)D_800DD9D0 + 0x4E);
 
@@ -493,7 +493,7 @@ void func_800D2954(void)
     pushMenuHistoryCode(12);
 }
 
-void func_800D2994(void)
+void applySelectedAccount(void)
 {
     func_800D47B8(D_800DD9D0->accountSlot);
     func_800D4808(&D_800DD9D0->f5F);
@@ -502,7 +502,7 @@ void func_800D2994(void)
 }
 
 
-void func_800D29FC(void)
+void updateSelectedAccountSaveReads(void)
 {
     s32 r;
 
@@ -1558,7 +1558,7 @@ void buildCardHeader(s32 **icons, s32 *extra)
     cardHeader->f57 = 0;
     cardHeader->f58 = 0;
     cardHeader->f5C = 0;
-    n = func_800CCE38(icons, tab);
+    n = resolveCardIconFrames(icons, tab);
     cardHeader->iconMode = n + 0x10;
     /* Copy the shared palette, then one 128-byte image per icon frame. */
     for (j = 0; j < 8; j++) {
@@ -1963,15 +1963,15 @@ s32 func_800D5EC4(s32 arg0)
 
 /* Group 4 uses the same page and step fields as group 3. */
 short newFileDifficulty = 0;
-Ovl1Handler D_800DD5F4[] = {func_800D1A5C, func_800D1ADC};
-Ovl1Handler D_800DD5FC[] = {func_800D1B2C, func_800D1C18};
-Ovl1Handler D_800DD604[] = {func_800D1CF0, func_800D1DCC};
-Ovl1Handler D_800DD60C[] = {func_800D202C, func_800D20BC};
-Ovl1Handler D_800DD614[] = {func_800D2154, func_800D21D0};
-Ovl1Handler D_800DD61C[] = {func_800D2268, func_800D22E4};
-Ovl1Handler D_800DD624[] = {func_800D237C, func_800D23CC, func_800D248C, func_800D255C};
-Ovl1Handler D_800DD634[] = {func_800D2600, updateAccountSelection};
-Ovl1Handler D_800DD63C[] = {func_800D2954, func_800D2994, func_800D29FC, func_800D2AE8};
+Ovl1Handler D_800DD5F4[] = {beginLoadCardScanWait, waitForLoadCardStatuses};
+Ovl1Handler D_800DD5FC[] = {checkForLoadCards, updateNoLoadCardPrompt};
+Ovl1Handler D_800DD604[] = {beginLoadPortSelection, selectLoadCardPort};
+Ovl1Handler D_800DD60C[] = {checkLoadCardError, updateLoadCardErrorPrompt};
+Ovl1Handler D_800DD614[] = {checkLoadCardFormat, updateUnformattedCardPrompt};
+Ovl1Handler D_800DD61C[] = {checkForMissingSaveFile, updateMissingSaveFilePrompt};
+Ovl1Handler D_800DD624[] = {beginAccountListRead, updateAccountListIndexRead, updateAccountListRead, updateAccountListReadError};
+Ovl1Handler D_800DD634[] = {beginAccountSelection, updateAccountSelection};
+Ovl1Handler D_800DD63C[] = {beginSelectedAccountLoad, applySelectedAccount, updateSelectedAccountSaveReads, func_800D2AE8};
 Ovl1Handler D_800DD64C[] = {func_800D2E74, func_800D2FB8};
 Ovl1Handler newFileDifficultySteps[] = {func_800D34FC, func_800D3584};
 Ovl1Handler D_800DD65C[] = {func_800D37FC, func_800D3840, func_800D3A24, func_800D3A8C};

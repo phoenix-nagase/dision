@@ -11,14 +11,14 @@
 Unk800BCBA8 *D_800BCBA8;
 Unk800BCBAC *D_800BCBAC;
 Unk800BCBB0 *D_800BCBB0;
-Unk800BCBBC *D_800BCBBC;
+StreamQueue *streamQueuePtr;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(StreamCommand, complete) == 0x10, "stream completion");
 _Static_assert(sizeof(StreamCommand) == 20, "stream command stride");
 _Static_assert(__builtin_offsetof(Unk800BCBA8, tick) == 0x20, "disc tick source");
-_Static_assert(__builtin_offsetof(Unk800BCBBC, priority) == 0x14C, "priority command");
-_Static_assert(__builtin_offsetof(Unk800BCBBC, f160) == 0x160, "command end");
+_Static_assert(__builtin_offsetof(StreamQueue, priority) == 0x14C, "priority command");
+_Static_assert(__builtin_offsetof(StreamQueue, mono) == 0x160, "command end");
 _Static_assert(sizeof(InputLayout) == 20, "input table stride");
 _Static_assert(__builtin_offsetof(InputLayout, source) == 0x10, "input source");
 _Static_assert(__builtin_offsetof(Unk800BCE88, f18) == 0x18, "input dimensions");
@@ -47,7 +47,7 @@ s32 D_800BCE90;
 u8 D_800BCE8C;
 u8 D_800BCE8E;
 u8 D_800BCE8F;
-Unk800BCBB4 *D_800BCBB4;
+StreamCursor *streamCursorPtr;
 extern QueuedSound queuedSounds[32];
 unsigned char D_800BCE98;
 unsigned char D_800BCE99;
@@ -705,41 +705,41 @@ void initStreamRing(s32 *base, s32 size, s32 mode)
 {
     s32 bytes;
     s32 count;
-    Unk800BCBB4 *s;
+    StreamCursor *s;
 
     if (!mode)
         bytes = 0x800;
     else
         bytes = 0x918;
     count = size / bytes;
-    s = D_800BCBB4;
+    s = streamCursorPtr;
 
     s->headerWords = 8;
     s->headers = base;
     s->mode = mode;
-    s->f18 = 0;
-    s->f28 = 0;
-    s->f34 = 0;
-    s->f38 = 0;
+    s->writeSectorOffset = 0;
+    s->lastSectorIndex = 0;
+    s->readyChunkCount = 0;
+    s->readSectorOffset = 0;
     s->count = count;
     s->payloads = base + s->headerWords * count;
-    s->f1C = s->headers;
+    s->writeChunkHeader = s->headers;
     s->payloadWords = (bytes - 0x20) >> 2;
-    s->f20 = s->payloads;
+    s->writeChunkPayload = s->payloads;
     s->f24 = -1;
-    s->f2C = s->f1C;
-    s->f30 = s->f20;
-    s->f3C = s->f2C;
-    s->f40 = s->f30;
+    s->writeSectorHeader = s->writeChunkHeader;
+    s->writeSectorPayload = s->writeChunkPayload;
+    s->readHeader = s->writeSectorHeader;
+    s->readPayload = s->writeSectorPayload;
 }
 
 void clearStreamRingStates(void)
 {
-    s32 *p = D_800BCBB4->headers;
-    int stride = D_800BCBB4->headerWords;
+    s32 *p = streamCursorPtr->headers;
+    int stride = streamCursorPtr->headerWords;
     int i;
 
-    for (i = 0; i < D_800BCBB4->count; i++, p += stride) {
+    for (i = 0; i < streamCursorPtr->count; i++, p += stride) {
         *(u8 *)p = 0;
     }
 }
@@ -749,7 +749,7 @@ int clearReadyStreamStatesByByteStride(unsigned char *p) {
     int stride;
     int i;
 
-    stride = D_800BCBB4->headerWords;
+    stride = streamCursorPtr->headerWords;
     n = p[2];
     for (i = 0; i < n; i++) {
         if (p[0] != 2) {
@@ -773,75 +773,75 @@ void readStreamChunkSector(u8 *subheader)
     s32 headerWords;
     s32 i, j;
 
-    sector = (Unk8002B9EC *)D_800BCBB4->f2C;
+    sector = (Unk8002B9EC *)streamCursorPtr->writeSectorHeader;
     if (sector->f0 == 2 || sector->f0 == 4) {
         return;
     }
-    CdGetSector(sector, D_800BCBB4->headerWords);
+    CdGetSector(sector, streamCursorPtr->headerWords);
     if (sector->f0 != 1) {
         sector->f0 = 0;
         return;
     }
-    if (D_800BCBB4->f24 != sector->f6) {
+    if (streamCursorPtr->f24 != sector->f6) {
         if (sector->sectorIndex != 0) {
             return;
         }
-        D_800BCBB4->f2C = D_800BCBB4->f1C;
-        D_800BCBB4->f30 = D_800BCBB4->f20;
-        slot = D_800BCBB4->f2C;
+        streamCursorPtr->writeSectorHeader = streamCursorPtr->writeChunkHeader;
+        streamCursorPtr->writeSectorPayload = streamCursorPtr->writeChunkPayload;
+        slot = streamCursorPtr->writeSectorHeader;
         /* Keep the sectors of a frame contiguous in the ring. */
-        if (D_800BCBB4->f18 + sector->f2 > D_800BCBB4->count) {
+        if (streamCursorPtr->writeSectorOffset + sector->f2 > streamCursorPtr->count) {
             sector->f0 = 4;
-            D_800BCBB4->f1C = D_800BCBB4->headers;
-            D_800BCBB4->f18 = 0;
-            D_800BCBB4->f20 = D_800BCBB4->payloads;
-            D_800BCBB4->f2C = D_800BCBB4->f1C;
-            D_800BCBB4->f30 = D_800BCBB4->f20;
-            slot = D_800BCBB4->f2C;
+            streamCursorPtr->writeChunkHeader = streamCursorPtr->headers;
+            streamCursorPtr->writeSectorOffset = 0;
+            streamCursorPtr->writeChunkPayload = streamCursorPtr->payloads;
+            streamCursorPtr->writeSectorHeader = streamCursorPtr->writeChunkHeader;
+            streamCursorPtr->writeSectorPayload = streamCursorPtr->writeChunkPayload;
+            slot = streamCursorPtr->writeSectorHeader;
             if (*(u8 *)slot == 2) {
                 return;
             }
         }
-        D_800BCBB4->f24 = sector->f6;
+        streamCursorPtr->f24 = sector->f6;
         if ((s32 *)sector != slot) {
             src = (s32 *)sector;
             dst = slot;
-            sector = (Unk8002B9EC *)D_800BCBB4->f1C;
-            for (i = 0; i < D_800BCBB4->headerWords; i++) {
+            sector = (Unk8002B9EC *)streamCursorPtr->writeChunkHeader;
+            for (i = 0; i < streamCursorPtr->headerWords; i++) {
                 *dst++ = *src++;
             }
         }
-    } else if (D_800BCBB4->f28 + 1 != sector->sectorIndex) {
+    } else if (streamCursorPtr->lastSectorIndex + 1 != sector->sectorIndex) {
         return;
     }
-    dataWords = D_800BCBB4->payloadWords;
-    headerWords = D_800BCBB4->headerWords;
-    D_800BCBB4->f28 = sector->sectorIndex;
-    CdGetSector(D_800BCBB4->f30, dataWords);
-    if (D_800BCBB4->f28 + 1 == sector->f2) {
-        header = D_800BCBB4->f1C;
-        payload = D_800BCBB4->f20;
+    dataWords = streamCursorPtr->payloadWords;
+    headerWords = streamCursorPtr->headerWords;
+    streamCursorPtr->lastSectorIndex = sector->sectorIndex;
+    CdGetSector(streamCursorPtr->writeSectorPayload, dataWords);
+    if (streamCursorPtr->lastSectorIndex + 1 == sector->f2) {
+        header = streamCursorPtr->writeChunkHeader;
+        payload = streamCursorPtr->writeChunkPayload;
         /* Mark the whole frame ready after its last sector arrives. */
         for (j = 0; j < sector->f2; j++) {
             *(u8 *)header = 2;
             header += headerWords;
             payload += dataWords;
         }
-        D_800BCBB4->f34++;
-        D_800BCBB4->f18 += sector->f2;
-        if (D_800BCBB4->f18 >= D_800BCBB4->count) {
-            D_800BCBB4->f18 = 0;
-            D_800BCBB4->f1C = D_800BCBB4->headers;
-            D_800BCBB4->f20 = D_800BCBB4->payloads;
+        streamCursorPtr->readyChunkCount++;
+        streamCursorPtr->writeSectorOffset += sector->f2;
+        if (streamCursorPtr->writeSectorOffset >= streamCursorPtr->count) {
+            streamCursorPtr->writeSectorOffset = 0;
+            streamCursorPtr->writeChunkHeader = streamCursorPtr->headers;
+            streamCursorPtr->writeChunkPayload = streamCursorPtr->payloads;
         } else {
-            D_800BCBB4->f1C = header;
-            D_800BCBB4->f20 = payload;
+            streamCursorPtr->writeChunkHeader = header;
+            streamCursorPtr->writeChunkPayload = payload;
         }
-        D_800BCBB4->f2C = D_800BCBB4->f1C;
-        D_800BCBB4->f30 = D_800BCBB4->f20;
+        streamCursorPtr->writeSectorHeader = streamCursorPtr->writeChunkHeader;
+        streamCursorPtr->writeSectorPayload = streamCursorPtr->writeChunkPayload;
     } else {
-        D_800BCBB4->f2C += headerWords;
-        D_800BCBB4->f30 += dataWords;
+        streamCursorPtr->writeSectorHeader += headerWords;
+        streamCursorPtr->writeSectorPayload += dataWords;
     }
 }
 
@@ -853,21 +853,21 @@ s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
     s32 *src;
     s32 *dst;
 
-    if (D_800BCBAC->f20 != 0x40 || D_800BCBB4->f34 <= 0) {
+    if (D_800BCBAC->f20 != 0x40 || streamCursorPtr->readyChunkCount <= 0) {
         s32 slot = D_800BCBAC->f1D;
         if (D_800BCBAC->f0 & 0x8000) {
             D_800BCBB0->busy &= ~(1u << slot);
         }
         return 1;
     }
-    e = (Unk8002B9EC *)D_800BCBB4->f3C;
+    e = (Unk8002B9EC *)streamCursorPtr->readHeader;
     state = e->f0;
     if (state == 4) {
         e->f0 = 0;
-        D_800BCBB4->f3C = D_800BCBB4->headers;
-        D_800BCBB4->f38 = 0;
-        D_800BCBB4->f40 = D_800BCBB4->payloads;
-        e = (Unk8002B9EC *)D_800BCBB4->f3C;
+        streamCursorPtr->readHeader = streamCursorPtr->headers;
+        streamCursorPtr->readSectorOffset = 0;
+        streamCursorPtr->readPayload = streamCursorPtr->payloads;
+        e = (Unk8002B9EC *)streamCursorPtr->readHeader;
         state = e->f0;
     }
     if (state != 2) {
@@ -883,24 +883,24 @@ s32 acquireStreamChunk(u_int **data, Unk8002B9EC **header)
             *dst++ = *src++;
         }
     }
-    *header = (Unk8002B9EC *)D_800BCBB4->f3C;
-    *data = (u_int *)D_800BCBB4->f40;
-    headerWords = D_800BCBB4->headerWords;
-    payloadWords = D_800BCBB4->payloadWords;
-    D_800BCBB4->f38 += e->f2;
-    if (D_800BCBB4->f38 >= D_800BCBB4->count) {
-        D_800BCBB4->f38 = 0;
-        D_800BCBB4->f3C = D_800BCBB4->headers;
-        D_800BCBB4->f40 = D_800BCBB4->payloads;
+    *header = (Unk8002B9EC *)streamCursorPtr->readHeader;
+    *data = (u_int *)streamCursorPtr->readPayload;
+    headerWords = streamCursorPtr->headerWords;
+    payloadWords = streamCursorPtr->payloadWords;
+    streamCursorPtr->readSectorOffset += e->f2;
+    if (streamCursorPtr->readSectorOffset >= streamCursorPtr->count) {
+        streamCursorPtr->readSectorOffset = 0;
+        streamCursorPtr->readHeader = streamCursorPtr->headers;
+        streamCursorPtr->readPayload = streamCursorPtr->payloads;
     } else if (e->f2 != 0) {
         n = 0;
         do {
-            D_800BCBB4->f3C += headerWords;
-            D_800BCBB4->f40 += payloadWords;
+            streamCursorPtr->readHeader += headerWords;
+            streamCursorPtr->readPayload += payloadWords;
             n++;
         } while (n < e->f2);
     }
-    D_800BCBB4->f34--;
+    streamCursorPtr->readyChunkCount--;
     return 0;
 }
 
@@ -912,13 +912,13 @@ int releaseStreamChunk(Unk8002B9EC *arg)
     for (i = 0; i < n; i++) {
         if (*p != 2) {
             printf(cdFreeRingError, i, arg, p, p[0], p[1], p[2]);
-            printf(cdRingCursor, D_800BCBB4->f2C);
+            printf(cdRingCursor, streamCursorPtr->writeSectorHeader);
             CdControlB(9, 0, (u_char *)D_800BCBA8->result);
             StopCallback();
             return 1;
         }
         *p = 0;
-        p += D_800BCBB4->headerWords * 4;
+        p += streamCursorPtr->headerWords * 4;
     }
     return 0;
 }
@@ -928,13 +928,13 @@ int getReadyStreamChunkCount(void)
     if (D_800BCBAC->f20 != 0x40) {
         return 0;
     }
-    return D_800BCBB4->f34;
+    return streamCursorPtr->readyChunkCount;
 }
 
 void initStreamQueue(void) {
     int *v;
     initCdDrive(&D_800BCE60->f20);
-    v = (int *)D_800BCBBC;
+    v = (int *)streamQueuePtr;
     v[0x59] = 0xFF;
     v[0] = 0;
     v[1] = 0;
@@ -947,7 +947,7 @@ void initStreamQueue(void) {
 
 void setStreamMono(s32 arg0)
 {
-    D_800BCBBC->f160 = arg0;
+    streamQueuePtr->mono = arg0;
 }
 
 void setStreamVolume(int a0)
@@ -958,26 +958,26 @@ void setStreamVolume(int a0)
     if (a0 > 0xFF) {
         a0 = 0xFF;
     }
-    D_800BCBBC->f164 = a0;
+    streamQueuePtr->volume = a0;
 }
 
 void applyStreamMix(void) {
-    func_800299D8(D_800BCBBC->f164, D_800BCBBC->f160);
+    func_800299D8(streamQueuePtr->volume, streamQueuePtr->mono);
 }
 
 s32 getStreamMono(void)
 {
-    return D_800BCBBC->f160;
+    return streamQueuePtr->mono;
 }
 
 int getStreamVolume(void) {
-    return D_800BCBBC->f164;
+    return streamQueuePtr->volume;
 }
 
 void recordStreamReadResult(int arg0)
 {
-    D_800BCBBC->readDone = 1;
-    D_800BCBBC->readResult = arg0;
+    streamQueuePtr->readDone = 1;
+    streamQueuePtr->readResult = arg0;
 }
 
 s32 stepStreamNoOp(StreamCommand *cmd)
@@ -988,10 +988,10 @@ s32 stepStreamNoOp(StreamCommand *cmd)
 int stepStreamReset(StreamCommand *cmd)
 {
     int r;
-    D_800BCBBC->activeId = -1;
+    streamQueuePtr->activeId = -1;
     r = resetCdCommand((int)cmd->data);
     if (r != 0) {
-        D_800BCBBC->f178 = 0;
+        streamQueuePtr->requestedMode = 0;
     }
     return r;
 }
@@ -1001,16 +1001,16 @@ s32 stepStreamRead(StreamCommand *cmd)
     int r;
     switch (cmd->stage) {
     case 0:
-        D_800BCBBC->activeId = cmd->f2;
-        D_800BCBBC->readDone = 0;
+        streamQueuePtr->activeId = cmd->f2;
+        streamQueuePtr->readDone = 0;
         r = submitCdIndexEntry((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, 0, recordStreamReadResult, 0);
         if (r == 1)
             cmd->stage = r;
         break;
     case 1:
-        if (D_800BCBBC->readDone) {
-            if (D_800BCBBC->readResult != -2) {
-                D_800BCBBC->activeId = -1;
+        if (streamQueuePtr->readDone) {
+            if (streamQueuePtr->readResult != -2) {
+                streamQueuePtr->activeId = -1;
                 return 1;
             }
             cmd->stage = 0;
@@ -1042,23 +1042,23 @@ s32 stepStreamTrackList(StreamCommand *cmd)
     s32 d;
     s32 flags;
 
-    if (D_800BCBBC->f178 != 0) {
+    if (streamQueuePtr->requestedMode != 0) {
         return 0;
     }
     t = cmd->data;
     switch (cmd->stage) {
     case 0:
         if (t->fade != 0) {
-            D_800BCBBC->f164 = 0;
+            streamQueuePtr->volume = 0;
         } else {
-            D_800BCBBC->f164 = 0xFF;
+            streamQueuePtr->volume = 0xFF;
         }
-        func_800299D8(D_800BCBBC->f164, D_800BCBBC->f160);
+        func_800299D8(streamQueuePtr->volume, streamQueuePtr->mono);
         id = t->id;
         if (cmd->f8 == 0) {
             id &= ~0x1000;
         }
-        D_800BCBBC->activeId = id;
+        streamQueuePtr->activeId = id;
         src = (Entry *)func_8002995C(id);
         e = *src;
         e.sector += t->skip;
@@ -1066,7 +1066,7 @@ s32 stepStreamTrackList(StreamCommand *cmd)
         if ((s32)e.size < 0) {
             e.size = 0;
         }
-        D_800BCBBC->readDone = 0;
+        streamQueuePtr->readDone = 0;
         if (id & 0x1000) {
             flags = 0x1000;
         } else {
@@ -1078,14 +1078,14 @@ s32 stepStreamTrackList(StreamCommand *cmd)
         }
         if (t->fade != 0) {
             cmd->stage = r;
-            D_800BCBBC->f170 = D_800BCE60->f20;
+            streamQueuePtr->fadeStartTick = D_800BCE60->f20;
         } else {
             cmd->stage = 2;
         }
         break;
     case 1:
         if (getCdRequestFlags() & 0x1000000) {
-            d = D_800BCE60->f20 - D_800BCBBC->f170;
+            d = D_800BCE60->f20 - streamQueuePtr->fadeStartTick;
             if (t->time != 0) {
                 d = d * 255 / t->time;
             } else {
@@ -1098,21 +1098,21 @@ s32 stepStreamTrackList(StreamCommand *cmd)
                 d = 0xFF;
                 cmd->stage = 2;
             }
-            D_800BCBBC->f164 = d;
-            func_800299D8(d, D_800BCBBC->f160);
+            streamQueuePtr->volume = d;
+            func_800299D8(d, streamQueuePtr->mono);
         } else {
-            D_800BCBBC->f170 = D_800BCE60->f20;
+            streamQueuePtr->fadeStartTick = D_800BCE60->f20;
         }
-        if (D_800BCBBC->readDone != 0) {
+        if (streamQueuePtr->readDone != 0) {
             cmd->stage = 2;
         }
         break;
     case 2:
-        if (D_800BCBBC->readDone != 0) {
-            if (D_800BCBBC->readResult == -2) {
+        if (streamQueuePtr->readDone != 0) {
+            if (streamQueuePtr->readResult == -2) {
                 cmd->stage = 0;
             } else if (t->next == 0) {
-                D_800BCBBC->activeId = -1;
+                streamQueuePtr->activeId = -1;
                 return 1;
             } else {
                 cmd->stage = 0;
@@ -1130,22 +1130,22 @@ s32 stepStreamPlayback(StreamCommand *cmd)
 
     switch (cmd->stage) {
     case 0:
-        D_800BCBBC->f164 = 0xFF;
-        func_800299D8(0xFF, D_800BCBBC->f160);
+        streamQueuePtr->volume = 0xFF;
+        func_800299D8(0xFF, streamQueuePtr->mono);
         flags = cmd->fC;
         if (~cmd->f2 & 0x1000)
             flags &= ~0x1000;
-        D_800BCBBC->readDone = 0;
-        D_800BCBBC->activeId = cmd->f2;
+        streamQueuePtr->readDone = 0;
+        streamQueuePtr->activeId = cmd->f2;
         r = submitCdIndexEntry((u32 *)func_8002995C(cmd->f2), (s32)cmd->data, cmd->f8,
                            recordStreamReadResult, flags);
         if (r == 1)
             cmd->stage = r;
         break;
     case 1:
-        if (D_800BCBBC->readDone) {
-            if (D_800BCBBC->readResult != -2) {
-                D_800BCBBC->activeId = -1;
+        if (streamQueuePtr->readDone) {
+            if (streamQueuePtr->readResult != -2) {
+                streamQueuePtr->activeId = -1;
                 return 1;
             }
             cmd->stage = 0;
@@ -1157,36 +1157,36 @@ s32 stepStreamPlayback(StreamCommand *cmd)
 
 s32 stepStreamFadeOut(StreamCommand *cmd)
 {
-    Unk800BCBBC *g = D_800BCBBC;
+    StreamQueue *g = streamQueuePtr;
     s32 v, t, r;
 
-    if (g->f178 != 0) {
+    if (g->requestedMode != 0) {
         return 0;
     }
     switch (cmd->stage) {
     case 0:
-        g->f170 = D_800BCE60->f20;
+        g->fadeStartTick = D_800BCE60->f20;
         cmd->stage = 1;
     case 1:
-        t = 0x1000 - (((D_800BCE60->f20 - D_800BCBBC->f170) << 12) >> 6);
+        t = 0x1000 - (((D_800BCE60->f20 - streamQueuePtr->fadeStartTick) << 12) >> 6);
         if (t > 0x1000) {
             t = 0x1000;
         }
         if (t < 0) {
             t = 0;
         }
-        v = (D_800BCBBC->f164 * t) >> 12;
+        v = (streamQueuePtr->volume * t) >> 12;
         if (v < 5) {
             cmd->stage = 2;
             v = 0;
-            D_800BCBBC->f164 = 0;
+            streamQueuePtr->volume = 0;
         }
-        func_800299D8(v, D_800BCBBC->f160);
+        func_800299D8(v, streamQueuePtr->mono);
         return 0;
     case 2:
         r = resetCdCommand(0);
         if (r != 0) {
-            D_800BCBBC->f178 = 0;
+            streamQueuePtr->requestedMode = 0;
         }
         return r;
     default:
@@ -1197,7 +1197,7 @@ s32 stepStreamFadeOut(StreamCommand *cmd)
 int stepStreamMode(StreamCommand *cmd)
 {
     requestCdStreamPause((int)cmd->data);
-    D_800BCBBC->f178 = (int)cmd->data;
+    streamQueuePtr->requestedMode = (int)cmd->data;
     return 1;
 }
 
@@ -1211,7 +1211,7 @@ int dispatchStreamCommand(StreamCommand *cmd)
     if (result) {
         done = cmd->complete;
         if (done)
-            done(D_800BCBBC->readResult);
+            done(streamQueuePtr->readResult);
     }
     return result;
 }
@@ -1219,13 +1219,13 @@ int dispatchStreamCommand(StreamCommand *cmd)
 void pumpStreamQueue(void)
 {
     stepCdDrive();
-    if (D_800BCBBC->priorityActive) {
-        if (dispatchStreamCommand(&D_800BCBBC->priority)) {
-            D_800BCBBC->priorityActive = 0;
+    if (streamQueuePtr->priorityActive) {
+        if (dispatchStreamCommand(&streamQueuePtr->priority)) {
+            streamQueuePtr->priorityActive = 0;
         }
-    } else if (D_800BCBBC->f0 < D_800BCBBC->f4) {
-        if (dispatchStreamCommand(&D_800BCBBC->commands[D_800BCBBC->f0 & 15])) {
-            D_800BCBBC->f0 = D_800BCBBC->f0 + 1;
+    } else if (streamQueuePtr->readCount < streamQueuePtr->writeCount) {
+        if (dispatchStreamCommand(&streamQueuePtr->commands[streamQueuePtr->readCount & 15])) {
+            streamQueuePtr->readCount = streamQueuePtr->readCount + 1;
         }
     }
 }
@@ -1233,9 +1233,9 @@ void pumpStreamQueue(void)
 int syncStreamQueue(int arg)
 {
     if (arg != 0) {
-        return D_800BCBBC->f4 - D_800BCBBC->f0;
+        return streamQueuePtr->writeCount - streamQueuePtr->readCount;
     }
-    while (D_800BCBBC->f4 != D_800BCBBC->f0) {
+    while (streamQueuePtr->writeCount != streamQueuePtr->readCount) {
         pumpStreamQueue();
         VSync(0);
     }
@@ -1265,41 +1265,41 @@ int streamReadListSize(int *a0, int a1) {
 
 void requestStreamReset(void *arg, void (*complete)(s32))
 {
-    Unk800BCBBC *p;
+    StreamQueue *p;
     int i;
 
     for (i = 0; i < 16; i++)
-        D_800BCBBC->commands[i].opcode = 0;
-    p = D_800BCBBC;
+        streamQueuePtr->commands[i].opcode = 0;
+    p = streamQueuePtr;
     p->priorityActive = 1;
     p->priority.opcode = 1;
-    D_800BCBBC->priority.data = arg;
-    D_800BCBBC->priority.complete = complete;
-    D_800BCBBC->priority.stage = 0;
+    streamQueuePtr->priority.data = arg;
+    streamQueuePtr->priority.complete = complete;
+    streamQueuePtr->priority.stage = 0;
 }
 
 void requestStreamMode(s32 arg)
 {
-    Unk800BCBBC *p = D_800BCBBC;
+    StreamQueue *p = streamQueuePtr;
     p->priority.opcode = 6;
     p->priorityActive = 1;
-    D_800BCBBC->priority.data = (void *)(long)arg;
-    D_800BCBBC->priority.complete = 0;
-    D_800BCBBC->priority.stage = 0;
+    streamQueuePtr->priority.data = (void *)(long)arg;
+    streamQueuePtr->priority.complete = 0;
+    streamQueuePtr->priority.stage = 0;
 }
 
 void requestStreamFadeOut(int unused)
 {
-    Unk800BCBBC *p = D_800BCBBC;
+    StreamQueue *p = streamQueuePtr;
     StreamCommand *cmd;
     int i;
 
     p->priorityActive = 1;
     p->priority.opcode = 5;
-    D_800BCBBC->priority.complete = 0;
-    D_800BCBBC->priority.stage = 0;
-    for (i = D_800BCBBC->f0; i <= D_800BCBBC->f4; i++) {
-        cmd = &D_800BCBBC->commands[i & 15];
+    streamQueuePtr->priority.complete = 0;
+    streamQueuePtr->priority.stage = 0;
+    for (i = streamQueuePtr->readCount; i <= streamQueuePtr->writeCount; i++) {
+        cmd = &streamQueuePtr->commands[i & 15];
         if (cmd->opcode == 3 || cmd->opcode == 4)
             cmd->opcode = 0;
     }
@@ -1307,14 +1307,14 @@ void requestStreamFadeOut(int unused)
 
 s32 *enqueueStreamRead(s32 id, void *dst, void (*callback)(s32))
 {
-    Unk800BCBBC *p = D_800BCBBC;
+    StreamQueue *p = streamQueuePtr;
     StreamCommand *cmd;
     s32 *end = dst;
     int idx;
 
-    p->f17C = (u32)dst;
-    idx = p->f4;
-    p->f4 = idx + 1;
+    p->readBase = (u32)dst;
+    idx = p->writeCount;
+    p->writeCount = idx + 1;
     cmd = &p->commands[idx & 15];
     cmd->opcode = 2;
     cmd->f2 = id;
@@ -1322,7 +1322,7 @@ s32 *enqueueStreamRead(s32 id, void *dst, void (*callback)(s32))
     cmd->complete = callback;
     cmd->stage = 0;
     end += streamReadSize(id) >> 2;
-    D_800BCBBC->f180 = (u32)end;
+    streamQueuePtr->readEnd = (u32)end;
     return end;
 }
 
@@ -1356,12 +1356,12 @@ void enqueueOverlayRead(int a0, int a1, void (*fn)(s32))
 
 void enqueueStreamTrackList(void *data, int arg1, void (*done)(s32))
 {
-    Unk800BCBBC *p = D_800BCBBC;
+    StreamQueue *p = streamQueuePtr;
     StreamCommand *cmd;
     int i;
 
-    i = p->f4;
-    p->f4 = i + 1;
+    i = p->writeCount;
+    p->writeCount = i + 1;
     cmd = &p->commands[i & 15];
     cmd->opcode = 3;
     cmd->f2 = 0;
@@ -1373,12 +1373,12 @@ void enqueueStreamTrackList(void *data, int arg1, void (*done)(s32))
 
 void enqueueStreamPlayback(int id, int data, int arg2, int flags, void (*callback)(s32))
 {
-    Unk800BCBBC *p = D_800BCBBC;
+    StreamQueue *p = streamQueuePtr;
     StreamCommand *cmd;
     int i;
 
-    i = p->f4;
-    p->f4 = i + 1;
+    i = p->writeCount;
+    p->writeCount = i + 1;
     cmd = &p->commands[i & 15];
     cmd->opcode = 4;
     cmd->f2 = id;
@@ -1393,7 +1393,7 @@ typedef struct { u16 valid; s16 id; s32 value; } StreamSlotHeader;
 int peekStreamSlot(s32 *out, s32 *id)
 {
     StreamSlotHeader *p;
-    if (D_800BCBBC->f0 < D_800BCBBC->f4 && !D_800BCBBC->priorityActive) {
+    if (streamQueuePtr->readCount < streamQueuePtr->writeCount && !streamQueuePtr->priorityActive) {
         p = (StreamSlotHeader *)getBusyStreamSlot();
         if (p && p->valid) {
             if (out)
@@ -1408,8 +1408,8 @@ int peekStreamSlot(s32 *out, s32 *id)
 
 s32 getStreamReadProgress(u32 *arg0)
 {
-    u32 base = D_800BCBBC->f17C;
-    u32 end = D_800BCBBC->f180;
+    u32 base = streamQueuePtr->readBase;
+    u32 end = streamQueuePtr->readEnd;
     u32 cur = getCdReadCursor();
     u32 pos;
     u32 len;
@@ -1438,14 +1438,14 @@ s32 getStreamReadProgress(u32 *arg0)
 
 s32 getActiveStreamId(void)
 {
-    return D_800BCBBC->activeId;
+    return streamQueuePtr->activeId;
 }
 
 s32 getStreamPlaybackTicks(s32 id)
 {
-    Unk800BCBBC *p = D_800BCBBC;
+    StreamQueue *p = streamQueuePtr;
 
-    if (p->activeId == id && p->f0 < p->f4 && !p->priorityActive &&
+    if (p->activeId == id && p->readCount < p->writeCount && !p->priorityActive &&
         (getCdRequestFlags() & 0x81000000) == 0x81000000) {
         return getCdStreamTicks();
     }

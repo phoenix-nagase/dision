@@ -20,14 +20,14 @@ extern const char fontCostFormat[];
 
 #define OVL2_DC0 ((Ovl2Dc0 *)D_80112DC0)
 
-int func_800CD7C0(void)
+int selectMenuPacketBuffer(void)
 {
     OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
     return 1;
 }
 
 extern Ovl2Cam *D_800BCE54;
-int func_800CD7F0(void)
+int initMenuScene(void)
 {
     int i;
     int t;
@@ -92,7 +92,7 @@ int func_800CD7F0(void)
     return 1;
 }
 
-int func_800CDAF4(void)
+int fadeInMenuBackground(void)
 {
     int i;
     int *p;
@@ -115,7 +115,7 @@ int func_800CDAF4(void)
     return 0;
 }
 
-int func_800CDBF0(void) {
+int startMenuEntryTrail(void) {
     short v;
 
     v = *(short *)(D_800BCE60 + 0x954);
@@ -130,7 +130,7 @@ int func_800CDBF0(void) {
     return 1;
 }
 
-int func_800CDC68(void)
+int waitForMenuTrailStart(void)
 {
     char *a;
     int v;
@@ -144,17 +144,17 @@ int func_800CDC68(void)
     return 0;
 }
 
-int (*D_8010982C[])(void) = {
-    func_800CD7C0, func_800CD7F0, func_800CDAF4, func_800CDBF0, func_800CDC68,
+int (*menuSceneEntrySteps[])(void) = {
+    selectMenuPacketBuffer, initMenuScene, fadeInMenuBackground, startMenuEntryTrail, waitForMenuTrailStart,
 };
 
 short menuResourceIds[6] = {0x75, 0x74, 0x76, 0x77, 0x78, 0};
 
 /* The five callbacks above return only 0, 1 and 2. The last one
  * cannot advance the index. The original switch has no default. */
-int func_800CDCD4(void)
+int stepMenuSceneEntry(void)
 {
-    int result = D_8010982C[OVL2_GS->f8A]();
+    int result = menuSceneEntrySteps[OVL2_GS->f8A]();
 
     switch (result) {
     case 1:
@@ -168,7 +168,7 @@ int func_800CDCD4(void)
     }
 }
 
-void func_800CDD84(void)
+void printMenuPerformanceStats(void)
 {
     OVL2_GS->f1B6 = OVL2_GS->f1B4;
     OVL2_GS->f1B4 = VSync(1);
@@ -196,7 +196,7 @@ extern void stopAllGameVoices(void);
 
 #define DC0_BYTE(off) (*(u8 *)((int)OVL2_DC0->f5C + (off)))
 
-int func_800CDF40(void)
+int runMenuSceneFrame(void)
 {
     OVL2_GS->f40 = OVL2_GS->f38[OVL2_CX->f4];
     OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
@@ -286,7 +286,7 @@ int func_800CDF40(void)
     return 0;
 }
 
-void func_800CE4D0(void)
+void queuePanelReadAtStageEntries(void)
 {
     int r;
 
@@ -297,7 +297,7 @@ void func_800CE4D0(void)
     enqueueStreamReadList(&D_800BCE50->f60, 1, r, clearAssetReadPending);
 }
 
-void func_800CE554(int mode)
+void queueStageGroupRead(int mode)
 {
     int idx;
     int r;
@@ -322,14 +322,14 @@ void func_800CE554(int mode)
     OVL2_GS->f1C6++;
 }
 
-void func_800CE6B0(int mode)
+void waitForStageGroupRead(int mode)
 {
     if (OVL2_CX->assetReadPending == 0) {
         *(unsigned short *)((char *)D_80112DC4 + 0x1C6) += 1;
     }
 }
 
-void func_800CE6EC(int mode)
+void relocateStageGroup(int mode)
 {
     int *t;
 
@@ -340,10 +340,10 @@ void func_800CE6EC(int mode)
     OVL2_GS->f1C6 = 3;
 }
 
-void func_800CE754(int mode) {
+void idleMenuLoad(int mode) {
 }
 
-void func_800CE75C(int mode)
+void queueDetailMenuRead(int mode)
 {
     int r;
 
@@ -355,7 +355,7 @@ void func_800CE75C(int mode)
     OVL2_GS->f1C6++;
 }
 
-void func_800CE7EC(int mode)
+void finishDetailMenuLoad(int mode)
 {
     int *p;
     int t;
@@ -372,7 +372,7 @@ void func_800CE7EC(int mode)
     }
 }
 
-void func_800CE894(int mode)
+void queuePictureMenuRead(int mode)
 {
     int r;
 
@@ -384,7 +384,7 @@ void func_800CE894(int mode)
     OVL2_GS->f1C6++;
 }
 
-void func_800CE924(int mode)
+void finishPictureMenuLoad(int mode)
 {
     int *p;
     int t;
@@ -402,7 +402,7 @@ void func_800CE924(int mode)
     }
 }
 
-void func_800CE9E4(int mode)
+void queueRecordPageRead(int mode)
 {
     int r;
 
@@ -413,7 +413,7 @@ void func_800CE9E4(int mode)
     OVL2_GS->f1C6++;
 }
 
-void func_800CEA6C(int mode)
+void finishRecordPageLoad(int mode)
 {
     int *p;
     int t;
@@ -428,7 +428,7 @@ void func_800CEA6C(int mode)
     }
 }
 
-void func_800CEAFC(int mode)
+void allocatePanelAndQueueRead(int mode)
 {
     int r;
 
@@ -482,9 +482,9 @@ void func_800CED08(int mode)
 /* All four dispatch sites pass the load mode. Only the first step uses
  * it to choose between allocating a buffer and reusing the current one. */
 void (*menuLoadSteps[14])(int) = {
-    func_800CE554, func_800CE6B0, func_800CE6EC, func_800CE754,
-    func_800CE75C, func_800CE7EC, func_800CE894, func_800CE924,
-    func_800CE9E4, func_800CEA6C, func_800CEAFC, func_800CEB94,
+    queueStageGroupRead, waitForStageGroupRead, relocateStageGroup, idleMenuLoad,
+    queueDetailMenuRead, finishDetailMenuLoad, queuePictureMenuRead, finishPictureMenuLoad,
+    queueRecordPageRead, finishRecordPageLoad, allocatePanelAndQueueRead, func_800CEB94,
     func_800CEC70, func_800CED08
 };
 

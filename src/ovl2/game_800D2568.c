@@ -6905,7 +6905,7 @@ int stepAccountWrite(int a, int b, int c, int d)
     return 1;
 }
 
-int func_800E5CA4(int a, int b, int c, int d)
+int stepSaveRecordWrite(int a, int b, int c, int d)
 {
     int r, s, seed, n, t, u;
     int *q;
@@ -6963,7 +6963,7 @@ int func_800E5CA4(int a, int b, int c, int d)
     return 1;
 }
 
-void func_800E5EA0(const char *arg)
+void setActiveAccountName(const char *arg)
 {
     char *p;
 
@@ -6981,7 +6981,7 @@ typedef struct {
     u32 magic, mode, blockSize, origin, dimensions;
 } CaptureHeader;
 
-void func_800E5ED0(void)
+void writeViewerTimCapture(void)
 {
     CaptureHeader *header = (CaptureHeader *)0x80200000;
     RECT s;
@@ -7012,7 +7012,7 @@ typedef struct {
     Ovl2TrailRec t[20];
 } Ovl2TrailBlk;
 
-void func_800E5F88(short px, short py)
+void drawTwinOrbitTrails(short px, short py)
 {
     Ovl2TrailBlk *b = (Ovl2TrailBlk *)OVL2_GS->f40;
     unsigned *ot = (unsigned *)OVL2_CX->f8;
@@ -7043,7 +7043,7 @@ void func_800E5F88(short px, short py)
     }
 }
 
-void func_800E6288(void)
+void beginStageHandoff(void)
 {
     OVL2_CX->f954 = 1;
     setActiveDrawSlotMask(0, 0x1004001);
@@ -7058,7 +7058,7 @@ void func_800E6288(void)
     }
 }
 
-void func_800E6334(void)
+void waitForStageHandoffTrail(void)
 {
     int *p = (int *)D_800BCE60;
 
@@ -7074,7 +7074,7 @@ void func_800E6334(void)
     }
 }
 
-void func_800E63F4(void)
+void updateStageHandoffFade(void)
 {
     int s0;
     int v;
@@ -7105,7 +7105,7 @@ void func_800E63F4(void)
     }
 }
 
-void func_800E65A4(void)
+void requestSceneTwoOnConfirm(void)
 {
     char *p = D_800BCE60;
     int *q;
@@ -7121,12 +7121,12 @@ void func_800E65A4(void)
     }
 }
 
-void func_800E65F8(void)
+void armPictureListConfirm(void)
 {
     OVL2_GS->f86 = 1;
 }
 
-void func_800E660C(void)
+void enterPictureListOnConfirm(void)
 {
     char *p = D_800BCE60;
 
@@ -7140,7 +7140,7 @@ void func_800E660C(void)
     }
 }
 
-void func_800E6658(void)
+void selectInitialViewerBank(void)
 {
     OVL2_GS->f7E = 0;
     OVL2_GS->f7D = 1;
@@ -7226,14 +7226,14 @@ void drawOverlayScene(void)
 }
 
 
-void func_800E6954(void)
+void dispatchMenuViewerStep(void)
 {
     Ovl2Gs *g = OVL2_GS;
 
     ((MenuAction const *)menuViewerBanks[g->f84])[g->f86]();
 }
 
-int func_800E69A8(int a)
+int selectSaveMenuReturnPage(int a)
 {
     switch (a) {
     case 0:
@@ -7256,7 +7256,7 @@ int func_800E69A8(int a)
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800D2568", D_800CCE40);
 
-void func_800E6A6C(int a, int b)
+void drawAccountSlotNames(int a, int b)
 {
     int mask;
     int one;
@@ -7320,7 +7320,7 @@ extern char D_800CCE58[];
 extern char D_800CCE60[];
 extern char D_800CCE68[];
 
-void func_800E6C4C(u8 a, u8 b, int c)
+void drawSaveSlotDetails(u8 a, u8 b, int c)
 {
     int mask;
     int one;
@@ -7358,7 +7358,7 @@ void func_800E6C4C(u8 a, u8 b, int c)
     }
 }
 
-POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim)
+POLY_FT4 *queueCounterRotatingMenuQuads(short x, short y, u_long *ot, int a, POLY_FT4 *prim)
 {
     POLY_FT4 *q;
 
@@ -7403,7 +7403,7 @@ POLY_FT4 *func_800E6DFC(short x, short y, u_long *ot, int a, POLY_FT4 *prim)
     return prim;
 }
 
-void func_800E7498(void)
+void beginSaveMenuPrompt(void)
 {
     setActiveDrawSlotMask(1, 0xC01);
     resetDrawSlotOffset(1, 0xB);
@@ -7417,7 +7417,7 @@ void func_800E7498(void)
     D_80112DF8[1] = D_80112DF8[1] + 1;
 }
 
-void func_800E7554(void)
+void updateSaveMenuPrompt(void)
 {
     int s0, s2;
 
@@ -7447,14 +7447,14 @@ void func_800E7554(void)
             if (D_80112DF8[3] == 2) {
                 ((struct S_5C *)D_80112DC0)->f5C[1] = 0;
                 setMenuRamp(1, 0, 0, 0);
-                D_80112DF8[0] = func_800E69A8(OVL2_GS->fE0);
+                D_80112DF8[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
                 D_80112DF8[1] = 0;
             }
         }
     }
 }
 
-void func_800E7758(void)
+void beginSaveCardScanWait(void)
 {
     D_80112DF8[8] = 1;
     setActiveDrawSlotMask(1, 0xC01);
@@ -7466,7 +7466,7 @@ void func_800E7758(void)
     }
 }
 
-void func_800E77EC(void)
+void waitForSaveCardStatuses(void)
 {
     int s = getMenuRampState(5);
 
@@ -7531,7 +7531,7 @@ void func_800E7948(void)
         } else {
             if (D_80112DF8[3] == 1) {
                 setMenuRamp(4, 0, 0, 0);
-                D_80112DF8[0] = func_800E69A8(OVL2_GS->fE0);
+                D_80112DF8[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
                 D_80112DF8[1] = 0;
                 return;
             }
@@ -7703,7 +7703,7 @@ void func_800E8174(void)
         } else {
             if (D_80112DF8[3] == 1) {
                 setMenuRamp(4, 0, 0, 0);
-                D_80112DF8[0] = func_800E69A8(OVL2_GS->fE0);
+                D_80112DF8[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
                 D_80112DF8[1] = 0;
             }
         }
@@ -7767,7 +7767,7 @@ int func_800E84E8(void)
         p = D_800BCE60;
         if (*(int *)(p + 0x12C) & 0x10) {
             if ((*(int *)(p + 0x128) & 0x2F) == 0) {
-                D_80112DF8[0] = func_800E69A8(D_80112DC4[0xE0 / 4]);
+                D_80112DF8[0] = selectSaveMenuReturnPage(D_80112DC4[0xE0 / 4]);
                 D_80112DF8[1] = 0;
             }
         }
@@ -7894,7 +7894,7 @@ int func_800E89F8(void)
         p = D_800BCE60;
         if (*(int *)(p + 0x12C) & 0x10) {
             if ((*(int *)(p + 0x128) & 0x2F) == 0) {
-                D_80112DF8[0] = func_800E69A8(D_80112DC4[0xE0 / 4]);
+                D_80112DF8[0] = selectSaveMenuReturnPage(D_80112DC4[0xE0 / 4]);
                 D_80112DF8[1] = 0;
             }
         }
@@ -8006,7 +8006,7 @@ int handleSaveReadErrorInput(void)
 {
     setActiveDrawSlotMask(1, 0xC01);
     if ((OVL2_CX->f12C & 0x10) && (OVL2_CX->f128 & 0x2F) == 0) {
-        D_80112DF8[0] = func_800E69A8(OVL2_GS->fE0);
+        D_80112DF8[0] = selectSaveMenuReturnPage(OVL2_GS->fE0);
         D_80112DF8[1] = 0;
         playGameSample(0x3C);
     }
@@ -8119,7 +8119,7 @@ int handleInsufficientSpaceInput(void)
     p = D_800BCE60;
     if (*(int *)(p + 0x12C) & 0x10) {
         if ((*(int *)(p + 0x128) & 0x2F) == 0) {
-            D_80112DF8[0] = func_800E69A8(D_80112DC4[0xE0 / 4]);
+            D_80112DF8[0] = selectSaveMenuReturnPage(D_80112DC4[0xE0 / 4]);
             D_80112DF8[1] = 0;
         }
     }
@@ -8196,7 +8196,7 @@ int handleSaveFileSetupErrorInput(void)
     p = D_800BCE60;
     if (*(int *)(p + 0x12C) & 0x10) {
         if ((*(int *)(p + 0x128) & 0x2F) == 0) {
-            D_80112DF8[0] = func_800E69A8(D_80112DC4[0xE0 / 4]);
+            D_80112DF8[0] = selectSaveMenuReturnPage(D_80112DC4[0xE0 / 4]);
             D_80112DF8[1] = 0;
             playGameSample(0x3C);
         }
@@ -8254,7 +8254,7 @@ int updateAccountSlotMenu(void)
         D_80112DF8[0] = 1;
         D_80112DF8[1] = 0;
     }
-    func_800E6A6C(D_80112DF8[0xA], 0);
+    drawAccountSlotNames(D_80112DF8[0xA], 0);
     if (r == 0) {
         return 0;
     }
@@ -8314,7 +8314,7 @@ void checkAccountSlotForOverwrite(void)
         *(short *)(D_80112DF8 + 0x1A) = 0;
         func_800E3658(D_80112DF8[5]);
     }
-    func_800E6A6C(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
+    drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
 }
 
 int handleAccountOverwriteInput(void)
@@ -8322,7 +8322,7 @@ int handleAccountOverwriteInput(void)
     int r, i;
 
     r = func_800E267C(D_80112DF8[4]);
-    func_800E6A6C(D_80112DF8[0xA], 1);
+    drawAccountSlotNames(D_80112DF8[0xA], 1);
     for (i = 0; i < 3; i++) {
         if (D_80112DF8[5] == i) {
             if (*(int *)(D_800BCE60 + 0x124) & 0x10) {
@@ -8360,7 +8360,7 @@ void checkSaveFileBeforeAccountWrite(void)
 {
     int r = func_800E267C(D_80112DF8[4]);
 
-    func_800E6A6C(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
+    drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
     if (r == 4) {
         D_80112DF8[1] = D_80112DF8[1] + 1;
         ((unsigned char *)*(int *)&((char *)D_80112DC0)[0x5C])[1] = 0x3B;
@@ -8373,7 +8373,7 @@ int createSaveFileForAccountWrite(void)
 {
     int r;
 
-    func_800E6A6C(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
+    drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
     r = func_800E47B0(D_80112DF8[4]);
     if (r == 0) {
         return 1;
@@ -8390,7 +8390,7 @@ int writeSaveHeaderForAccountWrite(void)
 {
     int r;
 
-    func_800E6A6C(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
+    drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
     r = func_800E5664(D_80112DF8[4], 0);
     if (r != 0) {
         if (r == -1) {
@@ -8407,7 +8407,7 @@ void writeSelectedAccountIndex(void)
 {
     int r;
 
-    func_800E6A6C(D_80112DF8[0xA], *(short *)&D_80112DF8[0x1A]);
+    drawAccountSlotNames(D_80112DF8[0xA], *(short *)&D_80112DF8[0x1A]);
     r = func_800E57F0(D_80112DF8[4], D_80112DF8[5], 0);
     if (r == -1) {
         D_80112DF8[1] = D_80112DF8[1] + 2;
@@ -8427,7 +8427,7 @@ int writeMenuAccountRecord(void)
     int r;
 
     if ((unsigned)D_80112DC4[56] < 2u) {
-        func_800E6A6C(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
+        drawAccountSlotNames(D_80112DF8[0xA], *(short *)(D_80112DF8 + 0x1A));
         p = D_80112DF8;
     } else {
         p = D_80112DF8;
@@ -8508,7 +8508,7 @@ int func_800EA3F4(void)
             *(char *)(i + D_80112DC0[0x17] + 2) = 1;
         }
     }
-    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
     ((char *)D_80112DC0[0x17])[0x1E] = 0;
     if (r == 2 || r == 6) {
         D_80112DF8[0] = 3;
@@ -8571,7 +8571,7 @@ void func_800EA744(void)
     int r;
     int x;
 
-    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
     D_80112DF8[3] = 0;
     r = 0;
     x = D_80112DF8[0xA];
@@ -8602,7 +8602,7 @@ int func_800EA8AC(void)
     int i, r, m;
 
     r = func_800E267C(D_80112DF8[4]);
-    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
     m = getMenuRampState(2);
     ((char *)D_80112DC0[0x17])[1] = 0x3F;
     for (i = 0; i < 6; i++) {
@@ -8666,7 +8666,7 @@ int updateMenuPage14(void)
 
     m = getMenuRampState(2);
     r = func_800E267C(DF8->f4);
-    func_800E6C4C(DF8->f6, DF8->f5, DF8->fA);
+    drawSaveSlotDetails(DF8->f6, DF8->f5, DF8->fA);
     OVL2_F5C[1] = 0x40;
     for (i = 0; i < 6; i++) {
         if (DF8->f6 == i) {
@@ -8724,7 +8724,7 @@ void func_800EAF44(void)
     int m;
 
     m = func_800E458C();
-    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
     D_80112DF8[1]++;
     ((struct S_5C *)D_80112DC0)->f5C[1] = 0x41;
     ((struct S_5C *)D_80112DC0)->f5C[0x1E] = 0;
@@ -8748,7 +8748,7 @@ void func_800EB064(void)
     int i;
     int r;
 
-    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
     r = stepAccountWrite(D_80112DF8[4], D_80112DF8[5], D_80112DF8[6], 1);
     if (r == -1) {
         D_80112DF8[1] += 2;
@@ -8771,8 +8771,8 @@ void func_800EB174(void)
     int i;
     int r;
 
-    func_800E6C4C(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
-    r = func_800E5CA4(D_80112DF8[4], D_80112DF8[5], D_80112DF8[6], 1);
+    drawSaveSlotDetails(D_80112DF8[6], D_80112DF8[5], D_80112DF8[0xA]);
+    r = stepSaveRecordWrite(D_80112DF8[4], D_80112DF8[5], D_80112DF8[6], 1);
     if (r == -1) {
         D_80112DF8[1]++;
     }
@@ -8833,7 +8833,7 @@ void func_800EB42C(void)
 
     if (((unsigned char *)D_80112DF8)[7] >= 0x79 ||
         *(int *)((char *)D_800BCE60 + 0x12C) != 0) {
-        ((unsigned char *)D_80112DF8)[0] = func_800E69A8(*(int *)((char *)D_80112DC4 + 0xE0));
+        ((unsigned char *)D_80112DF8)[0] = selectSaveMenuReturnPage(*(int *)((char *)D_80112DC4 + 0xE0));
         ((unsigned char *)D_80112DF8)[1] = 0;
         ((unsigned char *)D_80112DF8)[7] = 0;
     }

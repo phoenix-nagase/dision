@@ -1138,11 +1138,11 @@ void func_800502D4(s32 arg0)
         if (e->f4 <= 0x1000 || (e->f0 & 2)) {
             if (!(D_800BCEB4->f8 & 0xF)) {
                 if (D_800BCE60->f38C == 7) {
-                    func_8004291C(7);
+                    startHudCueMessage(7);
                 } else if (D_800BCE60->f38C == 0x2C) {
-                    func_8004291C(8);
+                    startHudCueMessage(8);
                 } else {
-                    func_8004291C(6);
+                    startHudCueMessage(6);
                 }
             }
             D_800BCEB4->fA = 1;
@@ -1154,11 +1154,11 @@ void func_800502D4(s32 arg0)
     }
     if ((D_800BCE54->f4 & 0x2000) && D_800BCEB4->f2F == 1 && !(*(s32 *)&D_800BCE54->fC & 0xF)) {
         if (D_800BCE60->f38C == 7) {
-            func_8004291C(0xF);
+            startHudCueMessage(0xF);
         } else if (D_800BCE60->f38C == 0x2C) {
-            func_8004291C(0x10);
+            startHudCueMessage(0x10);
         } else {
-            func_8004291C(0xE);
+            startHudCueMessage(0xE);
         }
     }
     p->f61 = 8;
@@ -2607,7 +2607,7 @@ void resolveMissionScripts(void)
 
 static s32 D_800BD010;
 static s32 D_800BD014;
-void func_8004287C(s32 arg0);
+void selectPanelMessagePair(s32 arg0);
 void updateRadioCueQueue(void);
 void func_80056A10(void);
 
@@ -2698,7 +2698,7 @@ void updateMissionEvents(void)
                             runMissionScript(D_800BCEAC->f148[2]);
                         }
                         if (D_800BCEB4->f18 >= ((Unk800540E0 *)D_800BCEB0)->f22 - 0x258 && D_800BCE5C[0]->f8.vy > -0x4E20000) {
-                            func_8004287C(6);
+                            selectPanelMessagePair(6);
                         }
                     }
                     if (D_800BCEB4->f18 == ((Unk800540E0 *)D_800BCEB0)->f22) {
@@ -2753,7 +2753,7 @@ void updateMissionEvents(void)
                 Unk800BCE4C *o = D_800BCE5C[0];
                 VECTOR *pos = &o->f8;
                 if (pos->vy < -0x600000) {
-                    func_8004287C(4);
+                    selectPanelMessagePair(4);
                 }
                 if (pos->vy < -0x800000) {
                     D_800BCEB4->f0 |= 1;
@@ -3579,7 +3579,7 @@ void updateRadioCueQueue(void)
     }
     if (radioCueQueue->activeCue == 0xFF && D_800BCE8E != 0) {
         D_800BCE8E = 0;
-        func_8004197C(1);
+        hidePanelPortrait(1);
     }
     if (D_800BCE60->f39C == 1) {
         if (radioCueQueue->activeCue != 0xFF) {
@@ -3609,7 +3609,7 @@ s32 cancelRadioCues(void)
         radioCueState = RADIO_IDLE;
         requestPanelClose();
     }
-    func_8004197C(0);
+    hidePanelPortrait(0);
     radioCueQueue->activeCue = 0xFF;
     for (i = 0; i < 4; i++) {
         radioCueQueue->queuedCue[i] = 0xFF;
@@ -3631,9 +3631,9 @@ s32 updateRadioStream(void)
 {
     if (radioStreamPhase == 2) {
         if (D_800BCE60->f39C == 1) {
-            func_80041920(D_800BCE8E, 0x52, 0x1E);
+            setPanelPortrait(D_800BCE8E, 0x52, 0x1E);
         } else {
-            func_80041920(D_800BCE8E, 0x10C, 0x1E);
+            setPanelPortrait(D_800BCE8E, 0x10C, 0x1E);
         }
         return 1;
     }
@@ -3643,7 +3643,7 @@ s32 updateRadioStream(void)
         if (D_800BCE54->f4 == 4) {
             func_8005697C(D_800BCEB4->f2C);
         }
-        func_8004197C(1);
+        hidePanelPortrait(1);
     }
     return 0;
 }
@@ -3672,7 +3672,7 @@ s32 updateRadioScript(void)
         if (D_800BD030->voiceSlot != 0xFF && getGameVoiceState(D_800BD030->voiceSlot) == 0) {
             func_8002CC44(0xFF, 0, 0);
             D_800BD030->voiceSlot = 0xFF;
-            func_8004197C(1);
+            hidePanelPortrait(1);
         }
         return 0;
     }
@@ -3688,9 +3688,9 @@ s32 updateRadioScript(void)
             } else if (op == 4) {
                 D_800BCE8E = r->operand;
                 if (D_800BCE60->f39C == 1) {
-                    func_80041920(D_800BCE8E, 0x52, 0x1E);
+                    setPanelPortrait(D_800BCE8E, 0x52, 0x1E);
                 } else {
-                    func_80041920(D_800BCE8E, 0x10C, 0x1E);
+                    setPanelPortrait(D_800BCE8E, 0x10C, 0x1E);
                 }
                 D_800BD030->fC = r->operand;
             }

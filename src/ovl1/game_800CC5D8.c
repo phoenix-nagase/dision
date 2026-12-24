@@ -64,7 +64,7 @@ s32 initMenuSceneState(void)
     func_800D5550();
     D_800DD9D0->f18 = 0;
     initMenuText();
-    func_800CD1A0();
+    initSmallMenuTextBuffers();
     return 0x04000000;
 }
 
@@ -187,7 +187,7 @@ TILE *drawRankPulse(u_long *ot, TILE *p)
     return p + 1;
 }
 
-void func_800CCC90(void)
+void beginRankDisplay(void)
 {
     Unk800DD9D0 *p;
     int i, n;
@@ -235,7 +235,7 @@ void updateRankDisplay(void)
     }
 }
 
-int func_800CCE38(int **pp, int **out) {
+int resolveCardIconFrames(int **pp, int **out) {
     int *a = *pp;
     int n = *a;
     int i;
@@ -314,7 +314,7 @@ s32 pollAccountMenuLoad(void)
     return 0;
 }
 
-void func_800CD1A0(void)
+void initSmallMenuTextBuffers(void)
 {
     s16 i;
     s16 j;
@@ -434,7 +434,7 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
     D_800DDA18->drawMode++;
 }
 
-void func_800CD8C8(void) {
+void beginSmallMenuTextFrame(void) {
     int *p = (int *)D_800BCE60;
     Unk800DDA18 *q = D_800DDA18;
     DR_MODE *b;
@@ -478,7 +478,7 @@ void releaseMenuBytes(unsigned size)
     menuArenaCursor = menuArenaCursor - t * 4;
 }
 
-void func_800CD9A8(void)
+void beginIntroMenu(void)
 {
     MenuGradient gradient;
     u_long *ot;
@@ -675,7 +675,7 @@ void updateIntroMenu(void)
     }
 }
 
-void func_800CE24C(void)
+void beginIntroDiscCheck(void)
 {
     char *a;
     char *b;
@@ -687,7 +687,7 @@ void func_800CE24C(void)
     setMenuDiscCheckStage(*(short *)(b + 0x38C));
 }
 
-void func_800CE290(void)
+void updateIntroDiscCheck(void)
 {
     s32 r;
     s32 s;
@@ -728,7 +728,7 @@ void func_800CE290(void)
     }
 }
 
-void func_800CE3F4(void)
+void resetNewAccountProgress(void)
 {
     s32 i;
     Unk800BCE60_95C *q = &D_800BCE60->f95C;
@@ -773,7 +773,7 @@ void func_800CE3F4(void)
     D_800BCE60->f95C.f10 &= ~0x10;
 }
 
-void func_800CE518(void)
+void beginAccountNameEntry(void)
 {
     Unk800DD9D0 *p = D_800DD9D0;
 
@@ -791,7 +791,7 @@ void func_800CE518(void)
 }
 
 /* Name entry: the cursor f5B runs over rows 0-13, 14-26, 27-38, 39-49 and the two keys 50, 51. */
-void func_800CE5AC(void)
+void updateAccountNameEntry(void)
 {
     char *name;
     s32 len;
@@ -980,7 +980,7 @@ void func_800CE5AC(void)
     D_800DD9D0->f48++;
 }
 
-void func_800CEB20(void)
+void beginAccountNameConfirmation(void)
 {
     unsigned short *p = (unsigned short *)D_800DD9D0;
 
@@ -993,7 +993,7 @@ void func_800CEB20(void)
     pushMenuHistoryCode(0xE);
 }
 
-void func_800CEB90(void)
+void updateAccountNameConfirmation(void)
 {
     if (*(s32 *)((char *)D_800BCE60 + 0x128) & 0x10) {
         if (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10) {
@@ -1002,7 +1002,7 @@ void func_800CEB90(void)
             D_800DD9D0->pageStep = 0;
             s = func_800D5970(0);
             strcpy(D_800BCE60->playerName, s);
-            func_800CE3F4();
+            resetNewAccountProgress();
             *(s32 *)((char *)D_800BCE60 + 0x964) &= ~1;
             playGameSample(0x59);
         }
@@ -1016,7 +1016,7 @@ void func_800CEB90(void)
     }
 }
 
-void func_800CEC70(void)
+void beginDifficultyMenu(void)
 {
     Unk800DD9D0 *p;
     int h;
@@ -1086,7 +1086,7 @@ void updateDifficultyMenu(void)
     D_800DD9D0->f48 = D_800DD9D0->f48 + 1;
 }
 
-void func_800CEECC(void)
+void beginSoundOptionsPrompt(void)
 {
     s16 v;
 
@@ -1102,7 +1102,7 @@ void func_800CEECC(void)
     pushMenuHistoryCode(0x11);
 }
 
-void func_800CEF44(void)
+void updateSoundOptionsPrompt(void)
 {
     if ((*(s32 *)((char *)D_800BCE60 + 0x128) & 0x10) && (*(s32 *)((char *)D_800BCE60 + 0x12C) & 0x10))
     {
@@ -1119,7 +1119,7 @@ void func_800CEF44(void)
     D_800DD9D0->f48++;
 }
 
-void func_800CF004(void)
+void beginSoundOptions(void)
 {
     void *v = D_800DD9D0;
 
@@ -1137,7 +1137,7 @@ extern void applyStreamMix(void);
 extern s32 func_800DA340(void);
 extern s32 soundOptionLine; /* the selected line of the sound options: 0 output mode, 1 and 2 the two volumes */
 
-void func_800CF06C(void)
+void updateSoundOptions(void)
 {
     MenuBox bar;
     s32 pad1[2]; /* FAKE(pad): frame size */
@@ -1316,7 +1316,7 @@ void func_800CF06C(void)
     D_800DD9D0->f48++;
 }
 
-void func_800CF750(void)
+void beginScreenPositionAdjustment(void)
 {
     Unk800DD9D0 *v = D_800DD9D0;
 
@@ -1330,7 +1330,7 @@ void func_800CF750(void)
 
 /* Menu step: the pad moves the offset pair at 8 and 0xC of D_800BCE48
  * within limits, a button resets it, then confirm or cancel. */
-void func_800CF7B4(void)
+void updateScreenPositionAdjustment(void)
 {
     s32 dy = 0;
     s32 dx;
@@ -1415,7 +1415,7 @@ void func_800CF7B4(void)
     }
 }
 
-void func_800CFA34(void)
+void beginScreenPositionPrompt(void)
 {
     D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
     setMenuPageMask(0x10016);
@@ -2296,15 +2296,15 @@ void initMenuPages(void)
 
 /* Group 3 dispatches menuPages[page][pageStep] once per update. */
 
-Ovl1Handler menuIntroSteps[] = {func_800CD9A8, updateIntroMenu, func_800CE24C, func_800CE290};
+Ovl1Handler menuIntroSteps[] = {beginIntroMenu, updateIntroMenu, beginIntroDiscCheck, updateIntroDiscCheck};
 s32 soundOptionLine = 0;
-Ovl1Handler D_800DD4C4[] = {func_800CE518, func_800CE5AC};
-Ovl1Handler D_800DD4CC[] = {func_800CEB20, func_800CEB90};
-Ovl1Handler difficultySteps[] = {func_800CEC70, updateDifficultyMenu};
-Ovl1Handler D_800DD4DC[] = {func_800CEECC, func_800CEF44};
-Ovl1Handler D_800DD4E4[] = {func_800CF004, func_800CF06C};
-Ovl1Handler D_800DD4EC[] = {func_800CF750, func_800CF7B4};
-Ovl1Handler D_800DD4F4[] = {func_800CFA34, updateScreenPositionPrompt};
+Ovl1Handler D_800DD4C4[] = {beginAccountNameEntry, updateAccountNameEntry};
+Ovl1Handler D_800DD4CC[] = {beginAccountNameConfirmation, updateAccountNameConfirmation};
+Ovl1Handler difficultySteps[] = {beginDifficultyMenu, updateDifficultyMenu};
+Ovl1Handler D_800DD4DC[] = {beginSoundOptionsPrompt, updateSoundOptionsPrompt};
+Ovl1Handler D_800DD4E4[] = {beginSoundOptions, updateSoundOptions};
+Ovl1Handler D_800DD4EC[] = {beginScreenPositionAdjustment, updateScreenPositionAdjustment};
+Ovl1Handler D_800DD4F4[] = {beginScreenPositionPrompt, updateScreenPositionPrompt};
 Ovl1Handler D_800DD4FC[] = {beginAccountSavePrompt, updateAccountSavePrompt};
 Ovl1Handler D_800DD504[] = {beginSkipSavePrompt, updateSkipSavePrompt};
 Ovl1Handler D_800DD50C[] = {beginAccountCardScanWait, waitForAccountCardStatuses};

@@ -1215,12 +1215,12 @@ s32 updatePanelCue(void)
     if (panelCue.f4 == 2) {
         if (getRadioCueState() != 0) {
             requestGameVoiceKeyOff(panelCue.f8);
-            func_8004197C(0);
+            hidePanelPortrait(0);
             panelCue.f4 = 1;
             panelCue.f6 = -1;
             panelCue.f8 = 0xFF;
         } else if (getGameVoiceState(panelCue.f8) == 0 || panelCue.f8 == 0xFF) {
-            func_8004197C(1);
+            hidePanelPortrait(1);
             panelCue.f4 = 1;
             panelCue.f6 = -1;
             panelCue.f8 = 0xFF;
@@ -1228,7 +1228,7 @@ s32 updatePanelCue(void)
     }
     if (panelCue.f6 == 0 && (D_800BCE54->f4 & 4) && panelCue.f4 == 1) {
         panelCue.f8 = playGameSample(panelCue.f9);
-        func_80041920(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
+        setPanelPortrait(panelCueLabels[panelCue.fA], 0x10C, 0x1E);
         panelCue.f4 = 2;
         panelCue.f6 = -1;
     }
