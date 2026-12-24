@@ -1706,7 +1706,7 @@ Unk800BCF90_60C *reserveMovieFramePoint(void)
 
 void emitShortMoviePoint(void *arg)
 {
-    Unk80093324 *p;
+    MoviePointSource *p;
     Unk800BCF90_1098 *e;
     int s;
     int x;
@@ -1716,10 +1716,10 @@ void emitShortMoviePoint(void *arg)
     int vy;
     int vz;
 
-    s = ((Unk80093324 *)arg)->fA;
-    x = ((Unk80093324 *)arg)->fC + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
-    y = ((Unk80093324 *)arg)->f10 + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
-    z = ((Unk80093324 *)arg)->f14 + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
+    s = ((MoviePointSource *)arg)->sizeScale;
+    x = ((MoviePointSource *)arg)->originX + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
+    y = ((MoviePointSource *)arg)->originY + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
+    z = ((MoviePointSource *)arg)->originZ + ((s * ((rand() & 0xFF) - 0x80)) >> 3);
     p = arg;
     /* FAKE(var): the parameter is reused for the slot, as retail's registers have it */
     arg = reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
@@ -1757,7 +1757,7 @@ void emitShortMoviePoint(void *arg)
     }
 }
 
-void emitDelayedMoviePoint(Unk80093324 *a0)
+void emitDelayedMoviePoint(MoviePointSource *a0)
 {
     Unk800BCF90_1098 *e;
     Unk800BCF90_1098 *e2;
@@ -1771,10 +1771,10 @@ void emitDelayedMoviePoint(Unk80093324 *a0)
 
     if (((*(s32 *)&stageScene->sceneTicks + a0->f2) & 1) == 0)
     {
-        s = a0->fA;
-        x = a0->fC + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
-        y = a0->f10 + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
-        z = a0->f14 + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
+        s = a0->sizeScale;
+        x = a0->originX + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
+        y = a0->originY + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
+        z = a0->originZ + ((s * ((rand() & 0xFF) - 0x80)) >> 2);
         if (((*(u32 *)a0 >> 14) & 1) && (rand() & 3))
         {
             e = (Unk800BCF90_1098 *)reserveEffectPoolSlot((s32 *)&stageEffects->pointPool, 3, 7);
@@ -1851,7 +1851,7 @@ void emitRisingMoviePoint(Unk8009351C *a0)
     }
 }
 
-void emitMovingMoviePoint(Unk80093324 *a0)
+void emitMovingMoviePoint(MoviePointSource *a0)
 {
     Unk800BCF90_1098 *e;
     int t;
@@ -1866,7 +1866,7 @@ void emitMovingMoviePoint(Unk80093324 *a0)
         if (e != 0)
         {
             t = a0->f2;
-            s = a0->fA;
+            s = a0->sizeScale;
             e->age = t / 1024;
             e->lifetime = ((rand() & 0xF) + 0x40) * t / 4096;
             x = a0->f4;
@@ -1876,9 +1876,9 @@ void emitMovingMoviePoint(Unk80093324 *a0)
             e->velocityXOrBurstPitch = x;
             e->velocityYOrBurstYaw = y;
             e->velocityZOrBurstKind = z;
-            x = a0->fC + (x << 9);
-            y = a0->f10 + (y << 9);
-            z = a0->f14 + (z << 9);
+            x = a0->originX + (x << 9);
+            y = a0->originY + (y << 9);
+            z = a0->originZ + (z << 9);
             e->x = x + ((((rand() & 0xFF) - 0x80) * s) >> 3);
             e->y = y + ((((rand() & 0xFF) - 0x80) * s) >> 3);
             e->z = z + ((((rand() & 0xFF) - 0x80) * s) >> 3);
@@ -1888,7 +1888,7 @@ void emitMovingMoviePoint(Unk80093324 *a0)
     }
 }
 
-void emitTrailingMovieParticle(Unk80093324 *a0, int a1)
+void emitTrailingMovieParticle(MoviePointSource *a0, int a1)
 {
     Unk800BCF90_1098 *e;
     int x;
@@ -1905,10 +1905,10 @@ void emitTrailingMovieParticle(Unk80093324 *a0, int a1)
         e->velocityXOrBurstPitch = x;
         e->velocityYOrBurstYaw = y;
         e->velocityZOrBurstKind = z;
-        e->x = a0->fC - (x << 8) - (x << 6);
-        e->y = a0->f10 - (y << 8) - (y << 6);
-        e->z = a0->f14 - (z << 8) - (z << 6);
-        e->baseSize = ((rand() & 0x7F) + 0xA0) * a0->fA / 4096;
+        e->x = a0->originX - (x << 8) - (x << 6);
+        e->y = a0->originY - (y << 8) - (y << 6);
+        e->z = a0->originZ - (z << 8) - (z << 6);
+        e->baseSize = ((rand() & 0x7F) + 0xA0) * a0->sizeScale / 4096;
         if (a1 == 2)
         {
             e->lifetime = a0->f2 / 256;
@@ -1997,7 +1997,7 @@ void emitMovieFramePoint(Unk8009351C *a0, int a1)
     }
 }
 
-void emitSeededMoviePoints(Unk80093324 *a0, int n, int kind)
+void emitSeededMoviePoints(MoviePointSource *a0, int n, int kind)
 {
     Unk800BCF90_60C *e;
     int i;
@@ -2018,12 +2018,12 @@ void emitSeededMoviePoints(Unk80093324 *a0, int n, int kind)
     {
         seed = rand();
         srand(a0->f2);
-        px = a0->fC;
-        py = a0->f10;
-        pz = a0->f14;
+        px = a0->originX;
+        py = a0->originY;
+        pz = a0->originZ;
         t = a0->f4;
         sp = a0->f6;
-        r = a0->fA;
+        r = a0->sizeScale;
         for (i = 0; i < n; i++)
         {
             rnd = rand();
@@ -2082,7 +2082,7 @@ void emitSeededMoviePoints(Unk80093324 *a0, int n, int kind)
     }
 }
 
-void emitScatteredMovieParticles(Unk80093324 *a0, int n)
+void emitScatteredMovieParticles(MoviePointSource *a0, int n)
 {
     Unk800BCF90_1098 *e;
     int i;
@@ -2099,12 +2099,12 @@ void emitScatteredMovieParticles(Unk80093324 *a0, int n)
 
     if (n > 0)
     {
-        px = a0->fC;
-        py = a0->f10;
-        pz = a0->f14;
+        px = a0->originX;
+        py = a0->originY;
+        pz = a0->originZ;
         t = a0->f4;
         s = a0->f6;
-        r = a0->fA;
+        r = a0->sizeScale;
         for (i = 0; i < n; i++)
         {
             e = (Unk800BCF90_1098 *)reserveEffectPoolSlot(stageEffects->particleMasks, 10, 7);
@@ -2593,7 +2593,7 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     return p;
 }
 
-void initSkyBandView(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
+void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     a0->cameraX = stageScene->activeCamera->positionX >> 12;
     a0->cameraY = stageScene->activeCamera->positionY >> 12;
@@ -2604,18 +2604,18 @@ void initSkyBandView(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     a0->projectionScale = stageScene->activeCamera->projectionScale;
     *(s32 *)&a1->f0.vx = (u16)a0->cameraAngleX;
     a1->f0.vz = a0->cameraAngleZ;
-    buildTransposedYxzRotationQ12(&a1->f0, &a1->f8);
-    gte_SetRotMatrix(&a1->f8);
+    buildTransposedYxzRotationQ12(&a1->f0, &a1->bandRotation);
+    gte_SetRotMatrix(&a1->bandRotation);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
-    *(s32 *)&a1->f28 = 0;
-    a1->fE8[0].v.x = a1->fE8[3].v.x = -160;
-    a1->fE8[1].v.x = a1->fE8[2].v.x = 160;
-    a1->fE8[0].v.y = a1->fE8[1].v.y = -120;
-    a1->fE8[2].v.y = a1->fE8[3].v.y = 120;
-    a1->f168 = stageEffects->effectFlags;
-    if ((a1->f168 & 1) || (stageScene->f244.f0->f2 & 0x400))
+    *(s32 *)&a1->projectedEdgeMask = 0;
+    a1->screenCorners[0].v.x = a1->screenCorners[3].v.x = -160;
+    a1->screenCorners[1].v.x = a1->screenCorners[2].v.x = 160;
+    a1->screenCorners[0].v.y = a1->screenCorners[1].v.y = -120;
+    a1->screenCorners[2].v.y = a1->screenCorners[3].v.y = 120;
+    a1->effectFlags = stageEffects->effectFlags;
+    if ((a1->effectFlags & 1) || (stageScene->f244.f0->f2 & 0x400))
     {
         a1->f16C = 1;
     }
@@ -2625,7 +2625,7 @@ void initSkyBandView(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     }
 }
 
-void projectAndClipSkyEdges(Unk1F80001C *a0, int n)
+void projectAndClipSkyEdges(SkyEffectScratch *a0, int n)
 {
     s32 *p;
     s32 *q;
@@ -2636,9 +2636,9 @@ void projectAndClipSkyEdges(Unk1F80001C *a0, int n)
 
     gte_mtc2z(4);
     gte_mtc2z(5);
-    p = a0->f2C[0];
-    q = a0->f54[0];
-    z = a0->f7C;
+    p = a0->edgeXY[0];
+    q = a0->clipEdgeXY[0];
+    z = a0->edgeDepthOrCornerCodes;
     bad = 1;
     for (i = 0; i < n; i++, p += 2, q += 2, z++)
     {
@@ -2660,7 +2660,7 @@ void projectAndClipSkyEdges(Unk1F80001C *a0, int n)
             gte_swc2o(p, 13, 4);
             gte_swc2o(q, 12, 0);
             gte_swc2o(q, 13, 4);
-            a0->f28 |= 1 << i;
+            a0->projectedEdgeMask |= 1 << i;
         }
     }
     if (bad == 0)
@@ -2669,7 +2669,7 @@ void projectAndClipSkyEdges(Unk1F80001C *a0, int n)
     }
 }
 
-void classifySkyBandCorners(Unk1F80001C *a0)
+void classifySkyBandCorners(SkyEffectScratch *a0)
 {
     s32 *p;
     s32 *out;
@@ -2679,11 +2679,11 @@ void classifySkyBandCorners(Unk1F80001C *a0)
     int j;
     int m;
 
-    p = a0->f2C[0];
-    out = &a0->f7C[1];
+    p = a0->edgeXY[0];
+    out = &a0->edgeDepthOrCornerCodes[1];
     i = 0;
-    m = (s16)a0->f28;
-    a0->f7C[0] = 0xAAA;
+    m = (s16)a0->projectedEdgeMask;
+    a0->edgeDepthOrCornerCodes[0] = 0xAAA;
     for (; m != 0; m >>= 1, i++, p += 2, out++)
     {
         if (i >= 5)
@@ -2695,8 +2695,8 @@ void classifySkyBandCorners(Unk1F80001C *a0)
         {
             gte_lwc2o(p, 12, 0);
             gte_lwc2o(p, 13, 4);
-            s = &a0->fE8[0].w;
-            d = a0->f98[i] - 1;
+            s = &a0->screenCorners[0].w;
+            d = a0->cornerNclip[i] - 1;
             for (j = 0; j < 8; j += 2)
             {
                 gte_lwc2o(s, 14, 0);
@@ -2722,13 +2722,13 @@ void classifySkyBandCorners(Unk1F80001C *a0)
     }
     for (i++; i < 7; i++)
     {
-        a0->f7C[i] = 0x555;
+        a0->edgeDepthOrCornerCodes[i] = 0x555;
     }
 }
 
-#define PT(i, k) ((s16 *)a1->f2C[i])[k]
+#define PT(i, k) ((s16 *)a1->edgeXY[i])[k]
 
-int buildGradientSkyEdges(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
+int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int h;
     int sh;
@@ -2759,9 +2759,9 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
             w >>= 1;
         }
     }
-    a1->f7C[0] = a1->f7C[1] = 0x7FFF >> (sh - 1);
-    a1->f7C[2] = 0x7800 >> (sh - 1);
-    a1->f7C[3] = 0x7800 >> sh;
+    a1->edgeDepthOrCornerCodes[0] = a1->edgeDepthOrCornerCodes[1] = 0x7FFF >> (sh - 1);
+    a1->edgeDepthOrCornerCodes[2] = 0x7800 >> (sh - 1);
+    a1->edgeDepthOrCornerCodes[3] = 0x7800 >> sh;
     if (a1->f170 != 0)
     {
         a1->f110 = 0x6800;
@@ -2789,12 +2789,12 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
         gte_sqr0_1();
         gte_mfc2(x, 25);
         gte_mfc2(y, 26);
-        a1->f7C[4] = approximateSquareRoot(x - y) >> sh;
+        a1->edgeDepthOrCornerCodes[4] = approximateSquareRoot(x - y) >> sh;
     }
     return w;
 }
 
-void buildSkyGradientColors(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
+void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int k;
     int i;
@@ -2831,7 +2831,7 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     }
     a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f8;
     a1->gradient[5] = stageScene->f244.f0->f4;
-    if ((a1->f168 & 2) && (k = stageEffects->gradientStrength) != 0)
+    if ((a1->effectFlags & 2) && (k = stageEffects->gradientStrength) != 0)
     {
         gte_mtc2z(6);
         gte_mtc2(k, 8);
@@ -2914,7 +2914,7 @@ void blendSkyColor(s32 *a0, int a1, int a2)
     }
 }
 
-void emitGradientSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
+void emitGradientSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int k;
     int m;
@@ -2930,9 +2930,9 @@ void emitGradientSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     {
         k = 0;
     }
-    if ((s16)a1->f28 != 0)
+    if ((s16)a1->projectedEdgeMask != 0)
     {
-        m = (s16)a1->f28;
+        m = (s16)a1->projectedEdgeMask;
         if (m & 1)
         {
             drawFlatBand(a0, a1, 0);
@@ -2998,7 +2998,7 @@ void emitGradientSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
             p = a0->packetCursor;
             p[0] = ((u_long)(p + 4) << 8 >> 8) | 0x03000000;
             p[1] = col | 0x60000000;
-            p[2] = a1->fE8[0].w;
+            p[2] = a1->screenCorners[0].w;
             p[3] = 0x00F00140;
             a0->packetCursor = p + 4;
         }
@@ -3009,7 +3009,7 @@ void emitGradientSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     }
 }
 
-void drawFlatBand(SkyEffectDrawHeader *draw, Unk1F80001C *view, int band)
+void drawFlatBand(SkyEffectDrawHeader *draw, SkyEffectScratch *view, int band)
 {
     int n;
     int i;
@@ -3023,32 +3023,32 @@ void drawFlatBand(SkyEffectDrawHeader *draw, Unk1F80001C *view, int band)
     u8 *tail;
 
     n = 0;
-    c0 = view->f7C[band];
-    c1 = view->f7C[band + 1];
+    c0 = view->edgeDepthOrCornerCodes[band];
+    c1 = view->edgeDepthOrCornerCodes[band + 1];
     for (i = 0; i < 4; i++, c0 >>= 2, c1 >>= 2)
     {
         code = c0 & 0xF;
         if (((c0 | c1) & 3) == 3)
         {
-            view->f114[n++] = view->fE8[i].w;
+            view->vertexXY[n++] = view->screenCorners[i].w;
         }
         nextCode = c1 & 0xF;
         /* The paired rows start at 0x54. Band zero uses the preceding pair. */
         if (code == 9)
         {
-            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x50);
+            view->vertexXY[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x50);
         }
         if (nextCode == 9)
         {
-            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x58);
+            view->vertexXY[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x58);
         }
         if (nextCode == 6)
         {
-            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x54);
+            view->vertexXY[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x54);
         }
         if (code == 6)
         {
-            view->f114[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x4C);
+            view->vertexXY[n++] = *(s32 *)(((u8 *)view + band * 8) + 0x4C);
         }
     }
     if (n >= 3)
@@ -3065,7 +3065,7 @@ void drawFlatBand(SkyEffectDrawHeader *draw, Unk1F80001C *view, int band)
                 draw->packetCursor = p + 6;
                 p[0] = ((u32)(u_long)(p + 6) << 8 >> 8) | 0x05000000;
                 p[1] = quad;
-                p[2] = view->f114[0];
+                p[2] = view->vertexXY[0];
                 /* The fan consumes the last three vertices in order -3, -1, -2. */
                 tail = (u8 *)view + n * 4;
                 p[3] = *(s32 *)(tail + (0x114 - 12));
@@ -3079,16 +3079,16 @@ void drawFlatBand(SkyEffectDrawHeader *draw, Unk1F80001C *view, int band)
                 draw->packetCursor = p + 5;
                 p[0] = ((u32)(u_long)(p + 5) << 8 >> 8) | 0x04000000;
                 p[1] = triangle;
-                p[2] = view->f114[0];
-                p[3] = view->f114[1];
-                p[4] = view->f114[2];
+                p[2] = view->vertexXY[0];
+                p[3] = view->vertexXY[1];
+                p[4] = view->vertexXY[2];
                 break;
             }
         } while (n >= 3);
     }
 }
 
-void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
+void drawGouraudBand(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int n)
 {
     s32 c1;
     s32 c0;
@@ -3106,12 +3106,12 @@ void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
     gte_ldgfc((c1 >> 4) & 0xFF0);
     gte_ldbfc((c1 >> 12) & 0xFF0);
     gte_ldrgbdir(c0);
-    q = a1->f2C[n - 1];
+    q = a1->edgeXY[n - 1];
     gte_lwc2o(q, 12, 0);
     gte_lwc2o(q, 13, 4);
     gte_lwc2o(q, 14, 8);
-    m0 = a1->f7C[n];
-    m1 = a1->f7C[n + 1];
+    m0 = a1->edgeDepthOrCornerCodes[n];
+    m1 = a1->edgeDepthOrCornerCodes[n + 1];
     gte_nclip_b();
     cnt = 0;
     gte_mfc2_n(opz, 24);
@@ -3120,42 +3120,42 @@ void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
     {
         if (((m0 | m1) & 3) == 3)
         {
-            a1->f114[cnt] = a1->fE8[i].w;
-            if (opz != 0 && (v = a1->f98[n - 1][i]) > 0)
+            a1->vertexXY[cnt] = a1->screenCorners[i].w;
+            if (opz != 0 && (v = a1->cornerNclip[n - 1][i]) > 0)
             {
                 v = (v << 8) / opz;
                 gte_lddp(v);
                 gte_dpcs();
-                gte_strgb(&a1->f134[cnt]);
+                gte_strgb(&a1->vertexColors[cnt]);
             }
             else
             {
-                a1->f134[cnt] = c0;
+                a1->vertexColors[cnt] = c0;
             }
             cnt++;
         }
         if ((m0 & 0xF) == 9)
         {
-            a1->f114[cnt] = (a1->f54 + n)[-1][1];
-            a1->f134[cnt] = c0;
+            a1->vertexXY[cnt] = (a1->clipEdgeXY + n)[-1][1];
+            a1->vertexColors[cnt] = c0;
             cnt++;
         }
         if ((m1 & 0xF) == 9)
         {
-            a1->f114[cnt] = (a1->f54 + n)[0][1];
-            a1->f134[cnt] = c1;
+            a1->vertexXY[cnt] = (a1->clipEdgeXY + n)[0][1];
+            a1->vertexColors[cnt] = c1;
             cnt++;
         }
         if ((m1 & 0xF) == 6)
         {
-            a1->f114[cnt] = (a1->f54 + n)[0][0];
-            a1->f134[cnt] = c1;
+            a1->vertexXY[cnt] = (a1->clipEdgeXY + n)[0][0];
+            a1->vertexColors[cnt] = c1;
             cnt++;
         }
         if ((m0 & 0xF) == 6)
         {
-            a1->f114[cnt] = (a1->f54 + n)[-1][0];
-            a1->f134[cnt] = c0;
+            a1->vertexXY[cnt] = (a1->clipEdgeXY + n)[-1][0];
+            a1->vertexColors[cnt] = c0;
             cnt++;
         }
     }
@@ -3168,14 +3168,14 @@ void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
             p = a0->packetCursor;
             a0->packetCursor = p + 9;
             p[0] = ((u_long)(p + 9) << 8 >> 8) | 0x08000000;
-            p[1] = a1->f134[0] | 0x38000000;
-            p[2] = a1->f114[0];
-            p[3] = a1->f134[cnt - 3];
-            p[4] = (&a1->f114[cnt])[-3];
-            p[5] = a1->f134[cnt - 1];
-            p[6] = (&a1->f114[cnt])[-1];
-            p[7] = a1->f134[cnt - 2];
-            p[8] = (&a1->f114[cnt])[-2];
+            p[1] = a1->vertexColors[0] | 0x38000000;
+            p[2] = a1->vertexXY[0];
+            p[3] = a1->vertexColors[cnt - 3];
+            p[4] = (&a1->vertexXY[cnt])[-3];
+            p[5] = a1->vertexColors[cnt - 1];
+            p[6] = (&a1->vertexXY[cnt])[-1];
+            p[7] = a1->vertexColors[cnt - 2];
+            p[8] = (&a1->vertexXY[cnt])[-2];
             cnt -= 2;
         }
         if (cnt == 3)
@@ -3185,12 +3185,12 @@ void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
             p = a0->packetCursor;
             a0->packetCursor = p + 7;
             p[0] = ((u_long)(p + 7) << 8 >> 8) | 0x06000000;
-            p[1] = a1->f134[0] | 0x30000000;
-            p[2] = a1->f114[0];
-            p[3] = a1->f134[1];
-            p[4] = a1->f114[1];
-            p[5] = a1->f134[2];
-            p[6] = a1->f114[2];
+            p[1] = a1->vertexColors[0] | 0x30000000;
+            p[2] = a1->vertexXY[0];
+            p[3] = a1->vertexColors[1];
+            p[4] = a1->vertexXY[1];
+            p[5] = a1->vertexColors[2];
+            p[6] = a1->vertexXY[2];
             break;
         }
     }
@@ -3199,17 +3199,17 @@ void drawGouraudBand(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int n)
 u_long *drawGradientSky(u_long *ot, u_long *prim)
 {
     SkyEffectDrawHeader *sp;
-    Unk1F80001C *r;
+    SkyEffectScratch *r;
     u_long *p;
     int f;
     int t;
     u_long tag;
 
-    r = (Unk1F80001C *)0x1F80001C;
+    r = (SkyEffectScratch *)0x1F80001C;
     sp = (SkyEffectDrawHeader *)0x1F800000;
     sp->orderingTable = ot;
     sp->packetCursor = prim + 2;
-    initSkyBandView((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    initSkyBandView((SkyEffectDrawHeader *)0x1F800000, (SkyEffectScratch *)0x1F80001C);
     if (gameDisplayState->missionSlot == 6)
     {
         r->f170 = 1;
@@ -3228,7 +3228,7 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
         emitTexturedSkyArc(sp, r);
     }
     f = 0;
-    if (r->f168 & 4)
+    if (r->effectFlags & 4)
     {
         f = 1;
     }
@@ -3262,9 +3262,9 @@ typedef struct {
 } Unk80095930_268;
 
 /* A halfword of the work words. */
-#define R_H(r, n) (((s16 *)(r)->f114)[n])
+#define R_H(r, n) (((s16 *)(r)->vertexXY)[n])
 
-void emitTexturedSkyArc(SkyEffectDrawHeader *sp, Unk1F80001C *r)
+void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
 {
     StageScene *ctx;
     Unk80095930_268 *src;
@@ -3346,10 +3346,10 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, Unk1F80001C *r)
         v0 = ang + 1;
         ang = v0 & 0xF;
         gte_rtpt_b();
-        v1 = r->f114[2];
+        v1 = r->vertexXY[2];
         v0 &= 3;
         p[2] = v1;
-        v1 = r->f114[3];
+        v1 = r->vertexXY[3];
         v0 <<= 6;
         PKT_B(p, 0x1C) = v0;
         PKT_B(p, 0xC) = v0;
@@ -3387,8 +3387,8 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, Unk1F80001C *r)
         p[1] = col;
         PKT_H(p, 7) = 0x4ED6;
         PKT_H(p, 11) = tp;
-        p[4] = r->f114[2];
-        p[8] = r->f114[3];
+        p[4] = r->vertexXY[2];
+        p[8] = r->vertexXY[3];
         p = next;
     }
     v0 = (s32)sp->packetCursor;
@@ -3403,7 +3403,7 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, Unk1F80001C *r)
     sp->packetCursor = p;
 }
 
-void emitSkyPoints(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int a2)
+void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
 {
     u_long *first;
     u_long *cur;
@@ -3448,11 +3448,11 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int a2)
     gte_lddp(n);
     x = -t;
     y = -gy;
-    a1->f158[0] = x;
-    a1->f158[1] = y;
+    a1->pointOffset[0] = x;
+    a1->pointOffset[1] = y;
     gte_dpcs_b();
     z = -gz;
-    a1->f158[2] = z;
+    a1->pointOffset[2] = z;
     a1->f0.vx = (x & 0x1FFF) - 0x1000;
     a1->f0.vy = (y & 0x1FFF) - 0x1000;
     a1->f0.vz = (z & 0x1FFF) - 0x1000;
@@ -3469,13 +3469,13 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int a2)
         gte_ldv0(&a1->f0);
         t = *rnd++;
         gte_rtps_b();
-        vx = (u16)a1->f158[0] + t;
+        vx = (u16)a1->pointOffset[0] + t;
         t >>= 8;
-        vy = (u16)a1->f158[1] + t;
+        vy = (u16)a1->pointOffset[1] + t;
         t >>= 8;
         a1->f0.vx = (vx & 0x1FFF) - 0x1000;
         a1->f0.vy = (vy & 0x1FFF) - 0x1000;
-        a1->f0.vz = (((u16)a1->f158[2] + t) & 0x1FFF) - 0x1000;
+        a1->f0.vz = (((u16)a1->pointOffset[2] + t) & 0x1FFF) - 0x1000;
         gte_mfc2(t, 14);
         gte_mfc2(depth, 19);
         if (abs(t >> 16) < 0x79 && abs((short)t) < 0xA1) {
@@ -3512,7 +3512,7 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, Unk1F80001C *a1, int a2)
     }
 }
 
-void prepareCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
+void prepareCellSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int h;
     int w;
@@ -3524,7 +3524,7 @@ void prepareCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     a1->gradient[0] = stageScene->f244.f0->f1C;
     a1->gradient[1] = a1->gradient[2] = stageScene->f244.f0->f8;
     a1->gradient[3] = a1->gradient[4] = stageScene->f244.f0->f4;
-    if (!(stageScene->f244.f0->f2 & 0x400) && !(a1->f168 & 1))
+    if (!(stageScene->f244.f0->f2 & 0x400) && !(a1->effectFlags & 1))
     {
         a1->gradient[4] |= 0x01000000;
     }
@@ -3547,18 +3547,18 @@ void prepareCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     {
         if (i == 1 || i == 2)
         {
-            ((s16 *)a1->f2C[i])[0] = -x1;
-            ((s16 *)a1->f2C[i])[2] = x1;
-            a1->f7C[i] = h;
+            ((s16 *)a1->edgeXY[i])[0] = -x1;
+            ((s16 *)a1->edgeXY[i])[2] = x1;
+            a1->edgeDepthOrCornerCodes[i] = h;
         }
         else
         {
-            a1->f7C[i] = w;
-            ((s16 *)a1->f2C[i])[0] = -x2;
-            ((s16 *)a1->f2C[i])[2] = x2;
+            a1->edgeDepthOrCornerCodes[i] = w;
+            ((s16 *)a1->edgeXY[i])[0] = -x2;
+            ((s16 *)a1->edgeXY[i])[2] = x2;
         }
-        ((s16 *)a1->f2C[i])[3] = y;
-        ((s16 *)a1->f2C[i])[1] = y;
+        ((s16 *)a1->edgeXY[i])[3] = y;
+        ((s16 *)a1->edgeXY[i])[1] = y;
         if (i == 1)
         {
             y = (-a0->cameraY + 0x200) >> 1;
@@ -3566,13 +3566,13 @@ void prepareCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
     }
 }
 
-void emitCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
+void emitCellSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
 {
     int m;
     u_long *p;
     u_long *next;
 
-    m = (s16)a1->f28;
+    m = (s16)a1->projectedEdgeMask;
     if (m != 0)
     {
         if (((s8 *)&a1->gradient[4])[3] == 0)
@@ -3605,7 +3605,7 @@ void emitCellSkyBands(SkyEffectDrawHeader *a0, Unk1F80001C *a1)
         next = p + 4;
         p[0] = ((u_long)next << 8 >> 8) | 0x03000000;
         p[1] = a1->gradient[1] | 0x60000000;
-        p[2] = a1->fE8[0].w;
+        p[2] = a1->screenCorners[0].w;
         p[3] = 0x00F00140;
         a0->packetCursor = next;
     }
@@ -3623,13 +3623,13 @@ u_long *drawCellSkyBands(u_long *ot, u_long *prim)
     q = prim + 2;
     sp->orderingTable = ot;
     sp->packetCursor = q;
-    initSkyBandView((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    prepareCellSkyBands((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
-    projectAndClipSkyEdges((Unk1F80001C *)0x1F80001C, 4);
-    classifySkyBandCorners((Unk1F80001C *)0x1F80001C);
-    emitCellSkyBands((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C);
+    initSkyBandView((SkyEffectDrawHeader *)0x1F800000, (SkyEffectScratch *)0x1F80001C);
+    prepareCellSkyBands((SkyEffectDrawHeader *)0x1F800000, (SkyEffectScratch *)0x1F80001C);
+    projectAndClipSkyEdges((SkyEffectScratch *)0x1F80001C, 4);
+    classifySkyBandCorners((SkyEffectScratch *)0x1F80001C);
+    emitCellSkyBands((SkyEffectDrawHeader *)0x1F800000, (SkyEffectScratch *)0x1F80001C);
     f = 0;
-    if (((Unk1F80001C *)0x1F80001C)->f168 & 4)
+    if (((SkyEffectScratch *)0x1F80001C)->effectFlags & 4)
     {
         f = 1;
     }
@@ -4768,7 +4768,7 @@ u_long *drawRingSky(u_long *ot, u_long *prim)
     sp->cameraAngleY = stageScene->activeCamera->angleY;
     sp->cameraAngleZ = stageScene->activeCamera->angleZ;
     sp->projectionScale = stageScene->activeCamera->projectionScale;
-    emitSkyPoints((SkyEffectDrawHeader *)0x1F800000, (Unk1F80001C *)0x1F80001C, 0x100);
+    emitSkyPoints((SkyEffectDrawHeader *)0x1F800000, (SkyEffectScratch *)0x1F80001C, 0x100);
     emitSkyRingPackets();
     f = 0;
     if (stageEffects->effectFlags & 4)

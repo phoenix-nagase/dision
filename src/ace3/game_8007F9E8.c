@@ -82,24 +82,24 @@ typedef struct {
 /* What drawExpandingPointQuad, drawPointStripFrame and drawPulsingPointQuad prepare for setPointQuadVertices: a quad's size, offset and
    centre, and the angle its rotation was last loaded for. */
 typedef struct {
-    u_long *f0;
-    POLY_FT4 *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u16 f14;
-    u16 f16;
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-    s16 f20;
-    s16 f22;
+    u_long *orderingTable;
+    POLY_FT4 *packetCursor;
+    s32 blendSelector;
+    s32 drawVariant;
+    s32 rotationAngle;
+    u16 width;
+    u16 height;
+    s16 offsetX;
+    s16 offsetY;
+    s16 centerX;
+    s16 centerY;
+    s16 ascendingU;
+    s16 baseU;
     char pad24[0x34];
-    s32 f58;
+    s32 loadedRotationIndex;
     char pad5C[4];
-    s32 f60;
-} Unk80085C8C;
+    s32 colorCommand;
+} PointEffectDrawState;
 
 /* Shared scratchpad fields prepared before the burst draw pass. */
 typedef struct {
@@ -168,10 +168,10 @@ void drawFallingStageStreaks(void);
 void drawFallingStageQuads(void);
 void drawTintedStageStreaks(void);
 void drawHorizontalStageQuads(void);
-void drawPointFlash(Unk80085C8C *, SVECTOR *, s32 *);
-void drawExpandingPointQuad(Unk80085C8C *, SVECTOR *, s32 *);
-void drawPointStripFrame(Unk80085C8C *, SVECTOR *, s32 *);
-void drawPulsingPointQuad(Unk80085C8C *, SVECTOR *, s32 *);
+void drawPointFlash(PointEffectDrawState *, SVECTOR *, s32 *);
+void drawExpandingPointQuad(PointEffectDrawState *, SVECTOR *, s32 *);
+void drawPointStripFrame(PointEffectDrawState *, SVECTOR *, s32 *);
+void drawPulsingPointQuad(PointEffectDrawState *, SVECTOR *, s32 *);
 void drawScreenBurstRing(BurstDrawRecord *, BurstDrawWork *);
 void drawOrientedBurstRing(BurstDrawRecord *, BurstDrawWork *);
 void drawBurstFan(BurstDrawRecord *, BurstDrawWork *);
@@ -180,7 +180,7 @@ void (*stageEffectDrawers[5])(void) = {
     drawCameraMotionStreaks, drawFallingStageStreaks, drawFallingStageQuads, drawTintedStageStreaks, drawHorizontalStageQuads,
 };
 
-void (*pointEffectDrawers[4])(Unk80085C8C *, SVECTOR *, s32 *) = {
+void (*pointEffectDrawers[4])(PointEffectDrawState *, SVECTOR *, s32 *) = {
     drawPointFlash, drawExpandingPointQuad, drawPointStripFrame, drawPulsingPointQuad,
 };
 
@@ -3183,14 +3183,14 @@ void drawActivePointEffects(Unk800854B8 *a0)
             work->f8 = (a >> 8) & 3;
             work->fC = a & 0xF;
             /* The quad writers see xy, otz and size as an SVECTOR and read the packed age and lifetime. */
-            pointEffectDrawers[b]((Unk80085C8C *)work, (SVECTOR *)out, (s32 *)pt);
+            pointEffectDrawers[b]((PointEffectDrawState *)work, (SVECTOR *)out, (s32 *)pt);
         }
     }
     sp->f4 = work->f4;
     gte_SetRotMatrix(&work->f38);
 }
 
-void setPointQuadVertices(Unk80085C8C *a0, POLY_FT4 *a1)
+void setPointQuadVertices(PointEffectDrawState *a0, POLY_FT4 *a1)
 {
     int x;
     int y;
@@ -3200,15 +3200,15 @@ void setPointQuadVertices(Unk80085C8C *a0, POLY_FT4 *a1)
     int s;
     int sn;
 
-    x = a0->f1C;
-    y = a0->f1E;
-    p = (a0->f10 >> 2) & 0xFFF;
+    x = a0->centerX;
+    y = a0->centerY;
+    p = (a0->rotationAngle >> 2) & 0xFFF;
     if (p != 0) {
-        q = a0->f58;
-        r = *(s32 *)&a0->f18;
+        q = a0->loadedRotationIndex;
+        r = *(s32 *)&a0->offsetX;
         if (p != q) {
             q = ((s32 *)anglePairs)[p];
-            a0->f58 = p;
+            a0->loadedRotationIndex = p;
             sn = (u32)q >> 16;
             gte_ctc2(sn | (-q << 16), 0);
             gte_ctc2(sn, 2);
@@ -3224,8 +3224,8 @@ void setPointQuadVertices(Unk80085C8C *a0, POLY_FT4 *a1)
             x += p;
             y += q;
         }
-        r = (s16)a0->f16;
-        q = a0->f14;
+        r = (s16)a0->height;
+        q = a0->width;
         q >>= 1;
         gte_mtc2(q | ((r >> 1) << 16), 0);
         s = (r + 1) >> 1;
@@ -3238,12 +3238,12 @@ void setPointQuadVertices(Unk80085C8C *a0, POLY_FT4 *a1)
         gte_mfc2(r, 25);
         gte_mfc2(s, 26);
     } else {
-        x += a0->f18;
-        y += a0->f1A;
-        p = (s16)a0->f14 >> 1;
+        x += a0->offsetX;
+        y += a0->offsetY;
+        p = (s16)a0->width >> 1;
         r = p;
-        q = (s16)a0->f16 >> 1;
-        s = (-(s16)a0->f16 + 1) >> 1;
+        q = (s16)a0->height >> 1;
+        s = (-(s16)a0->height + 1) >> 1;
     }
     a1->x0 = x - p;
     a1->y0 = y - q;
@@ -3255,10 +3255,10 @@ void setPointQuadVertices(Unk80085C8C *a0, POLY_FT4 *a1)
     a1->y3 = y + q;
 }
 
-void drawPointFlash(Unk80085C8C *c, SVECTOR *a, int *frame)
+void drawPointFlash(PointEffectDrawState *c, SVECTOR *a, int *frame)
 {
     int v = *frame;
-    POLY_FT4 *p = c->f4;
+    POLY_FT4 *p = c->packetCursor;
     int d = v >> 16;
     int scale;
     int left, right, top, bottom;
@@ -3269,12 +3269,12 @@ void drawPointFlash(Unk80085C8C *c, SVECTOR *a, int *frame)
     v = v * 10 / d + 6;
     d = *(s32 *)a;
     scale = a->pad;
-    *(s32 *)&c->f18 = 0;
-    *(s32 *)&c->f1C = d;
-    c->f16 = scale;
-    c->f14 = scale;
+    *(s32 *)&c->offsetX = 0;
+    *(s32 *)&c->centerX = d;
+    c->height = scale;
+    c->width = scale;
     if (scale < 8)
-        c->f10 = 0;
+        c->rotationAngle = 0;
     setPointQuadVertices(c, p);
     scale = scale < 17;
     /* Four columns of 64-pixel cells, halved for small quads. */
@@ -3288,7 +3288,7 @@ void drawPointFlash(Unk80085C8C *c, SVECTOR *a, int *frame)
     p->u1 = p->u3 = right;
     p->v0 = p->v1 = top;
     p->v2 = p->v3 = bottom;
-    v = c->f8;
+    v = c->blendSelector;
     *(u_long *)&p->r0 = 0x2E838383;
     if (v) {
         p->clut = 0x4016;
@@ -3299,17 +3299,17 @@ void drawPointFlash(Unk80085C8C *c, SVECTOR *a, int *frame)
     }
     if (!(v & 1)) {
         *(u_long *)(p + 1) = 0xE1000220;
-        *(unsigned *)p = c->f0[a->vz] | 0x0A000000;
-        c->f0[a->vz] = (u_long)p << 8 >> 8;
-        c->f4 = (POLY_FT4 *)((u_long *)p + 11);
+        *(unsigned *)p = c->orderingTable[a->vz] | 0x0A000000;
+        c->orderingTable[a->vz] = (u_long)p << 8 >> 8;
+        c->packetCursor = (POLY_FT4 *)((u_long *)p + 11);
     } else {
-        *(unsigned *)p = c->f0[a->vz] | 0x09000000;
-        c->f0[a->vz] = (u_long)p << 8 >> 8;
-        c->f4 = p + 1;
+        *(unsigned *)p = c->orderingTable[a->vz] | 0x09000000;
+        c->orderingTable[a->vz] = (u_long)p << 8 >> 8;
+        c->packetCursor = p + 1;
     }
 }
 
-void drawExpandingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
+void drawExpandingPointQuad(PointEffectDrawState *a0, SVECTOR *a1, s32 *a2)
 {
     POLY_FT4 *prim;
     int n;
@@ -3320,7 +3320,7 @@ void drawExpandingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     int t;
 
     n = *a2;
-    prim = a0->f4;
+    prim = a0->packetCursor;
     hi = n >> 16;
     if (hi == 0)
         hi = 1;
@@ -3330,35 +3330,35 @@ void drawExpandingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     gte_mtc2(6, 25);
     gte_mtc2(10, 9);
     gte_mtc2(n, 8);
-    n = a0->fC;
+    n = a0->drawVariant;
     gte_mtc2(hi, 26);
     if (n != 0)
         hi <<= 1;
     gte_mtc2(hi, 10);
-    a0->f10 += lo << (n + 5);
+    a0->rotationAngle += lo << (n + 5);
     gte_gpl12_b();
-    lo = a0->f8;
+    lo = a0->blendSelector;
     gte_ldfc123(0x3C);
     gte_ldrgbdir(0x2E535353);
     gte_mfc2(n, 26);
     gte_mfc2(hi, 25);
-    a0->f16 = n;
-    a0->f14 = n;
+    a0->height = n;
+    a0->width = n;
     gte_dpcs_b();
     if (!(lo & 1)) {
         prim->tpage = ((lo & 3) << 5) | 0x17;
         *(u_long *)(prim + 1) = 0xE1000220;
-        *(u_long *)prim = a0->f0[a1->vz] | 0x0A000000;
-        a0->f0[a1->vz] = (u_long)prim << 8 >> 8;
-        a0->f4 = (POLY_FT4 *)((u_long *)prim + 11);
+        *(u_long *)prim = a0->orderingTable[a1->vz] | 0x0A000000;
+        a0->orderingTable[a1->vz] = (u_long)prim << 8 >> 8;
+        a0->packetCursor = (POLY_FT4 *)((u_long *)prim + 11);
     } else {
         prim->tpage = 0x37;
-        *(u_long *)prim = a0->f0[a1->vz] | 0x09000000;
-        a0->f0[a1->vz] = (u_long)prim << 8 >> 8;
-        a0->f4 = prim + 1;
+        *(u_long *)prim = a0->orderingTable[a1->vz] | 0x09000000;
+        a0->orderingTable[a1->vz] = (u_long)prim << 8 >> 8;
+        a0->packetCursor = prim + 1;
     }
     if (n < 8)
-        a0->f10 = 0;
+        a0->rotationAngle = 0;
     n = n < 17;
     lo = (hi & 3) << 6;
     a = lo >> n;
@@ -3373,20 +3373,20 @@ void drawExpandingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     prim->clut = 0x40D6;
     gte_strgbo(prim, 4);
     n = *(s32 *)a1;
-    *(s32 *)&a0->f18 = 0;
-    *(s32 *)&a0->f1C = n;
+    *(s32 *)&a0->offsetX = 0;
+    *(s32 *)&a0->centerX = n;
     setPointQuadVertices(a0, prim);
 }
 
-void drawPointStripFrame(Unk80085C8C *s, SVECTOR *t, int *a2)
+void drawPointStripFrame(PointEffectDrawState *s, SVECTOR *t, int *a2)
 {
     int v, mode, h;
     int scaled;
     POLY_FT4 *p;
 
     v = *a2;
-    mode = s->fC;
-    p = s->f4;
+    mode = s->drawVariant;
+    p = s->packetCursor;
     h = v >> 16;
     v = (s16)v;
     if (h == 0)
@@ -3405,33 +3405,33 @@ void drawPointStripFrame(Unk80085C8C *s, SVECTOR *t, int *a2)
     *(u_short *)&p->u1 = (h << 8) | (v + 0x1F);
     *(u_short *)&p->u2 = ((h + 0x1F) << 8) | v;
     *(u_short *)&p->u3 = ((h + 0x1F) << 8) | (v + 0x1F);
-    mode = s->f8;
-    v = s->f60;
+    mode = s->blendSelector;
+    v = s->colorCommand;
     *(u_long *)&p->r0 = v;
     if (!(mode & 1)) {
         p->tpage = ((mode & 3) << 5) | 0x18;
         *(u_long *)(p + 1) = 0xE1000220;
-        *(u_long *)p = s->f0[t->vz] | 0x0A000000;
-        s->f0[t->vz] = (u_long)p << 8 >> 8;
-        s->f4 = (POLY_FT4 *)((u_long *)p + 11);
+        *(u_long *)p = s->orderingTable[t->vz] | 0x0A000000;
+        s->orderingTable[t->vz] = (u_long)p << 8 >> 8;
+        s->packetCursor = (POLY_FT4 *)((u_long *)p + 11);
     } else {
         p->tpage = 0x38;
-        *(u_long *)p = s->f0[t->vz] | 0x09000000;
-        s->f0[t->vz] = (u_long)p << 8 >> 8;
-        s->f4 = p + 1;
+        *(u_long *)p = s->orderingTable[t->vz] | 0x09000000;
+        s->orderingTable[t->vz] = (u_long)p << 8 >> 8;
+        s->packetCursor = p + 1;
     }
     v = (s16)t->pad;
-    s->f14 = v;
+    s->width = v;
     if (h < 0x40)
         v += (v >> 1);
-    s->f16 = v;
-    s->f18 = 0;
-    s->f1A = (((v >> 3) - v) >> 1);
-    *(int *)&s->f1C = *(int *)t;
+    s->height = v;
+    s->offsetX = 0;
+    s->offsetY = (((v >> 3) - v) >> 1);
+    *(int *)&s->centerX = *(int *)t;
     setPointQuadVertices(s, p);
 }
 
-void drawPulsingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
+void drawPulsingPointQuad(PointEffectDrawState *a0, SVECTOR *a1, s32 *a2)
 {
     POLY_FT4 *prim;
     int n;
@@ -3441,11 +3441,11 @@ void drawPulsingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     int x;
 
     n = *a2;
-    prim = a0->f4;
+    prim = a0->packetCursor;
     hi = n >> 16;
     n = (s16)n;
-    a0->f20 = (n + hi) & 2;
-    a0->f22 = ((hi & 1) << 6) + 0x80;
+    a0->ascendingU = (n + hi) & 2;
+    a0->baseU = ((hi & 1) << 6) + 0x80;
     if (hi == 0)
         hi = 1;
     n = (n << 12) / hi;
@@ -3458,7 +3458,7 @@ void drawPulsingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
 
         hi = anglePairCos[i * 2];
     }
-    c = a0->f60;
+    c = a0->colorCommand;
     gte_lddp(0x1200 - (hi >> 1));
     gte_ldrgbdir(c);
     gte_ctc2((c & 0xFF) << 2, 21);
@@ -3475,20 +3475,20 @@ void drawPulsingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     if (v < 0)
         v += 0xFFF;
     hi = v >> 12;
-    a0->f14 = n;
+    a0->width = n;
     n = hi < 0x11;
-    a0->f16 = hi;
+    a0->height = hi;
     c = *(s32 *)a1;
-    a0->f1A = ((v >> 15) - hi) >> 1;
-    a0->f18 = 0;
-    *(s32 *)&a0->f1C = c;
+    a0->offsetY = ((v >> 15) - hi) >> 1;
+    a0->offsetX = 0;
+    *(s32 *)&a0->centerX = c;
     prim->clut = 0x40D6;
     prim->tpage = 0x37;
     prim->v1 = 0;
     prim->v0 = 0;
     prim->v2 = prim->v3 = (0x40 >> n) - 1;
-    hi = a0->f20;
-    c = a0->f22;
+    hi = a0->ascendingU;
+    c = a0->baseU;
     if (hi != 0) {
         x = c >> n;
         prim->u0 = prim->u2 = x;
@@ -3501,9 +3501,9 @@ void drawPulsingPointQuad(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     prim->u1 = prim->u3 = x;
     gte_strgbo(prim, 4);
     setPointQuadVertices(a0, prim);
-    *(u_long *)prim = a0->f0[a1->vz] | 0x09000000;
-    a0->f0[a1->vz] = (u_long)prim << 8 >> 8;
-    a0->f4 = prim + 1;
+    *(u_long *)prim = a0->orderingTable[a1->vz] | 0x09000000;
+    a0->orderingTable[a1->vz] = (u_long)prim << 8 >> 8;
+    a0->packetCursor = prim + 1;
 }
 
 /* One of the 32 records of a pool of drawActiveParticles. */

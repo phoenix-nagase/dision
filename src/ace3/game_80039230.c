@@ -37,13 +37,13 @@ volatile int movieReadComplete;
 
 extern void emitMovieFramePoint(Unk8009351C *, int);
 extern void emitMovieBurst(Unk8009351C *, int);
-extern void emitSeededMoviePoints(Unk80093324 *, int, int);
+extern void emitSeededMoviePoints(MoviePointSource *, int, int);
 extern void emitShortMoviePoint(void *);
-extern void emitDelayedMoviePoint(Unk80093324 *);
+extern void emitDelayedMoviePoint(MoviePointSource *);
 extern void emitRisingMoviePoint(Unk8009351C *);
-extern void emitMovingMoviePoint(Unk80093324 *);
-extern void emitTrailingMovieParticle(Unk80093324 *, int);
-extern void emitScatteredMovieParticles(Unk80093324 *, int);
+extern void emitMovingMoviePoint(MoviePointSource *);
+extern void emitTrailingMovieParticle(MoviePointSource *, int);
+extern void emitScatteredMovieParticles(MoviePointSource *, int);
 
 void *readMoviePointAndParticleCommand(void *command)
 {
@@ -61,37 +61,37 @@ void *readMoviePointAndParticleCommand(void *command)
         emitMovieBurst((Unk8009351C *)p, op - 8);
         break;
     case 10:
-        emitSeededMoviePoints((Unk80093324 *)p, *(short *)(p + 8), 0);
+        emitSeededMoviePoints((MoviePointSource *)p, *(short *)(p + 8), 0);
         break;
     case 11:
-        emitSeededMoviePoints((Unk80093324 *)p, *(short *)(p + 8), 1);
+        emitSeededMoviePoints((MoviePointSource *)p, *(short *)(p + 8), 1);
         break;
     case 12:
-        emitSeededMoviePoints((Unk80093324 *)p, *(short *)(p + 8), 2);
+        emitSeededMoviePoints((MoviePointSource *)p, *(short *)(p + 8), 2);
         break;
     case 13: case 17:
         emitShortMoviePoint(p);
         break;
     case 14: case 18: case 19:
-        emitDelayedMoviePoint((Unk80093324 *)p);
+        emitDelayedMoviePoint((MoviePointSource *)p);
         break;
     case 15:
         emitRisingMoviePoint((Unk8009351C *)p);
         break;
     case 20:
-        emitMovingMoviePoint((Unk80093324 *)p);
+        emitMovingMoviePoint((MoviePointSource *)p);
         break;
     case 21:
-        emitTrailingMovieParticle((Unk80093324 *)p, 0);
+        emitTrailingMovieParticle((MoviePointSource *)p, 0);
         break;
     case 22:
-        emitTrailingMovieParticle((Unk80093324 *)p, 1);
+        emitTrailingMovieParticle((MoviePointSource *)p, 1);
         break;
     case 23:
-        emitTrailingMovieParticle((Unk80093324 *)p, 2);
+        emitTrailingMovieParticle((MoviePointSource *)p, 2);
         break;
     case 31:
-        emitScatteredMovieParticles((Unk80093324 *)p, 4);
+        emitScatteredMovieParticles((MoviePointSource *)p, 4);
         break;
     default:
         break;
