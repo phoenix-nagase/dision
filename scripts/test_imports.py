@@ -19,12 +19,16 @@ def bindings(path, suffix):
 
 
 def shared_slots(overlay):
-    slots = {"gameDisplayState": 0x800BCE60}
+    slots = {"displayControl": 0x800BCE48, "gameDisplayState": 0x800BCE60}
     if overlay in ("ovl1", "ovl2"):
         slots["displayScene"] = 0x800BCE50
     if overlay == "ovl2":
         slots.update(extendedSceneObjects=0x800BCE4C, stageScene=0x800BCE54,
                      sceneObjectSlots=0x800BCE5C, flightAxisFilter=0x800BD090)
+        slots["movieRequest"] = 0x800BD044
+    if overlay == "ovl3":
+        slots.update(menuStreamTable=0x800BCD94, movieDisplayState=0x800BD050,
+                     movieStreamState=0x800BD054)
     return slots
 
 

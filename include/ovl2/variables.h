@@ -5,7 +5,7 @@
 
 #include "structs.h"
 
-extern Unk800BCE48 *D_800BCE48;
+extern DisplayControl *displayControl;
 extern Ovl2Obj **extendedSceneObjects;
 extern DisplayScene *displayScene;
 extern Ovl2Obj **sceneObjectSlots;

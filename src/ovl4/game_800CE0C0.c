@@ -377,7 +377,7 @@ typedef struct {
     u_long *cur;
 } Ovl4Buffers;
 
-extern Unk800BCE48 *D_800BCE48;
+extern DisplayControl *displayControl;
 extern ConsoleCommand consoleScript[157];
 extern u8 *consoleLines[];
 extern u_long *drawConsoleText(u_long *, u_long *, int, int, int);
@@ -395,9 +395,9 @@ int initConsoleScene(void)
 {
     int i;
 
-    D_800BCE48->f4 = 1;
-    D_800BCE48->f14 = 0;
-    D_800BCE48->f0 |= 1;
+    displayControl->f4 = 1;
+    displayControl->f14 = 0;
+    displayControl->f0 |= 1;
     CONTEXT->f0 |= 0x10000000;
     D_800D1544 = allocResidentBytes(0x464);
     D_800D1548 = allocResidentBytes(0xC);
@@ -429,7 +429,7 @@ int updateConsoleScene(void)
     Ovl4Context *ctx;
     Ovl4State *st;
     Ovl4Buffers *bufs;
-    Unk800BCE48 *fade;
+    DisplayControl *fade;
     int frame;
 
     rect->w = 0x140;
@@ -460,10 +460,10 @@ int updateConsoleScene(void)
             D_800D1544->f0 = 3;
         break;
     case 3:
-        D_800BCE48->f10 = 0;
-        D_800BCE48->f11 = 0;
-        D_800BCE48->f12 = 0;
-        D_800BCE48->f0 |= 8;
+        displayControl->f10 = 0;
+        displayControl->f11 = 0;
+        displayControl->f12 = 0;
+        displayControl->f0 |= 8;
         consoleFade = -0x1000;
         D_800D1544->f0 = 4;
         break;
@@ -504,13 +504,13 @@ int updateConsoleScene(void)
         break;
     case 10:
         requestStreamReset(0, 0);
-        fade = D_800BCE48;
+        fade = displayControl;
         fade->f10 = 0;
         fade->f4 = 0;
         fade->f14 = 0;
-        D_800BCE48->f11 = 0;
-        D_800BCE48->f12 = 0;
-        D_800BCE48->f0 |= 9;
+        displayControl->f11 = 0;
+        displayControl->f12 = 0;
+        displayControl->f0 |= 9;
         consoleFade = -0x1000;
         D_800D1544->f0 = 11;
         break;

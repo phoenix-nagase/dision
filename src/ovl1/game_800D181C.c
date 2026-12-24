@@ -1204,7 +1204,7 @@ void copyPlayerNameToWorkingAccount(void)
 
 extern void setStreamMono(s32);
 extern void applyStreamMix(void);
-extern Unk800BCE48 *D_800BCE48;
+extern DisplayControl *displayControl;
 
 /* The game context's fields this file reads that GameDisplayState leaves unnamed. */
 typedef struct {
@@ -1291,8 +1291,8 @@ void packWorkingAccount(void)
             BITS(slot)->f28E[i] |= (q->f43C[i * 4 + j] & 3) << (j * 2);
         }
     }
-    slot->f460 = ((s32 *)D_800BCE48)[2];
-    slot->f462 = ((s32 *)D_800BCE48)[3];
+    slot->f460 = ((s32 *)displayControl)[2];
+    slot->f462 = ((s32 *)displayControl)[3];
     slot->f45D = gameDisplayState->f398;
     slot->f45E = gameDisplayState->f399;
     slot->f45C = gameDisplayState->f39A;
@@ -1397,8 +1397,8 @@ void unpackWorkingAccount(u8 *arg0)
     } else {
         gameDisplayState->input.flags &= ~4;
     }
-    ((s32 *)D_800BCE48)[2] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f460;
-    ((s32 *)D_800BCE48)[3] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f462;
+    ((s32 *)displayControl)[2] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f460;
+    ((s32 *)displayControl)[3] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f462;
     gameDisplayState->f398 = slot->f45D;
     gameDisplayState->f399 = slot->f45E;
     gameDisplayState->f39A = slot->f45C;
@@ -1448,7 +1448,7 @@ void unpackWorkingAccount(u8 *arg0)
     } else {
         gameDisplayState->f95A = 0;
     }
-    D_800BCE48->f0 |= 2;
+    displayControl->f0 |= 2;
 }
 
 char *clearOccupiedAccountMask(void)

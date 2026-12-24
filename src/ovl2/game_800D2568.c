@@ -2662,8 +2662,8 @@ void finishSettingsMenuSelection(void)
             resetDrawSlotOffset(2, 0xF);
             setActiveDrawSlotMask(0, 0);
             setActiveDrawSlotMask(2, 0x8000);
-            *(unsigned short *)(panelMenuState + 0x106) = (u16)D_800BCE48->screenX;
-            *(unsigned short *)(panelMenuState + 0x108) = (u16)D_800BCE48->screenY;
+            *(unsigned short *)(panelMenuState + 0x106) = (u16)displayControl->screenX;
+            *(unsigned short *)(panelMenuState + 0x108) = (u16)displayControl->screenY;
             break;
         case 3:
             panelMenuState[1] = 7;
@@ -2974,16 +2974,16 @@ int updatePanelScreenPosition(void)
     int played;
 
     played = 0;
-    if ((OVL2_CX->pressedOrRepeat & 8) && D_800BCE48->screenX < 0xC) {
-        D_800BCE48->screenX++;
+    if ((OVL2_CX->pressedOrRepeat & 8) && displayControl->screenX < 0xC) {
+        displayControl->screenX++;
         setDrawSelectionByte(7, 1);
         playGameSample(0x2E);
         played = 1;
     } else {
         setDrawSelectionByte(7, 0);
     }
-    if ((OVL2_CX->pressedOrRepeat & 4) && D_800BCE48->screenX >= -0xB) {
-        D_800BCE48->screenX--;
+    if ((OVL2_CX->pressedOrRepeat & 4) && displayControl->screenX >= -0xB) {
+        displayControl->screenX--;
         setDrawSelectionByte(9, 1);
         if (!played) {
             playGameSample(0x2E);
@@ -2992,8 +2992,8 @@ int updatePanelScreenPosition(void)
     } else {
         setDrawSelectionByte(9, 0);
     }
-    if ((OVL2_CX->pressedOrRepeat & 2) && D_800BCE48->screenY < 8) {
-        D_800BCE48->screenY++;
+    if ((OVL2_CX->pressedOrRepeat & 2) && displayControl->screenY < 8) {
+        displayControl->screenY++;
         setDrawSelectionByte(8, 1);
         if (!played) {
             playGameSample(0x2E);
@@ -3002,8 +3002,8 @@ int updatePanelScreenPosition(void)
     } else {
         setDrawSelectionByte(8, 0);
     }
-    if ((OVL2_CX->pressedOrRepeat & 1) && D_800BCE48->screenY > 0) {
-        D_800BCE48->screenY--;
+    if ((OVL2_CX->pressedOrRepeat & 1) && displayControl->screenY > 0) {
+        displayControl->screenY--;
         setDrawSelectionByte(6, 1);
         if (!played) {
             playGameSample(0x2E);
@@ -3013,36 +3013,36 @@ int updatePanelScreenPosition(void)
         setDrawSelectionByte(6, 0);
     }
     if (GetODE() != 0) {
-        D_800BCE48->f0 |= 2;
+        displayControl->f0 |= 2;
     }
     if ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0) {
         setMenuRamp(1, 1, 0, 0x1E);
         panelMenuState[1] = 1;
         setActiveDrawSlotMask(0, 3);
         setActiveDrawSlotMask(2, 0x1000);
-        D_800BCE48->f0 |= 2;
+        displayControl->f0 |= 2;
         playGameSample(0x3C);
     } else if ((OVL2_CX->pressed & 0x20) && (OVL2_CX->held & 0x5F) == 0) {
-        D_800BCE48->screenX = OVL2_DDT->f106;
-        D_800BCE48->screenY = OVL2_DDT->f108;
+        displayControl->screenX = OVL2_DDT->f106;
+        displayControl->screenY = OVL2_DDT->f108;
         setMenuRamp(1, 1, 0, 0x1E);
         panelMenuState[1] = 1;
         setActiveDrawSlotMask(0, 3);
         setActiveDrawSlotMask(2, 0x1000);
-        D_800BCE48->f0 |= 2;
+        displayControl->f0 |= 2;
         playGameSample(0x3B);
         OVL2_CX->pressed = 0;
     } else {
         if (OVL2_CX->deviceKind & 0x10) {
             if (*(short *)(gameDisplayState + 0x68) > 0x80) {
-                D_800BCE48->screenX = -2;
-                D_800BCE48->screenY = 0;
+                displayControl->screenX = -2;
+                displayControl->screenY = 0;
             }
         }
         if (!(OVL2_CX->deviceKind & 0x10)) {
             if (*(unsigned short *)(gameDisplayState + 0x60) & 0x1000) {
-                D_800BCE48->screenX = -2;
-                D_800BCE48->screenY = 0;
+                displayControl->screenX = -2;
+                displayControl->screenY = 0;
                 playGameSample(0x30);
             }
         }
@@ -3356,10 +3356,10 @@ void fadePanelBackFromSaveMenu(void)
         p[1] = p[1] + 1;
         setMenuRamp(1, 1, 0, 0x19);
     } else {
-        D_800BCE48->f10 = (v * 143) / 29;
-        D_800BCE48->f11 = (v * 135) / 29;
-        D_800BCE48->f12 = (v * 83) / 29;
-        D_800BCE48->f0 |= 8;
+        displayControl->f10 = (v * 143) / 29;
+        displayControl->f11 = (v * 135) / 29;
+        displayControl->f12 = (v * 83) / 29;
+        displayControl->f0 |= 8;
     }
 }
 
@@ -3819,10 +3819,10 @@ void updatePanelMenu(void)
 void startPanelMenuReload(void)
 {
     OVL2_GS->f7D = OVL2_GS->f7D + 1;
-    D_800BCE48->f10 = 0x8F;
-    D_800BCE48->f11 = 0x87;
-    D_800BCE48->f12 = 0x53;
-    D_800BCE48->f0 |= 8;
+    displayControl->f10 = 0x8F;
+    displayControl->f11 = 0x87;
+    displayControl->f12 = 0x53;
+    displayControl->f0 |= 8;
     setMenuTrailState(2);
     OVL2_GS->f1C6 = 0xA;
 }
@@ -5690,8 +5690,8 @@ void packAccountRecord(void)
             m->f28E[i] |= (r->f43C[i * 4 + j] & 3) << (j * 2);
         }
     }
-    m->f460 = D_800BCE48->screenX;
-    m->f462 = D_800BCE48->screenY;
+    m->f460 = displayControl->screenX;
+    m->f462 = displayControl->screenY;
     m->f45D = gameDisplayState[0x398];
     m->f45E = gameDisplayState[0x399];
     m->f45C = gameDisplayState[0x39A];
@@ -5817,8 +5817,8 @@ void unpackAccountRecord(u8 *out)
     } else {
         ((int *)gameDisplayState)[0x48] &= ~4;
     }
-    D_800BCE48->screenX = ((Ovl2McFull *)OVL2_DF0->workingAccount)->f460;
-    D_800BCE48->screenY = ((Ovl2McFull *)OVL2_DF0->workingAccount)->f462;
+    displayControl->screenX = ((Ovl2McFull *)OVL2_DF0->workingAccount)->f460;
+    displayControl->screenY = ((Ovl2McFull *)OVL2_DF0->workingAccount)->f462;
     gameDisplayState[0x398] = m->f45D;
     gameDisplayState[0x399] = m->f45E;
     gameDisplayState[0x39A] = m->f45C;
@@ -5868,7 +5868,7 @@ void unpackAccountRecord(u8 *out)
     } else {
         gameDisplayState[0x95A] = 0;
     }
-    D_800BCE48->f0 |= 2;
+    displayControl->f0 |= 2;
 }
 
 void clearMenuOccupiedAccountMask(void)
@@ -7105,10 +7105,10 @@ void updateStageHandoffFade(void)
             OVL2_GS->f94 = 0x60000002;
         }
     } else {
-        D_800BCE48->f10 = s0 * 143 / 30;
-        D_800BCE48->f11 = s0 * 135 / 30;
-        D_800BCE48->f12 = s0 * 83 / 30;
-        D_800BCE48->f0 |= 8;
+        displayControl->f10 = s0 * 143 / 30;
+        displayControl->f11 = s0 * 135 / 30;
+        displayControl->f12 = s0 * 83 / 30;
+        displayControl->f0 |= 8;
     }
 }
 
@@ -8997,7 +8997,7 @@ int waitForSaveMenuFadeStart(void)
 {
     if (*(int *)(menuEffects + 0x14) == 0) {
         OVL2_GS->f86 = OVL2_GS->f86 + 1;
-        if (D_800BCE48->f10 == 0x8F) {
+        if (displayControl->f10 == 0x8F) {
             saveMenuState[7] = 0x20;
         } else {
             saveMenuState[7] = 1;
@@ -9010,8 +9010,8 @@ void fadeSaveMenuToBlack(void)
     if (--saveMenuState[7] == 0) {
         (*(unsigned short *)((char *)menuGraphics + 0x86))++;
     }
-    D_800BCE48->f10 = (saveMenuState[7] * 143) / 32;
-    D_800BCE48->f11 = (saveMenuState[7] * 135) / 32;
-    D_800BCE48->f12 = (saveMenuState[7] * 83) / 32;
-    D_800BCE48->f0 |= 8;
+    displayControl->f10 = (saveMenuState[7] * 143) / 32;
+    displayControl->f11 = (saveMenuState[7] * 135) / 32;
+    displayControl->f12 = (saveMenuState[7] * 83) / 32;
+    displayControl->f0 |= 8;
 }

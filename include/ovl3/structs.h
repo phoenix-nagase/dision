@@ -30,7 +30,7 @@ typedef struct {
     int elapsed;
 } St_8011B328;
 
-/* What func_8011B39C fills in. */
+/* What initCreditsPictures fills in. */
 typedef struct {
     s32 x[0x153];
     s32 y[0x153];

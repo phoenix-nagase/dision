@@ -13,7 +13,7 @@ int overlayReadPending;
 /* Used by this file alone and defined in another. */
 u16 *hitNormal;
 s32 D_800BD0C4;
-Unk800BCE48 *D_800BCE48;
+DisplayControl *displayControl;
 StageScene *stageScene;
 
 int overlayCopyMode = 0;
@@ -6049,9 +6049,9 @@ int beginOverlayLoad(int a0, int a1)
 {
     int h;
 
-    D_800BCE48->f14 = 0;
-    D_800BCE48->f0 |= 5;
-    if (D_800BCE48->f4 == 0)
+    displayControl->f14 = 0;
+    displayControl->f0 |= 5;
+    if (displayControl->f4 == 0)
     {
         h = 0xF0;
         if (gameDisplayState->f4 != 0)
@@ -6064,7 +6064,7 @@ int beginOverlayLoad(int a0, int a1)
         }
         overlayCopyMode = 1;
     }
-    else if (D_800BCE48->f4 == 1)
+    else if (displayControl->f4 == 1)
     {
         overlayCopyMode = 2;
     }
@@ -6109,16 +6109,16 @@ int pollOverlayLoad(int overlay, int loadAddress)
     {
         return 0;
     }
-    if (D_800BCE48->f4 == 0)
+    if (displayControl->f4 == 0)
     {
         VSync(0);
         ClearImage(&overlayClearRect, 0, 0, 0);
         DrawSync(0);
     }
-    D_800BCE48->f10 = 0;
-    D_800BCE48->f11 = 0;
-    D_800BCE48->f12 = 0;
-    D_800BCE48->f0 |= 8;
+    displayControl->f10 = 0;
+    displayControl->f11 = 0;
+    displayControl->f12 = 0;
+    displayControl->f0 |= 8;
     return 0x2000000;
 }
 

@@ -20,7 +20,7 @@ extern PadModeRecord padModeRecords[2];
 typedef struct {
     DRAWENV draw[3];
     DISPENV display[3];
-    Unk800BCE48 control;
+    DisplayControl control;
     GameFrame frames[2];
     GameDisplayState state;
     u8 pad3278[0x54];
@@ -51,17 +51,17 @@ INCLUDE_RODATA("asm/jpn1/ace3/nonmatchings/game_800257E8", D_80010000);
 /* Resident scene load address. Only the address of the linker symbol is used. */
 extern char ace3_VRAM;
 extern void *D_800CBFB8; /* The initial heap starts at the pad patch record. */
-Unk800BCE48 *D_800BCE48;
+DisplayControl *displayControl;
 DisplayScene *displayScene;
 void resetResidentArena(s32 address);
 
 void func_800257E8(void)
 {
     GameDisplay *d = &gameDisplay;
-    Unk800BCE48 *control;
+    DisplayControl *control;
     GameDisplayState *state;
 
-    D_800BCE48 = &d->control;
+    displayControl = &d->control;
     gameDisplayState = &d->state;
     displayScene = &d->scene;
     SetDefDrawEnv(&d->draw[0], 0, 0, 320, 240);
@@ -86,7 +86,7 @@ void func_800257E8(void)
     d->display[0].screen.x = -2;
     d->display[0].screen.y = 0;
 
-    control = D_800BCE48;
+    control = displayControl;
     control->f0 = 0;
     control->f4 = 0;
     control->screenX = d->display[0].screen.x;
@@ -94,8 +94,8 @@ void func_800257E8(void)
     gameFrames = d->frames;
     control->f10 = 0;
     control->f14 = 0;
-    D_800BCE48->f11 = 0;
-    D_800BCE48->f12 = 0;
+    displayControl->f11 = 0;
+    displayControl->f12 = 0;
 
     gameDisplayState->f0 = 0;
     gameDisplayState->assetReadPending = 0;
@@ -202,7 +202,7 @@ void func_80025B00(void)
 
 void applyDisplayRequests(void)
 {
-    Unk800BCE48 *p = D_800BCE48;
+    DisplayControl *p = displayControl;
     GameDisplay *d;
     GameFrame *q;
     u8 r, g, b;
@@ -280,7 +280,7 @@ void func_80025DDC(void)
 {
     SetGeomOffset(0, 0);
     func_800A7138(0x115);
-    D_800BCE48->f0 = 11;
+    displayControl->f0 = 11;
     applyDisplayRequests();
     SetRCnt(0xF2000001, 0x1E00, 0x2000);
     StartRCnt(0xF2000001);
@@ -423,7 +423,7 @@ int main(void)
         gameDisplayState->beforeDrawSync = GetRCnt(0xF2000001);
         DrawSync(0);
         gameDisplayState->afterDrawSync = GetRCnt(0xF2000001);
-        VSync(D_800BCE48->f14);
+        VSync(displayControl->f14);
         gameDisplayState->vsyncTick = VSync(-1);
         ResetRCnt(0xF2000001);
         presentGameFrame();

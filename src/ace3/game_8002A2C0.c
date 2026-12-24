@@ -1651,7 +1651,7 @@ u_long *queueInputSpriteQuads(u_long *ot, u_long *prim)
     return prim;
 }
 
-extern s32 D_800BCD90;
+extern s32 movieUploadPage;
 
 u_long *appendInputVramCopy(u_long *p, u_long *buf)
 {
@@ -1661,7 +1661,7 @@ u_long *appendInputVramCopy(u_long *p, u_long *buf)
     if (state->input.slots.held[0] == 0)
         return buf;
 
-    dstY = D_800BCD90 == 1 ? 0x1D6 : 0xD6;
+    dstY = movieUploadPage == 1 ? 0x1D6 : 0xD6;
 
     buf[0] = 0x05000000;
     buf[1] = 0x01000000;
@@ -3969,7 +3969,7 @@ void enterMissionPhase(s32 step)
 void func_80031E9C(void) {
 }
 
-void func_8005B654(void);
+void initMissionGuidance(void);
 
 void func_80031EA4(s32 index)
 {
@@ -3992,7 +3992,7 @@ void func_80031F1C(void) {
 void func_80031F24(s32 index)
 {
     runMissionScript(D_800BCEAC->f238[index]);
-    func_8005B654();
+    initMissionGuidance();
 }
 
 void func_80031F5C(void) {

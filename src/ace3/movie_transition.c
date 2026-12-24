@@ -1,6 +1,6 @@
 #include "common.h"
 
 /* updateMovieTransition resets the fade, letterbox and frame counter together. */
-int D_800BCC10 = 0;
-int D_800BCC14 = 0;
-int D_800BCC18 = 0;
+int movieFadeLevel = 0;
+int movieLetterboxLevel = 0;
+int movieTransitionFrame = 0;

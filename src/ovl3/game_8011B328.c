@@ -40,7 +40,7 @@ INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_801191CC);
 
 INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_801195CC);
 
-void func_8011B328(St_8011B328 *s)
+void initCreditsMarker(St_8011B328 *s)
 {
     int i;
 
@@ -440,7 +440,7 @@ INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011B290);
 
 extern int ovl3PaletteX, ovl3PaletteY;
 
-void func_8011B39C(Ovl3Records *p)
+void initCreditsPictures(Ovl3Records *p)
 {
     Ovl3PictureTable table = ovl3Pictures;
     Ovl3PageOrigins pageX = ovl3PageX; /* FAKE(pad): retail copies this 13-entry table to the stack and never reads it */

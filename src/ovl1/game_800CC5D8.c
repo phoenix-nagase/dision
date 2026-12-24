@@ -14,7 +14,7 @@ _Static_assert(sizeof(TitleMenuState) == 0xE4, "menu allocation");
 _Static_assert(__builtin_offsetof(TitleMenuState, ranks) == 0x94, "mission ranks");
 _Static_assert(__builtin_offsetof(GameDisplayState, f95C.bestRank) == 0xC1C, "rank table");
 #endif
-extern Unk800BCE48 *D_800BCE48;
+extern DisplayControl *displayControl;
 extern DisplayScene *displayScene;
 extern char initialMenuScript[];
 extern Unk800DDA18 *D_800DDA18;
@@ -103,7 +103,7 @@ s32 updateMenuScene(void)
         } else {
             gameDisplayState->f954 = 2;
         }
-        D_800BCE48->f0 |= 4;
+        displayControl->f0 |= 4;
         return 0x60000003;
     }
     return 0;
@@ -197,10 +197,10 @@ void beginRankDisplay(void)
     p->f10 = 0;
     p->groupStep = 1;
     setMenuPageMask(1);
-    D_800BCE48->f0 |= 8;
-    D_800BCE48->f10 = 0xE5;
-    D_800BCE48->f11 = 0xE4;
-    D_800BCE48->f12 = 0xDE;
+    displayControl->f0 |= 8;
+    displayControl->f10 = 0xE5;
+    displayControl->f11 = 0xE4;
+    displayControl->f12 = 0xDE;
     sortMissionRanks(titleMenuState->ranks);
     i = 0;
     do {
@@ -219,10 +219,10 @@ void updateRankDisplay(void)
         titleMenuState->group = 2;
         titleMenuState->groupStep = 0;
         titleMenuState->f10 = 0;
-        D_800BCE48->f0 |= 8;
-        D_800BCE48->f10 = 0;
-        D_800BCE48->f11 = 0x70;
-        D_800BCE48->f12 = 0x78;
+        displayControl->f0 |= 8;
+        displayControl->f10 = 0;
+        displayControl->f11 = 0x70;
+        displayControl->f12 = 0x78;
         playGameSample(0x58);
         i = 1;
         do {
@@ -250,12 +250,12 @@ s32 beginAccountMenuLoad(void)
 {
     s32 t;
 
-    D_800BCE48->f4 = 1;
-    D_800BCE48->f0 |= 9;
-    D_800BCE48->f14 = 0;
-    D_800BCE48->f10 = 0;
-    D_800BCE48->f11 = 0;
-    D_800BCE48->f12 = 0;
+    displayControl->f4 = 1;
+    displayControl->f0 |= 9;
+    displayControl->f14 = 0;
+    displayControl->f10 = 0;
+    displayControl->f11 = 0;
+    displayControl->f12 = 0;
     requestStreamReset(0, 0);
     func_800DC810();
     D_800DD9DC->f24 = relocateOffsetList(initialMenuScript);
@@ -1328,7 +1328,7 @@ void beginScreenPositionAdjustment(void)
     pushMenuHistoryCode(0x13);
 }
 
-/* Menu step: the pad moves the offset pair at 8 and 0xC of D_800BCE48
+/* Menu step: the pad moves the offset pair at 8 and 0xC of displayControl
  * within limits, a button resets it, then confirm or cancel. */
 void updateScreenPositionAdjustment(void)
 {
@@ -1339,8 +1339,8 @@ void updateScreenPositionAdjustment(void)
     s32 pad;
 
     pad = gameDisplayState->input.pressedOrRepeat;
-    x = D_800BCE48->screenX;
-    y = D_800BCE48->screenY;
+    x = displayControl->screenX;
+    y = displayControl->screenY;
     dx = dy;
     if (pad & 0xF) {
         if (pad & 8) {
@@ -1363,8 +1363,8 @@ void updateScreenPositionAdjustment(void)
         }
         if (dx != 0 || dy != 0) {
             playGameSample(0x2E);
-            D_800BCE48->screenX = x + dx;
-            D_800BCE48->screenY = y + dy;
+            displayControl->screenX = x + dx;
+            displayControl->screenY = y + dy;
         }
     }
     if (dy == -1) {
@@ -1389,20 +1389,20 @@ void updateScreenPositionAdjustment(void)
     }
     if (gameDisplayState->input.deviceKind & 0x10) {
         if (*(s16 *)((char *)gameDisplayState + 0x68) > 0x80) {
-            D_800BCE48->screenX = -2;
-            D_800BCE48->screenY = 0;
+            displayControl->screenX = -2;
+            displayControl->screenY = 0;
         }
     } else if (*(u16 *)((char *)gameDisplayState + 0x60) & 0x1000) {
-        D_800BCE48->screenX = -2;
-        D_800BCE48->screenY = 0;
+        displayControl->screenX = -2;
+        displayControl->screenY = 0;
         playGameSample(0x30);
     }
     if (GetODE() == 1) {
-        D_800BCE48->f0 |= 2;
+        displayControl->f0 |= 2;
     }
     pad = gameDisplayState->input.pressed;
     if (pad & 0x30) {
-        D_800BCE48->f0 |= 2;
+        displayControl->f0 |= 2;
         if (pad & 0x10) {
             titleMenuState->page = 7;
             titleMenuState->pageStep = 0;
@@ -1431,7 +1431,7 @@ void updateScreenPositionPrompt(void)
     fl = *(s32 *)((char *)gameDisplayState + 0x12C);
     if (fl & 0x10) {
         TitleMenuState *p = titleMenuState;
-        char *a = (char *)D_800BCE48;
+        char *a = (char *)displayControl;
         p->page = 5;
         p->pageStep = 0;
         *(u16 *)((char *)p + 0xDC) = *(u16 *)(a + 8);
