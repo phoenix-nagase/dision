@@ -653,9 +653,9 @@ int getCdIndexEntryAddress(s32 arg0)
     s32 i = arg0 & 0x7FF;
 
     if (arg0 & 0x800)
-        return cdDriveStatePtr->f1C + i * 8;
+        return cdDriveStatePtr->streamIndexBase + i * 8;
     else
-        return cdDriveStatePtr->f18 + i * 8;
+        return cdDriveStatePtr->gameIndexBase + i * 8;
 }
 
 void setSpuCdMixMuted(int mute)
@@ -801,7 +801,7 @@ void cdStreamSectorReady(u_char a0, u_char *response)
     cdDriveStatePtr->result[1] = a1[1];
     v = a0 & 0xFF;
     if (v == 1) {
-        if (cdDriveStatePtr->f24 != 0) {
+        if (cdDriveStatePtr->deferWhileMdecBusy != 0) {
             if (DecDCToutSync(1) != 0) {
                 streamSectorPending = v;
                 return;

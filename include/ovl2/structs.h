@@ -44,11 +44,11 @@ typedef struct {
     s16 frame;
     u8 opcode;
     u8 slot;
-    u16 f4;
-    s16 f6;
-    s16 f8;
-    s16 fA;
-    s16 fC;
+    u16 opcodeArgument;
+    s16 mapX;
+    s16 mapY;
+    s16 mapZ;
+    s16 yawDegreesOrRows;
     s16 fE;
 } GroundCommand;
 
@@ -322,15 +322,15 @@ typedef struct {
     char pad8[8];
     int activeOrderingTable;
     int packetCursor;
-    int f18[2];
-    int f20[2];
+    int orderingTables[2];
+    int packetBuffers[2];
     Unk800BCE54_28 *activeCamera;
-    MATRIX f2C;
-    MATRIX f4C;
+    MATRIX cameraMatrix;
+    MATRIX viewMatrix;
     char pad6C[0xB8 - 0x6C];
     Unk800BCE54_28 camera;
-    char f244[0x250 - 0x244];
-    int *f250;
+    char drawTablesPrefix[0x250 - 0x244];
+    int *nearModels;
     char pad254[0x294 - 0x254];
     short drawX, drawY, centerX, centerY;
 } Ovl2Cam;
@@ -391,10 +391,10 @@ _Static_assert(__builtin_offsetof(Ovl2Obj, rotation) == 0x18, "preview rotation"
 _Static_assert(__builtin_offsetof(Ovl2Obj, f48) == 0x48, "draw list selector");
 _Static_assert(__builtin_offsetof(Ovl2Cam, activeCamera) == 0x28, "camera pointer");
 _Static_assert(__builtin_offsetof(Ovl2Cam, camera) == 0xB8, "embedded camera");
-_Static_assert(__builtin_offsetof(Ovl2Cam, f244) == 0x244, "renderer input");
+_Static_assert(__builtin_offsetof(Ovl2Cam, drawTablesPrefix) == 0x244, "renderer input");
 _Static_assert(__builtin_offsetof(Ovl2Cam, drawX) == 0x294 &&
                __builtin_offsetof(Ovl2Cam, centerY) == 0x29A, "drawing offsets");
-_Static_assert(__builtin_offsetof(Ovl2Cam, f250) == 0x250, "preview table");
+_Static_assert(__builtin_offsetof(Ovl2Cam, nearModels) == 0x250, "preview table");
 #endif
 
 /* The first word after a primitive's tag word: colour and GPU command. */

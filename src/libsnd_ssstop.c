@@ -25,24 +25,24 @@ void _SsSndStop(short seq, short track)
     p->f1A = 0;
     p->f1B = 0;
     p->f1F = 0;
-    p->f17 = 0;
+    p->statusLowNibble = 0;
     p->loops = 0;
     p->f1C = 0;
     p->f1D = 0;
     p->f15 = 0;
-    p->f16 = 0;
+    p->runningStatus = 0;
     p->delta = p->initialDelta;
-    p->f94 = p->f8C;
+    p->tempo = p->initialTempo;
     p->tick = p->initialTick;
     p->cursor = p->start;
     p->saved = p->start;
     for (i = 0; i < 16; i++) {
         p->f37[i] = i;
         p->f27[i] = 64;
-        p->f60[i] = 127;
+        p->gainTable[i] = 127;
     }
-    p->f5C = 127;
-    p->f5E = 127;
+    p->leftSnapshot = 127;
+    p->rightSnapshot = 127;
 }
 
 void SsSeqStop(short seq)

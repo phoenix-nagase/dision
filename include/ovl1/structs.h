@@ -18,18 +18,18 @@ typedef struct {
 
 /* What an MenuDrawContext's drawState points to. */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    u16 f4;
-    s16 f6;
-    u16 f8;
-    s16 fA; /* index into menuDrawFilters */
-    s16 fC;
-    s16 fE;
+    s16 originX;
+    s16 originY;
+    u16 horizontalStartTick;
+    s16 horizontalEndTick;
+    u16 verticalEndTick;
+    s16 filterIndex; /* index into menuDrawFilters */
+    s16 transitionIndex;
+    s16 orderingTableIndex;
 } Unk800DD9DC_2C;
 
 /* An entry of an MenuDrawContext's pageSlots: 12 bytes. */
-typedef struct { s16 f0, f2, f4, f6, f8, fA; } Unk800DD9DC_20;
+typedef struct { s16 f0, f2, offsetX, offsetY, f8, mode; } Unk800DD9DC_20;
 
 /* 0x58 bytes. */
 typedef struct {

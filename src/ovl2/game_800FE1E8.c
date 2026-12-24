@@ -1843,12 +1843,12 @@ void placeGroundMarker(int arg)
     t = arg + 0xF;
     e->left = t;
     e->life = t;
-    e->f0 = MAP_VIEW->groundCommand->f4;
-    e->x = ((int)MAP_VIEW->groundCommand->f6 - 0x80) * 0x80;
-    e->y = -MAP_VIEW->groundCommand->f8 / 10;
-    e->z = ((int)MAP_VIEW->groundCommand->fA - 0x80) * 0x80;
+    e->f0 = MAP_VIEW->groundCommand->opcodeArgument;
+    e->x = ((int)MAP_VIEW->groundCommand->mapX - 0x80) * 0x80;
+    e->y = -MAP_VIEW->groundCommand->mapY / 10;
+    e->z = ((int)MAP_VIEW->groundCommand->mapZ - 0x80) * 0x80;
     e->angles.vx = 0;
-    e->angles.vy = (MAP_VIEW->groundCommand->fC * 4096) / 360;
+    e->angles.vy = (MAP_VIEW->groundCommand->yawDegreesOrRows * 4096) / 360;
     e->angles.vz = 0;
 
     for (i = 0; i < 2; i++) {
@@ -1875,16 +1875,16 @@ void startGroundMarkerMove(void)
 
     e = MAP_VIEW->markers[MAP_VIEW->groundCommand->slot];
     e->state = MAP_VIEW->groundCommand->opcode;
-    e->left = MAP_VIEW->groundCommand->f4;
-    e->life = MAP_VIEW->groundCommand->f4;
-    x = MAP_VIEW->groundCommand->f6 - 0x80;
+    e->left = MAP_VIEW->groundCommand->opcodeArgument;
+    e->life = MAP_VIEW->groundCommand->opcodeArgument;
+    x = MAP_VIEW->groundCommand->mapX - 0x80;
     tx = x * 128;
-    z = MAP_VIEW->groundCommand->fA - 0x80;
+    z = MAP_VIEW->groundCommand->mapZ - 0x80;
     tz = z * 128;
     dx = tx - e->x;
     dz = tz - e->z;
     e->angles.vy = ratan2((s16)tx - e->x, (s16)tz - e->z);
-    e->speed = SquareRoot0(dx * dx + dz * dz) / (s16)MAP_VIEW->groundCommand->f4;
+    e->speed = SquareRoot0(dx * dx + dz * dz) / (s16)MAP_VIEW->groundCommand->opcodeArgument;
 }
 
 void appendGroundSelection(void)
@@ -1893,7 +1893,7 @@ void appendGroundSelection(void)
 
     MAP_VIEW->selectionMask |= 1 << MAP_VIEW->selectionCount;
     s = MAP_VIEW->sel[MAP_VIEW->selectionCount];
-    s[0] = (u8)MAP_VIEW->groundCommand->f4;
+    s[0] = (u8)MAP_VIEW->groundCommand->opcodeArgument;
     s[1] = MAP_VIEW->groundCommand->slot;
     MAP_VIEW->selectionCount++;
     setMenuRamp(2, 1, 0, 0x1E);
@@ -1925,8 +1925,8 @@ void setGroundQuadRows(void)
     int i;
     MapQuadBuffer *e;
 
-    MAP_VIEW->f8C = (s16)MAP_VIEW->groundCommand->f4;
-    MAP_VIEW->f84 = MAP_VIEW->groundCommand->fC;
+    MAP_VIEW->f8C = (s16)MAP_VIEW->groundCommand->opcodeArgument;
+    MAP_VIEW->f84 = MAP_VIEW->groundCommand->yawDegreesOrRows;
     MAP_VIEW->f88 = 0;
     for (i = 0; i < 2; i++) {
         e = (MapQuadBuffer *)OVL2_GS->f38[i];
@@ -1969,10 +1969,10 @@ void setMapTargetPosition(void)
     GroundView *p = (GroundView *)groundView;
     int x;
 
-    x = p->groundCommand->f6;
+    x = p->groundCommand->mapX;
     p->targetY = 0;
     p->targetX = (x - 0x80) << 7;
-    x = p->groundCommand->fA;
+    x = p->groundCommand->mapZ;
     p->targetZ = (x - 0x80) << 7;
 }
 
@@ -1982,13 +1982,13 @@ void setGroundTimer(void)
     GroundCommand *t;
     int v;
 
-    v = p->groundCommand->f6;
+    v = p->groundCommand->mapX;
     p->timer.vx = (v - 0x80) * 128;
     t = p->groundCommand;
-    p->timer.vy = t->f8;
-    v = t->fA;
+    p->timer.vy = t->mapY;
+    v = t->mapZ;
     p->timer.vz = (v - 0x80) * 128;
-    p->seconds = (s16)t->f4;
+    p->seconds = (s16)t->opcodeArgument;
 }
 
 void stepGroundMarkerPositions(void)
@@ -3917,7 +3917,7 @@ void installPreviewSelection(void)
         }
         objects = sceneObjectSlots;
         tables->effects = (Unk800BCE50_C *)rec[1];
-        ((Ovl2Cam *)stageScene)->f250[3] = (int)displayScene->secondary.records;
+        ((Ovl2Cam *)stageScene)->nearModels[3] = (int)displayScene->secondary.records;
         objects[0]->flags |= 0x1C000;
         objects[2]->flags = 0;
         panelMenuState[1] = 5;

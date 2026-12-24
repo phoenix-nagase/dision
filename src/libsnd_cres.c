@@ -35,5 +35,5 @@ void _SsSndCrescendo(short seq, short track)
                 TRACK_FLAGS(seq, track) &= ~0x10;
         }
     }
-    _SsVmGetSeqVol((short)(seq | ((u16)track << 8)), &p->f5C, &p->f5E);
+    _SsVmGetSeqVol((short)(seq | ((u16)track << 8)), &p->leftSnapshot, &p->rightSnapshot);
 }

@@ -2631,7 +2631,7 @@ s32 updateLockReticle(void)
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
-            requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->f3);
+            requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->panelCueSelector);
         r->state = 2;
         return 0;
     }
@@ -2662,7 +2662,7 @@ s32 updateLockReticle(void)
             (sceneObjectSlots[r->slot]->flags & 0x100))
             selectDisplayMessage(14);
         if (objectSlotFlags[r->slot] & 0x800000)
-            requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->f3);
+            requestPanelCue(8, 0, primaryObjectBindings[r->slot].kindParams->panelCueSelector);
         r->state = 2;
         return 0;
     }
@@ -3354,13 +3354,13 @@ void updatePanelSelection(Unk80063E4C *state)
     } else if (checkMissionBoundary(0) == 1 && gameDisplayState->missionSlot != 32 &&
                gameDisplayState->missionSlot != 47 && gameDisplayState->missionSlot != 53) {
         selectPanelMessagePair(3);
-    } else if (player->position.vy < missionParameters->f8) {
+    } else if (player->position.vy < missionParameters->panel4YThreshold) {
         selectPanelMessagePair(4);
     } else if (state->f0 & 0x18) {
         selectPanelMessagePair(5);
-    } else if (state->groundClearance < -missionParameters->fC ||
+    } else if (state->groundClearance < -missionParameters->panel6YThreshold ||
                ((gameDisplayState->missionSlot == 42 || gameDisplayState->missionSlot == 58) &&
-                player->position.vy > missionParameters->fC)) {
+                player->position.vy > missionParameters->panel6YThreshold)) {
         active = 1;
         if (++panelSelectionTicks >= 30)
             selectPanelMessagePair(6);
@@ -4088,7 +4088,7 @@ s32 stepDirectLeveling(s32 idx)
     bits = (u16)p->rotation.vz;
     if (angle != 0) {
         step = -angle;
-        high = (s16)params->f18;
+        high = (s16)params->baseRollRate;
         if (high < step)
             step = high;
         low = -high;
@@ -4102,10 +4102,10 @@ s32 stepDirectLeveling(s32 idx)
     bits = (u16)p->rotation.vx;
     if (angle != 0) {
         step = -angle;
-        high = (s16)params->f1A;
+        high = (s16)params->maxPitchRate;
         if (high < step)
             step = high;
-        low = (s16)params->f1C;
+        low = (s16)params->minPitchRate;
         if (step < low)
             step = low;
         p->rotation.vx = bits + step;
@@ -4164,7 +4164,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
     if (p->pendingTurn.vz != 0)
         return 1;
     ang = angleAtan2(-((arg1->vy - e->position.vy) >> 12), 0x800);
-    lim = primaryObjectBindings[arg0].flightParams->f16;
+    lim = primaryObjectBindings[arg0].flightParams->heightPitchLimit;
     if (lim == 0)
         lim = 0xE38;
     if (ang > lim)
@@ -4185,13 +4185,13 @@ s32 stepBankedHeading(s32 index, VECTOR *target)
     PrimaryFlightProfile *params = primaryObjectBindings[index].flightParams;
     Unk800BCE4C *entity = sceneObjectSlots[index];
     ObjectController *state = &objectControllers[index];
-    s16 limit = params->f14;
+    s16 limit = params->bankAngleLimit;
     s16 delta;
     s16 turn;
     s16 step;
     s32 signedStep;
 
-    if ((s16)params->f14 > 0x1000)
+    if ((s16)params->bankAngleLimit > 0x1000)
         limit = 0x1000;
     if (limit == 0)
         limit = 0x1000;
@@ -4208,13 +4208,13 @@ s32 stepBankedHeading(s32 index, VECTOR *target)
     else if (limit < delta)
         delta = limit;
     state->pendingTurn.vz = delta - entity->rotation.vz;
-    step = ((s16)params->f1A * entity->rotation.vz) >> 12;
+    step = ((s16)params->maxPitchRate * entity->rotation.vz) >> 12;
     signedStep = step;
-    if ((signedStep < 0 ? -signedStep : signedStep) < params->f1E) {
+    if ((signedStep < 0 ? -signedStep : signedStep) < params->yawStep) {
         if (signedStep < 0)
-            step = -params->f1E;
+            step = -params->yawStep;
         else
-            step = params->f1E;
+            step = params->yawStep;
     }
     if (__builtin_abs(delta) < __builtin_abs(step))
         step = delta;
@@ -4253,8 +4253,8 @@ s32 updateObjectRollRate(s32 index, s32 distance)
     PrimaryObjectBinding *h = primaryObjectBindings;
     ObjectController *p = &objectControllers[index];
     PrimaryFlightProfile *q = h[index].flightParams;
-    s32 scale = h[index].behaviorParams->f1 + 1;
-    s32 speed = (s16)q->f18;
+    s32 scale = h[index].behaviorParams->responseScale + 1;
+    s32 speed = (s16)q->baseRollRate;
     s16 limit = (speed * 3 + ((speed * scale) >> 3)) >> 2;
 
     int negativeStep;
@@ -4303,13 +4303,13 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
             p->pitchRate = distance >> 1;
         } else {
             s32 step = distance;
-            if (distance >= (s16)q->f1A)
-                step = (s16)q->f1A;
-            if (primaryObjectBindings[index].behaviorParams->f1 >= (stageScene->sceneTicks & 3))
+            if (distance >= (s16)q->maxPitchRate)
+                step = (s16)q->maxPitchRate;
+            if (primaryObjectBindings[index].behaviorParams->responseScale >= (stageScene->sceneTicks & 3))
                 p->pitchRate = s + 1 + (step >> 4);
         }
-        if (p->pitchRate > (s16)q->f1A)
-            p->pitchRate = q->f1A;
+        if (p->pitchRate > (s16)q->maxPitchRate)
+            p->pitchRate = q->maxPitchRate;
     } else {
         u16 s = p->pitchRate;
         if ((s16)s > 0) {
@@ -4317,13 +4317,13 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
         } else if (distance >= (s16)s * 2) {
             p->pitchRate = distance >> 1;
         } else {
-            if (distance <= (s16)q->f1C)
-                distance = (s16)q->f1C;
-            if (primaryObjectBindings[index].behaviorParams->f1 >= (stageScene->sceneTicks & 3))
+            if (distance <= (s16)q->minPitchRate)
+                distance = (s16)q->minPitchRate;
+            if (primaryObjectBindings[index].behaviorParams->responseScale >= (stageScene->sceneTicks & 3))
                 p->pitchRate = s + (distance >> 4);
         }
-        if (p->pitchRate < (s16)q->f1C)
-            p->pitchRate = q->f1C;
+        if (p->pitchRate < (s16)q->minPitchRate)
+            p->pitchRate = q->minPitchRate;
     }
     return p->pitchRate;
 }
@@ -4336,13 +4336,13 @@ s32 updateObjectYawRate(s32 arg0, s32 arg1)
     if (arg1 == 0) {
         p->yawRate = 0;
     } else if (arg1 > 0) {
-        if (arg1 < e->f1E)
+        if (arg1 < e->yawStep)
             p->yawRate = arg1;
         else
-            p->yawRate = e->f1E;
+            p->yawRate = e->yawStep;
     } else {
-        if (-e->f1E >= arg1)
-            p->yawRate = -e->f1E;
+        if (-e->yawStep >= arg1)
+            p->yawRate = -e->yawStep;
         else
             p->yawRate = arg1;
     }

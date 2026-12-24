@@ -36,9 +36,9 @@ int initMenuScene(void)
     OVL2_GS->f4C = 0;
     OVL2_GS->f270 = 0;
     OVL2_GS->packetCursor = t;
-    stageScene->f250 = (int *)allocResidentBytes(0x100);
+    stageScene->nearModels = (int *)allocResidentBytes(0x100);
     for (i = 0; i < 0x40; i++) {
-        stageScene->f250[i] = (int)allocResidentBytes(0x1C);
+        stageScene->nearModels[i] = (int)allocResidentBytes(0x1C);
     }
     OVL2_CX->reopenFlags |= 1;
     unlockDetailsForStage(OVL2_CX->missionSlot);
@@ -208,8 +208,8 @@ int runMenuSceneFrame(void)
     OVL2_GS->cur_sub = OVL2_GS->sub[OVL2_CX->displayBufferIndex];
     ClearOTagR((unsigned long *)OVL2_GS->cur_sub, 0x100);
     setaddr(OVL2_GS->cur_sub, getaddr(OVL2_GS->activeOrderingTable + 4)), setaddr(OVL2_GS->activeOrderingTable + 4, OVL2_GS->cur_sub + 0x3FC);
-    stageScene->activeOrderingTable = stageScene->f18[OVL2_CX->displayBufferIndex];
-    stageScene->packetCursor = stageScene->f20[OVL2_CX->displayBufferIndex];
+    stageScene->activeOrderingTable = stageScene->orderingTables[OVL2_CX->displayBufferIndex];
+    stageScene->packetCursor = stageScene->packetBuffers[OVL2_CX->displayBufferIndex];
     gte_ctc2(0xC00, 13);
     gte_ctc2(0xC00, 14);
     gte_ctc2(0xC00, 15);

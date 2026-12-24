@@ -2455,7 +2455,7 @@ void drawFlightHud(Unk80063E4C *p)
     Unk8005E178 **slot;
 
     h.flags = 0x7F;
-    h.altitude = p->position->vy + missionParameters->f4 + 0x42000;
+    h.altitude = p->position->vy + missionParameters->altitudeOffset + 0x42000;
     h.f8 = p->f14;
     h.gauge = p->f18;
     h.count = p->count;
@@ -2493,7 +2493,7 @@ int updateTerrainCellModel(int a0, int a1, int a2)
     unsigned s0;
 
     g = stageScene;
-    p = (u16 *)((a1 << 9) + ((a0 << 1) + (s32)g->f244.f4));
+    p = (u16 *)((a1 << 9) + ((a0 << 1) + (s32)g->f244.tileMap));
     s0 = *p;
     if (a2) {
         *p = a2 | (s0 & 0xFE00);
@@ -2578,7 +2578,7 @@ u_long *drawTerrainGrid(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot,
     s32 rowA[32], rowB[32];
     TerrainEntry *cell = (TerrainEntry *)p;
 
-    p = (u_long *)buildTerrainCellList(terrain->f4, grid, cell);
+    p = (u_long *)buildTerrainCellList(terrain->tileMap, grid, cell);
     s = (TerrainDraw *)0x1F800000;
     s->ot = ot;
     s->prim = (POLY_GT3 *)p;
@@ -2588,7 +2588,7 @@ u_long *drawTerrainGrid(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot,
     s->trans[2] = terrainFootprintMinZ + 0x7C00;
     s->trans[1] = stageScene->f4C.t[1];
     ApplyRotMatrixLV((VECTOR *)s->trans, (VECTOR *)s->trans);
-    drawTerrainCellList(cell, terrain->f8, s);
+    drawTerrainCellList(cell, terrain->cellModels, s);
     setlen(s->prim, 1);
     ((u_long *)s->prim)[1] = 0xE1000228;
     *(u_long *)s->prim = ot[0xFFE] | 0x01000000;
@@ -2785,7 +2785,7 @@ u_long *queueAnimatedPaletteUpdates(u_long *ot, u_long *buf, char *rec, int n)
 
     k = 0;
     p = buf;
-    c = (u8 *)stageScene->f244.f0 + 8;
+    c = (u8 *)stageScene->f244.environment + 8;
     c0 = c[0] << 4;
     c1 = c[1] << 4;
     c2 = c[2] << 4;

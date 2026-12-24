@@ -2633,7 +2633,7 @@ DisplayScene *displayScene;
 void initStageCamera(void)
 {
     StageScene *p = stageScene;
-    char *s = (char *)p->f244.f0;
+    char *s = (char *)p->f244.environment;
     SVECTOR *arg = (SVECTOR *)((char *)displayScene->secondary.effects + 4);
 
     initCamera(p->activeCamera, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
@@ -2733,7 +2733,7 @@ s32 probeCameraGroundHeight(s32 *a0, s16 *a1, s32 *a2) {
     x = a0[0];
     a = (x >> 23) + 0x80;
     b = a0[2] >> 23;
-    t = stageScene->f244.f4;
+    t = stageScene->f244.tileMap;
     b = b + 0x80;
     if (a < 0) {
         a &= 7;
@@ -3618,7 +3618,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
 
 int appendWideChannelMessage(int ch, WideTrailSample *m)
 {
-    u32 mask = messageChannels->f0;
+    u32 mask = messageChannels->wideChannelMask;
     Unk800BD0B0_Chan2 *c;
     WideTrailSample *e;
     s32 h;
@@ -3627,20 +3627,20 @@ int appendWideChannelMessage(int ch, WideTrailSample *m)
         ch = 0;
         while (mask & (1 << ch)) ch++;
         mask |= 1 << ch;
-        c = &messageChannels->f4[ch];
-        c->f4 = 0;
-        c->f0 = 0;
-        messageChannels->f0 = mask;
+        c = &messageChannels->wideChannels[ch];
+        c->oldestSample = 0;
+        c->nextSample = 0;
+        messageChannels->wideChannelMask = mask;
     } else {
         if (~mask & (1 << ch)) return -1;
-        c = &messageChannels->f4[ch];
+        c = &messageChannels->wideChannels[ch];
     }
-    if (c->f0 - c->f4 >= 0x20) return ch;
-    c->f8[c->f0 & 0x1F] = 0;
-    c->f88[c->f0 & 0x1F] = 0x5A;
-    h = c->f0;
-    c->f0 = h + 1;
-    e = &c->f108[h & 0x1F];
+    if (c->nextSample - c->oldestSample >= 0x20) return ch;
+    c->sampleAges[c->nextSample & 0x1F] = 0;
+    c->sampleCountdowns[c->nextSample & 0x1F] = 0x5A;
+    h = c->nextSample;
+    c->nextSample = h + 1;
+    e = &c->samples[h & 0x1F];
     e->centerX = m->centerX;
     e->centerY = m->centerY;
     e->centerZ = m->centerZ;
@@ -3658,13 +3658,13 @@ int appendWideChannelMessage(int ch, WideTrailSample *m)
 
 int updateLastWideChannelMessage(int ch, WideTrailSample *m)
 {
-    u32 mask = messageChannels->f0;
+    u32 mask = messageChannels->wideChannelMask;
     Unk800BD0B0_Chan2 *c;
     WideTrailSample *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
-    c = &messageChannels->f4[ch];
-    p = &c->f108[(c->f0 - 1) & 31];
+    c = &messageChannels->wideChannels[ch];
+    p = &c->samples[(c->nextSample - 1) & 31];
     p->centerX = m->centerX;
     p->centerY = m->centerY;
     p->centerZ = m->centerZ;
@@ -3683,23 +3683,23 @@ int updateLastWideChannelMessage(int ch, WideTrailSample *m)
 void tickWideChannels(void)
 {
     int i = 0;
-    u32 flags = messageChannels->f0;
+    u32 flags = messageChannels->wideChannelMask;
     int j;
-    Unk800BD0B0_Chan2 *c = messageChannels->f4;
+    Unk800BD0B0_Chan2 *c = messageChannels->wideChannels;
 
     for (; i < 32; i++, c++) {
         if (flags & (1U << i)) {
-            for (j = c->f4; j < c->f0; j++) {
-                c->f8[j & 31]++;
-                c->f88[j & 31]--;
+            for (j = c->oldestSample; j < c->nextSample; j++) {
+                c->sampleAges[j & 31]++;
+                c->sampleCountdowns[j & 31]--;
             }
-            if (c->f88[c->f4 & 31] < 0)
-                c->f4++;
-            if (c->f4 >= c->f0)
+            if (c->sampleCountdowns[c->oldestSample & 31] < 0)
+                c->oldestSample++;
+            if (c->oldestSample >= c->nextSample)
                 flags &= ~(1U << i);
         }
     }
-    messageChannels->f0 = flags;
+    messageChannels->wideChannelMask = flags;
 }
 
 /* One kept point of a ribbon on the scratchpad: its message, colour, four
@@ -3788,8 +3788,8 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     u_long *link;
     s32 command;
 
-    mask = messageChannels->f0;
-    c = messageChannels->f4;
+    mask = messageChannels->wideChannelMask;
+    c = messageChannels->wideChannels;
     if (mask == 0) {
         return prim;
     }
@@ -3823,9 +3823,9 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
         near = 0;
         last = 0;
         visible = 0;
-        for (k = c->f4; k < c->f0; k++) {
+        for (k = c->oldestSample; k < c->nextSample; k++) {
             fz = k & 31;
-            e = &c->f108[fz];
+            e = &c->samples[fz];
             dx = (e->centerX - cx) >> 10;
             dy = (e->centerY - cy) >> 10;
             dz = (e->centerZ - cz) >> 10;
@@ -3850,11 +3850,11 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
             if (d < nearLimit) {
                 near |= bit;
             }
-            if (k == c->f0 - 1) {
+            if (k == c->nextSample - 1) {
                 last = bit;
             }
-            a = c->f8[fz];
-            d = c->f88[fz];
+            a = c->sampleAges[fz];
+            d = c->sampleCountdowns[fz];
             if (a * 16 < d) {
                 d = a * 4;
             }
@@ -4176,7 +4176,7 @@ void updateWideEffectTrails(void)
 
 int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
 {
-    u32 mask = messageChannels->f12124;
+    u32 mask = messageChannels->narrowChannelMask;
     Unk800BD0B0_Chan *c;
     Unk800BD0B0_Msg *e;
     s32 h;
@@ -4185,69 +4185,69 @@ int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
         ch = 0;
         while (mask & (1 << ch)) ch++;
         mask |= 1 << ch;
-        c = &messageChannels->f12128[ch];
-        c->f4 = 0;
-        c->f0 = 0;
-        messageChannels->f12124 = mask;
+        c = &messageChannels->narrowChannels[ch];
+        c->oldestSample = 0;
+        c->nextSample = 0;
+        messageChannels->narrowChannelMask = mask;
     } else {
         if (~mask & (1 << ch)) return -1;
-        c = &messageChannels->f12128[ch];
+        c = &messageChannels->narrowChannels[ch];
     }
-    if (c->f0 - c->f4 >= 0x20) return ch;
+    if (c->nextSample - c->oldestSample >= 0x20) return ch;
     {
-        c->f8[c->f0 & 0x1F] = 0;
-        c->f88[c->f0 & 0x1F] = 0x3F;
-        h = c->f0;
-        c->f0 = h + 1;
-        e = &c->f108[h & 0x1F];
-        e->f0 = m->f0;
-        e->f4 = m->f4;
-        e->f8 = m->f8;
-        e->f10 = m->f10;
-        e->f14 = m->f14;
-        e->f18 = m->f18;
+        c->sampleAges[c->nextSample & 0x1F] = 0;
+        c->sampleCountdowns[c->nextSample & 0x1F] = 0x3F;
+        h = c->nextSample;
+        c->nextSample = h + 1;
+        e = &c->samples[h & 0x1F];
+        e->point0X = m->point0X;
+        e->point0Y = m->point0Y;
+        e->point0Z = m->point0Z;
+        e->point1X = m->point1X;
+        e->point1Y = m->point1Y;
+        e->point1Z = m->point1Z;
     }
     return ch;
 }
 
 int updateLastChannelMessage(int ch, Unk800BD0B0_Msg *m)
 {
-    u32 mask = messageChannels->f12124;
+    u32 mask = messageChannels->narrowChannelMask;
     Unk800BD0B0_Chan *c;
     Unk800BD0B0_Msg *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
-    c = &messageChannels->f12128[ch];
-    p = &c->f108[(c->f0 - 1) & 31];
-    p->f0 = m->f0;
-    p->f4 = m->f4;
-    p->f8 = m->f8;
-    p->f10 = m->f10;
-    p->f14 = m->f14;
-    p->f18 = m->f18;
+    c = &messageChannels->narrowChannels[ch];
+    p = &c->samples[(c->nextSample - 1) & 31];
+    p->point0X = m->point0X;
+    p->point0Y = m->point0Y;
+    p->point0Z = m->point0Z;
+    p->point1X = m->point1X;
+    p->point1Y = m->point1Y;
+    p->point1Z = m->point1Z;
     return ch;
 }
 
 void tickNarrowChannels(void)
 {
     int i;
-    u32 flags = messageChannels->f12124;
+    u32 flags = messageChannels->narrowChannelMask;
     int j;
-    Unk800BD0B0_Chan *c = messageChannels->f12128;
+    Unk800BD0B0_Chan *c = messageChannels->narrowChannels;
 
     for (i = 0; i < 32; i++, c++) {
         if (flags & (1U << i)) {
-            for (j = c->f4; j < c->f0; j++) {
-                c->f8[j & 31]++;
-                c->f88[j & 31]--;
+            for (j = c->oldestSample; j < c->nextSample; j++) {
+                c->sampleAges[j & 31]++;
+                c->sampleCountdowns[j & 31]--;
             }
-            if (c->f88[c->f4 & 31] < 0)
-                c->f4++;
-            if (c->f4 >= c->f0)
+            if (c->sampleCountdowns[c->oldestSample & 31] < 0)
+                c->oldestSample++;
+            if (c->oldestSample >= c->nextSample)
                 flags &= ~(1U << i);
         }
     }
-    messageChannels->f12124 = flags;
+    messageChannels->narrowChannelMask = flags;
 }
 
 /* One cross section of a trail on the scratchpad: its message, the two
@@ -4333,8 +4333,8 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     u32 bit; /* FAKE(var): sharing the bit across passes keeps 1 in s7. */
     int hidden;
 
-    c = messageChannels->f12128;
-    mask = messageChannels->f12124;
+    c = messageChannels->narrowChannels;
+    mask = messageChannels->narrowChannelMask;
     if (mask == 0) {
         return prim;
     }
@@ -4361,13 +4361,13 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
         n = 0;
         nearMask = -1;
         visible = -1;
-        for (j = c->f4; j < c->f0; j++) {
+        for (j = c->oldestSample; j < c->nextSample; j++) {
             depth = j & 31;
-            e = &c->f108[depth];
-            q = (VECTOR *)&e->f10;
-            dx = (e->f0 + q->vx) >> 1;
-            dy = (e->f4 + q->vy) >> 1;
-            dz = (e->f8 + q->vz) >> 1;
+            e = &c->samples[depth];
+            q = (VECTOR *)&e->point1X;
+            dx = (e->point0X + q->vx) >> 1;
+            dy = (e->point0Y + q->vy) >> 1;
+            dz = (e->point0Z + q->vz) >> 1;
             dx = (dx - cx) >> 10;
             dy = (dy - cy) >> 10;
             dz = (dz - cz) >> 10;
@@ -4390,9 +4390,9 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
             row->message = e;
             if (nearLimit < level) {
                 nearMask &= ~(bit << n);
-                level = c->f88[depth] >> 1;
+                level = c->sampleCountdowns[depth] >> 1;
             } else {
-                level = c->f88[depth];
+                level = c->sampleCountdowns[depth];
             }
             if (level > 0x20) {
                 level = 0x20;
@@ -4440,14 +4440,14 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
             }
             msg = row->message;
             shift = row->shift + 10;
-            vx = (msg->f0 - cx) >> shift;
-            vy = (msg->f4 - cy) >> shift;
-            vz = (msg->f8 - cz) >> shift;
+            vx = (msg->point0X - cx) >> shift;
+            vy = (msg->point0Y - cy) >> shift;
+            vz = (msg->point0Z - cz) >> shift;
             gte_mtc2(TRAIL_XY(vx, vy), 0);
             gte_mtc2(vz, 1);
-            vx = (msg->f10 - cx) >> shift;
-            vy = (msg->f14 - cy) >> shift;
-            vz = (msg->f18 - cz) >> shift;
+            vx = (msg->point1X - cx) >> shift;
+            vy = (msg->point1Y - cy) >> shift;
+            vz = (msg->point1Z - cz) >> shift;
             gte_mtc2(TRAIL_XY(vx, vy), 2);
             gte_mtc2(vz, 3);
             gte_rtpt();
@@ -4583,8 +4583,8 @@ void resetMessageChannels(void)
 {
     int i;
 
-    messageChannels->f0 = 0;
-    messageChannels->f12124 = 0;
+    messageChannels->wideChannelMask = 0;
+    messageChannels->narrowChannelMask = 0;
     for (i = 0; i < 32; i++)
         messageChannels->wideSlots[i] = -1;
     for (i = 0; i < 32; i++)

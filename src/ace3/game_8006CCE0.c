@@ -1537,7 +1537,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
     if (obj->position.vy < -0xBB8000)
         return;
     map = &stageScene->f244;
-    tiles = map->f4;
+    tiles = map->tileMap;
     next.vx = obj->position.vx + obj->velocity.vx;
     next.vy = obj->position.vy + obj->velocity.vy;
     next.vz = obj->position.vz + obj->velocity.vz;
@@ -1559,7 +1559,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
     index = tiles[start] & 0x1FF;
     if (!index)
         return;
-    cell = map->f8[index];
+    cell = map->cellModels[index];
     paddedY = (obj->position.vy >> 12) + 0x84;
     limit = cell->f16;
     height = next.vy >> 12;
@@ -1627,7 +1627,7 @@ s32 probeGroundHeight(V3_800711FC *a0, s16 *a1, s32 *a2) {
 
     x = (a0->x >> 23) + 0x80;
     z = (a0->z >> 23) + 0x80;
-    tab = stageScene->f244.f4;
+    tab = stageScene->f244.tileMap;
     if (x < 0) x &= 7;
     if (z < 0) z &= 7;
     if (x >= 0x100) x = (x & 7) + 0xF8;
