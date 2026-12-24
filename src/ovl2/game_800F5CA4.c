@@ -34,9 +34,9 @@ extern void (*menuLoadSteps[14])(int);
 typedef struct {
     int w[6];
 } Ovl2Blk24;
-extern void func_800F34B0(int);
+extern void setOverlayTextTweenTime(int);
 extern void setOverlayTextBlend(short);
-extern void func_800F34C8(int, int, int);
+extern void configureOverlayTextTween(int, int, int);
 extern char D_800CD688[];
 extern int func_8002C580(int);
 extern void func_8002C6F4(int);
@@ -206,9 +206,9 @@ void func_800F60E8(void) {
 
 extern void enableGameVoiceReverb(void);
 extern void allocateMenuGrid(void);
-extern void func_800F3C14(void);
-extern int func_800F5B04(int);
-extern void func_800F5AC4(void);
+extern void initOverlayText(void);
+extern int checkFiveMissionRanks(int);
+extern void initDebriefMarkers(void);
 extern void tallyMissionResults(void);
 extern void func_800F74C8(void);
 extern char drawBundleA[];
@@ -275,7 +275,7 @@ int func_800F60F0(void)
     setActiveDrawSlotMask(0, 0);
     setActiveDrawSlotMask(1, 0);
     setActiveDrawSlotMask(2, 1);
-    func_800F3C14();
+    initOverlayText();
     D_800BCE54 = (Ovl2Cam *)allocResidentBytes(0x2BC);
     func_800E37F8();
     func_800F74C8();
@@ -298,7 +298,7 @@ int func_800F60F0(void)
         case 0x35:
             OVL2_CX->f96C |= 8;
             OVL2_GS->fE0 = 2;
-            if (func_800F5B04(CXB(0x3BC))) {
+            if (checkFiveMissionRanks(CXB(0x3BC))) {
                 if (OVL2_CX->f96C & 0x20) {
                     OVL2_CX->f96C &= ~0x20;
                     OVL2_GS->fE0 = 3;
@@ -347,12 +347,12 @@ int func_800F60F0(void)
     OVL2_GS->f268 = 0;
     for (i = 0; i < 2; i++)
         BGH->f4[i] = (int)allocResidentBytes(0x1000);
-    func_800F5AC4();
+    initDebriefMarkers();
     func_800F5FF8();
     selectOverlayFont(7);
     setOverlayTextBlend(1);
-    func_800F34C8(1, 1, 1);
-    func_800F34B0(1);
+    configureOverlayTextTween(1, 1, 1);
+    setOverlayTextTweenTime(1);
     {
         RECT r1 = { 0x140, 0, 0x20, 0x80 };
         RECT r2 = { 0x140, 0x15C, 0x10, 1 };
@@ -395,9 +395,9 @@ int *func_800F6774(int *p, int mode) {
 }
 
 extern int stepDebriefEvents(void);
-extern void func_800F56D8(void);
-extern void func_800F59B4(void);
-extern int func_800F5A24(void);
+extern void drawDebriefEventCounts(void);
+extern void stepDebriefMode(void);
+extern int advanceDebriefTime(void);
 extern int drawDebriefTrail(int);
 extern u8 menuStreamChoices[240][2];
 
@@ -422,8 +422,8 @@ int func_800F6848(void)
         return 0x4000000;
     if (OVL2_CX->f957 == 1)
         return 0x4000000;
-    func_800F33D0(5, 0x32, 0x35);
-    func_800F3DB4((u_long *)OVL2_GS->f8);
+    setOverlayTextColor(5, 0x32, 0x35);
+    beginOverlayTextFrame((u_long *)OVL2_GS->f8);
     r = D_80111710[OVL2_GS->f1C6]();
     c = menuStreamChoices[OVL2_CX->f38C * 4 + OVL2_CX->f956][0];
     if (r == 1 || r == 2) {
@@ -449,25 +449,25 @@ int func_800F6848(void)
     }
     OVL2_GS->f274 = func_800E2494(OVL2_GS->f274);
     stepDebriefEvents();
-    func_800F56D8();
+    drawDebriefEventCounts();
     drawMenuTimer();
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 0);
-    OVL2_GS->f274 = (int)func_800F5388((void *)OVL2_GS->f274);
+    OVL2_GS->f274 = (int)drawDebriefMarkers((void *)OVL2_GS->f274);
     OVL2_GS->f274 = drawDebriefTrail(OVL2_GS->f274);
-    OVL2_GS->f274 = (int)func_800F4C04((POLY_FT4 *)OVL2_GS->f274);
+    OVL2_GS->f274 = (int)drawDebriefMap((POLY_FT4 *)OVL2_GS->f274);
     OVL2_GS->f274 = (int)func_800F6774((int *)OVL2_GS->f274, 1);
-    func_800F33A8(0x14, 0x29);
-    func_800F4AE0("DEBRIEFING");
-    func_800F33A8(0x8B, 0x157);
-    func_800F4AE0(D_800CD230.rating);
-    func_800F59B4();
+    setOverlayTextPosition(0x14, 0x29);
+    printOverlayQuadText("DEBRIEFING");
+    setOverlayTextPosition(0x8B, 0x157);
+    printOverlayQuadText(D_800CD230.rating);
+    stepDebriefMode();
     if (OVL2_CX->f12C != 0 && (OVL2_CX->f128 & 0xF) == 0 && OVL2_GS->f1C6 == 7) {
         setActiveDrawSlotMask(2, 0);
         setMenuRamp(1, 0, 0, 0);
         func_8002C6A8(0, 0);
         return 0x4000000;
     }
-    func_800F5A24();
+    advanceDebriefTime();
     return 0;
 }
 
@@ -893,7 +893,7 @@ void func_800F7C24(int t)
     }
 }
 
-extern void func_800F4B40(char *fmt, ...);
+extern void printZeroFilledOverlayQuadText(char *fmt, ...);
 extern DVECTOR statChartAxes[6];
 
 /* A status record the menu block points to at 8 (shown) and 0xC (previous). */
@@ -1022,28 +1022,28 @@ int drawStatChart(int p)
         off = (25 - d) * (25 - d) * -325 / 625;
         selectOverlayFont(7);
         setOverlayTextBlend(-1);
-        func_800F34C8(1, 0, 1);
-        func_800F34B0(1);
+        configureOverlayTextTween(1, 0, 1);
+        setOverlayTextTweenTime(1);
         if (getDrawSelectionByte(1) == 1)
-            func_800F33D0(0xE1, 0x5F, 0xA);
+            setOverlayTextColor(0xE1, 0x5F, 0xA);
         else if (getDrawSelectionByte(1) == 0)
-            func_800F33D0(0xE5, 0xE5, 0xD5);
-        func_800F33A8(off + 0x46, 0x102);
-        func_800F4AE0("%2d@", h8 / 100);
-        func_800F33A8(off + 0x5B, 0x102);
-        func_800F4B40("%2d", h8 % 100);
-        func_800F33A8(off + 0x46, 0x10D);
-        func_800F4AE0("%2d@", h6 / 100);
-        func_800F33A8(off + 0x5B, 0x10D);
-        func_800F4B40("%2d", h6 % 100);
-        func_800F33A8(off + 0x46, 0x118);
-        func_800F4AE0("%2d@", hA / 100);
-        func_800F33A8(off + 0x5B, 0x118);
-        func_800F4B40("%2d", hA % 100);
-        func_800F33A8(off + 0x46, 0x123);
-        func_800F4AE0("%5d\n", wC);
-        func_800F33A8(off + 0x3C, 0x12E);
-        func_800F4AE0("%5d\n", h10);
+            setOverlayTextColor(0xE5, 0xE5, 0xD5);
+        setOverlayTextPosition(off + 0x46, 0x102);
+        printOverlayQuadText("%2d@", h8 / 100);
+        setOverlayTextPosition(off + 0x5B, 0x102);
+        printZeroFilledOverlayQuadText("%2d", h8 % 100);
+        setOverlayTextPosition(off + 0x46, 0x10D);
+        printOverlayQuadText("%2d@", h6 / 100);
+        setOverlayTextPosition(off + 0x5B, 0x10D);
+        printZeroFilledOverlayQuadText("%2d", h6 % 100);
+        setOverlayTextPosition(off + 0x46, 0x118);
+        printOverlayQuadText("%2d@", hA / 100);
+        setOverlayTextPosition(off + 0x5B, 0x118);
+        printZeroFilledOverlayQuadText("%2d", hA % 100);
+        setOverlayTextPosition(off + 0x46, 0x123);
+        printOverlayQuadText("%5d\n", wC);
+        setOverlayTextPosition(off + 0x3C, 0x12E);
+        printOverlayQuadText("%5d\n", h10);
     }
     r = getDrawSelectionByte(1);
     setDrawSelectionByte(6, a->f13);
@@ -1485,14 +1485,14 @@ void drawStatPanelLines(void)
     if (i <= 0) i = 1;
     if (i >= 0x25) i = 0x24;
     selectOverlayFont(7);
-    func_800F33D0(0, 0x80, 0);
-    func_800F33A8(0xC, 0x40);
+    setOverlayTextColor(0, 0x80, 0);
+    setOverlayTextPosition(0xC, 0x40);
     drawOverlayString(D_800CD66C);
-    func_800F33A8(0xC, 0x60);
+    setOverlayTextPosition(0xC, 0x60);
     drawOverlayString(statPanelLines[i][0]);
-    func_800F33A8(0xC, 0x70);
+    setOverlayTextPosition(0xC, 0x70);
     drawOverlayString(statPanelLines[i][1]);
-    func_800F33A8(0xC, 0x90);
+    setOverlayTextPosition(0xC, 0x90);
     drawOverlayString(statPanelLines[i][2]);
 }
 
@@ -2216,19 +2216,19 @@ int func_800FBD74(void)
     ClearOTagR((unsigned long *)OVL2_GS->f8, 0x10);
     setaddr(OVL2_GS->f8, getaddr(OVL2_CX->f8)), setaddr(OVL2_CX->f8, OVL2_GS->f8 + 0x3C);
     OVL2_GS->f274 = OVL2_GS->packetBuffers[OVL2_CX->f4];
-    func_800F3DB4((u_long *)OVL2_GS->f8);
+    beginOverlayTextFrame((u_long *)OVL2_GS->f8);
     selectOverlayFont(7);
     setOverlayTextBlend(-1);
-    func_800F34C8(1, 1, 1);
-    func_800F34B0(1);
-    func_800F33D0(0x18, 0xB8, 0xD0);
+    configureOverlayTextTween(1, 1, 1);
+    setOverlayTextTweenTime(1);
+    setOverlayTextColor(0x18, 0xB8, 0xD0);
     if (OVL2_CX->f957 == 1) {
-        func_800F33A8(0xCA, 0x9B);
-        func_800F4AE0("CONNECTION LOST");
+        setOverlayTextPosition(0xCA, 0x9B);
+        printOverlayQuadText("CONNECTION LOST");
     }
     if (OVL2_CX->f96C & 1) {
-        func_800F33A8(0xE9, 0x91);
-        func_800F4AE0(D_800CD688);
+        setOverlayTextPosition(0xE9, 0x91);
+        printOverlayQuadText(D_800CD688);
     }
     if (OVL2_CX->f12C & 0x10) {
         if ((OVL2_CX->f128 & 0x2F) == 0)

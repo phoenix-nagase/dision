@@ -31,7 +31,7 @@ extern Ovl2GLine3 panelLines0[], panelLines1[], panelLines2[], panelLines3[];
 extern Ovl2TexRect panelLabelRects[];
 extern Ovl2TexRect panelOptionRects[];
 int getDrawSlotOffset(int a, int b, unsigned short *out);
-extern void func_800F3EF4(int);
+extern void setOverlayTextOrderingTable(int);
 void setDrawSlotOffset(int a0, int a1, short a2, short a3);
 extern unsigned char panelLineCounts[];
 extern LINE_F3 *func_800F6FB0(Ovl2LineSrc3 *s, LINE_F3 *p, u_long *ot);
@@ -41,7 +41,7 @@ typedef struct { int p0, p1, p2, p3; u8 r, g, b, abe, f14; } Ovl2GLine4Src;
 extern Ovl2GLine4 panelExtraLines[];
 extern void func_8002BD28(int);
 extern void func_8002BD5C(void);
-extern void func_800F4B40(char *fmt, ...);
+extern void printZeroFilledOverlayQuadText(char *fmt, ...);
 extern const char *recordMissionNames[61];
 extern const char *recordGroupNames[6];
 /* D_80112DC4 as func_800E1B48 reads it: the ordering table, the selected slot, an origin record and four pointer slots (position, angle, speed). */
@@ -429,13 +429,13 @@ void func_800D31A8(void) {
 void func_800D31B0(void)
 {
     selectOverlayFont(6);
-    func_800F33D0(0x80, 0x80, 0x80);
+    setOverlayTextColor(0x80, 0x80, 0x80);
 }
 
 void func_800D31E0(void)
 {
     selectOverlayFont(6);
-    func_800F33D0(0x80, 0x80, 0x80);
+    setOverlayTextColor(0x80, 0x80, 0x80);
 }
 
 void func_800D3210(void)
@@ -444,7 +444,7 @@ void func_800D3210(void)
 
     selectOverlayFont(6);
     x = 0x80;
-    func_800F33D0(x, x, x);
+    setOverlayTextColor(x, x, x);
 }
 
 void func_800D3240(void)
@@ -594,9 +594,9 @@ void func_800D3FA0(void)
     ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0xEE, &panelLabelRects[func_800D32FC(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
     ((Ovl2Dd *)D_80112DDC)->f8 = func_800D1588(0xFC, 0x10C, &panelLabelRects[func_800D32FC(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
     if (getMenuRampState(6) == 2) {
-        func_800F3EF4(D_80112DC4[2]);
+        setOverlayTextOrderingTable(D_80112DC4[2]);
     }
-    func_800F3EF4(-1);
+    setOverlayTextOrderingTable(-1);
 }
 
 void func_800D4394(void)
@@ -3222,9 +3222,9 @@ void stepResultsList(void)
     code = selectMenuStageGroup(D_80112DBC->f0[D_80112DBC->f3F]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
-    func_800F33D0(0x80, 0x80, 0x80);
-    func_800F33A8(0x1D, 0x41);
-    func_800F4AE0((((Unk800BCE60 *)D_800BCE60)->playerName));
+    setOverlayTextColor(0x80, 0x80, 0x80);
+    setOverlayTextPosition(0x1D, 0x41);
+    printOverlayQuadText((((Unk800BCE60 *)D_800BCE60)->playerName));
     setOverlayTextBlend(-1);
     selectOverlayFont(8);
     k = D_80112DBC->f0[D_80112DBC->f3F];
@@ -3241,33 +3241,33 @@ void stepResultsList(void)
     if (t > 107999999) {
         t = 107999999;
     }
-    func_800F33A8(0xEA, 0x98);
-    func_800F4B40("%2d:%2d;%2d", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
+    setOverlayTextPosition(0xEA, 0x98);
+    printZeroFilledOverlayQuadText("%2d:%2d;%2d", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
     selectOverlayFont(3);
     setOverlayTextBlend(2);
-    func_800F33A8(0xB4, 0x6E);
-    func_800F4AE0("%d\n", r->f6D4);
-    func_800F33A8(0xB4, 0x80);
-    func_800F4AE0("%d\n", r->f6D8);
-    func_800F33A8(0xB4, 0x93);
-    func_800F4AE0("%d/%d\n", D_80112DBC->f3D, 0x14);
-    func_800F33A8(0xB4, 0xA7);
-    func_800F4AE0("%d/%d\n", D_80112DBC->f3E, 0xD);
-    func_800F33A8(0x91, 0xD7);
-    func_800F4AE0(recordMissionNames[D_80112DBC->f0[D_80112DBC->f3F]]);
-    func_800F33A8(0x5E, 0xFD);
-    func_800F4AE0(recordGroupNames[code]);
+    setOverlayTextPosition(0xB4, 0x6E);
+    printOverlayQuadText("%d\n", r->f6D4);
+    setOverlayTextPosition(0xB4, 0x80);
+    printOverlayQuadText("%d\n", r->f6D8);
+    setOverlayTextPosition(0xB4, 0x93);
+    printOverlayQuadText("%d/%d\n", D_80112DBC->f3D, 0x14);
+    setOverlayTextPosition(0xB4, 0xA7);
+    printOverlayQuadText("%d/%d\n", D_80112DBC->f3E, 0xD);
+    setOverlayTextPosition(0x91, 0xD7);
+    printOverlayQuadText(recordMissionNames[D_80112DBC->f0[D_80112DBC->f3F]]);
+    setOverlayTextPosition(0x5E, 0xFD);
+    printOverlayQuadText(recordGroupNames[code]);
     setOverlayTextBlend(1);
-    func_800F33A8(0xFD, 0xFB);
+    setOverlayTextPosition(0xFD, 0xFB);
     t = r->lastFrames[D_80112DBC->f0[D_80112DBC->f3F]];
-    func_800F4B40("%2d:%2d.%2d\n", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
-    func_800F33A8(0xAF, 0x11A);
-    func_800F4AE0("%d\n", r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
-    func_800F33A8(0xAF, 0x12F);
-    func_800F4AE0("%d\n", r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
+    printZeroFilledOverlayQuadText("%2d:%2d.%2d\n", t / 1800, t / 30 - t / 1800 * 60, t % 30 * 100 / 30);
+    setOverlayTextPosition(0xAF, 0x11A);
+    printOverlayQuadText("%d\n", r->f4F0[D_80112DBC->f0[D_80112DBC->f3F]]);
+    setOverlayTextPosition(0xAF, 0x12F);
+    printOverlayQuadText("%d\n", r->f5E0[D_80112DBC->f0[D_80112DBC->f3F]]);
     selectOverlayFont(8);
     setOverlayTextBlend(2);
-    func_800F33A8(0x91, 0x167);
+    setOverlayTextPosition(0x91, 0x167);
     t = r->f6D0;
     if (t < 0) {
         t = 0;
@@ -3275,7 +3275,7 @@ void stepResultsList(void)
     if (t > 107999999) {
         t = 107999999;
     }
-    func_800F4B40("%3d:%2d:%2d", t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
+    printZeroFilledOverlayQuadText("%3d:%2d:%2d", t / 108000, t / 1800 - t / 108000 * 60, t / 30 - t / 1800 * 60);
     OVL2_F5C[0x32] = r->lastRank[D_80112DBC->f0[D_80112DBC->f3F]];
     OVL2_F5C[0x33] = ((Unk800BCE60 *)D_800BCE60)->difficulty;
     OVL2_F5C[0x35] = r->f1;
@@ -3666,19 +3666,19 @@ void stepAudioMeter(void)
     t = func_8002B59C();
     selectOverlayFont(3);
     setOverlayTextBlend(2);
-    func_800F33D0(0x80, 0x80, 0x80);
-    func_800F33A8(0x66, 0x90);
-    func_800F4B40("%2d", OVL2_SND->f8);
-    func_800F33A8(0x7C, 0x90);
-    func_800F4AE0(soundTrackNames[OVL2_SND->f8]);
+    setOverlayTextColor(0x80, 0x80, 0x80);
+    setOverlayTextPosition(0x66, 0x90);
+    printZeroFilledOverlayQuadText("%2d", OVL2_SND->f8);
+    setOverlayTextPosition(0x7C, 0x90);
+    printOverlayQuadText(soundTrackNames[OVL2_SND->f8]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
-    func_800F33A8(200, 0x18A);
+    setOverlayTextPosition(200, 0x18A);
     if (func_8002B588() & 0x40000000) {
         if (CX20_DD1D0 % 60 / 30)
-            func_800F4B40("%2d:%2d.%2d", t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
+            printZeroFilledOverlayQuadText("%2d:%2d.%2d", t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
     } else {
-        func_800F4B40("%2d:%2d.%2d", t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
+        printZeroFilledOverlayQuadText("%2d:%2d.%2d", t / 3600, t / 60 - t / 3600 * 60, t % 60 * 100 / 60);
     }
     if (!(func_8002B588() & 0x2000000) || (func_8002B588() & 0x40000000))
         OVL2_MT->frame++;
@@ -5361,33 +5361,33 @@ void func_800E1F94(int a, int b)
 
     selectOverlayFont(4);
     setOverlayTextBlend(2);
-    func_800F34C8(1, 10, 20);
-    func_800F34B0(getMenuRampValue(15));
-    func_800F33D0(0x80, 0x80, 0x80);
+    configureOverlayTextTween(1, 10, 20);
+    setOverlayTextTweenTime(getMenuRampValue(15));
+    setOverlayTextColor(0x80, 0x80, 0x80);
     selectOverlayFont(3);
     s1 = b;
     if (func_800E42AC(a & 0xFF, s1)) {
-        func_800F33A8(0x60, 0x11C);
-        func_800F4AE0(saveMissionLabel(s1));
-        func_800F33A8(0x60, 0x135);
-        func_800F4AE0(D_800CC914);
-        func_800F33A8(0x8E, 0x135);
-        func_800F4AE0(saveDifficultyLabel(s1));
-        func_800F33A8(0x60, 0x145);
-        func_800F4AE0(D_800CC91C);
-        func_800F33A8(0x8E, 0x145);
-        func_800F4AE0(func_800E43B4(s1));
-        func_800F33A8(0x60, 0x155);
-        func_800F4AE0(D_800CC924);
-        func_800F33A8(0x8E, 0x155);
-        func_800F4AE0(saveFactionLabel(s1));
-        func_800F33A8(0x60, 0x165);
-        func_800F4AE0(D_800CC92C);
-        func_800F33A8(0x8E, 0x165);
-        func_800F4AE0(shortDifficultyLabel(s1));
+        setOverlayTextPosition(0x60, 0x11C);
+        printOverlayQuadText(saveMissionLabel(s1));
+        setOverlayTextPosition(0x60, 0x135);
+        printOverlayQuadText(D_800CC914);
+        setOverlayTextPosition(0x8E, 0x135);
+        printOverlayQuadText(saveDifficultyLabel(s1));
+        setOverlayTextPosition(0x60, 0x145);
+        printOverlayQuadText(D_800CC91C);
+        setOverlayTextPosition(0x8E, 0x145);
+        printOverlayQuadText(func_800E43B4(s1));
+        setOverlayTextPosition(0x60, 0x155);
+        printOverlayQuadText(D_800CC924);
+        setOverlayTextPosition(0x8E, 0x155);
+        printOverlayQuadText(saveFactionLabel(s1));
+        setOverlayTextPosition(0x60, 0x165);
+        printOverlayQuadText(D_800CC92C);
+        setOverlayTextPosition(0x8E, 0x165);
+        printOverlayQuadText(shortDifficultyLabel(s1));
     } else {
-        func_800F33A8(0x8C, 0x141);
-        func_800F4AE0(D_800CC934);
+        setOverlayTextPosition(0x8C, 0x141);
+        printOverlayQuadText(D_800CC934);
     }
 }
 
@@ -7225,13 +7225,12 @@ void drawOverlayScene(void)
     addPrim((u_long *)after->f10 + 0xFFF, q);
 }
 
-extern void (**D_8010B1E8[])(void);
 
 void func_800E6954(void)
 {
     Ovl2Gs *g = OVL2_GS;
 
-    D_8010B1E8[g->f84][g->f86]();
+    ((MenuAction const *)menuViewerBanks[g->f84])[g->f86]();
 }
 
 int func_800E69A8(int a)
@@ -7269,43 +7268,43 @@ void func_800E6A6C(int a, int b)
     }
     selectOverlayFont(4);
     setOverlayTextBlend(2);
-    func_800F34C8(1, 10, 20);
-    func_800F34B0(getMenuRampValue(15));
+    configureOverlayTextTween(1, 10, 20);
+    setOverlayTextTweenTime(getMenuRampValue(15));
     if (b == 0) {
-        func_800F33A8(0x51, 0xD6);
+        setOverlayTextPosition(0x51, 0xD6);
     } else if (b == one) {
-        func_800F33A8(0x38, 0xD6);
+        setOverlayTextPosition(0x38, 0xD6);
     }
     if (mask & 1) {
-        func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0(saveSlotName(1));
+        setOverlayTextColor(0x80, 0x80, 0x80);
+        printOverlayQuadText(saveSlotName(1));
     } else {
-        func_800F33D0(0x40, 0x40, 0x40);
-        func_800F4AE0(D_800CCE40);
+        setOverlayTextColor(0x40, 0x40, 0x40);
+        printOverlayQuadText(D_800CCE40);
     }
     if (b == 0) {
-        func_800F33A8(0x51, 0x10B);
+        setOverlayTextPosition(0x51, 0x10B);
     } else if (b == 1) {
-        func_800F33A8(0x38, 0x10B);
+        setOverlayTextPosition(0x38, 0x10B);
     }
     if ((mask >> 1) & 1) {
-        func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0(saveSlotName(2));
+        setOverlayTextColor(0x80, 0x80, 0x80);
+        printOverlayQuadText(saveSlotName(2));
     } else {
-        func_800F33D0(0x40, 0x40, 0x40);
-        func_800F4AE0(D_800CCE40);
+        setOverlayTextColor(0x40, 0x40, 0x40);
+        printOverlayQuadText(D_800CCE40);
     }
     if (b == 0) {
-        func_800F33A8(0x51, 0x140);
+        setOverlayTextPosition(0x51, 0x140);
     } else if (b == 1) {
-        func_800F33A8(0x38, 0x140);
+        setOverlayTextPosition(0x38, 0x140);
     }
     if ((mask >> 2) & 1) {
-        func_800F33D0(0x80, 0x80, 0x80);
-        func_800F4AE0(saveSlotName(3));
+        setOverlayTextColor(0x80, 0x80, 0x80);
+        printOverlayQuadText(saveSlotName(3));
     } else {
-        func_800F33D0(0x40, 0x40, 0x40);
-        func_800F4AE0(D_800CCE40);
+        setOverlayTextColor(0x40, 0x40, 0x40);
+        printOverlayQuadText(D_800CCE40);
     }
 }
 
@@ -7329,33 +7328,33 @@ void func_800E6C4C(u8 a, u8 b, int c)
     mask = func_800E458C();
     selectOverlayFont(4);
     setOverlayTextBlend(2);
-    func_800F34C8(1, 10, 20);
-    func_800F34B0(getMenuRampValue(15));
-    func_800F33D0(0x80, 0x80, 0x80);
+    configureOverlayTextTween(1, 10, 20);
+    setOverlayTextTweenTime(getMenuRampValue(15));
+    setOverlayTextColor(0x80, 0x80, 0x80);
     selectOverlayFont(3);
     one = 1;
     if (c != one && (mask & (one << a))) {
-        func_800F33A8(0x5E, 0x126);
-        func_800F4AE0(saveMissionLabel(a));
-        func_800F33A8(0x5E, 0x13D);
-        func_800F4AE0(D_800CCE50);
-        func_800F33A8(0x8C, 0x13D);
-        func_800F4AE0(saveDifficultyLabel(a));
-        func_800F33A8(0x5E, 0x14E);
-        func_800F4AE0(D_800CCE58);
-        func_800F33A8(0x8C, 0x14E);
-        func_800F4AE0(func_800E43B4(a));
-        func_800F33A8(0x5E, 0x160);
-        func_800F4AE0(D_800CCE60);
-        func_800F33A8(0x8C, 0x161);
-        func_800F4AE0(saveFactionLabel(a));
-        func_800F33A8(0x5E, 0x171);
-        func_800F4AE0(D_800CCE68);
-        func_800F33A8(0x8C, 0x171);
-        func_800F4AE0(shortDifficultyLabel(b));
+        setOverlayTextPosition(0x5E, 0x126);
+        printOverlayQuadText(saveMissionLabel(a));
+        setOverlayTextPosition(0x5E, 0x13D);
+        printOverlayQuadText(D_800CCE50);
+        setOverlayTextPosition(0x8C, 0x13D);
+        printOverlayQuadText(saveDifficultyLabel(a));
+        setOverlayTextPosition(0x5E, 0x14E);
+        printOverlayQuadText(D_800CCE58);
+        setOverlayTextPosition(0x8C, 0x14E);
+        printOverlayQuadText(func_800E43B4(a));
+        setOverlayTextPosition(0x5E, 0x160);
+        printOverlayQuadText(D_800CCE60);
+        setOverlayTextPosition(0x8C, 0x161);
+        printOverlayQuadText(saveFactionLabel(a));
+        setOverlayTextPosition(0x5E, 0x171);
+        printOverlayQuadText(D_800CCE68);
+        setOverlayTextPosition(0x8C, 0x171);
+        printOverlayQuadText(shortDifficultyLabel(b));
     } else {
-        func_800F33A8(0x8C, 0x14B);
-        func_800F4AE0(D_800CCE48);
+        setOverlayTextPosition(0x8C, 0x14B);
+        printOverlayQuadText(D_800CCE48);
     }
 }
 
@@ -8829,8 +8828,8 @@ void func_800EB388(void)
 
 void func_800EB42C(void)
 {
-    func_800F33A8(0x4A, 0xD6);
-    func_800F4AE0(saveSlotName(0));
+    setOverlayTextPosition(0x4A, 0xD6);
+    printOverlayQuadText(saveSlotName(0));
 
     if (((unsigned char *)D_80112DF8)[7] >= 0x79 ||
         *(int *)((char *)D_800BCE60 + 0x12C) != 0) {

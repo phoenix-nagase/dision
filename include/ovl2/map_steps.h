@@ -13,6 +13,13 @@ typedef struct {
     MapStep *exit;
 } MapPhases;
 
+typedef struct {
+    int (*init)(void);
+    MapStep frame;
+} MapScreenSteps;
+
+extern MapStep mapIntroSteps[2];
+extern MapScreenSteps mapScreenSteps;
 extern MapPhases mapPhaseSteps;
 
 #endif

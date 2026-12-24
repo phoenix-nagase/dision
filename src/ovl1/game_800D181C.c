@@ -69,9 +69,9 @@ void func_800D1A5C(void)
 {
     unsigned short *p;
 
-    func_800DA838(2, 1, 0, 0x3C);
-    func_800DA838(4, 1, 0, 0x3C);
-    func_800DA838(9, 1, 0, 0x3C);
+    setMenuTransition(2, 1, 0, 0x3C);
+    setMenuTransition(4, 1, 0, 0x3C);
+    setMenuTransition(9, 1, 0, 0x3C);
     p = (unsigned short *)((char *)D_800DD9D0 + 0x4E);
     *p = *p + 1;
     setMenuScriptCondition(1, 7);
@@ -102,14 +102,14 @@ void func_800D1B2C(void)
     a = getCardPortStatus(0);
     b = getCardPortStatus(1);
     if ((a == 2 || a == 6) && (b == 2 || b == 6)) {
-        func_800DA77C(8);
+        resetMenuSlot(8);
         setMenuPageMask(0x13E);
-        func_800DA838(4, 1, 0, 0x3C);
+        setMenuTransition(4, 1, 0, 0x3C);
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 2);
         setMenuScriptCondition(6, 2);
         setMenuScriptCondition(7, 2);
-        func_800DA49C(3);
+        pushMenuHistoryCode(3);
         D_800DD9D0->fD0 = 1;
         setMenuScriptCondition(4, 5);
     } else {
@@ -152,12 +152,12 @@ void func_800D1CF0(void)
     a = getCardPortStatus(0);
     b = getCardPortStatus(1);
     *(u16 *)&D_800DD9D0->pageStep += 1;
-    func_800DA77C(8);
+    resetMenuSlot(8);
     setMenuPageMask(0x13E);
-    func_800DA838(4, 1, 0, 0x3C);
+    setMenuTransition(4, 1, 0, 0x3C);
     setMenuScriptCondition(1, 3);
     setMenuScriptCondition(4, 2);
-    func_800DA49C(4);
+    pushMenuHistoryCode(4);
     D_800DD9D0->fD1 = 0;
     if (a == 5) {
         if (b != 5) {
@@ -181,8 +181,8 @@ void func_800D1DCC(void) {
         s32 one = 1;
         D_800DD9D0->page = one;
         D_800DD9D0->pageStep = 0;
-        func_800DA838(2, 1, 0, 0x14);
-        func_800DA838(1, 3, -1, -1);
+        setMenuTransition(2, 1, 0, 0x14);
+        setMenuTransition(1, 3, -1, -1);
         D_800DD9D0->fD1 = 1;
         return;
     }
@@ -238,7 +238,7 @@ void func_800D202C(void)
         p = D_800DD9D0;
         p->pageStep = p->pageStep + 1;
         setMenuScriptCondition(1, 4);
-        func_800DA49C(6);
+        pushMenuHistoryCode(6);
         D_800DD9D0->fD0 = r;
     } else {
         D_800DD9D0->page = 4;
@@ -268,7 +268,7 @@ void func_800D2154(void)
     {
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
         setMenuScriptCondition(1, 5);
-        func_800DA49C(7);
+        pushMenuHistoryCode(7);
         D_800DD9D0->fD0 = 1;
     }
     else
@@ -300,7 +300,7 @@ void func_800D2268(void)
     if (getCardPortStatus(D_800DD9D0->cardPort) == 4) {
         D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
         setMenuScriptCondition(1, 6);
-        func_800DA49C(8);
+        pushMenuHistoryCode(8);
         D_800DD9D0->fD0 = 1;
     } else {
         D_800DD9D0->page = 6;
@@ -342,12 +342,12 @@ void func_800D23CC(void)
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 2;
         setMenuScriptCondition(1, 14);
-        func_800DA49C(6);
+        pushMenuHistoryCode(6);
     }
     if (r == 2) {
         *(u16 *)&D_800DD9D0->pageStep += 2;
         setMenuScriptCondition(1, 8);
-        func_800DA49C(6);
+        pushMenuHistoryCode(6);
     }
     if (r == 1) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
@@ -363,13 +363,13 @@ void func_800D248C(void)
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 14);
-        func_800DA49C(6);
+        pushMenuHistoryCode(6);
         D_800DD9D0->fD0 = 1;
     }
     if (r == 2) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 8);
-        func_800DA49C(6);
+        pushMenuHistoryCode(6);
         D_800DD9D0->fD0 = 1;
     }
     if (r == 1) {
@@ -406,17 +406,17 @@ void func_800D2600(void)
     p->fD3 = 0;
     p->pageStep = p->pageStep + 1;
     setMenuPageMask(0xBE);
-    func_800DA838(1, 1, 0, 0x14);
-    func_800DA838(2, 3, -1, -1);
-    func_800DA838(4, 3, -1, -1);
-    func_800DA838(9, 3, -1, -1);
-    func_800DA838(1, 1, 0, 0x3C);
-    func_800DA838(5, 1, 0, 0x3C);
-    func_800DA838(0xA, 1, 0, 0x3C);
+    setMenuTransition(1, 1, 0, 0x14);
+    setMenuTransition(2, 3, -1, -1);
+    setMenuTransition(4, 3, -1, -1);
+    setMenuTransition(9, 3, -1, -1);
+    setMenuTransition(1, 1, 0, 0x3C);
+    setMenuTransition(5, 1, 0, 0x3C);
+    setMenuTransition(0xA, 1, 0, 0x3C);
     func_800DC028(1);
     setMenuScriptCondition(1, 9);
     setMenuScriptCondition(4, 3);
-    func_800DA49C(9);
+    pushMenuHistoryCode(9);
 }
 
 void updateAccountSelection(void)
@@ -477,8 +477,8 @@ void updateAccountSelection(void)
     } else if (f & 0x20) {
         D_800DD9D0->page = 2;
         D_800DD9D0->pageStep = 0;
-        func_800DA838(2, 1, 0, 0x14);
-        func_800DA838(1, 3, -1, -1);
+        setMenuTransition(2, 1, 0, 0x14);
+        setMenuTransition(1, 3, -1, -1);
         func_800DC028(0);
         playGameSample(0x3B);
     }
@@ -490,7 +490,7 @@ void func_800D2954(void)
 
     *p = *p + 1;
     setMenuScriptCondition(1, 12);
-    func_800DA49C(12);
+    pushMenuHistoryCode(12);
 }
 
 void func_800D2994(void)
@@ -510,20 +510,20 @@ void func_800D29FC(void)
     if (r == -1) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 14);
-        func_800DA49C(13);
+        pushMenuHistoryCode(13);
         D_800DD9D0->fD0 = 1;
         func_800DC028(0);
     }
     if (r == 2) {
         *(u16 *)&D_800DD9D0->pageStep += 1;
         setMenuScriptCondition(1, 8);
-        func_800DA49C(6);
+        pushMenuHistoryCode(6);
         D_800DD9D0->fD0 = 1;
     }
     if (r == 1) {
         D_800DD9D0->page = 9;
         D_800DD9D0->pageStep = 0;
-        func_800DA49C(10);
+        pushMenuHistoryCode(10);
         func_800DC028(0);
     }
 }
@@ -564,7 +564,7 @@ void func_800D2C84(u8 a0, u8 a1)
     func_800D7D08(4);
     func_800D7C88(2);
     func_800D7CE4(1, 10, 20);
-    func_800D7CD4(func_800DA8BC(15));
+    func_800D7CD4(getMenuTransitionTick(15));
     func_800D7C60(0x80, 0x80, 0x80);
     func_800D7C40(0x40, 0x32);
     func_800D8AA0(func_800D5970(0));
@@ -606,9 +606,9 @@ void func_800D2E74(void)
     s32 i;
 
     setMenuPageMask(0x21E);
-    func_800DA77C(9);
-    func_800DA838(1, 1, 0, 0x14);
-    func_800DA838(0xF, 1, 0, 0x14);
+    resetMenuSlot(9);
+    setMenuTransition(1, 1, 0, 0x14);
+    setMenuTransition(0xF, 1, 0, 0x14);
     setMenuScriptCondition(1, 0xA);
     D_800DD9D0->pageStep++;
     D_800DD9D0->fD3 = 1;
@@ -647,7 +647,7 @@ void func_800D2FB8(void)
     s32 r;
     s32 i;
 
-    state = func_800DA898(1);
+    state = getMenuTransitionPhase(1);
     mask = func_800D5CA0();
     r = getCardPortStatus(D_800DD9D0->cardPort);
     if (r == 2 || r == 6) {
@@ -733,12 +733,12 @@ void func_800D2FB8(void)
     if ((D_800BCE60->input.fC & 0x30) == 0x10 || state == 0) {
         if ((D_800DD9D0->f5F >= 6 && D_800DD9D0->f5F < 8) || ((mask >> D_800DD9D0->f5F) & 1)) {
             if (state != 0 && state != 3) {
-                func_800DA838(1, 3, -1, -1);
+                setMenuTransition(1, 3, -1, -1);
                 D_800DD9D0->f60 = 1;
                 playGameSample(0x59);
             } else if (D_800DD9D0->f60 == 1) {
                 if (D_800DD9D0->f5F < 6) {
-                    func_800DA838(1, 0, 0, 0);
+                    setMenuTransition(1, 0, 0, 0);
                     func_800D4DF4(D_800DD9D0->f5F);
                     D_800DD9D0->page = 0xB;
                     D_800DD9D0->pageStep = 0;
@@ -762,11 +762,11 @@ void func_800D2FB8(void)
     }
     if ((D_800BCE60->input.fC & 0x20) || state == 0) {
         if (state != 0 && state != 3) {
-            func_800DA838(1, 3, -1, -1);
+            setMenuTransition(1, 3, -1, -1);
             D_800DD9D0->f60 = 2;
             playGameSample(0x3B);
         } else if (D_800DD9D0->f60 == 2) {
-            func_800DA838(1, 0, 0, 0);
+            setMenuTransition(1, 0, 0, 0);
             D_800DD9D0->page = 7;
             D_800DD9D0->pageStep = 0;
             func_800DBF6C(0x40, 0x1E, 0, 0);
@@ -783,11 +783,11 @@ void func_800D34FC(void)
     *(unsigned short *)((char *)D_800DD9D0 + 0x4E) = v;
 
     setMenuPageMask(0x43E);
-    func_800DA838(0xF, 1, 0, 0x3C);
+    setMenuTransition(0xF, 1, 0, 0x3C);
     setMenuScriptCondition(1, 0xB);
     setMenuScriptCondition(4, 6);
     func_800DBF6C(0x40, 0x32, 1, 0);
-    func_800DA49C(0xB);
+    pushMenuHistoryCode(0xB);
     setMenuScriptCondition(4, 6);
 }
 
@@ -962,7 +962,7 @@ void func_800D3840(void)
             setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
         }
         func_8002B428();
-        func_800DA49C(0x25);
+        pushMenuHistoryCode(0x25);
         D_800DD9D0->pageStep++;
         return;
     }
@@ -974,7 +974,7 @@ void func_800D3840(void)
         }
         setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
         func_8002B428();
-        func_800DA49C(0x25);
+        pushMenuHistoryCode(0x25);
         D_800DD9D0->pageStep++;
     }
     if (r == 2) {
@@ -985,7 +985,7 @@ void func_800D3840(void)
         }
         setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
         func_8002B428();
-        func_800DA49C(0x25);
+        pushMenuHistoryCode(0x25);
         D_800DD9D0->pageStep++;
     }
 }
@@ -1004,7 +1004,7 @@ void func_800D3A24(void)
 void func_800D3A8C(void) {
     if (func_8002B528() == 1) {
         setMenuScriptCondition(1, 0x49);
-        func_800DA49C(0x26);
+        pushMenuHistoryCode(0x26);
         {
             Unk800DD9D0 *a = D_800DD9D0;
             unsigned short t = a->pageStep;
@@ -1023,7 +1023,7 @@ void func_800D3AE8(void) {
     *(short *)(p + 0x4E) = 0;
     *(char *)(p + 0xD3) = 0;
     func_800DBF6C(0x6F, 0x94, 0, 0);
-    func_800DA49C(3);
+    pushMenuHistoryCode(3);
 }
 
 void func_800D3B3C(void)

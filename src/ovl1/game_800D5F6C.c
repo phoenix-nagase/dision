@@ -1413,7 +1413,7 @@ POLY_FT4 *func_800D9A08(s16 x, s16 y, s32 angle, POLY_FT4 *p)
     Quad800D9A08 q;
     u_long *ot;
 
-    ot = func_800DA6FC();
+    ot = getMenuOrderingTable();
     q.u = 0x2E3;
     q.v = 0x94;
     q.w = 7;
@@ -1590,7 +1590,7 @@ void func_800DA484(int arg0)
     } while (i >= 0);
 }
 
-void func_800DA49C(int c)
+void pushMenuHistoryCode(int c)
 {
     unsigned char *p = D_800DDA68;
     int i = 7;
@@ -1604,17 +1604,17 @@ void func_800DA49C(int c)
     func_800DA484(c);
 }
 
-int func_800DA4DC(void)
+int getMenuDiscCheckResult(void)
 {
     return *(s32 *)D_800DD910;
 }
 
-void func_800DA4F4(s32 arg0)
+void setMenuDiscCheckStage(s32 arg0)
 {
     D_800DD910->f8 = arg0;
 }
 
-int func_800DA504(void)
+int resetMenuDiscCheck(void)
 {
     int *p = (int *)D_800DD910;
 
@@ -1623,7 +1623,7 @@ int func_800DA504(void)
     return 1;
 }
 
-s32 func_800DA520(void)
+s32 checkMenuStageDisc(void)
 {
     s32 r = func_8002B504();
     s32 c;
@@ -1676,12 +1676,12 @@ s32 func_800DA520(void)
     return 0;
 }
 
-int func_800DA694(void)
+int waitForMenuDiscPhaseThree(void)
 {
     return (func_8002B528() ^ 3) == 0;
 }
 
-int func_800DA6B8(void)
+int resumeMenuDiscCheck(void)
 {
     int a;
 
@@ -1693,7 +1693,7 @@ int func_800DA6B8(void)
     return 4;
 }
 
-u_long *func_800DA6FC(void)
+u_long *getMenuOrderingTable(void)
 {
     return D_800DD9DC->f10;
 }
@@ -1710,7 +1710,7 @@ void setMenuSlot(int id, s16 a, s16 x, s16 y, s16 z)
     }
 }
 
-void func_800DA77C(int a0)
+void resetMenuSlot(int a0)
 {
     setMenuSlot(a0, 1, 0, 0, 0);
 }
@@ -1724,7 +1724,7 @@ void reverseMenuSlot(int id)
     setMenuSlot(id, 2, p->f4, p->f6, (short)-p->f8);
 }
 
-s16 func_800DA800(int idx)
+s16 getMenuSlotMode(int idx)
 {
     Unk800DD9DC *d = D_800DD9DC;
     return d->f20[idx].fA;
@@ -1734,7 +1734,7 @@ void setMenuPageMask(s32 arg0) {
     D_800DD9DC->f1C = arg0;
 }
 
-void func_800DA838(s32 idx, s32 a1, s32 a2, s32 a3)
+void setMenuTransition(s32 idx, s32 a1, s32 a2, s32 a3)
 {
     if ((u32)idx < 0x10) {
         D_800DD9DC->f48[idx] = a1;
@@ -1747,17 +1747,17 @@ void func_800DA838(s32 idx, s32 a1, s32 a2, s32 a3)
     }
 }
 
-s32 func_800DA898(int idx)
+s32 getMenuTransitionPhase(int idx)
 {
     return D_800DD9DC->f48[idx];
 }
 
-int func_800DA8BC(int i)
+int getMenuTransitionTick(int i)
 {
     return D_800DD9DC->f40[i];
 }
 
-void func_800DA8E0(void)
+void stepMenuTransitions(void)
 {
     int i;
 
@@ -1785,12 +1785,12 @@ void setMenuScriptCondition(s32 index, s32 value)
     }
 }
 
-int func_800DA9D4(void)
+int allowMenuDraw(void)
 {
     return 1;
 }
 
-s32 func_800DA9DC(void)
+s32 expandMenuRectInTwoStages(void)
 {
     RECT r; /* x, y and w are three points of a range; h is never read */
     s32 t;
@@ -1826,12 +1826,12 @@ s32 func_800DA9DC(void)
     return 1;
 }
 
-int func_800DAC98(void)
+int isMenuTransitionFullyOpen(void)
 {
     return D_800DD9DC->f48[D_800DD9DC->f2C->fC] == 2;
 }
 
-s32 func_800DACD0(void)
+s32 expandMenuRectHorizontally(void)
 {
     RECT r; /* x and y are the ends of a range; w is never read */
     s32 t;
@@ -1888,7 +1888,7 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return command;
 }
 
-void *func_800DB024(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuSprite(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
     UnkDB024 *r = command;
     SPRT *p;
@@ -1915,7 +1915,7 @@ void *func_800DB024(void *command, u_long *ot, Unk800DD9DC_20 *o)
     return command;
 }
 
-void *func_800DB254(void *command, u_long *ot, Unk800DD9DC_20 *o)
+void *appendMenuTexturePageMode(void *command, u_long *ot, Unk800DD9DC_20 *o)
 {
     DR_MODE *p = D_800DD9DC->f4;
     UnkDB254 *r;
@@ -2110,7 +2110,7 @@ void func_800DBD20(s16 x, s16 y, s32 arg2)
     func_800D7D08(4);
     func_800D7C88(2);
     func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(func_800DA8BC(0xF));
+    func_800D7CD4(getMenuTransitionTick(0xF));
     func_800D7C60(0x80, 0x80, 0x80);
     func_800D7C40(x, y);
     func_800D8AA0(func_800D5970(arg2));
@@ -2314,7 +2314,7 @@ done:
     func_800D7D08(4);
     func_800D7C88(2);
     func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(func_800DA8BC(3));
+    func_800D7CD4(getMenuTransitionTick(3));
     func_800D7C60(0x80, 0x80, 0x80);
     func_800D7C40(0x6A, 0x96);
     func_800D8AA0("New Account");
@@ -2339,7 +2339,7 @@ done:
         func_800D7C60(0x80, 0x80, 0x80);
     }
     func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(func_800DA8BC(4));
+    func_800D7CD4(getMenuTransitionTick(4));
     func_800D7C60(0x80, 0x80, 0x80);
 }
 
@@ -2354,7 +2354,7 @@ void drawKeyboardPage(void)
     func_800D7D08(3);
     func_800D7C88(2);
     func_800D7CE4(1, 0x1E, 0x28);
-    func_800D7CD4(func_800DA8BC(0xF));
+    func_800D7CD4(getMenuTransitionTick(0xF));
     func_800D7C60(0x80, 0x80, 0x80);
     for (i = 0; i < 50; i++) {
         func_800D7C40(key[i].x, key[i].y);
@@ -2436,7 +2436,7 @@ void func_800DC810(void)
     D_800DD9DC->f1C = 0;
     D_800DD9DC->f54 = 0;
     for (i = 0; i < 0x20; i++) {
-        func_800DA77C(i);
+        resetMenuSlot(i);
     }
 }
 
@@ -2453,7 +2453,7 @@ void func_800DCAA4(void)
     VSync((D_800DD9D8 = (RECT *)0x1F800000, 1));
     D_800DD9DC->f4 = D_800DD9DC->f8[D_800BCE60->f4];
     func_800DC7AC();
-    func_800DA8E0();
+    stepMenuTransitions();
 }
 
 Ovl1Handler menuGroup6Steps[] = {beginMenuExit, waitForMenuCardIdle};
