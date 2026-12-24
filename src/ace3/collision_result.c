@@ -2,4 +2,4 @@
 
 /* A successful intersection supplies the normal and surface together. */
 u16 *hitNormal;
-s32 D_800BD0C4;
+s32 hitSurface;

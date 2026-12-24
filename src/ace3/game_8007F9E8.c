@@ -2894,7 +2894,7 @@ void trySpawnZeroGravityParticle(VECTOR *a, VECTOR *b)
 
     baseY = a->vy;
     deltaY = b->vy;
-    threshold = ((baseY - D_800BCEB0->f4) >> 12) + (deltaY >> 10);
+    threshold = ((baseY - missionParameters->f4) >> 12) + (deltaY >> 10);
     if (threshold < 0)
         return;
     if (threshold < (rand() & 0xFFF))
@@ -2925,7 +2925,7 @@ void updateStageEffects(void)
 
     if (stageScene->flags & 2) {
         e = *sceneObjectSlots;
-        emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -D_800BCEB0->f4);
+        emitSpeedBasedSurfaceTrail(&e->position, (VECTOR *)&e->velocity, -missionParameters->f4);
         if ((*sceneObjectSlots)->f4E > 0)
             func_80084F6C(gameDisplayState->f38C, gameDisplayState->f38E);
     }
@@ -2990,7 +2990,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     if (v != 0) {
         s32 *e = &stageEffects->effectFlags;
 
-        drawStageFlare((struct Unk8008BA8C_e *)e, v, -D_800BCEB0->f4);
+        drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->f4);
         v = *(s32 *)((char *)stageScene->f244.f0 + 0x70);
         if (v != 0) {
             if (gameDisplayState->f38E == 0x19 && stageScene->activeCamera->f50 == 2) {
@@ -7745,7 +7745,7 @@ void drawTintedStageStreaks(void)
     r = sp->fC;
     y = -r >> 10;
     z = -sp->f10 >> 10;
-    r += D_800BCEB0->f4;
+    r += missionParameters->f4;
     n = r >> 14;
     if (n < 0) {
         n = 0;
@@ -7925,7 +7925,7 @@ void drawFallingStageStreaks(void)
         return;
     gte_dpcs_b();
     r = sp->fC;
-    z = r + D_800BCEB0->f4;
+    z = r + missionParameters->f4;
     if (n > 0x55)
         n = 0x55;
     if (z < 0) {

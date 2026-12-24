@@ -10,9 +10,9 @@ typedef struct {
     SPRT f0[0x20];
     POLY_FT4 f280[0x20];
     DR_TPAGE f780;
-} Unk800BCFE8;
+} MessagePacketBuffer;
 typedef struct {
-    Unk800BCFE8 *f0[2];
+    MessagePacketBuffer *f0[2];
     Unk800BCFEC_8 f8[0x20];
     s32 f108;
     s32 f10C;
@@ -20,7 +20,7 @@ typedef struct {
     s32 f114;
     s32 f118;
     s32 f11C;
-} Unk800BCFEC;
+} DisplayMessageState;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ObjectLinkDef) == 0x14, "object link stride");
@@ -32,8 +32,8 @@ _Static_assert(sizeof(ObjectGroupDef) == 0xC, "group record stride");
 _Static_assert(sizeof(GroupState) == 0xC, "group state stride");
 #endif
 
-static Unk800BCFE8 *D_800BCFE8;
-static Unk800BCFEC *D_800BCFEC;
+static MessagePacketBuffer *messagePacketBuffer;
+static DisplayMessageState *displayMessageState;
 ObjectController *objectControllers;
 u8 objectGroupCount;
 GroupState *objectGroupStates;
@@ -67,16 +67,16 @@ s32 updateObjectGroup(s32 arg0);
 void resetPlayerFlightAtPose(Unk80071770 *arg0);
 s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 requestObjectLeveling(s32 arg0);
-void func_8004CA28(void);
-void func_8004C86C(void);
-void func_8004CE9C(void);
-void func_8004C824(void);
+void buildAndStepMessageGlyphs(void);
+void submitDisplayMessagePrimitives(void);
+void clearDisplayMessage(void);
+void beginDisplayMessageFrame(void);
 s32 updatePrimaryGun(s32 arg0);
 s32 updatePrimaryLauncher(s32 arg0);
 void startObjectRemovalCountdown(s32 arg0);
 s32 messageGlyphIndex(u8 c);
-void func_8004E0FC(s32 arg0);
-void func_8004E124(s32 arg0);
+void enablePrimaryObjectModel(s32 arg0);
+void activatePrimaryObject(s32 arg0);
 s32 stepDirectLeveling(s32 arg0);
 s32 requestPitchForHeight(s32 arg0, VECTOR *arg1);
 s32 stepBankedHeading(s32 arg0, VECTOR *arg1);
@@ -465,12 +465,12 @@ s32 checkMissionBoundary(s32 arg0)
     s32 z2;
 
     x = e->position.vx;
-    if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || (z = e->position.vz) < D_800BCEB0->f18 || z > D_800BCEB0->f1C) {
+    if (x < missionParameters->f10 || x > missionParameters->f14 || (z = e->position.vz) < missionParameters->f18 || z > missionParameters->f1C) {
         return 2;
     }
     x += e->velocity.vx << 8;
     z2 = z + (e->velocity.vz << 8);
-    if (x < D_800BCEB0->f10 || x > D_800BCEB0->f14 || z2 < D_800BCEB0->f18 || z2 > D_800BCEB0->f1C) {
+    if (x < missionParameters->f10 || x > missionParameters->f14 || z2 < missionParameters->f18 || z2 > missionParameters->f1C) {
         return 1;
     }
     y = e->position.vy + (e->velocity.vy << 8);
@@ -729,7 +729,7 @@ s32 updatePrimaryLauncher(s32 i)
     if (p->f60)
         return 0;
     if (p->f5C.parts.timer > (delay >> 1) && p->f5C.parts.timer < params->f16)
-        D_800C6EA0.f2C |= 1;
+        objectViewState.f2C |= 1;
     if (p->f5C.parts.timer == (delay >> 2)) {
         if ((objectSlotFlags[i] & 0x800000) && (obj->flags & 0x80))
             requestPanelCue(6, 0, primaryObjectBindings[i].f10->f3);
@@ -951,7 +951,7 @@ s32 applyTerrainTileChanges(s32 arg0)
     Unk800BCEE0 *p = &D_800BCEE0[D_800BCF1C[arg0]];
 
     while (p->f0 != 0) {
-        func_8005E460(p->f2, p->f3, p->f6);
+        updateTerrainCellModel(p->f2, p->f3, p->f6);
         p++;
     }
     return 0;
@@ -965,7 +965,7 @@ s32 initMissionTerrainTiles(void)
     for (i = 0; i < 0x20; i++) {
         p = &D_800BCEE0[D_800BCF1C[i]];
         while (p->f0 != 0) {
-            func_8005E460(p->f2, p->f3, p->f4);
+            updateTerrainCellModel(p->f2, p->f3, p->f4);
             p++;
         }
     }
@@ -2564,72 +2564,72 @@ void initDisplayMessageBuffers(void)
     s32 i;
     s32 j;
 
-    D_800BCFEC = (Unk800BCFEC *)allocResidentBytes(sizeof(Unk800BCFEC));
+    displayMessageState = (DisplayMessageState *)allocResidentBytes(sizeof(DisplayMessageState));
     for (i = 0; i < 2; i++) {
-        D_800BCFE8 = (Unk800BCFE8 *)allocResidentBytes(sizeof(Unk800BCFE8));
-        D_800BCFEC->f0[i] = D_800BCFE8;
+        messagePacketBuffer = (MessagePacketBuffer *)allocResidentBytes(sizeof(MessagePacketBuffer));
+        displayMessageState->f0[i] = messagePacketBuffer;
         for (j = 0; j < 0x20; j++) {
-            setPolyFT4(&D_800BCFE8->f280[j]);
+            setPolyFT4(&messagePacketBuffer->f280[j]);
         }
         for (j = 0; j < 0x20; j++) {
-            setSprt(&D_800BCFE8->f0[j]);
+            setSprt(&messagePacketBuffer->f0[j]);
         }
-        setlen(&D_800BCFE8->f780, 1);
-        D_800BCFE8->f780.code[0] = 0xE1000656;
+        setlen(&messagePacketBuffer->f780, 1);
+        messagePacketBuffer->f780.code[0] = 0xE1000656;
     }
     for (j = 0; j < 0x20; j++) {
-        D_800BCFEC->f8[j].f0 = 0;
+        displayMessageState->f8[j].f0 = 0;
     }
-    D_800BCFEC->f10C = 0;
-    D_800BCFEC->f108 = 0;
-    D_800BCFEC->f110 = 0;
-    D_800BCFEC->f114 = 0;
-    D_800BCFEC->f118 = 0;
-    D_800BCFEC->f11C = 0xFF;
+    displayMessageState->f10C = 0;
+    displayMessageState->f108 = 0;
+    displayMessageState->f110 = 0;
+    displayMessageState->f114 = 0;
+    displayMessageState->f118 = 0;
+    displayMessageState->f11C = 0xFF;
 }
 
-void func_8004C824(void)
+void beginDisplayMessageFrame(void)
 {
-    D_800BCFEC->f10C = 0;
-    D_800BCFEC->f108 = 0;
-    D_800BCFE8 = D_800BCFEC->f0[gameDisplayState->f4];
+    displayMessageState->f10C = 0;
+    displayMessageState->f108 = 0;
+    messagePacketBuffer = displayMessageState->f0[gameDisplayState->f4];
 }
 
-s32 func_8004C858(void)
+s32 getDisplayMessageId(void)
 {
-    return D_800BCFEC->f11C;
+    return displayMessageState->f11C;
 }
 
-void func_8004C86C(void)
+void submitDisplayMessagePrimitives(void)
 {
     u_long *ot = stageScene->activeOrderingTable;
     s32 i;
 
-    for (i = 0; i < D_800BCFEC->f108; i++) {
-        addPrim(ot, &D_800BCFE8->f280[i]);
+    for (i = 0; i < displayMessageState->f108; i++) {
+        addPrim(ot, &messagePacketBuffer->f280[i]);
     }
-    for (i = 0; i < D_800BCFEC->f10C; i++) {
-        addPrim(ot, &D_800BCFE8->f0[i]);
+    for (i = 0; i < displayMessageState->f10C; i++) {
+        addPrim(ot, &messagePacketBuffer->f0[i]);
     }
-    addPrim(ot, &D_800BCFE8->f780);
+    addPrim(ot, &messagePacketBuffer->f780);
 }
 
-void func_8004C998(void)
+void updateAndDrawDisplayMessage(void)
 {
     if (!(stageScene->sceneState & 0x2C0E)) {
-        if (D_800BCFEC->f11C != 0xFF) {
-            func_8004CE9C();
+        if (displayMessageState->f11C != 0xFF) {
+            clearDisplayMessage();
         }
     } else {
-        func_8004C824();
-        func_8004CA28();
+        beginDisplayMessageFrame();
+        buildAndStepMessageGlyphs();
         if (~gameDisplayState->f0 & 0x20000000) {
-            func_8004C86C();
+            submitDisplayMessagePrimitives();
         }
     }
 }
 
-void func_8004CA28(void)
+void buildAndStepMessageGlyphs(void)
 {
     Unk800BCFEC_8 *e;
     u8 *g;
@@ -2637,17 +2637,17 @@ void func_8004CA28(void)
     POLY_FT4 *poly;
     s32 i;
     s32 active = 0;
-    u16 clut = D_800BCFEC->f118 + 0x7F58;
+    u16 clut = displayMessageState->f118 + 0x7F58;
     s32 w, h;
 
-    for (i = 0; i < D_800BCFEC->f110; i++) {
-        e = &D_800BCFEC->f8[i];
+    for (i = 0; i < displayMessageState->f110; i++) {
+        e = &displayMessageState->f8[i];
         g = messageGlyphRects[e->f1];
         if (e->f0 == 0) {
             continue;
         }
         if (e->f0 == 1) {
-            sprt = &D_800BCFE8->f0[D_800BCFEC->f10C];
+            sprt = &messagePacketBuffer->f0[displayMessageState->f10C];
             sprt->r0 = 0x80;
             sprt->g0 = 0x80;
             sprt->b0 = 0x80;
@@ -2659,11 +2659,11 @@ void func_8004CA28(void)
             sprt->clut = clut;
             sprt->w = g[2];
             sprt->h = g[3];
-            D_800BCFEC->f10C++;
+            displayMessageState->f10C++;
             if (~gameDisplayState->f0 & 0x20000000) {
                 e->f2++;
             }
-            if (e->f2 >= D_800BCFEC->f114) {
+            if (e->f2 >= displayMessageState->f114) {
                 e->f0 = 3;
                 e->f2 = 0;
             }
@@ -2674,7 +2674,7 @@ void func_8004CA28(void)
             s32 ph = g[3];
             s32 c;
 
-            poly = &D_800BCFE8->f280[D_800BCFEC->f108];
+            poly = &messagePacketBuffer->f280[displayMessageState->f108];
             setXYWH(poly, x, y, pw, ph);
             setSemiTrans(poly, 1);
             setUVWH(poly, g[0], g[1], g[2], g[3]);
@@ -2684,7 +2684,7 @@ void func_8004CA28(void)
             poly->r0 = c;
             poly->g0 = c;
             poly->b0 = c;
-            D_800BCFEC->f108++;
+            displayMessageState->f108++;
             if (~gameDisplayState->f0 & 0x20000000) {
                 e->f2++;
             }
@@ -2698,7 +2698,7 @@ void func_8004CA28(void)
             h = g[3] >> e->f2;
             x = e->f4 + ((g[2] - w) >> 1);
             y = e->f6 + ((g[3] - h) >> 1);
-            poly = &D_800BCFE8->f280[D_800BCFEC->f108];
+            poly = &messagePacketBuffer->f280[displayMessageState->f108];
             poly->r0 = 0x80;
             poly->g0 = 0x80;
             poly->b0 = 0x80;
@@ -2707,7 +2707,7 @@ void func_8004CA28(void)
             setUVWH(poly, g[0], g[1], g[2], g[3]);
             poly->clut = clut;
             poly->tpage = 0x56;
-            D_800BCFEC->f108++;
+            displayMessageState->f108++;
             if (~gameDisplayState->f0 & 0x20000000) {
                 e->f2++;
             }
@@ -2721,15 +2721,15 @@ void func_8004CA28(void)
         }
     }
     if (active == 0) {
-        D_800BCFEC->f110 = 0;
-        D_800BCFEC->f11C = 0xFF;
+        displayMessageState->f110 = 0;
+        displayMessageState->f11C = 0xFF;
     }
 }
 
-void func_8004CE9C(void)
+void clearDisplayMessage(void)
 {
-    D_800BCFEC->f110 = 0;
-    D_800BCFEC->f11C = 0xFF;
+    displayMessageState->f110 = 0;
+    displayMessageState->f11C = 0xFF;
 }
 
 void selectDisplayMessage(s32 id)
@@ -2740,14 +2740,14 @@ void selectDisplayMessage(s32 id)
     if (id == 0xFF) {
         return;
     }
-    if (D_800BCFEC->f11C == id) {
+    if (displayMessageState->f11C == id) {
         return;
     }
     r = &displayMessages[id];
-    D_800BCFEC->f11C = id;
-    D_800BCFEC->f114 = r->f1;
-    D_800BCFEC->f118 = r->f2;
-    D_800BCFEC->f110 = 0;
+    displayMessageState->f11C = id;
+    displayMessageState->f114 = r->f1;
+    displayMessageState->f118 = r->f2;
+    displayMessageState->f110 = 0;
     if (r->flags & 1) {
         scheduleGameSample((u8)r->selector, 0x1E);
     } else if (r->flags & 2) {
@@ -2757,11 +2757,11 @@ void selectDisplayMessage(s32 id)
     for (i = 0; i < r->lineCount; i++) {
         appendMessageLine(&r->lines[i]);
     }
-    for (i = D_800BCFEC->f110; i < 0x20; i++) {
-        D_800BCFEC->f8[i].f0 = 0;
+    for (i = displayMessageState->f110; i < 0x20; i++) {
+        displayMessageState->f8[i].f0 = 0;
     }
-    for (i = 0; i < D_800BCFEC->f110; i++) {
-        D_800BCFEC->f8[i].f0 = 2;
+    for (i = 0; i < displayMessageState->f110; i++) {
+        displayMessageState->f8[i].f0 = 2;
     }
 }
 
@@ -2786,9 +2786,9 @@ void appendMessageLine(MessageLine *line)
         if (g == -1) {
             break;
         }
-        n = D_800BCFEC->f110;
-        D_800BCFEC->f110 = n + 1;
-        q = &D_800BCFEC->f8[n];
+        n = displayMessageState->f110;
+        displayMessageState->f110 = n + 1;
+        q = &displayMessageState->f8[n];
         q->f0 = 0;
         q->f1 = g;
         q->f2 = 0;
@@ -2828,12 +2828,12 @@ typedef struct {
     s32 stepTable, pathTable;
 } ObjectSectionHeader;
 
-void func_8004D4D0(void);
-void func_8004D680(void);
+void initPrimaryObjectBindings(void);
+void initSecondaryObjectBindings(void);
 
 void initMissionObjects(void)
 {
-    MissionBlock *base = D_800BCF50;
+    MissionBlock *base = missionBlock;
     s32 *p = (s32 *)((u8 *)base + base->objectOffset);
     ObjectSectionHeader *hdr = (ObjectSectionHeader *)p;
     s32 *q;
@@ -2895,10 +2895,10 @@ void initMissionObjects(void)
     }
 
     D_800BCF24 = (Unk800BCF24 *)((u8 *)base + base->f8);
-    func_8004D4D0();
-    func_8004D680();
+    initPrimaryObjectBindings();
+    initSecondaryObjectBindings();
     for (i = 0; i < 0x40; i++) {
-        D_800C67A0[i] = 0;
+        targetMarkerSlots[i] = 0;
         objectSlotState[i] = 0;
     }
 
@@ -2907,7 +2907,7 @@ void initMissionObjects(void)
     initMissionTerrainTiles();
 }
 
-void func_8004D4D0(void)
+void initPrimaryObjectBindings(void)
 {
     s32 i;
 
@@ -2942,7 +2942,7 @@ void func_8004D4D0(void)
     }
 }
 
-void func_8004D680(void)
+void initSecondaryObjectBindings(void)
 {
     s32 i;
 
@@ -2968,7 +2968,7 @@ void func_8004D680(void)
     }
 }
 
-void func_8004D794(s32 unused)
+void resetPlayerFlightFromMissionPose(s32 unused)
 {
     PrimaryObjectDef *p = primaryObjectBindings->fC;
     Unk80071770 v;
@@ -2978,7 +2978,7 @@ void func_8004D794(s32 unused)
     resetPlayerFlightAtPose(&v);
 }
 
-s32 func_8004D800(s32 arg0)
+s32 resetObjectSlotState(s32 arg0)
 {
     ObjectSlotState *p = objectSlotState[arg0];
 
@@ -3020,9 +3020,9 @@ void initPrimaryObjectSlots(void)
         kind = primaryObjectBindings[i].f10;
         init = primaryObjectBindings[i].activeStep;
         obj->flags |= 0x4000;
-        D_800C67A0[i] = (Unk800C67A0 *)allocResidentBytes(sizeof(Unk800C67A0));
+        targetMarkerSlots[i] = (TargetMarkerSlot *)allocResidentBytes(sizeof(TargetMarkerSlot));
         objectSlotState[i] = (ObjectSlotState *)allocResidentBytes(sizeof(ObjectSlotState));
-        func_8004D800(i);
+        resetObjectSlotState(i);
         if (rec->f0 == 0) {
             obj->flags |= 0x40;
         } else if (rec->f0 == 1) {
@@ -3080,7 +3080,7 @@ void initPrimaryObjectSlots(void)
     }
 }
 
-void func_8004DB40(void)
+void applyPrimaryObjectEvents(void)
 {
     PrimaryObjectDef *q;
     Unk800BCE4C *e;
@@ -3092,10 +3092,10 @@ void func_8004DB40(void)
         if (!(~e->flags & 0x4000) && e->f4E > 0) {
             q = primaryObjectBindings[i].fC;
             if (q->f1D == b || q->f1D == (b & 0xF0)) {
-                func_8004E0FC(i);
+                enablePrimaryObjectModel(i);
             }
             if (q->f1E == b || q->f1E == (b & 0xF0)) {
-                func_8004E124(i);
+                activatePrimaryObject(i);
             }
         }
     }

@@ -16832,7 +16832,7 @@
 }
 },
 {
-"name": "func_8004C824",
+"name": "beginDisplayMessageFrame",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16840,7 +16840,7 @@
 }
 },
 {
-"name": "func_8004C858",
+"name": "getDisplayMessageId",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16848,7 +16848,7 @@
 }
 },
 {
-"name": "func_8004C86C",
+"name": "submitDisplayMessagePrimitives",
 "size": 300,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16856,7 +16856,7 @@
 }
 },
 {
-"name": "func_8004C998",
+"name": "updateAndDrawDisplayMessage",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16864,7 +16864,7 @@
 }
 },
 {
-"name": "func_8004CA28",
+"name": "buildAndStepMessageGlyphs",
 "size": 1140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16872,7 +16872,7 @@
 }
 },
 {
-"name": "func_8004CE9C",
+"name": "clearDisplayMessage",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16912,7 +16912,7 @@
 }
 },
 {
-"name": "func_8004D4D0",
+"name": "initPrimaryObjectBindings",
 "size": 432,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16920,7 +16920,7 @@
 }
 },
 {
-"name": "func_8004D680",
+"name": "initSecondaryObjectBindings",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16928,7 +16928,7 @@
 }
 },
 {
-"name": "func_8004D794",
+"name": "resetPlayerFlightFromMissionPose",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16936,7 +16936,7 @@
 }
 },
 {
-"name": "func_8004D800",
+"name": "resetObjectSlotState",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16952,7 +16952,7 @@
 }
 },
 {
-"name": "func_8004DB40",
+"name": "applyPrimaryObjectEvents",
 "size": 248,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17008,7 +17008,7 @@
 ],
 "functions": [
 {
-"name": "func_8004DC38",
+"name": "prepareMissionGuidanceActors",
 "size": 1064,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17016,7 +17016,7 @@
 }
 },
 {
-"name": "func_8004E060",
+"name": "restoreMissionActorTasks",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17024,7 +17024,7 @@
 }
 },
 {
-"name": "func_8004E0FC",
+"name": "enablePrimaryObjectModel",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17032,7 +17032,7 @@
 }
 },
 {
-"name": "func_8004E124",
+"name": "activatePrimaryObject",
 "size": 644,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17040,7 +17040,7 @@
 }
 },
 {
-"name": "func_8004E3A8",
+"name": "initSecondaryObjectSlots",
 "size": 632,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17048,7 +17048,7 @@
 }
 },
 {
-"name": "func_8004E620",
+"name": "applySecondaryObjectEvents",
 "size": 492,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17056,7 +17056,7 @@
 }
 },
 {
-"name": "func_8004E80C",
+"name": "enableGuidanceSecondaryModels",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17064,7 +17064,7 @@
 }
 },
 {
-"name": "func_8004E900",
+"name": "enableSecondaryObjectModel",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18387,7 +18387,7 @@
 }
 },
 {
-"name": "func_8005D998",
+"name": "drawHudAmmo",
 "size": 784,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18395,7 +18395,7 @@
 }
 },
 {
-"name": "func_8005DCA8",
+"name": "initHudLowerRightFrame",
 "size": 408,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18403,7 +18403,7 @@
 }
 },
 {
-"name": "func_8005DE40",
+"name": "drawHudLowerRightFrame",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18411,7 +18411,7 @@
 }
 },
 {
-"name": "func_8005DEFC",
+"name": "initHudUpperLeftFrame",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18419,7 +18419,7 @@
 }
 },
 {
-"name": "func_8005E018",
+"name": "drawHudUpperLeftFrame",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18427,7 +18427,7 @@
 }
 },
 {
-"name": "func_8005E10C",
+"name": "initHudInstrumentPackets",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18435,7 +18435,7 @@
 }
 },
 {
-"name": "func_8005E178",
+"name": "drawHudInstruments",
 "size": 328,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18443,7 +18443,7 @@
 }
 },
 {
-"name": "func_8005E2C0",
+"name": "allocateFlightHudPackets",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18459,7 +18459,7 @@
 }
 },
 {
-"name": "func_8005E40C",
+"name": "appendHudInstruments",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18467,7 +18467,7 @@
 }
 },
 {
-"name": "func_8005E460",
+"name": "updateTerrainCellModel",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18475,7 +18475,7 @@
 }
 },
 {
-"name": "func_8005E4CC",
+"name": "buildTerrainCellList",
 "size": 528,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18483,7 +18483,7 @@
 }
 },
 {
-"name": "func_8005E6DC",
+"name": "drawTerrainGrid",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18491,7 +18491,7 @@
 }
 },
 {
-"name": "func_8005E7EC",
+"name": "setDepthCueRange",
 "size": 716,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18507,7 +18507,7 @@
 }
 },
 {
-"name": "func_8005EB20",
+"name": "fadePaletteToFarColor",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18515,7 +18515,7 @@
 }
 },
 {
-"name": "func_8005EBB8",
+"name": "initStageDepthPalettes",
 "size": 528,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18523,7 +18523,7 @@
 }
 },
 {
-"name": "func_8005EDC8",
+"name": "queueAnimatedPaletteUpdates",
 "size": 552,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18539,7 +18539,7 @@
 }
 },
 {
-"name": "func_8005F0E4",
+"name": "setStripMovesEnabled",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18837,7 +18837,7 @@
 }
 },
 {
-"name": "func_8006358C",
+"name": "emitLitPartQuads",
 "size": 548,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18853,7 +18853,7 @@
 }
 },
 {
-"name": "func_80063AF0",
+"name": "initAvionicsHudPackets",
 "size": 860,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18861,7 +18861,7 @@
 }
 },
 {
-"name": "func_80063E4C",
+"name": "drawAvionicsHud",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18869,7 +18869,7 @@
 }
 },
 {
-"name": "func_80063F80",
+"name": "beginAvionicsHudPackets",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18877,7 +18877,7 @@
 }
 },
 {
-"name": "func_80063FCC",
+"name": "linkAvionicsHudPackets",
 "size": 1076,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18885,7 +18885,7 @@
 }
 },
 {
-"name": "func_80064400",
+"name": "drawOrientationMarkerForLookOffset",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18901,7 +18901,7 @@
 }
 },
 {
-"name": "func_8006466C",
+"name": "drawPlayerOrientationMarker",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18909,7 +18909,7 @@
 }
 },
 {
-"name": "func_8006477C",
+"name": "drawOrientationMarkerMesh",
 "size": 1336,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18925,7 +18925,7 @@
 }
 },
 {
-"name": "func_80064D98",
+"name": "drawPitchLadder",
 "size": 2048,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18941,7 +18941,7 @@
 }
 },
 {
-"name": "func_800657B0",
+"name": "drawCompassLabel",
 "size": 1500,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18949,7 +18949,7 @@
 }
 },
 {
-"name": "func_80065D8C",
+"name": "drawTargetDirectionPointer",
 "size": 876,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -18965,7 +18965,7 @@
 }
 },
 {
-"name": "func_800662B4",
+"name": "drawPredictedAimPoint",
 "size": 732,
 "fuzzy_match_percent": 100.0,
 "metadata": {

@@ -267,7 +267,7 @@ int updateTargetRanges(void)
     Unk800BCE4C *self = sceneObjectSlots[0];
     int i;
 
-    buildTransposedYxzRotationQ12(&self->rotation, &D_800C6EA0.rotation);
+    buildTransposedYxzRotationQ12(&self->rotation, &objectViewState.rotation);
     for (i = 2; i < 64; i++) {
         Unk800BCE4C *obj = sceneObjectSlots[i];
         ObjectSlotState *target = objectSlotState[i];
@@ -300,7 +300,7 @@ int updateTargetRanges(void)
         if (target->f4 > 0x7FFF)
             continue;
         target->f0 |= 0x1000000;
-        rotatePositionDelta(&self->position, &D_800C6EA0.rotation, &obj->position, (VECTOR *)&target->f8);
+        rotatePositionDelta(&self->position, &objectViewState.rotation, &obj->position, (VECTOR *)&target->f8);
         target->f18 = angleFromForward(&target->f8);
         if (target->f18 < 0x600)
             target->f0 |= 2;
@@ -308,14 +308,14 @@ int updateTargetRanges(void)
             target->f0 |= 0x40;
         if (target->f4 < 0x2000 && target->f18 < 0x600)
             target->f0 |= 4;
-        if (target->f4 < D_800C6EA0.f24) {
+        if (target->f4 < objectViewState.f24) {
             target->f0 |= 0x100;
-            if (target->f18 < D_800C6EA0.f20)
+            if (target->f18 < objectViewState.f20)
                 target->f0 |= 8;
             if (target->f18 < 0x600)
                 target->f0 |= 0x10;
         }
-        if (target->f4 < D_800C6EA0.f28 && (target->f0 & 2))
+        if (target->f4 < objectViewState.f28 && (target->f0 & 2))
             target->f0 |= 0x20;
     }
     return 0;
@@ -804,7 +804,7 @@ void handlePrimaryObjectHpDepletion(void)
         if (objectSlotFlags[i] & 0x200)
             missionPhaseState->f21++;
         if (objectSlotFlags[i] & 0x80000) {
-            runMissionScript(D_800BCEAC->f148[3]);
+            runMissionScript(missionScriptState->f148[3]);
             o->f4E = primaryObjectBindings[i].f10->f0;
             objectSlotFlags[i] &= ~0x80000;
             if (o->f48 == 0x1B && (gameDisplayState->f38C == 0x21 || gameDisplayState->f38C == 0x3A)) {

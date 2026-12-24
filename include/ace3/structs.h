@@ -21,7 +21,7 @@ typedef struct {
 } TextQueue;
 
 typedef struct { u8 f0; u8 f1; s16 f2; } PanelIndicator;
-typedef struct { PanelIndicator cue; s32 f4; } Unk800BCFD8;
+typedef struct { PanelIndicator cue; s32 f4; } HudCueMessage;
 
 typedef struct {
     u8 opcode, stage;
@@ -384,7 +384,7 @@ typedef struct {
 /* The 0x14-byte records initHudAmmoPackets fills: ten of them, from +0x244 of what func_8005D8F8 sets up. */
 typedef struct { char pad0[3]; u8 f3; char pad4[3]; u8 f7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk8005D844;
 
-/* What func_8005DCA8 draws: two sprites and three lines. */
+/* What initHudLowerRightFrame draws: two sprites and three lines. */
 typedef struct {
     SPRT f0;
     SPRT f14;
@@ -461,28 +461,28 @@ _Static_assert(sizeof(Unk80063E4C) == 0x3C, "HUD argument");
 #endif
 
 typedef struct {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-    u8 f8;
-    u8 f9;
-    u8 fA;
-    u8 fB;
-    u8 fC;
-    u8 fD;
-    u8 fE;
-    u8 fF;
+    s32 timerFrames;
+    s16 timerMode;
+    s16 warningTicks;
+    u8 brightRed;
+    u8 brightGreen;
+    u8 brightBlue;
+    u8 dimRed;
+    u8 dimGreen;
+    u8 dimBlue;
+    u8 targetSlot;
+    u8 warningState;
     u8 f10;
     u8 f11;
     u8 f12;
-    u8 f13;
+    u8 cameraTargetSlot;
     DVECTOR sightCenter;
     s32 sightDepth;
-    s32 f1C;
+    s32 radarRange;
 } SharedHudState;
 
-/* The primitives of the seven parts func_8005E178 draws, behind one tag. */
-/* Input shared by the HUD sprite renderers in func_8005E178. */
+/* The primitives of the seven parts drawHudInstruments draws, behind one tag. */
+/* Input shared by the HUD sprite renderers in drawHudInstruments. */
 typedef struct {
     u32 flags;
     s32 altitude;
@@ -951,7 +951,7 @@ typedef struct ObjectController {
     s16 fB6;
 } ObjectController;
 
-/* What D_800BCEAC points to, 0x258 bytes: the addresses resolveMissionScripts makes of the offsets in Unk800BCEB8. */
+/* What missionScriptState points to, 0x258 bytes: the addresses resolveMissionScripts makes of the offsets in MissionOffsets. */
 typedef struct {
     u8 *f0;
     u8 *f4;
@@ -968,7 +968,7 @@ typedef struct {
     u8 *f228[4];
     u8 *f238[4];
     u8 *f248[4];
-} Unk800BCEAC;
+} MissionScriptState;
 
 typedef struct { u8 f0; u8 f1; s16 f2; } Unk800BCEB8_174;
 
@@ -992,7 +992,7 @@ typedef struct {
     s16 f168[4];
     s32 f170;
     Unk800BCEB8_174 f174[1];
-} Unk800BCEB8;
+} MissionOffsets;
 typedef struct {
     u8 f0;
     u8 f1;
@@ -1087,7 +1087,7 @@ typedef struct {
     u8 f34[4];
     s32 f38[4];
     u8 f48[4];
-} Unk800BCEB0;
+} MissionParameters;
 
 typedef struct {
     s32 activeCue;
@@ -1228,7 +1228,7 @@ typedef struct {
 } RadarBlip;
 
 /* What the pointers at 0x800C67A0 point to. */
-typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 f6; s16 f8; s16 fA; } Unk800C67A0;
+typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 markerSize; s16 projectedX; s16 projectedY; } TargetMarkerSlot;
 
 /* Three bytes at 0x800BCE94, probably fields of a larger record around them. */
 typedef struct { u8 f0; u8 f1; u8 f2; } InputSpriteCodes;
@@ -1260,7 +1260,7 @@ typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s32 f8[3]; s32
 typedef struct {
     MATRIX rotation;
     s32 f20, f24, f28, f2C;
-} Unk800C6EA0;
+} ObjectViewState;
 
 typedef struct {
     u32 flags;
@@ -1288,7 +1288,7 @@ typedef struct {
 
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; char padE[2]; s16 f10; s16 f12; } Unk800BCFBC_1008;
 
-/* The packets D_800BCFBC holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
+/* The packets targetPacketBase holds, in four runs after its 8-byte head: 0x10, 0x18, 0x14 and 0x14 bytes each. */
 typedef struct { u_long f0; char pad4[20]; } Unk800BCFBC_408;
 
 typedef struct { u_long f0; u_long f4; LINE_F2 f8[0x40]; Unk800BCFBC_408 f408[0x80]; Unk800BCFBC_1008 f1008[0x40]; SPRT f1508[4]; } Unk800BCFBC;
@@ -1325,7 +1325,7 @@ typedef struct {
 } GameSampleDescriptor;
 
 typedef struct { char pad0[0x10]; unsigned short *f10; } Unk80064400Arg;
-/* The two kinds of record behind D_800BCFE4: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
+/* The two kinds of record behind guidancePacketBase: 0x14 bytes from +0x1400 and 0x10 bytes from +0xC00. */
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; } Unk800BCFE4_1400;
 typedef struct { char pad0[3]; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; s16 f8; s16 fA; s16 fC; s16 fE; } Unk800BCFE4_C00;
 
@@ -1334,15 +1334,15 @@ typedef struct {
     s32 f0, f4; /* World X and Z in whole units. */
     s32 f8, fC; /* Sine and cosine with 12 fractional bits. */
     s32 heading;
-} Unk800BCFB0;
+} RadarTransform;
 #if defined(__clang__)
-_Static_assert(__builtin_offsetof(Unk800BCFB0, heading) == 0x10, "radar heading");
+_Static_assert(__builtin_offsetof(RadarTransform, heading) == 0x10, "radar heading");
 #endif
 
-/* The 0x14-byte records D_800BCFAC holds from +0xC0C (and D_800BCFC8 from +0): three bytes, two shorts and one more. */
+/* The 0x14-byte records radarPacketBase holds from +0xC0C (and panelPacketBase from +0): three bytes, two shorts and one more. */
 typedef struct { char pad0[4]; u8 f4; u8 f5; u8 f6; char pad7; s16 f8; s16 fA; u8 fC; u8 fD; s16 fE; s16 f10; s16 f12; } Unk800BCFAC_C0C;
 
-/* What D_800BCFAC holds: 0x10-byte records from +0x918. */
+/* What radarPacketBase holds: 0x10-byte records from +0x918. */
 typedef struct { char pad0[0x918]; Unk800BCFE4_C00 f918[1]; } Unk800BCFAC;
 
 /* The word is cleared on reset and when the panel finishes opening. */
@@ -1352,7 +1352,7 @@ typedef struct {
     short timer;
 } PanelTransition;
 
-/* What D_800BCFE4 holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
+/* What guidancePacketBase holds past its 0x18-byte records: the 0x10-byte ones from +0xC00 and the 0x14-byte ones from +0x1400. */
 typedef struct { char pad0[0xC00]; Unk800BCFE4_C00 fC00[128]; } Unk800BCFE4_0C00;
 typedef struct { char pad0[0x1400]; Unk800BCFE4_1400 f1400[4]; } Unk800BCFE4_1400s;
 
