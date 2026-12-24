@@ -1290,8 +1290,17 @@ Overlay 1 selects a 16-entry ordering table and its packet buffer using the same
 ## Terrain casts and screen buffers
 
 `castTerrainAcrossCells` shifts the endpoints into whole units separately.
-At 0x80098DBC the producer writes a list into the caller’s 0x240-byte
-array. That space holds 48 twelve-byte records including the terminator.
+`buildTerrainCastRecords` (0x80098DBC) projects the clipped line onto
+a grid of 2,048-unit cells. It stores corner signs in scratch memory
+at `32 * x + z`. Each bit in a row mask selects a cell whose four signs
+differ or are all zero. This includes contact along an edge or at a corner.
+The producer visits Z rows in order, then X within a row. It folds
+out-of-range indices into the outer eight cells for the map lookup only.
+Translations use the original cell position. A zero model index emits
+no record.
+
+The caller’s 0x240-byte array holds 48 twelve-byte records including
+the terminator.
 A populated record contains three signed halfword translations at +0,
 +2 and +4 and a model word at +8. The fourth halfword is unused here.
 `castTerrainRecords` stops on bit 21 before selecting a model from the
