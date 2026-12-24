@@ -4,8 +4,8 @@
 #include "ovl2/functions.h"
 
 /* Used by this file alone; defined in another. */
-extern unsigned char *D_80112E1C;
-extern Unk80112E18 *D_80112E18;
+extern unsigned char *recordPageState;
+extern MenuMovieDecoder *menuMovieDecoder;
 
 INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800FD028", func_800FD028);
 
@@ -38,7 +38,7 @@ POLY_FT4 *drawPagedTexture(POLY_FT4 *p, u_long *ot, RECT *r, RECT *c)
     p->g0 = 0x80;
     p->b0 = 0x80;
     setXYWH(p, r->x, r->y, r->w, r->h);
-    setUVWH(p, c->x, c->y + ((1 - D_80112E18->f2) << 7), c->w, c->h);
+    setUVWH(p, c->x, c->y + ((1 - menuMovieDecoder->f2) << 7), c->w, c->h);
     p->tpage = 0x11D;
     addPrim(ot, p);
     return p + 1;
@@ -90,7 +90,7 @@ int stepGroundLoad(void)
 void uploadPageRow(int page, int row)
 {
     Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
-    u8 *p = D_80112E1C;
+    u8 *p = recordPageState;
     u8 *entry = p + (row + page * 4);
     int index = entry[6];
     int *table = q->f1D4;
@@ -106,14 +106,14 @@ void uploadPageRows(int page)
 
     for (i = 0; i < 4; i++)
         ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0x35 + i] = 0;
-    total = *(s16 *)(D_80112E1C + 0x42);
+    total = *(s16 *)(recordPageState + 0x42);
     if (page < total / 4)
         n = 4;
     else
         n = (s16)(total % 4);
     for (i = 0; i < n; i++) {
         Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
-        u8 *p = D_80112E1C;
+        u8 *p = recordPageState;
         u8 *entry = p + (i + page * 4);
         int index = entry[6];
         int *table = q->f1D4;
@@ -124,7 +124,7 @@ void uploadPageRows(int page)
 
 void uploadRecordPageSelection(int arg)
 {
-    u8 *p = D_80112E1C;
+    u8 *p = recordPageState;
     Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
     u8 *entry = p + (arg + p[5] * 4);
     int index = entry[6];
@@ -138,18 +138,18 @@ void showRecordPage(void)
 {
     unsigned char one = 1;
 
-    *D_80112E1C = one;
-    uploadPageRows(D_80112E1C[5]);
-    uploadRecordPageSelection(D_80112E1C[4]);
+    *recordPageState = one;
+    uploadPageRows(recordPageState[5]);
+    uploadRecordPageSelection(recordPageState[4]);
     *(unsigned char *)(menuGridState[0x17] + 0x2F) = one;
 }
 
 /* Frames the page arrow stays lit after a page change. */
-extern int D_80112DD4;
+extern int pageArrowFrames;
 
-#define PG_ROW (D_80112E1C[4])
-#define PG_PAGE (D_80112E1C[5])
-#define PG_COUNT (*(short *)(D_80112E1C + 0x42))
+#define PG_ROW (recordPageState[4])
+#define PG_PAGE (recordPageState[5])
+#define PG_COUNT (*(short *)(recordPageState + 0x42))
 #define PG_LAST ((PG_COUNT - 1) / 4)
 #define PG_ARROWS (*(unsigned char *)(menuGridState[0x17] + 0x33))
 #define PAD_HELD (*(int *)(gameDisplayState + 0x128))
@@ -160,7 +160,7 @@ void handleRecordPageInput(void)
 {
     int arrows;
 
-    if (D_80112DD4 == 0) {
+    if (pageArrowFrames == 0) {
         arrows = 0;
         if (PG_PAGE < PG_LAST)
             arrows = 2;
@@ -169,7 +169,7 @@ void handleRecordPageInput(void)
         setDrawSelectionByte(0x31, arrows);
         PG_ARROWS = 0;
     } else {
-        D_80112DD4--;
+        pageArrowFrames--;
     }
     if (PAD_REPEAT & 2) {
         if (PG_ROW < 3) {
@@ -182,7 +182,7 @@ void handleRecordPageInput(void)
             PG_PAGE++;
             uploadPageRows(PG_PAGE);
             PG_ARROWS = 2;
-            D_80112DD4 = 0xC;
+            pageArrowFrames = 0xC;
             playGameSample(0x3D);
         }
         uploadRecordPageSelection(PG_ROW);
@@ -194,7 +194,7 @@ void handleRecordPageInput(void)
                 PG_PAGE--;
                 uploadPageRows(PG_PAGE);
                 PG_ARROWS = 1;
-                D_80112DD4 = 0xC;
+                pageArrowFrames = 0xC;
                 playGameSample(0x3D);
             }
         } else {
@@ -210,7 +210,7 @@ void handleRecordPageInput(void)
                 PG_ROW = (PG_COUNT - 1) % 4;
             playGameSample(0x3D);
             PG_ARROWS = 2;
-            D_80112DD4 = 0xC;
+            pageArrowFrames = 0xC;
         }
         uploadPageRows(PG_PAGE);
         uploadRecordPageSelection(PG_ROW);
@@ -220,19 +220,19 @@ void handleRecordPageInput(void)
             PG_PAGE--;
             playGameSample(0x3D);
             PG_ARROWS = 1;
-            D_80112DD4 = 0xC;
+            pageArrowFrames = 0xC;
         }
         uploadPageRows(PG_PAGE);
         uploadRecordPageSelection(PG_ROW);
     }
     if ((PAD_NEW & 0x10) && (PAD_HELD & 0x2F) == 0) {
-        *(short *)(D_80112E1C + 2) = 1;
-        D_80112E1C[0] = 2;
+        *(short *)(recordPageState + 2) = 1;
+        recordPageState[0] = 2;
         playGameSample(0x3C);
     }
     if ((PAD_NEW & 0x20) && (PAD_HELD & 0x5F) == 0) {
-        *(short *)(D_80112E1C + 2) = 2;
-        D_80112E1C[0] = 2;
+        *(short *)(recordPageState + 2) = 2;
+        recordPageState[0] = 2;
         playGameSample(0x3B);
     }
     *(unsigned char *)(menuGridState[0x17] + 0x34) = PG_ROW;
@@ -241,13 +241,13 @@ void handleRecordPageInput(void)
 void applyRecordPageAction(void) {
     int i;
 
-    if (*(short *)(D_80112E1C + 2) == 1) {
-        D_80112E1C[0] = 3;
+    if (*(short *)(recordPageState + 2) == 1) {
+        recordPageState[0] = 3;
         setActiveDrawSlotMask(0, 0x8000003);
-        uploadPageRow(D_80112E1C[5], D_80112E1C[4]);
+        uploadPageRow(recordPageState[5], recordPageState[4]);
     }
-    if (*(short *)(D_80112E1C + 2) == 2) {
-        D_80112E1C[1] = 2;
+    if (*(short *)(recordPageState + 2) == 2) {
+        recordPageState[1] = 2;
     }
     for (i = 0x31; i < 0x39; i++) {
         (*(unsigned char **)((char *)menuGridState + 0x5C))[i] = 0;
@@ -257,7 +257,7 @@ void applyRecordPageAction(void) {
 
 void showRecordDifficultyMenu(void)
 {
-    *D_80112E1C = 4;
+    *recordPageState = 4;
     *(unsigned char *)(*(int *)((char *)menuGridState + 0x5C) + 0x2F) = 1;
 }
 
@@ -280,7 +280,7 @@ void handleRecordDifficultyInput(void)
     }
     if (*(int *)(gameDisplayState + 0x130) & 0x10) {
         if (!(*(int *)(gameDisplayState + 0x128) & 0x20)) {
-            unsigned char *p = D_80112E1C;
+            unsigned char *p = recordPageState;
             *(short *)(p + 2) = 1;
             p[0] = 5;
             playGameSample(0x3C);
@@ -288,7 +288,7 @@ void handleRecordDifficultyInput(void)
     }
     if (*(int *)(gameDisplayState + 0x130) & 0x20) {
         if (!(*(int *)(gameDisplayState + 0x128) & 0x10)) {
-            unsigned char *q = D_80112E1C;
+            unsigned char *q = recordPageState;
             *(short *)(q + 2) = 2;
             q[0] = 5;
             playGameSample(0x3B);
@@ -299,7 +299,7 @@ void handleRecordDifficultyInput(void)
 
 void applyRecordDifficultyAction(void)
 {
-    int p = (int)D_80112E1C;
+    int p = (int)recordPageState;
 
     switch (*(short *)(p + 2)) {
     case 1:
@@ -307,9 +307,9 @@ void applyRecordDifficultyAction(void)
         break;
     case 2:
         uploadPageRows(*(u8 *)(p + 5));
-        uploadRecordPageSelection(*(u8 *)(D_80112E1C + 4));
+        uploadRecordPageSelection(*(u8 *)(recordPageState + 4));
         setActiveDrawSlotMask(0, 0x4000003);
-        *(u8 *)D_80112E1C = 0;
+        *(u8 *)recordPageState = 0;
         break;
     }
 
@@ -322,8 +322,8 @@ void selectPageEntry(void)
     int pos;
 
     OVL2_GS->discStep = 0;
-    p = D_80112E1C;
+    p = recordPageState;
     pos = p[4] + p[5] * 4;
     setDiscCheckStage((pos + p)[6]);
-    D_80112E1C[0]++;
+    recordPageState[0]++;
 }

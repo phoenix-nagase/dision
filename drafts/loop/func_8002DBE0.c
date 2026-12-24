@@ -4,11 +4,11 @@
 #include "ace3/functions.h"
 #include "psyq/libgpu.h"
 
-extern Unk800C5A10 D_800C5A10[];
+extern GameSampleDescriptor gameSampleDescriptors[];
 int findPooledVoiceBySample(int);
 s32 func_8002DBE0(s32 id)
 {
-    int c = *(u8 *)&D_800C5A10[id];
+    int c = *(u8 *)&gameSampleDescriptors[id];
 
     if (c != 0xFF || (c = findPooledVoiceBySample(id)) != 0xFF || (c = reservePooledVoice()) != 0xFF) {
         initGameVoice(id, c);

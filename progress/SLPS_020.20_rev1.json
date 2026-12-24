@@ -13906,7 +13906,7 @@
 }
 },
 {
-"name": "func_8002F460",
+"name": "retriggerGameSampleAtPosition",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13930,7 +13930,7 @@
 }
 },
 {
-"name": "func_8002F6E4",
+"name": "setTrackedSlotDistance",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13938,7 +13938,7 @@
 }
 },
 {
-"name": "func_8002F70C",
+"name": "selectTrackedVoicePreset",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13946,7 +13946,7 @@
 }
 },
 {
-"name": "func_8002F770",
+"name": "assignTrackedSlots",
 "size": 572,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13954,7 +13954,7 @@
 }
 },
 {
-"name": "func_8002F9AC",
+"name": "updateTrackedVoices",
 "size": 1844,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13962,7 +13962,7 @@
 }
 },
 {
-"name": "func_800300E0",
+"name": "limitGameVoiceVolumeStep",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13970,7 +13970,7 @@
 }
 },
 {
-"name": "func_80030178",
+"name": "initEngineVoiceState",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13978,7 +13978,7 @@
 }
 },
 {
-"name": "func_800301A8",
+"name": "stopEngineVoices",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13986,7 +13986,7 @@
 }
 },
 {
-"name": "func_800301F0",
+"name": "updateEngineVoices",
 "size": 628,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -13994,7 +13994,7 @@
 }
 },
 {
-"name": "func_80030464",
+"name": "initFlightSounds",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14002,7 +14002,7 @@
 }
 },
 {
-"name": "func_8003048C",
+"name": "resetFlightSounds",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14010,7 +14010,7 @@
 }
 },
 {
-"name": "func_800304CC",
+"name": "resetTrackedSounds",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14018,7 +14018,7 @@
 }
 },
 {
-"name": "func_800304EC",
+"name": "missionSoundTransitionNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14026,7 +14026,7 @@
 }
 },
 {
-"name": "func_800304F4",
+"name": "initMovieSounds",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14042,7 +14042,7 @@
 }
 },
 {
-"name": "func_80030750",
+"name": "stopMovieSounds",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14106,7 +14106,7 @@
 }
 },
 {
-"name": "func_80030F64",
+"name": "applyOrientationDelta",
 "size": 1092,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14114,7 +14114,7 @@
 }
 },
 {
-"name": "func_800313A8",
+"name": "composeOrientationDelta",
 "size": 1096,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14122,7 +14122,7 @@
 }
 },
 {
-"name": "func_800317F0",
+"name": "getTargetAnglesWithRoll",
 "size": 472,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14146,7 +14146,7 @@
 }
 },
 {
-"name": "func_80031CD8",
+"name": "q12VectorToPitchYaw",
 "size": 304,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14154,7 +14154,7 @@
 }
 },
 {
-"name": "func_80031E08",
+"name": "evaluateNegatedQ12Ramp",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45628,7 +45628,7 @@
 }
 },
 {
-"name": "func_800ED7D4",
+"name": "startPicturePanelMove",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45636,7 +45636,7 @@
 }
 },
 {
-"name": "func_800ED880",
+"name": "startPicturePanelContraction",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45644,7 +45644,7 @@
 }
 },
 {
-"name": "func_800ED958",
+"name": "definePicturePanelFrame",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45652,7 +45652,7 @@
 }
 },
 {
-"name": "func_800EDA60",
+"name": "startPicturePanelAnimation",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45660,7 +45660,7 @@
 }
 },
 {
-"name": "func_800EDAD4",
+"name": "initPictureTextFromCommand",
 "size": 248,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45668,7 +45668,7 @@
 }
 },
 {
-"name": "func_800EDBCC",
+"name": "runDuePictureCommands",
 "size": 180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45676,7 +45676,7 @@
 }
 },
 {
-"name": "func_800EDC80",
+"name": "findBriefingSetOrZero",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45684,7 +45684,7 @@
 }
 },
 {
-"name": "func_800EDCC0",
+"name": "initPictureTextForLayout",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45700,7 +45700,7 @@
 }
 },
 {
-"name": "func_800EDF84",
+"name": "drawPictureTextProgressBar",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45708,7 +45708,7 @@
 }
 },
 {
-"name": "func_800EE0D8",
+"name": "stepBriefingToPenultimatePage",
 "size": 1176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45716,7 +45716,7 @@
 }
 },
 {
-"name": "func_800EE570",
+"name": "stepBriefingToLastPage",
 "size": 1140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45724,7 +45724,7 @@
 }
 },
 {
-"name": "func_800EE9E4",
+"name": "drawPictureFrame",
 "size": 2832,
 "fuzzy_match_percent": 100.0,
 "metadata": {

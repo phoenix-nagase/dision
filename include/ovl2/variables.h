@@ -7,12 +7,12 @@
 
 extern Unk800BCE48 *D_800BCE48;
 extern Ovl2Obj **extendedSceneObjects;
-extern Unk800BCE50 *D_800BCE50;
+extern DisplayScene *displayScene;
 extern Ovl2Obj **sceneObjectSlots;
 extern char *gameDisplayState;
 #define OVL2_CX ((Ovl2Ctx *)gameDisplayState)
-extern char *D_80112DA8;
-extern Ovl2Db8 *D_80112DB8;
+extern char *menuEffects;
+extern PictureMenuState *pictureMenuState;
 extern volatile int *menuGridState;
 extern int *menuGraphics;
 #define OVL2_GS ((Ovl2Gs *)menuGraphics)
@@ -34,7 +34,7 @@ extern DiscCheck *discCheck;
 extern DiscCheck discCheckState;
 extern int (*discCheckSteps[4])(void *);
 extern unsigned char *panelMenuState;
-extern u8 *D_80112E04;
-extern Ovl2Snd *D_80112E0C;
+extern u8 *menuLists;
+extern Ovl2Snd *menuSoundState;
 
 #endif /* OVL2_VARIABLES_H */

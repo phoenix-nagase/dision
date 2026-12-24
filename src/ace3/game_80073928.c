@@ -13,15 +13,15 @@ s32 D_800BCE14;
 Unk800B3B94 *D_800BCE18;
 Unk800B3E6C *D_800BCE1C;
 Unk800B3EBC *D_800BCE20;
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 extern Unk800BD094 *D_800BD094;
 extern Unk800BD098 *D_800BD098;
 ChaseView *D_800BD0A0;
 extern char D_800BCE24[];
 extern u16 *hitNormal;
 extern s32 D_800BD0C4;
-Unk800BD0B8 *D_800BD0B8;
-Unk800BD0B0 *D_800BD0B0;
+ReplayRing *replayRing;
+MessageChannels *messageChannels;
 
 SVECTOR wideChannelOffsets[4] = {
     {0, 0, -2560, 0},
@@ -1117,7 +1117,7 @@ void beginPlayerCrash(int unused)
     D_800BD094->f8 = 0;
     a0 |= 0x1000;
     D_800BD094->f0 = a0;
-    func_800301A8();
+    stopEngineVoices();
 }
 
 void func_80076408(void)
@@ -1496,7 +1496,7 @@ void moveFreeCameraFromPad(Unk800B3B94 *cam, Unk800B3B94 *step, VECTOR *move, s3
     mov.vz <<= shift;
     step->f0 = mov;
     step->f10 = rot;
-    func_80030F64(camRot, &step->f10);
+    applyOrientationDelta(camRot, &step->f10);
     rotateVectorByAngles(&step->f0, camRot, move);
     if ((buttons & 0xC00) == 0xC00) {
         cam->f10.vx = -0x1000;
@@ -1699,7 +1699,7 @@ void getCameraTargetAngles(s32 *a0, s32 n, short *out)
     Unk800BCE4C *p;
 
     if (n > 0 && ((p = sceneObjectSlots[n])->flags & 0x4000)) {
-        func_800317F0(a0, &p->position, out);
+        getTargetAnglesWithRoll(a0, &p->position, out);
         out[2] = 0;
     } else {
         out[0] = 0;
@@ -1799,12 +1799,12 @@ void updateCameraLookRotation(Unk800BCE54_28 *arg0)
     }
     rot = (SVECTOR *)&arg0->fB4;
     if (arg0->f0 & 0x100) {
-        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
         dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
         dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
         dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
     } else {
-        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
         dx = r.vx - arg0->f14;
         dy = r.vy - arg0->f16;
         dz = r.vz - arg0->f18;
@@ -1918,12 +1918,12 @@ void updateCameraBoomAndRotation(Unk800BCE54_28 *arg0)
     arg0->f3C = out.vy << 6;
     arg0->f40 = out.vz << 6;
     if (arg0->f0 & 0x100) {
-        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
         dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
         dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
         dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
     } else {
-        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
         dx = r.vx - arg0->f14;
         dy = r.vy - arg0->f16;
         dz = r.vz - arg0->f18;
@@ -2031,12 +2031,12 @@ void updateTargetTrackingCamera(Unk800BCE54_28 *arg0, s32 arg1)
     arg0->f3C = out.vy << 6;
     arg0->f40 = out.vz << 6;
     if (arg0->f0 & 0x100) {
-        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
         dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
         dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
         dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
     } else {
-        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
         dx = r.vx - arg0->f14;
         dy = r.vy - arg0->f16;
         dz = r.vz - arg0->f18;
@@ -2117,7 +2117,7 @@ void applyCameraInput(Unk800BCE54_28 *arg0)
             arg0->fB8 = dz;
         }
     }
-    func_800313A8((SVECTOR *)&arg0->f14, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->f14);
+    composeOrientationDelta((SVECTOR *)&arg0->f14, (SVECTOR *)&arg0->fB4, (SVECTOR *)&arg0->f14);
 }
 
 
@@ -2163,12 +2163,12 @@ void updateOscillatingCameraBoom(Unk800BCE54_28 *arg0)
     arg0->f3C = out.vy << 6;
     arg0->f40 = out.vz << 6;
     if (arg0->f0 & 0x100) {
-        func_800313A8((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
+        composeOrientationDelta((SVECTOR *)((char *)arg0->f34 + 0x10), rot, &r);
         dx = r.vx - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vx;
         dy = r.vy - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vy;
         dz = r.vz - ((SVECTOR *)((char *)arg0->f34 + 0x10))->vz;
     } else {
-        func_800313A8((SVECTOR *)&arg0->f14, rot, &r);
+        composeOrientationDelta((SVECTOR *)&arg0->f14, rot, &r);
         dx = r.vx - arg0->f14;
         dy = r.vy - arg0->f16;
         dz = r.vz - arg0->f18;
@@ -2628,13 +2628,13 @@ void tryStartTargetTrackingCamera(s32 arg0)
     setStageHudVisible(0);
 }
 
-Unk800BCE50 *D_800BCE50;
+DisplayScene *displayScene;
 
 void initStageCamera(void)
 {
     StageScene *p = stageScene;
     char *s = (char *)p->f244.f0;
-    SVECTOR *arg = (SVECTOR *)((char *)D_800BCE50->secondary.effects + 4);
+    SVECTOR *arg = (SVECTOR *)((char *)displayScene->secondary.effects + 4);
 
     initCamera(p->activeCamera, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
 }
@@ -2820,7 +2820,7 @@ void clampCameraPosition(int *min, int *max, int *v)
     }
 }
 
-void func_80031CD8(int *v, short *out);
+void q12VectorToPitchYaw(int *v, short *out);
 
 void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
 {
@@ -2839,7 +2839,7 @@ void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
     v.vy = ((s32 *)a->f4)[1] - a->f0->f0[1];
     v.vz = ((s32 *)a->f4)[2] - a->f0->f0[2];
     rot = (SVECTOR *)(c + 4);
-    func_80031CD8((int *)pv, (short *)rot);
+    q12VectorToPitchYaw((int *)pv, (short *)rot);
     buildYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
     x = b[0] >> 6;
@@ -2924,7 +2924,7 @@ void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
     delta[0] = targetX - x;
     delta[1] = targetY - y;
     delta[2] = targetZ - z;
-    func_80031CD8(delta, (short *)(pose + 4));
+    q12VectorToPitchYaw(delta, (short *)(pose + 4));
     pose[0] = position[0];
     pose[1] = position[1];
     pose[2] = position[2];
@@ -3618,7 +3618,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
 
 int appendWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
 {
-    u32 mask = D_800BD0B0->f0;
+    u32 mask = messageChannels->f0;
     Unk800BD0B0_Chan2 *c;
     Unk800BD0B0_Msg2 *e;
     s32 h;
@@ -3627,13 +3627,13 @@ int appendWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
         ch = 0;
         while (mask & (1 << ch)) ch++;
         mask |= 1 << ch;
-        c = &D_800BD0B0->f4[ch];
+        c = &messageChannels->f4[ch];
         c->f4 = 0;
         c->f0 = 0;
-        D_800BD0B0->f0 = mask;
+        messageChannels->f0 = mask;
     } else {
         if (~mask & (1 << ch)) return -1;
-        c = &D_800BD0B0->f4[ch];
+        c = &messageChannels->f4[ch];
     }
     if (c->f0 - c->f4 >= 0x20) return ch;
     c->f8[c->f0 & 0x1F] = 0;
@@ -3658,12 +3658,12 @@ int appendWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
 
 int updateLastWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
 {
-    u32 mask = D_800BD0B0->f0;
+    u32 mask = messageChannels->f0;
     Unk800BD0B0_Chan2 *c;
     Unk800BD0B0_Msg2 *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
-    c = &D_800BD0B0->f4[ch];
+    c = &messageChannels->f4[ch];
     p = &c->f108[(c->f0 - 1) & 31];
     p->f0 = m->f0;
     p->f4 = m->f4;
@@ -3683,9 +3683,9 @@ int updateLastWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
 void tickWideChannels(void)
 {
     int i = 0;
-    u32 flags = D_800BD0B0->f0;
+    u32 flags = messageChannels->f0;
     int j;
-    Unk800BD0B0_Chan2 *c = D_800BD0B0->f4;
+    Unk800BD0B0_Chan2 *c = messageChannels->f4;
 
     for (; i < 32; i++, c++) {
         if (flags & (1U << i)) {
@@ -3699,7 +3699,7 @@ void tickWideChannels(void)
                 flags &= ~(1U << i);
         }
     }
-    D_800BD0B0->f0 = flags;
+    messageChannels->f0 = flags;
 }
 
 /* One kept point of a ribbon on the scratchpad: its message, colour, four
@@ -3788,8 +3788,8 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     u_long *link;
     s32 command;
 
-    mask = D_800BD0B0->f0;
-    c = D_800BD0B0->f4;
+    mask = messageChannels->f0;
+    c = messageChannels->f4;
     if (mask == 0) {
         return prim;
     }
@@ -4118,11 +4118,11 @@ void updateWideEffectTrails(void)
     s32 x, y, z;
     s32 tx, ty, tz;
 
-    rec = D_800BD080->fC8;
-    mask = D_800BD080->f1548;
+    rec = particlePools->fC8;
+    mask = particlePools->f1548;
     for (i = 0; i < 0x20; i++, rec++) {
         if (~mask & (1u << i)) {
-            D_800BD0B0->wideSlots[i] = -1;
+            messageChannels->wideSlots[i] = -1;
             continue;
         }
         if (rec->f35 & 8) {
@@ -4161,13 +4161,13 @@ void updateWideEffectTrails(void)
                 ((s32 *)m)[21] = ty;
                 ((s32 *)m)[22] = tz;
             }
-            if ((stageScene->fC & 3) != (i & 3) && D_800BD0B0->wideSlots[i] >= 0) {
-                updateLastWideChannelMessage(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
+            if ((stageScene->fC & 3) != (i & 3) && messageChannels->wideSlots[i] >= 0) {
+                updateLastWideChannelMessage(messageChannels->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
             } else {
-                D_800BD0B0->wideSlots[i] = appendWideChannelMessage(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
+                messageChannels->wideSlots[i] = appendWideChannelMessage(messageChannels->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
             }
         } else {
-            D_800BD0B0->wideSlots[i] = -1;
+            messageChannels->wideSlots[i] = -1;
         }
     }
 }
@@ -4176,7 +4176,7 @@ void updateWideEffectTrails(void)
 
 int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
 {
-    u32 mask = D_800BD0B0->f12124;
+    u32 mask = messageChannels->f12124;
     Unk800BD0B0_Chan *c;
     Unk800BD0B0_Msg *e;
     s32 h;
@@ -4185,13 +4185,13 @@ int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
         ch = 0;
         while (mask & (1 << ch)) ch++;
         mask |= 1 << ch;
-        c = &D_800BD0B0->f12128[ch];
+        c = &messageChannels->f12128[ch];
         c->f4 = 0;
         c->f0 = 0;
-        D_800BD0B0->f12124 = mask;
+        messageChannels->f12124 = mask;
     } else {
         if (~mask & (1 << ch)) return -1;
-        c = &D_800BD0B0->f12128[ch];
+        c = &messageChannels->f12128[ch];
     }
     if (c->f0 - c->f4 >= 0x20) return ch;
     {
@@ -4212,12 +4212,12 @@ int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
 
 int updateLastChannelMessage(int ch, Unk800BD0B0_Msg *m)
 {
-    u32 mask = D_800BD0B0->f12124;
+    u32 mask = messageChannels->f12124;
     Unk800BD0B0_Chan *c;
     Unk800BD0B0_Msg *p;
     if (ch < 0 || (~mask & (1U << ch)))
         return -1;
-    c = &D_800BD0B0->f12128[ch];
+    c = &messageChannels->f12128[ch];
     p = &c->f108[(c->f0 - 1) & 31];
     p->f0 = m->f0;
     p->f4 = m->f4;
@@ -4231,9 +4231,9 @@ int updateLastChannelMessage(int ch, Unk800BD0B0_Msg *m)
 void tickNarrowChannels(void)
 {
     int i;
-    u32 flags = D_800BD0B0->f12124;
+    u32 flags = messageChannels->f12124;
     int j;
-    Unk800BD0B0_Chan *c = D_800BD0B0->f12128;
+    Unk800BD0B0_Chan *c = messageChannels->f12128;
 
     for (i = 0; i < 32; i++, c++) {
         if (flags & (1U << i)) {
@@ -4247,7 +4247,7 @@ void tickNarrowChannels(void)
                 flags &= ~(1U << i);
         }
     }
-    D_800BD0B0->f12124 = flags;
+    messageChannels->f12124 = flags;
 }
 
 /* One cross section of a trail on the scratchpad: its message, the two
@@ -4333,8 +4333,8 @@ u_long *drawNarrowChannelTrails(u_long *ot, u_long *prim)
     u32 bit; /* FAKE(var): sharing the bit across passes keeps 1 in s7. */
     int hidden;
 
-    c = D_800BD0B0->f12128;
-    mask = D_800BD0B0->f12124;
+    c = messageChannels->f12128;
+    mask = messageChannels->f12124;
     if (mask == 0) {
         return prim;
     }
@@ -4583,17 +4583,17 @@ void resetMessageChannels(void)
 {
     int i;
 
-    D_800BD0B0->f0 = 0;
-    D_800BD0B0->f12124 = 0;
+    messageChannels->f0 = 0;
+    messageChannels->f12124 = 0;
     for (i = 0; i < 32; i++)
-        D_800BD0B0->wideSlots[i] = -1;
+        messageChannels->wideSlots[i] = -1;
     for (i = 0; i < 32; i++)
-        D_800BD0B0->narrowSlots[i] = -1;
+        messageChannels->narrowSlots[i] = -1;
 }
 
 void initMessageChannels(void)
 {
-    D_800BD0B0 = allocResidentBytes(0x1C248);
+    messageChannels = allocResidentBytes(0x1C248);
     resetMessageChannels();
 }
 
@@ -4611,17 +4611,17 @@ u_long *func_8007DB00(u_long *ot, u_long *prim)
 
 void initReplayRing(void)
 {
-    Unk800BD0B8 *p;
+    ReplayRing *p;
     int remaining; /* FAKE(var): byte count and descending record index share a1 */
 
-    p = D_800BD0B8 = allocResidentBytes(sizeof(Unk800BD0B8));
+    p = replayRing = allocResidentBytes(sizeof(ReplayRing));
     p->f0 = 0;
     p->playbackFrame = 0;
     p->f184C = -1;
     remaining = residentBytesRemaining() - 0x8000;
-    D_800BD0B8->bytes = remaining;
-    D_800BD0B8->f4 = allocResidentBytes(remaining);
-    p = D_800BD0B8;
+    replayRing->bytes = remaining;
+    replayRing->f4 = allocResidentBytes(remaining);
+    p = replayRing;
     p->f8 = p->f4 + p->bytes / 4 - 16;
     p->fC = p->f10 = p->f4;
     for (remaining = 63; remaining >= 0; remaining--)
@@ -4630,7 +4630,7 @@ void initReplayRing(void)
 
 void bindReplayRing(int **arg)
 {
-    Unk800BD0B8 *p = (Unk800BD0B8 *)arg[0];
+    ReplayRing *p = (ReplayRing *)arg[0];
     int *base = arg[1];
     u_long start;
     u_long off;
@@ -4638,16 +4638,16 @@ void bindReplayRing(int **arg)
     off = (u_long)p->f10;
     p->f4 = base;
     p->f8 = base + p->bytes / 4 - 16;
-    D_800BD0B8 = p;
+    replayRing = p;
     p->playbackFrame = 0;
     p->f184C = -1;
     start = (u_long)p->f4;
     if (~off & 0x80000000)
         p->f10 = (int *)(start + off);
 
-    off = (u_long)D_800BD0B8->fC;
+    off = (u_long)replayRing->fC;
     if (~off & 0x80000000)
-        D_800BD0B8->fC = (int *)(start + off);
+        replayRing->fC = (int *)(start + off);
 }
 
 /* Applies one object message: bits 7-9 pick the kind, bits 10-15 the 0x20-byte record. */
@@ -4657,7 +4657,7 @@ void func_8007DC3C(unsigned *a0, char *a1)
 
     switch ((*a0 >> 7) & 7) {
     case 0:
-        *(int *)((char *)D_800BD0B8 + 0x14) = 1;
+        *(int *)((char *)replayRing + 0x14) = 1;
         break;
     case 1:
         a1 += (*a0 >> 5) & 0x7E0;
@@ -4682,10 +4682,10 @@ void func_8007DC3C(unsigned *a0, char *a1)
         if (v == 0) {
             v = -1;
         }
-        D_800BD0B8->requestedTarget = v;
-        *(int *)((char *)D_800BD0B8 + 0x1830) = 0;
-        *(int *)((char *)D_800BD0B8 + 0x1834) = 0;
-        *(int *)((char *)D_800BD0B8 + 0x1838) = 0;
+        replayRing->requestedTarget = v;
+        *(int *)((char *)replayRing + 0x1830) = 0;
+        *(int *)((char *)replayRing + 0x1834) = 0;
+        *(int *)((char *)replayRing + 0x1838) = 0;
         break;
     }
 }
@@ -4710,7 +4710,7 @@ void func_8007DD58(int *a0, char *a1)
 
 int dispatchObjectMessage(int *s)
 {
-    char *recs = (char *)D_800BD0B8 + 0x18;
+    char *recs = (char *)replayRing + 0x18;
     switch (((u32)*s >> 4) & 7) {
     case 0:
         func_8007DC3C((unsigned *)s, recs);
@@ -4724,26 +4724,26 @@ int dispatchObjectMessage(int *s)
 
 void consumeObjectMessages(int count)
 {
-    int *p = D_800BD0B8->f10;
-    int *end = D_800BD0B8->f8;
+    int *p = replayRing->f10;
+    int *end = replayRing->f8;
     int total = 0;
     int n;
 
     while (total < count) {
         if (*p == 1)
-            D_800BD0B8->f0--;
+            replayRing->f0--;
         n = dispatchObjectMessage(p);
         p += n;
         total += n;
         if ((long)p >= (long)end)
-            p = D_800BD0B8->f4;
+            p = replayRing->f4;
     }
-    D_800BD0B8->f10 = p;
+    replayRing->f10 = p;
 }
 
 struct BF *reserveObjectMessage(int n)
 {
-    Unk800BD0B8 *p = D_800BD0B8;
+    ReplayRing *p = replayRing;
     int *old = p->fC;
     int *next = old + n;
     int *read = p->f10;
@@ -4755,7 +4755,7 @@ struct BF *reserveObjectMessage(int n)
     } else if ((long)read >= (long)old && (long)next >= (long)read && p->f0) {
         consumeObjectMessages(n);
     }
-    D_800BD0B8->fC = next;
+    replayRing->fC = next;
     return (struct BF *)old;
 }
 
@@ -5114,9 +5114,9 @@ void func_8007E720(void)
     for (i = 0; i < 0x40; i++) {
         r = 0;
         s1 = (Unk800BD0B8_818 *)sceneObjectSlots[i];
-        s4 = &D_800BD0B8->f818[i];
-        if (i == (D_800BD0B8->f184C & 0x3F)) {
-            r = (u32)~D_800BD0B8->f184C >> 31;
+        s4 = &replayRing->f818[i];
+        if (i == (replayRing->f184C & 0x3F)) {
+            r = (u32)~replayRing->f184C >> 31;
         }
         if ((s4->f0 & 0x14000) == 0x14000 || (s1->f0 & 0x14000) == 0x14000 || r) {
             r = func_8007E5BC((Unk800BCE4C *)s4, (Unk800BCE4C *)s1);
@@ -5143,7 +5143,7 @@ void func_8007E720(void)
 
 void recordReplayTarget(int arg)
 {
-    D_800BD0B8->f184C = arg;
+    replayRing->f184C = arg;
     func_8007DFC4(4, arg, 0, 0);
 }
 
@@ -5283,12 +5283,12 @@ void func_8007EC54(s32 arg)
     int i;
     int local;
 
-    x = D_800BD0B8->f10;
-    for (i = 0; i < D_800BD0B8->f0; i++) {
+    x = replayRing->f10;
+    for (i = 0; i < replayRing->f0; i++) {
         local = 0;
         do {
-            if ((s32)x >= (s32)D_800BD0B8->f8) {
-                x = D_800BD0B8->f4;
+            if ((s32)x >= (s32)replayRing->f8) {
+                x = replayRing->f4;
             }
             x = func_8007EBB4(x, &local, arg);
         } while (local == 0);
@@ -5380,7 +5380,7 @@ void func_8007F0F8(void)
     int *p;
     int *b;
 
-    b = (int *)D_800BD0B8;
+    b = (int *)replayRing;
     i = 0;
     if (b[0] == 0) {
         s3 = 0x818;
@@ -5388,15 +5388,15 @@ void func_8007F0F8(void)
         b[3] = b[4] = b[1];
         for (; i < 0x40; i++) {
             p = (int *)sceneObjectSlots[i];
-            copyWordsForward((int *)((char *)D_800BD0B8 + s2), p, 8);
+            copyWordsForward((int *)((char *)replayRing + s2), p, 8);
             s2 += 0x20;
-            copyWordsForward((int *)((char *)D_800BD0B8 + s3), p, 8);
+            copyWordsForward((int *)((char *)replayRing + s3), p, 8);
             s3 += 0x20;
         }
     }
     func_8007E720();
     func_8007DFC4(0, 0, 0, 0);
-    b = (int *)D_800BD0B8;
+    b = (int *)replayRing;
     b[0] = b[0] + 1;
 }
 
@@ -5405,7 +5405,7 @@ extern void func_8007F048(int *, char *);
 /* Dispatches one queued message on its class and returns the next one (the low four bits are its length in words). */
 int *func_8007F1D4(int *arg)
 {
-    char *recs = (char *)D_800BD0B8->playback;
+    char *recs = (char *)replayRing->playback;
     struct BF *m = (struct BF *)arg;
 
     switch (m->b) {
@@ -5436,37 +5436,37 @@ void func_8007F298(void)
     MATRIX m;
     int a, b, c;
 
-    D_800BD0B8->playbackFrame = 0;
-    D_800BD0B8->requestedTarget = -1;
-    D_800BD0B8->activeTarget = -1;
-    D_800BD0B8->targetDelay = 0;
-    D_800BD0B8->readCursor = D_800BD0B8->f10;
+    replayRing->playbackFrame = 0;
+    replayRing->requestedTarget = -1;
+    replayRing->activeTarget = -1;
+    replayRing->targetDelay = 0;
+    replayRing->readCursor = replayRing->f10;
     memset(&sv, 0, sizeof(sv));
     sv.vz = 0x4800;
-    buildYxzRotationQ12((SVECTOR *)((char *)D_800BD0B8 + 0x1038), &m);
+    buildYxzRotationQ12((SVECTOR *)((char *)replayRing + 0x1038), &m);
     gte_SetRotMatrix(&m);
     gte_ldv0(&sv);
     gte_rtv0();
-    gte_stlvnl((VECTOR *)((char *)D_800BD0B8 + 0x1820));
-    a = *(int *)((char *)D_800BD0B8 + 0x1820);
-    b = *(int *)((char *)D_800BD0B8 + 0x1824);
-    *(int *)((char *)D_800BD0B8 + 0x1830) = 0;
-    *(int *)((char *)D_800BD0B8 + 0x1834) = 0;
-    *(int *)((char *)D_800BD0B8 + 0x1838) = 0;
-    *(int *)((char *)D_800BD0B8 + 0x1820) = a << 3;
-    c = *(int *)((char *)D_800BD0B8 + 0x1828);
-    *(int *)((char *)D_800BD0B8 + 0x1824) = b << 3;
-    *(int *)((char *)D_800BD0B8 + 0x1828) = c << 3;
+    gte_stlvnl((VECTOR *)((char *)replayRing + 0x1820));
+    a = *(int *)((char *)replayRing + 0x1820);
+    b = *(int *)((char *)replayRing + 0x1824);
+    *(int *)((char *)replayRing + 0x1830) = 0;
+    *(int *)((char *)replayRing + 0x1834) = 0;
+    *(int *)((char *)replayRing + 0x1838) = 0;
+    *(int *)((char *)replayRing + 0x1820) = a << 3;
+    c = *(int *)((char *)replayRing + 0x1828);
+    *(int *)((char *)replayRing + 0x1824) = b << 3;
+    *(int *)((char *)replayRing + 0x1828) = c << 3;
     resetEffectPools();
     resetMessageChannels();
     resetParticlePools();
     for (i = 0; i < 0x40; i++) {
-        copyWordsForward((int *)&D_800BD0B8->playback[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+        copyWordsForward((int *)&replayRing->playback[i], (int *)((char *)replayRing + 0x18 + i * 0x20), 8);
     }
     for (i = 0; i < 0x40; i++) {
-        copyWordsForward((int *)sceneObjectSlots[i], (int *)((char *)D_800BD0B8 + 0x18 + i * 0x20), 8);
+        copyWordsForward((int *)sceneObjectSlots[i], (int *)((char *)replayRing + 0x18 + i * 0x20), 8);
     }
-    setReplayPlayerPoseAndDelta((T_796B8 *)((char *)*sceneObjectSlots + 8), (T2_796B8 *)((char *)D_800BD0B8 + 0x1820));
+    setReplayPlayerPoseAndDelta((T_796B8 *)((char *)*sceneObjectSlots + 8), (T2_796B8 *)((char *)replayRing + 0x1820));
     setReplayTarget(0, 0, 0);
 }
 
@@ -5496,7 +5496,7 @@ void beginReplayScene(void)
     i = 0;
     off = 0x1850;
     for (; i < 0x40; i++) {
-        copyWordsForward((int *)((char *)D_800BD0B8 + off), (int *)sceneObjectSlots[i], 8);
+        copyWordsForward((int *)((char *)replayRing + off), (int *)sceneObjectSlots[i], 8);
         off += 0x20;
     }
     func_8007F298();
@@ -5511,32 +5511,32 @@ int advanceReplayFrame(void)
     int previousTarget, i, k;
     T_796B8 *target;
 
-    if (D_800BD0B8->playbackFrame >= D_800BD0B8->f0)
+    if (replayRing->playbackFrame >= replayRing->f0)
         return 1;
-    previousTarget = D_800BD0B8->requestedTarget;
-    cursor = D_800BD0B8->readCursor;
-    D_800BD0B8->playbackFrame++;
-    D_800BD0B8->f14 = 0;
+    previousTarget = replayRing->requestedTarget;
+    cursor = replayRing->readCursor;
+    replayRing->playbackFrame++;
+    replayRing->f14 = 0;
     do {
-        if ((int)cursor >= (int)D_800BD0B8->f8)
-            cursor = D_800BD0B8->f4;
+        if ((int)cursor >= (int)replayRing->f8)
+            cursor = replayRing->f4;
         cursor = func_8007F1D4(cursor);
-    } while (D_800BD0B8->f14 == 0);
-    D_800BD0B8->readCursor = cursor;
-    if (previousTarget != D_800BD0B8->requestedTarget) {
-        D_800BD0B8->targetDelay = 0x96;
+    } while (replayRing->f14 == 0);
+    replayRing->readCursor = cursor;
+    if (previousTarget != replayRing->requestedTarget) {
+        replayRing->targetDelay = 0x96;
         if (previousTarget == -1)
-            D_800BD0B8->activeTarget = D_800BD0B8->requestedTarget;
+            replayRing->activeTarget = replayRing->requestedTarget;
     }
-    if (D_800BD0B8->targetDelay)
-        D_800BD0B8->targetDelay--;
+    if (replayRing->targetDelay)
+        replayRing->targetDelay--;
     else
-        D_800BD0B8->activeTarget = D_800BD0B8->requestedTarget;
+        replayRing->activeTarget = replayRing->requestedTarget;
     {
         Unk800BCE4C **e = sceneObjectSlots;
         Unk800BD0B8_818 *q = (Unk800BD0B8_818 *)e[0];
         int x = q->f8[0], y = q->f8[1], z = q->f8[2];
-        Unk800BD0B8 *g = D_800BD0B8;
+        ReplayRing *g = replayRing;
         q = &g->playback[0];
         x = q->f8[0] - x;
         y = q->f8[1] - y;
@@ -5560,13 +5560,13 @@ int advanceReplayFrame(void)
         }
     }
     for (i = 0; i < 0x40; i++)
-        copyWordsForward((int *)sceneObjectSlots[i], (int *)&D_800BD0B8->playback[i], 8);
+        copyWordsForward((int *)sceneObjectSlots[i], (int *)&replayRing->playback[i], 8);
     target = 0;
     {
         int mode = 0;
 
-        setReplayPlayerPoseAndDelta((T_796B8 *)&(*sceneObjectSlots)->position, (T2_796B8 *)D_800BD0B8->playerDelta);
-        k = D_800BD0B8->activeTarget;
+        setReplayPlayerPoseAndDelta((T_796B8 *)&(*sceneObjectSlots)->position, (T2_796B8 *)replayRing->playerDelta);
+        k = replayRing->activeTarget;
         if (k >= 0) {
             Unk800BCE4C *q = sceneObjectSlots[k];
             target = (T_796B8 *)&q->position;
@@ -5577,7 +5577,7 @@ int advanceReplayFrame(void)
             else
                 mode = 2;
         }
-        setReplayTarget(target, (T2_796B8 *)D_800BD0B8->targetDelta, mode);
+        setReplayTarget(target, (T2_796B8 *)replayRing->targetDelta, mode);
     }
     return 0;
 }
@@ -5589,11 +5589,11 @@ void restoreReplayObjects(void)
     requestStreamFadeOut(0);
     func_8007F298();
     func_8007EC54(1);
-    D_800BD0B8->f0 = 0;
-    D_800BD0B8->playbackFrame = 0;
+    replayRing->f0 = 0;
+    replayRing->playbackFrame = 0;
     gameDisplayState->f0 &= ~0x10000000;
     for (i = 0; i < 64; i++)
-        copyWordsForward((int *)sceneObjectSlots[i], D_800BD0B8->saved[i], 8);
+        copyWordsForward((int *)sceneObjectSlots[i], replayRing->saved[i], 8);
     resetParticlePools();
     if (gameDisplayState->f3A5)
         stageScene->f0 |= 0x10000000;

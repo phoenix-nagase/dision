@@ -88,7 +88,7 @@ int getGameVoiceState(int a0);
 
 /* Used by this file alone; defined in another. */
 
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 s32 checkObjectFloorApproach(s32);
 s32 checkObjectCeilingApproach(s32);
 s32 checkMissionBoundary(s32);
@@ -161,7 +161,7 @@ void dispatchObjectTasks(void)
         if (p->currentActionId == 7)
             continue;
         one = 1;
-        if (D_800BD080->f0 & (one << i)) {
+        if (particlePools->f0 & (one << i)) {
             p->requestedActionId = 7;
             p->f60 = detachObjectLink(i);
             continue;
@@ -643,13 +643,13 @@ s32 updatePrimaryLauncher(s32 i)
     }
     if (p->f60 < 32) {
         u32 one = 1;
-        if (D_800BD080->f0 & (one << p->f60)) {
+        if (particlePools->f0 & (one << p->f60)) {
             p->f5C.parts.timer = 0;
             return 0;
         }
     } else {
         u32 mask = 1U << (p->f60 - 32);
-        if (D_800BD080->f4 & mask) {
+        if (particlePools->f4 & mask) {
             p->f5C.parts.timer = 0;
             return 0;
         }
@@ -770,14 +770,14 @@ void updateNearestObjectVoices(void)
             }
         }
     }
-    func_8002F770(id, out);
+    assignTrackedSlots(id, out);
     if (trackedSlots[0].objectIndex != -1) {
         trackedSlots[0].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[0].objectIndex]->position;
     }
     if (trackedSlots[1].objectIndex != -1) {
         trackedSlots[1].pose = *(Unk80071770 *)&sceneObjectSlots[trackedSlots[1].objectIndex]->position;
     }
-    func_8002F9AC(&stageScene->activeCamera->f4);
+    updateTrackedVoices(&stageScene->activeCamera->f4);
 }
 
 void initDebriefReplay(void)
@@ -2374,7 +2374,7 @@ s32 updateObjectGroup(s32 arg0)
             count++;
             if (state->f7 != 1) {
                 bit = 1 << group->f4[i];
-                if (D_800BD080->f0 & bit) {
+                if (particlePools->f0 & bit) {
                     state->f7 = 1;
                     state->f8 = 0;
                 }

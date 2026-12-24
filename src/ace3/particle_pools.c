@@ -2,4 +2,4 @@
 #include "ace3/structs.h"
 
 /* Set by allocateParticlePools and shared by the particle update and draw paths. */
-Unk800BD080 *D_800BD080;
+ParticlePools *particlePools;

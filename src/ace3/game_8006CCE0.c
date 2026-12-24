@@ -10,7 +10,7 @@
 #include "ace3/variables.h"
 
 Unk800BD098 *D_800BD098;
-Unk800BCE50 *D_800BCE50;
+DisplayScene *displayScene;
 extern Unk80071770 rotatedPose;
 static AxisState *D_800BD088;
 static AxisOutput *D_800BD08C;
@@ -173,7 +173,7 @@ void initPlayerAircraft(Unk800BCE4C *p)
     D_800BD098->normal.vy = 0;
     D_800BD098->normal.vz = 0;
     D_800BD098->f38 = 0;
-    func_80030178();
+    initEngineVoiceState();
 }
 
 void restorePlayerHealthForRetry(void)
@@ -1179,7 +1179,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     player->f30.vx = sv.vx;
     player->f30.vy = sv.vy;
     player->f30.vz = sv.vz;
-    func_80030F64(&player->rotation, &player->f30);
+    applyOrientationDelta(&player->rotation, &player->f30);
     updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
     func_800293F0(0x1000 - ctl);
 }
@@ -1291,7 +1291,7 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
     body->turn.vx = sv.vx;
     body->turn.vy = sv.vy;
     body->turn.vz = sv.vz;
-    func_80030F64(&body->rot, &body->turn);
+    applyOrientationDelta(&body->rot, &body->turn);
     speed = gteVectorLength(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
     buildTransposedYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
@@ -1375,12 +1375,12 @@ void applyPlayerOrientationRequests(Unk800BCE4C *obj, Unk800BD094 *ref)
         return;
     }
     if (obj->f54 & 0x400000) {
-        func_80030F64(&obj->rotation, &obj->f30);
+        applyOrientationDelta(&obj->rotation, &obj->f30);
     }
     if (obj->f54 & 0x100000) {
-        func_80030F64(&ref->f40, &obj->f30);
+        applyOrientationDelta(&ref->f40, &obj->f30);
         if (obj->f54 & 0x100000) {
-            func_800313A8(&obj->rotation, &obj->f30, &ref->f40);
+            composeOrientationDelta(&obj->rotation, &obj->f30, &ref->f40);
         }
     }
     if (obj->f54 & 0x20000) {
@@ -1679,7 +1679,7 @@ void queuePlayerGunParticle(s32 arg0)
 {
     MATRIX m;
     Unk800BCE4C *obj = sceneObjectSlots[0];
-    SVECTOR *v = &D_800BCE50->secondary.effects->f90;
+    SVECTOR *v = &displayScene->secondary.effects->f90;
 
     buildYxzRotationQ12(&obj->rotation, &m);
     gte_SetRotMatrix(&m);
@@ -1792,7 +1792,7 @@ void fireGun6(void)
 void buildPlayerWeaponLaunchPose(Unk800BCE4C *arg0, Unk80071770 *arg1)
 {
     MATRIX m;
-    SVECTOR *v = &D_800BCE50->secondary.effects->f98[D_800BD098->f1C & 1];
+    SVECTOR *v = &displayScene->secondary.effects->f98[D_800BD098->f1C & 1];
 
     buildYxzRotationQ12(&arg0->rotation, &m);
     gte_SetRotMatrix(&m);
@@ -2084,7 +2084,7 @@ void updatePlayerFlightAudio(void)
     flightAudio.throttle = out->throttle;
     flightAudio.fC = p->f30;
     flightAudio.fA = p->f34;
-    func_800301F0(&flightAudio);
+    updateEngineVoices(&flightAudio);
 }
 
 void func_800293F0(int);

@@ -28,7 +28,7 @@ _Static_assert(__builtin_offsetof(StageEffects, particles) == 0x10C0, "particles
 _Static_assert(__builtin_offsetof(StageEffects, bursts) == 0x33C4, "bursts");
 _Static_assert(__builtin_offsetof(StageEffects, callbacks) == 0x36C8, "callbacks");
 #endif
-Unk800BCE50 *D_800BCE50;
+DisplayScene *displayScene;
 extern Unk800BD098 *D_800BD098;
 
 void emitDestructionSmoke(s32 *, s32 *);
@@ -4590,7 +4590,7 @@ void updateStagedGroundExplosion(s32 c, Unk800BCF90_36C4 *r)
             y -= 0x78000;
         }
         if (stageScene->f0 & 2)
-            func_8002F460(0x18, &r->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &r->f4, 1);
     }
 }
 
@@ -4639,7 +4639,7 @@ void updateTwoRowExplosion(int age, Unk800BCF90_36C4 *p)
     Unk800BCF90_1098 *q;
 
     if (age == 0x50 && (stageScene->f0 & 2)) {
-        func_8002F460(0x18, &p->f4, 1);
+        retriggerGameSampleAtPosition(0x18, &p->f4, 1);
     }
     if ((unsigned)(age - 0x50) < 0x10) {
         k = age - 0x50;
@@ -4722,7 +4722,7 @@ void emitFinalFlashAndSparkRow(int age, Unk800BCF90_36C4 *slot)
             x += 0xFA000;
         }
         if (stageScene->f0 & 2)
-            func_8002F460(0x18, &slot->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &slot->f4, 1);
     }
 }
 
@@ -4945,7 +4945,7 @@ void updateExplosionAlongZ(int a0, Unk800BCF90_36C4 *a1)
 L:
     if (a0 == v0) {
         if (stageScene->f0 & 2) {
-            func_8002F460(0x18, &a1->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &a1->f4, 1);
         }
     }
     x = a0 - 0x52;
@@ -4986,7 +4986,7 @@ void updateExplosionAlongX(int a0, Unk800BCF90_36C4 *a1)
     }
     if (a0 == 0x52) {
         if (stageScene->f0 & 2) {
-            func_8002F460(0x18, &a1->f4, 1);
+            retriggerGameSampleAtPosition(0x18, &a1->f4, 1);
         }
     }
     x = a0 - 0x52;
@@ -6357,8 +6357,8 @@ typedef struct {
     Unk8008C0A0_src *f3FC;
 } Unk8008C0A0_ctx;
 
-/* The settings behind D_800BCE50, as this function reads them. */
-#define TRAIL_SET ((Unk8008C0A0_set *)D_800BCE50->secondary.effects)
+/* The settings behind displayScene, as this function reads them. */
+#define TRAIL_SET ((Unk8008C0A0_set *)displayScene->secondary.effects)
 
 void func_8008C0A0(void *work)
 {
@@ -8610,7 +8610,7 @@ void func_8008FFAC(int *arg)
 
 void copyEffectParams(void *dst)
 {
-    *(EffectParams *)((u8 *)dst + 8) = *(EffectParams *)((u8 *)D_800BCE50->secondary.effects + 0x7C);
+    *(EffectParams *)((u8 *)dst + 8) = *(EffectParams *)((u8 *)displayScene->secondary.effects + 0x7C);
 }
 
 void func_8007EFBC(int, int);

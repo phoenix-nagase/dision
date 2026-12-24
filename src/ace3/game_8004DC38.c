@@ -101,11 +101,11 @@ s32 D_800BCEA8;
 Unk800BD034 *D_800BD034;
 s32 D_800BD024;
 Unk800BD030_0 *D_800BD02C;
-extern u8 D_800BCE8E;
+extern u8 inputPortraitCode;
 extern u8 actorEventCodes[];
 extern s32 actorSpawnX[];
 extern s32 actorSpawnZ[];
-extern Unk800BCE94 D_800BCE94;
+extern InputSpriteCodes inputSpriteCodes;
 extern Unk8002E8DC sourceAudio;
 u8 D_800BCEF0;
 Unk800BCEB8 *missionOffsets;
@@ -739,11 +739,11 @@ void stepPointAction(s32 arg0)
     }
 }
 
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 extern s32 actorPitchBase[];
 extern s32 actorPitchShift[];
 
-/* The per-object indices at +8 correspond to Unk800BD080.slots[64]. */
+/* The per-object indices at +8 correspond to ParticlePools.slots[64]. */
 typedef struct { char pad0[8]; u8 f8[0x40]; } Unk800BD080_8;
 
 s32 stepThreatResponseAction(s32 arg0)
@@ -752,7 +752,7 @@ s32 stepThreatResponseAction(s32 arg0)
     Unk800BCF24 *k = D_800BCEF8[arg0].f14;
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
-    Unk800BD080_C8 *m = &D_800BD080->fC8[((Unk800BD080_8 *)D_800BD080)->f8[arg0]];
+    Unk800BD080_C8 *m = &particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]];
     s32 lvl;
     s16 ang;
 
@@ -763,7 +763,7 @@ s32 stepThreatResponseAction(s32 arg0)
         p->actionPhase = 1;
         p->actionCounter = w->f12 + (w->f10 - (w->f1 - 0x16));
         if (~objectSlotFlags[arg0] & 0x800000) {
-            s32 fl = D_800BD080->fC8[((Unk800BD080_8 *)D_800BD080)->f8[arg0]].f6C;
+            s32 fl = particlePools->fC8[((Unk800BD080_8 *)particlePools)->f8[arg0]].f6C;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
                 p->actionPhase = 0x10;
@@ -2304,7 +2304,7 @@ s32 updateSecondaryGun(s32 arg0, s32 arg1)
     return 0;
 }
 
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 extern VECTOR effectZeroVelocity;
 
 s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
@@ -2322,12 +2322,12 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
     if (id < 0x20) {
         u32 one = 1;
 
-        if (D_800BD080->f0 & (one << id))
+        if (particlePools->f0 & (one << id))
             return 1;
     } else {
         u32 mask = 1U << (id - 0x20);
 
-        if (D_800BD080->f4 & mask)
+        if (particlePools->f4 & mask)
             return 1;
     }
     phase = o->f5A;
@@ -3577,8 +3577,8 @@ void updateRadioCueQueue(void)
         radioCueState = RADIO_IDLE;
         radioCueQueue->activeCue = 0xFF;
     }
-    if (radioCueQueue->activeCue == 0xFF && D_800BCE8E != 0) {
-        D_800BCE8E = 0;
+    if (radioCueQueue->activeCue == 0xFF && inputPortraitCode != 0) {
+        inputPortraitCode = 0;
         hidePanelPortrait(1);
     }
     if (gameDisplayState->f39C == 1) {
@@ -3631,9 +3631,9 @@ s32 updateRadioStream(void)
 {
     if (radioStreamPhase == 2) {
         if (gameDisplayState->f39C == 1) {
-            setPanelPortrait(D_800BCE8E, 0x52, 0x1E);
+            setPanelPortrait(inputPortraitCode, 0x52, 0x1E);
         } else {
-            setPanelPortrait(D_800BCE8E, 0x10C, 0x1E);
+            setPanelPortrait(inputPortraitCode, 0x10C, 0x1E);
         }
         return 1;
     }
@@ -3686,11 +3686,11 @@ s32 updateRadioScript(void)
                 Unk800BD030 *d = D_800BD030; /* FAKE(var): loads the pointer ahead of the index */
                 (&d->voiceSlot)[r->opcode] = r->operand;
             } else if (op == 4) {
-                D_800BCE8E = r->operand;
+                inputPortraitCode = r->operand;
                 if (gameDisplayState->f39C == 1) {
-                    setPanelPortrait(D_800BCE8E, 0x52, 0x1E);
+                    setPanelPortrait(inputPortraitCode, 0x52, 0x1E);
                 } else {
-                    setPanelPortrait(D_800BCE8E, 0x10C, 0x1E);
+                    setPanelPortrait(inputPortraitCode, 0x10C, 0x1E);
                 }
                 D_800BD030->fC = r->operand;
             }
@@ -3702,9 +3702,9 @@ s32 updateRadioScript(void)
             }
         } while (r->frame == D_800BD030->frame);
     }
-    D_800BCE94.f0 = D_800BD030->firstSpriteCode;
-    D_800BCE94.f1 = D_800BD030->secondSpriteCode;
-    D_800BCE94.f2 = 0;
+    inputSpriteCodes.f0 = D_800BD030->firstSpriteCode;
+    inputSpriteCodes.f1 = D_800BD030->secondSpriteCode;
+    inputSpriteCodes.f2 = 0;
     if (D_800BD030->nextStep != 0) {
         D_800BD030->frame++;
         if (r->frame < D_800BD030->frame) {

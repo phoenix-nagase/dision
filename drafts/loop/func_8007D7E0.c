@@ -7,7 +7,7 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern char *D_800BD0B0;
+extern char *messageChannels;
 extern char D_800B4144[];
 extern int appendNarrowChannelMessage(int a, void *b);
 extern void func_8007CDF8(int a, void *b);
@@ -24,7 +24,7 @@ void func_8007D7E0(void)
     for (i = 0; i < 0x20; i++) {
         p = sceneObjectSlots[i];
         if ((p->flags & 0x14000) != 0x14000 || !(p->f5 & 8)) {
-            (D_800BD0B0 + i + 0x18000)[0x4228] = -1;
+            (messageChannels + i + 0x18000)[0x4228] = -1;
             continue;
         }
         s = p->f48;
@@ -51,12 +51,12 @@ void func_8007D7E0(void)
         b[14] = b[18] * 8 + z;
         b[13] = b[17] * 8 + y;
         if ((stageScene->fC & 1) != (i & 1)) {
-            if ((D_800BD0B0 + i + 0x18000)[0x4228] >= 0) {
-                func_8007CDF8((D_800BD0B0 + i + 0x18000)[0x4228], (void *)0x1F800020);
+            if ((messageChannels + i + 0x18000)[0x4228] >= 0) {
+                func_8007CDF8((messageChannels + i + 0x18000)[0x4228], (void *)0x1F800020);
             }
         } else {
-            (D_800BD0B0 + i + 0x18000)[0x4228] =
-                appendNarrowChannelMessage((D_800BD0B0 + i + 0x18000)[0x4228], (void *)0x1F800020);
+            (messageChannels + i + 0x18000)[0x4228] =
+                appendNarrowChannelMessage((messageChannels + i + 0x18000)[0x4228], (void *)0x1F800020);
         }
     }
 }

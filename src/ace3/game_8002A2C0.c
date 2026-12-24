@@ -21,8 +21,8 @@ _Static_assert(__builtin_offsetof(StreamQueue, priority) == 0x14C, "priority com
 _Static_assert(__builtin_offsetof(StreamQueue, mono) == 0x160, "command end");
 _Static_assert(sizeof(InputLayout) == 20, "input table stride");
 _Static_assert(__builtin_offsetof(InputLayout, source) == 0x10, "input source");
-_Static_assert(__builtin_offsetof(Unk800BCE88, f18) == 0x18, "input dimensions");
-_Static_assert(__builtin_offsetof(Unk800BCE88, input.slots.frames) == 0xA, "hold times");
+_Static_assert(__builtin_offsetof(InputSpriteState, f18) == 0x18, "input dimensions");
+_Static_assert(__builtin_offsetof(InputSpriteState, input.slots.frames) == 0xA, "hold times");
 #endif
 extern SpuCommonAttr gameSpuCommon;
 extern VECTOR slotOrigin;
@@ -35,22 +35,22 @@ u8 D_800BCEA1;
 u8 D_800BCEA2;
 u8 D_800BCEA3;
 extern SpuReverbDepth gameReverb;
-static Unk800C5A10 D_800C5A10[144];
+static GameSampleDescriptor gameSampleDescriptors[144];
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(D_800C5A10) == 0xB40, "record table extent");
+_Static_assert(sizeof(gameSampleDescriptors) == 0xB40, "record table extent");
 #endif
-Unk800BCE94 D_800BCE94;
+InputSpriteCodes inputSpriteCodes;
 extern InputLayout inputLayouts[11];
 extern InputRect inputSpriteRects[30];
-Unk800BCE88 *D_800BCE88;
-s32 D_800BCE90;
-u8 D_800BCE8C;
-u8 D_800BCE8E;
-u8 D_800BCE8F;
+InputSpriteState *inputSpriteState;
+s32 lastInputStreamWord;
+u8 inputSpritesEnabled;
+u8 inputPortraitCode;
+u8 inputStreamBits2To4;
 StreamCursor *streamCursorPtr;
 extern QueuedSound queuedSounds[32];
-unsigned char D_800BCE98;
-unsigned char D_800BCE99;
+unsigned char soundQueueReadIndex;
+unsigned char soundQueueWriteIndex;
 unsigned char D_800BCEA0;
 unsigned char D_800BCEA4;
 unsigned char D_800BCEA5;
@@ -1470,25 +1470,25 @@ int getResourceDiscMask(s32 id)
     return ((unsigned)*(int *)func_8002995C(id) >> 29) & 3;
 }
 
-extern Unk800BCE88 inputState;
+extern InputSpriteState inputState;
 
 int initInputSprites(void)
 {
     int i;
 
-    D_800BCE94.f2 = 0;
-    D_800BCE94.f1 = 0;
-    D_800BCE94.f0 = 0;
-    D_800BCE8F = 0;
-    D_800BCE8E = 0;
-    D_800BCE88 = &inputState;
+    inputSpriteCodes.f2 = 0;
+    inputSpriteCodes.f1 = 0;
+    inputSpriteCodes.f0 = 0;
+    inputStreamBits2To4 = 0;
+    inputPortraitCode = 0;
+    inputSpriteState = &inputState;
     for (i = 0; i < 3; i++) {
-        D_800BCE88->input.slots.held[i] = 0;
-        D_800BCE88->input.slots.previous[i] = 0;
-        D_800BCE88->input.slots.frames[i] = 0;
+        inputSpriteState->input.slots.held[i] = 0;
+        inputSpriteState->input.slots.previous[i] = 0;
+        inputSpriteState->input.slots.frames[i] = 0;
     }
-    D_800BCE88->f1E = 0x4A16;
-    D_800BCE88->f1C = 0x3A;
+    inputSpriteState->f1E = 0x4A16;
+    inputSpriteState->f1C = 0x3A;
     return 0;
 }
 
@@ -1497,29 +1497,29 @@ int setInputSpriteLayout(int id, int x, int y)
     int i;
     InputLayout *entry;
 
-    D_800BCE94.f2 = 0;
-    D_800BCE94.f1 = 0;
-    D_800BCE94.f0 = 0;
-    D_800BCE8F = 0;
-    D_800BCE8E = 0;
+    inputSpriteCodes.f2 = 0;
+    inputSpriteCodes.f1 = 0;
+    inputSpriteCodes.f0 = 0;
+    inputStreamBits2To4 = 0;
+    inputPortraitCode = 0;
     for (i = 0; i < 3; i++) {
-        D_800BCE88->input.slots.held[i] = 0;
-        D_800BCE88->input.slots.previous[i] = 0;
-        D_800BCE88->input.slots.frames[i] = 0;
+        inputSpriteState->input.slots.held[i] = 0;
+        inputSpriteState->input.slots.previous[i] = 0;
+        inputSpriteState->input.slots.frames[i] = 0;
     }
     if (id == 255) {
-        D_800BCE8C = 0;
+        inputSpritesEnabled = 0;
         return 0;
     }
-    D_800BCE8C = 1;
+    inputSpritesEnabled = 1;
     entry = &inputLayouts[id];
-    D_800BCE88->f0 = id;
-    D_800BCE88->f10 = x;
-    D_800BCE88->f14 = y;
-    D_800BCE88->f18 = entry->rows * 4;
-    D_800BCE88->f1A = entry->rows * 6;
-    D_800BCE88->f1C = ((entry->source & 0x3FF) >> 6) | 0x30;
-    D_800BCE90 = -1;
+    inputSpriteState->f0 = id;
+    inputSpriteState->f10 = x;
+    inputSpriteState->f14 = y;
+    inputSpriteState->f18 = entry->rows * 4;
+    inputSpriteState->f1A = entry->rows * 6;
+    inputSpriteState->f1C = ((entry->source & 0x3FF) >> 6) | 0x30;
+    lastInputStreamWord = -1;
     return 0;
 }
 
@@ -1530,30 +1530,30 @@ s32 updateInputSpriteSlots(void)
     s32 i;
 
     flags = 0;
-    q = (u8 *)&D_800BCE94;
+    q = (u8 *)&inputSpriteCodes;
     for (i = 0; i < 3; i++) {
-        if (q[i] == D_800BCE88->input.slots.previous[i]) {
-            if (D_800BCE88->input.slots.frames[i] < inputLayouts[D_800BCE88->f0].duration * 30) {
+        if (q[i] == inputSpriteState->input.slots.previous[i]) {
+            if (inputSpriteState->input.slots.frames[i] < inputLayouts[inputSpriteState->f0].duration * 30) {
                 if (~gameDisplayState->f0 & 0x20000000) {
-                    D_800BCE88->input.slots.frames[i]++;
+                    inputSpriteState->input.slots.frames[i]++;
                 }
             } else {
                 flags++;
             }
         } else {
-            D_800BCE88->input.slots.previous[i] = q[i];
-            D_800BCE88->input.slots.held[i] = q[i];
+            inputSpriteState->input.slots.previous[i] = q[i];
+            inputSpriteState->input.slots.held[i] = q[i];
             flags = (i == 0) << 7;
-            D_800BCE88->input.slots.frames[i] = 0;
+            inputSpriteState->input.slots.frames[i] = 0;
         }
     }
     if (flags == 3) {
         for (i = 0; i < 3; i++) {
-            D_800BCE88->input.slots.held[i] = 0;
+            inputSpriteState->input.slots.held[i] = 0;
         }
     } else if (flags & 0x80) {
         for (i = 1; i < 3; i++) {
-            D_800BCE88->input.slots.held[i] = 0;
+            inputSpriteState->input.slots.held[i] = 0;
         }
     }
     return 0;
@@ -1570,13 +1570,13 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
     s16 v;
 
     drawn = 0;
-    e = &inputLayouts[D_800BCE88->f0];
-    if (D_800BCE88->f0 == 0 && gameDisplayState->sceneIndex == 2 && (stageScene->f0 & 1)) {
+    e = &inputLayouts[inputSpriteState->f0];
+    if (inputSpriteState->f0 == 0 && gameDisplayState->sceneIndex == 2 && (stageScene->f0 & 1)) {
         return out;
     }
     for (i = 0; i < 3; i++) {
-        if (D_800BCE88->input.slots.held[i] != 0) {
-            frame = D_800BCE88->input.slots.held[i] - 1;
+        if (inputSpriteState->input.slots.held[i] != 0) {
+            frame = inputSpriteState->input.slots.held[i] - 1;
             q = frame / e->rows;
             v = frame % e->rows * e->height;
             drawn++;
@@ -1593,24 +1593,24 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
             sprite->u0 = 0;
             sprite->w = e->width;
             sprite->h = e->height;
-            if (D_800BCE88->f0 == 6 && i == 1) {
+            if (inputSpriteState->f0 == 6 && i == 1) {
                 sprite->h = 0x8A;
             }
-            D_800BCE88->f1E = 0x4A16;
+            inputSpriteState->f1E = 0x4A16;
             sprite->clut = palette + 0x4A16;
             sprite->v0 = v;
             addPrim(ot, sprite);
             out = (u_long *)(sprite + 1);
             setlen(out, 1);
             ((DR_TPAGE *)out)->code[0] =
-                (((u16)D_800BCE88->f1C + page) & 0x9FF) | 0xE1000200;
+                (((u16)inputSpriteState->f1C + page) & 0x9FF) | 0xE1000200;
             addPrim(ot, out);
             out = (u_long *)((DR_TPAGE *)out + 1);
         }
     }
     if ((e->flags & 0x10) && drawn > 0) {
-        if (D_800BCE8E != 0) {
-            out = queueExtraInputSprite(ot, out, D_800BCE8E - 1);
+        if (inputPortraitCode != 0) {
+            out = queueExtraInputSprite(ot, out, inputPortraitCode - 1);
         }
     }
     return out;
@@ -1618,15 +1618,15 @@ u_long *queueHeldInputSprites(u_long *ot, u_long *out)
 
 u_long *queueInputSpriteQuads(u_long *ot, u_long *prim)
 {
-    InputLayout *e = &inputLayouts[D_800BCE88->f0];
+    InputLayout *e = &inputLayouts[inputSpriteState->f0];
     int i;
 
     for (i = 0; i < 3; i++) {
-        if (D_800BCE88->input.slots.held[i]) {
+        if (inputSpriteState->input.slots.held[i]) {
             POLY_FT4 *p;
             int q, palette, page;
             s16 v;
-            int frame = D_800BCE88->input.slots.held[i] - 1;
+            int frame = inputSpriteState->input.slots.held[i] - 1;
 
             q = frame / e->rows;
             v = frame % e->rows * e->height;
@@ -1643,7 +1643,7 @@ u_long *queueInputSpriteQuads(u_long *ot, u_long *prim)
                    e->x + e->width, e->y[i] + (e->height * 2 - 1));
             setUVWH(p, 0, v, e->width, e->height);
             p->clut = palette + 0x4A16;
-            p->tpage = D_800BCE88->f1C + page;
+            p->tpage = inputSpriteState->f1C + page;
             addPrim(ot, p);
             prim = (u_long *)(p + 1);
         }
@@ -1655,7 +1655,7 @@ extern s32 D_800BCD90;
 
 u_long *appendInputVramCopy(u_long *p, u_long *buf)
 {
-    Unk800BCE88 *state = D_800BCE88;
+    InputSpriteState *state = inputSpriteState;
     int dstY;
 
     if (state->input.slots.held[0] == 0)
@@ -1682,28 +1682,28 @@ u_long *updateAndDrawInputSprites(u_long *arg0, u_long *arg1)
     u32 m;
 
     if (peekStreamSlot(&v, 0)) {
-        if (v != -1 && D_800BCE90 != v) {
-            ((u8 *)&D_800BCE94)[0] = (u32)v >> 25;
-            ((u8 *)&D_800BCE94)[1] = (v >> 18) & 0x7F;
-            ((u8 *)&D_800BCE94)[2] = (v >> 11) & 0x7F;
-            D_800BCE8E = (v >> 5) & 0x3F;
-            D_800BCE8F = (v >> 2) & 7;
+        if (v != -1 && lastInputStreamWord != v) {
+            ((u8 *)&inputSpriteCodes)[0] = (u32)v >> 25;
+            ((u8 *)&inputSpriteCodes)[1] = (v >> 18) & 0x7F;
+            ((u8 *)&inputSpriteCodes)[2] = (v >> 11) & 0x7F;
+            inputPortraitCode = (v >> 5) & 0x3F;
+            inputStreamBits2To4 = (v >> 2) & 7;
         }
-        D_800BCE90 = v;
+        lastInputStreamWord = v;
     }
     updateInputSpriteSlots();
-    m = D_800BCE88->f0;
+    m = inputSpriteState->f0;
     if (m < 2 || m == 7 || m == 10 || m == 9) {
         if (gameDisplayState->f39C != 1) {
             return arg1;
         }
     }
-    if (D_800BCE8C != 1) {
+    if (inputSpritesEnabled != 1) {
         return arg1;
     }
-    if (D_800BCE88->f0 == 9) {
+    if (inputSpriteState->f0 == 9) {
         return appendInputVramCopy(arg0, arg1);
-    } else if (D_800BCE88->f0 != 10) {
+    } else if (inputSpriteState->f0 != 10) {
         return queueHeldInputSprites(arg0, arg1);
     } else {
         return queueInputSpriteQuads(arg0, arg1);
@@ -1712,7 +1712,7 @@ u_long *updateAndDrawInputSprites(u_long *arg0, u_long *arg1)
 
 s32 hasHeldInputSprites(void)
 {
-    return (D_800BCE88->input.word & 0xFFFFFF) != 0;
+    return (inputSpriteState->input.word & 0xFFFFFF) != 0;
 }
 
 u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
@@ -1721,7 +1721,7 @@ u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
     InputRect *rect;
     InputRect *base;
     SPRT *sprite;
-    s32 index = D_800BCE88->f0;
+    s32 index = inputSpriteState->f0;
 
     setSprt(out);
     e = &inputLayouts[index];
@@ -1730,7 +1730,7 @@ u_long *queueExtraInputSprite(u_long *ot, u_long *out, s32 rectIndex)
     sprite->r0 = e->r;
     sprite->g0 = e->g;
     sprite->b0 = e->b;
-    if (D_800BCE88->f0 == 0) {
+    if (inputSpriteState->f0 == 0) {
         sprite->x0 = 0x84;
         sprite->y0 = 0x38;
     } else {
@@ -1862,18 +1862,18 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(SampleBankHeader) == 12, "sample bank header");
-_Static_assert(sizeof(Unk800C5A10) == 20, "sample descriptor stride");
+_Static_assert(sizeof(GameSampleDescriptor) == 20, "sample descriptor stride");
 #endif
 
 void loadSampleBank(void *bank)
 {
     SampleBankHeader *header = bank;
-    Unk800C5A10 *src;
+    GameSampleDescriptor *src;
     int i;
 
-    src = (Unk800C5A10 *)(header + 1);
+    src = (GameSampleDescriptor *)(header + 1);
     for (i = 0; i < header->count; i++) {
-        D_800C5A10[header->first + i] = src[i];
+        gameSampleDescriptors[header->first + i] = src[i];
     }
     writeGameSpuRam(header->address,
                   (unsigned long *)((u8 *)bank + header->dataWord * 4),
@@ -1931,7 +1931,7 @@ int playGameSample(int a0)
 
     if ((unsigned)(a0 - 0x2E) < 4)
         func_8002DBE0(a0);
-    c = *(u8 *)&D_800C5A10[a0];
+    c = *(u8 *)&gameSampleDescriptors[a0];
     if (c != 0xFF || (c = reservePooledVoice()) != 0xFF) {
         initGameVoice(a0, c);
         return c;
@@ -2029,13 +2029,13 @@ int setGameVoiceNote(int idx, u16 val)
 
 short getGameSampleDefaultNote(int idx)
 {
-    return D_800C5A10[idx].f8;
+    return gameSampleDescriptors[idx].f8;
 }
 
 int getGameSampleDefaultNoteAndVolumes(int idx, unsigned short *a1, unsigned short *a2)
 {
-    Unk800C5A10 *base = D_800C5A10;
-    Unk800C5A10 *p = base + idx;
+    GameSampleDescriptor *base = gameSampleDescriptors;
+    GameSampleDescriptor *p = base + idx;
     *a1 = p->left;
     *a2 = p->right;
     return p->f8;
@@ -2112,7 +2112,7 @@ void applyGameVoiceAttributes(s32 idx)
     SpuVoiceAttr attr;
     GameVoice *voice = &gameVoices[idx];
     GameDisplayState *g = gameDisplayState;
-    Unk800C5A10 *sample = &D_800C5A10[voice->f0];
+    GameSampleDescriptor *sample = &gameSampleDescriptors[voice->f0];
     int volume = g->f398;
     int left, right, level;
 
@@ -2229,7 +2229,7 @@ void updateGameVoices(void)
 int initGameVoice(int sample, int idx)
 {
     GameVoice *p;
-    Unk800C5A10 *q;
+    GameSampleDescriptor *q;
     s16 t;
 
     if (idx == 0xFF)
@@ -2238,7 +2238,7 @@ int initGameVoice(int sample, int idx)
     p->flags = 1;
     p->f2 = 0x10;
     p->state = 1;
-    q = &D_800C5A10[sample];
+    q = &gameSampleDescriptors[sample];
     p->f0 = sample;
     p->initialVolume.left = p->volume.left = q->left;
     p->initialVolume.right = p->volume.right = q->right;
@@ -2671,8 +2671,8 @@ void resetSoundQueue(void)
 {
     int i;
 
-    D_800BCE98 = 0;
-    D_800BCE99 = 0;
+    soundQueueReadIndex = 0;
+    soundQueueWriteIndex = 0;
     for (i = 0; i < 32; i++) {
         queuedSounds[i].sound = 0xFF;
         queuedSounds[i].voice = 0xFF;
@@ -2682,12 +2682,12 @@ void resetSoundQueue(void)
 
 void queueDelayedSound(s32 delay, s32 sound)
 {
-    QueuedSound *p = &queuedSounds[D_800BCE99];
+    QueuedSound *p = &queuedSounds[soundQueueWriteIndex];
     s16 *frames = &p->frames;
 
     *frames = delay;
     p->sound = sound;
-    D_800BCE99 = (D_800BCE99 + 1) & 31;
+    soundQueueWriteIndex = (soundQueueWriteIndex + 1) & 31;
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8002A2C0", func_8002F2CC);
@@ -2709,7 +2709,7 @@ void playGameSampleAtPosition(s32 a0, void *a1, s32 a2)
     }
 }
 
-void func_8002F460(s32 a0, void *a1, s32 a2)
+void retriggerGameSampleAtPosition(s32 a0, void *a1, s32 a2)
 {
     Unk8002E8DC v;
     int h;
@@ -2774,14 +2774,14 @@ void resetTrackedSlots(void)
     }
 }
 
-void func_8002F6E4(int idx, int val)
+void setTrackedSlotDistance(int idx, int val)
 {
     trackedSlots[idx].direction.f0 = val;
 }
 
 extern u8 trackedVoiceByType[48];
 
-void func_8002F70C(int a0, int a1)
+void selectTrackedVoicePreset(int a0, int a1)
 {
     unsigned short v;
 
@@ -2794,7 +2794,7 @@ void func_8002F70C(int a0, int a1)
 /* Assigns the wanted objects to the tracked slots: a slot already holding an
  * object keeps it, the rest take the remaining objects in order (-1 frees the
  * slot). out[j] receives the slot used for ids[j]. */
-void func_8002F770(s32 *ids, s32 *out)
+void assignTrackedSlots(s32 *ids, s32 *out)
 {
     s32 i;
     s32 j;
@@ -2825,7 +2825,7 @@ void func_8002F770(s32 *ids, s32 *out)
                         resetSoundDirection(&trackedSlots[i].direction);
                     } else {
                         trackedSlots[i].f0 |= 1;
-                        func_8002F70C(i, ids[j]);
+                        selectTrackedVoicePreset(i, ids[j]);
                     }
                     out[j] = i;
                     slots |= 1 << i;
@@ -2838,10 +2838,10 @@ void func_8002F770(s32 *ids, s32 *out)
 }
 
 extern TrackedVoicePreset trackedVoicePresets[5];
-void func_800300E0(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3);
+void limitGameVoiceVolumeStep(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3);
 
 /* Each slot drives three channels. The first and third also run effect envelopes. */
-void func_8002F9AC(void *arg0)
+void updateTrackedVoices(void *arg0)
 {
     s32 i;
     s32 step;
@@ -2930,16 +2930,16 @@ void func_8002F9AC(void *arg0)
         } else {
             step = 0x200;
         }
-        func_800300E0(first, &gameVoices[first].volume, &trackedSlots[i].firstVolume, step);
-        func_800300E0(second, &gameVoices[second].volume, &trackedSlots[i].secondVolume, step);
-        func_800300E0(third, &gameVoices[third].volume, &trackedSlots[i].thirdVolume, step);
+        limitGameVoiceVolumeStep(first, &gameVoices[first].volume, &trackedSlots[i].firstVolume, step);
+        limitGameVoiceVolumeStep(second, &gameVoices[second].volume, &trackedSlots[i].secondVolume, step);
+        limitGameVoiceVolumeStep(third, &gameVoices[third].volume, &trackedSlots[i].thirdVolume, step);
         slot->firstVolume = gameVoices[first].volume;
         slot->secondVolume = gameVoices[second].volume;
         slot->thirdVolume = gameVoices[third].volume;
     }
 }
 
-void func_800300E0(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3)
+void limitGameVoiceVolumeStep(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3)
 {
     int dx, dy;
     int m = -a3;
@@ -2959,7 +2959,7 @@ void func_800300E0(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2, int a3)
     setGameVoiceVolume(a0, (short)dx, (short)dy);
 }
 
-void func_80030178(void)
+void initEngineVoiceState(void)
 {
     D_800BCEA3 = 0xFF;
     D_800BCEA2 = 0xFF;
@@ -2970,7 +2970,7 @@ void func_80030178(void)
     D_800BCEA6 = 0x55;
 }
 
-void func_800301A8(void)
+void stopEngineVoices(void)
 {
     requestGameVoiceKeyOff(D_800BCEA1);
     requestGameVoiceKeyOff(D_800BCEA2);
@@ -2983,9 +2983,9 @@ void func_800301A8(void)
 /* Updates the three engine sounds from the flight state: starts them on the
  * first call, then sets each one's pitch and stereo volume. Retail keeps v0
  * live to the exit, so it is not a void function, though it sets no value. */
-s32 func_800301F0(FlightAudio *arg0)
+s32 updateEngineVoices(FlightAudio *arg0)
 {
-    /* The fields of a D_800C5A10 record this function reads. */
+    /* The fields of a gameSampleDescriptors record this function reads. */
     typedef struct {
         char pad0[4];
         u16 left;
@@ -2993,7 +2993,7 @@ s32 func_800301F0(FlightAudio *arg0)
         s16 pitch;
         char padA[10];
     } Sound;
-#define SOUNDS ((Sound *)D_800C5A10)
+#define SOUNDS ((Sound *)gameSampleDescriptors)
     s32 t;
     s32 v;
     s32 u;
@@ -3031,16 +3031,16 @@ s32 func_800301F0(FlightAudio *arg0)
 #undef SOUNDS
 }
 
-int func_80030464(void)
+int initFlightSounds(void)
 {
-    func_80030178();
+    initEngineVoiceState();
     initTrackedSlots(2);
     return 0;
 }
 
-int func_8003048C(void)
+int resetFlightSounds(void)
 {
-    func_800301A8();
+    stopEngineVoices();
     resetTrackedSlots();
     stopAllGameVoices();
     resetSoundTimers();
@@ -3048,18 +3048,18 @@ int func_8003048C(void)
     return 0;
 }
 
-int func_800304CC(void)
+int resetTrackedSounds(void)
 {
     resetTrackedSlots();
     return 0;
 }
 
-s32 func_800304EC(void)
+s32 missionSoundTransitionNoOp(void)
 {
     return 0;
 }
 
-int func_800304F4(void)
+int initMovieSounds(void)
 {
     VECTOR *p = &slotOrigin;
 
@@ -3110,19 +3110,19 @@ int applyMovieSlots(void *data)
     for (i = 0; i < slotChannels.count; i++) {
         ids[i] = base[i].id;
     }
-    func_8002F770(ids, order);
+    assignTrackedSlots(ids, order);
     for (i = 0; i < slotChannels.count; i++) {
         index = order[i];
         slot = &trackedSlots[index];
         slot->pose.f0.vx = (u32)base[i].x << 12;
         slot->pose.f0.vy = (u32)base[i].y << 12;
         slot->pose.f0.vz = (u32)base[i].z << 12;
-        func_8002F6E4(index, base[i].value);
+        setTrackedSlotDistance(index, base[i].value);
         slot->pose.f10.vx = base[i].rx;
         slot->pose.f10.vy = base[i].ry;
         slot->pose.f10.vz = base[i].rz;
     }
-    func_8002F9AC(&pose);
+    updateTrackedVoices(&pose);
     /* The stream checks entry four again after each call, without advancing. */
     i = 4;
     while (base[i].id != -1) {
@@ -3134,7 +3134,7 @@ int applyMovieSlots(void *data)
     return 0;
 }
 
-int func_80030750(void)
+int stopMovieSounds(void)
 {
     stopAllGameVoices();
     resetTrackedSlots();
@@ -3572,7 +3572,7 @@ static const VECTOR orientationUp = {0, -0x4000, 0, 0};
    second after undoing pitch and yaw, and all three are folded back into
    range. Near the poles (|pitch| close to 0x1000) small pitch and yaw steps
    are doubled, up to three times. */
-void func_80030F64(SVECTOR *rot, SVECTOR *delta)
+void applyOrientationDelta(SVECTOR *rot, SVECTOR *delta)
 {
     MATRIX m;
     SVECTOR sv;
@@ -3657,8 +3657,8 @@ void func_80030F64(SVECTOR *rot, SVECTOR *delta)
     rot->vz = z;
 }
 
-/* func_80030F64 with the result written to out instead of back to rot. */
-void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
+/* applyOrientationDelta with the result written to out instead of back to rot. */
+void composeOrientationDelta(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
 {
     MATRIX m;
     SVECTOR sv;
@@ -3743,7 +3743,7 @@ void func_800313A8(SVECTOR *rot, SVECTOR *delta, SVECTOR *out)
     out->vz = z;
 }
 
-s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
+s32 getTargetAnglesWithRoll(s32 *a0, VECTOR *a1, s16 *out)
 {
     MATRIX m;
     VECTOR v;
@@ -3799,7 +3799,7 @@ s32 func_800317F0(s32 *a0, VECTOR *a1, s16 *out)
    units goes through the inverse rotation, and pitch, yaw and a third angle
    come from angleAtan2. Returns the distance (0x100000 when out of range
    for the square root), negated when the yaw is past a quarter turn.
-   func_800317F0 is the same with all three of a0's angles. */
+   getTargetAnglesWithRoll is the same with all three of a0's angles. */
 s32 getTargetAnglesIgnoringRoll(s32 *a0, s32 *a1, s16 *out)
 {
     MATRIX m;
@@ -3899,7 +3899,7 @@ void vectorToPitchYaw(VECTOR *v, SVECTOR *out)
     out->vz = 0;
 }
 
-void func_80031CD8(int *v, short *out)
+void q12VectorToPitchYaw(int *v, short *out)
 {
     int a, b, c, x, y, z, s, shift, d, pitch, yaw, ax, az;
 
@@ -3944,7 +3944,7 @@ void func_80031CD8(int *v, short *out)
     out[2] = 0;
 }
 
-int func_80031E08(int value)
+int evaluateNegatedQ12Ramp(int value)
 {
     int delta;
 
@@ -4133,31 +4133,31 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
     if (state == 0x10000000) {
         ret = stateSceneResults[11];
         gameDisplayState->f3AC++;
-        func_8003048C();
+        resetFlightSounds();
         requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x400000) {
         ret = stateSceneResults[9];
-        func_8003048C();
+        resetFlightSounds();
         requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x800000) {
         ret = stateSceneResults[10];
-        func_8003048C();
+        resetFlightSounds();
         requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x1000000) {
         ret = stateSceneResults[12];
-        func_8003048C();
+        resetFlightSounds();
         requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }
     if (state == 0x2000000) {
         ret = stateSceneResults[13];
-        func_8003048C();
+        resetFlightSounds();
         requestStreamReset(0, 0);
         DecDCToutCallback(0);
     }

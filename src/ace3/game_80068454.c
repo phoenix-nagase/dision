@@ -9,12 +9,12 @@
 extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 
-Unk800BD080 *D_800BD080;
+ParticlePools *particlePools;
 Unk800BD094 *D_800BD094;
 
 Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effect, int delay)
 {
-    u32 used = D_800BD080->f33E0;
+    u32 used = particlePools->f33E0;
     s32 i;
     Unk800BD080_33E4 *entry;
 
@@ -23,8 +23,8 @@ Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effe
     for (i = 0; used & (1U << i); i++)
         ;
     used |= 1U << i;
-    entry = &D_800BD080->f33E4[i];
-    D_800BD080->f33E0 = used;
+    entry = &particlePools->f33E4[i];
+    particlePools->f33E0 = used;
     entry->f0 = delay;
     entry->f2 = effect;
     entry->f4 = target;
@@ -35,13 +35,13 @@ Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effe
 /* Expiry consumes the slot even if the target no longer accepts the effect. */
 void tickDelayedEffects(void)
 {
-    u32 mask = D_800BD080->f33E0;
+    u32 mask = particlePools->f33E0;
     Unk800BD080_33E4 *r;
     Unk800BCE4C *p;
     int i;
 
     if (mask) {
-        r = D_800BD080->f33E4;
+        r = particlePools->f33E4;
         for (i = 0; i < 32; i++, r++) {
             if (~mask & (1U << i))
                 continue;
@@ -57,13 +57,13 @@ void tickDelayedEffects(void)
                 }
             }
         }
-        D_800BD080->f33E0 = mask;
+        particlePools->f33E0 = mask;
     }
 }
 
 Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
 {
-    u32 flags = D_800BD080->f1548;
+    u32 flags = particlePools->f1548;
     s32 i;
     u32 one;
     Unk800BD080_C8 *r;
@@ -75,9 +75,9 @@ Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
         ;
     one = 1;
     flags |= one << i;
-    D_800BD080->f1548 = flags;
-    D_800BD080->users[kind & 0x3F]++;
-    r = &D_800BD080->fC8[i];
+    particlePools->f1548 = flags;
+    particlePools->users[kind & 0x3F]++;
+    r = &particlePools->fC8[i];
     r->f4 = 0;
     r->f8 = 0;
     r->fA = 0;
@@ -109,14 +109,14 @@ Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
     if (owner != -1) {
         s32 ownerIndex = owner & 0x3F;
         Unk800BCE4C *target = sceneObjectSlots[ownerIndex];
-        D_800BD080->owners[ownerIndex]++;
+        particlePools->owners[ownerIndex]++;
         position = &target->position;
-        D_800BD080->slots[ownerIndex] = i;
+        particlePools->slots[ownerIndex] = i;
         velocity = &target->velocity;
         if (owner & 0x20) {
-            D_800BD080->f4 |= one << (owner & 0x1F);
+            particlePools->f4 |= one << (owner & 0x1F);
         } else {
-            D_800BD080->f0 |= one << ownerIndex;
+            particlePools->f0 |= one << ownerIndex;
         }
     } else {
         velocity = (VECTOR *)&r->f1C;
@@ -805,13 +805,13 @@ extern EffectHandler effectPhase0[5], effectPhase1[5], effectPhase2[5];
 /* Visit the slots active at frame start. Read the counter after the handler. */
 void dispatchEffectPhases(void)
 {
-    u32 mask = D_800BD080->f1548;
+    u32 mask = particlePools->f1548;
     Unk800BD080_C8 *p;
     EffectHandler f;
     int i = 0;
 
     if (mask) {
-        p = D_800BD080->fC8;
+        p = particlePools->fC8;
         for (; i < 32; i++, p++) {
             if (~mask & (1U << i))
                 continue;
@@ -892,7 +892,7 @@ void func_8006A11C(void)
     s32 x0, z0, x1, z1;
     const SVECTOR *normal;
 
-    active = D_800BD080->f1548;
+    active = particlePools->f1548;
     if (!active)
         return;
     count = 0;
@@ -920,7 +920,7 @@ void func_8006A11C(void)
         }
     }
 
-    slot = D_800BD080->fC8;
+    slot = particlePools->fC8;
     for (i = 0; i < 32; i++, slot++) {
         s32 x, y, z;
         if (~active & (1U << i))
@@ -1015,7 +1015,7 @@ void func_8006A11C(void)
     bounds = &stageScene->bounds;
     map = &stageScene->f244;
     tiles = map->f4;
-    slot = D_800BD080->fC8;
+    slot = particlePools->fC8;
     for (i = 0; i < 32; i++, slot++) {
         s32 px, py, pz;
         side = 0;
@@ -1191,13 +1191,13 @@ void queueTargetedEffect(Unk800BD080_C8 *p)
 
 void func_8006ABB8(void)
 {
-    u32 active = D_800BD080->f1548;
+    u32 active = particlePools->f1548;
     Unk800BD080_C8 *slot;
     s32 i;
 
     if (!active)
         return;
-    slot = D_800BD080->fC8;
+    slot = particlePools->fC8;
     for (i = 0; i < 32; i++, slot++) {
         if (~active & (1U << i))
             continue;
@@ -1217,7 +1217,7 @@ void func_8007E968(void *a0);
  * and release its two counts. */
 void func_8006AC34(void)
 {
-    Unk800BD080 *tbl = D_800BD080;
+    ParticlePools *tbl = particlePools;
     u32 active = tbl->f1548;
     s32 i;
     u32 bit;
@@ -1238,7 +1238,7 @@ void func_8006AC34(void)
             e->f30 += e->f5C;
         }
         if (flags & 0x1000) {
-            func_80030F64((SVECTOR *)&e->f2C, (SVECTOR *)&e->f58);
+            applyOrientationDelta((SVECTOR *)&e->f2C, (SVECTOR *)&e->f58);
             flags &= ~0x1000;
         }
         if (flags & 0x4000) {
@@ -1268,14 +1268,14 @@ void func_8006AC34(void)
             func_8007E968((void *)i);
         }
         active &= ~bit;
-        D_800BD080->users[e->f6C & 0x3F]--;
+        particlePools->users[e->f6C & 0x3F]--;
         owner = e->f70;
         if (owner != -1) {
-            if (--D_800BD080->owners[owner & 0x3F] == 0) {
+            if (--particlePools->owners[owner & 0x3F] == 0) {
                 if (owner & 0x20) {
-                    D_800BD080->f4 &= ~(1U << (owner & 0x1F));
+                    particlePools->f4 &= ~(1U << (owner & 0x1F));
                 } else {
-                    D_800BD080->f0 &= ~(1U << (owner & 0x1F));
+                    particlePools->f0 &= ~(1U << (owner & 0x1F));
                 }
                 if (~e->f0 & 2) {
                     Unk800BCE4C *obj = sceneObjectSlots[owner & 0x3F];
@@ -1288,7 +1288,7 @@ void func_8006AC34(void)
             }
         }
     }
-    D_800BD080->f1548 = active;
+    particlePools->f1548 = active;
 }
 
 void func_8006AF20(void)
@@ -1308,8 +1308,8 @@ s32 queueParticle(s32 flags, Unk80071770 *owner, void *velocity)
     ParticleRequest *req;
     int i;
 
-    word = D_800BD080->f33D0;
-    if (D_800BD080->requestCount >= 8)
+    word = particlePools->f33D0;
+    if (particlePools->requestCount >= 8)
         return 0;
     base = 0;
     while ((mask = *word) == 0xFFFFFFFF) {
@@ -1323,7 +1323,7 @@ s32 queueParticle(s32 flags, Unk80071770 *owner, void *velocity)
         bit++;
     *word |= 1U << bit;
     i = bit + base;
-    req = &D_800BD080->requests[D_800BD080->requestCount++];
+    req = &particlePools->requests[particlePools->requestCount++];
     req->slot = i;
     req->kind = 0;
     req->ownerFlags = flags;
@@ -1340,8 +1340,8 @@ s32 queueParticleKind(s32 flags, Unk80071770 *owner, void *velocity, s32 kind)
     ParticleRequest *req;
     int i;
 
-    word = D_800BD080->f33D0;
-    if (D_800BD080->requestCount >= 8)
+    word = particlePools->f33D0;
+    if (particlePools->requestCount >= 8)
         return 0;
     base = 0;
     while ((mask = *word) == 0xFFFFFFFF) {
@@ -1355,7 +1355,7 @@ s32 queueParticleKind(s32 flags, Unk80071770 *owner, void *velocity, s32 kind)
         bit++;
     *word |= 1U << bit;
     i = bit + base;
-    req = &D_800BD080->requests[D_800BD080->requestCount++];
+    req = &particlePools->requests[particlePools->requestCount++];
     req->slot = i;
     req->kind = kind;
     req->ownerFlags = flags;
@@ -1398,10 +1398,10 @@ void func_8006B110(void)
     s32 y;
     s32 z;
 
-    req = D_800BD080->requests;
-    for (i = 0; i < D_800BD080->requestCount; i++, req++) {
+    req = particlePools->requests;
+    for (i = 0; i < particlePools->requestCount; i++, req++) {
         owner = req->owner;
-        p = &D_800BD080->f15D0[req->slot];
+        p = &particlePools->f15D0[req->slot];
         p->ownerFlags = req->ownerFlags;
         x = owner->f10.vx;
         y = owner->f10.vy;
@@ -1510,7 +1510,7 @@ void func_8006B110(void)
             func_8007E8C4((void *)(s32)req->slot, (int)&pose, (int)&p->velocity, req->kind);
         }
     }
-    D_800BD080->requestCount = 0;
+    particlePools->requestCount = 0;
 }
 
 void func_800800E0(void *a0, int a1);
@@ -1593,7 +1593,7 @@ void func_8006B504(void)
             rg++;
         }
     }
-    wp = D_800BD080->f33D0;
+    wp = particlePools->f33D0;
     for (i = 0; i < 128; i += 32, wp++) {
         u32 mask = *wp;
         int bit;
@@ -1612,7 +1612,7 @@ void func_8006B504(void)
             if (!(mask & (1 << bit))) {
                 continue;
             }
-            s = &D_800BD080->f15D0[i + bit];
+            s = &particlePools->f15D0[i + bit];
             vx = s->velocity.vx;
             vy = s->velocity.vy;
             vz = s->velocity.vz;
@@ -1682,7 +1682,7 @@ void func_8006B504(void)
                         id = 0x29;
                         loud = 1;
                     }
-                    func_8002F460(id, &s->start, loud);
+                    retriggerGameSampleAtPosition(id, &s->start, loud);
                     sf = s->flags;
                     kind = 0;
                     if (sf & 0x20) {
@@ -1753,7 +1753,7 @@ void func_8006B504(void)
             id = 0x29;
             loud = 1;
         }
-        func_8002F460(id, &at, loud);
+        retriggerGameSampleAtPosition(id, &at, loud);
         f = s->flags;
         kind = 0;
         if (f & 0x20) {
@@ -1771,7 +1771,7 @@ void func_8006B504(void)
     }
     box = &stageScene->bounds;
     grid = &stageScene->f244;
-    wp = D_800BD080->f33D0;
+    wp = particlePools->f33D0;
     cells = grid->f4;
     for (i = 0; i < 128; i += 32, wp++) {
         u32 mask = *wp;
@@ -1793,7 +1793,7 @@ void func_8006B504(void)
             if (!(mask & (1 << bit))) {
                 continue;
             }
-            s = &D_800BD080->f15D0[i + bit];
+            s = &particlePools->f15D0[i + bit];
             ox = s->start.vx;
             oy = s->start.vy;
             oz = s->start.vz;
@@ -1844,7 +1844,7 @@ void func_8006B504(void)
                     id = 0x29;
                     loud = 1;
                 }
-                func_8002F460(id, &hit, loud);
+                retriggerGameSampleAtPosition(id, &hit, loud);
                 f = s->flags;
                 kind = 0;
                 if (f & 0x20) {
@@ -1934,7 +1934,7 @@ void func_8006B504(void)
                     id = 0x29;
                     loud = 1;
                 }
-                func_8002F460(id, &hit, loud);
+                retriggerGameSampleAtPosition(id, &hit, loud);
                 f = s->flags;
                 kind = 0;
                 if (f & 0x20) {
@@ -1952,7 +1952,7 @@ void func_8006B504(void)
             }
         }
     }
-    wp = D_800BD080->f33D0;
+    wp = particlePools->f33D0;
     gte_lddp(0xFA0);
     n = 0;
     for (i = 0; i < 128; i += 32, wp++) {
@@ -1973,7 +1973,7 @@ void func_8006B504(void)
                 continue;
             }
             k = i + bit;
-            s = &D_800BD080->f15D0[k];
+            s = &particlePools->f15D0[k];
             if (--s->life < 0) {
                 mask &= ~b;
                 dead[n] = k;
@@ -2011,7 +2011,7 @@ void func_8006B504(void)
     }
     for (i = 0; i < n; i++) {
         int k = dead[i];
-        Unk800BD080_15D0 *shot = &D_800BD080->f15D0[k];
+        Unk800BD080_15D0 *shot = &particlePools->f15D0[k];
 
         if (shot->ownerFlags & 0x2000) {
             func_8007E900((void *)k);
@@ -2059,7 +2059,7 @@ void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
     cz = camera->vz;
     range = stageScene->activeCamera->f24 << 2;
     range += stageScene->activeCamera->f24 << 3;
-    bits = D_800BD080->f33D0;
+    bits = particlePools->f33D0;
     for (i = 0; i < 128; i += 32, bits++) {
         mask = *bits;
         if (mask == 0) {
@@ -2069,7 +2069,7 @@ void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
             if (!(mask & (1 << j))) {
                 continue;
             }
-            p = &D_800BD080->f15D0[i + j];
+            p = &particlePools->f15D0[i + j];
             x = (p->start.vx - cx) >> 12;
             y = (p->start.vy - cy) >> 12;
             z = (p->start.vz - cz) >> 12;
@@ -2148,7 +2148,7 @@ void func_8006C20C(Unk80090A74 *a, Unk80090A74 *b, Unk80090A74 *c,
 
 void resetParticlePools(void)
 {
-    Unk800BD080 *p = D_800BD080;
+    ParticlePools *p = particlePools;
     int i;
 
     p->f4 = 0;
@@ -2167,7 +2167,7 @@ void resetParticlePools(void)
 
 void allocateParticlePools(void)
 {
-    D_800BD080 = allocResidentBytes(sizeof(Unk800BD080));
+    particlePools = allocResidentBytes(sizeof(ParticlePools));
     resetParticlePools();
 }
 
@@ -2199,11 +2199,11 @@ u_long *func_8006C5EC(u_long *ot, u_long *prim)
 
 void func_8006C6B8(int index, int flags, Unk80071770 *pose)
 {
-    Unk800BD080_C8 *slot = D_800BD080->fC8;
+    Unk800BD080_C8 *slot = particlePools->fC8;
 
     slot += index;
 
-    D_800BD080->f1548 |= 1U << index;
+    particlePools->f1548 |= 1U << index;
     slot->f34 = flags;
     slot->f35 = flags >> 8;
     slot->f1C = pose->f0.vx;
@@ -2216,7 +2216,7 @@ void func_8006C6B8(int index, int flags, Unk80071770 *pose)
 
 void func_8006C740(int index)
 {
-    D_800BD080->f1548 &= ~(1U << index);
+    particlePools->f1548 &= ~(1U << index);
 }
 
 /* Starts particle `slot` of the pool func_8006C9B8 steps: marks it live, sets
@@ -2232,12 +2232,12 @@ void func_8006C760(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
     Unk800BD080_15D0 *e;
     u32 *mask;
 
-    mask = D_800BD080->f33D0;
+    mask = particlePools->f33D0;
     mask += slot >> 5;
     *mask |= 1 << (slot & 0x1F);
     buildYxzRotationQ12(&pose->f10, &m);
     gte_SetRotMatrix(&m);
-    e = &D_800BD080->f15D0[slot];
+    e = &particlePools->f15D0[slot];
     switch (kind) {
     case 0:
         e->flags = 0x20410;
@@ -2298,7 +2298,7 @@ void func_8006C760(int slot, Unk80071770 *pose, VECTOR *velocity, int kind)
 
 void func_8006C99C(int a0)
 {
-    Unk800BD080_15D0 *entry = &D_800BD080->f15D0[a0];
+    Unk800BD080_15D0 *entry = &particlePools->f15D0[a0];
 
     entry->life = 0;
 }
@@ -2315,7 +2315,7 @@ void func_8006C9B8(void)
     int j;
     u32 m;
 
-    mask = (u32 *)((char *)D_800BD080 + 0x33D0);
+    mask = (u32 *)((char *)particlePools + 0x33D0);
     gte_mtc2(4000, 8);
     for (i = 0; i < 0x80; i += 0x20, mask++) {
         m = *mask;
@@ -2334,7 +2334,7 @@ void func_8006C9B8(void)
             if (!(m & bit)) {
                 continue;
             }
-            p = (int *)((char *)D_800BD080 + 0x15D0 + (i + j) * 60);
+            p = (int *)((char *)particlePools + 0x15D0 + (i + j) * 60);
             if (--p[1] < 0) {
                 m &= ~bit;
                 continue;

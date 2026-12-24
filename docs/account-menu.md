@@ -35,7 +35,7 @@ queue advances. A cleared word alone proves no particular result code.
 
 Overlay 1 starts with the four handlers at 0x800DCB00.
 `beginAccountMenuLoad` (0x800CCE98) requests file 0x70. The slot at
-`D_800BCE50` +0x60 changes from file ID to destination address as
+`displayScene` +0x60 changes from file ID to destination address as
 `enqueueStreamReadList` queues the read. The menu countdown at +0x48
 starts at 120.
 

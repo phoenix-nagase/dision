@@ -15,7 +15,7 @@ _Static_assert(__builtin_offsetof(TitleMenuState, ranks) == 0x94, "mission ranks
 _Static_assert(__builtin_offsetof(GameDisplayState, f95C.bestRank) == 0xC1C, "rank table");
 #endif
 extern Unk800BCE48 *D_800BCE48;
-extern Unk800BCE50 *D_800BCE50;
+extern DisplayScene *displayScene;
 extern char initialMenuScript[];
 extern Unk800DDA18 *D_800DDA18;
 extern MenuKey lowerKeys[51];
@@ -265,10 +265,10 @@ s32 beginAccountMenuLoad(void)
         setMenuPageMask(0);
     }
     initMenuText();
-    D_800BCE50->f60 = 0x70;
-    t = (s32)allocResidentBytes(streamReadListSize(&D_800BCE50->f60, 1));
+    displayScene->f60 = 0x70;
+    t = (s32)allocResidentBytes(streamReadListSize(&displayScene->f60, 1));
     gameDisplayState->assetReadPending = 1;
-    enqueueStreamReadList(&D_800BCE50->f60, 1, t, clearAssetReadPending);
+    enqueueStreamReadList(&displayScene->f60, 1, t, clearAssetReadPending);
     titleMenuState->f48 = 0x78;
     return 0x04000000;
 }
@@ -277,7 +277,7 @@ int installAccountMenuAssets(void)
 {
     s32 **items;
 
-    items = relocateOffsetList((char *)D_800BCE50->f60);
+    items = relocateOffsetList((char *)displayScene->f60);
     loadSampleBank(items[8]);
     enableGameVoiceReverb();
     D_800DD9DC->f0 = *items[0];

@@ -32,7 +32,7 @@ typedef struct {
 static AviDisplay *aviDisplay;
 static AviPackets *aviPackets;
 extern AxisFilter *D_800BD090;
-extern Unk800BD080 *D_800BD080;
+extern ParticlePools *particlePools;
 
 int findMaxXIndex(VECTOR *points, int count)
 {
@@ -3845,11 +3845,11 @@ Unk80067380 *func_80067144(Unk80067380 *out)
         }
         out++;
     }
-    mask = D_800BD080->f1548;
+    mask = particlePools->f1548;
     if (mask) {
         for (i = 0; i < 0x20; i++) {
             if (!(~mask & (1U << i))) {
-                e = &D_800BD080->fC8[i];
+                e = &particlePools->fC8[i];
                 out->f4 = 1;
                 if (e->f34) {
                     out->f0 = e->f34 + 0x17;

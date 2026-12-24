@@ -5,8 +5,8 @@
 #include "ace3/functions.h"
 
 extern struct S6570 { unsigned char f0; unsigned char f1; unsigned short f2; } D_800C6570[];
-extern unsigned char D_800BCE98;
-extern unsigned char D_800BCE99;
+extern unsigned char soundQueueReadIndex;
+extern unsigned char soundQueueWriteIndex;
 
 void func_8002F2CC(void)
 {
@@ -14,7 +14,7 @@ void func_8002F2CC(void)
     int c;
     short t;
 
-    c = D_800BCE98;
+    c = soundQueueReadIndex;
     p = &D_800C6570[c];
     if (p->f1 != 0xFF) {
         if (D_800C5830[c].b != 0)
@@ -22,11 +22,11 @@ void func_8002F2CC(void)
         p->f1 = 0xFF;
         p->f0 = 0xFF;
         p->f2 = -1;
-        D_800BCE98 = (D_800BCE98 + 1) & 0x1F;
+        soundQueueReadIndex = (soundQueueReadIndex + 1) & 0x1F;
     } else {
         t = p->f2;
         if (t == -1) {
-            D_800BCE99 = c;
+            soundQueueWriteIndex = c;
         } else if ((~*(int *)gameDisplayState) & 0x20000000) {
             if (t == 0)
                 p->f1 = playGameSample(p->f0);
