@@ -37,7 +37,7 @@ typedef struct {
 extern void setOverlayTextTweenTime(int);
 extern void setOverlayTextBlend(short);
 extern void configureOverlayTextTween(int, int, int);
-extern char D_800CD688[];
+extern char rebootLabel[];
 extern int syncStreamQueue(int);
 extern void requestStreamMode(int);
 extern void requestStreamFadeOut(int);
@@ -49,7 +49,7 @@ extern int drawPickCards(int, int);
 extern int drawStatChart(int);
 extern void (*statPanelSteps[6])(void);
 extern void drawOverlayString(char *);
-extern char D_800CD66C[];
+extern char modelIdLabel[];
 extern char *statPanelLines[37][3];
 extern int emitMenuDrawScripts(int);
 
@@ -459,7 +459,7 @@ int runDebriefFrame(void)
     setOverlayTextPosition(0x14, 0x29);
     printOverlayQuadText("DEBRIEFING");
     setOverlayTextPosition(0x8B, 0x157);
-    printOverlayQuadText(D_800CD230.rating);
+    printOverlayQuadText(debriefTextPool.rating);
     stepDebriefMode();
     if (OVL2_CX->pressed != 0 && (OVL2_CX->held & 0xF) == 0 && OVL2_GS->loadStep == 7) {
         setActiveDrawSlotMask(2, 0);
@@ -471,7 +471,7 @@ int runDebriefFrame(void)
     return 0;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD230);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", debriefTextPool);
 
 void menuMode4NoOp(void) {
 }
@@ -1461,7 +1461,7 @@ INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", statPanelText60);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", statPanelText61);
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", statPanelText62);
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD66C);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", modelIdLabel);
 
 void drawStatPanelLines(void)
 {
@@ -1487,7 +1487,7 @@ void drawStatPanelLines(void)
     selectOverlayFont(7);
     setOverlayTextColor(0, 0x80, 0);
     setOverlayTextPosition(0xC, 0x40);
-    drawOverlayString(D_800CD66C);
+    drawOverlayString(modelIdLabel);
     setOverlayTextPosition(0xC, 0x60);
     drawOverlayString(statPanelLines[i][0]);
     setOverlayTextPosition(0xC, 0x70);
@@ -2228,7 +2228,7 @@ int showGroundLoadNotices(void)
     }
     if (OVL2_CX->f96C & 1) {
         setOverlayTextPosition(0xE9, 0x91);
-        printOverlayQuadText(D_800CD688);
+        printOverlayQuadText(rebootLabel);
     }
     if (OVL2_CX->pressed & 0x10) {
         if ((OVL2_CX->held & 0x2F) == 0)
@@ -2242,7 +2242,7 @@ int showGroundLoadNotices(void)
     return 0x4000000;
 }
 
-INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD688);
+INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", rebootLabel);
 
 int stepGroundLoadingScreen(void)
 {

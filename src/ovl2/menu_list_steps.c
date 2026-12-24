@@ -130,7 +130,7 @@ MenuDetail menuDetails[62] = {
     {2, {1, 0, 1, 0, 0, 0, 0, 0}},
 };
 
-void (*D_80109D78[])(void) = {
+void (*detailListSteps[])(void) = {
     showDetailList, updateDetailListSelection, applyDetailListChoice,
     finishSelectedDetailLoad, stepMenuDetail, closeDetailPage,
 };

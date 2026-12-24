@@ -13,8 +13,8 @@
 /* Used by this file alone; defined in another. */
 extern DetailPageState *detailPageState;
 extern int pageArrowFrames;
-extern void (*D_8010BA08[])(void);
-extern void (*D_80109D78[])(void);
+extern void (*stageDiscMaskSteps[])(void);
+extern void (*detailListSteps[])(void);
 extern PictureRecord menuIconEntries[176];
 extern const char fontCostFormat[];
 
@@ -991,7 +991,7 @@ void initDetailMenu(void)
 void dispatchDetailMenuStep(void)
 {
     detailPageState->f200 = (char *)detailPageState + (OVL2_CX->displayBufferIndex * 252 + 8);
-    D_80109D78[detailPageState->f0]();
+    detailListSteps[detailPageState->f0]();
 }
 
 void func_800D0828(void) {
@@ -1179,13 +1179,13 @@ void dispatchPictureMenuOpenDiscCheck(void)
     short i;
 
     i = *(short *)((char *)menuGraphics + 0x86);
-    D_8010B9F0[i]();
+    pictureDiscSteps[i]();
 }
 
 void dispatchPictureMenuCancelDiscCheck(void) {
     int *p;
     p = *(int **)&menuGraphics;
-    D_8010BA08[*(short *)((char *)p + 0x86)]();
+    stageDiscMaskSteps[*(short *)((char *)p + 0x86)]();
 }
 
 void reloadPictureMenu(void)

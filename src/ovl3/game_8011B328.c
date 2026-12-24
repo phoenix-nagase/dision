@@ -2,43 +2,43 @@
 #include "psyq/libgpu.h"
 #include "ovl3/structs.h"
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800CBFEC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage0Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800CFBEC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage1Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800D37EC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage2Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800D73EC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage3Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800DAFEC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage4Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800E27EC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage5Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800EA00C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage6Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800F180C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage7Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800F900C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsPalette);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_800F902C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage8Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8010082C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage9Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8010802C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage10Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8010F82C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage11Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_8011702C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage12Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_80117A4C);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage13Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_801181CC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage14Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_801189CC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage15Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_801191CC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage16Pixels);
 
-INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", D_801195CC);
+INCLUDE_RODATA("asm/jpn1/ovl3/nonmatchings/game_8011B328", creditsImage17Pixels);
 
 void initCreditsMarker(St_8011B328 *s)
 {
@@ -527,25 +527,25 @@ static int image16W = 16, image16H = 32, image16X = 938, image16Y = 320;
 static int image17W = 40, image17H = 32, image17X = 906, image17Y = 256;
 
 extern RECT ovl3UploadRects[19];
-extern u_long D_800CBFEC[];
-extern u_long D_800CFBEC[];
-extern u_long D_800D37EC[];
-extern u_long D_800D73EC[];
-extern u_long D_800DAFEC[];
-extern u_long D_800E27EC[];
-extern u_long D_800EA00C[];
-extern u_long D_800F180C[];
-extern u_long D_800F902C[];
-extern u_long D_8010082C[];
-extern u_long D_8010802C[];
-extern u_long D_8010F82C[];
-extern u_long D_8011702C[];
-extern u_long D_80117A4C[];
-extern u_long D_801181CC[];
-extern u_long D_801189CC[];
-extern u_long D_801191CC[];
-extern u_long D_801195CC[];
-extern u_long D_800F900C[];
+extern u_long creditsImage0Pixels[];
+extern u_long creditsImage1Pixels[];
+extern u_long creditsImage2Pixels[];
+extern u_long creditsImage3Pixels[];
+extern u_long creditsImage4Pixels[];
+extern u_long creditsImage5Pixels[];
+extern u_long creditsImage6Pixels[];
+extern u_long creditsImage7Pixels[];
+extern u_long creditsImage8Pixels[];
+extern u_long creditsImage9Pixels[];
+extern u_long creditsImage10Pixels[];
+extern u_long creditsImage11Pixels[];
+extern u_long creditsImage12Pixels[];
+extern u_long creditsImage13Pixels[];
+extern u_long creditsImage14Pixels[];
+extern u_long creditsImage15Pixels[];
+extern u_long creditsImage16Pixels[];
+extern u_long creditsImage17Pixels[];
+extern u_long creditsPalette[];
 
 #define UPLOAD_IMAGE(i, image, pixels) \
     (r[i].x = image##X, \
@@ -558,32 +558,32 @@ void ovl3UploadImages(void)
 {
     RECT *r = ovl3UploadRects;
 
-    UPLOAD_IMAGE(0, image0, D_800CBFEC);
-    UPLOAD_IMAGE(1, image1, D_800CFBEC);
-    UPLOAD_IMAGE(2, image2, D_800D37EC);
-    UPLOAD_IMAGE(3, image3, D_800D73EC);
-    UPLOAD_IMAGE(4, image4, D_800DAFEC);
-    UPLOAD_IMAGE(5, image5, D_800E27EC);
-    UPLOAD_IMAGE(6, image6, D_800EA00C);
-    UPLOAD_IMAGE(7, image7, D_800F180C);
-    UPLOAD_IMAGE(8, image8, D_800F902C);
-    UPLOAD_IMAGE(9, image9, D_8010082C);
-    UPLOAD_IMAGE(10, image10, D_8010802C);
-    UPLOAD_IMAGE(11, image11, D_8010F82C);
+    UPLOAD_IMAGE(0, image0, creditsImage0Pixels);
+    UPLOAD_IMAGE(1, image1, creditsImage1Pixels);
+    UPLOAD_IMAGE(2, image2, creditsImage2Pixels);
+    UPLOAD_IMAGE(3, image3, creditsImage3Pixels);
+    UPLOAD_IMAGE(4, image4, creditsImage4Pixels);
+    UPLOAD_IMAGE(5, image5, creditsImage5Pixels);
+    UPLOAD_IMAGE(6, image6, creditsImage6Pixels);
+    UPLOAD_IMAGE(7, image7, creditsImage7Pixels);
+    UPLOAD_IMAGE(8, image8, creditsImage8Pixels);
+    UPLOAD_IMAGE(9, image9, creditsImage9Pixels);
+    UPLOAD_IMAGE(10, image10, creditsImage10Pixels);
+    UPLOAD_IMAGE(11, image11, creditsImage11Pixels);
     DrawSync(0);
 
-    UPLOAD_IMAGE(12, image12, D_8011702C);
-    UPLOAD_IMAGE(13, image13, D_80117A4C);
-    UPLOAD_IMAGE(14, image14, D_801181CC);
-    UPLOAD_IMAGE(15, image15, D_801189CC);
-    UPLOAD_IMAGE(16, image16, D_801191CC);
-    UPLOAD_IMAGE(17, image17, D_801195CC);
+    UPLOAD_IMAGE(12, image12, creditsImage12Pixels);
+    UPLOAD_IMAGE(13, image13, creditsImage13Pixels);
+    UPLOAD_IMAGE(14, image14, creditsImage14Pixels);
+    UPLOAD_IMAGE(15, image15, creditsImage15Pixels);
+    UPLOAD_IMAGE(16, image16, creditsImage16Pixels);
+    UPLOAD_IMAGE(17, image17, creditsImage17Pixels);
 
     r[18].x = ovl3PaletteX;
     r[18].y = ovl3PaletteY;
     r[18].w = 16;
     r[18].h = 1;
-    LoadImage(&r[18], D_800F900C);
+    LoadImage(&r[18], creditsPalette);
     DrawSync(0);
 }
 

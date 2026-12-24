@@ -21,7 +21,7 @@ extern void requestSceneTwoOnConfirm(void);
 extern void armPictureListConfirm(void);
 extern void enterPictureListOnConfirm(void);
 
-extern void (*D_8010B9F0[])(void);
+extern void (*pictureDiscSteps[])(void);
 extern void uploadTimAt(u_long *, short, short, short, short);
 extern int uploadMenuTimsIndividually(int *list);
 extern int initInputSprites(void);

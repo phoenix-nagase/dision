@@ -1,3 +1,3 @@
 #include "common.h"
 
-unsigned char *D_800DDA68 = 0;
+unsigned char *menuHistory = 0;

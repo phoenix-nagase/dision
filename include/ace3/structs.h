@@ -423,17 +423,17 @@ _Static_assert(__builtin_offsetof(AircraftSpec, f74) == 0x74, "flight parameters
 #endif
 
 typedef struct {
-    AircraftSpec *f0;
-    s32 f4, f8, fC, f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
+    AircraftSpec *aircraftSpec;
+    s32 weaponSlotCount, targetHalfAngle, primaryTargetRange, alternateTargetRange;
+    s32 maxHealth;
+    s32 lockedTargetSlot;
+    s32 weaponAmmo;
+    s32 busyWeaponSlots;
+    s32 damageAndAuthorityFlags;
+    s32 groundY;
+    s32 groundClearance;
     SVECTOR normal;
-    s32 f38;
+    s32 groundSurface;
 } PlayerFlightOutput;
 
 typedef struct {
@@ -528,24 +528,24 @@ typedef struct {
 } AxisOutput;
 
 typedef struct {
-    s32 f0, f4, f8;
-    s32 fC; /* Frames spent in the current step. */
-    s32 f10;
+    s32 controlFlags, flightMode, modeStep;
+    s32 stepProgress; /* Frames spent in the current step. */
+    s32 flightEventFlags;
     SVECTOR normal;
     VECTOR contact;
     s32 surface;
-    s16 f30, f32, f34;
+    s16 retainedPitchRate, retainedYawRate, retainedRollRate;
     char pad36[2];
-    s16 f38, f3A, f3C;
+    s16 relativeAimPitch, relativeAimYaw, relativeAimRoll;
     char pad3E[2];
-    SVECTOR f40;
-    s32 f48;
-    s16 f4C;
-    s16 f4E, f50;
-    s16 f52;
-    s16 f54, f56;
-    u8 f58[12];
-    u8 f64[12];
+    SVECTOR referenceAngles;
+    s32 speed;
+    s16 controlAuthority;
+    s16 modeCounter, f50;
+    s16 takeoffVoice;
+    s16 damageShakeTicks, gunCooldown;
+    u8 primaryWeaponTimers[12];
+    u8 alternateWeaponTimers[12];
 } PlayerFlightState;
 
 typedef struct {
@@ -908,47 +908,47 @@ typedef struct { u8 a, b, c, d; } Unk800C6D80;
 
 /* One of the records objectControllers points to, 0xB8 bytes each. */
 typedef struct ObjectController {
-    s32 f0;
-    s16 f4;
-    s16 f6;
-    s16 f8;
+    s32 flags;
+    s16 pitchRate;
+    s16 yawRate;
+    s16 rollRate;
     char padA[0xA];
-    s32 f14;
+    s32 forwardAcceleration;
     char pad18[4];
-    u8 f1C;
-    u8 f1D;
+    u8 taskId;
+    u8 taskPhase;
     u8 f1E;
-    u8 f1F;
-    VECTOR f20;
-    s32 f30;
-    s32 f34;
-    s32 f38;
+    u8 stepTargetSlot;
+    VECTOR stepTargetPoint;
+    s32 outerHalfWidth;
+    s32 innerHalfWidth;
+    s32 taskCounter;
     u8 currentActionId;
     u8 requestedActionId;
     u8 actionPhase;
-    u8 f3F;
+    u8 actionTargetSlot;
     s16 actionCounter;
     char pad42[2];
-    VECTOR f44;
+    VECTOR actionVector;
     char pad54[8];
-    union { u32 word; struct { u16 count; s16 timer; } parts; } f5C;
-    u8 f60;
-    u8 f61;
+    union { u32 word; struct { u16 count; s16 timer; } parts; } weaponCounters;
+    u8 pursuitTargetSlot;
+    u8 speedMode;
     u8 currentSteeringId;
     u8 requestedSteeringId;
     u8 steeringPhase;
     char pad65;
     s16 steeringTicks;
-    Unk80071770 f68;
-    SVECTOR f80;
-    s32 f88;
-    VECTOR f8C;
-    s16 f9C;
+    Unk80071770 steeringGoal;
+    SVECTOR pendingTurn;
+    s32 goalDistance;
+    VECTOR localGoalDelta;
+    s16 goalAngle;
     char pad9E[2];
-    u32 fA0;
-    VECTOR fA4;
-    s16 fB4;
-    s16 fB6;
+    u32 targetDistance;
+    VECTOR localTargetDelta;
+    s16 targetAngle;
+    s16 closeTargetCounter;
 } ObjectController;
 
 /* What missionScriptState points to, 0x258 bytes: the addresses resolveMissionScripts makes of the offsets in MissionOffsets. */

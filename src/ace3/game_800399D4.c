@@ -4061,11 +4061,11 @@ s32 requestObjectLeveling(s32 arg0)
     Unk800BCE4C *e = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
 
-    p->f80.vz = -e->rotation.vz;
-    if (p->f80.vz != 0)
+    p->pendingTurn.vz = -e->rotation.vz;
+    if (p->pendingTurn.vz != 0)
         return 1;
-    p->f80.vx = -e->rotation.vx;
-    return p->f80.vx != 0;
+    p->pendingTurn.vx = -e->rotation.vx;
+    return p->pendingTurn.vx != 0;
 }
 
 s32 stepDirectLeveling(s32 idx)
@@ -4080,9 +4080,9 @@ s32 stepDirectLeveling(s32 idx)
     p = sceneObjectSlots[idx];
     q = objectControllers + idx;
     params = primaryObjectBindings[idx].f14;
-    q->f80.vz = 0;
-    q->f80.vy = 0;
-    q->f80.vx = 0;
+    q->pendingTurn.vz = 0;
+    q->pendingTurn.vy = 0;
+    q->pendingTurn.vx = 0;
 
     angle = p->rotation.vz;
     bits = (u16)p->rotation.vz;
@@ -4144,11 +4144,11 @@ s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3)
         if (arg3->vx >= 0x2000)
             arg3->vx -= 0x4000;
     }
-    p->f80.vz = arg3->vz;
+    p->pendingTurn.vz = arg3->vz;
     if ((u16)(arg3->vz + 0x7F) < 0xFF) {
-        p->f80.vx = arg3->vx;
+        p->pendingTurn.vx = arg3->vx;
         if ((u16)(arg3->vx + 0x7F) < 0xFF)
-            p->f80.vy = arg3->vy;
+            p->pendingTurn.vy = arg3->vy;
     }
     return 1;
 }
@@ -4160,8 +4160,8 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
     s32 ang;
     s32 lim;
 
-    p->f80.vz = -e->rotation.vz;
-    if (p->f80.vz != 0)
+    p->pendingTurn.vz = -e->rotation.vz;
+    if (p->pendingTurn.vz != 0)
         return 1;
     ang = angleAtan2(-((arg1->vy - e->position.vy) >> 12), 0x800);
     lim = primaryObjectBindings[arg0].f14->f16;
@@ -4176,7 +4176,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1)
         ang = 8;
     if (ang < 0 && ang > -8)
         ang = -8;
-    p->f80.vx = ang - e->rotation.vx;
+    p->pendingTurn.vx = ang - e->rotation.vx;
     return 1;
 }
 
@@ -4207,7 +4207,7 @@ s32 stepBankedHeading(s32 index, VECTOR *target)
         delta = -limit;
     else if (limit < delta)
         delta = limit;
-    state->f80.vz = delta - entity->rotation.vz;
+    state->pendingTurn.vz = delta - entity->rotation.vz;
     step = ((s16)params->f1A * entity->rotation.vz) >> 12;
     signedStep = step;
     if ((signedStep < 0 ? -signedStep : signedStep) < params->f1E) {
@@ -4261,33 +4261,33 @@ s32 updateObjectRollRate(s32 index, s32 distance)
     int positiveStep;
 
     if (distance >= 0) {
-        u16 v = p->f8;
+        u16 v = p->rollRate;
         if ((s16)v < -1) {
-            p->f8 = (s16)v >> 1;
+            p->rollRate = (s16)v >> 1;
         } else if ((s16)v * 2 >= distance) {
-            p->f8 = distance >> 1;
+            p->rollRate = distance >> 1;
         } else {
             positiveStep = distance;
             if (distance >= limit)
                 positiveStep = limit;
-            p->f8 = v + 1 + ((positiveStep * scale) >> 8);
+            p->rollRate = v + 1 + ((positiveStep * scale) >> 8);
         }
-        if (limit < p->f8)
-            p->f8 = limit;
+        if (limit < p->rollRate)
+            p->rollRate = limit;
     } else {
-        u16 v = p->f8;
+        u16 v = p->rollRate;
         if ((s16)v > 0) {
-            p->f8 = (s16)v >> 1;
+            p->rollRate = (s16)v >> 1;
         } else if (distance >= (s16)v * 2) {
-            p->f8 = distance >> 1;
+            p->rollRate = distance >> 1;
         } else {
             negativeStep = -limit < distance ? distance : -limit;
-            p->f8 = v + ((negativeStep * scale) >> 8);
+            p->rollRate = v + ((negativeStep * scale) >> 8);
         }
-        if (-limit > p->f8)
-            p->f8 = -limit;
+        if (-limit > p->rollRate)
+            p->rollRate = -limit;
     }
-    return p->f8;
+    return p->rollRate;
 }
 
 s32 updateObjectPitchRate(s32 index, s32 distance)
@@ -4296,36 +4296,36 @@ s32 updateObjectPitchRate(s32 index, s32 distance)
     Unk800BCF24 *q = primaryObjectBindings[index].f14;
 
     if (distance >= 0) {
-        u16 s = p->f4;
+        u16 s = p->pitchRate;
         if ((s16)s < -1) {
-            p->f4 = (s16)s >> 1;
+            p->pitchRate = (s16)s >> 1;
         } else if ((s16)s * 2 >= distance) {
-            p->f4 = distance >> 1;
+            p->pitchRate = distance >> 1;
         } else {
             s32 step = distance;
             if (distance >= (s16)q->f1A)
                 step = (s16)q->f1A;
             if (primaryObjectBindings[index].f18->f1 >= (stageScene->sceneTicks & 3))
-                p->f4 = s + 1 + (step >> 4);
+                p->pitchRate = s + 1 + (step >> 4);
         }
-        if (p->f4 > (s16)q->f1A)
-            p->f4 = q->f1A;
+        if (p->pitchRate > (s16)q->f1A)
+            p->pitchRate = q->f1A;
     } else {
-        u16 s = p->f4;
+        u16 s = p->pitchRate;
         if ((s16)s > 0) {
-            p->f4 = (s16)s >> 1;
+            p->pitchRate = (s16)s >> 1;
         } else if (distance >= (s16)s * 2) {
-            p->f4 = distance >> 1;
+            p->pitchRate = distance >> 1;
         } else {
             if (distance <= (s16)q->f1C)
                 distance = (s16)q->f1C;
             if (primaryObjectBindings[index].f18->f1 >= (stageScene->sceneTicks & 3))
-                p->f4 = s + (distance >> 4);
+                p->pitchRate = s + (distance >> 4);
         }
-        if (p->f4 < (s16)q->f1C)
-            p->f4 = q->f1C;
+        if (p->pitchRate < (s16)q->f1C)
+            p->pitchRate = q->f1C;
     }
-    return p->f4;
+    return p->pitchRate;
 }
 
 s32 updateObjectYawRate(s32 arg0, s32 arg1)
@@ -4334,19 +4334,19 @@ s32 updateObjectYawRate(s32 arg0, s32 arg1)
     Unk800BCF24 *e = primaryObjectBindings[arg0].f14;
 
     if (arg1 == 0) {
-        p->f6 = 0;
+        p->yawRate = 0;
     } else if (arg1 > 0) {
         if (arg1 < e->f1E)
-            p->f6 = arg1;
+            p->yawRate = arg1;
         else
-            p->f6 = e->f1E;
+            p->yawRate = e->f1E;
     } else {
         if (-e->f1E >= arg1)
-            p->f6 = -e->f1E;
+            p->yawRate = -e->f1E;
         else
-            p->f6 = arg1;
+            p->yawRate = arg1;
     }
-    return p->f6;
+    return p->yawRate;
 }
 
 void applyPendingObjectTurn(s32 arg0)
@@ -4357,36 +4357,36 @@ void applyPendingObjectTurn(s32 arg0)
     s32 v;
 
     if (q != 0 && q->f4 < 0x4000) {
-        if (p->f80.vx >= 0x800)
+        if (p->pendingTurn.vx >= 0x800)
             e->f5 |= 8;
         {
-            s32 w = p->f80.vz;
+            s32 w = p->pendingTurn.vz;
             if (w < 0)
                 w = -w;
             if (w >= 0x1000)
                 e->f5 |= 8;
         }
-        if (p->f80.vx == 0 && p->f80.vz == 0)
+        if (p->pendingTurn.vx == 0 && p->pendingTurn.vz == 0)
             e->f5 &= ~8;
     } else {
         e->f5 &= ~8;
     }
-    v = updateObjectPitchRate(arg0, p->f80.vx);
+    v = updateObjectPitchRate(arg0, p->pendingTurn.vx);
     if (v != 0) {
         e->f30.vx = v;
         e->f54 |= 0x800000;
-        p->f80.vx -= v;
+        p->pendingTurn.vx -= v;
     }
-    v = updateObjectRollRate(arg0, p->f80.vz);
+    v = updateObjectRollRate(arg0, p->pendingTurn.vz);
     if (v != 0) {
         e->rotation.vz += v;
-        p->f80.vz -= v;
+        p->pendingTurn.vz -= v;
     }
-    v = updateObjectYawRate(arg0, p->f80.vy);
+    v = updateObjectYawRate(arg0, p->pendingTurn.vy);
     if (v != 0) {
         e->f30.vy = v;
         e->f54 |= 0x800000;
-        p->f80.vy -= v;
+        p->pendingTurn.vy -= v;
     }
     foldObjectAngles((unsigned short *)&e->rotation);
 }

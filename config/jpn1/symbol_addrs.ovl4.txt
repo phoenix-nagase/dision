@@ -396,3 +396,4 @@ setGameCdVolume = 0x8002D844; // type:func absolute:True
 drawSignedFadeRect = 0x80093B2C; // type:func absolute:True
 displayControl = 0x800BCE48; // absolute:True
 consoleTextState = 0x800D1544;
+consoleDrawBuffers = 0x800D1548;

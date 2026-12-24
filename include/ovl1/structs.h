@@ -243,9 +243,9 @@ typedef struct {
     s32 f18;
     s32 f1C;
     s32 f20;
-} Unk800DDA18;
+} MenuFontState;
 
-typedef struct { void *f0[2]; POLY_FT4 *f8; } Unk800DDA50;
+typedef struct { void *f0[2]; POLY_FT4 *f8; } MenuTileBuffers;
 
 typedef struct {
     RECT rect;

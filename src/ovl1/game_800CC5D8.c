@@ -7,9 +7,9 @@
 #include "ace3/offset_list.h"
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800DDA18) == 0x24, "small font state");
-_Static_assert(__builtin_offsetof(Unk800DDA18, sprite) == 8, "sprite cursor");
-_Static_assert(__builtin_offsetof(Unk800DDA18, drawMode) == 0x14, "draw mode cursor");
+_Static_assert(sizeof(MenuFontState) == 0x24, "small font state");
+_Static_assert(__builtin_offsetof(MenuFontState, sprite) == 8, "sprite cursor");
+_Static_assert(__builtin_offsetof(MenuFontState, drawMode) == 0x14, "draw mode cursor");
 _Static_assert(sizeof(TitleMenuState) == 0xE4, "menu allocation");
 _Static_assert(__builtin_offsetof(TitleMenuState, ranks) == 0x94, "mission ranks");
 _Static_assert(__builtin_offsetof(GameDisplayState, f95C.bestRank) == 0xC1C, "rank table");
@@ -17,14 +17,14 @@ _Static_assert(__builtin_offsetof(GameDisplayState, f95C.bestRank) == 0xC1C, "ra
 extern DisplayControl *displayControl;
 extern DisplayScene *displayScene;
 extern char initialMenuScript[];
-extern Unk800DDA18 *D_800DDA18;
+extern MenuFontState *menuFontState;
 extern MenuKey lowerKeys[51];
 extern MenuKey upperKeys[51];
 extern u32 menuArenaCursor;
 extern u32 menuArenaLast;
 extern u32 menuArenaBase;
 extern u32 menuArenaUsed;
-extern char *D_800DDA30;
+extern char *menuPortStorage;
 
 s32 initMenuSceneState(void)
 {
@@ -321,14 +321,14 @@ void initSmallMenuTextBuffers(void)
     SPRT *p;
     DR_MODE *m;
 
-    D_800DDA18 = (Unk800DDA18 *)allocResidentBytes(sizeof(Unk800DDA18));
-    D_800DDA18->f18 = 0;
-    D_800DDA18->f1C = 0;
-    D_800DDA18->f20 = 0;
+    menuFontState = (MenuFontState *)allocResidentBytes(sizeof(MenuFontState));
+    menuFontState->f18 = 0;
+    menuFontState->f1C = 0;
+    menuFontState->f20 = 0;
     for (i = 0; i < 2; i++) {
-        D_800DDA18->f0[i] = (SPRT *)allocResidentBytes(1000 * sizeof(SPRT));
-        D_800DDA18->fC[i] = (DR_MODE *)allocResidentBytes(100 * sizeof(DR_MODE));
-        p = D_800DDA18->f0[i];
+        menuFontState->f0[i] = (SPRT *)allocResidentBytes(1000 * sizeof(SPRT));
+        menuFontState->fC[i] = (DR_MODE *)allocResidentBytes(100 * sizeof(DR_MODE));
+        p = menuFontState->f0[i];
         for (j = 0; j < 1000; j++) {
             setSprt(p);
             p->w = 8;
@@ -336,7 +336,7 @@ void initSmallMenuTextBuffers(void)
             p->clut = getClut(640, 262);
             p++;
         }
-        m = D_800DDA18->fC[i];
+        m = menuFontState->fC[i];
         for (j = 0; j < 100; j++) {
             SetDrawMode(m, 0, 0, getTPage(0, 0, 704, 256), 0);
             m++;
@@ -386,12 +386,12 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
             c.g = col.g;
             c.b = col.b;
             if (flags & 2) {
-                c.r = col.r + abs(D_800DDA18->f20 % 120 - 60) * col.r / 60 - col.r / 2;
-                c.g = col.g + abs(D_800DDA18->f20 % 120 - 60) * col.g / 60 - col.g / 2;
-                c.b = col.b + abs(D_800DDA18->f20 % 120 - 60) * col.b / 60 - col.b / 2;
+                c.r = col.r + abs(menuFontState->f20 % 120 - 60) * col.r / 60 - col.r / 2;
+                c.g = col.g + abs(menuFontState->f20 % 120 - 60) * col.g / 60 - col.g / 2;
+                c.b = col.b + abs(menuFontState->f20 % 120 - 60) * col.b / 60 - col.b / 2;
             }
             if (flags & 4) {
-                if (n < D_800DDA18->f20 / 4 % (len + 4)) {
+                if (n < menuFontState->f20 / 4 % (len + 4)) {
                     c.r = col.r * 2;
                     c.g = col.g * 2;
                     c.b = col.b * 2;
@@ -402,7 +402,7 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
                 }
             }
             if (flags & 8) {
-                if (n == D_800DDA18->f20 / 5 % (len + 4)) {
+                if (n == menuFontState->f20 / 5 % (len + 4)) {
                     c.r = col.r / 4;
                     c.g = col.g / 4;
                     c.b = col.b / 4;
@@ -412,15 +412,15 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
                     c.b = col.b * 2;
                 }
             }
-            D_800DDA18->sprite->r0 = c.r;
-            D_800DDA18->sprite->g0 = c.g;
-            D_800DDA18->sprite->b0 = c.b;
-            D_800DDA18->sprite->x0 = px + x;
-            D_800DDA18->sprite->y0 = line + y;
-            D_800DDA18->sprite->u0 = (*str - 0x41) % 32 * 8;
-            D_800DDA18->sprite->v0 = (*str - 0x21) / 32 * 14;
-            addPrim(ot, D_800DDA18->sprite);
-            D_800DDA18->sprite++;
+            menuFontState->sprite->r0 = c.r;
+            menuFontState->sprite->g0 = c.g;
+            menuFontState->sprite->b0 = c.b;
+            menuFontState->sprite->x0 = px + x;
+            menuFontState->sprite->y0 = line + y;
+            menuFontState->sprite->u0 = (*str - 0x41) % 32 * 8;
+            menuFontState->sprite->v0 = (*str - 0x21) / 32 * 14;
+            addPrim(ot, menuFontState->sprite);
+            menuFontState->sprite++;
             if (flags & 1) {
                 px += menuGlyphAdvances[*str - 0x21];
             } else {
@@ -430,13 +430,13 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
         str++;
         n++;
     }
-    addPrim(ot, D_800DDA18->drawMode);
-    D_800DDA18->drawMode++;
+    addPrim(ot, menuFontState->drawMode);
+    menuFontState->drawMode++;
 }
 
 void beginSmallMenuTextFrame(void) {
     int *p = (int *)gameDisplayState;
-    Unk800DDA18 *q = D_800DDA18;
+    MenuFontState *q = menuFontState;
     DR_MODE *b;
 
     q->sprite = q->f0[p[1]];
@@ -953,7 +953,7 @@ void updateAccountNameEntry(void)
             resetMenuSlot(9);
             setMenuPageMask(0xBE);
             playGameSample(0x3B);
-            setResidentArenaCursor((s32)D_800DDA30);
+            setResidentArenaCursor((s32)menuPortStorage);
             break;
         default:
             if (len < 8) {
@@ -2283,9 +2283,9 @@ void initMenuPages(void)
     titleMenuState->f10 = 0;
     (*titleMenuState).groupStep = 1;
     ports = allocResidentBytes(4);
-    D_800DDA30 = ports;
-    D_800DDA30[0] = 0;
-    D_800DDA30[1] = 0;
+    menuPortStorage = ports;
+    menuPortStorage[0] = 0;
+    menuPortStorage[1] = 0;
     (*titleMenuState).padD2[0] = 0;
     (*titleMenuState).page = 0;
     (*titleMenuState).pageStep = 0;

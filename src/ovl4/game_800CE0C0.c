@@ -385,7 +385,7 @@ extern u_long *drawSignedFadeRect(u_long *ot, u_long *prim, u_long *a2, int a3);
 
 u32 transitionPages[5] = {0};
 Ovl4Text *consoleTextState = 0;
-Ovl4Buffers *D_800D1548 = 0;
+Ovl4Buffers *consoleDrawBuffers = 0;
 extern u_long overlayTim[];
 extern void *allocResidentBytes(int);
 extern void clearConsoleText(void);
@@ -400,11 +400,11 @@ int initConsoleScene(void)
     displayControl->f0 |= 1;
     CONTEXT->flags |= 0x10000000;
     consoleTextState = allocResidentBytes(0x464);
-    D_800D1548 = allocResidentBytes(0xC);
+    consoleDrawBuffers = allocResidentBytes(0xC);
     STATE->prims[0] = allocResidentBytes(0x65F0);
     STATE->prims[1] = allocResidentBytes(0x65F0);
-    D_800D1548->bufs[0] = allocResidentBytes(0x11C);
-    D_800D1548->bufs[1] = allocResidentBytes(0x11C);
+    consoleDrawBuffers->bufs[0] = allocResidentBytes(0x11C);
+    consoleDrawBuffers->bufs[1] = allocResidentBytes(0x11C);
     clearConsoleText();
     consoleTextState->phase = 0;
     consoleTextState->cursorMode = 0;
@@ -438,7 +438,7 @@ int updateConsoleScene(void)
     rect->y = 0;
     ctx = CONTEXT;
     st = STATE;
-    bufs = D_800D1548;
+    bufs = consoleDrawBuffers;
     frame = ctx->frame;
     st->prim = st->prims[frame];
     bufs->cur = bufs->bufs[frame];
@@ -450,7 +450,7 @@ int updateConsoleScene(void)
         consoleTextState->phase = 1;
         break;
     case 1:
-        D_800D1548->cur = drawConsoleTransition(CONTEXT->f8, D_800D1548->cur);
+        consoleDrawBuffers->cur = drawConsoleTransition(CONTEXT->f8, consoleDrawBuffers->cur);
         consoleFade = 0;
         transitionStep++;
         break;
