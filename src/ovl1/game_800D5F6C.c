@@ -14,7 +14,7 @@
 extern s32 **relocateOffsetList(void *list, ...);
 
 extern MenuTextState *menuTextState;
-extern RECT *D_800DD9D8;
+extern RECT *menuScratchRect;
 extern Unk800DDA50 *D_800DDA50;
 extern unsigned char *D_800DDA68;
 
@@ -1803,7 +1803,7 @@ s32 expandMenuRectInTwoStages(void)
     t = menuDrawContext->f40[menuDrawContext->f2C->fC];
     ((RectWords *)&r)->xy = menuDrawContext->f2C->f4 | (menuDrawContext->f2C->f6 << 16);
     ((RectWords *)&r)->wh = menuDrawContext->f2C->f8;
-    d = D_800DD9D8;
+    d = menuScratchRect;
     mode = menuDrawContext->f48[menuDrawContext->f2C->fC];
     if (mode == 0) {
         return 0;
@@ -1844,7 +1844,7 @@ s32 expandMenuRectHorizontally(void)
     t = menuDrawContext->f40[menuDrawContext->f2C->fC];
     ((RectWords *)&r)->xy = menuDrawContext->f2C->f4 | (menuDrawContext->f2C->f6 << 16);
     ((RectWords *)&r)->wh = menuDrawContext->f2C->f8;
-    d = D_800DD9D8;
+    d = menuScratchRect;
     mode = menuDrawContext->f48[menuDrawContext->f2C->fC];
     if (mode == 0) {
         return 0;
@@ -1874,13 +1874,13 @@ void *appendMenuTile(void *command, u_long *ot, Unk800DD9DC_20 *o)
     }
     p = (TILE *)menuDrawContext->f4;
     menuDrawContext->f4 = (DR_MODE *)(p + 1);
-    ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
-    ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
+    ((RectWords *)menuScratchRect)->xy = (u16)r->rect.x | (r->rect.y << 16);
+    ((RectWords *)menuScratchRect)->wh = (u16)r->rect.w | (r->rect.h << 16);
     if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
         return command;
     }
-    ((RectWords *)&p->x0)->xy = ((D_800DD9D8->x + o->f4) & 0xFFFF) | ((D_800DD9D8->y + o->f6) << 16);
-    ((RectWords *)&p->x0)->wh = (u16)D_800DD9D8->w | (D_800DD9D8->h << 16);
+    ((RectWords *)&p->x0)->xy = ((menuScratchRect->x + o->f4) & 0xFFFF) | ((menuScratchRect->y + o->f6) << 16);
+    ((RectWords *)&p->x0)->wh = (u16)menuScratchRect->w | (menuScratchRect->h << 16);
     p->r0 = r->r;
     p->g0 = r->g;
     p->b0 = r->b;
@@ -1966,8 +1966,8 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
         semi = 1;
     if (r->abr != 0xFF)
         abr = r->abr;
-    ((RectWords *)D_800DD9D8)->xy = (u16)r->x | ((u32)r->y << 16);
-    ((RectWords *)D_800DD9D8)->wh = (u16)r->width | ((u32)r->height << 16);
+    ((RectWords *)menuScratchRect)->xy = (u16)r->x | ((u32)r->y << 16);
+    ((RectWords *)menuScratchRect)->wh = (u16)r->width | ((u32)r->height << 16);
     if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0)
         return command;
     scale = r->depth == 0 ? 4 : 2;
@@ -2000,10 +2000,10 @@ void *appendMenuTexturedQuad(void *command, u_long *ot, Unk800DD9DC_20 *o)
     *(s32 *)&p->u1 = (u + w) | ((u32)v << 8) | ((u32)getTPage(r->depth, abr, r->u, r->v) << 16);
     *(s32 *)&p->u2 = u | ((u32)(v + h) << 8);
     *(s32 *)&p->u3 = (u + w) | ((u32)(v + h) << 8);
-    *(s32 *)&p->x0 = ((u32)(D_800DD9D8->y + o->f6) << 16) | ((D_800DD9D8->x + o->f4) & 0xFFFF);
-    *(s32 *)&p->x1 = ((u32)(D_800DD9D8->y + o->f6) << 16) | ((D_800DD9D8->x + o->f4 + D_800DD9D8->w) & 0xFFFF);
-    *(s32 *)&p->x2 = ((u32)(D_800DD9D8->y + o->f6 + D_800DD9D8->h) << 16) | ((D_800DD9D8->x + o->f4) & 0xFFFF);
-    *(s32 *)&p->x3 = ((u32)(D_800DD9D8->y + o->f6 + D_800DD9D8->h) << 16) | ((D_800DD9D8->x + o->f4 + D_800DD9D8->w) & 0xFFFF);
+    *(s32 *)&p->x0 = ((u32)(menuScratchRect->y + o->f6) << 16) | ((menuScratchRect->x + o->f4) & 0xFFFF);
+    *(s32 *)&p->x1 = ((u32)(menuScratchRect->y + o->f6) << 16) | ((menuScratchRect->x + o->f4 + menuScratchRect->w) & 0xFFFF);
+    *(s32 *)&p->x2 = ((u32)(menuScratchRect->y + o->f6 + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->f4) & 0xFFFF);
+    *(s32 *)&p->x3 = ((u32)(menuScratchRect->y + o->f6 + menuScratchRect->h) << 16) | ((menuScratchRect->x + o->f4 + menuScratchRect->w) & 0xFFFF);
 
     p->tag = ot[menuDrawContext->f2C->fE] | 0x09000000;
     ot[menuDrawContext->f2C->fE] = (u32)p << 8 >> 8;
@@ -2049,15 +2049,15 @@ void *appendMenuLine(void *command, u_long *ot, Unk800DD9DC_20 *o)
     }
     p = (LINE_F2 *)menuDrawContext->f4;
     menuDrawContext->f4 = (DR_MODE *)(p + 1);
-    ((RectWords *)D_800DD9D8)->xy = (u16)r->rect.x | (r->rect.y << 16);
-    ((RectWords *)D_800DD9D8)->wh = (u16)r->rect.w | (r->rect.h << 16);
+    ((RectWords *)menuScratchRect)->xy = (u16)r->rect.x | (r->rect.y << 16);
+    ((RectWords *)menuScratchRect)->wh = (u16)r->rect.w | (r->rect.h << 16);
     if (menuDrawFilters[menuDrawContext->f2C->fA]() == 0) {
         return command;
     }
-    p->x0 = D_800DD9D8->x + o->f4;
-    p->y0 = D_800DD9D8->y + o->f6;
-    p->x1 = D_800DD9D8->w + o->f4;
-    p->y1 = D_800DD9D8->h + o->f6;
+    p->x0 = menuScratchRect->x + o->f4;
+    p->y0 = menuScratchRect->y + o->f6;
+    p->x1 = menuScratchRect->w + o->f4;
+    p->y1 = menuScratchRect->h + o->f6;
     p->r0 = r->r;
     p->g0 = r->g;
     p->b0 = r->b;
@@ -2453,7 +2453,7 @@ void beginMenuOrderingTable(u_long *ot)
 
 void drawMenuPagesAndStepTransitions(void)
 {
-    VSync((D_800DD9D8 = (RECT *)0x1F800000, 1));
+    VSync((menuScratchRect = (RECT *)0x1F800000, 1));
     menuDrawContext->f4 = menuDrawContext->f8[gameDisplayState->displayBufferIndex];
     func_800DC7AC();
     stepMenuTransitions();

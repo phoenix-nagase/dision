@@ -87,53 +87,53 @@ typedef struct {
 typedef struct { s32 **f0; s32 f4; s32 f8; } StreamRequest;
 
 typedef struct {
-    s32 f0;
-    u8 f4;
-    u8 f5;
-    u8 f6;
-    u8 f7;
-    s16 f8;
-    s16 fA;
+    s32 flags;
+    u8 phase;
+    u8 phase0Index;
+    u8 phase1Index;
+    u8 phase2Index;
+    s16 substate;
+    s16 phaseTicks;
     s32 surface;
     SVECTOR normal;
-    s16 f18;
-    s16 f1A;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
+    s16 life;
+    s16 effectMask;
+    s32 positionX;
+    s32 positionY;
+    s32 positionZ;
     char pad28[4];
-    s16 f2C;
-    s16 f2E;
-    s16 f30;
+    s16 pitch;
+    s16 yaw;
+    s16 roll;
     char pad32[2];
-    u8 f34;
-    u8 f35;
+    u8 modelSelector;
+    u8 renderFlags;
     char pad36[2];
-    s32 f38;
-    s32 f3C;
-    s32 f40;
+    s32 velocityX;
+    s32 velocityY;
+    s32 velocityZ;
     char pad44[4];
-    s32 f48;
-    s32 f4C;
-    s32 f50;
+    s32 localVelocityX;
+    s32 localVelocityY;
+    s32 localVelocityZ;
     char pad54[4];
-    s16 f58;
-    s16 f5A;
-    s16 f5C;
+    s16 pitchDelta;
+    s16 yawDelta;
+    s16 rollDelta;
     char pad5E[2];
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    VECTOR *f74;
-    VECTOR *f78;
-    s16 f7C;
-    s16 f7E;
-    s32 f80;
-    s32 f84;
-    s32 f88;
-    s32 f8C, f90, f94;
+    s32 speedGain;
+    s32 initialSpeed;
+    s32 guidanceDistance;
+    s32 sourceFlags;
+    s32 targetSlotOrFlags;
+    VECTOR *targetPosition;
+    VECTOR *targetVelocity;
+    s16 turnLimit;
+    s16 launchDelay;
+    s32 speedThreshold;
+    s32 launchAcceleration;
+    s32 guidanceAcceleration;
+    s32 impactVelocityX, impactVelocityY, impactVelocityZ;
     s32 f98;
     s32 f9C;
     s32 fA0;
@@ -1104,10 +1104,10 @@ enum {
 };
 
 /* Radio script entries with equal frames run together. A following frame of -1 ends the list. */
-typedef struct { s16 frame; u8 opcode; u8 operand; } Unk800BD030_0;
+typedef struct { s16 frame; u8 opcode; u8 operand; } RadioCueStep;
 
 typedef struct {
-    Unk800BD030_0 *nextStep;
+    RadioCueStep *nextStep;
     s16 frame;
     u8 sampleId;
     u8 voiceSlot; /* 0xFF when unassigned. A slot can outlive the script. */
@@ -1115,7 +1115,7 @@ typedef struct {
     u8 secondSpriteCode;
     char padA[2];
     s32 fC;
-} Unk800BD030;
+} RadioScriptState;
 
 typedef struct {
     char pad0[3];
@@ -1234,15 +1234,15 @@ typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; u8 f4; u8 f5; s16 markerSize; s16 p
 typedef struct { u8 f0; u8 f1; u8 f2; } InputSpriteCodes;
 
 /* Kind zero selects a stream. All other kinds index the script steps. */
-typedef struct { u8 kind; u8 streamIndex; s16 firstStepIndex; } Unk800BD034;
+typedef struct { u8 kind; u8 streamIndex; s16 firstStepIndex; } RadioCueEntry;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(sizeof(Unk800BD034) == 4, "radio cue directory stride");
-_Static_assert(sizeof(Unk800BD030_0) == 4, "radio script step stride");
-_Static_assert(sizeof(Unk800BD030) == 0x10, "radio playback allocation");
-_Static_assert(__builtin_offsetof(Unk800BD030, voiceSlot) == 7, "radio voice slot");
-_Static_assert(__builtin_offsetof(Unk800BD030, firstSpriteCode) == 8, "radio opcode 1 target");
-_Static_assert(__builtin_offsetof(Unk800BD030, secondSpriteCode) == 9, "radio opcode 2 target");
+_Static_assert(sizeof(RadioCueEntry) == 4, "radio cue directory stride");
+_Static_assert(sizeof(RadioCueStep) == 4, "radio script step stride");
+_Static_assert(sizeof(RadioScriptState) == 0x10, "radio playback allocation");
+_Static_assert(__builtin_offsetof(RadioScriptState, voiceSlot) == 7, "radio voice slot");
+_Static_assert(__builtin_offsetof(RadioScriptState, firstSpriteCode) == 8, "radio opcode 1 target");
+_Static_assert(__builtin_offsetof(RadioScriptState, secondSpriteCode) == 9, "radio opcode 2 target");
 #endif
 
 /* A key of the paths at 0x800C6E90: a position and three angles, 0x14 bytes; a position of -1 ends the path. */
@@ -1624,7 +1624,7 @@ typedef struct {
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ParticleRequest) == 16, "particle request stride");
 _Static_assert(sizeof(Unk800BD080_C8) == 0xA4, "effect slot stride");
-_Static_assert(__builtin_offsetof(Unk800BD080_C8, f1C) == 0x1C, "effect position");
+_Static_assert(__builtin_offsetof(Unk800BD080_C8, positionX) == 0x1C, "effect position");
 _Static_assert(__builtin_offsetof(Unk800BD080_C8, fA0) == 0xA0, "delay divisor");
 _Static_assert(__builtin_offsetof(ParticlePools, f33E4) == 0x33E4, "delayed effects");
 _Static_assert(__builtin_offsetof(ParticlePools, requestCount) == 0x154C, "request count");

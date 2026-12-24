@@ -578,7 +578,7 @@ void updateApproachWarning(void)
             initApproachSound((u8 *)&D_800BCFA0, 3, 3, 0x400, 0x10);
         r = particlePools;
         if (r->f0 & 1) {
-            s2 = (void *)&r->fC8[r->slots[0]].f1C;
+            s2 = (void *)&r->fC8[r->slots[0]].positionX;
             e = (char *)sceneObjectSlots[0];
             updateSoundDirection(&objectAudio, (s32 *)stageScene->activeCamera + 1, (VECTOR *)s2);
             updateApproachSound(&objectAudio, &D_800BCFA0);
@@ -1366,7 +1366,7 @@ void updateRadarDistances(void)
     RadarBlip *p;
 
     for (; i < 0x40; i++) {
-        p = &D_800C6A60[i];
+        p = &radarBlips[i];
         e = sceneObjectSlots[i];
         if (!(objectSlotFlags[i] & 0x2000)) {
             p->dist = m;
@@ -1394,23 +1394,23 @@ void updateRadarRange(void)
     s32 d;
 
     if (gameDisplayState->input.held & 0x8000) {
-        if (id != 0xFF && (objectSlotFlags[id] & 0x100) && D_800C6A60[id].dist != -1) {
-            dist = D_800C6A60[id].dist;
+        if (id != 0xFF && (objectSlotFlags[id] & 0x100) && radarBlips[id].dist != -1) {
+            dist = radarBlips[id].dist;
         } else {
             for (i = 2; i < 0x40; i++) {
-                if (!(~objectSlotFlags[i] & 0x100) && D_800C6A60[i].dist != -1 && D_800C6A60[i].dist < dist)
-                    dist = D_800C6A60[i].dist;
+                if (!(~objectSlotFlags[i] & 0x100) && radarBlips[i].dist != -1 && radarBlips[i].dist < dist)
+                    dist = radarBlips[i].dist;
             }
         }
         dist += dist >> 2;
     } else {
         if (id != 0xFF) {
-            if (D_800C6A60[id].dist != -1)
-                dist = D_800C6A60[id].dist;
+            if (radarBlips[id].dist != -1)
+                dist = radarBlips[id].dist;
         } else {
             for (i = 2; i < 0x20; i++) {
-                if (D_800C6A60[i].dist != -1 && D_800C6A60[i].dist < dist)
-                    dist = D_800C6A60[i].dist;
+                if (radarBlips[i].dist != -1 && radarBlips[i].dist < dist)
+                    dist = radarBlips[i].dist;
             }
         }
         if (dist < 0x3000)
@@ -1500,7 +1500,7 @@ void projectObjectRadarBlips(void)
     s32 wide = range > 0x7FFF;
 
     for (i = 2; i < 0x40; i++) {
-        RadarBlip *p = &D_800C6A60[i];
+        RadarBlip *p = &radarBlips[i];
         Unk800BCE4C *e = sceneObjectSlots[i];
         s32 dx, dz;
         s32 x, y;

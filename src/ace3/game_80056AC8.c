@@ -12,7 +12,7 @@ MovieDecoder *movieDecoder;
 MovieRequest *movieRequest;
 extern RECT movieBackupRect[];
 DisplayControl *displayControl;
-RECT D_800BD038;
+RECT movieClearRect;
 extern s32 streamSectorPending;
 static s32 D_800BD040;
 MenuStreamRecord *menuStreamTable;
@@ -301,14 +301,14 @@ void beginStageMovie(void)
     movieRequest->rgb24 = 0;
     movieRequest->f3C = 0;
     movieRequest->timeout = 0x78;
-    D_800BD038.x = 0;
-    D_800BD038.y = 0;
-    D_800BD038.w = 0x140;
-    D_800BD038.h = 0xF0;
-    ClearImage(&D_800BD038, 1, 1, 1);
-    D_800BD038.x = 0;
-    D_800BD038.y = 0x100;
-    ClearImage(&D_800BD038, 1, 1, 1);
+    movieClearRect.x = 0;
+    movieClearRect.y = 0;
+    movieClearRect.w = 0x140;
+    movieClearRect.h = 0xF0;
+    ClearImage(&movieClearRect, 1, 1, 1);
+    movieClearRect.x = 0;
+    movieClearRect.y = 0x100;
+    ClearImage(&movieClearRect, 1, 1, 1);
     if (streamRequestPtr->f4 != 0) {
         setInputSpriteLayout(7, 0, 0);
     }
@@ -334,14 +334,14 @@ void finishStageMovie(void)
     }
     setResidentArenaCursor(stageScene->f2B8);
     initStageDrawBuffersAndReplay(stageScene->f2B8);
-    D_800BD038.x = 0;
-    D_800BD038.y = 0;
-    D_800BD038.w = 0x140;
-    D_800BD038.h = 0xF0;
-    ClearImage(&D_800BD038, 1, 1, 1);
-    D_800BD038.x = 0;
-    D_800BD038.y = 0x100;
-    ClearImage(&D_800BD038, 1, 1, 1);
+    movieClearRect.x = 0;
+    movieClearRect.y = 0;
+    movieClearRect.w = 0x140;
+    movieClearRect.h = 0xF0;
+    ClearImage(&movieClearRect, 1, 1, 1);
+    movieClearRect.x = 0;
+    movieClearRect.y = 0x100;
+    ClearImage(&movieClearRect, 1, 1, 1);
     dispatchNextMissionScene();
 }
 
@@ -409,19 +409,19 @@ s32 stepMoviePlayback(void)
         if (decodeMovieFrameAndPrefetch(0) != 0) {
             stopMovieDecoder();
             k = getMovieDisplayPage();
-            D_800BD038.x = movieRequest->pos[k].x;
-            D_800BD038.y = movieRequest->pos[k].y;
-            D_800BD038.h = movieRequest->height;
+            movieClearRect.x = movieRequest->pos[k].x;
+            movieClearRect.y = movieRequest->pos[k].y;
+            movieClearRect.h = movieRequest->height;
             movieUploadPage = k;
             if (movieRequest->rgb24 != 0) {
                 s32 t = movieRequest->width;
 
                 t = t * 3 >> 1;
-                D_800BD038.w = t;
+                movieClearRect.w = t;
             } else {
-                D_800BD038.w = movieRequest->width;
+                movieClearRect.w = movieRequest->width;
             }
-            ClearImage(&D_800BD038, 1, 1, 1);
+            ClearImage(&movieClearRect, 1, 1, 1);
             if (streamRequestPtr->f4 != 0) {
                 setInputSpriteLayout(0xFF, 0, 0);
             }
@@ -566,14 +566,14 @@ s32 prepareRgb24Movie(void)
     movieRequest->f3C = allocResidentBytes(0x26C00);
     StoreImage(&r, movieRequest->f3C);
     DrawSync(0);
-    D_800BD038.x = 0;
-    D_800BD038.y = 0;
-    D_800BD038.w = 0x1E0;
-    D_800BD038.h = 0xF0;
-    ClearImage(&D_800BD038, 1, 1, 1);
-    D_800BD038.x = 0;
-    D_800BD038.y = 0x100;
-    ClearImage(&D_800BD038, 1, 1, 1);
+    movieClearRect.x = 0;
+    movieClearRect.y = 0;
+    movieClearRect.w = 0x1E0;
+    movieClearRect.h = 0xF0;
+    ClearImage(&movieClearRect, 1, 1, 1);
+    movieClearRect.x = 0;
+    movieClearRect.y = 0x100;
+    ClearImage(&movieClearRect, 1, 1, 1);
     DrawSync(0);
     if (streamRequestPtr->f4 != 0) {
         setInputSpriteLayout(9, 0, 0);

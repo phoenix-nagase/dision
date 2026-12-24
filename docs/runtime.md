@@ -6867,3 +6867,56 @@ The boot executable stores its mode at 801946A8. The resident game uses
 800B61B4. Each SDK unit defines one initialized word. Normal object
 alignment accounts for the remaining twelve bytes. Exchanging the mode
 returns the previous value. Reading it does not change the word.
+
+## Mission terrain cell lists
+
+The object index pointer at scene +0x264 starts with 32 byte-sized
+indices. Each selects a list in the eight-byte records immediately
+after the indices. A zero first halfword ends that list. Initialization
+visits all 32 lists with the model at +4. Applying a change visits one
+list with the model at +6. The column at +2 advances one halfword in
+the terrain grid and the row at +3 advances 512 bytes.
+
+A zero model leaves the cell untouched. For a nonzero model the game
+preserves the high seven bits of the old cell and ORs in the argument
+without first masking it. Replay recording sees the previous low nine bits.
+
+## Overlay 2 menu state
+
+In `Ovl2Gs`, `sceneEntryStep` selects the entry callback. Once the menu
+runs, `menuBank` and `menuPhase` select a callback together. The choice
+bank uses `menuChoice` for the highlighted item. Entry sets it to 4,
+which the opening code changes to 0. The choice dispatcher runs
+`choiceStep`, reloads `menuGraphics`, then uses the current `loadStep`.
+A confirmation can start a read in the same frame.
+
+The viewer uses `viewerBank` and `menuStep`. The picture disc checks also
+use `menuStep`. Interpret each index in its active table. The menu loader
+idles at `loadStep` 3 and the panel loader at 0. Debriefing indexes
+`groundLoadSteps` with `loadStep`, while the ground load scene uses
+`menuPhase` for that table.
+
+The frame selects `activeOrderingTable` and `packetCursor` by display
+buffer index. Both hold 32-bit addresses. The menu links its 16-entry
+table into the display table and advances the cursor as it emits packets.
+
+## Weapon projectile slots
+
+The 32 weapon slots start at `ParticlePools` offset 0xC8. Each occupies
+0xA4 bytes. The active mask follows at 0x1548. Gun shots and delayed
+effects use separate arrays.
+
+| Slot offset | Use |
+| --- | --- |
+| 0x00 | `flags` records hits and requests motion updates, trails and effects on expiry. |
+| 0x04–0x07 | `phase` selects launch, guidance or impact. Each phase has its own table index. |
+| 0x08, 0x0A | The handler controls `substate`. Dispatch increments `phaseTicks` after the call, so a handoff that writes −1 leaves zero. |
+| 0x18, 0x1A | A negative result after decrementing `life` releases the slot. Hits and delayed effects pass the bits of `effectMask` to the affected object. |
+| 0x1C, 0x2C | World position and pitch, yaw and roll form the pose used for guidance, drawing and replay. |
+| 0x34, 0x35 | Replay packs `modelSelector` in the low byte and `renderFlags` in the high byte. A zero selector skips the model. For a nonzero selector the renderer adds 0x17 to get the model index. |
+
+Movement adds world velocity at 0x38 to position. Ballistic launch adds
+0x29D to world Y velocity. Far missile launch applies the same increment
+to local Y velocity at 0x4C. Flag 0x4000 rotates the local vector at
+0x48 into world velocity for the next step. On collision the slot saves
+world velocity at 0x8C before clearing it and entering the impact phase.

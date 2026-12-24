@@ -13,8 +13,8 @@ _Static_assert(sizeof(FadeState) == 0x3C, "stage fade fields");
 _Static_assert(__builtin_offsetof(FadeState, f34) == 0x34, "fade scale");
 #endif
 extern ParticlePools *particlePools;
-int D_800BCF5C;
-u8 *D_800BCF58;
+int movieArenaMark;
+u8 *movieSceneSnapshot;
 DisplayScene *displayScene;
 extern PlayerFlightOutput *playerFlightOutput;
 extern PlayerFlightState *playerFlightState;
@@ -2863,11 +2863,11 @@ void saveSceneForMovie(void) {
     off = 0x18C;
     *p = *p | 0x10000000;
     resetParticlePools();
-    D_800BCF5C = peekResidentArena(i);
-    D_800BCF58 = allocResidentBytes(0x98C);
-    copyWordsForward((int *)D_800BCF58, (int *)stageScene->activeCamera, 0x63);
+    movieArenaMark = peekResidentArena(i);
+    movieSceneSnapshot = allocResidentBytes(0x98C);
+    copyWordsForward((int *)movieSceneSnapshot, (int *)stageScene->activeCamera, 0x63);
     do {
-        copyWordsForward((int *)(D_800BCF58 + off), (int *)sceneObjectSlots[i], 8);
+        copyWordsForward((int *)(movieSceneSnapshot + off), (int *)sceneObjectSlots[i], 8);
         i++;
         off += 0x20;
     } while (i < 0x40);
@@ -2883,14 +2883,14 @@ void restoreSceneAfterMovie(int arg0)
     int off;
 
     p = stageScene->activeCamera;
-    copyWordsForward((int *)p, (int *)D_800BCF58, 0x63);
+    copyWordsForward((int *)p, (int *)movieSceneSnapshot, 0x63);
     setCameraRange(p, p->depthCueNear, p->depthCueFar, p->projectionScale, stageScene->f288);
 
     if (arg0 != 0) {
         i = 0;
         off = 0x18C;
         for (; i < 0x40; i++, off += 0x20) {
-            copyWordsForward(temp, (int *)(D_800BCF58 + off), 8);
+            copyWordsForward(temp, (int *)(movieSceneSnapshot + off), 8);
             {
                 Unk800BCE4C *q = sceneObjectSlots[i];
                 q->flags = temp[0];
@@ -2904,11 +2904,11 @@ void restoreSceneAfterMovie(int arg0)
         off = 0x18C;
         for (; i < 0x40; i++, off += 0x20) {
             copyWordsForward((int *)sceneObjectSlots[i],
-                          (int *)(D_800BCF58 + off), 8);
+                          (int *)(movieSceneSnapshot + off), 8);
         }
     }
 
-    setResidentArenaCursor(D_800BCF5C);
+    setResidentArenaCursor(movieArenaMark);
     resetEffectPools();
     {
         u32 *p60 = (u32 *)gameDisplayState;

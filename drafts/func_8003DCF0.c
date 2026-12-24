@@ -24,8 +24,8 @@ void func_8003DCF0(void)
         flags = ~particlePools->f1548;
         if (!(flags & (1 << i))) {
             e = (Unk800BD080_C8 *)((char *)particlePools + 0xC8) + i;
-            dx = (e->f1C >> 12) - radarTransform->f0;
-            dz = radarTransform->f4 - (e->f24 >> 12);
+            dx = (e->positionX >> 12) - radarTransform->f0;
+            dz = radarTransform->f4 - (e->positionZ >> 12);
             x = (((dx * radarTransform->fC + dz * radarTransform->f8) >> 12) << 5) / d;
             y = (((-dx * radarTransform->f8 + dz * radarTransform->fC) >> 12) << 5) / d;
             if ((u32)(x + 0x1F) < 0x3F && (u32)(y + 0x1F) < 0x3F) {

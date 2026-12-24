@@ -31,9 +31,9 @@ extern short audioPitchCurve[512];
    objects known to this compilation unit, not mere extern declarations
    (which gcc 2.8.1 addresses with lui/%lo). Tentative definitions put them
    in .sbss and give the $gp-relative form without emitting text bytes. */
-u8 D_800BCEA1;
-u8 D_800BCEA2;
-u8 D_800BCEA3;
+u8 engineVoiceSlot0;
+u8 engineVoiceSlot1;
+u8 engineVoiceSlot2;
 extern SpuReverbDepth gameReverb;
 static GameSampleDescriptor gameSampleDescriptors[144];
 #if defined(__clang__) && defined(__mips__)
@@ -51,10 +51,10 @@ StreamCursor *streamCursorPtr;
 extern QueuedSound queuedSounds[32];
 unsigned char soundQueueReadIndex;
 unsigned char soundQueueWriteIndex;
-unsigned char D_800BCEA0;
-unsigned char D_800BCEA4;
-unsigned char D_800BCEA5;
-unsigned char D_800BCEA6;
+unsigned char engineVoicesStarted;
+unsigned char engineSampleId0;
+unsigned char engineSampleId1;
+unsigned char engineSampleId2;
 
 /* The file labels precede the CD state jump tables. The directory search
  * reads the four names in the reverse of their storage order. */
@@ -2961,23 +2961,23 @@ void limitGameVoiceVolumeStep(unsigned char a0, VoiceVolume *p1, VoiceVolume *p2
 
 void initEngineVoiceState(void)
 {
-    D_800BCEA3 = 0xFF;
-    D_800BCEA2 = 0xFF;
-    D_800BCEA1 = 0xFF;
-    D_800BCEA5 = 0x54;
-    D_800BCEA0 = 0;
-    D_800BCEA4 = 0;
-    D_800BCEA6 = 0x55;
+    engineVoiceSlot2 = 0xFF;
+    engineVoiceSlot1 = 0xFF;
+    engineVoiceSlot0 = 0xFF;
+    engineSampleId1 = 0x54;
+    engineVoicesStarted = 0;
+    engineSampleId0 = 0;
+    engineSampleId2 = 0x55;
 }
 
 void stopEngineVoices(void)
 {
-    requestGameVoiceKeyOff(D_800BCEA1);
-    requestGameVoiceKeyOff(D_800BCEA2);
-    requestGameVoiceKeyOff(D_800BCEA3);
-    D_800BCEA3 = 0xFF;
-    D_800BCEA2 = 0xFF;
-    D_800BCEA1 = 0xFF;
+    requestGameVoiceKeyOff(engineVoiceSlot0);
+    requestGameVoiceKeyOff(engineVoiceSlot1);
+    requestGameVoiceKeyOff(engineVoiceSlot2);
+    engineVoiceSlot2 = 0xFF;
+    engineVoiceSlot1 = 0xFF;
+    engineVoiceSlot0 = 0xFF;
 }
 
 /* Updates the three engine sounds from the flight state: starts them on the
@@ -2998,24 +2998,24 @@ s32 updateEngineVoices(FlightAudio *arg0)
     s32 v;
     s32 u;
 
-    if (D_800BCEA0 == 0) {
-        D_800BCEA1 = playGameSample(D_800BCEA4);
-        D_800BCEA2 = playGameSample(D_800BCEA5);
-        D_800BCEA3 = playGameSample(D_800BCEA6);
-        D_800BCEA0++;
+    if (engineVoicesStarted == 0) {
+        engineVoiceSlot0 = playGameSample(engineSampleId0);
+        engineVoiceSlot1 = playGameSample(engineSampleId1);
+        engineVoiceSlot2 = playGameSample(engineSampleId2);
+        engineVoicesStarted++;
     }
-    if (D_800BCEA3 != 0xFF) {
-        setGameVoiceNote(D_800BCEA3, offsetPackedNote(SOUNDS[D_800BCEA6].pitch, (s16)arg0->throttle >> 4));
+    if (engineVoiceSlot2 != 0xFF) {
+        setGameVoiceNote(engineVoiceSlot2, offsetPackedNote(SOUNDS[engineSampleId2].pitch, (s16)arg0->throttle >> 4));
         t = (s16)arg0->throttle >> 2;
-        setGameVoiceVolume(D_800BCEA3, SOUNDS[D_800BCEA6].left + t, SOUNDS[D_800BCEA6].right + t);
+        setGameVoiceVolume(engineVoiceSlot2, SOUNDS[engineSampleId2].left + t, SOUNDS[engineSampleId2].right + t);
     }
-    if (D_800BCEA2 != 0xFF) {
-        setGameVoiceNote(D_800BCEA2, offsetPackedNote(SOUNDS[D_800BCEA5].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
+    if (engineVoiceSlot1 != 0xFF) {
+        setGameVoiceNote(engineVoiceSlot1, offsetPackedNote(SOUNDS[engineSampleId1].pitch, ((arg0->f0 - 0x24000) << 9) >> 16));
         t = arg0->fA << 2;
-        setGameVoiceVolume(D_800BCEA2, SOUNDS[D_800BCEA5].left - t, SOUNDS[D_800BCEA5].right + t);
+        setGameVoiceVolume(engineVoiceSlot1, SOUNDS[engineSampleId1].left - t, SOUNDS[engineSampleId1].right + t);
     }
-    if (D_800BCEA1 != 0xFF) {
-        setGameVoiceNote(D_800BCEA1, offsetPackedNote(SOUNDS[D_800BCEA4].pitch, (abs(arg0->fC) << 18) >> 16));
+    if (engineVoiceSlot0 != 0xFF) {
+        setGameVoiceNote(engineVoiceSlot0, offsetPackedNote(SOUNDS[engineSampleId0].pitch, (abs(arg0->fC) << 18) >> 16));
         t = abs(arg0->fC) << 3;
         v = arg0->f4 - 0x200000;
         if (v < 0) {
@@ -3026,7 +3026,7 @@ s32 updateEngineVoices(FlightAudio *arg0)
         }
         u = t + 0x1000;
         t = u - (v >> 10);
-        setGameVoiceVolume(D_800BCEA1, SOUNDS[D_800BCEA4].left + t, SOUNDS[D_800BCEA4].right + t);
+        setGameVoiceVolume(engineVoiceSlot0, SOUNDS[engineSampleId0].left + t, SOUNDS[engineSampleId0].right + t);
     }
 #undef SOUNDS
 }

@@ -278,7 +278,7 @@ void finishPanelMenuSelection(void)
     if (getMenuRampState(1) != 0) {
         return;
     }
-    if (OVL2_GS->f1C6 != 0) {
+    if (OVL2_GS->loadStep != 0) {
         return;
     }
     if (panelMenuState[5] == 1) {
@@ -297,14 +297,14 @@ void finishPanelMenuSelection(void)
             panelMenuState[0] = 5;
         }
         if (panelMenuState[4] == 3) {
-            OVL2_GS->f86 = 0;
+            OVL2_GS->menuStep = 0;
             panelMenuState[0] = 6;
             setActiveDrawSlotMask(2, 0);
             setActiveDrawSlotMask(0, 0x8000);
             initDrawSlotMotion(0, 0xF);
         }
         if ((unsigned char)(panelMenuState[4] - 4) < 2) {
-            OVL2_GS->f86 = 0;
+            OVL2_GS->menuStep = 0;
             panelMenuState[0] = 0xA;
             setActiveDrawSlotMask(2, 0);
             setActiveDrawSlotMask(0, 0);
@@ -345,7 +345,7 @@ void stepThreeWayChoice(void)
     if ((OVL2_CX->pressed & 0x10) && (OVL2_CX->held & 0x2F) == 0) {
         unsigned selected = panelMenuState[5];
         if (selected == 3) {
-            OVL2_GS->f1C6 = selected;
+            OVL2_GS->loadStep = selected;
         }
         panelMenuState[1] = 6;
         setMenuRamp(1, 3, -1, -1);
@@ -3319,8 +3319,8 @@ void beginPanelSaveMenu(void)
     panelMenuState[1] = panelMenuState[1] + 1;
     g = OVL2_GS;
     *(short *)(*(char **)((char *)g + 0x16C) + 0xBE) = 1;
-    g->f84 = 6;
-    g->f86 = 0;
+    g->viewerBank = 6;
+    g->menuStep = 0;
     if (OVL2_CX->f96C & 0x10) {
         g->fE0 = 3;
     } else {
@@ -3331,10 +3331,10 @@ void beginPanelSaveMenu(void)
 
 void stepPanelSaveMenu(void)
 {
-    menuBank6.dispatch[OVL2_GS->f86]();
-    if (OVL2_GS->f84 == 7) {
+    menuBank6.dispatch[OVL2_GS->menuStep]();
+    if (OVL2_GS->viewerBank == 7) {
         setActiveDrawSlotMask(1, 0);
-        OVL2_GS->f84 = 0;
+        OVL2_GS->viewerBank = 0;
         panelMenuState[1] = panelMenuState[1] + 1;
         setMenuRamp(1, 1, 0, 0x1E);
         requestSaveMenuTrailStop();
@@ -3492,7 +3492,7 @@ extern int getCdRequestFlags(void);
 extern int syncStreamQueue(int);
 
 #define OVL2_SND menuSoundState
-#define OT_DD1D0 ((u_long *)(OVL2_GS->f8 + 4))
+#define OT_DD1D0 ((u_long *)(OVL2_GS->activeOrderingTable + 4))
 #define CX20_DD1D0 (*(int *)(gameDisplayState + 0x20))
 
 void stepAudioMeter(void)
@@ -3786,8 +3786,8 @@ int initPanelMenu(void)
         resetControlMenuPage2();
         resetControlMenuPage3();
         OVL2_GS->f50 = 0;
-        OVL2_GS->f7D = 1;
-        OVL2_GS->f1C6 = 0;
+        OVL2_GS->menuPhase = 1;
+        OVL2_GS->loadStep = 0;
         p = (int *)relocateOffsetList((void *)displayScene->f60);
         OVL2_GS->f1C = p;
         setDrawScriptBank(relocateOffsetList((void *)p[1]), 0x16, 2);
@@ -3802,34 +3802,34 @@ extern void (*D_8010AC6C[])(void);
 
 void updatePanelMenu(void)
 {
-    ((Ovl2Dd *)panelMenuState)->f8 = (void *)OVL2_GS->f274;
+    ((Ovl2Dd *)panelMenuState)->f8 = (void *)OVL2_GS->packetCursor;
     ((MenuModeDispatch const *)menuModeBanks[panelMenuState[0]])[panelMenuState[1]](panelMenuState);
     if (panelMenuState[2] == 1) {
-        OVL2_GS->f7C = 0;
-        OVL2_GS->f7D = 0;
-        OVL2_GS->f1C4 = 0;
-        OVL2_GS->f1C6 = 0;
+        OVL2_GS->menuBank = 0;
+        OVL2_GS->menuPhase = 0;
+        OVL2_GS->choiceStep = 0;
+        OVL2_GS->loadStep = 0;
         setResidentArenaCursor((int)panelMenuState);
     }
-    D_8010AC6C[OVL2_GS->f1C6]();
-    OVL2_GS->f274 = (int)((Ovl2Dd *)panelMenuState)->f8;
+    D_8010AC6C[OVL2_GS->loadStep]();
+    OVL2_GS->packetCursor = (int)((Ovl2Dd *)panelMenuState)->f8;
 }
 
 void startPanelMenuReload(void)
 {
-    OVL2_GS->f7D = OVL2_GS->f7D + 1;
+    OVL2_GS->menuPhase = OVL2_GS->menuPhase + 1;
     displayControl->f10 = 0x8F;
     displayControl->f11 = 0x87;
     displayControl->f12 = 0x53;
     displayControl->f0 |= 8;
     setMenuTrailState(2);
-    OVL2_GS->f1C6 = 0xA;
+    OVL2_GS->loadStep = 0xA;
 }
 
 void reloadPanelMenuForRecordConfirm(void)
 {
-    menuLoadSteps[OVL2_GS->f1C6](0);
-    if (OVL2_GS->f1C6 == 3) {
+    menuLoadSteps[OVL2_GS->loadStep](0);
+    if (OVL2_GS->loadStep == 3) {
         panelMenuState[0] = 9;
         panelMenuState[1] = 0;
         ((Ovl2Dd *)panelMenuState)->fC = 0;
@@ -3864,16 +3864,16 @@ void reloadPanelMenuForRecordConfirm(void)
         resetControlMenuPage2();
         resetControlMenuPage3();
         OVL2_GS->f50 = 0;
-        OVL2_GS->f7D = 1;
+        OVL2_GS->menuPhase = 1;
     }
 }
 
 void initMenuBank5(void)
 {
     Ovl2Gs *g = OVL2_GS;
-    g->f7E = 0;
+    g->menuChoice = 0;
     g->f50 = 0;
-    OVL2_GS->f7D = 1;
+    OVL2_GS->menuPhase = 1;
 }
 
 void handleMenuBank5Cancel(void)
@@ -4885,11 +4885,11 @@ int stepBank0DrawSlotMotion(int a)
 void drawMenuLine(int x0, int y0, int x1, int y1)
 {
     Ovl2Gs *g = OVL2_GS;
-    LINE_F2 *p = (LINE_F2 *)g->f274;
-    unsigned *ot = (unsigned *)(g->f8 + 0x20);
+    LINE_F2 *p = (LINE_F2 *)g->packetCursor;
+    unsigned *ot = (unsigned *)(g->activeOrderingTable + 0x20);
     volatile int *c;
 
-    g->f274 = (int)(p + 1);
+    g->packetCursor = (int)(p + 1);
     setlen(p, 3);
     p->code = 0x40;
     p->r0 = 0x60;
@@ -4905,11 +4905,11 @@ void drawMenuLine(int x0, int y0, int x1, int y1)
 
 void drawMenuTile(int x, int y, int w, int h, u8 abe)
 {
-    TILE *p = (TILE *)OVL2_GS->f274;
+    TILE *p = (TILE *)OVL2_GS->packetCursor;
     u_long *ot;
 
-    OVL2_GS->f274 = (int)(p + 1);
-    ot = (u_long *)OVL2_GS->f8 + 8;
+    OVL2_GS->packetCursor = (int)(p + 1);
+    ot = (u_long *)OVL2_GS->activeOrderingTable + 8;
     setTile(p);
     setSemiTrans(p, abe);
     p->r0 = 0x60;
@@ -5092,11 +5092,11 @@ void drawMenuGrid(void)
     cursor->g0 = brightness;
     cursor->b0 = brightness;
     gs = OVL2_GS;
-    addPrim(&((u_long *)gs->f8)[((MenuGridPrefix *)menuGridState)->segment->fE], cursor);
+    addPrim(&((u_long *)gs->activeOrderingTable)[((MenuGridPrefix *)menuGridState)->segment->fE], cursor);
 
     timer = MENU_GRID->timer;
     cell = MENU_GRID->cells[OVL2_CX->displayBufferIndex];
-    ot = (u_long *)gs->f8 + ((MenuGridPrefix *)menuGridState)->segment->fE;
+    ot = (u_long *)gs->activeOrderingTable + ((MenuGridPrefix *)menuGridState)->segment->fE;
     for (i = 0; i < 32; i++) {
         mask = menuGridMasks[i];
         active = MENU_GRID->active[i];
@@ -5442,7 +5442,7 @@ extern void (**ovl2Completions[])(void);
 void runDrawScript(int slot, int bank)
 {
     int *pc = OVL2_GS->scripts[bank][slot];
-    u_long *ot = (u_long *)OVL2_GS->f8;
+    u_long *ot = (u_long *)OVL2_GS->activeOrderingTable;
 
     if (bank == 0)
         stepBank0DrawSlotMotion(slot);
@@ -7047,7 +7047,7 @@ void beginStageHandoff(void)
 {
     OVL2_CX->f954 = 1;
     setActiveDrawSlotMask(0, 0x1004001);
-    OVL2_GS->f86 = 1;
+    OVL2_GS->menuStep = 1;
     setMenuTrailState(3);
     retractMenuPathSprites();
     playGameSample(0x68);
@@ -7070,7 +7070,7 @@ void waitForStageHandoffTrail(void)
         setMenuRamp(1, 3, 0x1E, 0);
         setMenuRamp(0xF, 3, -1, -1);
         setMenuRamp(0xB, 3, -1, -1);
-        OVL2_GS->f86++;
+        OVL2_GS->menuStep++;
     }
 }
 
@@ -7123,7 +7123,7 @@ void requestSceneTwoOnConfirm(void)
 
 void armPictureListConfirm(void)
 {
-    OVL2_GS->f86 = 1;
+    OVL2_GS->menuStep = 1;
 }
 
 void enterPictureListOnConfirm(void)
@@ -7134,48 +7134,48 @@ void enterPictureListOnConfirm(void)
     {
         if (!(*(int *)(p + 0x128) & 0x2F))
         {
-            OVL2_GS->f84 = 5;
-            OVL2_GS->f86 = 0;
+            OVL2_GS->viewerBank = 5;
+            OVL2_GS->menuStep = 0;
         }
     }
 }
 
 void selectInitialViewerBank(void)
 {
-    OVL2_GS->f7E = 0;
-    OVL2_GS->f7D = 1;
+    OVL2_GS->menuChoice = 0;
+    OVL2_GS->menuPhase = 1;
     switch (OVL2_CX->f954) {
     case 0:
-        OVL2_GS->f84 = 1;
+        OVL2_GS->viewerBank = 1;
         break;
     case 1:
-        OVL2_GS->f84 = 5;
+        OVL2_GS->viewerBank = 5;
         break;
     case 2:
         if (OVL2_CX->f96C & 0x80) {
-            OVL2_GS->f84 = 7;
+            OVL2_GS->viewerBank = 7;
         } else if (OVL2_CX->f96C & 0x40) {
-            OVL2_GS->f84 = 5;
+            OVL2_GS->viewerBank = 5;
         } else {
-            OVL2_GS->f84 = 7;
+            OVL2_GS->viewerBank = 7;
         }
         break;
     case 3:
-        OVL2_GS->f84 = 8;
+        OVL2_GS->viewerBank = 8;
         break;
     default:
-        OVL2_GS->f84 = 7;
+        OVL2_GS->viewerBank = 7;
         break;
     }
     if (OVL2_CX->f96C & 0x20) {
-        OVL2_GS->f84 = 5;
-        OVL2_GS->f86 = 0;
+        OVL2_GS->viewerBank = 5;
+        OVL2_GS->menuStep = 0;
     } else if (OVL2_CX->f96C & 8) {
-        OVL2_GS->f84 = 6;
+        OVL2_GS->viewerBank = 6;
     } else if (OVL2_CX->missionSlot == 0x3B) {
-        OVL2_GS->f84 = 8;
+        OVL2_GS->viewerBank = 8;
     }
-    OVL2_GS->f86 = 0;
+    OVL2_GS->menuStep = 0;
 }
 
 void drawOverlayScene(void)
@@ -7230,7 +7230,7 @@ void dispatchMenuViewerStep(void)
 {
     Ovl2Gs *g = OVL2_GS;
 
-    ((MenuAction const *)menuViewerBanks[g->f84])[g->f86]();
+    ((MenuAction const *)menuViewerBanks[g->viewerBank])[g->menuStep]();
 }
 
 int selectSaveMenuReturnPage(int a)
@@ -8947,7 +8947,7 @@ void initSaveMenu(void)
 {
     int i, cursor;
 
-    OVL2_GS->f86 += 1;
+    OVL2_GS->menuStep += 1;
     saveMenuState = (unsigned char *)allocResidentBytes(sizeof(SaveMenuState));
     for (i = 0; i < 2; i++) {
         SAVE_MENU->packetBuffers[i] = (int)allocResidentBytes(0x2000);
@@ -8984,7 +8984,7 @@ void initSaveMenu(void)
 int waitForSaveMenuFadeStart(void)
 {
     if (*(int *)(menuEffects + 0x14) == 0) {
-        OVL2_GS->f86 = OVL2_GS->f86 + 1;
+        OVL2_GS->menuStep = OVL2_GS->menuStep + 1;
         if (displayControl->f10 == 0x8F) {
             saveMenuState[7] = 0x20;
         } else {

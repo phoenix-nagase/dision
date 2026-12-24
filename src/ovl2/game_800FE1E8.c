@@ -111,7 +111,7 @@ void initRecordPage(void)
         }
     }
     setActiveDrawSlotMask(0, 0x04000003);
-    OVL2_GS->f86++;
+    OVL2_GS->menuStep++;
 }
 
 int advanceRecordViewerStep(void)
@@ -139,14 +139,14 @@ void updateRecordViewer(void)
     case 1:
         r = (GameDisplayState *)gameDisplayState;
         q = (Ovl2Gs *)menuGraphics;
-        q->f84 = 2;
-        q->f86 = 0;
+        q->viewerBank = 2;
+        q->menuStep = 0;
         r->missionSlot = p->entries[p->row + (p->page << 2)];
         setResidentArenaCursor(q->f28);
         break;
     case 2:
-        OVL2_GS->f7C = 0;
-        OVL2_GS->f7D = 0;
+        OVL2_GS->menuBank = 0;
+        OVL2_GS->menuPhase = 0;
         setResidentArenaCursor(OVL2_GS->f28);
         break;
     }
@@ -2803,7 +2803,7 @@ int stepMapPlayback(void)
             return 0;
         }
     }
-    OVL2_GS->f274 = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->f8, (u_long *)OVL2_GS->f274);
+    OVL2_GS->packetCursor = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
     if (getStreamPlaybackTicks(getQueuedMenuTrackId()) == -1
         || ((*(int *)(gameDisplayState + 0x12C) & 0x10) && (*(int *)(gameDisplayState + 0x128) & 0x2F) == 0)) {
         *(unsigned char *)(groundView + 0x9D4) = *(unsigned char *)(groundView + 0x9D4) + 1;
@@ -2896,16 +2896,16 @@ void updateMapScreen(void)
 
     steps[MAP_VIEW->f9D4][MAP_VIEW->f9D5]();
     if (MAP_VIEW->hide == 0)
-        OVL2_GS->f274 = (int)drawGroundGridAndIntro((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
-    OVL2_GS->f274 = (int)drawGroundTimer((int *)OVL2_GS->f274, (u_long *)OVL2_GS->cur_sub);
+        OVL2_GS->packetCursor = (int)drawGroundGridAndIntro((int *)OVL2_GS->packetCursor, (u_long *)OVL2_GS->cur_sub);
+    OVL2_GS->packetCursor = (int)drawGroundTimer((int *)OVL2_GS->packetCursor, (u_long *)OVL2_GS->cur_sub);
     {
         RECT full = { 0, 0, 0x140, 0x1E0 };
         int *d;
         u_long *ot;
 
-        d = (int *)OVL2_GS->f274;
+        d = (int *)OVL2_GS->packetCursor;
         ot = (u_long *)OVL2_GS->cur_sub;
-        OVL2_GS->f274 = (int)(d + 3);
+        OVL2_GS->packetCursor = (int)(d + 3);
         SetDrawArea((DR_AREA *)d, (RECT *)&full);
         addPrim(ot, d);
     }
@@ -2913,7 +2913,7 @@ void updateMapScreen(void)
         u_long *ot;
         int x0, x1;
 
-        q = (TILE *)OVL2_GS->f274;
+        q = (TILE *)OVL2_GS->packetCursor;
         ot = (u_long *)OVL2_GS->cur_sub;
         cx = MAP_VIEW->f20 / 128 + 0x80;
         cz = -MAP_VIEW->f28 / 128 + 0x80;
@@ -2975,7 +2975,7 @@ void updateMapScreen(void)
                 }
             }
         }
-        OVL2_GS->f274 = (int)q;
+        OVL2_GS->packetCursor = (int)q;
         g = (POLY_FT4 *)q;
         q = (TILE *)(g + 1);
         setPolyFT4(g);
@@ -2990,16 +2990,16 @@ void updateMapScreen(void)
         g->clut = 0x5714;
         if (MAP_VIEW->hide == 0)
             addPrim(ot, g);
-        OVL2_GS->f274 = (int)q;
+        OVL2_GS->packetCursor = (int)q;
     }
     {
         RECT view = { 0xF3, 0x64, 0x40, 0x80 };
         int *d;
         u_long *ot;
 
-        d = (int *)OVL2_GS->f274;
+        d = (int *)OVL2_GS->packetCursor;
         ot = (u_long *)OVL2_GS->cur_sub;
-        OVL2_GS->f274 = (int)(d + 3);
+        OVL2_GS->packetCursor = (int)(d + 3);
         SetDrawArea((DR_AREA *)d, (RECT *)&view);
         addPrim(ot, d);
     }
@@ -3036,13 +3036,13 @@ void updateMapScreen(void)
     if (OVL2_GS->records[0][5].fA == 3) {
         if (MAP_VIEW->hide == 1) {
             updateMenuStream(3, MAP_CONTEXT->missionSlot);
-            OVL2_GS->f84 = 2;
-            OVL2_GS->f86 = 0;
+            OVL2_GS->viewerBank = 2;
+            OVL2_GS->menuStep = 0;
         }
         if (MAP_VIEW->hide == 2) {
-            OVL2_GS->f7C = 0;
-            OVL2_GS->f7D = 0;
-            OVL2_GS->f7E = 0;
+            OVL2_GS->menuBank = 0;
+            OVL2_GS->menuPhase = 0;
+            OVL2_GS->menuChoice = 0;
             initDrawSlotMotion(0, 1);
             updateMenuStream(3, MAP_CONTEXT->missionSlot);
         }
