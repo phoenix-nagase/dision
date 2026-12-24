@@ -63,7 +63,7 @@ Unk800BCF30 *D_800BCF30;
 Unk800BCF20 *D_800BCF20;
 
 
-s32 func_8004BA7C(s32 arg0);
+s32 updateObjectGroup(s32 arg0);
 void func_80072780(Unk80071770 *arg0);
 s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 requestObjectLeveling(s32 arg0);
@@ -89,10 +89,10 @@ int func_8002DD7C(int a0);
 /* Used by this file alone; defined in another. */
 
 extern Unk800BD080 *D_800BD080;
-s32 func_80047470(s32);
-s32 func_800475B0(s32);
-s32 func_800476F0(s32);
-s32 func_8004781C(s32);
+s32 checkObjectFloorApproach(s32);
+s32 checkObjectCeilingApproach(s32);
+s32 checkMissionBoundary(s32);
+s32 updateTaskBoundsFlags(s32);
 s32 updateDefaultPursuitTask(s32);
 s32 updateSlotPursuitTask(s32);
 s32 updateFixedTargetPursuitTask(s32);
@@ -140,21 +140,21 @@ void dispatchObjectTasks(void)
         }
         if (D_800C6FD0[i] & 0x100000)
             continue;
-        func_8004781C(i);
+        updateTaskBoundsFlags(i);
         if (p->currentActionId == 11)
             continue;
-        if (func_800476F0(i)) {
+        if (checkMissionBoundary(i)) {
             p->requestedActionId = 11;
-            p->f60 = func_800464B0(i);
+            p->f60 = detachObjectLink(i);
             p->f3F = p->f1F;
             p->f44 = p->f20;
             continue;
         }
         if (p->currentActionId == 10)
             continue;
-        if (func_800475B0(i) || func_80047470(i)) {
+        if (checkObjectCeilingApproach(i) || checkObjectFloorApproach(i)) {
             p->requestedActionId = 10;
-            p->f60 = func_800464B0(i);
+            p->f60 = detachObjectLink(i);
             p->f3F = p->f1F;
             continue;
         }
@@ -163,7 +163,7 @@ void dispatchObjectTasks(void)
         one = 1;
         if (D_800BD080->f0 & (one << i)) {
             p->requestedActionId = 7;
-            p->f60 = func_800464B0(i);
+            p->f60 = detachObjectLink(i);
             continue;
         }
         if (p->currentActionId == 5)
@@ -171,7 +171,7 @@ void dispatchObjectTasks(void)
         if ((obj->f0 & 0x1C0) != 0x40 && (D_800C6ED0[i]->f0 & 0x2000000) &&
             D_800BCE60->difficulty != 3) {
             p->requestedActionId = 5;
-            p->f60 = func_800464B0(i);
+            p->f60 = detachObjectLink(i);
             continue;
         }
         switch (p->f1C) {
@@ -196,7 +196,7 @@ void dispatchObjectTasks(void)
         if (p->f60 == 0xFF || (u32)(p->f1C - 9) < 2)
             continue;
         if (p->fB6 > D_800BCEF8[i].f18->f14) {
-            p->f60 = func_800464B0(i);
+            p->f60 = detachObjectLink(i);
             continue;
         }
         if (p->f60 && (~D_800C6FD0[p->f60] & 1)) {
@@ -296,10 +296,10 @@ s32 func_8004AC90(s32);
 void updateDelayedPose(s32);
 void stepVerticalLimitRecovery(s32);
 void stepMissionBoundaryTurn(s32);
-void func_8004B308(s32);
-void func_8004B3C8(s32);
-void func_8004B4D8(s32);
-void func_8004B6E4(s32);
+void stepImmediateDestruction(s32);
+void stepDelayedDestruction(s32);
+void stepSpinningDestruction(s32);
+void stepBankingDestruction(s32);
 s32 stepMotionReset(s32);
 s32 stepTurnAndApproach(s32);
 void func_8004B88C(s32);
@@ -365,10 +365,10 @@ void updateObjectSteering(void)
         case 27: updateDelayedPose(i); break;
         case 30: stepVerticalLimitRecovery(i); break;
         case 31: stepMissionBoundaryTurn(i); break;
-        case 40: func_8004B308(i); break;
-        case 41: func_8004B3C8(i); break;
-        case 42: func_8004B4D8(i); break;
-        case 43: func_8004B6E4(i); break;
+        case 40: stepImmediateDestruction(i); break;
+        case 41: stepDelayedDestruction(i); break;
+        case 42: stepSpinningDestruction(i); break;
+        case 43: stepBankingDestruction(i); break;
         case 50: stepMotionReset(i); break;
         case 51: stepTurnAndApproach(i); break;
         case 52: func_8004B88C(i); break;
@@ -392,7 +392,7 @@ void updateObjectSteering(void)
     }
 }
 
-s32 func_80047470(s32 arg0)
+s32 checkObjectFloorApproach(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
@@ -424,7 +424,7 @@ s32 func_80047470(s32 arg0)
     return a >= t;
 }
 
-s32 func_800475B0(s32 arg0)
+s32 checkObjectCeilingApproach(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
@@ -456,7 +456,7 @@ s32 func_800475B0(s32 arg0)
     return a >= t;
 }
 
-s32 func_800476F0(s32 arg0)
+s32 checkMissionBoundary(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     s32 x;
@@ -488,7 +488,7 @@ s32 func_800476F0(s32 arg0)
     return 0;
 }
 
-s32 func_8004781C(s32 arg0)
+s32 updateTaskBoundsFlags(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -1280,7 +1280,7 @@ s32 stepAimThenAdjustHeight(s32 i)
         target.vy = obj->f8.vy;
         target.vz = p->f68.f0.vz;
         getLocalPositionDelta(&obj->f8, &target, &local);
-        d = func_80045090(&local.vx);
+        d = angleFromForward(&local.vx);
         requestLocalGoalTurn(i, &local, d, &rot);
         d = rot.vx;
         if (d < 0)
@@ -2130,7 +2130,7 @@ void stepMissionBoundaryTurn(s32 arg0)
     }
 }
 
-void func_8004B308(s32 arg0)
+void stepImmediateDestruction(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2156,7 +2156,7 @@ void func_8004B308(s32 arg0)
     }
 }
 
-void func_8004B3C8(s32 arg0)
+void stepDelayedDestruction(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2186,7 +2186,7 @@ void func_8004B3C8(s32 arg0)
     }
 }
 
-void func_8004B4D8(s32 arg0)
+void stepSpinningDestruction(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2249,7 +2249,7 @@ void func_8004B4D8(s32 arg0)
     }
 }
 
-void func_8004B6E4(s32 arg0)
+void stepBankingDestruction(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2338,21 +2338,21 @@ void func_8004B88C(s32 arg0)
     e->f54 |= 0x200000;
 }
 
-void func_8004BA0C(void)
+void updateActiveObjectGroups(void)
 {
     s32 i;
 
     for (i = 0; i < D_800BCEDE; i++) {
         if (D_800BCEF4[i].f0 & 1) {
-            func_8004BA7C(i);
+            updateObjectGroup(i);
         }
     }
 }
 
-s32 func_8004BA7C(s32 arg0)
+s32 updateObjectGroup(s32 arg0)
 {
-    void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2);
-    void func_8004BDA8(s32 arg0);
+    void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2);
+    void releaseObjectGroup(s32 arg0);
     u8 members[8];
     Unk800BCEEC *group = &D_800BCEEC[arg0];
     GroupState *state = &D_800BCEF4[arg0];
@@ -2383,7 +2383,7 @@ s32 func_8004BA7C(s32 arg0)
     }
     state->f4 = count;
     if (state->f4 < 2) {
-        func_8004BDA8(arg0);
+        releaseObjectGroup(arg0);
     }
     lead = D_800C6ED0[state->f6];
     if (lead == 0) {
@@ -2405,20 +2405,20 @@ s32 func_8004BA7C(s32 arg0)
                 c->f68.f10.vz = c->f44.vx >> 7;
             }
             if (c->f0 & 0x400000) {
-                func_8004BDA8(arg0);
+                releaseObjectGroup(arg0);
                 c->requestedActionId = 0xFF;
                 c->requestedSteeringId = 0xFF;
             }
         } else {
             c->requestedActionId = 3;
             c->f3F = state->f6;
-            func_8004BD18(state->f4, i, &c->f44);
+            getGroupMemberOffset(state->f4, i, &c->f44);
         }
     }
     state->f8++;
 }
 
-void func_8004BD18(s32 arg0, s32 arg1, VECTOR *arg2)
+void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2)
 {
     *arg2 = groupOffsets[groupOffsetIndices[arg0 - 2][arg1]];
 }
@@ -2430,7 +2430,7 @@ void func_8004BD68(s32 arg0, s32 arg1, SVECTOR *arg2)
     arg2->vz = groupRolls[groupRollIndices[arg0 - 2][arg1]];
 }
 
-void func_8004BDA8(s32 arg0)
+void releaseObjectGroup(s32 arg0)
 {
     GroupState *q = &D_800BCEF4[arg0];
     Unk800BCEEC *p;

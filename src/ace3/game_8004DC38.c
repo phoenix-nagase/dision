@@ -1269,7 +1269,7 @@ s32 updateDefaultPursuitTask(s32 arg0)
             return 1;
         }
     }
-    p->f60 = func_800464B0(arg0);
+    p->f60 = detachObjectLink(arg0);
     p->requestedActionId = 0;
     p->f3F = 0xFF;
     p->f44 = p->f20;
@@ -1326,7 +1326,7 @@ s32 updateSlotPursuitTask(s32 arg0)
             return 1;
         }
     }
-    p->f60 = func_800464B0(arg0);
+    p->f60 = detachObjectLink(arg0);
     requestTargetOffsetAction(arg0);
     return 1;
 }
@@ -2222,7 +2222,7 @@ s32 func_80052FA8(s32 arg0)
         d = abs((o->f8.vx - t->f8.vx) >> 12) + abs((o->f8.vy - t->f8.vy) >> 12) + abs((o->f8.vz - t->f8.vz) >> 12);
     }
     if (c->f4 < d) {
-        o->f5B = func_800464B0(i);
+        o->f5B = detachObjectLink(i);
         return 0;
     }
     if (c->f0 & 0x10) {
@@ -2231,7 +2231,7 @@ s32 func_80052FA8(s32 arg0)
         r = func_80053214(arg0, d);
     }
     if (r != 0) {
-        o->f5B = func_800464B0(i);
+        o->f5B = detachObjectLink(i);
     }
     return r;
 }
@@ -3104,7 +3104,7 @@ u8 *runMissionScript(u8 *p)
                 D_800C6A60[(u8)a].color = 2;
                 D_800C6FD0[(u8)a] &= ~0x100;
                 if ((u8)a == D_800C6D60.fE) {
-                    D_800C6D60.fE = func_800464B0(0);
+                    D_800C6D60.fE = detachObjectLink(0);
                 }
             } else if (*p == 0) {
                 D_800C6FD0[(u8)a] &= ~0x200;
@@ -3128,7 +3128,7 @@ u8 *runMissionScript(u8 *p)
             p++;
             if (D_800C6D60.fE == a) {
                 D_800C6D60.fE = 0xFF;
-                func_800464B0(0);
+                detachObjectLink(0);
                 attachObjectLink(0, 0xFF);
             }
             break;

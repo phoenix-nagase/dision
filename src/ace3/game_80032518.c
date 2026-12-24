@@ -428,7 +428,7 @@ void requestSceneChange(s32 arg0, s32 arg1)
     q->f0 |= 0x20000000;
 }
 
-void func_8007E890(int);
+void recordReplayTarget(int);
 void func_8007F0F8(void);
 
 void func_80032F3C(void)
@@ -454,7 +454,7 @@ void func_80032F3C(void)
     func_8003A23C(&buf);
     if (D_800BD098->f18 != buf.f14) {
         if (D_800BCE54->f0 & 2)
-            func_8007E890(buf.f14);
+            recordReplayTarget(buf.f14);
     }
     p->fBC = buf.f10;
     D_800BD098->f18 = buf.f14;
@@ -1729,12 +1729,12 @@ int loadStageEntry(void)
     return 0x4000000;
 }
 
-void func_8007DBC4(s32 **);
+void bindReplayRing(s32 **);
 
 int func_8003623C(void)
 {
     func_800357C0();
-    func_8007DBC4(relocateOffsetList(*relocateOffsetList((void *)D_800BCE50->f60)));
+    bindReplayRing(relocateOffsetList(*relocateOffsetList((void *)D_800BCE50->f60)));
     D_800BCE54->f4 = 0x80;
     D_800BCE54->f8 = 0;
     return func_80032080(0, 0);

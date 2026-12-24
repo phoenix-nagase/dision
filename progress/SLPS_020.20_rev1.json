@@ -16059,7 +16059,7 @@
 }
 },
 {
-"name": "func_80045090",
+"name": "angleFromForward",
 "size": 184,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16107,7 +16107,7 @@
 }
 },
 {
-"name": "func_80045768",
+"name": "updateTargetRangeCounters",
 "size": 304,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16155,7 +16155,7 @@
 }
 },
 {
-"name": "func_80046030",
+"name": "reconcileObjectLinks",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16179,7 +16179,7 @@
 }
 },
 {
-"name": "func_800464B0",
+"name": "detachObjectLink",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16187,7 +16187,7 @@
 }
 },
 {
-"name": "func_8004651C",
+"name": "clearObjectSlotLinks",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16294,7 +16294,7 @@
 }
 },
 {
-"name": "func_80047470",
+"name": "checkObjectFloorApproach",
 "size": 320,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16302,7 +16302,7 @@
 }
 },
 {
-"name": "func_800475B0",
+"name": "checkObjectCeilingApproach",
 "size": 320,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16310,7 +16310,7 @@
 }
 },
 {
-"name": "func_800476F0",
+"name": "checkMissionBoundary",
 "size": 300,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16318,7 +16318,7 @@
 }
 },
 {
-"name": "func_8004781C",
+"name": "updateTaskBoundsFlags",
 "size": 568,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16622,7 +16622,7 @@
 }
 },
 {
-"name": "func_8004B308",
+"name": "stepImmediateDestruction",
 "size": 192,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16630,7 +16630,7 @@
 }
 },
 {
-"name": "func_8004B3C8",
+"name": "stepDelayedDestruction",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16638,7 +16638,7 @@
 }
 },
 {
-"name": "func_8004B4D8",
+"name": "stepSpinningDestruction",
 "size": 524,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16646,7 +16646,7 @@
 }
 },
 {
-"name": "func_8004B6E4",
+"name": "stepBankingDestruction",
 "size": 424,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16662,7 +16662,7 @@
 }
 },
 {
-"name": "func_8004BA0C",
+"name": "updateActiveObjectGroups",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16670,7 +16670,7 @@
 }
 },
 {
-"name": "func_8004BA7C",
+"name": "updateObjectGroup",
 "size": 668,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16678,7 +16678,7 @@
 }
 },
 {
-"name": "func_8004BD18",
+"name": "getGroupMemberOffset",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16694,7 +16694,7 @@
 }
 },
 {
-"name": "func_8004BDA8",
+"name": "releaseObjectGroup",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20763,7 +20763,7 @@
 }
 },
 {
-"name": "func_8007DBC4",
+"name": "bindReplayRing",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20819,7 +20819,7 @@
 }
 },
 {
-"name": "func_8007E1CC",
+"name": "queueReplayObjectPose",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20827,7 +20827,7 @@
 }
 },
 {
-"name": "func_8007E2B0",
+"name": "queueReplayParticleMessage",
 "size": 640,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20851,7 +20851,7 @@
 }
 },
 {
-"name": "func_8007E6D8",
+"name": "updateReplayObjectBaseline",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20867,7 +20867,7 @@
 }
 },
 {
-"name": "func_8007E890",
+"name": "recordReplayTarget",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20907,7 +20907,7 @@
 }
 },
 {
-"name": "func_8007E998",
+"name": "applyReplayParticleMessage",
 "size": 408,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20963,7 +20963,7 @@
 }
 },
 {
-"name": "func_8007ED9C",
+"name": "queuePackedEffect",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20971,7 +20971,7 @@
 }
 },
 {
-"name": "func_8007EEAC",
+"name": "queueExtendedEffect",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21019,7 +21019,7 @@
 }
 },
 {
-"name": "func_8007F448",
+"name": "beginReplayScene",
 "size": 364,
 "fuzzy_match_percent": 100.0,
 "metadata": {

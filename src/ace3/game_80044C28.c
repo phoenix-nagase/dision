@@ -203,7 +203,7 @@ void rotatePositionDelta(VECTOR *a, MATRIX *m, VECTOR *b, VECTOR *out)
     ApplyMatrixLV(m, &v, out);
 }
 
-int func_80045090(int *p) {
+int angleFromForward(int *p) {
     int x, y, s, shift, r;
 
     x = p[0];
@@ -259,7 +259,7 @@ void func_80045240(void)
     updateTargetRanges();
     func_8004C5B8();
     func_800455B8();
-    func_80045768();
+    updateTargetRangeCounters();
 }
 
 int updateTargetRanges(void)
@@ -301,7 +301,7 @@ int updateTargetRanges(void)
             continue;
         target->f0 |= 0x1000000;
         rotatePositionDelta(&self->f8, &D_800C6EA0.rotation, &obj->f8, (VECTOR *)&target->f8);
-        target->f18 = func_80045090(&target->f8);
+        target->f18 = angleFromForward(&target->f8);
         if (target->f18 < 0x600)
             target->f0 |= 2;
         if (target->f4 < 0x3000 && target->f18 < 0x600)
@@ -337,7 +337,7 @@ s32 func_800455B8(void)
             target = &p->f68.f0;
             p->f88 = worldDistance(&plane->f8, target);
             getLocalPositionDelta(&plane->f8, target, &p->f8C);
-            p->f9C = func_80045090((int *)&p->f8C);
+            p->f9C = angleFromForward((int *)&p->f8C);
             D_800C6FD0[i] &= ~0x20;
         }
 
@@ -345,7 +345,7 @@ s32 func_800455B8(void)
             target = &D_800BCE5C[p->f60]->f8;
             p->fA0 = worldDistance(&plane->f8, target);
             getLocalPositionDelta(&plane->f8, target, &p->fA4);
-            p->fB4 = func_80045090((int *)&p->fA4);
+            p->fB4 = angleFromForward((int *)&p->fA4);
             if ((s32)p->fA0 < 0x2000)
                 p->fB6 += 0x10;
         } else {
@@ -358,7 +358,7 @@ s32 func_800455B8(void)
     return 0;
 }
 
-s32 func_80045768(void)
+s32 updateTargetRangeCounters(void)
 {
     int i;
     Unk800BCEF8 *q = &D_800BCEF8[2];
@@ -404,7 +404,7 @@ void func_80045898(void)
     func_800458D0();
     applyObjectHits();
     func_8004C3C4();
-    func_80046030();
+    reconcileObjectLinks();
 }
 
 void func_800458D0(void) {
@@ -618,7 +618,7 @@ void func_80045FF0(void)
     objectLinks[0].a = 0xFF;
 }
 
-void func_80046030(void)
+void reconcileObjectLinks(void)
 {
     s32 i;
 
@@ -629,17 +629,17 @@ void func_80046030(void)
             }
         } else {
             if (~D_800C6FD0[i] & 1) {
-                func_8004651C(i);
+                clearObjectSlotLinks(i);
             }
         }
     }
 
     if (objectLinks[0].b != 0xFF) {
         if (objectLinks[0].b == objectLinks[0].c) {
-            func_800464B0(objectLinks[0].c);
+            detachObjectLink(objectLinks[0].c);
         }
         if (objectLinks[0].b == objectLinks[0].d) {
-            func_800464B0(objectLinks[0].d);
+            detachObjectLink(objectLinks[0].d);
         }
     }
 }
@@ -725,7 +725,7 @@ int attachObjectLink(s32 child, s32 parent)
             if (child != 0) {
                 return 0xFF;
             }
-            func_800464B0(p->d);
+            detachObjectLink(p->d);
             p->d = 0;
         }
         objectLinks[child].b = parent;
@@ -733,7 +733,7 @@ int attachObjectLink(s32 child, s32 parent)
     return parent;
 }
 
-u8 func_800464B0(s32 a0)
+u8 detachObjectLink(s32 a0)
 {
     Unk800C6D80 *q;
     int b;
@@ -755,7 +755,7 @@ u8 func_800464B0(s32 a0)
     return 0xFF;
 }
 
-int func_8004651C(int a0)
+int clearObjectSlotLinks(int a0)
 {
     Unk800C6D80 *base = objectLinks;
     Unk800C6D80 *p = base + a0;
@@ -772,7 +772,7 @@ int func_8004651C(int a0)
     if (index != 0xFF)
         base[index].b = 0xFF;
 
-    func_800464B0(a0);
+    detachObjectLink(a0);
     return 0xFF;
 }
 
@@ -831,7 +831,7 @@ void handlePrimaryObjectHpDepletion(void)
 }
 
 int advanceObjectStep(int);
-void func_8004BA0C(void);
+void updateActiveObjectGroups(void);
 void func_8004BE34(void);
 
 void updateObjectSteps(void)
@@ -852,7 +852,7 @@ void updateObjectSteps(void)
         }
     }
     if (D_800BCE54->f4 & 0xE)
-        func_8004BA0C();
+        updateActiveObjectGroups();
     func_8004BE34();
 }
 

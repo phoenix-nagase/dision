@@ -4628,7 +4628,7 @@ void initReplayRing(void)
         p->records[remaining][0] = 0;
 }
 
-void func_8007DBC4(int **arg)
+void bindReplayRing(int **arg)
 {
     Unk800BD0B8 *p = (Unk800BD0B8 *)arg[0];
     int *base = arg[1];
@@ -4852,7 +4852,7 @@ struct ObjectPoseMessage {
     struct ReplayAxis x, y, z;
 };
 
-void func_8007E1CC(s32 op, s32 slot, s32 *pose)
+void queueReplayObjectPose(s32 op, s32 slot, s32 *pose)
 {
     Unk80071770 *src = (Unk80071770 *)pose;
     struct ObjectPoseMessage *h = (struct ObjectPoseMessage *)reserveObjectMessage(4);
@@ -4908,7 +4908,7 @@ typedef struct {
     s32 kind;
 } ParticleLaunch;
 
-void func_8007E2B0(int op, void *slot, int first, int second, int kind)
+void queueReplayParticleMessage(int op, void *slot, int first, int second, int kind)
 {
     switch (op) {
     case 0: {
@@ -5082,7 +5082,7 @@ s32 func_8007E5BC(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
     return ret;
 }
 
-void func_8007E6D8(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
+void updateReplayObjectBaseline(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
 {
     u32 first = src->f0;
     u32 second;
@@ -5134,14 +5134,14 @@ void func_8007E720(void)
                 func_8007DFC4(3, i, s1->state.fields.f6, 0);
             }
             if (r & 0x10) {
-                func_8007E1CC(0, i, s1->f8);
+                queueReplayObjectPose(0, i, s1->f8);
             }
         }
-        func_8007E6D8(s1, s4);
+        updateReplayObjectBaseline(s1, s4);
     }
 }
 
-void func_8007E890(int arg)
+void recordReplayTarget(int arg)
 {
     D_800BD0B8->f184C = arg;
     func_8007DFC4(4, arg, 0, 0);
@@ -5149,25 +5149,25 @@ void func_8007E890(int arg)
 
 void func_8007E8C4(void *a, int b, int c, int d)
 {
-    func_8007E2B0(0, a, b, c, d);
+    queueReplayParticleMessage(0, a, b, c, d);
 }
 
 void func_8007E900(void *a0)
 {
-    func_8007E2B0(1, a0, 0, 0, 0);
+    queueReplayParticleMessage(1, a0, 0, 0, 0);
 }
 
 void func_8007E930(int a0, void *a1, int a2)
 {
-    func_8007E2B0(2, (void *)a0, (int)a1, a2, 0);
+    queueReplayParticleMessage(2, (void *)a0, (int)a1, a2, 0);
 }
 
 void func_8007E968(void *a0)
 {
-    func_8007E2B0(3, a0, 0, 0, 0);
+    queueReplayParticleMessage(3, a0, 0, 0, 0);
 }
 
-void func_8007E998(int *message, char *records)
+void applyReplayParticleMessage(int *message, char *records)
 {
     struct ReplayAxis *axis = (struct ReplayAxis *)message;
     s16 *half = (s16 *)message;
@@ -5347,12 +5347,12 @@ static inline void *queueMotion(int words, int kind, void *pos, void *vel)
     return p;
 }
 
-void *func_8007ED9C(int kind, void *pos, void *vel)
+void *queuePackedEffect(int kind, void *pos, void *vel)
 {
     return queueMotion(4, kind, pos, vel);
 }
 
-int *func_8007EEAC(int kind, void *pos, void *vel)
+int *queueExtendedEffect(int kind, void *pos, void *vel)
 {
     return queueMotion(5, kind, pos, vel);
 }
@@ -5416,7 +5416,7 @@ int *func_8007F1D4(int *arg)
         func_8007DD58(arg, recs);
         break;
     case 2:
-        func_8007E998(arg, recs);
+        applyReplayParticleMessage(arg, recs);
         break;
     case 3:
         func_8007F048(arg, recs);
@@ -5470,7 +5470,7 @@ void func_8007F298(void)
     setReplayTarget(0, 0, 0);
 }
 
-void func_8007F448(void)
+void beginReplayScene(void)
 {
     Track *p;
     s32 i;
@@ -5609,7 +5609,7 @@ void func_8007F8E4(void)
 
     t = D_800BCE54->f4;
     if (t == 0x80) {
-        func_8007F448();
+        beginReplayScene();
     } else if (t == 0x200) {
         restoreReplayObjects();
     } else {

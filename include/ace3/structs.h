@@ -1138,7 +1138,7 @@ typedef struct {
     u8 task, targetSlot, tableIndex;
     char pad3[5];
     VECTOR targetPoint;
-    s32 outerHalfWidth, innerHalfWidth; /* X and Z tests in func_8004781C */
+    s32 outerHalfWidth, innerHalfWidth; /* X and Z tests in updateTaskBoundsFlags */
 } Unk800BCF48;
 /* One of the records D_800BCEF8 points to, 0x40 bytes each. */
 typedef struct {

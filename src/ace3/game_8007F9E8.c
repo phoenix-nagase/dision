@@ -716,7 +716,7 @@ void func_8008074C(void *a, void *b, int c)
 {
     void *p;
 
-    p = func_8007ED9C(0, a, b);
+    p = queuePackedEffect(0, a, b);
     *(char *)((char *)p + 2) = c;
     func_80080534(a, b);
 }
@@ -796,7 +796,7 @@ void func_800809F0(void *a0, void *a1, void *a2, int a3)
     int r;
 
     r = func_80089E48(a2);
-    p = (S_800809F0 *)func_8007EEAC(0, a0, a1);
+    p = (S_800809F0 *)queueExtendedEffect(0, a0, a1);
     p->b2 = a3;
     p->x = r;
     p->y = r >> 16;
@@ -1048,7 +1048,7 @@ void func_80081298(void *a0, void *a1, int a2)
     if (D_800BCE54->f0 & 0x100)
         flag = 1;
 
-    p = func_8007ED9C(1, a0, a1);
+    p = queuePackedEffect(1, a0, a1);
     *(u8 *)((char *)p + 2) = flag;
     func_80080F70(a0, a1, flag);
 }
@@ -1350,7 +1350,7 @@ void func_80081C30(void *a0, void *a1, u32 a2, u32 a3)
         break;
     }
 
-    p = func_8007ED9C(2, a0, a1);
+    p = queuePackedEffect(2, a0, a1);
     p[2] = a3;
     dispatchVelocityEffect(a0, a1, a3);
 }
@@ -1430,7 +1430,7 @@ void func_80081F94(void *a0, void *a1)
     void *s0 = a0;
     void *s1 = a1;
 
-    func_8007ED9C(3, s0, s1);
+    queuePackedEffect(3, s0, s1);
     func_80081D4C(s0, s1);
 }
 
@@ -1504,7 +1504,7 @@ void func_800821EC(void *a0, void *a1, int a2)
     }
     if (a2 & 1)
         return;
-    p = func_8007ED9C(4, a0, a1);
+    p = queuePackedEffect(4, a0, a1);
     t = (*p & 0xFFFF01FF) | ((a2 & 0x7F) << 9);
     *p = t;
     func_80081FDC(a0, a1, a2);
@@ -1598,7 +1598,7 @@ void func_800822A4(void *arg0, void *arg1, int arg2, unsigned int arg3)
 void func_80082504(void *a0, void *a1, int mode, int a3)
 {
     if (!(mode & 1)) {
-        u32 *p = func_8007ED9C(5, a0, a1);
+        u32 *p = queuePackedEffect(5, a0, a1);
         u32 w;
 
         *(u8 *)((char *)p + 2) = mode;
@@ -1717,7 +1717,7 @@ void func_800829BC(void *a0, void *a1, int a2)
         }
     }
 
-    p = func_8007ED9C(6, a0, a1);
+    p = queuePackedEffect(6, a0, a1);
     *(char *)((char *)p + 2) = a2;
     func_800827E0(a0, a1, a2);
 }
@@ -1753,7 +1753,7 @@ void func_80082B54(int *a0, int *a1, int a2)
 {
     char *p;
 
-    p = func_8007ED9C(7, a0, a1);
+    p = queuePackedEffect(7, a0, a1);
     p[2] = a2;
     func_80082A3C(a0, a1);
 }
@@ -1805,7 +1805,7 @@ void func_80082C1C(void *arg0, void *arg1)
 
 void func_80082D38(void *a0, void *a1)
 {
-    func_8007ED9C(8, a0, a1);
+    queuePackedEffect(8, a0, a1);
     func_80082C1C(a0, a1);
 }
 
@@ -1947,7 +1947,7 @@ void func_800830DC(int *a0, int *a1, int a2, int a3)
     local.y = d1;
     local.x = d0;
 
-    r = func_8007EEAC(1, a0, &local);
+    r = queueExtendedEffect(1, a0, &local);
 
     *((char *)r + 2) = a3;
     r[4] = (((r[4] & ~0xFFF) | mode) & 0xFF000FFF) | ((a2 & 0xFFF) << 12);
@@ -2051,7 +2051,7 @@ void func_800833C8(s32 *a0, s32 *a1)
 
 void func_8008350C(void *a0, void *a1)
 {
-    func_8007ED9C(9, a0, a1);
+    queuePackedEffect(9, a0, a1);
     func_800833C8(a0, a1);
 }
 
