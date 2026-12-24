@@ -105,7 +105,7 @@ void initPlayerAircraft(Unk800BCE4C *p)
 
     allocatePlayerFlightState();
     player = *sceneObjectSlots;
-    spec = aircraftSpecForId(p->f48);
+    spec = aircraftSpecForId(p->objectTypeId);
     player->localVelocity.vx = 0;
     player->localVelocity.vy = 0;
     player->localVelocity.vz = 0x20000;
@@ -182,7 +182,7 @@ void restorePlayerHealthForRetry(void)
     AircraftSpec *r;
 
     s0->flags |= 0x1C000;
-    r = aircraftSpecForId(s0->f48);
+    r = aircraftSpecForId(s0->objectTypeId);
     s0->hitPoints = r->maxHealth;
     if (gameDisplayState->difficulty >= 2)
         s0->hitPoints = 0x1E;
@@ -1452,7 +1452,7 @@ void checkPlayerObjectContacts(Unk800BCE4C *obj, PlayerFlightState *state)
             continue;
         if (offX * offX + offY * offY + offZ * offZ > radius * radius + motionSq)
             continue;
-        if ((other->flags & 0x1020) == 0x1020 && (~other->f5 & 2)) {
+        if ((other->flags & 0x1020) == 0x1020 && (~other->modelFlags & 2)) {
             if (castSegmentAgainstObject(&obj->position, &obj->velocity, (Unk8009B4EC *)other,
                               &state->contact, (u_long *)0x1F800000) > 0x7FFFFFFE)
                 continue;
@@ -1479,7 +1479,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
     s32 px, py, pz;
     s32 x0, z0, x1, z1;
     s32 start, end, index, height, hit;
-    Unk800BCE54_244 *map;
+    StageTerrain *map;
     u16 *tiles;
     TerrainCell *cell;
     const SVECTOR *normal;
@@ -1536,7 +1536,7 @@ void resolvePlayerTerrainContact(Unk800BCE4C *obj, PlayerFlightState *p)
 
     if (obj->position.vy < -0xBB8000)
         return;
-    map = &stageScene->f244;
+    map = &stageScene->terrain;
     tiles = map->tileMap;
     next.vx = obj->position.vx + obj->velocity.vx;
     next.vy = obj->position.vy + obj->velocity.vy;
@@ -1627,7 +1627,7 @@ s32 probeGroundHeight(V3_800711FC *a0, s16 *a1, s32 *a2) {
 
     x = (a0->x >> 23) + 0x80;
     z = (a0->z >> 23) + 0x80;
-    tab = stageScene->f244.tileMap;
+    tab = stageScene->terrain.tileMap;
     if (x < 0) x &= 7;
     if (z < 0) z &= 7;
     if (x >= 0x100) x = (x & 7) + 0xF8;
@@ -2124,9 +2124,9 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
         applyPlayerOrientationRequests(obj, playerFlightState);
     if (playerFlightState->flightEventFlags & 0x1000) {
         playerFlightState->flightEventFlags &= ~0x1000;
-        obj->f5 |= 8;
+        obj->modelFlags |= 8;
     } else {
-        obj->f5 &= ~8;
+        obj->modelFlags &= ~8;
     }
     playerFlightState->flightEventFlags &= ~0x20;
     checkPlayerObjectContacts(obj, playerFlightState);

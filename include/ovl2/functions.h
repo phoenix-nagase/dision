@@ -10,7 +10,10 @@
 extern int expandMenuGrid(void);
 void linkMenuEffectOrderingTable(u_long *);
 extern void drawMenuGrid(void);
+/* Callers discard both results. Active timer paths and the frame draw
+   can reach the end without returning a value. */
 extern int updateMenuGridTimer(void);
+extern int drawMenuChoiceFrame(void);
 extern void startSaveMenuTrails(void);
 
 /* Menu banks 3 and 4, selected by the halfword at 0x84. */
@@ -152,6 +155,7 @@ extern void uploadPageRows(int page);
 extern void uploadRecordPageSelection(int);
 extern int getStageEntryIndexInGroup(int a0, int a1);
 extern int getStageEntryGroup(int, int);
+extern int getStageOptionId(int, int, int, int);
 extern void setMenuTrailState(int);
 extern void initMenuRingTrail(void *);
 extern void advanceMenuTrailPath(MenuEffectState *, Unk801016A4_1 *);

@@ -589,19 +589,19 @@ void setMenuTrailState(int a0)
     switch (a0) {
     case 1:
         playGameSample(0x62);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x130), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x134), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x138), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x13C), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x140), 0x64, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[0], 0x64, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[1], 0x64, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[2], 0x64, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0x64, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0x64, 0x78);
         break;
     case 3:
         playGameSample(0x63);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x130), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x134), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x138), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x13C), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x140), 0, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[0], 0, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[1], 0, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[2], 0, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0, 0x78);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0, 0x78);
         break;
     }
 }
@@ -617,11 +617,11 @@ void retractMenuTrailAndStopVoices(void)
     ((MenuEffectState *)menuEffects)->ringState = 3;
     ((MenuEffectState *)menuEffects)->ringTransitionSteps = 0;
     playGameSample(0x63);
-    requestGameVoiceKeyOff(menuGraphics[0x4C]);
-    requestGameVoiceKeyOff(menuGraphics[0x4D]);
-    requestGameVoiceKeyOff(menuGraphics[0x4E]);
-    requestGameVoiceKeyOff(menuGraphics[0x4F]);
-    requestGameVoiceKeyOff(menuGraphics[0x50]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[0]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[1]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[2]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[3]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[4]);
 }
 
 const RECT paletteSampleRect = {0x3F0, 0xD1, 16, 1};
@@ -1194,11 +1194,11 @@ int runMenuRingTrailFrame(char *a0, int a1, int a2)
         if (((MenuEffectState *)a0)->ringTransitionSteps / 8 >= 0xC) {
             ((MenuEffectState *)a0)->ringTransitionSteps = 0;
             ((MenuEffectState *)a0)->ringState = 2;
-            *(int *)((char *)menuGraphics + 0x130) = playGameSample(0x5D);
-            *(int *)((char *)menuGraphics + 0x134) = playGameSample(0x5E);
-            *(int *)((char *)menuGraphics + 0x138) = playGameSample(0x5F);
-            *(int *)((char *)menuGraphics + 0x13C) = playGameSample(0x60);
-            *(int *)((char *)menuGraphics + 0x140) = playGameSample(0x61);
+            OVL2_GS->menuVoiceIndices[0] = playGameSample(0x5D);
+            OVL2_GS->menuVoiceIndices[1] = playGameSample(0x5E);
+            OVL2_GS->menuVoiceIndices[2] = playGameSample(0x5F);
+            OVL2_GS->menuVoiceIndices[3] = playGameSample(0x60);
+            OVL2_GS->menuVoiceIndices[4] = playGameSample(0x61);
         }
     } else if (((MenuEffectState *)a0)->ringState == 3 && ((MenuEffectState *)a0)->ringTransitionSteps / 8 >= 0xC) {
         ((MenuEffectState *)a0)->ringTransitionSteps = 0;

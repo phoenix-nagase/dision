@@ -1797,10 +1797,10 @@ int queuePictureRequest(void)
     if (p->streamEnabled == 0)
         return 0;
     q = &p->request;
-    if (OVL2_GS->f12C == 0)
+    if (OVL2_GS->pictureStreamId == 0)
         q->id = 0x912;
     else
-        q->id = OVL2_GS->f12C;
+        q->id = OVL2_GS->pictureStreamId;
     q->fadeEnabled = 0;
     q->fadeTicks = 0;
     q->sectorSkip = 0;
@@ -2218,14 +2218,14 @@ void queuePictureIntroStream(void *arg)
     case 0x174:
     case 0x16A:
     case 0x178:
-        OVL2_GS->f12C = 0x912;
+        OVL2_GS->pictureStreamId = 0x912;
         break;
     case 0x14B:
     case 0x10E:
-        OVL2_GS->f12C = 0x913;
+        OVL2_GS->pictureStreamId = 0x913;
         break;
     case 0x135:
-        OVL2_GS->f12C = 0x915;
+        OVL2_GS->pictureStreamId = 0x915;
         break;
     default:
         OVL2_PIC->streamEnabled = 0;
@@ -2261,7 +2261,7 @@ int stepPictureIntroStream(void)
             }
         }
         if (OVL2_PIC->streamEnabled != 0) {
-            if (getStreamPlaybackTicks(*(int *)((char *)menuGraphics + 0x12C)) == -1) {
+            if (getStreamPlaybackTicks(OVL2_GS->pictureStreamId) == -1) {
                 setMenuRamp(3, 3, -1, -1);
             } else if (OVL2_CX->pressed & 0x10) {
                 setMenuRamp(3, 3, -1, -1);
@@ -2302,11 +2302,11 @@ void waitForPictureRamp(void)
         p->menuStep = 9;
         p->f1A4 = 0;
         pictureViewer->frameCounter = -1;
-        setGameVoiceLevelTarget(p->f130, 0x32, 0x1E);
-        setGameVoiceLevelTarget(OVL2_GS->f134, 0x32, 0x1E);
-        setGameVoiceLevelTarget(OVL2_GS->f138, 0x32, 0x1E);
-        setGameVoiceLevelTarget(OVL2_GS->f13C, 0x32, 0x1E);
-        setGameVoiceLevelTarget(OVL2_GS->f140, 0x32, 0x1E);
+        setGameVoiceLevelTarget(p->menuVoiceIndices[0], 0x32, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[1], 0x32, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[2], 0x32, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0x32, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0x32, 0x1E);
     } else {
         OVL2_GS->f1A4 += 1;
         buf = pictureRampRect;
@@ -2325,7 +2325,7 @@ int startPicturePresentation(void *arg)
     configurePictureLayout(pictureRecords[*((PictureState *)pictureViewer)->current].category);
     p = (char *)pictureViewer;
     q = (Ovl2Gs *)menuGraphics;
-    q->f12C = pictureRecords[*((PictureState *)p)->current].resourceId;
+    q->pictureStreamId = pictureRecords[*((PictureState *)p)->current].resourceId;
     ((PictureViewer *)p)->frameCounter = 0;
     setInputSpriteLayout(pictureRecords[*((PictureState *)p)->current].inputSpriteLayout, q->fB0, q->fB4);
     if (queuePictureRequest()) {
@@ -2462,11 +2462,11 @@ void updatePictureDisplay(void *arg)
         (((PictureState *)pictureViewer)->remaining)--;
         cancelPictureRequest();
         playGameSample(0x65);
-        setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x130), 0x64, 0x1E);
-        setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x134), 0x64, 0x1E);
-        setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x138), 0x64, 0x1E);
-        setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x13C), 0x64, 0x1E);
-        setGameVoiceLevelTarget(*(int *)((char *)OVL2_GS + 0x140), 0x64, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[0], 0x64, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[1], 0x64, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[2], 0x64, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0x64, 0x1E);
+        setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0x64, 0x1E);
     } else {
         (((PictureState *)v)->frameCounter)++;
     }
@@ -2486,10 +2486,10 @@ int queuePreviousPictureRequest(void *arg)
         case 0x10E:
         case 0x14B:
         case 0x15D:
-            OVL2_GS->f12C = 0x914;
+            OVL2_GS->pictureStreamId = 0x914;
             break;
         case 0x135:
-            OVL2_GS->f12C = 0x916;
+            OVL2_GS->pictureStreamId = 0x916;
             break;
         default:
             OVL2_PIC->streamEnabled = 0;
@@ -2523,7 +2523,7 @@ int chooseNextPictureStep(void)
             return 0;
         }
         if (OVL2_PIC->streamEnabled != 0) {
-            if (getStreamPlaybackTicks(menuGraphics[0x4B]) == -1) {
+            if (getStreamPlaybackTicks(OVL2_GS->pictureStreamId) == -1) {
                 setMenuRamp(3, 3, -1, -1);
             } else if (OVL2_CX->pressed & 0x10) {
                 setMenuRamp(3, 3, -1, -1);
@@ -2898,36 +2898,30 @@ B:
     }
 }
 
-#define G ((char *)menuGraphics)
-#define F(o) (*(int *)(G + o))
-
 void restartMenuVoicesWithNoteOffset(int a)
 {
     int r;
-    requestGameVoiceKeyOff(F(0x130));
-    requestGameVoiceKeyOff(F(0x134));
-    requestGameVoiceKeyOff(F(0x138));
-    requestGameVoiceKeyOff(F(0x13C));
-    requestGameVoiceKeyOff(F(0x140));
-    F(0x130) = playGameSample(0x5D);
-    F(0x134) = playGameSample(0x5E);
-    F(0x138) = playGameSample(0x5F);
-    F(0x13C) = playGameSample(0x60);
-    F(0x140) = playGameSample(0x61);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[0]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[1]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[2]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[3]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[4]);
+    OVL2_GS->menuVoiceIndices[0] = playGameSample(0x5D);
+    OVL2_GS->menuVoiceIndices[1] = playGameSample(0x5E);
+    OVL2_GS->menuVoiceIndices[2] = playGameSample(0x5F);
+    OVL2_GS->menuVoiceIndices[3] = playGameSample(0x60);
+    OVL2_GS->menuVoiceIndices[4] = playGameSample(0x61);
     r = getGameSampleDefaultNote(0x5D);
-    setGameVoiceNote(F(0x130), (unsigned short)(a + r));
+    setGameVoiceNote(OVL2_GS->menuVoiceIndices[0], (unsigned short)(a + r));
     r = getGameSampleDefaultNote(0x5E);
-    setGameVoiceNote(F(0x134), (unsigned short)(a + r));
+    setGameVoiceNote(OVL2_GS->menuVoiceIndices[1], (unsigned short)(a + r));
     r = getGameSampleDefaultNote(0x5F);
-    setGameVoiceNote(F(0x138), (unsigned short)(a + r));
+    setGameVoiceNote(OVL2_GS->menuVoiceIndices[2], (unsigned short)(a + r));
     r = getGameSampleDefaultNote(0x60);
-    setGameVoiceNote(F(0x13C), (unsigned short)(a + r));
+    setGameVoiceNote(OVL2_GS->menuVoiceIndices[3], (unsigned short)(a + r));
     r = getGameSampleDefaultNote(0x61);
-    setGameVoiceNote(F(0x140), (unsigned short)(a + r));
+    setGameVoiceNote(OVL2_GS->menuVoiceIndices[4], (unsigned short)(a + r));
 }
-
-#undef F
-#undef G
 
 extern unsigned char font4Advances[], font3Advances[];
 extern unsigned char font8Advances[], font9Advances[], font56Advances[];

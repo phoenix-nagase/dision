@@ -157,6 +157,27 @@ The two sound paths at 8002F3C0 and 8002F460 use different voice selectors. Both
 
 ## Overlay 2 menu and capture
 
+The menu grid keeps a pointer at +0x5C to a shared 64-byte selection
+block. The active screen determines how to read it. The detail and
+picture lists use +0x32 for the list kind and +0x33 for the direction
+of a transition. The results screen stores rank, difficulty and save
+slot at +0x32, +0x33 and +0x35. The movement byte is at +0x34.
+
+The record list uses +0x2F for visibility and +0x31 for the available
+directions. After a page turn, it waits for the arrow countdown before
+recomputing those directions. The row number occupies +0x34 until the
+difficulty menu takes over that byte.
+
+In the control panel, +0x0C selects a page and +0x0E selects a row.
+The binding editor uses the page to choose both a binding table and
+a row order. The one-based byte at +0x1F indexes that order. The
+panel can also select pages 4 and 5 outside the usual reload path.
+
+Draw commands interpret their last coordinate pair by opcode. A tile
+uses width and height, a scaled quad adds those extents to the origin,
+and a line uses the pair as its second endpoint. The interpolators
+copy timing values into a separate local record.
+
 At 800CDCD4 the signed halfword at graphics state +0x8A selects one of
 five callbacks at 8010982C. The menu transition at 800FBF70 resets this
 index to zero. In order, the callbacks can return 1, 1 or 2, 0 or 1,
@@ -676,6 +697,12 @@ When the frame equals 3, the scheduler removes the bar task and adds
 five update/draw pairs, one per boot item. It adds a banner at frame 120
 and a fade at frame 304. These are equality checks, so a host that skips
 rendering frames should still advance each logical frame.
+
+The scheduler, progress bar and fade callbacks take a boot state pointer.
+Each item and the banner take the item pointer first and the boot state
+second. A host must preserve both pointers at their native width. The
+dispatcher has branches for zero and three arguments too, but none of
+the registered tasks use those branches.
 
 ## Boot graphics
 
@@ -1383,6 +1410,38 @@ The normal path draws a fade on ordering-table slot 3 from tick 30 through 210 i
 
 Overlay 2 keeps the 12-byte picture request in the view at offset 0x169C. The queue retains its address. Keep that storage alive through consumption. The menu timer scales the remainder of a 30 Hz counter to hundredths with integer division. A disabled fraction prints zero. If the stored seconds trail the counter, the display substitutes a value from func_800ADD48 instead.
 
+### Shared text and menu labels
+
+The pointer tables are reconstructed in C. The strings they reference
+still come from the disc. Count a string once per stored address within
+its program, even when several slots use it. Identical text at two
+addresses occupies separate storage. The byte counts below include the
+terminating zero of each string. The alignment column counts trailing
+zero bytes separately.
+
+| Program | Directory | Non-null pointers | Strings | Bytes through terminators | Alignment |
+|---|---|---:|---:|---:|---:|
+| Resident | `displayMessages` | 104 | 63 | 530 | 106 |
+| Overlay 2 | Record missions and groups | 67 | 65 | 882 | 110 |
+| Overlay 2 | Save missions, factions and difficulties | 73 | 69 | 909 | 119 |
+| Overlay 2 | `soundTrackNames` | 33 | 33 | 350 | 58 |
+| Overlay 2 | `statPanelLines` | 111 | 63 | 557 | 95 |
+| Overlay 2 | `menuBgNames` | 40 | 40 | 280 | 39 |
+| Overlay 2 | Debrief rating format | 0 | 1 | 19 | 0 |
+| Overlay 4 | `consoleLines` | 16 | 16 | 223 | 21 |
+| Overlay 4 | `purgeNames` | 332 | 320 | 4,504 | 484 |
+| **Total** | | **776** | **670** | **8,254** | **1,032** |
+
+The 52 display records contain two text pointers apiece, including
+the second slot of a single-line record. The last of the 333 purge
+slots is null. In overlay 2 the call at 800F6C04 passes the start of
+`debriefTextPool` to `printOverlayQuadText`. The background directory visits the
+following 40 identifiers in reverse address order. The bytes at
+800CD243 and 800CD383 are nonzero and fall outside the counts above.
+
+These 9,286 bytes are part of the non-asset data total. The progress
+report gives credit for the C tables independently of their targets.
+
 ### Picture catalog and briefing pages
 
 The menu, viewer and a third block at 80111C10 have identical
@@ -1428,6 +1487,13 @@ and zero for the other unsigned byte values, including 11. Its three
 callers load unsigned bytes. Negative inputs leave the return register
 untouched and are outside this contract. The second lookup replaces
 the first result with action 17 for category 11.
+
+The separate ramp selector at 800F0174 resets ramps 1 through 5 before
+checking the category. Its jump table covers 0 through 10. If category
+11 reaches this selector, the unsigned range check branches straight
+to the epilogue with zero in `v0`. A host should still run the resets
+and then return zero. The catalog entry alone does not establish that
+the viewer takes this path.
 
 ### Sight projection
 
@@ -1526,6 +1592,25 @@ accepted event stores the frame count divided by 30 and the originating
 object slot. The recorder writes the ID before checking eligibility.
 A host implementation must check capacity before that first write,
 even for an event that might be rejected.
+
+Mission command 0x4A sets the rank mode, two score thresholds and
+the penalty limit. Command 0x4C sets the mode and two unsigned
+halfword thresholds. Each command leaves the other thresholds intact.
+
+| Mode | Rank rule |
+|---|---|
+| 0 | Return 4. |
+| 1 | Return 3 if the color-3 penalty count plus the second goal count exceeds the limit. Otherwise the player and opponent scores are added. Below the rank-2 threshold gives 3, below the rank-1 threshold gives 2, and the rest gives 1. |
+| 2 | Compare elapsed frames against the two thresholds in order. Strictly below the first gives 1, strictly below the second gives 2, and the rest gives 3. |
+| 4 | Compare points against the same fields. At least the first gives 1, at least the second gives 2, and the rest gives 3. |
+| 255 | Return 5. |
+
+For other mode bytes the branch at 80054E7C reaches the return at
+80054EB4 with 4 in `v0`. The C source falls off the end on this path.
+A native implementation must return 4 explicitly. The event recorder
+increments the color-3 penalty counter only when the low six source bits
+are clear. Events for object type 0x2D have a separate counter that
+increments even when the first three events are skipped.
 
 For time-based ranks the game compares the full signed frame counter
 against two thresholds. It then saves only the low 16 bits at replay
@@ -5236,6 +5321,13 @@ completion. The screen can close on confirm or when ramp 1 finishes.
 
 ## Overlay 2 debriefing and menu audio
 
+The picture viewer keeps its stream ID at graphics state +0x12C.
+The next five words hold voice indices returned by `playGameSample`
+for samples 0x5D through 0x61. Fades and key-off requests use those
+returned indices. Some transitions replace only the first three,
+and ground loading reuses slot zero for its own cue. Preserve the
+other slots when updating part of the group.
+
 `initOverlay2Scene` sets up the menu graphics and sound state before
 deciding whether to allocate the debrief screen. `runDebriefFrame`
 advances one phase when the current step returns 1 or 2. On entry to
@@ -6900,11 +6992,39 @@ as world coordinates. The screen flash leaves those words untouched.
 
 ## Active camera pose and projection
 
+The terrain view at scene +0x244 starts with pointers to the
+environment, tile map and cell models. Terrain queries use the low nine
+bits of a tile to choose its model. The model renderer also reads beyond
+this three-pointer prefix. Keep the full table block when passing it on.
+The far models at +0x258 also supply the vertex pointers for face casts.
+The settings at +0x268 are shared by the sky and falling effects.
+The movie command table at +0x26C contains addresses. Each selected
+stream starts with a frame count and the first command follows at +4.
+
+The environment stores sky flags at +2 and signed depth cue thresholds
+at +0x0C and +0x0E. A separate pair of menu rows starts at scene
++0x29C. Its second halfword at +0x29E selects the confirmation prompt.
+
 The pointer at scene +0x28 selects the 0x18C-byte camera in both layouts.
 The position words at camera +0x04 have 12 fractional bits. The three
 angle halfwords at +0x14 use 0x4000 units per turn. The stage builds a
-YXZ rotation at scene +0x2C and transposes it into scene +0x4C.
+YXZ rotation in `cameraMatrix` at scene +0x2C and transposes it into
+`viewMatrix` at +0x4C.
 Overlay setup also halves rows X and Z of the transpose.
+
+The renderer clears two pairs of offsets at +0x28C and +0x290 before
+calling the frame setup function. It adds the first pair to the drawing
+origin and the second pair to the unshifted center of the clip area.
+The resulting coordinates occupy +0x294 through +0x29B. Some effects
+move only the center, so the two offsets can differ.
+
+Stage initialization fills two rows of `lightMatrix` (+0x6C) from
+the two sets of light angles. It clears the third row. Gun flash
+lighting rotates a direction by the player rotation and writes the
+three halfwords at +0x78 through +0x7C, which form that third row.
+The light colors occupy columns of `lightColorMatrix` (+0x8C).
+`drawStageTrailsAndEffects` installs this matrix and the three
+background color words starting at +0xAC.
 
 When bit 0x100 of `flagsAndSlot` is set, the HUD takes the object slot
 from the low six bits. In that case the camera copies the pose from
@@ -7054,6 +7174,13 @@ RGB24 movie setup selects mode 0 and requests a black clear with 0x09. Each movi
 After scene dispatch, the loop passes `vsyncMode` (+0x14) to `VSync` before presentation. A scene can change the wait for the current frame.
 
 ## Scene object slots and tracking
+
+The resident object header stores a model index at +4, flags at +5
+and the Q12 model frame at +6. Replay compares the two bytes at +4
+together. The signed type ID at +0x48 selects aircraft data and
+identifies debrief events. Overlay 2 uses the same offset as a draw
+list selector on its preview objects. Interpret that field according
+to which system owns the object.
 
 For initialized mission objects, the low six bits of the flags identify the slot. The 64 pointers in `sceneObjectSlots` address records of three sizes. Slots 0–1 have 0x58 bytes, 2–31 have 0x5C and 32–63 have 0x94. `extendedSceneObjects` starts at pointer 32.
 

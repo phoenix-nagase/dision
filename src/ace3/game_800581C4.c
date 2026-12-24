@@ -2493,7 +2493,7 @@ int updateTerrainCellModel(int a0, int a1, int a2)
     unsigned s0;
 
     g = stageScene;
-    p = (u16 *)((a1 << 9) + ((a0 << 1) + (s32)g->f244.tileMap));
+    p = (u16 *)((a1 << 9) + ((a0 << 1) + (s32)g->terrain.tileMap));
     s0 = *p;
     if (a2) {
         *p = a2 | (s0 & 0xFE00);
@@ -2572,7 +2572,7 @@ TerrainEntry *buildTerrainCellList(u16 *data, TerrainGrid *grid, TerrainEntry *e
     return entry + 1;
 }
 
-u_long *drawTerrainGrid(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot, u_long *p)
+u_long *drawTerrainGrid(StageTerrain *terrain, TerrainGrid *grid, u_long *ot, u_long *p)
 {
     TerrainDraw *s;
     s32 rowA[32], rowB[32];
@@ -2586,7 +2586,7 @@ u_long *drawTerrainGrid(Unk800BCE54_244 *terrain, TerrainGrid *grid, u_long *ot,
     s->rowB = rowB;
     s->trans[0] = terrainFootprintMinX + 0x7C00;
     s->trans[2] = terrainFootprintMinZ + 0x7C00;
-    s->trans[1] = stageScene->f4C.t[1];
+    s->trans[1] = stageScene->viewMatrix.t[1];
     ApplyRotMatrixLV((VECTOR *)s->trans, (VECTOR *)s->trans);
     drawTerrainCellList(cell, terrain->cellModels, s);
     setlen(s->prim, 1);
@@ -2785,7 +2785,7 @@ u_long *queueAnimatedPaletteUpdates(u_long *ot, u_long *buf, char *rec, int n)
 
     k = 0;
     p = buf;
-    c = (u8 *)stageScene->f244.environment + 8;
+    c = (u8 *)stageScene->terrain.environment + 8;
     c0 = c[0] << 4;
     c1 = c[1] << 4;
     c2 = c[2] << 4;

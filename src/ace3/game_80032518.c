@@ -205,8 +205,7 @@ typedef struct {
     Unk80032754_Stage stageResources;
     s16 *rangeThresholds;
     char pad28C[0x10];
-    s16 pauseRow;
-    s16 confirmRow;
+    StageMenuRows menuRows;
     WorldBounds bounds;
     s32 savedArenaCursor;
 } Unk80032754_54;
@@ -240,8 +239,8 @@ int initStageScene(void)
     CAM->sceneState = 0;
     CAM->sceneArgument = 0;
     CAM->sceneTicks = 0;
-    CAM->pauseRow = 0;
-    CAM->confirmRow = 0;
+    CAM->menuRows.pauseRow = 0;
+    CAM->menuRows.confirmRow = 0;
     CAM->bounds.minX = 0x80000001;
     CAM->bounds.maxX = 0x7FFFFFFF;
     CAM->bounds.minY = 0x80000001;
@@ -265,9 +264,9 @@ int initStageScene(void)
         Unk800BCE4C *o = sceneObjectSlots[i];
 
         o->flags = 0;
-        o->f4 = 0;
-        o->f5 = 0;
-        o->f6 = 0;
+        o->modelIndex = 0;
+        o->modelFlags = 0;
+        o->modelFrameQ12 = 0;
         o->position.vx = 0;
         o->position.vy = 0;
         o->position.vz = 0;
@@ -287,14 +286,14 @@ int initStageScene(void)
         o->velocity.vx = 0;
         o->velocity.vy = 0;
         o->velocity.vz = 0;
-        o->f48 = 0;
+        o->objectTypeId = 0;
         o->f4A = 0;
         o->f4C = 0;
         o->hitPoints = 0;
         o->hitSourceFlags = 0;
         o->motionAndHitFlags = 0;
     }
-    sceneObjectSlots[0]->f5 |= 1;
+    sceneObjectSlots[0]->modelFlags |= 1;
     CAM->activeCamera = &CAM->camera;
     initCamera(CAM->activeCamera, 0x128, CAM->stageResources.stageHeader->depthCueNear, CAM->stageResources.stageHeader->depthCueFar, (SVECTOR *)(SYS->secondaryEffects + 4));
     CAM->cameraTranslationX = CAM->cameraTranslationY = CAM->cameraTranslationZ = 0;
@@ -354,8 +353,8 @@ int initStageScene(void)
     initMissionRuntime();
     aircraftIds = playerAircraftIds;
     pl = sceneObjectSlots[0];
-    pl->f4 = 0;
-    pl->f48 = aircraftIds.id[gameDisplayState->stageEntryId];
+    pl->modelIndex = 0;
+    pl->objectTypeId = aircraftIds.id[gameDisplayState->stageEntryId];
     initMissionHud();
     initMessageChannels();
     initStageEffects();
@@ -370,8 +369,8 @@ int initStageScene(void)
         if (~o->flags & 0x4000) {
             continue;
         }
-        n = o->f4;
-        if ((o->flags & 0x20) && (~o->f5 & 2)) {
+        n = o->modelIndex;
+        if ((o->flags & 0x20) && (~o->modelFlags & 2)) {
             if (n >= gameDisplayState->stageCountB) {
                 continue;
             }
@@ -553,15 +552,15 @@ extern u_long *drawMessageChannelTrails(u_long *, u_long *);
 
 void drawStageTrailsAndEffects(void)
 {
-    SetRotMatrix(&stageScene->f4C);
-    SetTransMatrix(&stageScene->f4C);
-    SetBackColor(stageScene->fAC,
-                 stageScene->fB0,
-                 stageScene->fB4);
-    SetColorMatrix(&stageScene->f8C);
+    SetRotMatrix(&stageScene->viewMatrix);
+    SetTransMatrix(&stageScene->viewMatrix);
+    SetBackColor(stageScene->backColor[0],
+                 stageScene->backColor[1],
+                 stageScene->backColor[2]);
+    SetColorMatrix(&stageScene->lightColorMatrix);
     stageScene->packetCursor = drawMessageChannelTrails(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
-    SetRotMatrix(&stageScene->f4C);
-    SetTransMatrix(&stageScene->f4C);
+    SetRotMatrix(&stageScene->viewMatrix);
+    SetTransMatrix(&stageScene->viewMatrix);
     stageScene->packetCursor = drawStageEffects(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
 }
 
@@ -570,7 +569,7 @@ extern u_long *drawGunShots(u_long *, u_long *);
 
 void drawStageParticles(void)
 {
-    SetRotMatrix(&stageScene->f4C);
+    SetRotMatrix(&stageScene->viewMatrix);
     SetTransMatrix(&stageIdentityMatrix);
     stageScene->packetCursor = drawGunShots(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
 }
@@ -584,7 +583,7 @@ void drawStageObjectModels(void)
     u_long *r;
 
     p = stageScene;
-    r = drawSceneObjects((s32)&p->f244, p->activeOrderingTable + 1, p->packetCursor, work);
+    r = drawSceneObjects((s32)&p->terrain, p->activeOrderingTable + 1, p->packetCursor, work);
     stageScene->packetCursor = r;
 }
 
@@ -611,10 +610,10 @@ void drawStageEnvironment(void)
         MATRIX *m;
 
         buildTerrainVisibilityGrid((VECTOR *)&cam->positionX, &rot, (RECT *)&cam->f1C, &grid);
-        m = &stageScene->f4C;
+        m = &stageScene->viewMatrix;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
-        stageScene->packetCursor = drawTerrainGrid(&stageScene->f244, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
+        stageScene->packetCursor = drawTerrainGrid(&stageScene->terrain, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
     }
     if (stageScene->flags & 8) {
         MATRIX *m;
@@ -623,16 +622,16 @@ void drawStageEnvironment(void)
         pos.vy = cam->positionY - 0xC00000;
         pos.vz = cam->positionZ;
         buildTerrainVisibilityGrid(&pos, &rot, (RECT *)&cam->f1C, &grid);
-        m = &stageScene->f4C;
+        m = &stageScene->viewMatrix;
         gte_SetRotMatrix(m);
         gte_SetTransMatrix(m);
-        stageScene->packetCursor = drawTerrainGrid(&stageScene->f244, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
+        stageScene->packetCursor = drawTerrainGrid(&stageScene->terrain, &grid, stageScene->activeOrderingTable + 1, stageScene->packetCursor);
     }
     if (stageScene->flags & 4) {
         stageScene->packetCursor = queueStripMoves(stageScene->activeOrderingTable + 1, stageScene->packetCursor);
     }
     {
-        char *h = (char *)stageScene->f244.environment;
+        char *h = (char *)stageScene->terrain.environment;
         s32 n = *(s32 *)(h + 0x74);
 
         if (n != 0) {
@@ -642,12 +641,12 @@ void drawStageEnvironment(void)
     if (~stageScene->flags & 0x200) {
         GameFrame *f = &gameFrames[gameDisplayState->displayBufferIndex];
 
-        stageScene->packetCursor = queueRangeCopies(stageScene->activeOrderingTable + 1, stageScene->packetCursor, f->draw, &stageScene->f298);
+        stageScene->packetCursor = queueRangeCopies(stageScene->activeOrderingTable + 1, stageScene->packetCursor, f->draw, &stageScene->centerX);
     }
     {
         u_long *ot = stageScene->activeOrderingTable + 0xFFF;
 
-        switch (stageScene->f244.environment->f2 & 7) {
+        switch (stageScene->terrain.environment->skyFlags & 7) {
         case 1:
             stageScene->packetCursor = drawGradientSky(ot, stageScene->packetCursor);
             break;
@@ -768,13 +767,13 @@ void renderStageFrame(StageSetup setup)
     }
     ClearOTagR(stageScene->activeOrderingTable, 0x1000);
     addPrims(gameDisplayState->f8, stageScene->activeOrderingTable + 0xFFF, stageScene->activeOrderingTable);
-    stageScene->f28C = 0;
-    stageScene->f28E = 0;
-    stageScene->f290 = 0;
-    stageScene->f292 = 0;
+    stageScene->drawOffsetX = 0;
+    stageScene->drawOffsetY = 0;
+    stageScene->centerOffsetX = 0;
+    stageScene->centerOffsetY = 0;
     setup();
     updateCameraPose(stageScene->activeCamera);
-    buildStageCameraMatrices((SVECTOR *)stageScene->activeCamera, &stageScene->f2C, &stageScene->f4C);
+    buildStageCameraMatrices((SVECTOR *)stageScene->activeCamera, &stageScene->cameraMatrix, &stageScene->viewMatrix);
     {
         GameFrame *f = &gameFrames[gameDisplayState->displayBufferIndex]; /* FAKE(var): the frame pointer is its own value */
 
@@ -785,23 +784,23 @@ void renderStageFrame(StageSetup setup)
     oy = env->ofs[1];
     w = env->clip.w;
     h = env->clip.h;
-    stageScene->f294 = stageScene->f28C + ox;
-    stageScene->f296 = stageScene->f28E + oy;
-    stageScene->f298 = stageScene->f290 + (ox + (w >> 1));
-    stageScene->f29A = stageScene->f292 + (oy + (h >> 1));
-    if (stageScene->f290 != 0) {
+    stageScene->drawX = stageScene->drawOffsetX + ox;
+    stageScene->drawY = stageScene->drawOffsetY + oy;
+    stageScene->centerX = stageScene->centerOffsetX + (ox + (w >> 1));
+    stageScene->centerY = stageScene->centerOffsetY + (oy + (h >> 1));
+    if (stageScene->centerOffsetX != 0) {
         setTile((TILE *)p);
         ((TILE *)p)->r0 = 0;
         ((TILE *)p)->g0 = 0;
         ((TILE *)p)->b0 = 0;
         ((TILE *)p)->x0 = 0;
         ((TILE *)p)->y0 = 0;
-        ((TILE *)p)->w = stageScene->f290;
+        ((TILE *)p)->w = stageScene->centerOffsetX;
         ((TILE *)p)->h = 0xF0;
         addPrim(stageScene->activeOrderingTable, p);
         p += 4;
     }
-    if (stageScene->f292 != 0) {
+    if (stageScene->centerOffsetY != 0) {
         setTile((TILE *)p);
         ((TILE *)p)->r0 = 0;
         ((TILE *)p)->g0 = 0;
@@ -809,7 +808,7 @@ void renderStageFrame(StageSetup setup)
         ((TILE *)p)->x0 = 0;
         ((TILE *)p)->y0 = 0;
         ((TILE *)p)->w = w;
-        ((TILE *)p)->h = stageScene->f292;
+        ((TILE *)p)->h = stageScene->centerOffsetY;
         addPrim(stageScene->activeOrderingTable, p);
         p += 4;
     }
@@ -824,8 +823,8 @@ void renderStageFrame(StageSetup setup)
     {
         StageScene *s = stageScene;
         u_long *q = p + 3;
-        s32 x = s->f294;
-        s32 y = s->f296;
+        s32 x = s->drawX;
+        s32 y = s->drawY;
 
         s->packetCursor = q;
         q[1] = ((y << 11) | x) | 0xE5000000;
@@ -842,7 +841,7 @@ void renderStageFrame(StageSetup setup)
         StageScene *s = stageScene;
         u_long *q = s->packetCursor;
 
-        q[1] = ((s->f29A << 11) | s->f298) | 0xE5000000;
+        q[1] = ((s->centerY << 11) | s->centerX) | 0xE5000000;
         q[2] = 0;
         ADD_MODE(s->activeOrderingTable + 0xFFF, q);
         q += 3;
@@ -1226,7 +1225,7 @@ u_long *drawPauseMenu(u32 a0, u_long *a1)
 {
     RECT frame = pauseFrame[0];
     RECT box = pauseHighlight[0];
-    s16 *sel = &CAM->pauseRow;
+    s16 *sel = &CAM->menuRows.pauseRow;
 
     if (*sel == 0) {
         a1 = emitPauseSprite(box.x + 6, box.y + 5 + pauseRows[0], a0, a1, &pauseSprites[1], 0x60);
@@ -1285,24 +1284,24 @@ u_long *drawPauseMenu(u32 a0, u_long *a1)
 
 void updateMissionConfirmInput(void *arg0, void *arg1)
 {
-    Unk800BCE54_244_0 *p;
+    StageMenuRows *p;
 
     stageScene->flags |= 0x40;
-    p = (Unk800BCE54_244_0 *)((char *)stageScene + 0x29C);
+    p = &stageScene->menuRows;
     if (gameDisplayState->input.pressedOrRepeat & 1) {
-        p->f2--;
+        p->confirmRow--;
     }
     if (gameDisplayState->input.pressedOrRepeat & 2) {
-        p->f2++;
+        p->confirmRow++;
     }
-    if (p->f2 < 0) {
-        p->f2 = 1;
+    if (p->confirmRow < 0) {
+        p->confirmRow = 1;
     }
-    if (p->f2 >= 2) {
-        p->f2 = 0;
+    if (p->confirmRow >= 2) {
+        p->confirmRow = 0;
     }
     if (gameDisplayState->input.pressed & 0x10) {
-        switch (p->f2) {
+        switch (p->confirmRow) {
         case 0:
             stageScene->flags |= 0x40000000;
             break;
@@ -1337,23 +1336,23 @@ u_long *drawMissionConfirmPrompt(int a0, u_long *a1)
 {
     RECT frame = confirmFrame[0];
     RECT box = confirmHighlight[0];
-    s16 *sel = &CAM->pauseRow;
+    StageMenuRows *sel = &CAM->menuRows;
 
-    if (sel[1] == 0) {
+    if (sel->confirmRow == 0) {
         a1 = emitPauseSprite(box.x + 0x3A, box.y + 5 + confirmRows[0], a0, a1, &pauseSprites[12], 0x60);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x35);
     } else {
         a1 = emitPauseSprite(box.x + 0x3A, box.y + 5 + confirmRows[0], a0, a1, &pauseSprites[12], 0x40);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x55);
     }
-    if (sel[1] == 1) {
+    if (sel->confirmRow == 1) {
         a1 = emitPauseSprite(box.x + 0x40, box.y + 5 + confirmRows[1], a0, a1, &pauseSprites[13], 0x60);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x35);
     } else {
         a1 = emitPauseSprite(box.x + 0x40, box.y + 5 + confirmRows[1], a0, a1, &pauseSprites[13], 0x40);
         a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x55);
     }
-    box.y += confirmRows[sel[1]];
+    box.y += confirmRows[sel->confirmRow];
     a1 = emitPausePanel(a0, a1, &box, 1);
     a1 = (u_long *)emitPauseDrawMode((u32 *)a0, (u32 *)a1, 0x55);
     a1 = emitPausePanel(a0, a1, &frame, 2);
@@ -2693,14 +2692,14 @@ void applyPrimaryObjectMotion(void)
             emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -missionParameters->altitudeOffset);
         }
     }
-    if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && missionPhaseState->f3C >= 3) {
+    if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && missionPhaseState->type2DEventCount >= 3) {
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
 
             if (~q->flags & 0xC000) {
                 continue;
             }
-            if (q->f48 == 0x2D && (objectSlotFlags[i] & 0x200000)) {
+            if (q->objectTypeId == 0x2D && (objectSlotFlags[i] & 0x200000)) {
                 emitTimedVelocityEffect(&q->position, &q->velocity, stageScene->sceneTicks + i, 3);
                 break;
             }
@@ -2712,21 +2711,21 @@ void applyPrimaryObjectMotion(void)
             if (~o->flags & 0xC000) {
                 continue;
             }
-            if (o->f48 == 0x1A) {
+            if (o->objectTypeId == 0x1A) {
                 if (((m == 0x21 || m == 0x30 || m == 0x35) && o->hitPoints <= 200 && o->hitPoints > 0) || (m == 0x26 && stageScene->sceneArgument == 1)) {
                     emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->sceneTicks + i, 2);
-                    o->f5 &= ~8;
+                    o->modelFlags &= ~8;
                 } else if (~missionPhaseState->eventFlags & 2) {
-                    if (!(m == 0x26 && stageScene->sceneArgument > 0) && !(m == 0x30 && stageScene->sceneArgument >= 2) && (o->f5 & 8)) {
+                    if (!(m == 0x26 && stageScene->sceneArgument > 0) && !(m == 0x30 && stageScene->sceneArgument >= 2) && (o->modelFlags & 8)) {
                         recordAndEmitPresetTrailParticle(&o->position, &o->velocity, 2);
-                        o->f5 &= ~8;
+                        o->modelFlags &= ~8;
                     }
                 }
             }
-            if (o->f48 == 0x1B) {
+            if (o->objectTypeId == 0x1B) {
                 if ((m == 0x21 || m == 0x2E || m == 0x35) && o->hitPoints <= 200 && o->hitPoints > 0) {
                     emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->sceneTicks + i, 2);
-                    o->f5 &= ~8;
+                    o->modelFlags &= ~8;
                 }
             }
         }
@@ -2737,9 +2736,9 @@ void applyPrimaryObjectMotion(void)
             if (~o->flags & 0xC000) {
                 continue;
             }
-            if (o->f48 == 0x19 && (o->f5 & 8)) {
+            if (o->objectTypeId == 0x19 && (o->modelFlags & 8)) {
                 recordAndEmitPresetTrailParticle(&o->position, &o->velocity, 3);
-                o->f5 &= ~8;
+                o->modelFlags &= ~8;
             }
         }
     }
@@ -2755,7 +2754,7 @@ void applyPrimaryObjectMotion(void)
             if (~flags & 1) {
                 continue;
             }
-            if (q->f48 == 0x27 && (flags & 0x200000)) {
+            if (q->objectTypeId == 0x27 && (flags & 0x200000)) {
                 recordAndEmitReverseTrailParticle(&q->position, &q->velocity);
             }
         }
@@ -2786,7 +2785,7 @@ void initPrimarySceneObjects(void)
 
     initPrimaryObjectSlots();
     p = *sceneObjectSlots;
-    p->f4 = 0;
+    p->modelIndex = 0;
     q = sceneObjectSlots;
     p->flags = 0x1C240;
     p->position.vx = 0;

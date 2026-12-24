@@ -69,15 +69,15 @@ int main(void) {
         int c = values[(k+6)%10], d = values[(k+8)%10];
         camera.mode = flags;
         context.frameCounter = tick;
-        stage.f28C = a;
-        stage.f28E = b;
-        stage.f290 = c;
-        stage.f292 = d;
+        stage.drawOffsetX = a;
+        stage.drawOffsetY = b;
+        stage.centerOffsetX = c;
+        stage.centerOffsetY = d;
         addCameraShake(mode);
-        assert(stage.f28C == expected(a, 0, tick, mode, flags & 3));
-        assert(stage.f28E == expected(b, 1, tick, mode, flags & 3));
-        assert(stage.f290 == expected(c, 0, tick, mode, flags & 3));
-        assert(stage.f292 == expected(d, 1, tick, mode, flags & 3));
+        assert(stage.drawOffsetX == expected(a, 0, tick, mode, flags & 3));
+        assert(stage.drawOffsetY == expected(b, 1, tick, mode, flags & 3));
+        assert(stage.centerOffsetX == expected(c, 0, tick, mode, flags & 3));
+        assert(stage.centerOffsetY == expected(d, 1, tick, mode, flags & 3));
         assert(camera.mode == flags && context.frameCounter == tick);
     }
 }

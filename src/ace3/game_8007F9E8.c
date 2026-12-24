@@ -2986,12 +2986,12 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     if ((g->activeCamera->mode & 0x870) || (gameDisplayState->flags & 0x20000000)) {
         stageEffects->effectFlags |= 1;
     }
-    v = *(s16 *)((char *)stageScene->f244.environment + 0x6C);
+    v = *(s16 *)((char *)stageScene->terrain.environment + 0x6C);
     if (v != 0) {
         s32 *e = &stageEffects->effectFlags;
 
         drawStageFlare((struct Unk8008BA8C_e *)e, v, -missionParameters->altitudeOffset);
-        v = *(s32 *)((char *)stageScene->f244.environment + 0x70);
+        v = *(s32 *)((char *)stageScene->terrain.environment + 0x70);
         if (v != 0) {
             if (gameDisplayState->stageEntryId == 0x19 && stageScene->activeCamera->mode == 2) {
                 *e |= 4;
@@ -3000,10 +3000,10 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
             }
         }
     }
-    if (*(u8 *)((char *)stageScene->f244.environment + 0x6E) != 0) {
+    if (*(u8 *)((char *)stageScene->terrain.environment + 0x6E) != 0) {
         drawLayeredStageQuads();
     }
-    v = *(u8 *)((char *)stageScene->f244.environment + 0x6F);
+    v = *(u8 *)((char *)stageScene->terrain.environment + 0x6F);
     if (v > 0) {
         if (v < 6) {
             stageEffectDrawers[v - 1]();
@@ -3163,7 +3163,7 @@ void drawActivePointEffects(Unk800854B8 *a0)
     work->loadedRotationIndex = -1;
     work->orderingTable = sp->orderingTable;
     work->packetCursor = sp->packetCursor;
-    a = *(s32 *)((char *)stageScene->f268 + 0x10);
+    a = *(s32 *)((char *)stageScene->effectSettings + 0x10);
     work->colorCommand = ((u32)(a << 8) >> 8) | 0x2E000000;
     for (; j < 2; j++) {
         mask = work->projectedMasks[j];
@@ -5846,7 +5846,7 @@ void initStageFlareGeometry(void *arg0)
     int k;
     s32 v;
 
-    v = *(s32 *)((char *)stageScene->f244.environment + 0x3C);
+    v = *(s32 *)((char *)stageScene->terrain.environment + 0x3C);
     sv->vz = 0;
     *(s32 *)sv = v;
     RotMatrixYXZ((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
@@ -6043,8 +6043,8 @@ void drawMirroredFlareFan(Unk8008B310 *a0, s32 a1)
     first = sp->packetCursor;
     addPrims_l(ot, first, p, tmp);
     sp->packetCursor = p + 2;
-    gte_SetRotMatrix(&stageScene->f4C);
-    gte_SetTransMatrix(&stageScene->f4C);
+    gte_SetRotMatrix(&stageScene->viewMatrix);
+    gte_SetTransMatrix(&stageScene->viewMatrix);
 }
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_8007F9E8", func_8008B7AC);
@@ -6209,8 +6209,8 @@ void drawStageFlare(Unk8008BA8C_e *e, s32 mode, s32 depth)
                 }
                 p += 10;
             }
-            gte_SetRotMatrix(&stageScene->f4C);
-            gte_SetTransMatrix(&stageScene->f4C);
+            gte_SetRotMatrix(&stageScene->viewMatrix);
+            gte_SetTransMatrix(&stageScene->viewMatrix);
         }
         last = p - 10;
         ot = sp->orderingTable;
@@ -6695,7 +6695,7 @@ void drawMaskedPartFan(void *work)
     u_long *ot;
 
     flags = stageEffects->effectFlags;
-    col = *(s32 *)((char *)stageScene->f244.environment + 0x70);
+    col = *(s32 *)((char *)stageScene->terrain.environment + 0x70);
     if (!(flags & 4) || col == 0)
         return;
     w = (Unk8008C9D4_10 *)&a0->savedTransform;
@@ -7248,7 +7248,7 @@ void drawLayeredStageQuads(void)
     p = sp->packetCursor;
     y = sp->cameraY >> 12;
     ny = -y;
-    cz = (s32)stageScene->f268 + 8;
+    cz = (s32)stageScene->effectSettings + 8;
     do {
         s32 k;
         Unk8008D9F4_1C *q;
@@ -7595,7 +7595,7 @@ void drawCameraMotionStreaks(void)
         gte_mfc2_n(col, 22);
         gte_ldrgbdir(col);
     }
-    gte_SetRotMatrix(&stageScene->f2C);
+    gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
     p = sp->packetCursor;
@@ -7611,7 +7611,7 @@ void drawCameraMotionStreaks(void)
     y -= t;
     gte_mfc2_n(t, 27);
     z -= t;
-    gte_SetRotMatrix(&stageScene->f4C);
+    gte_SetRotMatrix(&stageScene->viewMatrix);
     gte_ctc2(0x1000, 7);
     d = (d - 0x800) >> 8;
     if (d < 0)
@@ -7737,7 +7737,7 @@ void drawTintedStageStreaks(void)
     work = (Unk8008E4F8_1C *)0x1F80001C;
     sp = (Unk8008E4F8_sp *)0x1F800000;
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&stageScene->f2C);
+    gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     x = -sp->cameraX >> 10;
@@ -7878,7 +7878,7 @@ void drawTintedStageStreaks(void)
     gte_ctc2z(7);
 }
 
-/* How drawFallingStageStreaks reads stageScene->f268. */
+/* How drawFallingStageStreaks reads stageScene->effectSettings. */
 typedef struct {
     char pad0[0xC];
     s32 packedHeightFade;
@@ -7898,7 +7898,7 @@ void drawFallingStageStreaks(void)
     u_long *first;
     u_long *ot;
     s32 *src;
-    int x; /* FAKE(var): x, y and z first hold the fade inputs (f268's fC, f1C and the height sum); apart, the saved registers s2-s4 rotate */
+    int x; /* FAKE(var): x, y and z first hold the fade inputs (effectSettings's fC, f1C and the height sum); apart, the saved registers s2-s4 rotate */
     int y;
     int z;
     int n;
@@ -7911,7 +7911,7 @@ void drawFallingStageStreaks(void)
 
     work = (Unk8008E4F8_1C *)0x1F80001C;
     sp = (Unk8008E4F8_sp *)0x1F800000;
-    s = (Unk8008EB58_268 *)stageScene->f268;
+    s = (Unk8008EB58_268 *)stageScene->effectSettings;
     x = s->packedHeightFade;
     n = ((u8 *)&s->packedCountAndFade)[1];
     y = s->packedCountAndFade;
@@ -7949,7 +7949,7 @@ void drawFallingStageStreaks(void)
         gte_ldrgbdir(x);
     }
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&stageScene->f2C);
+    gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     work->streakPacketCount = n;
@@ -8065,7 +8065,7 @@ typedef struct {
     DVECTOR screenCenter;
 } Unk8008F1B8_1C;
 
-/* How drawFallingStageQuads reads stageScene->f268. */
+/* How drawFallingStageQuads reads stageScene->effectSettings. */
 typedef struct {
     char pad0[8];
     s16 fadeReferenceHeight;
@@ -8095,7 +8095,7 @@ void drawFallingStageQuads(void)
 
     work = (Unk8008F1B8_1C *)0x1F80001C;
     sp = (Unk8008F1B8_sp *)0x1F800000;
-    s = (Unk8008F1B8_268 *)stageScene->f268;
+    s = (Unk8008F1B8_268 *)stageScene->effectSettings;
     n = ((u8 *)&s->packedCountAndFade)[1];
     x = s->packedCountAndFade;
     if (n == 0)
@@ -8126,7 +8126,7 @@ void drawFallingStageQuads(void)
     gte_ldgfc(0x100);
     gte_ldbfc(0x100);
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&stageScene->f2C);
+    gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x3800, 1);
     gte_rtv0();
@@ -8248,7 +8248,7 @@ void drawHorizontalStageQuads(void)
     gte_ldgfc(0x30);
     gte_ldbfc(0x30);
     gte_ReadRotMatrix(work);
-    gte_SetRotMatrix(&stageScene->f2C);
+    gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x2400, 1);
     src = (s32 *)stageEffects;
@@ -8257,7 +8257,7 @@ void drawHorizontalStageQuads(void)
     x = (s32)(0u - sp->cameraX) >> 12;
     z = (s32)(0u - sp->cameraZ) >> 12;
     y = (s32)(0u - sp->cameraY) >> 12;
-    n = stageScene->f268->horizontalQuadAndSkyPointCount;
+    n = stageScene->effectSettings->horizontalQuadAndSkyPointCount;
     if (n <= 0)
         n = 1;
     gte_mfc2_n(tx, 25);

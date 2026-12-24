@@ -21,8 +21,6 @@ _Static_assert(__builtin_offsetof(RecordPage, entries) == 6, "record indices");
 _Static_assert(__builtin_offsetof(RecordPage, count) == 0x42, "record count");
 #endif
 
-typedef struct { char pad[0xC]; short f; } Unk80112DDC;
-
 typedef struct {
     char pad_[0x10];
     int frameCounter;
@@ -110,8 +108,6 @@ typedef struct {
     short viewerBank;
     short menuStep;
 } Unk80112DC4_84;
-
-typedef struct { char pad[0xE0]; int fE0; } Unk80112DDC_E0;
 
 typedef struct {
     short f0;
@@ -536,12 +532,9 @@ typedef struct {
     short f124;
     char pad126[2];
     int pictureComplete;
-    int f12C;
-    int f130;
-    int f134;
-    int f138;
-    int f13C;
-    int f140;
+    int pictureStreamId;
+    /* Samples 0x5D through 0x61 in order. Ground loading reuses slot 0 for its cue. */
+    int menuVoiceIndices[5];
     int f144;
     int f148;
     char pad14C[0x160 - 0x14C];
@@ -588,8 +581,10 @@ _Static_assert(__builtin_offsetof(Ovl2Gs, paletteRect) == 0xD8, "palette upload"
 _Static_assert(__builtin_offsetof(Ovl2Gs, activeOrderingTable) == 8 &&
                __builtin_offsetof(Ovl2Gs, packetCursor) == 0x274, "packet state");
 _Static_assert(__builtin_offsetof(Ovl2Gs, f1CC) == 0x1CC &&
-               __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0 &&
-               __builtin_offsetof(Ovl2Gs, f130) == 0x130, "stream counters");
+               __builtin_offsetof(Ovl2Gs, f1D0) == 0x1D0, "stream counters");
+_Static_assert(__builtin_offsetof(Ovl2Gs, pictureStreamId) == 0x12C &&
+               __builtin_offsetof(Ovl2Gs, menuVoiceIndices) == 0x130 &&
+               sizeof(((Ovl2Gs *)0)->menuVoiceIndices) == 0x14, "menu audio state");
 _Static_assert(sizeof(Ovl2Gs) == 0x284, "graphics state allocation");
 _Static_assert(__builtin_offsetof(Ovl2Gs, pictureMovieState) == 0x114, "picture movie state");
 _Static_assert(__builtin_offsetof(Ovl2Ctx, assetReadPending) == 0x44, "asset read");
@@ -643,9 +638,22 @@ typedef struct {
 /* Page-specific bytes indexed by the draw commands. */
 typedef struct {
     u8 f0, f1, f2, f3, f4, f5;
-    char pad6[0x32 - 6];
-    u8 f32, f33, f34;
-    u8 f35[4];
+    char pad6[0x2F - 6];
+    u8 recordPageVisible, f30, recordPageArrows;
+    union {
+        struct {
+            u8 isPictureList;
+            u8 pageArrow; /* 1 for previous, 2 for next */
+            u8 selectedRow;
+            u8 rowStatus[4];
+        } list;
+        struct {
+            u8 lastRank, difficulty, movement, selectedSaveSlot;
+        } results;
+        struct {
+            u8 f32, pageArrow, difficulty;
+        } recordDifficulty;
+    } view;
     u8 listRowKinds[4];
     u8 pad3D[3];
 } MenuDrawSelection;
@@ -692,12 +700,11 @@ typedef struct {
     u8 f0, optionsDone;
     char pad2[6];
     void *packetCursor;
-    short controlPage;
-    char padE[2];
+    short controlPage, controlRow;
     int bindingEditorActive;
     char pad14[0xB8 - 0x14];
-    Ovl2GLine3 *lines[4];
-    u8 *order[4];
+    Ovl2GLine3 *buttonLines[4];
+    u8 *buttonRowOrder[4];
     char padD8[0xE4 - 0xD8];
     int pageReloadPending;
     char padE8[4];
@@ -726,8 +733,14 @@ _Static_assert(__builtin_offsetof(Ovl2Dd, options) == 0x13A, "options input");
 _Static_assert(__builtin_offsetof(Ovl2Dd, optionMenuStep) == 0x140, "mode tail");
 #endif
 
-/* The scratch record drawScriptCursor points to: a rectangle or point pair as halfwords (w0/w4 are its two words). */
-typedef struct { short f0, f2, f4, f6; } Ovl2Cur;
+/* The draw command determines how to interpret the second pair. */
+typedef union {
+    RECT rect;
+    struct { short x0, y0, x1, y1; } line;
+} Ovl2Cur;
+
+/* The transforms pack the three phase bounds into two local words. */
+typedef struct { short firstPhaseStart, firstPhaseEnd, secondPhaseEnd, pad6; } MenuDrawPhases;
 typedef struct { int w0, w4; } Ovl2CurW;
 
 /* Source of a gated LINE_F2 or TILE: two points (or position and size), a colour and the abe flag, a gate index at 0xC and its value at 0xE. */

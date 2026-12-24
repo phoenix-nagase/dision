@@ -387,7 +387,7 @@ s32 shouldUseAlternateWeapon(void)
 
     if (i == 0xFF)
         return 0;
-    if (sceneObjectSlots[i]->f48 == 0x51)
+    if (sceneObjectSlots[i]->objectTypeId == 0x51)
         return 0;
     if (objectSlotFlags[i] & 0x400)
         return 0;
@@ -721,7 +721,7 @@ s32 projectTargetMarkers(void)
     TargetMarkerSlot *w;
     u8 *script;
 
-    SetRotMatrix(&stageScene->f4C);
+    SetRotMatrix(&stageScene->viewMatrix);
     m.t[0] = m.t[1] = m.t[2] = 0;
     SetTransMatrix(&m);
     for (i = 2; i < 0x40; i++) {
@@ -1723,7 +1723,7 @@ s32 drawSpecialRadarPoint(RadarPoint *pose)
     v.vy = (pose->y - stageScene->activeCamera->positionY) >> 12;
     v.vz = (pose->z - stageScene->activeCamera->positionZ) >> 12;
     m.t[0] = m.t[1] = m.t[2] = 0;
-    SetRotMatrix(&stageScene->f4C);
+    SetRotMatrix(&stageScene->viewMatrix);
     SetTransMatrix(&m);
     RotTransPers(&v, (int *)&xy, &p, &flag);
     if (flag < 0)
@@ -3648,12 +3648,12 @@ void drawChasePathAndOffsets(Unk80063E4C *arg0)
         v.vx += rsin(view->pose.rotation.vy) >> 8;
         v.vz += rcos(view->pose.rotation.vy) >> 8;
     }
-    ApplyMatrixLV(&stageScene->f4C, &v, &out);
+    ApplyMatrixLV(&stageScene->viewMatrix, &v, &out);
     m.t[0] = out.vx;
     m.t[1] = out.vy;
     m.t[2] = out.vz;
     buildYxzRotationQ12(&view->pose.rotation, &m);
-    SetMulMatrix(&stageScene->f4C, &m);
+    SetMulMatrix(&stageScene->viewMatrix, &m);
     SetTransMatrix(&m);
     for (i = 0; i < 0x10; i++) {
         for (j = 0; j < 3; j++) {
@@ -4439,18 +4439,18 @@ void applyPendingObjectTurn(s32 arg0)
 
     if (q != 0 && q->playerDistance < 0x4000) {
         if (p->pendingTurn.vx >= 0x800)
-            e->f5 |= 8;
+            e->modelFlags |= 8;
         {
             s32 w = p->pendingTurn.vz;
             if (w < 0)
                 w = -w;
             if (w >= 0x1000)
-                e->f5 |= 8;
+                e->modelFlags |= 8;
         }
         if (p->pendingTurn.vx == 0 && p->pendingTurn.vz == 0)
-            e->f5 &= ~8;
+            e->modelFlags &= ~8;
     } else {
-        e->f5 &= ~8;
+        e->modelFlags &= ~8;
     }
     v = updateObjectPitchRate(arg0, p->pendingTurn.vx);
     if (v != 0) {
