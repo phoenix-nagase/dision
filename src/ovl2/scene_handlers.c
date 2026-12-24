@@ -3,8 +3,8 @@
 
 /* The resident scene descriptor at 0x800B0164 selects this table
    while overlay 2 occupies the shared slot. */
-extern int func_800F60F0(void);
-extern int func_800F6848(void);
+extern int initOverlay2Scene(void);
+extern int runDebriefFrame(void);
 extern int func_800FBC48(void);
 extern int func_800FBD74(void);
 extern int func_800FBF70(void);
@@ -14,7 +14,7 @@ extern int stepMenuSceneEntry(void);
 extern int runMenuSceneFrame(void);
 
 int (*overlay2SceneHandlers[9])(void) = {
-    func_800F60F0, func_800F6848, func_800FBC48,
+    initOverlay2Scene, runDebriefFrame, func_800FBC48,
     func_800FBD74, func_800FBF70, func_800FD634,
     func_800FD698, stepMenuSceneEntry, runMenuSceneFrame,
 };

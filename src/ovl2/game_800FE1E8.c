@@ -51,16 +51,16 @@ void updateRecordDiscPrompt(void)
         setActiveDrawSlotMask(0, 0xA000003);
     switch (r) {
     case 1:
-        *(char *)(D_80112DC0[0x17] + 0x3D) = 4;
+        *(char *)(menuGridState[0x17] + 0x3D) = 4;
         return;
     case 2:
-        *(char *)(D_80112DC0[0x17] + 0x3D) = 0;
+        *(char *)(menuGridState[0x17] + 0x3D) = 0;
         goto chk; /* FAKE(goto): lays the shared tail between cases 5 and 6, as retail does */
     case 3:
-        *(char *)(D_80112DC0[0x17] + 0x3D) = 1;
+        *(char *)(menuGridState[0x17] + 0x3D) = 1;
         goto chk;
     case 4:
-        *(char *)(D_80112DC0[0x17] + 0x3D) = 2;
+        *(char *)(menuGridState[0x17] + 0x3D) = 2;
         if ((*(int *)(D_800BCE60 + 0x12C) & 0x20) && !(*(int *)(D_800BCE60 + 0x128) & 0x5F) && s1 != 4 && s1 != -1) {
             if (tryCdStandby() != 0)
                 D_80112E1C[1] = 2;
@@ -68,7 +68,7 @@ void updateRecordDiscPrompt(void)
         }
         return;
     case 5:
-        *(char *)(D_80112DC0[0x17] + 0x3D) = 3;
+        *(char *)(menuGridState[0x17] + 0x3D) = 3;
         goto chk;
     case 6:
         goto c6;
@@ -83,7 +83,7 @@ chk:
     }
     return;
 c6:
-    *(char *)(D_80112DC0[0x17] + 0x3D) = 5;
+    *(char *)(menuGridState[0x17] + 0x3D) = 5;
 }
 
 #define RECORD_PAGE ((RecordPage *)D_80112E1C)
@@ -116,7 +116,7 @@ void initRecordPage(void)
 
 int advanceRecordViewerStep(void)
 {
-    unsigned short *p = (unsigned short *)((char *)D_80112DC4 + 0x86);
+    unsigned short *p = (unsigned short *)((char *)menuGraphics + 0x86);
     int v = *p + 1;
     *p = v;
     return v;
@@ -138,7 +138,7 @@ void updateRecordViewer(void)
     switch (p->result) {
     case 1:
         r = (Unk800BCE60 *)D_800BCE60;
-        q = (Ovl2Gs *)D_80112DC4;
+        q = (Ovl2Gs *)menuGraphics;
         q->f84 = 2;
         q->f86 = 0;
         r->f38C = p->entries[p->row + (p->page << 2)];
@@ -269,7 +269,7 @@ int getStageEntryId(int a0, unsigned int a1)
         short *p;
         if (a1 >= 0x40)
             a1 = 0;
-        p = (short *)D_80112DC4;
+        p = (short *)menuGraphics;
         p += a1;
         return p[0xF0];
     }
@@ -313,7 +313,7 @@ int countStageOptions(int a0, unsigned int a1, int a2)
         return v;
     if (*(int *)(D_800BCE60 + 0x96C) & 0x10) {
         v++;
-        if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37 && (*(int *)((char *)D_80112DC4 + 0x26C) & 8))
+        if (a0 != 0x20 && a0 != 0x2F && a0 != 0x35 && a0 != 0x37 && (*(int *)((char *)menuGraphics + 0x26C) & 8))
             v++;
     } else if (a0 == 0xE || a0 == 0x1C || a0 == 0x1D || a0 == 0x2B || a0 == 0x2C) {
         v++;
@@ -589,19 +589,19 @@ void setMenuTrailState(int a0)
     switch (a0) {
     case 1:
         playGameSample(0x62);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x130), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x134), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x138), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x13C), 0x64, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x140), 0x64, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x130), 0x64, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x134), 0x64, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x138), 0x64, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x13C), 0x64, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x140), 0x64, 0x78);
         break;
     case 3:
         playGameSample(0x63);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x130), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x134), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x138), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x13C), 0, 0x78);
-        setGameVoiceLevelTarget(*(int *)((char *)D_80112DC4 + 0x140), 0, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x130), 0, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x134), 0, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x138), 0, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x13C), 0, 0x78);
+        setGameVoiceLevelTarget(*(int *)((char *)menuGraphics + 0x140), 0, 0x78);
         break;
     }
 }
@@ -617,11 +617,11 @@ void retractMenuTrailAndStopVoices(void)
     *(int *)(D_80112DA8 + 0x14) = 3;
     *(int *)(D_80112DA8 + 0x20) = 0;
     playGameSample(0x63);
-    requestGameVoiceKeyOff(D_80112DC4[0x4C]);
-    requestGameVoiceKeyOff(D_80112DC4[0x4D]);
-    requestGameVoiceKeyOff(D_80112DC4[0x4E]);
-    requestGameVoiceKeyOff(D_80112DC4[0x4F]);
-    requestGameVoiceKeyOff(D_80112DC4[0x50]);
+    requestGameVoiceKeyOff(menuGraphics[0x4C]);
+    requestGameVoiceKeyOff(menuGraphics[0x4D]);
+    requestGameVoiceKeyOff(menuGraphics[0x4E]);
+    requestGameVoiceKeyOff(menuGraphics[0x4F]);
+    requestGameVoiceKeyOff(menuGraphics[0x50]);
 }
 
 const RECT paletteSampleRect = {0x3F0, 0xD1, 16, 1};
@@ -1194,11 +1194,11 @@ int func_8010084C(char *a0, int a1, int a2)
         if (*(int *)(a0 + 0x20) / 8 >= 0xC) {
             *(int *)(a0 + 0x20) = 0;
             *(int *)(a0 + 0x14) = 2;
-            *(int *)((char *)D_80112DC4 + 0x130) = playGameSample(0x5D);
-            *(int *)((char *)D_80112DC4 + 0x134) = playGameSample(0x5E);
-            *(int *)((char *)D_80112DC4 + 0x138) = playGameSample(0x5F);
-            *(int *)((char *)D_80112DC4 + 0x13C) = playGameSample(0x60);
-            *(int *)((char *)D_80112DC4 + 0x140) = playGameSample(0x61);
+            *(int *)((char *)menuGraphics + 0x130) = playGameSample(0x5D);
+            *(int *)((char *)menuGraphics + 0x134) = playGameSample(0x5E);
+            *(int *)((char *)menuGraphics + 0x138) = playGameSample(0x5F);
+            *(int *)((char *)menuGraphics + 0x13C) = playGameSample(0x60);
+            *(int *)((char *)menuGraphics + 0x140) = playGameSample(0x61);
         }
     } else if (*(int *)(a0 + 0x14) == 3 && *(int *)(a0 + 0x20) / 8 >= 0xC) {
         *(int *)(a0 + 0x20) = 0;
@@ -1751,16 +1751,16 @@ void updateGroundViewCamera(void)
     int dx, dy, dz;
     int n, x, bx, by;
 
-    SetGeomOffset(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
-    if (MAP_VIEW->f9D4 == 0 && D_80112DC4[0x14] >= 0x52) {
-        if (D_80112DC4[0x14] < 0x72) {
-            MAP_VIEW->v18.vx = 0x400 - (D_80112DC4[0x14] - 0x52) * 16;
-            MAP_VIEW->v18.vy = D_80112DC4[0x14] * 8 + 0x570;
+    SetGeomOffset(*(short *)(menuGraphics[0x5B] + 0x40) + 0x9A, *(short *)(menuGraphics[0x5B] + 0x42) + 0x9A);
+    if (MAP_VIEW->f9D4 == 0 && menuGraphics[0x14] >= 0x52) {
+        if (menuGraphics[0x14] < 0x72) {
+            MAP_VIEW->v18.vx = 0x400 - (menuGraphics[0x14] - 0x52) * 16;
+            MAP_VIEW->v18.vy = menuGraphics[0x14] * 8 + 0x570;
             MAP_VIEW->v18.vz = 0;
-            MAP_VIEW->f70 = 0x8000 - (D_80112DC4[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
-            x = MAP_VIEW->f20 / 256 * (n = 0x72 - D_80112DC4[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
-            by = *(short *)(D_80112DC4[0x5B] + 0x42);
-            bx = *(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A;
+            MAP_VIEW->f70 = 0x8000 - (menuGraphics[0x14] - 0x52) * (0x8000 - 0x125C) / 32;
+            x = MAP_VIEW->f20 / 256 * (n = 0x72 - menuGraphics[0x14]) / 32; /* FAKE(expr): n is taken after the division by 256 */
+            by = *(short *)(menuGraphics[0x5B] + 0x42);
+            bx = *(short *)(menuGraphics[0x5B] + 0x40) + 0x9A;
             x += bx;
             by += 0x9A;
             SetGeomOffset(x, by - (MAP_VIEW->f28 / 256 * n / 32) * 2);
@@ -1773,7 +1773,7 @@ void updateGroundViewCamera(void)
         MAP_VIEW->v18.vy = 0x900;
         MAP_VIEW->v18.vz = 0;
         MAP_VIEW->f70 = 0x125C;
-        SetGeomOffset(*(short *)(D_80112DC4[0x5B] + 0x40) + 0x9A, *(short *)(D_80112DC4[0x5B] + 0x42) + 0x9A);
+        SetGeomOffset(*(short *)(menuGraphics[0x5B] + 0x40) + 0x9A, *(short *)(menuGraphics[0x5B] + 0x42) + 0x9A);
     }
     sv.vx = 0;
     sv.vy = 0;
@@ -1852,7 +1852,7 @@ void placeGroundMarker(int arg)
     e->angles.vz = 0;
 
     for (i = 0; i < 2; i++) {
-        b = ((Unk80112DC4_84 *)D_80112DC4)->f38[i];
+        b = ((Unk80112DC4_84 *)menuGraphics)->f38[i];
         o = MAP_VIEW->groundCommand->slot * 0x28;
         *(short *)(b + o + 0xB9A) = 0x303F;
         *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
@@ -2036,7 +2036,7 @@ void drawGroundMarkers(void)
     GroundMarker *m;
     int i;
 
-    buf = (MarkerPackets *)D_80112DC4[0x10];
+    buf = (MarkerPackets *)menuGraphics[0x10];
     for (i = 0; i < 32; i++) {
         Unk80112DAC *g = (Unk80112DAC *)D_80112DAC;
 
@@ -2107,7 +2107,7 @@ void drawGroundMarkers(void)
         m->sx = (sxy[0].vx + sxy[3].vx) / 2;
         m->sy = (sxy[0].vy + sxy[3].vy) / 2;
         setXY4(&buf->marks[i], sxy[0].vx, sxy[0].vy, sxy[1].vx, sxy[1].vy, sxy[2].vx, sxy[2].vy, sxy[3].vx, sxy[3].vy);
-        addPrim(D_80112DC4[5], &buf->marks[i]);
+        addPrim(menuGraphics[5], &buf->marks[i]);
     }
 }
 
@@ -2140,7 +2140,7 @@ void drawGroundSelectionSprites(void)
     sa = (SPRT *)(D_80112DAC + (MAP_FRAME * 0x28 + 0x8D4));
     m = (DR_MODE *)(D_80112DAC + (MAP_FRAME * 0x24 + 0x924));
     sb = (SPRT *)(D_80112DAC + (MAP_FRAME * 0x28 + 0x96C));
-    ot = (u_long *)(D_80112DC4[2] + 4);
+    ot = (u_long *)(menuGraphics[2] + 4);
     addPrim(ot, m);
     m++;
     box.r = 0x80;
@@ -2231,7 +2231,7 @@ void drawGroundSelectionSprites(void)
     addPrim(ot, m);
 }
 
-extern unsigned char *D_80112DC8;
+extern unsigned char *groundShadeMap;
 
 int getGroundCornerShade(int cx, int cy, short corner)
 {
@@ -2248,7 +2248,7 @@ int getGroundCornerShade(int cx, int cy, short corner)
         y++;
     }
     index = (x + 0x80 + (y + 0x80) * 258) / 2;
-    return ((D_80112DC8[index] >> ((x & 1) << 2)) & 0xF) << 7;
+    return ((groundShadeMap[index] >> ((x & 1) << 2)) & 0xF) << 7;
 }
 
 /* A quad with its map cell, the two split fractions and per-corner shade levels. */
@@ -2325,10 +2325,10 @@ const short D_800CD774[4] = { 0x54, 0, 0x96, 0x100 };
 /* Shade level (0 to 0x780) of map cell (cx, cy): the map is 258 cells wide
    with its origin at (0x80, 0x80), one nibble per cell. */
 #define SHADE(cx, cy) \
-    (((D_80112DC8[((cx) + 0x80 + ((cy) + 0x80) * 258) / 2] >> (((cx) & 1) * 4)) & 0xF) << 7)
-#define OT ((u_long *)D_80112DC4[5])
-#define TIME D_80112DC4[0x14]
-#define BASE (*(u16 *)(D_80112DC4[0x5B] + 0x42))
+    (((groundShadeMap[((cx) + 0x80 + ((cy) + 0x80) * 258) / 2] >> (((cx) & 1) * 4)) & 0xF) << 7)
+#define OT ((u_long *)menuGraphics[5])
+#define TIME menuGraphics[0x14]
+#define BASE (*(u16 *)(menuGraphics[0x5B] + 0x42))
 
 /* Draws the 17 by 17 ground grid around the view point as shaded quads into
    the packet buffer and returns the next free packet. Each cell's corners
@@ -2595,13 +2595,13 @@ void groundCommandNoOp8(void) {
 
 void stepGroundViewFrame(void)
 {
-    while (MAP_VIEW->groundCommand->frame == D_80112DC4[0x14]) {
+    while (MAP_VIEW->groundCommand->frame == menuGraphics[0x14]) {
         groundCommandSteps.dispatch[MAP_VIEW->groundCommand->opcode](MAP_VIEW->groundCommand->frame);
         MAP_VIEW->groundCommand++;
     }
     stepMapTarget();
     updateGroundMarkers();
-    D_80112DC4[0x14]++;
+    menuGraphics[0x14]++;
 }
 
 void allocateGroundMarkers(void)
@@ -2643,7 +2643,7 @@ void beginMapIntro(void)
 
     p = D_80112DAC;
     p[0x9D5] = 1;
-    D_80112DC4[0x14] = 0;
+    menuGraphics[0x14] = 0;
     setMenuRamp(1, 1, 0, 0x78);
     for (i = 2; i < 5; i++) {
         setDrawSelectionByte(i, 0);
@@ -2655,7 +2655,7 @@ void stepMapIntro(void)
     int t;
 
     updateGroundViewCamera();
-    t = D_80112DC4[0x14];
+    t = menuGraphics[0x14];
     if (t < 0x28) {
         D_80112DAC[0x9D9] = 1;
     } else if (t < 0x10E) {
@@ -2663,7 +2663,7 @@ void stepMapIntro(void)
     } else {
         D_80112DAC[0x9D9] = 0;
     }
-    t = D_80112DC4[0x14];
+    t = menuGraphics[0x14];
     if (t >= 0x1E) {
         if (t < 0x23) {
             D_80112DAC[0x9D8] = 1;
@@ -2680,11 +2680,11 @@ void stepMapIntro(void)
         D_80112DAC[0x9D8] = 0;
     }
     setDrawSelectionByte(1, D_80112DAC[0x9D8]);
-    if (D_80112DC4[0x14] >= 0x79) {
+    if (menuGraphics[0x14] >= 0x79) {
         D_80112DAC[0x9D4]++;
         D_80112DAC[0x9D5] = 0;
     }
-    if (D_80112DC4[0x14] < 0x79) {
+    if (menuGraphics[0x14] < 0x79) {
         if ((*(int *)(D_800BCE60 + 0x12C) & 0x10) && !(*(int *)(D_800BCE60 + 0x128) & 0x2F)) {
             D_80112DAC[0x9D4]++;
             D_80112DAC[0x9D5] = 0;
@@ -2693,10 +2693,10 @@ void stepMapIntro(void)
             setMenuRamp(1, 2, 0x78, 0x78);
             setDrawSelectionByte(1, 0);
             setDrawSelectionByte(2, 0);
-            D_80112DC4[0x69] = 0x190;
+            menuGraphics[0x69] = 0x190;
         }
     }
-    D_80112DC4[0x14]++;
+    menuGraphics[0x14]++;
 }
 
 /* Initialize both map buffers before the first update. */
@@ -2713,14 +2713,14 @@ void initMapDrawBuffers(void)
     D_80112E2E = 0;
     D_80112E2C = 0;
     ((Unk80112DAC *)D_80112DAC)->f9D0 = 0;
-    ((Unk80112DC4_84 *)D_80112DC4)->f50 = 0;
+    ((Unk80112DC4_84 *)menuGraphics)->f50 = 0;
     ((Unk80112DAC *)D_80112DAC)->f9D5 += 1;
     ((Unk80112DAC *)D_80112DAC)->f9D8 = 0;
-    func_800F7524(1, *(short *)(D_800BCE60 + 0x38C));
+    updateMenuStream(1, *(short *)(D_800BCE60 + 0x38C));
     j = 0;
     do {
         i = 0;
-        b = ((Unk80112DC4_84 *)D_80112DC4)->f38[j];
+        b = ((Unk80112DC4_84 *)menuGraphics)->f38[j];
         do {
             u = (Ovl2QuadTail *)(i * 0x28 + (unsigned long)b);
             i++;
@@ -2780,11 +2780,11 @@ void initMapDrawBuffers(void)
 }
 
 void startMapPlaybackCountdown(void) {
-    func_800F7524(1, *(short *)((int *)D_800BCE60 + 0xE3));
+    updateMenuStream(1, *(short *)((int *)D_800BCE60 + 0xE3));
     updateGroundViewCamera();
     drawGroundMarkerLayer();
     drawGroundSelectionSprites();
-    D_80112DC4[0x53] = 0xB4;
+    menuGraphics[0x53] = 0xB4;
     *(unsigned char *)(D_80112DAC + 0x9D5) += 1;
 }
 
@@ -2797,9 +2797,9 @@ int stepMapPlayback(void)
     drawGroundMarkerLayer();
     drawGroundSelectionSprites();
     if (getCdStreamTicks() == 0) {
-        v = *(int *)((char *)D_80112DC4 + 0x14C);
+        v = *(int *)((char *)menuGraphics + 0x14C);
         if (v >= 0) {
-            *(int *)((char *)D_80112DC4 + 0x14C) = v - 1;
+            *(int *)((char *)menuGraphics + 0x14C) = v - 1;
             return 0;
         }
     }
@@ -2843,14 +2843,14 @@ int initMapScreen(void)
 
     t = *(short *)(D_800BCE60 + 0x38C);
     if (mapTracks[t].id == -1) {
-        ((Unk80112DC4_84 *)D_80112DC4)->f84 += 1;
+        ((Unk80112DC4_84 *)menuGraphics)->f84 += 1;
         return 0;
     }
     allocateGroundView(t);
     allocateGroundMarkers();
     allocateMapSelectionSlots();
     resetGroundViewMotion();
-    func_800F7514(mapTracks);
+    setMenuStreamRequestTable(mapTracks);
     if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 1) {
         func_8002CC44(2, 0, 0);
         func_8002D6E0(OVL2_GS->groundBundle[6]);
@@ -2858,7 +2858,7 @@ int initMapScreen(void)
     if (mapStageAudio[*(short *)(D_800BCE60 + 0x38C)].passBundle6 == 0) {
         func_8002CC44(2, 0, 0);
     }
-    func_800ECEC8((int *)OVL2_GS->groundBundle[3]);
+    uploadMenuTimsIndividually((int *)OVL2_GS->groundBundle[3]);
     MAP_VIEW->groundCommand = OVL2_GS->viewCommands;
     while (MAP_VIEW->groundCommand->frame == -1) {
         groundCommandSteps.dispatch[MAP_VIEW->groundCommand->opcode](MAP_VIEW->groundCommand->frame);
@@ -2866,7 +2866,7 @@ int initMapScreen(void)
     }
     MAP_VIEW->selectionCount = 0;
     initGroundShadeColors();
-    ((Unk80112DC4_84 *)D_80112DC4)->f86 += 1;
+    ((Unk80112DC4_84 *)menuGraphics)->f86 += 1;
     D_80112DAC[0x9D4] = 0;
     D_80112DAC[0x9D5] = 0;
     MAP_VIEW->hide = 0;
@@ -3035,7 +3035,7 @@ void updateMapScreen(void)
     }
     if (OVL2_GS->records[0][5].fA == 3) {
         if (MAP_VIEW->hide == 1) {
-            func_800F7524(3, MAP_CONTEXT->f38C);
+            updateMenuStream(3, MAP_CONTEXT->f38C);
             OVL2_GS->f84 = 2;
             OVL2_GS->f86 = 0;
         }
@@ -3044,7 +3044,7 @@ void updateMapScreen(void)
             OVL2_GS->f7D = 0;
             OVL2_GS->f7E = 0;
             initDrawSlotMotion(0, 1);
-            func_800F7524(3, MAP_CONTEXT->f38C);
+            updateMenuStream(3, MAP_CONTEXT->f38C);
         }
         rewindMapArena();
     }
@@ -3088,7 +3088,7 @@ void stepMenuColorFade(void)
 void finishMenuFadeOut(void) {
     int *p;
 
-    p = D_80112DC4;
+    p = menuGraphics;
     *((char *)p + 0x7F) = 1;
     setMenuRamp(2, 0, 0, 0);
     *(int *)(D_800BCE60 + 0x96C) |= 2;
@@ -3522,7 +3522,7 @@ void queuePreviewFileRead(void)
     D_80112E30[0x4001] = 1;
 }
 
-extern void func_800ED0D4(int arg);
+extern void uploadMenuTimsAndPreparePaletteFade(int arg);
 
 int tryInstallPreviewModel(void)
 {
@@ -3536,12 +3536,12 @@ int tryInstallPreviewModel(void)
         if (getMenuRampState(2) == 0) {
             s1 = D_800BCE50->f60;
             t = (int *)relocateOffsetList(*relocateOffsetList((void *)s1));
-            func_800ED0D4(t[0]);
+            uploadMenuTimsAndPreparePaletteFade(t[0]);
             func_800AFD08(t[1], (int)D_80112E30);
             *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20) = D_80112E30;
             p = *(char **)(*(char **)(D_800BCE54 + 0x250) + 0x20);
             relocateOffsets((int)p, (int *)(p + 4), 6);
-            r = (char *)D_80112DC4;
+            r = (char *)menuGraphics;
             q = D_80112E30;
             ((Ovl2Gs *)r)->fFC = -0x100000;
             ((Ovl2Gs *)r)->f100.vx = 0xC00;
@@ -3561,10 +3561,10 @@ int uploadScenePalette(int index)
 {
     Ovl2Gs *p;
     if (index == 0) {
-        p = (Ovl2Gs *)D_80112DC4;
+        p = (Ovl2Gs *)menuGraphics;
         return LoadImage(&p->paletteRect, (u_long *)p->paletteTo);
     } else if (index == 1) {
-        p = (Ovl2Gs *)D_80112DC4;
+        p = (Ovl2Gs *)menuGraphics;
         return LoadImage(&p->paletteRect, (u_long *)p->paletteFrom);
     }
     return 1;
@@ -3622,11 +3622,11 @@ void func_801085F8(int mode)
     } else if (mode == 1) {
         updatePreviewZoomAndRotation(e->objectIndex, a);
         SetGeomOffset(0xA0, 0xF0);
-        D_800BCE5C[s]->f18.vx = ((unsigned short *)D_80112DC4)[0x80];
-        D_800BCE5C[s]->f18.vy = ((unsigned short *)D_80112DC4)[0x81];
-        D_800BCE5C[s]->f18.vz = ((unsigned short *)D_80112DC4)[0x82];
+        D_800BCE5C[s]->f18.vx = ((unsigned short *)menuGraphics)[0x80];
+        D_800BCE5C[s]->f18.vy = ((unsigned short *)menuGraphics)[0x81];
+        D_800BCE5C[s]->f18.vz = ((unsigned short *)menuGraphics)[0x82];
         PREVIEW_CAM->f28->f4 = 0;
-        PREVIEW_CAM->f28->f8 = D_80112DC4[0x3F];
+        PREVIEW_CAM->f28->f8 = menuGraphics[0x3F];
         PREVIEW_CAM->f28->fC = 0;
     } else if (mode == 2) {
         { int t = 0x19 - a; t = t * -(t * 0x145); r = t / 625; SetGeomOffset(r + 0x50, 0x84); }
@@ -3717,7 +3717,7 @@ void func_80108B7C(void)
     allocateOverlaySceneBuffers();
     func_800FC488();
     queuePreviewFileRead();
-    func_800ECE38(D_80112DC4[0x29], 0x10000);
+    uploadMenuTimBundleWithScratchSize(menuGraphics[0x29], 0x10000);
     resetDrawSlotOffset(2, 0x14);
     setActiveDrawSlotMask(2, 0x100000);
     resetDrawSlotOffset(0, 9);
@@ -3779,7 +3779,7 @@ void func_80108D90(void)
 #define LIST_LEFT (*(u8 *)(D_80112E30 + 0x4003))
 /* The 0x40-entry ordering table at 0x10 of what D_800BCE54 points to. */
 #define VIEW_OT (*(u_long **)(D_800BCE54 + 0x10))
-#define MAIN_OT (*(u_long **)((char *)D_80112DC4 + 8))
+#define MAIN_OT (*(u_long **)((char *)menuGraphics + 8))
 
 /* State step over the preview list: two pad bits move the selection
  * (the 0x30 limit is one past the table), 0x10 loads the entry's file if it has one and leaves with 1,
@@ -3800,7 +3800,7 @@ void func_80108E88(void)
     } else {
         setDrawSelectionByte(3, 0);
     }
-    if (*(short *)(*(char **)((char *)D_80112DC4 + 0x16C) + 0x6A) == 2) {
+    if (*(short *)(*(char **)((char *)menuGraphics + 0x16C) + 0x6A) == 2) {
         setDrawSelectionByte(4, 1);
     } else {
         setDrawSelectionByte(4, 0);
@@ -3905,7 +3905,7 @@ void func_801093E8(void)
         state = D_800BCE50;
         i = 0;
         setResidentArenaCursor(rec[3]);
-        func_800ECE38(rec[2], 0x10000);
+        uploadMenuTimBundleWithScratchSize(rec[2], 0x10000);
         setResidentArenaCursor(rec[2]);
         t = (int *)allocResidentBytes(0x10000);
         func_800AFD08(rec[0], (int)t);

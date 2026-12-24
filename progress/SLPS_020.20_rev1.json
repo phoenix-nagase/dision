@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 909728,
 "total_data": 1230070,
-"matched_data": 476078,
+"matched_data": 476102,
 "total_functions": 3049,
 "matched_functions": 2820,
 "complete_code": 306384,
-"complete_data": 148097,
+"complete_data": 148121,
 "total_units": 730,
-"complete_units": 478,
+"complete_units": 479,
 "fuzzy_match_percent": 93.02683246073299,
 "matched_code_percent": 93.02683246073299,
-"matched_data_percent": 38.703325826985456,
+"matched_data_percent": 38.705276935458954,
 "matched_functions_percent": 92.48934076746474,
 "complete_code_percent": 31.330170157068064,
-"complete_data_percent": 12.039721316673035
+"complete_data_percent": 12.041672425146537
 },
 "units": [
 {
@@ -15381,7 +15381,7 @@
 }
 },
 {
-"name": "func_8003CB90",
+"name": "linkRadarMapPackets",
 "size": 1276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15389,7 +15389,7 @@
 }
 },
 {
-"name": "func_8003D08C",
+"name": "prepareRadarView",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15397,7 +15397,7 @@
 }
 },
 {
-"name": "func_8003D138",
+"name": "updateRadarDistances",
 "size": 328,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15405,7 +15405,7 @@
 }
 },
 {
-"name": "func_8003D280",
+"name": "updateRadarRange",
 "size": 472,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15429,7 +15429,7 @@
 }
 },
 {
-"name": "func_8003D9C8",
+"name": "projectRadarBlips",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15437,7 +15437,7 @@
 }
 },
 {
-"name": "func_8003DA08",
+"name": "projectObjectRadarBlips",
 "size": 744,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15493,7 +15493,7 @@
 }
 },
 {
-"name": "func_8003ECBC",
+"name": "initTargetHudPackets",
 "size": 644,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15501,7 +15501,7 @@
 }
 },
 {
-"name": "func_8003EF40",
+"name": "updateTargetHud",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15509,7 +15509,7 @@
 }
 },
 {
-"name": "func_8003EFE0",
+"name": "drawTargetHud",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15517,7 +15517,7 @@
 }
 },
 {
-"name": "func_8003F018",
+"name": "beginTargetHudPackets",
 "size": 60,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15525,7 +15525,7 @@
 }
 },
 {
-"name": "func_8003F054",
+"name": "linkTargetHudPackets",
 "size": 560,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15533,7 +15533,7 @@
 }
 },
 {
-"name": "func_8003F284",
+"name": "resetTargetMarkers",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15541,7 +15541,7 @@
 }
 },
 {
-"name": "func_8003F2CC",
+"name": "updateTargetMarkerStates",
 "size": 596,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15557,7 +15557,7 @@
 }
 },
 {
-"name": "func_8003FA80",
+"name": "drawBoxMarker",
 "size": 712,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15589,7 +15589,7 @@
 }
 },
 {
-"name": "func_80040740",
+"name": "drawTargetIcon",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15597,7 +15597,7 @@
 }
 },
 {
-"name": "func_8004084C",
+"name": "drawTargetLabel",
 "size": 180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15605,7 +15605,7 @@
 }
 },
 {
-"name": "func_80040900",
+"name": "drawSmallTargetLabel",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15613,7 +15613,7 @@
 }
 },
 {
-"name": "func_800409AC",
+"name": "resetLockReticle",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15621,7 +15621,7 @@
 }
 },
 {
-"name": "func_800409D4",
+"name": "tryStartLockReticle",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15645,7 +15645,7 @@
 }
 },
 {
-"name": "func_80040E70",
+"name": "drawLockReticle",
 "size": 688,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16334,7 +16334,7 @@
 }
 },
 {
-"name": "func_80047B00",
+"name": "updatePrimaryGun",
 "size": 616,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16342,7 +16342,7 @@
 }
 },
 {
-"name": "func_80047D68",
+"name": "updatePrimaryLauncher",
 "size": 1492,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16350,7 +16350,7 @@
 }
 },
 {
-"name": "func_8004833C",
+"name": "updateNearestObjectVoices",
 "size": 560,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16398,7 +16398,7 @@
 }
 },
 {
-"name": "func_80048AD4",
+"name": "applyTerrainTileChanges",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16406,7 +16406,7 @@
 }
 },
 {
-"name": "func_80048B48",
+"name": "initMissionTerrainTiles",
 "size": 148,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16414,7 +16414,7 @@
 }
 },
 {
-"name": "func_80048BDC",
+"name": "resetPanelCue",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16422,7 +16422,7 @@
 }
 },
 {
-"name": "func_80048C0C",
+"name": "requestPanelCue",
 "size": 1616,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16430,7 +16430,7 @@
 }
 },
 {
-"name": "func_8004925C",
+"name": "getPanelCueMaskBit",
 "size": 476,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16486,7 +16486,7 @@
 }
 },
 {
-"name": "func_80049C4C",
+"name": "stepGoalYawAndHeight",
 "size": 476,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16510,7 +16510,7 @@
 }
 },
 {
-"name": "func_80049F38",
+"name": "stepHighSpeedPointSteering",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16582,7 +16582,7 @@
 }
 },
 {
-"name": "func_8004AA3C",
+"name": "stepSpiralDescent",
 "size": 596,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16590,7 +16590,7 @@
 }
 },
 {
-"name": "func_8004AC90",
+"name": "stepVerticalClimb",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16654,7 +16654,7 @@
 }
 },
 {
-"name": "func_8004B88C",
+"name": "stepAccelerationAndPitchUp",
 "size": 384,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16686,7 +16686,7 @@
 }
 },
 {
-"name": "func_8004BD68",
+"name": "getGroupMemberRoll",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16702,7 +16702,7 @@
 }
 },
 {
-"name": "func_8004BE34",
+"name": "markActiveMissionLinks",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16718,7 +16718,7 @@
 }
 },
 {
-"name": "func_8004C2C8",
+"name": "enableMissionObjectLink",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16726,7 +16726,7 @@
 }
 },
 {
-"name": "func_8004C338",
+"name": "disableMissionObjectLink",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16734,7 +16734,7 @@
 }
 },
 {
-"name": "func_8004C3C4",
+"name": "propagateLinkedObjectDestruction",
 "size": 500,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16742,7 +16742,7 @@
 }
 },
 {
-"name": "func_8004C5B8",
+"name": "copyLinkedTargetRanges",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16750,7 +16750,7 @@
 }
 },
 {
-"name": "func_8004C6EC",
+"name": "initDisplayMessageBuffers",
 "size": 312,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45159,7 +45159,7 @@
 }
 },
 {
-"name": "func_800EA2E8",
+"name": "showSaveSlotMenu",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45167,7 +45167,7 @@
 }
 },
 {
-"name": "func_800EA3F4",
+"name": "updateSaveSlotMenu",
 "size": 848,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45175,7 +45175,7 @@
 }
 },
 {
-"name": "func_800EA744",
+"name": "checkSaveSlotForOverwrite",
 "size": 360,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45183,7 +45183,7 @@
 }
 },
 {
-"name": "func_800EA8AC",
+"name": "handleEmptySaveSlotInput",
 "size": 856,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45199,7 +45199,7 @@
 }
 },
 {
-"name": "func_800EAF44",
+"name": "prepareSaveSlotWrite",
 "size": 288,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45207,7 +45207,7 @@
 }
 },
 {
-"name": "func_800EB064",
+"name": "writeSaveSlotAccount",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45215,7 +45215,7 @@
 }
 },
 {
-"name": "func_800EB174",
+"name": "writeSaveSlotRecord",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45223,7 +45223,7 @@
 }
 },
 {
-"name": "func_800EB280",
+"name": "handleSaveSlotWriteErrorInput",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45231,7 +45231,7 @@
 }
 },
 {
-"name": "func_800EB388",
+"name": "showSaveCompletion",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45239,7 +45239,7 @@
 }
 },
 {
-"name": "func_800EB42C",
+"name": "updateSaveCompletion",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45247,7 +45247,7 @@
 }
 },
 {
-"name": "func_800EB4F4",
+"name": "showSaveMenuDiscCheckPrompt",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45255,7 +45255,7 @@
 }
 },
 {
-"name": "func_800EB57C",
+"name": "updateSaveMenuDiscCheckPrompt",
 "size": 448,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45271,7 +45271,7 @@
 }
 },
 {
-"name": "func_800EB944",
+"name": "waitForSaveMenuDiscLidOpen",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45279,7 +45279,7 @@
 }
 },
 {
-"name": "func_800EB98C",
+"name": "retrySaveMenuDiscCheck",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45287,7 +45287,7 @@
 }
 },
 {
-"name": "func_800EB9EC",
+"name": "initSaveMenu",
 "size": 484,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45295,7 +45295,7 @@
 }
 },
 {
-"name": "func_800EBBD0",
+"name": "waitForSaveMenuFadeStart",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45303,7 +45303,7 @@
 }
 },
 {
-"name": "func_800EBC3C",
+"name": "fadeSaveMenuToBlack",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45354,7 +45354,7 @@
 ],
 "functions": [
 {
-"name": "func_800EBD48",
+"name": "runMenuPageFrame",
 "size": 980,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45362,7 +45362,7 @@
 }
 },
 {
-"name": "func_800EC11C",
+"name": "exportViewerGlyphTim",
 "size": 548,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45370,7 +45370,7 @@
 }
 },
 {
-"name": "func_800EC340",
+"name": "initViewerQuads",
 "size": 428,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45378,7 +45378,7 @@
 }
 },
 {
-"name": "func_800EC4EC",
+"name": "configureViewerText",
 "size": 456,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45386,7 +45386,7 @@
 }
 },
 {
-"name": "func_800EC6B4",
+"name": "initViewerTextResource",
 "size": 368,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45426,7 +45426,7 @@
 }
 },
 {
-"name": "func_800ECD20",
+"name": "restorePictureArenaCursor",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45434,7 +45434,7 @@
 }
 },
 {
-"name": "func_800ECD4C",
+"name": "copyOffsetListPointers",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45442,7 +45442,7 @@
 }
 },
 {
-"name": "func_800ECDA8",
+"name": "uploadMenuTimBundle",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45450,7 +45450,7 @@
 }
 },
 {
-"name": "func_800ECE38",
+"name": "uploadMenuTimBundleWithScratchSize",
 "size": 144,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45458,7 +45458,7 @@
 }
 },
 {
-"name": "func_800ECEC8",
+"name": "uploadMenuTimsIndividually",
 "size": 192,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45466,7 +45466,7 @@
 }
 },
 {
-"name": "func_800ECF88",
+"name": "uploadMenuTim",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45482,7 +45482,7 @@
 }
 },
 {
-"name": "func_800ED0D4",
+"name": "uploadMenuTimsAndPreparePaletteFade",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45490,7 +45490,7 @@
 }
 },
 {
-"name": "func_800ED15C",
+"name": "endPictureScript",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45498,7 +45498,7 @@
 }
 },
 {
-"name": "func_800ED16C",
+"name": "enablePictureText",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45506,7 +45506,7 @@
 }
 },
 {
-"name": "func_800ED190",
+"name": "definePictureQuad",
 "size": 292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45514,7 +45514,7 @@
 }
 },
 {
-"name": "func_800ED2B4",
+"name": "startPictureQuadExpansion",
 "size": 228,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45522,7 +45522,7 @@
 }
 },
 {
-"name": "func_800ED398",
+"name": "startPictureQuadContraction",
 "size": 208,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45530,7 +45530,7 @@
 }
 },
 {
-"name": "func_800ED468",
+"name": "releasePictureText",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45538,7 +45538,7 @@
 }
 },
 {
-"name": "func_800ED498",
+"name": "definePicturePanelTexture",
 "size": 592,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -45546,7 +45546,7 @@
 }
 },
 {
-"name": "func_800ED6E8",
+"name": "startPicturePanelExpansion",
 "size": 236,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46266,7 +46266,7 @@
 }
 },
 {
-"name": "func_800F5FF8",
+"name": "resetDebriefEventLists",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46274,7 +46274,7 @@
 }
 },
 {
-"name": "func_800F60A4",
+"name": "clearDetailAndPictureStatus",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46290,7 +46290,7 @@
 }
 },
 {
-"name": "func_800F60F0",
+"name": "initOverlay2Scene",
 "size": 1668,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46298,7 +46298,7 @@
 }
 },
 {
-"name": "func_800F6774",
+"name": "emitDebriefDrawArea",
 "size": 212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46306,7 +46306,7 @@
 }
 },
 {
-"name": "func_800F6848",
+"name": "runDebriefFrame",
 "size": 1132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46314,7 +46314,7 @@
 }
 },
 {
-"name": "func_800F6CB4",
+"name": "menuMode4NoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46322,7 +46322,7 @@
 }
 },
 {
-"name": "func_800F6CBC",
+"name": "emitMenuDrawMode",
 "size": 232,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46346,7 +46346,7 @@
 }
 },
 {
-"name": "func_800F6EC0",
+"name": "emitMenuThreePointLine",
 "size": 240,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46354,7 +46354,7 @@
 }
 },
 {
-"name": "func_800F6FB0",
+"name": "emitMenuThreePointLinePair",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46362,7 +46362,7 @@
 }
 },
 {
-"name": "func_800F7014",
+"name": "emitMenuFourPointLine",
 "size": 264,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46370,7 +46370,7 @@
 }
 },
 {
-"name": "func_800F711C",
+"name": "emitMenuFourPointLinePair",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46378,7 +46378,7 @@
 }
 },
 {
-"name": "func_800F7180",
+"name": "emitMenuTile",
 "size": 196,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46386,7 +46386,7 @@
 }
 },
 {
-"name": "func_800F7244",
+"name": "emitMenuGouraudQuad",
 "size": 352,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46394,7 +46394,7 @@
 }
 },
 {
-"name": "func_800F73A4",
+"name": "emitMenuGouraudTriangle",
 "size": 292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46402,7 +46402,7 @@
 }
 },
 {
-"name": "func_800F74C8",
+"name": "initMenuSoundState",
 "size": 76,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46410,7 +46410,7 @@
 }
 },
 {
-"name": "func_800F7514",
+"name": "setMenuStreamRequestTable",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46418,7 +46418,7 @@
 }
 },
 {
-"name": "func_800F7524",
+"name": "updateMenuStream",
 "size": 488,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46426,7 +46426,7 @@
 }
 },
 {
-"name": "func_800F770C",
+"name": "readMenuCdChannelWindow",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46434,7 +46434,7 @@
 }
 },
 {
-"name": "func_800F77A4",
+"name": "measureMenuCdLevel",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46514,7 +46514,7 @@
 }
 },
 {
-"name": "func_800F9B10",
+"name": "commitStatPanelLoadout",
 "size": 480,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46530,7 +46530,7 @@
 }
 },
 {
-"name": "func_800F9E68",
+"name": "beginStatPanelBrowsing",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46538,7 +46538,7 @@
 }
 },
 {
-"name": "func_800F9EC8",
+"name": "handleStatPanelBrowseInput",
 "size": 1564,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46546,7 +46546,7 @@
 }
 },
 {
-"name": "func_800FA4E4",
+"name": "finishStatPanelBrowseTransition",
 "size": 892,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46554,7 +46554,7 @@
 }
 },
 {
-"name": "func_800FA860",
+"name": "waitForLoadoutCards",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46562,7 +46562,7 @@
 }
 },
 {
-"name": "func_800FA8E0",
+"name": "handleLoadoutConfirmation",
 "size": 360,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46570,7 +46570,7 @@
 }
 },
 {
-"name": "func_800FAA48",
+"name": "finishLoadoutTransition",
 "size": 416,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46602,7 +46602,7 @@
 }
 },
 {
-"name": "func_800FB330",
+"name": "drawGroundLoadProgress",
 "size": 448,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46610,7 +46610,7 @@
 }
 },
 {
-"name": "func_800FB4F0",
+"name": "queueGroundLoadingScreenRead",
 "size": 132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46618,7 +46618,7 @@
 }
 },
 {
-"name": "func_800FB574",
+"name": "waitForGroundLoadingScreenRead",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46626,7 +46626,7 @@
 }
 },
 {
-"name": "func_800FB58C",
+"name": "initGroundLoadingScreen",
 "size": 348,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46634,7 +46634,7 @@
 }
 },
 {
-"name": "func_800FB6E8",
+"name": "queueGroundBundleRead",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46642,7 +46642,7 @@
 }
 },
 {
-"name": "func_800FB7A4",
+"name": "pollGroundBundleRead",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46650,7 +46650,7 @@
 }
 },
 {
-"name": "func_800FB7F4",
+"name": "installGroundBundle",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46658,7 +46658,7 @@
 }
 },
 {
-"name": "func_800FB948",
+"name": "queueSharedMenuBundleRead",
 "size": 124,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46666,7 +46666,7 @@
 }
 },
 {
-"name": "func_800FB9C4",
+"name": "pollSharedMenuBundleRead",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46674,7 +46674,7 @@
 }
 },
 {
-"name": "func_800FBA30",
+"name": "installSharedMenuBundle",
 "size": 324,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46682,7 +46682,7 @@
 }
 },
 {
-"name": "func_800FBB74",
+"name": "dismissGroundLoadingScreen",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46690,7 +46690,7 @@
 }
 },
 {
-"name": "func_800FBBE0",
+"name": "startGroundLoadRamp",
 "size": 44,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -46698,7 +46698,7 @@
 }
 },
 {
-"name": "func_800FBC0C",
+"name": "waitForGroundLoadRamp",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -48506,6 +48506,43 @@
 }
 },
 {
+"name": "ovl2/menu_noop_pointers",
+"measures": {
+"fuzzy_match_percent": 100.0,
+"total_code": 0,
+"matched_code": 0,
+"matched_code_percent": 100.0,
+"total_data": 24,
+"matched_data": 24,
+"matched_data_percent": 100.0,
+"total_functions": 0,
+"matched_functions": 0,
+"matched_functions_percent": 100.0,
+"complete_code": 0,
+"complete_code_percent": 100.0,
+"complete_data": 24,
+"complete_data_percent": 100.0,
+"total_units": 1,
+"complete_units": 1
+},
+"sections": [
+{
+"name": ".data",
+"size": 24,
+"fuzzy_match_percent": 100.0
+}
+],
+"functions": [],
+"metadata": {
+"complete": true,
+"module_name": "ovl2",
+"progress_categories": [
+"ovl2"
+],
+"source_path": "src/ovl2/menu_noop_pointers.c"
+}
+},
+{
 "name": "ovl2/menu_page_steps",
 "measures": {
 "fuzzy_match_percent": 100.0,
@@ -49676,43 +49713,6 @@
 {
 "name": ".data",
 "size": 10672,
-"fuzzy_match_percent": 0.0
-}
-],
-"functions": [],
-"metadata": {
-"complete": false,
-"module_name": "ovl2",
-"progress_categories": [
-"ovl2"
-],
-"auto_generated": true
-}
-},
-{
-"name": "ovl2/data/42A1C.data",
-"measures": {
-"fuzzy_match_percent": 100.0,
-"total_code": 0,
-"matched_code": 0,
-"matched_code_percent": 100.0,
-"total_data": 24,
-"matched_data": 0,
-"matched_data_percent": 0.0,
-"total_functions": 0,
-"matched_functions": 0,
-"matched_functions_percent": 100.0,
-"complete_code": 0,
-"complete_code_percent": 100.0,
-"complete_data": 0,
-"complete_data_percent": 0.0,
-"total_units": 1,
-"complete_units": 0
-},
-"sections": [
-{
-"name": ".data",
-"size": 24,
 "fuzzy_match_percent": 0.0
 }
 ],
@@ -51225,19 +51225,19 @@
 "total_code": 245736,
 "matched_code": 244320,
 "total_data": 44641,
-"matched_data": 19693,
+"matched_data": 19717,
 "total_functions": 645,
 "matched_functions": 643,
 "complete_code": 107204,
-"complete_data": 18753,
+"complete_data": 18777,
 "total_units": 70,
-"complete_units": 58,
+"complete_units": 59,
 "fuzzy_match_percent": 99.42377185272,
 "matched_code_percent": 99.42377185272,
-"matched_data_percent": 44.114155148854195,
+"matched_data_percent": 44.16791738536323,
 "matched_functions_percent": 99.68992248062015,
 "complete_code_percent": 43.6256795911059,
-"complete_data_percent": 42.008467552250174
+"complete_data_percent": 42.06222978875921
 }
 },
 {

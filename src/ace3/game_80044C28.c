@@ -257,7 +257,7 @@ s32 transformLocalPoint(Unk80071770 *pose, VECTOR *local, VECTOR *out)
 void func_80045240(void)
 {
     updateTargetRanges();
-    func_8004C5B8();
+    copyLinkedTargetRanges();
     func_800455B8();
     updateTargetRangeCounters();
 }
@@ -403,7 +403,7 @@ void func_80045898(void)
 {
     func_800458D0();
     applyObjectHits();
-    func_8004C3C4();
+    propagateLinkedObjectDestruction();
     reconcileObjectLinks();
 }
 
@@ -577,15 +577,15 @@ void applyObjectHits(void)
         }
         if (o->f54 & 0x8000) {
             if (D_800C6FD0[i] & 0x800000) {
-                func_80048C0C(5, 0, D_800BCEF8[i].f10->f3);
+                requestPanelCue(5, 0, D_800BCEF8[i].f10->f3);
             }
         }
         if ((D_800C6FD0[i] & 0x800000) && o->f4E > 0 && (o->f54 & 0x7FC0) && (o->f0 & 0x80)) {
-            func_80048C0C(9, 0, D_800BCEF8[src].f10->f3);
+            requestPanelCue(9, 0, D_800BCEF8[src].f10->f3);
         }
         if (o->f54 & 0x7FFF) {
             if (src < 0x20 && (D_800C6FD0[src] & 0x800000) && o->f4E <= 0) {
-                func_80048C0C(4, 0, D_800BCEF8[src].f10->f3);
+                requestPanelCue(4, 0, D_800BCEF8[src].f10->f3);
             }
             if (D_800BCE60->f38C == 9 || D_800BCE60->f38C == 0x29 || D_800BCE60->f38C == 0x2B) {
                 if (o->f0 & 0x40) {
@@ -832,7 +832,7 @@ void handlePrimaryObjectHpDepletion(void)
 
 int advanceObjectStep(int);
 void updateActiveObjectGroups(void);
-void func_8004BE34(void);
+void markActiveMissionLinks(void);
 
 void updateObjectSteps(void)
 {
@@ -853,7 +853,7 @@ void updateObjectSteps(void)
     }
     if (D_800BCE54->f4 & 0xE)
         updateActiveObjectGroups();
-    func_8004BE34();
+    markActiveMissionLinks();
 }
 
 int advanceObjectStep(int i)

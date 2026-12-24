@@ -71,8 +71,8 @@ void func_8004CA28(void);
 void func_8004C86C(void);
 void func_8004CE9C(void);
 void func_8004C824(void);
-s32 func_80047B00(s32 arg0);
-s32 func_80047D68(s32 arg0);
+s32 updatePrimaryGun(s32 arg0);
+s32 updatePrimaryLauncher(s32 arg0);
 void func_80038320(s32 arg0);
 s32 messageGlyphIndex(u8 c);
 void func_8004E0FC(s32 arg0);
@@ -82,7 +82,7 @@ s32 requestPitchForHeight(s32 arg0, VECTOR *arg1);
 s32 stepBankedHeading(s32 arg0, VECTOR *arg1);
 void appendMessageLine(MessageLine *arg0);
 void activateSecondaryObject(s32 arg0);
-void func_8004C338(s32 arg0);
+void disableMissionObjectLink(s32 arg0);
 s32 getRadioCueState(void);
 int getGameVoiceState(int a0);
 
@@ -279,20 +279,20 @@ void dispatchObjectActions(void)
 s32 stepBankedGoalTracking(s32);
 s32 stepAimThenAdjustHeight(s32);
 void steerToSampledGoal(s32);
-void func_80049C4C(s32);
+void stepGoalYawAndHeight(s32);
 s32 stepPointSteering(s32);
 void stepFormationAlignment(s32);
 s32 stepLevelAndHold(s32);
 s32 stepSteeringHold(s32);
-s32 func_80049F38(s32);
+s32 stepHighSpeedPointSteering(s32);
 s32 stepFullPitchTurn(s32);
 s32 stepHalfPitchTurn(s32);
 s32 stepPositionBasedRoll(s32);
 s32 stepRollWithLocalYSpeed(s32);
 s32 stepRollAndPitch(s32);
 s32 stepPitchAndSpeedRecovery(s32);
-void func_8004AA3C(s32);
-s32 func_8004AC90(s32);
+void stepSpiralDescent(s32);
+s32 stepVerticalClimb(s32);
 void updateDelayedPose(s32);
 void stepVerticalLimitRecovery(s32);
 void stepMissionBoundaryTurn(s32);
@@ -302,7 +302,7 @@ void stepSpinningDestruction(s32);
 void stepBankingDestruction(s32);
 s32 stepMotionReset(s32);
 s32 stepTurnAndApproach(s32);
-void func_8004B88C(s32);
+void stepAccelerationAndPitchUp(s32);
 void applyPendingObjectTurn(s32);
 
 void updateObjectSteering(void)
@@ -343,7 +343,7 @@ void updateObjectSteering(void)
             if (D_800BCEF8[i].f14->f0 == 1)
                 stepBankedGoalTracking(i);
             else if (D_800BCEF8[i].f14->f0 == 3)
-                func_80049C4C(i);
+                stepGoalYawAndHeight(i);
             else
                 stepPointSteering(i);
             break;
@@ -351,7 +351,7 @@ void updateObjectSteering(void)
         case 7: stepFormationAlignment(i); break;
         case 0: stepLevelAndHold(i); break;
         case 8: stepSteeringHold(i); break;
-        case 9: func_80049F38(i); break;
+        case 9: stepHighSpeedPointSteering(i); break;
         case 10: stepFullPitchTurn(i); break;
         case 11: stepHalfPitchTurn(i); break;
         case 13: stepPositionBasedRoll(i); break;
@@ -360,8 +360,8 @@ void updateObjectSteering(void)
         case 15:
         case 16:
         case 17: stepPitchAndSpeedRecovery(i); break;
-        case 25: func_8004AA3C(i); break;
-        case 26: func_8004AC90(i); break;
+        case 25: stepSpiralDescent(i); break;
+        case 26: stepVerticalClimb(i); break;
         case 27: updateDelayedPose(i); break;
         case 30: stepVerticalLimitRecovery(i); break;
         case 31: stepMissionBoundaryTurn(i); break;
@@ -371,7 +371,7 @@ void updateObjectSteering(void)
         case 43: stepBankingDestruction(i); break;
         case 50: stepMotionReset(i); break;
         case 51: stepTurnAndApproach(i); break;
-        case 52: func_8004B88C(i); break;
+        case 52: stepAccelerationAndPitchUp(i); break;
         }
         p->steeringTicks++;
         if (p->requestedSteeringId == 0xFF) {
@@ -528,8 +528,8 @@ s32 processPrimaryAttackRequests(void)
             if (p->f60 == 0xFF) {
                 return 0;
             }
-            if (func_80047B00(i) == 1) {
-                func_80047D68(i);
+            if (updatePrimaryGun(i) == 1) {
+                updatePrimaryLauncher(i);
             }
         }
     }
@@ -537,7 +537,7 @@ s32 processPrimaryAttackRequests(void)
 
 void func_800831D0(VECTOR *, SVECTOR *, s32, s32);
 
-s32 func_80047B00(s32 i)
+s32 updatePrimaryGun(s32 i)
 {
     s32 score = 0;
     Unk800BCEC0 *p = &D_800BCEC0[i];
@@ -619,7 +619,7 @@ Unk800BD080_C8 *func_80068C0C(s32, void *, void *, s32);
 s32 spawnTerrainGuidedMissile(s32, void *, void *, s32);
 
 /* The caller ignores v0. Some paths leave it unspecified. */
-s32 func_80047D68(s32 i)
+s32 updatePrimaryLauncher(s32 i)
 {
     Unk800BCEC0 *p = &D_800BCEC0[i];
     Unk800BCE4C *obj = D_800BCE5C[i];
@@ -721,9 +721,9 @@ s32 func_80047D68(s32 i)
         p->f5C.parts.timer = 0;
         if (D_800C6FD0[i] & 0x800000) {
             if ((D_800BCE5C[i]->f0 & 0x40) && p->f60 < 32)
-                func_80048C0C(3, 0, D_800BCEF8[i].f10->f3);
+                requestPanelCue(3, 0, D_800BCEF8[i].f10->f3);
             if (D_800BCE5C[i]->f0 & 0x80)
-                func_80048C0C(7, 0, D_800BCEF8[i].f10->f3);
+                requestPanelCue(7, 0, D_800BCEF8[i].f10->f3);
         }
     }
     if (p->f60)
@@ -732,13 +732,13 @@ s32 func_80047D68(s32 i)
         D_800C6EA0.f2C |= 1;
     if (p->f5C.parts.timer == (delay >> 2)) {
         if ((D_800C6FD0[i] & 0x800000) && (obj->f0 & 0x80))
-            func_80048C0C(6, 0, D_800BCEF8[i].f10->f3);
+            requestPanelCue(6, 0, D_800BCEF8[i].f10->f3);
         else
-            func_80048C0C(0, 0, 0);
+            requestPanelCue(0, 0, 0);
     }
 }
 
-void func_8004833C(void)
+void updateNearestObjectVoices(void)
 {
     s32 id[2] = { -1, -1 };
     s32 out[2];
@@ -946,7 +946,7 @@ s32 findLastColorZeroSlot(void)
     return -1;
 }
 
-s32 func_80048AD4(s32 arg0)
+s32 applyTerrainTileChanges(s32 arg0)
 {
     Unk800BCEE0 *p = &D_800BCEE0[D_800BCF1C[arg0]];
 
@@ -957,7 +957,7 @@ s32 func_80048AD4(s32 arg0)
     return 0;
 }
 
-s32 func_80048B48(void)
+s32 initMissionTerrainTiles(void)
 {
     Unk800BCEE0 *p;
     s32 i;
@@ -972,7 +972,7 @@ s32 func_80048B48(void)
     return 0;
 }
 
-void func_80048BDC(void)
+void resetPanelCue(void)
 {
     panelCue.f4 = 1;
     panelCue.flags = 0;
@@ -982,10 +982,10 @@ void func_80048BDC(void)
     panelCue.fA = 0;
 }
 
-s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2);
+s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2);
 
 /* All callers supply events 0 through 9. */
-s32 func_80048C0C(s32 event, s32 delay, u8 selector)
+s32 requestPanelCue(s32 event, s32 delay, u8 selector)
 {
     s32 mission = D_800BCE60->f38C;
     u8 cue;
@@ -1085,7 +1085,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     case 6:
         if (D_800BCE54->fC & 7)
             return 0;
-        if (!func_8004925C(selector, mission, 6))
+        if (!getPanelCueMaskBit(selector, mission, 6))
             return 0;
         if (selector == 1 && (~panelCue.flags & 0x800)) {
             cue = 0x78;
@@ -1100,7 +1100,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     case 7:
         if (D_800BCE54->fC & 3)
             return 0;
-        if (!func_8004925C(selector, mission, 7))
+        if (!getPanelCueMaskBit(selector, mission, 7))
             return 0;
         if (selector == 1 && (~panelCue.flags & 0x2000)) {
             cue = 0x7A;
@@ -1115,7 +1115,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     case 8:
         if (D_800BCE54->fC & 15)
             return 0;
-        if (!func_8004925C(selector, mission, 8))
+        if (!getPanelCueMaskBit(selector, mission, 8))
             return 0;
         if (selector == 1 && (~panelCue.flags & 0x8000)) {
             cue = 0x7C;
@@ -1130,7 +1130,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     case 9:
         if (D_800BCE54->fC & 7)
             return 0;
-        if (!func_8004925C(selector, mission, 9))
+        if (!getPanelCueMaskBit(selector, mission, 9))
             return 0;
         if (selector == 1 && (~panelCue.flags & 0x20000)) {
             cue = 0x7E;
@@ -1149,7 +1149,7 @@ s32 func_80048C0C(s32 event, s32 delay, u8 selector)
     return 1;
 }
 
-s32 func_8004925C(s32 arg0, s32 arg1, s32 arg2)
+s32 getPanelCueMaskBit(s32 arg0, s32 arg1, s32 arg2)
 {
     if (arg1 < 0x1F) {
         return 0;
@@ -1422,7 +1422,7 @@ s32 stepBankedGoalTracking(s32 i)
     }
 }
 
-void func_80049C4C(s32 arg0)
+void stepGoalYawAndHeight(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCF24 *q = D_800BCEF8[arg0].f14;
@@ -1520,7 +1520,7 @@ s32 stepSteeringHold(s32 arg0)
     }
 }
 
-s32 func_80049F38(s32 arg0)
+s32 stepHighSpeedPointSteering(s32 arg0)
 {
     Unk800BCEC0 *p;
     SVECTOR sp10;
@@ -1870,7 +1870,7 @@ s32 stepPitchAndSpeedRecovery(s32 a)
     }
 }
 
-void func_8004AA3C(s32 arg0)
+void stepSpiralDescent(s32 arg0)
 {
     Unk800BCE4C *obj = D_800BCE5C[arg0];
     Unk800BCEC0 *c = &D_800BCEC0[arg0];
@@ -1939,7 +1939,7 @@ void func_8004AA3C(s32 arg0)
     }
 }
 
-s32 func_8004AC90(s32 arg0)
+s32 stepVerticalClimb(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2299,7 +2299,7 @@ void stepBankingDestruction(s32 arg0)
     }
 }
 
-void func_8004B88C(s32 arg0)
+void stepAccelerationAndPitchUp(s32 arg0)
 {
     Unk800BCE4C *e = D_800BCE5C[arg0];
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
@@ -2423,7 +2423,7 @@ void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2)
     *arg2 = groupOffsets[groupOffsetIndices[arg0 - 2][arg1]];
 }
 
-void func_8004BD68(s32 arg0, s32 arg1, SVECTOR *arg2)
+void getGroupMemberRoll(s32 arg0, s32 arg1, SVECTOR *arg2)
 {
     arg2->vx = 0;
     arg2->vy = 0;
@@ -2443,7 +2443,7 @@ void releaseObjectGroup(s32 arg0)
     }
 }
 
-void func_8004BE34(void)
+void markActiveMissionLinks(void)
 {
     Unk800BCF0C *p;
     s32 i;
@@ -2459,7 +2459,7 @@ void func_8004BE34(void)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/game_800469EC", func_8004BED4);
 
-void func_8004C2C8(s32 arg0)
+void enableMissionObjectLink(s32 arg0)
 {
     Unk800BCF0C *p;
     s32 *t = D_800C6FD0;
@@ -2473,10 +2473,10 @@ void func_8004C2C8(s32 arg0)
     t[p->f3] |= 0x400000;
 }
 
-void func_8004C338(s32 arg0)
+void disableMissionObjectLink(s32 arg0)
 {
     /* FAKE(expr): both addresses are summed as integers, index first, as
-       in func_8004C2C8. */
+       in enableMissionObjectLink. */
     s32 *q = (s32 *)(arg0 * 4 + (s32)D_800BCF18);
 
     if (*q & 1) {
@@ -2490,7 +2490,7 @@ void func_8004C338(s32 arg0)
     }
 }
 
-void func_8004C3C4(void)
+void propagateLinkedObjectDestruction(void)
 {
     Unk800BCE4C *ea;
     Unk800BCE4C *eb;
@@ -2514,7 +2514,7 @@ void func_8004C3C4(void)
                 }
                 eb->f4E = 0;
                 if (D_800BCF0C[i].f0 == 5) {
-                    func_8004C338(i);
+                    disableMissionObjectLink(i);
                 }
             }
             if ((D_800BCE54->f4 & 0xE) && b < 0x20) {
@@ -2529,7 +2529,7 @@ void func_8004C3C4(void)
     }
 }
 
-void func_8004C5B8(void)
+void copyLinkedTargetRanges(void)
 {
     Unk800BCE4C *ea;
     Unk800BCE4C *eb;
@@ -2559,7 +2559,7 @@ void func_8004C5B8(void)
     }
 }
 
-void func_8004C6EC(void)
+void initDisplayMessageBuffers(void)
 {
     s32 i;
     s32 j;
@@ -2904,7 +2904,7 @@ void initMissionObjects(void)
 
     D_800BCF1C = D_800BCE54->objectIndices;
     D_800BCEE0 = (Unk800BCEE0 *)(D_800BCE54->objectIndices + 0x20);
-    func_80048B48();
+    initMissionTerrainTiles();
 }
 
 void func_8004D4D0(void)

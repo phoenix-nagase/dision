@@ -14,7 +14,7 @@ int func_800FD408(int mask)
     int *p;
     int val;
 
-    p = D_80112DC4;
+    p = menuGraphics;
     val = *(int *)((char *)p + 0x114);
     if (val == 0x4000) {
         func_800FCE40();
@@ -25,7 +25,7 @@ int func_800FD408(int mask)
         return 1;
     }
     if (func_800FD028(mask)) {
-        p = D_80112DC4;
+        p = menuGraphics;
         *(int *)((char *)p + 0x114) = 0x10000;
     }
     return 0;
@@ -48,14 +48,14 @@ int func_800FD634(void)
 {
     int flags;
 
-    *((char *)D_80112DC4 + 0x7C) = 0;
-    *((char *)D_80112DC4 + 0x7D) = 0;
+    *((char *)menuGraphics + 0x7C) = 0;
+    *((char *)menuGraphics + 0x7D) = 0;
 
     flags = *(int *)(D_800BCE60 + 0x96C);
     if (flags & 0x20) {
         *(short *)(D_800BCE60 + 0x38C) = 0x3B;
     } else if (flags & 0x8) {
-        *(short *)((char *)D_80112DC4 + 0x1C6) = 3;
+        *(short *)((char *)menuGraphics + 0x1C6) = 3;
     }
     return 0x4000000;
 }
@@ -64,24 +64,24 @@ int func_800FD698(void)
 {
     int ret;
 
-    if (*(short *)((char *)D_80112DC4 + 0x1C6) != 0 &&
+    if (*(short *)((char *)menuGraphics + 0x1C6) != 0 &&
         (*(int *)((char *)D_800BCE60 + 0x96C) & 8) == 0) {
         return 0x4000000;
     }
 
-    ret = D_80111710[*(u8 *)((char *)D_80112DC4 + 0x7D)]();
+    ret = groundLoadSteps[*(u8 *)((char *)menuGraphics + 0x7D)]();
 
     if (ret == 0) {
         return 0;
     }
     if (ret == 1) {
-        *(u8 *)((char *)D_80112DC4 + 0x7D) += 1;
+        *(u8 *)((char *)menuGraphics + 0x7D) += 1;
         return 0;
     }
     if (ret == 2) {
-        *(short *)((char *)D_80112DC4 + 0x88) = 0;
-        *(short *)((char *)D_80112DC4 + 0x8A) = 0;
-        *(short *)((char *)D_80112DC4 + 0x1C6) = 1;
+        *(short *)((char *)menuGraphics + 0x88) = 0;
+        *(short *)((char *)menuGraphics + 0x8A) = 0;
+        *(short *)((char *)menuGraphics + 0x1C6) = 1;
         return 0x4000000;
     }
     return 2;
@@ -89,7 +89,7 @@ int func_800FD698(void)
 
 void uploadPageRow(int page, int row)
 {
-    Ovl2Gs *q = (Ovl2Gs *)D_80112DC4;
+    Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
     u8 *p = D_80112E1C;
     u8 *entry = p + (row + page * 4);
     int index = entry[6];
@@ -105,27 +105,27 @@ void uploadPageRows(int page)
     int total;
 
     for (i = 0; i < 4; i++)
-        ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0x35 + i] = 0;
+        ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0x35 + i] = 0;
     total = *(s16 *)(D_80112E1C + 0x42);
     if (page < total / 4)
         n = 4;
     else
         n = (s16)(total % 4);
     for (i = 0; i < n; i++) {
-        Ovl2Gs *q = (Ovl2Gs *)D_80112DC4;
+        Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
         u8 *p = D_80112E1C;
         u8 *entry = p + (i + page * 4);
         int index = entry[6];
         int *table = q->f1D4;
         uploadMenuTimAt(table[index], 0x3C0, 0x154 + i * 0x12, 0x180, 6);
-        ((u8 *)((Ovl2Dc0 *)D_80112DC0)->f5C)[0x35 + i] = 2;
+        ((u8 *)((MenuGridPrefix *)menuGridState)->selection)[0x35 + i] = 2;
     }
 }
 
 void func_800FD8F4(int arg)
 {
     u8 *p = D_80112E1C;
-    Ovl2Gs *q = (Ovl2Gs *)D_80112DC4;
+    Ovl2Gs *q = (Ovl2Gs *)menuGraphics;
     u8 *entry = p + (arg + p[5] * 4);
     int index = entry[6];
     int *table = q->f1DC;
@@ -141,7 +141,7 @@ void func_800FD958(void)
     *D_80112E1C = one;
     uploadPageRows(D_80112E1C[5]);
     func_800FD8F4(D_80112E1C[4]);
-    *(unsigned char *)(D_80112DC0[0x17] + 0x2F) = one;
+    *(unsigned char *)(menuGridState[0x17] + 0x2F) = one;
 }
 
 /* Frames the page arrow stays lit after a page change. */
@@ -151,7 +151,7 @@ extern int D_80112DD4;
 #define PG_PAGE (D_80112E1C[5])
 #define PG_COUNT (*(short *)(D_80112E1C + 0x42))
 #define PG_LAST ((PG_COUNT - 1) / 4)
-#define PG_ARROWS (*(unsigned char *)(D_80112DC0[0x17] + 0x33))
+#define PG_ARROWS (*(unsigned char *)(menuGridState[0x17] + 0x33))
 #define PAD_HELD (*(int *)(D_800BCE60 + 0x128))
 #define PAD_NEW (*(int *)(D_800BCE60 + 0x12C))
 #define PAD_REPEAT (*(int *)(D_800BCE60 + 0x130))
@@ -235,7 +235,7 @@ void func_800FD9CC(void)
         D_80112E1C[0] = 2;
         playGameSample(0x3B);
     }
-    *(unsigned char *)(D_80112DC0[0x17] + 0x34) = PG_ROW;
+    *(unsigned char *)(menuGridState[0x17] + 0x34) = PG_ROW;
 }
 
 void func_800FDE78(void) {
@@ -250,20 +250,20 @@ void func_800FDE78(void) {
         D_80112E1C[1] = 2;
     }
     for (i = 0x31; i < 0x39; i++) {
-        (*(unsigned char **)((char *)D_80112DC0 + 0x5C))[i] = 0;
+        (*(unsigned char **)((char *)menuGridState + 0x5C))[i] = 0;
     }
-    (*(unsigned char **)((char *)D_80112DC0 + 0x5C))[0x2F] = 0;
+    (*(unsigned char **)((char *)menuGridState + 0x5C))[0x2F] = 0;
 }
 
 void func_800FDF38(void)
 {
     *D_80112E1C = 4;
-    *(unsigned char *)(*(int *)((char *)D_80112DC0 + 0x5C) + 0x2F) = 1;
+    *(unsigned char *)(*(int *)((char *)menuGridState + 0x5C) + 0x2F) = 1;
 }
 
 void func_800FDF64(void)
 {
-    ((char *)D_80112DC0[23])[0x33] = 0;
+    ((char *)menuGridState[23])[0x33] = 0;
     if (*(int *)(D_800BCE60 + 0x130) & 2) {
         int a = ((Unk800BCE60 *)D_800BCE60)->difficulty;
         if (a < 2) {
@@ -294,7 +294,7 @@ void func_800FDF64(void)
             playGameSample(0x3B);
         }
     }
-    ((char *)D_80112DC0[23])[0x34] = *(unsigned char *)(D_800BCE60 + 0x394);
+    ((char *)menuGridState[23])[0x34] = *(unsigned char *)(D_800BCE60 + 0x394);
 }
 
 void func_800FE0D4(void)
@@ -313,7 +313,7 @@ void func_800FE0D4(void)
         break;
     }
 
-    *(u8 *)(*(int *)((int *)D_80112DC0 + 0x17) + 0x2F) = 0;
+    *(u8 *)(*(int *)((int *)menuGridState + 0x17) + 0x2F) = 0;
 }
 
 void selectPageEntry(void)

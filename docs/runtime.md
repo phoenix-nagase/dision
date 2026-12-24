@@ -1893,7 +1893,7 @@ resolve the stored guest address before accessing its contents.
 
 ### Overlay 2 frame buffers and statistics pages
 
-The graphics state at D_80112DC4 occupies 0x284 bytes. The frame index
+The graphics state at menuGraphics occupies 0x284 bytes. The frame index
 selects one of two 0x8000-byte packet buffers at +0x278 and +0x27C.
 The word at +0x274 is the moving packet cursor. Reset it from the
 selected buffer before drawing. The same frame index selects the
@@ -1924,7 +1924,7 @@ does not enter the prefix branch. Preserve the returned width separately
 from the number of bytes actually written.
 
 Overlay 2 routine 800E2124 draws a 128 by 4 strip, advances the counter at
-D_80112DC0 + 0x60 by one and draws 20 small tiles. Each consumes two random
+menuGridState + 0x60 by one and draws 20 small tiles. Each consumes two random
 values, horizontal first. Both vertical offsets use a 156-row range.
 
 The 19 pointers in `menuPageBanks` at 8010B30C select the step
@@ -2019,6 +2019,13 @@ advance before the countdown and both must finish before a zero timer
 can release the selection.
 
 ## Overlay 2 grid and page 14
+
+The first 0x64 bytes hold the menu grid prefix. At offsets 0x50, 0x54
+and 0x58 it points to three arrays of 16 signed halfwords. These hold
+the current value, upper limit and state of each menu ramp. The pointer
+at 0x5C selects a separate 64-byte block. Its meaning depends on the
+page and the draw command. The scroll counter at 0x60 advances once
+per update and the tile offset uses its remainder modulo 156.
 
 The 0x5718-byte allocation at 800DE924 contains the timer at +0x170
 and both packet banks. The pointer at +0x3C points back into the block
@@ -2278,8 +2285,10 @@ bounds an unscaled index.
 Overlay 2 indexes a separate table with four variants per stage. Byte zero
 selects one of 36 three-word requests. Index zero suppresses playback in the
 debrief state transition. Byte one selects ground bundle 4 or 5. The last
-request uses 0x195D, skipping 0x195C. The pointers beginning at 8010EA04
-are outside the request table.
+request uses 0x195D, skipping 0x195C. The six words beginning at 8010EA04
+each point to the empty function at 800F6CB4. They follow the 36
+requests and precede the single mode 4 entry at 8010EA1C. The mode
+directory skips all six. Their original grouping and use are unknown.
 
 The card renderer at 800F8FA8 scales the first three bytes of each four-byte
 record by 38/15 for the bars. It copies the fourth byte separately. Preserve
@@ -3371,7 +3380,7 @@ reached. A value beyond the endpoint stays unchanged.
 
 ### Overlay 2 picture quad command
 
-`func_800ED190` consumes 16 bytes at the picture command cursor.
+`definePictureQuad` consumes 16 bytes at the picture command cursor.
 It copies the last four halfwords to the selected 32-byte slot at +0x1450
 and initializes the corresponding textured quad in both packet banks
 (+0xF4C and +0x11CC). Each bank fits 16 quads. Blend -1 disables
@@ -5073,3 +5082,109 @@ handler and then calls it. A nonzero word passes through unchanged.
 The prefix buffer starts at 0x800CBF90. The copy loop provides no length
 check, and the distance to the next known symbol does not establish the
 buffer capacity.
+
+## Radar range and target markers
+
+`updateRadarRange` normally uses the selected contact. With no selection it searches slots 2 through 31. A selected slot with distance −1 skips that search and leads to the widest of the three normal ranges. While button mask `0x8000` is held, the radar prefers a selected contact with flag `0x100` and a valid distance. Otherwise it searches slots 2 through 63 for the nearest such contact. It adds one quarter to the distance in this mode.
+
+The range moves halfway toward the requested value each update. An odd result rounds to the even value in the direction of change, then clamps to `0x2000` through `0x40000`. At exactly `0x8000`, object contacts already use small blips and the radar still projects secondary contacts.
+
+`updateTargetHud` checks markers before moving the lock reticle. A lock reached during movement first appears as a locked marker on the next eligible scan. `drawTargetHud` queues both shapes in the same buffer. A box uses four corner brackets or two lines that trace the full outline. The red reticle uses a diamond for slots below 32 and eight short segments for slots 32 through 63.
+
+## Overlay 2 save slot selection and completion
+
+Page 13 wraps the cursor across six slots. Page 14 tests the selected
+slot in the account mask. A clear bit selects the empty-slot prompt
+and a set bit selects the overwrite prompt. Both accept input 0x40
+to proceed or 0x20 to return to slot selection after the ramps close.
+
+Page 15 writes the account first. Only a successful account write
+packs the save record for the second write. Either failure enters the
+same error step. Success on the second write opens page 16, which
+remembers the slot and waits for input or a counter of at least 121.
+The counter increments even on the update that resets it.
+
+One return route opens page 17. Confirm starts the stage disc check
+on page 18 and cancel requests exit. After a disc mismatch, recovery
+phase 3 advances the wait step and phase 1 restarts the check.
+
+## Primary object attacks, voices and mission links
+
+`updatePrimaryGun` lets `updatePrimaryLauncher` run when the gun rule
+is absent or the target reaches or exceeds gun range. Inside that range
+the gun counter advances even when the firing angle fails. The launcher
+timer stays unchanged. The launcher accepts equality at its own distance
+limit but rejects equality at its angle limit.
+
+After steering, `updateNearestObjectVoices` selects up to two eligible
+primary objects strictly closer than `0x8000` to the camera. Earlier
+slots win distance ties. The voice allocator can retain an existing
+assignment, so the pose copy follows the assigned object in each slot.
+
+Script command `0x24` enables or disables one mission link. After hits,
+a source with no health left reduces a surviving destination to zero
+health and releases a type 5 link. During range refresh, an enabled link
+copies the whole range record from a nonzero source. Source zero sets
+only the destination distance to one. An eligible destination uses its
+own threshold when updating counters.
+
+Panel cue requests record use immediately. A second eligible request
+can replace the pending sample and delay before playback. The first
+request's use bit stays set until reset.
+
+## Overlay 2 menu texture uploads and picture commands
+
+The menu can receive a compressed TIM bundle or a list whose individual
+images may be compressed. The bundle loaders check the outer header and
+wait once after uploading the list. `uploadMenuTimsIndividually` checks each
+image and waits after each upload, so the next decode can reuse the same
+scratch space. The palette fade setup saves the uploaded palette as the
+target and loads a uniform gray palette as the starting point.
+
+Picture commands 2 and 6 initialize textured quads in both frame buffers.
+Command 3 sets up a quad to expand from a centered 1 × 2 rectangle.
+Command 4 takes the previous target rectangle as its starting point and
+sets the center as its new 1 × 2 target. Command 7 sets up the same
+expansion for a panel. The center calculation halves the signed dimensions
+with truncation toward zero and subtracts one from the resulting Y coordinate.
+
+## Overlay 2 loadout selection and ground loading
+
+The stat panel normally stops at the ends of the stage list. With mode bit
+`0x10` set, browsing wraps through the available pages. Stage 42 blocks
+movement in either mode. Confirming an entry opens the gun and weapon
+lists once ramp 6 is idle. The panel accepts the next confirmation after
+ramp 8 reaches its upper limit.
+
+When ramp 8 returns to zero, cancel restores browsing and confirm commits
+the displayed choices. `commitStatPanelLoadout` uses selector 1 for the
+weapon, while the cards use selector 2 for artwork. Weapon options 3 and
+7 both select primary weapon 1. Their alternate weapons are 3 and 5,
+respectively.
+
+Two loading sequences share the reads for the stage ground bundle and the
+common menu bundle. The loading screen adds a group-specific image and
+cue. Both reads contribute cursor deltas to the bar, but only the ground
+read adds its size to the divisor. The common menu read stops the cue on
+completion. The screen can close on confirm or when ramp 1 finishes.
+
+## Overlay 2 debriefing and menu audio
+
+`initOverlay2Scene` sets up the menu graphics and sound state before
+deciding whether to allocate the debrief screen. `runDebriefFrame`
+advances one phase when the current step returns 1 or 2. On entry to
+phase 7, a nonzero stream choice requests playback. The screen accepts
+a button press in that phase only when the low four held bits are clear.
+
+The debrief renderer inserts two draw areas around the map, trail and
+marker packets. It prepends each packet to the ordering table, so the
+GPU sees the 128 by 240 area at (20, 70) first and the full 320 by 480
+area afterward. The menu line helpers also prepend packets. For a
+four-point line pair, the second copy moves the first three points down
+one pixel and leaves the fourth point in place.
+
+`measureMenuCdLevel` reads each channel separately. Each read selects
+a window starting at sample 100 when the decoder returns zero, or at
+sample zero otherwise. The meter averages 100 absolute sample values
+per channel, truncates each mean, then averages the two results and
+casts to a signed halfword.

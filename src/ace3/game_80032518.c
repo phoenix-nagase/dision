@@ -127,7 +127,7 @@ void configureStageBounds(int a0)
 
 Unk800BCE48 *D_800BCE48;
 int func_800357C0(void);
-void func_8004C6EC(void);
+void initDisplayMessageBuffers(void);
 void func_80038B2C(void);
 void func_8003A008(void);
 void func_8007DA98(void);
@@ -350,7 +350,7 @@ int func_80032754(void)
         RotMatrixYXZ(&ang, &m);
         ApplyMatrixSV(&m, &v, (SVECTOR *)c->f6C[1]);
     }
-    func_8004C6EC();
+    initDisplayMessageBuffers();
     func_80038B2C();
     aircraftIds = playerAircraftIds;
     pl = D_800BCE5C[0];
@@ -2392,7 +2392,7 @@ s32 updateMissionScene(void)
         }
     } else if (mode & 0x10) {
         if (D_800BCE54->fC == 0 && D_800BCE60->f38C == 0x2E && D_800BCE54->f8 == 2) {
-            func_80048AD4(0);
+            applyTerrainTileChanges(0);
         }
     } else if (mode & 0x20) {
     } else if (mode & 0x40) {
@@ -2549,7 +2549,7 @@ void updatePrimaryObjectBehavior(void) {
     dispatchObjectTasks();
     dispatchObjectActions();
     updateObjectSteering();
-    func_8004833C();
+    updateNearestObjectVoices();
     updatePanelCue();
 }
 
@@ -2842,7 +2842,7 @@ void func_80038B2C(void)
     func_80038AD4();
     func_80045FF0();
     func_80038AF4((char *)D_800BCE54->f28);
-    func_80048BDC();
+    resetPanelCue();
     func_80051824();
 }
 
