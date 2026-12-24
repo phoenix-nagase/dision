@@ -799,15 +799,15 @@ void placePlayerAtTakeoffSite(Unk8007599C_A *a0, Unk8007599C_B *a1, s32 *a2)
         a1->contactY = a2[1];
         a1->contactZ = a2[2];
     }
-    a0->fC = a1->contactY - 0x42000;
-    a0->f8 = a1->contactX;
-    a0->f10 = a1->contactZ;
-    a0->f18 = 0;
-    a0->f1A = ((u16 *)a2)[9];
-    a0->f1C = 0;
-    a1->referencePitch = a0->f18;
-    a1->referenceYaw = a0->f1A;
-    a1->referenceRoll = a0->f1C;
+    a0->positionY = a1->contactY - 0x42000;
+    a0->positionX = a1->contactX;
+    a0->positionZ = a1->contactZ;
+    a0->pitch = 0;
+    a0->yaw = ((u16 *)a2)[9];
+    a0->roll = 0;
+    a1->referencePitch = a0->pitch;
+    a1->referenceYaw = a0->yaw;
+    a1->referenceRoll = a0->roll;
     updateRelativeAimAngles(a0, a1);
 }
 
@@ -1241,9 +1241,9 @@ void measureOffsetPoseDelta(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *off
     out->pos.vy = ((u32)o1.vy << 6) + a->pos.vy;
     out->pos.vz = ((u32)o1.vz << 6) + a->pos.vz;
     if (abs(dx) + abs(dy) + abs(dz) > 0xB000) {
-        out->f20 = 0x10000;
+        out->distance = 0x10000;
     } else {
-        out->f20 = gteVectorLength(dx, dy, dz);
+        out->distance = gteVectorLength(dx, dy, dz);
     }
 }
 
@@ -5002,11 +5002,11 @@ void queueReplayParticleMessage(int op, void *slot, int first, int second, int k
 }
 
 struct BF_8007E530 {
-    unsigned int f0 : 4;
-    unsigned int f4 : 3;
+    unsigned int size : 4;
+    unsigned int group : 3;
     unsigned int f7 : 7;
-    unsigned int f14 : 9;
-    unsigned int f23 : 9;
+    unsigned int previousModelIndex : 9;
+    unsigned int newModelIndex : 9;
     unsigned char b4;
     unsigned char b5;
 };
@@ -5018,10 +5018,10 @@ void queueReplayTerrainCellChange(int a0, int a1, int a2, int a3)
     p = (struct BF_8007E530 *)reserveObjectMessage(2);
     p->b4 = a0;
     p->b5 = a1;
-    p->f0 = 2;
-    p->f4 = 4;
-    p->f14 = a3;
-    p->f23 = a2;
+    p->size = 2;
+    p->group = 4;
+    p->previousModelIndex = a3;
+    p->newModelIndex = a2;
 }
 
 s32 getReplayObjectChangeMask(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
@@ -5084,23 +5084,23 @@ s32 getReplayObjectChangeMask(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
 
 void updateReplayObjectBaseline(Unk800BD0B8_818 *src, Unk800BD0B8_818 *dst)
 {
-    u32 first = src->f0;
+    u32 first = src->flags;
     u32 second;
     s32 third;
 
     if (~first & 0x4000) {
-        dst->f0 = first;
+        dst->flags = first;
         return;
     }
     second = src->state.word;
-    dst->f0 = first;
+    dst->flags = first;
     dst->state.word = second;
-    first = src->f8[0];
-    second = src->f8[1];
-    third = src->f8[2];
-    dst->f8[0] = first;
-    dst->f8[1] = second;
-    dst->f8[2] = third;
+    first = src->poseWords[0];
+    second = src->poseWords[1];
+    third = src->poseWords[2];
+    dst->poseWords[0] = first;
+    dst->poseWords[1] = second;
+    dst->poseWords[2] = third;
 }
 
 void recordReplayObjectChanges(void)
@@ -5118,9 +5118,9 @@ void recordReplayObjectChanges(void)
         if (i == (replayRing->recordingTarget & 0x3F)) {
             r = (u32)~replayRing->recordingTarget >> 31;
         }
-        if ((s4->f0 & 0x14000) == 0x14000 || (s1->f0 & 0x14000) == 0x14000 || r) {
+        if ((s4->flags & 0x14000) == 0x14000 || (s1->flags & 0x14000) == 0x14000 || r) {
             r = getReplayObjectChangeMask((Unk800BCE4C *)s4, (Unk800BCE4C *)s1);
-            fl = s1->f0;
+            fl = s1->flags;
             if ((~fl & 0x2000) && (~r & 1)) {
                 continue;
             }
@@ -5134,7 +5134,7 @@ void recordReplayObjectChanges(void)
                 queueReplayObjectState(3, i, s1->state.fields.f6, 0);
             }
             if (r & 0x10) {
-                queueReplayObjectPose(0, i, s1->f8);
+                queueReplayObjectPose(0, i, s1->poseWords);
             }
         }
         updateReplayObjectBaseline(s1, s4);
@@ -5535,25 +5535,25 @@ int advanceReplayFrame(void)
     {
         Unk800BCE4C **e = sceneObjectSlots;
         Unk800BD0B8_818 *q = (Unk800BD0B8_818 *)e[0];
-        int x = q->f8[0], y = q->f8[1], z = q->f8[2];
+        int x = q->poseWords[0], y = q->poseWords[1], z = q->poseWords[2];
         ReplayRing *g = replayRing;
         q = &g->playback[0];
-        x = q->f8[0] - x;
-        y = q->f8[1] - y;
-        z = q->f8[2] - z;
+        x = q->poseWords[0] - x;
+        y = q->poseWords[1] - y;
+        z = q->poseWords[2] - z;
         g->playerDelta[0] = x;
         g->playerDelta[1] = y;
         g->playerDelta[2] = z;
 
         if (g->activeTarget >= 0) {
             q = (Unk800BD0B8_818 *)e[g->activeTarget];
-            x = q->f8[0];
-            y = q->f8[1];
-            z = q->f8[2];
+            x = q->poseWords[0];
+            y = q->poseWords[1];
+            z = q->poseWords[2];
             q = &g->playback[g->activeTarget];
-            x = q->f8[0] - x;
-            y = q->f8[1] - y;
-            z = q->f8[2] - z;
+            x = q->poseWords[0] - x;
+            y = q->poseWords[1] - y;
+            z = q->poseWords[2] - z;
             g->targetDelta[0] = x;
             g->targetDelta[1] = y;
             g->targetDelta[2] = z;

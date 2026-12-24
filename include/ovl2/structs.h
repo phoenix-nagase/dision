@@ -127,13 +127,13 @@ typedef struct {
     int checksum;
     int saveId;
     char name[12];
-    short f14;
-    u16 f16;
+    short selectedSaveSlot;
+    u16 saveMask;
 } Ovl2McRec;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Ovl2McRec, name) == 8, "card record name");
-_Static_assert(__builtin_offsetof(Ovl2McRec, f14) == 0x14, "card record header");
+_Static_assert(__builtin_offsetof(Ovl2McRec, selectedSaveSlot) == 0x14, "card record header");
 #endif
 
 typedef struct {
@@ -154,7 +154,7 @@ typedef struct {
     McAccountIndex *accountIndex;
     Ovl2McRec *accounts[3];
     Ovl2McRec *workingAccount;
-    McSaveRecord *f2FC[6];
+    McSaveRecord *saveRecords[6];
     McSaveRecord *workingSave;
     s32 infoPollCountdown;
     char pad31C[4];
@@ -649,7 +649,7 @@ typedef struct {
 
 /* The grid points to the active segment at +0x3C. The two-stage
    transform uses secondPhaseEnd - firstPhaseEnd for its second span. */
-typedef struct { short f0, f2, firstPhaseStart, firstPhaseEnd, secondPhaseEnd, transformIndex, rampIndex, orderingTableIndex; } MenuDrawSegment;
+typedef struct { short transformX, transformY, firstPhaseStart, firstPhaseEnd, secondPhaseEnd, transformIndex, rampIndex, orderingTableIndex; } MenuDrawSegment;
 
 typedef struct { s16 f0, f2; char pad4[8]; } MenuGridEntry;
 
@@ -731,7 +731,7 @@ typedef struct { int w0, w4; } Ovl2CurW;
 typedef struct {
     short x0, y0, x1, y1;
     u8 r, g, b, abe;
-    short fC, fE;
+    short selectionIndex, selectionValue;
     int f10;
 } Ovl2PrimSrcG;
 
@@ -739,17 +739,17 @@ typedef struct {
 typedef struct {
     short x0, y0;
     u8 r, g, b, abe;
-    u16 f8;
-    short fA, fC, fE;
+    u16 clutX;
+    short clutY, textureX, textureY;
     short w, h;
-    short f14, f16;
+    short selectionIndex, selectionValue;
     int f18;
 } Ovl2SprSrcG;
 
 /* Record resultsList points to (a list of entry bytes, then a count at 0x3C, two tallies and the index of the last entry at 0x3F). */
 typedef struct {
-    u8 f0[0x3C];
-    u8 f3C, f3D, f3E, f3F;
+    u8 missionSlots[0x3C];
+    u8 missionCount, stageEntryCount, stageOptionCount, selectedIndex;
 } Ovl2List;
 
 /* Scratch block as advanceAndDrawMenuPathSprites lays it out. */
@@ -845,10 +845,10 @@ typedef struct {
 
 /* The record saveMenuState points to: page and item bytes, state flags and the packet cursor. */
 typedef struct {
-    u8 page, step, exitRequest, pendingChoice, port, f5, slot, f7, hidePortSelection, hideRotatingQuads, fA, padB;
+    u8 page, step, exitRequest, pendingChoice, port, accountIndex, slot, fadeCountdown, hidePortSelection, hideRotatingQuads, suppressStoredDetails, padB;
     int packetCursor;
     int packetBuffers[2];
-    short f18, f1A;
+    short discPromptOffset, accountNameLayout;
 } SaveMenuState;
 
 #if defined(__clang__) && defined(__mips__)

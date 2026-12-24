@@ -2463,7 +2463,7 @@ void drawFlightHud(Unk80063E4C *p)
     h.dim = p->dim;
     h.mode = sharedHudState.timerMode;
     h.frames = sharedHudState.timerFrames;
-    h.color = sharedHudState.f11;
+    h.color = sharedHudState.digitColor;
     h.lineR = sharedHudState.brightRed;
     h.lineG = sharedHudState.brightGreen;
     h.lineB = sharedHudState.brightBlue;

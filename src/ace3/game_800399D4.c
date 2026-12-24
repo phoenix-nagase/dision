@@ -204,7 +204,7 @@ void initMissionHud(void)
     sharedHudState.timerFrames = 0;
     p = &sharedHudState;
     p->targetSlot = 0xFF;
-    p->f12 = 0xFF;
+    p->lockedTargetSlot = 0xFF;
     p->cameraTargetSlot = 0xFF;
     p->warningState = 0;
     p->warningTicks = 0;
@@ -228,7 +228,7 @@ void resetHudWarningColors(void)
     p->dimRed = 0;
     p->dimGreen = 0x83;
     p->dimBlue = 0;
-    p->f11 = 0;
+    p->digitColor = 0;
 }
 
 void drawMissionHud(Unk80063E4C *arg0)
@@ -250,7 +250,7 @@ void updateHudWarningColors(Unk80063E4C *arg0)
 
     if (arg0->damageAndAuthorityFlags & 7)
         p->warningTicks = 0xF;
-    if (objectViewState.f2C & 2) {
+    if (objectViewState.warningFlags & 2) {
         p->warningState = 1;
     } else if (p->warningTicks > 0) {
         p->warningState = 2;
@@ -265,7 +265,7 @@ void updateHudWarningColors(Unk80063E4C *arg0)
         p->brightRed = 0xFF;
         p->brightGreen = 0;
         p->brightBlue = 0;
-        p->f11 = 1;
+        p->digitColor = 1;
     } else if (p->warningState == 2 && p->timerFrames % 6 < 4) {
         p->dimRed = 0x43;
         p->dimGreen = 0;
@@ -273,7 +273,7 @@ void updateHudWarningColors(Unk80063E4C *arg0)
         p->brightRed = 0x83;
         p->brightGreen = 0;
         p->brightBlue = 0;
-        p->f11 = 1;
+        p->digitColor = 1;
     } else {
         p->dimGreen = 0x83;
         p->dimRed = 0;
@@ -281,7 +281,7 @@ void updateHudWarningColors(Unk80063E4C *arg0)
         p->brightRed = 0;
         p->brightGreen = 0xFF;
         p->brightBlue = 0;
-        p->f11 = 0;
+        p->digitColor = 0;
     }
 }
 
@@ -294,11 +294,11 @@ void updatePlayerTargeting(Unk8003A23C *arg0)
     arg0->f10 = updateCameraTargetSlot();
     arg0->f14 = getLockedTargetSlot();
     q = &objectViewState;
-    q->f20 = arg0->f4;
+    q->targetAngleLimit = arg0->f4;
     if (shouldUseAlternateWeapon() == 0)
-        q->f24 = arg0->f8;
+        q->targetRangeLimit = arg0->f8;
     else
-        q->f24 = arg0->fC;
+        q->targetRangeLimit = arg0->fC;
 }
 
 s32 projectTargetMarkers(void);
@@ -376,9 +376,9 @@ s32 findNearestCameraTarget(void)
 s32 getLockedTargetSlot(void)
 {
     SharedHudState *p = &sharedHudState;
-    if (p->f12 == 0xFF)
+    if (p->lockedTargetSlot == 0xFF)
         return -1;
-    return p->f12;
+    return p->lockedTargetSlot;
 }
 
 s32 shouldUseAlternateWeapon(void)
@@ -401,7 +401,7 @@ s32 getPlayerGunOverride(void)
 
 s32 getPlayerWeaponOverride(void)
 {
-    s32 i = sharedHudState.f12;
+    s32 i = sharedHudState.lockedTargetSlot;
     s32 v;
 
     if (gameDisplayState->missionSlot == 0x16) {
@@ -572,7 +572,7 @@ void updateApproachWarning(void)
     q = &objectViewState;
     c = &sharedHudState;
     c->timerMode = b->timerMode;
-    q->f2C &= ~2;
+    q->warningFlags &= ~2;
     if (!(~stageScene->sceneState & 4)) {
         if (*(s32 *)&stageScene->sceneTicks == 0)
             initApproachSound((u8 *)&approachWarningVoice, 3, 3, 0x400, 0x10);
@@ -591,7 +591,7 @@ void updateApproachWarning(void)
                 getLocalPositionDelta(s2, e + 8, &v);
                 if (v.vz >= 0) {
                     if (angleFromForward((int *)&v) < 0x600 || d < 0x800) {
-                        q->f2C |= 2;
+                        q->warningFlags |= 2;
                         m = d >> 9;
                         if (m < 2)
                             m = 2;
@@ -1874,10 +1874,10 @@ void initTargetHudPackets(void)
     typedef struct {
         u_long tag;
         u_long tpage;
-        LINE_F2 f8[0x40];
-        Unk800BCFBC_408 f408[0x80];
-        SPRT f1008[0x40];
-        SPRT f1508[4];
+        LINE_F2 linesF2[0x40];
+        Unk800BCFBC_408 linesF3[0x80];
+        SPRT labelAndIconSprites[0x40];
+        SPRT distanceDigits[4];
     } Queue;
     /* What targetPacketLists points to: the two buffers, then a count per packet run. */
     typedef struct { int buf[2]; int n[4]; } Lists;
@@ -1892,28 +1892,28 @@ void initTargetHudPackets(void)
         targetPacketBase = (int)allocResidentBytes(0x1558);
         ((Lists *)targetPacketLists)->buf[i] = targetPacketBase;
         for (j = 0; j < 0x40; j++) {
-            setLineF2(&QUEUE->f8[j]);
-            (QUEUE->f8 + j)->r0 = 0;
-            (QUEUE->f8 + j)->g0 = 0xFF;
-            (QUEUE->f8 + j)->b0 = 0;
-            setSemiTrans(&QUEUE->f8[j], 1);
+            setLineF2(&QUEUE->linesF2[j]);
+            (QUEUE->linesF2 + j)->r0 = 0;
+            (QUEUE->linesF2 + j)->g0 = 0xFF;
+            (QUEUE->linesF2 + j)->b0 = 0;
+            setSemiTrans(&QUEUE->linesF2[j], 1);
         }
         for (j = 0; j < 0x80; j++) {
-            setLineF3((LINE_F3 *)&QUEUE->f408[j]);
-            ((LINE_F3 *)&QUEUE->f408[j])->r0 = 0;
-            ((LINE_F3 *)&QUEUE->f408[j])->g0 = 0xFF;
-            ((LINE_F3 *)&QUEUE->f408[j])->b0 = 0;
-            setSemiTrans(&QUEUE->f408[j], 1);
+            setLineF3((LINE_F3 *)&QUEUE->linesF3[j]);
+            ((LINE_F3 *)&QUEUE->linesF3[j])->r0 = 0;
+            ((LINE_F3 *)&QUEUE->linesF3[j])->g0 = 0xFF;
+            ((LINE_F3 *)&QUEUE->linesF3[j])->b0 = 0;
+            setSemiTrans(&QUEUE->linesF3[j], 1);
         }
         for (j = 0; j < 0x40; j++) {
-            setSprt(&QUEUE->f1008[j]);
-            QUEUE->f1008[j].clut = 0x7F9B;
-            setSemiTrans(&QUEUE->f1008[j], 1);
+            setSprt(&QUEUE->labelAndIconSprites[j]);
+            QUEUE->labelAndIconSprites[j].clut = 0x7F9B;
+            setSemiTrans(&QUEUE->labelAndIconSprites[j], 1);
         }
         for (j = 0; j < 4; j++) {
-            setSprt(&QUEUE->f1508[j]);
-            QUEUE->f1508[j].clut = 0x7F98;
-            setSemiTrans(&QUEUE->f1508[j], 1);
+            setSprt(&QUEUE->distanceDigits[j]);
+            QUEUE->distanceDigits[j].clut = 0x7F98;
+            setSemiTrans(&QUEUE->distanceDigits[j], 1);
         }
         setlen(QUEUE, 1);
         QUEUE->tpage = 0xE1000636;
@@ -1927,9 +1927,9 @@ void updateTargetHud(void)
 {
     if (gameDisplayState->primaryWeaponId == 5 || gameDisplayState->primaryWeaponId == 6 || gameDisplayState->primaryWeaponId == 9
         || (shouldUseAlternateWeapon() == 1 && (gameDisplayState->alternateWeaponId == 5 || gameDisplayState->alternateWeaponId == 6 || gameDisplayState->alternateWeaponId == 9))) {
-        sharedHudState.f10 = 1;
+        sharedHudState.showBallisticImpact = 1;
     } else {
-        sharedHudState.f10 = 0;
+        sharedHudState.showBallisticImpact = 0;
     }
     updateTargetMarkerStates();
     updateLockReticle();
@@ -2001,7 +2001,7 @@ void updateTargetMarkerStates(void)
     s32 i;
 
     c = &sharedHudState;
-    c->f12 = 0xFF;
+    c->lockedTargetSlot = 0xFF;
     i = 2;
     d = c;
     u = &reticle.slot;
@@ -2034,13 +2034,13 @@ void updateTargetMarkerStates(void)
                 continue;
             if (!(~*(s32 *)missionPhaseState & 4))
                 continue;
-            if (d->f10 != 0)
+            if (d->showBallisticImpact != 0)
                 continue;
             if (o->reticleRequestStatus == 0 || reticle.slot != i) {
                 o->reticleRequestStatus = tryStartLockReticle(i);
             } else if (u[-1] == 2) {
                 o->markerState = 3;
-                d->f12 = i;
+                d->lockedTargetSlot = i;
             } else if (u[-1] == 0) {
                 o->reticleRequestStatus = 0;
             }
@@ -2789,18 +2789,18 @@ void initPanelPackets(void)
 {
     /* panelPacketLists holds both buffer addresses followed by two counters. */
     typedef struct {
-        SPRT f0[2];
-        TILE f28[3];
-        DR_TPAGE f58[2];
-        SPRT f68[16];
+        SPRT transitionSprites[2];
+        TILE transitionTiles[3];
+        DR_TPAGE transitionDrawPages[2];
+        SPRT messageSprites[16];
         DR_TPAGE f1A8[8];
-        POLY_FT4 f1E8[2];
+        POLY_FT4 portraitQuads[2];
         TILE f238[3];
-        DR_TPAGE f268[2];
+        DR_TPAGE portraitDrawPages[2];
     } Buf;
 #if defined(__clang__) && defined(__mips__)
     _Static_assert(sizeof(Buf) == 0x278, "panel packet buffer");
-    _Static_assert(__builtin_offsetof(Buf, f1E8[0].code) == 0x1EF, "quad code");
+    _Static_assert(__builtin_offsetof(Buf, portraitQuads[0].code) == 0x1EF, "quad code");
     _Static_assert(__builtin_offsetof(Buf, f238[0].code) == 0x23F, "tile code");
 #endif
     typedef struct { int buffers[2]; int counts[2]; } HudLists;
@@ -2815,8 +2815,8 @@ void initPanelPackets(void)
         panelPacketBase = (int)allocResidentBytes(sizeof(Buf));
         ((HudLists *)panelPacketLists)->buffers[i] = panelPacketBase;
         for (j = 0; j < 16; j++) {
-            setSprt(&((Buf *)panelPacketBase)->f68[j]);
-            setSemiTrans(&((Buf *)panelPacketBase)->f68[j], 1);
+            setSprt(&((Buf *)panelPacketBase)->messageSprites[j]);
+            setSemiTrans(&((Buf *)panelPacketBase)->messageSprites[j], 1);
         }
         /* The third sprite starts at +0x28, where the first tile is
          * initialized below. Address all three from the allocation. */
@@ -2829,27 +2829,27 @@ void initPanelPackets(void)
             setSemiTrans(s, 1);
         }
 
-        s = &((Buf *)panelPacketBase)->f0[0];
+        s = &((Buf *)panelPacketBase)->transitionSprites[0];
         s->u0 = 0xAA;
         s->v0 = 0;
         s->w = 0x31;
         s->h = 0xF;
-        s = &((Buf *)panelPacketBase)->f0[1];
+        s = &((Buf *)panelPacketBase)->transitionSprites[1];
         s->u0 = 0xCC;
         s->v0 = 0x10;
         s->w = 0xE;
         s->h = 0x28;
 
         for (j = 0; j < 3; j++) {
-            TILE *p = &((Buf *)panelPacketBase)->f28[j];
+            TILE *p = &((Buf *)panelPacketBase)->transitionTiles[j];
 
             setTile(p);
             setSemiTrans(p, 1);
         }
-        setlen(&((Buf *)panelPacketBase)->f58[0], 1);
-        ((Buf *)panelPacketBase)->f58[0].code[0] = 0xE1000636;
-        setlen(&((Buf *)panelPacketBase)->f58[1], 1);
-        ((Buf *)panelPacketBase)->f58[1].code[0] = 0xE1000616;
+        setlen(&((Buf *)panelPacketBase)->transitionDrawPages[0], 1);
+        ((Buf *)panelPacketBase)->transitionDrawPages[0].code[0] = 0xE1000636;
+        setlen(&((Buf *)panelPacketBase)->transitionDrawPages[1], 1);
+        ((Buf *)panelPacketBase)->transitionDrawPages[1].code[0] = 0xE1000616;
         /* Walk the FT4 and final tile arrays from their command bytes.
          * Length is four bytes earlier and RGB immediately precedes code. */
         pft = (u8 *)panelPacketBase + 0x1EF;
@@ -2863,7 +2863,7 @@ void initPanelPackets(void)
             code[0] |= 2;
         }
         {
-            POLY_FT4 *p = &((Buf *)panelPacketBase)->f1E8[0];
+            POLY_FT4 *p = &((Buf *)panelPacketBase)->portraitQuads[0];
 
             p->tpage = 0x25;
             p++;
@@ -2889,10 +2889,10 @@ void initPanelPackets(void)
             code[-1] = 0;
             code[0] |= 2;
         }
-        setlen(&((Buf *)panelPacketBase)->f268[0], 1);
-        ((Buf *)panelPacketBase)->f268[0].code[0] = 0xE1000616;
-        setlen(&((Buf *)panelPacketBase)->f268[1], 1);
-        ((Buf *)panelPacketBase)->f268[1].code[0] = 0xE1000616;
+        setlen(&((Buf *)panelPacketBase)->portraitDrawPages[0], 1);
+        ((Buf *)panelPacketBase)->portraitDrawPages[0].code[0] = 0xE1000616;
+        setlen(&((Buf *)panelPacketBase)->portraitDrawPages[1], 1);
+        ((Buf *)panelPacketBase)->portraitDrawPages[1].code[0] = 0xE1000616;
     }
     resetPanelTransition();
     resetPanelPortrait();
@@ -3341,9 +3341,9 @@ void updatePanelSelection(Unk80063E4C *state)
     u8 active = 0;
     int a, b;
 
-    if (objectViewState.f2C & 2)
+    if (objectViewState.warningFlags & 2)
         selectPanelMessagePair(1);
-    else if (objectViewState.f2C & 1)
+    else if (objectViewState.warningFlags & 1)
         selectPanelMessagePair(2);
     else if (state->damageAndAuthorityFlags & 7) {
         selectPanelMessagePair(0);

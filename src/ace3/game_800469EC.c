@@ -7,9 +7,9 @@
 typedef struct { u8 phase; u8 glyphIndex; s16 phaseTick; s16 x; s16 y; } Unk800BCFEC_8;
 /* The primitives of one frame: 0x800BCFEC has one for each draw buffer. */
 typedef struct {
-    SPRT f0[0x20];
-    POLY_FT4 f280[0x20];
-    DR_TPAGE f780;
+    SPRT sprites[0x20];
+    POLY_FT4 quads[0x20];
+    DR_TPAGE drawTPage;
 } MessagePacketBuffer;
 typedef struct {
     MessagePacketBuffer *packetBuffers[2];
@@ -547,7 +547,7 @@ s32 updatePrimaryGun(s32 i)
 
     if (!rule)
         return 1;
-    if (p->targetDistance < rule->f4) {
+    if (p->targetDistance < rule->rangeLimit) {
         switch (primaryObjectBindings[i].behaviorParams->behaviorMode) {
         case 0:
             if (p->targetAngle > 0x800 && p->targetAngle < 0x2000)
@@ -566,7 +566,7 @@ s32 updatePrimaryGun(s32 i)
                 score++;
             break;
         }
-        switch (rule->f0) {
+        switch (rule->gunKind) {
         case 1:
             if ((p->weaponCounters.word & 0x41) == 0x40)
                 score++;
@@ -602,7 +602,7 @@ s32 updatePrimaryGun(s32 i)
             break;
         }
         if (score == 2) {
-            queueParticleKind(obj->flags, (ObjectPose *)&obj->position, &obj->velocity, rule->f0 - 1);
+            queueParticleKind(obj->flags, (ObjectPose *)&obj->position, &obj->velocity, rule->gunKind - 1);
         }
     } else {
         p->weaponCounters.parts.count = 0;
@@ -631,7 +631,7 @@ s32 updatePrimaryLauncher(s32 i)
     s32 mode;
     s32 flags;
 
-    if (!cfg || !cfg->f0)
+    if (!cfg || !cfg->launcherKind)
         return 0;
     if (gameDisplayState->missionSlot == 0x17 && stageScene->sceneArgument == 0) {
         if (obj->position.vy > -0x3C00000)
@@ -654,7 +654,7 @@ s32 updatePrimaryLauncher(s32 i)
             return 0;
         }
     }
-    if (p->targetAngle < cfg->f4 && p->targetDistance <= cfg->f8) {
+    if (p->targetAngle < cfg->targetAngleLimit && p->targetDistance <= cfg->rangeLimit) {
         p->weaponCounters.parts.timer++;
     } else {
         p->weaponCounters.parts.timer = 0;
@@ -671,7 +671,7 @@ s32 updatePrimaryLauncher(s32 i)
         }
     }
     if (p->weaponCounters.parts.timer >= delay || (p->pursuitTargetSlot && (~objectSlotFlags[p->pursuitTargetSlot] & 0x400))) {
-        kind = cfg->f0;
+        kind = cfg->launcherKind;
         if (kind == 3 && (objectSlotFlags[p->pursuitTargetSlot] & 0x400))
             kind = 1;
         switch (kind) {
@@ -729,7 +729,7 @@ s32 updatePrimaryLauncher(s32 i)
     if (p->pursuitTargetSlot)
         return 0;
     if (p->weaponCounters.parts.timer > (delay >> 1) && p->weaponCounters.parts.timer < params->launchDelayTicks)
-        objectViewState.f2C |= 1;
+        objectViewState.warningFlags |= 1;
     if (p->weaponCounters.parts.timer == (delay >> 2)) {
         if ((objectSlotFlags[i] & 0x800000) && (obj->flags & 0x80))
             requestPanelCue(6, 0, primaryObjectBindings[i].kindParams->panelCueSelector);
@@ -791,7 +791,7 @@ void initDebriefReplay(void)
     p->f1 = 0;
     p->frames.ticks = 0;
     p->mission = gameDisplayState->missionSlot;
-    p->f5 = gameDisplayState->missionSlot;
+    p->nextMissionSlot = gameDisplayState->missionSlot;
     p->rank = 4;
     p->count = 0;
     p->samples = 0;
@@ -2343,7 +2343,7 @@ void updateActiveObjectGroups(void)
     s32 i;
 
     for (i = 0; i < objectGroupCount; i++) {
-        if (objectGroupStates[i].f0 & 1) {
+        if (objectGroupStates[i].flags & 1) {
             updateObjectGroup(i);
         }
     }
@@ -2362,41 +2362,41 @@ s32 updateObjectGroup(s32 arg0)
     s32 i;
     s32 bit;
 
-    for (i = 0; i < group->f2; i++) {
-        if (objectSlotFlags[group->f4[i]] & 1) {
+    for (i = 0; i < group->memberCount; i++) {
+        if (objectSlotFlags[group->memberSlots[i]] & 1) {
             if (count == 0) {
-                state->f6 = group->f4[i];
-                objectSlotFlags[group->f4[i]] &= ~0x100000;
+                state->leaderSlot = group->memberSlots[i];
+                objectSlotFlags[group->memberSlots[i]] &= ~0x100000;
             } else {
-                objectSlotFlags[group->f4[i]] |= 0x100000;
+                objectSlotFlags[group->memberSlots[i]] |= 0x100000;
             }
-            members[count] = group->f4[i];
+            members[count] = group->memberSlots[i];
             count++;
-            if (state->f7 != 1) {
-                bit = 1 << group->f4[i];
+            if (state->breakawayMode != 1) {
+                bit = 1 << group->memberSlots[i];
                 if (particlePools->projectileTargetMaskLo & bit) {
-                    state->f7 = 1;
-                    state->f8 = 0;
+                    state->breakawayMode = 1;
+                    state->modeTicks = 0;
                 }
             }
         }
     }
-    state->f4 = count;
-    if (state->f4 < 2) {
+    state->memberCount = count;
+    if (state->memberCount < 2) {
         releaseObjectGroup(arg0);
     }
-    lead = objectSlotState[state->f6];
+    lead = objectSlotState[state->leaderSlot];
     if (lead == 0) {
         return 1;
     }
-    if (state->f7 != 1 && (lead->trackingFlags & 0x20)) {
-        state->f7 = 1;
-        state->f8 = 0;
+    if (state->breakawayMode != 1 && (lead->trackingFlags & 0x20)) {
+        state->breakawayMode = 1;
+        state->modeTicks = 0;
     }
-    for (i = 1; i < state->f4; i++) {
+    for (i = 1; i < state->memberCount; i++) {
         c = &objectControllers[members[i]];
-        if (state->f7 == 1) {
-            if (state->f8 == 0) {
+        if (state->breakawayMode == 1) {
+            if (state->modeTicks == 0) {
                 c->requestedSteeringId = 0xC;
                 c->requestedActionId = 0x17;
                 c->speedMode = 0;
@@ -2411,11 +2411,11 @@ s32 updateObjectGroup(s32 arg0)
             }
         } else {
             c->requestedActionId = 3;
-            c->actionTargetSlot = state->f6;
-            getGroupMemberOffset(state->f4, i, &c->actionVector);
+            c->actionTargetSlot = state->leaderSlot;
+            getGroupMemberOffset(state->memberCount, i, &c->actionVector);
         }
     }
-    state->f8++;
+    state->modeTicks++;
 }
 
 void getGroupMemberOffset(s32 arg0, s32 arg1, VECTOR *arg2)
@@ -2436,10 +2436,10 @@ void releaseObjectGroup(s32 arg0)
     ObjectGroupDef *p;
     s32 i;
 
-    q->f0 &= ~1;
+    q->flags &= ~1;
     p = &objectGroupDefs[arg0];
-    for (i = 0; i < p->f2; i++) {
-        objectSlotFlags[p->f4[i]] &= ~0x100000;
+    for (i = 0; i < p->memberCount; i++) {
+        objectSlotFlags[p->memberSlots[i]] &= ~0x100000;
     }
 }
 
@@ -2569,13 +2569,13 @@ void initDisplayMessageBuffers(void)
         messagePacketBuffer = (MessagePacketBuffer *)allocResidentBytes(sizeof(MessagePacketBuffer));
         displayMessageState->packetBuffers[i] = messagePacketBuffer;
         for (j = 0; j < 0x20; j++) {
-            setPolyFT4(&messagePacketBuffer->f280[j]);
+            setPolyFT4(&messagePacketBuffer->quads[j]);
         }
         for (j = 0; j < 0x20; j++) {
-            setSprt(&messagePacketBuffer->f0[j]);
+            setSprt(&messagePacketBuffer->sprites[j]);
         }
-        setlen(&messagePacketBuffer->f780, 1);
-        messagePacketBuffer->f780.code[0] = 0xE1000656;
+        setlen(&messagePacketBuffer->drawTPage, 1);
+        messagePacketBuffer->drawTPage.code[0] = 0xE1000656;
     }
     for (j = 0; j < 0x20; j++) {
         displayMessageState->glyphs[j].phase = 0;
@@ -2606,12 +2606,12 @@ void submitDisplayMessagePrimitives(void)
     s32 i;
 
     for (i = 0; i < displayMessageState->quadCount; i++) {
-        addPrim(ot, &messagePacketBuffer->f280[i]);
+        addPrim(ot, &messagePacketBuffer->quads[i]);
     }
     for (i = 0; i < displayMessageState->spriteCount; i++) {
-        addPrim(ot, &messagePacketBuffer->f0[i]);
+        addPrim(ot, &messagePacketBuffer->sprites[i]);
     }
-    addPrim(ot, &messagePacketBuffer->f780);
+    addPrim(ot, &messagePacketBuffer->drawTPage);
 }
 
 void updateAndDrawDisplayMessage(void)
@@ -2647,7 +2647,7 @@ void buildAndStepMessageGlyphs(void)
             continue;
         }
         if (e->phase == 1) {
-            sprt = &messagePacketBuffer->f0[displayMessageState->spriteCount];
+            sprt = &messagePacketBuffer->sprites[displayMessageState->spriteCount];
             sprt->r0 = 0x80;
             sprt->g0 = 0x80;
             sprt->b0 = 0x80;
@@ -2674,7 +2674,7 @@ void buildAndStepMessageGlyphs(void)
             s32 ph = g[3];
             s32 c;
 
-            poly = &messagePacketBuffer->f280[displayMessageState->quadCount];
+            poly = &messagePacketBuffer->quads[displayMessageState->quadCount];
             setXYWH(poly, x, y, pw, ph);
             setSemiTrans(poly, 1);
             setUVWH(poly, g[0], g[1], g[2], g[3]);
@@ -2698,7 +2698,7 @@ void buildAndStepMessageGlyphs(void)
             h = g[3] >> e->phaseTick;
             x = e->x + ((g[2] - w) >> 1);
             y = e->y + ((g[3] - h) >> 1);
-            poly = &messagePacketBuffer->f280[displayMessageState->quadCount];
+            poly = &messagePacketBuffer->quads[displayMessageState->quadCount];
             poly->r0 = 0x80;
             poly->g0 = 0x80;
             poly->b0 = 0x80;
@@ -2745,8 +2745,8 @@ void selectDisplayMessage(s32 id)
     }
     r = &displayMessages[id];
     displayMessageState->messageId = id;
-    displayMessageState->holdTicks = r->f1;
-    displayMessageState->clutOffset = r->f2;
+    displayMessageState->holdTicks = r->holdTicks;
+    displayMessageState->clutOffset = r->clutOffset;
     displayMessageState->glyphCount = 0;
     if (r->flags & 1) {
         scheduleGameSample((u8)r->selector, 0x1E);
@@ -2878,11 +2878,11 @@ void initMissionObjects(void)
 
     objectGroupStates = (GroupState *)allocResidentBytes(objectGroupCount * sizeof(GroupState));
     for (i = 0; i < objectGroupCount; i++) {
-        objectGroupStates[i].f0 = 1;
-        objectGroupStates[i].f4 = objectGroupDefs[i].f2;
-        objectGroupStates[i].f6 = objectGroupDefs[i].f4[0];
-        objectGroupStates[i].f7 = 0;
-        objectGroupStates[i].f8 = 0;
+        objectGroupStates[i].flags = 1;
+        objectGroupStates[i].memberCount = objectGroupDefs[i].memberCount;
+        objectGroupStates[i].leaderSlot = objectGroupDefs[i].memberSlots[0];
+        objectGroupStates[i].breakawayMode = 0;
+        objectGroupStates[i].modeTicks = 0;
     }
 
     missionObjectLinkFlags = (s32 *)allocResidentBytes(objectLinkCount * sizeof(s32));
@@ -3000,7 +3000,7 @@ void initPrimaryObjectSlots(void)
 {
     /* Members the shared structs leave as padding: the first three bytes of a
        primaryObjectDefs record and the two words before f14 of a objectControllers record. */
-    typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; VECTOR f4; SVECTOR f14; } Unk800BCF00_x;
+    typedef struct { u8 targetGroup; u8 objectTypeId; u8 modelIndex; u8 f3; VECTOR position; SVECTOR rotation; } Unk800BCF00_x;
     typedef struct { s32 f0; s16 f4; s16 f6; s16 f8; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_x;
     Unk800BCE4C *obj;
     Unk800BCF00_x *rec;
@@ -3023,18 +3023,18 @@ void initPrimaryObjectSlots(void)
         targetMarkerSlots[i] = (TargetMarkerSlot *)allocResidentBytes(sizeof(TargetMarkerSlot));
         objectSlotState[i] = (ObjectSlotState *)allocResidentBytes(sizeof(ObjectSlotState));
         resetObjectSlotState(i);
-        if (rec->f0 == 0) {
+        if (rec->targetGroup == 0) {
             obj->flags |= 0x40;
-        } else if (rec->f0 == 1) {
+        } else if (rec->targetGroup == 1) {
             obj->flags |= 0x80;
-        } else if (rec->f0 == 2) {
+        } else if (rec->targetGroup == 2) {
             obj->flags |= 0x100;
         }
-        obj->f4 = rec->f2;
+        obj->f4 = rec->modelIndex;
         obj->hitPoints = kind->initialHitPoints;
-        obj->f48 = rec->f1;
-        obj->position = rec->f4;
-        obj->rotation = rec->f14;
+        obj->f48 = rec->objectTypeId;
+        obj->position = rec->position;
+        obj->rotation = rec->rotation;
         objectSlotState[i]->playerDistance = worldDistance(&obj->position, &sceneObjectSlots[0]->position);
         obj->localVelocity.vx = 0;
         obj->localVelocity.vy = 0;

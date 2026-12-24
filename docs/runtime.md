@@ -7898,3 +7898,43 @@ For each record the corresponding write step (800E5A28 or 800E5CA4)
 starts with 0x41434533, XORs every 32-bit word after the first and
 stores the result in the first word before opening the file. The
 account calculation follows the slot and mask update.
+
+## Object group release
+
+At 8004BA7C the first active slot in definition order leads the group. Followers normally target that slot with action 3. The group breaks away if the low projectile target mask includes an active member or if the leader has tracking bit 0x20 set. Only the first tick requests steering 0x0C and action 0x17. A follower with flag 0x400000 releases the group and sets both requests to 0xFF.
+
+With fewer than two active members, release clears the group active bit and all listed slots’ 0x100000 bits. Execution continues to the leader lookup. With no active members the previous leader slot remains in use. A missing leader state returns before the tick increment.
+
+## Mission event interval timing
+
+In scene state 4 with argument zero and display flag 0x20000000 clear, mission slots 0x0E and 0x35 use two signed halfwords at mission parameter offsets 0x20 and 0x22. At scene tick 60 the game clears event mask 0x02 and seeds the interval counter. The same update increments it to 150 frames before the first threshold on slot 0x0E and 120 before it on slot 0x35. Only the former lands on the script 0 equality that tick.
+
+At the first threshold, script 1 runs before the counter resets and mask 0x02 is set. During countdown the timer shows the second threshold minus the counter. Slot 0x0E calls script 2 with 600 frames left. Slot 0x35 calls it at zero. On reaching the second threshold both reset the counter and clear the mask.
+
+## Save details during a card write
+
+`prepareSaveSlotWrite` reads the working account’s slot mask before packing the account. If the selected slot was empty, the menu keeps showing the no-data label during the write. An overwrite keeps the previous details visible. The same flag switches the occupancy check from the indexed account to the working copy.
+
+## Menu choice pointer motion
+
+All four pointers share the offsets of bank 0’s second motion record. The draw routine reads both offsets as signed halfwords. Each frame the selected pointer gains one unit of angular speed up to 128. The others slow by one. When a pointer slows from 6 to 5, the routine subtracts 32 from its angle before adding 5, for a net change of −27. On the next unselected frame the speed drops to zero.
+
+## Player launch offsets
+
+The player missile routines spend one round before building the launch pose.
+An even remaining count selects the vector at effects offset 0x98 and an odd
+count selects 0xA0. Gun particles use the single vector at 0x90. Both paths
+rotate the local offset by the aircraft rotation, shift each result left by
+four, then add the aircraft position. The pose keeps the aircraft rotation.
+
+## Weapon selection during stage initialization
+
+After resetting the effect pools, `initStageEffects` checks menu mode bit
+`0x10`. If it is set, the first pad's held bits can override the weapon IDs.
+Mission slots `0x0D`, `0x2A` and `0x38` skip the entire check.
+
+The first eligible combination wins. Mask `0x1008` sets both IDs to 7, except
+on slots `0x20`, `0x2F`, `0x35` and `0x37`, which continue to the next test.
+Mask `0x4008` sets both to 10 and `0x8008` sets both to 5. The final mask
+`0x2008` changes only the alternate ID to 9. These are bit tests, so holding
+additional buttons does not prevent a match.

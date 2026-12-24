@@ -25,10 +25,10 @@ Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effe
     used |= 1U << i;
     entry = &particlePools->delayedEffects[i];
     particlePools->delayedEffectMask = used;
-    entry->f0 = delay;
-    entry->f2 = effect;
-    entry->f4 = target;
-    entry->f8 = source;
+    entry->delay = delay;
+    entry->effectMask = effect;
+    entry->targetFlags = target;
+    entry->sourceFlags = source;
     return entry;
 }
 
@@ -45,15 +45,15 @@ void tickDelayedEffects(void)
         for (i = 0; i < 32; i++, r++) {
             if (~mask & (1U << i))
                 continue;
-            if (--r->f0 < 0) {
-                p = sceneObjectSlots[r->f4 & 0x3F];
+            if (--r->delay < 0) {
+                p = sceneObjectSlots[r->targetFlags & 0x3F];
                 mask &= ~(1U << i);
                 if ((p->flags & 0x4200) == 0x4200) {
-                    u32 filter = r->f8 & 0x1C0;
+                    u32 filter = r->sourceFlags & 0x1C0;
                     if (p->flags & filter)
                         continue;
-                    p->motionAndHitFlags |= (u16)r->f2;
-                    p->hitSourceFlags = r->f8;
+                    p->motionAndHitFlags |= (u16)r->effectMask;
+                    p->hitSourceFlags = r->sourceFlags;
                 }
             }
         }
@@ -646,7 +646,7 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     limit = p->turnLimit;
     clearance = (y >> 12) + 0x190;
     gain = limit * 4;
-    clearance -= cell->f16;
+    clearance -= cell->collisionThresholdY;
     scaled = clearance * gain;
     v = scaled / 200;
     p->pitchDelta = v;
@@ -1106,7 +1106,7 @@ void resolveWeaponProjectileCollisions(void)
                 continue;
             cell = map->cellModels[index];
             h1 = py >> 12;
-            limit = cell->f16;
+            limit = cell->collisionThresholdY;
             h2 = y >> 12;
             if (h1 < limit && h2 < limit)
                 continue;
@@ -1907,7 +1907,7 @@ void updateGunShots(void)
                     cell = grid->cellModels[n];
                     y0 = oy >> 12;
                     y1 = ny >> 12;
-                    if (y0 < cell->f16 && y1 < cell->f16) {
+                    if (y0 < cell->collisionThresholdY && y1 < cell->collisionThresholdY) {
                         continue;
                     }
                     edge = castTerrainAtStart((s32 *)&s->start, (s32 *)&at, (s32 *)&hit, 0x1F800000);

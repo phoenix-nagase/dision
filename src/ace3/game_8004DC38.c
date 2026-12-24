@@ -117,7 +117,7 @@ PrimaryObjectDef *primaryObjectDefs;
 void enablePrimaryObjectModel(s32 arg0);
 void activatePrimaryObject(s32 arg0);
 /* The three words at +0xC of a objectControllers record, which the shared struct leaves as padding. */
-typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 f14; } Unk800BCEC0_C;
+typedef struct { char pad0[0xC]; s32 fC; s32 f10; s32 forwardAcceleration; } Unk800BCEC0_C;
 
 void prepareMissionGuidanceActors(void)
 {
@@ -160,7 +160,7 @@ void prepareMissionGuidanceActors(void)
         q->rollRate = 0;
         ((Unk800BCEC0_C *)q)->fC = 0;
         ((Unk800BCEC0_C *)q)->f10 = 0;
-        ((Unk800BCEC0_C *)q)->f14 = 0;
+        ((Unk800BCEC0_C *)q)->forwardAcceleration = 0;
         q->pendingTurn.vx = 0;
         q->pendingTurn.vy = 0;
         q->pendingTurn.vz = 0;
@@ -744,7 +744,7 @@ extern s32 actorPitchBase[];
 extern s32 actorPitchShift[];
 
 /* The per-object indices at +8 correspond to ParticlePools.slots[64]. */
-typedef struct { char pad0[8]; u8 f8[0x40]; } Unk800BD080_8;
+typedef struct { char pad0[8]; u8 projectileSlotByTarget[0x40]; } Unk800BD080_8;
 
 s32 stepThreatResponseAction(s32 arg0)
 {
@@ -752,7 +752,7 @@ s32 stepThreatResponseAction(s32 arg0)
     PrimaryFlightProfile *k = primaryObjectBindings[arg0].flightParams;
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     ObjectController *p = &objectControllers[arg0];
-    Unk800BD080_C8 *m = &particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->f8[arg0]];
+    Unk800BD080_C8 *m = &particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->projectileSlotByTarget[arg0]];
     s32 lvl;
     s16 ang;
 
@@ -763,7 +763,7 @@ s32 stepThreatResponseAction(s32 arg0)
         p->actionPhase = 1;
         p->actionCounter = w->threatResponseTicks + (w->baseThreatDelayTicks - (w->responseScale - 0x16));
         if (~objectSlotFlags[arg0] & 0x800000) {
-            s32 fl = particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->f8[arg0]].sourceFlags;
+            s32 fl = particlePools->weaponProjectiles[((Unk800BD080_8 *)particlePools)->projectileSlotByTarget[arg0]].sourceFlags;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
                 p->actionPhase = 0x10;
@@ -1256,14 +1256,14 @@ s32 updateDefaultPursuitTask(s32 arg0)
     }
     if (p->currentActionId == 1) {
         if (!(p->flags & 0x1000000)) {
-            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->f8) {
+            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->rangeLimit) {
                 p->requestedActionId = 4;
             }
             return 1;
         }
     } else if (p->currentActionId == 4) {
         if (!(p->flags & 0x1000000)) {
-            if (primaryObjectBindings[arg0].launcherParams->f8 < p->targetDistance) {
+            if (primaryObjectBindings[arg0].launcherParams->rangeLimit < p->targetDistance) {
                 p->requestedActionId = 1;
             }
             return 1;
@@ -1311,13 +1311,13 @@ s32 updateSlotPursuitTask(s32 arg0)
             return 1;
         }
         if (p->currentActionId == 1) {
-            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->f8) {
+            if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->rangeLimit) {
                 p->requestedActionId = 4;
             }
             return 1;
         }
         if (p->currentActionId == 4) {
-            if (primaryObjectBindings[arg0].launcherParams->f8 < p->targetDistance) {
+            if (primaryObjectBindings[arg0].launcherParams->rangeLimit < p->targetDistance) {
                 p->requestedActionId = 1;
             }
             return 1;
@@ -1388,14 +1388,14 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
         return 1;
     }
     if (p->currentActionId == 1) {
-        if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->f8) {
+        if (p->targetDistance < primaryObjectBindings[arg0].launcherParams->rangeLimit) {
             p->requestedActionId = 4;
         }
         p->taskCounter++;
         return 1;
     }
     if (p->currentActionId == 4) {
-        if (primaryObjectBindings[arg0].launcherParams->f8 < p->targetDistance) {
+        if (primaryObjectBindings[arg0].launcherParams->rangeLimit < p->targetDistance) {
             p->requestedActionId = 1;
         }
         p->taskCounter++;
@@ -1502,25 +1502,25 @@ s32 updateScriptedPathTask(s32 arg0)
     f = p->taskCounter % 8;
     a = &tbl[n];
     b = &tbl[n + 1];
-    if (b->f0 == -1) {
+    if (b->positionX == -1) {
         p->taskId = 0xFF;
         return 0;
     }
     v = o->position; /* never read again */
-    o->velocity.vx = (b->f0 - a->f0) * f / 8 + a->f0 - o->position.vx;
-    o->velocity.vy = (b->f4 - a->f4) * f / 8 + a->f4 - o->position.vy;
-    o->velocity.vz = (b->f8 - a->f8) * f / 8 + a->f8 - o->position.vz;
-    dx = b->fC - a->fC;
-    dy = b->fE - a->fE;
-    dz = b->f10 - a->f10;
+    o->velocity.vx = (b->positionX - a->positionX) * f / 8 + a->positionX - o->position.vx;
+    o->velocity.vy = (b->positionY - a->positionY) * f / 8 + a->positionY - o->position.vy;
+    o->velocity.vz = (b->positionZ - a->positionZ) * f / 8 + a->positionZ - o->position.vz;
+    dx = b->rotationX - a->rotationX;
+    dy = b->rotationY - a->rotationY;
+    dz = b->rotationZ - a->rotationZ;
     if ((dy & 0x3FFF) > 0x1C00 && (dy & 0x3FFF) < 0x2400) {
         if (dy > 0) {
             dy -= 0x2000;
         } else {
             dy += 0x2000;
         }
-        dx = 0x2000 - b->fC - a->fC;
-        dz = b->f10 + a->f10 - 0x2000;
+        dx = 0x2000 - b->rotationX - a->rotationX;
+        dz = b->rotationZ + a->rotationZ - 0x2000;
     }
     if (dx >= 0x2000) {
         dx -= 0x4000;
@@ -1540,9 +1540,9 @@ s32 updateScriptedPathTask(s32 arg0)
     if (dz < -0x2000) {
         dz += 0x4000;
     }
-    o->rotation.vx = a->fC + dx * f / 8;
-    o->rotation.vy = a->fE + dy * f / 8;
-    o->rotation.vz = a->f10 + dz * f / 8;
+    o->rotation.vx = a->rotationX + dx * f / 8;
+    o->rotation.vy = a->rotationY + dy * f / 8;
+    o->rotation.vz = a->rotationZ + dz * f / 8;
     p->requestedActionId = 0xD;
     p->requestedSteeringId = 8;
     p->speedMode = 9;
@@ -2383,7 +2383,7 @@ s32 updateSecondaryLauncher(s32 arg0, u32 arg1)
             }
         }
         if (o->f64 == a >> 1) {
-            objectViewState.f2C |= 1;
+            objectViewState.warningFlags |= 1;
         }
         if (o->f64 >= a) {
             switch (c->weaponKind) {
@@ -2581,25 +2581,25 @@ void resolveMissionScripts(void)
     tbl = missionOffsets->objectScripts;
     for (i = 0; i < missionOffsets->objectScriptCount; i++) {
         e = &tbl[i];
-        k = e->f0;
-        ptr = (u8 *)b + e->f2;
-        if (e->f1 == 1) {
+        k = e->objectSlot;
+        ptr = (u8 *)b + e->scriptOffset;
+        if (e->triggerKind == 1) {
             if (k < 0x20) {
                 primaryObjectBindings[k].destructionScript = ptr;
             } else {
                 secondaryObjectBindings[k - 0x20].destructionScript = (s32)ptr;
             }
-        } else if (e->f1 == 2) {
+        } else if (e->triggerKind == 2) {
             if (k < 0x20) {
-                primaryObjectBindings[e->f0].onScreenScript = (s32)ptr;
+                primaryObjectBindings[e->objectSlot].onScreenScript = (s32)ptr;
             } else {
-                secondaryObjectBindings[e->f0 - 0x20].onScreenScript = (s32)ptr;
+                secondaryObjectBindings[e->objectSlot - 0x20].onScreenScript = (s32)ptr;
             }
-        } else if (e->f1 == 4) {
+        } else if (e->triggerKind == 4) {
             if (k < 0x20) {
-                primaryObjectBindings[e->f0].positiveArgOnScreenScript = (s32)ptr;
+                primaryObjectBindings[e->objectSlot].positiveArgOnScreenScript = (s32)ptr;
             } else {
-                secondaryObjectBindings[e->f0 - 0x20].positiveArgOnScreenScript = (s32)ptr;
+                secondaryObjectBindings[e->objectSlot - 0x20].positiveArgOnScreenScript = (s32)ptr;
             }
         }
     }
@@ -2612,7 +2612,7 @@ void updateRadioCueQueue(void);
 void queueSinglePlayTrack(void);
 
 /* The two frame counts of what missionParameters points to that updateMissionEvents reads. */
-typedef struct { char pad0[0x20]; s16 f20; s16 f22; } Unk800540E0;
+typedef struct { char pad0[0x20]; s16 eventWaitFrames; s16 eventCountdownFrames; } Unk800540E0;
 
 void updateMissionEvents(void)
 {
@@ -2682,26 +2682,26 @@ void updateMissionEvents(void)
             if ((gameDisplayState->missionSlot == 0xE || gameDisplayState->missionSlot == 0x35) && stageScene->sceneArgument == 0) {
                 if (stageScene->sceneTicks == 0x3C) {
                     if (gameDisplayState->missionSlot == 0xE) {
-                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->f20 - 0x97;
+                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x97;
                     }
                     if (gameDisplayState->missionSlot == 0x35) {
-                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->f20 - 0x79;
+                        missionPhaseState->eventIntervalFrame = ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x79;
                     }
                     missionPhaseState->eventFlags &= ~2;
                 }
                 missionPhaseState->eventIntervalFrame++;
                 if (missionPhaseState->eventFlags & 2) {
                     missionPhaseState->timerMode = 1;
-                    missionPhaseState->timerFrames = ((Unk800540E0 *)missionParameters)->f22 - missionPhaseState->eventIntervalFrame;
+                    missionPhaseState->timerFrames = ((Unk800540E0 *)missionParameters)->eventCountdownFrames - missionPhaseState->eventIntervalFrame;
                     if (gameDisplayState->missionSlot == 0xE) {
-                        if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f22 - 0x258) {
+                        if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventCountdownFrames - 0x258) {
                             runMissionScript(missionScriptState->eventScripts[2]);
                         }
-                        if (missionPhaseState->eventIntervalFrame >= ((Unk800540E0 *)missionParameters)->f22 - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
+                        if (missionPhaseState->eventIntervalFrame >= ((Unk800540E0 *)missionParameters)->eventCountdownFrames - 0x258 && sceneObjectSlots[0]->position.vy > -0x4E20000) {
                             selectPanelMessagePair(6);
                         }
                     }
-                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f22) {
+                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventCountdownFrames) {
                         if (gameDisplayState->missionSlot == 0x35) {
                             runMissionScript(missionScriptState->eventScripts[2]);
                         }
@@ -2710,10 +2710,10 @@ void updateMissionEvents(void)
                     }
                 } else {
                     missionPhaseState->timerMode = 0;
-                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f20 - 0x96) {
+                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventWaitFrames - 0x96) {
                         runMissionScript(missionScriptState->eventScripts[0]);
                     }
-                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->f20) {
+                    if (missionPhaseState->eventIntervalFrame == ((Unk800540E0 *)missionParameters)->eventWaitFrames) {
                         s32 n;
                         runMissionScript(missionScriptState->eventScripts[1]);
                         missionPhaseState->eventIntervalFrame = 0;
@@ -2924,7 +2924,7 @@ u8 *runMissionSceneArgBranch(u8 *arg0);
 u8 *runMissionDifficultyBranch(u8 *arg0);
 
 /* The bytes of what gameDisplayState points to that runMissionScript writes. */
-typedef struct { char pad0[0x3BD]; u8 f3BD; char pad3BE[0x598]; u8 f956; } Unk80054EBC;
+typedef struct { char pad0[0x3BD]; u8 nextMissionSlot; char pad3BE[0x598]; u8 debriefMediaVariant; } Unk80054EBC;
 
 u8 *runMissionScript(u8 *p)
 {
@@ -2993,13 +2993,13 @@ u8 *runMissionScript(u8 *p)
             break;
         case 0x08:
             missionPhaseState->route = 9;
-            ((Unk80054EBC *)gameDisplayState)->f3BD = *p++;
+            ((Unk80054EBC *)gameDisplayState)->nextMissionSlot = *p++;
             break;
         case 0x09:
             missionPhaseState->pendingFlags |= 1;
             break;
         case 0x0A:
-            ((Unk80054EBC *)gameDisplayState)->f956 = *p++;
+            ((Unk80054EBC *)gameDisplayState)->debriefMediaVariant = *p++;
             break;
         case 0x0B:
             p = runMissionClockBranch(p, missionPhaseState->phaseFrame);

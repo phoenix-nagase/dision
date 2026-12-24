@@ -171,7 +171,7 @@ typedef struct { u8 id, color; s16 time; u8 x, y, slot, pad; } ReplayEvent;
 typedef struct {
     u8 f0, f1;
     union { u16 ticks; s16 signedTicks; } frames;
-    u8 mission, f5;
+    u8 mission, nextMissionSlot;
     char pad6[2];
     s16 samples;
     u8 count, rank;
@@ -407,8 +407,8 @@ _Static_assert(sizeof(DisplayControl) == 0x88, "display control extent");
 #endif
 typedef struct {
     char pad0[0x90];
-    SVECTOR f90;
-    SVECTOR f98[2];
+    SVECTOR gunParticleOffset;
+    SVECTOR weaponLaunchOffsets[2];
 } Unk800BCE50_C;
 typedef struct {
     s32 **records;

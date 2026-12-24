@@ -2510,7 +2510,7 @@ void dispatchNextMissionScene(void)
         } else if (route == 5) {
             next = 0x2000000;
             finishDebriefReplay();
-            gameDisplayState->missionSlot = gameDisplayState->replay.f5;
+            gameDisplayState->missionSlot = gameDisplayState->replay.nextMissionSlot;
             resetFlightSounds();
             argument = 0;
             if (missionPhaseState->route == route && gameDisplayState->missionSlot == 0x36) {
@@ -2543,7 +2543,7 @@ int selectStageStream(int a0, int a1)
 }
 
 void updatePrimaryObjectBehavior(void) {
-    objectViewState.f2C &= ~1;
+    objectViewState.warningFlags &= ~1;
     handlePrimaryObjectHpDepletion();
     updateObjectSteps();
     dispatchObjectTasks();

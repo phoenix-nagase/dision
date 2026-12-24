@@ -1074,11 +1074,11 @@ s32 requestCardPollingStop(void)
 {
     Unk800DDA48 *p = cardState;
 
-    *(s32 *)((char *)p + 0x28) = 0;
-    if (*(u8 *)((char *)p + 0x34C) != 0) {
+    p->pollingEnabled = 0;
+    if (p->port0PollStep != 0) {
         return 0;
     }
-    return *(u8 *)((char *)p + 0x34D) == 0;
+    return p->port1PollStep == 0;
 }
 
 s32 getCardPortStatus(s32 i)
@@ -1208,24 +1208,24 @@ extern DisplayControl *displayControl;
 
 /* The game context's fields this file reads that GameDisplayState leaves unnamed. */
 typedef struct {
-    u16 f0[0x20]; /* Unk800BCE60_15C's f16 is entry 0xB onwards */
-    Str24 f40;
-    s32 f58;
+    u16 buttons[0x20]; /* Unk800BCE60_15C's f16 is entry 0xB onwards */
+    Str24 options;
+    s32 flags;
 } Ovl1Pilot;
 
 typedef struct {
     char pad0[0x15C];
-    Ovl1Pilot f15C[6];
+    Ovl1Pilot profiles[6];
 } Ovl1Context;
 
 /* The bit-packed runs of a slot record that Unk800DDA48_Slot leaves as padding. */
 typedef struct {
     char pad0[0x18];
-    u8 f18[2];    /* one bit per entry of the context's f58 */
-    u8 f1A[8];    /* one bit per entry of f18 */
+    u8 stageOptionBits[2];    /* one bit per entry of the context's f58 */
+    u8 stageEntryBits[8];    /* one bit per entry of f18 */
     char pad22[0x258];
-    u8 f27A[0x14]; /* two bits per entry of detailStatus */
-    u8 f28E[0x2D]; /* two bits per entry of f43C */
+    u8 packedDetailStatus[0x14]; /* two bits per entry of detailStatus */
+    u8 packedPictureStatus[0x2D]; /* two bits per entry of f43C */
 } Ovl1SlotBits;
 
 #define BITS(slot) ((Ovl1SlotBits *)(slot))
@@ -1240,15 +1240,15 @@ void packWorkingAccount(void)
     s32 i;
     s32 j;
 
-    *(s32 *)((char *)slot + 4) = gameDisplayState->menuRecordBlock.saveId;
+    slot->saveId = gameDisplayState->menuRecordBlock.saveId;
     for (j = 0; j < 6; j++) {
         Unk800DDA48_Slot2C4 *dst = &slot->f2C4[j];
 
         for (i = 0xB; i < 0x1F; i++) {
-            dst->f0[i - 0xB] = CTX->f15C[j].f0[i];
+            dst->savedButtons[i - 0xB] = CTX->profiles[j].buttons[i];
         }
-        dst->f28 = CTX->f15C[j].f40;
-        dst->f40 = CTX->f15C[j].f58;
+        dst->options = CTX->profiles[j].options;
+        dst->flags = CTX->profiles[j].flags;
         if (gameDisplayState->input.flags & 4) {
             slot->f464 = 0;
         } else {
@@ -1256,15 +1256,15 @@ void packWorkingAccount(void)
         }
     }
     for (i = 0; i < 8; i++) {
-        BITS(slot)->f1A[i] = 0;
+        BITS(slot)->stageEntryBits[i] = 0;
         for (j = 0; j < 8; j++) {
-            BITS(slot)->f1A[i] |= (q->stageEntryFlags[i * 8 + j] & 1) << j;
+            BITS(slot)->stageEntryBits[i] |= (q->stageEntryFlags[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 2; i++) {
-        BITS(slot)->f18[i] = 0;
+        BITS(slot)->stageOptionBits[i] = 0;
         for (j = 0; j < 8; j++) {
-            BITS(slot)->f18[i] |= (q->stageOptionFlags[i * 8 + j] & 1) << j;
+            BITS(slot)->stageOptionBits[i] |= (q->stageOptionFlags[i * 8 + j] & 1) << j;
         }
     }
     for (i = 0; i < 0x3C; i++) {
@@ -1280,15 +1280,15 @@ void packWorkingAccount(void)
         slot->f25C[i] = (q->bestRank[3][i * 2] & 0xF) | ((q->bestRank[3][i * 2 + 1] & 0xF) << 4);
     }
     for (i = 0; i < 0x14; i++) {
-        BITS(slot)->f27A[i] = 0;
+        BITS(slot)->packedDetailStatus[i] = 0;
         for (j = 0; j < 4; j++) {
-            BITS(slot)->f27A[i] |= (q->detailStatus[i * 4 + j] & 3) << (j * 2);
+            BITS(slot)->packedDetailStatus[i] |= (q->detailStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     for (i = 0; i < 0x2D; i++) {
-        BITS(slot)->f28E[i] = 0;
+        BITS(slot)->packedPictureStatus[i] = 0;
         for (j = 0; j < 4; j++) {
-            BITS(slot)->f28E[i] |= (q->pictureStatus[i * 4 + j] & 3) << (j * 2);
+            BITS(slot)->packedPictureStatus[i] |= (q->pictureStatus[i * 4 + j] & 3) << (j * 2);
         }
     }
     slot->f460 = ((s32 *)displayControl)[2];
@@ -1365,7 +1365,7 @@ void unpackWorkingAccount(u8 *arg0)
 
     *arg0 = slot->fileCursor;
     strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
-    gameDisplayState->menuRecordBlock.saveId = *(s32 *)(cardState->workingAccount + 4);
+    gameDisplayState->menuRecordBlock.saveId = ((Unk800DDA48_Slot *)cardState->workingAccount)->saveId;
     for (i = 0; i < 0x3C; i++) {
         q->bestFrames[0][i] = slot->f22[i];
         q->bestFrames[1][i] = slot->f9A[i];
@@ -1387,10 +1387,10 @@ void unpackWorkingAccount(u8 *arg0)
         Unk800DDA48_Slot2C4 *src = &slot->f2C4[j];
 
         for (i = 0xB; i < 0x1F; i++) {
-            CTX->f15C[j].f0[i] = src->f0[i - 0xB];
+            CTX->profiles[j].buttons[i] = src->savedButtons[i - 0xB];
         }
-        CTX->f15C[j].f40 = src->f28;
-        CTX->f15C[j].f58 = src->f40;
+        CTX->profiles[j].options = src->options;
+        CTX->profiles[j].flags = src->flags;
     }
     if (slot->f464 == 0) {
         gameDisplayState->input.flags |= 4;
@@ -1410,22 +1410,22 @@ void unpackWorkingAccount(u8 *arg0)
     applyStreamMix();
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
-            q->stageEntryFlags[i * 8 + j] = (BITS(slot)->f1A[i] >> j) & 1;
+            q->stageEntryFlags[i * 8 + j] = (BITS(slot)->stageEntryBits[i] >> j) & 1;
         }
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
-            q->stageOptionFlags[i * 8 + j] = (BITS(slot)->f18[i] >> j) & 1;
+            q->stageOptionFlags[i * 8 + j] = (BITS(slot)->stageOptionBits[i] >> j) & 1;
         }
     }
     for (i = 0; i < 0x14; i++) {
         for (j = 0; j < 4; j++) {
-            q->detailStatus[i * 4 + j] = (BITS(slot)->f27A[i] >> (j * 2)) & 3;
+            q->detailStatus[i * 4 + j] = (BITS(slot)->packedDetailStatus[i] >> (j * 2)) & 3;
         }
     }
     for (i = 0; i < 0x2D; i++) {
         for (j = 0; j < 4; j++) {
-            q->pictureStatus[i * 4 + j] = (BITS(slot)->f28E[i] >> (j * 2)) & 3;
+            q->pictureStatus[i * 4 + j] = (BITS(slot)->packedPictureStatus[i] >> (j * 2)) & 3;
         }
     }
     if (slot->f468 & 1) {
@@ -1627,10 +1627,10 @@ void initializeCardSlots(void)
             Unk800DDA48_Slot2C4 *dst = &p->f2C4[i];
 
             for (j = 0; j < 20; j++) {
-                dst->f0[j] = CTX->f15C[i].f0[j + 11];
+                dst->savedButtons[j] = CTX->profiles[i].buttons[j + 11];
             }
-            dst->f28 = CTX->f15C[i].f40;
-            dst->f40 = CTX->f15C[i].f58;
+            dst->options = CTX->profiles[i].options;
+            dst->flags = CTX->profiles[i].flags;
         }
         p->f45C = 0;
         p->f45D = 0xCC;
@@ -1729,7 +1729,7 @@ void openTitleCardEvents(void)
 
 void disableCardPolling(void)
 {
-    *(int *)((char *)cardState + 0x28) = 0;
+    cardState->pollingEnabled = 0;
 }
 
 void initializeCardState(void)
@@ -1781,13 +1781,10 @@ static const char easyLabel[] = "easy";
 
 int isTitleAccountSaveSlotOccupied(int idx, int shift)
 {
-    int off;
-    off = idx * 4;
-    if (idx == -1)
-    {
-        return ((*(short *)(*(int *)((char *)cardState + 0x2F8) + 0x16) >> shift) & 1);
+    if (idx == -1) {
+        return (((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask >> shift) & 1;
     }
-    return ((*(short *)(*(int *)((char *)cardState + off + 0x2EC) + 0x16) >> shift) & 1);
+    return (((Unk800DDA48_Slot *)cardState->accounts[idx])->saveMask >> shift) & 1;
 }
 
 int func_800D5A20(void)
@@ -1863,10 +1860,7 @@ int occupiedAccountMask(void)
 }
 
 int workingTitleAccountSaveMask(void) {
-    int p;
-    p = *(int *)&cardState;
-    p = *(int *)((char *)p + 0x2F8);
-    return *(short *)((char *)p + 0x16);
+    return ((Unk800DDA48_Slot *)cardState->workingAccount)->saveMask;
 }
 
 char *saveControlName(int arg0)
@@ -1898,8 +1892,7 @@ char *workingTitleAccountScreenXAddress(void)
 
 void setWorkingTitleSaveDifficulty(char arg0)
 {
-    int p = *(int *)&cardState;
-    *(char *)(*(int *)(p + 0x314) + 0x112) = arg0;
+    cardState->workingSave->difficulty = (u8)arg0;
 }
 
 void setWorkingTitleAccountAudioFlags(char arg0)

@@ -9,8 +9,8 @@ typedef struct {
 } MessageLine;
 
 typedef struct {
-    u8 flags, f1;
-    s16 f2;
+    u8 flags, holdTicks;
+    s16 clutOffset;
     s32 lineCount;
     MessageLine lines[2];
     s32 selector;
