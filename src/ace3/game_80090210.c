@@ -113,9 +113,9 @@ void applyGunFlashLighting(int arg0, unsigned arg1, char *arg2)
     gte_mfc2(u, 25);
     gte_mfc2(y, 26);
     gte_mfc2(z, 27);
-    stageScene->f78.vx = u;
-    stageScene->f78.vy = y;
-    stageScene->f78.vz = z;
+    stageScene->lightMatrix.m[2][0] = u;
+    stageScene->lightMatrix.m[2][1] = y;
+    stageScene->lightMatrix.m[2][2] = z;
     gte_SetRotMatrix(save);
     switch (arg1) {
     case 0:
@@ -2384,8 +2384,8 @@ void stepRedMoviePulse(int t)
             a = rand();
             if (a & 1)
             {
-                stageScene->f290 += (a >> 1) & 1;
-                stageScene->f292 += (a >> 3) & 7;
+                stageScene->centerOffsetX += (a >> 1) & 1;
+                stageScene->centerOffsetY += (a >> 3) & 7;
             }
             if (t & 1)
             {
@@ -2557,7 +2557,7 @@ u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset)
     area->pad = 0;
 
     /* FAKE(var): x holds the fill color in a3 before the clip coordinates. */
-    x = stageScene->f244.environment->farColor;
+    x = stageScene->terrain.environment->farColor;
     fill->tag = ((u_long)restore << 8 >> 8) | 0x05000000;
     fill->maskOn = 0xE6000001;
     fill->color = ((u32)x << 8 >> 8) | 0x60000000;
@@ -2615,7 +2615,7 @@ void initSkyBandView(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     a1->screenCorners[0].v.y = a1->screenCorners[1].v.y = -120;
     a1->screenCorners[2].v.y = a1->screenCorners[3].v.y = 120;
     a1->effectFlags = stageEffects->effectFlags;
-    if ((a1->effectFlags & 1) || (stageScene->f244.environment->f2 & 0x400))
+    if ((a1->effectFlags & 1) || (stageScene->terrain.environment->skyFlags & 0x400))
     {
         a1->enableBand5 = 1;
     }
@@ -2743,10 +2743,10 @@ int buildGradientSkyEdges(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     {
         sh = 3;
     }
-    PT(0, 1) = (h + stageScene->f244.environment->skyEdge0Y * 2) >> sh;
-    PT(1, 1) = (h + stageScene->f244.environment->skyEdge1Y * 2) >> sh;
-    PT(2, 1) = (h + stageScene->f244.environment->skyEdge2Y * 2) >> sh;
-    PT(3, 1) = (h + (stageScene->f244.environment->skyEdge2Y >> 1)) >> sh;
+    PT(0, 1) = (h + stageScene->terrain.environment->skyEdge0Y * 2) >> sh;
+    PT(1, 1) = (h + stageScene->terrain.environment->skyEdge1Y * 2) >> sh;
+    PT(2, 1) = (h + stageScene->terrain.environment->skyEdge2Y * 2) >> sh;
+    PT(3, 1) = (h + (stageScene->terrain.environment->skyEdge2Y >> 1)) >> sh;
     PT(4, 1) = h >> sh;
     w = 0x3BFF88 / a0->projectionScale;
     for (i = 0; i < 5; i++)
@@ -2800,20 +2800,20 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     int i;
     int c;
 
-    a1->gradient[0] = stageScene->f244.environment->skyColor0 | 0x30303;
+    a1->gradient[0] = stageScene->terrain.environment->skyColor0 | 0x30303;
     if (a0->cameraY < -33000)
     {
         fadeSkyColorByAltitude((u8 *)&a1->gradient[0], a0->cameraY);
     }
-    k = (stageScene->f244.environment->skyReferenceYaw * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
+    k = (stageScene->terrain.environment->skyReferenceYaw * 2 - ((s16)a0->cameraAngleY >> 1)) & 0x1FFF;
     if (k > 0x1000)
     {
         k = 0x2000 - k;
     }
-    a1->gradient[1] = stageScene->f244.environment->skyColor1;
-    a1->gradient[2] = stageScene->f244.environment->skyColor2;
-    a1->gradient[3] = stageScene->f244.environment->oppositeSkyColor1;
-    a1->gradient[4] = stageScene->f244.environment->oppositeSkyColor2;
+    a1->gradient[1] = stageScene->terrain.environment->skyColor1;
+    a1->gradient[2] = stageScene->terrain.environment->skyColor2;
+    a1->gradient[3] = stageScene->terrain.environment->oppositeSkyColor1;
+    a1->gradient[4] = stageScene->terrain.environment->oppositeSkyColor2;
     if (k >= 0x1000)
     {
         a1->gradient[1] = a1->gradient[3];
@@ -2829,8 +2829,8 @@ void buildSkyGradientColors(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
             }
         }
     }
-    a1->gradient[3] = a1->gradient[4] = stageScene->f244.environment->farColor;
-    a1->gradient[5] = stageScene->f244.environment->outerSkyColor;
+    a1->gradient[3] = a1->gradient[4] = stageScene->terrain.environment->farColor;
+    a1->gradient[5] = stageScene->terrain.environment->outerSkyColor;
     if ((a1->effectFlags & 2) && (k = stageEffects->gradientStrength) != 0)
     {
         gte_mtc2z(6);
@@ -2921,9 +2921,9 @@ void emitGradientSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     int col;
     u_long *p;
 
-    if (stageScene->f244.environment->f2 & 0x100)
+    if (stageScene->terrain.environment->skyFlags & 0x100)
     {
-        k = stageScene->f268->horizontalQuadAndSkyPointCount;
+        k = stageScene->effectSettings->horizontalQuadAndSkyPointCount;
         k++;
     }
     else
@@ -3222,7 +3222,7 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
     projectAndClipSkyEdges(r, buildGradientSkyEdges(sp, r));
     classifySkyBandCorners(r);
     emitGradientSkyBands(sp, r);
-    t = stageScene->f244.environment->f2;
+    t = stageScene->terrain.environment->skyFlags;
     if (t & 0x200)
     {
         emitTexturedSkyArc(sp, r);
@@ -3253,7 +3253,7 @@ u_long *drawGradientSky(u_long *ot, u_long *prim)
     return sp->packetCursor;
 }
 
-/* The words of stageScene->f268 that emitTexturedSkyArc reads. */
+/* The words of stageScene->effectSettings that emitTexturedSkyArc reads. */
 typedef struct {
     char pad0[4];
     s32 heightAndFlags;
@@ -3284,7 +3284,7 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
     s16 *tbl2;
 
     ctx = stageScene;
-    src = (Unk80095930_268 *)ctx->f268;
+    src = (Unk80095930_268 *)ctx->effectSettings;
     h = src->heightAndFlags;
     col = src->colorAndPageFlag;
     wide = h & 1;
@@ -3293,7 +3293,7 @@ void emitTexturedSkyArc(SkyEffectDrawHeader *sp, SkyEffectScratch *r)
     v1 = (h - 0xFA0) >> 3;
     if (v1 >= 0x1000)
         return;
-    gte_SetRotMatrix(&ctx->f4C);
+    gte_SetRotMatrix(&ctx->viewMatrix);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
@@ -3427,7 +3427,7 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
         a2 = 0x100;
     }
     ctx = stageScene;
-    gte_SetRotMatrix(&ctx->f2C);
+    gte_SetRotMatrix(&ctx->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x2000, 1);
     first = a0->packetCursor;
@@ -3436,7 +3436,7 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
     *first = (((u32)cur << 8) >> 8) | 0x01000000;
     first[1] = 0xE1000220;
     rnd = (u_long *)stageEffects;
-    n = *((u8 *)ctx->f268 + 0x13);
+    n = *((u8 *)ctx->effectSettings + 0x13);
     n = (0x80 - n) << 5;
     gte_mfc2(t, 25);
     gte_mfc2(gy, 26);
@@ -3459,7 +3459,7 @@ void emitSkyPoints(SkyEffectDrawHeader *a0, SkyEffectScratch *a1, int a2)
     gte_mfc2_n(t, 22);
     gte_ldrgbdir(t);
     shade = (unsigned)t >> 8;
-    gte_SetRotMatrix(&ctx->f4C);
+    gte_SetRotMatrix(&ctx->viewMatrix);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2(0x2000, 7);
@@ -3521,10 +3521,10 @@ void prepareCellSkyBands(SkyEffectDrawHeader *a0, SkyEffectScratch *a1)
     int y;
     int i;
 
-    a1->gradient[0] = stageScene->f244.environment->skyColor0;
-    a1->gradient[1] = a1->gradient[2] = stageScene->f244.environment->farColor;
-    a1->gradient[3] = a1->gradient[4] = stageScene->f244.environment->outerSkyColor;
-    if (!(stageScene->f244.environment->f2 & 0x400) && !(a1->effectFlags & 1))
+    a1->gradient[0] = stageScene->terrain.environment->skyColor0;
+    a1->gradient[1] = a1->gradient[2] = stageScene->terrain.environment->farColor;
+    a1->gradient[3] = a1->gradient[4] = stageScene->terrain.environment->outerSkyColor;
+    if (!(stageScene->terrain.environment->skyFlags & 0x400) && !(a1->effectFlags & 1))
     {
         a1->gradient[4] |= 0x01000000;
     }
@@ -3986,7 +3986,7 @@ u_long *drawCellSkyGrid(TerrainGrid *grid, u_long *ot, u_long *prim)
     sp->packetCursor = prim;
     sp->clut = 0x4ED6;
     sp->tpage = 0x39;
-    m = &stageScene->f4C;
+    m = &stageScene->viewMatrix;
     gte_SetRotMatrix(m);
     gte_SetTransMatrix(m);
     a = grid->startX;
@@ -4529,9 +4529,9 @@ void emitSkyRingPackets(void)
     ((SVECTOR *)base)->vy = 0;
     ((SVECTOR *)base)->vz = 0;
     buildYxzRotationQ12((SVECTOR *)0x1F80001C, (MATRIX *)0x1F800024);
-    MulMatrix0((MATRIX *)stageScene->pad6C, (MATRIX *)0x1F800024, (MATRIX *)0x1F800044);
+    MulMatrix0(&stageScene->lightMatrix, (MATRIX *)0x1F800024, (MATRIX *)0x1F800044);
     gte_SetLightMatrix((MATRIX *)0x1F800044);
-    SetMulMatrix(&stageScene->f4C, (MATRIX *)0x1F800024);
+    SetMulMatrix(&stageScene->viewMatrix, (MATRIX *)0x1F800024);
     gte_ctc2z(5);
     gte_ctc2z(6);
     gte_ctc2z(7);
@@ -4849,8 +4849,8 @@ u_long *drawTunnelSky(u_long *ot, u_long *prim)
     r[2] = 0xFF88FF60;
     r[3] = 0x00F00140;
     sp->packetCursor = s;
-    gte_SetRotMatrix(&stageScene->f4C);
-    gte_SetTransMatrix(&stageScene->f4C);
+    gte_SetRotMatrix(&stageScene->viewMatrix);
+    gte_SetTransMatrix(&stageScene->viewMatrix);
     emitTunnelQuads((SkyEffectDrawHeader *)0x1F800000, t);
     emitWireGridLayers((SkyEffectDrawHeader *)0x1F800000);
     f = 0;
@@ -5123,7 +5123,7 @@ void emitWireGridLayers(SkyEffectDrawHeader *sp)
     setDepthCueRange(0x7D0, 0x4E20, x);
     gte_ReadRotMatrix(buf);
     gte_ReadRotMatrix_tr(buf);
-    gte_SetRotMatrix(&stageScene->f2C);
+    gte_SetRotMatrix(&stageScene->cameraMatrix);
     gte_mtc2z(0);
     gte_mtc2(0x1000, 1);
     x = sp->cameraX;
@@ -6090,7 +6090,7 @@ int castTerrainCell(VECTOR *start, VECTOR *end, VECTOR *out, int scratch, int ce
         v.vx = (end->vx - start->vx) >> 12;
         v.vy = (end->vy - start->vy) >> 12;
         v.vz = (end->vz - start->vz) >> 12;
-        r = castTerrainRecords(&v, out, scratch, stageScene->f244.cellModels, records);
+        r = castTerrainRecords(&v, out, scratch, stageScene->terrain.cellModels, records);
         out->vx += start->vx;
         out->vy += start->vy;
         out->vz += start->vz;
@@ -6111,7 +6111,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
     VECTOR vc;
     TerrainCastRecord records[2];
     TerrainCastRecord *p;
-    Unk800BCE54_244 *q;
+    StageTerrain *q;
     s16 *grid;
     int r;
     int x;
@@ -6121,7 +6121,7 @@ int castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch)
     s16 gx;
     s16 gz;
 
-    q = &stageScene->f244;
+    q = &stageScene->terrain;
     grid = (s16 *)q->tileMap;
     va.vx = start[0] >> 12;
     va.vy = start[1] >> 12;
@@ -6177,9 +6177,9 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     VECTOR v1;
     int r;
     u16 *t;
-    Unk800BCE54_244 *q;
+    StageTerrain *q;
 
-    q = &stageScene->f244;
+    q = &stageScene->terrain;
     t = q->tileMap;
     v0.vx = a0->vx >> 12;
     v0.vy = a0->vy >> 12;
@@ -6198,7 +6198,7 @@ int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3)
     return r;
 }
 
-int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, Unk800BCE54_258 *model, void *a4, SVECTOR *a5)
+int castModelFaces(VECTOR *a0, VECTOR *out, void *a2, FarModelCastView *model, void *a4, SVECTOR *a5)
 {
     SVECTOR dir;
     MATRIX m1;
@@ -6283,8 +6283,8 @@ int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *ou
 {
     VECTOR v;
     SVECTOR sv;
-    Unk800BCE54_258 **tbl;
-    Unk800BCE54_258 *m;
+    FarModelCastView **tbl;
+    FarModelCastView *m;
     void *d;
     int k;
     int k2;
@@ -6296,7 +6296,7 @@ int castSegmentAgainstObject(VECTOR *a0, VECTOR *a1, Unk8009B4EC *a2, VECTOR *ou
     sv.vx = (a2->positionX - a0->vx) >> 12;
     sv.vy = (a2->positionY - a0->vy) >> 12;
     sv.vz = (a2->positionZ - a0->vz) >> 12;
-    tbl = (Unk800BCE54_258 **)(a2->modelIndex * 4 + (s32)stageScene->f258); /* FAKE(expr): integer arithmetic puts the index first in the addu */
+    tbl = (FarModelCastView **)(a2->modelIndex * 4 + (s32)stageScene->farModels); /* FAKE(expr): integer arithmetic puts the index first in the addu */
     if (a2->modelFlags & 4)
     {
         k = (s16)a2->modelFrameQ12 >> 12;

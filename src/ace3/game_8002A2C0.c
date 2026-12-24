@@ -2785,7 +2785,7 @@ void selectTrackedVoicePreset(int a0, int a1)
 {
     unsigned short v;
 
-    v = sceneObjectSlots[a1]->f48;
+    v = sceneObjectSlots[a1]->objectTypeId;
     if (v < 0x30) {
         trackedSlots[a0].preset = trackedVoiceByType[v & 0x3F];
     }

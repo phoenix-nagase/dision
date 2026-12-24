@@ -150,7 +150,7 @@ void startMovieCommandPlayback(void) {
     int k;
 
     movieFrameAddress = 0x80201000;
-    tbl = (int **)stageScene->f26C;
+    tbl = (int **)stageScene->movieCommandSlots;
     movieLastFrame.value = *tbl[movieSlotIndices[gameDisplayState->stageIndex]] - 1;
     movieFramesLeft = movieLastFrame.low;
     movieSkipRequested = 0;
@@ -198,7 +198,7 @@ void finishMovieCommandPlayback(void)
 
     requestStreamReset(0, 0);
     idx = movieSlotIndices[gameDisplayState->stageIndex];
-    base = stageScene->f26C;
+    base = stageScene->movieCommandSlots;
     movieFrameAddress = base[idx] + 4;
     clearActiveEffectMask();
     clearObjectDrawFlags();

@@ -474,7 +474,7 @@ void applyObjectHits(void)
         src = o->hitSourceFlags & 0x3F;
         flags = o->motionAndHitFlags;
         if (flags & 0x3F) {
-            if ((stageScene->sceneState & 4) && gameDisplayState->missionSlot != 0xD && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46)) {
+            if ((stageScene->sceneState & 4) && gameDisplayState->missionSlot != 0xD && !(gameDisplayState->missionSlot == 0x16 && o->objectTypeId == 0x46)) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -522,7 +522,7 @@ void applyObjectHits(void)
             }
         }
         if (o->motionAndHitFlags & 0x7FC0) {
-            if ((stageScene->sceneState & 4) && !(gameDisplayState->missionSlot == 0x16 && o->f48 == 0x46 && (~o->motionAndHitFlags & 0x4000))) {
+            if ((stageScene->sceneState & 4) && !(gameDisplayState->missionSlot == 0x16 && o->objectTypeId == 0x46 && (~o->motionAndHitFlags & 0x4000))) {
                 if (src == 0) {
                     s32 dmg = 0;
 
@@ -807,13 +807,13 @@ void handlePrimaryObjectHpDepletion(void)
             runMissionScript(missionScriptState->eventScripts[3]);
             o->hitPoints = primaryObjectBindings[i].kindParams->initialHitPoints;
             objectSlotFlags[i] &= ~0x80000;
-            if (o->f48 == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
+            if (o->objectTypeId == 0x1B && (gameDisplayState->missionSlot == 0x21 || gameDisplayState->missionSlot == 0x3A)) {
                 objectSlotFlags[i] |= 0x800;
                 recordDebriefEvent(i);
             }
             continue;
         }
-        if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40) && o->f48 != 0x2C) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->hitSourceFlags & 0x3F) && (~o->flags & 0x40) && o->objectTypeId != 0x2C) {
             if (gameDisplayState->f39D & 1)
                 tryStartTargetTrackingCamera(o->flags);
             if (o->flags & 0x80) {

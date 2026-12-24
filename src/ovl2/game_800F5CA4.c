@@ -1053,8 +1053,6 @@ int drawStatChart(int p)
     return p;
 }
 
-extern int getStageOptionId(int, int, int, int);
-
 /* The two pick lists in the menu record's padding: for each, the shown and
  * the wanted entry, and the entry count. */
 typedef struct {
@@ -1226,6 +1224,9 @@ int drawPickCards(int p, int ot)
     u8 *stats;
     short x;
 
+    /* Ramp 8 starts at zero. The panel sets 1 or 3 and stepMenuRamps
+       changes these to 2 or 0. Only lookups occur between the two reads.
+       Other states would leave the offset in s5 unchanged. */
     if (getMenuRampState(8) == 0)
         return p;
     shownA = getStageOptionId(OVL2_CX->missionSlot, OVL2_CX->stageEntryId, 0, PICK->shownA);
@@ -1329,8 +1330,6 @@ int drawPickCards(int p, int ot)
 }
 
 #undef DRAW_PICK_CARD
-
-extern int getStageOptionId(int, int, int, int);
 
 void commitStatPanelLoadout(void)
 {
@@ -1673,11 +1672,11 @@ void finishStatPanelBrowseTransition(void)
                     OVL2_CX->missionSlot = 0x3B;
                 }
             }
-            OVL2_GS->f130 = playGameSample(0x5D);
-            OVL2_GS->f134 = playGameSample(0x5E);
-            OVL2_GS->f138 = playGameSample(0x5F);
-            OVL2_GS->f13C = playGameSample(0x60);
-            OVL2_GS->f140 = playGameSample(0x61);
+            OVL2_GS->menuVoiceIndices[0] = playGameSample(0x5D);
+            OVL2_GS->menuVoiceIndices[1] = playGameSample(0x5E);
+            OVL2_GS->menuVoiceIndices[2] = playGameSample(0x5F);
+            OVL2_GS->menuVoiceIndices[3] = playGameSample(0x60);
+            OVL2_GS->menuVoiceIndices[4] = playGameSample(0x61);
             OVL2_GS->menuStep = 0;
             setMenuRamp(1, 1, 0, 0x28);
             OVL2_MN->chartFlags = 0;
@@ -1855,11 +1854,11 @@ void initStatPanel(void)
     *((u8 *)menuPicker + 0x118) = 0;
     if (~OVL2_CX->menuModeFlags & 0x10)
         setMenuStreamRequestTable(statPanelRequest);
-    requestGameVoiceKeyOff(OVL2_GS->f130);
-    requestGameVoiceKeyOff(OVL2_GS->f134);
-    requestGameVoiceKeyOff(OVL2_GS->f138);
-    requestGameVoiceKeyOff(OVL2_GS->f13C);
-    requestGameVoiceKeyOff(OVL2_GS->f140);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[0]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[1]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[2]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[3]);
+    requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[4]);
     if (~OVL2_CX->menuModeFlags & 0x10)
         updateMenuStream(1, 0);
     playGameSample(0x5A);
@@ -2036,7 +2035,7 @@ int initGroundLoadingScreen(void)
     setResidentArenaCursor(p[1]);
     if (OVL2_GS->loadStep == 0)
         setActiveDrawSlotMask(2, (1 << (OVL2_GS->f80 + 2)) | 2);
-    OVL2_GS->f130 = playGameSample(groundCueIds[OVL2_GS->f80]);
+    OVL2_GS->menuVoiceIndices[0] = playGameSample(groundCueIds[OVL2_GS->f80]);
     return 1;
 }
 
@@ -2123,7 +2122,7 @@ int pollSharedMenuBundleRead(void)
     p->f1CC += (int)t - old;
     if (OVL2_CX->assetReadPending == 0)
     {
-        requestGameVoiceKeyOff(p->f130);
+        requestGameVoiceKeyOff(p->menuVoiceIndices[0]);
         return 1;
     }
     return 0;
@@ -2659,7 +2658,7 @@ void beginPictureMovie(void)
     movieRequest->height = 0x80;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0;
-    v = menuGraphics[0x4B];
+    v = OVL2_GS->pictureStreamId;
     if (v)
         movieRequest->streamId = v;
     movieRequest->rgb24 = 0;

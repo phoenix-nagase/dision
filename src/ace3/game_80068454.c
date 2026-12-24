@@ -603,7 +603,7 @@ void updateMissileLeadSlot0(Unk800BD080_C8 *p)
 void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
 {
     StageScene *g;
-    Unk800BCE54_244 *t;
+    StageTerrain *t;
     int x, y, z, tileX, tileZ, limit, v, gain, scaled, clearance;
     WorldBounds *lim;
     u16 *tab;
@@ -622,7 +622,7 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
     x = p->velocityX * 20 + p->positionX;
     y = p->velocityY * 20 + p->positionY;
     g = stageScene;
-    t = &g->f244;
+    t = &g->terrain;
     tab = t->tileMap;
     z = p->velocityZ * 20 + p->positionZ;
     p->pitchDelta = 0;
@@ -883,7 +883,7 @@ void resolveWeaponProjectileCollisions(void)
     Unk800BCE4C *obj;
     Unk800BD080_C8 *slot;
     WorldBounds *bounds;
-    Unk800BCE54_244 *map;
+    StageTerrain *map;
     u16 *tiles;
     s32 i, j, count, pending = 0;
     s32 flags, radius, speed, mask, dx, dy, dz, reachSq;
@@ -983,7 +983,7 @@ void resolveWeaponProjectileCollisions(void)
         Unk800BD080_C8 *slot;
         obj = work.pairs[i].obj;
         slot = work.pairs[i].slot;
-        if ((obj->flags & 0x1020) == 0x1020 && (~obj->f5 & 2)) {
+        if ((obj->flags & 0x1020) == 0x1020 && (~obj->modelFlags & 2)) {
             result = castSegmentAgainstObject((VECTOR *)&slot->positionX, (VECTOR *)&slot->velocityX,
                                    (Unk8009B4EC *)obj, &work.result.point, (u_long *)0x1F800000);
         } else {
@@ -1013,7 +1013,7 @@ void resolveWeaponProjectileCollisions(void)
     }
 
     bounds = &stageScene->bounds;
-    map = &stageScene->f244;
+    map = &stageScene->terrain;
     tiles = map->tileMap;
     slot = particlePools->weaponProjectiles;
     for (i = 0; i < 32; i++, slot++) {
@@ -1562,7 +1562,7 @@ void updateGunShots(void)
     int j;
     int n;
     WorldBounds *box;
-    Unk800BCE54_244 *grid;
+    StageTerrain *grid;
     u16 *cells;
 
     tg = TARGETS;
@@ -1716,7 +1716,7 @@ void updateGunShots(void)
         int loud;
         int r;
 
-        if ((t->flags & 0x1020) == 0x1020 && (~t->f5 & 2)) {
+        if ((t->flags & 0x1020) == 0x1020 && (~t->modelFlags & 2)) {
             r = castSegmentAgainstObject(&s->start, &s->velocity, (Unk8009B4EC *)t, &at, (u_long *)0x1F800000);
         } else {
             at.vx = s->start.vx;
@@ -1770,7 +1770,7 @@ void updateGunShots(void)
         recordAndEmitSurfaceShotImpact(&at, hitSurface, kind);
     }
     box = &stageScene->bounds;
-    grid = &stageScene->f244;
+    grid = &stageScene->terrain;
     wp = particlePools->gunShotMasks;
     cells = grid->tileMap;
     for (i = 0; i < 128; i += 32, wp++) {
@@ -2388,10 +2388,10 @@ extern u16 cameraNonzeroOffsets[8][2];
 
 static inline void addCameraOffset(u16 offsets[][2], int frame)
 {
-    stageScene->f28C += offsets[frame][0];
-    stageScene->f28E += offsets[frame][1];
-    stageScene->f290 += offsets[frame][0];
-    stageScene->f292 += offsets[frame][1];
+    stageScene->drawOffsetX += offsets[frame][0];
+    stageScene->drawOffsetY += offsets[frame][1];
+    stageScene->centerOffsetX += offsets[frame][0];
+    stageScene->centerOffsetY += offsets[frame][1];
 }
 
 void addCameraShake(s32 mode)
@@ -2409,14 +2409,14 @@ void addCameraShake(s32 mode)
             addCameraOffset(cameraNonzeroOffsets, frame);
         }
 
-        if (stageScene->f28C >= 7)
-            stageScene->f28C = 6;
-        if (stageScene->f28E >= 7)
-            stageScene->f28E = 6;
-        if (stageScene->f290 >= 7)
-            stageScene->f290 = 6;
-        if (stageScene->f292 >= 7)
-            stageScene->f292 = 6;
+        if (stageScene->drawOffsetX >= 7)
+            stageScene->drawOffsetX = 6;
+        if (stageScene->drawOffsetY >= 7)
+            stageScene->drawOffsetY = 6;
+        if (stageScene->centerOffsetX >= 7)
+            stageScene->centerOffsetX = 6;
+        if (stageScene->centerOffsetY >= 7)
+            stageScene->centerOffsetY = 6;
     }
 }
 

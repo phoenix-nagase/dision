@@ -850,15 +850,15 @@ void recordDebriefEvent(s32 arg0)
     ReplayEvent *e = &gameDisplayState->replay.events[p->count];
     s32 v;
 
-    e->id = obj->f48;
+    e->id = obj->objectTypeId;
     if (~objectSlotFlags[arg0] & 0x800) {
         return;
     }
-    if (obj->f48 == 0x2D) {
+    if (obj->objectTypeId == 0x2D) {
         s32 mission = gameDisplayState->missionSlot;
 
-        missionPhaseState->f3C++;
-        if (missionPhaseState->f3C < 4) {
+        missionPhaseState->type2DEventCount++;
+        if (missionPhaseState->type2DEventCount < 4) {
             return;
         }
         if (mission != 0x11 && mission != 0x1F && mission != 0x26 && mission != 0x2E && mission != 0x34) {
@@ -878,7 +878,7 @@ void recordDebriefEvent(s32 arg0)
             e->id = 0x71;
         }
     }
-    if (gameDisplayState->missionSlot == 0x21 && obj->f48 == 0x1B) {
+    if (gameDisplayState->missionSlot == 0x21 && obj->objectTypeId == 0x1B) {
         e->color = 1;
         missionPhaseState->opponentScore++;
     } else if (objectSlotFlags[arg0] & 0x100) {
@@ -892,7 +892,7 @@ void recordDebriefEvent(s32 arg0)
     } else if (obj->flags & 0x100) {
         e->color = 3;
         if (!(obj->hitSourceFlags & 0x3F)) {
-            missionPhaseState->fB++;
+            missionPhaseState->color3PenaltyCount++;
         }
     } else if (!(obj->hitSourceFlags & 0x3F)) {
         e->color = 0;
@@ -2139,7 +2139,7 @@ void stepImmediateDestruction(s32 arg0)
     switch (p->steeringPhase) {
     case 0:
         p->steeringPhase = 1;
-        if (e->f48 == 0x2C) {
+        if (e->objectTypeId == 0x2C) {
             flag = 1;
         }
         recordAndEmitAircraftExplosion(&e->position, &e->velocity, flag);
@@ -2475,8 +2475,8 @@ void applyMissionObjectLinks(void)
         dst = sceneObjectSlots[objectLinkDefs[i].destinationSlot];
         if (objectLinkDefs[i].linkType == 3) {
             if (objectLinkDefs[i].sourceSlot == 0) {
-                dst->f4 = 0;
-                dst->f5 |= 1;
+                dst->modelIndex = 0;
+                dst->modelFlags |= 1;
             }
             dst->position.vx = src->position.vx;
             dst->position.vy = -0x42000 - (u32)src->position.vy;
@@ -2520,10 +2520,10 @@ void applyMissionObjectLinks(void)
             dst->position.vy = (u32)src->position.vy + angleSinTable[pitch] * 32;
             dst->position.vz = (u32)src->position.vz + z;
             dst->rotation = src->rotation;
-            if (src->f5 & 8) {
-                dst->f5 |= 8;
+            if (src->modelFlags & 8) {
+                dst->modelFlags |= 8;
             } else {
-                dst->f5 &= ~8;
+                dst->modelFlags &= ~8;
             }
 
             if (playerFlightState->flightEventFlags & 0x4000) {
@@ -3118,9 +3118,9 @@ void initPrimaryObjectSlots(void)
         } else if (rec->targetGroup == 2) {
             obj->flags |= 0x100;
         }
-        obj->f4 = rec->modelIndex;
+        obj->modelIndex = rec->modelIndex;
         obj->hitPoints = kind->initialHitPoints;
-        obj->f48 = rec->objectTypeId;
+        obj->objectTypeId = rec->objectTypeId;
         obj->position = rec->position;
         obj->rotation = rec->rotation;
         objectSlotState[i]->playerDistance = worldDistance(&obj->position, &sceneObjectSlots[0]->position);

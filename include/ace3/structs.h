@@ -182,15 +182,15 @@ typedef struct {
  * have the full layout. Entries 0..1 end before f58 and 2..31 before f5C. */
 typedef struct {
     s32 flags;
-    u8 f4;
-    u8 f5;
-    u16 f6;
+    u8 modelIndex;
+    u8 modelFlags;
+    u16 modelFrameQ12;
     VECTOR position;
     SVECTOR rotation;
     VECTOR localVelocity;
     SVECTOR orientationDelta;
     VECTOR velocity;
-    s16 f48;
+    s16 objectTypeId;
     s16 f4A;
     s16 f4C;
     s16 hitPoints;
@@ -232,10 +232,11 @@ _Static_assert(__builtin_offsetof(Unk800BCE4C, rotation) - __builtin_offsetof(Un
 
 typedef struct {
     char pad0[2];
-    s16 f2;
+    s16 skyFlags;
     s32 outerSkyColor;
     s32 farColor;
-    char padC[4];
+    s16 depthCueNear;
+    s16 depthCueFar;
     s16 skyEdge2Y;
     char pad12[2];
     s32 skyColor1;
@@ -247,7 +248,7 @@ typedef struct {
     s32 oppositeSkyColor2;
     char pad2C[0x12];
     s16 skyReferenceYaw;
-} Unk800BCE54_244_0;
+} StageEnvironment;
 
 typedef struct {
     s32 minX, maxX, minY, maxY, minZ, maxZ;
@@ -287,21 +288,28 @@ _Static_assert(__builtin_offsetof(TerrainGrid, masks) == 0x60, "terrain row mask
 _Static_assert(__builtin_offsetof(TerrainGrid, vertices) == 0xE0, "terrain vertices");
 #endif
 
+/* First three pointers of the 0x44-byte stage block. Object drawing
+ * also uses model tables beyond this prefix. */
 typedef struct {
-    Unk800BCE54_244_0 *environment;
+    StageEnvironment *environment;
     u16 *tileMap;
     TerrainCell **cellModels;
-} Unk800BCE54_244;
+} StageTerrain;
+
+typedef struct {
+    s16 pauseRow;
+    s16 confirmRow;
+} StageMenuRows;
 
 typedef struct {
     char pad0[4];
     s32 *verts;
-} Unk800BCE54_258;
+} FarModelCastView;
 
 typedef struct {
     char pad0[0x1C];
     u8 horizontalQuadAndSkyPointCount;
-} Unk800BCE54_268;
+} StageEffectSettings;
 
 typedef struct {
     s32 flags;
@@ -313,40 +321,46 @@ typedef struct {
     u_long *orderingTables[2];
     u_long *packetBuffers[2];
     Unk800BCE54_28 *activeCamera;
-    MATRIX f2C;
-    MATRIX f4C;
-    char pad6C[0xC];
-    SVECTOR f78;
-    char pad80[0xC];
-    MATRIX f8C;
-    s32 fAC, fB0, fB4;
+    MATRIX cameraMatrix;
+    MATRIX viewMatrix;
+    MATRIX lightMatrix; /* Third row holds the gun flash direction. */
+    MATRIX lightColorMatrix;
+    s32 backColor[3];
     Unk800BCE54_28 camera;
-    Unk800BCE54_244 f244;
+    StageTerrain terrain;
     char pad250[8];
-    Unk800BCE54_258 **f258;
+    FarModelCastView **farModels;
     char pad25C[4];
     char *missionData;
     u8 *objectIndices;
-    Unk800BCE54_268 *f268;
-    u32 *f26C;
+    StageEffectSettings *effectSettings;
+    u32 *movieCommandSlots;
     char pad270[0x18];
     s16 *rangeThresholds;
-    s16 f28C, f28E;
-    s16 f290, f292;
-    s16 f294, f296;
-    s16 f298, f29A;
-    char pad29C[4];
+    s16 drawOffsetX, drawOffsetY;
+    s16 centerOffsetX, centerOffsetY;
+    s16 drawX, drawY;
+    s16 centerX, centerY;
+    StageMenuRows menuRows;
     WorldBounds bounds;
     s32 savedArenaCursor;
 } StageScene;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(StageScene, lightMatrix) == 0x6C, "stage light directions");
+_Static_assert(__builtin_offsetof(StageScene, lightMatrix.m[2]) == 0x78, "gun flash direction");
+_Static_assert(__builtin_offsetof(StageScene, lightColorMatrix) == 0x8C, "stage light colors");
+_Static_assert(__builtin_offsetof(StageScene, backColor) == 0xAC, "stage back color");
+_Static_assert(sizeof(StageTerrain) == 0xC, "stage terrain prefix");
+_Static_assert(__builtin_offsetof(StageScene, terrain) == 0x244, "stage terrain");
+_Static_assert(__builtin_offsetof(StageScene, menuRows.confirmRow) == 0x29E, "mission prompt");
 _Static_assert(sizeof(StageScene) == 0x2BC, "stage allocation");
 _Static_assert(__builtin_offsetof(StageScene, camera) == 0xB8, "stage camera");
 _Static_assert(__builtin_offsetof(StageScene, orderingTables) == 0x18, "stage ordering tables");
 _Static_assert(__builtin_offsetof(StageScene, packetBuffers) == 0x20, "stage packet buffers");
-_Static_assert(__builtin_offsetof(StageScene, f2C) == 0x2C, "stage rotation");
-_Static_assert(__builtin_offsetof(StageScene, f294) == 0x294, "stage draw offsets");
+_Static_assert(__builtin_offsetof(StageScene, cameraMatrix) == 0x2C, "stage rotation");
+_Static_assert(__builtin_offsetof(StageScene, viewMatrix) == 0x4C, "transposed view");
+_Static_assert(__builtin_offsetof(StageScene, drawX) == 0x294, "stage draw offsets");
 _Static_assert(__builtin_offsetof(StageScene, bounds) == 0x2A0, "world bounds");
 #endif
 
@@ -1035,7 +1049,7 @@ typedef struct {
     s32 points;
     s16 guidanceCounter;
     u8 guidanceCounterUp;
-    u8 fB;
+    u8 color3PenaltyCount;
     union { s32 word; u16 low; } frames;
     s32 phaseFrame;
     s32 timerFrames;
@@ -1064,13 +1078,13 @@ typedef struct {
     u8 blendActive;
     u8 blendMode;
     s16 blendDuration;
-    u8 f34;
-    u8 f35;
-    u8 f36;
-    u8 f37;
-    u16 f38;
-    u16 f3A;
-    u8 f3C;
+    u8 rankMode;
+    u8 rankOneScore;
+    u8 rankTwoScore;
+    u8 rankPenaltyLimit;
+    u16 rankOneThreshold;
+    u16 rankTwoThreshold;
+    u8 type2DEventCount;
     u8 currentPhase; /* Last phase selected by route 0. */
     u8 transitionCue;
     u8 dispatchCount;

@@ -91,7 +91,7 @@ struct BF {
 
 void selectMissionFlightControl(s32 arg0)
 {
-    s32 kind = sceneObjectSlots[0]->f48;
+    s32 kind = sceneObjectSlots[0]->objectTypeId;
     s32 idx = arg0 & 0xFF;
 
     if (arg0 & 0x100) {
@@ -2633,10 +2633,10 @@ DisplayScene *displayScene;
 void initStageCamera(void)
 {
     StageScene *p = stageScene;
-    char *s = (char *)p->f244.environment;
+    StageEnvironment *env = p->terrain.environment;
     SVECTOR *arg = (SVECTOR *)((char *)displayScene->secondary.effects + 4);
 
-    initCamera(p->activeCamera, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
+    initCamera(p->activeCamera, 0x128, env->depthCueNear, env->depthCueFar, arg);
 }
 
 void setMovieCameraMode(void) {
@@ -2733,7 +2733,7 @@ s32 probeCameraGroundHeight(s32 *a0, s16 *a1, s32 *a2) {
     x = a0[0];
     a = (x >> 23) + 0x80;
     b = a0[2] >> 23;
-    t = stageScene->f244.tileMap;
+    t = stageScene->terrain.tileMap;
     b = b + 0x80;
     if (a < 0) {
         a &= 7;
@@ -3809,7 +3809,7 @@ u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
     scaleLimit *= 3;
     gte_mtc2(0, 6);
     for (i = 0; i < 0x20; i++, c++) {
-        col = (u8 *)stageScene->f268 + 4;
+        col = (u8 *)stageScene->effectSettings + 4;
         gte_ldfcdir(col[0x1C] << 4, col[0x1D] << 4, col[0x1E] << 4);
         if ((mask & (1U << i)) == 0) {
             continue;
@@ -5030,15 +5030,15 @@ s32 getReplayObjectChangeMask(Unk800BCE4C *arg0, Unk800BCE4C *arg1)
     s32 x0, y0, z0;
     s32 x1, y1, z1;
 
-    x0 = *(s16 *)&arg0->f4;
-    x1 = *(s16 *)&arg1->f4;
+    x0 = *(s16 *)&arg0->modelIndex;
+    x1 = *(s16 *)&arg1->modelIndex;
     ret = (arg0->flags & 0x14000) != (arg1->flags & 0x14000);
     if (x0 != x1) {
         ret |= 4;
     }
-    if (arg1->f5 & 4) {
-        x0 = (s16)arg0->f6;
-        x1 = (s16)arg1->f6;
+    if (arg1->modelFlags & 4) {
+        x0 = (s16)arg0->modelFrameQ12;
+        x1 = (s16)arg1->modelFrameQ12;
         if (x0 != x1) {
             ret |= 8;
         }
@@ -5570,9 +5570,9 @@ int advanceReplayFrame(void)
         if (k >= 0) {
             Unk800BCE4C *q = sceneObjectSlots[k];
             target = (T_796B8 *)&q->position;
-            if (k < 0x20 || q->f48 == 0x23 || q->f48 == 0x24 || q->f48 == 0x2B)
+            if (k < 0x20 || q->objectTypeId == 0x23 || q->objectTypeId == 0x24 || q->objectTypeId == 0x2B)
                 mode = 1;
-            else if (q->f48 == 0x3D)
+            else if (q->objectTypeId == 0x3D)
                 mode = 1;
             else
                 mode = 2;

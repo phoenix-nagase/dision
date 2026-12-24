@@ -87,6 +87,7 @@ typedef struct {
 _Static_assert(__builtin_offsetof(BootState, audio.voices) == 0x2F684, "voice handles");
 _Static_assert(sizeof(BootItem) == 0xFC, "boot item stride");
 _Static_assert(__builtin_offsetof(BootItem, rows) == 0x18, "row offsets");
+_Static_assert(__builtin_offsetof(BootState, banners) == 0x2F42C, "banner task argument");
 _Static_assert(__builtin_offsetof(BootState, palette) == 0x2F624, "palette state");
 _Static_assert(__builtin_offsetof(BootPalette, count) == 0x28, "palette count");
 _Static_assert(sizeof(BootBuffer) == 0x17790, "boot buffer stride");
@@ -96,14 +97,19 @@ _Static_assert(__builtin_offsetof(BootState, phaseChanged) == 0x2F6E8, "phase fl
 _Static_assert(sizeof(BootState) == 0x2F6F0, "boot state extent");
 #endif
 
-/* Each pass invokes one of the two callbacks with up to three arguments. */
-typedef void (*BootCallback)(); /* PROTO: callbacks take zero through three arguments. */
+/* PROTO: The dispatcher handles zero to three arguments. Registered tasks
+ * pass the state alone or an item followed by the state. The unused
+ * three-argument path forwards all three slots as stored. */
+typedef void (*BootCallback)();
 typedef struct {
     BootCallback update, draw;
-    int a0, a1, a2;
+    void *a0;
+    BootState *a1;
+    int a2;
 } BootTask;
 
 #if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(BootTask, a0) == 8, "first task argument");
 _Static_assert(sizeof(BootTask) == 0x14, "callback stride");
 #endif
 
@@ -124,7 +130,7 @@ void initBootPalette(BootPalette *);
 void initBootBar(BootRect *);
 void initBootFade(BootRect *);
 void scheduleBootPhases(BootState *);
-void addBootTask(BootCallback, BootCallback, int, int, int);
+void addBootTask(BootCallback, BootCallback, void *, BootState *, int);
 void updateBootBar(BootState *);
 void drawBootBar(BootState *);
 void runBootUpdates(void);
@@ -215,8 +221,8 @@ int main(void)
     s->items[4].sprite.x = s->items[3].sprite.x + s->items[3].sprite.w;
     s->items[4].sprite.y = s->items[3].sprite.y;
 
-    addBootTask(scheduleBootPhases, 0, (int)s, 0, 0);
-    addBootTask(updateBootBar, drawBootBar, (int)s, 0, 0);
+    addBootTask(scheduleBootPhases, 0, s, 0, 0);
+    addBootTask(updateBootBar, drawBootBar, s, 0, 0);
     /* Poll the transfer while the boot animation runs. */
     for (;;) {
         switch (bootReadState) {
@@ -283,11 +289,11 @@ int main(void)
     return Exec(&bootExec, 1, 0);
 }
 
-void removeBootTask(BootCallback, BootCallback, int, int, int);
+void removeBootTask(BootCallback, BootCallback, void *, BootState *, int);
 void updateBootItem(BootItem *, BootState *);
 void drawBootItem(BootItem *, BootState *);
-void brightenBootBanner(char *);
-void drawBootBanner(Spr *, BootState *);
+void brightenBootBanner(BootItem *, BootState *);
+void drawBootBanner(BootItem *, BootState *);
 void updateBootFade(BootState *);
 void drawBootFade(BootState *);
 
@@ -307,20 +313,20 @@ void scheduleBootPhases(BootState *state)
     }
 
     if (state->phaseChanged == 1 && state->phase == 1) {
-        removeBootTask(updateBootBar, drawBootBar, (int)state, 0, 0);
-        addBootTask(updateBootItem, drawBootItem, (int)&state->items[0], (int)state, 0);
-        addBootTask(updateBootItem, drawBootItem, (int)&state->items[1], (int)state, 0);
-        addBootTask(updateBootItem, drawBootItem, (int)&state->items[2], (int)state, 0);
-        addBootTask(updateBootItem, drawBootItem, (int)&state->items[3], (int)state, 0);
-        addBootTask(updateBootItem, drawBootItem, (int)&state->items[4], (int)state, 0);
+        removeBootTask(updateBootBar, drawBootBar, state, 0, 0);
+        addBootTask(updateBootItem, drawBootItem, &state->items[0], state, 0);
+        addBootTask(updateBootItem, drawBootItem, &state->items[1], state, 0);
+        addBootTask(updateBootItem, drawBootItem, &state->items[2], state, 0);
+        addBootTask(updateBootItem, drawBootItem, &state->items[3], state, 0);
+        addBootTask(updateBootItem, drawBootItem, &state->items[4], state, 0);
         state->phaseChanged = 0;
     }
     if (state->phaseChanged == 1 && state->phase == 2) {
-        addBootTask(brightenBootBanner, drawBootBanner, (int)&state->banners[0], (int)state, 0);
+        addBootTask(brightenBootBanner, drawBootBanner, &state->banners[0], state, 0);
         state->phaseChanged = 0;
     }
     if (state->phaseChanged == 1 && state->phase == 3) {
-        addBootTask(updateBootFade, drawBootFade, (int)state, 0, 0);
+        addBootTask(updateBootFade, drawBootFade, state, 0, 0);
         state->phaseChanged = 0;
     }
 }
@@ -433,7 +439,7 @@ void clearBootTasks(void)
     }
 }
 
-void addBootTask(BootCallback update, BootCallback draw, int a0, int a1, int a2)
+void addBootTask(BootCallback update, BootCallback draw, void *a0, BootState *a1, int a2)
 {
     BootTask *p;
     int i;
@@ -453,7 +459,7 @@ void addBootTask(BootCallback update, BootCallback draw, int a0, int a1, int a2)
     }
 }
 
-void removeBootTask(BootCallback update, BootCallback draw, int a0, int a1, int a2)
+void removeBootTask(BootCallback update, BootCallback draw, void *a0, BootState *a1, int a2)
 {
     BootTask *p;
     int i;
@@ -493,32 +499,21 @@ void runBootUpdates(void)
             if (p->a1) goto L2D0;
             if (p->a2) goto L300;
             {
-                int a0;
-                BootCallback g;
-                a0 = p->a0;
-                g = p->update;
-                g(a0);
+                void (*g)(BootState *) = p->update;
+                g(p->a0);
             }
             goto end_if;
         L2D0:
             if (p->a2) goto L300;
             {
-                int a0, a1;
-                BootCallback g;
-                a0 = p->a0;
-                a1 = p->a1;
-                g = p->update;
-                g(a0, a1);
+                void (*g)(BootItem *, BootState *) = p->update;
+                g(p->a0, p->a1);
             }
             goto end_if;
         L300:
             {
-                int a0, a1;
-                BootCallback g;
-                a0 = p->a0;
-                a1 = p->a1;
-                g = p->update;
-                g(a0, a1, p->a2);
+                void (*g)(void *, BootState *, int) = p->update;
+                g(p->a0, p->a1, p->a2);
             }
         end_if:
             ;
@@ -545,32 +540,21 @@ void runBootDraws(void)
             if (p->a1) goto L2D0;
             if (p->a2) goto L300;
             {
-                int a0;
-                BootCallback g;
-                a0 = p->a0;
-                g = p->draw;
-                g(a0);
+                void (*g)(BootState *) = p->draw;
+                g(p->a0);
             }
             goto end_if;
         L2D0:
             if (p->a2) goto L300;
             {
-                int a0, a1;
-                BootCallback g;
-                a0 = p->a0;
-                a1 = p->a1;
-                g = p->draw;
-                g(a0, a1);
+                void (*g)(BootItem *, BootState *) = p->draw;
+                g(p->a0, p->a1);
             }
             goto end_if;
         L300:
             {
-                int a0, a1;
-                BootCallback g;
-                a0 = p->a0;
-                a1 = p->a1;
-                g = p->draw;
-                g(a0, a1, p->a2);
+                void (*g)(void *, BootState *, int) = p->draw;
+                g(p->a0, p->a1, p->a2);
             }
         end_if:
             ;
@@ -806,18 +790,20 @@ void initBootPalette(BootPalette *palette)
     }
 }
 
-void brightenBootBanner(char *p)
+void brightenBootBanner(BootItem *item, BootState *state)
 {
-    if (*(signed char *)(p + 8) >= 0)
-    {
-        ((Spr *)p)->r = ((Spr *)p)->r + 2;
-        ((Spr *)p)->g = ((Spr *)p)->g + 2;
-        ((Spr *)p)->b = ((Spr *)p)->b + 2;
+    Spr *s = &item->sprite;
+
+    if ((s8)s->r >= 0) {
+        s->r += 2;
+        s->g += 2;
+        s->b += 2;
     }
 }
 
-void drawBootBanner(Spr *s, BootState *state)
+void drawBootBanner(BootItem *item, BootState *state)
 {
+    Spr *s = &item->sprite;
     unsigned *p = state->nextPacket;
     unsigned *ot = state->ot;
 

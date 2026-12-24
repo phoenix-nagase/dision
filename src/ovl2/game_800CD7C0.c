@@ -50,16 +50,16 @@ int initMenuScene(void)
     OVL2_GS->f32 = 0;
     OVL2_GS->f144 = 0;
     OVL2_GS->f148 = 1;
-    OVL2_GS->f130 = playGameSample(0x5D);
-    OVL2_GS->f134 = playGameSample(0x5E);
-    OVL2_GS->f138 = playGameSample(0x5F);
-    OVL2_GS->f13C = playGameSample(0x60);
-    OVL2_GS->f140 = playGameSample(0x61);
-    setGameVoiceLevelTarget(OVL2_GS->f130, 0, 1);
-    setGameVoiceLevelTarget(OVL2_GS->f134, 0, 1);
-    setGameVoiceLevelTarget(OVL2_GS->f138, 0, 1);
-    setGameVoiceLevelTarget(OVL2_GS->f13C, 0, 1);
-    setGameVoiceLevelTarget(OVL2_GS->f140, 0, 1);
+    OVL2_GS->menuVoiceIndices[0] = playGameSample(0x5D);
+    OVL2_GS->menuVoiceIndices[1] = playGameSample(0x5E);
+    OVL2_GS->menuVoiceIndices[2] = playGameSample(0x5F);
+    OVL2_GS->menuVoiceIndices[3] = playGameSample(0x60);
+    OVL2_GS->menuVoiceIndices[4] = playGameSample(0x61);
+    setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[0], 0, 1);
+    setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[1], 0, 1);
+    setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[2], 0, 1);
+    setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[3], 0, 1);
+    setGameVoiceLevelTarget(OVL2_GS->menuVoiceIndices[4], 0, 1);
     OVL2_GS->menuPhase = 0;
     if (OVL2_CX->recordConfirmed == 1) {
         OVL2_GS->menuBank = 4;
@@ -253,11 +253,11 @@ int runMenuSceneFrame(void)
     else
         DC0_BYTE(0x28) = 0;
     if (OVL2_GS->f94 != 0) {
-        requestGameVoiceKeyOff(OVL2_GS->f130);
-        requestGameVoiceKeyOff(OVL2_GS->f134);
-        requestGameVoiceKeyOff(OVL2_GS->f138);
-        requestGameVoiceKeyOff(OVL2_GS->f13C);
-        requestGameVoiceKeyOff(OVL2_GS->f140);
+        requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[0]);
+        requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[1]);
+        requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[2]);
+        requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[3]);
+        requestGameVoiceKeyOff(OVL2_GS->menuVoiceIndices[4]);
         disableGameVoiceReverb();
         stopAllGameVoices();
         requestStreamReset(0, 0);
@@ -500,8 +500,6 @@ void stepMenuChoiceOpening(void)
     }
 }
 
-extern int drawMenuChoiceFrame(void);
-
 void stepMenuChoice(void)
 {
     drawMenuChoiceFrame();
@@ -722,17 +720,17 @@ void showDetailList(void)
     detailPageState->step = 1;
     uploadDetailListLabels(detailPageState->listPage);
     OVL2_DC0->selection->f2 = 0;
-    OVL2_DC0->selection->f32 = 0;
-    OVL2_DC0->selection->f33 = 0;
-    OVL2_DC0->selection->f34 = 0;
+    OVL2_DC0->selection->view.list.isPictureList = 0;
+    OVL2_DC0->selection->view.list.pageArrow = 0;
+    OVL2_DC0->selection->view.list.selectedRow = 0;
     setDrawSelectionByte(0x31, 0);
     pageArrowFrames = 0;
     for (i = 0; i < 4; i++) {
         if (i < detailPageState->listCount) {
-            *(i + OVL2_DC0->selection->f35) = c[detailPageState->detailIds[i]];
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = c[detailPageState->detailIds[i]];
             *(i + OVL2_DC0->selection->listRowKinds) = 1;
         } else {
-            *(i + OVL2_DC0->selection->f35) = 0;
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = 0;
             *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
@@ -752,7 +750,7 @@ void updateDetailListSelection(void)
         if (detailPageState->listPage != 0)
             flags |= 1;
         setDrawSelectionByte(0x31, flags);
-        OVL2_DC0->selection->f33 = 0;
+        OVL2_DC0->selection->view.list.pageArrow = 0;
     } else {
         pageArrowFrames--;
     }
@@ -765,7 +763,7 @@ void updateDetailListSelection(void)
                 detailPageState->listRow = 0;
                 detailPageState->listPage++;
                 uploadDetailListLabels(detailPageState->listPage);
-                OVL2_DC0->selection->f33 = 2;
+                OVL2_DC0->selection->view.list.pageArrow = 2;
                 pageArrowFrames = 0xC;
                 playGameSample(0x3D);
             }
@@ -781,7 +779,7 @@ void updateDetailListSelection(void)
             detailPageState->listRow = 3;
             detailPageState->listPage--;
             uploadDetailListLabels(detailPageState->listPage);
-            OVL2_DC0->selection->f33 = 1;
+            OVL2_DC0->selection->view.list.pageArrow = 1;
             pageArrowFrames = 0xC;
             playGameSample(0x3D);
             uploadDetailListSelection(detailPageState->listRow);
@@ -795,7 +793,7 @@ void updateDetailListSelection(void)
             playGameSample(0x3D);
             uploadDetailListLabels(detailPageState->listPage);
             uploadDetailListSelection(detailPageState->listRow);
-            OVL2_DC0->selection->f33 = 2;
+            OVL2_DC0->selection->view.list.pageArrow = 2;
             pageArrowFrames = 0xC;
         }
     }
@@ -805,7 +803,7 @@ void updateDetailListSelection(void)
             playGameSample(0x3D);
             uploadDetailListLabels(detailPageState->listPage);
             uploadDetailListSelection(detailPageState->listRow);
-            OVL2_DC0->selection->f33 = 1;
+            OVL2_DC0->selection->view.list.pageArrow = 1;
             pageArrowFrames = 0xC;
         }
     }
@@ -825,13 +823,13 @@ void updateDetailListSelection(void)
         detailPageState->listChoice = 1;
     }
     seen = ((GameDisplayState *)gameDisplayState)->menuRecordBlock.detailStatus;
-    OVL2_DC0->selection->f34 = detailPageState->listRow;
+    OVL2_DC0->selection->view.list.selectedRow = detailPageState->listRow;
     for (i = 0; i < 4; i++) {
         if (i + (detailPageState->listPage << 2) < detailPageState->listCount) {
-            *(i + OVL2_DC0->selection->f35) = seen[detailPageState->detailIds[i + (detailPageState->listPage << 2)]];
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = seen[detailPageState->detailIds[i + (detailPageState->listPage << 2)]];
             *(i + OVL2_DC0->selection->listRowKinds) = 1;
         } else {
-            *(i + OVL2_DC0->selection->f35) = 0;
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = 0;
             *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
@@ -886,7 +884,7 @@ void stepMenuDetail(void)
     int flags;
 
     index = SELECTED_DETAIL;
-    OVL2_DC0->selection->f33 = 0;
+    OVL2_DC0->selection->view.list.pageArrow = 0;
     flags = (detailPageState->detailPage < last) << 1;
     if (detailPageState->detailPage != 0)
         flags |= 1;
@@ -895,17 +893,17 @@ void stepMenuDetail(void)
         drawDetailPageStrips();
         if ((OVL2_CX->pressed & 2) && detailPageState->detailPage < last) {
             detailPageState->f258 = 1;
-            OVL2_DC0->selection->f33 = 2;
+            OVL2_DC0->selection->view.list.pageArrow = 2;
             playGameSample(0x3D);
             detailPageState->detailPage++;
-            OVL2_DC0->selection->f33 = 2;
+            OVL2_DC0->selection->view.list.pageArrow = 2;
         }
         if ((OVL2_CX->pressed & 1) && detailPageState->detailPage != 0) {
             detailPageState->f258 = 2;
-            OVL2_DC0->selection->f33 = 1;
+            OVL2_DC0->selection->view.list.pageArrow = 1;
             playGameSample(0x3D);
             detailPageState->detailPage--;
-            OVL2_DC0->selection->f33 = 1;
+            OVL2_DC0->selection->view.list.pageArrow = 1;
         }
         if (getMenuRampState(5) == 0)
             setMenuRamp(5, 1, 0, 10);
@@ -973,15 +971,15 @@ void initDetailMenu(void)
         }
         uploadDetailListLabels(detailPageState->listPage);
         uploadDetailListSelection(detailPageState->listRow);
-        OVL2_DC0->selection->f32 = 0;
-        OVL2_DC0->selection->f33 = 0;
-        OVL2_DC0->selection->f34 = 0;
+        OVL2_DC0->selection->view.list.isPictureList = 0;
+        OVL2_DC0->selection->view.list.pageArrow = 0;
+        OVL2_DC0->selection->view.list.selectedRow = 0;
         for (i = 0; i < 4; i++) {
             if (i < detailPageState->listCount) {
-                *(i + OVL2_DC0->selection->f35) = c[detailPageState->detailIds[i]];
+                *(i + OVL2_DC0->selection->view.list.rowStatus) = c[detailPageState->detailIds[i]];
                 *(i + OVL2_DC0->selection->listRowKinds) = 1;
             } else {
-                *(i + OVL2_DC0->selection->f35) = 0;
+                *(i + OVL2_DC0->selection->view.list.rowStatus) = 0;
                 *(i + OVL2_DC0->selection->listRowKinds) = 0;
             }
         }
@@ -1047,15 +1045,15 @@ int initPictureMenu(void)
     }
     uploadPictureMenuPage(pictureMenuState->pageIndex);
     uploadPictureMenuSelection(pictureMenuState->selectedRow);
-    OVL2_DC0->selection->f32 = 1;
-    OVL2_DC0->selection->f33 = 0;
-    OVL2_DC0->selection->f34 = 0;
+    OVL2_DC0->selection->view.list.isPictureList = 1;
+    OVL2_DC0->selection->view.list.pageArrow = 0;
+    OVL2_DC0->selection->view.list.selectedRow = 0;
     for (i = 0; i < 4; i++) {
         if (i < pictureMenuState->pictureCount) {
-            *(i + OVL2_DC0->selection->f35) = c[pictureMenuState->pictureIds[i]];
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = c[pictureMenuState->pictureIds[i]];
             *(i + OVL2_DC0->selection->listRowKinds) = 2;
         } else {
-            *(i + OVL2_DC0->selection->f35) = 0;
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = 0;
             *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
@@ -1079,7 +1077,7 @@ void updatePictureMenuSelection(void)
         if (pictureMenuState->pageIndex != 0)
             flags |= 1;
         setDrawSelectionByte(0x31, flags);
-        OVL2_DC0->selection->f33 = 0;
+        OVL2_DC0->selection->view.list.pageArrow = 0;
     } else {
         pageArrowFrames--;
     }
@@ -1092,7 +1090,7 @@ void updatePictureMenuSelection(void)
                 pictureMenuState->selectedRow = 0;
                 pictureMenuState->pageIndex++;
                 uploadPictureMenuPage(pictureMenuState->pageIndex);
-                OVL2_DC0->selection->f33 = 2;
+                OVL2_DC0->selection->view.list.pageArrow = 2;
                 pageArrowFrames = 0xC;
                 playGameSample(0x3D);
             }
@@ -1108,7 +1106,7 @@ void updatePictureMenuSelection(void)
             pictureMenuState->selectedRow = 3;
             pictureMenuState->pageIndex--;
             uploadPictureMenuPage(pictureMenuState->pageIndex);
-            OVL2_DC0->selection->f33 = 1;
+            OVL2_DC0->selection->view.list.pageArrow = 1;
             pageArrowFrames = 0xC;
             playGameSample(0x3D);
             uploadPictureMenuSelection(pictureMenuState->selectedRow);
@@ -1122,7 +1120,7 @@ void updatePictureMenuSelection(void)
             uploadPictureMenuPage(pictureMenuState->pageIndex);
             uploadPictureMenuSelection(pictureMenuState->selectedRow);
             playGameSample(0x3D);
-            OVL2_DC0->selection->f33 = 2;
+            OVL2_DC0->selection->view.list.pageArrow = 2;
             pageArrowFrames = 0xC;
         }
     }
@@ -1132,7 +1130,7 @@ void updatePictureMenuSelection(void)
             uploadPictureMenuPage(pictureMenuState->pageIndex);
             uploadPictureMenuSelection(pictureMenuState->selectedRow);
             playGameSample(0x3D);
-            OVL2_DC0->selection->f33 = 1;
+            OVL2_DC0->selection->view.list.pageArrow = 1;
             pageArrowFrames = 0xC;
         }
     }
@@ -1156,13 +1154,13 @@ void updatePictureMenuSelection(void)
         }
     }
     seen = (char *)OVL2_CX + 0xD98;
-    OVL2_DC0->selection->f34 = pictureMenuState->selectedRow;
+    OVL2_DC0->selection->view.list.selectedRow = pictureMenuState->selectedRow;
     for (i = 0; i < 4; i++) {
         if (i + (pictureMenuState->pageIndex << 2) < pictureMenuState->pictureCount) {
-            *(i + OVL2_DC0->selection->f35) = seen[pictureMenuState->pictureIds[i + (pictureMenuState->pageIndex << 2)]];
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = seen[pictureMenuState->pictureIds[i + (pictureMenuState->pageIndex << 2)]];
             *(i + OVL2_DC0->selection->listRowKinds) = 2;
         } else {
-            *(i + OVL2_DC0->selection->f35) = 0;
+            *(i + OVL2_DC0->selection->view.list.rowStatus) = 0;
             *(i + OVL2_DC0->selection->listRowKinds) = 0;
         }
     }
@@ -1191,9 +1189,9 @@ void dispatchPictureMenuCancelDiscCheck(void) {
 void reloadPictureMenu(void)
 {
     if (OVL2_GS->loadStep == 3) {
-        OVL2_DC0->selection->f32 = 1;
-        OVL2_DC0->selection->f33 = 0;
-        OVL2_DC0->selection->f34 = pictureMenuState->selectedRow;
+        OVL2_DC0->selection->view.list.isPictureList = 1;
+        OVL2_DC0->selection->view.list.pageArrow = 0;
+        OVL2_DC0->selection->view.list.selectedRow = pictureMenuState->selectedRow;
         uploadPictureMenuPage(pictureMenuState->pageIndex);
         uploadPictureMenuSelection(pictureMenuState->selectedRow);
         OVL2_GS->menuPhase = 1;

@@ -265,7 +265,7 @@ extern void setDepthCueRange(int arg0, int arg1, int arg2);
 void buildRangeThresholds(int, int, s16 *);
 extern u_long *queueRangeCopies(u_long *ot, u_long *p, DRAWENV *env, s16 *offset);
 extern u_long *queueStripMoves(u_long *ot, u_long *cursor);
-extern u_long *drawTerrainGrid(Unk800BCE54_244 *, TerrainGrid *, u_long *, u_long *);
+extern u_long *drawTerrainGrid(StageTerrain *, TerrainGrid *, u_long *, u_long *);
 extern void projectTerrainFootprint(RECT *view, VECTOR *position, SVECTOR *rotation, TerrainGrid *grid);
 extern void func_80060CB8(TerrainGrid *grid);
 extern void placeTerrainGrid(TerrainGrid *grid);
@@ -492,7 +492,7 @@ int buildTerrainCastRecords(VECTOR *, VECTOR *, int, TerrainCastRecord *, u16 *)
 int castTerrainRecords(VECTOR *, VECTOR *, int, TerrainCell **, TerrainCastRecord *);
 s32 castTerrainAtStart(s32 *start, s32 *end, s32 *result, int scratch);
 extern int castTerrainAcrossCells(VECTOR *a0, VECTOR *a1, VECTOR *out, int a3);
-int castModelFaces(VECTOR *, VECTOR *, void *, Unk800BCE54_258 *, void *, SVECTOR *);
+int castModelFaces(VECTOR *, VECTOR *, void *, FarModelCastView *, void *, SVECTOR *);
 extern void clearOverlayReadPending(s32 result);
 extern void SsUtReverbOff(void);
 extern u32 SpuWrite0(u32 size);

@@ -3829,7 +3829,7 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         p = sceneObjectSlots[i];
         if ((p->flags & 0x14000) != 0x14000) continue;
         if (skip == i) continue;
-        if (p->f5 & 1) {
+        if (p->modelFlags & 1) {
             if (selected == i && (stageScene->activeCamera->mode & 6)) {
                 out->drawListMask = 2;
             } else {
@@ -3838,14 +3838,14 @@ Unk80067380 *collectSceneObjectsAndEffects(Unk80067380 *out)
         } else {
             out->drawListMask = 1;
         }
-        out->modelIndex = p->f4;
-        out->modelFlags = p->f5;
-        out->modelFrameQ12 = p->f6;
+        out->modelIndex = p->modelIndex;
+        out->modelFlags = p->modelFlags;
+        out->modelFrameQ12 = p->modelFrameQ12;
         out->pose = &p->position;
         out->objectFlags = p->flags;
         out->plainSetupIndex = 0;
         out->partSetupIndex = 0;
-        type = p->f48;
+        type = p->objectTypeId;
         if (type == 0x2B) {
             out->plainSetupIndex = 3;
         } else if (type == 0x23) {
@@ -3900,23 +3900,23 @@ Unk80067380 *appendExtendedSceneObjects(Unk80067380 *arg0)
         Unk800BCE4C *obj = extendedSceneObjects[i];
 
         if ((obj->flags & 0x14000) == 0x14000 && skip != i) {
-            if (obj->f5 & 2) {
+            if (obj->modelFlags & 2) {
                 arg0->drawListMask = 8;
             } else {
                 arg0->drawListMask = 0x10;
             }
-            arg0->modelIndex = obj->f4;
-            arg0->modelFlags = obj->f5;
-            arg0->modelFrameQ12 = obj->f6;
+            arg0->modelIndex = obj->modelIndex;
+            arg0->modelFlags = obj->modelFlags;
+            arg0->modelFrameQ12 = obj->modelFrameQ12;
             arg0->pose = &obj->position;
             arg0->objectFlags = obj->flags;
             arg0->plainSetupIndex = 0;
             arg0->partSetupIndex = 0;
-            if (obj->f48 == 0x2B) {
+            if (obj->objectTypeId == 0x2B) {
                 arg0->plainSetupIndex = 3;
-            } else if (obj->f48 == 0x23) {
+            } else if (obj->objectTypeId == 0x23) {
                 arg0->plainSetupIndex = 4;
-            } else if (obj->f48 == 0x24) {
+            } else if (obj->objectTypeId == 0x24) {
                 arg0->plainSetupIndex = 5;
             }
             if (sel == i) {
@@ -3970,8 +3970,8 @@ void buildSceneDrawLists(s32 arg0, Unk80067380 *arg1, void *arg2, void *arg3, vo
     lim = h << 2;
     lim += h << 3;
     eye = (VECTOR *)&cam->positionX;
-    rot = &stageScene->f4C;
-    rot2 = (MATRIX *)((char *)stageScene + 0x6C);
+    rot = &stageScene->viewMatrix;
+    rot2 = &stageScene->lightMatrix;
     halfw = (s16)*(u16 *)&cam->screenWidth >> 1;
     halfh = (s16)*(u16 *)&cam->screenHeight >> 1;
     for (; arg1->modelIndex != 0xFF; arg1++) {
@@ -4312,7 +4312,7 @@ u_long *drawSceneObjects(s32 arg0, u_long *arg1, u_long *arg2, s32 *arg3)
     resolveFarModelFrames(buf4, sp);
     resolvePlainModelFrames(buf1, sp);
     blendFilteredPartVertices(buf2, sp);
-    SetRotMatrix(&stageScene->f4C);
+    SetRotMatrix(&stageScene->viewMatrix);
     drawFarModels(buf4, sp);
     drawPlainModels(buf1, sp);
     sp->sceneTicksLow = stageScene->sceneTicks;

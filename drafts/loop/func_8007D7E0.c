@@ -23,11 +23,11 @@ void func_8007D7E0(void)
 
     for (i = 0; i < 0x20; i++) {
         p = sceneObjectSlots[i];
-        if ((p->flags & 0x14000) != 0x14000 || !(p->f5 & 8)) {
+        if ((p->flags & 0x14000) != 0x14000 || !(p->modelFlags & 8)) {
             (messageChannels + i + 0x18000)[0x4228] = -1;
             continue;
         }
-        s = p->f48;
+        s = p->objectTypeId;
         if (s * 2 >= 0x3E || s < 0)
             continue;
         b = (s32 *)0x1F800000;
