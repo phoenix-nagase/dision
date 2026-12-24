@@ -1316,7 +1316,7 @@ void resetSavedPose(void)
 extern Unk80071770 savedPose;
 void clearHudCueMessage(void);
 void resetEffectPools(void);
-void func_80073928(s32);
+void selectMissionFlightControl(s32);
 void setInitialFlightCamera(s32);
 void setZeroGravityTransitionControl(void);
 void resetPlayerFlightAtPose(Unk80071770 *);
@@ -1337,106 +1337,106 @@ void func_8005B654(void)
     s32 x, z;
     s32 offset;
 
-    D_800BCEB4->f28 = D_800BCEB4->f25;
+    missionPhaseState->f28 = missionPhaseState->f25;
     if (mission == 4 && variant == 0) {
         flags = 0x207;
-        D_800BCEA8 = 0;
+        missionActorGroupIndex = 0;
     } else if (mission == 4 && variant == 1) {
         flags = 0x100;
-        D_800BCEA8 = 1;
+        missionActorGroupIndex = 1;
     } else if (mission == 4 && variant == 2) {
         flags = 0x8000;
-        D_800BCEA8 = 2;
+        missionActorGroupIndex = 2;
     } else if (mission == 7 && variant == 0) {
         flags = 0x2001;
         special = 1;
-        D_800BCEA8 = 3;
+        missionActorGroupIndex = 3;
     } else if (mission == 7 && variant == 1) {
         flags = 0x8000;
-        D_800BCEA8 = 4;
+        missionActorGroupIndex = 4;
     } else if (mission == 7 && variant == 2) {
         flags = 0x101;
-        D_800BCEA8 = 5;
+        missionActorGroupIndex = 5;
     } else if (mission == 9 && variant == 0) {
         flags = 0x400;
-        D_800BCEA8 = 6;
+        missionActorGroupIndex = 6;
     } else if (mission == 9 && variant == 1) {
         flags = 0x401;
-        D_800BCEA8 = 7;
+        missionActorGroupIndex = 7;
     } else if (mission == 14) {
         flags = 0x101;
-        D_800BCEA8 = 8;
+        missionActorGroupIndex = 8;
     } else if (mission == 24) {
         flags = 0x402;
-        D_800BCEA8 = 9;
+        missionActorGroupIndex = 9;
     } else if (mission == 25) {
         flags = 0x102;
-        D_800BCEA8 = 10;
+        missionActorGroupIndex = 10;
     } else if (mission == 29 && variant == 0) {
         flags = 0x208;
-        D_800BCEA8 = 11;
+        missionActorGroupIndex = 11;
     } else if (mission == 29 && variant == 1) {
         flags = 0x803;
-        D_800BCEA8 = 12;
+        missionActorGroupIndex = 12;
     } else if (mission == 29 && variant == 2) {
         flags = 0x8000;
-        D_800BCEA8 = 13;
+        missionActorGroupIndex = 13;
     } else if (mission == 31) {
         flags = 0x4009;
         special = 1;
-        D_800BCEA8 = 14;
+        missionActorGroupIndex = 14;
     } else if (mission == 33) {
         flags = 0x104;
-        D_800BCEA8 = 15;
+        missionActorGroupIndex = 15;
     } else if (mission == 34) {
         flags = 0x2003;
         special = 1;
-        D_800BCEA8 = 16;
+        missionActorGroupIndex = 16;
     } else if (mission == 41 && variant == 0) {
         flags = 0x2006;
         special = 1;
-        D_800BCEA8 = 17;
+        missionActorGroupIndex = 17;
     } else if (mission == 41 && variant == 1) {
         flags = 0x105;
-        D_800BCEA8 = 18;
+        missionActorGroupIndex = 18;
     } else if (mission == 42) {
         flags = 0x1000;
-        D_800BCEA8 = 19;
+        missionActorGroupIndex = 19;
     } else if (mission == 44 && variant == 0) {
         flags = 0x803;
-        D_800BCEA8 = 20;
+        missionActorGroupIndex = 20;
     } else if (mission == 44 && variant == 1) {
         flags = 0x20B;
-        D_800BCEA8 = 21;
+        missionActorGroupIndex = 21;
     } else if (mission == 44 && variant == 2) {
         flags = 0x8000;
-        D_800BCEA8 = 22;
+        missionActorGroupIndex = 22;
     } else if (mission == 50) {
         flags = 0x2003;
         special = 1;
-        D_800BCEA8 = 23;
+        missionActorGroupIndex = 23;
     }
     D_800BD058 = flags;
     clearHudCueMessage();
     if (flags & 0x6000) {
-        D_800BCEB4->f1C = 0xFF;
-        D_800BCEB4->f14 = 0;
+        missionPhaseState->f1C = 0xFF;
+        missionPhaseState->f14 = 0;
     } else if (flags & 0x8000) {
-        D_800BCEB4->f1C = 0;
+        missionPhaseState->f1C = 0;
     } else {
-        D_800BCEB4->f1C = 1;
-        D_800BCEB4->f14 = 5400;
+        missionPhaseState->f1C = 1;
+        missionPhaseState->f14 = 5400;
     }
     resetEffectPools();
     func_8004CE9C();
     if (~flags & 0x8000)
-        func_80073928(flags);
+        selectMissionFlightControl(flags);
     setInitialFlightCamera(flags);
     if (special) {
         setTakeoffHoldControl();
     } else if (flags & 0x8000) {
         enterWeaponInhibitedFlight();
-        D_800BCEB4->f8 = 0;
+        missionPhaseState->f8 = 0;
     } else if (flags & 0x1000) {
         setZeroGravityTransitionControl();
     } else {
@@ -1508,7 +1508,7 @@ void func_8005BC64(void)
 {
     s32 pad = D_800BD058;
     s32 id;
-    if (D_800BCEB4->dispatchCount == 1 && (pad & 0x6000)) {
+    if (missionPhaseState->dispatchCount == 1 && (pad & 0x6000)) {
         if (*(s32 *)&stageScene->fC < 0x10) {
             stageScene->f14 = drawScreenNoiseFade((u_long *)((char *)stageScene->f10 + 8), stageScene->f14, 0x1000 - (*(s32 *)&stageScene->fC << 8));
         }
@@ -1539,7 +1539,7 @@ void func_8005BC64(void)
     }
     if (getPlayerControlFlags() & 0x7000) {
         cancelRadioCues();
-        D_800BCEB4->f25 = D_800BCEB4->f28;
+        missionPhaseState->f25 = missionPhaseState->f28;
         requestSceneChange(0x2000, 1);
         gameDisplayState->f0 |= 0x10000000;
     }
@@ -1561,8 +1561,8 @@ void func_8005BE0C(void)
     if (stageScene->f8 & 2) {
         if (state & 0x7000) {
             cancelRadioCues();
-            D_800BCEB4->f25 = D_800BCEB4->f28;
-            stageScene->f8 = D_800BCEB4->f28;
+            missionPhaseState->f25 = missionPhaseState->f28;
+            stageScene->f8 = missionPhaseState->f28;
             requestSceneChange(0x2000, 1);
             gameDisplayState->f0 |= 0x10000000;
             return;
@@ -1594,14 +1594,14 @@ void func_8005BE0C(void)
             state = 0x200;
         }
         if (stageScene->fC == trigger) {
-            D_800BCEB4->f31 = 2;
-            D_800BCEB4->f30 = 1;
-            D_800BCEB4->f32 = 30;
-            D_800BCEB4->f1A = 0;
+            missionPhaseState->f31 = 2;
+            missionPhaseState->f30 = 1;
+            missionPhaseState->f32 = 30;
+            missionPhaseState->f1A = 0;
         }
-        if ((state & 0x200) && stageScene->fC > end && !getRadioCueState() && !D_800BCEB4->f30) {
+        if ((state & 0x200) && stageScene->fC > end && !getRadioCueState() && !missionPhaseState->f30) {
             func_8004E060();
-            if (!D_800BCEB4->route)
+            if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
             else
                 resetFlightSounds();
@@ -1610,20 +1610,20 @@ void func_8005BE0C(void)
     } else if (stageScene->f8 & 0x20) {
         if (state & 0x7000) {
             cancelRadioCues();
-            D_800BCEB4->f25 = D_800BCEB4->f28;
-            stageScene->f8 = D_800BCEB4->f28;
+            missionPhaseState->f25 = missionPhaseState->f28;
+            stageScene->f8 = missionPhaseState->f28;
             requestSceneChange(0x2000, 1);
             gameDisplayState->f0 |= 0x10000000;
         }
         if (stageScene->fC == 120) {
-            D_800BCEB4->f31 = 2;
-            D_800BCEB4->f30 = 1;
-            D_800BCEB4->f32 = 30;
-            D_800BCEB4->f1A = 0;
+            missionPhaseState->f31 = 2;
+            missionPhaseState->f30 = 1;
+            missionPhaseState->f32 = 30;
+            missionPhaseState->f1A = 0;
         }
-        if (stageScene->fC >= 120 && !getRadioCueState() && !D_800BCEB4->f30) {
+        if (stageScene->fC >= 120 && !getRadioCueState() && !missionPhaseState->f30) {
             func_8004E060();
-            if (!D_800BCEB4->route)
+            if (!missionPhaseState->route)
                 missionSoundTransitionNoOp();
             else
                 resetFlightSounds();
@@ -1645,13 +1645,13 @@ void func_8005BE0C(void)
             func_8004E060();
             resetFlightSounds();
             cancelRadioCues();
-            D_800BCEB4->f25 = D_800BCEB4->f28;
-            requestSceneChange(0x1000, D_800BCEB4->f28);
+            missionPhaseState->f25 = missionPhaseState->f28;
+            requestSceneChange(0x1000, missionPhaseState->f28);
             setMissionTransitionCameraMode();
         }
     } else if (stageScene->fC >= 150 && !getRadioCueState()) {
         func_8004E060();
-        if (!D_800BCEB4->route)
+        if (!missionPhaseState->route)
             missionSoundTransitionNoOp();
         else
             resetFlightSounds();
@@ -1664,7 +1664,7 @@ void func_8005BE0C(void)
 
 void func_8005C270(void)
 {
-    MissionActorGroup *entry = &missionActorGroups[D_800BCEA8];
+    MissionActorGroup *entry = &missionActorGroups[missionActorGroupIndex];
     s32 state;
     u8 mode;
 
@@ -1686,11 +1686,11 @@ void func_8005C270(void)
              stageScene->fC < 300)) {
             if (~state & 0x40) {
                 if (gameDisplayState->input.pressed & 0x40) {
-                    func_80073A30();
+                    engageFlightAutopilot();
                     startHudCueMessage(9);
                     func_8002937C();
-                    D_800BCEB4->f14 = 0;
-                    D_800BCEB4->f1C = 0xFF;
+                    missionPhaseState->f14 = 0;
+                    missionPhaseState->f1C = 0xFF;
                 }
                 if (stageScene->fC & 0x10) {
                     stageScene->f14 = drawPromptText(stageScene->f10, stageScene->f14,
@@ -1714,21 +1714,21 @@ void func_8005C270(void)
     else if (state & 0x200)
         requestSceneChange(0x2000, 0);
     else if (entry->mode == 7) {
-        if (D_800BCEB4->f8 >= 390) {
+        if (missionPhaseState->f8 >= 390) {
             requestSceneChange(0x2000, 2);
-            D_800BCEB4->f2F = 1;
+            missionPhaseState->f2F = 1;
         }
-        if (D_800BCEB4->f8 < 0) {
+        if (missionPhaseState->f8 < 0) {
             requestSceneChange(0x2000, 0x20);
-            D_800BCEB4->f2F = 0;
+            missionPhaseState->f2F = 0;
         }
         if (stageScene->fC == 900) {
-            if (D_800BCEB4->fA == 1) {
+            if (missionPhaseState->fA == 1) {
                 requestSceneChange(0x2000, 2);
-                D_800BCEB4->f2F = 1;
+                missionPhaseState->f2F = 1;
             } else {
                 requestSceneChange(0x2000, 0x20);
-                D_800BCEB4->f2F = 0;
+                missionPhaseState->f2F = 0;
             }
         }
     }
@@ -2101,7 +2101,7 @@ void func_8005D468(HudState *h, u_long *ot, SPRT *p)
     sprite->g0 = h->g;
     sprite->b0 = h->b;
     sprite++;
-    if (D_800C6D60.fF && (h->flags & 0x20)) {
+    if (sharedHudState.fF && (h->flags & 0x20)) {
         sprite->r0 = h->r;
         sprite->g0 = h->g;
         sprite->b0 = h->b;
@@ -2122,7 +2122,7 @@ void func_8005D468(HudState *h, u_long *ot, SPRT *p)
     addPrims(ot, p, p + 1);
     if (h->flags & 0x20) {
         sprite = p + 2;
-        if (D_800C6D60.fF) {
+        if (sharedHudState.fF) {
             sprite->r0 = h->r;
             sprite->g0 = h->g;
             sprite->b0 = h->b;
@@ -2461,15 +2461,15 @@ void drawFlightHud(Unk80063E4C *p)
     h.count = p->count;
     h.marks = p->marks;
     h.dim = p->dim;
-    h.mode = D_800C6D60.f4;
-    h.frames = D_800C6D60.f0;
-    h.color = D_800C6D60.f11;
-    h.lineR = D_800C6D60.f8;
-    h.lineG = D_800C6D60.f9;
-    h.lineB = D_800C6D60.fA;
-    h.r = D_800C6D60.fB;
-    h.g = D_800C6D60.fC;
-    h.b = D_800C6D60.fD;
+    h.mode = sharedHudState.f4;
+    h.frames = sharedHudState.f0;
+    h.color = sharedHudState.f11;
+    h.lineR = sharedHudState.f8;
+    h.lineG = sharedHudState.f9;
+    h.lineB = sharedHudState.fA;
+    h.r = sharedHudState.fB;
+    h.g = sharedHudState.fC;
+    h.b = sharedHudState.fD;
     slot = flightHudSlots;
     slot += gameDisplayState->f4;
     func_8005E178(&h, stageScene->f10, *slot);

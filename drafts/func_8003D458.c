@@ -5,7 +5,7 @@
 
 s32 func_8003D458(void)
 {
-    Unk800C6D60 *p = &D_800C6D60;
+    SharedHudState *p = &sharedHudState;
     Unk800BCFE4_C00 *q = &((Unk800BCFAC *)D_800BCFAC)->f918[D_800BCFA8[4]];
     Unk800BCFAC_C0C *r;
     s32 v;

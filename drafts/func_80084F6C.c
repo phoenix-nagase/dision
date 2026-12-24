@@ -3,7 +3,7 @@
 #include "ace3/functions.h"
 #include "ace3/variables.h"
 
-extern AxisFilter *D_800BD090;
+extern AxisFilter *flightAxisFilter;
 void recordAndEmitPresetTrailParticle(void *, void *, int);
 
 void func_80084F6C(s32 a, s32 b)
@@ -26,7 +26,7 @@ void func_80084F6C(s32 a, s32 b)
         k = 0x1E;
         mode = 5;
     }
-    if (D_800BD090->throttle < lim)
+    if (flightAxisFilter->throttle < lim)
         return;
     p = (s32 *)&(*sceneObjectSlots)->velocity;
     x = p[0];

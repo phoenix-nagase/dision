@@ -87,7 +87,7 @@ int main(void) {
         source = (ROOT / "src/ace3/game_80032518.c").read_text()
         # Without a priority flag, only the listed routes initialize both outputs.
         callbacks = """
-static Unk800BCEB4 mission, *D_800BCEB4 = &mission;
+static MissionPhaseState mission, *missionPhaseState = &mission;
 static int state, arg, change_route;
 static const char *events;
 

@@ -16,9 +16,9 @@ extern ParticlePools *particlePools;
 int D_800BCF5C;
 u8 *D_800BCF58;
 DisplayScene *displayScene;
-extern Unk800BD098 *D_800BD098;
-extern Unk800BD094 *D_800BD094;
-extern ChaseView *D_800BD0A0;
+extern PlayerFlightOutput *playerFlightOutput;
+extern PlayerFlightState *playerFlightState;
+extern ChaseView *playerChaseView;
 extern void drawMissionHud(Unk80063E4C *);
 extern u8 stageMovieIndices[60][4];
 extern u8 stageStreamIndices[60][2];
@@ -447,17 +447,17 @@ void updateMissionFlightFrame(void)
     func_8006C5B4();
     updateMessageChannels();
     updateStageEffects();
-    buf.f0 = D_800BD098->f1C;
-    buf.f4 = D_800BD098->f8;
-    buf.f8 = D_800BD098->fC;
-    buf.fC = D_800BD098->f10;
+    buf.f0 = playerFlightOutput->f1C;
+    buf.f4 = playerFlightOutput->f8;
+    buf.f8 = playerFlightOutput->fC;
+    buf.fC = playerFlightOutput->f10;
     updatePlayerTargeting(&buf);
-    if (D_800BD098->f18 != buf.f14) {
+    if (playerFlightOutput->f18 != buf.f14) {
         if (stageScene->f0 & 2)
             recordReplayTarget(buf.f14);
     }
     p->fBC = buf.f10;
-    D_800BD098->f18 = buf.f14;
+    playerFlightOutput->f18 = buf.f14;
     if (stageScene->f0 & 2)
         recordReplayFrame();
 }
@@ -486,7 +486,7 @@ void updateMissionGuidanceFrame(void)
     int buf[6];
     Unk800BCE54_28 *s;
     int v;
-    Unk800BD098 *p;
+    PlayerFlightOutput *p;
 
     func_8005C270();
     if ((~*(u32 *)gameDisplayState) & 0x20000000) {
@@ -500,10 +500,10 @@ void updateMissionGuidanceFrame(void)
             func_8006C5B4();
             updateMessageChannels();
             updateStageEffects();
-            buf[0] = D_800BD098->f1C;
+            buf[0] = playerFlightOutput->f1C;
             updatePlayerTargeting((Unk8003A23C *)(&buf[0]));
             v = buf[4];
-            p = D_800BD098;
+            p = playerFlightOutput;
             s->fBC = v;
             p->f18 = buf[5];
         }
@@ -525,10 +525,10 @@ void updateMissionRadioFrame(void)
         func_8006C5B4();
         updateMessageChannels();
         updateStageEffects();
-        buf[0] = D_800BD098->f1C;
+        buf[0] = playerFlightOutput->f1C;
         updatePlayerTargeting((Unk8003A23C *)buf);
         p->fBC = buf[4];
-        D_800BD098->f18 = buf[5];
+        playerFlightOutput->f18 = buf[5];
     }
 }
 
@@ -680,7 +680,7 @@ void submitStageHud(void)
     Unk80063E4C *args;
     SVECTOR zero;
     SVECTOR *offset;
-    Unk800BD098 *state;
+    PlayerFlightOutput *state;
     Unk800BCE4C **objects;
     Unk800BCE54_28 *camera;
     s32 ratio;
@@ -692,7 +692,7 @@ void submitStageHud(void)
     offset = &zero;
     memset(offset, 0, sizeof(zero));
     objects = sceneObjectSlots;
-    state = D_800BD098;
+    state = playerFlightOutput;
     ratio = (objects[0]->f4E * 0x1000) / state->f14;
     camera = stageScene->activeCamera;
     args->f18 = ratio;
@@ -713,7 +713,7 @@ void submitStageHud(void)
     args->f20 = state->f8;
     args->f34 = camera;
     args->f10 = (SVECTOR *)&camera->fB4;
-    args->chaseView = D_800BD0A0;
+    args->chaseView = playerChaseView;
     args->f2C = state->f28;
     args->groundClearance = state->f2C;
 
@@ -727,7 +727,7 @@ void submitStageHud(void)
         args->position = &object->position;
         args->angles = &object->rotation;
         if (idx < 2) {
-            Unk800BD094 *control = D_800BD094;
+            PlayerFlightState *control = playerFlightState;
             int pitch = control->f48;
 
             args->sightOffset = (SVECTOR *)&control->f38;
@@ -2183,7 +2183,7 @@ void resetPlayerFlightAtPose(Unk80071770 *);
 void updateMissionEvents(void);
 void setZeroGravityFlightControl(void);
 void setZeroGravityTransitionControl(void);
-void func_800762F0(int arg);
+void setNeutralOrLevelFlightControl(int arg);
 int resetTrackedSounds(void);
 void resetPanelSelection(void);
 void func_8004596C(void);
@@ -2201,22 +2201,22 @@ s32 updateMissionScene(void)
     mode = stageScene->f4;
     if (mode & 2) {
         gameDisplayState->f0 |= 0x10000000;
-        if (D_800BCEB4->dispatchCount == 1 && stageScene->f8 == 0 && stageScene->fC < 0x10) {
+        if (missionPhaseState->dispatchCount == 1 && stageScene->f8 == 0 && stageScene->fC < 0x10) {
             stageScene->f14 = drawScreenNoiseFade(stageScene->f10 + 1, stageScene->f14, 0x1000 - (stageScene->fC << 8));
         }
         if (stageScene->fC == 0) {
             if (gameDisplayState->f38C == 0x2A) {
                 setZeroGravityTransitionControl();
             } else if (stageScene->f8 == 0 && (gameDisplayState->f38C == 6 || gameDisplayState->f38C == 0xE || gameDisplayState->f38C == 0x2C)) {
-                func_800762F0(0);
+                setNeutralOrLevelFlightControl(0);
             } else {
                 enterWeaponInhibitedFlight();
             }
             restorePlayerCameraMode();
         }
         if (getPlayerControlFlags() & 0x7000) {
-            D_800BCEB4->route = 9;
-            D_800BCEB4->pendingFlags = 5;
+            missionPhaseState->route = 9;
+            missionPhaseState->pendingFlags = 5;
             requestSceneChange(8, 1);
             gameDisplayState->f0 |= 0x10000000;
             cancelRadioCues();
@@ -2234,15 +2234,15 @@ s32 updateMissionScene(void)
         }
     } else if (mode & 4) {
         if (getPlayerControlFlags() & 0x7000) {
-            D_800BCEB4->pendingFlags = 5;
-            D_800BCEB4->route = 9;
+            missionPhaseState->pendingFlags = 5;
+            missionPhaseState->route = 9;
             requestSceneChange(8, 1);
             gameDisplayState->f0 |= 0x10000000;
             cancelRadioCues();
             requestStreamFadeOut(0);
-        } else if (D_800BCEB4->phaseFrame == D_800BCEB0->f24[stageScene->f8]) {
-            D_800BCEB4->pendingFlags = 5;
-            D_800BCEB4->route = 9;
+        } else if (missionPhaseState->phaseFrame == D_800BCEB0->f24[stageScene->f8]) {
+            missionPhaseState->pendingFlags = 5;
+            missionPhaseState->route = 9;
             requestSceneChange(8, 4);
             gameDisplayState->f0 |= 0x10000000;
             cancelRadioCues();
@@ -2251,30 +2251,30 @@ s32 updateMissionScene(void)
                    || (gameDisplayState->f38C == 0x3A && o->position.vy > -0x300000)
                    || (gameDisplayState->f38C == 0x2A && (o->position.vy < -0xEA60000 || o->position.vy > 0x3A98000))) {
             if (gameDisplayState->f38C != 0x20 && gameDisplayState->f38C != 0x2F && gameDisplayState->f38C != 0x35) {
-                D_800BCEB4->pendingFlags = 5;
-                D_800BCEB4->route = 9;
+                missionPhaseState->pendingFlags = 5;
+                missionPhaseState->route = 9;
                 requestSceneChange(8, 8);
                 gameDisplayState->f0 |= 0x10000000;
                 cancelRadioCues();
                 requestStreamFadeOut(0);
             }
-        } else if (D_800BCEB4->route == 9) {
-            requestSceneChange(8, D_800BCEB4->interludeArg);
+        } else if (missionPhaseState->route == 9) {
+            requestSceneChange(8, missionPhaseState->interludeArg);
             gameDisplayState->f0 |= 0x10000000;
             if (gameDisplayState->f38C == 6) {
                 cancelRadioCues();
             }
             requestStreamFadeOut(0);
         }
-        n = D_800BCEB0->f24[stageScene->f8] - D_800BCEB4->phaseFrame;
+        n = D_800BCEB0->f24[stageScene->f8] - missionPhaseState->phaseFrame;
         if (n == 0x708) {
             selectDisplayMessage(0xA);
-            D_800BCEB4->f1C = 1;
-            D_800BCEB4->f14 = n;
+            missionPhaseState->f1C = 1;
+            missionPhaseState->f14 = n;
         }
         if (n >= 0x708) {
-            if (D_800BCEB4->f1C == 1 && D_800BCEB4->f14 < 0x708) {
-                n = D_800BCEB4->f14;
+            if (missionPhaseState->f1C == 1 && missionPhaseState->f14 < 0x708) {
+                n = missionPhaseState->f14;
             }
             if (n >= 0x708) {
                 return ret;
@@ -2291,12 +2291,12 @@ s32 updateMissionScene(void)
         gameDisplayState->f0 |= 0x10000000;
         if ((stageScene->f8 & 0x62) || stageScene->f8 == 0) {
             if (getPlayerControlFlags() & 0x7000) {
-                D_800BCEB4->route = 9;
+                missionPhaseState->route = 9;
                 requestSceneChange(8, 1);
                 gameDisplayState->f0 |= 0x10000000;
-                D_800BCEB4->f30 = 0;
+                missionPhaseState->f30 = 0;
                 cancelRadioCues();
-                D_800BCEB4->pendingFlags = 5;
+                missionPhaseState->pendingFlags = 5;
                 return 0;
             }
         }
@@ -2312,7 +2312,7 @@ s32 updateMissionScene(void)
             }
             if (stageScene->fC == 0) {
                 if (gameDisplayState->f38C == 0x3A && (stageScene->f8 & 8)) {
-                    func_800762F0(0);
+                    setNeutralOrLevelFlightControl(0);
                 } else if (~stageScene->f8 & 1) {
                     if (gameDisplayState->f38C == 0x2A) {
                         setZeroGravityTransitionControl();
@@ -2335,14 +2335,14 @@ s32 updateMissionScene(void)
                 selectDisplayMessage(n);
             }
             if (stageScene->fC >= D_800BCED4 && D_800BCEDC == 0 && getRadioCueState() == 0) {
-                D_800BCEB4->f31 = 2;
-                D_800BCEB4->f30 = 1;
+                missionPhaseState->f31 = 2;
+                missionPhaseState->f30 = 1;
                 D_800BCEDC = 1;
-                D_800BCEB4->f32 = 0x1E;
-                D_800BCEB4->f1A = 0;
+                missionPhaseState->f32 = 0x1E;
+                missionPhaseState->f1A = 0;
             }
-            if (stageScene->fC >= D_800BCED0 && D_800BCEDC == 1 && getRadioCueState() == 0 && D_800BCEB4->f30 == 0) {
-                if (D_800BCEB4->route == 0) {
+            if (stageScene->fC >= D_800BCED0 && D_800BCEDC == 1 && getRadioCueState() == 0 && missionPhaseState->f30 == 0) {
+                if (missionPhaseState->route == 0) {
                     resetTrackedSounds();
                 } else {
                     resetFlightSounds();
@@ -2353,10 +2353,10 @@ s32 updateMissionScene(void)
             }
         } else {
             if (stageScene->fC == 0) {
-                if (D_800BCEB4->route != 0) {
+                if (missionPhaseState->route != 0) {
                     n = gameDisplayState->f38C;
                     enterWeaponInhibitedFlight();
-                    if (n == 6 && (D_800BCEB4->pendingFlags & 2)) {
+                    if (n == 6 && (missionPhaseState->pendingFlags & 2)) {
                         D_800BCED4 = 0;
                         D_800BCED0 = 0x1E;
                     } else if (n == 0x17) {
@@ -2372,13 +2372,13 @@ s32 updateMissionScene(void)
                 }
             }
             if (stageScene->fC == D_800BCED4) {
-                D_800BCEB4->f31 = 2;
-                D_800BCEB4->f30 = 1;
-                D_800BCEB4->f32 = 0x1E;
-                D_800BCEB4->f1A = 0;
+                missionPhaseState->f31 = 2;
+                missionPhaseState->f30 = 1;
+                missionPhaseState->f32 = 0x1E;
+                missionPhaseState->f1A = 0;
             }
-            if (stageScene->fC >= D_800BCED0 && getRadioCueState() == 0 && D_800BCEB4->f30 == 0) {
-                if (D_800BCEB4->route == 0) {
+            if (stageScene->fC >= D_800BCED0 && getRadioCueState() == 0 && missionPhaseState->f30 == 0) {
+                if (missionPhaseState->route == 0) {
                     resetTrackedSounds();
                 } else {
                     resetFlightSounds();
@@ -2427,24 +2427,24 @@ s32 updateMissionScene(void)
                 pose.f10.vz = 0;
                 resetPlayerFlightAtPose(&pose);
             }
-            func_800762F0(0);
+            setNeutralOrLevelFlightControl(0);
             setPlayerCameraMode(gameDisplayState->f39F);
             initFlightSounds();
         }
         if (stageScene->fC == 0x1E) {
-            queueRadioCue(D_800BCEB4->f3E, 0);
+            queueRadioCue(missionPhaseState->f3E, 0);
         }
         if (D_800BCEDD == 0 && stageScene->fC > 0x96 && getRadioCueState() == 0) {
             D_800BCEDD = 1;
         }
         if (D_800BCEDD == 1) {
-            D_800BCEB4->f31 = 2;
-            D_800BCEB4->f30 = 1;
+            missionPhaseState->f31 = 2;
+            missionPhaseState->f30 = 1;
             D_800BCEDD = 2;
-            D_800BCEB4->f32 = 0x1E;
-            D_800BCEB4->f1A = 0;
+            missionPhaseState->f32 = 0x1E;
+            missionPhaseState->f1A = 0;
         }
-        if (D_800BCEDD == 2 && D_800BCEB4->f30 == 0) {
+        if (D_800BCEDD == 2 && missionPhaseState->f30 == 0) {
             dispatchNextMissionScene();
             resetFlightSounds();
         }
@@ -2464,11 +2464,11 @@ void dispatchNextMissionScene(void)
     s32 next;
     s32 argument;
     s32 route;
-    Unk800BCEB4 *p;
+    MissionPhaseState *p;
     u8 flags;
 
-    D_800BCEB4->dispatchCount++;
-    p = D_800BCEB4;
+    missionPhaseState->dispatchCount++;
+    p = missionPhaseState;
     flags = p->pendingFlags;
     if (flags & 1) {
         next = 0x80;
@@ -2513,7 +2513,7 @@ void dispatchNextMissionScene(void)
             gameDisplayState->f38C = gameDisplayState->replay.f5;
             resetFlightSounds();
             argument = 0;
-            if (D_800BCEB4->route == route && gameDisplayState->f38C == 0x36) {
+            if (missionPhaseState->route == route && gameDisplayState->f38C == 0x36) {
                 gameDisplayState->f38E = 0x19;
                 gameDisplayState->f3A9 = route;
                 gameDisplayState->f3AA = 1;
@@ -2556,7 +2556,7 @@ void updatePrimaryObjectBehavior(void) {
 void updateLinkedObjectFlags(void)
 {
     int i;
-    Unk800BCEC0 *steps = D_800BCEC0;
+    ObjectController *steps = objectControllers;
     Unk800BCE4C **objects = sceneObjectSlots;
 
     for (i = 2; i < 32; i++) {
@@ -2693,7 +2693,7 @@ void applyPrimaryObjectMotion(void)
             emitSpeedBasedSurfaceTrail(&q->position, &q->velocity, -D_800BCEB0->f4);
         }
     }
-    if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && D_800BCEB4->f3C >= 3) {
+    if ((m == 0x11 || m == 0x1F || m == 0x26 || m == 0x2E) && missionPhaseState->f3C >= 3) {
         for (i = 2; i < 0x20; i++) {
             Unk800BCE4C *q = sceneObjectSlots[i];
 
@@ -2716,7 +2716,7 @@ void applyPrimaryObjectMotion(void)
                 if (((m == 0x21 || m == 0x30 || m == 0x35) && o->f4E <= 200 && o->f4E > 0) || (m == 0x26 && stageScene->f8 == 1)) {
                     emitTimedVelocityEffect(&o->position, &o->velocity, stageScene->fC + i, 2);
                     o->f5 &= ~8;
-                } else if (~D_800BCEB4->f0 & 2) {
+                } else if (~missionPhaseState->f0 & 2) {
                     if (!(m == 0x26 && stageScene->f8 > 0) && !(m == 0x30 && stageScene->f8 >= 2) && (o->f5 & 8)) {
                         recordAndEmitPresetTrailParticle(&o->position, &o->velocity, 2);
                         o->f5 &= ~8;

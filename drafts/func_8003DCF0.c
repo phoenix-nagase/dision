@@ -8,7 +8,7 @@ extern ParticlePools *particlePools;
 
 void func_8003DCF0(void)
 {
-    s32 d = D_800C6D60.f1C;
+    s32 d = sharedHudState.f1C;
     s32 i = 0;
     s32 dx;
     s32 flags;

@@ -434,7 +434,7 @@ typedef struct {
     s32 f2C;
     SVECTOR normal;
     s32 f38;
-} Unk800BD098;
+} PlayerFlightOutput;
 
 typedef struct {
     s16 file;
@@ -479,7 +479,7 @@ typedef struct {
     DVECTOR sightCenter;
     s32 sightDepth;
     s32 f1C;
-} Unk800C6D60;
+} SharedHudState;
 
 /* The primitives of the seven parts func_8005E178 draws, behind one tag. */
 /* Input shared by the HUD sprite renderers in func_8005E178. */
@@ -546,7 +546,7 @@ typedef struct {
     s16 f54, f56;
     u8 f58[12];
     u8 f64[12];
-} Unk800BD094;
+} PlayerFlightState;
 
 typedef struct {
     u8 data[24];
@@ -598,16 +598,16 @@ typedef struct {
 
 /* A slot of the three pools of 32 below. */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s16 f10;
-    s16 f12;
-    s16 f14;
-    s16 f16;
+    s32 packedAgeLifetime;
+    s32 x;
+    s32 y;
+    s32 z;
+    s16 velocityX;
+    s16 velocityY;
+    s16 velocityZ;
+    s16 motionFlags;
     s16 f18;
-    s16 f1A;
+    s16 baseSize;
 } Unk800BCF90_60C;
 
 /* Three pools with a mask of the slots in use and of those taken since the last clear. */
@@ -648,28 +648,28 @@ typedef struct {
 
 /* A slot of the pool at 0x1098 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s16 age;
+    s16 lifetime;
+    s32 x;
+    s32 y;
+    s32 z;
     s16 f10;
     s16 f12;
     s16 f14;
     s16 f16;
     s16 f18;
-    s16 f1A;
+    s16 baseSize;
 } Unk800BCF90_1098;
 
 /* A slot of the pool at 0x33C0 of StageEffects (reserveEffectPoolSlot hands one out). */
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
+    s32 packedAgeLifetime;
+    s32 x;
+    s32 y;
+    s32 z;
     s32 f10;
-    s16 f14;
-    s16 f16;
+    s16 drawKind;
+    s16 baseSize;
 } Unk800BCF90_33C0;
 
 /* A slot of the pool at 0x36C4 of StageEffects (reserveEffectPoolSlot hands one out). */
@@ -904,8 +904,8 @@ typedef struct {
 
 typedef struct { u8 a, b, c, d; } Unk800C6D80;
 
-/* One of the records D_800BCEC0 points to, 0xB8 bytes each. */
-typedef struct Unk800BCEC0 {
+/* One of the records objectControllers points to, 0xB8 bytes each. */
+typedef struct ObjectController {
     s32 f0;
     s16 f4;
     s16 f6;
@@ -947,7 +947,7 @@ typedef struct Unk800BCEC0 {
     VECTOR fA4;
     s16 fB4;
     s16 fB6;
-} Unk800BCEC0;
+} ObjectController;
 
 /* What D_800BCEAC points to, 0x258 bytes: the addresses resolveMissionScripts makes of the offsets in Unk800BCEB8. */
 typedef struct {
@@ -1006,16 +1006,16 @@ typedef struct {
     u8 f21;
     u8 f22;
     u8 f23;
-} Unk800BCF04;
+} SecondaryObjectDef;
 typedef struct { s16 f0; char pad2; u8 f3; u8 f4; u8 f5; u8 f6; u8 f7; u8 f8; u8 f9; u8 fA; char padB; s16 fC; s16 fE; } Unk800BCF2C;
 typedef struct { u8 f0; u8 f1; u16 damage; u32 f4; s16 f8; s16 fA; s16 fC; s16 fE; s16 f10; s16 f12; s16 f14; char pad16[2]; } Unk800BCF28;
 typedef struct { u8 f0; char pad1[0x2F]; } Unk800BCF30;
 typedef struct { u8 f0; u8 f1; u8 f2; u8 f3; s16 f4[5]; u8 fE; u8 fF; } Unk800BCF20;
-/* One of the records D_800BCEFC points to, 0x28 bytes each. */
+/* One of the records secondaryObjectBindings points to, 0x28 bytes each. */
 typedef struct {
     char pad0[4];
     Unk800BCE4C *f4;
-    Unk800BCF04 *f8;
+    SecondaryObjectDef *f8;
     Unk800BCF2C *fC;
     Unk800BCF28 *f10;
     Unk800BCF30 *f14;
@@ -1023,9 +1023,9 @@ typedef struct {
     s32 f1C;
     s32 f20;
     s32 f24;
-} Unk800BCEFC;
+} SecondaryObjectBinding;
 
-/* What D_800BCEB4 points to, 0x40 bytes (func_80053BAC clears it). */
+/* What missionPhaseState points to, 0x40 bytes (func_80053BAC clears it). */
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1070,7 +1070,7 @@ typedef struct {
     u8 currentPhase; /* Last phase selected by route 0. */
     u8 f3E;
     u8 dispatchCount;
-} Unk800BCEB4;
+} MissionPhaseState;
 
 typedef struct {
     s32 f0;
@@ -1130,7 +1130,7 @@ typedef struct {
     u8 f23;
     s32 f24;
     s32 f28;
-} Unk800BCF00;
+} PrimaryObjectDef;
 typedef struct {
     s32 f0;
     s32 f4;
@@ -1162,12 +1162,12 @@ typedef struct {
     VECTOR targetPoint;
     s32 outerHalfWidth, innerHalfWidth; /* X and Z tests in updateTaskBoundsFlags */
 } Unk800BCF48;
-/* One of the records D_800BCEF8 points to, 0x40 bytes each. */
+/* One of the records primaryObjectBindings points to, 0x40 bytes each. */
 typedef struct {
     char pad0[4];
     Unk800BCE4C *f4;
-    Unk800BCEC0 *f8;
-    Unk800BCF00 *fC;
+    ObjectController *f8;
+    PrimaryObjectDef *fC;
     Unk800BCF2C *f10;
     Unk800BCF24 *f14;
     Unk800BCF44 *f18;
@@ -1179,7 +1179,7 @@ typedef struct {
     u8 *f34;
     s32 f38;
     s32 f3C;
-} Unk800BCEF8;
+} PrimaryObjectBinding;
 
 /* One of the 0x20-byte steps the tables at 0x800C7110 hold. */
 typedef struct { u8 f0; u8 f1; char pad2; u8 f3; s32 f4; Unk80071770 f8; } Unk80050FA8;
@@ -1437,7 +1437,7 @@ typedef struct {
     s16 kind;
 } CamMode;
 
-/* What func_8007599C sets up from a position (the first member is an object of three more positions, f8..f10 here). */
+/* What placePlayerAtTakeoffSite sets up from a position (the first member is an object of three more positions, f8..f10 here). */
 typedef struct { char pad0[8]; s32 f8; s32 fC; s32 f10; char pad14[4]; u16 f18; u16 f1A; u16 f1C; } Unk8007599C_A;
 typedef struct { char pad0[0x14]; u16 f14; u16 f16; u16 f18; char pad1A[2]; s32 f1C; s32 f20; s32 f24; char pad28[4]; s32 f2C; char pad30[0x10]; u16 f40; u16 f42; u16 f44; char pad46[2]; s32 f48; } Unk8007599C_B;
 

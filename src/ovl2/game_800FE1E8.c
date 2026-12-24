@@ -3170,7 +3170,7 @@ typedef struct {
     char pad32[0xB4 - 0x32];
     s16 fB4, fB6, fB8;
 } DrawCam;
-extern AxisFilter *D_800BD090;
+extern AxisFilter *flightAxisFilter;
 
 #define EN ((DrawEntry *)arg1)
 #define TB ((DrawTables *)arg0)
@@ -3226,7 +3226,7 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
 
             idx = EN->f0;
             idx *= 4;
-            filter = D_800BD090;
+            filter = flightAxisFilter;
             if (lim * 4 < dist) {
                 idx += 2;
             } else if (lim * 2 < dist) {

@@ -117,3 +117,4 @@ updateAndDrawInputSprites = 0x8002D3F4;
 ignoreMenuBundleEntry = 0x8002D6E0;
 applyOrientationDelta = 0x80030F64;
 displayScene = 0x800BCE50;
+flightAxisFilter = 0x800BD090;

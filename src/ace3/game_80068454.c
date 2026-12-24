@@ -10,7 +10,7 @@ extern u16 *hitNormal;
 extern s32 D_800BD0C4;
 
 ParticlePools *particlePools;
-Unk800BD094 *D_800BD094;
+PlayerFlightState *playerFlightState;
 
 Unk800BD080_33E4 *queueDelayedEffect(int source, int target, unsigned short effect, int delay)
 {
@@ -700,10 +700,10 @@ void func_80069A9C(Unk800BD080_C8 *p)
 void func_80069C8C(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4) {
-        func_800809F0((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
+        recordAndEmitOrientedProjectileImpact((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
         playGameSampleAtPosition(0x1D, (char *)entry + 0x1C, 0);
     } else {
-        func_8008074C((char *)entry + 0x1C, (char *)entry + 0x8C, 0);
+        recordAndEmitProjectileImpact((char *)entry + 0x1C, (char *)entry + 0x8C, 0);
         if ((entry->f70 & 0x3F) < 2)
             playGameSampleAtPosition(0x1C, (char *)entry + 0x1C, 0);
     }
@@ -734,13 +734,13 @@ void func_80069D88(Unk800BD080_C8 *entry)
     if (entry->f0 & 4)
     {
         char *q = (char *)entry + 0x1C;
-        func_80080F10(q, 0);
+        recordAndDispatchProjectileExplosion(q, 0);
         playGameSampleAtPosition(0x25, q, 0);
     }
     else
     {
         char *r = (char *)entry + 0x1C;
-        func_80080F10(r, 0);
+        recordAndDispatchProjectileExplosion(r, 0);
         if ((entry->f70 & 0x3F) < 2)
         {
             playGameSampleAtPosition(0x1C, r, 0);
@@ -761,7 +761,7 @@ void func_80069E10(Unk800BD080_C8 *entry)
     entry->f2C = src->rotation.vx;
     entry->f2E = src->rotation.vy;
     entry->f30 = src->rotation.vz;
-    func_800809F0(&entry->f1C, &entry->f8C, &entry->normal, 0);
+    recordAndEmitOrientedProjectileImpact(&entry->f1C, &entry->f8C, &entry->normal, 0);
     playGameSampleAtPosition(0x1D, &entry->f1C, 0);
 }
 
@@ -769,11 +769,11 @@ void func_80069EC0(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4) {
         int *arg = &entry->f1C;
-        func_80080F10(arg, 1);
+        recordAndDispatchProjectileExplosion(arg, 1);
         playGameSampleAtPosition(0x1D, arg, 0);
     } else {
         int *q = &entry->f1C;
-        func_80080F10(q, 1);
+        recordAndDispatchProjectileExplosion(q, 1);
         if ((entry->f70 & 0x3F) < 2) {
             playGameSampleAtPosition(0x1C, q, 0);
         }
@@ -1513,7 +1513,7 @@ void func_8006B110(void)
     particlePools->requestCount = 0;
 }
 
-void func_800800E0(void *a0, int a1);
+void recordAndEmitShotImpact(void *a0, int a1);
 void recordReplayShotEnd(void *a0);
 
 /* Advances the 128 shots of the pool at 0x15D0 by one frame, in five passes.
@@ -1696,7 +1696,7 @@ void func_8006B504(void)
                     } else if (sf & 0x200) {
                         kind = 5;
                     }
-                    func_800800E0(&s->start, kind);
+                    recordAndEmitShotImpact(&s->start, kind);
                 } else {
                     pairs[pending].shot = s;
                     pairs[pending].target = t;
@@ -1767,7 +1767,7 @@ void func_8006B504(void)
         } else if (f & 0x200) {
             kind = 5;
         }
-        func_800804B8(&at, D_800BD0C4, kind);
+        recordAndEmitSurfaceShotImpact(&at, D_800BD0C4, kind);
     }
     box = &stageScene->bounds;
     grid = &stageScene->f244;
@@ -1858,7 +1858,7 @@ void func_8006B504(void)
                 } else if (f & 0x200) {
                     kind = 5;
                 }
-                func_800804B8(&hit, D_800BD0C4, kind);
+                recordAndEmitSurfaceShotImpact(&hit, D_800BD0C4, kind);
             } else {
                 int cx0, cz0, cx1, cz1;
                 int cell0, cell1;
@@ -1948,7 +1948,7 @@ void func_8006B504(void)
                 } else if (f & 0x200) {
                     kind = 5;
                 }
-                func_800804B8(&hit, D_800BD0C4, kind);
+                recordAndEmitSurfaceShotImpact(&hit, D_800BD0C4, kind);
             }
         }
     }
@@ -2379,7 +2379,7 @@ void func_8006CB10(void)
 
 s32 getPlayerControlFlags(void)
 {
-    return D_800BD094->f0;
+    return playerFlightState->f0;
 }
 
 extern u16 cameraBonusOffsets[8][2];
