@@ -1899,7 +1899,7 @@ void firePlayerQuickLaunchMissile(char *a0)
             playGameSample(0xE);
             playWeaponLaunchPadEffect(2);
             buildPlayerWeaponLaunchPose(q, &buf);
-            func_80068C0C(q->flags, &buf, &q->velocity, playerFlightOutput->f18);
+            spawnQuickLaunchMissile(q->flags, &buf, &q->velocity, playerFlightOutput->f18);
         }
     }
 }
@@ -1935,7 +1935,7 @@ void firePlayerSplittingMissile(char *arg)
             playGameSample(0xE);
             playWeaponLaunchPadEffect(4);
             buildPlayerWeaponLaunchPose(s0, &buf);
-            func_80068D0C(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
+            spawnSplittingMissile(s0->flags, &buf, &s0->velocity, playerFlightOutput->f18);
         }
     }
 }
@@ -1957,7 +1957,7 @@ void firePlayerBoostedAreaProjectile(char *a0)
     playGameSample(0x10);
     playWeaponLaunchPadEffect(5);
     buildPlayerWeaponLaunchPose(s, &buf);
-    func_80068A58(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
+    spawnBoostedAreaProjectile(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
 
 void firePlayerWideAreaProjectileWithTrail(char *a0)
@@ -1977,7 +1977,7 @@ void firePlayerWideAreaProjectileWithTrail(char *a0)
     playGameSample(0xF);
     playWeaponLaunchPadEffect(6);
     buildPlayerWeaponLaunchPose(s, &buf);
-    func_80068AFC(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
+    spawnWideAreaProjectileWithTrail(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
 
 extern void recordAndStartTerrainStrikeEffect(void *, void *);
@@ -1997,7 +1997,7 @@ void firePlayerDelayedTargetStrike(char *a0)
             s0 = *sceneObjectSlots;
             playGameSample(0x19);
             playWeaponLaunchPadEffect(7);
-            func_80068F34(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
+            spawnDelayedTargetStrike(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
             p = sceneObjectSlots[playerFlightOutput->f18 & 0x3F];
             recordAndStartTerrainStrikeEffect(&p->position, &p->velocity);
         }
@@ -2021,7 +2021,7 @@ void firePlayerUnguidedProjectile(char *a0)
     playGameSample(0xE);
     playWeaponLaunchPadEffect(8);
     buildPlayerWeaponLaunchPose(s, &buf);
-    func_80068BA8(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
+    spawnUnguidedProjectile(s->flags, &buf, &s->velocity, playerFlightOutput->f18);
 }
 
 void firePlayerBallisticAreaProjectile(char *arg0)
@@ -2051,7 +2051,7 @@ void firePlayerQuickTargetStrike(char *a0)
             playerFlightOutput->f1C--;
             s0 = *sceneObjectSlots;
             playGameSample(0x58);
-            func_80068FA8(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
+            spawnQuickTargetStrike(s0->flags, &s0->position, &s0->velocity, playerFlightOutput->f18);
         }
     }
 }

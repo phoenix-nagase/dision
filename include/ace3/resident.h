@@ -21,7 +21,7 @@ int streamReadListSize(int *ids, int count);
 void enqueueStreamReadList(int *ids, int count, int address, void (*done)(s32));
 
 int relocateOffsets(int add, int *arr, int n);
-s32 func_8002877C(char *buf, const char *fmt, void *ap);
+s32 formatTextBuffer(char *buf, const char *fmt, void *ap);
 s32 getStreamReadProgress(u32 *position);
 u_long *updateAndDrawInputSprites(u_long *ot, u_long *cursor);
 void drawFarModels(void *arg0, SceneDrawScratch *arg1);

@@ -10,7 +10,7 @@ extern MissionBlock *missionBlock;
 
 /* game_pad and pad_cd_state own these initialized pointers. Only the
  * GP-relative users need tentative definitions for maspsx. */
-extern Unk800BCB84 *D_800BCB84;
+extern GamePadState *gamePadState;
 extern CdDriveState *cdDriveStatePtr;
 extern CdReadRequest *cdReadRequestPtr;
 extern StreamChannels *streamChannelsPtr;

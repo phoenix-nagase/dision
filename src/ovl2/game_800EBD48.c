@@ -3459,7 +3459,7 @@ void printOverlayQuadText(const char *fmt, ...)
     int t;
     char *p;
 
-    t = func_8002877C(buf, fmt, (char *)&fmt + 4);
+    t = formatTextBuffer(buf, fmt, (char *)&fmt + 4);
     p = menuText + 0x8000;
     *(int *)(p + 0x28D0) = t;
     drawOverlayQuadText(*(short *)(p + 0x28E4), *(short *)(p + 0x28E6), buf);
@@ -3470,7 +3470,7 @@ void printZeroFilledOverlayQuadText(char *fmt, ...)
     char buf[0x200];
     int i;
 
-    *(int *)(menuText + 0x8000 + 0x28D0) = func_8002877C(buf, fmt, (char *)&fmt + 4);
+    *(int *)(menuText + 0x8000 + 0x28D0) = formatTextBuffer(buf, fmt, (char *)&fmt + 4);
     i = 0;
     if (*(int *)(menuText + 0x8000 + 0x28D0) > 0) {
         do {

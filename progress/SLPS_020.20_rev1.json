@@ -3,19 +3,19 @@
 "total_code": 977920,
 "matched_code": 909728,
 "total_data": 1230067,
-"matched_data": 476711,
+"matched_data": 476831,
 "total_functions": 3049,
 "matched_functions": 2820,
 "complete_code": 311812,
-"complete_data": 161654,
+"complete_data": 161550,
 "total_units": 731,
 "complete_units": 484,
 "fuzzy_match_percent": 93.02683246073299,
 "matched_code_percent": 93.02683246073299,
-"matched_data_percent": 38.754880831694535,
+"matched_data_percent": 38.76463639785475,
 "matched_functions_percent": 92.48934076746474,
 "complete_code_percent": 31.885225785340314,
-"complete_data_percent": 13.141885767198048
+"complete_data_percent": 13.133430943192526
 },
 "units": [
 {
@@ -789,7 +789,7 @@
 }
 },
 {
-"name": "func_80124030",
+"name": "advanceBootStripeState",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -2773,9 +2773,9 @@
 "total_code": 1728,
 "matched_code": 936,
 "matched_code_percent": 54.166666666666664,
-"total_data": 108,
-"matched_data": 48,
-"matched_data_percent": 44.44444444444444,
+"total_data": 160,
+"matched_data": 160,
+"matched_data_percent": 100.0,
 "total_functions": 16,
 "matched_functions": 14,
 "matched_functions_percent": 87.5,
@@ -2793,9 +2793,9 @@
 "fuzzy_match_percent": 100.0
 },
 {
-"name": ".rodata (assembly)",
-"size": 60,
-"fuzzy_match_percent": 0.0
+"name": ".rodata",
+"size": 112,
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -3083,15 +3083,15 @@
 "total_code": 528,
 "matched_code": 528,
 "matched_code_percent": 100.0,
-"total_data": 84,
-"matched_data": 84,
+"total_data": 32,
+"matched_data": 32,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 528,
 "complete_code_percent": 100.0,
-"complete_data": 84,
+"complete_data": 32,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
@@ -3104,7 +3104,7 @@
 },
 {
 "name": ".rodata",
-"size": 68,
+"size": 16,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -12149,7 +12149,7 @@
 ],
 "functions": [
 {
-"name": "func_800257E8",
+"name": "initResidentDisplayState",
 "size": 792,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12157,7 +12157,7 @@
 }
 },
 {
-"name": "func_80025B00",
+"name": "initResidentDevices",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12173,7 +12173,7 @@
 }
 },
 {
-"name": "func_80025DDC",
+"name": "initDisplayAndRootCounter",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12181,7 +12181,7 @@
 }
 },
 {
-"name": "func_80025E38",
+"name": "initResidentAudioMix",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12189,7 +12189,7 @@
 }
 },
 {
-"name": "func_80025EA0",
+"name": "loadResidentStartupResources",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12197,7 +12197,7 @@
 }
 },
 {
-"name": "func_80025F68",
+"name": "initResidentRuntime",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12205,7 +12205,7 @@
 }
 },
 {
-"name": "func_80025FE8",
+"name": "shutdownResidentDevices",
 "size": 92,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12213,7 +12213,7 @@
 }
 },
 {
-"name": "func_80026044",
+"name": "selectStartupMenuScene",
 "size": 12,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12253,7 +12253,7 @@
 }
 },
 {
-"name": "func_8002654C",
+"name": "initGamePadSlots",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12261,7 +12261,7 @@
 }
 },
 {
-"name": "func_800265F0",
+"name": "comparePadModeLists",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12269,7 +12269,7 @@
 }
 },
 {
-"name": "func_80026628",
+"name": "findDeviceByPadModes",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12330,7 +12330,7 @@
 ],
 "functions": [
 {
-"name": "func_80026694",
+"name": "mapPadIdToDevice",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12338,7 +12338,7 @@
 }
 },
 {
-"name": "func_80026700",
+"name": "lookupPadMainMode",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12346,7 +12346,7 @@
 }
 },
 {
-"name": "func_80026754",
+"name": "lookupPadModeLock",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12354,7 +12354,7 @@
 }
 },
 {
-"name": "func_800267A8",
+"name": "padActuatorTriplesDiffer",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12362,7 +12362,7 @@
 }
 },
 {
-"name": "func_800267F0",
+"name": "lookupPadMotorBit",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12370,7 +12370,7 @@
 }
 },
 {
-"name": "func_8002685C",
+"name": "stepPadSlotSetup",
 "size": 840,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12394,7 +12394,7 @@
 }
 },
 {
-"name": "func_80027064",
+"name": "stopGamePadCommunication",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12578,7 +12578,7 @@
 }
 },
 {
-"name": "func_80027C24",
+"name": "appendFormatByte",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12594,7 +12594,7 @@
 }
 },
 {
-"name": "func_80027E80",
+"name": "writeFormatField",
 "size": 500,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12602,7 +12602,7 @@
 }
 },
 {
-"name": "func_80028074",
+"name": "appendFormattedText",
 "size": 1800,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12610,7 +12610,7 @@
 }
 },
 {
-"name": "func_8002877C",
+"name": "formatTextBuffer",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12618,7 +12618,7 @@
 }
 },
 {
-"name": "func_800287BC",
+"name": "copyPadButtonMap",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -12626,7 +12626,7 @@
 }
 },
 {
-"name": "func_800287E4",
+"name": "copyPadAxisOptions",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14250,7 +14250,7 @@
 }
 },
 {
-"name": "func_80031E9C",
+"name": "afterMissionPhaseExitNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14258,7 +14258,7 @@
 }
 },
 {
-"name": "func_80031EA4",
+"name": "enterMovieCommandScene",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14266,7 +14266,7 @@
 }
 },
 {
-"name": "func_80031EDC",
+"name": "resetCameraAfterMovieCommands",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14274,7 +14274,7 @@
 }
 },
 {
-"name": "func_80031EFC",
+"name": "requestReplayStreamFadeOut",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14282,7 +14282,7 @@
 }
 },
 {
-"name": "func_80031F1C",
+"name": "afterMissionReplayExitNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14290,7 +14290,7 @@
 }
 },
 {
-"name": "func_80031F24",
+"name": "enterMissionGuidanceScene",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14298,7 +14298,7 @@
 }
 },
 {
-"name": "func_80031F5C",
+"name": "afterMissionGuidanceExitNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14306,7 +14306,7 @@
 }
 },
 {
-"name": "func_80031F64",
+"name": "enterStageMovieScene",
 "size": 60,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14314,7 +14314,7 @@
 }
 },
 {
-"name": "func_80031FA0",
+"name": "afterStageMovieExitNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14338,7 +14338,7 @@
 }
 },
 {
-"name": "func_80032008",
+"name": "missionReplayExitNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14346,7 +14346,7 @@
 }
 },
 {
-"name": "func_80032010",
+"name": "runMissionGuidanceExitScript",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14354,7 +14354,7 @@
 }
 },
 {
-"name": "func_80032040",
+"name": "runStageMovieOrStreamExitScript",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14362,7 +14362,7 @@
 }
 },
 {
-"name": "func_80032070",
+"name": "missionRadioEntryNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14370,7 +14370,7 @@
 }
 },
 {
-"name": "func_80032078",
+"name": "missionConfirmEntryNoOp",
 "size": 8,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14386,7 +14386,7 @@
 }
 },
 {
-"name": "func_800323F8",
+"name": "initStageDrawBuffersAndReplay",
 "size": 180,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14394,7 +14394,7 @@
 }
 },
 {
-"name": "func_800324AC",
+"name": "allocateStageDrawBuffers",
 "size": 108,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16237,7 +16237,7 @@
 }
 },
 {
-"name": "func_80045240",
+"name": "refreshObjectTargetRanges",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16253,7 +16253,7 @@
 }
 },
 {
-"name": "func_800455B8",
+"name": "updateControllerTargetGeometry",
 "size": 432,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16269,7 +16269,7 @@
 }
 },
 {
-"name": "func_80045898",
+"name": "processObjectRemovalsHitsAndLinks",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16277,7 +16277,7 @@
 }
 },
 {
-"name": "func_800458D0",
+"name": "tickObjectRemovalCountdowns",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16285,7 +16285,7 @@
 }
 },
 {
-"name": "func_8004596C",
+"name": "flushPendingObjectRemovals",
 "size": 212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16301,7 +16301,7 @@
 }
 },
 {
-"name": "func_80045FF0",
+"name": "resetObjectLinks",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16349,7 +16349,7 @@
 }
 },
 {
-"name": "func_8004658C",
+"name": "updateObjectLinksAndRangesAfterMotion",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19224,7 +19224,7 @@
 }
 },
 {
-"name": "func_800685C0",
+"name": "allocateWeaponProjectile",
 "size": 576,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19248,7 +19248,7 @@
 }
 },
 {
-"name": "func_80068A58",
+"name": "spawnBoostedAreaProjectile",
 "size": 164,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19256,7 +19256,7 @@
 }
 },
 {
-"name": "func_80068AFC",
+"name": "spawnWideAreaProjectileWithTrail",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19264,7 +19264,7 @@
 }
 },
 {
-"name": "func_80068BA8",
+"name": "spawnUnguidedProjectile",
 "size": 100,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19272,7 +19272,7 @@
 }
 },
 {
-"name": "func_80068C0C",
+"name": "spawnQuickLaunchMissile",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19288,7 +19288,7 @@
 }
 },
 {
-"name": "func_80068D0C",
+"name": "spawnSplittingMissile",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19296,7 +19296,7 @@
 }
 },
 {
-"name": "func_80068E28",
+"name": "spawnSplitMissileChild",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19304,7 +19304,7 @@
 }
 },
 {
-"name": "func_80068F34",
+"name": "spawnDelayedTargetStrike",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19312,7 +19312,7 @@
 }
 },
 {
-"name": "func_80068FA8",
+"name": "spawnQuickTargetStrike",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19320,7 +19320,7 @@
 }
 },
 {
-"name": "func_80069018",
+"name": "copyThreeWordsToFixedOffset",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19368,7 +19368,7 @@
 }
 },
 {
-"name": "func_80069900",
+"name": "updateSplittingMissileGuidance",
 "size": 412,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19376,7 +19376,7 @@
 }
 },
 {
-"name": "func_80069A9C",
+"name": "updateSplitMissileChildGuidance",
 "size": 496,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19384,7 +19384,7 @@
 }
 },
 {
-"name": "func_80069C8C",
+"name": "handleWeaponProjectileImpact",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19392,7 +19392,7 @@
 }
 },
 {
-"name": "func_80069D18",
+"name": "updateBallisticProjectileLaunch",
 "size": 84,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19400,7 +19400,7 @@
 }
 },
 {
-"name": "func_80069D6C",
+"name": "advanceTargetStrikeSubstate",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19408,7 +19408,7 @@
 }
 },
 {
-"name": "func_80069D88",
+"name": "handleFanExplosionImpact",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19416,7 +19416,7 @@
 }
 },
 {
-"name": "func_80069E10",
+"name": "emitProjectileImpactAtTarget",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19424,7 +19424,7 @@
 }
 },
 {
-"name": "func_80069EC0",
+"name": "handleRingExplosionImpact",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19432,7 +19432,7 @@
 }
 },
 {
-"name": "func_80069F48",
+"name": "updateUnguidedProjectileLaunch",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -19456,7 +19456,7 @@
 }
 },
 {
-"name": "func_8006A11C",
+"name": "resolveWeaponProjectileCollisions",
 "size": 2140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -26254,9 +26254,9 @@
 "total_code": 1728,
 "matched_code": 936,
 "matched_code_percent": 54.166666666666664,
-"total_data": 108,
-"matched_data": 48,
-"matched_data_percent": 44.44444444444444,
+"total_data": 160,
+"matched_data": 160,
+"matched_data_percent": 100.0,
 "total_functions": 16,
 "matched_functions": 14,
 "matched_functions_percent": 87.5,
@@ -26274,9 +26274,9 @@
 "fuzzy_match_percent": 100.0
 },
 {
-"name": ".rodata (assembly)",
-"size": 60,
-"fuzzy_match_percent": 0.0
+"name": ".rodata",
+"size": 112,
+"fuzzy_match_percent": 100.0
 }
 ],
 "functions": [
@@ -26564,15 +26564,15 @@
 "total_code": 528,
 "matched_code": 528,
 "matched_code_percent": 100.0,
-"total_data": 84,
-"matched_data": 84,
+"total_data": 32,
+"matched_data": 32,
 "matched_data_percent": 100.0,
 "total_functions": 2,
 "matched_functions": 2,
 "matched_functions_percent": 100.0,
 "complete_code": 528,
 "complete_code_percent": 100.0,
-"complete_data": 84,
+"complete_data": 32,
 "complete_data_percent": 100.0,
 "total_units": 1,
 "complete_units": 1
@@ -26585,7 +26585,7 @@
 },
 {
 "name": ".rodata",
-"size": 68,
+"size": 16,
 "fuzzy_match_percent": 100.0
 }
 ],
@@ -51193,19 +51193,19 @@
 "total_code": 77772,
 "matched_code": 58648,
 "total_data": 637889,
-"matched_data": 247961,
+"matched_data": 248021,
 "total_functions": 367,
 "matched_functions": 304,
 "complete_code": 30340,
-"complete_data": 31841,
+"complete_data": 31789,
 "total_units": 217,
 "complete_units": 144,
 "fuzzy_match_percent": 75.41017332716144,
 "matched_code_percent": 75.41017332716144,
-"matched_data_percent": 38.872123519922745,
+"matched_data_percent": 38.88152954510895,
 "matched_functions_percent": 82.83378746594005,
 "complete_code_percent": 39.01146942344288,
-"complete_data_percent": 4.99162079922996
+"complete_data_percent": 4.983468910735254
 }
 },
 {
@@ -51215,19 +51215,19 @@
 "total_code": 566916,
 "matched_code": 522444,
 "total_data": 202183,
-"matched_data": 196735,
+"matched_data": 196795,
 "total_functions": 1726,
 "matched_functions": 1565,
 "complete_code": 145644,
-"complete_data": 106138,
+"complete_data": 106086,
 "total_units": 387,
 "complete_units": 249,
 "fuzzy_match_percent": 92.15545160129543,
 "matched_code_percent": 92.15545160129543,
-"matched_data_percent": 97.30541143419575,
+"matched_data_percent": 97.33508751972224,
 "matched_functions_percent": 90.6720741599073,
 "complete_code_percent": 25.69057849840188,
-"complete_data_percent": 52.49600609348956
+"complete_data_percent": 52.47028681936661
 }
 },
 {

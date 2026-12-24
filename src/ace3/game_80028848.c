@@ -76,32 +76,32 @@ void initPadProfile(int mode, PadProfile *profile)
     profile->flags = 0;
     switch (mode - 1) {
     case 0:
-        func_800287BC((short *)profile->buttons, padMapMode1);
+        copyPadButtonMap((short *)profile->buttons, padMapMode1);
         profile->options.flags = 0;
         profile->flags |= 0x18;
         break;
     case 1:
-        func_800287BC((short *)profile->buttons, padMapModes2And4);
-        func_800287E4((Unk800287E4 *)&profile->options, &padAxesNarrow);
+        copyPadButtonMap((short *)profile->buttons, padMapModes2And4);
+        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesNarrow);
         profile->flags |= 0x18;
         break;
     case 3:
-        func_800287BC((short *)profile->buttons, padMapModes2And4);
-        func_800287E4((Unk800287E4 *)&profile->options, &padAxesWide);
+        copyPadButtonMap((short *)profile->buttons, padMapModes2And4);
+        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesWide);
         profile->flags |= 0x18;
         break;
     case 7:
-        func_800287BC((short *)profile->buttons, padMapMode8);
-        func_800287E4((Unk800287E4 *)&profile->options, &padAxesAlternate);
+        copyPadButtonMap((short *)profile->buttons, padMapMode8);
+        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesAlternate);
         profile->flags |= 0x18;
         break;
     case 15:
-        func_800287BC((short *)profile->buttons, padMapMode16);
-        func_800287E4((Unk800287E4 *)&profile->options, &padAxesUnipolar);
+        copyPadButtonMap((short *)profile->buttons, padMapMode16);
+        copyPadAxisOptions((Unk800287E4 *)&profile->options, &padAxesUnipolar);
         profile->flags |= 0x18;
         break;
     default:
-        func_800287BC((short *)profile->buttons, padMapMode1);
+        copyPadButtonMap((short *)profile->buttons, padMapMode1);
         break;
     }
 }

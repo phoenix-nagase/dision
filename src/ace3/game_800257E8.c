@@ -11,7 +11,7 @@
 #include "psyq/libapi.h"
 #include "psyq/stdio.h"
 
-Unk800BCB84 *D_800BCB84;
+GamePadState *gamePadState;
 
 /* Used by this file alone; defined in another. */
 extern PadModeRecord padModeRecords[2];
@@ -54,7 +54,7 @@ DisplayControl *displayControl;
 DisplayScene *displayScene;
 void resetResidentArena(s32 address);
 
-void func_800257E8(void)
+void initResidentDisplayState(void)
 {
     GameDisplay *d = &gameDisplay;
     DisplayControl *control;
@@ -167,21 +167,21 @@ void func_800257E8(void)
 }
 
 typedef struct { u8 bytes[8]; } StartupBytes;
-extern u8 D_800BCB7C[];
-Unk800BCB84_C8 D_800BCB74[2];
+extern u8 residentStartupCopySource[];
+PadMainModeEntry padMainModeMap[2];
 
 int func_800A2D28(int mode);
-void func_8002654C(PadSample *input, Unk800BCB84_C8 *map, int count, int mode);
+void initGamePadSlots(PadSample *input, PadMainModeEntry *map, int count, int mode);
 int PadInitDirect(u8 *, u8 *);
 void PadStartCom(void);
 int PadEnableCom(int);
 
-void func_80025B00(void)
+void initResidentDevices(void)
 {
     StartupBytes initial;
 
     /* FAKE(dead): The original copies this block even though it never reads the local. */
-    initial = *(StartupBytes *)D_800BCB7C;
+    initial = *(StartupBytes *)residentStartupCopySource;
     ResetCallback();
     func_800A2D28(0);
     while (!CdInit())
@@ -195,7 +195,7 @@ void func_80025B00(void)
     InitCARD(0);
     StartCARD();
     _bu_init();
-    func_8002654C(gameDisplayState->padInput, D_800BCB74, 2, 3);
+    initGamePadSlots(gameDisplayState->padInput, padMainModeMap, 2, 3);
     ExitCriticalSection();
 }
 
@@ -275,7 +275,7 @@ void applyDisplayRequests(void)
     }
 }
 
-void func_80025DDC(void)
+void initDisplayAndRootCounter(void)
 {
     SetGeomOffset(0, 0);
     func_800A7138(0x115);
@@ -285,7 +285,7 @@ void func_80025DDC(void)
     StartRCnt(0xF2000001);
 }
 
-void func_80025E38(void)
+void initResidentAudioMix(void)
 {
     SpuCommonAttr attr;
     CdlATV mix;
@@ -306,7 +306,7 @@ void func_80025E38(void)
     CdMix(&mix);
 }
 
-void func_80025EA0(void)
+void loadResidentStartupResources(void)
 {
     int *a;
     int b;
@@ -324,34 +324,34 @@ void func_80025EA0(void)
     initTextQueue();
 }
 
-void func_80025F68(void)
+void initResidentRuntime(void)
 {
-    func_800257E8();
+    initResidentDisplayState();
     resetPadProfiles(gameDisplayState->profiles);
     *(int *)((char *)gameDisplayState + 0x120) |= 1;
-    func_80025B00();
-    func_80025DDC();
-    func_80025E38();
+    initResidentDevices();
+    initDisplayAndRootCounter();
+    initResidentAudioMix();
     initStreamQueue();
-    func_80025EA0();
+    loadResidentStartupResources();
     initGameSound();
     initInputSprites();
     setGameCdMix(1);
 }
 
-void func_80025FE8(void)
+void shutdownResidentDevices(void)
 {
     DrawSync(0);
     VSyncCallback(0);
     CdFlush();
-    func_80027064();
+    stopGamePadCommunication();
     StopCARD();
     ResetGraph(3);
     StopCallback();
     printf(residentExitMessage);
 }
 
-s32 func_80026044(void)
+s32 selectStartupMenuScene(void)
 {
     return 0x60000004;
 }
@@ -407,7 +407,7 @@ int main(void)
     int *flags;
     int v;
 
-    func_80025F68();
+    initResidentRuntime();
     VSync(0);
     SetDispMask(1);
     for (;;) {
@@ -491,17 +491,17 @@ int dispatchSceneStep(void)
     return 0;
 }
 
-void func_8002654C(PadSample *input, Unk800BCB84_C8 *map, int count, int mode)
+void initGamePadSlots(PadSample *input, PadMainModeEntry *map, int count, int mode)
 {
     int i;
-    u8 *bytes = (u8 *)D_800BCB84;
-    for (i = 0; i < sizeof(Unk800BCB84); i++)
+    u8 *bytes = (u8 *)gamePadState;
+    for (i = 0; i < sizeof(GamePadState); i++)
         *bytes++ = 0;
-    D_800BCB84->fC8 = map;
-    D_800BCB84->fC4 = count;
-    D_800BCB84->mode = mode;
+    gamePadState->modeMap = map;
+    gamePadState->modeMapCount = count;
+    gamePadState->mode = mode;
     for (i = 0; i < 8; i++) {
-        GamePadSlot *p = &D_800BCB84->slots[i];
+        GamePadSlot *p = &gamePadState->slots[i];
         s16 id;
         id = i < 4 ? 0 : 12;
         id += i;
@@ -509,12 +509,12 @@ void func_8002654C(PadSample *input, Unk800BCB84_C8 *map, int count, int mode)
         p->input = input;
         input++;
     }
-    PadInitDirect(D_800BCB84->raw[0], D_800BCB84->raw[1]);
+    PadInitDirect(gamePadState->raw[0], gamePadState->raw[1]);
     PadStartCom();
     PadEnableCom(3);
 }
 
-int func_800265F0(short *a0, short *a1)
+int comparePadModeLists(short *a0, short *a1)
 {
     while (*a0 == *a1)
     {
@@ -526,7 +526,7 @@ int func_800265F0(short *a0, short *a1)
     return *a0 - *a1;
 }
 
-int func_80026628(short *modes)
+int findDeviceByPadModes(short *modes)
 {
     unsigned i;
     PadModeRecord *p;
@@ -535,7 +535,7 @@ int func_80026628(short *modes)
     p = padModeRecords;
     for (;;)
     {
-        if (func_800265F0(modes, p->modes) == 0)
+        if (comparePadModeLists(modes, p->modes) == 0)
             return p->device;
         i = i + 1;
         if (i < 2)

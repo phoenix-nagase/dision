@@ -98,7 +98,7 @@ segments:
       - [0x14A64, .rodata, libspu_s_sca]
       - [0x14AA4, .rodata, libspu_s_sva]
       - [0x14AE4, .rodata, libetc_vsync]
-      - [0x14B28, .rodata, libetc_intr]
+      - [0x14AF4, .rodata, libetc_intr]
       - [0x14B64, .rodata, libetc_intr_dma]
       - [0x14B94, .rodata, libcd_event]
       - [0x14BB4, .rodata, libcd_sys]

@@ -3966,45 +3966,45 @@ void enterMissionPhase(s32 step)
     initMissionPhaseState();
 }
 
-void func_80031E9C(void) {
+void afterMissionPhaseExitNoOp(void) {
 }
 
 void initMissionGuidance(void);
 
-void func_80031EA4(s32 index)
+void enterMovieCommandScene(s32 index)
 {
     runMissionScript(missionScriptState->f1D8[index]);
     saveSceneForMovie();
 }
 
-void func_80031EDC(void)
+void resetCameraAfterMovieCommands(void)
 {
     initStageCamera();
 }
 
-void func_80031EFC(s32 unused) {
+void requestReplayStreamFadeOut(s32 unused) {
     requestStreamFadeOut(0);
 }
 
-void func_80031F1C(void) {
+void afterMissionReplayExitNoOp(void) {
 }
 
-void func_80031F24(s32 index)
+void enterMissionGuidanceScene(s32 index)
 {
     runMissionScript(missionScriptState->f238[index]);
     initMissionGuidance();
 }
 
-void func_80031F5C(void) {
+void afterMissionGuidanceExitNoOp(void) {
 }
 
-void func_80031F64(s32 index)
+void enterStageMovieScene(s32 index)
 {
     initStageCamera();
     runMissionScript(missionScriptState->f218[index]);
 }
 
-void func_80031FA0(void) {
+void afterStageMovieExitNoOp(void) {
 }
 
 void runMissionPhaseExitScript(s32 index)
@@ -4017,23 +4017,23 @@ void runMovieExitScript(s32 index)
     runMissionScript(missionScriptState->f1F8[index]);
 }
 
-void func_80032008(s32 unused) {
+void missionReplayExitNoOp(s32 unused) {
 }
 
-void func_80032010(s32 index)
+void runMissionGuidanceExitScript(s32 index)
 {
     runMissionScript(missionScriptState->f248[index]);
 }
 
-void func_80032040(s32 index)
+void runStageMovieOrStreamExitScript(s32 index)
 {
     runMissionScript(missionScriptState->f228[index]);
 }
 
-void func_80032070(void) {
+void missionRadioEntryNoOp(void) {
 }
 
-void func_80032078(void) {
+void missionConfirmEntryNoOp(void) {
 }
 
 /* Scene command returned when each state ends. */
@@ -4046,34 +4046,34 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
     s32 ret = 0;
 
     if (next == 8) {
-        func_80031E9C();
+        afterMissionPhaseExitNoOp();
     }
     if (next == 0x40) {
-        func_80031EDC();
+        resetCameraAfterMovieCommands();
     }
     if (next == 0x200) {
-        func_80031F1C();
+        afterMissionReplayExitNoOp();
     }
     if (next == 0x2000) {
-        func_80031F5C();
+        afterMissionGuidanceExitNoOp();
     }
     if (next == 0x10000) {
-        func_80031FA0();
+        afterStageMovieExitNoOp();
     }
     if (state == 2) {
         enterMissionPhase(step);
     }
     if (state == 0x10) {
-        func_80031EA4(step);
+        enterMovieCommandScene(step);
     }
     if (state == 0x80) {
-        func_80031EFC(step);
+        requestReplayStreamFadeOut(step);
     }
     if (state == 0x400) {
-        func_80031F24(step);
+        enterMissionGuidanceScene(step);
     }
     if (state == 0x4000) {
-        func_80031F64(step);
+        enterStageMovieScene(step);
     }
     if (state == 8) {
         runMissionPhaseExitScript(arg);
@@ -4082,22 +4082,22 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
         runMovieExitScript(arg);
     }
     if (state == 0x200) {
-        func_80032008(arg);
+        missionReplayExitNoOp(arg);
     }
     if (state == 0x2000) {
-        func_80032010(arg);
+        runMissionGuidanceExitScript(arg);
     }
     if (state == 0x10000) {
-        func_80032040(arg);
+        runStageMovieOrStreamExitScript(arg);
     }
     if (state == 0x80000) {
-        func_80032040(arg);
+        runStageMovieOrStreamExitScript(arg);
     }
     if (state == 0x100000) {
-        func_80032070();
+        missionRadioEntryNoOp();
     }
     if (state == 0x200000) {
-        func_80032078();
+        missionConfirmEntryNoOp();
     }
     if (state == 1) {
         ret = stateSceneResults[0];
@@ -4164,7 +4164,7 @@ s32 handleMissionSceneChange(s32 next, s32 arg)
     return ret;
 }
 
-void func_800323F8(s32 arg0)
+void initStageDrawBuffersAndReplay(s32 arg0)
 {
     int i;
     int off;
@@ -4194,7 +4194,7 @@ void func_800323F8(s32 arg0)
     initReplayRing();
 }
 
-void func_800324AC(u32 arg0)
+void allocateStageDrawBuffers(u32 arg0)
 {
     int i;
 

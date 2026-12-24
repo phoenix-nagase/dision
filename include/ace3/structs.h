@@ -1163,7 +1163,7 @@ typedef struct {
     char pad3[5];
     VECTOR targetPoint;
     s32 outerHalfWidth, innerHalfWidth; /* X and Z tests in updateTaskBoundsFlags */
-} Unk800BCF48;
+} MissionObjectStep;
 /* One of the records primaryObjectBindings points to, 0x40 bytes each. */
 typedef struct {
     char pad0[4];
@@ -1177,7 +1177,7 @@ typedef struct {
     Unk800BCF40 *f20;
     s32 stepIndex;
     u8 stepIds[8];
-    Unk800BCF48 *activeStep;
+    MissionObjectStep *activeStep;
     u8 *f34;
     s32 f38;
     s32 f3C;
@@ -1363,7 +1363,7 @@ typedef struct { u8 f0; u8 f1; u8 pad2; u8 f3; s32 f4; } Unk800B1074;
 
 
 
-typedef struct { u8 f0; u8 f1; u8 f2; } Unk800BCB84_C8;
+typedef struct { u8 device, mainMode, lock; } PadMainModeEntry;
 
 typedef struct {
     u8 id;
@@ -1379,10 +1379,17 @@ typedef struct {
 typedef struct {
     u8 raw[2][34];
     GamePadSlot slots[8];
-    s32 fC4;
-    Unk800BCB84_C8 *fC8;
+    s32 modeMapCount;
+    PadMainModeEntry *modeMap;
     s32 mode;
-} Unk800BCB84;
+} GamePadState;
+
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(sizeof(PadMainModeEntry) == 3, "device, mode and lock");
+_Static_assert(__builtin_offsetof(GamePadState, modeMapCount) == 0xC4 &&
+               __builtin_offsetof(GamePadState, modeMap) == 0xC8 &&
+               __builtin_offsetof(GamePadState, mode) == 0xCC, "pad mode search");
+#endif
 
 typedef struct {
     int device;

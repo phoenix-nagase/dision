@@ -333,7 +333,7 @@ void finishStageMovie(void)
         setInputSpriteLayout(0xFF, 0, 0);
     }
     setResidentArenaCursor(stageScene->f2B8);
-    func_800323F8(stageScene->f2B8);
+    initStageDrawBuffersAndReplay(stageScene->f2B8);
     D_800BD038.x = 0;
     D_800BD038.y = 0;
     D_800BD038.w = 0x140;

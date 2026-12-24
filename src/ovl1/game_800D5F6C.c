@@ -1052,7 +1052,7 @@ void printMenuText(__builtin_va_alist)
 {
     char buf[512];
 
-    menuTextState->f10 = func_8002877C(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
+    menuTextState->f10 = formatTextBuffer(buf, __builtin_va_alist, (void *)(&__builtin_va_alist + 1));
     drawMenuTextBuffer(buf);
 }
 
@@ -1475,7 +1475,7 @@ void writeTitleMenuTimCapture(void *a0)
     p[4] = 0x1E00140;
     buf.y = 0;
     StoreImage2(&buf, (u_long *)0x80200014);
-    func_8002877C(buf2, menuDumpNameFormat, a0);
+    formatTextBuffer(buf2, menuDumpNameFormat, a0);
     handle = open(buf2, 0x202);
     write(handle, (int *)0x80200000, 0x4B014);
     close(handle);

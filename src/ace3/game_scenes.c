@@ -1,9 +1,9 @@
 #include "common.h"
 #include "ace3/scenes.h"
 
-s32 func_80026044(void);
+s32 selectStartupMenuScene(void);
 
-SceneStep entrySteps[1] = {func_80026044};
+SceneStep entrySteps[1] = {selectStartupMenuScene};
 
 /* Overlay steps start at the writable data of the selected image.
  * The same load slot is reused. Only dereference a table after loading. */

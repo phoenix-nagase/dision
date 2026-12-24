@@ -126,3 +126,4 @@ resolveFarModelFrames = 0x80066C80;
 resolvePlainModelFrames = 0x80066DCC;
 blendFilteredPartVertices = 0x80067088;
 drawSceneObjects = 0x80068334;
+formatTextBuffer = 0x8002877C;

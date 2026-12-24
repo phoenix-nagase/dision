@@ -61,7 +61,7 @@ void tickDelayedEffects(void)
     }
 }
 
-Unk800BD080_C8 *func_800685C0(s32 kind, void *arg1, void *arg2, s32 owner)
+Unk800BD080_C8 *allocateWeaponProjectile(s32 kind, void *arg1, void *arg2, s32 owner)
 {
     u32 flags = particlePools->f1548;
     s32 i;
@@ -142,7 +142,7 @@ Unk800BD080_C8 *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s
     Unk800BD080_C8 *p;
     s32 a, b, c;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0) {
         return 0;
     }
@@ -194,7 +194,7 @@ Unk800BD080_C8 *spawnPresetMissile(s32 arg0, void *arg1, void *arg2, s32 arg3, s
 
 Unk800BD080_C8 *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
+    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     s32 f0;
 
     if (p == 0)
@@ -213,11 +213,11 @@ Unk800BD080_C8 *spawnBallisticAreaProjectile(s32 arg0, void *arg1, void *arg2, s
     return p;
 }
 
-Unk800BD080_C8 *func_80068A58(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnBoostedAreaProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
     {
         return 0;
@@ -237,11 +237,11 @@ Unk800BD080_C8 *func_80068A58(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-Unk800BD080_C8 *func_80068AFC(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnWideAreaProjectileWithTrail(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0) {
         return 0;
     }
@@ -261,11 +261,11 @@ Unk800BD080_C8 *func_80068AFC(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-Unk800BD080_C8 *func_80068BA8(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnUnguidedProjectile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
     {
         return 0;
@@ -281,12 +281,12 @@ Unk800BD080_C8 *func_80068BA8(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-Unk800BD080_C8 *func_80068C0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnQuickLaunchMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
     u8 v;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
     {
         return 0;
@@ -310,7 +310,7 @@ int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
 
     if (p == 0) {
         return 0;
@@ -330,9 +330,9 @@ int spawnTerrainGuidedMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return (int)p;
 }
 
-Unk800BD080_C8 *func_80068D0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnSplittingMissile(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
+    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     s32 d;
 
     if (p == 0) {
@@ -362,9 +362,9 @@ Unk800BD080_C8 *func_80068D0C(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-Unk800BD080_C8 *func_80068E28(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnSplitMissileChild(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
+    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     s32 r;
     s16 t; /* FAKE(var): keeps the constant with the field, apart from the random term */
 
@@ -400,11 +400,11 @@ Unk800BD080_C8 *func_80068E28(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-Unk800BD080_C8 *func_80068F34(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnDelayedTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
     Unk800BD080_C8 *p;
 
-    p = func_800685C0(arg0, arg1, arg2, arg3);
+    p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
     if (p == 0)
     {
         return 0;
@@ -423,9 +423,9 @@ Unk800BD080_C8 *func_80068F34(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-Unk800BD080_C8 *func_80068FA8(s32 arg0, void *arg1, void *arg2, s32 arg3)
+Unk800BD080_C8 *spawnQuickTargetStrike(s32 arg0, void *arg1, void *arg2, s32 arg3)
 {
-    Unk800BD080_C8 *p = func_800685C0(arg0, arg1, arg2, arg3);
+    Unk800BD080_C8 *p = allocateWeaponProjectile(arg0, arg1, arg2, arg3);
 
     if (p == 0) {
         return 0;
@@ -444,7 +444,7 @@ Unk800BD080_C8 *func_80068FA8(s32 arg0, void *arg1, void *arg2, s32 arg3)
     return p;
 }
 
-void func_80069018(int *a0, int *a1)
+void copyThreeWordsToFixedOffset(int *a0, int *a1)
 {
     a0[0x12] = a1[0];
     a0[0x13] = a1[1];
@@ -656,7 +656,7 @@ void updateTerrainMissileGuidance(Unk800BD080_C8 *p)
         p->f58 = limit * 16;
 }
 
-void func_80069900(Unk800BD080_C8 *entry)
+void updateSplittingMissileGuidance(Unk800BD080_C8 *entry)
 {
     Unk8007A260_A0 a;
     updateMissileLeadSlot0(entry);
@@ -670,34 +670,34 @@ void func_80069900(Unk800BD080_C8 *entry)
         if (entry->f70 & 0x20) {
             a.f10 += 0x2AA;
             a.f12 += 0x2AA;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
             a.f12 -= 0x555;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
             a.f10 -= 0x2AA;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
             a.f12 += 0x555;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
         } else {
             a.f14 = 0;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
             a.f10 += 0x471;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
             a.f10 -= 0x8E3;
             a.f12 += 0x800;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
             a.f12 -= 0x1000;
-            func_80068E28(entry->f6C, &a, &entry->f38, entry->f70);
+            spawnSplitMissileChild(entry->f6C, &a, &entry->f38, entry->f70);
         }
         entry->f18 = 0;
     }
 }
 
-void func_80069A9C(Unk800BD080_C8 *p)
+void updateSplitMissileChildGuidance(Unk800BD080_C8 *p)
 {
     updateLeadGuidance(p, 0);
 }
 
-void func_80069C8C(Unk800BD080_C8 *entry)
+void handleWeaponProjectileImpact(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4) {
         recordAndEmitOrientedProjectileImpact((char *)entry + 0x1C, (char *)entry + 0x8C, (char *)entry + 0x10, 0);
@@ -709,7 +709,7 @@ void func_80069C8C(Unk800BD080_C8 *entry)
     }
 }
 
-void func_80069D18(Unk800BD080_C8 *entry)
+void updateBallisticProjectileLaunch(Unk800BD080_C8 *entry)
 {
     switch (entry->f8) {
     case 0:
@@ -723,13 +723,13 @@ void func_80069D18(Unk800BD080_C8 *entry)
     }
 }
 
-void func_80069D6C(Unk800BD080_C8 *entry)
+void advanceTargetStrikeSubstate(Unk800BD080_C8 *entry)
 {
     if (entry->f8 == 0)
         entry->f8++;
 }
 
-void func_80069D88(Unk800BD080_C8 *entry)
+void handleFanExplosionImpact(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4)
     {
@@ -748,7 +748,7 @@ void func_80069D88(Unk800BD080_C8 *entry)
     }
 }
 
-void func_80069E10(Unk800BD080_C8 *entry)
+void emitProjectileImpactAtTarget(Unk800BD080_C8 *entry)
 {
     Unk800BCE4C *src;
 
@@ -765,7 +765,7 @@ void func_80069E10(Unk800BD080_C8 *entry)
     playGameSampleAtPosition(0x1D, &entry->f1C, 0);
 }
 
-void func_80069EC0(Unk800BD080_C8 *entry)
+void handleRingExplosionImpact(Unk800BD080_C8 *entry)
 {
     if (entry->f0 & 4) {
         int *arg = &entry->f1C;
@@ -780,7 +780,7 @@ void func_80069EC0(Unk800BD080_C8 *entry)
     }
 }
 
-void func_80069F48(Unk800BD080_C8 *entry)
+void updateUnguidedProjectileLaunch(Unk800BD080_C8 *entry)
 {
     switch (entry->f8) {
     case 0:
@@ -835,7 +835,7 @@ void dispatchEffectPhases(void)
     }
 }
 
-const SVECTOR D_800245C8[] = {
+const SVECTOR projectileBoundaryNormals[] = {
     {      0,       0,       0, 0},
     { 0x1000,       0,       0, 0},
     {-0x1000,       0,       0, 0},
@@ -872,7 +872,7 @@ int castSegmentAgainstObject(VECTOR *, VECTOR *, Unk8009B4EC *, VECTOR *, u_long
 
 #define SLOT_ABS(x) ((x) >= 0 ? (x) : -(x))
 
-void func_8006A11C(void)
+void resolveWeaponProjectileCollisions(void)
 {
     CollisionRadius radii[64];
     CollisionWork work;
@@ -1060,7 +1060,7 @@ void func_8006A11C(void)
         }
         if (side) {
             slot->f0 |= 4;
-            normal = &D_800245C8[side];
+            normal = &projectileBoundaryNormals[side];
             slot->f18 = 0;
             slot->f1C = x;
             slot->f20 = y;
@@ -1293,7 +1293,7 @@ void finishWeaponProjectileFrame(void)
 
 void updateWeaponProjectiles(void)
 {
-    func_8006A11C();
+    resolveWeaponProjectileCollisions();
     moveWeaponProjectiles();
     dispatchEffectPhases();
     finishWeaponProjectileFrame();
@@ -2421,15 +2421,15 @@ void addCameraShake(s32 mode)
 }
 
 EffectHandler effectPhase0[5] = {
-    updateNearMissileLaunch, updateFarMissileLaunch, func_80069D18, func_80069F48, func_80069D6C
+    updateNearMissileLaunch, updateFarMissileLaunch, updateBallisticProjectileLaunch, updateUnguidedProjectileLaunch, advanceTargetStrikeSubstate
 };
 
 EffectHandler effectPhase1[5] = {
-    updateMissileLeadSlot0, updateMissileLeadSlot1, updateTerrainMissileGuidance, func_80069900, func_80069A9C
+    updateMissileLeadSlot0, updateMissileLeadSlot1, updateTerrainMissileGuidance, updateSplittingMissileGuidance, updateSplitMissileChildGuidance
 };
 
 EffectHandler effectPhase2[5] = {
-    func_80069C8C, func_80069D88, func_80069E10, func_80069EC0, ignoreEffectPhase
+    handleWeaponProjectileImpact, handleFanExplosionImpact, emitProjectileImpactAtTarget, handleRingExplosionImpact, ignoreEffectPhase
 };
 
 u16 cameraBonusOffsets[8][2] = {

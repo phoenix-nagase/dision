@@ -67,7 +67,7 @@ segments:
       - [0x2FE8, .rodata, libcd_iso9660]
       - [0x31D8, .rodata, libcd_cdread]
       - [0x3228, .rodata, libetc_vsync]
-      - [0x326C, .rodata, libetc_intr]
+      - [0x3238, .rodata, libetc_intr]
       - [0x32A8, .rodata, libetc_intr_dma]
       - [0x32D8, .rodata, libsnd_sstick]
       - [0x32F8, .rodata, libspu_spu]

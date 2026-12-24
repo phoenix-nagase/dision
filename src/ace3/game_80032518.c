@@ -134,7 +134,7 @@ void initMessageChannels(void);
 void initStageEffects(void);
 void allocateParticlePools(void);
 void initPlayerAircraft(Unk800BCE4C *arg0);
-void func_800324AC(u32 arg0);
+void allocateStageDrawBuffers(u32 arg0);
 s32 handleMissionSceneChange(s32 next, s32 arg);
 void configureStageBounds(int a0);
 
@@ -407,11 +407,11 @@ int initStageScene(void)
     configureStageBounds(gameDisplayState->missionSlot);
     CAM->f2B8 = peekResidentArena(0);
     if (gameDisplayState->f3A5 != 0) {
-        func_800324AC(CAM->f2B8);
+        allocateStageDrawBuffers(CAM->f2B8);
         SYS->f70 = 0x4000000;
         SYS->f74 = 0;
     } else {
-        func_800323F8(CAM->f2B8);
+        initStageDrawBuffersAndReplay(CAM->f2B8);
     }
     CAM->f4 = SYS->f70;
     CAM->f8 = SYS->f74;
@@ -440,10 +440,10 @@ void updateMissionFlightFrame(void)
         return;
     p = stageScene->activeCamera;
     updatePlayerFlight();
-    func_80045898();
+    processObjectRemovalsHitsAndLinks();
     updatePrimaryObjects();
     updateSecondaryObjects();
-    func_8004658C();
+    updateObjectLinksAndRangesAfterMotion();
     updateMissionProjectiles();
     updateMessageChannels();
     updateStageEffects();
@@ -493,10 +493,10 @@ void updateMissionGuidanceFrame(void)
         if ((~stageScene->sceneState) & 0x1000) {
             s = stageScene->activeCamera;
             updatePlayerFlight();
-            func_80045898();
+            processObjectRemovalsHitsAndLinks();
             updatePrimaryObjects();
             updateSecondaryObjects();
-            func_8004658C();
+            updateObjectLinksAndRangesAfterMotion();
             updateMissionProjectiles();
             updateMessageChannels();
             updateStageEffects();
@@ -518,10 +518,10 @@ void updateMissionRadioFrame(void)
     if ((~gameDisplayState->flags & 0x20000000) != 0) {
         p = stageScene->activeCamera;
         updatePlayerFlight();
-        func_80045898();
+        processObjectRemovalsHitsAndLinks();
         updatePrimaryObjects();
         updateSecondaryObjects();
-        func_8004658C();
+        updateObjectLinksAndRangesAfterMotion();
         updateMissionProjectiles();
         updateMessageChannels();
         updateStageEffects();
@@ -2186,7 +2186,7 @@ void setZeroGravityTransitionControl(void);
 void setNeutralOrLevelFlightControl(int arg);
 int resetTrackedSounds(void);
 void resetPanelSelection(void);
-void func_8004596C(void);
+void flushPendingObjectRemovals(void);
 void queueRadioCue(s32 arg0, s32 arg1);
 
 s32 updateMissionScene(void)
@@ -2383,7 +2383,7 @@ s32 updateMissionScene(void)
                 } else {
                     resetFlightSounds();
                     resetEffectPools();
-                    func_8004596C();
+                    flushPendingObjectRemovals();
                 }
                 resetPanelSelection();
                 cancelRadioCues();
@@ -2840,7 +2840,7 @@ void initMissionRuntime(void)
     initDebriefReplay();
     initPrimarySceneObjects();
     initExtendedSceneObjects();
-    func_80045FF0();
+    resetObjectLinks();
     bindCameraToPlayerPose((char *)stageScene->activeCamera);
     resetPanelCue();
     resetSecondarySourceVoice();

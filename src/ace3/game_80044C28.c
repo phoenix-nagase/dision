@@ -4,7 +4,7 @@
 
 PrimaryObjectBinding *primaryObjectBindings;
 SecondaryObjectBinding *secondaryObjectBindings;
-Unk800BCF48 *D_800BCF48;
+MissionObjectStep *missionObjectSteps;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(ObjectController) == 0xB8, "target state stride");
@@ -254,11 +254,11 @@ s32 transformLocalPoint(Unk80071770 *pose, VECTOR *local, VECTOR *out)
     return 0;
 }
 
-void func_80045240(void)
+void refreshObjectTargetRanges(void)
 {
     updateTargetRanges();
     copyLinkedTargetRanges();
-    func_800455B8();
+    updateControllerTargetGeometry();
     updateTargetRangeCounters();
 }
 
@@ -321,7 +321,7 @@ int updateTargetRanges(void)
     return 0;
 }
 
-s32 func_800455B8(void)
+s32 updateControllerTargetGeometry(void)
 {
     int i;
     Unk800BCE4C *plane;
@@ -399,15 +399,15 @@ s32 updateTargetRangeCounters(void)
     return 0;
 }
 
-void func_80045898(void)
+void processObjectRemovalsHitsAndLinks(void)
 {
-    func_800458D0();
+    tickObjectRemovalCountdowns();
     applyObjectHits();
     propagateLinkedObjectDestruction();
     reconcileObjectLinks();
 }
 
-void func_800458D0(void) {
+void tickObjectRemovalCountdowns(void) {
     int i;
     int *p;
     int *q;
@@ -429,7 +429,7 @@ void func_800458D0(void) {
     }
 }
 
-void func_8004596C(void)
+void flushPendingObjectRemovals(void)
 {
     int i;
     int *p;
@@ -605,7 +605,7 @@ void applyObjectHits(void)
 #undef WEAPON_DAMAGE
 
 
-void func_80045FF0(void)
+void resetObjectLinks(void)
 {
     int i;
 
@@ -776,12 +776,12 @@ int clearObjectSlotLinks(int a0)
     return 0xFF;
 }
 
-void func_8004658C(void)
+void updateObjectLinksAndRangesAfterMotion(void)
 {
     StageScene *scene;
 
     func_8004BED4();
-    func_80045240();
+    refreshObjectTargetRanges();
     scene = stageScene;
     if (scene->sceneState & 4) {
         if (gameDisplayState->missionSlot != 9 || scene->sceneArgument <= 0) {
@@ -863,7 +863,7 @@ int advanceObjectStep(int i)
     int current = slot->stepIndex;
     int next;
     int stepId;
-    Unk800BCF48 *step;
+    MissionObjectStep *step;
 
     if (current >= 7)
         return 1;
@@ -873,7 +873,7 @@ int advanceObjectStep(int i)
     if (stepId == 0xFF)
         return 1;
 
-    step = &D_800BCF48[stepId];
+    step = &missionObjectSteps[stepId];
     slot->stepIndex = next;
     slot->activeStep = step;
     state->f1C = step->task;

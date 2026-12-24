@@ -2,7 +2,7 @@
 #include "ace3/structs.h"
 
 /* Flags and indices followed by tables indexed during object setup. */
-s32 *D_800BCF18;
+s32 *missionObjectLinkFlags;
 u8 *D_800BCF1C;
 Unk800BCF20 *D_800BCF20;
 Unk800BCF24 *D_800BCF24;

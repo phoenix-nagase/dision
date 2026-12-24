@@ -1,12 +1,12 @@
 #include "common.h"
 #include "ace3/structs.h"
 
-extern short D_800BCB88[3];
-extern short D_800BCB90[3];
+extern short padDevice8Modes[3];
+extern short padDevice9Modes[3];
 
 PadModeRecord padModeRecords[2] = {
-    {8, D_800BCB88},
-    {9, D_800BCB90},
+    {8, padDevice8Modes},
+    {9, padDevice9Modes},
 };
 
 PadMotorRecord padMotorRecords[3] = {
@@ -15,10 +15,10 @@ PadMotorRecord padMotorRecords[3] = {
     {4, {4, 3, 1}},
 };
 
-Unk800BCB84 gamePad;
-Unk800BCB84_C8 D_800BCB74[2] = {{8, 1, 2}, {9, 0, 3}};
-u8 D_800BCB7C[8] = {0, 0, 0, 0, 0, 4, 0, 2};
-Unk800BCB84 *D_800BCB84 = &gamePad;
+GamePadState gamePad;
+PadMainModeEntry padMainModeMap[2] = {{8, 1, 2}, {9, 0, 3}};
+u8 residentStartupCopySource[8] = {0, 0, 0, 0, 0, 4, 0, 2};
+GamePadState *gamePadState = &gamePad;
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(sizeof(padModeRecords) == 16, "pad mode records");
@@ -26,7 +26,7 @@ _Static_assert(__builtin_offsetof(PadModeRecord, modes) == 4, "pad mode list");
 _Static_assert(sizeof(padMotorRecords) == 12, "pad motor records");
 _Static_assert(__builtin_offsetof(PadMotorRecord, actuator) == 1, "actuator triple");
 _Static_assert(sizeof(GamePadSlot) == 16, "pad slot stride");
-_Static_assert(__builtin_offsetof(Unk800BCB84, slots) == 0x44, "direct buffers");
-_Static_assert(__builtin_offsetof(Unk800BCB84, mode) == 0xCC, "pad mode");
-_Static_assert(sizeof(Unk800BCB84) == 0xD0, "pad state extent");
+_Static_assert(__builtin_offsetof(GamePadState, slots) == 0x44, "direct buffers");
+_Static_assert(__builtin_offsetof(GamePadState, mode) == 0xCC, "pad mode");
+_Static_assert(sizeof(GamePadState) == 0xD0, "pad state extent");
 #endif
