@@ -331,7 +331,7 @@ void beginAccountListRead(void)
     setMenuScriptCondition(1, 7);
     initializeCardIndex();
     initializeCardSlots();
-    func_800D5548();
+    cardResetNoOp();
 }
 
 void updateAccountListIndexRead(void)
@@ -495,8 +495,8 @@ void beginSelectedAccountLoad(void)
 
 void applySelectedAccount(void)
 {
-    func_800D47B8(D_800DD9D0->accountSlot);
-    func_800D4808(&D_800DD9D0->f5F);
+    copyTitleAccountToWorkingAccount(D_800DD9D0->accountSlot);
+    unpackWorkingAccount(&D_800DD9D0->f5F);
     gameDisplayState->f95C.f8 &= ~1;
     *(u16 *)&D_800DD9D0->pageStep += 1;
 }
@@ -567,7 +567,7 @@ void drawFileSelectionDetails(u8 a0, u8 a1)
     setMenuTextRevealTick(getMenuTransitionTick(15));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(0x40, 0x32);
-    func_800D8AA0(func_800D5970(0));
+    func_800D8AA0(getAccountDisplayName(0));
     selectMenuFont(3);
     if (a1 == 6) {
         setMenuTextOrigin(0x8C, 0x147);
@@ -575,7 +575,7 @@ void drawFileSelectionDetails(u8 a0, u8 a1)
     } else if (a1 == 7) {
         setMenuTextOrigin(0x8C, 0x147);
         func_800D8AA0("simulation");
-    } else if (func_800D59C0(a0, a1)) {
+    } else if (isTitleAccountSaveSlotOccupied(a0, a1)) {
         setMenuTextOrigin(0x6A, 0x118);
         func_800D8AA0(saveMissionName(a1));
         setMenuTextOrigin(0x6A, 0x140);
@@ -635,8 +635,8 @@ void initFileSelection(void)
     }
 }
 
-extern int func_800D5CA0(void);
-extern void func_800D4DF4(u8);
+extern int workingTitleAccountSaveMask(void);
+extern void unpackTitleSaveRecord(u8);
 
 /* Step of the file-select menu: move the cursor over six slots, "new file"
  * and "simulation", then confirm or cancel. */
@@ -648,7 +648,7 @@ void updateFileSelection(void)
     s32 i;
 
     state = getMenuTransitionPhase(1);
-    mask = func_800D5CA0();
+    mask = workingTitleAccountSaveMask();
     r = getCardPortStatus(D_800DD9D0->cardPort);
     if (r == 2 || r == 6) {
         D_800DD9D0->page = 0;
@@ -739,7 +739,7 @@ void updateFileSelection(void)
             } else if (D_800DD9D0->f60 == 1) {
                 if (D_800DD9D0->f5F < 6) {
                     setMenuTransition(1, 0, 0, 0);
-                    func_800D4DF4(D_800DD9D0->f5F);
+                    unpackTitleSaveRecord(D_800DD9D0->f5F);
                     D_800DD9D0->page = 0xB;
                     D_800DD9D0->pageStep = 0;
                     gameDisplayState->f954 = 2;
@@ -1055,24 +1055,24 @@ void dispatchSecondaryMenuPage(void)
 
 int resetCardPorts(void)
 {
-    D_800DDA48->f28 = 1;
-    D_800DDA48->f34C = 1;
-    D_800DDA48->f348[0] = 0;
-    D_800DDA48->f34A[0] = 0;
-    D_800DDA48->f30[0] = 0;
-    D_800DDA48->f350 = 0;
-    D_800DDA48->f34D = 1;
-    D_800DDA48->f348[1] = 0;
-    D_800DDA48->f34A[1] = 0;
-    D_800DDA48->f30[1] = 0;
-    D_800DDA48->f351 = 0;
-    D_800DDA48->f354 = 0;
+    cardState->pollingEnabled = 1;
+    cardState->port0PollStep = 1;
+    cardState->f348[0] = 0;
+    cardState->f34A[0] = 0;
+    cardState->f30[0] = 0;
+    cardState->f350 = 0;
+    cardState->port1PollStep = 1;
+    cardState->f348[1] = 0;
+    cardState->f34A[1] = 0;
+    cardState->f30[1] = 0;
+    cardState->f351 = 0;
+    cardState->pollingPort = 0;
     return 1;
 }
 
 s32 requestCardPollingStop(void)
 {
-    Unk800DDA48 *p = D_800DDA48;
+    Unk800DDA48 *p = cardState;
 
     *(s32 *)((char *)p + 0x28) = 0;
     if (*(u8 *)((char *)p + 0x34C) != 0) {
@@ -1083,25 +1083,25 @@ s32 requestCardPollingStop(void)
 
 s32 getCardPortStatus(s32 i)
 {
-    if (D_800DDA48->f348[i] == 0) {
-        if (D_800DDA48->f2C[i] != 2) {
+    if (cardState->f348[i] == 0) {
+        if (cardState->f2C[i] != 2) {
             return 0;
         }
         return 6;
     }
-    switch (D_800DDA48->f2C[i]) {
+    switch (cardState->f2C[i]) {
     case 1:
         return 1;
     case 2:
         return 2;
     case 0:
     case 3:
-        switch (D_800DDA48->f30[i]) {
+        switch (cardState->f30[i]) {
         case 0:
-            if (D_800DDA48->f34A[i] == 1) {
+            if (cardState->f34A[i] == 1) {
                 return 5;
             }
-            if (D_800DDA48->f34A[i] == 0) {
+            if (cardState->f34A[i] == 0) {
                 return 4;
             }
             /* fallthrough */
@@ -1119,20 +1119,20 @@ s32 getCardPortStatus(s32 i)
 
 s32 pollCardEvent(s32 arg0, s32 arg1)
 {
-    if (TestEvent(D_800DDA48->events[0]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[0]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 0;
     }
-    if (TestEvent(D_800DDA48->events[1]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[1]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 1;
     }
-    if (TestEvent(D_800DDA48->events[2]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[2]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 2;
     }
-    if (TestEvent(D_800DDA48->events[3]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[3]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 3;
     }
     return -1;
@@ -1142,45 +1142,45 @@ s32 pollCardEvent(s32 arg0, s32 arg1)
 void drainCardEvents(void) {
     Unk800DDA48 *p;
 
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[0]);
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[1]);
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[2]);
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[3]);
 }
 
 void drainCardClearEvents(void)
 {
-    Unk800DDA48 *p = D_800DDA48;
+    Unk800DDA48 *p = cardState;
 
     TestEvent(p->events[4]);
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[5]);
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[6]);
-    p = D_800DDA48;
+    p = cardState;
     TestEvent(p->events[7]);
 }
 
 s32 pollCardClearEvent(s32 arg0, s32 arg1)
 {
-    if (TestEvent(D_800DDA48->events[4]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[4]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 0;
     }
-    if (TestEvent(D_800DDA48->events[5]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[5]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 1;
     }
-    if (TestEvent(D_800DDA48->events[6]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[6]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 2;
     }
-    if (TestEvent(D_800DDA48->events[7]) == 1) {
-        ((u8 *)D_800DDA48 + arg0)[0x34C] = arg1;
+    if (TestEvent(cardState->events[7]) == 1) {
+        ((u8 *)cardState + arg0)[0x34C] = arg1;
         return 3;
     }
     return -1;
@@ -1194,12 +1194,12 @@ s32 getSaveIdFromVSync(void)
 
 void copyWorkingAccountNameToPlayer(void)
 {
-    strcpy(gameDisplayState->playerName, D_800DDA48->workingAccount + 8);
+    strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
 }
 
 void copyPlayerNameToWorkingAccount(void)
 {
-    strcpy(D_800DDA48->workingAccount + 8, gameDisplayState->playerName);
+    strcpy(cardState->workingAccount + 8, gameDisplayState->playerName);
 }
 
 extern void setStreamMono(s32);
@@ -1234,7 +1234,7 @@ typedef struct {
 /* Pack the game context into the working memory-card slot. */
 void packWorkingAccount(void)
 {
-    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->workingAccount;
+    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
     Unk800BCE60_95C *q = &ctx->f95C;
     s32 i;
@@ -1324,7 +1324,7 @@ void packWorkingAccount(void)
 void packWorkingSaveRecord(void)
 {
     s32 i;
-    McSaveRecord *dst = D_800DDA48->f314;
+    McSaveRecord *dst = cardState->f314;
     Unk800BCE60_95C *q = &gameDisplayState->f95C;
 
     printf("pMcrd->my_data : %8x\n", (u32)dst);
@@ -1348,24 +1348,24 @@ void packWorkingSaveRecord(void)
     }
 }
 
-void func_800D47B8(int arg0)
+void copyTitleAccountToWorkingAccount(int arg0)
 {
-    *(Unk800DDA48_Slot *)D_800DDA48->workingAccount = *(Unk800DDA48_Slot *)D_800DDA48->accounts[arg0];
+    *(Unk800DDA48_Slot *)cardState->workingAccount = *(Unk800DDA48_Slot *)cardState->accounts[arg0];
 }
 
 
 /* Unpack the loaded memory-card slot into the game context. */
-void func_800D4808(u8 *arg0)
+void unpackWorkingAccount(u8 *arg0)
 {
-    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)D_800DDA48->workingAccount;
+    Unk800DDA48_Slot *slot = (Unk800DDA48_Slot *)cardState->workingAccount;
     GameDisplayState *ctx = gameDisplayState;
     Unk800BCE60_95C *q = &ctx->f95C;
     s32 i;
     s32 j;
 
     *arg0 = slot->f14;
-    strcpy(gameDisplayState->playerName, D_800DDA48->workingAccount + 8);
-    gameDisplayState->f95C.saveId = *(s32 *)(D_800DDA48->workingAccount + 4);
+    strcpy(gameDisplayState->playerName, cardState->workingAccount + 8);
+    gameDisplayState->f95C.saveId = *(s32 *)(cardState->workingAccount + 4);
     for (i = 0; i < 0x3C; i++) {
         q->bestFrames[0][i] = slot->f22[i];
         q->bestFrames[1][i] = slot->f9A[i];
@@ -1397,8 +1397,8 @@ void func_800D4808(u8 *arg0)
     } else {
         gameDisplayState->input.flags &= ~4;
     }
-    ((s32 *)D_800BCE48)[2] = (s16)((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f460;
-    ((s32 *)D_800BCE48)[3] = (s16)((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f462;
+    ((s32 *)D_800BCE48)[2] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f460;
+    ((s32 *)D_800BCE48)[3] = (s16)((Unk800DDA48_Slot *)cardState->workingAccount)->f462;
     gameDisplayState->f398 = slot->f45D;
     gameDisplayState->f399 = slot->f45E;
     gameDisplayState->f39A = slot->f45C;
@@ -1451,33 +1451,33 @@ void func_800D4808(u8 *arg0)
     D_800BCE48->f0 |= 2;
 }
 
-char *func_800D4D54(void)
+char *clearOccupiedAccountMask(void)
 {
     char *p;
 
-    p = (char *)D_800DDA48->accountIndex;
+    p = (char *)cardState->accountIndex;
     p[8] = 0;
     return p;
 }
 
-void func_800D4D6C(int idx)
+void setTitleAccountNameAndClearSaveMask(int idx)
 {
     if (idx == -1)
     {
-        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 = 0;
-        strcpy(D_800DDA48->workingAccount + 8, gameDisplayState->playerName);
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->f16 = 0;
+        strcpy(cardState->workingAccount + 8, gameDisplayState->playerName);
     }
     else if (idx < 3)
     {
-        ((Unk800DDA48_Slot *)D_800DDA48->accounts[idx])->f16 = 0;
-        strcpy((char *)D_800DDA48->accounts[idx] + 8, gameDisplayState->playerName);
+        ((Unk800DDA48_Slot *)cardState->accounts[idx])->f16 = 0;
+        strcpy((char *)cardState->accounts[idx] + 8, gameDisplayState->playerName);
     }
 }
 
-void func_800D4DF4(u8 arg0)
+void unpackTitleSaveRecord(u8 arg0)
 {
     s32 i;
-    McSaveRecord *src = D_800DDA48->f2FC[arg0];
+    McSaveRecord *src = cardState->f2FC[arg0];
     Unk800BCE60_95C *q = &gameDisplayState->f95C;
 
     q->f1 = arg0;
@@ -1506,21 +1506,21 @@ void allocateCardBuffers(void)
     s32 i;
     McSaveRecord *p;
 
-    D_800DDA48 = allocResidentBytes(sizeof(Unk800DDA48));
-    D_800DDA48->accountIndex = allocResidentBytes(sizeof(McAccountIndex));
+    cardState = allocResidentBytes(sizeof(Unk800DDA48));
+    cardState->accountIndex = allocResidentBytes(sizeof(McAccountIndex));
     for (i = 0; i < 4; i++) {
         if (i < 3) {
-            D_800DDA48->accounts[i] = allocResidentBytes(sizeof(Unk800DDA48_Slot));
+            cardState->accounts[i] = allocResidentBytes(sizeof(Unk800DDA48_Slot));
         } else {
-            D_800DDA48->workingAccount = allocResidentBytes(sizeof(Unk800DDA48_Slot));
+            cardState->workingAccount = allocResidentBytes(sizeof(Unk800DDA48_Slot));
         }
     }
     for (i = 0; i < 7; i++) {
         p = allocResidentBytes(sizeof(McSaveRecord));
         if (i < 6) {
-            D_800DDA48->f2FC[i] = p;
+            cardState->f2FC[i] = p;
         } else {
-            D_800DDA48->f314 = p;
+            cardState->f314 = p;
         }
     }
 }
@@ -1578,17 +1578,17 @@ void initializeCardIndex(void)
 {
     s32 i;
 
-    D_800DDA48->accountIndex->fields.tag = 0x990426;
-    D_800DDA48->accountIndex->fields.occupied = 0;
-    D_800DDA48->accountIndex->fields.unk09 = 0;
+    cardState->accountIndex->fields.tag = 0x990426;
+    cardState->accountIndex->fields.occupied = 0;
+    cardState->accountIndex->fields.unk09 = 0;
     for (i = 0; i < 0x70; i++) {
-        D_800DDA48->accountIndex->fields.unk10[i] = 0;
+        cardState->accountIndex->fields.unk10[i] = 0;
     }
-    D_800DDA48->accountIndex->fields.writeCount = 0;
+    cardState->accountIndex->fields.writeCount = 0;
 }
 
 
-void func_800D5270(void)
+void resetCardIndex(void)
 {
     initializeCardIndex();
 }
@@ -1603,9 +1603,9 @@ void initializeCardSlots(void)
     /* Three accounts and the working copy. */
     for (k = 0; k < 4; k++) {
         if (k < 3) {
-            p = (Unk800DDA48_Slot *)D_800DDA48->accounts[k];
+            p = (Unk800DDA48_Slot *)cardState->accounts[k];
         } else {
-            p = (Unk800DDA48_Slot *)D_800DDA48->workingAccount;
+            p = (Unk800DDA48_Slot *)cardState->workingAccount;
         }
         strcpy(p->f8, "Nemo");
         p->f14 = 0;
@@ -1669,37 +1669,37 @@ void initializeCardSlots(void)
     }
 }
 
-void func_800D5528(void)
+void resetCardSlots(void)
 {
     initializeCardSlots();
 }
 
-void func_800D5548(void) {
+void cardResetNoOp(void) {
 }
 
-void func_800D5550(void)
+void resetCardState(void)
 {
     Unk800DDA48 *p;
     s16 i;
 
-    D_800DDA48->f358 = 0;
-    D_800DDA48->f35A = 0;
-    D_800DDA48->f35C = 0;
+    cardState->f358 = 0;
+    cardState->f35A = 0;
+    cardState->f35C = 0;
     initializeCardIndex();
     initializeCardSlots();
-    func_800D5548();
+    cardResetNoOp();
     resetCardPorts();
-    D_800DDA48->f320 = 0;
-    D_800DDA48->f4C = 0;
-    D_800DDA48->f4E = 0;
-    D_800DDA48->f50 = 0;
-    D_800DDA48->f52 = 0;
-    D_800DDA48->f336 = 0;
-    D_800DDA48->f334 = 0;
-    strcpy(D_800DDA48->f338, "empty account");
-    strcpy(D_800DDA48->f2B4[0], "bu00:BISLPSP02020AC3ES");
-    strcpy(D_800DDA48->f2B4[1], "bu10:BISLPSP02020AC3ES");
-    p = D_800DDA48;
+    cardState->f320 = 0;
+    cardState->f4C = 0;
+    cardState->f4E = 0;
+    cardState->f50 = 0;
+    cardState->f52 = 0;
+    cardState->f336 = 0;
+    cardState->f334 = 0;
+    strcpy(cardState->f338, "empty account");
+    strcpy(cardState->f2B4[0], "bu00:BISLPSP02020AC3ES");
+    strcpy(cardState->f2B4[1], "bu10:BISLPSP02020AC3ES");
+    p = cardState;
     for (i = 0; i < 2; i++) {
         p->f2C[i] = 2;
         p->f30[i] = 2;
@@ -1707,55 +1707,55 @@ void func_800D5550(void)
 }
 
 
-void func_800D56E0(void)
+void openTitleCardEvents(void)
 {
     EnterCriticalSection();
-    D_800DDA48->events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
-    D_800DDA48->events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
-    D_800DDA48->events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
-    D_800DDA48->events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
-    D_800DDA48->events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
-    D_800DDA48->events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
-    D_800DDA48->events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
-    EnableEvent(D_800DDA48->events[0]);
-    EnableEvent(D_800DDA48->events[1]);
-    EnableEvent(D_800DDA48->events[2]);
-    EnableEvent(D_800DDA48->events[3]);
-    EnableEvent(D_800DDA48->events[4]);
-    EnableEvent(D_800DDA48->events[5]);
-    EnableEvent(D_800DDA48->events[6]);
+    cardState->events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
+    cardState->events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
+    cardState->events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
+    cardState->events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
+    cardState->events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
+    cardState->events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
+    cardState->events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
+    EnableEvent(cardState->events[0]);
+    EnableEvent(cardState->events[1]);
+    EnableEvent(cardState->events[2]);
+    EnableEvent(cardState->events[3]);
+    EnableEvent(cardState->events[4]);
+    EnableEvent(cardState->events[5]);
+    EnableEvent(cardState->events[6]);
     ExitCriticalSection();
 }
 
-void func_800D5870(void)
+void disableCardPolling(void)
 {
-    *(int *)((char *)D_800DDA48 + 0x28) = 0;
+    *(int *)((char *)cardState + 0x28) = 0;
 }
 
-void func_800D5880(void)
+void initializeCardState(void)
 {
     allocateCardBuffers();
-    func_800D56E0();
-    func_800D5550();
+    openTitleCardEvents();
+    resetCardState();
 }
 
 void closeMenuCardEvents(void) {
     Unk800DDA48 *v;
 
     EnterCriticalSection();
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[0]);
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[1]);
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[2]);
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[3]);
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[4]);
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[5]);
-    v = D_800DDA48;
+    v = cardState;
     CloseEvent(v->events[6]);
     ExitCriticalSection();
 }
@@ -1763,15 +1763,15 @@ void closeMenuCardEvents(void) {
 void func_800D5968(void) {
 }
 
-char *func_800D5970(s32 arg0)
+char *getAccountDisplayName(s32 arg0)
 {
     if (arg0 == 0) {
-        return D_800DDA48->workingAccount + 8;
+        return cardState->workingAccount + 8;
     }
     if (arg0 >= 4) {
         return "";
     }
-    return D_800DDA48->accounts[arg0 - 1] + 8;
+    return cardState->accounts[arg0 - 1] + 8;
 }
 
 static const char veryHardLabel[] = "very hard";
@@ -1779,20 +1779,20 @@ static const char hardLabel[] = "hard";
 static const char normalLabel[] = "normal";
 static const char easyLabel[] = "easy";
 
-int func_800D59C0(int idx, int shift)
+int isTitleAccountSaveSlotOccupied(int idx, int shift)
 {
     int off;
     off = idx * 4;
     if (idx == -1)
     {
-        return ((*(short *)(*(int *)((char *)D_800DDA48 + 0x2F8) + 0x16) >> shift) & 1);
+        return ((*(short *)(*(int *)((char *)cardState + 0x2F8) + 0x16) >> shift) & 1);
     }
-    return ((*(short *)(*(int *)((char *)D_800DDA48 + off + 0x2EC) + 0x16) >> shift) & 1);
+    return ((*(short *)(*(int *)((char *)cardState + off + 0x2EC) + 0x16) >> shift) & 1);
 }
 
 int func_800D5A20(void)
 {
-    return D_800DDA48->f4E;
+    return cardState->f4E;
 }
 
 
@@ -1802,25 +1802,25 @@ int getAccountSlotBit(int a0)
 
     if ((unsigned)a0 >= 3)
         return -1;
-    p = (u8 *)D_800DDA48->accountIndex;
+    p = (u8 *)cardState->accountIndex;
     return (p[8] >> a0) & 1;
 }
 
 char *saveDifficultyName(unsigned char idx)
 {
-    return (char *)saveDifficultyNames[D_800DDA48->f2FC[idx]->difficulty];
+    return (char *)saveDifficultyNames[cardState->f2FC[idx]->difficulty];
 }
 
-int func_800D5AA8(void)
+int workingTitleSaveDifficulty(void)
 {
-    return D_800DDA48->f314->difficulty;
+    return cardState->f314->difficulty;
 }
 
 /* PERFRAME(timer): frames is a count of steps, 30 to the second, written as
    hours, minutes and seconds and held below 1000 hours. */
 char *formatSaveTime(u8 arg0)
 {
-    s32 t = D_800DDA48->f2FC[arg0]->frames;
+    s32 t = cardState->f2FC[arg0]->frames;
     s32 i;
 
     if (t > 30 * 60 * 60 * 1000 - 1) {
@@ -1840,7 +1840,7 @@ char *formatSaveTime(u8 arg0)
 
 char *saveMissionName(unsigned char arg)
 {
-    return (char *)saveMissionNames[D_800DDA48->f2FC[arg]->f113];
+    return (char *)saveMissionNames[cardState->f2FC[arg]->f113];
 }
 
 extern u8 missionUnits[];
@@ -1848,74 +1848,74 @@ extern const char *saveUnitNames[];
 
 char *saveUnitName(u8 a0)
 {
-    int i = D_800DDA48->f2FC[a0]->f113;
+    int i = cardState->f2FC[a0]->f113;
     return (char *)saveUnitNames[missionUnits[i]];
 }
 
-char *func_800D5C74(void)
+char *emptyTitleMenuText(void)
 {
     return "";
 }
 
 int occupiedAccountMask(void)
 {
-    return D_800DDA48->accountIndex->fields.occupied;
+    return cardState->accountIndex->fields.occupied;
 }
 
-int func_800D5CA0(void) {
+int workingTitleAccountSaveMask(void) {
     int p;
-    p = *(int *)&D_800DDA48;
+    p = *(int *)&cardState;
     p = *(int *)((char *)p + 0x2F8);
     return *(short *)((char *)p + 0x16);
 }
 
 char *saveControlName(int arg0)
 {
-    return (char *)saveControlNames[(u8)D_800DDA48->accounts[arg0][0x464]];
+    return (char *)saveControlNames[(u8)cardState->accounts[arg0][0x464]];
 }
 
 
-int func_800D5CF4(void)
+int workingTitleAccountAudioFlagsAddress(void)
 {
-    return (int)D_800DDA48->workingAccount + 0x45C;
+    return (int)cardState->workingAccount + 0x45C;
 }
 
 int func_800D5D0C(void)
 {
-    return ((int *)D_800DDA48)[0x2F8 / 4] + 0x45D;
+    return ((int *)cardState)[0x2F8 / 4] + 0x45D;
 }
 
 int func_800D5D24(void)
 {
-    return (int)D_800DDA48->workingAccount + 0x45E;
+    return (int)cardState->workingAccount + 0x45E;
 }
 
 
 char *func_800D5D3C(void)
 {
-    return D_800DDA48->workingAccount + 0x460;
+    return cardState->workingAccount + 0x460;
 }
 
 void func_800D5D54(char arg0)
 {
-    int p = *(int *)&D_800DDA48;
+    int p = *(int *)&cardState;
     *(char *)(*(int *)(p + 0x314) + 0x112) = arg0;
 }
 
 void func_800D5D6C(char arg0)
 {
-    D_800DDA48->workingAccount[0x45C] = arg0;
+    cardState->workingAccount[0x45C] = arg0;
 }
 
 
 void func_800D5D84(char value)
 {
-    D_800DDA48->workingAccount[0x45D] = value;
+    cardState->workingAccount[0x45D] = value;
 }
 
 void func_800D5D9C(int arg)
 {
-    *(char *)((*(int *)((char *)D_800DDA48 + 0x2F8)) + 0x45E) = (char)arg;
+    *(char *)((*(int *)((char *)cardState + 0x2F8)) + 0x45E) = (char)arg;
 }
 
 s32 func_800D5DB4(void)
@@ -1923,9 +1923,9 @@ s32 func_800D5DB4(void)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (((D_800DDA48->accountIndex->fields.occupied >> i) & 1) != 0
-            && strcmp(D_800DDA48->accounts[i] + 8, gameDisplayState->playerName) == 0
-            && *(s32 *)(D_800DDA48->accounts[i] + 4) == gameDisplayState->f95C.saveId) {
+        if (((cardState->accountIndex->fields.occupied >> i) & 1) != 0
+            && strcmp(cardState->accounts[i] + 8, gameDisplayState->playerName) == 0
+            && *(s32 *)(cardState->accounts[i] + 4) == gameDisplayState->f95C.saveId) {
             return i;
         }
     }
@@ -1949,8 +1949,8 @@ s32 func_800D5EC4(s32 arg0)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    fd = open(D_800DDA48->f2B4[arg0], 0x20200);
-    D_800DDA48->f3C = fd;
+    fd = open(cardState->f2B4[arg0], 0x20200);
+    cardState->f3C = fd;
     if (fd == -1) {
         close(-1);
         resetCardPorts();

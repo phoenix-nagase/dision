@@ -47,6 +47,7 @@ extern VmProgram *selectedPrograms;
 extern u8 *selectedVabHeader;
 extern u8 *selectedTones;
 extern s8 voiceLimit;
+extern unsigned int voiceExclusionMask;
 int _SsVmVSetUp(short, short);
 
 /* The boot voice manager advances by 54 bytes in both setup and flush. */

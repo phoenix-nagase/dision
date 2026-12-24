@@ -3,7 +3,6 @@
 #include "midi_track.h"
 
 extern int SpuSetNoiseClock(int);
-extern unsigned int D_801946B8;
 
 void vmNoiseOn(u8 ch)
 {
@@ -64,7 +63,7 @@ void vmNoiseOn(u8 ch)
     }
     soundVoices[ch].f4 = 10;
     for (i = 0; i < voiceLimit; i++) {
-        if (!(D_801946B8 & (1 << i)))
+        if (!(voiceExclusionMask & (1 << i)))
             soundVoices[i].f1D &= 1;
     }
     soundVoices[ch].f1D = 2;

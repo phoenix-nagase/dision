@@ -22,29 +22,35 @@ extern void drainCardEvents(void);
 extern void drainCardClearEvents(void);
 extern s32 pollCardClearEvent(s32, s32);
 
-/* The card state with the per-slot bytes that the shared layout keeps as single fields or padding. */
+/* The card state with the per-port bytes that the shared layout keeps as single fields or padding. */
 typedef struct {
     char pad0[0x318];
-    s32 timer;
+    s32 infoPollCountdown;
     char pad31C[0x30];
-    u8 step[2];
-    u8 event[2];
+    u8 pollStep[2];
+    u8 pollEventResult[2];
     u8 tries[2];
 } Unk800D5F6C;
 
-#define CARD ((Unk800D5F6C *)D_800DDA48)
-#define CARD_STEP(n) (CARD->step[n])
-#define CARD_EVENT(n) (CARD->event[n])
+#if defined(__clang__) && defined(__mips__)
+_Static_assert(__builtin_offsetof(Unk800D5F6C, infoPollCountdown) == 0x318, "card countdown");
+_Static_assert(__builtin_offsetof(Unk800D5F6C, pollStep[1]) == 0x34D, "card port 1 step");
+_Static_assert(__builtin_offsetof(Unk800D5F6C, pollEventResult[1]) == 0x34F, "card port 1 event");
+#endif
+
+#define CARD ((Unk800D5F6C *)cardState)
+#define CARD_STEP(n) (CARD->pollStep[n])
+#define CARD_EVENT(n) (CARD->pollEventResult[n])
 #define CARD_TRIES(n) (CARD->tries[n])
-#define CARD_TIMER (CARD->timer)
+#define CARD_TIMER (CARD->infoPollCountdown)
 
 void updateCardPortPolling(void)
 {
-    s32 n = D_800DDA48->f354;
+    s32 n = cardState->pollingPort;
 
     switch (CARD_STEP(n)) {
     case 0:
-        D_800DDA48->f354 = 1 - D_800DDA48->f354;
+        cardState->pollingPort = 1 - cardState->pollingPort;
         break;
     case 1:
         drainCardEvents();
@@ -61,16 +67,16 @@ void updateCardPortPolling(void)
         }
         break;
     case 3:
-        D_800DDA48->f2C[n] = CARD_EVENT(n);
-        switch (D_800DDA48->f2C[n]) {
+        cardState->f2C[n] = CARD_EVENT(n);
+        switch (cardState->f2C[n]) {
         case 0:
-            if (D_800DDA48->f348[n] == 1) {
-                if (D_800DDA48->f28 != 0) {
+            if (cardState->f348[n] == 1) {
+                if (cardState->pollingEnabled != 0) {
                     CARD_STEP(n) = 1;
                 } else {
                     CARD_STEP(n) = 0;
                 }
-                D_800DDA48->f354 = 1 - D_800DDA48->f354;
+                cardState->pollingPort = 1 - cardState->pollingPort;
             } else {
                 drainCardClearEvents();
                 _card_clear(n << 4);
@@ -79,45 +85,45 @@ void updateCardPortPolling(void)
             break;
         case 2:
             if (CARD_TRIES(n) > 0x10) {
-                D_800DDA48->f348[n] = 1;
+                cardState->f348[n] = 1;
             } else {
-                D_800DDA48->f348[n] = 0;
+                cardState->f348[n] = 0;
                 CARD_TRIES(n)++;
             }
-            if (D_800DDA48->f28 != 0) {
+            if (cardState->pollingEnabled != 0) {
                 CARD_STEP(n) = 1;
             } else {
                 CARD_STEP(n) = 0;
             }
-            D_800DDA48->f354 = 1 - D_800DDA48->f354;
-            D_800DDA48->f34A[n] = 0;
+            cardState->pollingPort = 1 - cardState->pollingPort;
+            cardState->f34A[n] = 0;
             break;
         case 3:
-            D_800DDA48->f2C[n] = 0;
+            cardState->f2C[n] = 0;
             drainCardClearEvents();
             _card_clear(n << 4);
             CARD_STEP(n) = 4;
-            D_800DDA48->f348[n] = 0;
+            cardState->f348[n] = 0;
             CARD_TRIES(n) = 0;
             break;
         case 1:
             if (CARD_TRIES(n) > 0x10) {
-                D_800DDA48->f348[n] = 1;
+                cardState->f348[n] = 1;
             } else {
-                D_800DDA48->f348[n] = 0;
+                cardState->f348[n] = 0;
                 CARD_TRIES(n)++;
             }
-            if (D_800DDA48->f28 == 1) {
+            if (cardState->pollingEnabled == 1) {
                 CARD_STEP(n) = 1;
             } else {
                 CARD_STEP(n) = 0;
             }
-            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            cardState->pollingPort = 1 - cardState->pollingPort;
             break;
         default:
-            D_800DDA48->f348[n] = 1;
+            cardState->f348[n] = 1;
             CARD_STEP(n) = 1;
-            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            cardState->pollingPort = 1 - cardState->pollingPort;
             break;
         }
         break;
@@ -127,7 +133,7 @@ void updateCardPortPolling(void)
         } while (CARD_EVENT(n) == 0xFF);
         break;
     case 5:
-        D_800DDA48->f2C[n] = CARD_EVENT(n);
+        cardState->f2C[n] = CARD_EVENT(n);
         drainCardEvents();
         _card_load(n << 4);
         CARD_STEP(n) = 6;
@@ -136,38 +142,38 @@ void updateCardPortPolling(void)
         CARD_EVENT(n) = pollCardEvent(n, 7);
         break;
     case 7:
-        D_800DDA48->f30[n] = CARD_EVENT(n);
-        D_800DDA48->f348[n] = 1;
-        switch (D_800DDA48->f30[n]) {
+        cardState->f30[n] = CARD_EVENT(n);
+        cardState->f348[n] = 1;
+        switch (cardState->f30[n]) {
         case 0:
             CARD_STEP(n) = 8;
             break;
         case 1:
         case 2:
             if (CARD_TRIES(n) > 0x10) {
-                D_800DDA48->f348[n] = 1;
+                cardState->f348[n] = 1;
             } else {
-                D_800DDA48->f348[n] = 0;
+                cardState->f348[n] = 0;
                 CARD_TRIES(n)++;
             }
             CARD_STEP(n) = 1;
             break;
         case 3:
-            D_800DDA48->f348[n] = 1;
+            cardState->f348[n] = 1;
             CARD_STEP(n) = 1;
-            D_800DDA48->f354 = 1 - D_800DDA48->f354;
+            cardState->pollingPort = 1 - cardState->pollingPort;
             break;
         }
         break;
     case 8:
-        D_800DDA48->f3C = open(D_800DDA48->f2B4[n], 0x8001);
-        if (D_800DDA48->f3C != -1) {
-            D_800DDA48->f34A[n] = 1;
+        cardState->f3C = open(cardState->f2B4[n], 0x8001);
+        if (cardState->f3C != -1) {
+            cardState->f34A[n] = 1;
         }
-        close(D_800DDA48->f3C);
+        close(cardState->f3C);
         CARD_STEP(n) = 1;
-        D_800DDA48->f348[n] = 1;
-        D_800DDA48->f354 = 1 - D_800DDA48->f354;
+        cardState->f348[n] = 1;
+        cardState->pollingPort = 1 - cardState->pollingPort;
         break;
     }
 }
@@ -182,18 +188,18 @@ s32 scanCardDirectory(s32 arg0)
         return -1;
     }
     n = 0;
-    D_800DDA48->f54[arg0] = 15;
+    cardState->f54[arg0] = 15;
     sprintf(name, "bu%1d0:*.*", arg0);
     if (firstfile(name, &ent) != 0) {
         do {
-            strcpy(D_800DDA48->f5C[arg0][n], ent.name);
-            D_800DDA48->f54[arg0] -= (ent.size + 0x1FFF) / 0x2000;
+            strcpy(cardState->f5C[arg0][n], ent.name);
+            cardState->f54[arg0] -= (ent.size + 0x1FFF) / 0x2000;
             n++;
         } while (nextfile(&ent) != 0);
     }
-    D_800DDA48->f58[arg0] = n;
+    cardState->f58[arg0] = n;
     resetCardPorts();
-    return D_800DDA48->f54[arg0];
+    return cardState->f54[arg0];
 }
 
 s32 stepCardIndexRead(s32 arg0, s32 arg1)
@@ -207,53 +213,53 @@ s32 stepCardIndexRead(s32 arg0, s32 arg1)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (D_800DDA48->f35A == 0) {
-        D_800DDA48->f35A = 1;
-        D_800DDA48->f358 = 0;
+    if (cardState->f35A == 0) {
+        cardState->f35A = 1;
+        cardState->f358 = 0;
     }
-    if (D_800DDA48->f336 == 0) {
-        fd = open(D_800DDA48->f2B4[arg0], 0x8001);
-        D_800DDA48->f3C = fd;
+    if (cardState->f336 == 0) {
+        fd = open(cardState->f2B4[arg0], 0x8001);
+        cardState->f3C = fd;
         if (fd == -1) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
             resetCardPorts();
-            D_800DDA48->f35A = 0;
+            cardState->f35A = 0;
             return -1;
         }
         func_800AF3E8(fd, 0x280, 0);
-        read(D_800DDA48->f3C, D_800DDA48->accountIndex, sizeof(McAccountIndex));
-        D_800DDA48->f336 = 1;
+        read(cardState->f3C, cardState->accountIndex, sizeof(McAccountIndex));
+        cardState->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    close(D_800DDA48->f3C);
-    D_800DDA48->f336 = 0;
+    close(cardState->f3C);
+    cardState->f336 = 0;
     sum = 0x41434533;
-    p = D_800DDA48->accountIndex->words;
+    p = cardState->accountIndex->words;
     p++;
     for (i = 0x1E; i >= 0; i--) {
         sum ^= *p++;
     }
-    if (D_800DDA48->accountIndex->fields.checksum != sum || D_800DDA48->accountIndex->fields.tag != 0x990426) {
+    if (cardState->accountIndex->fields.checksum != sum || cardState->accountIndex->fields.tag != 0x990426) {
         resetCardPorts();
-        D_800DDA48->f35A = 0;
+        cardState->f35A = 0;
         return 2;
     }
     if (r != 0) {
-        if (D_800DDA48->f358 < 3) {
-            D_800DDA48->f358++;
+        if (cardState->f358 < 3) {
+            cardState->f358++;
             return 0;
         }
-        D_800DDA48->f35A = 0;
+        cardState->f35A = 0;
         resetCardPorts();
         return -1;
     }
-    D_800DDA48->f35A = 0;
+    cardState->f35A = 0;
     if (arg1 == 1) {
         resetCardPorts();
     }
@@ -271,65 +277,65 @@ s32 stepCardAccountReads(s32 arg0, s32 arg1)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if ((D_800DDA48->accountIndex->fields.occupied >> D_800DDA48->f50) & 1) {
+    if ((cardState->accountIndex->fields.occupied >> cardState->f50) & 1) {
         if (requestCardPollingStop() == 0) {
             return 0;
         }
-        if (D_800DDA48->f35A == 0) {
-            D_800DDA48->f35A = 1;
-            D_800DDA48->f358 = 0;
+        if (cardState->f35A == 0) {
+            cardState->f35A = 1;
+            cardState->f358 = 0;
         }
-        if (D_800DDA48->f336 == 0) {
-            fd = open(D_800DDA48->f2B4[arg0], 0x8001);
-            D_800DDA48->f3C = fd;
+        if (cardState->f336 == 0) {
+            fd = open(cardState->f2B4[arg0], 0x8001);
+            cardState->f3C = fd;
             if (fd == -1) {
-                if (D_800DDA48->f358 < 3) {
-                    D_800DDA48->f358++;
+                if (cardState->f358 < 3) {
+                    cardState->f358++;
                     return 0;
                 }
                 resetCardPorts();
-                D_800DDA48->f35A = 0;
-                D_800DDA48->f50 = 0;
+                cardState->f35A = 0;
+                cardState->f50 = 0;
                 return -1;
             }
-            func_800AF3E8(fd, D_800DDA48->f50 * 0x480 + 0x300, 0);
-            read(D_800DDA48->f3C, D_800DDA48->accounts[D_800DDA48->f50], 0x480);
-            D_800DDA48->f336 = 1;
+            func_800AF3E8(fd, cardState->f50 * 0x480 + 0x300, 0);
+            read(cardState->f3C, cardState->accounts[cardState->f50], 0x480);
+            cardState->f336 = 1;
         }
         r = pollCardEvent(arg0, 0);
         if (r == -1) {
             return 0;
         }
-        close(D_800DDA48->f3C);
-        D_800DDA48->f336 = 0;
+        close(cardState->f3C);
+        cardState->f336 = 0;
         if (r != 0) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
             resetCardPorts();
-            D_800DDA48->f35A = 0;
-            D_800DDA48->f50 = 0;
+            cardState->f35A = 0;
+            cardState->f50 = 0;
             return -1;
         }
         sum = 0x41434533;
-        p = (s32 *)D_800DDA48->accounts[D_800DDA48->f50];
+        p = (s32 *)cardState->accounts[cardState->f50];
         p++;
         for (i = 0x11E; i >= 0; i--) {
             sum ^= *p++;
         }
-        if (*(s32 *)D_800DDA48->accounts[D_800DDA48->f50] != sum) {
+        if (*(s32 *)cardState->accounts[cardState->f50] != sum) {
             resetCardPorts();
-            D_800DDA48->f35A = 0;
-            D_800DDA48->f50 = 0;
+            cardState->f35A = 0;
+            cardState->f50 = 0;
             return 2;
         }
     }
-    if (D_800DDA48->f50 < 2) {
-        D_800DDA48->f50++;
+    if (cardState->f50 < 2) {
+        cardState->f50++;
         return 0;
     }
-    D_800DDA48->f50 = 0;
+    cardState->f50 = 0;
     if (arg1 == 1) {
         resetCardPorts();
     }
@@ -347,69 +353,69 @@ s32 stepCardSaveReads(s32 arg0, s32 arg1, s32 arg2)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (((s16)((Unk800DDA48_Slot *)D_800DDA48->accounts[arg1])->f16 >> D_800DDA48->f50) & 1) {
+    if (((s16)((Unk800DDA48_Slot *)cardState->accounts[arg1])->f16 >> cardState->f50) & 1) {
         if (requestCardPollingStop() == 0) {
             return 0;
         }
-        if (D_800DDA48->f35A == 0) {
-            D_800DDA48->f35A = 1;
-            D_800DDA48->f358 = 0;
+        if (cardState->f35A == 0) {
+            cardState->f35A = 1;
+            cardState->f358 = 0;
         }
-        if (D_800DDA48->f336 == 0) {
-            fd = open(D_800DDA48->f2B4[arg0], 0x8001);
-            D_800DDA48->f3C = fd;
+        if (cardState->f336 == 0) {
+            fd = open(cardState->f2B4[arg0], 0x8001);
+            cardState->f3C = fd;
             if (fd == -1) {
-                if (D_800DDA48->f358 < 3) {
-                    D_800DDA48->f358++;
+                if (cardState->f358 < 3) {
+                    cardState->f358++;
                     return 0;
                 }
-                D_800DDA48->f35A = 0;
+                cardState->f35A = 0;
                 resetCardPorts();
-                D_800DDA48->f50 = 0;
+                cardState->f50 = 0;
                 return -1;
             }
-            func_800AF3E8(fd, D_800DDA48->f50 * 0x180 + 0x1080 + arg1 * 0x900, 0);
-            read(D_800DDA48->f3C, D_800DDA48->f2FC[D_800DDA48->f50], 0x180);
-            D_800DDA48->f336 = 1;
+            func_800AF3E8(fd, cardState->f50 * 0x180 + 0x1080 + arg1 * 0x900, 0);
+            read(cardState->f3C, cardState->f2FC[cardState->f50], 0x180);
+            cardState->f336 = 1;
         }
         r = pollCardEvent(arg0, 0);
         if (r == -1) {
             return 0;
         }
-        close(D_800DDA48->f3C);
-        D_800DDA48->f336 = 0;
+        close(cardState->f3C);
+        cardState->f336 = 0;
         if (r != 0) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
-            D_800DDA48->f35A = 0;
+            cardState->f35A = 0;
             resetCardPorts();
-            D_800DDA48->f50 = 0;
+            cardState->f50 = 0;
             return -1;
         }
         sum = 0x41434533;
-        p = (s32 *)D_800DDA48->f2FC[D_800DDA48->f50];
+        p = (s32 *)cardState->f2FC[cardState->f50];
         p++;
         for (i = 0x5E; i >= 0; i--) {
             sum ^= *p++;
         }
-        if (*(s32 *)D_800DDA48->f2FC[D_800DDA48->f50] != sum) {
+        if (*(s32 *)cardState->f2FC[cardState->f50] != sum) {
             resetCardPorts();
-            D_800DDA48->f35A = 0;
-            D_800DDA48->f50 = 0;
+            cardState->f35A = 0;
+            cardState->f50 = 0;
             return 2;
         }
     }
-    if (D_800DDA48->f50 < 6) {
-        D_800DDA48->f50++;
+    if (cardState->f50 < 6) {
+        cardState->f50++;
         return 0;
     }
     if (arg2 == 1) {
         resetCardPorts();
     }
-    D_800DDA48->f35A = 0;
-    D_800DDA48->f50 = 0;
+    cardState->f35A = 0;
+    cardState->f50 = 0;
     return 1;
 }
 
@@ -421,37 +427,37 @@ s32 stepCardHeaderWrite(s32 arg0, s32 arg1)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (D_800DDA48->f35A == 0) {
-        D_800DDA48->f35A = 1;
-        D_800DDA48->f358 = 0;
+    if (cardState->f35A == 0) {
+        cardState->f35A = 1;
+        cardState->f358 = 0;
     }
-    if (D_800DDA48->f336 == 0) {
-        fd = open(D_800DDA48->f2B4[arg0], 0x8002);
-        D_800DDA48->f3C = fd;
+    if (cardState->f336 == 0) {
+        fd = open(cardState->f2B4[arg0], 0x8002);
+        cardState->f3C = fd;
         if (fd == -1) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
             resetCardPorts();
-            D_800DDA48->f35A = 0;
+            cardState->f35A = 0;
             return -1;
         }
         write(fd, cardHeader, 0x280);
-        D_800DDA48->f336 = 1;
+        cardState->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    close(D_800DDA48->f3C);
-    D_800DDA48->f336 = 0;
+    close(cardState->f3C);
+    cardState->f336 = 0;
     if (r != 0) {
-        if (D_800DDA48->f358 < 3) {
-            D_800DDA48->f358++;
+        if (cardState->f358 < 3) {
+            cardState->f358++;
             return 0;
         }
-        D_800DDA48->f35A = 0;
+        cardState->f35A = 0;
         resetCardPorts();
         return -1;
     }
@@ -474,52 +480,52 @@ s32 stepCardIndexWrite(s32 arg0, s32 arg1, s32 arg2)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (D_800DDA48->f35A == 0) {
-        D_800DDA48->f35A = 1;
-        D_800DDA48->f358 = 0;
+    if (cardState->f35A == 0) {
+        cardState->f35A = 1;
+        cardState->f358 = 0;
     }
-    if (D_800DDA48->f336 == 0) {
+    if (cardState->f336 == 0) {
         if (arg1 >= 0) {
-            D_800DDA48->accountIndex->fields.occupied |= 1 << arg1;
-            D_800DDA48->accountIndex->fields.writeCount++;
+            cardState->accountIndex->fields.occupied |= 1 << arg1;
+            cardState->accountIndex->fields.writeCount++;
         } else {
-            D_800DDA48->accountIndex->fields.occupied = 0;
-            D_800DDA48->accountIndex->fields.writeCount = 0;
+            cardState->accountIndex->fields.occupied = 0;
+            cardState->accountIndex->fields.writeCount = 0;
         }
         sum = 0x41434533;
-        p = D_800DDA48->accountIndex->words;
+        p = cardState->accountIndex->words;
         p++;
         for (i = 0x1E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(D_800DDA48->f2B4[arg0], (D_800DDA48->accountIndex->fields.checksum = sum, 0x8002));
-        D_800DDA48->f3C = fd;
+        fd = open(cardState->f2B4[arg0], (cardState->accountIndex->fields.checksum = sum, 0x8002));
+        cardState->f3C = fd;
         if (fd == -1) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
             resetCardPorts();
-            D_800DDA48->f35A = 0;
+            cardState->f35A = 0;
             return -1;
         }
         func_800AF3E8(fd, 0x280, 0);
-        write(D_800DDA48->f3C, D_800DDA48->accountIndex, sizeof(McAccountIndex));
-        D_800DDA48->f336 = 1;
+        write(cardState->f3C, cardState->accountIndex, sizeof(McAccountIndex));
+        cardState->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    close(D_800DDA48->f3C);
-    D_800DDA48->f336 = 0;
+    close(cardState->f3C);
+    cardState->f336 = 0;
     if (r != 0) {
-        if (D_800DDA48->f358 < 3) {
-            D_800DDA48->f358++;
+        if (cardState->f358 < 3) {
+            cardState->f358++;
             return 0;
         }
         resetCardPorts();
-        D_800DDA48->f35A = 0;
+        cardState->f35A = 0;
         return -1;
     }
     if (arg2 == 1) {
@@ -539,52 +545,52 @@ s32 stepCardAccountWrite(s32 arg0, s32 arg1, u32 arg2, s32 arg3)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (D_800DDA48->f35A == 0) {
-        D_800DDA48->f35A = 1;
-        D_800DDA48->f358 = 0;
+    if (cardState->f35A == 0) {
+        cardState->f35A = 1;
+        cardState->f358 = 0;
     }
     if (arg2 < 6) {
-        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f14 = arg2;
-        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 = ((Unk800DDA48_Slot *)D_800DDA48->accounts[arg1])->f16;
-        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 |= 1 << arg2;
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->f14 = arg2;
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->f16 = ((Unk800DDA48_Slot *)cardState->accounts[arg1])->f16;
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->f16 |= 1 << arg2;
     } else if (arg2 == 6) {
-        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f14 = 0;
-        ((Unk800DDA48_Slot *)D_800DDA48->workingAccount)->f16 = 0;
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->f14 = 0;
+        ((Unk800DDA48_Slot *)cardState->workingAccount)->f16 = 0;
     }
-    if (D_800DDA48->f336 == 0) {
+    if (cardState->f336 == 0) {
         sum = 0x41434533;
-        p = (s32 *)D_800DDA48->workingAccount;
+        p = (s32 *)cardState->workingAccount;
         p++;
         for (i = 0x11E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->workingAccount = sum, 0x8002));
-        D_800DDA48->f3C = fd;
+        fd = open(cardState->f2B4[arg0], (*(s32 *)cardState->workingAccount = sum, 0x8002));
+        cardState->f3C = fd;
         if (fd == -1) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
             resetCardPorts();
-            D_800DDA48->f35A = 0;
+            cardState->f35A = 0;
             return -1;
         }
         func_800AF3E8(fd, arg1 * 0x480 + 0x300, 0);
-        write(D_800DDA48->f3C, D_800DDA48->workingAccount, 0x480);
-        D_800DDA48->f336 = 1;
+        write(cardState->f3C, cardState->workingAccount, 0x480);
+        cardState->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    close(D_800DDA48->f3C);
-    D_800DDA48->f336 = 0;
+    close(cardState->f3C);
+    cardState->f336 = 0;
     if (r != 0) {
-        if (D_800DDA48->f358 < 3) {
-            D_800DDA48->f358++;
+        if (cardState->f358 < 3) {
+            cardState->f358++;
             return 0;
         }
-        D_800DDA48->f35A = 0;
+        cardState->f35A = 0;
         resetCardPorts();
         return -1;
     }
@@ -605,45 +611,45 @@ s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     if (requestCardPollingStop() == 0) {
         return 0;
     }
-    if (D_800DDA48->f35A == 0) {
-        D_800DDA48->f35A = 1;
-        D_800DDA48->f358 = 0;
+    if (cardState->f35A == 0) {
+        cardState->f35A = 1;
+        cardState->f358 = 0;
     }
-    if (D_800DDA48->f336 == 0) {
+    if (cardState->f336 == 0) {
         sum = 0x41434533;
-        p = (s32 *)D_800DDA48->f314;
+        p = (s32 *)cardState->f314;
         p++;
         for (i = 0x5E; i >= 0; i--) {
             sum ^= *p++;
         }
-        fd = open(D_800DDA48->f2B4[arg0], (*(s32 *)D_800DDA48->f314 = sum, 0x8002));
-        D_800DDA48->f3C = fd;
+        fd = open(cardState->f2B4[arg0], (*(s32 *)cardState->f314 = sum, 0x8002));
+        cardState->f3C = fd;
         if (fd == -1) {
-            if (D_800DDA48->f358 < 3) {
-                D_800DDA48->f358++;
+            if (cardState->f358 < 3) {
+                cardState->f358++;
                 return 0;
             }
             resetCardPorts();
-            D_800DDA48->f35A = 0;
+            cardState->f35A = 0;
             return -1;
         }
         func_800AF3E8(fd, arg2 * 0x180 + 0x1080 + arg1 * 0x900, 0);
-        write(D_800DDA48->f3C, D_800DDA48->f314, 0x180);
-        D_800DDA48->f336 = 1;
+        write(cardState->f3C, cardState->f314, 0x180);
+        cardState->f336 = 1;
     }
     r = pollCardEvent(arg0, 0);
     if (r == -1) {
         return 0;
     }
-    close(D_800DDA48->f3C);
-    D_800DDA48->f336 = 0;
+    close(cardState->f3C);
+    cardState->f336 = 0;
     if (r != 0) {
-        if (D_800DDA48->f358 < 3) {
-            D_800DDA48->f358++;
+        if (cardState->f358 < 3) {
+            cardState->f358++;
             return 0;
         }
         resetCardPorts();
-        D_800DDA48->f35A = 0;
+        cardState->f35A = 0;
         return -1;
     }
     if (arg3 == 1) {
@@ -653,7 +659,7 @@ s32 stepCardSaveWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 
 void setWorkingAccountName(char *arg) {
-    strcpy(D_800DDA48->workingAccount + 8, arg);
+    strcpy(cardState->workingAccount + 8, arg);
 }
 
 void beginMenuExit(void)
@@ -2111,7 +2117,7 @@ void func_800DBD20(s16 x, s16 y, s32 arg2)
     setMenuTextRevealTick(getMenuTransitionTick(0xF));
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextOrigin(x, y);
-    func_800D8AA0(func_800D5970(arg2));
+    func_800D8AA0(getAccountDisplayName(arg2));
     if (D_800DD9DC->f54 & 4) {
         q.semi = 0;
         q.r = 0x28;
@@ -2212,7 +2218,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             setMenuTextOrigin(0x6A, 0x96);
             if (mask & 1) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(func_800D5970(1));
+                func_800D8AA0(getAccountDisplayName(1));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
@@ -2220,7 +2226,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             setMenuTextOrigin(0x6A, 0xCC);
             if ((mask >> 1) & 1) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(func_800D5970(2));
+                func_800D8AA0(getAccountDisplayName(2));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
@@ -2228,7 +2234,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             setMenuTextOrigin(0x6A, 0x101);
             if ((mask >> 2) & 1) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(func_800D5970(3));
+                func_800D8AA0(getAccountDisplayName(3));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
@@ -2248,7 +2254,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             if (arg0) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(2, 0);
-                func_800D8AA0(func_800D5970(1));
+                func_800D8AA0(getAccountDisplayName(1));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(2, 1);
@@ -2262,7 +2268,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             arg0 = (mask >> 1) & 1;
             if (arg0) {
                 setMenuTextColor(0x80, 0x80, 0x80);
-                func_800D8AA0(func_800D5970(2));
+                func_800D8AA0(getAccountDisplayName(2));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 func_800D8AA0("empty");
@@ -2276,7 +2282,7 @@ void drawAccountList(s32 arg0, s32 arg1)
             if (arg0) {
                 setMenuTextColor(0x80, 0x80, 0x80);
                 setMenuScriptCondition(4, 0);
-                func_800D8AA0(func_800D5970(3));
+                func_800D8AA0(getAccountDisplayName(3));
             } else {
                 setMenuTextColor(0x40, 0x40, 0x40);
                 setMenuScriptCondition(4, 1);

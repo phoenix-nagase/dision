@@ -17,11 +17,11 @@ int func_800FD408(int mask)
     p = menuGraphics;
     val = *(int *)((char *)p + 0x114);
     if (val == 0x4000) {
-        func_800FCE40();
+        beginPictureMovie();
         return 0;
     }
     if (val == 0x10000) {
-        func_800FCF80();
+        finishPictureMovie();
         return 1;
     }
     if (func_800FD028(mask)) {

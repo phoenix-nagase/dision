@@ -1319,7 +1319,7 @@ void resetEffectPools(void);
 void func_80073928(s32);
 void setInitialFlightCamera(s32);
 void setZeroGravityTransitionControl(void);
-void func_80072780(Unk80071770 *);
+void resetPlayerFlightAtPose(Unk80071770 *);
 void func_8004DC38(void);
 s32 func_8004E80C(void);
 void resetHudWarningColors(void);
@@ -1498,7 +1498,7 @@ void func_8005B654(void)
         savedPoseUses++;
     }
     if (!(flags & 0x6000))
-        func_80072780(&pose);
+        resetPlayerFlightAtPose(&pose);
     func_8004DC38();
     func_8004E80C();
     resetHudWarningColors();

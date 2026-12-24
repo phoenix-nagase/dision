@@ -517,7 +517,7 @@ typedef struct {
     Unk8005DEFC f3DC;
 } Unk8005E178;
 
-/* Allocated by func_8006CCE0. The filter stores the first three
+/* Allocated by allocatePlayerFlightState. The filter stores the first three
  * controls in a different order from the state and output. */
 typedef struct {
     s16 x, y, z, throttle;

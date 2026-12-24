@@ -2954,7 +2954,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
     extern void func_8008B310(struct Unk8008B310 *, s32);
     extern void func_8008D9F4(void);
     extern void func_800854B8(struct Unk800854B8 *);
-    extern void func_8008700C(struct Unk8008700C *);
+    extern void drawActiveParticles(struct Unk8008700C *);
     extern void func_8008B048(u32 *);
     Scratch *sp = (Scratch *)0x1F800000;
     StageScene *g = stageScene;
@@ -2996,7 +2996,7 @@ u_long *func_80085204(u_long *arg0, u_long *arg1)
         }
     }
     func_800854B8((struct Unk800854B8 *)&D_800BCF90->f600);
-    func_8008700C((struct Unk8008700C *)D_800BCF90->particleMasks);
+    drawActiveParticles((struct Unk8008700C *)D_800BCF90->particleMasks);
     func_8008B048((u32 *)&D_800BCF90->f33C0);
     func_8009044C((struct Unk8009044C *)&D_800BCF90->f3948);
     func_80092850((u16 *)&D_800BCF90->f3964);
@@ -3492,7 +3492,7 @@ void func_800860A4(Unk80085C8C *a0, SVECTOR *a1, s32 *a2)
     a0->f4 = prim + 1;
 }
 
-/* One of the 32 records of a pool of func_8008700C. */
+/* One of the 32 records of a pool of drawActiveParticles. */
 typedef struct {
     s16 f0;
     s16 f2;
@@ -3981,7 +3981,7 @@ typedef struct Unk8008700C {
 void func_80086320(Unk8008700C_e *, void *, MATRIX *);
 void func_80086A0C(Unk8008700C_e *, void *, MATRIX *);
 
-void func_8008700C(Unk8008700C *a0)
+void drawActiveParticles(Unk8008700C *a0)
 {
     MATRIX *m = (MATRIX *)0x1F80001C;
     void *sp = (void *)0x1F800000;
@@ -4151,7 +4151,7 @@ void emitScreenRingExplosion(int x, int y, int z)
     }
 }
 
-void func_8008762C(s32 x, s32 y, s32 z)
+void emitSmallExplosionFragments(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     s32 r;
@@ -4190,7 +4190,7 @@ void func_8008762C(s32 x, s32 y, s32 z)
     }
 }
 
-void func_8008775C(int x, int y, int z)
+void emitStationaryExplosionFlash(int x, int y, int z)
 {
     Unk800BCF90_1098 *p;
     int r;
@@ -4210,14 +4210,14 @@ void func_8008775C(int x, int y, int z)
 }
 
 
-void func_800877FC(int a0, int a1, int a2)
+void emitRandomlyOrientedRingExplosion(int a0, int a1, int a2)
 {
     Unk800BCF90_33C0 *p;
     int r;
     int t;
 
-    func_8008775C(a0, a1, a2);
-    func_8008762C(a0, a1, a2);
+    emitStationaryExplosionFlash(a0, a1, a2);
+    emitSmallExplosionFragments(a0, a1, a2);
     p = reserveEffectPoolSlot(&D_800BCF90->f33C0, 1, 6);
     if (p != 0) {
         r = rand();
@@ -4340,7 +4340,7 @@ void emitColumnExplosion(int a0, int a1, int a2)
     emitGroundRing(a0, a1, a2, 0x7080018);
 }
 
-void func_80087C7C(s32 x, s32 y, s32 z)
+void emitLargeExplosionFlashes(s32 x, s32 y, s32 z)
 {
     /* The 0x600 pool written through the 0x1098 slot layout. */
     Unk800BCF90_1098 *q;
@@ -4416,7 +4416,7 @@ void func_80087C7C(s32 x, s32 y, s32 z)
     }
 }
 
-void func_80087EE0(s32 x, s32 y, s32 z)
+void emitLargeExplosionFragments(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *q;
     s32 vy;
@@ -4473,7 +4473,7 @@ void func_80087EE0(s32 x, s32 y, s32 z)
     }
 }
 
-void func_8008812C(int a0, Unk800BCF90_36C4 *a1)
+void updateExplosionScreenFlash(int a0, Unk800BCF90_36C4 *a1)
 {
     int t;
 
@@ -4486,17 +4486,17 @@ void func_8008812C(int a0, Unk800BCF90_36C4 *a1)
     }
 }
 
-void func_800881BC(int a0, int a1, int a2)
+void startScreenFlashExplosion(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
 
-    func_80087C7C(a0, a1, a2);
-    func_80087EE0(a0, a1, a2);
+    emitLargeExplosionFlashes(a0, a1, a2);
+    emitLargeExplosionFragments(a0, a1, a2);
     emitGroundRing(a0, a1, a2, 0xBB8001E);
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
     if (p != 0) {
         *(s32 *)p = 0x18FFFF;
-        p->f10 = func_8008812C;
+        p->f10 = updateExplosionScreenFlash;
     }
 }
 
@@ -4627,7 +4627,7 @@ void startStagedGroundExplosion(s32 x, s32 y, s32 z)
     }
 }
 
-void func_80088748(int age, Unk800BCF90_36C4 *p)
+void updateTwoRowExplosion(int age, Unk800BCF90_36C4 *p)
 {
     int i, offset, x, y, z, r, py, px, pz, k;
     Unk800BCF90_1098 *q;
@@ -4671,16 +4671,16 @@ void func_80088748(int age, Unk800BCF90_36C4 *p)
             pz -= 0x5DC000;
         px += ((seed & 0xFFF) - 0x800) * 2048;
         if (seed & 2) {
-            func_8008775C(px, py, pz);
+            emitStationaryExplosionFlash(px, py, pz);
         } else if (age & 3) {
-            func_8008762C(px, py, pz);
+            emitSmallExplosionFragments(px, py, pz);
         } else {
             emitGroundExplosionFragments(px, py + 0x50000, pz);
         }
     }
 }
 
-void func_80088968(int a0, int a1, int a2)
+void startTwoRowExplosion(int a0, int a1, int a2)
 {
     int i;
     int rowY = a1 + 0xC8000;
@@ -4698,11 +4698,11 @@ void func_80088968(int a0, int a1, int a2)
         p->f4 = a0;
         p->f8 = a1;
         p->fC = a2;
-        p->f10 = func_80088748;
+        p->f10 = updateTwoRowExplosion;
     }
 }
 
-void func_80088A84(int age, Unk800BCF90_36C4 *slot)
+void emitFinalFlashAndSparkRow(int age, Unk800BCF90_36C4 *slot)
 {
     int i;
     int x, y, z;
@@ -4720,7 +4720,7 @@ void func_80088A84(int age, Unk800BCF90_36C4 *slot)
     }
 }
 
-void func_80088B48(s32 a0, s32 a1, s32 a2)
+void emitShortFlashColumn(s32 a0, s32 a1, s32 a2)
 {
     Unk800BCF90_1098 *p;
     int i;
@@ -4776,7 +4776,7 @@ void func_80088B48(s32 a0, s32 a1, s32 a2)
     }
 }
 
-void func_80088D60(s32 x, s32 y, s32 z)
+void emitShortColumnFragments(s32 x, s32 y, s32 z)
 {
     Unk800BCF90_1098 *e;
     s32 r;
@@ -4819,12 +4819,12 @@ void func_80088D60(s32 x, s32 y, s32 z)
     }
 }
 
-void func_80088EA8(int a0, int a1, int a2)
+void startShortColumnExplosion(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
 
-    func_80088B48(a0, a1, a2);
-    func_80088D60(a0, a1, a2);
+    emitShortFlashColumn(a0, a1, a2);
+    emitShortColumnFragments(a0, a1, a2);
     emitGroundRing(a0, a1, a2, 0x7080018);
 
     p = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
@@ -4833,7 +4833,7 @@ void func_80088EA8(int a0, int a1, int a2)
         p->f4 = a0 + 0x384000;
         p->f8 = a1 + 0x3E8000;
         p->fC = a2;
-        p->f10 = func_80088A84;
+        p->f10 = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->f0 & 2) {
@@ -4848,7 +4848,7 @@ void func_80088EA8(int a0, int a1, int a2)
     }
 }
 
-void func_80088FBC(int a0, int a1, int a2)
+void startGroundExplosionWithRowAtAge140(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
 
@@ -4862,7 +4862,7 @@ void func_80088FBC(int a0, int a1, int a2)
         p->f4 = a0 + 0xFFDA8000;
         p->f8 = a1 + 0x3E8000;
         p->fC = a2 + 0x190000;
-        p->f10 = func_80088A84;
+        p->f10 = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->f0 & 2) {
@@ -4878,7 +4878,7 @@ void func_80088FBC(int a0, int a1, int a2)
     }
 }
 
-void func_800890D8(int a0, int a1, int a2)
+void startGroundExplosionWithRowAtAge150(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
 
@@ -4892,7 +4892,7 @@ void func_800890D8(int a0, int a1, int a2)
         p->f4 = a0;
         p->f8 = a1 + 0x1EA000;
         p->fC = a2 + 0xFFDA8000;
-        p->f10 = func_80088A84;
+        p->f10 = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->f0 & 2) {
@@ -4908,7 +4908,7 @@ void func_800890D8(int a0, int a1, int a2)
     }
 }
 
-void func_800891EC(int a0, Unk800BCF90_36C4 *a1)
+void updateExplosionAlongZ(int a0, Unk800BCF90_36C4 *a1)
 {
     int v0;
     int r;
@@ -4925,7 +4925,7 @@ void func_800891EC(int a0, Unk800BCF90_36C4 *a1)
             t = r & 0xFF;
             if (a0 < 0x14 || (r & 1)) {
                 p = (t - 0x80) << 11;
-                func_8008762C(a1->f4 + p, a1->f8, a1->fC + ((r & 1) << 22));
+                emitSmallExplosionFragments(a1->f4 + p, a1->f8, a1->fC + ((r & 1) << 22));
             } else {
                 v0 = 0x52;
                 goto L; /* FAKE(goto): the three 0x52 tails share one store */
@@ -4951,7 +4951,7 @@ L:
     }
 }
 
-void func_800892FC(int a0, int a1, int a2)
+void startExplosionAlongZ(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
     emitGroundRingExplosion(a0, a1, a2);
@@ -4961,11 +4961,11 @@ void func_800892FC(int a0, int a1, int a2)
         p->f4 = a0;
         p->f8 = a1;
         p->fC = a2;
-        p->f10 = func_800891EC;
+        p->f10 = updateExplosionAlongZ;
     }
 }
 
-void func_80089378(int a0, Unk800BCF90_36C4 *a1)
+void updateExplosionAlongX(int a0, Unk800BCF90_36C4 *a1)
 {
     int r;
     int x;
@@ -4973,7 +4973,7 @@ void func_80089378(int a0, Unk800BCF90_36C4 *a1)
     if (a0 < 0x28 && (a0 & 3) == 0) {
         r = rand();
         if (a0 < 0x14 || (r & 1)) {
-            func_8008762C(a1->f4 + ((r & 1) << 22),
+            emitSmallExplosionFragments(a1->f4 + ((r & 1) << 22),
                           a1->f8,
                           a1->fC + (((r & 0xFF) - 0x80) << 11));
         }
@@ -4991,7 +4991,7 @@ void func_80089378(int a0, Unk800BCF90_36C4 *a1)
     }
 }
 
-void func_80089488(int a0, int a1, int a2)
+void startExplosionAlongX(int a0, int a1, int a2)
 {
     Unk800BCF90_36C4 *p;
     emitGroundRingExplosion(a0, a1, a2);
@@ -5001,7 +5001,7 @@ void func_80089488(int a0, int a1, int a2)
         p->f4 = a0;
         p->f8 = a1;
         p->fC = a2;
-        p->f10 = func_80089378;
+        p->f10 = updateExplosionAlongX;
     }
 }
 
@@ -5085,7 +5085,7 @@ void func_8008978C(int a0, int a1, int a2)
         p->f4 = a0 + 0xC8000;
         p->f8 = a1 + 0xB4000;
         p->fC = a2 - 0x190000;
-        p->f10 = func_80088A84;
+        p->f10 = emitFinalFlashAndSparkRow;
     }
     if (stageScene->f0 & 2) {
         q = (Unk800BCF90_36C4 *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
@@ -5112,7 +5112,7 @@ void func_80089880(int a, int b, int c)
         r->f4 = a + 0xFA000;
         r->f8 = b + 0x226000;
         r->fC = c + (s32)0xFFE70000;
-        r->f10 = func_80088A84;
+        r->f10 = emitFinalFlashAndSparkRow;
     }
 
     if (stageScene->f0 & 2) {
@@ -5131,7 +5131,7 @@ void func_80089974(int a0, int a1, int a2)
 {
     int *p;
 
-    func_800877FC(a0, a1, a2);
+    emitRandomlyOrientedRingExplosion(a0, a1, a2);
     if (stageScene->f0 & 2) {
         p = (int *)reserveEffectPoolSlot(&D_800BCF90->f36C4, 1, 5);
         if (p != 0) {
@@ -5197,12 +5197,12 @@ void func_80089B24(s32 a0, s32 a1, s32 a2)
 
 
 const Tbl80089BB4 coordinateEffects = {{
-    emitGroundRingExplosion, func_800877FC, emitColumnExplosion,
-    func_800881BC, func_80089974, func_80089A04,
+    emitGroundRingExplosion, emitRandomlyOrientedRingExplosion, emitColumnExplosion,
+    startScreenFlashExplosion, func_80089974, func_80089A04,
     func_80089A94, func_80089B24, startStagedGroundExplosion,
     func_8008978C, func_8008978C, func_80089880,
-    func_80088EA8, func_80088968, func_80088FBC,
-    func_800890D8, func_800892FC, func_80089488,
+    startShortColumnExplosion, startTwoRowExplosion, startGroundExplosionWithRowAtAge140,
+    startGroundExplosionWithRowAtAge150, startExplosionAlongZ, startExplosionAlongX,
     emitMovingFlashExplosion, emitGroundRingExplosion, emitScreenRingExplosion,
 }};
 

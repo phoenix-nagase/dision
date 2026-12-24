@@ -14,6 +14,6 @@ extern Unk800DD9D0 *D_800DD9D0;
 extern Unk800DD9DC *D_800DD9DC;
 extern char saveClock[12];
 extern CardHeader *cardHeader;
-extern Unk800DDA48 *D_800DDA48;
+extern Unk800DDA48 *cardState;
 
 #endif /* OVL1_VARIABLES_H */

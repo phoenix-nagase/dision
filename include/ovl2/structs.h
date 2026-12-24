@@ -140,7 +140,7 @@ typedef struct {
     char pad0[4];
     int events[8];
     char pad24[4];
-    int f28;
+    int pollingEnabled;
     s16 f2C[2];
     s16 f30[2];
     char pad34[0x3C - 0x34];
@@ -156,7 +156,7 @@ typedef struct {
     Ovl2McRec *workingAccount;
     McSaveRecord *f2FC[6];
     McSaveRecord *f314;
-    s32 f318;
+    s32 infoPollCountdown;
     char pad31C[4];
     s32 f320;
     char pad324[0x10];
@@ -167,11 +167,11 @@ typedef struct {
     char f338[14];
     char pad346[2];
     u8 f348[2], f34A[2];
-    u8 f34C[2];
-    u8 f34E[2];
+    u8 pollStep[2];
+    u8 pollEventResult[2];
     u8 f350[2];
     char pad352[0x354 - 0x352];
-    int f354;
+    int pollingPort;
     s16 f358;
     s16 f35A;
     s16 f35C;
@@ -179,9 +179,12 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk80112DF0, events[7]) == 0x20, "last card event polled");
-_Static_assert(__builtin_offsetof(Unk80112DF0, f28) == 0x28, "card state after events");
-_Static_assert(__builtin_offsetof(Unk80112DF0, f318) == 0x318, "card countdown");
+_Static_assert(__builtin_offsetof(Unk80112DF0, pollingEnabled) == 0x28, "card polling enabled");
+_Static_assert(__builtin_offsetof(Unk80112DF0, infoPollCountdown) == 0x318, "card countdown");
 _Static_assert(__builtin_offsetof(Unk80112DF0, f348) == 0x348, "card port flags");
+_Static_assert(__builtin_offsetof(Unk80112DF0, pollStep[1]) == 0x34D, "card port 1 step");
+_Static_assert(__builtin_offsetof(Unk80112DF0, pollEventResult[1]) == 0x34F, "card port 1 event");
+_Static_assert(__builtin_offsetof(Unk80112DF0, pollingPort) == 0x354, "card polling port");
 _Static_assert(sizeof(Unk80112DF0) == 0x360, "card allocation");
 #endif
 /* 0x18-byte record the command stream at Unk80112DB0.f14 steps over. */

@@ -313,6 +313,7 @@ D_801CEBE3 = 0x801CEBE3;
 D_801CEBEA = 0x801CEBEA;
 D_801CEBEC = 0x801CEBEC;
 D_801CEBF0 = 0x801CEBF0;
+voiceExclusionMask = 0x801946B8; // size:0x4
 bootVoiceDefaults = 0x801946C4;
 bootSpuDefaults = 0x801946D4;
 soundSemitones = 0x80194738;

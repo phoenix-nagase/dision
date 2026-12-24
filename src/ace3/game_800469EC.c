@@ -64,7 +64,7 @@ Unk800BCF20 *D_800BCF20;
 
 
 s32 updateObjectGroup(s32 arg0);
-void func_80072780(Unk80071770 *arg0);
+void resetPlayerFlightAtPose(Unk80071770 *arg0);
 s32 requestLocalGoalTurn(s32 arg0, VECTOR *arg1, s16 arg2, SVECTOR *arg3);
 s32 requestObjectLeveling(s32 arg0);
 void func_8004CA28(void);
@@ -96,10 +96,10 @@ s32 updateTaskBoundsFlags(s32);
 s32 updateDefaultPursuitTask(s32);
 s32 updateSlotPursuitTask(s32);
 s32 updateFixedTargetPursuitTask(s32);
-s32 func_80050DE8(s32);
+s32 updateScriptedSteeringTask(s32);
 s32 updateScriptedPathTask(s32);
-s32 func_80051304(s32);
-s32 func_800513D8(s32);
+s32 selectProfileAndStageAction(s32);
+s32 finishTaskOnActionEnd(s32);
 
 void dispatchObjectTasks(void)
 {
@@ -122,7 +122,7 @@ void dispatchObjectTasks(void)
         }
         if (p->f1C == 5) {
             D_800C6FD0[i] &= ~0x100000;
-            func_80050DE8(i);
+            updateScriptedSteeringTask(i);
             continue;
         }
         if (p->f1C == 6) {
@@ -131,11 +131,11 @@ void dispatchObjectTasks(void)
             continue;
         }
         if (p->f1C == 7) {
-            func_80051304(i);
+            selectProfileAndStageAction(i);
             continue;
         }
         if (p->f1C == 8) {
-            func_800513D8(i);
+            finishTaskOnActionEnd(i);
             continue;
         }
         if (D_800C6FD0[i] & 0x100000)
@@ -220,15 +220,15 @@ s32 stepPlayerFollowAction(s32);
 s32 stepVerticalLimitAction(s32);
 void stepMissionBoundaryAction(s32);
 void stepDyingObjectAction(s32);
-void func_8004FCF0(s32);
-void func_8004FD38(s32);
-s32 func_8004FD9C(s32);
+void stepSpiralDescentAction(s32);
+void stepVerticalClimbAction(s32);
+s32 stepSpawnAndClimbAction(s32);
 void stepHeadingOscillation(s32);
-void func_800500EC(s32);
-void func_80050134(s32);
-void func_80050184(s32);
-void func_800502D4(s32);
-void func_80050534(s32);
+void stepDelayedPoseAction(s32);
+void stepLevelAndHoldAction(s32);
+void stepDelayedPitchUpAction(s32);
+void stepHudCueRollAndPitchAction(s32);
+void stepNegativeRollAndPitchAction(s32);
 
 void dispatchObjectActions(void)
 {
@@ -258,15 +258,15 @@ void dispatchObjectActions(void)
         case 10: stepVerticalLimitAction(i); break;
         case 11: stepMissionBoundaryAction(i); break;
         case 12: stepDyingObjectAction(i); break;
-        case 14: func_8004FCF0(i); break;
-        case 15: func_8004FD38(i); break;
-        case 16: func_8004FD9C(i); break;
+        case 14: stepSpiralDescentAction(i); break;
+        case 15: stepVerticalClimbAction(i); break;
+        case 16: stepSpawnAndClimbAction(i); break;
         case 17: stepHeadingOscillation(i); break;
-        case 18: func_800500EC(i); break;
-        case 19: func_80050134(i); break;
-        case 20: func_80050184(i); break;
-        case 21: func_800502D4(i); break;
-        case 22: func_80050534(i); break;
+        case 18: stepDelayedPoseAction(i); break;
+        case 19: stepLevelAndHoldAction(i); break;
+        case 20: stepDelayedPitchUpAction(i); break;
+        case 21: stepHudCueRollAndPitchAction(i); break;
+        case 22: stepNegativeRollAndPitchAction(i); break;
         default: break;
         }
         if (p->requestedActionId == 0xFF) {
@@ -2975,7 +2975,7 @@ void func_8004D794(s32 unused)
 
     v.f0 = p->f4;
     v.f10 = p->f14;
-    func_80072780(&v);
+    resetPlayerFlightAtPose(&v);
 }
 
 s32 func_8004D800(s32 arg0)
