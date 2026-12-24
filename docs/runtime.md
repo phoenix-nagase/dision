@@ -1289,6 +1289,15 @@ Overlay 1 selects a 16-entry ordering table and its packet buffer using the same
 
 ## Terrain casts and screen buffers
 
+`castTerrainAcrossCells` shifts the endpoints into whole units separately.
+At 0x80098DBC the producer writes a list into the caller’s 0x240-byte
+array. That space holds 48 twelve-byte records including the terminator.
+A populated record contains three signed halfword translations at +0,
++2 and +4 and a model word at +8. The fourth halfword is unused here.
+`castTerrainRecords` stops on bit 21 before selecting a model from the
+low nine bits. The array size describes the caller’s storage. It does
+not establish a bound on every path through the producer.
+
 `castTerrainAtStart` queries only the starting cell. Each horizontal axis indexes a 256-cell grid using the signed coordinate shifted right 23 bits plus 128. Out-of-range indices repeat the first or last eight cells using the low three bits. Only the low nine bits of the grid entry select the model. A zero index copies the three starting coordinates to the result and returns 0x7FFFFFFF.
 
 `castTerrainCell` and `castTerrainAtStart` pass a 12-byte translation and model record followed by a record with bit 21 set in its ID. The ray direction is the endpoint difference shifted right 12 bits. Negate the initial height before shifting as well. Rounding each input first changes results near cell boundaries. See the [crossing cast](flight.md#player-terrain-contact-and-ground-height) for the path that rounds inputs separately. The intersection routine uses caller-provided scratch space and returns relative coordinates, which the wrappers translate back to world space.
