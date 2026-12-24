@@ -929,4 +929,5 @@ updateAxisCalibration = 0x800D91FC; // type:func
 packAccountRecord = 0x800E2AB4; // type:func
 unpackAccountRecord = 0x800E30F4; // type:func
 stepAccountWrite = 0x800E5A28; // type:func
+drawOverlayScene = 0x800E67AC; // type:func
 tallyMissionResults = 0x800F5CA4; // type:func

@@ -314,7 +314,9 @@ typedef struct {
 } Ovl2Tag12;
 
 typedef struct {
-    char pad0[0x10];
+    char pad0[4];
+    int f4;
+    char pad8[8];
     int f10;
     int f14;
     int f18[2];
@@ -324,8 +326,10 @@ typedef struct {
     MATRIX f4C;
     char pad6C[0xB8 - 0x6C];
     Unk800BCE54_28 camera;
-    char pad244[0x250 - 0x244];
+    char f244[0x250 - 0x244];
     int *f250;
+    char pad254[0x294 - 0x254];
+    short drawX, drawY, centerX, centerY;
 } Ovl2Cam;
 
 /* Two-halfword-pair entry of the block D_80112E18 points to. */
@@ -384,6 +388,9 @@ _Static_assert(__builtin_offsetof(Ovl2Obj, f18) == 0x18, "preview rotation");
 _Static_assert(__builtin_offsetof(Ovl2Obj, f48) == 0x48, "draw list selector");
 _Static_assert(__builtin_offsetof(Ovl2Cam, f28) == 0x28, "camera pointer");
 _Static_assert(__builtin_offsetof(Ovl2Cam, camera) == 0xB8, "embedded camera");
+_Static_assert(__builtin_offsetof(Ovl2Cam, f244) == 0x244, "renderer input");
+_Static_assert(__builtin_offsetof(Ovl2Cam, drawX) == 0x294 &&
+               __builtin_offsetof(Ovl2Cam, centerY) == 0x29A, "drawing offsets");
 _Static_assert(__builtin_offsetof(Ovl2Cam, f250) == 0x250, "preview table");
 #endif
 
