@@ -3958,12 +3958,12 @@ int func_80031E08(int value)
     return 232307 - delta;
 }
 
-void func_80038C28(void);
+void initMissionPhaseState(void);
 
 void func_80031E64(s32 step)
 {
-    func_80054EBC(D_800BCEAC->phaseEntryScripts[step]);
-    func_80038C28();
+    runMissionScript(D_800BCEAC->phaseEntryScripts[step]);
+    initMissionPhaseState();
 }
 
 void func_80031E9C(void) {
@@ -3973,7 +3973,7 @@ void func_8005B654(void);
 
 void func_80031EA4(s32 index)
 {
-    func_80054EBC(D_800BCEAC->f1D8[index]);
+    runMissionScript(D_800BCEAC->f1D8[index]);
     func_80038C78();
 }
 
@@ -3991,7 +3991,7 @@ void func_80031F1C(void) {
 
 void func_80031F24(s32 index)
 {
-    func_80054EBC(D_800BCEAC->f238[index]);
+    runMissionScript(D_800BCEAC->f238[index]);
     func_8005B654();
 }
 
@@ -4001,7 +4001,7 @@ void func_80031F5C(void) {
 void func_80031F64(s32 index)
 {
     func_800798A8();
-    func_80054EBC(D_800BCEAC->f218[index]);
+    runMissionScript(D_800BCEAC->f218[index]);
 }
 
 void func_80031FA0(void) {
@@ -4009,12 +4009,12 @@ void func_80031FA0(void) {
 
 void func_80031FA8(s32 index)
 {
-    func_80054EBC(D_800BCEAC->phaseExitScripts[index]);
+    runMissionScript(D_800BCEAC->phaseExitScripts[index]);
 }
 
-void func_80031FD8(s32 index)
+void runMovieExitScript(s32 index)
 {
-    func_80054EBC(D_800BCEAC->f1F8[index]);
+    runMissionScript(D_800BCEAC->f1F8[index]);
 }
 
 void func_80032008(s32 unused) {
@@ -4022,12 +4022,12 @@ void func_80032008(s32 unused) {
 
 void func_80032010(s32 index)
 {
-    func_80054EBC(D_800BCEAC->f248[index]);
+    runMissionScript(D_800BCEAC->f248[index]);
 }
 
 void func_80032040(s32 index)
 {
-    func_80054EBC(D_800BCEAC->f228[index]);
+    runMissionScript(D_800BCEAC->f228[index]);
 }
 
 void func_80032070(void) {
@@ -4079,7 +4079,7 @@ s32 func_80032080(s32 next, s32 arg)
         func_80031FA8(arg);
     }
     if (state == 0x40) {
-        func_80031FD8(arg);
+        runMovieExitScript(arg);
     }
     if (state == 0x200) {
         func_80032008(arg);

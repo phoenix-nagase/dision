@@ -1005,7 +1005,7 @@ s32 func_8004FD9C(s32 arg0)
         p->requestedSteeringId = 5;
         if (o->f8.vy < -0x19000000) {
             p->actionPhase = 4;
-            func_80054EBC(D_800BCEAC->f148[0]);
+            runMissionScript(D_800BCEAC->f148[0]);
         }
     }
 }
@@ -1033,7 +1033,7 @@ void stepHeadingOscillation(s32 arg0)
             o->f8.vz += z;
         }
         if (p->f88 < 0x200) {
-            func_80054EBC(D_800BCEAC->f148[0]);
+            runMissionScript(D_800BCEAC->f148[0]);
         }
     }
 }
@@ -1878,7 +1878,7 @@ s32 func_800520C8(s32 arg0)
         D_800C6FD0[i] = (D_800C6FD0[i] & 0xFF000000) | 2;
         func_80051E34(arg0);
         if (D_800BCEFC[arg0].f1C != 0) {
-            func_80054EBC((u8 *)D_800BCEFC[arg0].f1C);
+            runMissionScript((u8 *)D_800BCEFC[arg0].f1C);
         }
     }
 }
@@ -1986,10 +1986,10 @@ s32 func_800522B0(s32 arg0)
         }
         if (D_800BCE60->f38C == 0x2B && o->f58 == 3 && r == 0) {
             if ((o->f0 & 0x40) && (~D_800BD004 & 0x40)) {
-                func_80054EBC(D_800BCEAC->f148[0]);
+                runMissionScript(D_800BCEAC->f148[0]);
                 D_800BD004 |= 0x40;
             } else if ((o->f0 & 0x80) && (~D_800BD004 & 0x80)) {
-                func_80054EBC(D_800BCEAC->f148[1]);
+                runMissionScript(D_800BCEAC->f148[1]);
                 D_800BD004 |= 0x80;
             }
         }
@@ -2053,7 +2053,7 @@ s32 func_800522B0(s32 arg0)
             b6.vz = q->fC[2];
             r = func_80052D70(&o->f8, &b6, &out6);
             if ((~D_800BCEB4->f0 & 0x40) && r == 0) {
-                func_80054EBC(D_800BCEAC->f148[0]);
+                runMissionScript(D_800BCEAC->f148[0]);
                 D_800BCEB4->f0 |= 0x40;
             }
             o->f38.vx = (q->f8 * out6.vx) >> 14;
@@ -2472,7 +2472,7 @@ void func_80053B5C(void)
 
 void func_80053B78(void)
 {
-    func_80054EBC(D_800BCEAC->f148[0]);
+    runMissionScript(D_800BCEAC->f148[0]);
 }
 
 void func_80053BA0(void)
@@ -2527,10 +2527,10 @@ void func_80053BAC(void)
     D_800BCEB4->f3C = 0;
     D_800BCEB4->f3E = 0;
     D_800BCEB4->dispatchCount = 0;
-    func_80054EBC(D_800BCEAC->f0);
+    runMissionScript(D_800BCEAC->f0);
 }
 
-void func_80053DA0(void)
+void resetMissionPhaseClock(void)
 {
     D_800BCEB4->phaseFrame = 0;
     D_800BCEB4->f1C = D_800BCEB0->f34[D_800BCE54->f8];
@@ -2539,7 +2539,7 @@ void func_80053DA0(void)
     }
 }
 
-void func_80053E08(void)
+void resolveMissionScripts(void)
 {
     Unk800BCEAC *p;
     Unk800BCEB8 *b;
@@ -2608,13 +2608,13 @@ void func_80053E08(void)
 static s32 D_800BD010;
 static s32 D_800BD014;
 void func_8004287C(s32 arg0);
-void func_8005628C(void);
+void updateRadioCueQueue(void);
 void func_80056A10(void);
 
-/* The two frame counts of what D_800BCEB0 points to that func_800540E0 reads. */
+/* The two frame counts of what D_800BCEB0 points to that updateMissionEvents reads. */
 typedef struct { char pad0[0x20]; s16 f20; s16 f22; } Unk800540E0;
 
-void func_800540E0(void)
+void updateMissionEvents(void)
 {
     s32 mode = D_800BCE54->f4;
     s32 k = D_800BCE54->f8;
@@ -2640,14 +2640,14 @@ void func_800540E0(void)
         if (~D_800BCE60->f0 & 0x20000000) {
             for (i = 0; i < 16; i++) {
                 if (D_800BCEB4->phaseFrame == (u16)D_800BCEAC->timedFrames[k][i]) {
-                    func_80054EBC(D_800BCEAC->timedScripts[k][i]);
+                    runMissionScript(D_800BCEAC->timedScripts[k][i]);
                 }
             }
             if (D_800BCEB4->f1E != 0 && D_800BCEB4->f1E == D_800BCEB4->f20) {
-                func_80054EBC(D_800BCEAC->f28[k]);
+                runMissionScript(D_800BCEAC->f28[k]);
             }
             if (D_800BCEB4->f1F != 0 && D_800BCEB4->f1F == D_800BCEB4->f21) {
-                func_80054EBC(D_800BCEAC->f38[k]);
+                runMissionScript(D_800BCEAC->f38[k]);
             }
             if (D_800BCE60->f38C != 9 || D_800BCE54->f8 == 0) {
                 D_800BCEB4->frames.word++;
@@ -2695,7 +2695,7 @@ void func_800540E0(void)
                     D_800BCEB4->f14 = ((Unk800540E0 *)D_800BCEB0)->f22 - D_800BCEB4->f18;
                     if (D_800BCE60->f38C == 0xE) {
                         if (D_800BCEB4->f18 == ((Unk800540E0 *)D_800BCEB0)->f22 - 0x258) {
-                            func_80054EBC(D_800BCEAC->f148[2]);
+                            runMissionScript(D_800BCEAC->f148[2]);
                         }
                         if (D_800BCEB4->f18 >= ((Unk800540E0 *)D_800BCEB0)->f22 - 0x258 && D_800BCE5C[0]->f8.vy > -0x4E20000) {
                             func_8004287C(6);
@@ -2703,7 +2703,7 @@ void func_800540E0(void)
                     }
                     if (D_800BCEB4->f18 == ((Unk800540E0 *)D_800BCEB0)->f22) {
                         if (D_800BCE60->f38C == 0x35) {
-                            func_80054EBC(D_800BCEAC->f148[2]);
+                            runMissionScript(D_800BCEAC->f148[2]);
                         }
                         D_800BCEB4->f18 = 0;
                         D_800BCEB4->f0 &= ~2;
@@ -2711,11 +2711,11 @@ void func_800540E0(void)
                 } else {
                     D_800BCEB4->f1C = 0;
                     if (D_800BCEB4->f18 == ((Unk800540E0 *)D_800BCEB0)->f20 - 0x96) {
-                        func_80054EBC(D_800BCEAC->f148[0]);
+                        runMissionScript(D_800BCEAC->f148[0]);
                     }
                     if (D_800BCEB4->f18 == ((Unk800540E0 *)D_800BCEB0)->f20) {
                         s32 n;
-                        func_80054EBC(D_800BCEAC->f148[1]);
+                        runMissionScript(D_800BCEAC->f148[1]);
                         D_800BCEB4->f18 = 0;
                         D_800BCEB4->f0 |= 2;
                         n = 0x11;
@@ -2729,7 +2729,7 @@ void func_800540E0(void)
             if (D_800BCE60->f38C == 0xE && D_800BCE54->f8 == 0 && (~D_800BCEB4->f0 & 1)) {
                 if (!(D_800BCEB4->f0 & 2) && D_800BCE5C[0]->f8.vy > -0x4E20000) {
                     D_800BCEB4->f0 |= 1;
-                    func_80054EBC(D_800BCEAC->f148[3]);
+                    runMissionScript(D_800BCEAC->f148[3]);
                 }
                 if ((D_800BCEB4->f0 & 2) && D_800BCE5C[0]->f8.vy > -0x4E20000) {
                     D_800BCE54->f14 = func_80084474(D_800BCE54->f10 + 1, D_800BCE54->f14, 0x2FD);
@@ -2737,7 +2737,7 @@ void func_800540E0(void)
             }
             if (D_800BCE60->f38C == 6 && D_800BCE5C[0]->f8.vy < -0xA00000) {
                 func_80056518();
-                func_80054EBC(D_800BCEAC->f148[0]);
+                runMissionScript(D_800BCEAC->f148[0]);
             }
             if (D_800BCE60->f38C == 0xD) {
                 if (D_800BCEB4->f0 & 0x20) {
@@ -2746,7 +2746,7 @@ void func_800540E0(void)
                     D_800BD010 = 0;
                 }
                 if (D_800BD010 == 0x4650) {
-                    func_80054EBC(D_800BCEAC->f148[0]);
+                    runMissionScript(D_800BCEAC->f148[0]);
                 }
             }
             if (D_800BCE60->f38C == 0x2C && D_800BCE54->f8 == 0 && (~D_800BCEB4->f0 & 1)) {
@@ -2757,11 +2757,11 @@ void func_800540E0(void)
                 }
                 if (pos->vy < -0x800000) {
                     D_800BCEB4->f0 |= 1;
-                    func_80054EBC(D_800BCEAC->f148[0]);
+                    runMissionScript(D_800BCEAC->f148[0]);
                 }
                 if (o->f8.vx > -0x1F40000 && o->f8.vx < 0x5208000 && pos->vz > -0x4650000 && pos->vz < 0x1388000) {
                     D_800BCEB4->f0 |= 1;
-                    func_80054EBC(D_800BCEAC->f148[1]);
+                    runMissionScript(D_800BCEAC->f148[1]);
                 }
             }
             if (D_800BCE60->f38C == 0x1E && D_800BCE54->f8 == 0 && (D_800BCE54->fC >= 0x4B0 && D_800BCE54->fC <= 0xF3C)) {
@@ -2821,11 +2821,11 @@ void func_800540E0(void)
             if (D_800BCE60->f38C == 0x37) {
                 if (D_800BCE60->difficulty == 0) {
                     if (D_800BCE5C[0]->f8.vz > 0x11D28000) {
-                        func_80054EBC(D_800BCEAC->f148[1]);
+                        runMissionScript(D_800BCEAC->f148[1]);
                     }
                 } else {
                     if (D_800BCE5C[0]->f8.vz > 0x343F0000) {
-                        func_80054EBC(D_800BCEAC->f148[0]);
+                        runMissionScript(D_800BCEAC->f148[0]);
                     }
                 }
             }
@@ -2847,7 +2847,7 @@ void func_800540E0(void)
         }
     }
     if (D_800BCE54->f4 & 0x102C0E) {
-        func_8005628C();
+        updateRadioCueQueue();
     }
 }
 
@@ -2910,7 +2910,7 @@ void func_8004C2C8(s32);
 void func_8004C338(s32);
 short func_80056148(char *p);
 void func_80056234(s32 arg0, s32 arg1);
-u8 *func_80055C4C(u8 *arg0, s32 arg1);
+u8 *runMissionClockBranch(u8 *arg0, s32 arg1);
 u8 *func_80055CBC(u8 *arg0);
 u8 *func_80055D2C(u8 *arg0);
 u8 *func_80055D94(u8 *arg0);
@@ -2923,10 +2923,10 @@ u8 *func_80056004(u8 *arg0);
 u8 *func_80056080(u8 *arg0);
 u8 *func_800560E4(u8 *arg0);
 
-/* The bytes of what D_800BCE60 points to that func_80054EBC writes. */
+/* The bytes of what D_800BCE60 points to that runMissionScript writes. */
 typedef struct { char pad0[0x3BD]; u8 f3BD; char pad3BE[0x598]; u8 f956; } Unk80054EBC;
 
-u8 *func_80054EBC(u8 *p)
+u8 *runMissionScript(u8 *p)
 {
     u8 op;
     s32 a;
@@ -2945,13 +2945,13 @@ u8 *func_80054EBC(u8 *p)
         case 0x01:
             D_800BCEB4->route = *p++;
             if (D_800BCE54->f4 == 4) {
-                func_80032F18(8, D_800BCEB4->interludeArg);
+                requestSceneChange(8, D_800BCEB4->interludeArg);
                 D_800BCE60->f0 |= 0x10000000;
                 if (D_800BCEB4->route != 0) {
                     func_8002C71C(0);
                 }
             } else if (D_800BCE54->f4 == 0) {
-                func_80037E50();
+                dispatchNextMissionScene();
                 D_800BCE54->f0 &= 0xDFFFFFFF;
             }
             break;
@@ -3002,7 +3002,7 @@ u8 *func_80054EBC(u8 *p)
             ((Unk80054EBC *)D_800BCE60)->f956 = *p++;
             break;
         case 0x0B:
-            p = func_80055C4C(p, D_800BCEB4->phaseFrame);
+            p = runMissionClockBranch(p, D_800BCEB4->phaseFrame);
             break;
         case 0x0C:
             p = func_80055CBC(p);
@@ -3280,7 +3280,7 @@ u8 *func_80054EBC(u8 *p)
             func_8005F0E4(1);
             break;
         case 0x3C:
-            p = func_80055C4C(p, D_800BCEB4->frames.word);
+            p = runMissionClockBranch(p, D_800BCEB4->frames.word);
             break;
         case 0x3D:
             p = func_80056080(p);
@@ -3328,7 +3328,7 @@ u8 *func_80054EBC(u8 *p)
     return p;
 }
 
-u8 *func_80055C4C(u8 *arg0, s32 arg1)
+u8 *runMissionClockBranch(u8 *arg0, s32 arg1)
 {
     s32 v = func_80056164(arg0);
     u8 *end;
@@ -3336,9 +3336,9 @@ u8 *func_80055C4C(u8 *arg0, s32 arg1)
     end = arg0 + *arg0;
     arg0++;
     if (v >= arg1) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3351,9 +3351,9 @@ u8 *func_80055CBC(u8 *arg0)
     end = arg0 + *arg0;
     arg0++;
     if (D_800BCEB4->f4 >= v) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3364,9 +3364,9 @@ u8 *func_80055D2C(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (D_800BCEB4->f22 >= a) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3377,9 +3377,9 @@ u8 *func_80055D94(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (a >= D_800BCEB4->f21) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3390,9 +3390,9 @@ u8 *func_80055DFC(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (D_800BCEB4->f20 >= a) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3405,9 +3405,9 @@ u8 *func_80055E64(u8 *arg0)
     end = arg0 + *arg0;
     arg0++;
     if (D_800BCEB4->f2F == 1) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3417,9 +3417,9 @@ u8 *func_80055ED8(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (D_800BCEB4->f2E > D_800BCEB4->f2D) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3430,9 +3430,9 @@ u8 *func_80055F3C(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (D_800BCE60->f95C.lastRank[a] != 0) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3442,9 +3442,9 @@ u8 *func_80055FA4(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (rand() & 1) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3455,9 +3455,9 @@ u8 *func_80056004(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (D_800BCE5C[a]->f4E >= b) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3468,9 +3468,9 @@ u8 *func_80056080(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (a == (u8)D_800BCE54->f8) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3481,9 +3481,9 @@ u8 *func_800560E4(u8 *arg0)
     u8 *end = arg0 + *arg0;
     arg0++;
     if (a == (u8)D_800BCE60->difficulty) {
-        func_80054EBC(arg0 + 1);
+        runMissionScript(arg0 + 1);
     } else {
-        func_80054EBC(arg0 + *arg0);
+        runMissionScript(arg0 + *arg0);
     }
     return end;
 }
@@ -3534,7 +3534,7 @@ void func_80056234(s32 arg0, s32 arg1)
     }
 }
 
-void func_8005628C(void)
+void updateRadioCueQueue(void)
 {
     s32 i;
     s32 k;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "ace3/structs.h"
 
-/* missionActorGroups index and the pointers set up by func_80053BAC and func_80053E08. */
+/* missionActorGroups index and the pointers set up by func_80053BAC and resolveMissionScripts. */
 s32 D_800BCEA8;
 Unk800BCEAC *D_800BCEAC;
 Unk800BCEB0 *D_800BCEB0;

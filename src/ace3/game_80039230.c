@@ -176,12 +176,12 @@ void func_80039430(void) {
         case 5: case 15: case 19: case 21: case 37: case 39: case 40:
         case 46: case 54: case 60: case 72: case 75: case 76: case 84:
         case 88: case 89: case 90: case 92: case 93:
-            func_80032F18(0x40, D_800BCE54->f8);
+            requestSceneChange(0x40, D_800BCE54->f8);
             D_800BCF64 = 5;
             return;
         }
     }
-    func_80032F18(0x20, D_800BCE54->f8);
+    requestSceneChange(0x20, D_800BCE54->f8);
     D_800BCF64 = 0;
 }
 
@@ -274,7 +274,7 @@ void func_800396E8(void)
                     return;
                 }
                 D_800BCF64 = 5;
-                func_80032F18(0x40, D_800BCE54->f8);
+                requestSceneChange(0x40, D_800BCE54->f8);
                 return;
             }
             movieChunkFrames = (u8)D_800BCF84->f8;
@@ -300,7 +300,7 @@ void func_800396E8(void)
             return;
         }
         D_800BCF64 = 5;
-        func_80032F18(0x40, D_800BCE54->f8);
+        requestSceneChange(0x40, D_800BCE54->f8);
         return;
     }
     func_80038E48();

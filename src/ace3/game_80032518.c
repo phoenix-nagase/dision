@@ -418,7 +418,7 @@ int func_80032754(void)
     return func_80032080(0, 0);
 }
 
-void func_80032F18(s32 arg0, s32 arg1)
+void requestSceneChange(s32 arg0, s32 arg1)
 {
     Unk800BCE50 *p = D_800BCE50;
     Unk800BCE54 *q = D_800BCE54;
@@ -857,23 +857,23 @@ void func_800339E0(StageSetup setup)
     }
 }
 
-s32 func_800371C4(void);
+s32 updateMissionScene(void);
 
 int updateSceneTransition(void)
 {
     if (D_800BCE60->f3A5 == 0) {
-        func_800371C4();
+        updateMissionScene();
     }
     if ((~D_800BCE60->f0) & 0x20000000) {
         D_800BCE54->fC++;
     }
     if (D_800BCE54->f0 & 0x40000000) {
         D_800BCE54->f0 = D_800BCE54->f0 & 0xBFFFFFFF;
-        func_80032F18(0x10000000, 0);
+        requestSceneChange(0x10000000, 0);
     } else if (D_800BCE54->f0 < 0) {
         D_800BCE60->f957 = 1;
         D_800BCE54->f0 = D_800BCE54->f0 & 0x7FFFFFFF;
-        func_80032F18(0x800000, 0);
+        requestSceneChange(0x800000, 0);
     }
     {
         Unk800BCE54 *q = D_800BCE54;
@@ -976,7 +976,7 @@ int func_80034160(void)
             p->f0 &= ~0x20;
             func_8002DDE0();
             func_8002937C();
-            func_80032F18(0x400, D_800BCE54->f8);
+            requestSceneChange(0x400, D_800BCE54->f8);
             func_8006D078();
         }
     }
@@ -2180,7 +2180,7 @@ static s32 displayMessageFrame;
 u8 D_800BCEDC;
 u8 D_800BCEDD;
 void func_80072780(Unk80071770 *);
-void func_800540E0(void);
+void updateMissionEvents(void);
 void func_80076290(void);
 void func_800762B0(void);
 void func_800762F0(int arg);
@@ -2189,7 +2189,7 @@ void func_80042524(void);
 void func_8004596C(void);
 void func_80056234(s32 arg0, s32 arg1);
 
-s32 func_800371C4(void)
+s32 updateMissionScene(void)
 {
     Unk800BCE4C *o = D_800BCE5C[0];
     s32 ret = 0;
@@ -2197,7 +2197,7 @@ s32 func_800371C4(void)
     s32 n;
     Unk80071770 pose;
 
-    func_800540E0();
+    updateMissionEvents();
     mode = D_800BCE54->f4;
     if (mode & 2) {
         D_800BCE60->f0 |= 0x10000000;
@@ -2217,7 +2217,7 @@ s32 func_800371C4(void)
         if (func_8006CB30() & 0x7000) {
             D_800BCEB4->route = 9;
             D_800BCEB4->pendingFlags = 5;
-            func_80032F18(8, 1);
+            requestSceneChange(8, 1);
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
             func_8002C71C(0);
@@ -2228,7 +2228,7 @@ s32 func_800371C4(void)
                 func_80076274();
             }
             setPlayerCameraMode(D_800BCE60->f39F);
-            func_80032F18(4, D_800BCE54->f8);
+            requestSceneChange(4, D_800BCE54->f8);
             D_800BCE60->f0 &= ~0x10000000;
             selectDisplayMessage(D_800BCEB0->f48[D_800BCE54->f8]);
         }
@@ -2236,14 +2236,14 @@ s32 func_800371C4(void)
         if (func_8006CB30() & 0x7000) {
             D_800BCEB4->pendingFlags = 5;
             D_800BCEB4->route = 9;
-            func_80032F18(8, 1);
+            requestSceneChange(8, 1);
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
             func_8002C71C(0);
         } else if (D_800BCEB4->phaseFrame == D_800BCEB0->f24[D_800BCE54->f8]) {
             D_800BCEB4->pendingFlags = 5;
             D_800BCEB4->route = 9;
-            func_80032F18(8, 4);
+            requestSceneChange(8, 4);
             D_800BCE60->f0 |= 0x10000000;
             func_80056518();
             func_8002C71C(0);
@@ -2253,13 +2253,13 @@ s32 func_800371C4(void)
             if (D_800BCE60->f38C != 0x20 && D_800BCE60->f38C != 0x2F && D_800BCE60->f38C != 0x35) {
                 D_800BCEB4->pendingFlags = 5;
                 D_800BCEB4->route = 9;
-                func_80032F18(8, 8);
+                requestSceneChange(8, 8);
                 D_800BCE60->f0 |= 0x10000000;
                 func_80056518();
                 func_8002C71C(0);
             }
         } else if (D_800BCEB4->route == 9) {
-            func_80032F18(8, D_800BCEB4->interludeArg);
+            requestSceneChange(8, D_800BCEB4->interludeArg);
             D_800BCE60->f0 |= 0x10000000;
             if (D_800BCE60->f38C == 6) {
                 func_80056518();
@@ -2292,7 +2292,7 @@ s32 func_800371C4(void)
         if ((D_800BCE54->f8 & 0x62) || D_800BCE54->f8 == 0) {
             if (func_8006CB30() & 0x7000) {
                 D_800BCEB4->route = 9;
-                func_80032F18(8, 1);
+                requestSceneChange(8, 1);
                 D_800BCE60->f0 |= 0x10000000;
                 D_800BCEB4->f30 = 0;
                 func_80056518();
@@ -2349,7 +2349,7 @@ s32 func_800371C4(void)
                 }
                 func_80056518();
                 func_80042524();
-                func_80037E50();
+                dispatchNextMissionScene();
             }
         } else {
             if (D_800BCE54->fC == 0) {
@@ -2387,7 +2387,7 @@ s32 func_800371C4(void)
                 }
                 func_80042524();
                 func_80056518();
-                func_80037E50();
+                dispatchNextMissionScene();
             }
         }
     } else if (mode & 0x10) {
@@ -2445,7 +2445,7 @@ s32 func_800371C4(void)
             D_800BCEB4->f1A = 0;
         }
         if (D_800BCEDD == 2 && D_800BCEB4->f30 == 0) {
-            func_80037E50();
+            dispatchNextMissionScene();
             func_8003048C();
         }
     }
@@ -2459,7 +2459,7 @@ extern int func_80038078(int, int);
 /* jpn1 mission scripts supply routes 0..5. Initialization and resident
  * overrides also supply 0 and 9. When no low flag is set, this function
  * requires one of those routes. The original has no fallback. */
-void func_80037E50(void)
+void dispatchNextMissionScene(void)
 {
     s32 next;
     s32 argument;
@@ -2526,7 +2526,7 @@ void func_80037E50(void)
             func_8003048C();
         }
     }
-    func_80032F18(next, argument);
+    requestSceneChange(next, argument);
 }
 
 void func_80038054(int idx, int off)
@@ -2831,7 +2831,7 @@ void func_80038B2C(void)
             ((s32 *)D_800BCF50)[1 + rand() % 3]);
     }
     initMissionObjects();
-    func_80053E08();
+    resolveMissionScripts();
     func_80053BAC();
     func_8002CBCC();
     func_80056198();
@@ -2846,9 +2846,9 @@ void func_80038B2C(void)
     func_80051824();
 }
 
-void func_80038C28(void)
+void initMissionPhaseState(void)
 {
-    func_80053DA0();
+    resetMissionPhaseClock();
     func_8004DB40();
     func_8004E620();
     func_80030464();
@@ -2915,7 +2915,7 @@ void func_80038D1C(int arg0)
         *p60 &= 0xEFFFFFFF;
         resetParticlePools();
     }
-    func_80037E50();
+    dispatchNextMissionScene();
 }
 
 void func_80038E48(void)

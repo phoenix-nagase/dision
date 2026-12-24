@@ -804,7 +804,7 @@ void handlePrimaryObjectHpDepletion(void)
         if (D_800C6FD0[i] & 0x200)
             D_800BCEB4->f21++;
         if (D_800C6FD0[i] & 0x80000) {
-            func_80054EBC(D_800BCEAC->f148[3]);
+            runMissionScript(D_800BCEAC->f148[3]);
             o->f4E = D_800BCEF8[i].f10->f0;
             D_800C6FD0[i] &= ~0x80000;
             if (o->f48 == 0x1B && (D_800BCE60->f38C == 0x21 || D_800BCE60->f38C == 0x3A)) {
@@ -826,7 +826,7 @@ void handlePrimaryObjectHpDepletion(void)
         recordDebriefEvent(i);
         markObjectDying(i);
         if (D_800BCEF8[i].f34)
-            func_80054EBC(D_800BCEF8[i].f34);
+            runMissionScript(D_800BCEF8[i].f34);
     }
 }
 

@@ -5502,7 +5502,7 @@ void func_8007F448(void)
     func_8007F298();
     func_8007EC54(0);
     D_800BCE54->f0 &= ~0x10000000;
-    func_80032F18(0x100, D_800BCE54->f8);
+    requestSceneChange(0x100, D_800BCE54->f8);
 }
 
 int advanceReplayFrame(void)
@@ -5598,7 +5598,7 @@ void restoreReplayObjects(void)
     if (D_800BCE60->f3A5)
         D_800BCE54->f0 |= 0x10000000;
     else
-        func_80037E50();
+        dispatchNextMissionScene();
 }
 
 void func_8007F8E4(void)
@@ -5621,7 +5621,7 @@ void func_8007F8E4(void)
             }
         } else if (*(s32 *)(p + 0x12C) & 0x40) {
         call:
-            func_80032F18(0x200, D_800BCE54->f8);
+            requestSceneChange(0x200, D_800BCE54->f8);
         } else if (r == 1) {
             func_80079680();
             func_8007F298();

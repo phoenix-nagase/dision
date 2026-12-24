@@ -274,7 +274,7 @@ void func_800573E8(void)
 {
     DrawSync(0);
     if (D_800BCE60->f3A8 == 7 || D_800BCE60->f3A8 == 0x10 || D_800BCE60->f3A8 == 0xC) {
-        func_80032F18(0x20000, D_800BCE54->f8);
+        requestSceneChange(0x20000, D_800BCE54->f8);
         return;
     }
     if (D_800BCE60->f39C & D_800BCE60->f3A7) {
@@ -314,14 +314,14 @@ void func_800573E8(void)
     }
     if (D_800BCE60->f3AC != 0) {
         if (D_800BCE60->f3A8 == 0xC || D_800BCE60->f3A8 == 0x1B) {
-            func_80032F18(0x10000, D_800BCE54->f8);
+            requestSceneChange(0x10000, D_800BCE54->f8);
         } else {
-            func_80032F18(0x8000, D_800BCE54->f8);
+            requestSceneChange(0x8000, D_800BCE54->f8);
         }
     } else if (D_800BCE60->f3A8 == 0x1D || D_800BCE60->f3A8 == 0x1E) {
-        func_80032F18(0x10000, D_800BCE54->f8);
+        requestSceneChange(0x10000, D_800BCE54->f8);
     } else {
-        func_80032F18(0x8000, D_800BCE54->f8);
+        requestSceneChange(0x8000, D_800BCE54->f8);
     }
 }
 
@@ -342,7 +342,7 @@ void func_80057640(void)
     D_800BD038.x = 0;
     D_800BD038.y = 0x100;
     ClearImage(&D_800BD038, 1, 1, 1);
-    func_80037E50();
+    dispatchNextMissionScene();
 }
 
 /* Show the frame buffer just decoded and aim the drawing at the other one. */
@@ -454,7 +454,7 @@ void func_80057BBC(void)
         D_800BD044->cursor = D_800BD044->packets[i];
         ClearOTagR(D_800BD044->activeOt, 2);
         if (func_80057720() != 0) {
-            func_80032F18(0x10000, D_800BCE54->f8);
+            requestSceneChange(0x10000, D_800BCE54->f8);
         } else {
             if (D_800BCD8C->f4 != 0) {
                 D_800BD044->cursor = func_8002D3F4(D_800BD044->activeOt, D_800BD044->cursor);

@@ -1169,9 +1169,9 @@ void func_8005AE8C(void)
         D_800BCE48->f14 = 2;
         D_800BCE48->f4 = 0;
         D_800BCE48->f0 |= 5;
-        func_80032F18(0x80000, D_800BCE54->f8);
+        requestSceneChange(0x80000, D_800BCE54->f8);
     } else {
-        func_80032F18(0x40000, D_800BCE54->f8);
+        requestSceneChange(0x40000, D_800BCE54->f8);
     }
 }
 
@@ -1189,7 +1189,7 @@ void func_8005B124(void)
         p->cursor = p->packets[i];
         ClearOTagR(p->curOt, 5);
         if (func_800582F8() != 0) {
-            func_80032F18(0x80000, D_800BCE54->f8);
+            requestSceneChange(0x80000, D_800BCE54->f8);
         } else {
             if (D_800BCDA0->showInput != 0) {
                 streamDisplay->cursor = func_8002D3F4(streamDisplay->curOt, streamDisplay->cursor);
@@ -1223,7 +1223,7 @@ void restoreStreamScreen(void)
     if (D_800BCDA0->showInput != 0) {
         func_8002CC44(0xFF, 0, 0);
     }
-    func_80037E50();
+    dispatchNextMissionScene();
 }
 
 int func_8005B308(void)
@@ -1534,13 +1534,13 @@ void func_8005BC64(void)
             else if (pad & 0x8000)
                 id = 0x2D;
             selectDisplayMessage(id);
-            func_80032F18(0x800, D_800BCE54->f8);
+            requestSceneChange(0x800, D_800BCE54->f8);
         }
     }
     if (func_8006CB30() & 0x7000) {
         func_80056518();
         D_800BCEB4->f25 = D_800BCEB4->f28;
-        func_80032F18(0x2000, 1);
+        requestSceneChange(0x2000, 1);
         D_800BCE60->f0 |= 0x10000000;
     }
 }
@@ -1563,7 +1563,7 @@ void func_8005BE0C(void)
             func_80056518();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             D_800BCE54->f8 = D_800BCEB4->f28;
-            func_80032F18(0x2000, 1);
+            requestSceneChange(0x2000, 1);
             D_800BCE60->f0 |= 0x10000000;
             return;
         }
@@ -1605,14 +1605,14 @@ void func_8005BE0C(void)
                 func_800304EC();
             else
                 func_8003048C();
-            func_80037E50();
+            dispatchNextMissionScene();
         }
     } else if (D_800BCE54->f8 & 0x20) {
         if (state & 0x7000) {
             func_80056518();
             D_800BCEB4->f25 = D_800BCEB4->f28;
             D_800BCE54->f8 = D_800BCEB4->f28;
-            func_80032F18(0x2000, 1);
+            requestSceneChange(0x2000, 1);
             D_800BCE60->f0 |= 0x10000000;
         }
         if (D_800BCE54->fC == 120) {
@@ -1627,7 +1627,7 @@ void func_8005BE0C(void)
                 func_800304EC();
             else
                 func_8003048C();
-            func_80037E50();
+            dispatchNextMissionScene();
         }
     } else if (D_800BCE54->f8) {
         flags = D_800BD058;
@@ -1646,7 +1646,7 @@ void func_8005BE0C(void)
             func_8003048C();
             func_80056518();
             D_800BCEB4->f25 = D_800BCEB4->f28;
-            func_80032F18(0x1000, D_800BCEB4->f28);
+            requestSceneChange(0x1000, D_800BCEB4->f28);
             func_80079924();
         }
     } else if (D_800BCE54->fC >= 150 && !func_8005650C()) {
@@ -1655,7 +1655,7 @@ void func_8005BE0C(void)
             func_800304EC();
         else
             func_8003048C();
-        func_80037E50();
+        dispatchNextMissionScene();
     }
     if (!D_800BCE54->fC && id != 0xFF)
         selectDisplayMessage(id);
@@ -1704,30 +1704,30 @@ void func_8005C270(void)
     if (D_800BCE54->fC == 3600)
         selectDisplayMessage(10);
     if (state & 0x7000)
-        func_80032F18(0x2000, 1);
+        requestSceneChange(0x2000, 1);
     else if (D_800BCE54->fC >= 5400)
-        func_80032F18(0x2000, 4);
+        requestSceneChange(0x2000, 4);
     else if (state & 0x80)
-        func_80032F18(0x2000, 2);
+        requestSceneChange(0x2000, 2);
     else if (state & 0x100)
-        func_80032F18(0x2000, 0x10);
+        requestSceneChange(0x2000, 0x10);
     else if (state & 0x200)
-        func_80032F18(0x2000, 0);
+        requestSceneChange(0x2000, 0);
     else if (entry->mode == 7) {
         if (D_800BCEB4->f8 >= 390) {
-            func_80032F18(0x2000, 2);
+            requestSceneChange(0x2000, 2);
             D_800BCEB4->f2F = 1;
         }
         if (D_800BCEB4->f8 < 0) {
-            func_80032F18(0x2000, 0x20);
+            requestSceneChange(0x2000, 0x20);
             D_800BCEB4->f2F = 0;
         }
         if (D_800BCE54->fC == 900) {
             if (D_800BCEB4->fA == 1) {
-                func_80032F18(0x2000, 2);
+                requestSceneChange(0x2000, 2);
                 D_800BCEB4->f2F = 1;
             } else {
-                func_80032F18(0x2000, 0x20);
+                requestSceneChange(0x2000, 0x20);
                 D_800BCEB4->f2F = 0;
             }
         }

@@ -14176,7 +14176,7 @@
 }
 },
 {
-"name": "func_80031FD8",
+"name": "runMovieExitScript",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14317,7 +14317,7 @@
 }
 },
 {
-"name": "func_80032F18",
+"name": "requestSceneChange",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14797,7 +14797,7 @@
 }
 },
 {
-"name": "func_800371C4",
+"name": "updateMissionScene",
 "size": 3212,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14805,7 +14805,7 @@
 }
 },
 {
-"name": "func_80037E50",
+"name": "dispatchNextMissionScene",
 "size": 516,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -14909,7 +14909,7 @@
 }
 },
 {
-"name": "func_80038C28",
+"name": "initMissionPhaseState",
 "size": 80,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15269,7 +15269,7 @@
 }
 },
 {
-"name": "func_8003AA60",
+"name": "updatePlayerTargetSelection",
 "size": 396,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -15717,7 +15717,7 @@
 }
 },
 {
-"name": "func_80041698",
+"name": "updatePanelTransition",
 "size": 252,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16446,7 +16446,7 @@
 }
 },
 {
-"name": "func_8004960C",
+"name": "steerToSampledGoal",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16454,7 +16454,7 @@
 }
 },
 {
-"name": "func_8004966C",
+"name": "stepAimThenAdjustHeight",
 "size": 512,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16462,7 +16462,7 @@
 }
 },
 {
-"name": "func_8004986C",
+"name": "stepFormationAlignment",
 "size": 432,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16470,7 +16470,7 @@
 }
 },
 {
-"name": "func_80049A1C",
+"name": "stepPointSteering",
 "size": 220,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16478,7 +16478,7 @@
 }
 },
 {
-"name": "func_80049AF8",
+"name": "stepBankedGoalTracking",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16494,7 +16494,7 @@
 }
 },
 {
-"name": "func_80049E28",
+"name": "stepLevelAndHold",
 "size": 156,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16518,7 +16518,7 @@
 }
 },
 {
-"name": "func_8004A018",
+"name": "stepMotionReset",
 "size": 168,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16534,7 +16534,7 @@
 }
 },
 {
-"name": "func_8004A2D8",
+"name": "stepFullPitchTurn",
 "size": 188,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16542,7 +16542,7 @@
 }
 },
 {
-"name": "func_8004A394",
+"name": "stepHalfPitchTurn",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16550,7 +16550,7 @@
 }
 },
 {
-"name": "func_8004A474",
+"name": "stepPositionBasedRoll",
 "size": 248,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16558,7 +16558,7 @@
 }
 },
 {
-"name": "func_8004A56C",
+"name": "stepRollWithLocalYSpeed",
 "size": 268,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16566,7 +16566,7 @@
 }
 },
 {
-"name": "func_8004A678",
+"name": "stepRollAndPitch",
 "size": 368,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16574,7 +16574,7 @@
 }
 },
 {
-"name": "func_8004A7E8",
+"name": "stepPitchAndSpeedRecovery",
 "size": 596,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16606,7 +16606,7 @@
 }
 },
 {
-"name": "func_8004AFAC",
+"name": "stepVerticalLimitRecovery",
 "size": 348,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -16614,7 +16614,7 @@
 }
 },
 {
-"name": "func_8004B108",
+"name": "stepMissionBoundaryTurn",
 "size": 512,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17462,7 +17462,7 @@
 }
 },
 {
-"name": "func_80053DA0",
+"name": "resetMissionPhaseClock",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17470,7 +17470,7 @@
 }
 },
 {
-"name": "func_80053E08",
+"name": "resolveMissionScripts",
 "size": 728,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17478,7 +17478,7 @@
 }
 },
 {
-"name": "func_800540E0",
+"name": "updateMissionEvents",
 "size": 3292,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17494,7 +17494,7 @@
 }
 },
 {
-"name": "func_80054EBC",
+"name": "runMissionScript",
 "size": 3472,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17502,7 +17502,7 @@
 }
 },
 {
-"name": "func_80055C4C",
+"name": "runMissionClockBranch",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -17630,7 +17630,7 @@
 }
 },
 {
-"name": "func_8005628C",
+"name": "updateRadioCueQueue",
 "size": 640,
 "fuzzy_match_percent": 100.0,
 "metadata": {
