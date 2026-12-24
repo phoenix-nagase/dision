@@ -5,16 +5,16 @@
    while overlay 2 occupies the shared slot. */
 extern int initOverlay2Scene(void);
 extern int runDebriefFrame(void);
-extern int func_800FBC48(void);
-extern int func_800FBD74(void);
-extern int func_800FBF70(void);
+extern int initGroundLoadNotices(void);
+extern int showGroundLoadNotices(void);
+extern int stepGroundLoadingScreen(void);
 extern int func_800FD634(void);
 extern int func_800FD698(void);
 extern int stepMenuSceneEntry(void);
 extern int runMenuSceneFrame(void);
 
 int (*overlay2SceneHandlers[9])(void) = {
-    initOverlay2Scene, runDebriefFrame, func_800FBC48,
-    func_800FBD74, func_800FBF70, func_800FD634,
+    initOverlay2Scene, runDebriefFrame, initGroundLoadNotices,
+    showGroundLoadNotices, stepGroundLoadingScreen, func_800FD634,
     func_800FD698, stepMenuSceneEntry, runMenuSceneFrame,
 };

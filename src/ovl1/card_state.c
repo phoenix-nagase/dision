@@ -5,4 +5,4 @@
 
 char saveClock[12] = {0};
 CardHeader *cardHeader = 0;
-Unk800DDA48 *D_800DDA48 = 0;
+Unk800DDA48 *cardState = 0;

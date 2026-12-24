@@ -28,8 +28,8 @@ extern char drawBundleB[];
 extern int (*groundLoadingScreenSteps[])(void);
 extern short groundBundleIds[60];
 extern int groundCueIds[4];
-int func_800FCC7C(Unk80112E18 *p);
-int func_800FCA70(Unk80112E18 *a0, int a1);
+int expandPictureMovieFrameVlc(Unk80112E18 *p);
+int syncPictureMovieFrameOutput(Unk80112E18 *a0, int a1);
 extern void (*menuLoadSteps[14])(int);
 typedef struct {
     int w[6];
@@ -1848,7 +1848,7 @@ void initStatPanel(void)
         OVL2_GS->fC4 = 0;
     }
     allocateOverlaySceneBuffers();
-    func_800FC488();
+    initOverlaySceneCamera();
     OVL2_MN->fC = (int)&initialPanelStats;
     OVL2_MN->f8 = OVL2_GS->fB8 + OVL2_GS->fC0 * 0x18;
     *((u8 *)D_80112E10 + 0x118) = 0;
@@ -2182,7 +2182,7 @@ int waitForGroundLoadRamp(void)
 
 int func_800FBC40(void) { return 0; }
 
-int func_800FBC48(void)
+int initGroundLoadNotices(void)
 {
     char *p;
 
@@ -2206,7 +2206,7 @@ int func_800FBC48(void)
     return 0x4000000;
 }
 
-int func_800FBD74(void)
+int showGroundLoadNotices(void)
 {
     if (OVL2_CX->f96C & 8)
         return 0x4000000;
@@ -2244,7 +2244,7 @@ int func_800FBD74(void)
 
 INCLUDE_RODATA("asm/jpn1/ovl2/nonmatchings/game_800F5CA4", D_800CD688);
 
-int func_800FBF70(void)
+int stepGroundLoadingScreen(void)
 {
     int r;
     int f;
@@ -2319,7 +2319,7 @@ void allocateOverlaySceneBuffers(void)
         stageScene->f250[i] = (int)allocResidentBytes(0x1C);
 }
 
-void func_800FC37C(void)
+void initOverlaySceneLighting(void)
 {
     SVECTOR v;
     SVECTOR r;
@@ -2369,7 +2369,7 @@ void func_800FC37C(void)
     ApplyMatrixSV(&m, &v, (SVECTOR *)(p + 0x72));
 }
 
-void func_800FC488(void)
+void initOverlaySceneCamera(void)
 {
     SVECTOR buf;
     Ovl2Cam *p;
@@ -2377,7 +2377,7 @@ void func_800FC488(void)
     memset(&buf, 0, sizeof(buf));
     stageScene->f28 = &stageScene->camera;
     initCamera(stageScene->f28, 200, 8000, 0x6D60, &buf);
-    func_800FC37C();
+    initOverlaySceneLighting();
     p = stageScene;
     p->f28->f4 = 0;
     p->f28->f8 = 0xFFE00000;
@@ -2398,15 +2398,15 @@ void func_800FC488(void)
     func_800A7138(stageScene->f28->f24);
 }
 
-void func_800FC5A8(void) {
+void resetPictureMovieDecoder(void) {
     DecDCTReset(0);
-    DecDCToutCallback(func_800FCB44);
+    DecDCToutCallback(uploadPictureMovieSlice);
     DecDCTvlcBuild(D_80112E18->vlcTable);
     D_80112E18->f4 = 0;
     D_80112E18->f3 = 1;
 }
 
-void func_800FC600(MovieDecoderInit *a)
+void configurePictureMovieBuffers(MovieDecoderInit *a)
 {
     Unk80112E18 *p, *q;
     int i;
@@ -2455,12 +2455,12 @@ void func_800FC600(MovieDecoderInit *a)
     D_80112E18->timeout = 0x12C;
 }
 
-void func_800FC750(s32 result)
+void markPictureMovieStreamEnded(s32 result)
 {
     D_80112E18->f4 = 1;
 }
 
-char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
+char *initPictureMovieDecoderArena(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
                     unsigned arg5, int arg6, int arg7, int arg8, int arg9)
 {
     MovieDecoderInit s;
@@ -2488,31 +2488,31 @@ char *func_800FC764(int a0, int a1, char *buf, unsigned a3, unsigned arg4,
     s.phase[1].x = arg8;
     s.phase[1].y = arg9;
     s.mode = a1;
-    func_800FC600(&s);
-    func_800FC5A8();
+    configurePictureMovieBuffers(&s);
+    resetPictureMovieDecoder();
     requestStreamReset(0, 0);
     return buf;
 }
 
-void func_800FC854(void)
+void queuePictureMoviePlayback(void)
 {
     enqueueStreamPlayback(D_80112E18->f11058, D_80112E18->f11060,
-                  D_80112E18->f1105C, 0x1000, func_800FC750);
+                  D_80112E18->f1105C, 0x1000, markPictureMovieStreamEnded);
 }
 
-int func_800FC89C(int nonblocking)
+int primePictureMovieFrame(int nonblocking)
 {
     volatile int cnt;
 
     if (nonblocking != 0) {
-        if (func_800FCC7C(D_80112E18))
+        if (expandPictureMovieFrameVlc(D_80112E18))
             return 1;
         if (--D_80112E18->timeout < 0)
             D_80112E18->f4 = 1;
         return 0;
     }
     cnt = 120;
-    while (!func_800FCC7C(D_80112E18)) {
+    while (!expandPictureMovieFrameVlc(D_80112E18)) {
         pumpStreamQueue();
         VSync(0);
         if (--cnt < 0) {
@@ -2523,15 +2523,15 @@ int func_800FC89C(int nonblocking)
     return 1;
 }
 
-int func_800FC970(int arg)
+int decodeAvailablePictureMovieFrame(int arg)
 {
     if (D_80112E18->f4)
         return 1;
-    if (func_800FCC7C(D_80112E18)) {
+    if (expandPictureMovieFrameVlc(D_80112E18)) {
         D_80112E18->f3 = 0;
         DecDCTin(D_80112E18->input[D_80112E18->f0], D_80112E18->f5 | 2);
         DecDCTout(D_80112E18->output[D_80112E18->f1], D_80112E18->f11056);
-        func_800FCA70(D_80112E18, arg);
+        syncPictureMovieFrameOutput(D_80112E18, arg);
         D_80112E18->timeout = 300;
     } else if (D_80112E18->timeout > 0) {
         D_80112E18->timeout--;
@@ -2541,7 +2541,7 @@ int func_800FC970(int arg)
     return 0;
 }
 
-int func_800FCA70(Unk80112E18 *a0, int a1)
+int syncPictureMovieFrameOutput(Unk80112E18 *a0, int a1)
 {
     volatile int cnt;
     volatile int t;
@@ -2565,7 +2565,7 @@ int func_800FCA70(Unk80112E18 *a0, int a1)
     return r;
 }
 
-void func_800FCB44(void)
+void uploadPictureMovieSlice(void)
 {
     LoadImage((RECT *)&D_80112E18->f48, (u_long *)D_80112E18->output[D_80112E18->f1]);
     if (D_80112E18->f1 < 9)
@@ -2584,7 +2584,7 @@ void func_800FCB44(void)
     }
 }
 
-int func_800FCC7C(Unk80112E18 *p)
+int expandPictureMovieFrameVlc(Unk80112E18 *p)
 {
     u_int *t;
     int v;
@@ -2631,7 +2631,7 @@ int func_800FCC7C(Unk80112E18 *p)
     return 0;
 }
 
-void func_800FCE40(void)
+void beginPictureMovie(void)
 {
     RECT s;
     int a, b, c, d;
@@ -2676,7 +2676,7 @@ void func_800FCE40(void)
     menuGraphics[0x46] = 1;
 }
 
-void func_800FCF80(void) {
+void finishPictureMovie(void) {
     RECT s;
     int mask;
 

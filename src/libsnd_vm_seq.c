@@ -2,7 +2,6 @@
 #include "vab.h"
 #include "midi_track.h"
 
-extern unsigned int D_801946B8;
 extern short D_801CEBEC[];
 
 int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
@@ -24,7 +23,7 @@ int _SsVmSetSeqVol(short sequence, u16 left, u16 right, int unused)
         track->right = 127;
 
     for (i = 0; i < voiceLimit; i++) {
-        if (D_801946B8 & (1 << i))
+        if (voiceExclusionMask & (1 << i))
             continue;
         if (soundVoices[i].sequence != sequence)
             continue;
@@ -105,7 +104,7 @@ void _SsVmSeqKeyOff(short sequence)
     u8 ch;
 
     for (ch = 0; ch < voiceLimit; ch++) {
-        if (!(D_801946B8 & (1 << ch)) && soundVoices[ch].sequence == sequence) {
+        if (!(voiceExclusionMask & (1 << ch)) && soundVoices[ch].sequence == sequence) {
             D_801CEBF0 = ch;
             _SsVmKeyOffNow(0);
         }

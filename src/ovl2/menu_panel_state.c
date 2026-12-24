@@ -9,4 +9,4 @@ unsigned char *D_80112DDC = 0;
 /* formatMenuSaveTime replaces spaces across all twelve bytes after formatting. */
 char D_80112DE0[12] = {0};
 CardHeader *cardHeader = 0;
-Unk80112DF0 *D_80112DF0 = 0;
+Unk80112DF0 *menuCardState = 0;

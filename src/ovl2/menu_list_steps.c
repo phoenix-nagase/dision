@@ -1,16 +1,16 @@
 #include "common.h"
 #include "ovl2/menu_list.h"
 
-extern void func_800CED38(void);
+extern void stepMenuChoiceOpening(void);
 extern void stepMenuChoice(void);
-extern void func_800CF1DC(void);
+extern void commitMenuChoice(void);
 
-extern void func_800CF854(void);
-extern void func_800CF9A8(void);
-extern void func_800CFF5C(void);
-extern void func_800D0034(void);
+extern void showDetailList(void);
+extern void updateDetailListSelection(void);
+extern void applyDetailListChoice(void);
+extern void finishSelectedDetailLoad(void);
 extern void stepMenuDetail(void);
-extern void func_800D04F4(void);
+extern void closeDetailPage(void);
 
 /* These labels are stored in reverse order. The final two bytes following
  * the SC000 terminator belong to the original slot padding. */
@@ -32,7 +32,7 @@ const char sceneCodeText[66][8] = {
 };
 
 void (*menuChoiceSteps[3])(void) = {
-    func_800CED38, stepMenuChoice, func_800CF1DC,
+    stepMenuChoiceOpening, stepMenuChoice, commitMenuChoice,
 };
 
 const char *sceneCodeLabels[66] = {
@@ -131,6 +131,6 @@ MenuDetail menuDetails[62] = {
 };
 
 void (*D_80109D78[])(void) = {
-    func_800CF854, func_800CF9A8, func_800CFF5C,
-    func_800D0034, stepMenuDetail, func_800D04F4,
+    showDetailList, updateDetailListSelection, applyDetailListChoice,
+    finishSelectedDetailLoad, stepMenuDetail, closeDetailPage,
 };

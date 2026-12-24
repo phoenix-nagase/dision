@@ -61,7 +61,7 @@ s32 initMenuSceneState(void)
     D_800DD9D0->fD1 = 1;
     gameDisplayState->f95C.f15 = 0;
     allocateCardBuffers();
-    func_800D5550();
+    resetCardState();
     D_800DD9D0->f18 = 0;
     initMenuText();
     initSmallMenuTextBuffers();
@@ -488,7 +488,7 @@ void beginIntroMenu(void)
     D_800DD9D0->f48 = 0;
     D_800DD9D0->f5E = 0;
     if (D_800DD9D0->f18 == 0) {
-        func_800D56E0();
+        openTitleCardEvents();
         resetCardPorts();
     }
     D_800DD9D0->f18 = 1;
@@ -797,7 +797,7 @@ void updateAccountNameEntry(void)
     s32 len;
 
     setMenuScriptCondition(2, D_800DD9D0->f5B);
-    name = func_800D5970(0);
+    name = getAccountDisplayName(0);
     len = strlen(name);
     if (gameDisplayState->input.f10 & 8) {
         if (D_800DD9D0->f5B < 14) {
@@ -1000,7 +1000,7 @@ void updateAccountNameConfirmation(void)
             char *s;
             D_800DD9D0->page = 2;
             D_800DD9D0->pageStep = 0;
-            s = func_800D5970(0);
+            s = getAccountDisplayName(0);
             strcpy(gameDisplayState->playerName, s);
             resetNewAccountProgress();
             *(s32 *)((char *)gameDisplayState + 0x964) &= ~1;
@@ -2291,7 +2291,7 @@ void initMenuPages(void)
     (*D_800DD9D0).pageStep = 0;
     initializeCardIndex();
     initializeCardSlots();
-    func_800D5548();
+    cardResetNoOp();
 }
 
 /* Group 3 dispatches menuPages[page][pageStep] once per update. */

@@ -5273,3 +5273,158 @@ Draw scripts select a segment transform and an ordering table bucket. For tiles,
 `projectTargetMarkers` accepts screen coordinates from (0, 0) through (320, 240), including both edges. During active tracking, a visible object normally qualifies for its first script after 90 counted updates. A second script can qualify on the same update when `stageScene->f8` is positive. Each has its own one-shot flag. Losing visibility resets the counter and leaves those flags intact.
 
 `drawRadarHud` links the small radar first. Holding button mask `0x8000` with `gameDisplayState->f95A` clear adds the larger map using the same packet page.
+
+## Player flight controls and weapon launches
+
+`updatePlayerFlight` selects a flight mode each frame. In winged modes 1
+and 4, button bit `0x80000000` selects automatic leveling ahead of input
+flag 4. Otherwise flag 4 enables bank assistance. A centered roll input then
+steers the aircraft back toward level. At a bank magnitude of `0x800`,
+the assist suppresses further stick input into the bank while still
+allowing input in the opposite direction.
+
+`resetPlayerFlightAtPose` sets full output throttle and speed `0x21000`.
+It rotates a forward vector of length `0x1080` into the supplied orientation
+then shifts each component left by five. It preserves health,
+ammunition and weapon timers. The retry path separately restores health
+from the aircraft specification, using 30 at difficulty 2 and above.
+
+Weapon slots 5, 6 and 9 launch ballistic projectiles with effect radii of
+1024, 1260 and 400 respectively. Slots 5 and 6 add half of each inherited
+velocity component using a signed right shift. Slot 4 launches a missile
+whose guidance can release four smaller missiles once it crosses a
+distance threshold.
+
+Slots 7 and 11 use the aircraft pose directly. Slot 7 rejects a missing
+target before reserving a timer. Slot 11 can spend a round without a
+target, in which case the effect queue skips delivery. With an eligible
+target, the two slots request delays of 16 and 1 respectively. The queue
+decrements the delay before testing for a negative value.
+
+## Overlay 2 panel selection and control labels
+
+Panel rows 0 through 3 accept a press of 0x10. Rows 4 and 5 use 0x40
+and both lead to the menu fade. Row 2 starts the results list read.
+The third entry of the separate three-way choice starts the record
+confirmation read. Both menus wait for ramp 1 and the panel load step
+to become idle before switching modes.
+
+The control menu draws button labels in each page's line order. The
+selected row uses blend mode 2 and the other rows use mode 1. Pages 0
+and 3 draw four axis pairs each. Page 1 draws only the fourth pair and
+takes its reversal flag from the first axis. Page 2 has no axis display.
+Only pairs starting at rectangle 0, 6 or 8 can reverse.
+
+## Scripted steering and secondary object updates
+
+Task 5 loads the first steering row and returns before requesting action 13.
+Later updates can advance one row when steering finishes, the sampled goal
+distance falls strictly below the row limit, or the steering timer reaches
+its limit. A new steering ID of `0xFF` ends the task and leaves the completion
+flag set. Task 7 selects an action by profile and stage. Task 8 ends when
+the requested action is `0xFF`.
+
+Action 16 chooses a spawn point and requests a climb, leveling and
+point steering in turn. Its phase checks run in sequence, so one update can cross
+both position thresholds and start the mission script. Action 20 waits
+through a stage-dependent delay. The update that observes zero advances
+the phase, and the following update requests acceleration and pitch-up.
+
+After the primary pass, `updateSecondaryObjects` refreshes eligibility,
+runs behavior, then applies motion. A running frame sequence advances
+before the live-status check. Destruction can stop the slot before its
+attack. Except on stage `0x29`, the behavior pass also selects the nearest
+eligible sound source of kind `0x23`, `0x24` or `0x2B`. Equal distances favor
+the earlier slot. The voice requires a distance strictly below `0x2000`.
+
+## Ground explosion timing and placement
+
+Ground effect numbers are one-based. Effect 2 calls
+`emitRandomlyOrientedRingExplosion`. It requests one stationary flash,
+eight fragments and a ring with two random angles. Effect 4 calls
+`startScreenFlashExplosion` for up to 12 flashes, 24 fragments and a
+ground ring. Its separate screen flash fades through age 21. At age 22
+the intensity falls below 256 and the callback sets its count to the
+limit without drawing.
+
+Effects 13, 15 and 16 schedule `emitFinalFlashAndSparkRow` at ages 120,
+140 and 150 respectively. Each row has four clusters spaced 0xFA000
+apart along X. The third cluster sits at the saved position. With flag
+2 set, the callback requests sound 24 there after the fourth cluster.
+
+Effect 14 starts two rows separated by 0x5DC000 along Z. At ages 80
+through 95, `updateTwoRowExplosion` requests two flashes per row at
+increasing offsets on either side of the starting X coordinate.
+
+Effects 17 and 18 start with a ground ring explosion. Their callbacks
+request sound 24 at age 82 if flag 2 is set. At ages 83, 85, 87, 89
+and 91 they place successive clusters along positive Z and positive X
+respectively. Both slots expire at age 93.
+
+## Overlay 2 menu choices and detail pages
+
+Each choice update runs the choice step first, then reads the load step.
+A confirmation can therefore queue its read in the same update. The choice
+takes effect once ramp 1 is idle and loading has reached step 3.
+
+The detail list shows four entries at a time. Moving past the last row
+continues on the next page if another entry exists. Jumping directly to
+a shorter page clamps the cursor to its last row. The page arrows keep
+their transition state for a twelve-update countdown.
+
+Confirming an entry resets its detail page and requests the selected
+resource. The load step marks the entry viewed even while the read is
+pending. Once the pending flag reaches zero, the viewer uploads the
+bundle. It draws each nonempty detail page as eleven horizontal strips.
+
+Closing the viewer preserves the list page and row. On the first update
+back, the menu uploads the saved page’s labels but sets the highlight to
+row zero and reads status from the first four list entries. The next
+selection update refreshes the highlight and status for the current page.
+
+## Account and file selection in overlay 1
+
+Selecting an account copies the entire record into a working buffer.
+The menu restores the player name, best results, controller profiles
+and settings from that copy. The saved file number sets the initial
+cursor position. Confirming an occupied file restores its difficulty,
+mission, elapsed frames and most recent results. Each packed rank byte
+holds two ranks, with the earlier entry in the low four bits.
+
+The account list numbers stored names from 1 to 3 and uses 0 for the
+working name. The save mask lookup uses 0 to 2 for stored accounts
+and −1 for the working copy. Each of the six files has its own bit.
+Cursor positions 6 and 7 select a new file and simulation respectively
+and bypass the occupancy check.
+
+## Overlay 2 loading notices and picture movies
+
+Scene handlers 2 and 3 prepare and display notices before the ground loading screen. Both notice conditions can apply on the same frame. Handler 4 clears the notice state even when it skips loading. When it runs a loading step, it draws progress before interpreting the result. A result of 1 advances the step index and 2 marks loading complete.
+
+The picture viewer plays movies into two 192 × 128 rectangles in VRAM. The decoder holds a stream chunk while VLC expansion is pending and releases it when expansion finishes. Each output callback uploads one vertical slice and advances through a ring of ten buffers. At the right edge it switches the write destination to the other rectangle. The viewer samples the page opposite the current write destination.
+
+## Memory-card polling in overlays 1 and 2
+
+The pointers `cardState` and `menuCardState` each select a 0x360-byte
+record. Reset sets `pollingEnabled` to 1, starts both ports at step 1
+and selects port 0 in `pollingPort`. A stop request clears the enable
+word. A port can still finish work or retry before it reaches step 0.
+The idle check succeeds only when both steps are zero.
+
+Overlay 1 names the two bytes `port0PollStep` and `port1PollStep`.
+Its polling loop views them as `pollStep[2]`, as does overlay 2.
+Each port has a separate `pollEventResult` byte. A missed event
+stores 0xFF. The clear loop polls again immediately on that value.
+
+Both ports share one signed `infoPollCountdown`. Step 1 starts a card
+information request and sets the count to 300. Step 2 stores the event
+result before checking the count. Zero decrements to −1. A count
+already below zero forces step 1 even if the event just advanced the
+port to step 3.
+
+## Boot voice exclusion mask
+
+The word at 801946B8 starts at zero. A set bit excludes the corresponding
+voice from sequence volume updates and sequence key-off. Noise setup
+also skips that voice when clearing flags across the active range, then
+writes the selected noise voice separately. The mask ends at 801946BC.

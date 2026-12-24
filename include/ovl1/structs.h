@@ -127,7 +127,7 @@ typedef struct {
     char pad0[4];
     s32 events[8]; /* Seven descriptors are opened, but both groups of four are polled. */
     char pad24[4];
-    s32 f28;
+    s32 pollingEnabled;
     s16 f2C[2];
     s16 f30[2];
     char pad34[8];
@@ -157,13 +157,13 @@ typedef struct {
     char pad346[2];
     u8 f348[2];
     u8 f34A[2];
-    u8 f34C;
-    u8 f34D;
+    u8 port0PollStep;
+    u8 port1PollStep;
     char pad34E[2];
     u8 f350;
     u8 f351;
     char pad352[2];
-    s32 f354;
+    s32 pollingPort;
     s16 f358; /* a count of failed tries */
     s16 f35A;
     s16 f35C;
@@ -171,7 +171,11 @@ typedef struct {
 
 #if defined(__clang__) && defined(__mips__)
 _Static_assert(__builtin_offsetof(Unk800DDA48, events[7]) == 0x20, "last card event polled");
-_Static_assert(__builtin_offsetof(Unk800DDA48, f28) == 0x28, "card state after events");
+_Static_assert(__builtin_offsetof(Unk800DDA48, pollingEnabled) == 0x28, "card polling enabled");
+_Static_assert(__builtin_offsetof(Unk800DDA48, port0PollStep) == 0x34C, "card port 0 step");
+_Static_assert(__builtin_offsetof(Unk800DDA48, port1PollStep) == 0x34D, "card port 1 step");
+_Static_assert(__builtin_offsetof(Unk800DDA48, pollingPort) == 0x354, "card polling port");
+_Static_assert(sizeof(Unk800DDA48) == 0x360, "card allocation");
 #endif
 
 /* A Quad with a colour per corner; a triangle uses the first three. */

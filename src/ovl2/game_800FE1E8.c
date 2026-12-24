@@ -3715,7 +3715,7 @@ void func_80108B7C(void)
     D_80112E30[0x4002] = 0;
     D_80112E30[0x4003] = 0;
     allocateOverlaySceneBuffers();
-    func_800FC488();
+    initOverlaySceneCamera();
     queuePreviewFileRead();
     uploadMenuTimBundleWithScratchSize(menuGraphics[0x29], 0x10000);
     resetDrawSlotOffset(2, 0x14);

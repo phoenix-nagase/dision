@@ -390,7 +390,7 @@ void func_8004E620(void)
     if (gameDisplayState->f38C == 0x37 && stageScene->f8 == 0) {
         func_800539D0();
     }
-    func_80051824();
+    resetSecondarySourceVoice();
 }
 
 s32 func_8004E80C(void)
@@ -943,7 +943,7 @@ void stepDyingObjectAction(s32 arg0)
     p->f61 = 9;
 }
 
-void func_8004FCF0(s32 arg0)
+void stepSpiralDescentAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->actionPhase == 0) {
@@ -953,7 +953,7 @@ void func_8004FCF0(s32 arg0)
     p->f61 = 9;
 }
 
-void func_8004FD38(s32 arg0)
+void stepVerticalClimbAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = sceneObjectSlots[arg0];
@@ -965,7 +965,7 @@ void func_8004FD38(s32 arg0)
     p->f61 = 9;
 }
 
-s32 func_8004FD9C(s32 arg0)
+s32 stepSpawnAndClimbAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk800BCE4C *o = sceneObjectSlots[arg0];
@@ -1038,7 +1038,7 @@ void stepHeadingOscillation(s32 arg0)
     }
 }
 
-void func_800500EC(s32 arg0)
+void stepDelayedPoseAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->actionPhase == 0) {
@@ -1048,7 +1048,7 @@ void func_800500EC(s32 arg0)
     }
 }
 
-void func_80050134(s32 arg0)
+void stepLevelAndHoldAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     if (p->actionPhase == 0) {
@@ -1061,7 +1061,7 @@ void func_80050134(s32 arg0)
     p->requestedSteeringId = 0;
 }
 
-void func_80050184(s32 arg0)
+void stepDelayedPitchUpAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 v = p->actionPhase;
@@ -1108,7 +1108,7 @@ void func_80050184(s32 arg0)
     }
 }
 
-void func_800502D4(s32 arg0)
+void stepHudCueRollAndPitchAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 v = p->actionPhase;
@@ -1164,7 +1164,7 @@ void func_800502D4(s32 arg0)
     p->f61 = 8;
 }
 
-void func_80050534(s32 arg0)
+void stepNegativeRollAndPitchAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 v = p->actionPhase;
@@ -1222,7 +1222,7 @@ void clampObjectGoalY(s32 arg0, VECTOR *arg1)
     }
 }
 
-void func_800506F8(s32 arg0)
+void resetActionAndSteeringRequests(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     p->requestedActionId = 0;
@@ -1419,7 +1419,7 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
     return 1;
 }
 
-s32 func_80050DE8(s32 arg0)
+s32 updateScriptedSteeringTask(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     Unk80050FA8 *tbl = objectSteps[D_800BCEF8[arg0].activeStep->tableIndex];
@@ -1429,7 +1429,7 @@ s32 func_80050DE8(s32 arg0)
     if (p->f1D == 0) {
         p->f38 = 0;
         p->f1D = 1;
-        func_80050FA8(p, &tbl[p->f38]);
+        loadObjectSteeringStep(p, &tbl[p->f38]);
         return 1;
     }
     o = sceneObjectSlots[arg0];
@@ -1459,7 +1459,7 @@ s32 func_80050DE8(s32 arg0)
         }
     }
     p->f38++;
-    func_80050FA8(p, &tbl[p->f38]);
+    loadObjectSteeringStep(p, &tbl[p->f38]);
     if (p->requestedSteeringId == 0xFF) {
         p->f1C = p->requestedSteeringId;
         return 0;
@@ -1470,7 +1470,7 @@ end:
     return 1;
 }
 
-s32 func_80050FA8(Unk800BCEC0 *arg0, Unk80050FA8 *arg1)
+s32 loadObjectSteeringStep(Unk800BCEC0 *arg0, Unk80050FA8 *arg1)
 {
     arg0->requestedSteeringId = arg1->f1;
     arg0->f68 = arg1->f8;
@@ -1550,7 +1550,7 @@ s32 updateScriptedPathTask(s32 arg0)
     return 1;
 }
 
-s32 func_80051304(s32 arg0)
+s32 selectProfileAndStageAction(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 k = D_800BCEF8[arg0].f14->f0;
@@ -1572,7 +1572,7 @@ s32 func_80051304(s32 arg0)
     }
 }
 
-s32 func_800513D8(s32 arg0)
+s32 finishTaskOnActionEnd(s32 arg0)
 {
     Unk800BCEC0 *p = &D_800BCEC0[arg0];
     s32 v = p->requestedActionId;
@@ -1587,15 +1587,15 @@ void updateSecondaryObjectBehavior(void)
     s32 i;
     for (i = 0; i < 0x20; i++) {
         if ((~extendedSceneObjects[i]->f0 & 0xC000) == 0) {
-            func_80051A54(i);
+            updateSecondaryObjectSlot(i);
         }
     }
     if (gameDisplayState->f38C != 0x29) {
-        func_80051840();
+        updateNearestSecondaryVoice();
     }
 }
 
-void func_80051498(void)
+void refreshSecondaryUpdateFlags(void)
 {
     s32 i;
     for (i = 0; i < 0x20; i++) {
@@ -1619,7 +1619,7 @@ void func_80051498(void)
     }
 }
 
-void func_8005157C(void)
+void applySecondaryObjectMotion(void)
 {
     s32 i;
     s32 m;
@@ -1653,21 +1653,21 @@ void func_8005157C(void)
     }
 }
 
-void func_800517F4(void)
+void updateSecondaryObjects(void)
 {
-    func_80051498();
+    refreshSecondaryUpdateFlags();
     updateSecondaryObjectBehavior();
-    func_8005157C();
+    applySecondaryObjectMotion();
 }
 
-void func_80051824(void)
+void resetSecondarySourceVoice(void)
 {
     D_800BCFF0 = 255;
     D_800BCFF1 = 255;
     D_800BCFF4 = 0x100000;
 }
 
-void func_80051840(void)
+void updateNearestSecondaryVoice(void)
 {
     s32 i;
     if (D_800BCFF0 != 0xFF && (~stageScene->f4 & 4)) {
@@ -1709,13 +1709,13 @@ void func_80051840(void)
     }
 }
 
-s32 func_80051A54(s32 arg0)
+s32 updateSecondaryObjectSlot(s32 arg0)
 {
     Unk800BCEFC *r = &D_800BCEFC[arg0];
     s32 i = arg0 + 0x20;
     Unk800BCF20 *q = r->f18;
     if (D_800C6FD0[i] & 0x20000) {
-        func_80051BA0(arg0);
+        advanceSecondaryFrameSequence(arg0);
     }
     if (~D_800C6FD0[i] & 1) {
         func_80052060(arg0);
@@ -1734,7 +1734,7 @@ s32 func_80051A54(s32 arg0)
     }
 }
 
-s32 func_80051BA0(s32 arg0)
+s32 advanceSecondaryFrameSequence(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     Unk800BCEFC *r = &D_800BCEFC[arg0];
@@ -2905,7 +2905,7 @@ extern Unk800BCF24 scriptActorPreset1;
 extern Unk800BCF24 scriptActorPreset2;
 void queueDelayedSound(s32, s32);
 void func_8005F0E4(int);
-void func_80072780(Unk80071770 *);
+void resetPlayerFlightAtPose(Unk80071770 *);
 void enableMissionObjectLink(s32);
 void disableMissionObjectLink(s32);
 short func_80056148(char *p);
@@ -3203,7 +3203,7 @@ u8 *runMissionScript(u8 *p)
             pose.f10.vz = func_80056148((char *)p);
             p += 2;
             if ((u8)a == 0) {
-                func_80072780(&pose);
+                resetPlayerFlightAtPose(&pose);
             } else {
                 *(Unk80071770 *)&sceneObjectSlots[(u8)a]->f8 = pose;
             }

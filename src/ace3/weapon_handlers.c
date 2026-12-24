@@ -8,16 +8,16 @@ void fireGun5(void);
 void fireGun6(void);
 
 void fireStandardPlayerMissile(char *);
-void func_80071AB0(char *);
-void func_80071B54(char *);
-void func_80071BF8(char *);
-void func_80071C9C(char *);
-void func_80071D40(char *);
-void func_80071DE4(char *);
-void func_80071EBC(char *);
-void func_80071F60(char *);
-void func_80071A00(char *);
-void func_80072004(char *);
+void firePlayerQuickLaunchMissile(char *);
+void firePlayerTerrainGuidedMissile(char *);
+void firePlayerSplittingMissile(char *);
+void firePlayerBoostedAreaProjectile(char *);
+void firePlayerWideAreaProjectileWithTrail(char *);
+void firePlayerDelayedTargetStrike(char *);
+void firePlayerUnguidedProjectile(char *);
+void firePlayerBallisticAreaProjectile(char *);
+void firePlayerMissileWithParticleTrail(char *);
+void firePlayerQuickTargetStrike(char *);
 
 s16 weaponCapacities[14] = {0, 4, 6, 2, 2, 2, 1, 1, 4, 4, 4, 1, 12, 0};
 
@@ -26,7 +26,7 @@ void (*gunHandlers[7])(void) = {
 };
 
 void (*weaponHandlers[13])(char *) = {
-    0, fireStandardPlayerMissile, func_80071AB0, func_80071B54, func_80071BF8,
-    func_80071C9C, func_80071D40, func_80071DE4, func_80071EBC,
-    func_80071F60, func_80071A00, func_80072004, fireStandardPlayerMissile
+    0, fireStandardPlayerMissile, firePlayerQuickLaunchMissile, firePlayerTerrainGuidedMissile, firePlayerSplittingMissile,
+    firePlayerBoostedAreaProjectile, firePlayerWideAreaProjectileWithTrail, firePlayerDelayedTargetStrike, firePlayerUnguidedProjectile,
+    firePlayerBallisticAreaProjectile, firePlayerMissileWithParticleTrail, firePlayerQuickTargetStrike, fireStandardPlayerMissile
 };

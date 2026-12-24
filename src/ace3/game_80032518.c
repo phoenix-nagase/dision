@@ -439,10 +439,10 @@ void func_80032F3C(void)
     if ((~gameDisplayState->f0 & 0x20000000) == 0)
         return;
     p = stageScene->f28;
-    func_800729DC();
+    updatePlayerFlight();
     func_80045898();
     updatePrimaryObjects();
-    func_800517F4();
+    updateSecondaryObjects();
     func_8004658C();
     func_8006C5B4();
     func_8007DAC8();
@@ -492,10 +492,10 @@ void func_80033104(void)
     if ((~*(u32 *)gameDisplayState) & 0x20000000) {
         if ((~stageScene->f4) & 0x1000) {
             s = stageScene->f28;
-            func_800729DC();
+            updatePlayerFlight();
             func_80045898();
             updatePrimaryObjects();
-            func_800517F4();
+            updateSecondaryObjects();
             func_8004658C();
             func_8006C5B4();
             func_8007DAC8();
@@ -517,10 +517,10 @@ void func_800331E0(void)
 
     if ((~gameDisplayState->f0 & 0x20000000) != 0) {
         p = stageScene->f28;
-        func_800729DC();
+        updatePlayerFlight();
         func_80045898();
         updatePrimaryObjects();
-        func_800517F4();
+        updateSecondaryObjects();
         func_8004658C();
         func_8006C5B4();
         func_8007DAC8();
@@ -977,7 +977,7 @@ int func_80034160(void)
             stopAllGameVoices();
             func_8002937C();
             requestSceneChange(0x400, stageScene->f8);
-            func_8006D078();
+            restorePlayerHealthForRetry();
         }
     }
 
@@ -2179,7 +2179,7 @@ static s32 D_800BCED4;
 static s32 displayMessageFrame;
 u8 D_800BCEDC;
 u8 D_800BCEDD;
-void func_80072780(Unk80071770 *);
+void resetPlayerFlightAtPose(Unk80071770 *);
 void updateMissionEvents(void);
 void setZeroGravityFlightControl(void);
 void setZeroGravityTransitionControl(void);
@@ -2417,7 +2417,7 @@ s32 updateMissionScene(void)
                 pose.f10.vx = 0;
                 pose.f10.vy = -0x2000;
                 pose.f10.vz = 0;
-                func_80072780(&pose);
+                resetPlayerFlightAtPose(&pose);
             } else if (gameDisplayState->f38C == 9) {
                 pose.f0.vx = 0;
                 pose.f0.vy = 0xFE2B4000;
@@ -2425,7 +2425,7 @@ s32 updateMissionScene(void)
                 pose.f10.vx = 0;
                 pose.f10.vy = 0;
                 pose.f10.vz = 0;
-                func_80072780(&pose);
+                resetPlayerFlightAtPose(&pose);
             }
             func_800762F0(0);
             setPlayerCameraMode(gameDisplayState->f39F);
@@ -2843,7 +2843,7 @@ void func_80038B2C(void)
     func_80045FF0();
     func_80038AF4((char *)stageScene->f28);
     resetPanelCue();
-    func_80051824();
+    resetSecondarySourceVoice();
 }
 
 void initMissionPhaseState(void)
@@ -2895,7 +2895,7 @@ void func_80038D1C(int arg0)
                 Unk800BCE4C *q = sceneObjectSlots[i];
                 q->f0 = temp[0];
                 if (i == 0) {
-                    func_80072780((Unk80071770 *)&q->f8);
+                    resetPlayerFlightAtPose((Unk80071770 *)&q->f8);
                 }
             }
         }

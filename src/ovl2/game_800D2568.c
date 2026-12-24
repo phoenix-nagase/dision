@@ -13,7 +13,7 @@
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
-extern Unk80112DF0 *D_80112DF0;
+extern Unk80112DF0 *menuCardState;
 extern unsigned char *D_80112DF8;
 struct S_5C { char pad[0x5C]; unsigned char *f5C; };
 extern u32 panelStreamRequest[3];
@@ -102,7 +102,7 @@ extern Ovl2List *D_80112DBC;
 extern char D_800CCE40[];
 
 #define DF8 ((Ovl2Df8 *)D_80112DF8)
-#define OVL2_DF0 D_80112DF0
+#define OVL2_DF0 menuCardState
 
 /* D_80112DDC's record seen as its per-mode tables: state bytes at 0x14..0x23, 16-byte rows at 0x24, 4-byte rows at 0x84..0xB3, line lists at 0xB8, row order lists at 0xC8. */
 typedef struct {
@@ -138,7 +138,7 @@ typedef struct {
 #define PAD_TRIG_D2568 (*(u32 *)(gameDisplayState + 0x12C))
 #define PAD_REP_D2568 (*(u32 *)(gameDisplayState + 0x130))
 
-void func_800D2568(void)
+void handlePanelMenuInput(void)
 {
     int lock;
     int moved;
@@ -274,7 +274,7 @@ void func_800D2568(void)
     }
 }
 
-void func_800D2BCC(void)
+void finishPanelMenuSelection(void)
 {
     if (getMenuRampState(1) != 0) {
         return;
@@ -321,7 +321,7 @@ void func_800D2BCC(void)
     }
 }
 
-void func_800D2D74(void)
+void stepThreeWayChoiceOpening(void)
 {
     if (getDrawSlotPhase(0, 1) == 0) {
         (*(int *)(*(int *)&menuGraphics + 0x1A4))++;
@@ -361,7 +361,7 @@ void stepThreeWayChoice(void)
     }
 }
 
-int func_800D2FA8(void)
+int finishThreeWayChoice(void)
 {
     unsigned char *p;
     unsigned char *q;
@@ -399,7 +399,7 @@ int func_800D2FA8(void)
     D_80112DDC[1] = 0;
 }
 
-void func_800D3088(void)
+void initControlMenu(void)
 {
     int i;
 
@@ -424,22 +424,22 @@ void func_800D3088(void)
     loadControlMenu();
 }
 
-void func_800D31A8(void) {
+void controlPage0TextNoOp(void) {
 }
 
-void func_800D31B0(void)
+void setControlPage1TextStyle(void)
 {
     selectOverlayFont(6);
     setOverlayTextColor(0x80, 0x80, 0x80);
 }
 
-void func_800D31E0(void)
+void setControlPage2TextStyle(void)
 {
     selectOverlayFont(6);
     setOverlayTextColor(0x80, 0x80, 0x80);
 }
 
-void func_800D3210(void)
+void setControlPage3TextStyle(void)
 {
     int x;
 
@@ -448,24 +448,24 @@ void func_800D3210(void)
     setOverlayTextColor(x, x, x);
 }
 
-void func_800D3240(void)
+void setControlPageTextStyle(void)
 {
     if (*(short *)(*(int *)&D_80112DDC + 0xC) == 0)
-        func_800D31A8();
+        controlPage0TextNoOp();
     if (*(short *)(*(int *)&D_80112DDC + 0xC) == 1)
-        func_800D31B0();
+        setControlPage1TextStyle();
     if (*(short *)(*(int *)&D_80112DDC + 0xC) == 2)
-        func_800D31E0();
+        setControlPage2TextStyle();
     if (*(short *)(*(int *)&D_80112DDC + 0xC) == 3)
-        func_800D3210();
+        setControlPage3TextStyle();
 }
 
-void func_800D32DC(void)
+void enableOverlayTextHighlight(void)
 {
     setOverlayTextHighlight(1);
 }
 
-int func_800D32FC(int arg)
+int resolveControlButtonLabel(int arg)
 {
     if (arg == 0x13) {
         if (D_80112DDC[0xB4] == 1) {
@@ -485,7 +485,7 @@ int func_800D32FC(int arg)
     return arg;
 }
 
-void func_800D3388(void)
+void drawControlPage0ButtonLabels(void)
 {
     unsigned char *p;
     unsigned char *q;
@@ -514,65 +514,65 @@ void func_800D3388(void)
         }
     }
     m |= 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x95, &panelLabelRects[func_800D32FC(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[func_800D32FC(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[func_800D32FC(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[func_800D32FC(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[func_800D32FC(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[func_800D32FC(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x15C, &panelLabelRects[func_800D32FC(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x8A, &panelLabelRects[func_800D32FC(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xA9, &panelLabelRects[func_800D32FC(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xC7, &panelLabelRects[func_800D32FC(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xE5, &panelLabelRects[func_800D32FC(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x103, &panelLabelRects[func_800D32FC(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x121, &panelLabelRects[func_800D32FC(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x13F, &panelLabelRects[func_800D32FC(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x15D, &panelLabelRects[func_800D32FC(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x95, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x15C, &panelLabelRects[resolveControlButtonLabel(p[6])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x8A, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xA9, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xC7, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xE5, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x103, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x121, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x13F, &panelLabelRects[resolveControlButtonLabel(p[13])], ((m >> 14) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x15D, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 15) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
-void func_800D38EC(void)
+void drawControlPage1ButtonLabels(void)
 {
     unsigned char *p;
     int m;
 
     p = D_80112DDC + 0x34;
     m = 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[func_800D32FC(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[func_800D32FC(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[func_800D32FC(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[func_800D32FC(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB7, &panelLabelRects[func_800D32FC(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xD8, &panelLabelRects[func_800D32FC(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xF9, &panelLabelRects[func_800D32FC(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x11A, &panelLabelRects[func_800D32FC(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x13B, &panelLabelRects[func_800D32FC(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB7, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xD8, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xF9, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x11A, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x13B, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
-void func_800D3BE0(void)
+void drawControlPage2ButtonLabels(void)
 {
     unsigned char *p;
     int m;
 
     p = D_80112DDC + 0x44;
     m = 1 << D_80112DDC[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xA0, &panelLabelRects[func_800D32FC(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xC1, &panelLabelRects[func_800D32FC(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xE2, &panelLabelRects[func_800D32FC(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x103, &panelLabelRects[func_800D32FC(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x124, &panelLabelRects[func_800D32FC(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x145, &panelLabelRects[func_800D32FC(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x95, &panelLabelRects[func_800D32FC(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB4, &panelLabelRects[func_800D32FC(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xD3, &panelLabelRects[func_800D32FC(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xF2, &panelLabelRects[func_800D32FC(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x111, &panelLabelRects[func_800D32FC(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x130, &panelLabelRects[func_800D32FC(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x14F, &panelLabelRects[func_800D32FC(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xA0, &panelLabelRects[resolveControlButtonLabel(p[0])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xC1, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0xE2, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x103, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x124, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x28, 0x145, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x95, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB4, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xD3, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xF2, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x111, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x130, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x14F, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
-void func_800D3FA0(void)
+void drawControlPage3ButtonLabels(void)
 {
     unsigned char *d;
     unsigned char *p;
@@ -581,44 +581,44 @@ void func_800D3FA0(void)
     d = D_80112DDC;
     p = d + 0x54;
     m = 1 << d[0x1F];
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x96, &panelLabelRects[func_800D32FC(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0xB5, &panelLabelRects[func_800D32FC(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0xEE, &panelLabelRects[func_800D32FC(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x10C, &panelLabelRects[func_800D32FC(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x154, &panelLabelRects[func_800D32FC(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0x91, &panelLabelRects[func_800D32FC(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xB1, &panelLabelRects[func_800D32FC(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xD0, &panelLabelRects[func_800D32FC(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xF1, &panelLabelRects[func_800D32FC(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x96, &panelLabelRects[func_800D32FC(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB5, &panelLabelRects[func_800D32FC(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xEE, &panelLabelRects[func_800D32FC(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
-    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x10C, &panelLabelRects[func_800D32FC(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x96, &panelLabelRects[resolveControlButtonLabel(p[1])], ((m >> 1) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[8])], ((m >> 2) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0xEE, &panelLabelRects[resolveControlButtonLabel(d[0x54])], ((m >> 3) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[7])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x29, 0x154, &panelLabelRects[resolveControlButtonLabel(p[14])], ((m >> 5) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0x91, &panelLabelRects[resolveControlButtonLabel(p[2])], ((m >> 6) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xB1, &panelLabelRects[resolveControlButtonLabel(p[3])], ((m >> 7) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xD0, &panelLabelRects[resolveControlButtonLabel(p[4])], ((m >> 8) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0x90, 0xF1, &panelLabelRects[resolveControlButtonLabel(p[5])], ((m >> 9) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x96, &panelLabelRects[resolveControlButtonLabel(p[11])], ((m >> 10) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xB5, &panelLabelRects[resolveControlButtonLabel(p[12])], ((m >> 11) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0xEE, &panelLabelRects[resolveControlButtonLabel(p[10])], ((m >> 12) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
+    ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad(0xFC, 0x10C, &panelLabelRects[resolveControlButtonLabel(p[9])], ((m >> 13) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
     if (getMenuRampState(6) == 2) {
         setOverlayTextOrderingTable(menuGraphics[2]);
     }
     setOverlayTextOrderingTable(-1);
 }
 
-void func_800D4394(void)
+void drawControlButtonLabels(void)
 {
     Unk80112DDC *p;
 
     p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 0)
-        func_800D3388();
+        drawControlPage0ButtonLabels();
     p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 1)
-        func_800D38EC();
+        drawControlPage1ButtonLabels();
     p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 2)
-        func_800D3BE0();
+        drawControlPage2ButtonLabels();
     p = (Unk80112DDC *)*(int *)&D_80112DDC;
     if (p->f == 3)
-        func_800D3FA0();
+        drawControlPage3ButtonLabels();
 }
 
-void func_800D4430(void)
+void drawControlPage0AxisLabels(void)
 {
     unsigned short pos[4];
     int d[4];
@@ -681,7 +681,7 @@ void func_800D4430(void)
     ((Ovl2Dd *)D_80112DDC)->f8 = appendTexturedPanelQuad((short)(pos[0] + 0x10F), 0xE7, &panelOptionRects[p[3] + (1 - d[3])], ((m >> 4) & 1) + 1, ((Ovl2Dd *)D_80112DDC)->f8);
 }
 
-void func_800D47DC(void)
+void drawControlPage1AxisLabels(void)
 {
     unsigned char *options;
     unsigned char *direction;
@@ -714,7 +714,7 @@ void func_800D47DC(void)
     ((Ovl2Dd *)D_80112DDC)->f8 = next;
 }
 
-void func_800D48F8(void)
+void drawControlPage3AxisLabels(void)
 {
     unsigned short pos[4];
     int d[4];
@@ -782,15 +782,15 @@ void func_800D4CA4(void) {
 
     p = (short *)D_80112DDC;
     if (p[6] == 0) {
-        func_800D4430();
+        drawControlPage0AxisLabels();
     }
     p = (short *)D_80112DDC;
     if (p[6] == 1) {
-        func_800D47DC();
+        drawControlPage1AxisLabels();
     }
     p = (short *)D_80112DDC;
     if (p[6] == 3) {
-        func_800D48F8();
+        drawControlPage3AxisLabels();
     }
 }
 
@@ -2036,14 +2036,14 @@ int func_800D8CA8(void)
         setActiveDrawSlotMask(2, 0xC);
     }
     if (OVL2_DDT->f10 == 0) {
-        func_800D3240();
+        setControlPageTextStyle();
     }
     if (OVL2_DDT->f10 == 1) {
         if (D_80112DDC[0x1C] == 0) {
             func_800D4CA4();
         }
         if (D_80112DDC[0x1C] == 1) {
-            func_800D4394();
+            drawControlButtonLabels();
         }
     }
     if (OVL2_DDT->f10 == 0) {
@@ -5494,18 +5494,18 @@ int emitMenuDrawScripts(int cursor)
 
 int resetMenuCardPorts(void)
 {
-    OVL2_DF0->f28 = 1;
-    OVL2_DF0->f34C[0] = 1;
+    OVL2_DF0->pollingEnabled = 1;
+    OVL2_DF0->pollStep[0] = 1;
     OVL2_DF0->f348[0] = 0;
     OVL2_DF0->f34A[0] = 0;
     OVL2_DF0->f30[0] = 0;
     OVL2_DF0->f350[0] = 0;
-    OVL2_DF0->f34C[1] = 1;
+    OVL2_DF0->pollStep[1] = 1;
     OVL2_DF0->f348[1] = 0;
     OVL2_DF0->f34A[1] = 0;
     OVL2_DF0->f30[1] = 0;
     OVL2_DF0->f350[1] = 0;
-    OVL2_DF0->f354 = 0;
+    OVL2_DF0->pollingPort = 0;
     return 1;
 }
 
@@ -5521,25 +5521,25 @@ int stopMenuCardPollingAndCheckIdle(void)
 
 int getMenuCardPortStatus(s32 i)
 {
-    if (D_80112DF0->f348[i] == 0) {
-        if (D_80112DF0->f2C[i] != 2) {
+    if (menuCardState->f348[i] == 0) {
+        if (menuCardState->f2C[i] != 2) {
             return 0;
         }
         return 6;
     }
-    switch (D_80112DF0->f2C[i]) {
+    switch (menuCardState->f2C[i]) {
     case 1:
         return 1;
     case 2:
         return 2;
     case 0:
     case 3:
-        switch (D_80112DF0->f30[i]) {
+        switch (menuCardState->f30[i]) {
         case 0:
-            if (D_80112DF0->f34A[i] == 1) {
+            if (menuCardState->f34A[i] == 1) {
                 return 5;
             }
-            if (D_80112DF0->f34A[i] == 0) {
+            if (menuCardState->f34A[i] == 0) {
                 return 4;
             }
             /* fallthrough */
@@ -5558,19 +5558,19 @@ int getMenuCardPortStatus(s32 i)
 int pollMenuCardEvent(int index, int value)
 {
     if (TestEvent(OVL2_DF0->events[0]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 0;
     }
     if (TestEvent(OVL2_DF0->events[1]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 1;
     }
     if (TestEvent(OVL2_DF0->events[2]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 2;
     }
     if (TestEvent(OVL2_DF0->events[3]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 3;
     }
     return -1;
@@ -5595,19 +5595,19 @@ void drainMenuCardClearEvents(void)
 int pollMenuCardClearEvent(int index, int value)
 {
     if (TestEvent(OVL2_DF0->events[4]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 0;
     }
     if (TestEvent(OVL2_DF0->events[5]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 1;
     }
     if (TestEvent(OVL2_DF0->events[6]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 2;
     }
     if (TestEvent(OVL2_DF0->events[7]) == 1) {
-        OVL2_DF0->f34C[index] = value;
+        OVL2_DF0->pollStep[index] = value;
         return 3;
     }
     return -1;
@@ -6130,7 +6130,7 @@ void openMenuCardEvents(void)
 
 void requestMenuCardPollingStop(void)
 {
-    OVL2_DF0->f28 = 0;
+    OVL2_DF0->pollingEnabled = 0;
 }
 
 void initializeMenuCardState(void)
@@ -6377,37 +6377,37 @@ void updateMenuCardPortPolling(void)
 {
     int port;
 
-    port = OVL2_DF0->f354;
-    switch (OVL2_DF0->f34C[port]) {
+    port = OVL2_DF0->pollingPort;
+    switch (OVL2_DF0->pollStep[port]) {
     case 0:
-        OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+        OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
         break;
     case 1:
         drainMenuCardEvents();
         _card_info(port << 4);
-        OVL2_DF0->f34C[port] = 2;
-        OVL2_DF0->f318 = 300;
+        OVL2_DF0->pollStep[port] = 2;
+        OVL2_DF0->infoPollCountdown = 300;
         break;
     case 2:
-        OVL2_DF0->f34E[port] = pollMenuCardEvent(port, 3);
-        if (OVL2_DF0->f318 < 0)
-            OVL2_DF0->f34C[port] = 1;
+        OVL2_DF0->pollEventResult[port] = pollMenuCardEvent(port, 3);
+        if (OVL2_DF0->infoPollCountdown < 0)
+            OVL2_DF0->pollStep[port] = 1;
         else
-            OVL2_DF0->f318--;
+            OVL2_DF0->infoPollCountdown--;
         break;
     case 3:
-        switch (OVL2_DF0->f2C[port] = OVL2_DF0->f34E[port]) {
+        switch (OVL2_DF0->f2C[port] = OVL2_DF0->pollEventResult[port]) {
         case 0:
             if (OVL2_DF0->f348[port] == 1) {
-                if (OVL2_DF0->f28 != 0)
-                    OVL2_DF0->f34C[port] = 1;
+                if (OVL2_DF0->pollingEnabled != 0)
+                    OVL2_DF0->pollStep[port] = 1;
                 else
-                    OVL2_DF0->f34C[port] = 0;
-                OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+                    OVL2_DF0->pollStep[port] = 0;
+                OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             } else {
                 drainMenuCardClearEvents();
                 _card_clear(port << 4);
-                OVL2_DF0->f34C[port] = 4;
+                OVL2_DF0->pollStep[port] = 4;
             }
             break;
         case 2:
@@ -6417,18 +6417,18 @@ void updateMenuCardPortPolling(void)
                 OVL2_DF0->f348[port] = 0;
                 OVL2_DF0->f350[port]++;
             }
-            if (OVL2_DF0->f28 != 0)
-                OVL2_DF0->f34C[port] = 1;
+            if (OVL2_DF0->pollingEnabled != 0)
+                OVL2_DF0->pollStep[port] = 1;
             else
-                OVL2_DF0->f34C[port] = 0;
-            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+                OVL2_DF0->pollStep[port] = 0;
+            OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             OVL2_DF0->f34A[port] = 0;
             break;
         case 3:
             OVL2_DF0->f2C[port] = 0;
             drainMenuCardClearEvents();
             _card_clear(port << 4);
-            OVL2_DF0->f34C[port] = 4;
+            OVL2_DF0->pollStep[port] = 4;
             OVL2_DF0->f348[port] = 0;
             OVL2_DF0->f350[port] = 0;
             break;
@@ -6439,39 +6439,39 @@ void updateMenuCardPortPolling(void)
                 OVL2_DF0->f348[port] = 0;
                 OVL2_DF0->f350[port]++;
             }
-            if (OVL2_DF0->f28 == 1)
-                OVL2_DF0->f34C[port] = 1;
+            if (OVL2_DF0->pollingEnabled == 1)
+                OVL2_DF0->pollStep[port] = 1;
             else
-                OVL2_DF0->f34C[port] = 0;
-            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+                OVL2_DF0->pollStep[port] = 0;
+            OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             break;
         default:
             OVL2_DF0->f348[port] = 1;
-            OVL2_DF0->f34C[port] = 1;
-            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+            OVL2_DF0->pollStep[port] = 1;
+            OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             break;
         }
         break;
     case 4:
         do {
-            OVL2_DF0->f34E[port] = pollMenuCardClearEvent(port, 5);
-        } while (OVL2_DF0->f34E[port] == 0xFF);
+            OVL2_DF0->pollEventResult[port] = pollMenuCardClearEvent(port, 5);
+        } while (OVL2_DF0->pollEventResult[port] == 0xFF);
         break;
     case 5:
-        OVL2_DF0->f2C[port] = OVL2_DF0->f34E[port];
+        OVL2_DF0->f2C[port] = OVL2_DF0->pollEventResult[port];
         drainMenuCardEvents();
         _card_load(port << 4);
-        OVL2_DF0->f34C[port] = 6;
+        OVL2_DF0->pollStep[port] = 6;
         break;
     case 6:
-        OVL2_DF0->f34E[port] = pollMenuCardEvent(port, 7);
+        OVL2_DF0->pollEventResult[port] = pollMenuCardEvent(port, 7);
         break;
     case 7:
-        OVL2_DF0->f30[port] = OVL2_DF0->f34E[port];
+        OVL2_DF0->f30[port] = OVL2_DF0->pollEventResult[port];
         OVL2_DF0->f348[port] = 1;
         switch (OVL2_DF0->f30[port]) {
         case 0:
-            OVL2_DF0->f34C[port] = 8;
+            OVL2_DF0->pollStep[port] = 8;
             break;
         case 1:
         case 2:
@@ -6481,12 +6481,12 @@ void updateMenuCardPortPolling(void)
                 OVL2_DF0->f348[port] = 0;
                 OVL2_DF0->f350[port]++;
             }
-            OVL2_DF0->f34C[port] = 1;
+            OVL2_DF0->pollStep[port] = 1;
             break;
         case 3:
             OVL2_DF0->f348[port] = 1;
-            OVL2_DF0->f34C[port] = 1;
-            OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+            OVL2_DF0->pollStep[port] = 1;
+            OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
             break;
         }
         break;
@@ -6494,9 +6494,9 @@ void updateMenuCardPortPolling(void)
         if ((OVL2_DF0->f3C = open(OVL2_DF0->f2B4[port], 0x8001)) != -1)
             OVL2_DF0->f34A[port] = 1;
         close(OVL2_DF0->f3C);
-        OVL2_DF0->f34C[port] = 1;
+        OVL2_DF0->pollStep[port] = 1;
         OVL2_DF0->f348[port] = 1;
-        OVL2_DF0->f354 = 1 - OVL2_DF0->f354;
+        OVL2_DF0->pollingPort = 1 - OVL2_DF0->pollingPort;
         break;
     }
 }
