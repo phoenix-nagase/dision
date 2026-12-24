@@ -742,7 +742,7 @@ void updateFileSelection(void)
                     unpackTitleSaveRecord(titleMenuState->fileCursor);
                     titleMenuState->page = 0xB;
                     titleMenuState->pageStep = 0;
-                    gameDisplayState->f954 = 2;
+                    gameDisplayState->menuEntryMode = 2;
                     gameDisplayState->menuRecordBlock.menuModeFlags &= ~0x10;
                 }
                 if (titleMenuState->fileCursor == 6) {
@@ -838,7 +838,7 @@ void updateNewFileDifficulty(void)
         titleMenuState->page = 0xB;
         titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        gameDisplayState->f954 = 2;
+        gameDisplayState->menuEntryMode = 2;
         gameDisplayState->missionSlot = 1;
     } else if (gameDisplayState->input.pressed & 0x20) {
         titleMenuState->page = 9;

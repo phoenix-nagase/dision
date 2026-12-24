@@ -67,7 +67,7 @@ int initMenuScene(void)
     } else if (OVL2_CX->menuModeFlags & 8) {
         OVL2_GS->menuBank = 1;
         OVL2_GS->menuPhase = 0;
-    } else if (OVL2_CX->f954 == 0 || OVL2_CX->f954 == 3) {
+    } else if (OVL2_CX->menuEntryMode == 0 || OVL2_CX->menuEntryMode == 3) {
         OVL2_GS->menuBank = 0;
     } else {
         OVL2_GS->menuBank = 1;
@@ -87,7 +87,7 @@ int initMenuScene(void)
     OVL2_GS->f50 = 0;
     if (OVL2_CX->menuModeFlags & 8)
         return 2;
-    if (OVL2_CX->f954 != 0 && OVL2_CX->f954 != 3)
+    if (OVL2_CX->menuEntryMode != 0 && OVL2_CX->menuEntryMode != 3)
         return 2;
     return 1;
 }
@@ -118,11 +118,11 @@ int fadeInMenuBackground(void)
 int startMenuEntryTrail(void) {
     short v;
 
-    v = *(short *)(gameDisplayState + 0x954);
+    v = OVL2_CX->menuEntryMode;
     if (v == 0 || v == 3) {
         startMenuTrail();
     }
-    if (*(short *)(gameDisplayState + 0x954) == 2) {
+    if (OVL2_CX->menuEntryMode == 2) {
         startMenuTrail();
     } else if (OVL2_CX->menuModeFlags & 0x20) {
         startMenuTrail();
@@ -136,7 +136,7 @@ int waitForMenuTrailStart(void)
     int v;
 
     a = gameDisplayState;
-    v = *(short *)(a + 0x954);
+    v = ((Ovl2Ctx *)a)->menuEntryMode;
     if (v == 0 || v == 3 || v == 2 || (((Ovl2Ctx *)a)->menuModeFlags & 0x20)) {
         if (((MenuEffectState *)menuEffects)->ringState == 1)
             return 2;
@@ -510,7 +510,7 @@ void stepMenuChoice(void)
         if (OVL2_GS->menuChoice == 0) {
             if (!(OVL2_CX->menuModeFlags & 0x10))
                 reverseDrawSlotMotion(0, 1);
-            if (OVL2_GS->menuChoice == 0 && (OVL2_CX->missionSlot == 59 || OVL2_CX->f954 == 3))
+            if (OVL2_GS->menuChoice == 0 && (OVL2_CX->missionSlot == 59 || OVL2_CX->menuEntryMode == 3))
                 OVL2_GS->loadStep = 8;
         }
         if (OVL2_GS->menuChoice == 1) {

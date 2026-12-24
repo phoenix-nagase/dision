@@ -3014,7 +3014,7 @@ u_long *drawStageEffects(u_long *arg0, u_long *arg1)
     drawActiveBursts((u32 *)&stageEffects->burstMask);
     drawGunFlash(&stageEffects->gun);
     drawActiveLineEffects((u16 *)&stageEffects->lineMasks);
-    if (gameDisplayState->f3A5 != 0 || (stageScene->activeCamera->mode & 0x200)) {
+    if (gameDisplayState->replayCycleMode != 0 || (stageScene->activeCamera->mode & 0x200)) {
         drawToggledScreenEffects((int *)sp);
     }
     return sp->packetCursor;

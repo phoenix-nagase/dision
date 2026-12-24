@@ -320,7 +320,7 @@ typedef struct {
     u8 playerCameraChoice;
     s32 f3A0;
     u8 f3A4;
-    u8 f3A5;
+    u8 replayCycleMode;
     u8 stageCycleIndex;
     u8 f3A7;
     u8 menuStreamIndex;
@@ -332,7 +332,7 @@ typedef struct {
     s32 f3B0, f3B4;
     ReplayData replay;
     char playerName[12];
-    s16 f954;
+    s16 menuEntryMode;
     char pad956;
     u8 f957;
     u16 f958;

@@ -123,7 +123,7 @@ void initResidentDisplayState(void)
     gameDisplayState->playerCameraChoice = 0;
     gameDisplayState->f3A0 = 0;
     gameDisplayState->f3A4 = 0;
-    gameDisplayState->f3A5 = 0;
+    gameDisplayState->replayCycleMode = 0;
     gameDisplayState->stageCycleIndex = 0;
     gameDisplayState->screenEffectFlags = 0;
     gameDisplayState->f3A7 = 1;
@@ -135,7 +135,7 @@ void initResidentDisplayState(void)
     gameDisplayState->f3AC = 0;
     gameDisplayState->f3B0 = 0;
     gameDisplayState->f3B4 = 0;
-    gameDisplayState->f954 = 0;
+    gameDisplayState->menuEntryMode = 0;
     gameDisplayState->menuRecordBlock.pictureListIndex = 0;
 
     gameDisplayState->menuRecordBlock.menuModeFlags = 0;

@@ -449,7 +449,7 @@ typedef struct {
     char pad3A4[4];
     u8 menuStreamIndex;
     char pad3A9[0x954 - 0x3A9];
-    short f954;
+    short menuEntryMode;
     u8 debriefMediaVariant;
     u8 f957;
     char pad958[0x95D - 0x958];
@@ -534,7 +534,7 @@ typedef struct {
     int *f120;
     short f124;
     char pad126[2];
-    int f128;
+    int pictureComplete;
     int f12C;
     int f130;
     int f134;

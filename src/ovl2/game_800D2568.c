@@ -7031,7 +7031,7 @@ void drawTwinOrbitTrails(short px, short py)
 
 void beginStageHandoff(void)
 {
-    OVL2_CX->f954 = 1;
+    OVL2_CX->menuEntryMode = 1;
     setActiveDrawSlotMask(0, 0x1004001);
     OVL2_GS->menuStep = 1;
     setMenuTrailState(3);
@@ -7130,7 +7130,7 @@ void selectInitialViewerBank(void)
 {
     OVL2_GS->menuChoice = 0;
     OVL2_GS->menuPhase = 1;
-    switch (OVL2_CX->f954) {
+    switch (OVL2_CX->menuEntryMode) {
     case 0:
         OVL2_GS->viewerBank = 1;
         break;
@@ -7232,7 +7232,7 @@ int selectSaveMenuReturnPage(int a)
         saveMenuState[2] = 1;
         return 0;
     case 3:
-        OVL2_CX->f954 = a;
+        OVL2_CX->menuEntryMode = a;
         OVL2_CX->menuModeFlags |= 0x10;
         saveMenuState[2] = 1;
         return 0x12;

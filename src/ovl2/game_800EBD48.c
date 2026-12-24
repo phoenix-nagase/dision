@@ -88,7 +88,7 @@ void runMenuPageFrame(void)
             case 0x23:
             case 0x28:
             case 0x2D:
-                OVL2_CX->f954 = 2;
+                OVL2_CX->menuEntryMode = 2;
                 OVL2_CX->menuModeFlags |= 1;
                 OVL2_GS->f94 = 0x60000003;
                 break;
@@ -1182,18 +1182,18 @@ void stepBriefingToPenultimatePage(void)
             VIEW_PAGE++;
             setMenuRamp(5, 1, 0, 0xA);
         } else {
-            *(int *)((char *)menuGraphics + 0x128) = 1;
+            OVL2_GS->pictureComplete = 1;
         }
     }
     setDrawSelectionByte(1, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2]);
     if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2] != 0 && getMenuRampState(3) == 0) {
-        if (*(int *)((char *)menuGraphics + 0x128) == 0)
+        if (OVL2_GS->pictureComplete == 0)
             setMenuRamp(3, 1, 0, 0xA);
         VIEW_ARROW = 1;
     }
     setDrawSelectionByte(2, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1]);
     if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1] != 0 && getMenuRampState(4) == 0) {
-        if (*(int *)((char *)menuGraphics + 0x128) == 0)
+        if (OVL2_GS->pictureComplete == 0)
             setMenuRamp(4, 1, 0, 0xA);
         VIEW_ARROW = 2;
     }
@@ -1237,18 +1237,18 @@ void stepBriefingToLastPage(void)
             VIEW_PAGE++;
             setMenuRamp(5, 1, 0, 0xA);
         } else {
-            *(int *)((char *)menuGraphics + 0x128) = 1;
+            OVL2_GS->pictureComplete = 1;
         }
     }
     setDrawSelectionByte(1, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2]);
     if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2] != 0 && getMenuRampState(3) == 0) {
-        if (*(int *)((char *)menuGraphics + 0x128) == 0)
+        if (OVL2_GS->pictureComplete == 0)
             setMenuRamp(3, 1, 0, 0xA);
         VIEW_ARROW = 1;
     }
     setDrawSelectionByte(2, briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1]);
     if (briefingPages[VIEW_SET].arrows[VIEW_PAGE * 2 + 1] != 0 && getMenuRampState(4) == 0) {
-        if (*(int *)((char *)menuGraphics + 0x128) == 0)
+        if (OVL2_GS->pictureComplete == 0)
             setMenuRamp(4, 1, 0, 0xA);
         VIEW_ARROW = 2;
     }
@@ -1784,7 +1784,7 @@ void configurePictureLayout(short kind)
     case 10:
         menuGraphics[0x47] = 1;
         gameDisplayState[0x95E]++;
-        *(short *)(gameDisplayState + 0x954) = 2;
+        OVL2_CX->menuEntryMode = 2;
         break;
     }
 }
@@ -1923,7 +1923,7 @@ void initStagePictureList(void)
     switch (stagePictureModes[OVL2_CX->missionSlot]) {
     case 0:
         OVL2_GS->f94 = 0x60000002;
-        OVL2_CX->f954 = 1;
+        OVL2_CX->menuEntryMode = 1;
         break;
     case 1:
         break;
@@ -1935,7 +1935,7 @@ void initStagePictureList(void)
             OVL2_CX->missionSlot = 57;
         }
         OVL2_CX->f3A0 = 2;
-        OVL2_CX->f954 = 1;
+        OVL2_CX->menuEntryMode = 1;
         OVL2_GS->f94 = 0x60000005;
         break;
     }
@@ -1975,7 +1975,7 @@ void initStagePictureList(void)
         OVL2_GS->f94 = 0x60000005;
         OVL2_CX->f3A0 = 3;
         OVL2_CX->pictureListIndex++;
-        OVL2_CX->f954 = 2;
+        OVL2_CX->menuEntryMode = 2;
         OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
         unlockDetailsForPicture(*SINGLE_PIC->current);
     }
@@ -2058,7 +2058,7 @@ void stepStagePictureFadeIn(void)
 void advancePictureListAfterEffect(void)
 {
     if (((MenuEffectState *)menuEffects)->ringState == 2) {
-        if (*(short *)(gameDisplayState + 0x954) == 1) {
+        if (OVL2_CX->menuEntryMode == 1) {
             if (((PictureState *)pictureViewer)->remaining != 0) {
                 initDrawSlotMotion(0, 0xF);
                 setActiveDrawSlotMask(0, 0x8000);
@@ -2078,7 +2078,7 @@ void advancePictureListAfterEffect(void)
             setActiveDrawSlotMask(0, 3);
             startMenuPathSprites();
             *(char *)(gameDisplayState + 0x95E) = 0;
-            *(short *)(gameDisplayState + 0x954) = 0;
+            OVL2_CX->menuEntryMode = 0;
         } else {
             OVL2_GS->menuStep = 3;
             initDrawSlotMotion(0, 0xF);
@@ -2334,7 +2334,7 @@ int startPicturePresentation(void *arg)
     } else {
         OVL2_GS->menuStep = 11;
     }
-    OVL2_GS->f128 = 0;
+    OVL2_GS->pictureComplete = 0;
     return 1;
 }
 
@@ -2382,7 +2382,7 @@ void updatePictureDisplay(void *arg)
             stepPictureMovie(0x40);
         else
             stepPictureMovie(0x10);
-        if (OVL2_GS->f128 == 0) {
+        if (OVL2_GS->pictureComplete == 0) {
             for (i = 0; i < OVL2_PIC->count; i++) {
                 OVL2_GS->packetCursor = (int)drawPagedTexture(
                     (POLY_FT4 *)OVL2_GS->packetCursor, (u_long *)(OVL2_GS->activeOrderingTable + 8),
@@ -2399,7 +2399,7 @@ void updatePictureDisplay(void *arg)
             char *w = F1D_VW;
             Ovl2Gs *g = OVL2_GS;
             ((PictureState *)w)->textState = 0;
-            g->f128 = 1;
+            g->pictureComplete = 1;
         }
     }
     if (OVL2_PIC->textState == 1 && (F1D_CX->pressed & 0x10))
@@ -2407,7 +2407,7 @@ void updatePictureDisplay(void *arg)
     OVL2_GS->packetCursor = (int)updateAndDrawInputSprites((u_long *)OVL2_GS->activeOrderingTable, (u_long *)OVL2_GS->packetCursor);
     v = F1D_VW;
     gs = OVL2_GS;
-    if (((PictureState *)v)->scriptActive == 0 || gs->f128 == 1) {
+    if (((PictureState *)v)->scriptActive == 0 || gs->pictureComplete == 1) {
         RECT rect;
 
         idx = *((PictureState *)v)->current;
@@ -2432,7 +2432,7 @@ void updatePictureDisplay(void *arg)
                 OVL2_GS->f94 = 0x60000005;
                 x->f3A0 = 3;
                 x->menuStreamIndex = 0x1D;
-                x->f954 = 1;
+                x->menuEntryMode = 1;
                 F1D_CX->pictureListIndex = 0;
                 return;
             }
@@ -2621,7 +2621,7 @@ int finishPictureList(void)
         OVL2_GS->f11C = 1;
         c = OVL2_CX;
         c->pictureListIndex++;
-        c->f954 = 2;
+        c->menuEntryMode = 2;
         OVL2_CX->menuStreamIndex = pictureSelectionIds[*SINGLE_PIC->current - 8];
         unlockDetailsForPicture(*SINGLE_PIC->current);
         return 0;
@@ -2655,7 +2655,7 @@ int finishStagePictureList(void)
             OVL2_GS->f11C = 1;
             c = (Ovl2Ctx *)gameDisplayState;
             c->pictureListIndex++;
-            c->f954 = 2;
+            c->menuEntryMode = 2;
             idx = *((PictureState *)pictureViewer)->current;
             s = pictureSelectionIds[idx - 8];
             unlockDetailsForPicture(idx);
@@ -2664,7 +2664,7 @@ int finishStagePictureList(void)
         } else {
             ((Ovl2Ctx *)gameDisplayState)->pictureListIndex = 0;
             ((Ovl2Ctx *)gameDisplayState)->menuModeFlags &= ~0x80;
-            ((Ovl2Ctx *)gameDisplayState)->f954 = 0;
+            ((Ovl2Ctx *)gameDisplayState)->menuEntryMode = 0;
         }
     }
 }
@@ -3852,7 +3852,7 @@ int checkFiveMissionRanks(int a0)
 {
     char *p = gameDisplayState + 0x95C;
 
-    if (*(short *)(gameDisplayState + 0x954) != 1)
+    if (OVL2_CX->menuEntryMode != 1)
         return 0;
     if (!(p[0x2E2] || p[0x31E] || p[0x35A] || p[0x396] || a0 == 0x22))
         return 0;

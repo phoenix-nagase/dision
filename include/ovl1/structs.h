@@ -396,6 +396,6 @@ typedef struct {
     u8 f12;
 } Local800BCE48;
 
-typedef struct { char pad0[0x12C]; s32 pressed; char pad1[0x824]; s16 f954; char pad2[0x12]; s32 saveId; } UnkBCE60F;
+typedef struct { char pad0[0x12C]; s32 pressed; char pad1[0x824]; s16 menuEntryMode; char pad2[0x12]; s32 saveId; } UnkBCE60F;
 
 #endif /* OVL1_STRUCTS_H */

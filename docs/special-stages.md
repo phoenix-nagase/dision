@@ -63,7 +63,7 @@ decrement at 80076FA4.
 
 ## Stage 42 replay and exits
 
-With the replay cycle enabled at context +0x3A5, entry 34 at
+With `replayCycleMode` (+0x3A5) set, entry 34 at
 800B0BD0 selects stage 42 and slot 24 directly. Setup at 80032754
 overrides the initial script request. Steps 15 through 17 load and
 bind replay file 556. Step 9 uses 8007F8E4 for playback and 80033DC0
