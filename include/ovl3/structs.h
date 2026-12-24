@@ -53,8 +53,8 @@ typedef struct {
     u_long *curOt;
     short s[8];
     short width, height;
-    int f58, f5C;
-    u_long *f60, *f64;
+    int streamId, f5C;
+    u_long *leftVramBackup, *rightVramBackup;
     int f68;
     St_8011B328 marker;
     Ovl3Records records;

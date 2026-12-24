@@ -47,7 +47,7 @@ typedef struct {
 
 typedef struct {
     s16 masterVolume, vabId;
-    s16 f4, f6, f8, fA;
+    s16 f4, fine, note, fA;
     u8 padC[8];
     int voices[3];
     u8 pad20[0x54];
@@ -254,10 +254,10 @@ int main(void)
             s->items[j].stripe01 = s->items[0].stripe01;
         }
         if (s->frame == 1)
-            s->audio.voices[0] = SsUtKeyOnV(0, s->audio.vabId, 0, 0, s->audio.f8, s->audio.f6, 127, 127);
+            s->audio.voices[0] = SsUtKeyOnV(0, s->audio.vabId, 0, 0, s->audio.note, s->audio.fine, 127, 127);
         if (s->frame == 115) {
-            s->audio.voices[1] = SsUtKeyOnV(1, s->audio.vabId, 0, 1, s->audio.f8, s->audio.f6, 127, 127);
-            s->audio.voices[2] = SsUtKeyOnV(2, s->audio.vabId, 0, 2, s->audio.f8, s->audio.f6, 127, 127);
+            s->audio.voices[1] = SsUtKeyOnV(1, s->audio.vabId, 0, 1, s->audio.note, s->audio.fine, 127, 127);
+            s->audio.voices[2] = SsUtKeyOnV(2, s->audio.vabId, 0, 2, s->audio.note, s->audio.fine, 127, 127);
         }
         if (s->fadeComplete == 1 && s->readComplete == 1) {
             SsUtKeyOffV(s->audio.voices[0]);
@@ -388,8 +388,8 @@ void initBootDisplayAndAudio(BootBuffer *buffers, BootState *state)
     SsSetSerialAttr(0, 0, 1);
     SsSetSerialVol(0, 127, 127);
     audio->f4 = 0;
-    audio->f6 = 0;
-    audio->f8 = 64;
+    audio->fine = 0;
+    audio->note = 64;
     audio->fA = 64;
 }
 

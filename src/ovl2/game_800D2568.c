@@ -3609,15 +3609,15 @@ void stepAudioMeter(void)
         switch (OVL2_MT->selectedControl) {
         case 0:
             if (OVL2_MT->trackSelectionMode == 0)
-                OVL2_SND->f8--;
+                OVL2_SND->requestedStreamIndex--;
             if (OVL2_MT->trackSelectionMode == 1)
-                OVL2_SND->f8 = CX20_DD1D0 % 32;
+                OVL2_SND->requestedStreamIndex = CX20_DD1D0 % 32;
             break;
         case 1:
             if (OVL2_MT->trackSelectionMode == 0)
-                OVL2_SND->f8++;
+                OVL2_SND->requestedStreamIndex++;
             if (OVL2_MT->trackSelectionMode == 1)
-                OVL2_SND->f8 = CX20_DD1D0 % 32;
+                OVL2_SND->requestedStreamIndex = CX20_DD1D0 % 32;
             break;
         case 2:
             OVL2_MT->trackSelectionMode = 0;
@@ -3648,29 +3648,29 @@ void stepAudioMeter(void)
         }
     }
     MENU_SELECTION_BYTES[1] = OVL2_MT->selectedControl;
-    if (syncStreamQueue(1) == 0 && (OVL2_SND->f0 & 1)) {
+    if (syncStreamQueue(1) == 0 && (OVL2_SND->streamFlags & 1)) {
         if (OVL2_MT->trackSelectionMode == 0)
-            OVL2_SND->f8++;
+            OVL2_SND->requestedStreamIndex++;
         if (OVL2_MT->trackSelectionMode == 1)
-            OVL2_SND->f8 = CX20_DD1D0 % 32;
+            OVL2_SND->requestedStreamIndex = CX20_DD1D0 % 32;
     }
-    if (OVL2_SND->f8 < 0)
-        OVL2_SND->f8 = 0x20;
-    if (OVL2_SND->f8 > 0x20)
-        OVL2_SND->f8 = 0;
+    if (OVL2_SND->requestedStreamIndex < 0)
+        OVL2_SND->requestedStreamIndex = 0x20;
+    if (OVL2_SND->requestedStreamIndex > 0x20)
+        OVL2_SND->requestedStreamIndex = 0;
     if (getCdRequestFlags() & 0x40000000)
-        OVL2_SND->f0 |= 2;
+        OVL2_SND->streamFlags |= 2;
     else
-        OVL2_SND->f0 &= ~2;
-    updateMenuStream(sel, OVL2_SND->f8);
+        OVL2_SND->streamFlags &= ~2;
+    updateMenuStream(sel, OVL2_SND->requestedStreamIndex);
     t = getCdStreamTicks();
     selectOverlayFont(3);
     setOverlayTextBlend(2);
     setOverlayTextColor(0x80, 0x80, 0x80);
     setOverlayTextPosition(0x66, 0x90);
-    printZeroFilledOverlayQuadText("%2d", OVL2_SND->f8);
+    printZeroFilledOverlayQuadText("%2d", OVL2_SND->requestedStreamIndex);
     setOverlayTextPosition(0x7C, 0x90);
-    printOverlayQuadText(soundTrackNames[OVL2_SND->f8]);
+    printOverlayQuadText(soundTrackNames[OVL2_SND->requestedStreamIndex]);
     selectOverlayFont(4);
     setOverlayTextBlend(2);
     setOverlayTextPosition(200, 0x18A);
@@ -3731,8 +3731,8 @@ void handleRecordConfirmInput(unsigned char *context)
             initDrawSlotMotion(0, 1);
             panelMenuState[0] = 0;
             panelMenuState[1] = 0;
-            ((Unk80112DC4_84 *)menuGraphics)->f84 = 0;
-            ((Unk80112DC4_84 *)menuGraphics)->f86 = 0;
+            ((Unk80112DC4_84 *)menuGraphics)->viewerBank = 0;
+            ((Unk80112DC4_84 *)menuGraphics)->menuStep = 0;
             gameDisplayState[0x95F] = 0;
             setResidentArenaCursor(*(int *)((char *)menuGraphics + 0x28));
             OVL2_CX->pressed = 0;

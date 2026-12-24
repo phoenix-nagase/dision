@@ -693,7 +693,7 @@ void advanceMenuTrailPath(MenuEffectState *a, Unk801016A4_1 *w)
     a->pathRemainder += t;
     a->pathSteps = a->pathRemainder / 390;
     a->pathRemainder %= 390;
-    a->f70 = t;
+    a->pathIncrement = t;
     if (a->pathSteps != 0) {
         a->ringScrollPhase = (a->ringScrollPhase + a->pathSteps) & 7;
         if (a->ringState == 1 || a->ringState == 3)
@@ -1315,7 +1315,7 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
         size = 0xFA00 / z;
         if (size < 2)
             size = 2;
-        w->f0 = z >> 8;
+        w->depthBucket = z >> 8;
         z = w->xA0 - (size >> 2);
         x1 = z + (size >> 1);
         y0 = w->yA2 - (size >> 1);
@@ -1333,7 +1333,7 @@ POLY_FT4 *advanceAndDrawMenuPathSprites(MenuEffectState *a, Unk80100B94_W *w, PO
         *(int *)&p->x2 = (y1 << 16) | z;
         *(int *)&p->x3 = (y1 << 16) | x1;
         gte_strgbo(p, 4);
-        z = w->f0;
+        z = w->depthBucket;
         if (z >= 0x100)
             z = 0xFF;
         o = (int *)(z * 4 + (int)ot); /* FAKE(expr): integer arithmetic puts the index first in the addu */
@@ -1620,9 +1620,9 @@ void *advanceAndDrawMenuTrails(MenuEffectState *a, Unk801016A4_1 *w, void *prim)
                 func_800A6748(&a->viewMatrix, &w->m0, &w->m40);
                 projectMenuTrailSection(a->trailVertices, w, 5);
                 if (j != 0)
-                    prim = drawMenuTrailSegment(a, w->f60, j - 1, prim);
+                    prim = drawMenuTrailSegment(a, w->currentSectionSxy, j - 1, prim);
                 for (k = 0; k < 5; k++)
-                    w->f74[k] = w->f60[k];
+                    w->previousSectionSxy[k] = w->currentSectionSxy[k];
             }
         }
     }
@@ -1843,7 +1843,7 @@ void placeGroundMarker(int arg)
     t = arg + 0xF;
     e->left = t;
     e->life = t;
-    e->f0 = MAP_VIEW->groundCommand->opcodeArgument;
+    e->iconIndex = MAP_VIEW->groundCommand->opcodeArgument;
     e->x = ((int)MAP_VIEW->groundCommand->mapX - 0x80) * 0x80;
     e->y = -MAP_VIEW->groundCommand->mapY / 10;
     e->z = ((int)MAP_VIEW->groundCommand->mapZ - 0x80) * 0x80;
@@ -1852,17 +1852,17 @@ void placeGroundMarker(int arg)
     e->angles.vz = 0;
 
     for (i = 0; i < 2; i++) {
-        b = ((Unk80112DC4_84 *)menuGraphics)->f38[i];
+        b = ((Unk80112DC4_84 *)menuGraphics)->mapQuadBuffers[i];
         o = MAP_VIEW->groundCommand->slot * 0x28;
         *(short *)(b + o + 0xB9A) = 0x303F;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB98) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB99) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA1) = (((short)e->f0 / 10) << 16 >> 12) - 0x40;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA8) = (((short)e->f0 % 10) << 16 >> 12) + 0x20;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA9) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBB0) = (((short)e->f0 % 10) << 16 >> 12) + 0x2F;
-        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBB1) = (((short)e->f0 / 10) << 16 >> 12) - 0x31;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB98) = (((short)e->iconIndex % 10) << 16 >> 12) + 0x20;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xB99) = (((short)e->iconIndex / 10) << 16 >> 12) - 0x40;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA0) = (((short)e->iconIndex % 10) << 16 >> 12) + 0x2F;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA1) = (((short)e->iconIndex / 10) << 16 >> 12) - 0x40;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA8) = (((short)e->iconIndex % 10) << 16 >> 12) + 0x20;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBA9) = (((short)e->iconIndex / 10) << 16 >> 12) - 0x31;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBB0) = (((short)e->iconIndex % 10) << 16 >> 12) + 0x2F;
+        *(char *)(MAP_VIEW->groundCommand->slot * 0x28 + b + 0xBB1) = (((short)e->iconIndex / 10) << 16 >> 12) - 0x31;
     }
 }
 
@@ -2713,21 +2713,21 @@ void initMapDrawBuffers(void)
     D_80112E2E = 0;
     D_80112E2C = 0;
     ((GroundView *)groundView)->markerMask = 0;
-    ((Unk80112DC4_84 *)menuGraphics)->f50 = 0;
+    ((Unk80112DC4_84 *)menuGraphics)->mapFrame = 0;
     ((GroundView *)groundView)->phaseStep += 1;
     ((GroundView *)groundView)->introDrawSelection = 0;
     updateMenuStream(1, *(short *)(gameDisplayState + 0x38C));
     j = 0;
     do {
         i = 0;
-        b = ((Unk80112DC4_84 *)menuGraphics)->f38[j];
+        b = ((Unk80112DC4_84 *)menuGraphics)->mapQuadBuffers[j];
         do {
             u = (Ovl2QuadTail *)(i * 0x28 + (unsigned long)b);
             i++;
             w = (Ovl2PrimHead *)((char *)u + 0xB8C);
             w->len = 9;
             w->code = 0x2C;
-            u->fBA2 = 0xF;
+            u->tpage = 0xF;
             w->r = 0x80;
             w->g = 0x80;
             w->b = 0x80;
@@ -2843,7 +2843,7 @@ int initMapScreen(void)
 
     t = *(short *)(gameDisplayState + 0x38C);
     if (mapTracks[t].id == -1) {
-        ((Unk80112DC4_84 *)menuGraphics)->f84 += 1;
+        ((Unk80112DC4_84 *)menuGraphics)->viewerBank += 1;
         return 0;
     }
     allocateGroundView(t);
@@ -2866,7 +2866,7 @@ int initMapScreen(void)
     }
     MAP_VIEW->selectionCount = 0;
     initGroundShadeColors();
-    ((Unk80112DC4_84 *)menuGraphics)->f86 += 1;
+    ((Unk80112DC4_84 *)menuGraphics)->menuStep += 1;
     groundView[0x9D4] = 0;
     groundView[0x9D5] = 0;
     MAP_VIEW->hide = 0;
@@ -2925,7 +2925,7 @@ void updateMapScreen(void)
 
             if (visible) {
                 e = MAP_VIEW->markers[i];
-                if ((short)e->f0 != 9 && (short)e->f0 < 0xB) {
+                if ((short)e->iconIndex != 9 && (short)e->iconIndex < 0xB) {
                     int dx = (e->x / 128 - ox) / 2;
                     int dy = -e->z / 128;
                     int code; /* FAKE(var): Load the tile command after the length byte. */
@@ -2938,7 +2938,7 @@ void updateMapScreen(void)
                     t->y0 = dy - cz + 0x124;
                     t->w = 3;
                     t->h = 6;
-                    switch ((short)e->f0) {
+                    switch ((short)e->iconIndex) {
                     case 0:
                     case 1:
                     case 10:
@@ -3111,40 +3111,40 @@ void *collectPreviewObjects(void *arg)
         e = sceneObjectSlots[i];
         if ((e->flags & 0x14000) != 0x14000 || cur == i)
             continue;
-        if (e->f5 & 1) {
+        if (e->modelFlags & 1) {
             if (sel == i) {
                 if (PREVIEW_CAM->activeCamera->mode & 6) {
-                    r->f4 = 2;
+                    r->drawFlags = 2;
                 } else {
                     goto four; /* FAKE(goto): shares the single r->f4 = 4 store of both paths */
                 }
             } else {
 four:
-                r->f4 = 4;
+                r->drawFlags = 4;
             }
         } else {
-            r->f4 = 1;
+            r->drawFlags = 1;
         }
-        r->f0 = e->f4;
-        r->f1 = e->f5;
-        r->f2 = e->f6;
-        r->f8 = &e->position;
-        r->fC = e->flags;
-        if (e->f48 == 0x2B)
+        r->modelIndex = e->modelIndex;
+        r->modelFlags = e->modelFlags;
+        r->modelFrameQ12 = e->modelFrameQ12;
+        r->position = &e->position;
+        r->markId = e->flags;
+        if (e->drawListSelector == 0x2B)
             r->f6 = 3;
-        else if (e->f48 == 0x23)
+        else if (e->drawListSelector == 0x23)
             r->f6 = 4;
-        else if (e->f48 == 0x24)
+        else if (e->drawListSelector == 0x24)
             r->f6 = 5;
         else
             r->f6 = 0;
         if (sel == i)
-            r->f5 = 1;
+            r->isSelected = 1;
         else
-            r->f5 = 0;
+            r->isSelected = 0;
         r++;
     }
-    r->f0 = 0xFF;
+    r->modelIndex = 0xFF;
     return r;
 }
 
@@ -3158,17 +3158,17 @@ extern void buildTransposedYxzRotationQ12(SVECTOR *, MATRIX *);
    is dropped. Each is culled against the view by its radius projected at its
    depth. Every list ends with a marker. The flag 2 path clears the filter of
    the other list's entry, as retail does. */
-typedef struct { u8 f0; u8 f1; u16 f2; u8 f4; u8 f5; u8 f6; u8 f7; VECTOR *f8; s32 fC; } DrawEntry;
+typedef struct { u8 modelIndex; u8 modelFlags; u16 modelFrameQ12; u8 drawFlags; u8 isSelected; u8 f6; u8 f7; VECTOR *position; s32 markId; } DrawEntry;
 typedef struct {
     char pad0[4];
     VECTOR eye;
     char pad14[0xC];
-    u16 f20, f22;
-    s16 f24;
+    u16 screenWidth, screenHeight;
+    s16 projectionScale;
     char pad26[6];
-    s16 f2C, f2E, f30;
+    s16 cameraOffsetX, cameraOffsetY, cameraOffsetZ;
     char pad32[0xB4 - 0x32];
-    s16 fB4, fB6, fB8;
+    s16 viewAngleX, viewAngleY, viewAngleZ;
 } DrawCam;
 extern AxisFilter *flightAxisFilter;
 
@@ -3198,16 +3198,16 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
     int idx;
 
     cam = *(DrawCam **)(stageScene + 0x28);
-    h = cam->f24;
+    h = cam->projectionScale;
     lim = h << 2;
     lim += h << 3;
     eye = &cam->eye;
     rot = (MATRIX *)(stageScene + 0x4C);
     rot2 = (MATRIX *)(stageScene + 0x6C);
-    halfw = (s16)cam->f20 >> 1;
-    halfh = (s16)cam->f22 >> 1;
-    for (; EN->f0 != 0xFF; arg1 = EN + 1) {
-        VECTOR *pos = EN->f8;
+    halfw = (s16)cam->screenWidth >> 1;
+    halfh = (s16)cam->screenHeight >> 1;
+    for (; EN->modelIndex != 0xFF; arg1 = EN + 1) {
+        VECTOR *pos = EN->position;
         int dx = pos->vx - eye->vx;
         int dy = pos->vy - eye->vy;
         int dz = pos->vz - eye->vz;
@@ -3220,11 +3220,11 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
         if (dist > 0x2C000) {
             continue;
         }
-        if (EN->f4 & 0xF) {
+        if (EN->drawFlags & 0xF) {
             DrawModel *model;
             void *mesh;
 
-            idx = EN->f0;
+            idx = EN->modelIndex;
             idx *= 4;
             filter = flightAxisFilter;
             if (lim * 4 < dist) {
@@ -3249,16 +3249,16 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
             gte_SetRotMatrix(rot);
             gte_mtc2_2((x & 0xFFFF) | (y << 16), z, 0, 1);
             gte_rtps();
-            if (EN->f4 & 9) {
-                O1->f0 = EN->f1;
-                O1->f2 = EN->f2;
+            if (EN->drawFlags & 9) {
+                O1->modelFlags = EN->modelFlags;
+                O1->modelFrameQ12 = EN->modelFrameQ12;
                 O1->slot = &TB->near[idx];
                 O1->lod = lod;
                 O1->model = model;
                 O1->mesh = mesh;
                 O1->setup = 0;
                 gte_stlvnl(O1->m.t);
-            } else if (EN->f4 & 2) {
+            } else if (EN->drawFlags & 2) {
                 DrawModel **parts;
                 int k;
 
@@ -3359,9 +3359,9 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                 continue;
             }
             gte_mfc2(y, 14);
-            if (EN->f4 & 2) {
+            if (EN->drawFlags & 2) {
                 O2->depth = z;
-            } else if (EN->f4 & 4) {
+            } else if (EN->drawFlags & 4) {
                 O3->depth = z;
             }
             if (z <= 0) {
@@ -3379,16 +3379,16 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
             if (abs(y) > halfh + z) {
                 continue;
             }
-            buildYxzRotationQ12((SVECTOR *)((char *)EN->f8 + 0x10), &m);
-            if (EN->fC != 0) {
+            buildYxzRotationQ12((SVECTOR *)((char *)EN->position + 0x10), &m);
+            if (EN->markId != 0) {
                 int n = MK->count;
 
-                MK->marks[n].id = EN->fC;
+                MK->marks[n].id = EN->markId;
                 MK->marks[n].x = x;
                 MK->marks[n].y = y;
                 MK->count = n + 1;
             }
-            if (EN->f4 & 9) {
+            if (EN->drawFlags & 9) {
                 gte_ldclmv(&m);
                 gte_rtir();
                 gte_stclmv(&O1->m);
@@ -3399,11 +3399,11 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                 gte_rtir();
                 gte_stclmv((char *)&O1->m + 4);
                 arg2 = O1 + 1;
-            } else if (EN->f4 & 2) {
-                if (EN->f5 != 0) {
-                    int ax = cam->fB4;
-                    int ay = cam->fB6;
-                    u16 bx = cam->fB4;
+            } else if (EN->drawFlags & 2) {
+                if (EN->isSelected != 0) {
+                    int ax = cam->viewAngleX;
+                    int ay = cam->viewAngleY;
+                    u16 bx = cam->viewAngleX;
                     int sway = (abs(ax) + abs(ay)) * 4;
                     int az;
 
@@ -3415,12 +3415,12 @@ void buildPreviewDrawLists(int arg0, void *arg1, void *arg2, void *arg3, void *a
                     ay = ((s16)*(u16 *)&filter->y >> 5) * sway / 4096;
                     az = ((s16)*(u16 *)&filter->z >> 3) * sway / 4096;
                     ang.vx = bx - ax;
-                    ang.vy = cam->fB6 - ay;
-                    ang.vz = cam->fB8 - az;
+                    ang.vy = cam->viewAngleY - ay;
+                    ang.vz = cam->viewAngleZ - az;
                     buildTransposedYxzRotationQ12(&ang, &O2->m);
-                    O2->m.t[0] = -cam->f2C >> (-lod + 6);
-                    O2->m.t[1] = -cam->f2E >> (-lod + 6);
-                    O2->m.t[2] = -cam->f30 >> (-lod + 6);
+                    O2->m.t[0] = -cam->cameraOffsetX >> (-lod + 6);
+                    O2->m.t[1] = -cam->cameraOffsetY >> (-lod + 6);
+                    O2->m.t[2] = -cam->cameraOffsetZ >> (-lod + 6);
                 } else {
                     gte_ldclmv(&m);
                     gte_rtir();
@@ -3495,8 +3495,8 @@ int drawPreviewObjects(int a0, int a1, int a2, int *a3)
     q = b20;
     collectPreviewObjects(q);
     buildPreviewDrawLists(a0, q, b420, b1220, b1360, b14A0, a3);
-    s->f0 = (u_long *)a1;
-    s->f4 = (u_long *)a2;
+    s->orderingTable = (u_long *)a1;
+    s->outputCursor = (u_long *)a2;
     resolveFarModelFrames(b14A0, s);
     resolvePlainModelFrames(b420, s);
     blendFilteredPartVertices(b1220, s);
@@ -3506,7 +3506,7 @@ int drawPreviewObjects(int a0, int a1, int a2, int *a3)
     s->sceneTicksLow = *(unsigned short *)(stageScene + 0xC);
     drawModelParts(b1220, s);
     drawModelParts(b1360, s);
-    return (int)s->f4;
+    return (int)s->outputCursor;
 }
 
 
@@ -3731,9 +3731,9 @@ void initPreviewList(void)
     setDrawSelectionByte(1, 0);
     sceneObjectSlots[0]->flags = 0;
     sceneObjectSlots[2]->flags = 0;
-    sceneObjectSlots[0]->f4 = 2;
-    sceneObjectSlots[2]->f4 = 2;
-    sceneObjectSlots[0]->f5 |= 1;
+    sceneObjectSlots[0]->modelIndex = 2;
+    sceneObjectSlots[2]->modelIndex = 2;
+    sceneObjectSlots[0]->modelFlags |= 1;
     sceneObjectSlots[0]->position.vx = 0;
     sceneObjectSlots[0]->position.vy = 0;
     sceneObjectSlots[0]->position.vz = 0;

@@ -31,20 +31,20 @@ int initCreditsScene(void)
     ovl3Display->width = 0x140;
     ovl3Display->state = 0;
     ovl3Display->height = 0xF0;
-    ovl3Display->f58 = menuStreamTable[30].streamId;
+    ovl3Display->streamId = menuStreamTable[30].streamId;
     ovl3Display->f5C = 0;
     {
         RECT rect = { 0x140, 0, 0xA0, 0x200 };
         RECT clear;
 
-        ovl3Display->f60 = allocResidentBytes(0x28000);
-        StoreImage(&rect, ovl3Display->f60);
+        ovl3Display->leftVramBackup = allocResidentBytes(0x28000);
+        StoreImage(&rect, ovl3Display->leftVramBackup);
         rect.x = 0x1E0;
         rect.y = 0x100;
         rect.w = 0x60;
         rect.h = 0x100;
-        ovl3Display->f64 = allocResidentBytes(0xC000);
-        StoreImage(&rect, ovl3Display->f64);
+        ovl3Display->rightVramBackup = allocResidentBytes(0xC000);
+        StoreImage(&rect, ovl3Display->rightVramBackup);
         clear.x = 0;
         clear.y = 0;
         clear.w = 0x1E0;

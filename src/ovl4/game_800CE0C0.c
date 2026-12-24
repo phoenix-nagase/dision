@@ -442,7 +442,7 @@ int updateConsoleScene(void)
     frame = ctx->frame;
     st->prim = st->prims[frame];
     bufs->cur = bufs->bufs[frame];
-    STATE->prim = drawConsoleText(ctx->f8, st->prim, 4, 0x28, 0x808080);
+    STATE->prim = drawConsoleText(ctx->sceneOrderingTableSlot, st->prim, 4, 0x28, 0x808080);
     switch (consoleTextState->phase) {
     case 0:
         consoleFade = 0;
@@ -450,7 +450,7 @@ int updateConsoleScene(void)
         consoleTextState->phase = 1;
         break;
     case 1:
-        consoleDrawBuffers->cur = drawConsoleTransition(CONTEXT->f8, consoleDrawBuffers->cur);
+        consoleDrawBuffers->cur = drawConsoleTransition(CONTEXT->sceneOrderingTableSlot, consoleDrawBuffers->cur);
         consoleFade = 0;
         transitionStep++;
         break;
@@ -515,7 +515,7 @@ int updateConsoleScene(void)
         consoleTextState->phase = 11;
         break;
     case 11:
-        return CONTEXT->f3A0 | 0x60000000;
+        return CONTEXT->returnSceneIndex | 0x60000000;
     }
     STATE->prim = drawSignedFadeRect(CONTEXT->ot, STATE->prim, (u_long *)rect, consoleFade);
     return 0;

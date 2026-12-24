@@ -278,7 +278,7 @@ void beginStageMovie(void)
         return;
     }
     if (gameDisplayState->f39C & gameDisplayState->f3A7) {
-        streamRequestPtr->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].f2 == 1;
+        streamRequestPtr->showInput = menuStreamTable[gameDisplayState->menuStreamIndex].inputMode == 1;
     } else {
         streamRequestPtr->showInput = 0;
     }
@@ -297,9 +297,9 @@ void beginStageMovie(void)
     movieRequest->height = 0xF0;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0x20;
-    movieRequest->f34 = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
+    movieRequest->streamId = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
     movieRequest->rgb24 = 0;
-    movieRequest->f3C = 0;
+    movieRequest->vramBackup = 0;
     movieRequest->timeout = 0x78;
     movieClearRect.x = 0;
     movieClearRect.y = 0;
@@ -373,7 +373,7 @@ s32 stepMoviePlayback(void)
 
     switch (movieRequest->state) {
     case 0:
-        initMovieDecoderArena(movieRequest->f34, movieRequest->rgb24, (u8 *)peekResidentArena(0), 0x12300, 0x1B804,
+        initMovieDecoderArena(movieRequest->streamId, movieRequest->rgb24, (u8 *)peekResidentArena(0), 0x12300, 0x1B804,
                       movieRequest->rgb24 != 0 ? 0x2100 : 0x1600,
                       movieRequest->pos[0].x + movieRequest->offsetX, movieRequest->pos[0].y + movieRequest->offsetY,
                       movieRequest->pos[1].x + movieRequest->offsetX, movieRequest->pos[1].y + movieRequest->offsetY);
@@ -490,7 +490,7 @@ s32 beginMovieInputRead(void)
         }
     }
     streamRequestPtr->showInput = gameDisplayState->f39C & gameDisplayState->f3A7;
-    n = menuStreamTable[gameDisplayState->menuStreamIndex].f4;
+    n = menuStreamTable[gameDisplayState->menuStreamIndex].inputSpriteStreamId;
     if (streamRequestPtr->showInput != 0 && n != 0) {
         streamRequestPtr->inputSpriteData = allocResidentBytes(streamReadSize(n));
         streamRequestPtr->inputReadPending = 1;
@@ -558,13 +558,13 @@ s32 prepareRgb24Movie(void)
     movieRequest->height = 0xF0;
     movieRequest->offsetX = 0;
     movieRequest->offsetY = 0x20;
-    movieRequest->f34 = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
+    movieRequest->streamId = menuStreamTable[gameDisplayState->menuStreamIndex].streamId;
     streamSectorPending = 0;
     movieRequest->rgb24 = 1;
     movieRequest->timeout = 0x78;
     r = movieBackupRect[0];
-    movieRequest->f3C = allocResidentBytes(0x26C00);
-    StoreImage(&r, movieRequest->f3C);
+    movieRequest->vramBackup = allocResidentBytes(0x26C00);
+    StoreImage(&r, movieRequest->vramBackup);
     DrawSync(0);
     movieClearRect.x = 0;
     movieClearRect.y = 0;
@@ -588,7 +588,7 @@ s32 restoreRgb24MovieVram(void)
     DecDCToutCallback(0);
     r = movieBackupRect[0];
     VSync(0);
-    LoadImage(&r, movieRequest->f3C);
+    LoadImage(&r, movieRequest->vramBackup);
     DrawSync(0);
     gameDisplayState->flags &= ~4;
     return 1;

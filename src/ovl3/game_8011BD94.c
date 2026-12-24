@@ -27,7 +27,7 @@ int stepCreditsPlayback(void)
     switch (ovl3Display->state) {
     case 0:
         v = peekResidentArena(0);
-        prepareCreditsStreamBuffer(ovl3Display->f58, ovl3Display->f5C, v, 0xD740,
+        prepareCreditsStreamBuffer(ovl3Display->streamId, ovl3Display->f5C, v, 0xD740,
                       ovl3Display->s[0], ovl3Display->s[1], ovl3Display->s[2],
                       ovl3Display->s[3], ovl3Display->s[4], ovl3Display->s[5],
                       ovl3Display->s[6], ovl3Display->s[7]);
@@ -767,7 +767,7 @@ static RECT uploadRight = {480, 256, 96, 256};
 int restoreCreditsVram(void)
 {
     requestStreamReset(0, 0);
-    LoadImage(&uploadLeft, ovl3Display->f60);
-    LoadImage(&uploadRight, ovl3Display->f64);
+    LoadImage(&uploadLeft, ovl3Display->leftVramBackup);
+    LoadImage(&uploadRight, ovl3Display->rightVramBackup);
     return 1;
 }

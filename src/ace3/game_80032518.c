@@ -161,24 +161,24 @@ typedef struct {
 
 /* The 0x44-byte stage block displayScene holds at +0x18 and stageScene at +0x244. */
 typedef struct {
-    Unk80032754_Head *f0;
+    Unk80032754_Head *stageHeader;
     char pad4[8];
-    u16 **fC;
+    u16 **nearModels;
     char pad10[4];
-    s16 **f14;
+    s16 **farModels;
     char pad18[0x2C];
 } Unk80032754_Stage;
 
 typedef struct {
     char pad0[8];
-    s32 f8;
-    char *fC;
+    s32 secondaryRecords;
+    char *secondaryEffects;
     char pad10[8];
-    Unk80032754_Stage f18;
-    u32 f5C;
+    Unk80032754_Stage stageResources;
+    u32 secondaryEnd;
     char pad60[0x10];
-    s32 f70;
-    s32 f74;
+    s32 pendingState;
+    s32 pendingArgument;
 } Unk80032754_50;
 
 typedef struct {
@@ -231,10 +231,10 @@ int initStageScene(void)
     displayControl->displayMode = 0;
     displayControl->vsyncMode = 2;
     gameDisplayState->flags |= 0x10000000;
-    SYS->f70 = gameDisplayState->f3B0;
-    SYS->f74 = gameDisplayState->f3B4;
+    SYS->pendingState = gameDisplayState->f3B0;
+    SYS->pendingArgument = gameDisplayState->f3B4;
     DrawSync(0);
-    setResidentArenaCursor(SYS->f5C);
+    setResidentArenaCursor(SYS->secondaryEnd);
     stageScene = allocResidentBytes(0x2BC);
     CAM->flags = 0;
     CAM->sceneState = 0;
@@ -248,8 +248,8 @@ int initStageScene(void)
     CAM->bounds.maxY = 0x7FFFFFFF;
     CAM->bounds.minZ = 0x80000001;
     CAM->bounds.maxZ = 0x7FFFFFFF;
-    CAM->stageResources = SYS->f18;
-    CAM->stageResources.fC[3] = (u16 *)SYS->f8;
+    CAM->stageResources = SYS->stageResources;
+    CAM->stageResources.nearModels[3] = (u16 *)SYS->secondaryRecords;
     sceneObjectSlots = allocResidentBytes(0x100);
     extendedSceneObjects = sceneObjectSlots + 0x20;
     for (i = 0; i < 2; i++) {
@@ -296,14 +296,14 @@ int initStageScene(void)
     }
     sceneObjectSlots[0]->f5 |= 1;
     CAM->activeCamera = &CAM->camera;
-    initCamera(CAM->activeCamera, 0x128, CAM->stageResources.f0->depthCueNear, CAM->stageResources.f0->depthCueFar, (SVECTOR *)(SYS->fC + 4));
+    initCamera(CAM->activeCamera, 0x128, CAM->stageResources.stageHeader->depthCueNear, CAM->stageResources.stageHeader->depthCueFar, (SVECTOR *)(SYS->secondaryEffects + 4));
     CAM->cameraTranslationX = CAM->cameraTranslationY = CAM->cameraTranslationZ = 0;
     CAM->viewTranslationX = CAM->viewTranslationY = CAM->viewTranslationZ = 0;
     SetGeomOffset(0, 0);
     func_800A7138(CAM->activeCamera->projectionScale);
     setDepthCueRange(CAM->activeCamera->depthCueNear, CAM->activeCamera->depthCueFar, CAM->activeCamera->projectionScale);
     CAM->rangeThresholds = allocResidentBytes(0x24);
-    buildRangeThresholds(CAM->stageResources.f0->depthCueNear, CAM->stageResources.f0->depthCueFar, CAM->rangeThresholds);
+    buildRangeThresholds(CAM->stageResources.stageHeader->depthCueNear, CAM->stageResources.stageHeader->depthCueFar, CAM->rangeThresholds);
     {
         Unk80032754_54 *c = CAM;
         Unk80032754_Head *h;
@@ -314,7 +314,7 @@ int initStageScene(void)
         v.vx = 0;
         v.vy = 0;
         v.vz = 0x1000;
-        h = c->stageResources.f0;
+        h = c->stageResources.stageHeader;
         a = c->lightColorMatrix;
         a[0][0] = h->light0R;
         a[1][0] = h->light0G;
@@ -375,12 +375,12 @@ int initStageScene(void)
             if (n >= gameDisplayState->stageCountB) {
                 continue;
             }
-            n = st->f14[n][1];
+            n = st->farModels[n][1];
         } else {
             if (n * 4 >= gameDisplayState->stageCountA) {
                 continue;
             }
-            n = (s16)st->fC[n * 4][1] >> 2;
+            n = (s16)st->nearModels[n * 4][1] >> 2;
             if (n < 0xF) {
                 n = 0xF;
             }
@@ -408,13 +408,13 @@ int initStageScene(void)
     CAM->savedArenaCursor = peekResidentArena(0);
     if (gameDisplayState->f3A5 != 0) {
         allocateStageDrawBuffers(CAM->savedArenaCursor);
-        SYS->f70 = 0x4000000;
-        SYS->f74 = 0;
+        SYS->pendingState = 0x4000000;
+        SYS->pendingArgument = 0;
     } else {
         initStageDrawBuffersAndReplay(CAM->savedArenaCursor);
     }
-    CAM->sceneState = SYS->f70;
-    CAM->sceneArgument = SYS->f74;
+    CAM->sceneState = SYS->pendingState;
+    CAM->sceneArgument = SYS->pendingArgument;
     return handleMissionSceneChange(0, 0);
 }
 
@@ -447,17 +447,17 @@ void updateMissionFlightFrame(void)
     updateMissionProjectiles();
     updateMessageChannels();
     updateStageEffects();
-    buf.f0 = playerFlightOutput->weaponAmmo;
-    buf.f4 = playerFlightOutput->targetHalfAngle;
-    buf.f8 = playerFlightOutput->primaryTargetRange;
-    buf.fC = playerFlightOutput->alternateTargetRange;
+    buf.weaponAmmo = playerFlightOutput->weaponAmmo;
+    buf.targetHalfAngle = playerFlightOutput->targetHalfAngle;
+    buf.primaryTargetRange = playerFlightOutput->primaryTargetRange;
+    buf.alternateTargetRange = playerFlightOutput->alternateTargetRange;
     updatePlayerTargeting(&buf);
-    if (playerFlightOutput->lockedTargetSlot != buf.f14) {
+    if (playerFlightOutput->lockedTargetSlot != buf.lockedTargetSlot) {
         if (stageScene->flags & 2)
-            recordReplayTarget(buf.f14);
+            recordReplayTarget(buf.lockedTargetSlot);
     }
-    p->fBC = buf.f10;
-    playerFlightOutput->lockedTargetSlot = buf.f14;
+    p->fBC = buf.cameraTargetSlot;
+    playerFlightOutput->lockedTargetSlot = buf.lockedTargetSlot;
     if (stageScene->flags & 2)
         recordReplayFrame();
 }
@@ -1165,10 +1165,10 @@ void updatePauseMenuInput(void) {
     short *s;
     a->flags |= 0x40;
     s = (short *)((char *)a + 0x29C);
-    if (P->f130 & 1) {
+    if (P->pressedOrRepeat & 1) {
         *(u16 *)((char *)a + 0x29C) -= 1;
     }
-    if (P->f130 & 2) {
+    if (P->pressedOrRepeat & 2) {
         *(u16 *)((char *)a + 0x29C) += 1;
     }
     if (*(short *)((char *)a + 0x29C) < 0) {
@@ -1179,36 +1179,36 @@ void updatePauseMenuInput(void) {
     }
     if (*(short *)((char *)a + 0x29C) == 1) {
         PadX *q = P;
-        if (q->f130 & 0xC) {
-            q->f39D = q->f39D == 0;
+        if (q->pressedOrRepeat & 0xC) {
+            q->targetTrackingCameraEnabled = q->targetTrackingCameraEnabled == 0;
         }
     }
     if (*s == 2) {
         PadX *r = P;
-        if (r->f130 & 0xC) {
-            r->f39E = r->f39E == 0;
-            if (P->f39E) {
+        if (r->pressedOrRepeat & 0xC) {
+            r->hudHidden = r->hudHidden == 0;
+            if (P->hudHidden) {
                 setStageHudVisible(0);
             } else {
                 setStageHudVisible(1);
             }
         }
     }
-    if (P->f12C & 0x40) {
+    if (P->pressed & 0x40) {
         *s = 0;
     }
     p = P;
-    if (p->f12C & 0x10) {
+    if (p->pressed & 0x10) {
         switch (*s) {
         case 0:
-            p->f0 |= 0x8000000;
+            p->flags |= 0x8000000;
             break;
         case 3:
-            p->f0 |= 0x8000000;
+            p->flags |= 0x8000000;
             stageScene->flags |= 0x40000000;
             break;
         case 4:
-            p->f0 |= 0x8000000;
+            p->flags |= 0x8000000;
             stageScene->flags |= 0x80000000;
             break;
         }
@@ -2997,28 +2997,28 @@ void *readCameraCommand(void *command)
 }
 
 typedef struct {
-    u32 f0;
-    u16 f4;
-    u16 f6;
-    u16 f8;
+    u32 commandHeader;
+    u16 rotationX;
+    u16 rotationY;
+    u16 rotationZ;
     u16 fA;
-    s32 fC;
-    s32 f10;
-    s32 f14;
+    s32 positionX;
+    s32 positionY;
+    s32 positionZ;
 } Src80039028;
 
 typedef struct {
-    s32 f0;
+    s32 flags;
     u8 f4;
     u8 f5;
     u16 f6;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 positionX;
+    s32 positionY;
+    s32 positionZ;
     s32 f14;
-    s16 f18;
-    s16 f1A;
-    s16 f1C;
+    s16 rotationX;
+    s16 rotationY;
+    s16 rotationZ;
     s16 f1E;
 } Dst80039028;
 
@@ -3027,15 +3027,15 @@ void *readMovieSlotPoseAndFlag(void *command)
     Src80039028 *a0 = command;
     Dst80039028 *a1;
 
-    a1 = (Dst80039028 *)sceneObjectSlots[(a0->f0 >> 8) & 0x3F];
-    a1->f0 |= 0x14000;
-    a1->f18 = a0->f4;
-    a1->f1A = a0->f6;
-    a1->f1C = a0->f8;
-    a1->f8 = a0->fC << 12;
-    a1->fC = a0->f10 << 12;
-    a1->f10 = a0->f14 << 12;
-    if ((a0->f0 >> 14) & 1)
+    a1 = (Dst80039028 *)sceneObjectSlots[(a0->commandHeader >> 8) & 0x3F];
+    a1->flags |= 0x14000;
+    a1->rotationX = a0->rotationX;
+    a1->rotationY = a0->rotationY;
+    a1->rotationZ = a0->rotationZ;
+    a1->positionX = a0->positionX << 12;
+    a1->positionY = a0->positionY << 12;
+    a1->positionZ = a0->positionZ << 12;
+    if ((a0->commandHeader >> 14) & 1)
         a1->f5 |= 8;
     else
         a1->f5 &= 0xF7;

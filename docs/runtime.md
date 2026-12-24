@@ -7938,3 +7938,70 @@ on slots `0x20`, `0x2F`, `0x35` and `0x37`, which continue to the next test.
 Mask `0x4008` sets both to 10 and `0x8008` sets both to 5. The final mask
 `0x2008` changes only the alternate ID to 9. These are bit tests, so holding
 additional buttons does not prevent a match.
+
+## Gradient sky edge selection
+
+The fifth edge exists only when negated camera Y is strictly below the radius. At equality the builder returns four edges. The radius defaults to 0x6800. When effect bit 0 or environment flag 0x400 enables band 5, the builder normally uses the midpoint of the camera’s near and far depth cues.
+
+Mission slot 6 keeps the fixed radius even with band 5 enabled. It raises both Y values of edge 4 by 0xC00 and draws visible band 4 with Gouraud shading after copying gradient color 5 into slot 4.
+
+## Pause menu camera and HUD options
+
+Counting from zero, row 1 toggles target tracking on destruction. Both primary and secondary objects check bit 0 of the display option at +0x39D before requesting the tracking camera. The object and hit source must also qualify.
+
+Row 2 stores the opposite of HUD visibility at +0x39E. A nonzero value hides the HUD immediately. Both rows respond to left or right on the initial press and on directional repeats.
+
+## Textured sky arc page selection
+
+The arc reads two packed words from the record at scene +0x268. At record +4, the signed upper half gives the height before camera Y is subtracted. Bit 0 doubles the vertical half-span from 0xC00 to 0x1800 before scaling and changes the texture coordinates.
+
+At +0x18 the low 24 bits supply the color. Any nonzero high byte selects texture page 0x59 instead of 0x39. Only the 0x59 path appends draw mode 0xE1000220 after the arc, and it skips that command when no quad was emitted.
+
+## Throttle trail endpoint weights
+
+When the byte at effect settings offset +0x0D is nonzero,
+`drawThrottleTrails` uses the four corner vectors’ `pad` halfwords
+as signed weights. Preserve them when copying the geometry.
+
+Negative and positive filtered Z select corners 0 and 1 respectively.
+Negative and positive filtered X select corners 3 and 2 respectively.
+For each nonzero axis, the renderer multiplies its magnitude by the
+selected weight, shifts the product right by 12 and adds it to the
+second endpoint’s Y coordinate. It applies Z first, then X, before
+interpolating between the endpoints with filtered throttle.
+
+## Trail sprite noise selection
+
+The sprite pass takes bits 3 through 10 of the control filter’s retail
+address, subtracts twice the trail’s frame phase and wraps the index
+modulo 256. The low seven bits of that noise sample reduce the initial
+interpolation distance. Each history slot advances the index by two,
+including slots with a clear bit. An active slot uses consecutive samples
+for horizontal and vertical jitter. Substituting a host pointer can change
+sprite placement even when the filter contents match.
+
+## Movie input selection
+
+Stage and menu playback check for input mode 1 when enabling the input display. The RGB24 sprite read checks the display mask and the input sprite stream ID independently of that mode. For example, menu stream record 8 has mode 2 and sprite stream ID 105. It fails the mode 1 check but can still request stream 105 when the mask allows it.
+
+## Intro menu stream entry
+
+The intro menu queues the address of its embedded track entry when resource 0x83D is available, group 2 is active and the stream queue is idle. The queue retains that address. Keep the entry alive through playback. The menu requests no fade or sector skip and supplies a null next link. The link occupies four bytes on the target.
+
+## Scene draw scratch reuse
+
+The two-axis part blend writes intermediate vertices starting at scratch offset 0x10. It passes the address of that slot and reads the vertices back for the blend against the base mesh. The final vertices go to the output cursor at offset 4.
+
+Later, plain model projection writes screen coordinates starting at the same offset 0x10. The projected coordinates can overwrite the intermediate vertices once blending finishes. A host implementation that widens pointers needs to preserve the distinction between the output cursor and the inline temporary array.
+
+## Picture layout and stream selection
+
+Layout 11 enables stream requests while leaving text inactive. Layout 3 distinguishes two catalog variants. Variant 1 writes 0x4000 to menuGraphics[0x45] and leaves both gates off. Variant 2 initializes the text script and enables stream requests. Cancellation checks the stream gate and leaves it set.
+
+## Reverb parameter cache
+
+ACE3 stores the caller’s unscaled delay and feedback at offsets 8 and 12 of the reverb cache. In the full parameter record those words sit four bytes later because the record begins with a mask. The preset path clears both cached words before applying the selected updates. The short depth record ends before either parameter.
+
+## Console ordering table and exit
+
+The console links text and transition packets to slot 1 of the frame ordering table. The signed fade uses slot 0. Phase 11 returns the saved scene index with 0x60000000 set and skips the fade draw. The resident dispatcher selects the low byte and restarts that scene at step zero.

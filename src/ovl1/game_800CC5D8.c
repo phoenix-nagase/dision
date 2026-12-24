@@ -324,11 +324,11 @@ void initSmallMenuTextBuffers(void)
     menuFontState = (MenuFontState *)allocResidentBytes(sizeof(MenuFontState));
     menuFontState->f18 = 0;
     menuFontState->f1C = 0;
-    menuFontState->f20 = 0;
+    menuFontState->animationFrame = 0;
     for (i = 0; i < 2; i++) {
-        menuFontState->f0[i] = (SPRT *)allocResidentBytes(1000 * sizeof(SPRT));
-        menuFontState->fC[i] = (DR_MODE *)allocResidentBytes(100 * sizeof(DR_MODE));
-        p = menuFontState->f0[i];
+        menuFontState->spriteBuffers[i] = (SPRT *)allocResidentBytes(1000 * sizeof(SPRT));
+        menuFontState->drawModeBuffers[i] = (DR_MODE *)allocResidentBytes(100 * sizeof(DR_MODE));
+        p = menuFontState->spriteBuffers[i];
         for (j = 0; j < 1000; j++) {
             setSprt(p);
             p->w = 8;
@@ -336,7 +336,7 @@ void initSmallMenuTextBuffers(void)
             p->clut = getClut(640, 262);
             p++;
         }
-        m = menuFontState->fC[i];
+        m = menuFontState->drawModeBuffers[i];
         for (j = 0; j < 100; j++) {
             SetDrawMode(m, 0, 0, getTPage(0, 0, 704, 256), 0);
             m++;
@@ -386,12 +386,12 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
             c.g = col.g;
             c.b = col.b;
             if (flags & 2) {
-                c.r = col.r + abs(menuFontState->f20 % 120 - 60) * col.r / 60 - col.r / 2;
-                c.g = col.g + abs(menuFontState->f20 % 120 - 60) * col.g / 60 - col.g / 2;
-                c.b = col.b + abs(menuFontState->f20 % 120 - 60) * col.b / 60 - col.b / 2;
+                c.r = col.r + abs(menuFontState->animationFrame % 120 - 60) * col.r / 60 - col.r / 2;
+                c.g = col.g + abs(menuFontState->animationFrame % 120 - 60) * col.g / 60 - col.g / 2;
+                c.b = col.b + abs(menuFontState->animationFrame % 120 - 60) * col.b / 60 - col.b / 2;
             }
             if (flags & 4) {
-                if (n < menuFontState->f20 / 4 % (len + 4)) {
+                if (n < menuFontState->animationFrame / 4 % (len + 4)) {
                     c.r = col.r * 2;
                     c.g = col.g * 2;
                     c.b = col.b * 2;
@@ -402,7 +402,7 @@ void drawSmallMenuText(s32 x, s32 y, u8 *str, u_long *ot, MenuTextColor col, u8 
                 }
             }
             if (flags & 8) {
-                if (n == menuFontState->f20 / 5 % (len + 4)) {
+                if (n == menuFontState->animationFrame / 5 % (len + 4)) {
                     c.r = col.r / 4;
                     c.g = col.g / 4;
                     c.b = col.b / 4;
@@ -439,9 +439,9 @@ void beginSmallMenuTextFrame(void) {
     MenuFontState *q = menuFontState;
     DR_MODE *b;
 
-    q->sprite = q->f0[p[1]];
-    b = q->fC[p[1]];
-    q->f20 = q->f20 + 1;
+    q->sprite = q->spriteBuffers[p[1]];
+    b = q->drawModeBuffers[p[1]];
+    q->animationFrame = q->animationFrame + 1;
     q->drawMode = b;
 }
 
@@ -525,12 +525,12 @@ void beginIntroMenu(void)
     }
     setMenuPageMask(0xBE);
     setMenuScriptCondition(4, 1);
-    titleMenuState->streamTrack.f0 = 0x83D;
+    titleMenuState->streamTrack.resourceId = 0x83D;
     p = &titleMenuState->streamTrack;
-    p->f2 = 0;
-    p->f4 = 0;
-    p->f6 = 0;
-    p->f8 = 0;
+    p->fadeEnabled = 0;
+    p->fadeTicks = 0;
+    p->sectorSkip = 0;
+    p->nextTrack = 0;
     pushMenuHistoryCode(2);
     titleMenuState->overridePortCondition = 1;
     setMenuScriptCondition(0x10, 2);
@@ -670,7 +670,7 @@ void updateIntroMenu(void)
     } else {
         setMenuScriptCondition(5, 0);
     }
-    if (isDiscResourceAvailable(titleMenuState->streamTrack.f0) == 1 && titleMenuState->group == 2 && syncStreamQueue(1) == 0) {
+    if (isDiscResourceAvailable(titleMenuState->streamTrack.resourceId) == 1 && titleMenuState->group == 2 && syncStreamQueue(1) == 0) {
         enqueueStreamTrackList(&titleMenuState->streamTrack, 1, 0);
     }
 }
@@ -1893,7 +1893,7 @@ void updateAccountFileSetupErrorPrompt(void)
             titleMenuState->pageStep = 0;
             resetMenuRecords();
             ((UnkBCE60F *)gameDisplayState)->f954 = two;
-            ((UnkBCE60F *)gameDisplayState)->f968 = getSaveIdFromVSync();
+            ((UnkBCE60F *)gameDisplayState)->saveId = getSaveIdFromVSync();
             copyWorkingAccountNameToPlayer();
             playGameSample(0x59);
         } else if (((UnkBCE60F *)gameDisplayState)->pressed & 0x20) {
@@ -2240,7 +2240,7 @@ void checkMenuDiscStatus(void)
         ((UnkLocal800DD9D0 *)titleMenuState)->group = 6;
         ((UnkLocal800DD9D0 *)titleMenuState)->groupStep = 0;
     } else if (s == 4 || s == -1 || s == 2) {
-        setMenuScriptCondition(1, ((UnkLocal800DD9D0 *)titleMenuState)->fD4 + 0x46);
+        setMenuScriptCondition(1, ((UnkLocal800DD9D0 *)titleMenuState)->discPromptOffset + 0x46);
         beginCdStop();
         ((UnkLocal800DD9D0 *)titleMenuState)->pageStep = ((UnkLocal800DD9D0 *)titleMenuState)->pageStep + 1;
         pushMenuHistoryCode(0x25);

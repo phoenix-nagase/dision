@@ -2894,7 +2894,7 @@ void initMissionObjects(void)
         }
     }
 
-    primaryFlightProfiles = (PrimaryFlightProfile *)((u8 *)base + base->f8);
+    primaryFlightProfiles = (PrimaryFlightProfile *)((u8 *)base + base->primaryFlightProfilesOffset);
     initPrimaryObjectBindings();
     initSecondaryObjectBindings();
     for (i = 0; i < 0x40; i++) {
