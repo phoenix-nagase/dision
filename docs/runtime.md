@@ -1329,9 +1329,26 @@ calls with both initial stack states confirm the change on all twenty
 lines. The byte has no guaranteed value in a normal menu session or
 in a host build of this source.
 
-### Unresolved overlay renderer call
+### Overlay scene drawing and the renderer argument
 
-At 0x800E68CC the overlay calls the resident renderer with the horizontal window center still in a3. The resident code copies a3 into s2 at 0x80068354 and stores zero through it at 0x80068374. The resident caller at func_8003342C passes a work array there. No direct call or literal pointer to 0x800E67AC was found in the resident and overlay 2 images. Reachability remains unresolved. Do not interpret that coordinate as a host pointer.
+`drawOverlayScene` (800E67AC) selects the active draw environment
+from the resident frame array at 800BCE58. It stores the drawing
+offsets at camera +0x294 and the center at +0x298. It links a 12-byte
+offset packet at slot 1, calls the renderer, then reloads the camera
+and links a center packet at slot 4095 using the returned cursor.
+
+At 800E68CC the full horizontal center remains in a3, even though
+the stored center is a signed halfword. The resident renderer copies
+a3 into s2 at 80068354 and stores zero through it at 80068374.
+The cast records the observed register value. It does not establish
+that the coordinate is a valid address or that the original caller
+explicitly provided a fourth argument. The resident caller at
+`func_8003342C` supplies a work array there.
+
+Controlled calls confirmed the register contents. No direct call
+or literal pointer to 800E67AC was found in the resident and overlay 2
+images. Normal gameplay reachability remains unresolved. Never use
+the coordinate as a host pointer.
 
 ### Stream display and menu timing
 

@@ -7,6 +7,7 @@
 #include "ovl2/variables.h"
 #include "ovl2/functions.h"
 #include "ace3/offset_list.h"
+#include "ace3/game_frame.h"
 #include "psyq/libgpu.h"
 
 /* Used by this file alone; defined in another. */
@@ -15,7 +16,10 @@ extern unsigned char *D_80112DF8;
 struct S_5C { char pad[0x5C]; unsigned char *f5C; };
 extern u32 panelStreamRequest[3];
 extern u8 recordSelectionIds[20];
-extern int *D_800BCE54;
+extern Ovl2Cam *D_800BCE54;
+extern GameFrame *D_800BCE58; /* Resident gameFrames. */
+extern void updateCameraPose(Unk800BCE54_28 *);
+extern u_long *func_80068334(s32, u_long *, u_long *, s32 *);
 extern char D_800CCE10[];
 extern CardHeader *cardHeader;
 extern Ovl2Cur *D_80112DB4;
@@ -3735,7 +3739,7 @@ void func_800DE078(unsigned char *context)
             *(int *)(D_800BCE60 + 0x12C) = 0;
         }
     }
-    D_800BCE54[1] = 0;
+    D_800BCE54->f4 = 0;
 }
 
 int func_800DE188(void)
@@ -7175,7 +7179,52 @@ void func_800E6658(void)
     OVL2_GS->f86 = 0;
 }
 
-INCLUDE_ASM("asm/jpn1/ovl2/nonmatchings/game_800D2568", func_800E67AC);
+void drawOverlayScene(void)
+{
+    Ovl2Cam *c;
+    DRAWENV *env;
+    u_long *p;
+    u_long *q;
+    int x, y, w, h, centerX;
+    int drawX, drawY, restoreX, restoreY;
+    Ovl2Cam *after;
+    GameFrame *frame;
+
+    updateCameraPose(D_800BCE54->f28);
+    TransposeMatrix(&D_800BCE54->f2C, &D_800BCE54->f4C);
+    frame = &D_800BCE58[OVL2_CX->f4];
+    env = frame->draw;
+    x = env->ofs[0];
+    y = env->ofs[1];
+    w = env->clip.w;
+    h = env->clip.h;
+
+    c = D_800BCE54;
+    p = (u_long *)c->f14;
+    c->f14 += 12;
+    c->drawX = x;
+    c->drawY = y;
+    centerX = x + (w >> 1);
+    c->centerX = centerX;
+    c->centerY = y + (h >> 1);
+    drawX = c->drawX;
+    drawY = c->drawY;
+    p[2] = 0;
+    p[1] = ((u32)drawY << 11) | drawX | 0xE5000000;
+    addPrim((u_long *)c->f10 + 1, p);
+
+    /* Retail leaves the full center X in a3. The resident renderer
+       treats it as a work pointer. See docs/runtime.md. */
+    q = func_80068334((s32)c->f244, (u_long *)c->f10 + 1, (u_long *)c->f14, (s32 *)centerX);
+
+    after = D_800BCE54;
+    restoreX = after->centerX;
+    restoreY = after->centerY;
+    after->f14 = (int)(q + 3);
+    q[2] = 0;
+    q[1] = ((u32)restoreY << 11) | restoreX | 0xE5000000;
+    addPrim((u_long *)after->f10 + 0xFFF, q);
+}
 
 extern void (**D_8010B1E8[])(void);
 
