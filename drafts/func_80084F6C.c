@@ -4,7 +4,7 @@
 #include "ace3/variables.h"
 
 extern AxisFilter *D_800BD090;
-void func_800829BC(void *, void *, int);
+void recordAndEmitPresetTrailParticle(void *, void *, int);
 
 void func_80084F6C(s32 a, s32 b)
 {
@@ -32,7 +32,7 @@ void func_80084F6C(s32 a, s32 b)
     x = p[0];
     y = p[1];
     z = p[2];
-    if (func_80083F40(x >> 12, y >> 12, z >> 12) < k)
+    if (gteVectorLength(x >> 12, y >> 12, z >> 12) < k)
         return;
     q = (s32 *)0x1F800000;
     q[0] = (*sceneObjectSlots)->f8.vx;
@@ -43,5 +43,5 @@ void func_80084F6C(s32 a, s32 b)
         q[1] -= y - (y >> 2);
         q[2] -= z - (z >> 2);
     }
-    func_800829BC(q, p, mode);
+    recordAndEmitPresetTrailParticle(q, p, mode);
 }

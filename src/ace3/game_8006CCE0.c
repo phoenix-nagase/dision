@@ -895,7 +895,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     if (top < bank) {
         lift = top;
     } else {
-        lift = func_80083F40(bank, lift, 0);
+        lift = gteVectorLength(bank, lift, 0);
         if (top < lift) {
             lift = top;
         }
@@ -1151,7 +1151,7 @@ void stepWingedFlight(Unk800BCE4C *player, AxisOutput *in, s32 *lim, Unk800BD094
     w.v.vz = -player->f38.vz * drag / 4096;
     buildYxzRotationQ12(rot, &m4);
     gte_SetRotMatrix(&m4);
-    b.r.in.vz = func_80083F40(w.v.vx >> 1, w.v.vy >> 1, w.v.vz >> 1);
+    b.r.in.vz = gteVectorLength(w.v.vx >> 1, w.v.vy >> 1, w.v.vz >> 1);
     b.r.in.vx = 0;
     b.r.in.vy = 0;
     gte_ldv0(&b.r.in);
@@ -1292,7 +1292,7 @@ void stepZeroGravityFlight(FlightBody *body, FlightInput *in, FlightLimits *lim,
     body->turn.vy = sv.vy;
     body->turn.vz = sv.vz;
     func_80030F64(&body->rot, &body->turn);
-    speed = func_80083F40(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
+    speed = gteVectorLength(-body->velocity.vx >> 6, -body->velocity.vy >> 6, -body->velocity.vz >> 6) << 6;
     buildTransposedYxzRotationQ12(rot, &m);
     gte_SetRotMatrix(&m);
     v.vx = body->velocity.vx >> 6;
@@ -1980,7 +1980,7 @@ void firePlayerWideAreaProjectileWithTrail(char *a0)
     func_80068AFC(s->f0, &buf, &s->f38, D_800BD098->f18);
 }
 
-extern void func_8008350C(void *, void *);
+extern void recordAndStartTerrainStrikeEffect(void *, void *);
 
 void firePlayerDelayedTargetStrike(char *a0)
 {
@@ -1999,7 +1999,7 @@ void firePlayerDelayedTargetStrike(char *a0)
             func_80029448(7);
             func_80068F34(s0->f0, &s0->f8, &s0->f38, D_800BD098->f18);
             p = sceneObjectSlots[D_800BD098->f18 & 0x3F];
-            func_8008350C(&p->f8, &p->f38);
+            recordAndStartTerrainStrikeEffect(&p->f8, &p->f38);
         }
     }
 }
@@ -2170,7 +2170,7 @@ void updatePlayerDamageContactAndWeapons(s32 flags)
                 D_800BD098->f24 |= 4;
                 if (!(gameDisplayState->frameCounter & 7))
                     func_8002DBE0(0x27);
-                func_80082BAC((int *)&obj->f8, (int *)&obj->f38, (int *)&D_800BD094->contact, 0);
+                emitScrapeSparkTowardContact((int *)&obj->f8, (int *)&obj->f38, (int *)&D_800BD094->contact, 0);
             }
         }
     }
@@ -2524,7 +2524,7 @@ void updatePlayerFlight(void)
                 if ((gameDisplayState->frameCounter & 7) == 0) {
                     func_8002DBE0(0x27);
                 }
-                func_80082BAC((int *)pos, (int *)&player->f38, (int *)&CTL->contact, 0);
+                emitScrapeSparkTowardContact((int *)pos, (int *)&player->f38, (int *)&CTL->contact, 0);
                 if (--CTL->f4E <= 0) {
                     player->f4E = -1;
                 }

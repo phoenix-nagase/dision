@@ -22,7 +22,7 @@ void dispatchMenuPage(void)
         *(s32 *)((char *)gameDisplayState + 0x12C) = 0;
         *(s32 *)((char *)gameDisplayState + 0x128) = 0;
     }
-    k = (s16)(D_800DD9D0->page - 1);
+    k = (s16)(titleMenuState->page - 1);
     switch (k) {
     case 0:
     case 2:
@@ -31,28 +31,28 @@ void dispatchMenuPage(void)
     case 8:
     case 9:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        D_800DD9D0->f8 = func_800D9A08(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, D_800DD9D0->f8);
+        titleMenuState->f8 = func_800D9A08(0xF9, 0x169, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
         break;
     case 1:
     case 10:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, D_800DD9D0->f8);
+        titleMenuState->f8 = func_800D9A08(0x46, 0x19A, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
         break;
     case 3:
         v = *(s32 *)((char *)gameDisplayState + 0x20);
-        D_800DD9D0->f8 = func_800D9A08(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, D_800DD9D0->f8);
+        titleMenuState->f8 = func_800D9A08(0x3A, 0x172, (v - ((v / 64) * 64)) << 6, titleMenuState->f8);
         break;
     default:
         break;
     }
-    menuPages[D_800DD9D0->page][D_800DD9D0->pageStep]();
+    menuPages[titleMenuState->page][titleMenuState->pageStep]();
     func_800DBFE4();
-    drawAccountList(1, *((u8 *)D_800DD9D0 + 0xD2));
-    setMenuScriptCondition(0x11, D_800DD9D0->fD0);
-    if (D_800DD9D0->fD1 == 1) {
+    drawAccountList(1, *((u8 *)titleMenuState + 0xD2));
+    setMenuScriptCondition(0x11, titleMenuState->fD0);
+    if (titleMenuState->fD1 == 1) {
         setMenuScriptCondition(0x10, 2);
     } else {
-        setMenuScriptCondition(0x10, D_800DD9D0->cardPort);
+        setMenuScriptCondition(0x10, titleMenuState->cardPort);
     }
     setMenuScriptCondition(3, gameDisplayState->difficulty);
     if (*(s32 *)((char *)gameDisplayState + 0x124) & 0x10) {
@@ -61,7 +61,7 @@ void dispatchMenuPage(void)
         setMenuScriptCondition(5, 0);
     }
     if (syncStreamQueue(1) == 0) {
-        enqueueStreamTrackList(&D_800DD9D0->f7C, 1, 0);
+        enqueueStreamTrackList(&titleMenuState->f7C, 1, 0);
     }
 }
 
@@ -72,7 +72,7 @@ void beginLoadCardScanWait(void)
     setMenuTransition(2, 1, 0, 0x3C);
     setMenuTransition(4, 1, 0, 0x3C);
     setMenuTransition(9, 1, 0, 0x3C);
-    p = (unsigned short *)((char *)D_800DD9D0 + 0x4E);
+    p = (unsigned short *)((char *)titleMenuState + 0x4E);
     *p = *p + 1;
     setMenuScriptCondition(1, 7);
     setMenuScriptCondition(4, 5);
@@ -88,7 +88,7 @@ void waitForLoadCardStatuses(void)
     b = getCardPortStatus(1);
     if (a != 0 && b != 0)
     {
-        p = (short *)D_800DD9D0;
+        p = (short *)titleMenuState;
         p[0x26] = 1;
         p[0x27] = 0;
     }
@@ -105,16 +105,16 @@ void checkForLoadCards(void)
         resetMenuSlot(8);
         setMenuPageMask(0x13E);
         setMenuTransition(4, 1, 0, 0x3C);
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 2);
         setMenuScriptCondition(6, 2);
         setMenuScriptCondition(7, 2);
         pushMenuHistoryCode(3);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
         setMenuScriptCondition(4, 5);
     } else {
-        D_800DD9D0->page = 2;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 2;
+        titleMenuState->pageStep = 0;
     }
 }
 
@@ -127,18 +127,18 @@ void updateNoLoadCardPrompt(void)
     a = getCardPortStatus(0);
     b = getCardPortStatus(1);
     if (!((a == 2 || a == 6) && (b == 2 || b == 6))) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
+        titleMenuState->fD0 = 0;
         setMenuScriptCondition(1, 7);
         setMenuScriptCondition(4, 5);
     } else {
         if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
-            D_800DD9D0->group = 2;
-            D_800DD9D0->groupStep = 0;
+            titleMenuState->group = 2;
+            titleMenuState->groupStep = 0;
             setMenuPageMask(0x9E);
             playGameSample(0x59);
-            D_800DD9D0->fD0 = 0;
+            titleMenuState->fD0 = 0;
         }
     }
 }
@@ -151,20 +151,20 @@ void beginLoadPortSelection(void)
 
     a = getCardPortStatus(0);
     b = getCardPortStatus(1);
-    *(u16 *)&D_800DD9D0->pageStep += 1;
+    *(u16 *)&titleMenuState->pageStep += 1;
     resetMenuSlot(8);
     setMenuPageMask(0x13E);
     setMenuTransition(4, 1, 0, 0x3C);
     setMenuScriptCondition(1, 3);
     setMenuScriptCondition(4, 2);
     pushMenuHistoryCode(4);
-    D_800DD9D0->fD1 = 0;
+    titleMenuState->fD1 = 0;
     if (a == 5) {
         if (b != 5) {
-            D_800DD9D0->cardPort = 0;
+            titleMenuState->cardPort = 0;
         }
     } else if (b == 5) {
-        D_800DD9D0->cardPort = 1;
+        titleMenuState->cardPort = 1;
     }
 }
 
@@ -179,31 +179,31 @@ void selectLoadCardPort(void) {
     b = getCardPortStatus(1);
     if ((a == 2 || a == 6) && (b == 2 || b == 6)) {
         s32 one = 1;
-        D_800DD9D0->page = one;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = one;
+        titleMenuState->pageStep = 0;
         setMenuTransition(2, 1, 0, 0x14);
         setMenuTransition(1, 3, -1, -1);
-        D_800DD9D0->fD1 = 1;
+        titleMenuState->fD1 = 1;
         return;
     }
-    old = D_800DD9D0->cardPort;
+    old = titleMenuState->cardPort;
     if (*(s32 *)((char *)gameDisplayState + 0x130) & 3) {
-        D_800DD9D0->cardPort = old ^ 1;
+        titleMenuState->cardPort = old ^ 1;
     }
     if (a == 0 || a == 2 || a == 6) {
-        D_800DD9D0->cardPort = 1;
+        titleMenuState->cardPort = 1;
     }
     if (b == 0 || b == 2 || b == 6) {
-        D_800DD9D0->cardPort = 0;
+        titleMenuState->cardPort = 0;
     }
-    if (D_800DD9D0->cardPort != old) {
+    if (titleMenuState->cardPort != old) {
         playGameSample(0x3D);
     }
-    if (D_800DD9D0->cardPort == 0) {
+    if (titleMenuState->cardPort == 0) {
         setMenuScriptCondition(6, 0);
         setMenuScriptCondition(7, 1);
     }
-    if (D_800DD9D0->cardPort == 1) {
+    if (titleMenuState->cardPort == 1) {
         setMenuScriptCondition(6, 1);
         setMenuScriptCondition(7, 0);
     }
@@ -215,13 +215,13 @@ void selectLoadCardPort(void) {
     }
     fl = *(s32 *)((char *)gameDisplayState + 0x12C);
     if (fl & 0x10) {
-        D_800DD9D0->page = 3;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 3;
+        titleMenuState->pageStep = 0;
         playGameSample(0x59);
         setMenuScriptCondition(4, 5);
     } else if (fl & 0x20) {
-        D_800DD9D0->group = 2;
-        D_800DD9D0->groupStep = 0;
+        titleMenuState->group = 2;
+        titleMenuState->groupStep = 0;
         setMenuPageMask(0xBE);
         playGameSample(0x3B);
     }
@@ -230,18 +230,18 @@ void selectLoadCardPort(void) {
 void checkLoadCardError(void)
 {
     s32 r;
-    Unk800DD9D0 *p;
+    TitleMenuState *p;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     setMenuScriptCondition(1, 7);
     if (r == 1) {
-        p = D_800DD9D0;
+        p = titleMenuState;
         p->pageStep = p->pageStep + 1;
         setMenuScriptCondition(1, 4);
         pushMenuHistoryCode(6);
-        D_800DD9D0->fD0 = r;
+        titleMenuState->fD0 = r;
     } else {
-        D_800DD9D0->page = 4;
+        titleMenuState->page = 4;
     }
 }
 
@@ -249,31 +249,31 @@ void updateLoadCardErrorPrompt(void)
 {
     int r;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
+        titleMenuState->fD0 = 0;
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->fD0 = 0;
     }
 }
 
 void checkLoadCardFormat(void)
 {
-    if (getCardPortStatus(D_800DD9D0->cardPort) == 3)
+    if (getCardPortStatus(titleMenuState->cardPort) == 3)
     {
-        D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
+        titleMenuState->pageStep = titleMenuState->pageStep + 1;
         setMenuScriptCondition(1, 5);
         pushMenuHistoryCode(7);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
     }
     else
     {
-        D_800DD9D0->page = 5;
+        titleMenuState->page = 5;
     }
 }
 
@@ -281,29 +281,29 @@ void updateUnformattedCardPrompt(void)
 {
     s32 r;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
+        titleMenuState->fD0 = 0;
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->fD0 = 0;
     }
 }
 
 
 void checkForMissingSaveFile(void)
 {
-    if (getCardPortStatus(D_800DD9D0->cardPort) == 4) {
-        D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
+    if (getCardPortStatus(titleMenuState->cardPort) == 4) {
+        titleMenuState->pageStep = titleMenuState->pageStep + 1;
         setMenuScriptCondition(1, 6);
         pushMenuHistoryCode(8);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
     } else {
-        D_800DD9D0->page = 6;
+        titleMenuState->page = 6;
     }
 }
 
@@ -311,23 +311,23 @@ void updateMissingSaveFilePrompt(void)
 {
     s32 r;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
+        titleMenuState->fD0 = 0;
     } else if (*(s32 *)((char *)gameDisplayState + 0x12C) & 0x20) {
-        D_800DD9D0->page = 2;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 2;
+        titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        D_800DD9D0->fD0 = 0;
+        titleMenuState->fD0 = 0;
     }
 }
 
 
 void beginAccountListRead(void)
 {
-    D_800DD9D0->pageStep = D_800DD9D0->pageStep + 1;
+    titleMenuState->pageStep = titleMenuState->pageStep + 1;
     setMenuScriptCondition(1, 7);
     initializeCardIndex();
     initializeCardSlots();
@@ -338,19 +338,19 @@ void updateAccountListIndexRead(void)
 {
     s32 r;
 
-    r = stepCardIndexRead(D_800DD9D0->cardPort, 1);
+    r = stepCardIndexRead(titleMenuState->cardPort, 1);
     if (r == -1) {
-        *(u16 *)&D_800DD9D0->pageStep += 2;
+        *(u16 *)&titleMenuState->pageStep += 2;
         setMenuScriptCondition(1, 14);
         pushMenuHistoryCode(6);
     }
     if (r == 2) {
-        *(u16 *)&D_800DD9D0->pageStep += 2;
+        *(u16 *)&titleMenuState->pageStep += 2;
         setMenuScriptCondition(1, 8);
         pushMenuHistoryCode(6);
     }
     if (r == 1) {
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
     }
 }
 
@@ -359,22 +359,22 @@ void updateAccountListRead(void)
 {
     s32 r;
 
-    r = stepCardAccountReads(D_800DD9D0->cardPort, 1);
+    r = stepCardAccountReads(titleMenuState->cardPort, 1);
     if (r == -1) {
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 14);
         pushMenuHistoryCode(6);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
     }
     if (r == 2) {
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 8);
         pushMenuHistoryCode(6);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
     }
     if (r == 1) {
-        D_800DD9D0->page = 7;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 7;
+        titleMenuState->pageStep = 0;
     }
 }
 
@@ -382,25 +382,25 @@ void updateAccountListRead(void)
 void updateAccountListReadError(void) {
     int ret;
 
-    ret = getCardPortStatus(D_800DD9D0->cardPort);
-    *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 1;
+    ret = getCardPortStatus(titleMenuState->cardPort);
+    *(unsigned char *)((char *)titleMenuState + 0xD0) = 1;
     if (ret == 2 || ret == 6) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
-        *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
+        *(unsigned char *)((char *)titleMenuState + 0xD0) = 0;
     } else {
         if (*(int *)((char *)gameDisplayState + 0x12C) & 0x20) {
-            D_800DD9D0->page = 2;
-            D_800DD9D0->pageStep = 0;
+            titleMenuState->page = 2;
+            titleMenuState->pageStep = 0;
             playGameSample(0x59);
-            *(unsigned char *)((char *)D_800DD9D0 + 0xD0) = 0;
+            *(unsigned char *)((char *)titleMenuState + 0xD0) = 0;
         }
     }
 }
 
 void beginAccountSelection(void)
 {
-    Unk800DD9D0 *p = D_800DD9D0;
+    TitleMenuState *p = titleMenuState;
 
     p->f48 = 0;
     p->fD3 = 0;
@@ -425,58 +425,58 @@ void updateAccountSelection(void)
     s32 m;
     s32 f;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     m = occupiedAccountMask();
     if (r == 2 || r == 6) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
         func_800DC028(0);
         return;
     }
     if (gameDisplayState->input.f10 & 2) {
-        if (D_800DD9D0->accountSlot < 2) {
-            D_800DD9D0->accountSlot = D_800DD9D0->accountSlot + 1;
+        if (titleMenuState->accountSlot < 2) {
+            titleMenuState->accountSlot = titleMenuState->accountSlot + 1;
         } else {
-            D_800DD9D0->accountSlot = 0;
+            titleMenuState->accountSlot = 0;
         }
         playGameSample(0x3D);
     }
     if (gameDisplayState->input.f10 & 1) {
-        if (D_800DD9D0->accountSlot == 0) {
-            D_800DD9D0->accountSlot = 2;
+        if (titleMenuState->accountSlot == 0) {
+            titleMenuState->accountSlot = 2;
         } else {
-            D_800DD9D0->accountSlot = D_800DD9D0->accountSlot - 1;
+            titleMenuState->accountSlot = titleMenuState->accountSlot - 1;
         }
         playGameSample(0x3D);
     }
-    if (D_800DD9D0->accountSlot == 0) {
+    if (titleMenuState->accountSlot == 0) {
         setMenuScriptCondition(6, 0);
     } else {
         setMenuScriptCondition(6, 1);
     }
-    if (D_800DD9D0->accountSlot == 1) {
+    if (titleMenuState->accountSlot == 1) {
         setMenuScriptCondition(7, 0);
     } else {
         setMenuScriptCondition(7, 1);
     }
-    if (D_800DD9D0->accountSlot == 2) {
+    if (titleMenuState->accountSlot == 2) {
         setMenuScriptCondition(8, 0);
     } else {
         setMenuScriptCondition(8, 1);
     }
     f = gameDisplayState->input.fC;
     if (f & 0x10) {
-        if ((m >> D_800DD9D0->accountSlot) & 1) {
-            D_800DD9D0->page = 8;
-            D_800DD9D0->pageStep = 0;
+        if ((m >> titleMenuState->accountSlot) & 1) {
+            titleMenuState->page = 8;
+            titleMenuState->pageStep = 0;
             playGameSample(0x59);
             setMenuScriptCondition(4, 5);
         } else {
             playGameSample(0x30);
         }
     } else if (f & 0x20) {
-        D_800DD9D0->page = 2;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 2;
+        titleMenuState->pageStep = 0;
         setMenuTransition(2, 1, 0, 0x14);
         setMenuTransition(1, 3, -1, -1);
         func_800DC028(0);
@@ -486,7 +486,7 @@ void updateAccountSelection(void)
 
 void beginSelectedAccountLoad(void)
 {
-    u16 *p = (u16 *)((char *)D_800DD9D0 + 0x4E);
+    u16 *p = (u16 *)((char *)titleMenuState + 0x4E);
 
     *p = *p + 1;
     setMenuScriptCondition(1, 12);
@@ -495,10 +495,10 @@ void beginSelectedAccountLoad(void)
 
 void applySelectedAccount(void)
 {
-    copyTitleAccountToWorkingAccount(D_800DD9D0->accountSlot);
-    unpackWorkingAccount(&D_800DD9D0->f5F);
+    copyTitleAccountToWorkingAccount(titleMenuState->accountSlot);
+    unpackWorkingAccount(&titleMenuState->f5F);
     gameDisplayState->f95C.f8 &= ~1;
-    *(u16 *)&D_800DD9D0->pageStep += 1;
+    *(u16 *)&titleMenuState->pageStep += 1;
 }
 
 
@@ -506,23 +506,23 @@ void updateSelectedAccountSaveReads(void)
 {
     s32 r;
 
-    r = stepCardSaveReads(D_800DD9D0->cardPort, D_800DD9D0->accountSlot, 1);
+    r = stepCardSaveReads(titleMenuState->cardPort, titleMenuState->accountSlot, 1);
     if (r == -1) {
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 14);
         pushMenuHistoryCode(13);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
         func_800DC028(0);
     }
     if (r == 2) {
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
         setMenuScriptCondition(1, 8);
         pushMenuHistoryCode(6);
-        D_800DD9D0->fD0 = 1;
+        titleMenuState->fD0 = 1;
     }
     if (r == 1) {
-        D_800DD9D0->page = 9;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 9;
+        titleMenuState->pageStep = 0;
         pushMenuHistoryCode(10);
         func_800DC028(0);
     }
@@ -532,19 +532,19 @@ void updateSelectedAccountSaveReads(void)
 void waitForSaveReadErrorExit(void) {
     int r;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
-    *(u8 *)((char *)D_800DD9D0 + 0xD0) = 1;
+    r = getCardPortStatus(titleMenuState->cardPort);
+    *(u8 *)((char *)titleMenuState + 0xD0) = 1;
     if (*(int *)((char *)gameDisplayState + 0x12C) & 0x20) {
-        D_800DD9D0->page = 2;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 2;
+        titleMenuState->pageStep = 0;
         playGameSample(0x59);
-        *(u8 *)((char *)D_800DD9D0 + 0xD0) = 0;
+        *(u8 *)((char *)titleMenuState + 0xD0) = 0;
         func_800DC028(0);
     }
     if (r == 2 || r == 6) {
-        D_800DD9D0->group = 2;
-        D_800DD9D0->groupStep = 0;
-        *(u8 *)((char *)D_800DD9D0 + 0xD0) = 0;
+        titleMenuState->group = 2;
+        titleMenuState->groupStep = 0;
+        *(u8 *)((char *)titleMenuState + 0xD0) = 0;
         func_800DC028(0);
     }
 }
@@ -610,10 +610,10 @@ void initFileSelection(void)
     setMenuTransition(1, 1, 0, 0x14);
     setMenuTransition(0xF, 1, 0, 0x14);
     setMenuScriptCondition(1, 0xA);
-    D_800DD9D0->pageStep++;
-    D_800DD9D0->fD3 = 1;
+    titleMenuState->pageStep++;
+    titleMenuState->fD3 = 1;
     for (i = 0; i < 8; i++) {
-        if (D_800DD9D0->f5F == i) {
+        if (titleMenuState->f5F == i) {
             setMenuScriptCondition(i + 6, 1);
         } else {
             setMenuScriptCondition(i + 6, 0);
@@ -624,7 +624,7 @@ void initFileSelection(void)
     i = hasSimulationRanks();
     if (i) {
         gameDisplayState->f95C.f10 |= 0x10;
-        if (D_800DD9D0->f5F != 6) {
+        if (titleMenuState->f5F != 6) {
             setMenuScriptCondition(0xC, 2);
         } else {
             setMenuScriptCondition(0xD, 2);
@@ -649,79 +649,79 @@ void updateFileSelection(void)
 
     state = getMenuTransitionPhase(1);
     mask = workingTitleAccountSaveMask();
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     if (r == 2 || r == 6) {
-        D_800DD9D0->page = 0;
-        D_800DD9D0->pageStep = 0;
-        D_800DD9D0->fD3 = 0;
+        titleMenuState->page = 0;
+        titleMenuState->pageStep = 0;
+        titleMenuState->fD3 = 0;
         setMenuPageMask(0x13E);
         return;
     }
     if ((gameDisplayState->input.f10 & 8) && state == 2) {
         if (gameDisplayState->f95C.f10 & 0x10) {
-            i = D_800DD9D0->f5F;
+            i = titleMenuState->f5F;
             if ((u32)i >= 8) {
-                D_800DD9D0->f5F = 0;
+                titleMenuState->f5F = 0;
             } else {
                 switch (i) {
                 case 6:
-                    D_800DD9D0->f5F = 0;
+                    titleMenuState->f5F = 0;
                     break;
                 case 5:
-                    D_800DD9D0->f5F = 7;
+                    titleMenuState->f5F = 7;
                     break;
                 case 7:
-                    D_800DD9D0->f5F = 6;
+                    titleMenuState->f5F = 6;
                     break;
                 default:
-                    D_800DD9D0->f5F = i + 1;
+                    titleMenuState->f5F = i + 1;
                     break;
                 }
             }
-        } else if (D_800DD9D0->f5F < 6) {
-            D_800DD9D0->f5F++;
+        } else if (titleMenuState->f5F < 6) {
+            titleMenuState->f5F++;
         } else {
-            D_800DD9D0->f5F = 0;
+            titleMenuState->f5F = 0;
         }
         playGameSample(0x3D);
     }
     if ((gameDisplayState->input.f10 & 4) && state == 2) {
         if (gameDisplayState->f95C.f10 & 0x10) {
-            i = D_800DD9D0->f5F;
+            i = titleMenuState->f5F;
             if ((u32)i >= 8) {
-                D_800DD9D0->f5F = 0;
+                titleMenuState->f5F = 0;
             } else {
                 switch (i) {
                 case 0:
-                    D_800DD9D0->f5F = 7;
+                    titleMenuState->f5F = 7;
                     break;
                 case 6:
-                    D_800DD9D0->f5F = 7;
+                    titleMenuState->f5F = 7;
                     break;
                 case 7:
-                    D_800DD9D0->f5F = 5;
+                    titleMenuState->f5F = 5;
                     break;
                 default:
-                    D_800DD9D0->f5F = i - 1;
+                    titleMenuState->f5F = i - 1;
                     break;
                 }
             }
-        } else if (D_800DD9D0->f5F == 0) {
-            D_800DD9D0->f5F = 6;
+        } else if (titleMenuState->f5F == 0) {
+            titleMenuState->f5F = 6;
         } else {
-            D_800DD9D0->f5F--;
+            titleMenuState->f5F--;
         }
         playGameSample(0x3D);
     }
     for (i = 0; i < 8; i++) {
-        if (D_800DD9D0->f5F == i) {
+        if (titleMenuState->f5F == i) {
             setMenuScriptCondition(i + 6, 1);
         } else {
             setMenuScriptCondition(i + 6, 0);
         }
     }
     if (gameDisplayState->f95C.f10 & 0x10) {
-        if (D_800DD9D0->f5F != 6) {
+        if (titleMenuState->f5F != 6) {
             setMenuScriptCondition(0xC, 2);
         } else {
             setMenuScriptCondition(0xD, 2);
@@ -729,32 +729,32 @@ void updateFileSelection(void)
     } else {
         setMenuScriptCondition(0xD, 2);
     }
-    drawFileSelectionDetails(D_800DD9D0->accountSlot, D_800DD9D0->f5F);
+    drawFileSelectionDetails(titleMenuState->accountSlot, titleMenuState->f5F);
     if ((gameDisplayState->input.fC & 0x30) == 0x10 || state == 0) {
-        if ((D_800DD9D0->f5F >= 6 && D_800DD9D0->f5F < 8) || ((mask >> D_800DD9D0->f5F) & 1)) {
+        if ((titleMenuState->f5F >= 6 && titleMenuState->f5F < 8) || ((mask >> titleMenuState->f5F) & 1)) {
             if (state != 0 && state != 3) {
                 setMenuTransition(1, 3, -1, -1);
-                D_800DD9D0->f60 = 1;
+                titleMenuState->f60 = 1;
                 playGameSample(0x59);
-            } else if (D_800DD9D0->f60 == 1) {
-                if (D_800DD9D0->f5F < 6) {
+            } else if (titleMenuState->f60 == 1) {
+                if (titleMenuState->f5F < 6) {
                     setMenuTransition(1, 0, 0, 0);
-                    unpackTitleSaveRecord(D_800DD9D0->f5F);
-                    D_800DD9D0->page = 0xB;
-                    D_800DD9D0->pageStep = 0;
+                    unpackTitleSaveRecord(titleMenuState->f5F);
+                    titleMenuState->page = 0xB;
+                    titleMenuState->pageStep = 0;
                     gameDisplayState->f954 = 2;
                     gameDisplayState->f95C.f10 &= ~0x10;
                 }
-                if (D_800DD9D0->f5F == 6) {
-                    D_800DD9D0->page = 0xA;
-                    D_800DD9D0->pageStep = 0;
+                if (titleMenuState->f5F == 6) {
+                    titleMenuState->page = 0xA;
+                    titleMenuState->pageStep = 0;
                     gameDisplayState->f95C.f10 &= ~0x10;
                 }
-                if (D_800DD9D0->f5F == 7) {
-                    D_800DD9D0->group = 6;
-                    D_800DD9D0->groupStep = 0;
+                if (titleMenuState->f5F == 7) {
+                    titleMenuState->group = 6;
+                    titleMenuState->groupStep = 0;
                 }
-                gameDisplayState->f95C.f1 = D_800DD9D0->f5F;
+                gameDisplayState->f95C.f1 = titleMenuState->f5F;
             }
         } else if (gameDisplayState->input.fC & 0x10) {
             playGameSample(0x30);
@@ -763,12 +763,12 @@ void updateFileSelection(void)
     if ((gameDisplayState->input.fC & 0x20) || state == 0) {
         if (state != 0 && state != 3) {
             setMenuTransition(1, 3, -1, -1);
-            D_800DD9D0->f60 = 2;
+            titleMenuState->f60 = 2;
             playGameSample(0x3B);
-        } else if (D_800DD9D0->f60 == 2) {
+        } else if (titleMenuState->f60 == 2) {
             setMenuTransition(1, 0, 0, 0);
-            D_800DD9D0->page = 7;
-            D_800DD9D0->pageStep = 0;
+            titleMenuState->page = 7;
+            titleMenuState->pageStep = 0;
             func_800DBF6C(0x40, 0x1E, 0, 0);
         }
     }
@@ -778,9 +778,9 @@ void initNewFileDifficulty(void)
 {
     unsigned short v;
 
-    v = *(unsigned short *)((char *)D_800DD9D0 + 0x4E);
+    v = *(unsigned short *)((char *)titleMenuState + 0x4E);
     v = v + 1;
-    *(unsigned short *)((char *)D_800DD9D0 + 0x4E) = v;
+    *(unsigned short *)((char *)titleMenuState + 0x4E) = v;
 
     setMenuPageMask(0x43E);
     setMenuTransition(0xF, 1, 0, 0x3C);
@@ -803,7 +803,7 @@ void updateNewFileDifficulty(void)
     s32 i;
     s32 j;
 
-    r = getCardPortStatus(D_800DD9D0->cardPort);
+    r = getCardPortStatus(titleMenuState->cardPort);
     selectMenuFont(4);
     setMenuTextColor(0x80, 0x80, 0x80);
     setMenuTextBlendMode(2);
@@ -835,14 +835,14 @@ void updateNewFileDifficulty(void)
             gameDisplayState->f95C.f4F0[j] = 0;
             gameDisplayState->f95C.f5E0[j] = 0;
         }
-        D_800DD9D0->page = 0xB;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 0xB;
+        titleMenuState->pageStep = 0;
         playGameSample(0x59);
         gameDisplayState->f954 = 2;
         gameDisplayState->f38C = 1;
     } else if (gameDisplayState->input.fC & 0x20) {
-        D_800DD9D0->page = 9;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 9;
+        titleMenuState->pageStep = 0;
         playGameSample(0x3B);
     }
     for (i = 0; i < 3; i++) {
@@ -853,8 +853,8 @@ void updateNewFileDifficulty(void)
         }
     }
     if (r == 2 || r == 6) {
-        D_800DD9D0->page = 2;
-        D_800DD9D0->pageStep = 0;
+        titleMenuState->page = 2;
+        titleMenuState->pageStep = 0;
         func_800DBF6C(0x6F, 0x94, 0, 0);
     }
 }
@@ -933,9 +933,9 @@ void initFileDiscCheck(void)
 {
     s16 t;
 
-    t = D_800DD9D0->pageStep;
-    D_800DD9D0->fD4 = 0;
-    D_800DD9D0->pageStep = t + 1;
+    t = titleMenuState->pageStep;
+    titleMenuState->fD4 = 0;
+    titleMenuState->pageStep = t + 1;
     func_800DBF6C(0x6F, 0x96, 0, 0);
 }
 
@@ -950,43 +950,43 @@ void checkFileStageDisc(void)
     }
     c = menuStageDiscMask[gameDisplayState->f38C];
     if (c == 3 || r == 3) {
-        D_800DD9D0->group = 6;
-        D_800DD9D0->groupStep = 0;
+        titleMenuState->group = 6;
+        titleMenuState->groupStep = 0;
         return;
     }
     if (r == 4 || r == -1) {
         if (c == 1) {
-            setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
+            setMenuScriptCondition(1, titleMenuState->fD4 + 0x46);
         }
         if (menuStageDiscMask[gameDisplayState->f38C] == 2) {
-            setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
+            setMenuScriptCondition(1, titleMenuState->fD4 + 0x47);
         }
         beginCdStop();
         pushMenuHistoryCode(0x25);
-        D_800DD9D0->pageStep++;
+        titleMenuState->pageStep++;
         return;
     }
     if (r == 1) {
         if (c == 1) {
-            D_800DD9D0->group = 6;
-            D_800DD9D0->groupStep = 0;
+            titleMenuState->group = 6;
+            titleMenuState->groupStep = 0;
             return;
         }
-        setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x47);
+        setMenuScriptCondition(1, titleMenuState->fD4 + 0x47);
         beginCdStop();
         pushMenuHistoryCode(0x25);
-        D_800DD9D0->pageStep++;
+        titleMenuState->pageStep++;
     }
     if (r == 2) {
         if (menuStageDiscMask[gameDisplayState->f38C] == 2) {
-            D_800DD9D0->group = 6;
-            D_800DD9D0->groupStep = 0;
+            titleMenuState->group = 6;
+            titleMenuState->groupStep = 0;
             return;
         }
-        setMenuScriptCondition(1, D_800DD9D0->fD4 + 0x46);
+        setMenuScriptCondition(1, titleMenuState->fD4 + 0x46);
         beginCdStop();
         pushMenuHistoryCode(0x25);
-        D_800DD9D0->pageStep++;
+        titleMenuState->pageStep++;
     }
 }
 
@@ -994,9 +994,9 @@ void waitForFileDiscLidOpen(void)
 {
     setMenuPageMask(0x400036);
     setMenuScriptCondition(4, 4);
-    D_800DD9D0->fD3 = 0;
+    titleMenuState->fD3 = 0;
     if (getCdRecoveryPhase() == 3) {
-        *(u16 *)&D_800DD9D0->pageStep += 1;
+        *(u16 *)&titleMenuState->pageStep += 1;
     }
 }
 
@@ -1006,7 +1006,7 @@ void retryFileDiscCheck(void) {
         setMenuScriptCondition(1, 0x49);
         pushMenuHistoryCode(0x26);
         {
-            Unk800DD9D0 *a = D_800DD9D0;
+            TitleMenuState *a = titleMenuState;
             unsigned short t = a->pageStep;
             a->fD4 = 0x1F;
             a->pageStep = t - 2;
@@ -1015,7 +1015,7 @@ void retryFileDiscCheck(void) {
 }
 
 void initSecondaryMenu(void) {
-    char *p = (char *)D_800DD9D0;
+    char *p = (char *)titleMenuState;
 
     *(int *)(p + 0x48) = 0;
     *(short *)(p + 0xE) = 1;
@@ -1028,19 +1028,19 @@ void initSecondaryMenu(void) {
 
 void dispatchSecondaryMenuPage(void)
 {
-    if (D_800DD9D0->fD3 == 1) {
-        D_800DD9D0->f8 = func_800D9A08(0x33, 0x18D, (gameDisplayState->vsyncTick % 64) << 6, D_800DD9D0->f8);
-    } else if (D_800DD9D0->fD3 == 0) {
-        D_800DD9D0->f8 = func_800D9A08(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, D_800DD9D0->f8);
+    if (titleMenuState->fD3 == 1) {
+        titleMenuState->f8 = func_800D9A08(0x33, 0x18D, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
+    } else if (titleMenuState->fD3 == 0) {
+        titleMenuState->f8 = func_800D9A08(0x46, 0x19A, (gameDisplayState->vsyncTick % 64) << 6, titleMenuState->f8);
     }
-    secondaryMenuPages[D_800DD9D0->page][D_800DD9D0->pageStep]();
+    secondaryMenuPages[titleMenuState->page][titleMenuState->pageStep]();
     func_800DBFE4();
     drawAccountList(0, 0);
-    setMenuScriptCondition(0x11, D_800DD9D0->fD0);
-    if (D_800DD9D0->fD1 == 1) {
+    setMenuScriptCondition(0x11, titleMenuState->fD0);
+    if (titleMenuState->fD1 == 1) {
         setMenuScriptCondition(0x10, 2);
     } else {
-        setMenuScriptCondition(0x10, D_800DD9D0->cardPort);
+        setMenuScriptCondition(0x10, titleMenuState->cardPort);
     }
     setMenuScriptCondition(3, gameDisplayState->difficulty);
     if (gameDisplayState->input.f4 & 0x10) {
@@ -1049,7 +1049,7 @@ void dispatchSecondaryMenuPage(void)
         setMenuScriptCondition(5, 0);
     }
     if (syncStreamQueue(1) == 0) {
-        enqueueStreamTrackList(&D_800DD9D0->f7C, 1, 0);
+        enqueueStreamTrackList(&titleMenuState->f7C, 1, 0);
     }
 }
 

@@ -132,7 +132,7 @@ void func_8004DC38(void)
     if (m == 2 || m == 3 || m == 0 || m == 1 || (m == 7 && gameDisplayState->f38C != 7)) {
         for (i = 2; i < 0x20; i++) {
             o = sceneObjectSlots[i];
-            if ((o->f0 & 0x40) && (D_800C6FD0[i] & 0x400000)) {
+            if ((o->f0 & 0x40) && (objectSlotFlags[i] & 0x400000)) {
                 o->f0 &= ~0x400;
             } else {
                 o->f0 &= ~0x4000;
@@ -154,7 +154,7 @@ void func_8004DC38(void)
         q->f38 = 0;
         q->actionPhase = 0;
         q->steeringPhase = 0;
-        D_800C6FD0[id] &= ~0x100000;
+        objectSlotFlags[id] &= ~0x100000;
         q->f4 = 0;
         q->f6 = 0;
         q->f8 = 0;
@@ -240,7 +240,7 @@ void func_8004E124(s32 arg0)
     Unk800BCE4C *o = sceneObjectSlots[arg0];
     Unk800BCF00 *q = D_800BCEF8[arg0].fC;
     Unk800BCF2C *c = D_800BCEF8[arg0].f10;
-    s32 *f = &D_800C6FD0[arg0];
+    s32 *f = &objectSlotFlags[arg0];
     *f |= 1;
     if (q->f1C & 1) {
         *f |= 0x100;
@@ -306,7 +306,7 @@ void func_8004E3A8(void)
     for (i = 0; i < 0x20; i++) {
         o = extendedSceneObjects[i];
         o->f0 = i + 0x20;
-        D_800C6FD0[i + 0x20] = 0;
+        objectSlotFlags[i + 0x20] = 0;
     }
     for (i = 0; i < D_800BCEF0; i++) {
         o = extendedSceneObjects[i];
@@ -315,7 +315,7 @@ void func_8004E3A8(void)
         c = r->fC;
         o->f0 |= 0x4000;
         D_800C67A0[i + 0x20] = allocResidentBytes(0xC);
-        D_800C6ED0[i + 0x20] = allocResidentBytes(0x28);
+        objectSlotState[i + 0x20] = allocResidentBytes(0x28);
         func_8004D800(i + 0x20);
         if (q->f0 == 0) {
             o->f0 |= 0x40;
@@ -348,7 +348,7 @@ void func_8004E3A8(void)
         o->f38.vy = 0;
         o->f38.vz = 0;
         o->f54 = 0x80000000;
-        D_800C6ED0[i + 0x20]->f4 = worldDistance(&o->f8, &sceneObjectSlots[0]->f8);
+        objectSlotState[i + 0x20]->f4 = worldDistance(&o->f8, &sceneObjectSlots[0]->f8);
         o->f58 = 0;
         o->f59 = 0;
         o->f5A = 0;
@@ -426,7 +426,7 @@ void func_8004E900(s32 arg0)
 
 void activateSecondaryObject(s32 arg0)
 {
-    s32 *f = &D_800C6FD0[arg0 + 0x20];
+    s32 *f = &objectSlotFlags[arg0 + 0x20];
     Unk800BCE4C *o = sceneObjectSlots[arg0 + 0x20];
     Unk800BCF04 *q = D_800BCEFC[arg0].f8;
     Unk800BCF2C *c = D_800BCEFC[arg0].fC;
@@ -506,7 +506,7 @@ s32 configureTargetMarker(s32 arg0, Unk800BCF2C *arg1)
     }
     q->f4 = arg1->f3;
     q->f3 = o->f48;
-    if (D_800C6FD0[arg0] & 0x100) {
+    if (objectSlotFlags[arg0] & 0x100) {
         q->f5 = 1;
     } else if (o->f0 & 0x40) {
         q->f5 = 3;
@@ -529,7 +529,7 @@ s32 configureRadarBlip(s32 arg0, Unk800BCF2C *arg1)
     } else if (arg1->f4 == 1) {
         p->style = 1;
     }
-    if (D_800C6FD0[arg0] & 0x100) {
+    if (objectSlotFlags[arg0] & 0x100) {
         p->color = 1;
     } else if (sceneObjectSlots[arg0]->f0 & 0x40) {
         p->color = 2;
@@ -567,7 +567,7 @@ void stepTargetOffsetAction(s32 arg0)
     transformLocalPoint((Unk80071770 *)&t->f8, &p->f44, &p->f68.f0);
     clampObjectGoal(arg0, &p->f68.f0);
     if (p->f88 < 0x2000) {
-        D_800C6FD0[arg0] |= 0x20;
+        objectSlotFlags[arg0] |= 0x20;
         p->requestedSteeringId = 0;
     } else {
         p->requestedSteeringId = 4;
@@ -762,7 +762,7 @@ s32 stepThreatResponseAction(s32 arg0)
         }
         p->actionPhase = 1;
         p->actionCounter = w->f12 + (w->f10 - (w->f1 - 0x16));
-        if (~D_800C6FD0[arg0] & 0x800000) {
+        if (~objectSlotFlags[arg0] & 0x800000) {
             s32 fl = D_800BD080->fC8[((Unk800BD080_8 *)D_800BD080)->f8[arg0]].f6C;
 
             if ((fl & 0x3F) && (fl & 0x40)) {
@@ -1134,7 +1134,7 @@ void stepHudCueRollAndPitchAction(s32 arg0)
         p->requestedSteeringId = 0;
     }
     if (stageScene->f4 & 0x800) {
-        Unk800BCF24 *e = (Unk800BCF24 *)D_800C6ED0[arg0];
+        Unk800BCF24 *e = (Unk800BCF24 *)objectSlotState[arg0];
         if (e->f4 <= 0x1000 || (e->f0 & 2)) {
             if (!(D_800BCEB4->f8 & 0xF)) {
                 if (gameDisplayState->f38C == 7) {
@@ -1364,7 +1364,7 @@ s32 updateFixedTargetPursuitTask(s32 arg0)
     }
     p->f3F = t;
     p->f60 = p->f1F;
-    D_800C6FD0[arg0] |= 0x10000;
+    objectSlotFlags[arg0] |= 0x10000;
     n = p->f38;
     if (n == 0) {
         p->requestedActionId = 1;
@@ -1603,11 +1603,11 @@ void refreshSecondaryUpdateFlags(void)
         Unk800BCE4C *o = extendedSceneObjects[i];
         o->f0 &= ~0x8000;
         if ((~o->f0 & 0x4000) == 0) {
-            s32 f = D_800C6FD0[j];
+            s32 f = objectSlotFlags[j];
             if (f & 1) {
                 if (f & 0x10) {
                     o->f0 |= 0x8000;
-                } else if (D_800C6ED0[j]->f0 & 0x80) {
+                } else if (objectSlotState[j]->f0 & 0x80) {
                     o->f0 |= 0x8000;
                 } else if (sceneObjectSlots[j]->f4E <= 0) {
                     o->f0 |= 0x8000;
@@ -1625,7 +1625,7 @@ void applySecondaryObjectMotion(void)
     s32 m;
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
-        if ((~o->f0 & 0xC000) == 0 && !(D_800C6FD0[i + 0x20] & 0x400000)) {
+        if ((~o->f0 & 0xC000) == 0 && !(objectSlotFlags[i + 0x20] & 0x400000)) {
             if (o->f54 & 0x80000000) {
                 o->f8.vx += o->f38.vx;
                 o->f8.vy += o->f38.vy;
@@ -1638,7 +1638,7 @@ void applySecondaryObjectMotion(void)
     if (m == 8) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->f0 & 0x4000) == 0 && (~D_800C6FD0[i + 0x20] & 1) == 0 && D_800C6ED0[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x41) {
+            if ((~o->f0 & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x41) {
                 emitPositionEffect(&o->f8, gameDisplayState->frameCounter + i * 8, 0);
             }
         }
@@ -1646,7 +1646,7 @@ void applySecondaryObjectMotion(void)
     if (m == 0x30) {
         for (i = 0; i < 0x20; i++) {
             Unk800BCE4C *o = extendedSceneObjects[i];
-            if ((~o->f0 & 0x4000) == 0 && (~D_800C6FD0[i + 0x20] & 1) == 0 && D_800C6ED0[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x3E) {
+            if ((~o->f0 & 0x4000) == 0 && (~objectSlotFlags[i + 0x20] & 1) == 0 && objectSlotState[i + 0x20]->f4 <= 0x3000 && o->f48 == 0x3E) {
                 emitPositionEffect(&o->f8, gameDisplayState->frameCounter + i * 8, 1);
             }
         }
@@ -1679,7 +1679,7 @@ void updateNearestSecondaryVoice(void)
     for (i = 0; i < 0x20; i++) {
         Unk800BCE4C *o = extendedSceneObjects[i];
         if ((~o->f0 & 0xC000) == 0 && (o->f48 == 0x23 || o->f48 == 0x24 || o->f48 == 0x2B)) {
-            Unk800BCF24 *e = (Unk800BCF24 *)D_800C6ED0[i + 0x20];
+            Unk800BCF24 *e = (Unk800BCF24 *)objectSlotState[i + 0x20];
             if (e != 0 && D_800BCFF4 > e->f4) {
                 D_800BCFF1 = i + 0x20;
                 D_800BCFF4 = e->f4;
@@ -1714,18 +1714,18 @@ s32 updateSecondaryObjectSlot(s32 arg0)
     Unk800BCEFC *r = &D_800BCEFC[arg0];
     s32 i = arg0 + 0x20;
     Unk800BCF20 *q = r->f18;
-    if (D_800C6FD0[i] & 0x20000) {
+    if (objectSlotFlags[i] & 0x20000) {
         advanceSecondaryFrameSequence(arg0);
     }
-    if (~D_800C6FD0[i] & 1) {
+    if (~objectSlotFlags[i] & 1) {
         func_80052060(arg0);
         return 0;
     }
     if (q != 0 && q->f1 == 1 && q->f3 != 0) {
-        D_800C6FD0[i] |= 0x20000;
+        objectSlotFlags[i] |= 0x20000;
     }
     func_800520C8(arg0);
-    if (~D_800C6FD0[i] & 1) {
+    if (~objectSlotFlags[i] & 1) {
         return 0;
     }
     func_800522B0(arg0);
@@ -1757,9 +1757,9 @@ s32 advanceSecondaryFrameSequence(s32 arg0)
     }
     if (o->f59 == q->f3 - 1) {
         if (q->f2 == 1) {
-            D_800C6FD0[i] &= ~0x20000;
+            objectSlotFlags[i] &= ~0x20000;
         } else if (q->f2 == 2) {
-            D_800C6FD0[i] &= ~0x20000;
+            objectSlotFlags[i] &= ~0x20000;
             func_80051F88(arg0);
         } else if (q->f2 == 3) {
             o->f59 = 0;
@@ -1773,10 +1773,10 @@ s32 advanceSecondaryFrameSequence(s32 arg0)
     }
     if (o->f59 < 0) {
         if (q->f2 == 4) {
-            D_800C6FD0[i] &= ~0x20000;
+            objectSlotFlags[i] &= ~0x20000;
         }
         if (q->f2 == 5) {
-            D_800C6FD0[i] &= ~0x20000;
+            objectSlotFlags[i] &= ~0x20000;
             func_80051F88(arg0);
         } else {
             o->f59 = 0;
@@ -1791,7 +1791,7 @@ s32 func_80051E34(s32 arg0)
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     s32 i = arg0 + 0x20;
     Unk800BCF20 *q;
-    D_800C6FD0[i] &= ~0x20000;
+    objectSlotFlags[i] &= ~0x20000;
     o->f6 = 0;
     o->f5 &= ~4;
     o->f54 &= ~0x80000000;
@@ -1809,7 +1809,7 @@ s32 func_80051E34(s32 arg0)
         applyTerrainTileChanges(q->fF);
     }
     if (q->f1 == 3 && q->f3 != 0) {
-        D_800C6FD0[i] |= 0x20000;
+        objectSlotFlags[i] |= 0x20000;
     }
     func_80052000(arg0);
 }
@@ -1822,7 +1822,7 @@ void func_80051F88(s32 arg0)
     i = arg0 + 0x20;
     o->f0 &= ~0x8000;
     o->f0 &= ~0x400;
-    D_800C6FD0[i] = (D_800C6FD0[i] & 0xFF000000) | 4;
+    objectSlotFlags[i] = (objectSlotFlags[i] & 0xFF000000) | 4;
     objectCountdowns[i] = 0x96;
 }
 
@@ -1853,20 +1853,20 @@ s32 func_800520C8(s32 arg0)
 {
     Unk800BCE4C *o = extendedSceneObjects[arg0];
     s32 i = arg0 + 0x20;
-    if (~D_800C6FD0[i] & 1) {
+    if (~objectSlotFlags[i] & 1) {
         return 0;
     }
     if (o->f4E <= 0) {
         o->f0 &= ~0x200;
-        if (D_800C6FD0[i] & 0x100) {
+        if (objectSlotFlags[i] & 0x100) {
             D_800BCEB4->f20++;
         }
-        if (D_800C6FD0[i] & 0x200) {
+        if (objectSlotFlags[i] & 0x200) {
             D_800BCEB4->f21++;
         }
-        if ((D_800C6FD0[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40)) {
+        if ((objectSlotFlags[i] & 0x800) && !(o->f50 & 0x3F) && (~o->f0 & 0x40)) {
             if (gameDisplayState->f39D & 1) {
-                func_800797FC(o->f0);
+                tryStartTargetTrackingCamera(o->f0);
             }
             if (gameDisplayState->f38C == 0x16 && o->f48 == 0x46) {
                 selectDisplayMessage(0x2E);
@@ -1875,7 +1875,7 @@ s32 func_800520C8(s32 arg0)
             }
         }
         recordDebriefEvent(i);
-        D_800C6FD0[i] = (D_800C6FD0[i] & 0xFF000000) | 2;
+        objectSlotFlags[i] = (objectSlotFlags[i] & 0xFF000000) | 2;
         func_80051E34(arg0);
         if (D_800BCEFC[arg0].f1C != 0) {
             runMissionScript((u8 *)D_800BCEFC[arg0].f1C);
@@ -1920,7 +1920,7 @@ s32 func_800522B0(s32 arg0)
     s32 best;
     Unk800BCE4C *p;
 
-    if (D_800C6FD0[arg0 + 0x20] & 0x400000) {
+    if (objectSlotFlags[arg0 + 0x20] & 0x400000) {
         return 0;
     }
     switch (q->f0) {
@@ -2073,14 +2073,14 @@ s32 func_800522B0(s32 arg0)
         v.vz = sceneObjectSlots[0]->f8.vz >> 12;
         if (v.vx > -0x5000 && v.vx < -0x4800 && v.vy > -0x400 && v.vz < -0x1800 && v.vz > -0x5800) {
             if (~o->f5 & 4) {
-                D_800C6FD0[arg0 + 0x20] |= 0x20000;
+                objectSlotFlags[arg0 + 0x20] |= 0x20000;
             }
         }
         break;
     case 8:
         if (o->f8.vz - sceneObjectSlots[0]->f8.vz < q->fC[0]) {
             if (~o->f5 & 4) {
-                D_800C6FD0[arg0 + 0x20] |= 0x20000;
+                objectSlotFlags[arg0 + 0x20] |= 0x20000;
             }
         }
         break;
@@ -2213,10 +2213,10 @@ s32 updateSecondaryAttack(s32 arg0)
         }
     }
     if (o->f5B == 0) {
-        d = D_800C6ED0[i]->f4;
+        d = objectSlotState[i]->f4;
     } else {
         Unk800BCE4C *t = sceneObjectSlots[o->f5B];
-        if (~D_800C6FD0[o->f5B] & 1) {
+        if (~objectSlotFlags[o->f5B] & 1) {
             o->f5B = 0xFF;
         }
         d = abs((o->f8.vx - t->f8.vx) >> 12) + abs((o->f8.vy - t->f8.vy) >> 12) + abs((o->f8.vz - t->f8.vz) >> 12);
@@ -2665,7 +2665,7 @@ void updateMissionEvents(void)
         }
         D_800BCEB4->f0 &= ~0x10;
         if (gameDisplayState->f38C == 3 && stageScene->f8 == 0) {
-            Unk800C6ED0 *e = D_800C6ED0[2];
+            ObjectSlotState *e = objectSlotState[2];
             if ((~gameDisplayState->f0 & 0x20000000) && e->f4 < 0x1000) {
                 s32 d = e->f4;
                 if (d < 0x100) {
@@ -3076,19 +3076,19 @@ u8 *runMissionScript(u8 *p)
             p += 2;
             break;
         case 0x1A:
-            D_800C6FD0[*p++] |= 0x20000;
+            objectSlotFlags[*p++] |= 0x20000;
             break;
         case 0x1B:
             a = *p++;
             if (*p == 1) {
-                D_800C6FD0[(u8)a] |= 0x100;
+                objectSlotFlags[(u8)a] |= 0x100;
                 sceneObjectSlots[(u8)a]->f0 &= ~0x1C0;
                 sceneObjectSlots[(u8)a]->f0 |= 0x80;
                 D_800C67A0[(u8)a]->f5 = 1;
                 D_800C6A60[(u8)a].color = 1;
-                D_800C6FD0[(u8)a] &= ~0x200;
+                objectSlotFlags[(u8)a] &= ~0x200;
             } else if (*p == 0) {
-                D_800C6FD0[(u8)a] &= ~0x100;
+                objectSlotFlags[(u8)a] &= ~0x100;
                 D_800C67A0[(u8)a]->f5 = 0;
                 D_800C6A60[(u8)a].color = 0;
             }
@@ -3097,17 +3097,17 @@ u8 *runMissionScript(u8 *p)
         case 0x1C:
             a = *p++;
             if (*p == 1) {
-                D_800C6FD0[(u8)a] |= 0x200;
+                objectSlotFlags[(u8)a] |= 0x200;
                 sceneObjectSlots[(u8)a]->f0 &= ~0x1C0;
                 sceneObjectSlots[(u8)a]->f0 |= 0x40;
                 D_800C67A0[(u8)a]->f5 = 3;
                 D_800C6A60[(u8)a].color = 2;
-                D_800C6FD0[(u8)a] &= ~0x100;
+                objectSlotFlags[(u8)a] &= ~0x100;
                 if ((u8)a == D_800C6D60.fE) {
                     D_800C6D60.fE = detachObjectLink(0);
                 }
             } else if (*p == 0) {
-                D_800C6FD0[(u8)a] &= ~0x200;
+                objectSlotFlags[(u8)a] &= ~0x200;
                 D_800C67A0[(u8)a]->f5 = 0;
                 D_800C6A60[(u8)a].color = 0;
             }
@@ -3116,14 +3116,14 @@ u8 *runMissionScript(u8 *p)
         case 0x1D:
             a = *p++;
             if (*p & 2) {
-                D_800C6FD0[a] |= 0x4000;
+                objectSlotFlags[a] |= 0x4000;
             } else {
-                D_800C6FD0[a] &= ~0x4000;
+                objectSlotFlags[a] &= ~0x4000;
             }
             if (*p & 1) {
-                D_800C6FD0[a] |= 0x8000;
+                objectSlotFlags[a] |= 0x8000;
             } else {
-                D_800C6FD0[a] &= ~0x8000;
+                objectSlotFlags[a] &= ~0x8000;
             }
             p++;
             if (D_800C6D60.fE == a) {
@@ -3161,18 +3161,18 @@ u8 *runMissionScript(u8 *p)
         case 0x22:
             a = *p++;
             if (*p == 1) {
-                D_800C6FD0[a] |= 0x1000;
+                objectSlotFlags[a] |= 0x1000;
             } else {
-                D_800C6FD0[a] &= ~0x1000;
+                objectSlotFlags[a] &= ~0x1000;
             }
             p++;
             break;
         case 0x23:
             a = *p++;
             if (*p == 1) {
-                D_800C6FD0[a] |= 0x2000;
+                objectSlotFlags[a] |= 0x2000;
             } else {
-                D_800C6FD0[a] &= ~0x2000;
+                objectSlotFlags[a] &= ~0x2000;
             }
             p++;
             break;

@@ -44,7 +44,7 @@ Unk800BCEAC *D_800BCEAC;
 Unk800BCEB0 *D_800BCEB0;
 Unk800BCEB4 *D_800BCEB4;
 Unk800BCEC0 *D_800BCEC0;
-Unk800BCF90 *D_800BCF90;
+StageEffects *stageEffects;
 s32 D_800BCEA8;
 
 /* object_records.c supplies storage. Keep tentative definitions only in units
@@ -67,8 +67,8 @@ extern RadarBlip D_800C6A60[64];
 extern Unk800C6D60 D_800C6D60;
 extern Unk800C6D80 objectLinks[64];
 extern u8 objectCountdowns[64];
-extern s32 D_800C6FD0[64];
-extern Unk800C6ED0 *D_800C6ED0[64];
+extern s32 objectSlotFlags[64];
+extern ObjectSlotState *objectSlotState[64];
 extern MissionActorGroup missionActorGroups[24];
 
 #endif /* ACE3_VARIABLES_H */

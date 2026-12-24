@@ -41,7 +41,7 @@ void runMenuPageFrame(void)
         break;
     case 1:
     case 4:
-        DF8->fC = *(int *)(D_80112DDC + 8);
+        DF8->fC = *(int *)(panelMenuState + 8);
         break;
     }
     updateMenuCardPortPolling();
@@ -73,7 +73,7 @@ void runMenuPageFrame(void)
         break;
     case 1:
     case 4:
-        *(int *)(D_80112DDC + 8) = DF8->fC;
+        *(int *)(panelMenuState + 8) = DF8->fC;
         break;
     }
     if (DF8->f2 == 1) {

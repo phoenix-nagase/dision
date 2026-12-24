@@ -110,15 +110,15 @@ typedef struct {
     s32 fD4;
     char padD8[8];
     s32 fE0; /* index into menuDiscCheckSteps */
-} Unk800DD9D0;
+} TitleMenuState;
 
 #if defined(__clang__) && defined(__mips__)
-_Static_assert(__builtin_offsetof(Unk800DD9D0, group) == 0xC, "menu group");
-_Static_assert(__builtin_offsetof(Unk800DD9D0, groupStep) == 0xE, "group step");
-_Static_assert(__builtin_offsetof(Unk800DD9D0, page) == 0x4C, "menu page");
-_Static_assert(__builtin_offsetof(Unk800DD9D0, pageStep) == 0x4E, "page step");
-_Static_assert(__builtin_offsetof(Unk800DD9D0, cardPort) == 0x5A, "card port");
-_Static_assert(__builtin_offsetof(Unk800DD9D0, accountSlot) == 0x5D, "account slot");
+_Static_assert(__builtin_offsetof(TitleMenuState, group) == 0xC, "menu group");
+_Static_assert(__builtin_offsetof(TitleMenuState, groupStep) == 0xE, "group step");
+_Static_assert(__builtin_offsetof(TitleMenuState, page) == 0x4C, "menu page");
+_Static_assert(__builtin_offsetof(TitleMenuState, pageStep) == 0x4E, "page step");
+_Static_assert(__builtin_offsetof(TitleMenuState, cardPort) == 0x5A, "card port");
+_Static_assert(__builtin_offsetof(TitleMenuState, accountSlot) == 0x5D, "account slot");
 _Static_assert(__builtin_offsetof(Unk800DD9DC, f1C) == 0x1C, "script page mask");
 _Static_assert(__builtin_offsetof(Unk800DD9DC, f4C) == 0x4C, "script conditions");
 #endif

@@ -5428,3 +5428,76 @@ The word at 801946B8 starts at zero. A set bit excludes the corresponding
 voice from sequence volume updates and sequence key-off. Noise setup
 also skips that voice when clearing flags across the active range, then
 writes the selected noise voice separately. The mask ends at 801946BC.
+
+## Trail particles and terrain-clipped lines
+
+Packed effect 6 records the selected trail preset after remapping preset
+1 to 10 outside stage 0x2A. Playback uses the stored index directly.
+Effect 7 records a parameter byte that the scrape spark ignores. Effect
+8 places a particle one velocity step behind the object and gives it
+randomized motion against the direction of travel.
+
+`emitTerrainClippedForwardLine` casts from a rotated offset toward a
+forward point. A miss keeps the far point. With scene flag 2 set, the
+recorder stores the start and a delta to the chosen endpoint. If any
+component falls outside the inclusive range ±0x800000, all three deltas
+shift right by four. Extended effect 1 restores that scale before adding
+the decoded start. Kind 1 moves the immediate line's start **after**
+recording, so the two starts can differ even before quantization.
+
+Packed effect 9 starts a timed strike eight velocity steps ahead. A
+terrain hit replaces the lower endpoint. The upper endpoint then moves
+farther away. The update draws a kind 2 line at ages 4 through 16 and
+adds a screen flash at ages 4 through 8.
+
+## Overlay 2 panel settings and save return
+
+Control pages 1 and 3 enter calibration. Page 3 draws two axis pairs
+and records their ranges. After either page updates, controller status
+2 or a changed controller mask sends the panel back to control setup.
+
+Panel row 1 opens four settings pages. Sound and screen position edits
+take effect immediately. Cancel restores the saved mode bit and volumes
+on the sound page or the entry coordinates on the position page.
+The color ramps accept either exit button. The fourth page stages three
+choices. Confirm applies them on the next step and cancel skips that
+step. They affect the radio panel, controller feedback and expanded
+radar map.
+
+Panel row 3 runs the save menu. When the save page requests bank 7,
+the panel starts its return fade. It scales each color channel by the
+ramp value divided by 29, then starts the trail and a second ramp.
+The panel returns to mode 0 when that ramp finishes.
+
+## Replay camera timing and trail sampling
+
+The first two ordinary replay views predict the subject's position once.
+`stepReplayFixedPose` also keeps the initial rotation and starts counting
+on the next update. `stepReplayFixedPositionTracking` aims at the moving
+subject and counts the setup frame. With the table limits of 90 and 150,
+they finish on calls 79 and 120 respectively. `stepReplayFrontOrRearView`
+recomputes its position along the subject's local Z axis on every call.
+A zero duration lets it continue past its stored 240-frame limit.
+
+`probeCameraGroundHeight` returns zero for both an empty terrain cell and
+a missed cast. Both paths supply the same default normal. An empty cell
+leaves the caller's surface value untouched. A missed cast clears it.
+
+`updateWideEffectTrails` appends the first sample immediately. Once an
+effect has a channel, it appends when the low two bits of the scene tick
+and effect index agree. Other ticks replace the newest sample. Both
+wide and narrow queues return the existing channel number when all 32
+entries are occupied, leaving the queued samples intact.
+
+The 16 line effects at +0x3968 use two masks at +0x3964. The low half
+selects lines for drawing. The high half marks fresh slots. Allocation sets
+both bits and stops if the high bit of slot 15 is set. Each aging pass first
+retires the fresh bit of an active line, then clears its active bit on the
+next pass unless it was allocated again.
+
+The stage effects allocation is 0x3B54 bytes. A single terrain strike occupies
+its final 0x2C bytes at +0x3B28. The reset clears only the active word. The
+initializer resets the signed age and writes three packed XYZ triplets. It
+casts the shorter segment against terrain before extending the first endpoint.
+The last endpoint has no fourth word. The step reads the old age, draws lines
+at ages 4 through 16 and clears the active word at age 49.

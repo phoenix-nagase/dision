@@ -20525,7 +20525,7 @@
 }
 },
 {
-"name": "func_800797FC",
+"name": "tryStartTargetTrackingCamera",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20533,7 +20533,7 @@
 }
 },
 {
-"name": "func_800798A8",
+"name": "initStageCamera",
 "size": 68,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20541,7 +20541,7 @@
 }
 },
 {
-"name": "func_800798EC",
+"name": "setMovieCameraMode",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20549,7 +20549,7 @@
 }
 },
 {
-"name": "func_80079924",
+"name": "setMissionTransitionCameraMode",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20557,7 +20557,7 @@
 }
 },
 {
-"name": "func_8007995C",
+"name": "predictReplaySubjectPosition",
 "size": 120,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20565,7 +20565,7 @@
 }
 },
 {
-"name": "func_800799D4",
+"name": "offsetAlongReplaySubjectZ",
 "size": 276,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20573,7 +20573,7 @@
 }
 },
 {
-"name": "func_80079AE8",
+"name": "getScaledReplayDeltaLength",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20581,7 +20581,7 @@
 }
 },
 {
-"name": "func_80079B1C",
+"name": "probeCameraGroundHeight",
 "size": 404,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20597,7 +20597,7 @@
 }
 },
 {
-"name": "func_80079CFC",
+"name": "clampCameraPosition",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20605,7 +20605,7 @@
 }
 },
 {
-"name": "func_80079DAC",
+"name": "buildReplayTargetOffsetPose",
 "size": 384,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20613,7 +20613,7 @@
 }
 },
 {
-"name": "func_80079F2C",
+"name": "buildReplaySweepPose",
 "size": 308,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20629,7 +20629,7 @@
 }
 },
 {
-"name": "func_8007A0F0",
+"name": "stepReplayFixedPose",
 "size": 368,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20637,7 +20637,7 @@
 }
 },
 {
-"name": "func_8007A260",
+"name": "stepReplayFixedPositionTracking",
 "size": 340,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20669,7 +20669,7 @@
 }
 },
 {
-"name": "func_8007A8C4",
+"name": "stepReplayFrontOrRearView",
 "size": 496,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20701,7 +20701,7 @@
 }
 },
 {
-"name": "func_8007AFFC",
+"name": "updateReplayCameraPose",
 "size": 1084,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20717,7 +20717,7 @@
 }
 },
 {
-"name": "func_8007BC88",
+"name": "appendWideChannelMessage",
 "size": 436,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20741,7 +20741,7 @@
 }
 },
 {
-"name": "func_8007C00C",
+"name": "drawWideChannelTrails",
 "size": 2524,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20749,7 +20749,7 @@
 }
 },
 {
-"name": "func_8007C9E8",
+"name": "updateWideEffectTrails",
 "size": 644,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20757,7 +20757,7 @@
 }
 },
 {
-"name": "func_8007CC6C",
+"name": "appendNarrowChannelMessage",
 "size": 396,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -20805,7 +20805,7 @@
 }
 },
 {
-"name": "func_8007DA98",
+"name": "initMessageChannels",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21432,7 +21432,7 @@
 }
 },
 {
-"name": "func_8008276C",
+"name": "recordAndEmitAlternatingParticles",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21440,7 +21440,7 @@
 }
 },
 {
-"name": "func_800827E0",
+"name": "emitPresetTrailParticle",
 "size": 476,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21448,7 +21448,7 @@
 }
 },
 {
-"name": "func_800829BC",
+"name": "recordAndEmitPresetTrailParticle",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21464,7 +21464,7 @@
 }
 },
 {
-"name": "func_80082B54",
+"name": "recordAndEmitScrapeSpark",
 "size": 88,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21472,7 +21472,7 @@
 }
 },
 {
-"name": "func_80082BAC",
+"name": "emitScrapeSparkTowardContact",
 "size": 112,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21480,7 +21480,7 @@
 }
 },
 {
-"name": "func_80082C1C",
+"name": "emitReverseTrailParticle",
 "size": 284,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21488,7 +21488,7 @@
 }
 },
 {
-"name": "func_80082D38",
+"name": "recordAndEmitReverseTrailParticle",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21496,7 +21496,7 @@
 }
 },
 {
-"name": "func_80082D80",
+"name": "emitSurfaceParticle",
 "size": 256,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21504,7 +21504,7 @@
 }
 },
 {
-"name": "func_80082E80",
+"name": "emitSpeedBasedSurfaceTrail",
 "size": 368,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21520,7 +21520,7 @@
 }
 },
 {
-"name": "func_80083054",
+"name": "spawnLineEffect",
 "size": 136,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21528,7 +21528,7 @@
 }
 },
 {
-"name": "func_800830DC",
+"name": "recordLineEffect",
 "size": 244,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21536,7 +21536,7 @@
 }
 },
 {
-"name": "func_800831D0",
+"name": "emitTerrainClippedForwardLine",
 "size": 504,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21544,7 +21544,7 @@
 }
 },
 {
-"name": "func_800833C8",
+"name": "startTerrainStrikeEffect",
 "size": 324,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21552,7 +21552,7 @@
 }
 },
 {
-"name": "func_8008350C",
+"name": "recordAndStartTerrainStrikeEffect",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21560,7 +21560,7 @@
 }
 },
 {
-"name": "func_80083554",
+"name": "emitSparkWithOptionalColumn",
 "size": 528,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21568,7 +21568,7 @@
 }
 },
 {
-"name": "func_80083764",
+"name": "emitStationaryParticlePair",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21584,7 +21584,7 @@
 }
 },
 {
-"name": "func_80083A40",
+"name": "emitSmallSparkWithOptionalFlash",
 "size": 508,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21608,7 +21608,7 @@
 }
 },
 {
-"name": "func_80083D88",
+"name": "approximateSquareRoot",
 "size": 116,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21624,7 +21624,7 @@
 }
 },
 {
-"name": "func_80083F40",
+"name": "gteVectorLength",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -21632,7 +21632,7 @@
 }
 },
 {
-"name": "func_80083FE0",
+"name": "drawProjectedDotField",
 "size": 824,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43441,7 +43441,7 @@
 }
 },
 {
-"name": "func_800D9994",
+"name": "updateFourAxisCalibration",
 "size": 2736,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43449,7 +43449,7 @@
 }
 },
 {
-"name": "func_800DA444",
+"name": "stepControlCalibration",
 "size": 176,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43457,7 +43457,7 @@
 }
 },
 {
-"name": "func_800DA4F4",
+"name": "initSettingsMenu",
 "size": 248,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43465,7 +43465,7 @@
 }
 },
 {
-"name": "func_800DA5EC",
+"name": "stepSettingsMenuOpening",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43473,7 +43473,7 @@
 }
 },
 {
-"name": "func_800DA66C",
+"name": "handleSettingsMenuInput",
 "size": 516,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43481,7 +43481,7 @@
 }
 },
 {
-"name": "func_800DA870",
+"name": "finishSettingsMenuSelection",
 "size": 508,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43489,7 +43489,7 @@
 }
 },
 {
-"name": "func_800DAA6C",
+"name": "updatePanelSoundOptions",
 "size": 2444,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43505,7 +43505,7 @@
 }
 },
 {
-"name": "func_800DB714",
+"name": "updatePanelScreenPosition",
 "size": 984,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43521,7 +43521,7 @@
 }
 },
 {
-"name": "func_800DBC94",
+"name": "handleOptionMenuInput",
 "size": 816,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43529,7 +43529,7 @@
 }
 },
 {
-"name": "func_800DBFC4",
+"name": "applyOptionMenuValues",
 "size": 220,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43561,7 +43561,7 @@
 }
 },
 {
-"name": "func_800DCB5C",
+"name": "beginPanelSaveMenu",
 "size": 132,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43569,7 +43569,7 @@
 }
 },
 {
-"name": "func_800DCBE0",
+"name": "stepPanelSaveMenu",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43577,7 +43577,7 @@
 }
 },
 {
-"name": "func_800DCC80",
+"name": "fadePanelBackFromSaveMenu",
 "size": 324,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -43585,7 +43585,7 @@
 }
 },
 {
-"name": "func_800DCDC4",
+"name": "finishPanelSaveReturn",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {

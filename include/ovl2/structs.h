@@ -679,7 +679,7 @@ typedef struct {
     short x, y;
     u16 w, h;
 } Ovl2TexRect;
-/* The record D_80112DDC points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
+/* The record panelMenuState points to (mode state: byte flags at 0..0x23, current index at 0xC, the table pointers at 0xB8..0xD4). */
 /* Gated line lists drawn by func_800D7DB0: a gate index, then the points as words; the drawn copy adds the colour bytes. */
 typedef struct { int gate; int p0, p1, p2; } Ovl2GLine3;
 typedef struct { int gate; int p0, p1, p2, p3; } Ovl2GLine4;

@@ -100,7 +100,7 @@ extern void drawControlPage1ButtonLabels(void);
 extern void drawControlPage2ButtonLabels(void);
 extern void drawControlPage3ButtonLabels(void);
 extern void updateAxisCalibration(void);
-extern void func_800D9994(void);
+extern void updateFourAxisCalibration(void);
 extern void setDrawSlotMotion(int, int, int, short, short, short);
 extern void resetDrawSlotOffset(int a0, int a1);
 extern int getDrawSlotPhase(int, int);

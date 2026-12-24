@@ -33,7 +33,7 @@ extern MapStageAudio mapStageAudio[60];
 extern DiscCheck *discCheck;
 extern DiscCheck discCheckState;
 extern int (*discCheckSteps[4])(void *);
-extern unsigned char *D_80112DDC;
+extern unsigned char *panelMenuState;
 extern u8 *D_80112E04;
 extern Ovl2Snd *D_80112E0C;
 

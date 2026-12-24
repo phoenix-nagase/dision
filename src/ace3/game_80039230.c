@@ -138,7 +138,7 @@ u32 D_800BCF60;
 int D_800BCF64, D_800BCF6C, movieSkipRequested;
 union { int value; u16 low; } D_800BCF68;
 unsigned short D_800BCF74;
-extern void func_800798EC(void);
+extern void setMovieCameraMode(void);
 extern int func_800304F4(void);
 extern void resetEffectPools(void);
 
@@ -154,7 +154,7 @@ void func_80039430(void) {
     D_800BCF68.value = *tbl[movieSlotIndices[gameDisplayState->stageIndex]] - 1;
     D_800BCF74 = D_800BCF68.low;
     movieSkipRequested = 0;
-    func_800798EC();
+    setMovieCameraMode();
     stageScene->f0 |= 1;
     gameDisplayState->f0 |= 0x10000000;
     requestStreamReset(0, 0);

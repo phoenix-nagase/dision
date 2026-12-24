@@ -93,7 +93,7 @@ static const char *events;
 
 static void event(char id) { assert(*events == id); ++events; }
 void requestSceneChange(s32 a, s32 b) { event('S'); state = a; arg = b; }
-void func_80079924(void) { event('P'); }
+void setMissionTransitionCameraMode(void) { event('P'); }
 void func_80038054(int a, int b) { event('A'); assert(a == 9 && b == 3); }
 int func_80038078(int a, int b) { event('B'); assert(a == 9 && b == 1); return 0; }
 void finishDebriefReplay(void) { event('F'); }

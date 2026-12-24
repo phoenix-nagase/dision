@@ -340,7 +340,7 @@ void func_80074560(Unk800BCE4C *o, Unk800BD094 *s)
         o->f18.vz += angleSinTable[((u32)s->fC << 8) & 0x3FFF] >> 6;
         break;
     case 0x10:
-        func_8008276C(&o->f8, s->fC);
+        recordAndEmitAlternatingParticles(&o->f8, s->fC);
         o->f0 &= ~0x10000;
         break;
     }
@@ -578,7 +578,7 @@ void func_80074E64(Unk800BCE4C *a0, s32 *a1, s16 *a2, s32 *a3)
     a0->f8.vy = pos->vy + (v.vy << 6);
     a0->f8.vz = pos->vz + (v.vz << 6);
     p2 = sceneObjectSlots[a3[0]];
-    r = func_80083F40(p2->f38.vx >> 6, p2->f38.vy >> 6, p2->f38.vz >> 6);
+    r = gteVectorLength(p2->f38.vx >> 6, p2->f38.vy >> 6, p2->f38.vz >> 6);
     r = r << 6;
     sv.vx = 0;
     sv.vy = 0;
@@ -1017,7 +1017,7 @@ void stepZeroGravityDescent(Unk800BCE4C *player, Unk800BD094 *st)
         saved = player->f38;
         player->f38.vy = speed;
         updateRelativeAimAngles((Unk8007599C_A *)player, (Unk8007599C_B *)st);
-        st->f48 = func_80083F40(-player->f38.vx >> 6, -player->f38.vy >> 6,
+        st->f48 = gteVectorLength(-player->f38.vx >> 6, -player->f38.vy >> 6,
                                 -player->f38.vz >> 6) << 6;
         player->f38 = saved;
         st->fC++;
@@ -1243,7 +1243,7 @@ void func_800765B0(CamPose *a, VECTOR *offsetA, CamPose *b, VECTOR *offsetB, Tar
     if (abs(dx) + abs(dy) + abs(dz) > 0xB000) {
         out->f20 = 0x10000;
     } else {
-        out->f20 = func_80083F40(dx, dy, dz);
+        out->f20 = gteVectorLength(dx, dy, dz);
     }
 }
 
@@ -2606,7 +2606,7 @@ void setReplayTarget(T_796B8 *p, T2_796B8 *q, int mode)
     }
 }
 
-void func_800797FC(s32 arg0)
+void tryStartTargetTrackingCamera(s32 arg0)
 {
     Unk800BCE4C **tbl;
     Unk800BCE54_28 *p;
@@ -2630,7 +2630,7 @@ void func_800797FC(s32 arg0)
 
 Unk800BCE50 *D_800BCE50;
 
-void func_800798A8(void)
+void initStageCamera(void)
 {
     StageScene *p = stageScene;
     char *s = (char *)p->f244.f0;
@@ -2639,17 +2639,17 @@ void func_800798A8(void)
     initCamera(p->f28, 0x128, *(s16 *)(s + 0xC), *(s16 *)(s + 0xE), arg);
 }
 
-void func_800798EC(void) {
+void setMovieCameraMode(void) {
     setCameraMode(stageScene->f28, 0x1000, *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
-void func_80079924(void) {
+void setMissionTransitionCameraMode(void) {
     setCameraMode(stageScene->f28, 0x2000, *sceneObjectSlots);
     setStageHudVisible(0);
 }
 
-void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2)
+void predictReplaySubjectPosition(Unk8007A260_A *a0, s32 a1, s32 *a2)
 {
     s32 *p = a0->f8;
     s32 *b;
@@ -2674,7 +2674,7 @@ void func_8007995C(Unk8007A260_A *a0, s32 a1, s32 *a2)
     a2[2] = oz + z;
 }
 
-void func_800799D4(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
+void offsetAlongReplaySubjectZ(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
 {
     VECTOR v;
     MATRIX m;
@@ -2713,13 +2713,13 @@ void func_800799D4(Unk8007A260_A *a0, s32 a1, s32 a2, s32 *a3)
     a3[2] = oz + z;
 }
 
-int func_80079AE8(void *arg)
+int getScaledReplayDeltaLength(void *arg)
 {
     int *p = *(int **)((char *)arg + 8);
-    return func_80083F40(p[0], p[1], p[2]) * 8;
+    return gteVectorLength(p[0], p[1], p[2]) * 8;
 }
 
-s32 func_80079B1C(s32 *a0, s16 *a1, s32 *a2) {
+s32 probeCameraGroundHeight(s32 *a0, s16 *a1, s32 *a2) {
     s32 x;
     s32 a;
     s32 b;
@@ -2790,7 +2790,7 @@ s32 terrainHeightCorrection(s32 *pos)
     s16 normal[4];
     s32 surface;
     s32 t;
-    t = func_80079B1C(pos, normal, &surface);
+    t = probeCameraGroundHeight(pos, normal, &surface);
     t -= 0x84000;
     t -= pos[1];
     if (t < 0)
@@ -2798,7 +2798,7 @@ s32 terrainHeightCorrection(s32 *pos)
     return 0;
 }
 
-void func_80079CFC(int *min, int *max, int *v)
+void clampCameraPosition(int *min, int *max, int *v)
 {
     if (v[0] < min[0]) {
         v[0] = min[0];
@@ -2822,7 +2822,7 @@ void func_80079CFC(int *min, int *max, int *v)
 
 void func_80031CD8(int *v, short *out);
 
-void func_80079DAC(Unk8007A260_A *a, s32 *b, s32 *c)
+void buildReplayTargetOffsetPose(Unk8007A260_A *a, s32 *b, s32 *c)
 {
     MATRIX m;
     SVECTOR s;
@@ -2867,7 +2867,7 @@ void func_80079DAC(Unk8007A260_A *a, s32 *b, s32 *c)
     c[2] = tz + z;
 }
 
-void func_80079F2C(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *pose)
+void buildReplaySweepPose(Unk8007A260_A *camera, s32 scale, SVECTOR *rot, s32 *pose)
 {
     MATRIX m;
     SVECTOR sv;
@@ -2930,7 +2930,7 @@ void aimCameraAtTarget(Unk8007A260_A *camera, s32 *position, s32 *pose)
     pose[2] = position[2];
 }
 
-s32 func_8007A0F0(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayFixedPose(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
@@ -2951,7 +2951,7 @@ s32 func_8007A0F0(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             a = gameDisplayState->f24 & 0xF;
             p->f20 = a + 0x32;
         }
-        func_8007995C(a0, a << 5, &p->f4);
+        predictReplaySubjectPosition(a0, a << 5, &p->f4);
         p->f4 += a0->fC[0] << 6;
         p->f8 += a0->fC[1] << 6;
         p->fC += a0->fC[2] << 6;
@@ -2970,7 +2970,7 @@ s32 func_8007A0F0(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     return ret;
 }
 
-s32 func_8007A260(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
+s32 stepReplayFixedPositionTracking(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
 {
     s32 ret = 0;
     s32 a;
@@ -2989,7 +2989,7 @@ s32 func_8007A260(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
             a += 0x1E;
             p->f20 = a + 0x5A;
         }
-        func_8007995C(a0, a << 5, &p->f4);
+        predictReplaySubjectPosition(a0, a << 5, &p->f4);
         p->f4 += a0->fC[0] << 5;
         p->f8 += a0->fC[1] << 5;
         p->fC += a0->fC[2] << 5;
@@ -3060,7 +3060,7 @@ int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
         } else {
             state->f20 = 0x1C2;
         }
-        state->f28 = func_80079AE8(a0);
+        state->f28 = getScaledReplayDeltaLength(a0);
         if (state->f28 <= 0x29FFF) {
             state->f28 = 0x2A000;
         }
@@ -3068,7 +3068,7 @@ int stepReplayOrbit(Unk8007A260_A *a0, Unk8007A260 *state, int n)
     case 1:
         v = state->f20 >> 1;
         p = &state->f4;
-        func_800799D4(a0, state->f28, -(((state->f1C - v) * 480) / v), p);
+        offsetAlongReplaySubjectZ(a0, state->f28, -(((state->f1C - v) * 480) / v), p);
         state->f4 = state->f4 - (a0->fC[0] << 6);
         state->f8 = state->f8 - (a0->fC[1] << 6);
         state->fC = state->fC - (a0->fC[2] << 6);
@@ -3120,7 +3120,7 @@ s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         rot.vx = x;
         rot.vy = y;
         rot.vz = 0;
-        func_80079F2C(a0, scale, &rot, &p->f4);
+        buildReplaySweepPose(a0, scale, &rot, &p->f4);
         if (p->f24 & 8) {
             if (p->f24 & 4)
                 p->f18 = a0->f0->f14;
@@ -3138,7 +3138,7 @@ s32 stepReplaySweep(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
     return ret;
 }
 
-int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
+int stepReplayFrontOrRearView(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
 {
     s32 *p;
     s32 t;
@@ -3159,7 +3159,7 @@ int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
         } else {
             state->f20 = 0xF0;
         }
-        state->f28 = func_80079AE8(a0);
+        state->f28 = getScaledReplayDeltaLength(a0);
         t = *(s32 *)((char *)gameDisplayState + 0x24);
         state->f24 = t & 0xF;
         if (t & 1) {
@@ -3176,7 +3176,7 @@ int func_8007A8C4(Unk8007A260_A *a0, Unk8007A260 *state, s32 a2)
     else
         x = 0x80;
     p = &state->f4;
-    func_800799D4(a0, state->f28, -x, p);
+    offsetAlongReplaySubjectZ(a0, state->f28, -x, p);
     state->f4 = state->f4 - (a0->fC[0] << 6);
     state->f8 = state->f8 - (a0->fC[1] << 6);
     state->fC = state->fC - (a0->fC[2] << 6);
@@ -3218,7 +3218,7 @@ s32 stepReplayBankOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         vec[2] = -0x50000;
         vec[0] = x;
         vec[1] = y;
-        func_80079DAC(a0, vec, &p->f4);
+        buildReplayTargetOffsetPose(a0, vec, &p->f4);
         if (p->f24 & 8) {
             if (p->f24 & 4)
                 p->f18 = a0->f0->f14;
@@ -3261,7 +3261,7 @@ s32 stepReplayOffset(Unk8007A260_A *a0, Unk8007A260 *p, s32 n)
         vec[0] = x;
         vec[1] = z >> 2;
         vec[2] = z;
-        func_80079DAC(a0, vec, &p->f4);
+        buildReplayTargetOffsetPose(a0, vec, &p->f4);
         if (p->f24 & 8) {
             if (p->f24 & 4)
                 p->f18 = a0->f0->f14;
@@ -3333,7 +3333,7 @@ static CamMode *selectedReplayMode;
 
 static inline s32 lesser(s32 a, s32 b) { if (a < b) return a; return b; }
 
-void func_8007AFFC(Unk800BCE54_28 *arg0)
+void updateReplayCameraPose(Unk800BCE54_28 *arg0)
 {
     CamInput input;
     Unk8007A260_A args;
@@ -3501,7 +3501,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         }
         break;
     case 0x200:
-        func_8007AFFC(arg0);
+        updateReplayCameraPose(arg0);
         applyCameraInput(arg0);
         if (gameDisplayState->f3A5 == 0)
             arg0->f0 |= 0x800;
@@ -3594,7 +3594,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         if (~stageScene->f0 & 0x10)
             arg0->f8 += terrainHeightCorrection(&arg0->f4);
         else
-            func_80079CFC((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
+            clampCameraPosition((int *)((char *)arg0 + 0x7C), (int *)((char *)arg0 + 0x8C), &arg0->f4);
     }
     if (~arg0->f0 & 0x400) {
         arg0->delta.pos.vx = arg0->f4 - old.pos.vx;
@@ -3616,7 +3616,7 @@ void updateCameraPose(Unk800BCE54_28 *arg0)
         queueCameraDebugValues((char *)arg0);
 }
 
-int func_8007BC88(int ch, Unk800BD0B0_Msg2 *m)
+int appendWideChannelMessage(int ch, Unk800BD0B0_Msg2 *m)
 {
     u32 mask = D_800BD0B0->f0;
     Unk800BD0B0_Chan2 *c;
@@ -3736,7 +3736,7 @@ _Static_assert(sizeof(WideTrailRow) == 28, "wide trail row");
         prim[-27 + 9 * (i)] = *link | 0x08000000; \
     }
 
-u_long *func_8007C00C(u_long *ot, u_long *prim)
+u_long *drawWideChannelTrails(u_long *ot, u_long *prim)
 {
     s32 i;
     u32 mask;
@@ -4108,7 +4108,7 @@ u_long *func_8007C00C(u_long *ot, u_long *prim)
     y <<= 3; \
     z <<= 3
 
-void func_8007C9E8(void)
+void updateWideEffectTrails(void)
 {
     s32 i;
     Unk800BD080_C8 *rec;
@@ -4164,7 +4164,7 @@ void func_8007C9E8(void)
             if ((stageScene->fC & 3) != (i & 3) && D_800BD0B0->wideSlots[i] >= 0) {
                 updateLastWideChannelMessage(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)0x1F800020);
             } else {
-                D_800BD0B0->wideSlots[i] = func_8007BC88(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
+                D_800BD0B0->wideSlots[i] = appendWideChannelMessage(D_800BD0B0->wideSlots[i], (Unk800BD0B0_Msg2 *)(m + 1));
             }
         } else {
             D_800BD0B0->wideSlots[i] = -1;
@@ -4174,7 +4174,7 @@ void func_8007C9E8(void)
 
 #undef ROTATE_CHANNEL_OFFSET
 
-int func_8007CC6C(int ch, Unk800BD0B0_Msg *m)
+int appendNarrowChannelMessage(int ch, Unk800BD0B0_Msg *m)
 {
     u32 mask = D_800BD0B0->f12124;
     Unk800BD0B0_Chan *c;
@@ -4591,14 +4591,14 @@ void resetMessageChannels(void)
         D_800BD0B0->narrowSlots[i] = -1;
 }
 
-void func_8007DA98(void)
+void initMessageChannels(void)
 {
     D_800BD0B0 = allocResidentBytes(0x1C248);
     resetMessageChannels();
 }
 
 void func_8007DAC8(void) {
-    func_8007C9E8();
+    updateWideEffectTrails();
     tickWideChannels();
     func_8007D7E0();
     tickNarrowChannels();
@@ -4606,7 +4606,7 @@ void func_8007DAC8(void) {
 
 u_long *func_8007DB00(u_long *ot, u_long *prim)
 {
-    return drawNarrowChannelTrails(ot, func_8007C00C(ot, prim));
+    return drawNarrowChannelTrails(ot, drawWideChannelTrails(ot, prim));
 }
 
 void initReplayRing(void)
@@ -5633,7 +5633,7 @@ void func_8007F8E4(void)
 
 void func_8007F9CC(short a, short b)
 {
-    s32 *p = D_800BCF90->f3948;
+    s32 *p = stageEffects->f3948;
     p[0] = 1;
     ((short *)p)[2] = a;
     ((short *)p)[3] = b;
