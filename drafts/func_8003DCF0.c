@@ -19,7 +19,7 @@ void func_8003DCF0(void)
     RadarBlip *q;
 
     for (; i < 0x20; i++) {
-        q = &D_800C68E0[i];
+        q = &particleRadarBlips[i];
         q->flags = 0;
         flags = ~particlePools->f1548;
         if (!(flags & (1 << i))) {

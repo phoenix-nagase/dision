@@ -794,16 +794,16 @@ _Static_assert(__builtin_offsetof(Unk1F80001C, f114) == 0x114, "clipped vertices
 
 /* The scratchpad's first words in the same functions: the ordering table and the next free primitive. */
 typedef struct {
-    u_long *f0;
-    u_long *f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s16 f14;
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-} Unk1F800000_962B8;
+    u_long *orderingTable;
+    u_long *packetCursor;
+    s32 cameraX;
+    s32 cameraY;
+    s32 cameraZ;
+    s16 cameraAngleX;
+    s16 cameraAngleY;
+    s16 cameraAngleZ;
+    s16 projectionScale;
+} SkyEffectDrawHeader;
 
 /* A projected point: a clip code (-1 when the projection failed), the screen position and a colour. */
 typedef struct {
@@ -1494,10 +1494,10 @@ typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 
 typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg f108[32]; } Unk800BD0B0_Chan;
 
 /* The 0x40-byte messages of a Unk800BD0B0_Chan2 (appendWideChannelMessage copies twelve of the sixteen words). */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 f24; s32 f28; s32 f2C; s32 f30; s32 f34; s32 f38; s32 f3C; } Unk800BD0B0_Msg2;
+typedef struct { s32 centerX; s32 centerY; s32 centerZ; s32 fC; s32 edge1X; s32 edge1Y; s32 edge1Z; s32 f1C; s32 edge2X; s32 edge2Y; s32 edge2Z; s32 f2C; s32 edge3X; s32 edge3Y; s32 edge3Z; s32 f3C; } WideTrailSample;
 
 /* One 0x908-byte channel of the first kind in MessageChannels: the same ring as Unk800BD0B0_Chan, with 0x40-byte messages. */
-typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; Unk800BD0B0_Msg2 f108[32]; } Unk800BD0B0_Chan2;
+typedef struct { s32 f0; s32 f4; s32 f8[32]; s32 f88[32]; WideTrailSample f108[32]; } Unk800BD0B0_Chan2;
 
 /* What messageChannels points to: a bitmask of Chan2 channels in use at +0, the channels after it, and the same for Chan from +0x12124. */
 typedef struct {

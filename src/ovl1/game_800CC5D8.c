@@ -2298,31 +2298,31 @@ void initMenuPages(void)
 
 Ovl1Handler menuIntroSteps[] = {beginIntroMenu, updateIntroMenu, beginIntroDiscCheck, updateIntroDiscCheck};
 s32 soundOptionLine = 0;
-Ovl1Handler D_800DD4C4[] = {beginAccountNameEntry, updateAccountNameEntry};
-Ovl1Handler D_800DD4CC[] = {beginAccountNameConfirmation, updateAccountNameConfirmation};
+Ovl1Handler accountNameEntrySteps[] = {beginAccountNameEntry, updateAccountNameEntry};
+Ovl1Handler accountNameConfirmationSteps[] = {beginAccountNameConfirmation, updateAccountNameConfirmation};
 Ovl1Handler difficultySteps[] = {beginDifficultyMenu, updateDifficultyMenu};
-Ovl1Handler D_800DD4DC[] = {beginSoundOptionsPrompt, updateSoundOptionsPrompt};
-Ovl1Handler D_800DD4E4[] = {beginSoundOptions, updateSoundOptions};
-Ovl1Handler D_800DD4EC[] = {beginScreenPositionAdjustment, updateScreenPositionAdjustment};
-Ovl1Handler D_800DD4F4[] = {beginScreenPositionPrompt, updateScreenPositionPrompt};
-Ovl1Handler D_800DD4FC[] = {beginAccountSavePrompt, updateAccountSavePrompt};
-Ovl1Handler D_800DD504[] = {beginSkipSavePrompt, updateSkipSavePrompt};
-Ovl1Handler D_800DD50C[] = {beginAccountCardScanWait, waitForAccountCardStatuses};
-Ovl1Handler D_800DD514[] = {checkForAccountCards, updateNoCardPrompt};
-Ovl1Handler D_800DD51C[] = {beginAccountPortSelection, selectAccountCardPort};
-Ovl1Handler D_800DD524[] = {checkAccountCardError, updateAccountCardErrorPrompt};
-Ovl1Handler D_800DD52C[] = {checkAccountCardFormat, updateAccountCardFormatPrompt, stepAccountCardFormat};
-Ovl1Handler D_800DD538[] = {checkAccountFileCreationNeeded, checkAccountFileSpace, updateInsufficientCardSpacePrompt, stepAccountFileCreation, stepAccountFileHeaderWrite, stepEmptyAccountIndexWrite, updateAccountFileSetupErrorPrompt};
-Ovl1Handler D_800DD554[] = {beginAccountReadForSlotSelection, readAccountIndexForSlotSelection, readOccupiedAccountsForSlotSelection, updateSlotSelectionReadErrorPrompt};
-Ovl1Handler D_800DD564[] = {beginAccountSlotSelection, selectAccountWriteSlot};
-Ovl1Handler D_800DD56C[] = {beginAccountOverwritePrompt, updateAccountOverwritePrompt};
+Ovl1Handler soundOptionsPromptSteps[] = {beginSoundOptionsPrompt, updateSoundOptionsPrompt};
+Ovl1Handler soundOptionsSteps[] = {beginSoundOptions, updateSoundOptions};
+Ovl1Handler screenPositionAdjustmentSteps[] = {beginScreenPositionAdjustment, updateScreenPositionAdjustment};
+Ovl1Handler screenPositionPromptSteps[] = {beginScreenPositionPrompt, updateScreenPositionPrompt};
+Ovl1Handler accountSavePromptSteps[] = {beginAccountSavePrompt, updateAccountSavePrompt};
+Ovl1Handler skipSavePromptSteps[] = {beginSkipSavePrompt, updateSkipSavePrompt};
+Ovl1Handler accountCardScanSteps[] = {beginAccountCardScanWait, waitForAccountCardStatuses};
+Ovl1Handler accountCardPresenceSteps[] = {checkForAccountCards, updateNoCardPrompt};
+Ovl1Handler accountPortSelectionSteps[] = {beginAccountPortSelection, selectAccountCardPort};
+Ovl1Handler accountCardErrorSteps[] = {checkAccountCardError, updateAccountCardErrorPrompt};
+Ovl1Handler accountCardFormatSteps[] = {checkAccountCardFormat, updateAccountCardFormatPrompt, stepAccountCardFormat};
+Ovl1Handler accountFileSetupSteps[] = {checkAccountFileCreationNeeded, checkAccountFileSpace, updateInsufficientCardSpacePrompt, stepAccountFileCreation, stepAccountFileHeaderWrite, stepEmptyAccountIndexWrite, updateAccountFileSetupErrorPrompt};
+Ovl1Handler accountSlotReadSteps[] = {beginAccountReadForSlotSelection, readAccountIndexForSlotSelection, readOccupiedAccountsForSlotSelection, updateSlotSelectionReadErrorPrompt};
+Ovl1Handler accountSlotSelectionSteps[] = {beginAccountSlotSelection, selectAccountWriteSlot};
+Ovl1Handler accountOverwritePromptSteps[] = {beginAccountOverwritePrompt, updateAccountOverwritePrompt};
 Ovl1Handler cardWriteSteps[] = {beginAccountWrite, updateAccountIndexWrite, updateCardWrite, updateAccountWriteError, updateAccountWriteDelay};
-Ovl1Handler D_800DD588[] = {beginMenuDiscCheck, checkMenuDiscStatus, showMenuDiscPrompt, waitForMenuDiscRetry};
+Ovl1Handler accountDiscCheckSteps[] = {beginMenuDiscCheck, checkMenuDiscStatus, showMenuDiscPrompt, waitForMenuDiscRetry};
 Ovl1Handler *menuPages[20] = {
-    D_800DD4C4, D_800DD4CC, difficultySteps, D_800DD4DC,
-    D_800DD4E4, D_800DD4EC, D_800DD4F4, D_800DD4FC,
-    D_800DD504, D_800DD50C, D_800DD514, D_800DD51C,
-    D_800DD524, D_800DD52C, D_800DD538, D_800DD554,
-    D_800DD564, D_800DD56C, cardWriteSteps, D_800DD588,
+    accountNameEntrySteps, accountNameConfirmationSteps, difficultySteps, soundOptionsPromptSteps,
+    soundOptionsSteps, screenPositionAdjustmentSteps, screenPositionPromptSteps, accountSavePromptSteps,
+    skipSavePromptSteps, accountCardScanSteps, accountCardPresenceSteps, accountPortSelectionSteps,
+    accountCardErrorSteps, accountCardFormatSteps, accountFileSetupSteps, accountSlotReadSteps,
+    accountSlotSelectionSteps, accountOverwritePromptSteps, cardWriteSteps, accountDiscCheckSteps,
 };
 Ovl1Handler menuPageSteps[] = {initMenuPages, dispatchMenuPage};

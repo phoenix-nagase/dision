@@ -771,3 +771,4 @@ padFirstPortHooksEnabled = 0x80194EE4;
 padPortBudgetUsed = 0x80194EF0;
 skipSilentVoiceCleanup = 0x801CEC08;
 spuIrqCallback = 0x80194914;
+bootStackBytes = 0x80194E98;
