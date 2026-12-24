@@ -9,7 +9,7 @@ extern char D_800C7CB8[];
 extern char *D_800B472C;
 
 extern void _dirFailAuto();
-extern void func_8009E08C();
+extern void latchDirectPadCommand();
 extern int _padInitSioMode();
 
 void func_8009DF98(int mode)
@@ -26,7 +26,7 @@ void func_8009DF98(int mode)
             D_800B46DC[i] = 0;
         } else {
             _dirFailAuto(p);
-            func_8009E08C(p);
+            latchDirectPadCommand(p);
         }
 
         D_800B46C8 = 0;

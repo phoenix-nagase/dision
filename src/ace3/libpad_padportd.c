@@ -31,7 +31,7 @@ void resetDirectPadPort(void *arg)
 
 INCLUDE_ASM("asm/jpn1/ace3/nonmatchings/libpad_padportd", func_8009DF98);
 
-void func_8009E08C(PadPort *p)
+void latchDirectPadCommand(PadPort *p)
 {
     u8 v = p->field34.game.command;
     p->field34.game.command = 0;

@@ -4,7 +4,7 @@
 
 /* SYS keeps the active driver and diagnostic routine before the environment. */
 GpuDriver *gpuActiveDriver = &gpuDriverTable;
-int (*D_800BB960)(const char *, ...) = printf;
+int (*gpuDebugPrint)(const char *, ...) = printf;
 
 GpuEnv gpuEnv = {0};
 

@@ -15,24 +15,24 @@ extern volatile unsigned int *D_800BBA78;
 extern volatile unsigned int *D_800BBA70;
 extern volatile unsigned int *D_800BBA68;
 extern volatile unsigned int *D_800BBA6C;
-extern short D_800BB968;
-extern short D_800BB96A;
+extern short gpuFrameWidth;
+extern short gpuFrameHeight;
 
 int StoreImage_(RECT *rect, unsigned int *p);
 
 int func_800A9B98(RECT *rect, unsigned int *p)
 {
     int n, nb, r;
-    func_800AA6C8();
+    gpuArmTimeout();
     if (rect->w < 0) {
         rect->w = 0;
-    } else if (rect->w > D_800BB968) {
-        rect->w = D_800BB968;
+    } else if (rect->w > gpuFrameWidth) {
+        rect->w = gpuFrameWidth;
     }
     if (rect->h < 0) {
         rect->h = 0;
-    } else if (rect->h > D_800BB96A) {
-        rect->h = D_800BB96A;
+    } else if (rect->h > gpuFrameHeight) {
+        rect->h = gpuFrameHeight;
     }
     n = (rect->w * rect->h + 1) / 2;
     nb = (rect->w * rect->h + 1) / 32;

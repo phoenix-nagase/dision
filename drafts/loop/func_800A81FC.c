@@ -16,33 +16,33 @@ struct G800BB966 {
     short maxY;
 };
 
-extern struct G800BB966 D_800BB966;
-extern void (*D_800BB960)();
+extern struct G800BB966 gpuDebugLevel;
+extern void (*gpuDebugPrint)();
 extern char D_80025154[];
 extern char D_80025160[];
 extern char D_80025174[];
 
 void func_800A81FC(char *name, RECT *r)
 {
-    switch (D_800BB966.mode) {
+    switch (gpuDebugLevel.mode) {
     case 1:
-        if (r->w > D_800BB966.maxX) goto bad;
-        if (r->w + r->x > D_800BB966.maxX) goto bad;
-        if (r->y > D_800BB966.maxY) goto bad;
-        if (r->y + r->h > D_800BB966.maxY) goto bad;
+        if (r->w > gpuDebugLevel.maxX) goto bad;
+        if (r->w + r->x > gpuDebugLevel.maxX) goto bad;
+        if (r->y > gpuDebugLevel.maxY) goto bad;
+        if (r->y + r->h > gpuDebugLevel.maxY) goto bad;
         if (r->w <= 0) goto bad;
         if (r->x < 0) goto bad;
         if (r->y < 0) goto bad;
         if (r->h <= 0) goto bad;
         return;
     bad:
-        D_800BB960(D_80025154, name);
+        gpuDebugPrint(D_80025154, name);
         break;
     case 2:
-        D_800BB960(D_80025174, name);
+        gpuDebugPrint(D_80025174, name);
         break;
     default:
         return;
     }
-    D_800BB960(D_80025160, r->x, r->y, r->w, r->h);
+    gpuDebugPrint(D_80025160, r->x, r->y, r->w, r->h);
 }

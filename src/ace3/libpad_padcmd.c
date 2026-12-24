@@ -3,17 +3,17 @@
 
 extern u8 *padCombinationCursor;
 extern int (*D_800B46A0)(PadPort *);
-void func_8009DAF4(PadPort *);
-int func_8009DB10(PadPort *);
+void sendPadActAlignCommand(PadPort *);
+int applyPadActAlignment(PadPort *);
 void sendPadModeCommand(PadPort *);
-int func_8009DCC4(PadPort *);
+int advancePadModeSequence(PadPort *);
 extern void (*D_800B4688)(void *);
 
-void func_8009DD44(PadPort *);
-void func_8009DD58(PadPort *, u8);
-void func_8009DD78(PadPort *, u8);
-void func_8009DD98(PadPort *, u8);
-void func_8009DDB8(PadPort *);
+void preparePadCapabilityQuery(PadPort *);
+void preparePadModeQuery(PadPort *, u8);
+void preparePadActuatorQuery(PadPort *, u8);
+void preparePadCombinationQuery(PadPort *, u8);
+void preparePadCombinationContinuation(PadPort *);
 
 void _padSetAct(PadPort *p, u8 *data, int length)
 {
@@ -32,13 +32,13 @@ void _padSendAtLoadInfo(PadPort *p)
 {
     switch (p->phase) {
     case 2:
-        func_8009DD44(p);
+        preparePadCapabilityQuery(p);
         break;
     case 3:
-        func_8009DD58(p, p->modeOffset);
+        preparePadModeQuery(p, p->modeOffset);
         break;
     case 4:
-        func_8009DD98(p, p->index);
+        preparePadCombinationQuery(p, p->index);
         break;
     }
 }
@@ -131,21 +131,21 @@ void sendPadActInfoQuery(PadPort *p)
 {
     switch (p->phase) {
     case 2:
-        func_8009DD58(p, p->index);
+        preparePadModeQuery(p, p->index);
         break;
     case 3:
-        func_8009DD78(p, p->index);
+        preparePadActuatorQuery(p, p->index);
         break;
     case 4:
         if (p->subIndex == 0)
-            func_8009DD98(p, p->index);
+            preparePadCombinationQuery(p, p->index);
         else
-            func_8009DDB8(p);
+            preparePadCombinationContinuation(p);
         break;
     }
 }
 
-int func_8009D694(PadPort *arg)
+int receivePadActInfo(PadPort *arg)
 {
     PadPort *p = arg;
     u8 *data, *dataOut;
@@ -261,20 +261,20 @@ int _padSetActAlign(PadPort *p, u8 *align)
     if (D_800B46A0(p))
         return 0;
     p->phase = 1;
-    p->send = func_8009DAF4;
+    p->send = sendPadActAlignCommand;
     p->alignment = align;
-    p->receive = func_8009DB10;
+    p->receive = applyPadActAlignment;
     return 1;
 }
 
-void func_8009DAF4(PadPort *p)
+void sendPadActAlignCommand(PadPort *p)
 {
     p->commandData = p->alignment;
     p->field34.game.command = 0x4D;
     p->field34.game.length = 6;
 }
 
-int func_8009DB10(PadPort *p)
+int applyPadActAlignment(PadPort *p)
 {
     int i, j, count, required;
     u8 *entry;
@@ -316,7 +316,7 @@ int _padSetMainMode(PadPort *p, int mode, int lock)
         return 0;
     p->phase = 1;
     p->send = sendPadModeCommand;
-    p->receive = func_8009DCC4;
+    p->receive = advancePadModeSequence;
     p->mode[0] = mode;
     p->mode[1] = lock;
     p->sameMode = (u8)saved == p->modeOffset;
@@ -340,7 +340,7 @@ void sendPadModeCommand(PadPort *p)
     }
 }
 
-int func_8009DCC4(PadPort *p)
+int advancePadModeSequence(PadPort *p)
 {
     if (p->sameMode) {
         if (p->phase == 2)
@@ -360,14 +360,14 @@ void _padCmdParaMode(PadPort *p, u8 value)
     p->field34.game.length = 1;
 }
 
-void func_8009DD44(PadPort *p)
+void preparePadCapabilityQuery(PadPort *p)
 {
     p->field34.game.command = 0x45;
     p->commandData = 0;
     p->field34.game.length = 0;
 }
 
-void func_8009DD58(PadPort *p, u8 value)
+void preparePadModeQuery(PadPort *p, u8 value)
 {
     p->field34.game.command = 0x4C;
     p->commandData = &p->parameter;
@@ -375,7 +375,7 @@ void func_8009DD58(PadPort *p, u8 value)
     p->field34.game.length = 1;
 }
 
-void func_8009DD78(PadPort *p, u8 value)
+void preparePadActuatorQuery(PadPort *p, u8 value)
 {
     p->field34.game.command = 0x46;
     p->commandData = &p->parameter;
@@ -383,7 +383,7 @@ void func_8009DD78(PadPort *p, u8 value)
     p->field34.game.length = 1;
 }
 
-void func_8009DD98(PadPort *p, u8 value)
+void preparePadCombinationQuery(PadPort *p, u8 value)
 {
     p->field34.game.command = 0x47;
     p->commandData = &p->parameter;
@@ -391,7 +391,7 @@ void func_8009DD98(PadPort *p, u8 value)
     p->field34.game.length = 1;
 }
 
-void func_8009DDB8(PadPort *p)
+void preparePadCombinationContinuation(PadPort *p)
 {
     p->field34.game.command = 0x4B;
     p->commandData = 0;

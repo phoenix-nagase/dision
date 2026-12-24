@@ -6571,3 +6571,142 @@ VSync timeout string ends just before the interrupt module revision.
 That revision, the unexpected interrupt message and the timeout message
 occupy one 112-byte read-only section after normal SDK alignment. The DMA
 interrupt strings follow at 801232A8 and 80024B64 respectively.
+
+## GPU dispatch and immediate commands
+
+In both programs, driver slot +0x08 takes a routine, a parameter pointer,
+a byte count and a second argument for the routine. When work goes into
+the queue, a zero count keeps the pointer. Image clears and uploads copy
+the eight-byte rectangle and pass the packed color or pixel pointer
+separately. The executor calls the routine with those two arguments.
+It clears the pending flag at `gpuEnv` +0x08 before invoking the
+draw-sync callback at +0x0C once the queue and DMA are idle.
+
+`DrawPrim` calls slot +0x3C with mode zero. Even if the wait times out,
+it passes the words after the tag and the tag's eight-bit length to
+slot +0x14. That writer selects CPU transfer mode even for zero words.
+
+On a full reset, `gpuProbeType` queries GPU parameter 7. A low 24-bit
+reply of 2 selects type 1, or type 2 if reset flag 0x08 is set. That
+flag also triggers GP1 command 0x09000001 on the type 2 path. Other
+replies select type 0 after a draw-mode write and a GP0 read.
+
+## Boot and resident GPU call sites
+
+The boot loop clears eight ordering-table entries and submits entry 7.
+In ACE3, `beginGameFrame` clears three entries. `presentGameFrame` applies
+both environments and submits entry 2 only when display state bit 0x04
+is clear. Both use the reverse links built by DMA channel 6.
+
+Boot `SetDrawMode` calls the SYS texture-window helper. ACE3 builds the
+same word inline in `SetDrawMode` and uses the helper in its two draw
+environment builders. A null window emits zero. A rectangle with all
+fields zero emits the E2 command with a zero payload.
+
+## Controller serial steps
+
+Both images use the same five entries in `padSerialSteps`. Each receives
+the current port. `beginPadTransfer` lets the sequence callback inspect the
+previous reply before clearing its first byte. A nonzero callback result
+schedules the same callback for slots 0 and 1 in `sendPadSerialCommand`
+and slots 2 and 3 in `readPadReplyId`. Slot return values do not change
+that decision. `checkPadReplyAck` checks the next incoming byte while
+sending the first data byte. `finishPadTransfer` reads the last byte into
+the reply buffer before reporting success to the completion callback.
+
+## Boot and ACE3 multitap selection
+
+For a type-8 reply with no custom command, boot passes multitap mode
+to the transmit callback in `checkPadReplyAck` even when the multitap
+request is off. `finishPadTransfer` prepares the port, then checks the
+request before selecting the slot loop. The two steps can therefore use
+different modes for the same reply.
+
+ACE3 checks the request during acknowledgement and saves the decision
+at `800B4708`. The final step reuses it. Changing the request between
+these steps does not change the saved mode.
+
+## Resident controller handoff
+
+ACE3 installs `pollPadVsync` and `handlePadVsync` in separate fields of
+the interrupt record at `800C7BF8`. A successful interrupt poll alone
+does not make a frame available to `pollGamePads`. The handler sets the
+flag at `800B46EC` after its serial control check and before testing
+whether communication is enabled. `PadChkVsync` consumes that flag, so
+it can report a frame even when neither port ran a transfer.
+
+## Boot controller dispatch
+
+The boot handler passes `0xFFFF` to the completion callback if initial
+serial setup fails. It then reads the current port again before entering
+the transfer loop. Within that loop, `dispatchPadSerialStep` reads the
+cursor at `80194EEC` again after the step returns. On success a cursor
+still at five backs up to the final entry. A callback that reset it to
+zero leaves the next port ready to start at the first entry.
+
+## Controller command callbacks
+
+Boot and ACE3 use two query passes. In phases 2 through 4,
+`_padSendAtLoadInfo` requests capabilities (0x45), the current mode
+(0x4C) and combination sizes (0x47). Once `_padLoadActInfo` lays out the
+tables, `sendPadActInfoQuery` requests each mode (0x4C), actuator (0x46)
+and combination (0x47).
+A partial combination selects 0x4B without an index. The builders prepare
+the port for the serial steps. `receivePadActInfo` fills the tables read
+by `PadInfoMode`, `PadInfoAct` and `PadInfoComb`.
+
+`PadSetMainMode` installs a separate callback pair through
+`_padSetMainMode`. When the requested mode matches the current offset,
+`advancePadModeSequence` returns one in phase 2 so phase 3 can resend the
+mapping saved by `applyPadActAlignment`. A mode change calls the port
+reset hook instead.
+
+## Boot and ACE3 actuator reply differences
+
+Boot accepts mode and actuator records on the first reply. ACE3 ignores
+both kinds of record if reply byte 2 or 3 is nonzero. Otherwise it stores
+the new value and keeps the same index if the value changed. For a mode,
+the comparison uses the saved halfword at +0xEE. For an actuator, it uses
+all five bytes of the existing record. A change to bit 7 of reply byte 5
+alone triggers a retry because that bit becomes the fifth actuator byte.
+
+## Direct controller sequence gates
+
+In ACE3, a reply with high nibble 0xF preserves the previous controller
+ID. The command sequence has a narrower check. In phases 2 through 0xFD,
+`processDirectPadReply` requires the exact header 0xF3 before dispatching
+a pending command's receive callback. A different header at that check
+calls the reset hook. With no pending command, the function returns
+before the check. After a callback, the receiver reads the phase again
+and adds the callback result. Returning zero therefore preserves a phase
+change made inside the callback.
+
+When the previous header is 0xF3 and the port has no ID or is in phase
+0xFF, `prepareDirectPadCommand` requests parameter mode zero (0x43)
+and skips the send callback.
+
+## Direct controller command history
+
+ACE3 runs `latchDirectPadCommand` after processing a port reply. It moves
+the command byte from +0x37 to +0x38 and clears +0x37. For an otherwise
+ready direct port in state 6, `PadGetState` still reports 4 while that
+saved byte is nonzero. Latching the next default poll replaces it with
+zero and lets the query report 6.
+
+## BIOS controller patch shutdown
+
+The priority-1 patch record pairs `isPadVBlankPending` with
+`handlePadPatchVBlank`. The handler clears the serial control halfword,
+waits ten loop iterations and returns zero. `StopPAD` calls `DisablePAD`
+and `StopPAD2` before `dequeuePadPatchInterrupt` removes the record in a
+critical section. The initialization flag clears after that section ends.
+LIBPAD's priority-2 polling record has its own shutdown path.
+
+## GPU environment references
+
+The two graphics drivers read their debug printer through a function
+pointer immediately before the GPU environment. The queue, debug and
+reverse bytes are at offsets 1 through 3. Width and height are read as
+unsigned limits at +4 and +6. Keep those reads separate from the signed
+halfword view when checking draw coordinates. The display environment at
++0x6C starts with the display rectangle and then the screen rectangle.

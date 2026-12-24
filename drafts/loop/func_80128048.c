@@ -18,8 +18,8 @@ extern volatile unsigned int *D_80193030;
 extern volatile int D_80193054;
 extern int D_80193050;
 extern int D_80193060;
-extern int func_8012892C(void *p, int v, int n);
-extern int func_8012844C(int mode);
+extern int gpuFillBytes(void *p, int v, int n);
+extern int gpuProbeType(int mode);
 
 int func_80128048(int mode)
 {
@@ -40,12 +40,12 @@ int func_80128048(int mode)
         *D_8019303C = 0x401;
         *D_8019304C |= 0x800;
         *D_80193030 = 0;
-        func_8012892C(D_801C9D48, 0, 0x100);
-        func_8012892C(D_801C9E50, 0, 0x1800);
+        gpuFillBytes(D_801C9D48, 0, 0x100);
+        gpuFillBytes(D_801C9E50, 0, 0x1800);
         break;
     }
     SetIntrMask(D_80193060);
     if ((mode & 7) == 0)
-        return func_8012844C(mode);
+        return gpuProbeType(mode);
     return 0;
 }

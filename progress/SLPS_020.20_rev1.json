@@ -3561,7 +3561,7 @@
 }
 },
 {
-"name": "func_80126DE4",
+"name": "gpuBuildQueuedDrawEnv",
 "size": 624,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3577,7 +3577,7 @@
 }
 },
 {
-"name": "func_80127074",
+"name": "gpuDrawAreaStartWord",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3585,7 +3585,7 @@
 }
 },
 {
-"name": "func_8012710C",
+"name": "gpuDrawAreaEndWord",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3593,7 +3593,7 @@
 }
 },
 {
-"name": "func_801271A4",
+"name": "gpuDrawOffsetWord",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3601,7 +3601,7 @@
 }
 },
 {
-"name": "func_801271C0",
+"name": "gpuTextureWindowWord",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3609,7 +3609,7 @@
 }
 },
 {
-"name": "func_80127240",
+"name": "gpuReadStatus",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3617,7 +3617,7 @@
 }
 },
 {
-"name": "func_80127258",
+"name": "gpuClearReverseOrderingTable",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3625,7 +3625,7 @@
 }
 },
 {
-"name": "func_80127338",
+"name": "gpuClearVramRect",
 "size": 560,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3633,7 +3633,7 @@
 }
 },
 {
-"name": "func_80127568",
+"name": "gpuUploadVramRect",
 "size": 572,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3649,7 +3649,7 @@
 }
 },
 {
-"name": "func_80127A24",
+"name": "gpuWriteControl",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3657,7 +3657,7 @@
 }
 },
 {
-"name": "func_80127A48",
+"name": "gpuReadCachedControlByte",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3665,7 +3665,7 @@
 }
 },
 {
-"name": "func_80127A5C",
+"name": "gpuWriteCommandWords",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3673,7 +3673,7 @@
 }
 },
 {
-"name": "func_80127A9C",
+"name": "gpuStartLinkedListDma",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3681,7 +3681,7 @@
 }
 },
 {
-"name": "func_80127AE4",
+"name": "gpuQueryParameter",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3721,7 +3721,7 @@
 }
 },
 {
-"name": "func_80128198",
+"name": "gpuSyncQueue",
 "size": 316,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3729,7 +3729,7 @@
 }
 },
 {
-"name": "func_801282D4",
+"name": "gpuArmTimeout",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3745,7 +3745,7 @@
 }
 },
 {
-"name": "func_8012844C",
+"name": "gpuProbeType",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3785,7 +3785,7 @@
 }
 },
 {
-"name": "func_80128904",
+"name": "gpuRestoreQueueDmaCallback",
 "size": 40,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3793,7 +3793,7 @@
 }
 },
 {
-"name": "func_8012892C",
+"name": "gpuFillBytes",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3889,7 +3889,7 @@
 }
 },
 {
-"name": "func_801359A8",
+"name": "receivePadActInfo",
 "size": 628,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3905,7 +3905,7 @@
 }
 },
 {
-"name": "func_80135C84",
+"name": "sendPadActAlignCommand",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3913,7 +3913,7 @@
 }
 },
 {
-"name": "func_80135CA0",
+"name": "applyPadActAlignment",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3937,7 +3937,7 @@
 }
 },
 {
-"name": "func_80135E54",
+"name": "advancePadModeSequence",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3953,7 +3953,7 @@
 }
 },
 {
-"name": "func_80135ED4",
+"name": "preparePadCapabilityQuery",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3961,7 +3961,7 @@
 }
 },
 {
-"name": "func_80135EE8",
+"name": "preparePadModeQuery",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3969,7 +3969,7 @@
 }
 },
 {
-"name": "func_80135F08",
+"name": "preparePadActuatorQuery",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3977,7 +3977,7 @@
 }
 },
 {
-"name": "func_80135F28",
+"name": "preparePadCombinationQuery",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -3985,7 +3985,7 @@
 }
 },
 {
-"name": "func_80135F48",
+"name": "preparePadCombinationContinuation",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4151,7 +4151,7 @@
 "sections": [],
 "functions": [
 {
-"name": "func_80135F68",
+"name": "beginPadTransfer",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4159,7 +4159,7 @@
 }
 },
 {
-"name": "func_80135FB0",
+"name": "sendPadSerialCommand",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4167,7 +4167,7 @@
 }
 },
 {
-"name": "func_80136088",
+"name": "readPadReplyId",
 "size": 192,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4175,7 +4175,7 @@
 }
 },
 {
-"name": "func_80136148",
+"name": "checkPadReplyAck",
 "size": 140,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4183,7 +4183,7 @@
 }
 },
 {
-"name": "func_801361D4",
+"name": "finishPadTransfer",
 "size": 892,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4239,7 +4239,7 @@
 }
 },
 {
-"name": "func_80134A2C",
+"name": "pollPadVsync",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4247,7 +4247,7 @@
 }
 },
 {
-"name": "func_80134A94",
+"name": "handlePadVsync",
 "size": 364,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -4287,7 +4287,7 @@
 }
 },
 {
-"name": "func_80135058",
+"name": "dispatchPadSerialStep",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -24555,7 +24555,7 @@
 }
 },
 {
-"name": "func_800AFAC4",
+"name": "dequeuePadPatchInterrupt",
 "size": 56,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -24563,7 +24563,7 @@
 }
 },
 {
-"name": "func_800AFAFC",
+"name": "handlePadPatchVBlank",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27178,7 +27178,7 @@
 }
 },
 {
-"name": "func_800A91D8",
+"name": "gpuBuildQueuedDrawEnv",
 "size": 624,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27194,7 +27194,7 @@
 }
 },
 {
-"name": "func_800A9468",
+"name": "gpuDrawAreaStartWord",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27202,7 +27202,7 @@
 }
 },
 {
-"name": "func_800A9500",
+"name": "gpuDrawAreaEndWord",
 "size": 152,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27210,7 +27210,7 @@
 }
 },
 {
-"name": "func_800A9598",
+"name": "gpuDrawOffsetWord",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27218,7 +27218,7 @@
 }
 },
 {
-"name": "func_800A95B4",
+"name": "gpuTextureWindowWord",
 "size": 128,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27226,7 +27226,7 @@
 }
 },
 {
-"name": "func_800A9634",
+"name": "gpuReadStatus",
 "size": 24,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27234,7 +27234,7 @@
 }
 },
 {
-"name": "func_800A964C",
+"name": "gpuClearReverseOrderingTable",
 "size": 224,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27242,7 +27242,7 @@
 }
 },
 {
-"name": "func_800A972C",
+"name": "gpuClearVramRect",
 "size": 560,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27250,7 +27250,7 @@
 }
 },
 {
-"name": "func_800A995C",
+"name": "gpuUploadVramRect",
 "size": 572,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27266,7 +27266,7 @@
 }
 },
 {
-"name": "func_800A9E18",
+"name": "gpuWriteControl",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27274,7 +27274,7 @@
 }
 },
 {
-"name": "func_800A9E3C",
+"name": "gpuReadCachedControlByte",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27282,7 +27282,7 @@
 }
 },
 {
-"name": "func_800A9E50",
+"name": "gpuWriteCommandWords",
 "size": 64,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27290,7 +27290,7 @@
 }
 },
 {
-"name": "func_800A9E90",
+"name": "gpuStartLinkedListDma",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27298,7 +27298,7 @@
 }
 },
 {
-"name": "func_800A9ED8",
+"name": "gpuQueryParameter",
 "size": 48,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27338,7 +27338,7 @@
 }
 },
 {
-"name": "func_800AA58C",
+"name": "gpuSyncQueue",
 "size": 316,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27346,7 +27346,7 @@
 }
 },
 {
-"name": "func_800AA6C8",
+"name": "gpuArmTimeout",
 "size": 52,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27362,7 +27362,7 @@
 }
 },
 {
-"name": "func_800AA840",
+"name": "gpuProbeType",
 "size": 160,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -27410,7 +27410,7 @@
 }
 },
 {
-"name": "func_800AAD20",
+"name": "gpuFillBytes",
 "size": 36,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28094,7 +28094,7 @@
 }
 },
 {
-"name": "func_8009D694",
+"name": "receivePadActInfo",
 "size": 1016,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28110,7 +28110,7 @@
 }
 },
 {
-"name": "func_8009DAF4",
+"name": "sendPadActAlignCommand",
 "size": 28,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28118,7 +28118,7 @@
 }
 },
 {
-"name": "func_8009DB10",
+"name": "applyPadActAlignment",
 "size": 200,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28142,7 +28142,7 @@
 }
 },
 {
-"name": "func_8009DCC4",
+"name": "advancePadModeSequence",
 "size": 96,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28158,7 +28158,7 @@
 }
 },
 {
-"name": "func_8009DD44",
+"name": "preparePadCapabilityQuery",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28166,7 +28166,7 @@
 }
 },
 {
-"name": "func_8009DD58",
+"name": "preparePadModeQuery",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28174,7 +28174,7 @@
 }
 },
 {
-"name": "func_8009DD78",
+"name": "preparePadActuatorQuery",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28182,7 +28182,7 @@
 }
 },
 {
-"name": "func_8009DD98",
+"name": "preparePadCombinationQuery",
 "size": 32,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28190,7 +28190,7 @@
 }
 },
 {
-"name": "func_8009DDB8",
+"name": "preparePadCombinationContinuation",
 "size": 20,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28356,7 +28356,7 @@
 "sections": [],
 "functions": [
 {
-"name": "func_8009C6E0",
+"name": "beginPadTransfer",
 "size": 72,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28364,7 +28364,7 @@
 }
 },
 {
-"name": "func_8009C728",
+"name": "sendPadSerialCommand",
 "size": 216,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28372,7 +28372,7 @@
 }
 },
 {
-"name": "func_8009C800",
+"name": "readPadReplyId",
 "size": 172,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28380,7 +28380,7 @@
 }
 },
 {
-"name": "func_8009C8AC",
+"name": "checkPadReplyAck",
 "size": 196,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28388,7 +28388,7 @@
 }
 },
 {
-"name": "func_8009C970",
+"name": "finishPadTransfer",
 "size": 916,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28444,7 +28444,7 @@
 }
 },
 {
-"name": "func_8009BA54",
+"name": "pollPadVsync",
 "size": 104,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28452,7 +28452,7 @@
 }
 },
 {
-"name": "func_8009BABC",
+"name": "handlePadVsync",
 "size": 400,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28492,7 +28492,7 @@
 }
 },
 {
-"name": "func_8009C0A4",
+"name": "dispatchPadSerialStep",
 "size": 240,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28588,7 +28588,7 @@
 }
 },
 {
-"name": "func_8009E08C",
+"name": "latchDirectPadCommand",
 "size": 16,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28668,7 +28668,7 @@
 }
 },
 {
-"name": "func_8009E464",
+"name": "prepareDirectPadCommand",
 "size": 272,
 "fuzzy_match_percent": 100.0,
 "metadata": {
@@ -28676,7 +28676,7 @@
 }
 },
 {
-"name": "func_8009E574",
+"name": "processDirectPadReply",
 "size": 612,
 "fuzzy_match_percent": 100.0,
 "metadata": {

@@ -20,7 +20,7 @@ extern void func_8009E09C();
 extern void func_8009E158();
 extern void func_8009E3D4();
 extern void func_8009E40C();
-extern void func_8009E08C();
+extern void latchDirectPadCommand();
 extern void _padInitDirSeq();
 extern void bzero();
 extern void _padSetVsyncParam();
@@ -45,7 +45,7 @@ void PadInitDirect(char *a0, char *a1)
     D_800B4694 = (void *)func_8009E3D4;
     D_800B4698 = (void *)func_8009E40C;
     D_800B46B8 = p;
-    D_800B46A8 = (void *)func_8009E08C;
+    D_800B46A8 = (void *)latchDirectPadCommand;
     bzero(p, 0x1E0);
     s = D_800C7C70;
     t = D_800C7C28;

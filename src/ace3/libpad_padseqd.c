@@ -4,15 +4,15 @@
 extern int (*D_800B469C)(PadPort *);
 extern int (*D_800B46A0)(PadPort *);
 extern void (*D_800B46A4)(PadPort *);
-int func_8009E464(PadPort *);
+int prepareDirectPadCommand(PadPort *);
 int directPadBusy(PadPort *);
-void func_8009E574(PadPort *);
+void processDirectPadReply(PadPort *);
 
 void _padInitDirSeq(void)
 {
-    D_800B469C = func_8009E464;
+    D_800B469C = prepareDirectPadCommand;
     D_800B46A0 = directPadBusy;
-    D_800B46A4 = func_8009E574;
+    D_800B46A4 = processDirectPadReply;
 }
 
 extern void (*D_800B4688)(void *);
@@ -20,7 +20,7 @@ void _padCmdParaMode(PadPort *, u8);
 void _padSendAtLoadInfo(PadPort *);
 int _padRecvAtLoadInfo(PadPort *);
 
-int func_8009E464(PadPort *p)
+int prepareDirectPadCommand(PadPort *p)
 {
     if (*p->status == 0xF3) {
         if (!p->id) {
@@ -54,7 +54,7 @@ int func_8009E464(PadPort *p)
     return 0;
 }
 
-void func_8009E574(PadPort *p)
+void processDirectPadReply(PadPort *p)
 {
     unsigned char c;
     unsigned char prev;

@@ -15,7 +15,7 @@ extern void (*D_80194EB4)(PadPort *);
 extern void (*D_80194EA8)(int);
 extern volatile PadSerial *D_80194F24;
 
-int func_80135F68(struct PadStateInternal *p)
+int beginPadTransfer(struct PadStateInternal *p)
 {
     int result = D_80194EC0(p);
     u8 *status = p->status;
@@ -25,7 +25,7 @@ int func_80135F68(struct PadStateInternal *p)
     return _padSioRW(p, -2);
 }
 
-int func_80135FB0(struct PadStateInternal *p)
+int sendPadSerialCommand(struct PadStateInternal *p)
 {
     int result;
 
@@ -47,7 +47,7 @@ int func_80135FB0(struct PadStateInternal *p)
 extern int D_80194EF4;
 extern int D_80194F20;
 
-int func_80136088(struct PadStateInternal *p)
+int readPadReplyId(struct PadStateInternal *p)
 {
     int r;
     int t;
@@ -77,7 +77,7 @@ int func_80136088(struct PadStateInternal *p)
     return 0;
 }
 
-int func_80136148(PadPort *p)
+int checkPadReplyAck(PadPort *p)
 {
     int multi;
     int r;
@@ -94,7 +94,7 @@ int func_80136148(PadPort *p)
     return -9;
 }
 
-int func_801361D4(PadPort *arg)
+int finishPadTransfer(PadPort *arg)
 {
     PadPort *p = arg;
     int i, other, r;
